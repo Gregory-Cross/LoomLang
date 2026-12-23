@@ -1,0 +1,1 @@
+The initial suite-runner and panel-runner exception logs have only the scratch directory prefix redacted from Python traceback filenames. The failure diagnosis and original relative paths remain. Successful capture logs are lossless archived; no evaluator result bytes rewritten.

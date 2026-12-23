@@ -1,0 +1,17 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -404,8 +404,12 @@
+   type t = { path : string; raw : Json.t }
+ 
+   let path parent key =
+-    let escape ch = match ch with '~' -> "~0" | '/' -> "~1" | _ -> String.make 1 ch in
+-    parent ^ "/" ^ String.concat "" (List.map escape (List.of_seq (String.to_seq key)))
++    let escaped = Buffer.create (String.length key) in
++    String.iter (function
++      | '~' -> Buffer.add_string escaped "~0"
++      | '/' -> Buffer.add_string escaped "~1"
++      | ch -> Buffer.add_char escaped ch) key;
++    parent ^ "/" ^ Buffer.contents escaped
+ 
+   let fail at fmt =
+     Printf.ksprintf (fun message -> bad "%s at %s" message (if at = "" then "<document>" else at)) fmt

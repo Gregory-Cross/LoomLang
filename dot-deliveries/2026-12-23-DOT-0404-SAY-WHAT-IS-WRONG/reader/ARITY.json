@@ -1,0 +1,92 @@
+{
+  "batch": "reader0404",
+  "start": "ARITY",
+  "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+      "canonical": "K0",
+      "hash": "H0",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P0",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "five": 5,
+    "two": 2
+  },
+  "admissions": {
+    "input": "five"
+  },
+  "offered": [
+    "input"
+  ],
+  "grant": {
+    "W": 100,
+    "C": 100
+  },
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "p"
+        ],
+        "root": "callf",
+        "sites": {
+          "callf": [
+            "call",
+            "f",
+            [
+              "arg",
+              "extra"
+            ]
+          ],
+          "arg": [
+            "local",
+            "main.p"
+          ],
+          "extra": [
+            "literal",
+            "two"
+          ]
+        }
+      },
+      "f": {
+        "parameters": [
+          "x"
+        ],
+        "root": "sum",
+        "sites": {
+          "sum": [
+            "prim",
+            "add",
+            [
+              "left",
+              "right"
+            ]
+          ],
+          "left": [
+            "local",
+            "f.x"
+          ],
+          "right": [
+            "literal",
+            "two"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "main",
+    "callf",
+    1
+  ],
+  "builtin_pool": []
+}

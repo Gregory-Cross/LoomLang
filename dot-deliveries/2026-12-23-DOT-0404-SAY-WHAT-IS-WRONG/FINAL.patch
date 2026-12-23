@@ -1,0 +1,443 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -404,8 +404,12 @@
+   type t = { path : string; raw : Json.t }
+ 
+   let path parent key =
+-    let escape ch = match ch with '~' -> "~0" | '/' -> "~1" | _ -> String.make 1 ch in
+-    parent ^ "/" ^ String.concat "" (List.map escape (List.of_seq (String.to_seq key)))
++    let escaped = Buffer.create (String.length key) in
++    String.iter (function
++      | '~' -> Buffer.add_string escaped "~0"
++      | '/' -> Buffer.add_string escaped "~1"
++      | ch -> Buffer.add_char escaped ch) key;
++    parent ^ "/" ^ Buffer.contents escaped
+ 
+   let fail at fmt =
+     Printf.ksprintf (fun message -> bad "%s at %s" message (if at = "" then "<document>" else at)) fmt
+@@ -426,7 +430,7 @@
+ 
+   let dictionary j = match (* probe only *)((fun _seen -> use_value "dictionary" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
+     | Json.Dict members -> members
+-    | _ -> fail j.path "expected an object"
++    | _ -> fail j.path "expected an object; use named members in braces"
+ 
+   let fields j =
+     let members = dictionary j in
+@@ -441,7 +445,7 @@
+           let at = path j.path (string_of_int n) in
+           (* probe only *)report "element" at (i n);(* end probe only *)
+           {path=at;raw}) values
+-    | _ -> fail j.path "expected an array"
++    | _ -> fail j.path "expected an array; use ordered elements in brackets"
+ 
+   let optional_field name j =
+     let at = path j.path name in
+@@ -457,22 +461,22 @@
+     | Some field -> field
+     | None ->
+         (* probe only *)pre_read "missing-input-field" ["field", str name; "present", Json.Bool false];(* end probe only *)
+-        fail (path j.path name) "missing member %s" name
++        fail (path j.path name) "missing member %s; supply the required field" name
+ 
+   let only ?(extension = fun _ -> false) names j =
+     List.iter (fun (k, _) ->
+       if not (List.mem k names) && not (extension k) then begin
+         (* probe only *)pre_read "unknown-input-field" ["field", str k; "allowed", strings names];(* end probe only *)
+-        fail (path j.path k) "unknown member %s" k
++        fail (path j.path k) "unknown member %s; remove it or use the documented member name" k
+       end) (dictionary j)
+ 
+   let text j = match (* probe only *)((fun _seen -> use_value "text" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
+     | Json.Str x -> (* probe only *)report "string" j.path (str x);(* end probe only *) x
+-    | _ -> fail j.path "expected a string"
++    | _ -> fail j.path "expected a string; use a quoted UTF-8 name or text"
+ 
+   let natural j = match (* probe only *)((fun _seen -> use_value "natural" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
+     | Json.Num n -> (* probe only *)report "natural" j.path (Json.Num n);(* end probe only *) n
+-    | _ -> fail j.path "expected a natural"
++    | _ -> fail j.path "expected a natural; use a canonical decimal numeral"
+ 
+   let arity j expected xs =
+     let count = List.length xs in
+@@ -480,7 +484,10 @@
+                                                              let _loom_order_22047_1 = ("expected",i expected) in
+                                                              let _loom_order_22047_2 = ("boundary",i (min count expected)) in
+                                                              ([(_loom_order_22047_0);(_loom_order_22047_1);(_loom_order_22047_2)])) "program/decode" "unpack requested form operands" _seen; _seen) ((* end probe only *)(path j.path (string_of_int (min count expected)))(* probe only *)))(* end probe only *)
+-      "expected %d elements, found %d" expected count
++      "expected %d elements, found %d; %s" expected count
++      (match xs with
++       | {raw=Json.Str "prim";_}::_ when expected = 3 -> "prim is [tag, operation, [left, right]]"
++       | _ -> "check the documented vector shape")
+ 
+   (* A shape describes the spine needed to bind a form's fields. Successful
+      unpacking returns those same fields without a second traversal. The
+@@ -507,7 +514,7 @@
+ 
+   let tag j xs = match xs with
+     | x :: _ -> text x
+-    | [] -> fail (* probe only *)((fun _seen -> fault "Input.tag" "empty sequence" (str j.path) (["count",i 0;"head_exists",Json.Bool false]) "program/decode" "decode slot 0 as tag" _seen; _seen) ((* end probe only *)(path j.path "0")(* probe only *)))(* end probe only *) "missing form"
++    | [] -> fail (* probe only *)((fun _seen -> fault "Input.tag" "empty sequence" (str j.path) (["count",i 0;"head_exists",Json.Bool false]) "program/decode" "decode slot 0 as tag" _seen; _seen) ((* end probe only *)(path j.path "0")(* probe only *)))(* end probe only *) "missing form tag; supply the first array element"
+ end
+ 
+ open Input
+@@ -585,9 +592,9 @@
+        let _loom_order_26261_1 = (natural alternative) in
+        let name = (_loom_order_26261_0) and n = (_loom_order_26261_1) in
+       Con (name, n, resolve name n, List.map (pattern resolve) (items subpatterns)))
+-  | _ -> fail (path j.path "0") "unknown pattern form"
+-
+-let node ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
++  | _ -> fail (path j.path "0") "unknown pattern form; use var or con with its fields"
++
++let node ~profile_label ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
+   let xs = items j in
+   let tag = tag j xs in
+   match tag with
+@@ -642,7 +649,7 @@
+        | "add" -> Sum (left, right)
+        | "sub" -> Subtract (left, right)
+        | "compare" -> Primitive (Compare, (left, right))
+-       | _ -> fail operation.path "unknown E3 primitive")
++       | _ -> fail operation.path "unknown E3 primitive; choose add, sub or compare")
+   | ("add" | "sub") as op when tuple_mode ->
+       let _, (x, (y, ())) = unpack j three xs in
+       let left = text x in
+@@ -653,7 +660,10 @@
+       let op = match text operation with
+         | name when ((* guard Text b8-divmod-name *)name (* compare *)=(* with *) "divmod"(* end guard *)) -> Divmod
+         | name when ((* guard Text b8-compare-name *)name (* compare *)=(* with *) "compare"(* end guard *)) -> Compare
+-        | _ -> fail operation.path "unknown B8 primitive" in
++        | _ ->
++            if rows profile_label = [] then
++              fail operation.path "unknown primitive on fallback B8 reader for profile %S; check /context/descriptors/profile (a3a-pair, a3b-pair, a2-pair, a2-tuple-pair, b2-pair, b3-pair, b4-pair, b8-pair, b11-pair, b13-pair, a1-add-pair)" profile_label
++            else fail operation.path "unknown B8 primitive on the selected reader route; check profile and use divmod or compare" in
+       let first, (second, ()) = unpack arguments two (items arguments) in
+       let left = text first in
+       let right = text second in
+@@ -662,7 +672,7 @@
+       let _, (operation, (arguments, ())) = unpack j three xs in
+       let name = text operation in
+       let adding = if ((* guard Text b13-sub-name *)name (* compare *)<>(* with *) "sub"(* end guard *)) then
+-        (match name with "add" -> true | _ -> fail operation.path "unknown B13 primitive")
++        (match name with "add" -> true | _ -> fail operation.path "unknown B13 primitive; use the reading-supported operation")
+       else false in
+       let first, (second, ()) = unpack arguments two (items arguments) in
+       let left = text first in
+@@ -681,7 +691,7 @@
+       let left = text first in
+       let right = text second in
+       (match tag with "get" -> Get (left, right) | _ -> Sum (left, right))
+-  | _ -> fail (path j.path "0") "unknown site form"
++  | _ -> fail (path j.path "0") "unknown site form; check the operation spelling and profile"
+ 
+ 
+ let decode document =
+@@ -721,10 +731,10 @@
+   let tuple_mode = tuple_profile tuple_name in
+   let e3_mode = e3 tuple_name in
+   if e3_mode then begin
+-    if not !binary_descriptor then fail "/builtin_pool" "expected reserved roots";
++    if not !binary_descriptor then fail "/builtin_pool" "missing reserved roots; supply builtin_pool (possibly empty)";
+     List.iter (fun (k, _) -> match k with
+       | "reading" | "statement" | "fixture_key" | "admission_mode"
+-      | "rule_mode" | "guard_mode" | "result_maps" -> fail (path "" k) "field outside %s" tuple_name
++      | "rule_mode" | "guard_mode" | "result_maps" -> fail (path "" k) "field outside %s; omit this member on the selected profile" tuple_name
+       | _ -> ()) (dictionary doc)
+   end;
+   if tuple_mode then
+@@ -732,7 +742,7 @@
+       match k with
+       | "reading" | "statement" | "builtin_pool" | "fixture_key"
+       | "admission_mode" | "rule_mode" | "guard_mode" | "result_maps" ->
+-          fail (path "" k) "field outside %s" tuple_name
++          fail (path "" k) "field outside %s; omit this member on the selected profile" tuple_name
+       | _ -> ()) (dictionary doc);
+   (* Preserve the old rejection path for unknown site forms. Only B11
+      buys the observed profile read at a B11 spelling. *)
+@@ -923,11 +933,11 @@
+             | _,_ -> (let _loom_order_42699_0 = (path j.path "root") in
+                       let _loom_order_42699_1 = (" and " ^ path j.path "rules") in
+                       (_loom_order_42699_0) ^ (_loom_order_42699_1)) in
+-          fail at "definition %s has either a root site or a list of rules" name
++          fail at "definition %s needs exactly one of root (site name) or rules (array); correct its shape" name
+     in
+     (let _loom_order_42845_0 = (List.map text (items (member "parameters" j))) in
+      let _loom_order_42845_1 = (List.map (fun (occurrence, form) ->
+-          occurrence, node ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
++          occurrence, node ~profile_label:tuple_name ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
+      { name; memberships; conditions; result_check;
+       parameters = (_loom_order_42845_0);
+       shape;
+@@ -939,19 +949,19 @@
+     let digits = text payload_input in
+     let length = String.length digits in
+     if ((* guard Int b8-empty-digits *)length (* compare *)=(* with *) 0(* end guard *)) then
+-      fail payload_input.path "empty natural backing";
++      fail payload_input.path "empty natural backing; supply at least one binary digit";
+     if ((* guard Natural b8-admitted-width *)width (* compare *)<>(* with *) Nat.of_int length(* end guard *)) then
+-      fail width_input.path "width differs from the supplied digit extent";
++      fail width_input.path "width differs from the supplied digit extent; make width equal the number of digits";
+     let bits = Array.init length (fun index ->
+       let digit = digits.[index] in
+       (* probe only *)pre_read "b8-admission-digit" (let _loom_order_43841_0 = ("digit_index", i index) in
+                                                      let _loom_order_43841_1 = ("byte", i (Char.code digit)) in
+                                                      ["path", str payload_input.path; (_loom_order_43841_0); (_loom_order_43841_1)]);(* end probe only *)
+       match digit with '0' -> false | '1' -> true
+-      | _ -> fail (path payload_input.path (string_of_int index)) "expected a binary digit") in
++      | _ -> fail (path payload_input.path (string_of_int index)) "expected a binary digit; use 0 or 1") in
+     if ((* guard Int b8-long-backing *)length (* compare *)>(* with *) 1(* end guard *)) &&
+        ((* guard Bool b8-normalized-backing *)bits.(length-1) (* compare *)=(* with *) false(* end guard *)) then
+-      fail (path payload_input.path (string_of_int (length-1))) "noncanonical high zero";
++      fail (path payload_input.path (string_of_int (length-1))) "noncanonical high zero; remove high zero digits except the single zero";
+     Nat_entry (Core.of_b8_bits bits)
+   in
+   (* Each slot shares the parent pointer. Materialize its suffix only
+@@ -989,8 +999,8 @@
+               Case_entry (name, (_loom_order_45245_0), (_loom_order_45245_1), (_loom_order_45245_2), (_loom_order_45245_3)))
+          | name when is_b8 && ((* guard Text b8-natural-form *)name (* compare *)=(* with *) "natural"(* end guard *)) ->
+              binary_natural j xs
+-         | _ -> fail (* probe only *)((fun _seen -> fault "pool_entry.tag" "tag outside tuple/case" (str _seen) (["value",str spelling]) "program/decode" "decode descriptor fields" _seen; _seen) ((* end probe only *)(path j.path "0")(* probe only *)))(* end probe only *) "unknown pool entry form")
+-    | _ -> fail (* probe only *)((fun _seen -> fault "pool_entry.variant" "neither natural nor sequence" (str _seen) (["value",j.raw]) "program/decode" "decode descriptor payload" _seen; _seen) ((* end probe only *)j.path(* probe only *)))(* end probe only *) "unknown pool entry form"
++         | _ -> fail (* probe only *)((fun _seen -> fault "pool_entry.tag" "tag outside tuple/case" (str _seen) (["value",str spelling]) "program/decode" "decode descriptor fields" _seen; _seen) ((* end probe only *)(path j.path "0")(* probe only *)))(* end probe only *) "unknown pool entry form; use a value form admitted by the profile")
++    | _ -> fail (* probe only *)((fun _seen -> fault "pool_entry.variant" "neither natural nor sequence" (str _seen) (["value",j.raw]) "program/decode" "decode descriptor payload" _seen; _seen) ((* end probe only *)j.path(* probe only *)))(* end probe only *) "unknown pool entry form; use a value form admitted by the profile"
+   in
+ 
+   let grant = (member "grant" doc) in
+@@ -1043,7 +1053,7 @@
+         let accept_code = natural (member "accept" input) in
+         let reject_code = natural (member "reject" input) in
+         if ((* guard Natural b13-answer-codes *)accept_code (* compare *)=(* with *) reject_code(* end guard *)) then
+-          fail input.path "one code for both answers";
++          fail input.path "one code for both answers; supply distinct accept and reject naturals";
+         Some { claim_text; accept_code; reject_code } in
+   { intervention; reading; statement;
+     builtin_pool = (if is_b8 then Some (List.map text (items (member "builtin_pool" doc))) else None);
+@@ -1117,7 +1127,7 @@
+                                     let _loom_ord4_57883_1 = (name) in
+                                     (_loom_ord4_57883_0) = (_loom_ord4_57883_1)) then Some d else None) s.definitions with
+   | Some d -> d
+-  | None -> fail (definition_path name) "unknown definition %s" name
++  | None -> fail (definition_path name) "unknown definition %s; use a written definition name" name
+ 
+ (* The place of a definition that a name was just resolved to. It is found by
+    identity, so the name is searched once. *)
+@@ -1154,7 +1164,7 @@
+   | Some n -> n
+   | None -> (let _loom_ord4_59096_0 = ((site_path d.name occurrence)) in
+              let _loom_ord4_59096_1 = (d.name) in
+-             fail (_loom_ord4_59096_0) "unknown site %s.%s" (_loom_ord4_59096_1) occurrence)
++             fail (_loom_ord4_59096_0) "unknown site %s.%s; use a written site in this definition" (_loom_ord4_59096_1) occurrence)
+ 
+ let site_id definition occurrence = definition ^ "." ^ occurrence
+ 
+@@ -1250,11 +1260,13 @@
+                | Case_entry (choice,count,alt,_,_) ->
+                    Written_case (choice,Nat.to_decimal count,Nat.to_decimal alt,
+                                  List.hd frame.children_rev) in
+-             if Hashtbl.mem contents descriptor then
++             if Hashtbl.mem contents descriptor then begin
++               let c = Hashtbl.find contents descriptor in
++               let prior = Hashtbl.fold (fun k i found -> if i = c then Some k else found) done_ None in
+                fail (Input.path "/pool" r)
+-                 (match descriptor with
+-                  | Written_natural _ -> "two pool references hold one natural: the pool is interned by content"
+-                  | _ -> "two pool references hold one value: the pool is interned by content");
++                 "duplicate pool content at %S (earlier label %s); keep one reference and redirect uses"
++                 r (match prior with Some name -> Printf.sprintf "%S" name | None -> "not identified")
++             end;
+              let c = Hashtbl.length contents in
+              (* probe only *)pre_read "catalogue-classified" ["reference", str r; "class", i c];(* end probe only *)
+              Hashtbl.add contents descriptor c;
+@@ -1309,7 +1321,7 @@
+     let test_arity name count supplied reference =
+       let test = try (* probe only *)(fun lookup s name -> match lookup s name with
+         | answer -> pre_read "implicit-test-definition" ["test", str name; "found", Json.Bool true]; answer
+-        | exception (Malformed _ as error) -> pre_read "implicit-test-definition" ["test", str name; "found", Json.Bool false]; raise error) (* end probe only *)find_definition s name with Malformed _ -> fail (reference ()) "unknown definition %s" name in
++        | exception (Malformed _ as error) -> pre_read "implicit-test-definition" ["test", str name; "found", Json.Bool false]; raise error) (* end probe only *)find_definition s name with Malformed _ -> fail (reference ()) "unknown definition %s; use a written definition name" name in
+ 
+       if ((((* guard Int implicit-test-minimum *)count (* compare *)<(* with *) 1(* end guard *))) ||
+         ((((* guard Int implicit-test-maximum *)count (* compare *)>(* with *) 2(* end guard *))) ||
+@@ -1398,14 +1410,14 @@
+         let at = "/context/schedule/selection" in
+         if ((* guard Natural b13-schedule-visit *)visit (* compare *)=(* with *) Nat.zero(* end guard *)) then
+           fail (at ^ "/2") "a scheduled visit is positive";
+-        let d = try find_definition s definition with Malformed _ -> fail (at ^ "/0") "unknown definition %s" definition in
++        let d = try find_definition s definition with Malformed _ -> fail (at ^ "/0") "unknown definition %s; use a written definition name" definition in
+         let priced =
+           if ((* guard Text b13-schedule-entry *)occurrence (* compare *)=(* with *) "entry"(* end guard *)) then definition = s.entry
+           else match List.assoc_opt occurrence d.sites with
+             | Some (Local _ | Literal _ | Call _ | Subtract _) -> true
+             | Some (Sum _) -> (match s.profile with "a1-add-pair" -> true | _ -> false)
+             | _ -> false in
+-        if not priced then fail (at ^ "/1") "no priced event at %s.%s" definition occurrence));
++        if not priced then fail (at ^ "/1") "no priced event at %s.%s; select a priced occurrence" definition occurrence));
+   (* The B11 page supplies natural roots and only one case spelling.
+      Keeping the syntax closed here ensures every obtained operand has
+      a contribution, without guessing a price for other cases. *)
+@@ -1468,8 +1480,11 @@
+           Written_case (choice, Nat.to_decimal count, Nat.to_decimal alternative, inner (* probe only *)(Input.path "/pool" r ^ "/4")(* end probe only *) payload)
+       in
+       (match ((* probe only *)read_optional_int "catalogue-unique" (* end probe only *)(Hashtbl.find_opt classes content)), content with
+-       | Some _, Written_natural _ -> fail (Input.path "/pool" r) "two pool references hold one natural: the pool is interned by content"
+-       | Some _, _ -> fail (Input.path "/pool" r) "two pool references hold one value: the pool is interned by content"
++       | Some c, _ ->
++           let prior = Hashtbl.fold (fun k i found -> if i = c then Some k else found) class_of None in
++           fail (Input.path "/pool" r)
++             "duplicate pool content at %S (earlier label %s); keep one reference and redirect uses"
++             r (match prior with Some name -> Printf.sprintf "%S" name | None -> "not identified")
+        | None, _ -> ());
+       let c = Hashtbl.length classes in(* probe only *)
+       pre_read "catalogue-classified" ["reference", str r; "class", i c];(* end probe only *)
+@@ -1528,7 +1543,7 @@
+         "choice name %s has a mark of the printed form, one of . ( ) , ⟨ ⟩" choice
+     end)
+     s.declarations;
+-  if s.definitions = [] then fail "/program/definitions" "no definition";
++  if s.definitions = [] then fail "/program/definitions" "no definition; supply the entry definition";
+   if not (distinct_at "definition-domain" (List.map (fun d -> d.name) s.definitions)) then fail "/program/definitions" "a definition is written twice";
+   (* Positions survive the order-preserving map below. Defer every
+      diagnostic until its original document or observer checkpoint. *)
+@@ -1588,9 +1603,9 @@
+     let active = Hashtbl.create 8 and checked = Hashtbl.create 16 in
+     let rec walk scope occurrence =
+       if (e3 s.profile || Option.is_none s.builtin_pool) then walk_site scope occurrence
+-      else if Hashtbl.mem active occurrence then fail (site_path d.name occurrence) "cyclic occurrence"
++      else if Hashtbl.mem active occurrence then fail (site_path d.name occurrence) "cyclic occurrence; make child edges acyclic"
+       else if not (Hashtbl.mem checked (occurrence,scope)) then begin
+-        if Hashtbl.length checked >= walk_bound then fail (site_path d.name occurrence) "occurrence walk bound";
++        if Hashtbl.length checked >= walk_bound then fail (site_path d.name occurrence) "occurrence walk bound reached; reduce distinct site/scope pairs";
+         Hashtbl.add active occurrence ();
+         walk_site scope occurrence;
+         Hashtbl.remove active occurrence;
+@@ -1613,7 +1628,7 @@
+             | _ -> Hashtbl.replace resolved occurrence binder)
+          | [] -> (let _loom_ord4_77099_0 = ((site_path d.name occurrence ^ "/1")) in
+                   let _loom_ord4_77099_1 = (d.name) in
+-                  fail (_loom_ord4_77099_0) "unbound local %s at %s.%s" written (_loom_ord4_77099_1) occurrence)
++                  fail (_loom_ord4_77099_0) "unbound local %s at %s.%s; name a unique in-scope binder" written (_loom_ord4_77099_1) occurrence)
+          | _ ->
+            (let _loom_ord4_77222_0 = ((site_path d.name occurrence ^ "/1")) in
+             let _loom_ord4_77222_1 = (d.name) in
+@@ -1623,7 +1638,7 @@
+                              let _loom_ord4_77480_1 = (s.pool) in
+                              ((has_key "literal-target" (_loom_ord4_77480_0) (_loom_ord4_77480_1)))) then (let _loom_ord4_77523_0 = ((site_path d.name occurrence ^ "/1")) in
+                                                              let _loom_ord4_77523_1 = (d.name) in
+-                                                             fail (_loom_ord4_77523_0) "literal outside the pool at %s.%s" (_loom_ord4_77523_1) occurrence)
++                                                             fail (_loom_ord4_77523_0) "literal outside the pool at %s.%s; use a defined catalogue reference" (_loom_ord4_77523_1) occurrence)
+       | Call (target, arguments) ->
+         let found = (find_definition s target) in
+         let expected = List.length found.parameters in
+@@ -1632,7 +1647,7 @@
+         if ((* guard Int call-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then
+           (let _loom_ord4_77990_0 = ((site_path d.name occurrence ^ "/2")) in
+            let _loom_ord4_77990_1 = (d.name) in
+-           fail (_loom_ord4_77990_0) "argument count at %s.%s" (_loom_ord4_77990_1) occurrence);
++           fail (_loom_ord4_77990_0) "argument count mismatch at %s.%s: %s expects %d, got %d; match the callee parameter count" (_loom_ord4_77990_1) occurrence target expected count);
+         List.iter (walk scope) arguments
+       | Let (initializer_, body) ->
+         walk scope initializer_;
+@@ -1694,7 +1709,7 @@
+       let occurrence, _ = List.find (fun (k,_) -> not (Hashtbl.mem seen k)) d.sites in
+       (let _loom_ord4_81243_0 = ((site_path d.name occurrence)) in
+        let _loom_ord4_81243_1 = (d.name) in
+-       fail (_loom_ord4_81243_0) "unreachable site in %s" (_loom_ord4_81243_1))
++       fail (_loom_ord4_81243_0) "unreachable site in %s; connect it to a root or rule body, or remove it" (_loom_ord4_81243_1))
+     end;
+     { d with sites =
+         List.map (fun (occurrence, n) ->
+@@ -1722,9 +1737,9 @@
+                                       let _loom_ord4_82300_1 = (name) in
+                                       (_loom_ord4_82300_0) = (_loom_ord4_82300_1)) then Some d else None) definitions with
+     | Some d -> d
+-    | None -> fail (definition_path name) "unknown definition %s" name
++    | None -> fail (definition_path name) "unknown definition %s; use a written definition name" name
+   in
+-  let entry = try resolved s.entry with Malformed _ -> fail "/program/entry" "unknown definition %s" s.entry in
++  let entry = try resolved s.entry with Malformed _ -> fail "/program/entry" "unknown definition %s; use a written definition name" s.entry in
+   (match entry.shape with
+    | Plain _ -> ()
+    | Ruled _ -> fail (definition_path entry.name ^ "/rules") "the entry must be a definition with a root, not one by rules");
+@@ -1752,9 +1767,9 @@
+       let at = "/context/schedule/selection" in
+       if Nat.equal visit Nat.zero then fail (at ^ "/2") "a scheduled visit is positive";
+       match Option.get timer_place with
+-      | None, _ -> fail (definition_path name) "unknown definition %s" name
++      | None, _ -> fail (definition_path name) "unknown definition %s; use a written definition name" name
+       | Some _, `Priced -> ()
+-      | Some _, _ -> fail (at ^ "/1") "no priced event at %s.%s" name occurrence)
++      | Some _, _ -> fail (at ^ "/1") "no priced event at %s.%s; select a priced occurrence" name occurrence)
+       s.intervention;
+   { s with definitions; first_callee = Some (callee_of entry); selected_callee; written_selection } end
+ 
+@@ -1842,7 +1857,7 @@
+           let d = definition_at s c in
+           let rec check child = match site_node d child with
+             | Let (_, body) -> check body
+-            | Case_of _ -> fail (site_path d.name child) "analysis as a live primitive operand"
++            | Case_of _ -> fail (site_path d.name child) "analysis as a live primitive operand; use a call or paid local read boundary if appropriate"
+             | _ -> () in
+           let inspect = function
+             | _, Call (callee, _) -> Some callee
+@@ -2467,13 +2482,19 @@
+       let entries = (Option.get s.tuple_input).entries in
+       let steps = ref 0 and total = ref 0 and reserved_total = ref 0 in
+       let memo = Hashtbl.create 16 and candidate = ref None in
+-      let excess r =
++      let excess reserved r =
+         fail (Input.path "/pool" r)
+-          "the walk of the admitted roots reached its bound of %d entries" walk_bound in
++          "%s limit exceeded (%d); use fewer %s"
++          (if reserved then "Reserved distinct-label walk" else "Offered/literal path-visit walk")
++          walk_bound (if reserved then "distinct reserved labels" else "offered/literal path visits") in
++      let excess_ground r =
++        fail (Input.path "/pool" r)
++          "Reserved ground-count limit exceeded (%d); inspect faulty root descriptors and alternatives"
++          walk_bound in
+       let charge reserved r n =
+         if reserved then begin
+           reserved_total := min (walk_bound + 1) (!reserved_total + n);
+-          if !reserved_total > walk_bound then excess r
++          if !reserved_total > walk_bound then excess_ground r
+         end;
+         total := !total + n in
+       let walk reserved root start =
+@@ -2501,7 +2522,7 @@
+                     ["counter",str "steps"; "value",i !steps; "limit",i walk_bound;
+                      "member_read",Json.Bool false] "program/grounds" "lookup candidate descriptor"
+                     (Input.path "/pool" r);(* end probe only *)
+-                  excess r
++                  excess reserved r
+                 end;
+                 let path = r :: prefix in
+                 if reserved then pending := `Finish (r, !reserved_total) :: rest;
+@@ -2560,7 +2581,7 @@
+         let next = !total + n in
+         if ((* guard Int reserved-ground-bound *)next (* compare *)>(* with *) walk_bound(* end guard *)) then
+           fail (Input.path "/pool" r)
+-            "the walk of the admitted roots reached its bound of %d entries" walk_bound;
++            "Reserved ground-count limit exceeded (%d); inspect faulty root descriptors and alternatives" walk_bound;
+         total := next
+       in
+       let rec check builtin root path r =
+@@ -2586,7 +2607,7 @@
+             let _loom_ord4_116447_1 = (walk_bound) in
+             (_loom_ord4_116447_0) > (_loom_ord4_116447_1)) then fail (* probe only *)((fun _seen -> fault "grounds.check" "steps > walk_bound" (Json.Null) (let _loom_ord4_116563_0 = ("value",i !steps) in
+                                                              let _loom_ord4_116563_1 = ("limit",i walk_bound) in
+-                                                             (["counter",str "steps";(_loom_ord4_116563_0);(_loom_ord4_116563_1);"member_read",Json.Bool false])) "program/grounds" "lookup candidate descriptor" _seen; _seen) ((* end probe only *)(Input.path "/pool" r)(* probe only *)))(* end probe only *) "the walk of the admitted roots reached its bound of %d entries" walk_bound;
++                                                             (["counter",str "steps";(_loom_ord4_116563_0);(_loom_ord4_116563_1);"member_read",Json.Bool false])) "program/grounds" "lookup candidate descriptor" _seen; _seen) ((* end probe only *)(Input.path "/pool" r)(* probe only *)))(* end probe only *) "Root-walk visit limit exceeded (%d); use fewer root-path visits" walk_bound;
+         let path = path @ [r] in
+         match (let _loom_ord4_116933_0 = (r) in
+                        let _loom_ord4_116933_1 = (s.pool) in
+@@ -6970,9 +6991,9 @@
+            (let expected = String.length prefix in
+             let count = String.length k in
+             ((* guard Int purchase-family-suffix *)count (* compare *)=(* with *) expected(* end guard *)))) then
+-        fail "/fixture_key" "the family or edition of the fixture key is missing or inconsistent") written.fixture_key;
++        fail "/fixture_key" "fixture key family or edition missing/inconsistent; use batch/start@edition as required") written.fixture_key;
+     let suffix = match written.reading with None -> "" | Some reading -> "/" ^ reading_name reading in
+-    if (((* guard Text purchase-key *)key (* compare *)<>(* with *) Option.value written.fixture_key ~default:expected_key ^ suffix(* end guard *))) then fail "argv[1]" "the key differs from the document's batch and start";
++    if (((* guard Text purchase-key *)key (* compare *)<>(* with *) Option.value written.fixture_key ~default:expected_key ^ suffix(* end guard *))) then fail "argv[1]" "purchase key differs from the document; use batch/start or its qualified fixture key and reading";
+     let has_add = ref false in
+     let s = structure ~has_add written in
+     check_call_scope s;
