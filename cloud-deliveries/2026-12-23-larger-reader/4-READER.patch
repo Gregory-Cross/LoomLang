@@ -1,0 +1,990 @@
+diff --git a/reference/lean/E3/EXTENSION.md b/reference/lean/E3/EXTENSION.md
+index 6b62da3..638acac 100644
+--- a/reference/lean/E3/EXTENSION.md
++++ b/reference/lean/E3/EXTENSION.md
+@@ -34,7 +34,8 @@ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is
+ - **The price fits the value.** The construction is the width of the value (`and_range`, `or_width`, `xor_range`, `shl_width`, `shr_width`, `mul_range`; `Names/Paid.lean` uses this for `made_number_paid`). It lies between the two bounds that a refusal shows, and both bounds occur for any two widths (`andLo_attained` to `mul_attained`). For `divmod.funded` the construction lies within the bounds too (`divmod_range`), but not both need occur.
+ - **A shift that is refused without a price** (`shl_certified`). The page lets `shl` be refused without a price if b ≥ bits(W) + 2, W being the work that is left. Here each shift has its price, and the theorem says that it is then above W, so the run ends at the same place for the same reason. This keeps the plan of a run free of the balances, on which theorems 2 and 3 rest.
+ - **The division is right for all numbers** (`divmod_right`). x = y·q + r. If y > 0, r < y, and no other pair does both. If y = 0, q = 0 and r = x. `divmod_cons`: the construction is 3 and the widths of both numbers, or 3 for y = 0. The value itself is Lean's x / y and x % y, and that of the product Lean's x·y. No schedule of digit steps is modelled, so nothing is said of one.
+-- **Names, with three values in one event.** `counter_counts`: the counter is 1 plus the number of values formed. `kth_value_formed`: list the values formed, within a division quotient, remainder, tuple; the k-th has the name k. `construction_is_cost`: every event pays as construction exactly the costs of what it forms. `made_number_paid` names the event by what it made. For a run without a division by a positive number `kth_forming_event` and `counter_counts_one` say what edition 3 said, and for a program of edition 3 `Edition3.kth_forming_event` needs no condition.
++- **The digits read** (`LoomE3/Digits.lean`): the ranges that the page's second table gives to each operation on two numbers. They lie inside the operands (`digits_inside`). They are enough: two pairs of operands with the same widths and zero marks and the same digits in these ranges have the same row, price, bounds and value (`digits_enough`). One value is excepted, ⟨0, x⟩ of a division by zero, which holds x itself and reads no digit of it. Not said: that no smaller ranges would do, and that a program reads nothing else.
++- **Names, with three values in one event.** `counter_counts`: the counter is 1 plus the number of values formed. `event_numbers`, `division_event`: if the events before a division formed m values, its quotient is value m+1, its remainder m+2 and its tuple m+3. `kth_value_formed`: list the values formed, within a division quotient, remainder, tuple; the k-th has the name k. `construction_is_cost`: every event pays as construction exactly the costs of what it forms. `made_number_paid` names the event by what it made. For a run without a division by a positive number `kth_forming_event` and `counter_counts_one` say what edition 3 said, and for a program of edition 3 `Edition3.kth_forming_event` needs no condition.
+ - **Euclid** (`Euclid.solves`): the greatest common divisor of any two numbers by repeated division, at an exact price.
+ - **A program** (`Halves.solves`): ⟨⌊n/2⌋, n mod 2⟩ for every n, by one shift and one `and`, with the price in closed form.
+ - **The old theorems.** Of the 415 statements 394 stand word for word, 2 of them in another file.
+@@ -42,7 +43,7 @@ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is
+ 
+ ## What is only compared
+ 
+-`checks/later.py` (check 5): 305 documents with these operations, beside the stored answers of an evaluator that has them (main at 93fdc265 with the two patches of claude/cloud-2026-12-23-seven-in-todays-evaluator). They reach all sixteen rows and, for each operation, a refusal for each kind and a stop at each instant.
++`checks/later.py` (check 5): 305 documents with these operations, beside the stored answers of an evaluator that has them (main at 93fdc265 with the two patches of claude/cloud-2026-12-23-seven-in-todays-evaluator). For each the ranges of digits read are compared too. The documents reach all sixteen rows and, for each operation, a refusal for each kind and a stop at each instant.
+ 
+ ## Choices
+ 
+@@ -53,4 +54,4 @@ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is
+ 
+ ## What is missing for the whole next edition
+ 
+-The digit ranges of the page are a matter of the record, which this text leaves out (CHOICES.md, 16).
++The record itself, which this text leaves out (CHOICES.md, 16). Of the digits read it has the ranges, not the line in which they stand.
+diff --git a/reference/lean/E3/LoomE3.lean b/reference/lean/E3/LoomE3.lean
+index 4c615ff..5854ea3 100644
+--- a/reference/lean/E3/LoomE3.lean
++++ b/reference/lean/E3/LoomE3.lean
+@@ -9,6 +9,7 @@ import LoomE3.Programs.Search
+ import LoomE3.Programs.ParityWrong
+ import LoomE3.Programs.TupleSumWrong
+ import LoomE3.Checks
++import LoomE3.Digits
+ import LoomE3.Names.Paid
+ import LoomE3.Names.Memory
+ import LoomE3.Names.Compare
+diff --git a/reference/lean/E3/LoomE3/Checks.lean b/reference/lean/E3/LoomE3/Checks.lean
+index b50e92b..63dd4e9 100644
+--- a/reference/lean/E3/LoomE3/Checks.lean
++++ b/reference/lean/E3/LoomE3/Checks.lean
+@@ -7,6 +7,7 @@ import LoomE3.Decode
+ import LoomE3.Programs.Halves
+ import LoomE3.Programs.Euclid
+ import LoomE3.Edition3.Record
++import LoomE3.Digits
+ /-
+ Small cases, decided by Lean at build time: programs that the checks before entry must accept or refuse,
+ the clauses of matching and case analysis, and the claims on the five programs, two of them in full.
+@@ -244,6 +245,100 @@ end
+ example : [PrimOp.band, .bor, .bxor, .shl, .shr, .mul, .divmod].map (fun op => (primEvent op (.tuple []) (n 5)).1.price) = List.replicate 7 ⟨5, 0⟩ := by decide
+ example : Halves.fullPrice 22 = ⟨20 + 4 + 4 * (4 + 5) + 15, 8⟩ := by decide
+ example (k : Nat) : Returns Halves.program (n k) (.tuple [n (k / 2), n (k % 2)]) (Halves.fullPrice k) := (Halves.solves.2 k).2
++-- The theorems on names and on what a value costs, word for word: without a second place, one that says less would go unnoticed.
++section
++open Names
++
++example (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
++    (newRun D P σ x k).names = ((newRun D P σ x k).trace.map fun x => formedBy x.base.row).sum + 1 := counter_counts D P σ x k
++
++example (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
++    ∀ e ∈ (newRun D P σ x k).trace, e.act.made.length = formedBy e.base.row := event_forms_its_row D P σ x k
++
++example (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) (i : Nat) (key : Key) (a : Name)
++    (h : ((newRun D P σ x k).trace.reverse.flatMap fun e => e.act.made)[i]? = some (key, a)) : a = .formed (i + 1) := kth_value_formed D P σ x k i key a h
++
++example (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
++    let t := (newRun D P σ x k).trace
++    (∀ e ∈ t, e.base.cons = (e.act.made.map fun v => v.1.cost).sum) ∧
++      ((t.reverse.flatMap fun e => e.act.made).map fun v => v.1.cost).sum = paidC t := construction_is_cost D P σ x k
++
++example (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) {later earlier : List NEvent} {e : NEvent}
++    (h : (newRun D P σ x k).trace = later ++ e :: earlier) {j : Nat} {key : Key} {a : Name} (hj : e.act.made[j]? = some (key, a)) :
++    a = .formed ((earlier.reverse.flatMap fun e => e.act.made).length + j + 1) := event_numbers D P σ x k h hj
++
++example (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) {later earlier : List NEvent} {e : NEvent}
++    (h : (newRun D P σ x k).trace = later ++ e :: earlier) (h3 : formedBy e.base.row = 3) :
++    let m := (earlier.reverse.flatMap fun e => e.act.made).length
++    ∃ q r, e.act = .divided q r (.formed (m + 1)) (.formed (m + 2)) (.formed (m + 3)) ∧ e.base.cons = 3 + bits q + bits r := division_event D P σ x k h h3
++
++example {D : Catalogue} {P : Program} {σ : Schedule} {x : Value} {k : Pair} {t : List NEvent}
++    {vs : List NValue} (h : Moment D P σ x k t vs) {m n : Nat} (hu : ∃ v ∈ vs, NValue.nat (.formed m) n ∈ v.parts) :
++    (∃ e ∈ t, (.nat n, .formed m) ∈ e.act.made ∧ e.base.cons = (e.act.made.map fun v => v.1.cost).sum) ∧
++      bits n ≤ paidC t ∧ bits n ≤ k.C := made_number_paid h hu
++
++example {D : Catalogue} {P : Program} {σ : Schedule} {x : Value} {k : Pair} {t : List NEvent}
++    {vs us : List NValue} (h : Moment D P σ x k t vs)
++    (hu : ∀ u ∈ us, (∃ v ∈ vs, u ∈ v.parts) ∧ ∃ m, u.name = .formed m) (hd : (us.map NValue.name).Nodup) :
++    (us.map fun u => u.key.cost).sum ≤ paidC t ∧ (us.map fun u => u.key.cost).sum ≤ k.C := held_cost_paid h hu hd
++
++example {P : Program} {x : Value} {σ : Schedule} {k : Pair} (hD : Good D P x)
++    {t t' : List NEvent} {vs vs' : List NValue} (h : Moment D P σ x k t vs) (h' : Moment D P σ x k t' vs')
++    {u u' : NValue} (hu : ∃ v ∈ vs, u ∈ v.parts) (hu' : ∃ v ∈ vs', u' ∈ v.parts) (he : u.name = u'.name) : u = u' := one_name_one_value hD h h' hu hu' he
++
++example {D : Catalogue} {P : Program} {σ : Schedule} {c d : NConfig Nat} (h : c.core = d.core) :
++    let o := nrun newRule D P σ c
++    let o' := nrun newRule D P σ d
++    o.result = o'.result ∧ o.bal = o'.bal ∧ o.names = o'.names ∧
++      ∃ new, o.trace = new ++ c.trace ∧ o'.trace = new ++ d.trace := core_decides h
++
++example {D : Catalogue} {P : Program} {σ : Schedule} {m n : Nat} {c c' : NConfig Nat}
++    (hd : Dead m c) (hm : m < c.names) (h : after newRule D P σ n c = some c') :
++    Dead m c' ∧ ∃ new, c'.trace = new ++ c.trace ∧ ∀ x ∈ new, ¬ x.mentions m := dead_stays_dead hd hm h
++
++example {D : Catalogue} {P : Program} {σ : Schedule} {m : Nat} {c : NConfig Nat}
++    (hd : Dead m c) (hm : m < c.names) :
++    let o := nrun newRule D P σ c
++    (∀ v ∈ o.result.holders, Name.formed m ∉ v.names) ∧
++    (∀ r ops, o.result = .cut r ops → Name.formed m ∉ ops) ∧
++    ∃ new, o.trace = new ++ c.trace ∧ ∀ x ∈ new, ¬ x.mentions m := dead_at_end hd hm
++
++example (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
++    let o := oldRun D P σ x k
++    let n := newRun D P σ x k
++    o.trace.map NEvent.base = n.trace.map NEvent.base ∧
++    ledger k o.trace.reverse = ledger k n.trace.reverse ∧
++    o.bal = n.bal ∧
++    o.result = n.result.rename (oldName D P σ x k) ∧
++    (∀ d, oldName D P σ x k (.doc d) = .doc d) ∧
++    o.erase = n.erase ∧ n.erase = outcome P σ x k := two_ways_one_run D P σ x k
++
++example (x y : Nat) :
++    divmodOf x y = .tuple [.nat (x / y), .nat (x % y)] ∧ x = y * (x / y) + x % y ∧
++      (0 < y → x % y < y ∧ ∀ q r, x = y * q + r → r < y → q = x / y ∧ r = x % y) ∧ (y = 0 → x / y = 0 ∧ x % y = x) := divmod_right x y
++
++example (x y : Nat) : (divmodQuote x y).cons = if y = 0 then 3 else 3 + bits (x / y) + bits (x % y) := divmod_cons x y
++
++-- an event that divides mentions the numbers of its three values, and of its operands, and no other
++def division : NEvent := ⟨⟨⟨"d", "o"⟩, 1, .divmodFunded, 100, 6⟩, [.doc (.label "seven"), .formed 4], .divided 2 1 (.formed 5) (.formed 6) (.formed 7)⟩
++example : [4, 5, 6, 7].all (fun m => .formed m ∈ division.operands ∨ .formed m ∈ division.act.made.map (·.2)) := by decide
++example : division.mentions 4 ∧ division.mentions 5 ∧ division.mentions 6 ∧ division.mentions 7 ∧ ¬ division.mentions 3 ∧ ¬ division.mentions 8 := by
++  simp [NEvent.mentions, division]
++-- a program that divides wants the standing zero installed, under its own name; then its names are in order, also if the pool has no zero
++def halve : Program := one (.prim s .divmod (.loc s 0) (.loc s 0))
++def five (z : List (Value × DocName)) : Catalogue := ⟨(.nat 5, .label "five") :: z⟩
++example : (five [(.nat 0, .zero)]).good halve (n 5) = true ∧ (five []).good halve (n 5) = false := by decide
++end
++-- the digits read: 7 by 3 (a = 3, b = 2, q = 2); 6 and 3 meet in 2, whose leading place is 1; 12 and 10 differ first at place 2
++example : digits .divmod 7 3 = ⟨some (divisionDigits 3 2 2), some [⟨false, 2, 0, .dividend⟩, ⟨true, 1, 0, .compare⟩, ⟨true, 0, 1, .subtract⟩]⟩ ∧
++    digits .divmod 3 7 = ⟨none, some [⟨false, 1, 0, .remainder⟩]⟩ ∧ digits .divmod 7 0 = ⟨none, none⟩ := by decide
++example : digits .band 6 3 = ⟨some [⟨false, 1, 1, .column⟩, ⟨true, 1, 1, .column⟩], some [⟨false, 0, 1, .column⟩, ⟨true, 0, 1, .column⟩]⟩ ∧
++    digits .compare 12 10 = ⟨none, some [⟨false, 3, 2, .compare⟩, ⟨true, 3, 2, .compare⟩]⟩ := by decide
++example (op : PrimOp) (x y : Nat) : ∀ r ∈ (digits op x y).all, ∀ i, r.has i → i < bits (r.of x y) := digits_inside op x y
++example (op : PrimOp) {x y x' y' : Nat} (hx : bits x = bits x') (hy : bits y = bits y') (zx : x = 0 ↔ x' = 0)
++    (zy : y = 0 ↔ y' = 0) (h : ∀ r ∈ (digits op x y).all, ∀ i, r.has i → (r.of x y).testBit i = (r.of x' y').testBit i) :
++    (primEvent op (.nat x) (.nat y)).1 = (primEvent op (.nat x') (.nat y')).1 ∧
++      (op ≠ .divmod ∨ y ≠ 0 → (primEvent op (.nat x) (.nat y)).2 = (primEvent op (.nat x') (.nat y')).2) := digits_enough op hx hy zx zy h
+ -- nothing old has changed, word for word, and which programs that is about
+ example (P : Edition3.Program) (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) :
+     Runs P.up σ x k o ↔ ∃ o₀, Edition3.Runs P σ x k o₀ ∧ o₀.up = o := Edition3.same_runs P σ x k o
+diff --git a/reference/lean/E3/LoomE3/Decode.lean b/reference/lean/E3/LoomE3/Decode.lean
+index 3a910b8..e38e05b 100644
+--- a/reference/lean/E3/LoomE3/Decode.lean
++++ b/reference/lean/E3/LoomE3/Decode.lean
+@@ -404,6 +404,8 @@ structure Document where
+   linkedGrounds : List String
+   /-- the start, or why there is none; it is asked for only if there is no ground -/
+   start : R Start
++  /-- the profile has the later operations, so its records show digits as ranges -/
++  later : Bool
+ 
+ /-- How a target stands: unknown, structural or priced. -/
+ inductive Target where
+@@ -521,7 +523,7 @@ def document (text : String) : R Document := do
+     -- the reader above and the checks of Admission.lean are separate texts, and must agree
+     if !P.enters σ input || !(rows || P.inA3a) then .error "internal: Admission.lean refuses this program"
+     return ⟨P, input, ⟨W, C⟩, σ, catalogue cx label reserved⟩
+-  return ⟨name, selection, st.grounds, linked, start⟩
++  return ⟨name, selection, st.grounds, linked, start, later⟩
+ 
+ /-- The document that these bytes write. What the reader promises: it reads the very bytes of the document. If they are not
+ the UTF-8 form of a text, they are refused as a document error, wherever the fault stands: a form longer than needed, a
+diff --git a/reference/lean/E3/LoomE3/Digits.lean b/reference/lean/E3/LoomE3/Digits.lean
+new file mode 100644
+index 0000000..dcee84a
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Digits.lean
+@@ -0,0 +1,260 @@
++import LoomE3.Width
++/-
++Which digits of its operands an operation on two naturals reads, as ranges, and what they are good for: they lie inside the
++operands, and together with the headers they settle the event.
++
++PROPOSED, all of it, from table "digits read" of the page of dot/0430, E4-b. A record of edition 3 lists digits one by one and is
++not modelled (CHOICES.md, 16).
++-/
++namespace LoomE3
++
++/-- What a range is read for: the words of the page. -/
++inductive Sweep where
++  | column | dividend | compare | subtract | remainder | amount | zeroTest | copy
++deriving DecidableEq, Repr
++
++/-- PROPOSED, E4-b: "A range names an operand, a first digit, a last digit and a sweep. It says that this sweep reads every digit from
++the first to the last, both included, and in which direction it goes." The operand is `right` or not. -/
++structure Range where
++  right : Bool
++  first : Nat
++  last : Nat
++  sweep : Sweep
++deriving DecidableEq, Repr
++
++/-- The ranges of the size pass and of the emission, in the order of the record; `none` where the row has no such pass or shows none. -/
++structure Digits where
++  size : Option (List Range)
++  stage : Option (List Range)
++deriving DecidableEq, Repr
++
++def Digits.all (d : Digits) : List Range := d.size.getD [] ++ d.stage.getD []
++
++/-- Both operands whole, from the lowest digit up. -/
++def columns (a b : Nat) : List Range := [⟨false, 0, a - 1, .column⟩, ⟨true, 0, b - 1, .column⟩]
++
++/-- `and`, `or`, `xor`: the size pass goes down from place t − 1 to the leading place c − 1 of the result, the emission up from 0 to there,
++each inside the operand's own width. -/
++def bitwiseDigits (a b t c : Nat) : Digits :=
++  let down (right : Bool) (v : Nat) : List Range := if min t v < c then [] else [⟨right, min t v - 1, c - 1, .column⟩]
++  { size := some (down false a ++ down true b)
++    stage := some [⟨false, 0, min c a - 1, .column⟩, ⟨true, 0, min c b - 1, .column⟩] }
++
++/-- A funded division: the dividend from the top, the divisor to compare, and if something is ever subtracted the divisor for that. -/
++def divisionDigits (a b q : Nat) : List Range :=
++  [⟨false, a - 1, 0, .dividend⟩, ⟨true, b - 1, 0, .compare⟩] ++ if q = 0 then [] else [⟨true, 0, b - 1, .subtract⟩]
++
++/-- The table. The highest place at which two numbers of one width differ is the leading place of x xor y. -/
++def digits : PrimOp → Nat → Nat → Digits
++  | .add, x, y | .sub, x, y => ⟨some (columns (bits x) (bits y)), some (columns (bits x) (bits y))⟩
++  | .compare, x, y =>
++    ⟨none, some (if bits x = bits y then
++      [⟨false, bits x - 1, bits (x ^^^ y) - 1, .compare⟩, ⟨true, bits x - 1, bits (x ^^^ y) - 1, .compare⟩] else [])⟩
++  | .band, x, y => bitwiseDigits (bits x) (bits y) (min (bits x) (bits y)) (bits (x &&& y))
++  | .bor, x, y => bitwiseDigits (bits x) (bits y) (max (bits x) (bits y)) (bits (x ||| y))
++  | .bxor, x, y => bitwiseDigits (bits x) (bits y) (max (bits x) (bits y)) (bits (x ^^^ y))
++  | .shl, x, y =>
++    ⟨some (⟨true, bits y - 1, 0, .amount⟩ :: if bits x = 1 then [⟨false, 0, 0, .zeroTest⟩] else []),
++      some (if x = 0 then [] else [⟨false, 0, bits x - 1, .copy⟩])⟩
++  | .shr, x, y =>
++    if bits y ≤ bits (bits x) then
++      ⟨some [⟨true, bits y - 1, 0, .amount⟩], some (if bits x ≤ y then [] else [⟨false, y, bits x - 1, .copy⟩])⟩
++    else ⟨none, some []⟩
++  | .mul, x, y =>
++    ⟨some (columns (bits x) (bits y)), some (columns (min (bits x) (bits (x * y))) (min (bits y) (bits (x * y))))⟩
++  | .divmod, x, y =>
++    if y = 0 then ⟨none, none⟩
++    else if bits x < bits y then ⟨none, some [⟨false, bits x - 1, 0, .remainder⟩]⟩
++    else ⟨some (divisionDigits (bits x) (bits y) (x / y)), some (divisionDigits (bits x) (bits y) (x / y))⟩
++
++/-- The operand that a range speaks of, and whether it has the place i. -/
++def Range.of (r : Range) (x y : Nat) : Nat := if r.right then y else x
++def Range.has (r : Range) (i : Nat) : Prop := min r.first r.last ≤ i ∧ i ≤ max r.first r.last
++
++/-- THEOREM. "A digit above an operand's width is never read." -/
++theorem digits_inside (op : PrimOp) (x y : Nat) : ∀ r ∈ (digits op x y).all, ∀ i, r.has i → i < bits (r.of x y) := by
++  have hx := bits_pos x
++  have hy := bits_pos y
++  have hc := (xor_range x y).2
++  have hd := bits_pos (x ^^^ y)
++  have hc : bits (x ^^^ y) ≤ max (bits x) (bits y) := by unfold xorHi at hc; split at hc <;> omega
++  intro r hr i hi
++  unfold digits at hr
++  split at hr <;> (try simp only [bitwiseDigits, divisionDigits] at hr) <;> (repeat' split at hr) <;>
++    simp only [Digits.all, columns, Option.getD_some, Option.getD_none, List.cons_append, List.nil_append, List.append_nil,
++      List.mem_cons, List.not_mem_nil, or_false] at hr <;>
++    (try exact hr.elim) <;>
++    (repeat' refine Or.elim hr (fun hr => ?_) (fun hr => ?_)) <;>
++    subst hr <;> simp only [Range.has, Range.of, ite_true, ite_false, Bool.false_eq_true] at hi ⊢ <;> omega
++
++/-- Above its width a number has only zeros. -/
++theorem testBit_above {n i : Nat} (h : bits n ≤ i) : n.testBit i = false :=
++  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt_two_pow_bits n) (Nat.pow_le_pow_right (by decide) h))
++
++/-- Two numbers of one width with the same digits below it are equal. -/
++theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) : n = m :=
++  Nat.eq_of_testBit_eq fun i => by
++    by_cases hi : i < bits n
++    · exact h i hi
++    · rw [testBit_above (by omega), testBit_above (by omega)]
++
++/-- If two numbers differ at place d, the parts from d on decide their order. -/
++theorem order_from {x y x' y' d : Nat} (hd : x.testBit d ≠ y.testBit d) (hx : x >>> d = x' >>> d) (hy : y >>> d = y' >>> d) :
++    orderOf x y = orderOf x' y' := by
++  have hne : x / 2 ^ d ≠ y / 2 ^ d := fun h => hd (by
++    have := congrArg (fun n => n.testBit 0) h
++    simpa only [← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight, Nat.add_zero] using this)
++  rw [Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow] at hx hy
++  have lt : ∀ {a b : Nat}, a / 2 ^ d ≠ b / 2 ^ d → (a < b ↔ a / 2 ^ d < b / 2 ^ d) := fun {a b} h => by
++    constructor
++    · intro l; exact Nat.lt_of_le_of_ne (Nat.div_le_div_right (Nat.le_of_lt l)) h
++    · intro l; exact Nat.lt_of_not_le fun g => absurd (Nat.div_le_div_right (c := 2 ^ d) g) (by omega)
++  have e1 : (x < y) = (x' < y') := propext ((lt hne).trans (by rw [hx, hy]; exact (lt (hx ▸ hy ▸ hne)).symm))
++  have n1 : x ≠ y := fun h => hne (by rw [h])
++  have n2 : x' ≠ y' := fun h => hne (by rw [hx, hy, h])
++  simp only [orderOf, e1, n1, n2, ite_false]
++
++theorem shiftRight_congr {n m d : Nat} (w : bits n = bits m) (h : ∀ i, d ≤ i → i < bits n → n.testBit i = m.testBit i) : n >>> d = m >>> d :=
++  Nat.eq_of_testBit_eq fun i => by
++    rw [Nat.testBit_shiftRight, Nat.testBit_shiftRight]
++    by_cases hi : d + i < bits n
++    · exact h _ (by omega) hi
++    · rw [testBit_above (by omega), testBit_above (by omega)]
++
++/-- THEOREM (the ranges are enough). Take two pairs of naturals with the same headers, that is the same widths and zero marks. If they
++have the same digits in all ranges of the first pair, the event is the same: row, work, construction, bounds and value. One value is
++excepted: ⟨0, x⟩ of a division by zero, which reads no digit, since it holds x itself. -/
++theorem digits_enough (op : PrimOp) {x y x' y' : Nat} (hx : bits x = bits x') (hy : bits y = bits y') (zx : x = 0 ↔ x' = 0)
++    (zy : y = 0 ↔ y' = 0) (h : ∀ r ∈ (digits op x y).all, ∀ i, r.has i → (r.of x y).testBit i = (r.of x' y').testBit i) :
++    (primEvent op (.nat x) (.nat y)).1 = (primEvent op (.nat x') (.nat y')).1 ∧
++      (op ≠ .divmod ∨ y ≠ 0 → (primEvent op (.nat x) (.nat y)).2 = (primEvent op (.nat x') (.nat y')).2) := by
++  have px := bits_pos x
++  have py := bits_pos y
++  -- a range of the left or the right operand that is read whole gives that operand
++  have left : (∀ i, i < bits x → ∃ r ∈ (digits op x y).all, r.right = false ∧ r.has i) → x = x' := fun H =>
++    eq_of_digits hx fun i hi => by obtain ⟨r, hr, e, g⟩ := H i hi; simpa [Range.of, e] using h r hr i g
++  have right : (∀ i, i < bits y → ∃ r ∈ (digits op x y).all, r.right = true ∧ r.has i) → y = y' := fun H =>
++    eq_of_digits hy fun i hi => by obtain ⟨r, hr, e, g⟩ := H i hi; simpa [Range.of, e] using h r hr i g
++  have both : x = x' → y = y' → (primEvent op (.nat x) (.nat y)).1 = (primEvent op (.nat x') (.nat y')).1 ∧
++      (op ≠ .divmod ∨ y ≠ 0 → (primEvent op (.nat x) (.nat y)).2 = (primEvent op (.nat x') (.nat y')).2) := fun a b => by
++    rw [a, b]; exact ⟨rfl, fun _ => rfl⟩
++  cases op with
++  | add | sub =>
++    refine both (left fun i hi => ⟨⟨false, 0, bits x - 1, .column⟩, by simp [digits, Digits.all, columns], rfl, ?_⟩)
++      (right fun i hi => ⟨⟨true, 0, bits y - 1, .column⟩, by simp [digits, Digits.all, columns], rfl, ?_⟩) <;>
++    simp only [Range.has] <;> omega
++  | mul =>
++    refine both (left fun i hi => ⟨⟨false, 0, bits x - 1, .column⟩, by simp [digits, Digits.all, columns], rfl, ?_⟩)
++      (right fun i hi => ⟨⟨true, 0, bits y - 1, .column⟩, by simp [digits, Digits.all, columns], rfl, ?_⟩) <;>
++    simp only [Range.has] <;> omega
++  | bor | bxor =>
++    all_goals
++      have rng := (xor_range x y).2
++      have orw := or_width x y
++      unfold xorHi at rng
++      refine both (left fun i hi => ?_) (right fun i hi => ?_)
++      all_goals
++        simp only [digits, bitwiseDigits, Digits.all, Option.getD_some, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
++      · first
++        | (by_cases g : i < bits (x ^^^ y)
++           · exact ⟨_, .inr (.inl rfl), rfl, by simp only [Range.has]; omega⟩
++           · refine ⟨_, .inl (.inl (by rw [ite_eq_right (by omega)]; exact List.mem_singleton.2 rfl)), rfl, by simp only [Range.has]; omega⟩)
++        | exact ⟨_, .inr (.inl rfl), rfl, by simp only [Range.has]; omega⟩
++      · first
++        | (by_cases g : i < bits (x ^^^ y)
++           · exact ⟨_, .inr (.inr rfl), rfl, by simp only [Range.has]; omega⟩
++           · refine ⟨_, .inl (.inr (by rw [ite_eq_right (by omega)]; exact List.mem_singleton.2 rfl)), rfl, by simp only [Range.has]; omega⟩)
++        | exact ⟨_, .inr (.inr rfl), rfl, by simp only [Range.has]; omega⟩
++  | band =>
++    have rng := (and_range x y).2
++    have key : x &&& y = x' &&& y' := Nat.eq_of_testBit_eq fun i => by
++      rw [Nat.testBit_and, Nat.testBit_and]
++      by_cases hi : i < min (bits x) (bits y)
++      · simp only [digits, bitwiseDigits, Digits.all, Option.getD_some, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h
++        by_cases g : i < bits (x &&& y)
++        · rw [show x.testBit i = x'.testBit i from h _ (.inr (.inl rfl)) i (by simp only [Range.has]; omega),
++            show y.testBit i = y'.testBit i from h _ (.inr (.inr rfl)) i (by simp only [Range.has]; omega)]
++        · rw [show x.testBit i = x'.testBit i from h ⟨false, _, _, _⟩ (.inl (.inl (by rw [ite_eq_right (by omega)]; exact List.mem_singleton.2 rfl))) i
++              (by simp only [Range.has]; omega),
++            show y.testBit i = y'.testBit i from h ⟨true, _, _, _⟩ (.inl (.inr (by rw [ite_eq_right (by omega)]; exact List.mem_singleton.2 rfl))) i
++              (by simp only [Range.has]; omega)]
++      · by_cases g : bits x ≤ i
++        · rw [testBit_above g, testBit_above (n := x') (by omega)]; rfl
++        · rw [testBit_above (n := y) (by omega), testBit_above (n := y') (by omega), Bool.and_false, Bool.and_false]
++    simp only [primEvent, andQuote, key, hx, hy]
++    exact ⟨trivial, fun _ => trivial⟩
++  | shl =>
++    have ey : y = y' := right fun i hi =>
++      ⟨⟨true, bits y - 1, 0, .amount⟩, by simp [digits, Digits.all], rfl, by simp only [Range.has]; omega⟩
++    refine both ?_ ey
++    by_cases z : x = 0
++    · rw [z, zx.1 z]
++    · exact left fun i hi => ⟨⟨false, 0, bits x - 1, .copy⟩, by simp [digits, Digits.all, z], rfl, by simp only [Range.has]; omega⟩
++  | shr =>
++    by_cases near : bits y ≤ bits (bits x)
++    · have ey : y = y' := right fun i hi =>
++        ⟨⟨true, bits y - 1, 0, .amount⟩, by simp [digits, Digits.all, near], rfl, by simp only [Range.has]; omega⟩
++      have key : x >>> y = x' >>> y := shiftRight_congr hx fun i h1 h2 => by
++        simpa [Range.of] using h ⟨false, y, bits x - 1, .copy⟩ (by simp [digits, Digits.all, near]; omega) i (by simp only [Range.has]; omega)
++      subst ey
++      simp only [primEvent, shrQuote, key, hx]
++      exact ⟨trivial, fun _ => trivial⟩
++    · have f1 : bits x < y := bits_lt_of_far (by omega)
++      have f2 : bits x' < y' := bits_lt_of_far (by rw [← hx, ← hy]; omega)
++      have zero : ∀ {n k : Nat}, bits n < k → n >>> k = 0 := fun {n k} g => by
++        rw [Nat.shiftRight_eq_div_pow]
++        exact Nat.div_eq_of_lt (Nat.lt_of_lt_of_le (lt_two_pow_bits n) (Nat.pow_le_pow_right (by decide) (by omega)))
++      simp only [primEvent, shrQuote, zero f1, zero f2, ← hx, ← hy, near, ite_false,
++        show max 1 (bits x - y) = 1 by omega, show max 1 (bits x - y') = 1 by omega]
++      exact ⟨trivial, fun _ => trivial⟩
++  | compare =>
++    by_cases w : bits x = bits y
++    · have w' : bits x' = bits y' := by omega
++      have quote : compareQuote x y = compareQuote x' y' := by simp only [compareQuote, pw, hx, hy]
++      suffices k : orderOf x y = orderOf x' y' by simp only [primEvent, quote, k]; exact ⟨trivial, fun _ => trivial⟩
++      have rng := (xor_range x y).2
++      have pos := bits_pos (x ^^^ y)
++      unfold xorHi at rng
++      have hl : ∀ i, bits (x ^^^ y) - 1 ≤ i → i < bits x → x.testBit i = x'.testBit i := fun i h1 h2 => by
++        simpa [Range.of] using h ⟨false, bits x - 1, bits (x ^^^ y) - 1, .compare⟩ (by simp [digits, Digits.all, w]) i (by simp only [Range.has]; omega)
++      have hr : ∀ i, bits (x ^^^ y) - 1 ≤ i → i < bits y → y.testBit i = y'.testBit i := fun i h1 h2 => by
++        simpa [Range.of] using h ⟨true, bits x - 1, bits (x ^^^ y) - 1, .compare⟩ (by simp [digits, Digits.all, w]) i (by simp only [Range.has]; omega)
++      by_cases e : x = y
++      · have o : bits (x ^^^ y) = 1 := by rw [e, Nat.xor_self]; exact bits_zero
++        rw [eq_of_digits hx fun i hi => hl i (by omega) hi, eq_of_digits hy fun i hi => hr i (by omega) hi]
++      · have ne : x ^^^ y ≠ 0 := fun h0 => e (Nat.eq_of_testBit_eq fun i => by
++          have := congrArg (fun n => n.testBit i) h0
++          simpa [Nat.testBit_xor] using this)
++        have top := testBit_top ne
++        rw [Nat.testBit_xor] at top
++        exact order_from (d := bits (x ^^^ y) - 1) (fun h0 => by rw [h0, Bool.xor_self] at top; cases top)
++          (shiftRight_congr hx fun i a b => hl i a b) (shiftRight_congr hy fun i a b => hr i a b)
++    · have w' : bits x' ≠ bits y' := by omega
++      have quote : compareQuote x y = compareQuote x' y' := by simp only [compareQuote, pw, hx, hy]
++      suffices k : orderOf x y = orderOf x' y' by simp only [primEvent, quote, k]; exact ⟨trivial, fun _ => trivial⟩
++      rcases Nat.lt_or_gt_of_ne w with g | g
++      · have a := compare_width g
++        have b := compare_width (x := x') (y := y') (by omega)
++        simp only [orderOf, a, b, ite_true]
++      · have a := compare_width g
++        have b := compare_width (x := y') (y := x') (by omega)
++        simp only [orderOf, show ¬ x < y by omega, show ¬ x' < y' by omega, show x ≠ y by omega, show x' ≠ y' by omega, ite_false]
++  | divmod =>
++    by_cases z : y = 0
++    · have z' := zy.1 z
++      simp only [primEvent, divmodQuote, z, z', ite_true, hx]
++      exact ⟨trivial, fun g => absurd g (by simp)⟩
++    · have z' : ¬ y' = 0 := fun e => z (zy.2 e)
++      by_cases s : bits x < bits y
++      · have ex : x = x' := left fun i hi =>
++          ⟨⟨false, bits x - 1, 0, .remainder⟩, by simp [digits, Digits.all, z, s], rfl, by simp only [Range.has]; omega⟩
++        have d1 := div_short s
++        have d2 := div_short (x := x') (y := y') (by omega)
++        rw [← ex] at d2 ⊢
++        simp only [primEvent, divmodQuote, divmodOf, z, z', d1.1, d1.2, d2.1, d2.2, ite_false, ← hy, s, ite_true]
++        exact ⟨trivial, fun _ => trivial⟩
++      · refine both (left fun i hi => ⟨⟨false, bits x - 1, 0, .dividend⟩, by simp [digits, Digits.all, divisionDigits, z, s], rfl, ?_⟩)
++          (right fun i hi => ⟨⟨true, bits y - 1, 0, .compare⟩, by simp [digits, Digits.all, divisionDigits, z, s], rfl, ?_⟩) <;>
++        simp only [Range.has] <;> omega
++
++end LoomE3
+diff --git a/reference/lean/E3/LoomE3/Names/Paid.lean b/reference/lean/E3/LoomE3/Names/Paid.lean
+index a0a2674..3d8c45d 100644
+--- a/reference/lean/E3/LoomE3/Names/Paid.lean
++++ b/reference/lean/E3/LoomE3/Names/Paid.lean
+@@ -417,6 +417,37 @@ theorem construction_is_cost (D : Catalogue) (P : Program) (σ : Schedule) (x :
+   have hb := (books_end D P σ x k).priced
+   exact ⟨hb, by rw [← made_reverse, List.map_reverse, List.sum_reverse]; exact made_cost hb⟩
+ 
++/-- THEOREM (which event gives which number). Take an event of a run and what the events before it formed. If they formed m values, then
++the values that this event forms take the numbers m + 1, m + 2 and so on, in the order in which it lists them. -/
++theorem event_numbers (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) {later earlier : List NEvent} {e : NEvent}
++    (h : (newRun D P σ x k).trace = later ++ e :: earlier) {j : Nat} {key : Key} {a : Name} (hj : e.act.made[j]? = some (key, a)) :
++    a = .formed ((earlier.reverse.flatMap fun e => e.act.made).length + j + 1) := by
++  refine kth_value_formed D P σ x k _ key a ?_
++  rw [h, List.reverse_append, List.reverse_cons, List.flatMap_append, List.flatMap_append, List.append_assoc,
++    List.getElem?_append_right (Nat.le_add_right ..), Nat.add_sub_cancel_left,
++    List.getElem?_append_left (by simpa using (List.getElem?_eq_some_iff.1 hj).1)]
++  simpa using hj
++
++/-- THEOREM (a division, whole). A committed event of a row with three values, after m values: its quotient has the number m + 1, its
++remainder m + 2, their tuple m + 3, and it paid 3 and the digits of both numbers. -/
++theorem division_event (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) {later earlier : List NEvent} {e : NEvent}
++    (h : (newRun D P σ x k).trace = later ++ e :: earlier) (h3 : formedBy e.base.row = 3) :
++    let m := (earlier.reverse.flatMap fun e => e.act.made).length
++    ∃ q r, e.act = .divided q r (.formed (m + 1)) (.formed (m + 2)) (.formed (m + 3)) ∧ e.base.cons = 3 + bits q + bits r := by
++  have he : e ∈ (newRun D P σ x k).trace := by rw [h]; simp
++  have hl := event_forms_its_row D P σ x k e he
++  have hc := (construction_is_cost D P σ x k).1 e he
++  have hn := fun {j key a} => event_numbers D P σ x k h (j := j) (key := key) (a := a)
++  rw [h3] at hl
++  cases ha : e.act with
++  | divided q r a b c =>
++    rw [ha] at hn hc
++    obtain rfl := hn (j := 0) rfl
++    obtain rfl := hn (j := 1) rfl
++    obtain rfl := hn (j := 2) rfl
++    exact ⟨q, r, rfl, by rw [hc]; simp [Act.made, Key.cost]; omega⟩
++  | _ => rw [ha] at hl; simp [Act.made] at hl
++
+ /-- The sentence of edition 3, for a run in which no event forms three values: of the committed events of a forming row the one at
+ place i, counted from zero, makes the value `["formed",i+1]`, and pays its cost. -/
+ theorem kth_forming_event (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) (i : Nat) (e : NEvent)
+diff --git a/reference/lean/E3/Main.lean b/reference/lean/E3/Main.lean
+index d0d1563..0b4ac93 100644
+--- a/reference/lean/E3/Main.lean
++++ b/reference/lean/E3/Main.lean
+@@ -1,4 +1,5 @@
+ import LoomE3.Decode
++import LoomE3.Digits
+ import LoomE3.Names.Faithful
+ import LoomE3.Names.Old
+ /-
+@@ -8,6 +9,7 @@ import LoomE3.Names.Old
+   {"report":c}   one report before entry, of cause c
+   {"run":…}      for the ordinary observer the committed events, the end and the balances left
+   {"sample":…}   for linked-exact, beside the same run, the selected debit and the balances available
++Under the profile with the later operations a line has also "digits": the ranges of digits read by each operation on two numbers.
+ `e3run --earlier FILE`: the same under the earlier rule for names, each formation with its member `interned`.
+ Printing is compared with the reference evaluator (checks/compare.py), nothing about it is proved.
+ -/
+@@ -170,6 +172,43 @@ def groundsJson : List String → String
+   | [cause] => object [("report", quoted cause)]
+   | l => object [("grounds", toString l.length)]
+ 
++def Sweep.text : Sweep → String
++  | .column => "column" | .dividend => "dividend" | .compare => "compare" | .subtract => "subtract" | .remainder => "remainder-emission"
++  | .amount => "amount" | .zeroTest => "zero-test" | .copy => "copy"
++
++/-- The digits read by the operations on two numbers, event by event: place, size pass, emission. The run is gone through once more, since
++its events don't hold the operands. An event that is refused for construction or stopped under its hold has done its size pass, and
++one refused for work or stopped before its quote nothing. -/
++partial def readsOf (D : Catalogue) (P : Program) (σ : Schedule) (c : NConfig Nat) (acc : Array String) : List String :=
++  let next := nstep newRule D P σ c
++  let ranges : Option (List Range) → String
++    | none => "null"
++    | some l => array (l.map fun r => array [if r.right then "2" else "1", toString r.first, toString r.last, quoted (Sweep.text r.sweep)])
++  let acc := match c.control with
++    | .obtain _ s (.prim op) [.nat _ x, .nat _ y] [] =>
++      let d := digits op x y
++      let seen : Digits := match next with
++        | .go _ => d
++        | .stop o => if o.trace.length > c.trace.length then d else match o.result with
++          | .cut r _ => ⟨if r.axis = .construction then d.size else none, none⟩
++          | .interrupted i _ => ⟨if i.after = .hold then d.size else none, none⟩
++          | _ => ⟨none, none⟩
++      if seen = ⟨none, none⟩ then acc
++      else acc.push (array [placeJson s (visitOf s (c.trace.map NEvent.base)), ranges seen.size, ranges seen.stage])
++    | _ => acc
++  match next with
++  | .go c => readsOf D P σ c acc
++  | .stop _ => acc.toList
++
++/-- That list for a document whose profile shows it and which runs. -/
++def readsJson (bytes : ByteArray) : List (String × String) :=
++  match Decode.documentOfBytes bytes with
++  | .ok d => if d.later && d.grounds.isEmpty then match d.start with
++      | .ok s => [("digits", array (readsOf s.names s.program s.schedule (nstart s.names 1 s.input s.allowance) #[]))]
++      | _ => []
++    else []
++  | _ => []
++
+ /-- The two answers to a document. -/
+ def answers (bytes : ByteArray) (earlier : Bool) : String × String × String :=
+   match Decode.documentOfBytes bytes with
+@@ -214,5 +253,5 @@ def main (args : List String) : IO UInt32 := do
+   for line in byteLines (← IO.FS.readBinFile file) do
+     if !line.isEmpty then
+       let (start, ordinary, linked) := answers line earlier
+-      IO.println (object [("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)])
++      IO.println (object ([("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)] ++ if earlier then [] else readsJson line))
+   return 0
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index ac58a7a..4bd80a7 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -20,6 +20,7 @@ A run gets an *allowance*, two naturals (work, construction). A *site* is a writ
+ | `Admission` | what is refused before entry, for resolved programs |
+ | `Names/Named`, `Names/Run` | the same run with a name on every value: the k-th value formed is value k |
+ | `Names/Old`, `Names/Translate` | the earlier rule for names, that of editions 1 and 2, only for the comparison of the two |
++| `Digits` | which digits an operation on two numbers reads, for the later profile |
+ | `Edition3/` | the definitions as they were before the text got later operations, and the proof that nothing old has changed |
+ | `Decode`, `../Main` | the reader of start documents (JSON) and the program `e3run` |
+ 
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+index 7338233..e323875 100644
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -21,7 +21,7 @@ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `L
+   `LoomE3.Edition3.up_onto, `LoomE3.Edition3.same_entry, `LoomE3.Edition3.same_record, `LoomE3.Edition3.same_run,
+   `LoomE3.Edition3.same_record_any_rule, `LoomE3.Edition3.same_names_in_order, `LoomE3.Edition3.Program.up_inj,
+   `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+-  `LoomE3.Names.run_erase, `LoomE3.Names.kth_value_formed, `LoomE3.Names.construction_is_cost, `LoomE3.Names.event_forms_its_row,
++  `LoomE3.Names.run_erase, `LoomE3.Names.kth_value_formed, `LoomE3.Names.event_numbers, `LoomE3.Names.division_event, `LoomE3.digits_inside, `LoomE3.digits_enough, `LoomE3.Names.construction_is_cost, `LoomE3.Names.event_forms_its_row,
+   `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
+   `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,
+   `LoomE3.Names.core_decides, `LoomE3.Names.dead_stays_dead, `LoomE3.Names.dead_at_end,
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index ed13b7c..f937961 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -82,6 +82,14 @@ FAULTS = [                                                     # check, title, f
+     ("later", "quotient and remainder are exchanged in the answer", HERE, "Main.lean", "array [array [toString q, nameJson a], array [toString r, nameJson b]]", "array [array [toString r, nameJson b], array [toString q, nameJson a]]"),
+     ("build", "a division by zero uses up a number for its zero", HERE, "LoomE3/Names/Run.lean", "if y = 0 then .form (.tuple [D.zero, .nat a x]) else .divide", "if y = 0 then .divide 0 x else .divide"),
+     ("build", "a short division counts as one value", HERE, "LoomE3/Names/Count.lean", " | .mulNatural | .divmodZero => 1\n  | .divmodShort | .divmodFunded => 3", " | .mulNatural | .divmodZero | .divmodShort => 1\n  | .divmodFunded => 3"),
++    ("build", "a division mentions only its tuple", HERE, "LoomE3/Names/Memory.lean", "| .divided _ _ a b c => a = .formed m ∨ b = .formed m ∨ c = .formed m", "| .divided _ _ _ _ c => c = .formed m"),
++    ("build", "value k is the k-th only in a run without a division, the proofs mended", HERE,
++     "LoomE3/Names/Paid.lean", "(key : Key) (a : Name)\n    (h : ((newRun", "(key : Key) (a : Name)\n    (_ : ∀ e ∈ (newRun D P σ x k).trace, formedBy e.base.row ≤ 1)\n    (h : ((newRun",
++     "LoomE3/Names/Paid.lean", "refine kth_value_formed D P σ x k _ key a ?_", "refine (books_end D P σ x k).kth (key := key) ?_",
++     "LoomE3/Names/Paid.lean", "have hk := kth_value_formed D P σ x k i", "have hk := fun key a => kth_value_formed D P σ x k i key a h1"),
++    ("build", "a right shift copies one digit too many", HERE, "LoomE3/Digits.lean", "if bits x ≤ y then [] else [⟨false, y, bits x - 1, .copy⟩]", "if bits x ≤ y then [] else [⟨false, y - 1, bits x - 1, .copy⟩]"),
++    ("later", "a division that subtracts nothing reads for a subtraction", HERE, "LoomE3/Digits.lean", "++ if q = 0 then [] else", "++ if q = q + 1 then [] else"),
++    ("build", "a comparison stops above the place where two numbers differ", HERE, "LoomE3/Digits.lean", "[⟨false, bits x - 1, bits (x ^^^ y) - 1, .compare⟩, ⟨true,", "[⟨false, bits x - 1, bits (x ^^^ y), .compare⟩, ⟨true,"),
+     ("later", "the new profile has neither analyses nor rules", HERE, "LoomE3/Decode.lean", '"a4-pair" => pure (true, true)', '"a4-pair" => pure (false, true)'),
+     ("later", "the profile a3a-pair takes the later operations", HERE, "LoomE3/Decode.lean", '"a3a-pair" => pure (false, false)', '"a3a-pair" => pure (false, true)'),
+     ("later", "div is read as a product", HERE, "LoomE3/Decode.lean", '("divmod", .divmod)]', '("divmod", .divmod), ("div", .mul)]'),
+diff --git a/reference/lean/E3/checks/later-digits.jsonl b/reference/lean/E3/checks/later-digits.jsonl
+new file mode 100644
+index 0000000..13c8b89
+--- /dev/null
++++ b/reference/lean/E3/checks/later-digits.jsonl
+@@ -0,0 +1,305 @@
++[[["halves","half",1],[[2,0,0,"amount"]],[[1,1,4,"copy"]]],[["halves","last",1],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[[["halves","half",1],[[2,0,0,"amount"]],[[1,1,4,"copy"]]],[["halves","last",1],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++null
++[]
++[]
++[[["d","r",1],[[2,1,0,"amount"]],[[1,0,5,"copy"]]]]
++[]
++[[["d","r",1],[[2,1,0,"amount"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[2,1,0,"amount"]],null]]
++[[["d","r",1],[[2,1,0,"amount"]],null]]
++[[["d","r",1],[[2,1,0,"amount"]],[[1,0,5,"copy"]]]]
++[[["d","r",1],[[2,0,0,"amount"],[1,0,0,"zero-test"]],[]]]
++[]
++[[["d","r",1],[[2,0,0,"amount"],[1,0,0,"zero-test"]],null]]
++[[["d","r",1],[[2,2,0,"amount"],[1,0,0,"zero-test"]],[]]]
++[]
++[[["d","r",1],[[2,2,0,"amount"],[1,0,0,"zero-test"]],null]]
++[[["d","r",1],[[2,0,0,"amount"]],[[1,0,5,"copy"]]]]
++[]
++[[["d","r",1],[[2,0,0,"amount"]],null]]
++[[["d","r",1],[[2,2,0,"amount"]],[[1,0,2,"copy"]]]]
++[]
++[[["d","r",1],[[2,2,0,"amount"]],null]]
++[[["d","r",1],[[2,0,0,"amount"]],[[1,0,30,"copy"]]]]
++[]
++[[["d","r",1],[[2,0,0,"amount"]],null]]
++[[["d","r",1],[[2,1,0,"amount"]],[[1,3,5,"copy"]]]]
++[]
++[[["d","r",1],[[2,1,0,"amount"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[2,1,0,"amount"]],null]]
++[[["d","r",1],[[2,1,0,"amount"]],null]]
++[[["d","r",1],[[2,1,0,"amount"]],[[1,3,5,"copy"]]]]
++[[["d","r",1],[[2,0,0,"amount"]],[[1,0,0,"copy"]]]]
++[]
++[[["d","r",1],[[2,0,0,"amount"]],null]]
++[[["d","r",1],null,[]]]
++[]
++[]
++[[["d","r",1],[[2,0,0,"amount"]],[[1,0,5,"copy"]]]]
++[]
++[[["d","r",1],[[2,0,0,"amount"]],null]]
++[[["d","r",1],null,[]]]
++[]
++[]
++[[["d","r",1],[[2,0,0,"amount"]],[[1,1,30,"copy"]]]]
++[]
++[[["d","r",1],[[2,0,0,"amount"]],null]]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],null]]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],null]]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],null]]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],null]]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],null]]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],null]]
++[[["d","r",1],[[1,5,5,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,5,5,"column"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[1,5,5,"column"]],null]]
++[[["d","r",1],[[1,5,5,"column"]],null]]
++[[["d","r",1],[[1,5,5,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],null]]
++[[["d","r",1],[[2,2,2,"column"]],[[1,0,0,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[2,2,2,"column"]],null]]
++[[["d","r",1],[[1,5,5,"column"]],[[1,0,5,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,5,5,"column"]],null]]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],null]]
++[[["d","r",1],[[1,5,5,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,5,5,"column"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[1,5,5,"column"]],null]]
++[[["d","r",1],[[1,5,5,"column"]],null]]
++[[["d","r",1],[[1,5,5,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],null]]
++[[["d","r",1],[[2,2,2,"column"]],[[1,0,0,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[2,2,2,"column"]],null]]
++[[["d","r",1],[[1,5,5,"column"]],[[1,0,5,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,5,5,"column"]],null]]
++[[["d","r",1],[[1,2,0,"column"],[2,2,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,2,0,"column"],[2,2,0,"column"]],null]]
++[[["d","r",1],null,[]]]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[[["d","r",1],null,[]]]
++[[["d","r",1],[[2,2,0,"amount"]],[]]]
++[]
++[[["d","r",1],[[2,2,0,"amount"]],null]]
++[[["d","r",1],[[1,2,0,"column"],[2,2,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[[["d","r",1],[[1,5,2,"column"],[2,5,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[[["d","r",1],null,[[1,5,2,"compare"],[2,5,2,"compare"]]]]
++[]
++[]
++[]
++[]
++[[["d","r",1],null,[[1,5,2,"compare"],[2,5,2,"compare"]]]]
++[[["d","r",1],null,[]]]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[[["d","a",1],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","a",2],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","r",1],[[2,2,0,"amount"]],[[1,0,2,"copy"]]]]
++[[["d","a",1],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","a",2],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","r",1],null,[]]]
++[[["d","a",1],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","a",2],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[[["d","a",1],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","a",2],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","r",1],[[1,2,2,"column"],[2,2,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[[["d","a",1],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","a",2],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","r",1],[[1,2,0,"column"],[2,2,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[[["halves","half",1],[[2,40,0,"amount"],[1,0,0,"zero-test"]],null]]
++[[["halves","half",1],[[2,40,0,"amount"],[1,0,0,"zero-test"]],null]]
++[[["halves","half",1],[[2,70,0,"amount"],[1,0,0,"zero-test"]],[]]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],null]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,2,"column"]],[[1,0,5,"column"],[2,0,2,"column"]]]]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,0,0,"column"],[2,0,0,"column"]],null]]
++[[["d","r",1],[[1,0,0,"column"],[2,0,2,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,0,0,"column"],[2,0,2,"column"]],null]]
++[[["d","r",1],[[1,0,5,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]]]
++[]
++[[["d","r",1],[[1,0,5,"column"],[2,0,0,"column"]],null]]
++[[["d","r",1],[[1,0,2,"column"],[2,0,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[]
++[[["d","r",1],[[1,0,2,"column"],[2,0,2,"column"]],null]]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[[["d","a",1],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","a",2],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","r",1],[[1,0,2,"column"],[2,0,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]]]
++[[["d","r",1],[[1,5,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,5,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]]]
++[]
++[[["d","r",1],[[1,5,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],null]]
++[]
++[]
++[]
++[[["d","r",1],[[1,5,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],null]]
++[[["d","r",1],[[1,5,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],null]]
++[[["d","r",1],[[1,5,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,5,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]]]
++[]
++[]
++[]
++[[["d","r",1],[[1,0,0,"dividend"],[2,0,0,"compare"]],[[1,0,0,"dividend"],[2,0,0,"compare"]]]]
++[[["d","r",1],null,[[1,0,0,"remainder-emission"]]]]
++[]
++[]
++[]
++[]
++[]
++[[["d","r",1],[[1,2,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,2,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]]]
++[]
++[[["d","r",1],[[1,2,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],null]]
++[[["d","r",1],null,[[1,30,0,"remainder-emission"]]]]
++[[["d","r",1],null,[[1,2,0,"remainder-emission"]]]]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[[["d","r",1],null,[[1,2,0,"remainder-emission"]]]]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[[["d","r",1],[[1,5,0,"dividend"],[2,5,0,"compare"]],[[1,5,0,"dividend"],[2,5,0,"compare"]]]]
++[[["d","r",1],[[1,5,0,"dividend"],[2,5,0,"compare"]],null]]
++[[["d","r",1],[[1,63,0,"dividend"],[2,31,0,"compare"],[2,0,31,"subtract"]],[[1,63,0,"dividend"],[2,31,0,"compare"],[2,0,31,"subtract"]]]]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[]
++[[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["d","s",1],[[1,0,2,"column"],[2,0,3,"column"]],[[1,0,2,"column"],[2,0,3,"column"]]],[["d","s3",1],[[1,3,0,"column"],[2,3,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["d","s2",1],[[1,0,2,"column"],[2,0,0,"column"]],[[1,0,2,"column"],[2,0,0,"column"]]]]
++[[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["d","s",1],[[1,0,2,"column"],[2,0,3,"column"]],[[1,0,2,"column"],[2,0,3,"column"]]],[["d","s3",1],[[1,3,0,"column"],[2,3,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["d","s2",1],[[1,0,2,"column"],[2,0,0,"column"]],[[1,0,2,"column"],[2,0,0,"column"]]]]
++[[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["d","s",1],[[1,0,2,"column"],[2,0,3,"column"]],[[1,0,2,"column"],[2,0,3,"column"]]],[["d","s3",1],[[1,3,0,"column"],[2,3,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["d","s2",1],[[1,0,2,"column"],[2,0,0,"column"]],[[1,0,2,"column"],[2,0,0,"column"]]]]
++[[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["d","s",1],[[1,0,2,"column"],[2,0,3,"column"]],[[1,0,2,"column"],[2,0,3,"column"]]],[["d","s3",1],[[1,3,0,"column"],[2,3,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["d","s2",1],[[1,0,2,"column"],[2,0,0,"column"]],[[1,0,2,"column"],[2,0,0,"column"]]]]
++[[["d","n",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["d","i",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["d","v",1],[[2,0,0,"amount"],[1,0,0,"zero-test"]],[]]]
++[[["g","z1",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["g","cm",1],null,[]],[["g","dv",1],[[1,44,0,"dividend"],[2,3,0,"compare"],[2,0,3,"subtract"]],[[1,44,0,"dividend"],[2,3,0,"compare"],[2,0,3,"subtract"]]],[["g","z1",2],[[1,0,2,"column"],[2,0,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]],[["g","cm",2],null,[]],[["g","dv",2],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["g","z1",3],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["g","cm",3],null,[[1,0,0,"compare"],[2,0,0,"compare"]]]]
++[[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["d","s",1],[[1,0,2,"column"],[2,0,3,"column"]],[[1,0,2,"column"],[2,0,3,"column"]]],[["d","s3",1],[[1,3,0,"column"],[2,3,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["d","s2",1],[[1,0,2,"column"],[2,0,0,"column"]],[[1,0,2,"column"],[2,0,0,"column"]]]]
++[[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["d","s",1],[[1,0,2,"column"],[2,0,3,"column"]],[[1,0,2,"column"],[2,0,3,"column"]]],[["d","s3",1],[[1,3,0,"column"],[2,3,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["d","s2",1],[[1,0,2,"column"],[2,0,0,"column"]],[[1,0,2,"column"],[2,0,0,"column"]]]]
++[[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["d","s",1],[[1,0,2,"column"],[2,0,3,"column"]],[[1,0,2,"column"],[2,0,3,"column"]]],[["d","s3",1],[[1,3,0,"column"],[2,3,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["d","s2",1],[[1,0,2,"column"],[2,0,0,"column"]],[[1,0,2,"column"],[2,0,0,"column"]]]]
++[[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["d","s",1],[[1,0,2,"column"],[2,0,3,"column"]],[[1,0,2,"column"],[2,0,3,"column"]]],[["d","s3",1],[[1,3,0,"column"],[2,3,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["d","s2",1],[[1,0,2,"column"],[2,0,0,"column"]],[[1,0,2,"column"],[2,0,0,"column"]]]]
++[[["d","n",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["d","i",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["d","v",1],[[2,0,0,"amount"],[1,0,0,"zero-test"]],[]]]
++[[["g","z1",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["g","cm",1],null,[]],[["g","dv",1],[[1,44,0,"dividend"],[2,3,0,"compare"],[2,0,3,"subtract"]],[[1,44,0,"dividend"],[2,3,0,"compare"],[2,0,3,"subtract"]]],[["g","z1",2],[[1,0,2,"column"],[2,0,2,"column"]],[[1,0,2,"column"],[2,0,2,"column"]]],[["g","cm",2],null,[]],[["g","dv",2],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]],[["g","z1",3],[[1,0,0,"column"],[2,0,0,"column"]],[[1,0,0,"column"],[2,0,0,"column"]]],[["g","cm",3],null,[[1,0,0,"compare"],[2,0,0,"compare"]]]]
++[[["d","a",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["d","n",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["d","y",1],[[1,0,4,"column"],[2,0,2,"column"]],[[1,0,4,"column"],[2,0,2,"column"]]],[["d","v",1],[[2,6,6,"column"]],[[1,0,4,"column"],[2,0,6,"column"]]]]
++[[["d","s",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]]]
++[[["d","s",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],null]]
++[[["d","s",1],[[1,0,3,"column"],[2,0,3,"column"]],[[1,0,3,"column"],[2,0,3,"column"]]],[["d","q",1],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,3,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]]]
++[[["d","a",1],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","a",2],[[1,0,1,"column"],[2,0,1,"column"]],[[1,0,1,"column"],[2,0,1,"column"]]],[["d","r",1],[[1,2,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]],[[1,2,0,"dividend"],[2,2,0,"compare"],[2,0,2,"subtract"]]]]
+diff --git a/reference/lean/E3/checks/later.py b/reference/lean/E3/checks/later.py
+index 84a7299..dc22af0 100644
+--- a/reference/lean/E3/checks/later.py
++++ b/reference/lean/E3/checks/later.py
+@@ -8,10 +8,11 @@ The last three documents are of a third reader: left shifts whose result is not
+ are those of main at 93fdc265 with the two patches of claude/cloud-2026-12-23-seven-in-todays-evaluator, which prices a bitwise
+ operation with R+1 steps. Neither is adopted. With --evaluator that program is asked again. --write keeps of the given documents
+ the first one of each kind of start and answer (give later.jsonl itself first, or its last three are lost).
++later-digits.jsonl has for each document the ranges of digits read by each operation on two numbers.
+ Then three questions about the profiles, with documents made from the fixed files: the starts of edition 3 written for a3b-pair must
+ have the same answers under a4-pair; a program with a later operation must be refused under a3a-pair and a3b-pair; and one with an
+ unknown name is refused under a4-pair too. Exit 1 on any difference, or if a row or a kind of stop is missing."""
+-import argparse, collections, hashlib, json, os, re, sys, tempfile
++import argparse, collections, hashlib, json, os, re, subprocess, sys, tempfile
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ sys.dont_write_bytecode = True
+@@ -20,6 +21,7 @@ import compare as C
+ HERE = Path(__file__).resolve().parent
+ OPS = ["and", "or", "xor", "shl", "shr", "mul", "divmod"]
+ ROWS = [f"{o}.{k}" for o in OPS for k in ("natural", "wrong-kind") if o != "divmod"] + ["divmod.zero", "divmod.short", "divmod.funded", "divmod.wrong-kind"]
++SWEEPS = {"column", "dividend", "compare", "subtract", "remainder-emission", "amount", "zero-test", "copy"}
+ ABSENT = ["mod", "band", "AND", "div", ""]
+ NEED = ROWS + [f"{o} {k}" for o in OPS for k in
+         ("cut work", "cut construction", "interruption before-quote", "interruption hold", "interruption commit")] + ["shl without a price"]
+@@ -45,6 +47,28 @@ def kinds(line, answer):
+     return found
+ 
+ 
++def ranges(records):
++    """The digits read as a record shows them: place, size pass, emission, of each event that read some or says that it read none."""
++    out = []
++    short = lambda l: [[r["position"], r["first"], r["last"], r["sweep"]] for r in l]
++    for e in records:
++        if e["kind"] != "private-event" or e["event"] not in OPS + ["add", "sub", "compare"]:
++            continue
++        found = {f["phase"]: (f.get("order_witness") or f).get("digit_ranges") for f in e["fragments"] if f["phase"] in ("SizePass", "Stage")}
++        found = [found.get(p) for p in ("SizePass", "Stage")]
++        if found != [None, None]:
++            out.append([C.place(e), *(l if l is None else short(l) for l in found)])
++    return out
++
++
++def reads(program, line):
++    """The same, asked of the evaluator."""
++    d, raw = json.loads(line), line.encode()
++    p = subprocess.run([program, f'{d["batch"]}/{d["start"]}', "ordinary", "program-stdin", str(len(raw))], input=raw, capture_output=True, timeout=60)
++    records = C.lines_of(p.stdout) if p.returncode == 0 else []
++    return ranges(records) if records and records[-1]["kind"] != "pre-entry" else None
++
++
+ def profiles(program, evaluator):
+     """The faults in what the three profiles let in."""
+     as_ = lambda l, new: re.sub(r'("profile": ?")a[34][ab]?-pair"', lambda m: m[1] + new + '"', l)
+@@ -90,7 +114,8 @@ def main():
+                 had.add(kind)
+                 chosen.append(l)
+                 rows.append(json.dumps({"name": d["start"], "sha256": hashlib.sha256(l.encode()).hexdigest(), **answer}, ensure_ascii=False, separators=(",", ":")))
+-        for name, text in (("later.jsonl", chosen), ("later-expected.jsonl", rows)):
++        for name, text in (("later.jsonl", chosen), ("later-expected.jsonl", rows),
++                           ("later-digits.jsonl", [json.dumps(reads(a.evaluator, l), separators=(",", ":")) for l in chosen])):
+             (HERE / name).write_bytes(("\n".join(text) + "\n").encode("utf-8"))
+         print(f"written: {len(chosen)} documents")
+     docs, rows = lines("later.jsonl"), [json.loads(l) for l in lines("later-expected.jsonl")]
+@@ -101,6 +126,17 @@ def main():
+         with ThreadPoolExecutor(os.cpu_count()) as pool:
+             sides.append(("the evaluator", list(pool.map(lambda l: C.ask(a.evaluator, l), docs))))
+     bad, seen = 0, collections.Counter()
++    shown = [("the stored answers", [json.loads(l) for l in lines("later-digits.jsonl")])]
++    assert len(shown[0][1]) == len(docs), "not one line of digits for each document"
++    if a.evaluator:
++        with ThreadPoolExecutor(os.cpu_count()) as pool:
++            shown.append(("the evaluator", list(pool.map(lambda l: reads(a.evaluator, l), docs))))
++    for title, theirs in shown:
++        wrong = [f"  {r['name']}: digits{C.difference(x.get('digits'), y)}" for r, x, y in zip(rows, ours, theirs) if x.get("digits") != y]
++        print(f"{title}: {sum(len(y or []) for y in theirs)} events with digits read, {len(wrong)} documents differ")
++        print("\n".join(wrong[:8]), end="\n" if wrong else "")
++        bad += len(wrong)
++        bad += {s for y in theirs for e in y or [] for l in e[1:] for *_, s in l or []} != SWEEPS
+     for title, theirs in sides:
+         wrong = [f"  {r['name']}: {o}{C.difference(x[o], y[o])}" for r, x, y in zip(rows, ours, theirs) for o in C.OBSERVERS if x[o] != y[o]]
+         print(f"{title}: {len(docs)} documents, {len(wrong)} differences")
