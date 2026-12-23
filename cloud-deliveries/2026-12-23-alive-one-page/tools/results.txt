@@ -1,0 +1,75 @@
+Results, run on Linux with OCaml 4.14.1, Python 3. 'new' = d2a6cc4 + patch 1, 'list' = patches 1 and 2, 'base' = d2a6cc4.
+
+ten.py list
+      call/scope  path/scope   one/scope   max/scope   call/last   path/last   hand  image
+P1             4           7           4           7           4           7      7      4 
+P2            10          15          10          15           7          12     15     10 
+P3             7          11           7          10           7          11     11      7 
+P4             9          16           8          14           8          16     16      9 
+P5             9          18           4          13           4          18     18      9 
+P6             8          12           8          12           8          12     12      8 
+P7            10          14          10          14          10          14     14     10 
+P8             6          13           5          11           5          13     13      6 
+P9             7          11           7          11           7          11     11      7 
+P10           17          29          13          23          13          29     29     17 
+
+differ.py
+                                                               call/scope path/scope  one/scope  max/scope  call/last  path/last
+x                                                                       1          3          1          3          1          3
+a branch of 20 fields, not taken                                        1         23          1         23          1         23
+g(x), g(y) = y                                                          3          6          2          5          2          6
+let a = x+1 in (a+1)+1, x of 64 digits                                193        197        193        197        129        133
+the same without the name                                             129        132        129        132        129        132
+<x> kept by a name, then g(1)                                           8         11          6         10          4          9
+an else that forms: is the subject still held?                          3          6          3          6          3          6
+even/odd, 20 turns                                                    115        159         94        118         25         90
+even/odd, 40 turns                                                    263        347        222        266         45        170
+s+s, s = g(x) in both positions                                        11         14         11         14         11         14
+20 operands wait for a call that comes last                            23         45         23         45         23         45
+the call comes first                                                   23         45         23         45         23         45
+growths of s+s: [('main.entry', 1), ('main.s1', 2), ('g.s0', 3), ('main.s1', 3), ('g.s0', 3), ('main.s0', 4)]
+else, subject kept by fault: 5 let go: 3
+1500 drawn programs: checks at which call > path, or last > scope: 0 ; peak path/call median 1.9 most 6.0
+
+compare.py new, four parts with 55 s each: programs 0-184, 1000-1173, 2000-2195, 3000-3214
+differences 0; runs 6,930; checks 112,212; ends: live 2,185, work 1,683, planned 1,419, result 911, construction 668, failure 64
+planned stops again with L = largest_alive: 1,419 of 1,419 the same
+compare.py list, programs 5000-5099
+differences 0; runs 900; checks 13,419; planned stops again: 197 of 197 the same
+
+plant.py, 25 programs for each fault, runs that differ
+limit-strict 71, peak-after-commit-only 168, calls-kept-at-return 38, keeps-nothing 149, jump-asks 27, arguments-count 149,
+dead-values-stay 72, floor-not-reset 38, live-before-construction 18, jump-keeps-binders 11, no-check-of-sums 20
+
+linux-quickstart.py suites, new and list: 13 PASS of 13 (936 runs, bytes and digests as bound)
+older.py base list 0 300: 1,800 runs of edition 3's profiles the same (766 exit 0, 1,034 refused documents)
+
+blocks.py new list 0-1499: 916 results, the list as one.py expects and the tree as printed; 19 with more than 5 blocks
+the same with a planted fault (equal contents listed twice), 0-299: 2 of 176 differ
+
+printing.py new list
+doubling    6 tree exit 0 largest_alive 19 last line 30647 bytes, whole record 83198 bytes, memory 13 MB
+doubling    6 list exit 0 largest_alive 19 last line 2750 bytes, whole record 55301 bytes, memory 13 MB
+doubling   14 tree exit 0 largest_alive None last line 7897010 bytes, whole record 8015477 bytes, memory 54 MB
+doubling   14 list exit 0 largest_alive 43 last line 6054 bytes, whole record 124521 bytes, memory 13 MB
+doubling   18 tree exit 0 largest_alive None last line 126355250 bytes, whole record 126506721 bytes, memory 775 MB
+doubling   18 list exit 0 largest_alive 55 last line 7718 bytes, whole record 159189 bytes, memory 13 MB
+doubling  200 list exit 0 largest_alive 601 last line 84135 bytes, whole record 1752997 bytes, memory 13 MB
+nested    100 tree exit 0 largest_alive 879 last line 51151 bytes, whole record 2859694 bytes, memory 13 MB
+nested    100 list exit 0 largest_alive 879 last line 53660 bytes, whole record 2862203 bytes, memory 13 MB
+nested    400 tree exit 0 largest_alive 4295 last line 205151 bytes, whole record 11502703 bytes, memory 13 MB
+nested    400 list exit 0 largest_alive 4295 last line 215460 bytes, whole record 11513012 bytes, memory 13 MB
+doubling 6 the list unfolds to the printed tree: True
+nested 100 the list unfolds to the printed tree: True
+nested 400 the list unfolds to the printed tree: True
+
+memory.py list
+loop     100 exit 0 largest_alive 30 memory 13 MB, record 2967206 bytes
+loop     400 exit 0 largest_alive 36 memory 13 MB, record 11909835 bytes
+loop    1600 exit 0 largest_alive 42 memory 13 MB, record 48061770 bytes
+waits     50 exit 0 largest_alive 343 memory 13 MB, record 1160622 bytes
+waits    200 exit 0 largest_alive 1751 memory 13 MB, record 4637236 bytes
+waits    800 exit 0 largest_alive 8583 memory 13 MB, record 18675048 bytes
+grows    100 exit 0 largest_alive 879 memory 13 MB, record 2956155 bytes
+grows    400 exit 0 largest_alive 4295 memory 13 MB, record 11876574 bytes
+grows   1600 exit 0 largest_alive 20359 memory 13 MB, record 47940644 bytes
