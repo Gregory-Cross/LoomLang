@@ -1,0 +1,1 @@
+From card directory: python -B delivery/stage.py; python -B delivery/convert.py; cd delivery; python -B -c "import harness as h; h.fcntl.flock(h.lock,h.fcntl.LOCK_EX); h.build_ref()"; python -B run.py; python -B compare.py.
