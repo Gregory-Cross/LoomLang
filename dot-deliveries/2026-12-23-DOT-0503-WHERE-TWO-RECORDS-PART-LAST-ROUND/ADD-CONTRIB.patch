@@ -1,0 +1,353 @@
+--- a/README.md
++++ b/README.md
+@@ -41,7 +41,7 @@
+ 
+ Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
+ 
+-The folders [playground](playground/README.md), [examples](examples/README.md) and [contrib](contrib/evaluator-rust/REPORT.md) are the exceptions: they are outside contributions, and the paragraph above does not speak for them.
++The folders [playground](playground/README.md), [examples](examples/README.md) and [contrib](contrib/evaluator-rust/REPORT.md) (including [record-diff](contrib/record-diff/README.md)) are the exceptions: they are outside contributions, and the paragraph above does not speak for them.
+ 
+ ## What works today
+ 
+--- /dev/null
++++ b/contrib/record-diff/README.md
+@@ -0,0 +1,25 @@
++Find the first difference in two edition 3 records.
++Use Python 3 with its standard library.
++python record-diff.py start.json left.jsonl right.jsonl
++Use the same start and observer for both records.
++Start is parsed, not evaluated; its SHA-256 names supplied bytes only.
++Each record is JSON objects, one per LF-terminated line.
++Left/right follow command order; neither is presumed correct.
++Byte and line positions count from one across each file.
++A step lists kind, event, transition, site, visit, activation.
++A path starts at $; quoted names are keys and [0] the first item.
++Keys compare in sorted order. Number spelling counts.
++Key order or spaces can change bytes before changed values.
++Strings are escaped; long displays show a prefix of SHA-256 of the UTF-8 display.
++A matching next line suggests omission, repetition or swap.
++The hint does not replace a member comparison or prove edit history.
++EOF means the file ended, not that a run finished.
++Requested, event_debit and deficits report sought, paid and missing amounts.
++Pairs give work first and construction second.
++Estimates assume that side's recorded inputs; they cannot verify them.
++SizePass reports measured construction, not an independent measurement.
++Limits: 16 MiB per line/start, depth 400 (decoder may stop earlier).
++Pricing skips numbers over 1000 digits; number comparison is lexical.
++Open compiler/m2/editions/E3/EDITION.md at the suggested section.
++See docs/start/CHECK-A-RECORD.md to reconstruct the run.
++Equal bytes alone establish neither completion nor correctness.
+--- /dev/null
++++ b/contrib/record-diff/TABLE.md
+@@ -0,0 +1,45 @@
++# Contextual rule map (SOURCE: E3 EDITION.md, E3-a/b/c/d/e/h)
++The program's section labels are consultation hints, not an automatic proof of cause. A path is relative to a top-level row; * is an array index. All numeric/member spellings are compared, including unlisted keys, but comparison cannot infer cause. The nested obligations below are grouped by their owning object, rather than by a bare member name.
++| Row | Phase | Context / path | Consult |
++|---|---|---|---|
++| all reached | all | start_context.descriptors.{canonical,hash,profile} | E3-a,e,h |
++| all reached | all | start_context other context fields, grant, selection, offered, choices, admitted_input, entry, meaning_manifest.{head_coverage,possible_effects} | E3-a,e,h |
++| pre-entry | all | whole report including detail | E3-d |
++| private-event | all | batch,start,observer,kind,definition,occurrence,site,visit,activation,event | E3-c,e,h |
++| private-event | all | source by event: entry binder,handle,reference; literal literal/ref; local binder/commit or let site/activation/prefix/initializer identity or binding/substitution | E3-c,h |
++| private-event | all | source call target,child_sites,formals; case operands,choice,count,alternative; other primitive/tuple operands | E3-c,h |
++| private-event | all | source.operands.*.position/reference/site/paid_event or origin | E3-c,h |
++| private-event | all | initial,balances_before,requested,deficits,settled,attempted_debit,debit_attempted,event_debit,latest_debit,committed_prefix_before/after,committed_pair | E3-b,e,h |
++| private-event | all | holds_reached/released/consumed,outstanding,held_account,request_prefix,trail_prefix | E3-b,e,h |
++| private-event | all | pending_arguments/primitives/construction/loops; each frame site,activation,position,child,completed, target/event, contribution_reads | E3-c,e,h |
++| private-event | all | completed operand has site; completed argument omits it. Both have position, reference, paid_event or origin instead. Ready argument has position, reference, paid_event and for bare none also origin | E3-c,h |
++| private-event | Quote | fragments.*.requested; prepayment,arity,contribution_reads,operand_headers | E3-b,e,h |
++| private-event | Quote | operand_headers.* access,phase,reference,position,contribution,kind, width for natural, arity for length of tuple; contribution_reads.* access,phase,position,reference,contribution | E3-b,h |
++| private-event | Quote | natural_add_price/natural_sub_price.{left_width,right_width,m,p,T,R,work}; wrong kind price.{route,contributions,alpha,R,T,gamma}; compare b8_price.{route,a,b,m,p,alpha,R,T,gamma} | E3-b,h |
++| private-event | PairCheck | work_affordable,construction_affordable | E3-b,e,h |
++| private-event | WorkCheck | affordable; conditional size_pass,width_evidence | E3-b,e,h |
++| private-event | WorkCheck | width_evidence.{classification,minimum,exact_width,exact_deficit,possible_widths,deficit_image,symbolic_deficit} | E3-b,e,h |
++| private-event | WorkCheck | possible_widths/deficit_image.{kind,members or lower/upper}; symbolic_deficit site fields,visit,C,operands,profile,price_row,expression | E3-b,e,h |
++| private-event | WorkHold/FullHold | pair,unreserved, conditional replaces | E3-b,e,h |
++| private-event | SizePass | construction,digit_reads.*.{position,index,digit,reference} | E3-b,e,h |
++| private-event | ConstructionCheck | affordable,deficit | E3-b,e,h |
++| private-event | PositionCheck | arity,tuple,index,in_range,accesses.*.{access,phase,position,reference,value} | E3-b,e,h |
++| private-event | Stage/Commit.publication | entry/call activation,definition,bindings.*.{binder,bound_by_commit,reference}; literal/local reference | E3-c,h |
++| private-event | Stage/Commit.publication | tuple/case header,slots,reference; natural add/sub natural,width,binary_digits,reference,accesses | E3-b,c,h |
++| private-event | Stage/Commit.publication | compare header,slots,reference,construction,payload_source,order_witness.{method,widths or first_difference,digit_reads} with sweep | E3-b,h |
++| private-event | Stage/Commit.publication | wrong kind construction/reference; get/length route,result_source,arity,width,accesses incl obtained_reference and index,reference | E3-b,h |
++| private-event | Commit | debit,paid_event,publication | E3-c,e,h |
++| private-event | HostStop/Release | after,cause,outstanding / pair | E3-b,e,h |
++| private-event | terminal | commit and/or stop; stop site fields,visit,axis,phase,limiting_scope; host stop cause | E3-c,e,h |
++| private-event | all | primitive.{position_check,result_source,route}, conditional omission | E3-b,h |
++| private-structure | all | batch,start,observer,kind,start_context,available,committed_prefix,site fields,activation,transition; visit on analysis and rule selection, phase on rule selection | E3-e 154–164 |
++| private-structure | let-extension | binder,bound_at_prefix,let_site,reference,initializer_paid_event or initializer_origin for bare none | E3-e 158 |
++| private-structure | analysis | subject_site,choice,subject_prefix_before,subject_header,subject_origin,subject_reference,accesses,selection,stop | E3-e,h |
++| private-structure | analysis | accesses.* access,phase,reference, obtained_reference for chosen payload; binding binder,reference,activation,analysis_site,analysis_visit,branch_position,bound_at_prefix,subject_reference,subject_origin | E3-e,h |
++| private-structure | rule selection | target,ready_arguments,callee_activation,call_commit_ordinal,rejected,selected,failure,selection | E3-c,e,h |
++| private-structure | rule selection | rejected.* rule,failing_position,accesses,discarded_bindings,failure.{payload_depth,reason,expected,observed}; selected.{rule,body,accesses,substitution} | E3-e,h |
++| private-structure | rule selection | head accesses access,phase,parameter_position,payload_depth,reference,header or obtained_reference; substitution/discarded_bindings binder,reference,rule,parameter_position,payload_depth,activation,bound_at_prefix,argument_reference,argument_paid_event, optional argument_origin | E3-e,h |
++| public-projection | projection | batch,start,observer,kind,projection,private_projection_accesses.*.{access,phase,observer,reference,failure_argument conditional,position/obtained_reference conditional} | E3-e,h |
++| all | nested | site definition/occurrence/site; paid_event adds visit,activation,commit_ordinal; origin adds visit,activation,origin; header kind,arity or choice/count/alternative; result/payload_source kind,reference | E3-c,h |
++| none | none | init | no deciding sentence found |
++Audit: E3-h object table, private-event table, source table, fragment table, prices, width evidence, Stage, primitive, structural lines and public projection were each read against these groups. E3-e adds structure/public details; exact path-by-path completeness of the executable classifier is NOT ESTABLISHED. In particular E3-h refers to REF and a contract for some nested duties, unavailable as separately bound inputs. Unknown keys have only a consultation hint, never a claimed clause.
+--- /dev/null
++++ b/contrib/record-diff/record-diff.py
+@@ -0,0 +1,192 @@
++#!/usr/bin/env python3
++"""Compare the first differing record only. No correctness verdict."""
++import argparse,json,sys,hashlib,itertools,re
++from pathlib import Path
++class Number(str): pass
++ABSENT=object()
++MAX_LINE=16*1024*1024
++MAX_DEPTH=400
++def parse(raw):
++ if not raw:return None,'EOF'
++ if len(raw)>MAX_LINE:return None,'line size limit (16 MiB)'
++ if not raw.endswith(b'\n'):return None,'missing LF; possible cut record'
++ def obj(p):
++  d={}
++  for k,v in p:
++   if k in d:raise ValueError('duplicate key')
++   d[k]=v
++  return d
++ try:
++  v=json.loads(raw,object_pairs_hook=obj,parse_int=Number,parse_float=Number,parse_constant=lambda x:(_ for _ in ()).throw(ValueError('non-JSON constant')))
++  if not isinstance(v,dict):return None,'nonobject record'
++  pending=[(v,0)]
++  while pending:
++   x,d=pending.pop()
++   if d>MAX_DEPTH:return None,'nesting limit (400)'
++   if isinstance(x,dict):pending.extend((i,d+1) for i in x.values())
++   elif isinstance(x,list):pending.extend((i,d+1) for i in x)
++  return v,None
++ except RecursionError:return None,'decoder nesting limit'
++ except (ValueError,UnicodeError):return None,'cannot decode this line as a JSON object'
++def lexical(v):
++ if type(v)==Number:return str(v)
++ if isinstance(v,list):return '['+','.join(map(lexical,v))+']'
++ if isinstance(v,dict):return '{'+','.join(json.dumps(k,ensure_ascii=True)+':'+lexical(x) for k,x in v.items())+'}'
++ return json.dumps(v,ensure_ascii=True,separators=(',',':'))
++def pretty(v):
++ if v is ABSENT:return '<absent>'
++ try:s=lexical(v)
++ except RecursionError:return "<display nesting limit>"
++ return s if len(s)<=180 else s[:140]+'... (display UTF-8 SHA-256 prefix='+hashlib.sha256(s.encode()).hexdigest()[:16]+')'
++def fieldname(path):return '$'+''.join('['+str(k)+']' if isinstance(k,int) else '['+pretty(k)+']' for k in path)
++def pathdiff(a,b,p=()):
++ if type(a)!=type(b):return p,a,b
++ if isinstance(a,dict):
++  for k in sorted(a.keys()|b.keys()):
++   if k not in a:return p+(k,),ABSENT,b[k]
++   if k not in b:return p+(k,),a[k],ABSENT
++   z=pathdiff(a[k],b[k],p+(k,))
++   if z:return z
++ elif isinstance(a,list):
++  for i,(x,y) in enumerate(zip(a,b)):
++   z=pathdiff(x,y,p+(i,))
++   if z:return z
++  if len(a)!=len(b):
++   i=min(len(a),len(b));return p+(i,),a[i] if i<len(a) else ABSENT,b[i] if i<len(b) else ABSENT
++ elif a!=b:return p,a,b
++ return None
++def get(d,k,default=None):return d.get(k,default) if isinstance(d,dict) else default
++def identity(r):return tuple(get(r,k) for k in ('kind','transition','event','definition','occurrence','visit','activation','committed_prefix_before','committed_prefix'))
++def step(r):return ' / '.join(pretty(get(r,k,ABSENT)) for k in ('kind','event','transition','site','visit','activation'))
++def nat(v):
++ # Amount calculations intentionally bounded; lexical comparison itself has no digit limit.
++ if type(v)==Number and len(v)<=1000 and re.fullmatch(r'0|[1-9][0-9]*',v):return int(v)
++ return None
++def integer(v):return nat(v)
++def section(row,path):
++ key=path[-1] if path else ''
++ head=path[0] if path else ''
++ if head=='start_context':
++  if 'descriptors' in path:return 'E3-a / E3-e'
++  return 'E3-a / E3-e / E3-h'
++ if get(row,'kind')=='pre-entry':return 'E3-d'
++ if head in ('requested','deficits'):return 'E3-b / E3-e / E3-h'
++ if head=='fragments':
++  phases=get(row,'fragments',[])
++  phase=get(phases[path[1]],'phase') if isinstance(phases,list) and len(path)>1 and isinstance(path[1],int) and path[1]<len(phases) else None
++  if phase in ('Quote','WorkCheck','PairCheck','WorkHold','SizePass','ConstructionCheck','FullHold','Release','PositionCheck'):return 'E3-b / E3-e / E3-h'
++  if phase in ('Stage','Commit'):return 'E3-b / E3-c / E3-h'
++  return 'E3-e / E3-h'
++ if head in ('source','pending_arguments','pending_primitives','pending_construction','pending_loops','visit','activation','terminal'):return 'E3-c / E3-e / E3-h'
++ if head in ('initial','balances_before','settled','attempted_debit','event_debit','latest_debit','committed_pair','holds_reached','holds_released','holds_consumed','outstanding','held_account'):return 'E3-b / E3-e / E3-h'
++ if get(row,'kind') in ('public-projection','private-structure'):return 'E3-e / E3-h'
++ if head=='init':return 'No identified sentence for this path'
++ return 'E3-h (consult row; no cause determined)'
++def price(r):
++ unknown="no estimate from this tool"
++ event=get(r,'event');fs=get(r,'fragments')
++ read='read requested='+pretty(get(r,'requested',ABSENT))+'; reported paid (event_debit)='+pretty(get(r,'event_debit',ABSENT))+'; reported missing (deficits)='+pretty(get(r,'deficits',ABSENT))+'; '
++ if not isinstance(fs,list):return read+unknown
++ quotes=[x for x in fs if get(x,'phase')=='Quote']
++ if len(quotes)!=1 or not fs or get(fs[0],'phase')!='Quote':return read+unknown
++ q=quotes[0];req=get(r,'requested',ABSENT);deb=get(r,'event_debit',ABSENT)
++ def result(w,c,src):
++  return read+'conditional estimate W='+pretty(Number(str(w)))+' C='+pretty(Number(str(c)))+' from '+src
++ if event in ('entry','literal','local','call'):return result(1,0,'E3-b row at Quote')
++ if event in ('case','tuple'):
++  hs=get(q,'contribution_reads');j=nat(get(q,'arity'))
++  if not isinstance(hs,list) or j is None:return read+unknown
++  h=[nat(get(x,'contribution')) for x in hs]
++  if any(type(get(x,'contribution'))==Number and len(get(x,'contribution'))>1000 for x in hs):return read+'price number length limit (1000 digits); no estimate'
++  if any(x is None or x<1 for x in h):return read+unknown
++  if event=='case' and j==1 and len(h)==1:return result(h[0]+2,2,'Quote contribution')
++  if event=='tuple' and j==len(h):return result(sum(h)+j+1,j+1,'Quote contributions and arity')
++  return read+unknown
++ headers=get(q,'operand_headers')
++ if not isinstance(headers,list):return read+unknown
++ kinds=[get(x,'kind') for x in headers];h=[nat(get(x,'contribution')) for x in headers];w=[nat(get(x,'width')) for x in headers]
++ if any(type(get(x,k))==Number and len(get(x,k))>1000 for x in headers for k in ('contribution','width','arity')):return read+'price number length limit (1000 digits); no estimate'
++ if any((k in ('tuple','case') and v is not None and v!=1) or (k=='natural' and v is not None and width is not None and (v!=width or width<1)) for k,v,width in zip(kinds,h,w)):return read+"the headers on this side don't agree; no estimate"
++ if any(k not in ('natural','tuple','case') or v is None or v<1 or (k=='natural' and width is None) for k,v,width in zip(kinds,h,w)):return read+'missing or inconsistent header evidence; no estimate'
++ if event in ('add','sub','compare') and kinds==['natural','natural'] and all(x is not None and x>=1 for x in w):
++  a,b=w;m=max(w);p=(2*(a+b+2)).bit_length();rr=m+1 if event=='add' else a if event=='sub' else 3
++  work=a+b+rr+4*p+(2*(m+1) if event!='compare' else 1+(2*m if a==b else 0))
++  if event=='compare':return result(work,2,'Quote widths')
++  size=[nat(get(x,'construction')) for x in fs if get(x,'phase')=='SizePass']
++  if len(size)==1 and size[0] is not None and size[0]>=1:
++   c=size[0]
++   lo,hi=((a+1,a+1) if a==b and a>=2 else (m,m+1)) if event=='add' else ((1,1) if a<b else (1,max(1,a-1)) if a==b else (1,a) if a==b+1 else (a-1,a))
++   if not lo<=c<=hi:return read+'conditional estimate W='+pretty(Number(str(work)))+'; read SizePass construction='+str(c)+' outside possible widths; C '+unknown
++   return read+'conditional estimate W='+pretty(Number(str(work)))+' from Quote widths; read SizePass construction='+str(c)+' (not independently verified)' 
++  if event=='add' and a==b and a>=2:return result(work,a+1,'Quote widths (singleton)')
++  if event=='sub' and (a<b or a==b and a<=2):return result(work,1,'Quote widths (singleton)')
++  return read+'conditional estimate W='+pretty(Number(str(work)))+' from Quote widths; C '+unknown
++ if event in ('add','sub','compare','get','length') and len(headers)==(1 if event=='length' else 2) and all(x is not None and x>=1 for x in h) and all(x in ('natural','tuple','case') for x in kinds):
++  if event=='length' and kinds==['tuple']:
++   j=nat(get(headers[0],'arity'))
++   if j is not None:
++    c=max(1,j.bit_length());return result(1+c,c,'Quote arity')
++   return read+unknown
++  if event=='get' and kinds==['tuple','natural']:
++   return result(sum(h)+1,0,'Quote contributions (common request)')
++  if event in ('add','sub','compare') and kinds==['natural','natural']:return read+unknown
++  return result(sum(h)+1,0,'Quote contributions (wrong kind)')
++ return read+unknown
++def compare(start,left,right):
++ offset=0
++ with open(left,'rb') as l,open(right,'rb') as r:
++  for n in itertools.count(1):
++   a,b=l.readline(MAX_LINE+1),r.readline(MAX_LINE+1)
++   if not a and not b:break
++   if a==b and len(a)<=MAX_LINE:offset+=len(a);continue
++   delta=next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
++   out=dict(line=n,byte=offset+delta+1,category='difference',section='E3-d')
++   if len(a)>MAX_LINE or len(b)>MAX_LINE:
++    return dict(out,category='limit',known=a!=b,detail='line size limit (16 MiB); left/right examined prefixes only; later bytes unchecked')
++   x,e=parse(a);y,f=parse(b)
++   out.update(left_step=step(x),right_step=step(y))
++   if not a or not b:return dict(out,category='EOF',detail=('Left' if not a else 'Right')+' ended. Unmatched line on the other side: '+((f if not a else e) or 'object parsed by this tool')+'. Later lines unchecked.')
++   if e or f:return dict(out,category='undecoded line',detail='left: '+(e or 'object parsed by this tool')+' | right: '+(f or 'object parsed by this tool'))
++   la=l.readline(MAX_LINE+1);rb=r.readline(MAX_LINE+1)
++   matches=[]
++   if la==b:matches.append('left')
++   if rb==a:matches.append('right')
++   if matches:out['detail']='Next line matches opposite current line on: '+', '.join(matches)+'. Possible omission or change of order, repetition or swap. Only one line ahead inspected.'
++   elif len(la)>MAX_LINE or len(rb)>MAX_LINE:out['detail']='lookahead line size limit (16 MiB); alignment unknown'
++   try:p=pathdiff(x,y)
++   except RecursionError:return dict(out,category='limit',detail='comparison nesting limit; later lines unchecked')
++   if p is None:
++    out.update(category='encoding')
++    out['detail']=out.get('detail','')+' Same parsed members; byte spelling or order differs.'
++    return out
++   path,av,bv=p
++   out.update(category='field',field=fieldname(path),section=section(x,path)+' | '+section(y,path),left=pretty(av),right=pretty(bv))
++   if 'observer' in x and 'observer' in y and x['observer']!=y['observer']:
++    out['mixed_observer']=True
++    out['detail']=out.get('detail','')+' Reported observers differ; outside the same-observer contract. No pricing estimates.'
++   else:out.update(left_price=price(x),right_price=price(y))
++   return out
++ return dict(category='equal',section='E3-f',detail='Equal supplied bytes; content not validated.')
++def main():
++ p=argparse.ArgumentParser(description=__doc__);p.add_argument('start');p.add_argument('reference');p.add_argument('other');args=p.parse_args()
++ digest='not read'
++ try:
++  with open(args.start,'rb') as f:raw=f.read(MAX_LINE+1)
++  if len(raw)>MAX_LINE:raise ValueError('start size limit (16 MiB)')
++  digest=hashlib.sha256(raw).hexdigest()
++  start,error=parse(raw.rstrip(b'\n')+b'\n')
++  if error:raise ValueError(error)
++  d=compare(start,args.reference,args.other)
++ except (OSError,ValueError,RecursionError,UnicodeError) as e:d=dict(category='input-error',detail='Cannot examine input: '+(str(e) if isinstance(e,ValueError) else type(e).__name__))
++ if 'byte' in d:print(d['category']+': '+('first differing byte ' if d.get('known',True) else 'first unexamined byte ')+str(d['byte'])+' on line '+str(d['line']))
++ else:print(d['category'])
++ if 'left_step' in d:print('left reported step '+d['left_step']);print('right reported step '+d['right_step'])
++ if 'field' in d:
++  print('first path in sorted comparison (numbers by spelling): '+d['field'])
++  print('left '+d['left']+' | right '+d['right'])
++  if 'left_price' in d:
++   print("left from this side's record: "+d['left_price']);print("right from this side's record: "+d['right_price'])
++ if 'detail' in d:print(d['detail'])
++ print(('' if d.get('mixed_observer') else 'Consult '+d.get('section','E3-d')+'. ')+'Comparison establishes no cause. Start SHA-256 (supplied bytes only): '+digest)
++ print('Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.')
++if __name__=='__main__':main()
+--- /dev/null
++++ b/contrib/record-diff/test_diff.py
+@@ -0,0 +1,68 @@
++"""Synthetic pairs only; command: python -B test_diff.py."""
++import subprocess,sys,tempfile,json,pathlib,resource
++resource.setrlimit(resource.RLIMIT_AS,(4*1024**3,4*1024**3))
++new=str(pathlib.Path(__file__).with_name("record-diff.py"))
++base={'kind':'private-event','site':'d.n0','visit':1,'event':'literal'}
++def line(x):return json.dumps(x,separators=(',',':')).encode()+b'\n'
++def r(**k):return line(dict(base,**k))
++cases=[]
++def add(name,a,b,must,oldbad):cases.append((name,a,b,must,oldbad))
++for n in range(12):
++ add('list-index-'+str(n),r(a=list(range(n))),r(a=list(range(n+1))),f'["a"][{n}]','a.length')
++for n in range(10):
++ add('numeric-spelling-'+str(n),b'{"a":'+str(n).encode()+b'.0}\n',b'{"a":'+str(n).encode()+b'e0}\n','["a"]','encoding:')
++for n in range(8):
++ a,b,c=r(site='d.a'+str(n),occurrence='a'),r(site='d.b'+str(n),occurrence='b'),r(site='d.c'+str(n),occurrence='c')
++ add('swap-'+str(n),a+b+c,a+c+b,'Possible omission or change of order','missing-right')
++ add('swap-mirror-'+str(n),a+c+b,a+b+c,'Possible omission or change of order','missing-right')
++add('missing-last',r(),r()+r(site='d.last'),'d.last','transport:')
++add('doubled-last',r()+r(),r(),'Unmatched line','transport:')
++add('huge',b'{"a":'+b'9'*5000+b'}\n',b'{"a":'+b'8'*5000+b'}\n','["a"]','malformed JSON')
++add('surrogate',b'{"\\ud800":1}\n',b'{"\\ud800":2}\n','["\\ud800"]','')
++add('exponent',b'{"a":1e10000}\n',b'{"a":2e10000}\n','["a"]','encoding:')
++add('null-header',r(event='add',requested=[1,2],fragments=[{'phase':'Quote','operand_headers':[None]}]),r(event='add',requested=[1,3],fragments=[{'phase':'Quote','operand_headers':[None]}]),"header evidence",'')
++add('null-fragments',r(event='add',requested=[1,2],fragments=None),r(event='add',requested=[1,3],fragments=None),"no estimate",'')
++add('name-list',r(definition=['d'],requested=[1,0]),r(definition=['e'],requested=[1,0]),'first path','')
++add('newline-site',r(site='x\n'*20,a=1),r(site='x\n'*20,a=2),'first path','')
++a=r(event='add',requested=[24,2],fragments=[{'phase':'Quote','operand_headers':[{'kind':'natural','width':1},{'kind':'natural','width':1}]},{'phase':'SizePass','construction':2}])
++b=r(event='add',requested=[24,1],fragments=[{'phase':'Quote','operand_headers':[{'kind':'natural','width':1},{'kind':'natural','width':1}]},{'phase':'SizePass','construction':1}])
++add('size-pass',a,b,'header evidence','requires actual operands or measured size')
++# New controls: same old pairs are retained byte for byte; only changed diagnostic
++# expectations differ, notably missing contributions now intentionally abstain.
++add('empty-object',b'',b'{}\n','Left ended','')
++h=[{'kind':'natural','width':1,'contribution':1}]*2
++q={'phase':'Quote','operand_headers':h}
++add('unmeasured',r(event='add',requested=[24,None],fragments=[q]),r(event='add',requested=[24,2],fragments=[q]),'no estimate','')
++add('measured',r(event='add',requested=[24,2],fragments=[q,{'phase':'SizePass','construction':2}]),r(event='add',requested=[24,1],fragments=[q,{'phase':'SizePass','construction':1}]),'read SizePass construction','')
++huge=b'9'*1001
++x=b'{"event":"add","fragments":[{"phase":"Quote","operand_headers":[{"kind":"natural","width":'+huge+b',"contribution":'+huge+b'}]}],"requested":[0,0]}\n'
++add('1001-price-digits',x,x.replace(b'"requested":[0,0]',b'"requested":[1,0]'),'price number length limit','')
++g=[{'kind':'tuple','contribution':2},{'kind':'natural','width':1,'contribution':1}]
++add('impossible-get',r(event='get',requested=[3,0],fragments=[{'phase':'Quote','operand_headers':g}]),r(event='get',requested=[4,0],fragments=[{'phase':'Quote','operand_headers':g}]),"headers on this side don't agree",'')
++f=[{'phase':'Quote','arity':1,'contribution_reads':[]}]
++add('refused-tuple',r(event='tuple',requested=[3,2],fragments=f),r(event='tuple',requested=[4,2],fragments=f),'no estimate','')
++add('number-vs-text',b'{"x":1}\n',b'{"x":"1"}\n','left 1 | right "1"','')
++add('depth-2000',b'{"x":'+b'['*2000+b'1'+b']'*2000+b'}\n',b'{}\n','nesting limit','')
++add('duplicate',b'{"x":1,"x":2}\n',b'{"x":3}\n','cannot decode','')
++add('change-followed-by-old',r(a=1)+r(a=2),r(a=2)+r(a=1),'first path','')
++add('line-limit',b'x'*(16*1024*1024+1),b'y'*(16*1024*1024+1),'first differing byte 1 on line 1','')
++add('same-line-limit',b'x'*(16*1024*1024+1),b'x'*(16*1024*1024+1),'first unexamined byte','')
++add('mixed-observers',r(observer='ordinary'),r(observer='linked-exact'),'outside the same-observer contract','')
++fails=0
++with tempfile.TemporaryDirectory() as td:
++ p=pathlib.Path(td);(p/'s').write_text('{}')
++ def run():return subprocess.run([sys.executable,'-B',new,str(p/'s'),str(p/'a'),str(p/'b')],capture_output=True,text=True,timeout=10)
++ for name,a,b,must,_ in cases:
++  (p/'a').write_bytes(a);(p/'b').write_bytes(b)
++  y=run()
++  ok=y.returncode==0 and len(y.stdout.splitlines())<=10 and must in y.stdout
++  if name=='mixed-observers':ok=ok and 'conditional estimate' not in y.stdout and 'Consult ' not in y.stdout
++  if name=='change-followed-by-old':ok=ok and 'Possible omission' in y.stdout
++  print(name,'PASS' if ok else 'FAIL')
++  if not ok:fails+=1;print(y.stdout[:500],y.stderr[:100])
++ (p/'a').write_bytes(b'{"x":1}\n');(p/'b').write_bytes(b'{"x":2}\n')
++ import hashlib
++ first=run().stdout;(p/'s').write_text('{"different":true}');second=run().stdout
++ ok=first!=second and hashlib.sha256((p/'s').read_bytes()).hexdigest() in second and 'first differing byte' in second
++ print('start-digest','PASS' if ok else 'FAIL');fails+=not ok
++sys.exit(bool(fails))
