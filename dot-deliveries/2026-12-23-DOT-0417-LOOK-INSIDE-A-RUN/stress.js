@@ -1,0 +1,10 @@
+"use strict";
+const fs=require("fs"),crypto=require("crypto"),{scan,parseLine}=require("./parser.js");
+let sample=fs.readFileSync(__dirname+"/examples/add-linked-exact.jsonl","utf8").split("\n")[0]+"\n";
+let n=Math.ceil(50*1000*1000/Buffer.byteLength(sample));let t=sample.repeat(n),start=Date.now(),s=scan(t);
+console.log("50MB",Buffer.byteLength(t),n,s.offsets.length,JSON.stringify(s.warnings),Date.now()-start,"ms",process.memoryUsage().rss);
+if(s.offsets.length!==n)throw Error("stress line loss");
+let good=sample,broken=good+'{"kind":';
+let a=scan(broken);if(a.offsets.length!==1||!a.warnings.some(x=>x.includes("Line 2")))throw Error("broken last line not reported");
+let b=scan(good+good.replace('"balances_before":[100000,100000]','"balances_before":[9,9]'));
+console.log("broken",JSON.stringify(a.warnings),"continuity",JSON.stringify(b.warnings));
