@@ -12,6 +12,7 @@ if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)
 CHOICES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "choices.json")))
 OLD, SEVEN = ("add", "sub", "compare"), ("mul", "divmod", "shl", "shr", "and", "or", "xor")
 ZERO, NONE, EMPTY = ["canonical", "natural-zero"], ["builtin", "none"], ["builtin", "empty-tuple"]
+TOP = {"admissions", "batch", "builtin_pool", "context", "declarations", "grant", "offered", "pool", "program", "selection", "start"}
 BUILTIN = {"option": 2, "order": 3, "truth": 2}
 
 class Refused(Exception): "a document error, or the screen before entry: exit 2 and no line"
@@ -92,6 +93,8 @@ class Run:
         s.visits, s.avisits, s.open = {}, {}, []
         s.parg, s.pprim, s.pcon = [], [], []
         s.choicemap = dict(BUILTIN)
+        if isinstance(doc.get("declarations"), dict): doc["declarations"] = list(doc["declarations"].items())     # a map says the same
+        if set(doc) != TOP: raise Refused("members of the document")
         for n, c in doc["declarations"]: s.choicemap[n] = c
 
     # ---- the pool
@@ -129,14 +132,18 @@ class Run:
     # ---- before entry
     def document(s):
         d, c = s.d, s.ctx
-        top = {"admissions", "batch", "builtin_pool", "context", "declarations", "grant", "offered", "pool", "program", "selection", "start"}
-        if set(d) != top: raise Refused("members of the document")
         if set(c) != {"admission", "admission_map", "build", "descriptors", "export", "program", "schedule", "scope"}: raise Refused("context")
         if c["export"] != "b" or c["scope"] != "serial-root" or set(d["grant"]) - {"W", "C"}: raise Refused("context")
         q = c["descriptors"]
         if q["profile"] != "a4-pair" or q["canonical"] != "K0" or q["hash"] != "H0": raise Refused("descriptors")
+        if set(s.prog) != {"entry", "definitions"} or any(l not in d["pool"] for l in d["admissions"].values()): raise Refused("program or admissions")
         if s.prog["entry"] not in s.defs: raise Refused("entry")
+        if len(d["offered"]) != 1 or len(d["selection"]) != 3: raise Refused("offered or selection")
+        if any(set(n) & set(".(),⟨⟩") for n, _ in d["declarations"]): raise Refused("a mark in the name of a choice")
         for name, f in s.defs.items():
+            if set(f) not in ({"parameters", "sites", "root"}, {"parameters", "sites", "rules"}): raise Refused("members of a definition")
+            q = f["parameters"]
+            if len(set(q)) != len(q) or "entry" in q or "" in q or "entry" in f["sites"] or "" in f["sites"]: raise Refused("a name")
             if name == s.prog["entry"] and len(f["parameters"]) != 1: raise Refused("entry is not unary")
             ruled = "rules" in f; seen = set()
             def kids(x):
@@ -159,7 +166,7 @@ class Run:
             def visit(o, scope):
                 if o in seen or o not in f["sites"]: raise Refused("tree")
                 seen.add(o); x = f["sites"][o]
-                if x[0] == "local" and x[1] not in scope: raise Refused("scope")
+                if x[0] == "local" and scope.count(x[1]) != 1: raise Refused("scope")
                 if x[0] == "literal" and x[1] not in d["pool"]: raise Refused("literal")
                 kk = kids(x)
                 for i, k in enumerate(kk):
@@ -171,6 +178,7 @@ class Run:
                     if len(r["patterns"]) != len(f["parameters"]): raise Silent("a fault in a rule")
                     vs = []
                     def pat(p):
+                        if p[0] == "var" and (not p[1] or "." in p[1]) or p[0] == "con" and len(p[3]) > 1: raise Refused("a pattern")
                         if p[0] == "var": vs.append(f"{name}.r{i}.{p[1]}")
                         else:
                             if s.choicemap.get(p[1], 0) <= p[2]: raise Silent("a fault in a rule")
@@ -614,8 +622,7 @@ class Run:
 
 def write(text, observer, choices=CHOICES):
     # UNDECIDED 3, a division without room: no start can bring it about, so no record depends on it ("incomplete" is the runner's word)
-    r = Run(json.loads(text), observer, choices)
-    try: r.go()
+    try: r = Run(json.loads(text), observer, choices); r.go()
     except Refused: return 2, "", []
     return 0, "".join(l + "\n" for l in r.lines), r.facts
 
