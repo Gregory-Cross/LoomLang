@@ -1,0 +1,223 @@
+//! An evaluator for edition 3 of Loom. It takes a start document and prints how the run ended,
+//! the result, and what was paid in work and in construction.
+
+#![deny(unsafe_code)]
+
+mod admission;
+mod code;
+mod document;
+mod json;
+mod machine;
+mod memory;
+mod nat;
+mod output;
+mod prices;
+mod value;
+
+use admission::Decision;
+use code::Code;
+use document::{Refusal, Start};
+use json::Document;
+use machine::{Axis, End, Machine, Outcome, Pair, Watch};
+use nat::Nat;
+use output::{Members, Out};
+use std::ffi::OsString;
+use std::io::{self, BufWriter, Read, Write};
+use std::process::ExitCode;
+use value::{Tag, Value};
+
+const USAGE: &str = "usage: loom-e3 [options] [FILE]
+
+Runs the start document in FILE, or on standard input, and prints one line of JSON.
+
+  --linked-exact        use the linked-exact observer: check the selected event, and print what
+                        it paid and what was available right after it (default: ordinary)
+  --memory-limit MIB    stop the run when it holds this much memory (default: 4096)
+  --result-limit MIB    leave out a result whose text is longer than this (default: 1024)
+
+Exit codes: 0 the run ended or has a report before entry, 1 the command or a file failed,
+2 the document is refused, 3 one of the two limits was reached.";
+
+struct Options {
+    linked_exact: bool,
+    memory_limit: usize,
+    result_limit: u64,
+    file: Option<OsString>,
+}
+
+enum Failure {
+    /// The command line, a file or a stream.
+    Command(String),
+    Refused(Refusal),
+}
+
+impl From<io::Error> for Failure {
+    fn from(error: io::Error) -> Failure {
+        Failure::Command(error.to_string())
+    }
+}
+
+impl From<Refusal> for Failure {
+    fn from(refusal: Refusal) -> Failure {
+        Failure::Refused(refusal)
+    }
+}
+
+fn main() -> ExitCode {
+    if std::env::args_os().any(|argument| argument == "--help") {
+        let _ = writeln!(io::stdout(), "{USAGE}");
+        return ExitCode::SUCCESS;
+    }
+    let (code, message) = match options().and_then(|options| run(&options)) {
+        Ok(true) => return ExitCode::SUCCESS,
+        Ok(false) => return ExitCode::from(3),
+        Err(Failure::Command(message)) => (1, message),
+        Err(Failure::Refused(refusal)) => (2, refusal.to_string()),
+    };
+    // Nobody may be listening, and the exit code says the same.
+    let _ = writeln!(io::stderr(), "{message}");
+    ExitCode::from(code)
+}
+
+fn options() -> Result<Options, Failure> {
+    let mut options = Options {
+        linked_exact: false,
+        memory_limit: 4096 << 20,
+        result_limit: 1024 << 20,
+        file: None,
+    };
+    let mut arguments = std::env::args_os().skip(1);
+    while let Some(argument) = arguments.next() {
+        // An argument that is not Unicode can only be the name of a file.
+        let name = argument.to_str().unwrap_or_default();
+        let mut mebibytes = || {
+            let number = arguments.next().and_then(|number| number.to_str()?.parse::<u32>().ok());
+            number.ok_or(Failure::Command(format!("{name} needs a number of MiB")))
+        };
+        match name {
+            "--linked-exact" => options.linked_exact = true,
+            "--memory-limit" => options.memory_limit = (mebibytes()? as usize) << 20,
+            "--result-limit" => options.result_limit = u64::from(mebibytes()?) << 20,
+            _ if name.starts_with("--") || options.file.is_some() => {
+                return Err(Failure::Command(USAGE.to_string()))
+            }
+            _ => options.file = Some(argument),
+        }
+    }
+    Ok(options)
+}
+
+/// Prints the answer. Says whether it is the whole answer.
+fn run(options: &Options) -> Result<bool, Failure> {
+    let mut bytes = Vec::new();
+    match &options.file {
+        Some(file) => bytes = std::fs::read(file)?,
+        None => _ = io::stdin().read_to_end(&mut bytes)?,
+    }
+    let document = Document::read(&bytes).map_err(Refusal::Reader)?;
+    let start = Start::read(document.root())?;
+    let choices = match admission::decide(&start, options.linked_exact)? {
+        Decision::Enter(choices) => choices,
+        Decision::Report(report) => {
+            let report = report.to_out(start.program);
+            print(vec![("end", Out::Text("pre-entry")), ("report", report)], &[])?;
+            return Ok(true);
+        }
+    };
+    let (Some(work), Some(construction), Some(input)) =
+        (&start.work, &start.construction, start.input)
+    else {
+        unreachable!("a missing limit or an unadmitted handle is a ground")
+    };
+    let code = Code::new(&start, &choices, input);
+    let grant = (work.clone(), construction.clone());
+    let selected = if options.linked_exact { start.selected() } else { None };
+    let scheduled = start.interruption.as_ref().map(|i| (i.target.clone(), i.after));
+    let watch = Watch::new(&code, selected, scheduled);
+    let outcome = Machine::run(&code, watch, grant, options.memory_limit);
+
+    let mut members = Vec::new();
+    let (work_left, construction_left) = &outcome.available;
+    let paid = vec![
+        ("work", Out::Number(work.monus(work_left))),
+        ("construction", Out::Number(construction.monus(construction_left))),
+    ];
+    members.push(("paid", Out::Object(paid)));
+    if options.linked_exact {
+        let nothing = (Nat::ZERO, Nat::ZERO);
+        let unpaid = (nothing, outcome.available.clone());
+        let (debit, available) = outcome.sample.as_ref().unwrap_or(&unpaid);
+        members.push(("selected_debit", pair(debit)));
+        members.push(("available", pair(available)));
+    }
+    let complete = add_end(&mut members, &outcome, &start, &code, options.result_limit);
+    if !complete {
+        members.push(("incomplete", Out::Text("this program reached a limit of its own")));
+    }
+    print(members, &code.tags)?;
+    Ok(complete)
+}
+
+/// Adds how the run ended and what belongs to that end. Says whether everything is there.
+fn add_end<'a>(
+    members: &mut Members<'a>,
+    outcome: &'a Outcome,
+    start: &'a Start,
+    code: &'a Code<'a>,
+    result_limit: u64,
+) -> bool {
+    let mut room = result_limit;
+    let mut fits = |value: &Value| value.fits(&mut room, &code.tags).is_ok();
+    let mut complete = true;
+    let end = match &outcome.end {
+        End::Returned(value) => {
+            complete = fits(value);
+            if complete {
+                members.push(("result", Out::Content(value)));
+            }
+            "returned"
+        }
+        End::Failed { definition, arguments } => {
+            complete = arguments.iter().all(fits);
+            if complete {
+                let payload = vec![
+                    ("definition", Out::Text(start.definitions[*definition as usize].name)),
+                    ("arguments", Out::List(arguments.iter().map(Out::Content).collect())),
+                ];
+                let failure = vec![("held", Out::List(vec![])), ("payload", Out::Object(payload))];
+                members.push(("failure", Out::Object(failure)));
+            }
+            "failed"
+        }
+        End::Cut(axis) => {
+            let axis = match axis {
+                Axis::Work => "work",
+                Axis::Construction => "construction",
+            };
+            members.push(("stop", Out::Object(vec![("axis", Out::Text(axis))])));
+            "cut"
+        }
+        End::Interrupted => {
+            let cause = start.interruption.as_ref().map_or("", |interruption| interruption.cause);
+            members.push(("stop", Out::Object(vec![("cause", Out::Text(cause))])));
+            "interrupted"
+        }
+        End::OutOfMemory => {
+            complete = false;
+            "memory-limit"
+        }
+    };
+    members.push(("end", Out::Text(end)));
+    complete
+}
+
+fn print(members: Members, tags: &[Tag]) -> io::Result<()> {
+    let mut out = BufWriter::new(io::stdout().lock());
+    Out::Object(members).write(&mut out, tags)?;
+    out.write_all(b"\n")?;
+    out.flush()
+}
+
+fn pair((work, construction): &Pair) -> Out<'static> {
+    Out::List(vec![Out::Number(work.clone()), Out::Number(construction.clone())])
+}
