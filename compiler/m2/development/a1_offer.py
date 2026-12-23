@@ -395,6 +395,8 @@ PAGE3 = [
 FROZEN_E3 = "9ff447adf1172ec19ead90614149239e71ec04fd7d48679c109a0ff43181b2df"
 # Of the 238 and one more. Rev2 counted 24 starts with an analysis, 28 with rules, 59 with a comparison and 143 with none of these.
 REASONS_E3 = {"an image": 201, "an image that only reports": 17, "rules not supported yet": 21}
+# The P2 capture and the same 239. It takes no program that is only reported, and none with a single definition.
+CAPTURED_E3 = {"an image": 8, "multi-definition capture only": 193, "capture of a program that its image only reports": 17, "rules not supported yet": 21}
 # Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
 MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
     q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
@@ -554,6 +556,12 @@ def editions():
                 return form + " not supported yet"
         return "an image"
 
+    def captured(s):
+        want = called_for(s)
+        if want == "an image that only reports":
+            return "capture of a program that its image only reports"
+        return "multi-definition capture only" if want == "an image" and len(s["program"]["definitions"]) == 1 else want
+
     def seen_of(f, s):
         try:
             made = f(s)[1]
@@ -562,15 +570,18 @@ def editions():
         return "an image that only reports" if made["export"].startswith("none: ") else "an image" if made["export"] == subject(s) else "another record"
 
     rows.append(dict(case="the reasons of the starts of E3", ok=dict(Counter(map(called_for, found))) == REASONS_E3, seen=dict(Counter(map(called_for, found)))))
-    for name, f in (
-        ("production image", lambda s: a1_emit.emit(raw(s), "production")),
-        ("development image", lambda s: a1_emit.emit(raw(s), "development")),
-        ("image without the first emitter", lambda s: calls.emit(raw(s), "production")),
-        ("captured image", lambda s: calls.emit_with_capture(raw(s), "production", print))):
-        captured = name == "captured image"  # the capture reads no program of E3 yet
-        want = lambda s: called_for(s) if not captured or called_for(s).endswith("yet") else "capture profile"
-        seen = [(s["start"], want(s), seen_of(f, s)) for s in found if want(s) != seen_of(f, s)]
-        rows.append(dict(case="E3 gets its " + name + " or its reason", ok=not seen, seen=seen[:3], starts=len(found)))
+    caught = []
+    for name, want, counts, f in (
+        ("production image", called_for, REASONS_E3, lambda s: a1_emit.emit(raw(s), "production")),
+        ("development image", called_for, REASONS_E3, lambda s: a1_emit.emit(raw(s), "development")),
+        ("image without the first emitter", called_for, REASONS_E3, lambda s: calls.emit(raw(s), "production")),
+        ("captured image", captured, CAPTURED_E3, lambda s: calls.emit_with_capture(raw(s), "production", caught.append))):
+        answers = [(s["start"], want(s), seen_of(f, s)) for s in found]
+        wrong, seen = [x for x in answers if x[1] != x[2]], dict(Counter(x[2] for x in answers))
+        rows.append(dict(case="E3 gets its " + name + " or its reason", ok=not wrong and seen == counts, seen=wrong[:3] or seen, starts=len(found)))
+    taken = [raw(s) for s in found if captured(s) == "an image"]
+    rows.append(dict(case="the capture hands on what gets an image, once, and changes nothing in it", ok=[c.start for c in caught] == taken and all(
+        calls.emit_with_capture(x, "production", [].append) == calls.emit(x, "production") for x in taken), seen=len(caught)))
     # Signs that only look like a mark of the printed form: full width brackets and comma, two other pairs of angle brackets.
     names = ["a" + chr(c) + "b" for c in (0xFF08, 0xFF09, 0xFF0C, 0xFF0E, 0x3008, 0x3009, 0x27EA, 0x27EB)] + [""]
     seen = sorted({refusal(lambda s: a1_emit.prepare(raw(s), "ordinary") and "", third(OK, [[name, 2]])) for name in names})
