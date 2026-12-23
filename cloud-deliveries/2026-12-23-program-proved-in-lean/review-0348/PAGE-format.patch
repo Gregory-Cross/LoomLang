@@ -1,0 +1,19 @@
+--- a/PAGE.md	2026-12-23 09:54:22.238188296 +0000
++++ b/PAGE.md	2026-12-23 09:54:22.260091582 +0000
+@@ -30,6 +30,16 @@
+ 
+ ## The Loom checker
+ 
++The input is `(n, s, t, G, c)`: n≥1 vertices numbered 1..n, start s, target t, the tuple G of edges `(from, to, (p,q))`, and the certificate c. Edge IDs are positions in G, from 1. An integer is a pair (p,q) of naturals with p=0 or q=0, and 0 is (0,0). The certificate is one of
++
++| c | Meaning | Limits |
++|---|---|---|
++| `(0, S, T, P, path)` | S and T: n marks 0 or 1. P: n integers. path: edge IDs from s to t | P(s)=0, path has at most n−1 edges |
++| `(1, S)` | the cut, n marks 0 or 1 | none |
++| `(2, v, prefix, cycle, suffix)` | edge IDs from s to v, from v back to v, from v to t | at most n−1, n and n−1 edges; cycle not empty |
++
++These limits lose no answer: whenever an answer holds, it has a certificate inside them (PROOFS.md). But a correct argument outside them is refused, for example a shortest walk with an extra loop of length 0 or potentials with P(s)=3. So a refusal never says that the claim is false.
++
+ Input is a graph, query and certificate. Signed integers are exact natural pairs (p,q) denoting p−q, e.g. −1=(0,1), with one component zero. Adding two components and cross-adding to compare requires no division, float or signed machine primitive. Check every edge ID and endpoint, every mask/potential entry, every connector and walk; nothing has to trust the person who proposes a certificate. The result states the proven conclusion: `shortest.0(⟨p,q⟩)`, `no-path.0(⟨⟩)`, or `unbounded.0(⟨⟩)`. A refusal (false or none) is not a positive answer; exhausting resources is unknown, never proof.
+ 
+ Independent hand reader: ten actual Linux reference-evaluator purchases on their frozen graph and false routes agreed with their advance mathematical predictions (four valid accepts, six refusals). On the small two-parallel-edge example the actual author run proves distance 2 with 4,919 work units and 293 construction cells; prices are logical resources, not host elapsed time or memory. All ten primary graphs and all 276 wrong inputs returned expected results in actual Linux runs. Exact model ladder fits ten-million work at n=1,965, but native private-record capture caps at n≥64 on the declared grid; actual n32 is the largest completed scale case. See REPORT.md and PRICES.md.
