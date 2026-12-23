@@ -1,0 +1,35 @@
+q0477/delivery/UseTuple.lean:57:17: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  x.rest
+in the target expression
+  sumInv vs (m + 1) x
+
+case hs.nil
+vs : List Value
+n : Nat
+a : SumState
+ha : sumInv vs n a
+m : Nat
+x : SumState
+hx : sumInv vs (m + 1) x
+hrest : x.rest = []
+⊢ ∃ v benv,
+    Computes program (sumEnv vs x) testExpr v (sumTest vs x) ∧
+      analyse (sumEnv vs x) order [(0, next)] (some (Expr.loc (at_ "s2") 2)) v =
+          some (Control.eval benv (Expr.call (at_ "rec") 1 stepArgs)) ∧
+        Obtains program benv stepArgs (sumEnv vs (sumStep x)) (sumArgs x) ∧ sumInv vs m (sumStep x)
+q0477/delivery/UseTuple.lean:74:62: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  d - e ≥ 1
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+where
+ b := ↑vs.length
+ c := ↑x.done.length
+ d := ↑m
+ e := ↑(match v :: rest with
+      | [] => x
+      | v :: rest => { done := x.done ++ [v], rest := rest, acc := plus x.acc v }).rest.length
+'LoomE3.Loop477.sum_countdown' depends on axioms: [propext, sorryAx, Quot.sound]
