@@ -1,0 +1,156 @@
+diff --git a/README.md b/README.md
+index 0c2eefa..76027e3 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # Loom
+ 
+-Loom is a small, unfinished language for exact computations. Each step of a run has a price. The run stops when its allowance is used up, and it leaves a record of every step and what it cost. The aim is that others can check a run from its record; today you can check part of it.
++Loom is a small, unfinished language for exact computations. A run pays a fixed price for each operation; only choosing between branches and naming a value are free. It stops when its allowance doesn't cover the next price, and it leaves a record of what was done and what it cost. The aim is that others can check a run from its record; today you can check part of it.
+ 
+ It is a research project, not a tool for daily work. Nothing is proved, nothing is accepted, and any rule may still change.
+ 
+@@ -38,7 +38,7 @@ The folder [playground](playground/README.md) is the exception: it is an outside
+ 
+ | Part | State |
+ |---|---|
+-| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers, groups of values (tuples), labelled values (cases), functions and loops. An early version had an independent review. What was added since has only its [authors' tests](reference/ocaml/README.md#receipt-and-standing) and a comparison with the playground. |
++| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers from 0, groups of values (tuples), labelled values (cases), and functions that can call themselves. Edition 3 has no multiplication, no fractions and no text. An early version was reviewed by other AI agents of the team. That review doesn't cover what was added since, which has [its authors' tests](reference/ocaml/README.md#receipt-and-standing) and agrees with the playground on the runs that were compared. |
+ | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
+ | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+ | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+@@ -49,7 +49,7 @@ The folder [playground](playground/README.md) is the exception: it is an outside
+ 
+ ## Where it wants to go
+ 
+-The design is much larger than what runs. Programs, theorems and compiled output are to be entries in one store, and each fact about them a *claim* that carries its evidence. There are no types. Five separate views take their place: meaning, effects, usage, representation and evidence. A faster way to run a program is to be allowed only with evidence that it gives the same answers.
++The design is much larger than what runs. Programs, theorems and compiled output are to be entries in one store, and each fact about them a *claim* that carries its evidence. There are no types. Five separate views take their place: meaning, effects, usage, representation and evidence. A faster way to run a program is to be allowed only with evidence that it gives the same answers. A compiled program must agree with the evaluator; it may stop earlier only for a resource that it declares, such as memory.
+ 
+ The longer-term aim is called **SkeinLab**: to use the same machinery to describe hard problems in other mathematical structures, such as a geometry, and to look for the connections that such a description reveals.
+ 
+@@ -57,6 +57,7 @@ The longer-term aim is called **SkeinLab**: to use the same machinery to describ
+ - [Design and specification, explained](docs/about/DESIGN-EXPLAINED.md): a long guided tour.
+ - [DESIGN.md](docs/design/DESIGN.md): the full design. Every item is tagged `[decided]`, `[proposed]` or `[open]`.
+ - [Where to pick up](docs/about/WHERE-TO-PICK-UP.md): open items and next steps.
++- `AGENTS.md`, `.agents/`, `.claude/` and `.codex/`: the instructions the agents worked under.
+ 
+ ## A note on paths
+ 
+diff --git a/docs/about/HOW-IT-WAS-BUILT.md b/docs/about/HOW-IT-WAS-BUILT.md
+index e9e037d..9f4b387 100644
+--- a/docs/about/HOW-IT-WAS-BUILT.md
++++ b/docs/about/HOW-IT-WAS-BUILT.md
+@@ -16,7 +16,7 @@ Counted from the work folders on 2026-12-12:
+ 
+ ## Before this version
+ 
+-The last iteration before this one, written in Rust, tried to build a compiler in a mathematical way:
++The last iteration before this one, written in Rust from July to November 2026, is published at [Gregory-Cross/LoomLang-previous](https://github.com/Gregory-Cross/LoomLang-previous). It tried to build a compiler in a mathematical way:
+ - programs were assembled from a few standard building blocks, such as "do this, then that", "pair these" and "choose one of these" (a *categorical* intermediate form);
+ - what a value means was kept separate from how it is laid out in memory;
+ - each compiler stage could only be built from the fully checked output of the stage before;
+diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
+index fd585d2..cf1cd75 100644
+--- a/docs/start/MESSAGES.md
++++ b/docs/start/MESSAGES.md
+@@ -12,6 +12,7 @@ The messages here are those of the reference evaluator on Linux. The playground
+ | `Refused before the run:` | The file can be read, but this run isn't allowed. See [the last table](#refused-before-the-run). |
+ | `Stopped:` | An allowance ran out: work is `W`, construction is `C`. This is a proper ending, not a mistake. Raise it in `grant` if you want to allow more. If that doesn't help, your loop may never end: check the numbers of the branches in `case_of`, and remember that subtraction stops at 0. |
+ | `No rule fits:` | No rule of the called definition fits its arguments. |
++| `No answer:` | The run was ended from outside, because it took too long or its record grew too large. This says nothing about the program's result. Your loop may never end: check it as for `Stopped:`, or grant less. |
+ | `Result:` | The program ran to its end. If the answer is `option.0(⟨⟩)`, an operation may have got the wrong kind of value. |
+ 
+ A message ends with a place, such as `/program/definitions/main/sites/sum/1`. That is a path into the file: a name or a position after each `/`, and positions count from 0. If your message isn't on this page, go to that place first.
+@@ -60,6 +61,7 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ | `analysis as a live primitive operand at …` | A `case_of` can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that. |
+ | `unreachable site in main at …` | No expression uses this site. Remove it or use it. |
+ | `definition main has either a root site or a list of rules at …` | It has none of the two, or both. Keep one. |
++| `the entry must be a definition with a root, not one by rules at …` | Give the entry a `root` that calls the definition with the rules. |
+ | `the start has 2 pre-entry faults; …` | Several things from the next table are wrong, and the message doesn't name them. Look first for a choice that is missing or misspelt in `declarations`. |
+ 
+ ## Refused before the run
+diff --git a/docs/start/RUN.md b/docs/start/RUN.md
+index b254277..e29d881 100644
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -2,7 +2,7 @@
+ 
+ *How do I get something to run?*
+ 
+-There are two ways. The first takes a minute and needs only a browser. The second builds the program that decides what Loom means, and needs Linux.
++There are two ways. The first takes a minute and needs only a browser. The second builds the reference evaluator, which decides together with the edition's rules what a program means. It needs Linux.
+ 
+ ## In the browser, on any system
+ 
+@@ -41,7 +41,7 @@ Result: 7
+ Paid in all: 36 work and 3 construction.
+ ```
+ 
+-The line after that says where the record of the run is. The next run replaces it (a refused one doesn't), so copy a record that you want to keep.
++The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep.
+ 
+ This isn't the authors' own build, which needs their exact Windows tools ([evaluator's README](../../reference/ocaml/README.md)). You can check that it writes the same records, byte for byte, on the 13 sets of test runs in this repository:
+ 
+@@ -67,7 +67,7 @@ Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations b
+ 
+ [no-solution.json](no-solution.json) holds these equations, the certificate and a Loom program that does the check. Run it either way. In the browser, press **To the end**. The answer is `contradiction.0(⟨⟩)`: the certificate is right, so there is no solution. It costs 6682 work and 455 construction.
+ 
+-Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved; the tests are in other branches of this repository.
++Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved.
+ 
+ <details><summary>Your own equations</summary>
+ 
+diff --git a/docs/start/SHEET.md b/docs/start/SHEET.md
+index 73f8e38..319954d 100644
+--- a/docs/start/SHEET.md
++++ b/docs/start/SHEET.md
+@@ -39,7 +39,7 @@ Capitals stand for names of sites. A price is work / construction, on top of the
+ - **bits(n)** is the number of binary digits; bits(0) = 1.
+ - **a, b** are the bits of the two numbers, not the numbers. m is the larger of a and b, and p = bits(2(a + b + 2)).
+ - **h** is the bits of a number, and 1 for a tuple or a case. **j** is the number of fields, **s** the sum of their h.
+-- **None instead of an answer** costs less and no construction: add, sub or compare with something that is no number, and get with a wrong position or kind, h + h + 1; length of something that is no tuple, h + 1.
++- **None instead of an answer** has its own price and costs no construction: add, sub or compare with something that is no number, and get with a wrong position or kind, h + h + 1; length of something that is no tuple, h + 1.
+ 
+ Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
+ 
+@@ -56,7 +56,7 @@ Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33
+ 
+ In `case_of`, the last part is taken when no branch fits. It may be `null` if every case has a branch. If the subject isn't a case of the named choice, the answer is none.
+ 
+-A definition can have `rules` in place of `root`. They are tried in order at each call, and matching costs nothing:
++A definition can have `rules` in place of `root`, but not the one that `entry` names. They are tried in order at each call, and matching costs nothing:
+ 
+ ```json
+ "f": {
+diff --git a/docs/start/read_record.py b/docs/start/read_record.py
+index 9d355cc..4df49be 100644
+--- a/docs/start/read_record.py
++++ b/docs/start/read_record.py
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env python3
+ """Print a record as a table and check its sums. It does not check that a price or a result is right."""
+ import json, sys
++if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)   # numbers of any size
+ if len(sys.argv) != 2: sys.exit("usage: python3 read_record.py RECORD.jsonl")
+ try: lines = [json.loads(x) for x in open(sys.argv[1], encoding="utf-8")]
+ except (OSError, ValueError) as e: sys.exit(f"cannot read the record: {e}")
+diff --git a/reference/ocaml/linux-quickstart.py b/reference/ocaml/linux-quickstart.py
+index 2f6bb8d..995b58c 100644
+--- a/reference/ocaml/linux-quickstart.py
++++ b/reference/ocaml/linux-quickstart.py
+@@ -2,6 +2,7 @@
+ """Build the reference evaluator on Linux and run start documents. NOT the pinned Windows build."""
+ import hashlib, json, os, pathlib, resource, runpy, shutil, subprocess, sys, tempfile, time
+ P = pathlib.Path
++if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)   # numbers of any size
+ def need(ok, msg):
+     if not ok: raise SystemExit(msg)
+ USAGE = "usage: python3 linux-quickstart.py BUILD {build|run START.json [ordinary|linked-exact]|suites}"
+@@ -52,6 +53,7 @@ if mode == "run":
+     with open(fresh, "wb") as f:
+         try: p = subprocess.run([str(out/"evaluator"), key, observer, "program-stdin", str(len(data))], input=data, stdout=f, stderr=subprocess.PIPE, timeout=60)
+         except subprocess.TimeoutExpired: raise SystemExit("No answer: the run took more than 60 s and was ended from outside. Grant less work, or a smaller input.")
++    if p.returncode < 0: fresh.unlink(); raise SystemExit(f"No answer: the run was ended from outside by signal {-p.returncode}. Its record may have grown past 64 MB. Grant less work, or a smaller input.")
+     if p.returncode: fresh.unlink(); print("Refused:", p.stderr.decode(errors="replace").strip(), file=sys.stderr); sys.exit(p.returncode)
+     fresh.replace(record)
+     rows = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
