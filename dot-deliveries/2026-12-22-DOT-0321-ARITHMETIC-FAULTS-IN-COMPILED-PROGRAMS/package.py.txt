@@ -1,0 +1,73 @@
+"""Package actual measured evidence; preserve original record bytes and hashes. No new native runs."""
+import argparse,base64,collections,hashlib,json,re,shutil
+from pathlib import Path
+import archive
+
+def sha(b):return hashlib.sha256(b).hexdigest()
+def rows(p):return [json.loads(x) for x in p.read_bytes().splitlines()] if p.exists() else []
+def j(v):return json.dumps(v,separators=(',',':'),ensure_ascii=False)+'\n'
+def clean(x,w):
+ if isinstance(x,dict):return {k:clean(v,w) for k,v in x.items()}
+ if isinstance(x,list):return [clean(v,w) for v in x]
+ if isinstance(x,str):return x.replace(str(w.resolve()),'<scratch>').replace(str(w.parent.resolve()),'<card-scratch>').replace(str(w.parent.parent.resolve()),'<workspace>')
+ return x
+
+def pack(w,d):
+ src=w/'packet-evidence';src.mkdir(exist_ok=False)
+ for name in ('baseline.jsonl','baseline-metrics.json','baseline-non-agree.jsonl','draw-structure.jsonl','peer-comparison.jsonl','witness-summary.jsonl','witness-attempts.jsonl','fault-metrics.json','observation-channels.jsonl','observation-channel-summary.json','cover-target.json','cover-matrix.jsonl','cover-result.json','panel.json'):
+  p=w/name
+  if p.exists():
+   if name.endswith('.jsonl'):
+    with (src/name).open('w') as out:
+     for x in rows(p):out.write(j(clean(x,w)))
+   elif name=='panel.json':
+    with (src/'panel.jsonl').open('w') as out:
+     for x in json.loads(p.read_bytes()):out.write(j(clean(x,w)))
+   else:(src/name).write_text(json.dumps(clean(json.loads(p.read_bytes()),w),indent=2)+'\n')
+ for folder,name in [('prepared','prepared-bindings.jsonl'),('mutant-builds','mutant-builds.jsonl'),('build-logs','build-logs.jsonl')]:
+  f=w/folder
+  if f.exists():
+   with (src/name).open('w') as out:
+    for p in sorted(f.glob('*.json')):
+     z=json.loads(p.read_bytes());q={'log':p.name,'contents':z};out.write(j(clean(q,w)))
+ for p in sorted(w.glob('*.log')):
+  if p.stat().st_size>8000000:continue
+  text=p.read_text(errors='replace');(src/p.name).write_text(clean(text,w))
+ # First differing compiled/evaluator baseline record for every complete disagreement; all exit2 diagnostics remain SHA-bound.
+ def value(b):return None if b is None else {'bytes':len(b),'sha256':sha(b),'base64':base64.b64encode(b).decode()}
+ base=rows(w/'baseline.jsonl');by={(z['id'],z['observer']):z for z in base};
+ with (src/'baseline-differences.jsonl').open('w') as out:
+  for z in base:
+   if z['exact']:continue
+   key=z['id']+'-'+z['observer'];a=w/'compiled-raw'/(key+'.jsonl');b=w/'reference-different'/(key+'.jsonl');ae=a.with_suffix('.err');be=b.with_suffix('.err');line=z['first_difference'];aa=a.read_bytes().splitlines(keepends=True) if a.exists() else [];bb=b.read_bytes().splitlines(keepends=True) if b.exists() else []
+   # Diagnostics are separately digest-bound in baseline; expose no local absolute path if unexpected tooling inserts one.
+   ae0=ae.read_bytes() if ae.exists() else None;be0=be.read_bytes() if be.exists() else None
+   def safe(s):return s is None or str(w.parent.parent.resolve()).encode() not in s
+   assert safe(ae0) and safe(be0)
+   l=aa[line-1] if line is not None and len(aa)>=line else None;h=bb[line-1] if line is not None and len(bb)>=line else None
+   assert safe(l) and safe(h)
+   out.write(j(dict(id=z['id'],observer=z['observer'],line=line,compiled_record=value(l),reference_record=value(h),compiled_stderr=value(ae0),reference_stderr=value(be0))))
+ noticed=rows(w/'witness-attempts.jsonl');wanted={x['mutation']+'-'+x['id']+'-'+x['observer'] for x in noticed if x['status']=='noticed'}
+ cr=w/'cover-result.json';cover=json.loads(cr.read_bytes()) if cr.exists() else {};selected=set(cover.get('selected',[]))|set(cover.get('clear_target',{}).get('selected',[]));
+ for x in rows(w/'cover-matrix.jsonl'):
+  if x['id'] in selected and x['status']=='noticed':wanted.add(x['mutation']+'-'+x['id']+'-'+x['observer'])
+ with (src/'mutant-first-records.jsonl').open('w') as out:
+  for key in sorted(wanted):
+   a=w/'witness-records'/(key+'.base.jsonl');b=w/'witness-records'/(key+'.mutant.jsonl');aa=a.read_bytes() if a.exists() else None;bb=b.read_bytes() if b.exists() else None
+   assert aa is not None or bb is not None;assert safe(aa) and safe(bb);out.write(j(dict(key=key,base=value(aa),mutant=value(bb))))
+ # The new selected documents plus actual full agreed expected bytes, not generated expected-only summaries.
+ additions=src/'selected-additions';additions.mkdir();
+ for id in sorted(selected):
+  raw=(w/'docs'/(id+'.json')).read_bytes();(additions/(id+'.json')).write_bytes(raw)
+  for (key,ob),v in by.items():
+   if key!=id or not v['exact']:continue
+   p=w/'compiled-raw'/(id+'-'+ob+'.jsonl');data=p.read_bytes();assert sha(data)==v['reference']['sha'];(additions/(id+'-'+ob+'.expected.jsonl')).write_bytes(data)
+ m=archive.pack(src,d/'evidence-archive');print('evidence files',len(m['files']),'gzip bytes',m['archive_bytes'],'archive SHA',m['archive_sha256'],'parts',len(m['parts']))
+ # Verify exact archive restoration before returning.
+ check=w/'packet-evidence-roundtrip';archive.extract(d/'evidence-archive',check)
+ assert sorted(x.relative_to(src) for x in src.rglob('*') if x.is_file())==sorted(x.relative_to(check) for x in check.rglob('*') if x.is_file())
+ for p in src.rglob('*'):
+  if p.is_file():assert p.read_bytes()==(check/p.relative_to(src)).read_bytes()
+ print('archive exact roundtrip passed')
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('work',type=Path);p.add_argument('delivery',type=Path);a=p.parse_args();pack(a.work,a.delivery)

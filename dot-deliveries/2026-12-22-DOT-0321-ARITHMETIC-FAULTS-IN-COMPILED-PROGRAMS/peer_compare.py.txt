@@ -1,0 +1,7 @@
+import json,collections,pathlib,sys
+w=pathlib.Path(sys.argv[1]);R=[json.loads(l) for l in (w/'baseline.jsonl').read_bytes().splitlines()];P={x['id']:x for x in json.loads((w/'panel.json').read_bytes())};c=collections.Counter()
+with (w/'peer-comparison.jsonl').open('w') as out:
+ for x in R:
+  if x['bank']!='A132':continue
+  e=P[x['id']]['peer_expected']['today'][x['observer']];m=x['reference'];exit_eq=m['exit']==e['exit'];sha_eq=None if e['sha256'] is None else m['sha']==e['sha256'];c[(exit_eq,sha_eq)]+=1;out.write(json.dumps(dict(id=x['id'],observer=x['observer'],exit_expected=e['exit'],exit_actual=m['exit'],exit_equal=exit_eq,sha_expected=e['sha256'],sha_actual=m['sha'],sha_equal=sha_eq),separators=(',',':'))+'\n')
+print(c)

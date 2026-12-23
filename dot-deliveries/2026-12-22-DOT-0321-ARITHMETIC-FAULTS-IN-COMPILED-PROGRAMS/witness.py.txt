@@ -1,0 +1,137 @@
+"""Bounded actual first-notice search and source reach audit; safe frozen mutations only."""
+import argparse,collections,json,resource,time
+from pathlib import Path
+import runner as r
+import reach
+BANKS=('A132','E3','DRAW')
+def setup(a):
+ P={x['id']:x for x in r.load(a.work/'panel.json')};prep=r.getprep(a);base=r.records(a.work/'baseline.jsonl');features=[];stats=collections.Counter()
+ for x in base:
+  if not x['exact']:continue
+  id,ob=x['id'],x['observer'];raw=(a.work/'compiled-raw'/(id+'-'+ob+'.jsonl')).read_bytes();assert r.sha(raw)==x['compiled']['sha'];f,u=reach.features(raw);doc=r.load(a.work/'docs'/(id+'.json'));scope=(P[id]['bytes']<=65536 and x['summary']['count']<=1000 and reach.acyclic(doc) and not any(q.get('a',0)>1024 or q.get('b',0)>1024 for q in f));
+  # A physical host stop never enters the mutant lane. A named scheduled stop is allowed.
+  projection=x['summary'].get('projection') or {};cause=projection.get('stop',{}).get('cause');schedule=doc['context']['schedule'];scope=scope and (cause is None or isinstance(schedule,dict) and cause==schedule.get('cause'))
+  features.append(dict(id=id,observer=ob,bank=P[id]['bank'],bundle=prep[id]['bundle'],bytes=P[id]['bytes'],scope=scope,features=f,unknown=u));stats['eligible']+=1;stats['scope']+=scope;stats['unknown_features']+=len(u)
+ print('features',dict(stats),flush=True);fd=a.work/'feature-index.jsonl'
+ # Split to chunks to stay below per-file bound for this scratch data.
+ dst=a.work/'feature-index';dst.mkdir(exist_ok=True)
+ for i in range(0,len(features),300):
+  with (dst/f'{i//300:02d}.jsonl').open('w') as out:
+   for f in features[i:i+300]:out.write(r.jline(f))
+ return P,prep,features
+
+def index(a):
+ p=r.load(a.work/'panel.json');prep=r.getprep(a);fs=[f for file in sorted((a.work/'feature-index').glob('*.jsonl')) for f in r.records(file)];return {x['id']:x for x in p},prep,fs
+
+def candidates(f,fs,bank):
+ selected=[];affected=0;uncertain=0;out_scope=0;eligible=0
+ for x in fs:
+  if x['bank']!=bank:continue
+  eligible+=1;possible=[];unknown=any(reach.relevant(f,u['op']) for u in x['unknown'])
+  for d in x['features']:
+   try:
+    if reach.effect(f,d):possible.append(d)
+   except (KeyError,ValueError,TypeError):unknown=True
+  if possible:affected+=1
+  elif unknown:uncertain+=1
+  else:continue
+  if not x['scope']:out_scope+=1;continue
+  priority=0 if any(y.get('projected') for y in possible) else 1 if possible else 2
+  selected.append((priority,x['bytes'],x['id'],x['observer'],x,possible,unknown))
+ selected.sort(key=lambda x:x[:4]);return selected,dict(eligible=eligible,affected=affected,predicate_unknown=uncertain,affected_or_uncertain_out_of_scope=out_scope,candidates=len(selected),source_no_first_effect=eligible-affected-uncertain)
+
+def mutate_one(a,builder,f,x,base):
+ id,ob=x['id'],x['observer'];img,build=builder.build(x['bundle'],f['id']);result=dict(mutation=f['id'],id=id,observer=ob,bank=x['bank'],build=build)
+ if img is None:result.update(status='build-error');return result
+ offer=(a.work/'offers'/(id+'-'+ob+'.json')).read_bytes();actual,data,err=r.child(a,img,offer);old=(a.work/'compiled-raw'/(id+'-'+ob+'.jsonl')).read_bytes();oe=(a.work/'compiled-raw'/(id+'-'+ob+'.err')).read_bytes();result.update(actual=actual,first_difference_line=r.diff(old,data))
+ if not r.complete(actual,data) or err!=oe:
+  result.update(status='unknown-exit-or-incomplete');return result
+ z=r.final(data);doc=r.load(a.work/'docs'/(id+'.json'));cause=(z.get('projection') or {}).get('stop',{}).get('cause');sched=doc['context']['schedule']
+ if cause is not None and not (isinstance(sched,dict) and cause==sched['cause']):result.update(status='unknown-physical-stop',summary=z);return result
+ result.update(status='noticed' if data!=old else 'unchanged',summary=z)
+ # Preserve first concrete changed record, not giant full outputs.
+ if result['status']=='noticed':
+  i=result['first_difference_line'];A=old.splitlines(keepends=True);B=data.splitlines(keepends=True)
+  def first_field(a,b,path=''):
+   if type(a)!=type(b):return path or '$'
+   if isinstance(a,dict):
+    if set(a)!=set(b):return path+'.'+sorted(set(a)^set(b))[0]
+    for k in sorted(a):
+     z=first_field(a[k],b[k],path+'.'+k)
+     if z:return z
+    return None
+   if isinstance(a,list):
+    if len(a)!=len(b):return path+'.length'
+    for j,(u,v) in enumerate(zip(a,b)):
+     z=first_field(u,v,path+'['+str(j)+']')
+     if z:return z
+    return None
+   return path or '$' if a!=b else None
+  l=A[i-1] if i<=len(A) else None;h=B[i-1] if i<=len(B) else None;la=json.loads(l) if l is not None else {};lb=json.loads(h) if h is not None else {}
+  result['difference']=dict(baseline_sha=r.sha(l) if l is not None else None,mutant_sha=r.sha(h) if h is not None else None,kind=la.get('kind'),site=la.get('site'),phase=la.get('phase'),first_field=first_field(la,lb))
+  # Actual first record bytes preserved separately in scratch, no giant inline attempt rows.
+  rd=a.work/'witness-records';rd.mkdir(exist_ok=True);key=f['id']+'-'+id+'-'+ob
+  if l is not None:(rd/(key+'.base.jsonl')).write_bytes(l)
+  if h is not None:(rd/(key+'.mutant.jsonl')).write_bytes(h)
+ return result
+
+def search(a):
+ P,prep,fs=index(a);base={(x['id'],x['observer']):x for x in r.records(a.work/'baseline.jsonl')};builder=r.Builder(a);faults=list(builder.faults.values());attempts=a.work/'witness-attempts.jsonl';sums=a.work/'witness-summary.jsonl';buildpath=a.work/'mutant-builds';buildpath.mkdir(exist_ok=True);done={x['mutation'] for x in r.records(sums)};old=collections.defaultdict(list)
+ for x in r.records(attempts):old[x['mutation'],x['bank']].append(x)
+ # Compute candidate lists before taking shared slot; each fault independently deterministic.
+ jobs=[]
+ for f in faults:
+  if f['id'] in done:continue
+  choices={b:candidates(f,fs,b) for b in BANKS};jobs.append((f,choices))
+ print('witness faults pending',len(jobs),flush=True)
+ def operations():
+  # Yield native operations only; generator resumes with result, preserving exact row/predicate and all prior attempts.
+  for f,choices in jobs:
+   mid=f['id'];summary={'mutation':mid,'build':None,'banks':{}};bad=False
+   representative=next((q[4] for b in BANKS for q in choices[b][0]),next(x for x in fs if x['scope']))
+   bp=buildpath/(mid+'.json')
+   if bp.exists():initial=r.load(bp)
+   else:
+    initial=yield ('build',lambda f=f,x=representative:builder.build(x['bundle'],f['id'])[1]);r.dump(bp,initial)
+   summary['build']=initial;bad=initial['status']!='built'
+   for bank in BANKS:
+    cand,counts=choices[bank];previous=old[mid,bank];notice=next((x for x in previous if x['status']=='noticed'),None);tried={(x['id'],x['observer']) for x in previous};state=dict(counts,attempted=len(previous),unknown=counts['affected_or_uncertain_out_of_scope'],first_notice=None)
+    if any(x['status'] not in ('noticed','unchanged') for x in previous):bad=True
+    if not notice and not bad:
+     for _,_,id,ob,x,possible,unc in cand:
+      if len(previous)>=30:break
+      if (id,ob) in tried:continue
+      v=yield ('attempt',lambda f=f,x=x,base=base:mutate_one(a,builder,f,x,base));v['reach']=dict(affected_lines=[q['line'] for q in possible],predicate_unknown=unc)
+      with attempts.open('a') as file:file.write(r.jline(v));file.flush()
+      previous.append(v);tried.add((id,ob));state['attempted']=len(previous)
+      if v['status']=='noticed':notice=v;break
+      if v['status']!='unchanged':bad=True;break
+    if notice:state.update(status='noticed',first_notice={'id':notice['id'],'observer':notice['observer'],'line':notice['first_difference_line'],'mutant_sha':notice['actual']['sha']})
+    elif counts['affected']==0 and counts['predicate_unknown']==0:state['status']='source-no-first-effect'
+    elif bad:state['status']='unknown-build-or-runtime'
+    elif len(previous)==len(cand) and counts['affected_or_uncertain_out_of_scope']==0:state['status']='all-relevant-tested-no-notice'
+    else:state['status']='unknown-bounded-search-or-scope'
+    summary['banks'][bank]=state
+   with sums.open('a') as file:file.write(r.jline(summary));file.flush()
+   print(mid,initial['status'],[(b,s['status'],s['attempted']) for b,s in summary['banks'].items()],flush=True)
+ g=operations();pending=None;i=0
+ try:pending=next(g)
+ except StopIteration:return
+ while pending:
+  with r.lock(a.lock):
+   start=time.monotonic();n=0
+   while pending and n<100 and time.monotonic()-start<4.5:
+    st=time.monotonic();kind,fn=pending;value=fn();n+=1;i+=1
+    try:pending=g.send(value)
+    except StopIteration:pending=None
+    if time.monotonic()-st>=2 or (kind=='attempt' and value['status'] not in ('noticed','unchanged')):break
+   print('witness batch',n,'active',round(time.monotonic()-start,4),'native operations',i,flush=True)
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('mode',choices=['features','search'])
+ for k in ('public','peer','work','delivery','standins','lock'):p.add_argument('--'+k,type=Path,required=True)
+ a=p.parse_args()
+ for k in vars(a):
+  if isinstance(getattr(a,k),Path):setattr(a,k,getattr(a,k).resolve())
+ resource.setrlimit(resource.RLIMIT_AS,(r.MEM,r.MEM));resource.setrlimit(resource.RLIMIT_FSIZE,(r.CAP+1,r.CAP+1));setup(a) if a.mode=='features' else search(a)
+if __name__=='__main__':main()

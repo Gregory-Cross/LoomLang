@@ -1,0 +1,16 @@
+"""Human-readable per-fault table (measured statuses, never filling an unrun cell)."""
+import json,sys,collections,csv
+from pathlib import Path
+w=Path(sys.argv[1]);d=Path(sys.argv[2]);F=json.loads((d/'FAULTS.json').read_bytes());S={x['mutation']:x for x in map(json.loads,(w/'witness-summary.jsonl').read_bytes().splitlines())};A=[json.loads(l) for l in (w/'witness-attempts.jsonl').read_bytes().splitlines()];K=('A132','E3','DRAW');stats=collections.Counter();family=collections.defaultdict(collections.Counter)
+with (d/'FAULT-TABLE.tsv').open('w',newline='') as f:
+ out=csv.writer(f,delimiter='\t',lineterminator='\n');out.writerow(['mutation','family','build_status']+[b+'_'+k for b in K for k in ('status','affected','eligible','actual_attempts','notice_id','observer','line')]+['earliest_bank_notice'])
+ for m in F:
+  id=m['id'];fk=m['kind'];s=S.get(id);st=s['build']['status'] if s else 'NOT RUN';values=[id,fk,st];first=None;stats[('build',st)]+=1
+  for b in K:
+   if s:
+    x=s['banks'][b];y=x.get('first_notice') or {};v=x['status'];values.extend([v,x['affected'],x['eligible'],x['attempted'],y.get('id',''),y.get('observer',''),y.get('line','')]);
+    if v=='noticed' and first is None:first=b
+   else:v='NOT RUN';values.extend([v,'','','','','',''])
+   stats[(b,v)]+=1;family[fk][(b,v)]+=1
+  out.writerow(values+[first or 'none']);stats['earliest',first or 'none']+=1;family[fk]['earliest',first or 'none']+=1
+z=dict(counts=[dict(group=k[0],status=k[1],count=v) for k,v in sorted(stats.items())],families=[dict(family=f,group=k[0],status=k[1],count=v) for f,c in sorted(family.items()) for k,v in sorted(c.items())],actual_attempt_status=[dict(bank=k[0],status=k[1],count=v) for k,v in sorted(collections.Counter((x['bank'],x['status']) for x in A).items())],unique_representative_mutated_objects=len({x['build']['mutated_object_sha'] for x in S.values() if x['build']['status']=='built'}),unique_representative_images=len({x['build']['image_sha'] for x in S.values() if x['build']['status']=='built'}),mutations=len(F),completed_summaries=len(S),attempts=len(A));(w/'fault-metrics.json').write_text(json.dumps(z,indent=2)+'\n');print(json.dumps(z,indent=2))

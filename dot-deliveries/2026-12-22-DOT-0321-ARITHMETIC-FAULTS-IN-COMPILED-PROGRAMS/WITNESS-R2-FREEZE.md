@@ -1,0 +1,1 @@
+Pre-mutant syntax-only fix: the compaction wrapper R1 put a compound `def` after a semicolon, which Python rejects. R2 puts it on the next indented line and verifies syntax before any mutant. Old wrapper exact bytes retained as `witness-r1.py.txt`. No changes to conditions, candidate order, scoring, capture, data or source variants.

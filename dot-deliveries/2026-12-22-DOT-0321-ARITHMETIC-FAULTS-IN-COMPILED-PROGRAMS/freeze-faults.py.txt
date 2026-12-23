@@ -1,0 +1,39 @@
+"""Exact single benign arithmetic/work-price/valid-order-tag variants, no ownership/admission/check removal."""
+import hashlib,json,sys
+from pathlib import Path
+root=Path(sys.argv[1])/'compiler/m2/runtime';out=Path(sys.argv[2]);F=[]
+def sha(b):return hashlib.sha256(b).hexdigest()
+def add(id,file,old,new,kind,semantic,reason):
+ raw=(root/file).read_bytes();s=raw.decode();assert s.count(old)==1,(id,s.count(old));i=s.index(old);t=s[:i]+new+s[i+len(old):]
+ F.append(dict(id=id,file='compiler/m2/runtime/'+file,line=s.count('\n',0,i)+1,offset=i,old=old,new=new,kind=kind,semantic=semantic,reason=reason,base_sha256=sha(raw),mutated_sha256=sha(t.encode())))
+# Change a computed *valid* result only after normal bounded emission and normalization, preserve width and count.
+for op,carry,pre in [('add','carry','A'),('sub','borrow','S')]:
+ old='return !'+carry+';'
+ for k in range(32):
+  guard='1' if k==0 else f'(z->count>1 || (uint64_t)z->limbs[0]>=(UINT64_C(1)<<{k+1}))'
+  new=f'if (!{carry} && {guard}) z->limbs[0]^=(UINT32_C(1)<<{k});\n    {old}'
+  add(f'{pre}{k:02d}','a1_nat.c',old,new,'value-bit',{'op':op,'bit':k,'positive_branch':op=='sub'},f'{op}: erroneous bit {k} of successful normalized low limb; preserves exact bits(result), limb count, allocation and all payment/ownership checks')
+add('S-ZERO','a1_nat.c','z->count=1; z->limbs[0]=0;','z->count=1; z->limbs[0]=1;','value-zero',{'op':'sub'},'truncated zero result becomes 1, both canonical width1; same already allocated first limb and unchanged check/cleanup')
+# Valid enumerated comparison tag substitutions. No digit read, loop bound, allocation or branch guard is modified.
+old='block *b=e->box=allocate_block(1);'
+rev='number=number==A1_LESS?A1_GREATER:number==A1_GREATER?A1_LESS:A1_EQUAL;'
+rows=[('all-reverse','1',rev),('less-equal','number==A1_LESS','number=A1_EQUAL;'),('greater-equal','number==A1_GREATER','number=A1_EQUAL;'),('equal-less','number==A1_EQUAL','number=A1_LESS;'),('equal-greater','number==A1_EQUAL','number=A1_GREATER;'),('less-greater','number==A1_LESS','number=A1_GREATER;'),('greater-less','number==A1_GREATER','number=A1_LESS;'),('same-assume-equal','x->width==y->width && number!=A1_EQUAL','number=A1_EQUAL;'),('different-assume-equal','x->width!=y->width','number=A1_EQUAL;'),('same-less-reverse','x->width==y->width && number==A1_LESS','number=A1_GREATER;'),('same-greater-reverse','x->width==y->width && number==A1_GREATER','number=A1_LESS;'),('diff-less-reverse','x->width!=y->width && number==A1_LESS','number=A1_GREATER;'),('diff-greater-reverse','x->width!=y->width && number==A1_GREATER','number=A1_LESS;')]
+for k in (31,32,63,64):rows.append((f'first-difference-{k}',f'e->read && e->index=={k}',rev))
+rows += [('equal32','number==A1_EQUAL && x->width==32','number=A1_LESS;'),('equal64','number==A1_EQUAL && x->width==64','number=A1_GREATER;'),('wide-reverse','x->width>64 || y->width>64',rev)]
+assert len(rows)==20
+for i,(name,c,assign) in enumerate(rows,1):
+ add(f'O{i:02d}','a1_order.h',old,f'if ({c}) {{ {assign} }}\n    {old}','order-tag',{'name':name,'condition':c,'assignment':assign},'legal order-tag error after unchanged comparison scan; unchanged case shape, one payload slot, bounds and holds; valid downstream branch may differ')
+# Controlled overcharge +1 in existing mathematical quote, saturate by *not changing* a max-size amount; original checks untouched.
+priceconds=['add','!add','add && a==b','!add && a==b','add && a!=b','!add && a!=b']+[f'{op} && m=={m}' for m in (32,33,64,65) for op in ('add','!add')]+['!add && a<b','!add && a>b']
+old='*q=(a1_quote){a,b,m,p,r,4*p,a+b+r+2*(m+1)+4*p,1,1,false};'
+for i,c in enumerate(priceconds,1):add(f'P{i:02d}','a1_nat.c',old,old+f'\n    if (({c}) && q->w<SIZE_MAX) ++q->w;','work-nat',{'condition':c},'erroneous work invoice +1 only; widths/result/reservations and all affordability/account checks intact')
+old='*q=(a1_quote){.a=a,.b=b,.m=m,.p=p,.R=3,.T=4*p,.w=a+b+3+4*p+(a==b?1+2*m:1)};'
+for i,c in enumerate(['1','a==b','a!=b','a<b','a>b','m==32','m==33','m==64','m==65','m>64'],1):add(f'Q{i:02d}','a1_order.h',old,old+f'\n    if (({c}) && q->w<SIZE_MAX) ++q->w;','work-order',{'condition':c},'comparison work overcharge +1; all checks remain, C=2, result/tag unchanged')
+old='e->request=(pair_t){work,0};'
+for i,c in enumerate(['1','work==2','work==3','work==4','work>=33'],1):add(f'R{i:02d}','a1_runtime.c',old,f'if (({c}) && work<SIZE_MAX) ++work;\n    '+old,'work-retain',{'condition':c},'retain-none/selection quote work +1; actual account/stop checks and returned field/none handle untouched')
+old='e->request=(pair_t){sum+n+1,n+1};'
+for i,c in enumerate(['s->op==TUPLE','s->op==CASE','n==0','n==1','n==2','n>=3'],1):add(f'T{i:02d}','a1_runtime.c',old,old+f'\n    if (({c}) && e->request.w<SIZE_MAX) ++e->request.w;','work-form',{'condition':c},'formation W +1 only; exact slot count and C unchanged; no changes to allocation, content, ownership or checks')
+old='e->request=(pair_t){width+1,width};'
+for i,c in enumerate(['1','width==1','width>1'],1):add(f'L{i:02d}','a1_runtime.c',old,old+f'\n    if (({c}) && e->request.w<SIZE_MAX) ++e->request.w;','work-length',{'condition':c},'tuple length work +1 only; result/C/width and all funding checks unmodified')
+assert len(F)==125,len(F);assert len({x['mutated_sha256'] for x in F})==125
+(out/'FAULTS.json').write_text(json.dumps(F,indent=2)+'\n');print('frozen planned safe actual native source variants',len(F))

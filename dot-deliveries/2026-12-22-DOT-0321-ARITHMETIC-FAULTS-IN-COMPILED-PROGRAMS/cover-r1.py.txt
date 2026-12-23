@@ -1,0 +1,86 @@
+"""Additional witness-set search on the frozen finite candidate pool; safe variants only."""
+import argparse,collections,resource,time
+from pathlib import Path
+import runner as r
+import reach,witness
+
+CLEAR=('source-no-first-effect','all-relevant-tested-no-notice')
+BAD=('unknown-build-or-runtime','unknown-bounded-search-or-scope')
+
+def minimum(M,T,limit=200000,seconds=20):
+ ids=sorted(M);mask=(1<<len(T))-1;pos={t:i for i,t in enumerate(T)};bits={d:sum(1<<pos[x] for x in M[d]) for d in ids};bits={d:v for d,v in bits.items() if v};union=0
+ for v in bits.values():union|=v
+ if union!=mask:return {'complete_cover':False,'uncovered':[x for x in T if not (union>>pos[x])&1]}
+ remain=mask;greedy=[]
+ while remain:
+  d=max(bits,key=lambda d:((bits[d]&remain).bit_count(),-ids.index(d)));assert bits[d]&remain;greedy.append(d);remain&=~bits[d]
+ # Any identical/subset column is dominated for unit-cardinality cover.
+ kept={d:b for d,b in bits.items() if not any(d!=q and b&qv==b and (b!=qv or q<d) for q,qv in bits.items())}
+ incidence={i:[d for d,b in kept.items() if b>>i&1] for i in range(len(T))};best=greedy[:];seen={};nodes=0;start=time.monotonic();capped=False
+ def search(rem,sol):
+  nonlocal best,nodes,capped
+  if capped:return
+  nodes+=1
+  if nodes>limit or time.monotonic()-start>=seconds:capped=True;return
+  if rem==0:
+   if len(sol)<len(best):best=sol[:]
+   return
+  if len(sol)>=len(best)-1:return
+  prev=seen.get(rem)
+  if prev is not None and prev<=len(sol):return
+  seen[rem]=len(sol);mx=max((b&rem).bit_count() for b in kept.values())
+  if len(sol)+(rem.bit_count()+mx-1)//mx>=len(best):return
+  i=min((i for i in range(len(T)) if rem>>i&1),key=lambda j:len(incidence[j]))
+  for d in sorted(incidence[i],key=lambda d:(-(kept[d]&rem).bit_count(),d)):
+   search(rem&~kept[d],sol+[d])
+ if T:search(mask,[])
+ else:best=[]
+ return dict(complete_cover=True,minimum_proved=not capped,nodes=nodes,seconds=round(time.monotonic()-start,4),greedy=greedy,selected=best,columns=len(bits),undominated=len(kept),covered_faults={d:sorted(M[d]) for d in best})
+
+def go(a):
+ P,prep,fs=witness.index(a);B={(x['id'],x['observer']):x for x in r.records(a.work/'baseline.jsonl')};F={(x['id'],x['observer']):x for x in fs};s={x['mutation']:x for x in r.records(a.work/'witness-summary.jsonl')};attempts=r.records(a.work/'witness-attempts.jsonl');prior={(x['mutation'],x['id'],x['observer']):x for x in attempts};builder=r.Builder(a)
+ clear=sorted(mid for mid,x in s.items() if x['banks']['A132']['status'] in CLEAR and any(x['banks'][b]['status']=='noticed' for b in ('E3','DRAW')));unknown=sorted(mid for mid,x in s.items() if x['banks']['A132']['status'] not in ('noticed',*CLEAR));target=sorted(mid for mid,x in s.items() if x['banks']['A132']['status']!='noticed' and any(x['banks'][b]['status']=='noticed' for b in ('E3','DRAW')));C=sorted({(x['banks'][b]['first_notice']['id'],x['banks'][b]['first_notice']['observer']) for mid,x in s.items() if mid in target for b in ('E3','DRAW') if x['banks'][b]['status']=='noticed'});r.dump(a.work/'cover-target.json',dict(target=target,clear_target=clear,unknown_A=unknown,candidates=[list(x) for x in C]));print('conservative target',len(target),'clear target',len(clear),'candidate observed document/observer columns',len(C),'unknown A',len(unknown),flush=True)
+ path=a.work/'cover-matrix.jsonl';done={(x['mutation'],x['id'],x['observer']) for x in r.records(path)};bad={x['mutation'] for x in attempts if x['status'] not in ('noticed','unchanged')};native=0;batch=0;start=time.monotonic()
+ def jobs():
+  for mid in target:
+   f=builder.faults[mid]
+   for id,ob in C:
+    if (mid,id,ob) in done:continue
+    x=F[id,ob];old=prior.get((mid,id,ob));q={'mutation':mid,'id':id,'observer':ob}
+    if old:yield ('desk',dict(q,status=old['status'],kind='prior-actual',first_difference_line=old.get('first_difference_line')));continue
+    affected=False;unknown_feature=any(reach.relevant(f,u['op']) for u in x['unknown'])
+    for d in x['features']:
+     try:affected|=reach.effect(f,d)
+     except (KeyError,ValueError,TypeError):unknown_feature=True
+    if not affected and not unknown_feature:yield ('desk',dict(q,status='source-no-first-effect',kind='source'));continue
+    if not x['scope'] or mid in bad:yield ('desk',dict(q,status='unknown',kind='scope-or-earlier-abort'));continue
+    yield ('native', (q,f,x))
+ def append(v):
+  with path.open('a') as out:out.write(r.jline(v));out.flush()
+ g=jobs();item=next(g,None)
+ while item:
+  if item[0]=='desk':append(item[1]);item=next(g,None);continue
+  if native>=1200 or time.monotonic()-start>=180:
+   print('cover phase cap; remaining cells untested',native,flush=True);break
+  with r.lock(a.lock):
+   st=time.monotonic();n=0
+   while item and n<100 and time.monotonic()-st<4.5 and native<1200:
+    k,v=item
+    if k=='desk':append(v)
+    else:
+     q,f,x=v
+     if f['id'] in bad:append(dict(q,status='unknown',kind='earlier-abort'))
+     else:
+      v=witness.mutate_one(a,builder,f,x,B);native+=1;n+=1;append(dict(q,status=v['status'],kind='new-actual',detail=v));
+      if v['status'] not in ('noticed','unchanged'):bad.add(f['id']);item=next(g,None);break
+    item=next(g,None)
+   batch+=1;print('cover batch',batch,n,'native',native,'active',round(time.monotonic()-st,4),flush=True)
+ rows=r.records(path);M=collections.defaultdict(set)
+ for x in rows:
+  if x['status']=='noticed':M[x['id']].add(x['mutation'])
+ z=minimum(M,target);clear_z=minimum({d:v.intersection(clear) for d,v in M.items()},clear);clear_rows=[x for x in rows if x['mutation'] in clear];clear_z.update(target=clear,full_matrix=(len(clear_rows)==len(clear)*len(C) and all(x['status'] in ('noticed','unchanged','source-no-first-effect') for x in clear_rows)));z.update(target=target,clear_target=clear_z,unknown_A=unknown,expected_cells=len(target)*len(C),measured_rows=len(rows),row_status=dict(collections.Counter(x['status'] for x in rows)),new_native=native,candidate_docs=len(set(id for id,o in C)),candidate_columns=len(C),full_matrix=(len(rows)==len(target)*len(C) and all(x['status'] in ('noticed','unchanged','source-no-first-effect') for x in rows)))
+ r.dump(a.work/'cover-result.json',z);print('cover result',z,flush=True)
+if __name__=='__main__':
+ p=argparse.ArgumentParser()
+ for k in ('public','peer','work','delivery','standins','lock'):p.add_argument('--'+k,type=Path,required=True)
+ a=p.parse_args();resource.setrlimit(resource.RLIMIT_AS,(r.MEM,r.MEM));resource.setrlimit(resource.RLIMIT_FSIZE,(r.CAP+1,r.CAP+1));go(a)

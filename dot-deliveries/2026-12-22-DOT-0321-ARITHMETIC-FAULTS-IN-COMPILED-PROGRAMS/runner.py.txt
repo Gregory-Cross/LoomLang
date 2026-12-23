@@ -1,0 +1,189 @@
+"""Ordinary pinned compiler/reference comparisons; safe isolated arithmetic variants only."""
+import argparse,collections,contextlib,fcntl,hashlib,json,os,re,resource,subprocess,sys,tempfile,time
+from pathlib import Path
+MEM=1024**3;CAP=8000000;OBS=('ordinary','linked-exact');UNITS=('child.c','m1_admission.c','m1_nat.c','m1_runtime.c','m1_records.c','live.c','program.c');FLAGS=('-std=gnu11','-O0','-Wall','-Wextra','-DA1_DEVELOPMENT=0')
+def sha(x):return hashlib.sha256(x).hexdigest()
+def load(p):return json.loads(p.read_bytes())
+def dump(p,x):p.write_text(json.dumps(x,indent=2,ensure_ascii=False)+'\n')
+def jline(x):return json.dumps(x,separators=(',',':'),ensure_ascii=False)+'\n'
+def records(p):return [json.loads(x) for x in p.read_bytes().splitlines()] if p.exists() else []
+held=None
+@contextlib.contextmanager
+def lock(p):
+ global held
+ if held is not None:assert p.resolve()==held;yield
+ else:
+  with p.open('a') as f:
+   fcntl.flock(f,fcntl.LOCK_EX);held=p.resolve()
+   try:yield
+   finally:held=None;fcntl.flock(f,fcntl.LOCK_UN)
+def cmd(a,argv,limit=30):
+ with lock(a.lock):
+  start=time.monotonic()
+  with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
+   try:z=subprocess.run(argv,stdout=out,stderr=err,timeout=limit,check=False);status=z.returncode;why=None
+   except subprocess.TimeoutExpired:status=None;why='timeout'
+   out.seek(0);err.seek(0);x=out.read(CAP+1);y=err.read(CAP+1)
+  if len(x)>CAP or len(y)>CAP:why='stream-limit'
+ return dict(status=status,error=why,seconds=round(time.monotonic()-start,5),stdout_sha=sha(x),stderr_sha=sha(y),diagnostic=y.decode(errors='replace')[:800])
+
+def panel(a):
+ docs=a.work/'docs';docs.mkdir(exist_ok=True);p=[]
+ expected={x['name']:x for x in records(a.peer/'set/EXPECTED.jsonl')};assert len(expected)==132
+ for name in sorted(expected):
+  e=expected[name];raw=(a.peer/'set'/(name+'.json')).read_bytes();assert sha(raw)==e['document_sha256'];id='A-'+name;(docs/(id+'.json')).write_bytes(raw);p.append(dict(id=id,bank='A132',raw_sha=sha(raw),bytes=len(raw),observers=list(OBS),peer_expected=e))
+ e3=a.public/'compiler/m2/editions/E3';check=load(e3/'checks.json');assert len(check['examples'])==180 and len(check['derived_predictions'])==20
+ for name,x in sorted(check['examples'].items()):
+  raw=(e3/x['file']).read_bytes();assert sha(raw)==x['sha256'];id='B-'+name;(docs/(id+'.json')).write_bytes(raw);p.append(dict(id=id,bank='E3',raw_sha=sha(raw),bytes=len(raw),observers=list(OBS),e3_expected=x))
+ for name,x in sorted(check['derived_predictions'].items()):
+  raw=(e3/'derived'/(name+'.json')).read_bytes();id='B-'+name;(docs/(id+'.json')).write_bytes(raw);p.append(dict(id=id,bank='E3',raw_sha=sha(raw),bytes=len(raw),observers=list(OBS),e3_expected=x))
+ for z in load(a.work/'draw-index.json'):
+  raw=(docs/(z['id']+'.json')).read_bytes();assert sha(raw)==z['sha256'];p.append(dict(id=z['id'],bank='DRAW',raw_sha=z['sha256'],bytes=z['bytes'],observers=[z['observer']],template=z['template'],family=z['family'],sites=z['sites']))
+ assert len(p)==3332 and sum(len(x['observers']) for x in p)==3664;dump(a.work/'panel.json',p);return p
+
+def prepare(a):
+ import a1_bundle,a1_emit
+ P=panel(a);td=a.work/'bundles';td.mkdir(exist_ok=True);offers=a.work/'offers';offers.mkdir(exist_ok=True);prepared=[]
+ for r in P:
+  raw=(a.work/'docs'/(r['id']+'.json')).read_bytes()
+  try:
+   units,meta=a1_bundle.bundle(raw,'production',None,0);digest=sha(b''.join(k.encode()+b'\0'+bytes.fromhex(sha(v)) for k,v in sorted(units.items())));folder=td/digest;folder.mkdir(exist_ok=True)
+   for k,v in units.items():
+    if (folder/k).exists():assert (folder/k).read_bytes()==v
+    else:(folder/k).write_bytes(v)
+   offered={}
+   for ob in r['observers']:
+    _,offer,info=a1_emit.prepare(raw,ob);(offers/(r['id']+'-'+ob+'.json')).write_bytes(offer);offered[ob]=sha(offer)
+   prepared.append(dict(id=r['id'],bundle=digest,unit_sha={k:sha(v) for k,v in sorted(units.items())},offer_sha=offered,problem=None))
+  except Exception as e:prepared.append(dict(id=r['id'],bundle=None,problem=type(e).__name__+': '+str(e)[:300]))
+  if len(prepared)%500==0:print('prepare',len(prepared),flush=True)
+ # Split source manifests so file-size cap never truncates the list.
+ out=a.work/'prepared';out.mkdir(exist_ok=True)
+ for i in range(0,len(prepared),200):dump(out/f'{i//200:02d}.json',prepared[i:i+200])
+ print('prepared',len(prepared),'supported',sum(x['bundle'] is not None for x in prepared),'unique',len({x['bundle'] for x in prepared if x['bundle']}),flush=True)
+
+def getprep(a):return {x['id']:x for p in sorted((a.work/'prepared').glob('*.json')) for x in load(p)}
+class Builder:
+ def __init__(self,a):
+  self.a=a;self.objects=a.work/'objects';self.images=a.work/'images';self.variants=a.work/'variant-sources';self.logs=a.work/'build-logs'
+  for d in (self.objects,self.images,self.variants,self.logs):d.mkdir(exist_ok=True)
+  self.faults={x['id']:x for x in load(a.delivery/'FAULTS.json')}
+ def units(self,key):return {p.name:p.read_bytes() for p in (self.a.work/'bundles'/key).iterdir() if p.is_file()}
+ def patched(self,units,f):
+  if f is None:return units,None
+  raw=(self.a.public/f['file']).read_bytes();assert sha(raw)==f['base_sha256'];text=raw.decode();i=f['offset'];assert text[i:i+len(f['old'])]==f['old'];changed=(text[:i]+f['new']+text[i+len(f['old']):]).encode();assert sha(changed)==f['mutated_sha256']
+  file=f['file'].split('/')[-1];name={'a1_nat.c':'m1_admission.c','a1_runtime.c':'m1_runtime.c','a1_order.h':'a1_order.h'}[file];unit='m1_runtime.c' if file=='a1_order.h' else name
+  assert units[name].endswith(raw);u=dict(units);u[name]=units[name][:-len(raw)]+changed;return u,unit
+ def obj(self,folder,units,name):
+  key=sha(repr(FLAGS).encode()+b''.join(k.encode()+bytes.fromhex(sha(v)) for k,v in sorted(units.items()) if k.endswith('.h'))+units[name]);path=self.objects/(key+'.o');log=self.logs/(key+'.json')
+  if not log.exists():
+   t=cmd(self.a,['gcc',*FLAGS,'-I'+str(self.a.standins),'-I'+str(folder),'-c',str(folder/name),'-o',str(path)])
+   if t['status']==0 and path.exists():t.update(object_sha=sha(path.read_bytes()),unit=name)
+   dump(log,t)
+  return path,load(log)
+ def build(self,key,mid=None):
+  base=self.units(key);u,unit=self.patched(base,self.faults[mid] if mid else None);orig=self.a.work/'bundles'/key;d=orig
+  if mid:
+   d=self.variants/(key+'-'+mid);d.mkdir(exist_ok=True)
+   for name,raw in u.items():
+    if name.endswith('.h') or name==unit:(d/name).write_bytes(raw)
+  objects=[];st=[]
+  for n in UNITS:
+   p,t=self.obj(d,u,n) if n==unit else self.obj(orig,base,n);st.append(t)
+   if t['status']!=0 or t['error']:return None,dict(status='compile-error',unit=n,detail=t)
+   objects.append(p)
+  name=sha(b''.join(x.name.encode() for x in objects));exe=self.images/(name+'.exe');log=self.logs/(name+'-link.json')
+  if not log.exists():
+   t=cmd(self.a,['gcc',*map(str,objects),'-o',str(exe)])
+   if t['status']==0 and exe.exists():t['image_sha']=sha(exe.read_bytes())
+   dump(log,t)
+  t=load(log)
+  if t['status']!=0 or t['error']:return None,dict(status='link-error',detail=t)
+  return exe,dict(status='built',image_sha=t['image_sha'],mutated_object_sha=st[UNITS.index(unit)]['object_sha'] if unit else None,link_s=t['seconds'])
+
+def child(a,exe,offer):
+ with lock(a.lock):
+  st=time.monotonic();r,w=os.pipe()
+  try:
+   with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
+    p=subprocess.Popen([str(exe.resolve())],stdin=subprocess.PIPE,stdout=out,stderr=err,env={'LC_ALL':'C.UTF-8','LOOM_M1_READY':str(w)},pass_fds=(w,));os.close(w);w=None
+    try:p.communicate(offer,timeout=2);code=p.returncode;why=None
+    except subprocess.TimeoutExpired:p.kill();p.communicate();code=None;why='timeout'
+    ready=os.read(r,2);out.seek(0);err.seek(0);x=out.read(CAP+1);y=err.read(CAP+1)
+  finally:
+   os.close(r)
+   if w is not None:os.close(w)
+ if len(x)>CAP or len(y)>CAP:why='stream-limit'
+ if code is not None and code<0:why='fatal-signal'
+ if ready!=b'R':why='readiness'
+ return dict(exit=code,error=why,ready=ready==b'R',seconds=round(time.monotonic()-st,5),sha=sha(x),bytes=len(x),stderr_sha=sha(y),stderr_bytes=len(y)),x,y
+
+def ref(a,raw,doc,ob):
+ with lock(a.lock):
+  st=time.monotonic()
+  with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
+   try:p=subprocess.run([str(a.evaluator.resolve()),doc['batch']+'/'+doc['start'],ob,'program-stdin',str(len(raw))],input=raw,stdout=out,stderr=err,timeout=2,check=False);code=p.returncode;why=None
+   except subprocess.TimeoutExpired:code=None;why='timeout'
+   out.seek(0);err.seek(0);x=out.read(CAP+1);y=err.read(CAP+1)
+ if len(x)>CAP or len(y)>CAP:why='stream-limit'
+ if code is not None and code<0:why='fatal-signal'
+ return dict(exit=code,error=why,seconds=round(time.monotonic()-st,5),sha=sha(x),bytes=len(x),stderr_sha=sha(y),stderr_bytes=len(y)),x,y
+
+def complete(meta,raw):
+ if meta['error'] or meta['exit']!=0 or not raw or not raw.endswith(b'\n'):return False
+ try:z=[json.loads(l) for l in raw.splitlines()]
+ except (ValueError,UnicodeError):return False
+ return z[-1].get('kind') in ('public-projection','pre-entry')
+def diff(a,b):
+ X,Y=a.splitlines(keepends=True),b.splitlines(keepends=True)
+ for i,(x,y) in enumerate(zip(X,Y),1):
+  if x!=y:return i
+ return min(len(X),len(Y))+1 if len(X)!=len(Y) else None
+
+def final(raw):
+ z=[json.loads(l) for l in raw.splitlines()];events=[x for x in z if x.get('kind')=='private-event'];last=z[-1];paid=[sum(x['event_debit'][i] for x in events) for i in (0,1)];count=sum(x['committed_prefix_after']-x['committed_prefix_before'] for x in events)
+ if last.get('kind')=='pre-entry':return dict(ending='pre-entry',result=None,paid=paid,count=count,events=len(events),projection=None)
+ p=last['projection'];ending='return' if 'result' in p else 'failure' if 'failure' in p else 'cut '+str(p['stop'].get('axis')) if 'axis' in p['stop'] else 'stop '+str(p['stop'].get('cause'))
+ return dict(ending=ending,result=p.get('result'),paid=paid,count=count,events=len(events),projection=p)
+
+def capture(a,folder,id,ob,x,y):
+ d=a.work/folder;d.mkdir(exist_ok=True);(d/(id+'-'+ob+'.jsonl')).write_bytes(x);(d/(id+'-'+ob+'.err')).write_bytes(y)
+
+def baseline(a):
+ assert a.evaluator.is_file();evsha=sha(a.evaluator.read_bytes());assert evsha==a.evaluator_sha
+ P=load(a.work/'panel.json');prep=getprep(a);builder=Builder(a);dst=a.work/'baseline.jsonl';done={(x['id'],x['observer']) for x in records(dst)};todo=[(x,o) for x in P for o in x['observers'] if (x['id'],o) not in done];i=0
+ with dst.open('a') as out:
+  while i<len(todo):
+   with lock(a.lock):
+    start=time.monotonic();n=0
+    while i<len(todo) and n<200 and time.monotonic()-start<4.5:
+     item_start=time.monotonic();p,ob=todo[i];id=p['id'];raw=(a.work/'docs'/(id+'.json')).read_bytes();assert sha(raw)==p['raw_sha'];doc=json.loads(raw);q=prep[id];image=None;build={'status':'emitter-refused','detail':q['problem']}
+     if q['bundle']:image,build=builder.build(q['bundle'])
+     vr,vx,ve=ref(a,raw,doc,ob);vc=complete(vr,vx);cr=None;cc=False;agree=False;line=None;summary=None
+     if image:
+      offer=(a.work/'offers'/(id+'-'+ob+'.json')).read_bytes();assert sha(offer)==q['offer_sha'][ob];cr,cx,ce=child(a,image,offer);cc=complete(cr,cx);agree=cc and vc and cx==vx and ce==ve and cr['exit']==vr['exit'];line=diff(cx,vx) if cc and vc else None
+      capture(a,'compiled-raw',id,ob,cx,ce)
+      if cc:summary=final(cx)
+     if not agree:capture(a,'reference-different',id,ob,vx,ve)
+     # Bound peer model is only used on our admitted acyclic drawn grammar (no malformed/large recursive controls).
+     model=None;model_match=None
+     if p['bank']=='DRAW':
+      try:
+       import model as pm
+       model=pm.predict(doc);vsummary=final(vx) if vc else None
+       if vsummary:
+        model_match=[model['W'],model['C']]==vsummary['paid'] and model['paid']==vsummary['count'] and (model['result']==vsummary['result'] if model['ending']=='return' else vsummary['result'] is None)
+      except Exception as e:model={'unknown':type(e).__name__+': '+str(e)[:100]}
+     out.write(jline(dict(id=id,bank=p['bank'],observer=ob,bundle=q['bundle'],build=build,compiled=cr,reference=vr,compiled_complete=cc,reference_complete=vc,exact=agree,first_difference=line,summary=summary,model=model,model_match=model_match)));out.flush();i+=1;n+=1
+     if time.monotonic()-item_start>=2 or (cr and cr['error']) or vr['error']:break
+    print('baseline batch',n,'active',round(time.monotonic()-start,4),'remaining',len(todo)-i,flush=True)
+ print('baseline total',len(records(dst)),flush=True)
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('mode',choices=['prepare','baseline']);
+ for k in ('public','peer','work','delivery','standins','lock','evaluator'):p.add_argument('--'+k,type=Path,required=k!='evaluator')
+ p.add_argument('--evaluator-sha');a=p.parse_args()
+ for k in vars(a):
+  if isinstance(getattr(a,k),Path):setattr(a,k,getattr(a,k).resolve())
+ resource.setrlimit(resource.RLIMIT_AS,(MEM,MEM));resource.setrlimit(resource.RLIMIT_FSIZE,(CAP+1,CAP+1));sys.path.insert(1,str(a.public/'compiler/m2/machine'));sys.path.insert(2,str(a.peer/'tools'));globals()[a.mode](a)
+if __name__=='__main__':main()

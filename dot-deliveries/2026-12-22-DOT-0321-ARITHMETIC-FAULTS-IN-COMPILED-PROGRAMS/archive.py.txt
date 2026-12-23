@@ -1,0 +1,29 @@
+"""Deterministic archive: original relative regular files, stable metadata, fixed gzip time."""
+import argparse,base64,gzip,hashlib,io,json,tarfile
+from pathlib import Path
+
+def sha(b):return hashlib.sha256(b).hexdigest()
+def pack(src,dst):
+ src=Path(src);dst=Path(dst);dst.mkdir(exist_ok=False)
+ rows=[];stream=io.BytesIO()
+ with tarfile.open(fileobj=stream,mode='w',format=tarfile.GNU_FORMAT) as tar:
+  for p in sorted(src.rglob('*')):
+   if not p.is_file() or p.is_symlink():continue
+   b=p.read_bytes();name=p.relative_to(src).as_posix();info=tarfile.TarInfo(name);info.size=len(b);info.mode=0o644;info.mtime=0;tar.addfile(info,io.BytesIO(b));rows.append({'path':name,'sha256':sha(b),'bytes':len(b)})
+ raw=gzip.compress(stream.getvalue(),mtime=0,compresslevel=9);enc=base64.b64encode(raw);parts=[]
+ for i in range(0,len(enc),116000):
+  name=f'part-{i//116000+1:03d}.b64';b=enc[i:i+116000];(dst/name).write_bytes(b);parts.append({'path':name,'sha256':sha(b),'bytes':len(b)})
+ m={'encoding':'base64 of deterministic gzip of GNU tar regular files; concatenate parts in numeric order','archive_sha256':sha(raw),'archive_bytes':len(raw),'parts':parts,'files':rows};(dst/'MANIFEST.json').write_text(json.dumps(m,indent=2)+'\n');return m
+
+def extract(src,dst):
+ src=Path(src);dst=Path(dst);m=json.loads((src/'MANIFEST.json').read_text());buf=b''
+ for p in m['parts']:
+  b=(src/p['path']).read_bytes();assert sha(b)==p['sha256'] and len(b)==p['bytes'];buf+=b
+ raw=base64.b64decode(buf,validate=True);assert sha(raw)==m['archive_sha256'] and len(raw)==m['archive_bytes'];seen=[];bound={x['path']:x for x in m['files']}
+ with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as tar:
+  for t in tar:
+   assert t.isfile() and t.name in bound and not Path(t.name).is_absolute() and '..' not in Path(t.name).parts;b=tar.extractfile(t).read();x=bound[t.name];assert len(b)==x['bytes'] and sha(b)==x['sha256'];p=dst/t.name;assert not p.exists();p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b);seen.append(t.name)
+ assert len(seen)==len(bound) and set(seen)==set(bound)
+ return m
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('verb',choices=['pack','extract']);p.add_argument('src');p.add_argument('dst');a=p.parse_args();m=(pack if a.verb=='pack' else extract)(a.src,a.dst);print(len(m['files']),m['archive_bytes'],m['archive_sha256'],len(m['parts']))

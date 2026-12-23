@@ -1,0 +1,31 @@
+"""Independent finite optimistic lower bound; no native runs and no new source faults."""
+import json,sys,itertools,collections
+from pathlib import Path
+import reach
+w=Path(sys.argv[1]);d=Path(sys.argv[2]);target=json.loads((w/'cover-result.json').read_bytes())['target'];F={x['id']:x for x in json.loads((d/'FAULTS.json').read_bytes())};M={};parts=[]
+for p in sorted((w/'feature-index').glob('*.jsonl')):
+ for x in map(json.loads,p.read_bytes().splitlines()):
+  if x['bank']=='A132':continue
+  val=0
+  for i,mid in enumerate(target):
+   f=F[mid];reached=any(reach.relevant(f,u['op']) for u in x['unknown'])
+   for v in x['features']:
+    try:reached|=reach.effect(f,v)
+    except (KeyError,TypeError,ValueError):reached=True
+   if reached:val|=1<<i
+  M[x['id']]=M.get(x['id'],0)|val
+assert len(M)==3179
+# Pairwise compatibility graph: an allowed document ever optimistically touches both obligations.
+compat=[0]*len(target)
+for v in M.values():
+ for i in range(len(target)):
+  if v>>i&1:compat[i]|=v
+packing=None
+for c in itertools.combinations(range(len(target)),8):
+ mask=sum(1<<i for i in c)
+ if all((compat[i]&mask).bit_count()==1 for i in c):packing=[target[i] for i in c];assert all((x&mask).bit_count()<=1 for x in M.values());break
+with (d/'OPTIMISTIC-INCIDENCE.tsv').open('w') as out:
+ out.write('document\tpossible_semantic_effect_mask_hex\n')
+ for id,v in sorted(M.items()):out.write(id+'\t'+format(v,'05x')+'\n')
+z=dict(target_bit_order=target,documents=len(M),nonempty=sum(bool(v) for v in M.values()),packing=packing,packing_size=len(packing) if packing else None,meaning='Each original bank B/E3 or DRAW exact-agreed document, at actually observed observer offers, has at most one packed obligation potentially reached. If size8 packing exists, any coverage needs >=8 docs, no set-cover optimizer relied on. Unknown predicates treated optimistically as reach. Conditional source nonreach only; not global over unobserved programs.')
+(d/'LOWER-BOUND.json').write_text(json.dumps(z,indent=2)+'\n');print(json.dumps(z,indent=2))

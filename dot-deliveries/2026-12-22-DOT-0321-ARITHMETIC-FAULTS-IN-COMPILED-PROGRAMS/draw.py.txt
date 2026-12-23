@@ -1,0 +1,101 @@
+"""Frozen 300 source templates x 10 exact offers, one observer each. Pure mathematical source generation."""
+import json,hashlib,random,copy,sys
+from pathlib import Path
+EMPTY=('t',);NONE=('c','option',2,0,EMPTY)
+def T(*v):return ('t',*v)
+def C(j,v,name='c',count=2):return ('c',name,count,j,v)
+class Build:
+ def __init__(self,seed):
+  self.r=random.Random(seed);self.pool={};self.idx={};self.defs={};self.n=0;self.ref(EMPTY);self.ref(NONE);self.add('d',['p'])
+ def ref(self,v):
+  if v in self.idx:return self.idx[v]
+  if type(v) is int:raw=v if v<2**64 else ['natural',max(1,v.bit_length()),bin(v)[2:][::-1]]
+  elif v[0]=='t':raw=['tuple',[self.ref(x) for x in v[1:]]]
+  else:raw=['case',v[1],v[2],v[3],self.ref(v[4])]
+  k='v'+str(len(self.pool));self.pool[k]=raw;self.idx[v]=k;return k
+ def add(self,d,pars):self.defs[d]={'parameters':pars,'sites':{}}
+ def reserve(self):self.n+=1;return 's'+str(self.n)
+ def s(self,d,node):k=self.reserve();self.defs[d]['sites'][k]=node;return k
+ def loc(self,d,name='p'):return self.s(d,['local',d+'.'+name])
+ def lit(self,d,v):return self.s(d,['literal',self.ref(v)])
+ def prim(self,d,op,a,b):return self.s(d,['prim',op,[a,b]])
+ def call(self,d,name,*args):return self.s(d,['call',name,list(args)])
+ def root(self,d,k):self.defs[d]['root']=k;return k
+ def case(self,d,j,child,name='c'):return self.s(d,['case',name,j,child])
+ def tuple(self,d,*args):return self.s(d,['tuple',list(args)])
+ def choice(self,d,sub,name,tags,fn):
+  # reserve the analysis occurrence first, so arm binding names are exact written positions.
+  site=self.reserve();tags=list(tags);self.r.shuffle(tags);arms=[]
+  for pos,j in enumerate(tags):arms.append([j,fn(j,site,pos)])
+  self.defs[d]['sites'][site]=['case_of',sub,name,arms,None];return site
+ def document(self,index,variant,inp,grant,schedule,selection):
+  oldpool,oldidx=self.pool,self.idx;self.pool=copy.deepcopy(oldpool);self.idx=dict(oldidx);label=self.ref(inp);pool=self.pool;self.pool,self.idx=oldpool,oldidx
+  return {'batch':'Dot0321','start':f'D{index:03d}-{variant:02d}','context':{'admission':'A0','admission_map':f'M{index:03d}','build':'B0','descriptors':{'canonical':'K0','hash':'H0','profile':'a3b-pair'},'export':'b','program':f'P{index:03d}','schedule':schedule,'scope':'serial-root'},'pool':pool,'admissions':{'h0':label},'offered':['h0'],'grant':{'W':grant[0],'C':grant[1]},'declarations':[['c',2],['a',2]],'builtin_pool':[self.idx[EMPTY],self.idx[NONE]],'program':{'entry':'d','definitions':self.defs},'selection':selection}
+
+def template(i):
+ B=Build(3201000+i);r=B.r;d='d';W=[0,1,2,3,7,8,31,32,(1<<31)-1,1<<31,(1<<32)-1,1<<32,(1<<32)+1,(1<<63)-1,1<<63,(1<<64)-1,1<<64,(1<<64)+1,1<<96]
+ inputs=[0,1,(1<<31)-1,1<<31,(1<<32)-1,1<<32,(1<<63)-1,1<<63,(1<<64)-1,(1<<64)+1]
+ if i<12:
+  op='add' if i%2==0 else 'sub';q=[0,1,1<<31,1<<32,1<<63,1<<64][i//2];root=B.prim(d,op,B.loc(d),B.lit(d,q));inputs=[0,1,q,max(0,q-1),q+1,(1<<31)-1,1<<32,(1<<64)-1,1<<64,(1<<96)+7];family='word-arithmetic'
+ elif i<24:
+  k=(31,32,63,64,30,62)[(i-12)//2];q=1<<(k+1) if i%2==0 else 1<<k;root=B.prim(d,'compare',B.loc(d),B.lit(d,q));inputs=[q,max(0,q-1),q+1,q^(1<<max(0,k-1)),q^(1<<k),q*2,0,1<<31,1<<63,(1<<96)+7];family='word-compare'
+ elif i<34:
+  j=i-24
+  if j<4:root=B.tuple(d,*[B.loc(d) for _ in range(j)]);family='formation'
+  elif j<6:root=B.case(d,j-4,B.loc(d));family='formation'
+  elif j==6:root=B.s(d,['length',B.loc(d)]);inputs=[EMPTY,T(0),T(1,2),T(1,2,3,4),T(*range(8)),0,1,1<<32,1<<64,NONE];family='length'
+  elif j==7:root=B.s(d,['get',B.loc(d),B.lit(d,1)]);inputs=[EMPTY,T(0),T(1,2),T(1,2,3),T(1<<64,1),0,1,1<<32,1<<64,NONE];family='get'
+  elif j==8:root=B.prim(d,'add',B.loc(d),B.lit(d,EMPTY));family='wrong-kind'
+  else:root=B.prim(d,'sub',B.loc(d),B.lit(d,NONE));family='wrong-kind'
+ else:
+  family='nested-choice-call';B.add('f',['q','r']);op=r.choice(['add','sub','compare']);B.root('f',B.prim('f',op,B.loc('f','q'),B.loc('f','r')))
+  B.add('g',['p']);gsub=B.prim('g','compare',B.loc('g'),B.lit('g',r.choice(W)))
+  def garm(j,site,pos):
+   c=B.call('g','f',B.loc('g'),B.lit('g',r.choice(W)));return B.case('g',j%2,c,'a') if (i+j)%3==0 else c
+  B.root('g',B.choice('g',gsub,'order',[0,1,2],garm))
+  compare=B.prim(d,'compare',B.loc(d),B.lit(d,r.choice(W)))
+  def outer(j,site,pos):
+   sub=B.case(d,r.randrange(2),B.loc(d),'c')
+   def inner(k,si,pi):
+    payload=B.loc(d,si+'.b'+str(pi));g=B.call(d,'g',payload);z=B.call(d,'f',B.loc(d),B.lit(d,r.choice(W)))
+    return B.tuple(d,g,B.case(d,k,z,'a')) if (i+j+k)%2==0 else B.tuple(d,B.case(d,k,g,'a'),z)
+   c=B.choice(d,sub,'c',[0,1],inner)
+   if (i+j)%4==0:
+    # case subject with another declared choice/payload, then pass structural-none or selected body into tuple.
+    sub2=B.case(d,r.randrange(2),B.loc(d),'a')
+    t=B.choice(d,sub2,'a',[0,1],lambda k,si,pi:B.call(d,'f',B.loc(d,si+'.b'+str(pi)),B.lit(d,r.choice(W))))
+    return B.tuple(d,c,t)
+   return c
+  root=B.choice(d,compare,'order',[0,1,2],outer)
+  if i%3==0:root=B.tuple(d,root,B.call(d,'g',B.loc(d)))
+  if i%5==0:
+   a=root;s=B.reserve();body=B.loc(d,s);B.defs[d]['sites'][s]=['let',a,body];root=s
+  # Randomize within exact boundary motifs, including an occasional wrong-kind input.
+  inputs=[r.choice(W) for _ in range(10)]
+  inputs[0]=(1<<32)-1;inputs[1]=1<<32;inputs[2]=(1<<64)-1;inputs[3]=1<<64
+  if i%11==0:inputs[9]=T(2,3)
+ B.root(d,root);assert len(inputs)==10
+ return B,inputs,family,root
+
+def generate(out,work):
+ rows=[];chunk=[];chunks=[];path=out/'drawn-documents';path.mkdir(exist_ok=True);docs=work/'docs';docs.mkdir(exist_ok=True)
+ for i in range(300):
+  B,inputs,family,root=template(i)
+  for v,inp in enumerate(inputs):
+   # 8 funded paths, one short W, one short C; every fifth source variant uses scheduled valid entry or helper/root target instead.
+   grant=(1000000,1000000) if v<8 else (25,1000000) if v==8 else (1000000,0)
+   sched='no-external-interruption'
+   if i>=34 and i%5==0 and v==9:
+    grant=(1000000,1000000);s=next((k for k,n in B.defs['d']['sites'].items() if n[0]=='call'),root)
+    if B.defs['d']['sites'][s][0] in ('case_of','let'):s='entry'
+    sched={'selection':['d',s,1],'after':('before-quote','hold','commit')[i%3],'cause':'drawn-schedule'}
+   select=['d','entry',1] if i%2 else ['d',next((k for k,n in B.defs['d']['sites'].items() if n[0]=='prim'),'entry'),1]
+   doc=B.document(i,v,inp,grant,sched,select);raw=(json.dumps(doc,ensure_ascii=False,separators=(',',':'))+'\n').encode();id=doc['start'];assert len(raw)<15000;sha=hashlib.sha256(raw).hexdigest();(docs/(id+'.json')).write_bytes(raw);observer='ordinary' if (i+v)%2==0 else 'linked-exact';rows.append(dict(id=id,bank='DRAW',observer=observer,template=i,variant=v,family=family,sha256=sha,bytes=len(raw),sites=sum(len(d['sites']) for d in B.defs.values()),chunk=len(chunks)+1,line=len(chunk)+1));chunk.append(raw)
+   if sum(map(len,chunk))>=150000 or len(chunk)>=50:
+    chunks.append(b''.join(chunk));chunk=[]
+ if chunk:chunks.append(b''.join(chunk))
+ for i,raw in enumerate(chunks,1):(path/f'draw-{i:03d}.jsonl').write_bytes(raw)
+ # Exact line-index shards; each line is the original individual UTF-8 JSON document including LF.
+ for i in range(0,len(rows),500):(path/f'index-{i//500+1:02d}.jsonl').write_text(''.join(json.dumps(x,separators=(',',':'))+'\n' for x in rows[i:i+500]))
+ (work/'draw-index.json').write_text(json.dumps(rows,indent=2)+'\n');print('drawn',len(rows),'chunks',len(chunks),'families', {k:sum(x['family']==k for x in rows) for k in sorted(set(x['family'] for x in rows))})
+if __name__=='__main__':generate(Path(sys.argv[1]),Path(sys.argv[2]))

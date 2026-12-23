@@ -1,0 +1,11 @@
+import itertools,random
+from cover import minimum
+R=random.Random(321);passed=0
+for k in range(300):
+ n=R.randrange(0,9);m=R.randrange(0,10);T=list(range(n));M={str(i):{j for j in T if R.randrange(3)==0} for i in range(m)};x=minimum(M,T);actual=None
+ for s in range(m+1):
+  if any(set().union(*(M[i] for i in c))==set(T) for c in itertools.combinations(M,s)):actual=s;break
+ if actual is None:assert not x['complete_cover']
+ else:assert x['complete_cover'] and x['minimum_proved'] and len(x['selected'])==actual,(k,M,T,x,actual)
+ passed+=1
+print('cover finite controls',passed,'brute-force agreements; no native outcomes used')

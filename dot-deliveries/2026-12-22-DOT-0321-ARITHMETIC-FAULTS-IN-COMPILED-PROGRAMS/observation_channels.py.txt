@@ -1,0 +1,14 @@
+"""Separate actual public projection differences from full private-stream differences."""
+import json,collections,sys
+from pathlib import Path
+w=Path(sys.argv[1]);B={(x['id'],x['observer']):x for x in map(json.loads,(w/'baseline.jsonl').read_bytes().splitlines())};a=list(map(json.loads,(w/'witness-attempts.jsonl').read_bytes().splitlines()));c=collections.Counter();M=collections.defaultdict(set);rows=[]
+for x in a:
+ if x['status']!='noticed':continue
+ b=B[x['id'],x['observer']]['summary'];z=x['summary'];p=b['projection']!=z['projection'];r=b['result']!=z['result'];e=b['ending']!=z['ending'];paid=b['paid']!=z['paid'];k=b['count']!=z['count'];category='public-projection' if p else 'private-stream-only';c[(x['bank'],category)]+=1;M[category].add(x['mutation']);
+ if r:M['result-changed'].add(x['mutation'])
+ if e:M['ending-changed'].add(x['mutation'])
+ if paid:M['total-paid-changed'].add(x['mutation'])
+ rows.append(dict(mutation=x['mutation'],id=x['id'],observer=x['observer'],bank=x['bank'],category=category,result_changed=r,ending_changed=e,paid_changed=paid,paid_count_changed=k,first_difference=x['difference']))
+with (w/'observation-channels.jsonl').open('w') as f:
+ for x in rows:f.write(json.dumps(x,separators=(',',':'))+'\n')
+report=dict(attempts=[dict(bank=k[0],category=k[1],count=v) for k,v in sorted(c.items())],mutations={k:len(v) for k,v in M.items()},noticed_only_private=sorted(M['private-stream-only']-M['public-projection']));(w/'observation-channel-summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

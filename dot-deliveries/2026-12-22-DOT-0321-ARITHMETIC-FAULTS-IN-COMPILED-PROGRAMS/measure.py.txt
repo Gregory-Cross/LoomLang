@@ -1,0 +1,53 @@
+"""Summarize healthy captured pairs, without re-running or changing a document."""
+import argparse,collections,json,hashlib
+from pathlib import Path
+
+def sj(p):return json.loads(p.read_bytes())
+def rawrows(p):return [json.loads(x) for x in p.read_bytes().splitlines()] if p.exists() else []
+def sha(b):return hashlib.sha256(b).hexdigest()
+def scope_calls(doc):
+ calls=set();nested=set()
+ for d,df in doc['program']['definitions'].items():
+  S=df['sites']
+  def walk(k,arm):
+   n=S[k];t=n[0]
+   if t=='case_of':
+    if arm:nested.add(d+'.'+k)
+    walk(n[1],arm)
+    for _,c in n[3]:walk(c,True)
+    if n[4] is not None:walk(n[4],True)
+   elif t=='call':
+    if arm:calls.add(d+'.'+k)
+    for c in n[2]:walk(c,arm)
+   elif t=='prim':
+    for c in n[2]:walk(c,arm)
+   elif t=='tuple':
+    for c in n[1]:walk(c,arm)
+   elif t=='case':walk(n[3],arm)
+   elif t=='let' or t=='get':
+    for c in n[1:]:walk(c,arm)
+   elif t=='length':walk(n[1],arm)
+   elif t not in ('local','literal'):raise ValueError(t)
+  walk(df['root'],False)
+ return calls,nested
+
+def go(w):
+ B=rawrows(w/'baseline.jsonl');P={x['id']:x for x in sj(w/'panel.json')};assert len(B)==len({(x['id'],x['observer']) for x in B});N=collections.Counter();F=collections.Counter();C=collections.Counter();timing=collections.defaultdict(float);rows=[];mismatch=[]
+ for b in B:
+  id,ob,bank=b['id'],b['observer'],b['bank'];N[bank,'observed']+=1;N[bank,'compiled supported']+=b['build']['status']=='built';N[bank,'reference complete']+=b['reference_complete'];N[bank,'compiled complete']+=b['compiled_complete'];N[bank,'complete agree']+=b['exact'];N[bank,'both complete differing']+=b['reference_complete'] and b['compiled_complete'] and not b['exact'];N[bank,'model partial-fields agree']+=b['model_match'] is True;N[bank,'model partial-fields differing']+=b['model_match'] is False;N[bank,'both plain exit2']+=b['reference']['exit']==2 and (b['compiled'] or {}).get('exit')==2
+  C[bank,b['build']['status'],(b['compiled'] or {}).get('exit'),b['reference']['exit'],b['exact']]+=1
+  for k,m in [('reference',b['reference']),('compiled',b['compiled'])]:
+   if m:timing[(bank,k)]+=m['seconds'];N[bank,k+' cap/error']+=m['error'] is not None
+  if b['summary']:N[bank,'ending '+b['summary']['ending']]+=1
+  if b['exact'] and bank=='DRAW':
+   a=(w/'compiled-raw'/(id+'-'+ob+'.jsonl')).read_bytes();assert sha(a)==b['compiled']['sha'];z=[json.loads(l) for l in a.splitlines()];doc=sj(w/'docs'/(id+'.json'));calls,nested=scope_calls(doc);cnt=collections.Counter(v['event'] for v in z if v['kind']=='private-event');sel=[v for v in z if v.get('transition')=='analysis-select'];bc=sum(v.get('site') in calls for v in z if v.get('event')=='call');nc=sum(v.get('site') in nested for v in sel);stats=dict(id=id,observer=ob,family=P[id]['family'],paid=b['summary']['count'],choices_selected=len(sel),nested_branch_choices_selected=nc,calls_reached=cnt['call'],calls_in_written_branches=bc,paid_events_by_kind=dict(cnt),ending=b['summary']['ending']);rows.append(stats)
+   F['drawn complete']+=1;F['drawn reached select']+=bool(sel);F['drawn reached nested branch select']+=nc>0;F['drawn reached call in branch']+=bc>0;F['drawn reached both']+=(nc>0 and bc>0);F['drawn total selected']+=len(sel);F['drawn total branch call events reached']+=bc
+  if not b['exact']:
+   line=b['first_difference'];m={'id':id,'bank':bank,'observer':ob,'build':b['build']['status'],'reason':b['build'].get('detail') if b['build']['status']=='emitter-refused' else None,'compiled':b['compiled'],'reference':b['reference'],'first_difference':line,'compiled_ending':(b['summary'] or {}).get('ending')};mismatch.append(m)
+ report=dict(counts=[{'bank':k[0],'metric':k[1],'count':v} for k,v in sorted(N.items())],categories=[{'bank':k[0],'build':k[1],'compiled_exit':k[2],'reference_exit':k[3],'exact':k[4],'count':v} for k,v in C.items()],draw_structure=dict(F),timing=[{'bank':k[0],'arm':k[1],'child_seconds':round(v,4)} for k,v in sorted(timing.items())]);(w/'baseline-metrics.json').write_text(json.dumps(report,indent=2)+'\n')
+ for name,l in [('draw-structure',rows),('baseline-non-agree',mismatch)]:
+  with (w/(name+'.jsonl')).open('w') as out:
+   for x in l:out.write(json.dumps(x,separators=(',',':'))+'\n')
+ print(json.dumps(report,indent=2))
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('work',type=Path);go(p.parse_args().work)
