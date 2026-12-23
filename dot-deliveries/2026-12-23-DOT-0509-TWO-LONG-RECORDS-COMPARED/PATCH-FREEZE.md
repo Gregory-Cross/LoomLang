@@ -1,0 +1,1 @@
+Patch only E3 Ending.place check: strict JSON member uniqueness, CRLF refusal, run identity on all rows. Expect two dormant common faults and duplicated projection member to change from conditional equal to incomplete; unchanged healthy stream and all direct raw mismatches, same block invariance. Do not claim full semantic correspondence, no Windows evidence.

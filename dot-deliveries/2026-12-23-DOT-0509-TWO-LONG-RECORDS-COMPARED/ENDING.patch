@@ -1,0 +1,24 @@
+--- a/compiler/m2/development/stream_compare.py
++++ b/compiler/m2/development/stream_compare.py
+@@ -274,7 +274,20 @@
+         if not row.endswith(b"\n"):
+             return "record without LF"
+         try:
+-            item = json.loads(row, parse_int=str)
++            def unique(pairs):
++                item = {}
++                for key, value in pairs:
++                    if key in item:
++                        raise ValueError("duplicate member")
++                    item[key] = value
++                return item
++            if self.lets and row.endswith(b"\r\n"):
++                return "record with CR LF"
++            item = json.loads(row, parse_int=str,
++                              object_pairs_hook=unique if self.lets else None)
++            if self.lets and (any(item.get(k) != v for k, v in self.names.items())
++                              or ("reading" in item) != ("reading" in self.names)):
++                return "record of another purchase"
+             kind = item["kind"]
+             called, self.called = self.called, self.analyses and kind == "private-event" and item["event"] == "call" and self.searches(item)
+             if called and item.get("transition") != "rule-selection":
