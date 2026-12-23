@@ -19,8 +19,8 @@ After the edition is adopted these prices stay. All lists below are safe: none i
 
 **My lean: the draft with one change.** Pay the steps of and, or, xor as they are: **the places of the result, plus one.** One rule for everything, easy to remember, and true in the steps. *Later:* a short mask on a long number stays dearer than it must be, 1076 instead of 13. Comparing the same two numbers costs 1078 today, for the same reason. If you ever want that cheaper, change it for all operations at once, in a new edition.
 
-**Decide at the same time, since it closes too:**
+**Two smaller points of the same table:**
 1. Dividing a shorter number by a longer one pays its steps twice. I would halve them: 4209 instead of 5237 at about 1024 digits. The other prices of product and division fit the rule.
-2. Zero shifted left by a long amount asks for an enormous price, though the answer is zero. A row of its own would cure it. This can wait for a later edition, as a new row.
+2. Zero shifted left by a long amount asks for an enormous price, though the answer is zero. A row of its own would cure it. I would not hold the adoption for it.
 
 Your choice: the draft, the exact list, the simple list, or the draft with the one change; and yes or no to point 1.
