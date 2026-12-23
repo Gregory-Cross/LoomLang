@@ -17,6 +17,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
 import a1_analysis
 import a1_bundle
 import a1_emit
+import a1_form
 import a1_offer
 import arms
 import calls
@@ -123,16 +124,15 @@ TWINS = [
      FAULT("ticket table"), HEAD, None),
 ]
 
-# Counters: the deepest frame, the jumps, how far apart the frames of the jumps were, the most blocks at one time and the names of naturals.
+# Counters: the deepest frame, the jumps, how far apart the frames of the jumps were, the most blocks at one time and the values formed.
 COUNTED = [
-    (RUNTIME, "/* A fresh block is private and has no owner.", "static size_t seen_frames=1,seen_jumps,seen_live,seen_most,seen_names; static size_t seen_low,seen_high;\n/* A fresh block is private and has no owner."),
+    (RUNTIME, "/* A fresh block is private and has no owner.", "static size_t seen_frames=1,seen_jumps,seen_live,seen_most; static size_t seen_low,seen_high;\n/* A fresh block is private and has no owner."),
     (RUNTIME, "    if (b) live_allocated();\n", "    if (b) { live_allocated(); if (++seen_live>seen_most) seen_most=seen_live; }\n"),
     (RUNTIME, "    live_freed();\n", "    live_freed(); --seen_live;\n"),
     (RUNTIME, "    t->activation=f->number;\n    return true;\n}\nbool a1_return(", "    t->activation=f->number;\n    if (f->level>seen_frames) seen_frames=f->level;\n    return true;\n}\nbool a1_return("),
     (RUNTIME, "    f->number=r->activation;\n    f->bound=r->prefix;\n", "    char spot; size_t here=(size_t)&spot; ++seen_jumps;\n    if (!seen_low || here<seen_low) seen_low=here;\n    if (here>seen_high) seen_high=here;\n"
                                                                          "    f->number=r->activation;\n    f->bound=r->prefix;\n"),
-    (RUNTIME, "    while (r->names) { key *k=r->names;", "    while (r->names) { ++seen_names; key *k=r->names;"),
-    (RUNTIME, "    A1_GUARD(quarantine_end,", "    fprintf(stderr,\"%zu %zu %zu %zu %zu\\n\",seen_frames,seen_jumps,seen_high-seen_low,seen_most,seen_names);\n    A1_GUARD(quarantine_end,"),
+    (RUNTIME, "    A1_GUARD(quarantine_end,", "    fprintf(stderr,\"%zu %zu %zu %zu %zu\\n\",seen_frames,seen_jumps,seen_high-seen_low,seen_most,(size_t)r->formed);\n    A1_GUARD(quarantine_end,"),
 ]
 LONG = ("DC-equal", "DC-65-full", "DC-3-v64", "T01-else-63", "T02-nested-let-63", "T03-root-64", "T11-handoff-63", "T12-duplicate-63")  # of Dot's programs
 ONE_DEPTH = ("M1-64", "loop-120", "loop-5040", "only-jumps", *LONG, "long-loop", "loop-only-jumps", "loop-unary")  # every jump of these runs leaves from the same depth
@@ -143,17 +143,21 @@ def counted(build, chosen=None, starts=STARTS):
     def numbers(row):
         name = row["name"]
         code, text, err, _ = a1_offer.child(build("counted " + name, starts[name], "development", COUNTED), a1_emit.prepare(a1_offer.raw(starts[name]), "ordinary")[1])
-        return [int(x) for x in err.split()] if code == 0 else [code, err[-200:]]
+        if code:
+            return [code, err[-200:]]
+        paid = sum(a1_form.formed(json.loads(line)) for line in text.splitlines())
+        return [*(int(x) for x in err.split()), paid, a1_form.misnamed(text)]
     chosen = chosen or [r for r in ROWS if not ("whole" in r or "of" in r) and (r["start"]["batch"] == "N3" or r["name"] in LONG)]
     with ThreadPoolExecutor(3) as pool:
         seen = dict(zip([r["name"] for r in chosen], pool.map(numbers, chosen)))
     for row in chosen:
         name, got = row["name"], seen[row["name"]]
-        good = got[:2] == [row["frames"], row["jumps"]] and (name not in ONE_DEPTH or got[2] == 0)
+        good = got[:2] == [row["frames"], row["jumps"]] and (name not in ONE_DEPTH or got[2] == 0) and got[4:] == [got[4], got[4], None]
         yield dict(case="counted: " + name, differ={} if good else dict(seen=got, want=[row["frames"], row["jumps"], 0]))
     if "loop-120" not in seen:
         return
     small, large = seen["loop-120"], seen["loop-5040"]
+    yield dict(case="counted: 5,040 turns form more values than 120, and each has its number", differ={} if large[4] > 5040 > small[4] > 120 else dict(seen=[small, large]))
     yield dict(case="counted: 5,040 turns hold as many blocks as 120", differ={} if small[3] == large[3] and large[1] == 5040 else dict(seen=[small, large]), seen=[small, large])
 
 

@@ -28,6 +28,7 @@ const start = () => ({
 
 export const edgeCases = [];
 export const ruleCases = [];
+export const nameCases = [];
 const add = (name, change, spell = (text) => text) => {
   const document = start();
   change(document);
@@ -55,6 +56,13 @@ const doubled = (levels) => (d) => {
 add("2 input reaching 65,535 places through 15 shared tuples", (d) => { d.admissions.h = doubled(15)(d); });
 add("2 input reaching 131,071 places through 16 shared tuples", (d) => { d.admissions.h = doubled(16)(d); });
 add("2 the same 16 shared tuples in builtin_pool", (d) => { d.builtin_pool = [doubled(16)(d)]; });
+
+// The two labels of the descriptors are fixed.
+for (const profile of ["a3a-pair", "a3b-pair"]) {
+  for (const [member, label] of [["canonical", "K1"], ["hash", "H1"], ["canonical", ""], ["hash", "K0"]]) {
+    add(`${profile} with the label ${JSON.stringify(label)} as ${member}`, (d) => { Object.assign(d.context.descriptors, { profile, [member]: label }); });
+  }
+}
 
 add("3 one built-in name declared once", (d) => { d.declarations = [["option", 2]]; });
 add("3 one built-in name declared twice", (d) => { d.declarations = [["option", 2], ["option", 2]]; });
@@ -156,3 +164,46 @@ addRule("an analysis without branches for a choice of count zero", gives("option
   all.d.sites = { n0: ["case_of", "n1", "never", [], null], n1: ["local", "d.p"] };
   d.selection = ["d", "n1", 1];
 });
+
+// ------------------------------------------------------ names, worked by hand
+// The k-th value formed in a run is value k. `expected` has for each step the
+// name of the value it gives and, if the step forms it, the names of its slots.
+
+const formed = (k) => ["formed", BigInt(k)];
+const uses = (value) => ({ value, formed: null });
+const forms = (k, ...slots) => ({ value: formed(k), formed: slots });
+const nothing = null; // the entry, a call, and a step that is not paid
+const addNames = (name, expected, sites, change = () => {}) => {
+  const document = start();
+  Object.assign(document.context.descriptors, { profile: "a3b-pair" });
+  Object.assign(document.pool, { seven: 7, zero: 0 });
+  document.program.definitions.d.sites = sites;
+  document.grant = { W: 500, C: 100 };
+  change(document, document.program.definitions);
+  nameCases.push({ name, expected, bytes: Buffer.from(JSON.stringify(document)) });
+};
+const x = ["local", "d.p"];
+const two = ["literal", "two"];
+const sum = (n) => ({ [n]: ["prim", "add", [`${n}x`, `${n}y`]], [`${n}x`]: x, [`${n}y`]: two });
+
+addNames("names: 5+2 twice, with a 7 in the pool", [nothing, uses("five"), uses("two"), forms(1), uses("five"), uses("two"), forms(2), forms(3, formed(1), formed(2))],
+  { n0: ["tuple", ["s", "t"]], ...sum("s"), ...sum("t") });
+// Slots with equal contents, the later one first; then the field that get gives.
+const pair = { n0: ["let", "a", "m"], a: ["tuple", ["a1"]], a1: x, m: ["let", "b", "body"], b: ["tuple", ["b1"]], b1: x };
+const twins = [nothing, uses("five"), forms(1, "five"), uses("five"), forms(2, "five")];
+addNames("names: two equal tuples, exchanged", [...twins, uses(formed(2)), uses(formed(1)), forms(3, formed(2), formed(1))],
+  { ...pair, body: ["tuple", ["l", "r"]], l: ["local", "d.m"], r: ["local", "d.n0"] }, (d) => { d.selection = ["d", "a", 1]; });
+addNames("names: get keeps the name of the field", [...twins, uses(formed(2)), uses(formed(1)), forms(3, formed(2), formed(1)), uses(["canonical", "natural-zero"]), uses(formed(2)), forms(4, formed(2))],
+  { ...pair, body: ["tuple", ["g"]], g: ["get", "t", "z"], t: ["tuple", ["l", "r"]], z: ["literal", "zero"], l: ["local", "d.m"], r: ["local", "d.n0"] }, (d) => { d.selection = ["d", "a", 1]; });
+addNames("names: a zero from the document and one that is formed", [nothing, uses(["canonical", "natural-zero"]), uses("two"), uses("five"), forms(1), forms(2, ["canonical", "natural-zero"], formed(1))],
+  { n0: ["tuple", ["z", "s"]], z: ["literal", "zero"], s: ["prim", "sub", ["t", "f"]], t: two, f: x });
+addNames("names: a wrong kind takes no number", [nothing, uses("empty"), uses("five"), uses(["builtin", "none"]), uses("five"), uses("five"), forms(1, "empty"), forms(2, ["builtin", "none"], formed(1))],
+  { n0: ["tuple", ["w", "c"]], w: ["prim", "add", ["e", "f"]], e: ["literal", "empty"], f: x, c: ["prim", "compare", ["g", "h"]], g: x, h: x });
+addNames("names: a length equal to a number of the document", [nothing, uses("five"), uses("five"), forms(1, "five", "five"), forms(2)],
+  { n0: ["length", "t"], t: ["tuple", ["l", "r"]], l: x, r: x });
+addNames("names: a refused formation takes no number", [nothing, uses("five"), uses("two"), forms(1), nothing],
+  { n0: ["tuple", ["s"]], ...sum("s") }, (d) => { d.grant.C = 3; });
+for (const [after, last] of [["before-quote", nothing], ["hold", nothing], ["commit", forms(2, formed(1))]]) {
+  addNames(`names: a formation interrupted at ${after}`, [nothing, uses("five"), uses("two"), forms(1), last],
+    { n0: ["tuple", ["s"]], ...sum("s") }, (d) => { d.context.schedule = { after, cause: "test", selection: ["d", "n0", 1] }; });
+}

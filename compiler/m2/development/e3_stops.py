@@ -6,7 +6,7 @@ one of a1_case.json (`case/NAME`), a1_analysis.json (`analysis/NAME`), a1_jumps.
 the three boundaries: before the quote, under the full hold and after the commit. So is one visit that is never reached. e3_stops.json has, for
 each start and observer, the number of these runs and one SHA-256 over their lines "SITE VISIT BOUNDARY DIGEST", where DIGEST is that of the
 evaluator's whole stream. The schedule belongs to the offer, so one image serves all runs of a start.
-Only a paid event has boundaries. An analysis has none of its own (EDITION.md E3-e): a stop in its subject is a stop of an event there, and one cut
+Only a paid event has boundaries. An analysis has none of its own (EDITION.md, E3-e): a stop in its subject is a stop of an event there, and one cut
 for each open subject follows it. The call of a jump is a paid event too. Its commit comes after the checks of all moves and before the first move.
 A stopped call by rules has no matcher line, at any of the three boundaries.
 A start with `only` has just the stops that are listed: its 64th call is one that an image refuses at its depth limit. The stop before the quote or
@@ -74,6 +74,11 @@ TWINS = [
     # The depth limit had already named its cause when the schedule asked for its stop.
     ("a held stop at a refused call has the depth limit's cause", [(RUNTIME, "if (here) e->cause=", "if (here && e->cause==memory_guard) e->cause=")], "own/deep", ("d", "c", 64), "hold", 0, "", OTHER),
     ("the same under 64 open subjects", [(RUNTIME, "if (here) e->cause=", "if (here && e->cause==memory_guard) e->cause=")], "own/deep-subjects", ("d", "c", 64), "hold", 0, "", OTHER),
+    # A stop under the hold takes no number, one after the commit has taken it. The stream doesn't tell, the counter does.
+    ("a held tuple takes no number", [a1_form.COUNTER], "gaps/Gap46.json", ("d", "n0", 1), "hold", 0, "formed 0\n", None),
+    ("a tuple that is stopped after its commit has its number", [a1_form.COUNTER], "gaps/Gap46.json", ("d", "n0", 1), "commit", 0, "formed 1\n", None),
+    ("a held tuple takes a number", [a1_form.COUNTER, (RUNTIME, HOLD + "    block *b=e->box=allocate_block(n);", HOLD.replace("return", "{ ++r->formed; return").replace(";\n", "; }\n") + "    block *b=e->box=allocate_block(n);")],
+     "gaps/Gap46.json", ("d", "n0", 1), "hold", 0, "formed 1\n", None),
     # No room for the paid record: the event did not commit, and the ready line names the tool's own cause.
     ("no storage for a paid record with its stop", [(RUNTIME, *FULL)], "gaps/Gap46.json", ("d", "n0", 1), "commit", 3, a1_form.GUARD, GUARD),
     ("the same, with the schedule's cause", [(RUNTIME, *FULL), (RUNTIME, "#ifdef LOOM_A3\n            e.cause=memory_guard;\n#endif\n", "")],
@@ -156,6 +161,8 @@ def main():
             differ = account(start, got)
             if got[0] or got[2]:
                 differ["exit"] = [got[0], got[2][-200:]]
+            if a1_form.misnamed(got[1]):
+                differ["names"] = a1_form.misnamed(got[1])
             return "%s.%s %d %s %s\n" % (*target, boundary, hashlib.sha256(got[1].encode("utf-8")).hexdigest()), differ, got
         done = dict(zip(jobs, pool.map(stop, jobs)))
         runs += len(jobs)

@@ -17,6 +17,7 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
 import a1_emit
+import a1_form
 import a1_offer
 import a1_order
 import a2_export
@@ -227,6 +228,8 @@ def main():
             differ = {} if (code, err) == (0, "") else dict(exit=[code, err[-200:]])
             if hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
                 differ["stream"] = text[-300:]
+            if a1_form.misnamed(text):
+                differ["names"] = a1_form.misnamed(text)
             want = a1_order.counts(start, list(map(json.loads, text.splitlines())))
             differ.update({k: [v, live.get(k)] for k, v in want.items() if live.get(k) != v})
             return dict(case=" ".join(map(str, job[:5])), differ=differ), text

@@ -18,6 +18,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
 import a1_compare
 import a1_emit
 import a1_offer
+from stream_compare import Names, formed
 
 FROZEN = HERE.parent / "frozen/A1"
 SIDE = {}
@@ -74,6 +75,36 @@ def stopped(row, event):
     end["projection"] = dict(later_readable_state={}, public_actions=[], stop=dict(cause="memory guard"))
     end["private_projection_accesses"] = []
     return b"".join(row.records[:event]) + stop + json.dumps(end, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode() + b"\n"
+
+
+def misnamed(text):
+    """What is wrong with the names in a stream of E3, or None. The rule stands in stream_compare.py."""
+    names = Names()
+    return next(("line %d: %s" % (at, fault) for at, fault in enumerate(map(names.take, text.encode("utf-8").splitlines(keepends=True))) if fault), None)
+
+
+# The counter of the formed values, written to stderr at the close.
+COUNTER = ("m1_runtime.c", "    A1_GUARD(quarantine_end,", '    fprintf(stderr,"formed %llu\\n",(unsigned long long)r->formed);\n    A1_GUARD(quarantine_end,')
+COUNT = "        if (e->box->state==PRIVATE) ++r->formed; /* this event forms a value, and that is its number */\n"
+ALIVE = "        e->box->state=LIVE; ++e->box->refs; live_acquire();\n"
+NAMING = "static bool name_content(run *r,event *e,block *b) { (void)e; b->id=(name){NULL,r->formed+1}; return true; }\n"
+FORMED_FAULTS = {
+    "counted behind the line that makes the block live": [("m1_runtime.c", COUNT + "#endif\n" + ALIVE, "#endif\n" + ALIVE + "#ifdef LOOM_A3\n" + COUNT + "#endif\n")],
+    "every commit counts": [("m1_runtime.c", COUNT, "        ++r->formed;\n")],
+    "a number is given twice": [("m1_runtime.c", COUNT, "        static size_t seen;\n        if (e->box->state==PRIVATE && ++seen!=1) ++r->formed;\n")],
+    "a number is left out": [("m1_runtime.c", COUNT, "        static size_t seen;\n        if (e->box->state==PRIVATE) r->formed+=++seen==1?2:1;\n")],
+    # Only the first case that the run forms is kept, by its tag and the name in its slot, or that the slot has an empty tuple. It need not be alive.
+    "an equal value gets the old name": [("m1_runtime.c", NAMING, """static bool name_content(run *r,event *e,block *b) {
+    static struct { name id,slot; struct case_tag tag; } first;
+    (void)e; b->id=(name){NULL,r->formed+1};
+    if (b->kind!=A1_CASE) return true;
+    name x=b->slot[0]->kind==A1_TUPLE && !b->slot[0]->arity?(name){NULL,0}:b->slot[0]->id;
+    if (!first.id.formed) { first.id=b->id; first.slot=x; first.tag=b->tag; }
+    else if (first.slot.pool==x.pool && first.slot.formed==x.formed && first.tag.choice==b->tag.choice && first.tag.number==b->tag.number) b->id=first.id;
+    return true;
+}
+""")],
+}
 
 
 def forms(row):

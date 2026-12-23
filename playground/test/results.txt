@@ -254,6 +254,26 @@ Loom playground against the reference evaluator
 = suite a3b BN-field-pending: result ⟨option.0(⟨⟩),5⟩, paid (10,3), 4 events
 = suite a3b BN-payload: result a.1(option.0(⟨⟩)), paid (5,2), 3 events
 = suite a3b BN-arg-pending: result option.0(⟨⟩), paid (5,0), 5 events
+= suite a3b compare21-F: result order.2(⟨⟩), paid (26,2), 4 events
+= suite a3b Back-to-an-earlier-rule: result 7, paid (6,0), 6 events
+= suite a3b Two-rules-fit: result 7, paid (4,0), 4 events
+= suite a3b Analysis-below-length: tool error (f.m: an operand of length may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/f/sites/t
+= suite a3b Another-canonical: tool error (descriptors canonical: must be "K0")
+    the reference: program: this edition defines the label K0 only at /context/descriptors/canonical
+= suite a3b Another-hash: tool error (descriptors hash: must be "H0")
+    the reference: program: this edition defines the label H0 only at /context/descriptors/hash
+= suite a3b Another-canonical-a3a: tool error (descriptors canonical: must be "K0")
+    the reference: program: this edition defines the label K0 only at /context/descriptors/canonical
+= suite a3b Another-hash-a3a: tool error (descriptors hash: must be "H0")
+    the reference: program: this edition defines the label H0 only at /context/descriptors/hash
+= suite a3b 03-loop: result 0, paid (192,12), 28 events
+= suite a3b 08-constants: result ⟨option.0(⟨⟩),option.0(⟨⟩)⟩, paid (16,7), 7 events
+= suite a3b the-caller-waits: result ⟨4,3⟩, paid (51,10), 12 events
+= suite a3b the-caller-reads-on: result ⟨3,3⟩, paid (22,7), 11 events
+= suite a3b an-argument-that-calls: result a.0(7), paid (15,4), 10 events
+= suite a3b Value-outlives-its-holder: result ⟨⟨5⟩,option.0(⟨⟩),⟨⟨5⟩,⟨5⟩⟩,1⟩, paid (67,24), 24 events
+= suite a3b Self-call-in-a-let-then-one-value-twice: result ⟨⟨5⟩,⟨a.0(⟨⟨5⟩⟩)⟩,⟨5⟩⟩, paid (52,18), 24 events
 
 3. The playground's own examples
 --------------------------------
@@ -287,6 +307,22 @@ Loom playground against the reference evaluator
 = 2 input reaching 131,071 places through 16 shared tuples: tool error (pool: the input and the literals reach more than 100,000 entries)
     the reference: program: the walk of the admitted roots reached its bound of 100000 entries at /pool/t0
 = 2 the same 16 shared tuples in builtin_pool: result 7, paid (36,3), 4 events
+= a3a-pair with the label "K1" as canonical: tool error (descriptors canonical: must be "K0")
+    the reference: program: this edition defines the label K0 only at /context/descriptors/canonical
+= a3a-pair with the label "H1" as hash: tool error (descriptors hash: must be "H0")
+    the reference: program: this edition defines the label H0 only at /context/descriptors/hash
+= a3a-pair with the label "" as canonical: tool error (descriptors canonical: must be "K0")
+    the reference: program: this edition defines the label K0 only at /context/descriptors/canonical
+= a3a-pair with the label "K0" as hash: tool error (descriptors hash: must be "H0")
+    the reference: program: this edition defines the label H0 only at /context/descriptors/hash
+= a3b-pair with the label "K1" as canonical: tool error (descriptors canonical: must be "K0")
+    the reference: program: this edition defines the label K0 only at /context/descriptors/canonical
+= a3b-pair with the label "H1" as hash: tool error (descriptors hash: must be "H0")
+    the reference: program: this edition defines the label H0 only at /context/descriptors/hash
+= a3b-pair with the label "" as canonical: tool error (descriptors canonical: must be "K0")
+    the reference: program: this edition defines the label K0 only at /context/descriptors/canonical
+= a3b-pair with the label "K0" as hash: tool error (descriptors hash: must be "H0")
+    the reference: program: this edition defines the label H0 only at /context/descriptors/hash
 = 3 one built-in name declared once: report built-in-choice-redeclared
 = 3 one built-in name declared twice: tool error (3 independent faults; edition 3 reports a start only when it has exactly one)
     the reference: program: the start has 3 pre-entry faults; the pages fix no order among them, so no report is defined
@@ -342,6 +378,16 @@ Loom playground against the reference evaluator
 = ch.0(5) does not: result 5, paid (9,2), 5 events
 = ch.0(⟨5⟩) does not either: result 5, paid (12,4), 6 events
 = an analysis without branches for a choice of count zero: result option.0(⟨⟩), paid (2,0), 2 events
+= names: 5+2 twice, with a 7 in the pool: result ⟨7,7⟩, paid (80,9), 8 events
+= names: two equal tuples, exchanged: result ⟨⟨5⟩,⟨5⟩⟩, paid (20,7), 8 events
+= names: get keeps the name of the field: result ⟨⟨5⟩⟩, paid (27,9), 11 events
+= names: a zero from the document and one that is formed: result ⟨0,0⟩, paid (40,4), 6 events
+= names: a wrong kind takes no number: result ⟨option.0(⟨⟩),order.1(⟨⟩)⟩, paid (51,5), 8 events
+= names: a length equal to a number of the document: result 2, paid (15,5), 5 events
+= names: a refused formation takes no number: stop: construction, paid (36,3), 5 events
+= names: a formation interrupted at before-quote: interrupted: test, paid (36,3), 5 events
+= names: a formation interrupted at hold: interrupted: test, paid (36,3), 5 events
+= names: a formation interrupted at commit: interrupted: test, paid (41,5), 5 events
 
 5. The starts of the reference's suites b4, b6 and b14, rewritten for a3b-pair
 ------------------------------------------------------------------------------
@@ -727,19 +773,34 @@ Loom playground against the reference evaluator
 = ch.0(⟨5⟩) does not either: result 5, paid (12,4), 6 events
 = an analysis without branches for a choice of count zero: result option.0(⟨⟩), paid (2,0), 2 events
 
+8. The starts for names of part 4 against names worked out by hand
+------------------------------------------------------------------
+= names: 5+2 twice, with a 7 in the pool: result ⟨7,7⟩, paid (80,9), 8 events
+= names: two equal tuples, exchanged: result ⟨⟨5⟩,⟨5⟩⟩, paid (20,7), 8 events
+= names: get keeps the name of the field: result ⟨⟨5⟩⟩, paid (27,9), 11 events
+= names: a zero from the document and one that is formed: result ⟨0,0⟩, paid (40,4), 6 events
+= names: a wrong kind takes no number: result ⟨option.0(⟨⟩),order.1(⟨⟩)⟩, paid (51,5), 8 events
+= names: a length equal to a number of the document: result 2, paid (15,5), 5 events
+= names: a refused formation takes no number: stop: construction, paid (36,3), 5 events
+= names: a formation interrupted at before-quote: interrupted: test, paid (36,3), 5 events
+= names: a formation interrupted at hold: interrupted: test, paid (36,3), 5 events
+= names: a formation interrupted at commit: interrupted: test, paid (41,5), 5 events
+
 Totals
 ------
 1. Every a3a-pair start in compiler/m2/editions/E3
     183 starts, 366 runs: 366 agree, 0 differ
 2. Every a3b-pair start there, and the reference's own suite a3b
-    63 starts, 126 runs: 126 agree, 0 differ
+    78 starts, 156 runs: 156 agree, 0 differ
 3. The playground's own examples
     17 starts, 34 runs: 34 agree, 0 differ
 4. Small starts for places where the rules are unclear or little tested
-    45 starts, 90 runs: 90 agree, 0 differ
+    63 starts, 126 runs: 126 agree, 0 differ
 5. The starts of the reference's suites b4, b6 and b14, rewritten for a3b-pair
     122 starts, 244 runs: 244 agree, 0 differ
 6. Every start in E3 against the edition's own desk predictions (not a run of the reference)
     238 starts, 450 runs: 450 agree, 0 differ
 7. The a3b-pair starts of part 4 against outcomes worked out by hand from the rules
     15 starts, 15 runs: 15 agree, 0 differ
+8. The starts for names of part 4 against names worked out by hand
+    10 starts, 20 runs: 20 agree, 0 differ

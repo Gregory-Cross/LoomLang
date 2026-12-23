@@ -297,7 +297,7 @@ BOUND = "the walk of the admitted roots reached its bound of 100000 entries"
 
 # SHA-256 over one line "CASE, OBSERVER DIGEST" for each case of a3a-pair that enters and whose value is known, in the order of CASES. Each
 # digest is that of the reference evaluator's own standard output for the start, not of ours.
-REFERENCE_STREAMS = "97f4eeca9f282e92d3f8b0516eef726c024e226ea69925b5b44868bb0701b6f5"
+REFERENCE_STREAMS = "a41dac6cfafadae2488450d28c9142f841ae55dec503a916f2f550c8e4f2b639"
 
 
 def streamed(name, start, answer):
@@ -321,7 +321,8 @@ def changed_offers():
         ("an old mode", dict(admission_mode="program-choice-roots"), ENVELOPE), ("a fixture key", dict(fixture_key="C1/S"), ENVELOPE), ("a reading", dict(reading="metered"), ENVELOPE),
         ("a wrong width", dict(pool=dict(good["pool"], n=["natural", 3, "11"])), ENVELOPE), ("a right width", dict(pool=dict(good["pool"], n=["natural", 2, "11"])), entered),
         ("a reserved number", dict(builtin_pool=[1]), ENVELOPE), ("a label reserved twice", dict(builtin_pool=["t", "t"]), entered),
-        ("the schedule as a list", dict(context=dict(good["context"], schedule=[])), ENVELOPE), ("another descriptor", dict(context=dict(good["context"], descriptors=dict(good["context"]["descriptors"], canonical="K1"))), OFFER)):
+        ("the schedule as a list", dict(context=dict(good["context"], schedule=[])), ENVELOPE), ("another descriptor", dict(context=dict(good["context"], descriptors=dict(good["context"]["descriptors"], canonical="K1"))), OFFER),
+        ("another label for the hash", dict(context=dict(good["context"], descriptors=dict(good["context"]["descriptors"], hash="H1"))), OFFER)):
         yield name, start, a1_offer.raw(dict(good, **change)), answer if isinstance(answer, list) else ["refused", answer]
     # The one-change documents of the receiver's test, on an offer of E3. Two of them are sound here: an empty list of declarations,
     # and a case in the pool. All others keep their fault.

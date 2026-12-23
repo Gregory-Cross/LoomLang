@@ -1025,7 +1025,7 @@ def written(rng, profile, single):
 
 def document(profile, entry, definitions, values, given):
     edition = c.a2_subject.edition_name(profile)
-    data = dict(batch="PLAN", start="S", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K", hash="H", profile=profile),
+    data = dict(batch="PLAN", start="S", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=profile),
                 export="b", program="P", schedule="no-external-interruption", scope="serial-root"), pool=values, admissions=dict(h=given), offered=["h"],
                 grant=dict(W=0, C=0), declarations=[[DECLARED, 3]] if edition == "E3" else {}, selection=[entry, "entry", 1], program=dict(entry=entry, definitions=definitions))
     if edition == "E3":

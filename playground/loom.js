@@ -197,8 +197,8 @@
     return text;
   }
 
-  /** The values a run holds. Equal contents share one entry (TUPLE.md, Equal content). */
-  class Store {
+  /** A catalogue content check, not the names of values formed in a run. */
+  class Catalogue {
     constructor() {
       this.known = new Map();
       this.ids = new Map();
@@ -257,7 +257,7 @@
 
     // Build children before parents, with an own stack: a chain can be long.
     const order = [];
-    const contents = new Store();
+    const contents = new Catalogue();
     const state = new Map();
     for (const first of entries.values()) {
       const todo = [first];
@@ -485,6 +485,7 @@
     for (const [name, value] of context) if (name !== "descriptors" && name !== "schedule") aString(value, `context ${name}`);
     const descriptors = aRecord(context.get("descriptors"), "descriptors", ["canonical", "hash", "profile"]);
     for (const [name, value] of descriptors) aString(value, `descriptors ${name}`);
+    for (const [name, label] of [["canonical", "K0"], ["hash", "H0"]]) if (descriptors.get(name) !== label) refuse(`descriptors ${name}`, `must be "${label}"`);
     const profile = descriptors.get("profile");
     if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" is not an edition 3 profile (a3a-pair or a3b-pair)`);
     if (context.get("export") !== "b") refuse("context export", 'must be "b"');
@@ -865,14 +866,41 @@
       // Starting values: every natural of the pool, and the tuples and cases the
       // input, the literals and builtin_pool reach. Then the two constants (E3-c).
       const { pool, program, input, builtinPool } = start;
-      this.store = new Store();
+      this.names = new WeakMap();
+      this.formed = 0n;
       const literals = [...program.definitions.values()].flatMap((d) => [...d.sites.values()]).filter((s) => s.op === "literal");
       const rooted = closure([input, ...literals.map((s) => s.entry), ...builtinPool]);
-      for (const entry of pool.order) if (entry.value.kind === "natural" || rooted.has(entry)) this.store.hold(entry.value);
-      this.empty = this.store.hold(tuple([])).value;
-      this.none = this.store.hold(caseOf("option", 2n, 0n, this.empty)).value;
+      for (const entry of pool.order) {
+        const v = entry.value;
+        if (v.kind !== "natural" && !rooted.has(entry)) continue;
+        this.names.set(v, v.kind === "natural" && v.value === 0n ? ["canonical", "natural-zero"] : entry.label);
+        if (v.kind === "tuple" && v.fields.length === 0) this.empty = v;
+        if (v.kind === "case" && v.choice === "option" && v.count === 2n && v.number === 0n &&
+            v.payload.kind === "tuple" && v.payload.fields.length === 0) this.none = v;
+      }
+      if (!this.empty) {
+        this.empty = tuple([]);
+        this.names.set(this.empty, ["builtin", "empty-tuple"]);
+      }
+      if (!this.none) {
+        this.none = caseOf("option", 2n, 0n, this.empty);
+        this.names.set(this.none, ["builtin", "none"]);
+      }
 
       this.ready = { site: program.entry.entry, operands: [input.value], env: null, activation: null, waiting: null };
+    }
+
+    /** Names of supplied values and of paid formations (one number per formation). */
+    name(value) {
+      const name = this.names.get(value);
+      if (name === undefined) throw new Error("a value has no name");
+      return name;
+    }
+
+    form(value) {
+      const formation = ["formed", ++this.formed];
+      this.names.set(value, formation);
+      return { value, formation };
     }
 
     next() {
@@ -887,7 +915,7 @@
         number: this.events.length + 1, site, visit, operands, env, waiting,
         activation, // null for the entry: it opens the first activation
         price: null, possible: null, before, debit: [0n, 0n], after: before,
-        status: "paid", value: null, reused: false, then: [],
+        status: "paid", value: null, formation: null, then: [],
       };
       this.events.push(event);
       this.ready = null;
@@ -920,7 +948,7 @@
       } else {
         const held = this.answer(site, operands, env);
         event.value = held.value;
-        event.reused = held.reused;
+        event.formation = held.formation;
         if (interrupt === "commit") return stop("interrupted commit", { kind: "stop", cause: schedule.cause });
         this.give(event, held.value, waiting);
       }
@@ -930,24 +958,24 @@
     /** The value a paid event yields. */
     answer(site, operands, env) {
       const [x, y] = operands;
-      const plain = (value) => ({ value, reused: false });
+      const plain = (value) => ({ value, formation: null });
       const numbers = x?.kind === "natural" && y?.kind === "natural";
       switch (site.op) {
         case "local": return plain(lookUp(env, site.binder));
         case "literal": return plain(site.entry.value);
-        case "tuple": return this.store.hold(tuple(operands));
-        case "case": return this.store.hold(caseOf(site.choice, site.count, site.number, x));
-        case "length": return x.kind === "tuple" ? this.store.hold(natural(BigInt(x.fields.length))) : plain(this.none);
+        case "tuple": return this.form(tuple(operands));
+        case "case": return this.form(caseOf(site.choice, site.count, site.number, x));
+        case "length": return x.kind === "tuple" ? this.form(natural(BigInt(x.fields.length))) : plain(this.none);
         case "get": {
           const inside = x.kind === "tuple" && y.kind === "natural" && y.value < BigInt(x.fields.length);
           return plain(inside ? x.fields[Number(y.value)] : this.none);
         }
-        case "add": return numbers ? this.store.hold(natural(x.value + y.value)) : plain(this.none);
-        case "sub": return numbers ? this.store.hold(natural(difference(x, y))) : plain(this.none);
+        case "add": return numbers ? this.form(natural(x.value + y.value)) : plain(this.none);
+        case "sub": return numbers ? this.form(natural(difference(x, y))) : plain(this.none);
         case "compare": {
           if (!numbers) return plain(this.none);
           const order = x.value < y.value ? 0n : x.value === y.value ? 1n : 2n;
-          return this.store.hold(caseOf("order", 3n, order, this.empty));
+          return this.form(caseOf("order", 3n, order, this.empty));
         }
       }
     }

@@ -24,7 +24,10 @@ let bytes k h =
     argument_error k (Printf.sprintf "unpaired hex digit at %d" (length - 1));
   String.init (length / 2) (fun j ->
     let pair = String.sub h (2*j) 2 in
-    try Char.chr (int_of_string ("0x" ^ pair)) with Failure _ | Invalid_argument _ ->
+    (* After a digit, OCaml's reader also takes an underscore. This is the only
+       pair of bytes that it takes and that is not two hexadecimal digits. *)
+    try Char.chr (match pair.[1] with
+      | '_' -> failwith "underscore" | _ -> int_of_string ("0x" ^ pair)) with Failure _ | Invalid_argument _ ->
       let byte = pair.[0] in
       let in_range low high =
         ((* guard Byte hex-range-low *)byte (* compare *)>=(* with *) low(* end guard *)) &&

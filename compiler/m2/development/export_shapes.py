@@ -29,7 +29,7 @@ digest = lambda b: sha256(b).hexdigest()
 
 def start(program, profile="a2-tuple-pair", **more):
     return dict(dict(batch="OWN", start="OWN", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(
-        canonical="K", hash="H", profile=profile), export="b", program="P", schedule="no-external-interruption", scope="serial-root"),
+        canonical="K0", hash="H0", profile=profile), export="b", program="P", schedule="no-external-interruption", scope="serial-root"),
         pool=dict(o=["tuple", ["x", "x"]], x=5, y=7), admissions=dict(h="x"), offered=["h"], grant=dict(W=9, C=9), declarations={},
         selection=["d", "a", 1], program=program), **more)
 
@@ -50,7 +50,7 @@ def hand():
                          ["g", ["sub", 10, 11]], ["g1", ["call", 0, [1, 0]]], ["g2", ["local", "let", 6]]]]
     return framed(["P2-1", framed(["P", 2, [two("f"), two("g"), d]]), [[2, 0, "y"], [2, 5, "o"]],
                    [["o", ["tuple", ["x", "x"]]], ["x", ["natural", 5]], ["y", ["natural", 7]]], "a2-tuple-pair", "B",
-                   [["canonical", "K"], ["hash", "H"], ["profile", "a2-tuple-pair"]], ["A", "M"], [["h", "x"]]]).encode()
+                   [["canonical", "K0"], ["hash", "H0"], ["profile", "a2-tuple-pair"]], ["A", "M"], [["h", "x"]]]).encode()
 
 
 def framed(x):
@@ -68,7 +68,7 @@ LATER = start(dict(entry="d", definitions=dict(d=dict(parameters=["p"], root="s"
 def later():
     d = ["d", ["p"], ["root", 1], [["v", ["literal", "k"]], ["s", ["let", 3, 2]], ["u", ["local", "let", 1]], ["t", ["add", 0, 4]], ["w", ["local", "param", 0]]]]
     want = framed(["P2-2", framed(["P", 0, [d]]), [["m", 2], ["a", 1]], [[0, 0, "k"]], [["n", ["binary", "101"]], ["k", ["case", "m", 2, 1, "n"]]], "a3b-pair", "B",
-                   [["canonical", "K"], ["hash", "H"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "x"]]]).encode()
+                   [["canonical", "K0"], ["hash", "H0"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "x"]]]).encode()
     for document in (LATER, dict(LATER, declarations=dict(m=2, a=1))):
         assert a2_export.export(document, *c.resolve(c.read(document))[:2]) == (want, digest(want))
 
@@ -86,7 +86,7 @@ def choice():
                          ["e", ["literal", "k"]], ["s", ["local", "param", 0]], ["c", ["let", 1, 9]], ["y", ["local", "arm", 1, 1]],
                          ["z", ["local", "arm", 1, 1]], ["q", ["local", "arm", 2, 1]], ["r", ["local", "param", 0]]]]
     return framed(["P2-2", framed(["P", 0, [d]]), [["m", 3]], [[0, 3, "k"]], [["k", ["natural", 3]]], "a3b-pair", "B",
-                   [["canonical", "K"], ["hash", "H"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "x"]]]).encode()
+                   [["canonical", "K0"], ["hash", "H0"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "x"]]]).encode()
 
 
 def printed(data, mode="production", plant=None):
@@ -115,7 +115,7 @@ def rule():
           ["w", ["local", "rule", 1, 0]], ["k", ["call", 0, [9, 8]]], ["j", ["local", "rule", 1, 0]], ["i", ["local", "let", 3]]]]
     d = ["d", ["p"], ["root", 2], [["f", ["local", "param", 0]], ["e", ["literal", "o"]], ["c", ["call", 0, [1, 0]]]]]
     return framed(["P2-2", framed(["P", 1, [g, d]]), [["m", 3]], [[1, 1, "o"]], [["z", ["natural", 9]], ["o", ["case", "m", 3, 2, "z"]]], "a3b-pair", "B",
-                   [["canonical", "K"], ["hash", "H"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "x"]]]).encode()
+                   [["canonical", "K0"], ["hash", "H0"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "x"]]]).encode()
 
 
 # Their record was frozen for the healthy start. In theirs a handle names no entry, and the image refuses the offer.

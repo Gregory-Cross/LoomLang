@@ -8,8 +8,9 @@
  * Against the reference, every start runs under both observers. Two runs agree
  * when every event has the same site, visit, activation, requested price, paid
  * price and remaining allowances, both on work and on construction, the same
- * answer to "was this value already there" and the same free steps after it (a
- * let, the branch or the rule taken), and when the public outcome is the same:
+ * names (of the operands, of the value given, both at Stage and at Commit, and
+ * of the slots of a value formed) and the same free steps after it (a let, the
+ * branch or the rule taken), and when the public outcome is the same:
  * the result in full, the failure with its arguments, or the reason for the
  * stop, and for linked-exact also the selected event's price and what was left
  * after it.
@@ -20,7 +21,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { edgeCases, ruleCases } from "./edge-cases.mjs";
+import { edgeCases, nameCases, ruleCases } from "./edge-cases.mjs";
 
 const require = createRequire(import.meta.url);
 const Loom = require("../loom.js");
@@ -43,7 +44,14 @@ const byName = (value) => {
   if (value === null || typeof value !== "object") return value;
   return Object.fromEntries(Object.keys(value).sort().map((name) => [name, byName(value[name])]));
 };
-const text = (value) => JSON.stringify(byName(value), (_, v) => (typeof v === "bigint" ? `#${v}` : v)).replace(/"#(\d+)"/g, "$1");
+function text(value) {
+  if (typeof value === "bigint") return String(value);
+  if (Array.isArray(value)) return "[" + value.map(v => text(v) ?? "null").join(",") + "]";
+  if (value !== null && typeof value === "object")
+    return "{" + Object.keys(value).sort().filter(k => text(value[k]) !== undefined)
+      .map(k => JSON.stringify(k) + ":" + text(value[k])).join(",") + "}";
+  return JSON.stringify(value);
+}
 
 // ------------------------------------------------- the two sides, one shape
 
@@ -68,8 +76,8 @@ function reference({ bytes }, observer) {
   const { batch, start } = JSON.parse(bytes);
   const key = `${batch}/${start}`;
   const run = spawnSync(evaluator, [key, observer, "program-stdin", String(bytes.length)], { input: bytes, maxBuffer: 2 ** 30 });
-  // A document that is too long is refused unread, which closes the pipe early.
-  if (run.error && run.error.code !== "EPIPE") throw run.error;
+  // A document that is too long is refused unread, which closes the pipe early. Windows calls that EOF.
+  if (run.error && !["EPIPE", "EOF"].includes(run.error.code)) throw run.error;
   if (run.status === 2) {
     const message = run.stderr.toString().trim();
     // An OCaml program that crashes also ends with 2. Only the size limit is meant to.
@@ -93,8 +101,28 @@ function reference({ bytes }, observer) {
     outcome,
     events: events.map((e) => ({
       site: e.site, visit: e.visit, activation: e.activation, requested: e.requested, paid: e.event_debit, left: e.settled,
-      reused: e.fragments.some((f) => f.publication?.interned === true), free: e.free,
+      ...recordNames(e), free: e.free,
     })),
+  };
+}
+
+/** The names in an event: k for value k, else as the record has them. */
+function recordNames(event) {
+  const phase = (name) => event.fragments.find((f) => f.phase === name);
+  const [quote, stage, publication] = [phase("Quote"), phase("Stage"), phase("Commit")?.publication];
+  const names = (p) => {
+    if (!p?.reference) return null; // the entry and a call give no value
+    const formed = "header" in p || "natural" in p || (event.event === "length" && p.route === "tuple");
+    return { value: p.reference, formed: formed ? (p.slots ?? []) : null };
+  };
+  const { reference, operands } = event.source ?? {};
+  return {
+    // Before its quote a step is compared without the names of its operands.
+    operandNames: quote ? (event.event === "entry" ? [reference] : (operands ?? quote.prepayment ?? []).map((x) => x.reference)) : null,
+    stage: names(stage),
+    commit: names(publication),
+    // The earlier rule for names has this member. It must not pass by chance.
+    interned: [stage, publication].some((p) => p && "interned" in p),
   };
 }
 
@@ -116,6 +144,10 @@ function playground(bytes, observer) {
   const { run } = admitted;
   while (run.next());
   const { outcome: end, sample, events } = run;
+  const named = ({ value, formation }) => value && {
+    value: run.name(value),
+    formed: formation && (value.kind === "tuple" ? value.fields : value.kind === "case" ? [value.payload] : []).map((v) => run.name(v)),
+  };
   const shown = (value) => (value.kind === "natural" ? value.value : Loom.show(value));
   const outcome = {};
   if (end.kind === "result") outcome.result = shown(end.value);
@@ -127,7 +159,8 @@ function playground(bytes, observer) {
     paid: [start.grant.get("W") - run.work, start.grant.get("C") - run.construction],
     outcome,
     events: events.map((e) => ({
-      site: e.site.name, visit: e.visit, activation: e.activation, requested: e.price, paid: e.debit, left: e.after, reused: e.reused, free: e.then.map(freeNote),
+      site: e.site.name, visit: e.visit, activation: e.activation, requested: e.price, paid: e.debit, left: e.after,
+      operandNames: e.price && e.operands.map((v) => run.name(v)), stage: named(e), commit: named(e), interned: false, free: e.then.map(freeNote),
     })),
   };
 }
@@ -210,11 +243,12 @@ const inE3 = (name) => [...onProfile(name), ...offers.filter((o) => o.profile ==
 part("1. Every a3a-pair start in compiler/m2/editions/E3", inE3("a3a-pair"), reference);
 part(
   "2. Every a3b-pair start there, and the reference's own suite a3b",
-  [...inE3("a3b-pair"), ...suite("a3b").map((start) => ({ name: `suite a3b ${start.start}`, bytes: write(start) }))],
+  // One start of the suite is of edition 2, whose profiles the playground refuses.
+  [...inE3("a3b-pair"), ...suite("a3b").filter((start) => profile(start) !== "a2-pair").map((start) => ({ name: `suite a3b ${start.start}`, bytes: write(start) }))],
   reference,
 );
 part("3. The playground's own examples", examples.map((e) => ({ name: e.id, bytes: Buffer.from(e.document) })), reference);
-part("4. Small starts for places where the rules are unclear or little tested", [...edgeCases, ...ruleCases], reference);
+part("4. Small starts for places where the rules are unclear or little tested", [...edgeCases, ...ruleCases, ...nameCases], reference);
 
 // These suites are for the older profile b4-pair: b6 has case analysis, b14 has
 // rules. Turn each start into an a3b-pair start the way E3-f does.
@@ -303,6 +337,11 @@ part("7. The a3b-pair starts of part 4 against outcomes worked out by hand from 
   if (expected.outcome) return { ...expected, kind: "run", events: ours.events ?? [] };
   if (expected.cause) return { kind: "report", report: ours.report?.cause === expected.cause ? ours.report : {} };
   return { kind: "tool error", faults: ours.message?.includes(expected.refusal) ? undefined : -1n };
+});
+
+part("8. The starts for names of part 4 against names worked out by hand", nameCases, ({ expected }, observer, ours) => {
+  const events = (ours.events ?? []).slice(0, expected.length);
+  return { ...ours, events: expected.map((names, i) => ({ ...events[i], stage: names, commit: names })) };
 });
 
 console.log("\nTotals\n------");

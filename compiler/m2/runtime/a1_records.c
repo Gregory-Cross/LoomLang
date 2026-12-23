@@ -95,6 +95,13 @@ static void remaining(line *l,run *r,const char *s,size_t spent) {
 #define P(x) put(l,(x))
 #define S(x) string(l,(x))
 #define N(x) integer(l,(x))
+/* Was the content of a formed value there before? Only a record of E1 and E2 says it. In E3 a name is the place of the value
+   in the order of forming, and equal contents can be read off the contents themselves. */
+#ifdef LOOM_A3
+#define HIT(before) P(before)
+#else
+#define HIT(before) do { P(before ",\"interned\":"); P(e->hit?"true":"false"); } while (0)
+#endif
 static void available(line *l,run *r,pair_t d) {
     P("["); remaining(l,r,r->o->work,d.w); P(","); remaining(l,r,r->o->construction,d.c); P("]");
 }
@@ -314,7 +321,7 @@ static void selection_publication(line *l,const event *e,bool stage) {
         P(",\"phase\":\"Stage\",\"position\":1,\"reference\":"); ref(l,e->x); P("}");
     }
     P("]");
-    if (e->route==MEASURED) { P(",\"arity\":"); N(e->x->arity); P(",\"interned\":"); P(e->hit?"true":"false"); }
+    if (e->route==MEASURED) { P(",\"arity\":"); N(e->x->arity); HIT(""); }
     if (stage) P(",\"phase\":\"Stage\"");
     P(",\"reference\":"); ref(l,e->box); P(",\"result_source\":{\"kind\":");
     S(e->route==IN_RANGE?"field-slot":e->route==MEASURED?"arity":"admitted-none"); P(",\"reference\":"); ref(l,e->box); P("},\"route\":");
@@ -362,7 +369,7 @@ static void evidence(line *l,run *r,event *e,const node *p) {
 #ifdef LOOM_A2
 static void tuple_publication(line *l,event *e,bool stage) {
     const block *b=e->box;
-    P("{\"header\":{\"arity\":"); N(b->arity); P(",\"kind\":\"tuple\"},\"interned\":"); P(e->hit?"true":"false");
+    P("{\"header\":{\"arity\":"); N(b->arity); HIT(",\"kind\":\"tuple\"}");
     if (stage) P(",\"phase\":\"Stage\"");
     P(",\"reference\":"); ref(l,b); P(",\"slots\":[");
     for (size_t j=0;j<b->arity;++j) { if (j) P(","); ref(l,b->slot[j]); }
@@ -397,7 +404,7 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
             ref(l,e->x); P("},{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":2,\"reference\":");
             ref(l,e->y); P("}],\"binary_digits\":\"");
             for (size_t i=e->box->width;i--;) P(((e->box->n.limbs[i/32]>>(i%32))&1u)?"1":"0");
-            P("\",\"interned\":"); P(e->hit?"true":"false"); P(",\"natural\":"); natural(l,&e->box->n); P(",");
+            HIT("\""); P(",\"natural\":"); natural(l,&e->box->n); P(",");
         }
 #ifdef LOOM_A2
         if (e->route==WRONG_KIND) P("\"construction\":0,");

@@ -200,7 +200,7 @@
     {
       id: "same-value",
       title: "11. Paying again for an equal value",
-      text: "The program forms ⟨x⟩ twice. Loom keeps equal values only once, so the second one is already there. It still costs the same. If the price dropped, a program's cost would depend on what else had happened to be computed.",
+      text: "The program forms ⟨x⟩ twice. The two answers have equal contents but separate names: value 1 and value 2. Each formation pays the full price. Reading a value that was already obtained keeps its name, without forming it again.",
       document: start("same-value", {
         pool: { seven: 7 }, input: "seven", grant: { W: 30, C: 10 },
         definitions: {

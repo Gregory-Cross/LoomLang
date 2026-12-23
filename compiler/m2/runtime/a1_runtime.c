@@ -152,6 +152,7 @@ static bool drop(run *r,block *b) {
     A1_GUARD(release_leave,--r->nesting;)
     return released;
 }
+#ifndef LOOM_A3 /* E3 numbers the values that it forms, and looks nothing up */
 static key *make_key(const m1_nat *n,name id) {
     key *k=calloc(1,sizeof *k);
     if (!k) return NULL;
@@ -167,6 +168,7 @@ static key *lookup(run *r,const m1_nat *n) {
         if (!nat_compare(&k->digits,n)) return k;
     return NULL;
 }
+#endif
 #ifdef LOOM_A2
 static size_t mixed(size_t h,size_t x) { return (h^x)*UINT64_C(1099511628211); }
 static size_t text_hash(const char *s) {
@@ -174,6 +176,7 @@ static size_t text_hash(const char *s) {
     for (;*s;++s) h=mixed(h,(unsigned char)*s);
     return h^(h>>32);
 }
+#ifndef LOOM_A3
 /* The index of contents (S2 2.2). A hash chooses the chain, and only an equal kind, tag and arity and equal names in order decide. So a
    case never takes the name of a tuple with the same slot, nor that of a case with another tag. The offer has each label once, so a pool name is the address of its text. */
 static bool same_name(name a,name b) { return a.pool==b.pool && a.formed==b.formed; }
@@ -223,6 +226,7 @@ static void install_content(run *r,content *c) {
     c->next=*chain; *chain=c;
     ++r->content_count;
 }
+#endif
 #endif
 #ifndef LOOM_A2
 static m1_status seed(run *r) {
@@ -489,16 +493,15 @@ static bool make_block(run *r,catalogue *c,size_t i) {
     }
 #ifdef LOOM_A3
     b->id=is_natural(e)?natural_name(e->key,&b->n):(name){e->key,0};
-    if (b->kind!=A1_NATURAL) {
 #else
     b->id=(name){e->key,0};
     if (b->kind==A1_TUPLE) {
-#endif
         content *k=reserve_content(r,b,slots_hash(b));
         if (!k) { discard(r,b); r->resource="memory guard"; return false; }
         k->id=b->id;
         install_content(r,k);
     }
+#endif
     b->pool=true; b->state=LIVE; b->refs=1; live_pool_acquire();
     for (size_t j=0;j<e->arity;++j) { ++b->slot[j]->refs; live_pool_acquire(); }
     c->made[i]=b; r->pool[r->registered++]=b;
@@ -558,11 +561,17 @@ static bool check_catalogue(run *r,catalogue *c) {
     c->made=calloc(n+1,sizeof(block *));
     r->pool=calloc(n+2,sizeof(block *)); /* with the two constants */
     r->literals=calloc(r->im->count,sizeof(block *));
+#ifndef LOOM_A3
     r->contents=calloc(size,sizeof *r->contents);
     r->content_mask=size-1;
+#endif
     if (!open_index(&c->keys,n,size) || !open_index(&c->handles,o->admission_count,table_size(o->admission_count)) ||
         !c->contents || !c->entry || !c->next || !c->above || !c->state || !c->literal || !c->made ||
+#ifdef LOOM_A3
+        !r->pool || !r->literals) { r->resource="memory guard"; return false; }
+#else
         !r->pool || !r->literals || !r->contents) { r->resource="memory guard"; return false; }
+#endif
 #ifdef LOOM_A3
     c->value=calloc(n+1,sizeof *c->value);
     c->reserved=calloc(o->builtin_count+1,sizeof *c->reserved);
@@ -590,6 +599,9 @@ static bool check_catalogue(run *r,catalogue *c) {
 #endif
     return true;
 }
+#ifdef LOOM_A3
+static bool name_numerals(run *r) { (void)r; return true; } /* no name is looked up, so a numeral that no root reaches needs none */
+#else
 /* Each numeral of the offer has its pool name before entry, also one that no
    root reaches (P2 section 4). Such a one gets no block. */
 static bool name_numerals(run *r) {
@@ -597,18 +609,25 @@ static bool name_numerals(run *r) {
         const m1_natural_entry *e=r->o->pool+i;
         if (!is_natural(e)) continue;
         m1_nat value={0};
-#ifdef LOOM_A3
-        key *k=read_natural(&value,e)?make_key(&value,natural_name(e->key,&value)):NULL;
-#else
         key *k=m1_nat_parse(&value,e->decimal)==NAT_OK?make_key(&value,(name){e->key,0}):NULL;
-#endif
         m1_nat_clear(&value);
         if (!k) { r->resource="memory guard"; return false; }
         k->next=r->names; r->names=k;
     }
     return true;
 }
-/* A private constant with its slot filled enters the index and gets the pool as its one holder. Without storage it is freed. */
+#endif
+/* A private constant with its slot filled gets the pool as its one holder. */
+#ifdef LOOM_A3
+static bool hold_constant(run *r,block *b,const char *word) {
+    b->width=1; b->id=(name){word,A1_BUILTIN};
+    b->state=LIVE; b->pool=true; b->refs=1; live_pool_acquire();
+    if (b->arity) { ++b->slot[0]->refs; live_pool_acquire(); }
+    r->pool[r->registered++]=b;
+    return true;
+}
+#else
+/* In E2 it enters the index first. Without storage for that it is freed. */
 static bool hold_constant(run *r,block *b,const char *word) {
     b->width=1; b->id=(name){word,A1_BUILTIN};
     content *k=reserve_content(r,b,slots_hash(b));
@@ -620,9 +639,11 @@ static bool hold_constant(run *r,block *b,const char *word) {
     r->pool[r->registered++]=b;
     return true;
 }
+#endif
 /* The constants of a2-pair (S2 2.2) and of E3 (S3 A06), after all that the roots reach. If the pool has a block of the empty tuple, it
-   is the constant, with no second holder. Else one is made, and a paid formation of the empty tuple finds it. None is case 0 of option
-   and holds it. In E2 no case is in the pool, so none is always made here. In E3 it is looked for first, as the empty tuple is. */
+   is the constant, with no second holder. Else one is made. In E2 a paid formation of the empty tuple finds it; in E3 that makes a
+   value of its own. None is case 0 of option and holds it. In E2 no case is in the pool, so none is always made here. In E3 it is
+   looked for first, as the empty tuple is. */
 static bool install_constants(run *r) {
     static const char empty_tuple[]="empty-tuple",none[]="none";
     block *e=NULL;
@@ -722,9 +743,11 @@ static void close_run(run *r) {
     for (size_t i=r->registered;i-->0;) /* the last made goes first */
         if (!stale(r,r->pool[i],"pool")) { live_pool_close(); drop(r,r->pool[i]); }
     free(r->literals);
+#ifndef LOOM_A3
     for (size_t i=0;r->contents && i<=r->content_mask;++i)
         while (r->contents[i]) { content *k=r->contents[i]; r->contents[i]=k->next; free(k); }
     free(r->contents);
+#endif
 #else
     if (r->pool) for (size_t i=0;i<r->o->pool_count;++i)
         if (r->pool[i] && !stale(r,r->pool[i],"pool")) { live_pool_close(); drop(r,r->pool[i]); }
@@ -734,7 +757,9 @@ static void close_run(run *r) {
 #endif
     free(r->fallback.data);
     free(r->pool);
+#ifndef LOOM_A3
     while (r->names) { key *k=r->names; r->names=k->next; forget(k); }
+#endif
     A1_GUARD(quarantine_end,while (r->quarantine) { block *b=r->quarantine; r->quarantine=b->link; free(b); })
 }
 static ticket *owner(run *r,activation *f,cell *c,size_t index,const char *use) {
@@ -1108,6 +1133,10 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
         *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i};
 #endif
         *dst=(cell){e->box,i,t->gen};
+#ifdef LOOM_A3
+        /* Only a block that this event formed is still private here, and an event forms one at most. An operation that changes either must count anew. */
+        if (e->box->state==PRIVATE) ++r->formed; /* this event forms a value, and that is its number */
+#endif
         e->box->state=LIVE; ++e->box->refs; live_acquire();
 #ifdef A1_PLANT_A433
         if (r->prefix==7) A1_OBS(r,A1_CONTROL,collision && t->holder==dst && t->ordinal==7 && t->gen==prior);
@@ -1132,10 +1161,15 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
 #endif
     }
 #ifdef LOOM_A2
+#ifndef LOOM_A3
     if (e->fresh) { install_content(r,e->fresh); r->formed=e->fresh->id.formed; e->fresh=NULL; }
+#endif
     if (A1_FILLED(e))
         for (size_t j=0;j<e->box->arity;++j) { ++e->box->slot[j]->refs; live_acquire(); }
 #endif
+#ifdef LOOM_A3
+    (void)k;
+#else
     if (k) { k->next=r->names; r->names=k; r->formed=k->id.formed;
 #ifdef A1_PLANT_NM1X
         ++r->per_op[r->im->nodes[e->i].op==ADD];
@@ -1143,6 +1177,7 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
     }
 #ifdef A1_PLANT_IX0D
     if (e->hit) ++r->formed;
+#endif
 #endif
     r->spent.w+=e->request.w; r->spent.c+=e->request.c;
     r->latest=e->request;
@@ -1307,6 +1342,10 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
     if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
     if (!(add?nat_add(&b->n,&x->n,&y->n):nat_sub_floor(&b->n,&x->n,&y->n)) ||
         m1_nat_width(&b->n,&b->width)!=NAT_OK) return fail(r,"digit fill");
+#ifdef LOOM_A3
+    (void)reservation;
+    b->id=(name){NULL,r->formed+1};
+#else
     key *found=lookup(r,&b->n);
 #ifdef A1_PLANT_IX0AX
     found=NULL;
@@ -1327,12 +1366,18 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
 #endif
         (*reservation)->id=b->id;
     }
+#endif
 #ifdef A1_PLANT_A14
     if (e->state==PAID) e->state=AFTER;
 #endif
     return true;
 }
 #ifdef LOOM_A2
+#ifdef LOOM_A3
+/* The name of a value that this event forms: it is the next one formed. No table has it, so nothing is left of it when the block dies.
+   Each formation is one commit and the entry is another, so the number needs no limit of its own. */
+static bool name_content(run *r,event *e,block *b) { (void)e; b->id=(name){NULL,r->formed+1}; return true; }
+#else
 /* Under the hold: the name of the content of this block. A content that has one keeps it, else the next number is reserved. */
 static bool name_content(run *r,event *e,block *b) {
     size_t hash=slots_hash(b);
@@ -1344,9 +1389,11 @@ static bool name_content(run *r,event *e,block *b) {
     e->fresh->id=b->id=(name){NULL,r->formed+1};
     return true;
 }
+#endif
 /* O10, S2 4.2, and in E3 also a case (S3 A06), which is priced as a tuple of one slot.
    The fields are paid and lie in their cells. Quote and check both parts of the price, work first. Write the line of a
-   possible stop. Then, under the whole hold, make the block with borrowed fields, look its content up, and reserve what is new.
+   possible stop. Then, under the whole hold, make the block with borrowed fields and name it (in E2, look its content up first, and
+   reserve what is new).
    Nothing is published here, and a stop drops the block without touching a field. */
 static bool form(run *r,activation *f,event *e) {
     const node *s=r->im->nodes+e->i;
@@ -1403,8 +1450,8 @@ static bool choose(run *r,activation *f,event *e) {
     e->box=x->slot[e->index];
     return true;
 }
-/* O12, S2 4.3. The arity stands in the header, so the whole price is known at the quote, and there is no size pass. The natural goes through
-   the same index as a sum: a content that has a name keeps it, and the block is new either way. */
+/* O12, S2 4.3. The arity stands in the header, so the whole price is known at the quote, and there is no size pass. The natural is
+   named as a sum is: in E3 it gets the next number, before E3 a content that has a name keeps it. The block is new either way. */
 static bool measure(run *r,activation *f,event *e,key **reservation) {
     const node *s=r->im->nodes+e->i;
     size_t at=r->im->nodes[s->args[0]].dest;
@@ -1426,6 +1473,11 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
     if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
     b->width=width;
     for (size_t i=0;i<b->n.count;++i) b->n.limbs[i]=(uint32_t)(x->arity>>(32*i));
+#ifdef LOOM_A3
+    (void)reservation;
+    b->id=(name){NULL,r->formed+1};
+    return true;
+#else
     const key *found=lookup(r,&b->n);
     if (found) { e->hit=true; b->id=found->id; return true; }
     key *k=*reservation=make_key(&b->n,(name){0});
@@ -1434,6 +1486,7 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
     b->id.formed=r->formed+1;
     k->id=b->id;
     return true;
+#endif
 }
 /* Before the commit: each field is live, and its count has room for every slot of this tuple, so equal fields need no counting. */
 static bool fields_ready(run *r,const block *b) {
@@ -1622,9 +1675,12 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
     }
     if (e.state==HOST) {
         if (e.box && !e.box->refs) discard(r,e.box);
-        e.box=NULL; forget(k); k=NULL;
+        e.box=NULL;
+#ifndef LOOM_A3
+        forget(k); k=NULL;
 #ifdef LOOM_A2
         free(e.fresh); e.fresh=NULL;
+#endif
 #endif
     }
     r->stop=e.state; r->cause=e.cause;
@@ -1649,9 +1705,11 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
 #endif
 cancel:
     if (primitive && e.box && !e.box->refs) discard(r,e.box);
+#ifndef LOOM_A3
     forget(k);
 #ifdef LOOM_A2
     free(e.fresh);
+#endif
 #endif
     free(record.data); free(e.reads.data);
     return !r->fault && !r->resource && !r->transport_stop && e.state==PAID;

@@ -47,19 +47,22 @@ def main():
     evaluator = str((args.out / "evaluator").resolve())
 
     def purchase(arguments):
-        done = subprocess.run([evaluator, *arguments], capture_output=True, stdin=subprocess.DEVNULL, check=True)
-        if done.stderr:
-            sys.exit("unexpected diagnostics")
+        # Exit 0 gives a record and no message. Exit 2 refuses the start: a message and no record.
+        done = subprocess.run([evaluator, *arguments], capture_output=True, stdin=subprocess.DEVNULL)
+        if (done.returncode, bool(done.stdout), bool(done.stderr)) not in ((0, True, False), (2, False, True)):
+            sys.exit(f"{arguments[0]} {arguments[1]}: exit {done.returncode}, {len(done.stdout)} bytes of record, message: {done.stderr[:200]!r}")
         return done.stdout
 
     failed = 0
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         for suite, (starts, count) in run.SUITES.items():
             plan = [(name, observer, *rest) for name, observers, *rest in starts({}) for observer in observers]
-            records = b"".join(pool.map(purchase, plan))
+            answers = list(pool.map(purchase, plan))
+            records = b"".join(answers)
+            refused = answers.count(b"")
             same = len(plan) == count and (len(records), hashlib.sha256(records).hexdigest()) == run.REFERENCE_RECORDS[suite][None]
             failed += not same
-            print(f"suite {suite}: {len(plan)} runs, {len(records)} bytes, {'same digest as recorded' if same else 'DIFFERENT from the record'}")
+            print(f"suite {suite}: {len(plan)} runs{f' ({refused} refused)' if refused else ''}, {len(records)} bytes, {'same digest as recorded' if same else 'DIFFERENT from the record'}")
     sys.exit(1 if failed else 0)
 
 

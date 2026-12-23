@@ -263,14 +263,14 @@ fb984ec71fcbb9d862eb00535c9ff78fdf544c4db6c4ebaa762f02ed7910f245 15515 arithmeti
 f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
 3f6364fc65f7b330bb372536b5b0fa445bd70d442e74e1ac0706ea379b542430 13294 core.ml
 54baeb92ed3c59575658d87676def62dbb12ca356c618178ab64ec5302e517d7 2194 core.mli
-f2afc524f36c2ebae8b1d1959cf1cf73922bfd01adb33e7d43dd305581b6d2f1 31105 driver.ml
+ba71a50eb8f81ec0649331df419b4085bb2eae3567411e99a0a119a53bc1d483 31327 driver.ml
 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
 caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
 9bc3e4e3a436ef28a2ccc9c713449d47187b4a3d3603bc1e5f9a24277591337d 5782 json_in.ml
 944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
 aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
-de3bd8068b4affe55722eb8b473d9c21ae1bd22f946f0f6125672338628e1b08 416011 program.ml
+f30abf312221c309dd13484f8529942f4251b39bbad17b6079c6e1df27aa6c01 418943 program.ml
 ad02bfdbc7bd2a6d66b55a5eef345a5f9fe84310b2b7998965eda7682b41e4cc 3475 program.mli
 f8ad9227413f9e8ce732106329242b1782acfbb469facf4511598df96b973180 8023 resolved_graph.ml
 c96ffe0da852814594ad2dc3a693d73b636dd64fc664e7e0ac04c8ce9942a724 807 resolved_graph.mli
@@ -291,7 +291,7 @@ READ_REGIONS = {'admission.mli': 1,
  'driver.ml': 43,
  'json_in.ml': 5,
  'json_in.mli': 2,
- 'program.ml': 289,
+ 'program.ml': 285,
  'program.mli': 2,
  'resolved_graph.ml': 16,
  'resolved_graph.mli': 1}
@@ -301,19 +301,19 @@ REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811
  'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
  'core.ml': (10847, '3c26eb68b5c7667dcdd7ed9ef6d739be0af41d76afaf5f70a70efc5f7ca8b2d1'),
  'core.mli': (2011, '0c63e774c7c0bcaed068b15f0a946987f6954f32b34bb6f68e4ae630b7452282'),
- 'driver.ml': (19342, 'be63522af0250a84900336b0b6ad1990fe5d02b6b77b9eb025d0f922b7235581'),
+ 'driver.ml': (19564, 'b8bfe80c13f78586f2d2d9ed303912eaf52dc31df6035abb7205ae6c99eac445'),
  'json_in.ml': (5504, 'ee94f2e06f92b4e05f2292ee2b17c5cb6f7e75359fc8b73bac8395029320dae1'),
  'json_in.mli': (925, '59a8d4e4f11c4254d84832331231fda8f77125f8e646741803159efb8f71533c'),
- 'program.ml': (364469, 'c346513d113660a600c675b810f1fa84004e28afa1836ee5ac089f0b15c458d9'),
+ 'program.ml': (367628, 'e38c091256da9ca346e24e16995aade0031fba149d9c19b463d3dec321d5ac3f'),
  'program.mli': (1766, '9d311b283ab7206bba6b714efcb8c2b91a8556b90a95c2ada87b3fe373abefdd'),
  'resolved_graph.ml': (5089, '46f32e3bf78a53ffaafa64c0c6ef814212f5564ce37698623ce7a87c8283c100'),
  'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
 REFERENCE_IMAGES = {
-    "regular": (5090000, "986f0ec9a380b0073c7d3dd3dc9c9bfd01e7c2fba63bfc957326352ec3ae0d6b"),
-    "probe": (5665155, "cd5dff1440ed963d452b907d81c548d40b7cc7d071146cc309cdb7bb515d84d0"),
+    "regular": (5094794, "bcfb58de6c7338d66db1bb674c14ee5e1fdc573e4dc8a783ae693d4dddbb3f99"),
+    "probe": (5669440, "4daeed72775d3b71e82d2ece3fc3b48835b784c90a10a90e67160e7143b2f663"),
 }
 REFERENCE_RECORDS = {
-    "a3b": {None: (191174, "897e946e9a9ae2ad8327b5958072300255b9d596fae2c2f31436799aa765f63a")},
+    "a3b": {None: (941092, "816ec9b6a00079a81555eee991a2e881a783077ee1bd14ad384190eb5c9e7b79")},
     "b13": {None: (383091, "a9ab3aeb5cd5624379352c956e2048d91439e0870f92174e49963ca66ad382ae")},
     "b13-author": {None: (323633, "02106965ba8e6dee3ad48b7df5ab9dd9148cd745ea1c441cd08be2ba1b34596a")},
     "b8": {None: (1178170, "d5aaba74773fdc1394aa5c0401d27f9acc65bd2e6c0a676d863afa3ee45e6ace")},
@@ -344,7 +344,7 @@ REFERENCE_DIAGNOSTICS = {
 # The probe image's stderr over a program suite: every read of a stored value and every step that
 # prepares or changes what a run keeps, in order.
 PROGRAM_DIAGNOSTICS = {
-    "a3b": (4824051, "698c2643d2cd9ec652a58f958c18797c77acc668bcab800b96fe876b86d4310c"),
+    "a3b": (13089914, "05872246d35946812639d0ba798280296c930a86e00608adf9b920dca077d063"),
     "b13": (12547116, "8290ee67fd685aa4ab403cf008b1f73c6ebaa7ac0d9aac2cd8218bd5cbe8c5b9"),
     "b13-author": (14894344, "c73d2aabb24eb6a7115d39d59cad877086cb9bbe3771d42177d62bc196421290"),
     "b8": (34023515, "cceb9cc333ea176a0623f0f24efb74696616abc22b5bbfcf9fee3849881aeb3d"),
@@ -640,14 +640,14 @@ def instrument_sites(data, table, module):
     chunks.append(data[last:])
     return b"".join(chunks)
 
-SITE_TABLES = {'program': (224425, 'fc96eb17671f9d261b17db19b2db681170b94151ab61fabbfeb06a4822d2fa8f'),
+SITE_TABLES = {'program': (224438, '88f8430f4bd9bcd7b30945ba4fdd041e2428e1cfd8c554b95479bc577178b869'),
  'admission': (30369, '3efa130d80d150c954c2d93917ce3a28cdf090c3f7aaa5b03e9bd37eaeda7bab')}
 PROBE_SOURCES = {'admission.mli': (759, '2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037'),
  'admission.ml': (91779, '3b14f3edd46b8c0ae6e4d6d5af19b7c505a7627e59cde6756883e2c29cebb5d3'),
  'arithmetic.ml': (15559, '7d8a5963a3aaf5971602d3fba5afeaef671ef7711374868c527cdefe7b892abd'),
  'core.ml': (13512, '91ad426a0734e90d636cc0c004f7d1e98a91f22942b249414c122f4ce2813aff'),
- 'driver.ml': (32399, '3ab87f93a530a485114b6f5f8e90bac823acae1d79b7d3d1557a886aa4122289'),
- 'program.ml': (546119, '0a547a654fce5417922e221e841d5c5c0d484845ddf5f43cf9456da533a1fb03'),
+ 'driver.ml': (32621, '0429f722139605cc5b2e8f7f71428ba249c92e9518d0f2cbc477c86639c08176'),
+ 'program.ml': (549051, '27a62335940fef078231290c280bc2229d5f8f606fa57415d0f8ece3011498d3'),
  'resolved_graph.ml': (8630, '89f594ae0f972b9e902c9e494820d8f0c0cd2002a3d6ad53a58b187b8e7c5178')}
 
 
@@ -784,7 +784,7 @@ def instrument_guard_sites(data, spec):
     return b"".join(chunks)
 
 
-GUARD_SITES = (17331, '6148bfe030cb5c88cf860b57dd524139f9609f13c6b97f48312d315fa460e89f')
+GUARD_SITES = (17331, '8a686dcc94eeb8b6b28ee20e0f7ae66c68c78dbd78db372a866b919bc2214202')
 
 
 def stage_sources(out, probe, source_locks):
@@ -1142,7 +1142,18 @@ SUITES = {
     "b13": (b13_arguments, 72),
     "b13-author": (b13_author_arguments, 32),
     "b14": (program_arguments("b14-program-starts.json"), 86),
-    "a3b": (program_arguments("a3b-program-starts.json"), 16),
+    "a3b": (program_arguments("a3b-program-starts.json"), 48),
+}
+
+
+# Starts that are refused before entry: exit 2, no record, and this last line on stderr. A start's other lines go to the
+# diagnostic file as always, this one does not.
+REFUSALS = {
+    "E3/Analysis-below-length": b"program: analysis as a live primitive operand at /program/definitions/f/sites/t",
+    "E3/Another-canonical": b"program: this edition defines the label K0 only at /context/descriptors/canonical",
+    "E3/Another-hash": b"program: this edition defines the label H0 only at /context/descriptors/hash",
+    "E3/Another-canonical-a3a": b"program: this edition defines the label K0 only at /context/descriptors/canonical",
+    "E3/Another-hash-a3a": b"program: this edition defines the label H0 only at /context/descriptors/hash",
 }
 
 
@@ -1228,6 +1239,12 @@ def run(args):
                     pass  # run() has stopped and waited for the child; keep both bounded prefixes
                 canonical, canonical_truncated = read_stream(stdout)
                 diagnostic, diagnostic_truncated = read_stream(stderr)
+            refusal = REFUSALS.get(name.rpartition("/")[0])
+            if refusal is not None:
+                *before, last = diagnostic.splitlines(keepends=True) or [b""]
+                refused = exit_code == 2 and not canonical and last.rstrip(b"\r\n") == refusal
+                if refused:
+                    diagnostic = b"".join(before)
             records.write(canonical)
             diagnostics.write(diagnostic)
             by_kind = Counter()
@@ -1239,7 +1256,9 @@ def run(args):
                     "diagnostic_truncated": diagnostic_truncated,
                 }
                 capture_error = f"{name} incomplete capture: {reason}"
-            elif exit_code:
+            elif refusal is not None and not refused:
+                capture_error = f"{name} was not refused with its bound message, exit {exit_code}"
+            elif exit_code and refusal is None:
                 capture_error = f"{name} exited {exit_code}"
             elif profile == "regular" and diagnostic:
                 capture_error = f"{name} emitted unexpected stderr"

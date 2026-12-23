@@ -67,7 +67,7 @@ def counts(start, records):
         if r["kind"] != "private-event" or r["phase"] != "Commit":
             continue
         shown = r["fragments"][-1]["publication"]
-        fresh = "interned" in shown
+        fresh = a1_form.formed(r)
         owners += (r["event"] != "call") + (len(shown.get("slots", ())) if fresh else 0)
         made += fresh
     return a1_form.balanced(blocks + slots, owners, blocks + made)
@@ -86,9 +86,9 @@ WRONG = "    if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(
 QUOTED = "    if (!order_quote(x->width,y->width,&e->q))"
 BLOCK = "    block *b=e->box=allocate_block(1);\n"
 SLOT = "    b->slot[0]=r->none->slot[0];\n"
-FLAT = [(RUNTIME, "    h=mixed(mixed(mixed(h,b->kind),b->tag.choice),b->tag.number);\n", ""),
-        (RUNTIME, "c->tag.choice!=b->tag.choice || c->tag.number!=b->tag.number", "false")]
-SAME, OTHER, STOP = "the stream", "another stream", "a stop"
+SHORT = "    if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }\n"
+EARLY = (ORDER, SHORT, SHORT.replace("{ e->state", "{ ++r->formed; e->state"))
+SAME, OTHER, LATER, STOP = "the stream", "another stream", "another stream, but the same first comparison", "a stop"
 # name, edits, start, exit, stderr, what is printed. A traced image writes the hold and each digit, position and index, to stderr.
 TWINS = [
     ("traced: from the highest digit down, only under the hold, and not after a difference", TRACE, "cmp-4-7-F", 0, "hold\n1 2\n2 2\n1 1\n2 1\n", SAME),
@@ -113,10 +113,13 @@ TWINS = [
                                        "        unsigned w=order_digit(e,2,i);\n        unsigned v=order_digit(e,1,i);\n")], "cmp-4-7-F", 0, "", OTHER),
     ("the shortage of construction is not seen", [(ORDER, "a1_short(r->o->construction,r->spent.c+e->request.c)}", "0}")], "cmp-4-7-C", 2, "m1 child: record balance\n", None),
     ("the price has no gamma", [(ORDER, "+(a==b?1+2*m:1)", "+1")], "cmp-4-7-F", 0, "", OTHER),
-    ("two orders have one name", FLAT, "again", 0, "", OTHER),
-    ("no storage for the digits", [(ORDER, "    if (e->reads.failed && !e->reads.over)", "    if (!e->hit)")], "cmp-4-7-F", 3, a1_form.GUARD, STOP),
+    ("counted behind the line that makes the block live", a1_form.FORMED_FAULTS["counted behind the line that makes the block live"], "again", 0, "", LATER),
+    ("every commit counts", a1_form.FORMED_FAULTS["every commit counts"], "again", 0, "", OTHER),
+    ("an equal order gets the old name", a1_form.FORMED_FAULTS["an equal value gets the old name"], "again", 0, "", LATER),
+    ("a refused comparison takes no number", [a1_form.COUNTER], "cmp-4-7-C", 0, "formed 0\n", SAME),
+    ("a refused comparison takes a number", [a1_form.COUNTER, EARLY], "cmp-4-7-C", 0, "formed 1\n", SAME),
+    ("no storage for the digits", [(ORDER, "    if (e->reads.failed && !e->reads.over)", "    if (e->route==ORDERED)")], "cmp-4-7-F", 3, a1_form.GUARD, STOP),
     ("no storage for the block", [(ORDER, BLOCK, "    block *b=e->box=NULL;\n")], "cmp-4-7-F", 3, a1_form.GUARD, STOP),
-    ("no storage for its key", [(RUNTIME, "    e->fresh=reserve_content(r,b,hash);\n", "    e->fresh=NULL;\n")], "cmp-4-7-F", 3, a1_form.GUARD, STOP),
     ("no room in the count of the empty tuple", [(ORDER, SLOT, SLOT + "    b->slot[0]->refs=SIZE_MAX;\n")], "cmp-4-7-F", 2, "m1 child: retain overflow\n", None),
     ("the empty tuple is dead", [(ORDER, SLOT, SLOT + "    b->slot[0]->state=DYING;\n")], "cmp-4-7-F", 2, None, None),
     ("an order without its hold on the empty tuple", [("a1.h", "|| (e)->route==ORDERED)", "|| false)")], "cmp-4-7-F", 2, "m1 child: dead block builtin empty-tuple in pool, close\n", SAME),
@@ -157,6 +160,8 @@ def main():
                 differ["exit"] = [code, err[-200:]]
             if hashlib.sha256(text.encode("utf-8")).hexdigest() != ROWS[name]["streams"][observer]["reference"]:
                 differ["stream"] = text[-300:]
+            if a1_form.misnamed(text):
+                differ["names"] = a1_form.misnamed(text)
             want = counts(ROWS[name]["start"], lines(text))
             for k, v in want.items():
                 if live.get(k) != v:
@@ -185,11 +190,13 @@ def main():
                 want = head if output is None else good
             if name == "a comparison in edition 2":
                 want = ""
-            if (text == want) == (output == OTHER):
+            if (text == want) == (output in (OTHER, LATER)):
                 spot = next((i for i, (a, b) in enumerate(zip(text, want)) if a != b), min(len(text), len(want)))
                 differ["output"] = [spot, want[spot - 60:spot + 160], text[spot - 60:spot + 160]]
             if output == OTHER and not text.startswith(head):
                 differ["head"] = "it differs before the comparison"
+            if output == LATER and not text.startswith("".join(good.splitlines(keepends=True)[:at + 1])):
+                differ["head"] = "the first comparison differs"
             whole = live.get("evidence") == "ok" and live.get("held_before_close") == 0
             if code != 2 and not whole:
                 differ["live"] = live

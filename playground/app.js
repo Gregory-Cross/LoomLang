@@ -159,7 +159,7 @@
     if (operands.length > 0) row("With values", drawOne(site, operands));
     drawPrice(event, row);
     if (event.status === "paid" || event.status === "interrupted commit") {
-      if (event.value) row("Gives", element("span", "code", Loom.show(event.value, 2000)), event.reused ? " (an equal value already existed; the price is the same)" : "");
+      if (event.value) row("Gives", element("span", "code", Loom.show(event.value, 2000)), event.formation ? ` (new value ${event.formation[1]})` : Array.isArray(run.name(event.value)) && run.name(event.value)[0] === "formed" ? ` (uses value ${run.name(event.value)[1]})` : "");
       else row("Gives", `enters ${(site.target ?? site.definition).name}`);
     } else row("Gives", "nothing, this step was not completed or paid");
     if (event.then.length > 0) row("Then, free", list(event.then.map((note) => noteText(note, site))));

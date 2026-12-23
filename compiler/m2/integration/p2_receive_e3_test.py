@@ -12,8 +12,8 @@ from p2_resolve import Budget, resolve
 
 M2 = Path(__file__).resolve().parents[1]
 SUBJECT = b"0123456789abcdef" * 4
-HEAD = (b'{"batch":"B","start":"S","context":{"admission":"A","admission_map":"M","build":"C","descriptors":{"canonical":"K",'
-        b'"hash":"H","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},')
+HEAD = (b'{"batch":"B","start":"S","context":{"admission":"A","admission_map":"M","build":"C","descriptors":{"canonical":"K0",'
+        b'"hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},')
 PROGRAM = b'"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s","sites":{"s":["local","d.p"]}}}},'
 REST = (b'"pool":{"c":["case","a",3,2,"t"],"t":["tuple",["n","b"]],"n":1,"b":["natural",3,"011"],"z":["natural",1,"0"]},'
         b'"admissions":{"h":"c","g":"n"},"offered":["h"],"grant":{"W":5,"C":0},"declarations":[["a",3],["b",1]],'
@@ -34,6 +34,8 @@ DEMANDS = (
     ("a mapping without an entry", b'"g":"n"', b'"g":"gone"', "a mapping without an entry", "/admissions/g"),
     ("export", b'"export":"b"', b'"export":"c"', "a fixed value", "/context/export"),
     ("scope", b'serial-root', b'serial-tree', "a fixed value", "/context/scope"),
+    ("another canonical", b'"canonical":"K0"', b'"canonical":"K"', "a fixed value", "/context/descriptors/canonical"),
+    ("another hash", b'"hash":"H0"', b'"hash":"H"', "a fixed value", "/context/descriptors/hash"),
     ("format", b'M2-offer-1', b'M1-offer-1', "the format", "/format"),
     ("observer", b'"observer":"ordinary"', b'"observer":"both"', "the observer", "/observer"),
     ("subject in capitals", b'"subject":"0123456789abcdef', b'"subject":"0123456789ABCDEF', "the subject", "/subject"),

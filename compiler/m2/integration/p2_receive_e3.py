@@ -198,6 +198,8 @@ def _document(frame, value):
     _members(descriptors, {"canonical", "hash", "profile"}, "context", "descriptors")
     for name in descriptors:
         _text(descriptors[name], "context", "descriptors", name)
+    for name, label in (("canonical", "K0"), ("hash", "H0")):
+        _check(descriptors[name] == label, "a fixed value", "context", "descriptors", name)
     for name in ("admission", "admission_map", "build", "export", "program", "scope"):
         _text(context[name], "context", name)
     _check(context["export"] == "b", "a fixed value", "context", "export")

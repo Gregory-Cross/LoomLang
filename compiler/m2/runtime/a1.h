@@ -11,7 +11,7 @@
 #endif
 
 #ifdef LOOM_A2
-/* The label of a pool entry, or the number of a formed content. A constant of the edition has the address of its word in `pool`
+/* The label of a pool entry, or the number of a formed content (in E3: of the formation). A constant of the edition has the address of its word in `pool`
    and A1_BUILTIN in `formed`, so it equals no label, whatever the label's text is. */
 #define A1_BUILTIN UINT64_MAX
 /* The choice `order` and its alternatives, as in the tag of a case below. */
@@ -87,8 +87,8 @@ typedef struct activation {
 } activation;
 typedef struct key {
     m1_nat digits; name id; struct key *next;
-} key;
-#ifdef LOOM_A2
+} key; /* no image of E3 makes one */
+#if defined LOOM_A2 && !defined LOOM_A3
 /* The content of a tuple or a case: its kind, a case's tag, how many slots, and
    their names in order. It holds no block, so it outlives the block that it
    first named. */
@@ -209,8 +209,10 @@ typedef struct {
     block **literals;  /* by site */
     bool unmapped;
     block *none;       /* the built-in none, in a profile that has it. Its slot holds the empty tuple */
+#ifndef LOOM_A3
     content **contents; /* chains by hash: each tuple of the pool that has a block, and each one formed */
     size_t content_mask,content_count;
+#endif
 #endif
 #ifdef LOOM_A3
     size_t root_faults; /* the grounds that the walks of the roots found */
@@ -223,7 +225,9 @@ typedef struct {
     size_t open;        /* how many subjects are running */
     size_t called;      /* the site of the last paid call, for the search that follows it */
 #endif
+#ifndef LOOM_A3
     key *names;
+#endif
     cell *result;
     uint64_t prefix,activation,formed,published;
     line pending, fallback;
@@ -261,13 +265,18 @@ typedef struct {
     size_t i;
     a1_quote q;
     pair_t request,deficit;
-    bool unknown_c,unknown_d,hit;
+    bool unknown_c,unknown_d;
+#ifndef LOOM_A3
+    bool hit;
+#endif
     bool before; /* a scheduled stop before the quote */
     const char *cause;
     outcome state;
     block *box,*x,*y;
 #ifdef LOOM_A2
+#ifndef LOOM_A3
     content *fresh; /* reserved for a new content, installed by the commit */
+#endif
     route route;
     size_t index; /* the value of a get's index, if the event read it, or the first digit in which a comparison's operands differ */
     bool read;

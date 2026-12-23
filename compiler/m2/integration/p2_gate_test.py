@@ -27,7 +27,7 @@ IMAGE = b"MZ, the bytes of the locked file"
 
 # The same for E3: the first start of p2_receive_e3_test.py, which has no literal and two declarations.
 RECORD_E3 = (b"L10:A4:P2-2A75:L3:A1:PA1:0L1:L4:A1:dL1:A1:pL2:A4:rootA1:0L1:L2:A1:sL3:A5:localA5:paramA1:0L2:L2:A1:aA1:3L2:A1:bA1:1L0:L0:"
-             b"A8:a3b-pairA1:CL3:L2:A9:canonicalA1:KL2:A4:hashA1:HL2:A7:profileA8:a3b-pairL2:A1:AA1:ML2:L2:A1:hA1:cL2:A1:gA1:n")
+             b"A8:a3b-pairA1:CL3:L2:A9:canonicalA2:K0L2:A4:hashA2:H0L2:A7:profileA8:a3b-pairL2:A1:AA1:ML2:L2:A1:hA1:cL2:A1:gA1:n")
 
 
 def sha(raw):
@@ -271,8 +271,8 @@ class P2GateTests(unittest.TestCase):
         self.assertEqual(release(**dict(start, wire=wire, frame=wire, row=row)).reason, "the offer of another start")
         # Row and manifest both say that it runs, and there is a true record of it. The judge knows better.
         record = (b'L10:A4:P2-2A105:L3:A1:PA1:0L1:L4:A1:dL1:A1:pL2:A4:rootA1:0L2:L2:A1:sL4:A4:caseA2:nnA1:0A1:1L2:A1:tL3'
-                  b':A5:localA5:paramA1:0L2:L2:A1:aA1:3L2:A1:bA1:1L0:L0:A8:a3b-pairA1:CL3:L2:A9:canonicalA1:KL2:A4:hashA'
-                  b'1:HL2:A7:profileA8:a3b-pairL2:A1:AA1:ML2:L2:A1:hA1:cL2:A1:gA1:n')
+                  b':A5:localA5:paramA1:0L2:L2:A1:aA1:3L2:A1:bA1:1L0:L0:A8:a3b-pairA1:CL3:L2:A9:canonicalA2:K0L2:A4:hashA'
+                  b'2:H0L2:A7:profileA8:a3b-pairL2:A1:AA1:ML2:L2:A1:hA1:cL2:A1:gA1:n')
         gated = asked_e3(program=E3.PROGRAM.replace(b'"s":["local","d.p"]', b'"s":["case","nn",0,"t"],"t":["local","d.p"]'), record=record)
         answer = release(**gated)
         self.assertEqual((type(answer), answer.part, answer.reason), (Withheld, "judge", "a program that its image only reports"), answer)

@@ -20,6 +20,10 @@ from stream_reference import reference
 BLOCK = 65536
 CONTEXT = 5.0     # seconds to wait for the records after a difference
 EXITS = {"agreement": 0, "incomplete": 2, "established mismatch": 3}
+# In a string of JSON the quotes are escaped. A program may call a choice "formed", and then ["formed",7] is that choice with its 7 alternatives.
+NUMBER = re.compile(rb'(?<!"choice":)\["formed",(\d+)\]')
+INTERNED = re.compile(rb'"interned":(?:true|false)')    # a definition may have this name, and a line can have it as a member
+PRICED = re.compile(rb'"latest_debit":\[\d+,[1-9]')
 
 
 def setup(m2):
@@ -193,6 +197,33 @@ class Feeder(threading.Thread):
             self.error = f"{type(e).__name__}: {e}"
 
 
+def formed(record):
+    """Did this event form a value? In E3 exactly the paid formations have a price in construction."""
+    return record["kind"] == "private-event" and record["phase"] == "Commit" and int(record["latest_debit"][1]) > 0
+
+
+class Names:
+    """The names of the values that a run of E3 forms. The k-th formation gives ["formed",k], in its Stage and in its Commit. No line knows a
+    number that is not given yet, and none has a member `interned`. The formations are counted by their prices, not by their names, so
+    this finds a fault that both programs share."""
+    def __init__(self):
+        self.given = 0
+
+    def take(self, row):
+        """The reason why this record cannot stand here, or None."""
+        if PRICED.search(row):
+            item = json.loads(row)
+            if formed(item):
+                self.given += 1
+                shown = [f.get("publication", f).get("reference") for f in item["fragments"] if f["phase"] in ("Stage", "Commit")]
+                if shown != [["formed", self.given]] * 2:
+                    return f"formation {self.given} gives the names {shown}"
+        most = max(map(int, NUMBER.findall(row)), default=0)
+        if most > self.given:
+            return f"number {most} after {self.given} formations"
+        return "a member interned" if INTERNED.search(row) else None
+
+
 class Ending:
     """The order that a stream must have: events, one projection, one reader line if the start has a reading,
     and nothing more. After a stop no event may follow. In E3 a paid event may have lines of lets and analyses after it, and
@@ -210,6 +241,7 @@ class Ending:
         self.open = []
         self.last = None
         self.called = False  # must the next record be the search of the rules that the last one has called?
+        self.formed = Names() if self.lets else None
 
     @staticmethod
     def searches(call):
@@ -219,6 +251,10 @@ class Ending:
 
     def take(self, row):
         """The reason why this record cannot stand here, or None."""
+        return self.place(row) or (self.formed.take(row) if self.formed else None)
+
+    def place(self, row):
+        """The same without the names of formed values."""
         if not row.endswith(b"\n"):
             return "record without LF"
         try:

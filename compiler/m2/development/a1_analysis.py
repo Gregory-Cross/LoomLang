@@ -382,6 +382,8 @@ def main(table=TABLE, planted=TWINS, doc=__doc__, after=None):
                     differ["exit"] = [code, err[-200:]]
                 if hashlib.sha256(text.encode("utf-8")).hexdigest() != frozen["sha256"]:
                     differ["stream"] = text[-300:]
+                if a1_form.misnamed(text):
+                    differ["names"] = a1_form.misnamed(text)
                 wanted = counts(starts[name], (Lines if name in alone else lines)(text)) if text else {}
             differ.update({key: [v, live.get(key)] for key, v in wanted.items() if live.get(key) != v})
             return dict(case="%s, %s, %s" % (name, mode, observer), differ=differ), text

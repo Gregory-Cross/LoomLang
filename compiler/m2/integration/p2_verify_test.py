@@ -578,12 +578,12 @@ def changed(x, path, new):
 
 
 POOL = dict(n=5, m=7, z=0)
-IDENTITIES = ["a3b-pair", "B", [["canonical", "K"], ["hash", "H"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "n"]]]
+IDENTITIES = ["a3b-pair", "B", [["canonical", "K0"], ["hash", "H0"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "n"]]]
 
 
 def small_start(version, declarations, entry, definitions):
     profile = "a3b-pair" if version == "P2-2" else "a2-pair"
-    context = dict(program="P", build="B", descriptors=dict(canonical="K", hash="H", profile=profile),
+    context = dict(program="P", build="B", descriptors=dict(canonical="K0", hash="H0", profile=profile),
                    admission="A", admission_map="M", export="b", scope="serial-root",
                    schedule="no-external-interruption")
     start = dict(batch="X", start="X", context=context, pool=POOL, admissions=dict(h="n"), offered=["h"],
@@ -643,23 +643,24 @@ def bought(start, export, subject=None):
 Q_PARAMETER = (
     b"L10:A4:P2-2A120:L3:A1:PA1:0L1:L4:A1:dL1:A1:pL2:A4:rootA1:0L3:L2:A1:sL3:A3:letA1:1A1:2"
     b"L2:A1:iL2:A5:tupleL0:L2:A1:bL3:A5:localA5:paramA1:0L0:L0:L0:A8:a3b-pairA1:B"
-    b"L3:L2:A9:canonicalA1:KL2:A4:hashA1:HL2:A7:profileA8:a3b-pairL2:A1:AA1:ML1:L2:A1:hA1:n"
+    b"L3:L2:A9:canonicalA2:K0L2:A4:hashA2:H0L2:A7:profileA8:a3b-pairL2:A1:AA1:ML1:L2:A1:hA1:n"
 )
 Q_LET = Q_PARAMETER.replace(b"A120:", b"A118:").replace(b"A5:param", b"A3:let")
 Q_OLD = (
     b"L9:A4:P2-1A110:L3:A1:PA1:0L1:L4:A1:dL1:A1:pA1:0L3:L2:A1:sL3:A3:letA1:1A1:2"
     b"L2:A1:iL2:A5:tupleL0:L2:A1:bL3:A5:localA5:paramA1:0L0:L0:A7:a2-pairA1:B"
-    b"L3:L2:A9:canonicalA1:KL2:A4:hashA1:HL2:A7:profileA7:a2-pairL2:A1:AA1:ML1:L2:A1:hA1:n"
+    b"L3:L2:A9:canonicalA2:K0L2:A4:hashA2:H0L2:A7:profileA7:a2-pairL2:A1:AA1:ML1:L2:A1:hA1:n"
 )
 
-# Examples 3 and 4 of SUBJECT-RECORD-E3.md: the starts, and the records as that page writes them.
+# Examples 3 and 4 of SUBJECT-RECORD-E3.md: the starts, and the records as that page writes them, but with
+# the labels K0 and H0, the only ones that edition 3 takes.
 E3_CONTEXT = small_start("P2-2", [["a", 2]], "d", {})
 THREE = dict(E3_CONTEXT, pool=dict(n=5), program=dict(entry="d", definitions=dict(d=dict(parameters=["p"], root="s", sites=dict(
     s=["case_of", "u", "a", [[1, "v"]], "w"], u=["local", "d.p"], v=["local", "d.s.b0"], w=["literal", "n"])))))
 THREE_RECORD = (
     b"L10:A4:P2-2A180:L3:A1:PA1:0L1:L4:A1:dL1:A1:pL2:A4:rootA1:0L4:L2:A1:sL5:A7:case_ofA1:1A1:aL1:L2:A1:1A1:2L1:A1:3"
     b"L2:A1:uL3:A5:localA5:paramA1:0L2:A1:vL4:A5:localA3:armA1:0A1:0L2:A1:wL2:A7:literalA1:nL1:L2:A1:aA1:2"
-    b"L1:L3:A1:0A1:3A1:nL1:L2:A1:nL2:A7:naturalA1:5A8:a3b-pairA1:BL3:L2:A9:canonicalA1:KL2:A4:hashA1:H"
+    b"L1:L3:A1:0A1:3A1:nL1:L2:A1:nL2:A7:naturalA1:5A8:a3b-pairA1:BL3:L2:A9:canonicalA2:K0L2:A4:hashA2:H0"
     b"L2:A7:profileA8:a3b-pairL2:A1:AA1:ML1:L2:A1:hA1:n"
 )
 FOUR = dict(E3_CONTEXT, pool=dict(x=["case", "a", 2, 1, "n"], n=["natural", 3, "101"]), admissions=dict(h="x"),
@@ -674,7 +675,7 @@ FOUR_RECORD = (
     b"L1:A1:2L2:A1:vL3:A5:localA5:paramA1:0L4:A1:fL1:A1:qL2:A5:rulesL2:L2:L1:L4:A3:conA1:aA1:1L1:L2:A3:varA1:xA1:0"
     b"L2:L1:L2:A3:varA1:yA1:1L2:L2:A1:gL4:A5:localA4:ruleA1:0A1:0L2:A1:kL2:A7:literalA1:xL1:L2:A1:aA1:2"
     b"L1:L3:A1:1A1:1A1:xL2:L2:A1:xL5:A4:caseA1:aA1:2A1:1A1:nL2:A1:nL2:A6:binaryA3:101A8:a3b-pairA1:B"
-    b"L3:L2:A9:canonicalA1:KL2:A4:hashA1:HL2:A7:profileA8:a3b-pairL2:A1:AA1:ML1:L2:A1:hA1:x"
+    b"L3:L2:A9:canonicalA2:K0L2:A4:hashA2:H0L2:A7:profileA8:a3b-pairL2:A1:AA1:ML1:L2:A1:hA1:x"
 )
 
 # A build that is wrong in one component of example 4: the place in the record, and what stands there instead.
@@ -698,7 +699,7 @@ FAULTS = (
     ("count in an entry", (4, 0, 1, 2), 3), ("number in an entry", (4, 0, 1, 3), 0), ("bits", (4, 1, 1, 1), "111"),
     ("a natural for bits", (4, 1, 1), ["natural", 5]),
     ("profile", (5,), "a3a-pair"), ("build", (6,), "C"), ("a descriptor", (7, 0, 1), "L"),
-    ("the order of descriptors", (7,), [["hash", "H"], ["canonical", "K"], ["profile", "a3b-pair"]]),
+    ("the order of descriptors", (7,), [["hash", "H0"], ["canonical", "K0"], ["profile", "a3b-pair"]]),
     ("profile in the descriptors", (7, 2, 1), "a3a-pair"), ("admission", (8, 0), "B"), ("admission map", (8, 1), "N"),
     ("handle", (9, 0, 0), "g"), ("mapped label", (9, 0, 1), "n"), ("no map", (9,), []),
 )
@@ -735,8 +736,8 @@ class P2ResolverTests(unittest.TestCase):
     def test_three_sites_by_hand(self):
         sites = dict(s=["let", "i", "b"], i=["tuple", []], b=["local", "d.p"])
         for version, right, wrong, sizes in (
-            ("P2-2", Q_PARAMETER, Q_LET, (245, 243)),
-            ("P2-1", Q_OLD, Q_OLD.replace(b"A110:", b"A108:").replace(b"A5:param", b"A3:let"), (229, 227)),
+            ("P2-2", Q_PARAMETER, Q_LET, (247, 245)),
+            ("P2-1", Q_OLD, Q_OLD.replace(b"A110:", b"A108:").replace(b"A5:param", b"A3:let"), (231, 229)),
         ):
             with self.subTest(version=version):
                 self.assertEqual((len(right), len(wrong)), sizes)
@@ -781,7 +782,7 @@ class P2ResolverTests(unittest.TestCase):
                     self.assertEqual(outcome, Unavailable("unusable independent evidence"))
 
     def test_the_pages_examples(self):
-        for start, record, size in ((THREE, THREE_RECORD, 355), (FOUR, FOUR_RECORD, 494)):
+        for start, record, size in ((THREE, THREE_RECORD, 357), (FOUR, FOUR_RECORD, 496)):
             self.assertEqual(len(record), size)
             self.judge(start, record, record, ())
         as_object = dict(FOUR, declarations=dict(a=2))

@@ -40,7 +40,7 @@ Faults were planted in `loom.js` one at a time, to see which starts notice them.
 
 **`a3a-pair`: all 172 files of E3.** A `get` that reads the field before the right one is not noticed. Neither is an observer that ignores the visit in `selection`, because all 172 select visit 1; an `a3b-pair` file does notice that one.
 
-**`a3b-pair`: all 28 files of E3, the 27 starts in `byte-cases.json` and the 8 of the reference's suite `a3b`.**
+**`a3b-pair`: all 28 files of E3, the 27 starts in `byte-cases.json` and the first 8 of the reference's suite `a3b`.** The suite has got more starts since then, and the faults were not planted again. In `Two-rules-fit` two rules fit, so the first of the three gaps below is closed there.
 
 - **The order of the rules.** An evaluator that tries the last rule first passes. In these 63 starts no call has arguments that fit more than one rule. The reference's suite `b14` covers the order, but on the older profile `b4-pair`; part 5 of the test runs it on `a3b-pair`.
 - **An analysis as an operand** (E3-d, B14). Only `Direct` (`add`) and `ThroughLet` (`sub`) test the refusal. Nothing covers `compare`, `get`, `length`, an operand inside a branch or an else, definitions reached by a call, or where the check ends in a list of rules (after the first rule that takes everything). Nothing shows either that a start with another fault gets its report instead of this refusal.
