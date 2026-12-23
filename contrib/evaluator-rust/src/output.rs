@@ -5,6 +5,9 @@ use crate::nat::Nat;
 use crate::value::{Tag, Value};
 use std::io::{self, Write};
 
+/// The members of an object, in any order.
+pub type Members<'a> = Vec<(&'static str, Out<'a>)>;
+
 /// A value to print. The nesting is fixed by the program, except inside `Content`.
 #[derive(Clone)]
 pub enum Out<'a> {
@@ -12,7 +15,7 @@ pub enum Out<'a> {
     Name(String),
     Number(Nat),
     List(Vec<Out<'a>>),
-    Object(Vec<(&'static str, Out<'a>)>),
+    Object(Members<'a>),
     /// A Loom value: a natural as a number, a tuple or a case as text.
     Content(&'a Value),
 }

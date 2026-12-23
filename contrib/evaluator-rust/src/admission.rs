@@ -8,7 +8,7 @@ use crate::document::{
     Body, Checked, Content, Definition, Form, Inside, Named, Profile, Refusal, Start,
 };
 use crate::nat::Nat;
-use crate::output::Out;
+use crate::output::{Members, Out};
 use std::collections::{HashMap, HashSet};
 
 /// The bound of each of the three counts over the roots.
@@ -51,14 +51,12 @@ impl<'t> Choices<'t> {
     }
 }
 
-type Fields<'t> = Vec<(&'static str, Out<'t>)>;
-
 pub struct Report<'t> {
     category: &'static str,
     cause: &'static str,
     /// The kind of the locus, and its fields.
-    locus: (&'static str, Fields<'t>),
-    extras: Fields<'t>,
+    locus: (&'static str, Members<'t>),
+    extras: Members<'t>,
 }
 
 impl<'t> Report<'t> {
@@ -91,7 +89,7 @@ impl<'t> Grounds<'t> {
         &mut self,
         category: &'static str,
         cause: &'static str,
-        details: impl FnOnce() -> (&'static str, Fields<'t>, Fields<'t>),
+        details: impl FnOnce() -> (&'static str, Members<'t>, Members<'t>),
     ) {
         self.count += 1;
         if self.first.is_none() {
@@ -186,7 +184,7 @@ fn faults(content: &Content, choices: &Choices) -> impl Iterator<Item = &'static
 }
 
 /// The report fields for a fault at the end of `path`, which starts at a root.
-fn fault_details<'t>(start: &Start<'t>, path: &[usize]) -> Fields<'t> {
+fn fault_details<'t>(start: &Start<'t>, path: &[usize]) -> Members<'t> {
     let entry = &start.pool[path[path.len() - 1]];
     let mut extras = vec![
         ("catalogue_reference", Out::Text(entry.label)),

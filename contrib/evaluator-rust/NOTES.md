@@ -44,6 +44,7 @@ Standing rules:
 | `compare/edition.py` | test 1 |
 | `compare/generate.py`, `compare/random_programs.py` | test 2 and the counts of test 3 |
 | `compare/refusals.py` | documents with faults in them (more than was asked) |
+| `compare/deep_and_long.py` | test 4 and the speed |
 | `compare/small_cases.py` | the bounds of the walks and the unclear rules, one small document each |
 | `compare/planted_bugs.py` | the planted bugs of test 3, in temporary copies |
 
@@ -61,8 +62,8 @@ To run: `cargo build --release`, `cargo test --release`, then
 | Test 3 | outcomes are counted; 20 of 20 planted bugs are found, none without a bug |
 | Refusals | 12,000 documents with both observers, no difference, all 21 causes seen alone |
 | Small cases | 46 of 46: both evaluators give the answer worked out from the rules |
-| Test 4, speed, `REPORT.md` | not done |
-| Push | refused by GitHub with 403: the Claude GitHub App has no write access. Commits are local |
+| Test 4 | passes with a process stack of 256 KiB, against answers worked out in Python from E3-b |
+| `REPORT.md` | not done |
 
 ## Rebuilding the reference
 
@@ -117,6 +118,5 @@ The last column says whether the comparison has shown the reference to agree.
 
 ## What is left
 
-1. Test 4: JSON nested over 64 levels and deep values (Rust only, not compared), long loops, speed.
-2. `REPORT.md`, with the output of one last run of every script.
-3. Push, once GitHub access is repaired.
+1. A review of the source, then one last run of every script.
+2. `REPORT.md`, with the results of that run.

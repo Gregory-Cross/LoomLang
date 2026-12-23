@@ -18,10 +18,10 @@ use admission::Decision;
 use code::Code;
 use document::{Refusal, Start};
 use json::Document;
-use machine::{Axis, End, Machine, Pair, Target, Watch};
+use machine::{Axis, End, Machine, Outcome, Pair, Target, Watch};
 use nat::Nat;
-use output::Out;
-use std::io::{self, Read, Write};
+use output::{Members, Out};
+use std::io::{self, BufWriter, Read, Write};
 use std::process::ExitCode;
 use value::{Tag, Value};
 
@@ -44,22 +44,55 @@ struct Options {
     file: Option<String>,
 }
 
-fn options() -> Result<Options, String> {
-    let mut options =
-        Options { linked_exact: false, memory_limit: 4096 << 20, result_limit: 1024 << 20, file: None };
+enum Failure {
+    /// The command line, a file or a stream.
+    Command(String),
+    Refused(Refusal),
+}
+
+impl From<io::Error> for Failure {
+    fn from(error: io::Error) -> Failure {
+        Failure::Command(error.to_string())
+    }
+}
+
+impl From<Refusal> for Failure {
+    fn from(refusal: Refusal) -> Failure {
+        Failure::Refused(refusal)
+    }
+}
+
+fn main() -> ExitCode {
+    let (code, message) = match options().and_then(|options| run(&options)) {
+        Ok(true) => return ExitCode::SUCCESS,
+        Ok(false) => return ExitCode::from(3),
+        Err(Failure::Command(message)) => (1, message),
+        Err(Failure::Refused(refusal)) => (2, refusal.to_string()),
+    };
+    // Nobody may be listening, and the exit code says the same.
+    let _ = writeln!(io::stderr(), "{message}");
+    ExitCode::from(code)
+}
+
+fn options() -> Result<Options, Failure> {
+    let mut options = Options {
+        linked_exact: false,
+        memory_limit: 4096 << 20,
+        result_limit: 1024 << 20,
+        file: None,
+    };
     let mut arguments = std::env::args().skip(1);
     while let Some(argument) = arguments.next() {
         let mut mebibytes = || {
-            let number = arguments.next().and_then(|n| n.parse::<u32>().ok());
-            number.ok_or(format!("{argument} needs a number of MiB"))
+            let number = arguments.next().and_then(|number| number.parse::<u32>().ok());
+            number.ok_or(Failure::Command(format!("{argument} needs a number of MiB")))
         };
         match argument.as_str() {
             "--linked-exact" => options.linked_exact = true,
             "--memory-limit" => options.memory_limit = (mebibytes()? as usize) << 20,
             "--result-limit" => options.result_limit = u64::from(mebibytes()?) << 20,
-            "--help" => return Err(USAGE.to_string()),
             _ if argument.starts_with("--") || options.file.is_some() => {
-                return Err(format!("unexpected argument {argument}\n{USAGE}"))
+                return Err(Failure::Command(USAGE.to_string()))
             }
             _ => options.file = Some(argument),
         }
@@ -67,100 +100,88 @@ fn options() -> Result<Options, String> {
     Ok(options)
 }
 
-fn main() -> ExitCode {
-    let options = match options() {
-        Ok(options) => options,
-        Err(message) => {
-            eprintln!("{message}");
-            return ExitCode::from(1);
-        }
-    };
+/// Prints the answer. Says whether it is the whole answer.
+fn run(options: &Options) -> Result<bool, Failure> {
     let mut bytes = Vec::new();
-    let read = match &options.file {
-        Some(file) => std::fs::read(file).map(|read| bytes = read),
-        None => io::stdin().read_to_end(&mut bytes).map(|_| ()),
-    };
-    let done = read.and_then(|()| match evaluate(&bytes, &options) {
-        Ok((complete, line)) => {
-            io::stdout().write_all(&line)?;
-            io::stdout().flush()?;
-            Ok(if complete { 0 } else { 3 })
-        }
-        Err(refusal) => {
-            eprintln!("{refusal}");
-            Ok(2)
-        }
-    });
-    ExitCode::from(done.unwrap_or_else(|error| {
-        eprintln!("{error}");
-        1
-    }))
-}
-
-/// The line to print, and whether it is the whole answer.
-fn evaluate(bytes: &[u8], options: &Options) -> Result<(bool, Vec<u8>), Refusal> {
-    let document = Document::read(bytes)
+    match &options.file {
+        Some(file) => bytes = std::fs::read(file)?,
+        None => _ = io::stdin().read_to_end(&mut bytes)?,
+    }
+    let document = Document::read(&bytes)
         .map_err(|error| Refusal::Reader { byte: error.byte, what: error.what })?;
     let start = Start::read(document.root())?;
     let choices = match admission::decide(&start, options.linked_exact)? {
         Decision::Enter(choices) => choices,
         Decision::Report(report) => {
             let report = report.to_out(start.program);
-            return Ok((true, line(vec![("end", Out::Text("pre-entry")), ("report", report)], &[])));
+            print(vec![("end", Out::Text("pre-entry")), ("report", report)], &[])?;
+            return Ok(true);
         }
     };
     let (Some(work), Some(construction), Some(input)) =
-        (start.work.clone(), start.construction.clone(), start.input)
+        (&start.work, &start.construction, start.input)
     else {
         unreachable!("a missing limit or an unadmitted handle is a ground")
     };
     let code = Code::new(&start, &choices, input);
-    let selected = options.linked_exact.then(|| start.selected()).flatten();
+    let grant = (work.clone(), construction.clone());
+    let selected = if options.linked_exact { start.selected() } else { None };
     let scheduled = start.interruption.as_ref().map(|interruption| {
         let target = Target { event: interruption.event, visit: interruption.visit.clone() };
         (target, interruption.after)
     });
     let watch = Watch::new(&code, selected, scheduled);
-    let grant = (work.clone(), construction.clone());
     let outcome = Machine::run(&code, watch, grant, options.memory_limit);
 
+    let mut members = Vec::new();
     let (work_left, construction_left) = &outcome.available;
-    let paid = (work.monus(work_left), construction.monus(construction_left));
-    let mut members = vec![(
-        "paid",
-        Out::Object(vec![
-            ("work", Out::Number(paid.0)),
-            ("construction", Out::Number(paid.1)),
-        ]),
-    )];
+    let paid = vec![
+        ("work", Out::Number(work.monus(work_left))),
+        ("construction", Out::Number(construction.monus(construction_left))),
+    ];
+    members.push(("paid", Out::Object(paid)));
     if options.linked_exact {
-        let zero = (Nat::ZERO, Nat::ZERO);
-        let (debit, available) = match &outcome.sample {
-            Some((debit, available)) => (debit, available),
-            None => (&zero, &outcome.available),
-        };
+        let nothing = (Nat::ZERO, Nat::ZERO);
+        let unpaid = (nothing, outcome.available.clone());
+        let (debit, available) = outcome.sample.as_ref().unwrap_or(&unpaid);
         members.push(("selected_debit", pair(debit)));
         members.push(("available", pair(available)));
     }
-    let mut room = options.result_limit;
-    let mut fits = |values: &[Value]| values.iter().all(|v| v.fits(&mut room, &code.tags).is_ok());
+    let complete = add_end(&mut members, &outcome, &start, &code, options.result_limit);
+    if !complete {
+        members.push(("incomplete", Out::Text("this program reached a limit of its own")));
+    }
+    print(members, &code.tags)?;
+    Ok(complete)
+}
+
+/// Adds how the run ended and what belongs to that end. Says whether everything is there.
+fn add_end<'a>(
+    members: &mut Members<'a>,
+    outcome: &'a Outcome,
+    start: &'a Start,
+    code: &'a Code,
+    result_limit: u64,
+) -> bool {
+    let mut room = result_limit;
+    let mut fits = |value: &Value| value.fits(&mut room, &code.tags).is_ok();
     let mut complete = true;
     let end = match &outcome.end {
         End::Returned(value) => {
-            complete = fits(std::slice::from_ref(value));
+            complete = fits(value);
             if complete {
                 members.push(("result", Out::Content(value)));
             }
             "returned"
         }
         End::Failed { definition, arguments } => {
-            complete = fits(arguments);
+            complete = arguments.iter().all(fits);
             if complete {
-                let payload = Out::Object(vec![
+                let payload = vec![
                     ("definition", Out::Text(start.definitions[*definition as usize].name)),
                     ("arguments", Out::List(arguments.iter().map(Out::Content).collect())),
-                ]);
-                let failure = vec![("held", Out::List(vec![])), ("payload", payload)];
+                ];
+                let failure = vec![("held", Out::List(vec![])), ("payload", Out::Object(payload))];
                 members.push(("failure", Out::Object(failure)));
             }
             "failed"
@@ -183,21 +204,15 @@ fn evaluate(bytes: &[u8], options: &Options) -> Result<(bool, Vec<u8>), Refusal>
             "memory-limit"
         }
     };
-    if !complete {
-        members.push(("incomplete", Out::Text(INCOMPLETE)));
-    }
     members.push(("end", Out::Text(end)));
-    Ok((complete, line(members, &code.tags)))
+    complete
 }
 
-const INCOMPLETE: &str = "a limit of this program was reached, see the options";
-
-fn line(members: Vec<(&'static str, Out)>, tags: &[Tag]) -> Vec<u8> {
-    let mut line = Vec::new();
-    let written = Out::Object(members).write(&mut line, tags);
-    written.expect("writing to memory does not fail");
-    line.push(b'\n');
-    line
+fn print(members: Members, tags: &[Tag]) -> io::Result<()> {
+    let mut out = BufWriter::new(io::stdout().lock());
+    Out::Object(members).write(&mut out, tags)?;
+    out.write_all(b"\n")?;
+    out.flush()
 }
 
 fn pair((work, construction): &Pair) -> Out<'static> {
