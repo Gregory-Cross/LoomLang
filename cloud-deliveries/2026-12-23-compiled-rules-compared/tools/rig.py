@@ -16,7 +16,7 @@ EVALUATOR = os.environ.get("LOOM_EVALUATOR", str(WORK / "ev/evaluator"))
 sys.path.insert(0, str(M2 / "machine"))
 import a1_bundle, a1_emit  # noqa: E402
 sys.setrecursionlimit(100000)
-CC = ["gcc", "-std=c11", "-O1", "-fno-inline", "-fno-lto", "-Wall", "-Wextra"]
+CC = ["gcc", "-std=c11", os.environ.get("LOOM_O", "-O1"), "-fno-inline", "-fno-lto", "-Wall", "-Wextra"]
 FRAMES = "the image stops at its limit of frames"
 MODES, OBSERVERS = ("production", "development"), ("ordinary", "linked-exact")
 
