@@ -171,10 +171,11 @@ impl<'a, 't> Run<'a, 't> {
                 self.add_or_sub(&frame, *primitive)
             }
             Form::Primitive(Primitive::Compare, _) => self.compare(&frame),
+            Form::Primitive(Primitive::Get, _) => self.get(&frame),
             Form::Length(_) => self.length(&frame),
-            _ => {
+            Form::Let { .. } | Form::Analysis { .. } => {
                 let (definition, occurrence) = self.start.names(frame.site);
-                return missing(format!("the event of the site {definition}.{occurrence}"));
+                return missing(format!("a line for the site {definition}.{occurrence}"));
             }
         };
         let paid = self.pay(&frame, event)?;

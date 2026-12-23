@@ -2,7 +2,7 @@
 
 use super::{position, Frame, Run};
 use crate::document::{Content, Form, Primitive};
-use crate::nat::Nat;
+use crate::nat::{bits, Nat};
 use crate::output::{list, Members, Out};
 use crate::prices;
 use crate::record::ledger::{number, Check, Event};
@@ -148,6 +148,57 @@ impl<'t> Run<'_, 't> {
         stage.extend([("arity", Out::Number(arity.into())), ("width", number(price.1))]);
         let check = Check::Pair;
         (Event { price, check, source, quote, stage, ..Event::default() }, value)
+    }
+
+    pub(super) fn get(&self, frame: &Frame) -> (Event<'t>, usize) {
+        let [subject, index] = [0, 1].map(|i| frame.completed[i].value);
+        let [left, right] = [subject, index].map(|value| self.values.contribution(value));
+        let mut event = Event {
+            price: (prices::wrong_kind(left, right), 0),
+            source: vec![("operands", self.completed(frame))],
+            quote: vec![("operand_headers", self.operand_headers(frame))],
+            ..Event::default()
+        };
+        let mut route = "wrong-kind";
+        if let (Content::Tuple(fields), Content::Natural(i)) =
+            (self.values.content(subject), self.values.content(index))
+        {
+            let arity = fields.len();
+            // A wider index is outside in any case, so it is not read.
+            let read = arity > 0 && i.bits() <= bits(arity as u64);
+            let access = vec![
+                ("access", Out::Text("index-value")),
+                ("phase", Out::Text("PositionCheck")),
+                position(1),
+                ("reference", self.values.name(index)),
+                ("value", Out::Number(i.clone())),
+            ];
+            let field = i.as_u64().and_then(|i| fields.get(i as usize));
+            event.position_check = Some(vec![
+                ("arity", Out::Number(arity.into())),
+                ("tuple", self.values.name(subject)),
+                ("index", self.values.name(index)),
+                ("in_range", Out::Truth(field.is_some())),
+                ("accesses", Out::List(if read { vec![Out::Object(access)] } else { vec![] })),
+            ]);
+            if let Some(&field) = field {
+                event.price = (prices::get_inside(right), 0);
+                let access = Out::Object(vec![
+                    ("access", Out::Text("field-slot")),
+                    ("phase", Out::Text("Stage")),
+                    position(0),
+                    ("index", Out::Number(i.clone())),
+                    ("reference", self.values.name(subject)),
+                    ("obtained_reference", self.values.name(field)),
+                ]);
+                event.stage = self.result("in-range", "field-slot", field, vec![access]);
+                return (event, field);
+            }
+            route = "out-of-range";
+        }
+        let value;
+        (value, event.stage) = self.no_result(route);
+        (event, value)
     }
 
     /// The Stage of a length or a get: its route, where its result comes from, and the reads.

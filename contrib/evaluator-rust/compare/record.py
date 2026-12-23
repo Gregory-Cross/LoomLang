@@ -3,9 +3,9 @@
     LOOM_REFERENCE=PATH python3 -B record.py [PROGRAMS]
 
 A record is covered when it is the report of a start that is not entered, or when it has only paid
-events of the kinds in WRITTEN and then a result. The evaluator has to give a covered record byte
-for byte, under both observers. For a run with any other record it has to print nothing, give a
-reason and end with exit code 3.
+events and then a result. The evaluator has to give a covered record byte for byte, under both
+observers. For a run with any other record it has to print nothing, give a reason and end with exit
+code 3.
 
 The documents are those of compiler/m2/editions/E3/tests, whose right records are stored there, the
 start documents that the repository keeps elsewhere, and that many random programs for each profile,
@@ -38,7 +38,6 @@ from random_programs import make
 from starts import elsewhere
 
 TESTS = EDITION / "tests"
-WRITTEN = ("entry", "local", "literal", "call", "tuple", "case", "add", "sub", "compare", "length")
 OBSERVERS = ("ordinary", "linked-exact")
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
@@ -99,6 +98,12 @@ BUGS = [
      "Content::Tuple(fields) if is_length", "Content::Tuple(fields) if is_length || true"),
     ("record/run/primitives.rs", "the length of a tuple tests its work alone",
      "let check = Check::Pair;", "let check = Check::Work;"),
+    ("record/run/primitives.rs", "an index is read whatever its width is",
+     "arity > 0 && i.bits() <= bits(arity as u64)", "arity > 0"),
+    ("record/run/primitives.rs", "an index is read in an empty tuple too",
+     "arity > 0 && i.bits() <= bits(arity as u64)", "i.bits() <= bits(arity as u64)"),
+    ("record/run/primitives.rs", "a field gets a name of its own",
+     "return (event, field);", "return (event, self.values.none.max(field));"),
     ("record/ledger.rs", "the hold of the work already holds the construction",
      "let unreserved = pair(&(self.available.0.clone(), before.1.clone()));",
      "let unreserved = pair(&self.available);"),
@@ -146,7 +151,7 @@ def covered(record):
         if line["kind"] == "private-structure":
             return False
         if line["kind"] == "private-event":
-            if line["event"] not in WRITTEN or [*line["terminal"]] != ["commit"]:
+            if [*line["terminal"]] != ["commit"]:
                 return False
         if line["kind"] == "public-projection" and "result" not in line["projection"]:
             return False
@@ -215,10 +220,10 @@ def shorten(start, r):
 
 
 class Plain(Generator):
-    """Makes programs without let, analysis and rules, and without the events still to come. Then a
-    recursion has no end, so there is none."""
+    """Makes programs without let, analysis and rules. Then a recursion has no end, so there is
+    none."""
 
-    without = ("let", "get")
+    without = ("let",)
     recursive = False
 
     def __init__(self, seed, profile):

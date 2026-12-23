@@ -52,6 +52,8 @@ pub struct Event<'a> {
     pub quote: Members<'a>,
     /// The digits read to measure the construction, if the quote does not know it.
     pub size_reads: Option<Out<'a>>,
+    /// The test of an index, for a get of a tuple by a natural.
+    pub position_check: Option<Members<'a>>,
     /// What its Stage has, and so its publication.
     pub stage: Members<'a>,
     /// The member `primitive` of its line.
@@ -73,6 +75,7 @@ impl Default for Event<'_> {
             source: vec![],
             quote: vec![],
             size_reads: None,
+            position_check: None,
             stage: vec![],
             primitive: None,
         }
@@ -190,6 +193,7 @@ impl<'a, 't> Ledger<'a, 't> {
         let mut fragments = vec![fragment("Quote", quote), check];
         fragments.extend(sizing);
         fragments.push(fragment("FullHold", hold));
+        fragments.extend(event.position_check.map(|members| fragment("PositionCheck", members)));
         fragments.push(fragment("Stage", event.stage));
         fragments.push(fragment("Commit", commit));
 
