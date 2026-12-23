@@ -1,0 +1,157 @@
+# Installing the seven operations, final
+
+PROPOSED. Nothing here is installed. It takes the place of the INSTALL.md of `cloud-2026-12-23-gate-for-seven`.
+
+Five patches, five commits, in this order. They are made for main at `1c991f7bdef09df5be6f1f88a443ec2d409f3684` and also go on `8b383d7`, today's main, without an offset.
+
+| Patch | What it brings | Files with their digests before and after |
+|---|---|---|
+| `1-evaluator` | the seven operations in the reference evaluator, its limit of 8,000,000 digits, the pins, the text | [digests/1-evaluator.tsv](digests/1-evaluator.tsv) (6) |
+| `2-compiler` | the seven in compiled programs, reports of a4-pair, the message that names a limit | [digests/2-compiler.tsv](digests/2-compiler.tsv) (21) |
+| `3-tests` | `a4_compared.py`, `a4_ends.py`, `a4_set.py`, the 508 documents in `editions/E4/tests`, `plan_runs.py` | [digests/3-tests.tsv](digests/3-tests.tsv) (17) |
+| `4-gate` | the gate and the comparer | [digests/4-gate.tsv](digests/4-gate.tsv) (12) |
+| `5-depth` | how many calls may be open, computed for each program | [digests/5-depth.tsv](digests/5-depth.tsv) (14) |
+
+- Run every command in the root of the repository, in Git Bash. `P` is a new folder outside the repository.
+- Each block ends with what must be seen. **If anything else is seen, stop** and go to "Back".
+- The blocks marked **both** were run from this page in a fresh clone on Linux. The blocks marked **Windows** are NOT RUN.
+- Hold the build slot and the run slot for every build and test, as always.
+
+**Before you begin.** These are the owner's, and the patches already contain an answer to each: the price R+1 of `and`, `or`, `xor`; the order quotient, remainder, tuple; the 8,000,000 digits; a depth for each program in place of a fixed one (for "at most 1,000" see "Optional"). Another answer changes patches and stored digests, so ask first.
+
+## 0. Fetch and check (both)
+
+```sh
+git status --porcelain                          # nothing
+git fetch origin claude/cloud-2026-12-23-final-tree
+export P="${P:-../loom-seven}" && mkdir -p "$P"
+git archive --format=tar -o "$P/d.tar" FETCH_HEAD cloud-deliveries/2026-12-23-final-tree
+tar -xf "$P/d.tar" -C "$P" --strip-components=2
+(cd "$P/patches" && sha256sum -c SHA256SUMS)    # five times OK
+```
+
+Don't make a patch with `>` in PowerShell: it changes the bytes.
+
+## 1. The evaluator
+
+```sh
+git apply --index "$P/patches/1-evaluator.patch" && echo applied
+git diff --cached --check                       # nothing
+sha256sum reference/ocaml/run.py                # ad719a17050ad38168ad38dab20fe5544468b3ffa3d3ae0a94e192caefbab6cc
+```
+
+**Windows, before the commit.** The digests of the two images in `run.py` are still those of the old evaluator. Set `W` to a new folder and `LOOM_OCAML_TOOLCHAIN` as always.
+
+```windows
+py -3 -B reference/ocaml/run.py build --toolchain "$LOOM_OCAML_TOOLCHAIN" --out "$W/regular"          # exit 1, "built evaluator differs from the regular reference". Expected this once
+py -3 -B reference/ocaml/run.py build --toolchain "$LOOM_OCAML_TOOLCHAIN" --out "$W/probe" --probe    # the same for the probe
+py -3 -B "$P/new_images.py" . "$W/regular" "$W/probe" --write                                         # last line: written
+py -3 -B reference/ocaml/run.py build --toolchain "$LOOM_OCAML_TOOLCHAIN" --out "$W/regular2"         # exit 0
+py -3 -B reference/ocaml/run.py build --toolchain "$LOOM_OCAML_TOOLCHAIN" --out "$W/probe2" --probe   # exit 0
+for s in $(py -3 -B -c "import sys; sys.path.insert(0,'reference/ocaml'); import run; print(*run.SUITES)" | tr -d '\r'); do for k in regular2 probe2; do
+  py -3 -B reference/ocaml/run.py run --build "$W/$k" --out "$W/$k-$s" --suite $s || echo "STOP $k $s"; done; done    # 26 runs, no STOP
+R=$(sha256sum "$W/regular2/evaluator.exe" | cut -d' ' -f1); Q=$(sha256sum "$W/probe2/evaluator.exe" | cut -d' ' -f1); T=compiler/m2/editions/E3/tests/run.py
+py -3 -I -B $T evaluator "$W/regular2/evaluator.exe" $R              # PASS
+py -3 -I -B $T evaluator "$W/regular2/evaluator.exe" $R renamed      # PASS, renamed
+py -3 -I -B $T evaluator "$W/probe2/evaluator.exe" $Q --probe        # PASS, probe
+py -3 -I -B $T evaluator "$W/probe2/evaluator.exe" $Q --probe renamed   # PASS, probe, renamed
+py -3 -B compiler/check_pins.py                                      # exit 0
+git add reference/ocaml/run.py compiler/m2/development/stream_reference.py
+```
+
+The four PASS lines are step 7 of the freeze of edition 3. If one is missing, this evaluator doesn't go in.
+
+The source gate, against the probe build of main: exit 0 and no row in scope. The rows that it carries as an open item grow. Without the last changes the growth was 561; the new number is NOT RUN, and the owner accepts it or not.
+
+```sh
+git commit -q -m "Teach the reference evaluator seven operations of profile a4-pair" && echo committed
+```
+
+## 2. The compiler
+
+```sh
+git apply --index "$P/patches/2-compiler.patch" && echo applied
+git diff --cached --check                       # nothing
+python3 -B compiler/m2/development/choice_shapes.py | tail -1        # ends with: pass
+git commit -q -m "Let compiled programs of a4-pair do the seven operations" && echo committed
+```
+
+## 3. The tests
+
+```sh
+git apply --index "$P/patches/3-tests.patch" && echo applied
+git diff --cached --check                       # nothing
+(cd compiler/m2/editions/E4/tests && sha256sum -c SHA256SUMS)        # six times OK
+python3 -B compiler/m2/development/plan_runs.py trees | tail -1      # plan runs: pass
+git commit -q -m "Keep tests of the seven operations" && echo committed
+```
+
+## 4. The gate and the comparer
+
+```sh
+git apply --index "$P/patches/4-gate.patch" && echo applied
+git diff --cached --check                       # nothing
+python3 -B compiler/m2/development/stream_compare_test.py 2>&1 | tail -3        # Ran 6 tests, OK
+for t in p2_e4 p2_gate p2_receive p2_receive_e3 p2_runs p2_verify; do python3 -B compiler/m2/integration/${t}_test.py 2>&1 | tail -1; done    # six times OK; p2_runs says (skipped=2)
+git commit -q -m "Teach the comparer and the gate profile a4-pair" && echo committed
+```
+
+## 5. The depth
+
+```sh
+git apply --index "$P/patches/5-depth.patch" && echo applied
+git diff --cached --check                       # nothing
+python3 -B compiler/m2/development/stream_compare_test.py 2>&1 | tail -3        # Ran 8 tests, OK
+git commit -q -m "Compute the depth of a compiled program from its frames" && echo committed
+git diff --stat HEAD~5 -- compiler/m2/editions/E1 compiler/m2/editions/E2 compiler/m2/editions/E3     # nothing
+```
+
+On main at 1c991f7 `git rev-parse HEAD^{tree}` is now the name in [digests/TREE.txt](digests/TREE.txt), if step 1 left the old image digests in place (as on Linux).
+
+## 6. What the PC still has to run, before the push
+
+`N` is a new folder. Every line must end with exit 0 unless it says otherwise.
+
+```windows
+D=compiler/m2/development
+py -3 -B compiler/check_pins.py
+py -3 -B compiler/m2/editions/E4/tests/run.py --set large --cmd "$(cygpath -m "$W")/regular2/evaluator.exe {key} {observer} program-stdin {bytes}"     # Every run is a match
+py -3 -B $D/a4_compared.py "$N/compared"        # "failed": []
+py -3 -B $D/a4_ends.py "$N/ends"                # 12 starts, 51 runs, "failed": []
+py -3 -B $D/a4_set.py "$N/set"                  # match 1716, only reported 76, refused 216, no image 12, incomplete 12, "failed": []
+py -3 -B $D/a1_deep.py "$N/deep"                # "failed": []
+py -3 -B $D/a1_frames.py "$N/frames"            # "failed": []
+for t in a1_offer a1_rules a1_jumps a1_case a1_order a1_form a1_kinds a1_log a1_analysis a1_compared e3_offer e3_shared e3_stops runtime_finds profile_names; do py -3 -B $D/$t.py "$N/$t" > "$N/$t.txt" 2>&1; echo "$t exit $?"; done
+```
+
+`a1_offer.py`, `a1_rules.py` and `a1_jumps.py` need the pinned compiler, so nobody has seen them end with these patches. They are the first to look at.
+
+Then, by hand, since each needs a plan of the PC:
+
+| What | Expected |
+|---|---|
+| the two-step build (`a1_bundle.py`, measure, again with `--frame`) of one recursive start of edition 3 and one a4-pair start with a division, both modes, and `check_image.py` | MATCH; the same frames in both builds; `stack.D` in the manifest is above 64 and equal in both modes |
+| that recursive image one call below, at and above its `D`, 20 times each, both observers | exit 0 each time, a stop only above. Under wine 1 of 18 earlier runs showed a page fault that nobody could explain |
+| `stream_compare.py` on the run above `D`, with `--bytes` large enough | incomplete, cause "stack guard" |
+| `stream_compare.py` on one a4-pair division, and on one stop after its commit | agreement; incomplete |
+| one image of each older profile and mode | the same object code as before |
+| `gate_trial.py` | every case as expected |
+
+**What must be made anew:** the two image digests and the digest of `run.py` (step 1, by `new_images.py`); every compiled image and every receipt that binds a runtime source or a file of the gate. Old receipts stay as evidence for the old bytes and are not counted with the new ones.
+
+## Back
+
+- **A step that isn't committed yet:** `git apply --index -R "$P/patches/N-....patch"`. In step 1 after `new_images.py`: first `git checkout HEAD -- reference/ocaml/run.py compiler/m2/development/stream_reference.py`, then `git apply --index -R --exclude=reference/ocaml/run.py --exclude=compiler/m2/development/stream_reference.py "$P/patches/1-evaluator.patch"`. Then `git status --porcelain` prints nothing.
+- **Committed steps:** `git revert --no-edit HEAD`, once for each step, the last one first. After all five the tree is the old one, byte for byte. Step 5 can go alone, then 4, and so on; never an earlier one alone.
+- Images and folders under `W` and `N` can stay. Nothing in the repository points to them, except the two digests that the revert takes back.
+
+## Optional, each only after the owner's yes
+
+On top of step 5; both were applied, and the first passes `a1_frames.py` and `a1_deep.py`.
+
+```optional
+git apply --index "$P/optional/7-one-thousand.patch"          # never more than 1,000 open calls. Two offsets of 4 lines, the context is unique
+git apply --index "$P/optional/optional-three-forms.patch"    # the gate opens planned stops, rules and shared operands
+```
+
+The gate withholds every run of a4-pair until the table of stored starts `E4-A4` is there. That is as intended and no fault of the installation.

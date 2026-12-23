@@ -1,0 +1,91 @@
+diff --git a/compiler/m2/integration/p2_e4_test.py b/compiler/m2/integration/p2_e4_test.py
+index 7206496..bc18221 100644
+--- a/compiler/m2/integration/p2_e4_test.py
++++ b/compiler/m2/integration/p2_e4_test.py
+@@ -107,7 +107,7 @@ class E4Tests(unittest.TestCase):
+                 self.assertEqual((found.version, found.definitions[0][3][0]), ("P2-3", ("a", (op, 1, 2))))
+                 with self.assertRaises(Invalid):
+                     judged(prim(op, E3.P, E3.P), E3.HEAD, "a3b-pair")
+-                self.assertEqual(judged(prim(op, E3.P, b=b"b")), e3.Unsupported(e3.SHARED))
++                self.assertEqual(judged(prim(op, E3.P, b=b"b")), Enter())
+                 # B14: an analysis may be no operand, on either side and at the end of a let.
+                 for sides in ((b"b", b"c"), (b"c", b"b")):
+                     screened = prim(op, E3.P, b'["let","d","e"]', E3.P, b'["case_of","f","a",[[0,"g"]],"h"]', E3.P, b'["local","d.e.b0"]', E3.P, a=sides[0], b=sides[1])
+@@ -116,9 +116,8 @@ class E4Tests(unittest.TestCase):
+             with self.assertRaises(Invalid):
+                 judged(E3.body(b'["prim",%s,["b","c"]]' % word, E3.P, E3.P))
+ 
+-    def test_what_no_image_can_do_is_withheld(self):
+-        answer = self.held("image", e3.Unsupported, head=HEAD.replace(E3.PLAIN, E3.STOP))
+-        self.assertEqual(answer.reason, "not supported yet: scheduled stop")
++    def test_a_scheduled_stop_is_released(self):
++        self.assertEqual(release(**asked(head=HEAD.replace(E3.PLAIN, E3.STOP))).answer, Enter())
+ 
+     def test_the_names_of_e3_mean_the_same(self):
+         """Every hand-made tree of E3, read as E4: the same tree and a record that differs in the version and the profile only."""
+diff --git a/compiler/m2/integration/p2_gate_test.py b/compiler/m2/integration/p2_gate_test.py
+index 2a7a459..6ec0f00 100644
+--- a/compiler/m2/integration/p2_gate_test.py
++++ b/compiler/m2/integration/p2_gate_test.py
+@@ -280,12 +280,12 @@ class P2GateTests(unittest.TestCase):
+         self.assertEqual(release(**dict(start, row=dict(start["row"], only_reports=False))).reason, "the manifest has no export")
+ 
+     def test_what_no_image_can_do_is_withheld_by_its_name(self):
+-        answer = self.held_e3("image", e3.Unsupported, head=E3.HEAD.replace(E3.PLAIN, E3.STOP))
+-        self.assertEqual(answer.reason, "not supported yet: scheduled stop")
++        with patch.object(e3, "judge", return_value=e3.Unsupported("rules")):
++            answer = self.held_e3("image", e3.Unsupported)
++        self.assertEqual(answer.reason, "not supported yet: rules")
+         # It is no fault of the document, and no verdict on it.
+         self.assertFalse(hasattr(answer, "frame"))
+-        with patch.object(e3, "judge", return_value=e3.Unsupported("rules")):
+-            self.assertEqual(self.held_e3("image", e3.Unsupported).reason, "not supported yet: rules")
++        self.assertEqual(release(**asked_e3(head=E3.HEAD.replace(E3.PLAIN, E3.STOP))).answer, Enter())
+ 
+     def test_neither_answer_has_a_truth_value(self):
+         for answer in (release(**asked()), release(**asked(image=b"no"))):
+diff --git a/compiler/m2/integration/p2_receive_e3.py b/compiler/m2/integration/p2_receive_e3.py
+index 4000f2d..f15f068 100644
+--- a/compiler/m2/integration/p2_receive_e3.py
++++ b/compiler/m2/integration/p2_receive_e3.py
+@@ -24,7 +24,8 @@ AFTER = ("before-quote", "hold", "commit")
+ WALK = 100_000  # each of the three limits of E3-d's walk of the roots
+ WORD = str(2**64 - 1)
+ # What an image can't do yet, although the edition has it. A start that needs one of these is not sent.
+-STOP, RULES, SHARED, NUMBER = "scheduled stop", "rules", "shared operand", "a case number beyond a machine word"
++# Scheduled stops, rules and shared operands were such forms until images could do them.
++RULES, NUMBER = "a definition by rules that may not match", "a case number beyond a machine word"
+ _SPOILED = object()  # a name with more than one declaration has no count
+ 
+ 
+@@ -506,13 +507,9 @@ def _screened(definitions, entry):
+ 
+ def _waits(offer, definitions, pool, reached):
+     """What this run would need and no image has yet, or None. The first in this order is said."""
+-    if offer.stop is not None:
+-        return STOP
+-    if any(form == "rules" for _, _, (form, _), _ in definitions):
++    if any(form == "rules" and all(any(pattern[0] == "con" for pattern in head) for head, _ in body) for _, _, (form, body), _ in definitions):
+         return RULES
+     nodes = [node for _, _, _, sites in definitions for _, node in sites]
+-    if any(node[0] in BINARY and node[1] == node[2] for node in nodes):
+-        return SHARED
+     # The image keeps a number of the pool in a word whose largest value means "more", and a written one in a whole word.
+     if (any(node[0] == "case" and _less(WORD, node[2]) for node in nodes)
+             or any(pool[label][0] == "case" and not _less(pool[label][3], WORD) for label in reached)):
+diff --git a/compiler/m2/integration/p2_receive_e3_test.py b/compiler/m2/integration/p2_receive_e3_test.py
+index 4559cf7..3944b2d 100644
+--- a/compiler/m2/integration/p2_receive_e3_test.py
++++ b/compiler/m2/integration/p2_receive_e3_test.py
+@@ -160,8 +160,9 @@ class ReceiveE3Tests(unittest.TestCase):
+         self.assertEqual(answer(), Enter())
+         self.assertEqual(answer(analysis()), Enter())
+         rules = b',"f":{"parameters":["q"],"rules":[{"patterns":[["var","x"]],"body":"r"}],"sites":{"r":["local","f.r0.x"]}}'
+-        for program, head, form in ((PROGRAM, HEAD.replace(PLAIN, STOP), E.STOP), (body(P, more=rules), HEAD, E.RULES),
+-                                    (body(b'["prim","add",["b","b"]]', P), HEAD, E.SHARED),
++        for program, head in ((PROGRAM, HEAD.replace(PLAIN, STOP)), (body(P, more=rules), HEAD), (body(b'["prim","add",["b","b"]]', P), HEAD)):
++            self.assertEqual(answer(program, head=head), Enter())
++        for program, head, form in ((body(P, more=rules.replace(b'["var","x"]', b'["con","a",0,[["var","x"]]]')), HEAD, E.RULES),
+                                     (body(b'["case","w",18446744073709551616,"b"]', P), HEAD, E.NUMBER)):
+             rest = REST.replace(b'["b",1]', b'["w",99999999999999999999]')
+             self.assertEqual(answer(program, rest, head=head), E.Unsupported(form))

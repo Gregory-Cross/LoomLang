@@ -1,0 +1,58 @@
+diff --git a/compiler/m2/development/a1_frames.py b/compiler/m2/development/a1_frames.py
+index 6a07120..365f58c 100644
+--- a/compiler/m2/development/a1_frames.py
++++ b/compiler/m2/development/a1_frames.py
+@@ -143,6 +143,7 @@ def bound(report):
+ def deepest(report):
+     """How many frames edition 3 may open, against `heaviest`, which counts from the root down. The room is 1,044,576 bytes."""
+     room = (1 << 20) - 4000
++    sys.setrecursionlimit(5000)  # heaviest recurses
+     line = lambda n, size: (dict(root=1, **{"f%d" % i: size for i in range(n - 1)}), dict(root=["f0"], **{"f%d" % i: ["f%d" % (i + 1)] if i < n - 2 else [] for i in range(n - 1)}))
+     for name, frames, called, want in (
+             ("a cycle of one", dict(root=576, a=3000), dict(root=["a"], a=["a"]), 349),
+@@ -151,6 +152,9 @@ def deepest(report):
+             ("a cycle of two", dict(root=3000, a=3900, b=2000), dict(root=["a"], a=["b"], b=["a"]), 353),
+             ("a large function on the way to a small cycle", dict(root=3000, a=3900, b=2500), dict(root=["a"], a=["b"], b=["b"]), 417),
+             ("two large functions beside a small cycle", dict(root=576, a=3900, c=3900, b=2590), dict(root=["a", "b"], a=["c"], c=[], b=["b"]), 404),  # the root's sum stands still for one layer
++            ("a small cycle", dict(root=576, a=400), dict(root=["a"], a=["a"]), 1000),
++            ("a cycle that just has all", dict(root=576, a=1045), dict(root=["a"], a=["a"]), 1000),
++            ("a cycle that just hasn't", dict(root=576, a=1046), dict(root=["a"], a=["a"]), 999),
+             ("no calls", dict(root=224), dict(root=[]), 64),
+             ("a cycle that nothing enters", dict(root=224, a=160), dict(root=[], a=["a"]), 64),
+             ("a chain of 64", *line(64, 3000), 64),
+@@ -158,7 +162,7 @@ def deepest(report):
+             ("a chain that doesn't fit", *line(400, 3000), 349)):
+         got = A.deepest(frames, called)
+         fits, over = (heaviest(frames, called, depth=got + k) for k in (0, 1))
+-        report(name, got == want and fits <= room and (over > room or over == fits), observed=[got, fits, over])
++        report(name, got == want and fits <= room and (over > room or over == fits or got == A.MOST), observed=[got, fits, over])
+     deep = next(row["start"] for row in json.loads((HERE / "a1_jumps.json").read_bytes()) if row["name"] == "M1-1")  # calls itself, once in last place and once not
+     frames = dict(root=576, definition_0=3000)
+     plain = dict(deep, program=json.loads(MIXED)["program"], selection=["d0", "entry", 1], context=dict(deep["context"], descriptors=dict(deep["context"]["descriptors"], profile="a3a-pair")))
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index ca744d6..9fca6ff 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -113,8 +113,12 @@ def call_sites(raw):
+             calls=sorted([i,"definition_"+str(nodes[i].callee)] for i in d.sites if nodes[i].op=="call" and i not in again))
+     return {name:rows["definition_0" if name=="root" else name] for name in generated(raw)}
+ 
++# No image of edition 3 opens more frames, so programs whose frames are small stop at one place whatever compiler made them. The deepest
++# example known needs 998. A choice, so provisional.
++MOST=1000
++
+ def deepest(frames,called):
+-    """How many frames may be open at once: as many as always fit, whichever functions they are of, and DEPTH at least.
++    """How many frames may be open at once: as many as always fit, whichever functions they are of, but DEPTH at least and MOST at most.
+ 
+     The room is the reserve without the margin and without the largest fill, so both modes get one number. A program
+     whose calls form no cycle can have a longest chain. If that fits, no more than its length is ever asked for.
+@@ -130,7 +134,7 @@ def deepest(frames,called):
+     depth=1
+     while True:
+         longer={f:frames[f]+max((total[g] for g in called[f]),default=0) for f in met}
+-        if longer==total or longer["root"]>room:
++        if longer==total or longer["root"]>room or depth==MOST:
+             return max(depth,DEPTH)
+         total=longer
+         depth+=1
