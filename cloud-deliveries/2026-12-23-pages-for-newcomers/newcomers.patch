@@ -202,7 +202,7 @@ index ca77a2d..8d6b32f 100644
  6. **`compiler/README.md` is out of date.** It still describes only the bootstrap.
 diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
 new file mode 100644
-index 0000000..21e7a0a
+index 0000000..cacfc50
 --- /dev/null
 +++ b/docs/start/MESSAGES.md
 @@ -0,0 +1,71 @@
@@ -247,7 +247,7 @@ index 0000000..21e7a0a
 +| `expected a string at …` | A name in double quotes belongs here. An expression names a pool entry, never a number. |
 +| `expected 3 elements, found 4 at …` | The list has too many or too few entries. The two parts of a `prim` are one list: `["prim", "add", ["a", "b"]]`. |
 +| `unknown pool entry form at …` | A pool entry is a number, or a list that begins with `"tuple"` or `"case"`. |
-+| `two pool references hold one natural …` | Two pool entries have the same value. Remove one and use the other name. |
++| `two pool references hold one natural: …`, `… hold one value: …` | Two pool entries have the same value. Remove one and use the other name. |
 +| `admission to an unknown pool reference … at …` | The input isn't in the pool. Correct the name or add the entry. |
 +| `literal outside the pool at …` | The same, for a `literal`. |
 +
@@ -265,7 +265,7 @@ index 0000000..21e7a0a
 +| `analysis as a live primitive operand at …` | A `case_of` can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that. |
 +| `unreachable site in main at …` | No expression uses this site. Remove it or use it. |
 +| `definition main has either a root site or a list of rules at …` | It has none of the two, or both. Keep one. |
-+| `the start has 2 pre-entry faults …` | Several things from the next table are wrong, and the message doesn't name them. Look first for a choice that is missing or misspelt in `declarations`. |
++| `the start has 2 pre-entry faults; …` | Several things from the next table are wrong, and the message doesn't name them. Look first for a choice that is missing or misspelt in `declarations`. |
 +
 +## Refused before the run
 +
@@ -429,7 +429,7 @@ index 0000000..5a823ff
 +Next: [write a program of your own](WRITE.md).
 diff --git a/docs/start/SHEET.md b/docs/start/SHEET.md
 new file mode 100644
-index 0000000..6f63de4
+index 0000000..d633de6
 --- /dev/null
 +++ b/docs/start/SHEET.md
 @@ -0,0 +1,86 @@
@@ -515,13 +515,13 @@ index 0000000..6f63de4
 +| Member | What to write |
 +|---|---|
 +| `batch`, `start` | any two names; together they name the run |
-+| `context` | labels, except two. In `descriptors`, `canonical` is always `K0` and `hash` always `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. |
++| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` is `K0` and `hash` is `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. |
 +| `offered` | the one name that `admissions` defines |
 +| `selection` | a definition, a site and a count: the one step on which the longer report `linked-exact` gives price and balance. The ordinary report ignores it. |
-+| `builtin_pool` | names of pool entries that hold `⟨⟩` and none, or an empty list |
++| `builtin_pool` | an empty list will do |
 diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
 new file mode 100644
-index 0000000..0bc2903
+index 0000000..0b68e03
 --- /dev/null
 +++ b/docs/start/WRITE.md
 @@ -0,0 +1,81 @@
@@ -555,7 +555,7 @@ index 0000000..0bc2903
 +}
 +```
 +
-+Read it from the root: `sum` adds `left` and `right`; `left` is the parameter `x` of `main`; `right` is the pool entry `two`. A number never stands in a site, only its name in the pool.
++Read it from the root: `sum` adds `left` and `right`; `left` is the parameter `x` of `main`; `right` is the pool entry `two`. A value never stands in a site, only its name in the pool.
 +
 +## Change it
 +
@@ -608,10 +608,10 @@ index 0000000..0bc2903
 +If a start is refused, see [what the messages say](MESSAGES.md). To see each step that was paid, [read the record](RECORD.md). All forms and prices are on the [sheet](SHEET.md).
 diff --git a/docs/start/first.json b/docs/start/first.json
 new file mode 100644
-index 0000000..9336604
+index 0000000..fe77c03
 --- /dev/null
 +++ b/docs/start/first.json
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,33 @@
 +{
 +  "batch": "mine",
 +  "start": "first",
@@ -622,9 +622,7 @@ index 0000000..9336604
 +  },
 +  "pool": {
 +    "five": 5,
-+    "two": 2,
-+    "empty": ["tuple", []],
-+    "none": ["case", "option", 2, 0, "empty"]
++    "two": 2
 +  },
 +  "admissions": {"input": "five"},
 +  "offered": ["input"],
@@ -645,7 +643,7 @@ index 0000000..9336604
 +    }
 +  },
 +  "selection": ["main", "sum", 1],
-+  "builtin_pool": ["empty", "none"]
++  "builtin_pool": []
 +}
 diff --git a/docs/start/no-solution.json b/docs/start/no-solution.json
 new file mode 100644
@@ -1255,10 +1253,10 @@ index 0000000..af15338
 +print("\n".join(wrong) if wrong else "The sums agree."); sys.exit(1 if wrong else 0)
 diff --git a/docs/start/times.json b/docs/start/times.json
 new file mode 100644
-index 0000000..1627edc
+index 0000000..2fa3854
 --- /dev/null
 +++ b/docs/start/times.json
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,53 @@
 +{
 +  "batch": "mine",
 +  "start": "times",
@@ -1271,9 +1269,7 @@ index 0000000..1627edc
 +    "six": 6,
 +    "seven": 7,
 +    "one": 1,
-+    "zero": 0,
-+    "empty": ["tuple", []],
-+    "none": ["case", "option", 2, 0, "empty"]
++    "zero": 0
 +  },
 +  "admissions": {"input": "six"},
 +  "offered": ["input"],
@@ -1312,7 +1308,7 @@ index 0000000..1627edc
 +    }
 +  },
 +  "selection": ["main", "product", 1],
-+  "builtin_pool": ["empty", "none"]
++  "builtin_pool": []
 +}
 diff --git a/reference/ocaml/README.md b/reference/ocaml/README.md
 index 17635cd..c70dc19 100644
