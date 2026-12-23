@@ -147,6 +147,7 @@ class Machine:
         v = make()
         ev["formed"] = list(range(before + 1, m.count + 1))
         ev["left"] = [m.W, m.C]
+        if v is not None: ev["is"] = [v.formed, [q.formed for q in v.slots] if g else None]    # added after the freeze: for the names in slots
         if at == "commit": out(["stop", at])
         m.events.append(ev)
         return v
