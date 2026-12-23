@@ -1,0 +1,20 @@
+--- mutation/program.ml
++++ boundary/program.ml
+@@ -5452,7 +5452,7 @@
+          let measured = obj (("arity",i arity) :: header) in
+          perform [] q true [measured] (fun _ _ _ ->
+            (* Before E3 a hit still consumes both components of the full price. *)
+-           let value = Core.value (string_of_int arity) in
++           let value = Core.value (string_of_int (if Fault.which=77 && arity=8 then 7 else arity)) in
+            let key = Core.id value in
+            let hit, reference = match if mixed then None else Hashtbl.find_opt numbers.by_content key with
+              | Some r -> true, r
+@@ -6347,7 +6347,7 @@
+       | [] ->
+          let completed = List.rev reversed and j = position - 1 in
+          let q =
+-           if kind = "tuple" then (let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (if Fault.which = 29 then j else j + 1))) in
++           if kind = "tuple" then (let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (if Fault.which = 29 || (Fault.which=78 && j=8) then j else j + 1))) in
+                                    let _loom_ord5_286342_1 = (Nat.of_int (j + 1)) in
+                                    (_loom_ord5_286342_0), (_loom_ord5_286342_1))
+            else Nat.add total (Nat.of_int 2), Nat.of_int 2

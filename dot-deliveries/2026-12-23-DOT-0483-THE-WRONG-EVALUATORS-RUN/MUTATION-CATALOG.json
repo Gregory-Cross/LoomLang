@@ -1,0 +1,742 @@
+[
+  {
+    "id": 1,
+    "kind": "semantic",
+    "rule": "Add uses bitwise OR for paired input column (value alternative to M01)",
+    "old": "let cell = left + right + !carry in",
+    "new": "let cell = if Fault.which = 1 then (left lor right) + !carry else left + right + !carry in"
+  },
+  {
+    "id": 2,
+    "kind": "semantic",
+    "rule": "Sub forgets borrow (value alternative to M02)",
+    "old": "borrow := if (((cell) < (0))) then 1 else 0;",
+    "new": "borrow := if Fault.which = 2 then 0 else if (((cell) < (0))) then 1 else 0;"
+  },
+  {
+    "id": 3,
+    "kind": "record-evidence replacement",
+    "rule": "order tag displays less",
+    "predicate": [
+      "kind",
+      "case"
+    ],
+    "field": "alternative",
+    "change": "zero"
+  },
+  {
+    "id": 4,
+    "kind": "record-evidence replacement",
+    "rule": "width compare witness ordinal zero",
+    "predicate": [
+      "method",
+      "width"
+    ],
+    "field": "ordinal",
+    "change": "zero"
+  },
+  {
+    "id": 5,
+    "kind": "record-evidence replacement",
+    "rule": "slot index displayed one too high",
+    "predicate": [
+      "access",
+      "construction-slot"
+    ],
+    "field": "position",
+    "change": "inc"
+  },
+  {
+    "id": 6,
+    "kind": "record-evidence replacement",
+    "rule": "outside range evidence falsely in range",
+    "predicate": [
+      "phase",
+      "PositionCheck"
+    ],
+    "field": "in_range",
+    "change": "true"
+  },
+  {
+    "id": 7,
+    "kind": "record-evidence replacement",
+    "rule": "length reports wrong arity",
+    "predicate": [
+      "route",
+      "tuple"
+    ],
+    "field": "arity",
+    "change": "inc"
+  },
+  {
+    "id": 8,
+    "kind": "record-evidence replacement",
+    "rule": "wrong-kind result origin missing",
+    "predicate": [
+      "route",
+      "wrong-kind"
+    ],
+    "field": "result_source",
+    "change": "null"
+  },
+  {
+    "id": 9,
+    "kind": "record-evidence replacement",
+    "rule": "sub event debit evidence zero",
+    "predicate": [
+      "event",
+      "sub"
+    ],
+    "field": "event_debit",
+    "change": "zero_pair"
+  },
+  {
+    "id": 10,
+    "kind": "record-evidence replacement",
+    "rule": "compare event debit evidence zero",
+    "predicate": [
+      "event",
+      "compare"
+    ],
+    "field": "event_debit",
+    "change": "zero_pair"
+  },
+  {
+    "id": 11,
+    "kind": "record-evidence replacement",
+    "rule": "get event debit evidence zero",
+    "predicate": [
+      "event",
+      "get"
+    ],
+    "field": "event_debit",
+    "change": "zero_pair"
+  },
+  {
+    "id": 12,
+    "kind": "record-evidence replacement",
+    "rule": "length event debit evidence zero",
+    "predicate": [
+      "event",
+      "length"
+    ],
+    "field": "event_debit",
+    "change": "zero_pair"
+  },
+  {
+    "id": 13,
+    "kind": "record-evidence replacement",
+    "rule": "tuple slot order reversed",
+    "predicate": [
+      "kind",
+      "tuple"
+    ],
+    "field": "slots",
+    "change": "reverse"
+  },
+  {
+    "id": 14,
+    "kind": "record-evidence replacement",
+    "rule": "case omits its single slot",
+    "predicate": [
+      "kind",
+      "case"
+    ],
+    "field": "slots",
+    "change": "empty"
+  },
+  {
+    "id": 15,
+    "kind": "record-evidence replacement",
+    "rule": "let binding prefix off by one",
+    "predicate": [
+      "transition",
+      "let-extension"
+    ],
+    "field": "bound_at_prefix",
+    "change": "inc"
+  },
+  {
+    "id": 16,
+    "kind": "record-evidence replacement",
+    "rule": "ordered primitive origin omitted",
+    "predicate": [
+      "event",
+      "sub"
+    ],
+    "field": "source",
+    "change": "remove"
+  },
+  {
+    "id": 17,
+    "kind": "record-evidence replacement",
+    "rule": "literal occurrence visits zero",
+    "predicate": [
+      "event",
+      "literal"
+    ],
+    "field": "visit",
+    "change": "zero"
+  },
+  {
+    "id": 18,
+    "kind": "record-evidence replacement",
+    "rule": "pending call evidence omitted",
+    "predicate": [
+      "event",
+      "call"
+    ],
+    "field": "pending_arguments",
+    "change": "empty"
+  },
+  {
+    "id": 19,
+    "kind": "semantic",
+    "rule": "literal read price zero",
+    "old": "~q:one ~quote:[] ~pair_check:false\n        ~stage:(fun _ ->",
+    "new": "~q:(if Fault.which = 19 && kind = \"literal\" then zero else if Fault.which = 20 && kind = \"local\" then zero else one) ~quote:[] ~pair_check:false\n        ~stage:(fun _ ->"
+  },
+  {
+    "id": 20,
+    "kind": "semantic",
+    "rule": "local read price zero"
+  },
+  {
+    "id": 21,
+    "kind": "record-evidence replacement",
+    "rule": "call quote evidence zero",
+    "predicate": [
+      "event",
+      "call"
+    ],
+    "field": "requested",
+    "change": "zero_pair"
+  },
+  {
+    "id": 22,
+    "kind": "record-evidence replacement",
+    "rule": "call debit evidence zero",
+    "predicate": [
+      "event",
+      "call"
+    ],
+    "field": "event_debit",
+    "change": "zero_pair"
+  },
+  {
+    "id": 23,
+    "kind": "record-evidence replacement",
+    "rule": "entry debit evidence zero",
+    "predicate": [
+      "event",
+      "entry"
+    ],
+    "field": "event_debit",
+    "change": "zero_pair"
+  },
+  {
+    "id": 24,
+    "kind": "record-evidence replacement",
+    "rule": "add quote reports zero",
+    "predicate": [
+      "event",
+      "add"
+    ],
+    "field": "requested",
+    "change": "zero_pair"
+  },
+  {
+    "id": 25,
+    "kind": "record-evidence replacement",
+    "rule": "sub quote reports zero",
+    "predicate": [
+      "event",
+      "sub"
+    ],
+    "field": "requested",
+    "change": "zero_pair"
+  },
+  {
+    "id": 26,
+    "kind": "semantic",
+    "rule": "arithmetic overhead 3p not 4p (M26 alternative)",
+    "old": "let t = B8.scale 4 p in\n    { m; p; t; work",
+    "new": "let t = B8.scale (if Fault.which = 26 then 3 else 4) p in\n    { m; p; t; work"
+  },
+  {
+    "id": 27,
+    "kind": "record-evidence replacement",
+    "rule": "compare quote reports zero",
+    "predicate": [
+      "event",
+      "compare"
+    ],
+    "field": "requested",
+    "change": "zero_pair"
+  },
+  {
+    "id": 28,
+    "kind": "record-evidence replacement",
+    "rule": "quote operands reversed",
+    "predicate": [
+      "phase",
+      "Quote"
+    ],
+    "field": "operand_headers",
+    "change": "reverse"
+  },
+  {
+    "id": 29,
+    "kind": "semantic",
+    "rule": "tuple work omits new header (M29 alternative)",
+    "old": "(Nat.add total (Nat.of_int (j + 1)))",
+    "new": "(Nat.add total (Nat.of_int (if Fault.which = 29 then j else j + 1)))"
+  },
+  {
+    "id": 30,
+    "kind": "record-evidence replacement",
+    "rule": "operand contribution evidence off by one",
+    "predicate": [
+      "access",
+      "operand-header"
+    ],
+    "field": "contribution",
+    "change": "inc"
+  },
+  {
+    "id": 31,
+    "kind": "record-evidence replacement",
+    "rule": "length debit omitted",
+    "predicate": [
+      "event",
+      "length"
+    ],
+    "field": "event_debit",
+    "change": "remove"
+  },
+  {
+    "id": 32,
+    "kind": "record-evidence replacement",
+    "rule": "fresh Stage reference lost",
+    "predicate": [
+      "phase",
+      "Stage"
+    ],
+    "field": "reference",
+    "change": "null"
+  },
+  {
+    "id": 33,
+    "kind": "record-evidence replacement",
+    "rule": "construction short reports zero deficit",
+    "predicate": [
+      "phase",
+      "ConstructionCheck"
+    ],
+    "field": "deficit",
+    "change": "zero"
+  },
+  {
+    "id": 34,
+    "kind": "record-evidence replacement",
+    "rule": "get result reference lost",
+    "predicate": [
+      "route",
+      "in-range"
+    ],
+    "field": "reference",
+    "change": "null"
+  },
+  {
+    "id": 35,
+    "kind": "record-evidence replacement",
+    "rule": "seeded zero omitted",
+    "predicate": [
+      null,
+      null
+    ],
+    "field": "canonical_zero",
+    "change": "remove"
+  },
+  {
+    "id": 36,
+    "kind": "record-evidence replacement",
+    "rule": "formed evidence zero if numeric",
+    "predicate": [
+      null,
+      null
+    ],
+    "field": "formed",
+    "change": "zero"
+  },
+  {
+    "id": 37,
+    "kind": "record-evidence replacement",
+    "rule": "site visits reset to one",
+    "predicate": [
+      "kind",
+      "private-event"
+    ],
+    "field": "visit",
+    "change": "one"
+  },
+  {
+    "id": 38,
+    "kind": "record-evidence replacement",
+    "rule": "top event activation one",
+    "predicate": [
+      "event",
+      "entry"
+    ],
+    "field": "activation",
+    "change": "one"
+  },
+  {
+    "id": 39,
+    "kind": "record-evidence replacement",
+    "rule": "caller activation wrong",
+    "predicate": [
+      "event",
+      "call"
+    ],
+    "field": "activation",
+    "change": "zero"
+  },
+  {
+    "id": 40,
+    "kind": "record-evidence replacement",
+    "rule": "pair check construction field missing",
+    "predicate": [
+      "phase",
+      "PairCheck"
+    ],
+    "field": "construction_affordable",
+    "change": "remove"
+  },
+  {
+    "id": 41,
+    "kind": "record-evidence replacement",
+    "rule": "work refusal width evidence absent",
+    "predicate": [
+      "phase",
+      "WorkCheck"
+    ],
+    "field": "width_evidence",
+    "change": "remove"
+  },
+  {
+    "id": 42,
+    "kind": "semantic",
+    "rule": "arith work quote off by one (replacement; eager size unsafe due funding guard)",
+    "old": "let work = price.Difference.work in",
+    "new": "let work = if Fault.which = 42 then Nat.add price.Difference.work Nat.one else price.Difference.work in"
+  },
+  {
+    "id": 43,
+    "kind": "record-evidence replacement",
+    "rule": "construction refusal claims affordable",
+    "predicate": [
+      "phase",
+      "ConstructionCheck"
+    ],
+    "field": "affordable",
+    "change": "true"
+  },
+  {
+    "id": 44,
+    "kind": "record-evidence replacement",
+    "rule": "legacy Hold in E3",
+    "predicate": [
+      "phase",
+      "FullHold"
+    ],
+    "field": "phase",
+    "change": "str:Hold"
+  },
+  {
+    "id": 45,
+    "kind": "record-evidence replacement",
+    "rule": "pair check work afford missing",
+    "predicate": [
+      "phase",
+      "PairCheck"
+    ],
+    "field": "work_affordable",
+    "change": "remove"
+  },
+  {
+    "id": 46,
+    "kind": "record-evidence replacement",
+    "rule": "before quote stop phase false",
+    "predicate": [
+      "after",
+      "before-quote"
+    ],
+    "field": "after",
+    "change": "str:hold"
+  },
+  {
+    "id": 47,
+    "kind": "record-evidence replacement",
+    "rule": "hold stop reports postcommit",
+    "predicate": [
+      "after",
+      "hold"
+    ],
+    "field": "scheduled_stage",
+    "change": "str:after_commit"
+  },
+  {
+    "id": 48,
+    "kind": "record-evidence replacement",
+    "rule": "postcommit stop reports no debit",
+    "predicate": [
+      "after",
+      "commit"
+    ],
+    "field": "committed_pair",
+    "change": "zero_pair"
+  },
+  {
+    "id": 49,
+    "kind": "record-evidence replacement",
+    "rule": "projection access evidence absent",
+    "predicate": [
+      "kind",
+      "public-projection"
+    ],
+    "field": "private_projection_accesses",
+    "change": "empty"
+  },
+  {
+    "id": 50,
+    "kind": "record-evidence replacement",
+    "rule": "linked selected debit always zero",
+    "predicate": [
+      null,
+      null
+    ],
+    "field": "selected_debit",
+    "change": "zero_pair"
+  },
+  {
+    "id": 51,
+    "kind": "record-evidence replacement",
+    "rule": "projection slot loses obtained ref",
+    "predicate": [
+      "access",
+      "construction-slot"
+    ],
+    "field": "obtained_reference",
+    "change": "null"
+  },
+  {
+    "id": 52,
+    "kind": "record-evidence replacement",
+    "rule": "matched head evidence lost",
+    "predicate": [
+      "selection",
+      "matched"
+    ],
+    "field": "selected",
+    "change": "remove"
+  },
+  {
+    "id": 53,
+    "kind": "record-evidence replacement",
+    "rule": "unmatched failure evidence lost",
+    "predicate": [
+      "selection",
+      "unmatched"
+    ],
+    "field": "failure",
+    "change": "remove"
+  },
+  {
+    "id": 54,
+    "kind": "record-evidence replacement",
+    "rule": "analysis selection evidence absent",
+    "predicate": [
+      "transition",
+      "analysis-select"
+    ],
+    "field": "selection",
+    "change": "remove"
+  },
+  {
+    "id": 55,
+    "kind": "record-evidence replacement",
+    "rule": "rule head arguments reversed",
+    "predicate": [
+      "transition",
+      "rule-selection"
+    ],
+    "field": "ready_arguments",
+    "change": "reverse"
+  },
+  {
+    "id": 56,
+    "kind": "record-evidence replacement",
+    "rule": "preentry report missing",
+    "predicate": [
+      "kind",
+      "pre-entry"
+    ],
+    "field": "report",
+    "change": "remove"
+  },
+  {
+    "id": 57,
+    "kind": "record-evidence replacement",
+    "rule": "declaration positions shifted",
+    "predicate": [
+      null,
+      null
+    ],
+    "field": "declaration_position",
+    "change": "inc"
+  },
+  {
+    "id": 58,
+    "kind": "record-evidence replacement",
+    "rule": "preentry context missing",
+    "predicate": [
+      "kind",
+      "pre-entry"
+    ],
+    "field": "start_context",
+    "change": "remove"
+  },
+  {
+    "id": 59,
+    "kind": "record-evidence replacement",
+    "rule": "single report erased (refusal field alternative)",
+    "predicate": [
+      "kind",
+      "pre-entry"
+    ],
+    "field": "report",
+    "change": "null"
+  },
+  {
+    "id": 60,
+    "kind": "record-evidence replacement",
+    "rule": "terminal projection missing",
+    "predicate": [
+      "kind",
+      "public-projection"
+    ],
+    "field": "projection",
+    "change": "remove"
+  },
+  {
+    "id": 61,
+    "kind": "record-evidence replacement",
+    "rule": "case contribution evidence +1",
+    "predicate": [
+      "kind",
+      "case"
+    ],
+    "field": "contribution",
+    "change": "inc"
+  },
+  {
+    "id": 62,
+    "kind": "record-evidence replacement",
+    "rule": "local reads share visit one",
+    "predicate": [
+      "event",
+      "local"
+    ],
+    "field": "visit",
+    "change": "one"
+  },
+  {
+    "id": 63,
+    "kind": "record-evidence replacement",
+    "rule": "quote request zero",
+    "predicate": [
+      "phase",
+      "Quote"
+    ],
+    "field": "requested",
+    "change": "zero_pair"
+  },
+  {
+    "id": 64,
+    "kind": "record-evidence replacement",
+    "rule": "construction affordability always false",
+    "predicate": [
+      "phase",
+      "PairCheck"
+    ],
+    "field": "construction_affordable",
+    "change": "false"
+  },
+  {
+    "id": 65,
+    "kind": "record-evidence replacement",
+    "rule": "Stage loses formation identity",
+    "predicate": [
+      "phase",
+      "Stage"
+    ],
+    "field": "reference",
+    "change": "remove"
+  },
+  {
+    "id": 66,
+    "kind": "record-evidence replacement",
+    "rule": "rule binding loses argument producer",
+    "predicate": [
+      null,
+      null
+    ],
+    "field": "argument_paid_event",
+    "change": "remove"
+  },
+  {
+    "id": 67,
+    "kind": "record-evidence replacement",
+    "rule": "analysis visits reset",
+    "predicate": [
+      "transition",
+      "analysis-enter"
+    ],
+    "field": "visit",
+    "change": "one"
+  },
+  {
+    "id": 68,
+    "kind": "record-evidence replacement",
+    "rule": "analysis supplier origin lost",
+    "predicate": [
+      "transition",
+      "analysis-select"
+    ],
+    "field": "subject_origin",
+    "change": "remove"
+  },
+  {
+    "id": 69,
+    "kind": "record-evidence replacement",
+    "rule": "first selected rule evidence null",
+    "predicate": [
+      "transition",
+      "rule-selection"
+    ],
+    "field": "selected",
+    "change": "null"
+  },
+  {
+    "id": 70,
+    "kind": "record-evidence replacement",
+    "rule": "postcommit outstanding always zero (invariant no-op control)",
+    "predicate": [
+      "after",
+      "commit"
+    ],
+    "field": "outstanding_at_stop",
+    "change": "zero_pair"
+  }
+]

@@ -1,0 +1,74 @@
+--- staged/program.ml
++++ mutation/program.ml
+@@ -79,7 +79,7 @@
+ exception Storage of string
+ let serialize buffer record =
+   Buffer.clear buffer;
+-  Json.add_to_buffer buffer record;
++  Json.add_to_buffer buffer (Fault.apply record);
+   Buffer.add_char buffer '\n';
+   Buffer.contents buffer
+ let deliver chan bytes =
+@@ -89,7 +89,7 @@
+ let sending_strictly () = !strict_output
+ let emit out record =
+   let b = Buffer.create 2048 in
+-  Json.add_to_buffer b record;
++  Json.add_to_buffer b (Fault.apply record);
+   Buffer.add_char b '\n';
+   if !strict_output then deliver out (Buffer.contents b) else output_string out (Buffer.contents b)
+ 
+@@ -3318,7 +3318,7 @@
+   let price a b reservation =
+     let m = max a b in
+     let p = Nat.bits (Nat.of_int (2 * (a + b + 2))) in
+-    let t = B8.scale 4 p in
++    let t = B8.scale (if Fault.which = 26 then 3 else 4) p in
+     { m; p; t; work = Nat.add (Nat.of_int (a + b + reservation + 2 * (m + 1))) t }
+ 
+   (* The widths the result can have, from the two operand widths alone. *)
+@@ -3340,7 +3340,7 @@
+       let left = if (((index) < (a))) then read 1 index else 0 in
+       let right = if (((index) < (b))) then read 2 index else 0 in
+       let cell = left - right - !borrow in
+-      borrow := if (((cell) < (0))) then 1 else 0;
++      borrow := if Fault.which = 2 then 0 else if (((cell) < (0))) then 1 else 0;
+       let digit = cell land 1 in
+       keep index digit;
+       if (((digit) = (1))) then highest := index;
+@@ -3358,7 +3358,7 @@
+     for index = 0 to m - 1 do
+       let left = if (((index) < (a))) then read 1 index else 0 in
+       let right = if (((index) < (b))) then read 2 index else 0 in
+-      let cell = left + right + !carry in
++      let cell = if Fault.which = 1 then (left lor right) + !carry else left + right + !carry in
+       carry := cell lsr 1;
+       keep index (cell land 1)
+     done;
+@@ -4720,7 +4720,7 @@
+     let paid, () =
+       event ~definition:env.d.name ~occurrence ~kind ~activation:(Some env.activation) ~source
+         ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
+-        ~q:one ~quote:[] ~pair_check:false
++        ~q:(if Fault.which = 19 && kind = "literal" then zero else if Fault.which = 20 && kind = "local" then zero else one) ~quote:[] ~pair_check:false
+         ~stage:(fun _ ->
+         if mixed then begin
+           let id = match checked with Some id -> id | None -> source_id () in
+@@ -5090,7 +5090,7 @@
+     let right_width, right_header = header 2 right in
+     let reservation = if adding then max left_width right_width + 1 else left_width in
+     let price = Difference.price left_width right_width reservation in
+-    let work = price.Difference.work in
++    let work = if Fault.which = 42 then Nat.add price.Difference.work Nat.one else price.Difference.work in
+     let left_digits = digits naturals left in
+     let right_digits = digits naturals right in
+     let view = Core.view a site [left_digits; right_digits] in
+@@ -6347,7 +6347,7 @@
+       | [] ->
+          let completed = List.rev reversed and j = position - 1 in
+          let q =
+-           if kind = "tuple" then (let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (j + 1))) in
++           if kind = "tuple" then (let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (if Fault.which = 29 then j else j + 1))) in
+                                    let _loom_ord5_286342_1 = (Nat.of_int (j + 1)) in
+                                    (_loom_ord5_286342_0), (_loom_ord5_286342_1))
+            else Nat.add total (Nat.of_int 2), Nat.of_int 2

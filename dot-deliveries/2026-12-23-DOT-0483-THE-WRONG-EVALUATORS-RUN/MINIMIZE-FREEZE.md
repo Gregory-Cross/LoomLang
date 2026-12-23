@@ -1,0 +1,1 @@
+Each semantic mutation is conditional on arity exactly 8. Choose eight repeated zero references to minimize both arity premise and payload natural width. Length entry/read/length total W7 C4. Tuple entry/eight reads/formation W26 C9. Tree position uniqueness needs eight local sites. No claim minimal document serialization. Freeze before run.

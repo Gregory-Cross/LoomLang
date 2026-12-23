@@ -1,0 +1,1 @@
+77: length of an 8-slot tuple reports 7 (off-by-one at a binary width boundary). 78: form an 8-slot tuple but omit header work at that boundary. Both actual semantic rules; original 70 unchanged. For each use a repeated payload and 8 positions; page length quote (5,4) and tuple quote (25,9) at natural width2, entry/read totals respectively 2 and 9. Frozen before any boundary run.
