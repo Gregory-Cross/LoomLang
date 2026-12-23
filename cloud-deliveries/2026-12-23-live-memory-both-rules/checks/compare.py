@@ -1,5 +1,6 @@
 """Compares an evaluator image with the second evaluator of the same rule on drawn programs.
-compare.py IMAGE second/scope|second/last-read FROM TO [WORKERS]   Whole results of run.read are compared: every committed event with
+compare.py IMAGE second/scope|second/last-read FROM TO [WORKERS [first]]   With `first` it
+stops at the first program with a difference. Whole results of run.read are compared: every committed event with
 price, formed name and all six numbers of its check, the ending with its site, visit and check, and largest_alive. Outcomes are counted
 by kind, L refusals by event. A run that reaches a cap (20 s, or 3 GB) is counted as capped, never as equal."""
 import importlib.util, json, random, sys
@@ -56,7 +57,9 @@ def one(args):
 if __name__ == "__main__":
     image, folder, a, b = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); total, bad = Counter(), []
     with ProcessPoolExecutor(int((sys.argv[5:] or [4])[0])) as pool:
-        for c, x in pool.map(one, [(image, folder, s) for s in range(a, b)], chunksize=10): total += c; bad += x
+        for c, x in pool.map(one, [(image, folder, s) for s in range(a, b)], chunksize=5):
+            total += c; bad += x
+            if bad and sys.argv[6:] == ["first"]: pool.shutdown(wait=False, cancel_futures=True); break
     print(folder, f"seeds {a}..{b-1}", "differences:", len(bad))
     for k, v in sorted(total.items()): print(f"  {k}: {v}")
     for x in bad[:5]: print("  ", str(x)[:700])

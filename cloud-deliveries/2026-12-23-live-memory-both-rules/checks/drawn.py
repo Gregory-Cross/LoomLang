@@ -1,5 +1,5 @@
 """Draws whole start documents of a4-live. draw(seed) gives a document without grant; the same seed gives the same one.
-Four kinds: free programs, loops that carry formed values, chains of names with analyses, and definitions by rules that take
+Four kinds: free programs, loops and recursions that carry formed values, chains of names with analyses, and definitions by rules that take
 values apart. The draw leans to what the two rules differ in: names that are read late, in one branch, in an argument, by both
 runs of a shared child, or never."""
 import random
@@ -17,8 +17,9 @@ class Draw:
         self.sig = {"main": 1, "f": r.choice([1, 2, 3])}
         for g in "gh"[:r.randint(0, 2)]: self.sig[g] = r.randint(1, 2)
         self.ruled = {d for d in self.sig if d != "main" and r.random() < (.85 if self.kind == 3 else .35)}
+        if self.kind == 1: self.ruled.discard("f")
         self.defs = {d: self.definition(d) for d in self.sig}
-        self.input = r.choice(["n", "n", "big", "some", "some2", "pair", "one"])
+        self.input = r.choice(["n", "two"] if self.kind == 1 else ["n", "n", "big", "some", "some2", "pair", "one"])
 
     def add(self, form):
         name = f"n{len(self.sites)}"; self.sites[name] = form; return name
@@ -36,6 +37,8 @@ class Draw:
             return {"parameters": ps, "rules": rules, "sites": self.sites}
         scope = [(f"{d}.{p}", 0) for p in ps]
         if self.kind == 1 and d == "f": root = self.loop(scope)
+        elif self.kind == 1 and d == "main":    # so that the loop is reached: added after two faults at jumps went unnoticed
+            root = self.add(["call", "f", [self.add(["local", scope[0][0]])] + [self.site(scope, 1, False) for _ in range(self.sig["f"] - 1)]])
         elif self.kind == 2: root = self.chain(scope, r.randint(2, 6))
         else: root = self.site(scope, r.randint(2, 5), True)
         return {"parameters": ps, "root": root, "sites": self.sites}
@@ -64,6 +67,9 @@ class Draw:
             inits.append(self.site(outer, r.randint(1, 2), False, False)); outer = outer + [(f"{d}.{l}", 0)]
         down = self.add(["prim", "sub", [self.add(["local", n]), self.add(["literal", "one"])]])
         body = self.add(["call", d, [down] + [self.site(outer, r.randint(0, 2), False) for _ in scope[1:]]])
+        if (y := r.random()) < .2: body = self.add(["prim", "add", [body, self.local(outer)] if r.random() < .5 else [self.local(outer), body]])
+        elif y < .4:         # a call that waits: added after the fault "operand-call-is-jump" went unnoticed
+            l = self.add(None); self.sites[l] = ["let", body, self.site(outer + [(f"{d}.{l}", 0)], 2, False)]; body = l
         for l, i in zip(reversed(lets), reversed(inits)): self.sites[l] = ["let", i, body]; body = l
         self.sites[a] = ["case_of", test, "order", [[1, end]] + ([[2, body]] if bound else []), self.local(scope) if bound else body]
         return a

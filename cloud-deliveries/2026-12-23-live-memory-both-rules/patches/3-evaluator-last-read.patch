@@ -1,0 +1,287 @@
+diff --git a/reference/ocaml/src/program.ml b/reference/ocaml/src/program.ml
+index 2522852..3a9a99e 100644
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -3795,6 +3795,7 @@ type env = {
+   pending_arguments : Json.t list;      (* outermost first *)
+   pending_construction : Json.t list;   (* outermost first *)
+   whole : (obtained -> unit) option;    (* a4-live, in whole-result position: what the activation returns to *)
++  keep : int;                           (* a4-live: bindings of a lower depth outlive this site *)
+ }
+ 
+ exception Boundary of string * Json.t
+@@ -4090,7 +4091,7 @@ module Bodies = struct include Map.Make(Int) end
+ type body = { mutable uses:int; cost:Nat.t; children:int array; mutable cursor:int;
+               valid_edge:bool array;
+               mutable shadow:int; mutable parent:int; mutable dead_next:int }
+-type use = { held_name:reference; body_id:int; mutable binding:(int * binder) option;
++type use = { held_name:reference; mutable body_id:int; mutable binding:(int * binder) option;
+              mutable supplier:paid option; mutable assigned:bool; mutable older:use list;
+              mutable live:bool; mutable valid_ticket:bool }
+ type ownership = { mutable top:use list; mutable bodies:body Bodies.t;
+@@ -4151,6 +4152,21 @@ let rec advance_drop owners =
+     advance_drop owners
+   end
+ 
++module Depths = Set.Make(Int)
++module Binders = Map.Make(struct type t = binder let compare = compare end)
++
++(* The last read. The holder stays in its place and holds nothing any more. *)
++let let_go owners u =
++  if u.body_id <> 0 then begin
++    if not u.live || owners.dying <> 0 then raise Invalid_retirement;
++    let b = Bodies.find u.body_id owners.bodies in
++    if b.uses <= 0 then raise Invalid_retirement;
++    b.uses <- b.uses - 1;
++    if b.uses = 0 then owners.dying <- u.body_id;
++    u.body_id <- 0;
++    advance_drop owners
++  end
++
+ let retire owners u =
+   if not u.live || owners.dying <> 0 then raise Invalid_retirement;
+   if u.body_id <> 0 then begin
+@@ -4347,6 +4363,107 @@ let run s guard_calls call_plans observer out =
+               max n (List.length (List.concat_map pattern_variables rule.patterns) + at rule.body)) 0 rules in
+         let n = 1 + List.length d.parameters + body in
+         Hashtbl.add known d.name n; n in
++  (* Where bindings end, read off the text once for each definition. The depth
++     of a binding is its place among those in scope, 0 for the first. The walk
++     goes backwards. [needed] holds the depths that can still be read after a
++     site, [fresh] those of them that weren't needed where the innermost branch
++     ends, and [size] counts [fresh]. An entry of the table has the number of
++     bindings in scope and the depths that end, the highest first. Its key is a
++     site and None for the read there, the start of a let's body there or a
++     subject outside the choice there, or Some n for the n-th written branch
++     and, after the last, for the else.
++     Of two sets the larger is kept and the smaller put in. *)
++  let ends =
++    let known = Hashtbl.create 16 in
++    fun (d : (binder, callee) definition) -> match Hashtbl.find_opt known d.name with
++      | Some table -> table
++      | None ->
++        let table = Hashtbl.create 16 in
++        let add key count depths = Hashtbl.replace table key (count, depths) in
++        let need depth (needed, fresh, size as after) =
++          if Depths.mem depth needed then after
++          else Depths.add depth needed, Depths.add depth fresh, size + 1 in
++        let descending depths = List.rev (Depths.elements depths) in
++        let rec walk scope count occurrence (needed, fresh, size as after) = match site_node d occurrence with
++          | Literal _ -> after
++          | Local binder ->
++            let depth = Binders.find binder scope in
++            if not (Depths.mem depth needed) then add (occurrence, None) count (lazy [depth]);
++            need depth after
++          | Let (first, body) ->
++            let unread, before = under (Let_of (d.name, occurrence)) scope count body after in
++            if unread then add (occurrence, None) (count + 1) (lazy [count]);
++            walk scope count first before
++          | Case_of (subject, _, _, branches, otherwise) ->
++            let after = needed, Depths.empty, 0 in
++            let written = List.map (fun (position, _, body) ->
++              position, under (Branch_of (d.name, occurrence, position)) scope count body after) (Branch_map.entries branches) in
++            let last = List.length written in
++            let parts = written @
++              [last, (false, match otherwise with None -> after | Some body -> walk scope count body after)] in
++            let largest, (_, (most, own, own_size)) = List.fold_left (fun (_, (_, (_, _, m)) as a) (_, (_, (_, _, n)) as b) ->
++              if n > m then b else a) (List.hd parts) (List.tl parts) in
++            let others = List.fold_left (fun others (position, (_, (_, fresh, _))) ->
++              if position = largest then others else
++                Depths.fold (fun x others -> if Depths.mem x own then others else Depths.add x others) fresh others)
++              Depths.empty parts in
++            let _, all, all_size as before = Depths.fold need others (most, own, own_size) in
++            List.iter (fun (position, (unread, (_, fresh, _))) ->
++              let count' = if position < last then count + 1 else count in
++              add (occurrence, Some position) count' (lazy (
++                (if unread then [count] else []) @
++                if position = largest then descending others
++                else List.filter (fun x -> not (Depths.mem x fresh)) (descending all)))) parts;
++            add (occurrence, None) count (lazy (descending all));
++            let both, both_size =
++              if size > all_size then Depths.fold Depths.add all fresh, size + all_size
++              else Depths.fold Depths.add fresh all, size + all_size in
++            let needed, _, _ = before in
++            walk scope count subject (needed, both, both_size)
++          | Call (_, children) | Tuple children ->
++            List.fold_left (fun after child -> walk scope count child after) after (List.rev children)
++          | Case (_, _, _, child) | Length child -> walk scope count child after
++          | Get (l, r) | Sum (l, r) | Subtract (l, r) | Primitive (_, (l, r)) ->
++            (* If both positions name one child, the marks are those of its
++               second run. In the first, [keep] holds back what they would end. *)
++            let between = walk scope count r after in
++            if l = r then between else walk scope count l between
++          | For _ -> invalid_arg "last read in a loop"
++        and under binder scope count body after =
++          let needed, fresh, size = walk (Binders.add binder count scope) (count + 1) body after in
++          if Depths.mem count needed then false, (Depths.remove count needed, Depths.remove count fresh, size - 1)
++          else true, (needed, fresh, size) in
++        (* [below]: the parameters of a definition by rules, under the variables. *)
++        let body key names below root =
++          let count = List.length names in
++          let scope, _ = List.fold_left (fun (scope, n) name -> Binders.add name n scope, n + 1) (Binders.empty, 0) names in
++          let read, _, _ = walk scope count root (Depths.empty, Depths.empty, 0) in
++          let unread = List.filter (fun depth -> not (Depths.mem depth read)) (List.init count (fun n -> count - 1 - n)) in
++          add key count (lazy (unread @ List.init below (fun n -> -1 - n))) in
++        (match d.shape with
++         | Plain root -> body ("", None) (List.map (fun p -> Parameter_of (d.name, p)) d.parameters) 0 root
++         | Ruled rules -> List.iteri (fun n rule ->
++             body ("", Some n) (List.map (fun v -> Variable_of (d.name, n, v)) (List.concat_map pattern_variables rule.patterns))
++               (List.length d.parameters) rule.body) rules);
++        Hashtbl.add known d.name table; table in
++  (* If both positions name one child: what is in scope outlives its first run. *)
++  let kept env first second =
++    if limited && first = second then List.length env.bindings else env.keep in
++  (* Ends the bindings that the table names. They are the holders of this
++     activation that have a binding, the newest at the top. *)
++  let last_read env key =
++    if limited then match Hashtbl.find_opt (ends env.d) key with
++      | None -> ()
++      | Some (count, ended) ->
++        let owners = (current ()).owners in
++        let rec go depth ended stack = match ended, stack with
++          | [], _ -> ()
++          | next :: _, _ when next < env.keep -> ()
++          | _, [] -> invalid_arg "last read without a holder"
++          | next :: later, ({ binding = Some (activation, _); _ } as u) :: _ when activation = env.activation ->
++            if next = depth then (let_go owners u; go (depth - 1) later u.older) else go (depth - 1) ended u.older
++          | _, u :: _ -> go depth ended u.older in
++        go (count - 1) (Lazy.force ended) owners.top in
+   let phase = ref 0 in
+   let reached_site = ref "" in
+   let attempt = ref None in
+@@ -4528,7 +4645,8 @@ let run s guard_calls call_plans observer out =
+               let id = match !borrowed with Some (_,id) -> id | None -> 0 in
+               if id<>0 && (Bodies.find id w.owners.bodies).uses<=0 then invalid_arg "poisoned read"
+           | [] -> invalid_arg "unowned read"
+-          | u::_ when u.live && u.held_name=reference && (match u.supplier with Some p -> p.run_token==run_token | None -> u.binding<>None) ->
++          | u::_ when u.live && u.held_name=reference &&
++              not (limited && u.body_id=0 && (match reference with Formed _ -> true | _ -> false)) && (match u.supplier with Some p -> p.run_token==run_token | None -> u.binding<>None) ->
+               if u.body_id<>0 && (Bodies.find u.body_id w.owners.bodies).uses<=0
+               then invalid_arg "poisoned read"
+           | u::_ -> seek u.older in
+@@ -5078,6 +5196,7 @@ let run s guard_calls call_plans observer out =
+           stage_action (Acquire (reference,id,0))
+         end; ["reference", reference_json reference], ())
+     in
++    if Option.is_some owner then last_read env (occurrence, None);
+     k { reference; witness = Paid paid }
+   in
+   let finish_binary env occurrence kind visit left right source numbers constants
+@@ -5924,7 +6043,7 @@ let run s guard_calls call_plans observer out =
+             finish [origin;other] (Some right.reference)))
+ 
+     | Primitive (op, (first,second)) ->
+-      let obtain position child completed consume =
++      let obtain ?(keep=env.keep) position child completed consume =
+         let frame = obj (let _loom_ord5_254862_0 = ("activation",i env.activation) in
+                          let _loom_ord5_254862_1 = ("site",str (site_id env.d.name occurrence)) in
+                          let _loom_ord5_254862_2 = ("position",i position) in
+@@ -5933,8 +6052,8 @@ let run s guard_calls call_plans observer out =
+           (_loom_ord5_254862_2);"child",str child;"completed",Json.Arr completed]) in
+         let previous = !primitive_frames in
+         primitive_frames := frame :: previous;
+-        eval env child (fun value -> primitive_frames := previous; consume value) in
+-      obtain 1 first [] (fun left ->
++        eval {env with keep} child (fun value -> primitive_frames := previous; consume value) in
++      obtain ~keep:(kept env first second) 1 first [] (fun left ->
+         let left_origin = completed_operand env.d.name 1 (first,left) in
+         obtain 2 second [left_origin] (fun right ->
+           let right_origin = completed_operand env.d.name 2 (second,right) in
+@@ -5943,7 +6062,7 @@ let run s guard_calls call_plans observer out =
+     | (Sum (first, second) | Subtract (first, second)) as arithmetic ->
+       let adding = match arithmetic with Sum _ -> true | _ -> false in
+       let operation = kind_of arithmetic in
+-      let obtain position child completed consume =
++      let obtain ?(keep=env.keep) position child completed consume =
+         let frame = obj (let _loom_ord5_255812_0 = ("activation",i env.activation) in
+                          let _loom_ord5_255812_1 = ("site",str (site_id env.d.name occurrence)) in
+                          let _loom_ord5_255812_2 = ("position",i position) in
+@@ -5952,8 +6071,8 @@ let run s guard_calls call_plans observer out =
+           (_loom_ord5_255812_2);"child",str child;"completed",Json.Arr completed]) in
+         let previous = !primitive_frames in
+         primitive_frames := frame :: previous;
+-        eval env child (fun value -> primitive_frames := previous; consume value) in
+-      obtain 1 first [] (fun left ->
++        eval {env with keep} child (fun value -> primitive_frames := previous; consume value) in
++      obtain ~keep:(kept env first second) 1 first [] (fun left ->
+         let left_origin = completed_operand env.d.name 1 (first,left) in
+         obtain 2 second [left_origin] (fun right ->
+           let right_origin = completed_operand env.d.name 2 (second,right) in
+@@ -6063,6 +6182,7 @@ let run s guard_calls call_plans observer out =
+              ((_loom_ord5_260424_0)
+              @ (_loom_ord5_260424_1)));
+          move ();
++         last_read inner (occurrence, None);
+          eval inner body (fun result -> leave_scope 1; k result))
+     | Call ({ label = target; _ } as callee, arguments) ->
+         let suppliers = if e3 s.profile then Some (Array.make (List.length arguments) None) else None in
+@@ -6218,12 +6338,14 @@ let run s guard_calls call_plans observer out =
+                (_loom_ord5_265817_0)
+                (_loom_ord5_265817_1));
+              install ();
++             last_read env (occurrence, Some position);
+              eval { env with bindings = (binder, Selected (payload, evidence)) :: env.bindings; whole }
+                body (if mixed then (fun result -> leave_scope 1; k result) else k)
+            | None, Some body ->
+              let install = prepare None in
+              select [read_header] ["body", site_json env.d.name body; "kind", str "else"];
+              install ();
++             last_read env (occurrence, Some (List.length (Branch_map.entries branches)));
+              eval { env with whole } body k
+            | None, None -> failwith "Program: an analysis without full coverage passed admission")
+         | Case_node _ | Natural_node | Tuple_node _ ->
+@@ -6244,6 +6366,7 @@ let run s guard_calls call_plans observer out =
+                             (if mixed then Some (paid_of o) else None)) } in
+           select [read_header] ["kind", str "Q-CaseNone"; "reference", reference_json reference];
+           install ();
++          last_read env (occurrence, None);
+           k result)
+ 
+   and run_checks env occurrence callee completed checks k =
+@@ -6541,10 +6664,11 @@ let run s guard_calls call_plans observer out =
+         List.map2 (fun p (_, o) -> Parameter_of (target, p), Parameter (o.reference, paid.p_ordinal))
+           callee.parameters completed
+       in
+-      eval { activation = fresh; d = callee; bindings;
++      let inner = { activation = fresh; d = callee; bindings;
+              pending_arguments = env.pending_arguments;
+-             pending_construction = env.pending_construction; whole }
+-        root return
++             pending_construction = env.pending_construction; whole; keep = min_int } in
++      last_read inner ("", None);
++      eval inner root return
+     | Ruled rules ->
+       let arguments = List.map snd completed in
+       (* E3-c. The Commit moved the argument holders to the parameters of the
+@@ -6699,11 +6823,12 @@ let run s guard_calls call_plans observer out =
+                                          (_loom_ord5_283829_1); "substitution", evidence ]);
+                        "selection", str "matched" ];
+              install ();
+-             eval { activation = fresh; d = callee;
++             let inner = { activation = fresh; d = callee;
+                     bindings = List.map (fun (binder, reference, e, _) -> binder, Selected (reference, e)) bound;
+                     pending_arguments = env.pending_arguments;
+-                    pending_construction = env.pending_construction; whole }
+-               rule.body (if mixed then (fun result -> leave_scope (List.length bound); return result) else return))
++                    pending_construction = env.pending_construction; whole; keep = min_int } in
++             last_read inner ("", Some index);
++             eval inner rule.body (if mixed then (fun result -> leave_scope (List.length bound); return result) else return))
+       in
+       attempt 0 [] rules
+   (* Children run in written order in the caller's activation. [frame] records
+@@ -6845,11 +6970,12 @@ let run s guard_calls call_plans observer out =
+             invalid_arg "returned holder"
+         end;
+         final := Some o.reference in
+-      eval { activation = first; d = entry;
++      let inner = { activation = first; d = entry;
+              bindings = [binder, Parameter (reference, paid.p_ordinal)];
+              pending_arguments = []; pending_construction = [];
+-             whole = if limited then Some finished else None }
+-        root finished;
++             whole = (if limited then Some finished else None); keep = min_int } in
++      last_read inner ("", None);
++      eval inner root finished;
+       (match !final with
+        | Some reference -> Returned reference
+        | None -> failwith "Program: the body returned no value")
