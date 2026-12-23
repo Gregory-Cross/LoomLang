@@ -1,0 +1,34 @@
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index e9d2c5b..cf47e73 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -233,6 +233,21 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+             frame=frame->caller;
+         }
+ #endif
++#ifdef LOOM_A3
++        /* The outermost form that waits, then the next one below it: each search goes up from the call. So a frame costs its nesting once
++           for each form that is printed and once more, not the square of its nesting. */
++        for (const node *above=NULL,*p;;above=p) {
++            const node *child=NULL;
++            p=NULL;
++            for (const node *q=at;q->parent && nodes+q->parent!=above;q=nodes+q->parent)
++                if (waits(nodes[q->parent].op)==primitive) { p=nodes+q->parent; child=q; }
++            if (!p) break;
++            if (!opened) { P(primitive==TUPLES?",\"pending_construction\":[":",\"pending_primitives\":["); opened=true; }
++            if (comma) P(",");
++            pending_site(l,r,frame,p,child,primitive);
++            comma=true;
++        }
++#else
+         const node *p=at;
+         while (p->parent) p=nodes+p->parent;
+         while (p!=at) {
+@@ -251,6 +266,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+             }
+             p=child;
+         }
++#endif
+ #ifdef LOOM_A3
+         if (frame==f) break;
+ #else
