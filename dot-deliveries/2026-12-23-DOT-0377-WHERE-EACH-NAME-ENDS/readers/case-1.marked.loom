@@ -1,0 +1,13 @@
+entry main
+def main(p) root outer  # begin main.p; scope end return or jump
+  x = read main.p  # after-read root/0/0: main.p
+  z = literal zero
+  a = add(x,z)
+  old = read main.outer  # after-read root/1/1/0/0: main.outer
+  zz = literal zero
+  q = add(old,zz)
+  use = read main.inside  # after-read root/1/0/1: main.inside | after-read root/1/1/1: main.inside
+  inside = let(q,use)  # begin main.inside; scope end return from body or jump
+  twice = add(inside,inside)
+  outer = let(a,twice)  # begin main.outer; scope end return from body or jump
+end
