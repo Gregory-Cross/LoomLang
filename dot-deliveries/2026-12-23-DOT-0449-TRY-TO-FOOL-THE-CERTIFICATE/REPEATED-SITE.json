@@ -1,0 +1,38 @@
+[
+  {
+    "id": "repeat-activation",
+    "replace": "Immediately before the a1_step(r,&f,i) of f.r0, insert if(loom_a1_visits[i]==1) f.number += 1;",
+    "expected": "first visit unchanged; second site visit has wrong activation/owner check",
+    "start": "starts/repeated-site.json",
+    "start_sha256": "aba6d36c5615ce72139c394590b13fe1b52f48123856c7bc0430ea96c4410814",
+    "standing": "PROPOSED_RULE_REQUIRES_GOOD_REPEATED_CALL_IMAGE",
+    "observer": "linked-exact"
+  },
+  {
+    "id": "repeat-work",
+    "replace": "Immediately before the a1_step(r,&f,i) of f.r0, insert if(loom_a1_visits[i]==1) r->spent.w += 1;",
+    "expected": "second visit balance and debit prefix differ, first unchanged",
+    "start": "starts/repeated-site.json",
+    "start_sha256": "aba6d36c5615ce72139c394590b13fe1b52f48123856c7bc0430ea96c4410814",
+    "standing": "PROPOSED_RULE_REQUIRES_GOOD_REPEATED_CALL_IMAGE",
+    "observer": "linked-exact"
+  },
+  {
+    "id": "repeat-visit",
+    "replace": "Immediately before the a1_step(r,&f,i) of f.r0, insert if(loom_a1_visits[i]==1) loom_a1_visits[i] += 1;",
+    "expected": "second visit is recorded as 3 rather than 2, linked selection misses it",
+    "start": "starts/repeated-site.json",
+    "start_sha256": "aba6d36c5615ce72139c394590b13fe1b52f48123856c7bc0430ea96c4410814",
+    "standing": "PROPOSED_RULE_REQUIRES_GOOD_REPEATED_CALL_IMAGE",
+    "observer": "linked-exact"
+  },
+  {
+    "id": "repeat-early-return",
+    "replace": "Immediately before the a1_step(r,&f,i) of f.r0, insert if(loom_a1_visits[i]==1) return M1_INVALID; only if enclosing function signature returns m1_status; otherwise use its existing failure path",
+    "expected": "second local read missing; first call unchanged",
+    "start": "starts/repeated-site.json",
+    "start_sha256": "aba6d36c5615ce72139c394590b13fe1b52f48123856c7bc0430ea96c4410814",
+    "standing": "PROPOSED_RULE_REQUIRES_GOOD_REPEATED_CALL_IMAGE",
+    "observer": "linked-exact"
+  }
+]
