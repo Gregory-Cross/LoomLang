@@ -1,20 +1,20 @@
 diff --git a/README.md b/README.md
-index adba6f1..a64fbd8 100644
+index adba6f1..cf235ed 100644
 --- a/README.md
 +++ b/README.md
 @@ -2,5 +2,31 @@
  
 -Loom is an unfinished research language and compiler. In Loom, programs, theorems and compiled output are all entries in one store. Every fact about them is a *claim* that carries its own evidence. Loom has no types. What other languages pack into "type" is split into five separate views, called **facets**: meaning, effects, usage, representation and evidence. Every definition has a plain way to run that always works. A faster way to run it is allowed only when it brings evidence that it gives the same answers where it is used.
-+Loom is a small, unfinished language for exact computations. Each step of a run has a price. The run stops when its allowance is used up, and it leaves a record of every step and what it cost, so that others can check it.
++Loom is a small, unfinished language for exact computations. Each step of a run has a price. The run stops when its allowance is used up, and it leaves a record of every step and what it cost. The aim is that others can check a run from its record; today you can check part of it.
  
 -The longer-term aim, called **SkeinLab**, is to use the same representation machinery to fit hard problems to other structures, such as a geometry, and look for the mathematical signals and connections a fit reveals. A fit need not be cheaper to be worth finding. Exact reference semantics come first, the plain compiler second, and the optimizer last.
 +It is a research project, not a tool for daily work. Nothing is proved, nothing is accepted, and any rule may still change.
 +
 +## Run something now
 +
-+Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. Choose the example "2. Adding two numbers" and press **Forward**.
++Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs **edition 3**, the newest set of rules. Choose the example "2. Adding two numbers" and press **Forward**.
 +
-+You see this program compute x + 2, one priced step at a time:
++You see this program compute x + 2, one priced step at a time. The example sets x to 5 and `two` to 2:
 +
 +```json
 +"sum":   ["prim", "add", ["left", "right"]],
@@ -22,13 +22,13 @@ index adba6f1..a64fbd8 100644
 +"right": ["literal", "two"]
 +```
 +
-+For x = 5 the result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (room for new values). With less work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
++The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (room for new values). With less work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
 +
 +## Read on
 +
 +Five short pages, in this order:
 +
-+1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a certificate.
++1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a claim about equations.
 +2. [Write a program](docs/start/WRITE.md) of your own.
 +3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
 +4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
@@ -48,7 +48,7 @@ index adba6f1..a64fbd8 100644
 -| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. Covers natural numbers, calls, let, tuples and cases, rules, guards, admission, and division and comparison. PARTIAL: its README says which edition and starts were independently reviewed and which suites are the author's evidence only. |
 -| Native compiler, first slice ([compiler/m1](compiler/m1/README.md)) | Compiles five tiny test programs into Windows x64 programs, whose output matches the reference byte for byte. PARTIAL, with open items. |
 -| Native compiler, milestone 2 ([compiler/m2 ledger](compiler/m2/OPEN-ITEM.md)) | A-1a adds metered addition, subtraction and reads; A-1b adds ordinary calls and let. Both exited at PARTIAL for their measured scope. The ledger records their inherited nonpasses and evidence limits. |
-+| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs, and decides what a program means. Whole numbers, tuples, cases, choices, calls and rules. An early version had an independent review. What was added since has only its authors' tests and a comparison with the playground. |
++| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs, and decides what a program means. Whole numbers, tuples, cases, choices, calls and rules. An early version had an independent review. What was added since has only its [authors' tests](reference/ocaml/README.md#receipt-and-standing) and a comparison with the playground. |
 +| Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs and compares them with the evaluator. Unfinished, and it can't be built from a clone of this repository. |
  | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
 -| Surface syntax | **None chosen yet.** The reference evaluator reads programs as resolved JSON graphs, and the milestone B driver reads a small provisional notation. The syntax below is invented for illustration and has never run. |
@@ -202,10 +202,10 @@ index ca77a2d..8d6b32f 100644
  6. **`compiler/README.md` is out of date.** It still describes only the bootstrap.
 diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
 new file mode 100644
-index 0000000..cacfc50
+index 0000000..ca378e6
 --- /dev/null
 +++ b/docs/start/MESSAGES.md
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,72 @@
 +# 4. What the messages say
 +
 +*My start was refused, or it stopped. What do I change?*
@@ -260,6 +260,7 @@ index 0000000..cacfc50
 +| `unbound local x at main.left at …` | Write the definition too: `main.x`. Other names: [the sheet](SHEET.md#names-in-local). |
 +| `argument count at …` | The call has more or fewer arguments than the definition has parameters. |
 +| `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. |
++| `unknown E3 primitive at …` | `prim` takes only `add`, `sub` and `compare`. To multiply, use a loop as in [times.json](times.json). |
 +| `site main.left has two parents at …` | Two expressions use this site. Write a second one with the same content. |
 +| `parameter name "x" in main at …` | A site has the same name as this parameter. Rename one of them. |
 +| `analysis as a live primitive operand at …` | A `case_of` can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that. |
@@ -279,7 +280,7 @@ index 0000000..cacfc50
 +| `unknown-occurrence`, `structural-selection`, `visit-zero` | Only with `linked-exact`: `selection` must name a site that has a price, and count from 1. |
 diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
 new file mode 100644
-index 0000000..0e1bbab
+index 0000000..e6f2492
 --- /dev/null
 +++ b/docs/start/RECORD.md
 @@ -0,0 +1,66 @@
@@ -287,7 +288,7 @@ index 0000000..0e1bbab
 +
 +*What does the record of a run say, and what can I check in it?*
 +
-+The reference evaluator writes a **record** of each run: one line for each step, then one line for the ending. It is meant for programs, so the lines are long. After you have run [first.json](first.json) as in [Run it](RUN.md), this prints the record as a table:
++The reference evaluator writes a **record** of each run: one line for each priced step, then one line for the ending. A `case_of` or a choice among rules adds lines without a price; the table below leaves them out, so its line numbers can have gaps. It is meant for programs, so the lines are long. After you have run [first.json](first.json) as in [Run it](RUN.md), this prints the record as a table:
 +
 +```sh
 +python3 docs/start/read_record.py ../loom-linux/record.jsonl
@@ -317,12 +318,12 @@ index 0000000..0e1bbab
 +| `event_debit` | `[33,3]` | what was paid: the whole price, or nothing |
 +| `settled` | `[4,2]` | what is left after it |
 +| `committed_pair` | `[36,3]` | paid so far in the whole run |
-+| `reference` | `["formed",1]` | the name of the new value |
++| `reference`, inside `publication` | `["formed",1]` | the name of the new value |
 +
-+The step made a new value, 7. The k-th value formed in a run is value k, also when it equals an earlier one. Values from the pool keep their pool names, such as `five`. So a name says which making is meant, not how large the value is.
++The step made a new value, 7. Its name `["formed",1]` says that it is the first value formed in this run. Values from the pool keep their pool names, such as `five`; only a pool entry with the value 0 is always called `["canonical","natural-zero"]`.
 +
-+<!-- WAITS FOR THE NAMES: delete the next paragraph when the evaluator has the rule above. -->
-+> **Not yet in the evaluator.** The rule in the last paragraph is decided and comes with a later change. Today's evaluator gives a result that equals a value it already has the old name, and it writes one more member, `interned`, that will go. In the record of `first.json` you see `"interned":false` twice in line 4; nothing else in it will change.
++<!-- WAITS FOR THE NAMES: after-names.patch replaces the next paragraph when the evaluator has the rule. -->
++> **About to change.** It is decided that the k-th value formed in a run is value k, also when it equals an earlier one. The evaluator doesn't do this yet: today a result that equals a value it already has gets the old name and no new number. Today's record also has a member `interned`, which will go. For `first.json` nothing else changes.
 +
 +## A run that stops
 +
@@ -336,13 +337,13 @@ index 0000000..0e1bbab
 +
 +## What you can check
 +
-+`read_record.py` checks sums: each step starts from what the last one left, and what was paid is what is missing. Try it: copy the record, change `"event_debit":[33,3]` in line 4 to `[32,3]`, and run the script on your copy.
++`read_record.py` checks sums: each step starts from what the last one left, what was paid is what is missing, and it is the price that the line names. The last line must be there. Try it: copy the record, change `"event_debit":[33,3]` in line 4 to `[32,3]`, and run the script on your copy.
 +
 +You can check more by hand. The [price list](SHEET.md#expressions-and-prices) gives the price of every step: 5 has three binary digits and 2 has two, so the addition costs 33 work, and 3 construction because 7 has three.
 +
 +What agreement of the sums doesn't show:
 +
-+- that each price is the right one, or that 7 is the right answer; the script doesn't look;
++- that each price is the right one, that no step is missing just before the end, or that 7 is the right answer; the script doesn't look;
 +- which program ran: the record has the labels from the start, not the program, so keep the start with it;
 +- that the run took place at all: somebody could write a record by hand.
 +
@@ -351,10 +352,10 @@ index 0000000..0e1bbab
 +If a run was refused, there is no such table: see [what the messages say](MESSAGES.md).
 diff --git a/docs/start/RUN.md b/docs/start/RUN.md
 new file mode 100644
-index 0000000..5a823ff
+index 0000000..66ae195
 --- /dev/null
 +++ b/docs/start/RUN.md
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,84 @@
 +# 1. Run it
 +
 +*How do I get something to run?*
@@ -398,7 +399,7 @@ index 0000000..5a823ff
 +Paid in all: 36 work and 3 construction.
 +```
 +
-+The line after that says where the record of the run is.
++The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep.
 +
 +This isn't the authors' own build, which needs their exact Windows tools ([evaluator's README](../../reference/ocaml/README.md)). You can check that it writes the same records, byte for byte, on the 13 sets of test runs in this repository:
 +
@@ -406,7 +407,7 @@ index 0000000..5a823ff
 +python3 reference/ocaml/linux-quickstart.py ../loom-linux suites
 +```
 +
-+Expect 13 lines that end in `PASS`. They cover 904 runs and take a few seconds.
++Expect 13 lines that end in `PASS`. Each gives the name of a set, its number of runs (904 in all), and the size and fingerprint (SHA-256) of the records. It takes a few seconds.
 +
 +Tried on Ubuntu 24.04. On Windows and macOS, use the browser: this build wasn't tried there.
 +
@@ -420,16 +421,28 @@ index 0000000..5a823ff
 +7x + 8y + 9z = 2
 +```
 +
-+Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations by them and add. The left side becomes 0 and the right side 1 − 2 + 2 = 1. A solution would make 0 equal to 1, so there is none. The three numbers are a *certificate*: finding them may be hard, checking them is easy, and you needn't trust whoever found them.
++Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations by them and add. The left side becomes 0 and the right side 1 − 2 + 2 = 1. A solution would make 0 equal to 1, so there is none. The three numbers are a *certificate*. To find them takes a whole elimination, to check them a few products and sums, and you needn't trust whoever found them. For a system without a solution there are always such numbers.
 +
-+[no-solution.json](no-solution.json) holds these equations, the certificate and a Loom program that does the check. Run it either way. In the browser, press **To the end**. The answer is `contradiction.0(⟨⟩)`: certificate accepted, no solution. It costs 6682 work and 455 construction.
++[no-solution.json](no-solution.json) holds these equations, the certificate and a Loom program that does the check. Run it either way. In the browser, press **To the end**. The answer is `contradiction.0(⟨⟩)`: the certificate is right, so there is no solution. It costs 6682 work and 455 construction.
 +
-+Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`: certificate rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved.
++Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested by its author and by a reviewer, not proved.
++
++<details><summary>Your own equations</summary>
++
++Change only the pool, and keep the entries that are there: the program itself uses some of them.
++
++- `"system and certificate"` holds the number of equations, the number of unknowns, the left sides, the right sides and the certificate.
++- Each number in them has a sign: `["case", "signed", 2, 0, "two"]` is 2, and with 1 in place of 0 it is −2. Zero is `["case", "signed", 2, 0, "zero"]`. Multiply fractions away first.
++- To claim that there is a solution, use `["case", "certificate", 2, 0, "found"]`, where `found` is a tuple of two entries: first the common denominator, a plain number above 0, then a tuple of the numerators, with signs. If it is right, the answer is `solution.0(⟨⟩)`.
++
++`truth.0(⟨⟩)` or `option.0(⟨⟩)` can also mean that the input has the wrong shape.
++
++</details>
 +
 +Next: [write a program of your own](WRITE.md).
 diff --git a/docs/start/SHEET.md b/docs/start/SHEET.md
 new file mode 100644
-index 0000000..d633de6
+index 0000000..b5ff7d3
 --- /dev/null
 +++ b/docs/start/SHEET.md
 @@ -0,0 +1,86 @@
@@ -465,18 +478,18 @@ index 0000000..d633de6
 +| `["tuple", [A, …]]` | a tuple | s + j + 1 / j + 1 |
 +| `["length", T]` | how many fields | 1 + bits(j) / bits(j) |
 +| `["get", T, I]` | field I, from 0 | 2 + bits(i) / 0 |
-+| `["case", "option", 1, A]` | a case | h(A) + 2 / 2 |
++| `["case", "option", 1, A]` | a case (without the count that the pool has) | h(A) + 2 / 2 |
 +| `["case_of", S, "option", [[1, B]], E]` | B if S is case 1, else E | 0 / 0 |
 +| `["prim", "add", [A, B]]` | the sum | a + b + 3(m + 1) + 4p / bits of the result |
 +| `["prim", "sub", [A, B]]` | the difference, or 0 if B is larger | 2a + b + 2(m + 1) + 4p / bits of the result |
-+| `["prim", "compare", [A, B]]` | `order.0` less, `order.1` equal, `order.2` greater | a + b + 4 + 4p, and 2m more if a = b / 2 |
++| `["prim", "compare", [A, B]]` | `order.0` less, `order.1` equal, `order.2` greater | a + b + 4 + 4p, and 2m more if a and b are the same / 2 |
 +
 +- **bits(n)** is the number of binary digits; bits(0) = 1.
-+- **a, b** are the bits of the two numbers, m is the larger of the two, and p = bits(2(a + b + 2)).
++- **a, b** are the bits of the two numbers, not the numbers. m is the larger of a and b, and p = bits(2(a + b + 2)).
 +- **h** is the bits of a number, and 1 for a tuple or a case. **j** is the number of fields, **s** the sum of their h.
 +- **None instead of an answer** costs less and no construction: add, sub or compare with something that is no number, and get with a wrong position or kind, h + h + 1; length of something that is no tuple, h + 1.
 +
-+Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3.
++Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
 +
 +## Names in `local`
 +
@@ -521,7 +534,7 @@ index 0000000..d633de6
 +| `builtin_pool` | an empty list will do |
 diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
 new file mode 100644
-index 0000000..0b68e03
+index 0000000..cf3acee
 --- /dev/null
 +++ b/docs/start/WRITE.md
 @@ -0,0 +1,81 @@
@@ -542,7 +555,7 @@ index 0000000..0b68e03
 +| `grant` | the two allowances: `W` for work, `C` for construction |
 +| `program` | the definitions, and in `entry` the one to begin with; it takes one input |
 +
-+Leave the rest as it is. The [sheet](SHEET.md#the-other-members) says what it is for.
++Leave the rest as it is, also `selection`: it may name a site that your program doesn't have. The [sheet](SHEET.md#the-other-members) says what it is for.
 +
 +A definition has parameters, a `root` and `sites`. Each **site** is one expression under a name you choose. An expression names its parts by their sites:
 +
@@ -1226,10 +1239,10 @@ index 0000000..8ed33c9
 +}
 diff --git a/docs/start/read_record.py b/docs/start/read_record.py
 new file mode 100644
-index 0000000..af15338
+index 0000000..9d355cc
 --- /dev/null
 +++ b/docs/start/read_record.py
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,23 @@
 +#!/usr/bin/env python3
 +"""Print a record as a table and check its sums. It does not check that a price or a result is right."""
 +import json, sys
@@ -1246,8 +1259,10 @@ index 0000000..af15338
 +    if before != left: wrong.append(f"line {n}: starts from {before}, but {left} was left")
 +    if after != [b - d for b, d in zip(before, debit)]: wrong.append(f"line {n}: {before} minus {debit} is not {after}")
 +    if x["committed_pair"] != paid: wrong.append(f"line {n}: paid so far is {paid}, not {x['committed_pair']}")
++    if debit not in ([0, 0], x["requested"]): wrong.append(f"line {n}: the price is {x['requested']}, but {debit} was paid")
 +    left = after
 +    print(f"{n:>4}  {x['event']:<12} {x['site']:<16} {str(debit):>10} {str(after):>14}")
++if lines and lines[-1].get("kind") not in ("public-projection", "pre-entry"): wrong.append("the last line, with the ending, is missing")
 +print("last line:", json.dumps(lines[-1].get("projection", lines[-1]), ensure_ascii=False) if lines else "none")
 +if left is None: sys.exit("nothing to check: no line of this record holds a balance")
 +print("\n".join(wrong) if wrong else "The sums agree."); sys.exit(1 if wrong else 0)
