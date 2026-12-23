@@ -1,0 +1,427 @@
+diff --git a/playground/README.md b/playground/README.md
+index 9e7683d..10b3e41 100644
+--- a/playground/README.md
++++ b/playground/README.md
+@@ -4,7 +4,7 @@ A page for stepping through runs of Loom, edition 3. Open `index.html` in a brow
+ 
+ Pick an example or open your own start document. The page shows the program in readable form (its own notation, since Loom has no written syntax yet) and goes forward and back one priced step at a time. For each step it shows the expression, its values, the names in scope, what waits for the answer, the price with its parts, and both allowances before and after. It ends with the result, or with the reason the run stopped. The left and right arrow keys step too, except in the document and in the list of examples.
+ 
+-This is a second evaluator, for looking and learning. It follows edition 3 as of commit `724fd4f`. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
++This is a second evaluator, for looking and learning. It follows edition 3 as of commit `724fd4f`, with the decided rule for names. A formation gets the next number in its run, even when its contents are equal to an earlier value or one supplied by the document. Reading or selecting an existing value keeps its name. The price is unchanged. The labels `canonical` and `hash` of a start must be `K0` and `H0`. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
+ 
+ | File | Content |
+ |---|---|
+@@ -14,7 +14,7 @@ This is a second evaluator, for looking and learning. It follows edition 3 as of
+ | [RULE-NOTES.md](RULE-NOTES.md) | Where the rules were unclear, and where the two evaluators disagreed. |
+ | `test/` | The comparison with the reference evaluator, and its output. |
+ 
+-## What works
++## What worked before the naming change
+ 
+ - Both edition 3 profiles, `a3a-pair` and `a3b-pair` (which adds case analysis and rules), both observers, scheduled interruptions, and the reports for a start that is refused before it runs.
+ - The playground agrees with the reference evaluator on all 200 files of `compiler/m2/editions/E3` (172 on `a3a-pair`, 28 on `a3b-pair`) and on the 38 starts inside `byte-cases.json`.
+@@ -34,9 +34,9 @@ python3 test/build_reference.py --ocamlopt PATH --out NEW_FOLDER > test/build-re
+ node test/compare.mjs --reference NEW_FOLDER/evaluator > test/results.txt
+ ~~~
+ 
+-`reference/ocaml/run.py` builds only with a recorded Windows compiler. `build_reference.py` compiles the same locked sources with any OCaml, then checks that the program reproduces the recorded output of every suite in it ([output](test/build-results.txt)).
++`reference/ocaml/run.py` builds only with a recorded Windows compiler. `build_reference.py` compiles the same locked sources with any OCaml, then checks that the program reproduces the recorded output of every suite in it. A start that ends with exit 2 must give a message and no record, and counts as refused ([output](test/build-results.txt)).
+ 
+-`compare.mjs` needs Node 21 or later ([output](test/results.txt)). Against the reference it runs each start under both observers and compares the outcome, the result, both prices, and for every step its site, its price, both allowances, and the branch or rule taken after it. The value of a single step is not compared, only the final result. When both refuse a start as a tool error, the script compares the number of faults and prints both messages; their wording differs.
++`compare.mjs` needs Node 21 or later ([output](test/results.txt)). Against the reference it runs each start under both observers and compares the outcome, the result, both prices, and for every step its site, its price, both allowances, and the branch or rule taken after it. The names are compared too: those of a step's operands, of the value it gives (at Stage and at Commit), and of the fields of a value it forms. The names in the lines between the events and in the last line are not compared, and neither are the contents of a single step, only the final result. When both refuse a start as a tool error, the script compares the number of faults and prints both messages; their wording differs.
+ 
+ | Part | Compared with | Starts | Result |
+ |---|---|---|---|
+@@ -48,12 +48,12 @@ node test/compare.mjs --reference NEW_FOLDER/evaluator > test/results.txt
+ | 6. All E3 starts, both profiles | the edition's desk predictions | 238 | all agree |
+ | 7. The `a3b-pair` starts of part 4 | outcomes worked out by hand from the rules | 15 | all agree |
+ 
+-Of the 122 starts in part 5, 56 reach a case analysis or a call of a definition with rules. The others test the rest of the language on this profile, or are refused with a report.
++The table records the comparison before the change of names. Since then part 4 has 18 more starts (8 with other labels, 10 for names), and part 8 compares those 10 with names worked out by hand. Of the 122 starts in part 5, 56 reach a case analysis or a call of a definition with rules. The others test the rest of the language on this profile, or are refused with a report.
+ 
+-`loom.js` was finished before the reference had `a3b-pair` and is unchanged since. For case analysis and rules, only the originals of the starts in part 5 had been compared with the reference until then, on the older profile `b4-pair`. Two details had been taken over from the reference earlier, on `a3a-pair`: the activation number of the entry step, and that the line feed at the end of a document is optional (B and C in [RULE-NOTES.md](RULE-NOTES.md)).
++`loom.js` was finished before the reference had `a3b-pair` and was unchanged until this naming patch. For case analysis and rules, only the originals of the starts in part 5 had been compared with the reference until then, on the older profile `b4-pair`. Two details had been taken over from the reference earlier, on `a3a-pair`: the activation number of the entry step, and that the line feed at the end of a document is optional (B and C in [RULE-NOTES.md](RULE-NOTES.md)).
+ 
+ About 5,700 random `a3b-pair` programs, half of them from a generator that also makes mistakes on purpose, ran on both evaluators without a difference. To see that the comparison can fail, 37 faults were planted in `loom.js` one at a time (a wrong price, swapped answers, a refused step that is paid, and so on). Each one made it fail.
+ 
+-The page was opened from disk in Chromium 1255 (Playwright build). All examples that run were stepped forward and back. Of the 200 E3 files 196 were run to the end and 4 were refused before the start, as they should be. The page requested only its own five files. A script also checked loading, refused files and text, hidden characters, long runs and the arrow keys. In Firefox 161 a script stepped all examples and checked hidden characters, a lone surrogate, a complete long run and the arrow keys. No file was opened there.
++Before the naming change, the page was opened from disk in Chromium 1255 (Playwright build). All examples that run were stepped forward and back. Of the 200 E3 files 196 were run to the end and 4 were refused before the start, as they should be. The page requested only its own five files. A script also checked loading, refused files and text, hidden characters, long runs and the arrow keys. In Firefox 161 a script stepped all examples and checked hidden characters, a lone surrogate, a complete long run and the arrow keys. No file was opened there.
+ 
+ **NOT RUN:** Safari, a screen reader, and the recorded Windows build of the reference. The browser checks, the random programs and the planted faults were run by hand and are not in this folder.
+diff --git a/playground/app.js b/playground/app.js
+index 24518ce..16512a5 100644
+--- a/playground/app.js
++++ b/playground/app.js
+@@ -159,7 +159,7 @@
+     if (operands.length > 0) row("With values", drawOne(site, operands));
+     drawPrice(event, row);
+     if (event.status === "paid" || event.status === "interrupted commit") {
+-      if (event.value) row("Gives", element("span", "code", Loom.show(event.value, 2000)), event.reused ? " (an equal value already existed; the price is the same)" : "");
++      if (event.value) row("Gives", element("span", "code", Loom.show(event.value, 2000)), event.formation ? ` (new value ${event.formation[1]})` : Array.isArray(run.name(event.value)) && run.name(event.value)[0] === "formed" ? ` (uses value ${run.name(event.value)[1]})` : "");
+       else row("Gives", `enters ${(site.target ?? site.definition).name}`);
+     } else row("Gives", "nothing, this step was not completed or paid");
+     if (event.then.length > 0) row("Then, free", list(event.then.map((note) => noteText(note, site))));
+diff --git a/playground/examples.js b/playground/examples.js
+index ccf2edb..7a37864 100644
+--- a/playground/examples.js
++++ b/playground/examples.js
+@@ -200,7 +200,7 @@
+     {
+       id: "same-value",
+       title: "11. Paying again for an equal value",
+-      text: "The program forms ⟨x⟩ twice. Loom keeps equal values only once, so the second one is already there. It still costs the same. If the price dropped, a program's cost would depend on what else had happened to be computed.",
++      text: "The program forms ⟨x⟩ twice. The two answers have equal contents but separate names: value 1 and value 2. Each formation pays the full price. Reading a value that was already obtained keeps its name, without forming it again.",
+       document: start("same-value", {
+         pool: { seven: 7 }, input: "seven", grant: { W: 30, C: 10 },
+         definitions: {
+diff --git a/playground/loom.js b/playground/loom.js
+index d0585e5..b740bd8 100644
+--- a/playground/loom.js
++++ b/playground/loom.js
+@@ -197,8 +197,8 @@
+     return text;
+   }
+ 
+-  /** The values a run holds. Equal contents share one entry (TUPLE.md, Equal content). */
+-  class Store {
++  /** A catalogue content check, not the names of values formed in a run. */
++  class Catalogue {
+     constructor() {
+       this.known = new Map();
+       this.ids = new Map();
+@@ -257,7 +257,7 @@
+ 
+     // Build children before parents, with an own stack: a chain can be long.
+     const order = [];
+-    const contents = new Store();
++    const contents = new Catalogue();
+     const state = new Map();
+     for (const first of entries.values()) {
+       const todo = [first];
+@@ -485,6 +485,7 @@
+     for (const [name, value] of context) if (name !== "descriptors" && name !== "schedule") aString(value, `context ${name}`);
+     const descriptors = aRecord(context.get("descriptors"), "descriptors", ["canonical", "hash", "profile"]);
+     for (const [name, value] of descriptors) aString(value, `descriptors ${name}`);
++    for (const [name, label] of [["canonical", "K0"], ["hash", "H0"]]) if (descriptors.get(name) !== label) refuse(`descriptors ${name}`, `must be "${label}"`);
+     const profile = descriptors.get("profile");
+     if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" is not an edition 3 profile (a3a-pair or a3b-pair)`);
+     if (context.get("export") !== "b") refuse("context export", 'must be "b"');
+@@ -865,16 +866,43 @@
+       // Starting values: every natural of the pool, and the tuples and cases the
+       // input, the literals and builtin_pool reach. Then the two constants (E3-c).
+       const { pool, program, input, builtinPool } = start;
+-      this.store = new Store();
++      this.names = new WeakMap();
++      this.formed = 0n;
+       const literals = [...program.definitions.values()].flatMap((d) => [...d.sites.values()]).filter((s) => s.op === "literal");
+       const rooted = closure([input, ...literals.map((s) => s.entry), ...builtinPool]);
+-      for (const entry of pool.order) if (entry.value.kind === "natural" || rooted.has(entry)) this.store.hold(entry.value);
+-      this.empty = this.store.hold(tuple([])).value;
+-      this.none = this.store.hold(caseOf("option", 2n, 0n, this.empty)).value;
++      for (const entry of pool.order) {
++        const v = entry.value;
++        if (v.kind !== "natural" && !rooted.has(entry)) continue;
++        this.names.set(v, v.kind === "natural" && v.value === 0n ? ["canonical", "natural-zero"] : entry.label);
++        if (v.kind === "tuple" && v.fields.length === 0) this.empty = v;
++        if (v.kind === "case" && v.choice === "option" && v.count === 2n && v.number === 0n &&
++            v.payload.kind === "tuple" && v.payload.fields.length === 0) this.none = v;
++      }
++      if (!this.empty) {
++        this.empty = tuple([]);
++        this.names.set(this.empty, ["builtin", "empty-tuple"]);
++      }
++      if (!this.none) {
++        this.none = caseOf("option", 2n, 0n, this.empty);
++        this.names.set(this.none, ["builtin", "none"]);
++      }
+ 
+       this.ready = { site: program.entry.entry, operands: [input.value], env: null, activation: null, waiting: null };
+     }
+ 
++    /** Names of supplied values and of paid formations (one number per formation). */
++    name(value) {
++      const name = this.names.get(value);
++      if (name === undefined) throw new Error("a value has no name");
++      return name;
++    }
++
++    form(value) {
++      const formation = ["formed", ++this.formed];
++      this.names.set(value, formation);
++      return { value, formation };
++    }
++
+     next() {
+       if (this.outcome) return null;
+       const { site, operands, env, activation, waiting } = this.ready;
+@@ -887,7 +915,7 @@
+         number: this.events.length + 1, site, visit, operands, env, waiting,
+         activation, // null for the entry: it opens the first activation
+         price: null, possible: null, before, debit: [0n, 0n], after: before,
+-        status: "paid", value: null, reused: false, then: [],
++        status: "paid", value: null, formation: null, then: [],
+       };
+       this.events.push(event);
+       this.ready = null;
+@@ -920,7 +948,7 @@
+       } else {
+         const held = this.answer(site, operands, env);
+         event.value = held.value;
+-        event.reused = held.reused;
++        event.formation = held.formation;
+         if (interrupt === "commit") return stop("interrupted commit", { kind: "stop", cause: schedule.cause });
+         this.give(event, held.value, waiting);
+       }
+@@ -930,24 +958,24 @@
+     /** The value a paid event yields. */
+     answer(site, operands, env) {
+       const [x, y] = operands;
+-      const plain = (value) => ({ value, reused: false });
++      const plain = (value) => ({ value, formation: null });
+       const numbers = x?.kind === "natural" && y?.kind === "natural";
+       switch (site.op) {
+         case "local": return plain(lookUp(env, site.binder));
+         case "literal": return plain(site.entry.value);
+-        case "tuple": return this.store.hold(tuple(operands));
+-        case "case": return this.store.hold(caseOf(site.choice, site.count, site.number, x));
+-        case "length": return x.kind === "tuple" ? this.store.hold(natural(BigInt(x.fields.length))) : plain(this.none);
++        case "tuple": return this.form(tuple(operands));
++        case "case": return this.form(caseOf(site.choice, site.count, site.number, x));
++        case "length": return x.kind === "tuple" ? this.form(natural(BigInt(x.fields.length))) : plain(this.none);
+         case "get": {
+           const inside = x.kind === "tuple" && y.kind === "natural" && y.value < BigInt(x.fields.length);
+           return plain(inside ? x.fields[Number(y.value)] : this.none);
+         }
+-        case "add": return numbers ? this.store.hold(natural(x.value + y.value)) : plain(this.none);
+-        case "sub": return numbers ? this.store.hold(natural(difference(x, y))) : plain(this.none);
++        case "add": return numbers ? this.form(natural(x.value + y.value)) : plain(this.none);
++        case "sub": return numbers ? this.form(natural(difference(x, y))) : plain(this.none);
+         case "compare": {
+           if (!numbers) return plain(this.none);
+           const order = x.value < y.value ? 0n : x.value === y.value ? 1n : 2n;
+-          return this.store.hold(caseOf("order", 3n, order, this.empty));
++          return this.form(caseOf("order", 3n, order, this.empty));
+         }
+       }
+     }
+diff --git a/playground/test/build_reference.py b/playground/test/build_reference.py
+index 6222918..0a97871 100644
+--- a/playground/test/build_reference.py
++++ b/playground/test/build_reference.py
+@@ -47,19 +47,22 @@ def main():
+     evaluator = str((args.out / "evaluator").resolve())
+ 
+     def purchase(arguments):
+-        done = subprocess.run([evaluator, *arguments], capture_output=True, stdin=subprocess.DEVNULL, check=True)
+-        if done.stderr:
+-            sys.exit("unexpected diagnostics")
++        # Exit 0 gives a record and no message. Exit 2 refuses the start: a message and no record.
++        done = subprocess.run([evaluator, *arguments], capture_output=True, stdin=subprocess.DEVNULL)
++        if (done.returncode, bool(done.stdout), bool(done.stderr)) not in ((0, True, False), (2, False, True)):
++            sys.exit(f"{arguments[0]} {arguments[1]}: exit {done.returncode}, {len(done.stdout)} bytes of record, message: {done.stderr[:200]!r}")
+         return done.stdout
+ 
+     failed = 0
+     with ThreadPoolExecutor(os.cpu_count()) as pool:
+         for suite, (starts, count) in run.SUITES.items():
+             plan = [(name, observer, *rest) for name, observers, *rest in starts({}) for observer in observers]
+-            records = b"".join(pool.map(purchase, plan))
++            answers = list(pool.map(purchase, plan))
++            records = b"".join(answers)
++            refused = answers.count(b"")
+             same = len(plan) == count and (len(records), hashlib.sha256(records).hexdigest()) == run.REFERENCE_RECORDS[suite][None]
+             failed += not same
+-            print(f"suite {suite}: {len(plan)} runs, {len(records)} bytes, {'same digest as recorded' if same else 'DIFFERENT from the record'}")
++            print(f"suite {suite}: {len(plan)} runs{f' ({refused} refused)' if refused else ''}, {len(records)} bytes, {'same digest as recorded' if same else 'DIFFERENT from the record'}")
+     sys.exit(1 if failed else 0)
+ 
+ 
+diff --git a/playground/test/compare.mjs b/playground/test/compare.mjs
+index 19238b3..b07e0d0 100644
+--- a/playground/test/compare.mjs
++++ b/playground/test/compare.mjs
+@@ -8,8 +8,9 @@
+  * Against the reference, every start runs under both observers. Two runs agree
+  * when every event has the same site, visit, activation, requested price, paid
+  * price and remaining allowances, both on work and on construction, the same
+- * answer to "was this value already there" and the same free steps after it (a
+- * let, the branch or the rule taken), and when the public outcome is the same:
++ * names (of the operands, of the value given, both at Stage and at Commit, and
++ * of the slots of a value formed) and the same free steps after it (a let, the
++ * branch or the rule taken), and when the public outcome is the same:
+  * the result in full, the failure with its arguments, or the reason for the
+  * stop, and for linked-exact also the selected event's price and what was left
+  * after it.
+@@ -20,7 +21,7 @@ import { spawnSync } from "node:child_process";
+ import { readFileSync, readdirSync } from "node:fs";
+ import { createRequire } from "node:module";
+ import { fileURLToPath } from "node:url";
+-import { edgeCases, ruleCases } from "./edge-cases.mjs";
++import { edgeCases, nameCases, ruleCases } from "./edge-cases.mjs";
+ 
+ const require = createRequire(import.meta.url);
+ const Loom = require("../loom.js");
+@@ -43,7 +44,14 @@ const byName = (value) => {
+   if (value === null || typeof value !== "object") return value;
+   return Object.fromEntries(Object.keys(value).sort().map((name) => [name, byName(value[name])]));
+ };
+-const text = (value) => JSON.stringify(byName(value), (_, v) => (typeof v === "bigint" ? `#${v}` : v)).replace(/"#(\d+)"/g, "$1");
++function text(value) {
++  if (typeof value === "bigint") return String(value);
++  if (Array.isArray(value)) return "[" + value.map(v => text(v) ?? "null").join(",") + "]";
++  if (value !== null && typeof value === "object")
++    return "{" + Object.keys(value).sort().filter(k => text(value[k]) !== undefined)
++      .map(k => JSON.stringify(k) + ":" + text(value[k])).join(",") + "}";
++  return JSON.stringify(value);
++}
+ 
+ // ------------------------------------------------- the two sides, one shape
+ 
+@@ -93,11 +101,31 @@ function reference({ bytes }, observer) {
+     outcome,
+     events: events.map((e) => ({
+       site: e.site, visit: e.visit, activation: e.activation, requested: e.requested, paid: e.event_debit, left: e.settled,
+-      reused: e.fragments.some((f) => f.publication?.interned === true), free: e.free,
++      ...recordNames(e), free: e.free,
+     })),
+   };
+ }
+ 
++/** The names in an event: k for value k, else as the record has them. */
++function recordNames(event) {
++  const phase = (name) => event.fragments.find((f) => f.phase === name);
++  const [quote, stage, publication] = [phase("Quote"), phase("Stage"), phase("Commit")?.publication];
++  const names = (p) => {
++    if (!p?.reference) return null; // the entry and a call give no value
++    const formed = "header" in p || "natural" in p || (event.event === "length" && p.route === "tuple");
++    return { value: p.reference, formed: formed ? (p.slots ?? []) : null };
++  };
++  const { reference, operands } = event.source ?? {};
++  return {
++    // Before its quote a step is compared without the names of its operands.
++    operandNames: quote ? (event.event === "entry" ? [reference] : (operands ?? quote.prepayment ?? []).map((x) => x.reference)) : null,
++    stage: names(stage),
++    commit: names(publication),
++    // The earlier rule for names has this member. It must not pass by chance.
++    interned: [stage, publication].some((p) => p && "interned" in p),
++  };
++}
++
+ function playground(bytes, observer) {
+   let start;
+   let admitted;
+@@ -116,6 +144,10 @@ function playground(bytes, observer) {
+   const { run } = admitted;
+   while (run.next());
+   const { outcome: end, sample, events } = run;
++  const named = ({ value, formation }) => value && {
++    value: run.name(value),
++    formed: formation && (value.kind === "tuple" ? value.fields : value.kind === "case" ? [value.payload] : []).map((v) => run.name(v)),
++  };
+   const shown = (value) => (value.kind === "natural" ? value.value : Loom.show(value));
+   const outcome = {};
+   if (end.kind === "result") outcome.result = shown(end.value);
+@@ -127,7 +159,8 @@ function playground(bytes, observer) {
+     paid: [start.grant.get("W") - run.work, start.grant.get("C") - run.construction],
+     outcome,
+     events: events.map((e) => ({
+-      site: e.site.name, visit: e.visit, activation: e.activation, requested: e.price, paid: e.debit, left: e.after, reused: e.reused, free: e.then.map(freeNote),
++      site: e.site.name, visit: e.visit, activation: e.activation, requested: e.price, paid: e.debit, left: e.after,
++      operandNames: e.price && e.operands.map((v) => run.name(v)), stage: named(e), commit: named(e), interned: false, free: e.then.map(freeNote),
+     })),
+   };
+ }
+@@ -214,7 +247,7 @@ part(
+   reference,
+ );
+ part("3. The playground's own examples", examples.map((e) => ({ name: e.id, bytes: Buffer.from(e.document) })), reference);
+-part("4. Small starts for places where the rules are unclear or little tested", [...edgeCases, ...ruleCases], reference);
++part("4. Small starts for places where the rules are unclear or little tested", [...edgeCases, ...ruleCases, ...nameCases], reference);
+ 
+ // These suites are for the older profile b4-pair: b6 has case analysis, b14 has
+ // rules. Turn each start into an a3b-pair start the way E3-f does.
+@@ -305,6 +338,11 @@ part("7. The a3b-pair starts of part 4 against outcomes worked out by hand from
+   return { kind: "tool error", faults: ours.message?.includes(expected.refusal) ? undefined : -1n };
+ });
+ 
++part("8. The starts for names of part 4 against names worked out by hand", nameCases, ({ expected }, observer, ours) => {
++  const events = (ours.events ?? []).slice(0, expected.length);
++  return { ...ours, events: expected.map((names, i) => ({ ...events[i], stage: names, commit: names })) };
++});
++
+ console.log("\nTotals\n------");
+ let bad = 0;
+ for (const [title, { starts, purchases, agree, differ }] of totals) {
+diff --git a/playground/test/edge-cases.mjs b/playground/test/edge-cases.mjs
+index c8d7347..1836b74 100644
+--- a/playground/test/edge-cases.mjs
++++ b/playground/test/edge-cases.mjs
+@@ -28,6 +28,7 @@ const start = () => ({
+ 
+ export const edgeCases = [];
+ export const ruleCases = [];
++export const nameCases = [];
+ const add = (name, change, spell = (text) => text) => {
+   const document = start();
+   change(document);
+@@ -56,6 +57,13 @@ add("2 input reaching 65,535 places through 15 shared tuples", (d) => { d.admiss
+ add("2 input reaching 131,071 places through 16 shared tuples", (d) => { d.admissions.h = doubled(16)(d); });
+ add("2 the same 16 shared tuples in builtin_pool", (d) => { d.builtin_pool = [doubled(16)(d)]; });
+ 
++// The two labels of the descriptors are fixed.
++for (const profile of ["a3a-pair", "a3b-pair"]) {
++  for (const [member, label] of [["canonical", "K1"], ["hash", "H1"], ["canonical", ""], ["hash", "K0"]]) {
++    add(`${profile} with the label ${JSON.stringify(label)} as ${member}`, (d) => { Object.assign(d.context.descriptors, { profile, [member]: label }); });
++  }
++}
++
+ add("3 one built-in name declared once", (d) => { d.declarations = [["option", 2]]; });
+ add("3 one built-in name declared twice", (d) => { d.declarations = [["option", 2], ["option", 2]]; });
+ add("3 one new name declared three times", (d) => { d.declarations = [["a", 2], ["a", 2], ["a", 3]]; });
+@@ -156,3 +164,46 @@ addRule("an analysis without branches for a choice of count zero", gives("option
+   all.d.sites = { n0: ["case_of", "n1", "never", [], null], n1: ["local", "d.p"] };
+   d.selection = ["d", "n1", 1];
+ });
++
++// ------------------------------------------------------ names, worked by hand
++// The k-th value formed in a run is value k. `expected` has for each step the
++// name of the value it gives and, if the step forms it, the names of its slots.
++
++const formed = (k) => ["formed", BigInt(k)];
++const uses = (value) => ({ value, formed: null });
++const forms = (k, ...slots) => ({ value: formed(k), formed: slots });
++const nothing = null; // the entry, a call, and a step that is not paid
++const addNames = (name, expected, sites, change = () => {}) => {
++  const document = start();
++  Object.assign(document.context.descriptors, { profile: "a3b-pair" });
++  Object.assign(document.pool, { seven: 7, zero: 0 });
++  document.program.definitions.d.sites = sites;
++  document.grant = { W: 500, C: 100 };
++  change(document, document.program.definitions);
++  nameCases.push({ name, expected, bytes: Buffer.from(JSON.stringify(document)) });
++};
++const x = ["local", "d.p"];
++const two = ["literal", "two"];
++const sum = (n) => ({ [n]: ["prim", "add", [`${n}x`, `${n}y`]], [`${n}x`]: x, [`${n}y`]: two });
++
++addNames("names: 5+2 twice, with a 7 in the pool", [nothing, uses("five"), uses("two"), forms(1), uses("five"), uses("two"), forms(2), forms(3, formed(1), formed(2))],
++  { n0: ["tuple", ["s", "t"]], ...sum("s"), ...sum("t") });
++// Slots with equal contents, the later one first; then the field that get gives.
++const pair = { n0: ["let", "a", "m"], a: ["tuple", ["a1"]], a1: x, m: ["let", "b", "body"], b: ["tuple", ["b1"]], b1: x };
++const twins = [nothing, uses("five"), forms(1, "five"), uses("five"), forms(2, "five")];
++addNames("names: two equal tuples, exchanged", [...twins, uses(formed(2)), uses(formed(1)), forms(3, formed(2), formed(1))],
++  { ...pair, body: ["tuple", ["l", "r"]], l: ["local", "d.m"], r: ["local", "d.n0"] }, (d) => { d.selection = ["d", "a", 1]; });
++addNames("names: get keeps the name of the field", [...twins, uses(formed(2)), uses(formed(1)), forms(3, formed(2), formed(1)), uses(["canonical", "natural-zero"]), uses(formed(2)), forms(4, formed(2))],
++  { ...pair, body: ["tuple", ["g"]], g: ["get", "t", "z"], t: ["tuple", ["l", "r"]], z: ["literal", "zero"], l: ["local", "d.m"], r: ["local", "d.n0"] }, (d) => { d.selection = ["d", "a", 1]; });
++addNames("names: a zero from the document and one that is formed", [nothing, uses(["canonical", "natural-zero"]), uses("two"), uses("five"), forms(1), forms(2, ["canonical", "natural-zero"], formed(1))],
++  { n0: ["tuple", ["z", "s"]], z: ["literal", "zero"], s: ["prim", "sub", ["t", "f"]], t: two, f: x });
++addNames("names: a wrong kind takes no number", [nothing, uses("empty"), uses("five"), uses(["builtin", "none"]), uses("five"), uses("five"), forms(1, "empty"), forms(2, ["builtin", "none"], formed(1))],
++  { n0: ["tuple", ["w", "c"]], w: ["prim", "add", ["e", "f"]], e: ["literal", "empty"], f: x, c: ["prim", "compare", ["g", "h"]], g: x, h: x });
++addNames("names: a length equal to a number of the document", [nothing, uses("five"), uses("five"), forms(1, "five", "five"), forms(2)],
++  { n0: ["length", "t"], t: ["tuple", ["l", "r"]], l: x, r: x });
++addNames("names: a refused formation takes no number", [nothing, uses("five"), uses("two"), forms(1), nothing],
++  { n0: ["tuple", ["s"]], ...sum("s") }, (d) => { d.grant.C = 3; });
++for (const [after, last] of [["before-quote", nothing], ["hold", nothing], ["commit", forms(2, formed(1))]]) {
++  addNames(`names: a formation interrupted at ${after}`, [nothing, uses("five"), uses("two"), forms(1), last],
++    { n0: ["tuple", ["s"]], ...sum("s") }, (d) => { d.context.schedule = { after, cause: "test", selection: ["d", "n0", 1] }; });
++}

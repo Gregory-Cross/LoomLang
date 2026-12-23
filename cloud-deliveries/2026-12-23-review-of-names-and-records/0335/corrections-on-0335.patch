@@ -1,0 +1,656 @@
+diff --git a/playground/README.md b/playground/README.md
+index 303bdd2..10b3e41 100644
+--- a/playground/README.md
++++ b/playground/README.md
+@@ -4,7 +4,7 @@ A page for stepping through runs of Loom, edition 3. Open `index.html` in a brow
+ 
+ Pick an example or open your own start document. The page shows the program in readable form (its own notation, since Loom has no written syntax yet) and goes forward and back one priced step at a time. For each step it shows the expression, its values, the names in scope, what waits for the answer, the price with its parts, and both allowances before and after. It ends with the result, or with the reason the run stopped. The left and right arrow keys step too, except in the document and in the list of examples.
+ 
+-This is a second evaluator, for looking and learning. It follows edition 3 as of commit `724fd4f`, with the proposed change to formed-value names. A formation gets the next number in its run, even when its contents are equal to an earlier value or one supplied by the document. Reading or selecting an existing value keeps its name. The price is unchanged. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
++This is a second evaluator, for looking and learning. It follows edition 3 as of commit `724fd4f`, with the decided rule for names. A formation gets the next number in its run, even when its contents are equal to an earlier value or one supplied by the document. Reading or selecting an existing value keeps its name. The price is unchanged. The labels `canonical` and `hash` of a start must be `K0` and `H0`. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
+ 
+ | File | Content |
+ |---|---|
+@@ -34,9 +34,9 @@ python3 test/build_reference.py --ocamlopt PATH --out NEW_FOLDER > test/build-re
+ node test/compare.mjs --reference NEW_FOLDER/evaluator > test/results.txt
+ ~~~
+ 
+-`reference/ocaml/run.py` builds only with a recorded Windows compiler. `build_reference.py` compiles the same locked sources with any OCaml, then checks that the program reproduces the recorded output of every suite in it ([output](test/build-results.txt)).
++`reference/ocaml/run.py` builds only with a recorded Windows compiler. `build_reference.py` compiles the same locked sources with any OCaml, then checks that the program reproduces the recorded output of every suite in it. A start that ends with exit 2 must give a message and no record, and counts as refused ([output](test/build-results.txt)).
+ 
+-`compare.mjs` needs Node 21 or later ([output](test/results.txt)). Against the reference it runs each start under both observers and compares the outcome, the result, both prices, and for every step its site, its price, both allowances, and the branch or rule taken after it. The names of each step’s given value and formation, including the ordered names of its fields and the Stage and Commit names, are compared too. The full contents of a single step are not compared, only the final result. When both refuse a start as a tool error, the script compares the number of faults and prints both messages; their wording differs.
++`compare.mjs` needs Node 21 or later ([output](test/results.txt)). Against the reference it runs each start under both observers and compares the outcome, the result, both prices, and for every step its site, its price, both allowances, and the branch or rule taken after it. The names are compared too: those of a step's operands, of the value it gives (at Stage and at Commit), and of the fields of a value it forms. The names in the lines between the events and in the last line are not compared, and neither are the contents of a single step, only the final result. When both refuse a start as a tool error, the script compares the number of faults and prints both messages; their wording differs.
+ 
+ | Part | Compared with | Starts | Result |
+ |---|---|---|---|
+@@ -48,7 +48,7 @@ node test/compare.mjs --reference NEW_FOLDER/evaluator > test/results.txt
+ | 6. All E3 starts, both profiles | the edition's desk predictions | 238 | all agree |
+ | 7. The `a3b-pair` starts of part 4 | outcomes worked out by hand from the rules | 15 | all agree |
+ 
+-The table records the earlier comparison, not a rerun against the changed evaluator. Of the 122 starts in part 5, 56 reach a case analysis or a call of a definition with rules. The others test the rest of the language on this profile, or are refused with a report.
++The table records the comparison before the change of names. Since then part 4 has 18 more starts (8 with other labels, 10 for names), and part 8 compares those 10 with names worked out by hand. Of the 122 starts in part 5, 56 reach a case analysis or a call of a definition with rules. The others test the rest of the language on this profile, or are refused with a report.
+ 
+ `loom.js` was finished before the reference had `a3b-pair` and was unchanged until this naming patch. For case analysis and rules, only the originals of the starts in part 5 had been compared with the reference until then, on the older profile `b4-pair`. Two details had been taken over from the reference earlier, on `a3a-pair`: the activation number of the entry step, and that the line feed at the end of a document is optional (B and C in [RULE-NOTES.md](RULE-NOTES.md)).
+ 
+diff --git a/playground/loom.js b/playground/loom.js
+index 3e72723..b740bd8 100644
+--- a/playground/loom.js
++++ b/playground/loom.js
+@@ -485,6 +485,7 @@
+     for (const [name, value] of context) if (name !== "descriptors" && name !== "schedule") aString(value, `context ${name}`);
+     const descriptors = aRecord(context.get("descriptors"), "descriptors", ["canonical", "hash", "profile"]);
+     for (const [name, value] of descriptors) aString(value, `descriptors ${name}`);
++    for (const [name, label] of [["canonical", "K0"], ["hash", "H0"]]) if (descriptors.get(name) !== label) refuse(`descriptors ${name}`, `must be "${label}"`);
+     const profile = descriptors.get("profile");
+     if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" is not an edition 3 profile (a3a-pair or a3b-pair)`);
+     if (context.get("export") !== "b") refuse("context export", 'must be "b"');
+diff --git a/playground/test/build_reference.py b/playground/test/build_reference.py
+index 6222918..0a97871 100644
+--- a/playground/test/build_reference.py
++++ b/playground/test/build_reference.py
+@@ -47,19 +47,22 @@ def main():
+     evaluator = str((args.out / "evaluator").resolve())
+ 
+     def purchase(arguments):
+-        done = subprocess.run([evaluator, *arguments], capture_output=True, stdin=subprocess.DEVNULL, check=True)
+-        if done.stderr:
+-            sys.exit("unexpected diagnostics")
++        # Exit 0 gives a record and no message. Exit 2 refuses the start: a message and no record.
++        done = subprocess.run([evaluator, *arguments], capture_output=True, stdin=subprocess.DEVNULL)
++        if (done.returncode, bool(done.stdout), bool(done.stderr)) not in ((0, True, False), (2, False, True)):
++            sys.exit(f"{arguments[0]} {arguments[1]}: exit {done.returncode}, {len(done.stdout)} bytes of record, message: {done.stderr[:200]!r}")
+         return done.stdout
+ 
+     failed = 0
+     with ThreadPoolExecutor(os.cpu_count()) as pool:
+         for suite, (starts, count) in run.SUITES.items():
+             plan = [(name, observer, *rest) for name, observers, *rest in starts({}) for observer in observers]
+-            records = b"".join(pool.map(purchase, plan))
++            answers = list(pool.map(purchase, plan))
++            records = b"".join(answers)
++            refused = answers.count(b"")
+             same = len(plan) == count and (len(records), hashlib.sha256(records).hexdigest()) == run.REFERENCE_RECORDS[suite][None]
+             failed += not same
+-            print(f"suite {suite}: {len(plan)} runs, {len(records)} bytes, {'same digest as recorded' if same else 'DIFFERENT from the record'}")
++            print(f"suite {suite}: {len(plan)} runs{f' ({refused} refused)' if refused else ''}, {len(records)} bytes, {'same digest as recorded' if same else 'DIFFERENT from the record'}")
+     sys.exit(1 if failed else 0)
+ 
+ 
+diff --git a/playground/test/compare.mjs b/playground/test/compare.mjs
+index 992b2b8..b07e0d0 100644
+--- a/playground/test/compare.mjs
++++ b/playground/test/compare.mjs
+@@ -8,8 +8,9 @@
+  * Against the reference, every start runs under both observers. Two runs agree
+  * when every event has the same site, visit, activation, requested price, paid
+  * price and remaining allowances, both on work and on construction, the same
+- * value and formation names (Stage, Commit, and ordered slots), and the same free steps after it (a
+- * let, the branch or the rule taken), and when the public outcome is the same:
++ * names (of the operands, of the value given, both at Stage and at Commit, and
++ * of the slots of a value formed) and the same free steps after it (a let, the
++ * branch or the rule taken), and when the public outcome is the same:
+  * the result in full, the failure with its arguments, or the reason for the
+  * stop, and for linked-exact also the selected event's price and what was left
+  * after it.
+@@ -20,12 +21,18 @@ import { spawnSync } from "node:child_process";
+ import { readFileSync, readdirSync } from "node:fs";
+ import { createRequire } from "node:module";
+ import { fileURLToPath } from "node:url";
+-
++import { edgeCases, nameCases, ruleCases } from "./edge-cases.mjs";
+ 
+ const require = createRequire(import.meta.url);
+ const Loom = require("../loom.js");
+ const examples = require("../examples.js");
+ 
++const flag = process.argv.indexOf("--reference");
++if (flag < 0) {
++  console.error("usage: node compare.mjs --reference PATH_TO_EVALUATOR");
++  process.exit(2);
++}
++const evaluator = process.argv[flag + 1];
+ const repository = fileURLToPath(new URL("../../", import.meta.url));
+ const E3 = "compiler/m2/editions/E3/";
+ const file = (path) => readFileSync(repository + path);
+@@ -66,7 +73,6 @@ const freeNote = ({ kind, site, arm, outside, target, rule, binder }) => {
+ };
+ 
+ function reference({ bytes }, observer) {
+-  const evaluator = process.argv[process.argv.indexOf("--reference") + 1];
+   const { batch, start } = JSON.parse(bytes);
+   const key = `${batch}/${start}`;
+   const run = spawnSync(evaluator, [key, observer, "program-stdin", String(bytes.length)], { input: bytes, maxBuffer: 2 ** 30 });
+@@ -79,22 +85,16 @@ function reference({ bytes }, observer) {
+     return { kind: "tool error", message, faults: BigInt(/has (\d+) pre-entry faults/.exec(message)?.[1] ?? 0) };
+   }
+   if (run.status !== 0) throw new Error(`the reference ended with exit code ${run.status} on ${key}`);
+-  return recordSide(run.stdout);
+-}
+-
+-/** Same projection for a reference capture or a frozen expected record. */
+-function recordSide(bytes, ordinary = false) {
+-  const records = bytes.toString().trimEnd().split("\n").map(parse);
++  const records = run.stdout.toString().trimEnd().split("\n").map(parse);
+   const last = records.at(-1);
+   if (last.kind === "pre-entry") return { kind: "report", report: last.report };
+-  if (last.kind !== "public-projection") throw new Error("reference capture has no terminal public projection");
++  if (last.kind !== "public-projection") throw new Error(`no projection for ${key}`);
+   const events = [];
+   for (const record of records) {
+     if (record.kind === "private-event") events.push({ ...record, free: [] });
+     else if (record.kind === "private-structure") events.at(-1).free.push(...freeStep(record));
+   }
+   const { later_readable_state, public_actions, ...outcome } = last.projection;
+-  if (ordinary) { delete outcome.selected_debit; delete outcome.available; }
+   return {
+     kind: "run",
+     paid: events.at(-1).committed_pair,
+@@ -106,18 +106,23 @@ function recordSide(bytes, ordinary = false) {
+   };
+ }
+ 
+-/** Preserve names on both sides of publication, not just a content hit bit. */
++/** The names in an event: k for value k, else as the record has them. */
+ function recordNames(event) {
+-  const stage = event.fragments.find((f) => f.phase === "Stage");
+-  const publication = event.fragments.find((f) => f.phase === "Commit")?.publication;
+-  const forms = (p) => p && ("header" in p || "natural" in p || (event.event === "length" && p.route === "tuple"));
++  const phase = (name) => event.fragments.find((f) => f.phase === name);
++  const [quote, stage, publication] = [phase("Quote"), phase("Stage"), phase("Commit")?.publication];
++  const names = (p) => {
++    if (!p?.reference) return null; // the entry and a call give no value
++    const formed = "header" in p || "natural" in p || (event.event === "length" && p.route === "tuple");
++    return { value: p.reference, formed: formed ? (p.slots ?? []) : null };
++  };
++  const { reference, operands } = event.source ?? {};
+   return {
+-    stageName: stage?.reference ?? null,
+-    valueName: publication?.reference ?? null,
+-    formation: forms(publication) ? { name: publication.reference, slots: publication.slots ?? [] } : null,
+-    stagedFormation: forms(stage) ? { name: stage.reference, slots: stage.slots ?? [] } : null,
+-    // Old records cannot silently pass even when their first ordinal agrees.
+-    oldNaming: Boolean(stage && "interned" in stage || publication && "interned" in publication),
++    // Before its quote a step is compared without the names of its operands.
++    operandNames: quote ? (event.event === "entry" ? [reference] : (operands ?? quote.prepayment ?? []).map((x) => x.reference)) : null,
++    stage: names(stage),
++    commit: names(publication),
++    // The earlier rule for names has this member. It must not pass by chance.
++    interned: [stage, publication].some((p) => p && "interned" in p),
+   };
+ }
+ 
+@@ -139,10 +144,10 @@ function playground(bytes, observer) {
+   const { run } = admitted;
+   while (run.next());
+   const { outcome: end, sample, events } = run;
+-  const formation = (e) => e.formation ? {
+-    name: e.formation,
+-    slots: (e.value.kind === "tuple" ? e.value.fields : e.value.kind === "case" ? [e.value.payload] : []).map((v) => run.name(v)),
+-  } : null;
++  const named = ({ value, formation }) => value && {
++    value: run.name(value),
++    formed: formation && (value.kind === "tuple" ? value.fields : value.kind === "case" ? [value.payload] : []).map((v) => run.name(v)),
++  };
+   const shown = (value) => (value.kind === "natural" ? value.value : Loom.show(value));
+   const outcome = {};
+   if (end.kind === "result") outcome.result = shown(end.value);
+@@ -155,10 +160,7 @@ function playground(bytes, observer) {
+     outcome,
+     events: events.map((e) => ({
+       site: e.site.name, visit: e.visit, activation: e.activation, requested: e.price, paid: e.debit, left: e.after,
+-      stageName: e.value ? run.name(e.value) : null,
+-      valueName: e.value ? run.name(e.value) : null,
+-      formation: formation(e), stagedFormation: formation(e), oldNaming: false,
+-      free: e.then.map(freeNote),
++      operandNames: e.price && e.operands.map((v) => run.name(v)), stage: named(e), commit: named(e), interned: false, free: e.then.map(freeNote),
+     })),
+   };
+ }
+@@ -191,164 +193,160 @@ function brief(side) {
+ 
+ // ------------------------------------------------------------------ the parts
+ 
+-export { playground, recordSide, difference, text };
+-
+-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+-  if (!process.argv.includes("--reference")) {
+-    console.error("usage: node compare.mjs --reference PATH_TO_EVALUATOR");
+-    process.exit(2);
+-  }
+-  const { edgeCases, ruleCases } = await import("./edge-cases.mjs");
+-  const totals = [];
+-  /** `against` gives the other side of a start: the reference, or a prediction. */
+-  function part(title, starts, against) {
+-    console.log(`\n${title}\n${"-".repeat(title.length)}`);
+-    const count = { starts: 0, purchases: 0, agree: 0, differ: 0 };
+-    for (const { name, bytes, observers = ["ordinary", "linked-exact"], ...rest } of starts) {
+-      count.starts++;
+-      const notes = [];
+-      let ours;
+-      for (const observer of observers) {
+-        count.purchases++;
+-        ours = playground(bytes, observer);
+-        const theirs = against({ name, bytes, ...rest }, observer, ours);
+-        const found = difference(ours, theirs);
+-        if (ours.kind === "tool error" && theirs.message) notes.push(`    the reference: ${theirs.message}`);
+-        if (!found) {
+-          count.agree++;
+-          continue;
+-        }
+-        count.differ++;
+-        notes.push(`    DIFFERENT (${observer}) ${found}`);
++const totals = [];
++/** `against` gives the other side of a start: the reference, or a prediction. */
++function part(title, starts, against) {
++  console.log(`\n${title}\n${"-".repeat(title.length)}`);
++  const count = { starts: 0, purchases: 0, agree: 0, differ: 0 };
++  for (const { name, bytes, observers = ["ordinary", "linked-exact"], ...rest } of starts) {
++    count.starts++;
++    const notes = [];
++    let ours;
++    for (const observer of observers) {
++      count.purchases++;
++      ours = playground(bytes, observer);
++      const theirs = against({ name, bytes, ...rest }, observer, ours);
++      const found = difference(ours, theirs);
++      if (ours.kind === "tool error" && theirs.message) notes.push(`    the reference: ${theirs.message}`);
++      if (!found) {
++        count.agree++;
++        continue;
+       }
+-      console.log(`${notes.some((n) => n.includes("DIFFERENT")) ? "x" : "="} ${name}: ${brief(ours)}`);
+-      for (const note of new Set(notes)) console.log(note);
++      count.differ++;
++      notes.push(`    DIFFERENT (${observer}) ${found}`);
+     }
+-    totals.push([title, count]);
++    console.log(`${notes.some((n) => n.includes("DIFFERENT")) ? "x" : "="} ${name}: ${brief(ours)}`);
++    for (const note of new Set(notes)) console.log(note);
+   }
++  totals.push([title, count]);
++}
+ 
+-  const profile = (document) => document.context.descriptors.profile;
++const profile = (document) => document.context.descriptors.profile;
+ 
+-  const folders = ["derived", "gaps", "mixed", "prices"];
+-  const files = folders.flatMap((folder) => readdirSync(`${repository}${E3}${folder}`).sort().map((name) => `${folder}/${name}`));
+-  const onProfile = (name) => files.filter((path) => profile(JSON.parse(file(E3 + path))) === name).map((path) => ({ name: path, bytes: file(E3 + path) }));
+-  const write = (document) => Buffer.from(JSON.stringify(document, (_, v) => (typeof v === "bigint" ? JSON.rawJSON(v.toString()) : v)));
+-  const suite = (batch) => parse(file(`reference/ocaml/${batch}-program-starts.json`).toString());
+-  const byteCases = parse(file(`${E3}byte-cases.json`).toString());
+-  const offers = [...byteCases.reports, ...byteCases.interruptions].map(({ offer, ...expected }) => ({
+-    name: `byte-cases.json ${offer.start}`,
+-    bytes: write(offer),
+-    profile: profile(offer),
+-    expected,
+-  }));
++const folders = ["derived", "gaps", "mixed", "prices"];
++const files = folders.flatMap((folder) => readdirSync(`${repository}${E3}${folder}`).sort().map((name) => `${folder}/${name}`));
++const onProfile = (name) => files.filter((path) => profile(JSON.parse(file(E3 + path))) === name).map((path) => ({ name: path, bytes: file(E3 + path) }));
++const write = (document) => Buffer.from(JSON.stringify(document, (_, v) => (typeof v === "bigint" ? JSON.rawJSON(v.toString()) : v)));
++const suite = (batch) => parse(file(`reference/ocaml/${batch}-program-starts.json`).toString());
++const byteCases = parse(file(`${E3}byte-cases.json`).toString());
++const offers = [...byteCases.reports, ...byteCases.interruptions].map(({ offer, ...expected }) => ({
++  name: `byte-cases.json ${offer.start}`,
++  bytes: write(offer),
++  profile: profile(offer),
++  expected,
++}));
+ 
+-  console.log("Loom playground against the reference evaluator");
+-  console.log('"=" both sides agree, "x" they differ. Prices are (work, construction).');
++console.log("Loom playground against the reference evaluator");
++console.log('"=" both sides agree, "x" they differ. Prices are (work, construction).');
+ 
+-  const inE3 = (name) => [...onProfile(name), ...offers.filter((o) => o.profile === name)];
+-  part("1. Every a3a-pair start in compiler/m2/editions/E3", inE3("a3a-pair"), reference);
+-  part(
+-    "2. Every a3b-pair start there, and the reference's own suite a3b",
+-    [...inE3("a3b-pair"), ...suite("a3b").map((start) => ({ name: `suite a3b ${start.start}`, bytes: write(start) }))],
+-    reference,
+-  );
+-  part("3. The playground's own examples", examples.map((e) => ({ name: e.id, bytes: Buffer.from(e.document) })), reference);
+-  part("4. Small starts for places where the rules are unclear or little tested", [...edgeCases, ...ruleCases], reference);
++const inE3 = (name) => [...onProfile(name), ...offers.filter((o) => o.profile === name)];
++part("1. Every a3a-pair start in compiler/m2/editions/E3", inE3("a3a-pair"), reference);
++part(
++  "2. Every a3b-pair start there, and the reference's own suite a3b",
++  [...inE3("a3b-pair"), ...suite("a3b").map((start) => ({ name: `suite a3b ${start.start}`, bytes: write(start) }))],
++  reference,
++);
++part("3. The playground's own examples", examples.map((e) => ({ name: e.id, bytes: Buffer.from(e.document) })), reference);
++part("4. Small starts for places where the rules are unclear or little tested", [...edgeCases, ...ruleCases, ...nameCases], reference);
+ 
+-  // These suites are for the older profile b4-pair: b6 has case analysis, b14 has
+-  // rules. Turn each start into an a3b-pair start the way E3-f does.
+-  function asE3(start) {
+-    const { admission_mode, rule_mode, ...rest } = start;
+-    const pool = { ...rest.pool };
+-    const label = (wanted, entry) => {
+-      const found = Object.keys(pool).find((name) => text(pool[name]) === text(entry));
+-      if (found) return found;
+-      pool[wanted] = entry;
+-      return wanted;
+-    };
+-    const empty = label("E3empty", ["tuple", []]);
+-    const none = label("E3none", ["case", "option", 2n, 0n, empty]);
+-    const context = { ...rest.context, descriptors: { ...rest.context.descriptors, profile: "a3b-pair" } };
+-    return { ...rest, context, pool, builtin_pool: [empty, none] };
+-  }
+-  part(
+-    "5. The starts of the reference's suites b4, b6 and b14, rewritten for a3b-pair",
+-    ["b4", "b6", "b14"].flatMap((batch) => suite(batch).map((start) => ({ name: `${batch} ${start.start}`, bytes: write(asE3(start)) }))),
+-    reference,
+-  );
++// These suites are for the older profile b4-pair: b6 has case analysis, b14 has
++// rules. Turn each start into an a3b-pair start the way E3-f does.
++function asE3(start) {
++  const { admission_mode, rule_mode, ...rest } = start;
++  const pool = { ...rest.pool };
++  const label = (wanted, entry) => {
++    const found = Object.keys(pool).find((name) => text(pool[name]) === text(entry));
++    if (found) return found;
++    pool[wanted] = entry;
++    return wanted;
++  };
++  const empty = label("E3empty", ["tuple", []]);
++  const none = label("E3none", ["case", "option", 2n, 0n, empty]);
++  const context = { ...rest.context, descriptors: { ...rest.context.descriptors, profile: "a3b-pair" } };
++  return { ...rest, context, pool, builtin_pool: [empty, none] };
++}
++part(
++  "5. The starts of the reference's suites b4, b6 and b14, rewritten for a3b-pair",
++  ["b4", "b6", "b14"].flatMap((batch) => suite(batch).map((start) => ({ name: `${batch} ${start.start}`, bytes: write(asE3(start)) }))),
++  reference,
++);
+ 
+-  // ---- Not the reference: outcomes that people worked out from the rules.
++// ---- Not the reference: outcomes that people worked out from the rules.
+ 
+-  const checks = parse(file(`${E3}checks.json`).toString());
+-  const predictions = new Map(Object.values(checks.examples).map((p) => [p.file, p]));
+-  for (const [name, p] of Object.entries(checks.derived_predictions)) predictions.set(`derived/${name}.json`, { ...p, outcome: p.status });
++const checks = parse(file(`${E3}checks.json`).toString());
++const predictions = new Map(Object.values(checks.examples).map((p) => [p.file, p]));
++for (const [name, p] of Object.entries(checks.derived_predictions)) predictions.set(`derived/${name}.json`, { ...p, outcome: p.status });
+ 
+-  /** A predicted value: a number, a list of fields, or [choice, number, payload]. */
+-  function written(value) {
+-    if (!Array.isArray(value)) return String(value);
+-    if (typeof value[0] === "string") return `${value[0]}.${value[1]}(${written(value[2])})`;
+-    return `⟨${value.map(written).join(",")}⟩`;
+-  }
++/** A predicted value: a number, a list of fields, or [choice, number, payload]. */
++function written(value) {
++  if (!Array.isArray(value)) return String(value);
++  if (typeof value[0] === "string") return `${value[0]}.${value[1]}(${written(value[2])})`;
++  return `⟨${value.map(written).join(",")}⟩`;
++}
+ 
+-  /**
+-   * Fills a desk prediction out to a full side. The edition predicts no list of
+-   * steps, so all but the last one are copied from ours. That last step, the
+-   * number of steps and the amount paid are predicted for some starts only.
+-   */
+-  function predicted({ name, expected }, observer, ours) {
+-    if (expected?.expected_line) return { kind: "report", report: parse(expected.expected_line).report };
+-    if (expected) {
+-      const { later_readable_state, public_actions, ...outcome } = parse(expected.expected_projection_line).projection;
+-      if (observer === "ordinary") for (const member of ["selected_debit", "available"]) delete outcome[member];
+-      const { site, visit, after, committed_prefix, committed_pair } = expected.terminal_stop;
+-      const count = committed_prefix + (after === "commit" ? 0n : 1n);
+-      return { kind: "run", paid: committed_pair, outcome, events: steps(ours, count, { site, visit }) };
+-    }
+-    const p = predictions.get(name);
+-    if (p.outcome === "tool-error") return { kind: "tool error" };
+-    // The predicted report is one sentence of prose that names the cause.
+-    if (p.outcome === "pre-entry") return { kind: "report", report: p.evidence.includes(ours.report?.cause) ? ours.report : {} };
+-    const outcome = {};
+-    const axis = { W: "work", C: "construction" }[p.outcome] ?? p.outcome;
+-    if (p.outcome === "return") outcome.result = Array.isArray(p.result) ? written(p.result) : p.result;
+-    else if (p.outcome === "failure") outcome.failure = p.result ? { held: [], payload: { definition: p.result.definition, arguments: p.result.arguments } } : ours.outcome.failure;
+-    else outcome.stop = { axis };
+-    if (observer === "linked-exact") [outcome.selected_debit, outcome.available] = p.linked;
+-    if (!p.last) return { kind: "run", paid: p.paid, outcome, events: ours.events ?? [] };
+-    const [definition, occurrence, visit] = p.last.site;
+-    const last = { site: `${definition}.${occurrence}`, visit, requested: p.last.request };
+-    // What was left before the last step is the grant without the predicted prefix.
+-    const paid = ours.events?.at(-1).paid ?? [];
+-    last.left = p.grant.map((grant, i) => grant - p.last.prefix[i] - paid[i]);
+-    return { kind: "run", paid: p.paid, outcome, events: steps(ours, p.count, last) };
++/**
++ * Fills a desk prediction out to a full side. The edition predicts no list of
++ * steps, so all but the last one are copied from ours. That last step, the
++ * number of steps and the amount paid are predicted for some starts only.
++ */
++function predicted({ name, expected }, observer, ours) {
++  if (expected?.expected_line) return { kind: "report", report: parse(expected.expected_line).report };
++  if (expected) {
++    const { later_readable_state, public_actions, ...outcome } = parse(expected.expected_projection_line).projection;
++    if (observer === "ordinary") for (const member of ["selected_debit", "available"]) delete outcome[member];
++    const { site, visit, after, committed_prefix, committed_pair } = expected.terminal_stop;
++    const count = committed_prefix + (after === "commit" ? 0n : 1n);
++    return { kind: "run", paid: committed_pair, outcome, events: steps(ours, count, { site, visit }) };
+   }
++  const p = predictions.get(name);
++  if (p.outcome === "tool-error") return { kind: "tool error" };
++  // The predicted report is one sentence of prose that names the cause.
++  if (p.outcome === "pre-entry") return { kind: "report", report: p.evidence.includes(ours.report?.cause) ? ours.report : {} };
++  const outcome = {};
++  const axis = { W: "work", C: "construction" }[p.outcome] ?? p.outcome;
++  if (p.outcome === "return") outcome.result = Array.isArray(p.result) ? written(p.result) : p.result;
++  else if (p.outcome === "failure") outcome.failure = p.result ? { held: [], payload: { definition: p.result.definition, arguments: p.result.arguments } } : ours.outcome.failure;
++  else outcome.stop = { axis };
++  if (observer === "linked-exact") [outcome.selected_debit, outcome.available] = p.linked;
++  if (!p.last) return { kind: "run", paid: p.paid, outcome, events: ours.events ?? [] };
++  const [definition, occurrence, visit] = p.last.site;
++  const last = { site: `${definition}.${occurrence}`, visit, requested: p.last.request };
++  // What was left before the last step is the grant without the predicted prefix.
++  const paid = ours.events?.at(-1).paid ?? [];
++  last.left = p.grant.map((grant, i) => grant - p.last.prefix[i] - paid[i]);
++  return { kind: "run", paid: p.paid, outcome, events: steps(ours, p.count, last) };
++}
+ 
+-  /** Our steps with the predicted number of them and the predicted last one. */
+-  function steps(ours, count, last) {
+-    const events = (ours.events ?? []).slice(0, Number(count) - 1);
+-    return [...events, { ...ours.events?.at(-1), ...last }];
+-  }
+-  part(
+-    "6. Every start in E3 against the edition's own desk predictions (not a run of the reference)",
+-    [
+-      ...onProfile("a3a-pair"),
+-      ...onProfile("a3b-pair"),
+-      ...offers.map((o) => ({ ...o, observers: o.expected.expected_line ? [o.expected.observer] : undefined })),
+-    ],
+-    predicted,
+-  );
++/** Our steps with the predicted number of them and the predicted last one. */
++function steps(ours, count, last) {
++  const events = (ours.events ?? []).slice(0, Number(count) - 1);
++  return [...events, { ...ours.events?.at(-1), ...last }];
++}
++part(
++  "6. Every start in E3 against the edition's own desk predictions (not a run of the reference)",
++  [
++    ...onProfile("a3a-pair"),
++    ...onProfile("a3b-pair"),
++    ...offers.map((o) => ({ ...o, observers: o.expected.expected_line ? [o.expected.observer] : undefined })),
++  ],
++  predicted,
++);
+ 
+-  part("7. The a3b-pair starts of part 4 against outcomes worked out by hand from the rules", ruleCases.map((c) => ({ ...c, observers: ["ordinary"] })), ({ expected }, observer, ours) => {
+-    if (expected.outcome) return { ...expected, kind: "run", events: ours.events ?? [] };
+-    if (expected.cause) return { kind: "report", report: ours.report?.cause === expected.cause ? ours.report : {} };
+-    return { kind: "tool error", faults: ours.message?.includes(expected.refusal) ? undefined : -1n };
+-  });
++part("7. The a3b-pair starts of part 4 against outcomes worked out by hand from the rules", ruleCases.map((c) => ({ ...c, observers: ["ordinary"] })), ({ expected }, observer, ours) => {
++  if (expected.outcome) return { ...expected, kind: "run", events: ours.events ?? [] };
++  if (expected.cause) return { kind: "report", report: ours.report?.cause === expected.cause ? ours.report : {} };
++  return { kind: "tool error", faults: ours.message?.includes(expected.refusal) ? undefined : -1n };
++});
+ 
+-  console.log("\nTotals\n------");
+-  let bad = 0;
+-  for (const [title, { starts, purchases, agree, differ }] of totals) {
+-    bad += differ;
+-    console.log(`${title}\n    ${starts} starts, ${purchases} runs: ${agree} agree, ${differ} differ`);
+-  }
+-  process.exit(bad ? 1 : 0);
++part("8. The starts for names of part 4 against names worked out by hand", nameCases, ({ expected }, observer, ours) => {
++  const events = (ours.events ?? []).slice(0, expected.length);
++  return { ...ours, events: expected.map((names, i) => ({ ...events[i], stage: names, commit: names })) };
++});
++
++console.log("\nTotals\n------");
++let bad = 0;
++for (const [title, { starts, purchases, agree, differ }] of totals) {
++  bad += differ;
++  console.log(`${title}\n    ${starts} starts, ${purchases} runs: ${agree} agree, ${differ} differ`);
+ }
++process.exit(bad ? 1 : 0);
+diff --git a/playground/test/edge-cases.mjs b/playground/test/edge-cases.mjs
+index c8d7347..1836b74 100644
+--- a/playground/test/edge-cases.mjs
++++ b/playground/test/edge-cases.mjs
+@@ -28,6 +28,7 @@ const start = () => ({
+ 
+ export const edgeCases = [];
+ export const ruleCases = [];
++export const nameCases = [];
+ const add = (name, change, spell = (text) => text) => {
+   const document = start();
+   change(document);
+@@ -56,6 +57,13 @@ add("2 input reaching 65,535 places through 15 shared tuples", (d) => { d.admiss
+ add("2 input reaching 131,071 places through 16 shared tuples", (d) => { d.admissions.h = doubled(16)(d); });
+ add("2 the same 16 shared tuples in builtin_pool", (d) => { d.builtin_pool = [doubled(16)(d)]; });
+ 
++// The two labels of the descriptors are fixed.
++for (const profile of ["a3a-pair", "a3b-pair"]) {
++  for (const [member, label] of [["canonical", "K1"], ["hash", "H1"], ["canonical", ""], ["hash", "K0"]]) {
++    add(`${profile} with the label ${JSON.stringify(label)} as ${member}`, (d) => { Object.assign(d.context.descriptors, { profile, [member]: label }); });
++  }
++}
++
+ add("3 one built-in name declared once", (d) => { d.declarations = [["option", 2]]; });
+ add("3 one built-in name declared twice", (d) => { d.declarations = [["option", 2], ["option", 2]]; });
+ add("3 one new name declared three times", (d) => { d.declarations = [["a", 2], ["a", 2], ["a", 3]]; });
+@@ -156,3 +164,46 @@ addRule("an analysis without branches for a choice of count zero", gives("option
+   all.d.sites = { n0: ["case_of", "n1", "never", [], null], n1: ["local", "d.p"] };
+   d.selection = ["d", "n1", 1];
+ });
++
++// ------------------------------------------------------ names, worked by hand
++// The k-th value formed in a run is value k. `expected` has for each step the
++// name of the value it gives and, if the step forms it, the names of its slots.
++
++const formed = (k) => ["formed", BigInt(k)];
++const uses = (value) => ({ value, formed: null });
++const forms = (k, ...slots) => ({ value: formed(k), formed: slots });
++const nothing = null; // the entry, a call, and a step that is not paid
++const addNames = (name, expected, sites, change = () => {}) => {
++  const document = start();
++  Object.assign(document.context.descriptors, { profile: "a3b-pair" });
++  Object.assign(document.pool, { seven: 7, zero: 0 });
++  document.program.definitions.d.sites = sites;
++  document.grant = { W: 500, C: 100 };
++  change(document, document.program.definitions);
++  nameCases.push({ name, expected, bytes: Buffer.from(JSON.stringify(document)) });
++};
++const x = ["local", "d.p"];
++const two = ["literal", "two"];
++const sum = (n) => ({ [n]: ["prim", "add", [`${n}x`, `${n}y`]], [`${n}x`]: x, [`${n}y`]: two });
++
++addNames("names: 5+2 twice, with a 7 in the pool", [nothing, uses("five"), uses("two"), forms(1), uses("five"), uses("two"), forms(2), forms(3, formed(1), formed(2))],
++  { n0: ["tuple", ["s", "t"]], ...sum("s"), ...sum("t") });
++// Slots with equal contents, the later one first; then the field that get gives.
++const pair = { n0: ["let", "a", "m"], a: ["tuple", ["a1"]], a1: x, m: ["let", "b", "body"], b: ["tuple", ["b1"]], b1: x };
++const twins = [nothing, uses("five"), forms(1, "five"), uses("five"), forms(2, "five")];
++addNames("names: two equal tuples, exchanged", [...twins, uses(formed(2)), uses(formed(1)), forms(3, formed(2), formed(1))],
++  { ...pair, body: ["tuple", ["l", "r"]], l: ["local", "d.m"], r: ["local", "d.n0"] }, (d) => { d.selection = ["d", "a", 1]; });
++addNames("names: get keeps the name of the field", [...twins, uses(formed(2)), uses(formed(1)), forms(3, formed(2), formed(1)), uses(["canonical", "natural-zero"]), uses(formed(2)), forms(4, formed(2))],
++  { ...pair, body: ["tuple", ["g"]], g: ["get", "t", "z"], t: ["tuple", ["l", "r"]], z: ["literal", "zero"], l: ["local", "d.m"], r: ["local", "d.n0"] }, (d) => { d.selection = ["d", "a", 1]; });
++addNames("names: a zero from the document and one that is formed", [nothing, uses(["canonical", "natural-zero"]), uses("two"), uses("five"), forms(1), forms(2, ["canonical", "natural-zero"], formed(1))],
++  { n0: ["tuple", ["z", "s"]], z: ["literal", "zero"], s: ["prim", "sub", ["t", "f"]], t: two, f: x });
++addNames("names: a wrong kind takes no number", [nothing, uses("empty"), uses("five"), uses(["builtin", "none"]), uses("five"), uses("five"), forms(1, "empty"), forms(2, ["builtin", "none"], formed(1))],
++  { n0: ["tuple", ["w", "c"]], w: ["prim", "add", ["e", "f"]], e: ["literal", "empty"], f: x, c: ["prim", "compare", ["g", "h"]], g: x, h: x });
++addNames("names: a length equal to a number of the document", [nothing, uses("five"), uses("five"), forms(1, "five", "five"), forms(2)],
++  { n0: ["length", "t"], t: ["tuple", ["l", "r"]], l: x, r: x });
++addNames("names: a refused formation takes no number", [nothing, uses("five"), uses("two"), forms(1), nothing],
++  { n0: ["tuple", ["s"]], ...sum("s") }, (d) => { d.grant.C = 3; });
++for (const [after, last] of [["before-quote", nothing], ["hold", nothing], ["commit", forms(2, formed(1))]]) {
++  addNames(`names: a formation interrupted at ${after}`, [nothing, uses("five"), uses("two"), forms(1), last],
++    { n0: ["tuple", ["s"]], ...sum("s") }, (d) => { d.context.schedule = { after, cause: "test", selection: ["d", "n0", 1] }; });
++}
+diff --git a/playground/test/names.mjs b/playground/test/names.mjs
+deleted file mode 100644
+index b7bbaec..0000000
+--- a/playground/test/names.mjs
++++ /dev/null
+@@ -1,64 +0,0 @@
+-/* Focused, bounded naming panel; no other suites or source files are loaded. */
+-import { createReadStream, readFileSync } from "node:fs";
+-import { createInterface } from "node:readline";
+-import { playground, recordSide, difference, text } from "./compare.mjs";
+-const [panel, handFile, mode] = process.argv.slice(2);
+-const fault = mode?.startsWith("F") ? mode : null;
+-const sealed = mode === "--sealed";
+-const repair = mode === "--r2";
+-if (mode && !sealed && !repair && mode !== "--projection-only" && !/^F[1-5]$/.test(mode)) throw new Error("unknown naming panel mode");
+-const projectionOnly = mode === "--projection-only" || sealed;
+-const hand = new Map(readFileSync(handFile, "utf8").trimEnd().split("\n").map((l) => {
+-  const { start, formation } = JSON.parse(l);
+-  const nums = (v) => typeof v === "number" ? BigInt(v) : Array.isArray(v) ? v.map(nums) :
+-    v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k,x]) => [k, nums(x)])) : v;
+-  return [start, nums(formation)];
+-}));
+-const targets = { F1: "N01-hit-natural", F2: "N03-seeded-hit", F3: "N29-commit", F4: "N30-two-live-origins", F5: "N14-get-alias" };
+-const lines = createInterface({ input: createReadStream(panel), crlfDelay: Infinity });
+-let bad = 0, count = 0;
+-const identities = new Set();
+-for await (const line of lines) {
+-  const r = JSON.parse(line);
+-  if (fault && (r.start !== targets[fault] || r.observer !== "linked-exact")) continue;
+-  if (sealed && r.authority !== "0307 sealed linked stream") continue;
+-  const identity = JSON.stringify([r.start, r.observer]);
+-  if (identities.has(identity)) throw new Error("duplicate naming offer: " + identity);
+-  identities.add(identity); count++;
+-  if (r.exit !== 0 || !r.expected) {
+-    console.log(JSON.stringify({ start:r.start, observer:r.observer, incomplete:true, exit:r.exit, adapter_error:r.adapter_error }));
+-    bad++; continue;
+-  }
+-  const ours = playground(Buffer.from(r.doc,"base64"),r.observer);
+-  const old = recordSide(Buffer.from(r.raw,"base64"));
+-  const expected = recordSide(Buffer.from(r.expected,"base64"),r.drop_sample);
+-  if (fault) {
+-    const formed = ours.events.filter(e => e.formation);
+-    let event;
+-    const name = (e,n) => {
+-      e.formation.name=n; e.stagedFormation.name=n; e.valueName=n; e.stageName=n;
+-    };
+-    if (fault === "F1") name(formed[1],["formed",1n]); // same equal result name
+-    if (fault === "F2") name(formed[0],"c"); // equal seed name
+-    if (fault === "F3") { event=formed.at(-1); event.formation=null; event.stagedFormation=null; event.valueName=null; event.stageName=null; }
+-    if (fault === "F4") {
+-      event=formed.find(e => e.formation.slots.length===2 && text(e.formation.slots[0])!==text(e.formation.slots[1]));
+-      event.formation.slots.reverse(); event.stagedFormation.slots.reverse();
+-    }
+-    if (fault === "F5") { event=ours.events.at(-1);event.valueName=["formed",99n];event.stageName=event.valueName; }
+-    const diff=difference(ours,expected);
+-    console.log(JSON.stringify({ fault, start:r.start, mismatch:diff }));
+-    bad+=Boolean(diff); continue;
+-  }
+-  const oldDifference=difference(ours,old), newDifference=difference(ours,expected);
+-  const actualFormations=ours.events?.filter(e=>e.formation).map(e=>e.formation) ?? [];
+-  const handMatch=hand.has(r.start) ? text(hand.get(r.start))===text(actualFormations) : null;
+-  bad+=Boolean(newDifference || (!projectionOnly && handMatch===false));
+-  console.log(JSON.stringify({start:r.start,observer:r.observer,oldDifference,newDifference,handMatch,
+-    formations:actualFormations.length, oldByteMatch:r.old_byte_match??null, eventCount:ours.events?.length??0,
+-    end:ours.kind === "run" ? Object.keys(ours.outcome).filter(k=>["result","stop","failure"].includes(k))[0] : ours.kind }));
+-}
+-if (fault && count!==1) throw new Error("fault must identify one offer");
+-if (!fault && count !== (sealed ? 80 : repair ? 40 : 680)) throw new Error("wrong naming panel offer count: " + count);
+-console.error(JSON.stringify({count,bad,fault,mode:mode??null}));
+-process.exitCode=bad?1:0;
