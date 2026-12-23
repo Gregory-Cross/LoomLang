@@ -36,11 +36,11 @@ INFERENCE: none of these hypotheses is missing in the programs, except N ≤ 64,
 ## Runs
 - **16 starts drawn with seed 59** from 0435 and 0444 (`draw.txt`): answer, W, C and number of events equal in all 16. 12 have a stated record digest: all 12 equal, byte for byte. A planted wrong C is reported (`drawbad.txt`).
 - **All 33 stated 0435 answers** that returned equal my own reader of the programs (`mini.py`), and so do 46 of the inputs above on the evaluator.
-- **What 0436 left NOT RUN:** `rest.txt` has it. The matrix runs of size 32 and 64 finish, with the prices of the model.
+- **What 0436 left NOT RUN:** `rest.txt` has it. The matrix runs of size 32 and 64 and the right 200-digit prime finish, with exactly the prices of the model. The prime took 809 seconds on a busy machine; its record has 226 MB. The largest record is that of matrix 64, 1.5 GB.
 
 ## Prices
 - The contributor gives measured numbers and claims no formula. The work depends on the numbers, not only on their count.
 - INFERENCE: the number of paid events of an accepted matrix check is 97N²+160N+73. I took it from sizes 2, 8 and 32; it holds at 64 and at 1, 3, 5 and 13 on the evaluator (`count.txt`).
 - The price of `and` and `or` is the undecided one. It enters primes and colourings, not matrices and polynomials.
 
-**NOT RUN:** compiled programs; the starts on the older evaluator (profile a3b); the other observer.
+**NOT RUN:** the wrong 200-digit prime; compiled programs; the starts on the older evaluator (profile a3b); the other observer.
