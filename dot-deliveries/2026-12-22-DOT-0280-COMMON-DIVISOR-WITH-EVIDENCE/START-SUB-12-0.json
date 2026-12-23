@@ -1,0 +1,1679 @@
+{
+  "batch": "D0280",
+  "start": "START-SUB-12-0",
+  "context": {
+    "admission": "A0",
+    "admission_map": "A0",
+    "build": "H0",
+    "descriptors": {
+      "canonical": "K0",
+      "hash": "H0",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P0",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "p0": 12,
+    "p1": 0,
+    "p2": [
+      "tuple",
+      [
+        "p0",
+        "p1"
+      ]
+    ],
+    "p3": [
+      "tuple",
+      []
+    ],
+    "p4": [
+      "case",
+      "option",
+      2,
+      0,
+      "p3"
+    ],
+    "p5": 1
+  },
+  "admissions": {
+    "H": "p2"
+  },
+  "offered": [
+    "H"
+  ],
+  "grant": {
+    "W": 128,
+    "C": 16
+  },
+  "declarations": [
+    [
+      "zsign",
+      2
+    ]
+  ],
+  "program": {
+    "entry": "produce",
+    "definitions": {
+      "negative": {
+        "parameters": [
+          "x"
+        ],
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                0,
+                "s4"
+              ],
+              [
+                1,
+                "s6"
+              ],
+              [
+                2,
+                "s8"
+              ]
+            ],
+            null
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "negative.x"
+          ],
+          "s3": [
+            "literal",
+            "p1"
+          ],
+          "s4": [
+            "case",
+            "zsign",
+            1,
+            "s5"
+          ],
+          "s5": [
+            "local",
+            "negative.x"
+          ],
+          "s6": [
+            "case",
+            "zsign",
+            0,
+            "s7"
+          ],
+          "s7": [
+            "literal",
+            "p1"
+          ],
+          "s8": [
+            "case",
+            "zsign",
+            1,
+            "s9"
+          ],
+          "s9": [
+            "local",
+            "negative.x"
+          ]
+        },
+        "root": "s0"
+      },
+      "zeroresult": {
+        "parameters": [
+          "unused"
+        ],
+        "sites": {
+          "s0": [
+            "tuple",
+            [
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s6"
+            ]
+          ],
+          "s1": [
+            "literal",
+            "p1"
+          ],
+          "s2": [
+            "literal",
+            "p1"
+          ],
+          "s3": [
+            "literal",
+            "p1"
+          ],
+          "s4": [
+            "case",
+            "zsign",
+            0,
+            "s5"
+          ],
+          "s5": [
+            "literal",
+            "p1"
+          ],
+          "s6": [
+            "case",
+            "zsign",
+            0,
+            "s7"
+          ],
+          "s7": [
+            "literal",
+            "p1"
+          ]
+        },
+        "root": "s0"
+      },
+      "finishu": {
+        "parameters": [
+          "v",
+          "P",
+          "Q",
+          "R",
+          "S"
+        ],
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                0,
+                "s4"
+              ],
+              [
+                1,
+                "s12"
+              ],
+              [
+                2,
+                "s14"
+              ]
+            ],
+            null
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "finishu.v"
+          ],
+          "s3": [
+            "literal",
+            "p1"
+          ],
+          "s4": [
+            "tuple",
+            [
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s10"
+            ]
+          ],
+          "s5": [
+            "local",
+            "finishu.v"
+          ],
+          "s6": [
+            "local",
+            "finishu.Q"
+          ],
+          "s7": [
+            "local",
+            "finishu.P"
+          ],
+          "s8": [
+            "call",
+            "negative",
+            [
+              "s9"
+            ]
+          ],
+          "s9": [
+            "local",
+            "finishu.R"
+          ],
+          "s10": [
+            "case",
+            "zsign",
+            0,
+            "s11"
+          ],
+          "s11": [
+            "local",
+            "finishu.S"
+          ],
+          "s12": [
+            "call",
+            "zeroresult",
+            [
+              "s13"
+            ]
+          ],
+          "s13": [
+            "literal",
+            "p1"
+          ],
+          "s14": [
+            "tuple",
+            [
+              "s15",
+              "s16",
+              "s17",
+              "s18",
+              "s20"
+            ]
+          ],
+          "s15": [
+            "local",
+            "finishu.v"
+          ],
+          "s16": [
+            "local",
+            "finishu.Q"
+          ],
+          "s17": [
+            "local",
+            "finishu.P"
+          ],
+          "s18": [
+            "call",
+            "negative",
+            [
+              "s19"
+            ]
+          ],
+          "s19": [
+            "local",
+            "finishu.R"
+          ],
+          "s20": [
+            "case",
+            "zsign",
+            0,
+            "s21"
+          ],
+          "s21": [
+            "local",
+            "finishu.S"
+          ]
+        },
+        "root": "s0"
+      },
+      "finishv": {
+        "parameters": [
+          "u",
+          "P",
+          "Q",
+          "R",
+          "S"
+        ],
+        "sites": {
+          "s0": [
+            "tuple",
+            [
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s6"
+            ]
+          ],
+          "s1": [
+            "local",
+            "finishv.u"
+          ],
+          "s2": [
+            "local",
+            "finishv.S"
+          ],
+          "s3": [
+            "local",
+            "finishv.R"
+          ],
+          "s4": [
+            "case",
+            "zsign",
+            0,
+            "s5"
+          ],
+          "s5": [
+            "local",
+            "finishv.P"
+          ],
+          "s6": [
+            "call",
+            "negative",
+            [
+              "s7"
+            ]
+          ],
+          "s7": [
+            "local",
+            "finishv.Q"
+          ]
+        },
+        "root": "s0"
+      },
+      "subloop": {
+        "parameters": [
+          "u",
+          "v",
+          "P",
+          "Q",
+          "R",
+          "S"
+        ],
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                0,
+                "s4"
+              ],
+              [
+                1,
+                "s100"
+              ],
+              [
+                2,
+                "s106"
+              ]
+            ],
+            null
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "subloop.u"
+          ],
+          "s3": [
+            "literal",
+            "p1"
+          ],
+          "s4": [
+            "case_of",
+            "s5",
+            "order",
+            [
+              [
+                0,
+                "s8"
+              ],
+              [
+                1,
+                "s51"
+              ],
+              [
+                2,
+                "s57"
+              ]
+            ],
+            null
+          ],
+          "s5": [
+            "prim",
+            "compare",
+            [
+              "s6",
+              "s7"
+            ]
+          ],
+          "s6": [
+            "local",
+            "subloop.v"
+          ],
+          "s7": [
+            "literal",
+            "p1"
+          ],
+          "s8": [
+            "case_of",
+            "s9",
+            "order",
+            [
+              [
+                0,
+                "s12"
+              ],
+              [
+                1,
+                "s25"
+              ],
+              [
+                2,
+                "s38"
+              ]
+            ],
+            null
+          ],
+          "s9": [
+            "prim",
+            "compare",
+            [
+              "s10",
+              "s11"
+            ]
+          ],
+          "s10": [
+            "local",
+            "subloop.u"
+          ],
+          "s11": [
+            "local",
+            "subloop.v"
+          ],
+          "s12": [
+            "call",
+            "subloop",
+            [
+              "s13",
+              "s14",
+              "s17",
+              "s18",
+              "s19",
+              "s22"
+            ]
+          ],
+          "s13": [
+            "local",
+            "subloop.u"
+          ],
+          "s14": [
+            "prim",
+            "sub",
+            [
+              "s15",
+              "s16"
+            ]
+          ],
+          "s15": [
+            "local",
+            "subloop.v"
+          ],
+          "s16": [
+            "local",
+            "subloop.u"
+          ],
+          "s17": [
+            "local",
+            "subloop.P"
+          ],
+          "s18": [
+            "local",
+            "subloop.Q"
+          ],
+          "s19": [
+            "prim",
+            "add",
+            [
+              "s20",
+              "s21"
+            ]
+          ],
+          "s20": [
+            "local",
+            "subloop.R"
+          ],
+          "s21": [
+            "local",
+            "subloop.P"
+          ],
+          "s22": [
+            "prim",
+            "add",
+            [
+              "s23",
+              "s24"
+            ]
+          ],
+          "s23": [
+            "local",
+            "subloop.S"
+          ],
+          "s24": [
+            "local",
+            "subloop.Q"
+          ],
+          "s25": [
+            "call",
+            "subloop",
+            [
+              "s26",
+              "s29",
+              "s30",
+              "s33",
+              "s36",
+              "s37"
+            ]
+          ],
+          "s26": [
+            "prim",
+            "sub",
+            [
+              "s27",
+              "s28"
+            ]
+          ],
+          "s27": [
+            "local",
+            "subloop.u"
+          ],
+          "s28": [
+            "local",
+            "subloop.v"
+          ],
+          "s29": [
+            "local",
+            "subloop.v"
+          ],
+          "s30": [
+            "prim",
+            "add",
+            [
+              "s31",
+              "s32"
+            ]
+          ],
+          "s31": [
+            "local",
+            "subloop.P"
+          ],
+          "s32": [
+            "local",
+            "subloop.R"
+          ],
+          "s33": [
+            "prim",
+            "add",
+            [
+              "s34",
+              "s35"
+            ]
+          ],
+          "s34": [
+            "local",
+            "subloop.Q"
+          ],
+          "s35": [
+            "local",
+            "subloop.S"
+          ],
+          "s36": [
+            "local",
+            "subloop.R"
+          ],
+          "s37": [
+            "local",
+            "subloop.S"
+          ],
+          "s38": [
+            "call",
+            "subloop",
+            [
+              "s39",
+              "s42",
+              "s43",
+              "s46",
+              "s49",
+              "s50"
+            ]
+          ],
+          "s39": [
+            "prim",
+            "sub",
+            [
+              "s40",
+              "s41"
+            ]
+          ],
+          "s40": [
+            "local",
+            "subloop.u"
+          ],
+          "s41": [
+            "local",
+            "subloop.v"
+          ],
+          "s42": [
+            "local",
+            "subloop.v"
+          ],
+          "s43": [
+            "prim",
+            "add",
+            [
+              "s44",
+              "s45"
+            ]
+          ],
+          "s44": [
+            "local",
+            "subloop.P"
+          ],
+          "s45": [
+            "local",
+            "subloop.R"
+          ],
+          "s46": [
+            "prim",
+            "add",
+            [
+              "s47",
+              "s48"
+            ]
+          ],
+          "s47": [
+            "local",
+            "subloop.Q"
+          ],
+          "s48": [
+            "local",
+            "subloop.S"
+          ],
+          "s49": [
+            "local",
+            "subloop.R"
+          ],
+          "s50": [
+            "local",
+            "subloop.S"
+          ],
+          "s51": [
+            "call",
+            "finishv",
+            [
+              "s52",
+              "s53",
+              "s54",
+              "s55",
+              "s56"
+            ]
+          ],
+          "s52": [
+            "local",
+            "subloop.u"
+          ],
+          "s53": [
+            "local",
+            "subloop.P"
+          ],
+          "s54": [
+            "local",
+            "subloop.Q"
+          ],
+          "s55": [
+            "local",
+            "subloop.R"
+          ],
+          "s56": [
+            "local",
+            "subloop.S"
+          ],
+          "s57": [
+            "case_of",
+            "s58",
+            "order",
+            [
+              [
+                0,
+                "s61"
+              ],
+              [
+                1,
+                "s74"
+              ],
+              [
+                2,
+                "s87"
+              ]
+            ],
+            null
+          ],
+          "s58": [
+            "prim",
+            "compare",
+            [
+              "s59",
+              "s60"
+            ]
+          ],
+          "s59": [
+            "local",
+            "subloop.u"
+          ],
+          "s60": [
+            "local",
+            "subloop.v"
+          ],
+          "s61": [
+            "call",
+            "subloop",
+            [
+              "s62",
+              "s63",
+              "s66",
+              "s67",
+              "s68",
+              "s71"
+            ]
+          ],
+          "s62": [
+            "local",
+            "subloop.u"
+          ],
+          "s63": [
+            "prim",
+            "sub",
+            [
+              "s64",
+              "s65"
+            ]
+          ],
+          "s64": [
+            "local",
+            "subloop.v"
+          ],
+          "s65": [
+            "local",
+            "subloop.u"
+          ],
+          "s66": [
+            "local",
+            "subloop.P"
+          ],
+          "s67": [
+            "local",
+            "subloop.Q"
+          ],
+          "s68": [
+            "prim",
+            "add",
+            [
+              "s69",
+              "s70"
+            ]
+          ],
+          "s69": [
+            "local",
+            "subloop.R"
+          ],
+          "s70": [
+            "local",
+            "subloop.P"
+          ],
+          "s71": [
+            "prim",
+            "add",
+            [
+              "s72",
+              "s73"
+            ]
+          ],
+          "s72": [
+            "local",
+            "subloop.S"
+          ],
+          "s73": [
+            "local",
+            "subloop.Q"
+          ],
+          "s74": [
+            "call",
+            "subloop",
+            [
+              "s75",
+              "s78",
+              "s79",
+              "s82",
+              "s85",
+              "s86"
+            ]
+          ],
+          "s75": [
+            "prim",
+            "sub",
+            [
+              "s76",
+              "s77"
+            ]
+          ],
+          "s76": [
+            "local",
+            "subloop.u"
+          ],
+          "s77": [
+            "local",
+            "subloop.v"
+          ],
+          "s78": [
+            "local",
+            "subloop.v"
+          ],
+          "s79": [
+            "prim",
+            "add",
+            [
+              "s80",
+              "s81"
+            ]
+          ],
+          "s80": [
+            "local",
+            "subloop.P"
+          ],
+          "s81": [
+            "local",
+            "subloop.R"
+          ],
+          "s82": [
+            "prim",
+            "add",
+            [
+              "s83",
+              "s84"
+            ]
+          ],
+          "s83": [
+            "local",
+            "subloop.Q"
+          ],
+          "s84": [
+            "local",
+            "subloop.S"
+          ],
+          "s85": [
+            "local",
+            "subloop.R"
+          ],
+          "s86": [
+            "local",
+            "subloop.S"
+          ],
+          "s87": [
+            "call",
+            "subloop",
+            [
+              "s88",
+              "s91",
+              "s92",
+              "s95",
+              "s98",
+              "s99"
+            ]
+          ],
+          "s88": [
+            "prim",
+            "sub",
+            [
+              "s89",
+              "s90"
+            ]
+          ],
+          "s89": [
+            "local",
+            "subloop.u"
+          ],
+          "s90": [
+            "local",
+            "subloop.v"
+          ],
+          "s91": [
+            "local",
+            "subloop.v"
+          ],
+          "s92": [
+            "prim",
+            "add",
+            [
+              "s93",
+              "s94"
+            ]
+          ],
+          "s93": [
+            "local",
+            "subloop.P"
+          ],
+          "s94": [
+            "local",
+            "subloop.R"
+          ],
+          "s95": [
+            "prim",
+            "add",
+            [
+              "s96",
+              "s97"
+            ]
+          ],
+          "s96": [
+            "local",
+            "subloop.Q"
+          ],
+          "s97": [
+            "local",
+            "subloop.S"
+          ],
+          "s98": [
+            "local",
+            "subloop.R"
+          ],
+          "s99": [
+            "local",
+            "subloop.S"
+          ],
+          "s100": [
+            "call",
+            "finishu",
+            [
+              "s101",
+              "s102",
+              "s103",
+              "s104",
+              "s105"
+            ]
+          ],
+          "s101": [
+            "local",
+            "subloop.v"
+          ],
+          "s102": [
+            "local",
+            "subloop.P"
+          ],
+          "s103": [
+            "local",
+            "subloop.Q"
+          ],
+          "s104": [
+            "local",
+            "subloop.R"
+          ],
+          "s105": [
+            "local",
+            "subloop.S"
+          ],
+          "s106": [
+            "case_of",
+            "s107",
+            "order",
+            [
+              [
+                0,
+                "s110"
+              ],
+              [
+                1,
+                "s153"
+              ],
+              [
+                2,
+                "s159"
+              ]
+            ],
+            null
+          ],
+          "s107": [
+            "prim",
+            "compare",
+            [
+              "s108",
+              "s109"
+            ]
+          ],
+          "s108": [
+            "local",
+            "subloop.v"
+          ],
+          "s109": [
+            "literal",
+            "p1"
+          ],
+          "s110": [
+            "case_of",
+            "s111",
+            "order",
+            [
+              [
+                0,
+                "s114"
+              ],
+              [
+                1,
+                "s127"
+              ],
+              [
+                2,
+                "s140"
+              ]
+            ],
+            null
+          ],
+          "s111": [
+            "prim",
+            "compare",
+            [
+              "s112",
+              "s113"
+            ]
+          ],
+          "s112": [
+            "local",
+            "subloop.u"
+          ],
+          "s113": [
+            "local",
+            "subloop.v"
+          ],
+          "s114": [
+            "call",
+            "subloop",
+            [
+              "s115",
+              "s116",
+              "s119",
+              "s120",
+              "s121",
+              "s124"
+            ]
+          ],
+          "s115": [
+            "local",
+            "subloop.u"
+          ],
+          "s116": [
+            "prim",
+            "sub",
+            [
+              "s117",
+              "s118"
+            ]
+          ],
+          "s117": [
+            "local",
+            "subloop.v"
+          ],
+          "s118": [
+            "local",
+            "subloop.u"
+          ],
+          "s119": [
+            "local",
+            "subloop.P"
+          ],
+          "s120": [
+            "local",
+            "subloop.Q"
+          ],
+          "s121": [
+            "prim",
+            "add",
+            [
+              "s122",
+              "s123"
+            ]
+          ],
+          "s122": [
+            "local",
+            "subloop.R"
+          ],
+          "s123": [
+            "local",
+            "subloop.P"
+          ],
+          "s124": [
+            "prim",
+            "add",
+            [
+              "s125",
+              "s126"
+            ]
+          ],
+          "s125": [
+            "local",
+            "subloop.S"
+          ],
+          "s126": [
+            "local",
+            "subloop.Q"
+          ],
+          "s127": [
+            "call",
+            "subloop",
+            [
+              "s128",
+              "s131",
+              "s132",
+              "s135",
+              "s138",
+              "s139"
+            ]
+          ],
+          "s128": [
+            "prim",
+            "sub",
+            [
+              "s129",
+              "s130"
+            ]
+          ],
+          "s129": [
+            "local",
+            "subloop.u"
+          ],
+          "s130": [
+            "local",
+            "subloop.v"
+          ],
+          "s131": [
+            "local",
+            "subloop.v"
+          ],
+          "s132": [
+            "prim",
+            "add",
+            [
+              "s133",
+              "s134"
+            ]
+          ],
+          "s133": [
+            "local",
+            "subloop.P"
+          ],
+          "s134": [
+            "local",
+            "subloop.R"
+          ],
+          "s135": [
+            "prim",
+            "add",
+            [
+              "s136",
+              "s137"
+            ]
+          ],
+          "s136": [
+            "local",
+            "subloop.Q"
+          ],
+          "s137": [
+            "local",
+            "subloop.S"
+          ],
+          "s138": [
+            "local",
+            "subloop.R"
+          ],
+          "s139": [
+            "local",
+            "subloop.S"
+          ],
+          "s140": [
+            "call",
+            "subloop",
+            [
+              "s141",
+              "s144",
+              "s145",
+              "s148",
+              "s151",
+              "s152"
+            ]
+          ],
+          "s141": [
+            "prim",
+            "sub",
+            [
+              "s142",
+              "s143"
+            ]
+          ],
+          "s142": [
+            "local",
+            "subloop.u"
+          ],
+          "s143": [
+            "local",
+            "subloop.v"
+          ],
+          "s144": [
+            "local",
+            "subloop.v"
+          ],
+          "s145": [
+            "prim",
+            "add",
+            [
+              "s146",
+              "s147"
+            ]
+          ],
+          "s146": [
+            "local",
+            "subloop.P"
+          ],
+          "s147": [
+            "local",
+            "subloop.R"
+          ],
+          "s148": [
+            "prim",
+            "add",
+            [
+              "s149",
+              "s150"
+            ]
+          ],
+          "s149": [
+            "local",
+            "subloop.Q"
+          ],
+          "s150": [
+            "local",
+            "subloop.S"
+          ],
+          "s151": [
+            "local",
+            "subloop.R"
+          ],
+          "s152": [
+            "local",
+            "subloop.S"
+          ],
+          "s153": [
+            "call",
+            "finishv",
+            [
+              "s154",
+              "s155",
+              "s156",
+              "s157",
+              "s158"
+            ]
+          ],
+          "s154": [
+            "local",
+            "subloop.u"
+          ],
+          "s155": [
+            "local",
+            "subloop.P"
+          ],
+          "s156": [
+            "local",
+            "subloop.Q"
+          ],
+          "s157": [
+            "local",
+            "subloop.R"
+          ],
+          "s158": [
+            "local",
+            "subloop.S"
+          ],
+          "s159": [
+            "case_of",
+            "s160",
+            "order",
+            [
+              [
+                0,
+                "s163"
+              ],
+              [
+                1,
+                "s176"
+              ],
+              [
+                2,
+                "s189"
+              ]
+            ],
+            null
+          ],
+          "s160": [
+            "prim",
+            "compare",
+            [
+              "s161",
+              "s162"
+            ]
+          ],
+          "s161": [
+            "local",
+            "subloop.u"
+          ],
+          "s162": [
+            "local",
+            "subloop.v"
+          ],
+          "s163": [
+            "call",
+            "subloop",
+            [
+              "s164",
+              "s165",
+              "s168",
+              "s169",
+              "s170",
+              "s173"
+            ]
+          ],
+          "s164": [
+            "local",
+            "subloop.u"
+          ],
+          "s165": [
+            "prim",
+            "sub",
+            [
+              "s166",
+              "s167"
+            ]
+          ],
+          "s166": [
+            "local",
+            "subloop.v"
+          ],
+          "s167": [
+            "local",
+            "subloop.u"
+          ],
+          "s168": [
+            "local",
+            "subloop.P"
+          ],
+          "s169": [
+            "local",
+            "subloop.Q"
+          ],
+          "s170": [
+            "prim",
+            "add",
+            [
+              "s171",
+              "s172"
+            ]
+          ],
+          "s171": [
+            "local",
+            "subloop.R"
+          ],
+          "s172": [
+            "local",
+            "subloop.P"
+          ],
+          "s173": [
+            "prim",
+            "add",
+            [
+              "s174",
+              "s175"
+            ]
+          ],
+          "s174": [
+            "local",
+            "subloop.S"
+          ],
+          "s175": [
+            "local",
+            "subloop.Q"
+          ],
+          "s176": [
+            "call",
+            "subloop",
+            [
+              "s177",
+              "s180",
+              "s181",
+              "s184",
+              "s187",
+              "s188"
+            ]
+          ],
+          "s177": [
+            "prim",
+            "sub",
+            [
+              "s178",
+              "s179"
+            ]
+          ],
+          "s178": [
+            "local",
+            "subloop.u"
+          ],
+          "s179": [
+            "local",
+            "subloop.v"
+          ],
+          "s180": [
+            "local",
+            "subloop.v"
+          ],
+          "s181": [
+            "prim",
+            "add",
+            [
+              "s182",
+              "s183"
+            ]
+          ],
+          "s182": [
+            "local",
+            "subloop.P"
+          ],
+          "s183": [
+            "local",
+            "subloop.R"
+          ],
+          "s184": [
+            "prim",
+            "add",
+            [
+              "s185",
+              "s186"
+            ]
+          ],
+          "s185": [
+            "local",
+            "subloop.Q"
+          ],
+          "s186": [
+            "local",
+            "subloop.S"
+          ],
+          "s187": [
+            "local",
+            "subloop.R"
+          ],
+          "s188": [
+            "local",
+            "subloop.S"
+          ],
+          "s189": [
+            "call",
+            "subloop",
+            [
+              "s190",
+              "s193",
+              "s194",
+              "s197",
+              "s200",
+              "s201"
+            ]
+          ],
+          "s190": [
+            "prim",
+            "sub",
+            [
+              "s191",
+              "s192"
+            ]
+          ],
+          "s191": [
+            "local",
+            "subloop.u"
+          ],
+          "s192": [
+            "local",
+            "subloop.v"
+          ],
+          "s193": [
+            "local",
+            "subloop.v"
+          ],
+          "s194": [
+            "prim",
+            "add",
+            [
+              "s195",
+              "s196"
+            ]
+          ],
+          "s195": [
+            "local",
+            "subloop.P"
+          ],
+          "s196": [
+            "local",
+            "subloop.R"
+          ],
+          "s197": [
+            "prim",
+            "add",
+            [
+              "s198",
+              "s199"
+            ]
+          ],
+          "s198": [
+            "local",
+            "subloop.Q"
+          ],
+          "s199": [
+            "local",
+            "subloop.S"
+          ],
+          "s200": [
+            "local",
+            "subloop.R"
+          ],
+          "s201": [
+            "local",
+            "subloop.S"
+          ]
+        },
+        "root": "s0"
+      },
+      "produce": {
+        "parameters": [
+          "request"
+        ],
+        "sites": {
+          "s0": [
+            "call",
+            "subloop",
+            [
+              "s1",
+              "s4",
+              "s7",
+              "s8",
+              "s9",
+              "s10"
+            ]
+          ],
+          "s1": [
+            "get",
+            "s2",
+            "s3"
+          ],
+          "s2": [
+            "local",
+            "produce.request"
+          ],
+          "s3": [
+            "literal",
+            "p1"
+          ],
+          "s4": [
+            "get",
+            "s5",
+            "s6"
+          ],
+          "s5": [
+            "local",
+            "produce.request"
+          ],
+          "s6": [
+            "literal",
+            "p5"
+          ],
+          "s7": [
+            "literal",
+            "p5"
+          ],
+          "s8": [
+            "literal",
+            "p1"
+          ],
+          "s9": [
+            "literal",
+            "p1"
+          ],
+          "s10": [
+            "literal",
+            "p5"
+          ]
+        },
+        "root": "s0"
+      }
+    }
+  },
+  "selection": [
+    "produce",
+    "entry",
+    1
+  ],
+  "builtin_pool": [
+    "p3",
+    "p4"
+  ]
+}

@@ -1,0 +1,2400 @@
+{
+  "batch": "D0280",
+  "start": "FUTURE-48-18",
+  "context": {
+    "admission": "A0",
+    "admission_map": "A0",
+    "build": "H0",
+    "descriptors": {
+      "canonical": "K0",
+      "hash": "H0",
+      "profile": "proposed-divmod-mul-extension"
+    },
+    "export": "b",
+    "program": "P0",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "p0": 48,
+    "p1": 18,
+    "p2": [
+      "tuple",
+      [
+        "p0",
+        "p1"
+      ]
+    ],
+    "p3": [
+      "tuple",
+      []
+    ],
+    "p4": [
+      "case",
+      "option",
+      2,
+      0,
+      "p3"
+    ],
+    "p5": 0,
+    "p6": 1
+  },
+  "admissions": {
+    "H": "p2"
+  },
+  "offered": [
+    "H"
+  ],
+  "grant": {
+    "W": 1793,
+    "C": 79
+  },
+  "declarations": [
+    [
+      "zsign",
+      2
+    ]
+  ],
+  "program": {
+    "entry": "produceFuture",
+    "definitions": {
+      "negative": {
+        "parameters": [
+          "x"
+        ],
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                0,
+                "s4"
+              ],
+              [
+                1,
+                "s6"
+              ],
+              [
+                2,
+                "s8"
+              ]
+            ],
+            null
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "negative.x"
+          ],
+          "s3": [
+            "literal",
+            "p5"
+          ],
+          "s4": [
+            "case",
+            "zsign",
+            1,
+            "s5"
+          ],
+          "s5": [
+            "local",
+            "negative.x"
+          ],
+          "s6": [
+            "case",
+            "zsign",
+            0,
+            "s7"
+          ],
+          "s7": [
+            "literal",
+            "p5"
+          ],
+          "s8": [
+            "case",
+            "zsign",
+            1,
+            "s9"
+          ],
+          "s9": [
+            "local",
+            "negative.x"
+          ]
+        },
+        "root": "s0"
+      },
+      "zeroresult": {
+        "parameters": [
+          "unused"
+        ],
+        "sites": {
+          "s0": [
+            "tuple",
+            [
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s6"
+            ]
+          ],
+          "s1": [
+            "literal",
+            "p5"
+          ],
+          "s2": [
+            "literal",
+            "p5"
+          ],
+          "s3": [
+            "literal",
+            "p5"
+          ],
+          "s4": [
+            "case",
+            "zsign",
+            0,
+            "s5"
+          ],
+          "s5": [
+            "literal",
+            "p5"
+          ],
+          "s6": [
+            "case",
+            "zsign",
+            0,
+            "s7"
+          ],
+          "s7": [
+            "literal",
+            "p5"
+          ]
+        },
+        "root": "s0"
+      },
+      "finishu": {
+        "parameters": [
+          "v",
+          "P",
+          "Q",
+          "R",
+          "S"
+        ],
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                0,
+                "s4"
+              ],
+              [
+                1,
+                "s12"
+              ],
+              [
+                2,
+                "s14"
+              ]
+            ],
+            null
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "finishu.v"
+          ],
+          "s3": [
+            "literal",
+            "p5"
+          ],
+          "s4": [
+            "tuple",
+            [
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s10"
+            ]
+          ],
+          "s5": [
+            "local",
+            "finishu.v"
+          ],
+          "s6": [
+            "local",
+            "finishu.Q"
+          ],
+          "s7": [
+            "local",
+            "finishu.P"
+          ],
+          "s8": [
+            "call",
+            "negative",
+            [
+              "s9"
+            ]
+          ],
+          "s9": [
+            "local",
+            "finishu.R"
+          ],
+          "s10": [
+            "case",
+            "zsign",
+            0,
+            "s11"
+          ],
+          "s11": [
+            "local",
+            "finishu.S"
+          ],
+          "s12": [
+            "call",
+            "zeroresult",
+            [
+              "s13"
+            ]
+          ],
+          "s13": [
+            "literal",
+            "p5"
+          ],
+          "s14": [
+            "tuple",
+            [
+              "s15",
+              "s16",
+              "s17",
+              "s18",
+              "s20"
+            ]
+          ],
+          "s15": [
+            "local",
+            "finishu.v"
+          ],
+          "s16": [
+            "local",
+            "finishu.Q"
+          ],
+          "s17": [
+            "local",
+            "finishu.P"
+          ],
+          "s18": [
+            "call",
+            "negative",
+            [
+              "s19"
+            ]
+          ],
+          "s19": [
+            "local",
+            "finishu.R"
+          ],
+          "s20": [
+            "case",
+            "zsign",
+            0,
+            "s21"
+          ],
+          "s21": [
+            "local",
+            "finishu.S"
+          ]
+        },
+        "root": "s0"
+      },
+      "finishv": {
+        "parameters": [
+          "u",
+          "P",
+          "Q",
+          "R",
+          "S"
+        ],
+        "sites": {
+          "s0": [
+            "tuple",
+            [
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s6"
+            ]
+          ],
+          "s1": [
+            "local",
+            "finishv.u"
+          ],
+          "s2": [
+            "local",
+            "finishv.S"
+          ],
+          "s3": [
+            "local",
+            "finishv.R"
+          ],
+          "s4": [
+            "case",
+            "zsign",
+            0,
+            "s5"
+          ],
+          "s5": [
+            "local",
+            "finishv.P"
+          ],
+          "s6": [
+            "call",
+            "negative",
+            [
+              "s7"
+            ]
+          ],
+          "s7": [
+            "local",
+            "finishv.Q"
+          ]
+        },
+        "root": "s0"
+      },
+      "divisionloop": {
+        "parameters": [
+          "u",
+          "v",
+          "P",
+          "Q",
+          "R",
+          "S"
+        ],
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                0,
+                "s4"
+              ],
+              [
+                1,
+                "s172"
+              ],
+              [
+                2,
+                "s178"
+              ]
+            ],
+            null
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s3": [
+            "literal",
+            "p5"
+          ],
+          "s4": [
+            "case_of",
+            "s5",
+            "order",
+            [
+              [
+                0,
+                "s8"
+              ],
+              [
+                1,
+                "s87"
+              ],
+              [
+                2,
+                "s93"
+              ]
+            ],
+            null
+          ],
+          "s5": [
+            "prim",
+            "compare",
+            [
+              "s6",
+              "s7"
+            ]
+          ],
+          "s6": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s7": [
+            "literal",
+            "p5"
+          ],
+          "s8": [
+            "case_of",
+            "s9",
+            "order",
+            [
+              [
+                0,
+                "s12"
+              ],
+              [
+                1,
+                "s37"
+              ],
+              [
+                2,
+                "s62"
+              ]
+            ],
+            null
+          ],
+          "s9": [
+            "prim",
+            "compare",
+            [
+              "s10",
+              "s11"
+            ]
+          ],
+          "s10": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s11": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s12": [
+            "let",
+            "s13",
+            "s16"
+          ],
+          "s13": [
+            "prim",
+            "divmod",
+            [
+              "s14",
+              "s15"
+            ]
+          ],
+          "s14": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s15": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s16": [
+            "let",
+            "s17",
+            "s20"
+          ],
+          "s17": [
+            "get",
+            "s18",
+            "s19"
+          ],
+          "s18": [
+            "local",
+            "divisionloop.s12"
+          ],
+          "s19": [
+            "literal",
+            "p5"
+          ],
+          "s20": [
+            "call",
+            "divisionloop",
+            [
+              "s21",
+              "s22",
+              "s25",
+              "s26",
+              "s27",
+              "s32"
+            ]
+          ],
+          "s21": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s22": [
+            "get",
+            "s23",
+            "s24"
+          ],
+          "s23": [
+            "local",
+            "divisionloop.s12"
+          ],
+          "s24": [
+            "literal",
+            "p6"
+          ],
+          "s25": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s26": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s27": [
+            "prim",
+            "add",
+            [
+              "s28",
+              "s29"
+            ]
+          ],
+          "s28": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s29": [
+            "prim",
+            "mul",
+            [
+              "s30",
+              "s31"
+            ]
+          ],
+          "s30": [
+            "local",
+            "divisionloop.s16"
+          ],
+          "s31": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s32": [
+            "prim",
+            "add",
+            [
+              "s33",
+              "s34"
+            ]
+          ],
+          "s33": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s34": [
+            "prim",
+            "mul",
+            [
+              "s35",
+              "s36"
+            ]
+          ],
+          "s35": [
+            "local",
+            "divisionloop.s16"
+          ],
+          "s36": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s37": [
+            "let",
+            "s38",
+            "s41"
+          ],
+          "s38": [
+            "prim",
+            "divmod",
+            [
+              "s39",
+              "s40"
+            ]
+          ],
+          "s39": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s40": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s41": [
+            "let",
+            "s42",
+            "s45"
+          ],
+          "s42": [
+            "get",
+            "s43",
+            "s44"
+          ],
+          "s43": [
+            "local",
+            "divisionloop.s37"
+          ],
+          "s44": [
+            "literal",
+            "p5"
+          ],
+          "s45": [
+            "call",
+            "divisionloop",
+            [
+              "s46",
+              "s49",
+              "s50",
+              "s55",
+              "s60",
+              "s61"
+            ]
+          ],
+          "s46": [
+            "get",
+            "s47",
+            "s48"
+          ],
+          "s47": [
+            "local",
+            "divisionloop.s37"
+          ],
+          "s48": [
+            "literal",
+            "p6"
+          ],
+          "s49": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s50": [
+            "prim",
+            "add",
+            [
+              "s51",
+              "s52"
+            ]
+          ],
+          "s51": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s52": [
+            "prim",
+            "mul",
+            [
+              "s53",
+              "s54"
+            ]
+          ],
+          "s53": [
+            "local",
+            "divisionloop.s41"
+          ],
+          "s54": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s55": [
+            "prim",
+            "add",
+            [
+              "s56",
+              "s57"
+            ]
+          ],
+          "s56": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s57": [
+            "prim",
+            "mul",
+            [
+              "s58",
+              "s59"
+            ]
+          ],
+          "s58": [
+            "local",
+            "divisionloop.s41"
+          ],
+          "s59": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s60": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s61": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s62": [
+            "let",
+            "s63",
+            "s66"
+          ],
+          "s63": [
+            "prim",
+            "divmod",
+            [
+              "s64",
+              "s65"
+            ]
+          ],
+          "s64": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s65": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s66": [
+            "let",
+            "s67",
+            "s70"
+          ],
+          "s67": [
+            "get",
+            "s68",
+            "s69"
+          ],
+          "s68": [
+            "local",
+            "divisionloop.s62"
+          ],
+          "s69": [
+            "literal",
+            "p5"
+          ],
+          "s70": [
+            "call",
+            "divisionloop",
+            [
+              "s71",
+              "s74",
+              "s75",
+              "s80",
+              "s85",
+              "s86"
+            ]
+          ],
+          "s71": [
+            "get",
+            "s72",
+            "s73"
+          ],
+          "s72": [
+            "local",
+            "divisionloop.s62"
+          ],
+          "s73": [
+            "literal",
+            "p6"
+          ],
+          "s74": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s75": [
+            "prim",
+            "add",
+            [
+              "s76",
+              "s77"
+            ]
+          ],
+          "s76": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s77": [
+            "prim",
+            "mul",
+            [
+              "s78",
+              "s79"
+            ]
+          ],
+          "s78": [
+            "local",
+            "divisionloop.s66"
+          ],
+          "s79": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s80": [
+            "prim",
+            "add",
+            [
+              "s81",
+              "s82"
+            ]
+          ],
+          "s81": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s82": [
+            "prim",
+            "mul",
+            [
+              "s83",
+              "s84"
+            ]
+          ],
+          "s83": [
+            "local",
+            "divisionloop.s66"
+          ],
+          "s84": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s85": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s86": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s87": [
+            "call",
+            "finishv",
+            [
+              "s88",
+              "s89",
+              "s90",
+              "s91",
+              "s92"
+            ]
+          ],
+          "s88": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s89": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s90": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s91": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s92": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s93": [
+            "case_of",
+            "s94",
+            "order",
+            [
+              [
+                0,
+                "s97"
+              ],
+              [
+                1,
+                "s122"
+              ],
+              [
+                2,
+                "s147"
+              ]
+            ],
+            null
+          ],
+          "s94": [
+            "prim",
+            "compare",
+            [
+              "s95",
+              "s96"
+            ]
+          ],
+          "s95": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s96": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s97": [
+            "let",
+            "s98",
+            "s101"
+          ],
+          "s98": [
+            "prim",
+            "divmod",
+            [
+              "s99",
+              "s100"
+            ]
+          ],
+          "s99": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s100": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s101": [
+            "let",
+            "s102",
+            "s105"
+          ],
+          "s102": [
+            "get",
+            "s103",
+            "s104"
+          ],
+          "s103": [
+            "local",
+            "divisionloop.s97"
+          ],
+          "s104": [
+            "literal",
+            "p5"
+          ],
+          "s105": [
+            "call",
+            "divisionloop",
+            [
+              "s106",
+              "s107",
+              "s110",
+              "s111",
+              "s112",
+              "s117"
+            ]
+          ],
+          "s106": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s107": [
+            "get",
+            "s108",
+            "s109"
+          ],
+          "s108": [
+            "local",
+            "divisionloop.s97"
+          ],
+          "s109": [
+            "literal",
+            "p6"
+          ],
+          "s110": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s111": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s112": [
+            "prim",
+            "add",
+            [
+              "s113",
+              "s114"
+            ]
+          ],
+          "s113": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s114": [
+            "prim",
+            "mul",
+            [
+              "s115",
+              "s116"
+            ]
+          ],
+          "s115": [
+            "local",
+            "divisionloop.s101"
+          ],
+          "s116": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s117": [
+            "prim",
+            "add",
+            [
+              "s118",
+              "s119"
+            ]
+          ],
+          "s118": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s119": [
+            "prim",
+            "mul",
+            [
+              "s120",
+              "s121"
+            ]
+          ],
+          "s120": [
+            "local",
+            "divisionloop.s101"
+          ],
+          "s121": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s122": [
+            "let",
+            "s123",
+            "s126"
+          ],
+          "s123": [
+            "prim",
+            "divmod",
+            [
+              "s124",
+              "s125"
+            ]
+          ],
+          "s124": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s125": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s126": [
+            "let",
+            "s127",
+            "s130"
+          ],
+          "s127": [
+            "get",
+            "s128",
+            "s129"
+          ],
+          "s128": [
+            "local",
+            "divisionloop.s122"
+          ],
+          "s129": [
+            "literal",
+            "p5"
+          ],
+          "s130": [
+            "call",
+            "divisionloop",
+            [
+              "s131",
+              "s134",
+              "s135",
+              "s140",
+              "s145",
+              "s146"
+            ]
+          ],
+          "s131": [
+            "get",
+            "s132",
+            "s133"
+          ],
+          "s132": [
+            "local",
+            "divisionloop.s122"
+          ],
+          "s133": [
+            "literal",
+            "p6"
+          ],
+          "s134": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s135": [
+            "prim",
+            "add",
+            [
+              "s136",
+              "s137"
+            ]
+          ],
+          "s136": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s137": [
+            "prim",
+            "mul",
+            [
+              "s138",
+              "s139"
+            ]
+          ],
+          "s138": [
+            "local",
+            "divisionloop.s126"
+          ],
+          "s139": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s140": [
+            "prim",
+            "add",
+            [
+              "s141",
+              "s142"
+            ]
+          ],
+          "s141": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s142": [
+            "prim",
+            "mul",
+            [
+              "s143",
+              "s144"
+            ]
+          ],
+          "s143": [
+            "local",
+            "divisionloop.s126"
+          ],
+          "s144": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s145": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s146": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s147": [
+            "let",
+            "s148",
+            "s151"
+          ],
+          "s148": [
+            "prim",
+            "divmod",
+            [
+              "s149",
+              "s150"
+            ]
+          ],
+          "s149": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s150": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s151": [
+            "let",
+            "s152",
+            "s155"
+          ],
+          "s152": [
+            "get",
+            "s153",
+            "s154"
+          ],
+          "s153": [
+            "local",
+            "divisionloop.s147"
+          ],
+          "s154": [
+            "literal",
+            "p5"
+          ],
+          "s155": [
+            "call",
+            "divisionloop",
+            [
+              "s156",
+              "s159",
+              "s160",
+              "s165",
+              "s170",
+              "s171"
+            ]
+          ],
+          "s156": [
+            "get",
+            "s157",
+            "s158"
+          ],
+          "s157": [
+            "local",
+            "divisionloop.s147"
+          ],
+          "s158": [
+            "literal",
+            "p6"
+          ],
+          "s159": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s160": [
+            "prim",
+            "add",
+            [
+              "s161",
+              "s162"
+            ]
+          ],
+          "s161": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s162": [
+            "prim",
+            "mul",
+            [
+              "s163",
+              "s164"
+            ]
+          ],
+          "s163": [
+            "local",
+            "divisionloop.s151"
+          ],
+          "s164": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s165": [
+            "prim",
+            "add",
+            [
+              "s166",
+              "s167"
+            ]
+          ],
+          "s166": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s167": [
+            "prim",
+            "mul",
+            [
+              "s168",
+              "s169"
+            ]
+          ],
+          "s168": [
+            "local",
+            "divisionloop.s151"
+          ],
+          "s169": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s170": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s171": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s172": [
+            "call",
+            "finishu",
+            [
+              "s173",
+              "s174",
+              "s175",
+              "s176",
+              "s177"
+            ]
+          ],
+          "s173": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s174": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s175": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s176": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s177": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s178": [
+            "case_of",
+            "s179",
+            "order",
+            [
+              [
+                0,
+                "s182"
+              ],
+              [
+                1,
+                "s261"
+              ],
+              [
+                2,
+                "s267"
+              ]
+            ],
+            null
+          ],
+          "s179": [
+            "prim",
+            "compare",
+            [
+              "s180",
+              "s181"
+            ]
+          ],
+          "s180": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s181": [
+            "literal",
+            "p5"
+          ],
+          "s182": [
+            "case_of",
+            "s183",
+            "order",
+            [
+              [
+                0,
+                "s186"
+              ],
+              [
+                1,
+                "s211"
+              ],
+              [
+                2,
+                "s236"
+              ]
+            ],
+            null
+          ],
+          "s183": [
+            "prim",
+            "compare",
+            [
+              "s184",
+              "s185"
+            ]
+          ],
+          "s184": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s185": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s186": [
+            "let",
+            "s187",
+            "s190"
+          ],
+          "s187": [
+            "prim",
+            "divmod",
+            [
+              "s188",
+              "s189"
+            ]
+          ],
+          "s188": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s189": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s190": [
+            "let",
+            "s191",
+            "s194"
+          ],
+          "s191": [
+            "get",
+            "s192",
+            "s193"
+          ],
+          "s192": [
+            "local",
+            "divisionloop.s186"
+          ],
+          "s193": [
+            "literal",
+            "p5"
+          ],
+          "s194": [
+            "call",
+            "divisionloop",
+            [
+              "s195",
+              "s196",
+              "s199",
+              "s200",
+              "s201",
+              "s206"
+            ]
+          ],
+          "s195": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s196": [
+            "get",
+            "s197",
+            "s198"
+          ],
+          "s197": [
+            "local",
+            "divisionloop.s186"
+          ],
+          "s198": [
+            "literal",
+            "p6"
+          ],
+          "s199": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s200": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s201": [
+            "prim",
+            "add",
+            [
+              "s202",
+              "s203"
+            ]
+          ],
+          "s202": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s203": [
+            "prim",
+            "mul",
+            [
+              "s204",
+              "s205"
+            ]
+          ],
+          "s204": [
+            "local",
+            "divisionloop.s190"
+          ],
+          "s205": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s206": [
+            "prim",
+            "add",
+            [
+              "s207",
+              "s208"
+            ]
+          ],
+          "s207": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s208": [
+            "prim",
+            "mul",
+            [
+              "s209",
+              "s210"
+            ]
+          ],
+          "s209": [
+            "local",
+            "divisionloop.s190"
+          ],
+          "s210": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s211": [
+            "let",
+            "s212",
+            "s215"
+          ],
+          "s212": [
+            "prim",
+            "divmod",
+            [
+              "s213",
+              "s214"
+            ]
+          ],
+          "s213": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s214": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s215": [
+            "let",
+            "s216",
+            "s219"
+          ],
+          "s216": [
+            "get",
+            "s217",
+            "s218"
+          ],
+          "s217": [
+            "local",
+            "divisionloop.s211"
+          ],
+          "s218": [
+            "literal",
+            "p5"
+          ],
+          "s219": [
+            "call",
+            "divisionloop",
+            [
+              "s220",
+              "s223",
+              "s224",
+              "s229",
+              "s234",
+              "s235"
+            ]
+          ],
+          "s220": [
+            "get",
+            "s221",
+            "s222"
+          ],
+          "s221": [
+            "local",
+            "divisionloop.s211"
+          ],
+          "s222": [
+            "literal",
+            "p6"
+          ],
+          "s223": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s224": [
+            "prim",
+            "add",
+            [
+              "s225",
+              "s226"
+            ]
+          ],
+          "s225": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s226": [
+            "prim",
+            "mul",
+            [
+              "s227",
+              "s228"
+            ]
+          ],
+          "s227": [
+            "local",
+            "divisionloop.s215"
+          ],
+          "s228": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s229": [
+            "prim",
+            "add",
+            [
+              "s230",
+              "s231"
+            ]
+          ],
+          "s230": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s231": [
+            "prim",
+            "mul",
+            [
+              "s232",
+              "s233"
+            ]
+          ],
+          "s232": [
+            "local",
+            "divisionloop.s215"
+          ],
+          "s233": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s234": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s235": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s236": [
+            "let",
+            "s237",
+            "s240"
+          ],
+          "s237": [
+            "prim",
+            "divmod",
+            [
+              "s238",
+              "s239"
+            ]
+          ],
+          "s238": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s239": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s240": [
+            "let",
+            "s241",
+            "s244"
+          ],
+          "s241": [
+            "get",
+            "s242",
+            "s243"
+          ],
+          "s242": [
+            "local",
+            "divisionloop.s236"
+          ],
+          "s243": [
+            "literal",
+            "p5"
+          ],
+          "s244": [
+            "call",
+            "divisionloop",
+            [
+              "s245",
+              "s248",
+              "s249",
+              "s254",
+              "s259",
+              "s260"
+            ]
+          ],
+          "s245": [
+            "get",
+            "s246",
+            "s247"
+          ],
+          "s246": [
+            "local",
+            "divisionloop.s236"
+          ],
+          "s247": [
+            "literal",
+            "p6"
+          ],
+          "s248": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s249": [
+            "prim",
+            "add",
+            [
+              "s250",
+              "s251"
+            ]
+          ],
+          "s250": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s251": [
+            "prim",
+            "mul",
+            [
+              "s252",
+              "s253"
+            ]
+          ],
+          "s252": [
+            "local",
+            "divisionloop.s240"
+          ],
+          "s253": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s254": [
+            "prim",
+            "add",
+            [
+              "s255",
+              "s256"
+            ]
+          ],
+          "s255": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s256": [
+            "prim",
+            "mul",
+            [
+              "s257",
+              "s258"
+            ]
+          ],
+          "s257": [
+            "local",
+            "divisionloop.s240"
+          ],
+          "s258": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s259": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s260": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s261": [
+            "call",
+            "finishv",
+            [
+              "s262",
+              "s263",
+              "s264",
+              "s265",
+              "s266"
+            ]
+          ],
+          "s262": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s263": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s264": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s265": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s266": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s267": [
+            "case_of",
+            "s268",
+            "order",
+            [
+              [
+                0,
+                "s271"
+              ],
+              [
+                1,
+                "s296"
+              ],
+              [
+                2,
+                "s321"
+              ]
+            ],
+            null
+          ],
+          "s268": [
+            "prim",
+            "compare",
+            [
+              "s269",
+              "s270"
+            ]
+          ],
+          "s269": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s270": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s271": [
+            "let",
+            "s272",
+            "s275"
+          ],
+          "s272": [
+            "prim",
+            "divmod",
+            [
+              "s273",
+              "s274"
+            ]
+          ],
+          "s273": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s274": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s275": [
+            "let",
+            "s276",
+            "s279"
+          ],
+          "s276": [
+            "get",
+            "s277",
+            "s278"
+          ],
+          "s277": [
+            "local",
+            "divisionloop.s271"
+          ],
+          "s278": [
+            "literal",
+            "p5"
+          ],
+          "s279": [
+            "call",
+            "divisionloop",
+            [
+              "s280",
+              "s281",
+              "s284",
+              "s285",
+              "s286",
+              "s291"
+            ]
+          ],
+          "s280": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s281": [
+            "get",
+            "s282",
+            "s283"
+          ],
+          "s282": [
+            "local",
+            "divisionloop.s271"
+          ],
+          "s283": [
+            "literal",
+            "p6"
+          ],
+          "s284": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s285": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s286": [
+            "prim",
+            "add",
+            [
+              "s287",
+              "s288"
+            ]
+          ],
+          "s287": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s288": [
+            "prim",
+            "mul",
+            [
+              "s289",
+              "s290"
+            ]
+          ],
+          "s289": [
+            "local",
+            "divisionloop.s275"
+          ],
+          "s290": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s291": [
+            "prim",
+            "add",
+            [
+              "s292",
+              "s293"
+            ]
+          ],
+          "s292": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s293": [
+            "prim",
+            "mul",
+            [
+              "s294",
+              "s295"
+            ]
+          ],
+          "s294": [
+            "local",
+            "divisionloop.s275"
+          ],
+          "s295": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s296": [
+            "let",
+            "s297",
+            "s300"
+          ],
+          "s297": [
+            "prim",
+            "divmod",
+            [
+              "s298",
+              "s299"
+            ]
+          ],
+          "s298": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s299": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s300": [
+            "let",
+            "s301",
+            "s304"
+          ],
+          "s301": [
+            "get",
+            "s302",
+            "s303"
+          ],
+          "s302": [
+            "local",
+            "divisionloop.s296"
+          ],
+          "s303": [
+            "literal",
+            "p5"
+          ],
+          "s304": [
+            "call",
+            "divisionloop",
+            [
+              "s305",
+              "s308",
+              "s309",
+              "s314",
+              "s319",
+              "s320"
+            ]
+          ],
+          "s305": [
+            "get",
+            "s306",
+            "s307"
+          ],
+          "s306": [
+            "local",
+            "divisionloop.s296"
+          ],
+          "s307": [
+            "literal",
+            "p6"
+          ],
+          "s308": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s309": [
+            "prim",
+            "add",
+            [
+              "s310",
+              "s311"
+            ]
+          ],
+          "s310": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s311": [
+            "prim",
+            "mul",
+            [
+              "s312",
+              "s313"
+            ]
+          ],
+          "s312": [
+            "local",
+            "divisionloop.s300"
+          ],
+          "s313": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s314": [
+            "prim",
+            "add",
+            [
+              "s315",
+              "s316"
+            ]
+          ],
+          "s315": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s316": [
+            "prim",
+            "mul",
+            [
+              "s317",
+              "s318"
+            ]
+          ],
+          "s317": [
+            "local",
+            "divisionloop.s300"
+          ],
+          "s318": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s319": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s320": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s321": [
+            "let",
+            "s322",
+            "s325"
+          ],
+          "s322": [
+            "prim",
+            "divmod",
+            [
+              "s323",
+              "s324"
+            ]
+          ],
+          "s323": [
+            "local",
+            "divisionloop.u"
+          ],
+          "s324": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s325": [
+            "let",
+            "s326",
+            "s329"
+          ],
+          "s326": [
+            "get",
+            "s327",
+            "s328"
+          ],
+          "s327": [
+            "local",
+            "divisionloop.s321"
+          ],
+          "s328": [
+            "literal",
+            "p5"
+          ],
+          "s329": [
+            "call",
+            "divisionloop",
+            [
+              "s330",
+              "s333",
+              "s334",
+              "s339",
+              "s344",
+              "s345"
+            ]
+          ],
+          "s330": [
+            "get",
+            "s331",
+            "s332"
+          ],
+          "s331": [
+            "local",
+            "divisionloop.s321"
+          ],
+          "s332": [
+            "literal",
+            "p6"
+          ],
+          "s333": [
+            "local",
+            "divisionloop.v"
+          ],
+          "s334": [
+            "prim",
+            "add",
+            [
+              "s335",
+              "s336"
+            ]
+          ],
+          "s335": [
+            "local",
+            "divisionloop.P"
+          ],
+          "s336": [
+            "prim",
+            "mul",
+            [
+              "s337",
+              "s338"
+            ]
+          ],
+          "s337": [
+            "local",
+            "divisionloop.s325"
+          ],
+          "s338": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s339": [
+            "prim",
+            "add",
+            [
+              "s340",
+              "s341"
+            ]
+          ],
+          "s340": [
+            "local",
+            "divisionloop.Q"
+          ],
+          "s341": [
+            "prim",
+            "mul",
+            [
+              "s342",
+              "s343"
+            ]
+          ],
+          "s342": [
+            "local",
+            "divisionloop.s325"
+          ],
+          "s343": [
+            "local",
+            "divisionloop.S"
+          ],
+          "s344": [
+            "local",
+            "divisionloop.R"
+          ],
+          "s345": [
+            "local",
+            "divisionloop.S"
+          ]
+        },
+        "root": "s0"
+      },
+      "produceFuture": {
+        "parameters": [
+          "request"
+        ],
+        "sites": {
+          "s0": [
+            "call",
+            "divisionloop",
+            [
+              "s1",
+              "s4",
+              "s7",
+              "s8",
+              "s9",
+              "s10"
+            ]
+          ],
+          "s1": [
+            "get",
+            "s2",
+            "s3"
+          ],
+          "s2": [
+            "local",
+            "produceFuture.request"
+          ],
+          "s3": [
+            "literal",
+            "p5"
+          ],
+          "s4": [
+            "get",
+            "s5",
+            "s6"
+          ],
+          "s5": [
+            "local",
+            "produceFuture.request"
+          ],
+          "s6": [
+            "literal",
+            "p6"
+          ],
+          "s7": [
+            "literal",
+            "p6"
+          ],
+          "s8": [
+            "literal",
+            "p5"
+          ],
+          "s9": [
+            "literal",
+            "p5"
+          ],
+          "s10": [
+            "literal",
+            "p6"
+          ]
+        },
+        "root": "s0"
+      }
+    }
+  },
+  "selection": [
+    "produceFuture",
+    "entry",
+    1
+  ],
+  "builtin_pool": [
+    "p3",
+    "p4"
+  ]
+}
