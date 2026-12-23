@@ -1,0 +1,56 @@
+/* PROPOSED postimage text, deliberately not compiled.
+ * Companion to a1_nat.c/a1_nat.h, not a complete runtime integration.
+ * Premise: admission or previous producer has independently established
+ * exact immutable natural width 'a'. Caller obtains operand first; it owns
+ * checking kind and grant, record storage, full hold, Stage and Commit.
+ * No pointer to the operand's digits is accepted here. A false result is
+ * an internal/physical qualification failure, never a logical fuel stop.
+ */
+#include "a1_nat.h"
+#include <stdint.h>
+#include <stddef.h>
+#include <stdbool.h>
+
+typedef struct {
+    size_t a;       /* validated canonical width of operand */
+    size_t u, w, c; /* exact digit width of result, work, construction */
+} a1_width_invoice;
+
+/* Administrative metadata quote. No operand backing access. */
+bool a1_width_price(size_t a, a1_width_invoice *out) {
+    if (a == 0 || out == NULL) return false;
+    size_t u = 0;
+    for (size_t v = a; v != 0; v >>= 1) {
+        if (u == SIZE_MAX) return false;
+        ++u;
+    }
+    if (u == SIZE_MAX) return false;  /* separate invariant, no wrapping */
+    *out = (a1_width_invoice){a, u, u+1, u};
+    return true;
+}
+
+/* Must be called solely after checks and full hold, with fresh zero
+ * initialized private staging 'z'. Caller publishes it only on Commit.
+ * a1_reserve follows the bound source: 32-bit zeroed limbs.
+ */
+bool a1_width_stage(m1_nat *z, const a1_width_invoice *q) {
+    if (z == NULL || q == NULL || z->limbs != NULL || z->count != 0)
+        return false;
+    a1_width_invoice expected;
+    if (!a1_width_price(q->a, &expected) ||
+        q->u != expected.u || q->w != expected.w || q->c != expected.c)
+        return false;
+    if (!a1_reserve(z, q->u)) return false;
+    size_t v = q->a;
+    for (size_t i = 0; i < z->count; ++i) {
+        uint32_t w = 0;
+        for (unsigned j = 0; j < 32; ++j) {
+            if (v & (size_t)1) w |= UINT32_C(1) << j;
+            v >>= 1;
+        }
+        z->limbs[i] = w;
+    }
+    /* On false after reserve, the caller owns and must release staging;
+       do not return any value or commit any logical debit. */
+    return v == 0 && z->count > 0 && z->limbs[z->count-1] != 0;
+}

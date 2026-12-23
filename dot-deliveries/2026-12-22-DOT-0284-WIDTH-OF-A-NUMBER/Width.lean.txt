@@ -1,0 +1,49 @@
+-- PROPOSED Lean 4 core statement text, NOT elaborated or compiled.
+-- The unbound premise is independently validated header width.
+namespace LoomWidth
+def WidthSpec (x a : Nat) : Prop :=
+  1 ≤ a ∧ ((x = 0 ∧ a = 1) ∨
+    (0 < x ∧ 2^(a-1) ≤ x ∧ x < 2^a))
+
+def widthFromHeader (a : Nat) : Nat := a
+
+-- Given the precise header contract, selecting that value returns width.
+theorem header_sound {x a : Nat} (h : WidthSpec x a) :
+    WidthSpec x (widthFromHeader a) := h
+
+-- Uniqueness obligation, with proof in REPORT.md. No compilation claim.
+def WidthUnique : Prop :=
+  ∀ x a b : Nat, WidthSpec x a → WidthSpec x b → a = b
+
+-- Existence obligation for canonical naturals.
+def WidthTotal : Prop :=
+  ∀ x : Nat, ∃ a : Nat, WidthSpec x a
+
+-- Numerical invoice must construct the width of the returned width.
+-- Quantified relation, not an implementation of arbitrary-size logs.
+def WidthInvoice (x a u w c : Nat) : Prop :=
+  WidthSpec x a ∧ WidthSpec a u ∧ w = 1 + u ∧ c = u
+
+def InvoiceSound : Prop :=
+  ∀ x a u w c : Nat, WidthInvoice x a u w c →
+    WidthSpec x (widthFromHeader a) ∧ c = u ∧ w = 1 + u
+
+theorem invoice_sound (x a u w c : Nat)
+    (h : WidthInvoice x a u w c) :
+    WidthSpec x (widthFromHeader a) ∧ c = u ∧ w = 1 + u :=
+  ⟨h.1, h.2.2.2, h.2.2.1⟩
+
+-- Lowest set position theorem statement for an independent future review.
+-- xor is a named candidate operation, whose digit semantics are assumed.
+-- A proof must bind that assumption before replacing it by any Lean bit API.
+def LeastOne (x i : Nat) : Prop :=
+  (x / 2^i) % 2 = 1 ∧ ∀ j : Nat, j < i → (x / 2^j) % 2 = 0
+
+def XorSpec (xor : Nat → Nat → Nat) : Prop :=
+  ∀ x y j : Nat, (xor x y / 2^j) % 2 =
+    (((x / 2^j) % 2) + ((y / 2^j) % 2)) % 2
+
+def XorLowWidth (xor : Nat → Nat → Nat) : Prop :=
+  XorSpec xor → ∀ x i : Nat, 0 < x → LeastOne x i →
+    WidthSpec (xor x (x-1)) (i+1)
+end LoomWidth
