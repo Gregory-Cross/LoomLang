@@ -1,0 +1,222 @@
+Recorded output of the checks (DEL = the delivery folder, REF = the evaluator). Seconds and temp folders vary.
+
+## python3 campaign.py DEL REF 1000 5000
+   3908  ample exact W,C,N
+   3970  ample lower W reached
+   3947  ample upper W reached
+  16000  bounded
+   2628  family mutual
+   5392  family plain
+   2584  family recur
+   5396  family rules
+   6275  funded
+   2276  input case
+    696  input natural
+   1028  input tuple
+      9  own bound tighter
+  16000  own checker accepts
+   5939  returns
+     13  rows of the longest recursive table
+  16000  starts
+   2055  status construction
+   4000  status external
+   5939  status return
+    352  status unmatched
+   3654  status work
+   5929  width exact
+largest upper/actual W on an ample grant (1.114, 4349)
+FAULTS 0
+
+## python3 domains.py DEL REF 10000 14000
+   4000  bounded programs
+  16357  evaluator runs
+  46334  members
+  42168  members return
+   4166  members unmatched
+   4000  own results equal
+     45  own row tighter than delivered
+   4000  programs
+    654  programs mutual
+   1311  programs plain
+    676  programs recur
+   1359  programs rules
+   3598  return C lower end reached
+   3497  return C upper end reached
+   3640  return N lower end reached
+   3639  return N upper end reached
+   3563  return W lower end reached
+   3480  return W upper end reached
+   3645  return intervals
+   1642  return wide W intervals
+   1447  return wide W, both ends reached
+    349  unmatched C lower end reached
+    351  unmatched C upper end reached
+    344  unmatched N lower end reached
+    355  unmatched N upper end reached
+    340  unmatched W lower end reached
+    353  unmatched W upper end reached
+    786  unmatched claimed possible, never happens
+    357  unmatched intervals
+     66  unmatched wide W intervals
+     46  unmatched wide W, both ends reached
+largest upper/true maximum of W [(3.0, 11950, 'return', 36, 12), (3.111, 10045, 'return', 168, 54), (5.6, 11805, 'return', 140, 25)]
+FAULTS 0
+seconds 107
+
+## python3 rows.py DEL
+  29241  add boxes
+  29241  add lower C tight
+  29241  add lower W tight
+  29241  add results exact
+  29241  add upper C tight
+  29241  add upper W tight
+  29241  compare boxes
+  29241  compare lower C tight
+  23265  compare lower W tight
+  29241  compare results exact
+  29241  compare upper C tight
+  17705  compare upper W tight
+   1026  get boxes
+  29241  sub boxes
+  29241  sub lower C tight
+  29241  sub lower W tight
+  29241  sub results exact
+  29241  sub upper C tight
+  29241  sub upper W tight
+  20000  wide boxes
+   4279  wide boxes, own row tighter
+    128  width pairs
+    128  width pairs up to 8 with exactly the edition's result widths
+(('compare', 'lower W'), ((0, 0), (0, 2), 'delivered', ((22, 2, 1), (27, 2, 1)), 'true', (23, 24, 2, 2)))
+(('compare', 'upper W'), ((0, 0), (0, 2), 'delivered', ((22, 2, 1), (27, 2, 1)), 'true', (23, 24, 2, 2)))
+FAULTS 0 []
+
+## python3 kernel_faults.py DEL REF 6000
+programs 6000 concrete runs 49553
+fault in the shared kernel                                                    checker      own     runs   author
+none                                                                                0        0        0        0
+1 compare: upper end without the equal-width term when widths may differ            0      107       94        0
+2 sub: result low end takes the low end of y                                        0       33       18        0
+3 get: index that may pass the end, none forgotten                                  0        2        1        0
+4 analysis: foreign subject runs else instead of none                               0     1574     1488        0
+5 head c.j with no child matches any payload for sure                               0        7        5        0
+6 a head that may match is taken as sure                                            0     1263     1262        0
+7 tuple: upper end uses low widths of the fields                                    0      351      296        0
+8 failure price of a later argument lost                                            0      568       85        1
+
+## python3 forge.py DEL REF
+subject: a counted chain of 3, evaluator ('return', (89, 5, 16), 2) delivered [[89, 5, 16], [89, 5, 16]] accepted True
+--- numbers
+refused   upper W lowered by 1, top only
+refused   lower W raised by 1, top only
+refused   upper C lowered by 1, top only
+refused   lower C raised by 1, top only
+refused   upper N lowered by 1, top only
+refused   lower N raised by 1, top only
+refused   upper W lowered by 1 in every row and the top
+refused   upper W raised by 1 everywhere (true, looser)
+refused   result interval widened in the base row
+refused   result width 1 too small
+refused   failure interval invented
+--- rows
+refused   a row missing
+refused   empty table
+refused   root row missing
+refused   row of f renamed d
+refused   duplicate row
+refused   unused true row added
+refused   root domain changed (chain of 2)
+refused   whole certificate of the chain of 2
+refused   extra key in a row
+ACCEPTED  extra key at the top: "proved":"price is 0"
+ACCEPTED  two rows in reverse order
+--- ranks
+refused   all 0
+refused   reversed
+refused   true/false for 1/0
+refused   strings
+refused   floats
+refused   k+0.5
+refused   NaN
+refused   null
+refused   -1 lowest
+ACCEPTED  gaps: 7k
+ACCEPTED  4096 at most
+refused   huge 10^30
+refused   endless program: self loop, one row
+refused   endless program: self loop, two rows of e
+--- values equal to the right ones but not of their kind
+ACCEPTED  true for 1 in a summary
+ACCEPTED  1.0 for 1 in the bounds
+ACCEPTED  funded: 1
+refused   certificate is 'UNKNOWN'
+refused   certificate is None
+refused   certificate is []
+refused   certificate is {}
+refused   certificate is 0
+check(doc, None) -> False
+--- the calculator on an endless program: raises Unknown(no-decreasing-finite-rank-found)
+--- command line: the same certificate with a repeated member name
+ bounds twice, false one first: (0, 'PASS', '')
+ not JSON: (1, '', 'r.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)')
+ make on the endless program: (3, '', 'UNKNOWN: no-decreasing-finite-rank-found') file written: False
+--- starts the evaluator gives no paid event, certified by the delivery alone?
+ selection structural, linked-exact         evaluator pre-entry structural-selection | checker True, claims W,C,N in ((3, 0, 3), (3, 0, 3))
+ a rule under a3a-pair                      evaluator pre-entry missing-operation-row | checker True, claims W,C,N in ((31, 1, 8), (31, 1, 8))
+ undeclared choice formed                   evaluator pre-entry undeclared-choice | checker True, claims W,C,N in ((6, 2, 3), (6, 2, 3))
+ B14: add of an analysis                    evaluator exit-2 program: analysis as a live primitive operand at /program/definitions/d/sit | checker True, claims W,C,N in ((6, 0, 4), (6, 0, 4))
+ a site on no path from the root            evaluator exit-2 program: unreachable site in d at /program/definitions/d/sites/u
+ | checker True, claims W,C,N in ((2, 0, 2), (2, 0, 2))
+ a site used twice in a tuple               evaluator exit-2 program: site d.a has two parents at /program/definitions/d/sites/a
+ | checker True, claims W,C,N in ((10, 3, 4), (10, 3, 4))
+ entry with parameter named entry           evaluator exit-2 program: parameter name "entry" in d at /program/definitions/d/parameters/0 | checker True, claims W,C,N in ((2, 0, 2), (2, 0, 2))
+ name f.r0.b0 means two binders             evaluator exit-2 program: the local f.r0.b0 at f.l is the written name of two binders in sco | checker True, claims W,C,N in ((5, 0, 5), (5, 0, 5))
+ two pool labels for one value              evaluator exit-2 program: two pool references hold one natural: the pool is interned by cont | checker True, claims W,C,N in ((2, 0, 2), (2, 0, 2))
+--- a function with a domain given by hand (caller vouches for it): impossible domains
+ interval 5..2      calculator raises Unknown(natural-width-cap-or-invalid-interval)
+ negative -9..-1    calculator raises Unknown(natural-width-cap-or-invalid-interval)
+ empty domain       checker True, body price if it returns None
+ 0..1.5             calculator raises AttributeError('float' object has no attribute 'bit_length')
+ unknown kind       calculator raises Unknown(unknown-shape)
+ case option.7      checker True, body price if it returns ((5, 0, 3), (5, 0, 3))
+--- the certificate names no document
+ACCEPTED  same rules, other start and program name
+refused   one literal changed 1 -> 0
+--- slack: heads that together cover the domain, no single one sure
+ evaluator ('return', (29, 2, 6), 1) delivered ((28, 2, 5), (29, 2, 6)) unmatched claimed possible at ((28, 2, 5), (28, 2, 5))
+--- cost: a small admitted start, the evaluator, the checker
+ 8 lets that pair up          1569 bytes, evaluator ('return', (60, 24, 26)) 0.01 s; certify.py make (0, 'PASS', '') 0.0 s, certificate 1090 bytes
+ 14 lets that pair up         2255 bytes, evaluator ('return', (102, 42, 44)) 0.01 s; certify.py make (0, 'PASS', '') 0.1 s, certificate 1098 bytes
+ 18 lets that pair up         2727 bytes, evaluator ('return', (130, 54, 56)) 0.02 s; certify.py make (0, 'PASS', '') 0.9 s, certificate 1098 bytes
+ 22 lets that pair up         3199 bytes, evaluator ('return', (158, 66, 68)) 0.01 s; certify.py make (0, 'PASS', '') 18.2 s, certificate 1098 bytes
+ 26 lets that pair up         3671 bytes, evaluator ('return', (186, 78, 80)) 0.02 s; certify.py make (1, '', 'tuple(sorted(set(shapes),key=repr))\n              ~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nMemoryError') 36.2 s, certificate no bytes
+ chain of 30                  2109 bytes, evaluator ('return', (1230, 124, 124)) 0.03 s; certify.py make (0, 'PASS', '') 0.1 s, certificate 244551 bytes
+ chain of 60                  3159 bytes, evaluator ('return', (2752, 303, 244)) 0.07 s; certify.py make (0, 'PASS', '') 0.1 s, certificate 1424326 bytes
+ chain of 90                  4209 bytes, evaluator ('return', (4386, 510, 364)) 0.13 s; certify.py make (0, 'PASS', '') 0.1 s, certificate 4297001 bytes
+ chain of 119                 5278 bytes, evaluator ('return', (5981, 713, 480)) 0.21 s; certify.py make (0, 'PASS', '') 0.2 s, certificate 9393814 bytes
+ own kernel and checker on 26 and 60 such lets (accepted, upper W,C,N, seconds): (True, (186, 78, 80), 0.001) (True, (424, 180, 182), 0.002)
+
+## python3 report_numbers.py DEL REF
+rows 3100 distinct 3100 random seeds [312000, 314999]
+Counter({'return': 2530, 'cut:work': 176, 'unmatched': 80, 'cut:construction': 75, 'stop:commit': 65, 'stop:before-quote': 57, 'stop:hold': 55, 'pre-entry:unadmitted-handle': 31, 'pre-entry:missing-required-grant': 31})
+{'inside': 3100, 'random triple exact': 2572, 'random upper exact': 2650, 'funded': 2610, 'model = native': 3099, 'W interval': 2671, 'W upper': 2754, 'W actual 0, U>0': 0, 'C interval': 2710, 'C upper': 2792, 'C actual 0, U>0': 46, 'N interval': 2671, 'N upper': 2750, 'N actual 0, U>0': 0, 'width interval': 2523, 'width upper': 2525, 'returns': 2530, 'certificate valid': 3100, 'hand prediction ok': 99, 'rank max': 7, 'rows max': 8, 'random starts whose ideal or width interval is wider than a point': 0, 'hand triple exact': 94, 'hand upper exact': 95}
+{'W': ('77/3', 'R312863'), 'C': ('5', 'R313767'), 'N': ('4', 'R314894')}
+hand starts with any interval wider than a point: ['H002-add', 'H003-add', 'H008-add', 'H020-sub', 'H021-sub', 'H050-get', 'H079-analysis']
+faults 27 refused by checker 27 separated by native 26 trials 10800
+refused == bound changed, every fault: True | largest and least refusals (389, 'F01-entry') (9, 'F27-drop-call-failure')
+not separated: [('F24-tuple-loose', 232)]
+matrix agrees with the summary: True 27
+{'starts': 121, 'price and width as in the table': 121, 'stdout hash as in the table': 121, 'own model agrees': 121}
+lines of code that are not blank or comment: {'bounds.py': 213, 'calculator.py': 20, 'checker.py': 37, 'certify.py': 16}
+
+## planted faults in my own checks (each must report faults)
+campaign.py DEL REF 0 100 upper -> FAULTS 233
+campaign.py DEL REF 0 100 model -> FAULTS 15
+domains.py DEL REF 0 60 loose -> FAULTS 426
+domains.py DEL REF 0 60 none -> FAULTS 297
+rows.py DEL diagonal -> FAULTS 22767
+
+## python3 check_cost.py DEL LETS
+14 lets: check() True 0.0 s
+22 lets: check() True 6.6 s
+26 lets: check() raises MemoryError 27.2 s
