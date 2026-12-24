@@ -17,7 +17,7 @@ index 496c3fcf40e70d74f0e69d66cf774f6851d4bb50..0ae1f2647598621d8d5de26e964d01c3
 +
 +The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You add a program?** Its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` or `NEW` in `checks/check.py`; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the line `same4` at the end (`same3` too, if edition 3 has it). Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
 diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
-index 3b2450ca9e97ddfa770e97f6200df2687e3f7625..391c7956ea864792493fc35ccba6a5a7ab4de332 100644
+index 3b2450ca9e97ddfa770e97f6200df2687e3f7625..f33d54093f9d6ae15eb0e1ddde537f15a8732fb7 100644
 --- a/reference/lean/E4-shelf/checks/Audit.lean
 +++ b/reference/lean/E4-shelf/checks/Audit.lean
 @@ -4,11 +4,13 @@ import Shelf4.Network.Pins
@@ -37,7 +37,7 @@ index 3b2450ca9e97ddfa770e97f6200df2687e3f7625..391c7956ea864792493fc35ccba6a5a7
  
  def named : List Name := [
    /- 08 -/ `LoomE4.ShelfPrime.primeRun, `LoomE4.ShelfPrime.yes_iff_good, `LoomE4.ShelfPrime.accepts, `LoomE4.ShelfPrime.enters_prime,
-@@ -24,26 +26,25 @@ def named : List Name := [
+@@ -24,26 +26,21 @@ def named : List Name := [
      `RowsMath.inconsistent_has_combination, `LoomE4.ShelfRows.sat_any_return, `LoomE4.ShelfRows.unsat_any_return, `LoomE4.ShelfRows.Price.mainSatReturns,
      `LoomE4.ShelfRows.Price.mainUnsatReturns, `LoomE4.ShelfRows.Price.enough_sat, `LoomE4.ShelfRows.Price.enough_unsat,
    /- 18 -/ `LoomE4.Network.check_run_sound, `LoomE4.Network.typed_returns, `LoomE4.Network.malformed_no_claim, `LoomE4.Network.zeroOne,
@@ -46,9 +46,7 @@ index 3b2450ca9e97ddfa770e97f6200df2687e3f7625..391c7956ea864792493fc35ccba6a5a7
    /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
      `LoomE4.returns_of_value, `LoomE4.value_iff_run]
  
-+/-! Three theorems on 18 stand in Shelf4/Network/Pins.lean, which is built apart, so that the fingerprints don't see them. Their statements are
-+written out there; that they rest on Lean's three axioms is asked here. -/
- run_cmd do
+-run_cmd do
 -  let env ← getEnv
 -  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
 -  for name in named do
@@ -63,9 +61,8 @@ index 3b2450ca9e97ddfa770e97f6200df2687e3f7625..391c7956ea864792493fc35ccba6a5a7
 -      if !bad.isEmpty then throwError "{name} rests on {bad}"
 -      if root == `Shelf4 && (info matches .thmInfo _) then count := count + 1
 -  logInfo m!"axioms: {count} theorems of this folder, with those that Lean generates; none rests on more than {allowed}"
-+  for name in [`LoomE4.Network.Pins.yes_iff, `LoomE4.Network.Pins.no_iff, `LoomE4.Network.Pins.only_two] do
-+    let bad := (← collectAxioms name).filter (![``propext, ``Classical.choice, ``Quot.sound].contains ·)
-+    if !bad.isEmpty then throwError "{name} rests on {bad}"
++/-! Three theorems on 18 stand in Shelf4/Network/Pins.lean, which is built apart, so the fingerprints don't see them. That file writes
++their statements out and refuses any axiom beyond Lean's three. -/
 +
 +/-! Are the statements below read at all? This one is false, and Lean must say so. -/
 +/--

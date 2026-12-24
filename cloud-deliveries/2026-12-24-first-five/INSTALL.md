@@ -15,8 +15,8 @@ PROPOSED; nothing is installed. For each patch: `git apply --index PATCH`, then 
 
 | Patch | Tree of the repository after it | Tree of `reference/lean` |
 |---|---|---|
-| `e4/1-guard-on-one-shelf` | `6fd2eed2d908e3aecbb79973edf4b78e0df56feb` | `51c95f8b0307` |
-| `e4/2-first-five` | `6094f14276615c00adba506151b4abd8192df9bc` | `667fb24a327f` |
+| `e4/1-guard-on-one-shelf` | `a0c015f9ecd26b2dc39552818a9a324e5fef39ad` | `6c1864aff7be` |
+| `e4/2-first-five` | `d639e30ee6a4af22d48a36773b30d2118d76f269` | `e57f73b391da` |
 
 - `e4/1` takes the place of `E4-guard` of guard-and-writer, which doesn't apply once one-shelf is in, and one-shelf doesn't apply after it. `E4-sentence` still applies.
 - The trees that one-shelf's INSTALL.md lists for the whole repository were made with the old `e3/06` and without these patches, so they differ. That of `reference/lean/E4-shelf` is the same.

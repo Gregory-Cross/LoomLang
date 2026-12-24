@@ -446,7 +446,7 @@ index 0000000000000000000000000000000000000000..c23db676f8e7f6ed86e0212579239d4d
 +    ∃ n q more, lower y = LoomE3.ShelfDouble.input n q more ∧ n = q + q :=
 +  let ⟨_, _, h, hr⟩ := LoomE3.returned_back h hy; LoomE3.ShelfDouble.doubleRun h hr
 diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
-index 391c7956ea864792493fc35ccba6a5a7ab4de332..43382226691e783e49858648d841f0daa47eb190 100644
+index f33d54093f9d6ae15eb0e1ddde537f15a8732fb7..f5d9cdcce13843b3a24edbe2a74d9379637f4b74 100644
 --- a/reference/lean/E4-shelf/checks/Audit.lean
 +++ b/reference/lean/E4-shelf/checks/Audit.lean
 @@ -13,6 +13,9 @@ open Lean Elab Command LoomE4
@@ -459,7 +459,7 @@ index 391c7956ea864792493fc35ccba6a5a7ab4de332..43382226691e783e49858648d841f0da
    /- 08 -/ `LoomE4.ShelfPrime.primeRun, `LoomE4.ShelfPrime.yes_iff_good, `LoomE4.ShelfPrime.accepts, `LoomE4.ShelfPrime.enters_prime,
      `LoomE4.ShelfPrime.enters_good, `LoomE4.ShelfPrime.returns7, `LoomE4.ShelfPrime.refuses7, `BothEditions.same_yes,
      `LoomE4.Cost.enough, `LoomE4.Cost.enough_good, `LoomE4.Cost.bound7, `LoomE4.Cost.whole_returns,
-@@ -48,6 +51,65 @@ example : 1 = 2 := by decide
+@@ -44,6 +47,65 @@ example : 1 = 2 := by decide
  
  /-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E4. -/
  
@@ -525,7 +525,7 @@ index 391c7956ea864792493fc35ccba6a5a7ab4de332..43382226691e783e49858648d841f0da
  /-! 08 -/
  section
  open LoomE4.ShelfPrime LoomE3.ShelfPrime
-@@ -391,7 +453,21 @@ def same3 (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+@@ -387,7 +449,21 @@ def same3 (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
    unless decide ((@repr _ LoomE3.instReprProgram p).pretty = (@repr _ LoomE3.instReprProgram wanted).pretty) do throwError "{file} is another program than that of the theorems"
    logInfo m!"program: {file} is that of the theorems, {p.defs.length} definitions"
  
