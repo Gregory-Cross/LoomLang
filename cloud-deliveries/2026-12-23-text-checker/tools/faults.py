@@ -1,4 +1,4 @@
-"""python3 faults.py [--run] : plants 72 faults in the C text of bank.py's program, one at a time. Each must be refused. With --run each wrong text is also
+"""python3 faults.py [--run] : plants 76 faults in the C text of bank.py's program, one at a time. Each must be refused. With --run each wrong text is also
 compiled and run at the 20 starts of bank.py under both observers (environment as in REPEAT.md): does a run show it, and how? If none does,
 it is run with a cut at each event. Exit 1 if one is accepted."""
 import collections, sys
@@ -85,6 +85,10 @@ F = [  # (kind, what, old text, new text). The first place where the old text st
     ("table", "one ticket too few", None, None), ("table", "one place too few for arguments (1)", "loom_a1_positions[4]", "loom_a1_positions[1]"),
     ("table", "the copies of an operand are two sites", ",33,33,", ",33,34,"),
     ("table", "a frame that is one cell too small", "cell frame[11]", "cell frame[10]"),
+    ("found by the attacker", "a declared function without a body, and none declared for one", "definition_3(run *,", "definition_4(run *,"),
+    ("found by the attacker", "a cell that is defined twice", "cell loom_a1_projection={0};\n", "cell loom_a1_projection={0};\n" * 2),
+    ("found by the attacker", "a string that doesn't end", '"full destination root"', '"full destination root\\"'),
+    ("found by the attacker", "a definition without a body", None, "no body"),
 ]
 
 
@@ -93,7 +97,8 @@ def planted():
     assert textcheck.check(raw, good.encode()) == ("ACCEPT", "")
     need = next(n for n in range(1, 99) if textcheck.check(raw, good.replace("tickets[30]", f"tickets[{n}]").replace(",30,loom_a1_t", f",{n},loom_a1_t").encode())[0] == "ACCEPT")
     for kind, what, old, new in F:
-        if old is None: text = good.replace("tickets[30]", f"tickets[{need - 1}]").replace(",30,loom_a1_t", f",{need - 1},loom_a1_t"); what += f" ({need - 1})"
+        if new == "no body": i = good.index("static __attribute__((noinline,unused)) bool definition_3("); text = (good[:i] + good[good.index("\n}\n", i) + 3:]).replace("static bool definition_3(run *,activation *,size_t,cell *);\n", "")
+        elif old is None: text = good.replace("tickets[30]", f"tickets[{need - 1}]").replace(",30,loom_a1_t", f",{need - 1},loom_a1_t"); what += f" ({need - 1})"
         elif "positions" in old: text = good.replace(old, new).replace(",2,4,written", ",2,1,written")
         else: text = good.replace(old, new, 1)
         assert text != good, what
@@ -105,7 +110,7 @@ def seen(job):
     if job is None: return "-"
     out = collections.Counter()
     for s in bank.starts():
-        for v in lab.judge(lab.raw(s), job).values(): out[v[:40]] += 1
+        for k, v in lab.judge(lab.raw(s), job).items(): out["doesn't compile" if k == "compiler" else v] += 1
     if not set(out) - {"equal"}:                        # then a cut at each single event of the run
         for w in bank.cuts(lab): out[lab.judge(lab.raw(bank.start(W=w)), job, ("ordinary",))["ordinary"] + " at a cut"] += 1
         out.pop("equal at a cut", 0)

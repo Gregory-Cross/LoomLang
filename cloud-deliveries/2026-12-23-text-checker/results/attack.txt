@@ -1,0 +1,37 @@
+     a table `subjects` of 0 places, named in the image | REFUSE open_subject loom_a1_subjects[0]={0}; | fault
+     a table `sets` of 0 places, named in the image | REFUSE argument_set loom_a1_sets[0]={0}; | equal
+     a definition that nothing else calls: no body, and a branch's variable in cell 0 | REFUSE declared functions that aren't those with a body | fault
+     the same: no body, and its rows name cell 77 | REFUSE declared functions that aren't those with a body | equal
+     the same: no body | REFUSE declared functions that aren't those with a body | equal
+     no prototypes, and two definitions call each other | REFUSE declared functions that aren't those with a body | does not compile
+     no projection cell | REFUSE no cell for the projection | does not compile
+     two projection cells | REFUSE declaration cell loom_a1_projection={0}; | does not compile
+     a prototype of no function | REFUSE declared functions that aren't those with a body | equal
+     a diagnostic text that ends with a backslash | REFUSE the texts of diagnostics | does not compile
+     a diagnostic text with \x | REFUSE the texts of diagnostics | does not compile
+     a diagnostic text with \0 | REFUSE the texts of diagnostics | equal
+     a diagnostic text for another cell | ACCEPT | equal
+     a case label twice in the diagnostics | REFUSE a case twice in the diagnostics | does not compile
+     two bodies of one definition, and one call goes to the copy | REFUSE declared functions that aren't those with a body | equal
+     two tables of formals for one definition | ACCEPT | equal
+     the row of a jump names the cell of a parameter | REFUSE row 2 names a full cell | equal
+     a number of 4,301 digits in the pool | ACCEPT | equal
+     a grant of 4,301 digits | ACCEPT | equal
+     21,000 tuples in one another | OUTSIDE a program or a value nested too deeply for this checker | evaluator's exit 0, image not run
+     11,000 lets in one another | OUTSIDE a program or a value nested too deeply for this checker | evaluator's exit 0, image not run
+     a choice of 0 cases, analysed without a path | ACCEPT | equal
+     case 2^64-1 of 2^64 | ACCEPT | equal
+     all names are '\x7f' | ACCEPT | equal
+     all names are '\xe9?' | ACCEPT | equal
+     all names are 'a b' | ACCEPT | equal
+     all names are '-' | ACCEPT | equal
+     all names are '??/' | ACCEPT | equal
+     all names are '1' | ACCEPT | equal
+     all names are '%s' | ACCEPT | equal
+     all names are '\u2028' | ACCEPT | equal
+     all names are 'NULL' | ACCEPT | equal
+     all names are '\xfc\xfc\xfc\xfc\xfc\xfc\xfc\xfc\xfc' | ACCEPT | evaluator's exit 0, image not run
+walks, seeds 0 to 25: {'changes tried': 3584, 'changes accepted': 414, 'texts run': 26, 'cells of the emitter': 648, 'cells after the walk': 438, 'runs: equal': 552, 'runs: 64 frames': 8} (44 s)
+edits, seeds 0 to 13: {'texts': 6560, 'accepted': 90, 'texts run': 75, 'runs: equal': 1022, 'runs: 64 frames': 28} (62 s)
+offers, seeds 0 to 23: {'digest right': 72, 'ACCEPT': 72, 'runs: equal': 144} (65 s)
+starts, seeds 0 to 39: {'changed starts': 2072, 'accepted': 139} (67 s)

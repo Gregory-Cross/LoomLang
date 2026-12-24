@@ -5,13 +5,13 @@
 (b) the machine stops it (LIMITS.md).
 The assumption is K1 to K21 of [RUNTIME.md](RUNTIME.md).
 
-"Every offer of P's program" means every offer with P's subject digest. The digest binds the program, the declarations, the literals' values, the admissions and the build. Another input value is another admission, so another digest and another accept. The text differs only in that digest.
+"Every offer of P's program" means every offer with P's subject digest. The digest binds the program, the declarations, the literals' values, the build, and which handle admits which label. It doesn't bind the value of an input, unless a literal has the same label. So one accept holds for every input value under the admitted labels. With another list of admissions only the digest in the text changes, and it must be checked again.
 
 **Labels.** Step 4 is proved in Lean ([lean/](lean/), SOURCE: built, three axioms of Lean, no `sorry`). All other steps are INFERENCE: proofs on paper.
 
 ## The proof
 
-**1. An accepted text has one reading.** The checker goes through the text line by line. Every line is compared with a line made from the program, or matches a form whose only freedom is a number. So X is: the head line; the tables; one row for each node; the image; the two fixed helpers; prototypes; one body for each function number; `a1_root`; four functions that only answer strings. There is no macro, no other declaration, no other statement. By the grammar of C11 each line of a body is one statement with one call, except `pass`, `goto body` and the paths of `b`. A text that the C compiler refuses makes no run, so nothing is claimed of it.
+**1. An accepted text has one reading.** The checker goes through the text line by line. Every line is compared with a line made from the program, or matches a form whose only freedom is a number. Every definition has one body, and exactly the functions with a body are declared. So X is: the head line; the tables; one row for each node; the image; the two fixed helpers; prototypes; one body for each function number; `a1_root`; four functions that only answer strings. There is no macro, no other declaration, no other statement. By the grammar of C11 each line of a body is one statement with one call, except `pass`, `goto body` and the paths of `b`. A text that the C compiler refuses makes no run, so nothing is claimed of it.
 
 **2. The image says what the program says.** Rows are compared in the order of the tree, children first, with the numbers counted by the checker. Hence: child before parent, the last child is the row before, the root is the last row of its definition. With the checks of cells, choices, `written`, `first` and the subject, all conditions of `valid` (a1_runtime.c 1750 ff.) hold, so the image isn't refused as a shape. This gives K1's *before*.
 
@@ -39,8 +39,8 @@ In Lean: `met` (each step of the evaluator is met by steps of the text that lead
 
 ## The weakest step
 
-**6, that is K19.** "The printer uses nothing but the row, the offer and R" was found by reading about 1,000 lines of `a1_records.c`. No proof and no tool holds it. If one member came from a cell number, two accepted texts could differ in their record. The 2,000 equal runs of drawn programs speak for it, and nothing stronger does.
+**6, that is K19.** "The printer uses nothing but the row, the offer and R" was found by reading about 1,000 lines of `a1_records.c`. No proof and no tool holds it. If one member came from a cell number, two accepted texts could differ in their record. Two tests speak for it. The 1,000 drawn programs ran equal 2,000 times. And 250 of them had their cells, rows and functions renumbered at random and their tables enlarged (`tools/free.py`): all 250 were accepted and all wrote the evaluator's record. A test is no proof.
 
 Next after it:
-- **1.** The Lean text and the Python checker are two texts. That `ok` and `lines` are what `value` does was compared by reading. The Lean core has no shared operands' visits, no tables and no rows.
+- **1.** The Lean text and the Python checker are two texts. That `ok` and `lines` are what `value` does was compared by reading. The Lean core has no shared operands' visits, no tables and no rows. In Lean lines may follow a jump, which no run reaches; the real text has none.
 - **(a) at 64.** Where a scheduled stop after the commit and the 65th activation meet at one call, the runtime gives `stack guard`. The Lean text says the same only in one of its two answers. Both fall under (a).

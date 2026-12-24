@@ -15,6 +15,6 @@ An accept is a sentence about the C text. Between it and a record stand:
 | 9 | **The machine:** a bit that flips | nobody |
 | 10 | **The evaluator.** "The evaluator's record" is what is reproduced. If the evaluator errs, so does the text | the Lean text, the second evaluator |
 | 11 | **The start.** The reader has accepted it. The checker refuses many bad starts, but doesn't promise to | the reader |
-| 12 | **The checker itself,** about 400 lines of Python, and Python | the 72 faults, the hour of attack, a second reader: not yet |
+| 12 | **The checker itself,** about 400 lines of Python, and Python | 76 faults, an attack ([ATTACK.md](ATTACK.md)); a second reader: not yet |
 
 It also doesn't look at: the order in which a stop empties the cells (no record shows it; the emitter's check asks for it), and the words of diagnostics beyond their form.

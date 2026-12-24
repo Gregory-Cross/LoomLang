@@ -81,7 +81,7 @@ def make(seed, analyses=None):
         while todo:
             n = todo.pop(); seen.add(n); s = sites[n]
             todo += {"local": [], "literal": [], "tuple": s[1], "call": s[-1], "prim": s[-1], "case": s[3:]}.get(s[0], s[1:]) if s[0] != "case_of" else [s[1], *(b for _, b in s[3]), *([s[4]] if s[4] else [])]
-        keep = list(seen); r.shuffle(keep)
+        keep = sorted(seen); r.shuffle(keep)
         return dict(parameters=[p.split(".")[-1] for p in params], root=root, sites={n: sites[n] for n in keep})
     for name in order: definitions[name] = body(name, ["p", "q", "s"][:arity[name]])
     if r.random() < .2: definitions["dead"] = dict(parameters=[], root="n0", sites={"n0": ["literal", "v1"]})

@@ -5,8 +5,8 @@ REFUSE (exit 1): the text is not shown to be right, and the first line that isn'
 OUTSIDE (exit 2): the program has a form that this checker doesn't handle; the form is named.
 
 It reads the program and the text. It imports nothing of the emitter and believes no note of it. It walks the program's tree, and at each point asks
-the text for the one line that the program needs next. Free in the text are: the cells, the order of the definitions, the numbers of the functions,
-the order of the tables, and how much larger than needed a table is. `self.full` is the relation's part H (RELATION.md): the cells that hold a value.
+the text for the one line that the program needs next. Free in the text are: the cells, the order of the definitions and of their rows, the numbers of the
+functions, the order of the tables, how much larger than needed a table is, the number of `formals` tables, and the words of diagnostics. `self.full` is the relation's part H (RELATION.md): the cells that hold a value.
 PROGRAM.C is the text of calls.py without the prefix of #defines. The start is one that the evaluator's reader accepts."""
 import hashlib, json, re, sys
 
@@ -136,7 +136,7 @@ class Program:
 # 2. The text. Every line is asked for by what the program needs, or is one of a few forms that do nothing.
 
 TYPES = {"tickets": "ticket", "visits": "uint64_t", "sets": "argument_set", "positions": "producer", "subjects": "open_subject"}
-WORDS = '[A-Za-z0-9_. \\\\-]'
+WORDS = r"(?:[A-Za-z0-9_. -]|\\[0-3][0-7][0-7])"
 EMPTY, FULL = rf'(if\(i=={NUM}\) return read\?"empty read source {WORDS}*":"empty {WORDS}*";\n)*', rf'(if\(i=={NUM}\) return "full destination {WORDS}*";\n)*'
 SAID = "".join((r"const char \*a1_empty\(size_t i,bool read\) \{\n", EMPTY, r'return read\?"empty read source projection":"empty projection"; \}\n',
                 r"const char \*a1_full\(size_t i\) \{\n", FULL, r'return "full destination projection"; \}\n',
@@ -151,24 +151,30 @@ class Text:
         need(raw.isascii() and raw.endswith(b"\n"), "text not plain")
         self.p, self.lines, self.at = program, raw.decode().split("\n")[:-1], 0
         self.line('#include "a1.h"')
-        size, arrays = {}, {}
+        size, arrays, projection = {}, {}, 0
         while (line := self.next()) != "static const node nodes[]={":
             if m := re.fullmatch(rf"(\w+) loom_a1_(\w+)\[{NUM}\]=\{{0\}};", line):
-                need(TYPES.get(m[2]) == m[1] and m[2] not in size, line); size[m[2]] = int(m[3])
+                need(TYPES.get(m[2]) == m[1] and m[2] not in size and m[3] != "0", line); size[m[2]] = int(m[3])
             elif m := re.fullmatch(r"static const (size_t |m1_choice |arm |char \*const )(\w+)\[\]=\{(.+)\};", line):
                 need(m[2] not in arrays, line); arrays[m[2]] = m[1] + m[3]
-            else: need(line == "cell loom_a1_projection={0};", "declaration " + line[:80])
+            else: need(line == "cell loom_a1_projection={0};" and not projection, "declaration " + line[:80]); projection = 1
+        need(projection, "no cell for the projection")
         self.rows(arrays)
         self.image(arrays, size)
         need(not arrays, "a table that nothing names: " + " ".join(arrays))
         self.line("const image *a1_image(void) { return &program; }")
         self.line("A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {")
         self.line("volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })")
-        while re.fullmatch(rf"static bool definition_{NUM}\(run \*,activation \*,size_t,cell \*\);", self.lines[self.at]): self.at += 1
+        declared = []
+        while m := re.fullmatch(rf"static bool definition_{NUM}\(run \*,activation \*,size_t,cell \*\);", self.lines[self.at]): declared.append(int(m[1])); self.at += 1
         self.owner, self.own, self.calls = {}, {}, []
         while (line := self.next()) != "m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }": self.body(line)
-        need(re.fullmatch(SAID, "\n".join(self.lines[self.at:]) + "\n"), "the texts of diagnostics")
-        need(self.owner.get("root") == program.entry, "no root")
+        said = "\n".join(self.lines[self.at:]) + "\n"
+        need(re.fullmatch(SAID, said), "the texts of diagnostics")
+        for half in said.split("const char *a1_cell_full("): need(len(set(k := re.findall(r"\ncase (\d+):", half))) == len(k), "a case twice in the diagnostics")
+        need(self.owner.pop("root", None) == program.entry, "no root")
+        need(sorted(declared) == sorted(self.owner), "declared functions that aren't those with a body")
+        need({program.entry, *self.owner.values()} == set(program.trees) and len(set(self.owner.values())) == len(self.owner), "a definition without a body, or with two")
         for f, g, callee, _ in self.calls: need(self.owner.get(g) == callee, f"{f} calls definition_{g}, which is not {callee}")
         self.tables(size)
 
@@ -320,6 +326,7 @@ class Text:
             return True
         jump = n.op == "call" and last is not None and n.callee == n.name
         if n.op == "call":
+            need(not jump or n.dest not in self.full, f"row {n.i} names a full cell")
             self.step("open", n.i)
             self.sets.append(len(n.kids)); self.note()
         for a in n.kids: self.value(a, scope, None)
@@ -376,11 +383,12 @@ def once(pairs):
 
 def check(start, raw):
     """(verdict, why) for the bytes of a start and of a text."""
-    sys.setrecursionlimit(20000)
+    sys.setrecursionlimit(20000); sys.set_int_max_str_digits(0)
     try:
         Text(Program(json.loads(start.decode(), object_pairs_hook=once)), raw)
         return "ACCEPT", ""
     except Outside as why: return "OUTSIDE", str(why)
+    except RecursionError: return "OUTSIDE", "a program or a value nested too deeply for this checker"
     except Refuse as why: return "REFUSE", str(why)
     except Exception as why: return "REFUSE", f"not read: {type(why).__name__} {why}"   # whatever goes wrong here says nothing for the text
 

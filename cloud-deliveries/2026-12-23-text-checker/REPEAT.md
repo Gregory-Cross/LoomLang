@@ -15,10 +15,13 @@ python3 tools/corpus.py COPY corpus.pickle         all starts of edition 3 in th
 python3 tools/right.py corpus.pickle               -> results/right.txt      1 s
 python3 tools/drawn.py 1 1000 --run                -> results/drawn.txt     35 s
 python3 tools/faults.py --run                      -> results/faults.txt    35 s
-python3 tools/facts.py                             -> results/facts.txt
-python3 tools/attack.py                            the search of the attacker, ATTACK.md
+python3 tools/free.py 1 250                        -> results/free.txt      30 s
+python3 tools/free.py 251 700 --merge              -> results/merge.txt     40 s
+python3 tools/weaken.py                            -> results/weaken.txt    70 s
+python3 tools/facts.py                             -> results/facts.txt      4 min; with K6 K9 only these facts
+python3 tools/attack.py                            -> results/attack.txt    70 s
 ~~~
 
-`tools/lab.py` and `tools/shim` (stand-ins for two Windows headers) are copies from that same branch, unchanged. Texts are compiled with gcc at -O1 for speed; the project builds with -O0 on Windows: NOT RUN.
+`tools/lab.py` and `tools/shim` (stand-ins for two Windows headers) are copies from that same branch, unchanged. `tools/random_starts.py` comes from there too. Texts are compiled with gcc 13 at -O1. Seeds 2001 to 2100 of `drawn.py` also ran at -O0, all equal. The project builds with -O0 on Windows: NOT RUN.
 
 **Lean.** Copy `reference/lean/E3` to a scratch folder, put `lean/Text.lean`, `lean/TextProof.lean` and `lean/TextExamples.lean` into its `LoomE3`, then `lake build LoomE3.TextExamples` (10 s) and `python3 lean/faults.py FOLDER` (80 s). Run here with Lean 4.33.0 from conda-forge. The repository's version is 4.34.0: NOT RUN.
