@@ -40,6 +40,8 @@ Then test, and in the repository `git fetch C:\LoomBuild\after after-the-freeze`
 | I | `docs/start/check_pages.py` | `… as printed, 0 not`: 455 with all, 273 with none of the owner's | no |
 | J | with i: first RUN.md's `build` into `../loom-linux`, then `docs/start/prove/check_page.py` | `as they say` | no |
 
+**C in halves side by side** (`part_of_faults.py` of the older delivery): run `checks/check.py` once first, and start the halves a minute apart. Here two started at the same moment, and one said "this folder fails as it is".
+
 The least before a push: 0, A, B, D's build, E and F on the PC, G to I on any Linux. Times and what may run side by side: as in the older INSTALL.md; REPORT.md has those of this run.
 
 **A difference**
