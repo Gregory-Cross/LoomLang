@@ -1,0 +1,56 @@
+diff --git a/compiler/check_pins.py b/compiler/check_pins.py
+index 9a34c3a..42c58a1 100644
+--- a/compiler/check_pins.py
++++ b/compiler/check_pins.py
+@@ -488,7 +488,10 @@ def check(root, limit, selected):
+         raise ValueError("review changed declaration-slice table")
+     classify(gate, "guard_tree", rows, "BLAKE2b-256 of declaration slices")
+     later = root / "reference/lean/E4/checks/later.py"
+-    classify(later, "evaluator", HEX.findall(read(later).decode()), "SHA-256 of the evaluator source that gave the stored answers")
++    found = HEX.findall(read(later).decode())
++    if len(found) != 1:
++        raise ValueError("expected one evaluator digest in later.py")
++    pin(later, "evaluator", found[0], ref / "src/program.ml")
+     if set(selected) != supplied:
+         raise ValueError("unused selected input")
+     for path, counts in sorted(pending.items()):
+diff --git a/compiler/m2/a1_compare.py b/compiler/m2/a1_compare.py
+index 2837e6b..84b7ac5 100644
+--- a/compiler/m2/a1_compare.py
++++ b/compiler/m2/a1_compare.py
+@@ -341,11 +341,11 @@ def broke_off(row,k,out,err,code,reference):
+         return bool(out) or not err.strip()
+     end=prefix(out,reference)[1]
+     line,lf,_=out[end:].partition(b"\n")
+-    if code or not lf:
++    if code or not line+lf or reference.startswith(line+lf,end):
+         return False
+     try:
+         paid=decode(reference[end:reference.find(b"\n",end)+1])
+-        return any(line+lf==stop_record(paid,last_debit(out,end),cause) for cause in ("memory guard",*(("stack guard",) if paid["event"]=="call" else ())))
++        return any(stop_record(paid,last_debit(out,end),cause).startswith(line+lf) for cause in ("memory guard",*(("stack guard",) if paid["event"]=="call" else ())))
+     except INVALID:
+         return False
+ 
+@@ -511,7 +511,7 @@ def violation(out,end,frozen):
+         after=envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
+         # E4 only: no result may follow a stop (E4-e).
+         return (paid["start_context"]["descriptors"]["profile"] in E4_PROFILES and after["projection"] is not None and
+-                ("stop" not in after["projection"] or "result" in after["projection"]))
++                (after["projection"].get("stop")!={"cause":decode(line)["terminal"]["stop"]["cause"]} or "result" in after["projection"]))
+     except INVALID:
+         return True
+ 
+diff --git a/compiler/m2/development/stream_compare.py b/compiler/m2/development/stream_compare.py
+index 288ffbb..0c7e9b1 100644
+--- a/compiler/m2/development/stream_compare.py
++++ b/compiler/m2/development/stream_compare.py
+@@ -458,7 +458,7 @@ def after_guard(paid, stopped, opened, rows):
+     """May these whole image rows follow a guard's stop record? Only the cuts of the open subjects, a stopped projection and the reader line may."""
+     try:
+         end = envelopes([row[:-1] for row in rows], json.loads(paid), [subject_cut(json.loads(enter), json.loads(stopped)) for enter in reversed(opened)] if rows else ())
+-        return end["projection"] is None or "stop" in end["projection"] and "result" not in end["projection"]
++        return end["projection"] is None or end["projection"].get("stop") == {"cause": json.loads(stopped)["terminal"]["stop"]["cause"]} and "result" not in end["projection"]
+     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+         return False
+ 

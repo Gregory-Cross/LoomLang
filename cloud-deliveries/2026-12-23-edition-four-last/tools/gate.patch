@@ -1,0 +1,303 @@
+diff --git a/compiler/m2/development/a1_frames.py b/compiler/m2/development/a1_frames.py
+index 17e47dd..1944d33 100644
+--- a/compiler/m2/development/a1_frames.py
++++ b/compiler/m2/development/a1_frames.py
+@@ -10,7 +10,7 @@ Parts:
+   finish     the bundler with measured frames: B, the fill, and every refusal
+   fill       the printed fill before each call: the printer's check refuses it missing, doubled or misplaced
+   compare    check_image.planned_frames and planned_bound on constructed records
+-  jumps      check_image.planned_jumps on constructed functions: which site jumps, which calls, and every way into the head (A-1c, A-3b)
++  jumps      check_image.planned_jumps on constructed functions: which site jumps, which calls, and every way into the head (A-1c, A-3b), and the drivers (E4)
+   changed    one call of an image removed or sent elsewhere: each gives the refusal derived for it, also where B stays
+   reserve    check_image.planned_reserve: the bound, the fill and the margin within the image's stack
+   entry      check_image.main calls all three, and the receipt keeps the stack numbers
+@@ -286,7 +286,7 @@ def reserved(size):
+ 
+ 
+ HELPERS = {name: [100000 + 100 * i, 100100 + 100 * i] for i, name in enumerate(("a1_step", "a1_open", "a1_receive", "a1_close", "a1_tail", "a1_jump", "a1_enter", "a1_match", "a1_select",
+-                                                                            "a1_return", "a1_release", "a1_abandon", "a1_project", "fill"))}
++                                                                            "a1_return", "a1_release", "a1_abandon", "a1_project", "fill", "a1_hand", "a1_carry", "a1_lost"))}
+ 
+ 
+ def record(frames, *calls, reserve=2 << 20):
+@@ -362,7 +362,7 @@ def listing(name, *lines):
+ 
+ 
+ def jumps(report):
+-    def ask(name, lines, sites, parameters=1, manifest=None, changed=None, ends="\n", releases=None, plant=None, match=None):
++    def ask(name, lines, sites, parameters=1, manifest=None, changed=None, ends="\n", releases=None, plant=None, match=None, hands=()):
+         """The verdict on one function whose program has these sites. changed: the edges of the image, if they aren't the text's.
+         releases: the cells that go before each jump, if they aren't cell 0, and none at site 7."""
+         text = listing(name, *lines)
+@@ -370,7 +370,7 @@ def jumps(report):
+         targets = {"memset": 9000, "*%rax": 9100, "__mingw_fprintf": 9200, "memcpy": 9300, **{k: v[0] for k, v in HELPERS.items()}, **{k: v[0] for k, v in spans.items()}}
+         edges = [dict(rva=i, operation="call", target_rva=targets[x.split("\t")[2]]) for i, x in enumerate(text.splitlines()) if x.startswith("\tcall\t")]
+         made = dict(owned_assembly={"program.o": dict(functions=spans, control_edges=changed(edges) if changed else edges), "m1_runtime.o": dict(functions=HELPERS)})
+-        plan = dict(parameters=parameters, jumps=sites[0], calls=sites[1], match=match, releases=releases or [[site, [0] if site != 7 else []] for site in sites[0]])
++        plan = dict(parameters=parameters, jumps=sites[0], calls=sites[1], match=match, hands=list(hands), releases=releases or [[site, [0] if site != 7 else []] for site in sites[0]])
+         planned = [name] if sites[0] else []
+         got = outcome(lambda: CI.planned_jumps(dict(a1=dict(plant=plant)), dict(jumps=planned if manifest is None else manifest), made,
+                                                ("x:\n" + text + listing("definition_2", "ret")).replace("\n", ends), {name: plan}))
+@@ -409,6 +409,14 @@ def jumps(report):
+     around = "testl %ebx, %ebx", "jne .L2"
+     # What an image with a planted fault prints
+     line = "call *%rax", "call __mingw_fprintf"
++    # A call that is handed over, and a driver as GCC writes it without optimisation
++    given = dict(releases=[[8, [0]]], hands=[8])
++    over = ["?a1_receive", "call a1_close", ".L2:", "?a1_step 3", "?a1_tail 8", "movl $0, %r8d", "?a1_release", "?a1_hand 8", "movl $1, %eax", "jmp .L4", *stop[:-1], "movl $0, %eax", ".L4:", "ret"]
++    driver = ["movq %r8, 32(%rbp)", "call a1_carry", ".L5:", "cmpq $4, 32(%rbp)", "jne .L6", "movl $4, %r8d", "call definition_2", "xorl $1, %eax", "testb %al, %al", "je .L7", "movl $0, %eax", "jmp .L8",
++              ".L6:", "call a1_lost", "jmp .L8", ".L7:", "movq 144(%rcx), %rax", "movq %rax, 32(%rbp)", "cmpq $0, 32(%rbp)", "jne .L5", "movl $1, %eax", ".L8:", "ret"]
++    turned = put(driver, "jne .L5", "je .L3", "jmp .L5", ".L3:")
++    carry, answer, early, unread, driven = "carry of a driver", "answer at the end", "end before the transfer", "answer of a helper", ([], planned[1])
++    past, ended = ("testq %rcx, %rcx", "je .L5"), ("cmpq $0, 32(%rbp)", "je .L3")
+     for name, got, want in (
+             ("a definition with a call and a jump", ask("definition_1", one, planned), None),
+             ("the entry function", ask("root", root, planned), None),
+@@ -520,7 +528,28 @@ def jumps(report):
+             ("a manifest without the jump", ask("definition_1", one, planned, manifest=[]), "planned jumps"),
+             ("a manifest with a jump too many", ask("definition_1", plain, ([], planned[1]), manifest=["definition_1"]), "planned jumps"),
+             ("a jump out of the function", ask("definition_1", put(one, "jmp .L5", "jmp a1_step"), planned), "jump to no label of the function"),
+-            ("no end", ask("definition_1", one[:-1], planned), "end without a return")):
++            ("no end", ask("definition_1", one[:-1], planned), "end without a return"),
++            ("a call that is handed over", ask("definition_1", over, ([], []), **given), None),
++            ("a paid call that ends the function on one of two ways", ask("definition_1", put(over, "?a1_tail 8", "?a1_tail 8", "movl $1, %eax", "testl %ebx, %ebx", "jne .L4"), ([], []), **given), early),
++            ("the same after the release", ask("definition_1", put(over, "?a1_hand 8", "testl %ebx, %ebx", "jne .L4", "?a1_hand 8"), ([], []), **given), early),
++            ("a paid call that goes to the cleanup without a refusal", ask("definition_1", put(over, "?a1_hand 8", "testl %ebx, %ebx", "jne .L9", "?a1_hand 8"), ([], []), **given), unread),
++            ("a paid jump that goes to the cleanup without a refusal", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "testl %ebx, %ebx", "jne .L9"), planned), unread),
++            ("a refused hand over goes back into the body", ask("definition_1", put(over, "?a1_hand 8", "movl $8, %r8d", "call a1_hand", "testb %al, %al", "je .L2"), ([], []), **given), "other way back"),
++            ("no end after the hand over", ask("definition_1", put(over, "movl $1, %eax", ".L3:", "testl %ebx, %ebx", "jne .L3", "movl $1, %eax"), ([], []), **given), "way without an end"),
++            ("a driver", ask("group_1", driver, driven), None),
++            ("a driver that tests its end the other way", ask("group_1", turned, driven), None),
++            ("a driver without the carry", ask("group_1", put(driver, "call a1_carry"), driven), carry),
++            ("the carry twice", ask("group_1", put(driver, "call a1_carry", "call a1_carry", "call a1_carry"), driven), carry),
++            ("the carry at each turn", ask("group_1", put(put(driver, ".L5:"), "call a1_carry", ".L5:", "call a1_carry"), driven), carry),
++            ("one of two ways goes past the carry", ask("group_1", put(driver, "call a1_carry", *past, "call a1_carry"), driven), carry),
++            ("a way past the carry to a1_lost", ask("group_1", put(driver, "call a1_carry", *past[:1], "je .L6", "call a1_carry"), driven), carry),
++            ("a way past the carry to the end", ask("group_1", put(turned, "call a1_carry", *ended, "call a1_carry"), driven), carry),
++            ("the carry on each of two ways", ask("group_1", put(driver, "call a1_carry", "testq %rcx, %rcx", "je .L2", "call a1_carry", "jmp .L5", ".L2:", "call a1_carry"), driven), None),
++            ("a refusal that may never end", ask("group_1", put(driver, "movl $0, %eax", ".L2:", "testq %rcx, %rcx", "jne .L2", "movl $0, %eax"), driven), "way without an end"),
++            ("a refusal without its answer on one of two ways", ask("group_1", put(driver, "movl $0, %eax", "testq %rcx, %rcx", "jne .L8", "movl $0, %eax"), driven), answer),
++            ("the answer of a1_lost written over", ask("group_1", put(driver, "call a1_lost", "call a1_lost", "movl $1, %eax"), driven), answer),
++            ("a driver that says no at its end", ask("group_1", put(driver, "movl $1, %eax", "movl $0, %eax"), driven), answer),
++            ("the same after the other test", ask("group_1", put(turned, "movl $1, %eax", "movl $0, %eax"), driven), answer)):
+         report(name, got == want, observed=got)
+ 
+ 
+diff --git a/compiler/m2/development/a1_hand.py b/compiler/m2/development/a1_hand.py
+index 2a47fbd..fa78d8f 100644
+--- a/compiler/m2/development/a1_hand.py
++++ b/compiler/m2/development/a1_hand.py
+@@ -76,6 +76,9 @@ IN_F = [
+     ("the function goes on after the hand over", [(hand(17), hand(17).replace("return true;\n", "a1_close(r,&f);\nreturn true;\n"))]),
+     ("the definition says no after the hand over", [(hand(17), hand(17).replace("return true;", "return false;"))]),
+     ("the definition calls its driver", [(hand(17), "{ cell more[4]={{0}};\nif(!group_1(r,&f,17,more)) goto stop; }\nreturn true;\n")]),
++    ("it says yes after the payment, on one of two ways", [(step(17, "tail"), step(17, "tail") + "if(f.number&1) return true;\n")]),
++    ("it says yes after the releases, on one of two ways", [(hand(17), "if(f.number&1) return true;\n" + hand(17))]),
++    ("a refused hand over begins the function's work again", [(step(12), "over:\n" + step(12)), (hand(17), hand(17).replace("stop", "over"))]),
+     ("the answer of the hand over is not read", [(hand(17), "a1_hand(r,&f,17,pass);\nreturn true;\n")]),
+ ]
+ CARRY = "a1_carry(r,call,given,pass,3);\n"
+@@ -83,11 +86,14 @@ IN_DRIVER = [
+     ("the arguments of the first call stay with the caller", [(CARRY, "(void)given;\n")]),
+     ("they are carried twice", [(CARRY, CARRY * 2)]),
+     ("they are carried again at each turn", [(CARRY + "do {\n", "do {\n" + CARRY)]),
++    ("they are carried on one of two ways", [(CARRY, "if(call&1) " + CARRY)]),
+     ("a way calls another definition", [(WAY1, WAY1.replace("definition_2", "definition_1"))]),
+     ("a way has another site's number", [(WAY1, WAY1.replace("caller,17", "caller,23"))]),
+     ("two ways change places", [(WAY1, WAY1.replace("definition_2(r,caller,17", "definition_1(r,caller,23")), (WAY2, WAY2.replace("definition_1(r,caller,23", "definition_2(r,caller,17"))]),
+     ("a way is missing", [(WAY1, "if(call==17) return a1_lost(r);")]),
+     ("the driver goes on after a refusal", [(WAY1, WAY1.replace("return false;", "continue;"))]),
++    ("a refusal may never end", [(WAY1, WAY1.replace("return false;", "{ while(r->handed) {} return false; }"))]),
++    ("the driver says yes when it has no way", [("else return a1_lost(r);", "else { a1_lost(r); return true; }")]),
+     ("the driver turns without a call", [("else return a1_lost(r);", "else continue;")]),
+     ("the driver stops after one call", [("} while((call=r->handed));", "} while(0);")]),
+     ("the driver doesn't look again", [("} while((call=r->handed));", "} while(r->handed);")]),
+diff --git a/compiler/m2/machine/check_image.py b/compiler/m2/machine/check_image.py
+index e5bccb7..8011109 100644
+--- a/compiler/m2/machine/check_image.py
++++ b/compiler/m2/machine/check_image.py
+@@ -189,25 +189,29 @@ ANSWER = re.compile(r"%(?:[re]ax|al|ax)$")
+ 
+ 
+ def silent_end(body, i, where, check, answer=None):
+-    """From instruction i on the function only ends: no call, and with this answer if one is given."""
+-    met, left, said = set(), [i], set()
++    """From instruction i on the function only ends: no call, no way round, and on every way this answer, or else the one that is there already."""
++    seen, left, after = set(), [(i, None)], {}
+     while left:
+-        i = left.pop()
+-        if i in met:
++        state = left.pop()
++        if state in seen:
+             continue
+-        met.add(i)
++        seen.add(state)
++        i, said = state
+         require(i < len(body.code), "end without a return", **where)
+         word, rest = body.code[i]
+         require(word != "call", check, actual=rest, **where)
+-        if word.startswith("j"):
+-            left.append(body.target(i))
+-        elif ANSWER.search(rest) and not word.startswith(("cmp", "test")):
+-            said.add((word, rest))
++        if ANSWER.search(rest) and not word.startswith(("cmp", "test", "j")):
++            said = word, rest
++        if word in RETURNS:
++            agree(said, answer if answer is None else ("movl", "$%d, %%eax" % answer), "answer at the end", **where)
++        after[i] = {body.target(i)} if word.startswith("j") else set()
+         if word not in RETURNS | {"jmp"}:
+-            left.append(i + 1)
+-    require(any(body.code[i][0] in RETURNS for i in met), "way without an end", **where)
+-    if answer is not None:
+-        agree(sorted(said), [("movl", "$%d, %%eax" % answer)], "answer at the end", **where)
++            after[i].add(i + 1)
++        left += [(to, said) for to in after[i]]
++    try:
++        TopologicalSorter(after).prepare()
++    except CycleError:
++        require(False, "way without an end", **where)
+ 
+ 
+ def checked_driver(name, body, planned):
+@@ -217,22 +221,23 @@ def checked_driver(name, body, planned):
+     of the site and the records do."""
+     where, code = body.where, body.code
+     fixed_stack(body)
+-    # The state of a path: the next instruction, the number in r8, the last comparison with a number, and the comparison that this path has met.
+-    seen, left, called, after, asked, carried = set(), [(0, None, None, None)], set(), {}, set(), set()
++    # The state of a path: the next instruction, the number in r8, the last comparison with a number, the comparison that this path has met, and whether it has carried
++    # the arguments of the first call into the driver's array. It does so once, and before any other call.
++    seen, left, called, after, asked = set(), [(0, None, None, None, False)], set(), {}, set()
+     while left:
+         state = left.pop()
+         if state in seen:
+             continue
+         seen.add(state)
+-        i, site, compared, met = state
++        i, site, compared, met, carried = state
+         require(i < len(code), "end without a return", **where)
+         word, rest = code[i]
+         following = []
+         if word == "call":
+-            if rest == "a1_carry":  # the arguments of the first call come into the driver's array: once, and before any other call
+-                require(not any(x[0] == "call" for x in code[:i]) and met is None, "carry of a driver", **where)
+-                carried.add(i)
+-                left.append((i + 1, None, None, None))
++            require(carried != (rest == "a1_carry"), "carry of a driver", actual=rest, **where)
++            if rest == "a1_carry":
++                require(met is None, "carry of a driver", **where)
++                left.append((i + 1, None, None, None, True))
+                 after.setdefault(i, set()).add(i + 1)
+                 continue
+             require(rest == "a1_lost" or GENERATED.fullmatch(rest), "call in a driver", actual=rest, **where)
+@@ -243,28 +248,27 @@ def checked_driver(name, body, planned):
+                 called.add((site, rest))
+                 yes, no = body.answers(i)
+                 silent_end(body, no, where, "call after a refusal", 0)
+-                left.append((yes, None, None, None))
++                left.append((yes, None, None, None, True))
+                 after[i] = set()
+                 continue
+             silent_end(body, i + 1, where, "call after a refusal")  # its own answer is that of the helper
+             after[i] = set()
+             continue
+         elif word.startswith("j"):
+-            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None))
++            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None, carried))
+             if word != "jmp":
+-                following.append((i + 1, site, compared, compared if word == "jne" else None))
+-            if word == "jne" and compared and compared[0] == 0:
+-                silent_end(body, i + 1, where, "call after the last definition", 1)
++                following.append((i + 1, site, compared, compared if word == "jne" else None, carried))
++            if word in ("je", "jne") and compared and compared[0] == 0:
++                silent_end(body, body.target(i) if word == "je" else i + 1, where, "call after the last definition", 1)
+         elif word in RETURNS:
++            require(carried, "carry of a driver", actual=word, **where)
+             require(met is not None and met[0] == 0, "end of a driver", actual=met and met[0], expected=0, **where)
+             asked.add(met[1])
+         else:
+             equal = re.fullmatch(r"\$(\d+), (\S+)", rest) if word == "cmpq" else None
+-            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met))
++            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met, carried))
+         left += following
+         after.setdefault(i, set()).update(at for at, *_ in following)
+-    require(len(carried) == 1, "carry of a driver", actual=len(carried), **where)
+-    require(not any(word.startswith("j") and body.target(i) <= min(carried) < i for i, (word, _) in enumerate(code)), "carry of a driver", **where)  # never again
+     require(len(asked) == 1, "variable of a driver", actual=sorted(asked), **where)
+     agree([list(x) for x in sorted(called)], sorted(planned["calls"]), "planned call sites", **where)
+     try:
+@@ -289,19 +293,21 @@ def checked_sites(name, body, planned):
+     paid, moved, called, freed, unpaid, searched = set(), set(), set(), set(), set(), set()
+     most = max((len(cells) for _, cells in planned["releases"]), default=0)
+     # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, the cells released since then (None if the text
+-    # does not tell), the site of the step that was the last call, and whether the last call may enter the head.
+-    seen, left = set(), [(0, None, None, None, None, False)]
++    # does not tell), the site of the step that was the last call, whether the last call may enter the head, and whether the payment still waits for
++    # its transfer. That is True, or before the test of a helper's answer the place where a yes goes on. A no ends it.
++    seen, left = set(), [(0, None, None, None, None, False, None)]
+     while left:
+         state = left.pop()
+         if state in seen:
+             continue
+         seen.add(state)
+-        i, site, jumping, cells, step, enters = state
++        i, site, jumping, cells, step, enters, waits = state
+         require(i < len(code), "end without a return", **where)
+         word, rest = code[i]
+         if i == head:
+             require(enters, "way into the jump head", **where)
+         if word in RETURNS:
++            require(not waits, "end before the transfer", site=jumping, **where)
+             continue
+         if word == "call":
+             require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
+@@ -319,36 +325,35 @@ def checked_sites(name, body, planned):
+                 agree(jumping, site, "paid site of a jump", **where)
+                 moved.add(site)
+                 freed.add((site, cells))
+-                yes, no = body.answers(i)
+-                silent_end(body, yes, where, "call after a call is handed over", 1)
+-                left.append((no, None, None, None, None, False))
+-                continue
+-            if rest == "a1_jump":
++                silent_end(body, body.answers(i)[0], where, "call after a call is handed over", 1)
++                jumping, cells, waits = None, None, None
++            elif rest == "a1_jump":
+                 agree(jumping, site, "paid site of a jump", **where)
+                 moved.add(site)
+                 yes, no = body.answers(i)
+                 require(body.lands(yes) == head != body.lands(no), "way after the transfer", site=site, **where)
+                 freed.add((site, cells))
+-                jumping, cells, enters = None, None, True
++                jumping, cells, enters, waits = None, None, True, None
+             elif rest == "a1_tail" or rest in STEPS or GENERATED.fullmatch(rest):
+                 require(jumping is None, "step after a paid jump", actual=rest, site=jumping, **where)
+                 if rest == "a1_tail":
+                     paid.add(site)
+-                    jumping, cells = site, ()
++                    jumping, cells, waits = site, (), body.answers(i)[0]
+                 elif GENERATED.fullmatch(rest):
+                     called.add((site, rest))
+                     if step != site:
+                         unpaid.add(site)
+-            elif rest == "a1_release" and cells is not None:
+-                cells = (*cells, site) if site is not None and len(cells) < most else None
++            elif rest == "a1_release":
++                waits = waits and body.answers(i)[0]
++                if cells is not None:
++                    cells = (*cells, site) if site is not None and len(cells) < most else None
+             step = site if rest == "a1_step" else None if OURS.fullmatch(rest) else step
+-            left.append((i + 1, None, jumping, cells, step, enters))
++            left.append((i + 1, None, jumping, cells, step, enters, waits))
+         elif word.startswith("j"):
+-            left.append((body.target(i), site, jumping, cells, step, enters))
+-            if word != "jmp":
+-                left.append((i + 1, site, jumping, cells, step, enters))
++            for to in {body.target(i)} | ({i + 1} if word != "jmp" else set()):
++                left.append((to, site, jumping, cells, step, enters, waits if waits in (None, True) else to == waits or None))
+         else:
+-            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters))
++            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters, waits))
+     agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
+     agree(sorted(paid), ends, "planned jump sites", **where)
+     agree(sorted(moved), ends, "planned jump sites", **where)

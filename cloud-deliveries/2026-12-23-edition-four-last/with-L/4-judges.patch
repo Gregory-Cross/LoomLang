@@ -1,0 +1,1508 @@
+diff --git a/compiler/check_pins.py b/compiler/check_pins.py
+index 09600ec0a064438e359cb81f25e4f4d31c17e568..a2a3909ed58660089344d437d83e2a68c0b52e1f 100644
+--- a/compiler/check_pins.py
++++ b/compiler/check_pins.py
+@@ -473,6 +473,7 @@ def check(root, limit, selected):
+         (c / "m2/development/a1_offer.py", ("FROZEN_E3",), "SHA-256 of the sorted subject digests of the frozen E3 starts"),
+         (c / "m2/development/e3_offer.py", ("REFERENCE_STREAMS",), "SHA-256 over the evaluator's streams of the E3 cases that run"),
+         (c / "m2/integration/p2_verify_test.py", ("RECORD_DIGESTS",), "SHA-256 of three written subject records"),
++        (c / "m2/development/a4_ends.py", ("REFERENCE",), "SHA-256 of the evaluator's streams at its limits"),
+     ):
+         table = literals(file)
+         for key in keys:
+diff --git a/compiler/m2/a1_compare.py b/compiler/m2/a1_compare.py
+index aeed160e9a29851dc2e9c2885340b1ce6c41dcb7..84b7ac5ab100960598ddedd1d043c5f95423706a 100644
+--- a/compiler/m2/a1_compare.py
++++ b/compiler/m2/a1_compare.py
+@@ -3,7 +3,7 @@ import re
+ from pathlib import Path
+ from compare import COUNTERS, MAX, _live_object, _unchecked, _first_identity
+ from machine.a1_emit import digest, decode, prepare, require, arm, encode, expectations
+-from machine.a1_emit import call_twin, completed, e2, emit, floor_triples, later, resolved_expectations
++from machine.a1_emit import E4_PROFILES, call_twin, completed, e2, emit, floor_triples, later, resolved_expectations
+ 
+ def bound(raw,b):
+     return len(raw)==b["bytes"] and digest(raw)==b["sha256"]
+@@ -195,6 +195,15 @@ RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
+                   b"projection depth",b"projection accesses",b"projection bytes",b"record bytes",
+                   # E3 only: the evaluator can read this number, the image can't hold it.
+                   b"a case number beyond a machine word")}
++# E4 only: a limit of the build, with exit 3 (E4-e). A line before the last one says the same limit, and the site and the visit that met it.
++E4_LIMITS=(b"quote capacity",b"account capacity",b"number width",b"record bytes",b"digit buffer")
++
++def resource_name(err):
++    """The known reason of an ending without a result, or None."""
++    lines=re.fullmatch(rb"loom limit: ([a-z ]+) at [^\r\n]+ visit [1-9][0-9]*\r\n(m1 child: ([a-z ]+)\r\n)",err)
++    if lines:
++        return lines[1] if lines[1]==lines[3] and lines[1] in E4_LIMITS else None
++    return RESOURCE_ERRORS.get(err)
+ 
+ 
+ MINIMUM=("pool_acquired","owners_acquired","blocks_allocated")
+@@ -323,6 +332,23 @@ def refused(row,mode,image,v,out,err,code,triples,actions,valid_live,*,before,ro
+             result.update(conclusion="incomplete",comparison="incomplete",invalid_capture=True,reason=str(exc) or "malformed capture")
+     return finish(row,mode,image,v,out,code,triples,0,reason is None,result,valid_live,before=before)
+ 
++def broke_off(row,k,out,err,code,reference):
++    """E4 only: a run that gave no answer although its exit is 2 or 0 (E4-e). Exit 2 refuses the document only without a record and with words on
++    the error stream. And with exit 0 an image can tell in the record that it met its bound on open calls, or had no room for a line."""
++    if k is not None or row["profile"] not in E4_PROFILES:
++        return False
++    if code==2:
++        return bool(out) or not err.strip()
++    end=prefix(out,reference)[1]
++    line,lf,_=out[end:].partition(b"\n")
++    if code or not line+lf or reference.startswith(line+lf,end):
++        return False
++    try:
++        paid=decode(reference[end:reference.find(b"\n",end)+1])
++        return any(stop_record(paid,last_debit(out,end),cause).startswith(line+lf) for cause in ("memory guard",*(("stack guard",) if paid["event"]=="call" else ())))
++    except INVALID:
++        return False
++
+ def build_refusal(row,source,*,frozen_root=None):
+     """The verdict on a row without an offer. The writer of the units must refuse its start, for the same kind of fault.
+     Nothing is built, launched or measured, so the row has no image, no stream and no cleanup. `offer` tells what the writer
+@@ -348,7 +374,7 @@ def build_refusal(row,source,*,frozen_root=None):
+ def diagnostic(err,code,out,row):
+     if before_decode(out,err,code):
+         return dict(exact=True,paired=True,minimum_length=True)
+-    name=RESOURCE_ERRORS.get(err)
++    name=resource_name(err)
+     # An image of E2 or E3 makes its pool after the grounds, and says "memory guard" when that storage fails. No record is out then.
+     length=(not out if name==SEEDING else name!=b"memory guard" or later(row) and not out or
+             out.count(b"\n")>=2+int(bool(row.get("reading"))))
+@@ -482,8 +508,10 @@ def violation(out,end,frozen):
+                            for x in ("kind","site","visit","observer","batch","start","reading"))
+         if not any(stop_record(paid,latest,cause).startswith(line) for cause in ("memory guard","stack guard")):
+             return True
+-        envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
+-        return False
++        after=envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
++        # E4 only: no result may follow a stop (E4-e).
++        return (paid["start_context"]["descriptors"]["profile"] in E4_PROFILES and after["projection"] is not None and
++                (after["projection"].get("stop")!={"cause":decode(line)["terminal"]["stop"]["cause"]} or "result" in after["projection"]))
+     except INVALID:
+         return True
+ 
+@@ -507,7 +535,7 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
+     k,end=prefix(out,frozen)
+     count=out.count(b"\n")
+     tail=len(out)-out.rfind(b"\n")-1
+-    name=RESOURCE_ERRORS.get(err)
++    name=resource_name(err)
+     failed=name==b"record transport"
+     guard=name==b"memory guard"
+     pool=not out and (name==SEEDING or guard and later(row))
+@@ -713,6 +741,11 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
+         valid_live=bool(valid_live and (before or sent and bound(wire,sent)) and
+                         r["process"]==r.get("completed_process",r["process"])==r.get("loaded",r)["process"])
+     root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
++    if broke_off(row,k,out,err,code,reference):
++        matched,end=prefix(out,reference)
++        outcome="established mismatch" if wrong(end) else "incomplete"
++        result=dict(conclusion=outcome,comparison=outcome,reason="a run that broke off, with exit %d"%code,actions=m["actions"],first=None)
++        return verdict(finish(row,mode,fields["image"],v,out,code,triples,matched,False,result,valid_live))
+     if row.get("terminal_class")=="refusal" and code not in (3,4):
+         return verdict(refused(row,mode,fields["image"],v,out,err,code,triples,m["actions"],valid_live,before=before,root=root))
+     if before:
+diff --git a/compiler/m2/development/a4_ends.json b/compiler/m2/development/a4_ends.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..47a44c438792f6937f5792cf94304f5d2096850c
+--- /dev/null
++++ b/compiler/m2/development/a4_ends.json
+@@ -0,0 +1,14 @@
++{
++"quote-shl":{"ordinary":[3,3,"474389ad6987a386ef6a13ad22b6ce0b33a57effd97172a2807e50f53d6aad3a"],"linked-exact":[3,3,"065046c0eec4222ac83b176e24c970efa14ff743e2150a94199c51306c736169"]},
++"record-shl":{"ordinary":[3,3,"1adb72c9ff0b204f6d00975c7585f0655b6a5a752f8e02aa8c13913a8418ff29"],"linked-exact":[3,3,"3a46041941e251c534ba33f63f19ad52831d1e824822709dfccafda446067732"]},
++"record-second-visit":{"ordinary":[3,9,"d07d51bbfb3d8f3f4f31bc747edc909829a81a17bf442990d02e88e26a7a2060"],"linked-exact":[3,9,"3f9bb36c764ead610936ff39dbe132ec27c0fb0b5a5595431afccdf79ce71165"]},
++"account-compare":{"ordinary":[3,203,"313ee7cfaef97724f5f283e7bad2542f511d3abdcb7a7c55b3d7b9675b5bcf96"],"linked-exact":[3,203,"c10ac3510292292388fff070f77afe850dd6de514f04e5db096214f730cb5872"]},
++"account-add":{"ordinary":[3,203,"42d6390874130305cb013739dc34e11220d4641496295bb74fdda8992a1af5fc"],"linked-exact":[3,203,"3acc7e0145e2c6e0a1a3aba1a5f0fefea7c04c52f2f4c6bd498677058b34b1fa"]},
++"account-sub":{"ordinary":[3,203,"0100e47535c354cfeb3347623ec03291e2b07dc41a09058a216b04afd9c53045"],"linked-exact":[3,203,"e6d7ffd6b8550982f80a643c5a4933bb3ec65ed5396f84c02f1056a02329457f"]},
++"account-and":{"ordinary":[3,203,"38d32a871846d2ab932da7ce9fc7687776c0220efe0fe575219a3d5b3179ddc9"],"linked-exact":[3,203,"75e095838ea2752f0420eb13a582f6e38d740580c48e2bdb889eebdcb2c8a678"]},
++"account-shr":{"ordinary":[3,203,"55b85cbad8a63e1eec96dfa477183886478c8be7050e87a83b1718b9dea9255f"],"linked-exact":[3,203,"437a036e2a4d4bb1af847ca3d6c1144c823cb8337f8bcf3220d766cd46d55ecf"]},
++"account-divmod":{"ordinary":[3,203,"0cad7e0a57b0403ba8a46d445074709fee37b590ef83a496a6e1a44bfab1c7ec"],"linked-exact":[3,203,"d7ae1a16879ecf9c26a36611e0aff2fe5709796e1584fca116185511c539bda4"]},
++"account-get":{"ordinary":[3,203,"51f9ca2d02ed22c2a58427c9f6115b72b54b2aa0fcbf0003ad6021b82fdde638"],"linked-exact":[3,203,"0ff23cdae1d1576fd857b1d4fbce5e6943f644d678140ed9bbaf819cec15161e"]},
++"account-tuple":{"ordinary":[3,203,"5b1c1396ec0f0f2c3a6e35281180f783db09b96cdeea71902346a239f7bd22ad"],"linked-exact":[3,203,"9db5e5a7886103b9dfc18d722bf0e7a70ef0ab375f9c4bbb08cd783578407ef9"]},
++"report":{"ordinary":[0,1,"405d6e2e1a368dde5fb55b8659171a4337db24a48ff48bea5b25040d7fbe1927"],"linked-exact":[0,1,"51ae83dfa30d02fe76a507f69764d67411508c08eefe8cc523b142417cdae81b"]}
++}
+diff --git a/compiler/m2/development/a4_ends.py b/compiler/m2/development/a4_ends.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ce38e6699434570e1ad52ec974ae95103577d85
+--- /dev/null
++++ b/compiler/m2/development/a4_ends.py
+@@ -0,0 +1,138 @@
++"""Compiled programs of a4-pair that meet a limit of the build, and one that only reports.
++python -B a4_ends.py NEW_FOLDER               hold the build and run slots and the memory cap
++python -B a4_ends.py --reference EVALUATOR    the evaluator's own limit of 8,000,000 digits, in a second. Nothing is built
++
++A run that meets a limit of the build is incomplete, exit 3 (E4-e). Its stream is the evaluator's up to the last whole line, and stderr names the limit, the site and the visit.
++a4_ends.json has the exit, the number of lines and their SHA-256 for each observer: the first lines of the evaluator's own stream, or all of them for exit 0.
++Most starts first pay for 50 left shifts of zero by 2^12 to 2^61, which leaves 4,530 units of work before 2^64-1; the event `d.c` after them asks for more.
++The two quote bounds of a comparison need operands of about 2^61 digits, so no start here can meet them.
++a1_compare.py must know each of these messages as the end of an incomplete run. The twins are images with a fault in the message. Each must be seen."""
++import argparse
++from concurrent.futures import ThreadPoolExecutor
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++HERE = Path(__file__).resolve().parent
++sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
++import a1_compare
++import a1_emit
++import a1_offer
++
++KEPT = json.loads((HERE / "a4_ends.json").read_text(encoding="utf-8"))
++ORDER, HEADER = "a1_order.h", "a1.h"
++ACCOUNT = "if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,\"account capacity\");"
++
++
++def start(name, sites, root, pool):
++    return dict(batch="ENDS", start=name, context=dict(admission="A0", admission_map="M0", build="B0", descriptors=dict(canonical="K0", hash="H0", profile="a4-pair"), export="b", program="P-" + name,
++                schedule="no-external-interruption", scope="serial-root"), declarations=[], grant=dict(W=2**80, C=2**80), offered=["h0"], pool=pool, builtin_pool=[], selection=["d", "entry", 1],
++                admissions=dict(h0="x"), program=dict(entry="d", definitions=dict(d=dict(parameters=["x"], root=root, sites=sites))))
++
++
++def after_fifty(name, last, digits=5000):
++    """50 products, each in a let, then the event `last` on two reads of the parameter. Their images have a smaller greatest number, see SMALL."""
++    sites, pool = {}, dict(x=2**(digits - 1), y=2**999)
++    for k in range(50):
++        sites.update({"l%d" % k: ["let", "s%d" % k, "l%d" % (k + 1) if k < 49 else "c"], "s%d" % k: ["prim", "mul", ["z%d" % k, "a%d" % k]], "z%d" % k: ["literal", "y"], "a%d" % k: ["literal", "y"]})
++    return start(name, dict(sites, c=last, u=["local", "d.x"], v=["local", "d.x"]), "l0", pool)
++
++
++def starts():
++    shift = lambda a, b: ["prim", "shl", [a, b]]
++    yield start("quote-shl", dict(r=shift("a", "b"), a=["literal", "one"], b=["literal", "far"]), "r", dict(x=2, one=1, far=2**62)), "quote capacity at d.r visit 1"
++    yield start("record-shl", dict(r=shift("a", "b"), a=["literal", "one"], b=["literal", "far"]), "r", dict(x=2, one=1, far=2000001)), "record bytes at d.r visit 1"
++    yield start("record-second-visit", dict(l=["let", "r", "c"], r=shift("a", "b"), a=["literal", "x"], b=["local", "d.x"], c=["call", "d", ["k"]], k=["literal", "far"]), "l", dict(x=1, far=2000001)), "record bytes at d.r visit 2"
++    yield after_fifty("account-compare", ["prim", "compare", ["u", "v"]], 2000), "account capacity at d.c visit 1"
++    for op in ("add", "sub", "and", "shr", "divmod"):
++        yield after_fifty("account-" + op, ["prim", op, ["u", "v"]]), "account capacity at d.c visit 1"
++    yield after_fifty("account-get", ["get", "u", "v"]), "account capacity at d.c visit 1"
++    yield after_fifty("account-tuple", ["tuple", ["u", "v"]]), "account capacity at d.c visit 1"
++    yield start("report", dict(r=["tuple", ["t", "n"]], n=["case", "a", 0, "o"], o=["literal", "one"], t=["prim", "divmod", ["p", "q"]], p=["literal", "x"], q=["literal", "one"]), "r", dict(x=13, one=1)), ""
++
++
++STARTS = list(starts())
++# No start can spend 2^64 units of work in a short time. So the images of account-... are built with a greatest number that is just above what the fifty products
++# and the reads have spent. a4_nat.c doesn't see it.
++SPENT = 50504903
++SMALL = (HEADER, "#include <stdint.h>\n", "#include <stdint.h>\n#undef SIZE_MAX\n#define SIZE_MAX ((size_t)%d)\n" % (SPENT + 1))
++# name, edit, start
++TWINS = [
++    ("a comparison meets the account without a message", (ORDER, ACCOUNT, ACCOUNT.replace("A1_LIMITED(r,e->i,ACCOUNT,", "fail(r,")), "account-compare"),
++    ("a comparison names the other limit", (ORDER, ACCOUNT, ACCOUNT.replace("i,ACCOUNT,", "i,QUOTE,")), "account-compare"),
++    ("every message names visit 1", (HEADER, "*n=(a4_limit_note){k,site,visit};", "*n=(a4_limit_note){k,site,visit>0};"), "record-second-visit"),
++]
++
++
++# name, the left operand, exit, lines and SHA-256 for each observer, stderr. One digit past the limit is paid for and not formed, and a zero is no long number.
++REFERENCE = [
++    ("limit-shl", "one", 4, {"ordinary": (3, "501b076782ee9b3f5d98f41c56101b547d87eaf05fd7fe50b1740a1d248e9ca3"), "linked-exact": (3, "88ea834fbf6fc0825a66dd6e07821740e1978d2820e7270ba4b7baeebb145653")},
++     "program: limit of this build: the result at d.r, visit 1, has 8000001 binary digits, and it forms at most 8000000"),
++    ("limit-shl-zero", "zero", 0, {"ordinary": (5, "85446417b10f66665f58505a07fbce6470e301a773bd7ce3568930d105fa9bab"), "linked-exact": (5, "798554aaaec7df753d414049f000e7843453de4f8f797be432241d5e05b8d2e1")}, ""),
++]
++
++
++# What a1_compare.py must make of a message: the limit, or None for anything that isn't exactly one.
++LIMIT = "loom limit: %s at d.c visit %s\r\nm1 child: %s\r\n"
++MESSAGES = [(LIMIT % ("quote capacity", visit, "quote capacity"), b"quote capacity") for visit in ("1", "9", "10", "101", "20")] + [
++    (LIMIT % ("quote capacity", "1", "account capacity"), None), (LIMIT % ("quote capacity", "0", "quote capacity"), None), (LIMIT % ("quote", "1", "quote"), None),
++    (LIMIT % ("quote capacity\r\nassertion", "1", "quote capacity"), None), ("loom limit: quote capacity at d.c\r\nassertion visit 1\r\nm1 child: quote capacity\r\n", None), ("m1 child: quote capacity\r\n", None)]
++
++
++def messages():
++    return [[text, repr(a1_compare.resource_name(text.encode()))] for text, due in MESSAGES if a1_compare.resource_name(text.encode()) != due]
++
++
++def reference(evaluator):
++    failed = messages()
++    for name, left, code, streams, words in REFERENCE:
++        wire = a1_offer.raw(start(name, dict(r=["prim", "shl", ["a", "b"]], a=["literal", left], b=["literal", "far"]), "r", dict(x=2, one=1, zero=0, far=8000000)))
++        for observer, due in streams.items():
++            try:
++                run = subprocess.run([str(evaluator), "ENDS/" + name, observer, "program-stdin", str(len(wire))], input=wire, capture_output=True, timeout=60)
++                got = [run.returncode, (run.stdout.count(b"\n"), hashlib.sha256(run.stdout).hexdigest()), run.stderr.decode("utf-8", "replace").strip()]
++            except subprocess.TimeoutExpired:
++                got = "no end within 60 seconds: it forms the number"
++            if got != [code, due, words]:
++                failed.append([name, observer, got])
++    print(json.dumps(dict(starts=len(REFERENCE), runs=2 * len(REFERENCE), failed=failed)))
++    return 1 if failed else 0
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    parser.add_argument("folder", type=Path, nargs="?", help="new folder for the builds and report.json, outside the repository")
++    parser.add_argument("--reference", type=Path, metavar="EVALUATOR")
++    args = parser.parse_args()
++    if (args.folder is None) == (args.reference is None):
++        parser.error("either a new folder or --reference")
++    if args.reference:
++        return reference(args.reference)
++    args.folder.mkdir()
++    build, _ = a1_offer.workshop(args.folder)
++
++    def one(job):
++        name, (document, limit), mode, observer, edits = job
++        program = build("%s, %s" % (name, observer), document, mode, [*edits, SMALL] if document["start"].startswith("account-") else edits)
++        code, text, err, live = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(document), observer)[1])
++        due = KEPT[document["start"]][observer]
++        words = "loom limit: %s\nm1 child: %s\n" % (limit, limit.split(" at ")[0]) if limit else ""
++        got = [code, text.count("\n"), hashlib.sha256(text.encode("utf-8")).hexdigest()]
++        same = got == due and err == words and live.get("blocks_allocated") == live.get("blocks_freed")
++        if limit:
++            same = same and all(a1_compare.diagnostic(err.replace("\n", "\r\n").encode("utf-8"), code, text.encode("utf-8"), {}).values())
++        return dict(case="%s, %s, %s" % (name, mode, observer), ok=same != bool(edits), seen=got + [err])
++    jobs = [(d["start"], (d, limit), m, o, []) for d, limit in STARTS for m in ("production", "development") for o in ("ordinary", "linked-exact")]
++    jobs += [("twin: " + name, next(s for s in STARTS if s[0]["start"] == where), "production", "ordinary", [edit]) for name, edit, where in TWINS]
++    with ThreadPoolExecutor(3) as pool:
++        rows = list(pool.map(one, jobs))
++    failed = messages() + [r for r in rows if not r["ok"]]
++    (args.folder / "report.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
++    print(json.dumps(dict(starts=len(STARTS), runs=len(rows), twins=len(TWINS), failed=failed)))
++    return 1 if failed or not rows else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2044cdca0caaddb41fd14c2b7b522ccefc6c247e
+--- /dev/null
++++ b/compiler/m2/development/broken_off_test.py
+@@ -0,0 +1,163 @@
++"""One list of runs that broke off, given to the three judges of edition 4: the runner of its set, a1_compare.py and stream_compare.py. They must
++say what the page says (E4-e and E4-f). No image, no evaluator, no launcher.
++python -B broken_off_test.py
++
++Each run is a document of the set with bytes, an exit and words that are made up here. The runner starts a small process that gives them. The two comparers
++take them through their own whole judgement, a1_compare.py with a receipt made here. Only its tables of expected rows are replaced, since they have no
++start of this set. "no verdict" of a1_compare.py is a run that it doesn't judge, for example after a crash: it counts as incomplete."""
++import contextlib
++from hashlib import sha256
++import io
++import json
++import lzma
++from pathlib import Path
++import sys
++import tempfile
++import types
++import unittest
++import unittest.mock
++
++import stream_compare_test as K  # its stand-in for the launcher, and the paths
++import a1_compare as A
++import machine.a1_emit as M
++
++SET = K.HERE.parent / "editions/E4/tests"
++sys.path.insert(0, str(SET))
++import run
++
++NAME, CALLS, REFUSED = "divmod-34", "reads-entry-as-variable", "screen-mul-r"
++with open(SET / "starts.jsonl", "rb") as f:
++    DOCUMENTS = {n: line + b"\n" for line in f.read().split(b"\n")[:-1] for n in (NAME, CALLS, REFUSED) if b'"start":"%s"' % n.encode() in line}
++with lzma.open(SET / "records.jsonl.xz", "rt", encoding="utf-8", newline="\n") as f:
++    RECORDS = {n: text.encode() for n, o, text in map(json.loads, f) if n in DOCUMENTS and o == "ordinary"}
++WHOLE = RECORDS[NAME]
++LINES = WHOLE.splitlines(True)
++
++
++def own_stop(name, event, cause):
++    """What comes before a program's own stop at this event, the line of the stop, and the projection after it."""
++    lines = RECORDS[name].splitlines(True)
++    at = next(i for i, x in enumerate(lines) if json.loads(x).get("event") == event)
++    end = dict(json.loads(lines[-1]), projection=dict(later_readable_state={}, public_actions=[], stop=dict(cause=cause)), private_projection_accesses=[])
++    return b"".join(lines[:at]), A.stop_record(json.loads(lines[at]), json.loads(lines[at - 1])["latest_debit"], cause), M.encode(end)
++
++
++BEFORE, STOP, END = own_stop(NAME, "divmod", "memory guard")
++FULL = b"".join(own_stop(CALLS, "call", "stack guard"))
++LIMIT, OUTPUT, GUARD, REFUSES = b"m1 child: record bytes\r\n", b"m1 child: record transport\r\n", b"m1 child: memory guard\r\n", b"m1 child: invalid M1-offer-1 envelope\r\n"
++CRASH = -11
++RIGHT, WRONG, OPEN = "agreement", "established mismatch", "incomplete"
++wrong = LINES[1].replace(b'"visit":1', b'"visit":7', 1)
++# what, standard output, exit, words, the page's answer
++RUNS = [
++    ("the right record", WHOLE, 0, b"", RIGHT),
++    ("nothing, no word, exit 2", b"", 2, b"", OPEN),
++    ("nothing, exit 2, says that it refuses the document", b"", 2, REFUSES, WRONG),
++    ("two right lines, no word, exit 2", b"".join(LINES[:2]), 2, b"", OPEN),
++    ("two right lines, exit 2, words", b"".join(LINES[:2]), 2, REFUSES, OPEN),
++    ("a wrong line, no word, exit 2", LINES[0] + wrong, 2, b"", WRONG),
++    ("the whole record, exit 2", WHOLE, 2, b"", OPEN),
++    ("nothing, crash", b"", CRASH, b"", OPEN),
++    ("a line cut in the middle, crash", LINES[0] + LINES[1][:90], CRASH, b"", OPEN),
++    ("a line cut in the middle, output failed", LINES[0] + LINES[1][:90], 3, OUTPUT, OPEN),
++    ("a cut line whose last byte is wrong", LINES[0] + LINES[1][:90] + b"?", 3, OUTPUT, WRONG),
++    ("a wrong line, crash", LINES[0] + wrong, CRASH, b"", WRONG),
++    ("one line too few, exit 0", b"".join(LINES[:-1]), 0, b"", WRONG),
++    ("the program's own stop and its end", BEFORE + STOP + END, 3, GUARD, OPEN),
++    ("the program's own stop, cut in its line, crash", BEFORE + STOP[:-200], CRASH, b"", OPEN),
++    ("the program's own stop, cut, its last byte wrong", BEFORE + STOP[:-200] + b"?", CRASH, b"", WRONG),
++    ("the program's own stop and nothing after it, exit 0", BEFORE + STOP, 0, b"", OPEN),
++    ("the program's own stop, cut in its line, exit 0", BEFORE + STOP[:-200], 0, b"", OPEN),
++    ("the program's own stop, then the other cause", BEFORE + STOP + END.replace(b'"memory guard"', b'"stack guard"'), 3, GUARD, WRONG),
++    ("a stop of its own with a cause that isn't one of the two", BEFORE + STOP.replace(b'"memory guard"', b'"tea"'), 0, b"", WRONG),
++    ("the program's own stop after a wrong line", LINES[0] + wrong + BEFORE[len(LINES[0] + LINES[1]):] + STOP + END, 3, GUARD, WRONG),
++    ("the program's own stop, then a result", BEFORE + STOP + LINES[-1], 3, GUARD, WRONG)]
++AT_THE_BOUND = [
++    ("one open call too many, exit 0", FULL, 0, b"", OPEN),
++    ("one open call too many, exit 3", FULL, 3, b"m1 child: stack guard\r\n", OPEN),
++    ("one open call too many after a wrong line", FULL.replace(b'"visit":1', b'"visit":7', 1), 0, b"", WRONG)]
++REFUSALS = [
++    ("nothing, exit 2, says so", b"", 2, REFUSES, RIGHT),
++    ("nothing, no word, exit 2", b"", 2, b"", OPEN),
++    ("a line, no word, exit 2", LINES[0], 2, b"", WRONG),
++    ("a line, exit 2, says so", LINES[0], 2, REFUSES, WRONG),
++    ("nothing, no room", b"", 3, b"m1 child: child stdin storage unavailable\r\n", OPEN)]
++
++
++def runner(name, out, code, err):
++    """run.py's word for a program that gives these bytes. Both observers run, and the word for `ordinary` counts."""
++    with tempfile.TemporaryDirectory() as folder:
++        at = Path(folder)
++        (at / "out").write_bytes(out)
++        (at / "err").write_bytes(err)
++        shown = io.StringIO()
++        gives = types.SimpleNamespace(returncode=code, stdout=out, stderr=err)
++        with unittest.mock.patch.object(run, "whole", lambda folder: []), unittest.mock.patch.object(run.subprocess, "run", lambda *a, **k: gives), contextlib.redirect_stdout(shown):
++            run.main(["--set", "large", "--only", name, "--cmd", "none", "--out", str(at / "said")])
++        said = [line.split("\t") for line in (at / "said").read_text(encoding="utf-8").splitlines()]
++    return next(({"different": WRONG, "incomplete": OPEN}[x[0]] for x in said if x[2] == "ordinary"), RIGHT)
++
++
++def streamed(name, out, code, err):
++    case = types.SimpleNamespace(start=json.loads(DOCUMENTS[name]), observer="ordinary")
++    with unittest.mock.patch.object(K.S, "DEPTH", 1):  # an image with room for one open call
++        return K.verdict(case, RECORDS[name], out, (0, code), err)["conclusion"]
++
++
++def bound(raw):
++    return dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
++
++
++def compared(name, out, code, err, profile="a4-pair"):
++    """a1_compare.py's word, from a receipt of a launch that went well but for what the program itself did."""
++    raw, stream, none = DOCUMENTS[name], RECORDS[name], "0" * 64
++    subject, wire, fields = M.prepare(raw, "ordinary")
++    triples = [[0, 0, 0]] * (stream.count(b"\n") + 1)
++    row = dict(variant=name, observer="ordinary", fixture_key=fields["key"], control="none", start=name, suite="E3-A3B", profile="a4-pair", source=bound(raw), stream=bound(stream),
++               subject=bound(subject), emitted_offer=bound(wire), exit=0 if stream else 2)
++    row = dict(M.completed(row, stream, triples), profile=profile)
++    manifest = M.encode(dict(descriptor=row["edition"], source=fields["source"], subject=fields["subject"], control=None, plant=None, mode="production", actions=[], edition="M2-live-2"))
++    same = dict(plan_sha256=none, comparison_sha256=none, build=none, image=dict(sha256=none))
++    chosen = dict(variant=name, observer="ordinary", mode="production", expected=bound(stream))
++    selection = dict(same, variant=name, observer="ordinary", key=row["fixture_key"], control=None, mode="production", inputs={}, mixed=False, manifest=bound(manifest), wrapper_exit=0, actions=[], a1=dict(chosen, plant=None))
++    failed = err == OUTPUT
++    live = M.encode(dict(dict.fromkeys(A.COUNTERS, 0), phase="decoded", status="invalid" if code == 2 else "done", edition="M2-live-2", observer="ordinary", subject=sha256(subject).hexdigest(), challenge="0" * 32, evidence="ok",
++                         stdout_bytes=len(out), stdout_transport="failed" if failed else "ok", records_published=out.count(b"\n") + failed))
++    if A.before_decode(out, err, code):
++        live = M.encode(dict(json.loads(live), phase="before-decode", observer=None, subject=None))
++    seen = code if code >= 0 else 0xC0000005
++    given = lambda b: dict(bound(b), hex=b.hex(), error=None, capped=False, final=True)
++    process = dict(pid=1)
++    offer = dict(fields, profile=profile, mode="production", variant=name, expected=sha256(stream).hexdigest(), image=none, child_stdin=bound(wire))
++    receipt = dict(same, status="ATTESTED", control=None, input_released=True, exit=seen, terminal_exit=seen, exit_sha256=sha256(str(seen).encode()).hexdigest(), process=process, completed_process=process,
++                   loaded=dict(process=process), offered_sha256=fields["source"], offered_wire=bound(wire), offer=offer, actual_child_stdin=dict(bound(wire), final=True, EOF=True), stdout=given(out), stderr=given(err),
++                   live=given(live), environment=dict(LOOM_M2_CHALLENGE="0" * 32), g2=dict(chosen, image_sha256=none, manifest=bound(manifest), control=None),
++                   capture=dict(launched=True, drainer_ran=True, early_close=False, digests_ok=True, exited_before_deadline=True, killed=False, exit=seen, eof=True, eof_before_deadline=True, overflow=False,
++                                live_bytes=len(live), challenge="0" * 32))
++    prepared = lambda *a: (subject, wire, dict(fields, profile=profile))
++    with unittest.mock.patch.multiple(A, resolved_expectations=lambda spec, load: (row, stream, triples, None, dict(source_index=0)), completed=lambda row, *_: row,
++                                      matching=lambda *_: (REFUSES, "the evaluator's words"), prepare=prepared):
++        got = A.compare(row, selection, receipt, raw, manifest, stream)
++    return got.get("conclusion") or "no verdict"
++
++
++class BrokenOffTests(unittest.TestCase):
++    def test_three_judges_give_the_answer_of_the_page(self):
++        self.assertEqual({r[-1] for r in RUNS}, {RIGHT, WRONG, OPEN})
++        for name, runs in ((NAME, RUNS), (CALLS, AT_THE_BOUND), (REFUSED, REFUSALS)):
++            for what, out, code, err, page in runs:
++                for judge in (runner, compared) if name == REFUSED else (runner, compared, streamed):  # a stream that the page refuses has no comparison
++                    with self.subTest(what, document=name, judge=judge.__name__):
++                        got = judge(name, out, code, err)
++                        self.assertEqual(OPEN if judge is compared and got == "no verdict" else got, page)
++
++    def test_the_editions_before_stay_as_they_are(self):
++        self.assertEqual([compared(name, b"", 2, b"", "a3b-pair") for name in (NAME, REFUSED)], [WRONG, WRONG])
++        old = json.loads(DOCUMENTS[NAME])
++        old["context"]["descriptors"]["profile"] = "a3b-pair"
++        case = types.SimpleNamespace(start=old, observer="ordinary")
++        self.assertEqual(K.verdict(case, WHOLE, b"", (0, 2), REFUSES)["conclusion"], OPEN)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/compiler/m2/development/long_rows.py b/compiler/m2/development/long_rows.py
+index 3cbc121d4cf481357cd7df162f276397b75bcd6b..e9173576527dc3139168ddf5427f499ec0a394ca 100644
+--- a/compiler/m2/development/long_rows.py
++++ b/compiler/m2/development/long_rows.py
+@@ -1,4 +1,4 @@
+-"""Make the frozen rows of one long run of edition 3 from the reference evaluator alone. Windows.
++"""Make the frozen rows of one long run of edition 3 or 4 from the reference evaluator alone. Windows.
+ 
+ python -B long_rows.py START.json NEW_DIR EVALUATOR_BUILD [--bytes N]
+ 
+@@ -10,7 +10,8 @@ modes). The file has no time and no path of this computer: anybody who repeats t
+ `end` is the number of holds, owners and blocks that a run has acquired at its end. It comes from the start and the stream by the rules of S2, and
+ from no image. The offer comes from the compiler's own writer; the gate reads the start again by itself before it lets an image have it.
+ 
+-The rows lie where the plan says, so a table may stand outside this repository. stream_compare.py --answer long-row runs them.
++The rows lie where the plan says, so a table of edition 3 may stand outside this repository. The gate lets a row of edition 4 through only if the same
++row stands in frozen/A1/addenda/E4-A4-LONG/CONTROLS.json of this tree. stream_compare.py --answer long-row runs them.
+ """
+ import argparse
+ import hashlib
+@@ -62,17 +63,23 @@ class Account:
+         # The image makes the empty tuple and none itself if no entry is one.
+         empty = any(map(unit, held))
+         none = any(type(v) is list and v[:4] == ["case", "option", 2, 0] and unit(pool[v[4]]) for v in held)
+-        self.blocks = len(reached) + (not empty) + (not none)
++        # A program with a division makes the zero of n divided by 0 itself, if no entry that it holds is one.
++        divides = any(x[:2] == ["prim", "divmod"] for d in start["program"]["definitions"].values() for x in d["sites"].values())
++        zero = any(v == 0 if type(v) is int else v[:2] == ["natural", 1] and v[2] == "0" for v in held)
++        self.blocks = len(reached) + (not empty) + (not none) + (divides and not zero)
+         self.pool, self.owners = self.blocks + sum(len(below(v)) for v in held) + (not none), 0
+ 
+     def take(self, record):
+         if record["kind"] == "private-event" and record["phase"] == "Commit":
+             self.owners += record["event"] != "call"
+             if stream_compare.formed(record):
+-                self.blocks += 1
+-                self.owners += len(record["fragments"][-1]["publication"].get("slots", ()))
++                made = record["fragments"][-1]["publication"]
++                self.blocks += 1 + len(made.get("natural_stages", ()))  # a division by a positive number makes its two numbers besides
++                self.owners += len(made.get("slots", ()))
+         elif record.get("transition") == "analysis-select":
+             self.owners += record["selection"]["kind"] != "else"
++        elif record.get("transition") == "rule-selection" and record["selection"] == "matched":
++            self.owners += len(record["selected"]["substitution"])  # each variable of the chosen head
+ 
+     @property
+     def end(self):
+@@ -123,7 +130,7 @@ def rows(build, raw, limit):
+     """The rows of one start, and the two offers."""
+     start = json.loads(raw)
+     profile = start["context"]["descriptors"]["profile"]
+-    need(profile in E3_PROFILES and "reading" not in start, "no start of edition 3 without a reading")
++    need(profile in E3_PROFILES and "reading" not in start, "no start of edition 3 or 4 without a reading")
+     suite = next(name for name, of in LONG_SUITES.items() if of == profile)
+     out, offers = [], {}
+     for observer in OBSERVERS:
+diff --git a/compiler/m2/development/long_rows_test.py b/compiler/m2/development/long_rows_test.py
+index cf28a7de29a1c50947e8a3e963579d2205018fcf..4c7517bba443f79165b81d92b83ead008127771d 100644
+--- a/compiler/m2/development/long_rows_test.py
++++ b/compiler/m2/development/long_rows_test.py
+@@ -74,11 +74,22 @@ class LongRowTests(unittest.TestCase):
+     def test_the_gate_takes_it_for_edition_3(self):
+         """So the launcher asks the gate, and p2_runs.table counts it as gated."""
+         row = table()
+-        self.assertEqual((p2_runs.family(row, "production"), {s: p2_runs.E3_SUITES.get(s) for s in a1_emit.LONG_SUITES}), ("E3", a1_emit.LONG_SUITES))
++        self.assertEqual((p2_runs.family(row, "production"), {s: p2_runs.LATER_SUITES.get(s) for s in a1_emit.LONG_SUITES}), ("E3", a1_emit.LONG_SUITES))
+         for change in (dict(profile="a2-pair"), dict(build_mode="development")):
+             with self.assertRaises(ValueError):
+                 p2_runs.family(dict(row, **change), "production")
+ 
++    def test_a_row_of_edition_4(self):
++        """The same way for a division, up to the gate. There a long row of E4 needs its table in the tree, as each row of E4 does."""
++        case = K.KEPT["45 divided by 6"]
++        raw = a1_emit.written(case.start)
++        stream, end = long_rows.measured(case.lines, raw, case.observer, 1 << 24)
++        row = dict(table(), suite="E4-A4-LONG", profile="a4-pair", source=long_rows.bind(raw), stream=stream, end=end, reference_stderr=long_rows.bind(b""))
++        got = a1_emit.expectations(*named(row, source=long_rows.bind(raw)))[0]
++        self.assertEqual(S.row_tests(compare, got, receipt(got)), dict.fromkeys(S.ROW_TESTS, True))
++        self.refused("long row$", dict(row, suite="E3-A3B-LONG"), source=long_rows.bind(raw))
++        self.assertEqual((p2_runs.family(row, "production"), p2_runs.untabled(row)), ("E4", "there is no table of stored starts E4-A4-LONG in this tree"))
++
+     def test_no_other_way_passes_it(self):
+         """The plain comparer asks for the bytes of the stream and of the floors, and such a plan has none."""
+         spec, load = named(table())
+@@ -137,6 +148,27 @@ class LongRowTests(unittest.TestCase):
+             account.take(record)
+             self.assertEqual([b - a for a, b in zip(before, account.end)], [0, *more], record)
+ 
++        head = dict(kind="private-structure", transition="rule-selection", selection="matched", selected=dict(substitution=["x", "y"]))
++        division = commit("divmod", 6, natural_stages=["q", "r"], slots=["q", "r"])  # two numbers and their pair
++        by_zero = commit("divmod", 3, slots=["zero", "x"])
++        for record, more in ((head, (2, 0)), (dict(head, selection="unmatched"), (0, 0)), (division, (3, 3)), (by_zero, (3, 1))):
++            before = account.end
++            account.take(record)
++            self.assertEqual([b - a for a, b in zip(before, account.end)], [0, *more], record)
++
++    def test_the_standing_zero(self):
++        """A program that divides makes a zero before its first event, if it holds none. One that doesn't divide makes none."""
++        start = K.KEPT["45 divided by 6"].start
++        self.assertNotIn(0, start["pool"].values())
++        site = next(k for k, x in start["program"]["definitions"]["d"]["sites"].items() if x[:2] == ["prim", "divmod"])
++        other = copy.deepcopy(start)
++        other["program"]["definitions"]["d"]["sites"][site][1] = "mul"
++        plain = long_rows.Account(other).end
++        self.assertEqual(long_rows.Account(start).end, [plain[0] + 1, 0, plain[2] + 1])
++        for zero in (0, ["natural", 1, "0"]):
++            held = [long_rows.Account(dict(s, pool=dict(s["pool"], none=zero), builtin_pool=[*s["builtin_pool"], "none"])).end for s in (start, other)]
++            self.assertEqual(held, [[plain[0] + 1, 0, plain[2] + 1]] * 2)
++
+     def test_the_tool_reads_a_stream(self):
+         stream, end = long_rows.measured(CASE.lines, RAW, CASE.observer, 1 << 24)
+         self.assertEqual(stream, dict(long_rows.bind(b"".join(CASE.lines)), records=len(CASE.lines)))
+diff --git a/compiler/m2/development/stream_compare.py b/compiler/m2/development/stream_compare.py
+index e9652ce7dbeeb216e00ab33a6e274c52b905e6b5..0c7e9b1a7802f2e9841bbe3dddd0063a8a52530c 100644
+--- a/compiler/m2/development/stream_compare.py
++++ b/compiler/m2/development/stream_compare.py
+@@ -8,7 +8,8 @@ seen is named in the receipt under "missing_evidence". A mismatch needs either t
+ differ, or bytes that are missing after a normal end of the short side. It also needs the reference's own
+ exit 0: "Consume a program purchase only after exit 0" (reference/ocaml/PROGRAM-INPUT.md). One difference is
+ none of these: the image may stop at its own stack or memory guard, which the reference does not have. It then
+-writes a stop record in place of the paid one, and the run is incomplete.
++writes a stop record in place of the paid one, and the run is incomplete. And an image of E4 that ends with exit 2, no output and words
++on its error stream has refused a document that the reference ran. That is a mismatch too (E4-f).
+ 
+ A difference that doesn't count is still in the receipt under "first", with the reasons in "not_counted", and
+ is printed. If the reference had no time to end, a run with more --seconds decides it.
+@@ -27,6 +28,9 @@ EXITS = {"agreement": 0, "incomplete": 2, "established mismatch": 3}
+ NUMBER = re.compile(rb'(?<!"choice":)\["formed",(\d+)\]')
+ INTERNED = re.compile(rb'"interned":(?:true|false)')    # a definition may have this name, and a line can have it as a member
+ PRICED = re.compile(rb'"latest_debit":\[\d+,[1-9]')
++ANALYSES = ("a3b-pair", "a4-pair")      # the profiles of E3_PROFILES that have analyses and rules
++DIVISIONS = ("a4-pair",)                # and those whose division forms numbers of its own
++PAIR = 3                                # the price of a tuple with two slots, in construction
+ 
+ 
+ def setup(m2):
+@@ -207,22 +211,47 @@ class Feeder(threading.Thread):
+ 
+ 
+ def formed(record):
+-    """Did this event form a value? In E3 exactly the paid formations have a price in construction."""
++    """Did this event form a value? From E3 on exactly the paid formations have a price in construction."""
+     return record["kind"] == "private-event" and record["phase"] == "Commit" and int(record["latest_debit"][1]) > 0
+ 
+ 
+ class Names:
+-    """The names of the values that a run of E3 forms. The k-th formation gives ["formed",k], in its Stage and in its Commit. No line knows a
++    """The names of the values that a run of E3 or E4 forms. The k-th formation gives ["formed",k], in its Stage and in its Commit. No line knows a
+     number that is not given yet, and none has a member `interned`. The formations are counted by their prices, not by their names, so
+-    this finds a fault that both programs share."""
+-    def __init__(self):
++    this finds a fault that both programs share.
++    A division of E4 forms the quotient, the remainder and their pair, in this order. It pays for the pair and for each digit of the two. A
++    division by zero pays for the pair alone and forms no number, so its slots have older names."""
++    def __init__(self, divisions=False):
+         self.given = 0
++        self.divisions = divisions
++
++    def divided(self, item):
++        """The same for a paid division. What it says of its two numbers must be what it paid for."""
++        digits = int(item["latest_debit"][1])-PAIR
++        parts = 2 if digits else 0
++        new = [["formed", self.given+k] for k in range(1, parts+2)]
++        self.given += parts+1
++        shown = [f.get("publication", f) for f in item["fragments"] if f["phase"] in ("Stage", "Commit")]
++        for one in shown:
++            made = one.get("natural_stages", [])
++            names = [n["reference"] for n in made]+[one.get("reference")]
++            if len(shown) != 2 or names != new:
++                return f"a division for {digits+PAIR} gives the names {names} up to formation {self.given}"
++            if [n["role"] for n in made] != ["quotient", "remainder"][:parts] or sum(len(n["binary_digits"]) for n in made) != digits:
++                return f"a division for {digits+PAIR} with other numbers than it paid for"
++            if len(one["slots"]) != 2 or (one["slots"] != new[:2] if parts else any(slot in new for slot in one["slots"])):
++                return f"a division for {digits+PAIR} whose pair has the slots {one['slots']}"
++        return None
+ 
+     def take(self, row):
+         """The reason why this record cannot stand here, or None."""
+         if PRICED.search(row):
+             item = json.loads(row)
+-            if formed(item):
++            if formed(item) and self.divisions and item["event"] == "divmod":
++                fault = self.divided(item)
++                if fault:
++                    return fault
++            elif formed(item):
+                 self.given += 1
+                 shown = [f.get("publication", f).get("reference") for f in item["fragments"] if f["phase"] in ("Stage", "Commit")]
+                 if shown != [["formed", self.given]] * 2:
+@@ -263,12 +292,12 @@ class Ending:
+         self.events = 0
+         self.stop = self.projected = self.failed = self.reported = False
+         self.lets = start["context"]["descriptors"]["profile"] in E3_PROFILES
+-        self.analyses = start["context"]["descriptors"]["profile"] == "a3b-pair"
++        self.analyses = start["context"]["descriptors"]["profile"] in ANALYSES
+         self.schedule = start["context"].get("schedule")
+         self.open = []
+         self.last = None
+         self.called = False  # must the next record be the search of the rules that the last one has called?
+-        self.formed = Names() if self.lets else None
++        self.formed = Names(start["context"]["descriptors"]["profile"] in DIVISIONS) if self.lets else None
+ 
+     @staticmethod
+     def searches(call):
+@@ -417,7 +446,7 @@ def guard_stop(previous, paid, row):
+         event = json.loads(paid)
+         for cause in ("stack guard", "memory guard"):
+             if cause == "stack guard" and (event["event"] != "call" or event["activation"] < DEPTH):
+-                continue        # each open frame has its own activation, so 64 frames need 64 of them
++                continue        # each open frame has its own activation, so N frames need N of them. main takes N from the image's manifest
+             if stop_record(event, latest, cause).startswith(row):
+                 return cause
+     except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
+@@ -429,7 +458,7 @@ def after_guard(paid, stopped, opened, rows):
+     """May these whole image rows follow a guard's stop record? Only the cuts of the open subjects, a stopped projection and the reader line may."""
+     try:
+         end = envelopes([row[:-1] for row in rows], json.loads(paid), [subject_cut(json.loads(enter), json.loads(stopped)) for enter in reversed(opened)] if rows else ())
+-        return end["projection"] is None or "stop" in end["projection"] and "result" not in end["projection"]
++        return end["projection"] is None or end["projection"].get("stop") == {"cause": json.loads(stopped)["terminal"]["stop"]["cause"]} and "result" not in end["projection"]
+     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+         return False
+ 
+@@ -696,7 +725,17 @@ def follows_frozen(launcher, expected, first):
+         return False
+ 
+ 
+-def not_counted(first, checked, own_zero, right, other=False):
++def refused(mod, start, first, image, drain):
++    """Has an image of E4 refused the document? It says so with exit 2, no output and a word on its error stream. Without a word it has only broken off (E4-e)."""
++    try:
++        return (start["context"]["descriptors"]["profile"] in DIVISIONS and first["short_side"] == "image" and drain.eof and drain.n == 0
++                and image["exit"] == image["terminal_exit"] == image["capture"]["exit"] == 2 and image["stderr"]["final"] is True and image["stderr"]["bytes"] > 0
++                and mod._unchecked(image["capture"]) is None)
++    except (KeyError, TypeError, AttributeError):
++        return False
++
++
++def not_counted(first, checked, own_zero, right, other=False, refusal=False):
+     """The reasons why this difference is no mismatch. Without any it is one."""
+     short = first["kind"] == "bytes missing"
+     reasons = (
+@@ -705,7 +744,7 @@ def not_counted(first, checked, own_zero, right, other=False):
+         (right, "the image follows the frozen stream here"),
+         (other, "the reference did not give the whole stream that the long row names"),
+         (not short and first["image_guard"] is not None, "the image stopped at its own guard, or the reference's record is cut"),
+-        (short and first["short_side_ended"] is not True, "the short side did not end normally"))
++        (short and first["short_side_ended"] is not True and not refusal, "the short side did not end normally"))
+     return [text for holds, text in reasons if holds]
+ 
+ 
+@@ -797,7 +836,8 @@ def execute(launcher, mod, plan, static, raw, observer, root, argv, env, seconds
+         # A long row has no bytes to look at. So a difference counts only if the reference gave the row's whole stream.
+         long = expected is not None and plan["a1"].get("answer") == LONG
+         right = first["image_follows_frozen"] = expected is not None and not long and follows_frozen(launcher, expected, first)
+-        first["not_counted"] = not_counted(first, checked, own_zero, right, long and not (s.drains[0].eof and is_frozen(s.drains[0], expected)))
++        first["not_counted"] = not_counted(first, checked, own_zero, right, long and not (s.drains[0].eof and is_frozen(s.drains[0], expected)),
++                                           refused(mod, json.loads(raw, parse_int=str), first, image, s.drains[1]))
+         if not first["not_counted"]:
+             verdict = "established mismatch"
+     elif not missing:
+@@ -868,6 +908,8 @@ def main():
+         static = launcher.read_json(static_bytes)
+         if static["plan_sha256"] != a.plan_sha256 or static["status"] != "MATCH":
+             raise ValueError("static plan gate")
++        global DEPTH
++        DEPTH = static["source_set"]["stack"]["D"]      # the launcher compares source_set with the manifest that it makes itself
+         raw = launcher.blob(a.offer, 8_000_000)
+         launcher.prepared_input(plan, raw, a.observer)
+         with reference(a.reference_build, root, raw, a.observer) as (argv, env, bindings), \
+diff --git a/compiler/m2/development/stream_compare_test.json b/compiler/m2/development/stream_compare_test.json
+index 7d902fa6b53a6989f30b33f10dead24c26d8d2e7..e464dbe156ae5ed4386bf7fef402d5f73cd3cdfb 100644
+--- a/compiler/m2/development/stream_compare_test.json
++++ b/compiler/m2/development/stream_compare_test.json
+@@ -5,5 +5,12 @@
+ {"name":"after a ruled call","ends":"stop","observer":"ordinary","sha256":"045cce84b15d03064a0ee592283307d5994f77f3d6ffee33b0183e4ca944264a","start":{"admissions":{"h0":"a1"},"batch":"E3","builtin_pool":["e","none"],"declarations":[["a",2]],"grant":{"W":20,"C":0},"offered":["h0"],"pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"n7":7,"n5":5,"a1":["case","a",2,1,"n7"]},"selection":["d","c",1],"start":"Two-rules-fit","context":{"admission":"A0","admission_map":"MTwo-rules-fit","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"PTwo-rules-fit","schedule":{"selection":["d","c",1],"after":"commit","cause":"timer"},"scope":"serial-root"},"program":{"definitions":{"d":{"parameters":["p"],"root":"c","sites":{"c":["call","f",["r"]],"r":["local","d.p"]}},"f":{"parameters":["v"],"rules":[{"patterns":[["con","a",1,[["var","x"]]]],"body":"x"},{"patterns":[["var","y"]],"body":"k"}],"sites":{"x":["local","f.r0.x"],"k":["literal","n5"]}}},"entry":"d"}},"context":{"admission":"A0","admission_map":"MTwo-rules-fit","admitted_input":"a1","build":"B0","choices":{"a":2,"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"entry":"d","export":"b","grant":{"C":0,"W":20},"meaning_manifest":{"head_coverage":{"f":"all-variable-head"},"possible_effects":[]},"offered":["h0"],"program":"PTwo-rules-fit","schedule":{"after":"commit","cause":"timer","selection":["d","c",1]},"scope":"serial-root","selection":["d","c",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[20,0],"batch":"E3","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[19,0]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"a1"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"a1"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[20,0],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[19,0],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"a1"},"start":"Two-rules-fit","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[19,0],"batch":"E3","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[18,0]},{"phase":"Stage","reference":"a1"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"r","site":"d.r","visit":1},"phase":"Commit","publication":{"reference":"a1"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[20,0],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"r","outstanding":[0,0],"pending_arguments":[{"activation":1,"child":"r","completed":[],"definition":"d","occurrence":"c","position":1,"site":"d.c","target":"f"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[18,0],"site":"d.r","source":{"binder":"d.p","bound_by_commit":1,"reference":"a1"},"start":"Two-rules-fit","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"r","site":"d.r","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[18,0],"batch":"E3","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"call","event_debit":[1,0],"fragments":[{"phase":"Quote","prepayment":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"r","site":"d.r","visit":1},"position":1,"reference":"a1"}],"requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[17,0]},{"activation":2,"bindings":[{"binder":"f.v","bound_by_commit":3,"reference":"a1"}],"definition":"f","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"c","site":"d.c","visit":1},"phase":"Commit","publication":{"activation":2,"bindings":[{"binder":"f.v","bound_by_commit":3,"reference":"a1"}],"definition":"f"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[20,0],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"c","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[17,0],"site":"d.c","source":{"child_sites":["r"],"formals":["f.v"],"target":"f"},"start":"Two-rules-fit","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"c","site":"d.c","visit":1},"stop":{"after":"commit","cause":"timer","committed_pair":[3,0],"committed_prefix":3,"definition":"d","occurrence":"c","outstanding_at_stop":[0,0],"phase":"HostStop","scheduled_stage":"after_commit","site":"d.c","visit":1}},"trail_prefix":[],"visit":1},{"batch":"E3","kind":"public-projection","observer":"ordinary","private_projection_accesses":[],"projection":{"later_readable_state":{},"public_actions":[],"stop":{"cause":"timer"}},"start":"Two-rules-fit"}]},
+ {"name":"no head fits","ends":"failure","observer":"ordinary","sha256":"4a4075b4c1562109258720cf11df0c30046b34557259e006b2604fcf874a19d5","start":{"batch":"S3B","start":"N1-sub","context":{"admission":"AN1-sub","admission_map":"MN1-sub","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"PN1-sub","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"v2":2,"v0":0,"E3empty":["tuple",[]],"E3none":["case","option",2,0,"E3empty"]},"admissions":{"h0":"v2"},"offered":["h0"],"grant":{"W":35,"C":4},"declarations":[],"program":{"entry":"d","definitions":{"f":{"parameters":["p"],"rules":[{"patterns":[["con","option",1,[["var","x"]]]],"body":"dead"}],"sites":{"dead":["literal","v0"]}},"d":{"parameters":["p"],"root":"op","sites":{"bad":["call","f",["arg"]],"arg":["local","d.p"],"other":["literal","v0"],"op":["prim","sub",["bad","other"]]}}}},"selection":["d","bad",1],"builtin_pool":["E3empty","E3none"]},"context":{"admission":"AN1-sub","admission_map":"MN1-sub","admitted_input":"v2","build":"B0","canonical_zero":["canonical","natural-zero"],"choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"entry":"d","export":"b","grant":{"C":4,"W":35},"meaning_manifest":{"head_coverage":{"f":"coverage-unestablished"},"possible_effects":["unmatched-call"]},"offered":["h0"],"program":"PN1-sub","schedule":"no-external-interruption","scope":"serial-root","selection":["d","bad",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[35,4],"batch":"S3B","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[34,4]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"v2"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"v2"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[35,4],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[34,4],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"v2"},"start":"N1-sub","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[34,4],"batch":"S3B","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[33,4]},{"phase":"Stage","reference":"v2"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"arg","site":"d.arg","visit":1},"phase":"Commit","publication":{"reference":"v2"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[35,4],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"arg","outstanding":[0,0],"pending_arguments":[{"activation":1,"child":"arg","completed":[],"definition":"d","occurrence":"bad","position":1,"site":"d.bad","target":"f"}],"pending_primitives":[{"activation":1,"child":"bad","completed":[],"definition":"d","event":"sub","occurrence":"op","position":1,"site":"d.op"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[33,4],"site":"d.arg","source":{"binder":"d.p","bound_by_commit":1,"reference":"v2"},"start":"N1-sub","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"arg","site":"d.arg","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[33,4],"batch":"S3B","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"call","event_debit":[1,0],"fragments":[{"phase":"Quote","prepayment":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"arg","site":"d.arg","visit":1},"position":1,"reference":"v2"}],"requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[32,4]},{"activation":2,"bindings":[{"binder":"f.p","bound_by_commit":3,"reference":"v2"}],"definition":"f","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"bad","site":"d.bad","visit":1},"phase":"Commit","publication":{"activation":2,"bindings":[{"binder":"f.p","bound_by_commit":3,"reference":"v2"}],"definition":"f"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[35,4],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"bad","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"bad","completed":[],"definition":"d","event":"sub","occurrence":"op","position":1,"site":"d.op"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[32,4],"site":"d.bad","source":{"child_sites":["arg"],"formals":["f.p"],"target":"f"},"start":"N1-sub","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"bad","site":"d.bad","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"available":[32,4],"batch":"S3B","call_commit_ordinal":3,"callee_activation":2,"committed_prefix":3,"definition":"d","failure":{"argument_references":["v2"],"definition":"f","held":[]},"kind":"private-structure","observer":"ordinary","occurrence":"bad","phase":"RuleSelection","ready_arguments":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"arg","site":"d.arg","visit":1},"position":1,"reference":"v2"}],"rejected":[{"accesses":[{"access":"pattern-header","header":{"kind":"natural"},"parameter_position":1,"payload_depth":0,"phase":"RuleSelection","reference":"v2"}],"discarded_bindings":[],"failing_position":1,"failure":{"payload_depth":0,"reason":"non-case"},"rule":0}],"selection":"unmatched","site":"d.bad","start":"N1-sub","start_context":null,"target":"f","transition":"rule-selection","visit":1},{"batch":"S3B","kind":"public-projection","observer":"ordinary","private_projection_accesses":[{"access":"natural-payload","failure_argument":1,"observer":"ordinary","phase":"Projection","reference":"v2"}],"projection":{"failure":{"held":[],"payload":{"arguments":[2],"definition":"f"}},"later_readable_state":{},"public_actions":[]},"start":"N1-sub"}]},
+ {"name":"no head fits, in a subject","ends":"failure","observer":"ordinary","sha256":"8d24aad07e2561597be119c65c0827278d499976f1bf680af3569904fef963e7","start":{"batch":"S3B","start":"N-x2","context":{"admission":"AN-x2","admission_map":"MN-x2","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"PN-x2","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"v2":2,"v0":0,"E3empty":["tuple",[]],"E3none":["case","option",2,0,"E3empty"]},"admissions":{"h0":"v2"},"offered":["h0"],"grant":{"W":35,"C":4},"declarations":[],"program":{"entry":"d","definitions":{"f":{"parameters":["p"],"rules":[{"patterns":[["con","option",1,[["var","x"]]]],"body":"dead"}],"sites":{"dead":["literal","v0"]}},"d":{"parameters":["p"],"root":"a","sites":{"bad":["call","f",["arg"]],"arg":["local","d.p"],"a":["case_of","bad","option",[[1,"yes"]],"no"],"yes":["local","d.p"],"no":["literal","v0"]}}}},"selection":["d","bad",1],"builtin_pool":["E3empty","E3none"]},"context":{"admission":"AN-x2","admission_map":"MN-x2","admitted_input":"v2","build":"B0","canonical_zero":["canonical","natural-zero"],"choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"entry":"d","export":"b","grant":{"C":4,"W":35},"meaning_manifest":{"head_coverage":{"f":"coverage-unestablished"},"possible_effects":["unmatched-call"]},"offered":["h0"],"program":"PN-x2","schedule":"no-external-interruption","scope":"serial-root","selection":["d","bad",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[35,4],"batch":"S3B","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[34,4]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"v2"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"v2"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[35,4],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[34,4],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"v2"},"start":"N-x2","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"available":[34,4],"batch":"S3B","choice":["option",2],"committed_prefix":1,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"a","site":"d.a","start":"N-x2","start_context":null,"subject_prefix_before":1,"subject_site":{"definition":"d","occurrence":"bad","site":"d.bad"},"transition":"analysis-enter","visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[34,4],"batch":"S3B","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[33,4]},{"phase":"Stage","reference":"v2"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"arg","site":"d.arg","visit":1},"phase":"Commit","publication":{"reference":"v2"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[35,4],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"arg","outstanding":[0,0],"pending_arguments":[{"activation":1,"child":"arg","completed":[],"definition":"d","occurrence":"bad","position":1,"site":"d.bad","target":"f"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[33,4],"site":"d.arg","source":{"binder":"d.p","bound_by_commit":1,"reference":"v2"},"start":"N-x2","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"arg","site":"d.arg","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[33,4],"batch":"S3B","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"call","event_debit":[1,0],"fragments":[{"phase":"Quote","prepayment":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"arg","site":"d.arg","visit":1},"position":1,"reference":"v2"}],"requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[32,4]},{"activation":2,"bindings":[{"binder":"f.p","bound_by_commit":3,"reference":"v2"}],"definition":"f","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"bad","site":"d.bad","visit":1},"phase":"Commit","publication":{"activation":2,"bindings":[{"binder":"f.p","bound_by_commit":3,"reference":"v2"}],"definition":"f"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[35,4],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"bad","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[32,4],"site":"d.bad","source":{"child_sites":["arg"],"formals":["f.p"],"target":"f"},"start":"N-x2","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"bad","site":"d.bad","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"available":[32,4],"batch":"S3B","call_commit_ordinal":3,"callee_activation":2,"committed_prefix":3,"definition":"d","failure":{"argument_references":["v2"],"definition":"f","held":[]},"kind":"private-structure","observer":"ordinary","occurrence":"bad","phase":"RuleSelection","ready_arguments":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"arg","site":"d.arg","visit":1},"position":1,"reference":"v2"}],"rejected":[{"accesses":[{"access":"pattern-header","header":{"kind":"natural"},"parameter_position":1,"payload_depth":0,"phase":"RuleSelection","reference":"v2"}],"discarded_bindings":[],"failing_position":1,"failure":{"payload_depth":0,"reason":"non-case"},"rule":0}],"selection":"unmatched","site":"d.bad","start":"N-x2","start_context":null,"target":"f","transition":"rule-selection","visit":1},{"batch":"S3B","kind":"public-projection","observer":"ordinary","private_projection_accesses":[{"access":"natural-payload","failure_argument":1,"observer":"ordinary","phase":"Projection","reference":"v2"}],"projection":{"failure":{"held":[],"payload":{"arguments":[2],"definition":"f"}},"later_readable_state":{},"public_actions":[]},"start":"N-x2"}]},
+-{"name":"a report","ends":"report","observer":"ordinary","sha256":"30e17e256ae96d58a40624127951a095ef0be41f4a07e4b5fabb7ab6d838ab1c","start":{"admissions":{"h0":"v0"},"batch":"E3","builtin_pool":["e","none"],"context":{"admission":"A0","admission_map":"MFail","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"PReport01","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[["a",2]],"grant":{"W":3},"offered":["h0"],"pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"v0":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"n0","sites":{"n0":["local","d.p"]}}},"entry":"d"},"selection":["d","n0",1],"start":"Report01"},"context":null,"records":[{"batch":"E3","kind":"pre-entry","observer":"ordinary","report":{"category":"configuration","cause":"missing-required-grant","detail":"missing-required-grant","locus":{"export":"b","kind":"export"},"phase":"pre-entry","subject":{"kind":"program","program":"PReport01"}},"start":"Report01"}]}
++{"name":"a report","ends":"report","observer":"ordinary","sha256":"30e17e256ae96d58a40624127951a095ef0be41f4a07e4b5fabb7ab6d838ab1c","start":{"admissions":{"h0":"v0"},"batch":"E3","builtin_pool":["e","none"],"context":{"admission":"A0","admission_map":"MFail","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"PReport01","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[["a",2]],"grant":{"W":3},"offered":["h0"],"pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"v0":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"n0","sites":{"n0":["local","d.p"]}}},"entry":"d"},"selection":["d","n0",1],"start":"Report01"},"context":null,"records":[{"batch":"E3","kind":"pre-entry","observer":"ordinary","report":{"category":"configuration","cause":"missing-required-grant","detail":"missing-required-grant","locus":{"export":"b","kind":"export"},"phase":"pre-entry","subject":{"kind":"program","program":"PReport01"}},"start":"Report01"}]},
++{"name":"45 divided by 6","ends":"result","observer":"ordinary","sha256":"91e232c3b7e2406865dda52289a5bb3a4c7c0dd94ba1bb743635b05eb2d7b5dd","start":{"admissions":{"h0":"x"},"batch":"E3","builtin_pool":[],"context":{"admission":"A0","admission_map":"MFail","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P4","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"W":2000,"C":50},"offered":["h0"],"pool":{"x":45,"y":6},"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"r","sites":{"r":["prim","divmod",["a","b"]],"a":["local","d.p"],"b":["literal","y"]}}}},"selection":["d","r",1],"start":"Div"},"context":{"admission":"A0","admission_map":"MFail","admitted_input":"x","build":"B0","choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"entry":"d","export":"b","grant":{"C":50,"W":2000},"meaning_manifest":{"head_coverage":{},"possible_effects":[]},"offered":["h0"],"program":"P4","schedule":"no-external-interruption","scope":"serial-root","selection":["d","r",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[2000,50],"batch":"E3","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1999,50]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1999,50],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"x"},"start":"Div","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1999,50],"batch":"E3","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1998,50]},{"phase":"Stage","reference":"x"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"phase":"Commit","publication":{"reference":"x"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"a","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"a","completed":[],"definition":"d","event":"divmod","occurrence":"r","position":1,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1998,50],"site":"d.a","source":{"binder":"d.p","bound_by_commit":1,"reference":"x"},"start":"Div","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1998,50],"batch":"E3","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"literal","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1997,50]},{"phase":"Stage","reference":"y"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"phase":"Commit","publication":{"reference":"y"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"b","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"b","completed":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}}],"definition":"d","event":"divmod","occurrence":"r","position":2,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1997,50],"site":"d.b","source":{"literal":"y","reference":"y"},"start":"Div","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[104,8],"balances_before":[1997,50],"batch":"E3","committed_pair":[107,8],"committed_prefix_after":4,"committed_prefix_before":3,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"divmod","event_debit":[104,8],"fragments":[{"e4_price":{"K":4,"L":3,"R":10,"T":48,"a":6,"alpha":9,"b":3,"divisor_classification":{"classification":"positive","method":"validated-width","reference":"y"},"gamma":37,"p":5,"route":"divmod.funded"},"operand_headers":[{"access":"operand-header","contribution":6,"kind":"natural","phase":"Quote","position":1,"reference":"x","width":6},{"access":"operand-header","contribution":3,"kind":"natural","phase":"Quote","position":2,"reference":"y","width":3}],"phase":"Quote","requested":[104,null]},{"affordable":true,"phase":"WorkCheck"},{"pair":[104,0],"phase":"WorkHold","unreserved":[1893,50]},{"construction":8,"digit_ranges":[{"first":5,"last":0,"position":1,"reference":"x","sweep":"dividend"},{"first":0,"last":2,"position":2,"reference":"y","sweep":"divisor"}],"phase":"SizePass","widths":{"quotient":3,"remainder":2}},{"pair":[104,8],"phase":"FullHold","replaces":[104,0],"unreserved":[1893,42]},{"construction":8,"digit_ranges":[],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"111","natural":7,"reference":["formed",1],"role":"quotient","width":3},{"binary_digits":"11","natural":3,"reference":["formed",2],"role":"remainder","width":2}],"phase":"Stage","reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":3,"remainder":2}},{"debit":[104,8],"paid_event":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1},"phase":"Commit","publication":{"construction":8,"digit_ranges":[],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"111","natural":7,"reference":["formed",1],"role":"quotient","width":3},{"binary_digits":"11","natural":3,"reference":["formed",2],"role":"remainder","width":2}],"reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":3,"remainder":2}}}],"held_account":[],"holds_consumed":[[104,8]],"holds_reached":[[104,0],[104,8]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[104,8],"observer":"ordinary","occurrence":"r","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","primitive":{"position_check":"unreached","result_source":{"kind":"formed-tuple","reference":["formed",3]},"route":"divmod.funded"},"request_prefix":[],"requested":[104,8],"settled":[1893,42],"site":"d.r","source":{"operands":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}},{"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"position":2,"reference":"y","site":{"definition":"d","occurrence":"b","site":"d.b"}}]},"start":"Div","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1}},"trail_prefix":[],"visit":1},{"batch":"E3","kind":"public-projection","observer":"ordinary","private_projection_accesses":[{"access":"construction-header","observer":"ordinary","phase":"Projection","reference":["formed",3]},{"access":"construction-slot","observer":"ordinary","obtained_reference":["formed",1],"phase":"Projection","position":1,"reference":["formed",3]},{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":["formed",1]},{"access":"construction-slot","observer":"ordinary","obtained_reference":["formed",2],"phase":"Projection","position":2,"reference":["formed",3]},{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":["formed",2]}],"projection":{"later_readable_state":{},"public_actions":[],"result":"⟨7,3⟩"},"start":"Div"}]},
++{"name":"7 divided by 0","ends":"result","observer":"ordinary","sha256":"94667e9d63148ac4bbb2ce57cf99ee1985b46e0bfac9cc42f1e207f3736779c1","start":{"admissions":{"h0":"x"},"batch":"E3","builtin_pool":[],"context":{"admission":"A0","admission_map":"MFail","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P4","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"W":2000,"C":50},"offered":["h0"],"pool":{"x":7,"y":0},"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"r","sites":{"r":["prim","divmod",["a","b"]],"a":["local","d.p"],"b":["literal","y"]}}}},"selection":["d","r",1],"start":"Zero"},"context":{"admission":"A0","admission_map":"MFail","admitted_input":"x","build":"B0","canonical_zero":["canonical","natural-zero"],"choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"entry":"d","export":"b","grant":{"C":50,"W":2000},"meaning_manifest":{"head_coverage":{},"possible_effects":[]},"offered":["h0"],"program":"P4","schedule":"no-external-interruption","scope":"serial-root","selection":["d","r",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[2000,50],"batch":"E3","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1999,50]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1999,50],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"x"},"start":"Zero","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1999,50],"batch":"E3","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1998,50]},{"phase":"Stage","reference":"x"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"phase":"Commit","publication":{"reference":"x"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"a","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"a","completed":[],"definition":"d","event":"divmod","occurrence":"r","position":1,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1998,50],"site":"d.a","source":{"binder":"d.p","bound_by_commit":1,"reference":"x"},"start":"Zero","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1998,50],"batch":"E3","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"literal","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1997,50]},{"phase":"Stage","reference":["canonical","natural-zero"]},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"phase":"Commit","publication":{"reference":["canonical","natural-zero"]}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"b","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"b","completed":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}}],"definition":"d","event":"divmod","occurrence":"r","position":2,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1997,50],"site":"d.b","source":{"literal":"y","reference":["canonical","natural-zero"]},"start":"Zero","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[8,3],"balances_before":[1997,50],"batch":"E3","committed_pair":[11,3],"committed_prefix_after":4,"committed_prefix_before":3,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"divmod","event_debit":[8,3],"fragments":[{"e4_price":{"R":3,"T":0,"a":3,"alpha":4,"b":1,"divisor_classification":{"classification":"zero","method":"zero-mark","reference":["canonical","natural-zero"]},"gamma":1,"p":4,"route":"divmod.zero"},"operand_headers":[{"access":"operand-header","contribution":3,"kind":"natural","phase":"Quote","position":1,"reference":"x","width":3},{"access":"operand-header","contribution":1,"kind":"natural","phase":"Quote","position":2,"reference":["canonical","natural-zero"],"width":1}],"phase":"Quote","requested":[8,3]},{"construction_affordable":true,"phase":"PairCheck","work_affordable":true},{"pair":[8,3],"phase":"FullHold","unreserved":[1989,47]},{"construction":3,"header":{"arity":2,"kind":"tuple"},"phase":"Stage","reference":["formed",1],"slot_origins":[{"reference":["canonical","natural-zero"],"source":"descriptor-canonical-zero"},{"reference":"x","source":"obtained-dividend"}],"slots":[["canonical","natural-zero"],"x"]},{"debit":[8,3],"paid_event":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1},"phase":"Commit","publication":{"construction":3,"header":{"arity":2,"kind":"tuple"},"reference":["formed",1],"slot_origins":[{"reference":["canonical","natural-zero"],"source":"descriptor-canonical-zero"},{"reference":"x","source":"obtained-dividend"}],"slots":[["canonical","natural-zero"],"x"]}}],"held_account":[],"holds_consumed":[[8,3]],"holds_reached":[[8,3]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[8,3],"observer":"ordinary","occurrence":"r","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","primitive":{"position_check":"unreached","result_source":{"kind":"formed-tuple","reference":["formed",1]},"route":"divmod.zero"},"request_prefix":[],"requested":[8,3],"settled":[1989,47],"site":"d.r","source":{"operands":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}},{"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"position":2,"reference":["canonical","natural-zero"],"site":{"definition":"d","occurrence":"b","site":"d.b"}}]},"start":"Zero","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1}},"trail_prefix":[],"visit":1},{"batch":"E3","kind":"public-projection","observer":"ordinary","private_projection_accesses":[{"access":"construction-header","observer":"ordinary","phase":"Projection","reference":["formed",1]},{"access":"construction-slot","observer":"ordinary","obtained_reference":["canonical","natural-zero"],"phase":"Projection","position":1,"reference":["formed",1]},{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":["canonical","natural-zero"]},{"access":"construction-slot","observer":"ordinary","obtained_reference":"x","phase":"Projection","position":2,"reference":["formed",1]},{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":"x"}],"projection":{"later_readable_state":{},"public_actions":[],"result":"⟨0,7⟩"},"start":"Zero"}]},
++{"name":"6 divided by 45","ends":"result","observer":"ordinary","sha256":"7d0ae00e5debfc65f58ab4788a723bce29735aa0fa9bb9da52c434e470c99692","start":{"admissions":{"h0":"x"},"batch":"E3","builtin_pool":[],"context":{"admission":"A0","admission_map":"MFail","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P4","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"W":2000,"C":50},"offered":["h0"],"pool":{"x":6,"y":45},"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"r","sites":{"r":["prim","divmod",["a","b"]],"a":["local","d.p"],"b":["literal","y"]}}}},"selection":["d","r",1],"start":"Short"},"context":{"admission":"A0","admission_map":"MFail","admitted_input":"x","build":"B0","choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"entry":"d","export":"b","grant":{"C":50,"W":2000},"meaning_manifest":{"head_coverage":{},"possible_effects":[]},"offered":["h0"],"program":"P4","schedule":"no-external-interruption","scope":"serial-root","selection":["d","r",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[2000,50],"batch":"E3","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1999,50]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1999,50],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"x"},"start":"Short","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1999,50],"batch":"E3","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1998,50]},{"phase":"Stage","reference":"x"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"phase":"Commit","publication":{"reference":"x"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"a","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"a","completed":[],"definition":"d","event":"divmod","occurrence":"r","position":1,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1998,50],"site":"d.a","source":{"binder":"d.p","bound_by_commit":1,"reference":"x"},"start":"Short","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1998,50],"batch":"E3","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"literal","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1997,50]},{"phase":"Stage","reference":"y"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"phase":"Commit","publication":{"reference":"y"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"b","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"b","completed":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}}],"definition":"d","event":"divmod","occurrence":"r","position":2,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1997,50],"site":"d.b","source":{"literal":"y","reference":"y"},"start":"Short","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[63,7],"balances_before":[1997,50],"batch":"E3","committed_pair":[66,7],"committed_prefix_after":4,"committed_prefix_before":3,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"divmod","event_debit":[63,7],"fragments":[{"e4_price":{"K":1,"L":3,"R":7,"T":40,"a":3,"alpha":9,"b":6,"divisor_classification":{"classification":"positive","method":"validated-width","reference":"y"},"gamma":7,"p":5,"route":"divmod.short"},"operand_headers":[{"access":"operand-header","contribution":3,"kind":"natural","phase":"Quote","position":1,"reference":"x","width":3},{"access":"operand-header","contribution":6,"kind":"natural","phase":"Quote","position":2,"reference":"y","width":6}],"phase":"Quote","requested":[63,7]},{"construction_affordable":true,"phase":"PairCheck","work_affordable":true},{"pair":[63,7],"phase":"FullHold","unreserved":[1934,43]},{"construction":7,"digit_ranges":[{"first":2,"last":0,"position":1,"reference":"x","sweep":"remainder-emission"}],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"0","natural":0,"reference":["formed",1],"role":"quotient","width":1},{"binary_digits":"110","natural":6,"reference":["formed",2],"role":"remainder","width":3}],"phase":"Stage","reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":1,"remainder":3}},{"debit":[63,7],"paid_event":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1},"phase":"Commit","publication":{"construction":7,"digit_ranges":[{"first":2,"last":0,"position":1,"reference":"x","sweep":"remainder-emission"}],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"0","natural":0,"reference":["formed",1],"role":"quotient","width":1},{"binary_digits":"110","natural":6,"reference":["formed",2],"role":"remainder","width":3}],"reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":1,"remainder":3}}}],"held_account":[],"holds_consumed":[[63,7]],"holds_reached":[[63,7]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[63,7],"observer":"ordinary","occurrence":"r","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","primitive":{"position_check":"unreached","result_source":{"kind":"formed-tuple","reference":["formed",3]},"route":"divmod.short"},"request_prefix":[],"requested":[63,7],"settled":[1934,43],"site":"d.r","source":{"operands":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}},{"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"position":2,"reference":"y","site":{"definition":"d","occurrence":"b","site":"d.b"}}]},"start":"Short","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1}},"trail_prefix":[],"visit":1},{"batch":"E3","kind":"public-projection","observer":"ordinary","private_projection_accesses":[{"access":"construction-header","observer":"ordinary","phase":"Projection","reference":["formed",3]},{"access":"construction-slot","observer":"ordinary","obtained_reference":["formed",1],"phase":"Projection","position":1,"reference":["formed",3]},{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":["formed",1]},{"access":"construction-slot","observer":"ordinary","obtained_reference":["formed",2],"phase":"Projection","position":2,"reference":["formed",3]},{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":["formed",2]}],"projection":{"later_readable_state":{},"public_actions":[],"result":"⟨0,6⟩"},"start":"Short"}]},
++{"name":"45 times 6","ends":"result","observer":"ordinary","sha256":"792ab181b213609a3da6df19204e61971e4c6772bd8922cce1dcb63851046e2d","start":{"admissions":{"h0":"x"},"batch":"E3","builtin_pool":[],"context":{"admission":"A0","admission_map":"MFail","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P4","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"W":2000,"C":50},"offered":["h0"],"pool":{"x":45,"y":6},"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"r","sites":{"r":["prim","mul",["a","b"]],"a":["local","d.p"],"b":["literal","y"]}}}},"selection":["d","r",1],"start":"Mul"},"context":{"admission":"A0","admission_map":"MFail","admitted_input":"x","build":"B0","choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"entry":"d","export":"b","grant":{"C":50,"W":2000},"meaning_manifest":{"head_coverage":{},"possible_effects":[]},"offered":["h0"],"program":"P4","schedule":"no-external-interruption","scope":"serial-root","selection":["d","r",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[2000,50],"batch":"E3","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1999,50]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1999,50],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"x"},"start":"Mul","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1999,50],"batch":"E3","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1998,50]},{"phase":"Stage","reference":"x"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"phase":"Commit","publication":{"reference":"x"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"a","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"a","completed":[],"definition":"d","event":"mul","occurrence":"r","position":1,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1998,50],"site":"d.a","source":{"binder":"d.p","bound_by_commit":1,"reference":"x"},"start":"Mul","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1998,50],"batch":"E3","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"literal","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1997,50]},{"phase":"Stage","reference":"y"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"phase":"Commit","publication":{"reference":"y"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"b","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"b","completed":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}}],"definition":"d","event":"mul","occurrence":"r","position":2,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1997,50],"site":"d.b","source":{"literal":"y","reference":"y"},"start":"Mul","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[103,9],"balances_before":[1997,50],"batch":"E3","committed_pair":[106,9],"committed_prefix_after":4,"committed_prefix_before":3,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"mul","event_debit":[103,9],"fragments":[{"e4_price":{"R":9,"T":49,"a":6,"alpha":9,"b":3,"gamma":36,"p":5,"route":"mul.natural"},"operand_headers":[{"access":"operand-header","contribution":6,"kind":"natural","phase":"Quote","position":1,"reference":"x","width":6},{"access":"operand-header","contribution":3,"kind":"natural","phase":"Quote","position":2,"reference":"y","width":3}],"phase":"Quote","requested":[103,null]},{"affordable":true,"phase":"WorkCheck"},{"pair":[103,0],"phase":"WorkHold","unreserved":[1894,50]},{"construction":9,"digit_ranges":[{"first":0,"last":5,"position":1,"reference":"x","sweep":"column"},{"first":0,"last":2,"position":2,"reference":"y","sweep":"column"}],"phase":"SizePass"},{"pair":[103,9],"phase":"FullHold","replaces":[103,0],"unreserved":[1894,41]},{"binary_digits":"100001110","digit_ranges":[],"natural":270,"phase":"Stage","reference":["formed",1],"width":9},{"debit":[103,9],"paid_event":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1},"phase":"Commit","publication":{"binary_digits":"100001110","digit_ranges":[],"natural":270,"reference":["formed",1],"width":9}}],"held_account":[],"holds_consumed":[[103,9]],"holds_reached":[[103,0],[103,9]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[103,9],"observer":"ordinary","occurrence":"r","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","primitive":{"position_check":"unreached","result_source":{"kind":"constructed-product","reference":["formed",1]},"route":"mul.natural"},"request_prefix":[],"requested":[103,9],"settled":[1894,41],"site":"d.r","source":{"operands":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}},{"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"position":2,"reference":"y","site":{"definition":"d","occurrence":"b","site":"d.b"}}]},"start":"Mul","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1}},"trail_prefix":[],"visit":1},{"batch":"E3","kind":"public-projection","observer":"ordinary","private_projection_accesses":[{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":["formed",1]}],"projection":{"later_readable_state":{},"public_actions":[],"result":270},"start":"Mul"}]},
++{"name":"a division stopped after its commit","ends":"stop","observer":"ordinary","sha256":"c718d1f6496e42008cab0e51f0176008b0c73d5eda43c9ff03b4a4bb6acdc1a3","start":{"admissions":{"h0":"x"},"batch":"E3","builtin_pool":[],"context":{"admission":"A0","admission_map":"MFail","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P4","schedule":{"selection":["d","r",1],"after":"commit","cause":"timer"},"scope":"serial-root"},"declarations":[],"grant":{"W":2000,"C":50},"offered":["h0"],"pool":{"x":45,"y":6},"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"r","sites":{"r":["prim","divmod",["a","b"]],"a":["local","d.p"],"b":["literal","y"]}}}},"selection":["d","r",1],"start":"Commit4"},"context":{"admission":"A0","admission_map":"MFail","admitted_input":"x","build":"B0","choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"entry":"d","export":"b","grant":{"C":50,"W":2000},"meaning_manifest":{"head_coverage":{},"possible_effects":[]},"offered":["h0"],"program":"P4","schedule":{"after":"commit","cause":"timer","selection":["d","r",1]},"scope":"serial-root","selection":["d","r",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[2000,50],"batch":"E3","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1999,50]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1999,50],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"x"},"start":"Commit4","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1999,50],"batch":"E3","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1998,50]},{"phase":"Stage","reference":"x"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"phase":"Commit","publication":{"reference":"x"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"a","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"a","completed":[],"definition":"d","event":"divmod","occurrence":"r","position":1,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1998,50],"site":"d.a","source":{"binder":"d.p","bound_by_commit":1,"reference":"x"},"start":"Commit4","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1998,50],"batch":"E3","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"literal","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1997,50]},{"phase":"Stage","reference":"y"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"phase":"Commit","publication":{"reference":"y"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"b","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"b","completed":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}}],"definition":"d","event":"divmod","occurrence":"r","position":2,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1997,50],"site":"d.b","source":{"literal":"y","reference":"y"},"start":"Commit4","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[104,8],"balances_before":[1997,50],"batch":"E3","committed_pair":[107,8],"committed_prefix_after":4,"committed_prefix_before":3,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"divmod","event_debit":[104,8],"fragments":[{"e4_price":{"K":4,"L":3,"R":10,"T":48,"a":6,"alpha":9,"b":3,"divisor_classification":{"classification":"positive","method":"validated-width","reference":"y"},"gamma":37,"p":5,"route":"divmod.funded"},"operand_headers":[{"access":"operand-header","contribution":6,"kind":"natural","phase":"Quote","position":1,"reference":"x","width":6},{"access":"operand-header","contribution":3,"kind":"natural","phase":"Quote","position":2,"reference":"y","width":3}],"phase":"Quote","requested":[104,null]},{"affordable":true,"phase":"WorkCheck"},{"pair":[104,0],"phase":"WorkHold","unreserved":[1893,50]},{"construction":8,"digit_ranges":[{"first":5,"last":0,"position":1,"reference":"x","sweep":"dividend"},{"first":0,"last":2,"position":2,"reference":"y","sweep":"divisor"}],"phase":"SizePass","widths":{"quotient":3,"remainder":2}},{"pair":[104,8],"phase":"FullHold","replaces":[104,0],"unreserved":[1893,42]},{"construction":8,"digit_ranges":[],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"111","natural":7,"reference":["formed",1],"role":"quotient","width":3},{"binary_digits":"11","natural":3,"reference":["formed",2],"role":"remainder","width":2}],"phase":"Stage","reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":3,"remainder":2}},{"debit":[104,8],"paid_event":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1},"phase":"Commit","publication":{"construction":8,"digit_ranges":[],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"111","natural":7,"reference":["formed",1],"role":"quotient","width":3},{"binary_digits":"11","natural":3,"reference":["formed",2],"role":"remainder","width":2}],"reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":3,"remainder":2}}}],"held_account":[],"holds_consumed":[[104,8]],"holds_reached":[[104,0],[104,8]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[104,8],"observer":"ordinary","occurrence":"r","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","primitive":{"position_check":"unreached","result_source":{"kind":"formed-tuple","reference":["formed",3]},"route":"divmod.funded"},"request_prefix":[],"requested":[104,8],"settled":[1893,42],"site":"d.r","source":{"operands":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}},{"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"position":2,"reference":"y","site":{"definition":"d","occurrence":"b","site":"d.b"}}]},"start":"Commit4","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"r","site":"d.r","visit":1},"stop":{"after":"commit","cause":"timer","committed_pair":[107,8],"committed_prefix":4,"definition":"d","occurrence":"r","outstanding_at_stop":[0,0],"phase":"HostStop","scheduled_stage":"after_commit","site":"d.r","visit":1}},"trail_prefix":[],"visit":1},{"batch":"E3","kind":"public-projection","observer":"ordinary","private_projection_accesses":[],"projection":{"later_readable_state":{},"public_actions":[],"stop":{"cause":"timer"}},"start":"Commit4"}]},
++{"name":"a division in an arm","ends":"result","observer":"ordinary","sha256":"1f527aee99e5c93ce3893dc8e1c92d4a0a841cec4a78a5b54f2b4779bdc3e76d","start":{"admissions":{"h0":"x"},"batch":"E3","builtin_pool":[],"context":{"admission":"A0","admission_map":"MFail","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P4","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[["a",1]],"grant":{"W":2000,"C":50},"offered":["h0"],"pool":{"n":45,"y":6,"x":["case","a",1,0,"n"]},"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s","sites":{"s":["case_of","u","a",[[0,"r"]],null],"u":["local","d.p"],"r":["prim","divmod",["a","b"]],"a":["local","d.s.b0"],"b":["literal","y"]}}}},"selection":["d","r",1],"start":"Arm"},"context":{"admission":"A0","admission_map":"MFail","admitted_input":"x","build":"B0","choices":{"a":1,"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"entry":"d","export":"b","grant":{"C":50,"W":2000},"meaning_manifest":{"head_coverage":{},"possible_effects":[]},"offered":["h0"],"program":"P4","schedule":"no-external-interruption","scope":"serial-root","selection":["d","r",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[2000,50],"batch":"E3","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1999,50]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1999,50],"site":"d.entry","source":{"binder":"d.p","handle":"h0","reference":"x"},"start":"Arm","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"available":[1999,50],"batch":"E3","choice":["a",1],"committed_prefix":1,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"s","site":"d.s","start":"Arm","start_context":null,"subject_prefix_before":1,"subject_site":{"definition":"d","occurrence":"u","site":"d.u"},"transition":"analysis-enter","visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1999,50],"batch":"E3","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1998,50]},{"phase":"Stage","reference":"x"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"u","site":"d.u","visit":1},"phase":"Commit","publication":{"reference":"x"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"u","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1998,50],"site":"d.u","source":{"binder":"d.p","bound_by_commit":1,"reference":"x"},"start":"Arm","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"u","site":"d.u","visit":1}},"trail_prefix":[],"visit":1},{"accesses":[{"access":"subject-header","phase":"AnalysisSelection","reference":"x"},{"access":"payload-reference","obtained_reference":"n","phase":"AnalysisSelection","reference":"x"}],"activation":1,"available":[1998,50],"batch":"E3","choice":["a",1],"committed_prefix":2,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"s","selection":{"binding":{"activation":1,"analysis_site":{"definition":"d","occurrence":"s","site":"d.s"},"analysis_visit":1,"binder":"d.s.b0","bound_at_prefix":2,"branch_position":0,"reference":"n","subject_origin":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"u","site":"d.u","visit":1},"subject_reference":"x"},"body":{"definition":"d","occurrence":"r","site":"d.r"},"kind":"branch","position":0},"site":"d.s","start":"Arm","start_context":null,"subject_header":{"alternative":0,"choice":"a","count":1,"kind":"case"},"subject_origin":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"u","site":"d.u","visit":1},"subject_prefix_before":1,"subject_reference":"x","subject_site":{"definition":"d","occurrence":"u","site":"d.u"},"transition":"analysis-select","visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1998,50],"batch":"E3","committed_pair":[3,0],"committed_prefix_after":3,"committed_prefix_before":2,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1997,50]},{"phase":"Stage","reference":"n"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"a","site":"d.a","visit":1},"phase":"Commit","publication":{"reference":"n"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"a","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"a","completed":[],"definition":"d","event":"divmod","occurrence":"r","position":1,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1997,50],"site":"d.a","source":{"activation":1,"analysis_site":{"definition":"d","occurrence":"s","site":"d.s"},"analysis_visit":1,"binder":"d.s.b0","bound_at_prefix":2,"branch_position":0,"reference":"n","subject_origin":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"u","site":"d.u","visit":1},"subject_reference":"x"},"start":"Arm","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"a","site":"d.a","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[1997,50],"batch":"E3","committed_pair":[4,0],"committed_prefix_after":4,"committed_prefix_before":3,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"literal","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[1996,50]},{"phase":"Stage","reference":"y"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"b","site":"d.b","visit":1},"phase":"Commit","publication":{"reference":"y"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"b","outstanding":[0,0],"pending_arguments":[],"pending_primitives":[{"activation":1,"child":"b","completed":[{"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"n","site":{"definition":"d","occurrence":"a","site":"d.a"}}],"definition":"d","event":"divmod","occurrence":"r","position":2,"site":"d.r"}],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[1996,50],"site":"d.b","source":{"literal":"y","reference":"y"},"start":"Arm","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"b","site":"d.b","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"attempted_debit":[104,8],"balances_before":[1996,50],"batch":"E3","committed_pair":[108,8],"committed_prefix_after":5,"committed_prefix_before":4,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"divmod","event_debit":[104,8],"fragments":[{"e4_price":{"K":4,"L":3,"R":10,"T":48,"a":6,"alpha":9,"b":3,"divisor_classification":{"classification":"positive","method":"validated-width","reference":"y"},"gamma":37,"p":5,"route":"divmod.funded"},"operand_headers":[{"access":"operand-header","contribution":6,"kind":"natural","phase":"Quote","position":1,"reference":"n","width":6},{"access":"operand-header","contribution":3,"kind":"natural","phase":"Quote","position":2,"reference":"y","width":3}],"phase":"Quote","requested":[104,null]},{"affordable":true,"phase":"WorkCheck"},{"pair":[104,0],"phase":"WorkHold","unreserved":[1892,50]},{"construction":8,"digit_ranges":[{"first":5,"last":0,"position":1,"reference":"n","sweep":"dividend"},{"first":0,"last":2,"position":2,"reference":"y","sweep":"divisor"}],"phase":"SizePass","widths":{"quotient":3,"remainder":2}},{"pair":[104,8],"phase":"FullHold","replaces":[104,0],"unreserved":[1892,42]},{"construction":8,"digit_ranges":[],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"111","natural":7,"reference":["formed",1],"role":"quotient","width":3},{"binary_digits":"11","natural":3,"reference":["formed",2],"role":"remainder","width":2}],"phase":"Stage","reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":3,"remainder":2}},{"debit":[104,8],"paid_event":{"activation":1,"commit_ordinal":5,"definition":"d","occurrence":"r","site":"d.r","visit":1},"phase":"Commit","publication":{"construction":8,"digit_ranges":[],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"111","natural":7,"reference":["formed",1],"role":"quotient","width":3},{"binary_digits":"11","natural":3,"reference":["formed",2],"role":"remainder","width":2}],"reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":3,"remainder":2}}}],"held_account":[],"holds_consumed":[[104,8]],"holds_reached":[[104,0],[104,8]],"holds_released":[],"initial":[2000,50],"kind":"private-event","latest_debit":[104,8],"observer":"ordinary","occurrence":"r","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","primitive":{"position_check":"unreached","result_source":{"kind":"formed-tuple","reference":["formed",3]},"route":"divmod.funded"},"request_prefix":[],"requested":[104,8],"settled":[1892,42],"site":"d.r","source":{"operands":[{"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"n","site":{"definition":"d","occurrence":"a","site":"d.a"}},{"paid_event":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"b","site":"d.b","visit":1},"position":2,"reference":"y","site":{"definition":"d","occurrence":"b","site":"d.b"}}]},"start":"Arm","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":5,"definition":"d","occurrence":"r","site":"d.r","visit":1}},"trail_prefix":[],"visit":1},{"batch":"E3","kind":"public-projection","observer":"ordinary","private_projection_accesses":[{"access":"construction-header","observer":"ordinary","phase":"Projection","reference":["formed",3]},{"access":"construction-slot","observer":"ordinary","obtained_reference":["formed",1],"phase":"Projection","position":1,"reference":["formed",3]},{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":["formed",1]},{"access":"construction-slot","observer":"ordinary","obtained_reference":["formed",2],"phase":"Projection","position":2,"reference":["formed",3]},{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":["formed",2]}],"projection":{"later_readable_state":{},"public_actions":[],"result":"⟨7,3⟩"},"start":"Arm"}]},
++{"name":"three open analyses","ends":"result","observer":"ordinary","sha256":"4807e25174f92cb39bf3369ce81880caa6e9efe4e13a8bec048a850c4a5e0cec","start":{"batch":"E4","start":"Three","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"x":3},"admissions":{"h":"x"},"offered":["h"],"builtin_pool":[],"grant":{"W":200,"C":20},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"c1","sites":{"c1":["case_of","c2","truth",[],"e1"],"c2":["case_of","c3","truth",[],"e2"],"c3":["case_of","s","truth",[],"e3"],"s":["local","d.p"],"e1":["literal","x"],"e2":["literal","x"],"e3":["literal","x"]}}}},"selection":["d","entry",1]},"context":{"admission":"A","admission_map":"M","admitted_input":"x","build":"B","choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"entry":"d","export":"b","grant":{"C":20,"W":200},"meaning_manifest":{"head_coverage":{},"possible_effects":[]},"offered":["h"],"program":"P","schedule":"no-external-interruption","scope":"serial-root","selection":["d","entry",1]},"records":[{"activation":null,"attempted_debit":[1,0],"balances_before":[200,20],"batch":"E4","committed_pair":[1,0],"committed_prefix_after":1,"committed_prefix_before":0,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"entry","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[199,20]},{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d","phase":"Stage"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1},"phase":"Commit","publication":{"activation":1,"bindings":[{"binder":"d.p","bound_by_commit":1,"reference":"x"}],"definition":"d"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[200,20],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"entry","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[199,20],"site":"d.entry","source":{"binder":"d.p","handle":"h","reference":"x"},"start":"Three","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":1,"definition":"d","occurrence":"entry","site":"d.entry","visit":1}},"trail_prefix":[],"visit":1},{"activation":1,"available":[199,20],"batch":"E4","choice":["truth",2],"committed_prefix":1,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"c1","site":"d.c1","start":"Three","start_context":null,"subject_prefix_before":1,"subject_site":{"definition":"d","occurrence":"c2","site":"d.c2"},"transition":"analysis-enter","visit":1},{"activation":1,"available":[199,20],"batch":"E4","choice":["truth",2],"committed_prefix":1,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"c2","site":"d.c2","start":"Three","start_context":null,"subject_prefix_before":1,"subject_site":{"definition":"d","occurrence":"c3","site":"d.c3"},"transition":"analysis-enter","visit":1},{"activation":1,"available":[199,20],"batch":"E4","choice":["truth",2],"committed_prefix":1,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"c3","site":"d.c3","start":"Three","start_context":null,"subject_prefix_before":1,"subject_site":{"definition":"d","occurrence":"s","site":"d.s"},"transition":"analysis-enter","visit":1},{"activation":1,"attempted_debit":[1,0],"balances_before":[199,20],"batch":"E4","committed_pair":[2,0],"committed_prefix_after":2,"committed_prefix_before":1,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"local","event_debit":[1,0],"fragments":[{"phase":"Quote","requested":[1,0]},{"affordable":true,"phase":"WorkCheck"},{"pair":[1,0],"phase":"FullHold","unreserved":[198,20]},{"phase":"Stage","reference":"x"},{"debit":[1,0],"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"s","site":"d.s","visit":1},"phase":"Commit","publication":{"reference":"x"}}],"held_account":[],"holds_consumed":[[1,0]],"holds_reached":[[1,0]],"holds_released":[],"initial":[200,20],"kind":"private-event","latest_debit":[1,0],"observer":"ordinary","occurrence":"s","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","request_prefix":[],"requested":[1,0],"settled":[198,20],"site":"d.s","source":{"binder":"d.p","bound_by_commit":1,"reference":"x"},"start":"Three","start_context":null,"terminal":{"commit":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"s","site":"d.s","visit":1}},"trail_prefix":[],"visit":1},{"accesses":[{"access":"subject-header","phase":"AnalysisSelection","reference":"x"}],"activation":1,"available":[198,20],"batch":"E4","choice":["truth",2],"committed_prefix":2,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"c3","selection":{"kind":"Q-CaseNone","reference":["builtin","none"]},"site":"d.c3","start":"Three","start_context":null,"subject_header":{"kind":"natural"},"subject_origin":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"s","site":"d.s","visit":1},"subject_prefix_before":1,"subject_reference":"x","subject_site":{"definition":"d","occurrence":"s","site":"d.s"},"transition":"analysis-select","visit":1},{"accesses":[{"access":"subject-header","phase":"AnalysisSelection","reference":["builtin","none"]}],"activation":1,"available":[198,20],"batch":"E4","choice":["truth",2],"committed_prefix":2,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"c2","selection":{"kind":"Q-CaseNone","reference":["builtin","none"]},"site":"d.c2","start":"Three","start_context":null,"subject_header":{"alternative":0,"choice":"option","count":2,"kind":"case"},"subject_origin":{"activation":1,"definition":"d","occurrence":"c3","origin":"Q-CaseNone","site":"d.c3","visit":1},"subject_prefix_before":1,"subject_reference":["builtin","none"],"subject_site":{"definition":"d","occurrence":"c3","site":"d.c3"},"transition":"analysis-select","visit":1},{"accesses":[{"access":"subject-header","phase":"AnalysisSelection","reference":["builtin","none"]}],"activation":1,"available":[198,20],"batch":"E4","choice":["truth",2],"committed_prefix":2,"definition":"d","kind":"private-structure","observer":"ordinary","occurrence":"c1","selection":{"kind":"Q-CaseNone","reference":["builtin","none"]},"site":"d.c1","start":"Three","start_context":null,"subject_header":{"alternative":0,"choice":"option","count":2,"kind":"case"},"subject_origin":{"activation":1,"definition":"d","occurrence":"c2","origin":"Q-CaseNone","site":"d.c2","visit":1},"subject_prefix_before":1,"subject_reference":["builtin","none"],"subject_site":{"definition":"d","occurrence":"c2","site":"d.c2"},"transition":"analysis-select","visit":1},{"batch":"E4","kind":"public-projection","observer":"ordinary","private_projection_accesses":[{"access":"construction-header","observer":"ordinary","phase":"Projection","reference":["builtin","none"]},{"access":"construction-slot","observer":"ordinary","obtained_reference":["builtin","empty-tuple"],"phase":"Projection","position":1,"reference":["builtin","none"]},{"access":"construction-header","observer":"ordinary","phase":"Projection","reference":["builtin","empty-tuple"]}],"projection":{"later_readable_state":{},"public_actions":[],"result":"option.0(⟨⟩)"},"start":"Three"}]}
+ ]
+diff --git a/compiler/m2/development/stream_compare_test.py b/compiler/m2/development/stream_compare_test.py
+index 6d2bdebc6d8b4cb6630f6c790701a82b198944de..cba50dff7c156634cf62b787fcc375530b296f79 100644
+--- a/compiler/m2/development/stream_compare_test.py
++++ b/compiler/m2/development/stream_compare_test.py
+@@ -4,8 +4,10 @@ python -B stream_compare_test.py
+ stream_compare_test.json has small starts and the evaluator's stream for each. The context of the start, which every event repeats, is kept once.
+ Each right stream is taken as it is, and each planted fault is refused with the reason that it has, although both sides show the same bytes.
+ Then whole comparisons run, with a small process in the place of the evaluator and a thread in the place of the launcher and the image."""
++import contextlib
+ import copy
+ from hashlib import sha256
++import io
+ import json
+ import os
+ from pathlib import Path
+@@ -14,6 +16,7 @@ import tempfile
+ import threading
+ import types
+ import unittest
++import unittest.mock
+ 
+ HERE = Path(__file__).resolve().parent
+ sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
+@@ -23,7 +26,7 @@ import compare
+ import stream_compare as S
+ 
+ sys.path.append(str(HERE.parents[1] / "m1/machine"))  # image.py, for a reader that is told to stop
+-for name, value in dict(stop_record=a1_compare.stop_record, envelopes=a1_compare.envelopes, subject_cut=a1_compare.subject_cut, DEPTH=a1_emit.DEPTH, E3_PROFILES=a1_emit.E3_PROFILES).items():
++for name, value in dict(stop_record=a1_compare.stop_record, envelopes=a1_compare.envelopes, subject_cut=a1_compare.subject_cut, DEPTH=a1_emit.DEPTH, E3_PROFILES=a1_emit.E3_PROFILES, LONG=a1_emit.LONG).items():
+     setattr(S, name, value)
+ 
+ 
+@@ -96,6 +99,31 @@ def faults():
+     yield "the report of another start", changed("a report", 0, ("start",), "x"), "a report", "record of another purchase"
+     yield "a report after an event", [k("after a commit")[0], for_case(KEPT["after a commit"], k("a report")[0])], "after a commit", "pre-entry in place of public-projection"
+     yield "nothing", [], "a report", "no end"
++    d = "45 divided by 6"
++    at = next(i for i, r in enumerate(KEPT[d].records) if r.get("event") == "divmod")
++    stage, commit = (next(j for j, f in enumerate(KEPT[d].records[at]["fragments"]) if f["phase"] == phase) for phase in ("Stage", "Commit"))
++    parts = ("fragments", commit, "publication", "natural_stages")
++    yield "one name for the three values", changed(d, at, ("fragments", commit, "publication", "reference"), ["formed", 1]), d, "a division for 8 gives the names"
++    yield "quotient and remainder with exchanged numbers", changed(d, at, parts, lambda two: [dict(two[0], reference=["formed", 2]), dict(two[1], reference=["formed", 1])]), d, "a division for 8 gives the names"
++    yield "the pair before its parts, in the Stage alone", changed(d, at, ("fragments", stage), lambda f: dict(f, reference=["formed", 1])), d, "a division for 8 gives the names"
++    yield "the remainder first", changed(d, at, parts, lambda two: [dict(two[1], reference=["formed", 1]), dict(two[0], reference=["formed", 2])]), d, "with other numbers than it paid for"
++    yield "a digit more than was paid", changed(d, at, (*parts, 0, "binary_digits"), "0111"), d, "with other numbers than it paid for"
++    yield "the slots exchanged", changed(d, at, ("fragments", commit, "publication", "slots"), lambda two: two[::-1]), d, "whose pair has the slots"
++    yield "no numbers", changed(d, at, parts, []), d, "a division for 8 gives the names"
++    yield "the same line after a formation more", changed(d, at, ("latest_debit", 1), 0), d, "number 3 after 0 formations"
++    yield "a division under E3", k(d), d, "formation 1 gives the names"
++    z = "7 divided by 0"
++    at = next(i for i, r in enumerate(KEPT[z].records) if r.get("event") == "divmod")
++    last = len(KEPT[z].records[at]["fragments"]) - 1
++    yield "a division by zero that counts three", changed(z, at, ("fragments", last, "publication", "reference"), ["formed", 3]), z, "a division for 3 gives the names"
++    yield "a division by zero that forms its zero", changed(z, at, ("fragments", last, "publication", "slots", 0), ["formed", 1]), z, "whose pair has the slots"
++    p = "45 times 6"
++    at = next(i for i, r in enumerate(KEPT[p].records) if r.get("event") == "mul")
++    yield "a product that counts three", changed(p, at, ("fragments", -1, "publication", "reference"), ["formed", 3]), p, "formation 1 gives the names"
++    yield "an analysis of E4 under a3a-pair", k("a division in an arm"), "a division in an arm", "unknown structure"
++
++
++UNDER = {"a division under E3": "a3b-pair", "an analysis of E4 under a3a-pair": "a3a-pair"}
+ 
+ 
+ class Pipe:
+@@ -121,8 +149,8 @@ class Launcher:
+             self.data = self.stream.read()
+             self.eof = True
+ 
+-    def __init__(self, out, code=0):
+-        self.out, self.code = out, code
++    def __init__(self, out, code=0, words=b""):
++        self.out, self.code, self.words = out, code, words
+ 
+     @staticmethod
+     def process_identity(process):
+@@ -142,20 +170,20 @@ class Launcher:
+         line = json.dumps(live, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+         bound = lambda data: dict(bytes=len(data), sha256=sha256(data).hexdigest())
+         return dict(status="ATTESTED", input_released=True, events=["verified-mapped-image"], process=process, loaded=dict(process=process), completed_process=process, offered_wire=bound(raw),
+-                    actual_child_stdin=dict(bound(raw), EOF=True, final=True), stdout=dict(out, final=True), stderr=dict(bytes=0, final=True), exit=code, terminal_exit=code,
++                    actual_child_stdin=dict(bound(raw), EOF=True, final=True), stdout=dict(out, final=True), stderr=dict(bytes=len(self.words), final=True), exit=code, terminal_exit=code,
+                     capture=dict(launched=True, drainer_ran=True, early_close=False, digests_ok=True, exited_before_deadline=True, killed=False, exit=code, eof_before_deadline=True, eof=True,
+                                  overflow=False, live_bytes=len(line), challenge="0" * 32),
+                     live=dict(bound(line), hex=line.hex(), error=None), environment=dict(LOOM_M2_CHALLENGE="0" * 32), worker_stopped=dict.fromkeys(("ready", "stdin", "stdout", "stderr"), True))
+ 
+ 
+-def verdict(case, left, right, exits=(0, 0)):
+-    """The receipt of one whole comparison: the evaluator prints `left`, the image `right`."""
++def verdict(case, left, right, exits=(0, 0), words=b""):
++    """The receipt of one whole comparison: the evaluator prints `left`, the image `right`, and `words` on its error stream."""
+     with tempfile.TemporaryDirectory() as folder:
+         root = Path(folder)
+         (root / "left").write_bytes(left)
+         code = "import sys\nsys.stdin.buffer.read()\nsys.stdout.buffer.write(open('left','rb').read())\nsys.stdout.flush()\nsys.exit(%d)" % exits[0]
+         plan = dict(subject=dict(sha256="5" * 64))
+-        return S.execute(Launcher(right, exits[1]), compare, plan, None, a1_emit.written(case.start), case.observer, root, [sys.executable, "-I", "-c", code], dict(os.environ), 30, 1 << 24, 1 << 22)
++        return S.execute(Launcher(right, exits[1], words), compare, plan, None, a1_emit.written(case.start), case.observer, root, [sys.executable, "-I", "-c", code], dict(os.environ), 30, 1 << 24, 1 << 22)
+ 
+ 
+ class StreamCompareTests(unittest.TestCase):
+@@ -199,9 +227,12 @@ class StreamCompareTests(unittest.TestCase):
+         seen = 0
+         for what, lines, name, reason in faults():
+             with self.subTest(what):
+-                self.assertIn(reason, str(said(KEPT[name], lines)))
++                case = KEPT[name]
++                start = copy.deepcopy(case.start)
++                start["context"]["descriptors"]["profile"] = UNDER.get(what, start["context"]["descriptors"]["profile"])
++                self.assertIn(reason, str(said(case, lines, start)))
+                 seen += 1
+-        self.assertEqual(seen, 27)
++        self.assertEqual(seen, 40)
+ 
+     def test_a_stop_after_a_commit_that_no_schedule_orders(self):
+         case = KEPT["after a commit"]
+@@ -228,7 +259,58 @@ class StreamCompareTests(unittest.TestCase):
+                     self.assertIsNone(S.guard_stop(before, line, stop.replace(b'"memory guard"', b'"memory gaurd"')))
+                     kinds.add(paid["event"])
+                 before = line if paid["kind"] == "private-event" else before
+-        self.assertEqual(kinds, {"call", "entry", "local"})
++        self.assertEqual(kinds, {"entry", "local", "literal", "call", "mul", "divmod"})
++
++    def test_what_follows_a_guard_inside_three_open_analyses(self):
++        """After the stop record come three cuts and then the projection. One with a stop leaves the run incomplete, one with a result is a mismatch."""
++        case = KEPT["three open analyses"]
++        at = next(i for i, r in enumerate(case.records) if r.get("occurrence") == "s" and r["kind"] == "private-event")
++        before = next(x for x, r in zip(reversed(case.lines[:at]), reversed(case.records[:at])) if r["kind"] == "private-event")
++        stop = a1_compare.stop_record(case.records[at], json.loads(before)["latest_debit"], "memory guard")
++        enters = [r for r in case.records[:at] if r.get("transition") == "analysis-enter"]
++        self.assertEqual(len(enters), 3)
++        cuts = [a1_emit.encode(a1_compare.subject_cut(r, json.loads(stop))) for r in reversed(enters)]
++        last = case.records[-1]
++        stopped = dict(last, projection=dict({k: v for k, v in last["projection"].items() if k != "result"}, stop=dict(cause="memory guard")), private_projection_accesses=[])
++        whole = b"".join(case.lines)
++        for end, due in ((stopped, "incomplete"), (last, "established mismatch")):
++            image = b"".join([*case.lines[:at], stop, *cuts, a1_emit.encode(end)])
++            self.assertEqual(verdict(case, whole, image, (0, 0))["conclusion"], due)
++
++    def test_a_stack_stop_needs_the_open_calls_of_the_image(self):
++        """The guard stops the call that is one too many, so a call with fewer activations before it is no stop of the guard."""
++        case = KEPT["after a ruled call"]
++        at = next(i for i, r in enumerate(case.records) if r.get("event") == "call")
++        before = next((x for x, r in zip(reversed(case.lines[:at]), reversed(case.records[:at])) if r["kind"] == "private-event"), None)
++        paid = {k: v for k, v in case.records[at].items()}
++        paid["terminal"] = {"commit": paid["terminal"]["commit"]}
++        stop = a1_compare.stop_record(paid, json.loads(before)["latest_debit"] if before else [0, 0], "stack guard")
++        with unittest.mock.patch.object(S, "DEPTH", paid["activation"]):
++            self.assertEqual(S.guard_stop(before, a1_emit.encode(paid), stop), "stack guard")
++        with unittest.mock.patch.object(S, "DEPTH", paid["activation"] + 1):
++            self.assertIsNone(S.guard_stop(before, a1_emit.encode(paid), stop))
++
++    def test_main_takes_the_depth_from_the_manifest(self):
++        """The static comparison has the manifest of the image. Everything after it is cut off here."""
++        class Reached(Exception):
++            pass
++
++        def blob(path, limit):
++            if path.name == "offer":
++                raise Reached(S.DEPTH)
++            return path.read_bytes()
++        with tempfile.TemporaryDirectory() as folder:
++            root = Path(folder)
++            (root / "static").write_text(json.dumps(dict(plan_sha256="p", status="MATCH", source_set=dict(stack=dict(D=1187)))), encoding="utf-8")
++            (root / "build").write_bytes(b"")
++            plan = dict(input_transport="M2-offer-1", a1=dict(plant=None), g2={}, build=dict(path=str(root / "build")))
++            launcher = types.SimpleNamespace(read_plan=lambda path, digest: plan, checked_file=lambda item: None, blob=blob, digest=lambda raw: "s", read_json=json.loads)
++            argv = ["stream_compare.py", "--plan", "plan", "--comparison", str(root / "static"), "--build", str(root / "build"), "--reference-build", "r", "--offer", "offer", "--out", str(root / "out"),
++                    "--plan-sha256", "p", "--comparison-sha256", "s", "--answer", "frozen", "--observer", "ordinary", "--seconds", "1", "--bytes", "1", "--record-bytes", "1"]
++            with unittest.mock.patch.object(S, "DEPTH", 64), unittest.mock.patch.object(S, "setup", lambda m2: (launcher, None)), unittest.mock.patch.object(sys, "argv", argv), \
++                    contextlib.redirect_stdout(io.StringIO()):
++                S.main()
++            self.assertEqual(json.loads((root / "out/receipt.json").read_text(encoding="utf-8"))["failure"], "Reached(1187)")
+ 
+     def test_whole_comparisons(self):
+         """Agreement needs a result and equal bytes. A difference is a mismatch only after the reference's own exit 0."""
+@@ -245,11 +327,11 @@ class StreamCompareTests(unittest.TestCase):
+                 self.assertEqual((got["conclusion"], got["first"]["not_counted"]), ("incomplete", ["the reference did not end by itself with exit 0"]))
+                 # Bytes are missing: a mismatch only if the side without them has ended normally.
+                 short = whole[:-9]
+-                self.assertEqual([verdict(case, whole, short, (0, code))["conclusion"] for code in (0, 3)], ["established mismatch", "incomplete"])
++                self.assertEqual([verdict(case, whole, short, (0, code))["conclusion"] for code in (0, 2, 3)], ["established mismatch", "incomplete", "incomplete"])
+ 
+     def test_a_fault_that_both_sides_share(self):
+         for what, lines, name, _ in faults():
+-            if what in ("a paid event with a stop of another cause", "a result after a failure", "a run that never stops"):
++            if what in ("a paid event with a stop of another cause", "a result after a failure", "a run that never stops", "the slots exchanged"):
+                 got = verdict(KEPT[name], b"".join(lines), b"".join(lines))
+                 self.assertEqual((got["conclusion"], "malformed" in got), ("incomplete", True), what)
+ 
+diff --git a/compiler/m2/integration/p2_e4_test.py b/compiler/m2/integration/p2_e4_test.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..7206496bbc216cfa18f8246fdf6568abcff55061
+--- /dev/null
++++ b/compiler/m2/integration/p2_e4_test.py
+@@ -0,0 +1,225 @@
++"""The gate on edition E4, profile a4-pair: a document of E3 whose program may have seven more operations.
++
++The record below is written by hand from SUBJECT-RECORD-E3.md, with the version P2-3 that a2_subject.py proposes. The documents
++are those of p2_receive_e3_test.py under the other profile."""
++
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import p2_gate
++from p2_gate import OnlyReports, Release, Withheld, release
++import p2_gate_test as G
++import p2_oracles
++import p2_receive
++import p2_receive_e3 as e3
++import p2_receive_e3_test as E3
++from p2_receive import Enter, OtherRoute, Report, Several
++from p2_resolve import Budget, Invalid, resolve
++import p2_runs as R
++import p2_runs_test as T
++from p2_verify import Match, Mismatch
++import p2_verify_test as V
++
++
++SEVEN = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
++HEAD = E3.HEAD.replace(b"a3b-pair", b"a4-pair")
++PROGRAM = (b'"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s","sites":{"s":["prim","divmod",["x","y"]],'
++           b'"x":["local","d.p"],"y":["literal","n"]}}}},')
++TREE = b"L3:A1:PA1:0L1:L4:A1:dL1:A1:pL2:A4:rootA1:0L3:L2:A1:sL3:A6:divmodA1:1A1:2L2:A1:xL3:A5:localA5:paramA1:0L2:A1:yL2:A7:literalA1:n"
++RECORD = (b"L10:A4:P2-3A%d:" % len(TREE) + TREE + b"L2:L2:A1:aA1:3L2:A1:bA1:1L1:L3:A1:0A1:2A1:nL1:L2:A1:nL2:A7:naturalA1:1"
++          b"A7:a4-pairA1:CL3:L2:A9:canonicalA2:K0L2:A4:hashA2:H0L2:A7:profileA7:a4-pairL2:A1:AA1:ML2:L2:A1:hA1:cL2:A1:gA1:n")
++UNDECLARED = E3.PROGRAM.replace(b'"s":["local","d.p"]', b'"s":["case","nn",0,"t"],"t":["local","d.p"]')
++
++
++def asked(head=HEAD, program=PROGRAM, rest=E3.REST, record=RECORD, row=None, built=None, **changes):
++    return G.asked_e3(head, program, rest, record, row=dict(dict(suite="E4-A4", profile="a4-pair"), **row or {}), built=dict(dict(profile="a4-pair"), **built or {}), **changes)
++
++
++def prim(op, *below, a=b"b", b=b"c"):
++    return E3.body(b'["prim","%s",["%s","%s"]]' % (op.encode(), a, b), *below)
++
++
++def judged(program, head=HEAD, profile="a4-pair"):
++    offer = e3.read(head + E3.REST + E3.TAIL)
++    found = resolve(head + program + E3.REST + b"}\n", profile, Budget(10_000, 100_000))
++    return e3.judge(offer, found.entry, found.definitions)
++
++
++class E4Tests(unittest.TestCase):
++    def held(self, part, detail, **changes):
++        answer = release(**asked(**changes))
++        self.assertIs(type(answer), Withheld, changes)
++        self.assertEqual((answer.part, type(answer.detail)), (part, detail), answer)
++        return answer
++
++    def test_a_right_launch(self):
++        given = asked()
++        answer = release(**given)
++        self.assertIs(type(answer), Release, answer)
++        self.assertIs(answer.frame, given["frame"])
++        self.assertEqual(answer.answer, Enter())
++        # A ground of the input alone. The program is compiled, so it has a record and a Match, and the image gives the report.
++        for old, new, kind in ((b'"offered":["h"]', b'"offered":["x"]', Report), (b'"grant":{"W":5,"C":0},"declarations":[["a",3]', b'"grant":{},"declarations":[["a",3]', Report)):
++            self.assertEqual(E3.REST.count(old), 1)
++            self.assertIs(type(release(**asked(rest=E3.REST.replace(old, new))).answer), kind)
++        two = E3.REST.replace(b'"offered":["h"]', b'"offered":["x"]').replace(b'"W":5,', b"")
++        self.assertEqual(release(**asked(rest=two)).answer, Several(2))
++
++    def test_a_wrong_record_is_no_match(self):
++        """What a build would say that lowered another program, or that took the edition for the one before."""
++        for what, old, new in (("another operation", b"A6:divmodA1:1A1:2", b"A6:divmulA1:1A1:2"), ("the operands exchanged", b"A6:divmodA1:1A1:2", b"A6:divmodA1:2A1:1"),
++                               ("one operand twice", b"A6:divmodA1:1A1:2", b"A6:divmodA1:1A1:1"), ("the version of E3", b"A4:P2-3", b"A4:P2-2"),
++                               ("the profile of E3", b"A7:a4-pairA1:C", b"A8:a3b-pairA1:C"), ("a declaration less", b"L2:L2:A1:aA1:3L2:A1:bA1:1", b"L1:L2:A1:aA1:3")):
++            with self.subTest(what):
++                self.assertEqual(RECORD.count(old), 1)
++                wrong = RECORD.replace(old, new)
++                answer = self.held("verifier", Mismatch, record=wrong, built=dict(export=G.sha(wrong), subject=G.sha(wrong)))
++                self.assertIn("record", answer.detail.failures)
++        self.held("verifier", Mismatch, wire=asked()["wire"].replace(b'"W":5', b'"W":6'))
++        self.held("receiver", OtherRoute, wire=G.frame())
++        self.held("build", type(None), built=dict(plant="A1"))
++
++    def test_another_profile_in_the_row_or_the_start(self):
++        # The row says E3 and the start E4, and the other way round. No record of either is then the right one.
++        self.assertIs(type(release(**asked(row=dict(profile="a3b-pair"), built=dict(profile="a3b-pair")))), Withheld)
++        self.assertIs(type(release(**G.asked_e3(row=dict(profile="a4-pair", suite="E4-A4"), built=dict(profile="a4-pair")))), Withheld)
++        # The seven words are none under E3, whatever the record says.
++        with self.assertRaises(Invalid):
++            resolve(E3.HEAD + PROGRAM + E3.REST + b"}\n", "a3b-pair", Budget(10_000, 100_000))
++
++    def test_the_first_gated_launch_allows_match_only(self):
++        """PROPOSED until the owner opens it: a program of E4 with a ground of its own is withheld, although E3 may report it."""
++        given = dict(program=UNDECLARED, row=dict(only_reports=True), built=dict(export=p2_gate.NO_RECORD))
++        self.assertIn("allows Match only", self.held("row", type(None), **given).reason)
++        # Each of the two signs is enough.
++        self.assertIn("allows Match only", self.held("row", type(None), program=UNDECLARED, built=dict(export=p2_gate.NO_RECORD)).reason)
++        self.assertIn("allows Match only", self.held("row", type(None), row=dict(only_reports=True)).reason)
++        self.assertIs(type(release(**G.asked_e3(program=UNDECLARED, row=dict(only_reports=True), built=dict(export=p2_gate.NO_RECORD)))), OnlyReports)
++
++    def test_each_operation_is_read_and_judged(self):
++        for op in SEVEN:
++            with self.subTest(op):
++                self.assertEqual(judged(prim(op, E3.P, E3.P)), Enter())
++                found = resolve(HEAD + prim(op, E3.P, b'["literal","n"]') + E3.REST + b"}\n", "a4-pair", Budget(10_000, 100_000))
++                self.assertEqual((found.version, found.definitions[0][3][0]), ("P2-3", ("a", (op, 1, 2))))
++                with self.assertRaises(Invalid):
++                    judged(prim(op, E3.P, E3.P), E3.HEAD, "a3b-pair")
++                self.assertEqual(judged(prim(op, E3.P, b=b"b")), e3.Unsupported(e3.SHARED))
++                # B14: an analysis may be no operand, on either side and at the end of a let.
++                for sides in ((b"b", b"c"), (b"c", b"b")):
++                    screened = prim(op, E3.P, b'["let","d","e"]', E3.P, b'["case_of","f","a",[[0,"g"]],"h"]', E3.P, b'["local","d.e.b0"]', E3.P, a=sides[0], b=sides[1])
++                    self.assertEqual(judged(screened).reason, "an analysis as an operand of a primitive: d.e")
++        for word in (b'"mod"', b'"natural_mul"', b"7", b'["mul"]', b"null"):
++            with self.assertRaises(Invalid):
++                judged(E3.body(b'["prim",%s,["b","c"]]' % word, E3.P, E3.P))
++
++    def test_what_no_image_can_do_is_withheld(self):
++        answer = self.held("image", e3.Unsupported, head=HEAD.replace(E3.PLAIN, E3.STOP))
++        self.assertEqual(answer.reason, "not supported yet: scheduled stop")
++
++    def test_the_names_of_e3_mean_the_same(self):
++        """Every hand-made tree of E3, read as E4: the same tree and a record that differs in the version and the profile only."""
++        seen = 0
++        for kind, versions, declarations, _, entry, definitions, tree, _, _ in p2_oracles.TREES:
++            if "P2-2" in versions:
++                old = V.small_start("P2-2", declarations, entry, definitions)
++                start = json.loads(json.dumps(old).replace('"a3b-pair"', '"a4-pair"'))
++                record = V.small_record("P2-2", declarations, tree).replace(b"A4:P2-2", b"A4:P2-3").replace(b"A8:a3b-pair", b"A7:a4-pair")
++                with self.subTest(kind):
++                    self.assertIs(type(V.call(V.project(V.offer_of(start, V.digest(record))), V.bought(start, record))), Match)
++                    self.assertEqual(resolve(V.wire(start), "a4-pair", Budget(9999, 9999)).definitions, resolve(V.wire(old), "a3b-pair", Budget(9999, 9999)).definitions)
++                seen += 1
++        self.assertEqual(seen, 21)
++
++    def test_the_reader_of_e2_knows_the_name(self):
++        self.assertEqual(p2_receive.read(G.frame().replace(b"a2-pair", b"a4-pair")), OtherRoute("a4-pair"))
++
++
++class TableTests(unittest.TestCase):
++    """The table of stored starts of E4 isn't there yet. Then every run is withheld by that name, and none is an exception."""
++
++    ROW = dict(T.ROWS_E3[0], suite="E4-A4", profile="a4-pair")
++    REFUSED = dict(next(row for row in T.ROWS if row["control"] == "bad-self-cycle" and row["build_mode"] == "production"), suite="E4-A4", profile="a4-pair", made_from="E2-A2A")
++
++    def order(self, row, **more):
++        plan = dict(a1=dict(mode="production", plant=more.pop("plant", None), profile=row["profile"]), g2={})
++        return R.order(plan, row, {}, more.pop("control", None), lambda key: T.stderr(row))
++
++    def ask(self, row, entry):
++        given = dict(wire=b"", start=b"", frame=b"", record=b"", manifest={}, approved="", image=b"")
++        return R.ask(entry, "own", row=row, **given)
++
++    def tree(self, raw):
++        """p2_runs as it stands in a tree with this table, or without one."""
++        folder = tempfile.TemporaryDirectory()
++        self.addCleanup(folder.cleanup)
++        here = Path(folder.name) / "m2/integration"
++        here.mkdir(parents=True)
++        if raw is not None:
++            at = Path(folder.name) / "m2/frozen/A1/addenda/E4-A4"
++            at.mkdir(parents=True)
++            (at / "CONTROLS.json").write_bytes(raw)
++        return patch.object(R, "__file__", str(here / "p2_runs.py"))
++
++    def test_the_kind(self):
++        self.assertEqual(R.family(self.ROW, "production"), "E4")
++        for other in (dict(profile="a3b-pair"), dict(suite="E3-A3B"), dict(suite="E4-A4B"), dict(suite=None), dict(build_mode="development")):
++            with self.assertRaisesRegex(ValueError, "no known kind"):
++                R.family(dict(self.ROW, **other), "production")
++        self.assertFalse(R.silent(dict(self.ROW, only_reports=True)))
++
++    def test_without_a_table_every_run_is_withheld(self):
++        with self.tree(None):
++            # A refusal, a plant and control 29a go around the gate in every edition. Without a table they don't.
++            for row, more in ((self.ROW, {}), (self.REFUSED, {}), (self.ROW, dict(plant="IX3")), (self.ROW, dict(control="29a")), (dict(self.ROW, emitted_offer={}), {})):
++                entry = self.order(row, **more)
++                self.assertEqual((entry["kind"], entry["decision"]), ("E4", "asked"))
++                self.assertIn("no table of stored starts E4-A4", entry["table"])
++        # The order was given in a tree with a table, and the gate is asked in one without.
++        with self.tree(None), patch.object(R, "read_gate", return_value=RAW):
++            entry = dict(gate=R.NAME, kind="E4", row=R.identity(self.ROW), decision="asked")
++            self.assertIsNone(self.ask(self.ROW, entry))
++        self.assertEqual((entry["decision"], entry["part"], entry["status"], entry["loaded"]), ("withheld", "row", "INCOMPLETE", True))
++        self.assertEqual(entry["reason"], "there is no table of stored starts E4-A4 in this tree")
++        run = T.receipt(self.ROW, "withheld", gate=dict(part=entry["part"], reason=entry["reason"]))
++        got = R.table([self.ROW], {0: (run, False)}, T.FILES, T.stderr)["E4"]
++        self.assertEqual((got["rows"], got["withheld"], got["withheld because"]), (1, 1, {"row": 1}))
++        with self.assertRaisesRegex(ValueError, "withheld run that passed"):
++            R.table([self.ROW], {0: (run, True)}, T.FILES, T.stderr)
++
++    def test_a_table_that_is_broken_or_has_not_this_row(self):
++        text = lambda value: json.dumps(value).encode()
++        short = {k: v for k, v in self.ROW.items() if k != "stream"}
++        for raw, why in ((b"", "can't be read"), (b"{}", "can't be read"), (b"[]", "can't be read"), (text(dict(rows=[])), "not in the table"), (text(dict(rows={})), "not in the table"),
++                         (text(dict(rows=[7])), "not in the table"), (text(dict(rows=[self.REFUSED])), "not in the table"), (text(dict(rows=[self.ROW, self.ROW])), "not in the table"),
++                         (text(dict(rows=[short])), "not in the table"), (text(dict(rows=[dict(self.ROW, source=dict(self.ROW["source"], sha256="0" * 64))])), "not in the table"),
++                         (text(dict(rows=[dict(self.ROW, only_reports=True)])), "not in the table")):
++            with self.tree(raw), self.subTest(raw[:60]):
++                self.assertIn(why, R.untabled(self.ROW))
++
++    def test_with_its_table_a_row_goes_as_one_of_e3(self):
++        with self.tree(json.dumps(dict(rows=[self.ROW, self.REFUSED])).encode()):
++            # A launch adds members to its row. That changes nothing.
++            entry = self.order(dict(self.ROW, account={}, cleanup="PASS"))
++            self.assertEqual((entry["decision"], "table" in entry), ("asked", False))
++            self.assertEqual(self.order(self.REFUSED)["reason"], R.REFUSAL)
++            with patch.object(R, "read_gate", return_value=RAW):
++                self.assertIsNone(self.ask(self.ROW, entry))
++            self.assertEqual((entry["part"], entry["reason"]), ("row", "other bytes than the row's source"))  # the gate itself has looked
++        run = T.receipt(self.ROW, "released")
++        got = R.table([self.ROW], {0: (run, True)}, T.FILES, T.stderr)["E4"]
++        self.assertEqual((got["gated and passed"], "only reports and passed" in got), (1, False))
++
++    def test_the_other_editions_need_no_table_here(self):
++        with self.tree(None):
++            for row in (T.ROWS[0], T.ROWS_E3[0]):
++                self.assertIsNone(R.untabled(row))
++
++
++RAW = R.read_gate()
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/compiler/m2/integration/p2_gate.py b/compiler/m2/integration/p2_gate.py
+index c9c9341d47cf25791e40d811f60bcab87a041914..a517b289ee24181281332c23145949feb94d1987 100644
+--- a/compiler/m2/integration/p2_gate.py
++++ b/compiler/m2/integration/p2_gate.py
+@@ -1,7 +1,8 @@
+-"""The one way from a wire of E2 or E3 to the bytes that may be sent. Every other answer than Match is withheld.
++"""The one way from a wire of E2, E3 or E4 to the bytes that may be sent. Every other answer than Match is withheld.
+ 
+ One kind of run has no Match: a program of E3 with a ground of its own. Nothing of it is compiled, so there is no record to
+-compare. Its answer is OnlyReports, a kind of its own. The row, the manifest and the judge here must all three say it.
++compare. Its answer is OnlyReports, a kind of its own. The row, the manifest and the judge here must all three say it. E4 is not there yet: its
++first gated launch allows Match only, so such a program of E4 is withheld.
+ 
+ The caller hands over what it has: bytes, the frozen row, the manifest and the bytes of the locked image. It hands over no
+ answer and no digest that it made itself. What each byte string must be comes from the row, which was frozen before the
+@@ -25,6 +26,7 @@ from p2_verify import Answer, BuildExport, ByteBinding, ExpectedPurchase, Limits
+ LIMITS = Limits(items=10_000_000, text_bytes=100_000_000, record_bytes=32_000_000, mismatch_bytes=64_000_000, start_bytes=16_000_000)
+ MODES = ("production", "development")
+ NO_RECORD = "none: the program has a ground, so its image only reports"
++ONLY_MATCH = ("a4-pair",)  # whose first gated launch is still to come
+ 
+ 
+ @dataclass(frozen=True)
+@@ -79,7 +81,7 @@ def _file(row, name, raw):
+ 
+ def _purchase(row, start, frame, record, manifest, approved, image):
+     _need(type(row) is dict and type(manifest) is dict, "row", "no row or no manifest")
+-    _need(type(row.get("profile")) is str and (row["profile"] in LACKS or row["profile"] in e3.PROFILES), "row", "no profile of E2 or E3")
++    _need(type(row.get("profile")) is str and (row["profile"] in LACKS or row["profile"] in e3.PROFILES), "row", "no profile of E2, E3 or E4")
+     texts = [row.get(name) for name in ("suite", "fixture_key", "variant", "observer", "build_mode")]
+     _need(all(type(text) is str and text for text in texts), "row", "no name of its own")
+     _need(row["build_mode"] in MODES, "row", "no mode of a build")
+@@ -89,6 +91,8 @@ def _purchase(row, start, frame, record, manifest, approved, image):
+     _need(built == [source.digest, row["profile"], row["build_mode"]], "build", "the manifest of another start, profile or mode")
+     _need("plant" in manifest and manifest["plant"] is None, "build", "the manifest of a planted image")
+     export = manifest.get("export")
++    _need(row["profile"] not in ONLY_MATCH or not row.get("only_reports") and export != NO_RECORD, "row",
++          "a program that its image only reports, and the first gated launch of this edition allows Match only")
+     if row.get("only_reports") is True and row["profile"] in e3.PROFILES:
+         _need(export == NO_RECORD, "build", "a record of a program that its image only reports")
+         return ExpectedPurchase(" ".join(texts), row["profile"], source, "frozen emitted_offer", row["observer"], offered, None)
+diff --git a/compiler/m2/integration/p2_gate_test.py b/compiler/m2/integration/p2_gate_test.py
+index c06308adac2d49ab5d8a650e76710d14ebe088c7..2a7a45988bc0895ef4afb6efc518ffe255185bbc 100644
+--- a/compiler/m2/integration/p2_gate_test.py
++++ b/compiler/m2/integration/p2_gate_test.py
+@@ -141,7 +141,7 @@ class P2GateTests(unittest.TestCase):
+             self.withheld("row", type(None), row={name: None})
+         # A size that disagrees with its digest was never frozen together with it.
+         self.withheld("row", type(None), row=dict(source=dict(asked()["row"]["source"], bytes=1)))
+-        for profile in ("a4-pair", "a1-add-pair", "unregistered"):
++        for profile in ("a5-pair", "a1-add-pair", "unregistered"):
+             self.withheld("row", type(None), row=dict(profile=profile))
+         # A profile of E3 for a start of E2: the manifest is another start's then.
+         self.withheld("build", type(None), row=dict(profile="a3a-pair"))
+diff --git a/compiler/m2/integration/p2_receive.py b/compiler/m2/integration/p2_receive.py
+index b085c6d8064a099af122b7e224890a3ef1547c47..41e8cd7691c016cb7de984a26eeee63cc853057c 100644
+--- a/compiler/m2/integration/p2_receive.py
++++ b/compiler/m2/integration/p2_receive.py
+@@ -20,7 +20,7 @@ FIXED = {"export": "b", "schedule": "no-external-interruption", "scope": "serial
+ # The forms without a row, for each profile of the edition. The other recognized forms have rows.
+ LACKS = {"a2-tuple-pair": {"add", "sub", "get", "length", "case"}, "a2-pair": {"case"}}
+ # Names that PROGRAM-INPUT gives to other routes. They are known, so they are no unknown-profile ground.
+-ELSEWHERE = {"b2-pair", "b3-pair", "b4-pair", "b8-pair", "b11-pair", "b13-pair", "a1-add-pair", "a3a-pair", "a3b-pair"}
++ELSEWHERE = {"b2-pair", "b3-pair", "b4-pair", "b8-pair", "b11-pair", "b13-pair", "a1-add-pair", "a3a-pair", "a3b-pair", "a4-pair"}
+ # An unknown name enables no form beyond those of PROGRAM-INPUT for every profile (E2-d 2).
+ ENABLED = {"add", "sub", "get", "length"}
+ CHOICES = {"option": 2, "order": 3, "truth": 2}
+diff --git a/compiler/m2/integration/p2_receive_e3.py b/compiler/m2/integration/p2_receive_e3.py
+index c6f13d18174a1f4d6002071342fc927a07c5d714..4000f2da22dc1e37f08d42a1fa926236249240e1 100644
+--- a/compiler/m2/integration/p2_receive_e3.py
++++ b/compiler/m2/integration/p2_receive_e3.py
+@@ -1,6 +1,7 @@
+-"""The independent receiver of edition E3: what do these exact bytes say, and what must the image answer?
++"""The independent receiver of editions E3 and E4: what do these exact bytes say, and what must the image answer?
+ 
+-Written from editions/E3/EDITION.md (E3-a, E3-d and the schedule of E3-e) and PROGRAM-INPUT.md. It imports nothing of the
++Written from editions/E3/EDITION.md (E3-a, E3-d and the schedule of E3-e) and PROGRAM-INPUT.md. A document of E4 is one of E3, and its program
++has seven more operations. None of them adds a ground: a wrong operand is an answer of the run. It imports nothing of the
+ emitter, the image or the reference. The text, the frame and the kinds of answers are those of p2_receive, which keeps
+ edition E2 to itself. read() takes the frame alone. judge() also takes the program that p2_resolve found in the bought start.
+ """
+@@ -15,7 +16,8 @@ from p2_receive import (
+ from p2_verify import Answer, SubjectData, ValidatedOffer
+ 
+ 
+-PROFILES = ("a3a-pair", "a3b-pair")
++PROFILES = ("a3a-pair", "a3b-pair", "a4-pair")
++BINARY = ("add", "sub", "compare", "mul", "divmod", "shl", "shr", "and", "or", "xor")  # the last seven in E4 alone, which p2_resolve sees to
+ BUILT_IN = {"option": "2", "order": "3", "truth": "2"}
+ MARKS = frozenset(".(),\u27e8\u27e9")  # of the printed form of a value; no declared choice has one in its name
+ AFTER = ("before-quote", "hold", "commit")
+@@ -492,7 +494,7 @@ def _screened(definitions, entry):
+             if node[0] == "call" and node[1] not in met:
+                 met.add(node[1])
+                 waiting.append(node[1])
+-            if node[0] in ("add", "sub", "compare", "get", "length"):
++            if node[0] in (*BINARY, "get", "length"):
+                 for operand in node[1:]:
+                     while sites[operand][1][0] == "let":
+                         operand = sites[operand][1][2]
+@@ -509,7 +511,7 @@ def _waits(offer, definitions, pool, reached):
+     if any(form == "rules" for _, _, (form, _), _ in definitions):
+         return RULES
+     nodes = [node for _, _, _, sites in definitions for _, node in sites]
+-    if any(node[0] in ("add", "sub", "compare") and node[1] == node[2] for node in nodes):
++    if any(node[0] in BINARY and node[1] == node[2] for node in nodes):
+         return SHARED
+     # The image keeps a number of the pool in a word whose largest value means "more", and a written one in a whole word.
+     if (any(node[0] == "case" and _less(WORD, node[2]) for node in nodes)
+diff --git a/compiler/m2/integration/p2_receive_e3_test.py b/compiler/m2/integration/p2_receive_e3_test.py
+index ce3905fd59bfedba2b69fc75978095b57bd7178a..159b13f3cc236f644e8c31910d5d7b417f160649 100644
+--- a/compiler/m2/integration/p2_receive_e3_test.py
++++ b/compiler/m2/integration/p2_receive_e3_test.py
+@@ -67,6 +67,8 @@ DEMANDS = (
+     ("a width in quotes", b'["natural",3,"011"]', b'["natural","3","011"]', "a natural entry", "/pool/b"),
+     ("a natural without a width", b'["natural",3,"011"]', b'["natural","011"]', "a natural entry", "/pool/b"),
+     ("one natural in two spellings", b'"n":1', b'"n":6', "two entries with one value", "/pool/b"),
++    ("ten in two spellings", b'"n":1,"b":["natural",3,"011"]', b'"n":10,"b":["natural",4,"0101"]', "two entries with one value", "/pool/b"),
++    ("one in two spellings", b'"n":1,"b":["natural",3,"011"]', b'"n":1,"b":["natural",1,"1"]', "two entries with one value", "/pool/b"),
+     ("zero in two spellings", b'"n":1', b'"n":0', "two entries with one value", "/pool/z"),
+     ("a case without a payload", b'["case","a",3,2,"t"]', b'["case","a",3,2]', "a case entry", "/pool/c"),
+     ("a case with a number in quotes", b'["case","a",3,2,"t"]', b'["case","a",3,"2","t"]', "a case entry", "/pool/c"),
+@@ -151,7 +153,7 @@ class ReceiveE3Tests(unittest.TestCase):
+                 self.assertIs(type(E.read(GOOD.replace(old, new))), E.Offer)
+ 
+     def test_another_edition(self):
+-        for profile in (b"a2-pair", b"b3-pair", b"a4-pair"):
++        for profile in (b"a2-pair", b"b3-pair", b"a5-pair"):
+             self.assertEqual(E.read(GOOD.replace(b"a3b-pair", profile)), OtherRoute(profile.decode()))
+         with self.assertRaises(TypeError):
+             E.read(GOOD.decode())
+diff --git a/compiler/m2/integration/p2_resolve.py b/compiler/m2/integration/p2_resolve.py
+index dc3400c59fc224a55c03994cc10d91c508031f44..1a19b16dedd0e6ce6c4e88f5ae19b42a63f42789 100644
+--- a/compiler/m2/integration/p2_resolve.py
++++ b/compiler/m2/integration/p2_resolve.py
+@@ -1,8 +1,8 @@
+ """The verifier's own reading of an original start: which site, definition or binder each written name means.
+ 
+ It reads the start's bytes and nothing that a compiler or a build made, and imports only the standard library. It serves
+-P2-1 (SUBJECT-RECORD.md of SPEC-P2 R3, edition E2) and P2-2 (SUBJECT-RECORD-E3.md, edition E3). A start that it cannot
+-read in one way is Invalid. It looks for no other document error: the receiver has done that. Work is bounded by a Budget.
++P2-1 (SUBJECT-RECORD.md of SPEC-P2 R3, edition E2), P2-2 (SUBJECT-RECORD-E3.md, edition E3) and P2-3, which PROPOSED is P2-2
++with the seven more operations of a prim that edition E4 has. A start that it cannot read in one way is Invalid. It looks for no other document error: the receiver has done that. Work is bounded by a Budget.
+ """
+ 
+ import json
+@@ -94,8 +94,10 @@ def fields(value, *names):
+     return [index[name] for name in names]
+ 
+ 
+-# The edition of a purchase: its version, and whether it writes the forms of E3.
+-VERSIONS = {"a2-tuple-pair": "P2-1", "a2-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2"}
++# The edition of a purchase: its version. Each version after the first writes the forms of E3, and has its own operations of a prim.
++VERSIONS = {"a2-tuple-pair": "P2-1", "a2-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2", "a4-pair": "P2-3"}
++PRIMS = {"P2-2": ("add", "sub", "compare")}
++PRIMS["P2-3"] = (*PRIMS["P2-2"], "mul", "divmod", "shl", "shr", "and", "or", "xor")
+ 
+ 
+ class _Definition:
+@@ -125,8 +127,8 @@ class _Definition:
+ class _Reader:
+     """The rows of one program. It is resolved once, and each site is reached by one way."""
+ 
+-    def __init__(self, definitions, budget, new):
+-        self.budget, self.new = budget, new
++    def __init__(self, definitions, budget, new, prims=()):
++        self.budget, self.new, self.prims = budget, new, prims
+         self.definitions = [_Definition(name, value, budget, new) for name, value in budget.sequence(definitions, kind=Members)]
+         self.targets = {d.name: position for position, d in enumerate(self.definitions)}
+ 
+@@ -188,7 +190,7 @@ class _Reader:
+             require(len(rest) == (1 if word == "length" else 2))
+             return (word, *map(d.site, rest)), rest
+         if word == "prim" and self.new:
+-            require(len(rest) == 2 and rest[0] in ("add", "sub", "compare"))
++            require(len(rest) == 2 and type(rest[0]) is str and rest[0] in self.prims)
+             sides = self.budget.sequence(rest[1], 2, kind=list)
+             # Both sides may name one site. It is one subtree, in one scope.
+             return (rest[0], *map(d.site, sides)), sides[:1] if sides[0] == sides[1] else sides
+@@ -282,7 +284,7 @@ def resolve(raw, profile, budget):
+     require(type(context) is Members and type(dict(context).get("descriptors")) is Members)
+     require(dict(dict(context)["descriptors"]).get("profile") == profile)
+     entry, definitions = fields(index["program"], "entry", "definitions")
+-    reader = _Reader(definitions, budget, version == "P2-2")
++    reader = _Reader(definitions, budget, version in PRIMS, PRIMS.get(version, ()))
+     require(type(entry) is str and entry in reader.targets)
+     position = reader.targets[entry]
+     require(len(reader.definitions[position].parameters) == 1 and not reader.definitions[position].ruled)
+diff --git a/compiler/m2/integration/p2_runs.py b/compiler/m2/integration/p2_runs.py
+index cee55c2c87e8b1ac8502df2118f2ce1ef5ddba89..13b36e074ddc2fe4420d0f679cac128c1c35b265 100644
+--- a/compiler/m2/integration/p2_runs.py
++++ b/compiler/m2/integration/p2_runs.py
+@@ -23,6 +23,10 @@ E2_SUITES = ("E2-A2A", "E2-A2B")
+ E2_PROFILES = ("a2-pair", "a2-tuple-pair")
+ # Each table of E3 has one profile, and no row with another one.
+ E3_SUITES = {"E3-A3A": "a3a-pair", "E3-A3B": "a3b-pair", "E3-A3A-LONG": "a3a-pair", "E3-A3B-LONG": "a3b-pair"}
++# PROPOSED: the names of the tables of E4. While such a table is not in the tree, or has not this row, no run of it gets its input. This holds
++# for a long row too, although stream_compare.py takes its row from the place that the plan names.
++E4_SUITES = {"E4-A4": "a4-pair", "E4-A4-LONG": "a4-pair"}
++LATER_SUITES = {**E3_SUITES, **E4_SUITES}
+ # Frozen rows of E2 whose start has another profile. The receiver has no way for them.
+ OUTSIDE = {"TI07": "b2-pair", "gate-b4": "b4-pair", "gate-b8": "b8-pair", "grounds-5": "unregistered", "grounds-5b": "unregistered"}
+ PLANT, C29A, NO_OFFER = "a planted image", "control 29a", "a row without a frozen offer"
+@@ -50,23 +54,43 @@ def identity(row):
+ 
+ 
+ def family(row, mode):
+-    """A-1, E2 or E3. A run that is none of them stops: a new edition must be entered here first."""
++    """A-1, E2, E3 or E4. A run that is none of them stops: a new edition must be entered here first."""
+     _need(mode in MODES, "a run of no known kind: build mode")
+     suite, profile = row.get("suite"), row.get("profile")
+     if suite in E2_SUITES:
+         _need(profile in E2_PROFILES or profile is not None and OUTSIDE.get(row.get("control")) == profile, "a run of no known kind: profile of E2")
+         _need(row.get("build_mode") == mode, "a run of no known kind: mode of another row")
+         return "E2"
+-    if suite in E3_SUITES:
+-        _need(profile == E3_SUITES[suite], "a run of no known kind: profile of E3")
++    if suite in LATER_SUITES:
++        edition = "E4" if suite in E4_SUITES else "E3"
++        _need(profile == LATER_SUITES[suite], "a run of no known kind: profile of " + edition)
+         _need(row.get("build_mode") == mode, "a run of no known kind: mode of another row")
+-        return "E3"
++        return edition
+     _need(profile in A1_PROFILES, "a run of no known kind: profile")
+     return "A-1"
+ 
+ 
++def untabled(row):
++    """Why no table of stored starts stands behind this row of E4, or None. A row says itself what a right run of it is. So one that somebody
++    wrote for a run, and that nobody froze before the build, must not release anything."""
++    if row["suite"] not in E4_SUITES:
++        return None
++    try:
++        rows = json.loads((Path(__file__).resolve().parents[1] / "frozen/A1/addenda" / row["suite"] / "CONTROLS.json").read_bytes())["rows"]
++    except FileNotFoundError:
++        return "there is no table of stored starts " + row["suite"] + " in this tree"
++    except (OSError, ValueError, KeyError, TypeError) as error:
++        return "the table of stored starts " + row["suite"] + " can't be read: " + type(error).__name__
++    # What a launch adds to its row is not in the table, so each member that the table has must be the same here.
++    same = [kept for kept in rows if type(kept) is dict and all(kept.get(name) == row.get(name) for name in IDENTITY)] if type(rows) is list else []
++    if len(same) != 1 or not all(name in same[0] for name in ("source", "emitted_offer", "stream", "profile", "exit", "reference_stderr")) \
++            or any(row.get(name) != value for name, value in same[0].items()):
++        return "this row is not in the table of stored starts " + row["suite"]
++    return None
++
++
+ def exception(row, stderr, plant=None, control=None):
+-    """The reason from the closed list why this run of E2 or E3 goes without the gate, or None. stderr: the row's frozen file."""
++    """The reason from the closed list why this run of E2, E3 or E4 goes without the gate, or None. stderr: the row's frozen file."""
+     if plant is not None:
+         return PLANT
+     if control is not None:
+@@ -74,7 +98,7 @@ def exception(row, stderr, plant=None, control=None):
+         return C29A
+     if "sha256" not in row["emitted_offer"]:
+         return NO_OFFER
+-    if row["suite"] not in E3_SUITES and row["profile"] not in E2_PROFILES:
++    if row["suite"] not in LATER_SUITES and row["profile"] not in E2_PROFILES:
+         # family() has tied the control to the profile. grounds-5 has no offer, so it does not get here.
+         return UNKNOWN if row["profile"] == "unregistered" else row["control"]
+     _need(_same(stderr, row["reference_stderr"]), "other bytes than the row's reference_stderr")
+@@ -114,10 +138,13 @@ def order(plan, row, manifest, control, load):
+         return None
+     if not (named or EXPORT_REQUIRED or "export" in manifest):
+         return None
++    start = dict(gate=NAME, kind=kind, row=identity(row))
++    lost = untabled(row)
++    if lost:
++        return dict(start, decision="asked", table=lost)  # and `ask` withholds it, also if the row would have an exception
+     # The plant of an A1 plan is its control too.
+     plant = plan["a1"]["plant"]
+     reason = exception(row, load("reference_stderr"), plant, None if control == plant else control)
+-    start = dict(gate=NAME, kind=kind, row=identity(row))
+     return dict(start, decision="asked") if reason is None else dict(start, decision="excepted", reason=reason)
+ 
+ 
+@@ -186,6 +213,10 @@ def ask(entry, own, *, wire, row, start, frame, record, manifest, approved, imag
+         entry["files"].update({name + ".py": None if data is None else sha256(data).hexdigest() for name, data in raw.items()})
+         gate = load_gate(raw)
+         entry["loaded"] = True
++        lost = untabled(row)
++        if lost:
++            entry.update(part="row", reason=lost, status="INCOMPLETE")
++            return None
+         answer = gate.release(row=row, manifest=manifest, approved=approved, image=image, **given)
+         if type(answer) is gate.Withheld:
+             entry.update(part=answer.part, reason=answer.reason, detail=shown(answer.detail))
+@@ -253,7 +284,7 @@ PARTS = ("gated and passed", "gated and failed", "only reports and passed", "onl
+ 
+ 
+ def _entry(row, receipt, passed, files, stderr):
+-    """The part of the table for one run of a row of E2 or E3, and the reason. None: a run from before the gate.
++    """The part of the table for one run of a row of E2, E3 or E4, and the reason. None: a run from before the gate.
+     An entry that doesn't hold is no failed run and no passed one: nothing is counted with it."""
+     entry = receipt.get("gate")
+     if entry is None:
+diff --git a/compiler/m2/integration/p2_verify.py b/compiler/m2/integration/p2_verify.py
+index dab481c2198d0742b20b09839b961fc0e946474d..babcbafab448120151873f3aabe7c7697f9fd22c 100644
+--- a/compiler/m2/integration/p2_verify.py
++++ b/compiler/m2/integration/p2_verify.py
+@@ -1,7 +1,7 @@
+ """Separate pre-entry comparison of the build's subject record, over validated receiver data.
+ 
+ The build supplies its record bytes and nothing else. The purchase binds the original start, whose program this module's
+-sibling p2_resolve resolves, and the profile, which selects P2-1 or P2-2. All else comes from the received offer. The
++sibling p2_resolve resolves, and the profile, which selects P2-1, P2-2 or P2-3. All else comes from the received offer. The
+ caller binds one receiver result to the exact captured frame. This module has no receiver, issuer, output, or launcher.
+ Only Match is eligible for a subsequent entry gate.
+ """
+@@ -9,7 +9,7 @@ Only Match is eligible for a subsequent entry gate.
+ from dataclasses import dataclass, field
+ from hashlib import sha256
+ 
+-from p2_resolve import Budget, Capped as _Capped, Invalid as _Invalid, keeps, require as _require, resolve
++from p2_resolve import PRIMS as LATER, Budget, Capped as _Capped, Invalid as _Invalid, keeps, require as _require, resolve
+ 
+ 
+ FRAME_BYTES = 8_000_000
+@@ -179,11 +179,11 @@ def _catalogue_table(catalogue, mapping, occurrences, budget, version):
+             _require(len(value) == 2)
+             _decimal(payload, budget)
+         elif tag == "binary":
+-            _require(version == "P2-2" and len(value) == 2)
++            _require(version in LATER and len(value) == 2)
+             bits = budget.text(payload)
+             _require(bits != "" and not bits.strip("01") and (len(bits) == 1 or bits[-1] == "1"))
+         else:
+-            _require(version == "P2-2" and tag == "case" and len(value) == 5)
++            _require(version in LATER and tag == "case" and len(value) == 5)
+             budget.text(payload)
+             _decimal(value[2], budget)
+             _decimal(value[3], budget)
+@@ -313,12 +313,12 @@ def _subject(data, resolution, budget, limit):
+     _pairs(data.mapping, budget, budget.text)
+     _declarations(data.declarations, budget)
+     # P2-1 has no place for declarations, so none may be passed over in silence.
+-    _require(resolution.version == "P2-2" or not data.declarations)
++    _require(resolution.version in LATER or not data.declarations)
+     table = _catalogue_table(data.catalogue, data.mapping, resolution.occurrences, budget, resolution.version)
+     tree = (data.program, resolution.entry, resolution.definitions)
+     return (
+         resolution.version, _EncodedAtom(tree, _measure(tree, limit)),
+-        *((data.declarations,) if resolution.version == "P2-2" else ()),
++        *((data.declarations,) if resolution.version in LATER else ()),
+         resolution.occurrences, table, data.profile, data.build,
+         data.descriptors, data.admission, data.mapping,
+     )
+diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
+index 8d93cb12684ae26d0fa43e3aef2ba692f3caed2a..7a94c6b9a6236f54de24071dfc45c753ff35b430 100644
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -481,7 +481,7 @@ def later(row):
+ # A row whose stream is too long for a file. It names the stream by digest, bytes and records, and the holds at its end. A plan names
+ # it with this answer, and only development/stream_compare.py can pass it. development/long_rows.py makes such a table.
+ LONG="long-row-1"
+-LONG_SUITES={"E3-A3A-LONG":"a3a-pair","E3-A3B-LONG":"a3b-pair"}
++LONG_SUITES={"E3-A3A-LONG":"a3a-pair","E3-A3B-LONG":"a3b-pair","E4-A4-LONG":"a4-pair"}
+ 
+ 
+ def arm(row):

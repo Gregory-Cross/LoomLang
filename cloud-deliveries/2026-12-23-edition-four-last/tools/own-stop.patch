@@ -1,0 +1,68 @@
+diff --git a/compiler/m2/editions/E4/tests/run.py b/compiler/m2/editions/E4/tests/run.py
+index d8656ad..9a52ca2 100644
+--- a/compiler/m2/editions/E4/tests/run.py
++++ b/compiler/m2/editions/E4/tests/run.py
+@@ -103,18 +103,21 @@ def stopped(due, latest, cause):
+ def own_stop(want, got):
+     """the cause, if a compiled program tells in the record that it had no room for one more call or line (E4-e). The lines before are right, and after the stop come
+     only the cuts of open analyses and a projection with the same cause. The line of the stop may be cut off, and what follows it may be missing"""
+-    a, b = want.split(b"\n"), got.split(b"\n"); tail = b.pop()
++    a, b = want.split(b"\n"), got.split(b"\n")
+     try:
+-        i = next(i for i, x in enumerate([*b, tail]) if x != a[i]); due = json.loads(a[i]); latest = next((x["latest_debit"] for x in map(json.loads, reversed(a[:i])) if x["kind"] == "private-event"), [0, 0])
++        i = next(i for i, x in enumerate(b) if x != a[i]); due = json.loads(a[i]); before = [json.loads(x) for x in a[:i]]; latest = next((x["latest_debit"] for x in reversed(before) if x["kind"] == "private-event"), [0, 0]); opened = []
++        for x in before:
++            if x.get("transition") == "analysis-enter": opened.append(x)
++            elif x.get("transition") == "analysis-select": opened.pop()
+         for cause in ("stack guard", "memory guard") if due["event"] == "call" else ("memory guard",):
+-            stop = stopped(due, latest, cause); line = dump(stop).encode(); told = f"{cause} at {stop['site']}, visit {stop['visit']}"
+-            if i == len(b) and line.startswith(tail): return told + ", cut off"
+-            if i == len(b) or b[i] != line: continue
+-            rest = [json.loads(x) for x in b[i + 1:]]
+-            if rest and rest[-1]["kind"] == "public-projection" and rest.pop()["projection"].get("stop") != {"cause": cause}: return None
+-            return None if any(x.get("transition") != "analysis-subject-cut" or x["stop"] != stop["terminal"]["stop"] for x in rest) else told
+-        return None
+-    except (StopIteration, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError): return None
++            stop = stopped(due, latest, cause); at = stop["terminal"]["stop"]
++            after = [dict(x, transition="analysis-subject-cut", available=stop["settled"], committed_prefix=stop["committed_prefix_after"], stop=at) for x in reversed(opened)]
++            shown = dict(later_readable_state={}, public_actions=[], stop=dict(cause=cause)); chosen = next((x for x in before if x["kind"] == "private-event" and [x["definition"], x["occurrence"], x["visit"]] == due["start_context"]["selection"]), None)
++            if due["observer"] == "linked-exact": shown.update(available=(chosen or stop)["settled"], selected_debit=chosen["event_debit"] if chosen else [0, 0])
++            after.append(dict({k: due[k] for k in ("batch", "observer", "start")}, kind="public-projection", private_projection_accesses=[], projection=shown))
++            if "".join(dump(x) + "\n" for x in [stop, *after]).encode().startswith(b"\n".join(b[i:])): return f"{cause} at {stop['site']}, visit {stop['visit']}" + (", cut off" if len(b) == i + 1 else "")
++    except (StopIteration, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError): pass
++    return None
+ 
+ def where(a, b, path=""):
+     """the first places at which two values differ, as paths"""
+diff --git a/compiler/m2/editions/E4/tests/run_test.py b/compiler/m2/editions/E4/tests/run_test.py
+index 1acb9ef..1086bcf 100644
+--- a/compiler/m2/editions/E4/tests/run_test.py
++++ b/compiler/m2/editions/E4/tests/run_test.py
+@@ -17,14 +17,17 @@ elif code == 0:
+     if how == "silent": code, out = 2, b""
+     if how.startswith("own stop"):       # the last paid event has no room for its line
+         lines = [json.loads(l) for l in out.splitlines()]; k = max(i for i, l in enumerate(lines) if l["kind"] == "private-event" and l["debit_attempted"]); cause = "stack guard" if "stack" in how else "memory guard"
+-        sys.path.insert(0, w["here"]); sys.dont_write_bytecode = True; import run; p = lines[-1]; p["projection"] = dict(stop=dict(cause=cause))
++        sys.path.insert(0, w["here"]); sys.dont_write_bytecode = True; import run; p = lines[-1]; p["projection"].pop("result", None); p["projection"]["stop"] = dict(cause=cause); p["private_projection_accesses"] = []
+         e = lines[k] = run.stopped(lines[k], next((l["latest_debit"] for l in reversed(lines[:k]) if l["kind"] == "private-event"), [0, 0]), cause)
++        if "available" in p["projection"] and not any([l.get(x) for x in ("definition", "occurrence", "visit")] == d["selection"] for l in lines[:k]): p["projection"].update(available=e["settled"], selected_debit=[0, 0])
++        if "another batch" in how: p["batch"] = "x"
+         if "wrong site" in how: e["site"] = "d.none"
+         if "wrong balance" in how: e["settled"] = [0, 0]
+         if "a result" in how: p["projection"] = dict(result=0)
+         if "wrong line" in how: lines[0]["batch"] = "x"
+         code, out = 3, "".join(json.dumps(l, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n" for l in [*lines[:k + 1], p]).encode()
+         if "exit 0" in how: code, out = 0, b"".join(out.splitlines(True)[:-1])
++        if "bytes after it" in how: out += b"?"
+         if "cut" in how: out = b"".join(out.splitlines(True)[:-1])[:-99] + (b"?" if "other bytes" in how else b"")
+     if how == "limit": code, out = 3, b"".join(out.splitlines(True)[:1])
+     if how == "limit, wrong line": code, out = 3, b"".join(out.splitlines(True)[:1]).replace(b'"W":', b'"W":1', 1)
+@@ -84,7 +87,7 @@ def main():
+         some["here"] = HERE
+         json.dump(some, open(os.path.join(t, "some.json"), "w")); open(os.path.join(t, "stand_in.py"), "w").write(STAND_IN)
+         for how, m, d, i in (("right", 8, 0, 0), ("other words", 8, 0, 0), ("admits", 6, 2, 0), ("speaks", 6, 2, 0), ("refuses", 2, 6, 0), ("silent", 0, 0, 8), ("limit", 2, 0, 6),
+-                ("own stop", 2, 0, 6), ("own stop, stack, at no call", 2, 6, 0), ("own stop, wrong site", 2, 6, 0), ("own stop, wrong balance", 2, 6, 0), ("own stop, exit 0, nothing after it", 2, 0, 6), ("own stop, cut in its line", 2, 0, 6), ("own stop, cut, other bytes", 2, 6, 0), ("own stop, then a result", 2, 6, 0), ("own stop, after a wrong line", 2, 6, 0),
++                ("own stop", 2, 0, 6), ("own stop, stack, at no call", 2, 6, 0), ("own stop, wrong site", 2, 6, 0), ("own stop, wrong balance", 2, 6, 0), ("own stop, exit 0, nothing after it", 2, 0, 6), ("own stop, cut in its line", 2, 0, 6), ("own stop, cut, other bytes", 2, 6, 0), ("own stop, then a result", 2, 6, 0), ("own stop, after a wrong line", 2, 6, 0), ("own stop, a projection of another batch", 2, 6, 0), ("own stop, bytes after it", 2, 6, 0),
+                 ("limit, wrong line", 2, 6, 0), ("limit, cut line", 2, 0, 6), ("limit, cut line of other bytes", 2, 6, 0), ("limit where a refusal is due", 6, 0, 2), ("a line, then a limit, where a refusal is due", 6, 2, 0),
+                 ("limit 0", 2, 6, 0), ("one digit", 2, 6, 0), ("spaces", 2, 6, 0), ("no line feed", 2, 6, 0)):
+             q = lambda s: '"' + s.replace("\\", "/") + '"'
