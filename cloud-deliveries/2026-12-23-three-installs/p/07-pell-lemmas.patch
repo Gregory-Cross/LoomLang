@@ -1,0 +1,80 @@
+From 8748c2e53ffa4b738d36b0e650141988833fefa1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 03:14:06 +0000
+Subject: [PATCH 1/6] Let other files use seven lemmas on Pell's equation
+
+LoomE3/Programs/Pell.lean: two definitions and five theorems are no longer
+private. No statement and no proof changes.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0152VVeSpuiJaR3vNLXyoFrD
+---
+ reference/lean/E3/LoomE3/Programs/Pell.lean | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/reference/lean/E3/LoomE3/Programs/Pell.lean b/reference/lean/E3/LoomE3/Programs/Pell.lean
+index 01d2f18..b0c5159 100644
+--- a/reference/lean/E3/LoomE3/Programs/Pell.lean
++++ b/reference/lean/E3/LoomE3/Programs/Pell.lean
+@@ -78,7 +78,7 @@ private theorem tailStep (d m z a M Z p q r s : Int)
+   have hp' : z*(M*(a*p+r)-d*(a*q+s)) = z*(-Z*p) := by grind
+   have hq' : z*((a*p+r)-M*(a*q+s))=z*(Z*q) := by grind
+   exact ⟨Int.eq_of_mul_eq_mul_left hz0 hp' ,Int.eq_of_mul_eq_mul_left hz0 hq'⟩
+-private def floorInv (d a0 : Nat) (u : State) : Prop :=
++def floorInv (d a0 : Nat) (u : State) : Prop :=
+   0 < u.z ∧ u.m ≤ a0 ∧ u.z ≤ a0+u.m ∧ 1 ≤ u.a ∧
+   u.a*u.z ≤ a0+u.m ∧ a0+u.m < (u.a+1)*u.z ∧ u.z ∣ d-u.m*u.m
+ 
+@@ -120,7 +120,7 @@ private theorem floorLift (d a0 : Nat) (u : State) (h : floorBound d a0)
+   refine ⟨(t:Int)-(u.z:Int)*(u.a:Int)*(u.a:Int)+2*(u.a:Int)*(u.m:Int),hM0,hMhi,hZ0,?_,he⟩
+   omega
+ 
+-private theorem floorExact (d a0 : Nat) (u : State) (h : floorBound d a0)
++theorem floorExact (d a0 : Nat) (u : State) (h : floorBound d a0)
+     (hf : floorInv d a0 u) :
+     u.m ≤ u.z*u.a ∧ (next d a0 u).m ≤ a0 ∧
+     0 < (next d a0 u).z ∧ (next d a0 u).z ≤ a0+(next d a0 u).m ∧
+@@ -164,7 +164,7 @@ private theorem floorAtNext (d a0 : Nat) (u : State) (h : floorBound d a0)
+   refine ⟨hz,hm,hzb,ha,hLo,hHi,?_⟩
+   exact ⟨u.z,by simpa [Nat.mul_comm] using he⟩
+ 
+-private theorem floorInvariant (d a0 n : Nat) (h : floorBound d a0) :
++theorem floorInvariant (d a0 n : Nat) (h : floorBound d a0) :
+     floorInv d a0 (state d a0 n) := by
+   induction n with
+   | zero => exact floorAtZero d a0 h
+@@ -175,7 +175,7 @@ private def posInv (u : State) : Prop :=
+   ((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)=1 ∨
+    (u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)= -1)
+ 
+-private theorem posInvariant (d a0 n : Nat) (h : floorBound d a0) :
++theorem posInvariant (d a0 n : Nat) (h : floorBound d a0) :
+     posInv (state d a0 n) := by
+   induction n with
+   | zero =>
+@@ -208,11 +208,11 @@ private theorem posInvariant (d a0 n : Nat) (h : floorBound d a0) :
+     refine ⟨by omega,by omega,by omega,by omega,?_⟩
+     rcases hdet with hd|hd <;> omega
+ 
+-private def tailInv (d a0 : Nat) (u : State) : Prop :=
++def tailInv (d a0 : Nat) (u : State) : Prop :=
+   ((next d a0 u).m:Int)*(u.p:Int)-(d:Int)*(u.q:Int)= -((next d a0 u).z:Int)*(u.r:Int) ∧
+   (u.p:Int)-((next d a0 u).m:Int)*(u.q:Int)=((next d a0 u).z:Int)*(u.s:Int)
+ 
+-private theorem tailInvariant (d a0 n : Nat) (h : floorBound d a0) :
++theorem tailInvariant (d a0 n : Nat) (h : floorBound d a0) :
+     tailInv d a0 (state d a0 n) := by
+   induction n with
+   | zero =>
+@@ -420,7 +420,7 @@ private theorem crossing (d a0 Y : Nat) (hy : 0 < Y)
+     · exact ⟨j,h,hj⟩
+     · exact ih (by omega)
+ 
+-private theorem normSign (d a0 k : Nat) (h : floorBound d a0) :
++theorem normSign (d a0 k : Nat) (h : floorBound d a0) :
+     let u := state d a0 k
+     (u.p:Int)*(u.p:Int)-(d:Int)*(u.q:Int)*(u.q:Int) =
+       ((next d a0 u).z:Int)*((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)) := by
+-- 
+2.43.0
+
