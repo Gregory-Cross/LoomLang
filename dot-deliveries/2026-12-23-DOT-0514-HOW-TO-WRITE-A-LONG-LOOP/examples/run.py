@@ -1,0 +1,440 @@
+"""Run the programs of the shelf and compare answer and price with answers.json. See README.md."""
+import argparse
+import contextlib
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+ROOT = Path(__file__).resolve().parent
+CAT_SHA = '6ab28c7e5672149c4a37f6bffcee0846d3bd7973164a3c71bea448dca84f7533'
+MAX_INPUT = 8_000_000
+MAX_STDOUT = 64 * 1024 * 1024
+MAX_STDERR = 1 * 1024 * 1024
+TIME = 30
+MAX_GRANT = 10_000_000
+
+
+def require(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def raw(x):
+    return json.dumps(x, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+
+
+def load(b):
+    def unique(pairs):
+        d = {}
+        for k, v in pairs:
+            require(k not in d, 'duplicate JSON key')
+            d[k] = v
+        return d
+    require(len(b) <= MAX_INPUT, 'input too large')
+    return json.loads(b, object_pairs_hook=unique,
+                      parse_constant=lambda x: require(False, 'nonfinite number'))
+
+
+def bounded_read(p, limit):
+    with p.open('rb') as f:
+        b=f.read(limit+1)
+    require(len(b)<=limit,'file exceeds size limit: '+p.name)
+    return b
+
+
+def read(p, expected=None):
+    b = bounded_read(p,MAX_INPUT)
+    if expected is not None:
+        require(sha(b) == expected, 'changed shelf file: ' + p.name)
+    return load(b), sha(b)
+
+
+def obj(x, keys):
+    require(type(x) is dict and set(x) == set(keys.split()), 'expected keys: ' + keys)
+    return x
+
+
+def nat(x):
+    require(type(x) is int and 0 <= x and x.bit_length() <= 4096, 'expected bounded natural')
+    return x
+
+
+def integer(x):
+    require(type(x) is int and abs(x).bit_length() <= 4096, 'expected bounded integer')
+    return x
+
+
+def vec(x, f=nat):
+    require(type(x) is list, 'expected array')
+    return tuple(f(a) for a in x)
+
+
+def mat(x, f=nat):
+    return vec(x, lambda r: vec(r, f))
+
+
+def tag(choice, number, payload=()):
+    return ('case', choice, number, payload)
+
+
+def signed(x):
+    return tag('zrow', 0, integer(x)) if integer(x) >= 0 else tag('zrow', 1, -x-1)
+
+
+def pair_sign(x):
+    integer(x)
+    return max(0, x), max(0, -x)
+
+
+def nest(x):
+    if type(x) is int:
+        return nat(x)
+    if type(x) is dict:
+        obj(x, 'case number payload')
+        require(type(x['case']) is str, 'expected case name')
+        return tag(x['case'], nat(x['number']), nest(x['payload']))
+    return vec(x, nest)
+
+
+def linked(xs):
+    tail = ()
+    for x in reversed(xs):
+        tail = x, tail
+    return tail
+
+
+def proof(p):
+    if type(p) is dict and set(p) == {'leaf'}:
+        require(p['leaf'] is True, 'prime leaf must be true')
+        return tag('pcert', 0)
+    obj(p, 'g factors')
+    def row(r):
+        obj(r, 'q k t proof')
+        return nat(r['q']), nat(r['k']), nat(r['t']), proof(r['proof'])
+    return tag('pcert', 1, (nat(p['g']), vec(p['factors'], row)))
+
+
+def adapt(kind, data):
+    # For the six checkers, question/evidence are separate: the claimed result
+    # is checked against the actual expanded result, not a formed reference.
+    if kind == 'value':
+        return nest(data), None
+    obj(data, 'question evidence')
+    q, e = data['question'], data['evidence']
+    if kind == 'prime':
+        obj(q, 'n claim'); obj(e, 'proof')
+        n = nat(q['n']); require(n >= 2 and q['claim'] == 'prime', 'only prime claims here')
+        return (n, tag('claim', 0, proof(e['proof']))), 'prime.0(⟨⟩)'
+    if kind == 'shortest':
+        obj(q, 'n s t edges claim distance'); obj(e, 'S T P path')
+        n, s, t = (nat(q[k]) for k in ('n', 's', 't'))
+        require(1 <= s <= n and 1 <= t <= n and q['claim'] == 'distance', 'distance claim/domain')
+        edges = mat(q['edges'], integer)
+        require(all(len(r) == 3 and 1 <= r[0] <= n and 1 <= r[1] <= n for r in edges), 'edge shape')
+        a, b = pair_sign(q['distance'])
+        c = (0, vec(e['S']), vec(e['T']), vec(e['P'], pair_sign), vec(e['path']))
+        return (n, s, t, tuple((u,v,pair_sign(w)) for u,v,w in edges), c), f'shortest.0(⟨{a},{b}⟩)'
+    if kind == 'pell':
+        obj(q, 'd claim x y'); obj(e, 'a0 period')
+        from math import isqrt
+        d, x, y = (nat(q[k]) for k in ('d', 'x', 'y'))
+        require(q['claim']=='plus' and d>=2 and isqrt(d)**2!=d and x>0 and y>0, 'positive Pell domain')
+        return (d,x,y,0,nat(e['a0']),mat(e['period'])), 'pell.0(⟨⟩)'
+    if kind == 'planarity':
+        obj(q, 'n edges claim'); obj(e, 'rotations darts faces forest')
+        n=nat(q['n']); edges=mat(q['edges'])
+        require(q['claim']=='planar' and all(len(r)==2 and all(v<n for v in r) for r in edges), 'planar shape')
+        c=tuple(nest(e[k]) for k in ('rotations','darts','faces','forest'))
+        return (n,edges,0,c), 'planar.0(⟨⟩)'
+    if kind == 'polynomial':
+        obj(q, 'coefficients claim')
+        f=vec(q['coefficients'], integer)
+        require(len(f)>=2 and f[-1]==1, 'monic nonconstant polynomial required')
+        if q['claim']=='eisenstein':
+            obj(e, 'prime shift')
+            c=nat(e['prime']),nat(e['shift']); j=1
+        elif q['claim']=='mod':
+            obj(e, 'rows')
+            def rr(r):
+                obj(r, 'prime factors')
+                return nat(r['prime']),linked(vec(r['factors'],lambda a:linked(vec(a))))
+            c=linked(vec(e['rows'],rr)); j=2
+        else:
+            raise ValueError('unsupported polynomial certificate')
+        return (linked(tuple(map(signed,f))),tag('claim',j,c)),f'answer.{j}(⟨⟩)'
+    if kind == 'code':
+        obj(q, 'n G d claim'); obj(e, 'witness lower')
+        n,d=nat(q['n']),nat(q['d']); G=mat(q['G'])
+        require(q['claim']=='plain' and d>0 and all(len(r)==n and all(b in (0,1) for b in r) for r in G), 'plain binary code required')
+        return (n,G,d,0,nest(e['witness']),nest(e['lower'])), 'code.0(⟨⟩)'
+    raise ValueError('unknown example kind')
+
+
+def make_start(t, kind, x):
+    obj(x, 'data grant'); g=obj(x['grant'],'W C')
+    require(all(nat(v)<=MAX_GRANT for v in g.values()),'grant exceeds shelf limit')
+    value, claim=adapt(kind,x['data'])
+    pool=t['pool'].copy()
+    counts=dict(t['declarations'])
+    counts.update(option=2,order=3,truth=2)
+    def decode(k):
+        v=pool[k]
+        if type(v) is int:return v
+        if v[0]=='tuple':return tuple(map(decode,v[1]))
+        return tag(v[1],v[3],decode(v[4]))
+    by={decode(k):k for k in pool}
+    require(len(by)==len(pool),'duplicate catalogue contents')
+    def install(v):
+        if v in by:return by[v]
+        if type(v) is int:node=nat(v)
+        elif len(v)==4 and v[0]=='case':
+            _,choice,j,payload=v
+            require(choice in counts and 0<=j<counts[choice],'input case not declared')
+            node=['case',choice,counts[choice],j,install(payload)]
+        else:node=['tuple',[install(a) for a in v]]
+        k='shelf_input_'+str(len(pool));require(k not in pool,'pool name collision')
+        pool[k]=node;by[v]=k;return k
+    root=install(value)
+    # Bind actual program/data/grants rather than using a guessed display label.
+    identity=sha(raw([t,kind,x]))
+    entry=t['program']['entry']
+    doc={'batch':'shelf','start':identity,
+         'context':{'admission':'shelf','admission_map':'shelf-map','build':'shelf-build',
+                    'descriptors':{'canonical':'K0','hash':'H0','profile':'a3b-pair'},
+                    'export':'b','program':identity,'schedule':'no-external-interruption','scope':'serial-root'},
+         'pool':pool,'admissions':{'input':root},'offered':['input'],'grant':g,
+         'declarations':t['declarations'],'program':t['program'],
+         'selection':[entry,'entry',1],'builtin_pool':t['builtin_pool']}
+    b=raw(doc)
+    require(len(b)<=MAX_INPUT,'resolved start exceeds tool limit')
+    return doc,b,claim
+
+
+@contextlib.contextmanager
+def lock(path):
+    # One native process at a time for users of this lock. No global lock claim.
+    with open(path,'a+b') as f:
+        if os.name=='nt':
+            import msvcrt
+            if not f.seek(0,2):f.write(b'0');f.flush()
+            f.seek(0)
+            msvcrt.locking(f.fileno(),msvcrt.LK_LOCK,1)
+            try:yield
+            finally:
+                f.seek(0);msvcrt.locking(f.fileno(),msvcrt.LK_UNLCK,1)
+        else:
+            import fcntl
+            fcntl.flock(f,fcntl.LOCK_EX)
+            try:yield
+            finally:fcntl.flock(f,fcntl.LOCK_UN)
+
+
+def linux_limit():
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS,(1024**3,1024**3))
+
+
+def acquire(image,digest,lockpath,doc,b):
+    # Recheck while holding the slot; run a private exact byte snapshot.
+    # This binds bytes, not the provenance or correctness of a supplied image.
+    with lock(lockpath),tempfile.TemporaryDirectory(prefix='loom-shelf-') as tmp:
+        data=bounded_read(image,64*1024*1024)
+        require(sha(data)==digest,'evaluator image mismatch')
+        copy=Path(tmp)/('evaluator.exe' if os.name=='nt' else 'evaluator')
+        copy.write_bytes(data);copy.chmod(0o700)
+        require(sha(copy.read_bytes())==digest,'private image mismatch')
+        command=[str(copy),doc['batch']+'/'+doc['start'],'ordinary','program-stdin',str(len(b))]
+        with tempfile.TemporaryFile() as inp:
+            inp.write(b);inp.seek(0)
+            options={'preexec_fn':linux_limit} if sys.platform.startswith('linux') else {}
+            start=time.monotonic()
+            p=subprocess.Popen(command,stdin=inp,stdout=subprocess.PIPE,stderr=subprocess.PIPE,**options)
+            out=bytearray();err=bytearray();caps=[]
+            def drain(f,d,cap,which):
+                try:
+                    with f:
+                        while True:
+                            block=f.read(65536)
+                            if not block:return
+                            remaining=cap-len(d)
+                            d.extend(block[:remaining])
+                            if len(block)>remaining:
+                                caps.append(which+'-cap');p.kill();return
+                except (OSError,ValueError) as exc:
+                    caps.append(which+'-read-error')
+                    try:p.kill()
+                    except OSError:pass
+            threads=[threading.Thread(target=drain,args=(p.stdout,out,MAX_STDOUT,'stdout')),
+                     threading.Thread(target=drain,args=(p.stderr,err,MAX_STDERR,'stderr'))]
+            for t in threads:t.start()
+            try:p.wait(timeout=TIME)
+            except subprocess.TimeoutExpired:
+                caps.append('timeout');p.kill();p.wait()
+            for t in threads:t.join()
+            return bytes(out),bytes(err),p.returncode,caps,time.monotonic()-start
+
+
+def observe(out,doc):
+    require(out.endswith(b'\n'),'incomplete record')
+    # Deliberately ignore value reference names, publication reference shape,
+    # projections' private access names and any old formation ordinal.
+    paid=[0,0]; prefix=0; final=None; stopped=False; grant=[doc['grant']['W'],doc['grant']['C']]
+    ctx=None; first=True
+    for line in out.splitlines():
+        r=load(line)
+        require(type(r) is dict and (r.get('batch'),r.get('start'),r.get('observer'))==(doc['batch'],doc['start'],'ordinary'),'record identity')
+        require(final is None,'extra line after projection')
+        k=r['kind']
+        if k=='public-projection':
+            final=r['projection'];continue
+        require(k in ('private-event','private-structure'),'non-run record')
+        c=r['start_context']
+        if ctx is None:
+            ctx=c
+            require(c['program']==doc['context']['program'] and c['grant']==doc['grant'] and c['entry']==doc['program']['entry'] and c['descriptors']==doc['context']['descriptors'] and c['offered']==doc['offered'] and c['selection']==doc['selection'],'start context')
+        require(c==ctx,'changed start context')
+        left=[grant[i]-paid[i] for i in (0,1)]
+        if k=='private-structure':
+            require(r['available']==left and r['committed_prefix']==prefix,'structural balance')
+            continue                        # such a line may still follow a stop, without a payment
+        require(not stopped,'priced line after allowance stop')
+        if first:require(r['event']=='entry','no entry');first=False
+        d=r['event_debit']; require(type(d)is list and len(d)==2 and all(type(v)is int and v>=0 for v in d),'event debit')
+        require(r['initial']==grant and r['balances_before']==left and r['committed_prefix_before']==prefix,'event before')
+        terminal=r['terminal'];require(type(terminal)is dict and set(terminal) in ({'commit'},{'stop'},{'commit','stop'}),'event terminal')
+        commits=[f for f in r['fragments'] if f['phase']=='Commit']
+        if 'commit' in terminal:
+            prefix+=1
+            require(d[0]>0 and r['requested']==d and len(commits)==1 and commits[0]['debit']==d and terminal['commit']['commit_ordinal']==prefix,'commit accounting')
+        else:require(d==[0,0] and not commits,'uncommitted debit')
+        stopped='stop' in terminal
+        paid=[paid[i]+d[i] for i in (0,1)]
+        left=[grant[i]-paid[i] for i in (0,1)]
+        require(min(left)>=0 and r['settled']==left and r['committed_pair']==paid and r['committed_prefix_after']==prefix,'event after')
+    require(type(final)is dict and not first,'missing terminal')
+    require(final.get('later_readable_state')=={} and final.get('public_actions')==[],'unexpected effect')
+    end={k:final[k] for k in ('result','stop','failure') if k in final}
+    require(len(end)==1 and set(final)==set(end)|{'later_readable_state','public_actions'},'terminal shape')
+    require(stopped==('stop' in end),'stop mismatch')
+    if stopped:require(type(end['stop'])is dict and end['stop'].get('axis') in ('work','construction'),'not an allowance stop')
+    return end,paid,prefix
+
+
+def meaning(end,claim):
+    if 'result' not in end:return 'UNKNOWN' if claim else 'NO_RETURN'
+    if claim is None:return 'RETURNED'
+    if raw(end['result'])==raw(claim):return 'SHOWN'
+    # Program 12 rejects with 0, and 13 answers option.0 to a table of the wrong shape.
+    if end['result'] in ('truth.0(⟨⟩)','option.0(⟨⟩)',0):return 'NOT_SHOWN'
+    return 'UNKNOWN'
+
+
+def run_one(row,arg,records,answer=None,custom=None):
+    name=row['name'];folder=ROOT/name
+    t,_=read(folder/'program.json',row['program_sha256'])
+    x,xx=read(custom if custom else folder/answer['input'],None if custom else answer['sha256'])
+    doc,b,claim=make_start(t,row['kind'],x)
+    out,err,rc,caps,seconds=acquire(arg.evaluator,arg.sha256,arg.lock,doc,b)
+    summary={'example':name,'input':custom.name if custom else answer['input'],
+             'input_sha256':xx,'start_sha256':sha(b),'image_sha256':arg.sha256,
+             'exit':rc,'caps':caps,'stdout_sha256':sha(out),'stdout_bytes':len(out),
+             'stderr_sha256':sha(err),'stderr_bytes':len(err),'child_seconds':round(seconds,6)}
+    if records:
+        label=name+'-'+('practice' if custom else answer['input'].split('.')[0])
+        for suffix,blob in (('.start.json',b),('.stdout.jsonl',out),('.stderr',err)):
+            with (records/(label+suffix)).open('xb') as f:f.write(blob)
+    if rc or caps or err:
+        summary.update(status='UNKNOWN',claim=claim,meaning='NO_COMPLETE_RUN')
+        if err:summary['diagnostic']=err[:300].decode('utf-8','replace')
+        return summary,False
+    try:end,paid,prefix=observe(out,doc)
+    except (ValueError,KeyError,TypeError,IndexError) as exc:
+        summary.update(status='UNKNOWN',claim=claim,meaning='UNRECOGNIZED_RECORD',diagnostic=str(exc))
+        return summary,False
+    summary.update(ending=end,paid=paid,paid_events=prefix,claim=claim,meaning=meaning(end,claim))
+    if custom:
+        summary['status']='PRACTICE_NOT_COMPARED'
+        return summary,True
+    ok=raw(end)==raw(answer['ending']) and paid==answer['paid']
+    summary['status']='MATCH' if ok else 'MISMATCH'
+    return summary,ok
+
+
+def line(r):
+    # One readable line per input, in the words of docs/start.
+    e=r.get('ending')
+    if e is None:said='No answer: '+(', '.join(r['caps']) or r.get('diagnostic','no complete run'))
+    elif 'result' in e:said='Result: '+str(e['result'])
+    elif 'stop' in e:said='Stopped: '+str(e['stop'].get('axis','cut off'))+' ran out'
+    else:said='No rule fits: '+raw(e['failure']['payload']).decode()
+    price='{} work and {} construction'.format(*r['paid']) if 'paid' in r else ''
+    verdict={'SHOWN':'shown','NOT_SHOWN':'not shown'}.get(r['meaning'],'nothing shown') if r['claim'] else ''
+    status={'PRACTICE_NOT_COMPARED':'','UNKNOWN':'NOT COMPARED'}.get(r['status'],r['status'])
+    return ' | '.join(x for x in (r['example']+' '+r['input'],said,price,verdict,status) if x)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('example',help='all or a shelf directory name')
+    p.add_argument('--evaluator',type=Path,default=ROOT.parent.parent/'loom-linux'/'evaluator',help='default: ../loom-linux/evaluator, beside the clone')
+    p.add_argument('--prepare',action='store_true',help='run nothing; with --records, only write the start documents')
+    p.add_argument('--sha256',help='refuse an evaluator with any other SHA-256')
+    p.add_argument('--lock',type=Path,default=Path(tempfile.gettempdir())/'loom-examples.lock')
+    p.add_argument('--input',type=Path,help='one edited input; no frozen comparison')
+    p.add_argument('--records',type=Path,help='a new folder for the start documents and records')
+    p.add_argument('--json',action='store_true',help='print everything that was measured')
+    a=p.parse_args()
+    try:
+        require(a.sha256 is None or re.fullmatch('[0-9a-f]{64}',a.sha256) is not None,'invalid SHA-256')
+        rows,_=read(ROOT/'catalogue.json',CAT_SHA)
+        chosen=[r for r in rows if a.example=='all' or r['name']==a.example]
+        require(chosen,'unknown example')
+        require(not a.input or len(chosen)==1,'practice requires one example')
+        if a.prepare:
+            require(not a.records or not a.records.exists(),'the folder '+str(a.records)+' is there already: name a new one')
+            if a.records:a.records.mkdir()
+            for row in chosen:
+                folder=ROOT/row['name']
+                t,_=read(folder/'program.json',row['program_sha256'])
+                ans,_=read(folder/'answers.json',row['answers_sha256'])
+                for answer in ([None] if a.input else ans):
+                    inp=a.input if a.input else folder/answer['input']
+                    x,_=read(inp,None if a.input else answer['sha256'])
+                    _,b,claim=make_start(t,row['kind'],x)
+                    if a.records:(a.records/(row['name']+'-'+inp.stem+'.start.json')).write_bytes(b)
+                    if a.json:print(json.dumps({'example':row['name'],'input':inp.name,'status':'PREPARED_NOT_RUN','start_sha256':sha(b),'expected_not_observed':None if a.input else answer['ending'],'paid_not_observed':None if a.input else answer['paid'],'claim':claim},ensure_ascii=True),flush=True)
+                    else:print(row['name'],inp.name,'| not run')
+            return 0
+        a.evaluator=a.evaluator.resolve()
+        require(a.evaluator.is_file(),'there is no evaluator at '+str(a.evaluator)+': build it first, see docs/start/RUN.md')
+        image=sha(bounded_read(a.evaluator,64*1024*1024))
+        if a.sha256 is None:a.sha256=image
+        require(image==a.sha256,'evaluator image mismatch')
+        if not sys.platform.startswith('linux'):
+            print('NOTE: no in-process memory limit on this OS; use an external memory supervisor. Not tried on Windows.',file=sys.stderr)
+        require(not a.records or not a.records.exists(),'the folder '+str(a.records)+' is there already: name a new one')
+        if a.records:a.records.mkdir()
+        ok=True
+        for row in chosen:
+            ans,_=read(ROOT/row['name']/'answers.json',row['answers_sha256'])
+            for answer in ([None] if a.input else ans):
+                r,passed=run_one(row,a,a.records,answer,a.input)
+                print(json.dumps(r,ensure_ascii=True) if a.json else line(r),flush=True)
+                ok=ok and passed
+        return 0 if ok else 1
+    except (OSError,ValueError,KeyError,TypeError,IndexError,RecursionError,subprocess.SubprocessError,MemoryError) as exc:
+        print('Nothing compared: '+str(exc),file=sys.stderr)
+        return 2
+
+if __name__=='__main__':sys.exit(main())

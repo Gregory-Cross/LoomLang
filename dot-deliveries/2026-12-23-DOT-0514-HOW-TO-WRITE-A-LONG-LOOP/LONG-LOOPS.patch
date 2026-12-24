@@ -1,0 +1,523 @@
+--- /dev/null
++++ b/docs/start/LONG-LOOPS-RUN.md
+@@ -0,0 +1,4 @@
++# Commands behind LONG-LOOPS.md
++SOURCE: the measurements are new independent analogues of the ten documented rules, not replays of unavailable originals. The complete size-100 pair starts are in examples/14-long-loop-pairs/starts. Use the Linux reference evaluator built according to RUN.md. For a single bounded run:
++    python -B examples/14-long-loop-pairs/measure.py /path/to/evaluator examples/14-long-loop-pairs/starts/r5-1.json
++The script writes only aggregate output and checks the exit; no giant raw records. To reproduce the table on other sizes from the card's bound scratch, use python -B delivery/generate.py . then python -B delivery/replay.py . 10 40 100. Replay consumed compact JSON without final LF; measure.py removes only the final file LF to match that exact input. The runs used OCaml 4.14.1 on Linux, 4 GiB address-space per process, shared heavy lock, 60s per run; no native result. Three initial input refusals in the chain analogue were fixed by binding the branch by position rather than tag; original attempts preserved. RUNS.jsonl and CHAIN-RETRY.jsonl give the numbers. The shelf programme and paired starts are separate: the shelf runner creates a fresh content-bound start, so its record-byte counts are not used in the table.
+--- /dev/null
++++ b/docs/start/LONG-LOOPS.md
+@@ -0,0 +1,100 @@
++# How to write a long loop
++These are Edition 3 examples. Try them with the reference evaluator described in [RUN.md](RUN.md).
++The worked comparisons are complete starts, not fragments that you paste into a Loom program.
++
++## A loop that gives back a sum
++There is no loop statement. Give a definition parameters for the things that change.
++For a tuple, carry the tuple, the remaining count, and the running sum.
++Ask whether the count is zero with compare and case_of (choice order).
++The equal branch returns the sum. The other branch calls this same definition in last place.
++Pass the count minus one, and add the tuple field at that index to the sum.
++A call in last place gives back the called answer directly. Do not add to the answer after it returns.
++The shape below is just an explanation; use the complete starts beside the examples.
++
++    walk(t,i,s) = if i=0 then s
++                 else walk(t,i-1,s+get(t,i-1))
++
++In a start, each expression is a site, in its definition's sites map.
++A parameter read is ["local","walk.i"], a constant read ["literal","zero"].
++An operation is ["prim","sub",["left","right"]], naming its child sites.
++Use distinct written sites for each use; the links name sites, not evaluated values.
++A call is ["call","walk",["arg1","arg2","arg3"]].
++A field read is ["get","tupleSite","indexSite"]; a length read ["length","tupleSite"].
++A tuple is ["tuple",["child1","child2"]].
++A let is ["let","initializerSite","bodySite"]; inside the body, a local at
++definition "walk" reads the initializer via "walk.letSite", where letSite is the let's own site name.
++Define literal labels in the pool; re-use a label when its value is equal.
++The shelf program contains the entry, parameters, root and sites in full; input-1 and input-2 provide data/grants.
++From the repository root, pass a complete start in examples/14-long-loop-pairs/starts to the command page.
++A branch is ["case_of","test","order",[[1,"done"]],"step"]: order.1 means equal.
++A branch payload binder uses its position in the branch list, not the tag number.
++
++## Count before trying a large input
++A read, call, compare and add all cost work. A new sum costs construction.
++The arithmetic charge depends on the widths of the numbers obtained, not just the operation name.
++Each turn in our indexed version pays for the comparison, index arithmetic, field read,
++new sum and recursive call, including the individual child reads.
++A choice also writes structural lines; not every line is a paid event.
++Our indexed example on 40 entries has 692 lines and paid 6,607 work / 621 construction.
++For the same program at 10 entries it has 182 lines; at 100 entries it has 1,712.
++Those observations give the line formula 17n+12 for these sizes; do not use it for a different loop.
++To get a safe grant, count the work and construction quotes from the edition rules,
++including the final check and entry. If uncertain, test a shorter run and bound wider operands.
++Run with ample grant first, then tighten it; refusal isn't a completed answer.
++
++## How big is the record?
++Add the byte length of every line, including its LF. Each name, number and pending argument repeats.
++For a quick estimate, measure two smaller runs of the same shape.
++The indexed run's 10 and 40 entries wrote 465,618 and 1,818,393 bytes.
++Use B(n) ≈ 465,618 + (n−10)(1,818,393−465,618)/(40−10).
++At 100 entries that predicts 4,523,943 bytes; actual 4,551,236, error 27,293 bytes.
++This is a measured interpolation/extrapolation, not an exact size guarantee.
++Digits of counters, wider numbers and pending frames all change the size.
++Avoid a recursive call *inside* arithmetic: the unfinished call's context repeats.
++A caller waiting around the whole loop also writes its pending operands repeatedly.
++
++## Five savings to try, not five promises
++Each row below is an independent measured analogue, not a cumulative speedup.
++Run the before and after starts rN-0 and rN-1 under examples/14-long-loop-pairs/starts.
++Their complete programs have the same answer within each pair; sizes here are 100 entries.
++
++| Try this | Before → after record bytes |
++|---|---:|
++| Use narrow numbers when the mathematics permits (r9, equal-width subtraction returning zero). | 5,971,402 → 3,778,990 |
++| Walk a chain of option payloads, not an index (r5). | 4,551,236 → 2,898,101 |
++| Pass two updated values directly, not via a helper's pair (r7). | 7,073,308 → 4,549,524 |
++| Process two entries per turn, handling an odd final entry separately (r8). | 4,551,236 → 3,387,571 |
++| Let-bind an obtained field used twice (r6). | 6,912,643 → 5,477,639 |
++
++Narrowing must preserve what is being computed; don't truncate an exact number.
++An option chain contains a payload tuple with the entry and the rest; none ends it.
++The example uses a branch binder for the payload and passes its tail in a last-place self call.
++The chain input itself is bigger, and input paths are bounded. Use a tuple if you need index access.
++For two lists, compare their length first; unequal lengths give false.
++If equal, start a definition with both tuples and their remaining count.
++At zero return true. Otherwise compare get(left,i−1) and get(right,i−1).
++In the equal branch call yourself with i−1; in the other branch return false.
++Use truth.1 and truth.0 cases over the admitted empty tuple for the answers.
++Don't alternate calls between two definitions thinking they are both last-place self calls.
++Let an inner loop return, then let the outer loop make its own last-place self call.
++Keep a helper argument only if needed; compute expensive arguments before reading passed ones.
++Counting down did *not* help our indexed loop: it needed a second subtraction to obtain the index.
++Check the actual work, construction and bytes rather than assuming an advice rule always saves.
++
++## Limits are not answers
++The start is bounded by the edition and reader contract, not by the allowance.
++The source of examples/run.py limits its input to 8,000,000 bytes,
++stdout to 64 MiB, time to 30 seconds and each grant to 10,000,000.
++These are tool settings, not Loom prices; we read them, not re-measured them.
++The reference runner source has a separate 8,000,000-byte stream bound.
++The earlier measured wall report documents the compiled 64-open-call guard
++and reports exit zero at that stop; we did not re-run the compiled image.
++A long record can hit a tool cap even if work and construction remain.
++A compiled image can stop at its own stack guard; a stop is not a result even with exit zero.
++Read the final projection and diagnostic, not just the process exit.
++Do not raise a grant to hide a tool limit. Reduce a test input or use a bounded streaming comparison.
++Keep start, evaluator, observer, record digest, byte and line counts, and own exit together.
++Equal bytes alone don't prove the program right: two implementations can share a mistake.
++
++The command file [LONG-LOOPS-RUN.md](LONG-LOOPS-RUN.md) beside this page gives the measured starts,
++the raw evaluator invocation, and the exact evidence boundaries.
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -55,6 +55,8 @@
+ 
+ Tried on Ubuntu 24.04 only, from an empty system. On Windows and macOS, use the browser. On Windows the script can't start. For macOS it was only read, never run: `brew install git python ocaml` should bring the tools, but macOS may refuse the memory limit that the script sets.
+ 
++For loops with many turns, see [How to write a long loop](LONG-LOOPS.md).
++
+ ## A program worth running
+ 
+ Do these equations have a solution in fractions?
+--- /dev/null
++++ b/examples/14-long-loop-pairs/README.md
+@@ -0,0 +1,2 @@
++# Sum a long tuple, and see what changes with loop shape
++The shelf program takes an ordinary tuple of natural numbers, obtains its length and uses a last-place self-call carrying the tuple, count and sum. The two small inputs have repeated ones, so their expected sums are elementary. The starts folder has before/after complete E3 starts for independent loop-shape comparisons, used by docs/start/LONG-LOOPS.md. They are not shelf adapter inputs. Run them with the bounded measure.py command in the command page. Rule 9 changes operand width while retaining a zero result; rule 8 assumes an even entry count. The chain uses option cases over payload tuple entries. No universal performance or native claim.
+--- /dev/null
++++ b/examples/14-long-loop-pairs/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": 10
++    },
++    "paid": [
++      1340,
++      107
++    ],
++    "sha256": "93dca3c9ad971e62c58a49184adf2f3d014dc720dcacb5499242f953fcd8f741"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": 40
++    },
++    "paid": [
++      6614,
++      627
++    ],
++    "sha256": "3be3914c04fee2db72e3951d56a2c1f7a61efcee92deaeb50c9ea268b716aa7b"
++  }
++]
+--- /dev/null
++++ b/examples/14-long-loop-pairs/input-1.json
+@@ -0,0 +1,18 @@
++{
++  "data": [
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1
++  ],
++  "grant": {
++    "W": 10000000,
++    "C": 1000000
++  }
++}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/input-2.json
+@@ -0,0 +1,48 @@
++{
++  "data": [
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1
++  ],
++  "grant": {
++    "W": 10000000,
++    "C": 1000000
++  }
++}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/measure.py
+@@ -0,0 +1,18 @@
++"""Bounded aggregate measurement of a complete illustrative E3 start."""
++import sys,pathlib,json,subprocess,hashlib,threading,resource
++resource.setrlimit(resource.RLIMIT_AS,(4*1024**3,4*1024**3))
++exe=pathlib.Path(sys.argv[1]).resolve();raw=pathlib.Path(sys.argv[2]).read_bytes().removesuffix(b'\n');x=json.loads(raw)
++p=subprocess.Popen([str(exe),x['batch']+'/'+x['start'],'ordinary','program-stdin',str(len(raw))],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
++p.stdin.write(raw);p.stdin.close();h=hashlib.sha256();total=lines=events=0;paid=None;result=None;err=[]
++def drain():err.append(p.stderr.read(100001))
++t=threading.Thread(target=drain,daemon=True);t.start();timer=threading.Timer(60,p.kill);timer.start()
++try:
++ while b:=p.stdout.readline(16*1024*1024+1):
++  if len(b)>16*1024*1024:p.kill();raise ValueError('line limit')
++  h.update(b);total+=len(b);lines+=1;r=json.loads(b)
++  if r['kind']=='private-event':events+=1;paid=r['committed_pair']
++  if r['kind']=='public-projection':result=r['projection'].get('result')
++ code=p.wait();t.join(2)
++finally:timer.cancel()
++print(json.dumps(dict(exit=code,bytes=total,lines=lines,events=events,paid=paid,result=result,sha256=h.hexdigest(),start_sha256=hashlib.sha256(raw).hexdigest(),stderr_bytes=len(err[0]) if err else None)))
++sys.exit(0 if code==0 and err and not err[0] and type(result)==int else 1)
+--- /dev/null
++++ b/examples/14-long-loop-pairs/program.json
+@@ -0,0 +1,169 @@
++{
++  "program": {
++    "entry": "d",
++    "definitions": {
++      "d": {
++        "parameters": [
++          "p"
++        ],
++        "root": "s0",
++        "sites": {
++          "s1": [
++            "local",
++            "d.p"
++          ],
++          "s2": [
++            "length",
++            "counted"
++          ],
++          "s3": [
++            "literal",
++            "z"
++          ],
++          "s0": [
++            "call",
++            "f",
++            [
++              "s1",
++              "s2",
++              "s3"
++            ]
++          ],
++          "counted": [
++            "local",
++            "d.p"
++          ]
++        }
++      },
++      "f": {
++        "parameters": [
++          "t",
++          "i",
++          "s"
++        ],
++        "root": "s0",
++        "sites": {
++          "s2": [
++            "local",
++            "f.i"
++          ],
++          "s3": [
++            "literal",
++            "z"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s4": [
++            "local",
++            "f.s"
++          ],
++          "s6": [
++            "local",
++            "f.t"
++          ],
++          "s8": [
++            "local",
++            "f.i"
++          ],
++          "s9": [
++            "literal",
++            "o"
++          ],
++          "s7": [
++            "prim",
++            "sub",
++            [
++              "s8",
++              "s9"
++            ]
++          ],
++          "s11": [
++            "local",
++            "f.s"
++          ],
++          "s13": [
++            "local",
++            "f.t"
++          ],
++          "s15": [
++            "local",
++            "f.i"
++          ],
++          "s16": [
++            "literal",
++            "o"
++          ],
++          "s14": [
++            "prim",
++            "sub",
++            [
++              "s15",
++              "s16"
++            ]
++          ],
++          "s12": [
++            "get",
++            "s13",
++            "s14"
++          ],
++          "s10": [
++            "prim",
++            "add",
++            [
++              "s11",
++              "s12"
++            ]
++          ],
++          "s5": [
++            "call",
++            "f",
++            [
++              "s6",
++              "s7",
++              "s10"
++            ]
++          ],
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s4"
++              ]
++            ],
++            "s5"
++          ]
++        }
++      }
++    }
++  },
++  "declarations": [],
++  "builtin_pool": [
++    "e",
++    "none"
++  ],
++  "pool": {
++    "z": 0,
++    "o": 1,
++    "two": 2,
++    "e": [
++      "tuple",
++      []
++    ],
++    "none": [
++      "case",
++      "option",
++      2,
++      0,
++      "e"
++    ]
++  }
++}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r1-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r1-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"h":{"parameters":["a","b"],"root":"s0","sites":{"s0":["local","h.b"]}},"d":{"parameters":["p"],"root":"s0","sites":{"s1":["literal","z"],"s3":["local","d.p"],"s4":["literal","n"],"s5":["literal","z"],"s2":["call","f",["s3","s4","s5"]],"s0":["call","h",["s1","s2"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r1-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r1-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"h":{"parameters":["a","b"],"root":"s0","sites":{"s0":["local","h.a"]}},"d":{"parameters":["p"],"root":"s0","sites":{"s2":["local","d.p"],"s3":["literal","n"],"s4":["literal","z"],"s1":["call","f",["s2","s3","s4"]],"s5":["literal","z"],"s0":["call","h",["s1","s5"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r10-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r10-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":1000000000000000,"C":1000000000000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"long_written_occurrence_0","sites":{"long_written_occurrence_2":["local","f.i"],"long_written_occurrence_3":["literal","z"],"long_written_occurrence_1":["prim","compare",["long_written_occurrence_2","long_written_occurrence_3"]],"long_written_occurrence_4":["local","f.s"],"long_written_occurrence_6":["local","f.t"],"long_written_occurrence_8":["local","f.i"],"long_written_occurrence_9":["literal","o"],"long_written_occurrence_7":["prim","sub",["long_written_occurrence_8","long_written_occurrence_9"]],"long_written_occurrence_11":["local","f.s"],"long_written_occurrence_13":["local","f.t"],"long_written_occurrence_15":["local","f.i"],"long_written_occurrence_16":["literal","o"],"long_written_occurrence_14":["prim","sub",["long_written_occurrence_15","long_written_occurrence_16"]],"long_written_occurrence_12":["get","long_written_occurrence_13","long_written_occurrence_14"],"long_written_occurrence_10":["prim","add",["long_written_occurrence_11","long_written_occurrence_12"]],"long_written_occurrence_5":["call","f",["long_written_occurrence_6","long_written_occurrence_7","long_written_occurrence_10"]],"long_written_occurrence_0":["case_of","long_written_occurrence_1","order",[[1,"long_written_occurrence_4"]],"long_written_occurrence_5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r10-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r10-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":1000000,"C":100000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r2-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r2-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r2-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r2-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["literal","n"],"s2":["literal","z"],"s3":["local","d.p"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["i","s","t"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s7":["local","f.i"],"s8":["literal","o"],"s6":["prim","sub",["s7","s8"]],"s10":["local","f.s"],"s12":["local","f.t"],"s14":["local","f.i"],"s15":["literal","o"],"s13":["prim","sub",["s14","s15"]],"s11":["get","s12","s13"],"s9":["prim","add",["s10","s11"]],"s16":["local","f.t"],"s5":["call","f",["s6","s9","s16"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r3-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r3-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s4":["literal","z"],"s0":["call","f",["s1","s2","s3","s4"]]}},"f":{"parameters":["t","i","s","claim"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s17":["local","f.claim"],"s5":["call","f",["s6","s7","s10","s17"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r3-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r3-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r4-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r4-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","z"],"s3":["literal","z"],"s4":["literal","n"],"s0":["call","f",["s1","s2","s3","s4"]]}},"f":{"parameters":["t","i","s","n"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["local","f.n"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","add",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s14":["local","f.i"],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s15":["local","f.n"],"s5":["call","f",["s6","s7","s10","s15"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r4-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r4-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r5-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r5-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r5-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r5-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100,"p0":["tuple",["o","none"]],"c0":["case","option",2,1,"p0"],"p1":["tuple",["o","c0"]],"c1":["case","option",2,1,"p1"],"p2":["tuple",["o","c1"]],"c2":["case","option",2,1,"p2"],"p3":["tuple",["o","c2"]],"c3":["case","option",2,1,"p3"],"p4":["tuple",["o","c3"]],"c4":["case","option",2,1,"p4"],"p5":["tuple",["o","c4"]],"c5":["case","option",2,1,"p5"],"p6":["tuple",["o","c5"]],"c6":["case","option",2,1,"p6"],"p7":["tuple",["o","c6"]],"c7":["case","option",2,1,"p7"],"p8":["tuple",["o","c7"]],"c8":["case","option",2,1,"p8"],"p9":["tuple",["o","c8"]],"c9":["case","option",2,1,"p9"],"p10":["tuple",["o","c9"]],"c10":["case","option",2,1,"p10"],"p11":["tuple",["o","c10"]],"c11":["case","option",2,1,"p11"],"p12":["tuple",["o","c11"]],"c12":["case","option",2,1,"p12"],"p13":["tuple",["o","c12"]],"c13":["case","option",2,1,"p13"],"p14":["tuple",["o","c13"]],"c14":["case","option",2,1,"p14"],"p15":["tuple",["o","c14"]],"c15":["case","option",2,1,"p15"],"p16":["tuple",["o","c15"]],"c16":["case","option",2,1,"p16"],"p17":["tuple",["o","c16"]],"c17":["case","option",2,1,"p17"],"p18":["tuple",["o","c17"]],"c18":["case","option",2,1,"p18"],"p19":["tuple",["o","c18"]],"c19":["case","option",2,1,"p19"],"p20":["tuple",["o","c19"]],"c20":["case","option",2,1,"p20"],"p21":["tuple",["o","c20"]],"c21":["case","option",2,1,"p21"],"p22":["tuple",["o","c21"]],"c22":["case","option",2,1,"p22"],"p23":["tuple",["o","c22"]],"c23":["case","option",2,1,"p23"],"p24":["tuple",["o","c23"]],"c24":["case","option",2,1,"p24"],"p25":["tuple",["o","c24"]],"c25":["case","option",2,1,"p25"],"p26":["tuple",["o","c25"]],"c26":["case","option",2,1,"p26"],"p27":["tuple",["o","c26"]],"c27":["case","option",2,1,"p27"],"p28":["tuple",["o","c27"]],"c28":["case","option",2,1,"p28"],"p29":["tuple",["o","c28"]],"c29":["case","option",2,1,"p29"],"p30":["tuple",["o","c29"]],"c30":["case","option",2,1,"p30"],"p31":["tuple",["o","c30"]],"c31":["case","option",2,1,"p31"],"p32":["tuple",["o","c31"]],"c32":["case","option",2,1,"p32"],"p33":["tuple",["o","c32"]],"c33":["case","option",2,1,"p33"],"p34":["tuple",["o","c33"]],"c34":["case","option",2,1,"p34"],"p35":["tuple",["o","c34"]],"c35":["case","option",2,1,"p35"],"p36":["tuple",["o","c35"]],"c36":["case","option",2,1,"p36"],"p37":["tuple",["o","c36"]],"c37":["case","option",2,1,"p37"],"p38":["tuple",["o","c37"]],"c38":["case","option",2,1,"p38"],"p39":["tuple",["o","c38"]],"c39":["case","option",2,1,"p39"],"p40":["tuple",["o","c39"]],"c40":["case","option",2,1,"p40"],"p41":["tuple",["o","c40"]],"c41":["case","option",2,1,"p41"],"p42":["tuple",["o","c41"]],"c42":["case","option",2,1,"p42"],"p43":["tuple",["o","c42"]],"c43":["case","option",2,1,"p43"],"p44":["tuple",["o","c43"]],"c44":["case","option",2,1,"p44"],"p45":["tuple",["o","c44"]],"c45":["case","option",2,1,"p45"],"p46":["tuple",["o","c45"]],"c46":["case","option",2,1,"p46"],"p47":["tuple",["o","c46"]],"c47":["case","option",2,1,"p47"],"p48":["tuple",["o","c47"]],"c48":["case","option",2,1,"p48"],"p49":["tuple",["o","c48"]],"c49":["case","option",2,1,"p49"],"p50":["tuple",["o","c49"]],"c50":["case","option",2,1,"p50"],"p51":["tuple",["o","c50"]],"c51":["case","option",2,1,"p51"],"p52":["tuple",["o","c51"]],"c52":["case","option",2,1,"p52"],"p53":["tuple",["o","c52"]],"c53":["case","option",2,1,"p53"],"p54":["tuple",["o","c53"]],"c54":["case","option",2,1,"p54"],"p55":["tuple",["o","c54"]],"c55":["case","option",2,1,"p55"],"p56":["tuple",["o","c55"]],"c56":["case","option",2,1,"p56"],"p57":["tuple",["o","c56"]],"c57":["case","option",2,1,"p57"],"p58":["tuple",["o","c57"]],"c58":["case","option",2,1,"p58"],"p59":["tuple",["o","c58"]],"c59":["case","option",2,1,"p59"],"p60":["tuple",["o","c59"]],"c60":["case","option",2,1,"p60"],"p61":["tuple",["o","c60"]],"c61":["case","option",2,1,"p61"],"p62":["tuple",["o","c61"]],"c62":["case","option",2,1,"p62"],"p63":["tuple",["o","c62"]],"c63":["case","option",2,1,"p63"],"p64":["tuple",["o","c63"]],"c64":["case","option",2,1,"p64"],"p65":["tuple",["o","c64"]],"c65":["case","option",2,1,"p65"],"p66":["tuple",["o","c65"]],"c66":["case","option",2,1,"p66"],"p67":["tuple",["o","c66"]],"c67":["case","option",2,1,"p67"],"p68":["tuple",["o","c67"]],"c68":["case","option",2,1,"p68"],"p69":["tuple",["o","c68"]],"c69":["case","option",2,1,"p69"],"p70":["tuple",["o","c69"]],"c70":["case","option",2,1,"p70"],"p71":["tuple",["o","c70"]],"c71":["case","option",2,1,"p71"],"p72":["tuple",["o","c71"]],"c72":["case","option",2,1,"p72"],"p73":["tuple",["o","c72"]],"c73":["case","option",2,1,"p73"],"p74":["tuple",["o","c73"]],"c74":["case","option",2,1,"p74"],"p75":["tuple",["o","c74"]],"c75":["case","option",2,1,"p75"],"p76":["tuple",["o","c75"]],"c76":["case","option",2,1,"p76"],"p77":["tuple",["o","c76"]],"c77":["case","option",2,1,"p77"],"p78":["tuple",["o","c77"]],"c78":["case","option",2,1,"p78"],"p79":["tuple",["o","c78"]],"c79":["case","option",2,1,"p79"],"p80":["tuple",["o","c79"]],"c80":["case","option",2,1,"p80"],"p81":["tuple",["o","c80"]],"c81":["case","option",2,1,"p81"],"p82":["tuple",["o","c81"]],"c82":["case","option",2,1,"p82"],"p83":["tuple",["o","c82"]],"c83":["case","option",2,1,"p83"],"p84":["tuple",["o","c83"]],"c84":["case","option",2,1,"p84"],"p85":["tuple",["o","c84"]],"c85":["case","option",2,1,"p85"],"p86":["tuple",["o","c85"]],"c86":["case","option",2,1,"p86"],"p87":["tuple",["o","c86"]],"c87":["case","option",2,1,"p87"],"p88":["tuple",["o","c87"]],"c88":["case","option",2,1,"p88"],"p89":["tuple",["o","c88"]],"c89":["case","option",2,1,"p89"],"p90":["tuple",["o","c89"]],"c90":["case","option",2,1,"p90"],"p91":["tuple",["o","c90"]],"c91":["case","option",2,1,"p91"],"p92":["tuple",["o","c91"]],"c92":["case","option",2,1,"p92"],"p93":["tuple",["o","c92"]],"c93":["case","option",2,1,"p93"],"p94":["tuple",["o","c93"]],"c94":["case","option",2,1,"p94"],"p95":["tuple",["o","c94"]],"c95":["case","option",2,1,"p95"],"p96":["tuple",["o","c95"]],"c96":["case","option",2,1,"p96"],"p97":["tuple",["o","c96"]],"c97":["case","option",2,1,"p97"],"p98":["tuple",["o","c97"]],"c98":["case","option",2,1,"p98"],"p99":["tuple",["o","c98"]],"c99":["case","option",2,1,"p99"]},"admissions":{"h":"c99"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"f":{"parameters":["t","s"],"root":"s0","sites":{"s1":["local","f.t"],"s4":["local","f.s0.b0"],"s5":["literal","o"],"s3":["get","s4","s5"],"s7":["local","f.s"],"s9":["local","f.s0.b0"],"s10":["literal","z"],"s8":["get","s9","s10"],"s6":["prim","add",["s7","s8"]],"s2":["call","f",["s3","s6"]],"s11":["local","f.s"],"s0":["case_of","s1","option",[[1,"s2"]],"s11"]}},"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","z"],"s0":["call","f",["s1","s2"]]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r6-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r6-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s14":["local","f.t"],"s16":["local","f.i"],"s17":["literal","o"],"s15":["prim","sub",["s16","s17"]],"s13":["get","s14","s15"],"s19":["local","f.t"],"s21":["local","f.i"],"s22":["literal","o"],"s20":["prim","sub",["s21","s22"]],"s18":["get","s19","s20"],"s12":["prim","add",["s13","s18"]],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r6-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r6-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s12":["local","f.t"],"s14":["local","f.i"],"s15":["literal","o"],"s13":["prim","sub",["s14","s15"]],"s11":["get","s12","s13"],"s17":["local","f.s"],"s19":["local","f.s10"],"s20":["local","f.s10"],"s18":["prim","add",["s19","s20"]],"s16":["prim","add",["s17","s18"]],"s10":["let","s11","s16"],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r7-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r7-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"h":{"parameters":["i","s"],"root":"s0","sites":{"s1":["local","h.i"],"s2":["local","h.s"],"s0":["tuple",["s1","s2"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s6":["call","h",["s7","s10"]],"s18":["local","f.t"],"s20":["local","f.s5"],"s21":["literal","z"],"s19":["get","s20","s21"],"s23":["local","f.s5"],"s24":["literal","o"],"s22":["get","s23","s24"],"s17":["call","f",["s18","s19","s22"]],"s5":["let","s6","s17"],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}},"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r7-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r7-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r8-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r8-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["local","f.t"],"s15":["local","f.i"],"s16":["literal","o"],"s14":["prim","sub",["s15","s16"]],"s12":["get","s13","s14"],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r8-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r8-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","two"],"s7":["prim","sub",["s8","s9"]],"s12":["local","f.s"],"s14":["local","f.t"],"s16":["local","f.i"],"s17":["literal","o"],"s15":["prim","sub",["s16","s17"]],"s13":["get","s14","s15"],"s11":["prim","add",["s12","s13"]],"s19":["local","f.t"],"s21":["local","f.i"],"s22":["literal","two"],"s20":["prim","sub",["s21","s22"]],"s18":["get","s19","s20"],"s10":["prim","add",["s11","s18"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r9-0.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r9-100-False","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100,"wide":803469022129495137770981046170581301261101496891396417650695},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["literal","wide"],"s14":["literal","wide"],"s12":["prim","sub",["s13","s14"]],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- /dev/null
++++ b/examples/14-long-loop-pairs/starts/r9-1.json
+@@ -0,0 +1 @@
++{"batch":"Loop","start":"r9-100-True","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"z":0,"o":1,"two":2,"e":["tuple",[]],"none":["case","option",2,0,"e"],"v":["tuple",["o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o","o"]],"n":100,"wide":7},"admissions":{"h":"v"},"offered":["h"],"builtin_pool":["e","none"],"grant":{"W":10000000,"C":1000000},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s0","sites":{"s1":["local","d.p"],"s2":["literal","n"],"s3":["literal","z"],"s0":["call","f",["s1","s2","s3"]]}},"f":{"parameters":["t","i","s"],"root":"s0","sites":{"s2":["local","f.i"],"s3":["literal","z"],"s1":["prim","compare",["s2","s3"]],"s4":["local","f.s"],"s6":["local","f.t"],"s8":["local","f.i"],"s9":["literal","o"],"s7":["prim","sub",["s8","s9"]],"s11":["local","f.s"],"s13":["literal","wide"],"s14":["literal","wide"],"s12":["prim","sub",["s13","s14"]],"s10":["prim","add",["s11","s12"]],"s5":["call","f",["s6","s7","s10"]],"s0":["case_of","s1","order",[[1,"s4"]],"s5"]}}}},"selection":["d","s0",1]}
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -76,5 +76,11 @@
+     "kind": "code",
+     "program_sha256": "239d4474990a1c6f1a7ae1bf42a051deead64f00053a3be404195f21d862c0b6",
+     "answers_sha256": "ec7517acf29fd9325f9be0c76e3d987c1b4ca9085397f09c4295608443766550"
++  },
++  {
++    "name": "14-long-loop-pairs",
++    "kind": "value",
++    "program_sha256": "71343a8b4f477b76d9abe380cf400c43e0e055c9606c430a4577e7b4a409c89d",
++    "answers_sha256": "7c5b13ac7cd41522614ee6ceaceca4948540fc3eca9ffa3fa7c7d9fb8ee5e66c"
+   }
+ ]
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = '40fe8abf0b80bcde60458f4d042e367717eb3685d198dd5f8883d4e380a5013d'
++CAT_SHA = '6ab28c7e5672149c4a37f6bffcee0846d3bd7973164a3c71bea448dca84f7533'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024
