@@ -1,6 +1,6 @@
 # Verdict on the five changes
 
-Parts 1 to 6 are done. **The building (parts 7 and 8) goes on, and [REPORT.md](REPORT.md) comes last.** A decision needn't wait for it.
+Written with parts 1 to 6, before the building. Changes 1 and 2 are now built, tested and proved in Lean: see [REPORT.md](REPORT.md). No verdict changed.
 
 | Change | Verdict | Why, in one line |
 |---|---|---|
