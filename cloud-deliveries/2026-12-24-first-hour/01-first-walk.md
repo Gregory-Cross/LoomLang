@@ -9,8 +9,7 @@ Written before delivery A was opened. SOURCE unless marked. The tree is main at 
 | Way | Edition | Told? |
 |---|---|---|
 | playground | 3 (`a3a-pair`, three examples `a3b-pair`) | yes, README.md:11 |
-| `first.json` on Linux | 3 (`a3a-pair`) | no; SHEET.md:92 names the profiles |
-| `sum-4.json`, MODEL.md | 3 (`a3b-pair`) | MODEL.md:11 |
+| the start documents of docs/start on Linux | 3 (`a3b-pair`) | MODEL.md:11 for its own; else SHEET.md:92 names the profiles |
 | shelf, 01 to 14 | 3 | no: examples/README.md names edition 4 for 15 and nothing for the others |
 | shelf, 15 | 4 | yes, examples/README.md:38 |
 
@@ -35,9 +34,8 @@ True but silent: MODEL.md:11 and 86 (edition 3 said, no word that another exists
 
 1. **Edition 3 or 4.** Nobody says that this is a choice, that it is made by one word (`profile`), or what each costs me. INFERENCE: a visitor who wants a product finds `times.json`, not `mul`.
 2. **Browser or Linux.** RUN.md:5 tells how, but not that the browser refuses edition 4: `"a4-pair" is not an edition 3 profile (a3a-pair or a3b-pair)` (playground/loom.js:490). examples/README.md says "Open one in the browser with **Open a file**" of every program, 15 too. That is a dead end.
-3. **`a3a-pair` or `a3b-pair`.** WRITE.md starts from `first.json` (`a3a-pair`). Whoever adds a `case_of` to it is refused with `missing-operation-row`, and only the last table of MESSAGES.md says why.
-4. **Which page for "I have a solution, check it".** None by that name. RUN.md:62 has one such program, the shelf six under "certificate". Front page: one paragraph, for equations only.
-5. **`run`, `stream-loop.py` or `examples/run.py`.** Three commands with limits of 60 s and 64 MB, 120 s without a record, 30 s and 64 MiB. LONG-LOOPS.md is on no list of the front page: only WRITE.md and DESIGN readers meet it.
+3. **Which page for "I have a solution, check it".** None by that name. RUN.md:62 has one such program, the shelf six under "certificate". Front page: one paragraph, for equations only.
+4. **`run`, `stream-loop.py` or `examples/run.py`.** Three commands with limits of 60 s and 64 MB, 120 s without a record, 30 s and 64 MiB. LONG-LOOPS.md is on no list of the front page; WRITE.md is the first to name it.
 
 ## Messages that mislead, from the evaluator itself
 
@@ -48,3 +46,5 @@ True but silent: MODEL.md:11 and 86 (edition 3 said, no word that another exists
 | profile `a4` or `E4` with `mul` | `unknown B8 primitive at …; the profile "a4" is unknown, check its spelling` |
 
 So one message has two cures. The page can say both; the word E3 in it is the evaluator's, whose sources are bound in the freeze. PROPOSED: leave it.
+
+Corrected before A was opened: a first version of this page (its first commit) said that `first.json` has the profile `a3a-pair`. It has `a3b-pair`, so the choice between the two old profiles doesn't arise for a visitor on Linux.
