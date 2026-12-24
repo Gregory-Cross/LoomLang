@@ -137,7 +137,9 @@ def check(op, x, y):
     ok = lambda who, i: any(r[0] == who and min(r[1:3]) <= i <= max(r[1:3]) for r in q.size + q.emit)
     wrong = []
     if z != q.result: wrong.append(('result', z, q.result))
-    if n > q.letters['g'] or n < q.letters['g'] and op not in (): wrong.append(('steps', n, q.letters['g']))
+    if n != q.letters['g']: wrong.append(('steps', n, q.letters['g']))
+    if q.S is not None and q.c not in q.S: wrong.append(('construction outside S', q.c, q.S))
+    if q.c > q.letters['R'] and q.row != 'divmod.zero': wrong.append(('construction above R', q.c))
     out = [e for e in log if not ok(*e)]
     if out: wrong.append(('read outside the ranges', out[:3]))
     return wrong
