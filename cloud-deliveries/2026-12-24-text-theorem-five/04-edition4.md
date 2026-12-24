@@ -18,13 +18,13 @@ I had meant to begin with programs that use only old operations. It wasn't neede
 | **Tables** (L15) | | not compared with a number of frames: nothing rests on it | sizes below 2^63 |
 | **C's meaning** `line`, `At` | every line | a return through a driver looks at `r->handed` | the rule `over`: the driver goes on |
 | **Memory** | the rest | `guard` is gone | `next`, that is `r->handed` |
-| **Suppositions** | 20 | `c_enter` (with `a1_carry`), `r_receive` (the first argument takes the call that was handed over), `r_exit`; `r_guard` is gone; `r_step` for new prices only through the table | `c_follow`, `r_hand` |
+| **Suppositions** | 20, but for the driver in a block that calls and `guard` | `c_enter` (with `a1_carry`), `r_receive` (the first argument takes the call that was handed over), `r_exit`; `r_guard` is gone; `r_step` for new prices only through the table | `c_follow`, `r_hand` |
 | **Exit** | 0 for a result, a refusal, a planned stop | 3 at the limit of nested calls | |
 | **Proof** | `Beside` but for last calls | `rounds` has a third outcome | `Over`, `hand_beside`, `flight` (the driver's loop: induction over the work that is left), `Driven` |
 
 | Size | Lines |
 |---|---|
-| `Text/` for edition 3, now | 4,470 |
+| `Text/` for edition 3, now | 4,474 |
 | of these gone / new for edition 4, in the files that carry the proof | 440 / 855 |
 | the last road's estimate for edition 4 | 900 to 1,200 |
 
@@ -37,6 +37,8 @@ I had meant to begin with programs that use only old operations. It wasn't neede
 - **Suppositions**, own harness ([trial/RESULT.md](trial/RESULT.md)): 9,366 runs, 2,482,254 checks, no difference; 34 of 34 planted faults seen, gcc and clang. `a1_hand` 12,151 times, the driver's next turn as often, `a1_carry` 8,288. **The value of a call that was handed over goes to the row `f->origin.site`, not `f->call`**: 3,660 of 6,879 returns differ, and `r_return` with `below` says the right one. I repeated plans at 4 frames (103,797 checks) and planted just this fault: seen.
 - **Exit 0 with a "stack guard" that no plan ordered: never** in 10,368 runs at 1, 2 and 3 frames; 3,382 ended there with exit 3.
 - **Images against frozen records, without Lean** ([runs/ends.txt](runs/ends.txt)): the starts of edition 4's own set whose text is accepted, both observers, gcc. **All 1,223 runs with exit 0 have the frozen bytes**; 39 are refusals of a document, as due; 6 (left shifts to more than 2^64 digits) end with exit 3, where the frozen record has an answer. That is a limit of the build, and it is what the theorem lets happen. 21 of the 1,223 are mere reports.
+- **The example machine that meets no limit beside `LoomE4`**: 95 programs, 13 runs each with other allowances and plans, among them two with drivers: no difference ([runs/machine.txt](runs/machine.txt) has six of them). Texts with `shl` are left out: `LoomE4` computes a shift's value also where it is refused, and a large one breaks Lean's arithmetic off.
+- **`textcheck4` and 2,019 random changes in one place** of three texts, two of them with drivers: 2 accepted, both a way of a driver printed twice, which does no harm ([runs/mut.txt](runs/mut.txt)).
 - **Lean's kernel**: 16 texts: the fourteen of before in edition 4's form, one with all seven operations, and **program 15 of the shelf** (divisible by three), whose definitions hand their calls over.
 - Example machines: one that meets no limit and ends each accepted text with exit 0 (proved for all of them), and ten kinds that meet one, none with exit 0.
 

@@ -17,7 +17,8 @@ def whole(folder, due=""):
     """None, or the first stage that stops and its first error. `due`: of a planted fault the files that must notice. If they are parts of the library, only they
     are built, with what they need; a fault that they let pass is then not as due."""
     parts = ["Text." + f[5:-5] for f in due.split("|") if f.startswith("Text/")]
-    for stage, command in (("build", ["lake", "build", *(parts or ["Text", "LoomE4.Decode"])]), ("audit", ["lake", "env", "lean", "checks/Audit.lean"])):
+    # The files with texts one after another: the kernel needs up to 6 GB for each.
+    for stage, command in (*(("build", ["lake", "build", m]) for m in parts or ["Text." + m for m in MODULES]), ("build", ["lake", "build", *(parts or ["Text", "LoomE4.Decode"])]), ("audit", ["lake", "env", "lean", "checks/Audit.lean"])):
         code, out = run(folder, *command)
         if code or "warning" in out:
             wrong = re.search(r"(?:error|warning): (\S+?\.lean):(\d+):\d+: (.*)", out) or re.search(r"(\S+?\.lean):(\d+):\d+: (?:error|warning)[^:]*: (.*)", out)
@@ -47,9 +48,9 @@ FAULTS = [  # what, file, old, new, the file that must notice, a word of its mes
     ("layout: `root` hands over too", SOURCE, "(some ⟨f, a, [], !root⟩) n", "(some ⟨f, a, [], true⟩) n", RIGHT, ""),
     ("layout: what is handed over keeps the variables", SOURCE, "    else if z.hands then\n      .orStop (.tail i) :: ((z.held ++ (List.range z.arity).reverse).map", "    else if z.hands then\n      .orStop (.tail i) :: (((List.range z.arity).reverse).map", BESIDE, ""),
     ("drivers: a way that is missing passes", SOURCE, "    (given.getD g []).all fun (j, h) => t.road d.number j = some h", "    (given.getD g []).all fun (j, h) => t.road d.number j = some h || j = j", RIGHT, ""),
-    ("drivers: the first call isn't looked at", SOURCE, "  | some G => t.road G i = some g\n", "  | some G => G = G && g = g\n", RIGHT, ""),
+    ("drivers: the first call isn't looked at", SOURCE, "  | some G => t.road G i = some g\n", "  | some G => t.road G i = some g || g = g\n", RIGHT, ""),
     ("drivers: the room isn't looked at", SOURCE, "| some r => r.arity ≤ d.room |", "| some r => r.arity ≤ r.arity + d.room |", AUDIT, "too little room"),
-    ("drivers: two may have one number", SOURCE, "  (t.drivers.map (·.number)).Nodup &&\n", "", AUDIT, "two of one number"),
+    ("drivers: two may have one number", SOURCE, "  (t.drivers.map (·.number)).Nodup &&\n", "  (t.drivers.map (·.number)).length = t.drivers.length &&\n", AUDIT, "two of one number"),
     ("C's meaning: a driver returns after one call", ASSUMED, "via = none ∨ st ≠ .done ∨ (M.view s').next = 0 →", "via = none ∨ st ≠ .done ∨ (M.view s').next ≠ 0 →", RIGHT, ""),
     ("C's meaning: the next definition has the frame of the last", ASSUMED, "M.view (M.follow text o s') = { M.view s' with cells := fun _ => none } ∧", "(M.view (M.follow text o s')).said = (M.view s').said ∧", RIGHT, ""),
     ("statement: the record of a run with one more work", ASSUMED, "o.schedule o.input o.allowance)) ∧\n    ((M.view", "o.schedule o.input ⟨o.allowance.W + 1, o.allowance.C⟩)) ∧\n    ((M.view", RIGHT, ""),
