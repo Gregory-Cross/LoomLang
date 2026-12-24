@@ -22,18 +22,18 @@ It makes a new clone and touches nothing else. It stops at the first difference 
 
 | | Command | Must end with | Here | On Windows |
 |---|---|---|---:|---|
-| A | in `reference/lean/E3-shelf`: `checks/check.py --fresh` | `kernel again: … passed` | FRESH3 | yes |
-| B | the same in `E4-shelf` | the same | FRESH4 | yes |
-| C | after `lake build` there: `checks/check.py --faults`, in both | 85 and 69 of … as they should be | FAULTS | yes |
-| D | in `reference/lean/E3` and `E4`: `checks/build.py`, then `checks/faults.py "each other"` | `kernel again: … passed`; `1 noticed of 1` | 3 min | yes |
+| A | in `reference/lean/E3-shelf`: `checks/check.py --fresh` | `kernel again: … passed` | 8 min 30 s | yes |
+| B | the same in `E4-shelf` | the same | 12 min | yes |
+| C | after `lake build` there: `checks/check.py --faults`, in both | 85 of 85, 69 of 69 `as they should be` (64 of 64 without b) | 24 and 23 min in two runs each | yes |
+| D | in `reference/lean/E3` and `E4`: `checks/build.py --fresh`, then `checks/faults.py "each other"` | `kernel again: … passed`; `1 noticed of 1` | 8 min from nothing, 2 min | yes |
 | E | `examples/run.py all --evaluator EV` | 46 `MATCH` (30 without b) | 19 s | yes |
 | F | `compiler/m2/development/layout_writer_test.py`, then with `--faults` | `0 wrong`; `20 of 20` | 23 s, 1 min | yes |
 | G | `compiler/m2/development/a4_real.py NEW_FOLDER EV` | `PASS 12 runs of 12 due` | 9 s | no, needs gcc on Linux |
 | H | `compiler/linux_compile_test.py EV` | `All passed.` | 7 s | no |
 | I | `docs/start/check_pages.py` | `162 as printed, 0 not` with all patches, 99 with none of the owner's | 2 min | no |
-| J | with i: `docs/start/prove/check_page.py` | `as they say` | PROVE | no |
+| J | with i: `docs/start/prove/check_page.py` | `as they say` | 26 s | no |
 
-**At the same time:** A and B, if 6 GB are free; E to I beside them. C only after A and B have passed; its two halves side by side. No native build beside the Lean checks. The least before a push: A, B, E, F on the PC, G to I on any Linux.
+**At the same time:** A and B, if 6 GB are free; E to I beside them. C only after A and B have passed, in halves side by side: `checks/part_of_faults.py FOLDER 0 2` and `… 1 2` of this delivery. All of it takes about an hour and a half. No native build beside the Lean checks. The least before a push: A, B, E, F on the PC, G to I on any Linux.
 
 **A difference**
 
