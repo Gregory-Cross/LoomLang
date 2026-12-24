@@ -177,7 +177,7 @@ impl<'t> Run<'_, 't> {
                 ("reference", self.values.name(index)),
                 ("value", Out::Number(i.clone())),
             ];
-            let field = i.as_u64().and_then(|i| fields.get(i as usize));
+            let field = i.as_u64().and_then(|i| fields.get(usize::try_from(i).ok()?));
             event.position_check = Some(vec![
                 ("arity", Out::Number(arity.into())),
                 ("tuple", self.values.name(subject)),
