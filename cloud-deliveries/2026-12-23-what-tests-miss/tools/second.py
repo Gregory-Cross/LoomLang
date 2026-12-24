@@ -33,7 +33,7 @@ def compare(at, variant, rows):
 
 
 if __name__ == "__main__":
-    lines = {json.loads(l)["start"]: l for l in open(sys.argv[3], encoding="utf-8").read().split("\n")[:-1]}
+    lines = {json.loads(l)["start"]: l for l in open(sys.argv[3], "rb").read().decode().split("\n")[:-1]}
     rows = []
     for n, o, code, text in map(json.loads, open(sys.argv[4], encoding="utf-8")): rows.append((n, lines[n], o, code, text))
     got = compare(sys.argv[1], sys.argv[2], rows); count = collections.Counter(tuple(sorted((k, v.split(":")[0]) for k, v in g.items())) for g in got.values())
