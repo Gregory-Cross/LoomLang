@@ -1,6 +1,6 @@
 Make the reference evaluator faster and let it need less memory
 
-No record, price, name or exit changes. Two messages change, see 4. Seven
+No record, price, name or exit changes. Two messages change, see 4. Eight
 patches in one commit:
 
   1. A run of edition 3 keeps its last payment alone in memory, so a long loop
@@ -16,6 +16,8 @@ patches in one commit:
      unknown, an account that keeps every tenth payment, and a missing site
      read as another one.
   7. It sees that last fault also when the nearest name before it is taken.
+  8. contrib/evaluator-rust/compare knows the new message on the reserved roots,
+     which it took for another kind of refusal.
 
 The two images and the digests that follow from them are new.
 
