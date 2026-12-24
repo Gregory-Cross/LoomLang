@@ -1,0 +1,2117 @@
+diff --git a/examples/09-shortest-walk/README.md b/examples/09-shortest-walk/README.md
+index cb91d0dc3abb1d6c65fce390fffb9494e888c442..1edf565b73a331f3cd66ceb8dbeb815fdff4eac6 100644
+--- a/examples/09-shortest-walk/README.md
++++ b/examples/09-shortest-walk/README.md
+@@ -10,6 +10,15 @@ An edge [u, v, w] leads from u to v and costs w, which may be negative. Points a
+ 
+ In the first input there is one edge, from 1 to 2, with cost 2. `P` is [0, 2] and the path is [1], so the distance is 2. The second input claims 3 with `P` = [0, 3]. There the number grows by more than the cost, so it is rejected.
+ 
++**How much to allow.** For a graph with n points and m edges and a `path` of p edges, let M be the largest number in question and certificate, signs left off. Let B be the number of binary digits of the largest of 6, m and (p + 3) · M, let q be the number of binary digits of 4B + 4, and let k = 9m + 3n + 2p + 10. This is always enough:
++
++- work: k · (25B + 18q + 55)
++- construction: k · (2B + 6)
++
++It holds for a right certificate and for a wrong one, also if the path names an edge that isn't there, as long as `S`, `T` and `P` have n numbers each. That is [proved](../../reference/lean/E3-shelf/README.md). It says that the run ends with an answer, not that the answer is yes, and nothing about seconds, memory or the length of the record.
++
++For the first input n = 2, m = 1, p = 1 and M = 2, so B = 4 (the largest number is 8), q = 5 and k = 27. That gives 6615 and 378, less than twice what the run pays.
++
+ Try the first input with the distance 3 in the question and the certificate as it is. The certificate still proves 2, so the line says `nothing shown`.
+ 
+ | Input | Ending | Paid |
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index 52a0ef6e80d9a481191a6b887fe57a7b7739ceee..39285e34361ff33188effaa923af4979bb4d1c20 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -19,6 +19,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 07 | `everyRun` | [Shelf/Difference.lean](Shelf/Difference.lean) |
+ | 08 | `primeRun` | [Shelf/Prime/Proved.lean](Shelf/Prime/Proved.lean) |
+ | 09 | `shelfShortestRun`, `shelfNoPathRun`, `shelfNegativeRun` | [Shelf/Walk/FiniteSound.lean](Shelf/Walk/FiniteSound.lean), [Shelf/Walk/NoPathSound.lean](Shelf/Walk/NoPathSound.lean), [Shelf/Walk/NegativeSound.lean](Shelf/Walk/NegativeSound.lean) |
++| 09, how much is enough | `WalkAllowance.enough` | [Shelf/Walk/Price/Allowance.lean](Shelf/Walk/Price/Allowance.lean) |
+ | 10 | `everyRun` | [Shelf/Pell/Any.lean](Shelf/Pell/Any.lean) |
+ | 11, less than its page claims | `rotationRun` | [Shelf/Planar/Proved.lean](Shelf/Planar/Proved.lean) |
+ | 12 | `irreducibleRun` | [Shelf/Poly/Proved.lean](Shelf/Poly/Proved.lean) |
+@@ -59,6 +60,7 @@ An allowance that covers the price gives this answer, exactly the price is paid,
+ - If a run on ⟨1, S⟩ returns `no-path.0(⟨⟩)`, no walk leads from s to t (`shelfNoPathRun`).
+ - If a run on ⟨2, v, pre, cycle, post⟩ returns `unbounded.0(⟨⟩)`, then for every whole number there is a cheaper walk from s to t (`shelfNegativeRun`).
+ - Let s and t be among 1, …, n, let every edge join two of these points, and let a or b be 0 in each cost. Then exactly one of the three kinds has a certificate that the program accepts (`graphTrichotomy`).
++- How much is enough: let the graph be as in the line before, with m edges. In a certificate ⟨0, S, T, P, path⟩ let S, T and P have n entries, in ⟨1, S⟩ let S have n; for ⟨2, v, pre, cycle, post⟩ nothing more is asked. The certificate may say anything, right or wrong. Let p be the length of `path`, or 0, or that of pre, cycle and post together, and let no number in the input be larger than M. With B = bits(max(6, m, (p + 3) · M)) and k = 9m + 3n + 2p + 10, an allowance of k · (25B + 18 · bits(4B + 4) + 55) work and k · (2B + 6) construction is enough: a run that nobody interrupts returns an answer (`WalkAllowance.enough`). bits(x) is the number of binary digits of x.
+ 
+ **Program 10.** The input is ⟨d, x, y, 0, a0, rows⟩, a row being three naturals.
+ 
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index 804c43b090c7c231cddef9dd4b67e63529529581..976a00f5c3fd03c794deb9999232bb1c45917141 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -1,4 +1,5 @@
+ import Shelf.Proved
++import Shelf.Walk.Price.Allowance
+ import Shelf.Pell.ShelfAudit
+ import Shelf.Double
+ import Shelf.Prime.Proved
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Allowance.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Allowance.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..11daccd3a6a760ed95bb91a0c60c18522e13edff
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Allowance.lean
+@@ -0,0 +1,96 @@
++import Shelf.Walk.Price.Sharp
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 100000
++set_option maxHeartbeats 4000000
++/-- One short form for all three kinds: n points, m edges, p edges named in the certificate, no number above M. -/
++def allowance (n m p M : Nat) : Pair :=
++  let B := bits (max 6 (max m ((p + 3) * M)))
++  let k := 9 * m + 3 * n + 2 * p + 10
++  ⟨k * (25 * B + 18 * bits (4 * B + 4) + 55), k * (2 * B + 6)⟩
++
++/-- A certificate of the right form with p edges named in it. Its numbers may be anything up to M: marks other than 0 and 1, edges that aren't there. -/
++inductive Formed (n M : Nat) : Value → Nat → Prop
++  | distance (S T : List Nat) (P : List (Nat × Nat)) (path : List Nat) (h : finiteForm n M S T P path) : Formed n M (.tuple [.nat 0, nv S, nv T, pvs P, nv path]) path.length
++  | noWalk (S : List Nat) (h : noPathForm n M S) : Formed n M (.tuple [.nat 1, nv S]) 0
++  | noLeast (v : Nat) (pre cycle post : List Nat) (h : negativeForm M v pre cycle post) :
++      Formed n M (.tuple [.nat 2, .nat v, nv pre, nv cycle, nv post]) (pre.length + cycle.length + post.length)
++
++theorem width_le {n m k p M : Nat} (h1 : 1 ≤ n) (hn : n ≤ M) (hk : k ≤ p) : width n m k M ≤ bits (max 6 (max m ((p + 3) * M))) := by
++  apply bits_mono
++  have a : (k + 1) * M ≤ (p + 3) * M := Nat.mul_le_mul_right _ (by omega)
++  have b : 3 * M ≤ (p + 3) * M := Nat.mul_le_mul_right _ (by omega)
++  have c : (p + 3) * 1 ≤ (p + 3) * M := Nat.mul_le_mul_left _ (by omega)
++  omega
++
++/-- The short form at a smaller width is smaller. -/
++theorem widen {B D k : Nat} (h : B ≤ D) : (⟨k * (25 * B + 18 * bits (4 * B + 4) + 55), k * (2 * B + 6)⟩ : Pair) ≤ ⟨k * (25 * D + 18 * bits (4 * D + 4) + 55), k * (2 * D + 6)⟩ := by
++  have := bits_mono (show 4 * B + 4 ≤ 4 * D + 4 by omega)
++  exact ⟨Nat.mul_le_mul_left _ (by omega), Nat.mul_le_mul_left _ (by omega)⟩
++
++theorem least {n m k M : Nat} : 3 ≤ width n m k M ∧ 5 ≤ bits (4 * width n m k M + 4) := by
++  have h : 3 ≤ width n m k M := Nat.le_trans (by decide : 3 ≤ bits 6) (bits_mono (Nat.le_max_left _ _))
++  exact ⟨h, Nat.le_trans (by decide : 5 ≤ bits 16) (bits_mono (by omega))⟩
++
++theorem distance_le {n m p M : Nat} (h1 : 1 ≤ n) (hn : n ≤ M) : sharpFinite n m p M ≤ allowance n m p M := by
++  refine leT ?_ (widen (width_le (m := m) h1 hn (Nat.le_refl p)))
++  obtain ⟨hB, hc⟩ := @least n m p M
++  unfold sharpFinite; dsimp only
++  generalize width n m p M = B at *
++  simp only [finiteBill, maskBill, maskScanBill, maskStep, potBill, potScanBill, potStep, edgesFiniteBill, finiteStep, finiteEdgeBill, forwardBill, backwardBill, ineqBill, boundedBill, walkBill, walkStep, walkEnd, checkBill, dispatchBill, edgesValidBill, edgesValidStep, edgeValidBill, splitBill, arrEnd, edgeEnd, vertexBill, natokBill, signedBill, scalarBill, bill, scale, U, Q, A, S, J, L, T3, F, entryQuote, Quote.price, Quote.known, Pair.le_def, Pair.add_W, Pair.add_C]
++  generalize bits (4 * B + 4) = c at *
++  obtain ⟨b, rfl⟩ : ∃ b, B = b + 3 := ⟨B - 3, by omega⟩
++  obtain ⟨e, rfl⟩ : ∃ e, c = e + 5 := ⟨c - 5, by omega⟩
++  -- what the short form has over
++  constructor
++  · exact Nat.le.intro (k := 7*b*m + 9*b*n + 20*b + 14*e*m + 2*e*n + 4*e*p + 20*e + 143*m + 39*n + 28*p + 129) (by grind)
++  · exact Nat.le.intro (k := 2*b*n + 2*b + 12*m + 4*n + 4*p) (by grind)
++
++theorem noWalk_le {n m M : Nat} (h1 : 1 ≤ n) (hn : n ≤ M) : sharpNoPath n m M ≤ allowance n m 0 M := by
++  refine leT ?_ (widen (width_le (m := m) h1 hn (Nat.le_refl 0)))
++  obtain ⟨hB, hc⟩ := @least n m 0 M
++  unfold sharpNoPath; dsimp only
++  generalize width n m 0 M = B at *
++  simp only [noPathBill, maskBill, maskScanBill, maskStep, edgesForwardBill, forwardStep, forwardBill, checkBill, dispatchBill, edgesValidBill, edgesValidStep, edgeValidBill, splitBill, arrEnd, edgeEnd, vertexBill, natokBill, signedBill, scalarBill, bill, scale, U, Q, A, S, J, L, T3, F, entryQuote, Quote.price, Quote.known, Pair.le_def, Pair.add_W, Pair.add_C]
++  generalize bits (4 * B + 4) = c at *
++  obtain ⟨b, rfl⟩ : ∃ b, B = b + 3 := ⟨B - 3, by omega⟩
++  obtain ⟨e, rfl⟩ : ∃ e, c = e + 5 := ⟨c - 5, by omega⟩
++  -- what the short form has over
++  constructor
++  · exact Nat.le.intro (k := 125*b*m + 60*b*n + 150*b + 90*e*m + 42*e*n + 104*e + 1063*m + 523*n + 1212) (by grind)
++  · exact Nat.le.intro (k := 12*b*m + 5*b*n + 14*b + 62*m + 29*n + 68) (by grind)
++
++theorem noLeast_le {n m p q r M : Nat} (h1 : 1 ≤ n) (hn : n ≤ M) : sharpNegative n m M p q r ≤ allowance n m (p + q + r) M := by
++  refine leT ?_ (widen (width_le (m := m) h1 hn (show longest p q r ≤ p + q + r by unfold longest; omega)))
++  obtain ⟨hB, hc⟩ := @least n m (longest p q r) M
++  unfold sharpNegative; dsimp only
++  generalize width n m (longest p q r) M = B at *
++  simp only [negativeBill, boundedBill, walkBill, walkStep, walkEnd, checkBill, dispatchBill, edgesValidBill, edgesValidStep, edgeValidBill, splitBill, arrEnd, edgeEnd, vertexBill, natokBill, signedBill, scalarBill, bill, scale, U, Q, A, S, J, L, T3, F, entryQuote, Quote.price, Quote.known, Pair.le_def, Pair.add_W, Pair.add_C]
++  generalize bits (4 * B + 4) = c at *
++  obtain ⟨b, rfl⟩ : ∃ b, B = b + 3 := ⟨B - 3, by omega⟩
++  obtain ⟨e, rfl⟩ : ∃ e, c = e + 5 := ⟨c - 5, by omega⟩
++  -- what the short form has over
++  constructor
++  · exact Nat.le.intro (k := 162*b*m + 75*b*n + 77*b + 114*e*m + 54*e*n + 4*e*(p + q + r) + 60*e + 1361*m + 660*n + 28*(p + q + r) + 534) (by grind)
++  · exact Nat.le.intro (k := 15*b*m + 6*b*n + 8*b + 77*m + 36*n + 4*(p + q + r) + 16) (by grind)
++
++/-- Whatever the certificate of the right form says: with this much, a run that nobody interrupts returns an answer. -/
++theorem enough {n M s t p : Nat} {G : List Edges.Edge} {c : Value} (hM : n ≤ M) (hG : graphForm n M s t G) (hc : Formed n M c p) {k : Pair}
++    (hk : allowance n G.length p M ≤ k) :
++    ∃ o v, Runs program none (entryInput n s t G c) k o ∧ (∀ o', Runs program none (entryInput n s t G c) k o' → o' = o) ∧
++      o.result = .returned v ∧ total o.trace ≤ allowance n G.length p M := by
++  cases hc with
++  | distance S T P path h =>
++    have le := distance_le (m := G.length) (p := path.length) hG.1 hM
++    obtain ⟨o, v, _, h1, h2, h3, rfl, h5⟩ := enoughFinite n M s t G S T P path hG h k (leT le hk)
++    exact ⟨o, v, h1, h2, h3, leT h5 le⟩
++  | noWalk S h =>
++    have le := noWalk_le (m := G.length) hG.1 hM
++    obtain ⟨o, v, _, h1, h2, h3, rfl, h5⟩ := enoughNoPath n M s t G S hG h k (leT le hk)
++    exact ⟨o, v, h1, h2, h3, leT h5 le⟩
++  | noLeast v pre cycle post h =>
++    have le := noLeast_le (m := G.length) (p := pre.length) (q := cycle.length) (r := post.length) hG.1 hM
++    obtain ⟨o, v, _, h1, h2, h3, rfl, h5⟩ := enoughNegative n M s t v G pre cycle post hG h k (leT le hk)
++    exact ⟨o, v, h1, h2, h3, leT h5 le⟩
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Arrays.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Arrays.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..bafe2822ee4d53c9105523373f0fb42c76c52734
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Arrays.lean
+@@ -0,0 +1,139 @@
++import Shelf.Walk.Price.Signed
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++
++def maskStep (B:Nat):Pair:=bill B 14 1 1 0 1 0 0 0+scalarBill B
++def arrEnd (B:Nat):Pair:=bill B 3 1 0 0 0 0 0 0
++def maskScanBill (B k:Nat):Pair:=splitBill k (maskStep B) (arrEnd B)
++def maskBill (B n:Nat):Pair:=bill B 8 0 0 0 0 1 0 0+scalarBill B+maskScanBill B n
++theorem maskScan_call (B i:Nat)(xs:List Nat)(hi:i≤xs.length)(hxs:∀ x∈xs,bits x≤B)(hn:bits xs.length≤B)(hB:bits 6≤B):
++ ∃ v,boolOut v ∧ BCall program 16 [nv xs,.nat xs.length,.nat i] v (maskScanBill B (xs.length-i)):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ induction hh:xs.length-i generalizing i with
++ | zero=>
++   have he:i=xs.length:=by omega
++   subst i
++   refine ⟨yes,Or.inl rfl,?_⟩
++   apply from_call (e:=maskLoopBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=50)
++   · simp [maskLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff] <;> rfl
++   · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,cmp_bound hn hn,leR _,trivial⟩
++   · rfl
++   · simp [maskScanBill,split_zero,arrEnd,bill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++ | succ k ih=>
++   have hlt:i<xs.length:=by omega
++   have hk:xs.length-(i+1)=k:=by omega
++   have hcur:bits i≤B:=Nat.le_trans (bits_mono hi) hn
++   have hnext:bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤xs.length)) hn
++   let x:=atN xs i
++   have hmem:x∈xs:=by simp [x,atN,List.getElem?_eq_getElem hlt,List.getElem_mem]
++   have hxb:=hxs x hmem
++   have hb1':bits 1≤B:=hb1
++   have hle:=le_call hxb hb1'
++   have hg:getEvent (.tuple (xs.map Value.nat)) (.nat i)=(.known .getInside (2+bits i) 0,.nat x):=getN xs i hlt
++   obtain ⟨v,hv,hr⟩:=ih (i+1) (by omega) hk
++   let o:Oracle:=fun f vs=>if f=16 then some (v,maskScanBill B k) else oracleScalar B f vs
++   by_cases hx:x≤1
++   · refine ⟨v,hv,?_⟩
++     apply from_call (e:=maskLoopBody) rfl
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=65)
++     · simp [maskLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,hg,nv,oracleScalar,o,hlt,hx] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmp_bound hcur hn | exact add_bound hcur hb1 hnext | exact get_inside_bound hcur | (simpa [flag,yes,no,truth,Value.empty,hx] using hle) | (simpa [nv] using hr) | exact True.intro | apply And.intro
++     · rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,maskScanBill]
++       rw [split_succ];simp [maskStep,arrEnd,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++   · refine ⟨no,Or.inr rfl,?_⟩
++     apply from_call (e:=maskLoopBody) rfl
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=65)
++     · simp [maskLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,hg,nv,oracleScalar,o,hlt,hx] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmp_bound hcur hn | exact get_inside_bound hcur | (simpa [flag,yes,no,truth,Value.empty,hx] using hle) | exact True.intro | apply And.intro
++     · rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,maskScanBill]
++       rw [split_succ];simp [maskStep,arrEnd,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++theorem mask_call (B n:Nat)(xs:List Nat)(hl:xs.length=n)(hxs:∀ x∈xs,bits x≤B)(hn:bits n≤B)(hB:bits 6≤B):
++ ∃ v,boolOut v ∧ BCall program 15 [nv xs,.nat n] v (maskBill B n):=by
++ subst n
++ obtain ⟨v,hv,hr⟩:=maskScan_call B 0 xs (Nat.zero_le _) hxs hn hB
++ have heq:=eq_call hn hn
++ let o:Oracle:=fun f vs=>if f=16 then some (v,maskScanBill B xs.length) else oracleScalar B f vs
++ refine ⟨v,hv,?_⟩
++ apply from_call (e:=maskBody) rfl
++ apply from_eval (t:=tariff B) (o:=o) (fuel:=60)
++ · simp [maskBody,eval,args,oracleScalar,o,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,len_tariff,nv,lengthEvent] <;> rfl
++ · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++   repeat' first | exact leR _ | exact len_bound hn | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [nv] using hr) | exact True.intro | apply And.intro
++ · rfl
++ · simp [seq,emit,cons,outArgs,fixed,app,nil,maskBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++
++def potStep (B:Nat):Pair:=bill B 13 1 1 0 1 0 0 0+signedBill B
++def potScanBill (B k:Nat):Pair:=splitBill k (potStep B) (arrEnd B)
++def potBill (B n:Nat):Pair:=bill B 8 0 0 0 0 1 0 0+scalarBill B+potScanBill B n
++theorem potScan_call (B i:Nat)(xs:List (Nat×Nat))(hi:i≤xs.length)(hxs:∀ x∈xs,bits x.1≤B ∧ bits x.2≤B)(hn:bits xs.length≤B)(hB:bits 6≤B):
++ ∃ v,boolOut v ∧ BCall program 21 [pvs xs,.nat xs.length,.nat i] v (potScanBill B (xs.length-i)):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ induction hh:xs.length-i generalizing i with
++ | zero=>
++   have he:i=xs.length:=by omega
++   subst i
++   refine ⟨yes,Or.inl rfl,?_⟩
++   apply from_call (e:=potLoopBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=50)
++   · simp [potLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff] <;> rfl
++   · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,cmp_bound hn hn,leR _,trivial⟩
++   · rfl
++   · simp [potScanBill,split_zero,arrEnd,bill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++ | succ k ih=>
++   have hlt:i<xs.length:=by omega
++   have hk:xs.length-(i+1)=k:=by omega
++   have hcur:bits i≤B:=Nat.le_trans (bits_mono hi) hn
++   have hnext:bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤xs.length)) hn
++   let x:=atP xs i
++   have hmem:x∈xs:=by simp [x,atP,List.getElem?_eq_getElem hlt,List.getElem_mem]
++   have hxB:=hxs x hmem
++   have hsg:=signed_call hxB.1 hxB.2 hB
++   have hg:getEvent (.tuple (xs.map pv)) (.nat i)=(.known .getInside (2+bits i) 0,pv x):=getP xs i hlt
++   obtain ⟨v,hv,hr⟩:=ih (i+1) (by omega) hk
++   let o:Oracle:=fun f vs=>if f=21 then some (v,potScanBill B k) else if f=22 then some (flag (decide (x.1=0∨x.2=0)),signedBill B) else oracleScalar B f vs
++   by_cases hx:x.1=0∨x.2=0
++   · refine ⟨v,hv,?_⟩
++     apply from_call (e:=potLoopBody) rfl
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=65)
++     · simp [potLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,hg,pvs,oracleScalar,o,hlt,hx] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmp_bound hcur hn | exact add_bound hcur hb1 hnext | exact get_inside_bound hcur | (simpa [flag,yes,no,truth,Value.empty,hx,pv] using hsg) | (simpa [pvs] using hr) | exact True.intro | apply And.intro
++     · rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,potScanBill]
++       rw [split_succ];simp [potStep,arrEnd,bill,scalarBill,signedBill,natokBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++   · refine ⟨no,Or.inr rfl,?_⟩
++     apply from_call (e:=potLoopBody) rfl
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=65)
++     · simp [potLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,hg,pvs,oracleScalar,o,hlt,hx] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmp_bound hcur hn | exact get_inside_bound hcur | (simpa [flag,yes,no,truth,Value.empty,hx,pv] using hsg) | exact True.intro | apply And.intro
++     · rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,potScanBill]
++       rw [split_succ];simp [potStep,arrEnd,bill,scalarBill,signedBill,natokBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++theorem pot_call (B n:Nat)(xs:List (Nat×Nat))(hl:xs.length=n)(hxs:∀ x∈xs,bits x.1≤B ∧ bits x.2≤B)(hn:bits n≤B)(hB:bits 6≤B):
++ ∃ v,boolOut v ∧ BCall program 20 [pvs xs,.nat n] v (potBill B n):=by
++ subst n
++ obtain ⟨v,hv,hr⟩:=potScan_call B 0 xs (Nat.zero_le _) hxs hn hB
++ have heq:=eq_call hn hn
++ let o:Oracle:=fun f vs=>if f=21 then some (v,potScanBill B xs.length) else oracleScalar B f vs
++ refine ⟨v,hv,?_⟩
++ apply from_call (e:=potBody) rfl
++ apply from_eval (t:=tariff B) (o:=o) (fuel:=60)
++ · simp [potBody,eval,args,oracleScalar,o,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,len_tariff,pvs,lengthEvent] <;> rfl
++ · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++   repeat' first | exact leR _ | exact len_bound hn | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [pvs] using hr) | exact True.intro | apply And.intro
++ · rfl
++ · simp [seq,emit,cons,outArgs,fixed,app,nil,potBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/BoundedWalk.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/BoundedWalk.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3bf8f6b95634fe06502b75dcecb9d85e4fcd228b
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/BoundedWalk.lean
+@@ -0,0 +1,33 @@
++import Shelf.Walk.Price.WalkLoop
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++def boundedBill (B k:Nat):Pair:=bill B 14 0 0 0 0 1 0 0+scalarBill B+walkBill B k
++theorem bounded_call (B n M lim start:Nat)(G:List Edges.Edge)(ids:List Nat)
++ (hG:∀ e∈G,EdgeCap n M e)(hids:∀ x∈ids,bits x≤B)(hs:start≤n)
++ (hn:bits n≤B)(hm:bits G.length≤B)(hl:bits ids.length≤B)(hM:bits M≤B)(hlim:bits lim≤B)(ha:bits (ids.length*M)≤B)(hB:bits 6≤B):
++ ∃ v,WalkOut n (ids.length*M) (ids.length*M) v ∧
++ BCall program 1 [gv G,.nat G.length,nv ids,.nat lim,.nat start] v (boundedBill B ids.length):=by
++ have hle:=le_call hl hlim
++ obtain ⟨v,hv,hwalk⟩:=walk_call B n M 0 start 0 0 G ids hG hids (Nat.zero_le _) hs hn hm hl hM (by simpa using ha) (by simpa using ha) hB
++ let o:Oracle:=fun f vs=>if f=24 then some (v,walkBill B ids.length) else oracleScalar B f vs
++ by_cases h:ids.length≤lim
++ · refine ⟨v,by simpa using hv,?_⟩
++   apply from_call (e:=boundedWalkBody) rfl
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=70)
++   · simp [boundedWalkBody,eval,args,oracleScalar,flag,yes,no,analyse,findArm,truth,Value.empty,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,nv,lengthEvent,len_tariff,o,h] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact len_bound hl | (simpa [flag,yes,no,truth,Value.empty,h] using hle) | (simpa [nv] using hwalk) | exact True.intro | apply And.intro
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,boundedBill,bill,U,Q,A,S,J,L,T3,F,scalarBill,scale,Pair.le_def] <;> omega
++ · refine ⟨no,Or.inl rfl,?_⟩
++   apply from_call (e:=boundedWalkBody) rfl
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=70)
++   · simp [boundedWalkBody,eval,args,oracleScalar,flag,yes,no,analyse,findArm,truth,Value.empty,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,nv,lengthEvent,len_tariff,o,h] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact len_bound hl | (simpa [flag,yes,no,truth,Value.empty,h] using hle) | exact True.intro | apply And.intro
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,boundedBill,bill,U,Q,A,S,J,L,T3,F,scalarBill,scale,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Dispatch.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Dispatch.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f71a788dfcf227eb23220a13c20029c577419df
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Dispatch.lean
+@@ -0,0 +1,62 @@
++import Shelf.Walk.Price.Graph
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++def dispatchBill (B:Nat)(branch:Pair):Pair:=bill B 33 0 0 0 1 0 0 0+scale 3 (scalarBill B)+branch
++def checkBill (B m:Nat)(branch:Pair):Pair:=bill B 43 0 0 0 5 2 0 0+scale 2 (scalarBill B)+scale 2 (vertexBill B)+natokBill B+edgesValidBill B m+dispatchBill B branch
++def entryInput (n s t:Nat)(G:List Edges.Edge)(cert:Value):Value:=.tuple [.nat n,.nat s,.nat t,gv G,cert]
++theorem dispatch_call (B n s t mode:Nat)(G:List Edges.Edge)(rest:List Value)(v:Value)(p:Pair)
++ (hmode:mode≤2)(hB:bits 6≤B)
++ (hc:BCall program (if mode=0 then 9 else if mode=1 then 19 else 18)
++   [gv G,.nat n,.nat G.length,.nat s,.nat t,.tuple (.nat mode::rest)] v p):
++ BCall program 3 [gv G,.nat n,.nat G.length,.nat s,.nat t,.tuple (.nat mode::rest)] v (dispatchBill B p):=by
++ have hb0:bits 0≤B:=hsmall (by decide : 0≤6) hB
++ have hb1:bits 1≤B:=hsmall (by decide : 1≤6) hB
++ have hb2:bits 2≤B:=hsmall (by decide : 2≤6) hB
++ have hbM:bits mode≤B:=hsmall hmode hb2
++ have hle:=le_call hbM hb2
++ have hEq0:=eq_call hbM hb0
++ have hEq1:=eq_call hbM hb1
++ let o:Oracle:=fun f vs=>if f=9 || f=19 || f=18 then some (v,p) else oracleScalar B f vs
++ apply from_call (e:=dispatchBody) rfl
++ by_cases h0:mode=0 <;> by_cases h1:mode=1
++ all_goals try omega
++ all_goals
++  apply from_eval (t:=tariff B) (o:=o) (fuel:=90)
++  · simp [dispatchBody,eval,args,oracleScalar,flag,yes,no,analyse,findArm,truth,Value.empty,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,get_tariff,getEvent,o,hmode,h0,h1] <;> rfl
++  · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++    repeat' first | exact leR _ | exact get_inside_bound hb0 | (simpa [flag,yes,no,truth,Value.empty,hmode,h0,h1] using hle) | (simpa [flag,yes,no,truth,Value.empty,h0,h1] using hEq0) | (simpa [flag,yes,no,truth,Value.empty,h0,h1] using hEq1) | (simpa [h0,h1] using hc) | exact True.intro | apply And.intro
++  · rfl
++  · simp [seq,emit,cons,outArgs,fixed,app,nil,dispatchBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++
++theorem check_call (B n M s t:Nat)(G:List Edges.Edge)(cert:Value)(v:Value)(p:Pair)
++ (hn1:1≤n)(hs1:1≤s)(hs:s≤n)(ht1:1≤t)(ht:t≤n)(hG:GraphOK n M G)
++ (hn:bits n≤B)(hm:bits G.length≤B)(hM:bits M≤B)(hB:bits 6≤B)
++ (hc:BCall program 3 [gv G,.nat n,.nat G.length,.nat s,.nat t,cert] v (dispatchBill B p)):
++ BExpr program [entryInput n s t G cert] checkBody v (checkBill B G.length p):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ have h0:bits 0≤B:=hb1
++ have h1:bits 1≤B:=hb1
++ have h2:bits 2≤B:=hsmall (by decide : 2≤6) hB
++ have h3:bits 3≤B:=hsmall (by decide : 3≤6) hB
++ have h4:bits 4≤B:=hsmall (by decide : 4≤6) hB
++ have h5:bits 5≤B:=hsmall (by decide : 5≤6) hB
++ have hS:=vertex_call (hsmall hs hn) hn hb1
++ have hT:=vertex_call (hsmall ht hn) hn hb1
++ have hle:=le_call h1 hn
++ have heq:=eq_call h5 h5
++ have hnat:=natok_call hm hb1
++ have hgraph:=edgesValid_call B n M 0 G hG (Nat.zero_le _) hm hn hM hB
++ let o:Oracle:=fun f vs=>if f=3 then some (v,dispatchBill B p) else if f=23 then some (yes,vertexBill B)
++   else if f=17 then some (yes,natokBill B) else if f=7 then some (yes,edgesValidBill B G.length) else oracleScalar B f vs
++ apply from_eval (t:=tariff B) (o:=o) (fuel:=125)
++ · simp [checkBody,eval,args,oracleScalar,flag,yes,no,analyse,findArm,truth,Value.empty,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,get_tariff,len_tariff,getEvent,lengthEvent,entryInput,gv,o,hn1] <;> rfl
++ · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++   repeat' first | exact leR _ | exact get_inside_bound h0 | exact get_inside_bound h1 | exact get_inside_bound h2 | exact get_inside_bound h3 | exact get_inside_bound h4 | exact len_bound h5 | exact len_bound hm | (simpa [flag,yes,no,truth,Value.empty,hn1] using hle) | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [flag,yes,no,truth,Value.empty,hs1,hs] using hS) | (simpa [flag,yes,no,truth,Value.empty,ht1,ht] using hT) | (simpa [yes,truth,Value.empty] using hnat) | (simpa [gv,yes,truth,Value.empty] using hgraph) | (simpa [gv] using hc) | exact True.intro | apply And.intro
++ · rfl
++ · simp [seq,emit,cons,outArgs,fixed,app,nil,checkBill,dispatchBill,bill,scalarBill,vertexBill,natokBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/EdgeFinite.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/EdgeFinite.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f62fea5cec5bafba92d9ffabab5eaa7f164361b
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/EdgeFinite.lean
+@@ -0,0 +1,139 @@
++import Shelf.Walk.Price.EdgeForward
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 50000000
++
++
++def finiteEdgeBill (B:Nat):Pair:=bill B 42 0 0 6 9 0 0 0+forwardBill B+backwardBill B+scale 4 (scalarBill B)+ineqBill B
++
++theorem atP_mem' (xs:List (Nat×Nat))(i:Nat)(hi:i<xs.length):atP xs i∈xs:=by
++ unfold atP;rw [List.getElem?_eq_getElem hi];exact List.getElem_mem hi
++
++theorem finiteEdge_call (B n M:Nat)(e:Edges.Edge)(S T:List Nat)(P:List (Nat×Nat))
++ (he:EndpointOK n M e)(hs:S.length=n)(ht:T.length=n)(hp:P.length=n)
++ (hS:∀ x∈S,bits x≤B)(hT:∀ x∈T,bits x≤B)(hP:∀ x∈P,x.1≤M ∧ x.2≤M)
++ (hn:bits n≤B)(hM:bits (3*M)≤B)(hB:bits 6≤B):
++ ∃ w,boolOut w ∧ BCall program 10 [evv e,nv S,nv T,pvs P] w (finiteEdgeBill B):=by
++ obtain ⟨hu,huN,hv,hvN,ha,hb⟩:=he
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ have h2:=hsmall (by decide : 2≤6) hB
++ have huB:=hsmall huN hn
++ have hvB:=hsmall hvN hn
++ have hui:e.u-1<n:=by omega
++ have hvi:e.v-1<n:=by omega
++ have huiB:=hsmall (Nat.sub_le e.u 1) huB
++ have hviB:=hsmall (Nat.sub_le e.v 1) hvB
++ let su:=atN S (e.u-1)
++ let sv:=atN S (e.v-1)
++ let tu:=atN T (e.u-1)
++ let tv:=atN T (e.v-1)
++ let pu:=atP P (e.u-1)
++ let pV:=atP P (e.v-1)
++ have hsu:=hS su (atN_mem S _ (by omega))
++ have hsv:=hS sv (atN_mem S _ (by omega))
++ have htu:=hT tu (atN_mem T _ (by omega))
++ have htv:=hT tv (atN_mem T _ (by omega))
++ have hpu:=hP pu (atP_mem' P _ (by omega))
++ have hpv:=hP pV (atP_mem' P _ (by omega))
++ have hgetSU:getEvent (.tuple (S.map Value.nat)) (.nat (e.u-1))=(.known .getInside (2+bits (e.u-1)) 0,.nat su):=getN S _ (by omega)
++ have hgetSV:getEvent (.tuple (S.map Value.nat)) (.nat (e.v-1))=(.known .getInside (2+bits (e.v-1)) 0,.nat sv):=getN S _ (by omega)
++ have hgetTU:getEvent (.tuple (T.map Value.nat)) (.nat (e.u-1))=(.known .getInside (2+bits (e.u-1)) 0,.nat tu):=getN T _ (by omega)
++ have hgetTV:getEvent (.tuple (T.map Value.nat)) (.nat (e.v-1))=(.known .getInside (2+bits (e.v-1)) 0,.nat tv):=getN T _ (by omega)
++ have hgetPU:getEvent (.tuple (P.map pv)) (.nat (e.u-1))=(.known .getInside (2+bits (e.u-1)) 0,pv pu):=getP P _ (by omega)
++ have hgetPV:getEvent (.tuple (P.map pv)) (.nat (e.v-1))=(.known .getInside (2+bits (e.v-1)) 0,pv pV):=getP P _ (by omega)
++ have hsi:e.u-1<S.length:=by omega
++ have hsvi:e.v-1<S.length:=by omega
++ have hti:e.u-1<T.length:=by omega
++ have htvI:e.v-1<T.length:=by omega
++ have hpi:e.u-1<P.length:=by omega
++ have hpvi:e.v-1<P.length:=by omega
++ have hsuRaw:S[e.u-1]'hsi=su:=by simp [su,atN,List.getElem?_eq_getElem hsi]
++ have hsvRaw:S[e.v-1]'hsvi=sv:=by simp [sv,atN,List.getElem?_eq_getElem hsvi]
++ have htuRaw:T[e.u-1]'hti=tu:=by simp [tu,atN,List.getElem?_eq_getElem hti]
++ have htvRaw:T[e.v-1]'htvI=tv:=by simp [tv,atN,List.getElem?_eq_getElem htvI]
++ have hpuRaw:P[e.u-1]'hpi=pu:=by simp [pu,atP,List.getElem?_eq_getElem hpi]
++ have hpvRaw:P[e.v-1]'hpvi=pV:=by simp [pV,atP,List.getElem?_eq_getElem hpvi]
++ have hEqS:=eq_call hsu (show bits 1≤B from hb1)
++ have hEqSV:=eq_call hsv (show bits 1≤B from hb1)
++ have hEqT:=eq_call htu (show bits 1≤B from hb1)
++ have hEqV:=eq_call htv (show bits 1≤B from hb1)
++ obtain ⟨fw,hfw,hF⟩:=forward_call B n e.u e.v S hs hS hu huN hv hvN hn hB
++ obtain ⟨bw,hbw,hBack⟩:=backward_call B n e.u e.v T ht hT hu huN hv hvN hn hB
++ obtain ⟨iv,hiv,hI⟩:=ineq_call B M pu pV (e.a,e.b) hpu hpv ⟨ha,hb⟩ hM hB
++ let o:Oracle:=fun f vs=>if f=11 then some (fw,forwardBill B) else if f=0 then some (bw,backwardBill B) else if f=12 then some (iv,ineqBill B) else oracleScalar B f vs
++ rcases hfw with hfw|hfw
++ all_goals
++  first
++  | (have heq : fw=no := hfw; refine ⟨no,Or.inr rfl,?_⟩)
++  | (rcases hbw with hbw|hbw <;> first
++    | (have heq : bw=no := hbw; refine ⟨no,Or.inr rfl,?_⟩)
++    | (by_cases hsu':su=1 <;> first
++      | (have hne : su≠1 := hsu'; refine ⟨yes,Or.inl rfl,?_⟩)
++      | (by_cases htu':tu=1 <;> first
++        | (have hne : tu≠1 := htu'; refine ⟨yes,Or.inl rfl,?_⟩)
++        | (by_cases hsv':sv=1 <;> first
++          | (have hne : sv≠1 := hsv'; refine ⟨yes,Or.inl rfl,?_⟩)
++          | (by_cases htv':tv=1 <;> first
++            | (have hne : tv≠1 := htv'; refine ⟨yes,Or.inl rfl,?_⟩)
++            | refine ⟨iv,hiv,?_⟩)))))
++ all_goals
++   apply from_call (e:=finiteEdgeBody) rfl
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=130)
++   · simp [finiteEdgeBody,eval,args,primEvent,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,nv,pvs,evv,pv,hgetSU,hgetSV,hgetTU,hgetTV,hgetPU,hgetPV,getEvent,List.getElem?_eq_getElem hsi,List.getElem?_eq_getElem hsvi,List.getElem?_eq_getElem hti,List.getElem?_eq_getElem htvI,List.getElem?_eq_getElem hpi,List.getElem?_eq_getElem hpvi,hsuRaw,hsvRaw,htuRaw,htvRaw,hpuRaw,hpvRaw,oracleScalar,o, *] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact sub_bound huB hb1 | exact sub_bound hvB hb1 | exact get_inside_bound hb1 | exact get_inside_bound h2 | exact get_inside_bound huiB | exact get_inside_bound hviB | (simpa [flag,yes,no,truth,Value.empty, *] using hEqS) | (simpa [flag,yes,no,truth,Value.empty, *] using hEqSV) | (simpa [flag,yes,no,truth,Value.empty, *] using hEqT) | (simpa [flag,yes,no,truth,Value.empty, *] using hEqV) | (simpa [nv,yes,no,truth,Value.empty, *] using hF) | (simpa [nv,yes,no,truth,Value.empty, *] using hBack) | (simpa [pv,yes,no,truth,Value.empty, *] using hI) | exact True.intro | apply And.intro
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,finiteEdgeBill,forwardBill,backwardBill,ineqBill,bill,scalarBill,scale,U,Q,A,LoomE3.WalkAllowance.S,J,L,T3,F,Pair.le_def] <;> omega
++
++def finiteStep (B:Nat):Pair:=bill B 16 1 1 0 1 0 0 0+finiteEdgeBill B
++def edgesFiniteBill (B k:Nat):Pair:=splitBill k (finiteStep B) (edgeEnd B)
++
++
++theorem edgesFinite_call (B n M i:Nat)(G:List Edges.Edge)(S T:List Nat)(P:List (Nat×Nat))
++ (hG:∀ e∈G,EndpointOK n M e)(hs:S.length=n)(ht:T.length=n)(hp:P.length=n)
++ (hS:∀ x∈S,bits x≤B)(hT:∀ x∈T,bits x≤B)(hP:∀ x∈P,x.1≤M ∧ x.2≤M)
++ (hi:i≤G.length)(hm:bits G.length≤B)(hn:bits n≤B)(hM:bits (3*M)≤B)(hB:bits 6≤B):
++ ∃ w,boolOut w ∧ BCall program 5 [gv G,.nat G.length,.nat i,nv S,nv T,pvs P] w (edgesFiniteBill B (G.length-i)):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ induction hh:G.length-i generalizing i with
++ | zero =>
++   have he:i=G.length:=by omega
++   subst i
++   refine ⟨yes,Or.inl rfl,?_⟩
++   apply from_call (e:=edgesFiniteBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=50)
++   · simp [edgesFiniteBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff] <;> rfl
++   · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,cmp_bound hm hm,leR _,trivial⟩
++   · rfl
++   · simp [edgesFiniteBill,split_zero,edgeEnd,bill,scale,U,Q,A,LoomE3.WalkAllowance.S,J,L,T3,F,Pair.le_def] <;> omega
++ | succ k ih=>
++   have hlt:i<G.length:=by omega
++   have hk:G.length-(i+1)=k:=by omega
++   have hcur:bits i≤B:=hsmall hi hm
++   have hnext:bits (i+1)≤B:=hsmall (by omega) hm
++   let e:=atE G i
++   have he:=hG e (atE_mem G i hlt)
++   obtain ⟨w,hw,hcall⟩:=finiteEdge_call B n M e S T P he hs ht hp hS hT hP hn hM hB
++   have hg:getEvent (.tuple (G.map evv)) (.nat i)=(.known .getInside (2+bits i) 0,evv e):=getE G i hlt
++   obtain ⟨v,hv,hr⟩:=ih (i+1) (by omega) hk
++   let o:Oracle:=fun f vs=>if f=10 then some (w,finiteEdgeBill B) else if f=5 then some (v,edgesFiniteBill B k) else oracleScalar B f vs
++   rcases hw with hw|hw <;> first
++    | (have hyes : w=yes := hw; refine ⟨v,hv,?_⟩)
++    | refine ⟨no,Or.inr rfl,?_⟩
++   all_goals
++    apply from_call (e:=edgesFiniteBody) rfl
++    apply from_eval (t:=tariff B) (o:=o) (fuel:=90)
++    · simp [edgesFiniteBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,hg,gv,evv,pv,getEvent,nv,oracleScalar,o,hlt,hw] <;> rfl
++    · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++      repeat' first | exact leR _ | exact cmp_bound hcur hm | exact add_bound hcur hb1 hnext | exact get_inside_bound hcur | exact get_inside_bound hb1 | (simpa [yes,no,truth,Value.empty,hw,nv,evv,pv,e,atE,List.getElem?_eq_getElem hlt] using hcall) | (simpa [gv,nv,pvs] using hr) | exact True.intro | apply And.intro
++    · rfl
++    · simp only [seq,emit,cons,outArgs,fixed,app,nil,edgesFiniteBill]
++      rw [split_succ];simp [finiteStep,finiteEdgeBill,forwardBill,backwardBill,ineqBill,bill,scalarBill,scale,U,Q,A,LoomE3.WalkAllowance.S,J,L,T3,F,Pair.le_def] <;> omega
++
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/EdgeForward.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/EdgeForward.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a484d330fafa12c77808844656f9dd0fad3cf3a4
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/EdgeForward.lean
+@@ -0,0 +1,57 @@
++import Shelf.Walk.Price.EdgePred
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 50000000
++
++def EndpointOK (n M:Nat)(e:Edges.Edge):Prop:=1≤e.u ∧ e.u≤n ∧ 1≤e.v ∧ e.v≤n ∧ e.a≤M ∧ e.b≤M
++
++def forwardStep (B:Nat):Pair:=bill B 17 1 1 0 3 0 0 0+forwardBill B
++def edgeEnd (B:Nat):Pair:=bill B 3 1 0 0 0 0 0 0
++def edgesForwardBill (B k:Nat):Pair:=splitBill k (forwardStep B) (edgeEnd B)
++
++
++theorem edgesForward_call (B n M i:Nat)(G:List Edges.Edge)(S:List Nat)
++ (hG:∀ e∈G,EndpointOK n M e)(hs:S.length=n)(hS:∀ x∈S,bits x≤B)
++ (hi:i≤G.length)(hm:bits G.length≤B)(hn:bits n≤B)(hM:bits (3*M)≤B)(hB:bits 6≤B):
++ ∃ w,boolOut w ∧ BCall program 6 [gv G,.nat G.length,.nat i,nv S] w (edgesForwardBill B (G.length-i)):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ induction hh:G.length-i generalizing i with
++ | zero =>
++   have he:i=G.length:=by omega
++   subst i
++   refine ⟨yes,Or.inl rfl,?_⟩
++   apply from_call (e:=edgesForwardBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=50)
++   · simp [edgesForwardBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff] <;> rfl
++   · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,cmp_bound hm hm,leR _,trivial⟩
++   · rfl
++   · simp [edgesForwardBill,split_zero,edgeEnd,bill,scale,U,Q,A,LoomE3.WalkAllowance.S,J,L,T3,F,Pair.le_def] <;> omega
++ | succ k ih=>
++   have hlt:i<G.length:=by omega
++   have hk:G.length-(i+1)=k:=by omega
++   have hcur:bits i≤B:=hsmall hi hm
++   have hnext:bits (i+1)≤B:=hsmall (by omega) hm
++   let e:=atE G i
++   have he:=hG e (atE_mem G i hlt)
++   obtain ⟨w,hw,hcall⟩:=forward_call B n e.u e.v S hs hS he.1 he.2.1 he.2.2.1 he.2.2.2.1 hn hB
++   have hg:getEvent (.tuple (G.map evv)) (.nat i)=(.known .getInside (2+bits i) 0,evv e):=getE G i hlt
++   obtain ⟨v,hv,hr⟩:=ih (i+1) (by omega) hk
++   let o:Oracle:=fun f vs=>if f=11 then some (w,forwardBill B) else if f=6 then some (v,edgesForwardBill B k) else oracleScalar B f vs
++   rcases hw with hw|hw <;> first
++    | (have hyes : w=yes := hw; refine ⟨v,hv,?_⟩)
++    | refine ⟨no,Or.inr rfl,?_⟩
++   all_goals
++    apply from_call (e:=edgesForwardBody) rfl
++    apply from_eval (t:=tariff B) (o:=o) (fuel:=90)
++    · simp [edgesForwardBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,hg,gv,evv,pv,getEvent,nv,oracleScalar,o,hlt,hw] <;> rfl
++    · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++      repeat' first | exact leR _ | exact cmp_bound hcur hm | exact add_bound hcur hb1 hnext | exact get_inside_bound hcur | exact get_inside_bound hb1 | (simpa [yes,no,truth,Value.empty,hw,nv,evv,pv,e,atE,List.getElem?_eq_getElem hlt] using hcall) | (simpa [gv,nv,pvs] using hr) | exact True.intro | apply And.intro
++    · rfl
++    · simp only [seq,emit,cons,outArgs,fixed,app,nil,edgesForwardBill]
++      rw [split_succ];simp [forwardStep,forwardBill,backwardBill,ineqBill,bill,scalarBill,scale,U,Q,A,LoomE3.WalkAllowance.S,J,L,T3,F,Pair.le_def] <;> omega
++
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/EdgePred.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/EdgePred.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..2403c3b76874f78dd9e66ccb6421ce8f52d47ac1
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/EdgePred.lean
+@@ -0,0 +1,122 @@
++import Shelf.Walk.Price.WalkLoop
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++
++def forwardBill (B:Nat):Pair:=bill B 11 0 0 2 2 0 0 0+scale 2 (scalarBill B)
++def backwardBill (B:Nat):Pair:=forwardBill B
++
++theorem forward_call (B n u v:Nat)(xs:List Nat)(hl:xs.length=n)(hxs:∀x∈xs,bits x≤B)
++ (hu:1≤u)(hun:u≤n)(hv:1≤v)(hvn:v≤n)(hn:bits n≤B)(hB:bits 6≤B):
++ ∃ w,boolOut w ∧ BCall program 11 [nv xs,.nat u,.nat v] w (forwardBill B):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ have huB:=hsmall hun hn
++ have hvB:=hsmall hvn hn
++ have hui:u-1<xs.length:=by omega
++ have hvi:v-1<xs.length:=by omega
++ have huiB:=hsmall (Nat.sub_le u 1) huB
++ have hviB:=hsmall (Nat.sub_le v 1) hvB
++ let a:=atN xs (u-1)
++ let b:=atN xs (v-1)
++ have ha:=hxs a (atN_mem xs (u-1) hui)
++ have hb:=hxs b (atN_mem xs (v-1) hvi)
++ have hgetA:getEvent (.tuple (xs.map Value.nat)) (.nat (u-1))=(.known .getInside (2+bits (u-1)) 0,.nat a):=getN xs (u-1) hui
++ have hgetB:getEvent (.tuple (xs.map Value.nat)) (.nat (v-1))=(.known .getInside (2+bits (v-1)) 0,.nat b):=getN xs (v-1) hvi
++ have hEqA:=eq_call ha (show bits 1≤B from hb1)
++ have hEqB:=eq_call hb (show bits 1≤B from hb1)
++ by_cases h:a=1
++ · refine ⟨flag (decide (b=1)),?_,?_⟩
++   · by_cases h':b=1 <;> simp [boolOut,flag,h']
++   ·
++    apply from_call (e:=forwardBody) rfl
++    apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=80)
++    · simp [forwardBody,eval,args,primEvent,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,nv,hgetA,hgetB,oracleScalar,h] <;> rfl
++    · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++      repeat' first | exact leR _ | exact sub_bound huB hb1 | exact sub_bound hvB hb1 | exact get_inside_bound huiB | exact get_inside_bound hviB | (simpa [flag,yes,no,truth,Value.empty,h] using hEqA) | (simpa [flag,yes,no,truth,Value.empty,h] using hEqB) | exact True.intro | apply And.intro
++    · simp [flag,yes,no,truth,Value.empty] <;> rfl
++    · simp [seq,emit,cons,outArgs,fixed,app,nil,forwardBill,forwardBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++ · refine ⟨yes,Or.inl rfl,?_⟩
++   apply from_call (e:=forwardBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=80)
++   · simp [forwardBody,eval,args,primEvent,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,nv,hgetA,hgetB,oracleScalar,h] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact sub_bound huB hb1 | exact sub_bound hvB hb1 | exact get_inside_bound huiB | exact get_inside_bound hviB | (simpa [flag,yes,no,truth,Value.empty,h] using hEqA) | exact True.intro | apply And.intro
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,forwardBill,forwardBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++
++theorem backward_call (B n u v:Nat)(xs:List Nat)(hl:xs.length=n)(hxs:∀x∈xs,bits x≤B)
++ (hu:1≤u)(hun:u≤n)(hv:1≤v)(hvn:v≤n)(hn:bits n≤B)(hB:bits 6≤B):
++ ∃ w,boolOut w ∧ BCall program 0 [nv xs,.nat u,.nat v] w (backwardBill B):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ have huB:=hsmall hun hn
++ have hvB:=hsmall hvn hn
++ have hui:u-1<xs.length:=by omega
++ have hvi:v-1<xs.length:=by omega
++ have huiB:=hsmall (Nat.sub_le u 1) huB
++ have hviB:=hsmall (Nat.sub_le v 1) hvB
++ let a:=atN xs (v-1)
++ let b:=atN xs (u-1)
++ have ha:=hxs a (atN_mem xs (v-1) hvi)
++ have hb:=hxs b (atN_mem xs (u-1) hui)
++ have hgetA:getEvent (.tuple (xs.map Value.nat)) (.nat (v-1))=(.known .getInside (2+bits (v-1)) 0,.nat a):=getN xs (v-1) hvi
++ have hgetB:getEvent (.tuple (xs.map Value.nat)) (.nat (u-1))=(.known .getInside (2+bits (u-1)) 0,.nat b):=getN xs (u-1) hui
++ have hEqA:=eq_call ha (show bits 1≤B from hb1)
++ have hEqB:=eq_call hb (show bits 1≤B from hb1)
++ by_cases h:a=1
++ · refine ⟨flag (decide (b=1)),?_,?_⟩
++   · by_cases h':b=1 <;> simp [boolOut,flag,h']
++   ·
++    apply from_call (e:=backwardBody) rfl
++    apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=80)
++    · simp [backwardBody,eval,args,primEvent,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,nv,hgetA,hgetB,oracleScalar,h] <;> rfl
++    · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++      repeat' first | exact leR _ | exact sub_bound huB hb1 | exact sub_bound hvB hb1 | exact get_inside_bound huiB | exact get_inside_bound hviB | (simpa [flag,yes,no,truth,Value.empty,h] using hEqA) | (simpa [flag,yes,no,truth,Value.empty,h] using hEqB) | exact True.intro | apply And.intro
++    · simp [flag,yes,no,truth,Value.empty] <;> rfl
++    · simp [seq,emit,cons,outArgs,fixed,app,nil,backwardBill,forwardBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++ · refine ⟨yes,Or.inl rfl,?_⟩
++   apply from_call (e:=backwardBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=80)
++   · simp [backwardBody,eval,args,primEvent,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,nv,hgetA,hgetB,oracleScalar,h] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact sub_bound huB hb1 | exact sub_bound hvB hb1 | exact get_inside_bound huiB | exact get_inside_bound hviB | (simpa [flag,yes,no,truth,Value.empty,h] using hEqA) | exact True.intro | apply And.intro
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,backwardBill,forwardBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++
++def ineqBill (B:Nat):Pair:=bill B 13 0 4 0 6 0 0 0+scalarBill B
++
++theorem ineq_call (B M:Nat)(x y c:Nat×Nat)
++ (hx:x.1≤M ∧ x.2≤M)(hy:y.1≤M ∧ y.2≤M)(hc:c.1≤M ∧ c.2≤M)
++ (hM:bits (3*M)≤B)(hB:bits 6≤B):
++ ∃ w,boolOut w ∧ BCall program 12 [pv x,pv y,pv c] w (ineqBill B):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ obtain ⟨x1,x2⟩:=x; obtain ⟨y1,y2⟩:=y; obtain ⟨c1,c2⟩:=c
++ simp only at hx hy hc
++ have h1:bits x1≤B:=hsmall (by omega) hM
++ have h2:bits x2≤B:=hsmall (by omega) hM
++ have h3:bits y1≤B:=hsmall (by omega) hM
++ have h4:bits y2≤B:=hsmall (by omega) hM
++ have h5:bits c1≤B:=hsmall (by omega) hM
++ have h6:bits c2≤B:=hsmall (by omega) hM
++ have h7:bits (y1+x2)≤B:=hsmall (by omega) hM
++ have h8:bits (x1+c1)≤B:=hsmall (by omega) hM
++ have h9:bits (y1+x2+c2)≤B:=hsmall (by omega) hM
++ have h10:bits (x1+c1+y2)≤B:=hsmall (by omega) hM
++ have hle:=le_call h9 h10
++ refine ⟨flag (decide (y1+x2+c2≤x1+c1+y2)),?_,?_⟩
++ · by_cases h:y1+x2+c2≤x1+c1+y2 <;> simp [boolOut,flag,h]
++ · apply from_call (e:=ineqBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=100)
++   · simp [ineqBody,eval,args,primEvent,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,pv,getEvent,oracleScalar] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact get_inside_bound hb1 | exact add_bound h3 h2 h7 | exact add_bound h1 h5 h8 | exact add_bound h7 h6 h9 | exact add_bound h8 h4 h10 | (simpa [flag,yes,no,truth,Value.empty] using hle) | exact True.intro | apply And.intro
++   · simp [flag,yes,no,truth,Value.empty] <;> rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,ineqBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Endpoint.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Endpoint.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..191008646497e513ef606768a4ea6a51fee0646e
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Endpoint.lean
+@@ -0,0 +1,46 @@
++import Shelf.Walk.Price.BoundedWalk
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 50000000
++def endTest (p:Nat→Site)(r t:Nat):Expr:=
++ .caseOf (p 0) (.call (p 1) 8 [.len (p 2) (.loc (p 3) r),.lit (p 4) (.nat 3)]) truth
++ [(0,.lit (p 5) no),(1,.caseOf (p 6) (.call (p 7) 8 [.get (p 8) (.loc (p 9) (r+1)) (.lit (p 10) (.nat 0)),.loc (p 11) (t+1)]) truth [(0,.lit (p 12) no),(1,.lit (p 13) yes)] none)] none
++def endTestBill (B:Nat):Pair:=bill B 10 0 0 0 1 1 0 0+scale 2 (scalarBill B)
++def endTestValue (w:Value)(v:Nat):Value:=match w with
++ | .tuple [.nat c,.nat _,.nat _]=>flag (decide (c=v))
++ | _=>Value.none
++theorem endpoint_call (B n a b v r t:Nat)(env:List Value)(p:Nat→Site)(w:Value)
++ (hw:WalkOut n a b w)(hwenv:env[r]?=some w)(htenv:env[t]?=some (.nat v))
++ (hn:bits n≤B)(hv:bits v≤B)(h6:bits 6≤B):
++ BExpr program env (endTest p r t) (endTestValue w v) (endTestBill B):=by
++ have hB:1≤B:=by
++   have h:bits 6=3:=by decide
++   omega
++ have h0:bits 0≤B:=hB
++ have h3:bits 3≤B:=Nat.le_trans (bits_mono (by decide :3≤6)) h6
++ rcases hw with he|⟨c,x,y,hc,hx,hy,he⟩
++ · subst w
++   have heq:=eq_none_left h3 hB
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=70)
++   · simp [endTest,endTestValue,eval,args,oracleScalar,flag,yes,no,analyse,findArm,truth,Value.empty,Value.none,option,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,lengthEvent,tariff,Quote.known,Value.h,hwenv,U,L] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | (simpa [flag,yes,no,truth,Value.empty,Value.none,option] using heq) | exact True.intro | apply And.intro
++     all_goals simp [Quote.price,Quote.known,L,U,Value.h,Pair.le_def,Value.none,option] <;> omega
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,endTestBill,bill,U,Q,A,S,J,L,T3,F,scalarBill,scale,Pair.le_def,localQuote,literalQuote,callQuote,Quote.known] <;> omega
++ · subst w
++   have hcB:bits c≤B:=Nat.le_trans (bits_mono hc) hn
++   have heq:=eq_call hcB hv
++   have hlen:=eq_call h3 h3
++   by_cases heqv:c=v
++   all_goals
++     apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=70)
++     · simp [endTest,endTestValue,eval,args,oracleScalar,flag,yes,no,analyse,findArm,truth,Value.empty,Value.none,option,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,lengthEvent,len_tariff,getEvent,get_tariff,hwenv,htenv,heqv] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact len_bound h3 | (simpa [flag,yes,no,truth,Value.empty,heqv] using heq) | (simpa [flag,yes,no,truth,Value.empty] using hlen) | exact True.intro | apply And.intro
++       all_goals simp [Quote.price,Quote.known,J,L,Pair.le_def] <;> omega
++     · simp [endTestValue,flag,yes,no,truth,Value.empty,heqv] <;> rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,endTestBill,bill,U,Q,A,S,J,L,T3,F,scalarBill,scale,Pair.le_def,localQuote,literalQuote,callQuote,Quote.known] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Finite.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Finite.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c09b9e9427d4d5f78542c42a3834f52e900d94c8
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Finite.lean
+@@ -0,0 +1,149 @@
++import Shelf.Walk.Price.FinitePrefix
++import Shelf.Walk.Price.FiniteTail
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxHeartbeats 60000000
++set_option maxRecDepth 50000
++
++def finiteBill (B n k:Nat)(edge:Pair):Pair:=bill B 101 0 2 8 18 2 0 1+
++ scale 10 (scalarBill B)+scale 2 (maskBill B n)+potBill B n+edge+boundedBill B k
++
++def finEdgeLocal :Pair:=U+(U+(U+(U+(U+(U+⟨0,0⟩)))))+U -- argument reads plus actual call
++-- six arguments and call; the published body uses six reads and reserves one branch literal.
++def finEdgeCallBill (p:Pair):Pair:= finEdgeLocal + p
++-- Directly matching the nested composition, without repeated branch enumeration.
++def finWalkSubLocal (B:Nat):Pair:=bill B 8 0 0 1 1 0 0 0
++theorem finWalkSub_bound (B n M start:Nat)(G:List Edges.Edge)(ids:List Nat)(out:Value)
++ (env:List Value)(p:Nat→Site)(g m c ni v idx:Nat)(cert:List Value)
++ (hg:env[g]?=some (gv G))(hm:env[m]?=some (.nat G.length))(hc:env[c]?=some (.tuple cert))
++ (hn:env[ni]?=some (.nat n))(hv:env[v]?=some (.nat start))(hidx:cert[idx]?=some (nv ids))
++ (hni:bits n≤B)(hbi:bits idx≤B)(h1:1≤B)
++ (hcall:BCall program 1 [gv G,.nat G.length,nv ids,.nat (n-1),.nat start] out (boundedBill B ids.length)):
++ BExpr program env (negWalkSubExpr p g m c ni v idx) out (finWalkSubLocal B+boundedBill B ids.length):=by
++ have hget:=negGetConst (s:=p 3) (l:=p 4) (r:=p 5) hc hidx hbi
++ have hsub:BExpr program env (.prim (p 6) .sub (.loc (p 7) ni) (.lit (p 8) (.nat 1))) (.nat (n-1)) (U+U+S B):=
++   BExpr.prim (s:=p 6) (op:=.sub) (neg_loc hn) (neg_lit) (sub_bound hni h1)
++ unfold negWalkSubExpr
++ refine BExpr.weaken (BExpr.call (s:=p 0) (BArgs.cons (neg_loc hg) (BArgs.cons (neg_loc hm) (BArgs.cons hget (BArgs.cons hsub (BArgs.cons (neg_loc hv) (BArgs.nil _ _)))))) (leR _) hcall) ?_
++ simp [finWalkSubLocal,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def,callQuote,Quote.price,Quote.known];omega
++
++
++def finEnd (B k:Nat):Pair:=subGetBill B+((finWalkSubLocal B+boundedBill B k)+finiteTailBill B)
++def finAfterMasks (B k:Nat)(edge:Pair):Pair:=finMaskCheckBill B+U+(finMaskCheckBill B+U+(finMaskCheckBill B+U+(finMaskCheckBill B+U+
++ (finPotCheckBill B+U+(finPotCheckBill B+U+(finEdgeCallBill edge+U+finEnd B k))))))
++def finBodyBill (B n k:Nat)(edge:Pair):Pair:=prefixLenBill B+(getVBill B+(getVBill B+(getVBill B+
++ (localCallBill (maskBill B n)+U+(localCallBill (maskBill B n)+U+(localCallBill (potBill B n)+U+finAfterMasks B k edge))))))
++-- One extra fixed read conservatively separated if direct charge accounting requires it.
++theorem finBudget (B n k:Nat)(edge:Pair):finBodyBill B n k edge≤finiteBill B n k edge:=by
++ simp [finBodyBill,finAfterMasks,finEnd,finiteBill,prefixLenBill,getVBill,localCallBill,finMaskCheckBill,finPotCheckBill,finEdgeCallBill,finEdgeLocal,subGetBill,finWalkSubLocal,finiteTailBill,ftSumBill,endTestBill,bill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def]
++ omega
++
++theorem finite_call (B n M s t:Nat)(G:List Edges.Edge)(xs ys:List Nat)(ps:List (Nat×Nat))(ids:List Nat)
++ (hG:∀ e∈G,EdgeCap n M e)(hids:∀ x∈ids,bits x≤B)
++ (hX:∀ x∈xs,bits x≤B)(hY:∀ y∈ys,bits y≤B)(hP:∀ p∈ps,p.1≤M ∧ p.2≤M)
++ (hxl:xs.length=n)(hyl:ys.length=n)(hpl:ps.length=n)
++ (hs1:1≤s)(hs:s≤n)(ht1:1≤t)(ht:t≤n)
++ (hn:bits n≤B)(hm:bits G.length≤B)(hM:bits M≤B)(hk:bits ids.length≤B)
++ (hCap:bits ((ids.length+1)*M)≤B)(hB:bits 6≤B)
++ (ev:Value)(edge:Pair)(hEv:boolOut ev)(hEdge:BCall program 5 [gv G,.nat G.length,.nat 0,nv xs,nv ys,pvs ps] ev edge):
++ ∃ v,BCall program 9 [gv G,.nat n,.nat G.length,.nat s,.nat t,.tuple [.nat 0,nv xs,nv ys,pvs ps,nv ids]] v (finiteBill B n ids.length edge):=by
++ have hb1:1≤B:=hsmall (by decide : 1≤6) hB
++ have h0:bits 0≤B:=hb1
++ have h1:bits 1≤B:=hb1
++ have h2:bits 2≤B:=hsmall (by decide : 2≤6) hB
++ have h3:bits 3≤B:=hsmall (by decide : 3≤6) hB
++ have h4:bits 4≤B:=hsmall (by decide : 4≤6) hB
++ have h5:bits 5≤B:=hsmall (by decide : 5≤6) hB
++ have hsB:bits s≤B:=hsmall hs hn
++ have htB:bits t≤B:=hsmall ht hn
++ have hlim:bits (n-1)≤B:=hsmall (Nat.sub_le _ _) hn
++ have hcap0:bits (ids.length*M)≤B:=hsmall (Nat.mul_le_mul_right M (by omega)) hCap
++ have hxs:s-1<xs.length:=by omega
++ have hxt:t-1<xs.length:=by omega
++ have hys:s-1<ys.length:=by omega
++ have hyt:t-1<ys.length:=by omega
++ have hps:s-1<ps.length:=by omega
++ have hpt:t-1<ps.length:=by omega
++ let sp:=atP ps (s-1)
++ let tp:=atP ps (t-1)
++ have hSp:sp∈ps:=by simp [sp,atP,List.getElem?_eq_getElem hps,List.getElem_mem]
++ have hTp:tp∈ps:=by simp [tp,atP,List.getElem?_eq_getElem hpt,List.getElem_mem]
++ have hsa:=hsmall (hP sp hSp).1 hM
++ have hsb:=hsmall (hP sp hSp).2 hM
++ have haPlus:bits (ids.length*M+tp.2)≤B:=hsmall (by have h:= (hP tp hTp).2;rw [Nat.succ_mul];omega) hCap
++ have hbPlus:bits (ids.length*M+tp.1)≤B:=hsmall (by have h:= (hP tp hTp).1;rw [Nat.succ_mul];omega) hCap
++ obtain ⟨rS,hrS,hmaskS⟩:=mask_call B n xs hxl hX hn hB
++ obtain ⟨rT,hrT,hmaskT⟩:=mask_call B n ys hyl hY hn hB
++ obtain ⟨rP,hrP,hpot⟩:=pot_call B n ps hpl (fun p hp=>⟨hsmall (hP p hp).1 hM,hsmall (hP p hp).2 hM⟩) hn hB
++ obtain ⟨rW,hrW,hwalk⟩:=bounded_call B n M (n-1) s G ids hG hids hs hn hm hk hM hlim hcap0 hB
++ let cert:List Value:=[.nat 0,nv xs,nv ys,pvs ps,nv ids]
++ let e0:List Value:=[gv G,.nat n,.nat G.length,.nat s,.nat t,.tuple cert]
++ let e1:List Value:=.empty::e0
++ let e2:List Value:=nv xs::e1
++ let e3:List Value:=nv ys::e2
++ let e4:List Value:=pvs ps::e3
++ let e5:List Value:=.empty::e4
++ let e6:List Value:=.empty::e5
++ let e7:List Value:=.empty::e6
++ let e8:List Value:=.empty::e7
++ let e9:List Value:=.empty::e8
++ let e10:List Value:=.empty::e9
++ let e11:List Value:=.empty::e10
++ let e12:List Value:=.empty::e11
++ let e13:List Value:=.empty::e12
++ let e14:List Value:=.empty::e13
++ let e15:List Value:=pv tp::e14
++ let e16:List Value:=rW::e15
++ have hlen:BExpr program e0 (.len (finSiteP "s002") (.loc (finSiteP "s003") 5)) (.nat 5) (U+L B):=
++   lenTerm (neg_loc rfl) (show bits cert.length≤B from h5)
++ have prefixH:BExpr program e0 (.call (finSiteP "s001") 8 [.len (finSiteP "s002") (.loc (finSiteP "s003") 5),.lit (finSiteP "s004") (.nat 5)]) yes (prefixLenBill B):=by
++   exact (twoCall hlen (neg_lit (v:=.nat 5)) (eq_call h5 h5)).weaken (by simp [prefixLenBill,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def] <;> omega)
++ have getS:BExpr program e1 (.get (finSiteP "s007") (.loc (finSiteP "s008") 6) (.lit (finSiteP "s009") (.nat 1))) (nv xs) (getVBill B):=negGetConst (vs:=cert) rfl rfl h1
++ have getT:BExpr program e2 (.get (finSiteP "s011") (.loc (finSiteP "s012") 7) (.lit (finSiteP "s013") (.nat 2))) (nv ys) (getVBill B):=negGetConst (vs:=cert) rfl rfl h2
++ have getP':BExpr program e3 (.get (finSiteP "s015") (.loc (finSiteP "s016") 8) (.lit (finSiteP "s017") (.nat 3))) (pvs ps) (getVBill B):=negGetConst (vs:=cert) rfl rfl h3
++ have maskS:=finLocalCall (env:=e4) (s:=finSiteP "s019") (a:=finSiteP "s020") (b:=finSiteP "s021") (i:=2) (j:=5) rfl rfl hmaskS
++ have maskT:=finLocalCall (env:=e5) (s:=finSiteP "s024") (a:=finSiteP "s025") (b:=finSiteP "s026") (i:=2) (j:=6) rfl rfl hmaskT
++ have potH:=finLocalCall (env:=e6) (s:=finSiteP "s029") (a:=finSiteP "s030") (b:=finSiteP "s031") (i:=2) (j:=7) rfl rfl hpot
++ have m1:=finMaskCheck (env:=e7) (p:=fsSeqP ["s034","s035","s036","s037","s038","s039","s040"]) (a:=5) (b:=10) rfl rfl hsB hb1 (getN xs _ hxs) (hX _ (atN_mem xs _ hxs))
++ have m2:=finMaskCheck (env:=e8) (p:=fsSeqP ["s043","s044","s045","s046","s047","s048","s049"]) (a:=6) (b:=12) rfl rfl htB hb1 (getN xs _ hxt) (hX _ (atN_mem xs _ hxt))
++ have m3:=finMaskCheck (env:=e9) (p:=fsSeqP ["s052","s053","s054","s055","s056","s057","s058"]) (a:=6) (b:=12) rfl rfl hsB hb1 (getN ys _ hys) (hY _ (atN_mem ys _ hys))
++ have m4:=finMaskCheck (env:=e10) (p:=fsSeqP ["s061","s062","s063","s064","s065","s066","s067"]) (a:=7) (b:=14) rfl rfl htB hb1 (getN ys _ hyt) (hY _ (atN_mem ys _ hyt))
++ have p1:=finPotCheck (env:=e11) (p:=fsSeqP ["s070","s071","s072","s073","s074","s075","s076","s077","s078"]) (a:=7) (b:=14) rfl rfl hsB hb1 h0 (getP ps _ hps) rfl hsa
++ have p2:=finPotCheck (env:=e12) (p:=fsSeqP ["s081","s082","s083","s084","s085","s086","s087","s088","s089"]) (a:=8) (b:=15) rfl rfl hsB hb1 h1 (getP ps _ hps) rfl hsb
++ have eCall:BExpr program e13 (.call (finSiteP "s092") 5 [.loc (finSiteP "s093") 13,.loc (finSiteP "s094") 15,.lit (finSiteP "s095") (.nat 0),.loc (finSiteP "s096") 11,.loc (finSiteP "s097") 10,.loc (finSiteP "s098") 9]) ev (finEdgeCallBill edge):=
++   BExpr.call (BArgs.cons (neg_loc rfl) (BArgs.cons (neg_loc rfl) (BArgs.cons neg_lit (BArgs.cons (neg_loc rfl) (BArgs.cons (neg_loc rfl) (BArgs.cons (neg_loc rfl) (BArgs.nil _ _))))))) (leR _) hEdge
++ have tgt:=finSubGet (env:=e14) (p:=fsSeqP ["s101","s102","s103","s104","s105"]) (a:=10) (b:=18) rfl rfl htB hb1 (getP ps _ hpt)
++ have wCall:=finWalkSub_bound B n M s G ids rW e15 (fsSeqP ["s107","s108","s109","s110","s111","s112","s113","s114","s115","s116"]) 15 17 20 16 18 4 cert rfl rfl rfl rfl rfl rfl hn h4 hb1 hwalk
++ have whole:∃ v,BExpr program e0 finiteBody v (finBodyBill B n ids.length edge):=by
++   unfold finiteBody finBodyBill finAfterMasks finEnd
++   apply finGuardKnown prefixH
++   apply negLet getS
++   apply negLet getT
++   apply negLet getP'
++   apply negGuard maskS (boolToNeg hrS)
++   intro _
++   apply negGuard maskT (boolToNeg hrT)
++   intro _
++   apply negGuard potH (boolToNeg hrP)
++   intro _
++   apply negGuard m1 (boolFlag _)
++   intro _
++   apply negGuard m2 (boolFlag _)
++   intro _
++   apply negGuard m3 (boolFlag _)
++   intro _
++   apply negGuard m4 (boolFlag _)
++   intro _
++   apply negGuard p1 (boolFlag _)
++   intro _
++   apply negGuard p2 (boolFlag _)
++   intro _
++   apply negGuard eCall (boolToNeg hEv)
++   intro _
++   apply negLet tgt
++   apply negLet wCall
++   exact finiteTail_call B n (ids.length*M) (ids.length*M) t e16 rW tp hrW rfl rfl rfl hn htB haPlus hbPlus hB
++ obtain ⟨v,hv⟩:=whole
++ exact ⟨v,from_call (e:=finiteBody) rfl (hv.weaken (finBudget B n ids.length edge))⟩
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/FinitePrefix.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/FinitePrefix.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d2bc05e1347d90b58fdbbb6a6daf9c6d5c6d6a8
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/FinitePrefix.lean
+@@ -0,0 +1,55 @@
++import Shelf.Walk.Price.Negative
++import Shelf.Walk.Price.Arrays
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxHeartbeats 50000000
++set_option maxRecDepth 50000
++def finSiteP (s:String):Site:=⟨"finite",s⟩
++def fsSeqP (xs:List String)(i:Nat):Site:=finSiteP (xs[i]?.getD "")
++theorem boolToNeg {v:Value}(h:boolOut v):NegFlag v:=by rcases h with h|h;exact Or.inr (Or.inr h);exact Or.inl h
++
++theorem finGuardKnown {env:List Value}{site noSite:Site}{e f:Expr}{p q:Pair}
++ (h:BExpr program env e yes p)(k:∃ v,BExpr program (.empty::env) f v q):
++ ∃ v,BExpr program env (.caseOf site e truth [(0,.lit noSite no),(1,f)] none) v (p+q):=by
++ obtain ⟨v,hv⟩:=k
++ exact ⟨v,BExpr.caseOf h rfl hv⟩
++
++def subGetExpr (p:Nat→Site)(a b:Nat):Expr:=.get (p 0) (.loc (p 1) a) (.prim (p 2) .sub (.loc (p 3) b) (.lit (p 4) (.nat 1)))
++def subGetBill (B:Nat):Pair:=bill B 3 0 0 1 1 0 0 0
++theorem finSubGet {B i a b:Nat}{env:List Value}{p:Nat→Site}{v w:Value}
++ (ha:env[a]?=some v)(hb:env[b]?=some (.nat i))(hi:bits i≤B)(h1:1≤B)
++ (hg:getEvent v (.nat (i-1))=(.known .getInside (2+bits (i-1)) 0,w)):
++ BExpr program env (subGetExpr p a b) w (subGetBill B):=by
++ have hsub:BExpr program env (.prim (p 2) .sub (.loc (p 3) b) (.lit (p 4) (.nat 1))) (.nat (i-1)) (U+U+S B):=
++   BExpr.prim (s:=p 2) (op:=.sub) (neg_loc hb) neg_lit (sub_bound hi h1)
++ have hh:=BExpr.get (s:=p 0) (neg_loc (s:=p 1) ha) hsub (show (getEvent v (.nat (i-1))).1.price≤J B from by rw [hg];exact get_inside_bound (hsmall (Nat.sub_le _ _) hi))
++ rw [hg] at hh
++ exact hh.weaken (by simp [subGetBill,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def] <;> omega)
++
++def finMaskCheckBill (B:Nat):Pair:=subGetBill B+U+U+scalarBill B
++theorem finMaskCheck {B i x a b:Nat}{env:List Value}{p:Nat→Site}{xs:List Nat}
++ (ha:env[a]?=some (nv xs))(hb:env[b]?=some (.nat i))(hi:bits i≤B)(h1:1≤B)
++ (hg:getEvent (nv xs) (.nat (i-1))=(.known .getInside (2+bits (i-1)) 0,.nat x))(hx:bits x≤B):
++ BExpr program env (.call (p 0) 8 [subGetExpr (fun j=>p (j+1)) a b,.lit (p 6) (.nat 1)]) (flag (decide (x=1))) (finMaskCheckBill B):=by
++ have h:=finSubGet (p:=fun j=>p (j+1)) ha hb hi h1 hg
++ exact (twoCall h (neg_lit (v:=.nat 1)) (eq_call hx h1)).weaken (by simp [finMaskCheckBill,U,Pair.le_def] <;> omega)
++
++def finPotCheckBill (B:Nat):Pair:=subGetBill B+U+J B+U+U+scalarBill B
++theorem finPotCheck {B i x a b j:Nat}{env:List Value}{p:Nat→Site}{ps:List (Nat×Nat)}{tp:Nat×Nat}
++ (ha:env[a]?=some (pvs ps))(hb:env[b]?=some (.nat i))(hi:bits i≤B)(h1:1≤B)(hj:bits j≤B)
++ (hg:getEvent (pvs ps) (.nat (i-1))=(.known .getInside (2+bits (i-1)) 0,pv tp))
++ (hjv:getEvent (pv tp) (.nat j)=(.known .getInside (2+bits j) 0,.nat x))(hx:bits x≤B):
++ BExpr program env (.call (p 0) 8 [.get (p 1) (subGetExpr (fun k=>p (k+2)) a b) (.lit (p 7) (.nat j)),.lit (p 8) (.nat 0)]) (flag (decide (x=0))) (finPotCheckBill B):=by
++ have h:=finSubGet (p:=fun k=>p (k+2)) ha hb hi h1 hg
++ have hh:=BExpr.get (s:=p 1) h (neg_lit (s:=p 7) (v:=.nat j)) (show (getEvent (pv tp) (.nat j)).1.price≤J B from by rw [hjv];exact get_inside_bound hj)
++ rw [hjv] at hh
++ exact (twoCall hh (neg_lit (v:=.nat 0)) (eq_call hx h1)).weaken (by simp [finPotCheckBill,U,Pair.le_def] <;> omega)
++
++def localCallBill (b:Pair):Pair:=U+(U+⟨0,0⟩)+U+b
++ theorem finLocalCall {env:List Value}{s a b:Site}{i j f:Nat}{x y v:Value}{p:Pair}
++ (hi:env[i]?=some x)(hj:env[j]?=some y)(h:BCall program f [x,y] v p):
++ BExpr program env (.call s f [.loc a i,.loc b j]) v (localCallBill p):=
++ twoCall (neg_loc hi) (neg_loc hj) h
++
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/FiniteTail.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/FiniteTail.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..236cb9146805661f4d408734ee5f7f42005d906f
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/FiniteTail.lean
+@@ -0,0 +1,73 @@
++import Shelf.Walk.Price.NegHelpers
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++
++def fs (x:String):Site:=⟨"finite",x⟩
++def fsite (xs:List String)(i:Nat):Site:=fs (xs[i]?.getD "")
++def ftEndSites := fsite ["s118","s119","s120","s121","s122","s123","s124","s125","s126","s127","s128","s129","s130","s131"]
++def ftSumExpr:Expr:=
++ .call (fs "s134") 8 [
++  .prim (fs "s135") .add (.get (fs "s136") (.loc (fs "s137") 1) (.lit (fs "s138") (.nat 1))) (.get (fs "s139") (.loc (fs "s140") 2) (.lit (fs "s141") (.nat 1))),
++  .prim (fs "s142") .add (.get (fs "s143") (.loc (fs "s144") 1) (.lit (fs "s145") (.nat 2))) (.get (fs "s146") (.loc (fs "s147") 2) (.lit (fs "s148") (.nat 0)))]
++def ftInnerExpr:Expr:=
++ .caseOf (fs "s133") ftSumExpr truth [(0,.lit (fs "s149") no),(1,.cas (fs "s150") ⟨"shortest",1⟩ 0 (.loc (fs "s151") 3))] none
++def finiteTailExpr:Expr:=
++ .caseOf (fs "s117") (endTest ftEndSites 0 20) truth [(0,.lit (fs "s132") no),(1,ftInnerExpr)] none
++def ftSumBill (B:Nat):Pair:=bill B 9 0 2 0 4 0 0 0+scalarBill B
++def finiteTailBill (B:Nat):Pair:=endTestBill B+U+(ftSumBill B+U+(U+F B))
++
++theorem finiteTail_call (B n a b t:Nat)(env:List Value)(rW:Value)(tp:Nat×Nat)
++ (hw:WalkOut n a b rW)(h0:env[0]?=some rW)(h1:env[1]?=some (pv tp))(ht:env[20]?=some (.nat t))
++ (hn:bits n≤B)(htw:bits t≤B)(hpa:bits (a+tp.2)≤B)(hpb:bits (b+tp.1)≤B)(h6:bits 6≤B):
++ ∃ v,BExpr program env finiteTailExpr v (finiteTailBill B):=by
++ have hB:1≤B:=Nat.le_trans (by decide :1≤bits 6) h6
++ have h0B:bits 0≤B:=hB
++ have h1B:bits 1≤B:=hB
++ have h2B:bits 2≤B:=Nat.le_trans (bits_mono (by decide :2≤6)) h6
++ have hEnd:=endpoint_call B n a b t 0 20 env ftEndSites rW hw h0 ht hn htw h6
++ unfold finiteTailExpr finiteTailBill
++ apply negGuard hEnd (endFlag hw)
++ intro hYes
++ rcases hw with hno|⟨z,x,y,hz,hx,hy,hr⟩
++ · simp [hno,endTestValue,no,yes,truth,Value.empty,Value.none,option] at hYes
++ let e1:List Value:=.empty::env
++ let e2:List Value:=.empty::e1
++ have xa:bits x≤B:=Nat.le_trans (bits_mono (by omega : x≤a+tp.2)) hpa
++ have yb:bits y≤B:=Nat.le_trans (bits_mono (by omega : y≤b+tp.1)) hpb
++ have p1:bits tp.1≤B:=Nat.le_trans (bits_mono (by omega : tp.1≤b+tp.1)) hpb
++ have p2:bits tp.2≤B:=Nat.le_trans (bits_mono (by omega : tp.2≤a+tp.2)) hpa
++ have sumA:bits (x+tp.2)≤B:=Nat.le_trans (bits_mono (by omega : x+tp.2≤a+tp.2)) hpa
++ have sumB:bits (y+tp.1)≤B:=Nat.le_trans (bits_mono (by omega : y+tp.1≤b+tp.1)) hpb
++ have rWenv:e1[1]?=some (.tuple [.nat z,.nat x,.nat y]):=by simp [e1,h0,hr]
++ have pvenv:e1[2]?=some (.tuple [.nat tp.1,.nat tp.2]):=by simp [e1,h1,pv]
++ have gx:BExpr program e1 (.get (fs "s136") (.loc (fs "s137") 1) (.lit (fs "s138") (.nat 1))) (.nat x) (U+U+J B):=
++   negGetConst rWenv rfl h1B
++ have gp2:BExpr program e1 (.get (fs "s139") (.loc (fs "s140") 2) (.lit (fs "s141") (.nat 1))) (.nat tp.2) (U+U+J B):=
++   negGetConst pvenv rfl h1B
++ have gy:BExpr program e1 (.get (fs "s143") (.loc (fs "s144") 1) (.lit (fs "s145") (.nat 2))) (.nat y) (U+U+J B):=
++   negGetConst rWenv rfl h2B
++ have gp1:BExpr program e1 (.get (fs "s146") (.loc (fs "s147") 2) (.lit (fs "s148") (.nat 0))) (.nat tp.1) (U+U+J B):=
++   negGetConst pvenv rfl h0B
++ have addA:BExpr program e1
++   (.prim (fs "s135") .add (.get (fs "s136") (.loc (fs "s137") 1) (.lit (fs "s138") (.nat 1))) (.get (fs "s139") (.loc (fs "s140") 2) (.lit (fs "s141") (.nat 1))))
++   (.nat (x+tp.2)) ((U+U+J B)+(U+U+J B)+A B):=
++   BExpr.prim (s:=fs "s135") (op:=.add) gx gp2 (add_bound xa p2 sumA)
++ have addB:BExpr program e1
++   (.prim (fs "s142") .add (.get (fs "s143") (.loc (fs "s144") 1) (.lit (fs "s145") (.nat 2))) (.get (fs "s146") (.loc (fs "s147") 2) (.lit (fs "s148") (.nat 0))))
++   (.nat (y+tp.1)) ((U+U+J B)+(U+U+J B)+A B):=
++   BExpr.prim (s:=fs "s142") (op:=.add) gy gp1 (add_bound yb p1 sumB)
++ have hEq:BExpr program e1 ftSumExpr (flag (decide (x+tp.2=y+tp.1))) (ftSumBill B):=by
++   unfold ftSumExpr ftSumBill
++   have h:=BExpr.call (s:=fs "s134") (BArgs.cons addA (BArgs.cons addB (BArgs.nil _ _))) (leR _) (eq_call sumA sumB)
++   exact h.weaken (by simp [bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def,callQuote,Quote.price,Quote.known] <;> omega)
++ unfold ftInnerExpr
++ apply negGuard hEq (boolFlag _)
++ intro _
++ have hLoc:BExpr program e2 (.loc (fs "s151") 3) (pv tp) U:=neg_loc (by simp [e2,e1,h1])
++ have hb:(caseQuote (pv tp)).price≤F B:=by simp [pv,caseQuote,Quote.price,Quote.known,Value.h,F,Pair.le_def] <;> omega
++ exact ⟨_,BExpr.cas hLoc hb⟩
++
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Graph.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Graph.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e3687edff872272dfe6a598690b672d37b2a8bc
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Graph.lean
+@@ -0,0 +1,70 @@
++import Shelf.Walk.Price.Arrays
++import Shelf.Walk.Price.WalkLoop
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++def EdgeOK (n M:Nat)(e:Edges.Edge):Prop:=1≤e.u ∧ e.u≤n ∧ 1≤e.v ∧ e.v≤n ∧ e.a≤M ∧ e.b≤M ∧ (e.a=0∨e.b=0)
++def GraphOK (n M:Nat)(G:List Edges.Edge):Prop:=∀ e∈G,EdgeOK n M e
++theorem edgeCap_of_ok {n M:Nat}{e:Edges.Edge}(h:EdgeOK n M e):EdgeCap n M e:=⟨h.2.1,h.2.2.2.1,h.2.2.2.2.1,h.2.2.2.2.2.1⟩
++def edgeValidBill (B:Nat):Pair:=bill B 19 0 0 0 3 1 0 0+scalarBill B+scale 2 (vertexBill B)+signedBill B
++theorem edgeValid_call (B n M:Nat)(e:Edges.Edge)(he:EdgeOK n M e)(hn:bits n≤B)(hM:bits M≤B)(hB:bits 6≤B):
++ BCall program 4 [evv e,.nat n] yes (edgeValidBill B):=by
++ obtain ⟨hu1,hu,hv1,hv,ha,hb,hz⟩:=he
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ have hb0:bits 0≤B:=hb1
++ have hb2:=hsmall (by decide : 2≤6) hB
++ have hb3:=hsmall (by decide : 3≤6) hB
++ have hU:=vertex_call (hsmall hu hn) hn hb1
++ have hV:=vertex_call (hsmall hv hn) hn hb1
++ have hsg:=signed_call (hsmall ha hM) (hsmall hb hM) hB
++ have heq:=eq_call hb3 hb3
++ let o:Oracle:=fun f vs=>if f=23 then some (yes,vertexBill B) else if f=22 then some (yes,signedBill B) else oracleScalar B f vs
++ apply from_call (e:=edgeValidBody) rfl
++ apply from_eval (t:=tariff B) (o:=o) (fuel:=90)
++ · simp [edgeValidBody,eval,args,oracleScalar,o,analyse,findArm,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,len_tariff,evv,pv,lengthEvent,getEvent,get_tariff] <;> rfl
++ · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++   repeat' first | exact leR _ | exact len_bound hb3 | exact get_inside_bound hb0 | exact get_inside_bound hb1 | exact get_inside_bound hb2 | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [flag,yes,no,truth,Value.empty,hu1,hu] using hU) | (simpa [flag,yes,no,truth,Value.empty,hv1,hv] using hV) | (simpa [flag,yes,no,truth,Value.empty,pv,hz] using hsg) | exact True.intro | apply And.intro
++ · rfl
++ · simp [seq,emit,cons,outArgs,fixed,app,nil,edgeValidBill,bill,scalarBill,signedBill,vertexBill,natokBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++
++def edgesValidStep (B:Nat):Pair:=bill B 15 1 1 0 1 0 0 0+edgeValidBill B
++def edgesValidBill (B k:Nat):Pair:=splitBill k (edgesValidStep B) (arrEnd B)
++theorem edgesValid_call (B n M i:Nat)(G:List Edges.Edge)(hG:GraphOK n M G)(hi:i≤G.length)(hm:bits G.length≤B)(hn:bits n≤B)(hM:bits M≤B)(hB:bits 6≤B):
++ BCall program 7 [gv G,.nat n,.nat G.length,.nat i] yes (edgesValidBill B (G.length-i)):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ induction hh:G.length-i generalizing i with
++ | zero=>
++   have he:i=G.length:=by omega
++   subst i
++   apply from_call (e:=edgesValidBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=50)
++   · simp [edgesValidBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff] <;> rfl
++   · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,cmp_bound hm hm,leR _,trivial⟩
++   · rfl
++   · simp [edgesValidBill,split_zero,arrEnd,bill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++ | succ k ih=>
++   have hlt:i<G.length:=by omega
++   have hk:G.length-(i+1)=k:=by omega
++   have hcur:bits i≤B:=hsmall hi hm
++   have hnext:bits (i+1)≤B:=hsmall (by omega) hm
++   let e:=atE G i
++   have he:=hG e (atE_mem G i hlt)
++   have hcall:=edgeValid_call B n M e he hn hM hB
++   have hg:getEvent (.tuple (G.map evv)) (.nat i)=(.known .getInside (2+bits i) 0,evv e):=getE G i hlt
++   have hr:=ih (i+1) (by omega) hk
++   let o:Oracle:=fun f vs=>if f=4 then some (yes,edgeValidBill B) else if f=7 then some (yes,edgesValidBill B k) else oracleScalar B f vs
++   apply from_call (e:=edgesValidBody) rfl
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=65)
++   · simp [edgesValidBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,hg,gv,oracleScalar,o,hlt] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact cmp_bound hcur hm | exact add_bound hcur hb1 hnext | exact get_inside_bound hcur | (simpa [yes,truth,Value.empty] using hcall) | (simpa [gv,yes,truth,Value.empty] using hr) | exact True.intro | apply And.intro
++   · rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,edgesValidBill]
++     rw [split_succ];simp [edgesValidStep,edgeValidBill,vertexBill,signedBill,natokBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/NegHelpers.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/NegHelpers.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb1e6dd99d80f82cfc58dce85dad666feeff9864
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/NegHelpers.lean
+@@ -0,0 +1,81 @@
++import Shelf.Walk.Price.Endpoint
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++
++def NegFlag (v:Value):Prop:=v=no ∨ v=.none ∨ v=yes
++theorem endFlag {w n a b v}(h:WalkOut n a b w):NegFlag (endTestValue w v):=by
++ rcases h with h|⟨c,x,y,hc,hx,hy,h⟩
++ · subst w;exact Or.inr (Or.inl rfl)
++ · subst w
++   by_cases he:c=v <;> simp [NegFlag,endTestValue,flag,yes,no,he]
++theorem boolFlag (b:Bool):NegFlag (flag b):=by cases b <;> simp [NegFlag,flag,yes,no]
++theorem neg_loc {env:List Value}{s:Site}{i:Nat}{v:Value}(h:env[i]?=some v):
++ BExpr program env (.loc s i) v U:=⟨_,computes_loc h,leR _⟩
++theorem neg_lit {env:List Value}{s:Site}{v:Value}:BExpr program env (.lit s v) v U:=
++ ⟨_,computes_lit,leR _⟩
++theorem negGetConst {env:List Value}{s l r:Site}{vs:List Value}{j i B:Nat}{v:Value}
++ (h:env[j]?=some (.tuple vs))(hv:vs[i]?=some v)(hi:bits i≤B):
++ BExpr program env (.get s (.loc l j) (.lit r (.nat i))) v (U+U+J B):=by
++ have hq:=get_inside_bound hi
++ have hq':(getEvent (.tuple vs) (.nat i)).1.price≤J B:=by simpa [getEvent,hv] using hq
++ have hh:=BExpr.get (s:=s) (neg_loc (s:=l) h) (neg_lit (s:=r) (v:=.nat i)) hq'
++ simpa [getEvent,hv] using hh
++theorem negLet {env:List Value}{site:Site}{e f:Expr}{w:Value}{p q:Pair}
++ (h:BExpr program env e w p)(k:∃ v,BExpr program (w::env) f v q):
++ ∃ v,BExpr program env (.letIn site e f) v (p+q):=by
++ obtain ⟨v,hv⟩:=k
++ exact ⟨v,BExpr.letIn h hv⟩
++theorem negGuard {env:List Value}{site noSite:Site}{e f:Expr}{w:Value}{p q:Pair}
++ (h:BExpr program env e w p)(hw:NegFlag w)
++ (k:w=yes→∃ v,BExpr program (.empty::env) f v q):
++ ∃ v,BExpr program env (.caseOf site e truth [(0,.lit noSite no),(1,f)] none) v (p+U+q):=by
++ rcases hw with he|he|he
++ · subst w
++   have h':BExpr program env (.caseOf site e truth [(0,.lit noSite no),(1,f)] none) no (p+U):=
++      BExpr.caseOf h rfl (neg_lit (s:=noSite) (v:=no) (env:=.empty::env))
++   exact ⟨no,h'.weaken (by simp [Pair.le_def])⟩
++ · subst w
++   exact ⟨.none,(BExpr.outside h (by rfl)).weaken (by simp [Pair.le_def,U] <;> omega)⟩
++ · subst w
++   obtain ⟨v,hv⟩:=k rfl
++   have h':BExpr program env (.caseOf site e truth [(0,.lit noSite no),(1,f)] none) v (p+q):=BExpr.caseOf h rfl hv
++   exact ⟨v,h'.weaken (by simp [Pair.le_def,U] <;> omega)⟩
++
++def negWalkSubExpr (p:Nat→Site)(g m c n v idx:Nat):Expr:=
++ .call (p 0) 1 [.loc (p 1) g,.loc (p 2) m,.get (p 3) (.loc (p 4) c) (.lit (p 5) (.nat idx)),
++ .prim (p 6) .sub (.loc (p 7) n) (.lit (p 8) (.nat 1)),.loc (p 9) v]
++def negWalkPlainExpr (p:Nat→Site)(g m c n v idx:Nat):Expr:=
++ .call (p 0) 1 [.loc (p 1) g,.loc (p 2) m,.get (p 3) (.loc (p 4) c) (.lit (p 5) (.nat idx)),
++ .loc (p 6) n,.loc (p 7) v]
++def walkSubLocal (B:Nat):Pair:=bill B 10 0 0 1 1 0 0 0
++def walkPlainLocal (B:Nat):Pair:=bill B 8 0 0 0 1 0 0 0
++
++theorem negWalkSub_bound (B n M start:Nat)(G:List Edges.Edge)(ids:List Nat)(out:Value)
++ (env:List Value)(p:Nat→Site)(g m c ni v idx:Nat)(cert:List Value)
++ (hg:env[g]?=some (gv G))(hm:env[m]?=some (.nat G.length))(hc:env[c]?=some (.tuple cert))
++ (hn:env[ni]?=some (.nat n))(hv:env[v]?=some (.nat start))(hidx:cert[idx]?=some (nv ids))
++ (hni:bits n≤B)(hbi:bits idx≤B)(h1:1≤B)
++ (hcall:BCall program 1 [gv G,.nat G.length,nv ids,.nat (n-1),.nat start] out (boundedBill B ids.length)):
++ BExpr program env (negWalkSubExpr p g m c ni v idx) out (walkSubLocal B+boundedBill B ids.length):=by
++ have hget:=negGetConst (s:=p 3) (l:=p 4) (r:=p 5) hc hidx hbi
++ have hsub:BExpr program env (.prim (p 6) .sub (.loc (p 7) ni) (.lit (p 8) (.nat 1))) (.nat (n-1)) (U+U+S B):=
++   BExpr.prim (s:=p 6) (op:=.sub) (neg_loc hn) (neg_lit) (sub_bound hni h1)
++ unfold negWalkSubExpr
++ refine BExpr.weaken (BExpr.call (s:=p 0) (BArgs.cons (neg_loc hg) (BArgs.cons (neg_loc hm) (BArgs.cons hget (BArgs.cons hsub (BArgs.cons (neg_loc hv) (BArgs.nil _ _)))))) (leR _) hcall) ?_
++ simp [walkSubLocal,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def,callQuote,Quote.price,Quote.known];omega
++
++theorem negWalkPlain_bound (B n M start:Nat)(G:List Edges.Edge)(ids:List Nat)(out:Value)
++ (env:List Value)(p:Nat→Site)(g m c ni v idx:Nat)(cert:List Value)
++ (hg:env[g]?=some (gv G))(hm:env[m]?=some (.nat G.length))(hc:env[c]?=some (.tuple cert))
++ (hn:env[ni]?=some (.nat n))(hv:env[v]?=some (.nat start))(hidx:cert[idx]?=some (nv ids))
++ (hbi:bits idx≤B)
++ (hcall:BCall program 1 [gv G,.nat G.length,nv ids,.nat n,.nat start] out (boundedBill B ids.length)):
++ BExpr program env (negWalkPlainExpr p g m c ni v idx) out (walkPlainLocal B+boundedBill B ids.length):=by
++ have hget:=negGetConst (s:=p 3) (l:=p 4) (r:=p 5) hc hidx hbi
++ unfold negWalkPlainExpr
++ refine BExpr.weaken (BExpr.call (s:=p 0) (BArgs.cons (neg_loc hg) (BArgs.cons (neg_loc hm) (BArgs.cons hget (BArgs.cons (neg_loc hn) (BArgs.cons (neg_loc hv) (BArgs.nil _ _)))))) (leR _) hcall) ?_
++ simp [walkPlainLocal,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def,callQuote,Quote.price,Quote.known];omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Negative.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Negative.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..49f25bf2d0a373d3a56c939aa23cb8e56bdfa52d
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Negative.lean
+@@ -0,0 +1,144 @@
++import Shelf.Walk.Price.NegHelpers
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 100000
++set_option maxHeartbeats 100000000
++
++def ns (x:String):Site:=⟨"negative",x⟩
++def sites (xs:List String)(i:Nat):Site:=ns (xs[i]?.getD "")
++
++def prefixLenBill (B:Nat):Pair:=bill B 3 0 0 0 0 1 0 0+scalarBill B
++def getVBill (B:Nat):Pair:=U+U+J B
++def vertexCallBill (B:Nat):Pair:=bill B 3 0 0 0 0 0 0 0+vertexBill B
++def cycleLenBill (B:Nat):Pair:=bill B 4 0 0 0 1 1 0 0+scalarBill B
++def costBill (B:Nat):Pair:=bill B 5 0 0 0 2 0 0 0+scalarBill B
++def postBill (B k:Nat):Pair:=(walkSubLocal B+boundedBill B k)+(endTestBill B+U+U)
++def cycleBill (B kc kp:Nat):Pair:=(walkPlainLocal B+boundedBill B kc)+(endTestBill B+U+(costBill B+U+postBill B kp))
++def preBill (B k kc kp:Nat):Pair:=(walkSubLocal B+boundedBill B k)+(endTestBill B+U+cycleBill B kc kp)
++def negBodyBill (B k kc kp:Nat):Pair:=prefixLenBill B+U+(getVBill B+(vertexCallBill B+U+(cycleLenBill B+U+preBill B k kc kp)))
++def negativeBill (B k kc kp:Nat):Pair:=bill B 90 0 0 2 10 5 0 0+scale 9 (scalarBill B)+vertexBill B+
++ boundedBill B k+boundedBill B kc+boundedBill B kp
++
++theorem negBudget (B k kc kp:Nat):negBodyBill B k kc kp≤negativeBill B k kc kp:=by
++ simp [negBodyBill,preBill,cycleBill,postBill,prefixLenBill,getVBill,vertexCallBill,cycleLenBill,costBill,
++   walkPlainLocal,walkSubLocal,endTestBill,negativeBill,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def]
++ omega
++
++theorem twoCall {env:List Value}{p q b:Pair}{s:Site}{f:Nat}{l r:Expr}{x y v:Value}
++ (hl:BExpr program env l x p)(hr:BExpr program env r y q)
++ (hc:BCall program f [x,y] v b):
++ BExpr program env (.call s f [l,r]) v (p+(q+⟨0,0⟩)+U+b):=
++ BExpr.call (BArgs.cons hl (BArgs.cons hr (BArgs.nil _ _))) (leR _) hc
++
++theorem lenTerm {B:Nat}{env:List Value}{e:Expr}{p:Pair}{s:Site}{xs:List Value}
++ (h:BExpr program env e (.tuple xs) p)(hw:bits xs.length≤B):
++ BExpr program env (.len s e) (.nat xs.length) (p+L B):=
++ BExpr.len h (len_bound hw)
++
++theorem negative_call (B n M s t v:Nat)(G:List Edges.Edge)(pre cyc post:List Nat)
++ (hG:∀ e∈G,EdgeCap n M e)
++ (hpids:∀ x∈pre,bits x≤B)(hcids:∀ x∈cyc,bits x≤B)(hqids:∀ x∈post,bits x≤B)
++ (hs:s≤n)(ht:t≤n)(hn:bits n≤B)(hm:bits G.length≤B)(hM:bits M≤B)(hv:bits v≤B)
++ (hpl:bits pre.length≤B)(hcl:bits cyc.length≤B)(hql:bits post.length≤B)
++ (hpa:bits (pre.length*M)≤B)(hca:bits (cyc.length*M)≤B)(hqa:bits (post.length*M)≤B)(h6:bits 6≤B):
++ ∃ out,BCall program 18 [gv G,.nat n,.nat G.length,.nat s,.nat t,.tuple [.nat 2,.nat v,nv pre,nv cyc,nv post]]
++    out (negativeBill B pre.length cyc.length post.length):=by
++ have hB:1≤B:=Nat.le_trans (by decide :1≤bits 6) h6
++ have h1:bits 1≤B:=hB
++ have h0:bits 0≤B:=hB
++ have h2:bits 2≤B:=Nat.le_trans (bits_mono (by decide :2≤6)) h6
++ have h3:bits 3≤B:=Nat.le_trans (bits_mono (by decide :3≤6)) h6
++ have h4:bits 4≤B:=Nat.le_trans (bits_mono (by decide :4≤6)) h6
++ have h5:bits 5≤B:=Nat.le_trans (bits_mono (by decide :5≤6)) h6
++ have hlim:bits (n-1)≤B:=Nat.le_trans (bits_mono (Nat.sub_le _ _)) hn
++ let cert:List Value:=[.nat 2,.nat v,nv pre,nv cyc,nv post]
++ let e0:List Value:=[gv G,.nat n,.nat G.length,.nat s,.nat t,.tuple cert]
++ let e1:List Value:=.empty::e0
++ let e2:List Value:=.nat v::e1
++ let e3:List Value:=.empty::e2
++ let e4:List Value:=.empty::e3
++ have hlen:BExpr program e0 (.len (ns "s002") (.loc (ns "s003") 5)) (.nat 5) (U+L B):=
++   lenTerm (neg_loc rfl) (show bits cert.length≤B from h5)
++ have prefixH:BExpr program e0 (.call (ns "s001") 8 [.len (ns "s002") (.loc (ns "s003") 5),.lit (ns "s004") (.nat 5)]) yes (prefixLenBill B):=by
++   have hc:=twoCall (s:=ns "s001") hlen (neg_lit (s:=ns "s004") (v:=.nat 5)) (eq_call h5 h5)
++   refine hc.weaken ?_
++   simp [prefixLenBill,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def] <;> omega
++ have getVH:BExpr program e1 (.get (ns "s007") (.loc (ns "s008") 6) (.lit (ns "s009") (.nat 1))) (.nat v) (getVBill B):=
++   negGetConst (vs:=cert) rfl rfl h1
++ have vertH:BExpr program e2 (.call (ns "s011") 23 [.loc (ns "s012") 0,.loc (ns "s013") 3]) (flag (decide (1≤v∧v≤n))) (vertexCallBill B):=by
++   have hc:=twoCall (s:=ns "s011") (neg_loc (s:=ns "s012") (i:=0) (env:=e2) (v:=.nat v) rfl) (neg_loc (s:=ns "s013") (i:=3) (v:=.nat n) rfl) (vertex_call hv hn hB)
++   exact hc.weaken (by simp [vertexCallBill,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def])
++ have cycGet:BExpr program e3 (.get (ns "s019") (.loc (ns "s020") 8) (.lit (ns "s021") (.nat 3))) (nv cyc) (U+U+J B):=
++   negGetConst (vs:=cert) rfl rfl h3
++ have cycLen:BExpr program e3 (.len (ns "s018") (.get (ns "s019") (.loc (ns "s020") 8) (.lit (ns "s021") (.nat 3)))) (.nat cyc.length) (U+U+J B+L B):=
++   by simpa using lenTerm (s:=ns "s018") cycGet (by simpa using hcl)
++ have cycH:BExpr program e3
++     (.call (ns "s016") 14 [.lit (ns "s017") (.nat 0),.len (ns "s018") (.get (ns "s019") (.loc (ns "s020") 8) (.lit (ns "s021") (.nat 3)))])
++     (flag (decide (0<cyc.length))) (cycleLenBill B):=by
++   have hc:=twoCall (s:=ns "s016") (neg_lit (s:=ns "s017") (v:=.nat 0)) cycLen (lt_call h0 hcl)
++   exact hc.weaken (by simp [cycleLenBill,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def] <;> omega)
++ have whole:∃ out,BExpr program e0 negativeBody out (negBodyBill B pre.length cyc.length post.length):=by
++   unfold negativeBody negBodyBill
++   apply negGuard prefixH (Or.inr (Or.inr rfl))
++   intro _
++   apply negLet getVH
++   apply negGuard vertH (boolFlag _)
++   intro hVert
++   have hvOK:v≤n:=by
++     by_cases h:1≤v∧v≤n
++     · exact h.2
++     · simp [flag,h,yes,no,truth,Value.empty] at hVert
++   apply negGuard cycH (boolFlag _)
++   intro _
++   obtain ⟨preR,hpre,hpreCall⟩:=bounded_call B n M (n-1) s G pre hG hpids hs hn hm hpl hM hlim hpa h6
++   let pp:=sites ["s024","s025","s026","s027","s028","s029","s030","s031","s032","s033"]
++   have hpreE:=negWalkSub_bound B n M s G pre preR e4 pp 4 6 9 5 7 2 cert rfl rfl rfl rfl rfl rfl hn h2 hB hpreCall
++   let e5:List Value:=preR::e4
++   let pe:=sites ["s035","s036","s037","s038","s039","s040","s041","s042","s043","s044","s045","s046","s047","s048"]
++   have preEnd:=endpoint_call B n (pre.length*M) (pre.length*M) v 0 3 e5 pe preR hpre rfl rfl hn hv h6
++   unfold preBill
++   apply negLet hpreE
++   apply negGuard preEnd (endFlag hpre)
++   intro _
++   let e6:List Value:=.empty::e5
++   obtain ⟨cycR,hcyc,hcycCall⟩:=bounded_call B n M n v G cyc hG hcids hvOK hn hm hcl hM hn hca h6
++   let cp:=sites ["s051","s052","s053","s054","s055","s056","s057","s058"]
++   have hcycE:=negWalkPlain_bound B n M v G cyc cycR e6 cp 6 8 11 7 4 3 cert rfl rfl rfl rfl rfl rfl h3 hcycCall
++   let e7:List Value:=cycR::e6
++   let ce:=sites ["s060","s061","s062","s063","s064","s065","s066","s067","s068","s069","s070","s071","s072","s073"]
++   have cycEnd:=endpoint_call B n (cyc.length*M) (cyc.length*M) v 0 5 e7 ce cycR hcyc rfl rfl hn hv h6
++   unfold cycleBill
++   apply negLet hcycE
++   apply negGuard cycEnd (endFlag hcyc)
++   intro hCyc
++   let e8:List Value:=.empty::e7
++   rcases hcyc with hno|⟨z,a,b,hz,ha,hb,hr⟩
++   · simp [hno,endTestValue,no,yes,truth,Value.empty,Value.none,option] at hCyc
++   have hab:bits a≤B:=Nat.le_trans (bits_mono ha) hca
++   have hbb:bits b≤B:=Nat.le_trans (bits_mono hb) hca
++   have henv:e8[1]?=some (.tuple [.nat z,.nat a,.nat b]):=by
++     simp [e8,e7,hr]
++   have costA:BExpr program e8 (.get (ns "s077") (.loc (ns "s078") 1) (.lit (ns "s079") (.nat 1))) (.nat a) (U+U+J B):=negGetConst henv rfl h1
++   have costB:BExpr program e8 (.get (ns "s080") (.loc (ns "s081") 1) (.lit (ns "s082") (.nat 2))) (.nat b) (U+U+J B):=negGetConst henv rfl h2
++   have costH:BExpr program e8 (.call (ns "s076") 14 [.get (ns "s077") (.loc (ns "s078") 1) (.lit (ns "s079") (.nat 1)),.get (ns "s080") (.loc (ns "s081") 1) (.lit (ns "s082") (.nat 2))]) (flag (decide (a<b))) (costBill B):=
++     (twoCall costA costB (lt_call hab hbb)).weaken (by simp [costBill,bill,U,Q,A,S,J,L,T3,F,scale,Pair.le_def] <;> omega)
++   apply negGuard costH (boolFlag _)
++   intro _
++   let e9:List Value:=.empty::e8
++   obtain ⟨postR,hpost,hpostCall⟩:=bounded_call B n M (n-1) v G post hG hqids hvOK hn hm hql hM hlim hqa h6
++   let qp:=sites ["s085","s086","s087","s088","s089","s090","s091","s092","s093","s094"]
++   have hpostE:=negWalkSub_bound B n M v G post postR e9 qp 9 11 14 10 7 4 cert rfl rfl rfl rfl rfl rfl hn h4 hB hpostCall
++   let e10:List Value:=postR::e9
++   let qe:=sites ["s096","s097","s098","s099","s100","s101","s102","s103","s104","s105","s106","s107","s108","s109"]
++   have htB:bits t≤B:=Nat.le_trans (bits_mono ht) hn
++   have postEnd:=endpoint_call B n (post.length*M) (post.length*M) t 0 14 e10 qe postR hpost rfl rfl hn htB h6
++   unfold postBill
++   apply negLet hpostE
++   apply negGuard postEnd (endFlag hpost)
++   intro _
++   exact ⟨_,neg_lit⟩
++ obtain ⟨out,hout⟩:=whole
++ exact ⟨out,from_call (e:=negativeBody) rfl (hout.weaken (negBudget B pre.length cyc.length post.length))⟩
++
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/NoPath.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/NoPath.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..dec4fc36f103652113086a4e4ba98fd3e0bcf622
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/NoPath.lean
+@@ -0,0 +1,82 @@
++import Shelf.Walk.Price.Arrays
++import Shelf.Walk.Price.WalkLoop
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++def noPathVal : Value:=.case ⟨"no-path",1⟩ 0 .empty
++def noPathBill (B n:Nat)(edge:Pair):Pair:=bill B 29 0 0 2 3 1 0 0+scale 3 (scalarBill B)+maskBill B n+edge
++theorem noPath_call (B n s t:Nat)(G:List Edges.Edge)(xs:List Nat)(hxs:∀ x∈xs,bits x≤B)(hl:xs.length=n)
++ (hs1:1≤s)(hs:s≤n)(ht1:1≤t)(ht:t≤n)(hn:bits n≤B)(hB:bits 6≤B)
++ (ev:Value)(edge:Pair)(hEv:boolOut ev)(hEdge:BCall program 6 [gv G,.nat G.length,.nat 0,nv xs] ev edge):
++ ∃ v,BCall program 19 [gv G,.nat n,.nat G.length,.nat s,.nat t,.tuple [.nat 1,nv xs]] v (noPathBill B n edge):=by
++ have h0:bits 0≤B:=hsmall (by decide : 0≤6) hB
++ have h1:bits 1≤B:=hsmall (by decide : 1≤6) hB
++ have h2:bits 2≤B:=hsmall (by decide : 2≤6) hB
++ have hsB:bits s≤B:=hsmall hs hn
++ have htB:bits t≤B:=hsmall ht hn
++ have hsi:s-1<xs.length:=by omega
++ have hti:t-1<xs.length:=by omega
++ have hsiB:bits (s-1)≤B:=hsmall (Nat.sub_le _ _) hsB
++ have htiB:bits (t-1)≤B:=hsmall (Nat.sub_le _ _) htB
++ have hgetS:getEvent (.tuple (xs.map Value.nat)) (.nat (s-1))=(.known .getInside (2+bits (s-1)) 0,.nat (atN xs (s-1))):=getN xs _ hsi
++ have hgetT:getEvent (.tuple (xs.map Value.nat)) (.nat (t-1))=(.known .getInside (2+bits (t-1)) 0,.nat (atN xs (t-1))):=getN xs _ hti
++ have hsRaw:xs[s-1]?=some (atN xs (s-1)):=by simp [atN,List.getElem?_eq_getElem hsi]
++ have htRaw:xs[t-1]?=some (atN xs (t-1)):=by simp [atN,List.getElem?_eq_getElem hti]
++ have hsV:=hxs _ (atN_mem xs _ hsi)
++ have htV:=hxs _ (atN_mem xs _ hti)
++ have heq:=eq_call h2 h2
++ have hsEq:=eq_call hsV h1
++ have htEq:=eq_call htV h0
++ obtain ⟨r,hr,hm⟩:=mask_call B n xs hl hxs hn hB
++ let o:Oracle:=fun f vs=>if f=15 then some (r,maskBill B n) else if f=6 then some (ev,edge) else oracleScalar B f vs
++ rcases hr with h|h
++ · subst r
++   by_cases hS:atN xs (s-1)=1
++   · by_cases hT:atN xs (t-1)=0
++     · rcases hEv with h|h
++       · subst ev
++         refine ⟨noPathVal,?_⟩
++         apply from_call (e:=noPathBody) rfl
++         apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++         · simp [noPathBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,noPathVal,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,len_tariff,hgetS,hgetT,hsRaw,htRaw,nv,lengthEvent,oracleScalar,o,hS,hT,getEvent] <;> rfl
++         · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++           repeat' first | exact leR _ | exact len_bound h2 | exact get_inside_bound h0 | exact get_inside_bound h1 | exact get_inside_bound hsiB | exact get_inside_bound htiB | exact sub_bound hsB h1 | exact sub_bound htB h1 | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [nv,yes,truth,Value.empty] using hm) | (simpa [flag,yes,no,truth,Value.empty,hS] using hsEq) | (simpa [flag,yes,no,truth,Value.empty,hT] using htEq) | (simpa [nv,gv,yes,truth,Value.empty] using hEdge) | exact True.intro | apply And.intro
++         · rfl
++         · simp [seq,emit,cons,outArgs,fixed,app,nil,noPathBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++       · subst ev
++         refine ⟨no,?_⟩
++         apply from_call (e:=noPathBody) rfl
++         apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++         · simp [noPathBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,noPathVal,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,len_tariff,hgetS,hgetT,hsRaw,htRaw,nv,lengthEvent,oracleScalar,o,hS,hT,getEvent] <;> rfl
++         · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++           repeat' first | exact leR _ | exact len_bound h2 | exact get_inside_bound h0 | exact get_inside_bound h1 | exact get_inside_bound hsiB | exact get_inside_bound htiB | exact sub_bound hsB h1 | exact sub_bound htB h1 | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [nv,yes,truth,Value.empty] using hm) | (simpa [flag,yes,no,truth,Value.empty,hS] using hsEq) | (simpa [flag,yes,no,truth,Value.empty,hT] using htEq) | (simpa [nv,gv,no,truth,Value.empty] using hEdge) | exact True.intro | apply And.intro
++         · rfl
++         · simp [seq,emit,cons,outArgs,fixed,app,nil,noPathBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++     · refine ⟨no,?_⟩
++       apply from_call (e:=noPathBody) rfl
++       apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++       · simp [noPathBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,noPathVal,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,len_tariff,hgetS,hgetT,hsRaw,htRaw,nv,lengthEvent,oracleScalar,o,hS,hT,getEvent] <;> rfl
++       · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++         repeat' first | exact leR _ | exact len_bound h2 | exact get_inside_bound h0 | exact get_inside_bound h1 | exact get_inside_bound hsiB | exact get_inside_bound htiB | exact sub_bound hsB h1 | exact sub_bound htB h1 | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [nv,yes,truth,Value.empty] using hm) | (simpa [flag,yes,no,truth,Value.empty,hS] using hsEq) | (simpa [flag,yes,no,truth,Value.empty,hT] using htEq) | exact True.intro | apply And.intro
++       · rfl
++       · simp [seq,emit,cons,outArgs,fixed,app,nil,noPathBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++   · refine ⟨no,?_⟩
++     apply from_call (e:=noPathBody) rfl
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++     · simp [noPathBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,noPathVal,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,len_tariff,hgetS,hgetT,hsRaw,htRaw,nv,lengthEvent,oracleScalar,o,hS,getEvent] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact len_bound h2 | exact get_inside_bound h0 | exact get_inside_bound h1 | exact get_inside_bound hsiB | exact sub_bound hsB h1 | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [nv,yes,truth,Value.empty] using hm) | (simpa [flag,yes,no,truth,Value.empty,hS] using hsEq) | exact True.intro | apply And.intro
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,noPathBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++ · subst r
++   refine ⟨no,?_⟩
++   apply from_call (e:=noPathBody) rfl
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++   · simp [noPathBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,noPathVal,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,loc_tariff,lit_tariff,call_tariff,sub_tariff,get_tariff,len_tariff,hgetS,hgetT,hsRaw,htRaw,nv,lengthEvent,oracleScalar,o,getEvent] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact len_bound h2 | exact get_inside_bound h0 | exact get_inside_bound h1 | (simpa [flag,yes,no,truth,Value.empty] using heq) | (simpa [nv,no,truth,Value.empty] using hm) | exact True.intro | apply And.intro
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,noPathBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Scalar.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Scalar.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..86c65eafa3b192453d9b8730a0e748286df41c52
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Scalar.lean
+@@ -0,0 +1,92 @@
++import Shelf.Walk.Price.Tariff
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++def scalarBill (B:Nat):Pair:=scale 5 U+Q B
++def oracleScalar (B:Nat):Oracle:=fun f vs=>
++ match vs with
++ | [.nat x,.nat y]=>if f=8 then some (flag (decide (x=y)),scalarBill B)
++   else if f=13 then some (flag (decide (x≤y)),scalarBill B)
++   else if f=14 then some (flag (decide (x<y)),scalarBill B) else none
++ | _=>if f=8 || f=13 || f=14 then some (.none,scalarBill B) else none
++theorem eq_call {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ BCall program 8 [.nat x,.nat y] (flag (decide (x=y))) (scalarBill B):=by
++ apply from_call (e:=eqBody) rfl
++ by_cases hlt:x<y <;> by_cases heq:x=y <;> by_cases hle:x≤y <;> try omega
++ all_goals
++  apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++  · simp [eqBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,hlt,heq] <;> rfl
++  · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,(by first | exact cmp_bound hx hy | exact cmp_bound hy hy | exact cmp_bound hx hx),leR _,trivial⟩
++  · simp [flag,hlt,heq,hle,yes,no,truth,Value.empty] <;> rfl
++  · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++theorem le_call {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ BCall program 13 [.nat x,.nat y] (flag (decide (x≤y))) (scalarBill B):=by
++ apply from_call (e:=leBody) rfl
++ by_cases hlt:x<y <;> by_cases heq:x=y <;> by_cases hle:x≤y <;> try omega
++ all_goals
++  apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++  · simp [leBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,hlt,heq] <;> rfl
++  · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,(by first | exact cmp_bound hx hy | exact cmp_bound hy hy | exact cmp_bound hx hx),leR _,trivial⟩
++  · simp [flag,hlt,heq,hle,yes,no,truth,Value.empty] <;> rfl
++  · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++theorem lt_call {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ BCall program 14 [.nat x,.nat y] (flag (decide (x<y))) (scalarBill B):=by
++ apply from_call (e:=ltBody) rfl
++ by_cases hlt:x<y <;> by_cases heq:x=y <;> by_cases hle:x≤y <;> try omega
++ all_goals
++  apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++  · simp [ltBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,hlt,heq] <;> rfl
++  · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,(by first | exact cmp_bound hx hy | exact cmp_bound hy hy | exact cmp_bound hx hx),leR _,trivial⟩
++  · simp [flag,hlt,heq,hle,yes,no,truth,Value.empty] <;> rfl
++  · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++theorem eq_none_left {B x:Nat}(hx:bits x≤B)(hB:1≤B):
++ BCall program 8 [Value.none,.nat x] .none (scalarBill B):=by
++ apply from_call (e:=eqBody) rfl
++ apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++ · simp [eqBody,eval,args,primEvent,analyse,findArm,order,truth,Value.empty,Value.none,option,fixed,emit,cons,outArgs,seq,loc_tariff,wrongQuote,Value.h,tariff,localQuote,Quote.known,U] <;> rfl
++ · simp [Ask.ok,Quote.price,Quote.known,wrongQuote,Value.h,Pair.le_def,Value.none,option,Q,U,localQuote,tariff] <;> omega
++ · rfl
++ · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++theorem eq_none_right {B x:Nat}(hx:bits x≤B)(hB:1≤B):
++ BCall program 8 [.nat x,Value.none] .none (scalarBill B):=by
++ apply from_call (e:=eqBody) rfl
++ apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++ · simp [eqBody,eval,args,primEvent,analyse,findArm,order,truth,Value.empty,Value.none,option,fixed,emit,cons,outArgs,seq,loc_tariff,wrongQuote,Value.h,tariff,localQuote,Quote.known,U] <;> rfl
++ · simp [Ask.ok,Quote.price,Quote.known,wrongQuote,Value.h,Pair.le_def,Value.none,option,Q,U,localQuote,tariff] <;> omega
++ · rfl
++ · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++theorem le_none_left {B x:Nat}(hx:bits x≤B)(hB:1≤B):
++ BCall program 13 [Value.none,.nat x] .none (scalarBill B):=by
++ apply from_call (e:=leBody) rfl
++ apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++ · simp [leBody,eval,args,primEvent,analyse,findArm,order,truth,Value.empty,Value.none,option,fixed,emit,cons,outArgs,seq,loc_tariff,wrongQuote,Value.h,tariff,localQuote,Quote.known,U] <;> rfl
++ · simp [Ask.ok,Quote.price,Quote.known,wrongQuote,Value.h,Pair.le_def,Value.none,option,Q,U,localQuote,tariff] <;> omega
++ · rfl
++ · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++theorem le_none_right {B x:Nat}(hx:bits x≤B)(hB:1≤B):
++ BCall program 13 [.nat x,Value.none] .none (scalarBill B):=by
++ apply from_call (e:=leBody) rfl
++ apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++ · simp [leBody,eval,args,primEvent,analyse,findArm,order,truth,Value.empty,Value.none,option,fixed,emit,cons,outArgs,seq,loc_tariff,wrongQuote,Value.h,tariff,localQuote,Quote.known,U] <;> rfl
++ · simp [Ask.ok,Quote.price,Quote.known,wrongQuote,Value.h,Pair.le_def,Value.none,option,Q,U,localQuote,tariff] <;> omega
++ · rfl
++ · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++theorem lt_none_left {B x:Nat}(hx:bits x≤B)(hB:1≤B):
++ BCall program 14 [Value.none,.nat x] .none (scalarBill B):=by
++ apply from_call (e:=ltBody) rfl
++ apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++ · simp [ltBody,eval,args,primEvent,analyse,findArm,order,truth,Value.empty,Value.none,option,fixed,emit,cons,outArgs,seq,loc_tariff,wrongQuote,Value.h,tariff,localQuote,Quote.known,U] <;> rfl
++ · simp [Ask.ok,Quote.price,Quote.known,wrongQuote,Value.h,Pair.le_def,Value.none,option,Q,U,localQuote,tariff] <;> omega
++ · rfl
++ · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++theorem lt_none_right {B x:Nat}(hx:bits x≤B)(hB:1≤B):
++ BCall program 14 [.nat x,Value.none] .none (scalarBill B):=by
++ apply from_call (e:=ltBody) rfl
++ apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=30)
++ · simp [ltBody,eval,args,primEvent,analyse,findArm,order,truth,Value.empty,Value.none,option,fixed,emit,cons,outArgs,seq,loc_tariff,wrongQuote,Value.h,tariff,localQuote,Quote.known,U] <;> rfl
++ · simp [Ask.ok,Quote.price,Quote.known,wrongQuote,Value.h,Pair.le_def,Value.none,option,Q,U,localQuote,tariff] <;> omega
++ · rfl
++ · simp [scalarBill,U,Q,scale,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Sharp.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Sharp.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..feb68c5266de36240528a7101fa278a37063cc83
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Sharp.lean
+@@ -0,0 +1,30 @@
++import Shelf.Walk.Price.SharpFinite
++import Shelf.Walk.Price.SharpNegative
++/- The allowances for the three kinds of certificate as they come out of the parts of the program. `Allowance.lean` has one short form for all. -/
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxHeartbeats 10000000
++set_option maxRecDepth 50000
++
++theorem enoughFinite (n M s t:Nat)(G:List Edges.Edge)(xs ys:List Nat)(ps:List (Nat×Nat))(ids:List Nat)
++ (hg:graphForm n M s t G)(hf:finiteForm n M xs ys ps ids)(k:Pair)(hk:sharpFinite n G.length ids.length M≤k):
++ ∃ o v p,Runs program none (entryInput n s t G (.tuple [.nat 0,nv xs,nv ys,pvs ps,nv ids])) k o ∧
++ (∀ o',Runs program none (entryInput n s t G (.tuple [.nat 0,nv xs,nv ys,pvs ps,nv ids])) k o'→o'=o) ∧
++ o.result=.returned v ∧ total o.trace=p ∧ p≤sharpFinite n G.length ids.length M:=
++ coversReturn (returnsFinite n M s t G xs ys ps ids hg hf) hk
++
++theorem enoughNoPath (n M s t:Nat)(G:List Edges.Edge)(xs:List Nat)
++ (hg:graphForm n M s t G)(hf:noPathForm n M xs)(k:Pair)(hk:sharpNoPath n G.length M≤k):
++ ∃ o v p,Runs program none (entryInput n s t G (.tuple [.nat 1,nv xs])) k o ∧
++ (∀ o',Runs program none (entryInput n s t G (.tuple [.nat 1,nv xs])) k o'→o'=o) ∧
++ o.result=.returned v ∧ total o.trace=p ∧ p≤sharpNoPath n G.length M:=
++ coversReturn (returnsNoPath n M s t G xs hg hf) hk
++
++theorem enoughNegative (n M s t v:Nat)(G:List Edges.Edge)(pre cyc post:List Nat)
++ (hg:graphForm n M s t G)(hf:negativeForm M v pre cyc post)(k:Pair)(hk:sharpNegative n G.length M pre.length cyc.length post.length≤k):
++ ∃ o out p,Runs program none (entryInput n s t G (.tuple [.nat 2,.nat v,nv pre,nv cyc,nv post])) k o ∧
++ (∀ o',Runs program none (entryInput n s t G (.tuple [.nat 2,.nat v,nv pre,nv cyc,nv post])) k o'→o'=o) ∧
++ o.result=.returned out ∧ total o.trace=p ∧ p≤sharpNegative n G.length M pre.length cyc.length post.length:=
++ coversReturn (returnsNegative n M s t v G pre cyc post hg hf) hk
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/SharpFinite.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/SharpFinite.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5e21d742e66df8d3ef09e2ffca10d6357781671
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/SharpFinite.lean
+@@ -0,0 +1,29 @@
++import Shelf.Walk.Price.SharpNoPath
++import Shelf.Walk.Price.Finite
++import Shelf.Walk.Price.EdgeFinite
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxHeartbeats 10000000
++set_option maxRecDepth 50000
++def sharpFinite (n m k M:Nat):Pair:=
++ let B:=width n m k M
++ entryQuote.price+checkBill B m (finiteBill B n k (edgesFiniteBill B m))
++theorem returnsFinite (n M s t:Nat)(G:List Edges.Edge)(xs ys:List Nat)(ps:List (Nat×Nat))(ids:List Nat)
++ (hg:graphForm n M s t G)(hf:finiteForm n M xs ys ps ids):
++ ∃ v p,Returns program (entryInput n s t G (.tuple [.nat 0,nv xs,nv ys,pvs ps,nv ids])) v p ∧ p≤sharpFinite n G.length ids.length M:=by
++ obtain ⟨hn1,hs1,hs,ht1,ht,hgraph⟩:=hg
++ obtain ⟨hxl,hyl,hpl,hx,hy,hP,hI⟩:=hf
++ let B:=width n G.length ids.length M
++ obtain ⟨h6,hn,hm,hk,hM,hM3,hCap⟩:=sizeFacts n G.length ids.length M
++ have hxb:∀ x∈xs,bits x≤B:=fun x h=>hsmall (hx x h) hM
++ have hyb:∀ y∈ys,bits y≤B:=fun y h=>hsmall (hy y h) hM
++ have hib:∀ i∈ids,bits i≤B:=fun i h=>hsmall (hI i h) hM
++ obtain ⟨ev,hEv,hEdge⟩:=edgesFinite_call B n M 0 G xs ys ps (fun e he=>edgeEndpoint_of_ok (hgraph e he)) hxl hyl hpl hxb hyb hP (Nat.zero_le _) hm hn hM3 h6
++ obtain ⟨v,hfin⟩:=finite_call B n M s t G xs ys ps ids (fun e he=>edgeCap_of_ok (hgraph e he)) hib hxb hyb hP hxl hyl hpl hs1 hs ht1 ht hn hm hM hk hCap h6 ev (edgesFiniteBill B G.length) hEv (by simpa using hEdge)
++ let P:=finiteBill B n ids.length (edgesFiniteBill B G.length)
++ have hd:=dispatch_call B n s t 0 G [nv xs,nv ys,pvs ps,nv ids] v P (by decide) h6 hfin
++ obtain ⟨p,hp,hb⟩:=check_call B n M s t G (.tuple [.nat 0,nv xs,nv ys,pvs ps,nv ids]) v P hn1 hs1 hs ht1 ht hgraph hn hm hM h6 hd
++ exact ⟨v,entryQuote.price+p,program_returns_whole (e:=checkBody) rfl rfl hp,leA (leR _) hb⟩
++
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/SharpNegative.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/SharpNegative.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e5a3b60e397c7a45dd47b6f609dd39736327f99
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/SharpNegative.lean
+@@ -0,0 +1,35 @@
++import Shelf.Walk.Price.SharpNoPath
++import Shelf.Walk.Price.Negative
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxHeartbeats 10000000
++set_option maxRecDepth 50000
++def longest (pre cyc post:Nat):Nat:=max pre (max cyc post)
++def sharpNegative (n m M pre cyc post:Nat):Pair:=
++ let B:=width n m (longest pre cyc post) M
++ entryQuote.price+checkBill B m (negativeBill B pre cyc post)
++def negativeForm (M v:Nat)(pre cyc post:List Nat):Prop:=v≤M ∧ (∀ x∈pre,x≤M) ∧ (∀ x∈cyc,x≤M) ∧ (∀ x∈post,x≤M)
++theorem returnsNegative (n M s t v:Nat)(G:List Edges.Edge)(pre cyc post:List Nat)
++ (hg:graphForm n M s t G)(hf:negativeForm M v pre cyc post):
++ ∃ out p,Returns program (entryInput n s t G (.tuple [.nat 2,.nat v,nv pre,nv cyc,nv post])) out p ∧ p≤sharpNegative n G.length M pre.length cyc.length post.length:=by
++ obtain ⟨hn1,hs1,hs,ht1,ht,hgraph⟩:=hg
++ obtain ⟨hv,hp,hc,hq⟩:=hf
++ let k:=longest pre.length cyc.length post.length
++ let B:=width n G.length k M
++ obtain ⟨h6,hn,hm,hk,hM,hM3,hCap⟩:=sizeFacts n G.length k M
++ have hpl:pre.length≤k:=by unfold k longest;omega
++ have hcl:cyc.length≤k:=by unfold k longest;omega
++ have hql:post.length≤k:=by unfold k longest;omega
++ have hpa:bits (pre.length*M)≤B:=hsmall (Nat.mul_le_mul_right M (by omega)) hCap
++ have hca:bits (cyc.length*M)≤B:=hsmall (Nat.mul_le_mul_right M (by omega)) hCap
++ have hqa:bits (post.length*M)≤B:=hsmall (Nat.mul_le_mul_right M (by omega)) hCap
++ have hge:∀ e∈G,EdgeCap n M e:=fun e he=>by
++  have hh:=hgraph e he
++  exact ⟨hh.2.1,hh.2.2.2.1,hh.2.2.2.2.1,hh.2.2.2.2.2.1⟩
++ obtain ⟨out,hout⟩:=negative_call B n M s t v G pre cyc post hge (fun x hx=>hsmall (hp x hx) hM) (fun x hx=>hsmall (hc x hx) hM) (fun x hx=>hsmall (hq x hx) hM) hs ht hn hm hM (hsmall hv hM) (hsmall hpl hk) (hsmall hcl hk) (hsmall hql hk) hpa hca hqa h6
++ let P:=negativeBill B pre.length cyc.length post.length
++ have hd:=dispatch_call B n s t 2 G [.nat v,nv pre,nv cyc,nv post] out P (by decide) h6 hout
++ obtain ⟨p,hp,hb⟩:=check_call B n M s t G (.tuple [.nat 2,.nat v,nv pre,nv cyc,nv post]) out P hn1 hs1 hs ht1 ht hgraph hn hm hM h6 hd
++ exact ⟨out,entryQuote.price+p,program_returns_whole (e:=checkBody) rfl rfl hp,leA (leR _) hb⟩
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/SharpNoPath.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/SharpNoPath.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e9e18fcc8e52bb9cdde6baa78a8b5e4c1b4960d
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/SharpNoPath.lean
+@@ -0,0 +1,50 @@
++import Shelf.Walk.Price.Dispatch
++import Shelf.Walk.Price.NoPath
++import Shelf.Walk.Price.EdgeForward
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxHeartbeats 10000000
++set_option maxRecDepth 50000
++
++def width (n m k M:Nat):Nat:=bits (max 6 (max n (max m (max k (max M (max (3*M) ((k+1)*M)))))))
++def sharpNoPath (n m M:Nat):Pair:=
++ let B:=width n m 0 M
++ entryQuote.price+checkBill B m (noPathBill B n (edgesForwardBill B m))
++def graphForm (n M s t:Nat)(G:List Edges.Edge):Prop:=1≤n ∧ 1≤s ∧ s≤n ∧ 1≤t ∧ t≤n ∧ GraphOK n M G
++def finiteForm (n M:Nat)(xs ys:List Nat)(ps:List (Nat×Nat))(ids:List Nat):Prop:=
++ xs.length=n ∧ ys.length=n ∧ ps.length=n ∧ (∀ x∈xs,x≤M) ∧ (∀ y∈ys,y≤M) ∧
++ (∀ p∈ps,p.1≤M ∧ p.2≤M) ∧ (∀ i∈ids,i≤M)
++def noPathForm (n M:Nat)(xs:List Nat):Prop:=xs.length=n ∧ (∀ x∈xs,x≤M)
++theorem edgeEndpoint_of_ok {n M:Nat}{e:Edges.Edge}(h:EdgeOK n M e):EndpointOK n M e:=⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2.1,h.2.2.2.2.2.1⟩
++theorem sizeFacts (n m k M:Nat):
++ bits 6≤width n m k M ∧ bits n≤width n m k M ∧ bits m≤width n m k M ∧
++ bits k≤width n m k M ∧ bits M≤width n m k M ∧ bits (3*M)≤width n m k M ∧
++ bits ((k+1)*M)≤width n m k M := by
++ unfold width
++ repeat' apply And.intro
++ all_goals apply bits_mono;omega
++
++theorem returnsNoPath (n M s t:Nat)(G:List Edges.Edge)(xs:List Nat)
++ (hg:graphForm n M s t G)(hf:noPathForm n M xs):
++ ∃ v p,Returns program (entryInput n s t G (.tuple [.nat 1,nv xs])) v p ∧ p≤sharpNoPath n G.length M:=by
++ obtain ⟨hn1,hs1,hs,ht1,ht,hgraph⟩:=hg
++ obtain ⟨hxl,hx⟩:=hf
++ let B:=width n G.length 0 M
++ obtain ⟨h6,hn,hm,hk,hM,hM3,hCap⟩:=sizeFacts n G.length 0 M
++ have hxb:∀ x∈xs,bits x≤B:=fun x h=>hsmall (hx x h) hM
++ obtain ⟨ev,hEv,hEdge⟩:=edgesForward_call B n M 0 G xs (fun e he=>edgeEndpoint_of_ok (hgraph e he)) hxl hxb (Nat.zero_le _) hm hn hM3 h6
++ obtain ⟨v,hno⟩:=noPath_call B n s t G xs hxb hxl hs1 hs ht1 ht hn h6 ev (edgesForwardBill B G.length) hEv (by simpa using hEdge)
++ let P:=noPathBill B n (edgesForwardBill B G.length)
++ have hd:=dispatch_call B n s t 1 G [nv xs] v P (by decide) h6 hno
++ obtain ⟨p,hp,hb⟩:=check_call B n M s t G (.tuple [.nat 1,nv xs]) v P hn1 hs1 hs ht1 ht hgraph hn hm hM h6 hd
++ exact ⟨v,entryQuote.price+p,program_returns_whole (e:=checkBody) rfl rfl hp,leA (leR _) hb⟩
++
++theorem coversReturn {x:Value}{B k:Pair}(h:∃ v p,Returns program x v p ∧ p≤B)(hk:B≤k):
++ ∃ o v p,Runs program none x k o ∧ (∀ o',Runs program none x k o'→o'=o) ∧
++ o.result=.returned v ∧ total o.trace=p ∧ p≤B:=by
++ obtain ⟨v,p,hp,hb⟩:=h
++ obtain ⟨o,ho,hu,hfinish,_⟩:=hp k
++ obtain ⟨hr,ht,_⟩:=hfinish (leT hb hk)
++ exact ⟨o,v,p,ho,hu,hr,ht,hb⟩
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Signed.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Signed.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdf6fb193ab30041ceebb61d34bbc849bcd64aee
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Signed.lean
+@@ -0,0 +1,30 @@
++import Shelf.Walk.Price.Vertex
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 40000
++set_option maxHeartbeats 30000000
++def signedBill (B:Nat):Pair:=bill B 21 0 0 0 2 1 0 0+scale 3 (scalarBill B)+scale 2 (natokBill B)
++theorem signed_call {B a b:Nat}(ha:bits a≤B)(hb:bits b≤B)(hB:bits 6≤B):
++ BCall program 22 [pv (a,b)] (flag (decide (a=0 ∨ b=0))) (signedBill B):=by
++ have h1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ have h0:bits 0≤B:=h1
++ have h2:bits 2≤B:=Nat.le_trans (bits_mono (by decide : 2≤6)) hB
++ have ha0:=eq_call ha h0
++ have hb0:=eq_call hb h0
++ have hnA:=natok_call ha h1
++ have hnB:=natok_call hb h1
++ have heq:=eq_call h2 h2
++ let o:Oracle:=fun f vs=>if f=17 then some (yes,natokBill B) else oracleScalar B f vs
++ apply from_call (e:=signedBody) rfl
++ by_cases ha':a=0 <;> by_cases hb':b=0
++ all_goals
++  apply from_eval (t:=tariff B) (o:=o) (fuel:=80)
++  · simp [signedBody,eval,args,oracleScalar,flag,yes,no,analyse,findArm,truth,Value.empty,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,pv,lengthEvent,len_tariff,getEvent,get_tariff,o,ha',hb'] <;> rfl
++  · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++    repeat' first | exact leR _ | exact len_bound h2 | exact get_inside_bound h0 | exact get_inside_bound h1 | (simpa [flag,yes,no,truth,Value.empty,ha',hb'] using heq) | (simpa [flag,yes,no,truth,Value.empty,ha',hb'] using ha0) | (simpa [flag,yes,no,truth,Value.empty,ha',hb'] using hb0) | (simpa [ha',yes,truth,Value.empty] using hnA) | (simpa [hb',yes,truth,Value.empty] using hnB) | exact True.intro | apply And.intro
++  · simp [flag,ha',hb',truth,Value.empty,yes,no] <;> rfl
++  · simp [seq,emit,cons,outArgs,fixed,app,nil,signedBill,bill,natokBill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Tariff.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Tariff.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0ef431e15f1a7ab720b9ee1aaf33f75999df1e8
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Tariff.lean
+@@ -0,0 +1,86 @@
++import Shelf.Price.Rounds
++import LoomE3.Width
++import Shelf.Walk.ShortestShelf
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 40000
++set_option maxHeartbeats 30000000
++
++def U : Pair:=⟨1,0⟩
++def Q (B:Nat):Pair:=⟨4*B+4+4*bits (4*B+4),2⟩
++def A (B:Nat):Pair:=⟨5*B+3+4*bits (4*B+4),B⟩
++def S (B:Nat):Pair:=⟨5*B+2+4*bits (4*B+4),B⟩
++def J (B:Nat):Pair:=⟨2*B+2,0⟩
++def L (B:Nat):Pair:=⟨B+1,B⟩
++def T3 (B:Nat):Pair:=⟨3*B+4,4⟩
++def F (B:Nat):Pair:=⟨B+2,2⟩
++def bill (B u q a s j l t f:Nat):Pair:=scale u U+scale q (Q B)+scale a (A B)+scale s (S B)+scale j (J B)+scale l (L B)+scale t (T3 B)+scale f (F B)
++def tariff (B:Nat):Tariff:=fun _ q=>match q.row with
++ | .compareDifferentWidth | .compareSameWidth | .compareWrongKind=>Q B
++ | .addNatural | .addWrongKind=>A B
++ | .subNatural | .subWrongKind=>S B
++ | .getInside | .getOutside | .getWrongKind=>J B
++ | .lengthTuple | .lengthWrongKind=>L B
++ | .caseForm=>F B
++ | .tupleForm=>T3 B
++ | _=>U
++theorem loc_tariff (B:Nat)(s:Site):tariff B s localQuote=U:=rfl
++theorem lit_tariff (B:Nat)(s:Site):tariff B s literalQuote=U:=rfl
++theorem call_tariff (B:Nat)(s:Site):tariff B s callQuote=U:=rfl
++theorem cmp_tariff (B x y:Nat)(s:Site):tariff B s (compareQuote x y)=Q B:=by unfold compareQuote;dsimp only;split<;>rfl
++theorem add_tariff (B x y:Nat)(s:Site):tariff B s (addQuote x y)=A B:=rfl
++theorem sub_tariff (B x y:Nat)(s:Site):tariff B s (subQuote x y)=S B:=rfl
++theorem get_tariff (B i:Nat)(s:Site):tariff B s (.known .getInside (2+bits i) 0)=J B:=rfl
++theorem len_tariff (B n:Nat)(s:Site):tariff B s (.known .lengthTuple (1+bits n) (bits n))=L B:=rfl
++theorem cmp_bound {x y B:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ (compareQuote x y).price≤Q B:=by
++ have hp:pw (bits x) (bits y)≤bits (4*B+4):=bits_mono (by omega)
++ have hm:max (bits x) (bits y)≤B:=by omega
++ unfold compareQuote Q
++ dsimp only
++ split <;> simp only [Quote.price,Quote.known,Pair.le_def] <;> omega
++theorem add_bound {x y B:Nat}(hx:bits x≤B)(hy:bits y≤B)(hr:bits (x+y)≤B):
++ (addQuote x y).price≤A B:=by
++ have hp:pw (bits x) (bits y)≤bits (4*B+4):=bits_mono (by omega)
++ have hm:max (bits x) (bits y)≤B:=by omega
++ simp [addQuote,Quote.price,A,Pair.le_def];omega
++theorem sub_bound {x y B:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ (subQuote x y).price≤S B:=by
++ have hp:pw (bits x) (bits y)≤bits (4*B+4):=bits_mono (by omega)
++ have hm:max (bits x) (bits y)≤B:=by omega
++ have hr:bits (x-y)≤B:=Nat.le_trans (bits_mono (Nat.sub_le _ _)) hx
++ simp [subQuote,Quote.price,S,Pair.le_def];omega
++theorem get_inside_bound {i B:Nat}(hi:bits i≤B):
++ (.known .getInside (2+bits i) 0:Quote).price≤J B:=by simp [J,Quote.known,Quote.price,Pair.le_def];omega
++theorem len_bound {n B:Nat}(h:bits n≤B):
++ (.known .lengthTuple (1+bits n) (bits n):Quote).price≤L B:=by simp [L,Quote.known,Quote.price,Pair.le_def];omega
++def nv (xs:List Nat):Value:=.tuple (xs.map Value.nat)
++def pv (x:Nat×Nat):Value:=.tuple [.nat x.1,.nat x.2]
++def pvs (xs:List (Nat×Nat)):Value:=.tuple (xs.map pv)
++def evv (e:Edges.Edge):Value:=.tuple [.nat e.u,.nat e.v,pv (e.a,e.b)]
++def gv (G:List Edges.Edge):Value:=.tuple (G.map evv)
++def atN (xs:List Nat)(i:Nat):Nat:=xs[i]?.getD 0
++def atP (xs:List (Nat×Nat))(i:Nat):Nat×Nat:=xs[i]?.getD (0,0)
++def atE (xs:List Edges.Edge)(i:Nat):Edges.Edge:=xs[i]?.getD ⟨0,0,0,0⟩
++def yes : Value:=.case truth 1 .empty
++def no : Value:=.case truth 0 .empty
++def flag (b:Bool):Value:=if b then yes else no
++def boolOut (v:Value):Prop:=v=yes ∨ v=no
++theorem getMap {α:Type}(f:α→Value)(xs:List α)(i:Nat)(d:α)(hi:i<xs.length):
++ getEvent (.tuple (xs.map f)) (.nat i)=(.known .getInside (2+bits i) 0,f (xs[i]?.getD d)):=by
++ simp [getEvent,List.getElem?_eq_getElem hi,List.getElem?_eq_getElem (show i<(xs.map f).length by simp;exact hi)]
++theorem getN (xs:List Nat)(i:Nat)(hi:i<xs.length):
++ getEvent (nv xs) (.nat i)=(.known .getInside (2+bits i) 0,.nat (atN xs i)):=getMap Value.nat xs i 0 hi
++theorem getP (xs:List (Nat×Nat))(i:Nat)(hi:i<xs.length):
++ getEvent (pvs xs) (.nat i)=(.known .getInside (2+bits i) 0,pv (atP xs i)):=getMap pv xs i _ hi
++theorem getE (xs:List Edges.Edge)(i:Nat)(hi:i<xs.length):
++ getEvent (gv xs) (.nat i)=(.known .getInside (2+bits i) 0,evv (atE xs i)):=getMap evv xs i _ hi
++theorem from_eval {P:Program}{env:List Value}{e:Expr}{v:Value}{b:Pair}{t:Tariff}{o:Oracle}{fuel:Nat}
++ {a:Out}(h:eval t o env fuel e=some a)(hc:Checks P a.asks)(hv:a.v=v)(hb:a.b≤b):BExpr P env e v b:=by
++ subst v;exact (eval_sound P t o env fuel e a h hc).weaken hb
++theorem from_call {f vs v b e}(hd:program.defs[f]?.map Def.body=some (.plain e))(h:BExpr program vs e v b):BCall program f vs v b:=by
++ cases he:program.defs[f]? with
++ | none=>simp [he] at hd
++ | some d=>simp [he] at hd;exact ⟨d,e,vs,he,Or.inl ⟨hd,rfl⟩,h⟩
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/Vertex.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/Vertex.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4db4193abd197040ad343c98e51f2bbece3fd29
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/Vertex.lean
+@@ -0,0 +1,34 @@
++import Shelf.Walk.Price.Scalar
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 40000
++set_option maxHeartbeats 20000000
++def vertexBill (B:Nat):Pair:=scale 9 U+scale 2 (scalarBill B)
++def natokBill (B:Nat):Pair:=scale 3 U+scalarBill B
++theorem vertex_call {B x n:Nat}(hx:bits x≤B)(hn:bits n≤B)(hB:1≤B):
++ BCall program 23 [.nat x,.nat n] (flag (decide (1≤x ∧ x≤n))) (vertexBill B):=by
++ have h1:bits 1≤B:=hB
++ have hleft:=le_call h1 hx
++ have hright:=le_call hx hn
++ apply from_call (e:=vertexBody) rfl
++ by_cases h:1≤x <;> by_cases h':x≤n
++ all_goals
++  apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=40)
++  · simp [vertexBody,eval,args,oracleScalar,flag,yes,no,analyse,findArm,truth,Value.empty,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff,h,h'] <;> rfl
++  · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++    repeat' first | exact leR _ | (simpa [flag,yes,no,truth,Value.empty,h,h'] using hleft) | (simpa [flag,yes,no,truth,Value.empty,h,h'] using hright) | exact True.intro | apply And.intro
++  · simp [flag,h,h',truth,Value.empty,yes,no] <;> rfl
++  · simp [seq,emit,cons,outArgs,fixed,app,nil,vertexBill,scalarBill,scale,U,Q,Pair.le_def] <;> omega
++theorem natok_call {B x:Nat}(hx:bits x≤B)(hB:1≤B):
++ BCall program 17 [.nat x] yes (natokBill B):=by
++ have h0:bits 0≤B:=hB
++ have h:=le_call h0 hx
++ apply from_call (e:=natokBody) rfl
++ apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=30)
++ · simp [natokBody,eval,args,oracleScalar,flag,yes,no,fixed,emit,cons,outArgs,app,nil,seq,loc_tariff,lit_tariff,call_tariff] <;> rfl
++ · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++   repeat' first | exact leR _ | (simpa [flag,yes,no,truth,Value.empty] using h) | exact True.intro | apply And.intro
++ · rfl
++ · simp [seq,emit,cons,outArgs,fixed,app,nil,natokBill,scalarBill,scale,U,Q,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Walk/Price/WalkLoop.lean b/reference/lean/E3-shelf/Shelf/Walk/Price/WalkLoop.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd6c634dba846f169ab8de16202c40da87ba9584
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Walk/Price/WalkLoop.lean
+@@ -0,0 +1,116 @@
++import Shelf.Walk.Price.Vertex
++set_option linter.all false
++namespace LoomE3.WalkAllowance
++open Bounds Rounds ShortestShelf
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++def EdgeCap (n M:Nat)(e:Edges.Edge):Prop:=e.u≤n ∧ e.v≤n ∧ e.a≤M ∧ e.b≤M
++def WalkOut (n a b:Nat)(v:Value):Prop:=v=no ∨ ∃ c x y,c≤n ∧ x≤a ∧ y≤b ∧ v=.tuple [.nat c,.nat x,.nat y]
++def walkStep (B:Nat):Pair:=bill B 37 1 3 1 7 0 0 0+vertexBill B+scalarBill B
++def walkEnd (B:Nat):Pair:=bill B 5 1 0 0 0 0 1 0
++def walkBill (B k:Nat):Pair:=splitBill k (walkStep B) (walkEnd B)
++theorem atN_mem (xs:List Nat)(i:Nat)(hi:i<xs.length):atN xs i∈xs:=by
++ unfold atN;rw [List.getElem?_eq_getElem hi];exact List.getElem_mem hi
++theorem atE_mem (xs:List Edges.Edge)(i:Nat)(hi:i<xs.length):atE xs i∈xs:=by
++ unfold atE;rw [List.getElem?_eq_getElem hi];exact List.getElem_mem hi
++theorem hsmall {B x y:Nat}(h:x≤y)(hy:bits y≤B):bits x≤B:=Nat.le_trans (bits_mono h) hy
++theorem tuple_tariff (B:Nat)(c a b:Nat)(s:Site):tariff B s (tupleQuote [.nat c,.nat a,.nat b])=T3 B:=rfl
++theorem tuple3_bound {B c a b:Nat}(hc:bits c≤B)(ha:bits a≤B)(hb:bits b≤B):
++ (tupleQuote [.nat c,.nat a,.nat b]).price≤T3 B:=by
++ simp [tupleQuote,Value.h,Quote.price,Quote.known,T3,Pair.le_def];omega
++theorem walk_call (B n M i c a b:Nat)(G:List Edges.Edge)(ids:List Nat)
++ (hG:∀ e∈G,EdgeCap n M e)(hids:∀ x∈ids,bits x≤B)
++ (hi:i≤ids.length)(hc:c≤n)(hn:bits n≤B)(hm:bits G.length≤B)(hl:bits ids.length≤B)(hM:bits M≤B)
++ (ha:bits (a+(ids.length-i)*M)≤B)(hb:bits (b+(ids.length-i)*M)≤B)(hB:bits 6≤B):
++ ∃ v,WalkOut n (a+(ids.length-i)*M) (b+(ids.length-i)*M) v ∧
++ BCall program 24 [gv G,.nat G.length,nv ids,.nat ids.length,.nat i,.nat c,.nat a,.nat b] v (walkBill B (ids.length-i)):=by
++ have hb1:1≤B:=by
++  have h:bits 6=3:=by decide
++  omega
++ have hb0:bits 0≤B:=hb1
++ have hb2:bits 2≤B:=hsmall (by decide : 2≤6) hB
++ have hca:bits c≤B:=hsmall hc hn
++ have haa:bits a≤B:=hsmall (Nat.le_add_right _ _) ha
++ have hbb:bits b≤B:=hsmall (Nat.le_add_right _ _) hb
++ induction hh:ids.length-i generalizing i c a b with
++ | zero=>
++   have he:i=ids.length:=by omega
++   subst i
++   refine ⟨.tuple [.nat c,.nat a,.nat b],Or.inr ⟨c,a,b,hc,by simp,by simp,rfl⟩,?_⟩
++   apply from_call (e:=walkBody) rfl
++   apply from_eval (t:=tariff B) (o:=oracleScalar B) (fuel:=80)
++   · simp [walkBody,eval,args,primEvent,orderOf,analyse,findArm,order,Value.empty,fixed,emit,cons,outArgs,seq,nil,cmp_tariff,loc_tariff,tuple_tariff] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact cmp_bound hl hl | exact tuple3_bound hca haa hbb | exact True.intro | apply And.intro
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,walkBill,split_zero,walkEnd,bill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
++ | succ k ih=>
++   have hlt:i<ids.length:=by omega
++   have hk:ids.length-(i+1)=k:=by omega
++   have hwi:bits i≤B:=hsmall hi hl
++   have hnext:bits (i+1)≤B:=hsmall (by omega) hl
++   let j:=atN ids i
++   have hj:bits j≤B:=hids j (atN_mem ids i hlt)
++   have hv:=vertex_call hj hm hb1
++   have hjval:ids[i]=j:=by simp [j,atN,List.getElem?_eq_getElem hlt]
++   have hget:getEvent (.tuple (ids.map Value.nat)) (.nat i)=(.known .getInside (2+bits i) 0,.nat j):=getN ids i hlt
++   by_cases hgood:1≤j ∧ j≤G.length
++   · have hji:j-1<G.length:=by omega
++     let e:=atE G (j-1)
++     have heval:G[j-1]=e:=by simp [e,atE,List.getElem?_eq_getElem hji]
++     have hEraw:G[j-1]?=some e:=by rw [List.getElem?_eq_getElem hji,heval]
++     have he:=hG e (atE_mem G (j-1) hji)
++     obtain ⟨heu,hev,hea,heb⟩:=he
++     have hju:bits e.u≤B:=hsmall heu hn
++     have hjv:bits e.v≤B:=hsmall hev hn
++     have hjiB:bits (j-1)≤B:=hsmall (Nat.sub_le _ _) hj
++     have hgetE:getEvent (.tuple (G.map evv)) (.nat (j-1))=(.known .getInside (2+bits (j-1)) 0,evv e):=getE G (j-1) hji
++     have hEq:=eq_call hju hca
++     let o:Oracle:=fun f vs=>if f=23 then some (flag (decide (1≤j∧j≤G.length)),vertexBill B) else oracleScalar B f vs
++     by_cases hSource:e.u=c
++     · have hA:a+e.a+(ids.length-(i+1))*M≤a+(ids.length-i)*M:=by rw [hh,hk,Nat.succ_mul];omega
++       have hB':b+e.b+(ids.length-(i+1))*M≤b+(ids.length-i)*M:=by rw [hh,hk,Nat.succ_mul];omega
++       have ha':bits (a+e.a+(ids.length-(i+1))*M)≤B:=hsmall hA ha
++       have hb':bits (b+e.b+(ids.length-(i+1))*M)≤B:=hsmall hB' hb
++       have had:bits (a+e.a)≤B:=hsmall (Nat.le_add_right _ _) ha'
++       have hbd:bits (b+e.b)≤B:=hsmall (Nat.le_add_right _ _) hb'
++       obtain ⟨v,hvout,hr⟩:=ih (i+1) e.v (a+e.a) (b+e.b) (by omega) hev ha' hb' hjv had hbd hk
++       have hwout:WalkOut n (a+(k+1)*M) (b+(k+1)*M) v:=by
++         rcases hvout with h|⟨c',x,y,hc',hx,hy,hv'⟩
++         · exact Or.inl h
++         · refine Or.inr ⟨c',x,y,hc',?_,?_,hv'⟩
++           · rw [hh,hk] at hA;exact Nat.le_trans hx hA
++           · rw [hh,hk] at hB';exact Nat.le_trans hy hB'
++       let o':Oracle:=fun f vs=>if f=24 then some (v,walkBill B k) else o f vs
++       refine ⟨v,hwout,?_⟩
++       apply from_call (e:=walkBody) rfl
++       apply from_eval (t:=tariff B) (o:=o') (fuel:=100)
++       · simp [walkBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,sub_tariff,get_tariff,hget,hgetE,nv,gv,evv,pv,getEvent,hjval,hEraw,heval,List.getElem?_eq_getElem hji,o',o,oracleScalar,hlt,hgood,hSource] <;> rfl
++       · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++         repeat' first | exact leR _ | exact cmp_bound hwi hl | exact add_bound hwi hb1 hnext | exact sub_bound hj hb1 | exact get_inside_bound hwi | exact get_inside_bound hjiB | exact get_inside_bound hb0 | exact get_inside_bound hb1 | exact get_inside_bound hb2 | exact add_bound haa (hsmall hea hM) had | exact add_bound hbb (hsmall heb hM) hbd | (simpa [flag,yes,no,truth,Value.empty,hgood] using hv) | (simpa [flag,yes,no,truth,Value.empty,hSource] using hEq) | (simpa [gv,nv] using hr) | exact True.intro | apply And.intro
++       · rfl
++       · simp only [seq,emit,cons,outArgs,fixed,app,nil,walkBill]
++         rw [split_succ]
++         simp [walkStep,bill,scale,U,Q,A,S,J,L,T3,F,vertexBill,scalarBill,Pair.le_def] <;> omega
++     · refine ⟨no,Or.inl rfl,?_⟩
++       apply from_call (e:=walkBody) rfl
++       apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++       · simp [walkBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,sub_tariff,get_tariff,hget,hgetE,nv,gv,evv,pv,getEvent,hjval,hEraw,heval,List.getElem?_eq_getElem hji,o,oracleScalar,hlt,hgood,hSource] <;> rfl
++       · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++         repeat' first | exact leR _ | exact cmp_bound hwi hl | exact sub_bound hj hb1 | exact get_inside_bound hwi | exact get_inside_bound hjiB | exact get_inside_bound hb0 | (simpa [flag,yes,no,truth,Value.empty,hgood] using hv) | (simpa [flag,yes,no,truth,Value.empty,hSource] using hEq) | exact True.intro | apply And.intro
++       · rfl
++       · simp only [seq,emit,cons,outArgs,fixed,app,nil,walkBill]
++         rw [split_succ]
++         simp [walkStep,bill,scale,U,Q,A,S,J,L,T3,F,vertexBill,scalarBill,Pair.le_def] <;> omega
++   · let o:Oracle:=fun f vs=>if f=23 then some (flag (decide (1≤j∧j≤G.length)),vertexBill B) else oracleScalar B f vs
++     refine ⟨no,Or.inl rfl,?_⟩
++     apply from_call (e:=walkBody) rfl
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=80)
++     · simp [walkBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,cmp_tariff,loc_tariff,lit_tariff,call_tariff,get_tariff,hget,nv,gv,o,oracleScalar,hlt,hgood] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmp_bound hwi hl | exact get_inside_bound hwi | (simpa [flag,yes,no,truth,Value.empty,hgood] using hv) | exact True.intro | apply And.intro
++     · rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,walkBill]
++       rw [split_succ]
++       simp [walkStep,bill,scale,U,Q,A,S,J,L,T3,F,vertexBill,scalarBill,Pair.le_def] <;> omega
++end LoomE3.WalkAllowance
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index f902cb7a879db288afd48fc6657e9751ab52bfa2..da78af5586da729f54b5211294d5644465a0f20d 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -19,6 +19,7 @@ def named : List Name := [
+     `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good,
+   /- 09 -/ `LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.ShortestShelf.shelfNoPathRun, `LoomE3.ShortestShelf.shelfNegativeRun,
+     `LoomE3.ShortestShelf.graphTrichotomy, `LoomE3.ShelfProved.enters_finite, `LoomE3.ShelfProved.enters_noPath, `LoomE3.ShelfProved.enters_negative,
++    `LoomE3.WalkAllowance.enough,
+   /- 10 -/ `LoomE3.ShelfProved.smallestRun, `LoomE3.ShelfPell.smallest, `LoomE3.ShelfPell.acceptsLeast, `LoomE3.ShelfProved.enters_pell,
+     `LoomE3.ShelfPell.everyRun, `LoomE3.ShelfPell.yes_iff,
+   /- 11 -/ `LoomE3.ShelfPlanar.rotationRun, `LoomE3.ShelfPlanar.enters_planar, `LoomE3.ShelfPlanar.Rotation.one_step,
+@@ -194,6 +195,28 @@ example (G : List Edges.Edge) (n s t : Nat) : (finiteAnswer G n s t ↔ ∃ (q :
+     (noPathAnswer G n s t ↔ ∃ q : Input, (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧ ∃ p, Returns program (encodeCert q (noPathCert q)) noPathResult p) ∧
+     (negativeAnswer G n s t ↔ ∃ (q : Input) (v : Nat) (pre cyc post : List Nat), (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧
+       ∃ p, Returns program (encodeCert q (negativeCert v pre cyc post)) unboundedResult p) := ⟨.rfl, .rfl, .rfl⟩
++/-- How much is enough for 09: any certificate of one of the three forms, right or not, with p edges named in it and no number above M. -/
++example (n m p M s t : Nat) (G : List Edges.Edge) (c x : Value) (B k : Nat) (hB : B = bits (max 6 (max m ((p + 3) * M)))) (hk : k = 9 * m + 3 * n + 2 * p + 10)
++    (hs : 1 ≤ s ∧ s ≤ n) (ht : 1 ≤ t ∧ t ≤ n) (hn : 1 ≤ n ∧ n ≤ M) (hm : G.length = m)
++    (hG : ∀ e ∈ G, 1 ≤ e.u ∧ e.u ≤ n ∧ 1 ≤ e.v ∧ e.v ≤ n ∧ e.a ≤ M ∧ e.b ≤ M ∧ (e.a = 0 ∨ e.b = 0)) (hx : x = .tuple [.nat n, .nat s, .nat t, .tuple (G.map fun e => .tuple [.nat e.u, .nat e.v, .tuple [.nat e.a, .nat e.b]]), c])
++    (hc : (∃ (S T : List Nat) (P : List (Nat × Nat)) (path : List Nat), S.length = n ∧ T.length = n ∧ P.length = n ∧ (∀ i ∈ S, i ≤ M) ∧ (∀ i ∈ T, i ≤ M) ∧
++          (∀ i ∈ P, i.1 ≤ M ∧ i.2 ≤ M) ∧ (∀ i ∈ path, i ≤ M) ∧ p = path.length ∧
++          c = .tuple [.nat 0, .tuple (S.map .nat), .tuple (T.map .nat), .tuple (P.map fun i => .tuple [.nat i.1, .nat i.2]), .tuple (path.map .nat)]) ∨
++        (∃ S : List Nat, S.length = n ∧ (∀ i ∈ S, i ≤ M) ∧ p = 0 ∧ c = .tuple [.nat 1, .tuple (S.map .nat)]) ∨
++        (∃ (v : Nat) (pre cyc post : List Nat), v ≤ M ∧ (∀ i ∈ pre, i ≤ M) ∧ (∀ i ∈ cyc, i ≤ M) ∧ (∀ i ∈ post, i ≤ M) ∧ p = pre.length + cyc.length + post.length ∧
++          c = .tuple [.nat 2, .nat v, .tuple (pre.map .nat), .tuple (cyc.map .nat), .tuple (post.map .nat)]))
++    (a : Pair) (hW : k * (25 * B + 18 * bits (4 * B + 4) + 55) ≤ a.W) (hC : k * (2 * B + 6) ≤ a.C) :
++    ∃ o v, Runs program none x a o ∧ (∀ o', Runs program none x a o' → o' = o) ∧ o.result = .returned v := by
++  have f : WalkAllowance.Formed n M c p := by
++    rcases hc with ⟨S, T, P, path, h1, h2, h3, h4, h5, h6, h7, rfl, rfl⟩ | ⟨S, h1, h2, rfl, rfl⟩ | ⟨v, pre, cyc, post, h1, h2, h3, h4, rfl, rfl⟩
++    · exact .distance S T P path ⟨h1, h2, h3, h4, h5, h6, h7⟩
++    · exact .noWalk S ⟨h1, h2⟩
++    · exact .noLeast v pre cyc post ⟨h1, h2, h3, h4⟩
++  subst hk hB hx hm
++  obtain ⟨o, v, h1, h2, h3, _⟩ := WalkAllowance.enough hn.2 ⟨hn.1, hs.1, hs.2, ht.1, ht.2, hG⟩ f (k := a) ⟨hW, hC⟩
++  exact ⟨o, v, h1, h2, h3⟩
++/-- The numbers on the page of 09. -/
++example : WalkAllowance.allowance 2 1 1 2 = ⟨6615, 378⟩ := by decide
+ end
+ 
+ /-! 10. The second is the statement of the first proof of this program, which spoke of a run with the exact price. -/
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index ebd71621baf34371158131af6eb34e502497a97b..99aa101396aebf2b8d878e933f91183715a62330 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -231,6 +231,15 @@ theorem LoomE3.ShelfDifference.everyRun {x σ k o} (h : LoomE3.Runs program σ x
+     ("a right certificate gets a yes only if it is let in", "Shelf/Prime/Proved.lean", "theorem accepts {n : Nat} {c : Value} (h : Good n c) :", "theorem accepts {n : Nat} {c : Value} (h : Good n c) (_ : c.ok program = true := by decide +kernel) :"),
+     ("the edition lets a question in only if its certificate is let in", "Shelf/Prime/Proved.lean", "theorem enters_good {n c} (h : Good n c) :", "theorem enters_good {n c} (h : Good n c) (_ : c.ok program = true) :"),
+     ("a walk may use an edge against its direction", "Shelf/Walk/WalkMath.lean", "e ∈ G → Walk G e.v t es → Walk G e.u t (e :: es)", "e ∈ G → Walk G e.u t es → Walk G e.v t (e :: es)"),
++    ("the allowance of 09 is too small", "Shelf/Walk/Price/Allowance.lean", "let k := 9 * m + 3 * n + 2 * p + 10", "let k := 9 * m + 3 * n + p + 10"),
++    ("the end of a loop is free in 09", "Shelf/Walk/Price/Arrays.lean", "def arrEnd (B:Nat):Pair:=bill B 3 1 0 0 0 0 0 0", "def arrEnd (B:Nat):Pair:=bill B 3 0 0 0 0 0 0 0"),
++    ("the allowance of 09 is enough for a yes only, all proofs mended", "Shelf/Walk/Price/Allowance.lean", "theorem enough", "theorem enough0", """
++open LoomE3 LoomE3.WalkAllowance LoomE3.ShortestShelf in
++theorem LoomE3.WalkAllowance.enough {n M s t p : Nat} {G : List Edges.Edge} {c : Value} (hM : n ≤ M) (hG : graphForm n M s t G) (hc : Formed n M c p) {k : Pair}
++    (hk : allowance n G.length p M ≤ k) (_ : ∃ a b q, Returns program (entryInput n s t G c) (.case ⟨"shortest", 1⟩ 0 (.tuple [.nat a, .nat b])) q) :
++    ∃ o v, Runs program none (entryInput n s t G c) k o ∧ (∀ o', Runs program none (entryInput n s t G c) k o' → o' = o) ∧
++      o.result = .returned v ∧ total o.trace ≤ allowance n G.length p M := enough0 hM hG hc hk
++"""),
+     ("a definition's false example is called true", "Shelf/Proved.lean", "example : ¬ checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)", "example : checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)"),
+     ("a price is off by one", "Shelf/Proved.lean", "0 .empty) ⟨5445, 433⟩", "0 .empty) ⟨5444, 433⟩"),
+     ("the theorem on 10 speaks of a0 > 0 only", "Shelf/Proved.lean", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome}", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome} (_ : 0 < a0 := by omega)"),
+diff --git a/reference/lean/E3-shelf/checks/fingerprints.txt b/reference/lean/E3-shelf/checks/fingerprints.txt
+index a1469b11dda034d0b56135b752c293e871712999..47081a4a819a0252ce48798edc4914b18545b364 100644
+--- a/reference/lean/E3-shelf/checks/fingerprints.txt
++++ b/reference/lean/E3-shelf/checks/fingerprints.txt
+@@ -63,6 +63,7 @@ LoomE3.TableShelf.store_then_look 0e0027557f345d172006d6b7713d1ab1d83525716f46d3
+ LoomE3.TableShelf.typedAnyReturn 4b4af799cc55dc14ff998923d79af2c6c1a41634428b6d967ce86605efa1c28a
+ LoomE3.TableShelf.typedReturns bb5e1e4f1bf83ca2fbf61cac73ccdc4f19f7bbfb5832bc1ec74859043442107a
+ LoomE3.TableShelf.whole_outside 10433d44485db60488e2bf41ae94282e740b25d4ce85f2b5793adb682bb7df73
++LoomE3.WalkAllowance.enough 2474269e6714b4279adfa8f4ed835de4367d3a2ab13b4f8009e4b85ce112ccb6
+ LoomE3.returns_of_value 575b3c7605533b5631713b10749a84d7c601617b38e8a8924c22890e0714f545
+ LoomE3.value_iff_run 5ec106815246e1d034ad48d660572326c54c9db80d3ebb3ef3f5614a573a4900
+ LoomE3.value_of_run 972c1d9e5acfd009f1504682fc7c1e3767f18ca6fb5b64396f6e1f9e786917d8

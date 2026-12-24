@@ -1,0 +1,576 @@
+diff --git a/examples/24-linear-inequalities/README.md b/examples/24-linear-inequalities/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dccfa85368daa0cc9ba528f222dabb3d900216f
+--- /dev/null
++++ b/examples/24-linear-inequalities/README.md
+@@ -0,0 +1,97 @@
++# Linear inequalities: a solution, a proof that there is none, or a best value
++
++You want at least 2000 kcal, 60 g of protein and 1000 mg of calcium from bread, lentils and milk, as cheaply as possible. Somebody, or some program, says: *no bread, 476 g of lentils, 595 g of milk, for 2.56*. Is it right, and is nothing cheaper? You needn't ask how the answer was found. A few numbers show it, and this program checks them, in exact fractions.
++
++[input-1.json](input-1.json) has that question, with invented prices and rounded values. The unknowns are hundreds of grams of bread, lentils and milk:
++
++```text
++250 b + 340 l +  64 m >= 2000    kcal
++8.5 b +  25 l + 3.4 m >=   60    protein
++ 25 b +  60 l + 120 m >= 1000    calcium
++   b >= 0,   l >= 0,   m >= 0
++smallest value of 0.30 b + 0.40 l + 0.11 m:  215/84
++```
++
++The evidence has two parts.
++
++- `point`: 0, 100/21, 125/21. Put it in: every row holds, and the cost is 215/84, about 2.56.
++- `multipliers`, one number for each row: 69/61600, 0, 59/184800, 443/36960, 0, 0. Take each row that often and add. On the left comes out just 0.30 b + 0.40 l + 0.11 m, on the right 215/84. So whoever meets the rows pays at least that.
++
++## The three kinds of yes
++
++| `claim` | Answer | It means | Evidence |
++|---|---|---|---|
++| `"solution"` | `system.0(⟨⟩)` | the point solves every row | `point` |
++| `"no solution"` | `system.1(⟨⟩)` | no numbers solve all rows | `multipliers`: the rows add up to something impossible |
++| `"largest"` or `"smallest"` | `system.2(⟨⟩)` | the point solves every row, there `of` has the `value`, and no solution does better | both |
++
++`run.py` prints the answer and `shown`. `truth.0(⟨⟩)` and `not shown` mean that this evidence shows nothing. The claim may still be true. The program doesn't say which check failed; put the point into the rows, or add the rows up, to find out.
++
++**What is impossible?** A sum in which every unknown disappears and that says 0 ≤ −1, or any other number below 0. Or 0 < 0; for that a row with `<` or `>` has to be in the sum, with a multiplier that isn't 0. 0 ≤ 0 shows nothing.
++
++**Signs of the multipliers.** A number below 0 turns the sign of a row round, so:
++
++| Claim | row with `<=` or `<` | row with `>=` or `>` | row with `=` |
++|---|---|---|---|
++| `"no solution"`, `"largest"` | 0 or more | 0 or less | any number |
++| `"smallest"` | 0 or less | 0 or more | any number |
++
++If your equations add up to 0 = 5, change the signs of all multipliers: 0 = −5 is what the program looks for.
++
++[input-2.json](input-2.json) is a question about votes. A committee has two groups of three, and a motion passes if two of each group are for it. Can each member get a number of votes, and the committee a number q, so that a motion passes exactly if it gets q votes or more? Two rows say that a certain four win, two rows that another four lose. Take the first two rows −1/2 times and the others 1/2 times: 0 < 0. So no numbers of votes will do. You can see it without algebra: two winning groups swap one member each, and both lose.
++
++[input-3.json](input-3.json) asks the same for a council with five permanent members, who can each stop a motion, and ten others, of whom four are needed. The unknowns are the votes of a permanent member, those of another one, and q. The point 7, 1, 39 is a solution.
++
++## What a yes doesn't say
++
++- **It is about the rows in the file**, not about what you meant. A row that you forgot, or x ≥ 0, is missing for the program too. Write 0.1 as `"0.1"`, in quotes, then it is exactly one tenth.
++- **Fractions, not whole numbers.** 2x = 1 has a solution here. "No solution" holds for whole numbers too, and for all real numbers.
++- **There may be other solutions**, also other best ones.
++- **No best value** has no yes here: the value may grow for ever, or x < 1 may leave no largest x. You can still show `"no solution"` for the rows and one more, x ≥ 1. `find.py` tells you which of the two it is, but that isn't checked.
++
++## Your own question
++
++The program doesn't search. [find.py](find.py) does, with a small simplex method in exact fractions, for some tens of rows. You needn't trust it: what it finds gets checked. Copy an input to `my-question.json`, change `unknowns`, `rows` and, for a best value, `claim` and `of`. For the other two claims leave `claim`, `of` and `value` out. The evidence isn't looked at.
++
++```sh
++cp examples/24-linear-inequalities/input-1.json my-question.json
++python3 examples/24-linear-inequalities/find.py my-question.json > my-input.json
++python3 examples/run.py 24-linear-inequalities --input my-input.json
++```
++
++A row is `[numbers, sign, right side]` with one number for each unknown, 0 too. A number is `3`, `"-3/2"` or `"0.35"`. If you have evidence from another program, write it in yourself; rounded numbers such as `"0.333333"` are fine for a solution with room to spare, but in multipliers they leave a rest, and the answer is `not shown`. Write `"1/3"`, or let `find.py` find them.
++
++`grant` is the allowance of the run, W for work (effort) and C for construction (new values). If it is too small, the line says `Stopped`, and nothing is shown or refuted. 10000000 of each is more than `run.py` can use up here before the record gets too long.
++
++`run.py` multiplies each row by a number above 0 until all its numbers are whole, and turns rows with `>=` and `>` round. The program then needs only products, sums and comparisons.
++
++## What it costs
++
++Is a check cheaper than solving? n products from n materials, largest gain, 2n rows, one example drawn by chance for each n:
++
++| n | This check, work | Solving, work for the arithmetic alone |
++|---:|---:|---:|
++| 2 | 7485 | 799 |
++| 3 | 13639 | 10783 |
++| 6 | 45403 | 78021 |
++| 12 | 156891 | 305891 |
++
++The last column counts only the products, differences and quotients of a simplex method in whole numbers, at the prices of edition 4; a Loom program that solves this way would pay for its steps too. So for two or three unknowns you may as well solve, and in these examples checking was cheaper with six and twelve. The last row's record has 57 MiB, near the 64 MiB at which `run.py` stops.
++
++## What is proved
++
++With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), if the program is run by the rules of edition 4 as they are written down there: each of the three yeses is right, for every input, every allowance and any number of rows and unknowns. Every system has evidence for the first or the second. If a largest value is reached, there is evidence for the third. Right evidence gets its yes, if the allowance is large enough. That the evaluator follows the rules, and that `run.py` turns your file into the same question, have been tested, not proved. How large an allowance must be isn't proved.
++
++The mathematics is old: J. Farkas (1902) for ≤, T. S. Motzkin (1936) with <.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json), the cheapest meal | `Result: system.2(⟨⟩)` | 18185 work and 1412 construction |
++| [input-2.json](input-2.json), two groups | `Result: system.1(⟨⟩)` | 7018 work and 379 construction |
++| [input-3.json](input-3.json), the council | `Result: system.0(⟨⟩)` | 3058 work and 215 construction |
++
++```sh
++python3 examples/run.py 24-linear-inequalities
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/24-linear-inequalities/answers.json b/examples/24-linear-inequalities/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b2eb630a0d78a8d20e32c6c6f77c05730faa111
+--- /dev/null
++++ b/examples/24-linear-inequalities/answers.json
+@@ -0,0 +1,35 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": "system.2(⟨⟩)"
++    },
++    "paid": [
++      18185,
++      1412
++    ],
++    "sha256": "f5a2104ef02015ea9f1b3c498c1f07ec1737a4376de07193cc580fd918dea7a7"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": "system.1(⟨⟩)"
++    },
++    "paid": [
++      7018,
++      379
++    ],
++    "sha256": "779e19598b963b9de659045e52d7f2e830e9e5e6fd67eb9597a812b8db4020ec"
++  },
++  {
++    "input": "input-3.json",
++    "ending": {
++      "result": "system.0(⟨⟩)"
++    },
++    "paid": [
++      3058,
++      215
++    ],
++    "sha256": "e9578f0ad17465a15dd8c62f16e3e0fad69ec842f3bf372fc2bab766f97ea840"
++  }
++]
+diff --git a/examples/24-linear-inequalities/find.py b/examples/24-linear-inequalities/find.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f2e3e9da3953e8e24aa861bce361155c266198b
+--- /dev/null
++++ b/examples/24-linear-inequalities/find.py
+@@ -0,0 +1,82 @@
++"""Finds the evidence for program 24, in exact fractions: python3 find.py my-question.json > my-input.json
++The file holds a question as in input-1.json, without evidence and without a claim (or with the claim "largest" or "smallest" and "of"). A small simplex
++method: good for tens of rows, not for thousands. What it finds needs no trust: the program checks it."""
++import json, sys
++from fractions import Fraction
++
++
++def simplex(M, b, c):
++    """The largest c . z with M z <= b and z >= 0, or why there is none: (word, z, y), y one multiplier for each row. Bland's rule, so it ends."""
++    m, n = len(M), len(c)
++    T = [[*row, *(Fraction(i == j) for j in range(m)), Fraction(-1), v] for i, (row, v) in enumerate(zip(M, b))]
++    base, last = [n + i for i in range(m)], n + m
++    def pivot(r, k, goal):
++        p = T[r][k]; T[r] = [x / p for x in T[r]]; base[r] = k
++        for row in [*(T[i] for i in range(m) if i != r), goal]:
++            f = row[k]
++            if f: row[:] = [x - f * y for x, y in zip(row, T[r])]
++    def climb(goal, columns):
++        while True:
++            k = next((j for j in range(columns) if goal[j] > 0), None)
++            if k is None: return True
++            rows = [(T[i][-1] / T[i][k], base[i], i) for i in range(m) if T[i][k] > 0]
++            if not rows: return False
++            pivot(min(rows)[2], k, goal)
++    if m and min(b) < 0:                                    # first: how little must all rows give way?
++        goal = [Fraction(0)] * (n + m) + [Fraction(-1), Fraction(0)]
++        pivot(min(range(m), key=lambda i: T[i][-1]), last, goal)
++        climb(goal, n + m + 1)
++        if goal[-1] > 0: return "none", None, [-x for x in goal[n:n + m]]
++        if last in base:
++            r = base.index(last); pivot(r, next(j for j in range(n + m) if T[r][j]), goal)
++    goal = [*c, *[Fraction(0)] * (m + 2)]
++    for r, k in enumerate(base):
++        f = goal[k]
++        if f: goal[:] = [x - f * y for x, y in zip(goal, T[r])]
++    ok = climb(goal, n + m)
++    z = [Fraction(0)] * (n + m + 1)
++    for r, k in enumerate(base): z[k] = T[r][-1]
++    return ("best" if ok else "unbounded"), z[:n], [-x for x in goal[n:n + m]]
++
++
++def solve(n, rows, c=None):
++    """rows: (numbers, sign, right side). With c: the largest c . x. Returns (word, x, y): y as somebody would write it, one for each row."""
++    M, b, of = [], [], []
++    for i, (a, s, v) in enumerate(rows):
++        for t in {"<=": [1], "<": [1], "=": [1, -1], ">=": [-1], ">": [-1]}[s]:
++            strict = Fraction(c is None and s in "<>")      # looking for a point: as much room as possible in the rows with < and >
++            M.append([*(t * x for x in a), *(-t * x for x in a), strict]); b.append(t * v); of.append((i, t))
++    M.append([Fraction(0)] * (2 * n) + [Fraction(1)]); b.append(Fraction(1))
++    word, z, y = simplex(M, b, [*c, *(-x for x in c), Fraction(0)] if c else [Fraction(0)] * (2 * n) + [Fraction(1)])
++    x = z and [z[j] - z[n + j] for j in range(n)]
++    back = [Fraction(0)] * len(rows)
++    for (i, t), v in zip(of, y): back[i] += t * v
++    if c is None: word = "none" if word == "none" or z[-1] == 0 and any(s in "<>" for _, s, _ in rows) else "point"
++    return word, x, back
++
++
++def main():
++    if len(sys.argv) != 2: sys.exit(__doc__)
++    with open(sys.argv[1], encoding="utf-8") as f: q = json.load(f)
++    q = q.get("data", q); q = q.get("question", q)
++    n, rows = q["unknowns"], [([Fraction(x) for x in a], s, Fraction(v)) for a, s, v in q["rows"]]
++    ask = {"unknowns": n, "rows": q["rows"]}
++    word, x, y = solve(n, rows)
++    text = lambda v: [int(a) if a.denominator == 1 else str(a) for a in v]
++    if word == "none": ask["claim"], evidence = "no solution", {"multipliers": text(y)}
++    elif "of" not in q: ask["claim"], evidence = "solution", {"point": text(x)}
++    else:
++        c, turn = [Fraction(v) for v in q["of"]], -1 if q.get("claim") == "smallest" else 1
++        word, x, y = solve(n, rows, [turn * v for v in c])
++        if word == "unbounded": sys.exit("no best value: it goes on for ever. Program 24 has no yes for that")
++        v = sum(a * b for a, b in zip(c, x))
++        word, x, _ = solve(n, [*rows, (c, "=", v)])         # a point that keeps the rows with < and > too
++        if word == "none": sys.exit(f"no best value: {v} is the border, but no solution reaches it. Program 24 has no yes for that")
++        ask.update(claim="smallest" if turn < 0 else "largest", of=q["of"], value=text([v])[0]); evidence = {"point": text(x), "multipliers": text([turn * a for a in y])}
++    J = json.dumps
++    ask["rows"] = "@"
++    out = J({"question": ask, "evidence": evidence}).replace('"@"', "[\n    " + ",\n    ".join(map(J, q["rows"])) + "]").replace(', "claim"', ',\n  "claim"').replace(', "evidence"', ',\n"evidence"')
++    print('{"data":\n' + out + ',\n"grant": {"W": 10000000, "C": 10000000}}')
++
++
++if __name__ == "__main__": main()
+diff --git a/examples/24-linear-inequalities/input-1.json b/examples/24-linear-inequalities/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ea892464ea4e1384064f418749c4e89ef76eebd6
+--- /dev/null
++++ b/examples/24-linear-inequalities/input-1.json
+@@ -0,0 +1,11 @@
++{"data":
++{"question": {"unknowns": 3, "rows": [
++    [[250, 340, 64], ">=", 2000],
++    [["8.5", 25, "3.4"], ">=", 60],
++    [[25, 60, 120], ">=", 1000],
++    [[1, 0, 0], ">=", 0],
++    [[0, 1, 0], ">=", 0],
++    [[0, 0, 1], ">=", 0]],
++  "claim": "smallest", "of": ["0.30", "0.40", "0.11"], "value": "215/84"},
++"evidence": {"point": [0, "100/21", "125/21"], "multipliers": ["69/61600", 0, "59/184800", "443/36960", 0, 0]}},
++"grant": {"W": 10000000, "C": 10000000}}
+diff --git a/examples/24-linear-inequalities/input-2.json b/examples/24-linear-inequalities/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7eb8f1da8958c31d17d6eaba057dcc5c0584c88f
+--- /dev/null
++++ b/examples/24-linear-inequalities/input-2.json
+@@ -0,0 +1,9 @@
++{"data":
++{"question": {"unknowns": 7, "rows": [
++    [[1, 1, 0, 1, 1, 0, -1], ">=", 0],
++    [[0, 1, 1, 0, 1, 1, -1], ">=", 0],
++    [[1, 1, 1, 0, 1, 0, -1], "<", 0],
++    [[0, 1, 0, 1, 1, 1, -1], "<", 0]],
++  "claim": "no solution"},
++"evidence": {"multipliers": ["-1/2", "-1/2", "1/2", "1/2"]}},
++"grant": {"W": 10000000, "C": 10000000}}
+diff --git a/examples/24-linear-inequalities/input-3.json b/examples/24-linear-inequalities/input-3.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef28707894d14006784bfa1a8f1da3dce2a69ce1
+--- /dev/null
++++ b/examples/24-linear-inequalities/input-3.json
+@@ -0,0 +1,8 @@
++{"data":
++{"question": {"unknowns": 3, "rows": [
++    [[5, 4, -1], ">=", 0],
++    [[4, 10, -1], "<", 0],
++    [[5, 3, -1], "<", 0]],
++  "claim": "solution"},
++"evidence": {"point": [7, 1, 39]}},
++"grant": {"W": 10000000, "C": 10000000}}
+diff --git a/examples/24-linear-inequalities/program.json b/examples/24-linear-inequalities/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf7b62107e649729c6195babb02c62e7c8609dfc
+--- /dev/null
++++ b/examples/24-linear-inequalities/program.json
+@@ -0,0 +1,183 @@
++{
++"declarations": [["signed", 2], ["relation", 3], ["evidence", 3], ["system", 3]], "builtin_pool": [],
++"pool": {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "empty": ["tuple", []], "false": ["case", "truth", 2, 0, "empty"], "true": ["case", "truth", 2, 1, "empty"], "equal": ["case", "relation", 3, 2, "empty"], "no goal": ["case", "option", 2, 0, "empty"], "solution": ["case", "system", 3, 0, "empty"], "none at all": ["case", "system", 3, 1, "empty"], "best": ["case", "system", 3, 2, "empty"]},
++"program": {"entry": "main", "definitions": {
++"minus": {"parameters": ["b", "d"], "root": "s0", "sites": {"s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s7"]], null],
++"s1": ["local", "minus.b"], "s2": ["tuple", ["s3", "s4"]], "s3": ["literal", "zero"], "s4": ["prim", "mul", ["s5", "s6"]],
++"s5": ["local", "minus.s0.b0"], "s6": ["local", "minus.d"], "s7": ["tuple", ["s8", "s11"]], "s8": ["prim", "mul", ["s9",
++"s10"]], "s9": ["local", "minus.s0.b1"], "s10": ["local", "minus.d"], "s11": ["literal", "zero"]}},
++"along": {"parameters": ["r", "x", "i", "p", "q"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1,
++"s5"], [2, "s8"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "along.i"], "s3": ["literal", "zero"], "s4":
++["literal", "false"], "s5": ["tuple", ["s6", "s7"]], "s6": ["local", "along.p"], "s7": ["local", "along.q"], "s8": ["let",
++"s9", "s12"], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "along.i"], "s11": ["literal", "one"], "s12": ["case_of",
++"s13", "signed", [[0, "s16"], [1, "s40"]], null], "s13": ["get", "s14", "s15"], "s14": ["local", "along.r"], "s15": ["local",
++"along.s8"], "s16": ["case_of", "s17", "signed", [[0, "s20"], [1, "s30"]], null], "s17": ["get", "s18", "s19"], "s18":
++["local", "along.x"], "s19": ["local", "along.s8"], "s20": ["call", "along", ["s21", "s22", "s23", "s24", "s29"]], "s21":
++["local", "along.r"], "s22": ["local", "along.x"], "s23": ["local", "along.s8"], "s24": ["prim", "add", ["s25", "s26"]], "s25":
++["local", "along.p"], "s26": ["prim", "mul", ["s27", "s28"]], "s27": ["local", "along.s12.b0"], "s28": ["local",
++"along.s16.b0"], "s29": ["local", "along.q"], "s30": ["call", "along", ["s31", "s32", "s33", "s34", "s35"]], "s31": ["local",
++"along.r"], "s32": ["local", "along.x"], "s33": ["local", "along.s8"], "s34": ["local", "along.p"], "s35": ["prim", "add",
++["s36", "s37"]], "s36": ["local", "along.q"], "s37": ["prim", "mul", ["s38", "s39"]], "s38": ["local", "along.s12.b0"], "s39":
++["local", "along.s16.b1"], "s40": ["case_of", "s41", "signed", [[0, "s44"], [1, "s54"]], null], "s41": ["get", "s42", "s43"],
++"s42": ["local", "along.x"], "s43": ["local", "along.s8"], "s44": ["call", "along", ["s45", "s46", "s47", "s48", "s49"]],
++"s45": ["local", "along.r"], "s46": ["local", "along.x"], "s47": ["local", "along.s8"], "s48": ["local", "along.p"], "s49":
++["prim", "add", ["s50", "s51"]], "s50": ["local", "along.q"], "s51": ["prim", "mul", ["s52", "s53"]], "s52": ["local",
++"along.s12.b1"], "s53": ["local", "along.s40.b0"], "s54": ["call", "along", ["s55", "s56", "s57", "s58", "s63"]], "s55":
++["local", "along.r"], "s56": ["local", "along.x"], "s57": ["local", "along.s8"], "s58": ["prim", "add", ["s59", "s60"]], "s59":
++["local", "along.p"], "s60": ["prim", "mul", ["s61", "s62"]], "s61": ["local", "along.s12.b1"], "s62": ["local",
++"along.s40.b1"], "s63": ["local", "along.q"]}},
++"down": {"parameters": ["A", "y", "k", "i", "p", "q"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1,
++"s5"], [2, "s8"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "down.i"], "s3": ["literal", "zero"], "s4":
++["literal", "false"], "s5": ["tuple", ["s6", "s7"]], "s6": ["local", "down.p"], "s7": ["local", "down.q"], "s8": ["let", "s9",
++"s12"], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "down.i"], "s11": ["literal", "one"], "s12": ["case_of", "s13",
++"signed", [[0, "s18"], [1, "s44"]], null], "s13": ["get", "s14", "s17"], "s14": ["get", "s15", "s16"], "s15": ["local",
++"down.A"], "s16": ["local", "down.s8"], "s17": ["local", "down.k"], "s18": ["case_of", "s19", "signed", [[0, "s22"], [1,
++"s33"]], null], "s19": ["get", "s20", "s21"], "s20": ["local", "down.y"], "s21": ["local", "down.s8"], "s22": ["call", "down",
++["s23", "s24", "s25", "s26", "s27", "s32"]], "s23": ["local", "down.A"], "s24": ["local", "down.y"], "s25": ["local",
++"down.k"], "s26": ["local", "down.s8"], "s27": ["prim", "add", ["s28", "s29"]], "s28": ["local", "down.p"], "s29": ["prim",
++"mul", ["s30", "s31"]], "s30": ["local", "down.s12.b0"], "s31": ["local", "down.s18.b0"], "s32": ["local", "down.q"], "s33":
++["call", "down", ["s34", "s35", "s36", "s37", "s38", "s39"]], "s34": ["local", "down.A"], "s35": ["local", "down.y"], "s36":
++["local", "down.k"], "s37": ["local", "down.s8"], "s38": ["local", "down.p"], "s39": ["prim", "add", ["s40", "s41"]], "s40":
++["local", "down.q"], "s41": ["prim", "mul", ["s42", "s43"]], "s42": ["local", "down.s12.b0"], "s43": ["local", "down.s18.b1"],
++"s44": ["case_of", "s45", "signed", [[0, "s48"], [1, "s59"]], null], "s45": ["get", "s46", "s47"], "s46": ["local", "down.y"],
++"s47": ["local", "down.s8"], "s48": ["call", "down", ["s49", "s50", "s51", "s52", "s53", "s54"]], "s49": ["local", "down.A"],
++"s50": ["local", "down.y"], "s51": ["local", "down.k"], "s52": ["local", "down.s8"], "s53": ["local", "down.p"], "s54":
++["prim", "add", ["s55", "s56"]], "s55": ["local", "down.q"], "s56": ["prim", "mul", ["s57", "s58"]], "s57": ["local",
++"down.s12.b1"], "s58": ["local", "down.s44.b0"], "s59": ["call", "down", ["s60", "s61", "s62", "s63", "s64", "s69"]], "s60":
++["local", "down.A"], "s61": ["local", "down.y"], "s62": ["local", "down.k"], "s63": ["local", "down.s8"], "s64": ["prim",
++"add", ["s65", "s66"]], "s65": ["local", "down.p"], "s66": ["prim", "mul", ["s67", "s68"]], "s67": ["local", "down.s12.b1"],
++"s68": ["local", "down.s44.b1"], "s69": ["local", "down.q"]}},
++"fits": {"parameters": ["R", "p", "q"], "root": "s0", "sites": {"s0": ["case_of", "s1", "relation", [[0, "s2"], [1, "s9"], [2,
++"s16"]], null], "s1": ["local", "fits.R"], "s2": ["case_of", "s3", "order", [[0, "s6"], [1, "s7"], [2, "s8"]], null], "s3":
++["prim", "compare", ["s4", "s5"]], "s4": ["local", "fits.p"], "s5": ["local", "fits.q"], "s6": ["literal", "true"], "s7":
++["literal", "true"], "s8": ["literal", "false"], "s9": ["case_of", "s10", "order", [[0, "s13"], [1, "s14"], [2, "s15"]], null],
++"s10": ["prim", "compare", ["s11", "s12"]], "s11": ["local", "fits.p"], "s12": ["local", "fits.q"], "s13": ["literal", "true"],
++"s14": ["literal", "false"], "s15": ["literal", "false"], "s16": ["case_of", "s17", "order", [[0, "s20"], [1, "s21"], [2,
++"s22"]], null], "s17": ["prim", "compare", ["s18", "s19"]], "s18": ["local", "fits.p"], "s19": ["local", "fits.q"], "s20":
++["literal", "false"], "s21": ["literal", "true"], "s22": ["literal", "false"]}},
++"row": {"parameters": ["r", "R", "x", "n", "d"], "root": "s0", "sites": {"s0": ["let", "s1", "s6"], "s1": ["call", "minus",
++["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "row.r"], "s4": ["local", "row.n"], "s5": ["local", "row.d"], "s6":
++["let", "s7", "s17"], "s7": ["call", "along", ["s8", "s9", "s10", "s11", "s14"]], "s8": ["local", "row.r"], "s9": ["local",
++"row.x"], "s10": ["local", "row.n"], "s11": ["get", "s12", "s13"], "s12": ["local", "row.s0"], "s13": ["literal", "zero"],
++"s14": ["get", "s15", "s16"], "s15": ["local", "row.s0"], "s16": ["literal", "one"], "s17": ["call", "fits", ["s18", "s19",
++"s22"]], "s18": ["local", "row.R"], "s19": ["get", "s20", "s21"], "s20": ["local", "row.s6"], "s21": ["literal", "zero"],
++"s22": ["get", "s23", "s24"], "s23": ["local", "row.s6"], "s24": ["literal", "one"]}},
++"holds": {"parameters": ["A", "R", "x", "n", "d", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"],
++[1, "s5"], [2, "s6"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "holds.i"], "s3": ["literal", "zero"],
++"s4": ["literal", "false"], "s5": ["literal", "true"], "s6": ["let", "s7", "s10"], "s7": ["prim", "sub", ["s8", "s9"]], "s8":
++["local", "holds.i"], "s9": ["literal", "one"], "s10": ["case_of", "s11", "truth", [[0, "s21"], [1, "s22"]], null], "s11":
++["call", "row", ["s12", "s15", "s18", "s19", "s20"]], "s12": ["get", "s13", "s14"], "s13": ["local", "holds.A"], "s14":
++["local", "holds.s6"], "s15": ["get", "s16", "s17"], "s16": ["local", "holds.R"], "s17": ["local", "holds.s6"], "s18":
++["local", "holds.x"], "s19": ["local", "holds.n"], "s20": ["local", "holds.d"], "s21": ["literal", "false"], "s22": ["call",
++"holds", ["s23", "s24", "s25", "s26", "s27", "s28"]], "s23": ["local", "holds.A"], "s24": ["local", "holds.R"], "s25":
++["local", "holds.x"], "s26": ["local", "holds.n"], "s27": ["local", "holds.d"], "s28": ["local", "holds.s6"]}},
++"signs": {"parameters": ["R", "y", "i", "t"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1, "s5"],
++[2, "s6"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "signs.i"], "s3": ["literal", "zero"], "s4":
++["literal", "false"], "s5": ["local", "signs.t"], "s6": ["let", "s7", "s10"], "s7": ["prim", "sub", ["s8", "s9"]], "s8":
++["local", "signs.i"], "s9": ["literal", "one"], "s10": ["let", "s11", "s14"], "s11": ["get", "s12", "s13"], "s12": ["local",
++"signs.y"], "s13": ["local", "signs.s6"], "s14": ["case_of", "s15", "relation", [[0, "s18"], [1, "s26"], [2, "s36"]], null],
++"s15": ["get", "s16", "s17"], "s16": ["local", "signs.R"], "s17": ["local", "signs.s6"], "s18": ["case_of", "s19", "signed",
++[[0, "s20"], [1, "s25"]], null], "s19": ["local", "signs.s10"], "s20": ["call", "signs", ["s21", "s22", "s23", "s24"]], "s21":
++["local", "signs.R"], "s22": ["local", "signs.y"], "s23": ["local", "signs.s6"], "s24": ["local", "signs.t"], "s25":
++["literal", "zero"], "s26": ["case_of", "s27", "signed", [[0, "s28"], [1, "s35"]], null], "s27": ["local", "signs.s10"], "s28":
++["call", "signs", ["s29", "s30", "s31", "s32"]], "s29": ["local", "signs.R"], "s30": ["local", "signs.y"], "s31": ["local",
++"signs.s6"], "s32": ["prim", "add", ["s33", "s34"]], "s33": ["local", "signs.t"], "s34": ["local", "signs.s26.b0"], "s35":
++["literal", "zero"], "s36": ["call", "signs", ["s37", "s38", "s39", "s40"]], "s37": ["local", "signs.R"], "s38": ["local",
++"signs.y"], "s39": ["local", "signs.s6"], "s40": ["local", "signs.t"]}},
++"start": {"parameters": ["g", "k"], "root": "s0", "sites": {"s0": ["case_of", "s1", "option", [[0, "s2"], [1, "s5"]], null],
++"s1": ["local", "start.g"], "s2": ["tuple", ["s3", "s4"]], "s3": ["literal", "zero"], "s4": ["literal", "zero"], "s5": ["call",
++"minus", ["s6", "s11"]], "s6": ["get", "s7", "s10"], "s7": ["get", "s8", "s9"], "s8": ["local", "start.s0.b1"], "s9":
++["literal", "zero"], "s10": ["local", "start.k"], "s11": ["get", "s12", "s13"], "s12": ["local", "start.s0.b1"], "s13":
++["literal", "one"]}},
++"cancel": {"parameters": ["A", "y", "g", "m", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1,
++"s5"], [2, "s6"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "cancel.i"], "s3": ["literal", "zero"],
++"s4": ["literal", "false"], "s5": ["literal", "true"], "s6": ["let", "s7", "s10"], "s7": ["prim", "sub", ["s8", "s9"]], "s8":
++["local", "cancel.i"], "s9": ["literal", "one"], "s10": ["let", "s11", "s14"], "s11": ["call", "start", ["s12", "s13"]], "s12":
++["local", "cancel.g"], "s13": ["local", "cancel.s6"], "s14": ["let", "s15", "s26"], "s15": ["call", "down", ["s16", "s17",
++"s18", "s19", "s20", "s23"]], "s16": ["local", "cancel.A"], "s17": ["local", "cancel.y"], "s18": ["local", "cancel.s6"], "s19":
++["local", "cancel.m"], "s20": ["get", "s21", "s22"], "s21": ["local", "cancel.s10"], "s22": ["literal", "zero"], "s23": ["get",
++"s24", "s25"], "s24": ["local", "cancel.s10"], "s25": ["literal", "one"], "s26": ["case_of", "s27", "order", [[0, "s34"], [1,
++"s35"], [2, "s41"]], null], "s27": ["prim", "compare", ["s28", "s31"]], "s28": ["get", "s29", "s30"], "s29": ["local",
++"cancel.s14"], "s30": ["literal", "zero"], "s31": ["get", "s32", "s33"], "s32": ["local", "cancel.s14"], "s33": ["literal",
++"one"], "s34": ["literal", "false"], "s35": ["call", "cancel", ["s36", "s37", "s38", "s39", "s40"]], "s36": ["local",
++"cancel.A"], "s37": ["local", "cancel.y"], "s38": ["local", "cancel.g"], "s39": ["local", "cancel.m"], "s40": ["local",
++"cancel.s6"], "s41": ["literal", "false"]}},
++"refutes": {"parameters": ["A", "R", "y", "n", "m", "g", "f"], "root": "s0", "sites": {"s0": ["let", "s1", "s6"], "s1":
++["call", "signs", ["s2", "s3", "s4", "s5"]], "s2": ["local", "refutes.R"], "s3": ["local", "refutes.y"], "s4": ["local",
++"refutes.m"], "s5": ["local", "refutes.f"], "s6": ["case_of", "s7", "order", [[0, "s10"], [1, "s11"], [2, "s12"]], null], "s7":
++["prim", "compare", ["s8", "s9"]], "s8": ["local", "refutes.s0"], "s9": ["literal", "zero"], "s10": ["literal", "false"],
++"s11": ["literal", "false"], "s12": ["let", "s13", "s16"], "s13": ["call", "start", ["s14", "s15"]], "s14": ["local",
++"refutes.g"], "s15": ["local", "refutes.n"], "s16": ["let", "s17", "s28"], "s17": ["call", "down", ["s18", "s19", "s20", "s21",
++"s22", "s25"]], "s18": ["local", "refutes.A"], "s19": ["local", "refutes.y"], "s20": ["local", "refutes.n"], "s21": ["local",
++"refutes.m"], "s22": ["get", "s23", "s24"], "s23": ["local", "refutes.s12"], "s24": ["literal", "zero"], "s25": ["get", "s26",
++"s27"], "s26": ["local", "refutes.s12"], "s27": ["literal", "one"], "s28": ["case_of", "s29", "order", [[0, "s36"], [1, "s42"],
++[2, "s54"]], null], "s29": ["prim", "compare", ["s30", "s33"]], "s30": ["get", "s31", "s32"], "s31": ["local", "refutes.s16"],
++"s32": ["literal", "zero"], "s33": ["get", "s34", "s35"], "s34": ["local", "refutes.s16"], "s35": ["literal", "one"], "s36":
++["call", "cancel", ["s37", "s38", "s39", "s40", "s41"]], "s37": ["local", "refutes.A"], "s38": ["local", "refutes.y"], "s39":
++["local", "refutes.g"], "s40": ["local", "refutes.m"], "s41": ["local", "refutes.n"], "s42": ["case_of", "s43", "order", [[0,
++"s46"], [1, "s47"], [2, "s48"]], null], "s43": ["prim", "compare", ["s44", "s45"]], "s44": ["local", "refutes.s0"], "s45":
++["literal", "one"], "s46": ["literal", "false"], "s47": ["literal", "false"], "s48": ["call", "cancel", ["s49", "s50", "s51",
++"s52", "s53"]], "s49": ["local", "refutes.A"], "s50": ["local", "refutes.y"], "s51": ["local", "refutes.g"], "s52": ["local",
++"refutes.m"], "s53": ["local", "refutes.n"], "s54": ["literal", "false"]}},
++"wide": {"parameters": ["A", "w", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1, "s5"], [2,
++"s6"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "wide.i"], "s3": ["literal", "zero"], "s4": ["literal",
++"false"], "s5": ["literal", "true"], "s6": ["let", "s7", "s10"], "s7": ["prim", "sub", ["s8", "s9"]], "s8": ["local",
++"wide.i"], "s9": ["literal", "one"], "s10": ["case_of", "s11", "order", [[0, "s17"], [1, "s18"], [2, "s22"]], null], "s11":
++["prim", "compare", ["s12", "s16"]], "s12": ["length", "s13"], "s13": ["get", "s14", "s15"], "s14": ["local", "wide.A"], "s15":
++["local", "wide.s6"], "s16": ["local", "wide.w"], "s17": ["literal", "false"], "s18": ["call", "wide", ["s19", "s20", "s21"]],
++"s19": ["local", "wide.A"], "s20": ["local", "wide.w"], "s21": ["local", "wide.s6"], "s22": ["literal", "false"]}},
++"point": {"parameters": ["A", "R", "n", "m", "w", "d"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s5"],
++[1, "s6"], [2, "s19"]], null], "s1": ["prim", "compare", ["s2", "s4"]], "s2": ["length", "s3"], "s3": ["local", "point.w"],
++"s4": ["local", "point.n"], "s5": ["literal", "false"], "s6": ["case_of", "s7", "order", [[0, "s10"], [1, "s11"], [2, "s12"]],
++null], "s7": ["prim", "compare", ["s8", "s9"]], "s8": ["local", "point.d"], "s9": ["literal", "zero"], "s10": ["literal",
++"false"], "s11": ["literal", "false"], "s12": ["call", "holds", ["s13", "s14", "s15", "s16", "s17", "s18"]], "s13": ["local",
++"point.A"], "s14": ["local", "point.R"], "s15": ["local", "point.w"], "s16": ["local", "point.n"], "s17": ["local", "point.d"],
++"s18": ["local", "point.m"], "s19": ["literal", "false"]}},
++"main": {"parameters": ["x"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s5"], [1, "s6"], [2, "s157"]],
++null], "s1": ["prim", "compare", ["s2", "s4"]], "s2": ["length", "s3"], "s3": ["local", "main.x"], "s4": ["literal", "four"],
++"s5": ["literal", "false"], "s6": ["let", "s7", "s10"], "s7": ["get", "s8", "s9"], "s8": ["local", "main.x"], "s9": ["literal",
++"zero"], "s10": ["let", "s11", "s14"], "s11": ["get", "s12", "s13"], "s12": ["local", "main.x"], "s13": ["literal", "one"],
++"s14": ["let", "s15", "s18"], "s15": ["get", "s16", "s17"], "s16": ["local", "main.x"], "s17": ["literal", "two"], "s18":
++["let", "s19", "s22"], "s19": ["get", "s20", "s21"], "s20": ["local", "main.x"], "s21": ["literal", "three"], "s22": ["let",
++"s23", "s25"], "s23": ["length", "s24"], "s24": ["local", "main.s10"], "s25": ["case_of", "s26", "order", [[0, "s30"], [1,
++"s31"], [2, "s156"]], null], "s26": ["prim", "compare", ["s27", "s29"]], "s27": ["length", "s28"], "s28": ["local",
++"main.s14"], "s29": ["local", "main.s22"], "s30": ["literal", "false"], "s31": ["case_of", "s32", "truth", [[0, "s38"], [1,
++"s39"]], null], "s32": ["call", "wide", ["s33", "s34", "s37"]], "s33": ["local", "main.s10"], "s34": ["prim", "add", ["s35",
++"s36"]], "s35": ["local", "main.s6"], "s36": ["literal", "one"], "s37": ["local", "main.s22"], "s38": ["literal", "false"],
++"s39": ["case_of", "s40", "evidence", [[0, "s41"], [1, "s62"], [2, "s80"]], null], "s40": ["local", "main.s18"], "s41":
++["case_of", "s42", "order", [[0, "s46"], [1, "s47"], [2, "s61"]], null], "s42": ["prim", "compare", ["s43", "s45"]], "s43":
++["length", "s44"], "s44": ["local", "main.s39.b0"], "s45": ["literal", "two"], "s46": ["literal", "false"], "s47": ["case_of",
++"s48", "truth", [[0, "s59"], [1, "s60"]], null], "s48": ["call", "point", ["s49", "s50", "s51", "s52", "s53", "s56"]], "s49":
++["local", "main.s10"], "s50": ["local", "main.s14"], "s51": ["local", "main.s6"], "s52": ["local", "main.s22"], "s53": ["get",
++"s54", "s55"], "s54": ["local", "main.s39.b0"], "s55": ["literal", "zero"], "s56": ["get", "s57", "s58"], "s57": ["local",
++"main.s39.b0"], "s58": ["literal", "one"], "s59": ["literal", "false"], "s60": ["literal", "solution"], "s61": ["literal",
++"false"], "s62": ["case_of", "s63", "order", [[0, "s67"], [1, "s68"], [2, "s79"]], null], "s63": ["prim", "compare", ["s64",
++"s66"]], "s64": ["length", "s65"], "s65": ["local", "main.s39.b1"], "s66": ["local", "main.s22"], "s67": ["literal", "false"],
++"s68": ["case_of", "s69", "truth", [[0, "s77"], [1, "s78"]], null], "s69": ["call", "refutes", ["s70", "s71", "s72", "s73",
++"s74", "s75", "s76"]], "s70": ["local", "main.s10"], "s71": ["local", "main.s14"], "s72": ["local", "main.s39.b1"], "s73":
++["local", "main.s6"], "s74": ["local", "main.s22"], "s75": ["literal", "no goal"], "s76": ["literal", "one"], "s77":
++["literal", "false"], "s78": ["literal", "none at all"], "s79": ["literal", "false"], "s80": ["case_of", "s81", "order", [[0,
++"s85"], [1, "s86"], [2, "s155"]], null], "s81": ["prim", "compare", ["s82", "s84"]], "s82": ["length", "s83"], "s83": ["local",
++"main.s39.b2"], "s84": ["literal", "five"], "s85": ["literal", "false"], "s86": ["let", "s87", "s90"], "s87": ["get", "s88",
++"s89"], "s88": ["local", "main.s39.b2"], "s89": ["literal", "zero"], "s90": ["let", "s91", "s94"], "s91": ["get", "s92",
++"s93"], "s92": ["local", "main.s39.b2"], "s93": ["literal", "two"], "s94": ["let", "s95", "s98"], "s95": ["get", "s96", "s97"],
++"s96": ["local", "main.s39.b2"], "s97": ["literal", "three"], "s98": ["let", "s99", "s102"], "s99": ["get", "s100", "s101"],
++"s100": ["local", "main.s39.b2"], "s101": ["literal", "four"], "s102": ["case_of", "s103", "order", [[0, "s109"], [1, "s110"],
++[2, "s154"]], null], "s103": ["prim", "compare", ["s104", "s106"]], "s104": ["length", "s105"], "s105": ["local", "main.s86"],
++"s106": ["prim", "add", ["s107", "s108"]], "s107": ["local", "main.s6"], "s108": ["literal", "one"], "s109": ["literal",
++"false"], "s110": ["case_of", "s111", "order", [[0, "s115"], [1, "s116"], [2, "s153"]], null], "s111": ["prim", "compare",
++["s112", "s114"]], "s112": ["length", "s113"], "s113": ["local", "main.s90"], "s114": ["local", "main.s22"], "s115":
++["literal", "false"], "s116": ["case_of", "s117", "truth", [[0, "s124"], [1, "s125"]], null], "s117": ["call", "point",
++["s118", "s119", "s120", "s121", "s122", "s123"]], "s118": ["local", "main.s10"], "s119": ["local", "main.s14"], "s120":
++["local", "main.s6"], "s121": ["local", "main.s22"], "s122": ["local", "main.s94"], "s123": ["local", "main.s98"], "s124":
++["literal", "false"], "s125": ["case_of", "s126", "truth", [[0, "s132"], [1, "s133"]], null], "s126": ["call", "row", ["s127",
++"s128", "s129", "s130", "s131"]], "s127": ["local", "main.s86"], "s128": ["literal", "equal"], "s129": ["local", "main.s94"],
++"s130": ["local", "main.s6"], "s131": ["local", "main.s98"], "s132": ["literal", "false"], "s133": ["case_of", "s134", "truth",
++[[0, "s151"], [1, "s152"]], null], "s134": ["call", "refutes", ["s135", "s136", "s137", "s138", "s139", "s140", "s146"]],
++"s135": ["local", "main.s10"], "s136": ["local", "main.s14"], "s137": ["local", "main.s90"], "s138": ["local", "main.s6"],
++"s139": ["local", "main.s22"], "s140": ["case", "option", 1, "s141"], "s141": ["tuple", ["s142", "s143"]], "s142": ["local",
++"main.s86"], "s143": ["get", "s144", "s145"], "s144": ["local", "main.s39.b2"], "s145": ["literal", "one"], "s146": ["prim",
++"add", ["s147", "s148"]], "s147": ["literal", "one"], "s148": ["get", "s149", "s150"], "s149": ["local", "main.s39.b2"],
++"s150": ["literal", "one"], "s151": ["literal", "false"], "s152": ["literal", "best"], "s153": ["literal", "false"], "s154":
++["literal", "false"], "s155": ["literal", "false"], "s156": ["literal", "false"], "s157": ["literal", "false"]}}}}
++}
+diff --git a/examples/README.md b/examples/README.md
+index 21f9b6db076a7018e2804b04fbd3833ad58a690f..e5e6bc5bfe32a2c7be88742c9065200f18b07f4b 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -23,10 +23,10 @@ Every program has two inputs or more. A run pays *work* for effort and *construc
+ |---|---|
+ | **how the language works,** one thing in each | [01](01-add-and-budget/README.md) a price · [02](02-larger-number/README.md) a choice · [03](03-recursive-sum/README.md) a definition that calls itself · [15](15-divisible-by-three/README.md) three that call each other · [04](04-tuple-sum/README.md) a list of any length · [05](05-first-rule/README.md) a definition by rules, tried one after the other · [07](07-exact-difference/README.md) rules that leave an input out, so that the run fails · [06](06-check-a-double/README.md) a yes or no |
+ | **an answer computed** | [14](14-changing-table/README.md) a table with changes · [18](18-sorting-network/README.md) whether a sorting network sorts everything · [19](19-primes-below/README.md) the primes below N · [20](20-ramsey-graph/README.md) whether a graph has s points all joined, or t all apart · [22](22-circuits/README.md) whether two circuits say the same on every input |
+-| **a claim checked.** Somebody hands in the claim and a *certificate*, a few numbers from which it follows; the program checks them | [08](08-prime-proof-tree/README.md) a number is prime · [16](16-proth-prime/README.md) one of 50 digits is · [09](09-shortest-walk/README.md) no walk is shorter · [10](10-pell-least-solution/README.md) no solution of x² − d·y² = 1 is smaller · [11](11-planar-triangle/README.md) a graph can be drawn without crossings · [12](12-irreducible-polynomial/README.md) a polynomial has no factors · [13](13-code-distance/README.md) any two different words of a binary code differ in at least d places · [17](17-binary-equations/README.md) equations in 0 and 1 have a solution, or none · [21](21-colours/README.md) k colours are enough for a map, and fewer are not |
++| **a claim checked.** Somebody hands in the claim and a *certificate*, a few numbers from which it follows; the program checks them | [08](08-prime-proof-tree/README.md) a number is prime · [16](16-proth-prime/README.md) one of 50 digits is · [09](09-shortest-walk/README.md) no walk is shorter · [10](10-pell-least-solution/README.md) no solution of x² − d·y² = 1 is smaller · [11](11-planar-triangle/README.md) a graph can be drawn without crossings · [12](12-irreducible-polynomial/README.md) a polynomial has no factors · [13](13-code-distance/README.md) any two different words of a binary code differ in at least d places · [17](17-binary-equations/README.md) equations in 0 and 1 have a solution, or none · [21](21-colours/README.md) k colours are enough for a map, and fewer are not · [24](24-linear-inequalities/README.md) linear inequalities have a solution, or none, or a value is the best |
+ | **what edition 4 changes:** one question, a program for each edition | [10](10-pell-least-solution/README.md) about half the work of a good program for edition 3, or less · [17](17-binary-equations/README.md), [18](18-sorting-network/README.md) and [19](19-primes-below/README.md) for larger inputs often a shorter record, but mostly more work |
+ 
+-An *edition* is one fixed set of operations and prices. 15 to 22 are written for edition 4, which can also multiply, divide and join numbers digit by digit; 01 to 14 for edition 3. Where a page has a second program for the other edition, it says so.
++An *edition* is one fixed set of operations and prices. 15 to 22 and 24 are written for edition 4, which can also multiply, divide and join numbers digit by digit; 01 to 14 for edition 3. Where a page has a second program for the other edition, it says so.
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+@@ -36,7 +36,7 @@ Each gets a question and a certificate, and only checks. None of them searches f
+ - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
+ - `nothing shown`: the run stopped, or it answered another question than the one you asked.
+ 
+-Program 17 works in the same way, but has two kinds of yes. Programs 16 and 21 check a certificate too: their yes is `1`. Programs 18, 19, 20 and 22 get no certificate and answer the question themselves. Their pages say what each answer means, and that what a yes means there is proved, for the program and the written rules, not for the evaluator.
++Program 17 works in the same way, but has two kinds of yes, and 24 has three. Programs 16 and 21 check a certificate too: their yes is `1`. Programs 18, 19, 20 and 22 get no certificate and answer the question themselves. Their pages say what each answer means, and that what a yes means there is proved, for the program and the written rules, not for the evaluator.
+ 
+ Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
+ 
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index 1ae299bf9eb7dbbd2af37591d5214ef4a7f63f0a..aed200aa1cbecea5f3068897a8c64ee5b8c1f71d 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -157,5 +157,12 @@
+     "program_sha256": "a3919a5c3462a4878169c133cd6077f3c0bfa27c0e37606bbf0bb559dc6869bc",
+     "answers_sha256": "0e2d703f7dcb9a37d53dc8dd00982caf9c61d0f1dad681e5fd562dc5cc69f1d9",
+     "profile": "a4-pair"
++  },
++  {
++    "name": "24-linear-inequalities",
++    "kind": "inequalities",
++    "program_sha256": "a16061e3a011f91beb25c884921cace228b4f75328bc139ec979baaaae0beb2b",
++    "answers_sha256": "967acc05d95baaba62221a31e4e2a93999a6f55cd46f6c278abb5312544d2961",
++    "profile": "a4-pair"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index 29a07f0d17285ff1b98f728634b41ceff04660dd..057f7f39df5d8dcb5a64db780f7cf33578924a58 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -1,8 +1,10 @@
+ """Run the programs of the shelf and compare answer and price with answers.json. See README.md."""
+ import argparse
+ import contextlib
++from fractions import Fraction
+ import hashlib
+ import json
++from math import lcm
+ import os
+ from pathlib import Path
+ import re
+@@ -13,7 +15,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = '0f64aefaf93f4ae4692d9ddb630070fa72cf84a6934af12be19c521e83dc8fc3'
++CAT_SHA = '43ce072e42e50115e0ae300723563471d9013434b9459915111e13bdb3a1dfe7'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024
+@@ -204,6 +206,41 @@ def adapt(kind, data):
+         require(type(digits) is str and re.fullmatch('[01]{%d}' % (len(rows) if j else n), digits), 'one digit for each '+('equation' if j else 'unknown'))
+         number = lambda s: int('0'+s[::-1], 2)
+         return (n, tuple(number(r.replace('=', '')) for r in rows), j, number(digits)), f'linear.{j}(⟨⟩)'
++    if kind == 'inequalities':
++        # A row is [numbers, sign, right side]. Each is made whole by a number above 0, and >= and > are turned round; the multipliers follow, so that the sum stays the same.
++        def number(x):
++            require(type(x) is int or type(x) is str and re.fullmatch(r'-?[0-9]{1,1200}([/.][0-9]{1,1200})?', x) and not re.search(r'/0+$', x), 'write a number as 3, "-3/2" or "0.35"')
++            return Fraction(x)
++        def whole(xs):
++            d = lcm(*(x.denominator for x in xs))
++            return [int(x * d) for x in xs], d
++        zs = lambda xs: tuple(tag('signed', int(x < 0), abs(integer(x))) for x in xs)
++        claim, least = q.get('claim'), q.get('claim') == 'smallest'
++        best = claim in ('largest', 'smallest')
++        obj(q, 'unknowns rows claim' + ' of value' * best); obj(e, 'point' * (claim != 'no solution') + ' multipliers' * (claim != 'solution'))
++        require(claim in ('solution', 'no solution') or best, 'claim: solution, no solution, largest or smallest')
++        n, A, R, scale = nat(q['unknowns']), [], [], []
++        require(type(q['rows']) is list, 'rows: a list')
++        for r in q['rows']:
++            require(type(r) is list and len(r) == 3 and type(r[0]) is list and len(r[0]) == n and r[1] in ('<=', '<', '=', '>=', '>'), 'a row is [one number for each unknown, "<=", "<", "=", ">=" or ">", right side]')
++            row, d = whole([number(x) for x in [*r[0], r[2]]])
++            turn = -1 if '>' in r[1] else 1
++            A.append(zs([turn * x for x in row])); R.append(tag('relation', {'<=': 0, '>=': 0, '<': 1, '>': 1, '=': 2}[r[1]])); scale.append(Fraction(turn, d))
++        if claim != 'no solution':
++            require(type(e['point']) is list and len(e['point']) == n, 'point: one number for each unknown')
++            w, d = whole([number(x) for x in e['point']]); point = zs(w), nat(d)
++        if claim != 'solution':
++            require(type(e['multipliers']) is list and len(e['multipliers']) == len(A), 'multipliers: one number for each row')
++            y = [number(x) * s for x, s in zip(e['multipliers'], scale)]
++        if claim == 'solution': c = tag('evidence', 0, point)
++        elif not best: c = tag('evidence', 1, zs(whole(y)[0]))
++        else:
++            require(type(q['of']) is list and len(q['of']) == n, 'of: one number for each unknown')
++            turn = -1 if least else 1
++            g, d = whole([turn * number(x) for x in [*q['of'], q['value']]])
++            y, _ = whole([*(turn * x for x in y), Fraction(1, d)])
++            c = tag('evidence', 2, (zs(g), nat(y.pop()), zs(y), *point))
++        return (n, tuple(A), tuple(R), c), f"system.{0 if claim == 'solution' else 2 if best else 1}(⟨⟩)"
+     raise ValueError('unknown example kind')
+ 
+ 

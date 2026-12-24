@@ -1,0 +1,1907 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 30eaa82d8805f553ca2659879aad40fe2aa94ba8..5e332068c7340ace17e0115d7f540195100c3b5e 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -1,6 +1,6 @@
+ # Proofs about programs of edition 4
+ 
+-[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of nineteen programs mean: nine that both editions run (01 to 05, 09, 11, 12 and 14), and ten written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the ten, three are programs of edition 3 written anew, and take the same inputs:
++[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of twenty programs mean: nine that both editions run (01 to 05, 09, 11, 12 and 14), and eleven written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the eleven, three are programs of edition 3 written anew, and take the same inputs:
+ 
+ - 08, a certificate that a number is prime ([its page](../../../examples/08-prime-proof-tree/README.md)): `data/08-prime-proof-tree.json`
+ - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
+@@ -8,7 +8,7 @@
+ 
+ For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+ 
+-Seven are written for edition 4 alone:
++Eight are written for edition 4 alone:
+ 
+ - 16, one power shows that a number k·2^e + 1 is prime: `data/16-proth-prime.json`
+ - 17, equations in 0 and 1 that have a solution, or none: `data/17-binary-equations.json`
+@@ -17,8 +17,9 @@ Seven are written for edition 4 alone:
+ - 20, a graph with no s points all joined and no t all apart: `data/20-ramsey-graph.json`
+ - 21, k colours are enough for a map, and fewer are not: `data/21-colours.json`
+ - 22, do two circuits agree on every input: `data/22-circuits.json`
++- 24, linear inequalities have a solution, or none, or a value is the best: `data/24-linear-inequalities.json`
+ 
+-If the shelf has one of these seven programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
++If the shelf has one of these eight programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
+ 
+ ## From a program to its theorem
+ 
+@@ -38,6 +39,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 20 | `graphRun`, `graphReturns` | [Shelf4/Graph/Answered.lean](Shelf4/Graph/Answered.lean) |
+ | 21 | `coloursRun`, `returns` | [Shelf4/Colours/Proved.lean](Shelf4/Colours/Proved.lean) |
+ | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
++| 24 | `inequalitiesRun`, `one_is_accepted` | [Shelf4/Inequalities/Answered.lean](Shelf4/Inequalities/Answered.lean), [Exists.lean](Shelf4/Inequalities/Exists.lean) |
+ 
+ ## Program by program
+ 
+@@ -122,6 +124,13 @@ What is proved of the shelf's programs of edition 3, and where. *Carried* means:
+ - If a run returns `circuit.0(⟨⟩)`, the question is right and the last lines of A and B are the same, whatever the n input lines carry. If it returns `circuit.1(j)`, the question is right, j < 2^n, and the last lines differ if input line i carries digit i of j (`Circuits.circuitsRun`). For every input, allowance and schedule.
+ - From some price on, each run on a right question that nobody interrupts returns one of the two (`answered`), and it is `circuit.0` exactly if the circuits agree on every input (`yes_iff`). Every other input that the edition lets in gets `truth.0(⟨⟩)`, from some price on (`raw_returns`, `invalid_iff`).
+ 
++**Program 24.** The input is ⟨n, rows, signs, evidence⟩: m rows, each a tuple of n whole numbers and a right side, and for each row its sign, ≤, < or =. *Solution* means: n fractions with which every row holds.
++
++- If a run returns `system.0(⟨⟩)`, the input has this form, and the point in its evidence is a solution. If it returns `system.1(⟨⟩)`, the input has this form and there is no solution. If it returns `system.2(⟨⟩)`, the evidence holds a goal, a number and a point; the point is a solution, there the goal has that number as its value, and it has no larger one at any solution (`Inequalities.inequalitiesRun`). This holds for every input, allowance and schedule. Only the places of a point aren't looked at if there is no row, and then every point is a solution.
++- Without a schedule, right evidence of each kind gets its yes at some price (`accepts_solution`, `accepts_noSolution`, `accepts_largest`).
++- Every such question has evidence for the first yes or the second (`one_is_accepted`), and if a goal has a largest value that a solution reaches, there is evidence for the third (`largest_accepted`). That every system has a solution or multipliers that refute it is proved by Fourier's elimination, with no word of Loom (`one_of_two`).
++- The edition lets in exactly the inputs whose cases the program knows (`enters`).
++
+ **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
+ 
+ Without a schedule, the edition lets 08 and 13 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares or that are built in, which are `option`, `order` and `truth` (`enters_prime`, `enters_code`), so 08 with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
+@@ -183,8 +192,8 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
+ 
+ - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
+ - That programs 08, 10 and 13 in `data` compute what those of edition 3 on the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
+-- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21 stand for, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 22 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
++- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21 stand for, and `truth.0(⟨⟩)`, or in 13 and 24 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
++- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 22 and 24 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
+ 
+ ## What to read
+ 
+@@ -206,6 +215,7 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Graph` | program 20: `Math.lean`, `Threshold.lean`, `Valid.lean` and `Textbook.lean` without Loom, then the program and its proof; `FortyTwo.lean` has the graph on 42 points |
+ | `Shelf4/Colours` | program 21: `Meaning.lean` without Loom; `Scans.lean`, what each definition returns; `Proved.lean`, the whole |
+ | `Shelf4/Circuits` | program 22: `Columns.lean`, circuits as long numbers, without Loom; `Carried.lean` brings the proofs of 18 along; then the program and its proof |
++| `Shelf4/Inequalities` | program 24: `Math.lean` without Loom; `Steps.lean` and `Checks.lean`, what each definition returns; `Proved.lean` and `Answered.lean`, what the yeses mean; `Exists.lean`, that there is evidence |
+ | `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+ 
+ ## Check
+@@ -215,9 +225,9 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants eighty-four faults in copies, and eight more if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
++python3 -B checks/check.py --faults    after a build: plants eighty-nine faults in copies, and nine more if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
+ ~~~
+ 
+-Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08 to 14 and 16 to 22 of the shelf.
++Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08 to 14, 16 to 22 and 24 of the shelf.
+ 
+ The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You change `../E3-shelf`?** A comment or a new proof passes here. A changed statement or definition moves a fingerprint here, and a changed program is noticed by the audit. **You add a program?** One of edition 3 that is proved there needs no new proof: write its theorems as in `Shelf4/Older.lean`, and `sameBoth` in the audit. For any other: its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`, or into `NEW` if edition 3 hasn't got it; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index 478e7eb23aa1fc9385c7f0c1973e353a3f429b4c..6043c292b181d7e0d912f47f70ed6db8459f2535 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -13,6 +13,7 @@ import Shelf4.Graph.Answered
+ import Shelf4.First
+ import Shelf4.Colours.Proved
+ import Shelf4.Circuits.Answered
++import Shelf4.Inequalities.Exists
+ import Shelf4.Enters
+ import Shelf4.Older
+ import Shelf4.Table
+diff --git a/reference/lean/E4-shelf/Shelf4/Inequalities/Answered.lean b/reference/lean/E4-shelf/Shelf4/Inequalities/Answered.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..04655cf06cf6650bddf9190ea59573f1602a5671
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Inequalities/Answered.lean
+@@ -0,0 +1,163 @@
++import Shelf4.Inequalities.Proved
++/-
++What the three yeses of program 24 mean, for every input, and that right evidence gets them, and that there always is some.
++-/
++namespace LoomE4.Inequalities
++
++theorem signIs_no {v : Value} {s t : Sign} (h : SignIs v s) (h' : SignIs v t) : s = t := by
++  obtain ⟨_, rfl⟩ := h; obtain ⟨_, h'⟩ := h'; injection h' with _ h' _
++  cases s <;> cases t <;> simp [Sign.no] at h' ⊢
++def signAt : Value → Sign
++  | .case _ 0 _ => .le
++  | .case _ 1 _ => .lt
++  | _ => .eq
++theorem signAt_is {v s} (h : SignIs v s) : signAt v = s := by obtain ⟨_, rfl⟩ := h; cases s <;> rfl
++
++/-- The parts of an input whose rows have been read. -/
++theorem asks_of {n : Nat} {A R : List Value} {e : Value} (hR : R.length = A.length)
++    (hw : Is Yes (program.value 10 [.tuple A, (primEvent .add (.nat n) (.nat 1)).2, .nat A.length]))
++    (hn : ∀ i, i < A.length → ∀ j, j < n + 1 → IsNum (Value.tuple A)⟦i⟧⟦j⟧) (hs : ∀ i, i < A.length → ∃ s, SignIs (Value.tuple R)⟦i⟧ s) :
++    Asks (.tuple [.nat n, .tuple A, .tuple R, e]) n A.length (fun i j => int (Value.tuple A)⟦i⟧⟦j⟧) (fun i => signAt (Value.tuple R)⟦i⟧) e := by
++  refine ⟨A, R, rfl, rfl, hR, fun i hi => ?_⟩
++  obtain ⟨vs, hv, hl⟩ := wide_yes.1 (show Is Yes (program.value 10 [.tuple A, .nat (n + 1), _]) from hw) i hi
++  have h := hn i hi
++  obtain ⟨s, hs⟩ := hs i hi
++  exact ⟨⟨vs, hv, hl, fun j hj => ⟨h j hj, rfl⟩⟩, show SignIs _ (signAt _) by rw [signAt_is hs]; exact hs⟩
++
++/-- What the check of the multipliers says of a solution: in rows of fractions, for a goal c with right side c n. -/
++theorem goal_bound {A R y : Value} {n m f : Nat} {a : Nat → Nat → Int} {s : Nat → Sign} {c : Nat → Int} {x : Nat → Rat}
++    (ha : ∀ i, i < m → Numbers A⟦i⟧ (n + 1) (a i) ∧ SignIs R⟦i⟧ (s i))
++    (hall : ∀ i, i < m → Allows R⟦i⟧ y⟦i⟧) (hc : ∀ j, j < n → col A y m j = c j)
++    (hr : col A y m n < c n ∨ col A y m n = c n ∧ 1 < f + nsum m fun i => gain R⟦i⟧ y⟦i⟧) (hx : SolvesRows n m a s x) :
++    (sum n fun j => (c j : Rat) * x j) ≤ c n ∧ ((sum n fun j => (c j : Rat) * x j) = c n → 1 < f) := by
++  have cols (j : Nat) (hj : j < n + 1) : ((col A y m j : Int) : Rat) = sum m fun i => (int y⟦i⟧ : Rat) * (a i j : Rat) := by
++    rw [col, isum_rat]; exact sum_congr fun i hi => by rw [(numbers_int (ha i hi).1 hj).2, Rat.intCast_mul, Rat.mul_comm]
++  have ⟨h1, h2⟩ := combined (y := fun i => (int y⟦i⟧ : Rat)) (c := fun j => (c j : Rat)) hx (fun i hi hs => by
++    obtain ⟨t, ht, h0, _⟩ := hall i hi
++    obtain ⟨v, hv⟩ := h0 (signIs_no (ha i hi).2 ht ▸ hs)
++    show (0 : Rat) ≤ (int y⟦i⟧ : Rat)
++    rw [hv]
++    have : 0 ≤ int (.case ⟨"signed", 2⟩ 0 v) := by cases v <;> simp [int]
++    exact_mod_cast this) (fun j hj => by rw [← cols j (by omega), hc j hj])
++  rw [← cols n (Nat.lt_succ_self n)] at h1 h2
++  rcases hr with hr | ⟨hr, hg⟩
++  · have hr : ((col A y m n : Int) : Rat) < c n := by exact_mod_cast hr
++    exact ⟨by grind, fun h => by grind⟩
++  · rw [hr] at h1 h2
++    refine ⟨h1, fun h => ?_⟩
++    by_cases hp : 0 < nsum m fun i => gain R⟦i⟧ y⟦i⟧
++    · obtain ⟨i, hi, hp⟩ := nsum_pos.1 hp
++      have hs := (ha i hi).2
++      have := h2 ⟨i, hi, by
++        obtain ⟨w, hw⟩ := hs
++        rw [hw] at hp
++        cases h : s i <;> rw [h] at hp <;> simp [gain, Sign.no] at hp ⊢, by
++        have : 0 < int y⟦i⟧ := by
++          revert hp; unfold gain; split <;> omega
++        exact_mod_cast this⟩
++      grind
++    · omega
++
++/-! ## The three yeses, for every input, allowance and schedule -/
++
++/-- The point w over d: its place j is `int w⟦j⟧ / d`. -/
++def at_point (W : Value) (d : Nat) (j : Nat) : Rat := (int W⟦j⟧ : Rat) / d
++
++theorem not_none {j} : Value.none ≠ .case ⟨"system", 3⟩ j (.tuple []) := by simp [Value.none, option]
++theorem not_truth {i j v} : Value.case ⟨"truth", 2⟩ i v ≠ .case ⟨"system", 3⟩ j (.tuple []) := by simp
++
++/-- What a checked point gives. -/
++theorem point_solves {A R : List Value} {N W D e : Value} (hR : R.length = A.length)
++    (hw : Is Yes (program.value 10 [.tuple A, (primEvent .add N (.nat 1)).2, .nat A.length]))
++    (h : Is Yes (program.value 11 [.tuple A, .tuple R, N, .nat A.length, W, D])) :
++    ∃ n d, N = .nat n ∧ D = .nat d ∧ 0 < d ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧ (0 < A.length → ∀ j, j < n → IsNum W⟦j⟧) ∧
++      Asks (.tuple [.nat n, .tuple A, .tuple R, e]) n A.length (fun i j => int (Value.tuple A)⟦i⟧⟦j⟧) (fun i => signAt (Value.tuple R)⟦i⟧) e ∧
++      SolvesRows n A.length (fun i j => int (Value.tuple A)⟦i⟧⟦j⟧) (fun i => signAt (Value.tuple R)⟦i⟧) (at_point W d) := by
++  obtain ⟨ws, d, rfl, rfl, rfl, hd, h⟩ := point_yes.1 h
++  have hask := asks_of (e := e) hR hw (fun i hi j hj =>
++    if e : j = ws.length then e ▸ (h i hi).1 else ((h i hi).2.1 j (by omega)).1) fun i hi => (h i hi).2.2.imp fun _ h => h.1
++  have read : 0 < A.length → ∀ j, j < ws.length → IsNum (Value.tuple ws)⟦j⟧ := fun hm j hj => ((h 0 hm).2.1 j hj).2
++  refine ⟨_, d, rfl, rfl, hd, ⟨ws, rfl, rfl⟩, read, hask, fun i hi => ?_⟩
++  obtain ⟨A', R', e1, _, _, ha⟩ := hask
++  cases e1
++  exact (rowOk_iff hd (ha i hi).1 (ha i hi).2 (numbers_self rfl (read (by omega)))).1 (h i hi)
++
++/-- `system.0`: the input asks about rows, its evidence names a point, and the point solves them all. (If there is no row, the places of the point were
++not looked at, and `at_point` reads a place that holds no number as 0.) -/
++theorem solution_value (h : program.value 12 [x] = some solution) : ∃ n m a s W d, 0 < d ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧
++    (0 < m → ∀ j, j < n → IsNum W⟦j⟧) ∧ Asks x n m a s (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d])) ∧ SolvesRows n m a s (at_point W d) := by
++  obtain ⟨N, A, R, e, rfl, hR, hw, h⟩ := (main_is (S := (· = solution)) not_none fun _ => not_truth).1 ⟨_, h, rfl⟩
++  rcases h with ⟨W, D, rfl, h, _⟩ | ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, _, _, _, _, _, _, _, h⟩
++  · obtain ⟨n, d, rfl, rfl, hd, hW, hr, hask, hs⟩ := point_solves (e := .case ⟨"evidence", 3⟩ 0 (.tuple [W, D])) hR hw h
++    exact ⟨n, _, _, _, W, d, hd, hW, hr, hask, hs⟩
++  · simp [noSolution, solution] at h
++  · simp [largest, solution] at h
++
++/-- `system.1`: the input asks about rows, and no fractions solve them all. -/
++theorem noSolution_value (h : program.value 12 [x] = some noSolution) : ∃ n m a s Y, Asks x n m a s (.case ⟨"evidence", 3⟩ 1 Y) ∧
++    ¬ ∃ x, SolvesRows n m a s x := by
++  obtain ⟨N, A, R, e, rfl, hR, hw, h⟩ := (main_is (S := (· = noSolution)) not_none fun _ => not_truth).1 ⟨_, h, rfl⟩
++  rcases h with ⟨_, _, _, _, h⟩ | ⟨ys, rfl, hy, h, _⟩ | ⟨_, _, _, _, _, _, _, _, _, _, _, h⟩
++  · simp [noSolution, solution] at h
++  · have hm : 0 < A.length := by
++      refine Nat.pos_of_ne_zero fun h0 => ?_
++      rw [h0] at h; exact refutes_no_rows h
++    obtain ⟨n, rfl⟩ : ∃ n, N = .nat n := by
++      obtain ⟨m, hm⟩ : ∃ m, A.length = m + 1 := ⟨A.length - 1, by omega⟩
++      rw [hm] at hw; obtain ⟨_, hw⟩ := wide_nat hw; obtain ⟨n, _, hn, _⟩ := add_is.1 hw; exact ⟨n, hn⟩
++    obtain ⟨f, hf, _, hall, hc, _, hcell, hr⟩ := (refutes_yes no_goal).1 h
++    cases hf
++    have hask := asks_of (e := .case ⟨"evidence", 3⟩ 1 (.tuple ys)) hR hw (fun i hi j hj =>
++      if e : j = n then e ▸ (hcell i hi).1 else ((hc j (by omega)).2.1 i hi).1) fun i hi => (hall i hi).imp fun _ h => h.1
++    refine ⟨n, _, _, _, _, hask, fun ⟨z, hz⟩ => ?_⟩
++    obtain ⟨A', R', e1, _, _, ha⟩ := hask
++    cases e1
++    have ⟨_, h2⟩ := goal_bound (f := 1) ha hall (fun j hj => (hc j hj).2.2) hr hz
++    have := h2 (by rw [sum_zero fun _ _ => by grind]; rfl)
++    omega
++  · simp [largest, noSolution] at h
++
++/-- `system.2`: the input asks about rows, its evidence names a goal g and a point; the point solves the rows, there g 0 · x 0 + … + g (n-1) · x (n-1)
++is g n, and no solution of the rows makes it larger. -/
++theorem largest_value (h : program.value 12 [x] = some largest) : ∃ n m a s G g K Y W d, 0 < d ∧ Numbers G (n + 1) g ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧
++    (∀ j, j < n → IsNum W⟦j⟧) ∧ Asks x n m a s (.case ⟨"evidence", 3⟩ 2 (.tuple [G, K, Y, W, .nat d])) ∧ SolvesRows n m a s (at_point W d) ∧
++    (sum n fun j => (g j : Rat) * at_point W d j) = g n ∧ ∀ z, SolvesRows n m a s z → (sum n fun j => (g j : Rat) * z j) ≤ g n := by
++  obtain ⟨N, A, R, e, rfl, hR, hw, h⟩ := (main_is (S := (· = largest)) not_none fun _ => not_truth).1 ⟨_, h, rfl⟩
++  rcases h with ⟨_, _, _, _, h⟩ | ⟨_, _, _, _, h⟩ | ⟨gs, K, ys, W, D, rfl, hg, hy, h1, h2, hh, _⟩
++  · simp [largest, solution] at h
++  · simp [largest, noSolution] at h
++  · obtain ⟨n, d, rfl, rfl, hd, ⟨ws, rfl, hl⟩, _, hask, hs⟩ := point_solves (e := .case ⟨"evidence", 3⟩ 2 (.tuple [.tuple gs, K, .tuple ys, W, D])) hR hw h1
++    obtain ⟨d', e, hrow⟩ := row_yes.1 h2
++    cases e
++    injection hg with hg
++    have hG : Numbers (.tuple gs) (n + 1) fun j => int (Value.tuple gs)⟦j⟧ :=
++      numbers_self hg.symm fun j hj => if e : j = n then e ▸ hrow.1 else (hrow.2.1 j (by omega)).1
++    have hW := fun j hj => (hrow.2.1 j hj).2
++    have hat := (rowOk_iff (s := .eq) hd hG ⟨.tuple [], rfl⟩ (numbers_self hl hW)).1 hrow
++    refine ⟨n, _, _, _, _, _, K, _, _, d, hd, hG, ⟨ws, rfl, hl⟩, hW, hask, hs, hat, fun z hz => ?_⟩
++    obtain ⟨f, hf, _, hall, hc, ⟨_, k, rfl⟩, _, hr⟩ := (refutes_yes a_goal).1 hh
++    obtain ⟨A', R', e1, _, _, ha⟩ := hask
++    cases e1; cases hf
++    have scale (z : Nat → Rat) : (sum n fun j => ((int (Value.tuple gs)⟦j⟧ * (k : Int) : Int) : Rat) * z j) = k * sum n fun j => (int (Value.tuple gs)⟦j⟧ : Rat) * z j := by
++      rw [← sum_mul]; exact sum_congr fun j _ => by rw [Rat.intCast_mul, Rat.intCast_natCast]; grind
++    have ⟨h1, h2⟩ := goal_bound ha hall (fun j hj => (hc j hj).2.2) hr hz
++    have ⟨_, h3⟩ := goal_bound ha hall (fun j hj => (hc j hj).2.2) hr hs
++    simp only at h1 h2 h3
++    rw [scale, Rat.intCast_mul, Rat.intCast_natCast] at h1 h2 h3
++    have hk : 0 < k := by
++      have hat : (sum n fun j => (int (Value.tuple gs)⟦j⟧ : Rat) * at_point (.tuple ws) d j) = int (Value.tuple gs)⟦n⟧ := hat
++      have := h3 (by rw [hat, Rat.mul_comm]); omega
++    refine Rat.not_lt.1 fun hn => ?_
++    have := Rat.mul_lt_mul_of_pos_left hn (nat_pos hk)
++    grind
++
++/-- The three together, about runs. -/
++theorem inequalitiesRun (h : Runs program σ x k o) :
++    (o.result = .returned solution → ∃ n m a s W d, 0 < d ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧ (0 < m → ∀ j, j < n → IsNum W⟦j⟧) ∧
++      Asks x n m a s (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d])) ∧ SolvesRows n m a s (at_point W d)) ∧
++    (o.result = .returned noSolution → ∃ n m a s Y, Asks x n m a s (.case ⟨"evidence", 3⟩ 1 Y) ∧ ¬ ∃ z, SolvesRows n m a s z) ∧
++    (o.result = .returned largest → ∃ n m a s G g K Y W d, 0 < d ∧ Numbers G (n + 1) g ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧ (∀ j, j < n → IsNum W⟦j⟧) ∧
++      Asks x n m a s (.case ⟨"evidence", 3⟩ 2 (.tuple [G, K, Y, W, .nat d])) ∧ SolvesRows n m a s (at_point W d) ∧
++      (sum n fun j => (g j : Rat) * at_point W d j) = g n ∧ ∀ z, SolvesRows n m a s z → (sum n fun j => (g j : Rat) * z j) ≤ g n) :=
++  ⟨fun hr => solution_value (value_of_run h hr), fun hr => noSolution_value (value_of_run h hr), fun hr => largest_value (value_of_run h hr)⟩
++end LoomE4.Inequalities
+diff --git a/reference/lean/E4-shelf/Shelf4/Inequalities/Checks.lean b/reference/lean/E4-shelf/Shelf4/Inequalities/Checks.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3620f2dd7ec7d924351ce573ac3c3202ad5362e2
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Inequalities/Checks.lean
+@@ -0,0 +1,292 @@
++import Shelf4.Inequalities.Steps
++/-
++When the checks of program 24 say yes, for inputs of any kind.
++-/
++namespace LoomE4.Inequalities
++
++/-- The number of the case that stands for a sign. -/
++def Sign.no : Sign → Nat
++  | .le => 0
++  | .lt => 1
++  | .eq => 2
++/-- What the sign says of two whole numbers. -/
++def Sign.int : Sign → Int → Int → Prop
++  | .le, p, q => p ≤ q
++  | .lt, p, q => p < q
++  | .eq, p, q => p = q
++/-- The value v is the sign s: `relation.0` is ≤, `relation.1` is <, `relation.2` is =; the payload doesn't matter. -/
++def SignIs (v : Value) (s : Sign) : Prop := ∃ w, v = .case ⟨"relation", 3⟩ s.no w
++
++theorem pair_first {z w} (h : Pair2 z w) : ∃ p q : Nat, w⟦0⟧ = .nat p ∧ w⟦1⟧ = .nat q ∧ (p : Int) - q = z := by
++  obtain ⟨p, q, rfl, h⟩ := h; exact ⟨p, q, rfl, rfl, h⟩
++theorem two_of {z o} (h : Is (Pair2 z) o) : Is Two o := by
++  obtain ⟨w, h, h'⟩ := h; obtain ⟨p, q, h1, h2, _⟩ := pair_first h'; exact ⟨w, h, p, q, h1, h2⟩
++
++theorem fits_yes {R P Q : Value} : Is Yes (program.value 3 [R, P, Q]) ↔ ∃ s p q, SignIs R s ∧ P = .nat p ∧ Q = .nat q ∧ s.int p q := by
++  rw [value_plain (e := fitsBody) rfl rfl, fitsBody]; reads
++  rw [is_onCase not_yes_none]
++  constructor
++  · rintro ⟨j, v, rfl, h⟩
++    split at h
++    · subst_vars; simp only [is_cmp not_yes_none, is_some, yes_yes, not_yes_no, and_true, and_false, or_false] at h
++      obtain ⟨p, q, rfl, rfl, hh⟩ := h; exact ⟨.le, p, q, ⟨v, rfl⟩, rfl, rfl, by simp only [Sign.int]; omega⟩
++    · split at h
++      · subst_vars; simp only [is_cmp not_yes_none, is_some, yes_yes, not_yes_no, and_true, and_false, or_false] at h
++        obtain ⟨p, q, rfl, rfl, hh⟩ := h; exact ⟨.lt, p, q, ⟨v, rfl⟩, rfl, rfl, by simp only [Sign.int]; omega⟩
++      · split at h
++        · subst_vars; simp only [is_cmp not_yes_none, is_some, yes_yes, not_yes_no, and_true, and_false, or_false, false_or] at h
++          obtain ⟨p, q, rfl, rfl, hh⟩ := h; exact ⟨.eq, p, q, ⟨v, rfl⟩, rfl, rfl, by simp only [Sign.int]; omega⟩
++        · exact absurd h is_none
++  · rintro ⟨s, p, q, ⟨v, rfl⟩, rfl, rfl, h⟩
++    refine ⟨s.no, v, rfl, ?_⟩
++    cases s <;> simp only [Sign.no, Sign.int] at h ⊢ <;> simp [is_cmp not_yes_none, is_some, yes_yes, not_yes_no] <;> omega
++
++/-- Row r of n numbers and a right side holds for the numbers x over d. -/
++def RowOk (r R x : Value) (n : Nat) (d : Nat) : Prop :=
++  IsNum r⟦n⟧ ∧ (∀ j, j < n → IsNum r⟦j⟧ ∧ IsNum x⟦j⟧) ∧ ∃ s, SignIs R s ∧ s.int (isum n fun j => int r⟦j⟧ * int x⟦j⟧) (int r⟦n⟧ * d)
++
++theorem Sign.int_sub {s : Sign} {p q p' q' : Int} (h : p - q = p' - q') : s.int p q ↔ s.int p' q' := by
++  cases s <;> simp only [Sign.int] <;> omega
++
++theorem row_yes {r R x D : Value} {n : Nat} : Is Yes (program.value 4 [r, R, x, .nat n, D]) ↔ ∃ d, D = .nat d ∧ RowOk r R x n d := by
++  rw [value_plain (e := rowBody) rfl rfl, rowBody]; reads
++  constructor
++  · intro h
++    obtain ⟨w, hw, h⟩ := is_bind.1 h
++    obtain ⟨t, ht, h⟩ := is_bind.1 h
++    obtain ⟨s, p, q, hs, hp, hq, hh⟩ := fits_yes.1 h
++    obtain ⟨⟨m, k, hm, hk⟩, ha⟩ := along_two ⟨t, ht, p, q, hp, hq⟩
++    obtain ⟨hb, d, rfl⟩ := minus_two ⟨w, hw, m, k, hm, hk⟩
++    obtain ⟨w', hw', hz⟩ := minus_value (m := d) hb
++    rw [hw] at hw'; cases hw'
++    obtain ⟨m', k', hm', hk', hz⟩ := pair_first hz
++    rw [hm'] at hm ht; rw [hk'] at hk ht; cases hm; cases hk
++    obtain ⟨t', ht', hz'⟩ := along_value ha m k
++    rw [ht] at ht'; cases ht'
++    obtain ⟨p', q', hp', hq', hz'⟩ := pair_first hz'
++    rw [hp'] at hp; rw [hq'] at hq; cases hp; cases hq
++    exact ⟨d, rfl, hb, ha, s, hs, (Sign.int_sub (by omega)).1 hh⟩
++  · rintro ⟨d, rfl, hb, ha, s, hs, h⟩
++    obtain ⟨w, hw, hz⟩ := minus_value (m := d) hb
++    obtain ⟨m, k, hm, hk, hz⟩ := pair_first hz
++    obtain ⟨t, ht, hz'⟩ := along_value ha m k
++    obtain ⟨p, q, hp, hq, hz'⟩ := pair_first hz'
++    refine is_bind.2 ⟨w, hw, is_bind.2 ⟨t, by rw [hm, hk]; exact ht, fits_yes.2 ⟨s, p, q, hs, hp, hq, (Sign.int_sub (by omega)).2 h⟩⟩⟩
++
++theorem holds_yes {A R x N D : Value} {i : Nat} : Is Yes (program.value 5 [A, R, x, N, D, .nat i]) ↔ ∀ j, j < i → Is Yes (program.value 4 [A⟦j⟧, R⟦j⟧, x, N, D]) := by
++  induction i with
++  | zero => rw [value_plain (e := holdsBody) rfl rfl, holdsBody]; reads; rw [cmp_00]; exact ⟨fun _ _ h => by omega, fun _ => ⟨_, rfl, yes_yes⟩⟩
++  | succ i ih =>
++    rw [value_plain (e := holdsBody) rfl rfl, holdsBody]; reads
++    rw [cmp_zero, sub_nat, Nat.add_sub_cancel, is_if not_yes_none, ih, is_some]
++    simp only [not_yes_no, and_false, false_or]
++    exact ⟨fun ⟨h, h'⟩ j hj => if e : j = i then e ▸ h else h' j (by omega), fun h => ⟨h i (by omega), fun j hj => h j (by omega)⟩⟩
++
++/-! ## Signs of the multipliers -/
++
++/-- Row R allows the multiplier y: a row with ≤ or < only one written as `signed.0`, a row with < only a natural there. -/
++def Allows (R y : Value) : Prop := ∃ s, SignIs R s ∧ (s ≠ .eq → ∃ v, y = .case ⟨"signed", 2⟩ 0 v) ∧ (s = .lt → ∃ u, y = .case ⟨"signed", 2⟩ 0 (.nat u))
++/-- What a row adds to the count of the rows with <. -/
++def gain (R y : Value) : Nat := match R with
++  | .case _ 1 _ => (int y).toNat
++  | _ => 0
++def nsum (n : Nat) (f : Nat → Nat) : Nat := match n with
++  | 0 => 0
++  | n + 1 => nsum n f + f n
++theorem nsum_pos {n f} : 0 < nsum n f ↔ ∃ i, i < n ∧ 0 < f i := by
++  induction n with
++  | zero => simp [nsum]
++  | succ n ih =>
++    rw [nsum]
++    constructor
++    · intro h
++      by_cases h' : 0 < f n
++      · exact ⟨n, by omega, h'⟩
++      · obtain ⟨i, hi, h⟩ := ih.1 (by omega); exact ⟨i, by omega, h⟩
++    · rintro ⟨i, hi, h⟩
++      by_cases e : i = n
++      · subst e; omega
++      · have := ih.2 ⟨i, by omega, h⟩; omega
++
++/-- A natural above 0. -/
++def Pos (w : Value) : Prop := ∃ t, w = .nat (t + 1)
++theorem not_pos_none : ¬ Pos .none := by simp [Pos, Value.none, option]
++theorem not_pos_zero : ¬ Pos (.nat 0) := by simp [Pos]
++
++theorem signs_step {R y T : Value} {i : Nat} : program.value 6 [R, y, .nat (i + 1), T] =
++    onCase ⟨"relation", 3⟩ R⟦i⟧ fun _ j =>
++      if 0 = j then onCase ⟨"signed", 2⟩ y⟦i⟧ fun _ j => if 0 = j then program.value 6 [R, y, .nat i, T] else if 1 = j then some (.nat 0) else none
++      else if 1 = j then onCase ⟨"signed", 2⟩ y⟦i⟧ fun v j => if 0 = j then program.value 6 [R, y, .nat i, (primEvent .add T v).2] else if 1 = j then some (.nat 0) else none
++      else if 2 = j then program.value 6 [R, y, .nat i, T] else none := by
++  rw [value_plain (e := signsBody) rfl rfl, signsBody]; reads
++  rw [cmp_zero, sub_nat, Nat.add_sub_cancel]
++theorem signs_end {R y T : Value} : program.value 6 [R, y, .nat 0, T] = some T := by
++  rw [value_plain (e := signsBody) rfl rfl, signsBody]; reads; rw [cmp_00]
++
++theorem signs_pos {R y T : Value} {i : Nat} (h : Is Pos (program.value 6 [R, y, .nat i, T])) :
++    (∃ t, T = .nat t) ∧ ∀ j, j < i → Allows R⟦j⟧ y⟦j⟧ := by
++  induction i generalizing T with
++  | zero => rw [signs_end, is_some] at h; obtain ⟨t, rfl⟩ := h; exact ⟨⟨_, rfl⟩, fun _ h => by omega⟩
++  | succ i ih =>
++    rw [signs_step, is_onCase not_pos_none] at h
++    obtain ⟨j, v, hR, h⟩ := h
++    have all {T'} (h : Is Pos (program.value 6 [R, y, .nat i, T'])) (hi : Allows R⟦i⟧ y⟦i⟧) : ∀ j, j < i + 1 → Allows R⟦j⟧ y⟦j⟧ :=
++      fun j hj => if e : j = i then e ▸ hi else (ih h).2 j (by omega)
++    split at h
++    · subst_vars; rw [is_onCase not_pos_none] at h; obtain ⟨k, u, hy, h⟩ := h
++      split at h
++      · subst_vars; exact ⟨(ih h).1, all h ⟨.le, ⟨v, hR⟩, fun _ => ⟨u, hy⟩, fun h => by cases h⟩⟩
++      · split at h
++        · exact absurd (is_some.1 h) not_pos_zero
++        · exact absurd h is_none
++    · split at h
++      · subst_vars; rw [is_onCase not_pos_none] at h; obtain ⟨k, u, hy, h⟩ := h
++        split at h
++        · subst_vars
++          obtain ⟨t, ht⟩ := (ih h).1
++          obtain ⟨a, b, rfl, rfl, _⟩ := add_is.1 ht
++          exact ⟨⟨a, rfl⟩, all h ⟨.lt, ⟨v, hR⟩, fun _ => ⟨_, hy⟩, fun _ => ⟨b, hy⟩⟩⟩
++        · split at h
++          · exact absurd (is_some.1 h) not_pos_zero
++          · exact absurd h is_none
++      · split at h
++        · subst_vars; exact ⟨(ih h).1, all h ⟨.eq, ⟨v, hR⟩, fun h => absurd rfl h, fun h => by cases h⟩⟩
++        · exact absurd h is_none
++theorem signs_value {R y : Value} {i : Nat} (h : ∀ j, j < i → Allows R⟦j⟧ y⟦j⟧) (t : Nat) :
++    program.value 6 [R, y, .nat i, .nat t] = some (.nat (t + nsum i fun j => gain R⟦j⟧ y⟦j⟧)) := by
++  induction i generalizing t with
++  | zero => rw [signs_end]; simp [nsum]
++  | succ i ih =>
++    have ih := ih fun j hj => h j (by omega)
++    obtain ⟨s, ⟨v, hR⟩, h0, h1⟩ := h i (by omega)
++    rw [signs_step, nsum, hR]
++    cases s
++    · obtain ⟨u, hy⟩ := h0 (by simp)
++      rw [hy]; simp [onCase, Sign.no, ih, gain]
++    · obtain ⟨u, hy⟩ := h1 rfl
++      rw [hy]; simp [onCase, Sign.no, add_nat, ih, gain, int]; omega
++    · simp [onCase, Sign.no, ih, gain]
++
++/-! ## The sums of the columns -/
++
++/-- The goal g begins column j with − c j; `N j` says that this can be computed. -/
++def Begins (g : Value) (N : Nat → Prop) (c : Nat → Int) : Prop :=
++  ∀ j, (Is Two (program.value 7 [g, .nat j]) → N j) ∧ (N j → Is (Pair2 (-(c j))) (program.value 7 [g, .nat j]))
++
++theorem no_goal {v : Value} : Begins (.case ⟨"option", 2⟩ 0 v) (fun _ => True) fun _ => 0 := fun j => by
++  rw [value_plain (e := startBody) rfl rfl, startBody]; reads
++  exact ⟨fun _ => trivial, fun _ => ⟨_, rfl, 0, 0, rfl, rfl⟩⟩
++theorem a_goal {G K : Value} : Begins (.case ⟨"option", 2⟩ 1 (.tuple [G, K])) (fun j => IsNum G⟦j⟧ ∧ ∃ k, K = .nat k)
++    fun j => int G⟦j⟧ * (match K with | .nat k => (k : Int) | _ => 0) := fun j => by
++  have e : program.value 7 [.case ⟨"option", 2⟩ 1 (.tuple [G, K]), .nat j] = program.value 0 [G⟦j⟧, K] := by
++    rw [value_plain (e := startBody) rfl rfl, startBody]; reads; rfl
++  rw [e]
++  exact ⟨minus_two, fun ⟨h, k, hk⟩ => by subst hk; exact minus_value h⟩
++
++/-- Column j of the first m rows can be added up, each row y times. -/
++def Cells (A y : Value) (m j : Nat) : Prop := ∀ i, i < m → IsNum A⟦i⟧⟦j⟧ ∧ IsNum y⟦i⟧
++def col (A y : Value) (m j : Nat) : Int := isum m fun i => int A⟦i⟧⟦j⟧ * int y⟦i⟧
++
++theorem column {A y g : Value} {N c} (hg : Begins g N c) {m j : Nat} {a b d : Option Value} {S : Value → Prop} (hS : ¬ S .none) :
++    Is S ((program.value 7 [g, .nat j]).bind fun s => (program.value 2 [A, y, .nat j, .nat m, s⟦0⟧, s⟦1⟧]).bind fun t => cmp t⟦0⟧ t⟦1⟧ a b d) ↔
++      N j ∧ Cells A y m j ∧ (col A y m j < c j ∧ Is S a ∨ col A y m j = c j ∧ Is S b ∨ c j < col A y m j ∧ Is S d) := by
++  constructor
++  · intro h
++    obtain ⟨s, hs, h⟩ := is_bind.1 h
++    obtain ⟨t, ht, h⟩ := is_bind.1 h
++    obtain ⟨m', n', hm, hn, hh⟩ := (is_cmp hS).1 h
++    obtain ⟨⟨p, q, hp, hq⟩, ha⟩ := down_two ⟨t, ht, m', n', hm, hn⟩
++    have hN := (hg j).1 ⟨s, hs, p, q, hp, hq⟩
++    obtain ⟨s', hs', hz⟩ := (hg j).2 hN
++    rw [hs] at hs'; cases hs'
++    obtain ⟨p', q', hp', hq', hz⟩ := pair_first hz
++    rw [hp', hq'] at ht
++    obtain ⟨t', ht', hz'⟩ := down_value ha p' q'
++    rw [ht] at ht'; cases ht'
++    obtain ⟨m, n, hm', hn', hz'⟩ := pair_first hz'
++    rw [hm'] at hm; rw [hn'] at hn; cases hm; cases hn
++    refine ⟨hN, ha, ?_⟩
++    unfold col
++    rcases hh with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
++    · exact .inl ⟨by omega, h2⟩
++    · exact .inr (.inl ⟨by omega, h2⟩)
++    · exact .inr (.inr ⟨by omega, h2⟩)
++  · rintro ⟨hN, ha, hh⟩
++    obtain ⟨s, hs, hz'⟩ := (hg j).2 hN
++    obtain ⟨p, q, hp, hq, hz'⟩ := pair_first hz'
++    obtain ⟨t', ht', hz''⟩ := down_value ha p q
++    obtain ⟨m', n', hm', hn', hz''⟩ := pair_first hz''
++    have e : (m' : Int) - n' = col A y m j - c j := by rw [col]; omega
++    refine is_bind.2 ⟨s, hs, is_bind.2 ⟨t', by rw [hp, hq]; exact ht', (is_cmp hS).2 ⟨m', n', hm', hn', ?_⟩⟩⟩
++    rcases hh with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
++    · exact .inl ⟨by omega, h2⟩
++    · exact .inr (.inl ⟨by omega, h2⟩)
++    · exact .inr (.inr ⟨by omega, h2⟩)
++
++theorem cancel_yes {A y g : Value} {N c} (hg : Begins g N c) {m i : Nat} :
++    Is Yes (program.value 8 [A, y, g, .nat m, .nat i]) ↔ ∀ j, j < i → N j ∧ Cells A y m j ∧ col A y m j = c j := by
++  induction i with
++  | zero => rw [value_plain (e := cancelBody) rfl rfl, cancelBody]; reads; rw [cmp_00]; exact ⟨fun _ _ h => by omega, fun _ => ⟨_, rfl, yes_yes⟩⟩
++  | succ i ih =>
++    rw [value_plain (e := cancelBody) rfl rfl, cancelBody]; reads
++    rw [cmp_zero, sub_nat, Nat.add_sub_cancel, column hg not_yes_none, ih, is_some]
++    simp only [not_yes_no, and_false, false_or, or_false]
++    exact ⟨fun ⟨h1, h2, h3, h'⟩ j hj => if e : j = i then e ▸ ⟨h1, h2, h3⟩ else h' j (by omega),
++      fun h => ⟨(h i (by omega)).1, (h i (by omega)).2.1, (h i (by omega)).2.2, fun j hj => h j (by omega)⟩⟩
++
++/-- When the rows, each y times, refute that something is better than the goal. -/
++theorem refutes_yes {A R y g F : Value} {N c} (hg : Begins g N c) {n m : Nat} :
++    Is Yes (program.value 9 [A, R, y, .nat n, .nat m, g, F]) ↔ ∃ f, F = .nat f ∧ 0 < f + (nsum m fun i => gain R⟦i⟧ y⟦i⟧) ∧
++      (∀ i, i < m → Allows R⟦i⟧ y⟦i⟧) ∧ (∀ j, j < n → N j ∧ Cells A y m j ∧ col A y m j = c j) ∧ N n ∧ Cells A y m n ∧
++      (col A y m n < c n ∨ col A y m n = c n ∧ 1 < f + nsum m fun i => gain R⟦i⟧ y⟦i⟧) := by
++  rw [value_plain (e := refutesBody) rfl rfl, refutesBody]; reads
++  have body (t : Value) : Is Yes (cmp t (.nat 0) (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) (some (.case ⟨"truth", 2⟩ 0 (.tuple [])))
++      ((program.value 7 [g, .nat n]).bind fun s => (program.value 2 [A, y, .nat n, .nat m, s⟦0⟧, s⟦1⟧]).bind fun u => cmp u⟦0⟧ u⟦1⟧
++        (program.value 8 [A, y, g, .nat m, .nat n]) (cmp t (.nat 1) (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) (some (.case ⟨"truth", 2⟩ 0 (.tuple [])))
++          (program.value 8 [A, y, g, .nat m, .nat n])) (some (.case ⟨"truth", 2⟩ 0 (.tuple []))))) ↔
++      ∃ k, t = .nat k ∧ 0 < k ∧ (∀ j, j < n → N j ∧ Cells A y m j ∧ col A y m j = c j) ∧ N n ∧ Cells A y m n ∧ (col A y m n < c n ∨ col A y m n = c n ∧ 1 < k) := by
++    simp only [is_cmp not_yes_none, column hg not_yes_none, cancel_yes hg, is_some, not_yes_no, and_false, false_or, or_false]
++    constructor
++    · rintro ⟨k, _, rfl, h0, hk, h1, h2, h3⟩; cases h0
++      rcases h3 with ⟨h3, h4⟩ | ⟨h3, k', _, hk', h5, hk1, h4⟩
++      · exact ⟨k, rfl, hk, h4, h1, h2, .inl h3⟩
++      · cases hk'; cases h5; exact ⟨k, rfl, hk, h4, h1, h2, .inr ⟨h3, hk1⟩⟩
++    · rintro ⟨k, rfl, hk, h4, h1, h2, h3⟩
++      refine ⟨k, 0, rfl, rfl, hk, h1, h2, ?_⟩
++      rcases h3 with h3 | ⟨h3, h5⟩
++      · exact .inl ⟨h3, h4⟩
++      · exact .inr ⟨h3, k, 1, rfl, rfl, h5, h4⟩
++  rw [is_bind]
++  constructor
++  · rintro ⟨w, hw, h⟩
++    obtain ⟨k, rfl, hk, h1⟩ := (body w).1 h
++    obtain ⟨⟨f, rfl⟩, ha⟩ := signs_pos ⟨_, hw, k - 1, by rw [Nat.sub_add_cancel hk]⟩
++    rw [signs_value ha] at hw; cases hw
++    exact ⟨f, rfl, hk, ha, h1⟩
++  · rintro ⟨f, rfl, hk, ha, h1⟩
++    exact ⟨_, signs_value ha f, (body _).2 ⟨_, rfl, hk, h1⟩⟩
++
++theorem wide_yes {A : Value} {W i : Nat} : Is Yes (program.value 10 [A, .nat W, .nat i]) ↔ ∀ j, j < i → ∃ vs, A⟦j⟧ = .tuple vs ∧ vs.length = W := by
++  induction i with
++  | zero => rw [value_plain (e := wideBody) rfl rfl, wideBody]; reads; rw [cmp_00]; exact ⟨fun _ _ h => by omega, fun _ => ⟨_, rfl, yes_yes⟩⟩
++  | succ i ih =>
++    rw [value_plain (e := wideBody) rfl rfl, wideBody]; reads
++    rw [cmp_zero, sub_nat, Nat.add_sub_cancel, is_cmp not_yes_none, ih, is_some]
++    simp only [not_yes_no, and_false, false_or, or_false]
++    constructor
++    · rintro ⟨_, _, hl, hW, rfl, h⟩ j hj; cases hW
++      exact if e : j = i then e ▸ length_nat.1 hl else h j (by omega)
++    · intro h; exact ⟨W, W, length_nat.2 (h i (by omega)), rfl, rfl, fun j hj => h j (by omega)⟩
++
++theorem point_yes {A R N w D : Value} {m : Nat} : Is Yes (program.value 11 [A, R, N, .nat m, w, D]) ↔
++    ∃ ws d, w = .tuple ws ∧ N = .nat ws.length ∧ D = .nat d ∧ 0 < d ∧ ∀ i, i < m → RowOk A⟦i⟧ R⟦i⟧ w ws.length d := by
++  rw [value_plain (e := pointBody) rfl rfl, pointBody]; reads
++  simp only [is_cmp not_yes_none, is_some, not_yes_no, and_false, false_or, or_false, holds_yes]
++  constructor
++  · rintro ⟨n, _, hw, rfl, rfl, d, _, rfl, h0, hd, h⟩; cases h0
++    obtain ⟨ws, rfl, rfl⟩ := length_nat.1 hw
++    refine ⟨ws, d, rfl, rfl, rfl, hd, fun i hi => ?_⟩
++    obtain ⟨d', e, h⟩ := row_yes.1 (h i hi); cases e; exact h
++  · rintro ⟨ws, d, rfl, rfl, rfl, hd, h⟩
++    exact ⟨ws.length, _, rfl, rfl, rfl, d, 0, rfl, rfl, hd, fun i hi => row_yes.2 ⟨d, rfl, h i hi⟩⟩
++end LoomE4.Inequalities
+diff --git a/reference/lean/E4-shelf/Shelf4/Inequalities/Exists.lean b/reference/lean/E4-shelf/Shelf4/Inequalities/Exists.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff6cd99aa4b490d6441627e1c577c104073373e1
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Inequalities/Exists.lean
+@@ -0,0 +1,199 @@
++import Shelf4.Inequalities.Answered
++/-
++Right evidence gets its yes, and there always is some.
++-/
++namespace LoomE4.Inequalities
++
++/-- A whole number as the program reads it. -/
++def num (z : Int) : Value := .case ⟨"signed", 2⟩ (if z < 0 then 1 else 0) (.nat z.natAbs)
++theorem num_is (z : Int) : IsNum (num z) ∧ int (num z) = z := by
++  unfold num; split
++  · exact ⟨⟨1, _, by omega, rfl⟩, by simp only [int]; omega⟩
++  · exact ⟨⟨0, _, by omega, rfl⟩, by simp only [int]; omega⟩
++def nums (n : Nat) (w : Nat → Int) : Value := .tuple ((List.range n).map fun j => num (w j))
++theorem nums_get {n w j} (h : j < n) : (nums n w)⟦j⟧ = num (w j) := get_inside (by simp [h])
++theorem nums_is (n : Nat) (w : Nat → Int) : Numbers (nums n w) n w := ⟨_, rfl, by simp, fun j hj => by rw [nums_get hj]; exact num_is _⟩
++
++theorem asks_wide {A R : List Value} {n m : Nat} {a : Nat → Nat → Int} {s : Nat → Sign} (hA : A.length = m)
++    (h : ∀ i, i < m → Numbers (Value.tuple A)⟦i⟧ (n + 1) (a i) ∧ SignIs (Value.tuple R)⟦i⟧ (s i)) :
++    Is Yes (program.value 10 [.tuple A, (primEvent .add (.nat n) (.nat 1)).2, .nat A.length]) :=
++  wide_yes.2 fun i hi => by obtain ⟨vs, h1, h2, _⟩ := (h i (hA ▸ hi)).1; exact ⟨vs, h1, h2⟩
++
++variable {x : Value} {n m : Nat} {a : Nat → Nat → Int} {s : Nat → Sign}
++
++theorem point_accepted {A R : List Value} (hA : A.length = m) (h : ∀ i, i < m → Numbers (Value.tuple A)⟦i⟧ (n + 1) (a i) ∧ SignIs (Value.tuple R)⟦i⟧ (s i))
++    {W : Value} {w : Nat → Int} {d : Nat} (hW : Numbers W n w) (hd : 0 < d) (hs : SolvesRows n m a s fun j => (w j : Rat) / d) :
++    Is Yes (program.value 11 [.tuple A, .tuple R, .nat n, .nat A.length, W, .nat d]) := by
++  obtain ⟨ws, rfl, hl, hw⟩ := hW
++  exact point_yes.2 ⟨ws, d, rfl, by rw [hl], rfl, hd, fun i hi => hl ▸ (rowOk_iff hd (h i (hA ▸ hi)).1 (h i (hA ▸ hi)).2 ⟨ws, rfl, hl, hw⟩).2 (hs i (hA ▸ hi))⟩
++
++/-- A point that solves the rows gets its yes. -/
++theorem accepts_solution {W : Value} {w : Nat → Int} {d : Nat} (hx : Asks x n m a s (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d]))) (hW : Numbers W n w)
++    (hd : 0 < d) (hs : SolvesRows n m a s fun j => (w j : Rat) / d) : program.value 12 [x] = some solution := by
++  obtain ⟨A, R, rfl, hA, hR, h⟩ := hx
++  obtain ⟨_, h, rfl⟩ := (main_is (S := (· = solution)) not_none fun _ => not_truth).2
++    ⟨_, A, R, _, rfl, by omega, asks_wide hA h, .inl ⟨W, _, rfl, point_accepted hA h hW hd hs, rfl⟩⟩
++  exact h
++
++/-- The multipliers of the rows with ≤ and < are written as `signed.0`. -/
++def Written (Y : Value) (m : Nat) (s : Nat → Sign) : Prop := ∀ i, i < m → s i ≠ .eq → ∃ u, Y⟦i⟧ = .case ⟨"signed", 2⟩ 0 (.nat u)
++
++theorem refutes_accepted {A R : List Value} (hA : A.length = m) (h : ∀ i, i < m → Numbers (Value.tuple A)⟦i⟧ (n + 1) (a i) ∧ SignIs (Value.tuple R)⟦i⟧ (s i))
++    {Y g : Value} {y : Nat → Int} {f : Nat} {N c} (hg : Begins g N c) (hN : ∀ j, j < n + 1 → N j) (hY : Numbers Y m y) (hw : Written Y m s) (hf : 0 < f)
++    (hc : ∀ j, j < n → (sum m fun i => (y i : Rat) * a i j) = c j)
++    (hr : (sum m fun i => (y i : Rat) * a i n) < c n ∨ (sum m fun i => (y i : Rat) * a i n) = c n ∧ (1 < f ∨ ∃ i, i < m ∧ s i = .lt ∧ 0 < y i)) :
++    Is Yes (program.value 9 [.tuple A, .tuple R, Y, .nat n, .nat A.length, g, .nat f]) := by
++  subst hA
++  have cols (j : Nat) (hj : j < n + 1) : ((col (.tuple A) Y A.length j : Int) : Rat) = sum A.length fun i => (y i : Rat) * (a i j : Rat) := by
++    rw [col, isum_rat]; exact sum_congr fun i hi => by rw [(numbers_int (h i hi).1 hj).2, (numbers_int hY hi).2, Rat.intCast_mul, Rat.mul_comm]
++  have cells (j : Nat) (hj : j < n + 1) : Cells (.tuple A) Y A.length j := fun i hi => ⟨(numbers_int (h i hi).1 hj).1, (numbers_int hY hi).1⟩
++  refine (refutes_yes hg).2 ⟨f, rfl, by omega, fun i hi => ⟨s i, (h i hi).2, fun hs => (hw i hi hs).elim fun u h => ⟨.nat u, h⟩, fun hs => hw i hi (by simp [hs])⟩,
++    fun j hj => ⟨hN j (by omega), cells j (by omega), ?_⟩, hN n (by omega), cells n (by omega), ?_⟩
++  · have := hc j hj; rw [← cols j (by omega)] at this; exact_mod_cast this
++  · rw [← cols n (by omega)] at hr
++    rcases hr with hr | ⟨hr, hr'⟩
++    · exact .inl (by exact_mod_cast hr)
++    · refine .inr ⟨by exact_mod_cast hr, ?_⟩
++      rcases hr' with hr' | ⟨i, hi, hs, hp⟩
++      · omega
++      · have : 0 < nsum A.length fun i => gain (Value.tuple R)⟦i⟧ Y⟦i⟧ := nsum_pos.2 ⟨i, hi, by
++          obtain ⟨v, hv⟩ := (h i hi).2
++          rw [hv, hs]; simp only [gain, Sign.no, (numbers_int hY hi).2]; omega⟩
++        omega
++
++/-- Multipliers that refute the rows get their yes. -/
++theorem accepts_noSolution {Y : Value} {y : Nat → Int} (hx : Asks x n m a s (.case ⟨"evidence", 3⟩ 1 Y)) (hY : Numbers Y m y) (hw : Written Y m s)
++    (h : Refutes m n (fun i j => (a i j : Rat)) s (fun i => (a i n : Rat)) fun i => (y i : Rat)) : program.value 12 [x] = some noSolution := by
++  obtain ⟨A, R, rfl, hA, hR, ha⟩ := hx
++  obtain ⟨ys, rfl, hl, hy⟩ := hY
++  have := refutes_accepted hA ha (no_goal (v := .tuple [])) (fun _ _ => trivial) ⟨ys, rfl, hl, hy⟩ hw (f := 1) (by omega) (fun j hj => h.columns j hj)
++    (h.right.imp id fun ⟨h1, i, hi, hs, hp⟩ => ⟨h1, .inr ⟨i, hi, hs, by exact_mod_cast hp⟩⟩)
++  obtain ⟨_, h, rfl⟩ := (main_is (S := (· = noSolution)) not_none fun _ => not_truth).2
++    ⟨_, A, R, _, rfl, by omega, asks_wide hA ha, .inr (.inl ⟨ys, rfl, by omega, this, rfl⟩)⟩
++  exact h
++
++/-- A point that reaches g n, and multipliers whose sum is k times the goal with a right side of at most k · g n, get their yes. -/
++theorem accepts_largest {G Y W : Value} {g y w : Nat → Int} {k d : Nat} (hx : Asks x n m a s (.case ⟨"evidence", 3⟩ 2 (.tuple [G, .nat k, Y, W, .nat d])))
++    (hG : Numbers G (n + 1) g) (hW : Numbers W n w) (hd : 0 < d) (hs : SolvesRows n m a s fun j => (w j : Rat) / d)
++    (hat : (sum n fun j => (g j : Rat) * ((w j : Rat) / d)) = g n) (hY : Numbers Y m y) (hw : Written Y m s) (hk : 0 < k)
++    (hc : ∀ j, j < n → (sum m fun i => (y i : Rat) * a i j) = k * g j) (hr : (sum m fun i => (y i : Rat) * a i n) ≤ k * g n) :
++    program.value 12 [x] = some largest := by
++  obtain ⟨A, R, rfl, hA, hR, ha⟩ := hx
++  obtain ⟨ys, rfl, hyl, hy⟩ := hY
++  obtain ⟨gs, rfl, hgl, hg⟩ := hG
++  have e (j : Nat) (hj : j < n + 1) : ((int (Value.tuple gs)⟦j⟧ * (k : Int) : Int) : Rat) = k * g j := by
++    rw [(hg j hj).2, Rat.intCast_mul, Rat.intCast_natCast, Rat.mul_comm]
++  have := refutes_accepted hA ha (a_goal (G := .tuple gs) (K := .nat k)) (fun j hj => ⟨(hg j hj).1, k, rfl⟩) ⟨ys, rfl, hyl, hy⟩ hw (f := 1 + k) (by omega)
++    (fun j hj => by rw [hc j hj]; exact (e j (by omega)).symm) (by
++      show _ < (((int (Value.tuple gs)⟦n⟧ * (k : Int) : Int)) : Rat) ∨ _ = (((int (Value.tuple gs)⟦n⟧ * (k : Int) : Int)) : Rat) ∧ _
++      rw [e n (by omega)]
++      by_cases h : (sum m fun i => (y i : Rat) * a i n) < k * g n
++      · exact .inl h
++      · exact .inr ⟨by grind, .inl (by omega)⟩)
++  obtain ⟨_, h, rfl⟩ := (main_is (S := (· = largest)) not_none fun _ => not_truth).2
++    ⟨_, A, R, _, rfl, by omega, asks_wide hA ha, .inr (.inr ⟨gs, .nat k, ys, W, .nat d, rfl, by rw [hgl]; rfl, by omega, point_accepted hA ha hW hd hs,
++      row_yes.2 ⟨d, rfl, (rowOk_iff (s := .eq) hd ⟨gs, rfl, hgl, hg⟩ ⟨_, rfl⟩ hW).2 hat⟩, this, rfl⟩)⟩
++  exact h
++
++/-! ## There always is some -/
++
++theorem whole_point (n : Nat) (z : Nat → Rat) : ∃ (w : Nat → Int) (d : Nat), 0 < d ∧ ∀ j, j < n → (w j : Rat) / d = z j := by
++  obtain ⟨d, hd, w, h⟩ := whole_numbers n z
++  refine ⟨w, d, hd, fun j hj => ?_⟩
++  have h0 : (d : Rat) ≠ 0 := by have := nat_pos hd; grind
++  have : (w j : Rat) / d * d = w j := Rat.div_mul_cancel h0
++  rw [h j hj] at this ⊢
++  have h2 : (d : Rat) * ((d : Rat) * z j / d - z j) = 0 := by grind
++  rcases Rat.mul_eq_zero.1 h2 with h2 | h2 <;> grind
++theorem solves_congr {z z' : Nat → Rat} (h : ∀ j, j < n → z j = z' j) (hz : SolvesRows n m a s z) : SolvesRows n m a s z' := fun i hi => by
++  have e : (sum n fun j => (a i j : Rat) * z' j) = sum n fun j => (a i j : Rat) * z j := sum_congr fun j hj => by rw [h j hj]
++  show (s i).says _ _
++  rw [e]; exact hz i hi
++
++/-- Whole multipliers: a refutation, all times the same number. -/
++theorem whole_refutation {n m : Nat} {a : Nat → Nat → Rat} {s b y} (h : Refutes m n a s b y) :
++    ∃ z : Nat → Int, Refutes m n a s b fun i => (z i : Rat) := by
++  obtain ⟨d, hd, z, hz⟩ := whole_numbers m y
++  have hd := nat_pos hd
++  have e (f : Nat → Rat) : sum m (fun i => (z i : Rat) * f i) = d * sum m fun i => y i * f i := by
++    rw [← sum_mul]; exact sum_congr fun i hi => by rw [hz i hi]; grind
++  refine ⟨z, fun i hi hs => by rw [hz i hi]; exact Rat.mul_nonneg (Rat.le_of_lt hd) (h.sign i hi hs), fun j hj => by rw [e, h.columns j hj]; grind, ?_⟩
++  rw [e]
++  rcases h.right with h | ⟨h, i, hi, hs, hp⟩
++  · exact .inl (by have := Rat.mul_lt_mul_of_pos_left h hd; grind)
++  · exact .inr ⟨by rw [h]; grind, i, hi, hs, by rw [hz i hi]; exact Rat.mul_pos hd hp⟩
++theorem written_of {y : Nat → Int} (h : ∀ i, i < m → s i ≠ .eq → (0 : Rat) ≤ y i) : Written (nums m y) m s := fun i hi hs => by
++  have : 0 ≤ y i := by exact_mod_cast h i hi hs
++  exact ⟨(y i).natAbs, by rw [nums_get hi, num, ite_eq_right (by omega)]⟩
++
++/-- For every question there is an input that asks it, with evidence that gets a yes: the first or the second. -/
++theorem one_is_accepted {e : Value} (hx : Asks x n m a s e) : ∃ x' e', Asks x' n m a s e' ∧
++    (program.value 12 [x'] = some solution ∨ program.value 12 [x'] = some noSolution) := by
++  obtain ⟨A, R, rfl, hA, hR, h⟩ := hx
++  have ask (e' : Value) : Asks (.tuple [.nat n, .tuple A, .tuple R, e']) n m a s e' := ⟨A, R, rfl, hA, hR, h⟩
++  rcases one_of_two m n (fun i j => (a i j : Rat)) s fun i => (a i n : Rat) with ⟨z, hz⟩ | ⟨y, hy⟩
++  · obtain ⟨w, d, hd, hw⟩ := whole_point n z
++    exact ⟨_, _, ask (.case ⟨"evidence", 3⟩ 0 (.tuple [nums n w, .nat d])), .inl (accepts_solution (ask _) (nums_is n w) hd
++      (solves_congr (fun j hj => (hw j hj).symm) hz))⟩
++  · obtain ⟨y, hy⟩ := whole_refutation hy
++    exact ⟨_, _, ask (.case ⟨"evidence", 3⟩ 1 (nums m y)), .inr (accepts_noSolution (ask _) (nums_is m y) (written_of hy.sign) hy)⟩
++
++/-- And if a goal has a largest value over the solutions, which one of them reaches, there is evidence for that too. -/
++theorem largest_accepted {e : Value} {g : Nat → Int} {z : Nat → Rat} (hx : Asks x n m a s e) (hz : SolvesRows n m a s z)
++    (hat : (sum n fun j => (g j : Rat) * z j) = g n) (hbest : ∀ z, SolvesRows n m a s z → (sum n fun j => (g j : Rat) * z j) ≤ g n) :
++    ∃ x' K Y W D, Asks x' n m a s (.case ⟨"evidence", 3⟩ 2 (.tuple [nums (n + 1) g, K, Y, W, D])) ∧ program.value 12 [x'] = some largest := by
++  obtain ⟨A, R, rfl, hA, hR, h⟩ := hx
++  -- one row more: something is better
++  let a' (i j : Nat) : Rat := if i < m then a i j else -(g j : Rat)
++  let s' (i : Nat) : Sign := if i < m then s i else .lt
++  have neg (z : Nat → Rat) : (sum n fun j => -(g j : Rat) * z j) = -1 * sum n fun j => (g j : Rat) * z j := by
++    rw [← sum_mul]; exact sum_congr fun _ _ => by grind
++  rcases one_of_two (m + 1) n a' s' (fun i => a' i n) with ⟨u, hu⟩ | ⟨y, hy⟩
++  · exfalso
++    have h1 := hbest u fun i hi => by have := hu i (by omega); simpa only [a', s', hi, ite_true] using this
++    have h2 := hu m (by omega)
++    simp only [a', s', Nat.lt_irrefl, ite_false, Sign.says, neg] at h2
++    grind
++  · obtain ⟨y, hy⟩ := whole_refutation hy
++    have old (j : Nat) : (sum m fun i => (y i : Rat) * a' i j) = sum m fun i => (y i : Rat) * a i j := sum_congr fun i hi => by simp only [a', hi, ite_true]
++    have last (j : Nat) : (y m : Rat) * a' m j = -(y m * g j) := by simp only [a', Nat.lt_irrefl, ite_false]; grind
++    have hc (j : Nat) (hj : j < n) : (sum m fun i => (y i : Rat) * a i j) = y m * g j := by
++      have := hy.columns j hj; rw [sum, old, last] at this; grind
++    have hr := hy.right
++    rw [sum, old, last] at hr
++    have sign (i : Nat) (hi : i < m) (hs : s i ≠ .eq) : (0 : Rat) ≤ y i := hy.sign i (by omega) (by simpa only [s', hi, ite_true] using hs)
++    have hm : (0 : Rat) ≤ y m := hy.sign m (by omega) (by simp [s'])
++    -- the multiplier of the new row is above 0, for the old rows alone have the solution z
++    have hpos : (0 : Rat) < y m := by
++      refine Rat.not_le.1 fun hn => ?_
++      have h0 : (y m : Rat) = 0 := by grind
++      refine (Refutes.none (n := n) (a := fun i j => (a i j : Rat)) (s := s) (b := fun i => (a i n : Rat)) (y := fun i => (y i : Rat)) (m := m)
++        ⟨sign, fun j hj => by rw [hc j hj, h0]; grind, ?_⟩) ⟨z, hz⟩
++      rw [h0] at hr
++      rcases hr with hr | ⟨hr, i, hi, hs, hp⟩
++      · exact .inl (by grind)
++      · refine .inr ⟨by grind, i, ?_, ?_, hp⟩
++        · refine Nat.lt_of_le_of_ne (by omega) fun h => ?_; subst h; grind
++        · have : i < m := Nat.lt_of_le_of_ne (by omega) fun h => by subst h; grind
++          simpa only [s', this, ite_true] using hs
++    obtain ⟨w, d, hd, hw⟩ := whole_point n z
++    have hk : ((y m).toNat : Rat) = y m := by
++      have : 0 < y m := by exact_mod_cast hpos
++      have : (((y m).toNat : Int) : Rat) = ((y m : Int) : Rat) := by rw [Int.toNat_of_nonneg (by omega)]
++      rwa [Rat.intCast_natCast] at this
++    have ask : Asks (.tuple [.nat n, .tuple A, .tuple R, .case ⟨"evidence", 3⟩ 2 (.tuple [nums (n + 1) g, .nat (y m).toNat, nums m y, nums n w, .nat d])]) n m a s _ :=
++      ⟨A, R, rfl, hA, hR, h⟩
++    have hk' : 0 < (y m).toNat := by have : 0 < y m := by exact_mod_cast hpos
++                                     omega
++    refine ⟨_, _, _, _, _, ask, accepts_largest ask (nums_is _ g) (nums_is n w) hd (solves_congr (fun j hj => (hw j hj).symm) hz)
++      (by rw [← hat]; exact sum_congr fun j hj => by rw [hw j hj]) (nums_is m y) (written_of sign) hk' (fun j hj => by rw [hc j hj, hk]) ?_⟩
++    rw [hk]; rcases hr with hr | ⟨hr, _⟩ <;> grind
++
++/-! ## What the edition lets in -/
++
++theorem admitted : program.admitted = true := by decide +kernel
++theorem screened : program.screened = true := by decide +kernel
++/-- Edition 4 lets every input in whose cases the program knows, with right evidence or wrong. -/
++theorem enters (x : Value) : program.enters none x = x.ok program := by
++  simp [Program.enters, admitted, screened, Program.scheduleOk]
++end LoomE4.Inequalities
+diff --git a/reference/lean/E4-shelf/Shelf4/Inequalities/Math.lean b/reference/lean/E4-shelf/Shelf4/Inequalities/Math.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..aafeb4c426fe811e6994c9979336ccbbb1b2bc0d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Inequalities/Math.lean
+@@ -0,0 +1,327 @@
++/-
++Linear inequalities, without programs: what evidence is, why it is enough, and that there always is some.
++
++A system has m rows and n unknowns; row i says a i 0 · x 0 + … + a i (n-1) · x (n-1) ≤ b i, or the same with < or =. All numbers are fractions.
++-/
++namespace LoomE4.Inequalities
++
++/-- The three signs a row can have. -/
++inductive Sign where
++  | le | lt | eq
++  deriving DecidableEq
++
++/-- What the sign says of its two sides. -/
++def Sign.says : Sign → Rat → Rat → Prop
++  | .le, u, v => u ≤ v
++  | .lt, u, v => u < v
++  | .eq, u, v => u = v
++
++/-- f 0 + … + f (n-1) -/
++def sum (n : Nat) (f : Nat → Rat) : Rat := match n with
++  | 0 => 0
++  | n + 1 => sum n f + f n
++
++/-- x solves all m rows. -/
++def Solves (m n : Nat) (a : Nat → Nat → Rat) (s : Nat → Sign) (b : Nat → Rat) (x : Nat → Rat) : Prop :=
++  ∀ i, i < m → (s i).says (sum n fun j => a i j * x j) (b i)
++
++/-! ## Sums -/
++
++theorem sum_congr {n f g} (h : ∀ j, j < n → f j = g j) : sum n f = sum n g := by
++  induction n with
++  | zero => rfl
++  | succ n ih => rw [sum, sum, ih fun j hj => h j (by omega), h n (by omega)]
++theorem sum_add {n f g} : sum n (fun j => f j + g j) = sum n f + sum n g := by
++  induction n with
++  | zero => simp only [sum]; grind
++  | succ n ih => simp only [sum, ih]; grind
++theorem sum_mul {n f} {c : Rat} : sum n (fun j => c * f j) = c * sum n f := by
++  induction n with
++  | zero => simp only [sum]; grind
++  | succ n ih => simp only [sum, ih]; grind
++theorem sum_zero {n f} (h : ∀ j, j < n → f j = 0) : sum n f = 0 := by
++  induction n with
++  | zero => rfl
++  | succ n ih => rw [sum, ih fun j hj => h j (by omega), h n (by omega)]; grind
++theorem sum_swap {m n} {f : Nat → Nat → Rat} : sum m (fun i => sum n fun j => f i j) = sum n fun j => sum m fun i => f i j := by
++  induction m with
++  | zero => simp only [sum]; exact (sum_zero fun _ _ => rfl).symm
++  | succ m ih => simp only [sum, ih, sum_add]
++theorem sum_one {m k} (h : k < m) {f : Nat → Rat} {c : Rat} : sum m (fun i => (if i = k then c else 0) * f i) = c * f k := by
++  induction m with
++  | zero => omega
++  | succ m ih =>
++    rw [sum]
++    by_cases hk : k = m
++    · subst hk; rw [sum_zero fun j hj => by rw [ite_eq_right (by omega)]; grind]; simp; grind
++    · rw [ih (by omega), ite_eq_right (by omega)]; grind
++
++/-- Rows that hold, each y times, added up: they still hold, and with < if a row with < has a y above 0. -/
++theorem sum_rows {m : Nat} {s : Nat → Sign} {l r y : Nat → Rat} (h : ∀ i, i < m → (s i).says (l i) (r i)) (hy : ∀ i, i < m → s i ≠ .eq → 0 ≤ y i) :
++    sum m (fun i => y i * l i) ≤ sum m (fun i => y i * r i) ∧
++    ((∃ i, i < m ∧ s i = .lt ∧ 0 < y i) → sum m (fun i => y i * l i) < sum m (fun i => y i * r i)) := by
++  induction m with
++  | zero => exact ⟨by simp only [sum]; grind, fun ⟨_, h, _⟩ => by omega⟩
++  | succ m ih =>
++    have ⟨i1, i2⟩ := ih (fun i hi => h i (by omega)) fun i hi => hy i (by omega)
++    have hm := h m (by omega)
++    have hz := hy m (by omega)
++    have one : y m * l m ≤ y m * r m := by
++      cases hs : s m <;> rw [hs] at hm hz <;> simp only [Sign.says] at hm
++      · exact Rat.mul_le_mul_of_nonneg_left hm (hz (by simp))
++      · exact Rat.mul_le_mul_of_nonneg_left (Rat.le_of_lt hm) (hz (by simp))
++      · rw [hm]; exact Rat.le_refl
++    simp only [sum]
++    refine ⟨by grind, fun ⟨i, hi, hs, hp⟩ => ?_⟩
++    by_cases him : i = m
++    · subst him; rw [hs] at hm; have := Rat.mul_lt_mul_of_pos_left hm hp; grind
++    · have := i2 ⟨i, by omega, hs, hp⟩; grind
++
++/-- What the sum of the rows, each y times, says of a solution x, if its columns come to c. -/
++theorem combined {m n : Nat} {a : Nat → Nat → Rat} {s : Nat → Sign} {b x y c : Nat → Rat} (hx : Solves m n a s b x)
++    (hy : ∀ i, i < m → s i ≠ .eq → 0 ≤ y i) (hc : ∀ j, j < n → sum m (fun i => y i * a i j) = c j) :
++    (sum n fun j => c j * x j) ≤ sum m (fun i => y i * b i) ∧
++    ((∃ i, i < m ∧ s i = .lt ∧ 0 < y i) → (sum n fun j => c j * x j) < sum m fun i => y i * b i) := by
++  have e : (sum n fun j => c j * x j) = sum m fun i => y i * sum n fun j => a i j * x j := by
++    rw [sum_congr fun i _ => (sum_mul (c := y i) (f := fun j => a i j * x j)).symm, sum_swap]
++    refine sum_congr fun j hj => ?_
++    rw [← hc j hj, Rat.mul_comm, ← sum_mul]
++    exact sum_congr fun i _ => by grind
++  rw [e]; exact sum_rows hx hy
++
++/-- Evidence that there is no solution: added up, each y times, the rows say 0 ≤ a number below 0, or 0 < 0. -/
++structure Refutes (m n : Nat) (a : Nat → Nat → Rat) (s : Nat → Sign) (b y : Nat → Rat) : Prop where
++  sign : ∀ i, i < m → s i ≠ .eq → 0 ≤ y i
++  columns : ∀ j, j < n → sum m (fun i => y i * a i j) = 0
++  right : sum m (fun i => y i * b i) < 0 ∨ sum m (fun i => y i * b i) = 0 ∧ ∃ i, i < m ∧ s i = .lt ∧ 0 < y i
++
++theorem Refutes.none {m n a s b y} (h : Refutes m n a s b y) : ¬ ∃ x, Solves m n a s b x := by
++  rintro ⟨x, hx⟩
++  have ⟨h1, h2⟩ := combined (c := fun _ => 0) hx h.sign h.columns
++  rw [sum_zero fun _ _ => by grind] at h1 h2
++  rcases h.right with h | ⟨h, h'⟩
++  · grind
++  · have := h2 h'; grind
++
++/-! ## There always is evidence: Fourier's elimination -/
++
++section
++variable (m n : Nat) (a : Nat → Nat → Rat) (s : Nat → Sign) (b : Nat → Rat)
++/-- A row c · x ≤ v, or < if `strict`, that is a sum of the given ones. -/
++structure Sums (c : Nat → Rat) (strict : Bool) (v : Rat) : Prop where
++  by_ : ∃ y : Nat → Rat, (∀ i, i < m → s i ≠ .eq → 0 ≤ y i) ∧ (∀ j, j < n → sum m (fun i => y i * a i j) = c j) ∧ sum m (fun i => y i * b i) = v ∧
++    (strict = true → ∃ i, i < m ∧ s i = .lt ∧ 0 < y i)
++end
++
++/-- A row of the elimination. -/
++structure Line where
++  c : Nat → Rat
++  strict : Bool
++  v : Rat
++/-- The line holds for the first k numbers of x. -/
++def Line.holds (l : Line) (k : Nat) (x : Nat → Rat) : Prop := if l.strict then (sum k fun j => l.c j * x j) < l.v else (sum k fun j => l.c j * x j) ≤ l.v
++def Line.join (p q : Line) (u w : Rat) : Line := ⟨fun j => u * p.c j + w * q.c j, p.strict || q.strict, u * p.v + w * q.v⟩
++
++theorem Sums.join {m n a s b} {p q : Line} {u w : Rat} (hu : 0 < u) (hw : 0 < w) (hp : Sums m n a s b p.c p.strict p.v) (hq : Sums m n a s b q.c q.strict q.v) :
++    Sums m n a s b (p.join q u w).c (p.join q u w).strict (p.join q u w).v := by
++  obtain ⟨y, h1, h2, h3, h4⟩ := hp
++  obtain ⟨z, g1, g2, g3, g4⟩ := hq
++  have e (f : Nat → Rat) : sum m (fun i => (u * y i + w * z i) * f i) = u * sum m (fun i => y i * f i) + w * sum m (fun i => z i * f i) := by
++    rw [← sum_mul, ← sum_mul, ← sum_add]; exact sum_congr fun _ _ => by grind
++  have pos {c d : Rat} (hc : 0 < c) (hd : 0 ≤ d) : 0 ≤ c * d := Rat.mul_nonneg (Rat.le_of_lt hc) hd
++  refine ⟨fun i => u * y i + w * z i, fun i hi hs => ?_, fun j hj => by rw [e, h2 j hj, g2 j hj]; rfl, by rw [e, h3, g3]; rfl, fun h => ?_⟩
++  · have := pos hu (h1 i hi hs); have := pos hw (g1 i hi hs); grind
++  · simp only [Line.join, Bool.or_eq_true] at h
++    rcases h with h | h
++    · obtain ⟨i, hi, hs, hy⟩ := h4 h
++      have := Rat.mul_pos hu hy; have := pos hw (g1 i hi (by simp [hs])); exact ⟨i, hi, hs, by grind⟩
++    · obtain ⟨i, hi, hs, hy⟩ := g4 h
++      have := Rat.mul_pos hw hy; have := pos hu (h1 i hi (by simp [hs])); exact ⟨i, hi, hs, by grind⟩
++
++/-- A bound with its strictness: t is below it, or above it. -/
++def below (t : Rat) (u : Bool × Rat) : Prop := if u.1 then t < u.2 else t ≤ u.2
++def above (t : Rat) (l : Bool × Rat) : Prop := if l.1 then l.2 < t else l.2 ≤ t
++def apart (l u : Bool × Rat) : Prop := if l.1 || u.1 then l.2 < u.2 else l.2 ≤ u.2
++
++/-- The lowest of several upper bounds: a number just below it is below all. -/
++theorem lowest (U : List (Bool × Rat)) : U = [] ∨ ∃ u, u ∈ U ∧ ∀ t, below t u → ∀ v, v ∈ U → below t v := by
++  induction U with
++  | nil => exact .inl rfl
++  | cons u U ih =>
++    refine .inr ?_
++    rcases ih with rfl | ⟨w, hw, h⟩
++    · exact ⟨u, by simp, fun t ht v hv => by simp at hv; exact hv ▸ ht⟩
++    · by_cases hu : u.2 < w.2 ∨ u.2 = w.2 ∧ u.1 = true
++      · refine ⟨u, by simp, fun t ht v hv => ?_⟩
++        rcases List.mem_cons.1 hv with rfl | hv
++        · exact ht
++        · refine h t ?_ v hv; revert ht; unfold below; grind
++      · refine ⟨w, by simp [hw], fun t ht v hv => ?_⟩
++        rcases List.mem_cons.1 hv with rfl | hv
++        · revert ht; unfold below; grind
++        · exact h t ht v hv
++theorem highest (L : List (Bool × Rat)) : L = [] ∨ ∃ l, l ∈ L ∧ ∀ t, above t l → ∀ v, v ∈ L → above t v := by
++  rcases lowest (L.map fun l => (l.1, -l.2)) with h | ⟨u, hu, h⟩
++  · exact .inl (by simpa using h)
++  · obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hu
++    refine .inr ⟨l, hl, fun t ht v hv => ?_⟩
++    have := h (-t) (by revert ht; unfold above below; grind) _ (List.mem_map.2 ⟨v, hv, rfl⟩)
++    revert this; unfold above below; grind
++
++/-- There is a number between lower and upper bounds that are apart, two by two. -/
++theorem between {L U : List (Bool × Rat)} (h : ∀ l, l ∈ L → ∀ u, u ∈ U → apart l u) : ∃ t, (∀ l, l ∈ L → above t l) ∧ ∀ u, u ∈ U → below t u := by
++  rcases highest L with rfl | ⟨l, hl, hL⟩ <;> rcases lowest U with rfl | ⟨u, hu, hU⟩
++  · exact ⟨0, by simp, by simp⟩
++  · exact ⟨u.2 - 1, by simp, hU _ (by unfold below; grind)⟩
++  · exact ⟨l.2 + 1, hL _ (by unfold above; grind), by simp⟩
++  · have := h l hl u hu
++    refine ⟨(l.2 + u.2) / 2, hL _ ?_, hU _ ?_⟩ <;> revert this <;> unfold apart <;> first | unfold above | unfold below
++    all_goals grind
++
++theorem eliminate {m n a s b} (k : Nat) (hk : k ≤ n) (L : List Line) (hs : ∀ l, l ∈ L → Sums m n a s b l.c l.strict l.v ∧ ∀ j, k ≤ j → j < n → l.c j = 0) :
++    (∃ x, ∀ l, l ∈ L → l.holds k x) ∨ ∃ y, Refutes m n a s b y := by
++  induction k generalizing L with
++  | zero =>
++    by_cases h : ∀ l, l ∈ L → l.holds 0 fun _ => 0
++    · exact .inl ⟨_, h⟩
++    · simp only [Classical.not_forall] at h
++      obtain ⟨l, hl, h⟩ := h
++      obtain ⟨⟨y, h1, h2, h3, h4⟩, h0⟩ := hs l hl
++      refine .inr ⟨y, h1, fun j hj => by rw [h2 j hj, h0 j (by omega) hj], ?_⟩
++      rw [h3]
++      simp only [Line.holds, sum] at h
++      split at h
++      · by_cases hv : l.v < 0
++        · exact .inl hv
++        · exact .inr ⟨by grind, h4 (by assumption)⟩
++      · exact .inl (by grind)
++  | succ k ih =>
++    let Z := L.filter fun l => l.c k = 0
++    let P := L.filter fun l => 0 < l.c k
++    let N := L.filter fun l => l.c k < 0
++    have mP {l} : l ∈ P ↔ l ∈ L ∧ 0 < l.c k := by simp [P]
++    have mN {l} : l ∈ N ↔ l ∈ L ∧ l.c k < 0 := by simp [N]
++    have mZ {l} : l ∈ Z ↔ l ∈ L ∧ l.c k = 0 := by simp [Z]
++    have side : ∀ l, l ∈ Z ++ (P.flatMap fun p => N.map fun q => p.join q (-q.c k) (p.c k)) → Sums m n a s b l.c l.strict l.v ∧ ∀ j, k ≤ j → j < n → l.c j = 0 := by
++      intro l hl
++      rcases List.mem_append.1 hl with hl | hl
++      · have ⟨hl, h0⟩ := mZ.1 hl
++        exact ⟨(hs l hl).1, fun j hj hn => if h : j = k then h ▸ h0 else (hs l hl).2 j (by omega) hn⟩
++      · obtain ⟨p, hp, hl⟩ := List.mem_flatMap.1 hl
++        obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hl
++        have ⟨hp, hp'⟩ := mP.1 hp; have ⟨hq, hq'⟩ := mN.1 hq
++        refine ⟨.join (by grind) hp' (hs p hp).1 (hs q hq).1, fun j hj hn => ?_⟩
++        simp only [Line.join]
++        by_cases h : j = k
++        · subst h; grind
++        · rw [(hs p hp).2 j (by omega) hn, (hs q hq).2 j (by omega) hn]; grind
++    rcases ih (by omega) _ side with ⟨x, hx⟩ | h
++    · refine .inl ?_
++      let rest (l : Line) := l.v - sum k fun j => l.c j * x j
++      obtain ⟨t, hl, hu⟩ := between (L := N.map fun q => (q.strict, rest q / q.c k)) (U := P.map fun p => (p.strict, rest p / p.c k)) (by
++        intro l hl u hu
++        obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hl
++        obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hu
++        have h := hx (p.join q (-q.c k) (p.c k)) (List.mem_append.2 (.inr (List.mem_flatMap.2 ⟨p, hp, List.mem_map.2 ⟨q, hq, rfl⟩⟩)))
++        have hp := (mP.1 hp).2; have hq := (mN.1 hq).2
++        have e : (sum k fun j => (p.join q (-q.c k) (p.c k)).c j * x j) = -q.c k * sum k (fun j => p.c j * x j) + p.c k * sum k fun j => q.c j * x j := by
++          rw [← sum_mul, ← sum_mul, ← sum_add]; exact sum_congr fun _ _ => by simp only [Line.join]; grind
++        have cross : (rest q / q.c k < rest p / p.c k ↔ -q.c k * (sum k fun j => p.c j * x j) + p.c k * (sum k fun j => q.c j * x j) < -q.c k * p.v + p.c k * q.v) ∧
++            (rest q / q.c k ≤ rest p / p.c k ↔ -q.c k * (sum k fun j => p.c j * x j) + p.c k * (sum k fun j => q.c j * x j) ≤ -q.c k * p.v + p.c k * q.v) := by
++          have h1 : rest q / q.c k * q.c k = rest q := Rat.div_mul_cancel (by grind)
++          have h2 : rest p / p.c k * p.c k = rest p := Rat.div_mul_cancel (by grind)
++          generalize rest q / q.c k = X at *; generalize rest p / p.c k = Y at *
++          have hpos : 0 < -q.c k * p.c k := Rat.mul_pos (by grind) hp
++          have e1 : -q.c k * p.v + p.c k * q.v - (-q.c k * (sum k fun j => p.c j * x j) + p.c k * sum k fun j => q.c j * x j) = (-q.c k * p.c k) * (Y - X) := by
++            simp only [rest] at h1 h2; grind
++          constructor <;> constructor <;> intro h'
++          · have := Rat.mul_pos hpos (show 0 < Y - X by grind); grind
++          · refine Rat.not_le.1 fun hn => ?_; have := Rat.mul_nonneg (Rat.le_of_lt hpos) (show 0 ≤ X - Y by grind); grind
++          · have := Rat.mul_nonneg (Rat.le_of_lt hpos) (show 0 ≤ Y - X by grind); grind
++          · refine Rat.not_lt.1 fun hn => ?_; have := Rat.mul_pos hpos (show 0 < X - Y by grind); grind
++        simp only [Line.holds, e] at h
++        simp only [apart]; simp only [Line.join] at h; rw [Bool.or_comm]
++        cases hh : p.strict || q.strict <;> simp only [hh, Bool.false_eq_true, ite_false, ite_true] at h ⊢
++        · exact cross.2.2 h
++        · exact cross.1.2 h)
++      refine ⟨fun j => if j = k then t else x j, fun l hm => ?_⟩
++      have e : (sum (k + 1) fun j => l.c j * if j = k then t else x j) = (sum k fun j => l.c j * x j) + l.c k * t := by
++        rw [sum, ite_eq_left rfl]; congr 1; exact sum_congr fun j hj => by rw [ite_eq_right (by omega)]
++      rw [Line.holds, e]
++      have hr : l.c k ≠ 0 → rest l / l.c k * l.c k = rest l := Rat.div_mul_cancel
++      rcases (show l.c k < 0 ∨ l.c k = 0 ∨ 0 < l.c k by grind) with hc | hc | hc
++      · have := hl _ (List.mem_map.2 ⟨l, mN.2 ⟨hm, hc⟩, rfl⟩)
++        have hr := hr (by grind)
++        simp only [above] at this
++        generalize rest l / l.c k = X at *
++        simp only [rest] at hr
++        split at this
++        · rw [ite_eq_left (by assumption)]; have := Rat.mul_pos (show 0 < -l.c k by grind) (show 0 < t - X by grind); grind
++        · rw [ite_eq_right (by assumption)]; have := Rat.mul_nonneg (show 0 ≤ -l.c k by grind) (show 0 ≤ t - X by grind); grind
++      · have := hx l (List.mem_append.2 (.inl (mZ.2 ⟨hm, hc⟩)))
++        simp only [Line.holds] at this
++        split at this
++        · rw [ite_eq_left (by assumption)]; grind
++        · rw [ite_eq_right (by assumption)]; grind
++      · have := hu _ (List.mem_map.2 ⟨l, mP.2 ⟨hm, hc⟩, rfl⟩)
++        have hr := hr (by grind)
++        simp only [below] at this
++        generalize rest l / l.c k = X at *
++        simp only [rest] at hr
++        split at this
++        · rw [ite_eq_left (by assumption)]; have := Rat.mul_pos hc (show 0 < X - t by grind); grind
++        · rw [ite_eq_right (by assumption)]; have := Rat.mul_nonneg (Rat.le_of_lt hc) (show 0 ≤ X - t by grind); grind
++    · exact .inr h
++
++/-- Every system has a solution or a refutation (T. S. Motzkin's theorem of the alternative; with ≤ alone, J. Farkas' lemma). -/
++theorem one_of_two (m n : Nat) (a : Nat → Nat → Rat) (s : Nat → Sign) (b : Nat → Rat) : (∃ x, Solves m n a s b x) ∨ ∃ y, Refutes m n a s b y := by
++  let row (i : Nat) : List Line := match s i with
++    | .le => [⟨a i, false, b i⟩]
++    | .lt => [⟨a i, true, b i⟩]
++    | .eq => [⟨a i, false, b i⟩, ⟨fun j => -1 * a i j, false, -1 * b i⟩]
++  have side : ∀ l, l ∈ (List.range m).flatMap row → Sums m n a s b l.c l.strict l.v ∧ ∀ j, n ≤ j → j < n → l.c j = 0 := by
++    intro l hl
++    obtain ⟨i, hi, hl⟩ := List.mem_flatMap.1 hl
++    have hi := List.mem_range.1 hi
++    refine ⟨?_, fun j h h' => by omega⟩
++    have unit (c : Rat) (hc : s i ≠ .eq → 0 ≤ c) (strict : Bool) (h : strict = true → s i = .lt ∧ 0 < c) :
++        Sums m n a s b (fun j => c * a i j) strict (c * b i) :=
++      ⟨fun r => if r = i then c else 0, fun r _ hs => by show 0 ≤ if r = i then c else 0; split <;> simp_all, fun j _ => sum_one hi, sum_one hi,
++        fun hh => ⟨i, hi, (h hh).1, by simp [(h hh).2]⟩⟩
++    have e : (fun j => 1 * a i j) = a i := funext fun _ => by grind
++    simp only [row] at hl
++    cases hs : s i <;> simp only [hs, List.mem_cons, List.not_mem_nil, or_false] at hl
++    · subst hl; simpa only [e, Rat.one_mul] using unit 1 (fun _ => by decide) false (by simp)
++    · subst hl; simpa only [e, Rat.one_mul] using unit 1 (fun _ => by decide) true (fun _ => ⟨hs, by decide⟩)
++    · rcases hl with rfl | rfl
++      · simpa only [e, Rat.one_mul] using unit 1 (fun _ => by decide) false (by simp)
++      · exact unit (-1) (fun h => absurd hs h) false (by simp)
++  rcases eliminate n (Nat.le_refl n) _ side with ⟨x, hx⟩ | h
++  · refine .inl ⟨x, fun i hi => ?_⟩
++    have hx : ∀ l, l ∈ row i → l.holds n x := fun l hl => hx l (List.mem_flatMap.2 ⟨i, List.mem_range.2 hi, hl⟩)
++    simp only [row] at hx
++    cases hs : s i <;> simp only [hs] at hx
++    · have := hx _ (List.mem_cons_self ..); simpa [Line.holds, Sign.says] using this
++    · have := hx _ (List.mem_cons_self ..); simpa [Line.holds, Sign.says] using this
++    · have h1 := hx _ (List.mem_cons_self ..)
++      have h2 := hx _ (List.mem_cons_of_mem _ (List.mem_cons_self ..))
++      have e : (sum n fun j => -1 * a i j * x j) = -1 * sum n fun j => a i j * x j := by rw [← sum_mul]; exact sum_congr fun _ _ => by grind
++      simp only [Line.holds, e] at h1 h2
++      simp only [Sign.says]; simp at h1 h2; grind
++  · exact .inr h
++
++/-- Fractions become whole numbers, all by the same number above 0. -/
++theorem whole_numbers (m : Nat) (y : Nat → Rat) : ∃ d : Nat, 0 < d ∧ ∃ z : Nat → Int, ∀ i, i < m → (z i : Rat) = d * y i := by
++  induction m with
++  | zero => exact ⟨1, by omega, fun _ => 0, fun _ h => by omega⟩
++  | succ m ih =>
++    obtain ⟨d, hd, z, h⟩ := ih
++    refine ⟨d * (y m).den, Nat.mul_pos hd (y m).den_pos, fun i => if i = m then d * (y m).num else z i * (y m).den, fun i hi => ?_⟩
++    have hm : ((y m).den : Rat) * y m = (y m).num := by
++      have h0 : ((y m).den : Rat) ≠ 0 := by simpa using (y m).den_nz
++      have h1 : ((y m).num : Rat) / ((y m).den : Rat) = y m := by rw [← Rat.mkRat_eq_div]; exact Rat.mkRat_self _
++      rw [Rat.mul_comm, ← Rat.div_mul_cancel (a := ((y m).num : Rat)) h0, h1]
++    by_cases him : i = m
++    · subst him; simp only [ite_true, Rat.intCast_mul, Rat.natCast_mul, Rat.intCast_natCast]; grind
++    · simp only [ite_eq_right him, Rat.intCast_mul, Rat.natCast_mul, Rat.intCast_natCast]; rw [h i (by omega)]; grind
++end LoomE4.Inequalities
+diff --git a/reference/lean/E4-shelf/Shelf4/Inequalities/Program.lean b/reference/lean/E4-shelf/Shelf4/Inequalities/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e772a12b00b896debc3eafbbb7850783a713b0b9
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Inequalities/Program.lean
+@@ -0,0 +1,34 @@
++import Shelf4.Meaning
++/-
++The program of `data/24-linear-inequalities.json`, written by a script. The audit compares the two whole.
++-/
++namespace LoomE4.Inequalities
++set_option maxRecDepth 20000
++def minusBody : Expr := (.caseOf ⟨"minus", "s0"⟩ (.loc ⟨"minus", "s1"⟩ 0) ⟨"signed", 2⟩ [(0, (.tup ⟨"minus", "s2"⟩ [(.lit ⟨"minus", "s3"⟩ (.nat 0)), (.prim ⟨"minus", "s4"⟩ .mul (.loc ⟨"minus", "s5"⟩ 0) (.loc ⟨"minus", "s6"⟩ 2))])), (1, (.tup ⟨"minus", "s7"⟩ [(.prim ⟨"minus", "s8"⟩ .mul (.loc ⟨"minus", "s9"⟩ 0) (.loc ⟨"minus", "s10"⟩ 2)), (.lit ⟨"minus", "s11"⟩ (.nat 0))]))] none)
++def minusDef : Def := ⟨"minus", 2, .plain minusBody⟩
++def alongBody : Expr := (.caseOf ⟨"along", "s0"⟩ (.prim ⟨"along", "s1"⟩ .compare (.loc ⟨"along", "s2"⟩ 2) (.lit ⟨"along", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"along", "s4"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.tup ⟨"along", "s5"⟩ [(.loc ⟨"along", "s6"⟩ 4), (.loc ⟨"along", "s7"⟩ 5)])), (2, (.letIn ⟨"along", "s8"⟩ (.prim ⟨"along", "s9"⟩ .sub (.loc ⟨"along", "s10"⟩ 3) (.lit ⟨"along", "s11"⟩ (.nat 1))) (.caseOf ⟨"along", "s12"⟩ (.get ⟨"along", "s13"⟩ (.loc ⟨"along", "s14"⟩ 2) (.loc ⟨"along", "s15"⟩ 0)) ⟨"signed", 2⟩ [(0, (.caseOf ⟨"along", "s16"⟩ (.get ⟨"along", "s17"⟩ (.loc ⟨"along", "s18"⟩ 4) (.loc ⟨"along", "s19"⟩ 1)) ⟨"signed", 2⟩ [(0, (.call ⟨"along", "s20"⟩ 1 [(.loc ⟨"along", "s21"⟩ 4), (.loc ⟨"along", "s22"⟩ 5), (.loc ⟨"along", "s23"⟩ 2), (.prim ⟨"along", "s24"⟩ .add (.loc ⟨"along", "s25"⟩ 7) (.prim ⟨"along", "s26"⟩ .mul (.loc ⟨"along", "s27"⟩ 1) (.loc ⟨"along", "s28"⟩ 0))), (.loc ⟨"along", "s29"⟩ 8)])), (1, (.call ⟨"along", "s30"⟩ 1 [(.loc ⟨"along", "s31"⟩ 4), (.loc ⟨"along", "s32"⟩ 5), (.loc ⟨"along", "s33"⟩ 2), (.loc ⟨"along", "s34"⟩ 7), (.prim ⟨"along", "s35"⟩ .add (.loc ⟨"along", "s36"⟩ 8) (.prim ⟨"along", "s37"⟩ .mul (.loc ⟨"along", "s38"⟩ 1) (.loc ⟨"along", "s39"⟩ 0)))]))] none)), (1, (.caseOf ⟨"along", "s40"⟩ (.get ⟨"along", "s41"⟩ (.loc ⟨"along", "s42"⟩ 4) (.loc ⟨"along", "s43"⟩ 1)) ⟨"signed", 2⟩ [(0, (.call ⟨"along", "s44"⟩ 1 [(.loc ⟨"along", "s45"⟩ 4), (.loc ⟨"along", "s46"⟩ 5), (.loc ⟨"along", "s47"⟩ 2), (.loc ⟨"along", "s48"⟩ 7), (.prim ⟨"along", "s49"⟩ .add (.loc ⟨"along", "s50"⟩ 8) (.prim ⟨"along", "s51"⟩ .mul (.loc ⟨"along", "s52"⟩ 1) (.loc ⟨"along", "s53"⟩ 0)))])), (1, (.call ⟨"along", "s54"⟩ 1 [(.loc ⟨"along", "s55"⟩ 4), (.loc ⟨"along", "s56"⟩ 5), (.loc ⟨"along", "s57"⟩ 2), (.prim ⟨"along", "s58"⟩ .add (.loc ⟨"along", "s59"⟩ 7) (.prim ⟨"along", "s60"⟩ .mul (.loc ⟨"along", "s61"⟩ 1) (.loc ⟨"along", "s62"⟩ 0))), (.loc ⟨"along", "s63"⟩ 8)]))] none))] none)))] none)
++def alongDef : Def := ⟨"along", 5, .plain alongBody⟩
++def downBody : Expr := (.caseOf ⟨"down", "s0"⟩ (.prim ⟨"down", "s1"⟩ .compare (.loc ⟨"down", "s2"⟩ 3) (.lit ⟨"down", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"down", "s4"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.tup ⟨"down", "s5"⟩ [(.loc ⟨"down", "s6"⟩ 5), (.loc ⟨"down", "s7"⟩ 6)])), (2, (.letIn ⟨"down", "s8"⟩ (.prim ⟨"down", "s9"⟩ .sub (.loc ⟨"down", "s10"⟩ 4) (.lit ⟨"down", "s11"⟩ (.nat 1))) (.caseOf ⟨"down", "s12"⟩ (.get ⟨"down", "s13"⟩ (.get ⟨"down", "s14"⟩ (.loc ⟨"down", "s15"⟩ 2) (.loc ⟨"down", "s16"⟩ 0)) (.loc ⟨"down", "s17"⟩ 4)) ⟨"signed", 2⟩ [(0, (.caseOf ⟨"down", "s18"⟩ (.get ⟨"down", "s19"⟩ (.loc ⟨"down", "s20"⟩ 4) (.loc ⟨"down", "s21"⟩ 1)) ⟨"signed", 2⟩ [(0, (.call ⟨"down", "s22"⟩ 2 [(.loc ⟨"down", "s23"⟩ 4), (.loc ⟨"down", "s24"⟩ 5), (.loc ⟨"down", "s25"⟩ 6), (.loc ⟨"down", "s26"⟩ 2), (.prim ⟨"down", "s27"⟩ .add (.loc ⟨"down", "s28"⟩ 8) (.prim ⟨"down", "s29"⟩ .mul (.loc ⟨"down", "s30"⟩ 1) (.loc ⟨"down", "s31"⟩ 0))), (.loc ⟨"down", "s32"⟩ 9)])), (1, (.call ⟨"down", "s33"⟩ 2 [(.loc ⟨"down", "s34"⟩ 4), (.loc ⟨"down", "s35"⟩ 5), (.loc ⟨"down", "s36"⟩ 6), (.loc ⟨"down", "s37"⟩ 2), (.loc ⟨"down", "s38"⟩ 8), (.prim ⟨"down", "s39"⟩ .add (.loc ⟨"down", "s40"⟩ 9) (.prim ⟨"down", "s41"⟩ .mul (.loc ⟨"down", "s42"⟩ 1) (.loc ⟨"down", "s43"⟩ 0)))]))] none)), (1, (.caseOf ⟨"down", "s44"⟩ (.get ⟨"down", "s45"⟩ (.loc ⟨"down", "s46"⟩ 4) (.loc ⟨"down", "s47"⟩ 1)) ⟨"signed", 2⟩ [(0, (.call ⟨"down", "s48"⟩ 2 [(.loc ⟨"down", "s49"⟩ 4), (.loc ⟨"down", "s50"⟩ 5), (.loc ⟨"down", "s51"⟩ 6), (.loc ⟨"down", "s52"⟩ 2), (.loc ⟨"down", "s53"⟩ 8), (.prim ⟨"down", "s54"⟩ .add (.loc ⟨"down", "s55"⟩ 9) (.prim ⟨"down", "s56"⟩ .mul (.loc ⟨"down", "s57"⟩ 1) (.loc ⟨"down", "s58"⟩ 0)))])), (1, (.call ⟨"down", "s59"⟩ 2 [(.loc ⟨"down", "s60"⟩ 4), (.loc ⟨"down", "s61"⟩ 5), (.loc ⟨"down", "s62"⟩ 6), (.loc ⟨"down", "s63"⟩ 2), (.prim ⟨"down", "s64"⟩ .add (.loc ⟨"down", "s65"⟩ 8) (.prim ⟨"down", "s66"⟩ .mul (.loc ⟨"down", "s67"⟩ 1) (.loc ⟨"down", "s68"⟩ 0))), (.loc ⟨"down", "s69"⟩ 9)]))] none))] none)))] none)
++def downDef : Def := ⟨"down", 6, .plain downBody⟩
++def fitsBody : Expr := (.caseOf ⟨"fits", "s0"⟩ (.loc ⟨"fits", "s1"⟩ 0) ⟨"relation", 3⟩ [(0, (.caseOf ⟨"fits", "s2"⟩ (.prim ⟨"fits", "s3"⟩ .compare (.loc ⟨"fits", "s4"⟩ 2) (.loc ⟨"fits", "s5"⟩ 3)) ⟨"order", 3⟩ [(0, (.lit ⟨"fits", "s6"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (1, (.lit ⟨"fits", "s7"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (2, (.lit ⟨"fits", "s8"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)), (1, (.caseOf ⟨"fits", "s9"⟩ (.prim ⟨"fits", "s10"⟩ .compare (.loc ⟨"fits", "s11"⟩ 2) (.loc ⟨"fits", "s12"⟩ 3)) ⟨"order", 3⟩ [(0, (.lit ⟨"fits", "s13"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (1, (.lit ⟨"fits", "s14"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (2, (.lit ⟨"fits", "s15"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)), (2, (.caseOf ⟨"fits", "s16"⟩ (.prim ⟨"fits", "s17"⟩ .compare (.loc ⟨"fits", "s18"⟩ 2) (.loc ⟨"fits", "s19"⟩ 3)) ⟨"order", 3⟩ [(0, (.lit ⟨"fits", "s20"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"fits", "s21"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (2, (.lit ⟨"fits", "s22"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none))] none)
++def fitsDef : Def := ⟨"fits", 3, .plain fitsBody⟩
++def rowBody : Expr := (.letIn ⟨"row", "s0"⟩ (.call ⟨"row", "s1"⟩ 0 [(.get ⟨"row", "s2"⟩ (.loc ⟨"row", "s3"⟩ 0) (.loc ⟨"row", "s4"⟩ 3)), (.loc ⟨"row", "s5"⟩ 4)]) (.letIn ⟨"row", "s6"⟩ (.call ⟨"row", "s7"⟩ 1 [(.loc ⟨"row", "s8"⟩ 1), (.loc ⟨"row", "s9"⟩ 3), (.loc ⟨"row", "s10"⟩ 4), (.get ⟨"row", "s11"⟩ (.loc ⟨"row", "s12"⟩ 0) (.lit ⟨"row", "s13"⟩ (.nat 0))), (.get ⟨"row", "s14"⟩ (.loc ⟨"row", "s15"⟩ 0) (.lit ⟨"row", "s16"⟩ (.nat 1)))]) (.call ⟨"row", "s17"⟩ 3 [(.loc ⟨"row", "s18"⟩ 3), (.get ⟨"row", "s19"⟩ (.loc ⟨"row", "s20"⟩ 0) (.lit ⟨"row", "s21"⟩ (.nat 0))), (.get ⟨"row", "s22"⟩ (.loc ⟨"row", "s23"⟩ 0) (.lit ⟨"row", "s24"⟩ (.nat 1)))])))
++def rowDef : Def := ⟨"row", 5, .plain rowBody⟩
++def holdsBody : Expr := (.caseOf ⟨"holds", "s0"⟩ (.prim ⟨"holds", "s1"⟩ .compare (.loc ⟨"holds", "s2"⟩ 5) (.lit ⟨"holds", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"holds", "s4"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"holds", "s5"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (2, (.letIn ⟨"holds", "s6"⟩ (.prim ⟨"holds", "s7"⟩ .sub (.loc ⟨"holds", "s8"⟩ 6) (.lit ⟨"holds", "s9"⟩ (.nat 1))) (.caseOf ⟨"holds", "s10"⟩ (.call ⟨"holds", "s11"⟩ 4 [(.get ⟨"holds", "s12"⟩ (.loc ⟨"holds", "s13"⟩ 2) (.loc ⟨"holds", "s14"⟩ 0)), (.get ⟨"holds", "s15"⟩ (.loc ⟨"holds", "s16"⟩ 3) (.loc ⟨"holds", "s17"⟩ 0)), (.loc ⟨"holds", "s18"⟩ 4), (.loc ⟨"holds", "s19"⟩ 5), (.loc ⟨"holds", "s20"⟩ 6)]) ⟨"truth", 2⟩ [(0, (.lit ⟨"holds", "s21"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.call ⟨"holds", "s22"⟩ 5 [(.loc ⟨"holds", "s23"⟩ 3), (.loc ⟨"holds", "s24"⟩ 4), (.loc ⟨"holds", "s25"⟩ 5), (.loc ⟨"holds", "s26"⟩ 6), (.loc ⟨"holds", "s27"⟩ 7), (.loc ⟨"holds", "s28"⟩ 1)]))] none)))] none)
++def holdsDef : Def := ⟨"holds", 6, .plain holdsBody⟩
++def signsBody : Expr := (.caseOf ⟨"signs", "s0"⟩ (.prim ⟨"signs", "s1"⟩ .compare (.loc ⟨"signs", "s2"⟩ 2) (.lit ⟨"signs", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"signs", "s4"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.loc ⟨"signs", "s5"⟩ 4)), (2, (.letIn ⟨"signs", "s6"⟩ (.prim ⟨"signs", "s7"⟩ .sub (.loc ⟨"signs", "s8"⟩ 3) (.lit ⟨"signs", "s9"⟩ (.nat 1))) (.letIn ⟨"signs", "s10"⟩ (.get ⟨"signs", "s11"⟩ (.loc ⟨"signs", "s12"⟩ 3) (.loc ⟨"signs", "s13"⟩ 0)) (.caseOf ⟨"signs", "s14"⟩ (.get ⟨"signs", "s15"⟩ (.loc ⟨"signs", "s16"⟩ 3) (.loc ⟨"signs", "s17"⟩ 1)) ⟨"relation", 3⟩ [(0, (.caseOf ⟨"signs", "s18"⟩ (.loc ⟨"signs", "s19"⟩ 1) ⟨"signed", 2⟩ [(0, (.call ⟨"signs", "s20"⟩ 6 [(.loc ⟨"signs", "s21"⟩ 5), (.loc ⟨"signs", "s22"⟩ 6), (.loc ⟨"signs", "s23"⟩ 3), (.loc ⟨"signs", "s24"⟩ 8)])), (1, (.lit ⟨"signs", "s25"⟩ (.nat 0)))] none)), (1, (.caseOf ⟨"signs", "s26"⟩ (.loc ⟨"signs", "s27"⟩ 1) ⟨"signed", 2⟩ [(0, (.call ⟨"signs", "s28"⟩ 6 [(.loc ⟨"signs", "s29"⟩ 5), (.loc ⟨"signs", "s30"⟩ 6), (.loc ⟨"signs", "s31"⟩ 3), (.prim ⟨"signs", "s32"⟩ .add (.loc ⟨"signs", "s33"⟩ 8) (.loc ⟨"signs", "s34"⟩ 0))])), (1, (.lit ⟨"signs", "s35"⟩ (.nat 0)))] none)), (2, (.call ⟨"signs", "s36"⟩ 6 [(.loc ⟨"signs", "s37"⟩ 4), (.loc ⟨"signs", "s38"⟩ 5), (.loc ⟨"signs", "s39"⟩ 2), (.loc ⟨"signs", "s40"⟩ 7)]))] none))))] none)
++def signsDef : Def := ⟨"signs", 4, .plain signsBody⟩
++def startBody : Expr := (.caseOf ⟨"start", "s0"⟩ (.loc ⟨"start", "s1"⟩ 0) ⟨"option", 2⟩ [(0, (.tup ⟨"start", "s2"⟩ [(.lit ⟨"start", "s3"⟩ (.nat 0)), (.lit ⟨"start", "s4"⟩ (.nat 0))])), (1, (.call ⟨"start", "s5"⟩ 0 [(.get ⟨"start", "s6"⟩ (.get ⟨"start", "s7"⟩ (.loc ⟨"start", "s8"⟩ 0) (.lit ⟨"start", "s9"⟩ (.nat 0))) (.loc ⟨"start", "s10"⟩ 2)), (.get ⟨"start", "s11"⟩ (.loc ⟨"start", "s12"⟩ 0) (.lit ⟨"start", "s13"⟩ (.nat 1)))]))] none)
++def startDef : Def := ⟨"start", 2, .plain startBody⟩
++def cancelBody : Expr := (.caseOf ⟨"cancel", "s0"⟩ (.prim ⟨"cancel", "s1"⟩ .compare (.loc ⟨"cancel", "s2"⟩ 4) (.lit ⟨"cancel", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"cancel", "s4"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"cancel", "s5"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (2, (.letIn ⟨"cancel", "s6"⟩ (.prim ⟨"cancel", "s7"⟩ .sub (.loc ⟨"cancel", "s8"⟩ 5) (.lit ⟨"cancel", "s9"⟩ (.nat 1))) (.letIn ⟨"cancel", "s10"⟩ (.call ⟨"cancel", "s11"⟩ 7 [(.loc ⟨"cancel", "s12"⟩ 4), (.loc ⟨"cancel", "s13"⟩ 0)]) (.letIn ⟨"cancel", "s14"⟩ (.call ⟨"cancel", "s15"⟩ 2 [(.loc ⟨"cancel", "s16"⟩ 3), (.loc ⟨"cancel", "s17"⟩ 4), (.loc ⟨"cancel", "s18"⟩ 1), (.loc ⟨"cancel", "s19"⟩ 6), (.get ⟨"cancel", "s20"⟩ (.loc ⟨"cancel", "s21"⟩ 0) (.lit ⟨"cancel", "s22"⟩ (.nat 0))), (.get ⟨"cancel", "s23"⟩ (.loc ⟨"cancel", "s24"⟩ 0) (.lit ⟨"cancel", "s25"⟩ (.nat 1)))]) (.caseOf ⟨"cancel", "s26"⟩ (.prim ⟨"cancel", "s27"⟩ .compare (.get ⟨"cancel", "s28"⟩ (.loc ⟨"cancel", "s29"⟩ 0) (.lit ⟨"cancel", "s30"⟩ (.nat 0))) (.get ⟨"cancel", "s31"⟩ (.loc ⟨"cancel", "s32"⟩ 0) (.lit ⟨"cancel", "s33"⟩ (.nat 1)))) ⟨"order", 3⟩ [(0, (.lit ⟨"cancel", "s34"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.call ⟨"cancel", "s35"⟩ 8 [(.loc ⟨"cancel", "s36"⟩ 5), (.loc ⟨"cancel", "s37"⟩ 6), (.loc ⟨"cancel", "s38"⟩ 7), (.loc ⟨"cancel", "s39"⟩ 8), (.loc ⟨"cancel", "s40"⟩ 3)])), (2, (.lit ⟨"cancel", "s41"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)))))] none)
++def cancelDef : Def := ⟨"cancel", 5, .plain cancelBody⟩
++def refutesBody : Expr := (.letIn ⟨"refutes", "s0"⟩ (.call ⟨"refutes", "s1"⟩ 6 [(.loc ⟨"refutes", "s2"⟩ 1), (.loc ⟨"refutes", "s3"⟩ 2), (.loc ⟨"refutes", "s4"⟩ 4), (.loc ⟨"refutes", "s5"⟩ 6)]) (.caseOf ⟨"refutes", "s6"⟩ (.prim ⟨"refutes", "s7"⟩ .compare (.loc ⟨"refutes", "s8"⟩ 0) (.lit ⟨"refutes", "s9"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"refutes", "s10"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"refutes", "s11"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (2, (.letIn ⟨"refutes", "s12"⟩ (.call ⟨"refutes", "s13"⟩ 7 [(.loc ⟨"refutes", "s14"⟩ 7), (.loc ⟨"refutes", "s15"⟩ 5)]) (.letIn ⟨"refutes", "s16"⟩ (.call ⟨"refutes", "s17"⟩ 2 [(.loc ⟨"refutes", "s18"⟩ 3), (.loc ⟨"refutes", "s19"⟩ 5), (.loc ⟨"refutes", "s20"⟩ 6), (.loc ⟨"refutes", "s21"⟩ 7), (.get ⟨"refutes", "s22"⟩ (.loc ⟨"refutes", "s23"⟩ 0) (.lit ⟨"refutes", "s24"⟩ (.nat 0))), (.get ⟨"refutes", "s25"⟩ (.loc ⟨"refutes", "s26"⟩ 0) (.lit ⟨"refutes", "s27"⟩ (.nat 1)))]) (.caseOf ⟨"refutes", "s28"⟩ (.prim ⟨"refutes", "s29"⟩ .compare (.get ⟨"refutes", "s30"⟩ (.loc ⟨"refutes", "s31"⟩ 0) (.lit ⟨"refutes", "s32"⟩ (.nat 0))) (.get ⟨"refutes", "s33"⟩ (.loc ⟨"refutes", "s34"⟩ 0) (.lit ⟨"refutes", "s35"⟩ (.nat 1)))) ⟨"order", 3⟩ [(0, (.call ⟨"refutes", "s36"⟩ 8 [(.loc ⟨"refutes", "s37"⟩ 5), (.loc ⟨"refutes", "s38"⟩ 7), (.loc ⟨"refutes", "s39"⟩ 10), (.loc ⟨"refutes", "s40"⟩ 9), (.loc ⟨"refutes", "s41"⟩ 8)])), (1, (.caseOf ⟨"refutes", "s42"⟩ (.prim ⟨"refutes", "s43"⟩ .compare (.loc ⟨"refutes", "s44"⟩ 4) (.lit ⟨"refutes", "s45"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"refutes", "s46"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"refutes", "s47"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (2, (.call ⟨"refutes", "s48"⟩ 8 [(.loc ⟨"refutes", "s49"⟩ 6), (.loc ⟨"refutes", "s50"⟩ 8), (.loc ⟨"refutes", "s51"⟩ 11), (.loc ⟨"refutes", "s52"⟩ 10), (.loc ⟨"refutes", "s53"⟩ 9)]))] none)), (2, (.lit ⟨"refutes", "s54"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none))))] none))
++def refutesDef : Def := ⟨"refutes", 7, .plain refutesBody⟩
++def wideBody : Expr := (.caseOf ⟨"wide", "s0"⟩ (.prim ⟨"wide", "s1"⟩ .compare (.loc ⟨"wide", "s2"⟩ 2) (.lit ⟨"wide", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"wide", "s4"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"wide", "s5"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (2, (.letIn ⟨"wide", "s6"⟩ (.prim ⟨"wide", "s7"⟩ .sub (.loc ⟨"wide", "s8"⟩ 3) (.lit ⟨"wide", "s9"⟩ (.nat 1))) (.caseOf ⟨"wide", "s10"⟩ (.prim ⟨"wide", "s11"⟩ .compare (.len ⟨"wide", "s12"⟩ (.get ⟨"wide", "s13"⟩ (.loc ⟨"wide", "s14"⟩ 2) (.loc ⟨"wide", "s15"⟩ 0))) (.loc ⟨"wide", "s16"⟩ 3)) ⟨"order", 3⟩ [(0, (.lit ⟨"wide", "s17"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.call ⟨"wide", "s18"⟩ 10 [(.loc ⟨"wide", "s19"⟩ 3), (.loc ⟨"wide", "s20"⟩ 4), (.loc ⟨"wide", "s21"⟩ 1)])), (2, (.lit ⟨"wide", "s22"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)))] none)
++def wideDef : Def := ⟨"wide", 3, .plain wideBody⟩
++def pointBody : Expr := (.caseOf ⟨"point", "s0"⟩ (.prim ⟨"point", "s1"⟩ .compare (.len ⟨"point", "s2"⟩ (.loc ⟨"point", "s3"⟩ 4)) (.loc ⟨"point", "s4"⟩ 2)) ⟨"order", 3⟩ [(0, (.lit ⟨"point", "s5"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"point", "s6"⟩ (.prim ⟨"point", "s7"⟩ .compare (.loc ⟨"point", "s8"⟩ 6) (.lit ⟨"point", "s9"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"point", "s10"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"point", "s11"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (2, (.call ⟨"point", "s12"⟩ 5 [(.loc ⟨"point", "s13"⟩ 2), (.loc ⟨"point", "s14"⟩ 3), (.loc ⟨"point", "s15"⟩ 6), (.loc ⟨"point", "s16"⟩ 4), (.loc ⟨"point", "s17"⟩ 7), (.loc ⟨"point", "s18"⟩ 5)]))] none)), (2, (.lit ⟨"point", "s19"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)
++def pointDef : Def := ⟨"point", 6, .plain pointBody⟩
++def mainBody : Expr := (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.len ⟨"main", "s2"⟩ (.loc ⟨"main", "s3"⟩ 0)) (.lit ⟨"main", "s4"⟩ (.nat 4))) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s5"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.letIn ⟨"main", "s6"⟩ (.get ⟨"main", "s7"⟩ (.loc ⟨"main", "s8"⟩ 1) (.lit ⟨"main", "s9"⟩ (.nat 0))) (.letIn ⟨"main", "s10"⟩ (.get ⟨"main", "s11"⟩ (.loc ⟨"main", "s12"⟩ 2) (.lit ⟨"main", "s13"⟩ (.nat 1))) (.letIn ⟨"main", "s14"⟩ (.get ⟨"main", "s15"⟩ (.loc ⟨"main", "s16"⟩ 3) (.lit ⟨"main", "s17"⟩ (.nat 2))) (.letIn ⟨"main", "s18"⟩ (.get ⟨"main", "s19"⟩ (.loc ⟨"main", "s20"⟩ 4) (.lit ⟨"main", "s21"⟩ (.nat 3))) (.letIn ⟨"main", "s22"⟩ (.len ⟨"main", "s23"⟩ (.loc ⟨"main", "s24"⟩ 2)) (.caseOf ⟨"main", "s25"⟩ (.prim ⟨"main", "s26"⟩ .compare (.len ⟨"main", "s27"⟩ (.loc ⟨"main", "s28"⟩ 2)) (.loc ⟨"main", "s29"⟩ 0)) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s30"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"main", "s31"⟩ (.call ⟨"main", "s32"⟩ 10 [(.loc ⟨"main", "s33"⟩ 4), (.prim ⟨"main", "s34"⟩ .add (.loc ⟨"main", "s35"⟩ 5) (.lit ⟨"main", "s36"⟩ (.nat 1))), (.loc ⟨"main", "s37"⟩ 1)]) ⟨"truth", 2⟩ [(0, (.lit ⟨"main", "s38"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"main", "s39"⟩ (.loc ⟨"main", "s40"⟩ 3) ⟨"evidence", 3⟩ [(0, (.caseOf ⟨"main", "s41"⟩ (.prim ⟨"main", "s42"⟩ .compare (.len ⟨"main", "s43"⟩ (.loc ⟨"main", "s44"⟩ 0)) (.lit ⟨"main", "s45"⟩ (.nat 2))) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s46"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"main", "s47"⟩ (.call ⟨"main", "s48"⟩ 11 [(.loc ⟨"main", "s49"⟩ 7), (.loc ⟨"main", "s50"⟩ 6), (.loc ⟨"main", "s51"⟩ 8), (.loc ⟨"main", "s52"⟩ 4), (.get ⟨"main", "s53"⟩ (.loc ⟨"main", "s54"⟩ 1) (.lit ⟨"main", "s55"⟩ (.nat 0))), (.get ⟨"main", "s56"⟩ (.loc ⟨"main", "s57"⟩ 1) (.lit ⟨"main", "s58"⟩ (.nat 1)))]) ⟨"truth", 2⟩ [(0, (.lit ⟨"main", "s59"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"main", "s60"⟩ (.case ⟨"system", 3⟩ 0 (.tuple []))))] none)), (2, (.lit ⟨"main", "s61"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)), (1, (.caseOf ⟨"main", "s62"⟩ (.prim ⟨"main", "s63"⟩ .compare (.len ⟨"main", "s64"⟩ (.loc ⟨"main", "s65"⟩ 0)) (.loc ⟨"main", "s66"⟩ 3)) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s67"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"main", "s68"⟩ (.call ⟨"main", "s69"⟩ 9 [(.loc ⟨"main", "s70"⟩ 7), (.loc ⟨"main", "s71"⟩ 6), (.loc ⟨"main", "s72"⟩ 1), (.loc ⟨"main", "s73"⟩ 8), (.loc ⟨"main", "s74"⟩ 4), (.lit ⟨"main", "s75"⟩ (.case ⟨"option", 2⟩ 0 (.tuple []))), (.lit ⟨"main", "s76"⟩ (.nat 1))]) ⟨"truth", 2⟩ [(0, (.lit ⟨"main", "s77"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"main", "s78"⟩ (.case ⟨"system", 3⟩ 1 (.tuple []))))] none)), (2, (.lit ⟨"main", "s79"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)), (2, (.caseOf ⟨"main", "s80"⟩ (.prim ⟨"main", "s81"⟩ .compare (.len ⟨"main", "s82"⟩ (.loc ⟨"main", "s83"⟩ 0)) (.lit ⟨"main", "s84"⟩ (.nat 5))) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s85"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.letIn ⟨"main", "s86"⟩ (.get ⟨"main", "s87"⟩ (.loc ⟨"main", "s88"⟩ 1) (.lit ⟨"main", "s89"⟩ (.nat 0))) (.letIn ⟨"main", "s90"⟩ (.get ⟨"main", "s91"⟩ (.loc ⟨"main", "s92"⟩ 2) (.lit ⟨"main", "s93"⟩ (.nat 2))) (.letIn ⟨"main", "s94"⟩ (.get ⟨"main", "s95"⟩ (.loc ⟨"main", "s96"⟩ 3) (.lit ⟨"main", "s97"⟩ (.nat 3))) (.letIn ⟨"main", "s98"⟩ (.get ⟨"main", "s99"⟩ (.loc ⟨"main", "s100"⟩ 4) (.lit ⟨"main", "s101"⟩ (.nat 4))) (.caseOf ⟨"main", "s102"⟩ (.prim ⟨"main", "s103"⟩ .compare (.len ⟨"main", "s104"⟩ (.loc ⟨"main", "s105"⟩ 3)) (.prim ⟨"main", "s106"⟩ .add (.loc ⟨"main", "s107"⟩ 12) (.lit ⟨"main", "s108"⟩ (.nat 1)))) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s109"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"main", "s110"⟩ (.prim ⟨"main", "s111"⟩ .compare (.len ⟨"main", "s112"⟩ (.loc ⟨"main", "s113"⟩ 3)) (.loc ⟨"main", "s114"⟩ 9)) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s115"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"main", "s116"⟩ (.call ⟨"main", "s117"⟩ 11 [(.loc ⟨"main", "s118"⟩ 13), (.loc ⟨"main", "s119"⟩ 12), (.loc ⟨"main", "s120"⟩ 14), (.loc ⟨"main", "s121"⟩ 10), (.loc ⟨"main", "s122"⟩ 3), (.loc ⟨"main", "s123"⟩ 2)]) ⟨"truth", 2⟩ [(0, (.lit ⟨"main", "s124"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"main", "s125"⟩ (.call ⟨"main", "s126"⟩ 4 [(.loc ⟨"main", "s127"⟩ 6), (.lit ⟨"main", "s128"⟩ (.case ⟨"relation", 3⟩ 2 (.tuple []))), (.loc ⟨"main", "s129"⟩ 4), (.loc ⟨"main", "s130"⟩ 15), (.loc ⟨"main", "s131"⟩ 3)]) ⟨"truth", 2⟩ [(0, (.lit ⟨"main", "s132"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.caseOf ⟨"main", "s133"⟩ (.call ⟨"main", "s134"⟩ 9 [(.loc ⟨"main", "s135"⟩ 15), (.loc ⟨"main", "s136"⟩ 14), (.loc ⟨"main", "s137"⟩ 6), (.loc ⟨"main", "s138"⟩ 16), (.loc ⟨"main", "s139"⟩ 12), (.cas ⟨"main", "s140"⟩ ⟨"option", 2⟩ 1 (.tup ⟨"main", "s141"⟩ [(.loc ⟨"main", "s142"⟩ 7), (.get ⟨"main", "s143"⟩ (.loc ⟨"main", "s144"⟩ 9) (.lit ⟨"main", "s145"⟩ (.nat 1)))])), (.prim ⟨"main", "s146"⟩ .add (.lit ⟨"main", "s147"⟩ (.nat 1)) (.get ⟨"main", "s148"⟩ (.loc ⟨"main", "s149"⟩ 9) (.lit ⟨"main", "s150"⟩ (.nat 1))))]) ⟨"truth", 2⟩ [(0, (.lit ⟨"main", "s151"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1, (.lit ⟨"main", "s152"⟩ (.case ⟨"system", 3⟩ 2 (.tuple []))))] none))] none))] none)), (2, (.lit ⟨"main", "s153"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)), (2, (.lit ⟨"main", "s154"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)))))), (2, (.lit ⟨"main", "s155"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none))] none))] none)), (2, (.lit ⟨"main", "s156"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none))))))), (2, (.lit ⟨"main", "s157"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)
++def mainDef : Def := ⟨"main", 1, .plain mainBody⟩
++def program : Program := ⟨[⟨"signed", 2⟩, ⟨"relation", 3⟩, ⟨"evidence", 3⟩, ⟨"system", 3⟩], [minusDef, alongDef, downDef, fitsDef, rowDef, holdsDef, signsDef, startDef, cancelDef, refutesDef, wideDef, pointDef, mainDef], 12⟩
++end LoomE4.Inequalities
+diff --git a/reference/lean/E4-shelf/Shelf4/Inequalities/Proved.lean b/reference/lean/E4-shelf/Shelf4/Inequalities/Proved.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3cc8504c6914f2221cf9cd5362657ec67189c983
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Inequalities/Proved.lean
+@@ -0,0 +1,152 @@
++import Shelf4.Inequalities.Checks
++/-
++What the three yeses of program 24 mean, for every input, and that there always is evidence for one of them.
++-/
++namespace LoomE4.Inequalities
++
++/-- v is a tuple of n numbers with signs, and they stand for w 0, …, w (n-1). -/
++def Numbers (v : Value) (n : Nat) (w : Nat → Int) : Prop := ∃ vs, v = .tuple vs ∧ vs.length = n ∧ ∀ j, j < n → IsNum v⟦j⟧ ∧ int v⟦j⟧ = w j
++
++/-- The input x asks about m rows in n unknowns, row i being a i 0 · x 0 + … + a i (n-1) · x (n-1), then the sign s i, then a i n; `e` is its evidence. -/
++def Asks (x : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (e : Value) : Prop :=
++  ∃ A R, x = .tuple [.nat n, .tuple A, .tuple R, e] ∧ A.length = m ∧ R.length = m ∧
++    ∀ i, i < m → Numbers (Value.tuple A)⟦i⟧ (n + 1) (a i) ∧ SignIs (Value.tuple R)⟦i⟧ (s i)
++
++/-- x solves the m rows of whole numbers. -/
++def SolvesRows (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (x : Nat → Rat) : Prop :=
++  Solves m n (fun i j => (a i j : Rat)) s (fun i => (a i n : Rat)) x
++
++def solution : Value := .case ⟨"system", 3⟩ 0 (.tuple [])
++def noSolution : Value := .case ⟨"system", 3⟩ 1 (.tuple [])
++def largest : Value := .case ⟨"system", 3⟩ 2 (.tuple [])
++
++/-! ## From the program's sums to fractions -/
++
++theorem numbers_int {v n w} (h : Numbers v n w) {j} (hj : j < n) : IsNum v⟦j⟧ ∧ int v⟦j⟧ = w j := by
++  obtain ⟨_, _, _, h⟩ := h; exact h j hj
++theorem numbers_self {vs : List Value} {n : Nat} (hl : vs.length = n) (h : ∀ j, j < n → IsNum (Value.tuple vs)⟦j⟧) :
++    Numbers (.tuple vs) n fun j => int (Value.tuple vs)⟦j⟧ := ⟨vs, rfl, hl, fun j hj => ⟨h j hj, rfl⟩⟩
++theorem isum_congr {n f g} (h : ∀ j, j < n → f j = g j) : isum n f = isum n g := by
++  induction n with
++  | zero => rfl
++  | succ n ih => rw [isum, isum, ih fun j hj => h j (by omega), h n (by omega)]
++
++theorem nat_pos {d : Nat} (h : 0 < d) : (0 : Rat) < d := by exact_mod_cast h
++theorem says_int {s : Sign} {p q : Int} : s.int p q ↔ s.says (p : Rat) (q : Rat) := by
++  cases s <;> simp only [Sign.int, Sign.says] <;> norm_cast
++theorem says_scaled {s : Sign} {u v d : Rat} (hd : 0 < d) : s.says (d * u) (d * v) ↔ s.says u v := by
++  have e (a b : Rat) (h : 0 < b - a) : 0 < d * b - d * a := by have := Rat.mul_pos hd h; grind
++  cases s <;> simp only [Sign.says]
++  · exact ⟨fun h => Rat.not_lt.1 fun h' => by have := e v u (by grind); grind, fun h => Rat.mul_le_mul_of_nonneg_left h (Rat.le_of_lt hd)⟩
++  · exact ⟨fun h => Rat.not_le.1 fun h' => by have := Rat.mul_le_mul_of_nonneg_left h' (Rat.le_of_lt hd); grind, fun h => Rat.mul_lt_mul_of_pos_left h hd⟩
++  · exact ⟨fun h => by have := e u v; have := e v u; grind, fun h => by rw [h]⟩
++
++/-- One row at w over d, in whole numbers and in fractions. -/
++theorem row_says {s : Sign} {n d : Nat} {r w : Nat → Int} (hd : 0 < d) :
++    s.int (isum n fun j => r j * w j) (r n * d) ↔ s.says (sum n fun j => (r j : Rat) * ((w j : Rat) / d)) (r n) := by
++  have h0 : (d : Rat) ≠ 0 := by have := nat_pos hd; grind
++  rw [says_int, isum_rat, ← says_scaled (v := (r n : Rat)) (nat_pos hd), ← sum_mul, Rat.intCast_mul, Rat.intCast_natCast]
++  rw [show (r n : Rat) * (d : Rat) = d * (r n : Rat) from Rat.mul_comm _ _, sum_congr fun j _ => show (((r j * w j : Int)) : Rat) = d * ((r j : Rat) * ((w j : Rat) / d)) by
++    rw [Rat.intCast_mul]; have : (w j : Rat) / d * d = w j := Rat.div_mul_cancel h0
++    grind]
++
++theorem rowOk_iff {r R x : Value} {n d : Nat} {a w : Nat → Int} {s : Sign} (hd : 0 < d) (hr : Numbers r (n + 1) a) (hR : SignIs R s) (hx : Numbers x n w) :
++    RowOk r R x n d ↔ s.says (sum n fun j => (a j : Rat) * ((w j : Rat) / d)) (a n) := by
++  rw [← row_says hd]
++  have e : (isum n fun j => int r⟦j⟧ * int x⟦j⟧) = isum n fun j => a j * w j :=
++    isum_congr fun j hj => by rw [(numbers_int hr (by omega)).2, (numbers_int hx hj).2]
++  rw [RowOk, e, (numbers_int hr (Nat.lt_succ_self n)).2]
++  constructor
++  · rintro ⟨_, _, s', ⟨v, hv⟩, h⟩
++    obtain ⟨v', hv'⟩ := hR
++    rw [hv] at hv'; injection hv' with _ h' _
++    have : s = s' := by cases s <;> cases s' <;> simp [Sign.no] at h' ⊢
++    exact this ▸ h
++  · exact fun h => ⟨(numbers_int hr (by omega)).1, fun j hj => ⟨(numbers_int hr (by omega)).1, (numbers_int hx hj).1⟩, s, hR, h⟩
++
++/-! ## The whole program -/
++
++theorem wide_nat {A W : Value} {i : Nat} (h : Is Yes (program.value 10 [A, W, .nat (i + 1)])) : ∃ w, W = .nat w := by
++  revert h
++  rw [value_plain (e := wideBody) rfl rfl, wideBody]; reads
++  rw [cmp_zero, is_cmp not_yes_none]
++  rintro ⟨_, w, _, rfl, _⟩; exact ⟨w, rfl⟩
++
++def noGoal : Value := .case ⟨"option", 2⟩ 0 (.tuple [])
++def goal (G K : Value) : Value := .case ⟨"option", 2⟩ 1 (.tuple [G, K])
++
++/-- Without rows nothing is refuted, whatever n is. -/
++theorem refutes_no_rows {A R y N : Value} : ¬ Is Yes (program.value 9 [A, R, y, N, .nat 0, noGoal, .nat 1]) := by
++  have e : program.value 7 [noGoal, N] = some (.tuple [.nat 0, .nat 0]) := by rw [value_plain (e := startBody) rfl rfl, startBody]; reads; rfl
++  rw [value_plain (e := refutesBody) rfl rfl, refutesBody]; reads
++  rw [signs_end, Option.bind_some, e]
++  simp only [Option.bind_some, down_end, get_first, get_second, cmp, Nat.lt_irrefl, ite_false, ite_true, is_some, not_yes_no, not_false_eq_true, Nat.one_ne_zero, Nat.not_lt_zero]
++
++/-- What the entry returns, for answers S that are neither none nor `truth.0`. -/
++theorem main_is {S : Value → Prop} (hS : ¬ S .none) (h0 : ∀ v, ¬ S (.case ⟨"truth", 2⟩ 0 v)) {x : Value} : Is S (program.value 12 [x]) ↔
++    ∃ N A R e, x = .tuple [N, .tuple A, .tuple R, e] ∧ R.length = A.length ∧ Is Yes (program.value 10 [.tuple A, (primEvent .add N (.nat 1)).2, .nat A.length]) ∧
++      ((∃ w d, e = .case ⟨"evidence", 3⟩ 0 (.tuple [w, d]) ∧ Is Yes (program.value 11 [.tuple A, .tuple R, N, .nat A.length, w, d]) ∧ S solution) ∨
++       (∃ ys, e = .case ⟨"evidence", 3⟩ 1 (.tuple ys) ∧ ys.length = A.length ∧
++          Is Yes (program.value 9 [.tuple A, .tuple R, .tuple ys, N, .nat A.length, noGoal, .nat 1]) ∧ S noSolution) ∨
++       (∃ gs K ys w d, e = .case ⟨"evidence", 3⟩ 2 (.tuple [.tuple gs, K, .tuple ys, w, d]) ∧ (primEvent .add N (.nat 1)).2 = .nat gs.length ∧ ys.length = A.length ∧
++          Is Yes (program.value 11 [.tuple A, .tuple R, N, .nat A.length, w, d]) ∧ Is Yes (program.value 4 [.tuple gs, .case ⟨"relation", 3⟩ 2 (.tuple []), w, N, d]) ∧
++          Is Yes (program.value 9 [.tuple A, .tuple R, .tuple ys, N, .nat A.length, goal (.tuple gs) K, (primEvent .add (.nat 1) K).2]) ∧ S largest)) := by
++  have five {vs : List Value} (h : vs.length = 5) : ∃ a b c d e, vs = [a, b, c, d, e] := by
++    rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | ⟨f, r⟩⟩⟩⟩⟩⟩ <;> simp at h ⊢
++  have four {vs : List Value} (h : vs.length = 4) : ∃ a b c d, vs = [a, b, c, d] := by
++    rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, r⟩⟩⟩⟩⟩ <;> simp at h ⊢
++  have two {vs : List Value} (h : vs.length = 2) : ∃ a b, vs = [a, b] := by
++    rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, r⟩⟩⟩ <;> simp at h ⊢
++  rw [value_plain (e := mainBody) rfl rfl, mainBody]; reads
++  simp only [is_cmp hS, is_if hS, is_some, h0, and_false, false_or, or_false, is_onCase hS]
++  constructor
++  · rintro ⟨k, _, hx, h4, rfl, _, m, hR, hA, rfl, hw, j, v, he, h⟩
++    cases h4
++    obtain ⟨xs, rfl, hx4⟩ := length_nat.1 hx
++    obtain ⟨N, A, R, e, rfl⟩ := four hx4
++    simp only [get_nat, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some] at *
++    obtain ⟨A, rfl, rfl⟩ := length_nat.1 hA
++    obtain ⟨R, rfl, hRl⟩ := length_nat.1 hR
++    subst he
++    simp only [length_tuple] at hw h
++    refine ⟨N, A, R, _, rfl, hRl, hw, ?_⟩
++    split at h
++    · subst_vars
++      simp only [is_cmp hS, is_if hS, is_some, h0, and_false, false_or, or_false] at h
++      obtain ⟨_, _, hv, h2, rfl, hh, hs⟩ := h; cases h2
++      obtain ⟨vs, rfl, hvl⟩ := length_nat.1 hv
++      obtain ⟨w, d, rfl⟩ := two hvl
++      exact .inl ⟨w, d, rfl, hh, hs⟩
++    · split at h
++      · subst_vars
++        simp only [is_cmp hS, is_if hS, is_some, h0, and_false, false_or, or_false] at h
++        obtain ⟨_, _, hv, h2, rfl, hh, hs⟩ := h; cases h2
++        obtain ⟨ys, rfl, hvl⟩ := length_nat.1 hv
++        exact .inr (.inl ⟨ys, rfl, hvl, hh, hs⟩)
++      · split at h
++        · subst_vars
++          simp only [is_cmp hS, is_if hS, is_some, h0, and_false, false_or, or_false] at h
++          obtain ⟨_, _, hv, h2, rfl, hh⟩ := h; cases h2
++          obtain ⟨vs, rfl, hvl⟩ := length_nat.1 hv
++          obtain ⟨g, K, y, w, d, rfl⟩ := five hvl
++          simp only [get_nat, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some] at hh
++          obtain ⟨l, _, hg, hn, rfl, l', _, hy, hm, rfl, h1, h2, h3, hs⟩ := hh
++          obtain ⟨gs, rfl, rfl⟩ := length_nat.1 hg
++          cases hm
++          obtain ⟨ys, rfl, hyl⟩ := length_nat.1 hy
++          exact .inr (.inr ⟨gs, K, ys, w, d, rfl, hn, hyl, h1, h2, h3, hs⟩)
++        · exact absurd h is_none
++  · rintro ⟨N, A, R, e, rfl, hR, hw, h⟩
++    refine ⟨4, 4, rfl, rfl, rfl, A.length, A.length, by rw [← hR]; rfl, rfl, rfl, hw, ?_⟩
++    rcases h with ⟨w, d, rfl, h, hs⟩ | ⟨ys, rfl, hy, h, hs⟩ | ⟨gs, K, ys, w, d, rfl, hg, hy, h1, h2, h3, hs⟩
++    · refine ⟨0, _, rfl, ?_⟩
++      simp only [is_cmp hS, is_if hS, is_some, h0, and_false, false_or, or_false, ite_true]
++      exact ⟨2, 2, rfl, rfl, rfl, h, hs⟩
++    · refine ⟨1, _, rfl, ?_⟩
++      simp only [is_cmp hS, is_if hS, is_some, h0, and_false, false_or, or_false, ite_true, Nat.zero_ne_one, ite_false]
++      exact ⟨A.length, A.length, by rw [← hy]; rfl, rfl, rfl, h, hs⟩
++    · refine ⟨2, _, rfl, ?_⟩
++      simp only [is_cmp hS, is_if hS, is_some, h0, and_false, false_or, or_false, ite_true, show ¬ 0 = 2 by omega, show ¬ 1 = 2 by omega, ite_false]
++      exact ⟨5, 5, rfl, rfl, rfl, gs.length, gs.length, rfl, hg, rfl, A.length, A.length, by rw [← hy]; rfl, rfl, rfl, h1, h2, h3, hs⟩
++
++end LoomE4.Inequalities
+diff --git a/reference/lean/E4-shelf/Shelf4/Inequalities/Steps.lean b/reference/lean/E4-shelf/Shelf4/Inequalities/Steps.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f3a2d6df9af13eca2788b09fdfdd86afc41d6d9
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Inequalities/Steps.lean
+@@ -0,0 +1,190 @@
++import Shelf4.Loops
++import Shelf4.Inequalities.Program
++import Shelf4.Inequalities.Math
++/-
++What each definition of program 24 returns: two numbers whose difference is a sum, or a yes exactly if something holds.
++A sum of products with signs is kept as two sums p and q of naturals, the products above 0 and those below; it is p − q.
++-/
++namespace LoomE4.Inequalities
++
++/-- A number with a sign, as the program writes it: `signed.0(u)` is u and `signed.1(u)` is −u. -/
++def IsNum (v : Value) : Prop := ∃ j u, j < 2 ∧ v = .case ⟨"signed", 2⟩ j (.nat u)
++/-- The whole number that v stands for; 0 if it stands for none. -/
++def int : Value → Int
++  | .case _ 0 (.nat u) => u
++  | .case _ _ (.nat u) => -u
++  | _ => 0
++/-- The tuple of two naturals p and q with p − q = z. -/
++def Pair2 (z : Int) (w : Value) : Prop := ∃ p q : Nat, w = .tuple [.nat p, .nat q] ∧ (p : Int) - q = z
++/-- Fields 0 and 1 of w are naturals. -/
++def Two (w : Value) : Prop := ∃ p q : Nat, w⟦0⟧ = .nat p ∧ w⟦1⟧ = .nat q
++theorem two_none : ¬ Two .none := by simp [Two, Value.none, option, getEvent]
++theorem two_tuple {x y : Value} : Two (.tuple [x, y]) ↔ ∃ p q, x = .nat p ∧ y = .nat q := by simp [Two, get_nat]
++
++/-- f 0 + … + f (n-1) for whole numbers -/
++def isum (n : Nat) (f : Nat → Int) : Int := match n with
++  | 0 => 0
++  | n + 1 => isum n f + f n
++theorem isum_rat {n : Nat} {f : Nat → Int} : ((isum n f : Int) : Rat) = sum n fun j => (f j : Rat) := by
++  induction n with
++  | zero => rfl
++  | succ n ih => rw [isum, sum, Rat.intCast_add, ih]
++
++theorem add_is {x y : Value} {n} : (primEvent .add x y).2 = .nat n ↔ ∃ a b, x = .nat a ∧ y = .nat b ∧ a + b = n := by
++  cases x <;> cases y <;> simp [primEvent, Value.none, option]
++theorem mul_is {x y : Value} {n} : (primEvent .mul x y).2 = .nat n ↔ ∃ a b, x = .nat a ∧ y = .nat b ∧ a * b = n := by
++  cases x <;> cases y <;> simp [primEvent, Value.none, option]
++theorem mul_nat {x y : Nat} : (primEvent .mul (.nat x) (.nat y)).2 = .nat (x * y) := rfl
++theorem cmp_zero {i : Nat} {a b c : Option Value} : cmp (.nat (i + 1)) (.nat 0) a b c = c := by simp [cmp]
++theorem cmp_00 {a b c : Option Value} : cmp (.nat 0) (.nat 0) a b c = b := by simp [cmp]
++
++/-! ## The sums -/
++
++theorem minus_two {b d : Value} (h : Is Two (program.value 0 [b, d])) : IsNum b ∧ ∃ m, d = .nat m := by
++  revert h
++  rw [value_plain (e := minusBody) rfl rfl, minusBody]; reads
++  rw [is_onCase two_none]
++  rintro ⟨j, v, rfl, h⟩
++  split at h
++  · subst_vars; rw [is_some, two_tuple] at h
++    obtain ⟨_, _, _, h⟩ := h; obtain ⟨a, m, rfl, rfl, _⟩ := mul_is.1 h; exact ⟨⟨0, a, by omega, rfl⟩, m, rfl⟩
++  · split at h
++    · subst_vars; rw [is_some, two_tuple] at h
++      obtain ⟨_, _, h, _⟩ := h; obtain ⟨a, m, rfl, rfl, _⟩ := mul_is.1 h; exact ⟨⟨1, a, by omega, rfl⟩, m, rfl⟩
++    · exact absurd h is_none
++theorem minus_value {b : Value} {m : Nat} (h : IsNum b) : Is (Pair2 (-(int b * m))) (program.value 0 [b, .nat m]) := by
++  obtain ⟨j, u, hj, rfl⟩ := h
++  rw [value_plain (e := minusBody) rfl rfl, minusBody]; reads
++  have : j = 0 ∨ j = 1 := by omega
++  rcases this with rfl | rfl
++  · exact ⟨_, rfl, 0, u * m, rfl, by simp [int]⟩
++  · exact ⟨_, rfl, u * m, 0, rfl, by simp [int, Int.neg_mul]⟩
++
++/-- One product more in a sum. `g` is what goes on with the two sums; `a` and `x` are the factors. -/
++theorem term_two {a x p q : Value} {g : Value → Value → Option Value} {S : Value → Prop} (hS : ¬ S .none)
++    (hg : ∀ p q, Is S (g p q) → ∃ m n, p = .nat m ∧ q = .nat n)
++    (h : Is S (onCase ⟨"signed", 2⟩ a fun u j => if 0 = j then
++        onCase ⟨"signed", 2⟩ x fun v j => if 0 = j then g (primEvent .add p (primEvent .mul u v).2).2 q else if 1 = j then g p (primEvent .add q (primEvent .mul u v).2).2 else none
++      else if 1 = j then
++        onCase ⟨"signed", 2⟩ x fun v j => if 0 = j then g p (primEvent .add q (primEvent .mul u v).2).2 else if 1 = j then g (primEvent .add p (primEvent .mul u v).2).2 q else none
++      else none)) : IsNum a ∧ IsNum x ∧ ∃ m n m' n' : Nat, p = .nat m ∧ q = .nat n ∧ Is S (g (.nat m') (.nat n')) ∧ (m' : Int) - n' = m - n + int a * int x := by
++  rw [is_onCase hS] at h
++  obtain ⟨j, u, rfl, h⟩ := h
++  have left {j k : Nat} (hj : j < 2) (hk : k < 2) {v : Value} (h : Is S (g (primEvent .add p (primEvent .mul u v).2).2 q)) (hjk : j = k) :
++      IsNum (.case ⟨"signed", 2⟩ j u) ∧ IsNum (.case ⟨"signed", 2⟩ k v) ∧ ∃ m n m' n' : Nat, p = .nat m ∧ q = .nat n ∧ Is S (g (.nat m') (.nat n')) ∧
++        (m' : Int) - n' = m - n + int (.case ⟨"signed", 2⟩ j u) * int (.case ⟨"signed", 2⟩ k v) := by
++    obtain ⟨m', n, h1, rfl⟩ := hg _ _ h
++    have h1' := h1
++    obtain ⟨m, _, rfl, h2, rfl⟩ := add_is.1 h1
++    obtain ⟨a, b, rfl, rfl, rfl⟩ := mul_is.1 h2
++    refine ⟨⟨j, a, hj, rfl⟩, ⟨k, b, hk, rfl⟩, m, n, m + a * b, n, rfl, rfl, h1' ▸ h, ?_⟩
++    have : j = 0 ∨ j = 1 := by omega
++    subst hjk; rcases this with rfl | rfl <;> simp [int, Int.neg_mul_neg] <;> omega
++  have right {j k : Nat} (hj : j < 2) (hk : k < 2) {v : Value} (h : Is S (g p (primEvent .add q (primEvent .mul u v).2).2)) (hjk : j ≠ k) :
++      IsNum (.case ⟨"signed", 2⟩ j u) ∧ IsNum (.case ⟨"signed", 2⟩ k v) ∧ ∃ m n m' n' : Nat, p = .nat m ∧ q = .nat n ∧ Is S (g (.nat m') (.nat n')) ∧
++        (m' : Int) - n' = m - n + int (.case ⟨"signed", 2⟩ j u) * int (.case ⟨"signed", 2⟩ k v) := by
++    obtain ⟨m, n', rfl, h1⟩ := hg _ _ h
++    have h1' := h1
++    obtain ⟨n, _, rfl, h2, rfl⟩ := add_is.1 h1
++    obtain ⟨a, b, rfl, rfl, rfl⟩ := mul_is.1 h2
++    refine ⟨⟨j, a, hj, rfl⟩, ⟨k, b, hk, rfl⟩, m, n, m, n + a * b, rfl, rfl, h1' ▸ h, ?_⟩
++    have : j = 0 ∧ k = 1 ∨ j = 1 ∧ k = 0 := by omega
++    rcases this with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [int, Int.neg_mul, Int.mul_neg] <;> omega
++  split at h
++  · subst_vars; rw [is_onCase hS] at h; obtain ⟨k, v, rfl, h⟩ := h
++    split at h
++    · subst_vars; exact left (by omega) (by omega) h rfl
++    · split at h
++      · subst_vars; exact right (by omega) (by omega) h (by omega)
++      · exact absurd h is_none
++  · split at h
++    · subst_vars; rw [is_onCase hS] at h; obtain ⟨k, v, rfl, h⟩ := h
++      split at h
++      · subst_vars; exact right (by omega) (by omega) h (by omega)
++      · split at h
++        · subst_vars; exact left (by omega) (by omega) h rfl
++        · exact absurd h is_none
++    · exact absurd h is_none
++/-- The same forwards. -/
++theorem term_value {a x : Value} (ha : IsNum a) (hx : IsNum x) (p q : Nat) (g : Value → Value → Option Value) :
++    ∃ p' q' : Nat, (p' : Int) - q' = p - q + int a * int x ∧ (onCase ⟨"signed", 2⟩ a fun u j => if 0 = j then
++        onCase ⟨"signed", 2⟩ x fun v j => if 0 = j then g (primEvent .add (.nat p) (primEvent .mul u v).2).2 (.nat q) else if 1 = j then g (.nat p) (primEvent .add (.nat q) (primEvent .mul u v).2).2 else none
++      else if 1 = j then
++        onCase ⟨"signed", 2⟩ x fun v j => if 0 = j then g (.nat p) (primEvent .add (.nat q) (primEvent .mul u v).2).2 else if 1 = j then g (primEvent .add (.nat p) (primEvent .mul u v).2).2 (.nat q) else none
++      else none) = g (.nat p') (.nat q') := by
++  obtain ⟨j, a, hj, rfl⟩ := ha
++  obtain ⟨k, b, hk, rfl⟩ := hx
++  have : j = 0 ∨ j = 1 := by omega
++  have : k = 0 ∨ k = 1 := by omega
++  rcases ‹j = 0 ∨ j = 1› with rfl | rfl <;> rcases ‹k = 0 ∨ k = 1› with rfl | rfl
++  · exact ⟨p + a * b, q, by simp [int]; omega, rfl⟩
++  · exact ⟨p, q + a * b, by simp [int, Int.mul_neg]; omega, rfl⟩
++  · exact ⟨p, q + a * b, by simp [int, Int.neg_mul]; omega, rfl⟩
++  · exact ⟨p + a * b, q, by simp [int, Int.neg_mul_neg]; omega, rfl⟩
++
++theorem along_step {r x p q : Value} {i : Nat} : program.value 1 [r, x, .nat (i + 1), p, q] =
++    onCase ⟨"signed", 2⟩ r⟦i⟧ fun u j => if 0 = j then
++        onCase ⟨"signed", 2⟩ x⟦i⟧ fun v j => if 0 = j then program.value 1 [r, x, .nat i, (primEvent .add p (primEvent .mul u v).2).2, q]
++          else if 1 = j then program.value 1 [r, x, .nat i, p, (primEvent .add q (primEvent .mul u v).2).2] else none
++      else if 1 = j then
++        onCase ⟨"signed", 2⟩ x⟦i⟧ fun v j => if 0 = j then program.value 1 [r, x, .nat i, p, (primEvent .add q (primEvent .mul u v).2).2]
++          else if 1 = j then program.value 1 [r, x, .nat i, (primEvent .add p (primEvent .mul u v).2).2, q] else none
++      else none := by
++  rw [value_plain (e := alongBody) rfl rfl, alongBody]; reads
++  rw [cmp_zero, sub_nat, Nat.add_sub_cancel]
++theorem along_end {r x p q : Value} : program.value 1 [r, x, .nat 0, p, q] = some (.tuple [p, q]) := by
++  rw [value_plain (e := alongBody) rfl rfl, alongBody]; reads; rw [cmp_00]
++theorem along_two {r x : Value} {i : Nat} {p q : Value} (h : Is Two (program.value 1 [r, x, .nat i, p, q])) :
++    (∃ m n, p = .nat m ∧ q = .nat n) ∧ ∀ j, j < i → IsNum r⟦j⟧ ∧ IsNum x⟦j⟧ := by
++  induction i generalizing p q with
++  | zero => rw [along_end, is_some, two_tuple] at h; exact ⟨h, fun _ h => by omega⟩
++  | succ i ih =>
++    rw [along_step] at h
++    obtain ⟨ha, hx, m, n, _, _, rfl, rfl, h, _⟩ := term_two two_none (fun p q h => (ih h).1) h
++    exact ⟨⟨m, n, rfl, rfl⟩, fun j hj => if e : j = i then e ▸ ⟨ha, hx⟩ else (ih h).2 j (by omega)⟩
++theorem along_value {r x : Value} {i : Nat} (h : ∀ j, j < i → IsNum r⟦j⟧ ∧ IsNum x⟦j⟧) (p q : Nat) :
++    Is (Pair2 (p - q + isum i fun j => int r⟦j⟧ * int x⟦j⟧)) (program.value 1 [r, x, .nat i, .nat p, .nat q]) := by
++  induction i generalizing p q with
++  | zero => rw [along_end]; exact ⟨_, rfl, p, q, rfl, by simp [isum]⟩
++  | succ i ih =>
++    have ⟨ha, hx⟩ := h i (by omega)
++    obtain ⟨p', q', e, h'⟩ := term_value ha hx p q fun p q => program.value 1 [r, x, .nat i, p, q]
++    rw [along_step, h', isum]
++    have := ih (fun j hj => h j (by omega)) p' q'
++    rw [e] at this
++    rwa [show (p : Int) - q + (isum i (fun j => int r⟦j⟧ * int x⟦j⟧) + int r⟦i⟧ * int x⟦i⟧) =
++      p - q + int r⟦i⟧ * int x⟦i⟧ + isum i fun j => int r⟦j⟧ * int x⟦j⟧ by omega]
++
++theorem down_step {A y k p q : Value} {i : Nat} : program.value 2 [A, y, k, .nat (i + 1), p, q] =
++    onCase ⟨"signed", 2⟩ (getEvent A⟦i⟧ k).2 fun u j => if 0 = j then
++        onCase ⟨"signed", 2⟩ y⟦i⟧ fun v j => if 0 = j then program.value 2 [A, y, k, .nat i, (primEvent .add p (primEvent .mul u v).2).2, q]
++          else if 1 = j then program.value 2 [A, y, k, .nat i, p, (primEvent .add q (primEvent .mul u v).2).2] else none
++      else if 1 = j then
++        onCase ⟨"signed", 2⟩ y⟦i⟧ fun v j => if 0 = j then program.value 2 [A, y, k, .nat i, p, (primEvent .add q (primEvent .mul u v).2).2]
++          else if 1 = j then program.value 2 [A, y, k, .nat i, (primEvent .add p (primEvent .mul u v).2).2, q] else none
++      else none := by
++  rw [value_plain (e := downBody) rfl rfl, downBody]; reads
++  rw [cmp_zero, sub_nat, Nat.add_sub_cancel]
++theorem down_end {A y k p q : Value} : program.value 2 [A, y, k, .nat 0, p, q] = some (.tuple [p, q]) := by
++  rw [value_plain (e := downBody) rfl rfl, downBody]; reads; rw [cmp_00]
++theorem down_two {A y k : Value} {i : Nat} {p q : Value} (h : Is Two (program.value 2 [A, y, k, .nat i, p, q])) :
++    (∃ m n, p = .nat m ∧ q = .nat n) ∧ ∀ j, j < i → IsNum (getEvent A⟦j⟧ k).2 ∧ IsNum y⟦j⟧ := by
++  induction i generalizing p q with
++  | zero => rw [down_end, is_some, two_tuple] at h; exact ⟨h, fun _ h => by omega⟩
++  | succ i ih =>
++    rw [down_step] at h
++    obtain ⟨ha, hx, m, n, _, _, rfl, rfl, h, _⟩ := term_two two_none (fun p q h => (ih h).1) h
++    exact ⟨⟨m, n, rfl, rfl⟩, fun j hj => if e : j = i then e ▸ ⟨ha, hx⟩ else (ih h).2 j (by omega)⟩
++theorem down_value {A y k : Value} {i : Nat} (h : ∀ j, j < i → IsNum (getEvent A⟦j⟧ k).2 ∧ IsNum y⟦j⟧) (p q : Nat) :
++    Is (Pair2 (p - q + isum i fun j => int (getEvent A⟦j⟧ k).2 * int y⟦j⟧)) (program.value 2 [A, y, k, .nat i, .nat p, .nat q]) := by
++  induction i generalizing p q with
++  | zero => rw [down_end]; exact ⟨_, rfl, p, q, rfl, by simp [isum]⟩
++  | succ i ih =>
++    have ⟨ha, hx⟩ := h i (by omega)
++    obtain ⟨p', q', e, h'⟩ := term_value ha hx p q fun p q => program.value 2 [A, y, k, .nat i, p, q]
++    rw [down_step, h', isum]
++    have := ih (fun j hj => h j (by omega)) p' q'
++    rw [e] at this
++    rwa [show (p : Int) - q + (isum i (fun j => int (getEvent A⟦j⟧ k).2 * int y⟦j⟧) + int (getEvent A⟦i⟧ k).2 * int y⟦i⟧) =
++      p - q + int (getEvent A⟦i⟧ k).2 * int y⟦i⟧ + isum i fun j => int (getEvent A⟦j⟧ k).2 * int y⟦j⟧ by omega]
++end LoomE4.Inequalities
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 57ab004f7a4d322debbe767f65883b8c9459a882..32650b3ea0efb03149c9115c4b37ba0c07fb01bf 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -40,6 +40,8 @@ def named : List Name := [
+   /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
+     `LoomE4.Colours.nevada_least,
+   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
++  /- 24 -/ `LoomE4.Inequalities.inequalitiesRun, `LoomE4.Inequalities.accepts_solution, `LoomE4.Inequalities.accepts_noSolution, `LoomE4.Inequalities.accepts_largest,
++    `LoomE4.Inequalities.one_is_accepted, `LoomE4.Inequalities.largest_accepted, `LoomE4.Inequalities.enters, `LoomE4.Inequalities.one_of_two,
+   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
+     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
+ 
+@@ -696,6 +698,118 @@ example (x : Value) (h : ¬ ∃ n a b, x = circuitsInput n a b ∧ 0 < n ∧ rig
+ example (n : Nat) (a b : List Gate) : LoomE4.Circuits.program.enters none (question n a b) = true := enters n a b
+ end
+ 
++/-! 24. Rows of whole numbers with a sign between the two sides, over the fractions. -/
++section
++open LoomE4.Inequalities
++/-- The value v is the whole number z: `signed.0(u)` is u, `signed.1(u)` is −u. -/
++def stands (v : Value) (z : Int) : Prop := ∃ u : Nat, v = .case ⟨"signed", 2⟩ 0 (.nat u) ∧ z = u ∨ v = .case ⟨"signed", 2⟩ 1 (.nat u) ∧ z = -u
++/-- The value v is a tuple of n such numbers, w 0 to w (n-1). -/
++def list24 (v : Value) (n : Nat) (w : Nat → Int) : Prop := ∃ vs : List Value, v = .tuple vs ∧ vs.length = n ∧ ∀ j, j < n → ∃ c, vs[j]? = some c ∧ stands c (w j)
++/-- x asks about m rows in n unknowns: row i has the coefficients a i 0 to a i (n-1), the sign s i, 0 for ≤, 1 for < and 2 for =, and the right side a i n. -/
++def asks24 (x : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Nat) (e : Value) : Prop :=
++  ∃ A R : List Value, x = .tuple [.nat n, .tuple A, .tuple R, e] ∧ A.length = m ∧ R.length = m ∧
++    ∀ i, i < m → (∃ r, A[i]? = some r ∧ list24 r (n + 1) (a i)) ∧ ∃ w, R[i]? = some (.case ⟨"relation", 3⟩ (s i) w)
++/-- c 0 · x 0 + … + c (n-1) · x (n-1) -/
++def left24 (n : Nat) (c : Nat → Int) (x : Nat → Rat) : Rat := ((List.range n).map fun j => (c j : Rat) * x j).sum
++def solves24 (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Nat) (x : Nat → Rat) : Prop :=
++  ∀ i, i < m → (s i = 0 ∧ left24 n (a i) x ≤ a i n) ∨ (s i = 1 ∧ left24 n (a i) x < a i n) ∨ (s i = 2 ∧ left24 n (a i) x = a i n)
++theorem left_sum (n : Nat) (f : Nat → Rat) : sum n f = ((List.range n).map f).sum := by
++  induction n with
++  | zero => rfl
++  | succ n ih => rw [sum, ih, List.range_succ, List.map_append, List.sum_append]; simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]; grind
++theorem stands_iff (v : Value) (z : Int) : IsNum v ∧ int v = z ↔ stands v z := by
++  constructor
++  · rintro ⟨⟨j, u, hj, rfl⟩, rfl⟩
++    have : j = 0 ∨ j = 1 := by omega
++    rcases this with rfl | rfl
++    · exact ⟨u, .inl ⟨rfl, rfl⟩⟩
++    · exact ⟨u, .inr ⟨rfl, rfl⟩⟩
++  · rintro ⟨u, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
++    · exact ⟨⟨0, u, by omega, rfl⟩, rfl⟩
++    · exact ⟨⟨1, u, by omega, rfl⟩, rfl⟩
++theorem list_iff (v : Value) (n : Nat) (w : Nat → Int) : Numbers v n w ↔ list24 v n w := by
++  constructor <;> rintro ⟨vs, rfl, hl, h⟩ <;> refine ⟨vs, rfl, hl, fun j hj => ?_⟩
++  · have := h j hj; rw [get_inside (List.getElem?_eq_getElem (hl ▸ hj))] at this
++    exact ⟨_, List.getElem?_eq_getElem (hl ▸ hj), (stands_iff _ _).1 this⟩
++  · obtain ⟨c, hc, h⟩ := h j hj; rw [get_inside hc]; exact (stands_iff _ _).2 h
++theorem asks_iff (x : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (e : Value) : Asks x n m a s e ↔ asks24 x n m a (fun i => (s i).no) e := by
++  constructor <;> rintro ⟨A, R, rfl, hA, hR, h⟩ <;> refine ⟨A, R, rfl, hA, hR, fun i hi => ?_⟩
++  · have ⟨h1, w, h2⟩ := h i hi
++    rw [get_inside (List.getElem?_eq_getElem (hA ▸ hi))] at h1
++    rw [get_inside (List.getElem?_eq_getElem (hR ▸ hi))] at h2
++    exact ⟨⟨_, List.getElem?_eq_getElem (hA ▸ hi), (list_iff _ _ _).1 h1⟩, w, by rw [List.getElem?_eq_getElem (hR ▸ hi), h2]⟩
++  · obtain ⟨⟨r, hr, h1⟩, w, h2⟩ := h i hi
++    exact ⟨by rw [get_inside hr]; exact (list_iff _ _ _).2 h1, w, get_inside h2⟩
++theorem solves_iff (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (x : Nat → Rat) : SolvesRows n m a s x ↔ solves24 n m a (fun i => (s i).no) x := by
++  simp only [SolvesRows, Inequalities.Solves, solves24, left24, ← left_sum]
++  constructor <;> intro h i hi <;> have := h i hi <;> cases hs : s i <;> simpa [hs, Sign.says, Sign.no] using this
++/-- `system.0`: the evidence is a point w over d, d > 0, and it solves every row. (Without rows nobody looks at the places of the point.) -/
++example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.Inequalities.program σ x k o) (hr : o.result = .returned (.case ⟨"system", 3⟩ 0 (.tuple []))) :
++    ∃ n m a s W, ∃ d : Nat, 0 < d ∧ asks24 x n m a s (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d])) ∧
++      ∃ w : Nat → Int, (0 < m → list24 W n w) ∧ solves24 n m a s fun j => (w j : Rat) / d := by
++  obtain ⟨n, m, a, s, W, d, hd, ⟨ws, hW, hl⟩, hn, ha, hs⟩ := (inequalitiesRun h).1 hr
++  exact ⟨n, m, a, _, W, d, hd, (asks_iff ..).1 ha, _, fun hm => (list_iff ..).1 (hW ▸ numbers_self hl (hW ▸ hn hm)), (solves_iff ..).1 hs⟩
++/-- `system.1`: no fractions solve all rows. -/
++example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.Inequalities.program σ x k o) (hr : o.result = .returned (.case ⟨"system", 3⟩ 1 (.tuple []))) :
++    ∃ n m a s Y, asks24 x n m a s (.case ⟨"evidence", 3⟩ 1 Y) ∧ ¬ ∃ z : Nat → Rat, solves24 n m a s z := by
++  obtain ⟨n, m, a, s, Y, ha, hs⟩ := (inequalitiesRun h).2.1 hr
++  exact ⟨n, m, a, _, Y, (asks_iff ..).1 ha, fun ⟨z, hz⟩ => hs ⟨z, (solves_iff ..).2 hz⟩⟩
++/-- `system.2`: the point solves every row, there the goal g has the value g n, and no solution gives it a larger one. -/
++example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.Inequalities.program σ x k o) (hr : o.result = .returned (.case ⟨"system", 3⟩ 2 (.tuple []))) :
++    ∃ n m a s G g K Y W w, ∃ d : Nat, 0 < d ∧ asks24 x n m a s (.case ⟨"evidence", 3⟩ 2 (.tuple [G, K, Y, W, .nat d])) ∧ list24 G (n + 1) g ∧ list24 W n w ∧
++      solves24 n m a s (fun j => (w j : Rat) / d) ∧ left24 n g (fun j => (w j : Rat) / d) = g n ∧ ∀ z, solves24 n m a s z → left24 n g z ≤ g n := by
++  obtain ⟨n, m, a, s, G, g, K, Y, W, d, hd, hG, ⟨ws, hW, hl⟩, hn, ha, hs, hat, hz⟩ := (inequalitiesRun h).2.2 hr
++  exact ⟨n, m, a, _, G, g, K, Y, W, _, d, hd, (asks_iff ..).1 ha, (list_iff ..).1 hG, (list_iff ..).1 (hW ▸ numbers_self hl (hW ▸ hn)), (solves_iff ..).1 hs,
++    by rw [left24, ← left_sum]; exact hat, fun z h => by rw [left24, ← left_sum]; exact hz z ((solves_iff ..).2 h)⟩
++/-- Every question has evidence for the first yes or for the second, and a goal with a largest value that is reached has some for the third. -/
++example (x : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (e : Value) (h : asks24 x n m a (fun i => (s i).no) e) :
++    (∃ x' e' j p, j < 2 ∧ asks24 x' n m a (fun i => (s i).no) e' ∧ Returns LoomE4.Inequalities.program x' (.case ⟨"system", 3⟩ j (.tuple [])) p) ∧
++    ∀ (g : Nat → Int) (z : Nat → Rat), solves24 n m a (fun i => (s i).no) z → left24 n g z = g n → (∀ z, solves24 n m a (fun i => (s i).no) z → left24 n g z ≤ g n) →
++      ∃ x' G K Y W D p, list24 G (n + 1) g ∧ asks24 x' n m a (fun i => (s i).no) (.case ⟨"evidence", 3⟩ 2 (.tuple [G, K, Y, W, D])) ∧
++        Returns LoomE4.Inequalities.program x' (.case ⟨"system", 3⟩ 2 (.tuple [])) p := by
++  have h := (asks_iff ..).2 h
++  constructor
++  · obtain ⟨x', e', ha, hv | hv⟩ := one_is_accepted h
++    · obtain ⟨p, hp⟩ := returns_of_value (P := LoomE4.Inequalities.program) hv; exact ⟨x', e', 0, p, by omega, (asks_iff ..).1 ha, hp⟩
++    · obtain ⟨p, hp⟩ := returns_of_value (P := LoomE4.Inequalities.program) hv; exact ⟨x', e', 1, p, by omega, (asks_iff ..).1 ha, hp⟩
++  · intro g z hz hat hb
++    simp only [left24, ← left_sum] at hat hb
++    obtain ⟨x', K, Y, W, D, ha, hv⟩ := largest_accepted h ((solves_iff ..).2 hz) hat fun z hz => hb z ((solves_iff ..).1 hz)
++    obtain ⟨p, hp⟩ := returns_of_value (P := LoomE4.Inequalities.program) hv
++    exact ⟨x', _, K, Y, W, D, p, (list_iff ..).1 (nums_is _ g), (asks_iff ..).1 ha, hp⟩
++/-- Right evidence of each kind gets its yes: a point that solves the rows; -/
++example (x W : Value) (n m d : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (w : Nat → Int) (hx : asks24 x n m a (fun i => (s i).no) (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d])))
++    (hW : list24 W n w) (hd : 0 < d) (hs : solves24 n m a (fun i => (s i).no) fun j => (w j : Rat) / d) : ∃ p, Returns LoomE4.Inequalities.program x (.case ⟨"system", 3⟩ 0 (.tuple [])) p :=
++  returns_of_value (P := LoomE4.Inequalities.program) (accepts_solution ((asks_iff ..).2 hx) ((list_iff ..).2 hW) hd ((solves_iff ..).2 hs))
++/-- What multipliers y must be: naturals written as `signed.0` where the sign is ≤ or <. -/
++def signs24 (Y : Value) (m : Nat) (s : Nat → Sign) : Prop := ∀ i, i < m → (s i).no ≠ 2 → ∃ (vs : List Value) (u : Nat), Y = .tuple vs ∧ vs[i]? = some (.case ⟨"signed", 2⟩ 0 (.nat u))
++/-- Column j of the rows, each y times, added up. -/
++def column24 (m : Nat) (a : Nat → Nat → Int) (y : Nat → Int) (j : Nat) : Rat := ((List.range m).map fun i => (y i : Rat) * a i j).sum
++theorem written_iff {Y : Value} {m : Nat} {s : Nat → Sign} (h : signs24 Y m s) : Written Y m s := fun i hi hs => by
++  obtain ⟨vs, u, rfl, hu⟩ := h i hi (by cases h : s i <;> simp_all [Sign.no]); exact ⟨u, get_inside hu⟩
++theorem sign_of {Y : Value} {m : Nat} {s : Nat → Sign} {y : Nat → Int} (hY : list24 Y m y) (h : signs24 Y m s) (i : Nat) (hi : i < m) (hs : s i ≠ .eq) : (0 : Rat) ≤ (y i : Rat) := by
++  obtain ⟨u, hu⟩ := written_iff h i hi hs
++  have := (numbers_int ((list_iff ..).2 hY) hi).2
++  rw [hu] at this; have : 0 ≤ y i := by rw [← this]; simp [int]
++  exact_mod_cast this
++/-- multipliers with which all columns come to 0 and the right side to less than 0, or to 0 with a multiplier above 0 on a row with <; -/
++example (x Y : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (y : Nat → Int) (hx : asks24 x n m a (fun i => (s i).no) (.case ⟨"evidence", 3⟩ 1 Y)) (hY : list24 Y m y)
++    (hs : signs24 Y m s) (hc : ∀ j, j < n → column24 m a y j = 0) (hr : column24 m a y n < 0 ∨ column24 m a y n = 0 ∧ ∃ i, i < m ∧ (s i).no = 1 ∧ 0 < y i) :
++    ∃ p, Returns LoomE4.Inequalities.program x (.case ⟨"system", 3⟩ 1 (.tuple [])) p := by
++  simp only [column24, ← left_sum] at hc hr
++  refine returns_of_value (P := LoomE4.Inequalities.program) (accepts_noSolution ((asks_iff ..).2 hx) ((list_iff ..).2 hY) (written_iff hs) ⟨sign_of hY hs, hc, hr.imp id fun ⟨h0, i, hi, h, hy⟩ => ⟨h0, i, hi, ?_, by exact_mod_cast hy⟩⟩)
++  cases h' : s i <;> simp_all [Sign.no]
++/-- and a point that reaches g n, with multipliers whose columns come to k times the goal and whose right side is at most k times g n. -/
++example (x G Y W : Value) (n m k d : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (g y w : Nat → Int)
++    (hx : asks24 x n m a (fun i => (s i).no) (.case ⟨"evidence", 3⟩ 2 (.tuple [G, .nat k, Y, W, .nat d]))) (hG : list24 G (n + 1) g) (hW : list24 W n w) (hd : 0 < d)
++    (hp : solves24 n m a (fun i => (s i).no) fun j => (w j : Rat) / d) (hat : left24 n g (fun j => (w j : Rat) / d) = g n) (hY : list24 Y m y) (hs : signs24 Y m s) (hk : 0 < k)
++    (hc : ∀ j, j < n → column24 m a y j = k * g j) (hr : column24 m a y n ≤ k * g n) : ∃ p, Returns LoomE4.Inequalities.program x (.case ⟨"system", 3⟩ 2 (.tuple [])) p := by
++  simp only [column24, ← left_sum] at hc hr
++  exact returns_of_value (P := LoomE4.Inequalities.program) (accepts_largest ((asks_iff ..).2 hx) ((list_iff ..).2 hG) ((list_iff ..).2 hW) hd ((solves_iff ..).2 hp)
++    (by rw [left24, ← left_sum] at hat; exact hat) ((list_iff ..).2 hY) (written_iff hs) hk hc hr)
++example (x : Value) : LoomE4.Inequalities.program.enters none x = x.ok LoomE4.Inequalities.program := enters x
++end
++
+ /-! The programs -/
+ 
+ open LoomE4.Decode in
+@@ -760,6 +874,7 @@ run_cmd do
+   same4 "20-ramsey-graph" LoomE4.ShelfGraph.program
+   same4 "21-colours" LoomE4.Colours.program
+   same4 "22-circuits" LoomE4.Circuits.program
++  same4 "24-linear-inequalities" LoomE4.Inequalities.program
+   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
+   same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
+   same3 "13-code-distance" LoomE3.ShelfCode.program
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index f84d6ffda20a13a7902135cb2edda2ad7171b670..2cd36673c3c337419399702f664944039526aad9 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -16,7 +16,7 @@ PROGRAMS = {                                     # and in each one operation, as
+     "13-code-distance": (("plainPair", "s24"), ("plainPair", "s24"))}
+ NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8"),
+        "20-ramsey-graph": ("lt", "s1"),
+-       "21-colours": ("edge", "s1"), "22-circuits": ("lt", "s1")}     # edition 4 only
++       "21-colours": ("edge", "s1"), "22-circuits": ("lt", "s1"), "24-linear-inequalities": ("fits", "s3")}     # edition 4 only
+ SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
+ SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
+ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
+@@ -231,6 +231,26 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value}
+ """),
+     ("in 22 a gate 1 is an and, in the words of the theorem", "Shelf4/Circuits/Columns.lean", "else if op=1 then a||b", "else if op=1 then a&&b"),
+     ("the program of 22 in Lean has an or for the xor", "Shelf4/Circuits/Program.lean", ".bxor", ".bor", ""),
++    ("in 24 right multipliers get their yes only if there is an unknown, all proofs mended", "Shelf4/Inequalities/Exists.lean", [
++        ("Shelf4/Inequalities/Exists.lean", "theorem accepts_noSolution ", "theorem accepts_noSolution0 "), ("Shelf4/Inequalities/Exists.lean", "(accepts_noSolution (ask", "(accepts_noSolution0 (ask"),
++        ("Shelf4/Inequalities/Exists.lean", "/-- A point that reaches g n,", """theorem accepts_noSolution {Y : Value} {y : Nat → Int} (hx : Asks x n m a s (.case ⟨"evidence", 3⟩ 1 Y)) (hY : Numbers Y m y) (hw : Written Y m s)
++    (_ : 0 < n) (h : Refutes m n (fun i j => (a i j : Rat)) s (fun i => (a i n : Rat)) fun i => (y i : Rat)) : program.value 12 [x] = some noSolution := accepts_noSolution0 hx hY hw h
++
++/-- A point that reaches g n,""")], None),
++    ("a yes of 24 for the best value says only that some solutions are no better, all proofs mended", "Shelf4/Inequalities/Answered.lean", "inequalitiesRun", "inequalitiesRun0", """
++open LoomE4 LoomE4.Inequalities in
++theorem LoomE4.Inequalities.inequalitiesRun {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} (h : Runs program σ x k o) :
++    (o.result = .returned solution → ∃ n m a s W d, 0 < d ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧ (0 < m → ∀ j, j < n → IsNum W⟦j⟧) ∧
++      Asks x n m a s (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d])) ∧ SolvesRows n m a s (at_point W d)) ∧
++    (o.result = .returned noSolution → ∃ n m a s Y, Asks x n m a s (.case ⟨"evidence", 3⟩ 1 Y) ∧ ¬ ∃ z, SolvesRows n m a s z) ∧
++    (o.result = .returned largest → ∃ n m a s G g K Y W d, 0 < d ∧ Numbers G (n + 1) g ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧ (∀ j, j < n → IsNum W⟦j⟧) ∧
++      Asks x n m a s (.case ⟨"evidence", 3⟩ 2 (.tuple [G, K, Y, W, .nat d])) ∧ SolvesRows n m a s (at_point W d) ∧
++      (sum n fun j => (g j : Rat) * at_point W d j) = g n) :=
++  have ⟨h1, h2, h3⟩ := inequalitiesRun0 h
++  ⟨h1, h2, fun hr => let ⟨n, m, a, s, G, g, K, Y, W, d, a1, a2, a3, a4, a5, a6, a7, _⟩ := h3 hr; ⟨n, m, a, s, G, g, K, Y, W, d, a1, a2, a3, a4, a5, a6, a7⟩⟩
++"""),
++    ("in 24 a row with < holds on its border, in the words of the theorem", "Shelf4/Inequalities/Math.lean", "  | .lt, u, v => u < v", "  | .lt, u, v => u ≤ v"),
++    ("the program of 24 in Lean lets 0 <= 0 count as a contradiction", "Shelf4/Inequalities/Program.lean", '(.lit ⟨"refutes", "s45"⟩ (.nat 1))', '(.lit ⟨"refutes", "s45"⟩ (.nat 0))'),
+     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
+     ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
+     ("the examples of the audit are skipped", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", """import Shelf4.Prime.Tree
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index 8885b8700bfc6db475cd9328be15cbb5d861d5f0..f282dd62fbeeb7e82620d25e99e38502574e96b7 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -37,6 +37,14 @@ LoomE4.First04.otherwise 95047291c92ec556d101f66ecfe07d412038adb44b6f00a859992d7
+ LoomE4.First04.whole 4d2b3c1d866e5d1caf9703f3bd25cd29c3688950a6808179703f2aa5c343096f
+ LoomE4.First05.enters f9a05c01d155c9e5894aea4f96d0d8c1f2be4fdaa595c2dae96cfd68dc2cfad0
+ LoomE4.First05.whole ddfef45984ac1e050f440a858c10cacea542fd3db54d6aaa580905e0e082c86c
++LoomE4.Inequalities.accepts_largest 186b0ff5cb4f5c575d7f7912a335ab3369f86f6519c4f21953a75a983ad322c1
++LoomE4.Inequalities.accepts_noSolution 312b756b1f8d01821817f4f219fc4ff7c1fd7c211a8d9943de40a5b4bf6a1d4a
++LoomE4.Inequalities.accepts_solution 995ca7aa5a406e1493a3dd0abd8c730af6c6a6c8be7771512a87316e04765a0e
++LoomE4.Inequalities.enters 0bcdf05dbca3f4cd35e76deadc363058a5357789cf6928e891e7ee6618ddd962
++LoomE4.Inequalities.inequalitiesRun 6405bc038df6cb96dc15ac1ef2bd2dfdcbbf45cfd607ebd8c6e9b96b239724b7
++LoomE4.Inequalities.largest_accepted a911a0aa6f6da4e86b5ac8917d5e94283a4f2171f50731ad9c0d4dacee9d815a
++LoomE4.Inequalities.one_is_accepted d3102f5ac72de59223b13d787af357940d57c27f48bd45fdc9abf317d3f6ae19
++LoomE4.Inequalities.one_of_two 9f353e538efcad7a213db7f397f5d58364c03dacfd12d64888749222d5cccca2
+ LoomE4.Network.Pins.no_iff a0e1bc4688aabb8b0494f0dba5b04f8c1b7beee06fb72ce58a94e17e1e8c69a3
+ LoomE4.Network.Pins.only_two 5058be3a335d5a3a6ce1154cd8779dd096cf2632aac0b979db910bc7a18436f1
+ LoomE4.Network.Pins.yes_iff 23602359fc75c97390fa238c50b78dfb71f042a770b5f34f542db6b0d3f7c22a
+diff --git a/reference/lean/E4-shelf/data/24-linear-inequalities.json b/reference/lean/E4-shelf/data/24-linear-inequalities.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf7b62107e649729c6195babb02c62e7c8609dfc
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/24-linear-inequalities.json
+@@ -0,0 +1,183 @@
++{
++"declarations": [["signed", 2], ["relation", 3], ["evidence", 3], ["system", 3]], "builtin_pool": [],
++"pool": {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "empty": ["tuple", []], "false": ["case", "truth", 2, 0, "empty"], "true": ["case", "truth", 2, 1, "empty"], "equal": ["case", "relation", 3, 2, "empty"], "no goal": ["case", "option", 2, 0, "empty"], "solution": ["case", "system", 3, 0, "empty"], "none at all": ["case", "system", 3, 1, "empty"], "best": ["case", "system", 3, 2, "empty"]},
++"program": {"entry": "main", "definitions": {
++"minus": {"parameters": ["b", "d"], "root": "s0", "sites": {"s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s7"]], null],
++"s1": ["local", "minus.b"], "s2": ["tuple", ["s3", "s4"]], "s3": ["literal", "zero"], "s4": ["prim", "mul", ["s5", "s6"]],
++"s5": ["local", "minus.s0.b0"], "s6": ["local", "minus.d"], "s7": ["tuple", ["s8", "s11"]], "s8": ["prim", "mul", ["s9",
++"s10"]], "s9": ["local", "minus.s0.b1"], "s10": ["local", "minus.d"], "s11": ["literal", "zero"]}},
++"along": {"parameters": ["r", "x", "i", "p", "q"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1,
++"s5"], [2, "s8"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "along.i"], "s3": ["literal", "zero"], "s4":
++["literal", "false"], "s5": ["tuple", ["s6", "s7"]], "s6": ["local", "along.p"], "s7": ["local", "along.q"], "s8": ["let",
++"s9", "s12"], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "along.i"], "s11": ["literal", "one"], "s12": ["case_of",
++"s13", "signed", [[0, "s16"], [1, "s40"]], null], "s13": ["get", "s14", "s15"], "s14": ["local", "along.r"], "s15": ["local",
++"along.s8"], "s16": ["case_of", "s17", "signed", [[0, "s20"], [1, "s30"]], null], "s17": ["get", "s18", "s19"], "s18":
++["local", "along.x"], "s19": ["local", "along.s8"], "s20": ["call", "along", ["s21", "s22", "s23", "s24", "s29"]], "s21":
++["local", "along.r"], "s22": ["local", "along.x"], "s23": ["local", "along.s8"], "s24": ["prim", "add", ["s25", "s26"]], "s25":
++["local", "along.p"], "s26": ["prim", "mul", ["s27", "s28"]], "s27": ["local", "along.s12.b0"], "s28": ["local",
++"along.s16.b0"], "s29": ["local", "along.q"], "s30": ["call", "along", ["s31", "s32", "s33", "s34", "s35"]], "s31": ["local",
++"along.r"], "s32": ["local", "along.x"], "s33": ["local", "along.s8"], "s34": ["local", "along.p"], "s35": ["prim", "add",
++["s36", "s37"]], "s36": ["local", "along.q"], "s37": ["prim", "mul", ["s38", "s39"]], "s38": ["local", "along.s12.b0"], "s39":
++["local", "along.s16.b1"], "s40": ["case_of", "s41", "signed", [[0, "s44"], [1, "s54"]], null], "s41": ["get", "s42", "s43"],
++"s42": ["local", "along.x"], "s43": ["local", "along.s8"], "s44": ["call", "along", ["s45", "s46", "s47", "s48", "s49"]],
++"s45": ["local", "along.r"], "s46": ["local", "along.x"], "s47": ["local", "along.s8"], "s48": ["local", "along.p"], "s49":
++["prim", "add", ["s50", "s51"]], "s50": ["local", "along.q"], "s51": ["prim", "mul", ["s52", "s53"]], "s52": ["local",
++"along.s12.b1"], "s53": ["local", "along.s40.b0"], "s54": ["call", "along", ["s55", "s56", "s57", "s58", "s63"]], "s55":
++["local", "along.r"], "s56": ["local", "along.x"], "s57": ["local", "along.s8"], "s58": ["prim", "add", ["s59", "s60"]], "s59":
++["local", "along.p"], "s60": ["prim", "mul", ["s61", "s62"]], "s61": ["local", "along.s12.b1"], "s62": ["local",
++"along.s40.b1"], "s63": ["local", "along.q"]}},
++"down": {"parameters": ["A", "y", "k", "i", "p", "q"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1,
++"s5"], [2, "s8"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "down.i"], "s3": ["literal", "zero"], "s4":
++["literal", "false"], "s5": ["tuple", ["s6", "s7"]], "s6": ["local", "down.p"], "s7": ["local", "down.q"], "s8": ["let", "s9",
++"s12"], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "down.i"], "s11": ["literal", "one"], "s12": ["case_of", "s13",
++"signed", [[0, "s18"], [1, "s44"]], null], "s13": ["get", "s14", "s17"], "s14": ["get", "s15", "s16"], "s15": ["local",
++"down.A"], "s16": ["local", "down.s8"], "s17": ["local", "down.k"], "s18": ["case_of", "s19", "signed", [[0, "s22"], [1,
++"s33"]], null], "s19": ["get", "s20", "s21"], "s20": ["local", "down.y"], "s21": ["local", "down.s8"], "s22": ["call", "down",
++["s23", "s24", "s25", "s26", "s27", "s32"]], "s23": ["local", "down.A"], "s24": ["local", "down.y"], "s25": ["local",
++"down.k"], "s26": ["local", "down.s8"], "s27": ["prim", "add", ["s28", "s29"]], "s28": ["local", "down.p"], "s29": ["prim",
++"mul", ["s30", "s31"]], "s30": ["local", "down.s12.b0"], "s31": ["local", "down.s18.b0"], "s32": ["local", "down.q"], "s33":
++["call", "down", ["s34", "s35", "s36", "s37", "s38", "s39"]], "s34": ["local", "down.A"], "s35": ["local", "down.y"], "s36":
++["local", "down.k"], "s37": ["local", "down.s8"], "s38": ["local", "down.p"], "s39": ["prim", "add", ["s40", "s41"]], "s40":
++["local", "down.q"], "s41": ["prim", "mul", ["s42", "s43"]], "s42": ["local", "down.s12.b0"], "s43": ["local", "down.s18.b1"],
++"s44": ["case_of", "s45", "signed", [[0, "s48"], [1, "s59"]], null], "s45": ["get", "s46", "s47"], "s46": ["local", "down.y"],
++"s47": ["local", "down.s8"], "s48": ["call", "down", ["s49", "s50", "s51", "s52", "s53", "s54"]], "s49": ["local", "down.A"],
++"s50": ["local", "down.y"], "s51": ["local", "down.k"], "s52": ["local", "down.s8"], "s53": ["local", "down.p"], "s54":
++["prim", "add", ["s55", "s56"]], "s55": ["local", "down.q"], "s56": ["prim", "mul", ["s57", "s58"]], "s57": ["local",
++"down.s12.b1"], "s58": ["local", "down.s44.b0"], "s59": ["call", "down", ["s60", "s61", "s62", "s63", "s64", "s69"]], "s60":
++["local", "down.A"], "s61": ["local", "down.y"], "s62": ["local", "down.k"], "s63": ["local", "down.s8"], "s64": ["prim",
++"add", ["s65", "s66"]], "s65": ["local", "down.p"], "s66": ["prim", "mul", ["s67", "s68"]], "s67": ["local", "down.s12.b1"],
++"s68": ["local", "down.s44.b1"], "s69": ["local", "down.q"]}},
++"fits": {"parameters": ["R", "p", "q"], "root": "s0", "sites": {"s0": ["case_of", "s1", "relation", [[0, "s2"], [1, "s9"], [2,
++"s16"]], null], "s1": ["local", "fits.R"], "s2": ["case_of", "s3", "order", [[0, "s6"], [1, "s7"], [2, "s8"]], null], "s3":
++["prim", "compare", ["s4", "s5"]], "s4": ["local", "fits.p"], "s5": ["local", "fits.q"], "s6": ["literal", "true"], "s7":
++["literal", "true"], "s8": ["literal", "false"], "s9": ["case_of", "s10", "order", [[0, "s13"], [1, "s14"], [2, "s15"]], null],
++"s10": ["prim", "compare", ["s11", "s12"]], "s11": ["local", "fits.p"], "s12": ["local", "fits.q"], "s13": ["literal", "true"],
++"s14": ["literal", "false"], "s15": ["literal", "false"], "s16": ["case_of", "s17", "order", [[0, "s20"], [1, "s21"], [2,
++"s22"]], null], "s17": ["prim", "compare", ["s18", "s19"]], "s18": ["local", "fits.p"], "s19": ["local", "fits.q"], "s20":
++["literal", "false"], "s21": ["literal", "true"], "s22": ["literal", "false"]}},
++"row": {"parameters": ["r", "R", "x", "n", "d"], "root": "s0", "sites": {"s0": ["let", "s1", "s6"], "s1": ["call", "minus",
++["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "row.r"], "s4": ["local", "row.n"], "s5": ["local", "row.d"], "s6":
++["let", "s7", "s17"], "s7": ["call", "along", ["s8", "s9", "s10", "s11", "s14"]], "s8": ["local", "row.r"], "s9": ["local",
++"row.x"], "s10": ["local", "row.n"], "s11": ["get", "s12", "s13"], "s12": ["local", "row.s0"], "s13": ["literal", "zero"],
++"s14": ["get", "s15", "s16"], "s15": ["local", "row.s0"], "s16": ["literal", "one"], "s17": ["call", "fits", ["s18", "s19",
++"s22"]], "s18": ["local", "row.R"], "s19": ["get", "s20", "s21"], "s20": ["local", "row.s6"], "s21": ["literal", "zero"],
++"s22": ["get", "s23", "s24"], "s23": ["local", "row.s6"], "s24": ["literal", "one"]}},
++"holds": {"parameters": ["A", "R", "x", "n", "d", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"],
++[1, "s5"], [2, "s6"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "holds.i"], "s3": ["literal", "zero"],
++"s4": ["literal", "false"], "s5": ["literal", "true"], "s6": ["let", "s7", "s10"], "s7": ["prim", "sub", ["s8", "s9"]], "s8":
++["local", "holds.i"], "s9": ["literal", "one"], "s10": ["case_of", "s11", "truth", [[0, "s21"], [1, "s22"]], null], "s11":
++["call", "row", ["s12", "s15", "s18", "s19", "s20"]], "s12": ["get", "s13", "s14"], "s13": ["local", "holds.A"], "s14":
++["local", "holds.s6"], "s15": ["get", "s16", "s17"], "s16": ["local", "holds.R"], "s17": ["local", "holds.s6"], "s18":
++["local", "holds.x"], "s19": ["local", "holds.n"], "s20": ["local", "holds.d"], "s21": ["literal", "false"], "s22": ["call",
++"holds", ["s23", "s24", "s25", "s26", "s27", "s28"]], "s23": ["local", "holds.A"], "s24": ["local", "holds.R"], "s25":
++["local", "holds.x"], "s26": ["local", "holds.n"], "s27": ["local", "holds.d"], "s28": ["local", "holds.s6"]}},
++"signs": {"parameters": ["R", "y", "i", "t"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1, "s5"],
++[2, "s6"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "signs.i"], "s3": ["literal", "zero"], "s4":
++["literal", "false"], "s5": ["local", "signs.t"], "s6": ["let", "s7", "s10"], "s7": ["prim", "sub", ["s8", "s9"]], "s8":
++["local", "signs.i"], "s9": ["literal", "one"], "s10": ["let", "s11", "s14"], "s11": ["get", "s12", "s13"], "s12": ["local",
++"signs.y"], "s13": ["local", "signs.s6"], "s14": ["case_of", "s15", "relation", [[0, "s18"], [1, "s26"], [2, "s36"]], null],
++"s15": ["get", "s16", "s17"], "s16": ["local", "signs.R"], "s17": ["local", "signs.s6"], "s18": ["case_of", "s19", "signed",
++[[0, "s20"], [1, "s25"]], null], "s19": ["local", "signs.s10"], "s20": ["call", "signs", ["s21", "s22", "s23", "s24"]], "s21":
++["local", "signs.R"], "s22": ["local", "signs.y"], "s23": ["local", "signs.s6"], "s24": ["local", "signs.t"], "s25":
++["literal", "zero"], "s26": ["case_of", "s27", "signed", [[0, "s28"], [1, "s35"]], null], "s27": ["local", "signs.s10"], "s28":
++["call", "signs", ["s29", "s30", "s31", "s32"]], "s29": ["local", "signs.R"], "s30": ["local", "signs.y"], "s31": ["local",
++"signs.s6"], "s32": ["prim", "add", ["s33", "s34"]], "s33": ["local", "signs.t"], "s34": ["local", "signs.s26.b0"], "s35":
++["literal", "zero"], "s36": ["call", "signs", ["s37", "s38", "s39", "s40"]], "s37": ["local", "signs.R"], "s38": ["local",
++"signs.y"], "s39": ["local", "signs.s6"], "s40": ["local", "signs.t"]}},
++"start": {"parameters": ["g", "k"], "root": "s0", "sites": {"s0": ["case_of", "s1", "option", [[0, "s2"], [1, "s5"]], null],
++"s1": ["local", "start.g"], "s2": ["tuple", ["s3", "s4"]], "s3": ["literal", "zero"], "s4": ["literal", "zero"], "s5": ["call",
++"minus", ["s6", "s11"]], "s6": ["get", "s7", "s10"], "s7": ["get", "s8", "s9"], "s8": ["local", "start.s0.b1"], "s9":
++["literal", "zero"], "s10": ["local", "start.k"], "s11": ["get", "s12", "s13"], "s12": ["local", "start.s0.b1"], "s13":
++["literal", "one"]}},
++"cancel": {"parameters": ["A", "y", "g", "m", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1,
++"s5"], [2, "s6"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "cancel.i"], "s3": ["literal", "zero"],
++"s4": ["literal", "false"], "s5": ["literal", "true"], "s6": ["let", "s7", "s10"], "s7": ["prim", "sub", ["s8", "s9"]], "s8":
++["local", "cancel.i"], "s9": ["literal", "one"], "s10": ["let", "s11", "s14"], "s11": ["call", "start", ["s12", "s13"]], "s12":
++["local", "cancel.g"], "s13": ["local", "cancel.s6"], "s14": ["let", "s15", "s26"], "s15": ["call", "down", ["s16", "s17",
++"s18", "s19", "s20", "s23"]], "s16": ["local", "cancel.A"], "s17": ["local", "cancel.y"], "s18": ["local", "cancel.s6"], "s19":
++["local", "cancel.m"], "s20": ["get", "s21", "s22"], "s21": ["local", "cancel.s10"], "s22": ["literal", "zero"], "s23": ["get",
++"s24", "s25"], "s24": ["local", "cancel.s10"], "s25": ["literal", "one"], "s26": ["case_of", "s27", "order", [[0, "s34"], [1,
++"s35"], [2, "s41"]], null], "s27": ["prim", "compare", ["s28", "s31"]], "s28": ["get", "s29", "s30"], "s29": ["local",
++"cancel.s14"], "s30": ["literal", "zero"], "s31": ["get", "s32", "s33"], "s32": ["local", "cancel.s14"], "s33": ["literal",
++"one"], "s34": ["literal", "false"], "s35": ["call", "cancel", ["s36", "s37", "s38", "s39", "s40"]], "s36": ["local",
++"cancel.A"], "s37": ["local", "cancel.y"], "s38": ["local", "cancel.g"], "s39": ["local", "cancel.m"], "s40": ["local",
++"cancel.s6"], "s41": ["literal", "false"]}},
++"refutes": {"parameters": ["A", "R", "y", "n", "m", "g", "f"], "root": "s0", "sites": {"s0": ["let", "s1", "s6"], "s1":
++["call", "signs", ["s2", "s3", "s4", "s5"]], "s2": ["local", "refutes.R"], "s3": ["local", "refutes.y"], "s4": ["local",
++"refutes.m"], "s5": ["local", "refutes.f"], "s6": ["case_of", "s7", "order", [[0, "s10"], [1, "s11"], [2, "s12"]], null], "s7":
++["prim", "compare", ["s8", "s9"]], "s8": ["local", "refutes.s0"], "s9": ["literal", "zero"], "s10": ["literal", "false"],
++"s11": ["literal", "false"], "s12": ["let", "s13", "s16"], "s13": ["call", "start", ["s14", "s15"]], "s14": ["local",
++"refutes.g"], "s15": ["local", "refutes.n"], "s16": ["let", "s17", "s28"], "s17": ["call", "down", ["s18", "s19", "s20", "s21",
++"s22", "s25"]], "s18": ["local", "refutes.A"], "s19": ["local", "refutes.y"], "s20": ["local", "refutes.n"], "s21": ["local",
++"refutes.m"], "s22": ["get", "s23", "s24"], "s23": ["local", "refutes.s12"], "s24": ["literal", "zero"], "s25": ["get", "s26",
++"s27"], "s26": ["local", "refutes.s12"], "s27": ["literal", "one"], "s28": ["case_of", "s29", "order", [[0, "s36"], [1, "s42"],
++[2, "s54"]], null], "s29": ["prim", "compare", ["s30", "s33"]], "s30": ["get", "s31", "s32"], "s31": ["local", "refutes.s16"],
++"s32": ["literal", "zero"], "s33": ["get", "s34", "s35"], "s34": ["local", "refutes.s16"], "s35": ["literal", "one"], "s36":
++["call", "cancel", ["s37", "s38", "s39", "s40", "s41"]], "s37": ["local", "refutes.A"], "s38": ["local", "refutes.y"], "s39":
++["local", "refutes.g"], "s40": ["local", "refutes.m"], "s41": ["local", "refutes.n"], "s42": ["case_of", "s43", "order", [[0,
++"s46"], [1, "s47"], [2, "s48"]], null], "s43": ["prim", "compare", ["s44", "s45"]], "s44": ["local", "refutes.s0"], "s45":
++["literal", "one"], "s46": ["literal", "false"], "s47": ["literal", "false"], "s48": ["call", "cancel", ["s49", "s50", "s51",
++"s52", "s53"]], "s49": ["local", "refutes.A"], "s50": ["local", "refutes.y"], "s51": ["local", "refutes.g"], "s52": ["local",
++"refutes.m"], "s53": ["local", "refutes.n"], "s54": ["literal", "false"]}},
++"wide": {"parameters": ["A", "w", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s4"], [1, "s5"], [2,
++"s6"]], null], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "wide.i"], "s3": ["literal", "zero"], "s4": ["literal",
++"false"], "s5": ["literal", "true"], "s6": ["let", "s7", "s10"], "s7": ["prim", "sub", ["s8", "s9"]], "s8": ["local",
++"wide.i"], "s9": ["literal", "one"], "s10": ["case_of", "s11", "order", [[0, "s17"], [1, "s18"], [2, "s22"]], null], "s11":
++["prim", "compare", ["s12", "s16"]], "s12": ["length", "s13"], "s13": ["get", "s14", "s15"], "s14": ["local", "wide.A"], "s15":
++["local", "wide.s6"], "s16": ["local", "wide.w"], "s17": ["literal", "false"], "s18": ["call", "wide", ["s19", "s20", "s21"]],
++"s19": ["local", "wide.A"], "s20": ["local", "wide.w"], "s21": ["local", "wide.s6"], "s22": ["literal", "false"]}},
++"point": {"parameters": ["A", "R", "n", "m", "w", "d"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s5"],
++[1, "s6"], [2, "s19"]], null], "s1": ["prim", "compare", ["s2", "s4"]], "s2": ["length", "s3"], "s3": ["local", "point.w"],
++"s4": ["local", "point.n"], "s5": ["literal", "false"], "s6": ["case_of", "s7", "order", [[0, "s10"], [1, "s11"], [2, "s12"]],
++null], "s7": ["prim", "compare", ["s8", "s9"]], "s8": ["local", "point.d"], "s9": ["literal", "zero"], "s10": ["literal",
++"false"], "s11": ["literal", "false"], "s12": ["call", "holds", ["s13", "s14", "s15", "s16", "s17", "s18"]], "s13": ["local",
++"point.A"], "s14": ["local", "point.R"], "s15": ["local", "point.w"], "s16": ["local", "point.n"], "s17": ["local", "point.d"],
++"s18": ["local", "point.m"], "s19": ["literal", "false"]}},
++"main": {"parameters": ["x"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[0, "s5"], [1, "s6"], [2, "s157"]],
++null], "s1": ["prim", "compare", ["s2", "s4"]], "s2": ["length", "s3"], "s3": ["local", "main.x"], "s4": ["literal", "four"],
++"s5": ["literal", "false"], "s6": ["let", "s7", "s10"], "s7": ["get", "s8", "s9"], "s8": ["local", "main.x"], "s9": ["literal",
++"zero"], "s10": ["let", "s11", "s14"], "s11": ["get", "s12", "s13"], "s12": ["local", "main.x"], "s13": ["literal", "one"],
++"s14": ["let", "s15", "s18"], "s15": ["get", "s16", "s17"], "s16": ["local", "main.x"], "s17": ["literal", "two"], "s18":
++["let", "s19", "s22"], "s19": ["get", "s20", "s21"], "s20": ["local", "main.x"], "s21": ["literal", "three"], "s22": ["let",
++"s23", "s25"], "s23": ["length", "s24"], "s24": ["local", "main.s10"], "s25": ["case_of", "s26", "order", [[0, "s30"], [1,
++"s31"], [2, "s156"]], null], "s26": ["prim", "compare", ["s27", "s29"]], "s27": ["length", "s28"], "s28": ["local",
++"main.s14"], "s29": ["local", "main.s22"], "s30": ["literal", "false"], "s31": ["case_of", "s32", "truth", [[0, "s38"], [1,
++"s39"]], null], "s32": ["call", "wide", ["s33", "s34", "s37"]], "s33": ["local", "main.s10"], "s34": ["prim", "add", ["s35",
++"s36"]], "s35": ["local", "main.s6"], "s36": ["literal", "one"], "s37": ["local", "main.s22"], "s38": ["literal", "false"],
++"s39": ["case_of", "s40", "evidence", [[0, "s41"], [1, "s62"], [2, "s80"]], null], "s40": ["local", "main.s18"], "s41":
++["case_of", "s42", "order", [[0, "s46"], [1, "s47"], [2, "s61"]], null], "s42": ["prim", "compare", ["s43", "s45"]], "s43":
++["length", "s44"], "s44": ["local", "main.s39.b0"], "s45": ["literal", "two"], "s46": ["literal", "false"], "s47": ["case_of",
++"s48", "truth", [[0, "s59"], [1, "s60"]], null], "s48": ["call", "point", ["s49", "s50", "s51", "s52", "s53", "s56"]], "s49":
++["local", "main.s10"], "s50": ["local", "main.s14"], "s51": ["local", "main.s6"], "s52": ["local", "main.s22"], "s53": ["get",
++"s54", "s55"], "s54": ["local", "main.s39.b0"], "s55": ["literal", "zero"], "s56": ["get", "s57", "s58"], "s57": ["local",
++"main.s39.b0"], "s58": ["literal", "one"], "s59": ["literal", "false"], "s60": ["literal", "solution"], "s61": ["literal",
++"false"], "s62": ["case_of", "s63", "order", [[0, "s67"], [1, "s68"], [2, "s79"]], null], "s63": ["prim", "compare", ["s64",
++"s66"]], "s64": ["length", "s65"], "s65": ["local", "main.s39.b1"], "s66": ["local", "main.s22"], "s67": ["literal", "false"],
++"s68": ["case_of", "s69", "truth", [[0, "s77"], [1, "s78"]], null], "s69": ["call", "refutes", ["s70", "s71", "s72", "s73",
++"s74", "s75", "s76"]], "s70": ["local", "main.s10"], "s71": ["local", "main.s14"], "s72": ["local", "main.s39.b1"], "s73":
++["local", "main.s6"], "s74": ["local", "main.s22"], "s75": ["literal", "no goal"], "s76": ["literal", "one"], "s77":
++["literal", "false"], "s78": ["literal", "none at all"], "s79": ["literal", "false"], "s80": ["case_of", "s81", "order", [[0,
++"s85"], [1, "s86"], [2, "s155"]], null], "s81": ["prim", "compare", ["s82", "s84"]], "s82": ["length", "s83"], "s83": ["local",
++"main.s39.b2"], "s84": ["literal", "five"], "s85": ["literal", "false"], "s86": ["let", "s87", "s90"], "s87": ["get", "s88",
++"s89"], "s88": ["local", "main.s39.b2"], "s89": ["literal", "zero"], "s90": ["let", "s91", "s94"], "s91": ["get", "s92",
++"s93"], "s92": ["local", "main.s39.b2"], "s93": ["literal", "two"], "s94": ["let", "s95", "s98"], "s95": ["get", "s96", "s97"],
++"s96": ["local", "main.s39.b2"], "s97": ["literal", "three"], "s98": ["let", "s99", "s102"], "s99": ["get", "s100", "s101"],
++"s100": ["local", "main.s39.b2"], "s101": ["literal", "four"], "s102": ["case_of", "s103", "order", [[0, "s109"], [1, "s110"],
++[2, "s154"]], null], "s103": ["prim", "compare", ["s104", "s106"]], "s104": ["length", "s105"], "s105": ["local", "main.s86"],
++"s106": ["prim", "add", ["s107", "s108"]], "s107": ["local", "main.s6"], "s108": ["literal", "one"], "s109": ["literal",
++"false"], "s110": ["case_of", "s111", "order", [[0, "s115"], [1, "s116"], [2, "s153"]], null], "s111": ["prim", "compare",
++["s112", "s114"]], "s112": ["length", "s113"], "s113": ["local", "main.s90"], "s114": ["local", "main.s22"], "s115":
++["literal", "false"], "s116": ["case_of", "s117", "truth", [[0, "s124"], [1, "s125"]], null], "s117": ["call", "point",
++["s118", "s119", "s120", "s121", "s122", "s123"]], "s118": ["local", "main.s10"], "s119": ["local", "main.s14"], "s120":
++["local", "main.s6"], "s121": ["local", "main.s22"], "s122": ["local", "main.s94"], "s123": ["local", "main.s98"], "s124":
++["literal", "false"], "s125": ["case_of", "s126", "truth", [[0, "s132"], [1, "s133"]], null], "s126": ["call", "row", ["s127",
++"s128", "s129", "s130", "s131"]], "s127": ["local", "main.s86"], "s128": ["literal", "equal"], "s129": ["local", "main.s94"],
++"s130": ["local", "main.s6"], "s131": ["local", "main.s98"], "s132": ["literal", "false"], "s133": ["case_of", "s134", "truth",
++[[0, "s151"], [1, "s152"]], null], "s134": ["call", "refutes", ["s135", "s136", "s137", "s138", "s139", "s140", "s146"]],
++"s135": ["local", "main.s10"], "s136": ["local", "main.s14"], "s137": ["local", "main.s90"], "s138": ["local", "main.s6"],
++"s139": ["local", "main.s22"], "s140": ["case", "option", 1, "s141"], "s141": ["tuple", ["s142", "s143"]], "s142": ["local",
++"main.s86"], "s143": ["get", "s144", "s145"], "s144": ["local", "main.s39.b2"], "s145": ["literal", "one"], "s146": ["prim",
++"add", ["s147", "s148"]], "s147": ["literal", "one"], "s148": ["get", "s149", "s150"], "s149": ["local", "main.s39.b2"],
++"s150": ["literal", "one"], "s151": ["literal", "false"], "s152": ["literal", "best"], "s153": ["literal", "false"], "s154":
++["literal", "false"], "s155": ["literal", "false"], "s156": ["literal", "false"], "s157": ["literal", "false"]}}}}
++}
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index e4c5b2a5b9ba0d4786a1c934208de171a58b02ca..b5b5292490980d94ca3187e3f2d1fc833fde7f67 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -101,7 +101,7 @@ Programs 01 to 14 are written for edition 3. For them edition 4 takes over what
+     - 04: the sum of a tuple of numbers, else none (`First04.answer_numbers`, `First04.otherwise`);
+     - 05: v for `option.1(v)`, whatever v is, else 0.
+ 
+-Seven programs are written for edition 4 alone:
++Eight programs are written for edition 4 alone:
+ 
+ 41. **One power shows that a number is prime**, program 16. If a run on any input returns 1, with any allowance and any schedule, the input was ⟨n, k, e, a⟩ with n = k·2^e + 1, 0 < e, k odd, 0 < k < 2^e and 0 < a < n, the power a^((n−1)/2) leaves n − 1 when divided by n, and n is prime (`ProthShelf.prothRun`). Every input for which these conditions hold gets the 1 with some allowance, and no other input does (`ProthShelf.yes_iff_good`). Without a schedule, every input has an exact price, given by a formula (`Price.allowance_returns`, `Price.allowance_unique`). **Not proved:** that every such prime has a fitting a.
+ 42. **Equations in 0 and 1**, program 17. An input ⟨n, rows, kind, w⟩ is a *right question* if each row is a number below 2^(n+1), and either kind is 0 and w < 2^n, or kind is 1 and w < 2^m, with m the number of rows. Digit j of a row, for j < n, is the coefficient of the unknown x_j, and digit n is the right side; sums are taken modulo 2.
+@@ -124,6 +124,9 @@ Seven programs are written for edition 4 alone:
+ 47. **Do two circuits say the same?**, program 22. The input is ⟨n, A, B⟩, with n at least 1 and two lists of gates ⟨kind, a, b⟩: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*. A gate reads the lines a and b, both before its own, and for a *not* a = b; the first n lines are the input lines, and the last line is what the circuit says.
+     - If a run on any input, with any allowance and any schedule, returns `circuit.0(⟨⟩)`, the input was such a question, and A and B say the same whatever the input lines carry. If it returns `circuit.1(j)`, the input was such a question, j < 2^n, and they differ if input line i carries binary digit i of j (`Circuits.circuitsRun`).
+     - Without a schedule every such question gets one of the two answers with some allowance (`Circuits.answered`), and every other input gets `truth.0(⟨⟩)` (`Circuits.raw_returns`, `Circuits.invalid_iff`). There is no formula for this allowance.
++48. **Linear inequalities**, program 24. The input is ⟨n, rows, signs, evidence⟩: rows of n whole numbers and a right side, each with the sign ≤, < or =. A *solution* is n fractions with which every row holds.
++    - If a run on any input, with any allowance and any schedule, returns `system.0(⟨⟩)`, the point in the evidence is a solution; if `system.1(⟨⟩)`, there is none; if `system.2(⟨⟩)`, the point is a solution at which the goal in the evidence has the value named there, and no solution gives it a larger one (`Inequalities.inequalitiesRun`).
++    - Every such question has evidence that gets the first yes or the second with some allowance (`Inequalities.one_is_accepted`), and a largest value that is reached has some for the third (`Inequalities.largest_accepted`). There is no formula for this allowance.
+ 
+ ## What isn't proved
+ 
