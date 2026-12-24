@@ -1,6 +1,6 @@
 # The day of the freeze
 
-PROPOSED. Nobody goes on after a point that isn't met. Each row gets a note of what was seen, without names. The lines are for Windows PowerShell 5.1, in the clone `$REPO`, with `Py`, `$A`, `$P`, `$W`, `$N`, `$BASE` and `$WORK` as [INSTALL.md](INSTALL.md) sets them. Each line stands whole in a block below the table, so that no sign of the table gets into it.
+PROPOSED. Nobody goes on after a point that isn't met. Each row gets a note of what was seen, without names. The lines are for Windows PowerShell 5.1, in the clone `$REPO`, with `Py`, `$P`, `$W`, `$N`, `$BASE` and `$WORK` as [INSTALL.md](INSTALL.md) sets them. Each line stands whole in a block below the table, so that no sign of the table gets into it.
 
 **Who.** *Owner*: says yes or no. *Coordinator*: holds the cards, commits, pushes. *Writer*: the one lane that may write in the repository. *Reader*: somebody who wrote none of what is read and doesn't run the installation.
 

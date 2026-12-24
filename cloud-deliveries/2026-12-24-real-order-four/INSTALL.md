@@ -4,6 +4,7 @@ PROPOSED. Nothing here is installed. This page takes the place of the INSTALL.md
 
 **Fourteen commits:** the shelf; the faster evaluator; the proofs; their further pins (sections C to E); the eight patches of edition 4 and one commit with its two images (0 to 5); the run sheet (6). They fit main at `c6ef29ca` and no other. The two pairs of images only the PC can make. There is one form only: the member `L` is gone. The patch [e3-words.patch](../2026-12-24-edition-four-final/e3-words.patch) isn't part of this page: patch 3 holds all of it. It is for main alone, if edition 4 waits.
 
+- **Before you begin the owner must have said yes** to the new folder `reference/lean/E3-shelf`, to the 2,971 rows of the source gate in D, and to sentence 3 of `EDITION.md` ([EXITS.md](EXITS.md); a no: [no-third](no-third/README.md)).
 - Everything happens in a clone of its own, `$REPO`. Nothing of yours changes and nothing is public before the push. Run every block there, in this order, in a PowerShell console (not the ISE). Paste one line, or one function, at a time.
 - Behind `#` stands what must be seen. **If anything else is seen, stop** and go to "Back".
 - Blocks marked `both` were run from this page on Linux, with PowerShell 7.4 set to hand over arguments as 5.1 does. Blocks marked `pc` need the pinned compiler: they were run there with stand-ins ([REPORT.md](REPORT.md)). **No block has run on Windows or on PowerShell 5.1.**
@@ -14,7 +15,7 @@ PROPOSED. Nothing here is installed. This page takes the place of the INSTALL.md
 
 ## The window
 
-Paste this block first. **In every new window: paste it again**, then go on with the block at which you were, from its first line. It finds the folder and the two names again by itself, if you didn't change its first line; else change it again.
+Paste this block first. **In every new window: paste it again**, with the same change if you changed its first line, and go on as the table below it says.
 
 ```powershell both
 if (-not $ROOT) { $ROOT = 'C:\LoomBuild\e4' }                        # a new folder outside the team's repository: no blank in its path, at most 60 characters
@@ -33,6 +34,7 @@ function Py { $global:LASTEXITCODE = 99; $X = @($PYTHON | Select-Object -Skip 1)
 function Sums($Folder) { Get-Content "$Folder/SHA256SUMS" | ForEach-Object { $H, $F = $_ -split '\s+', 2; if ((Get-FileHash "$Folder/$F" -Algorithm SHA256).Hash -ne $H) { "WRONG $F" } else { 'OK' } } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" } }
 function Names { ('compiler/m2/editions', 'compiler/m2/machine', 'compiler/m2/runtime', 'compiler/m2/integration', 'reference/ocaml/src' | ForEach-Object { git rev-parse --short=7 "HEAD:$_" }) -join ' ' }
 function Whole($Commit) { $X = (git ls-tree -r $Commit | Where-Object { $_ -cnotmatch 'reference/ocaml/run\.py$|development/stream_reference\.py$' }) -join "`n"; [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($X))) -replace '-' }      # one digest over every file but the two that hold digests of this PC
+function Again($Folder) { $Old = 1; while (Test-Path "$Folder.old$Old") { $Old++ }; Rename-Item $Folder "$(Split-Path -Leaf $Folder).old$Old"; New-Item -ItemType Directory $Folder | Out-Null }
 function Put($Kind) { foreach ($F in Get-ChildItem "$P/before/$Kind-*.patch" | Sort-Object Name) { git apply --index $F.FullName; if ($LASTEXITCODE) { throw "STOP at $($F.Name)" } } }
 function Commit($Kind) { git commit -q -F "$P/before/$Kind.msg"; if ($LASTEXITCODE) { throw "STOP at the commit of $Kind" }; "committed $Kind $(git rev-parse --short=7 HEAD:reference/lean) $(git rev-parse --short=7 HEAD:docs/start) $(Names)" }
 function Step($Name, $Message, $Tests) {
@@ -52,11 +54,23 @@ $WHOLE = "$D/plan_runs.py", "$D/writer_refusal.py"
 $SET = "$E4/tests/run.py --check", "$E4/tests/run_test.py"
 $PLAN = "$D/plan_runs.py trees", "$D/plan_runs.py kept"
 $TABLES = "$D/a4_descriptor.py", "$D/a4_page.py"
-if (Test-Path "$ROOT/names.txt") { $BASE, $A = Get-Content "$ROOT/names.txt" }
+if (Test-Path "$ROOT/base.txt") { $BASE = Get-Content "$ROOT/base.txt" }
 if (Test-Path $REPO) { Set-Location $REPO; git status --short; git log --oneline "$MAIN..HEAD" }      # the first time nothing. Later: what isn't committed, then the commits that are in
 ```
 
-**If the window was lost in the middle of a block:** the last line tells you which commits are in. Lines with a letter at their start are the rest of a step that has no commit. `git reset -q --hard` takes that rest away, except in sections 2 and 3, where the two changed files belong to you: there go on, or do what "Back" says for section 3.
+**If the window was lost, or the PC went off:** the last line of the block shows which commits are in. Lines with a letter at their start are the rest of a step that has no commit; `git reset -q --hard` takes them away, and leaves everything outside `$REPO` alone. Then:
+
+| Lost in | Do this, and go on |
+|---|---|
+| A, B | delete `$ROOT`; from the first line of A |
+| C, E, 1, 6 | the reset; with the first line whose commit isn't in |
+| D | the reset; `Again $PRE`; from the first line of D |
+| 0 | `Again $WORK`; from the first line of 0 |
+| 2, or 3 before its commit | the reset; `Again $W; Again $N; Copy-Item -Recurse "$PRE/2-probe" "$W/main-probe"` (the same image); from the first line of 2 |
+| 3 after its commit, 4 | `Again $N`; from the first line of 4 |
+| 5, 7 | its first line |
+
+`Again` gives a folder another name and makes a new empty one in its place.
 
 ## A. Clone and fetch
 
@@ -174,8 +188,8 @@ Set-Location $REPO; git status --porcelain                            # nothing
 Py --version                                                          # Python 3.12 or later: check_pins.py needs it
 git status --porcelain                                                # nothing
 $BASE = git rev-parse HEAD; $BASE                                     # 40 characters. "Back" needs them
-Set-Content "$ROOT/names.txt" $BASE, $A                               # so that a new window knows them
-New-Item -ItemType Directory $WORK | Out-Null
+Set-Content "$ROOT/base.txt" $BASE                                    # so that a new window knows it
+New-Item -ItemType Directory $WORK -Force | Out-Null
 Sums "$P/$FORM"                                                       # 8 OK
 Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
 ```
@@ -381,9 +395,8 @@ The times are those of this run on Linux, four processors, two to four tests sid
 ## Back
 
 - **Before the push everything can go:** close the window and delete `$ROOT`. The rows below save what is done already.
-- **`STOP` or a wrong line in C to E:** `git reset -q --hard`, then the block again from the first line that has no commit. In D the images are made again: first `Rename-Item $PRE before.old1; New-Item -ItemType Directory $PRE | Out-Null`, and begin at the first line of D. If it stops again, stop.
+- **`STOP` or a wrong line in A to E, 2, 3 or 6:** do once what the table under "The window" says for this section. If it stops again, stop.
 - **A `Step` that stopped before its commit:** if it said "doesn't apply", nothing has changed. Else `git apply --index -R "$P/$FORM/NAME.patch"`. Then `git status --porcelain` prints nothing.
-- **In section 3 before the commit:** `git checkout HEAD -- reference/ocaml/run.py compiler/m2/development/stream_reference.py`.
 - **Committed steps:** first take back what isn't committed. Then `git revert --no-edit "$BASE..HEAD"` takes back all of it, the last one first, and `git diff --stat $BASE` prints nothing. Never an earlier step alone. If a revert stops, `git revert --abort` and begin this line again.
 - **A second try of a line that makes a folder:** first give the old folder, and its `.txt`, another name, such as `Rename-Item "$N/a1_hand" a1_hand.old1`. No tool here writes into a folder that exists, and in section 2 that refusal looks like the 1 that is expected.
 - `$WORK` can stay. Nothing in the repository points to it. After "Back" take a new one.
