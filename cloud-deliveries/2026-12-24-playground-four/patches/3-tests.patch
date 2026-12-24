@@ -55,10 +55,10 @@ index 6626bc6..d53b397 100644
  for (const [title, { starts, purchases, agree, differ }] of totals) {
 diff --git a/playground/test/edition4.mjs b/playground/test/edition4.mjs
 new file mode 100644
-index 0000000..f056587
+index 0000000..94573c5
 --- /dev/null
 +++ b/playground/test/edition4.mjs
-@@ -0,0 +1,126 @@
+@@ -0,0 +1,127 @@
 +/*
 + * Edition 4 without a reference evaluator: prices, possible sizes, limits of
 + * the page and messages, each worked out by hand from the edition's page.
@@ -179,6 +179,7 @@ index 0000000..f056587
 +// Messages name the edition of the document and lead from 3 to 4.
 +const says = (given, part) => { const { message = "" } = run(given); check(`message: ${part}`, message.includes(part) ? part : message, part); };
 +says({ op: "mul", x: 2, y: 3, profile: "a3b-pair" }, 'mul came with edition 4, which a start asks for with "profile": "a4-pair"');
++says({ op: "div", x: 2, y: 3, profile: "a3b-pair" }, 'There is no "div"; edition 4, "profile": "a4-pair", also has mul, divmod, shl, shr, and, or, xor');
 +says({ op: "pow", x: 2, y: 3 }, "there is no primitive \"pow\"; those of edition 4 are add, sub, compare, mul, divmod, shl, shr, and, or, xor");
 +says({ op: "mul", x: 2, y: 3, sites: { left: ["read", "d.p"] } }, "is not a form of edition 4");
 +says({ op: "add", x: 2, y: 3, sites: { left: ["read", "d.p"] }, profile: "a3a-pair" }, "is not a form of edition 3");

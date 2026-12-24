@@ -1,5 +1,5 @@
 diff --git a/playground/loom.js b/playground/loom.js
-index 1aa6567..d5cdb19 100644
+index 1aa6567..7e71ba5 100644
 --- a/playground/loom.js
 +++ b/playground/loom.js
 @@ -1,7 +1,8 @@
@@ -41,7 +41,7 @@ index 1aa6567..d5cdb19 100644
 -  const E4_BITS = 1000000n;
 -  const E4_EVENTS = 100000;
 +  // Limits of this page for edition 4. They are no rule of the language. All
-+  // steps are kept for stepping back: some 400 MB for a million small ones.
++  // steps are kept for stepping back: some 500 MB for a million small ones.
 +  const E4_BITS = 1000000n; // digits of one new value
 +  const E4_KEPT = 8000000000n; // digits of all new values together, 1 GB
 +  const E4_EVENTS = 1000000; // steps
@@ -63,7 +63,7 @@ index 1aa6567..d5cdb19 100644
 +      if (profile === "a4-pair") {
 +        if (!PRIMITIVES.includes(a)) refuse(name, `there is no primitive "${a}"; those of edition 4 are ${PRIMITIVES.join(", ")}`);
 +      } else if (!OLD_PRIMITIVES.includes(a)) {
-+        refuse(name, `the primitives of edition 3 are add, sub and compare${NEW_PRIMITIVES.includes(a) ? `; ${a} came with edition 4, which a start asks for with "profile": "a4-pair"` : ""}`);
++        refuse(name, `the primitives of edition 3 are add, sub and compare${NEW_PRIMITIVES.includes(a) ? `; ${a} came with edition 4, which a start asks for with "profile": "a4-pair"` : `. There is no "${a}"; edition 4, "profile": "a4-pair", also has ${NEW_PRIMITIVES.join(", ")}`}`);
 +      }
        if (!Array.isArray(b) || b.length !== 2) refuse(name, `${a} takes two operands`);
        node.op = a;

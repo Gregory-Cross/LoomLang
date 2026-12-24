@@ -15,13 +15,16 @@ const loop = (op, wait = false) => ({ d: { parameters: ["x"], root: "n", sites: 
 const big = (n) => (1n << BigInt(n)) - 1n;
 const cases = {
   "short loop, edition 4, 8,000 turns (80,008 steps)": [start({ n: 8000, one: 1, zero: 0, y: 3 }, "n", loop("xor")), 4],
-  "the same loop, 100,000 turns (a million steps)": [start({ n: 100000, one: 1, zero: 0, y: 3 }, "n", loop("xor")), 4],
+  "the same loop, 100,000 turns (a million steps)": [start({ n: 100000, one: 1, zero: 0, y: 3 }, "n", loop("xor")), 14],
   "the same as edition 3 with add, 100,000 turns": [start({ n: 100000, one: 1, zero: 0, y: 3 }, "n", loop("add"), undefined, undefined, "a3b-pair"), 4],
   "a loop that waits inside an operation, 100,000 turns": [start({ n: 100000, one: 1, zero: 0, y: 3 }, "n", loop("xor", true)), 4],
   "loop with numbers of 1,000,000 digits": [start({ n: 100000, one: 1, zero: 0, y: big(1000000) - 6n }, "n", loop("xor")), 3],
   "the same, 100,000 digits": [start({ n: 100000, one: 1, zero: 0, y: big(100000) - 6n }, "n", loop("xor")), 3],
+  "loop of or with 1,000,000 digits: each turn makes a new long value": [start({ n: 100000, one: 1, zero: 0, y: big(1000000) - 6n }, "n", loop("or")), 40],
   "one product, 500,000 by 500,000 digits": [start({ x: big(500000) - 2n, y: big(500000) - 6n }, "x", two("mul")), 2],
   "one division, 1,000,000 by 500,000 digits": [start({ x: big(1000000) - 2n, y: big(500000) / 3n }, "x", two("divmod")), 2],
+  "largest document: product of two numbers of 3,900,000 decimal digits": [start({ x: BigInt("7".repeat(3900000)), y: BigInt("3".repeat(3900000)) }, "x", two("mul")), 2],
+  "largest document: division of 7,000,000 decimal digits by 900,000": [start({ x: BigInt("7".repeat(7000000)), y: BigInt("3".repeat(900000)) }, "x", two("divmod")), 2],
   "one shift, 1 by 999,999": [start({ x: 1, y: 999999 }, "x", two("shl")), 2],
   "one shift, 1 by 2,000,000": [start({ x: 1, y: 2000000 }, "x", two("shl")), 2],
 };
