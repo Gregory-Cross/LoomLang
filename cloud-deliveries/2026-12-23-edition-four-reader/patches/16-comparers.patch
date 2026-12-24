@@ -1,0 +1,317 @@
+diff --git a/compiler/m2/a1_compare.py b/compiler/m2/a1_compare.py
+index 7396544..ca6d5f6 100644
+--- a/compiler/m2/a1_compare.py
++++ b/compiler/m2/a1_compare.py
+@@ -3,7 +3,7 @@ import re
+ from pathlib import Path
+ from compare import COUNTERS, MAX, _live_object, _unchecked, _first_identity
+ from machine.a1_emit import digest, decode, prepare, require, arm, encode, expectations
+-from machine.a1_emit import call_twin, completed, e2, emit, floor_triples, later, resolved_expectations
++from machine.a1_emit import E4_PROFILES, call_twin, completed, e2, emit, floor_triples, later, resolved_expectations
+ 
+ def bound(raw,b):
+     return len(raw)==b["bytes"] and digest(raw)==b["sha256"]
+@@ -332,6 +332,23 @@ def refused(row,mode,image,v,out,err,code,triples,actions,valid_live,*,before,ro
+             result.update(conclusion="incomplete",comparison="incomplete",invalid_capture=True,reason=str(exc) or "malformed capture")
+     return finish(row,mode,image,v,out,code,triples,0,reason is None,result,valid_live,before=before)
+ 
++def broke_off(row,k,out,err,code,reference):
++    """E4 only: a run that gave no answer although its exit is 2 or 0 (E4-e). Exit 2 refuses the document only without a record and with words on
++    the error stream. And with exit 0 an image can tell in the record that it met its bound on open calls, or had no room for a line."""
++    if k is not None or row["profile"] not in E4_PROFILES:
++        return False
++    if code==2:
++        return bool(out) or not err.strip()
++    end=prefix(out,reference)[1]
++    line,lf,_=out[end:].partition(b"\n")
++    if code or not lf:
++        return False
++    try:
++        paid=decode(reference[end:reference.find(b"\n",end)+1])
++        return any(line+lf==stop_record(paid,last_debit(out,end),cause) for cause in ("memory guard",*(("stack guard",) if paid["event"]=="call" else ())))
++    except INVALID:
++        return False
++
+ def build_refusal(row,source,*,frozen_root=None):
+     """The verdict on a row without an offer. The writer of the units must refuse its start, for the same kind of fault.
+     Nothing is built, launched or measured, so the row has no image, no stream and no cleanup. `offer` tells what the writer
+@@ -491,8 +508,10 @@ def violation(out,end,frozen):
+                            for x in ("kind","site","visit","observer","batch","start","reading"))
+         if not any(stop_record(paid,latest,cause).startswith(line) for cause in ("memory guard","stack guard")):
+             return True
+-        envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
+-        return False
++        after=envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
++        # E4 only: no result may follow a stop (E4-e).
++        return (paid["start_context"]["descriptors"]["profile"] in E4_PROFILES and after["projection"] is not None and
++                ("stop" not in after["projection"] or "result" in after["projection"]))
+     except INVALID:
+         return True
+ 
+@@ -722,6 +741,11 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
+         valid_live=bool(valid_live and (before or sent and bound(wire,sent)) and
+                         r["process"]==r.get("completed_process",r["process"])==r.get("loaded",r)["process"])
+     root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
++    if broke_off(row,k,out,err,code,reference):
++        matched,end=prefix(out,reference)
++        outcome="established mismatch" if wrong(end) else "incomplete"
++        result=dict(conclusion=outcome,comparison=outcome,reason="a run that broke off, with exit %d"%code,actions=m["actions"],first=None)
++        return verdict(finish(row,mode,fields["image"],v,out,code,triples,matched,False,result,valid_live))
+     if row.get("terminal_class")=="refusal" and code not in (3,4):
+         return verdict(refused(row,mode,fields["image"],v,out,err,code,triples,m["actions"],valid_live,before=before,root=root))
+     if before:
+diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
+new file mode 100644
+index 0000000..2e67990
+--- /dev/null
++++ b/compiler/m2/development/broken_off_test.py
+@@ -0,0 +1,157 @@
++"""One list of runs that broke off, given to the three judges of edition 4: the runner of its set, a1_compare.py and stream_compare.py. They must
++say what the page says (E4-e and E4-f). No image, no evaluator, no launcher.
++python -B broken_off_test.py
++
++Each run is a document of the set with bytes, an exit and words that are made up here. The runner starts a small process that gives them. The two comparers
++take them through their own whole judgement, a1_compare.py with a receipt made here. Only its tables of expected rows are replaced, since they have no
++start of this set. "no verdict" of a1_compare.py is a run that it doesn't judge, for example after a crash: it counts as incomplete."""
++import contextlib
++from hashlib import sha256
++import io
++import json
++import lzma
++from pathlib import Path
++import sys
++import tempfile
++import types
++import unittest
++import unittest.mock
++
++import stream_compare_test as K  # its stand-in for the launcher, and the paths
++import a1_compare as A
++import machine.a1_emit as M
++
++SET = K.HERE.parent / "editions/E4/tests"
++sys.path.insert(0, str(SET))
++import run
++
++NAME, CALLS, REFUSED = "divmod-34", "reads-entry-as-variable", "screen-mul-r"
++with open(SET / "starts.jsonl", "rb") as f:
++    DOCUMENTS = {n: line + b"\n" for line in f.read().split(b"\n")[:-1] for n in (NAME, CALLS, REFUSED) if b'"start":"%s"' % n.encode() in line}
++with lzma.open(SET / "records.jsonl.xz", "rt", encoding="utf-8", newline="\n") as f:
++    RECORDS = {n: text.encode() for n, o, text in map(json.loads, f) if n in DOCUMENTS and o == "ordinary"}
++WHOLE = RECORDS[NAME]
++LINES = WHOLE.splitlines(True)
++
++
++def own_stop(name, event, cause):
++    """What comes before a program's own stop at this event, the line of the stop, and the projection after it."""
++    lines = RECORDS[name].splitlines(True)
++    at = next(i for i, x in enumerate(lines) if json.loads(x).get("event") == event)
++    end = dict(json.loads(lines[-1]), projection=dict(stop=dict(cause=cause)), private_projection_accesses=[])
++    return b"".join(lines[:at]), A.stop_record(json.loads(lines[at]), json.loads(lines[at - 1])["latest_debit"], cause), M.encode(end)
++
++
++BEFORE, STOP, END = own_stop(NAME, "divmod", "memory guard")
++FULL = b"".join(own_stop(CALLS, "call", "stack guard"))
++LIMIT, OUTPUT, GUARD, REFUSES = b"m1 child: record bytes\r\n", b"m1 child: record transport\r\n", b"m1 child: memory guard\r\n", b"m1 child: invalid M1-offer-1 envelope\r\n"
++CRASH = -11
++RIGHT, WRONG, OPEN = "agreement", "established mismatch", "incomplete"
++wrong = LINES[1].replace(b'"visit":1', b'"visit":7', 1)
++# what, standard output, exit, words, the page's answer
++RUNS = [
++    ("the right record", WHOLE, 0, b"", RIGHT),
++    ("nothing, no word, exit 2", b"", 2, b"", OPEN),
++    ("nothing, exit 2, says that it refuses the document", b"", 2, REFUSES, WRONG),
++    ("two right lines, no word, exit 2", b"".join(LINES[:2]), 2, b"", OPEN),
++    ("two right lines, exit 2, words", b"".join(LINES[:2]), 2, REFUSES, OPEN),
++    ("a wrong line, no word, exit 2", LINES[0] + wrong, 2, b"", WRONG),
++    ("the whole record, exit 2", WHOLE, 2, b"", OPEN),
++    ("nothing, crash", b"", CRASH, b"", OPEN),
++    ("a line cut in the middle, crash", LINES[0] + LINES[1][:90], CRASH, b"", OPEN),
++    ("a line cut in the middle, output failed", LINES[0] + LINES[1][:90], 3, OUTPUT, OPEN),
++    ("a cut line whose last byte is wrong", LINES[0] + LINES[1][:90] + b"?", 3, OUTPUT, WRONG),
++    ("a wrong line, crash", LINES[0] + wrong, CRASH, b"", WRONG),
++    ("one line too few, exit 0", b"".join(LINES[:-1]), 0, b"", WRONG),
++    ("the program's own stop and its end", BEFORE + STOP + END, 3, GUARD, OPEN),
++    ("the program's own stop after a wrong line", LINES[0] + wrong + BEFORE[len(LINES[0] + LINES[1]):] + STOP + END, 3, GUARD, WRONG),
++    ("the program's own stop, then a result", BEFORE + STOP + LINES[-1], 3, GUARD, WRONG)]
++AT_THE_BOUND = [
++    ("one open call too many, exit 0", FULL, 0, b"", OPEN),
++    ("one open call too many, exit 3", FULL, 3, b"m1 child: stack guard\r\n", OPEN),
++    ("one open call too many after a wrong line", FULL.replace(b'"visit":1', b'"visit":7', 1), 0, b"", WRONG)]
++REFUSALS = [
++    ("nothing, exit 2, says so", b"", 2, REFUSES, RIGHT),
++    ("nothing, no word, exit 2", b"", 2, b"", OPEN),
++    ("a line, no word, exit 2", LINES[0], 2, b"", WRONG),
++    ("a line, exit 2, says so", LINES[0], 2, REFUSES, WRONG),
++    ("nothing, no room", b"", 3, b"m1 child: child stdin storage unavailable\r\n", OPEN)]
++
++
++def runner(name, out, code, err):
++    """run.py's word for a program that gives these bytes. Both observers run, and the word for `ordinary` counts."""
++    with tempfile.TemporaryDirectory() as folder:
++        at = Path(folder)
++        (at / "out").write_bytes(out)
++        (at / "err").write_bytes(err)
++        shown = io.StringIO()
++        gives = types.SimpleNamespace(returncode=code, stdout=out, stderr=err)
++        with unittest.mock.patch.object(run, "whole", lambda folder: []), unittest.mock.patch.object(run.subprocess, "run", lambda *a, **k: gives), contextlib.redirect_stdout(shown):
++            run.main(["--set", "large", "--only", name, "--cmd", "none", "--out", str(at / "said")])
++        said = [line.split("\t") for line in (at / "said").read_text(encoding="utf-8").splitlines()]
++    return next(({"different": WRONG, "incomplete": OPEN}[x[0]] for x in said if x[2] == "ordinary"), RIGHT)
++
++
++def streamed(name, out, code, err):
++    case = types.SimpleNamespace(start=json.loads(DOCUMENTS[name]), observer="ordinary")
++    with unittest.mock.patch.object(K.S, "DEPTH", 1):  # an image with room for one open call
++        return K.verdict(case, RECORDS[name], out, (0, code), err)["conclusion"]
++
++
++def bound(raw):
++    return dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
++
++
++def compared(name, out, code, err, profile="a4-pair"):
++    """a1_compare.py's word, from a receipt of a launch that went well but for what the program itself did."""
++    raw, stream, none = DOCUMENTS[name], RECORDS[name], "0" * 64
++    subject, wire, fields = M.prepare(raw, "ordinary")
++    triples = [[0, 0, 0]] * (stream.count(b"\n") + 1)
++    row = dict(variant=name, observer="ordinary", fixture_key=fields["key"], control="none", start=name, suite="E3-A3B", profile="a4-pair", source=bound(raw), stream=bound(stream),
++               subject=bound(subject), emitted_offer=bound(wire), exit=0 if stream else 2)
++    row = dict(M.completed(row, stream, triples), profile=profile)
++    manifest = M.encode(dict(descriptor=row["edition"], source=fields["source"], subject=fields["subject"], control=None, plant=None, mode="production", actions=[], edition="M2-live-2"))
++    same = dict(plan_sha256=none, comparison_sha256=none, build=none, image=dict(sha256=none))
++    chosen = dict(variant=name, observer="ordinary", mode="production", expected=bound(stream))
++    selection = dict(same, variant=name, observer="ordinary", key=row["fixture_key"], control=None, mode="production", inputs={}, mixed=False, manifest=bound(manifest), wrapper_exit=0, actions=[], a1=dict(chosen, plant=None))
++    failed = err == OUTPUT
++    live = M.encode(dict(dict.fromkeys(A.COUNTERS, 0), phase="decoded", status="invalid" if code == 2 else "done", edition="M2-live-2", observer="ordinary", subject=sha256(subject).hexdigest(), challenge="0" * 32, evidence="ok",
++                         stdout_bytes=len(out), stdout_transport="failed" if failed else "ok", records_published=out.count(b"\n") + failed))
++    if A.before_decode(out, err, code):
++        live = M.encode(dict(json.loads(live), phase="before-decode", observer=None, subject=None))
++    seen = code if code >= 0 else 0xC0000005
++    given = lambda b: dict(bound(b), hex=b.hex(), error=None, capped=False, final=True)
++    process = dict(pid=1)
++    offer = dict(fields, profile=profile, mode="production", variant=name, expected=sha256(stream).hexdigest(), image=none, child_stdin=bound(wire))
++    receipt = dict(same, status="ATTESTED", control=None, input_released=True, exit=seen, terminal_exit=seen, exit_sha256=sha256(str(seen).encode()).hexdigest(), process=process, completed_process=process,
++                   loaded=dict(process=process), offered_sha256=fields["source"], offered_wire=bound(wire), offer=offer, actual_child_stdin=dict(bound(wire), final=True, EOF=True), stdout=given(out), stderr=given(err),
++                   live=given(live), environment=dict(LOOM_M2_CHALLENGE="0" * 32), g2=dict(chosen, image_sha256=none, manifest=bound(manifest), control=None),
++                   capture=dict(launched=True, drainer_ran=True, early_close=False, digests_ok=True, exited_before_deadline=True, killed=False, exit=seen, eof=True, eof_before_deadline=True, overflow=False,
++                                live_bytes=len(live), challenge="0" * 32))
++    prepared = lambda *a: (subject, wire, dict(fields, profile=profile))
++    with unittest.mock.patch.multiple(A, resolved_expectations=lambda spec, load: (row, stream, triples, None, dict(source_index=0)), completed=lambda row, *_: row,
++                                      matching=lambda *_: (REFUSES, "the evaluator's words"), prepare=prepared):
++        got = A.compare(row, selection, receipt, raw, manifest, stream)
++    return got.get("conclusion") or "no verdict"
++
++
++class BrokenOffTests(unittest.TestCase):
++    def test_three_judges_give_the_answer_of_the_page(self):
++        self.assertEqual({r[-1] for r in RUNS}, {RIGHT, WRONG, OPEN})
++        for name, runs in ((NAME, RUNS), (CALLS, AT_THE_BOUND), (REFUSED, REFUSALS)):
++            for what, out, code, err, page in runs:
++                for judge in (runner, compared) if name == REFUSED else (runner, compared, streamed):  # a stream that the page refuses has no comparison
++                    with self.subTest(what, document=name, judge=judge.__name__):
++                        got = judge(name, out, code, err)
++                        self.assertEqual(OPEN if judge is compared and got == "no verdict" else got, page)
++
++    def test_the_editions_before_stay_as_they_are(self):
++        self.assertEqual([compared(name, b"", 2, b"", "a3b-pair") for name in (NAME, REFUSED)], [WRONG, WRONG])
++        old = json.loads(DOCUMENTS[NAME])
++        old["context"]["descriptors"]["profile"] = "a3b-pair"
++        case = types.SimpleNamespace(start=old, observer="ordinary")
++        self.assertEqual(K.verdict(case, WHOLE, b"", (0, 2), REFUSES)["conclusion"], OPEN)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/compiler/m2/development/stream_compare.py b/compiler/m2/development/stream_compare.py
+index 2759cbe..288ffbb 100644
+--- a/compiler/m2/development/stream_compare.py
++++ b/compiler/m2/development/stream_compare.py
+@@ -8,7 +8,8 @@ seen is named in the receipt under "missing_evidence". A mismatch needs either t
+ differ, or bytes that are missing after a normal end of the short side. It also needs the reference's own
+ exit 0: "Consume a program purchase only after exit 0" (reference/ocaml/PROGRAM-INPUT.md). One difference is
+ none of these: the image may stop at its own stack or memory guard, which the reference does not have. It then
+-writes a stop record in place of the paid one, and the run is incomplete.
++writes a stop record in place of the paid one, and the run is incomplete. And an image of E4 that ends with exit 2, no output and words
++on its error stream has refused a document that the reference ran. That is a mismatch too (E4-f).
+ 
+ A difference that doesn't count is still in the receipt under "first", with the reasons in "not_counted", and
+ is printed. If the reference had no time to end, a run with more --seconds decides it.
+@@ -724,7 +725,17 @@ def follows_frozen(launcher, expected, first):
+         return False
+ 
+ 
+-def not_counted(first, checked, own_zero, right, other=False):
++def refused(mod, start, first, image, drain):
++    """Has an image of E4 refused the document? It says so with exit 2, no output and a word on its error stream. Without a word it has only broken off (E4-e)."""
++    try:
++        return (start["context"]["descriptors"]["profile"] in DIVISIONS and first["short_side"] == "image" and drain.eof and drain.n == 0
++                and image["exit"] == image["terminal_exit"] == image["capture"]["exit"] == 2 and image["stderr"]["final"] is True and image["stderr"]["bytes"] > 0
++                and mod._unchecked(image["capture"]) is None)
++    except (KeyError, TypeError, AttributeError):
++        return False
++
++
++def not_counted(first, checked, own_zero, right, other=False, refusal=False):
+     """The reasons why this difference is no mismatch. Without any it is one."""
+     short = first["kind"] == "bytes missing"
+     reasons = (
+@@ -733,7 +744,7 @@ def not_counted(first, checked, own_zero, right, other=False):
+         (right, "the image follows the frozen stream here"),
+         (other, "the reference did not give the whole stream that the long row names"),
+         (not short and first["image_guard"] is not None, "the image stopped at its own guard, or the reference's record is cut"),
+-        (short and first["short_side_ended"] is not True, "the short side did not end normally"))
++        (short and first["short_side_ended"] is not True and not refusal, "the short side did not end normally"))
+     return [text for holds, text in reasons if holds]
+ 
+ 
+@@ -825,7 +836,8 @@ def execute(launcher, mod, plan, static, raw, observer, root, argv, env, seconds
+         # A long row has no bytes to look at. So a difference counts only if the reference gave the row's whole stream.
+         long = expected is not None and plan["a1"].get("answer") == LONG
+         right = first["image_follows_frozen"] = expected is not None and not long and follows_frozen(launcher, expected, first)
+-        first["not_counted"] = not_counted(first, checked, own_zero, right, long and not (s.drains[0].eof and is_frozen(s.drains[0], expected)))
++        first["not_counted"] = not_counted(first, checked, own_zero, right, long and not (s.drains[0].eof and is_frozen(s.drains[0], expected)),
++                                           refused(mod, json.loads(raw, parse_int=str), first, image, s.drains[1]))
+         if not first["not_counted"]:
+             verdict = "established mismatch"
+     elif not missing:
+diff --git a/compiler/m2/development/stream_compare_test.py b/compiler/m2/development/stream_compare_test.py
+index 411d8c5..cba50df 100644
+--- a/compiler/m2/development/stream_compare_test.py
++++ b/compiler/m2/development/stream_compare_test.py
+@@ -149,8 +149,8 @@ class Launcher:
+             self.data = self.stream.read()
+             self.eof = True
+ 
+-    def __init__(self, out, code=0):
+-        self.out, self.code = out, code
++    def __init__(self, out, code=0, words=b""):
++        self.out, self.code, self.words = out, code, words
+ 
+     @staticmethod
+     def process_identity(process):
+@@ -170,20 +170,20 @@ class Launcher:
+         line = json.dumps(live, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+         bound = lambda data: dict(bytes=len(data), sha256=sha256(data).hexdigest())
+         return dict(status="ATTESTED", input_released=True, events=["verified-mapped-image"], process=process, loaded=dict(process=process), completed_process=process, offered_wire=bound(raw),
+-                    actual_child_stdin=dict(bound(raw), EOF=True, final=True), stdout=dict(out, final=True), stderr=dict(bytes=0, final=True), exit=code, terminal_exit=code,
++                    actual_child_stdin=dict(bound(raw), EOF=True, final=True), stdout=dict(out, final=True), stderr=dict(bytes=len(self.words), final=True), exit=code, terminal_exit=code,
+                     capture=dict(launched=True, drainer_ran=True, early_close=False, digests_ok=True, exited_before_deadline=True, killed=False, exit=code, eof_before_deadline=True, eof=True,
+                                  overflow=False, live_bytes=len(line), challenge="0" * 32),
+                     live=dict(bound(line), hex=line.hex(), error=None), environment=dict(LOOM_M2_CHALLENGE="0" * 32), worker_stopped=dict.fromkeys(("ready", "stdin", "stdout", "stderr"), True))
+ 
+ 
+-def verdict(case, left, right, exits=(0, 0)):
+-    """The receipt of one whole comparison: the evaluator prints `left`, the image `right`."""
++def verdict(case, left, right, exits=(0, 0), words=b""):
++    """The receipt of one whole comparison: the evaluator prints `left`, the image `right`, and `words` on its error stream."""
+     with tempfile.TemporaryDirectory() as folder:
+         root = Path(folder)
+         (root / "left").write_bytes(left)
+         code = "import sys\nsys.stdin.buffer.read()\nsys.stdout.buffer.write(open('left','rb').read())\nsys.stdout.flush()\nsys.exit(%d)" % exits[0]
+         plan = dict(subject=dict(sha256="5" * 64))
+-        return S.execute(Launcher(right, exits[1]), compare, plan, None, a1_emit.written(case.start), case.observer, root, [sys.executable, "-I", "-c", code], dict(os.environ), 30, 1 << 24, 1 << 22)
++        return S.execute(Launcher(right, exits[1], words), compare, plan, None, a1_emit.written(case.start), case.observer, root, [sys.executable, "-I", "-c", code], dict(os.environ), 30, 1 << 24, 1 << 22)
+ 
+ 
+ class StreamCompareTests(unittest.TestCase):

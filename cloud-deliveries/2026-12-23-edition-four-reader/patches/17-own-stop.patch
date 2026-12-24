@@ -1,0 +1,148 @@
+diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
+index 2e67990..a63ac62 100644
+--- a/compiler/m2/development/broken_off_test.py
++++ b/compiler/m2/development/broken_off_test.py
+@@ -64,6 +64,9 @@ RUNS = [
+     ("a wrong line, crash", LINES[0] + wrong, CRASH, b"", WRONG),
+     ("one line too few, exit 0", b"".join(LINES[:-1]), 0, b"", WRONG),
+     ("the program's own stop and its end", BEFORE + STOP + END, 3, GUARD, OPEN),
++    ("the program's own stop, cut in its line, crash", BEFORE + STOP[:-200], CRASH, b"", OPEN),
++    ("the program's own stop, cut, its last byte wrong", BEFORE + STOP[:-200] + b"?", CRASH, b"", WRONG),
++    ("the program's own stop and nothing after it, exit 0", BEFORE + STOP, 0, b"", OPEN),
+     ("the program's own stop after a wrong line", LINES[0] + wrong + BEFORE[len(LINES[0] + LINES[1]):] + STOP + END, 3, GUARD, WRONG),
+     ("the program's own stop, then a result", BEFORE + STOP + LINES[-1], 3, GUARD, WRONG)]
+ AT_THE_BOUND = [
+diff --git a/compiler/m2/editions/E4/EDITION.md b/compiler/m2/editions/E4/EDITION.md
+index 79e56cf..07096d9 100644
+--- a/compiler/m2/editions/E4/EDITION.md
++++ b/compiler/m2/editions/E4/EDITION.md
+@@ -221,13 +221,13 @@ If the event is refused before the chosen `hold` or `commit`, the refusal ends t
+ 
+ After the line of the stopped event come the `analysis-subject-cut` lines of the open analyses, then the projection. Only the `rule-selection` line of a call refused for work stands before them. In the projection the member `stop` has only the cause for an interruption and only the axis for a refusal. **Exit:** 0 for every run that has a projection, whether it ends with a result, an unmatched call, a refusal or an interruption.
+ 
+-**Limits of a build.** How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. How many events a run may have, how much time and how much storage are limits too, set by the build or by whoever runs it, and a build names only those that it sets itself. These limits are no rule of the edition. A run that meets one is *incomplete*: it writes neither the line that it can't make nor any later one, so there is no whole projection. Lines written before stay. It says outside the record which limit it met, and at which site and visit if it stands at an event. If it has no means left to say so, or breaks off without a word, it is incomplete all the same. Its exit isn't 0. A build that can still choose it takes neither 0 nor 2. If storage runs out before that, it can be any other than 0, also 2, so an exit 2 without a message about the document doesn't show that the document was refused. A build that ends with exit 2 by a rule of this page therefore says on standard error that it refuses the document. An incomplete run never counts as agreement. But what it has written must be the beginning of the expected record, byte for byte, also a last line that was cut off. If it isn't, that is a difference. A limit on the length of a result comes after every refusal and after a stop before the quote or at `hold` of the same event, and before a stop at its `commit`. A limit is never told as a refusal for work or construction. There is one exception. Two limits of a compiled program can be told in the record itself: its bound on open calls (E3-g), and a lack of storage for the line of an event. Then it writes a stop of its own, one that the start didn't order, in place of the line of that call or event, in the form of a stop at `hold` with the cause `stack guard` or `memory guard`, and after it the lines that follow a stop. Such a run is incomplete too, whatever its exit. Of it only what stands before that stop must be the beginning of the expected record. If that isn't so, or if other lines follow the stop, it is a difference.
++**Limits of a build.** How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. How many events a run may have, how much time and how much storage are limits too, set by the build or by whoever runs it, and a build names only those that it sets itself. These limits are no rule of the edition. A run that meets one is *incomplete*: it writes neither the line that it can't make nor any later one, so there is no whole projection. Lines written before stay. It says outside the record which limit it met, and at which site and visit if it stands at an event. If it has no means left to say so, or breaks off without a word, it is incomplete all the same. Its exit isn't 0. A build that can still choose it takes neither 0 nor 2. If storage runs out before that, it can be any other than 0, also 2, so an exit 2 without a message about the document doesn't show that the document was refused. A build that ends with exit 2 by a rule of this page therefore says on standard error that it refuses the document. An incomplete run never counts as agreement. But what it has written must be the beginning of the expected record, byte for byte, also a last line that was cut off. If it isn't, that is a difference. A limit on the length of a result comes after every refusal and after a stop before the quote or at `hold` of the same event, and before a stop at its `commit`. A limit is never told as a refusal for work or construction. There is one exception. Two limits of a compiled program can be told in the record itself: its bound on open calls (E3-g), and a lack of storage for the line of an event. Then it writes a stop of its own, one that the start didn't order, in place of the line of that call or event, in the form of a stop at `hold` with the cause `stack guard` or `memory guard`, and after it the lines that follow a stop. Such a run is incomplete too, whatever its exit, and also if it breaks off within the line of that stop or after it. A cut line counts here if its bytes are the beginning of such a line. Of such a run only the lines before the line of the stop must be the beginning of the expected record. If they aren't, or if anything but the lines that follow a stop comes after it, that is a difference.
+ 
+ **No room for the buffer.** A funded division needs B digits beside its result. A build may ask for them after the WorkHold, when c isn't known yet. If there is no room, the hold is released and the run is incomplete, as at any lack of storage in E3-b. So this can come before a refusal for construction and before a stop at `hold` of the same event. The order given above is for the length of a result alone. For any other limit no order is fixed.
+ 
+ ## E4-f · How to judge the files
+ 
+-Expected records are made without the build that they judge, and frozen before it runs. Compare one fresh run for each observer: all bytes of the standard output, and the exit. For a refused document that is no byte, exit 2, and words on standard error that say so (E4-e). If this page admits the document, such a refusal is a difference. A whole right record with another exit than 0 is incomplete. A run that ends with exit 0 says by it that it is whole, so a record that is then too short is a difference. An incomplete run is judged by E4-e, also one that wrote no line and ended with exit 2 because its storage ran out. FREEZE.md beside this page names the frozen starts.
++Expected records are made without the build that they judge, and frozen before it runs. Compare one fresh run for each observer: all bytes of the standard output, and the exit. For a refused document that is no byte, exit 2, and words on standard error that say so (E4-e). If this page admits the document, such a refusal is a difference. A whole right record with another exit than 0 is incomplete. A run that ends with exit 0 says by it that it is whole, but for the exception in E4-e, so a record that is then too short is a difference. An incomplete run is judged by E4-e, also one that wrote no line and ended with exit 2 because its storage ran out. FREEZE.md beside this page names the frozen starts.
+ 
+ ## E4-g · Boundary
+ 
+diff --git a/compiler/m2/editions/E4/tests/README.md b/compiler/m2/editions/E4/tests/README.md
+index b5f756a..21ccfda 100644
+--- a/compiler/m2/editions/E4/tests/README.md
++++ b/compiler/m2/editions/E4/tests/README.md
+@@ -26,7 +26,7 @@ The page is `EDITION.md`, one folder up, with `MEMBERS.md`, which lists every me
+ |---|---|
+ | match | the same bytes and the same exit |
+ | different | your program came to an end of its own and says something else, or it broke off and what it wrote isn't the beginning of the record. The runner names the first line and the members that differ, the section of the page, and what the right run shows |
+-| incomplete | your program met a limit, crashed, was too slow, or ended with exit 2 without a word. Also a compiled program that stopped for lack of room and says so in the record, with the cause `stack guard` or `memory guard` (E4-e). **That is a failed run and never a match** |
++| incomplete | your program met a limit, crashed, was too slow, or ended with exit 2 without a word. Also a compiled program that stopped for lack of room and says so in the record, with the cause `stack guard` or `memory guard`, also if it broke off in that line or after it (E4-e). **That is a failed run and never a match** |
+ 
+ | In `--cmd` | becomes |
+ |---|---|
+diff --git a/compiler/m2/editions/E4/tests/SHA256SUMS b/compiler/m2/editions/E4/tests/SHA256SUMS
+index 54f8d99..c6533c6 100644
+--- a/compiler/m2/editions/E4/tests/SHA256SUMS
++++ b/compiler/m2/editions/E4/tests/SHA256SUMS
+@@ -1,8 +1,8 @@
+ b404ec6d5bdb316743719d31397b2e0b55f108567fbbfb6c423d53c8ff1f9b5d  KEYS.tsv
+-bf2ea0fb7bc151ec21846f71f282fde0d66c5a50b6321765029036d8085011f8  README.md
++274f302e92bfd0567938c2debf096b6d6adec3460af09e3d64c61390ffa8e1b4  README.md
+ d08dd7b8dc56d470838bd8c04d39cfdd9a930107a4f9d69529724a985de107b2  SET.tsv
+ 05c32275c87c2afedeb86f674416921af60aa136f1852a1a6c847ae0303a6fcf  expected.tsv
+ 1fea28beb9067a9ee4cd536d3512d3923a3476f7254494bc93cd4982a6dd4c3e  records.jsonl.xz
+-62f32bbf1dff5de19b26b27a8d3926edd2a2f55008607cd7f275e4ef129adb40  run.py
+-2e2a9482d50e186a8eecc57cce52e1af8d8da09277720d811aa70d5bba2135d3  run_test.py
++bbd7e8d778097212f1214b0bab0d3bf5b410bbd24d44817e6029bd7aa3d548e6  run.py
++ca4308d99ee6f3c5b3a1a5b9ddf40213b3b74c2376eec23952615fe5455e0d23  run_test.py
+ 2a791df6884790bd173fc61634a16639be8fb8151644b601d14bbe731e1a3b62  starts.jsonl
+diff --git a/compiler/m2/editions/E4/tests/run.py b/compiler/m2/editions/E4/tests/run.py
+index 1ecbbeb..d8656ad 100644
+--- a/compiler/m2/editions/E4/tests/run.py
++++ b/compiler/m2/editions/E4/tests/run.py
+@@ -91,17 +91,29 @@ def judge(want, code, out, err):
+     if code == 2 and not out: return "different", "the program refuses a document that the page admits"
+     return "incomplete", f"exit {code}" + (", which is no end of a run" if not out else " after some output")
+ 
+-def own_stop(want, got, own):
++def stopped(due, latest, cause):
++    """the line that a program writes in place of the paid line `due`, if it stops there of its own accord. latest = the debit before it"""
++    k = next(i for i, f in enumerate(due["fragments"]) if f["phase"] in ("FullHold", "Hold")); pair = due["fragments"][k]["pair"]; spent = [x - y for x, y in zip(due["committed_pair"], due["event_debit"])]; n = due["committed_prefix_before"]
++    stop = dict({m: due[m] for m in ("definition", "occurrence", "site", "visit")}, after="hold", cause=cause, committed_pair=spent, committed_prefix=n, outstanding_at_stop=pair, phase="HostStop", scheduled_stage="after_full_hold")
++    line = dict(due, attempted_debit=None, committed_pair=spent, committed_prefix_after=n, debit_attempted=False, event_debit=[0, 0], holds_consumed=[], holds_released=[pair], latest_debit=latest, phase="HostStop", settled=due["balances_before"],
++                terminal=dict(stop=stop), fragments=due["fragments"][:k + 1] + [dict(phase="HostStop", after="hold", cause=cause, outstanding=pair), dict(phase="Release", pair=pair)])
++    if "primitive" in due: line["primitive"] = dict.fromkeys(("position_check", "result_source", "route"), "unreached")
++    return line
++
++def own_stop(want, got):
+     """the cause, if a compiled program tells in the record that it had no room for one more call or line (E4-e). The lines before are right, and after the stop come
+-    only the cuts of open analyses and a projection with the same cause. own = the schedule of the document: a stop that it orders isn't the program's own"""
+-    a, b = want.split(b"\n"), got.split(b"\n")[:-1]
++    only the cuts of open analyses and a projection with the same cause. The line of the stop may be cut off, and what follows it may be missing"""
++    a, b = want.split(b"\n"), got.split(b"\n"); tail = b.pop()
+     try:
+-        i = next(i for i, x in enumerate(b) if x != a[i]); due, stop = json.loads(a[i]), json.loads(b[i]); cause = stop["terminal"]["stop"]["cause"]
+-        if cause not in ("stack guard", "memory guard") or stop["phase"] != "HostStop" or isinstance(own, dict) and own["cause"] == cause: return None
+-        if any(stop[k] != due[k] for k in ("kind", "event", "site", "visit", "activation")) or cause == "stack guard" and stop["event"] != "call": return None
+-        rest = [json.loads(x) for x in b[i + 1:]]
+-        if rest and rest[-1]["kind"] == "public-projection" and rest.pop()["projection"].get("stop") != {"cause": cause}: return None
+-        return None if any(x.get("transition") != "analysis-subject-cut" or x["stop"] != stop["terminal"]["stop"] for x in rest) else f"{cause} at {stop['site']}, visit {stop['visit']}"
++        i = next(i for i, x in enumerate([*b, tail]) if x != a[i]); due = json.loads(a[i]); latest = next((x["latest_debit"] for x in map(json.loads, reversed(a[:i])) if x["kind"] == "private-event"), [0, 0])
++        for cause in ("stack guard", "memory guard") if due["event"] == "call" else ("memory guard",):
++            stop = stopped(due, latest, cause); line = dump(stop).encode(); told = f"{cause} at {stop['site']}, visit {stop['visit']}"
++            if i == len(b) and line.startswith(tail): return told + ", cut off"
++            if i == len(b) or b[i] != line: continue
++            rest = [json.loads(x) for x in b[i + 1:]]
++            if rest and rest[-1]["kind"] == "public-projection" and rest.pop()["projection"].get("stop") != {"cause": cause}: return None
++            return None if any(x.get("transition") != "analysis-subject-cut" or x["stop"] != stop["terminal"]["stop"] for x in rest) else told
++        return None
+     except (StopIteration, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError): return None
+ 
+ def where(a, b, path=""):
+@@ -178,7 +190,7 @@ def main(argv=None):
+     with ThreadPoolExecutor(a.jobs) as ex: done = list(ex.map(one, jobs))
+     for i, (r, o, v, why, out, err) in enumerate(done):      # E4-e: an incomplete run is no agreement, but what it wrote must be the beginning of the record
+         if not (v == "incomplete" and out or why == "other bytes") or stored()[r["name"], o].encode().startswith(out): continue
+-        own = own_stop(stored()[r["name"], o].encode(), out, json.loads(docs[r["name"]])["context"]["schedule"]) if want[r["name"], o][0] == 0 else None
++        own = own_stop(stored()[r["name"], o].encode(), out) if want[r["name"], o][0] == 0 else None
+         if own: done[i] = (r, o, "incomplete", f"the program's own stop, {own}", out, err)
+         elif v == "incomplete":
+             done[i] = (r, o, "different", f"{why}, and what it wrote isn't the beginning of the record: {explain(stored()[r['name'], o].encode(), out)}", out, err)
+diff --git a/compiler/m2/editions/E4/tests/run_test.py b/compiler/m2/editions/E4/tests/run_test.py
+index f3903f9..1acb9ef 100644
+--- a/compiler/m2/editions/E4/tests/run_test.py
++++ b/compiler/m2/editions/E4/tests/run_test.py
+@@ -17,11 +17,15 @@ elif code == 0:
+     if how == "silent": code, out = 2, b""
+     if how.startswith("own stop"):       # the last paid event has no room for its line
+         lines = [json.loads(l) for l in out.splitlines()]; k = max(i for i, l in enumerate(lines) if l["kind"] == "private-event" and l["debit_attempted"]); cause = "stack guard" if "stack" in how else "memory guard"
+-        e, p = lines[k], lines[-1]; stop = dict(cause=cause); e.update(phase="HostStop", terminal=dict(stop=stop)); p["projection"] = dict(stop=stop)
++        sys.path.insert(0, w["here"]); sys.dont_write_bytecode = True; import run; p = lines[-1]; p["projection"] = dict(stop=dict(cause=cause))
++        e = lines[k] = run.stopped(lines[k], next((l["latest_debit"] for l in reversed(lines[:k]) if l["kind"] == "private-event"), [0, 0]), cause)
+         if "wrong site" in how: e["site"] = "d.none"
++        if "wrong balance" in how: e["settled"] = [0, 0]
+         if "a result" in how: p["projection"] = dict(result=0)
+         if "wrong line" in how: lines[0]["batch"] = "x"
+         code, out = 3, "".join(json.dumps(l, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n" for l in [*lines[:k + 1], p]).encode()
++        if "exit 0" in how: code, out = 0, b"".join(out.splitlines(True)[:-1])
++        if "cut" in how: out = b"".join(out.splitlines(True)[:-1])[:-99] + (b"?" if "other bytes" in how else b"")
+     if how == "limit": code, out = 3, b"".join(out.splitlines(True)[:1])
+     if how == "limit, wrong line": code, out = 3, b"".join(out.splitlines(True)[:1]).replace(b'"W":', b'"W":1', 1)
+     if how == "limit, cut line": code, out = 3, out[:len(out) // 2]
+@@ -77,9 +81,10 @@ def main():
+                 must(what + (", sealed anew" if sealed else ""), code == 1 and words in said and "WHOLE" in said and not os.path.exists(ran), said); shutil.rmtree(f)
+         want = {(l[0], l[1]): int(l[2]) for l in (l.split("\t") for l in open(os.path.join(HERE, "expected.tsv"), encoding="utf-8").read().splitlines()[1:])}
+         with lzma.open(os.path.join(HERE, "records.jsonl.xz"), "rt", encoding="utf-8", newline="\n") as f: some = {a + " " + o: (want[a, o], x) for a, o, x in map(json.loads, f) if a in NAMES}
++        some["here"] = HERE
+         json.dump(some, open(os.path.join(t, "some.json"), "w")); open(os.path.join(t, "stand_in.py"), "w").write(STAND_IN)
+         for how, m, d, i in (("right", 8, 0, 0), ("other words", 8, 0, 0), ("admits", 6, 2, 0), ("speaks", 6, 2, 0), ("refuses", 2, 6, 0), ("silent", 0, 0, 8), ("limit", 2, 0, 6),
+-                ("own stop", 2, 0, 6), ("own stop, stack, at no call", 2, 6, 0), ("own stop, wrong site", 2, 6, 0), ("own stop, then a result", 2, 6, 0), ("own stop, after a wrong line", 2, 6, 0),
++                ("own stop", 2, 0, 6), ("own stop, stack, at no call", 2, 6, 0), ("own stop, wrong site", 2, 6, 0), ("own stop, wrong balance", 2, 6, 0), ("own stop, exit 0, nothing after it", 2, 0, 6), ("own stop, cut in its line", 2, 0, 6), ("own stop, cut, other bytes", 2, 6, 0), ("own stop, then a result", 2, 6, 0), ("own stop, after a wrong line", 2, 6, 0),
+                 ("limit, wrong line", 2, 6, 0), ("limit, cut line", 2, 0, 6), ("limit, cut line of other bytes", 2, 6, 0), ("limit where a refusal is due", 6, 0, 2), ("a line, then a limit, where a refusal is due", 6, 2, 0),
+                 ("limit 0", 2, 6, 0), ("one digit", 2, 6, 0), ("spaces", 2, 6, 0), ("no line feed", 2, 6, 0)):
+             q = lambda s: '"' + s.replace("\\", "/") + '"'

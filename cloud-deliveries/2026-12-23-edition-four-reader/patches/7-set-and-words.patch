@@ -1,0 +1,46 @@
+diff --git a/compiler/m2/development/a4_set.py b/compiler/m2/development/a4_set.py
+index 821102d..528b70e 100644
+--- a/compiler/m2/development/a4_set.py
++++ b/compiler/m2/development/a4_set.py
+@@ -13,6 +13,7 @@ import argparse
+ from collections import Counter
+ from concurrent.futures import ThreadPoolExecutor
+ import csv
++import hashlib
+ import json
+ import lzma
+ from pathlib import Path
+@@ -36,6 +37,11 @@ def main():
+     args = parser.parse_args()
+     args.folder.mkdir()
+     sys.set_int_max_str_digits(0)
++    # The set and its runner are the bytes that were frozen.
++    for line in (SET / "SHA256SUMS").read_text(encoding="ascii").splitlines():
++        digest, name = line.split(maxsplit=1)
++        if hashlib.sha256((SET / name.lstrip("*")).read_bytes()).hexdigest() != digest:
++            raise SystemExit("editions/E4/tests/%s isn't the file of SHA256SUMS" % name)
+     k, n = map(int, args.part.split("/"))
+     small = {r["name"] for r in csv.DictReader((SET / "SET.tsv").open(encoding="utf-8", newline=""), delimiter="\t", quoting=csv.QUOTE_NONE) if r["set"] == "small"}
+     documents = [d for d in map(json.loads, (SET / "starts.jsonl").open("rb")) if args.only in d["start"] and (args.set == "large" or d["start"] in small)][k - 1::n]
+@@ -71,6 +77,8 @@ def main():
+         rows = dict(pool.map(one, documents))
+     others = {name: [list(x) for x in dict.fromkeys(map(tuple, seen))] for name, seen in rows.items() if any(kind != "match" for kind, _ in seen)}
+     failed = [name for name in rows if others.get(name) != known.get(name) or "DIFFERENT" in str(others.get(name))]
++    if args.set == "large" and not args.only and n == 1:
++        failed += sorted(set(known) - set(rows))  # a name in the list that the set doesn't have
+     (args.folder / "report.json").write_text(json.dumps(others, indent=1), encoding="utf-8")
+     print(json.dumps(dict(documents=len(rows), runs=dict(Counter(kind for seen in rows.values() for kind, _ in seen)), failed=[[f, others.get(f, "four matches")] for f in failed])))
+     return 1 if failed or not rows else 0
+diff --git a/reference/ocaml/PROGRAM-INPUT.md b/reference/ocaml/PROGRAM-INPUT.md
+index b47fdd0..76c07e9 100644
+--- a/reference/ocaml/PROGRAM-INPUT.md
++++ b/reference/ocaml/PROGRAM-INPUT.md
+@@ -144,7 +144,7 @@ Names are those of `a3b-pair`: the k-th value formed is value k, a computed zero
+ 
+ The steps of `and`, `or` and `xor` are R+1, PROPOSED by the review of prices; the draft has 2(max(a,b)+1). `bitwise_steps` in `src/program.ml` is the one line that decides it.
+ 
+-Under a4-pair an operation can be paid for and still form a number wider than 8,000,000 binary digits (`digits_bound` in `src/program.ml`): a left shift or a product, and also a sum, a quotient or a remainder, since an admitted number may be that wide. This build doesn't form such a number. A division is held to it for each of its two numbers. It stops when the full pair is held and before the Stage, writes no further line of the record, names site, visit and width on stderr, and ends with exit 4. That is a limit of the build and no refusal: the run is incomplete, and no comparison counts it. It bounds the store and not the time: the time of a run grows with the square of the width, about 13 seconds at 200,000 digits, so a paid shift just below the limit takes hours.
++Under a4-pair an operation can be paid for and still form a number wider than 8,000,000 binary digits (`digits_bound` in `src/program.ml`): a left shift or a product, and also any other number that `add`, `sub`, `shr`, `and`, `or`, `xor` or a division forms, since an admitted number may be wider. A division by zero forms no number and never meets the limit. This build doesn't form such a number. A division is held to it for each of its two numbers. It stops when the full pair is held and before the Stage, writes no further line of the record, names site, visit and width on stderr, and ends with exit 4. That is a limit of the build and no refusal: the run is incomplete, and no comparison counts it. It bounds the store and not the time: the time of a run grows with the square of the width, about 13 seconds for a shift to 200,000 digits and half a minute for a product of 20,000 by 10,000, so a paid shift just below the limit takes hours.
+ 
+ ## Case analysis and rules
+ 

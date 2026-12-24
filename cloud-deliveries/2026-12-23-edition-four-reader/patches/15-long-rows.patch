@@ -1,0 +1,141 @@
+diff --git a/compiler/m2/development/long_rows.py b/compiler/m2/development/long_rows.py
+index 3cbc121..e917357 100644
+--- a/compiler/m2/development/long_rows.py
++++ b/compiler/m2/development/long_rows.py
+@@ -1,4 +1,4 @@
+-"""Make the frozen rows of one long run of edition 3 from the reference evaluator alone. Windows.
++"""Make the frozen rows of one long run of edition 3 or 4 from the reference evaluator alone. Windows.
+ 
+ python -B long_rows.py START.json NEW_DIR EVALUATOR_BUILD [--bytes N]
+ 
+@@ -10,7 +10,8 @@ modes). The file has no time and no path of this computer: anybody who repeats t
+ `end` is the number of holds, owners and blocks that a run has acquired at its end. It comes from the start and the stream by the rules of S2, and
+ from no image. The offer comes from the compiler's own writer; the gate reads the start again by itself before it lets an image have it.
+ 
+-The rows lie where the plan says, so a table may stand outside this repository. stream_compare.py --answer long-row runs them.
++The rows lie where the plan says, so a table of edition 3 may stand outside this repository. The gate lets a row of edition 4 through only if the same
++row stands in frozen/A1/addenda/E4-A4-LONG/CONTROLS.json of this tree. stream_compare.py --answer long-row runs them.
+ """
+ import argparse
+ import hashlib
+@@ -62,17 +63,23 @@ class Account:
+         # The image makes the empty tuple and none itself if no entry is one.
+         empty = any(map(unit, held))
+         none = any(type(v) is list and v[:4] == ["case", "option", 2, 0] and unit(pool[v[4]]) for v in held)
+-        self.blocks = len(reached) + (not empty) + (not none)
++        # A program with a division makes the zero of n divided by 0 itself, if no entry that it holds is one.
++        divides = any(x[:2] == ["prim", "divmod"] for d in start["program"]["definitions"].values() for x in d["sites"].values())
++        zero = any(v == 0 if type(v) is int else v[:2] == ["natural", 1] and v[2] == "0" for v in held)
++        self.blocks = len(reached) + (not empty) + (not none) + (divides and not zero)
+         self.pool, self.owners = self.blocks + sum(len(below(v)) for v in held) + (not none), 0
+ 
+     def take(self, record):
+         if record["kind"] == "private-event" and record["phase"] == "Commit":
+             self.owners += record["event"] != "call"
+             if stream_compare.formed(record):
+-                self.blocks += 1
+-                self.owners += len(record["fragments"][-1]["publication"].get("slots", ()))
++                made = record["fragments"][-1]["publication"]
++                self.blocks += 1 + len(made.get("natural_stages", ()))  # a division by a positive number makes its two numbers besides
++                self.owners += len(made.get("slots", ()))
+         elif record.get("transition") == "analysis-select":
+             self.owners += record["selection"]["kind"] != "else"
++        elif record.get("transition") == "rule-selection" and record["selection"] == "matched":
++            self.owners += len(record["selected"]["substitution"])  # each variable of the chosen head
+ 
+     @property
+     def end(self):
+@@ -123,7 +130,7 @@ def rows(build, raw, limit):
+     """The rows of one start, and the two offers."""
+     start = json.loads(raw)
+     profile = start["context"]["descriptors"]["profile"]
+-    need(profile in E3_PROFILES and "reading" not in start, "no start of edition 3 without a reading")
++    need(profile in E3_PROFILES and "reading" not in start, "no start of edition 3 or 4 without a reading")
+     suite = next(name for name, of in LONG_SUITES.items() if of == profile)
+     out, offers = [], {}
+     for observer in OBSERVERS:
+diff --git a/compiler/m2/development/long_rows_test.py b/compiler/m2/development/long_rows_test.py
+index cf28a7d..4c7517b 100644
+--- a/compiler/m2/development/long_rows_test.py
++++ b/compiler/m2/development/long_rows_test.py
+@@ -74,11 +74,22 @@ class LongRowTests(unittest.TestCase):
+     def test_the_gate_takes_it_for_edition_3(self):
+         """So the launcher asks the gate, and p2_runs.table counts it as gated."""
+         row = table()
+-        self.assertEqual((p2_runs.family(row, "production"), {s: p2_runs.E3_SUITES.get(s) for s in a1_emit.LONG_SUITES}), ("E3", a1_emit.LONG_SUITES))
++        self.assertEqual((p2_runs.family(row, "production"), {s: p2_runs.LATER_SUITES.get(s) for s in a1_emit.LONG_SUITES}), ("E3", a1_emit.LONG_SUITES))
+         for change in (dict(profile="a2-pair"), dict(build_mode="development")):
+             with self.assertRaises(ValueError):
+                 p2_runs.family(dict(row, **change), "production")
+ 
++    def test_a_row_of_edition_4(self):
++        """The same way for a division, up to the gate. There a long row of E4 needs its table in the tree, as each row of E4 does."""
++        case = K.KEPT["45 divided by 6"]
++        raw = a1_emit.written(case.start)
++        stream, end = long_rows.measured(case.lines, raw, case.observer, 1 << 24)
++        row = dict(table(), suite="E4-A4-LONG", profile="a4-pair", source=long_rows.bind(raw), stream=stream, end=end, reference_stderr=long_rows.bind(b""))
++        got = a1_emit.expectations(*named(row, source=long_rows.bind(raw)))[0]
++        self.assertEqual(S.row_tests(compare, got, receipt(got)), dict.fromkeys(S.ROW_TESTS, True))
++        self.refused("long row$", dict(row, suite="E3-A3B-LONG"), source=long_rows.bind(raw))
++        self.assertEqual((p2_runs.family(row, "production"), p2_runs.untabled(row)), ("E4", "there is no table of stored starts E4-A4-LONG in this tree"))
++
+     def test_no_other_way_passes_it(self):
+         """The plain comparer asks for the bytes of the stream and of the floors, and such a plan has none."""
+         spec, load = named(table())
+@@ -137,6 +148,27 @@ class LongRowTests(unittest.TestCase):
+             account.take(record)
+             self.assertEqual([b - a for a, b in zip(before, account.end)], [0, *more], record)
+ 
++        head = dict(kind="private-structure", transition="rule-selection", selection="matched", selected=dict(substitution=["x", "y"]))
++        division = commit("divmod", 6, natural_stages=["q", "r"], slots=["q", "r"])  # two numbers and their pair
++        by_zero = commit("divmod", 3, slots=["zero", "x"])
++        for record, more in ((head, (2, 0)), (dict(head, selection="unmatched"), (0, 0)), (division, (3, 3)), (by_zero, (3, 1))):
++            before = account.end
++            account.take(record)
++            self.assertEqual([b - a for a, b in zip(before, account.end)], [0, *more], record)
++
++    def test_the_standing_zero(self):
++        """A program that divides makes a zero before its first event, if it holds none. One that doesn't divide makes none."""
++        start = K.KEPT["45 divided by 6"].start
++        self.assertNotIn(0, start["pool"].values())
++        site = next(k for k, x in start["program"]["definitions"]["d"]["sites"].items() if x[:2] == ["prim", "divmod"])
++        other = copy.deepcopy(start)
++        other["program"]["definitions"]["d"]["sites"][site][1] = "mul"
++        plain = long_rows.Account(other).end
++        self.assertEqual(long_rows.Account(start).end, [plain[0] + 1, 0, plain[2] + 1])
++        for zero in (0, ["natural", 1, "0"]):
++            held = [long_rows.Account(dict(s, pool=dict(s["pool"], none=zero), builtin_pool=[*s["builtin_pool"], "none"])).end for s in (start, other)]
++            self.assertEqual(held, [[plain[0] + 1, 0, plain[2] + 1]] * 2)
++
+     def test_the_tool_reads_a_stream(self):
+         stream, end = long_rows.measured(CASE.lines, RAW, CASE.observer, 1 << 24)
+         self.assertEqual(stream, dict(long_rows.bind(b"".join(CASE.lines)), records=len(CASE.lines)))
+diff --git a/compiler/m2/integration/p2_runs.py b/compiler/m2/integration/p2_runs.py
+index 878efa4..13b36e0 100644
+--- a/compiler/m2/integration/p2_runs.py
++++ b/compiler/m2/integration/p2_runs.py
+@@ -23,8 +23,9 @@ E2_SUITES = ("E2-A2A", "E2-A2B")
+ E2_PROFILES = ("a2-pair", "a2-tuple-pair")
+ # Each table of E3 has one profile, and no row with another one.
+ E3_SUITES = {"E3-A3A": "a3a-pair", "E3-A3B": "a3b-pair", "E3-A3A-LONG": "a3a-pair", "E3-A3B-LONG": "a3b-pair"}
+-# PROPOSED: the name of the table of E4. While it is not in the tree, or has not this row, no run of it gets its input.
+-E4_SUITES = {"E4-A4": "a4-pair"}
++# PROPOSED: the names of the tables of E4. While such a table is not in the tree, or has not this row, no run of it gets its input. This holds
++# for a long row too, although stream_compare.py takes its row from the place that the plan names.
++E4_SUITES = {"E4-A4": "a4-pair", "E4-A4-LONG": "a4-pair"}
+ LATER_SUITES = {**E3_SUITES, **E4_SUITES}
+ # Frozen rows of E2 whose start has another profile. The receiver has no way for them.
+ OUTSIDE = {"TI07": "b2-pair", "gate-b4": "b4-pair", "gate-b8": "b8-pair", "grounds-5": "unregistered", "grounds-5b": "unregistered"}
+diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
+index 8d93cb1..7a94c6b 100644
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -481,7 +481,7 @@ def later(row):
+ # A row whose stream is too long for a file. It names the stream by digest, bytes and records, and the holds at its end. A plan names
+ # it with this answer, and only development/stream_compare.py can pass it. development/long_rows.py makes such a table.
+ LONG="long-row-1"
+-LONG_SUITES={"E3-A3A-LONG":"a3a-pair","E3-A3B-LONG":"a3b-pair"}
++LONG_SUITES={"E3-A3A-LONG":"a3a-pair","E3-A3B-LONG":"a3b-pair","E4-A4-LONG":"a4-pair"}
+ 
+ 
+ def arm(row):
