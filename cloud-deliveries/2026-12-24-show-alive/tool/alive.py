@@ -270,6 +270,7 @@ def measure(start, path, **o):
     v = w.rows[at - 1] if at else (0, 0, 0, 0, None, None)
     return {"peak": best, "step": at, "site": v[4], "event": v[5], "values": v[0], "calls": v[1], "waiting": v[2], "asked": v[3], "steps": len(w.rows), "ending": w.ending}, w
 
+COLOURS = ("#257de0", "#f47230", "#00b894", "#f2a600")
 PARTS = ("values", "open calls", "waiting names", "this step")
 def picture(rows, wide=64, high=12):
     """The course as text. A column is one or more steps and shows the greatest of them, a letter for each part."""
@@ -281,6 +282,27 @@ def picture(rows, wide=64, high=12):
         out.append(f"{-(-top * h // high) if h in (high, 1 + high // 2) else '':>8} |{t}".rstrip())
     peak = next(i for i, r in enumerate(cols) if sum(r[:4]) == top)
     return "\n".join(out + [f"{'0':>8} +{'-' * wide}", " " * 10 + " " * peak + "^ the peak", f"          step 1 to {n};  v values, c open calls, w waiting names, + asked by the step"])
+
+def drawing(m, rows, title, says):
+    """The course as an SVG: four bands, one on the other, the peak marked."""
+    from html import escape
+    from textwrap import wrap
+    n, top, x0, y0, wide, high = len(rows), m["peak"], 60, 92, 680, 260
+    cols = [max(rows[c * n // k:(c + 1) * n // k], key=lambda r: sum(r[:4])) for k in [min(n, wide // 2)] for c in range(k)]; step = wide / len(cols)
+    y = lambda v: y0 + high - v * high / top
+    text = lambda x, h, s, size=13, ink="#666666", at="start", more="": f'<text x="{x:.1f}" y="{h:.1f}" font-size="{size}" fill="{ink}" text-anchor="{at}"{more}>{escape(s)}</text>'
+    says = wrap(says, 104); tall = y0 + high + 60 + 19 * len(says)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 {tall}" font-family="system-ui,sans-serif" role="img"><title>{escape(title)}: peak {top} at step {m["step"]}</title>', f'<rect width="770" height="{tall}" fill="#ffffff"/>', text(20, 28, title, 17, "#191919", more=' font-weight="600"')]
+    at = 20
+    for name, ink in zip(("digits and slots of values made", "calls not finished", "names kept by waiting calls", "asked for by the step"), COLOURS): out += [f'<rect x="{at}" y="44" width="11" height="11" rx="2" fill="{ink}"/>', text(at + 16, 54, name, 12)]; at += 38 + 6.1 * len(name)
+    for v in sorted({0, top // 2, top}): out += [f'<path d="M{x0} {y(v):.1f}H{x0 + wide}" stroke="{"#c2c2c2" if v == 0 else "#e7e7e7"}"/>', text(x0 - 8, y(v) + 4, str(v), 12, at="end")]
+    for k, ink in enumerate(COLOURS):
+        up = "".join(f"H{x0 + i * step:.1f}V{y(sum(r[:k + 1])):.1f}" for i, r in enumerate(cols)); down = "".join(f"H{x0 + (i + 1) * step:.1f}V{y(sum(r[:k])):.1f}" for i, r in reversed(list(enumerate(cols))))
+        out.append(f'<path d="M{x0} {y(0):.1f}{up}H{x0 + wide}{down}Z" fill="{ink}"/>')
+    i = next(i for i, r in enumerate(cols) if sum(r[:4]) == top); px = x0 + (i + .5) * step; side = "start" if px < 420 else "end"
+    out += [f'<path d="M{px:.1f} {y0 - 5}l-5 -8h10z" fill="#191919"/>', text(px + (10 if side == "start" else -10), y0 - 7, f'peak {top}, at step {m["step"]}', 13, "#191919", side, ' font-weight="600"')]
+    out += [text(x0, y0 + high + 18, "step 1", 12), text(x0 + wide, y0 + high + 18, f"step {n}", 12, at="end")] + [text(20, y0 + high + 48 + 19 * i, s, 14, "#191919") for i, s in enumerate(says)]
+    return "\n".join(out + ["</svg>", ""])
 
 def main():
     a = argparse.ArgumentParser(usage=__doc__.split("usage: ")[1].split("\n")[0], add_help=False)
@@ -307,6 +329,7 @@ def main():
         hit = next((i for i, r in enumerate(w.rows, 1) if r[6] and r[3] and sum(r[:4]) > o.limit), None)
         print(f"A limit of {o.limit} would " + (f"stop it at step {hit} ({w.rows[hit - 1][4]}), which needs {sum(w.rows[hit - 1][:4])}." if hit else "not be noticed."))
     if o.picture: print(picture(w.rows))
-    if o.svg: from_svg(o, m, w)
+    if o.svg:
+        with open(o.svg, "w", encoding="utf-8") as f: f.write(drawing(m, w.rows, o.title or start["start"], o.says))
 
 if __name__ == "__main__": main()
