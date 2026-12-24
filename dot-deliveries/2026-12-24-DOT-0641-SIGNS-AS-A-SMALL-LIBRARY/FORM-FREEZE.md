@@ -1,0 +1,13 @@
+# Signed values as today's library (PROPOSED, not adopting an integer edition)
+
+Choose one declared choice signed with two alternatives: signed.0(n) represents +n (including 0), signed.1(n) represents −n only for n>0. Canonicality is a user contract; a forged signed.1(0) is not an admitted canonical library value, even though it can be a legal Loom choice. Every public definition on valid inputs preserves it. Construct from natural or use negative(n), which normalizes zero. Read magnitude by case analysis with an appropriately typed payload; no new primitive or kind. 
+Alternative in five lines:
+1. Hold integer as tuple <p,n>, value p−n.
+2. Canonical iff at least one component is zero; zero=<0,0>.
+3. Normalize by <p−n,n−p> using truncated naturals.
+4. Add componentwise then normalize; multiply positive cross terms and negative cross terms separately then normalize.
+5. Tuple construction 3 cells versus one case with existing payload2; each tuple field read has paid Get, while choice bind is structural but payload reading costs 1. Choice branch overhead varies, not a blanket numeric dominance proof.
+
+Library operations: fromNat, negative, negate, add, subtract (add with negate), multiply, compare (order.0/1/2), abs, dividePositive(x,d). Add same-sign magnitudes; for mixed signs difference larger minus smaller, choose corresponding sign with zero normalized. Compare negatives by reversed magnitude, signs otherwise ordered. Multiplication sign XOR and canonical zero. Positive division: ordinary natural divmod of magnitude a by d>0; q,r, return <signed.0(q),r> for nonnegative. For negative and r=0 return <negative(q),0>, else <negative(q+1),d−r>. Then x=d*q+r, 0≤r<d. No library claim for d=0; caller test d=0 before call, can return option.0 without a division value. Test harness does so; actual positive-divisor library does not need a duplicate zero guard. Remainder is natural.
+ 
+Prices: compare plain natural primitive and signed library entry from a shared dispatch/argument extraction wrapper, including actual W/C paid. Freeze sample width in binary digits as E4 uses (1,10,100; width(0)=1), all signs with values at lo, lo+1, hi within width, width1 0/1. Cross both operand magnitude samples (includes equal, near-cancel, extremes, both orderings), three unary conversion/negate/abs cases, all add/sub/mul/cmp and positive division. Report min/max **over explicitly frozen finite panel**, not global analytic extrema at100 bits; natural operations compare magnitudes, not the same signed mathematical result. Source-level formation/read charge reasons separate from measured paired prices, no integer edition claims. If time caps stop width panels, report counts.

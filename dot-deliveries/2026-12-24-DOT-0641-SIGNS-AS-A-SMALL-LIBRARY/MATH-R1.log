@@ -1,0 +1,165 @@
+SignedMath.lean:66:59: error: unsolved goals
+case pos
+a✝ : Nat
+⊢ (match negative a✝ with
+    | S.pos n => ↑n
+    | S.neg n => -↑n) =
+    -↑a✝
+
+case neg
+a✝ : Nat
+⊢ (match fromNat a✝ with
+    | S.pos n => ↑n
+    | S.neg n => -↑n) =
+    ↑a✝
+SignedMath.lean:74:59: warning: `Int.ofNat_add_out` has been deprecated: Use `Int.ofNat_add_ofNat` instead
+SignedMath.lean:74:59: warning: Possibly looping simp theorem: `Int.ofNat_add_out`
+
+Note: Possibly caused by: `Int.natCast_add`
+
+Hint: You can disable a simp theorem from the default simp set by passing `- theoremName` to `simp`.
+SignedMath.lean:74:26: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+SignedMath.lean:80:47: warning: `Int.ofNat_mul_out` has been deprecated: Use `Int.ofNat_mul_ofNat` instead
+SignedMath.lean:80:47: warning: Possibly looping simp theorem: `Int.ofNat_mul_out`
+
+Note: Possibly caused by: `Int.natCast_mul`
+
+Hint: You can disable a simp theorem from the default simp set by passing `- theoremName` to `simp`.
+SignedMath.lean:80:26: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+SignedMath.lean:83:22: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case pos.pos.isTrue
+a✝¹ a✝ : Nat
+h✝ : a✝¹ < a✝
+⊢ 0 = 0
+SignedMath.lean:83:12: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case pos.neg
+a✝¹ a✝ : Nat
+hb : 0 < a✝
+⊢ 2 = if ↑a✝¹ < -↑a✝ then 0 else if ↑a✝¹ = -↑a✝ then 1 else 2
+SignedMath.lean:83:12: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case neg.pos
+a✝¹ a✝ : Nat
+ha : 0 < a✝¹
+⊢ 0 = if -↑a✝¹ < ↑a✝ then 0 else if -↑a✝¹ = ↑a✝ then 1 else 2
+SignedMath.lean:83:22: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case neg.neg.isTrue
+a✝¹ a✝ : Nat
+ha : 0 < a✝¹
+hb : 0 < a✝
+h✝ : a✝ < a✝¹
+⊢ 0 = 0
+SignedMath.lean:90:8: warning: `Int.ofNat_add_out` has been deprecated: Use `Int.ofNat_add_ofNat` instead
+SignedMath.lean:90:28: warning: `Int.ofNat_mul_out` has been deprecated: Use `Int.ofNat_mul_ofNat` instead
+SignedMath.lean:97:10: error: unsolved goals
+case pos
+d : Nat
+hd : 0 < d
+n : Nat
+⊢ (match fromNat (n / d) with
+        | S.pos n => ↑n
+        | S.neg n => -↑n) *
+        ↑d +
+      ↑n % ↑d =
+    ↑n
+SignedMath.lean:106:38: error(lean.unknownIdentifier): Unknown constant `Nat.cast_ofNat`
+SignedMath.lean:110:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  -?a * ?b
+in the target expression
+  (match negative (n / d) with
+        | S.pos n => ↑n
+        | S.neg n => -↑n) *
+        ↑d +
+      ↑0 =
+    -↑n
+
+case left
+d : Nat
+hd : 0 < d
+n : Nat
+em : ↑(n / d) * ↑d = ↑n
+hr : n % d < d
+h : n % d = 0
+hr0 : ↑(n % d) = 0
+⊢ (match negative (n / d) with
+        | S.pos n => ↑n
+        | S.neg n => -↑n) *
+        ↑d +
+      ↑0 =
+    -↑n
+SignedMath.lean:114:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  -?a * ?b
+in the target expression
+  (match negative (n / d + 1) with
+          | S.pos n => ↑n
+          | S.neg n => -↑n) *
+          ↑d +
+        ↑(d - n % d) =
+      -↑n ∧
+    d - n % d < d
+
+d : Nat
+hd : 0 < d
+n : Nat
+em : ↑(n / d) * ↑d + ↑(n % d) = ↑n
+hr : n % d < d
+h : ¬n % d = 0
+⊢ (match negative (n / d + 1) with
+          | S.pos n => ↑n
+          | S.neg n => -↑n) *
+          ↑d +
+        ↑(d - n % d) =
+      -↑n ∧
+    d - n % d < d
+SignedMath.lean:98:31: warning: This simp argument is unused:
+  positive_nat_identity
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [dividePositive, value, Nat.mod_lt _ hd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SignedMath.lean:106:17: warning: This simp argument is unused:
+  negative_value
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [value, Nat.cast_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SignedMath.lean:113:17: warning: This simp argument is unused:
+  negative_value
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Signed641.canonical_unique' depends on axioms: [propext, Quot.sound]
+'Signed641.canonical_exists' depends on axioms: [propext]
+'Signed641.negate_value' depends on axioms: [sorryAx]
+'Signed641.abs_value' depends on axioms: [propext]
+'Signed641.add_good' depends on axioms: [propext, Quot.sound]
+'Signed641.add_value' depends on axioms: [sorryAx]
+'Signed641.subtract_good' depends on axioms: [propext, Quot.sound]
+'Signed641.subtract_value' depends on axioms: [propext, sorryAx, Quot.sound]
+'Signed641.multiply_good' depends on axioms: [propext, Quot.sound]
+'Signed641.multiply_value' depends on axioms: [sorryAx]
+'Signed641.compare_value' depends on axioms: [propext, sorryAx]
+'Signed641.divide_good' depends on axioms: [propext, Quot.sound]
+'Signed641.divide_identity' depends on axioms: [propext, sorryAx, Quot.sound]
+'Signed641.divide_value' depends on axioms: [propext, sorryAx, Quot.sound]
