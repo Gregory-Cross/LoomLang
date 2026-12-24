@@ -1,0 +1,208 @@
+q0613/math-author/BitMask.lean:38:4: error: Tactic `apply` failed: could not unify the conclusion of `@computes_prim`
+  Computes ?P ?env (Expr.prim ?s ?op ?l ?r) (primEvent ?op ?v ?w).snd (?p + ?q + (primEvent ?op ?v ?w).fst.price)
+with the goal
+  Computes P [Value.empty, Value.nat x, Value.nat i]
+    (Expr.prim { definition := name, occurrence := "s5" } PrimOp.band
+      (Expr.prim { definition := name, occurrence := "s6" } PrimOp.shr
+        (Expr.loc { definition := name, occurrence := "s7" } 1) (Expr.loc { definition := name, occurrence := "s8" } 2))
+      (Expr.lit { definition := name, occurrence := "s9" } (Value.nat 1)))
+    (Value.nat (x >>> i &&& 1))
+    (localQuote.price + localQuote.price + (shrQuote x i).price + literalQuote.price + (andQuote (x >>> i) 1).price)
+
+Note: The full type of `@computes_prim` is
+  ∀ {P : Program} {env : List Value} {s : Site} {op : PrimOp} {l r : Expr} {v w : Value} {p q : Pair},
+    Computes P env l v p →
+      Computes P env r w q →
+        Computes P env (Expr.prim s op l r) (primEvent op v w).snd (p + q + (primEvent op v w).fst.price)
+
+case pos
+P : Program
+name : String
+x i : Nat
+hl : x < i
+h :
+  Computes P [Value.nat x, Value.nat i]
+    (Expr.prim { definition := name, occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := name, occurrence := "s2" } 0) (Expr.loc { definition := name, occurrence := "s3" } 1))
+    (Value.case { name := "order", count := 3 } 0 Value.empty)
+    (localQuote.price + localQuote.price + (primEvent PrimOp.compare (Value.nat x) (Value.nat i)).fst.price)
+⊢ Computes P [Value.empty, Value.nat x, Value.nat i]
+    (Expr.prim { definition := name, occurrence := "s5" } PrimOp.band
+      (Expr.prim { definition := name, occurrence := "s6" } PrimOp.shr
+        (Expr.loc { definition := name, occurrence := "s7" } 1) (Expr.loc { definition := name, occurrence := "s8" } 2))
+      (Expr.lit { definition := name, occurrence := "s9" } (Value.nat 1)))
+    (Value.nat (x >>> i &&& 1))
+    (localQuote.price + localQuote.price + (shrQuote x i).price + literalQuote.price + (andQuote (x >>> i) 1).price)
+q0613/math-author/BitMask.lean:43:6: error: Tactic `apply` failed: could not unify the conclusion of `computes_caseOf h ?m.135`
+  Computes P [Value.nat i, Value.nat i]
+    (Expr.caseOf ?m.122
+      (Expr.prim { definition := name, occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := name, occurrence := "s2" } 0) (Expr.loc { definition := name, occurrence := "s3" } 1))
+      ?m.124 ?m.125 ?m.126)
+    ?m.130
+    (localQuote.price + localQuote.price + (primEvent PrimOp.compare (Value.nat i) (Value.nat i)).fst.price + ?m.132)
+with the goal
+  Computes P [Value.nat x, Value.nat i]
+    (Expr.caseOf { definition := name, occurrence := "s0" }
+      (Expr.prim { definition := name, occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := name, occurrence := "s2" } 0) (Expr.loc { definition := name, occurrence := "s3" } 1))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.cas { definition := name, occurrence := "s4" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s5" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s6" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s7" } 1)
+                (Expr.loc { definition := name, occurrence := "s8" } 2))
+              (Expr.lit { definition := name, occurrence := "s9" } (Value.nat 1)))),
+        (1,
+          Expr.cas { definition := name, occurrence := "s10" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s11" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s12" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s13" } 1)
+                (Expr.loc { definition := name, occurrence := "s14" } 2))
+              (Expr.lit { definition := name, occurrence := "s15" } (Value.nat 1)))),
+        (2,
+          Expr.cas { definition := name, occurrence := "s16" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s17" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s18" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s19" } 1)
+                (Expr.loc { definition := name, occurrence := "s20" } 2))
+              (Expr.lit { definition := name, occurrence := "s21" } (Value.nat 1))))]
+      (some
+        (Expr.lit { definition := name, occurrence := "s22" }
+          (Value.case { name := "option", count := 2 } 0 (Value.tuple [])))))
+    (Value.case { name := "option", count := 2 } 1 (Value.nat (x >>> i &&& 1)))
+    (localQuote.price + localQuote.price + (compareQuote x i).price +
+      (localQuote.price + localQuote.price + (shrQuote x i).price + literalQuote.price + (andQuote (x >>> i) 1).price +
+        (caseQuote (Value.nat (x >>> i &&& 1))).price))
+
+Note: The full type of `computes_caseOf h ?m.135` is
+  Computes P ?m.128 ?m.129 ?m.130 ?m.132 →
+    Computes P [Value.nat i, Value.nat i]
+      (Expr.caseOf ?m.122
+        (Expr.prim { definition := name, occurrence := "s1" } PrimOp.compare
+          (Expr.loc { definition := name, occurrence := "s2" } 0)
+          (Expr.loc { definition := name, occurrence := "s3" } 1))
+        ?m.124 ?m.125 ?m.126)
+      ?m.130
+      (localQuote.price + localQuote.price + (primEvent PrimOp.compare (Value.nat i) (Value.nat i)).fst.price + ?m.132)
+
+case pos
+P : Program
+name : String
+x i : Nat
+hl : ¬x < i
+he : x = i
+h :
+  Computes P [Value.nat i, Value.nat i]
+    (Expr.prim { definition := name, occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := name, occurrence := "s2" } 0) (Expr.loc { definition := name, occurrence := "s3" } 1))
+    (Value.case { name := "order", count := 3 } (if i < i then 0 else 1) Value.empty)
+    (localQuote.price + localQuote.price + (primEvent PrimOp.compare (Value.nat i) (Value.nat i)).fst.price)
+⊢ Computes P [Value.nat x, Value.nat i]
+    (Expr.caseOf { definition := name, occurrence := "s0" }
+      (Expr.prim { definition := name, occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := name, occurrence := "s2" } 0) (Expr.loc { definition := name, occurrence := "s3" } 1))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.cas { definition := name, occurrence := "s4" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s5" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s6" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s7" } 1)
+                (Expr.loc { definition := name, occurrence := "s8" } 2))
+              (Expr.lit { definition := name, occurrence := "s9" } (Value.nat 1)))),
+        (1,
+          Expr.cas { definition := name, occurrence := "s10" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s11" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s12" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s13" } 1)
+                (Expr.loc { definition := name, occurrence := "s14" } 2))
+              (Expr.lit { definition := name, occurrence := "s15" } (Value.nat 1)))),
+        (2,
+          Expr.cas { definition := name, occurrence := "s16" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s17" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s18" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s19" } 1)
+                (Expr.loc { definition := name, occurrence := "s20" } 2))
+              (Expr.lit { definition := name, occurrence := "s21" } (Value.nat 1))))]
+      (some
+        (Expr.lit { definition := name, occurrence := "s22" }
+          (Value.case { name := "option", count := 2 } 0 (Value.tuple [])))))
+    (Value.case { name := "option", count := 2 } 1 (Value.nat (x >>> i &&& 1)))
+    (localQuote.price + localQuote.price + (compareQuote x i).price +
+      (localQuote.price + localQuote.price + (shrQuote x i).price + literalQuote.price + (andQuote (x >>> i) 1).price +
+        (caseQuote (Value.nat (x >>> i &&& 1))).price))
+q0613/math-author/BitMask.lean:43:30: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.134 = ?m.134
+but is expected to have type
+  analyse [Value.nat i, Value.nat i] ?m.124 ?m.125 ?m.126
+      (Value.case { name := "order", count := 3 } (if i < i then 0 else 1) Value.empty) =
+    some (Control.eval ?m.128 ?m.129)
+in the application
+  computes_caseOf h rfl
+q0613/math-author/BitMask.lean:81:26: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.271 = ?m.271
+but is expected to have type
+  analyse [a, b] { name := "order", count := 3 }
+      [(0,
+          Expr.cas { definition := name, occurrence := "s4" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s5" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s6" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s7" } 1)
+                (Expr.loc { definition := name, occurrence := "s8" } 2))
+              (Expr.lit { definition := name, occurrence := "s9" } (Value.nat 1)))),
+        (1,
+          Expr.cas { definition := name, occurrence := "s10" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s11" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s12" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s13" } 1)
+                (Expr.loc { definition := name, occurrence := "s14" } 2))
+              (Expr.lit { definition := name, occurrence := "s15" } (Value.nat 1)))),
+        (2,
+          Expr.cas { definition := name, occurrence := "s16" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s17" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s18" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s19" } 1)
+                (Expr.loc { definition := name, occurrence := "s20" } 2))
+              (Expr.lit { definition := name, occurrence := "s21" } (Value.nat 1))))]
+      (some
+        (Expr.lit { definition := name, occurrence := "s22" }
+          (Value.case { name := "option", count := 2 } 0 (Value.tuple []))))
+      Value.none =
+    some (Control.eval ?m.274 (Expr.lit ?m.275 Value.none))
+in the application
+  computes_caseOf h rfl
+q0613/math-author/BitMask.lean:93:26: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.117 = ?m.117
+but is expected to have type
+  analyse [a] { name := "order", count := 3 }
+      [(1,
+          Expr.cas { definition := name, occurrence := "s4" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s5" } PrimOp.sub
+              (Expr.prim { definition := name, occurrence := "s6" } PrimOp.shl
+                (Expr.lit { definition := name, occurrence := "s7" } (Value.nat 1))
+                (Expr.loc { definition := name, occurrence := "s8" } 1))
+              (Expr.lit { definition := name, occurrence := "s9" } (Value.nat 1))))]
+      (some
+        (Expr.lit { definition := name, occurrence := "s10" }
+          (Value.case { name := "option", count := 2 } 0 (Value.tuple []))))
+      Value.none =
+    some (Control.eval ?m.120 (Expr.lit ?m.121 Value.none))
+in the application
+  computes_caseOf h rfl
+'LoomE4.Drawer613.bit_width_meaning' depends on axioms: [propext, Quot.sound]
+'LoomE4.Drawer613.mask_bits_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Drawer613.bitComputes' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Drawer613.maskComputes' depends on axioms: [propext, Quot.sound]
+'LoomE4.Drawer613.bitWrongComputes' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Drawer613.maskWrongComputes' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m2.108s
+user	0m1.697s
+sys	0m0.407s

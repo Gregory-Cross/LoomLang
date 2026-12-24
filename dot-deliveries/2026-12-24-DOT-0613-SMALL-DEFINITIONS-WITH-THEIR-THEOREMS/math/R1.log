@@ -1,0 +1,58 @@
+q0613/math-author/BitMask.lean:69:40: error: Tactic `unfold` failed to unfold `literalFee` in
+  Computes P [a, b]
+    (Expr.caseOf { definition := name, occurrence := "s0" }
+      (Expr.prim { definition := name, occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := name, occurrence := "s2" } 0) (Expr.loc { definition := name, occurrence := "s3" } 1))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.cas { definition := name, occurrence := "s4" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s5" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s6" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s7" } 1)
+                (Expr.loc { definition := name, occurrence := "s8" } 2))
+              (Expr.lit { definition := name, occurrence := "s9" } (Value.nat 1)))),
+        (1,
+          Expr.cas { definition := name, occurrence := "s10" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s11" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s12" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s13" } 1)
+                (Expr.loc { definition := name, occurrence := "s14" } 2))
+              (Expr.lit { definition := name, occurrence := "s15" } (Value.nat 1)))),
+        (2,
+          Expr.cas { definition := name, occurrence := "s16" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s17" } PrimOp.band
+              (Expr.prim { definition := name, occurrence := "s18" } PrimOp.shr
+                (Expr.loc { definition := name, occurrence := "s19" } 1)
+                (Expr.loc { definition := name, occurrence := "s20" } 2))
+              (Expr.lit { definition := name, occurrence := "s21" } (Value.nat 1))))]
+      (some
+        (Expr.lit { definition := name, occurrence := "s22" }
+          (Value.case { name := "option", count := 2 } 0 (Value.tuple [])))))
+    Value.none (localQuote.price + localQuote.price + (primEvent PrimOp.compare a b).fst.price)
+q0613/math-author/BitMask.lean:81:41: error: Tactic `unfold` failed to unfold `literalFee` in
+  Computes P [a]
+    (Expr.caseOf { definition := name, occurrence := "s0" }
+      (Expr.prim { definition := name, occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := name, occurrence := "s2" } 0) (Expr.loc { definition := name, occurrence := "s3" } 0))
+      { name := "order", count := 3 }
+      [(1,
+          Expr.cas { definition := name, occurrence := "s4" } { name := "option", count := 2 } 1
+            (Expr.prim { definition := name, occurrence := "s5" } PrimOp.sub
+              (Expr.prim { definition := name, occurrence := "s6" } PrimOp.shl
+                (Expr.lit { definition := name, occurrence := "s7" } (Value.nat 1))
+                (Expr.loc { definition := name, occurrence := "s8" } 1))
+              (Expr.lit { definition := name, occurrence := "s9" } (Value.nat 1))))]
+      (some
+        (Expr.lit { definition := name, occurrence := "s10" }
+          (Value.case { name := "option", count := 2 } 0 (Value.tuple [])))))
+    Value.none (localQuote.price + localQuote.price + (primEvent PrimOp.compare a a).fst.price)
+'LoomE4.Drawer613.bit_width_meaning' depends on axioms: [propext, Quot.sound]
+'LoomE4.Drawer613.mask_bits_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Drawer613.bitComputes' depends on axioms: [propext, Quot.sound]
+'LoomE4.Drawer613.maskComputes' depends on axioms: [propext, Quot.sound]
+'LoomE4.Drawer613.bitWrongComputes' depends on axioms: [propext, sorryAx]
+'LoomE4.Drawer613.maskWrongComputes' depends on axioms: [propext, sorryAx]
+
+real	0m1.463s
+user	0m1.132s
+sys	0m0.327s
