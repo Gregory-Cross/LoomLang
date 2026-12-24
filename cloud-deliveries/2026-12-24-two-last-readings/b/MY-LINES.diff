@@ -1,0 +1,126 @@
+--- reviewed/run_sheet.py
++++ final/run_sheet.py
+@@ -11,7 +11,7 @@
+ LEAD = []                          # only the tests set this: what starts their players, which are Python programs
+ KEPT = {"start": "start.json", "record": "record.jsonl", "stderr": "stderr.txt"}
+ ENDS = ("public-projection", "check-reader", "pre-entry")   # the kinds of a last line. check-reader: only for a start with a `reading` (edition 1)
+-CRASH = re.compile(rb"(?m)^(Fatal error: exception |Traceback |panic: |fatal error: )")   # OCaml and Go end so with exit 2, like a refusal
++CRASH = re.compile(rb"(?m)^(Fatal error: exception |Traceback |panic: |fatal error: |SIG[A-Z0-9]+: )")   # OCaml and Go end so with exit 2, like a refusal
+ 
+ def need(ok, why):
+     if not ok: raise ValueError(why)
+@@ -82,7 +82,7 @@
+ 
+ def run(start, folder, program, observer="ordinary"):
+     raw = P(start).read_bytes(); need(observer in ("ordinary", "linked-exact"), f"no observer {observer}")
+-    folder = P(folder); need(not os.path.lexists(folder), "run folder already exists")
++    folder = P(folder); need(not os.path.lexists(folder), "run folder already exists"); need(folder.parent.is_dir(), f"there is no folder {folder.parent}")
+     s, files = ask(raw, observer, program)
+     s["ended"], why = verdict(s, files)
+     sheet = (json.dumps(s, indent=1) + "\n").encode()
+--- reviewed/test_run_sheet.py
++++ final/test_run_sheet.py
+@@ -30,7 +30,7 @@
+   "another last byte": whole[:-1] + b"X", "byte order mark": b"\xef\xbb\xbf" + whole, "NaN": whole.replace(b"7", b"NaN"), "a member twice": whole.replace(b'"kind"', b'"kind": "other", "kind"'), "no outcome": whole.replace(b'"result"', b'"answer"'),
+   "two outcomes": whole.replace(b'"result"', b'"stop": {}, "result"'), "paid work goes down": b"".join(steps) + line(kind="private-event", committed_prefix_before=3, committed_prefix_after=2) + end,
+   "report after a step": steps[0] + report, "report without a report": line(kind="pre-entry"), "a number of 5,000 digits": whole.replace(b"7", b"7" * 5000)}.get(mode, whole)
+-if mode in ("refuses", "refuses unread", "dies like OCaml", "dies like Go", "stack overflow in Go", "exit 2 without a word", "refuses in letters"): say = b""
++if mode in ("refuses", "refuses unread", "dies like OCaml", "dies like Go", "stack overflow in Go", "a signal ends Go", "exit 2 without a word", "refuses in letters"): say = b""
+ if mode == "too much": say = b"".join(steps) + line(kind="public-projection", projection={"result": "7" * 10**6})
+ out.write(say); out.flush()
+ if mode in ("refuses", "refuses after lines"): err.write(b"program: unknown member grnat at /grnat\n"); sys.exit(2)
+@@ -38,6 +38,7 @@
+ if mode == "dies like OCaml": err.write(b"Fatal error: exception Out_of_memory\n"); sys.exit(2)
+ if mode == "dies like Go": err.write(b"panic: out of range\n"); sys.exit(2)
+ if mode == "stack overflow in Go": err.write(b"runtime: goroutine stack exceeds 1000000000-byte limit\nfatal error: stack overflow\n"); sys.exit(2)
++if mode == "a signal ends Go": err.write(b"SIGQUIT: quit\nPC=0x46ce61 m=0 sigcode=0\n"); sys.exit(2)
+ if mode == "exit 2 without a word": sys.exit(2)
+ if mode == "exit 3 at the very end": sys.exit(3)
+ if mode == "a warning": err.write(b"warning: low storage\n")
+@@ -58,7 +59,7 @@
+   "reading without its reader": U, "a reader nobody asked for": U, "reads a part": U, "refuses unread": U, "refuses after lines": U, "stack guard": U, "nothing": U, "no end": U, "half a line at the end": U, "no last line feed": U,
+   "half a line inside": U, "a step is lost": U, "two records": U, "Windows line ends": U, "chatter": U, "other label": U, "other observer": U, "other grant": U, "dies like OCaml": U, "exit 2 without a word": U,
+   "exit 3 at the very end": U, "a warning": U, "is killed": U, "too much": U, "hangs": U, "its child hangs too": U, "another last byte": U, "byte order mark": U, "NaN": U, "a member twice": U, "no outcome": U, "two outcomes": U, "paid work goes down": U, "report after a step": U, "report without a report": U,
+-  "dies like Go": U, "stack overflow in Go": U, "reads nothing": U, "too much beside": U, "changes its file": NO, "makes the folder": NO, "writes into the folder": NO}
++  "dies like Go": U, "stack overflow in Go": U, "a signal ends Go": U, "reads nothing": U, "too much beside": U, "changes its file": NO, "makes the folder": NO, "writes into the folder": NO}
+ if os.name == "nt": del WANT["is killed"]      # os.kill there ends a program with exit 9, no signal
+ count, bad = 0, []
+ def test(name, ok, got=""):
+@@ -67,6 +68,9 @@
+ def attempt(f, *a):
+     try: return f(*a)[0]["ended"]
+     except (OSError, ValueError, KeyError, TypeError) as why: return NO if f is r.run else f"no: {why}"
++def raised(f, *a):
++    try: f(*a)
++    except (OSError, ValueError) as why: return why
+ r.LEAD[:] = [sys.executable, "-B"]; r.SECONDS = 20; r.print = lambda *a: said.append(" ".join(a)); said = []
+ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+     t = P(t); player = t / "player.py"; start = t / "start.json"
+@@ -88,13 +92,15 @@
+     if os.name == "nt": test("the hanging child was ended", pid not in subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout)
+     else: test("the hanging child was ended", not P(f"/proc/{pid}").exists() or ") Z" in P(f"/proc/{pid}/stat").read_text())
+     # the check, with and without a second run
+-    good, raw, _ = make("good", "a"); test("run again", attempt(r.check, good, player) == F and "It gives the same bytes." in said)
++    good, raw, _ = make("good", "a"); test("run again", attempt(r.check, good, player) == F and "It gives the same bytes." in said and not any("ANOTHER" in x for x in said))
+     s = json.loads((good / "run.json").read_bytes()); test("the sheet names the program's file", s["program"] == r.mark(player.read_bytes()) and s["exit"] == 0)
+     for mode, other in (("cut", "record"), ("a warning", "stderr"), ("exit 3 at the very end", "exit"), ("reads nothing", "taken")):
+         os.environ["MODE"] = mode; got = attempt(r.check, good, player); test("run again: " + mode, got == "no: the new run differs in: " + other, got)
+     got = attempt(r.check, good, ""); test("run again, PROGRAM is empty", got.startswith("no: "), got)
+     os.environ["MODE"] = "good"; player.write_text(PLAYER + "# another build\n", encoding="utf-8"); said.clear(); test("run again, another program", attempt(r.check, good, player) == F and any("ANOTHER" in x for x in said))
+     test("a folder is used once", attempt(r.run, start, good, player) == NO and attempt(r.check, good) == F)
++    linked = make("good", "o", "linked-exact"); test("the observer linked-exact", linked[2] == F and attempt(r.check, linked[0], player) == F, linked[2])
++    test("the folder above isn't there", attempt(r.run, start, t / "none" / "a", t / "no program") == NO and "there is no folder" in str(raised(r.run, start, t / "none" / "a", t / "no program")))
+     make("cut", "b")
+     for name in ("start.json", "record.jsonl", "stderr.txt", "run.json"):
+         kept = (good / name).read_bytes(); other = (t / "b" / name).read_bytes() if name in ("record.jsonl", "run.json") else kept + b" "
+@@ -106,10 +112,14 @@
+     test("a file is there first", got == NO and (t / "k/record.jsonl").read_bytes() == b"theirs" and not (t / "k/run.json").exists(), got); make("good", "l")
+     test("a mistyped observer", make("good", "d", "ordinery")[2] == NO and not (t / "d").exists())
+     r.LEAD[:] = []; script = t / "x.cmd"; script.write_bytes(b"#!/bin/sh\n"); script.chmod(0o755); test("a script is no program", attempt(r.run, start, t / "e", script) == NO and not (t / "e").exists())
++    script.write_bytes(b"@exit 0\r\n"); test("a .cmd file is no program", "is a script" in str(raised(r.run, start, t / "e", script)))
+     def tool(mode, folder, **more):
+         os.environ["MODE"] = mode
+         return subprocess.Popen([sys.executable, "-B", "-c", f"import sys; sys.argv = ['', 'run', {str(start)!r}, {str(t / folder)!r}, {str(player)!r}]; s = open({r.__file__!r}, encoding='utf-8').read().replace('LEAD = []', 'LEAD = [sys.executable]'); exec(compile(s, 'x', 'exec'))"], stderr=subprocess.PIPE, **more)
+     p = tool("refuses", "m", stdout=subprocess.DEVNULL); p.communicate(); test("a refusal is exit 2", p.returncode == 2, p.returncode)
++    p = tool("good", "p", stdout=subprocess.PIPE); got = p.communicate()[0].decode().split()[-4:]; sheet = (t / "p/run.json").read_bytes()
++    test("the two fingerprints that are shown", p.returncode == 0 and got == ["program", json.loads(sheet)["program"]["sha256"], "sheet", r.mark(sheet)["sha256"]], got)
++    p = tool("good", "p", stdout=subprocess.PIPE); got = p.communicate(); test("No: is exit 1", p.returncode == 1 and got[1].startswith(b"No: "), (p.returncode, got))
+     p = tool("refuses in letters", "n", stdout=subprocess.PIPE, env={**os.environ, "MODE": "refuses in letters", "PYTHONIOENCODING": "ascii"}); got = p.communicate(); test("a letter that the console can't show", p.returncode == 2 and b"\\u27e8" in got[0], got)
+     if os.name != "nt":            # the tool itself is ended from outside
+         signal.signal(signal.SIGINT, signal.default_int_handler); signal.signal(signal.SIGHUP, signal.SIG_DFL)   # a shell's & or nohup would hand them on ignored
+--- reviewed/RUN-SHEET.md
++++ final/RUN-SHEET.md
+@@ -16,7 +16,7 @@
+ finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+ ```
+ 
+-Two more lines give the fingerprints of the `program` and of the `sheet`. Name a folder that isn't there yet, in a place where nobody else writes. It is made after the run. For the record of the observer `linked-exact`, which says more, write that word at the end of the command. On Windows, write `py -3` for `python3`, and name your `evaluator.exe`.
++Two more lines give the fingerprints of the `program` and of the `sheet`. Name a folder that isn't there yet, in a place where nobody else writes. The folder above it must be there already. Yours is made after the run. For the record of the observer `linked-exact`, which says more, write that word at the end of the command (not when you check: the sheet knows it). On Windows, write `py -3` for `python3`, and name your `evaluator.exe`.
+ 
+ If you send somebody the folder, send the fingerprint of the sheet by another way. If they check the folder and see the same one, none of its four files was changed since.
+ 
+@@ -27,19 +27,21 @@
+ python3 docs/start/run_sheet.py check ../my-run ../loom-linux/evaluator
+ ```
+ 
+-The first only compares what is in the folder. The second also runs the start again, with your own program, compares every output byte, the exit, whether it was stopped and how far the input file position moved, and says whether your program file has the fingerprint named in the sheet. If the second run agrees, the check says `It gives the same bytes.`, also when your program file is another one; then it says `ANOTHER program` too. A run that is `unfinished` isn't run again. For a folder from somebody else, use the second command: the first also passes a record that was changed together with its sheet.
++The first only compares what is in the folder. The second also runs the start again, with your own program, compares every output byte, the exit, whether it was stopped and how far the input file position moved, and says whether your program file has the fingerprint named in the sheet. If the second run agrees, the check says `It gives the same bytes.`, also when your program file is another one; then it says `ANOTHER program` too. The line `program` always gives the fingerprint in the sheet, not that of your file. A run that is `unfinished` isn't run again. For a folder from somebody else, use the second command: the first also passes a record that was changed together with its sheet.
+ 
+ Words and exits are the same when you make a sheet and when you check one:
+ 
+ | It says | Exit | Meaning |
+ |---|---|---|
+-| `finished` | 0 | The input file position reached the end and the program ended without a complaint. A public-projection has exactly one of `result`, `stop` or `failure` (no rule fits); older reader starts end in their check-reader line. |
++| `finished` | 0 | The input file position reached the end and the program ended without a complaint. That isn't always a result: the last line has exactly one of `result`, `stop` (an allowance ran out, or the start itself asked for a stop) or `failure` ([no rule fits](ENDINGS.md#no-rule-fits)). Older starts that name a `reading` end in a line `check-reader` instead. |
+ | `refused` | 2 | The program gave no lines, or only a report, and says why. Usually the start breaks a rule. Read the reason: running out of memory or disk can look like this too. |
+ | `unfinished` | 3 | It broke off, was stopped by the polling limits (60 seconds or 64,000,000 bytes on either output), or left lines that can't be a whole run of this start. That says nothing about the result. |
+ | `No:` | 1 | No sheet could be made or found, or something doesn't fit: a folder that is there already, a changed file, or a second run with different bytes or input position. A failed save can leave a partial folder; do not reuse it. |
+ 
+ **What a check without a `No:` means.** The files are the ones the sheet names, and by the sheet the run ended as it says. After `It gives the same bytes.`: your program gives these very lines for this start.
+ 
+-**What it doesn't mean.** That the result or any line is right. Without a second run, a line that pays nothing can be missing or stand twice, any number of the last paid steps can be missing, the lines can come from another start with the same names, or the run may never have taken place: anybody can write a sheet. It doesn't cover libraries, or other programs that the program starts. A program can jump to the end of the input file without reading it; this tool cannot tell. A program that lies, or a file exchanged during the run and put back before its end, isn't noticed either: the tool finds mishaps, not deceit.
++**What `No: the new run differs` means.** Your program didn't do the same with this start; the line names what differs. The record was changed or isn't whole, or one of the two runs met trouble, such as too little memory. If the check also said `ANOTHER program`, the two programs may also simply not be alike.
++
++**What a check without a `No:` doesn't mean.** That the result or any line is right. Without a second run, a line that pays nothing can be missing or stand twice, any number of the last paid steps can be missing, the lines can come from another start with the same names, or the run may never have taken place: anybody can write a sheet. It doesn't cover libraries, or other programs that the program starts. A program can jump to the end of the input file without reading it; this tool cannot tell. A program that lies, or a file exchanged during the run and put back before its end, isn't noticed either: the tool finds mishaps, not deceit.
+ 
+ It works for the start documents of every edition, and for any program that is called like the reference evaluator (`program-stdin`). The evaluator's older test inputs that are called in another way (graphs, admissions, certificates), scripts and compiled Loom programs can't have a sheet yet.
