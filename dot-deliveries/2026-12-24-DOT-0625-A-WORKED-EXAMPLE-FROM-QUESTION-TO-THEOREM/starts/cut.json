@@ -1,0 +1,208 @@
+{
+  "batch": "math625",
+  "start": "cut",
+  "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+      "canonical": "K0",
+      "hash": "H0",
+      "profile": "a4-pair"
+    },
+    "export": "b",
+    "program": "squares",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "empty": [
+      "tuple",
+      []
+    ],
+    "none": [
+      "case",
+      "option",
+      2,
+      0,
+      "empty"
+    ],
+    "d6": 45,
+    "d7": 7,
+    "d8": [
+      "tuple",
+      [
+        "d6",
+        "d7",
+        "two"
+      ]
+    ]
+  },
+  "admissions": {
+    "input": "d8"
+  },
+  "offered": [
+    "input"
+  ],
+  "grant": {
+    "W": 0,
+    "C": 0
+  },
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "root",
+        "sites": {
+          "root": [
+            "case_of",
+            "sizeTest",
+            "order",
+            [
+              [
+                1,
+                "eqTest"
+              ]
+            ],
+            "invalid"
+          ],
+          "sizeTest": [
+            "prim",
+            "compare",
+            [
+              "size",
+              "three"
+            ]
+          ],
+          "size": [
+            "length",
+            "sizeInput"
+          ],
+          "sizeInput": [
+            "local",
+            "main.x"
+          ],
+          "three": [
+            "literal",
+            "three"
+          ],
+          "invalid": [
+            "literal",
+            "none"
+          ],
+          "eqTest": [
+            "prim",
+            "compare",
+            [
+              "squareA",
+              "sumNB"
+            ]
+          ],
+          "squareA": [
+            "prim",
+            "mul",
+            [
+              "aL",
+              "aR"
+            ]
+          ],
+          "sumNB": [
+            "prim",
+            "add",
+            [
+              "fieldN",
+              "squareB"
+            ]
+          ],
+          "squareB": [
+            "prim",
+            "mul",
+            [
+              "bL",
+              "bR"
+            ]
+          ],
+          "aL": [
+            "get",
+            "aLInput",
+            "aLIndex"
+          ],
+          "aLInput": [
+            "local",
+            "main.x"
+          ],
+          "aLIndex": [
+            "literal",
+            "one"
+          ],
+          "aR": [
+            "get",
+            "aRInput",
+            "aRIndex"
+          ],
+          "aRInput": [
+            "local",
+            "main.x"
+          ],
+          "aRIndex": [
+            "literal",
+            "one"
+          ],
+          "bL": [
+            "get",
+            "bLInput",
+            "bLIndex"
+          ],
+          "bLInput": [
+            "local",
+            "main.x"
+          ],
+          "bLIndex": [
+            "literal",
+            "two"
+          ],
+          "bR": [
+            "get",
+            "bRInput",
+            "bRIndex"
+          ],
+          "bRInput": [
+            "local",
+            "main.x"
+          ],
+          "bRIndex": [
+            "literal",
+            "two"
+          ],
+          "fieldN": [
+            "get",
+            "fieldNInput",
+            "fieldNIndex"
+          ],
+          "fieldNInput": [
+            "local",
+            "main.x"
+          ],
+          "fieldNIndex": [
+            "literal",
+            "zero"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "main",
+    "eqTest",
+    1
+  ],
+  "builtin_pool": []
+}

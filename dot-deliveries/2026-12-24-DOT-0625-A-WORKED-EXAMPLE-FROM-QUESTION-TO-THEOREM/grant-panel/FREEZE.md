@@ -1,0 +1,1 @@
+Separate post-primary grant panel: exact price 294/21 proved and measured. Final compare of 49 with 49 has work 6+6+4+4*bits(28)+2*6=48, construction2. Therefore one short on either axis must stop after paid 246/19. Exact grant returns order.1. Freeze these before this panel, not part of original forecasts.

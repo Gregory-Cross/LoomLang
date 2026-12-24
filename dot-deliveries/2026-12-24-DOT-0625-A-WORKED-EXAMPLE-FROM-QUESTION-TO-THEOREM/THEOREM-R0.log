@@ -1,0 +1,43 @@
+SquaresTheorem.lean:25:5: error: Type mismatch
+  exact_yes n a b
+has type
+  answer (Value.tuple [Value.nat n, Value.nat a, Value.nat b]) = Value.case order 1 Value.empty ↔ a * a = n + b * b
+but is expected to have type
+  orderOf (a * a) (n + b * b) = Value.case { name := "order", count := 3 } 1 Value.empty ↔
+    ∃ n_1 a_1 b_1, (n = n_1 ∧ a = a_1 ∧ b = b_1) ∧ a_1 * a_1 = n_1 + b_1 * b_1
+SquaresTheorem.lean:31:17: error: unsolved goals
+xs : List Value
+h : ¬xs.length = 3
+n a b : Nat
+right✝ : a * a = n + b * b
+he : xs = [Value.nat n, Value.nat a, Value.nat b]
+⊢ [Value.nat n, Value.nat a, Value.nat b].length = 3
+SquaresTheorem.lean:43:5: error: Type mismatch
+  triple_no n a b
+has type
+  answer (Value.tuple [Value.nat n, Value.nat a, Value.nat b]) = Value.case order 0 Value.empty ∨
+      answer (Value.tuple [Value.nat n, Value.nat a, Value.nat b]) = Value.case order 2 Value.empty ↔
+    a * a ≠ n + b * b
+but is expected to have type
+  orderOf (a * a) (n + b * b) = Value.case { name := "order", count := 3 } 0 Value.empty ∨
+      orderOf (a * a) (n + b * b) = Value.case { name := "order", count := 3 } 2 Value.empty ↔
+    ∃ n_1 a_1 b_1, (n = n_1 ∧ a = a_1 ∧ b = b_1) ∧ ¬a_1 * a_1 = n_1 + b_1 * b_1
+SquaresTheorem.lean:49:17: error: unsolved goals
+xs : List Value
+h : ¬xs.length = 3
+n a b : Nat
+right✝ : a * a ≠ n + b * b
+he : xs = [Value.nat n, Value.nat a, Value.nat b]
+⊢ [Value.nat n, Value.nat a, Value.nat b].length = 3
+SquaresTheorem.lean:53:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 0 [?x]
+in the target expression
+  program.value program.entry [x] = some (Value.case order 1 Value.empty) ↔ GoodCertificate x
+
+x : Value
+⊢ program.value program.entry [x] = some (Value.case order 1 Value.empty) ↔ GoodCertificate x
+SquaresTheorem.lean:70:28: error(lean.unknownIdentifier): Unknown identifier `Result.returned`
+SquaresTheorem.lean:71:28: error(lean.unknownIdentifier): Unknown identifier `Result.returned`
+'LoomE4.Squares625.actual_yes' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Squares625.actual_no' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Squares625.existence_in_program' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

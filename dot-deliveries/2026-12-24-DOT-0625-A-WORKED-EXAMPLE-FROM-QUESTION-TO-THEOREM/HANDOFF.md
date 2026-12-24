@@ -1,0 +1,5 @@
+# Status: PARTIAL
+Start 2026-12-24T16:19:15Z; end 2026-12-24T16:33:25Z. Main exact graph proof and run panel completed. Missing reliable second drafting duration: measured generation-only 0s and separate readback14s, not end-to-end drafting. All named source bindings verified; no repository edits or installed run. Fresh mathematician page-only reader PASS WITH NITS, clarifications proposed separately. Root verifier/publication remains independent of author evidence.
+Subagents: card lead executed proof, staging, builds, runs and report; independent root-assigned mathematician page reader (effort not exposed to lead) saw only frozen PAGE.md. No delegated authorship of proof.
+Lessons: Explicit list-shape bridges and named nonlinear identities are useful; timers must start before the drafting thought, not in the same generation command; bind the E4 edition and build sibling output clearly.
+New ideas: Add a small exact-shape proof kit and an explicit executable margin note; next test a nontrivial idempotent certificate with a properly separated start/end timing.
