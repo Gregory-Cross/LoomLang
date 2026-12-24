@@ -1,0 +1,150 @@
+RupScanValue660.lean:26:177: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+RupScanValue660.lean:26:184: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+RupScanValue660.lean:28:3: error: unsolved goals
+case pos
+c : List Nat
+m i : Nat
+ih :
+  ∀ (k u : Nat),
+    i ≤ c.length →
+      program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u] = some (pairV (scanCode c i m k u))
+k u : Nat
+hi : i + 1 ≤ c.length
+g : (getEvent (rowV c) (Value.nat i)).snd = Value.nat (c.getD i 0)
+hv : program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u] = some (pairV (scanCode c i m k u))
+hw :
+  program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat 1, Value.nat (c.getD i 0)] =
+    some (pairV (scanCode c i m 1 (c.getD i 0)))
+h1 : m.testBit (c.getD i 0) = true
+h1a : ¬m &&& 1 <<< c.getD i 0 = 0
+⊢ (if m &&& 1 <<< c[i]?.getD 0 = 0 then
+      if m &&& 1 <<< (c[i]?.getD 0 ^^^ 1) = 0 then
+        if k = 0 then program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat 1, Value.nat (c[i]?.getD 0)]
+        else some (Value.tuple [Value.nat 2, Value.nat 0])
+      else program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u]
+    else some (Value.tuple [Value.nat 2, Value.nat 0])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if m.testBit (c[i]?.getD 0) = true then (2, 0)
+              else
+                if m.testBit (c[i]?.getD 0 ^^^ 1) = true then scanCode c i m k u
+                else if k = 0 then scanCode c i m 1 (c[i]?.getD 0) else (2, 0)).fst,
+          Value.nat
+            (if m.testBit (c[i]?.getD 0) = true then (2, 0)
+              else
+                if m.testBit (c[i]?.getD 0 ^^^ 1) = true then scanCode c i m k u
+                else if k = 0 then scanCode c i m 1 (c[i]?.getD 0) else (2, 0)).snd])
+RupScanValue660.lean:34:5: error: unsolved goals
+case pos
+c : List Nat
+m i : Nat
+ih :
+  ∀ (k u : Nat),
+    i ≤ c.length →
+      program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u] = some (pairV (scanCode c i m k u))
+k u : Nat
+hi : i + 1 ≤ c.length
+g : (getEvent (rowV c) (Value.nat i)).snd = Value.nat (c.getD i 0)
+hv : program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u] = some (pairV (scanCode c i m k u))
+hw :
+  program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat 1, Value.nat (c.getD i 0)] =
+    some (pairV (scanCode c i m 1 (c.getD i 0)))
+h1 : ¬m.testBit (c.getD i 0) = true
+h1f : m.testBit (c.getD i 0) = false
+h1a : m &&& 1 <<< c.getD i 0 = 0
+h2 : m.testBit (c.getD i 0 ^^^ 1) = true
+h2a : ¬m &&& 1 <<< (c.getD i 0 ^^^ 1) = 0
+⊢ (if m &&& 1 <<< c[i]?.getD 0 = 0 then
+      if m &&& 1 <<< (c[i]?.getD 0 ^^^ 1) = 0 then
+        if k = 0 then program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat 1, Value.nat (c[i]?.getD 0)]
+        else some (Value.tuple [Value.nat 2, Value.nat 0])
+      else some (Value.tuple [Value.nat (scanCode c i m k u).fst, Value.nat (scanCode c i m k u).snd])
+    else some (Value.tuple [Value.nat 2, Value.nat 0])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if m.testBit (c[i]?.getD 0) = true then (2, 0)
+              else
+                if m.testBit (c[i]?.getD 0 ^^^ 1) = true then scanCode c i m k u
+                else if k = 0 then scanCode c i m 1 (c[i]?.getD 0) else (2, 0)).fst,
+          Value.nat
+            (if m.testBit (c[i]?.getD 0) = true then (2, 0)
+              else
+                if m.testBit (c[i]?.getD 0 ^^^ 1) = true then scanCode c i m k u
+                else if k = 0 then scanCode c i m 1 (c[i]?.getD 0) else (2, 0)).snd])
+RupScanValue660.lean:37:5: error: unsolved goals
+case pos
+c : List Nat
+m i : Nat
+ih :
+  ∀ (k u : Nat),
+    i ≤ c.length →
+      program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u] = some (pairV (scanCode c i m k u))
+k u : Nat
+hi : i + 1 ≤ c.length
+g : (getEvent (rowV c) (Value.nat i)).snd = Value.nat (c.getD i 0)
+hv : program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u] = some (pairV (scanCode c i m k u))
+hw :
+  program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat 1, Value.nat (c.getD i 0)] =
+    some (pairV (scanCode c i m 1 (c.getD i 0)))
+h1 : ¬m.testBit (c.getD i 0) = true
+h1f : m.testBit (c.getD i 0) = false
+h1a : m &&& 1 <<< c.getD i 0 = 0
+h2 : ¬m.testBit (c.getD i 0 ^^^ 1) = true
+h2f : m.testBit (c.getD i 0 ^^^ 1) = false
+h2a : m &&& 1 <<< (c.getD i 0 ^^^ 1) = 0
+hk : k = 0
+⊢ (if m &&& 1 <<< c[i]?.getD 0 = 0 then
+      if m &&& 1 <<< (c[i]?.getD 0 ^^^ 1) = 0 then
+        program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat 1, Value.nat (c[i]?.getD 0)]
+      else program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat 0, Value.nat u]
+    else some (Value.tuple [Value.nat 2, Value.nat 0])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if m.testBit (c[i]?.getD 0) = true then (2, 0)
+              else
+                if m.testBit (c[i]?.getD 0 ^^^ 1) = true then scanCode c i m 0 u
+                else scanCode c i m 1 (c[i]?.getD 0)).fst,
+          Value.nat
+            (if m.testBit (c[i]?.getD 0) = true then (2, 0)
+              else
+                if m.testBit (c[i]?.getD 0 ^^^ 1) = true then scanCode c i m 0 u
+                else scanCode c i m 1 (c[i]?.getD 0)).snd])
+
+case neg
+c : List Nat
+m i : Nat
+ih :
+  ∀ (k u : Nat),
+    i ≤ c.length →
+      program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u] = some (pairV (scanCode c i m k u))
+k u : Nat
+hi : i + 1 ≤ c.length
+g : (getEvent (rowV c) (Value.nat i)).snd = Value.nat (c.getD i 0)
+hv : program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u] = some (pairV (scanCode c i m k u))
+hw :
+  program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat 1, Value.nat (c.getD i 0)] =
+    some (pairV (scanCode c i m 1 (c.getD i 0)))
+h1 : ¬m.testBit (c.getD i 0) = true
+h1f : m.testBit (c.getD i 0) = false
+h1a : m &&& 1 <<< c.getD i 0 = 0
+h2 : ¬m.testBit (c.getD i 0 ^^^ 1) = true
+h2f : m.testBit (c.getD i 0 ^^^ 1) = false
+h2a : m &&& 1 <<< (c.getD i 0 ^^^ 1) = 0
+hk : ¬k = 0
+⊢ (if m &&& 1 <<< c[i]?.getD 0 = 0 then
+      if m &&& 1 <<< (c[i]?.getD 0 ^^^ 1) = 0 then some (Value.tuple [Value.nat 2, Value.nat 0])
+      else program.value 3 [rowV c, Value.nat i, Value.nat m, Value.nat k, Value.nat u]
+    else some (Value.tuple [Value.nat 2, Value.nat 0])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if m.testBit (c[i]?.getD 0) = true then (2, 0)
+              else if m.testBit (c[i]?.getD 0 ^^^ 1) = true then scanCode c i m k u else (2, 0)).fst,
+          Value.nat
+            (if m.testBit (c[i]?.getD 0) = true then (2, 0)
+              else if m.testBit (c[i]?.getD 0 ^^^ 1) = true then scanCode c i m k u else (2, 0)).snd])
+'LoomE4.Rup660.scan_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit 1

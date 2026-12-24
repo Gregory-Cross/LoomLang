@@ -1,0 +1,20 @@
+RupValues660.lean:70:12: error: unsolved goals
+case succ
+c : List Nat
+i : Nat
+ih :
+  ∀ (m : Nat), i ≤ c.length → program.value 2 [rowV c, Value.nat i, Value.nat m] = some (Value.nat (assumeCode c i m))
+m : Nat
+hi : i + 1 ≤ c.length
+g : (getEvent (rowV c) (Value.nat i)).snd = Value.nat (atN c i)
+hv :
+  program.value 2 [rowV c, Value.nat i, Value.nat (setBit m (atN c i ^^^ 1))] =
+    some (Value.nat (assumeCode c i (setBit m (atN c i ^^^ 1))))
+⊢ program.value 2 [rowV c, Value.nat i, Value.nat (m ||| 1 <<< (atN c i ^^^ 1))] =
+    some (Value.nat (assumeCode c i (m ||| 1 <<< (atN c i ^^^ 1))))
+'LoomE4.Rup660.mask_bit' depends on axioms: [propext, Quot.sound]
+'LoomE4.Rup660.clause_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Rup660.table_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Rup660.assume_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Rup660.assume_extends' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 1

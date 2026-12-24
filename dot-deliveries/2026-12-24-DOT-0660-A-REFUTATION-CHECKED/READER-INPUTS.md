@@ -1,0 +1,1 @@
+Choose one fresh small mathematical clause contradiction with at least two additions, or one nontrivial addition and an empty clause. Give signed literals, original clause list, every ordered prior-number hint and hand propagation. Predict final code1 for good proof, and optionally code0 for an ordinary wrong proof. We'll encode and run. No solver, no exact grant expected.
