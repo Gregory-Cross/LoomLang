@@ -1,0 +1,1624 @@
+diff --git a/examples/16-proth-prime/README.md b/examples/16-proth-prime/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0459fff70a5036b52062d4f81920717930ed4584
+--- /dev/null
++++ b/examples/16-proth-prime/README.md
+@@ -0,0 +1,28 @@
++# A short certificate that a number is prime
++
++`1` means: n is prime. `0` means only that the certificate was rejected: n may be prime all the same.
++
++The input is four numbers ⟨n, k, e, a⟩. The program checks that n = k·2^e + 1 with e ≥ 1, k odd and 0 < k < 2^e, that 0 < a < n, and that a^((n−1)/2) leaves the remainder n − 1 when divided by n. It needs one power, by squaring and multiplying, each product taken modulo n. Program 08, the other prime program of the shelf, takes any prime, but needs a whole tree of certificates.
++
++Why that is enough (Proth's theorem): let p be a prime that divides n. Modulo p, a^((n−1)/2) is −1 and a^(n−1) is 1. Take the least d with a^d = 1 modulo p: it divides n − 1 but not (n − 1)/2, so 2^e divides d, and d divides p − 1 (Fermat). So every such p is above 2^e. If n were not prime, it would have such a p with p² ≤ n, but (2^e + 1)² > k·2^e + 1 = n since k < 2^e. That k is odd only makes the form unique; the proof doesn't need it.
++
++17 = 1·2^4 + 1 and 3^8 = 6561 = 385·17 + 16, so ⟨17, 1, 4, 3⟩ gets `1`. Try ⟨17, 1, 4, 2⟩: 2^8 = 256 = 15·17 + 1, so `0`.
++
++Only primes of this form can be shown: 3, 5, 13, 17, 41, 97, …, not 7 or 11. (9 and 25 have the form and aren't prime.) Write 17 as 1·2^4 + 1, not as 2·2^3 + 1, since k must be odd. If n is prime, half of all a between 1 and n − 1 work: those that aren't a square modulo n. `find.py` tries a = 2, 3, 4, … for you: `python3 examples/16-proth-prime/find.py 1 4` prints the input for 17.
++
++The first input is a prime of 50 digits, 933·2^153 + 1, with a = 5. The second is 97 = 3·2^5 + 1 with a = 2. It is rejected, and 97 is still prime: 2^48 leaves 1, not 96. a = 5 works.
++
++A prime of 100 digits needs more work than the 10,000,000 that `run.py` allows.
++
++The program asks for edition 4 (profile `a4-pair`). Proved in Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)): if a run answers `1`, then n is prime, whatever the input and the allowance, and also if the run may be interrupted; every input that passes these checks gets `1`, if the allowance is large enough, and no other does; and a formula gives the exact price of every input (`allowance` in `Shelf4/Proth/Cost.lean`; it is long). That the evaluator follows the rules as they are written down there has been tested, not proved.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json) | `Result: 1` | 9163534 work and 119983 construction |
++| [input-2.json](input-2.json) | `Result: 0` | 3720 work and 273 construction |
++
++```sh
++python3 examples/run.py 16-proth-prime
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/16-proth-prime/answers.json b/examples/16-proth-prime/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f18018896d023e9939b852b6122a0f490002c50
+--- /dev/null
++++ b/examples/16-proth-prime/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": 1
++    },
++    "paid": [
++      9163534,
++      119983
++    ],
++    "sha256": "63c1784bf591974d4b5b4e65d631b72794dd9ca318e77da261a55bb0b1b4dcb8"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": 0
++    },
++    "paid": [
++      3720,
++      273
++    ],
++    "sha256": "4454a5c2730dcaf8759af35a94dd34522ce4d791aad8d1a7f15dbe10a1e60995"
++  }
++]
+diff --git a/examples/16-proth-prime/find.py b/examples/16-proth-prime/find.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d02b13562ec8b0ad8f12f04434a1e4c07c059838
+--- /dev/null
++++ b/examples/16-proth-prime/find.py
+@@ -0,0 +1,12 @@
++"""Make an input for 16-proth-prime: python3 find.py K E   (K odd, 1 <= K < 2^E). Tries a = 2, 3, 4, ..."""
++import json, sys
++k, e = int(sys.argv[1]), int(sys.argv[2])
++if not (e >= 1 and k % 2 == 1 and 0 < k < 2 ** e):
++    sys.exit("need E >= 1 and K odd with 0 < K < 2^E")
++n = k * 2 ** e + 1
++for a in range(2, min(n, 10000)):
++    if pow(a, (n - 1) // 2, n) == n - 1:
++        print(json.dumps({"data": [n, k, e, a], "grant": {"W": 10000000, "C": 1000000}}))
++        break
++else:
++    sys.exit(f"no a below 10000: n = {n} is almost surely not prime")
+diff --git a/examples/16-proth-prime/input-1.json b/examples/16-proth-prime/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c09db26a6a41ed306f2d9fb4d879233bc225dc80
+--- /dev/null
++++ b/examples/16-proth-prime/input-1.json
+@@ -0,0 +1,12 @@
++{
++  "data": [
++    10652976778357284552219046475971031697960820801537,
++    933,
++    153,
++    5
++  ],
++  "grant": {
++    "W": 10000000,
++    "C": 200000
++  }
++}
+diff --git a/examples/16-proth-prime/input-2.json b/examples/16-proth-prime/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1fa83bffe54fa6b7e2ea2472c9f94fc750d0d27
+--- /dev/null
++++ b/examples/16-proth-prime/input-2.json
+@@ -0,0 +1,12 @@
++{
++  "data": [
++    97,
++    3,
++    5,
++    2
++  ],
++  "grant": {
++    "W": 10000,
++    "C": 1000
++  }
++}
+diff --git a/examples/16-proth-prime/program.json b/examples/16-proth-prime/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d387d7073498a1591cf51ca4dc7503f98e8423fe
+--- /dev/null
++++ b/examples/16-proth-prime/program.json
+@@ -0,0 +1,1449 @@
++{
++  "program": {
++    "entry": "check",
++    "definitions": {
++      "mmul": {
++        "parameters": [
++          "p0",
++          "p1",
++          "p2"
++        ],
++        "root": "n0",
++        "sites": {
++          "n3": [
++            "local",
++            "mmul.p0"
++          ],
++          "n4": [
++            "local",
++            "mmul.p1"
++          ],
++          "n2": [
++            "prim",
++            "mul",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n5": [
++            "local",
++            "mmul.p2"
++          ],
++          "n1": [
++            "prim",
++            "divmod",
++            [
++              "n2",
++              "n5"
++            ]
++          ],
++          "n6": [
++            "literal",
++            "one"
++          ],
++          "n0": [
++            "get",
++            "n1",
++            "n6"
++          ]
++        }
++      },
++      "pow": {
++        "parameters": [
++          "p0",
++          "p1",
++          "p2"
++        ],
++        "root": "n0",
++        "sites": {
++          "n1": [
++            "local",
++            "pow.p0"
++          ],
++          "n2": [
++            "local",
++            "pow.p1"
++          ],
++          "n3": [
++            "local",
++            "pow.p2"
++          ],
++          "n4": [
++            "literal",
++            "one"
++          ],
++          "n0": [
++            "call",
++            "powbin",
++            [
++              "n1",
++              "n2",
++              "n3",
++              "n4"
++            ]
++          ]
++        }
++      },
++      "powbin": {
++        "parameters": [
++          "p0",
++          "p1",
++          "p2",
++          "p3"
++        ],
++        "root": "n0",
++        "sites": {
++          "n2": [
++            "local",
++            "powbin.p1"
++          ],
++          "n3": [
++            "literal",
++            "zero"
++          ],
++          "n1": [
++            "prim",
++            "compare",
++            [
++              "n2",
++              "n3"
++            ]
++          ],
++          "n4": [
++            "local",
++            "powbin.p3"
++          ],
++          "n5": [
++            "local",
++            "powbin.p3"
++          ],
++          "n8": [
++            "local",
++            "powbin.p1"
++          ],
++          "n9": [
++            "literal",
++            "one"
++          ],
++          "n7": [
++            "prim",
++            "compare",
++            [
++              "n8",
++              "n9"
++            ]
++          ],
++          "n12": [
++            "local",
++            "powbin.p1"
++          ],
++          "n13": [
++            "literal",
++            "one"
++          ],
++          "n11": [
++            "prim",
++            "shr",
++            [
++              "n12",
++              "n13"
++            ]
++          ],
++          "n17": [
++            "local",
++            "powbin.p1"
++          ],
++          "n18": [
++            "literal",
++            "one"
++          ],
++          "n16": [
++            "prim",
++            "and",
++            [
++              "n17",
++              "n18"
++            ]
++          ],
++          "n19": [
++            "literal",
++            "zero"
++          ],
++          "n15": [
++            "prim",
++            "compare",
++            [
++              "n16",
++              "n19"
++            ]
++          ],
++          "n22": [
++            "local",
++            "powbin.p0"
++          ],
++          "n23": [
++            "local",
++            "powbin.p0"
++          ],
++          "n24": [
++            "local",
++            "powbin.p2"
++          ],
++          "n21": [
++            "call",
++            "mmul",
++            [
++              "n22",
++              "n23",
++              "n24"
++            ]
++          ],
++          "n25": [
++            "local",
++            "powbin.n10"
++          ],
++          "n26": [
++            "local",
++            "powbin.p2"
++          ],
++          "n27": [
++            "local",
++            "powbin.p3"
++          ],
++          "n20": [
++            "call",
++            "powbin",
++            [
++              "n21",
++              "n25",
++              "n26",
++              "n27"
++            ]
++          ],
++          "n30": [
++            "local",
++            "powbin.p0"
++          ],
++          "n31": [
++            "local",
++            "powbin.p0"
++          ],
++          "n32": [
++            "local",
++            "powbin.p2"
++          ],
++          "n29": [
++            "call",
++            "mmul",
++            [
++              "n30",
++              "n31",
++              "n32"
++            ]
++          ],
++          "n33": [
++            "local",
++            "powbin.n10"
++          ],
++          "n34": [
++            "local",
++            "powbin.p2"
++          ],
++          "n35": [
++            "local",
++            "powbin.p3"
++          ],
++          "n28": [
++            "call",
++            "powbin",
++            [
++              "n29",
++              "n33",
++              "n34",
++              "n35"
++            ]
++          ],
++          "n38": [
++            "local",
++            "powbin.p0"
++          ],
++          "n39": [
++            "local",
++            "powbin.p0"
++          ],
++          "n40": [
++            "local",
++            "powbin.p2"
++          ],
++          "n37": [
++            "call",
++            "mmul",
++            [
++              "n38",
++              "n39",
++              "n40"
++            ]
++          ],
++          "n41": [
++            "local",
++            "powbin.n10"
++          ],
++          "n42": [
++            "local",
++            "powbin.p2"
++          ],
++          "n44": [
++            "local",
++            "powbin.p3"
++          ],
++          "n45": [
++            "local",
++            "powbin.p0"
++          ],
++          "n46": [
++            "local",
++            "powbin.p2"
++          ],
++          "n43": [
++            "call",
++            "mmul",
++            [
++              "n44",
++              "n45",
++              "n46"
++            ]
++          ],
++          "n36": [
++            "call",
++            "powbin",
++            [
++              "n37",
++              "n41",
++              "n42",
++              "n43"
++            ]
++          ],
++          "n14": [
++            "case_of",
++            "n15",
++            "order",
++            [
++              [
++                0,
++                "n20"
++              ],
++              [
++                1,
++                "n28"
++              ],
++              [
++                2,
++                "n36"
++              ]
++            ],
++            null
++          ],
++          "n10": [
++            "let",
++            "n11",
++            "n14"
++          ],
++          "n48": [
++            "local",
++            "powbin.p3"
++          ],
++          "n49": [
++            "local",
++            "powbin.p0"
++          ],
++          "n50": [
++            "local",
++            "powbin.p2"
++          ],
++          "n47": [
++            "call",
++            "mmul",
++            [
++              "n48",
++              "n49",
++              "n50"
++            ]
++          ],
++          "n53": [
++            "local",
++            "powbin.p1"
++          ],
++          "n54": [
++            "literal",
++            "one"
++          ],
++          "n52": [
++            "prim",
++            "shr",
++            [
++              "n53",
++              "n54"
++            ]
++          ],
++          "n58": [
++            "local",
++            "powbin.p1"
++          ],
++          "n59": [
++            "literal",
++            "one"
++          ],
++          "n57": [
++            "prim",
++            "and",
++            [
++              "n58",
++              "n59"
++            ]
++          ],
++          "n60": [
++            "literal",
++            "zero"
++          ],
++          "n56": [
++            "prim",
++            "compare",
++            [
++              "n57",
++              "n60"
++            ]
++          ],
++          "n63": [
++            "local",
++            "powbin.p0"
++          ],
++          "n64": [
++            "local",
++            "powbin.p0"
++          ],
++          "n65": [
++            "local",
++            "powbin.p2"
++          ],
++          "n62": [
++            "call",
++            "mmul",
++            [
++              "n63",
++              "n64",
++              "n65"
++            ]
++          ],
++          "n66": [
++            "local",
++            "powbin.n51"
++          ],
++          "n67": [
++            "local",
++            "powbin.p2"
++          ],
++          "n68": [
++            "local",
++            "powbin.p3"
++          ],
++          "n61": [
++            "call",
++            "powbin",
++            [
++              "n62",
++              "n66",
++              "n67",
++              "n68"
++            ]
++          ],
++          "n71": [
++            "local",
++            "powbin.p0"
++          ],
++          "n72": [
++            "local",
++            "powbin.p0"
++          ],
++          "n73": [
++            "local",
++            "powbin.p2"
++          ],
++          "n70": [
++            "call",
++            "mmul",
++            [
++              "n71",
++              "n72",
++              "n73"
++            ]
++          ],
++          "n74": [
++            "local",
++            "powbin.n51"
++          ],
++          "n75": [
++            "local",
++            "powbin.p2"
++          ],
++          "n76": [
++            "local",
++            "powbin.p3"
++          ],
++          "n69": [
++            "call",
++            "powbin",
++            [
++              "n70",
++              "n74",
++              "n75",
++              "n76"
++            ]
++          ],
++          "n79": [
++            "local",
++            "powbin.p0"
++          ],
++          "n80": [
++            "local",
++            "powbin.p0"
++          ],
++          "n81": [
++            "local",
++            "powbin.p2"
++          ],
++          "n78": [
++            "call",
++            "mmul",
++            [
++              "n79",
++              "n80",
++              "n81"
++            ]
++          ],
++          "n82": [
++            "local",
++            "powbin.n51"
++          ],
++          "n83": [
++            "local",
++            "powbin.p2"
++          ],
++          "n85": [
++            "local",
++            "powbin.p3"
++          ],
++          "n86": [
++            "local",
++            "powbin.p0"
++          ],
++          "n87": [
++            "local",
++            "powbin.p2"
++          ],
++          "n84": [
++            "call",
++            "mmul",
++            [
++              "n85",
++              "n86",
++              "n87"
++            ]
++          ],
++          "n77": [
++            "call",
++            "powbin",
++            [
++              "n78",
++              "n82",
++              "n83",
++              "n84"
++            ]
++          ],
++          "n55": [
++            "case_of",
++            "n56",
++            "order",
++            [
++              [
++                0,
++                "n61"
++              ],
++              [
++                1,
++                "n69"
++              ],
++              [
++                2,
++                "n77"
++              ]
++            ],
++            null
++          ],
++          "n51": [
++            "let",
++            "n52",
++            "n55"
++          ],
++          "n6": [
++            "case_of",
++            "n7",
++            "order",
++            [
++              [
++                0,
++                "n10"
++              ],
++              [
++                1,
++                "n47"
++              ],
++              [
++                2,
++                "n51"
++              ]
++            ],
++            null
++          ],
++          "n0": [
++            "case_of",
++            "n1",
++            "order",
++            [
++              [
++                0,
++                "n4"
++              ],
++              [
++                1,
++                "n5"
++              ],
++              [
++                2,
++                "n6"
++              ]
++            ],
++            null
++          ]
++        }
++      },
++      "eqResult": {
++        "parameters": [
++          "x"
++        ],
++        "rules": [
++          {
++            "patterns": [
++              [
++                "con",
++                "order",
++                1,
++                []
++              ]
++            ],
++            "body": "yes"
++          },
++          {
++            "patterns": [
++              [
++                "var",
++                "v"
++              ]
++            ],
++            "body": "no"
++          }
++        ],
++        "sites": {
++          "yes": [
++            "literal",
++            "one"
++          ],
++          "no": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "ltResult": {
++        "parameters": [
++          "x"
++        ],
++        "rules": [
++          {
++            "patterns": [
++              [
++                "con",
++                "order",
++                0,
++                []
++              ]
++            ],
++            "body": "yes"
++          },
++          {
++            "patterns": [
++              [
++                "var",
++                "v"
++              ]
++            ],
++            "body": "no"
++          }
++        ],
++        "sites": {
++          "yes": [
++            "literal",
++            "one"
++          ],
++          "no": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "eq": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "eqResult",
++            [
++              "s1"
++            ]
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "eq.a"
++          ],
++          "s3": [
++            "local",
++            "eq.b"
++          ]
++        }
++      },
++      "lt": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "ltResult",
++            [
++              "s1"
++            ]
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "lt.a"
++          ],
++          "s3": [
++            "local",
++            "lt.b"
++          ]
++        }
++      },
++      "strong": {
++        "parameters": [
++          "n",
++          "a"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "eq",
++            [
++              "s1",
++              "s9"
++            ]
++          ],
++          "s1": [
++            "call",
++            "pow",
++            [
++              "s2",
++              "s3",
++              "s8"
++            ]
++          ],
++          "s2": [
++            "local",
++            "strong.a"
++          ],
++          "s3": [
++            "prim",
++            "shr",
++            [
++              "s4",
++              "s7"
++            ]
++          ],
++          "s4": [
++            "prim",
++            "sub",
++            [
++              "s5",
++              "s6"
++            ]
++          ],
++          "s5": [
++            "local",
++            "strong.n"
++          ],
++          "s6": [
++            "literal",
++            "one"
++          ],
++          "s7": [
++            "literal",
++            "one"
++          ],
++          "s8": [
++            "local",
++            "strong.n"
++          ],
++          "s9": [
++            "prim",
++            "sub",
++            [
++              "s10",
++              "s11"
++            ]
++          ],
++          "s10": [
++            "local",
++            "strong.n"
++          ],
++          "s11": [
++            "literal",
++            "one"
++          ]
++        }
++      },
++      "gate": {
++        "parameters": [
++          "n",
++          "k",
++          "e",
++          "a",
++          "F"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s36"
++              ]
++            ],
++            "s39"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s35"
++            ]
++          ],
++          "s2": [
++            "prim",
++            "and",
++            [
++              "s3",
++              "s6"
++            ]
++          ],
++          "s3": [
++            "call",
++            "lt",
++            [
++              "s4",
++              "s5"
++            ]
++          ],
++          "s4": [
++            "literal",
++            "zero"
++          ],
++          "s5": [
++            "local",
++            "gate.e"
++          ],
++          "s6": [
++            "prim",
++            "and",
++            [
++              "s7",
++              "s10"
++            ]
++          ],
++          "s7": [
++            "call",
++            "lt",
++            [
++              "s8",
++              "s9"
++            ]
++          ],
++          "s8": [
++            "literal",
++            "zero"
++          ],
++          "s9": [
++            "local",
++            "gate.k"
++          ],
++          "s10": [
++            "prim",
++            "and",
++            [
++              "s11",
++              "s16"
++            ]
++          ],
++          "s11": [
++            "call",
++            "eq",
++            [
++              "s12",
++              "s15"
++            ]
++          ],
++          "s12": [
++            "prim",
++            "and",
++            [
++              "s13",
++              "s14"
++            ]
++          ],
++          "s13": [
++            "local",
++            "gate.k"
++          ],
++          "s14": [
++            "literal",
++            "one"
++          ],
++          "s15": [
++            "literal",
++            "one"
++          ],
++          "s16": [
++            "prim",
++            "and",
++            [
++              "s17",
++              "s20"
++            ]
++          ],
++          "s17": [
++            "call",
++            "lt",
++            [
++              "s18",
++              "s19"
++            ]
++          ],
++          "s18": [
++            "local",
++            "gate.k"
++          ],
++          "s19": [
++            "local",
++            "gate.F"
++          ],
++          "s20": [
++            "prim",
++            "and",
++            [
++              "s21",
++              "s28"
++            ]
++          ],
++          "s21": [
++            "call",
++            "eq",
++            [
++              "s22",
++              "s23"
++            ]
++          ],
++          "s22": [
++            "local",
++            "gate.n"
++          ],
++          "s23": [
++            "prim",
++            "add",
++            [
++              "s24",
++              "s27"
++            ]
++          ],
++          "s24": [
++            "prim",
++            "mul",
++            [
++              "s25",
++              "s26"
++            ]
++          ],
++          "s25": [
++            "local",
++            "gate.k"
++          ],
++          "s26": [
++            "local",
++            "gate.F"
++          ],
++          "s27": [
++            "literal",
++            "one"
++          ],
++          "s28": [
++            "prim",
++            "and",
++            [
++              "s29",
++              "s32"
++            ]
++          ],
++          "s29": [
++            "call",
++            "lt",
++            [
++              "s30",
++              "s31"
++            ]
++          ],
++          "s30": [
++            "literal",
++            "zero"
++          ],
++          "s31": [
++            "local",
++            "gate.a"
++          ],
++          "s32": [
++            "call",
++            "lt",
++            [
++              "s33",
++              "s34"
++            ]
++          ],
++          "s33": [
++            "local",
++            "gate.a"
++          ],
++          "s34": [
++            "local",
++            "gate.n"
++          ],
++          "s35": [
++            "literal",
++            "one"
++          ],
++          "s36": [
++            "call",
++            "strong",
++            [
++              "s37",
++              "s38"
++            ]
++          ],
++          "s37": [
++            "local",
++            "gate.n"
++          ],
++          "s38": [
++            "local",
++            "gate.a"
++          ],
++          "s39": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "verify": {
++        "parameters": [
++          "n",
++          "k",
++          "e",
++          "a"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "gate",
++            [
++              "s1",
++              "s2",
++              "s3",
++              "s4",
++              "s5"
++            ]
++          ],
++          "s1": [
++            "local",
++            "verify.n"
++          ],
++          "s2": [
++            "local",
++            "verify.k"
++          ],
++          "s3": [
++            "local",
++            "verify.e"
++          ],
++          "s4": [
++            "local",
++            "verify.a"
++          ],
++          "s5": [
++            "prim",
++            "shl",
++            [
++              "s6",
++              "s7"
++            ]
++          ],
++          "s6": [
++            "literal",
++            "one"
++          ],
++          "s7": [
++            "local",
++            "verify.e"
++          ]
++        }
++      },
++      "check": {
++        "parameters": [
++          "x"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s39"
++              ]
++            ],
++            "s52"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s38"
++            ]
++          ],
++          "s2": [
++            "prim",
++            "and",
++            [
++              "s3",
++              "s7"
++            ]
++          ],
++          "s3": [
++            "call",
++            "eq",
++            [
++              "s4",
++              "s6"
++            ]
++          ],
++          "s4": [
++            "length",
++            "s5"
++          ],
++          "s5": [
++            "local",
++            "check.x"
++          ],
++          "s6": [
++            "literal",
++            "four"
++          ],
++          "s7": [
++            "prim",
++            "and",
++            [
++              "s8",
++              "s15"
++            ]
++          ],
++          "s8": [
++            "call",
++            "eq",
++            [
++              "s9",
++              "s12"
++            ]
++          ],
++          "s9": [
++            "get",
++            "s10",
++            "s11"
++          ],
++          "s10": [
++            "local",
++            "check.x"
++          ],
++          "s11": [
++            "literal",
++            "zero"
++          ],
++          "s12": [
++            "get",
++            "s13",
++            "s14"
++          ],
++          "s13": [
++            "local",
++            "check.x"
++          ],
++          "s14": [
++            "literal",
++            "zero"
++          ],
++          "s15": [
++            "prim",
++            "and",
++            [
++              "s16",
++              "s23"
++            ]
++          ],
++          "s16": [
++            "call",
++            "eq",
++            [
++              "s17",
++              "s20"
++            ]
++          ],
++          "s17": [
++            "get",
++            "s18",
++            "s19"
++          ],
++          "s18": [
++            "local",
++            "check.x"
++          ],
++          "s19": [
++            "literal",
++            "one"
++          ],
++          "s20": [
++            "get",
++            "s21",
++            "s22"
++          ],
++          "s21": [
++            "local",
++            "check.x"
++          ],
++          "s22": [
++            "literal",
++            "one"
++          ],
++          "s23": [
++            "prim",
++            "and",
++            [
++              "s24",
++              "s31"
++            ]
++          ],
++          "s24": [
++            "call",
++            "eq",
++            [
++              "s25",
++              "s28"
++            ]
++          ],
++          "s25": [
++            "get",
++            "s26",
++            "s27"
++          ],
++          "s26": [
++            "local",
++            "check.x"
++          ],
++          "s27": [
++            "literal",
++            "two"
++          ],
++          "s28": [
++            "get",
++            "s29",
++            "s30"
++          ],
++          "s29": [
++            "local",
++            "check.x"
++          ],
++          "s30": [
++            "literal",
++            "two"
++          ],
++          "s31": [
++            "call",
++            "eq",
++            [
++              "s32",
++              "s35"
++            ]
++          ],
++          "s32": [
++            "get",
++            "s33",
++            "s34"
++          ],
++          "s33": [
++            "local",
++            "check.x"
++          ],
++          "s34": [
++            "literal",
++            "three"
++          ],
++          "s35": [
++            "get",
++            "s36",
++            "s37"
++          ],
++          "s36": [
++            "local",
++            "check.x"
++          ],
++          "s37": [
++            "literal",
++            "three"
++          ],
++          "s38": [
++            "literal",
++            "one"
++          ],
++          "s39": [
++            "call",
++            "verify",
++            [
++              "s40",
++              "s43",
++              "s46",
++              "s49"
++            ]
++          ],
++          "s40": [
++            "get",
++            "s41",
++            "s42"
++          ],
++          "s41": [
++            "local",
++            "check.x"
++          ],
++          "s42": [
++            "literal",
++            "zero"
++          ],
++          "s43": [
++            "get",
++            "s44",
++            "s45"
++          ],
++          "s44": [
++            "local",
++            "check.x"
++          ],
++          "s45": [
++            "literal",
++            "one"
++          ],
++          "s46": [
++            "get",
++            "s47",
++            "s48"
++          ],
++          "s47": [
++            "local",
++            "check.x"
++          ],
++          "s48": [
++            "literal",
++            "two"
++          ],
++          "s49": [
++            "get",
++            "s50",
++            "s51"
++          ],
++          "s50": [
++            "local",
++            "check.x"
++          ],
++          "s51": [
++            "literal",
++            "three"
++          ],
++          "s52": [
++            "literal",
++            "zero"
++          ]
++        }
++      }
++    }
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "two": 2,
++    "three": 3,
++    "four": 4
++  }
++}
+diff --git a/examples/README.md b/examples/README.md
+index b2deb1ef3a717ef5004f887b16a94b6edb7174ee..204440ee2026bb6bc6784e9a96754df0d5dd3d16 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
+ python3 examples/run.py all
+ ```
+ 
+-It runs 15 programs with two inputs each, one of them also in two other forms, and prints 34 lines like these:
++It runs 16 programs with two inputs each, one of them also in two other forms, and prints 36 lines like these:
+ 
+ ```text
+ 01-add-and-budget input-1.json | Result: 5 | 32 work and 3 construction | MATCH
+@@ -36,6 +36,7 @@ It runs 15 programs with two inputs each, one of them also in two other forms, a
+ | [13-code-distance](13-code-distance/README.md) | the least distance of a binary code, by going through all words |
+ | [14-changing-table](14-changing-table/README.md) | a table with changes and reads at any place, kept as a tree with four branches at each fork |
+ | [15-divisible-by-three](15-divisible-by-three/README.md) | a machine with three states that call each other, in edition 4 |
++| [16-proth-prime](16-proth-prime/README.md) | a certificate that a large number is prime, with a single power, in edition 4 |
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index 0d0d5c69a30558cb9a0304c15d5062852e4a2989..4a7d8cbc57f99e1b204224db1673e69cb7a4760e 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -102,5 +102,12 @@
+     "program_sha256": "548d88d1e5240f223cdc0b11fe3f65e1b45dfb5d2cf3b67a1db623f727f74e99",
+     "answers_sha256": "86a6cac8ea741e421241070be8f9b5d0fed67a1bbdd26660755f066b707bef94",
+     "profile": "a4-pair"
++  },
++  {
++    "name": "16-proth-prime",
++    "kind": "value",
++    "program_sha256": "27f0df6d2754b8fd871f789ecfeaa3219c303a813bf47c43adbe67c2e36ec82b",
++    "answers_sha256": "f0f4c8dddfb7aaec1a21fed48180d883e6617be3a5bff8a4394972a5d056b9de",
++    "profile": "a4-pair"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index f0b8b6dc54183094ba7c78aa8f2502e3ddedfc65..50a0af2a46b81f47606e7c652a76707c91f90b42 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = '6b31641fe7bd2be72c5bcdee3cfdca9636fbb70f0befbd6bdeab1f6da7ea53ad'
++CAT_SHA = 'c6ba7534e0f6f868aa84d0819ae0bfea40a9139bd7272663091ec407a7e3fc9a'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024

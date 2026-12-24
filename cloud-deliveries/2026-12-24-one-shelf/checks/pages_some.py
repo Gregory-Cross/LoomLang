@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Type every command printed on the visitor pages into an empty folder, on Linux, and compare what comes out
+with what the pages print. The clone is made from this repository as it stands on the disk; `sudo` lines are left out.
+Not looked at: the browser, and the "Try" lines of the shelf. usage: python3 docs/start/check_pages.py"""
+import json, pathlib, re, shutil, subprocess, sys, tempfile
+REPO = pathlib.Path(sys.argv[1]).resolve()
+ONLY = sys.argv[2:]
+PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "LONG-LOOPS", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
+PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
+PAGES = [p for p in PAGES if p.endswith("/RUN.md") or any(o in p for o in ONLY)]
+text = {p: (REPO / p).read_text(encoding="utf-8") for p in PAGES}
+good, bad = 0, []
+def check(ok, page, what, got=""):
+    global good
+    if ok: good += 1
+    else: bad.append(f"{page}: {what}\n    came out: {got[-600:]}")
+with tempfile.TemporaryDirectory() as tmp:
+    top = pathlib.Path(tmp); at = top; here = top / "LoomLang"
+    def type_in(line):
+        global at
+        if line.startswith("git clone "):
+            shutil.copytree(REPO, here, symlinks=True, ignore=shutil.ignore_patterns(".git", "__pycache__", "my-*")); return ""
+        if line.startswith("cd "): at = (at / line[3:]).resolve(); return ""
+        p = subprocess.run(line, shell=True, cwd=at, capture_output=True, text=True, encoding="utf-8")
+        check(p.returncode == 0, page, line, p.stdout + p.stderr); return p.stdout + p.stderr
+    def start(name, **change):   # a copy of a start document with other allowances or input
+        d = json.loads((here / name).read_text(encoding="utf-8")); d["grant"].update({k: v for k, v in change.items() if k in "WC"})
+        if "x" in change: d["pool"]["mine"] = change["x"]; d["admissions"]["input"] = "mine"
+        (here / "my.json").write_text(json.dumps(d), encoding="utf-8")
+        return type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json")
+    def said(quote, out, there=None):   # the page prints this, and the program says it
+        check(quote in text[page] and (there or quote) in out, page, there or quote, out)
+    for page in PAGES:
+        if page.startswith("examples/") and not (here / "my-input.json").exists():
+            shutil.copy(here / "examples/01-add-and-budget/input-1.json", here / "my-input.json")
+        out = start("docs/start/first.json") if page.endswith("/RECORD.md") else ""   # "after you have run first.json"
+        blocks = re.findall(r"^```(\w*)\n(.*?)^```$", text[page], re.S | re.M)
+        if page.startswith("examples/0") or page.startswith("examples/1"): blocks.sort(key=lambda b: b[0] != "sh")   # there the command stands last
+        for kind, block in blocks:
+            if kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
+            elif kind == "json" and '"batch"' in block:
+                (here / "my.json").write_text(block, encoding="utf-8"); said("Result: 6" if page.endswith("LONG-LOOPS.md") else "⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
+            elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
+                if page.endswith("WRITE.md"): out = start("docs/start/first.json", x=12)
+                check(block.strip() in out, page, block, out)
+            elif re.match(r" +\d+  add", block):
+                start("docs/start/first.json", W=35); out = type_in("python3 docs/start/read_record.py ../loom-linux/record.jsonl"); check(block in out, page, block, out)
+        if page.endswith("/RUN.md"):
+            rows = [x.split() for x in type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux suites").splitlines()]
+            said("936 in all", str(sum(int(r[1]) for r in rows if r[-1] == "PASS")) + " in all"); said("13 lines", f"{len(rows)} lines")
+            out = start("docs/start/no-solution.json"); said("contradiction.0(⟨⟩)", out); said("6682 work and 455 construction", out)
+        if page.endswith("/WRITE.md"):
+            said("run it again: 14", start("docs/start/first.json", x=12, W=44), "Result: 14"); out = start("docs/start/times.json"); said("639 work and 55 construction", out); said("gives 42", out, "Result: 42")
+        for w, c, says, pw, pc in re.findall(r"^\| (\d+) \| (\d+) \| `(.*?)` \| (\d+) work, (\d+) construction", text[page], re.M):
+            out = start("docs/start/first.json", W=int(w), C=int(c)); check(f"{says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"W {w}, C {c}: {says}", out)
+        if page.endswith("03-recursive-sum/README.md"):   # a stop inside the subject of a case_of: a line without a price follows it
+            (here / "my-input.json").write_text('{"data":100,"grant":{"W":1000,"C":200}}', encoding="utf-8")
+            stop = type_in("python3 examples/run.py 03-recursive-sum --input my-input.json"); said("the run stops", stop, "Stopped: work ran out")
+        for inp, says, paid in re.findall(r"^\| \[(input-\d\.json)\].*?\| `(.*?)` \| (.*?) \|$", text[page], re.M):   # the shelf
+            row = next((x for x in out.splitlines() if f" {inp} " in x), "")
+            check(says in row and paid in row and row.endswith("MATCH"), page, f"{inp}: {says}, {paid}", row)
+print("\n".join(bad)); print(f"{good} as printed, {len(bad)} not"); sys.exit(1 if bad else 0)

@@ -1,0 +1,515 @@
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index d6cc9f552dc7d67c69ea5d0a3fb315ebc2a19a5d..98e1e3e3f51cf701e069d3fd2c3e3f7ae4114fbf 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -5,3 +5,4 @@ import Shelf4.Code.Same
+ import Shelf4.Cost.Answer
+ import Shelf4.Proth.Cost
+ import Shelf4.Rows.Examples
++import Shelf4.Rows.Plain
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Converse.lean b/reference/lean/E4-shelf/Shelf4/Rows/Converse.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e07d1271579b6bd596f4c9f38051ff19693a177f
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Converse.lean
+@@ -0,0 +1,112 @@
++import Shelf4.Rows.Main
++namespace LoomE4.ShelfRows
++open RowsMath Classical
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++theorem le_ask {m n:Nat}:ask 1 1 0 (.nat m) (.nat n)=some (if m≤n then tr 1 else tr 0) := by
++  by_cases h:m<n
++  · simp [ask,cmp_nat,h,Nat.le_of_lt h]
++  · by_cases he:m=n
++    · subst n;simp [ask,cmp_nat]
++    · have hn:¬m≤n:=by omega
++      simp [ask,cmp_nat,h,he,hn]
++theorem validation (rs:List Nat) (n i:Nat) (_hi:i≤rs.length) (hv:Valid n rs):
++    program.value 3 [nrows rs,.nat rs.length,.nat i,.nat (2^(n+1))]=some (tr 1) := by
++  pbody rowsValid_value body_rowsValid
++  by_cases h:i<rs.length
++  · have hr:=hv rs[i] (List.getElem_mem h)
++    simp [lt_ask,h,onCase,tr,get_nrows rs i h,hr,add_nat]
++    exact validation rs n (i+1) (by omega) hv
++  · simp [lt_ask,h,onCase,tr]
++termination_by rs.length-i
++decreasing_by omega
++
++theorem sat_accepts_from (rs:List Nat) (n x i:Nat) (hi:i≤rs.length) (hs:RowsMath.Solves n rs x):
++    program.value 5 [nrows rs,.nat rs.length,.nat n,.nat x,.nat i]=some yesSat := by
++  by_cases hl:i<rs.length
++  · rw [sat_step rs n x i hl hs.1,ite_eq_left (hs.2 rs[i] (List.getElem_mem hl))]
++    exact sat_accepts_from rs n x (i+1) (by omega) hs
++  · have he:i=rs.length:=by omega
++    subst i
++    exact sat_end rs n x
++termination_by rs.length-i
++decreasing_by omega
++
++theorem unsat_accepts_from (rs:List Nat) (n y i a:Nat) (hi:i≤rs.length)
++    (hs:(a^^^combine (rs.drop i) y)=2^n):
++    program.value 6 [nrows rs,.nat rs.length,.nat n,.nat y,.nat i,.nat a]=some yesUnsat := by
++  by_cases hlt:i<rs.length
++  · rw [unsat_step rs n y i a hlt]
++    apply unsat_accepts_from rs n _ (i+1) _ (by omega)
++    rw [List.drop_eq_getElem_cons hlt,combine_step] at hs
++    cases hb:y.testBit 0 <;> simpa [hb] using hs
++  · have he:i=rs.length:=by omega
++    subst i
++    rw [unsat_end]
++    simp [List.drop_length,combine] at hs
++    simp [hs]
++termination_by rs.length-i
++decreasing_by omega
++
++theorem entry_sat (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^n):
++    program.value 7 [question n rs 0 w]=program.value 5 [nrows rs,.nat rs.length,.nat n,.nat w,.nat 0] := by
++  have hval:=validation rs n 0 (Nat.zero_le _) hv
++  unfold nrows at hval
++  rw [frame_eq,mainFrame]
++  simp [question,nrows,lengthEvent,getEvent,eq_sem,le_sem,lt_sem,eq_ask,le_ask,lt_ask,add_nat,shl_nat,shl_one,onCase,tr,hval,hw]
++
++theorem entry_unsat (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^rs.length):
++    program.value 7 [question n rs 1 w]=program.value 6 [nrows rs,.nat rs.length,.nat n,.nat w,.nat 0,.nat 0] := by
++  have hval:=validation rs n 0 (Nat.zero_le _) hv
++  unfold nrows at hval
++  rw [frame_eq,mainFrame]
++  simp [question,nrows,lengthEvent,getEvent,eq_sem,le_sem,lt_sem,eq_ask,le_ask,lt_ask,add_nat,shl_nat,shl_one,onCase,tr,hval,hw]
++
++theorem sat_yes_iff (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^n):
++    program.value 7 [question n rs 0 w]=some yesSat ↔ RowsMath.Solves n rs w := by
++  rw [entry_sat n rs w hv hw]
++  exact ⟨fun h=>sat_sound h hw, fun h=>sat_accepts_from rs n w 0 (Nat.zero_le _) h⟩
++
++theorem unsat_yes_iff (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^rs.length):
++    program.value 7 [question n rs 1 w]=some yesUnsat ↔ combine rs w=2^n := by
++  rw [entry_unsat n rs w hv hw]
++  exact ⟨fun h=>by simpa using unsat_from (Nat.zero_le _) h,
++    fun h=>unsat_accepts_from rs n w 0 0 (Nat.zero_le _) (by simpa using h)⟩
++
++theorem sat_answer (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^n):
++    program.value 7 [question n rs 0 w]=some (if RowsMath.Solves n rs w then yesSat else no) := by
++  classical
++  rw [entry_sat n rs w hv hw]
++  by_cases h:RowsMath.Solves n rs w
++  · simpa [h] using sat_accepts_from rs n w 0 (Nat.zero_le _) h
++  · rcases sat_outputs rs n w 0 (Nat.zero_le _) hw with hy|hn
++    · exact False.elim (h (sat_sound hy hw))
++    · simpa [h] using hn
++
++theorem unsat_answer (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^rs.length):
++    program.value 7 [question n rs 1 w]=some (if combine rs w=2^n then yesUnsat else no) := by
++  rw [entry_unsat n rs w hv hw]
++  by_cases h:combine rs w=2^n
++  · simpa [h] using unsat_accepts_from rs n w 0 0 (Nat.zero_le _) (by simpa using h)
++  · rcases unsat_outputs rs n w 0 0 (Nat.zero_le _) with hy|hn
++    · exact False.elim (h (by simpa using unsat_from (Nat.zero_le _) hy))
++    · simpa [h] using hn
++
++theorem sat_returns_iff (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^n):
++    (∃ p,Returns program (question n rs 0 w) yesSat p) ↔ RowsMath.Solves n rs w := by
++  constructor
++  · rintro ⟨p,h⟩
++    obtain ⟨o,hr,_,hout,_⟩:=h p
++    exact (sat_yes_iff n rs w hv hw).1 (value_of_run hr (hout ⟨Nat.le_refl _,Nat.le_refl _⟩).1)
++  · intro h
++    exact returns_of_value ((sat_yes_iff n rs w hv hw).2 h)
++
++theorem unsat_returns_iff (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^rs.length):
++    (∃ p,Returns program (question n rs 1 w) yesUnsat p) ↔ combine rs w=2^n := by
++  constructor
++  · rintro ⟨p,h⟩
++    obtain ⟨o,hr,_,hout,_⟩:=h p
++    exact (unsat_yes_iff n rs w hv hw).1 (value_of_run hr (hout ⟨Nat.le_refl _,Nat.le_refl _⟩).1)
++  · intro h
++    exact returns_of_value ((unsat_yes_iff n rs w hv hw).2 h)
++end LoomE4.ShelfRows
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Existence.lean b/reference/lean/E4-shelf/Shelf4/Rows/Existence.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e98e21347c4c7e0b8c53877657aa349d3a4f2e7
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Existence.lean
+@@ -0,0 +1,243 @@
++import Shelf4.Rows.Math
++namespace RowsMath
++
++def Span (rs : List Nat) (z : Nat) : Prop :=
++  ∃ y < 2^rs.length, combine rs y = z
++
++theorem bitNat_bound (b:Bool) : bitNat b < 2 := by cases b <;> decide
++
++theorem selector_cons (r : Nat) (rs : List Nat) (y : Nat) (b : Bool) :
++    combine (r::rs) (2*y+bitNat b) = (if b then r else 0) ^^^ combine rs y := by
++  have hlow : (2*y+bitNat b).testBit 0 = b := by
++    cases b <;> simp [bitNat,Nat.testBit_zero] <;> omega
++  have hshr : (2*y+bitNat b) >>> 1 = y := by
++    rw [Nat.shiftRight_eq_div_pow]
++    simp only [Nat.pow_one]
++    have := bitNat_bound b
++    omega
++  simp [combine,hlow,hshr]
++
++theorem span_cons {rs : List Nat} {z r : Nat} (hz : Span rs z) (b : Bool) :
++    Span (r::rs) ((if b then r else 0) ^^^ z) := by
++  obtain ⟨y,hy,hz⟩ := hz
++  refine ⟨2*y+bitNat b,?_,by rw [selector_cons,hz]⟩
++  simp only [List.length_cons,Nat.pow_succ]
++  have := bitNat_bound b
++  omega
++
++theorem span_zero (rs:List Nat) : Span rs 0 := by
++  induction rs with
++  | nil => exact ⟨0,by decide,rfl⟩
++  | cons r rs ih => simpa using span_cons (r:=r) ih false
++
++theorem span_member (rs:List Nat) (r:Nat) (hr:r∈rs) : Span rs r := by
++  induction rs with
++  | nil => simp at hr
++  | cons q qs ih =>
++    simp only [List.mem_cons] at hr
++    rcases hr with rfl | hr
++    · simpa using span_cons (r:=r) (span_zero qs) true
++    · simpa using span_cons (r:=q) (ih hr) false
++
++theorem xor_select (r a b:Nat) (s t:Bool) :
++    ((if s then r else 0)^^^a) ^^^ ((if t then r else 0)^^^b) =
++    (if s^^t then r else 0)^^^(a^^^b) := by
++  apply Nat.eq_of_testBit_eq
++  intro i
++  cases s <;> cases t <;> simp [Nat.testBit_xor]
++  all_goals cases r.testBit i <;> cases a.testBit i <;> cases b.testBit i <;> decide
++
++theorem span_xor (rs:List Nat) {a b:Nat} (ha:Span rs a) (hb:Span rs b) :
++    Span rs (a^^^b) := by
++  induction rs generalizing a b with
++  | nil =>
++    obtain ⟨y,_,rfl⟩:=ha
++    obtain ⟨z,_,rfl⟩:=hb
++    simpa [combine] using span_zero []
++  | cons r rs ih =>
++    obtain ⟨y,hy,rfl⟩:=ha
++    obtain ⟨z,hz,rfl⟩:=hb
++    have hy' : y>>>1 < 2^rs.length := by
++      rw [Nat.shiftRight_eq_div_pow]
++      simp [Nat.pow_succ] at hy
++      omega
++    have hz' : z>>>1 < 2^rs.length := by
++      rw [Nat.shiftRight_eq_div_pow]
++      simp [Nat.pow_succ] at hz
++      omega
++    have hs := ih ⟨_,hy',rfl⟩ ⟨_,hz',rfl⟩
++    have he := span_cons (r:=r) hs (y.testBit 0 ^^ z.testBit 0)
++    simp only [combine]
++    rw [xor_select]
++    exact he
++
++theorem span_combine (rs qs:List Nat) (h : ∀ r∈qs, Span rs r) (y:Nat) :
++    Span rs (combine qs y) := by
++  induction qs generalizing y with
++  | nil => exact span_zero rs
++  | cons r qs ih =>
++    rw [combine]
++    apply span_xor
++    · split
++      · exact h r (by simp)
++      · exact span_zero rs
++    · exact ih (fun q hq => h q (by simp [hq])) _
++
++/-- Low coefficient elimination. -/
++def elim (p r : Nat) := if r.testBit 0 then r^^^p else r
++
++theorem elim_even (p r:Nat) (hp : r.testBit 0=true → p.testBit 0=true) :
++    (elim p r).testBit 0=false := by
++  cases h:r.testBit 0
++  · simpa only [elim,h,ite_false]
++  · simp only [elim,h,ite_true,Nat.testBit_xor,hp h,Bool.xor_self]
++
++theorem shift_combine (rs:List Nat) (y:Nat) :
++    combine (rs.map (·>>>1)) y = (combine rs y)>>>1 := by
++  induction rs generalizing y with
++  | nil => simp [combine]
++  | cons r rs ih =>
++    simp only [List.map_cons,combine,ih,Nat.shiftRight_xor_distrib]
++    split <;> simp
++
++theorem combine_even (rs:List Nat) (h : ∀ r∈rs, r.testBit 0=false) (y:Nat) :
++    (combine rs y).testBit 0=false := by
++  induction rs generalizing y with
++  | nil => simp [combine]
++  | cons r rs ih =>
++    have hr := h r (by simp)
++    have ht := ih (fun q hq => h q (by simp [hq])) (y>>>1)
++    cases hb:y.testBit 0
++    · rw [combine,hb]
++      change (0 ^^^ combine rs (y>>>1)).testBit 0=false
++      rwa [Nat.zero_xor]
++    · simp only [combine,hb,ite_true,Nat.testBit_xor,hr,ht,Bool.false_xor]
++
++theorem dot_shift (n r z:Nat) (b:Bool) :
++    dot (n+1) r (2*z+bitNat b) =
++      (dot n (r>>>1) z ^^ (r.testBit 0 && b)) := by
++  have hlo : (2*z+bitNat b).testBit 0=b := by
++    cases b <;> simp [bitNat,Nat.testBit_zero] <;> omega
++  have hshr : (2*z+bitNat b)>>>1=z := by
++    rw [Nat.shiftRight_eq_div_pow]
++    simp only [Nat.pow_one]
++    have := bitNat_bound b
++    omega
++  induction n with
++  | zero => simp [dot,hlo]
++  | succ n ih =>
++    simp only [dot] at ih ⊢
++    rw [ih]
++    have hhigh : (2*z+bitNat b).testBit (n+1) = z.testBit n := by
++      have hh := congrArg (fun v:Nat=>v.testBit n) hshr
++      simpa only [Nat.testBit_shiftRight,Nat.add_comm 1 n] using hh
++    simp only [hhigh,Nat.testBit_shiftRight,Nat.add_comm 1 n]
++    cases dot n (r>>>1) z <;> cases r.testBit 0 <;> cases b <;>
++      cases r.testBit (n+1) <;> cases z.testBit n <;> decide
++
++theorem xor_agrees (n p r x : Nat)
++    (hp:dot n p x=p.testBit n) (he:dot n (r^^^p) x=(r^^^p).testBit n) :
++    dot n r x=r.testBit n := by
++  rw [dot_xor,hp,Nat.testBit_xor] at he
++  generalize dot n r x=a at he ⊢
++  generalize r.testBit n=b at he ⊢
++  generalize p.testBit n=c at he
++  cases a <;> cases b <;> cases c <;> simp_all
++
++theorem lift_solution (n:Nat) (rs:List Nat) (p z:Nat)
++    (hp : ∀ r∈rs, r.testBit 0=true → p.testBit 0=true)
++    (hz : Solves n ((rs.map (elim p)).map (·>>>1)) z) : ∃ x, Solves (n+1) rs x := by
++  let b := (p>>>1).testBit n ^^ dot n (p>>>1) z
++  let x := 2*z+bitNat b
++  have hx : x<2^(n+1) := by
++    simp only [x,Nat.pow_succ]
++    have := bitNat_bound b
++    have hh := hz.1
++    omega
++  have hpa (hl:p.testBit 0=true) : dot (n+1) p x=p.testBit (n+1) := by
++    rw [show x=2*z+bitNat b from rfl,dot_shift,hl]
++    simp only [Bool.true_and,b,Nat.testBit_shiftRight,Nat.add_comm 1 n]
++    cases dot n (p>>>1) z <;> cases p.testBit (n+1) <;> decide
++  refine ⟨x,hx,?_⟩
++  intro r hr
++  have hmem : elim p r >>>1 ∈ (rs.map (elim p)).map (·>>>1) :=
++    List.mem_map.mpr ⟨_,List.mem_map.mpr ⟨_,hr,rfl⟩,rfl⟩
++  have he := hz.2 _ hmem
++  have heven := elim_even p r (hp r hr)
++  have hrow : dot (n+1) (elim p r) x=(elim p r).testBit (n+1) := by
++    rw [show x=2*z+bitNat b from rfl,dot_shift,heven,he]
++    simp [Nat.testBit_shiftRight,Nat.add_comm 1 n]
++  cases hlow:r.testBit 0
++  · simpa [elim,hlow] using hrow
++  · exact xor_agrees _ p r x (hpa (hp r hr hlow)) (by simpa [elim,hlow] using hrow)
++
++theorem inconsistent_has_combination (n : Nat) (rs : List Nat)
++    (hr : ∀ r ∈ rs, r < 2^(n+1)) (h : Inconsistent n rs) :
++    ∃ y < 2^rs.length, combine rs y = 2^n := by
++  induction n generalizing rs with
++  | zero =>
++    by_cases hex:∃ r∈rs, r=1
++    · obtain ⟨r,hm,rfl⟩:=hex
++      simpa [Span] using span_member rs 1 hm
++    · exfalso
++      apply h
++      refine ⟨0,by decide,?_⟩
++      intro r hm
++      have h1 := hr r hm
++      have h2 : r≠1:=fun hh=>hex ⟨r,hm,hh⟩
++      have hr0:r=0:=by simp at h1;omega
++      simp [hr0,dot]
++  | succ n ih =>
++    classical
++    have hp : ∃ p, Span rs p ∧ p<2^(n+2) ∧
++        ∀ r∈rs,r.testBit 0=true → p.testBit 0=true := by
++      by_cases hh:∃ r∈rs,r.testBit 0=true
++      · obtain ⟨r,hm,hb⟩:=hh
++        exact ⟨r,span_member rs r hm,hr r hm,fun _ _ _=>hb⟩
++      · exact ⟨0,span_zero rs,Nat.two_pow_pos _,fun r hm hb=>False.elim (hh ⟨r,hm,hb⟩)⟩
++    obtain ⟨p,hsp,hpb,hp⟩:=hp
++    let ts := rs.map (elim p)
++    have hspan : ∀ t∈ts, Span rs t := by
++      intro t ht
++      obtain ⟨r,hm,rfl⟩:=List.mem_map.mp ht
++      unfold elim
++      split
++      · exact span_xor rs (span_member rs r hm) hsp
++      · exact span_member rs r hm
++    have heven : ∀ t∈ts,t.testBit 0=false := by
++      intro t ht
++      obtain ⟨r,hm,rfl⟩:=List.mem_map.mp ht
++      exact elim_even p r (hp r hm)
++    have hbound : ∀ t∈ts,t<2^(n+2) := by
++      intro t ht
++      obtain ⟨r,hm,rfl⟩:=List.mem_map.mp ht
++      unfold elim
++      split
++      · exact Nat.xor_lt_two_pow (hr r hm) hpb
++      · exact hr r hm
++    have hsmall : ∀ t∈ts.map (·>>>1),t<2^(n+1) := by
++      intro t ht
++      obtain ⟨r,hm,rfl⟩:=List.mem_map.mp ht
++      have hb := hbound r hm
++      rw [Nat.shiftRight_eq_div_pow]
++      simp [Nat.pow_succ] at hb
++      omega
++    have hinc : Inconsistent n (ts.map (·>>>1)) := by
++      intro hh
++      obtain ⟨z,hz⟩:=hh
++      exact h (lift_solution n rs p z hp hz)
++    obtain ⟨y,hy,he⟩:=ih _ hsmall hinc
++    rw [shift_combine] at he
++    have hz := span_combine rs ts hspan y
++    have hlow := combine_even ts heven y
++    have heq : combine ts y=2^(n+1) := by
++      apply Nat.eq_of_testBit_eq
++      intro i
++      cases i with
++      | zero => rw [hlow,Nat.testBit_two_pow_of_ne (by omega : n+1≠0)]
++      | succ i =>
++        have hh := congrArg (fun v:Nat=>v.testBit i) he
++        simpa [Nat.testBit_shiftRight,Nat.testBit_two_pow,Nat.add_comm 1 i] using hh
++    simpa [Span,heq] using hz
++
++end RowsMath
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Plain.lean b/reference/lean/E4-shelf/Shelf4/Rows/Plain.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a73b06ac9b92305b21900432ce51914907164934
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Plain.lean
+@@ -0,0 +1,71 @@
++import Shelf4.Rows.Whole
++/-
++The words of program 17 said with nothing but sums, division and remainder: digit i of a is a / 2^i % 2.
++Nothing else in this folder uses them; the audit states the theorems with them, so that `dot` and `combine` needn't be believed.
++-/
++namespace RowsMath
++
++/-- The digits that r and x have in common below place n, counted. -/
++def common (n r x : Nat) : Nat := ((List.range n).map fun i => r / 2 ^ i % 2 * (x / 2 ^ i % 2)).sum
++
++/-- How many of the rows that w marks have a 1 at place i. -/
++def marked (rs : List Nat) (w i : Nat) : Nat := ((List.range rs.length).map fun j => w / 2 ^ j % 2 * (rs[j]?.getD 0 / 2 ^ i % 2)).sum
++
++theorem digit (a i : Nat) : a / 2 ^ i % 2 = if a.testBit i then 1 else 0 := by
++  rw [Nat.testBit_eq_decide_div_mod_eq]; by_cases h : a / 2 ^ i % 2 = 1 <;> simp [h]; omega
++
++theorem odd_add (a b : Nat) : decide ((a + b) % 2 = 1) = (decide (a % 2 = 1) ^^ decide (b % 2 = 1)) := by
++  rcases Nat.mod_two_eq_zero_or_one a with h | h <;> rcases Nat.mod_two_eq_zero_or_one b with h' | h' <;> simp [Nat.add_mod, h, h']
++
++theorem dot_plain (n r x : Nat) : dot n r x = decide (common n r x % 2 = 1) := by
++  induction n with
++  | zero => simp [dot, common]
++  | succ n ih =>
++    have h : common (n + 1) r x = common n r x + r / 2 ^ n % 2 * (x / 2 ^ n % 2) := by simp [common, List.range_succ]
++    rw [dot, ih, h, odd_add, digit, digit]
++    cases r.testBit n <;> cases x.testBit n <;> rfl
++
++theorem row_plain (n r x : Nat) : dot n r x = r.testBit n ↔ common n r x % 2 = r / 2 ^ n % 2 := by
++  rw [dot_plain, digit]; cases r.testBit n <;> simp
++
++theorem marked_cons (r : Nat) (rs : List Nat) (w i : Nat) :
++    marked (r :: rs) w i = w / 2 ^ 0 % 2 * (r / 2 ^ i % 2) + marked rs (w >>> 1) i := by
++  have h (j : Nat) : w >>> 1 / 2 ^ j = w / 2 ^ (j + 1) := by
++    rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← Nat.pow_add, Nat.add_comm]
++  simp only [marked, List.length_cons, List.range_succ_eq_map, List.map_cons, List.map_map, List.sum_cons, List.getElem?_cons_zero, Option.getD_some]
++  congr 2; apply List.map_congr_left; intro j _; simp only [Function.comp, List.getElem?_cons_succ, h, Nat.succ_eq_add_one]
++
++theorem combine_digit (rs : List Nat) (w i : Nat) : (combine rs w).testBit i = decide (marked rs w i % 2 = 1) := by
++  induction rs generalizing w with
++  | nil => simp [combine, marked]
++  | cons r rs ih =>
++    rw [combine, Nat.testBit_xor, ih, marked_cons, odd_add, digit, digit]
++    cases w.testBit 0 <;> cases h : r.testBit i <;> simp [h]
++
++theorem combine_lt (n : Nat) (rs : List Nat) (hv : ∀ r ∈ rs, r < 2 ^ n) (w : Nat) : combine rs w < 2 ^ n := by
++  induction rs generalizing w with
++  | nil => exact Nat.two_pow_pos n
++  | cons r rs ih =>
++    refine Nat.xor_lt_two_pow ?_ (ih (fun q h => hv q (.tail _ h)) _)
++    split
++    · exact hv r (.head _)
++    · exact Nat.two_pow_pos n
++
++/-- The marked rows add up to 0 = 1: an even number of ones at each unknown, an odd one on the right. -/
++theorem combine_plain (n : Nat) (rs : List Nat) (hv : ∀ r ∈ rs, r < 2 ^ (n + 1)) (w : Nat) :
++    combine rs w = 2 ^ n ↔ (∀ i, i < n → marked rs w i % 2 = 0) ∧ marked rs w n % 2 = 1 := by
++  have hb (i : Nat) : (combine rs w).testBit i = (2 ^ n).testBit i ↔ (marked rs w i % 2 = 1 ↔ n = i) := by
++    rw [combine_digit, Nat.testBit_two_pow]; exact decide_eq_decide
++  constructor
++  · intro h
++    have h' (i : Nat) := (hb i).1 (by rw [h])
++    exact ⟨fun i hi => by have := h' i; omega, (h' n).2 rfl⟩
++  · rintro ⟨h0, h1⟩
++    apply Nat.eq_of_testBit_eq
++    intro i
++    rcases Nat.lt_trichotomy i n with h | h | h
++    · exact (hb i).2 (by have := h0 i h; omega)
++    · subst h; exact (hb _).2 (by simp [h1])
++    · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (combine_lt _ rs hv w) (Nat.pow_le_pow_right (by decide) h)), Nat.testBit_two_pow]
++      simp; omega
++end RowsMath
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Whole.lean b/reference/lean/E4-shelf/Shelf4/Rows/Whole.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..645f208c8714c2cc7a008921c16590116e8087cb
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Whole.lean
+@@ -0,0 +1,56 @@
++import Shelf4.Rows.Converse
++import Shelf4.Rows.Existence
++namespace LoomE4.ShelfRows
++open RowsMath Classical
++set_option linter.unusedSimpArgs false
++set_option maxHeartbeats 20000000
++theorem sat_any_iff (v:Value):
++    (∃ σ k o, Runs program σ v k o ∧ o.result=.returned yesSat) ↔
++    ∃ n rs w, v=question n rs 0 w ∧ Valid n rs ∧ RowsMath.Solves n rs w := by
++  constructor
++  · rintro ⟨σ,k,o,h,hr⟩
++    obtain ⟨n,rs,mode,w,hv,hvalid,hs|hu⟩:=rowsRun σ v k o h yesSat (.inl rfl) hr
++    · obtain ⟨rfl,_,hs⟩:=hs
++      exact ⟨n,rs,w,hv,hvalid,hs⟩
++    · simp [yesSat,yesUnsat] at hu
++  · rintro ⟨n,rs,w,rfl,hv,hs⟩
++    exact value_iff_run.1 ((sat_yes_iff n rs w hv hs.1).2 hs)
++theorem unsat_any_iff (v:Value):
++    (∃ σ k o, Runs program σ v k o ∧ o.result=.returned yesUnsat) ↔
++    ∃ n rs w, v=question n rs 1 w ∧ Valid n rs ∧ w<2^rs.length ∧ combine rs w=2^n := by
++  constructor
++  · rintro ⟨σ,k,o,h,hr⟩
++    obtain ⟨n,rs,mode,w,hv,hvalid,hs|hu⟩:=rowsRun σ v k o h yesUnsat (.inr rfl) hr
++    · simp [yesSat,yesUnsat] at hs
++    · obtain ⟨rfl,_,hw,_⟩:=hu
++      have hh:=value_of_run h hr
++      rw [hv] at hh
++      exact ⟨n,rs,w,hv,hvalid,hw,(unsat_yes_iff n rs w hvalid hw).1 hh⟩
++  · rintro ⟨n,rs,w,rfl,hv,hw,hc⟩
++    exact value_iff_run.1 ((unsat_yes_iff n rs w hv hw).2 hc)
++
++theorem unsat_certificate_iff (n:Nat) (rs:List Nat) (hv:Valid n rs):
++    RowsMath.Inconsistent n rs ↔ ∃ w, w<2^rs.length ∧ ∃ p,Returns program (question n rs 1 w) yesUnsat p := by
++  constructor
++  · intro h
++    obtain ⟨w,hw,hc⟩:=RowsMath.inconsistent_has_combination n rs hv h
++    exact ⟨w,hw,(unsat_returns_iff n rs w hv hw).2 hc⟩
++  · rintro ⟨w,hw,hp⟩
++    exact contradiction_sound n rs w ((unsat_returns_iff n rs w hv hw).1 hp)
++
++theorem sat_any_return (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^n)
++    {σ k o v} (h:Runs program σ (question n rs 0 w) k o) (hr:o.result=.returned v):
++    v=(if RowsMath.Solves n rs w then yesSat else no) := by
++  have hh:=value_of_run h hr
++  change program.value 7 [question n rs 0 w]=some v at hh
++  rw [sat_answer n rs w hv hw] at hh
++  exact (Option.some.inj hh).symm
++theorem unsat_any_return (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^rs.length)
++    {σ k o v} (h:Runs program σ (question n rs 1 w) k o) (hr:o.result=.returned v):
++    v=(if combine rs w=2^n then yesUnsat else no) := by
++  have hh:=value_of_run h hr
++  change program.value 7 [question n rs 1 w]=some v at hh
++  rw [unsat_answer n rs w hv hw] at hh
++  exact (Option.some.inj hh).symm
++
++end LoomE4.ShelfRows

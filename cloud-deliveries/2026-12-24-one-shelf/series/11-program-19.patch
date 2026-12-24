@@ -1,0 +1,537 @@
+diff --git a/examples/19-primes-below/README.md b/examples/19-primes-below/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..300a16c4370a566a639c58899fb5db58664bd8cc
+--- /dev/null
++++ b/examples/19-primes-below/README.md
+@@ -0,0 +1,40 @@
++# How many primes are below N?
++
++You give a number N and get how many primes are **below** it: for 30 the answer is 10. N itself doesn't count, so 29 gives 9. There is no certificate: this program computes its answer itself.
++
++It is the sieve of Eratosthenes, about 2200 years old. Write down the numbers from 2 to N − 1. Take p = 2, let it stand, and strike out its multiples from p · p on. Go to the next number that still stands, p = 3, and do the same. Stop when p · p reaches N. What still stands is prime.
++
++**One number is the whole list.** Written in binary, its digit at place k is 1 while k stands, counted from the right and from 0. For N = 10, after the last strike:
++
++```text
++place   9 8 7 6 5 4 3 2 1 0
++digit   0 0 1 0 1 0 1 1 0 0      7, 5, 3 and 2 stand
++```
++
++The multiples of p are marked in a second long number. It starts with one mark. A copy shifted by p places is added to it, then a copy of both shifted by 2p, then by 4p: 1 mark, 2, 4, 8, always p places apart. Ten rounds make a thousand marks. Then all marked places are struck out at once. Loom's edition 4 has the operations for this. At the end the digits 1 are counted, again many at a time.
++
++For every N it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean: if a run of this program returns an answer, the answer is right. That holds if it is run by the rules of edition 4 as they are written down there; that the evaluator follows them, and the programs for edition 3, were tested, not proved.
++
++**What that gains, and what not.** [edition-3](edition-3/program.json) has a second program for the same question. It goes through the odd numbers one by one, without the new operations. *Work* is the price of the effort, and there the program for edition 3 is **cheaper**: an operation on a long number pays for all its digits. But every run writes a *record* with about one line for each step, and with the long number the record is shorter:
++
++| N | Primes | This program | The one for edition 3 |
++|---|---|---|---|
++| 30 | 10 | 10984 work, 631 lines | 2150 work, 761 lines |
++| 300 | 62 | 175020 work, 1976 lines | 21314 work, 13700 lines |
++| 4000 | 550 | 3403024 work, 5365 lines | 545471 work, 435556 lines |
++
++Both programs of the table are by the same author. Another author, who had seen neither, wrote one more for edition 3. It pays a little more than the one here: 23315 work and 16923 lines for N = 300, 637765 work and 529895 lines for N = 4000. Its file isn't on the shelf. And if you know beforehand that N stays small, a program that has all answers written in it beats any other, on both editions.
++
++To try your own N, copy `input-1.json` of this folder to `my-input.json` in the folder `LoomLang`, put your number in place of 30, and type `python3 examples/run.py 19-primes-below --input my-input.json`. If the input isn't a number, the result is `option.0(⟨⟩)`, Loom's sign for "nothing".
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json) | `Result: 10` | 10984 work and 1571 construction |
++| [input-2.json](input-2.json) | `Result: 62` | 175020 work and 39657 construction |
++
++```sh
++python3 examples/run.py 19-primes-below
++python3 examples/run.py 19-primes-below/edition-3
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/19-primes-below/answers.json b/examples/19-primes-below/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..987c1925ac51f58705744b9a4583b5f23201b79b
+--- /dev/null
++++ b/examples/19-primes-below/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": 10
++    },
++    "paid": [
++      10984,
++      1571
++    ],
++    "sha256": "24770b2fb9832d12e25599a16ed587c4c233523a6e242fd236e065c483dc4b55"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": 62
++    },
++    "paid": [
++      175020,
++      39657
++    ],
++    "sha256": "17b57f8b84d60a75c9a460cfad90c561ca05f3209725d08d35194f9a5b7abdb2"
++  }
++]
+diff --git a/examples/19-primes-below/edition-3/answers.json b/examples/19-primes-below/edition-3/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0106acb0e98df25011ebb55464dc53bfaaa4264d
+--- /dev/null
++++ b/examples/19-primes-below/edition-3/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "../input-1.json",
++    "ending": {
++      "result": 10
++    },
++    "paid": [
++      2150,
++      300
++    ],
++    "sha256": "24770b2fb9832d12e25599a16ed587c4c233523a6e242fd236e065c483dc4b55"
++  },
++  {
++    "input": "../input-2.json",
++    "ending": {
++      "result": 62
++    },
++    "paid": [
++      21314,
++      4934
++    ],
++    "sha256": "17b57f8b84d60a75c9a460cfad90c561ca05f3209725d08d35194f9a5b7abdb2"
++  }
++]
+diff --git a/examples/19-primes-below/edition-3/program.json b/examples/19-primes-below/edition-3/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8eeb8e362364e262b5d1aa13d6bfc5bde1068c8
+--- /dev/null
++++ b/examples/19-primes-below/edition-3/program.json
+@@ -0,0 +1,201 @@
++{
++ "declarations": [["cells", 3]],
++ "builtin_pool": [],
++ "pool": {"two": 2, "empty": ["tuple", []], "end": ["case", "cells", 3, 0, "empty"], "one": 1, "nine": 9, "twelve": 12, "zero": 0, "four": 4, "eight": 8},
++ "program": {"entry": "count", "definitions": {
++  "count": {"parameters": ["n"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[2, "s4"]], "s21"],
++   "s1": ["prim", "compare", ["s2", "s3"]],
++   "s2": ["local", "count.n"],
++   "s3": ["literal", "two"],
++   "s4": ["call", "sieve", ["s5", "s14", "s17", "s18", "s19", "s20"]],
++   "s5": ["get", "s6", "s13"],
++   "s6": ["call", "row", ["s7", "s10", "s11"]],
++   "s7": ["prim", "sub", ["s8", "s9"]],
++   "s8": ["local", "count.n"],
++   "s9": ["literal", "two"],
++   "s10": ["literal", "two"],
++   "s11": ["case", "cells", 1, "s12"],
++   "s12": ["literal", "end"],
++   "s13": ["literal", "one"],
++   "s14": ["case", "cells", 1, "s15"],
++   "s15": ["case", "cells", 1, "s16"],
++   "s16": ["literal", "end"],
++   "s17": ["literal", "nine"],
++   "s18": ["literal", "twelve"],
++   "s19": ["local", "count.n"],
++   "s20": ["literal", "one"],
++   "s21": ["literal", "zero"]
++  }},
++  "row": {"parameters": ["k", "s", "u"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[0, "s4"]], "s7"],
++   "s1": ["prim", "compare", ["s2", "s3"]],
++   "s2": ["local", "row.k"],
++   "s3": ["local", "row.s"],
++   "s4": ["tuple", ["s5", "s6"]],
++   "s5": ["local", "row.k"],
++   "s6": ["literal", "end"],
++   "s7": ["let", "s8", "s16"],
++   "s8": ["call", "row", ["s9", "s10", "s13"]],
++   "s9": ["local", "row.k"],
++   "s10": ["prim", "add", ["s11", "s12"]],
++   "s11": ["local", "row.s"],
++   "s12": ["local", "row.s"],
++   "s13": ["call", "put", ["s14", "s15"]],
++   "s14": ["local", "row.u"],
++   "s15": ["local", "row.u"],
++   "s16": ["case_of", "s17", "order", [[0, "s22"]], "s23"],
++   "s17": ["prim", "compare", ["s18", "s21"]],
++   "s18": ["get", "s19", "s20"],
++   "s19": ["local", "row.s7"],
++   "s20": ["literal", "zero"],
++   "s21": ["local", "row.s"],
++   "s22": ["local", "row.s7"],
++   "s23": ["tuple", ["s24", "s29"]],
++   "s24": ["prim", "sub", ["s25", "s28"]],
++   "s25": ["get", "s26", "s27"],
++   "s26": ["local", "row.s7"],
++   "s27": ["literal", "zero"],
++   "s28": ["local", "row.s"],
++   "s29": ["call", "put", ["s30", "s31"]],
++   "s30": ["local", "row.u"],
++   "s31": ["get", "s32", "s33"],
++   "s32": ["local", "row.s7"],
++   "s33": ["literal", "one"]
++  }},
++  "put": {"parameters": ["p0", "p1"], "rules": [
++   {"patterns": [["con", "cells", 1, [["var", "u"]]], ["var", "a"]], "body": "s0"},
++   {"patterns": [["var", "u"], ["var", "a"]], "body": "s4"}
++  ], "sites": {
++   "s0": ["call", "put", ["s1", "s2"]],
++   "s1": ["local", "put.r0.u"],
++   "s2": ["case", "cells", 1, "s3"],
++   "s3": ["local", "put.r0.a"],
++   "s4": ["local", "put.r1.a"]
++  }},
++  "sieve": {"parameters": ["cs", "q", "sq", "d", "n", "c"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[0, "s4"]], "s11"],
++   "s1": ["prim", "compare", ["s2", "s3"]],
++   "s2": ["local", "sieve.sq"],
++   "s3": ["local", "sieve.n"],
++   "s4": ["call", "turn", ["s5", "s6", "s7", "s8", "s9", "s10"]],
++   "s5": ["local", "sieve.cs"],
++   "s6": ["local", "sieve.q"],
++   "s7": ["local", "sieve.sq"],
++   "s8": ["local", "sieve.d"],
++   "s9": ["local", "sieve.n"],
++   "s10": ["local", "sieve.c"],
++   "s11": ["call", "total", ["s12", "s13"]],
++   "s12": ["local", "sieve.cs"],
++   "s13": ["local", "sieve.c"]
++  }},
++  "turn": {"parameters": ["p0", "p1", "p2", "p3", "p4", "p5"], "rules": [
++   {"patterns": [["con", "cells", 1, [["var", "r"]]], ["var", "q"], ["var", "sq"], ["var", "d"], ["var", "n"], ["var", "c"]], "body": "s0"},
++   {"patterns": [["con", "cells", 2, [["var", "r"]]], ["var", "q"], ["var", "sq"], ["var", "d"], ["var", "n"], ["var", "c"]], "body": "s21"},
++   {"patterns": [["var", "r"], ["var", "q"], ["var", "sq"], ["var", "d"], ["var", "n"], ["var", "c"]], "body": "s36"}
++  ], "sites": {
++   "s0": ["call", "sieve", ["s1", "s6", "s9", "s14", "s17", "s18"]],
++   "s1": ["call", "strike", ["s2", "s3", "s4", "s5"]],
++   "s2": ["local", "turn.r0.r"],
++   "s3": ["local", "turn.r0.q"],
++   "s4": ["local", "turn.r0.q"],
++   "s5": ["literal", "end"],
++   "s6": ["case", "cells", 1, "s7"],
++   "s7": ["case", "cells", 1, "s8"],
++   "s8": ["local", "turn.r0.q"],
++   "s9": ["prim", "add", ["s10", "s11"]],
++   "s10": ["local", "turn.r0.sq"],
++   "s11": ["prim", "add", ["s12", "s13"]],
++   "s12": ["local", "turn.r0.d"],
++   "s13": ["literal", "four"],
++   "s14": ["prim", "add", ["s15", "s16"]],
++   "s15": ["local", "turn.r0.d"],
++   "s16": ["literal", "eight"],
++   "s17": ["local", "turn.r0.n"],
++   "s18": ["prim", "add", ["s19", "s20"]],
++   "s19": ["local", "turn.r0.c"],
++   "s20": ["literal", "one"],
++   "s21": ["call", "sieve", ["s22", "s23", "s26", "s31", "s34", "s35"]],
++   "s22": ["local", "turn.r1.r"],
++   "s23": ["case", "cells", 1, "s24"],
++   "s24": ["case", "cells", 1, "s25"],
++   "s25": ["local", "turn.r1.q"],
++   "s26": ["prim", "add", ["s27", "s28"]],
++   "s27": ["local", "turn.r1.sq"],
++   "s28": ["prim", "add", ["s29", "s30"]],
++   "s29": ["local", "turn.r1.d"],
++   "s30": ["literal", "four"],
++   "s31": ["prim", "add", ["s32", "s33"]],
++   "s32": ["local", "turn.r1.d"],
++   "s33": ["literal", "eight"],
++   "s34": ["local", "turn.r1.n"],
++   "s35": ["local", "turn.r1.c"],
++   "s36": ["local", "turn.r2.c"]
++  }},
++  "strike": {"parameters": ["p0", "p1", "p2", "p3"], "rules": [
++   {"patterns": [["con", "cells", 1, [["var", "r"]]], ["con", "cells", 1, [["var", "t"]]], ["var", "q"], ["var", "a"]], "body": "s0"},
++   {"patterns": [["con", "cells", 2, [["var", "r"]]], ["con", "cells", 1, [["var", "t"]]], ["var", "q"], ["var", "a"]], "body": "s6"},
++   {"patterns": [["con", "cells", 1, [["var", "r"]]], ["var", "t"], ["var", "q"], ["var", "a"]], "body": "s12"},
++   {"patterns": [["con", "cells", 2, [["var", "r"]]], ["var", "t"], ["var", "q"], ["var", "a"]], "body": "s18"},
++   {"patterns": [["var", "r"], ["var", "t"], ["var", "q"], ["var", "a"]], "body": "s24"}
++  ], "sites": {
++   "s0": ["call", "strike", ["s1", "s2", "s3", "s4"]],
++   "s1": ["local", "strike.r0.r"],
++   "s2": ["local", "strike.r0.t"],
++   "s3": ["local", "strike.r0.q"],
++   "s4": ["case", "cells", 1, "s5"],
++   "s5": ["local", "strike.r0.a"],
++   "s6": ["call", "strike", ["s7", "s8", "s9", "s10"]],
++   "s7": ["local", "strike.r1.r"],
++   "s8": ["local", "strike.r1.t"],
++   "s9": ["local", "strike.r1.q"],
++   "s10": ["case", "cells", 2, "s11"],
++   "s11": ["local", "strike.r1.a"],
++   "s12": ["call", "strike", ["s13", "s14", "s15", "s16"]],
++   "s13": ["local", "strike.r2.r"],
++   "s14": ["local", "strike.r2.q"],
++   "s15": ["local", "strike.r2.q"],
++   "s16": ["case", "cells", 2, "s17"],
++   "s17": ["local", "strike.r2.a"],
++   "s18": ["call", "strike", ["s19", "s20", "s21", "s22"]],
++   "s19": ["local", "strike.r3.r"],
++   "s20": ["local", "strike.r3.q"],
++   "s21": ["local", "strike.r3.q"],
++   "s22": ["case", "cells", 2, "s23"],
++   "s23": ["local", "strike.r3.a"],
++   "s24": ["call", "back", ["s25", "s26"]],
++   "s25": ["local", "strike.r4.a"],
++   "s26": ["literal", "end"]
++  }},
++  "back": {"parameters": ["p0", "p1"], "rules": [
++   {"patterns": [["con", "cells", 1, [["var", "a"]]], ["var", "b"]], "body": "s0"},
++   {"patterns": [["con", "cells", 2, [["var", "a"]]], ["var", "b"]], "body": "s4"},
++   {"patterns": [["var", "a"], ["var", "b"]], "body": "s8"}
++  ], "sites": {
++   "s0": ["call", "back", ["s1", "s2"]],
++   "s1": ["local", "back.r0.a"],
++   "s2": ["case", "cells", 1, "s3"],
++   "s3": ["local", "back.r0.b"],
++   "s4": ["call", "back", ["s5", "s6"]],
++   "s5": ["local", "back.r1.a"],
++   "s6": ["case", "cells", 2, "s7"],
++   "s7": ["local", "back.r1.b"],
++   "s8": ["local", "back.r2.b"]
++  }},
++  "total": {"parameters": ["p0", "p1"], "rules": [
++   {"patterns": [["con", "cells", 1, [["var", "r"]]], ["var", "c"]], "body": "s0"},
++   {"patterns": [["con", "cells", 2, [["var", "r"]]], ["var", "c"]], "body": "s5"},
++   {"patterns": [["var", "r"], ["var", "c"]], "body": "s8"}
++  ], "sites": {
++   "s0": ["call", "total", ["s1", "s2"]],
++   "s1": ["local", "total.r0.r"],
++   "s2": ["prim", "add", ["s3", "s4"]],
++   "s3": ["local", "total.r0.c"],
++   "s4": ["literal", "one"],
++   "s5": ["call", "total", ["s6", "s7"]],
++   "s6": ["local", "total.r1.r"],
++   "s7": ["local", "total.r1.c"],
++   "s8": ["local", "total.r2.c"]
++  }}
++ }}
++}
+diff --git a/examples/19-primes-below/input-1.json b/examples/19-primes-below/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..39fc8c378876110752945ace1117a2048e7ed042
+--- /dev/null
++++ b/examples/19-primes-below/input-1.json
+@@ -0,0 +1,7 @@
++{
++  "data": 30,
++  "grant": {
++    "W": 1000000,
++    "C": 1000000
++  }
++}
+diff --git a/examples/19-primes-below/input-2.json b/examples/19-primes-below/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2656d36c00904ab3648cf903fdb7b71f84c22ad
+--- /dev/null
++++ b/examples/19-primes-below/input-2.json
+@@ -0,0 +1,7 @@
++{
++  "data": 300,
++  "grant": {
++    "W": 1000000,
++    "C": 1000000
++  }
++}
+diff --git a/examples/19-primes-below/program.json b/examples/19-primes-below/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc720b67d0000e41e459321ba8cb3bdd1a00a78b
+--- /dev/null
++++ b/examples/19-primes-below/program.json
+@@ -0,0 +1,118 @@
++{
++ "declarations": [],
++ "builtin_pool": [],
++ "pool": {"two": 2, "one": 1, "four": 4, "zero": 0},
++ "program": {"entry": "count", "definitions": {
++  "count": {"parameters": ["n"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[2, "s4"]], "s15"],
++   "s1": ["prim", "compare", ["s2", "s3"]],
++   "s2": ["local", "count.n"],
++   "s3": ["literal", "two"],
++   "s4": ["call", "fold", ["s5", "s13", "s14"]],
++   "s5": ["call", "sieve", ["s6", "s7", "s8"]],
++   "s6": ["literal", "two"],
++   "s7": ["local", "count.n"],
++   "s8": ["prim", "sub", ["s9", "s12"]],
++   "s9": ["prim", "shl", ["s10", "s11"]],
++   "s10": ["literal", "one"],
++   "s11": ["local", "count.n"],
++   "s12": ["literal", "four"],
++   "s13": ["literal", "one"],
++   "s14": ["local", "count.n"],
++   "s15": ["literal", "zero"]
++  }},
++  "sieve": {"parameters": ["p", "n", "a"], "root": "s0", "sites": {
++   "s0": ["let", "s1", "s4"],
++   "s1": ["prim", "mul", ["s2", "s3"]],
++   "s2": ["local", "sieve.p"],
++   "s3": ["local", "sieve.p"],
++   "s4": ["case_of", "s5", "order", [[0, "s8"]], "s27"],
++   "s5": ["prim", "compare", ["s6", "s7"]],
++   "s6": ["local", "sieve.s0"],
++   "s7": ["local", "sieve.n"],
++   "s8": ["call", "sieve", ["s9", "s12", "s13"]],
++   "s9": ["prim", "add", ["s10", "s11"]],
++   "s10": ["local", "sieve.p"],
++   "s11": ["literal", "one"],
++   "s12": ["local", "sieve.n"],
++   "s13": ["case_of", "s14", "order", [[1, "s21"]], "s22"],
++   "s14": ["prim", "compare", ["s15", "s20"]],
++   "s15": ["prim", "and", ["s16", "s17"]],
++   "s16": ["local", "sieve.a"],
++   "s17": ["prim", "shl", ["s18", "s19"]],
++   "s18": ["literal", "one"],
++   "s19": ["local", "sieve.p"],
++   "s20": ["literal", "zero"],
++   "s21": ["local", "sieve.a"],
++   "s22": ["call", "strike", ["s23", "s24", "s25", "s26"]],
++   "s23": ["local", "sieve.p"],
++   "s24": ["local", "sieve.s0"],
++   "s25": ["local", "sieve.n"],
++   "s26": ["local", "sieve.a"],
++   "s27": ["local", "sieve.a"]
++  }},
++  "strike": {"parameters": ["p", "sq", "n", "a"], "root": "s0", "sites": {
++   "s0": ["prim", "xor", ["s1", "s2"]],
++   "s1": ["local", "strike.a"],
++   "s2": ["prim", "and", ["s3", "s4"]],
++   "s3": ["local", "strike.a"],
++   "s4": ["prim", "shl", ["s5", "s11"]],
++   "s5": ["call", "repeat", ["s6", "s7", "s8"]],
++   "s6": ["literal", "one"],
++   "s7": ["local", "strike.p"],
++   "s8": ["prim", "sub", ["s9", "s10"]],
++   "s9": ["local", "strike.n"],
++   "s10": ["local", "strike.sq"],
++   "s11": ["local", "strike.sq"]
++  }},
++  "repeat": {"parameters": ["v", "span", "n"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[0, "s4"]], "s14"],
++   "s1": ["prim", "compare", ["s2", "s3"]],
++   "s2": ["local", "repeat.span"],
++   "s3": ["local", "repeat.n"],
++   "s4": ["call", "repeat", ["s5", "s10", "s13"]],
++   "s5": ["prim", "or", ["s6", "s7"]],
++   "s6": ["local", "repeat.v"],
++   "s7": ["prim", "shl", ["s8", "s9"]],
++   "s8": ["local", "repeat.v"],
++   "s9": ["local", "repeat.span"],
++   "s10": ["prim", "add", ["s11", "s12"]],
++   "s11": ["local", "repeat.span"],
++   "s12": ["local", "repeat.span"],
++   "s13": ["local", "repeat.n"],
++   "s14": ["local", "repeat.v"]
++  }},
++  "fold": {"parameters": ["a", "h", "n"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[0, "s4"]], "s29"],
++   "s1": ["prim", "compare", ["s2", "s3"]],
++   "s2": ["local", "fold.h"],
++   "s3": ["local", "fold.n"],
++   "s4": ["let", "s5", "s15"],
++   "s5": ["call", "repeat", ["s6", "s11", "s14"]],
++   "s6": ["prim", "sub", ["s7", "s10"]],
++   "s7": ["prim", "shl", ["s8", "s9"]],
++   "s8": ["literal", "one"],
++   "s9": ["local", "fold.h"],
++   "s10": ["literal", "one"],
++   "s11": ["prim", "add", ["s12", "s13"]],
++   "s12": ["local", "fold.h"],
++   "s13": ["local", "fold.h"],
++   "s14": ["local", "fold.n"],
++   "s15": ["call", "fold", ["s16", "s25", "s28"]],
++   "s16": ["prim", "add", ["s17", "s20"]],
++   "s17": ["prim", "and", ["s18", "s19"]],
++   "s18": ["local", "fold.a"],
++   "s19": ["local", "fold.s4"],
++   "s20": ["prim", "and", ["s21", "s24"]],
++   "s21": ["prim", "shr", ["s22", "s23"]],
++   "s22": ["local", "fold.a"],
++   "s23": ["local", "fold.h"],
++   "s24": ["local", "fold.s4"],
++   "s25": ["prim", "add", ["s26", "s27"]],
++   "s26": ["local", "fold.h"],
++   "s27": ["local", "fold.h"],
++   "s28": ["local", "fold.n"],
++   "s29": ["local", "fold.a"]
++  }}
++ }}
++}
+diff --git a/examples/README.md b/examples/README.md
+index bbfd8b808c47aa3806631375c4261c9556e49e4c..98c3e6caf353ba1a00c80bba3b6801676caaec3b 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
+ python3 examples/run.py all
+ ```
+ 
+-It runs 18 programs with two inputs each, one of them also in two other forms, and prints 40 lines like these:
++It runs 19 programs with two inputs each, two of them also in other forms, and prints 44 lines like these:
+ 
+ ```text
+ 01-add-and-budget input-1.json | Result: 5 | 32 work and 3 construction | MATCH
+@@ -39,6 +39,7 @@ It runs 18 programs with two inputs each, one of them also in two other forms, a
+ | [16-proth-prime](16-proth-prime/README.md) | a certificate that a large number is prime, with a single power, in edition 4 |
+ | [17-binary-equations](17-binary-equations/README.md) | a certificate that equations in 0 and 1 have a solution, or that they have none, in edition 4 |
+ | [18-sorting-network](18-sorting-network/README.md) | does a sorting network sort every input? Answered without a certificate, in edition 4 |
++| [19-primes-below](19-primes-below/README.md) | how many primes are below N, computed by the old sieve, in edition 4 |
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+@@ -48,6 +49,8 @@ Each gets a question and a certificate, and only checks. None of them searches f
+ - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
+ - `nothing shown`: the run stopped, or it answered another question than the one you asked.
+ 
++Program 17 works in the same way, but has two kinds of yes. Program 16 checks a certificate too: its yes is `1`. Programs 18 and 19 get no certificate and answer the question themselves. Their pages say what each answer means, and that what a yes means there is proved, for the program and the written rules, not for the evaluator.
++
+ The programs reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
+ 
+ The prices of these programs can't be read off their pages. Run one on something small first: with larger numbers they grow fast.
+@@ -74,6 +77,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07, 14 and 15. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
++An outside AI model wrote the programs, except 07, 14, 15 and 19; 19 is a shorter form of one of its programs. Other AI sessions wrote the second programs for comparison and read all of them. They tried programs 08 to 13, 16 and 17 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+ 
+ Next: [a page for a language model](../docs/start/MODEL.md).
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index ce2e55d3bccceeca7db8a5434bed5ad255147941..ecaf8d0e7761581e4390bea333b96ececa418a18 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -123,5 +123,18 @@
+     "program_sha256": "08f0ec800b1f15e4b015904b4d6601fa9409142519fa766911cb70cfc4be79ba",
+     "answers_sha256": "aed174d643246ea9907ee34a3b510f6af88de3e2595a0abdfee7208a046eb7f2",
+     "profile": "a4-pair"
++  },
++  {
++    "name": "19-primes-below",
++    "kind": "value",
++    "program_sha256": "362af4cd5916f311c9067d2028dc45ef9ec4bc70f6719a92a06da527efae861d",
++    "answers_sha256": "ea98c8c3d83928d957ae42689177320c9e651717d3ca8f0ba0165ff66adcaf45",
++    "profile": "a4-pair"
++  },
++  {
++    "name": "19-primes-below/edition-3",
++    "kind": "value",
++    "program_sha256": "ca21c2f992c5cd406b01d9e3bd105fd7c263fb70a91d5468f91a90ea759edf10",
++    "answers_sha256": "6c2a3ecef326ab8e38c21ed12711233461fd82282c1f0f7d743223b4d6142241"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index bbab9d04c23618c4e80504a5e829a64af6340c47..f316485a70c09c860a4df9bd9442b00e4d108a4b 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = '7fa064f80cdb18169d4d4f5b0662756088b8739ba717c9197c412d8fac99f8cc'
++CAT_SHA = 'f9e7ee4fde29e655da11219004e8bb1c7ef39d6f369736cb3e39fac92c8e7dc8'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024
