@@ -1,0 +1,50 @@
+NOT SEEN  page: | `shl.zero` | two numbers, x = 0 | 1 | -> | `shl.zero` | two numbers, y = 0 | 1 |
+NOT SEEN  page: | `shl.natural` | two numbers, x > 0 | -> | `shl.natural` | two numbers |
+NOT SEEN  page: | `divmod.short` | y > 0, a < b | -> | `divmod.short` | y > 0, a ≤ b |
+NOT SEEN  page: | `divmod.funded` | y > 0, a ≥ b | -> | `divmod.funded` | y > 0, a > b |
+seen      page: the least, but l = 0 if b = 1 -> the least   | l stands 0 times
+seen      page: near | b ≤ bits(a) -> near | b < bits(a)   | near and far both or neither
+seen      page: p of shl.zero from R+3   | shl.zero, 0 and 0: p is 4 on the page, 3 in the descriptor
+seen      page: shl.zero: p from R+1 with gamma 5   | shl.zero, 0 and 0: gamma is 5 on the page, 1 in the descriptor
+seen      page: and.natural` | two numbers | min(a,b) -> and.natural` | two numbers | max(a,b)   | and.natural, 0 and 2: R is 2 on the page, 1 in the descriptor
+seen      page: c of and is bits(x)   | and.natural, 2 and 0: c is 2 on the page, 1 in the descriptor
+seen      page: K = max(1, a−b+1) -> K = max(2, a−b+1)   | K stands 0 times
+seen      page: shl.zero not among the paired rows   | shl.zero: None on the page, paired in the descriptor
+NOT SEEN  page: `shl.zero`, both natural rows of `compare` -> `shl.zero`, one natural row of `compare`
+NOT SEEN  page: length.tuple not among the paired rows
+NOT SEEN  page: phases of the paired rows
+NOT SEEN  page: phases of the sized rows
+NOT SEEN  page: **sized by its headers** | `shr.natural` far -> **sized by its headers** | `shr.natural` near
+seen      page: | `shl.natural` | interval a+l..a+u | -> | `shl.natural` | interval a+l+1..a+u |   | shl.natural, 1 and 0: another set S
+seen      page: | `shr.natural`, far | interval 1..1 | -> | `shr.natural`, far | set {1} |   | shr.natural, 0 and 2: another set S
+seen      page: no set S for shr far   | no case of S fits shr.natural
+NOT SEEN  page: b ≥ bits(W) + 2 -> b ≥ bits(W) + 1
+NOT SEEN  page: If x > 0 and b ≥ bits(W) + 2 -> If b ≥ bits(W) + 2
+NOT SEEN  page: s ↦ max(0, s−C) -> s ↦ max(1, s−C)
+NOT SEEN  page: `{"minus":1,"plus":a,"power":b}` -> `{"minus":0,"plus":a,"power":b}`
+seen      page: | `shl.zero` | no size pass | none | -> | `shl.zero` | operand 2, b−1 to 0, `amount` | none |   | shl.zero, 0 and 0: digits of the size: [(2, 0, 0, 'amo
+seen      page: | `shl.zero` | no size pass | none | -> | `shl.zero` | no size pass | no member `digit_ranges` |   | can't read the digits 'no member `digit_ranges`'
+NOT SEEN  page: | `divmod.zero` | no size pass | no member `digit_ranges` | -> | `divmod.zero` | no size pass | operand 1, 0 to a−1, `copy`
+seen      page: `amount`. The far row has no size pass -> `amount`   | shr.natural, 0 and 2: digits of the size: [(2, 1, 0, 'amount')] on the page, [] in the des
+seen      page: none if y ≥ a -> none if y > a   | shr.natural, 0 and 1: digits of the stage: [(1, 1, 0, 'copy')] on the page, [] in the desc
+seen      page: | `compare`, a ≠ b | no size pass | none | -> | `compare`, a ≠ b | no size pass | operand 1, 0 to a−1, `co   | compare.different-width, 0 and 2: dig
+NOT SEEN  page: 13 `and` 6, which is 4, -> 13 `and` 6, which is 5,
+NOT SEEN  page: so w = 4+2+8+46+25 = 85 -> so w = 4+2+8+46+25 = 86
+seen      page: 12·5 costs [87,6] -> 12·5 costs [87,7]   | 12 mul 5 costs [87,7] on the page
+NOT SEEN  page: the seventeen of table E4-b, 42 in all -> the sixteen of table E4-b, 41 in all
+NOT SEEN  page: also of the ten rows of E4-b -> also of the nine rows of E4-b
+NOT SEEN  page: 0 shifted left is priced like any other number | the row `sh -> 0 shifted left is priced like any other number | the row `sh
+NOT SEEN  WORDS: 0 shifted left by 1000 is 0, for [25,1] -> 0 shifted left by 1000 is 0, for [26,1]
+NOT SEEN  WORDS: is 40, for [39,6] -> is 41, for [39,6]
+seen      WORDS: gives ⟨0,7⟩ and costs [8,3] -> gives ⟨0,7⟩ and costs [8,4]   | WORDS.md, divmod: : 7 by 0 gives ⟨0,7⟩ and costs [8,4]
+seen      WORDS: [36,4] -> [37,4]   | WORDS.md, xor: 12 `xor` 5 is 9, for [37,4]
+NOT SEEN  descriptor: "row_count":42 -> "row_count":41
+NOT SEEN  descriptor: shl needs no shl.zero
+NOT SEEN  descriptor: two numbers, x = 0 by the zero mark -> two numbers, y = 0 by the zero mark
+NOT SEEN  descriptor: "b >= bits(W)+2" -> "b >= bits(W)+1"
+NOT SEEN  descriptor: order of the three names
+NOT SEEN  descriptor: "image":"max(0,s-C)" -> "image":"max(0,C-s)"
+NOT SEEN  descriptor: "size_from_headers":"b > bits(a)" -> "size_from_headers":"b >= bits(a)"
+seen      descriptor: stage of shl.zero is null   | shl.zero, 0 and 0: digits of the stage: [] on the page, None in the descriptor
+NOT SEEN  descriptor: no digits for shl.zero
+NOT SEEN  descriptor: "when":"two numbers, y > 0, a < b" -> "when":"two numbers, y > 0, a <= b"
