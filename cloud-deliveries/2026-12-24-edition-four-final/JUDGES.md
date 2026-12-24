@@ -30,11 +30,11 @@ No program says "refuse" by itself. So a judge can't read the claim from free wo
 3. The claim as a line of JSON, or another exit than 2. Each breaks every program there is, for the same gain.
 4. Refuse to judge: count each exit 2 as no answer. Then no program could ever pass a refusal.
 
-**Found on the way.** Our own evaluator broke the rule: more than 8,000,000 bytes ended with `Fatal error: exception Invalid_argument(...)`. The page wants a refusal there, so it says `program: a start of more than 8000000 bytes` now. `a4_texts.py` saw it.
+**Found on the way.** Our own evaluator broke the rule: more than 8,000,000 bytes ended with `Fatal error: exception Invalid_argument(...)`. The page wants a refusal there, so it says `program: a start of more than 8000000 bytes` now. `a4_texts.py` saw it. And with a wrong key or observer in the command it said `program: ...` with exit 2, so a refusal passed under a wrong command. Now it says `command: ...` and ends with 1. The independent reader saw that; `a4_ends.py --reference` tests it.
 
 ## The table of 18
 
-SOURCE: `checks/judges.py`, the reviewer's program with the new words and more silent and crashing ends; made-up runs in all rows but 18, three seeds ([results/judges.txt](results/judges.txt)).
+SOURCE: `checks/judges.py`, the reviewer's program with the new words and more silent and crashing ends; made-up runs in all rows but 18, two seeds on the final tree ([results/judges.txt](results/judges.txt)).
 
 | No | Written | Ended | Due | The runner of the set | `a1_compare` | `stream_compare` |
 |---|---|---|---|---|---|---|
@@ -61,4 +61,8 @@ SOURCE: `checks/judges.py`, the reviewer's program with the new words and more s
 
 **One more place where a judge claimed more than the page.** `a1_compare` wants our images to give the right reason for a refusal. If the claim is there and the reason is another, it said "difference"; the page leaves the words free. Now it says incomplete, and our row still doesn't pass.
 
-**My own faults, each seen by a kept test:** any word counts as a refusal, in each of the three judges; the new words asked of older editions; an image that says `refused:` for each exit 2 (`a1_hand`); an image that never says it (`a4_set`).
+**The same with words beside a right record.** With the whole right record, exit 0 and any line on standard error the runner says match, since E4-f compares output and exit. `a1_compare` said "difference"; now it says incomplete.
+
+**An independent reader** went through the rule, the C text, the evaluator and the comparers after me: 22 cases of its own, 15 of them written down from the page before it read the code. What it found is mended: the wrong command, the words beside a record, a wire in `stream_compare` that no test saw, and what ends a line (LF alone).
+
+**My own faults, each seen by a kept test:** any word counts as a refusal, in each of the three judges; the new words asked of older editions; an image that says `refused:` for each exit 2 (`a1_hand`); an image that never says it (`a4_set`); an image that says it for the offer of another start; the lines after an own stop without the open analyses, with `stack guard` at any event, without what the selected event cost, or with that wire cut. The last two, and the offer of another start, passed every test at first, so those tests are new.

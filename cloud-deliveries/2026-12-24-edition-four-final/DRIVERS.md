@@ -36,7 +36,7 @@ At -O1 and -O2, which no build uses, some right functions are refused that were 
 
 ## Tests
 `a1_frames.py`: 13 cases more. `a1_hand.py`: 3 wrong texts, `a1_jumps.py`: 5. The kept cases' cleanup now says no at its end, as every real one does. Three expected messages changed, one message has a new name.
-28 conditions of the check taken out one at a time (`plants.py`, `plants.txt`): each is seen by at least one kept case.
+28 conditions of the check taken out one at a time: each is seen by at least one kept case.
 Kept tests on Linux after the last change: a1_frames, a1_hand (101 starts, 404 runs, 24 twins), a1_jumps (309, 1,236, 42), a1_rules (451, 1,804, 69), a1_deep, a1_form: all exit 0, nothing failed.
 
 ## Open

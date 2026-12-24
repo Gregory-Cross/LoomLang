@@ -16,7 +16,7 @@ Patches 2, 3 and 8. How to make it again: `bash set/make.sh TREE NEW-FOLDER`, tw
 
 ## After the merge
 
-SOURCE, run on the merged tree by the one who merged: `set/make.sh` gave the same set again, but for the words of compiled programs; `a4_set.py` ends with 2,492 match, 126 only reported, 730 refused, 12 no image, 12 incomplete, 0 different; `a4_texts.py` 128 of 128 for the evaluator and for the writer. The evaluator's crash on a text of more than 8,000,000 bytes, which `a4_texts.py` found, is mended (REPORT.md).
+SOURCE, run on the merged tree by the one who merged: `set/make.sh` gave the same set again, but for the words of compiled programs; `a4_set.py` ends with 2,492 match, 126 only reported, 730 refused, 12 no image, 12 incomplete, 0 different; `a4_texts.py` 128 of 128 for the evaluator and for the writer. The evaluator's crash on a text of more than 8,000,000 bytes, which `a4_texts.py` found, is mended ([JUDGES.md](JUDGES.md)).
 
 ## 1. The five allowances
 

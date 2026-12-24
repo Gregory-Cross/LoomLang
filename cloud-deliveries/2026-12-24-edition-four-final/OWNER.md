@@ -6,7 +6,7 @@
 
 **Worth knowing before 2.** The last repairs changed no price, no answer and no record. They changed how a run is judged and what is tested:
 - You decided that a refusal must say that it is one. The page now says how: a line on the error output that begins with `refused:`. Three other words count too, because our evaluator and the one by nnevess have always used them. So a program that runs out of memory or crashes can no longer pass for one that refused.
-- Our evaluator itself broke this rule in one case, a document that is too long. It is mended.
+- Our evaluator itself broke this rule in two cases: a document that is too long, and a wrong command. Both are mended.
 - The test set has grown from 565 to 843 documents. The new ones test mostly what edition 4 took over from edition 3.
 - The compiler no longer crashes on a malformed program. It says what is wrong.
 - Two faults in compiled programs are known that no check would see: arguments handed over wrongly, and a program that says yes before its first step. No program of ours is known to do either.

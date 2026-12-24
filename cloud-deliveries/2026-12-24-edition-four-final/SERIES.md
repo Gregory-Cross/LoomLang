@@ -6,7 +6,7 @@ Eight patches in [series](series), one form, without the member `L`. SOURCE: cut
 
 | Patch | The patch of `edition-four-last`, and besides |
 |---|---|
-| `1-evaluator` | older profiles keep `L` in their divisions (`mend/1`); a document of more than 8,000,000 bytes is refused in words, where the evaluator ended like a crash |
+| `1-evaluator` | older profiles keep `L` in their divisions (`mend/1`); a document of more than 8,000,000 bytes is refused in words, where the evaluator ended like a crash; a wrong command ends with 1 and `command: ...`, no longer like a refusal |
 | `2-edition` | the rule for a refusal (E4-e, E4-f), in the runner too, with 13 tests more; what a judge may leave out (E4-f); 278 documents more, 843 in all |
 | `3-compiler` | an image says `refused:` when it refuses the document; the writer refuses malformed documents in words, with the test `writer_refusal.py`; `a4_texts.py`; the counts of `plan_runs.py` |
 | `4-judges` | the rule in both comparers; after a program's own stop every byte is compared (`mend/2-and-3`); more tests; `a4_storage.py` and two starts in `a4_ends.py` |
