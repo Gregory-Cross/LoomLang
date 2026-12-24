@@ -6,7 +6,7 @@ Every yes was compared with what the compiled text prints, byte for byte: gcc on
 
 | Check (SOURCE) | Result |
 |---|---|
-| 72 neighbours in 15 groups for kinds 01 to 23 (`near.py`), at least three for each group | 63 no, 9 yes and right. The checker as delivered: 10 holes, so the neighbours can find some |
+| 72 neighbours in 15 groups for kinds 01 to 23 (`near.py`), three or more for each group (for the frame two here and four in `frame.py`) | 63 no, 9 yes and right. The checker as delivered: 10 holes, so the neighbours can find some |
 | two to four random changes at once in the tables, 35,426 tries (`pairs.py`) | 144 yes, all right. As delivered: 15 wrong ones in 3,492 tries |
 | every stored start of edition 3 with a text, ordinary observer | 1,024 yes with the image's bytes. 49 yes for starts that the image refuses or only reports on, 5 for which no offer can be made: the start wasn't admitted, as the file says |
 | drawn starts without rules | 582 yes, all right |
@@ -22,7 +22,7 @@ Every yes was compared with what the compiled text prints, byte for byte: gcc on
 | 2 the prefix | yes | other order (right), one twice, another depth, a sixth, after the include |
 | 3 tables: twice, empty, late | yes. Before `nodes` no table names another one | arms after nodes, image before nodes, a table without a use, formals twice, `written` and `first` empty |
 | 4 counts of any size | yes | 10^400, 2^64-1, 2^63 |
-| 5 the rows | yes, see [COLUMNS.md](COLUMNS.md): no column that the runtime reads is left free | 34 neighbours |
+| 5 the rows | yes, see [COLUMNS.md](COLUMNS.md): no column that the runtime reads is left free | 36 neighbours |
 | 6 a called definition has a body | yes | prototype without body, two bodies, body before its prototype |
 | 7 the `switch` form | yes | switch in `a1_empty`, case of another row, case twice, a function that asks itself |
 | 8 long lines, large values | yes, and the number can be derived: below | 16 lines at the limit |

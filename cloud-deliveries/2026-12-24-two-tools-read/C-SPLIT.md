@@ -2,7 +2,7 @@
 
 The question: write the text again from the program and compare, in place of reading it. All INFERENCE and PROPOSED; nothing was built.
 
-**Simpler: yes, clearly.** Today's file reads C and then asks whether what it read is right. A file that writes the text needs no tokens, no cursor, no test of columns: one comparison of bytes does all that. Kinds 01 to 23 of the holes can't arise, since a changed text is another text. The file already writes the bodies, the capacities, `first`, `written`, the digest. What is missing is the emitter's choice of cells and the order of its rows, its line ends, and the words of the four functions of names. My guess is 250 to 300 lines in place of the 440 that read and compare today. Rules would cost one more form of row and of body, and no machine.
+**Simpler: yes, clearly.** Today's file reads C and then asks whether what it read is right. A file that writes the text needs no tokens, no cursor, no test of columns: one comparison of bytes does all that. Kinds 01 to 23 of the holes can't arise, since a changed text is another text. The file already writes the bodies, the capacities, `first`, `written`, the digest. What is missing is the emitter's choice of cells and the order of its rows, its line ends, and the words of the four functions of names. My guess is 250 lines in place of the 350 that read and compare today. Rules would cost one more form of row and of body, and no machine.
 
 **It answers more.** A yes would hold for the program with every start, not for one start. It needs no admitted start, no steps, no longest line.
 
