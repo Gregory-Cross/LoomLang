@@ -1,0 +1,11 @@
+--- a/reader/rule_reader.py
++++ b/reader/rule_reader.py
+@@ -47,7 +47,7 @@
+  # Fixed optional trusted defines, each must be on its own physical line.
+  defines=[]
+  while p.v[p.i:p.i+2]==('#','define'):
+-  ln=p.line();p.expect('#define');name=p.take();value=p.take();p.need((name,value) in [('LOOM_A1','1'),('LOOM_A2','1'),('LOOM_A3','1'),('A1_DEPTH','64'),('A1_FILL','0')] and name not in defines,'build prefix');p.need(p.line()>ln,'directive line');defines.append(name)
++  ln=p.line();p.expect('#define');name=p.take();value=p.take();p.need((name,value) in [('LOOM_A1','1'),('LOOM_A2','1'),('LOOM_A3','1'),('LOOM_A4','1'),('A1_DEPTH','64'),('A1_FILL','0')] and name not in defines,'build prefix');p.need(p.line()>ln,'directive line');defines.append(name)
+  ln=p.line();p.expect('#include "a1.h"');p.need(p.line()>ln,'include line')
+  # Metadata through image; full headers distinguished at lexical boundaries.
+  tab={};header={}
