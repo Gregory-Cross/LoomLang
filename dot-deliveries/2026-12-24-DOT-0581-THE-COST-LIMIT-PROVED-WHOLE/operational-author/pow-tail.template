@@ -1,0 +1,61 @@
+theorem powBudget_succ (D k:Nat) : powBudget D (k+1)=powTurn D+powBudget D k := by
+  simp [powBudget,scale_succ,Pair.add_assoc']
+theorem powBudget_end (D k:Nat) : powEnd D≤powBudget D k := by
+  constructor <;> simp [powBudget,scale,Pair.add_W,Pair.add_C]
+-- Exact recursion uses a finite exponent-width fuel; each halving strictly reduces it.
+theorem powbin_bound (D k g e n acc:Nat) (hD:3≤D) (hn:1<n) (hg:g<n) (ha:acc<n)
+    (hnW:bits n≤D) (heW:bits e≤D) (he:e<2^k) :
+    Bounded prog [.nat g,.nat e,.nat n,.nat acc] Generated.body_powbin (.nat (acc*g^e%n)) (powBudget D k) := by
+  have hgW:bits g≤D:=Nat.le_trans (bits_mono (Nat.le_of_lt hg)) hnW
+  have haW:bits acc≤D:=Nat.le_trans (bits_mono (Nat.le_of_lt ha)) hnW
+  have h0W:bits 0≤D:=by change 1≤D; omega
+  have h1W:bits 1≤D:=by change 1≤D; omega
+  by_cases h0:e=0
+  · subst e
+    simpa [Nat.mod_eq_of_lt ha] using (powbin_zero D g n acc hD).weaken (powBudget_end D k)
+  have hk:0<k:=by cases k <;> simp_all <;> omega
+  obtain ⟨k,rfl⟩ : ∃ j,k=j+1 := ⟨k-1,by omega⟩
+  rw [powBudget_succ]
+  have hc0:=cmp_bound D e 0 heW h0W
+  have hc1:=cmp_bound D e 1 heW h1W
+  have hlt:¬e<0:=by omega
+  by_cases h1:e=1
+  · subst e
+    simp only [Nat.pow_one]
+    unfold Generated.body_powbin
+    refine Bounded.weaken POW1 ?_
+    COST1
+  · have hegt:1<e:=by omega
+    have hlt1:¬e<1:=by omega
+    have hs:e>>>1=e/2:=by simp [Nat.shiftRight_eq_div_pow]
+    have he' : e>>>1<2^k:=by rw [hs]; exact CheckerCost.halving e k he
+    have heW':bits (e>>>1)≤D:=by rw [hs]; exact Nat.le_trans (bits_mono (Nat.div_le_self ..)) heW
+    have hg':g*g%n<n:=Nat.mod_lt _ (by omega)
+    have ha':acc*g%n<n:=Nat.mod_lt _ (by omega)
+    have hshr:=shr_bound D e hD heW
+    have hband:=band_bound D e hD heW
+    have hbW:bits (e&&&1)≤D:=Nat.le_trans (bits_mono (Nat.and_le_right (n:=e) (m:=1))) h1W
+    have hcmpB:=cmp_bound D (e&&&1) 0 hbW h0W
+    rcases Nat.mod_two_eq_zero_or_one e with hpar | hpar
+    · have hRec:=powbin_bound D k (g*g%n) (e>>>1) n acc hD hn hg' ha hnW heW' he'
+      rw [← LoomE4.ShelfPrime.powbin_even g e n acc hpar,←hs]
+      unfold Generated.body_powbin
+      refine Bounded.weaken POWEVEN ?_
+      COST2
+    · have hRec:=powbin_bound D k (g*g%n) (e>>>1) n (acc*g%n) hD hn hg' ha' hnW heW' he'
+      rw [← LoomE4.ShelfPrime.powbin_odd g e n acc hpar,←hs]
+      unfold Generated.body_powbin
+      refine Bounded.weaken POWODD ?_
+      COST2
+termination_by k
+theorem pow_bound (D g e n:Nat) (hD:3≤D) (hn:1<n) (hg:g<n)
+    (hnW:bits n≤D) (heW:bits e≤D) :
+    Bounded prog [.nat g,.nat e,.nat n] Generated.body_pow (.nat (g^e%n)) (P D) := by
+  have he: e<2^D := (lt_two_pow_iff_bits_le (by omega)).2 heW
+  have hRec:=powbin_bound D D g e n 1 hD hn hg hn hnW heW he
+  unfold Generated.body_pow
+  refine Bounded.weaken POW ?_
+  constructor <;> simp only [P,R,Pair.add_W,Pair.add_C,Quote.price,localQuote,literalQuote,callQuote,Quote.known] <;> omega
+#print axioms powbin_bound
+#print axioms pow_bound
+end LoomE4.Cost581.Numeric

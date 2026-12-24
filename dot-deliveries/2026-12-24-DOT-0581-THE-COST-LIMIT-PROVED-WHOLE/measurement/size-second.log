@@ -1,0 +1,51 @@
+q0581/measurement/Size.lean:4:96: error: unexpected token 'mutual'; expected '#guard_msgs', 'abbrev', 'add_decl_doc', 'axiom', 'binder_predicate', 'builtin_cbv_simproc', 'builtin_cbv_simproc_decl', 'builtin_dsimproc', 'builtin_dsimproc_decl', 'builtin_grind_propagator', 'builtin_initialize', 'builtin_simproc', 'builtin_simproc_decl', 'cbv_simproc', 'cbv_simproc_decl', 'class', 'coinductive', 'declare_command_config_elab', 'declare_command_config_elab_legacy', 'declare_config_elab', 'declare_config_elab_legacy', 'declare_core_config_elab', 'declare_simp_like_tactic', 'declare_syntax_cat', 'declare_term_config_elab', 'def', 'def_eval_config_item', 'dsimproc', 'dsimproc_decl', 'elab', 'elab_rules', 'example', 'grind_propagator', 'inductive', 'infix', 'infixl', 'infixr', 'initialize', 'instance', 'macro', 'macro_rules', 'notation', 'opaque', 'postfix', 'prefix', 'recommended_spelling', 'register_builtin_option', 'register_error_explanation', 'register_grind_attr', 'register_label_attr', 'register_linter_set', 'register_option', 'register_simp_attr', 'register_sym_simp_attr', 'register_tactic_tag', 'register_try?_tactic', 'simproc', 'simproc_decl', 'structure', 'syntax', 'tactic_extension', 'theorem' or 'unif_hint'
+q0581/measurement/Size.lean:60:55: error: unexpected token 'mutual'; expected '#guard_msgs', 'abbrev', 'add_decl_doc', 'axiom', 'binder_predicate', 'builtin_cbv_simproc', 'builtin_cbv_simproc_decl', 'builtin_dsimproc', 'builtin_dsimproc_decl', 'builtin_grind_propagator', 'builtin_initialize', 'builtin_simproc', 'builtin_simproc_decl', 'cbv_simproc', 'cbv_simproc_decl', 'class', 'coinductive', 'declare_command_config_elab', 'declare_command_config_elab_legacy', 'declare_config_elab', 'declare_config_elab_legacy', 'declare_core_config_elab', 'declare_simp_like_tactic', 'declare_syntax_cat', 'declare_term_config_elab', 'def', 'def_eval_config_item', 'dsimproc', 'dsimproc_decl', 'elab', 'elab_rules', 'example', 'grind_propagator', 'inductive', 'infix', 'infixl', 'infixr', 'initialize', 'instance', 'macro', 'macro_rules', 'notation', 'opaque', 'postfix', 'prefix', 'recommended_spelling', 'register_builtin_option', 'register_error_explanation', 'register_grind_attr', 'register_label_attr', 'register_linter_set', 'register_option', 'register_simp_attr', 'register_sym_simp_attr', 'register_tactic_tag', 'register_try?_tactic', 'simproc', 'simproc_decl', 'structure', 'syntax', 'tactic_extension', 'theorem' or 'unif_hint'
+q0581/measurement/Size.lean:111:47: error: unsolved goals
+a : Value
+⊢ (match a with
+      | Value.tuple [head, Value.case c j v] =>
+        if c = claimChoice ∧ j = 0 then { D := D a, route := 0, counts := certSize v }
+        else
+          if c = claimChoice ∧ j = 1 then { D := D a, route := 1, counts := czero }
+          else { D := D a, route := 2, counts := czero }
+      | x => { D := D a, route := 2, counts := czero }).D =
+    D a
+q0581/measurement/Size.lean:208:51: error: Tactic `decide` failed for proposition
+  size v7 = { D := 3, route := 0, counts := { leaves := 2, internals := 2, rows := 3 } }
+because its `Decidable` instance
+  instDecidableEqInputSize (size v7) { D := 3, route := 0, counts := { leaves := 2, internals := 2, rows := 3 } }
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `decEq`, `instDecidableAnd`, `instDecidableEqBitVec`, `instDecidableEqBool`, `instDecidableEqFin`, `instDecidableEqList`, `instDecidableEqNat`, `instDecidableEqString`, `instDecidableEqUInt8`, `instDecidableOr`, `BitVec.decEq`, `Bool.decEq`, `List.hasDecEq`, `instDecidableEqChoice`, `Nat.decEq`, `Nat.decLe`, `Nat.decLt`, `String.decEq`, `UInt8.decEq`, `instDecidableEqInputSize`, `instDecidableEqChoice.decEq`, and `instDecidableEqInputSize.decEq`, reduction got stuck at the `Decidable` instance
+  match h : (D v7).beq 3 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+q0581/measurement/Size.lean:209:51: error: Tactic `rfl` failed: The left-hand side
+  bound v7
+is not definitionally equal to the right-hand side
+  { W := 14301, C := 978 }
+
+⊢ bound v7 = { W := 14301, C := 978 }
+q0581/measurement/Size.lean:210:63: error: Tactic `decide` failed for proposition
+  size (Value.nat 7) = { D := 3, route := 2, counts := { leaves := 0, internals := 0, rows := 0 } }
+because its `Decidable` instance
+  instDecidableEqInputSize (size (Value.nat 7))
+    { D := 3, route := 2, counts := { leaves := 0, internals := 0, rows := 0 } }
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqBool`, `instDecidableEqNat`, `Bool.decEq`, `Nat.decEq`, `Nat.decLe`, `instDecidableEqInputSize`, and `instDecidableEqInputSize.decEq`, reduction got stuck at the `Decidable` instance
+  match h : (D (Value.nat 7)).beq 3 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+q0581/measurement/Size.lean:211:60: error: Tactic `rfl` failed: The left-hand side
+  bound (Value.nat 7)
+is not definitionally equal to the right-hand side
+  { W := 142, C := 12 }
+
+⊢ bound (Value.nat 7) = { W := 142, C := 12 }
+'LoomE4.Cost581.width_mem' depends on axioms: [propext, Quot.sound]
+'LoomE4.Cost581.rowsSize_append' depends on axioms: [propext, Quot.sound]
+'LoomE4.Cost581.certSize_internal' depends on axioms: [propext, Quot.sound]
+'LoomE4.Cost581.bound_prime' depends on axioms: [propext, Quot.sound]
+'LoomE4.Cost581.v7_hand_size' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Cost581.v7_hand_bound' depends on axioms: [propext, sorryAx, Quot.sound]

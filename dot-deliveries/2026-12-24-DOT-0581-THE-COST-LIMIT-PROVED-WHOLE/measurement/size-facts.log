@@ -1,0 +1,49 @@
+q0581/measurement/SizeFacts.lean:17:2: error: unsolved goals
+case h_2.x_2
+v x✝¹ : Value
+x✝ : ∀ (head head_1 head_2 c : Value), v = Value.tuple [head, head_1, head_2, c] → False
+⊢ ∀ (head head_1 head_2 c : Value), v = Value.tuple [head, head_1, head_2, c] → False
+q0581/measurement/SizeFacts.lean:27:4: error: Tactic `constructor` failed: no applicable constructor found
+
+case cons
+x : Value
+xs : List Value
+ih : rowsSize xs = cadd { leaves := 0, internals := 0, rows := xs.length } (childCounts xs)
+⊢ 1 + (childCount x).rows +
+      (xs.length +
+        (List.foldr
+            (fun x a =>
+              { leaves := (childCount x).leaves + a.leaves, internals := (childCount x).internals + a.internals,
+                rows := (childCount x).rows + a.rows })
+            czero xs).rows) =
+    xs.length + 1 +
+      ((childCount x).rows +
+        (List.foldr
+            (fun x a =>
+              { leaves := (childCount x).leaves + a.leaves, internals := (childCount x).internals + a.internals,
+                rows := (childCount x).rows + a.rows })
+            czero xs).rows)
+q0581/measurement/SizeFacts.lean:37:71: error: unsolved goals
+case x_2
+n : Nat
+⊢ ∀ (c : Choice) (j : Nat) (v : Value), Value.nat n = Value.case c j v → False
+q0581/measurement/SizeFacts.lean:38:84: error: unsolved goals
+case x_2
+xs : List Value
+⊢ ∀ (c : Choice) (j : Nat) (v : Value), Value.tuple xs = Value.case c j v → False
+q0581/measurement/SizeFacts.lean:40:86: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+q0581/measurement/SizeFacts.lean:58:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?n * ?k + ?m * ?k
+in the target expression
+  (k - 1) * (tariffs d).compare.W + (tariffs d).compare.W = k * (tariffs d).compare.W
+
+d k : Nat
+hk : 0 < k
+hm : (tariffs d).compare.W ≤ (tariffs d).productCompare.W
+hC : (tariffs d).compare.C = 2
+hC' : (tariffs d).productCompare.C = 2
+⊢ (k - 1) * (tariffs d).compare.W + (tariffs d).compare.W = k * (tariffs d).compare.W
+'LoomE4.Cost581.row_hand' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Cost581.rows_hand' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Cost581.internal_hand' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Cost581.cmp_replace' depends on axioms: [propext, sorryAx, Quot.sound]

@@ -1,0 +1,178 @@
+<scratch>/q0581/work/CertificateBound-draft.lean:17:93: warning: This simp argument is unused:
+  Nat.add_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [units, cadd, times, Pair.add_W, Pair.add_C, Nat.add_mul, Nat.add_assoc, Nat.add_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0581/work/CertificateBound-draft.lean:82:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  keepQuote (localLimits d ?m.315 ?m.316 ?m.317) ?m.318 (primEvent PrimOp.compare (Value.nat n) (Value.nat 2)).fst
+    ?m.321
+in the target expression
+  Safe
+    (if decide True = true then
+      keepQuote
+        { quote := fun s => weights d noCalls (quoteCategory s % 11), call := fun f => weights d noCalls (11 + f % 9),
+          mask := maskAt { definition := "prime", occurrence := "s18" } 0 }
+        { definition := "prime", occurrence := "s22" } (primEvent PrimOp.compare (Value.nat n) (Value.nat 2)).fst
+        (test 0 1 0 (Value.nat n) (Value.nat 2) (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          (ce
+            { quote := fun s => weights d noCalls (quoteCategory s % 11),
+              call := fun f => weights d noCalls (11 + f % 9),
+              mask := maskAt { definition := "prime", occurrence := "s18" } 0 }
+            (boundedOracle Generated.program
+              { quote := fun s => weights d noCalls (quoteCategory s % 11),
+                call := fun f => weights d noCalls (11 + f % 9),
+                mask := maskAt { definition := "prime", occurrence := "s18" } 0 })
+            [Value.tuple [], v, Value.tuple [], Value.tuple [], Value.nat n,
+              Value.case { name := "pcert", count := 2 } 0 v]
+            (Expr.caseOf { definition := "prime", occurrence := "s29" }
+              (Expr.prim { definition := "prime", occurrence := "s30" } PrimOp.compare
+                (Expr.len { definition := "prime", occurrence := "s31" }
+                  (Expr.loc { definition := "prime", occurrence := "s32" } 1))
+                (Expr.lit { definition := "prime", occurrence := "s33" } (Value.nat 0)))
+              { name := "order", count := 3 }
+              [(0,
+                  Expr.lit { definition := "prime", occurrence := "s34" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                (1,
+                  Expr.lit { definition := "prime", occurrence := "s35" }
+                    (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+                (2,
+                  Expr.lit { definition := "prime", occurrence := "s36" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+              none)))
+    else none)
+
+case pos
+d n : Nat
+hd : 3 ≤ d
+hn : bits n ≤ d
+h : n > 1
+v : Value
+hc : width (Value.case pcertChoice 0 v) ≤ d
+hok : Value.ok Generated.program (Value.case pcertChoice 0 v) = true
+hleaf : certSize (Value.case pcertChoice 0 v) = coneLeaf
+hj : 0 < 2
+hj1 : 0 ≠ 1
+hv : width v ≤ d
+⊢ Safe
+    (if decide True = true then
+      keepQuote
+        { quote := fun s => weights d noCalls (quoteCategory s % 11), call := fun f => weights d noCalls (11 + f % 9),
+          mask := maskAt { definition := "prime", occurrence := "s18" } 0 }
+        { definition := "prime", occurrence := "s22" } (primEvent PrimOp.compare (Value.nat n) (Value.nat 2)).fst
+        (test 0 1 0 (Value.nat n) (Value.nat 2) (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          (ce
+            { quote := fun s => weights d noCalls (quoteCategory s % 11),
+              call := fun f => weights d noCalls (11 + f % 9),
+              mask := maskAt { definition := "prime", occurrence := "s18" } 0 }
+            (boundedOracle Generated.program
+              { quote := fun s => weights d noCalls (quoteCategory s % 11),
+                call := fun f => weights d noCalls (11 + f % 9),
+                mask := maskAt { definition := "prime", occurrence := "s18" } 0 })
+            [Value.tuple [], v, Value.tuple [], Value.tuple [], Value.nat n,
+              Value.case { name := "pcert", count := 2 } 0 v]
+            (Expr.caseOf { definition := "prime", occurrence := "s29" }
+              (Expr.prim { definition := "prime", occurrence := "s30" } PrimOp.compare
+                (Expr.len { definition := "prime", occurrence := "s31" }
+                  (Expr.loc { definition := "prime", occurrence := "s32" } 1))
+                (Expr.lit { definition := "prime", occurrence := "s33" } (Value.nat 0)))
+              { name := "order", count := 3 }
+              [(0,
+                  Expr.lit { definition := "prime", occurrence := "s34" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                (1,
+                  Expr.lit { definition := "prime", occurrence := "s35" }
+                    (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+                (2,
+                  Expr.lit { definition := "prime", occurrence := "s36" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+              none)))
+    else none)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  function expected
+    weights d noCalls (quoteCategory s % 11)
+<scratch>/q0581/work/CertificateBound-draft.lean:96:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+<scratch>/q0581/work/CertificateBound-draft.lean:82:28: error: Expected type must not contain metavariables
+  quoteCategory ?m.318 = 3
+<scratch>/q0581/work/CertificateBound-draft.lean:43:87: error: unsolved goals
+case hi
+d n : Nat
+c : Value
+hd : 3 ≤ d
+hn : bits n ≤ d
+hc : width c ≤ d
+hok : Value.ok Generated.program c = true
+hleaf : certSize c = coneLeaf
+⊢ 0 < 2
+
+case hj
+d n : Nat
+c : Value
+hd : 3 ≤ d
+hn : bits n ≤ d
+hc : width c ≤ d
+hok : Value.ok Generated.program c = true
+hleaf : certSize c = coneLeaf
+⊢ 0 < 2
+
+case hk
+d n : Nat
+c : Value
+hd : 3 ≤ d
+hn : bits n ≤ d
+hc : width c ≤ d
+hok : Value.ok Generated.program c = true
+hleaf : certSize c = coneLeaf
+⊢ 1 < 2
+
+case hi
+d n : Nat
+c : Value
+hd : 3 ≤ d
+hn : bits n ≤ d
+hc : width c ≤ d
+hok : Value.ok Generated.program c = true
+hleaf : certSize c = coneLeaf
+⊢ 0 < 2
+
+case hj
+d n : Nat
+c : Value
+hd : 3 ≤ d
+hn : bits n ≤ d
+hc : width c ≤ d
+hok : Value.ok Generated.program c = true
+hleaf : certSize c = coneLeaf
+⊢ 1 < 2
+
+case hk
+d n : Nat
+c : Value
+hd : 3 ≤ d
+hn : bits n ≤ d
+hc : width c ≤ d
+hok : Value.ok Generated.program c = true
+hleaf : certSize c = coneLeaf
+⊢ 1 < 2
+<scratch>/q0581/work/CertificateBound-draft.lean:78:80: warning: This simp argument is unused:
+  Bool.true_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [onCase, pcertChoice, ite_true, ceArms, maskAt, localLimits, limits, Option.bind_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0581/work/CertificateBound-draft.lean:78:93: warning: This simp argument is unused:
+  Option.bind_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [onCase, pcertChoice, ite_true, ceArms, maskAt, localLimits, limits, Bool.true_eq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m2.357s
+user	0m1.751s
+sys	0m0.606s

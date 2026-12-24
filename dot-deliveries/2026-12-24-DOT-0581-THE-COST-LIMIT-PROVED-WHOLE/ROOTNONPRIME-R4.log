@@ -1,0 +1,56 @@
+<scratch>/q0581/delivery/RootNonprime.lean:170:16: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+<scratch>/q0581/delivery/RootNonprime.lean:177:6: error: Expected type must not contain free variables
+  { D := D (Value.tuple [head✝, Value.case c✝ j✝ v✝]), route := 0, counts := certSize v✝ }.route ≤ 2
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+<scratch>/q0581/delivery/RootNonprime.lean:178:16: error: Expected type must not contain free variables
+  { D := D (Value.tuple [head✝, Value.case c✝ j✝ v✝]), route := 1, counts := czero }.route ≤ 2
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+<scratch>/q0581/delivery/RootNonprime.lean:178:16: error: Expected type must not contain free variables
+  { D := D (Value.tuple [head✝, Value.case c✝ j✝ v✝]), route := 2, counts := czero }.route ≤ 2
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+<scratch>/q0581/delivery/RootNonprime.lean:179:4: error: Expected type must not contain free variables
+  { D := D x, route := 2, counts := czero }.route ≤ 2
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+<scratch>/q0581/delivery/RootNonprime.lean:182:8: error: Tactic `split` failed: Specifying multiple targets (the goal and hypothesis`h`) is not supported
+
+Hint: Specify a single target to split, or use `split at *` to split the first target that can be automatically split
+<scratch>/q0581/delivery/RootNonprime.lean:200:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (size ?a).D
+in the target expression
+  entryQuote.price + p ≤
+    have s := size x;
+    have c := components s.D;
+    have b := if s.route = 0 then c.check0 else if s.route = 1 then c.check1 else c.check2;
+    b + times s.counts.leaves c.leaf + times s.counts.internals c.internal + times s.counts.rows c.row
+
+x : Value
+hx : Value.ok Generated.program x = true
+hr : (size x).route ≠ 0
+d : Nat := D x
+calls : Nat → Pair := rootCalls d
+L : Limits := localLimits d calls { definition := "check", occurrence := "s27" } (size x).route
+v : Value
+hv :
+  ce (localLimits (D x) (rootCalls (D x)) { definition := "check", occurrence := "s27" } (size x).route)
+      (boundedOracle Generated.program
+        (localLimits (D x) (rootCalls (D x)) { definition := "check", occurrence := "s27" } (size x).route))
+      [x] body_check =
+    some v
+p : Pair
+hp : Big Generated.program [x] body_check v p
+hpB : p ≤ static L body_check
+⊢ entryQuote.price + p ≤
+    have s := size x;
+    have c := components s.D;
+    have b := if s.route = 0 then c.check0 else if s.route = 1 then c.check1 else c.check2;
+    b + times s.counts.leaves c.leaf + times s.counts.internals c.internal + times s.counts.rows c.row
+'LoomE4.Cost581.root_nonprime_ce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Cost581.nonprime_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m3.554s
+user	0m3.096s
+sys	0m0.458s

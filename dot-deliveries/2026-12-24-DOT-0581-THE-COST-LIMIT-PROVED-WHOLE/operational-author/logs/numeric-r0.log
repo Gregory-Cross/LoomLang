@@ -1,0 +1,102 @@
+q0581/operational-author/NumericTariffs581.lean:33:70: error: Tactic `unfold` failed to unfold `pw` in
+  2 * (bits x + bits y + 2) ≤ 2 * (2 * D + 2)
+q0581/operational-author/NumericTariffs581.lean:35:2: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+D x y : Nat
+hx : bits x ≤ D
+hy : bits y ≤ D
+hp : pw (bits x) (bits y) ≤ bits (2 * (2 * D + 2))
+⊢ (have a := bits x;
+      have b := bits y;
+      if a = b then Quote.known Row.compareSameWidth (a + b + 3 + 4 * pw a b + 1 + 2 * max a b) 2
+      else Quote.known Row.compareDifferentWidth (a + b + 3 + 4 * pw a b + 1) 2).price ≤
+    { W := 4 * D + 4 + 4 * bits (2 * (2 * D + 2)), C := 2 }
+q0581/operational-author/NumericTariffs581.lean:41:72: error: Tactic `unfold` failed to unfold `pw` in
+  2 * (bits x + bits y + 2) ≤ 2 * (3 * D + 2)
+q0581/operational-author/NumericTariffs581.lean:51:70: error: Tactic `unfold` failed to unfold `pw` in
+  2 * (bits x + bits y + 2) ≤ 2 * (2 * D + 2)
+q0581/operational-author/NumericTariffs581.lean:54:29: warning: Variable name `hD` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hD
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0581/operational-author/NumericTariffs581.lean:66:68: error: Tactic `unfold` failed to unfold `pw` in
+  2 * (bits x + bits 1 + 2) ≤ 2 * (D + 3)
+q0581/operational-author/NumericTariffs581.lean:68:68: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  0 ≤ d ≤ 1
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 0
+  a ≥ 3
+  a ≥ 1
+  a + 4*b - 4*e ≤ 0
+where
+ a := ↑D
+ b := ↑(bits (2 * (D + 3)))
+ c := ↑(pw (bits x) (bits 1))
+ d := ↑(bits (x &&& 1))
+ e := ↑(pw (bits x) 1)
+q0581/operational-author/NumericTariffs581.lean:68:68: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 2
+  0 ≤ e ≤ 1
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 0
+  b ≥ 1
+  a ≥ 3
+  a - b ≥ 0
+where
+ a := ↑D
+ b := ↑(bits x)
+ c := ↑(bits (2 * (D + 3)))
+ d := ↑(pw (bits x) (bits 1))
+ e := ↑(bits (x &&& 1))
+ f := ↑(bits (x % 2))
+q0581/operational-author/NumericTariffs581.lean:81:4: error: Type mismatch
+  Big.prim (Big.loc ?m.50) (Big.loc ?m.58)
+has type
+  Big ?m.51 ?m.52 (Expr.prim ?m.35 ?m.36 (Expr.loc ?m.45 ?m.46) (Expr.loc ?m.53 ?m.54))
+    (primEvent ?m.36 ?m.47 ?m.55).snd (localQuote.price + localQuote.price + (primEvent ?m.36 ?m.47 ?m.55).fst.price)
+but is expected to have type
+  Big prog [Value.nat a, Value.nat b]
+    (Expr.prim { definition := "mul", occurrence := "n0" } PrimOp.mul
+      (Expr.loc { definition := "mul", occurrence := "n1" } 0) (Expr.loc { definition := "mul", occurrence := "n2" } 1))
+    (Value.nat (a * b)) (localQuote.price + localQuote.price + (mulQuote a b).price)
+q0581/operational-author/NumericTariffs581.lean:93:4: error: Type mismatch
+  Big.get (Big.prim (Big.prim (Big.loc ?m.115) (Big.loc ?m.123)) (Big.loc ?m.131)) Big.lit
+has type
+  Big ?m.132 ?m.133
+    (Expr.get ?m.81
+      (Expr.prim ?m.90 ?m.91 (Expr.prim ?m.100 ?m.101 (Expr.loc ?m.110 ?m.111) (Expr.loc ?m.118 ?m.119))
+        (Expr.loc ?m.126 ?m.127))
+      (Expr.lit ?m.134 ?m.135))
+    (getEvent (primEvent ?m.91 (primEvent ?m.101 ?m.112 ?m.120).snd ?m.128).snd ?m.135).snd
+    (localQuote.price + localQuote.price + (primEvent ?m.101 ?m.112 ?m.120).fst.price + localQuote.price +
+          (primEvent ?m.91 (primEvent ?m.101 ?m.112 ?m.120).snd ?m.128).fst.price +
+        literalQuote.price +
+      (getEvent (primEvent ?m.91 (primEvent ?m.101 ?m.112 ?m.120).snd ?m.128).snd ?m.135).fst.price)
+but is expected to have type
+  Big prog [Value.nat a, Value.nat b, Value.nat n]
+    (Expr.get { definition := "mmul", occurrence := "n0" }
+      (Expr.prim { definition := "mmul", occurrence := "n1" } PrimOp.divmod
+        (Expr.prim { definition := "mmul", occurrence := "n2" } PrimOp.mul
+          (Expr.loc { definition := "mmul", occurrence := "n3" } 0)
+          (Expr.loc { definition := "mmul", occurrence := "n4" } 1))
+        (Expr.loc { definition := "mmul", occurrence := "n5" } 2))
+      (Expr.lit { definition := "mmul", occurrence := "n6" } (Value.nat 1)))
+    (Value.nat (a * b % n))
+    (localQuote.price + localQuote.price + (mulQuote a b).price + localQuote.price + (divmodQuote (a * b) n).price +
+        literalQuote.price +
+      { W := 3, C := 0 })
+'LoomE4.Cost581.Numeric.mul_bound' depends on axioms: [propext, sorryAx]
+'LoomE4.Cost581.Numeric.mmul_bound' depends on axioms: [propext, sorryAx]
+
+real	0m33.951s
+user	0m33.257s
+sys	0m0.633s

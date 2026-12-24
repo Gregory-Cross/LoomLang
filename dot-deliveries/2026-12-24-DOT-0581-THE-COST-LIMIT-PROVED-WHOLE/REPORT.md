@@ -1,0 +1,36 @@
+# What a check may cost: whole proof, E4
+
+**SEALED for the whole sufficient-allowance theorem.** The exact edition-four logical theorem Whole581.whole and its discharged RowsBridge pass Lean 4.34.0 kernel checking; axioms only [propext, Classical.choice, Quot.sound]. A grant at least the explicit formula really reaches its own returned result, including malformed admitted certificate contents. Scope: exact bound E4 constructor graph of shelf program 08, syntactically admitted finite input, no scheduled interruption. This is a logical paired allowance, not a physical host budget, source byte admission, output-record delivery, or native compilation result.
+
+## The statement and why it matters
+
+SOURCE: 0577's frozen formula and hand derivation, 0572's exact E4 semantic program and model; 615 card-named SHA256s plus 246 manifest-expanded SHA256s reverified. Inputs staged from the named public commit and earlier Dot output manifests; no other source files. Provenance details in INPUT-FILES and INPUT-EXPANDED shards, measurement/CACHE.log, and contributor manifests.
+
+INFERENCE: For every admitted input x, the target says the finite own result is actually reached from every grant k with coordinatewise B(x)≤k, and the total paid pair is ≤B(x). This is not the vacuous conditional "if some run ends, it is cheap." No certificate validity hypothesis. The proof follows actual source: quote envelope, exact paid call, branch, binary power, capped product, recursive row and smaller-prime induction, and root entry. See PROOF-MAP.md. Statement and original prediction frozen in STATEMENT.md; SCOPE-REFINEMENT.md distinguishes impossible raw choices (outside Value.ok) from malformed admitted certificates (inside theorem). Actual no-schedule behavior excludes scheduled interruptions, not inadequate physical memory or record transport.
+
+## Outcome of each requested step
+
+1. Frozen statement, formal input domain, proof topology and exact pair formula: STATEMENT.md, Size.lean, PROOF-MAP.md. 
+2. Size: kernel PASS. D = maximum of 3 and every natural width including zero and every tuple arity width; each repeated position counted, no validity test or DAG dedup. Potential leaf/internal/row counts and route exact. Width/child inequalities and additive row counts proved. Independent hand count for four starts kernel verified (ReaderSize.lean); user's page uses exactly the same fold.
+3. Generic operational rules: kernel PASS. Big.sound and entry_bound compose exact actual source reach and paid quote, not an independent unverified evaluator; Bounded wraps exact price with coordinatewise cap. StaticCounts/LocalCounts/LocalBound prove exact seven syntax-count envelopes, including read, call and entry fees. Actual numeric/leaf/internal/rows bounds kernel PASS; row induction on remaining length, prime induction on n, final root includes wrong kind and every malformed admitted shape. Whole581.whole is now kernel PASS (WHOLE-R2.log). Separate WholePrice581.whole_returns kernel PASS (WHOLEPRICE-R0.log) proves existence of intrinsic exact paid pair p with Returns and p≤bound x, so every grant uses the exact logical adequate/short behavior relative to p. A grant below the conservative bound may still suffice; no claim that it must cut. This is not a separate whole-trace prefix-equality theorem. Kernel logs and final proof map give each module separately.
+4. Cheap tightening: use each certificate node's own subtree max width, retain global D for check root. Same one-postorder traversal; no checking validity. Optional hand extension in measurement/REFINEMENT.md with frozen old panel digests, not the theorem substituted into the claimed bound. It saves 38/40 right and 40/40 wrong cases, right median W bound/paid 3.38→2.55, C 3.56→2.65; wrong W 9.48→7.16, C 10.10→7.40; malformed unchanged. Old global formula retained as primary. The revised tighter formula is not kernel-proved here. A deliberately very loose malformed case in fresh reader evidence reaches 357.55× W and 275.92× C, larger than the old 33× observations.
+5. Edition-four 06/07 exact formulas: kernel PASS arbitrary finite raw Value, no shape premise, both logical schedule none. Double581.whole and Seven581.whole; 06 natural pair W=15+add(q,q).W+compare(2q,n).W, C=bits(2q)+2. 07 natural pair base W=16+compare(m,n).W, C=2; equal add (1,0), greater add (2,0)+sub quote, less no tail and paid unmatched call failure. Malformed branches exact; 21/21 actual Lean model controls, eight exact grants, eight W−1 shortages, five C−1 shortages. Source identities 06 from bound constructor patch; 07 bound reconstructed semantic graph, not historical raw bytes. See small-author/REPORT-SMALL.md, FINAL-STATEMENTS.md, source and logs.
+6. User page USER-PAGE.md unchanged primary formula, one page of instructions/table and larger-D equations. Independent reader generated four starts without seeing implementation; kernel counts match. New actual results:
+   
+|input |hand D/route/L/I/R|grant W/C|paid W/C|
+|---|---|---|---|
+|11 nested prime|4/0/2/2/3|20409/1464|7293/490|
+|49 composite|6/1/0/0/0|758/46|473/32|
+|17 malformed row and ignored wide child|17/0/1/1/2|174127/10761|487/39|
+|wrong outer arity|17/2/0/0/0|390/40|30/3|
+
+All eight ordinary/linked-exact offers completed, exact paired grants and own result, zero caps. Measured Linux reference evaluator reuse after exact staged source match; no new full physical native/Windows claim. See measurement/READER-RUN.jsonl (only hashes, lengths, public outcome/price summary), READER.md.
+7. Six isolated fault counterexamples kernel PASS: dropping tuple-arity width, filtering malformed rows, omitting malformed descendants, dedup of repeated positions, removing positive entry fee, accepting work-only quote with deficient construction. Faults581.lean checks changed formula/count/quote obligations; these are counterexamples to changes, not six physical evaluator mutations or claims that every altered envelope underfunds every concrete input. For actual short-grant controls see small-author. No unbound mutation of installed evaluator.
+
+## Independent review
+
+The independent page-only reader computed four grants before run; all four counts and eight offers validated. Separate final header/formula reader PASS (READER-FINAL.md) on frozen Whole581 theorem header and admission condition; not an independent line-by-line proof audit or fresh external kernel run. Header unchanged; final proof-only edit separates two width rewrites after first elaboration error. Source proof authors are not reviewers. The proof modules were kernel checked against bound exact cache sources; early failed tactic logs (including placeholder sorryAx during failed elaboration) retained but never counted as proof. No named nonstandard axioms in successful audited modules.
+
+## Scope and omissions
+
+Only schedule none and admitted logical contents for 08, not hostile arbitrary raw Value ordinals, physical source admission, allocated machine resources, records, Windows, or installed compiler runs. No finite number of observations implies theorem; actual proof supplies logical guarantee. Optional subtree-width refinement is a hand proof and measurements, not primary kernel theorem. Six faults are finite proof/count controls, no native fault campaign. Reproduction in COMMANDS.md.

@@ -1,0 +1,18 @@
+# One cheap tightening: use each potential certificate subtree's own width
+
+**PROPOSED/hand-proved refinement, not yet mechanized end-to-end.** Preserve the exact old root-check formula and every local component in the old static count table. Give each potential certificate node its own D=max(3,binary width of the candidate n, all widths in that node's submitted certificate contents). For an internal node, charge its internal component and every row slot using that node's D. For each four-field row recurse to child candidate q and its fourth-field certificate, with child's own D; add child's own costs. A malformed child still contributes its leaf or internal count as before. Nonprime roots remain unchanged.
+
+Why safe: apply the exact old hand width/turn invariants separately at each potentially entered prime node. Its arguments consist only of n and that certificate; its own rows, accumulator, exponent, products, modulus and index all are bounded by its own D exactly as in 0577. A child returns truth, not a large arithmetic operand into the parent. Child's arguments q and fourth field are values within the parent. The original proof counted every possible structural invocation including skipped/invalid arms. Replacing every child subtree's repeated global component at parent width with the same verified local envelope at child width preserves each cost inequality; sum over the finite structure. No arithmetic validity or primality test added. Each component is coordinatewise nondecreasing with D: all primitive envelopes are sums/products/maxima of nonnegative nondecreasing functions; the expression k*compare+(productCompare.W−compare.W,0) is exactly (k−1)*compare+productCompare. Thus refined ≤ original. This is a hand extension of the old bound, not an independently checked new whole operational theorem.
+
+One postorder traversal accumulates widths and counts by width. No per-node rescanning of child contents: compute candidate subtree widths once; ignored/malformed contents scanned once for widths; cache component arithmetic once per distinct width. Same linear structural traversal order; more arithmetic if hand-computed at several distinct widths (honest caveat), single global-width arithmetic retained as user primary. No added certificate checking or numeric loops.
+
+Frozen before comparing old paid measurements (FREEZE.md and REFINED.sha256). Replayed exact 0577 public values by reconstructing the 120 fresh and two shelf inputs from the frozen generator, matching each SHA in the bound prior cost table. Every measured paid pair ≤ refined ≤ old. No new runs counted here.
+
+|08 cohort|Strict improvement|old median W ratio|new median W ratio (min, max)|old median C ratio|new median C ratio (min, max)|
+|---|---:|---:|---|---:|---|
+|40 right|38|3.38|2.55 (2.10,3.02)|3.56|2.65 (2.17,3.10)|
+|40 wrong exponent|40|9.48|7.16 (4.20,18.17)|10.10|7.40 (4.30,18.96)|
+|40 malformed|0|3.77|3.77 (1.72,33.09)|3.30|3.30 (1.83,34.45)|
+|2 shelf|0|9.98|9.98 (2.49,17.46)|9.29|9.29 (2.55,16.03)|
+
+Not a universal improvement for malformed early failures, and not a solution to the ignored huge descendant: new independent malformed example #3 D17 had old and refined 174127/10761 allowance but actual paid only487/39 (≈357.55× W, 275.92× C). It rejected at first malformed row before visiting a huge child. This suggests a next cheap, separate proof: if a structural failure is already known, count only the reached prefix and prove the later nodes are unreachable. That would change the hand procedure and require an explicit prefix theorem; not adopted or tuned to these four blind starts. Primary frozen bound remains unchanged. 

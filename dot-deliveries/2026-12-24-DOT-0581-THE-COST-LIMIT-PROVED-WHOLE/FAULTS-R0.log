@@ -1,0 +1,41 @@
+<scratch>/q0581/delivery/Faults581.lean:9:76: error: Tactic `decide` failed for proposition
+  D (Value.tuple (List.replicate 16 (Value.nat 0))) = 5 ∧ 5 ≠ 3
+because its `Decidable` instance
+  instDecidableAnd
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableAnd`, `instDecidableEqBool`, `instDecidableEqNat`, `Bool.decEq`, `Nat.decEq`, and `Nat.decLe`, reduction got stuck at the `Decidable` instance
+  match h : (D (Value.tuple (List.replicate 16 (Value.nat 0)))).beq 5 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+<scratch>/q0581/delivery/Faults581.lean:20:118: error: Tactic `decide` failed for proposition
+  ((certSize leaf).leaves + (certSize leaf).leaves = 2 ∧
+      (certSize leaf).internals = 0 ∧ 1 + (certSize leaf).rows + (1 + (certSize leaf).rows) = 2) ∧
+    ((certSize leaf).leaves + (certSize leaf).leaves = 1 →
+      (certSize leaf).internals = 0 → ¬1 + (certSize leaf).rows + (1 + (certSize leaf).rows) = 1)
+because its `Decidable` instance
+  instDecidableAnd
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableAnd`, `instDecidableEqNat`, and `Nat.decEq`, reduction got stuck at the `Decidable` instance
+  match h : ((certSize leaf).leaves + (certSize leaf).leaves).beq 2 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+<scratch>/q0581/delivery/Faults581.lean:20:90: warning: This simp argument is unused:
+  coneLeaf
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mkclaim, mkcert, mkrow, size, certSize, payloadSize, rowSize, rowsSize, cadd, coneInternal, coneRow,
+    czero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Cost581.fault_arity' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Cost581.fault_row_filter' depends on axioms: [propext, Quot.sound]
+'LoomE4.Cost581.fault_child_filter' depends on axioms: [propext, Quot.sound]
+'LoomE4.Cost581.fault_dedup' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Cost581.fault_entry' does not depend on any axioms
+'LoomE4.Cost581.fault_axis' depends on axioms: [propext]
+
+real	0m1.278s
+user	0m0.836s
+sys	0m0.446s

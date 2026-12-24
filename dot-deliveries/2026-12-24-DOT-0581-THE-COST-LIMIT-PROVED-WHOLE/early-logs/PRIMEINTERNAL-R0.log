@@ -1,0 +1,273 @@
+<scratch>/q0581/work/PrimeInternal-draft.lean:111:98: error: No goals to be solved
+<scratch>/q0581/work/PrimeInternal-draft.lean:111:52: error: unsolved goals
+d n : Nat
+hd : 3 ≤ d
+hn : bits n ≤ d
+row :
+  ∀ (g : Nat) (fs : List Value),
+    n > 2 →
+      1 < g →
+        g < n →
+          0 < fs.length → width (Value.tuple fs) ≤ d → Value.allOk Generated.program fs = true → RowStartBound d n g fs
+hn1 : 1 < n
+hn2 : 2 < n
+g : Nat
+hgw : width (Value.nat g) ≤ d
+hg1 : 1 < g
+hgn : g < n
+fs : List Value
+hfsw : width (Value.tuple fs) ≤ d
+hfsok : Value.ok Generated.program (Value.tuple fs) = true
+hv : width (Value.tuple [Value.nat g, Value.tuple fs]) ≤ d
+hok : Value.ok Generated.program (Value.tuple [Value.nat g, Value.tuple fs]) = true
+hlen : [Value.nat g, Value.tuple fs].length = 2
+hfslen : bits fs.length ≤ d
+hpos : 0 < fs.length
+this✝ : 1 ≤ bits n
+this : bits 1 = 1
+⊢ bits 1 ≤ d
+<scratch>/q0581/work/PrimeInternal-draft.lean:129:22: error: pow branch
+case pos.inr.inl.refl
+d n : Nat
+hd : 3 ≤ d
+hn : bits n ≤ d
+row :
+  ∀ (g : Nat) (fs : List Value),
+    n > 2 →
+      1 < g →
+        g < n →
+          0 < fs.length → width (Value.tuple fs) ≤ d → Value.allOk Generated.program fs = true → RowStartBound d n g fs
+hn1 : 1 < n
+hn2 : 2 < n
+g : Nat
+hgw : width (Value.nat g) ≤ d
+hg1 : 1 < g
+hgn : g < n
+fs : List Value
+hfsw : width (Value.tuple fs) ≤ d
+hfsok : Value.ok Generated.program (Value.tuple fs) = true
+hv : width (Value.tuple [Value.nat g, Value.tuple fs]) ≤ d
+hok : Value.ok Generated.program (Value.tuple [Value.nat g, Value.tuple fs]) = true
+hlen : [Value.nat g, Value.tuple fs].length = 2
+hfslen : bits fs.length ≤ d
+hpos : 0 < fs.length
+hwb :
+  Bounded Generated.program
+    [Value.nat n, Value.nat (n - 1), Value.nat g, Value.tuple fs, Value.nat 0, Value.nat 1, Value.nat 1,
+      Value.nat fs.length]
+    body_rows yesGuard581 (rowBudget d fs 0)
+hcall :
+  boundedOracle Generated.program
+      (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+        { definition := "prime", occurrence := "s18" } 1)
+      4
+      [Value.nat n, Value.nat (n - 1), Value.nat g, Value.tuple fs, Value.nat 0, Value.nat 1, Value.nat 1,
+        Value.nat fs.length] =
+    some yesGuard581
+⊢ Safe
+    (match yesGuard581 with
+    | Value.case c' j v =>
+      if c' = { name := "truth", count := 2 } then
+        if 0 = j then
+          if
+              (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                      { definition := "prime", occurrence := "s18" } 1).mask
+                  { definition := "prime", occurrence := "s116" } 0 =
+                true then
+            ce
+              (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                { definition := "prime", occurrence := "s18" } 1)
+              (boundedOracle Generated.program
+                (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                  { definition := "prime", occurrence := "s18" } 1))
+              [v, Value.nat (n - 1), Value.tuple [], Value.tuple [], Value.nat fs.length, Value.tuple [],
+                Value.tuple [], Value.tuple [], Value.tuple fs, Value.nat g, Value.tuple [], Value.tuple [],
+                Value.tuple [Value.nat g, Value.tuple fs], Value.tuple [], Value.tuple [], Value.nat n,
+                Value.case { name := "pcert", count := 2 } 1 (Value.tuple [Value.nat g, Value.tuple fs])]
+              (Expr.lit { definition := "prime", occurrence := "s126" }
+                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          else none
+        else
+          if 1 = j then
+            if
+                (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                        { definition := "prime", occurrence := "s18" } 1).mask
+                    { definition := "prime", occurrence := "s116" } 1 =
+                  true then
+              ce
+                (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                  { definition := "prime", occurrence := "s18" } 1)
+                (boundedOracle Generated.program
+                  (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                    { definition := "prime", occurrence := "s18" } 1))
+                [v, Value.nat (n - 1), Value.tuple [], Value.tuple [], Value.nat fs.length, Value.tuple [],
+                  Value.tuple [], Value.tuple [], Value.tuple fs, Value.nat g, Value.tuple [], Value.tuple [],
+                  Value.tuple [Value.nat g, Value.tuple fs], Value.tuple [], Value.tuple [], Value.nat n,
+                  Value.case { name := "pcert", count := 2 } 1 (Value.tuple [Value.nat g, Value.tuple fs])]
+                (Expr.caseOf { definition := "prime", occurrence := "s127" }
+                  (Expr.prim { definition := "prime", occurrence := "s128" } PrimOp.compare
+                    (Expr.call { definition := "prime", occurrence := "s129" } 2
+                      [Expr.loc { definition := "prime", occurrence := "s130" } 9,
+                        Expr.loc { definition := "prime", occurrence := "s131" } 1,
+                        Expr.loc { definition := "prime", occurrence := "s132" } 15])
+                    (Expr.lit { definition := "prime", occurrence := "s133" } (Value.nat 1)))
+                  { name := "order", count := 3 }
+                  [(0,
+                      Expr.lit { definition := "prime", occurrence := "s134" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                    (1,
+                      Expr.lit { definition := "prime", occurrence := "s135" }
+                        (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+                    (2,
+                      Expr.lit { definition := "prime", occurrence := "s136" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+                  none)
+            else none
+          else none
+      else some Value.none
+    | x => some Value.none)
+case pos.inr.inl.refl
+d n : Nat
+hd : 3 ≤ d
+hn : bits n ≤ d
+row :
+  ∀ (g : Nat) (fs : List Value),
+    n > 2 →
+      1 < g →
+        g < n →
+          0 < fs.length → width (Value.tuple fs) ≤ d → Value.allOk Generated.program fs = true → RowStartBound d n g fs
+hn1 : 1 < n
+hn2 : 2 < n
+g : Nat
+hgw : width (Value.nat g) ≤ d
+hg1 : 1 < g
+hgn : g < n
+fs : List Value
+hfsw : width (Value.tuple fs) ≤ d
+hfsok : Value.ok Generated.program (Value.tuple fs) = true
+hv : width (Value.tuple [Value.nat g, Value.tuple fs]) ≤ d
+hok : Value.ok Generated.program (Value.tuple [Value.nat g, Value.tuple fs]) = true
+hlen : [Value.nat g, Value.tuple fs].length = 2
+hfslen : bits fs.length ≤ d
+hpos : 0 < fs.length
+hwb :
+  Bounded Generated.program
+    [Value.nat n, Value.nat (n - 1), Value.nat g, Value.tuple fs, Value.nat 0, Value.nat 1, Value.nat 1,
+      Value.nat fs.length]
+    body_rows yesGuard581 (rowBudget d fs 0)
+hcall :
+  boundedOracle Generated.program
+      (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+        { definition := "prime", occurrence := "s18" } 1)
+      4
+      [Value.nat n, Value.nat (n - 1), Value.nat g, Value.tuple fs, Value.nat 0, Value.nat 1, Value.nat 1,
+        Value.nat fs.length] =
+    some yesGuard581
+⊢ Safe
+    (match yesGuard581 with
+    | Value.case c' j v =>
+      if c' = { name := "truth", count := 2 } then
+        if 0 = j then
+          if
+              (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                      { definition := "prime", occurrence := "s18" } 1).mask
+                  { definition := "prime", occurrence := "s116" } 0 =
+                true then
+            ce
+              (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                { definition := "prime", occurrence := "s18" } 1)
+              (boundedOracle Generated.program
+                (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                  { definition := "prime", occurrence := "s18" } 1))
+              [v, Value.nat (n - 1), Value.tuple [], Value.tuple [], Value.nat fs.length, Value.tuple [],
+                Value.tuple [], Value.tuple [], Value.tuple fs, Value.nat g, Value.tuple [], Value.tuple [],
+                Value.tuple [Value.nat g, Value.tuple fs], Value.tuple [], Value.tuple [], Value.nat n,
+                Value.case { name := "pcert", count := 2 } 1 (Value.tuple [Value.nat g, Value.tuple fs])]
+              (Expr.lit { definition := "prime", occurrence := "s126" }
+                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          else none
+        else
+          if 1 = j then
+            if
+                (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                        { definition := "prime", occurrence := "s18" } 1).mask
+                    { definition := "prime", occurrence := "s116" } 1 =
+                  true then
+              ce
+                (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                  { definition := "prime", occurrence := "s18" } 1)
+                (boundedOracle Generated.program
+                  (localLimits d (primeCalls d (Value.tuple [Value.nat g, Value.tuple fs]))
+                    { definition := "prime", occurrence := "s18" } 1))
+                [v, Value.nat (n - 1), Value.tuple [], Value.tuple [], Value.nat fs.length, Value.tuple [],
+                  Value.tuple [], Value.tuple [], Value.tuple fs, Value.nat g, Value.tuple [], Value.tuple [],
+                  Value.tuple [Value.nat g, Value.tuple fs], Value.tuple [], Value.tuple [], Value.nat n,
+                  Value.case { name := "pcert", count := 2 } 1 (Value.tuple [Value.nat g, Value.tuple fs])]
+                (Expr.caseOf { definition := "prime", occurrence := "s127" }
+                  (Expr.prim { definition := "prime", occurrence := "s128" } PrimOp.compare
+                    (Expr.call { definition := "prime", occurrence := "s129" } 2
+                      [Expr.loc { definition := "prime", occurrence := "s130" } 9,
+                        Expr.loc { definition := "prime", occurrence := "s131" } 1,
+                        Expr.loc { definition := "prime", occurrence := "s132" } 15])
+                    (Expr.lit { definition := "prime", occurrence := "s133" } (Value.nat 1)))
+                  { name := "order", count := 3 }
+                  [(0,
+                      Expr.lit { definition := "prime", occurrence := "s134" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                    (1,
+                      Expr.lit { definition := "prime", occurrence := "s135" }
+                        (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+                    (2,
+                      Expr.lit { definition := "prime", occurrence := "s136" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+                  none)
+            else none
+          else none
+      else some Value.none
+    | x => some Value.none)
+<scratch>/q0581/work/PrimeInternal-draft.lean:95:65: warning: This simp argument is unused:
+  List.getElem?_cons_succ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ce_loc, ce_lit, List.getElem?_cons_zero, Option.bind_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0581/work/PrimeInternal-draft.lean:126:57: warning: This simp argument is unused:
+  ite_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, onCase, Nat.reduceEqDiff, ite_false, ceArms,
+    show (localLimits d (primeCalls d (.tuple [.nat g, .tuple fs])) ⟨"prime", "s18"⟩ 1).mask ⟨"prime", "s123"⟩ 1 = true
+        by rfl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0581/work/PrimeInternal-draft.lean:126:66: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, onCase, ite_true, ite_false, ceArms,
+    show (localLimits d (primeCalls d (.tuple [.nat g, .tuple fs])) ⟨"prime", "s18"⟩ 1).mask ⟨"prime", "s123"⟩ 1 = true
+        by rfl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0581/work/PrimeInternal-draft.lean:126:83: warning: This simp argument is unused:
+  ite_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, onCase, ite_true, Nat.reduceEqDiff, ceArms,
+    show (localLimits d (primeCalls d (.tuple [.nat g, .tuple fs])) ⟨"prime", "s18"⟩ 1).mask ⟨"prime", "s123"⟩ 1 = true
+        by rfl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0581/work/PrimeInternal-draft.lean:127:24: warning: This simp argument is unused:
+  show (localLimits d (primeCalls d (.tuple [.nat g, .tuple fs])) ⟨"prime", "s18"⟩ 1).mask ⟨"prime", "s123"⟩ 1 = true by
+        rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, onCase, ite_true, Nat.reduceEqDiff, ite_false, ceArms]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m8.708s
+user	0m6.951s
+sys	0m1.595s

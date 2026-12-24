@@ -1,0 +1,111 @@
+q0581/small-author/Seven581.lean:90:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0581/small-author/Seven581.lean:98:25: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0581/small-author/Seven581.lean:99:28: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat n, Value.nat m, x] (Expr.call (at_ "ask") 1 callArgs) (Value.nat (m - n))
+    (argsPrice (Value.nat m) (Value.nat n) + { W := 1, C := 0 } +
+      ({ W := 1, C := 0 } + { W := 1, C := 0 } + { W := (subQuote m n).work, C := (subQuote m n).cons }))
+but is expected to have type
+  Computes program [Value.nat n, Value.nat m, x] (Expr.call (at_ "ask") 1 callArgs) (Value.nat (m - n))
+    (argsPrice (Value.nat m) (Value.nat n) + { W := 1, C := 0 } +
+      ({ W := 2, C := 0 } + { W := (subQuote m n).work, C := (subQuote m n).cons }))
+q0581/small-author/Seven581.lean:103:25: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+q0581/small-author/Seven581.lean:104:29: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.nat n, Value.nat m, x] (Expr.call (at_ "ask") 1 callArgs) 1 (argVals (Value.nat m) (Value.nat n))
+    (argsPrice (Value.nat m) (Value.nat n) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.nat n, Value.nat m, x] (Expr.call (at_ "ask") 1 callArgs) 1 (argVals (Value.nat m) (Value.nat n))
+    (argsPrice (Value.nat m) (Value.nat n) + { W := 1, C := 0 } + { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:108:25: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.tuple fields✝, Value.nat n✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.nat n✝) (Value.tuple fields✝)) (argsPrice (Value.nat n✝) (Value.tuple fields✝) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.tuple fields✝, Value.nat n✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.nat n✝) (Value.tuple fields✝))
+    (argsPrice (Value.nat n✝) (Value.tuple fields✝) + { W := 1, C := 0 } + { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:108:25: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.case choice✝ number✝ payload✝, Value.nat n✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.nat n✝) (Value.case choice✝ number✝ payload✝))
+    (argsPrice (Value.nat n✝) (Value.case choice✝ number✝ payload✝) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.case choice✝ number✝ payload✝, Value.nat n✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.nat n✝) (Value.case choice✝ number✝ payload✝))
+    (argsPrice (Value.nat n✝) (Value.case choice✝ number✝ payload✝) + { W := 1, C := 0 } + { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:108:25: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.nat n✝, Value.tuple fields✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.tuple fields✝) (Value.nat n✝)) (argsPrice (Value.tuple fields✝) (Value.nat n✝) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.nat n✝, Value.tuple fields✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.tuple fields✝) (Value.nat n✝))
+    (argsPrice (Value.tuple fields✝) (Value.nat n✝) + { W := 1, C := 0 } + { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:108:25: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.tuple fields✝, Value.tuple fields✝¹, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.tuple fields✝¹) (Value.tuple fields✝))
+    (argsPrice (Value.tuple fields✝¹) (Value.tuple fields✝) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.tuple fields✝, Value.tuple fields✝¹, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.tuple fields✝¹) (Value.tuple fields✝))
+    (argsPrice (Value.tuple fields✝¹) (Value.tuple fields✝) + { W := 1, C := 0 } + { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:108:25: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.case choice✝ number✝ payload✝, Value.tuple fields✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.tuple fields✝) (Value.case choice✝ number✝ payload✝))
+    (argsPrice (Value.tuple fields✝) (Value.case choice✝ number✝ payload✝) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.case choice✝ number✝ payload✝, Value.tuple fields✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.tuple fields✝) (Value.case choice✝ number✝ payload✝))
+    (argsPrice (Value.tuple fields✝) (Value.case choice✝ number✝ payload✝) + { W := 1, C := 0 } + { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:108:25: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.nat n✝, Value.case choice✝ number✝ payload✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.case choice✝ number✝ payload✝) (Value.nat n✝))
+    (argsPrice (Value.case choice✝ number✝ payload✝) (Value.nat n✝) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.nat n✝, Value.case choice✝ number✝ payload✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.case choice✝ number✝ payload✝) (Value.nat n✝))
+    (argsPrice (Value.case choice✝ number✝ payload✝) (Value.nat n✝) + { W := 1, C := 0 } + { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:108:25: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.tuple fields✝, Value.case choice✝ number✝ payload✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.case choice✝ number✝ payload✝) (Value.tuple fields✝))
+    (argsPrice (Value.case choice✝ number✝ payload✝) (Value.tuple fields✝) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.tuple fields✝, Value.case choice✝ number✝ payload✝, x] (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.case choice✝ number✝ payload✝) (Value.tuple fields✝))
+    (argsPrice (Value.case choice✝ number✝ payload✝) (Value.tuple fields✝) + { W := 1, C := 0 } + { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:108:25: error: Type mismatch: After simplification, term
+  h
+ has type
+  Fails program [Value.case choice✝ number✝ payload✝, Value.case choice✝¹ number✝¹ payload✝¹, x]
+    (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.case choice✝¹ number✝¹ payload✝¹) (Value.case choice✝ number✝ payload✝))
+    (argsPrice (Value.case choice✝¹ number✝¹ payload✝¹) (Value.case choice✝ number✝ payload✝) + { W := 1, C := 0 })
+but is expected to have type
+  Fails program [Value.case choice✝ number✝ payload✝, Value.case choice✝¹ number✝¹ payload✝¹, x]
+    (Expr.call (at_ "ask") 1 callArgs) 1
+    (argVals (Value.case choice✝¹ number✝¹ payload✝¹) (Value.case choice✝ number✝ payload✝))
+    (argsPrice (Value.case choice✝¹ number✝¹ payload✝¹) (Value.case choice✝ number✝ payload✝) + { W := 1, C := 0 } +
+      { W := 0, C := 0 })
+q0581/small-author/Seven581.lean:126:124: error: No goals to be solved
+'LoomE4.Seven581.argsComputed' depends on axioms: [propext, Quot.sound]
+'LoomE4.Seven581.callExact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Seven581.whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Seven581.naturalWhole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.115s
+user	0m1.744s
+sys	0m0.427s

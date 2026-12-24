@@ -1,0 +1,9 @@
+Status: SEALED for whole sufficient-allowance theorem under exact admitted logical E4 scope (all component and final joins kernel PASS; no branch writes by author).
+
+Author evidence, not adopted or installed. Read REPORT.md verdict/scope first, then STATEMENT.md and PROOF-MAP.md, primary USER-PAGE.md for use, and COMMANDS.md for reproducing the named modules. Independent reader reports READER.md and READER-FINAL.md. Preserve all earlier failed elaboration diagnostics; they are not theorem passes. Pair grant sufficient only for exact edition-four source-bound logical model with syntactic admitted content and schedule none. Physical host/record limits and the optional tighter formula's full mechanised proof remain outside the result.
+
+Subagents (private): Walk523 operational cost rules, arithmetic and exact quote envelopes, high reasoning; Library525 size, reader measurement, independent totality and rows bound, max reasoning; Walk523reader exact 06/07 price proofs, high reasoning; separate independent page reader and statement/header reader (high reasoning, no part in author proof), reports included. Lead high reasoning. Earlier sources and manifests re-bound, no repository writes. One shared heavy lock, bounded tools.
+
+Lessons: Prove exact paid local body first; then branch envelopes and strictly decreasing source loop measures can compose without any trust in an external evaluator or sampled prices. Well-formed choice admission should be separate from validity of submitted certificate, and conservative paid allowance is not intrinsic exact cost.
+
+New ideas: A subtree-width refinement improves allowance quality without adding validity checks or traversal; mechanise it using the already-proved d-parameterized local envelopes rather than fitting fee coefficients. Use the generic Bounded rules on shortest-walk, Pell and polynomial checkers next, separate from native speed/record work.

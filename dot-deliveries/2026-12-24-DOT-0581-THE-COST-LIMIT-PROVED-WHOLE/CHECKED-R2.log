@@ -1,0 +1,234 @@
+<scratch>/q0581/delivery/Checked.lean:18:10: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<scratch>/q0581/delivery/Checked.lean:86:33: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e = some v
+but is expected to have type
+  env[i]? = some v
+in the application
+  Bounded.loc h
+<scratch>/q0581/delivery/Checked.lean:88:4: error: Dependent elimination failed: Failed to solve equation
+  some v = ce L O env e
+<scratch>/q0581/delivery/Checked.lean:91:49: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e = some v
+but is expected to have type
+  Option.bind ?m.103 ?m.104 = some ?m.101
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:94:50: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e = some v
+but is expected to have type
+  Option.bind ?m.149 ?m.150 = some ?m.147
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:98:50: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e = some v
+but is expected to have type
+  Option.bind ?m.227 ?m.228 = some ?m.225
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:99:15: error: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  ?m.260 vs = ?m.225
+
+case tup
+P : Program
+L : Limits
+O : Orac
+ok : CallsSound P L O
+env : List Value
+e : Expr
+v : Value
+h : ce L O env e = some v
+s : Site
+es : List Expr
+he : e = Expr.tup s es
+vs : ?m.226
+ha : ?m.227 = some vs
+hb : checkedQuote (?m.257 vs) (?m.258 vs) (?m.259 vs) (?m.260 vs) = some ?m.225
+hq : Quote.price (?m.259 vs) ≤ Limits.quote (?m.257 vs) (?m.258 vs)
+right✝ : ?m.260 vs = ?m.225
+⊢ Bounded P env (Expr.tup s es) v (static L (Expr.tup s es))
+<scratch>/q0581/delivery/Checked.lean:103:49: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e✝ = some v
+but is expected to have type
+  Option.bind ?m.286 ?m.287 = some ?m.284
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:104:15: error: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  ?m.319 w = ?m.284
+
+case cas
+P : Program
+L : Limits
+O : Orac
+ok : CallsSound P L O
+env : List Value
+e✝ : Expr
+v : Value
+h : ce L O env e✝ = some v
+s : Site
+c : Choice
+j : Nat
+e : Expr
+he : e✝ = Expr.cas s c j e
+w : ?m.285
+ha : ?m.286 = some w
+hb : checkedQuote (?m.316 w) (?m.317 w) (?m.318 w) (?m.319 w) = some ?m.284
+hq : Quote.price (?m.318 w) ≤ Limits.quote (?m.316 w) (?m.317 w)
+right✝ : ?m.319 w = ?m.284
+⊢ Bounded P env (Expr.cas s c j e) v (static L (Expr.cas s c j e))
+<scratch>/q0581/delivery/Checked.lean:108:49: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e = some v
+but is expected to have type
+  Option.bind ?m.345 ?m.346 = some ?m.343
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:110:15: error: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  ?m.411 w u = ?m.343
+
+case prim
+P : Program
+L : Limits
+O : Orac
+ok : CallsSound P L O
+env : List Value
+e : Expr
+v : Value
+h : ce L O env e = some v
+s : Site
+op : PrimOp
+l r : Expr
+he : e = Expr.prim s op l r
+w : ?m.344
+ha : ?m.345 = some w
+hb : (Option.bind (?m.379 w) fun u => checkedQuote (?m.408 w u) (?m.409 w u) (?m.410 w u) (?m.411 w u)) = some ?m.343
+u : ?m.377 w
+hc : ?m.379 w = some u
+hd : checkedQuote (?m.408 w u) (?m.409 w u) (?m.410 w u) (?m.411 w u) = some ?m.343
+hq : Quote.price (?m.410 w u) ≤ Limits.quote (?m.408 w u) (?m.409 w u)
+right✝ : ?m.411 w u = ?m.343
+⊢ Bounded P env (Expr.prim s op l r) v (static L (Expr.prim s op l r))
+<scratch>/q0581/delivery/Checked.lean:114:49: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e✝ = some v
+but is expected to have type
+  Option.bind ?m.437 ?m.438 = some ?m.435
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:115:15: error: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  ?m.470 w = ?m.435
+
+case len
+P : Program
+L : Limits
+O : Orac
+ok : CallsSound P L O
+env : List Value
+e✝ : Expr
+v : Value
+h : ce L O env e✝ = some v
+s : Site
+e : Expr
+he : e✝ = Expr.len s e
+w : ?m.436
+ha : ?m.437 = some w
+hb : checkedQuote (?m.467 w) (?m.468 w) (?m.469 w) (?m.470 w) = some ?m.435
+hq : Quote.price (?m.469 w) ≤ Limits.quote (?m.467 w) (?m.468 w)
+right✝ : ?m.470 w = ?m.435
+⊢ Bounded P env (Expr.len s e) v (static L (Expr.len s e))
+<scratch>/q0581/delivery/Checked.lean:119:49: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e✝ = some v
+but is expected to have type
+  Option.bind ?m.496 ?m.497 = some ?m.494
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:121:15: error: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  ?m.562 w u = ?m.494
+
+case get
+P : Program
+L : Limits
+O : Orac
+ok : CallsSound P L O
+env : List Value
+e✝ : Expr
+v : Value
+h : ce L O env e✝ = some v
+s : Site
+e i : Expr
+he : e✝ = Expr.get s e i
+w : ?m.495
+ha : ?m.496 = some w
+hb : (Option.bind (?m.530 w) fun u => checkedQuote (?m.559 w u) (?m.560 w u) (?m.561 w u) (?m.562 w u)) = some ?m.494
+u : ?m.528 w
+hc : ?m.530 w = some u
+hd : checkedQuote (?m.559 w u) (?m.560 w u) (?m.561 w u) (?m.562 w u) = some ?m.494
+hq : Quote.price (?m.561 w u) ≤ Limits.quote (?m.559 w u) (?m.560 w u)
+right✝ : ?m.562 w u = ?m.494
+⊢ Bounded P env (Expr.get s e i) v (static L (Expr.get s e i))
+<scratch>/q0581/delivery/Checked.lean:125:49: error: Application type mismatch: The argument
+  h
+has type
+  ce L O env e✝ = some v
+but is expected to have type
+  Option.bind ?m.588 ?m.589 = some ?m.586
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:129:6: error: Dependent elimination failed: Failed to solve equation
+  some ?m.586 = ?m.589 (Value.nat n)
+<scratch>/q0581/delivery/Checked.lean:132:6: error: Dependent elimination failed: Failed to solve equation
+  some ?m.586 = ?m.589 (Value.tuple ts)
+<scratch>/q0581/delivery/Checked.lean:137:8: error: `simp` made no progress
+<scratch>/q0581/delivery/Checked.lean:151:8: error: `simp` made no progress
+<scratch>/q0581/delivery/Checked.lean:161:11: error: Dependent elimination failed: Failed to solve equation
+  some vs = ceList L O env es
+<scratch>/q0581/delivery/Checked.lean:163:49: error: Application type mismatch: The argument
+  h
+has type
+  ceList L O env es✝ = some vs
+but is expected to have type
+  Option.bind ?m.760 ?m.761 = some ?m.758
+in the application
+  Option.bind_eq_some_iff.mp h
+<scratch>/q0581/delivery/Checked.lean:166:4: error: Type mismatch
+  BoundedList.cons (ce_sound P L O ok env e x ha) (ceList_sound P L O ok env es xs hc)
+has type
+  BoundedList P env (e :: es) (x :: xs) (static L e + staticList L es)
+but is expected to have type
+  BoundedList P env (e :: es) vs (staticList L (e :: es))
+<scratch>/q0581/delivery/Checked.lean:176:27: error: Application type mismatch: The argument
+  h
+has type
+  ceArms L O env s payload j other arms = some v
+but is expected to have type
+  other = some v
+in the application
+  ⟨rfl, h⟩
+<scratch>/q0581/delivery/Checked.lean:180:6: error: `simp` made no progress
+<scratch>/q0581/delivery/Checked.lean:190:6: error: `simp` made no progress
+<scratch>/q0581/delivery/Checked.lean:155:0: warning: unused termination hints, function is not recursive
+<scratch>/q0581/delivery/Checked.lean:167:0: warning: unused termination hints, function is not recursive
+<scratch>/q0581/delivery/Checked.lean:199:0: warning: unused termination hints, function is not recursive
+'LoomE4.Cost581.ce_sound' depends on axioms: [propext, sorryAx]
+
+real	0m1.440s
+user	0m1.089s
+sys	0m0.356s

@@ -1,0 +1,85 @@
+q0581/operational-author/SizeTariffs581.lean:18:46: error: Tactic `decide` failed for proposition
+  width Value.none = 1
+because its `Decidable` instance
+  instDecidableEqNat (width Value.none) 1
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqNat` and `Nat.decEq`, reduction got stuck at the `Decidable` instance
+  match h : (width Value.none).beq 1 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+q0581/operational-author/SizeTariffs581.lean:27:64: error: Tactic `decide` failed for proposition
+  width Value.empty = 1
+because its `Decidable` instance
+  instDecidableEqNat (width Value.empty) 1
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqNat` and `Nat.decEq`, reduction got stuck at the `Decidable` instance
+  match h : (width Value.empty).beq 1 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+q0581/operational-author/SizeTariffs581.lean:27:92: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 3
+  c - d ≤ -1
+where
+ c := ↑D
+ d := ↑(width Value.empty)
+q0581/operational-author/SizeTariffs581.lean:56:58: error: unsolved goals
+case h
+d : Nat
+⊢ 5 +
+      (3 +
+        (4 +
+          (4 * d +
+            (4 * bits (2 * (2 + 2 * d)) +
+              d *
+                (2 *
+                    (d +
+                      (2 +
+                        (4 +
+                          (8 * bits (2 * (2 + 2 * d)) +
+                            (d * d + (10 * d + (8 * bits (2 * (2 + 3 * d)) + (13 + (d * d + 14 * d))))))))) +
+                  (d +
+                    (4 +
+                      (4 * bits (2 * (d + 3)) +
+                        (2 +
+                          (3 * d +
+                            (4 * bits (2 * (d + 2)) + (3 * (4 + (4 * d + 4 * bits (2 * (2 + 2 * d)))) + 20)))))))))))) =
+    3 +
+      (4 +
+        (4 * d +
+          (4 * bits (2 * (2 + 2 * d)) +
+            (5 +
+              d *
+                (2 *
+                    (d +
+                      (2 +
+                        (4 +
+                          (8 * bits (2 * (2 + 2 * d)) +
+                            (d * d + (10 * d + (8 * bits (2 * (2 + 3 * d)) + (13 + (d * d + 14 * d))))))))) +
+                  (2 +
+                    (3 * d +
+                      (4 * bits (2 * (d + 2)) +
+                        (d +
+                          (4 +
+                            (4 * bits (2 * (d + 3)) + (3 * (4 + (4 * d + 4 * bits (2 * (2 + 2 * d)))) + 20))))))))))))
+
+case h'
+d : Nat
+⊢ d * (2 * (2 * d + (2 * d + 4)) + (1 + (d + 6))) = d * (2 * (2 * d + (2 * d + 4)) + (d + 7))
+q0581/operational-author/SizeTariffs581.lean:68:31: warning: This simp argument is unused:
+  Pair.add_W
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Tcmp, Tcmp2, Tsub, Tmul] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Cost581.Numeric.cmp_width_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Cost581.Numeric.length_width_quote' depends on axioms: [propext, Quot.sound]
+'LoomE4.Cost581.Numeric.get_width_quote' depends on axioms: [propext, Quot.sound]
+
+real	0m12.843s
+user	0m12.523s
+sys	0m0.303s

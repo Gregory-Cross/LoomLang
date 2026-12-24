@@ -1,0 +1,51 @@
+q0581/small-author/SmallPrice.lean:35:14: warning: This simp argument is unused:
+  List.getElem?_eq_getElem
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, Quote.price, Quote.known]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/small-author/SmallPrice.lean:37:14: warning: This simp argument is unused:
+  List.getElem?_eq_none hh
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, Quote.price, Quote.known]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/small-author/SmallPrice.lean:60:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  4*a + 4*b - c ≥ -3
+where
+ a := ↑(pw (bits m) (bits n))
+ b := if ↑(bits m) ≤ ↑(bits n) then ↑(bits n) else ↑(bits m)
+ c := ↑{ row := Row.compareSameWidth,
+      work := bits m + bits n + 3 + 4 * pw (bits m) (bits n) + 1 + 2 * max (bits m) (bits n), cons := 2, lo := 2,
+      hi := 2 }.work
+q0581/small-author/SmallPrice.lean:60:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≤ -1
+  a + b + 4*c - d ≥ -3
+where
+ a := ↑(bits m)
+ b := ↑(bits n)
+ c := ↑(pw (bits m) (bits n))
+ d := ↑{ row := Row.compareDifferentWidth, work := bits m + bits n + 3 + 4 * pw (bits m) (bits n) + 1, cons := 2,
+      lo := 2, hi := 2 }.work
+q0581/small-author/SmallPrice.lean:69:2: error: No goals to be solved
+'LoomE4.SmallPrice.getRead' depends on axioms: [propext, Quot.sound]
+'LoomE4.SmallPrice.getCostFormula' depends on axioms: [propext, Quot.sound]
+'LoomE4.SmallPrice.addCost' depends on axioms: [propext, Quot.sound]
+'LoomE4.SmallPrice.subCost' depends on axioms: [propext, Quot.sound]
+'LoomE4.SmallPrice.cmpCost' depends on axioms: [propext, sorryAx]
+'LoomE4.SmallPrice.wrongCosts' depends on axioms: [propext, Quot.sound]
+
+real	0m1.271s
+user	0m0.996s
+sys	0m0.274s

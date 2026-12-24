@@ -1,0 +1,192 @@
+q0581/measurement/totality/Total581.lean:6:0: error: Unknown option `pp.width`
+q0581/measurement/totality/Total581.lean:18:37: warning: This simp argument is unused:
+  ha
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [test, hb, safe_none]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:18:40: warning: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [test, ha, safe_none]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:22:72: error: unsolved goals
+case nat.nat
+a b c : Option Value
+ha : Safe a
+hb : Safe b
+hc : Safe c
+n✝¹ n✝ : Nat
+⊢ Safe (if n✝¹ < n✝ then a else if n✝¹ = n✝ then b else c)
+q0581/measurement/totality/Total581.lean:23:36: warning: This simp argument is unused:
+  ha
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cmp, hb, hc, safe_none]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:23:39: warning: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cmp, ha, hc, safe_none]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:23:42: warning: This simp argument is unused:
+  hc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cmp, ha, hb, safe_none]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:27:101: error: unsolved goals
+case inr.inr
+o a b : Option Value
+ha : Safe a
+hb : Safe b
+h : o = some Value.none
+⊢ Safe (some (Value.case { name := "option", count := 2 } 0 Value.empty))
+q0581/measurement/totality/Total581.lean:28:82: warning: This simp argument is unused:
+  safe_none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [no, yes, onCase, Value.none, option, ha, hb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:48:0: warning: unused `termination_by`, function is not recursive
+case pos
+n lim g : Nat
+fs : List Value
+i prev acc : Nat
+hn : 1 < n
+hg : g < n
+ha : acc ≤ lim
+hf : Value.allOk program fs = true
+child : ∀ (q : Nat) (c : Value), q < n → Value.ok program c = true → Safe (program.value 5 [Value.nat q, c])
+hi : i < fs.length
+hw : (getEvent (Value.tuple fs) (Value.nat i)).snd = fs[i]
+⊢ Safe
+    (test 0 1 0 (lengthEvent fs[i]).snd (Value.nat 4)
+      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+      (test 0 1 1 (getEvent fs[i] (Value.nat 0)).snd (Value.nat 0)
+        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+        (test 0 1 1 (getEvent fs[i] (Value.nat 1)).snd (Value.nat 0)
+          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          (test 0 1 1 (getEvent fs[i] (Value.nat 2)).snd (Value.nat 0)
+            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+            (test 0 0 1 (getEvent fs[i] (Value.nat 0)).snd (Value.nat prev)
+              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+              (test 1 0 0 (getEvent fs[i] (Value.nat 0)).snd (Value.nat n)
+                (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                (test 0 0 1 (getEvent fs[i] (Value.nat 1)).snd (Value.nat 0)
+                  (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                  (test 1 1 0 (getEvent fs[i] (Value.nat 1)).snd (Value.nat lim)
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (test 0 0 1 (getEvent fs[i] (Value.nat 2)).snd (Value.nat 0)
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (test 1 1 0 (getEvent fs[i] (Value.nat 2)).snd (Value.nat lim)
+                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                        ((program.value 0 [(getEvent fs[i] (Value.nat 0)).snd, (getEvent fs[i] (Value.nat 2)).snd]).bind
+                          fun x =>
+                          test 0 1 0 x (Value.nat lim)
+                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                            ((program.value 5
+                                  [(getEvent fs[i] (Value.nat 0)).snd, (getEvent fs[i] (Value.nat 3)).snd]).bind
+                              fun w =>
+                              onCase { name := "truth", count := 2 } w fun v j =>
+                                if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                                else
+                                  if 1 = j then
+                                    (program.value 2
+                                          [Value.nat g, (getEvent fs[i] (Value.nat 2)).snd, Value.nat n]).bind
+                                      fun x =>
+                                      test 1 0 1 x (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        ((program.value 3
+                                              [Value.nat lim, Value.nat acc, (getEvent fs[i] (Value.nat 0)).snd,
+                                                (getEvent fs[i] (Value.nat 1)).snd]).bind
+                                          fun v =>
+                                          test 0 0 1 v (Value.nat 0)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (program.value 4
+                                              [Value.nat n, Value.nat lim, Value.nat g, Value.tuple fs,
+                                                Value.nat (i + 1), (getEvent fs[i] (Value.nat 0)).snd, v,
+                                                Value.nat fs.length]))
+                                  else none))))))))))))
+case neg
+n lim g : Nat
+fs : List Value
+i prev acc : Nat
+hn : 1 < n
+hg : g < n
+ha : acc ≤ lim
+hf : Value.allOk program fs = true
+child : ∀ (q : Nat) (c : Value), q < n → Value.ok program c = true → Safe (program.value 5 [Value.nat q, c])
+hi : ¬i < fs.length
+⊢ Safe
+    (if i = fs.length then
+      if acc < lim then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      else
+        if acc = lim then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+        else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+q0581/measurement/totality/Total581.lean:30:8: warning: declaration uses `sorry`
+q0581/measurement/totality/Total581.lean:38:13: warning: This simp argument is unused:
+  test_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cmp_nat, tag_lt, tag_eq, tag_gt, tag_le, tag_ne, tag_ge, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:38:30: warning: This simp argument is unused:
+  tag_lt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [test_nat, cmp_nat, tag_eq, tag_gt, tag_le, tag_ne, tag_ge, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:38:37: warning: This simp argument is unused:
+  tag_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [test_nat, cmp_nat, tag_lt, tag_gt, tag_le, tag_ne, tag_ge, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:38:44: warning: This simp argument is unused:
+  tag_gt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [test_nat, cmp_nat, tag_lt, tag_eq, tag_le, tag_ne, tag_ge, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:38:51: warning: This simp argument is unused:
+  tag_le
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [test_nat, cmp_nat, tag_lt, tag_eq, tag_gt, tag_ne, tag_ge, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:38:58: warning: This simp argument is unused:
+  tag_ne
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [test_nat, cmp_nat, tag_lt, tag_eq, tag_gt, tag_le, tag_ge, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:38:65: warning: This simp argument is unused:
+  tag_ge
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [test_nat, cmp_nat, tag_lt, tag_eq, tag_gt, tag_le, tag_ne, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/measurement/totality/Total581.lean:38:80: warning: This simp argument is unused:
+  sub_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [test_nat, cmp_nat, tag_lt, tag_eq, tag_gt, tag_le, tag_ne, tag_ge, add_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

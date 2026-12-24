@@ -1,0 +1,36 @@
+q0581/operational-author/Pow581.lean:68:446: error: Application type mismatch: The argument
+  hRec
+has type
+  Bounded prog [Value.nat g, Value.nat e, Value.nat n, Value.nat 1] Generated.body_powbin (Value.nat (1 * g ^ e % n))
+    (powBudget D D)
+but is expected to have type
+  Bounded prog [Value.nat g, Value.nat e, Value.nat n, Value.nat 1] Generated.body_powbin (Value.nat (g ^ e % n)) ?m.75
+in the application
+  Bounded.call
+    (BoundedList.cons (Bounded.loc rfl)
+      (BoundedList.cons (Bounded.loc rfl)
+        (BoundedList.cons (Bounded.loc rfl) (BoundedList.cons Bounded.lit BoundedList.nil))))
+    rfl rfl hRec
+q0581/operational-author/Pow581.lean:64:83: error: unsolved goals
+D g e n : Nat
+hD : 3 ≤ D
+hn : 1 < n
+hg : g < n
+hnW : bits n ≤ D
+heW : bits e ≤ D
+he : e < 2 ^ D
+hRec :
+  Bounded prog [Value.nat g, Value.nat e, Value.nat n, Value.nat 1] Generated.body_powbin (Value.nat (1 * g ^ e % n))
+    (powBudget D D)
+⊢ Bounded prog [Value.nat g, Value.nat e, Value.nat n]
+    (Expr.call { definition := "pow", occurrence := "n0" } 8
+      [Expr.loc { definition := "pow", occurrence := "n1" } 0, Expr.loc { definition := "pow", occurrence := "n2" } 1,
+        Expr.loc { definition := "pow", occurrence := "n3" } 2,
+        Expr.lit { definition := "pow", occurrence := "n4" } (Value.nat 1)])
+    (Value.nat (g ^ e % n)) (P D)
+'LoomE4.Cost581.Numeric.powbin_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Cost581.Numeric.pow_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m3.541s
+user	0m3.076s
+sys	0m0.463s

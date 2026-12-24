@@ -1,0 +1,313 @@
+q0581/small-author/Double581.lean:41:68: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  d - e ≥ 1
+  c ≥ 0
+where
+ c := ↑(pcost PrimOp.add b b).W
+ d := ↑(pcost PrimOp.compare (addVal b) a).W
+ e := ↑(primEvent PrimOp.compare (addVal b) a).fst.price.W
+q0581/small-author/Double581.lean:41:68: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  d - e ≥ 1
+  c ≥ 0
+where
+ c := ↑(pcost PrimOp.add b b).C
+ d := ↑(pcost PrimOp.compare (addVal b) a).C
+ e := ↑(primEvent PrimOp.compare (addVal b) a).fst.price.C
+q0581/small-author/Double581.lean:55:6: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat q, Value.nat n, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    no
+    ({ W := 3, C := 0 } + pcost PrimOp.add (Value.nat q) (Value.nat q) +
+        pcost PrimOp.compare (Value.nat (q + q)) (Value.nat n) +
+      literalQuote.price)
+but is expected to have type
+  Computes program [Value.nat q, Value.nat n, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    no
+    ({ W := 3, C := 0 } + pcost PrimOp.add (Value.nat q) (Value.nat q) +
+        pcost PrimOp.compare (Value.nat (q + q)) (Value.nat n) +
+      { W := 1, C := 0 })
+q0581/small-author/Double581.lean:61:8: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat q, Value.nat (q + q), x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    yes
+    ({ W := 3, C := 0 } + pcost PrimOp.add (Value.nat q) (Value.nat q) +
+        pcost PrimOp.compare (Value.nat (q + q)) (Value.nat (q + q)) +
+      literalQuote.price)
+but is expected to have type
+  Computes program [Value.nat q, Value.nat (q + q), x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    yes
+    ({ W := 3, C := 0 } + pcost PrimOp.add (Value.nat q) (Value.nat q) +
+        pcost PrimOp.compare (Value.nat (q + q)) (Value.nat (q + q)) +
+      { W := 1, C := 0 })
+q0581/small-author/Double581.lean:67:8: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat q, Value.nat n, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    no
+    ({ W := 3, C := 0 } + pcost PrimOp.add (Value.nat q) (Value.nat q) +
+        pcost PrimOp.compare (Value.nat (q + q)) (Value.nat n) +
+      literalQuote.price)
+but is expected to have type
+  Computes program [Value.nat q, Value.nat n, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    no
+    ({ W := 3, C := 0 } + pcost PrimOp.add (Value.nat q) (Value.nat q) +
+        pcost PrimOp.compare (Value.nat (q + q)) (Value.nat n) +
+      { W := 1, C := 0 })
+q0581/small-author/Double581.lean:72:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.tuple fields✝, Value.nat n✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.tuple fields✝) (Value.tuple fields✝) +
+        pcost PrimOp.compare (addVal (Value.tuple fields✝)) (Value.nat n✝)))
+but is expected to have type
+  Computes program [Value.tuple fields✝, Value.nat n✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.tuple fields✝) (Value.tuple fields✝) +
+        (pcost PrimOp.compare (addVal (Value.tuple fields✝)) (Value.nat n✝) + { W := 0, C := 0 })))
+q0581/small-author/Double581.lean:72:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.case choice✝ number✝ payload✝, Value.nat n✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.case choice✝ number✝ payload✝) (Value.case choice✝ number✝ payload✝) +
+        pcost PrimOp.compare (addVal (Value.case choice✝ number✝ payload✝)) (Value.nat n✝)))
+but is expected to have type
+  Computes program [Value.case choice✝ number✝ payload✝, Value.nat n✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.case choice✝ number✝ payload✝) (Value.case choice✝ number✝ payload✝) +
+        (pcost PrimOp.compare (addVal (Value.case choice✝ number✝ payload✝)) (Value.nat n✝) + { W := 0, C := 0 })))
+q0581/small-author/Double581.lean:72:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat n✝, Value.tuple fields✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.nat n✝) (Value.nat n✝) +
+        pcost PrimOp.compare (addVal (Value.nat n✝)) (Value.tuple fields✝)))
+but is expected to have type
+  Computes program [Value.nat n✝, Value.tuple fields✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.nat n✝) (Value.nat n✝) +
+        (pcost PrimOp.compare (addVal (Value.nat n✝)) (Value.tuple fields✝) + { W := 0, C := 0 })))
+q0581/small-author/Double581.lean:72:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.tuple fields✝, Value.tuple fields✝¹, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.tuple fields✝) (Value.tuple fields✝) +
+        pcost PrimOp.compare (addVal (Value.tuple fields✝)) (Value.tuple fields✝¹)))
+but is expected to have type
+  Computes program [Value.tuple fields✝, Value.tuple fields✝¹, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.tuple fields✝) (Value.tuple fields✝) +
+        (pcost PrimOp.compare (addVal (Value.tuple fields✝)) (Value.tuple fields✝¹) + { W := 0, C := 0 })))
+q0581/small-author/Double581.lean:72:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.case choice✝ number✝ payload✝, Value.tuple fields✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.case choice✝ number✝ payload✝) (Value.case choice✝ number✝ payload✝) +
+        pcost PrimOp.compare (addVal (Value.case choice✝ number✝ payload✝)) (Value.tuple fields✝)))
+but is expected to have type
+  Computes program [Value.case choice✝ number✝ payload✝, Value.tuple fields✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.case choice✝ number✝ payload✝) (Value.case choice✝ number✝ payload✝) +
+        (pcost PrimOp.compare (addVal (Value.case choice✝ number✝ payload✝)) (Value.tuple fields✝) +
+          { W := 0, C := 0 })))
+q0581/small-author/Double581.lean:72:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat n✝, Value.case choice✝ number✝ payload✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.nat n✝) (Value.nat n✝) +
+        pcost PrimOp.compare (addVal (Value.nat n✝)) (Value.case choice✝ number✝ payload✝)))
+but is expected to have type
+  Computes program [Value.nat n✝, Value.case choice✝ number✝ payload✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.nat n✝) (Value.nat n✝) +
+        (pcost PrimOp.compare (addVal (Value.nat n✝)) (Value.case choice✝ number✝ payload✝) + { W := 0, C := 0 })))
+q0581/small-author/Double581.lean:72:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.tuple fields✝, Value.case choice✝ number✝ payload✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.tuple fields✝) (Value.tuple fields✝) +
+        pcost PrimOp.compare (addVal (Value.tuple fields✝)) (Value.case choice✝ number✝ payload✝)))
+but is expected to have type
+  Computes program [Value.tuple fields✝, Value.case choice✝ number✝ payload✝, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.tuple fields✝) (Value.tuple fields✝) +
+        (pcost PrimOp.compare (addVal (Value.tuple fields✝)) (Value.case choice✝ number✝ payload✝) +
+          { W := 0, C := 0 })))
+q0581/small-author/Double581.lean:72:4: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.case choice✝ number✝ payload✝, Value.case choice✝¹ number✝¹ payload✝¹, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.case choice✝ number✝ payload✝) (Value.case choice✝ number✝ payload✝) +
+        pcost PrimOp.compare (addVal (Value.case choice✝ number✝ payload✝)) (Value.case choice✝¹ number✝¹ payload✝¹)))
+but is expected to have type
+  Computes program [Value.case choice✝ number✝ payload✝, Value.case choice✝¹ number✝¹ payload✝¹, x]
+    (Expr.caseOf (at_ "look")
+      (Expr.prim (at_ "test") PrimOp.compare
+        (Expr.prim (at_ "calc") PrimOp.add (Expr.loc (at_ "q1") 0) (Expr.loc (at_ "q2") 0)) (Expr.loc (at_ "n1") 1))
+      order [(1, Expr.lit (at_ "yes") yes)] (some (Expr.lit (at_ "no") no)))
+    Value.none
+    ({ W := 3, C := 0 } +
+      (pcost PrimOp.add (Value.case choice✝ number✝ payload✝) (Value.case choice✝ number✝ payload✝) +
+        (pcost PrimOp.compare (addVal (Value.case choice✝ number✝ payload✝)) (Value.case choice✝¹ number✝¹ payload✝¹) +
+          { W := 0, C := 0 })))
+q0581/small-author/Double581.lean:60:36: warning: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, he, findArm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0581/small-author/Double581.lean:92:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c + d ≤ 1
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(addQuote q q).work
+ b := ↑(compareQuote (q + q) n).work
+ c := ↑(bits 0)
+ d := ↑(bits 1)
+q0581/small-author/Double581.lean:94:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  0 ≤ b ≤ 1
+  a ≥ 0
+where
+ a := ↑(bits n)
+ b := ↑{ row := Row.compareSameWidth,
+      work := bits (q + q) + bits n + 3 + 4 * pw (bits (q + q)) (bits n) + 1 + 2 * max (bits (q + q)) (bits n),
+      cons := 2, lo := 2, hi := 2 }.cons
+q0581/small-author/Double581.lean:94:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  0 ≤ a ≤ 1
+where
+ a := ↑{ row := Row.compareDifferentWidth, work := bits (q + q) + bits n + 3 + 4 * pw (bits (q + q)) (bits n) + 1,
+      cons := 2, lo := 2, hi := 2 }.cons
+ b := ↑(bits n)
+ c := ↑(bits (q + q))
+q0581/small-author/Double581.lean:98:60: error: unexpected token '('; expected '⟩'
+q0581/small-author/Double581.lean:103:0: warning: declaration uses `sorry`
+q0581/small-author/Double581.lean:104:0: warning: declaration uses `sorry`
+'LoomE4.Double581.whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Double581.naturalWhole' depends on axioms: [propext, sorryAx]
+
+real	0m1.975s
+user	0m1.672s
+sys	0m0.335s
