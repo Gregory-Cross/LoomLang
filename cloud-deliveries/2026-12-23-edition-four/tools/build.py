@@ -53,6 +53,14 @@ def extras():
     d = start("refuses-an-entry-with-rules"); d["program"]["definitions"]["d"] = {"parameters": ["p"], "rules": [{"patterns": [["var", "v"]], "body": "r"}], "sites": {"r": ["local", "d.r0.v"]}}; d["selection"] = ["d", "entry", 1]; yield y("T.entry.rules", d)
     # 64 digits by 2: S begins at 66, not at 5. C = 60 falls short of all of S, C = 66 of a part, C = 68 of nothing.
     for C, w in ((60, "short"), (66, "undetermined"), (68, "sufficient")): yield y("D.funded." + w, start("divmod-64-by-2-C%d" % C, "divmod", 2 ** 63 + 5, 3, 13, C))
+    for x, k in ((5, 1), (11, 2), (21, 3)): yield y("S.sharp.funded.by-%d-wider" % k, start("divmod-refused-%d-wider" % k, "divmod", x, 3, 13, 0))     # 5, 6 and 7 are the least constructions
+    # After 2^34 and more work was paid, 3 (then 4) units are left: 1 shifted by 4 is certified at bits(W) = 1 and has a price at 2.
+    for left, w in ((1, "certified"), (2, "priced")):
+        d = start("shl-after-much-work-" + w, "shl", 0, 2 ** 32, 0, 100); d["pool"].update(o=1, f=4); q = d["program"]["definitions"]["d"]; q["sites"].update(s=["let", "r", "n"], n=["prim", "shl", ["u", "v"]], u=["literal", "o"], v=["literal", "f"]); q["root"] = "s"
+        d["grant"]["W"] = 3 + (1 + 33 + 2 * (2 ** 33) + 4 * bits(2 * (2 ** 33 + 2)) + 34) + 2 + left; yield y("G.spent." + w, d)
+    d = start("refuses-an-analysis-in-an-else-of-a-rule"); q = d["program"]["definitions"]; q["d"]["sites"]["c"] = ["call", "f", ["r"]]; q["d"]["root"] = "c"
+    q["f"] = {"parameters": ["q"], "rules": [{"patterns": [["var", "v"]], "body": "k"}], "sites": {"k": ["case_of", "k0", "option", [[0, "k1"]], "m"], "k0": ["local", "f.r0.v"], "k1": ["local", "f.r0.v"],
+        "m": ["prim", "mul", ["z", "l"]], "l": ["literal", "y"], "z": ["case_of", "z0", "truth", [], "z1"], "z0": ["local", "f.r0.v"], "z1": ["local", "f.r0.v"]}}; yield y("B.screen.rule-else", d)
 F = {"mul-6-1-w-C1": "F.mul-by-one-refused", "shl-5-1-w-C5": "F.shift-by-one-digit-more"}
 REGRANT = {"gap03": {"W": 3, "C": 0}, "shows-screen-initializer": {"W": 200, "C": 20}, "shows-screen-dead": {"W": 200, "C": 20}}
 def fit(t):
@@ -64,7 +72,7 @@ def one(a):
     t, forced = a; n = json.loads(t)["start"]; k = {} if forced and forced[0] == "T" else dict(show(t, CHOICES))
     refused = forced in ("T.entry.site", "T.entry.parameter", "T.open.65", "T.true", "T.zero.long", "T.equal", "T.two-parents", "T.entry.rules")
     r = {o: (2, "") if refused else write(t, o, CHOICES)[:2] for o in OBS}
-    if forced: k[forced] = next((i for i, l in enumerate(map(json.loads, r["ordinary"][1].splitlines())) if l["kind"] == "private-event" and l["occurrence"] == ("s" if "s" in json.loads(t)["program"]["definitions"] else "r" if forced[0] in "TD" else "t")), None)
+    if forced: k[forced] = next((i for i, l in enumerate(map(json.loads, r["ordinary"][1].splitlines())) if l["kind"] == "private-event" and l["occurrence"] == ("n" if forced[0] == "G" else "r" if forced[0] in "TDS" else "t")), None)
     return n, t, k, r
 def heads(page):
     h = set()

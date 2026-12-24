@@ -4,4 +4,5 @@ r(){ n=$1; shift; timeout 110 python3 -B "$@" > $S/log/s$k-$n 2>&1; echo "step $
 r stream $D/stream_compare_test.py & r choice $D/choice_shapes.py & r trees $D/plan_runs.py trees & r kept $D/plan_runs.py kept & r names $C/on_linux.py $D/profile_names.py $LOOM_WORK/n & wait
 for t in p2_e4 p2_gate p2_receive p2_receive_e3 p2_runs p2_verify; do r $t $T/compiler/m2/integration/${t}_test.py; done
 r compared $C/on_linux.py $D/a4_compared.py $LOOM_WORK/c & r ends $C/on_linux.py $D/a4_ends.py $LOOM_WORK/e & wait; r set $C/on_linux.py $D/a4_set.py $LOOM_WORK/s
+r desc $D/a4_descriptor.py
 r whole $T/compiler/m2/editions/E4/tests/run.py --cmd "$LOOM_EVALUATOR {key} {observer} program-stdin {bytes}" --set large

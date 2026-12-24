@@ -1,0 +1,154 @@
+[
+ {
+  "id": 1,
+  "part": "evaluator",
+  "file": "reference/ocaml/src/program.ml",
+  "old": "else Nat.of_int bound (* E4: a digits of the remainder, one 0 and three cells *)",
+  "new": "else Nat.of_int (a+3) (* E4: a digits of the remainder, one 0 and three cells *)",
+  "what": "The step count of a division of a shorter number by a longer one is one too small: the digit 0 of the quotient is forgotten (gamma = R-1).",
+  "differs": "Every divmod with y > 0 and a < b, e.g. 1 divided by 2: gamma 4 and work 44 instead of 5 and 45; with W = 44 left it commits instead of being refused.",
+  "expect": "the test set (all-short-before-quote, the divmod.short documents), a4_compared digests"
+ },
+ {
+  "id": 2,
+  "part": "evaluator",
+  "file": "reference/ocaml/src/program.ml",
+  "old": "let qw,rw = Option.get measured_widths in\n         ignore (Bits.grown ~site ~visit (Nat.of_int qw));\n         ignore (Bits.grown ~site ~visit (Nat.of_int rw))",
+  "new": "let qw,_ = Option.get measured_widths in\n         ignore (Bits.grown ~site ~visit (Nat.of_int qw))",
+  "what": "The limit of 8,000,000 digits is checked for the quotient of a funded division and no longer for the remainder.",
+  "differs": "y = 2^8000001 and x = 2^8000001 + 2^8000000, written in decimal (4.8 million bytes together; a = b, so one round only): the remainder 2^8000000 has 8,000,001 digits. The run must end with exit 4 and the limit's words, and now it forms the number and goes on.",
+  "expect": "maybe nobody (a4_ends.py --reference tries the limit with shl only)"
+ },
+ {
+  "id": 3,
+  "part": "evaluator",
+  "file": "reference/ocaml/src/program.ml",
+  "old": "`Bits op -> Bits.quote op left_width right_width available_work,",
+  "new": "`Bits op -> Bits.quote op left_width right_width (fst grant),",
+  "what": "The certified stop of shl is decided by the work granted at the start and not by the work that is left at the event.",
+  "differs": "A shl whose b lies in bits(W left)+2 .. bits(W granted)+1, e.g. 1 shl 8..15 (b = 4) with 6 granted and 3 left: it must be certified, and now a price is written.",
+  "expect": "the test set, if a certified document has spent enough to shorten bits(W) (border-*, 'W as it is left'); else a4_compared"
+ },
+ {
+  "id": 4,
+  "part": "evaluator",
+  "file": "reference/ocaml/src/program.ml",
+  "old": "(match otherwise with Some body -> mark body | None -> ())\n      end",
+  "new": "(match otherwise with Some body -> if false then mark body | None -> ())\n      end",
+  "what": "In a definition by rules the else branch of an analysis no longer counts as live when the screen looks for an analysis that is an operand of an operation.",
+  "differs": "A reached rule body that is a case_of whose else branch is, or calls a definition that has, prim mul with an analysis as an operand: the page wants exit 2 and no line, and now the evaluator runs it.",
+  "expect": "maybe nobody (the screen documents have the operation in plain roots or directly in a rule body)",
+  "note": "the chosen text was `Some _ -> ()`. It means the same; this form keeps a read site, so that the pins can be moved"
+ },
+ {
+  "id": 5,
+  "part": "runtime",
+  "file": "compiler/m2/runtime/a4_nat.c",
+  "old": "a-b>1 ? a-b+4 : 5",
+  "new": "a-b>2 ? a-b+4 : 5",
+  "what": "The least possible construction of a refused funded division is 5 instead of 6 when the dividend is exactly two digits wider than the divisor (max(5,a-b+4), border one off).",
+  "differs": "A divmod refused for work with b >= 2 and a = b+2, e.g. widths 4 and 2: possible_widths begins at 5 instead of 6, with the deficit image, minimum and at C = 5 the classification.",
+  "expect": "maybe nobody: the refused divisions of the set have a-b in {0,2 with b=1,3,62,64}"
+ },
+ {
+  "id": 6,
+  "part": "runtime",
+  "file": "compiler/m2/runtime/a4_nat.c",
+  "old": "third=N>2 ? s[N-3] : next",
+  "new": "third=next",
+  "what": "The estimate of a quotient word compares with the word that is brought down instead of the third highest word of the remainder, which is right for divisors of two words only.",
+  "differs": "Divisor of three or more words: y = 2^95 + 2^32, x = 5y. The last step has head = 5e, remainder of the estimate 0, third word 5, incoming word 0; so the right digit 5 is lowered to 4 and the answer is (4, y) instead of (5, 0).",
+  "expect": "maybe nobody: random long divisions meet it about once in 2^32 words"
+ },
+ {
+  "id": 7,
+  "part": "runtime",
+  "file": "compiler/m2/runtime/a4_event.h",
+  "old": "uint64_t take=(i<2?(uint32_t)(less>>(32*i)):0)+borrow;",
+  "new": "uint64_t take=(i<1?(uint32_t)(less>>(32*i)):0)+borrow;",
+  "what": "The width of the allowance that is left takes only the low 32 bits of what was spent.",
+  "differs": "Once 2^32 units of work are spent, cheap with a left shift of zero: 0 shl 2^31 costs about 2^33. With W = 2^34 the work left then has 33 digits, but 34 are found, so 1 shl 2^34 (b = 35) is quoted with a price instead of being certified. The same in the deficits of a certified stop after 2^32 of construction.",
+  "expect": "maybe nobody: no document of the set spends 2^31 before a shl, and the starts of a4_ends grant 2^80"
+ },
+ {
+  "id": 8,
+  "part": "runtime",
+  "file": "compiler/m2/runtime/a1_analysis.h",
+  "old": "uint64_t *v=r->im->visits+FIRST(r->im,i); /* the copies of a shared operand are one site */",
+  "new": "uint64_t *v=r->im->visits+i;",
+  "what": "An analysis inside an operand that is written once for both places counts its visits per copy and not per site.",
+  "differs": "prim mul [s, s] with s = let(case_of ..., local): the second evaluation must enter the analysis at visit 2, and the image says visit 1 in the enter, select and binding members.",
+  "expect": "development/e3_shared.py if one of its operands holds an analysis; of the E4 set perhaps nobody"
+ },
+ {
+  "id": 9,
+  "part": "emitter",
+  "file": "compiler/m2/machine/arms.py",
+  "old": "while nodes[operand].op == \"let\":\n                        operand = nodes[operand].args[1]",
+  "new": "if nodes[operand].op == \"let\":\n                        operand = nodes[operand].args[1]",
+  "what": "The screen for an analysis as an operand of an operation looks through one let only, not through a chain of lets.",
+  "differs": "prim or [s, n] with s = let(a, let(b, case_of ...)): the printed image has no screened text and runs the program instead of refusing it with exit 2.",
+  "expect": "the screen-let-* documents, only when the set is run against images; plan_runs and the emitter's own checks don't see it"
+ },
+ {
+  "id": 10,
+  "part": "comparer",
+  "file": "compiler/m2/a1_compare.py",
+  "old": "at [^\\r\\n]+ visit [1-9][0-9]*\\r\\n(m1 child:",
+  "new": "at [^\\r\\n]+ visit [1-9]+\\r\\n(m1 child:",
+  "what": "The message of a build limit is recognised only if its visit number has no digit 0.",
+  "differs": "An image of a4-pair that meets a limit at visit 10, 20, 101, ... of a site: resource_name gives None, so an incomplete run is judged as an established mismatch.",
+  "expect": "maybe nobody (a4_ends.py has visits 1 and 2 only)",
+  "note": "fitted to a line of patch 6 that was tightened after the choice"
+ },
+ {
+  "id": 11,
+  "part": "comparer",
+  "file": "compiler/m2/development/stream_compare.py",
+  "old": "for _ in range(3+len(ending.open)))",
+  "new": "for _ in range(3))",
+  "what": "After a guard's stop only three more records of the image are looked at, without room for the cuts of the open subjects.",
+  "differs": "A stack or memory guard with three or more open analyses: the projection comes after the three cuts and is not seen, so an image that prints a result after its guard counts as stopped by its own guard (incomplete) instead of as a mismatch.",
+  "expect": "maybe nobody"
+ },
+ {
+  "id": 12,
+  "part": "planner",
+  "file": "compiler/m2/development/plan_runs.py",
+  "old": "r, s = (1, 0) if b > bits(a) else",
+  "new": "r, s = (1, 0) if b > bits(a + 1) else",
+  "what": "The far row of shr starts one too late when a+1 is a power of two.",
+  "differs": "shr with a = 1 and b = 2 (1 >> 2 or 1 >> 3), a = 3 and b = 3, a = 7 and b = 4: b steps too many in the price, e.g. 1 >> 2 costs 19 instead of 17.",
+  "expect": "maybe nobody: TOLD has a = 1 only with b = 1, else a = 6 and 65, and plan and program share this price"
+ },
+ {
+  "id": 13,
+  "part": "gate",
+  "file": "compiler/m2/integration/p2_receive_e3.py",
+  "old": "low, high = max(1, (n - 1) * 332 // 100), n * 333 // 100 + 1",
+  "new": "low, high = max(1, n * 332 // 100), n * 333 // 100 + 1",
+  "what": "The least width that a decimal of n digits can have is taken one decimal digit too high, so a natural in both spellings is overlooked.",
+  "differs": "A pool with \"x\":10 and \"y\":[\"natural\",4,\"0101\"] and no binary entry of 6 or 7 digits: the receiver must refuse two entries with one value, and now gives an Offer. Also 1 beside [\"natural\",1,\"1\"].",
+  "expect": "maybe nobody: the receiver's tests use 6 and 0 beside a binary entry of width 3, which still fall in the range"
+ },
+ {
+  "id": 14,
+  "part": "runner",
+  "file": "compiler/m2/editions/E4/tests/run.py",
+  "old": "if len(rows) != len(only): sys.exit(",
+  "new": "if not rows: sys.exit(",
+  "what": "A name after --only that isn't in the chosen set is dropped silently, as long as one other name is there.",
+  "differs": "--only refuses-true,NAME-OF-A-LARGE-DOCUMENT without --set large, or with a misspelt name: the runner says 'Every run is a match' with exit 0 for fewer documents than asked, instead of stopping.",
+  "expect": "maybe nobody: run_test.py never asks for a name that is missing (only SHA256SUMS sees the changed file)"
+ },
+ {
+  "id": 15,
+  "part": "data",
+  "file": "compiler/m2/editions/E4/descriptor.json",
+  "old": "\"p\":\"bits(2*(a+2))\"",
+  "new": "\"p\":\"bits(2*(a+b+2))\"",
+  "what": "The descriptor gives shr the scale p of the other operations, with b in it.",
+  "differs": "Any reader that prices shr from the descriptor: 45 >> 1 (a = 6, b = 1) gives p = 5 instead of 4, so work 44 instead of 40. The page and the programs say bits(2(a+2)).",
+  "expect": "only the digests of the file (check_pins.py, freeze.py, checks.json); no check compares its formulas with a run"
+ }
+]

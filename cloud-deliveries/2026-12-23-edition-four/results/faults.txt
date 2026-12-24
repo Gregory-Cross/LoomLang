@@ -1,0 +1,34 @@
+round 1, the tree before the tests were added
+fault 1: noticed by E4 set | The step count of a division of a shorter number by a longer one is one too small: the digit 0 of the quotient is forgotten (gamma = R-1).
+fault 2: NOBODY | The limit of 8,000,000 digits is checked for the quotient of a funded division and no longer for the remainder.
+fault 3: noticed by E4 set | The certified stop of shl is decided by the work granted at the start and not by the work that is left at the event.
+fault 5: NOBODY | The least possible construction of a refused funded division is 5 instead of 6 when the dividend is exactly two digits wider than the divisor (max(5,a-b+4), border one off).
+fault 6: noticed by a4_set | The estimate of a quotient word compares with the word that is brought down instead of the third highest word of the remainder, which is right for divisors of two words only.
+fault 7: NOBODY | The width of the allowance that is left takes only the low 32 bits of what was spent.
+fault 8: noticed by e3_shared | An analysis inside an operand that is written once for both places counts its visits per copy and not per site.
+fault 9: noticed by a4_set | The screen for an analysis as an operand of an operation looks through one let only, not through a chain of lets.
+fault 11: NOBODY | After a guard's stop only three more records of the image are looked at, without room for the cuts of the open subjects.
+fault 12: NOBODY | The far row of shr starts one too late when a+1 is a power of two.
+fault 13: NOBODY | The least width that a decimal of n digits can have is taken one decimal digit too high, so a natural in both spellings is overlooked.
+fault 14: noticed by E4 run.py --check, E4 run_test.py | A name after --only that isn't in the chosen set is dropped silently, as long as one other name is there.
+fault 15: noticed by plan_runs trees, a4_compared | The descriptor gives shr the scale p of the other operations, with b in it.
+4 and 10 couldn't be planted as written, see the notes in checks/faults.json
+
+round 2, the final tree
+fault 1: noticed by E4 set | The step count of a division of a shorter number by a longer one is one too small: the digit 0 of the quotient is forgotten (gamma = R-1).
+fault 3: noticed by E4 set | The certified stop of shl is decided by the work granted at the start and not by the work that is left at the event.
+fault 4: noticed by E4 set, E3 set | In a definition by rules the else branch of an analysis no longer counts as live when the screen looks for an analysis that is an operand of an operation.
+fault 5: noticed by a4_set | The least possible construction of a refused funded division is 5 instead of 6 when the dividend is exactly two digits wider than the divisor (max(5,a-b+4), border one off).
+fault 6: noticed by a4_set | The estimate of a quotient word compares with the word that is brought down instead of the third highest word of the remainder, which is right for divisors of two words only.
+fault 7: noticed by a4_set | The width of the allowance that is left takes only the low 32 bits of what was spent.
+fault 8: noticed by e3_shared | An analysis inside an operand that is written once for both places counts its visits per copy and not per site.
+fault 9: noticed by a4_set | The screen for an analysis as an operand of an operation looks through one let only, not through a chain of lets.
+fault 10, before a4_ends asked in both of its forms: NOBODY | The message of a build limit is recognised only if its visit number has no digit 0.
+fault 10: noticed by a4_ends | The message of a build limit is recognised only if its visit number has no digit 0.
+fault 11: noticed by stream_compare_test | After a guard's stop only three more records of the image are looked at, without room for the cuts of the open subjects.
+fault 12: noticed by plan_runs kept | The far row of shr starts one too late when a+1 is a power of two.
+fault 13: noticed by p2_receive_e3_test | The least width that a decimal of n digits can have is taken one decimal digit too high, so a natural in both spellings is overlooked.
+fault 14: noticed by E4 run.py --check, E4 run_test.py | A name after --only that isn't in the chosen set is dropped silently, as long as one other name is there.
+fault 15: noticed by plan_runs trees, a4_compared, a4_descriptor | The descriptor gives shr the scale p of the other operations, with b in it.
+fault 2 wasn't run again: no start can meet it in reasonable time
+fault 14 with digests made anew: noticed by run_test.py
