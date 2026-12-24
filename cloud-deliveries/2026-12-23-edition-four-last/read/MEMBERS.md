@@ -959,7 +959,7 @@ In a Stage the kinds are `arity`, `field-slot` and `admitted-none`, as said ther
 
 ### `primitive`
 
-Only for the ten operations of `prim`, and not at a stop before the quote. If the event does not commit, all three members are there and each is `"unreached"`, with one exception taken over from E3: `add.natural` and `sub.natural` keep their route at a stop at `hold`.
+Only for the ten operations of `prim`, and not at a stop before the quote. If the event does not commit, all three members are there and each is `"unreached"`, with one exception taken over from E3: `add.natural` and `sub.natural` keep their route at a stop at `hold` that the schedule ordered. At a compiled program's own stop (E4-e) theirs is `"unreached"` too.
 
 | Member | When | Form | Value |
 |---|---|---|---|

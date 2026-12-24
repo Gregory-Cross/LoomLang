@@ -4,7 +4,7 @@ For somebody who knows edition 3. This page explains and states no rule; the rul
 
 **Seven more operations of `prim`:** `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor`. You ask for them with the profile `a4-pair`. All of edition 3 is still there with the same prices. Programs under the old profiles don't change by a byte.
 
-A price is [work, construction], as before. Work depends only on how many binary digits the operands have. Construction is what the result takes.
+A price is [work, construction], as before. Work depends only on how many binary digits the operands have, and on whether a divisor or a number shifted left is 0. Construction is what the result takes.
 
 **A product.** `["prim","mul",["a","b"]]` with 6 and 7 gives 42 and costs [79,6]. 42 has 6 digits, so construction is 6. The work grows with the product of the two lengths.
 

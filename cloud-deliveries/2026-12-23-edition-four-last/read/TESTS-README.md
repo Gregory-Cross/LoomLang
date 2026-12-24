@@ -26,7 +26,7 @@ The page is `EDITION.md`, one folder up, with `MEMBERS.md`, which lists every me
 |---|---|
 | match | the same bytes and exit for a whole answer, with a refusal stated on standard error where one is due. If the message leaves refusal and lack of storage indistinguishable, the answer is unconfirmed and counts as incomplete, whatever the runner says |
 | different | your program came to an end of its own and says something else, or it broke off and what it wrote isn't the beginning of the record. The runner names the first line and the members that differ, the section of the page, and what the right run shows |
-| incomplete | your program met a limit, crashed, was too slow, or ended with exit 2 without a word. Also a compiled program that stopped for lack of room and says so in the record, with the cause `stack guard` or `memory guard`, also if it broke off in that line or after it (E4-e). **That is a failed run and never a match** |
+| incomplete | your program met a limit, crashed, was too slow, ended with exit 2 without a word, or wrote the whole right record and ended with another exit than 0. Also a compiled program that stopped for lack of room and says so in the record, with the cause `stack guard` or `memory guard`, also if it broke off in that line or after it (E4-e). **That is a failed run and never a match** |
 
 | In `--cmd` | becomes |
 |---|---|
