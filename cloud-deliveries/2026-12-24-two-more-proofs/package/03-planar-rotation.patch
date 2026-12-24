@@ -260,7 +260,7 @@ index 0000000..d9d414d
 +end LoomE3.ShelfPlanar
 diff --git a/reference/lean/E3-shelf/Shelf/Planar/Reads.lean b/reference/lean/E3-shelf/Shelf/Planar/Reads.lean
 new file mode 100644
-index 0000000..85c60a6
+index 0000000..21a2292
 --- /dev/null
 +++ b/reference/lean/E3-shelf/Shelf/Planar/Reads.lean
 @@ -0,0 +1,296 @@
@@ -317,7 +317,7 @@ index 0000000..85c60a6
 +theorem nextIndex_value (i n : Nat) : program.value 23 [.nat i, .nat n] = some (.nat (next i n)) := by
 +  open_body nextIndexBody
 +  simp only [add_nat, eq_ask, Option.bind_some, if_known, next]
-+  split <;> rfl
++  split <;> first | rfl | (split <;> first | rfl | omega)
 +
 +/-! ## Edges and trees -/
 +
