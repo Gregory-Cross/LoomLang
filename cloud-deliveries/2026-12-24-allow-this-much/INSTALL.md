@@ -1,6 +1,6 @@
 # Install
 
-PROPOSED. **Base:** the series of `claude/cloud-2026-12-24-after-the-freeze` at commit `3598fc32`. That branch was still at work; if its series has changed, run the two `git apply --check` first.
+PROPOSED. **Base:** the series of `claude/cloud-2026-12-24-after-the-freeze` at commit `ab6b1f8e` (its patches are unchanged since `3598fc32`).
 
 | Patch | Needs | Who decides |
 |---|---|---|
