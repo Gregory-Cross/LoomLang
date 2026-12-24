@@ -48,7 +48,7 @@ The other half of the patch, texts copied in one run in `string`: old and new fu
 
 **The team's tests**, unchanged, with patch 2 alone and with both: 23 of 23 with images (`a4_set`: 2,688 match), 22 without images, edition 3's compiled set with both patches 421 run, 0 failed (it calls itself "not a pass", since gcc isn't bound). `check_pins.py` ends with 2 on Linux, with and without the patches.
 
-**My checks were seen to fail** ([planted-2](results/planted-2.txt)): six faults noticed, one of them, a limit one byte late, only by trying *every* length. One change that must be harmless was. One fault, a text cut at byte 31, no start can show, as names with such bytes are refused; that is what the trial of the 265,281 texts is for, and I planted nothing there.
+**My checks were seen to fail** ([planted-2](results/planted-2.txt)): seven faults noticed, one of them, a limit one byte late, only by trying *every* length. One change that must be harmless was. One of the seven, a text cut at byte 31, no start can show, as names with such bytes are refused; the trial of the 265,281 texts sees it.
 
 ## Time and memory
 
@@ -73,4 +73,4 @@ Seconds, whole process, output thrown away, before and after in turn; median of 
 
 **They don't rest on what the patch changes.** The theorem speaks of `program.c`, whose text the patch leaves alone (no file of `compiler/m2/machine` changes). No Lean file and no check of `text-theorem-four` or `-five` names `a1_records.c`, `prepare_stop` or a digest of the runtime.
 
-**But the trial of its suppositions does.** `r_step`, "each event is one right line", is supposed of the runtime and was tried on the old one. I ran `text-theorem-five`'s own harness on the patched runtime: 3,267 runs, 564,414 checks, no violation (editions 3 and 4, gcc, a part of its matrix). NOT RUN: clang, depths 2 and 64 for grants and plans, its planted faults.
+**But the trial of its suppositions does.** `r_step`, "each event is one right line", is supposed of the runtime and was tried on the old one. I ran `text-theorem-five`'s own harness on the patched runtime: 3,267 runs, 564,436 checks, no violation (editions 3 and 4, gcc, a part of its matrix). NOT RUN: clang, depths 2 and 64 for grants and plans, its planted faults.

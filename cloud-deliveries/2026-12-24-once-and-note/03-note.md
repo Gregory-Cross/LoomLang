@@ -31,7 +31,7 @@ With a comparer of my own, not the author's, against the record of the compiled 
 
 ## Can the settling say "it holds" for a wrong claim?
 
-**Not for a line that begins with "claimed".** But it did for what stands beside them. Eighteen changed notes of mine, each with a right last line ([before](results/ten-before.txt), [after](results/ten-after.txt)); 13 were judged rightly before, all are now.
+**Not for a line that begins with "claimed".** But it did for what stands beside them. Eighteen changed notes of mine, each with a right last line ([before](results/ten-before.txt), [after](results/ten-after.txt)); 11 were judged rightly before, all are now.
 
 | Changed | Before | Now |
 |---|---|---|
