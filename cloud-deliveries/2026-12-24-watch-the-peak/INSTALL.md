@@ -12,7 +12,7 @@ Base: main at `8ba9ad83`, then what `last-reader/apply.py --rehearse --owner all
 | `04-page` | the page: numbers, curve, peak, switch, words | 03 | `4196cbef…` |
 | `05-words` | a line in RECORD.md, a passage in the playground's README | 04 | `5390f581…` |
 
-01 and 02 can go in alone. Of second-lines, 07 to 11 still fit after these five (tried).
+01 and 02 can go in alone. Of second-lines, 08 fits after these five; **07, 09, 10 and 11 don't, and they don't fit the base without mine either**: the series of last-reader changed the same places in README.md, PROVED.md and the proofs of the shelf. They must be fitted there. Until 07 is in, the front page goes on saying that the browser runs edition 3 only. (An earlier commit of this page said that they fit; that was wrong.)
 
 | Test | Must end with |
 |---|---|
