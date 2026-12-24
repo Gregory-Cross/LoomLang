@@ -63,7 +63,7 @@ py -3 -I -B $T evaluator $E $HE | Select-Object -Last 1                     # PA
 py -3 -I -B $T evaluator $E $HE renamed | Select-Object -Last 1             # PASS, renamed
 py -3 -I -B $T evaluator $B $HB --probe | Select-Object -Last 1             # PASS, probe
 py -3 -I -B $T evaluator $B $HB --probe renamed | Select-Object -Last 1     # PASS, probe, renamed
-py -3 -I -B $T evaluator $E $HE --own-words | Select-String 'OTHER WORDS'   # one line: 4 refusals of 2 documents. Both are about more than 100,000 faults
+py -3 -I -B $T evaluator $E $HE --own-words | Where-Object { $_ -match 'OTHER WORDS' }   # one line: 4 refusals of 2 documents. Both are about more than 100,000 faults
 ```
 
 ```powershell

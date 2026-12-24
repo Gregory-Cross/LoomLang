@@ -1,0 +1,90 @@
+== edit-after
+   PASSED step 1 in 12 s. Next: python step.py commit 1
+   commit: STOP the files aren't those after step 1. Here: next can be 2 (after-edition-4); last done none; NOT COMMITTED, see git status
+   undo: STOP somebody else changed reference/ocaml/README.md. Nothing was taken back
+    1 file changed, 1 insertion(+), 1 deletion(-)
+== edit-image-row
+   PASSED step 1 in 12 s. Next: python step.py commit 1
+   undo: back at 9431a4f and clean
+   their row now: 0
+== half-written
+   SCRATCH/w/st.sh: line 7: 31284 Killed                  python3 -B $P/step.py try 1 > $r.log 2>&1
+   undo: STOP somebody else changed reference/ocaml/run.py. Nothing was taken back
+   state: next can be none; last done none; NOT COMMITTED, see git status
+== head-after
+   PASSED step 1 in 11 s. Next: python step.py commit 1
+   commit: STOP this content didn't pass on this commit: undo 1, then try 1
+   undo: STOP no try of step 1 was made on this commit. Nothing was taken back
+== head-during
+   PASSED step 1 in 11 s. Next: python step.py commit 1
+   foreign word in HEAD before commit: 1
+   commit: committed step 1 f97c2f8c5e10ea867e6a4f092521ac3cb2739cca
+   foreign word in HEAD after commit: 0
+== kill-applied
+   SCRATCH/w/st.sh: line 7: 27740 Killed                  python3 -B $P/step.py try 1 > $r.log 2>&1
+   M  reference/ocaml/README.md
+   M  reference/ocaml/run.py
+   M  reference/ocaml/src/core.ml
+   A  reference/ocaml/tests/kept.json
+   A  reference/ocaml/tests/kept.py
+   undo: back at 9431a4f and clean
+   try again: PASSED step 1 in 12 s. Next: python step.py commit 1
+== kill-pinned
+   SCRATCH/w/st.sh: line 7: 31216 Killed                  python3 -B $P/step.py try 1 > $r.log 2>&1
+   M  compiler/m2/development/stream_reference.py
+   M  reference/ocaml/README.md
+   M  reference/ocaml/run.py
+   M  reference/ocaml/src/core.ml
+   A  reference/ocaml/tests/kept.json
+   A  reference/ocaml/tests/kept.py
+   undo: back at 9431a4f and clean
+   try again: PASSED step 1 in 11 s. Next: python step.py commit 1
+== lock-run.py
+   try: STOP git apply: warning: unable to unlink 'reference/ocaml/run.py': Operation not permitted
+   error: unable to write file 'reference/ocaml/run.py' mode 100644: Operation not permitted
+    M reference/ocaml/README.md
+    D reference/ocaml/src/core.ml
+   undo while locked: STOP somebody else changed reference/ocaml/src/core.ml. Nothing was taken back
+   undo when free: STOP somebody else changed reference/ocaml/src/core.ml. Nothing was taken back
+    M reference/ocaml/README.md
+    D reference/ocaml/src/core.ml
+== lock-src_core.ml
+   try: STOP git apply: warning: unable to unlink 'reference/ocaml/src/core.ml': Operation not permitted
+   error: unable to write file 'reference/ocaml/src/core.ml' mode 100644: Operation not permitted
+    M reference/ocaml/README.md
+    M reference/ocaml/run.py
+   undo while locked: back at 9431a4f and clean
+   undo when free: STOP no try of step 1 was made on this commit. Nothing was taken back
+== lock2
+   PASSED step 1 in 9 s. Next: python step.py commit 1
+   undo while locked: STOP git restore: error: unable to unlink old 'reference/ocaml/src/core.ml': Operation not permitted
+    M reference/ocaml/src/core.ml
+   undo when free: back at 9431a4f and clean
+== plain-commit
+   PASSED step 1 in 12 s. Next: python step.py commit 1
+   files in somebody else's commit:
+   somebody else's work
+   
+    AGENTS.md                                   |   2 +-
+    compiler/m2/development/stream_reference.py |   2 +-
+    reference/ocaml/README.md                   |   4 +
+    reference/ocaml/run.py                      |  10 +-
+    reference/ocaml/src/core.ml                 |   4 +-
+    reference/ocaml/tests/kept.json             | 290 ++++++++++++++++++++++++++++++++++++++++++++++++
+    reference/ocaml/tests/kept.py               | 210 +++++++++++++++++++++++++++++++++++
+    7 files changed, 514 insertions(+), 8 deletions(-)
+== twice
+   PASSED step 1 in 12 s. Next: python step.py commit 1
+   again: STOP the files aren't those before step 1. Here: next can be 2 (after-edition-4); last done 1 (after-edition-4); NOT COMMITTED, see git status
+   committed step 1 56acce4071fbeec29f9e13d899eba53c9b8e52aa
+   commit again: STOP this content didn't pass on this commit: undo 1, then try 1
+   undo a committed step: STOP no try of step 1 was made on this commit. Nothing was taken back
+== two-at-once
+   PASSED step 1 in 10 s. Next: python step.py commit 1
+   remove the file manually to continue.
+   M  compiler/m2/development/stream_reference.py
+   M  reference/ocaml/README.md
+   M  reference/ocaml/run.py
+   M  reference/ocaml/src/core.ml
+   A  reference/ocaml/tests/kept.json
+   A  reference/ocaml/tests/kept.py
