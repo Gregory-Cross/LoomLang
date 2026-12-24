@@ -1,0 +1,32 @@
+ok    0 nothing wrong, gcc | want SAME | exit 0 | SAME: 9187 bytes agree, for this one start and this one comp
+ok    0 nothing wrong, clang | want SAME | exit 0 | SAME: 9187 bytes agree, for this one start and this one comp
+ok    1 a second compile that fails: no older program is run | want NOT COMPILED | exit 1 | NOT COMPILED, nothing compared: Command '['cc1', '-std=c11', '-O0', '-fno-inline', '-fno-lto', '-Wall', '-Wextra', '-Werror', '-isyst
+ok    1 a second compile that says yes and makes nothing | want NOT COMPILED | exit 1 | NOT COMPILED, nothing compared: cc1b says that all is well and has made no program
+ok    1 the folder is there already | want exists already | exit 1 | The folder exists already: choose another name.
+ok    2 a compiler that ignores -fstack-usage (tcc) | want doesn't report how much stack | exit 1 | NOT COMPILED, nothing compared: /usr/bin/tcc doesn't report how much stack a function takes (-fstack-usage). Use gcc or clang
+ok    2 /bin/true as compiler | want doesn't report how much stack | exit 1 | NOT COMPILED, nothing compared: /bin/true doesn't report how much stack a function takes (-fstack-usage). Use gcc or clang
+ok    3 frames said to be dynamic | want no fixed stack size | exit 1 | NOT COMPILED, nothing compared: this compiler gives no fixed stack size for root
+ok    3 gcc at -O2, which renames functions | want SAME|no fixed stack size | exit 1 | NOT COMPILED, nothing compared: this compiler gives no fixed stack size for definition_1
+ok    4 the image's writes: disk full after 5,000 bytes | want BROKEN OFF | exit 1 |   compiled  exit 3, 5000 bytes, 0.0 s, m1 child: record transport
+ok    4 the image's writes: pieces of 7 bytes | want SAME | exit 0 | SAME: 188334 bytes agree, for this one start and this one co
+ok    4 the image's writes: one byte lost, exit 0 | want DIFFERENT | exit 1 |   compiled  exit -9, 49322 bytes, 0.0 s, no ending
+ok    5 a program that writes nothing and an evaluator that writes nothing | want BROKEN OFF | exit 1 |   compiled  exit 0, 0 bytes, 0.0 s, no ending
+ok    5 a program that writes nothing | want BROKEN OFF|DIFFERENT | exit 1 |   compiled  exit 0, 0 bytes, 0.0 s, no ending
+ok    6 a right record, then exit 3 | want BROKEN OFF | exit 1 |   compiled  exit 3, 9187 bytes, 0.0 s, no ending
+ok    6 a right record, then a crash | want BROKEN OFF | exit 1 |   compiled  exit -6, 9187 bytes, 0.0 s, no ending
+ok    6 a right record and a word on standard error | want BROKEN OFF | exit 1 |   compiled  exit 0, 9187 bytes, 0.0 s, result 7; x
+ok    7 no such compiler | want There is no compiler nogcc | exit 1 | There is no compiler nogcc
+ok    7 an empty name | want There is no compiler | exit 1 | There is no compiler
+ok    7 a folder | want There is no compiler | exit 1 | There is no compiler /tmp/tmpzzy4cx81
+ok    7 a file that can't run | want There is no compiler | exit 1 | There is no compiler text
+ok    7 a name with words behind it | want There is no compiler | exit 1 | There is no compiler gcc -O2
+ok    7 a name that begins with - | want There is no compiler|expected one argument | exit 2 | linux-compile.py: error: argument --cc: expected one argument
+ok    7 a compiler at a relative path, ./my gcc | want SAME | exit 0 | SAME: 9187 bytes agree, for this one start and this one comp
+ok    7 blanks in every path | want SAME | exit 0 | SAME: 9187 bytes agree, for this one start and this one comp
+ok    8 soft stack limit 512 KiB | want SAME | exit 0 | SAME: 9187 bytes agree, for this one start and this one comp
+ok    8 hard stack limit 1 MiB | want stack limit here is below | exit 1 | The stack limit here is below 2 MiB (ulimit -Hs): the program could crash.
+ok    9 gcc -m32 | want NOT COMPILED | exit 1 | NOT COMPILED, nothing compared: Command '['cc9', '-std=c11', '-O0', '-fno-inline', '-fno-lto', '-Wall', '-Wextra', '-Werror', '-isyst
+ok    9 char unsigned | want SAME | exit 0 | SAME: 188334 bytes agree, for this one start and this one co
+ok   10 a compiler for another machine: is it said that nobody tried? | want never tried | exit 0 | SAME: 9187 bytes agree, for this one start and this one comp
+ok   10 through a pipe: the words say that it is one start | want one start|this start|SAME speaks | exit 0 | SAME: 9187 bytes agree, for this one start and this one comp
+31 cases, 0 bad
