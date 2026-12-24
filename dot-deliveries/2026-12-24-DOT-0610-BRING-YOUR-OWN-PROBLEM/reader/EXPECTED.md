@@ -1,0 +1,3 @@
+# Pre-conversion independent learner prediction
+Source 1 -> 2 capacity 3 and 1 -> 3 capacity 2 imply a source-only cut capacity 5. In right.json all arcs satisfy capacity; internal vertices 2 and 3 each have inflow equal to outflow (3 and 2 respectively). Total net source outflow and sink inflow are 5. A feasible 5 flow and 5 cut certify maximum flow, so predict 1 (accept), or unknown if run is capped.
+In wrong.json arc 2 -> 4 instead carries 2: vertex 2 has inflow 3 and outflow 2, while sink inflow is 4 rather than claimed 5. All flows still satisfy capacity and the source-only cut is unaltered. Predict 0 (reject this certificate), or unknown if run is capped.

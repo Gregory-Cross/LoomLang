@@ -1,0 +1,1 @@
+Original sorting fault reversed a palindromic 3-comparator sequence and was identical. Retain first seven detections and unchanged eighth case failure. R1 uses the already frozen wrong 3-wire comparator sequence (two distinct comparators) to make the exact same converter-order fault distinguishable. Expected all eight MISMATCH.
