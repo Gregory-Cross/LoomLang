@@ -1,0 +1,240 @@
+"""R+ macro-model: owner tickets, blocks/slot refs, call producers and subject capacity.
+Not C helper microinstructions, full record printer or full R+ proof.
+"""
+import collections
+from machine0553 import Unknown,Cut,bits,is_case,is_tuple,pub,op_value,EMPTY,NONE,resolve
+MAX=2**62-1
+class Heap:
+ def __init__(self,capacity):
+  self.capacity=capacity;self.blocks={};self.tickets={};self.generations={};self.next=0;self.formed=0
+ def alloc(self,value,slots=(),pool=False,name=None):
+  self.next+=1;b=self.next
+  if not pool:self.formed+=1;name=['formed',self.formed]
+  self.blocks[b]=dict(value=value,slots=tuple(slots),pool=pool,refs=int(pool),name=name)
+  for c in slots:self.blocks[c]['refs']+=1
+  return b
+ def new(self,b,holder,meta):
+  sl=next((j for j in range(self.capacity) if j not in self.tickets),None)
+  if sl is None:raise Unknown('ticket stage capacity')
+  g=(self.generations.get(sl,0)+1)%2**32;self.generations[sl]=g
+  self.tickets[sl]=dict(gen=g,block=b,holder=holder,**meta);self.blocks[b]['refs']+=1
+  return sl,g
+ def get(self,t):
+  sl,g=t;x=self.tickets.get(sl)
+  if x is None or x['gen']!=g:raise Unknown('stale ticket generation')
+  return x
+ def move(self,t,src,dst):
+  x=self.get(t)
+  if x['holder']!=src:raise Unknown('ticket holder/source mismatch')
+  x['holder']=dst
+ def dec(self,b):
+  x=self.blocks[b];x['refs']-=1
+  if x['refs']<0:raise Unknown('refcount underflow')
+  if x['refs']==0:
+   if x['pool']:raise Unknown('pool freed')
+   del self.blocks[b]
+   for c in x['slots']:self.dec(c)
+ def drop(self,t,holder):
+  x=self.get(t)
+  if x['holder']!=holder:raise Unknown('retire wrong holder')
+  del self.tickets[t[0]];self.dec(x['block'])
+ def value(self,t):return self.blocks[self.get(t)['block']]['value']
+ def check(self,holders):
+  if len(holders)!=len(self.tickets) or len(set(holders.values()))!=len(holders):raise Unknown('ticket-owner bijection')
+  for holder,t in holders.items():
+   x=self.get(t)
+   if x['holder']!=holder:raise Unknown('ticket holder invariant')
+   if x['block'] not in self.blocks:raise Unknown('dead block')
+  refs=collections.Counter()
+  for b,x in self.blocks.items():
+   refs[b]+=int(x['pool'])
+   for c in x['slots']:
+    if c not in self.blocks or c>=b:raise Unknown('dead/cyclic slot')
+    refs[c]+=1
+   if x['slots']:
+    vals=[self.blocks[c]['value'] for c in x['slots']]
+    if is_tuple(x['value']) and tuple(vals)!=x['value'][1]:raise Unknown('tuple slot contents')
+    if is_case(x['value']) and vals!=[x['value'][3]]:raise Unknown('case slot contents')
+  for x in self.tickets.values():refs[x['block']]+=1
+  if any(x['refs']!=refs[b] or refs[b]<=0 for b,x in self.blocks.items()):raise Unknown('block owner/slot count')
+class Machine:
+ def __init__(self,m,d,limit=2000):
+  self.m=m;self.d=d;self.rows=m['rows'];self.heap=Heap(m['caps'][0]);self.grant=(d['grant']['W'],d['grant']['C']);self.spent=[0,0];self.events=[];self.paid=[];self.visits=collections.Counter();self.mirror={};self.frames=[];self.transit={};self.proj=None;self.limit=limit;self.steps=0;self.axis=None;self.sample=None;self.activation=0;self.frameid=0;self.nextpass=0;self.sets=[];self.subjects=[];self.pool={};self.latest=(0,0);self.prefix=0;self.witness=[];self.counts=collections.Counter();self.peaks=[0,0,0,0]
+  if d['context']['schedule']!='no-external-interruption':raise Unknown('host schedule outside')
+  if len(d['offered'])!=1:raise Unknown('unary offered')
+  self.input_label=d['admissions'][d['offered'][0]];self.sel=d.get('selection')
+  def seed(k):
+   if k in self.pool:return self.pool[k]
+   v=d['pool'][k];slots=[]
+   if type(v)==list and v[0]=='tuple':slots=[seed(x) for x in v[1]]
+   elif type(v)==list and v[0]=='case':slots=[seed(v[4])]
+   val=resolve(d['pool'],k);name=['canonical','natural-zero'] if val==0 else k
+   b=self.heap.alloc(val,slots,True,name);self.pool[k]=b;return b
+  roots={self.input_label,*d['builtin_pool'],*[r['literal'] for r in self.rows if r['literal'] is not None]}
+  roots|={k for k,v in d['pool'].items() if type(v)==int or type(v)==list and v[0]=='natural'}
+  for k in d['pool']:
+   if k in roots:seed(k)
+  self.empty=next((b for b,x in self.heap.blocks.items() if x['value']==EMPTY),None)
+  if self.empty is None:self.empty=self.heap.alloc(EMPTY,(),True,['builtin','empty-tuple'])
+  self.none=next((b for b,x in self.heap.blocks.items() if x['value']==NONE),None)
+  if self.none is None:self.none=self.heap.alloc(NONE,(self.empty,),True,['builtin','none'])
+ def holder(self,f,c):return ('frame',f['id'],c)
+ def nexttransit(self):self.nextpass+=1;return ('transit',self.nextpass)
+ def inv(self):
+  self.steps+=1
+  if self.steps>self.limit:raise Unknown('instruction budget')
+  owners={self.holder(f,c):t for f in self.frames for c,t in f['cells'].items()};owners.update(self.transit)
+  if self.proj is not None:owners['projection']=self.proj
+  self.heap.check(owners);self.counts['heap']+=1
+  for f in self.frames:
+   for c,t in f['cells'].items():
+    x=self.heap.get(t)
+    if not 0<=c<f['F'] or x['act']!=f['act']:raise Unknown('frame holder/activation')
+  T,S,P,Q=self.m['caps'];p=sum(len(a['positions']) for a in self.sets);q=len(self.subjects)
+  if len(self.heap.tickets)>T or len(self.sets)>S or p>P or q>Q:raise Unknown('dynamic table capacity')
+  if any(not 0<=a<=g<=MAX for a,g in zip(self.spent,self.grant)):raise Unknown('meter envelope')
+  if self.activation>MAX or self.prefix>MAX or self.heap.formed>self.prefix or any(v>MAX for v in self.visits.values()):raise Unknown('counter range')
+  if self.prefix!=sum(1 for a in self.paid if a is not None):raise Unknown('paid prefix')
+  if self.latest!=(self.events[-1][2] if self.events and self.paid[-1] is not None else self.latest):raise Unknown('latest debit')
+  # Validate positions positive only where already provisionally landed.
+  for a in self.sets:
+   if any(v is not None and not 0<v[0]<=self.prefix for v in a['positions']):raise Unknown('producer ordinal range')
+  self.peaks=[max(a,b) for a,b in zip(self.peaks,(len(self.heap.tickets),len(self.sets),p,q))];self.counts['capacity']+=1
+ def reach(self,i):
+  fr=self.m['first'][i];self.visits[fr]+=1;v=self.visits[fr];self.mirror[i]=v;return v
+ def land(self,f,i,paid):
+  # Climb all analysis positions and let-body positions, to nearest waiting call.
+  j=i
+  while self.rows[j]['parent']:
+   a=self.rows[j];p=a['parent'];r=self.rows[p]
+   if r['op']=='CALL':
+    s=next((s for s in reversed(self.sets) if s['owner']==f['id'] and s['row']==p),None)
+    if s is None:raise Unknown('no waiting producer set')
+    s['positions'][a['position']-1]=paid;return
+   if r['op']=='ANALYSIS' or r['op']=='LET' and a['position']==2:j=p
+   else:return
+ def pay(self,f,i,price,args=()):
+  r=self.rows[i];v=self.reach(i);op=r['op'];site=r['site'];act=f['act'] if op!='ENTRY' else 1;ordinal=self.prefix+1;paid=(ordinal,act,site,v)
+  if op=='CALL':
+   if not self.sets:raise Unknown('missing call set')
+   s=self.sets[-1]
+   if s['owner']!=f['id'] or s['row']!=i or len(args)!=len(s['positions']) or len(set(args))!=len(args):raise Unknown('call set identity')
+   for t,e in zip(args,s['positions']):
+    x=self.heap.get(t)
+    if x['assigned'] or x['paid']!=e or e is None or e[0]<=0:raise Unknown('argument producer/assignment')
+    x['assigned']=True
+   self.counts['producer_check']+=len(args)
+  axis='work' if self.spent[0]+price[0]>self.grant[0] else 'construction' if self.spent[1]+price[1]>self.grant[1] else None
+  if axis:self.events.append((site,op.lower(),(0,0),tuple(self.spent)));self.paid.append(None);self.axis=axis;raise Cut
+  self.witness.append(dict(paid=paid,operands=[(self.heap.get(t)['paid'],self.heap.blocks[self.heap.get(t)['block']]['name']) for t in args],formation=None));self.prefix=ordinal;self.spent=[a+b for a,b in zip(self.spent,price)];self.latest=price;self.events.append((site,op.lower(),price,tuple(self.spent)));self.paid.append(paid)
+  if self.sel==[r['definition'],r['occ'],v]:self.sample=(price,tuple(g-s for s,g in zip(self.spent,self.grant)))
+  if op in ('CALL','ENTRY'):self.activation+=1
+  self.land(f,i,paid);return paid
+ def meta(self,f,paid,role='temporary',origin=None,bound=0,assigned=False):return dict(act=f['act'],paid=paid,role=role,origin=origin,bound=bound,assigned=assigned,payer=None)
+ def run_body(self,name,incoming=(),call_witness=None):
+  if len(self.frames)>=64:raise Unknown('physical depth guard')
+  self.frameid+=1;F=self.m['bodies'][name][0];top=name=='root';f=dict(id=self.frameid,act=0 if top else self.activation,F=F,cells={},call=call_witness);self.frames.append(f);cells=f['cells'];plan=self.m['plans'][name];pc=0;pending=None;ret=None;last=[];body_start=next((i for i,(a,_) in enumerate(plan) if a=='body'),0);branches={};stack=[]
+  for k,(a,i) in enumerate(plan):
+   if a=='select' and self.rows[i]['arity']>1:stack.append([k,i,[]])
+   elif a=='arm':stack[-1][2].append(k)
+   elif a=='join':sel,ri,ar=stack.pop();branches[sel]=(ar,k)
+  if stack:raise Unknown('branch plan')
+  def at(c):
+   if c not in cells:raise Unknown('empty cell')
+   return cells[c]
+  def take(c):return cells.pop(c),self.holder(f,c)
+  def put(c,t,source):
+   if c in cells or not 0<=c<F:raise Unknown('destination range/occupied')
+   self.heap.move(t,source,self.holder(f,c));cells[c]=t
+  def new(c,b,meta):
+   if c in cells or not 0<=c<F:raise Unknown('fresh destination occupied/range')
+   cells[c]=self.heap.new(b,self.holder(f,c),meta)
+  def transfer(c):
+   t,src=take(c);dst=self.nexttransit();self.heap.move(t,src,dst);self.transit[dst]=t;return dst,t
+  def receive(c,z,activation):
+   dst,t=z;self.transit.pop(dst);x=self.heap.get(t);x['payer']=x['act'];x['act']=activation;x['bound']=self.prefix;x['role']='parameter';put(c,t,dst)
+  self.inv()
+  while pc<len(plan):
+   a,i=plan[pc];pc+=1;r=self.rows[i] if 0<=i<len(self.rows) else None
+   if a=='open':self.sets.append(dict(owner=f['id'],row=i,positions=[None]*r['arity']))
+   elif a=='receive':receive(i,incoming[i],f['act'])
+   elif a=='close':
+    if any(z in self.transit for z,t in incoming) or not self.sets or self.sets[-1]['row']!=call_witness[0]:raise Unknown('close transit/set')
+    self.sets.pop()
+   elif a=='enter':self.subjects.append((f['id'],i,self.reach(i),self.prefix))
+   elif a=='body':pass
+   elif a in ('step','tail'):
+    op=r['op'];ch=r['children'];args=[at(self.rows[j]['dest']) for j in ch];vs=[self.heap.value(t) for t in args];dst=r['dest'];b=None
+    if op=='ENTRY':b=self.pool[self.input_label];price=(1,0)
+    elif op=='LOCAL':b=self.heap.get(at(r['binding']))['block'];price=(1,0)
+    elif op=='LITERAL':b=self.pool[r['literal']];price=(1,0)
+    elif op=='CALL':price=(1,0)
+    else:v,price=op_value(op,vs,r,self.m['choices'])
+    paid=self.pay(f,i,price,args)
+    if op=='ENTRY':f['act']=self.activation
+    if op!='CALL':
+     if b is None:
+      if op=='GET' and is_tuple(vs[0]) and type(vs[1])==int and 0<=vs[1]<len(vs[0][1]):b=self.heap.blocks[self.heap.get(args[0])['block']]['slots'][vs[1]]
+      elif price[1]==0:b=self.none
+      else:
+       slots=[self.heap.get(t)['block'] for t in args] if op in ('TUPLE','CASE') else [self.empty] if op=='COMPARE' else []
+       b=self.heap.alloc(v,slots);self.witness[-1]['formation']=self.heap.blocks[b]['name']
+     new(dst,b,self.meta(f,paid,'parameter' if op=='ENTRY' else 'temporary',bound=self.prefix if op=='ENTRY' else 0))
+    elif a=='tail':pending=[transfer(self.rows[j]['dest']) for j in ch];reserved=self.activation
+   elif a=='pass':
+    witness=self.paid[-1];ts=[transfer(self.rows[j]['dest']) for j in r['children']];self.inv();retz=self.run_body('definition_'+r['formals'][8:],ts,(i,witness));key,t=retz;self.transit.pop(key);x=self.heap.get(t)
+    if x['assigned']:raise Unknown('assigned return ticket')
+    x['act']=f['act'];x['paid']=witness;x['role']='temporary';x['origin']=None;put(r['dest'],t,key)
+   elif a=='jump':
+    if cells or pending is None or not self.sets or self.sets[-1]['row']!=i:raise Unknown('tail transfer')
+    f['act']=reserved
+    for j,z in enumerate(pending):receive(j,z,f['act'])
+    self.sets.pop();pending=None;pc=body_start;last=[]
+   elif a=='bind':
+    c=self.rows[r['children'][0]]['dest'];t,src=take(c);x=self.heap.get(t);x['bound']=self.prefix;x['role']='let';put(r['binding'],t,src)
+   elif a=='release':t,src=take(i);self.heap.drop(t,src)
+   elif a=='select':
+    if not self.subjects or self.subjects[-1][:2]!=(f['id'],i):raise Unknown('subject nesting')
+    q=self.subjects.pop();c=self.rows[r['children'][0]]['dest'];t=at(c);x=self.heap.get(t);v=self.heap.value(t);ar=r['arms'];k=None
+    if is_case(v) and v[1]==self.m['choices'][r['choice']][0]:
+     k=next((j for j,z in enumerate(ar) if z[0]==v[2]),None)
+     if k is not None:new(ar[k][1],self.heap.blocks[x['block']]['slots'][0],self.meta(f,None,'branch',q,bound=self.prefix))
+     elif len(r['children'])==len(ar)+2:k=len(ar)
+    if k is None:new(r['dest'],self.none,self.meta(f,x['paid'],'bare-none',q))
+    # Crucially new owner acquired *while subject remains owned*: check peak.
+    self.inv();t,src=take(c);self.heap.drop(t,src)
+    if pc-1 in branches:
+     starts,after=branches[pc-1]
+     if k is None:pc=after+1
+     else:pc=starts[k]+1;last.append(after)
+   elif a=='arm':
+    if not last:raise Unknown('arm with no select')
+    pc=last.pop()+1
+   elif a=='join':
+    if not last or last.pop()!=pc-1:raise Unknown('join')
+   elif a in ('return','move'):
+    t=at(i);x=self.heap.get(t)
+    if x['assigned']:raise Unknown('return assigned ticket')
+    if a=='move':t,src=take(i);self.heap.move(t,src,'projection');x['act']=0;self.proj=t
+    else:ret=transfer(i)
+   elif a=='project':self.result=self.heap.value(self.proj)
+   elif a=='release_projection':self.heap.drop(self.proj,'projection');self.proj=None
+   elif a=='finish':
+    if cells:raise Unknown('finish live frame')
+    self.frames.pop();self.inv();return ret
+   else:raise Unknown('instruction '+a)
+   self.inv()
+  raise Unknown('no finish')
+ def run(self):
+  try:self.run_body('root');end=('result',pub(self.result))
+  except Cut:
+   # Macro cleanup: retire each actual holder; no raw C dying cursor proof.
+   for f in reversed(self.frames):
+    for c in sorted(f['cells'],reverse=True):self.heap.drop(f['cells'][c],self.holder(f,c))
+    f['cells'].clear()
+   for k,t in self.transit.items():self.heap.drop(t,k)
+   self.transit.clear();self.frames.clear();self.sets.clear();self.subjects.clear()
+   if self.proj is not None:self.heap.drop(self.proj,'projection');self.proj=None
+   end=('stop',self.axis);self.inv()
+  sample=self.sample or ((0,0),tuple(g-s for s,g in zip(self.spent,self.grant)))
+  return self.events,end,sample,self.steps

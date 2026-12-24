@@ -1,0 +1,52 @@
+q0558/delivery/Holder.lean:33:17: error: unsolved goals
+case cons.isTrue
+s g src dst b : Nat
+t : Ticket
+ts : List Ticket
+ih :
+  (List.filter (fun t => t.block == b)
+        (List.map
+          (fun t =>
+            if t.slot = s ∧ t.generation = g ∧ t.holder = src then
+              { slot := s, generation := g, block := t.block, holder := dst }
+            else t)
+          ts)).length =
+    (List.filter (fun t => t.block == b) ts).length
+h✝ : t.slot = s ∧ t.generation = g ∧ t.holder = src
+⊢ (List.filter (fun t => t.block == b)
+        ({ slot := s, generation := g, block := t.block, holder := dst } ::
+          List.map
+            (fun t =>
+              if t.slot = s ∧ t.generation = g ∧ t.holder = src then
+                { slot := s, generation := g, block := t.block, holder := dst }
+              else t)
+            ts)).length =
+    (List.filter (fun t => t.block == b) (t :: ts)).length
+
+case cons.isFalse
+s g src dst b : Nat
+t : Ticket
+ts : List Ticket
+ih :
+  (List.filter (fun t => t.block == b)
+        (List.map
+          (fun t =>
+            if t.slot = s ∧ t.generation = g ∧ t.holder = src then
+              { slot := s, generation := g, block := t.block, holder := dst }
+            else t)
+          ts)).length =
+    (List.filter (fun t => t.block == b) ts).length
+h✝ : t.slot = s → t.generation = g → ¬t.holder = src
+⊢ (List.filter (fun t => t.block == b)
+        (t ::
+          List.map
+            (fun t =>
+              if t.slot = s ∧ t.generation = g ∧ t.holder = src then
+                { slot := s, generation := g, block := t.block, holder := dst }
+              else t)
+            ts)).length =
+    (List.filter (fun t => t.block == b) (t :: ts)).length
+'move_handles' depends on axioms: [propext, Quot.sound]
+'move_refs' depends on axioms: [sorryAx]
+'moved_ticket' depends on axioms: [propext]
+'move_total' depends on axioms: [sorryAx]

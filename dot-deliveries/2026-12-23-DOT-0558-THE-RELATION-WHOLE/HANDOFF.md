@@ -1,0 +1,4 @@
+Status: PARTIAL — stronger macro relation, actual admission gate, 1192 exact projection lines, 23 whole pre-entry records, 12 text faults and12 state faults caught. Full active wire printer and full C R+ open. 7 image-only differences actual offer admission precedence.
+Lessons: an image encodes program-side grounds, not every offer; independently admit actual observer before model, insist on byte printer rather than copying reference evidence.
+New ideas: certify source table dimensions via finite chain proof, then separate semantic event scratch normal form from serialized wire; project exact name/slot accesses without conflating full record equivalence.
+Subagents: max lead author, separate max independent blind paper+text reader (4/4 altered correctly), no native execution or own-review verdict. Start/end UTC files.
