@@ -1,0 +1,3 @@
+PARTIAL — 20/20 program-graph and 40/40 result/debit matches; kernel local/call/finite tree and pattern/rule-scope lemmas conditional on named partial-function equations. Entire arbitrary document theorem open. No installation.
+Lessons: lexical resolution is a unique indexed occurrence, not a first textual match; finite derivation certificates isolate partial-reader obligations from evaluator proofs.
+New ideas: make the source reader emit a finite checked tree certificate while walking, so graph comparisons can be replaced by a replayable name-resolution witness before asking for a total parser theorem.
