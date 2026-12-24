@@ -48,6 +48,7 @@ def readable(doc):
     def ref(v): return v if type(v) is int else ["tuple", [words[x] for x in v[1]]] if v[0] == "tuple" else v[:4] + [words[v[4]]]
     return {"program": {"entry": "main", "definitions": defs}, "declarations": doc["declarations"], "builtin_pool": [], "pool": {words[k]: ref(v) for k, v in doc["pool"].items()}}
 def dump(p, x): p.write_bytes((json.dumps(x, indent=1, ensure_ascii=False) + "\n").encode())
+def dump2(p, x): p.write_bytes((json.dumps(x, indent=2, ensure_ascii=False) + "\n").encode())
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 if __name__ == "__main__":
     exe, clone = sys.argv[1], pathlib.Path(sys.argv[2]).resolve(); ex = clone / "examples"; d = ex / "14-changing-table"; d.mkdir(exist_ok=True)
@@ -59,7 +60,7 @@ if __name__ == "__main__":
     cat = json.loads((ex / "catalogue.json").read_text()); cat = [c for c in cat if c["name"] != d.name]
     def pin(ans):
         dump(d / "answers.json", ans)
-        dump(ex / "catalogue.json", cat + [{"name": d.name, "kind": "value", "program_sha256": sha(d / "program.json"), "answers_sha256": sha(d / "answers.json")}])
+        dump2(ex / "catalogue.json", cat + [{"name": d.name, "kind": "value", "program_sha256": sha(d / "program.json"), "answers_sha256": sha(d / "answers.json")}])
         s = (ex / "run.py").read_text(); (ex / "run.py").write_text(re.sub(r"CAT_SHA = '\w+'", f"CAT_SHA = '{sha(ex / 'catalogue.json')}'", s))
     # the expected answers are worked out here, without the evaluator; the price is measured once and then pinned
     ans = []

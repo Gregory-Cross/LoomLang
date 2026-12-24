@@ -1,0 +1,392 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -225,6 +225,7 @@
+   | Case_of of string * string * resolution * Branch_map.t * string option
+       (* subject site, choice, the retained branch map, else *)
+   | Get of string * string
++  | Put of string * string * string  (* tuple, position and value sites (page X1) *)
+   | Length of string
+   | Sum of string * string
+   | Subtract of string * string      (* left and right operand sites, in order *)
+@@ -285,7 +286,11 @@
+ }
+ 
+ let tuple_profile = function "a2-tuple-pair" | "a2-pair" -> true | _ -> false
+-let e3 = function "a3a-pair" | "a3b-pair" -> true | _ -> false
++(* x-put-pair is a trial profile that no edition uses: a3b-pair and one more
++   form, put (page X1). *)
++let puts = function "x-put-pair" -> true | _ -> false
++let e3b profile = profile = "a3b-pair" || puts profile
++let e3 profile = profile = "a3a-pair" || e3b profile
+ 
+ type ('b, 'c) start = {
+   intervention : intervention option;
+@@ -386,6 +391,7 @@
+    has no price; it belongs to the descriptor that prices case formation. *)
+ let rows = function
+   | "a3b-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection"]
++  | "x-put-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection"; "put"]
+   | "a3a-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"]
+   | "a2-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "add"; "sub"; "get"; "length"]
+   | "a2-tuple-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"]
+@@ -587,7 +593,7 @@
+       Con (name, n, resolve name n, List.map (pattern resolve) (items subpatterns)))
+   | _ -> fail (path j.path "0") "unknown pattern form"
+ 
+-let node ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
++let node ~put_mode ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
+   let xs = items j in
+   let tag = tag j xs in
+   match tag with
+@@ -674,6 +680,11 @@
+       let seed = text seed in
+       let body = text body in
+       For (bound, seed, body)
++  | "put" when put_mode ->
++      let _, (first, (second, (third, ()))) = unpack j four xs in
++      let base = text first in
++      let index = text second in
++      let value = text third in Put (base, index, value)
+   | "length" when e3_mode || tuple_mode || b11 () ->
+       let _, (child, ()) = unpack j two xs in Length (text child)
+   | ("get" | "add") when (e3_mode && tag = "get") || tuple_mode || b11 () ->
+@@ -927,7 +938,7 @@
+     in
+     (let _loom_order_42845_0 = (List.map text (items (member "parameters" j))) in
+      let _loom_order_42845_1 = (List.map (fun (occurrence, form) ->
+-          occurrence, node ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
++          occurrence, node ~put_mode:(puts tuple_name) ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
+      { name; memberships; conditions; result_check;
+       parameters = (_loom_order_42845_0);
+       shape;
+@@ -1185,7 +1196,7 @@
+   | Primitive (op, _) -> primitive_name op
+   | Local _ -> "local" | Literal _ -> "literal" | Call _ -> "call"
+   | Let _ -> "let" | Tuple _ -> "tuple" | Case _ -> "case" | Case_of _ -> "analysis"
+-  | Get _ -> "get" | Length _ -> "length"
++  | Get _ -> "get" | Put _ -> "put" | Length _ -> "length"
+   | Sum _ -> "add" | Subtract _ -> "sub" | For _ -> "for"
+ 
+ (* The written content of a catalogue entry, for the document check below. *)
+@@ -1643,6 +1654,7 @@
+       | Primitive (_, (left,right)) -> List.iter (walk scope) [left;right]
+       | Length child -> walk scope child
+       | Get (left, right) -> List.iter (walk scope) [left;right]
++      | Put (base, index, value) -> List.iter (walk scope) [base;index;value]
+       | Sum (left, right) | Subtract (left, right) -> List.iter (walk scope) [left;right]
+       | For (bound, seed, body) ->
+         List.iter (walk scope) [bound;seed];
+@@ -1706,6 +1718,7 @@
+            | Let (initializer_, body) -> Let (initializer_, body)
+            | Primitive (op, members) -> Primitive (op, members)
+            | Get (left, right) -> Get (left, right)
++           | Put (base, index, value) -> Put (base, index, value)
+            | Length child -> Length child
+            | Sum (left, right) -> Sum (left, right)
+            | Subtract (left, right) -> Subtract (left, right)
+@@ -1799,6 +1812,7 @@
+         | Let (initializer_, body) -> mark initializer_; mark body
+         | Length child -> mark child
+         | Get (left, right) | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.iter mark [left;right]
++        | Put (base, index, value) -> List.iter mark [base;index;value]
+         | For (bound, seed, body) -> List.iter mark [bound;seed;body]
+         | Tuple members -> List.iter mark members
+         | Case (_, _, _, payload) -> mark payload
+@@ -1847,7 +1861,7 @@
+           let inspect = function
+             | _, Call (callee, _) -> Some callee
+             | _, Length x -> check x; None
+-            | _, (Primitive (_, (l,r)) | Get (l,r) | Sum (l,r) | Subtract (l,r)) ->
++            | _, (Primitive (_, (l,r)) | Get (l,r) | Put (l,r,_) | Sum (l,r) | Subtract (l,r)) ->
+                 check l; check r; None
+             | _ -> None in
+           reach (List.filter_map inspect live.(c.position) @ rest)
+@@ -1893,6 +1907,7 @@
+       | Call (_, arguments) -> List.iter witnessed arguments
+       | Length child -> witnessed child
+       | Get (left, right) | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.iter witnessed [left;right]
++      | Put (base, index, value) -> List.iter witnessed [base;index;value]
+       | For (bound, seed, _) -> List.iter witnessed [bound;seed]
+       | Tuple members -> List.iter witnessed members
+       | Case (_, _, _, payload) -> witnessed payload
+@@ -2053,6 +2068,7 @@
+       | Let (initializer_, body) -> reaches d initializer_ || reaches d body
+       | Length child -> reaches d child
+       | Get (left, right) | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.exists (reaches d) [left;right]
++      | Put (base, index, value) -> List.exists (reaches d) [base;index;value]
+       | For (bound, seed, body) -> List.exists (reaches d) [bound;seed;body]
+       | Tuple members -> List.exists (reaches d) members
+       | Case (_, _, _, payload) -> reaches d payload
+@@ -2076,6 +2092,7 @@
+       | Length child -> operand child
+       | Get (left, right) | Primitive (_, (left, right)) | Sum (left, right) | Subtract (left, right) ->
+         List.iter operand [left; right]
++      | Put (base, index, value) -> List.iter operand [base; index; value]
+       | For (bound, seed, body) -> List.iter operand [bound; seed; body]
+       | Local _ | Literal _ | Call _ | Let _ | Tuple _ | Case _ | Case_of _ -> ())
+       (live_of d))
+@@ -2884,7 +2901,7 @@
+                    let _loom_ord4_128450_1 = (handles @ declarations @ roots
+   @ missing_tests @ constructors @ analyses @ heads @
+     (match s.builtin_pool with
+-       | Some _ when s.profile = "a3b-pair" -> []
++       | Some _ when e3b s.profile -> []
+        | Some _ when e3 s.profile ->
+            let missing operation locus =
+              {flat=None; located=Some (located "profile" "missing-operation-row" locus
+@@ -3127,7 +3144,7 @@
+         let bound = expression call context d env initializer_ in
+         expression call context d ((Let_of (d.name, occurrence), bound) :: env) body
+       | Primitive (_, (left,right)) -> ignore (in_order call context d env [left;right]); Unknown
+-      | Get _ | Length _ -> failwith "Program: B11 site in B4 admission"
++      | Get _ | Put _ | Length _ -> failwith "Program: B11 site in B4 admission"
+       | Sum (left, right) | Subtract (left, right) -> ignore (in_order call context d env [left;right]); Natural
+       | For (bound, seed, body) ->
+         ignore (in_order call context d env [bound;seed]);
+@@ -3301,6 +3318,7 @@
+   val next_slot : t -> reference -> int -> reference list option -> reference * reference list
+   val contribution : t -> (* probe only *)phase:string -> (* end probe only *)legacy_empty:bool -> reference -> int option * bool
+   val payload : t -> (* probe only *)phase:string -> (* end probe only *)reference -> string
++  val with_slot : t -> (* probe only *)phase:string -> (* end probe only *)reference -> int -> reference -> stored
+ end = struct
+   type t = stored References.t ref
+   let create () = ref References.empty
+@@ -3347,6 +3365,18 @@
+     match (read values (* probe only *)phase "natural-payload" (* end probe only *)reference(* probe only *) 0(* end probe only *)).payload with
+     | Some v -> Core.id v
+     | None -> failwith "Program: payload read of a value that is no natural"
++  (* The tuple that has [placed] at position [n], from zero, or one more
++     member if [n] is the arity. The text copies all slots; the price is that
++     of the shared tree on page X1. *)
++  let with_slot values (* probe only *)~phase (* end probe only *)reference n placed =
++    let old = read values (* probe only *)phase "slots" (* end probe only *)reference(* probe only *) 0(* end probe only *) in
++    let rec go k before = function
++      | _ :: rest when k = n -> List.rev_append before (placed :: rest)
++      | x :: rest -> go (k+1) (x :: before) rest
++      | [] when k = n -> List.rev (placed :: before)
++      | [] -> invalid_arg "put outside" in
++    let slots = go 0 [] old.slots in
++    { header = Tuple_node (List.length slots); slots; contribution = Some 1; empty = false; payload = None }
+ end
+ 
+ (* probe only *)let on_read = Values.on_read(* end probe only *)
+@@ -3753,7 +3783,7 @@
+                 (turn (Nat.add index Nat.one))
+             end in
+           turn Nat.zero first))
+-      | Get _ | Length _ | Sum _ | Call _ | Primitive _ | Tuple _ | Case _ | Case_of _ -> failwith "Program: a form outside the B13 grammar"
++      | Get _ | Put _ | Length _ | Sum _ | Call _ | Primitive _ | Tuple _ | Case _ | Case_of _ -> failwith "Program: a form outside the B13 grammar"
+     and enter d value k =
+       match d.shape, d.parameters with
+       | Plain root, [parameter] -> eval d [Parameter_of (d.name, parameter), value] root k
+@@ -4300,7 +4330,7 @@
+   let visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
+   let analysis_visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
+   (* B11. Unsigned 64-bit counter, bounded by L before conversion for JSON. *)
+-  let analysis_counts = if s.profile="a3b-pair" then Some (Hashtbl.create 16) else None in
++  let analysis_counts = if e3b s.profile then Some (Hashtbl.create 16) else None in
+   let commits = ref 0 and activations = ref 0 and formed = ref 0 in
+   (* B11's catalogue includes unused numbers. Install the admitted
+      argument first, then literals in written order, once per name.
+@@ -4534,7 +4564,7 @@
+   let checked_definitions = List.filter_map (fun d ->
+     Option.map (fun record -> d.name, record) (d.result_check)) s.definitions in
+   let manifest =
+-    if not s.rule_mode && s.profile <> "a3b-pair" then []
++    if not s.rule_mode && not (e3b s.profile) then []
+     else
+       let coverage =
+         List.filter_map (fun d ->
+@@ -4745,7 +4775,7 @@
+      | Some (activation,sites,cells,pos)
+        when activation=paid.p_activation && List.mem paid.p_occurrence sites ->
+          if pos<0 || pos>=Array.length cells ||
+-            (s.profile <> "a3b-pair" && Option.is_some cells.(pos)) then
++            (not (e3b s.profile) && Option.is_some cells.(pos)) then
+            invalid_arg "producer destination";
+          w.destination <- Some (cells,pos,Some paid)
+      | _ -> ());
+@@ -5033,7 +5063,7 @@
+                 u.body_id
+             | u::_ -> find binder u.older in
+           match owner with None -> 0 | Some b -> find b (current ()).owners.top in
+-    let checked = if s.profile="a3b-pair" then Some (source_id ()) else None in
++    let checked = if e3b s.profile then Some (source_id ()) else None in
+     let paid, () =
+       event ~definition:env.d.name ~occurrence ~kind ~activation:(Some env.activation) ~source
+         ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
+@@ -5357,7 +5387,7 @@
+   (* The edition must supply a quote field and admitted none together.
+      B11 supplies Add. A2 also supplies Sub. *)
+   let arithmetic_wrong_kind_field s adding = match s.profile with
+-    | "a3b-pair" | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
++    | "a3b-pair" | "x-put-pair" | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
+     | "b11-pair" -> Some "wrong_kind_add_price"
+     | _ -> None in
+ 
+@@ -5843,8 +5873,165 @@
+             publish [checked] "in-range" "field-slot" [read] result [])
+       | _ -> perform [] (work,Nat.zero) false headers wrong
+   in
++  (* Page X1. The work is known from the headers; the position is found and
++     the cells counted under the work hold, as Add sizes its result. *)
++  let run_put env occurrence source base index_reference placed =
++    let definition = env.d.name in
++    let base_tag, base_amount, base_header = access_header 1 base in
++    let index_tag, width, index_header = access_header 2 index_reference in
++    let _, placed_amount, placed_header = access_header 3 placed in
++    let headers = Json.Arr [obj base_header;obj index_header;obj placed_header] in
++    let common_work = base_amount + width + placed_amount + 1 in
++    let none = (Option.get constants).c_none in
++    let nothing route = ["route",str route;"reference",reference_json none;"accesses",Json.Arr [];
++      "result_source",obj ["kind",str "admitted-none";"reference",reference_json none]] in
++    match base_tag, index_tag with
++    | Tuple_node arity, Natural_node ->
++      let site = site_id definition occurrence in
++      reached_site := site;
++      let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
++      Hashtbl.replace visits site visit;
++      let work = Nat.of_int (common_work + 3 * (width + 1)) in
++      let (bw,bc) as before = Core.available a and prefix_before = prefix () in
++      let fragments = ref [] in
++      let fragment phase fields = fragments := obj (("phase",str phase)::fields) :: !fragments in
++      fragment "Quote" ["requested",Json.Arr [Json.Num work;Json.Null];"operand_headers",headers;
++        "put_price",obj ["index_width",i width;"value_contribution",i placed_amount;"work",Json.Num work]];
++      let row phase ~construction ~deficits ~reached ~released ~paid ~terminal =
++        let after,settled,total,latest = match paid with
++          | None -> prefix_before, before, Core.committed a, Core.last a
++          | Some q -> prefix_before+1, minus before q, plus (Core.committed a) q, q in
++        let half = function None -> Json.Null | Some n -> Json.Num n in
++        obj (common @ [
++          "activation",i env.activation;"attempted_debit",(match paid with None -> Json.Null | Some q -> pair q);
++          "balances_before",pair before;"committed_pair",pair total;"committed_prefix_after",i after;
++          "committed_prefix_before",i prefix_before;"debit_attempted",Json.Bool (Option.is_some paid);
++          "deficits",Json.Arr [Json.Num (fst deficits);half (snd deficits)];
++          "definition",str definition;"event",str "put";
++          "event_debit",pair (Option.value paid ~default:zero);"fragments",Json.Arr (List.rev !fragments);
++          "held_account",Json.Arr [];"holds_consumed",Json.Arr (match paid with None -> [] | Some q -> [pair q]);
++          "holds_reached",Json.Arr reached;"holds_released",Json.Arr released;"initial",pair grant;
++          "kind",str "private-event";"latest_debit",pair latest;"occurrence",str occurrence;
++          "outstanding",pair zero;"pending_arguments",Json.Arr env.pending_arguments;"phase",str phase;
++          "request_prefix",Json.Arr [];"requested",Json.Arr [Json.Num work;half construction];
++          "settled",pair settled;"site",str site;"source",source;"start_context",start_context;
++          "terminal",obj terminal;"trail_prefix",Json.Arr [];"visit",i visit ]
++          @ (match !primitive_frames with [] -> [] | stack -> ["pending_primitives",Json.Arr (List.rev stack)])
++          @ (match env.pending_construction with [] -> []
++             | fields -> ["pending_construction",Json.Arr fields])) in
++      let refuse phase axis ~construction ~deficits ~reached ~released =
++        let stop = obj ["axis",str axis;"definition",str definition;"limiting_scope",str s.scope;
++          "occurrence",str occurrence;"phase",str phase;"site",str site;"visit",i visit] in
++        emit out (row phase ~construction ~deficits ~reached ~released ~paid:None ~terminal:["stop",stop]);
++        raise (Stopped (axis,stop,visit)) in
++      let view = Core.view a site [digits (Option.get (current ()).nums) index_reference] in
++      if Nat.compare work bw > 0 then begin
++        fragment "WorkCheck" ["affordable",Json.Bool false];
++        Core.stop view;
++        refuse "WorkCheck" "work" ~construction:None ~deficits:(Nat.sub_trunc work bw,None) ~reached:[] ~released:[]
++      end;
++      fragment "WorkCheck" ["affordable",Json.Bool true];
++      let hold = Core.hold_work view work in
++      let work_only = pair (work,Nat.zero) in
++      fragment "WorkHold" ["pair",work_only;"unreserved",pair (Core.available a)];
++      let index, reads =
++        if Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0 then None, []
++        else begin
++          (* The width bound makes every prefix fit an OCaml int. *)
++          let n = ref 0 in
++          for bit = width - 1 downto 0 do
++            n := (!n lsl 1) lor (if Core.bit view hold 1 bit then 1 else 0)
++          done;
++          Some !n, [obj ["phase",str "PositionCheck";"access",str "index-value";"position",i 2;
++            "reference",reference_json index_reference;"value",i !n]]
++        end in
++      let place = match index with Some n when n <= arity -> Some n | _ -> None in
++      let construction = match place with
++        | None -> Nat.zero
++        | Some n -> let d = Nat.bits (Nat.of_int (n+1)) in Nat.add Nat.one (Nat.add d (Nat.add d d)) in
++      fragment "PositionCheck" ["tuple",reference_json base;"index",reference_json index_reference;
++        "arity",i arity;"in_range",Json.Bool (Option.is_some place);
++        "construction",Json.Num construction;"accesses",Json.Arr reads];
++      if Nat.compare construction bc > 0 then begin
++        let short = Nat.sub_trunc construction bc in
++        fragment "ConstructionCheck" ["affordable",Json.Bool false;"deficit",Json.Num short];
++        Core.stop view;
++        fragment "Release" ["pair",work_only];
++        refuse "ConstructionCheck" "construction" ~construction:(Some construction)
++          ~deficits:(Nat.zero,Some short) ~reached:[work_only] ~released:[work_only]
++      end;
++      let q = work,construction in
++      let full = ["pair",pair q;"replaces",work_only;"unreserved",pair (minus before q)] in
++      let settle = row ~construction:(Some construction) ~deficits:(Nat.zero,Some Nat.zero)
++        ~reached:[work_only;pair q] in
++      let ready = prepare_stop definition occurrence visit q (fun cause stop ->
++        let saved = !fragments in
++        fragment "FullHold" full;
++        fragment "HostStop" ["after",str "hold";"cause",str cause;"outstanding",pair q];
++        fragment "Release" ["pair",pair q];
++        let line = settle "HostStop" ~released:[pair q] ~paid:None ~terminal:["stop",stop] in
++        fragments := saved; line) in
++      Core.reserve view hold construction;
++      take_hold view ready;
++      fragment "FullHold" full;
++      begin_stage view hold;
++      let publication, reference = match place with
++        | None -> stage_action (Acquire (none,0,3)); nothing "out-of-range", none
++        | Some n ->
++          let owned = operands 3 in
++          let old = if owned.(0) = 0 then Array.make arity 0
++            else (Bodies.find owned.(0) (current ()).owners.bodies).children in
++          let edges = Array.init (max arity (n+1)) (fun k -> if k = n then owned.(2) else old.(k)) in
++          let stored = Values.with_slot (active_store base) (* probe only *)~phase:"Stage" (* end probe only *)base n placed in
++          let reference = fresh_name () in
++          Values.add (staged_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference stored;
++          stage_action (Make (reference,edges,3));
++          ["route",str (if n < arity then "inside" else "end");"header",header_json stored.header;
++           "base",reference_json base;"index",i n;"placed",reference_json placed;
++           "reference",reference_json reference;"accesses",Json.Arr []], reference in
++      fragment "Stage" publication;
++      let paid = { p_activation = env.activation; p_ordinal = prefix_before + 1; p_definition = definition;
++                   p_occurrence = occurrence; p_visit = visit; run_token; ticket = None } in
++      let where = paid_json paid in
++      let stopped = paid_stop paid q in
++      fragment "Commit" ["debit",pair q;"paid_event",where;"publication",obj publication];
++      let line = settle "Commit" ~released:[] ~paid:(Some q)
++        ~terminal:(["commit",where] @ (match stopped with None -> [] | Some (_,stop) -> ["stop",stop])) in
++      publish_paid view hold site paid q stopped line;
++      { reference; witness = Paid paid }
++    | _ ->
++      let paid, reference =
++        event_with_check ~inputs:[] ~definition ~occurrence ~kind:"put" ~activation:(Some env.activation)
++          ~source ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
++          ~q:(Nat.of_int common_work,Nat.zero) ~quote:["operand_headers",headers] ~pair_check:false
++          ~stage:(fun _ _ _ -> stage_action (Acquire (none,0,3)); [], nothing "wrong-kind", none) in
++      { reference; witness = Paid paid }
++  in
+   let rec eval env occurrence (k : obtained -> unit) : unit =
+     match site_node env.d occurrence with
++    | Put (base, index, value) ->
++      let rec obtain position completed reversed = function
++        | [] ->
++          let base, index, value = match List.rev reversed with
++            | [t;n;v] -> t.reference, n.reference, v.reference | _ -> assert false in
++          let source = obj ["operands",Json.Arr (List.rev completed)] in
++          let site = site_id env.d.name occurrence in
++          reached_site := site;
++          let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
++          before_quote ~definition:env.d.name ~occurrence ~kind:"put" ~visit ~activation:(Some env.activation)
++            ~source ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction;
++          k (run_put env occurrence source base index value)
++        | child :: rest ->
++          let frame = obj ["activation",i env.activation;"definition",str env.d.name;
++            "occurrence",str occurrence;"site",str (site_id env.d.name occurrence);
++            "event",str "put";"position",i position;"child",str child;
++            "completed",Json.Arr (List.rev completed)] in
++          let previous = !primitive_frames in
++          primitive_frames := frame :: previous;
++          eval env child (fun o ->
++            primitive_frames := previous;
++            obtain (position+1) (completed_operand env.d.name position (child,o) :: completed) (o :: reversed) rest) in
++      obtain 1 [] [] [base;index;value]
+     | (Get _ | Length _) as operation ->
+       let kind = kind_of operation in
+       let first, second = match operation with

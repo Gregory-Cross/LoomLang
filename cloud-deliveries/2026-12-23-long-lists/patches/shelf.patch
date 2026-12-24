@@ -1,0 +1,1663 @@
+diff --git a/examples/14-changing-table/README.md b/examples/14-changing-table/README.md
+new file mode 100644
+index 0000000..5acb6ef
+--- /dev/null
++++ b/examples/14-changing-table/README.md
+@@ -0,0 +1,22 @@
++# A table that changes
++
++The program keeps a table of n numbers, all 0 at first. It changes places of the table, then reads places, and adds up what it read. A position counts from 0.
++
++An input is `[n, changes, reads]`. A change is `[position, number]`, a read is a position. In [input-1.json](input-1.json) the table has 4 places. Place 1 becomes 7, place 3 becomes 5, place 1 becomes 9. Then places 1, 3 and 0 are read: 9 + 5 + 0 = 14.
++
++A Loom tuple of unknown length can't be built, and in a chain of pairs the k-th place is k steps away. So `zeros`, `halve` and `grow` build a tree whose leaves are the places. A fork holds the first position on its right side. `read` goes down by comparing; `change` goes down the same way and makes new forks on the way back. The old tree stays as it was. For twice as many places a change or a read costs one comparison more.
++
++If a position isn't below n, the answer is `option.0(⟨⟩)`.
++
++Try a table of 4 places with the one change `[2, 8]` and the reads `[2, 2]`: the answer is 16.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json) | `Result: 14` | 1993 work and 227 construction |
++| [input-2.json](input-2.json) | `Result: 510` | 15796 work and 1674 construction |
++
++```sh
++python3 examples/run.py 14-changing-table
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/14-changing-table/answers.json b/examples/14-changing-table/answers.json
+new file mode 100644
+index 0000000..730e314
+--- /dev/null
++++ b/examples/14-changing-table/answers.json
+@@ -0,0 +1,24 @@
++[
++ {
++  "input": "input-1.json",
++  "ending": {
++   "result": 14
++  },
++  "paid": [
++   1993,
++   227
++  ],
++  "sha256": "c03877c2aeeb3535aea4f990592e2b8d25d49d4a113694f88f66e2f8e242e773"
++ },
++ {
++  "input": "input-2.json",
++  "ending": {
++   "result": 510
++  },
++  "paid": [
++   15796,
++   1674
++  ],
++  "sha256": "d58903f0117b827a031f09aa450c21eddd00c240810e1081336f9331f1efe518"
++ }
++]
+diff --git a/examples/14-changing-table/input-1.json b/examples/14-changing-table/input-1.json
+new file mode 100644
+index 0000000..9928265
+--- /dev/null
++++ b/examples/14-changing-table/input-1.json
+@@ -0,0 +1,28 @@
++{
++ "data": [
++  4,
++  [
++   [
++    1,
++    7
++   ],
++   [
++    3,
++    5
++   ],
++   [
++    1,
++    9
++   ]
++  ],
++  [
++   1,
++   3,
++   0
++  ]
++ ],
++ "grant": {
++  "W": 20000,
++  "C": 2000
++ }
++}
+diff --git a/examples/14-changing-table/input-2.json b/examples/14-changing-table/input-2.json
+new file mode 100644
+index 0000000..ee447bf
+--- /dev/null
++++ b/examples/14-changing-table/input-2.json
+@@ -0,0 +1,93 @@
++{
++ "data": [
++  16,
++  [
++   [
++    3,
++    78
++   ],
++   [
++    7,
++    34
++   ],
++   [
++    8,
++    37
++   ],
++   [
++    2,
++    84
++   ],
++   [
++    14,
++    38
++   ],
++   [
++    14,
++    87
++   ],
++   [
++    12,
++    50
++   ],
++   [
++    3,
++    33
++   ],
++   [
++    7,
++    40
++   ],
++   [
++    11,
++    33
++   ],
++   [
++    11,
++    80
++   ],
++   [
++    4,
++    20
++   ],
++   [
++    8,
++    21
++   ],
++   [
++    0,
++    83
++   ],
++   [
++    2,
++    15
++   ],
++   [
++    10,
++    3
++   ]
++  ],
++  [
++   2,
++   8,
++   6,
++   12,
++   12,
++   14,
++   3,
++   3,
++   11,
++   5,
++   3,
++   15,
++   6,
++   8,
++   14,
++   6
++  ]
++ ],
++ "grant": {
++  "W": 100000,
++  "C": 10000
++ }
++}
+diff --git a/examples/14-changing-table/program.json b/examples/14-changing-table/program.json
+new file mode 100644
+index 0000000..d1fef43
+--- /dev/null
++++ b/examples/14-changing-table/program.json
+@@ -0,0 +1,1408 @@
++{
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "let_1",
++    "sites": {
++     "let_1": [
++      "let",
++      "get_1",
++      "writes_1"
++     ],
++     "get_1": [
++      "get",
++      "x_1",
++      "lit_1"
++     ],
++     "x_1": [
++      "local",
++      "main.x"
++     ],
++     "lit_1": [
++      "literal",
++      "zero"
++     ],
++     "writes_1": [
++      "call",
++      "writes",
++      [
++       "grow_1",
++       "bound_2",
++       "get_2",
++       "lit_4",
++       "get_3"
++      ]
++     ],
++     "grow_1": [
++      "call",
++      "grow",
++      [
++       "zeros_1"
++      ]
++     ],
++     "zeros_1": [
++      "call",
++      "zeros",
++      [
++       "bound_1",
++       "lit_2"
++      ]
++     ],
++     "bound_1": [
++      "local",
++      "main.let_1"
++     ],
++     "lit_2": [
++      "literal",
++      "list0_tuple"
++     ],
++     "bound_2": [
++      "local",
++      "main.let_1"
++     ],
++     "get_2": [
++      "get",
++      "x_2",
++      "lit_3"
++     ],
++     "x_2": [
++      "local",
++      "main.x"
++     ],
++     "lit_3": [
++      "literal",
++      "one"
++     ],
++     "lit_4": [
++      "literal",
++      "zero"
++     ],
++     "get_3": [
++      "get",
++      "x_3",
++      "lit_5"
++     ],
++     "x_3": [
++      "local",
++      "main.x"
++     ],
++     "lit_5": [
++      "literal",
++      "two"
++     ]
++    }
++   },
++   "writes": {
++    "parameters": [
++     "t",
++     "n",
++     "ws",
++     "k",
++     "qs"
++    ],
++    "root": "look_1",
++    "sites": {
++     "look_1": [
++      "case_of",
++      "compare_1",
++      "order",
++      [
++       [
++        0,
++        "let_1"
++       ]
++      ],
++      "reads_1"
++     ],
++     "compare_1": [
++      "prim",
++      "compare",
++      [
++       "k_1",
++       "length_1"
++      ]
++     ],
++     "k_1": [
++      "local",
++      "writes.k"
++     ],
++     "length_1": [
++      "length",
++      "ws_1"
++     ],
++     "ws_1": [
++      "local",
++      "writes.ws"
++     ],
++     "let_1": [
++      "let",
++      "get_1",
++      "look_2"
++     ],
++     "get_1": [
++      "get",
++      "ws_2",
++      "k_2"
++     ],
++     "ws_2": [
++      "local",
++      "writes.ws"
++     ],
++     "k_2": [
++      "local",
++      "writes.k"
++     ],
++     "look_2": [
++      "case_of",
++      "compare_2",
++      "order",
++      [
++       [
++        0,
++        "writes_1"
++       ]
++      ],
++      "lit_5"
++     ],
++     "compare_2": [
++      "prim",
++      "compare",
++      [
++       "get_2",
++       "n_1"
++      ]
++     ],
++     "get_2": [
++      "get",
++      "bound_1",
++      "lit_1"
++     ],
++     "bound_1": [
++      "local",
++      "writes.let_1"
++     ],
++     "lit_1": [
++      "literal",
++      "zero"
++     ],
++     "n_1": [
++      "local",
++      "writes.n"
++     ],
++     "writes_1": [
++      "call",
++      "writes",
++      [
++       "change_1",
++       "n_2",
++       "ws_3",
++       "add_1",
++       "qs_1"
++      ]
++     ],
++     "change_1": [
++      "call",
++      "change",
++      [
++       "t_1",
++       "get_3",
++       "get_4"
++      ]
++     ],
++     "t_1": [
++      "local",
++      "writes.t"
++     ],
++     "get_3": [
++      "get",
++      "bound_2",
++      "lit_2"
++     ],
++     "bound_2": [
++      "local",
++      "writes.let_1"
++     ],
++     "lit_2": [
++      "literal",
++      "zero"
++     ],
++     "get_4": [
++      "get",
++      "bound_3",
++      "lit_3"
++     ],
++     "bound_3": [
++      "local",
++      "writes.let_1"
++     ],
++     "lit_3": [
++      "literal",
++      "one"
++     ],
++     "n_2": [
++      "local",
++      "writes.n"
++     ],
++     "ws_3": [
++      "local",
++      "writes.ws"
++     ],
++     "add_1": [
++      "prim",
++      "add",
++      [
++       "k_3",
++       "lit_4"
++      ]
++     ],
++     "k_3": [
++      "local",
++      "writes.k"
++     ],
++     "lit_4": [
++      "literal",
++      "one"
++     ],
++     "qs_1": [
++      "local",
++      "writes.qs"
++     ],
++     "lit_5": [
++      "literal",
++      "option0_tuple"
++     ],
++     "reads_1": [
++      "call",
++      "reads",
++      [
++       "t_2",
++       "n_3",
++       "qs_2",
++       "lit_6",
++       "lit_7"
++      ]
++     ],
++     "t_2": [
++      "local",
++      "writes.t"
++     ],
++     "n_3": [
++      "local",
++      "writes.n"
++     ],
++     "qs_2": [
++      "local",
++      "writes.qs"
++     ],
++     "lit_6": [
++      "literal",
++      "zero"
++     ],
++     "lit_7": [
++      "literal",
++      "zero"
++     ]
++    }
++   },
++   "reads": {
++    "parameters": [
++     "t",
++     "n",
++     "qs",
++     "k",
++     "s"
++    ],
++    "root": "look_1",
++    "sites": {
++     "look_1": [
++      "case_of",
++      "compare_1",
++      "order",
++      [
++       [
++        0,
++        "let_1"
++       ]
++      ],
++      "s_2"
++     ],
++     "compare_1": [
++      "prim",
++      "compare",
++      [
++       "k_1",
++       "length_1"
++      ]
++     ],
++     "k_1": [
++      "local",
++      "reads.k"
++     ],
++     "length_1": [
++      "length",
++      "qs_1"
++     ],
++     "qs_1": [
++      "local",
++      "reads.qs"
++     ],
++     "let_1": [
++      "let",
++      "get_1",
++      "look_2"
++     ],
++     "get_1": [
++      "get",
++      "qs_2",
++      "k_2"
++     ],
++     "qs_2": [
++      "local",
++      "reads.qs"
++     ],
++     "k_2": [
++      "local",
++      "reads.k"
++     ],
++     "look_2": [
++      "case_of",
++      "compare_2",
++      "order",
++      [
++       [
++        0,
++        "reads_1"
++       ]
++      ],
++      "lit_2"
++     ],
++     "compare_2": [
++      "prim",
++      "compare",
++      [
++       "bound_1",
++       "n_1"
++      ]
++     ],
++     "bound_1": [
++      "local",
++      "reads.let_1"
++     ],
++     "n_1": [
++      "local",
++      "reads.n"
++     ],
++     "reads_1": [
++      "call",
++      "reads",
++      [
++       "t_1",
++       "n_2",
++       "qs_3",
++       "add_1",
++       "add_2"
++      ]
++     ],
++     "t_1": [
++      "local",
++      "reads.t"
++     ],
++     "n_2": [
++      "local",
++      "reads.n"
++     ],
++     "qs_3": [
++      "local",
++      "reads.qs"
++     ],
++     "add_1": [
++      "prim",
++      "add",
++      [
++       "k_3",
++       "lit_1"
++      ]
++     ],
++     "k_3": [
++      "local",
++      "reads.k"
++     ],
++     "lit_1": [
++      "literal",
++      "one"
++     ],
++     "add_2": [
++      "prim",
++      "add",
++      [
++       "s_1",
++       "read_1"
++      ]
++     ],
++     "s_1": [
++      "local",
++      "reads.s"
++     ],
++     "read_1": [
++      "call",
++      "read",
++      [
++       "t_2",
++       "bound_2"
++      ]
++     ],
++     "t_2": [
++      "local",
++      "reads.t"
++     ],
++     "bound_2": [
++      "local",
++      "reads.let_1"
++     ],
++     "lit_2": [
++      "literal",
++      "option0_tuple"
++     ],
++     "s_2": [
++      "local",
++      "reads.s"
++     ]
++    }
++   },
++   "read": {
++    "parameters": [
++     "t",
++     "i"
++    ],
++    "root": "look_1",
++    "sites": {
++     "look_1": [
++      "case_of",
++      "t_1",
++      "tree",
++      [
++       [
++        0,
++        "bound_1"
++       ],
++       [
++        1,
++        "look_2"
++       ]
++      ],
++      null
++     ],
++     "t_1": [
++      "local",
++      "read.t"
++     ],
++     "bound_1": [
++      "local",
++      "read.look_1.b0"
++     ],
++     "look_2": [
++      "case_of",
++      "compare_1",
++      "order",
++      [
++       [
++        0,
++        "read_1"
++       ]
++      ],
++      "read_2"
++     ],
++     "compare_1": [
++      "prim",
++      "compare",
++      [
++       "i_1",
++       "get_1"
++      ]
++     ],
++     "i_1": [
++      "local",
++      "read.i"
++     ],
++     "get_1": [
++      "get",
++      "bound_2",
++      "lit_1"
++     ],
++     "bound_2": [
++      "local",
++      "read.look_1.b1"
++     ],
++     "lit_1": [
++      "literal",
++      "zero"
++     ],
++     "read_1": [
++      "call",
++      "read",
++      [
++       "get_2",
++       "i_2"
++      ]
++     ],
++     "get_2": [
++      "get",
++      "bound_3",
++      "lit_2"
++     ],
++     "bound_3": [
++      "local",
++      "read.look_1.b1"
++     ],
++     "lit_2": [
++      "literal",
++      "one"
++     ],
++     "i_2": [
++      "local",
++      "read.i"
++     ],
++     "read_2": [
++      "call",
++      "read",
++      [
++       "get_3",
++       "i_3"
++      ]
++     ],
++     "get_3": [
++      "get",
++      "bound_4",
++      "lit_3"
++     ],
++     "bound_4": [
++      "local",
++      "read.look_1.b1"
++     ],
++     "lit_3": [
++      "literal",
++      "two"
++     ],
++     "i_3": [
++      "local",
++      "read.i"
++     ]
++    }
++   },
++   "change": {
++    "parameters": [
++     "t",
++     "i",
++     "v"
++    ],
++    "root": "look_1",
++    "sites": {
++     "look_1": [
++      "case_of",
++      "t_1",
++      "tree",
++      [
++       [
++        0,
++        "tree_1"
++       ],
++       [
++        1,
++        "look_2"
++       ]
++      ],
++      null
++     ],
++     "t_1": [
++      "local",
++      "change.t"
++     ],
++     "tree_1": [
++      "case",
++      "tree",
++      0,
++      "v_1"
++     ],
++     "v_1": [
++      "local",
++      "change.v"
++     ],
++     "look_2": [
++      "case_of",
++      "compare_1",
++      "order",
++      [
++       [
++        0,
++        "tree_2"
++       ]
++      ],
++      "tree_3"
++     ],
++     "compare_1": [
++      "prim",
++      "compare",
++      [
++       "i_1",
++       "get_1"
++      ]
++     ],
++     "i_1": [
++      "local",
++      "change.i"
++     ],
++     "get_1": [
++      "get",
++      "bound_1",
++      "lit_1"
++     ],
++     "bound_1": [
++      "local",
++      "change.look_1.b1"
++     ],
++     "lit_1": [
++      "literal",
++      "zero"
++     ],
++     "tree_2": [
++      "case",
++      "tree",
++      1,
++      "tuple_1"
++     ],
++     "tuple_1": [
++      "tuple",
++      [
++       "get_2",
++       "change_1",
++       "get_4"
++      ]
++     ],
++     "get_2": [
++      "get",
++      "bound_2",
++      "lit_2"
++     ],
++     "bound_2": [
++      "local",
++      "change.look_1.b1"
++     ],
++     "lit_2": [
++      "literal",
++      "zero"
++     ],
++     "change_1": [
++      "call",
++      "change",
++      [
++       "get_3",
++       "i_2",
++       "v_2"
++      ]
++     ],
++     "get_3": [
++      "get",
++      "bound_3",
++      "lit_3"
++     ],
++     "bound_3": [
++      "local",
++      "change.look_1.b1"
++     ],
++     "lit_3": [
++      "literal",
++      "one"
++     ],
++     "i_2": [
++      "local",
++      "change.i"
++     ],
++     "v_2": [
++      "local",
++      "change.v"
++     ],
++     "get_4": [
++      "get",
++      "bound_4",
++      "lit_4"
++     ],
++     "bound_4": [
++      "local",
++      "change.look_1.b1"
++     ],
++     "lit_4": [
++      "literal",
++      "two"
++     ],
++     "tree_3": [
++      "case",
++      "tree",
++      1,
++      "tuple_2"
++     ],
++     "tuple_2": [
++      "tuple",
++      [
++       "get_5",
++       "get_6",
++       "change_2"
++      ]
++     ],
++     "get_5": [
++      "get",
++      "bound_5",
++      "lit_5"
++     ],
++     "bound_5": [
++      "local",
++      "change.look_1.b1"
++     ],
++     "lit_5": [
++      "literal",
++      "zero"
++     ],
++     "get_6": [
++      "get",
++      "bound_6",
++      "lit_6"
++     ],
++     "bound_6": [
++      "local",
++      "change.look_1.b1"
++     ],
++     "lit_6": [
++      "literal",
++      "one"
++     ],
++     "change_2": [
++      "call",
++      "change",
++      [
++       "get_7",
++       "i_3",
++       "v_3"
++      ]
++     ],
++     "get_7": [
++      "get",
++      "bound_7",
++      "lit_7"
++     ],
++     "bound_7": [
++      "local",
++      "change.look_1.b1"
++     ],
++     "lit_7": [
++      "literal",
++      "two"
++     ],
++     "i_3": [
++      "local",
++      "change.i"
++     ],
++     "v_3": [
++      "local",
++      "change.v"
++     ]
++    }
++   },
++   "zeros": {
++    "parameters": [
++     "i",
++     "acc"
++    ],
++    "root": "look_1",
++    "sites": {
++     "look_1": [
++      "case_of",
++      "get_1",
++      "option",
++      [
++       [
++        1,
++        "acc_1"
++       ]
++      ],
++      "let_1"
++     ],
++     "get_1": [
++      "get",
++      "lit_1",
++      "i_1"
++     ],
++     "lit_1": [
++      "literal",
++      "tuple_option1_tuple"
++     ],
++     "i_1": [
++      "local",
++      "zeros.i"
++     ],
++     "acc_1": [
++      "local",
++      "zeros.acc"
++     ],
++     "let_1": [
++      "let",
++      "sub_1",
++      "zeros_1"
++     ],
++     "sub_1": [
++      "prim",
++      "sub",
++      [
++       "i_2",
++       "lit_2"
++      ]
++     ],
++     "i_2": [
++      "local",
++      "zeros.i"
++     ],
++     "lit_2": [
++      "literal",
++      "one"
++     ],
++     "zeros_1": [
++      "call",
++      "zeros",
++      [
++       "bound_1",
++       "list_1"
++      ]
++     ],
++     "bound_1": [
++      "local",
++      "zeros.let_1"
++     ],
++     "list_1": [
++      "case",
++      "list",
++      1,
++      "tuple_1"
++     ],
++     "tuple_1": [
++      "tuple",
++      [
++       "tuple_2",
++       "acc_2"
++      ]
++     ],
++     "tuple_2": [
++      "tuple",
++      [
++       "bound_2",
++       "lit_3"
++      ]
++     ],
++     "bound_2": [
++      "local",
++      "zeros.let_1"
++     ],
++     "lit_3": [
++      "literal",
++      "tree0_zero"
++     ],
++     "acc_2": [
++      "local",
++      "zeros.acc"
++     ]
++    }
++   },
++   "grow": {
++    "parameters": [
++     "row"
++    ],
++    "root": "look_1",
++    "sites": {
++     "look_1": [
++      "case_of",
++      "row_1",
++      "list",
++      [
++       [
++        0,
++        "lit_1"
++       ],
++       [
++        1,
++        "look_2"
++       ]
++      ],
++      null
++     ],
++     "row_1": [
++      "local",
++      "grow.row"
++     ],
++     "lit_1": [
++      "literal",
++      "tree0_zero"
++     ],
++     "look_2": [
++      "case_of",
++      "get_1",
++      "list",
++      [
++       [
++        0,
++        "get_2"
++       ],
++       [
++        1,
++        "grow_1"
++       ]
++      ],
++      null
++     ],
++     "get_1": [
++      "get",
++      "bound_1",
++      "lit_2"
++     ],
++     "bound_1": [
++      "local",
++      "grow.look_1.b1"
++     ],
++     "lit_2": [
++      "literal",
++      "one"
++     ],
++     "get_2": [
++      "get",
++      "get_3",
++      "lit_4"
++     ],
++     "get_3": [
++      "get",
++      "bound_2",
++      "lit_3"
++     ],
++     "bound_2": [
++      "local",
++      "grow.look_1.b1"
++     ],
++     "lit_3": [
++      "literal",
++      "zero"
++     ],
++     "lit_4": [
++      "literal",
++      "one"
++     ],
++     "grow_1": [
++      "call",
++      "grow",
++      [
++       "rev_1"
++      ]
++     ],
++     "rev_1": [
++      "call",
++      "rev",
++      [
++       "halve_1",
++       "lit_6"
++      ]
++     ],
++     "halve_1": [
++      "call",
++      "halve",
++      [
++       "row_2",
++       "lit_5"
++      ]
++     ],
++     "row_2": [
++      "local",
++      "grow.row"
++     ],
++     "lit_5": [
++      "literal",
++      "list0_tuple"
++     ],
++     "lit_6": [
++      "literal",
++      "list0_tuple"
++     ]
++    }
++   },
++   "halve": {
++    "parameters": [
++     "row",
++     "acc"
++    ],
++    "root": "look_1",
++    "sites": {
++     "look_1": [
++      "case_of",
++      "row_1",
++      "list",
++      [
++       [
++        0,
++        "acc_1"
++       ],
++       [
++        1,
++        "let_1"
++       ]
++      ],
++      null
++     ],
++     "row_1": [
++      "local",
++      "halve.row"
++     ],
++     "acc_1": [
++      "local",
++      "halve.acc"
++     ],
++     "let_1": [
++      "let",
++      "get_1",
++      "look_2"
++     ],
++     "get_1": [
++      "get",
++      "bound_1",
++      "lit_1"
++     ],
++     "bound_1": [
++      "local",
++      "halve.look_1.b1"
++     ],
++     "lit_1": [
++      "literal",
++      "zero"
++     ],
++     "look_2": [
++      "case_of",
++      "get_2",
++      "list",
++      [
++       [
++        0,
++        "list_1"
++       ],
++       [
++        1,
++        "let_2"
++       ]
++      ],
++      null
++     ],
++     "get_2": [
++      "get",
++      "bound_2",
++      "lit_2"
++     ],
++     "bound_2": [
++      "local",
++      "halve.look_1.b1"
++     ],
++     "lit_2": [
++      "literal",
++      "one"
++     ],
++     "list_1": [
++      "case",
++      "list",
++      1,
++      "tuple_1"
++     ],
++     "tuple_1": [
++      "tuple",
++      [
++       "bound_3",
++       "acc_2"
++      ]
++     ],
++     "bound_3": [
++      "local",
++      "halve.let_1"
++     ],
++     "acc_2": [
++      "local",
++      "halve.acc"
++     ],
++     "let_2": [
++      "let",
++      "get_3",
++      "halve_1"
++     ],
++     "get_3": [
++      "get",
++      "bound_4",
++      "lit_3"
++     ],
++     "bound_4": [
++      "local",
++      "halve.look_2.b1"
++     ],
++     "lit_3": [
++      "literal",
++      "zero"
++     ],
++     "halve_1": [
++      "call",
++      "halve",
++      [
++       "get_4",
++       "list_2"
++      ]
++     ],
++     "get_4": [
++      "get",
++      "bound_5",
++      "lit_4"
++     ],
++     "bound_5": [
++      "local",
++      "halve.look_2.b1"
++     ],
++     "lit_4": [
++      "literal",
++      "one"
++     ],
++     "list_2": [
++      "case",
++      "list",
++      1,
++      "tuple_2"
++     ],
++     "tuple_2": [
++      "tuple",
++      [
++       "tuple_3",
++       "acc_3"
++      ]
++     ],
++     "tuple_3": [
++      "tuple",
++      [
++       "get_5",
++       "tree_1"
++      ]
++     ],
++     "get_5": [
++      "get",
++      "bound_6",
++      "lit_5"
++     ],
++     "bound_6": [
++      "local",
++      "halve.let_1"
++     ],
++     "lit_5": [
++      "literal",
++      "zero"
++     ],
++     "tree_1": [
++      "case",
++      "tree",
++      1,
++      "tuple_4"
++     ],
++     "tuple_4": [
++      "tuple",
++      [
++       "get_6",
++       "get_7",
++       "get_8"
++      ]
++     ],
++     "get_6": [
++      "get",
++      "bound_7",
++      "lit_6"
++     ],
++     "bound_7": [
++      "local",
++      "halve.let_2"
++     ],
++     "lit_6": [
++      "literal",
++      "zero"
++     ],
++     "get_7": [
++      "get",
++      "bound_8",
++      "lit_7"
++     ],
++     "bound_8": [
++      "local",
++      "halve.let_1"
++     ],
++     "lit_7": [
++      "literal",
++      "one"
++     ],
++     "get_8": [
++      "get",
++      "bound_9",
++      "lit_8"
++     ],
++     "bound_9": [
++      "local",
++      "halve.let_2"
++     ],
++     "lit_8": [
++      "literal",
++      "one"
++     ],
++     "acc_3": [
++      "local",
++      "halve.acc"
++     ]
++    }
++   },
++   "rev": {
++    "parameters": [
++     "xs",
++     "acc"
++    ],
++    "root": "look_1",
++    "sites": {
++     "look_1": [
++      "case_of",
++      "xs_1",
++      "list",
++      [
++       [
++        0,
++        "acc_1"
++       ],
++       [
++        1,
++        "rev_1"
++       ]
++      ],
++      null
++     ],
++     "xs_1": [
++      "local",
++      "rev.xs"
++     ],
++     "acc_1": [
++      "local",
++      "rev.acc"
++     ],
++     "rev_1": [
++      "call",
++      "rev",
++      [
++       "get_1",
++       "list_1"
++      ]
++     ],
++     "get_1": [
++      "get",
++      "bound_1",
++      "lit_1"
++     ],
++     "bound_1": [
++      "local",
++      "rev.look_1.b1"
++     ],
++     "lit_1": [
++      "literal",
++      "one"
++     ],
++     "list_1": [
++      "case",
++      "list",
++      1,
++      "tuple_1"
++     ],
++     "tuple_1": [
++      "tuple",
++      [
++       "get_2",
++       "acc_2"
++      ]
++     ],
++     "get_2": [
++      "get",
++      "bound_2",
++      "lit_2"
++     ],
++     "bound_2": [
++      "local",
++      "rev.look_1.b1"
++     ],
++     "lit_2": [
++      "literal",
++      "zero"
++     ],
++     "acc_2": [
++      "local",
++      "rev.acc"
++     ]
++    }
++   }
++  }
++ },
++ "declarations": [
++  [
++   "list",
++   2
++  ],
++  [
++   "tree",
++   2
++  ],
++  [
++   "side",
++   2
++  ]
++ ],
++ "builtin_pool": [],
++ "pool": {
++  "zero": 0,
++  "empty": [
++   "tuple",
++   []
++  ],
++  "list0_tuple": [
++   "case",
++   "list",
++   2,
++   0,
++   "empty"
++  ],
++  "one": 1,
++  "two": 2,
++  "option0_tuple": [
++   "case",
++   "option",
++   2,
++   0,
++   "empty"
++  ],
++  "option1_tuple": [
++   "case",
++   "option",
++   2,
++   1,
++   "empty"
++  ],
++  "tuple_option1_tuple": [
++   "tuple",
++   [
++    "option1_tuple"
++   ]
++  ],
++  "tree0_zero": [
++   "case",
++   "tree",
++   2,
++   0,
++   "zero"
++  ]
++ }
++}
+diff --git a/examples/README.md b/examples/README.md
+index c3d151e..a878566 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
+ python3 examples/run.py all
+ ```
+ 
+-It runs 13 programs with two inputs each and prints 26 lines like these:
++It runs 14 programs with two inputs each and prints 28 lines like these:
+ 
+ ```text
+ 01-add-and-budget input-1.json | Result: 5 | 32 work and 3 construction | MATCH
+@@ -34,6 +34,7 @@ It runs 13 programs with two inputs each and prints 26 lines like these:
+ | [11-planar-triangle](11-planar-triangle/README.md) | a certificate that a graph can be drawn without crossings |
+ | [12-irreducible-polynomial](12-irreducible-polynomial/README.md) | two kinds of certificate that a polynomial has no factors |
+ | [13-code-distance](13-code-distance/README.md) | the least distance of a binary code, by going through all words |
++| [14-changing-table](14-changing-table/README.md) | a table with changes and reads at any place, kept as a tree |
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+@@ -69,6 +70,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
++An outside AI model wrote the programs, except 07 and 14. Other AI sessions read them, except 14. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+ 
+ Next: [a page for a language model](../docs/start/MODEL.md).
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index 18546cd..811be62 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -76,5 +76,11 @@
+     "kind": "code",
+     "program_sha256": "239d4474990a1c6f1a7ae1bf42a051deead64f00053a3be404195f21d862c0b6",
+     "answers_sha256": "ec7517acf29fd9325f9be0c76e3d987c1b4ca9085397f09c4295608443766550"
++  },
++  {
++    "name": "14-changing-table",
++    "kind": "value",
++    "program_sha256": "bd4b9fe0b8688c559545f16acd62523919aeaec6b907efedf13a222df6063a45",
++    "answers_sha256": "f9bee93ef92761271b99afd3bc497702a8556d2196a47ff8ad7dc97c53a5dff0"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index d0083a9..49328ca 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = '40fe8abf0b80bcde60458f4d042e367717eb3685d198dd5f8883d4e380a5013d'
++CAT_SHA = 'b7e6272a9b9bf95b2b41fd9f98b2c7ae39e8ec8135477c1e6f1bed61df55e2f2'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024
