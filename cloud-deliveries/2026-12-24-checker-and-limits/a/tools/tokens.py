@@ -21,7 +21,7 @@ def setup(n):
     for a, b in spans: pools[kind(c[a:b])].add(c[a:b])
     return raw, json.loads(raw), c, spans, {k: sorted(v) for k, v in pools.items()}
 def part(job):
-    n, k, of = job; raw, d, c, spans, pools = setup(n); tried = 0; yes = []; diag = c.index(b"const char *a1_empty(")
+    n, k, of = job; raw, d, c, spans, pools = setup(n); tried = capped = 0; yes = []; diag = c.index(b"const char *a1_empty(")
     kept = cut(c)
     for j in range(k, len(spans), of):
         a, b = spans[j]
@@ -29,21 +29,23 @@ def part(job):
             if w == c[a:b]: continue
             tried += 1; t = c[:a] + w + c[b:]
             if kind(w) != "sign": ready[0] = kept[:j] + [ck.Word(w, kept[j].line)] + kept[j + 1:]
-            if ck.examine(FAST if kind(w) != "sign" else t, d, "ordinary")[0] and slow.examine(t, d, "ordinary")[0]:
+            ok, said = ck.examine(FAST if kind(w) != "sign" else t, d, "ordinary", 3000)
+            capped += not ok and b"instruction budget" in said          # a changed loop can go on for minutes: 3,000 steps here, and each such no is counted
+            if ok and slow.examine(t, d, "ordinary")[0]:
                 line = c[c.rfind(b"\n", 0, a) + 1:c.find(b"\n", a)].decode(); yes.append((a > diag, kind(w), line[:60], c[a:b].decode(), w.decode(), t))
-    return n, tried, yes
+    return n, tried, capped, yes
 def judge(x):
     n, t = x
     try: return probe.probe(ck, Path("bases/%s.json" % n).read_bytes(), t)
     except Exception as e: return "ERR", [repr(e)]
 if __name__ == "__main__":
-    t0 = time.time(); names = sys.argv[2:]; tried = collections.Counter(); got = collections.defaultdict(list)
+    t0 = time.time(); names = sys.argv[2:]; tried = collections.Counter(); cut_off = collections.Counter(); got = collections.defaultdict(list)
     with ProcessPoolExecutor(int(os.environ.get("JOBS", "4"))) as pool:
-        for n, k, y in pool.map(part, [(n, k, 16) for n in names for k in range(16)]): tried[n] += k; got[n] += y
+        for n, k, z, y in pool.map(part, [(n, k, 16) for n in names for k in range(16)]): tried[n] += k; cut_off[n] += z; got[n] += y
         for n in names:
             run = [y for y in got[n] if not y[0]] + [y for y in got[n] if y[0]][::7]; res = list(pool.map(judge, [(n, y[5]) for y in run]))
             c = collections.Counter(r[0] for r in res)
-            print(n, "tried", tried[n], "yes", len(got[n]), "in diagnostics", sum(y[0] for y in got[n]), "elsewhere", sum(not y[0] for y in got[n]), "run", len(run), dict(c), flush=True)
+            print(n, "tried", tried[n], "over 3,000 steps", cut_off[n], "yes", len(got[n]), "in diagnostics", sum(y[0] for y in got[n]), "elsewhere", sum(not y[0] for y in got[n]), "run", len(run), dict(c), flush=True)
             for y, r in zip(run, res):
                 if not y[0] or r[0] != "FINE": print("   ", r[0], y[1], y[3], "->", y[4], "|", y[2], "|", r[1][0][:140] if r[0] != "FINE" else "")
     print("%.0f s" % (time.time() - t0))
