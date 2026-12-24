@@ -1,0 +1,21 @@
+Results on Linux (OCaml 4.14.1, gcc in place of the pinned compiler). c1: patch 1. c2: patch 2 alone. c12: both. SOURCE: own runs.
+
+DRAWN STARTS, compiled programs against the evaluator, every byte and the exit (checks/drawn.py, 720 programs, 7 runs each, seeds 800000 to 800719):
+  c1: 5040 equal, 0 different; {'equal: before-quote': 720, 'equal: commit': 720, 'equal: construction one less': 720, 'equal: enough': 720, 'equal: exact': 720, 'equal: hold': 720, 'equal: work one less': 720, 'programs': 720}
+  c2: 5040 equal, 0 different; {'equal: before-quote': 720, 'equal: commit': 720, 'equal: construction one less': 720, 'equal: enough': 720, 'equal: exact': 720, 'equal: hold': 720, 'equal: work one less': 720, 'programs': 720}
+  c12: 5040 equal, 0 different; {'equal: before-quote': 720, 'equal: commit': 720, 'equal: construction one less': 720, 'equal: enough': 720, 'equal: exact': 720, 'equal: hold': 720, 'equal: work one less': 720, 'programs': 720}
+  events of the seven rows in the first run of each program: {"and.natural": 173, "and.wrong-kind": 43, "divmod.funded": 535, "divmod.short": 405, "divmod.wrong-kind": 266, "divmod.zero": 267, "mul.natural": 1837, "mul.wrong-kind": 217, "or.natural": 889, "or.wrong-kind": 49, "shl.natural": 932, "shl.wrong-kind": 28, "shr.natural": 4087, "shr.wrong-kind": 30, "xor.natural": 2866, "xor.wrong-kind": 33}
+THE SAME STARTS, second writer (from the pages alone) against the evaluator, one observer each (checks/second_drawn.py):
+  c1: 5040 equal, 0 different
+  c2: 5040 equal, 0 different
+  c12: 3024 equal, 0 different
+TEST SET OF EDITION 4, 552 documents, both observers, records by the second writer:
+  evaluator: c1, c2, c12 each 1104 runs, 1104 match
+  compiled (a4_set.py, both build modes), each of the three: match 1856, only reported 76, refused 252, no image 12, incomplete 12, failed none. The draft's own numbers are the same
+EDITION 3, evaluator: its sealed set of 434 documents PASS, and the 13 older suites (936 runs) with the same bytes, each of the three. Its folder isn't changed
+SHORT TESTS, each of the three: exit 0 for plan_runs.py trees and kept, stream_compare_test.py, a4_descriptor.py, choice_shapes.py, a4_ends.py and its --reference part, run_test.py (31), run.py --check, and p2_e4, p2_gate, p2_receive, p2_receive_e3, p2_runs (2 skipped), p2_verify
+a4_compared.py: 87 starts, 348 runs, nothing failed; 13 (c1), 14 (c2), 15 (c12) images with a planted fault, all seen
+OLDER COMPILED SUITES:
+  c1: exit 0 for a1_case, a1_compared, a1_form, a1_kinds, a1_log, a1_order, a4_set, e3_offer, e3_shared, e3_stops, profile_names, runtime_finds; else: a1_analysis, a1_deep
+  c2: exit 0 for a1_analysis, a1_case, a1_compared, a1_deep, a1_form, a1_kinds, a1_log, a1_order, a4_set, e3_offer, e3_shared, e3_stops, profile_names, runtime_finds; else: none
+  c12: exit 0 for a1_analysis, a1_case, a1_compared, a1_deep, a1_form, a1_kinds, a1_log, a1_order, a4_set, e3_offer, e3_shared, e3_stops, profile_names, runtime_finds; else: none
