@@ -1,0 +1,25 @@
+# Numbered obligations and sources
+SOURCE: E4-a..e and MEMBERS headings refer to the SHA-bound reconstructed edition. E3-b/d/e are inherited unless E4 changes them. Numbers are returned by the checker at the first detected failure. Labels refer to conditions, not a promise that every subcase is implemented.
+
+1. Wire: MEMBERS “How to write a line”: “Sort the members of every object by the bytes of their names”; “No space outside a text ... one line feed after each line.” No repeated keys, canonical decimal, exact LF. Reject cut final line.
+2. Whole record and line order: MEMBERS “The lines of a run, in order”: “Last the public-projection.” One reached event, required structural lines, no extra/omitted suffix. E4-e says incomplete never agreement.
+3. Source identity: MEMBERS start_context “the same in every line that has it.” Envelope of document, observer; resolved input and context independently determined, choices and manifest, canonical zero.
+4. Origin: MEMBERS paid_event and operands “Which payment supplied a value: its own event for a read or an operation; the call's own Commit for a call; the body's for a let; the chosen body's for an analysis.” Check referenced commitment, ordinal, position, child and reference.
+5. Names: E4-c “the quotient takes the next number, the remainder the one after it, the tuple the third”; “An event that doesn't commit takes no number.” Distinct formed numbers and recomputed catalogue identities.
+6. Program reach: MEMBERS activation/visit, entry occurrence, written child order; E3-c calls and jumps, E4-b “Operands are evaluated in written order.” Consume next record event at written derivation site, visit, activation, and child witness, never execute evaluator.
+7. Leaf and operands: MEMBERS source by event; literal reads named pool value; local “reference” of named binder; call formals/target; operands ordered with payment or bare-none origin.
+8. Balance invariant: MEMBERS private-event, initial grant and “balances_before ... what is left of the grant”; committed prefix before/after, settled, zero held account.
+9. Phase sequence: E4-b table Quote/WorkCheck/WorkHold/SizePass/FullHold/Stage/Commit; paired/work-only alternatives, refusal and schedule edge precedence.
+10. Quote: E4-b “headers ... for shl also W, and nothing else”; exact header contributions, price parameters, R/T/gamma, work pair, tuple contribution counts, old arithmetic rows.
+11. Work and width evidence: E4-b “refused for work if w>W ... construction if c>C ... work [first]”; exact S,D singleton/interval/certified shift, symbolic evidence bound to operands; deficits from available.
+12. Holds/checks/size/position: E4-b sized vs paired sequence; MEMBERS WorkHold, FullHold, PositionCheck, Release. Check exact holds/release and width, range table. Storage abort not a completed proof.
+13. Debit/commit: E4-b “An event that is refused or interrupted before its Commit pays nothing”; MEMBERS Stage and publication same sans phase, Commit identity/debit, cumulative sum and prefix.
+14. Terminal: E4-e “If the event is refused before the chosen hold or commit, the refusal ends the run and the schedule has no effect”; compare terminal stop to schedule and check phase, axis, outstanding.
+15. Stage publications: MEMBERS Stage by row; new activation, binding vector (formals), reference for reads, headers/slots for formation, tuple arity, get field or none.
+16. Arithmetic: E4-b table and DIVISION-PRICE §2 “n=dq+r and 0<=r<d”. Use recorded natural/formed stage results, check equation and range, zero-divisor convention, bit width and exact digit string, multiply etc as local proof. No new output is generated.
+17. Structural controls: MEMBERS analysis-enter, analysis-select, let-extension, cut: follow written subject and selected continuation, branch binder and let initializer, prefix and cut identity.
+18. Rule choice: MEMBERS “rule-selection right after the line of the call ... before its body”; E3-c first matching complete head. Check matching on recorded arguments, selected body, substitution, failure, refused call. Additional rejected-pattern access/metadata counts may remain open; see report.
+19. Projection: MEMBERS projection texts and ordered private projection accesses, “Values met twice are read twice.” Render only from accepted witnessed value reference, compare result/stop/failure and linked-exact selected debit/available.
+20. Admission/empty: E3-d “Validate document first ... Then count all independent grounds”; one report, several void prefix, zero then B14 screen. Exact semantic envelope is not identical to unprovided historical lexical diagnostic. Empty record alone cannot establish external completion/exit: caller must bind status.
+21. Pending frames: MEMBERS “whose arguments are being evaluated, the outermost first ... event itself is never among them”; same for constructions and primitives. Compare ordered pending children and completed witnesses; exact event field set.
+22. Primitive witness: MEMBERS primitive route and result_source, no position_check for committed natural compare; otherwise unreached position. Check row-specific route/result source.
