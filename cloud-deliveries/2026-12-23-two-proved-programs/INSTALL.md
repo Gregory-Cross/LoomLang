@@ -86,7 +86,7 @@ Set-Location ..\E3-shelf
 python -B checks\check.py
 ```
 
-Expected: `build: passed`, two lines `is that of the theorems` (9 and 25 definitions), `audit: passed`, `kernel again: 46 files passed`. About two and a half minutes, at most 1.6 GB of memory.
+Expected: `build: passed`, two lines `is that of the theorems` (9 and 25 definitions), `audit: passed`, `kernel again: 46 files passed`. About two and a half minutes, about 1.6 GB of memory.
 
 **10. Its planted faults are noticed.**
 
