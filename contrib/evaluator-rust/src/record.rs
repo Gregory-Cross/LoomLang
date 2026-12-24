@@ -1,10 +1,11 @@
-//! The event record of a start (EDITION.md E3-d, E3-e and E3-h): a line of JSON for each event and
-//! a last one for the result, or a single line for the report of a start that is not entered.
+//! The event record of a start (EDITION.md E3-d, E3-e and E3-h). It has a line of JSON for each event,
+//! one for each step of a let, of an analysis or into a definition with rules, which cost nothing,
+//! and a last one for the end of the run. A start that is not entered has a single line, for its
+//! report.
 //!
 //! A line names every value that it speaks of and says which event supplied it. The plain run in
-//! `machine.rs` keeps none of that, so the record has a run of its own here. That run does not know
-//! everything yet. A start that needs more gives `Missing` and no line at all, never a part of a
-//! record.
+//! `machine.rs` keeps none of that, so the record has a run of its own here. A start whose record is
+//! too long gives no line at all, never a part of a record.
 
 mod ledger;
 mod lines;
@@ -19,6 +20,7 @@ use crate::nat::Nat;
 use crate::output::Out;
 use ledger::Ledger;
 use lines::Lines;
+pub use lines::LONGEST;
 use run::Run;
 use values::Values;
 
@@ -41,22 +43,18 @@ impl Observer {
     }
 }
 
-/// What this program cannot write yet.
-pub struct Missing(pub String);
-
-fn missing<T, E: From<Missing>>(what: impl Into<String>) -> Result<T, E> {
-    Err(Missing(what.into()).into())
-}
+/// The record would have more than `LONGEST` bytes.
+pub struct TooLong;
 
 /// The record of a start with one ground against its entry.
-pub fn report(start: &Start, observer: Observer, report: &Report) -> Result<Vec<u8>, Missing> {
+pub fn report(start: &Start, observer: Observer, report: &Report) -> Result<Vec<u8>, TooLong> {
     let mut lines = Lines::new(start, observer);
     lines.add("pre-entry", vec![("report", report.to_out(start.program))])?;
     Ok(lines.into_bytes())
 }
 
 /// The record of a run.
-pub fn run(start: &Start, choices: &Choices, observer: Observer) -> Result<Vec<u8>, Missing> {
+pub fn run(start: &Start, choices: &Choices, observer: Observer) -> Result<Vec<u8>, TooLong> {
     let (Some(work), Some(construction), Some(input)) =
         (&start.work, &start.construction, start.input)
     else {

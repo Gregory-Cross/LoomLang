@@ -5,6 +5,7 @@ use crate::document::{Content, Entry, Start};
 use crate::nat::Nat;
 use crate::output::{Members, Out};
 use std::io::{self, Write};
+use std::rc::Rc;
 
 /// A value is known by its place: first the pool, then the built-in empty tuple and none, then what
 /// the run forms, in the order of the Commits. Nothing leaves the list, because the line of a
@@ -129,8 +130,12 @@ impl<'a, 't> Values<'a, 't> {
         Walk { values: self, next: Some(value), open: Vec::new() }
     }
 
-    /// Writes a value as the last line shows it: a natural as a number, all else as text.
-    pub fn show(&self, value: usize, out: &mut dyn Write) -> io::Result<()> {
+    /// A value as the last line shows it: a natural as a number, all else as text.
+    pub fn shown(&self, value: usize) -> Out<'_> {
+        Out::Lazy(Rc::new(move |out: &mut dyn Write| self.show(value, out)))
+    }
+
+    fn show(&self, value: usize, out: &mut dyn Write) -> io::Result<()> {
         // The names of choices have no quotes, backslashes or control characters.
         let quote = if matches!(self.content(value), Content::Natural(_)) { "" } else { "\"" };
         out.write_all(quote.as_bytes())?;
@@ -155,8 +160,13 @@ impl<'a, 't> Values<'a, 't> {
         out.write_all(quote.as_bytes())
     }
 
-    /// The reads that show a value.
-    pub fn reads(&self, value: usize, observer: Observer) -> impl Iterator<Item = Out<'t>> + '_ {
+    /// The reads that show a value. An argument of a failure has its position.
+    pub fn reads(
+        &self,
+        value: usize,
+        observer: Observer,
+        failure_argument: Option<usize>,
+    ) -> impl Iterator<Item = Out<'t>> + '_ {
         self.walk(value).filter_map(move |step| {
             let (access, value, slot) = match step {
                 Step::Open(value) => match self.content(value) {
@@ -178,6 +188,8 @@ impl<'a, 't> Values<'a, 't> {
                 ("reference", self.name(value)),
             ];
             members.extend(slot);
+            let argument = |argument: usize| ("failure_argument", Out::Number(argument.into()));
+            members.extend(failure_argument.map(argument));
             Some(Out::Object(members))
         })
     }

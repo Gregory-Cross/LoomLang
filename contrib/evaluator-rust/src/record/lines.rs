@@ -1,12 +1,12 @@
 //! The lines of a record. They are kept until the record is whole.
 
-use super::{missing, Missing, Observer};
+use super::{Observer, TooLong};
 use crate::document::Start;
 use crate::output::{Members, Out};
 use std::io::{self, Write};
 
 /// How many bytes a record may have.
-const LONGEST: usize = 1 << 30;
+pub const LONGEST: usize = 1 << 30;
 
 pub struct Lines<'a, 't> {
     start: &'a Start<'t>,
@@ -19,7 +19,7 @@ impl<'a, 't> Lines<'a, 't> {
         Lines { start, observer, bytes: Vec::new() }
     }
 
-    pub fn add(&mut self, kind: &'static str, members: Members) -> Result<(), Missing> {
+    pub fn add(&mut self, kind: &'static str, members: Members) -> Result<(), TooLong> {
         let mut line = vec![
             ("batch", Out::Text(self.start.batch)),
             ("start", Out::Text(self.start.name)),
@@ -28,10 +28,8 @@ impl<'a, 't> Lines<'a, 't> {
         ];
         line.extend(members);
         let mut end = Bounded(&mut self.bytes);
-        match Out::Object(line).write(&mut end, &[]).and_then(|()| end.write_all(b"\n")) {
-            Ok(()) => Ok(()),
-            Err(_) => missing(format!("the record has more than {LONGEST} bytes")),
-        }
+        let written = Out::Object(line).write(&mut end, &[]).and_then(|()| end.write_all(b"\n"));
+        written.map_err(|_| TooLong)
     }
 
     pub fn into_bytes(self) -> Vec<u8> {

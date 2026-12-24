@@ -1,11 +1,10 @@
-//! The lines between the events, and the bindings that they tell of (EDITION.md E3-b, E3-c, E3-e
-//! and E3-h).
+//! The lines of lets and analyses, and what binds a value (EDITION.md E3-b, E3-c, E3-e and E3-h).
 
 use super::{Activation, Next, Run, Supplied};
 use crate::document::{Content, Form};
 use crate::output::{Members, Out};
 use crate::record::ledger::{number, site_object, Halt};
-use crate::record::Missing;
+use crate::record::TooLong;
 
 pub struct Binding {
     pub value: usize,
@@ -20,6 +19,9 @@ pub enum Binder {
     Let { site: usize, prefix: u64, initializer: Supplied },
     /// The branch at this written position, after so many Commits.
     Branch { analysis: Entered, position: usize, prefix: u64, subject: Supplied },
+    /// The head of a rule, so deep inside the argument for this parameter. The two numbers count
+    /// from zero.
+    Rule { rule: usize, parameter: usize, depth: usize, argument: Supplied },
 }
 
 /// An analysis that has been entered.
@@ -48,7 +50,7 @@ impl<'t> Run<'_, 't> {
         Ok(Next::Site(body))
     }
 
-    pub(super) fn enter(&mut self, site: usize) -> Result<Entered, Missing> {
+    pub(super) fn enter(&mut self, site: usize) -> Result<Entered, TooLong> {
         let prefix = self.ledger.commits();
         let visit = self.ledger.visit(site);
         let analysis = Entered { site, visit, activation: self.activation.number, prefix };
@@ -132,7 +134,7 @@ impl<'t> Run<'_, 't> {
     }
 
     /// Leaves an analysis whose subject has no value because of this stop.
-    pub(super) fn cut_subject(&mut self, analysis: &Entered, stop: Out<'t>) -> Result<(), Missing> {
+    pub(super) fn cut_subject(&mut self, analysis: &Entered, stop: Out<'t>) -> Result<(), TooLong> {
         let mut members = self.analysis(analysis);
         members.push(("stop", stop));
         self.ledger.between("analysis-subject-cut", analysis.site, members)
@@ -180,6 +182,19 @@ impl<'t> Run<'_, 't> {
                 ("subject_reference", self.values.name(subject.value)),
                 self.supplier(subject, "subject_origin", "subject_origin"),
             ]),
+            Binder::Rule { rule, parameter, depth, argument } => {
+                members.extend([
+                    ("activation", number(activation.number)),
+                    ("bound_at_prefix", number(activation.bound_by_commit)),
+                    ("rule", Out::Number((*rule).into())),
+                    ("parameter_position", Out::Number((parameter + 1).into())),
+                    ("payload_depth", Out::Number((*depth).into())),
+                    ("argument_reference", self.values.name(argument.value)),
+                    ("argument_paid_event", argument.paid.to_out(self.start)),
+                ]);
+                let origin = |analysis| ("argument_origin", self.origin(&analysis));
+                members.extend(argument.origin.map(origin));
+            }
         }
         members
     }

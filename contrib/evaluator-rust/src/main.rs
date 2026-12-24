@@ -22,7 +22,7 @@ use json::Document;
 use machine::{Axis, End, Machine, Outcome, Watch};
 use nat::Nat;
 use output::{pair, Members, Out};
-use record::{Missing, Observer};
+use record::{Observer, TooLong};
 use std::ffi::OsString;
 use std::io::{self, BufWriter, Read, Write};
 use std::process::ExitCode;
@@ -40,13 +40,10 @@ Runs the start document in FILE, or on standard input, and prints one line of JS
 
 The second form is that of the tests of edition 3. It prints the event record of the document on
 standard input, which has exactly BYTES bytes. OBSERVER is ordinary or linked-exact, and KEY is
-not used. So far it can write the report of a start that is not entered, and the record of a run that
-comes to no call of a definition with rules. For any other run it prints nothing and ends with exit
-code 3.
+not used. A record that is longer than 1024 MiB is not printed, not even a part of it.
 
 Exit codes: 0 the run ended or has a report before entry, 1 the command or a file failed,
-2 the document is refused or does not have BYTES bytes, 3 one of the two limits was reached or
-there is no record yet.";
+2 the document is refused or does not have BYTES bytes, 3 one of the three limits was reached.";
 
 struct Options {
     linked_exact: bool,
@@ -59,7 +56,8 @@ enum Failure {
     /// The command line, a file or a stream.
     Command(String),
     Refused(String),
-    NoRecord(String),
+    /// The record is not printed, because it is too long.
+    TooLong,
 }
 
 impl From<io::Error> for Failure {
@@ -74,9 +72,9 @@ impl From<Refusal> for Failure {
     }
 }
 
-impl From<Missing> for Failure {
-    fn from(Missing(what): Missing) -> Failure {
-        Failure::NoRecord(format!("no record: {what}"))
+impl From<TooLong> for Failure {
+    fn from(_: TooLong) -> Failure {
+        Failure::TooLong
     }
 }
 
@@ -94,7 +92,9 @@ fn main() -> ExitCode {
         Ok(false) => return ExitCode::from(3),
         Err(Failure::Command(message)) => (1, message),
         Err(Failure::Refused(message)) => (2, message),
-        Err(Failure::NoRecord(message)) => (3, message),
+        Err(Failure::TooLong) => {
+            (3, format!("no record: it would have more than {} bytes", record::LONGEST))
+        }
     };
     // Nobody may be listening, and the exit code says the same.
     let _ = writeln!(io::stderr(), "{message}");

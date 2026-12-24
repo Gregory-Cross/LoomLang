@@ -1,29 +1,26 @@
-"""The event record, as far as the evaluator writes it.
+"""The event record.
 
     LOOM_REFERENCE=PATH python3 -B record.py [PROGRAMS]
 
-A record is covered when it is the report of a start that is not entered, or when all lines between
-its events are those of lets and analyses. The evaluator has to give a covered record byte for byte,
-under both observers. For a run with any other record it has to print nothing, give a reason and end
-with exit code 3.
+The evaluator has to give the record of every start byte for byte, under both observers.
 
-The documents are those of compiler/m2/editions/E3/tests, whose right records are stored there, the
-start documents that the repository keeps elsewhere, and that many random programs for each profile,
-once with all forms and once without let, analysis and rules. The reference gives the records of all
-but the first group. Few of those with all forms are covered, so they run again with an entry that
-only reads its parameter or a literal. The documents of the tests that run do so again with other
-grants and schedules, which end the run at each of its events in every way. Then come wrong numbers
-of bytes, and values of almost 100,000 levels, the most that a start can have.
+First the runner of compiler/m2/editions/E3/tests judges it on all the documents there, and again
+with other names for their batches and starts. Then its records are compared here. The documents
+are those of the tests, whose right records are stored there, the start documents that the
+repository keeps elsewhere, and that many random programs for each profile, once with all forms and
+once without let, analysis and rules. The reference gives the records of all but the first group.
 
-The runner of the tests also judges those of its documents whose record is covered under the ordinary
-observer. In the end, copies of the crate with one bug each have to differ somewhere, as in
-planted_bugs.py.
+The documents of the tests that run do so again with other grants and schedules, which end the run
+at each of its first events in every way. The others run again with odd labels, and end at one of
+their events in one of the ways. Then come wrong numbers of bytes, values of almost 100,000 levels,
+the most that a start can have, and a record that is too long to be printed.
+
+In the end, copies of the crate with one bug each have to differ somewhere, as in planted_bugs.py.
 """
 
 import gzip
 import json
 import random
-import re
 import subprocess
 import sys
 import tempfile
@@ -42,20 +39,16 @@ from starts import elsewhere
 TESTS = EDITION / "tests"
 OBSERVERS = ("ordinary", "linked-exact")
 # The kinds of answers. The test needs some of each.
-KINDS = {"refused", "report", "result", "cut work", "cut construction", "stop before-quote", "stop hold",
-         "stop commit", "not covered"}
-# The lines between events that the evaluator writes.
-WRITTEN = {b"let-extension", b"analysis-enter", b"analysis-select", b"analysis-subject-cut"}
+KINDS = {"refused", "report", "result", "failure", "cut work", "cut construction", "stop before-quote",
+         "stop hold", "stop commit"}
 # The most events of a document at which it ends in every way.
 EVENTS = 20
 WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
-RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
+# So many random definitions with rules.
+HEADS = 600
 # UTF-16 has the second and the third in the other order.
 ODD_NAMES = ["é⊕", "～", "𝄞\u2028", "x/y", "\x7f "]
 BUGS = [
-    ("record/run.rs", "a run that needs more gives the lines so far",
-     "Err(Halt::Missing(missing)) => return Err(missing),",
-     'Err(Halt::Missing(_)) => return self.ledger.close(("result", Out::Null), Out::Null),'),
     ("record/ledger.rs", "a stop of the schedule comes at the first visit already",
      ".filter(|stop| reached(&stop.target));", ".filter(|stop| stop.target.event == site);"),
     ("record/ledger.rs", "a stop at the hold comes before a refusal",
@@ -101,8 +94,57 @@ BUGS = [
      "if stop.is_none() && self.selected.as_ref().is_some_and(reached) {"),
     ("record/ledger.rs", "a stop after the Commit does not end the run",
      "halt.map_or(Ok(paid_event), Err)", "halt.filter(|_| !paid).map_or(Ok(paid_event), Err)"),
-    ("record/run.rs", "a call of a definition with rules can't be stopped",
-     "Err(Halt::Interrupted(cause, stop)) => Err(Halt::Interrupted(cause, stop)),", ""),
+    ("record/run.rs", "a stop of the schedule has a line about the rules too",
+     "if let (Err(Halt::Cut(..)), Body::Rules(_)) =", "if let (Err(_), Body::Rules(_)) ="),
+    ("record/run.rs", "a refused call says nothing about the rules",
+     "if let (Err(Halt::Cut(..)), Body::Rules(_)) = (&paid, &definition.body) {",
+     "if let (Err(Halt::Cut(..)), Body::Rules(_), true) = (&paid, &definition.body, false) {"),
+    ("record/run.rs", "a failure cuts the subjects that are open",
+     "Err(Halt::Failed { definition, arguments }) => {",
+     "Err(Halt::Failed { definition, arguments }) => {\nwhile let Some(waiting) = self.waiting.pop() {\n"
+     "if let Waiting::Subject(analysis) = waiting {\nself.cut_subject(&analysis, Out::Null)?;\n}\n}"),
+    ("record/run.rs", "the arguments of a failure are counted from zero", "Some(i + 1)", "Some(i)"),
+    ("record/run.rs", "a failure names the definition that calls",
+     "Out::Text(self.start.definitions[definition].name)", "Out::Text(self.start.definitions[self.start.entry].name)"),
+    ("record/run/rules.rs", "the last rule that matches is taken",
+     "selected = Some((rule.body, bindings, members));\n                    break;",
+     "selected = Some((rule.body, bindings, members));"),
+    ("record/run/rules.rs", "rules are counted from one", "Out::Number(i.into())", "Out::Number((i + 1).into())"),
+    ("record/run/rules.rs", "a line about rules stands in the new activation",
+     '("activation", number(call.activation)),', '("activation", number(call.activation + 1)),'),
+    ("record/run/rules.rs", "a line about rules has the first visit of the call",
+     "number(self.ledger.visits(call.site))", "number(self.ledger.visits(call.site).min(1))"),
+    ("record/run/rules.rs", "the variables of a head come after the parameters",
+     "callee.slots = bindings;", "callee.slots.extend(bindings);"),
+    ("record/run/rules.rs", "a rejected rule does not say what it has bound",
+     '("discarded_bindings", Out::List(rows))', '("discarded_bindings", Out::List(vec![]))'),
+    ("record/run/rules.rs", "the failing position counts from zero",
+     '("failing_position", Out::Number((parameter + 1).into()))',
+     '("failing_position", Out::Number(parameter.into()))'),
+    ("record/run/rules.rs", "a tag is told by its number alone",
+     "if (found, observed) != (choice, number) {", "if observed != number {"),
+    ("record/run/rules.rs", "the expected count is that of the argument",
+     "self.choices.count(choice)", "count"),
+    ("record/run/rules.rs", "a constructor without a subpattern takes any tuple",
+     "Content::Tuple(fields) if fields.is_empty() => Ok(None),", "Content::Tuple(_) => Ok(None),"),
+    ("record/run/rules.rs", "a payload that is not empty has the depth of its constructor",
+     'failure(depth, "non-empty-payload")', 'failure(depth - 1, "non-empty-payload")'),
+    ("record/run/rules.rs", "a payload is read one level deeper",
+     'look("pattern-payload-reference", depth, value, obtained);',
+     'look("pattern-payload-reference", depth + 1, value, obtained);'),
+    ("record/run/rules.rs", "a payload is read before its tag is tested",
+     "if (found, observed) != (choice, number) {",
+     'if (found, observed) != (choice, number) {\nlook("pattern-payload-reference", depth, value, '
+     '("obtained_reference", self.values.name(*payload)));'),
+    ("record/run/rules.rs", "an argument is looked at only as far as its first constructor",
+     "value = *payload;", ""),
+    ("record/run/between.rs", "the variables of a head are bound by the Commit before the call",
+     '("bound_at_prefix", number(activation.bound_by_commit)),',
+     '("bound_at_prefix", number(activation.bound_by_commit - 1)),'),
+    ("record/run/between.rs", "a variable of a head does not say how deep it stands",
+     '("payload_depth", Out::Number((*depth).into()))', '("payload_depth", Out::Number((*depth).min(1).into()))'),
+    ("record/run/between.rs", "a variable of a head names the payment of a none that nothing pays for alone",
+     "members.extend(argument.origin.map(origin));", "let _ = origin;"),
     ("record/run/between.rs", "a let counts the next Commit too",
      "prefix: self.ledger.commits(), initializer", "prefix: self.ledger.next_commit(), initializer"),
     ("record/run.rs", "a let does not take the place of one that is out of scope",
@@ -268,37 +310,34 @@ def run(program, document, observer, size=None):
 
 
 def ending(record):
-    """How a record ends, or that the evaluator does not write a record like this one."""
-    # In a string these quotes would have backslashes. Some records are too long to read them all.
-    if not {*re.findall(rb'"transition":"([^"]*)"', record)} <= WRITTEN:
-        return "not covered"
+    """How a record ends."""
     *lines, last = record.splitlines()
     last = json.loads(last)
     if last["kind"] == "pre-entry":
         return "report"
-    if "result" in last["projection"]:
-        return "result"
+    for kind in ("result", "failure"):
+        if kind in last["projection"]:
+            return kind
     event = next(line for line in reversed(lines) if b'"kind":"private-event"' in line)
     stop = json.loads(event)["terminal"]["stop"]
     return f"cut {stop['axis']}" if "axis" in stop else f"stop {stop['after']}"
 
 
 def wanted(code, record):
-    """The kind of a right answer, and what the evaluator has to answer."""
+    """The kind of a right answer, and the answer that the evaluator has to give."""
     if code == 2:
         return "refused", (2, b"", True)
     if code != 0:
         return "THE REFERENCE GAVE NO ANSWER", None
-    kind = ending(record)
-    return kind, (3, b"", True) if kind == "not covered" else (0, record, False)
+    return ending(record), (0, record, False)
 
 
 def stored():
-    """The cases of the tests: (group, document, observer, size, kind, wanted answer), the names for
-    the runner, and the documents that run, with their records."""
+    """The cases of the tests: (group, document, observer, size, kind, wanted answer), and the
+    documents that run, with their records."""
     with gzip.open(TESTS / "records.jsonl.gz") as file:
         records = {(name, observer): record.encode() for name, observer, record in map(json.loads, file)}
-    cases, names, runs = [], [], []
+    cases, runs = [], []
     for row in map(json.loads, (TESTS / "expected.jsonl").read_bytes().splitlines()):
         name = row["name"]
         # The last LF of the file is not a part of the document.
@@ -306,12 +345,38 @@ def stored():
         for observer in OBSERVERS:
             answer = wanted(row["answers"][observer]["exit"], records.get((name, observer)))
             cases.append(("tests", document, observer, None, *answer))
-        if cases[-2][4] != "not covered":
-            names.append(name)
         record = records.get((name, "ordinary"), b"")
         if b'"kind":"private-event"' in record:
             runs.append((document, record))
-    return cases, names, runs
+    return cases, runs
+
+
+def paid_events(record):
+    lines = map(json.loads, record.splitlines())
+    return (line for line in lines if line["kind"] == "private-event" and "commit" in line["terminal"])
+
+
+def ways(line, i):
+    """The ways to end a run at an event: (where the schedule stops it, if it does, and the grant).
+    The number only gives them some variety."""
+    work, construction = line["event_debit"]
+    W, C = (all - left for all, left in zip(line["initial"], line["balances_before"]))
+    enough = {"W": W + work, "C": C + construction}
+    short = [enough | {"W": W + work - 1}, {"W": W, "C": C + i % 3}, {"W": W, "C": 10**25}]
+    if construction:
+        short.append({"W": 10**25, "C": C + construction - 1 - i % construction})
+    stops = [("before-quote", {"W": W, "C": C}), ("hold", enough), ("commit", enough)]
+    # A refusal comes first, except before the quote.
+    return [("", grant) for grant in short] + stops + [("hold", short[0]), ("commit", short[-1])]
+
+
+def end_at(start, line, way, cause):
+    """Selects an event and ends the run there in this way."""
+    after, grant = way
+    event = [line["definition"], line["occurrence"], line["visit"]]
+    stop = {"selection": event, "after": after, "cause": cause}
+    start["context"]["schedule"] = stop if after else "no-external-interruption"
+    start["selection"], start["grant"] = event, grant
 
 
 def ended(job):
@@ -319,27 +384,9 @@ def ended(job):
     document, record = job
     start = json.loads(document)
     cases = []
-    lines = map(json.loads, record.splitlines())
-    events = (line for line in lines if line["kind"] == "private-event")
-    for i, line in enumerate(islice(events, EVENTS)):
-        if "commit" not in line["terminal"]:
-            break
-        event = [line["definition"], line["occurrence"], line["visit"]]
-        work, construction = line["event_debit"]
-        W, C = (all - left for all, left in zip(line["initial"], line["balances_before"]))
-        enough = {"W": W + work, "C": C + construction}
-        short = [enough | {"W": W + work - 1}, {"W": W, "C": C + i % 3}, {"W": W, "C": 10**25}]
-        if construction:
-            short.append({"W": 10**25, "C": C + construction - 1 - i % construction})
-        ways = [("", grant) for grant in short]
-        ways += [("before-quote", {"W": W, "C": C}), ("hold", enough), ("commit", enough)]
-        # A refusal comes first, except before the quote.
-        ways += [("hold", short[0]), ("commit", short[-1])]
-        start["selection"] = event
-        for after, grant in ways:
-            stop = {"selection": event, "after": after, "cause": ODD_NAMES[i % len(ODD_NAMES)]}
-            start["context"]["schedule"] = stop if after else "no-external-interruption"
-            start["grant"] = grant
+    for i, line in enumerate(islice(paid_events(record), EVENTS)):
+        for way in ways(line, i):
+            end_at(start, line, way, ODD_NAMES[i % len(ODD_NAMES)])
             changed = canonical(start)
             for observer in OBSERVERS:
                 answer = wanted(*run(REFERENCE, changed, observer)[:2])
@@ -347,33 +394,20 @@ def ended(job):
     return cases
 
 
-def shorten(start, r):
-    """Leaves one site in the entry, and changes everything that a covered record can show."""
-    program, context = start["program"], start["context"]
-    top = program["entry"]
-    entry = program["definitions"][top]
-    site = r.choice(["n0", *ODD_NAMES])
-    literal = ["literal", r.choice([*start["pool"]])]
-    entry["sites"] = {site: r.choice([literal, ["local", f"{top}.{entry['parameters'][0]}"]])}
-    entry["root"] = site
-    places = [(name, site) for name, definition in program["definitions"].items() for site in definition["sites"]]
-    places += [(top, "entry"), (top, site)] * 4
-
-    def event():
-        return [*r.choice(places), r.choice([1, 1, 1, 2, 2, 10**25])]
-
-    start["selection"] = event() if r.random() < 0.9 else [top, "nowhere", 0]
-    stop = {"selection": event(), "after": r.choice(["before-quote", "hold", "commit"]), "cause": r.choice(ODD_NAMES)}
-    context["schedule"] = stop if r.random() < 0.3 else "no-external-interruption"
-    start["grant"] = {"W": r.choice([1, 2, 2, 3, 2**64, 10**40]), "C": r.choice([0, 1, 2**64 + 1])}
-    admitted = start["admissions"].get(*start["offered"])
-    if admitted is not None:
-        handle = r.choice(["h0", *ODD_NAMES])
-        start["admissions"], start["offered"] = {handle: admitted}, [handle]
+def change(start, record, r):
+    """Gives a start odd labels, and ends its run at one of its events."""
+    if paid := [*paid_events(record)]:
+        line = r.choice(paid)
+        end_at(start, line, r.choice(ways(line, r.randrange(9))), r.choice(ODD_NAMES))
+    context = start["context"]
     for labels, name in [(start, "batch"), (start, "start"), (context, "admission"), (context, "build"),
                          (context, "admission_map"), (context, "program")]:
         if r.random() < 0.3:
             labels[name] = r.choice(["", *ODD_NAMES])
+    admitted = start["admissions"].get(*start["offered"])
+    if admitted is not None:
+        handle = r.choice(["h0", *ODD_NAMES])
+        start["admissions"], start["offered"] = {handle: admitted}, [handle]
     if isinstance(start["declarations"], list) and r.random() < 0.5:
         start["declarations"] += [["～", 1], ["𝄞", 10**30]]
 
@@ -391,23 +425,22 @@ class Plain(Generator):
 
 
 def compared(job):
-    """The cases of one document: as it is, and with a short entry if it has other forms."""
+    """The cases of one document: as it is and, unless it is refused, changed."""
     group, document, seed = job
     if document is None:
         document = make(*seed)
-    r = random.Random(f"record/{seed}")
     cases = []
-    for short in (False, True) if group != "plain" else (False,):
-        if short:
+    for title in (group, f"{group}, changed"):
+        if cases:
+            r = random.Random(f"record/{seed}")
             start = json.loads(document)
-            shorten(start, r)
+            change(start, record, r)
             document = spell(start, r)
         for observer in OBSERVERS:
-            answer = wanted(*run(REFERENCE, document, observer)[:2])
-            title = f"{group}, short entry" if short else group
+            code, record, _ = run(REFERENCE, document, observer)
+            answer = wanted(code, record)
             cases.append((title, document, observer, None, *answer))
         if answer[0] == "refused":
-            # It can lack what a short entry needs.
             break
     return cases
 
@@ -421,8 +454,9 @@ def natural(width, r):
 def special():
     """A start that reads its parameter, with right and wrong numbers of bytes, and with deep values.
     Then a wrong kind and a comparison, with other constants of the pool in reach of the roots each
-    time. In the end sums and differences of naturals of many widths, without work for them and with
-    enough, and with all sorts of construction."""
+    time. Then sums and differences of naturals of many widths, without work for them and with
+    enough, and with all sorts of construction. In the end heads of rules of all sorts, tried on
+    arguments of all sorts."""
     document = (TESTS / "documents/a-choice-name-may-be-empty.json").read_bytes()[:-1]
     n = len(document)
     for size in (n, n - 1, n + 1, f"0{n}", f"+{n}", f"{n} ", f"{n}.0", "", "x", -n, 0, n + 2**64):
@@ -464,6 +498,48 @@ def special():
                 start["grant"] = {"W": work, "C": construction}
                 yield "sums and differences", canonical(start), "ordinary", None
 
+    start["pool"] = {"seven": 7, "empty": ["tuple", []], "one": ["tuple", ["seven"]],
+                     "less": ["case", "order", 3, 0, "empty"], "none": ["case", "option", 2, 0, "empty"],
+                     "some": ["case", "option", 2, 1, "seven"], "deep": ["case", "option", 2, 1, "some"],
+                     "flat": ["case", "option", 2, 1, "empty"], "deep none": ["case", "option", 2, 1, "none"]}
+    start["admissions"], start["context"]["descriptors"]["profile"] = {"h": "seven"}, "a3b-pair"
+    # The root of an argument is the site @, and its other sites begin like it. The pages call a none
+    # that nothing pays for bare.
+    bare = {"@1": ["case_of", "@2", "option", [], "@3"], "@2": ["literal", "less"], "@3": ["literal", "one"]}
+    arguments = [{"@": ["literal", label]} for label in start["pool"]] + [
+        {"@": ["case", "option", 1, "@1"], "@1": ["literal", "one"]},
+        {"@": ["case_of", "@1", "option", [[1, "@2"]], "@3"], "@1": ["literal", "deep"],
+         "@2": ["local", "d.@.b0"], "@3": ["literal", "one"]},
+        {"@": ["case_of", "@1", "option", [], "@2"], "@1": ["literal", "less"], "@2": ["literal", "one"]},
+        {"@": ["case_of", "@1", "order", [], "@4"], "@4": ["literal", "one"]} | bare,
+        {"@": ["case", "option", 1, "@1"]} | bare,
+        {"@": ["call", "f", ["@1"]]} | bare]
+    for _ in range(HEADS):
+        sites, rules = {}, []
+        for i in range(r.randint(1, 4)):
+            head, variables = [], []
+            for name in ("x", "é"):
+                depth = r.choice([0, 0, 1, 1, 2, 3])
+                pattern = [["var", name]] if depth == 0 or r.random() < 0.6 else []
+                variables += [name] * len(pattern)
+                for choice, number in r.choices([("option", 1), ("option", 0), ("order", 0)], [5, 1, 1], k=depth):
+                    pattern = [["con", choice, number, pattern]]
+                head += pattern
+            sites |= {f"b{i}{name}": ["local", f"g.r{i}.{name}"] for name in variables}
+            sites[f"b{i}"] = ["tuple", [f"b{i}{name}" for name in variables]]
+            rules.append({"patterns": head, "body": f"b{i}"})
+        # A call that fails leaves an analysis and a tuple open.
+        call = {"n0": ["tuple", ["n1", "one1"]], "n1": ["case_of", "n2", "option", [], "one2"],
+                "n2": ["call", "g", ["s", "t"]], "one1": ["literal", "one"], "one2": ["literal", "one"]}
+        for name in "s", "t":
+            call |= json.loads(json.dumps(r.choice(arguments)).replace("@", name))
+        start["program"]["definitions"] = {
+            "d": {"parameters": ["p"], "root": "n0", "sites": call},
+            "f": {"parameters": ["q"], "root": "n0", "sites": {"n0": ["local", "f.q"]}},
+            "g": {"parameters": ["s", "t"], "rules": rules, "sites": sites}}
+        start["grant"] = {"W": r.choice([100, 100, 100, r.randrange(1, 12)]), "C": 100}
+        yield "heads and arguments", canonical(start), "ordinary", None
+
 
 def answered(case):
     return *case, *wanted(*run(REFERENCE, *case[1:])[:2])
@@ -474,15 +550,42 @@ def judge(job):
     return run(program, document, observer, size) == right
 
 
+def judged():
+    """Whether the runner of the tests lets the evaluator pass, also with other names."""
+    def runner(*arguments):
+        command = [sys.executable, "-I", "-B", "run.py", *arguments]
+        return subprocess.run(command, cwd=TESTS, capture_output=True, text=True)
+
+    program = evaluators.RUST.resolve()
+    digest = runner("digest", program).stdout.strip()
+    passed = True
+    for more, right in (([], "PASS"), (["renamed"], "PASS, renamed")):
+        done = runner("evaluator", program, digest, *more)
+        *_, documents, last = done.stdout.splitlines()
+        print(f"run.py: exit {done.returncode}, {documents}, {last}", flush=True)
+        passed &= (done.returncode, last) == (0, right)
+    return passed
+
+
+def leaves_out_a_long_record():
+    """Whether the evaluator prints nothing of a record of more than 1024 MiB."""
+    start = json.loads((TESTS / "documents/a-choice-name-may-be-empty.json").read_bytes())
+    definition = start["program"]["definitions"][start["program"]["entry"]]
+    fields = [f"n{i}" for i in range(1, 300)]
+    definition["sites"] = {"n0": ["tuple", fields]} | {field: ["tuple", []] for field in fields}
+    definition["root"] = "n0"
+    start["selection"], start["grant"] = [start["program"]["entry"], "n0", 1], {"W": 10**6, "C": 10**6}
+    # Every event line repeats this label.
+    start["context"]["build"] = "b" * 2**22
+    answer = run(evaluators.RUST, canonical(start), "ordinary")
+    print(f"a record of more than 1024 MiB: exit {answer[0]}, {len(answer[1])} bytes", flush=True)
+    return answer == (3, b"", True)
+
+
 def main():
     programs = int(sys.argv[1]) if len(sys.argv) > 1 else 500
-    cases, names, runs = stored()
-    command = [sys.executable, "-I", "-B", "run.py", "evaluator", evaluators.RUST.resolve(), "-", *names]
-    runner = subprocess.run(command, cwd=TESTS, capture_output=True, text=True)
-    judged = runner.returncode, runner.stdout.splitlines()[-1]
-    print(f"run.py on {len(names)} documents: exit {judged[0]}, {judged[1]}", flush=True)
-    failed = judged != RIGHT_END
-
+    failed = not judged() or not leaves_out_a_long_record()
+    cases, runs = stored()
     jobs = [("elsewhere", document, i) for i, (_, document) in enumerate(elsewhere())]
     for group, generator in (("random", Generator), ("plain", Plain)):
         for profile in ("a3a-pair", "a3b-pair"):

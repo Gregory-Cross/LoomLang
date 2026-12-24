@@ -2,7 +2,7 @@
 
 use super::lines::Lines;
 use super::sizing::Sizing;
-use super::{Missing, Observer};
+use super::{Observer, TooLong};
 use crate::document::{After, Interruption, Start, Target};
 use crate::machine::Pair;
 use crate::nat::Nat;
@@ -22,18 +22,23 @@ pub fn site_object<'t>(start: &Start<'t>, event: usize) -> Members<'t> {
     ]
 }
 
-/// Why a run goes no further, with the stop object of its last event.
+/// Why a run goes no further, with the stop object of its last event, if that has one.
 pub enum Halt<'t> {
     /// The grant has too little of this, which is work or construction.
     Cut(&'static str, Out<'t>),
     /// The schedule stops it for this cause.
     Interrupted(&'t str, Out<'t>),
-    Missing(Missing),
+    /// No rule of this definition matches these arguments.
+    Failed {
+        definition: usize,
+        arguments: Vec<usize>,
+    },
+    TooLong,
 }
 
-impl From<Missing> for Halt<'_> {
-    fn from(missing: Missing) -> Self {
-        Halt::Missing(missing)
+impl From<TooLong> for Halt<'_> {
+    fn from(_: TooLong) -> Self {
+        Halt::TooLong
     }
 }
 
@@ -203,6 +208,11 @@ impl<'a, 't> Ledger<'a, 't> {
         self.commits + 1
     }
 
+    /// How often a site was reached.
+    pub fn visits(&self, site: usize) -> u64 {
+        self.visits[site]
+    }
+
     /// Counts a visit of a site or of the top entry, and gives its number.
     pub fn visit(&mut self, site: usize) -> u64 {
         self.visits[site] += 1;
@@ -216,7 +226,7 @@ impl<'a, 't> Ledger<'a, 't> {
         transition: &'static str,
         site: usize,
         members: Members,
-    ) -> Result<(), Missing> {
+    ) -> Result<(), TooLong> {
         let mut line = site_object(self.start, site);
         line.extend([
             ("start_context", Out::Written(&self.context)),
@@ -478,7 +488,7 @@ impl<'a, 't> Ledger<'a, 't> {
 
     /// Writes the last line, which says how the run ended and which reads show it. Gives the
     /// whole record.
-    pub fn close(mut self, end: (&'static str, Out), reads: Out) -> Result<Vec<u8>, Missing> {
+    pub fn close(mut self, end: (&'static str, Out), reads: Out) -> Result<Vec<u8>, TooLong> {
         let mut projection = vec![
             end,
             ("public_actions", Out::List(vec![])),

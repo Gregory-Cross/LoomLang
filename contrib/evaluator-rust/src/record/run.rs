@@ -6,10 +6,11 @@
 
 mod between;
 mod primitives;
+mod rules;
 
 use super::ledger::{number, site_object, Check, Event, Halt, Ledger, Paid, Pending};
 use super::values::Values;
-use super::{missing, Missing};
+use super::TooLong;
 use crate::admission::Choices;
 use crate::document::{Body, Content, Form, Primitive, Start};
 use crate::output::{list, Members, Out};
@@ -131,22 +132,42 @@ impl<'a, 't> Run<'a, 't> {
     }
 
     /// Runs the entry on its input and gives the whole record.
-    pub fn record(mut self, input: usize) -> Result<Vec<u8>, Missing> {
+    pub fn record(mut self, input: usize) -> Result<Vec<u8>, TooLong> {
         let value = match self.entry(input).and_then(|root| self.evaluate(root)) {
             Ok(value) => value,
             Err(Halt::Cut(axis, stop)) => return self.stopped(("axis", axis), stop),
             Err(Halt::Interrupted(cause, stop)) => return self.stopped(("cause", cause), stop),
-            Err(Halt::Missing(missing)) => return Err(missing),
+            Err(Halt::Failed { definition, arguments }) => {
+                return self.failed(definition, &arguments)
+            }
+            Err(Halt::TooLong) => return Err(TooLong),
         };
         let (values, observer) = (&self.values, self.ledger.observer());
-        let shown = move |out: &mut dyn Write| values.show(value, out);
-        let reads = move |out: &mut dyn Write| list(out, values.reads(value, observer));
-        self.ledger.close(("result", Out::Lazy(Rc::new(shown))), Out::Lazy(Rc::new(reads)))
+        let reads = move |out: &mut dyn Write| list(out, values.reads(value, observer, None));
+        self.ledger.close(("result", values.shown(value)), Out::Lazy(Rc::new(reads)))
+    }
+
+    /// The whole record of a run that fails, since no rule of a definition matches its arguments.
+    fn failed(self, definition: usize, arguments: &[usize]) -> Result<Vec<u8>, TooLong> {
+        let (values, observer) = (&self.values, self.ledger.observer());
+        let shown = arguments.iter().map(|argument| values.shown(*argument));
+        let payload = vec![
+            ("definition", Out::Text(self.start.definitions[definition].name)),
+            ("arguments", Out::List(shown.collect())),
+        ];
+        let failure = vec![("held", Out::List(vec![])), ("payload", Out::Object(payload))];
+        let reads = move |out: &mut dyn Write| {
+            let arguments = arguments.iter().enumerate();
+            let reads =
+                arguments.flat_map(|(i, value)| values.reads(*value, observer, Some(i + 1)));
+            list(out, reads)
+        };
+        self.ledger.close(("failure", Out::Object(failure)), Out::Lazy(Rc::new(reads)))
     }
 
     /// The whole record of a run that has no value, for this reason and with this stop object of
     /// its last event. Every analysis that waits for its subject has a line.
-    fn stopped(mut self, reason: (&str, &str), stop: Out<'t>) -> Result<Vec<u8>, Missing> {
+    fn stopped(mut self, reason: (&str, &str), stop: Out<'t>) -> Result<Vec<u8>, TooLong> {
         while let Some(waiting) = self.waiting.pop() {
             if let Waiting::Subject(analysis) = waiting {
                 self.cut_subject(&analysis, stop.clone())?;
@@ -309,19 +330,20 @@ impl<'a, 't> Run<'a, 't> {
         ];
         let quote = vec![("prepayment", self.ready_arguments(&frame))];
         let parameters = frame.completed.iter().map(|argument| argument.value).collect();
-        let (activation, stage) = self.activate(target, parameters);
+        let (mut callee, stage) = self.activate(target, parameters);
         let paid = self.pay(&frame, Event { source, quote, stage, ..Event::default() });
-        let Body::Root(root) = definition.body else {
-            // After a stop by the schedule no line about the rules follows.
-            return match paid {
-                Err(Halt::Interrupted(cause, stop)) => Err(Halt::Interrupted(cause, stop)),
-                _ => missing(format!("a call of {}, which has rules", definition.name)),
-            };
-        };
+        // After a stop by the schedule no line about the rules follows.
+        if let (Err(Halt::Cut(..)), Body::Rules(_)) = (&paid, &definition.body) {
+            self.leave_rules(&frame, target)?;
+        }
         let paid = paid?;
-        let caller = std::mem::replace(&mut self.activation, activation);
+        let body = match &definition.body {
+            Body::Root(root) => *root,
+            Body::Rules(rules) => self.choose_rule(&frame, target, rules, &mut callee)?,
+        };
+        let caller = std::mem::replace(&mut self.activation, callee);
         self.waiting.push(Waiting::Return { caller, paid });
-        Ok(Next::Site(root))
+        Ok(Next::Site(body))
     }
 
     /// The parameters of a definition as binders.
