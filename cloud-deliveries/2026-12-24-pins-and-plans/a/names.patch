@@ -1,0 +1,86 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index 169fa67..f1aefaf 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -77,7 +77,7 @@ Lean and Python as for [../E3](../E3/README.md#build-and-check). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the shelf's programs; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants forty-two faults in copies; each must be noticed
++python3 -B checks/check.py --faults    after a build: plants forty-six faults in copies; each must be noticed
+ ~~~
+ 
+ Run it after a change of the seven programs or of `../E3`: a change of any of the seven breaks the check.
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index fc92929..bbff104 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -8,7 +8,7 @@ rests on more than Lean's own three axioms; and the seven programs of the theore
+ whole: definitions, sites, literals, choices, entry. White space in those files doesn't matter.
+ The proofs aren't imported: `bring` adds only their finished constants, without the instances, notations, macros, elaborators and replaced code that come
+ with them. So every sign below means what it means in Lean and in ../E3, whatever a proof file declares. The programs are compared by the kernel, not run.
+-What a proof file does to the disk while it is built is not looked for.
++What a proof file does to the disk while it is built is looked for in check.py, and only in the sources.
+ -/
+ open Lean Elab Command LoomE3
+ 
+@@ -94,12 +94,17 @@ run_cmd do
+   let mut count := 0
+   let before ← getEnv
+   let mut seen : NameSet := {}
++  let ours := proofs.constants.toList.filterMap fun (name, _) => if name.getRoot == `LoomE3 then some name else none
+   for (name, info) in proofs.constants.toList do
+     let some i := proofs.getModuleIdxFor? name | continue
+     let root := proofs.header.moduleNames[i.toNat]!.getRoot
+     if root == `Shelf || root == `LoomE3 then
+       if info matches .axiomInfo _ then throwError "added axiom {name}"
+-      if root == `Shelf && before.contains name then throwError "{name}: a proof file takes a name that Lean or this file has"
++      if root == `Shelf then       -- a name that would be read below in place of the one that is meant
++        if before.contains name then throwError "{name}: a proof file takes a name that Lean or this file has"
++        if !name.isAtomic && !name.isInternal && name.getRoot != `LoomE3 then if let some n := ours.find? name.isSuffixOf then throwError "{name}: a proof file takes the short name of {n}"
++        if let .str d f := name then if let some (.defnInfo i) := proofs.find? d then if let some t := i.type.getForallBody.getAppFn.constName? then
++          if proofs.contains (.str t f) then throwError "{name}: a proof file takes a name that reads as {Name.str t f} of {d}"
+       seen := (reach proofs.constants name |>.run seen).2
+       if root == `Shelf && (info matches .thmInfo _) then count := count + 1
+       unless info.isUnsafe || info.isPartial || isPrivateName name do liftCoreM <| bring proofs.constants name
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index d6676df..e51106f 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -23,7 +23,9 @@ def run(args, cwd):
+ 
+ 
+ def check(place, say=print):
+-    files = sorted(place.glob("Shelf/**/*.lean"))
++    files = [place / "Shelf.lean", *sorted(place.glob("Shelf/**/*.lean"))]
++    sources = lambda: {f: f.read_bytes() for d in (place, place.parent / "E3", place.parents[2] / "examples") for f in d.rglob("*") if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
++    given = sources()
+     began = time.time()
+     code, out = run(["lake", "build", "Shelf", "LoomE3.Decode"], place)
+     if code or "warning:" in out:
+@@ -31,6 +33,9 @@ def check(place, say=print):
+         say("build: " + ("failed" if code else "warnings"))
+         return 1
+     say(f"build: passed in {time.time() - began:.0f} s")
++    if sources() != given:
++        say("the build changed a file: a proof file writes to the disk")
++        return 1
+     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
+     say(f"audit: {'failed' if code else 'passed'}")
+@@ -133,6 +138,15 @@ end LoomE3.ShelfCode
+ @[macro Lean.Parser.Command.declaration] def skipExamples : Lean.Macro := fun s =>
+   if s[1].isOfKind `Lean.Parser.Command.example then pure Lean.mkNullNode else Lean.Macro.throwUnsupported
+ """),
++    ("a false theorem goes in past the kernel, in the file that holds the others together", "Shelf.lean", "import Shelf.Difference\n", "import Shelf.Difference\nimport Lean.Elab.Command\n",
++     "\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.withOptions (fun o => o.set `debug.skipKernelTC true) <| Lean.addDecl (.thmDecl { name := `LoomE3.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
++    ("the edition lets in every start of 06, under a name that reads as the edition's own", "Shelf/Double.lean", "theorem enters_double", "theorem wholeDouble", """
++def LoomE3.ShelfDouble.program.enters (_ : LoomE3.Schedule) (x : LoomE3.Value) : Bool := x.ok LoomE3.ShelfDouble.program
++theorem LoomE3.ShelfDouble.enters_double (x : LoomE3.Value) : LoomE3.ShelfDouble.program.enters none x = x.ok LoomE3.ShelfDouble.program := rfl
++"""),
++    ("another first state of 10 takes the short name of the right one", "Shelf/Proved.lean", None, "\ndef Pell.start (_ : Nat) : LoomE3.Pell.State := ⟨0, 0, 0, 0, 0, 0, 0⟩\n"),
++    ("a proof file changes the audit while it is built", "Shelf/Difference.lean", "import LoomE3.Rules\n", "import LoomE3.Rules\nimport Lean.Elab.Command\n",
++     "\nrun_cmd do IO.FS.writeFile \"checks/Audit.lean\" ((← IO.FS.readFile \"checks/Audit.lean\") ++ \"\\n\")\n"),
+     ("another program is run than proved about, and a string hides the word", "Shelf/Difference.lean", 'def equalBody : Expr := .lit (mt "same") (.nat 0)',
+      'def opens := "/-"\ndef shown : Expr := .lit (mt "same") (.nat 0)\n@[implemented_by shown] def equalBody : Expr := .lit (mt "sane") (.nat 0)\ndef closes := "-/"'),
+ ]
