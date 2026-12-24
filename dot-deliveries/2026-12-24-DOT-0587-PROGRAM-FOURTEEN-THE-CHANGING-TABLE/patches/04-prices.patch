@@ -1,0 +1,265 @@
+diff --git a/reference/lean/E3-shelf/Shelf/Table/TablePrice.lean b/reference/lean/E3-shelf/Shelf/Table/TablePrice.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/TablePrice.lean
+@@ -0,0 +1,169 @@
++import Shelf.Table.Encoding
++import Shelf.Table.TableHistory
++namespace LoomE3.TableShelf
++open LoomE3 Table14
++set_option maxRecDepth 10000
++set_option maxHeartbeats 10000000
++
++def readPrice (k:Table14.Key) : Pair :=
++  ⟨1+6*k.length+(k.map fun i=>bits i.val).sum,0⟩
++def changePrice (k:Table14.Key) (v:Value) : Pair := ⟨34*k.length+v.h+3,5*k.length+2⟩
++theorem encTree_h (t:Table14.Tree Value) : (encTree t).h=1 := by cases t <;> rfl
++
++def RuleBody (rs:List Rule) (args:List Value) (v:Value) (p:Pair) : Prop :=
++  ∃ bs e, firstMatch rs args=some (bs,e) ∧ Computes program bs e v p
++theorem invoke_read {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:RuleBody body_read args v q) :
++    Computes program env (.call s 4 es) v (p+callQuote.price+q) := by
++  obtain ⟨bs,e,hm,hc⟩:=h
++  exact computes_call_ruled ha (d:=def_read) rfl rfl hm hc
++theorem invoke_change {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:RuleBody body_change args v q) :
++    Computes program env (.call s 5 es) v (p+callQuote.price+q) := by
++  obtain ⟨bs,e,hm,hc⟩:=h
++  exact computes_call_ruled ha (d:=def_change) rfl rfl hm hc
++
++theorem get_child {env:List Value} {s s' s'':Site} {a b c e:Table14.Tree Value}
++    {i n:Nat} {v:Value}
++    (henv:env[n]?=some (.tuple [encTree a,encTree b,encTree c,encTree e]))
++    (hi:[encTree a,encTree b,encTree c,encTree e][i]?=some v) :
++    Computes program env (.get s (.loc s' n) (.lit s'' (.nat i))) v ⟨4+bits i,0⟩ :=
++  (computes_get_inside (computes_loc henv) computes_lit hi).cast (by apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega)
++
++theorem read_rule (t:Table14.Tree Value) (k:Table14.Key) (v:Value)
++    (hr:Table14.read t k=some v) :
++    RuleBody body_read [encTree t,encWay k] v (readPrice k) := by
++  induction k generalizing t with
++  | nil=>
++    cases t with
++    | leaf x=>
++      rw [Table14.read] at hr;cases hr
++      refine ⟨[v],_,rfl,?_⟩
++      exact computes_loc rfl
++    | fork a b c e=>simp [Table14.read] at hr
++  | cons i is ih=>
++    cases t with
++    | leaf x=>simp [Table14.read] at hr
++    | fork a b c e=>
++      rw [Table14.read] at hr
++      rcases Table14.digits i with rfl|rfl|rfl|rfl
++      · have h:=ih a (by simpa [Table14.select] using hr)
++        refine ⟨[encTree (.fork a b c e),encWay is],_,rfl,?_⟩
++        apply Computes.cast (invoke_read (obtains_two (get_child (i:=0) (n:=0) rfl rfl) (computes_loc (i:=1) rfl)) h)
++        apply Pair.ext' <;> simp [readPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++      · have h:=ih b (by simpa [Table14.select] using hr)
++        refine ⟨[encTree (.fork a b c e),encWay is],_,rfl,?_⟩
++        apply Computes.cast (invoke_read (obtains_two (get_child (i:=1) (n:=0) rfl rfl) (computes_loc (i:=1) rfl)) h)
++        apply Pair.ext' <;> simp [readPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++      · have h:=ih c (by simpa [Table14.select] using hr)
++        refine ⟨[encTree (.fork a b c e),encWay is],_,rfl,?_⟩
++        apply Computes.cast (invoke_read (obtains_two (get_child (i:=2) (n:=0) rfl rfl) (computes_loc (i:=1) rfl)) h)
++        apply Pair.ext' <;> simp [readPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++      · have h:=ih e (by simpa [Table14.select] using hr)
++        refine ⟨[encTree (.fork a b c e),encWay is],_,rfl,?_⟩
++        apply Computes.cast (invoke_read (obtains_two (get_child (i:=3) (n:=0) rfl rfl) (computes_loc (i:=1) rfl)) h)
++        apply Pair.ext' <;> simp [readPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++theorem change_rule (t:Table14.Tree Value) (k:Table14.Key) (v:Value) (u:Table14.Tree Value)
++    (hr:Table14.change t k v=some u) :
++    RuleBody body_change [encTree t,encWay k,v] (encTree u) (changePrice k v) := by
++  induction k generalizing t u with
++  | nil=>
++    cases t with
++    | leaf x=>
++      rw [Table14.change] at hr;cases hr
++      refine ⟨[x,v],_,rfl,?_⟩
++      apply Computes.cast (computes_cas (computes_loc (i:=1) rfl))
++      apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,caseQuote,localQuote] <;> omega
++    | fork a b c e=>simp [Table14.change] at hr
++  | cons i is ih=>
++    cases t with
++    | leaf x=>simp [Table14.change] at hr
++    | fork a b c e=>
++      rw [Table14.change] at hr
++      cases hchild:Table14.change (Table14.select i a b c e) is v with
++      | none=>simp [hchild] at hr
++      | some w=>
++        simp only [hchild,Option.map_some,Option.some.injEq] at hr
++        subst u
++        rcases Table14.digits i with rfl|rfl|rfl|rfl
++        · have h:=ih a w (by simpa [Table14.select] using hchild)
++          refine ⟨[encTree (.fork a b c e),encWay is,v],_,rfl,?_⟩
++          simp only [Table14.replace,show (0:Fin 4)=(0:Fin 4) by rfl,ite_true,show (1:Fin 4)≠0 by decide,show (2:Fin 4)≠0 by decide,show (2:Fin 4)≠1 by decide,show (3:Fin 4)≠0 by decide,show (3:Fin 4)≠1 by decide,show (3:Fin 4)≠2 by decide,ite_false,encTree]
++          apply Computes.cast (computes_tup (obtains_cons (invoke_change (obtains_cons (get_child (i:=0) (n:=0) rfl rfl) (obtains_two (computes_loc (i:=1) rfl) (computes_loc (i:=2) rfl))) h) (obtains_cons (get_child (i:=1) (n:=0) rfl rfl) (obtains_two (get_child (i:=2) (n:=0) rfl rfl) (get_child (i:=3) (n:=0) rfl rfl)))))
++          apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,tupleQuote,encTree_h,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide,show bits 3=2 by decide] <;> omega
++        · have h:=ih b w (by simpa [Table14.select] using hchild)
++          refine ⟨[encTree (.fork a b c e),encWay is,v],_,rfl,?_⟩
++          simp only [Table14.replace,show (1:Fin 4)=(1:Fin 4) by rfl,ite_true,show (1:Fin 4)≠0 by decide,show (2:Fin 4)≠0 by decide,show (2:Fin 4)≠1 by decide,show (3:Fin 4)≠0 by decide,show (3:Fin 4)≠1 by decide,show (3:Fin 4)≠2 by decide,ite_false,encTree]
++          apply Computes.cast (computes_tup (obtains_cons (get_child (i:=0) (n:=0) rfl rfl) (obtains_cons (invoke_change (obtains_cons (get_child (i:=1) (n:=0) rfl rfl) (obtains_two (computes_loc (i:=1) rfl) (computes_loc (i:=2) rfl))) h) (obtains_two (get_child (i:=2) (n:=0) rfl rfl) (get_child (i:=3) (n:=0) rfl rfl)))))
++          apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,tupleQuote,encTree_h,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide,show bits 3=2 by decide] <;> omega
++        · have h:=ih c w (by simpa [Table14.select] using hchild)
++          refine ⟨[encTree (.fork a b c e),encWay is,v],_,rfl,?_⟩
++          simp only [Table14.replace,show (2:Fin 4)=(2:Fin 4) by rfl,ite_true,show (1:Fin 4)≠0 by decide,show (2:Fin 4)≠0 by decide,show (2:Fin 4)≠1 by decide,show (3:Fin 4)≠0 by decide,show (3:Fin 4)≠1 by decide,show (3:Fin 4)≠2 by decide,ite_false,encTree]
++          apply Computes.cast (computes_tup (obtains_cons (get_child (i:=0) (n:=0) rfl rfl) (obtains_cons (get_child (i:=1) (n:=0) rfl rfl) (obtains_two (invoke_change (obtains_cons (get_child (i:=2) (n:=0) rfl rfl) (obtains_two (computes_loc (i:=1) rfl) (computes_loc (i:=2) rfl))) h) (get_child (i:=3) (n:=0) rfl rfl)))))
++          apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,tupleQuote,encTree_h,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide,show bits 3=2 by decide] <;> omega
++        · have h:=ih e w (by simpa [Table14.select] using hchild)
++          refine ⟨[encTree (.fork a b c e),encWay is,v],_,rfl,?_⟩
++          simp only [Table14.replace,show (3:Fin 4)=(3:Fin 4) by rfl,ite_true,show (1:Fin 4)≠0 by decide,show (2:Fin 4)≠0 by decide,show (2:Fin 4)≠1 by decide,show (3:Fin 4)≠0 by decide,show (3:Fin 4)≠1 by decide,show (3:Fin 4)≠2 by decide,ite_false,encTree]
++          apply Computes.cast (computes_tup (obtains_cons (get_child (i:=0) (n:=0) rfl rfl) (obtains_cons (get_child (i:=1) (n:=0) rfl rfl) (obtains_two (get_child (i:=2) (n:=0) rfl rfl) (invoke_change (obtains_cons (get_child (i:=3) (n:=0) rfl rfl) (obtains_two (computes_loc (i:=1) rfl) (computes_loc (i:=2) rfl))) h)))))
++          apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,tupleQuote,encTree_h,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide,show bits 3=2 by decide] <;> omega
++def encChanges : List (Table14.Key × Value) → Value
++  | [] => .case ⟨"list",2⟩ 0 (.tuple [])
++  | (k,v)::xs => .case ⟨"list",2⟩ 1 (.tuple [encWay k,v,encChanges xs])
++
++def writesPrice (xs:List (Table14.Key × Value)) : Pair :=
++  ⟨1+(xs.map fun kv=>34*kv.1.length+kv.2.h+22).sum,
++     (xs.map fun kv=>5*kv.1.length+2).sum⟩
++
++theorem invoke_writes {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:RuleBody body_writes args v q) :
++    Computes program env (.call s 2 es) v (p+callQuote.price+q) := by
++  obtain ⟨bs,e,hm,hc⟩:=h
++  exact computes_call_ruled ha (d:=def_writes) rfl rfl hm hc
++
++theorem get_field {env:List Value} {s s' s'':Site} {vs:List Value} {i n:Nat} {v:Value}
++    (henv:env[n]?=some (.tuple vs))
++    (hi:vs[i]?=some v) :
++    Computes program env (.get s (.loc s' n) (.lit s'' (.nat i))) v ⟨4+bits i,0⟩ :=
++  (computes_get_inside (computes_loc henv) computes_lit hi).cast (by
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega)
++
++theorem writes_rule (t:Table14.Tree Value) (xs:List (Table14.Key × Value)) (u:Table14.Tree Value)
++    (hr:Table14.writeAll t xs=some u) :
++    RuleBody body_writes [encTree t,encChanges xs] (encTree u) (writesPrice xs) := by
++  induction xs generalizing t u with
++  | nil=>
++    simp [Table14.writeAll] at hr;subst u
++    exact ⟨[encTree t],_,rfl, computes_loc rfl⟩
++  | cons kv xs ih=>
++    rcases kv with ⟨k,v⟩
++    rw [Table14.writeAll] at hr
++    cases hw:Table14.change t k v with
++    | none=>simp [hw] at hr
++    | some w=>
++      simp only [hw,Option.bind_some] at hr
++      have hchange:=change_rule t k v w hw
++      have hwrites:=ih w u hr
++      refine ⟨[encTree t,.tuple [encWay k,v,encChanges xs]],_,rfl,?_⟩
++      apply Computes.cast (invoke_writes (obtains_two
++        (invoke_change (obtains_cons (computes_loc (i:=0) rfl)
++          (obtains_two (get_field (i:=0) (n:=1) rfl rfl) (get_field (i:=1) (n:=1) rfl rfl))) hchange)
++        (get_field (i:=2) (n:=1) rfl rfl)) hwrites)
++      apply Pair.ext' <;> simp [writesPrice,changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide] <;> omega
++
++theorem writes_price_fixed (d:Nat) (xs:List (Table14.Key×Value))
++    (hx:∀ kv∈xs,kv.1.length=d) :
++    writesPrice xs = ⟨xs.length*(34*d+22)+1+(xs.map fun kv=>kv.2.h).sum,xs.length*(5*d+2)⟩ := by
++  induction xs with
++  | nil=>simp [writesPrice]
++  | cons kv xs ih=>
++    have hk:=hx kv (by simp)
++    have hb:=ih (fun v hm=>hx v (List.mem_cons_of_mem _ hm))
++    have hw:=congrArg Pair.W hb
++    have hc:=congrArg Pair.C hb
++    simp [writesPrice,Nat.add_mul,Nat.mul_add] at hw hc
++    apply Pair.ext' <;> simp [writesPrice,hk,Nat.add_mul,Nat.mul_add] <;> omega
++#print axioms read_rule
++#print axioms change_rule
++#print axioms writes_rule
++#print axioms writes_price_fixed
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/TableBulk.lean b/reference/lean/E3-shelf/Shelf/Table/TableBulk.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/TableBulk.lean
+@@ -0,0 +1,88 @@
++import Shelf.Table.TablePrice
++namespace LoomE3.TableShelf
++open LoomE3 Table14
++set_option maxRecDepth 10000
++set_option maxHeartbeats 10000000
++
++def encPlaces : List Table14.Key → Value
++  | [] => .case ⟨"list",2⟩ 0 (.tuple [])
++  | k::ks => .case ⟨"list",2⟩ 1 (.tuple [encWay k,encPlaces ks])
++
++def readsPrice (f:Table14.Key→Nat) : List Table14.Key → Nat → Pair
++  | [],_=>⟨1,0⟩
++  | k::ks,acc=>⟨15,0⟩+(readPrice k)+(addQuote acc (f k)).price+readsPrice f ks (acc+f k)
++
++theorem invoke_reads {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:RuleBody body_reads args v q) :
++    Computes program env (.call s 3 es) v (p+callQuote.price+q) := by
++  obtain ⟨bs,e,hm,hc⟩:=h
++  exact computes_call_ruled ha (d:=def_reads) rfl rfl hm hc
++
++theorem reads_rule (t:Table14.Tree Value) (ks:List Table14.Key) (acc:Nat)
++    (f:Table14.Key→Nat) (hf:∀ k∈ks,Table14.read t k=some (.nat (f k))) :
++    RuleBody body_reads [encTree t,encPlaces ks,.nat acc] (.nat (acc+(ks.map f).sum)) (readsPrice f ks acc) := by
++  induction ks generalizing acc with
++  | nil=>
++    simp only [encPlaces,List.map_nil,List.sum_nil,Nat.add_zero,readsPrice]
++    exact ⟨[encTree t,.nat acc],_,rfl,computes_loc rfl⟩
++  | cons k ks ih=>
++    have hr:=read_rule t k (.nat (f k)) (hf k (by simp))
++    have hs:=ih (acc+f k) (fun j hm=>hf j (List.mem_cons_of_mem _ hm))
++    simp only [encPlaces,List.map_cons,List.sum_cons,←Nat.add_assoc]
++    refine ⟨[encTree t,.tuple [encWay k,encPlaces ks],.nat acc],_,rfl,?_⟩
++    apply Computes.cast (invoke_reads (obtains_cons (computes_loc (i:=0) rfl)
++      (obtains_two (get_field (n:=1) (i:=1) rfl rfl)
++        (computes_add (computes_loc (i:=2) rfl)
++          (invoke_read (obtains_two (computes_loc (i:=0) rfl) (get_field (n:=1) (i:=0) rfl rfl)) hr)))) hs)
++    rw [readsPrice]
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,callQuote,show bits 0=1 by decide,show bits 1=1 by decide] <;> omega
++
++def grow : Nat → Table14.Tree Value → Table14.Tree Value
++  | 0,t=>t
++  | n+1,t=>grow n (.fork t t t t)
++def zerosPrice : Nat → Pair
++  | 0 => ⟨3,0⟩+(compareQuote 0 0).price
++  | n+1 => ⟨18,5⟩+(compareQuote (n+1) 0).price+(subQuote (n+1) 1).price+zerosPrice n
++
++theorem invoke_zeros {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:Computes program args body_zeros v q) :
++    Computes program env (.call s 1 es) v (p+callQuote.price+q) :=
++  computes_call ha (d:=def_zeros) rfl rfl h
++
++theorem zeros_body (d:Nat) (t:Table14.Tree Value) :
++    Computes program [.nat d,encTree t] body_zeros (encTree (grow d t)) (zerosPrice d) := by
++  induction d generalizing t with
++  | zero=>
++    rw [body_zeros,grow,zerosPrice]
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=0) rfl) computes_lit) rfl (computes_loc (i:=2) rfl))
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega
++  | succ d ih=>
++    rw [body_zeros,grow,zerosPrice]
++    have h:=ih (.fork t t t t)
++    have hs:(d+1)-1=d:=by omega
++    have hsub:=computes_sub (P:=program) (env:=[.nat (d+1),encTree t]) (s:=⟨"zeros","fewer"⟩)
++      (computes_loc (s:=⟨"zeros","levels2"⟩) (i:=0) rfl)
++      (computes_lit (s:=⟨"zeros","by_one"⟩) (v:=.nat 1))
++    rw [hs] at hsub
++    have ht:=computes_tup (P:=program) (env:=[.nat (d+1),encTree t]) (s:=⟨"zeros","fork"⟩)
++      (obtains_cons (computes_loc (s:=⟨"zeros","tree0"⟩) (i:=1) rfl)
++        (obtains_cons (computes_loc (s:=⟨"zeros","tree1"⟩) (i:=1) rfl)
++          (obtains_two (computes_loc (s:=⟨"zeros","tree2"⟩) (i:=1) rfl) (computes_loc (s:=⟨"zeros","tree3"⟩) (i:=1) rfl))))
++    have hcall:=invoke_zeros (s:=⟨"zeros","again"⟩) (obtains_two hsub ht) h
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=0) rfl) computes_lit) (by simp [orderOf,analyse,order,findArm]) hcall)
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote,tupleQuote,encTree_h] <;> omega
++
++theorem grow_fork (d:Nat) (t:Table14.Tree Value) : grow d (.fork t t t t)=.fork (grow d t) (grow d t) (grow d t) (grow d t) := by
++  induction d generalizing t with
++  | zero=>rfl
++  | succ d ih=>simp only [grow];exact ih (.fork t t t t)
++
++theorem grow_leaf (d:Nat) (v:Value) : grow d (.leaf v)=Table14.zeros d v := by
++  induction d with
++  | zero=>rfl
++  | succ d ih=>rw [grow,grow_fork,ih,Table14.zeros]
++
++#print axioms reads_rule
++#print axioms zeros_body
++#print axioms grow_leaf
++end LoomE3.TableShelf

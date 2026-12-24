@@ -1,0 +1,137 @@
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -5,3 +5,5 @@
+ import Shelf.Code.Proved
+ import Shelf.Planar.Proved
+ import Shelf.Difference
++
++import Shelf.Table.Bridge
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -17,7 +17,8 @@
+   `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good,
+   `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos, `LoomE3.ShelfPlanar.rotationRun, `LoomE3.ShelfPlanar.enters_planar,
+   `LoomE3.ShelfPlanar.Rotation.one_step, `LoomE3.ShelfDifference.whole, `LoomE3.ShelfDifference.everyRun, `LoomE3.ShelfDifference.price_numbers, `LoomE3.ShelfDifference.answer_numbers, `LoomE3.ShelfDifference.otherwise,
+-  `LoomE3.ShelfDifference.enters_difference]
++  `LoomE3.ShelfDifference.enters_difference,
++  `LoomE3.TableShelf.read_raw, `LoomE3.TableShelf.change_raw, `LoomE3.TableShelf.read_typed, `LoomE3.TableShelf.change_typed, `LoomE3.TableShelf.ordinaryReturned, `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.read_rule, `LoomE3.TableShelf.change_rule, `LoomE3.TableShelf.writes_rule, `LoomE3.TableShelf.writes_price_fixed, `LoomE3.TableShelf.read_price_bound, `LoomE3.TableShelf.writes_bound, `LoomE3.TableShelf.tableUpdate]
+ 
+ run_cmd do
+   let env ← getEnv
+@@ -218,6 +219,28 @@
+     P.value P.entry [x] = some v := value_of_run h hv
+ example (P : LoomE3.Program) (x v : Value) (h : P.value P.entry [x] = some v) : ∃ p, Returns P x v p := returns_of_value h
+ 
++section
++open LoomE3.TableShelf Table14
++example (t k : Value) : program.value 4 [t,k] = rawRead t k := read_raw t k
++example (t k v : Value) : program.value 5 [t,k,v] = rawChange t k v := change_raw t k v
++example (t : Tree Value) (k : Key) : program.value 4 [encTree t,encWay k] = Table14.read t k := read_typed t k
++example (t : Tree Value) (k : Key) (v : Value) : program.value 5 [encTree t,encWay k,v] = (Table14.change t k v).map encTree := change_typed t k v
++example {x v σ k o} (h : Runs program σ x k o) (hr:o.result=.returned v) : rawMain x=some v := ordinaryReturned h hr
++example (x v : Value) : rawMain x=some v ↔ ∃ p, Returns program x v p ∧ ∀ q,Returns program x v q → q=p := returned_iff x v
++example (d:Nat) (xs:List (Key×Nat)) (ks:List Key) (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d) :
++    Returns program (input d xs ks) (.nat ((ks.map fun j=>lastNat 0 j xs).sum)) (totalPrice d xs ks) := typedReturns d xs ks hx hk
++example {d xs ks σ k o v} (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d)
++    (h:Runs program σ (input d xs ks) k o) (hr:o.result=.returned v) :
++    v = .nat ((ks.map fun j=>lastNat 0 j xs).sum) ∧ totalPrice d xs ks ≤ k ∧ total o.trace=totalPrice d xs ks :=
++  typedAnyReturn hx hk h hr
++example (s:Key) : readPrice s = ⟨1+6*s.length+(s.map fun i=>bits i.val).sum,0⟩ := rfl
++example (s:Key) (v:Value) : changePrice s v = ⟨34*s.length+v.h+3,5*s.length+2⟩ := rfl
++example (d:Nat) (xs:List (Key×Value)) (h:∀ kv∈xs,kv.1.length=d) :
++    writesPrice xs = ⟨xs.length*(34*d+22)+1+(xs.map fun kv=>kv.2.h).sum,xs.length*(5*d+2)⟩ := writes_price_fixed d xs h
++example {t u : Tree Value} {d : Nat} {k : Key} {v : Value} (hf:Full d t) (hk:k.length=d) (hh:Table14.change t k v=some u) :
++    ∀ j, j.length=d → Table14.read u j = if j=k then some v else Table14.read t j := tableUpdate hf hk hh
++end
++
+ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+   let p ← match Shelf10.loadShelf (← IO.FS.readFile s!"../../../examples/{file}/program.json") with
+     | .ok p => pure p
+@@ -234,3 +257,4 @@
+   same "13-code-distance" ShelfCode.program
+   same "11-planar-triangle" ShelfPlanar.program
+   same "07-exact-difference" ShelfDifference.program
++  same "14-changing-table" TableShelf.program
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -12,8 +12,8 @@
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+ SHELF = [f"examples/{n}/program.json" for n in ("06-check-a-double", "08-prime-proof-tree", "09-shortest-walk", "10-pell-least-solution",
+-                                                     "11-planar-triangle", "13-code-distance", "07-exact-difference")]
+-SWAP = dict(zip(SHELF, (("main", "test"), ("rows", "s117"), ("ineq", "s000"), ("pair", "s7"), ("euler", "s006"), ("plainPair", "s24"), ("main", "test"))))   # one comparison in each
++                                                     "11-planar-triangle", "13-code-distance", "07-exact-difference", "14-changing-table")]
++SWAP = dict(zip(SHELF, (("main", "test"), ("rows", "s117"), ("ineq", "s000"), ("pair", "s7"), ("euler", "s006"), ("plainPair", "s24"), ("main", "test"), ("zeros", "fewer"))))   # one comparison in each
+ 
+ 
+ def run(args, cwd):
+@@ -23,6 +23,10 @@
+ 
+ 
+ def check(place, say=print):
++    code, out = run([sys.executable, "checks/table_verify.py"], place)
++    if code:
++        say(out.strip())
++        return 1
+     files = sorted(place.glob("Shelf/**/*.lean"))
+     text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [place / "Shelf.lean", *files])
+     for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe"):
+@@ -113,6 +117,14 @@
+     ("a right certificate gets a yes only if it is let in", "Shelf/Prime/Proved.lean", "theorem accepts {n : Nat} {c : Value} (h : Good n c) :", "theorem accepts {n : Nat} {c : Value} (h : Good n c) (_ : c.ok program = true := by decide +kernel) :"),
+     ("the edition lets a question in only if its certificate is let in", "Shelf/Prime/Proved.lean", "theorem enters_good {n c} (h : Good n c) :", "theorem enters_good {n c} (h : Good n c) (_ : c.ok program = true) :"),
+     ("the theorem on 10 speaks of a0 > 0 only", "Shelf/Proved.lean", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome}", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome} (_ : 0 < a0 := by omega)"),
++    ('wrong fourth read branch', 'Shelf/Table/TableMath.lean', 'else if i=2 then c else e', 'else if i=2 then c else c'),
++    ('wrong fourth replacement', 'Shelf/Table/TableMath.lean', 'else .fork a b c v', 'else .fork a b v e'),
++    ('empty key accepts any payload', 'Shelf/Table/Raw.lean', "if isEmpty payload then\n          match t with\n          | .case c' 0 v", "if true then\n          match t with\n          | .case c' 0 v"),
++    ('always replace first position', 'Shelf/Table/Raw.lean', "if i=j-1 then t' else get t i", "if i=0 then t' else get t i"),
++    ('changed generated get literal', 'Shelf/Table/Program.lean', '(.lit ⟨"read", "branch0_at"⟩ (.nat 0))', '(.lit ⟨"read", "branch0_at"⟩ (.nat 1))'),
++    ('store price off by one', 'Shelf/Table/TablePrice.lean', '34*k.length+v.h+3,5*k.length+2', '34*k.length+v.h+4,5*k.length+2'),
++    ('weaken actual whole theorem', 'Shelf/Table/WholeRaw2.lean', 'rawMain x=some v := by\n  rw [← main_raw]', 'True := by\n  rw [← main_raw]'),
++    ('source changes depth subtraction', SHELF[7], None, None),
+ ]
+ 
+ 
+diff --git a/reference/lean/E3-shelf/checks/table_verify.py b/reference/lean/E3-shelf/checks/table_verify.py
+--- /dev/null
++++ b/reference/lean/E3-shelf/checks/table_verify.py
+@@ -0,0 +1,14 @@
++import hashlib,json,subprocess,sys,tempfile
++from pathlib import Path
++here=Path(__file__).resolve().parent.parent
++root=here.parents[2]
++pins=json.loads((here/"checks/table_pins.json").read_text())
++for name,digest in pins.items():
++    if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
++        raise SystemExit("table pin mismatch: "+name)
++with tempfile.TemporaryDirectory() as tmp:
++    f=Path(tmp)/"Program.lean"
++    subprocess.run([sys.executable,str(here/"checks/table_generate.py"),str(root/"examples/14-changing-table/program.json"),str(f)],check=True)
++    if f.read_bytes()!=(here/"Shelf/Table/Program.lean").read_bytes():
++        raise SystemExit("table generated mismatch")
++print("table pins and regenerated graph: passed")
+diff --git a/reference/lean/E3-shelf/checks/table_pins.json b/reference/lean/E3-shelf/checks/table_pins.json
+--- /dev/null
++++ b/reference/lean/E3-shelf/checks/table_pins.json
+@@ -0,0 +1,19 @@
++{
++  "examples/14-changing-table/program.json": "5911fe0b0e3a46f98fc676aa6f4100934177e16e1727754a93bae98c27c9887e",
++  "reference/lean/E3-shelf/Shelf.lean": "dbc9b8c67f624b28be064f30a2a751aadcbfc9e5d6cef9f9de51d94aa23c375a",
++  "reference/lean/E3-shelf/Shelf/Table/Bridge.lean": "d0b4b07fb31e88c7c9ff5aaaa8bfdc23e7dc32cb7d82df27a532cf3e689e55a2",
++  "reference/lean/E3-shelf/Shelf/Table/Encoding.lean": "20c7e4770e75a87338b14c7a0c70262d9ac20d2ec37f8b08908b5a5d9f0c8113",
++  "reference/lean/E3-shelf/Shelf/Table/General.lean": "be95381320121171e6adf6c08f69859ddf5a74d0eff0cffd71eee93d238d8d50",
++  "reference/lean/E3-shelf/Shelf/Table/Program.lean": "addeebd16984d7648c2f429728b1a02717f6e7a333ad01490fc457e4281f85b5",
++  "reference/lean/E3-shelf/Shelf/Table/Raw.lean": "cc3b176c5b4d5947f10ea9a06da59f1ad0c5261cce6e091ec759bc834717ad70",
++  "reference/lean/E3-shelf/Shelf/Table/Raw2.lean": "aa9f5651a586ac8cb7abfc3ac0b0f0634433c810a5c39d49b926dbbcb9fdc082",
++  "reference/lean/E3-shelf/Shelf/Table/TableBulk.lean": "8e4de8584e72d587a208a7a9443a5f4fa09516303e856769de4694128679797a",
++  "reference/lean/E3-shelf/Shelf/Table/TableHistory.lean": "49630bbd63098b5d88ecc2b0f3db4b1852b5762f4343dedb5ebf3de772ac2905",
++  "reference/lean/E3-shelf/Shelf/Table/TableMath.lean": "906e8edacee162d25ba238d230d177d3a0c69a4635dc3e6fffd2cab13f1fd2f7",
++  "reference/lean/E3-shelf/Shelf/Table/TablePrice.lean": "9adbd6b3ea721dc16f1755c1d03115766518cc3bd7156f93fd434b9b70a0ca8b",
++  "reference/lean/E3-shelf/Shelf/Table/Typed.lean": "4ec138e3518dcaf2f0b486fd3cd2beb3c9a5aefc92005257c54dbdfc678f2776",
++  "reference/lean/E3-shelf/Shelf/Table/WholeRaw.lean": "859202f97885ab2af2437ebc9092594407313d34ab86f84cd700134e27052949",
++  "reference/lean/E3-shelf/Shelf/Table/WholeRaw2.lean": "f7810fa837b084546f8f9530747a0fa8cf726c9a568190ced90798fb3d401ee0",
++  "reference/lean/E3-shelf/checks/Audit.lean": "9542e2d97a9547c91f1a285aedabec5686c9c1d9d79267dd2d838c53fbbd9dd2",
++  "reference/lean/E3-shelf/checks/table_generate.py": "8a6a77f5d8f2415ebb8d809cd63b8eaf4da0ed26c4dcebe177c72eb75a6cd002"
++}

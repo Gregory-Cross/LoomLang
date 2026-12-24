@@ -1,0 +1,118 @@
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Program.lean b/reference/lean/E3-shelf/Shelf/Table/Program.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Program.lean
+@@ -0,0 +1,47 @@
++import Shelf.Reading
++namespace LoomE3.TableShelf
++open LoomE3
++set_option maxRecDepth 10000
++def body_main : Expr :=
++  (.call ⟨"main", "go"⟩ 3 [(.call ⟨"main", "changed"⟩ 2 [(.call ⟨"main", "new"⟩ 1 [(.get ⟨"main", "levels"⟩ (.loc ⟨"main", "levels_of"⟩ 0) (.lit ⟨"main", "levels_at"⟩ (.nat 0))), (.lit ⟨"main", "blank"⟩ (.case ⟨"leaf", 1⟩ 0 (.nat 0)))]), (.get ⟨"main", "changes"⟩ (.loc ⟨"main", "changes_of"⟩ 0) (.lit ⟨"main", "changes_at"⟩ (.nat 1)))]), (.get ⟨"main", "places"⟩ (.loc ⟨"main", "places_of"⟩ 0) (.lit ⟨"main", "places_at"⟩ (.nat 2))), (.lit ⟨"main", "start"⟩ (.nat 0))])
++def def_main : Def := ⟨"main", 1, .plain body_main⟩
++
++def body_zeros : Expr :=
++  (.caseOf ⟨"zeros", "look"⟩ (.prim ⟨"zeros", "test"⟩ .compare (.loc ⟨"zeros", "levels1"⟩ 0) (.lit ⟨"zeros", "none_left"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.loc ⟨"zeros", "done"⟩ 2))] (some (.call ⟨"zeros", "again"⟩ 1 [(.prim ⟨"zeros", "fewer"⟩ .sub (.loc ⟨"zeros", "levels2"⟩ 0) (.lit ⟨"zeros", "by_one"⟩ (.nat 1))), (.tup ⟨"zeros", "fork"⟩ [(.loc ⟨"zeros", "tree0"⟩ 1), (.loc ⟨"zeros", "tree1"⟩ 1), (.loc ⟨"zeros", "tree2"⟩ 1), (.loc ⟨"zeros", "tree3"⟩ 1)])])))
++def def_zeros : Def := ⟨"zeros", 2, .plain body_zeros⟩
++
++def body_writes : List Rule :=
++  [⟨[.var, (.con0 ⟨"list", 2⟩ 0)], (.loc ⟨"writes", "done"⟩ 0)⟩, ⟨[.var, (.con1 ⟨"list", 2⟩ 1 .var)], (.call ⟨"writes", "again"⟩ 2 [(.call ⟨"writes", "next"⟩ 5 [(.loc ⟨"writes", "tree1"⟩ 0), (.get ⟨"writes", "way"⟩ (.loc ⟨"writes", "way_of"⟩ 1) (.lit ⟨"writes", "way_at"⟩ (.nat 0))), (.get ⟨"writes", "number"⟩ (.loc ⟨"writes", "number_of"⟩ 1) (.lit ⟨"writes", "number_at"⟩ (.nat 1)))]), (.get ⟨"writes", "rest"⟩ (.loc ⟨"writes", "rest_of"⟩ 1) (.lit ⟨"writes", "rest_at"⟩ (.nat 2)))])⟩]
++def def_writes : Def := ⟨"writes", 2, .ruled body_writes⟩
++
++def body_reads : List Rule :=
++  [⟨[.var, (.con0 ⟨"list", 2⟩ 0), .var], (.loc ⟨"reads", "done"⟩ 1)⟩, ⟨[.var, (.con1 ⟨"list", 2⟩ 1 .var), .var], (.call ⟨"reads", "again"⟩ 3 [(.loc ⟨"reads", "tree1"⟩ 0), (.get ⟨"reads", "rest"⟩ (.loc ⟨"reads", "rest_of"⟩ 1) (.lit ⟨"reads", "rest_at"⟩ (.nat 1))), (.prim ⟨"reads", "more"⟩ .add (.loc ⟨"reads", "sum1"⟩ 2) (.call ⟨"reads", "found"⟩ 4 [(.loc ⟨"reads", "tree2"⟩ 0), (.get ⟨"reads", "way"⟩ (.loc ⟨"reads", "way_of"⟩ 1) (.lit ⟨"reads", "way_at"⟩ (.nat 0)))]))])⟩]
++def def_reads : Def := ⟨"reads", 3, .ruled body_reads⟩
++
++def body_read : List Rule :=
++  [⟨[(.con1 ⟨"leaf", 1⟩ 0 .var), (.con0 ⟨"way", 5⟩ 0)], (.loc ⟨"read", "found"⟩ 0)⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 1 .var)], (.call ⟨"read", "go0"⟩ 4 [(.get ⟨"read", "branch0"⟩ (.loc ⟨"read", "branch0_of"⟩ 0) (.lit ⟨"read", "branch0_at"⟩ (.nat 0))), (.loc ⟨"read", "rest0"⟩ 1)])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 2 .var)], (.call ⟨"read", "go1"⟩ 4 [(.get ⟨"read", "branch1"⟩ (.loc ⟨"read", "branch1_of"⟩ 0) (.lit ⟨"read", "branch1_at"⟩ (.nat 1))), (.loc ⟨"read", "rest1"⟩ 1)])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 3 .var)], (.call ⟨"read", "go2"⟩ 4 [(.get ⟨"read", "branch2"⟩ (.loc ⟨"read", "branch2_of"⟩ 0) (.lit ⟨"read", "branch2_at"⟩ (.nat 2))), (.loc ⟨"read", "rest2"⟩ 1)])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 4 .var)], (.call ⟨"read", "go3"⟩ 4 [(.get ⟨"read", "branch3"⟩ (.loc ⟨"read", "branch3_of"⟩ 0) (.lit ⟨"read", "branch3_at"⟩ (.nat 3))), (.loc ⟨"read", "rest3"⟩ 1)])⟩]
++def def_read : Def := ⟨"read", 2, .ruled body_read⟩
++
++def body_change : List Rule :=
++  [⟨[(.con1 ⟨"leaf", 1⟩ 0 .var), (.con0 ⟨"way", 5⟩ 0), .var], (.cas ⟨"change", "leaf"⟩ ⟨"leaf", 1⟩ 0 (.loc ⟨"change", "new_number"⟩ 1))⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 1 .var), .var], (.tup ⟨"change", "fork0"⟩ [(.call ⟨"change", "new0"⟩ 5 [(.get ⟨"change", "old0"⟩ (.loc ⟨"change", "old0_of"⟩ 0) (.lit ⟨"change", "old0_at"⟩ (.nat 0))), (.loc ⟨"change", "rest0"⟩ 1), (.loc ⟨"change", "number0"⟩ 2)]), (.get ⟨"change", "keep0_1"⟩ (.loc ⟨"change", "keep0_1_of"⟩ 0) (.lit ⟨"change", "keep0_1_at"⟩ (.nat 1))), (.get ⟨"change", "keep0_2"⟩ (.loc ⟨"change", "keep0_2_of"⟩ 0) (.lit ⟨"change", "keep0_2_at"⟩ (.nat 2))), (.get ⟨"change", "keep0_3"⟩ (.loc ⟨"change", "keep0_3_of"⟩ 0) (.lit ⟨"change", "keep0_3_at"⟩ (.nat 3)))])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 2 .var), .var], (.tup ⟨"change", "fork1"⟩ [(.get ⟨"change", "keep1_0"⟩ (.loc ⟨"change", "keep1_0_of"⟩ 0) (.lit ⟨"change", "keep1_0_at"⟩ (.nat 0))), (.call ⟨"change", "new1"⟩ 5 [(.get ⟨"change", "old1"⟩ (.loc ⟨"change", "old1_of"⟩ 0) (.lit ⟨"change", "old1_at"⟩ (.nat 1))), (.loc ⟨"change", "rest1"⟩ 1), (.loc ⟨"change", "number1"⟩ 2)]), (.get ⟨"change", "keep1_2"⟩ (.loc ⟨"change", "keep1_2_of"⟩ 0) (.lit ⟨"change", "keep1_2_at"⟩ (.nat 2))), (.get ⟨"change", "keep1_3"⟩ (.loc ⟨"change", "keep1_3_of"⟩ 0) (.lit ⟨"change", "keep1_3_at"⟩ (.nat 3)))])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 3 .var), .var], (.tup ⟨"change", "fork2"⟩ [(.get ⟨"change", "keep2_0"⟩ (.loc ⟨"change", "keep2_0_of"⟩ 0) (.lit ⟨"change", "keep2_0_at"⟩ (.nat 0))), (.get ⟨"change", "keep2_1"⟩ (.loc ⟨"change", "keep2_1_of"⟩ 0) (.lit ⟨"change", "keep2_1_at"⟩ (.nat 1))), (.call ⟨"change", "new2"⟩ 5 [(.get ⟨"change", "old2"⟩ (.loc ⟨"change", "old2_of"⟩ 0) (.lit ⟨"change", "old2_at"⟩ (.nat 2))), (.loc ⟨"change", "rest2"⟩ 1), (.loc ⟨"change", "number2"⟩ 2)]), (.get ⟨"change", "keep2_3"⟩ (.loc ⟨"change", "keep2_3_of"⟩ 0) (.lit ⟨"change", "keep2_3_at"⟩ (.nat 3)))])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 4 .var), .var], (.tup ⟨"change", "fork3"⟩ [(.get ⟨"change", "keep3_0"⟩ (.loc ⟨"change", "keep3_0_of"⟩ 0) (.lit ⟨"change", "keep3_0_at"⟩ (.nat 0))), (.get ⟨"change", "keep3_1"⟩ (.loc ⟨"change", "keep3_1_of"⟩ 0) (.lit ⟨"change", "keep3_1_at"⟩ (.nat 1))), (.get ⟨"change", "keep3_2"⟩ (.loc ⟨"change", "keep3_2_of"⟩ 0) (.lit ⟨"change", "keep3_2_at"⟩ (.nat 2))), (.call ⟨"change", "new3"⟩ 5 [(.get ⟨"change", "old3"⟩ (.loc ⟨"change", "old3_of"⟩ 0) (.lit ⟨"change", "old3_at"⟩ (.nat 3))), (.loc ⟨"change", "rest3"⟩ 1), (.loc ⟨"change", "number3"⟩ 2)])])⟩]
++def def_change : Def := ⟨"change", 3, .ruled body_change⟩
++
++def program : Program := ⟨[⟨"leaf", 1⟩, ⟨"way", 5⟩, ⟨"list", 2⟩], [def_main, def_zeros, def_writes, def_reads, def_read, def_change], 0⟩
++theorem main_value (vs : List Value) : program.value 0 vs = ev program.value vs body_main :=
++  value_plain (d := def_main) rfl rfl
++
++theorem zeros_value (vs : List Value) : program.value 1 vs = ev program.value vs body_zeros :=
++  value_plain (d := def_zeros) rfl rfl
++
++theorem writes_value (vs : List Value) : program.value 2 vs = ((firstMatch body_writes vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := def_writes) rfl rfl
++
++theorem reads_value (vs : List Value) : program.value 3 vs = ((firstMatch body_reads vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := def_reads) rfl rfl
++
++theorem read_value (vs : List Value) : program.value 4 vs = ((firstMatch body_read vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := def_read) rfl rfl
++
++theorem change_value (vs : List Value) : program.value 5 vs = ((firstMatch body_change vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := def_change) rfl rfl
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Encoding.lean b/reference/lean/E3-shelf/Shelf/Table/Encoding.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Encoding.lean
+@@ -0,0 +1,10 @@
++import Shelf.Table.Program
++import Shelf.Table.TableMath
++namespace LoomE3.TableShelf
++def encTree : Table14.Tree Value → Value
++  | .leaf v => .case ⟨"leaf",1⟩ 0 v
++  | .fork a b c e => .tuple [encTree a,encTree b,encTree c,encTree e]
++def encWay : Table14.Key → Value
++  | [] => .case ⟨"way",5⟩ 0 (.tuple [])
++  | i::is => .case ⟨"way",5⟩ (i.val+1) (encWay is)
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/checks/table_generate.py b/reference/lean/E3-shelf/checks/table_generate.py
+--- /dev/null
++++ b/reference/lean/E3-shelf/checks/table_generate.py
+@@ -0,0 +1,49 @@
++import json,pathlib,sys
++path=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);p=json.loads(path.read_text())
++defs=p['program']['definitions']; names=list(defs); decl=dict(p['declarations'])
++decl.update({'order':3,'option':2})
++s=json.dumps; arr=lambda xs:'['+', '.join(xs)+']'
++ch=lambda x:'⟨'+s(x)+', '+str(decl[x])+'⟩'
++def val(v):
++ if isinstance(v,int):return f'(.nat {v})'
++ if v[0]=='tuple':return '(.tuple '+arr(val(x) for x in v[1])+')'
++ if v[0]=='case':return f'(.case {ch(v[1])} {v[3]} {val(p["pool"][v[4]])})'
++ raise ValueError(v)
++def pattern(x):
++ if x[0]=='var':return '.var',[x[1]]
++ if not x[3]:return f'(.con0 {ch(x[1])} {x[2]})',[]
++ assert len(x[3])==1
++ a,bs=pattern(x[3][0]);return f'(.con1 {ch(x[1])} {x[2]} {a})',bs
++rows=[];eqs=[]
++for n,d in defs.items():
++ seen=set(); sites=d['sites']
++ def expr(site,env):
++  assert site not in seen;seen.add(site);x=sites[site];t=x[0];a=f'⟨{s(n)}, {s(site)}⟩'
++  e=lambda z:expr(z,env)
++  if t=='literal':return f'(.lit {a} {val(p["pool"][x[1]])})'
++  if t=='local':return f'(.loc {a} {env.index(x[1])})'
++  if t=='call':return f'(.call {a} {names.index(x[1])} {arr(e(z) for z in x[2])})'
++  if t=='get':return f'(.get {a} {e(x[1])} {e(x[2])})'
++  if t=='prim':return f'(.prim {a} .{x[1]} {e(x[2][0])} {e(x[2][1])})'
++  if t=='tuple':return f'(.tup {a} {arr(e(z) for z in x[1])})'
++  if t=='case':return f'(.cas {a} {ch(x[1])} {x[2]} {e(x[3])})'
++  if t=='case_of':
++   sub=e(x[1]); arms=arr(f'({j}, {expr(v,["!payload"]+env)})' for j,v in x[3]); els=f'(some {e(x[4])})' if x[4] is not None else 'none'
++   return f'(.caseOf {a} {sub} {ch(x[2])} {arms} {els})'
++  raise ValueError(x)
++ if 'root' in d:
++  b=expr(d['root'],[f'{n}.{x}' for x in d['parameters']]); ty='Expr'; body='.plain'
++ else:
++  rs=[]
++  for j,r in enumerate(d['rules']):
++   pats=[];bs=[]
++   for pat in r['patterns']:
++    a,v=pattern(pat);pats.append(a);bs+=v
++   rs.append('⟨'+arr(pats)+', '+expr(r['body'],[f'{n}.r{j}.{x}' for x in bs])+'⟩')
++  b=arr(rs);ty='List Rule';body='.ruled'
++ assert seen==set(sites),n
++ bn=f'body_{n}';dn=f'def_{n}'
++ rows.append(f'def {bn} : {ty} :=\n  {b}\ndef {dn} : Def := ⟨{s(n)}, {len(d["parameters"])}, {body} {bn}⟩\n')
++ rhs=f'ev program.value vs {bn}' if ty=='Expr' else f'((firstMatch {bn} vs).bind fun r => ev program.value r.1 r.2)'
++ eqs.append(f'theorem {n}_value (vs : List Value) : program.value {names.index(n)} vs = {rhs} :=\n  value_{"plain" if ty=="Expr" else "ruled"} (d := {dn}) rfl rfl\n')
++out.write_text('import Shelf.Reading\nnamespace LoomE3.TableShelf\nopen LoomE3\nset_option maxRecDepth 10000\n'+'\n'.join(rows)+f'\ndef program : Program := ⟨{arr(ch(n) for n,_ in p["declarations"])}, {arr("def_"+n for n in names)}, {names.index(p["program"]["entry"])}⟩\n'+'\n'.join(eqs)+'end LoomE3.TableShelf\n')

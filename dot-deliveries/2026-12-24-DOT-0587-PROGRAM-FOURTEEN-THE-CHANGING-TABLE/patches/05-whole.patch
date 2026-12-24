@@ -1,0 +1,179 @@
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Typed.lean b/reference/lean/E3-shelf/Shelf/Table/Typed.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Typed.lean
+@@ -0,0 +1,95 @@
++import Shelf.Table.TableBulk
++namespace LoomE3.TableShelf
++open LoomE3 Table14
++set_option maxRecDepth 10000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++
++def valChanges (xs : List (Key×Nat)) : List (Key×Value) :=
++  xs.map fun (k,v) => (k,.nat v)
++def input (d:Nat) (xs:List (Key×Nat)) (ks:List Key) : Value :=
++  .tuple [.nat d,encChanges (valChanges xs),encPlaces ks]
++def lastNat (init : Nat) (j : Key) : List (Key×Nat)→Nat
++  | [] => init
++  | (q,v)::xs => lastNat (if j=q then v else init) j xs
++
++theorem lastValue_nat (j:Key) (xs:List (Key×Nat)) (n:Nat) :
++    lastValue (some (.nat n)) j (valChanges xs) = some (.nat (lastNat n j xs)) := by
++  induction xs generalizing n with
++  | nil=>rfl
++  | cons kv xs ih=>
++    rcases kv with ⟨q,v⟩
++    change lastValue (some (.nat n)) j ((q,.nat v)::valChanges xs) = some (.nat (lastNat n j ((q,v)::xs)))
++    rw [lastValue,lastNat]
++    by_cases h:j=q
++    · subst q; simp only [ite_true];exact ih v
++    · simp only [h,ite_false];exact ih n
++
++def totalPrice (d:Nat) (xs:List (Key×Nat)) (ks:List Key) : Pair :=
++    ⟨22,0⟩+zerosPrice d+writesPrice (valChanges xs)+readsPrice (fun j=>lastNat 0 j xs) ks 0
++
++theorem typedReturns (d:Nat) (xs:List (Key×Nat)) (ks:List Key)
++    (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d) :
++    Returns program (input d xs ks) (.nat ((ks.map fun j=>lastNat 0 j xs).sum)) (totalPrice d xs ks) := by
++  have hxs : ∀ kv∈valChanges xs,kv.1.length=d := by
++    intro kv h
++    obtain ⟨x,hm,rfl⟩ := List.mem_map.1 h
++    exact hx x hm
++  obtain ⟨t,ht,hf,hist⟩ := zero_history d (Value.nat 0) (valChanges xs) hxs
++  have hread : ∀ j∈ks,Table14.read t j=some (.nat (lastNat 0 j xs)) := by
++    intro j hm
++    rw [hist j (hk j hm),lastValue_nat]
++  have hz := zeros_body d (.leaf (.nat 0))
++  rw [grow_leaf] at hz
++  have hw := writes_rule _ _ t ht
++  have hr := reads_rule t ks 0 (fun j=>lastNat 0 j xs) hread
++  simp only [Nat.zero_add] at hr
++  have hbody :
++      Computes program [input d xs ks] body_main (.nat ((ks.map fun j=>lastNat 0 j xs).sum))
++        (⟨21,0⟩+zerosPrice d+writesPrice (valChanges xs)+readsPrice (fun j=>lastNat 0 j xs) ks 0) := by
++    rw [body_main]
++    have hnew := invoke_zeros (s:=⟨"main","new"⟩)
++        (obtains_two (get_field (s:=⟨"main","levels"⟩) (s':=⟨"main","levels_of"⟩) (s'':=⟨"main","levels_at"⟩) (i:=0) (n:=0) (env:=[input d xs ks]) rfl rfl)
++          (computes_lit (s:=⟨"main","blank"⟩) (v:=encTree (.leaf (.nat 0))))) hz
++    have hc := invoke_writes (s:=⟨"main","changed"⟩)
++      (obtains_two hnew (get_field (s:=⟨"main","changes"⟩) (s':=⟨"main","changes_of"⟩) (s'':=⟨"main","changes_at"⟩) (i:=1) (n:=0) rfl rfl)) hw
++    have hh := invoke_reads (s:=⟨"main","go"⟩)
++      (obtains_cons hc (obtains_two (get_field (s:=⟨"main","places"⟩) (s':=⟨"main","places_of"⟩) (s'':=⟨"main","places_at"⟩) (i:=2) (n:=0) rfl rfl) (computes_lit (s:=⟨"main","start"⟩)))) hr
++    apply Computes.cast hh
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote,
++      show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide] <;> omega
++  have h := program_returns_whole (P:=program) (x:=input d xs ks) (d:=def_main) rfl rfl hbody
++  have hp : entryQuote.price + (⟨21,0⟩+zerosPrice d+writesPrice (valChanges xs)+readsPrice (fun j=>lastNat 0 j xs) ks 0) =
++      totalPrice d xs ks := by
++    apply Pair.ext' <;> simp [totalPrice,Pair.add_W,Pair.add_C,entryQuote,Quote.price,Quote.known] <;> omega
++  rwa [hp] at h
++
++theorem typedAnyReturn {d xs ks σ k o v}
++    (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d)
++    (h:Runs program σ (input d xs ks) k o) (hr:o.result=.returned v) :
++    v = .nat ((ks.map fun j=>lastNat 0 j xs).sum) ∧ totalPrice d xs ks ≤ k ∧ total o.trace=totalPrice d xs ks := by
++  have hp:=typedReturns d xs ks hx hk
++  rcases runs_without_schedule h with hi|hn
++  · obtain ⟨i,out,hh⟩:=hi
++    rw [hr] at hh;cases hh
++  obtain ⟨o',_,hu,h₁,h₂⟩:=hp k
++  obtain rfl:=hu o hn
++  by_cases hk':totalPrice d xs ks ≤ k
++  · obtain ⟨hres,ht,hbal⟩ := h₁ hk'
++    rw [hr] at hres
++    exact ⟨End.returned.inj hres,hk',ht⟩
++  · obtain ⟨r,hh,_⟩:=h₂ hk'
++    rw [hr] at hh;cases hh
++
++theorem read_price_bound (k:Key) : (readPrice k).W ≤ 1+8*k.length := by
++  induction k with
++  | nil=>decide
++  | cons i ks ih =>
++    have hh:bits i.val≤2 := by
++      rcases digits i with rfl|rfl|rfl|rfl <;> decide
++    simp [readPrice] at ih ⊢
++    omega
++#print axioms typedReturns
++#print axioms typedAnyReturn
++#print axioms read_price_bound
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/General.lean b/reference/lean/E3-shelf/Shelf/Table/General.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/General.lean
+@@ -0,0 +1,29 @@
++import Shelf.Table.WholeRaw2
++import Shelf.Table.Typed
++namespace LoomE3.TableShelf
++set_option linter.unusedVariables false
++open LoomE3 Table14
++/- Copiers may quote these exact consequences without evaluating a sample. -/
++theorem tableUpdate {t u : Tree Value} {d : Nat} {k : Key} {v : Value}
++    (hf:Full d t) (hk:k.length=d) (hh:Table14.change t k v=some u) :
++    ∀ j, j.length=d → Table14.read u j =
++      if j=k then some v else Table14.read t j :=
++  fun j hj=>change_read hf hk hj hh
++
++theorem writes_bound (d b : Nat) (xs : List (Key×Value))
++    (hd : ∀ kv∈xs,kv.1.length=d) (hv:∀ kv∈xs,kv.2.h≤b) :
++    (writesPrice xs).W≤xs.length*(34*d+22+b)+1 ∧ (writesPrice xs).C=xs.length*(5*d+2) := by
++  rw [writes_price_fixed d xs hd]
++  have hs : (xs.map fun kv=>kv.2.h).sum ≤ xs.length*b := by
++    induction xs with
++    | nil=>simp
++    | cons x xs ih=>
++      have hx:=hv x (by simp)
++      have hr:=ih (fun kv hm=>hd kv (List.mem_cons_of_mem _ hm)) (fun kv hm=>hv kv (List.mem_cons_of_mem _ hm))
++      simp [Nat.add_mul];omega
++  constructor
++  · simp [Nat.mul_add];omega
++  · rfl
++#print axioms tableUpdate
++#print axioms writes_bound
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Bridge.lean b/reference/lean/E3-shelf/Shelf/Table/Bridge.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Bridge.lean
+@@ -0,0 +1,43 @@
++import Shelf.Table.General
++namespace LoomE3.TableShelf
++open Table14
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++
++theorem rawRead_none (k : Key) : rawRead .none (encWay k)=none := by
++  induction k with
++  | nil=>rfl
++  | cons i ks ih=>
++    simp [Value.none,option] at ih
++    rcases digits i with rfl|rfl|rfl|rfl <;> simp (disch:=decide) [encWay,rawRead,get,getEvent,Value.none,option,show (3:Fin 4).val=3 by decide,ih]
++
++theorem rawChange_none (k : Key) (v : Value) : rawChange .none (encWay k) v=none := by
++  induction k with
++  | nil=>rfl
++  | cons i ks ih=>
++    simp [Value.none,option] at ih
++    rcases digits i with rfl|rfl|rfl|rfl <;> simp (disch:=decide) [encWay,rawChange,get,getEvent,Value.none,option,show (3:Fin 4).val=3 by decide,ih]
++
++theorem read_typed (t : Tree Value) (k : Key) :
++    program.value 4 [encTree t,encWay k] = Table14.read t k := by
++  rw [read_raw]
++  induction k generalizing t with
++  | nil=>cases t <;> simp [encTree,encWay,rawRead,rawChange,isEmpty,Value.empty,Table14.read,Table14.change,leaf]
++  | cons i ks ih=>
++    rcases digits i with rfl|rfl|rfl|rfl <;> cases t <;>
++      simp (disch:=decide) [encTree,encWay,Table14.read,select,rawRead,get,getEvent,Value.none,option,List.getElem?_cons_zero,List.getElem?_cons_succ,show (3:Fin 4).val=3 by decide,ih] <;>
++      first | exact rawRead_none ks | rw [Table14.read];exact rawRead_none ks
++    all_goals simp
++
++theorem change_typed (t : Tree Value) (k : Key) (v : Value) :
++    program.value 5 [encTree t,encWay k,v] = (Table14.change t k v).map encTree := by
++  rw [change_raw]
++  induction k generalizing t with
++  | nil=>cases t <;> simp [encTree,encWay,rawRead,rawChange,isEmpty,Value.empty,Table14.read,Table14.change,leaf]
++  | cons i ks ih=>
++    rcases digits i with rfl|rfl|rfl|rfl <;> cases t <;>
++      simp (disch:=decide) [encTree,encWay,Table14.change,select,replace,rawChange,get,getEvent,rawChange_none,Value.none,option,List.getElem?_cons_zero,List.getElem?_cons_succ,show (3:Fin 4).val=3 by decide,ih] <;>
++      first | rfl | rw [show rawChange (Value.case ⟨"option",2⟩ 0 .empty) (encWay ks) v=none from rawChange_none ks v,Table14.change] <;> simp
++#print axioms read_typed
++#print axioms change_typed
++end LoomE3.TableShelf

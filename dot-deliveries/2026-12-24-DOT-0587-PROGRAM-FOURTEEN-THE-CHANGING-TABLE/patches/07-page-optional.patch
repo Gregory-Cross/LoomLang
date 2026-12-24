@@ -1,0 +1,12 @@
+diff --git a/examples/14-changing-table/README.md b/examples/14-changing-table/README.md
+--- a/examples/14-changing-table/README.md
++++ b/examples/14-changing-table/README.md
+@@ -8,7 +8,7 @@
+ 
+ `read` and `change` are definitions by rules, one for the end and one for each branch. Trying rules costs nothing, so no position is ever compared. `change` writes one new fork for each digit and takes over the other three branches; the old tree stays as it was. A way that is too short or too long fits no rule, and the run ends in a failure.
+ 
+-Why a read gives the last number written: ways of equal length are the same only for the same place. If two ways have the same next digit, both go into the same branch, which is a smaller tree. If not, the read goes into a branch that the change took over unchanged. At the end of the way stands the new number. (An argument by induction on the length of the way. It isn't checked by machine.)
++Why a read gives the last number written: ways of equal length are the same only for the same place. If two ways have the same next digit, both go into the same branch, which is a smaller tree. If not, the read goes into a branch that the change took over unchanged. At the end of the way stands the new number. On a full four-way table of depth d, a successful change at a d-digit base-four key sets the value read at that key and leaves the values read at every other d-digit key unchanged.
+ 
+ **Why four branches.** An earlier version of this program compared positions, as in a search tree with two branches. For n places, n changes and n reads, in work:
+ 

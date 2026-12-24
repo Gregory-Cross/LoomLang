@@ -1,0 +1,515 @@
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Raw.lean b/reference/lean/E3-shelf/Shelf/Table/Raw.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Raw.lean
+@@ -0,0 +1,130 @@
++import Shelf.Table.Program
++namespace LoomE3.TableShelf
++open LoomE3
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++set_option maxHeartbeats 1000000
++def leaf (v : Value) : Value := .case ⟨"leaf",1⟩ 0 v
++def way (j : Nat) (v : Value) : Value := .case ⟨"way",5⟩ j v
++def cell (j : Nat) (v : Value) : Value := .case ⟨"list",2⟩ j v
++def get (t : Value) (i : Nat) := (getEvent t (.nat i)).2
++
++def isEmpty : Value → Bool
++  | .tuple [] => true
++  | _ => false
++
++def rawRead (t : Value) : Value → Option Value
++  | .case c j payload =>
++    if c = ⟨"way",5⟩ then
++      if j=0 then
++        if isEmpty payload then
++          match t with
++          | .case c' 0 v => if c'=⟨"leaf",1⟩ then some v else none
++          | _ => none
++        else none
++      else if j≤4 then rawRead (get t (j-1)) payload else none
++    else none
++  | _ => none
++def rawChange (t : Value) (k : Value) (v : Value) : Option Value :=
++  match k with
++  | .case c j payload =>
++    if c = ⟨"way",5⟩ then
++      if j=0 then
++        if isEmpty payload then
++          match t with
++          | .case c' 0 _ => if c'=⟨"leaf",1⟩ then some (leaf v) else none
++          | _ => none
++        else none
++      else if j≤4 then
++        (rawChange (get t (j-1)) payload v).map fun t' =>
++          .tuple (([0,1,2,3] : List Nat).map fun i=>if i=j-1 then t' else get t i)
++      else none
++    else none
++  | _ => none
++macro "unroll" : tactic => `(tactic| simp (disch := decide) only [firstMatch, fitHead, Pattern.fit, ev_loc,ev_lit,ev_call,ev_tup,ev_get,ev_prim,evs,Option.bind_some,Option.bind_none,List.getElem?_cons_zero,List.getElem?_cons_succ,List.nil_append,List.cons_append,Value.empty])
++
++theorem read_end (t : Value) : program.value 4 [t, way 0 .empty] = rawRead t (way 0 .empty) := by
++  rw [read_value,body_read]
++  cases t with
++  | nat n => simp [way,rawRead,isEmpty,firstMatch,fitHead,Pattern.fit,Value.empty]
++  | tuple vs => simp [way,rawRead,isEmpty,firstMatch,fitHead,Pattern.fit,Value.empty]
++  | case c j v =>
++    by_cases hc:c=⟨"leaf",1⟩
++    · subst c; cases j <;> simp [way,rawRead,isEmpty,firstMatch,fitHead,Pattern.fit,ev,Value.empty]
++    · cases j <;> simp [way,rawRead,isEmpty,Pattern.fit,fitHead,firstMatch,hc,Ne.symm hc,Value.empty]
++
++theorem noCon0 {c c' : Choice} {j j' : Nat} (hne : j ≠ j') (v : Value) :
++    Pattern.fit (.con0 c j) (.case c' j' v) = none := by
++  cases v with
++  | nat n => rfl
++  | case c j v => rfl
++  | tuple vs => cases vs <;> simp [Pattern.fit,hne]
++
++theorem fitHead_badSecond (p q : Pattern) (ps : List Pattern) (x y : Value) (vs : List Value)
++    (h : q.fit y = none) : fitHead (p::q::ps) (x::y::vs) = none := by
++  simp [fitHead,h]
++
++theorem read0 (t k : Value) : program.value 4 [t,way 1 k] = program.value 4 [get t 0,k] := by
++  rw [read_value,body_read]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 1 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++theorem read1 (t k : Value) : program.value 4 [t,way 2 k] = program.value 4 [get t 1,k] := by
++  rw [read_value,body_read]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 2 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++theorem read2 (t k : Value) : program.value 4 [t,way 3 k] = program.value 4 [get t 2,k] := by
++  rw [read_value,body_read]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 3 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++theorem read3 (t k : Value) : program.value 4 [t,way 4 k] = program.value 4 [get t 3,k] := by
++  rw [read_value,body_read]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 4 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++
++theorem change_end (t v : Value) : program.value 5 [t, way 0 .empty,v] = rawChange t (way 0 .empty) v := by
++  rw [change_value,body_change]
++  cases t with
++  | nat n => simp [way,rawChange,isEmpty,firstMatch,fitHead,Pattern.fit,Value.empty]
++  | tuple vs => simp [way,rawChange,isEmpty,firstMatch,fitHead,Pattern.fit,Value.empty]
++  | case c j w =>
++    by_cases hc:c=⟨"leaf",1⟩
++    · subst c; cases j <;> simp [way,rawChange,isEmpty,firstMatch,fitHead,Pattern.fit,ev,Value.empty,leaf]
++    · cases j <;> simp [way,rawChange,isEmpty,Pattern.fit,fitHead,firstMatch,hc,Ne.symm hc,Value.empty]
++
++theorem change0 (t k v : Value) :
++    program.value 5 [t,way 1 k,v] = (program.value 5 [get t 0,k,v]).map (fun w => .tuple [w, get t 1, get t 2, get t 3]) := by
++  rw [change_value,body_change]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 1 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++  cases program.value 5 [(getEvent t (.nat 0)).2,k,v] <;> rfl
++
++theorem change1 (t k v : Value) :
++    program.value 5 [t,way 2 k,v] = (program.value 5 [get t 1,k,v]).map (fun w => .tuple [get t 0, w, get t 2, get t 3]) := by
++  rw [change_value,body_change]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 2 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++  cases program.value 5 [(getEvent t (.nat 1)).2,k,v] <;> rfl
++
++theorem change2 (t k v : Value) :
++    program.value 5 [t,way 3 k,v] = (program.value 5 [get t 2,k,v]).map (fun w => .tuple [get t 0, get t 1, w, get t 3]) := by
++  rw [change_value,body_change]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 3 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++  cases program.value 5 [(getEvent t (.nat 2)).2,k,v] <;> rfl
++
++theorem change3 (t k v : Value) :
++    program.value 5 [t,way 4 k,v] = (program.value 5 [get t 3,k,v]).map (fun w => .tuple [get t 0, get t 1, get t 2, w]) := by
++  rw [change_value,body_change]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 4 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++  cases program.value 5 [(getEvent t (.nat 3)).2,k,v] <;> rfl
++
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Raw2.lean b/reference/lean/E3-shelf/Shelf/Table/Raw2.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Raw2.lean
+@@ -0,0 +1,109 @@
++import Shelf.Table.Raw
++namespace LoomE3.TableShelf
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++
++theorem noCon0_other {c c' : Choice} {j j' : Nat} (hne : c ≠ c') (v : Value) :
++    Pattern.fit (.con0 c j) (.case c' j' v) = none := by
++  cases v with
++  | nat n => rfl
++  | case c j v => rfl
++  | tuple vs => cases vs <;> simp [Pattern.fit,hne]
++theorem noCon0_nonempty {c c' : Choice} {j j' : Nat} {v : Value} (h : isEmpty v = false) :
++    Pattern.fit (.con0 c j) (.case c' j' v) = none := by
++  cases v with
++  | nat n => rfl
++  | case c j v => rfl
++  | tuple vs => cases vs <;> simp [isEmpty,Pattern.fit] at h ⊢
++
++theorem noKeyFit (k : Value)
++    (h0 : Pattern.fit (.con0 ⟨"way",5⟩ 0) k = none)
++    (h1 : ∀ j, 1≤j → j≤4 → Pattern.fit (.con1 ⟨"way",5⟩ j .var) k=none) (t v : Value) :
++    program.value 4 [t,k] = none ∧ program.value 5 [t,k,v] = none := by
++  rw [read_value,body_read,change_value,body_change]
++  have h₁ := h1 1 (by decide) (by decide)
++  have h₂ := h1 2 (by decide) (by decide)
++  have h₃ := h1 3 (by decide) (by decide)
++  have h₄ := h1 4 (by decide) (by decide)
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h0,fitHead_badSecond _ _ _ _ _ _ h₁,
++    fitHead_badSecond _ _ _ _ _ _ h₂,fitHead_badSecond _ _ _ _ _ _ h₃,fitHead_badSecond _ _ _ _ _ _ h₄,
++    Option.bind_none,and_self]
++
++theorem noKey_nat (n : Nat) (t v : Value) :
++    program.value 4 [t,.nat n]=none ∧ program.value 5 [t,.nat n,v]=none := by
++  apply noKeyFit <;> intros <;> rfl
++theorem noKey_tuple (xs : List Value) (t v : Value) :
++    program.value 4 [t,.tuple xs]=none ∧ program.value 5 [t,.tuple xs,v]=none := by
++  apply noKeyFit <;> intros <;> rfl
++
++theorem read_raw (t k : Value) : program.value 4 [t,k] = rawRead t k := by
++  cases k with
++  | nat n => simpa [rawRead] using (noKey_nat n t .empty).1
++  | tuple xs => simpa [rawRead] using (noKey_tuple xs t .empty).1
++  | case c j r =>
++    by_cases hc:c=⟨"way",5⟩
++    · subst c
++      by_cases hz:j=0
++      · subst j
++        cases h:isEmpty r with
++        | true =>
++          have hr:r=.empty := by cases r with
++            | nat n => simp [isEmpty] at h
++            | case c j v => simp [isEmpty] at h
++            | tuple vs => cases vs <;> simp_all [isEmpty,Value.empty]
++          rw [hr];exact read_end t
++        | false =>
++          have hh := (noKeyFit (.case ⟨"way",5⟩ 0 r) (noCon0_nonempty h)
++            (by intro j hj hle; simp [Pattern.fit,show j≠0 by omega]) t .empty).1
++          simpa [rawRead,h] using hh
++      · by_cases hl:j≤4
++        · have hn:j=1∨j=2∨j=3∨j=4 := by omega
++          rcases hn with rfl|rfl|rfl|rfl
++          · rw [show Value.case ⟨"way",5⟩ 1 r = way 1 r from rfl,read0,read_raw (get t 0) r];rfl
++          · rw [show Value.case ⟨"way",5⟩ 2 r = way 2 r from rfl,read1,read_raw (get t 1) r];rfl
++          · rw [show Value.case ⟨"way",5⟩ 3 r = way 3 r from rfl,read2,read_raw (get t 2) r];rfl
++          · rw [show Value.case ⟨"way",5⟩ 4 r = way 4 r from rfl,read3,read_raw (get t 3) r];rfl
++        · have hh := (noKeyFit (.case ⟨"way",5⟩ j r) (noCon0 (by omega) r)
++            (by intro i hi hle; simp [Pattern.fit,show i≠j by omega]) t .empty).1
++          simpa [rawRead,hz,hl] using hh
++    · have hh := (noKeyFit (.case c j r) (noCon0_other (Ne.symm hc) r)
++        (by intro i hi hle; simp [Pattern.fit,Ne.symm hc]) t .empty).1
++      simpa [rawRead,hc] using hh
++termination_by sizeOf k
++
++theorem change_raw (t k v : Value) : program.value 5 [t,k,v] = rawChange t k v := by
++  cases k with
++  | nat n => simpa [rawChange] using (noKey_nat n t v).2
++  | tuple xs => simpa [rawChange] using (noKey_tuple xs t v).2
++  | case c j r =>
++    by_cases hc:c=⟨"way",5⟩
++    · subst c
++      by_cases hz:j=0
++      · subst j
++        cases h:isEmpty r with
++        | true =>
++          have hr:r=.empty := by cases r with
++            | nat n => simp [isEmpty] at h
++            | case c j v => simp [isEmpty] at h
++            | tuple vs => cases vs <;> simp_all [isEmpty,Value.empty]
++          rw [hr];exact change_end t v
++        | false =>
++          have hh := (noKeyFit (.case ⟨"way",5⟩ 0 r) (noCon0_nonempty h)
++            (by intro j hj hle; simp [Pattern.fit,show j≠0 by omega]) t v).2
++          simpa [rawChange,h] using hh
++      · by_cases hl:j≤4
++        · have hn:j=1∨j=2∨j=3∨j=4 := by omega
++          rcases hn with rfl|rfl|rfl|rfl
++          · rw [show Value.case ⟨"way",5⟩ 1 r = way 1 r from rfl,change0,change_raw (get t 0) r v];rfl
++          · rw [show Value.case ⟨"way",5⟩ 2 r = way 2 r from rfl,change1,change_raw (get t 1) r v];rfl
++          · rw [show Value.case ⟨"way",5⟩ 3 r = way 3 r from rfl,change2,change_raw (get t 2) r v];rfl
++          · rw [show Value.case ⟨"way",5⟩ 4 r = way 4 r from rfl,change3,change_raw (get t 3) r v];rfl
++        · have hh := (noKeyFit (.case ⟨"way",5⟩ j r) (noCon0 (by omega) r)
++            (by intro i hi hle; simp [Pattern.fit,show i≠j by omega]) t v).2
++          simpa [rawChange,hz,hl] using hh
++    · have hh := (noKeyFit (.case c j r) (noCon0_other (Ne.symm hc) r)
++        (by intro i hi hle; simp [Pattern.fit,Ne.symm hc]) t v).2
++      simpa [rawChange,hc] using hh
++termination_by sizeOf k
++
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/WholeRaw.lean b/reference/lean/E3-shelf/Shelf/Table/WholeRaw.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/WholeRaw.lean
+@@ -0,0 +1,99 @@
++import Shelf.Table.Raw2
++namespace LoomE3.TableShelf
++open LoomE3
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++def rawZeros : Nat → Value → Value
++  | 0,t => t
++  | n+1,t => rawZeros n (.tuple [t,t,t,t])
++
++theorem zeros_nat (n : Nat) (t : Value) : program.value 1 [.nat n,t]=some (rawZeros n t) := by
++  induction n generalizing t with
++  | zero =>
++    rw [zeros_value,body_zeros];rfl
++  | succ n ih =>
++    rw [zeros_value,body_zeros]
++    simp only [ev,evs,Option.bind_some,List.getElem?_cons_zero,List.getElem?_cons_succ,primEvent,orderOf,order,
++      show ¬ n+1 < 0 by omega,show n+1≠0 by omega,ite_false,ite_true,evArms,evElse]
++    simp [rawZeros,ih]
++
++theorem zeros_not_nat (n : Value) (t : Value) (h : ∀ m, n≠.nat m) :
++    program.value 1 [n,t] = some .none := by
++  rw [zeros_value,body_zeros]
++  cases n with
++  | nat m => exact (h m rfl).elim
++  | case c j v => rfl
++  | tuple vs => rfl
++
++theorem writes_end (t : Value) : program.value 2 [t,cell 0 .empty]=some t := by
++  rw [writes_value,body_writes];rfl
++theorem reads_end (t a : Value) : program.value 3 [t,cell 0 .empty,a]=some a := by
++  rw [reads_value,body_reads];rfl
++
++theorem writes_cell (t p : Value) :
++    program.value 2 [t,cell 1 p] = (rawChange t (get p 0) (get p 1)).bind (fun w=>program.value 2 [w,get p 2]) := by
++  rw [writes_value,body_writes]
++  have h : Pattern.fit (.con0 ⟨"list",2⟩ 0) (cell 1 p)=none := noCon0 (by decide) p
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [cell,fitHead,Pattern.fit,ev,evs,get,change_raw]
++  cases rawChange t ((getEvent p (.nat 0)).2) ((getEvent p (.nat 1)).2) <;> rfl
++
++theorem reads_cell (t p a : Value) :
++    program.value 3 [t,cell 1 p,a] = (rawRead t (get p 0)).bind (fun w=>program.value 3 [t,get p 1,(primEvent .add a w).2]) := by
++  rw [reads_value,body_reads]
++  have h : Pattern.fit (.con0 ⟨"list",2⟩ 0) (cell 1 p)=none := noCon0 (by decide) p
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [cell,fitHead,Pattern.fit,ev,evs,get,read_raw]
++  cases rawRead t ((getEvent p (.nat 0)).2) <;> rfl
++
++theorem noListFit (ls t a : Value)
++    (h0 : Pattern.fit (.con0 ⟨"list",2⟩ 0) ls=none)
++    (h1 : Pattern.fit (.con1 ⟨"list",2⟩ 1 .var) ls=none) :
++    program.value 2 [t,ls]=none ∧ program.value 3 [t,ls,a]=none := by
++  rw [writes_value,body_writes,reads_value,body_reads]
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h0,fitHead_badSecond _ _ _ _ _ _ h1,Option.bind_none,and_self]
++theorem noList_none (t a : Value) :
++    program.value 2 [t,.none]=none ∧ program.value 3 [t,.none,a]=none := by
++  apply noListFit <;> rfl
++
++def rawWrites (t : Value) : Value → Option Value
++  | .case c 0 p => if c=⟨"list",2⟩ ∧ isEmpty p then some t else none
++  | .case c 1 (.tuple (k::v::rs::_more)) =>
++    if c=⟨"list",2⟩ then (rawChange t k v).bind fun w=>rawWrites w rs else none
++  | _ => none
++
++def rawReads (t a : Value) : Value → Option Value
++  | .case c 0 p => if c=⟨"list",2⟩ ∧ isEmpty p then some a else none
++  | .case c 1 (.tuple (k::rs::_more)) =>
++    if c=⟨"list",2⟩ then (rawRead t k).bind fun v=>rawReads t (primEvent .add a v).2 rs else none
++  | _=>none
++
++-- A malformed list payload may obtain .none; it cannot turn that into a successful list tail.
++theorem get_short (p : Value) (i : Nat) (h : ∀ xs, p = .tuple xs → xs.length≤i) : get p i = .none := by
++  cases p with
++  | nat n => rfl
++  | case c j v => rfl
++  | tuple xs =>
++    have hh : xs[i]?=none := List.getElem?_eq_none (h xs rfl)
++    simp [get,getEvent,hh]
++
++theorem writes_short (t p : Value) (h : get p 2=.none) : program.value 2 [t,cell 1 p] = none := by
++  rw [writes_cell,h]; cases rawChange t (get p 0) (get p 1) with
++  | none=>rfl
++  | some w=>exact (noList_none w .empty).1
++theorem reads_short (t p a : Value) (h : get p 1=.none) : program.value 3 [t,cell 1 p,a] = none := by
++  rw [reads_cell,h]; cases rawRead t (get p 0) with
++  | none=>rfl
++  | some w=>exact (noList_none t ((primEvent .add a w).2)).2
++
++theorem main_raw_step (x : Value) :
++  program.value 0 [x] =
++    (program.value 1 [get x 0,leaf (.nat 0)]).bind (fun t =>
++      (program.value 2 [t,get x 1]).bind (fun u => program.value 3 [u,get x 2,.nat 0])) := by
++  rw [main_value,body_main]
++  simp [ev,evs,get,leaf]
++  cases program.value 1 [(getEvent x (.nat 0)).2,.case ⟨"leaf",1⟩ 0 (.nat 0)] with
++  | none => rfl
++  | some t => simp only [Option.bind_some]; cases program.value 2 [t,(getEvent x (.nat 1)).2] <;> rfl
++
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/WholeRaw2.lean b/reference/lean/E3-shelf/Shelf/Table/WholeRaw2.lean
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/WholeRaw2.lean
+@@ -0,0 +1,161 @@
++import Shelf.Table.WholeRaw
++namespace LoomE3.TableShelf
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++
++theorem noList_nat (n : Nat) (t a : Value) :
++    program.value 2 [t,.nat n]=none ∧ program.value 3 [t,.nat n,a]=none := by apply noListFit <;> rfl
++theorem noList_tuple (xs : List Value) (t a : Value) :
++    program.value 2 [t,.tuple xs]=none ∧ program.value 3 [t,.tuple xs,a]=none := by apply noListFit <;> rfl
++
++theorem empty_eq (r : Value) (h : isEmpty r=true) : r=.empty := by
++  cases r with
++  | nat n=>simp [isEmpty] at h
++  | case c j p=>simp [isEmpty] at h
++  | tuple xs=>cases xs <;> simp_all [isEmpty,Value.empty]
++
++theorem writes_raw (t ls : Value) : program.value 2 [t,ls]=rawWrites t ls := by
++  cases ls with
++  | nat n=>simpa [rawWrites] using (noList_nat n t .empty).1
++  | tuple xs=>simpa [rawWrites] using (noList_tuple xs t .empty).1
++  | case c j r =>
++    by_cases hc:c=⟨"list",2⟩
++    · subst c
++      cases j with
++      | zero =>
++        cases h:isEmpty r with
++        | true =>
++          rw [empty_eq r h];exact writes_end t
++        | false =>
++          have hh:program.value 2 [t,.case ⟨"list",2⟩ 0 r]=none :=
++            (noListFit _ t .empty (noCon0_nonempty h) (by simp [Pattern.fit])).1
++          simpa [rawWrites,h] using hh
++      | succ j =>
++        cases j with
++        | zero =>
++          cases r with
++          | nat n=>exact writes_short t (.nat n) rfl
++          | case c j r=>exact writes_short t (.case c j r) rfl
++          | tuple xs=>
++            cases xs with
++            | nil=>exact writes_short t (.tuple []) rfl
++            | cons k xs =>
++              cases xs with
++              | nil=>exact writes_short t (.tuple [k]) rfl
++              | cons v xs =>
++                cases xs with
++                | nil=>exact writes_short t (.tuple [k,v]) rfl
++                | cons tail rest=>
++                  rw [show Value.case ⟨"list",2⟩ 1 (.tuple (k::v::tail::rest)) =
++                    cell 1 (.tuple (k::v::tail::rest)) from rfl,writes_cell]
++                  simp only [get,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ,
++                    cell,rawWrites,ite_true]
++                  cases hh:rawChange t k v with
++                  | none=>rfl
++                  | some w=>exact writes_raw w tail
++        | succ j =>
++          have hh:= (noListFit (.case ⟨"list",2⟩ (j+2) r) t .empty
++            (noCon0 (by omega) r) (by simp [Pattern.fit])).1
++          simpa [rawWrites] using hh
++    · have hh:program.value 2 [t,.case c j r]=none :=
++        (noListFit _ t .empty (noCon0_other (Ne.symm hc) r) (by simp [Pattern.fit,Ne.symm hc])).1
++      cases j with
++      | zero=>simpa [rawWrites,hc] using hh
++      | succ j=>cases j with
++        | zero=>cases r with
++          | nat n=>simpa [rawWrites] using hh
++          | case c j r=>simpa [rawWrites] using hh
++          | tuple xs=>cases xs with
++            | nil=>simpa [rawWrites] using hh
++            | cons k xs=>cases xs with
++              | nil=>simpa [rawWrites] using hh
++              | cons v xs=>cases xs <;> simpa [rawWrites,hc] using hh
++        | succ j=>simpa [rawWrites] using hh
++termination_by sizeOf ls
++
++theorem reads_raw (t ls a : Value) : program.value 3 [t,ls,a]=rawReads t a ls := by
++  cases ls with
++  | nat n=>simpa [rawReads] using (noList_nat n t a).2
++  | tuple xs=>simpa [rawReads] using (noList_tuple xs t a).2
++  | case c j r =>
++    by_cases hc:c=⟨"list",2⟩
++    · subst c
++      cases j with
++      | zero =>
++        cases h:isEmpty r with
++        | true =>
++          rw [empty_eq r h];exact reads_end t a
++        | false =>
++          have hh:program.value 3 [t,.case ⟨"list",2⟩ 0 r,a]=none :=
++            (noListFit _ t a (noCon0_nonempty h) (by simp [Pattern.fit])).2
++          simpa [rawReads,h] using hh
++      | succ j =>
++        cases j with
++        | zero =>
++          cases r with
++          | nat n=>exact reads_short t (.nat n) a rfl
++          | case c j r=>exact reads_short t (.case c j r) a rfl
++          | tuple xs=>
++            cases xs with
++            | nil=>exact reads_short t (.tuple []) a rfl
++            | cons k xs =>
++              cases xs with
++              | nil=>exact reads_short t (.tuple [k]) a rfl
++              | cons tail rest =>
++                rw [show Value.case ⟨"list",2⟩ 1 (.tuple (k::tail::rest)) =
++                    cell 1 (.tuple (k::tail::rest)) from rfl,reads_cell]
++                simp only [get,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ,
++                    cell,rawReads,ite_true]
++                cases hh:rawRead t k with
++                | none=>rfl
++                | some v=>exact reads_raw t tail ((primEvent .add a v).2)
++        | succ j =>
++          have hh := (noListFit (.case ⟨"list",2⟩ (j+2) r) t a
++            (noCon0 (by omega) r) (by simp [Pattern.fit])).2
++          simpa [rawReads] using hh
++    · have hh : program.value 3 [t,.case c j r,a]=none :=
++        (noListFit _ t a (noCon0_other (Ne.symm hc) r) (by simp [Pattern.fit,Ne.symm hc])).2
++      cases j with
++      | zero=>simpa [rawReads,hc] using hh
++      | succ j=>cases j with
++        | zero=>cases r with
++          | nat n=>simpa [rawReads] using hh
++          | case c j r=>simpa [rawReads] using hh
++          | tuple xs=>cases xs with
++            | nil=>simpa [rawReads] using hh
++            | cons k xs=>cases xs <;> simpa [rawReads,hc] using hh
++        | succ j=>simpa [rawReads] using hh
++termination_by sizeOf ls
++
++def initial (n : Value) : Value :=
++  match n with
++  | .nat d => rawZeros d (leaf (.nat 0))
++  | _ => .none
++def rawMain (x : Value) : Option Value :=
++  (rawWrites (initial (get x 0)) (get x 1)).bind fun t => rawReads t (.nat 0) (get x 2)
++
++theorem main_raw (x : Value) : program.value 0 [x]=rawMain x := by
++  rw [main_raw_step,rawMain]
++  cases h:get x 0 with
++  | nat n => rw [zeros_nat];simp [initial,writes_raw,reads_raw]
++  | case c j p => rw [zeros_not_nat _ _ (by simp)];simp [initial,writes_raw,reads_raw]
++  | tuple xs => rw [zeros_not_nat _ _ (by simp)];simp [initial,writes_raw,reads_raw]
++
++theorem ordinaryReturned {x v σ k o} (h : Runs program σ x k o) (hr : o.result=.returned v) :
++    rawMain x=some v := by
++  rw [← main_raw];exact value_of_run h hr
++
++theorem returned_iff (x v : Value) :
++    rawMain x=some v ↔ ∃ p, Returns program x v p ∧ ∀ q,Returns program x v q → q=p := by
++  rw [← main_raw]
++  constructor
++  · intro h
++    obtain ⟨p,hp⟩:=returns_of_value (P:=program) h
++    exact ⟨p,hp,fun q hq=>(Returns.unique hq hp).2⟩
++  · rintro ⟨p,hp,_⟩
++    obtain ⟨o,ho,_,hr,_⟩ := hp p
++    exact value_of_run ho (hr ⟨Nat.le_refl _,Nat.le_refl _⟩).1
++
++#print axioms ordinaryReturned
++#print axioms returned_iff
++end LoomE3.TableShelf
