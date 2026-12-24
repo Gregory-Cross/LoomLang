@@ -1,0 +1,2 @@
+# Additional frontier, frozen before its measurements
+Same grid recipe and arms, m=4 only, n=64,128,256,512,1024. Attempt ascending until both arms are incomplete on a width or either stream exceeds 512 MiB; do not infer any result for larger widths not attempted. Time 55 s plus 2s forced exit as before. Also measure early rejection on n=1,m=1 but false d=0 and no valid positive certificate: neither arm should enter xor, so identical units expected; no exact agreement of record bytes or RSS predicted. All inputs same contract. Primary grid unchanged.

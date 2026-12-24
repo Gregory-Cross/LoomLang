@@ -1,0 +1,226 @@
+q0588/same-author/CommonE3.lean:11:30: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, ite_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:18:72: warning: This simp argument is unused:
+  and_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hi, get_row (hw.1 ▸ hi), Value.nat.injEq, exists_eq_left', true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:22:16: warning: Variable name `w` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _w
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0588/same-author/CommonE3.lean:29:30: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, ite_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:80:15: warning: This simp argument is unused:
+  lengthEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Value.nat.injEq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:17: warning: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_nil, Nat.reduceAdd, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:34: warning: This simp argument is unused:
+  List.length_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_cons, Nat.reduceAdd, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:50: warning: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_cons, List.length_nil, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:105:58: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cmp_nat, hi, ite_true, get_row (hx.1 ▸ hi), get_row (hy.1 ▸ hi), get_row (hz ▸ hi),
+    xor_value (hx.at_lt i) (hy.at_lt i), Option.bind_some, eq_value, eq_ask, he i hi, ite_true, add_nat, sumTo_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:124:4: error: unsolved goals
+case neg.isTrue
+n d : Nat
+x y z : List Nat
+hx : Binary n x
+hy : Binary n y
+hz : z.length = n
+he : ∀ (i : Nat), i < n → at_ z i = (at_ x i + at_ y i) % 2
+hlen : (lengthEvent (row z)).snd = Value.nat n
+h : d ≤ sumTo (at_ z) n
+h0 : ¬sumTo (at_ z) n = 0
+h✝ : 0 < sumTo (at_ z) n
+⊢ ∃ w,
+    ((if d < sumTo (at_ z) n then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+            else
+              if d = sumTo (at_ z) n then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))).bind
+          fun w =>
+          match w with
+          | Value.case c' j v =>
+            if c' = { name := "truth", count := 2 } then
+              if 0 = j then some (Value.case { name := "truth", count := 2 } j (Value.tuple []))
+              else if 1 = j then some (Value.case { name := "truth", count := 2 } j (Value.tuple [])) else none
+            else some Value.none
+          | x => some Value.none) =
+        some w ∧
+      ∃ v, w = Value.case { name := "truth", count := 2 } 1 v
+q0588/same-author/CommonE3.lean:118:30: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, ite_true, plainWord_good hx hy hz he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:121:10: warning: This simp argument is unused:
+  eq_value
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [le_value, ask, cmp, tr, Is, Yes, onCase, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:121:19: warning: This simp argument is unused:
+  le_value
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eq_value, ask, cmp, tr, Is, Yes, onCase, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:123:12: warning: This simp argument is unused:
+  eq_value
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [le_value, ask, cmp, tr, Is, Yes, onCase, h0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:123:21: warning: This simp argument is unused:
+  le_value
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eq_value, ask, cmp, tr, Is, Yes, onCase, h0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:124:12: warning: This simp argument is unused:
+  eq_value
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [le_value, ask, cmp, tr, Is, Yes, onCase, h0, show ¬sumTo (at_ z) n < 0 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:124:21: warning: This simp argument is unused:
+  le_value
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eq_value, ask, cmp, tr, Is, Yes, onCase, h0, show ¬sumTo (at_ z) n < 0 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:125:26: warning: This simp argument is unused:
+  onCase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [tr, Yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:125:33: warning: This simp argument is unused:
+  tr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [onCase, Yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:125:36: warning: This simp argument is unused:
+  Yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [onCase, tr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:132:30: warning: Variable name `z` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _z
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0588/same-author/CommonE3.lean:147:13: warning: This simp argument is unused:
+  length_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hj]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:155:124: warning: This simp argument is unused:
+  exists_eq_left'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pow2_value, Option.bind_some, is_if not_shown_none, is_some, not_shown_no, and_false, false_or,
+    shown, vec_spec, eq_yes, exists_and_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:155:140: warning: This simp argument is unused:
+  exists_and_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pow2_value, Option.bind_some, is_if not_shown_none, is_some, not_shown_no, and_false, false_or,
+    shown, vec_spec, eq_yes, exists_eq_left']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:202:5: warning: Variable name `hn` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hn
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0588/same-author/CommonE3.lean:210:35: warning: This simp argument is unused:
+  length_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero,
+    false_and, and_false, false_or, or_false, eq_yes, le_yes, lt_yes, eq_no, question, getEvent,
+    List.getElem?_cons_zero, List.getElem?_cons_succ, rows, lengthEvent, List.length_map, Value.nat.injEq,
+    exists_eq_left', exists_eq_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:211:36: warning: This simp argument is unused:
+  exists_eq_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero,
+    false_and, and_false, false_or, or_false, eq_yes, le_yes, lt_yes, eq_no, length_nat, question, getEvent,
+    List.getElem?_cons_zero, List.getElem?_cons_succ, rows, lengthEvent, List.length_map, Value.nat.injEq,
+    exists_eq_left']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:213:8: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m6.734s
+user	0m6.529s
+sys	0m0.206s

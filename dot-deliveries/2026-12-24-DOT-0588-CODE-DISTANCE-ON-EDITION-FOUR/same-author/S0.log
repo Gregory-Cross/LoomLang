@@ -1,0 +1,46 @@
+q0588/same-author/SameYes.lean:94:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  LoomE3.Is LoomE3.Yes
+    (LoomE3.ShelfCode.program.value 18
+      [?m.33, LoomE3.rows ?m.32, LoomE3.Value.nat ?m.28, LoomE3.Value.nat (List.length ?m.32), LoomE3.Value.nat ?m.29,
+        LoomE3.Value.nat ?m.30, LoomE3.Value.nat ?m.31])
+in the target expression
+  A.accept 18
+      [W, A.rows G, LoomE3.Value.nat n, LoomE3.Value.nat G.length, LoomE3.Value.nat d, LoomE3.Value.nat j,
+        LoomE3.Value.nat p] ↔
+    B.accept 18
+      [trans W, B.rows G, LoomE4.Value.nat n, LoomE4.Value.nat G.length, LoomE4.Value.nat d, LoomE4.Value.nat j,
+        LoomE4.Value.nat p]
+
+n d : Nat
+G : List (List Nat)
+W : V3
+hG : ∀ (y : List Nat), y ∈ G → Binary n y
+j p : Nat
+hW : Prefix n p W
+⊢ A.accept 18
+      [W, A.rows G, LoomE3.Value.nat n, LoomE3.Value.nat G.length, LoomE3.Value.nat d, LoomE3.Value.nat j,
+        LoomE3.Value.nat p] ↔
+    B.accept 18
+      [trans W, B.rows G, LoomE4.Value.nat n, LoomE4.Value.nat G.length, LoomE4.Value.nat d, LoomE4.Value.nat j,
+        LoomE4.Value.nat p]
+q0588/same-author/SameYes.lean:109:0: warning: unused `termination_by`, function is not recursive
+q0588/same-author/SameYes.lean:114:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  LoomE3.Is LoomE3.ShelfCode.Shown
+    (LoomE3.ShelfCode.program.value 19
+      [LoomE3.rows ?m.26, LoomE3.Value.nat ?m.24, LoomE3.Value.nat (List.length ?m.26), LoomE3.Value.nat ?m.25, ?m.27])
+in the target expression
+  A.shown 19 [A.rows G, LoomE3.Value.nat n, LoomE3.Value.nat G.length, LoomE3.Value.nat d, W] ↔
+    B.shown 19 [B.rows G, LoomE4.Value.nat n, LoomE4.Value.nat G.length, LoomE4.Value.nat d, trans W]
+
+n d : Nat
+G : List (List Nat)
+W : V3
+hG : ∀ (y : List Nat), y ∈ G → Binary n y
+⊢ A.shown 19 [A.rows G, LoomE3.Value.nat n, LoomE3.Value.nat G.length, LoomE3.Value.nat d, W] ↔
+    B.shown 19 [B.rows G, LoomE4.Value.nat n, LoomE4.Value.nat G.length, LoomE4.Value.nat d, trans W]
+'CodeCross.same_yes_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'CodeCross.same_yes' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.313s
+user	0m1.043s
+sys	0m0.272s

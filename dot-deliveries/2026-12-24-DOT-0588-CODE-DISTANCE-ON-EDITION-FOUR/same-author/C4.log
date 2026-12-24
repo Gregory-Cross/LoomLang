@@ -1,0 +1,276 @@
+q0588/same-author/CommonE3.lean:11:30: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, ite_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:18:72: warning: This simp argument is unused:
+  and_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hi, get_row (hw.1 ▸ hi), Value.nat.injEq, exists_eq_left', true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:22:16: warning: Variable name `w` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _w
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0588/same-author/CommonE3.lean:29:30: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, ite_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:80:15: warning: This simp argument is unused:
+  lengthEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Value.nat.injEq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:17: warning: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_nil, Nat.reduceAdd, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:34: warning: This simp argument is unused:
+  List.length_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_cons, Nat.reduceAdd, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:50: warning: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_cons, List.length_nil, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:102:35: error: unsolved goals
+n : Nat
+x y z : List Nat
+hx : Binary n x
+hy : Binary n y
+hz : z.length = n
+he : ∀ (i : Nat), i < n → at_ z i = (at_ x i + at_ y i) % 2
+i : Nat
+hi : i < n
+⊢ ((program.value 0 [Value.nat ((at_ x i + at_ y i) % 2), Value.nat ((at_ x i + at_ y i) % 2)]).bind fun w =>
+      onCase { name := "truth", count := 2 } w fun v j =>
+        if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else
+          if 1 = j then
+            program.value 15
+              [row x, row y, row z, Value.nat n, Value.nat (i + 1),
+                Value.nat (sumTo (at_ z) i + (at_ x i + at_ y i) % 2)]
+          else none) =
+    program.value 15
+      [row x, row y, row z, Value.nat n, Value.nat (i + 1), Value.nat (sumTo (at_ z) i + (at_ x i + at_ y i) % 2)]
+q0588/same-author/CommonE3.lean:105:25: warning: This simp argument is unused:
+  eq_ask
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cmp_nat, hi, ite_true, get_row (hx.1 ▸ hi), get_row (hy.1 ▸ hi), get_row (hz ▸ hi),
+    xor_value (hx.at_lt i) (hy.at_lt i), Option.bind_some, he i hi, ite_true, if_known, add_nat, sumTo_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:105:49: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cmp_nat, hi, ite_true, get_row (hx.1 ▸ hi), get_row (hy.1 ▸ hi), get_row (hz ▸ hi),
+    xor_value (hx.at_lt i) (hy.at_lt i), Option.bind_some, eq_ask, he i hi, ite_true, add_nat, sumTo_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:119:2: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+where
+ a := ↑n
+q0588/same-author/CommonE3.lean:117:30: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, ite_true, plainWord_good hx hy hz he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:126:30: warning: Variable name `z` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _z
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0588/same-author/CommonE3.lean:140:2: error: unsolved goals
+case pos
+n d j p : Nat
+G : List (List Nat)
+W : Value
+hj : j < G.length
+⊢ (Is Yes (program.value 17 [W, row G[j], Value.nat p, Value.nat p, Value.nat n, Value.nat d, Value.nat 0]) ∧
+        Is Yes
+          (program.value 18
+            [W, rows G, Value.nat n, Value.nat G.length, Value.nat d, Value.nat (j + 1), Value.nat (p + p)]) ∨
+      j = G.length ∧ ∃ vs, W = Value.tuple vs ∧ vs.length = p) ↔
+    Is Yes (program.value 17 [W, row G[j], Value.nat p, Value.nat p, Value.nat n, Value.nat d, Value.nat 0]) ∧
+        Is Yes
+          (program.value 18
+            [W, rows G, Value.nat n, Value.nat G.length, Value.nat d, Value.nat (j + 1), Value.nat (p + p)]) ∨
+      j = G.length
+q0588/same-author/CommonE3.lean:141:2: error: unsolved goals
+case neg
+n d j p : Nat
+G : List (List Nat)
+W : Value
+hj : ¬j < G.length
+⊢ j = G.length → ∃ vs, W = Value.tuple vs ∧ vs.length = p
+q0588/same-author/CommonE3.lean:155:11: error: Application type mismatch: The argument
+  hlen
+has type
+  ∃ n, (lengthEvent W).snd = Value.nat n ∧ Value.nat (2 ^ G.length) = Value.nat n
+but is expected to have type
+  (lengthEvent W).snd = Value.nat (2 ^ G.length)
+in the application
+  And.intro hlen
+q0588/same-author/CommonE3.lean:157:12: error: Application type mismatch: The argument
+  hlen
+has type
+  (lengthEvent W).snd = Value.nat (2 ^ G.length)
+but is expected to have type
+  ∃ n, (lengthEvent W).snd = Value.nat n ∧ Value.nat (2 ^ G.length) = Value.nat n
+in the application
+  And.intro hlen
+q0588/same-author/CommonE3.lean:149:124: warning: This simp argument is unused:
+  exists_eq_left'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pow2_value, Option.bind_some, is_if not_shown_none, is_some, not_shown_no, and_false, false_or,
+    shown, vec_spec, eq_yes, exists_and_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:149:140: warning: This simp argument is unused:
+  exists_and_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pow2_value, Option.bind_some, is_if not_shown_none, is_some, not_shown_no, and_false, false_or,
+    shown, vec_spec, eq_yes, exists_eq_left']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:174:83: error: unexpected token '<;>'; expected '⟩'
+q0588/same-author/CommonE3.lean:174:4: error: Unexpected syntax
+  failed to pretty print term (use 'set_option pp.rawOnError true' for raw representation)
+q0588/same-author/CommonE3.lean:165:76: error: unsolved goals
+case refl.refl.refl
+w✝² n : Nat
+left✝¹ : Value.nat 0 = Value.nat w✝²
+right✝¹ : w✝² ≤ n
+w✝¹ d : Nat
+left✝ : Value.nat 0 = Value.nat w✝¹
+right✝ : w✝¹ ≤ d
+w✝ t : Nat
+hp : 0 < w✝
+a b c k e f : Value
+h : program.value 37 [Value.tuple [a, b, c, k, e, f]] = some yes
+hn : (Value.tuple [a, b, c, k, e, f])⟦0⟧ = Value.nat n
+hd : (Value.tuple [a, b, c, k, e, f])⟦2⟧ = Value.nat d
+hG :
+  Is Yes
+    (program.value 8
+      [(Value.tuple [a, b, c, k, e, f])⟦1⟧, (lengthEvent (Value.tuple [a, b, c, k, e, f])⟦1⟧).snd,
+        (Value.tuple [a, b, c, k, e, f])⟦0⟧])
+hd' : (Value.tuple [a, b, c, k, e, f])⟦2⟧ = Value.nat w✝
+ht : (Value.tuple [a, b, c, k, e, f])⟦2⟧ = Value.nat t
+hw :
+  program.value 13
+      [(Value.tuple [a, b, c, k, e, f])⟦1⟧, (lengthEvent (Value.tuple [a, b, c, k, e, f])⟦1⟧).snd,
+        (Value.tuple [a, b, c, k, e, f])⟦0⟧, (Value.tuple [a, b, c, k, e, f])⟦4⟧] =
+    some (Value.nat t)
+h'' :
+  Is Shown
+    (program.value 19
+      [(Value.tuple [a, b, c, k, e, f])⟦1⟧, (Value.tuple [a, b, c, k, e, f])⟦0⟧,
+        (lengthEvent (Value.tuple [a, b, c, k, e, f])⟦1⟧).snd, (Value.tuple [a, b, c, k, e, f])⟦2⟧,
+        (Value.tuple [a, b, c, k, e, f])⟦5⟧])
+hl : [a, b, c, k, e, f].length = 6
+hk : (Value.tuple [a, b, c, k, e, f])⟦3⟧ = Value.nat 0
+⊢ ∃ n G d w l,
+    Value.tuple [a, b, c, k, e, f] = question n G d w l ∧
+      0 < n ∧
+        0 < d ∧
+          (∀ (r : List Nat), r ∈ G → Binary n r) ∧
+            program.value 13 [rows G, Value.nat G.length, Value.nat n, w] = some (Value.nat d) ∧
+              Is Shown (program.value 19 [rows G, Value.nat n, Value.nat G.length, Value.nat d, l])
+q0588/same-author/CommonE3.lean:192:54: error: unsolved goals
+n d : Nat
+G : List (List Nat)
+w l : Value
+hn : 0 < n
+hd : 0 < d
+hG : ∀ (r : List Nat), r ∈ G → Binary n r
+hw : program.value 13 [rows G, Value.nat G.length, Value.nat n, w] = some (Value.nat d)
+hl : Is Shown (program.value 19 [rows G, Value.nat n, Value.nat G.length, Value.nat d, l])
+heq : program.value 37 [question n G d w l] = some yes ↔ Is Shown (program.value 37 [question n G d w l])
+⊢ Is Yes (program.value 8 [Value.tuple (List.map row G), Value.nat G.length, Value.nat n]) ∧
+    ∃ w_1,
+      program.value 13 [Value.tuple (List.map row G), Value.nat G.length, Value.nat n, w] = some w_1 ∧
+        (∃ x, w_1 = Value.nat x ∧ 0 < x) ∧
+          w_1 = Value.nat d ∧
+            Is Shown (program.value 19 [Value.tuple (List.map row G), Value.nat n, Value.nat G.length, Value.nat d, l])
+q0588/same-author/CommonE3.lean:197:35: warning: This simp argument is unused:
+  length_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero,
+    false_and, and_false, false_or, or_false, eq_yes, le_yes, lt_yes, eq_no, question, getEvent,
+    List.getElem?_cons_zero, List.getElem?_cons_succ, rows, lengthEvent, List.length_map, Value.nat.injEq,
+    exists_eq_left', exists_eq_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:198:36: warning: This simp argument is unused:
+  exists_eq_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero,
+    false_and, and_false, false_or, or_false, eq_yes, le_yes, lt_yes, eq_no, length_nat, question, getEvent,
+    List.getElem?_cons_zero, List.getElem?_cons_succ, rows, lengthEvent, List.length_map, Value.nat.injEq,
+    exists_eq_left']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:200:8: warning: This simp argument is unused:
+  matrix_good hG
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hw, hl, hn, hd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:200:23: warning: This simp argument is unused:
+  hw
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [matrix_good hG, hl, hn, hd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:200:26: warning: This simp argument is unused:
+  hl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [matrix_good hG, hw, hn, hd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:200:29: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [matrix_good hG, hw, hl, hd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m4.281s
+user	0m4.145s
+sys	0m0.208s

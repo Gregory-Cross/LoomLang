@@ -1,0 +1,208 @@
+q0588/same-author/CommonE3.lean:11:30: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, ite_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:18:72: warning: This simp argument is unused:
+  and_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hi, get_row (hw.1 ▸ hi), Value.nat.injEq, exists_eq_left', true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:22:16: warning: Variable name `w` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _w
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0588/same-author/CommonE3.lean:29:30: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.bind_some, ite_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:63:6: error: unsolved goals
+case pos
+n t : Nat
+G : List (List Nat)
+c x : List Nat
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+hc : Binary G.length c
+hx : Binary n x
+hn : ¬Value.none = Value.nat t
+i : Nat
+hi : i < n
+⊢ i < n ∧
+        part G (fun r => decide (at_ c r = 1)) i G.length = at_ x i ∧
+          Is (fun x => x = Value.nat t)
+            (program.value 12
+              [rows G, row c, row x, Value.nat G.length, Value.nat n, Value.nat (i + 1),
+                Value.nat (sumTo (at_ x) (i + 1))]) ∨
+      i = n ∧ sumTo (at_ x) i = t ∨ False ↔
+    i < n ∧
+        part G (fun r => decide (at_ c r = 1)) i G.length = at_ x i ∧
+          Is (fun x => x = Value.nat t)
+            (program.value 12
+              [rows G, row c, row x, Value.nat G.length, Value.nat n, Value.nat (i + 1),
+                Value.nat (sumTo (at_ x) (i + 1))]) ∨
+      i = n ∧ sumTo (at_ x) i = t
+q0588/same-author/CommonE3.lean:64:6: error: unsolved goals
+case neg
+n t : Nat
+G : List (List Nat)
+c x : List Nat
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+hc : Binary G.length c
+hx : Binary n x
+hn : ¬Value.none = Value.nat t
+i : Nat
+hi : ¬i < n
+⊢ False ∨ i = n ∧ sumTo (at_ x) i = t ∨ False ↔ False ∨ i = n ∧ sumTo (at_ x) i = t
+q0588/same-author/CommonE3.lean:77:9: error: unsolved goals
+case nat
+n t : Nat
+G : List (List Nat)
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+h0 : ¬Value.none = Value.nat t
+a : Nat
+heq :
+  program.value 13 [rows G, Value.nat G.length, Value.nat n, Value.nat a] = some (Value.nat t) ↔
+    Is (fun x => x = Value.nat t) (program.value 13 [rows G, Value.nat G.length, Value.nat n, Value.nat a])
+⊢ ∀ (x x_1 : List Nat),
+    Value.nat a = rows [x, x_1] →
+      Binary G.length x →
+        Binary n x_1 →
+          sumTo (at_ x_1) n = t → ∃ x_2, x_2 < n ∧ ¬part G (fun r => decide (at_ x r = 1)) x_2 G.length = at_ x_1 x_2
+q0588/same-author/CommonE3.lean:78:15: error: unsolved goals
+case case
+n t : Nat
+G : List (List Nat)
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+h0 : ¬Value.none = Value.nat t
+ch : Choice
+j : Nat
+v : Value
+heq :
+  program.value 13 [rows G, Value.nat G.length, Value.nat n, Value.case ch j v] = some (Value.nat t) ↔
+    Is (fun x => x = Value.nat t) (program.value 13 [rows G, Value.nat G.length, Value.nat n, Value.case ch j v])
+⊢ ∀ (x x_1 : List Nat),
+    Value.case ch j v = rows [x, x_1] →
+      Binary G.length x →
+        Binary n x_1 →
+          sumTo (at_ x_1) n = t → ∃ x_2, x_2 < n ∧ ¬part G (fun r => decide (at_ x r = 1)) x_2 G.length = at_ x_1 x_2
+q0588/same-author/CommonE3.lean:93:18: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.460 = ?m.460
+but is expected to have type
+  ∃ vs, Value.tuple [row c, row x] = Value.tuple vs ∧ vs.length = ?m.456
+in the application
+  And.intro rfl
+q0588/same-author/CommonE3.lean:94:4: error: unsolved goals
+case neg
+n t : Nat
+G : List (List Nat)
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+h0 : ¬Value.none = Value.nat t
+vs : List Value
+heq :
+  program.value 13 [rows G, Value.nat G.length, Value.nat n, Value.tuple vs] = some (Value.nat t) ↔
+    Is (fun x => x = Value.nat t) (program.value 13 [rows G, Value.nat G.length, Value.nat n, Value.tuple vs])
+hlen : ¬vs.length = 2
+⊢ 2 = vs.length ∧
+      (∃ w, (Value.tuple vs)⟦0⟧ = row w ∧ Binary G.length w) ∧
+        (∃ w, (Value.tuple vs)⟦1⟧ = row w ∧ Binary n w) ∧
+          Is (fun x => x = Value.nat t)
+            (program.value 12
+              [Value.tuple (List.map row G), (Value.tuple vs)⟦0⟧, (Value.tuple vs)⟦1⟧, Value.nat G.length, Value.nat n,
+                Value.nat 0, Value.nat 0]) ↔
+    ∃ c x,
+      vs = [row c, row x] ∧
+        Binary G.length c ∧
+          Binary n x ∧
+            sumTo (at_ x) n = t ∧ ∀ (i : Nat), i < n → part G (fun r => decide (at_ c r = 1)) i G.length = at_ x i
+q0588/same-author/CommonE3.lean:77:17: warning: This simp argument is unused:
+  lengthEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Value.none, option]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:77:29: warning: This simp argument is unused:
+  Value.none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [lengthEvent, option]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:77:40: warning: This simp argument is unused:
+  option
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [lengthEvent, Value.none]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:78:23: warning: This simp argument is unused:
+  lengthEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Value.none, option]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:78:35: warning: This simp argument is unused:
+  Value.none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [lengthEvent, option]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:78:46: warning: This simp argument is unused:
+  option
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [lengthEvent, Value.none]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:80:15: warning: This simp argument is unused:
+  lengthEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Value.nat.injEq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:17: warning: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_nil, Nat.reduceAdd, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:34: warning: This simp argument is unused:
+  List.length_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_cons, Nat.reduceAdd, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:84:50: warning: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.length_cons, List.length_nil, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0588/same-author/CommonE3.lean:94:12: warning: This simp argument is unused:
+  hlen
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m1.406s
+user	0m1.307s
+sys	0m0.107s

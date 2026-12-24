@@ -1,0 +1,84 @@
+<scratch>/q0588/delivery/CodeProved.lean:58:74: error: unsolved goals
+n d : Nat
+x y : List Nat
+hx : Binary n x
+hy : Binary n y
+t : Nat
+hd :
+  ((∃ m n, Value.nat t = Value.nat m ∧ Value.nat 0 = Value.nat n ∧ m ≠ n) ∧
+      ∃ m n, Value.nat d = Value.nat m ∧ Value.nat t = Value.nat n ∧ m ≤ n) ∨
+    (∃ n, Value.nat t = Value.nat n ∧ Value.nat 0 = Value.nat n) ∧ True
+right✝¹ : True
+right✝ : 0 ≤ t
+n0 : ¬Value.none = Value.nat t
+g : Nat → Nat := fun i => (at_ x i + at_ y i) % 2
+left✝ : 0 ≤ n
+ht : sumTo g n = t
+hv :
+  program.value 15
+      [row x, row y, Value.tuple (List.map Value.nat (List.map g (List.range n))), Value.nat n, Value.nat 0,
+        Value.nat 0] =
+    some (Value.nat t)
+hl : (List.map Value.nat (List.map g (List.range n))).length = n
+h :
+  Is (fun x => x = Value.nat t)
+    (program.value 15
+      [row x, row y, Value.tuple (List.map Value.nat (List.map g (List.range n))), Value.nat n, Value.nat 0,
+        Value.nat 0])
+key : ∀ (k : Nat), 0 ≤ k → k < n → (Value.tuple (List.map Value.nat (List.map g (List.range n))))⟦k⟧ = Value.nat (g k)
+i : Nat
+hi : i < n
+⊢ LoomE3.at_ (List.map g (List.range n)) i = g i
+<scratch>/q0588/delivery/CodeProved.lean:58:88: warning: This simp argument is unused:
+  hi
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [at_]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0588/delivery/CodeProved.lean:87:52: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  at_ z i
+in the target expression
+  LoomE3.at_ z i < 2
+
+n d j p : Nat
+G : List (List Nat)
+W : Value
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+hj : j < G.length
+h : Listed n d G W j p
+hp : Is Yes (program.value 17 [W, row (G[j]?.getD []), Value.nat p, Value.nat p, Value.nat n, Value.nat d, Value.nat 0])
+hr : Binary n (G[j]?.getD [])
+new :
+  ∀ (k : Nat),
+    k < p →
+      ∀ (x : List Nat),
+        W⟦k⟧ = row x →
+          Binary n x →
+            ∃ z,
+              W⟦p + k⟧ = row z ∧
+                z.length = n ∧
+                  (∀ (i : Nat), i < n → at_ z i = (at_ x i + at_ (G[j]?.getD []) i) % 2) ∧
+                    (sumTo (at_ z) n = 0 ∨ d ≤ sumTo (at_ z) n)
+k : Nat
+hk : k < p + p
+h' : ¬k < p
+x : List Nat
+hx : W⟦k - p⟧ = row x
+hb : Binary n x
+z : List Nat
+hz : W⟦k⟧ = row z
+hl : z.length = n
+hs : ∀ (i : Nat), i < n → at_ z i = (at_ x i + at_ (G[j]?.getD []) i) % 2
+right✝ : sumTo (at_ z) n = 0 ∨ d ≤ sumTo (at_ z) n
+i : Nat
+hi : i < n
+⊢ LoomE3.at_ z i < 2
+'LoomE4.ShelfCode88.distanceRun' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.ShelfCode88.check_yes' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.ShelfCode88.admitted13' depends on axioms: [propext]
+'LoomE4.ShelfCode88.screened13' depends on axioms: [propext]
+
+real	0m6.305s
+user	0m5.828s
+sys	0m0.508s
