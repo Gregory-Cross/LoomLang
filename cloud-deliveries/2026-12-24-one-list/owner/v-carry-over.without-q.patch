@@ -1,0 +1,177 @@
+diff --git a/docs/start/PROVE.md b/docs/start/PROVE.md
+index 86fba8894e116b800c3b0c0c258e1739ed5b1b7c..96937e07d30d0b3bee5da8f759070d2195cc2b3c 100644
+--- a/docs/start/PROVE.md
++++ b/docs/start/PROVE.md
+@@ -82,3 +82,3 @@ These three are Lean's usual axioms. If `sorryAx` stands there, a proof is missi
+ ```sh
+-lean SquarePrice.lean
++lean -o .check/SquarePrice.olean SquarePrice.lean
+ ```
+@@ -93,2 +93,43 @@ It prints the prices for n = 0, 1, 4 and 7. The third is that of our run:
+ 
++## After a change of names
++
++You give sites, parameters or definitions other names, put the definitions in another order, or add new ones. The proof needn't be done again. [again.json](prove/again.json) is `square` under other names, behind a new definition `next`:
++
++```sh
++python3 prepare.py again Again
++lean AgainProof.lean
++```
++
++```text
++'Again.againReturnsNat' depends on axioms: [propext, Classical.choice, Quot.sound]
++```
++
++The second word, `Again`, is the name space for the new program. So both have a place in one proof: the old one is `Generated.program`, the new one `Again.program`. [AgainProof.lean](prove/AgainProof.lean) has two steps. First Lean compares the two:
++
++```lean
++theorem same : Alike { place := fun _ => 1 } Generated.program Again.program := ⟨rfl, by cbv⟩
++```
++
++`place` says where the old definition number f stands in the new program: here the only one, number 0, stands at 1. If three definitions now stand at 2, 0 and 1, write `fun f => [2,0,1].getD f 0`; if all stand where they stood, write `{}` for the whole bracket. `cbv` computes both programs without the names of their sites. If they still differ, Lean stops with "unsolved goals" and prints both, on the left the old one with its calls already moved to the new places, on the right what the new one has at those places, in the old order. Look for the first place where they part.
++
++Then `run_before` turns a run of the new program that returned a value into one of the old that nobody interrupts, with the same input, allowance, value and price, and the old theorem does the rest:
++
++```lean
++  obtain ⟨_,old,hold,_⟩ := run_before same h hr
++  exact Square.squareReturnsNat old hold
++```
++
++`returns_after` goes the other way, and brings the price along. `Returns P x v p` says: on the input x the program P returns v with every allowance that covers p, pays exactly p, and with any other is stopped; no interruption is planned.
++
++```lean
++theorem againPrice (n : Nat) : Returns Again.program (.nat n) (.nat (n*n)) (Square.price n) :=
++  returns_after same (Square.exactPrice n)
++```
++
++Both are in [Renamed.lean](../../reference/lean/E3/LoomE3/Renamed.lean). For a proof of your own, compile the old one first, so that the new one can import it: `lean -o .check/NameProof.olean NameProof.lean`.
++
++- **Not covered:** another number, another operation, another order of arguments, of rules or of the branches in a `case_of`. That is another program.
++- **A choice of your own with a new name** is covered too, by `run_before_choice`; the input and the answer change with it. An example is program 11 in [Carried.lean](../../reference/lean/E3-shelf/checks/Carried.lean).
++- **Run the new file once.** The theorem speaks of runs. A new definition can break a rule for files, and so can a choice that gets another number of cases with its new name. Then nothing runs.
++
+ ## What this doesn't say
+diff --git a/docs/start/prove/AgainProof.lean b/docs/start/prove/AgainProof.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..27d250bfe1e10d2abb46f3e955cde23bc85d7d88
+--- /dev/null
++++ b/docs/start/prove/AgainProof.lean
+@@ -0,0 +1,21 @@
++import SquareProof
++import SquarePrice
++import AgainGenerated
++import LoomE3.Renamed
++open LoomE3
++namespace Again
++
++-- The old program and the new one. `place` says where the old definition number 0 stands now: at 1.
++theorem same : Alike { place := fun _ => 1 } Generated.program Again.program := ⟨rfl, by cbv⟩
++
++theorem againReturnsNat {x r σ k o} (h : Runs Again.program σ x k o)
++    (hr : o.result=.returned (.nat r)) : ∃ n,x=.nat n ∧ r=n*n := by
++  obtain ⟨_,old,hold,_⟩ := run_before same h hr
++  exact Square.squareReturnsNat old hold
++
++theorem againPrice (n : Nat) : Returns Again.program (.nat n) (.nat (n*n)) (Square.price n) :=
++  returns_after same (Square.exactPrice n)
++
++#print axioms againReturnsNat
++#print axioms againPrice
++end Again
+diff --git a/docs/start/prove/again.json b/docs/start/prove/again.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a64b621c7c49ec00d6fb197a0d0c611ca3de7773
+--- /dev/null
++++ b/docs/start/prove/again.json
+@@ -0,0 +1,36 @@
++{
++ "batch": "proof",
++ "start": "again-4",
++ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++ "pool": {"zero": 0, "one": 1, "arg": 4},
++ "admissions": {"input": "arg"},
++ "offered": ["input"],
++ "grant": {"W": 100000, "C": 100000},
++ "declarations": [],
++ "builtin_pool": [],
++ "selection": ["odds", "begin", 1],
++ "program": {"entry": "odds", "definitions": {
++  "next": {"parameters": ["n"], "root": "up", "sites": {
++    "up": ["prim", "add", ["it", "step"]],
++    "it": ["local", "next.n"],
++    "step": ["literal", "one"]
++  }},
++  "odds": {"parameters": ["count"], "root": "begin", "sites": {
++    "begin": ["case_of", "isZero", "order", [[1, "answer0"]], "add"],
++    "isZero": ["prim", "compare", ["c1", "nothing"]],
++    "c1": ["local", "odds.count"],
++    "nothing": ["literal", "zero"],
++    "answer0": ["literal", "zero"],
++    "add": ["prim", "add", ["before", "odd"]],
++    "before": ["call", "odds", ["less"]],
++    "less": ["prim", "sub", ["c2", "first"]],
++    "c2": ["local", "odds.count"],
++    "first": ["literal", "one"],
++    "odd": ["prim", "sub", ["double", "second"]],
++    "double": ["prim", "add", ["c3", "c4"]],
++    "c3": ["local", "odds.count"],
++    "c4": ["local", "odds.count"],
++    "second": ["literal", "one"]
++  }}
++ }}
++}
+diff --git a/docs/start/prove/check_page.py b/docs/start/prove/check_page.py
+index 467fcd9fef0f54cd7040fc0ea65cbd1dbc41e14c..3b04c136c43200f7f2cffa8f06995c9b8dfc3f80 100644
+--- a/docs/start/prove/check_page.py
++++ b/docs/start/prove/check_page.py
+@@ -30,3 +30,3 @@ def main():
+     page = (HERE.parent / "PROVE.md").read_text(encoding="utf-8"); mistakes = (HERE / "MISTAKES.md").read_text(encoding="utf-8")
+-    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean"))
++    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean", HERE / "AgainProof.lean"))
+     before = (HERE / "SquareGenerated.lean").read_bytes()
+@@ -43,2 +43,10 @@ def main():
+     setup = (HERE / ".check/path").read_text()      # what the page exported
++    # after a change of names: another number, or a wrong place, must not pass
++    proof, program = (HERE / "AgainProof.lean").read_text(encoding="utf-8"), (HERE / "AgainGenerated.lean").read_text(encoding="utf-8"); (HERE / ".check/again").mkdir(exist_ok=True)
++    for what, a, b in (("a wrong place", proof.replace("fun _ => 1", "fun _ => 0"), program), ("another number", proof, program.replace("(.nat 1)", "(.nat 2)"))):
++        check((a, b) != (proof, program), f"AgainProof.lean: nothing to change for {what}"); (HERE / ".check/again/AgainGenerated.lean").write_text(b, encoding="utf-8"); (HERE / ".check/again/Wrong.lean").write_text(a, encoding="utf-8")
++        p = subprocess.run(["bash", "-c", setup + "cd .check/again && lean -o AgainGenerated.olean AgainGenerated.lean && LEAN_PATH=$PWD:$LEAN_PATH lean Wrong.lean"], cwd=HERE, capture_output=True, text=True, encoding="utf-8")
++        check(p.returncode and "unsolved goals" in p.stdout, f"AgainProof.lean passes with {what}", p.stdout)
++    p = subprocess.run(["bash", "-c", setup + "LEAN_PATH=$PWD/.check/again:$LEAN_PATH lean .check/Compare.lean"], cwd=HERE, capture_output=True, text=True, encoding="utf-8")   # the one with another number is still there
++    check(p.returncode and "another one than that of the file" in p.stdout, "prepare.py lets another program pass", p.stdout)
+     # your turn
+diff --git a/docs/start/prove/prepare.py b/docs/start/prove/prepare.py
+index 3b9f97fcbe9c10524fa5a97249071637200e1671..f31192fe4206d9bd58047f302184ecf2c9040ffb 100644
+--- a/docs/start/prove/prepare.py
++++ b/docs/start/prove/prepare.py
+@@ -1,2 +1,2 @@
+-"""python3 prepare.py NAME: make NAME.json ready for a proof, in this folder.
++"""python3 prepare.py NAME [SPACE]: make NAME.json ready for a proof, in this folder.
+ 
+@@ -5,2 +5,3 @@
+ 3. Reads NAME.json with a second reader, one of ../../../reference/lean/E3-shelf, and compares the two programs whole.
++SPACE is the name space of what is written, `Generated` if you say nothing. Two programs in one proof need two different ones.
+ Nothing is installed or fetched."""
+@@ -21,3 +22,3 @@ run_cmd do
+     | .error e => throwError "the second reader refuses the file: {e}"
+-  unless decide ((@repr _ LoomE3.instReprProgram p).pretty = (@repr _ LoomE3.instReprProgram Generated.program).pretty) do
++  unless decide ((@repr _ LoomE3.instReprProgram p).pretty = (@repr _ LoomE3.instReprProgram SPACE.program).pretty) do
+     throwError "the program in Lean is another one than that of the file"
+@@ -57,5 +58,5 @@ def build(module):
+ def main():
+-    if len(sys.argv) != 2 or not re.fullmatch(r"[A-Za-z]\w*", sys.argv[1]) or not (HERE / f"{sys.argv[1]}.json").is_file():
+-        sys.exit("usage: python3 prepare.py NAME, with NAME.json in docs/start/prove; NAME has letters, digits and _")
+-    name = sys.argv[1]; module = name[0].upper() + name[1:] + "Generated"
++    if len(sys.argv) not in (2, 3) or not all(re.fullmatch(r"[A-Za-z]\w*", a) for a in sys.argv[1:]) or not (HERE / f"{sys.argv[1]}.json").is_file():
++        sys.exit("usage: python3 prepare.py NAME [SPACE], with NAME.json in docs/start/prove; both have letters, digits and _")
++    name, space = (sys.argv[1:] + ["Generated"])[:2]; module = name[0].upper() + name[1:] + "Generated"
+     if lean("--version").stdout.split("version ")[-1][:6] != "4.34.0":
+@@ -65,5 +66,6 @@ def main():
+         sys.exit(f"{name}.json: {r.stderr.strip().splitlines()[-1]}")
+-    build("Shelf.Reading"); build("Shelf.Pell.ShelfAudit")
++    out = HERE / f"{module}.lean"; out.write_text(re.sub(r"(?m)^(namespace|end) Generated$", r"\1 " + space, out.read_text(encoding="utf-8")), encoding="utf-8")
++    build("Shelf.Reading"); build("Shelf.Pell.ShelfAudit"); build("LoomE3.Renamed")
+     compiled(module, HERE / f"{module}.lean", HERE)
+-    check = OUT / "Compare.lean"; check.write_text(CHECK.replace("MODULE", module).replace("FILE", f"{name}.json"), encoding="utf-8")
++    check = OUT / "Compare.lean"; check.write_text(CHECK.replace("MODULE", module).replace("FILE", f"{name}.json").replace("SPACE", space), encoding="utf-8")
+     r = lean(check)

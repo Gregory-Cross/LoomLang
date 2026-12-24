@@ -1,0 +1,19 @@
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 7d16bb3eed06e9d10761a9932c608d043a7251e1..8b41a369fceff935b78560cfec7fcfcef13fa9b9 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -30,7 +30,13 @@ with tempfile.TemporaryDirectory() as tmp:
+     def said(quote, out, there=None):   # the page prints this, and the program says it
+         check(quote in text[page] and (there or quote) in out, page, there or quote, out)
+     for page in PAGES:
+-        for link in re.findall(r"\]\((?!https?:)([^)#]+)", text[page]): check((REPO / page).parent.joinpath(link).exists(), page, "no file " + link)
++        for link, at_head in re.findall(r"\]\((?!https?:)([^)#]*)#?([^)]*)\)", text[page]):
++            there = (REPO / page).parent.joinpath(link) if link else REPO / page
++            check(there.exists(), page, "no file " + link)
++            if at_head and there.suffix == ".md" and there.exists():   # GitHub's name of a heading
++                heads = re.findall(r"^#+ (.*)$", re.sub(r"^(```|~~~).*?^\1", "", there.read_text(encoding="utf-8"), flags=re.S | re.M), re.M)
++                names = {re.sub(r"[^\w\- ]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", h).strip().lower()).replace(" ", "-") for h in heads}
++                check(re.sub(r"-\d+$", "", at_head) in names or at_head in names, page, "no heading " + link + "#" + at_head)
+         if page.startswith("examples/") and not (here / "my-input.json").exists():
+             shutil.copy(here / "examples/01-add-and-budget/input-1.json", here / "my-input.json")
+         out = start("docs/start/first.json") if page.endswith("/RECORD.md") else ""   # "after you have run first.json"

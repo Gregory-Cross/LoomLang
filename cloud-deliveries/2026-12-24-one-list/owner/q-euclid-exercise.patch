@@ -1,0 +1,183 @@
+diff --git a/README.md b/README.md
+index 0e4b7aea76776c894189451c98815e56824f81af..789b4324f64e1da014df714705d94f351f593136 100644
+--- a/README.md
++++ b/README.md
+@@ -30,3 +30,3 @@ A more useful program [checks a claim about equations](docs/start/RUN.md#a-progr
+ 
+-Eight short pages, in this order:
++Nine short pages, in this order:
+ 
+@@ -40,2 +40,3 @@ Eight short pages, in this order:
+ 8. [A page for a language model](docs/start/MODEL.md): give it to a model, and let it write the program.
++9. [Prove a program](docs/start/PROVE.md), if you know a little of the proof checker Lean: for every input, not only for those you tried. At its end an exercise, the greatest common divisor.
+ 
+diff --git a/docs/start/PROVE.md b/docs/start/PROVE.md
+index 86fba8894e116b800c3b0c0c258e1739ed5b1b7c..708e00adb60e9a96c1557a3b95736c3ac9e2cd75 100644
+--- a/docs/start/PROVE.md
++++ b/docs/start/PROVE.md
+@@ -107,2 +107,47 @@ It prints the prices for n = 0, 1, 4 and 7. The third is that of our run:
+ 
++## An exercise: the greatest common divisor
++
++[euclid.json](prove/euclid.json) computes the greatest common divisor of two numbers with subtraction alone, as Euclid did. `main` takes the pair apart, `euclid` is the loop:
++
++    euclid(a, b) = if a = 0 then b
++                   else if b = 0 then a
++                   else if a < b then euclid(a, b − a)
++                   else if a = b then a
++                   else euclid(a − b, b)
++
++For 15 and 6 it goes through (9, 6), (3, 6) and (3, 3), and gives 3. Now prove it for every pair of numbers a and b: **if a run returns a value, that is a number g which divides a and b, and every number that divides both divides g.** For a = b = 0 that is g = 0, since every number divides 0. In Lean:
++
++```lean
++theorem everyReturn {a b v σ k o} (h : Runs program σ (.tuple [.nat a, .nat b]) k o) (hr : o.result=.returned v) :
++    ∃ g, v = .nat g ∧ g ∣ a ∧ g ∣ b ∧ ∀ d, d ∣ a → d ∣ b → d ∣ g := by
++```
++
++Begin with `python3 prepare.py euclid`; in a new terminal, set `LEAN_PATH` again as above. `euclid` is definition number 1, so its values are `program.value 1 [.nat a, .nat b]`. Lean knows the greatest common divisor as `Nat.gcd a b`. Try it before you open a hint.
++
++<details><summary>Hint 1: where to begin</summary>
++
++Write the five lines above as one equation in Lean, with `if`, `program.value 1` in place of `euclid`, and `some (.nat b)` where it returns b. It takes the place of `atZero` and `atSucc`. Go through the cases with `by_cases` before you call `simp`.
++
++</details>
++
++<details><summary>Hint 2: what gets smaller</summary>
++
++In one call a stays, in another b. So neither will do for an induction. What falls in both?
++
++</details>
++
++<details><summary>Hint 3: the mathematics</summary>
++
++If d divides a and b, does it divide b − a? And if a is less than b, and d divides a and b − a, does it divide b? So what happens to the common divisors when a call is made? Lean has this as two theorems already, `Nat.gcd_sub_self_right` and `Nat.gcd_sub_self_left`: ask `#check` what they need.
++
++</details>
++
++<details><summary>Hint 4: the induction in Lean</summary>
++
++`induction hs : a+b using Nat.strongRecOn generalizing a b with | ind s ih`. Then `ih` takes a smaller sum, a proof that it is smaller (`by omega`), the two numbers that have it, and `rfl`.
++
++</details>
++
++One solution is [EuclidProof.lean](prove/solutions/EuclidProof.lean), with some 30 lines of proof. `lean solutions/EuclidProof.lean` checks it after `prepare.py`. Yours is right if Lean accepts it, the statement is the one above, and `#print axioms` names none but the three usual ones. It says nothing about a run that is stopped; that enough allowance exists is the theorem `enough` there.
++
+ Larger proofs of this kind: [programs of the shelf](../../reference/lean/E3-shelf/README.md). `python3 docs/start/prove/check_page.py`, in the folder `LoomLang`, runs the commands of this page and compares what they print, the Lean lines, the names and the links; it can't check the sentences.
+diff --git a/docs/start/prove/check_page.py b/docs/start/prove/check_page.py
+index 467fcd9fef0f54cd7040fc0ea65cbd1dbc41e14c..73e43c53c6a9bb7fb1f3200e74735054afeb24fa 100644
+--- a/docs/start/prove/check_page.py
++++ b/docs/start/prove/check_page.py
+@@ -30,3 +30,3 @@ def main():
+     page = (HERE.parent / "PROVE.md").read_text(encoding="utf-8"); mistakes = (HERE / "MISTAKES.md").read_text(encoding="utf-8")
+-    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean"))
++    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean", HERE / "solutions/EuclidProof.lean"))
+     before = (HERE / "SquareGenerated.lean").read_bytes()
+@@ -46,2 +46,9 @@ def main():
+     check("Result: 20\n" in shell("python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/prove/evens.json", ROOT), "evens.json with input 4 doesn't give 4·5")
++    # the exercise
++    check("Same program: 2 definition(s)." in shell("python3 prepare.py euclid", HERE), "euclid.json isn't ready for a proof")
++    out = shell(setup + "lean solutions/EuclidProof.lean", HERE); check("'Euclid.everyReturn' depends on axioms: [propext, Classical.choice, Quot.sound]" in out and "sorry" not in out and "error" not in out, "the solution of the exercise isn't accepted", out)
++    check("Result: 3\n" in shell("python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/prove/euclid.json", ROOT), "euclid.json with 15 and 6 doesn't give 3")
++    a, b, went = 15, 6, []
++    while a != b: a, b = (a, b - a) if a < b else (a - b, b); went.append(f"({a}, {b})")
++    check(f"{', '.join(went[:-1])} and {went[-1]}, and gives {a}" in page, "the way from 15 and 6 is another one", str(went))
+     # names and links
+diff --git a/docs/start/prove/euclid.json b/docs/start/prove/euclid.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..582286b7a145e23067851b1ebbe40f2625028894
+--- /dev/null
++++ b/docs/start/prove/euclid.json
+@@ -0,0 +1,34 @@
++{
++ "batch": "proof",
++ "start": "euclid-15-6",
++ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++ "pool": {"zero": 0, "one": 1, "a": 15, "b": 6, "arg": ["tuple", ["a", "b"]]},
++ "admissions": {"input": "arg"},
++ "offered": ["input"],
++ "grant": {"W": 100000, "C": 100000},
++ "declarations": [],
++ "builtin_pool": [],
++ "selection": ["main", "call", 1],
++ "program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["p"], "root": "call", "sites": {
++    "call": ["call", "euclid", ["first", "second"]],
++    "first": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
++    "second": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]
++  }},
++  "euclid": {"parameters": ["a", "b"], "root": "look1", "sites": {
++    "look1": ["case_of", "test1", "order", [[1, "b1"]], "look2"],
++    "test1": ["prim", "compare", ["a1", "z1"]], "a1": ["local", "euclid.a"], "z1": ["literal", "zero"],
++    "b1": ["local", "euclid.b"],
++    "look2": ["case_of", "test2", "order", [[1, "a2"]], "look3"],
++    "test2": ["prim", "compare", ["b2", "z2"]], "b2": ["local", "euclid.b"], "z2": ["literal", "zero"],
++    "a2": ["local", "euclid.a"],
++    "look3": ["case_of", "test3", "order", [[0, "less"], [1, "a6"]], "greater"],
++    "test3": ["prim", "compare", ["a3", "b3"]], "a3": ["local", "euclid.a"], "b3": ["local", "euclid.b"],
++    "less": ["call", "euclid", ["a4", "rest1"]], "a4": ["local", "euclid.a"],
++    "rest1": ["prim", "sub", ["b4", "a5"]], "b4": ["local", "euclid.b"], "a5": ["local", "euclid.a"],
++    "a6": ["local", "euclid.a"],
++    "greater": ["call", "euclid", ["rest2", "b6"]], "b6": ["local", "euclid.b"],
++    "rest2": ["prim", "sub", ["a7", "b5"]], "a7": ["local", "euclid.a"], "b5": ["local", "euclid.b"]
++  }}
++ }}
++}
+diff --git a/docs/start/prove/solutions/EuclidProof.lean b/docs/start/prove/solutions/EuclidProof.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f7766139ff6e6f7e4567059477d481b336b065f2
+--- /dev/null
++++ b/docs/start/prove/solutions/EuclidProof.lean
+@@ -0,0 +1,53 @@
++import EuclidGenerated
++import Shelf.Reading
++open LoomE3 Generated
++namespace Euclid
++set_option linter.unusedSimpArgs false
++
++-- First the body as an ordinary equation, all five lines at once.
++theorem step (a b : Nat) : program.value 1 [.nat a, .nat b] =
++    if a = 0 then some (.nat b) else if b = 0 then some (.nat a) else
++    if a < b then program.value 1 [.nat a, .nat (b-a)] else if a = b then some (.nat a) else
++    program.value 1 [.nat (a-b), .nat b] := by
++  rw [euclid_value, body_euclid]
++  by_cases ha : a = 0
++  · simp [ev,evs,evArms,evElse,primEvent,orderOf,order,ha]
++  by_cases hb : b = 0
++  · simp [ev,evs,evArms,evElse,primEvent,orderOf,order,ha,hb]
++  by_cases h : a < b
++  · simp [ev,evs,evArms,evElse,primEvent,orderOf,order,ha,hb,h]
++  by_cases e : a = b <;> simp [ev,evs,evArms,evElse,primEvent,orderOf,order,ha,hb,h,e]
++
++-- The mathematics: a and b − a have the same common divisors as a and b. The sum of the two numbers falls with each call.
++theorem valueNat (a b : Nat) : program.value 1 [.nat a, .nat b] = some (.nat (Nat.gcd a b)) := by
++  induction hs : a+b using Nat.strongRecOn generalizing a b with
++  | ind s ih =>
++    rw [step]
++    split
++    · simp [*]
++    split
++    · simp [*]
++    split
++    · rw [ih (a+(b-a)) (by omega) a (b-a) rfl, Nat.gcd_sub_self_right (by omega)]
++    split
++    · simp [*]
++    · rw [ih (a-b+b) (by omega) (a-b) b rfl, Nat.gcd_sub_self_left (by omega)]
++
++-- main only takes the pair apart.
++theorem valueMain (a b : Nat) : program.value 0 [.tuple [.nat a, .nat b]] = some (.nat (Nat.gcd a b)) := by
++  rw [main_value, body_main]
++  simp [ev,evs,getEvent,valueNat]
++
++-- From the equation to runs, and what "greatest common divisor" means, written out.
++theorem everyReturn {a b v σ k o} (h : Runs program σ (.tuple [.nat a, .nat b]) k o) (hr : o.result=.returned v) :
++    ∃ g, v = .nat g ∧ g ∣ a ∧ g ∣ b ∧ ∀ d, d ∣ a → d ∣ b → d ∣ g := by
++  have hv := value_of_run h hr
++  rw [show program.entry=0 from rfl, valueMain] at hv
++  exact ⟨Nat.gcd a b, (Option.some.inj hv).symm, Nat.gcd_dvd_left a b, Nat.gcd_dvd_right a b, fun _ => Nat.dvd_gcd⟩
++
++-- With enough allowance, and if nobody breaks the run off, it does return.
++theorem enough (a b : Nat) : ∃ p, Returns program (.tuple [.nat a, .nat b]) (.nat (Nat.gcd a b)) p :=
++  returns_of_value (P:=program) (valueMain a b)
++
++#print axioms everyReturn
++end Euclid

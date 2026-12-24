@@ -1,0 +1,2997 @@
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 94333bbb7f1aa269ff59ca035ed96e61fe2d5b9a..dda9f7f15c440efbdcadfb30a08f83d70aee0c5c 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -54,2 +54,6 @@ with tempfile.TemporaryDirectory() as tmp:
+             elif kind not in ("text", "json") or "Paid in all:" in block: check(False, page, "nobody compares this block: " + block)
++        if page.endswith("21-colours/README.md") and "How much to allow" in text[page]:   # enough for the evidence of the page, not for a row that is far too long
++            for more, says in ((0, "Result: 1"), (1 << 4000, "Stopped: construction ran out")):
++                d = json.loads((here / "examples/21-colours/input-1.json").read_text(encoding="utf-8")); d["data"][2][0] |= more; d["grant"] = {"W": 56013, "C": 3797}
++                (here / "my-input.json").write_text(json.dumps(d), encoding="utf-8"); said("| 10, 4 | 56013 | 3797 |", type_in("python3 examples/run.py 21-colours --input my-input.json"), says)
+         if page.endswith("/RUN.md"):
+diff --git a/examples/21-colours/README.md b/examples/21-colours/README.md
+index 51c531c4529e318bf0501883d113dc3dfabb58ff..e86504a54335b7064d1bcf47bf5c834f9f7f61df 100644
+--- a/examples/21-colours/README.md
++++ b/examples/21-colours/README.md
+@@ -36,2 +36,13 @@ With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-s
+ 
++**How much to allow.** For n points and k colours there is a proved number that is enough if the evidence is right:
++
++| Points, colours | Work | Construction |
++|---|---|---|
++| 6, 4 | 22951 | 1379 |
++| 10, 4 | 56013 | 3797 |
++| 20, 4 | 231702 | 19800 |
++| 50, 5 | 1899811 | 233531 |
++
++With fewer points or colours, less is enough too. So if a run is allowed that much and says anything but `1`, also that it was stopped, the evidence isn't right. For wrong evidence it need not be enough: with a first row of four thousand binary digits the ten countries run out of it. The formula is `allowance` in [Allowance.lean](../../reference/lean/E4-shelf/Shelf4/Colours/Allowance.lean).
++
+ | Input | Ending | Paid |
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 56825732f6cd77b371e5c7648e0a0442070a2bd0..f796d0c7f18f515e1dff29891141592a2850cc54 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -102,2 +102,3 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ - Every input that the edition lets in has a price for which, without a schedule, the run returns a number from 1 to 5, and it returns 1 exactly for right evidence (`returns`, `yes_iff_good`). `Right` in `Shelf4/Colours/Meaning.lean` says what that is. The edition lets every input of this form in (`enters`).
++- `allowance n k` in `Shelf4/Colours/Allowance.lean` is a formula in the number of points and of colours. With at least that much and without a schedule, right evidence gets its 1, and pays no more (`enough`). So if a run with that much ends in any other way, cut off too, the evidence wasn't right (`otherwise_wrong`). It does not cover every run on wrong evidence: a row or a colour with thousands of digits too many costs more.
+ - For a graph there is right evidence exactly if k colours are enough and some k points are all joined (`evidence_iff`). The map of Nevada and its five neighbours needs four colours and has no such evidence (`nevada_least`). These two speak of graphs, not of Loom.
+@@ -178,3 +179,3 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
+ - What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21 stand for, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 22 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
++- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 22 are, but for right evidence of 21; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
+ 
+@@ -196,3 +197,3 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Graph` | program 20: `Math.lean`, `Threshold.lean`, `Valid.lean` and `Textbook.lean` without Loom, then the program and its proof; `FortyTwo.lean` has the graph on 42 points |
+-| `Shelf4/Colours` | program 21: `Meaning.lean` without Loom; `Scans.lean`, what each definition returns; `Proved.lean`, the whole |
++| `Shelf4/Colours` | program 21: `Meaning.lean` without Loom; `Scans.lean`, what each definition returns; `Proved.lean`, the whole; `Allowance.lean`, an allowance that is enough, and in `Price` the way to it |
+ | `Shelf4/Circuits` | program 22: `Columns.lean`, circuits as long numbers, without Loom; `Carried.lean` brings the proofs of 18 along; then the program and its proof |
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index a694f1c524e195ce6449abd7839dcaba76a744e5..f6f195e224b8fbb2120df5112a80e1539eda1590 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -14,2 +14,3 @@ import Shelf4.First
+ import Shelf4.Colours.Proved
++import Shelf4.Colours.Allowance
+ import Shelf4.Circuits.Answered
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Allowance.lean b/reference/lean/E4-shelf/Shelf4/Colours/Allowance.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..47e650e2cc0bdc4fc96c33583dadd0ed94432e63
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Allowance.lean
+@@ -0,0 +1,78 @@
++import Shelf4.Colours.Price.ColourAllowance
++import Shelf4.Colours.Proved
++/-
++An allowance that is always enough for program 21 if the evidence is right. The way there is in the folder `Price`.
++-/
++namespace LoomE4.Colours
++
++/-- Work and construction for n points and k colours. bits x is the number of binary digits of x. -/
++def allowance (n k : Nat) : Pair :=
++  let a := n * (n - 1) / 2
++  let b := k * (k - 1) / 2
++  let r := max 1 n
++  let l := bits (max 5 n)
++  let p := 4 * bits (4 * l + 4)
++  let get := 5 + 5 * n + k + 5 * a + 3 * b
++  let cmp := 31 + 21 * n + 9 * k + 9 * a + 5 * b
++  let sub := 4 * n + 2 * k + 2 * a + b
++  let shr := 2 * n + 3 * a + b
++  let band := n + 3 * a + b
++  ⟨115 + 105 * n + 42 * k + 66 * a + 33 * b + get * (2 + l) + 4 * (1 + l) + cmp * (4 * l + 4 + p) + n * (4 * r + 4 + 4 * bits (4 * r + 4))
++      + sub * (5 * l + 2 + p) + shr * (3 * r + 2 * l + 4 * bits (2 * (r + 2))) + band * (r + 4 + 4 * bits (2 * (r + 3))),
++    4 * l + 2 * cmp + 2 * n + sub * l + shr * r + band⟩
++
++theorem allowance_eq (n k : Nat) : allowance n k = ColourPrice631.nKGrant n k := by
++  apply Pair.ext' <;> simp [allowance, ColourPrice631.nKGrant, ColourPrice631.allowanceSum, ColourPrice631.scaleBill, ColourPrice631.nKCounts, ColourPrice631.nKTariffs,
++    ColourPrice631.cmpBound, ColourPrice631.subBound, ColourPrice631.shrBound, ColourPrice631.andBound] <;> grind
++
++theorem same_program : PackedColour.program = program := rfl
++
++theorem evidence_of_right {n k : Nat} {rows c q : List Nat} (h : Right n k rows c q) : Colour631.Evidence n k rows c q := by
++  obtain ⟨⟨hr, hin, hself, hsym⟩, hc, ⟨hcol, hdiff⟩, hq, hqn, hp⟩ := h
++  have hbit : ∀ i j, Colour631Graph.bit rows i j = true ↔ Joined rows i j := by
++    intro i j; simp [Colour631Graph.bit, Joined, List.getD_eq_getElem?_getD]
++  refine ⟨hr, hc, hq, ?_, ?_, ?_, ?_, ?_, ?_, hqn, ?_⟩
++  · -- the k joined points are different, so there are at most n of them
++    have := clique_needs (l := n) (f := id) (rows := rows) ⟨fun _ h => h, fun i j hj e => hself i (by simp only [id] at e; exact e ▸ hj)⟩ hqn hp
++    omega
++  · intro r hm
++    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hm
++    refine Nat.lt_pow_two_of_testBit _ fun j hj => ?_
++    cases hb : rows[i].testBit j with
++    | false => rfl
++    | true => exact absurd (hin i j (by simp [Joined, hi, hb])).2 (by omega)
++  · intro i _
++    cases hb : Colour631Graph.bit rows i i with
++    | false => rfl
++    | true => exact absurd ((hbit i i).1 hb) (hself i)
++  · intro i j _ _
++    exact Bool.eq_iff_iff.2 ((hbit i j).trans ⟨fun h => (hbit j i).2 (hsym i j h), fun h => hsym j i ((hbit j i).1 h)⟩)
++  · intro x hm
++    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hm
++    have := hcol i (by omega)
++    simpa [hi] using this
++  · intro i j _ _ hb
++    have := hdiff i j ((hbit i j).1 hb)
++    simpa [List.getD_eq_getElem?_getD] using this
++  · exact hp.imp fun h => ⟨h.1, (hbit _ _).2 h.2⟩
++
++/-- With right evidence and at least this allowance, a run that nobody interrupts answers 1, and pays no more than the allowance says. -/
++theorem enough {n k : Nat} {rows c q : List Nat} (h : Right n k rows c q) {a : Pair} (ha : allowance n k ≤ a) :
++    ∃ o, Runs program none (input n k rows c q) a o ∧ o.result = .returned (.nat 1) ∧ total o.trace ≤ allowance n k := by
++  obtain ⟨p, hp, hb⟩ := ColourBound639.evidenceBound n k rows c q (evidence_of_right h)
++  rw [← allowance_eq] at hb
++  obtain ⟨o, ho, _, hgood, _⟩ := ColourPrice631.priced_returns hp a
++  obtain ⟨hr, hp', _⟩ := hgood ⟨Nat.le_trans hb.1 ha.1, Nat.le_trans hb.2 ha.2⟩
++  exact ⟨o, ho, hr, by rw [hp']; exact hb⟩
++
++/-- So whoever allows this much and gets anything but 1, also "stopped", learns that the evidence is not right. -/
++theorem otherwise_wrong {n k : Nat} {rows c q : List Nat} {a : Pair} {o : Outcome} (ha : allowance n k ≤ a)
++    (h : Runs program none (input n k rows c q) a o) (hr : o.result ≠ .returned (.nat 1)) : ¬ Right n k rows c q := by
++  intro hg
++  obtain ⟨o', ho', hr', _⟩ := enough hg ha
++  exact hr (runs_unique h ho' ▸ hr')
++
++/-- The numbers on the shelf's page. -/
++theorem allowance_page : allowance 6 4 = ⟨22951, 1379⟩ ∧ allowance 10 4 = ⟨56013, 3797⟩ ∧ allowance 20 4 = ⟨231702, 19800⟩ ∧ allowance 50 5 = ⟨1899811, 233531⟩ := by decide +kernel
++
++end LoomE4.Colours
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ActualLeaves.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ActualLeaves.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0aabe5dd42bc83dc8e8430cbaf6ddfae7325264c
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ActualLeaves.lean
+@@ -0,0 +1,53 @@
++import Shelf4.Colours.Price.PackedColour
++import Shelf4.Colours.Price.PlainColour
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++def eq626 (a b : Value) : Bool := match a,b with | .nat x,.nat y => x==y | _,_ => false
++def lt626 (a b : Value) : Bool := match a,b with | .nat x,.nat y => x<y | _,_ => false
++def flag626 (b : Bool) : Value := .nat (if b then 1 else 0)
++theorem packed_eq (a b : Value) :
++  PackedColour.program.value 0 [(primEvent .compare a b).2]=some (flag626 (eq626 a b)) := by
++  rw [PackedColour.val_eqResult,PackedColour.rules_eqResult]
++  cases a <;> cases b <;> simp [primEvent,orderOf,order,firstMatch,fitHead,Pattern.fit,Value.none,Value.empty,option,eq626,flag626,ev]
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [ev]
++  · have hb : (a==b)=false := by simpa [beq_iff_eq] using h
++    by_cases hl:a<b <;> simp [hl,h,hb,ev]
++theorem packed_lt (a b : Value) :
++  PackedColour.program.value 1 [(primEvent .compare a b).2]=some (flag626 (lt626 a b)) := by
++  rw [PackedColour.val_ltResult,PackedColour.rules_ltResult]
++  cases a <;> cases b <;> simp [primEvent,orderOf,order,firstMatch,fitHead,Pattern.fit,Value.none,Value.empty,option,lt626,flag626,ev]
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [ev]
++  · by_cases hl:a<b <;> simp [hl,h,ev]
++theorem plain_eq (a b : Value) :
++  PlainColour.program.value 0 [(primEvent .compare a b).2]=some (flag626 (eq626 a b)) := by
++  rw [PlainColour.val_eqResult,PlainColour.rules_eqResult]
++  cases a <;> cases b <;> simp [primEvent,orderOf,order,firstMatch,fitHead,Pattern.fit,Value.none,Value.empty,option,eq626,flag626,ev]
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [ev]
++  · have hb : (a==b)=false := by simpa [beq_iff_eq] using h
++    by_cases hl:a<b <;> simp [hl,h,hb,ev]
++theorem plain_lt (a b : Value) :
++  PlainColour.program.value 1 [(primEvent .compare a b).2]=some (flag626 (lt626 a b)) := by
++  rw [PlainColour.val_ltResult,PlainColour.rules_ltResult]
++  cases a <;> cases b <;> simp [primEvent,orderOf,order,firstMatch,fitHead,Pattern.fit,Value.none,Value.empty,option,lt626,flag626,ev]
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [ev]
++  · by_cases hl:a<b <;> simp [hl,h,ev]
++theorem packed_edge (g : Value) (i j : Nat) :
++  PackedColour.program.value 2 [g,.nat i,.nat j] =
++    some ((primEvent .band ((primEvent .shr (getEvent g (.nat i)).2 (.nat j)).2) (.nat 1)).2) := by
++  rw [PackedColour.val_edge,PackedColour.body_edge]; rfl
++theorem plain_edge (g : Value) (i j : Nat) :
++  PlainColour.program.value 2 [g,.nat i,.nat j] =
++    some ((getEvent (getEvent g (.nat i)).2 (.nat j)).2) := by
++  rw [PlainColour.val_edge,PlainColour.body_edge];rfl
++end LoomE4
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/Budget.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/Budget.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0bfb8bfcaa42d22600888060ff1376c2d4b6c70
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/Budget.lean
+@@ -0,0 +1,35 @@
++import Shelf4.Colours.Price.CE
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631
++def U := (⟨1,0⟩:Pair)
++def G (n:Nat):Pair:=nKTariffs n .get
++def L (n:Nat):Pair:=nKTariffs n .len
++def X (n:Nat):Pair:=nKTariffs n .cmp
++def Y (n:Nat):Pair:=nKTariffs n .rowCmp
++def S (n:Nat):Pair:=nKTariffs n .sub
++def H (n:Nat):Pair:=nKTariffs n .shr
++def D (n:Nat):Pair:=nKTariffs n .band
++def sc (i:Nat)(p:Pair):Pair:=⟨i*p.W,i*p.C⟩
++@[simp] theorem sc_W (i:Nat)(p:Pair):(sc i p).W=i*p.W:=rfl
++@[simp] theorem sc_C (i:Nat)(p:Pair):(sc i p).C=i*p.C:=rfl
++def tri : Nat→Nat | 0=>0 | i+1=>tri i+i
++def base (n:Nat):Pair:=sc 3 U+X n
++def rowSeg (n:Nat):Pair:=sc 29 U+sc 3 (G n)+sc 6 (X n)+Y n+S n+H n
++def graphSeg (n:Nat):Pair:=sc 31 U+G n+sc 5 (X n)+S n+H n+D n
++def symSeg (n:Nat):Pair:=sc 32 U+sc 2 (G n)+sc 3 (X n)+S n+sc 2 (H n)+sc 2 (D n)
++def colourSeg (n:Nat):Pair:=sc 20 U+G n+sc 5 (X n)+S n
++def edgeSeg (n:Nat):Pair:=sc 34 U+sc 3 (G n)+sc 6 (X n)+S n+H n+D n
++def outerSeg (n:Nat):Pair:=sc 19 U+sc 3 (X n)+S n
++def pairSeg (n:Nat):Pair:=sc 33 U+sc 3 (G n)+sc 5 (X n)+S n+H n+D n
++def edgeBill (n:Nat):Pair:=sc 4 U+G n+H n+D n
++def rowsBill (n i:Nat):Pair:=sc i (rowSeg n)+base n
++def symBill (n i:Nat):Pair:=sc i (symSeg n)+base n
++def graphBill (n i:Nat):Pair:=sc i (graphSeg n)+sc (tri i) (symSeg n)+sc (i+1) (base n)
++def coloursBill (n i:Nat):Pair:=sc i (colourSeg n)+base n
++def edgesBill (n i:Nat):Pair:=sc i (edgeSeg n)+base n
++def colourGraphBill (n i:Nat):Pair:=sc i (outerSeg n)+sc (tri i) (edgeSeg n)+sc (i+1) (base n)
++def pairsBill (n i:Nat):Pair:=sc i (pairSeg n)+base n
++def cliqueGraphBill (n i:Nat):Pair:=sc i (outerSeg n)+sc (tri i) (pairSeg n)+sc (i+1) (base n)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/BudgetAlgebra.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/BudgetAlgebra.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6da8b58c052a55a59764c965ebf54b308d6ff715
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/BudgetAlgebra.lean
+@@ -0,0 +1,49 @@
++import Shelf4.Colours.Price.Budget
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631
++
++theorem twice_tri_succ (m:Nat) : 2*tri (m+1) = m*(m+1) := by
++  induction m with
++  | zero => decide
++  | succ i ih =>
++    change 2*tri (i+1+1) = (i+1)*(i+1+1)
++    rw [tri, Nat.mul_add, ih]
++    simp only [Nat.add_mul,Nat.mul_add,Nat.mul_one,Nat.one_mul]
++    omega
++
++theorem tri_eq (m:Nat) : tri m = m*(m-1)/2 := by
++  cases m with
++  | zero => decide
++  | succ i =>
++    have h:=twice_tri_succ i
++    change tri (i+1) = (i+1)*(i+1-1)/2
++    rw [Nat.add_sub_cancel, Nat.mul_comm (i+1) i]
++    omega
++
++def wholeBill (n k:Nat):Pair :=
++  sc 97 U + sc 5 (G n) + sc 4 (L n) + sc 25 (X n) +
++  rowsBill n n + graphBill n n + coloursBill n n + colourGraphBill n n +
++  coloursBill n k + cliqueGraphBill n k
++
++theorem wholeBill_eq (n k:Nat) : wholeBill n k = nKGrant n k := by
++  have hU : nKTariffs n .unit=U := rfl
++  have hG : nKTariffs n .get=G n := rfl
++  have hL : nKTariffs n .len=L n := rfl
++  have hX : nKTariffs n .cmp=X n := rfl
++  have hY : nKTariffs n .rowCmp=Y n := rfl
++  have hS : nKTariffs n .sub=S n := rfl
++  have hH : nKTariffs n .shr=H n := rfl
++  have hD : nKTariffs n .band=D n := rfl
++  unfold nKGrant allowanceSum nKCounts
++  simp only [hU,hG,hL,hX,hY,hS,hH,hD]
++  apply Pair.ext'
++  all_goals
++    simp only [wholeBill,rowsBill,graphBill,coloursBill,colourGraphBill,cliqueGraphBill,
++      rowSeg,graphSeg,symSeg,colourSeg,outerSeg,edgeSeg,pairSeg,base,←tri_eq,
++      sc_W,sc_C,scaleBill,Pair.add_W,Pair.add_C,Nat.mul_add,Nat.add_mul]
++    simp only [Nat.mul_comm,Nat.mul_left_comm,Nat.mul_assoc]
++    grind
++
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/CE.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/CE.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8e57449fff3339eca67cd974f03b6ee87095e6a
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/CE.lean
+@@ -0,0 +1,203 @@
++import Shelf4.Colours.Price.Price
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Allow639
++open ColourPrice631
++set_option maxHeartbeats 40000000
++set_option maxRecDepth 100000
++set_option linter.unusedSimpArgs false
++@[simp] theorem pair_zero_left (p:Pair):(⟨0,0⟩:Pair)+p=p:=by apply Pair.ext' <;> simp
++@[simp] theorem pair_zero_right (p:Pair):p+(⟨0,0⟩:Pair)=p:=by apply Pair.ext' <;> simp
++theorem pair_assoc (a b c:Pair):a+b+c=a+(b+c):=by apply Pair.ext' <;> simp [Nat.add_assoc]
++def Bound (P:Program)(c:Control)(v:Value)(p:Pair):Prop:=∃ q,Priced P c v q ∧ q≤p
++theorem ple_refl (p:Pair):p≤p:=⟨Nat.le_refl _,Nat.le_refl _⟩
++theorem ple_add {a b c d:Pair}(h:a≤b)(j:c≤d):a+c≤b+d:=⟨Nat.add_le_add h.1 j.1,Nat.add_le_add h.2 j.2⟩
++theorem ple_trans {a b c:Pair}(h:a≤b)(j:b≤c):a≤c:=⟨Nat.le_trans h.1 j.1,Nat.le_trans h.2 j.2⟩
++theorem Bound.weaken {P c v p q}(h:Bound P c v p)(hp:p≤q):Bound P c v q:=by
++ obtain ⟨b,hb,hle⟩:=h;exact ⟨b,hb,ple_trans hle hp⟩
++inductive Ask where
++ | charge (q:Quote)(b:Pair)
++ | invoke (f:Nat)(vs:List Value)(v:Value)(p:Pair)
++def Ask.ok (P:Program):Ask→Prop
++ | .charge q b=>q.price≤b
++ | .invoke f vs v p=>Bound P (.transfer f vs) v p
++def Checks (P:Program)(xs:List Ask):Prop:=∀ a∈xs,a.ok P
++theorem checks_append {P a b}:Checks P (a++b) ↔ Checks P a ∧ Checks P b := by simp [Checks]; grind
++theorem checks_cons {P a as}:Checks P (a::as) ↔ a.ok P ∧ Checks P as := by simp [Checks] <;> grind
++theorem checks_nil (P:Program):Checks P [] := by simp [Checks]
++structure Out where
++ v:Value
++ p:Pair
++ asks:List Ask
++structure Args where
++ vs:List Value
++ p:Pair
++ asks:List Ask
++def Out.seq (a b:Out):Out:=⟨b.v,a.p+b.p,a.asks++b.asks⟩
++def ArgSound (P:Program)(env:List Value)(es:List Expr)(a:Args):Prop:=
++ ∀ s op done v q,Bound P (.obtain env s op (done++a.vs) []) v q →
++ Bound P (.obtain env s op done es) v (a.p+q)
++def EvalSound (P:Program)(env:List Value)(e:Expr)(a:Out):Prop:=
++ Checks P a.asks→Bound P (.eval env e) a.v a.p
++def ArgsSound (P:Program)(env:List Value)(es:List Expr)(a:Args):Prop:=
++ Checks P a.asks→ArgSound P env es a
++structure EvalRes (P:Program)(env:List Value)(e:Expr) where
++ out:Out
++ sound:EvalSound P env e out
++structure ArgsRes (P:Program)(env:List Value)(es:List Expr) where
++ out:Args
++ sound:ArgsSound P env es out
++abbrev Oracle:=Nat→List Value→Option (Value×Pair)
++def bid (n:Nat)(s:Site)(op:Op):Pair:=
++ nKTariffs n (match op with
++ | .call _=>.unit
++ | .get=>.get
++ | .len=>.len
++ | .prim .compare=>if s.definition="rows"∧s.occurrence="s15" then .rowCmp else .cmp
++ | .prim .sub=>.sub
++ | .prim .shr=>.shr
++ | .prim .band=>.band
++ | _=>.unit)
++def fixed (v:Value)(q:Quote)(p:Pair):Out:=⟨v,p,[.charge q p]⟩
++def emit (a:Args)(v:Value)(q:Quote)(p:Pair):Out:=⟨v,a.p+p,a.asks++[.charge q p]⟩
++def callEmit (a:Args)(f:Nat)(v:Value)(q:Quote)(p b:Pair):Out:=
++ ⟨v,a.p+(p+b),a.asks++[.charge q p,.invoke f a.vs v b]⟩
++theorem retBound (P:Program)(v:Value):Bound P (.ret v) v ⟨0,0⟩:=⟨_,.ret,ple_refl _⟩
++theorem eventBound {P env s op vs q c v b p}
++ (hq:op.event vs=some (q,c))(hb:q.price≤b)(h:Bound P c v p):
++ Bound P (.obtain env s op vs []) v (b+p) := by
++ obtain ⟨z,hz,hle⟩:=h
++ exact ⟨_,.event hq hz,ple_add hb hle⟩
++theorem emitBound {P env es a s op v q p}
++ (hs:ArgsSound P env es a)(hq:op.event a.vs=some (q,.ret v))(h:Checks P (emit a v q p).asks):
++ Bound P (.obtain env s op [] es) v (emit a v q p).p := by
++ have ha:Checks P a.asks ∧ Checks P [.charge q p]:=(checks_append).1 h
++ have hb:q.price≤p:= (checks_cons.1 ha.2).1
++ have h':Bound P (.obtain env s op a.vs []) v (p+⟨0,0⟩):=eventBound hq hb (retBound P v)
++ have h'':Bound P (.obtain env s op ([]++a.vs) []) v p:=by simpa using h'
++ exact hs ha.1 s op [] v p h''
++theorem callBound {P env es a s f v q p b}
++ (hs:ArgsSound P env es a)(hq:(Op.call f).event a.vs=some (q,.transfer f a.vs))
++ (h:Checks P (callEmit a f v q p b).asks):
++ Bound P (.obtain env s (.call f) [] es) v (callEmit a f v q p b).p := by
++ have ha:Checks P a.asks ∧ Checks P [.charge q p,.invoke f a.vs v b]:=(checks_append).1 h
++ have hq':q.price≤p:=(checks_cons.1 ha.2).1
++ have hb:Bound P (.transfer f a.vs) v b:=(checks_cons.1 (checks_cons.1 ha.2).2).1
++ exact hs ha.1 s (.call f) [] v (p+b) (eventBound hq hq' hb)
++theorem letBound {P env s a b w v p q}
++ (h:Bound P (.eval env a) w p)(j:Bound P (.eval (w::env) b) v q):
++ Bound P (.eval env (.letIn s a b)) v (p+q) := by
++ obtain ⟨p',hp',hle⟩:=h;obtain ⟨q',hq',hle'⟩:=j
++ exact ⟨_,.letIn hp' hq',ple_add hle hle'⟩
++theorem caseBound {P env s e c arms els w v p q nc}
++ (h:Bound P (.eval env e) w p)(ha:analyse env c arms els w=some nc)(j:Bound P nc v q):
++ Bound P (.eval env (.caseOf s e c arms els)) v (p+q) := by
++ obtain ⟨p',hp',hle⟩:=h;obtain ⟨q',hq',hle'⟩:=j
++ exact ⟨_,.caseOf hp' ha hq',ple_add hle hle'⟩
++theorem childBound {P env s op done e es w v p q}
++ (h:Bound P (.eval env e) w p)(j:Bound P (.obtain env s op (done++[w]) es) v q):
++ Bound P (.obtain env s op done (e::es)) v (p+q) := by
++ obtain ⟨p',hp',hle⟩:=h;obtain ⟨q',hq',hle'⟩:=j
++ exact ⟨_,.child hp' hq',ple_add hle hle'⟩
++def unit : Pair:=⟨1,0⟩
++def nilArgs (P:Program)(env:List Value):ArgsRes P env [] :=
++ ⟨⟨[],⟨0,0⟩,[]⟩,by intro _ s op done v p h;simpa using h⟩
++def consArgs {P env e es}(a:EvalRes P env e)(b:ArgsRes P env es):ArgsRes P env (e::es) :=
++ ⟨⟨a.out.v::b.out.vs,a.out.p+b.out.p,a.out.asks++b.out.asks⟩,by
++  intro h s op done v p hb
++  have hh:=checks_append.1 h
++  have h1:=a.sound hh.1
++  have h2:=b.sound hh.2 s op (done++[a.out.v]) v p (by simpa using hb)
++  have hc:=childBound h1 h2
++  simpa [pair_assoc] using hc⟩
++def litRes (P:Program)(env:List Value)(s:Site)(v:Value):EvalRes P env (.lit s v) :=
++ ⟨fixed v literalQuote unit,by intro h;exact ⟨_,.lit,(checks_cons.1 h).1⟩⟩
++def locRes (P:Program)(env:List Value)(s:Site)(i:Nat)(v:Value)(hv:env[i]?=some v):EvalRes P env (.loc s i) :=
++ ⟨fixed v localQuote unit,by intro h;exact ⟨_,.loc hv,(checks_cons.1 h).1⟩⟩
++def letRes {P env s e f}(a:EvalRes P env e)(b:EvalRes P (a.out.v::env) f):EvalRes P env (.letIn s e f) :=
++ ⟨a.out.seq b.out,by intro h;have hc:=checks_append.1 h;exact letBound (a.sound hc.1) (b.sound hc.2)⟩
++def caseYes {P env s e c j a b c' t w}(x:EvalRes P env e)(y:EvalRes P (w::env) a)
++ (hx:x.out.v=.case c' t w)(hc:c'=c)(hj:j=t):EvalRes P env (.caseOf s e c [(j,a)] (some b)) :=
++ ⟨x.out.seq y.out,by
++  intro h;have hh:=checks_append.1 h
++  exact caseBound (x.sound hh.1) (by simp [hx,analyse,hc,findArm,hj]) (y.sound hh.2)⟩
++def caseNo {P env s e c j a b c' t w}(x:EvalRes P env e)(y:EvalRes P env b)
++ (hx:x.out.v=.case c' t w)(hc:c'=c)(hj:j≠t):EvalRes P env (.caseOf s e c [(j,a)] (some b)) :=
++ ⟨x.out.seq y.out,by
++  intro h;have hh:=checks_append.1 h
++  exact caseBound (x.sound hh.1) (by simp [hx,analyse,hc,findArm,hj]) (y.sound hh.2)⟩
++def primRes {P env s op l r}(a:ArgsRes P env [l,r])(v:Value)(q:Quote)(b:Pair)
++ (he:(Op.prim op).event a.out.vs=some (q,.ret v)):EvalRes P env (.prim s op l r) :=
++ ⟨emit a.out v q b,by intro h;obtain ⟨p,hp,hp'⟩:=emitBound a.sound he h;exact ⟨p,.prim hp,hp'⟩⟩
++def lenRes {P env s t}(a:ArgsRes P env [t])(v:Value)(q:Quote)(b:Pair)
++ (he:Op.len.event a.out.vs=some (q,.ret v)):EvalRes P env (.len s t) :=
++ ⟨emit a.out v q b,by intro h;obtain ⟨p,hp,hp'⟩:=emitBound a.sound he h;exact ⟨p,.len hp,hp'⟩⟩
++def getRes {P env s t i}(a:ArgsRes P env [t,i])(v:Value)(q:Quote)(b:Pair)
++ (he:Op.get.event a.out.vs=some (q,.ret v)):EvalRes P env (.get s t i) :=
++ ⟨emit a.out v q b,by intro h;obtain ⟨p,hp,hp'⟩:=emitBound a.sound he h;exact ⟨p,.get hp,hp'⟩⟩
++def callRes {P env s es f}(a:ArgsRes P env es)(v:Value)(b:Pair):EvalRes P env (.call s f es):=
++ ⟨callEmit a.out f v {callQuote with operands:=a.out.vs} unit b,by
++  intro h
++  obtain ⟨p,hp,hp'⟩:=callBound a.sound rfl h
++  exact ⟨p,.call hp,hp'⟩⟩
++
++mutual
++def eval (P:Program)(n:Nat)(o:Oracle)(env:List Value):(e:Expr)→Option (EvalRes P env e)
++ | .loc s i=>match h:env[i]? with | some v=>some (locRes P env s i v h) | none=>none
++ | .lit s v=>some (litRes P env s v)
++ | .letIn s a b=>do
++   let x←eval P n o env a
++   let y←eval P n o (x.out.v::env) b
++   pure (letRes x y)
++ | .call s f es=>do
++   let a←evalArgs P n o env es
++   let (v,p)←o f a.out.vs
++   pure (callRes a v p)
++ | .prim s op l r=>do
++   let x←eval P n o env l
++   let y←eval P n o env r
++   let a:=consArgs x (consArgs y (nilArgs P env))
++   match h:(Op.prim op).event a.out.vs with
++   | some (q,.ret v)=>some (primRes a v q (bid n s (.prim op)) h)
++   | _=>none
++ | .len s t=>do
++   let x←eval P n o env t
++   let a:=consArgs x (nilArgs P env)
++   match h:Op.len.event a.out.vs with
++   | some (q,.ret v)=>some (lenRes a v q (bid n s .len) h)
++   | _=>none
++ | .get s t i=>do
++   let x←eval P n o env t
++   let y←eval P n o env i
++   let a:=consArgs x (consArgs y (nilArgs P env))
++   match h:Op.get.event a.out.vs with
++   | some (q,.ret v)=>some (getRes a v q (bid n s .get) h)
++   | _=>none
++ | .caseOf s e c [(j,a)] (some b)=>do
++   let x←eval P n o env e
++   match hx:x.out.v with
++   | .case c' t v=>
++      if hc:c'=c then
++        if hj:j=t then
++          let y←eval P n o (v::env) a
++          pure (caseYes x y hx hc hj)
++        else
++          let y←eval P n o env b
++          pure (caseNo x y hx hc hj)
++      else none
++   | _=>none
++ | _=>none
++def evalArgs (P:Program)(n:Nat)(o:Oracle)(env:List Value):(es:List Expr)→Option (ArgsRes P env es)
++ | []=>some (nilArgs P env)
++ | e::es=>do
++   let a←eval P n o env e
++   let b←evalArgs P n o env es
++   pure (consArgs a b)
++end
++def readEval (P:Program)(n:Nat)(o:Oracle)(env:List Value)(e:Expr):Option Out:=(eval P n o env e).map EvalRes.out
++theorem readSound {P n o env e a}(h:readEval P n o env e=some a)(ha:Checks P a.asks):Bound P (.eval env e) a.v a.p := by
++ unfold readEval at h
++ cases he:eval P n o env e with
++ | none=>rw [he] at h;contradiction
++ | some r=>rw [he] at h;simp at h;subst a;exact r.sound ha
++end LoomE4.Allow639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/CliquePairs.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/CliquePairs.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..434c06b391277705466ac725bdbc1e9db98d2143
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/CliquePairs.lean
+@@ -0,0 +1,75 @@
++import Shelf4.Colours.Price.Graph
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++theorem pairs_zero (n I:Nat)(g q:Value):Bound program (.transfer 10 [g,q,.nat I,.nat 0]) (.nat 1) (pairsBill n 0) := by
++ have he:∃ a,rawEval n (oracle n) [g,q,.nat I,.nat 0] body_cliquePairs=some a ∧ a.v=.nat 1 ∧ a.p≤pairsBill n 0 ∧ Checks program a.asks := by
++   simp [body_cliquePairs,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,pairsBill,base,unit,U,X,sc,Checks,Ask.ok,quotePrice_ext,Pair.le_def,Quote.price,nKTariffs]
++   have h:=zeroCmp n
++   simp [X,nKTariffs,Pair.le_def,Quote.price] at h
++   simp [h,localQuote,literalQuote,Quote.known] <;> omega
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++theorem clique_idx (rs qs:List Nat)(hq:qs.Pairwise (fun i j=>i<j∧bit rs i j=true))(I J:Nat)(hi:I<qs.length)(hj:J<I):
++ qs.getD J 0<qs.getD I 0 ∧ bit rs (qs.getD J 0) (qs.getD I 0)=true := by
++ have h:=(List.pairwise_iff_getElem.1 hq) J I (by omega) hi hj
++ simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem (by omega: J<qs.length),List.getElem?_eq_getElem hi] using h
++theorem pairs_code_good (rs qs:List Nat)(n k:Nat)(hL:rs.length=n)(hQ:qs.length=k)
++ (hm:∀ q∈qs,q<n)(hc:qs.Pairwise (fun i j=>i<j∧bit rs i j=true))
++ (I J:Nat)(hi:I<k)(hj:J≤I):pairsCode (graphVal rs) (graphVal qs) I J=1 := by
++ apply (pairs_success _ _ _ _).2
++ intro j hj'
++ have h:=clique_idx rs qs hc I j (by omega) (by omega)
++ have hrow:qs.getD j 0<n:=hm _ ((mem_iff_getD qs _).2 ⟨j,by omega,rfl⟩)
++ rw [Colour631.get_nat qs I (by omega),Colour631.get_nat qs j (by omega),rawEd_nat rs _ _ (by omega),h.2]
++ simpa [lt_nat,eq_nat,List.getD_eq_getElem?_getD] using h.1
++theorem pairs_bound (n k:Nat)(rs qs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)(hQ:qs.length=k)(hkn:k≤n)
++ (hm:∀ q∈qs,q<n)(hp:qs.Pairwise (fun i j=>i<j∧bit rs i j=true))
++ (I J:Nat)(hi:I<k)(hj:J≤I):
++ Bound program (.transfer 10 [graphVal rs,graphVal qs,.nat I,.nat J]) (.nat 1) (pairsBill n J) := by
++ induction J with
++ | zero=>exact pairs_zero n I _ _
++ | succ j ih=>
++   have hj':j<I:=by omega
++   have hq:=pairs_code_good rs qs n k hL hQ hm hp I j hi (by omega)
++   have hidx:=clique_idx rs qs hp I j (by omega) hj'
++   have hqI:qs.getD I 0<n:=hm _ ((mem_iff_getD qs _).2 ⟨I,by omega,rfl⟩)
++   have hqj:qs.getD j 0<n:=hm _ ((mem_iff_getD qs _).2 ⟨j,by omega,rfl⟩)
++   have he1:rawEd (graphVal rs) (.nat (qs.getD j 0)) (.nat (qs.getD I 0))=.nat 1:=by rw [rawEd_nat rs _ _ (by omega),hidx.2];rfl
++   have hgI:(getEvent (graphVal qs) (.nat I)).2=.nat (qs.getD I 0):=row_get qs I (by omega)
++   have hgj:(getEvent (graphVal qs) (.nat j)).2=.nat (qs.getD j 0):=row_get qs j (by omega)
++   have hlt:qs[j]?.getD 0<qs[I]?.getD 0:=by simpa [List.getD_eq_getElem?_getD] using hidx.1
++   have he2:rawEd (graphVal rs) (.nat (qs[j]?.getD 0)) (.nat (qs[I]?.getD 0))=.nat 1:=by simpa [List.getD_eq_getElem?_getD] using he1
++   have he:∃ a,rawEval n (oracle n) [graphVal rs,graphVal qs,.nat I,.nat (j+1)] body_cliquePairs=some a ∧ a.v=.nat 1 ∧ a.p≤pairsBill n (j+1) ∧ Checks program a.asks := by
++     simp [body_cliquePairs,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,he1,he2,hgI,hgj,hq,eqOut,ltOut,flag626,hidx.1,hlt]
++     constructor
++     · simp [pairsBill,pairSeg,base,edgeBill,unit,U,G,X,S,H,D,sc,Pair.le_def,Nat.succ_mul];omega
++     · simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++       have h1:=edge_bound n rs hL hR (qs.getD j 0) (qs.getD I 0) hqj hqI
++       have hb':bit rs (qs[j]?.getD 0) (qs[I]?.getD 0)=true:=by simpa [List.getD_eq_getElem?_getD] using hidx.2
++       simp [List.getD_eq_getElem?_getD,hb'] at h1
++       have hwI:bits (qs[I]?.getD 0)≤bits (max 5 n):=small_bits n _ (by simp [List.getD_eq_getElem?_getD] at hqI;omega)
++       have hwj:bits (qs[j]?.getD 0)≤bits (max 5 n):=small_bits n _ (by simp [List.getD_eq_getElem?_getD] at hqj;omega)
++       have hget (i:Nat)(hi:i<k):(getEvent (graphVal qs) (.nat i)).1.price ≤ nKTariffs n .get := by
++         have hidx:i<(qs.map Value.nat).length:=by simp;omega
++         have hb:=get_inside_bound (xs:=qs.map Value.nat) (i:=i) (l:=bits (max 5 n)) (small_bits n i (by omega)) hidx
++         exact ⟨hb.1,by simp [graphVal,Quote.price,nKTariffs,hb.2]⟩
++       repeat' first
++         | exact ih (by omega)
++         | exact h1
++         | exact eqOut_ok (.case order 1 .empty)
++         | exact ltOut_ok (.case order 0 .empty)
++         | exact ple_refl _
++         | exact True.intro
++         | (apply cmp_bound <;> first | exact hwI | exact hwj | (apply small_bits;omega))
++         | (apply sub_bound <;> apply small_bits <;> omega)
++         | exact hget I hi
++         | exact hget j (by omega)
++         | apply And.intro
++   obtain ⟨a,ha,hv,hp,hc⟩:=he
++   have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourAllowance.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourAllowance.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..faf942aef2720773e842904696404d1982d729c9
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourAllowance.lean
+@@ -0,0 +1,37 @@
++import Shelf4.Colours.Price.MainBudget
++import Shelf4.Colours.Price.OuterTyped
++import Shelf4.Colours.Price.ColoursMember
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++theorem evidenceBound (n k:Nat)(rs cs qs:List Nat)(h:Evidence n k rs cs qs):
++ Bound program (.enter (enc n k rs cs qs)) (.nat 1) (nKGrant n k) := by
++ obtain ⟨hr,hc,hq,hkn,hrange,hdiag,hsym,hcr,hproper,hmr,hclique⟩:=h
++ have hW:∀ c∈cs,c≤max 5 n:=by
++   intro c hm
++   have := hcr c hm
++   omega
++ exact main_bound n k rs cs qs ⟨hr,hc,hq,hkn,hrange,hdiag,hsym,hcr,hproper,hmr,hclique⟩
++   (rows_bound n rs hr hrange n (by omega))
++   (graph_bound n rs hr hrange hdiag hsym n (by omega))
++   (colours_bound n k cs (by omega) hkn hcr n (by omega))
++   (colourGraph_bound n rs cs hr hrange hc hW hproper n (by omega))
++   (members_bound n n qs (by omega) (by omega) hmr k (by omega))
++   (cliqueGraph_bound n k rs qs hr hrange hq hkn hmr hclique k (by omega))
++theorem valid_allowance (n k:Nat)(rs cs qs:List Nat)(h:Evidence n k rs cs qs):
++ ∃ o,Runs program none (enc n k rs cs qs) (nKGrant n k) o ∧ o.result=.returned (.nat 1) ∧ total o.trace≤nKGrant n k := by
++ obtain ⟨p,hp,hb⟩:=evidenceBound n k rs cs qs h
++ obtain ⟨o,ho,_,hgood,_⟩:=priced_returns hp (nKGrant n k)
++ obtain ⟨hr,hp',_⟩:=hgood hb
++ exact ⟨o,ho,hr,by rw [hp'];exact hb⟩
++theorem any_valid_allowance (n k:Nat)(rs cs qs:List Nat)(h:Evidence n k rs cs qs)
++ (o:Outcome)(ho:Runs program none (enc n k rs cs qs) (nKGrant n k) o):
++ o.result=.returned (.nat 1) ∧ total o.trace≤nKGrant n k := by
++ obtain ⟨p,hp,hr,hb⟩:=valid_allowance n k rs cs qs h
++ have he:=runs_unique ho hp
++ rw [he]
++ exact ⟨hr,hb⟩
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourBound.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourBound.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba5afe9e20bc12729027973daba0529cb1facb26
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourBound.lean
+@@ -0,0 +1,80 @@
++import Shelf4.Colours.Price.Budget
++import Shelf4.Colours.Price.CE
++import Shelf4.Colours.Price.ColourMain
++import Shelf4.Colours.Price.ColourTyped
++import Shelf4.Colours.Price.ColourGraphFacts
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++def eqOut (v:Value):Value:=match v with | .case c j (.tuple [])=>.nat (if c=order ∧ j=1 then 1 else 0) | _=>.nat 0
++def ltOut (v:Value):Value:=match v with | .case c j (.tuple [])=>.nat (if c=order ∧ j=0 then 1 else 0) | _=>.nat 0
++def oracle (n:Nat):Oracle
++ | 0,[v]=>some (eqOut v,U)
++ | 1,[v]=>some (ltOut v,U)
++ | 2,[g,a,b]=>some (rawEd g a b,edgeBill n)
++ | 3,[g,.nat N,.nat i]=>some (.nat (rowsCode g N i),rowsBill n i)
++ | 4,[g,.nat i,.nat j]=>some (.nat (symCode g i j),symBill n j)
++ | 5,[g,.nat i]=>some (.nat (graphCode g i),graphBill n i)
++ | 6,[c,.nat k,.nat i]=>some (.nat (coloursCode c k i),coloursBill n i)
++ | 7,[g,c,.nat i,.nat j]=>some (.nat (edgesCode g c i j),edgesBill n j)
++ | 8,[g,c,.nat i]=>some (.nat (colourGraphCode g c i),colourGraphBill n i)
++ | 9,[q,.nat N,.nat i]=>some (.nat (membersCode q N i),coloursBill n i)
++ | 10,[g,q,.nat i,.nat j]=>some (.nat (pairsCode g q i j),pairsBill n j)
++ | 11,[g,q,.nat i]=>some (.nat (cliqueGraphCode g q i),cliqueGraphBill n i)
++ | _,_=>none
++theorem eqOut_ok (v:Value):Bound program (.transfer 0 [v]) (eqOut v) U := by
++ have matchF:∃ bs s,firstMatch rules_eqResult [v]=some (bs,.lit s (eqOut v)) := by
++   cases v with
++   | nat n=>exact ⟨_,_,rfl⟩
++   | tuple xs=>exact ⟨_,_,rfl⟩
++   | case c j p=>
++     cases p with
++     | nat n=>exact ⟨_,_,rfl⟩
++     | case c' j' p'=>exact ⟨_,_,rfl⟩
++     | tuple xs=>
++       cases xs with
++       | cons x xs=>exact ⟨_,_,rfl⟩
++       | nil=>
++         by_cases h:c=order∧j=1
++         · obtain ⟨rfl,rfl⟩:=h;exact ⟨_,_,rfl⟩
++         · refine ⟨[.case c j (.tuple [])],⟨"eqResult","no"⟩,?_⟩
++           simp [rules_eqResult,firstMatch,fitHead,Pattern.fit,eqOut,order] at *
++           grind
++ obtain ⟨bs,s,hs⟩:=matchF
++ exact ⟨_,.ruled rfl rfl hs .lit,ple_refl _⟩
++theorem ltOut_ok (v:Value):Bound program (.transfer 1 [v]) (ltOut v) U := by
++ have matchF:∃ bs s,firstMatch rules_ltResult [v]=some (bs,.lit s (ltOut v)) := by
++   cases v with
++   | nat n=>exact ⟨_,_,rfl⟩
++   | tuple xs=>exact ⟨_,_,rfl⟩
++   | case c j p=>
++     cases p with
++     | nat n=>exact ⟨_,_,rfl⟩
++     | case c' j' p'=>exact ⟨_,_,rfl⟩
++     | tuple xs=>
++       cases xs with
++       | cons x xs=>exact ⟨_,_,rfl⟩
++       | nil=>
++         by_cases h:c=order∧j=0
++         · obtain ⟨rfl,rfl⟩:=h;exact ⟨_,_,rfl⟩
++         · refine ⟨[.case c j (.tuple [])],⟨"ltResult","no"⟩,?_⟩
++           simp [rules_ltResult,firstMatch,fitHead,Pattern.fit,ltOut,order] at *
++           grind
++ obtain ⟨bs,s,hs⟩:=matchF
++ exact ⟨_,.ruled rfl rfl hs .lit,ple_refl _⟩
++theorem quotePrice_ext (q:Quote)(vs:List Value):({q with operands:=vs}:Quote).price=q.price:=rfl
++theorem cmpQuote_le (n x y:Nat)(hx:bits x≤bits (max 5 n))(hy:bits y≤bits (max 5 n)):
++ (compareQuote x y).price≤X n:=cmp_bound hx hy
++theorem unitLiteral (v:Value):Ask.ok program (.charge literalQuote U):=ple_refl _
++theorem zero_rows_eval (n N:Nat)(g:Value):
++ ∃ a,readEval program n (oracle n) [g,.nat N,.nat 0] body_rows=some a ∧ a.v=.nat 1 ∧ a.p=base n ∧ Checks program a.asks := by
++ simp only [readEval,body_rows,eval,evalArgs,locRes,litRes,fixed,nilArgs,consArgs,primRes,emit,bid,Op.event,Op.priced,caseYes,Out.seq,base,U,unit,X,sc,nKTariffs,primEvent,orderOf,order,Value.empty,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,Option.map_some,List.nil_append,List.append_nil,pair_zero_left,pair_zero_right,Nat.reduceEqDiff,ite_true,ite_false,↓reduceDIte,Option.some.injEq]
++ simp [Checks,Ask.ok,Quote.price]
++ refine ⟨?_,ple_refl _,ple_refl _,?_,ple_refl _⟩
++ · apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++ · exact cmpQuote_le n 0 0 (bits_mono (Nat.zero_le _)) (bits_mono (Nat.zero_le _))
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourEdges.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourEdges.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f756a639ca0d8eaaf2ca9c57deda60d0fed3f59f
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourEdges.lean
+@@ -0,0 +1,69 @@
++import Shelf4.Colours.Price.Graph
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++theorem edges_zero (n I:Nat)(g c:Value):Bound program (.transfer 7 [g,c,.nat I,.nat 0]) (.nat 1) (edgesBill n 0) := by
++ have he:∃ a,rawEval n (oracle n) [g,c,.nat I,.nat 0] body_edges=some a ∧ a.v=.nat 1 ∧ a.p≤edgesBill n 0 ∧ Checks program a.asks := by
++   simp [body_edges,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,edgesBill,base,unit,U,X,sc,Checks,Ask.ok,quotePrice_ext,Pair.le_def,Quote.price,nKTariffs]
++   have h:=zeroCmp n
++   simp [X,nKTariffs,Pair.le_def,Quote.price] at h
++   simp [h,localQuote,literalQuote,Quote.known] <;> omega
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++theorem edge_code_good (rs cs:List Nat)(n:Nat)(hL:rs.length=n)(hC:cs.length=n)
++ (hp:∀ i j,i<n→j<n→bit rs i j=true→cs.getD i 0≠cs.getD j 0)
++ (I J:Nat)(hi:I<n)(hj:J≤n):edgesCode (graphVal rs) (graphVal cs) I J=1 := by
++ apply (edges_success _ _ _ _).2
++ intro j hj'
++ rw [ed_nat rs I j (by omega),Colour631.get_nat cs I (by omega),Colour631.get_nat cs j (by omega)]
++ cases he:bit rs I j
++ · left;rfl
++ · right;have hh:=hp I j hi (by omega) he; simpa [eq_nat,List.getD_eq_getElem?_getD] using hh
++theorem edges_bound (n:Nat)(rs cs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)(hC:cs.length=n)
++ (hW:∀ c∈cs,c≤max 5 n)
++ (hp:∀ i j,i<n→j<n→bit rs i j=true→cs.getD i 0≠cs.getD j 0)
++ (I J:Nat)(hi:I<n)(hj:J≤n):
++ Bound program (.transfer 7 [graphVal rs,graphVal cs,.nat I,.nat J]) (.nat 1) (edgesBill n J) := by
++ induction J with
++ | zero=>exact edges_zero n I _ _
++ | succ j ih=>
++   have hj':j<n:=by omega
++   have he1:rawEd (graphVal rs) (.nat I) (.nat j)=.nat (if bit rs I j then 1 else 0):=rawEd_nat rs I j (by omega)
++   have hgI:(getEvent (graphVal cs) (.nat I)).2=.nat (cs.getD I 0):=row_get cs I (by omega)
++   have hgj:(getEvent (graphVal cs) (.nat j)).2=.nat (cs.getD j 0):=row_get cs j (by omega)
++   have hq:=edge_code_good rs cs n hL hC hp I j hi (by omega)
++   have hwI:bits (cs[I]?.getD 0)≤bits (max 5 n):=small_bits n _ (by simpa [List.getD_eq_getElem?_getD] using hW _ ((mem_iff_getD cs _).2 ⟨I,by omega,rfl⟩))
++   have hwj:bits (cs[j]?.getD 0)≤bits (max 5 n):=small_bits n _ (by simpa [List.getD_eq_getElem?_getD] using hW _ ((mem_iff_getD cs _).2 ⟨j,by omega,rfl⟩))
++   have hget (i:Nat)(hi:i<n):(getEvent (graphVal cs) (.nat i)).1.price ≤ nKTariffs n .get := by
++     have hidx:i<(cs.map Value.nat).length:=by simp;omega
++     have hb:=get_inside_bound (xs:=cs.map Value.nat) (i:=i) (l:=bits (max 5 n)) (small_bits n i (by omega)) hidx
++     exact ⟨hb.1,by simp [graphVal,Quote.price,nKTariffs,hb.2]⟩
++   have he:∃ a,rawEval n (oracle n) [graphVal rs,graphVal cs,.nat I,.nat (j+1)] body_edges=some a ∧ a.v=.nat 1 ∧ a.p≤edgesBill n (j+1) ∧ Checks program a.asks := by
++     simp [body_edges,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,he1,hgI,hgj,hq,eqOut,flag626]
++     cases he:bit rs I j <;> simp [he,eqOut,primEvent,orderOf,order,Value.empty,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,hq,hgI,hgj]
++     all_goals try (have hne:cs.getD I 0≠cs.getD j 0:=hp I j hi hj' he;by_cases hlt:cs[I]?.getD 0<cs[j]?.getD 0 <;> simp [List.getD_eq_getElem?_getD] at hne <;> simp [hlt,hne,eqOut,primEvent,orderOf,order,Value.empty,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,hq])
++     all_goals constructor
++     all_goals try (simp [edgesBill,edgeSeg,base,edgeBill,unit,U,G,X,S,H,D,sc,Pair.le_def,Nat.succ_mul];omega)
++     all_goals simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++     all_goals have h1:=edge_bound n rs hL hR I j hi hj'
++     all_goals simp [he] at h1
++     all_goals repeat' first
++       | exact ih (by omega)
++       | exact h1
++       | exact eqOut_ok (.case order 1 .empty)
++       | exact eqOut_ok (.case order 0 .empty)
++       | exact eqOut_ok (.case order 2 .empty)
++       | exact ple_refl _
++       | exact True.intro
++       | (apply cmp_bound <;> first | exact hwI | exact hwj | (apply small_bits;omega))
++       | (apply sub_bound <;> apply small_bits <;> omega)
++       | exact hget I hi
++       | exact hget j hj'
++       | apply And.intro
++   obtain ⟨a,ha,hv,hp,hc⟩:=he
++   have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourErrors.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourErrors.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..32de47fdf89c16867da7a0e02ee64d6ce09669cf
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourErrors.lean
+@@ -0,0 +1,114 @@
++import Shelf4.Colours.Price.ColourWhole
++import Shelf4.Colours.Price.ColourGraphFacts
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631
++open PackedColour Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++theorem cRange (C:Value)(K I:Nat):coloursCode C K I=1 ∨ coloursCode C K I=2 ∨ coloursCode C K I=4 := by
++ induction I with
++ | zero=>simp [coloursCode]
++ | succ i ih=>
++   cases he:getV C i <;> simp [coloursCode,he]
++   rename_i c
++   by_cases h:c<K <;> simp [h,ih]
++theorem mRange (Q:Value)(N I:Nat):membersCode Q N I=1 ∨ membersCode Q N I=2 ∨ membersCode Q N I=5 := by
++ induction I with
++ | zero=>simp [membersCode]
++ | succ i ih=>
++   cases he:getV Q i <;> simp [membersCode,he]
++   rename_i c
++   by_cases h:c<N <;> simp [h,ih]
++theorem eRange (G C:Value)(I J:Nat):edgesCode G C I J=1 ∨ edgesCode G C I J=4 := by
++ induction J with
++ | zero=>simp [edgesCode]
++ | succ j ih=>unfold edgesCode;split <;> simp_all
++theorem cgRange (G C:Value)(I:Nat):colourGraphCode G C I=1 ∨ colourGraphCode G C I=4 := by
++ induction I with
++ | zero=>simp [colourGraphCode]
++ | succ i ih=>
++   simp only [colourGraphCode]
++   by_cases h:edgesCode G C i i=1
++   · simp [h,ih]
++   · simp [h,(eRange G C i i).resolve_left h]
++theorem pRange (G Q:Value)(I J:Nat):pairsCode G Q I J=1 ∨ pairsCode G Q I J=5 := by
++ induction J with
++ | zero=>simp [pairsCode]
++ | succ j ih=>unfold pairsCode;split <;> simp_all
++theorem qgRange (G Q:Value)(I:Nat):cliqueGraphCode G Q I=1 ∨ cliqueGraphCode G Q I=5 := by
++ induction I with
++ | zero=>simp [cliqueGraphCode]
++ | succ i ih=>
++   simp only [cliqueGraphCode]
++   by_cases h:pairsCode G Q i i=1
++   · simp [h,ih]
++   · simp [h,(pRange G Q i i).resolve_left h]
++theorem tail_range (n k:Nat)(G C Q:Value):
++ tailCode n k G C Q=1 ∨ tailCode n k G C Q=2 ∨ tailCode n k G C Q=3 ∨ tailCode n k G C Q=4 ∨ tailCode n k G C Q=5 := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++ rcases qgRange G Q k with h|h <;> simp [h]
++theorem main_range (x:Value):mainCode x=1 ∨ mainCode x=2 ∨ mainCode x=3 ∨ mainCode x=4 ∨ mainCode x=5 := by
++ unfold mainCode
++ split
++ · split
++   · dsimp
++     split
++     · exact tail_range _ _ _ _ _
++     · simp
++   · simp
++ · simp
++theorem actual_code (x:Value)(e:Nat):
++ (∃ σ p o, Runs program σ x p o ∧ o.result=.returned (.nat e)) ↔ mainCode x=e := by
++ constructor
++ · rintro ⟨σ,p,o,h,hr⟩
++   have hv:=every_return x h hr
++   simpa using hv.symm
++ · intro he
++   simpa [he] using returning_exact x
++theorem tail_graph_error (n k:Nat)(G C Q:Value) :
++ tailCode n k G C Q=3 ↔ rowsCode G n n=3 ∨ rowsCode G n n=1 ∧ graphCode G n=3 := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++ rcases qgRange G Q k with h|h <;> simp [h]
++theorem tail_colour_error (n k:Nat)(G C Q:Value) :
++ tailCode n k G C Q=4 ↔ rowsCode G n n=1 ∧ graphCode G n=1 ∧
++ (coloursCode C k n=4 ∨ coloursCode C k n=1 ∧ colourGraphCode G C n=4) := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++ rcases qgRange G Q k with h|h <;> simp [h]
++theorem tail_clique_error (n k:Nat)(G C Q:Value):
++ tailCode n k G C Q=5 ↔ rowsCode G n n=1 ∧ graphCode G n=1 ∧
++ coloursCode C k n=1 ∧ colourGraphCode G C n=1 ∧
++ (membersCode Q n k=5 ∨ membersCode Q n k=1 ∧ cliqueGraphCode G Q k=5) := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++theorem tail_shape_error (n k:Nat)(G C Q:Value):
++ tailCode n k G C Q=2 ↔ rowsCode G n n=2 ∨ (rowsCode G n n=1 ∧ graphCode G n=1 ∧
++ (coloursCode C k n=2 ∨ coloursCode C k n=1 ∧ colourGraphCode G C n=1 ∧ membersCode Q n k=2)) := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++ rcases qgRange G Q k with h|h <;> simp [h]
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourGraph.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourGraph.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac42ebdcf094c3ba45a040fb27fb648c8879a494
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourGraph.lean
+@@ -0,0 +1,86 @@
++import Shelf4.Colours.Price.ActualLeaves
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631Graph
++open PackedColour
++set_option maxHeartbeats 30000000
++set_option maxRecDepth 100000
++set_option linter.unusedSimpArgs false
++def edgeVal (G:Value)(i j:Nat):Value :=
++ (primEvent .band (primEvent .shr (getEvent G (.nat i)).2 (.nat j)).2 (.nat 1)).2
++def rowVal (G:Value)(i:Nat):Value := (getEvent G (.nat i)).2
++def rowCode (G:Value)(N i:Nat):Nat :=
++ if eq626 (rowVal G i) (rowVal G i) then
++  if eq626 (primEvent .shr (rowVal G i) (.nat N)).2 (.nat 0) then 1 else 3
++ else 2
++def rowsCode (G:Value)(N:Nat):Nat→Nat
++ | 0=>1
++ | i+1=>if rowCode G N i=1 then rowsCode G N i else rowCode G N i
++def symCode (G:Value)(I:Nat):Nat→Nat
++ | 0=>1
++ | j+1=>if eq626 (edgeVal G I j) (edgeVal G j I) then symCode G I j else 3
++def graphCode (G:Value):Nat→Nat
++ |0=>1
++ |i+1=>if eq626 (edgeVal G i i) (.nat 0) then
++          if symCode G i i=1 then graphCode G i else symCode G i i
++        else 3
++theorem eq626_nat (a b:Nat):eq626 (.nat a) (.nat b)=(a==b):=rfl
++theorem flag_nat (q:Bool):flag626 q=.nat (if q then 1 else 0):=rfl
++theorem test_flag (q:Bool)(a b:Option Value):
++ test 0 1 0 (flag626 q) (.nat 1) a b=(if q then b else a) := by cases q <;> rfl
++def guard631 (x y:Value)(a b:Option Value):Option Value :=
++ if eq626 x y then a else b
++def onOrder631 (v:Value)(f:Value→Option Value)(other:Option Value):Option Value :=
++ match v with
++ | .case c j p=>if c=⟨"order",3⟩ then if 1=j then f p else other else some .none
++ | _=>some .none
++theorem ev_order631 {call env s e a b}:
++ ev call env (.caseOf s e ⟨"order",3⟩ [(1,a)] (some b))=
++ (ev call env e).bind (fun v=>onOrder631 v (fun p=>ev call (p::env) a) (ev call env b)) := by
++ rw [ev]
++ rfl
++theorem guard_order631 (x y:Value)(f:Value→Option Value)(other:Option Value):
++ onOrder631 (primEvent .compare x y).2 f other =
++ if eq626 x y then f (.tuple []) else if (match x,y with | .nat _,.nat _=>true | _,_=>false) then other else some .none := by
++ cases x <;> cases y <;> simp [onOrder631,eq626,primEvent,Value.none,option,orderOf,order]
++ rename_i a b
++ by_cases h:a=b
++ · subst b;simp [Value.empty]
++ · by_cases hl:a<b <;> simp [h,hl]
++macro "read631 " value:ident text:ident : tactic => `(tactic|
++ (rw [$value:ident,$text:ident]
++  simp only [ev_loc,ev_lit,ev_let,ev_call,ev_prim,ev_len,ev_get,ev_order631,evs,
++    List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,Option.bind_assoc,
++    packed_eq,packed_lt,packed_edge,sub_nat]))
++theorem flag_equal (q:Bool):eq626 (flag626 q) (.nat 1)=q := by cases q <;> rfl
++theorem flag_kind (q:Bool):(match flag626 q,Value.nat 1 with | Value.nat _,Value.nat _=>true | _,_=>false)=true := by cases q <;> rfl
++theorem rows_value (G:Value)(N i:Nat):program.value 3 [G,.nat N,.nat i]=some (.nat (rowsCode G N i)) := by
++ induction i with
++ | zero=>read631 val_rows body_rows;rfl
++ | succ i ih=>
++   read631 val_rows body_rows
++   simp only [guard_order631,eq626_nat,Nat.succ_ne_zero,beq_iff_eq,ite_false,ite_true,Nat.succ_sub_one]
++   simp only [rowsCode,rowCode,rowVal]
++   by_cases hq:eq626 (getEvent G (.nat i)).2 (getEvent G (.nat i)).2=true
++   all_goals by_cases hr:eq626 (primEvent .shr (getEvent G (.nat i)).2 (.nat N)).2 (.nat 0)=true
++   all_goals simp [flag_equal,flag_kind,hq,hr,ih,eq626_nat]
++theorem sym_value (G:Value)(I J:Nat):program.value 4 [G,.nat I,.nat J]=some (.nat (symCode G I J)) := by
++ induction J with
++ | zero=>read631 val_sym body_sym;rfl
++ | succ j ih=>
++   read631 val_sym body_sym
++   simp only [guard_order631,eq626_nat,Nat.succ_ne_zero,beq_iff_eq,ite_false,ite_true,Nat.succ_sub_one,symCode,edgeVal]
++   by_cases hq:eq626 (primEvent .band (primEvent .shr (getEvent G (.nat I)).2 (.nat j)).2 (.nat 1)).2
++     (primEvent .band (primEvent .shr (getEvent G (.nat j)).2 (.nat I)).2 (.nat 1)).2=true
++   all_goals simp [flag_equal,flag_kind,hq,ih,eq626_nat]
++theorem graph_value (G:Value)(I:Nat):program.value 5 [G,.nat I]=some (.nat (graphCode G I)) := by
++ induction I with
++ | zero=>read631 val_graph body_graph;rfl
++ | succ i ih=>
++   read631 val_graph body_graph
++   simp only [guard_order631,eq626_nat,Nat.succ_ne_zero,beq_iff_eq,ite_false,ite_true,Nat.succ_sub_one,graphCode,edgeVal]
++   rw [sym_value]
++   by_cases hq:eq626 (primEvent .band (primEvent .shr (getEvent G (.nat i)).2 (.nat i)).2 (.nat 1)).2 (.nat 0)=true
++   all_goals simp [flag_equal,flag_kind,hq,ih,eq626_nat]
++   split <;> rfl
++end LoomE4.Colour631Graph
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourGraphFacts.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourGraphFacts.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..72a26484d8dbc22e12783243f4160f692b7205f0
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourGraphFacts.lean
+@@ -0,0 +1,165 @@
++import Shelf4.Colours.Price.ColourGraph
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631Graph
++set_option maxHeartbeats 30000000
++set_option linter.unusedSimpArgs false
++theorem row_good (G:Value)(N i:Nat):rowCode G N i=1 ↔ ∃ r:Nat,rowVal G i=.nat r ∧ r<2^N := by
++ unfold rowCode
++ cases he:rowVal G i with
++ | nat r=>
++   simp [eq626,primEvent]
++   rw [Nat.shiftRight_eq_div_pow]
++   have h:=Nat.two_pow_pos N
++   simp [Nat.div_eq_zero_iff, show 2^N≠0 by omega]
++ | tuple xs=>simp [eq626]
++ | case c j p=>simp [eq626]
++theorem rows_good (G:Value)(N i:Nat):rowsCode G N i=1 ↔ ∀ j<i,∃ r:Nat,rowVal G j=.nat r ∧ r<2^N := by
++ induction i with
++ | zero=>simp [rowsCode]
++ | succ i ih=>
++   simp only [rowsCode]
++   by_cases h:rowCode G N i=1
++   · rw [if_pos h,ih]
++     constructor
++     · intro h' j hj
++       by_cases he:j=i
++       · subst j;exact (row_good G N i).1 h
++       · exact h' j (by omega)
++     · intro h' j hj;exact h' j (by omega)
++   · rw [if_neg h]
++     constructor
++     · exact fun h' => (h h').elim
++     · intro h';exact (h ((row_good G N i).2 (h' i (by omega)))).elim
++theorem sym_good (G:Value)(I J:Nat):symCode G I J=1 ↔ ∀ j<J,eq626 (edgeVal G I j) (edgeVal G j I)=true := by
++ induction J with
++ | zero=>simp [symCode]
++ | succ j ih=>
++   simp only [symCode]
++   by_cases h:eq626 (edgeVal G I j) (edgeVal G j I)=true
++   · rw [if_pos h,ih]
++     constructor
++     · intro hh k hk
++       by_cases he:k=j
++       · subst k;exact h
++       · exact hh k (by omega)
++     · intro hh k hk;exact hh k (by omega)
++   · rw [if_neg h]
++     constructor
++     · simp
++     · intro hh;exact (h (hh j (by omega))).elim
++theorem graph_good (G:Value)(I:Nat):
++ graphCode G I=1 ↔ ∀ i<I,eq626 (edgeVal G i i) (.nat 0)=true ∧ ∀ j<i,eq626 (edgeVal G i j) (edgeVal G j i)=true := by
++ induction I with
++ | zero=>simp [graphCode]
++ | succ i ih=>
++   simp only [graphCode]
++   by_cases h:eq626 (edgeVal G i i) (.nat 0)=true
++   · rw [if_pos h]
++     by_cases hs:symCode G i i=1
++     · rw [if_pos hs,ih]
++       constructor
++       · intro hh k hk
++         by_cases he:k=i
++         · subst k;exact ⟨h,(sym_good G i i).1 hs⟩
++         · exact hh k (by omega)
++       · intro hh k hk;exact hh k (by omega)
++     · rw [if_neg hs]
++       constructor
++       · exact fun hh=>(hs hh).elim
++       · intro hh;exact (hs ((sym_good G i i).2 ((hh i (by omega)).2))).elim
++   · rw [if_neg h]
++     constructor
++     · simp
++     · intro hh;exact (h ((hh i (by omega)).1)).elim
++theorem rowCode_range (G:Value)(N i:Nat):rowCode G N i=1 ∨ rowCode G N i=2 ∨ rowCode G N i=3 := by
++ unfold rowCode
++ split
++ · split <;> decide
++ · decide
++theorem rows_range (G:Value)(N I:Nat):rowsCode G N I=1 ∨ rowsCode G N I=2 ∨ rowsCode G N I=3 := by
++ induction I with
++ | zero=>simp [rowsCode]
++ | succ i ih=>unfold rowsCode;split;exact ih;exact rowCode_range G N i
++theorem sym_range (G:Value)(I J:Nat):symCode G I J=1 ∨ symCode G I J=3 := by
++ induction J with
++ | zero=>simp [symCode]
++ | succ j ih=>unfold symCode;split;exact ih;simp
++theorem graph_range (G:Value)(I:Nat):graphCode G I=1 ∨ graphCode G I=3 := by
++ induction I with
++ | zero=>simp [graphCode]
++ | succ i ih=>unfold graphCode;split;split;exact ih;exact sym_range G i i;simp
++end LoomE4.Colour631Graph
++namespace LoomE4.Colour631Graph
++def graphVal (rs:List Nat):Value := .tuple (rs.map Value.nat)
++def bit (rs:List Nat)(i j:Nat):Bool := (rs.getD i 0).testBit j
++theorem row_get (rs:List Nat)(i:Nat)(hi:i<rs.length):rowVal (graphVal rs) i=.nat (rs.getD i 0) := by
++ simp [rowVal,graphVal,getEvent,List.getElem?_eq_getElem hi,List.getD_eq_getElem?_getD]
++theorem edge_bit (rs:List Nat)(i j:Nat)(hi:i<rs.length):
++ edgeVal (graphVal rs) i j=.nat (if bit rs i j then 1 else 0) := by
++ unfold edgeVal
++ rw [show (getEvent (graphVal rs) (.nat i)).2=rowVal (graphVal rs) i from rfl,row_get rs i hi]
++ simp [primEvent,bit,Nat.testBit, Nat.and_one_is_mod]
++ split <;> omega
++theorem rows_typed (rs:List Nat)(n:Nat)(h:rs.length=n):
++ rowsCode (graphVal rs) n n=1 ↔ ∀ r∈rs,r<2^n := by
++ rw [rows_good]
++ constructor
++ · intro hh r hr
++   obtain ⟨i,hi,he⟩:=List.mem_iff_getElem.mp hr
++   obtain ⟨r',hr',hb⟩:=hh i (by omega)
++   rw [row_get rs i hi] at hr'
++   simp [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi] at hr'
++   simpa [←he,hr'] using hb
++ · intro hh j hj
++   have hj':j<rs.length:=by omega
++   exact ⟨rs.getD j 0,row_get rs j hj',hh _ (by simp [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hj'])⟩
++theorem graph_typed (rs:List Nat)(n:Nat)(h:rs.length=n):
++ graphCode (graphVal rs) n=1 ↔ (∀ i<n,bit rs i i=false) ∧ (∀ i j,i<n → j<n → bit rs i j=bit rs j i) := by
++ rw [graph_good]
++ constructor
++ · intro hh
++   constructor
++   · intro i hi
++     have h' := (hh i hi).1
++     rw [edge_bit rs i i (by omega)] at h'
++     cases he:bit rs i i <;> simp [he,eq626] at h' ⊢
++   · intro i j hi hj
++     by_cases hlt:j<i
++     · have h':= (hh i hi).2 j hlt
++       rw [edge_bit rs i j (by omega),edge_bit rs j i (by omega)] at h'
++       cases he:bit rs i j <;> cases hf:bit rs j i <;> simp [eq626,he,hf] at h' ⊢
++     · by_cases he:i=j
++       · subst j;rfl
++       · have h':= (hh j hj).2 i (by omega)
++         rw [edge_bit rs i j (by omega),edge_bit rs j i (by omega)] at h'
++         cases he:bit rs i j <;> cases hf:bit rs j i <;> simp [eq626,he,hf] at h' ⊢
++ · rintro ⟨hd,hs⟩ i hi
++   constructor
++   · rw [edge_bit rs i i (by omega),hd i hi];rfl
++   · intro j hj
++     rw [edge_bit rs i j (by omega),edge_bit rs j i (by omega),hs i j hi (by omega)]
++     cases bit rs j i <;> rfl
++end LoomE4.Colour631Graph
++namespace LoomE4.Colour631Graph
++theorem extract_nat_list (xs:List Value)(h:∀ v∈xs,∃ r:Nat,v=.nat r):
++ ∃ rs:List Nat,xs=rs.map Value.nat := by
++ induction xs with
++ | nil =>exact ⟨[],rfl⟩
++ | cons v vs ih=>
++   obtain ⟨r,hr⟩:=h v (by simp)
++   obtain ⟨rs,hs⟩:=ih (fun x hx=>h x (by simp [hx]))
++   exact ⟨r::rs,by simp [hr,hs]⟩
++theorem rows_extract (xs:List Value)(N:Nat)(hlen:xs.length=N)(h:rowsCode (.tuple xs) N N=1):
++ ∃ rs:List Nat,.tuple xs=graphVal rs ∧ rs.length=N ∧ ∀ r∈rs,r<2^N := by
++ have hh:∀ v∈xs,∃ r:Nat,v=.nat r:=by
++   intro v hv
++   obtain ⟨i,hi,he⟩:=List.mem_iff_getElem.mp hv
++   obtain ⟨r,hr,_⟩:=(rows_good (.tuple xs) N N).mp h i (by omega)
++   simp [rowVal,getEvent,List.getElem?_eq_getElem hi,he] at hr
++   exact ⟨r,hr⟩
++ obtain ⟨rs,hrs⟩:=extract_nat_list xs hh
++ have he:rs.length=N:=by simpa [hrs] using hlen
++ have hx:.tuple xs=graphVal rs:=by simp [graphVal,hrs]
++ exact ⟨rs,hx,he,(rows_typed rs N he).1 (by rwa [←hx])⟩
++end LoomE4.Colour631Graph
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourLoops.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourLoops.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..21305f0a47ccdbaaabaa289a2dfbae5c3f0d46ac
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourLoops.lean
+@@ -0,0 +1,108 @@
++import Shelf4.Colours.Price.ActualLeaves
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631
++open PackedColour
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++def getV (x : Value) (i : Nat) : Value := (getEvent x (.nat i)).2
++def ed (G : Value) (I J : Nat) : Value :=
++ (primEvent .band (primEvent .shr (getV G I) (.nat J)).2 (.nat 1)).2
++def coloursCode (C : Value) (K : Nat) : Nat → Nat
++ | 0=>1
++ | i+1=>match getV C i with
++       | .nat c => if c<K then coloursCode C K i else 4
++       | _ => 2
++def membersCode (Q : Value) (N : Nat) : Nat → Nat
++ | 0=>1
++ | i+1=>match getV Q i with
++       | .nat c => if c<N then membersCode Q N i else 5
++       | _ => 2
++def edgesCode (G C : Value) (I : Nat) : Nat → Nat
++ | 0=>1
++ | j+1=>if eq626 (ed G I j) (.nat 0) || !(eq626 (getV C I) (getV C j)) then edgesCode G C I j else 4
++def colourGraphCode (G C : Value) : Nat → Nat
++ | 0=>1
++ | i+1=>let r:=edgesCode G C i i; if r=1 then colourGraphCode G C i else r
++def rawEd (G a b : Value) : Value :=
++ (primEvent .band (primEvent .shr (getEvent G a).2 b).2 (.nat 1)).2
++def pairsCode (G Q : Value) (I : Nat) : Nat → Nat
++ | 0=>1
++ | j+1=>if lt626 (getV Q j) (getV Q I) && eq626 (rawEd G (getV Q j) (getV Q I)) (.nat 1)
++       then pairsCode G Q I j else 5
++def cliqueGraphCode (G Q : Value) : Nat → Nat
++ | 0=>1
++ | i+1=>let r:=pairsCode G Q i i; if r=1 then cliqueGraphCode G Q i else r
++theorem eq_nat (x y:Nat):eq626 (.nat x) (.nat y)=decide (x=y) := by
++ by_cases h:x=y <;> simp [eq626,h]
++theorem lt_nat (x y:Nat):lt626 (.nat x) (.nat y)=decide (x<y) := rfl
++theorem cmp_succ (x:Nat):(primEvent .compare (.nat (x+1)) (.nat 0)).2=.case order 2 .empty := by
++ simp [primEvent,orderOf,order,show ¬x+1<0 by omega,show x+1≠0 by omega]
++theorem sub_succ (x:Nat):(primEvent .sub (.nat (x+1)) (.nat 1)).2=.nat x := rfl
++theorem cmp_flag (b:Bool):(primEvent .compare (flag626 b) (.nat 1)).2=.case order (if b then 1 else 0) .empty := by cases b<;>rfl
++theorem raw_edge (G a b:Value):program.value 2 [G,a,b]=some (rawEd G a b) := by
++ rw [val_edge,body_edge];rfl
++theorem colours_value (C:Value)(K I:Nat) :
++ program.value 6 [C,.nat K,.nat I]=some (.nat (coloursCode C K I)) := by
++ induction I with
++ | zero => rw [val_colours,body_colours];rfl
++ | succ i ih =>
++   rw [val_colours,body_colours]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,packed_eq,packed_lt,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   change _ = some (Value.nat (coloursCode C K (i+1)))
++   simp only [coloursCode]
++   cases he:getV C i <;> simp [getV] at he
++   all_goals simp [he,eq626,lt626,flag626,primEvent,orderOf,order,ev,evs,evArms,evElse,ih]
++   split <;> rfl
++theorem members_value (Q:Value)(N I:Nat) :
++ program.value 9 [Q,.nat N,.nat I]=some (.nat (membersCode Q N I)) := by
++ induction I with
++ | zero => rw [val_cliqueMembers,body_cliqueMembers];rfl
++ | succ i ih =>
++   rw [val_cliqueMembers,body_cliqueMembers]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,packed_eq,packed_lt,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp only [membersCode]
++   cases he:getV Q i <;> simp [getV] at he
++   all_goals simp [he,eq626,lt626,flag626,primEvent,orderOf,order,ev,evs,evArms,evElse,ih]
++   split <;> rfl
++theorem eq_flag_zero (b:Bool):eq626 (flag626 b) (.nat 0)= !b := by cases b<;>rfl
++theorem edges_value (G C:Value)(I J:Nat) :
++ program.value 7 [G,C,.nat I,.nat J]=some (.nat (edgesCode G C I J)) := by
++ induction J with
++ | zero => rw [val_edges,body_edges];rfl
++ | succ j ih =>
++   rw [val_edges,body_edges]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,packed_edge,packed_eq,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp only [edgesCode,getV,ed] at *
++   by_cases ha:eq626 (ed G I j) (.nat 0)=true <;> by_cases hb:eq626 (getV C I) (getV C j)=true <;>
++     simp [ed,getV] at ha hb <;> simp [eq_flag_zero,ha,hb,ih]
++theorem colourGraph_value (G C:Value)(I:Nat) :
++ program.value 8 [G,C,.nat I]=some (.nat (colourGraphCode G C I)) := by
++ induction I with
++ | zero => rw [val_colourGraph,body_colourGraph];rfl
++ | succ i ih =>
++   rw [val_colourGraph,body_colourGraph]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,edges_value,packed_eq,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp [colourGraphCode,eq626,flag626,primEvent,orderOf,order,ev,evs,evArms,evElse,ih]
++   split <;> rfl
++theorem pairs_value (G Q:Value)(I J:Nat) :
++ program.value 10 [G,Q,.nat I,.nat J]=some (.nat (pairsCode G Q I J)) := by
++ induction J with
++ | zero => rw [val_cliquePairs,body_cliquePairs];rfl
++ | succ j ih =>
++   rw [val_cliquePairs,body_cliquePairs]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,raw_edge,packed_eq,packed_lt,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp only [pairsCode,getV]
++   by_cases ha:lt626 (getV Q j) (getV Q I)=true <;> by_cases hb:eq626 (rawEd G (getV Q j) (getV Q I)) (.nat 1)=true <;>
++     simp [getV] at ha hb <;> simp [ha,hb,ih]
++theorem cliqueGraph_value (G Q:Value)(I:Nat) :
++ program.value 11 [G,Q,.nat I]=some (.nat (cliqueGraphCode G Q I)) := by
++ induction I with
++ | zero => rw [val_cliqueGraph,body_cliqueGraph];rfl
++ | succ i ih =>
++   rw [val_cliqueGraph,body_cliqueGraph]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,pairs_value,packed_eq,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp [cliqueGraphCode,eq626,flag626,primEvent,orderOf,order,ev,evs,evArms,evElse,ih]
++   split <;> rfl
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourMain.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourMain.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ace43f2ed405e0dd075fb731c7190ea91d911b40
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourMain.lean
+@@ -0,0 +1,55 @@
++import Shelf4.Colours.Price.ColourPrefix
++import Shelf4.Colours.Price.ColourGraph
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631
++open PackedColour Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 45000000
++set_option linter.unusedSimpArgs false
++def lenV (v:Value):Value := (lengthEvent v).2
++def tailCode (n k : Nat) (G C Q:Value):Nat :=
++ let a:=rowsCode G n n
++ if a≠1 then a else
++ let b:=graphCode G n
++ if b≠1 then b else
++ let c:=coloursCode C k n
++ if c≠1 then c else
++ let d:=colourGraphCode G C n
++ if d≠1 then d else
++ let e:=membersCode Q n k
++ if e≠1 then e else
++ cliqueGraphCode G Q k
++def mainCode (x:Value):Nat :=
++ if eq626 (lenV x) (.nat 5) then
++  match getV x 0,getV x 1 with
++  | .nat n,.nat k =>
++    let G:=getV x 2; let C:=getV x 3; let Q:=getV x 4
++    if eq626 (lenV G) (.nat n) && eq626 (lenV C) (.nat n) && eq626 (lenV Q) (.nat k) && !(decide (n<k))
++    then tailCode n k G C Q else 2
++  | _,_=>2
++ else 2
++theorem main_value (x:Value):program.value 12 [x]=some (.nat (mainCode x)) := by
++ read631 val_main body_main
++ simp only [guard_order631,flag_equal,flag_kind,ite_true]
++ unfold mainCode
++ simp only [lenV,getV]
++ by_cases hlen:eq626 (lengthEvent x).2 (.nat 5)=true
++ · simp only [hlen,ite_true]
++   cases hn:(getEvent x (.nat 0)).2 <;> cases hk:(getEvent x (.nat 1)).2 <;>
++     simp [eq626,lt626,flag626,hn,hk,eq626_nat,beq_iff_eq,guard_order631,flag_equal,flag_kind]
++   rename_i n k
++   by_cases hG:eq626 (lengthEvent (getEvent x (.nat 2)).2).2 (.nat n)=true <;>
++    by_cases hC:eq626 (lengthEvent (getEvent x (.nat 3)).2).2 (.nat n)=true <;>
++    by_cases hQ:eq626 (lengthEvent (getEvent x (.nat 4)).2).2 (.nat k)=true <;>
++    by_cases hNK:n<k <;>
++    simp [eq626] at hG hC hQ <;>
++    simp [hG,hC,hQ,hNK,Nat.not_lt,tailCode,rows_value,graph_value,colours_value,colourGraph_value,members_value,cliqueGraph_value,eq626,lt626,flag626,guard_order631,flag_equal,flag_kind]
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | omega | rfl | (split <;> try simp_all)
++ · simp [hlen]
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourMath.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourMath.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5d02ec8d5c00a06aa7baf786cb0dd27ccefc3fa5
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourMath.lean
+@@ -0,0 +1,79 @@
++import Init
++set_option linter.all false
++set_option linter.deprecated false
++namespace Colour626
++def Proper (n k : Nat) (edge : Nat → Nat → Bool) (c : Nat → Nat) : Prop :=
++  (∀ i, i<n → c i<k) ∧
++  (∀ i j, i<n → j<n → edge i j=true → c i≠c j)
++def Clique (n k : Nat) (edge : Nat → Nat → Bool) (q : List Nat) : Prop :=
++  q.length=k ∧ (∀ i ∈ q, i<n) ∧ q.Pairwise (fun i j => i<j ∧ edge i j=true)
++def Cert (n k : Nat) (edge : Nat → Nat → Bool) (c : Nat → Nat) (q : List Nat) : Prop :=
++  Proper n k edge c ∧ Clique n k edge q
++theorem lower {n k l : Nat} {edge : Nat → Nat → Bool} {q : List Nat}
++    (hq : Clique n k edge q) {f : Nat → Nat} (hf : Proper n l edge f) : k≤l := by
++  have aux : ∀ xs : List Nat, (∀ i ∈ xs, i<n) →
++      xs.Pairwise (fun i j => i<j ∧ edge i j=true) → (xs.map f).Nodup := by
++    intro xs
++    induction xs with
++    | nil => simp
++    | cons a xs ih =>
++      intro hmem hpair
++      rw [List.pairwise_cons] at hpair
++      simp only [List.map_cons, List.nodup_cons]
++      constructor
++      · intro ha
++        obtain ⟨b,hb,he⟩ := List.mem_map.mp ha
++        exact hf.2 a b (hmem a (by simp)) (hmem b (by simp [hb]))
++          (hpair.1 b hb).2 he.symm
++      · exact ih (fun i hi => hmem i (by simp [hi])) hpair.2
++  have hp := aux q hq.2.1 hq.2.2
++  have hs : q.map f ⊆ List.range l := by
++    intro x hx
++    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hx
++    exact List.mem_range.mpr (hf.1 i (hq.2.1 i hi))
++  have h := hp.length_le_of_subset hs
++  simpa [hq.1] using h
++
++theorem tight {n k : Nat} {edge : Nat → Nat → Bool} {c : Nat → Nat} {q : List Nat}
++    (h : Cert n k edge c q) :
++    (∃ f, Proper n k edge f) ∧ ∀ l < k, ¬ ∃ f, Proper n l edge f := by
++  refine ⟨⟨c,h.1⟩, ?_⟩
++  intro l hl ⟨f,hf⟩
++  have hh := lower h.2 hf
++  omega
++end Colour626
++
++namespace Colour626
++def ColourCheck (n k : Nat) (edge : Nat → Nat → Bool) (c : Nat → Nat) : Bool :=
++ (List.range n).all (fun i => c i < k) &&
++ (List.range n).all (fun i => (List.range n).all (fun j => !edge i j || decide (c i ≠ c j)))
++def pairCheck (edge : Nat → Nat → Bool) : List Nat → Bool
++ | [] => true
++ | a::as => as.all (fun b => decide (a<b) && edge a b) && pairCheck edge as
++theorem pair_iff (edge : Nat → Nat → Bool) (q : List Nat) :
++ pairCheck edge q=true ↔ q.Pairwise (fun i j => i<j ∧ edge i j=true) := by
++ induction q with
++ | nil => simp [pairCheck]
++ | cons a as ih => simp [pairCheck,List.all_eq_true,ih,List.pairwise_cons]
++def CliqueCheck (n k : Nat) (edge : Nat → Nat → Bool) (q : List Nat) : Bool :=
++ decide (q.length=k) &&
++ q.all (fun i => i<n) &&
++ pairCheck edge q
++theorem colour_iff (n k : Nat) (edge : Nat → Nat → Bool) (c : Nat → Nat) :
++ ColourCheck n k edge c = true ↔ Proper n k edge c := by
++ simp [ColourCheck,Proper,List.all_eq_true]
++ intro h
++ constructor
++ · intro h i j hi hj he; rcases h i hi j hj with hbad|hne
++   · simp [he] at hbad
++   · exact hne
++ · intro h i hi j hj; cases he : edge i j
++   · exact Or.inl rfl
++   · exact Or.inr (h i j hi hj he)
++theorem clique_iff (n k : Nat) (edge : Nat → Nat → Bool) (q : List Nat) :
++ CliqueCheck n k edge q=true ↔ Clique n k edge q := by
++ simp [CliqueCheck,Clique,List.all_eq_true,pair_iff,and_assoc]
++theorem checker_iff (n k : Nat) (edge : Nat → Nat → Bool) (c : Nat → Nat) (q : List Nat) :
++ (ColourCheck n k edge c && CliqueCheck n k edge q)=true ↔ Cert n k edge c q := by
++ simp [colour_iff,clique_iff,Cert]
++end Colour626
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourPrefix.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourPrefix.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..739aa264a82638e1fbc43c145355471d3a3e33bc
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourPrefix.lean
+@@ -0,0 +1,70 @@
++import Shelf4.Colours.Price.ColourLoops
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++theorem prefix_succ {P:Nat→Prop} (i:Nat) : (∀ j,j<i+1→P j) ↔ P i ∧ ∀ j,j<i→P j := by
++ constructor
++ · intro h; exact ⟨h i (by omega),fun j hj=>h j (by omega)⟩
++ · rintro ⟨ht,hp⟩ j hj
++   by_cases he:j=i
++   · simpa [he] using ht
++   · exact hp j (by omega)
++theorem colours_success (C:Value)(K I:Nat):
++ coloursCode C K I=1 ↔ ∀ i,i<I→∃ c,getV C i=.nat c ∧ c<K := by
++ induction I with
++ | zero=>simp [coloursCode]
++ | succ i ih=>
++   rw [prefix_succ]
++   simp only [coloursCode]
++   cases h:getV C i <;> simp [h,ih]
++   rename_i c
++   by_cases hc:c<K <;> simp [hc,ih]
++theorem members_success (Q:Value)(N I:Nat):
++ membersCode Q N I=1 ↔ ∀ i,i<I→∃ c,getV Q i=.nat c ∧ c<N := by
++ induction I with
++ | zero=>simp [membersCode]
++ | succ i ih=>
++   rw [prefix_succ]
++   simp only [membersCode]
++   cases h:getV Q i <;> simp [h,ih]
++   rename_i c
++   by_cases hc:c<N <;> simp [hc,ih]
++theorem edges_success (G C:Value)(I J:Nat):
++ edgesCode G C I J=1 ↔ ∀ j,j<J→ (eq626 (ed G I j) (.nat 0)=true ∨ eq626 (getV C I) (getV C j)=false) := by
++ induction J with
++ | zero=>simp [edgesCode]
++ | succ j ih=>
++   rw [prefix_succ]
++   simp only [edgesCode]
++   by_cases ha:eq626 (ed G I j) (.nat 0)=true <;> by_cases hb:eq626 (getV C I) (getV C j)=true <;> simp [ha,hb,ih]
++theorem colourGraph_success (G C:Value)(I:Nat):
++ colourGraphCode G C I=1 ↔ ∀ i,i<I→ ∀ j,j<i→ (eq626 (ed G i j) (.nat 0)=true ∨ eq626 (getV C i) (getV C j)=false) := by
++ induction I with
++ | zero=>simp [colourGraphCode]
++ | succ i ih=>
++   rw [prefix_succ]
++   simp only [colourGraphCode]
++   by_cases h:edgesCode G C i i=1
++   · simp [h,ih,← edges_success]
++   · simp [h,← edges_success]
++theorem pairs_success (G Q:Value)(I J:Nat):
++ pairsCode G Q I J=1 ↔ ∀ j,j<J→lt626 (getV Q j) (getV Q I)=true ∧ eq626 (rawEd G (getV Q j) (getV Q I)) (.nat 1)=true := by
++ induction J with
++ | zero=>simp [pairsCode]
++ | succ j ih=>
++   rw [prefix_succ]
++   simp only [pairsCode]
++   by_cases ha:lt626 (getV Q j) (getV Q I)=true <;> by_cases hb:eq626 (rawEd G (getV Q j) (getV Q I)) (.nat 1)=true <;> simp [ha,hb,ih]
++theorem cliqueGraph_success (G Q:Value)(I:Nat):
++ cliqueGraphCode G Q I=1 ↔ ∀ i,i<I→∀ j,j<i→lt626 (getV Q j) (getV Q i)=true ∧ eq626 (rawEd G (getV Q j) (getV Q i)) (.nat 1)=true := by
++ induction I with
++ | zero=>simp [cliqueGraphCode]
++ | succ i ih=>
++   rw [prefix_succ]
++   simp only [cliqueGraphCode]
++   by_cases h:pairsCode G Q i i=1
++   · simp [h,ih,← pairs_success]
++   · simp [h,← pairs_success]
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourTheorem.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourTheorem.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5718365381c1a16872ff2737f602e25ac551e2ae
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourTheorem.lean
+@@ -0,0 +1,80 @@
++import Shelf4.Colours.Price.ColourErrors
++import Shelf4.Colours.Price.ColourTyped
++import Shelf4.Colours.Price.ColourMath
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631
++open PackedColour Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++def enc (n k:Nat)(rs cs qs:List Nat):Value :=
++ .tuple [.nat n,.nat k,graphVal rs,graphVal cs,graphVal qs]
++def Evidence (n k:Nat)(rs cs qs:List Nat):Prop :=
++ rs.length=n ∧ cs.length=n ∧ qs.length=k ∧ k≤n ∧
++ (∀ r∈rs,r<2^n) ∧ (∀ i<n,bit rs i i=false) ∧
++ (∀ i j,i<n→j<n→bit rs i j=bit rs j i) ∧
++ (∀ c∈cs,c<k) ∧
++ (∀ i j,i<n→j<n→bit rs i j=true→cs.getD i 0≠cs.getD j 0) ∧
++ (∀ q∈qs,q<n) ∧ qs.Pairwise (fun i j=>i<j ∧ bit rs i j=true)
++def Good (x:Value):Prop := ∃ n k rs cs qs,x=enc n k rs cs qs ∧ Evidence n k rs cs qs
++theorem members_extract (xs:List Value)(N I:Nat)(hlen:xs.length=I)(h:membersCode (.tuple xs) N I=1):
++ ∃ rs:List Nat,.tuple xs=graphVal rs ∧ rs.length=I := by
++ have hh:∀ v∈xs,∃ r:Nat,v=.nat r:=by
++   intro v hv
++   obtain ⟨i,hi,he⟩:=List.mem_iff_getElem.mp hv
++   obtain ⟨r,hr,_⟩:=(members_success (.tuple xs) N I).mp h i (by omega)
++   simp [getV,getEvent,List.getElem?_eq_getElem hi,he] at hr
++   exact ⟨r,hr⟩
++ obtain ⟨rs,hrs⟩:=extract_nat_list xs hh
++ have he:rs.length=I:=by simpa [hrs] using hlen
++ exact ⟨rs,by simp [graphVal,hrs],he⟩
++theorem colours_extract (xs:List Value)(K I:Nat)(hlen:xs.length=I)(h:coloursCode (.tuple xs) K I=1):
++ ∃ rs:List Nat,.tuple xs=graphVal rs ∧ rs.length=I := by
++ have hh:∀ v∈xs,∃ r:Nat,v=.nat r:=by
++   intro v hv
++   obtain ⟨i,hi,he⟩:=List.mem_iff_getElem.mp hv
++   obtain ⟨r,hr,_⟩:=(colours_success (.tuple xs) K I).mp h i (by omega)
++   simp [getV,getEvent,List.getElem?_eq_getElem hi,he] at hr
++   exact ⟨r,hr⟩
++ obtain ⟨rs,hrs⟩:=extract_nat_list xs hh
++ have he:rs.length=I:=by simpa [hrs] using hlen
++ exact ⟨rs,by simp [graphVal,hrs],he⟩
++theorem rawGood_iff_good (x:Value):RawGood x ↔ Good x := by
++ constructor
++ · rintro ⟨n,k,gs,cs,qs,rfl,hgs,hcs,hqs,hkn,ht⟩
++   obtain ⟨hr,hg,hc,hcg,hm,hqg⟩:=(tail_yes n k (.tuple gs) (.tuple cs) (.tuple qs)).1 ht
++   obtain ⟨rs,hG,hlenr,hrange⟩:=rows_extract gs n hgs hr
++   obtain ⟨cv,hC,hlenc⟩:=colours_extract cs k n hcs hc
++   obtain ⟨qv,hQ,hlenq⟩:=members_extract qs n k hqs hm
++   rw [hG] at hg
++   rw [hC] at hc
++   rw [hG,hC] at hcg
++   rw [hQ] at hm
++   rw [hG,hQ] at hqg
++   obtain ⟨hd,hs⟩:=(graph_typed rs n hlenr).1 hg
++   have hcr:∀ c∈cv,c<k:=(colours_typed cv k n hlenc).1 hc
++   have hmr:∀ q∈qv,q<n:=(members_typed qv n k hlenq).1 hm
++   have hproper:=(colourGraph_typed rs cv n hlenr hlenc hd hs).1 hcg
++   have hclique:=(cliqueGraph_typed rs qv n k hlenr hlenq hmr).1 hqg
++   exact ⟨n,k,rs,cv,qv,by simp [enc,hG,hC,hQ],hlenr,hlenc,hlenq,hkn,hrange,hd,hs,hcr,hproper,hmr,hclique⟩
++ · rintro ⟨n,k,rs,cs,qs,rfl,hr,hc,hq,hkn,hrange,hd,hs,hcr,hproper,hmr,hclique⟩
++   refine ⟨n,k,rs.map Value.nat,cs.map Value.nat,qs.map Value.nat,rfl,by simp [hr],by simp [hc],by simp [hq],hkn,?_⟩
++   change tailCode n k (graphVal rs) (graphVal cs) (graphVal qs)=1
++   exact (tail_yes n k _ _ _).2 ⟨(rows_typed rs n hr).2 hrange,(graph_typed rs n hr).2 ⟨hd,hs⟩,
++   (colours_typed cs k n hc).2 hcr,(colourGraph_typed rs cs n hr hc hd hs).2 hproper,
++   (members_typed qs n k hq).2 hmr,(cliqueGraph_typed rs qs n k hr hq hmr).2 hclique⟩
++theorem actual_yes (x:Value):
++ (∃ σ p o,Runs program σ x p o ∧ o.result=.returned (.nat 1)) ↔ Good x :=
++ (yes_iff_actual x).trans (rawGood_iff_good x)
++theorem evidence_tight {n k:Nat}{rs cs qs:List Nat}(he:Evidence n k rs cs qs):
++ (∃ f,_root_.Colour626.Proper n k (bit rs) f) ∧
++ ∀ l<k, ¬∃ f,_root_.Colour626.Proper n l (bit rs) f := by
++ obtain ⟨hr,hc,hq,hkn,hrange,hd,hs,hcr,hproper,hmr,hclique⟩:=he
++ have hp : _root_.Colour626.Proper n k (bit rs) (fun i=>cs.getD i 0) := by
++   refine ⟨?_,hproper⟩
++   intro i hi
++   apply hcr
++   exact (mem_iff_getD cs (cs.getD i 0)).2 ⟨i,by omega,rfl⟩
++ exact _root_.Colour626.tight ⟨hp,hq,hmr,hclique⟩
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourTyped.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourTyped.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8ebd77a816a42ff49692613a6bdb0c7edd23f51
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourTyped.lean
+@@ -0,0 +1,85 @@
++import Shelf4.Colours.Price.ColourPrefix
++import Shelf4.Colours.Price.ColourGraphFacts
++import Shelf4.Colours.Price.ColourMath
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631
++open Colour631Graph (graphVal bit row_get edge_bit)
++set_option maxHeartbeats 30000000
++set_option linter.unusedSimpArgs false
++theorem get_nat (xs:List Nat)(i:Nat)(hi:i<xs.length):getV (graphVal xs) i=.nat (xs.getD i 0) := row_get xs i hi
++theorem ed_nat (rs:List Nat)(i j:Nat)(hi:i<rs.length):ed (graphVal rs) i j=.nat (if bit rs i j then 1 else 0) := edge_bit rs i j hi
++theorem rawEd_nat (rs:List Nat)(i j:Nat)(hi:i<rs.length):rawEd (graphVal rs) (.nat i) (.nat j)=.nat (if bit rs i j then 1 else 0) := edge_bit rs i j hi
++theorem mem_iff_getD (xs:List Nat)(x:Nat):x∈xs ↔ ∃ i<xs.length,xs.getD i 0=x := by
++ rw [List.mem_iff_getElem]
++ constructor
++ · rintro ⟨i,hi,he⟩
++   exact ⟨i,hi,by simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]⟩
++ · rintro ⟨i,hi,he⟩
++   exact ⟨i,hi,by simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi] using he⟩
++theorem colours_typed (cs:List Nat)(k n:Nat)(hc:cs.length=n):
++ coloursCode (graphVal cs) k n=1 ↔ ∀ c∈cs,c<k := by
++ rw [colours_success]
++ constructor
++ · intro hh c hm
++   obtain ⟨i,hi,he⟩:=(mem_iff_getD cs c).1 hm
++   obtain ⟨r,hr,hrk⟩:=hh i (by omega)
++   rw [get_nat cs i hi,he] at hr
++   cases hr;exact hrk
++ · intro hh i hi
++   have hi':i<cs.length:=by omega
++   exact ⟨cs.getD i 0,get_nat cs i hi',hh _ ((mem_iff_getD cs _).2 ⟨i,hi',rfl⟩)⟩
++theorem members_typed (qs:List Nat)(n k:Nat)(hq:qs.length=k):
++ membersCode (graphVal qs) n k=1 ↔ ∀ q∈qs,q<n := by
++ rw [members_success]
++ constructor
++ · intro hh q hm
++   obtain ⟨i,hi,he⟩:=(mem_iff_getD qs q).1 hm
++   obtain ⟨r,hr,hrn⟩:=hh i (by omega)
++   rw [get_nat qs i hi,he] at hr
++   cases hr;exact hrn
++ · intro hh i hi
++   have hi':i<qs.length:=by omega
++   exact ⟨qs.getD i 0,get_nat qs i hi',hh _ ((mem_iff_getD qs _).2 ⟨i,hi',rfl⟩)⟩
++theorem colourGraph_typed (rs cs:List Nat)(n:Nat)(hr:rs.length=n)(hc:cs.length=n)
++ (hd:∀ i<n,bit rs i i=false)(hs:∀ i j,i<n→j<n→bit rs i j=bit rs j i):
++ colourGraphCode (graphVal rs) (graphVal cs) n=1 ↔
++ ∀ i j,i<n→j<n→bit rs i j=true→cs.getD i 0≠cs.getD j 0 := by
++ rw [colourGraph_success]
++ have aux : ∀ i j, i<n→j<n→ (
++   (eq626 (ed (graphVal rs) i j) (.nat 0)=true ∨ eq626 (getV (graphVal cs) i) (getV (graphVal cs) j)=false) ↔
++    (bit rs i j=true→cs.getD i 0≠cs.getD j 0)) := by
++   intro i j hi hj
++   rw [ed_nat rs i j (by omega),get_nat cs i (by omega),get_nat cs j (by omega)]
++   cases he:bit rs i j <;> simp [he,eq_nat]
++ constructor
++ · intro hh i j hi hj he
++   by_cases h:i=j
++   · subst j;have :=hd i hi;rw [he] at this;contradiction
++   · by_cases hlt:j<i
++     · exact (aux i j hi hj).1 (hh i hi j hlt) he
++     · have hji:bit rs j i=true:=by rw [hs j i hj hi,he]
++       exact Ne.symm ((aux j i hj hi).1 (hh j hj i (by omega)) hji)
++ · intro hh i hi j hj
++   exact (aux i j hi (by omega)).2 (hh i j hi (by omega))
++theorem cliqueGraph_typed (rs qs:List Nat)(n k:Nat)(hr:rs.length=n)(hq:qs.length=k)(hm:∀ q∈qs,q<n):
++ cliqueGraphCode (graphVal rs) (graphVal qs) k=1 ↔ qs.Pairwise (fun i j=>i<j∧bit rs i j=true) := by
++ rw [cliqueGraph_success,List.pairwise_iff_getElem]
++ have aux : ∀ i j,i<qs.length→j<qs.length→ (
++   (lt626 (getV (graphVal qs) j) (getV (graphVal qs) i)=true ∧
++    eq626 (rawEd (graphVal rs) (getV (graphVal qs) j) (getV (graphVal qs) i)) (.nat 1)=true) ↔
++   (qs.getD j 0 < qs.getD i 0 ∧ bit rs (qs.getD j 0) (qs.getD i 0)=true)) := by
++   intro i j hi hj
++   have hrow:qs.getD j 0<rs.length:=by rw [hr];exact hm _ ((mem_iff_getD qs _).2 ⟨j,hj,rfl⟩)
++   rw [get_nat qs i hi,get_nat qs j hj,rawEd_nat rs _ _ hrow]
++   cases he:bit rs (qs.getD j 0) (qs.getD i 0) <;> simp [he,eq_nat,lt_nat]
++ constructor
++ · intro hh j i hj hi hji
++   have h:=(aux i j hi hj).1 (hh i (by omega) j hji)
++   simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi,List.getElem?_eq_getElem hj] using h
++ · intro hh i hi j hj
++   have hi':i<qs.length:=by omega
++   have hj':j<qs.length:=by omega
++   apply (aux i j hi' hj').2
++   simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi',List.getElem?_eq_getElem hj'] using hh j i hj' hi' hj
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourWhole.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourWhole.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..baa669fe1fdf25736a1aa51196de3270292b4c17
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColourWhole.lean
+@@ -0,0 +1,90 @@
++import Shelf4.Colours.Price.ColourMain
++import Shelf4.Colours.Price.ColourGraphFacts
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Colour631
++open PackedColour Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++theorem len_true (x:Value)(n:Nat):
++ eq626 (lenV x) (.nat n)=true ↔ ∃ xs, x=.tuple xs ∧ xs.length=n := by
++ cases x <;> simp [eq626,lenV,lengthEvent,Value.none,option]
++theorem five_shape (xs:List Value)(h:xs.length=5):∃ a b c d e,xs=[a,b,c,d,e] := by
++ cases xs with
++ | nil => simp at h
++ | cons a xs =>
++   cases xs with
++   | nil => simp at h
++   | cons b xs =>
++     cases xs with
++     | nil => simp at h
++     | cons c xs =>
++       cases xs with
++       | nil => simp at h
++       | cons d xs =>
++         cases xs with
++         | nil => simp at h
++         | cons e xs =>
++           cases xs with
++           | nil => exact ⟨a,b,c,d,e,rfl⟩
++           | cons f xs => simp at h
++theorem tail_yes (n k : Nat)(G C Q:Value):
++ tailCode n k G C Q=1 ↔ rowsCode G n n=1 ∧ graphCode G n=1 ∧ coloursCode C k n=1 ∧
++ colourGraphCode G C n=1 ∧ membersCode Q n k=1 ∧ cliqueGraphCode G Q k=1 := by
++ unfold tailCode
++ by_cases a:rowsCode G n n=1 <;> simp [a]
++ by_cases b:graphCode G n=1 <;> simp [b]
++ by_cases c:coloursCode C k n=1 <;> simp [c]
++ by_cases d:colourGraphCode G C n=1 <;> simp [d]
++ by_cases e:membersCode Q n k=1 <;> simp [e]
++def RawGood (x:Value):Prop :=
++ ∃ n k : Nat, ∃ gs cs qs : List Value,x=.tuple [.nat n,.nat k,.tuple gs,.tuple cs,.tuple qs] ∧
++ gs.length=n ∧ cs.length=n ∧ qs.length=k ∧ k≤n ∧
++ tailCode n k (.tuple gs) (.tuple cs) (.tuple qs)=1
++theorem main_yes_raw (x:Value):mainCode x=1 ↔ RawGood x := by
++ constructor
++ · intro h
++   unfold mainCode at h
++   split at h
++   · rename_i hlen
++     obtain ⟨xs,hx,hl⟩:=(len_true x 5).1 hlen
++     obtain ⟨a,b,c,d,e,hl⟩:=five_shape xs hl
++     subst x;subst xs
++     simp [getV,getEvent] at h
++     cases a <;> cases b <;> simp at h
++     rename_i n k
++     split at h
++     · rename_i hsh
++       try simp only [Bool.and_eq_true,Bool.not_eq_true',decide_eq_false_iff_not] at hsh
++       obtain ⟨⟨⟨hg,hc⟩,hq⟩,hnk⟩:=hsh
++       obtain ⟨gs,rfl,hlenG⟩:=(len_true c n).1 hg
++       obtain ⟨cs,rfl,hlenC⟩:=(len_true d n).1 hc
++       obtain ⟨qs,rfl,hlenQ⟩:=(len_true e k).1 hq
++       exact ⟨n,k,gs,cs,qs,rfl,hlenG,hlenC,hlenQ,by omega,h⟩
++     · contradiction
++   · simp at h
++ · rintro ⟨n,k,gs,cs,qs,rfl,hg,hc,hq,hk,ht⟩
++   simp [mainCode,lenV,getV,lengthEvent,getEvent,eq626,hg,hc,hq,Nat.not_lt.mpr hk,ht]
++theorem returning_exact (x:Value) : (∃ σ p o, Runs program σ x p o ∧ o.result=.returned (.nat (mainCode x))) := by
++ apply value_iff_run.mp
++ exact main_value x
++theorem every_return (x:Value) {σ p o v} (h:Runs program σ x p o)(hr:o.result=.returned v) :
++ v=.nat (mainCode x) := by
++ have hv:=value_of_run h hr
++ change program.value 12 [x]=some v at hv
++ rw [main_value] at hv
++ exact Option.some.inj hv.symm
++theorem adequate_exists (x:Value):∃ p, Returns program x (.nat (mainCode x)) p := by
++ apply returns_of_value
++ exact main_value x
++theorem yes_iff_actual (x:Value):
++ (∃ σ p o, Runs program σ x p o ∧ o.result=.returned (.nat 1)) ↔ RawGood x := by
++ rw [←main_yes_raw]
++ constructor
++ · rintro ⟨σ,p,o,h,hr⟩
++   have hv:=every_return x h hr
++   simpa using hv.symm
++ · intro h
++   simpa [h] using returning_exact x
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/ColoursMember.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColoursMember.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..2fc67a0959816e29b14734c4890961105a76c291
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/ColoursMember.lean
+@@ -0,0 +1,100 @@
++import Shelf4.Colours.Price.Rows
++import Shelf4.Colours.Price.Sym
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++theorem colours_zero (n K:Nat)(c:Value):Bound program (.transfer 6 [c,.nat K,.nat 0]) (.nat 1) (coloursBill n 0) := by
++ have he:∃ a,rawEval n (oracle n) [c,.nat K,.nat 0] body_colours=some a ∧ a.v=.nat 1 ∧ a.p≤coloursBill n 0 ∧ Checks program a.asks := by
++   simp [body_colours,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,coloursBill,base,unit,U,X,sc,Checks,Ask.ok,quotePrice_ext,Pair.le_def,Quote.price,nKTariffs]
++   have h:=zeroCmp n
++   simp [X,nKTariffs,Pair.le_def,Quote.price] at h
++   simp [h,localQuote,literalQuote,Quote.known] <;> omega
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++theorem colours_bound (n K:Nat)(cs:List Nat)(hL:cs.length≤n)(hK:K≤n)(hC:∀c∈cs,c<K)(I:Nat)(hi:I≤cs.length):
++ Bound program (.transfer 6 [graphVal cs,.nat K,.nat I]) (.nat 1) (coloursBill n I) := by
++ induction I with
++ | zero=>exact colours_zero n K _
++ | succ i ih=>
++   have hi':i<cs.length:=by omega
++   have hr:=hC (cs.getD i 0) ((mem_iff_getD cs _).2 ⟨i,hi',rfl⟩)
++   have hg:(getEvent (graphVal cs) (.nat i)).2=.nat (cs.getD i 0):=row_get cs i hi'
++   have hq:coloursCode (graphVal cs) K i=1:=by
++     apply (colours_success _ _ _).2
++     intro j hj
++     have hj':j<cs.length:=by omega
++     exact ⟨cs.getD j 0,row_get cs j hj',hC _ ((mem_iff_getD cs _).2 ⟨j,hj',rfl⟩)⟩
++   have hr':cs[i]?.getD 0<K:=by simpa [List.getD_eq_getElem?_getD] using hr
++   have hne:cs[i]?.getD 0≠K:=by omega
++   have hw:bits (cs[i]?.getD 0)≤bits (max 5 n):=small_bits n _ (by omega)
++   have hget:(getEvent (graphVal cs) (.nat i)).1.price ≤ nKTariffs n .get := by
++     have hidx:i<(cs.map Value.nat).length:=by simpa using hi'
++     have hb:=get_inside_bound (xs:=cs.map Value.nat) (i:=i) (l:=bits (max 5 n)) (small_bits n i (by omega)) hidx
++     exact ⟨hb.1,by simp [graphVal,Quote.price,nKTariffs,hb.2]⟩
++   have he:∃ a,rawEval n (oracle n) [graphVal cs,.nat K,.nat (i+1)] body_colours=some a ∧ a.v=.nat 1 ∧ a.p≤coloursBill n (i+1) ∧ Checks program a.asks := by
++     simp [body_colours,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,hg,hq,eqOut,ltOut,flag626,hr',hne]
++     constructor
++     · simp [coloursBill,colourSeg,base,unit,U,G,X,S,sc,Pair.le_def,Nat.succ_mul];omega
++     · simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++       repeat' first
++         | exact ih (by omega)
++         | exact eqOut_ok (.case order 1 .empty)
++         | exact ltOut_ok (.case order 0 .empty)
++         | exact ple_refl _
++         | exact True.intro
++         | (apply cmp_bound <;> first | exact hw | (apply small_bits;omega))
++         | (apply sub_bound <;> apply small_bits <;> omega)
++         | exact hget
++         | apply And.intro
++   obtain ⟨a,ha,hv,hp,hc⟩:=he
++   have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++theorem members_zero (n K:Nat)(c:Value):Bound program (.transfer 9 [c,.nat K,.nat 0]) (.nat 1) (coloursBill n 0) := by
++ have he:∃ a,rawEval n (oracle n) [c,.nat K,.nat 0] body_cliqueMembers=some a ∧ a.v=.nat 1 ∧ a.p≤coloursBill n 0 ∧ Checks program a.asks := by
++   simp [body_cliqueMembers,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,coloursBill,base,unit,U,X,sc,Checks,Ask.ok,quotePrice_ext,Pair.le_def,Quote.price,nKTariffs]
++   have h:=zeroCmp n
++   simp [X,nKTariffs,Pair.le_def,Quote.price] at h
++   simp [h,localQuote,literalQuote,Quote.known] <;> omega
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++theorem members_bound (n K:Nat)(cs:List Nat)(hL:cs.length≤n)(hK:K≤n)(hC:∀c∈cs,c<K)(I:Nat)(hi:I≤cs.length):
++ Bound program (.transfer 9 [graphVal cs,.nat K,.nat I]) (.nat 1) (coloursBill n I) := by
++ induction I with
++ | zero=>exact members_zero n K _
++ | succ i ih=>
++   have hi':i<cs.length:=by omega
++   have hr:=hC (cs.getD i 0) ((mem_iff_getD cs _).2 ⟨i,hi',rfl⟩)
++   have hg:(getEvent (graphVal cs) (.nat i)).2=.nat (cs.getD i 0):=row_get cs i hi'
++   have hq:membersCode (graphVal cs) K i=1:=by
++     apply (members_success _ _ _).2
++     intro j hj
++     have hj':j<cs.length:=by omega
++     exact ⟨cs.getD j 0,row_get cs j hj',hC _ ((mem_iff_getD cs _).2 ⟨j,hj',rfl⟩)⟩
++   have hr':cs[i]?.getD 0<K:=by simpa [List.getD_eq_getElem?_getD] using hr
++   have hne:cs[i]?.getD 0≠K:=by omega
++   have hw:bits (cs[i]?.getD 0)≤bits (max 5 n):=small_bits n _ (by omega)
++   have hget:(getEvent (graphVal cs) (.nat i)).1.price ≤ nKTariffs n .get := by
++     have hidx:i<(cs.map Value.nat).length:=by simpa using hi'
++     have hb:=get_inside_bound (xs:=cs.map Value.nat) (i:=i) (l:=bits (max 5 n)) (small_bits n i (by omega)) hidx
++     exact ⟨hb.1,by simp [graphVal,Quote.price,nKTariffs,hb.2]⟩
++   have he:∃ a,rawEval n (oracle n) [graphVal cs,.nat K,.nat (i+1)] body_cliqueMembers=some a ∧ a.v=.nat 1 ∧ a.p≤coloursBill n (i+1) ∧ Checks program a.asks := by
++     simp [body_cliqueMembers,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,hg,hq,eqOut,ltOut,flag626,hr',hne]
++     constructor
++     · simp [coloursBill,colourSeg,base,unit,U,G,X,S,sc,Pair.le_def,Nat.succ_mul];omega
++     · simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++       repeat' first
++         | exact ih (by omega)
++         | exact eqOut_ok (.case order 1 .empty)
++         | exact ltOut_ok (.case order 0 .empty)
++         | exact ple_refl _
++         | exact True.intro
++         | (apply cmp_bound <;> first | exact hw | (apply small_bits;omega))
++         | (apply sub_bound <;> apply small_bits <;> omega)
++         | exact hget
++         | apply And.intro
++   obtain ⟨a,ha,hv,hp,hc⟩:=he
++   have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/Edge.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/Edge.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d891a427b6c83639bfc59d1478ef41526652c89
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/Edge.lean
+@@ -0,0 +1,43 @@
++import Shelf4.Colours.Price.Rows
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++theorem edge_bound (n:Nat)(rs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)(i j:Nat)(hi:i<n)(hj:j<n):
++ Bound program (.transfer 2 [graphVal rs,.nat i,.nat j]) (.nat (if bit rs i j then 1 else 0)) (edgeBill n) := by
++ have hi':i<rs.length:=by omega
++ have hr:=hR (rs.getD i 0) ((mem_iff_getD rs _).2 ⟨i,hi',rfl⟩)
++ have hg:(getEvent (graphVal rs) (.nat i)).2=.nat (rs.getD i 0):=row_get rs i hi'
++ have hb:=edge_bit rs i j hi'
++ unfold edgeVal at hb
++ rw [hg] at hb
++ have he:∃ a,rawEval n (oracle n) [graphVal rs,.nat i,.nat j] body_edge=some a ∧
++    a.v=.nat (if bit rs i j then 1 else 0) ∧ a.p≤edgeBill n ∧ Checks program a.asks := by
++   simp [body_edge,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map,List.getElem?_cons_zero,List.getElem?_cons_succ,
++     fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,hg]
++   have hw:bits (rs[i]?.getD 0)≤max 1 n:=row_width n _ (by simpa [List.getD_eq_getElem?_getD] using hr)
++   have hget:(getEvent (graphVal rs) (.nat i)).1.price ≤ nKTariffs n .get := by
++     have hidx:i<(rs.map Value.nat).length:=by simpa using hi'
++     have hb:=get_inside_bound (xs:=rs.map Value.nat) (i:=i) (l:=bits (max 5 n)) (small_bits n i (by omega)) hidx
++     exact ⟨hb.1,by simp [graphVal,Quote.price,nKTariffs,hb.2]⟩
++   refine ⟨?_,?_,?_⟩
++   · simp [bit,Nat.testBit,List.getD_eq_getElem?_getD]; split <;> omega
++   · simp [edgeBill,unit,U,G,H,D,sc,Pair.le_def]
++     omega
++   · simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++     have hshift:bits (rs[i]?.getD 0 >>> j)≤max 1 n:=Nat.le_trans (bits_mono (by rw [Nat.shiftRight_eq_div_pow]; exact Nat.div_le_self _ _)) hw
++     repeat' first
++       | exact hget
++       | exact ple_refl _
++       | exact True.intro
++       | (apply shr_bound;exact hw;apply small_bits;omega)
++       | (apply and_one_bound;exact hshift)
++       | apply And.intro
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc
++ rw [hv] at h
++ exact bodyBound rfl rfl (h.weaken hp)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/Graph.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/Graph.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d655632e5ed118071ed44b97df7912e9fdf3ac6
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/Graph.lean
+@@ -0,0 +1,58 @@
++import Shelf4.Colours.Price.Sym
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++theorem graph_zero (n:Nat)(g:Value):Bound program (.transfer 5 [g,.nat 0]) (.nat 1) (graphBill n 0) := by
++ have he:∃ a,rawEval n (oracle n) [g,.nat 0] body_graph=some a ∧ a.v=.nat 1 ∧ a.p≤graphBill n 0 ∧ Checks program a.asks := by
++   simp [body_graph,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,graphBill,tri,graphSeg,symSeg,base,unit,U,X,sc,Checks,Ask.ok,quotePrice_ext,Pair.le_def,Quote.price,nKTariffs]
++   have h:=zeroCmp n
++   simp [X,nKTariffs,Pair.le_def,Quote.price] at h
++   simp [h,localQuote,literalQuote,Quote.known] <;> omega
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++theorem graph_bound (n:Nat)(rs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)
++ (hd:∀i<n,bit rs i i=false)(hs:∀ i j,i<n→j<n→bit rs i j=bit rs j i)(I:Nat)(hi:I≤n):
++ Bound program (.transfer 5 [graphVal rs,.nat I]) (.nat 1) (graphBill n I) := by
++ induction I with
++ | zero=>exact graph_zero n _
++ | succ i ih=>
++   have hii:i<n:=by omega
++   have he1:rawEd (graphVal rs) (.nat i) (.nat i)=.nat 0:=by rw [rawEd_nat rs i i (by omega),hd i hii];rfl
++   have hsym:symCode (graphVal rs) i i=1:=by
++     apply (sym_good _ _ _).2
++     intro a ha
++     rw [edge_bit rs i a (by omega),edge_bit rs a i (by omega),hs i a hii (by omega)]
++     cases bit rs a i <;> rfl
++   have hq:graphCode (graphVal rs) i=1:=by
++     apply (graph_good _ _).2
++     intro a ha
++     constructor
++     · rw [edge_bit rs a a (by omega),hd a (by omega)];rfl
++     · intro b hb
++       rw [edge_bit rs a b (by omega),edge_bit rs b a (by omega),hs a b (by omega) (by omega)]
++       cases bit rs b a <;> rfl
++   have he:∃ a,rawEval n (oracle n) [graphVal rs,.nat (i+1)] body_graph=some a ∧ a.v=.nat 1 ∧ a.p≤graphBill n (i+1) ∧ Checks program a.asks := by
++     simp [body_graph,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,he1,hsym,hq,eqOut,flag626]
++     constructor
++     · simp [graphBill,graphSeg,symBill,symSeg,tri,base,edgeBill,unit,U,G,X,S,H,D,sc,Pair.le_def,Nat.succ_mul,Nat.add_mul];omega
++     · simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++       have h1:=edge_bound n rs hL hR i i hii hii
++       have h2:=sym_bound n rs hL hR hs i i hii (by omega)
++       simp [hd i hii] at h1
++       repeat' first
++         | exact ih (by omega)
++         | exact h1
++         | exact h2
++         | exact eqOut_ok (.case order 1 .empty)
++         | exact ple_refl _
++         | exact True.intro
++         | (apply cmp_bound <;> apply small_bits <;> omega)
++         | (apply sub_bound <;> apply small_bits <;> omega)
++         | apply And.intro
++   obtain ⟨a,ha,hv,hp,hc⟩:=he
++   have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/MainBudget.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/MainBudget.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad972b2a847a9aa964dd8daa813408f213e00933
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/MainBudget.lean
+@@ -0,0 +1,84 @@
++import Shelf4.Colours.Price.Rows
++import Shelf4.Colours.Price.ColourTheorem
++import Shelf4.Colours.Price.BudgetAlgebra
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++set_option linter.unusedVariables false
++set_option pp.maxSteps 8000
++-- These callbacks are proved by the six phase obligations, not assumed to execute for free.
++def mainOracle (n:Nat):Oracle
++ | 0,[v]=>some (eqOut v,U)
++ | 1,[v]=>some (ltOut v,U)
++ | 3,[g,.nat N,.nat i]=>some (.nat 1,rowsBill n i)
++ | 5,[g,.nat i]=>some (.nat 1,graphBill n i)
++ | 6,[c,.nat k,.nat i]=>some (.nat 1,coloursBill n i)
++ | 8,[g,c,.nat i]=>some (.nat 1,colourGraphBill n i)
++ | 9,[q,.nat N,.nat i]=>some (.nat 1,coloursBill n i)
++ | 11,[g,q,.nat i]=>some (.nat 1,cliqueGraphBill n i)
++ | _,_=>none
++
++theorem main_bound (n k:Nat)(rs cs qs:List Nat)(h:Evidence n k rs cs qs)
++ (hrow:Bound program (.transfer 3 [graphVal rs,.nat n,.nat n]) (.nat 1) (rowsBill n n))
++ (hgraph:Bound program (.transfer 5 [graphVal rs,.nat n]) (.nat 1) (graphBill n n))
++ (hcs:Bound program (.transfer 6 [graphVal cs,.nat k,.nat n]) (.nat 1) (coloursBill n n))
++ (hcgraph:Bound program (.transfer 8 [graphVal rs,graphVal cs,.nat n]) (.nat 1) (colourGraphBill n n))
++ (hqs:Bound program (.transfer 9 [graphVal qs,.nat n,.nat k]) (.nat 1) (coloursBill n k))
++ (hqgraph:Bound program (.transfer 11 [graphVal rs,graphVal qs,.nat k]) (.nat 1) (cliqueGraphBill n k)):
++ Bound program (.enter (enc n k rs cs qs)) (.nat 1) (nKGrant n k) := by
++ obtain ⟨hr,hc,hq,hkn,rest⟩:=h
++ have hnlt:¬ n<k:=by omega
++ have hlt:ltOut (orderOf n k)=.nat 0:=by
++   simp [ltOut,orderOf,order,Value.empty,hnlt];split <;> decide
++ have hzero : (if n=k then (1:Nat) else 2) ≠ 0 := by split <;> decide
++ have he:∃ a,rawEval n (mainOracle n) [enc n k rs cs qs] body_main=some a ∧
++    a.v=.nat 1 ∧ entryQuote.price+a.p≤wholeBill n k ∧ Checks program a.asks := by
++   simp [body_main,enc,graphVal,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map,
++     fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,mainOracle,
++     getEvent,lengthEvent,primEvent,eqOut,orderOf,order,Value.empty,hr,hc,hq,hnlt,hzero,ltOut]
++   constructor
++   · simp [wholeBill,sc,unit,U,G,L,X,Pair.le_def,entryQuote,Quote.known,Quote.price]
++     omega
++   · have hlocal : localQuote.price ≤ unit := by exact ple_refl unit
++     have hliteral : literalQuote.price ≤ unit := by exact ple_refl unit
++     have hcall : callQuote.price ≤ unit := by exact ple_refl unit
++     have hltB : Bound program (.transfer 1 [orderOf n k]) (.nat 0) U := by
++       simpa only [hlt] using ltOut_ok (orderOf n k)
++     have hltB' : Bound program (.transfer 1 [.case order (if n=k then 1 else 2) .empty]) (.nat 0) U := by
++       simpa [orderOf,hnlt] using hltB
++     simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++     repeat' first
++       | exact hlocal
++       | exact hliteral
++       | exact hcall
++       | exact hltB'
++       | exact hrow
++       | exact hgraph
++       | exact hcs
++       | exact hcgraph
++       | exact hqs
++       | exact hqgraph
++       | exact eqOut_ok _
++       | exact ltOut_ok _
++       | exact ple_refl _
++       | exact True.intro
++       | (apply cmp_bound <;> apply small_bits <;> omega)
++       | (apply get_inside_bound <;> first | (apply small_bits;omega) | decide)
++       | (apply tuple_len_bound;apply small_bits;omega)
++       | (simp [Quote.price,Quote.known,nKTariffs,Pair.le_def,small_bits n 0 (by omega),
++          small_bits n 1 (by omega),small_bits n 2 (by omega),small_bits n 3 (by omega),
++          small_bits n 4 (by omega),small_bits n 5 (by omega),small_bits n n (by omega),small_bits n k (by omega)]; done)
++       | apply And.intro
++     all_goals decide
++ obtain ⟨a,ha,hv,hp,hc'⟩:=he
++ have hbody:=raw_sound ha hc'
++ rw [hv] at hbody
++ obtain ⟨q',hpr,hb⟩:=bodyBound (f:=12) (d:=def_main) rfl rfl hbody
++ refine ⟨entryQuote.price+q',.enter hpr,?_⟩
++ rw [←wholeBill_eq]
++ exact ple_trans (ple_add (ple_refl _) hb) hp
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/Outer.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/Outer.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..075e8906f8074902ab2c2ad8c7c04bf2fce7cb48
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/Outer.lean
+@@ -0,0 +1,88 @@
++import Shelf4.Colours.Price.Graph
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++
++theorem outer_colour_zero (n:Nat)(g c:Value):Bound program (.transfer 8 [g,c,.nat 0]) (.nat 1) (colourGraphBill n 0) := by
++ have he:∃ a,rawEval n (oracle n) [g,c,.nat 0] body_colourGraph=some a ∧ a.v=.nat 1 ∧ a.p≤colourGraphBill n 0 ∧ Checks program a.asks := by
++   simp [body_colourGraph,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,colourGraphBill,tri,outerSeg,edgeSeg,base,unit,U,X,sc,Checks,Ask.ok,quotePrice_ext,Pair.le_def,Quote.price,nKTariffs]
++   have h:=zeroCmp n
++   simp [X,nKTariffs,Pair.le_def,Quote.price] at h
++   simp [h,localQuote,literalQuote,Quote.known] <;> omega
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++theorem outer_clique_zero (n:Nat)(g q:Value):Bound program (.transfer 11 [g,q,.nat 0]) (.nat 1) (cliqueGraphBill n 0) := by
++ have he:∃ a,rawEval n (oracle n) [g,q,.nat 0] body_cliqueGraph=some a ∧ a.v=.nat 1 ∧ a.p≤cliqueGraphBill n 0 ∧ Checks program a.asks := by
++   simp [body_cliqueGraph,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,cliqueGraphBill,tri,outerSeg,pairSeg,base,unit,U,X,sc,Checks,Ask.ok,quotePrice_ext,Pair.le_def,Quote.price,nKTariffs]
++   have h:=zeroCmp n
++   simp [X,nKTariffs,Pair.le_def,Quote.price] at h
++   simp [h,localQuote,literalQuote,Quote.known] <;> omega
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++
++theorem outer_colour_bound (n I:Nat)(g c:Value)(hi:I≤n)
++ (hcode:∀ i,i<I→edgesCode g c i i=1)
++ (hinner:∀ i,i<I→Bound program (.transfer 7 [g,c,.nat i,.nat i]) (.nat 1) (edgesBill n i)):
++ Bound program (.transfer 8 [g,c,.nat I]) (.nat 1) (colourGraphBill n I) := by
++ induction I with
++ | zero=>exact outer_colour_zero n g c
++ | succ i ih=>
++   have hec:=hcode i (by omega)
++   have ihcode:∀ j,j<i→edgesCode g c j j=1:=fun j hj=>hcode j (by omega)
++   have ihinner:∀ j,j<i→Bound program (.transfer 7 [g,c,.nat j,.nat j]) (.nat 1) (edgesBill n j):=fun j hj=>hinner j (by omega)
++   have hq:colourGraphCode g c i=1:=by
++     apply (colourGraph_success _ _ _).2
++     intro j hj a ha
++     exact (edges_success _ _ _ _).1 (ihcode j hj) a ha
++   have he:∃ a,rawEval n (oracle n) [g,c,.nat (i+1)] body_colourGraph=some a ∧ a.v=.nat 1 ∧ a.p≤colourGraphBill n (i+1) ∧ Checks program a.asks := by
++     simp [body_colourGraph,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,hec,hq,eqOut,flag626]
++     constructor
++     · simp [colourGraphBill,outerSeg,edgesBill,edgeSeg,tri,base,unit,U,G,X,S,H,D,sc,Pair.le_def,Nat.succ_mul,Nat.add_mul];omega
++     · simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++       repeat' first
++         | exact ih (by omega) ihcode ihinner
++         | exact hinner i (by omega)
++         | exact eqOut_ok (.case order 1 .empty)
++         | exact ple_refl _
++         | exact True.intro
++         | (apply cmp_bound <;> apply small_bits <;> omega)
++         | (apply sub_bound <;> apply small_bits <;> omega)
++         | apply And.intro
++   obtain ⟨a,ha,hv,hp,hc⟩:=he
++   have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++
++theorem outer_clique_bound (n I:Nat)(g q:Value)(hi:I≤n)
++ (hcode:∀ i,i<I→pairsCode g q i i=1)
++ (hinner:∀ i,i<I→Bound program (.transfer 10 [g,q,.nat i,.nat i]) (.nat 1) (pairsBill n i)):
++ Bound program (.transfer 11 [g,q,.nat I]) (.nat 1) (cliqueGraphBill n I) := by
++ induction I with
++ | zero=>exact outer_clique_zero n g q
++ | succ i ih=>
++   have hec:=hcode i (by omega)
++   have ihcode:∀ j,j<i→pairsCode g q j j=1:=fun j hj=>hcode j (by omega)
++   have ihinner:∀ j,j<i→Bound program (.transfer 10 [g,q,.nat j,.nat j]) (.nat 1) (pairsBill n j):=fun j hj=>hinner j (by omega)
++   have hq:cliqueGraphCode g q i=1:=by
++     apply (cliqueGraph_success _ _ _).2
++     intro j hj a ha
++     exact (pairs_success _ _ _ _).1 (ihcode j hj) a ha
++   have he:∃ a,rawEval n (oracle n) [g,q,.nat (i+1)] body_cliqueGraph=some a ∧ a.v=.nat 1 ∧ a.p≤cliqueGraphBill n (i+1) ∧ Checks program a.asks := by
++     simp [body_cliqueGraph,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,hec,hq,eqOut,flag626]
++     constructor
++     · simp [cliqueGraphBill,outerSeg,pairsBill,pairSeg,tri,base,unit,U,G,X,S,H,D,sc,Pair.le_def,Nat.succ_mul,Nat.add_mul];omega
++     · simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++       repeat' first
++         | exact ih (by omega) ihcode ihinner
++         | exact hinner i (by omega)
++         | exact eqOut_ok (.case order 1 .empty)
++         | exact ple_refl _
++         | exact True.intro
++         | (apply cmp_bound <;> apply small_bits <;> omega)
++         | (apply sub_bound <;> apply small_bits <;> omega)
++         | apply And.intro
++   obtain ⟨a,ha,hv,hp,hc⟩:=he
++   have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/OuterTyped.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/OuterTyped.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..baeca5f88055af3ff8e1473406ea1481355eb264
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/OuterTyped.lean
+@@ -0,0 +1,31 @@
++import Shelf4.Colours.Price.Outer
++import Shelf4.Colours.Price.ColourEdges
++import Shelf4.Colours.Price.CliquePairs
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++
++theorem colourGraph_bound (n:Nat)(rs cs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)(hC:cs.length=n)
++ (hW:∀ c∈cs,c≤max 5 n)
++ (hp:∀ i j,i<n→j<n→bit rs i j=true→cs.getD i 0≠cs.getD j 0)
++ (I:Nat)(hi:I≤n):
++ Bound program (.transfer 8 [graphVal rs,graphVal cs,.nat I]) (.nat 1) (colourGraphBill n I) := by
++ apply outer_colour_bound n I _ _ hi
++ · intro i hii
++   exact edge_code_good rs cs n hL hC hp i i (by omega) (by omega)
++ · intro i hii
++   exact edges_bound n rs cs hL hR hC hW hp i i (by omega) (by omega)
++
++theorem cliqueGraph_bound (n k:Nat)(rs qs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)(hQ:qs.length=k)(hkn:k≤n)
++ (hm:∀ q∈qs,q<n)(hp:qs.Pairwise (fun i j=>i<j∧bit rs i j=true))
++ (I:Nat)(hi:I≤k):
++ Bound program (.transfer 11 [graphVal rs,graphVal qs,.nat I]) (.nat 1) (cliqueGraphBill n I) := by
++ apply outer_clique_bound n I _ _ (by omega)
++ · intro i hii
++   exact pairs_code_good rs qs n k hL hQ hm hp i i (by omega) (by omega)
++ · intro i hii
++   exact pairs_bound n k rs qs hL hR hQ hkn hm hp i i (by omega) (by omega)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/PackedColour.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/PackedColour.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a60546c931b90431ce8927ea14f52cc2b3cd0796
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/PackedColour.lean
+@@ -0,0 +1,47 @@
++import Shelf4.Reading
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.PackedColour
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++def rules_eqResult:List Rule := [⟨[(.con0 ⟨"order",3⟩ 1)],(.lit ⟨"eqResult", "yes"⟩ (.nat 1))⟩,⟨[.var],(.lit ⟨"eqResult", "no"⟩ (.nat 0))⟩]
++def def_eqResult:Def := ⟨"eqResult",1,.ruled rules_eqResult⟩
++def rules_ltResult:List Rule := [⟨[(.con0 ⟨"order",3⟩ 0)],(.lit ⟨"ltResult", "yes"⟩ (.nat 1))⟩,⟨[.var],(.lit ⟨"ltResult", "no"⟩ (.nat 0))⟩]
++def def_ltResult:Def := ⟨"ltResult",1,.ruled rules_ltResult⟩
++def body_edge: Expr := (.prim ⟨"edge", "s0"⟩ .band (.prim ⟨"edge", "s1"⟩ .shr (.get ⟨"edge", "s2"⟩ (.loc ⟨"edge", "s3"⟩ 0) (.loc ⟨"edge", "s4"⟩ 1)) (.loc ⟨"edge", "s5"⟩ 2)) (.lit ⟨"edge", "s6"⟩ (.nat 1)))
++def def_edge: Def := ⟨"edge",3,.plain body_edge⟩
++def body_rows: Expr := (.caseOf ⟨"rows", "s0"⟩ (.prim ⟨"rows", "s1"⟩ .compare (.loc ⟨"rows", "s2"⟩ 2) (.lit ⟨"rows", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"rows", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"rows", "s5"⟩ (.prim ⟨"rows", "s6"⟩ .sub (.loc ⟨"rows", "s7"⟩ 2) (.lit ⟨"rows", "s8"⟩ (.nat 1))) (.letIn ⟨"rows", "s9"⟩ (.loc ⟨"rows", "s10"⟩ 0) (.letIn ⟨"rows", "s11"⟩ (.caseOf ⟨"rows", "s12"⟩ (.prim ⟨"rows", "s13"⟩ .compare (.call ⟨"rows", "s14"⟩ 0 [(.prim ⟨"rows", "s15"⟩ .compare (.get ⟨"rows", "s16"⟩ (.loc ⟨"rows", "s17"⟩ 2) (.loc ⟨"rows", "s18"⟩ 0)) (.get ⟨"rows", "s19"⟩ (.loc ⟨"rows", "s20"⟩ 2) (.loc ⟨"rows", "s21"⟩ 0)))]) (.lit ⟨"rows", "s22"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"rows", "s23"⟩ (.prim ⟨"rows", "s24"⟩ .compare (.call ⟨"rows", "s25"⟩ 0 [(.prim ⟨"rows", "s26"⟩ .compare (.prim ⟨"rows", "s27"⟩ .shr (.get ⟨"rows", "s28"⟩ (.loc ⟨"rows", "s29"⟩ 3) (.loc ⟨"rows", "s30"⟩ 1)) (.loc ⟨"rows", "s31"⟩ 4)) (.lit ⟨"rows", "s32"⟩ (.nat 0)))]) (.lit ⟨"rows", "s33"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.lit ⟨"rows", "s34"⟩ (.nat 1)))] (some (.lit ⟨"rows", "s35"⟩ (.nat 3)))))] (some (.lit ⟨"rows", "s36"⟩ (.nat 2)))) (.caseOf ⟨"rows", "s37"⟩ (.prim ⟨"rows", "s38"⟩ .compare (.call ⟨"rows", "s39"⟩ 0 [(.prim ⟨"rows", "s40"⟩ .compare (.loc ⟨"rows", "s41"⟩ 0) (.lit ⟨"rows", "s42"⟩ (.nat 1)))]) (.lit ⟨"rows", "s43"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"rows", "s44"⟩ 3 [(.loc ⟨"rows", "s45"⟩ 4), (.loc ⟨"rows", "s46"⟩ 5), (.loc ⟨"rows", "s47"⟩ 2)]))] (some (.loc ⟨"rows", "s48"⟩ 0))))))))
++def def_rows: Def := ⟨"rows",3,.plain body_rows⟩
++def body_sym: Expr := (.caseOf ⟨"sym", "s0"⟩ (.prim ⟨"sym", "s1"⟩ .compare (.loc ⟨"sym", "s2"⟩ 2) (.lit ⟨"sym", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"sym", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"sym", "s5"⟩ (.prim ⟨"sym", "s6"⟩ .sub (.loc ⟨"sym", "s7"⟩ 2) (.lit ⟨"sym", "s8"⟩ (.nat 1))) (.letIn ⟨"sym", "s9"⟩ (.loc ⟨"sym", "s10"⟩ 0) (.caseOf ⟨"sym", "s11"⟩ (.prim ⟨"sym", "s12"⟩ .compare (.call ⟨"sym", "s13"⟩ 0 [(.prim ⟨"sym", "s14"⟩ .compare (.call ⟨"sym", "s15"⟩ 2 [(.loc ⟨"sym", "s16"⟩ 2), (.loc ⟨"sym", "s17"⟩ 3), (.loc ⟨"sym", "s18"⟩ 0)]) (.call ⟨"sym", "s19"⟩ 2 [(.loc ⟨"sym", "s20"⟩ 2), (.loc ⟨"sym", "s21"⟩ 0), (.loc ⟨"sym", "s22"⟩ 3)]))]) (.lit ⟨"sym", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"sym", "s24"⟩ 4 [(.loc ⟨"sym", "s25"⟩ 3), (.loc ⟨"sym", "s26"⟩ 4), (.loc ⟨"sym", "s27"⟩ 1)]))] (some (.lit ⟨"sym", "s28"⟩ (.nat 3))))))))
++def def_sym: Def := ⟨"sym",3,.plain body_sym⟩
++def body_graph: Expr := (.caseOf ⟨"graph", "s0"⟩ (.prim ⟨"graph", "s1"⟩ .compare (.loc ⟨"graph", "s2"⟩ 1) (.lit ⟨"graph", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"graph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"graph", "s5"⟩ (.prim ⟨"graph", "s6"⟩ .sub (.loc ⟨"graph", "s7"⟩ 1) (.lit ⟨"graph", "s8"⟩ (.nat 1))) (.letIn ⟨"graph", "s9"⟩ (.loc ⟨"graph", "s10"⟩ 0) (.caseOf ⟨"graph", "s11"⟩ (.prim ⟨"graph", "s12"⟩ .compare (.call ⟨"graph", "s13"⟩ 0 [(.prim ⟨"graph", "s14"⟩ .compare (.call ⟨"graph", "s15"⟩ 2 [(.loc ⟨"graph", "s16"⟩ 2), (.loc ⟨"graph", "s17"⟩ 0), (.loc ⟨"graph", "s18"⟩ 0)]) (.lit ⟨"graph", "s19"⟩ (.nat 0)))]) (.lit ⟨"graph", "s20"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"graph", "s21"⟩ (.call ⟨"graph", "s22"⟩ 4 [(.loc ⟨"graph", "s23"⟩ 3), (.loc ⟨"graph", "s24"⟩ 1), (.loc ⟨"graph", "s25"⟩ 1)]) (.caseOf ⟨"graph", "s26"⟩ (.prim ⟨"graph", "s27"⟩ .compare (.call ⟨"graph", "s28"⟩ 0 [(.prim ⟨"graph", "s29"⟩ .compare (.loc ⟨"graph", "s30"⟩ 0) (.lit ⟨"graph", "s31"⟩ (.nat 1)))]) (.lit ⟨"graph", "s32"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"graph", "s33"⟩ 5 [(.loc ⟨"graph", "s34"⟩ 5), (.loc ⟨"graph", "s35"⟩ 3)]))] (some (.loc ⟨"graph", "s36"⟩ 0)))))] (some (.lit ⟨"graph", "s37"⟩ (.nat 3))))))))
++def def_graph: Def := ⟨"graph",2,.plain body_graph⟩
++def body_colours: Expr := (.caseOf ⟨"colours", "s0"⟩ (.prim ⟨"colours", "s1"⟩ .compare (.loc ⟨"colours", "s2"⟩ 2) (.lit ⟨"colours", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"colours", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"colours", "s5"⟩ (.prim ⟨"colours", "s6"⟩ .sub (.loc ⟨"colours", "s7"⟩ 2) (.lit ⟨"colours", "s8"⟩ (.nat 1))) (.letIn ⟨"colours", "s9"⟩ (.get ⟨"colours", "s10"⟩ (.loc ⟨"colours", "s11"⟩ 1) (.loc ⟨"colours", "s12"⟩ 0)) (.caseOf ⟨"colours", "s13"⟩ (.prim ⟨"colours", "s14"⟩ .compare (.call ⟨"colours", "s15"⟩ 0 [(.prim ⟨"colours", "s16"⟩ .compare (.loc ⟨"colours", "s17"⟩ 0) (.loc ⟨"colours", "s18"⟩ 0))]) (.lit ⟨"colours", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"colours", "s20"⟩ (.prim ⟨"colours", "s21"⟩ .compare (.call ⟨"colours", "s22"⟩ 1 [(.prim ⟨"colours", "s23"⟩ .compare (.loc ⟨"colours", "s24"⟩ 1) (.loc ⟨"colours", "s25"⟩ 4))]) (.lit ⟨"colours", "s26"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"colours", "s27"⟩ 6 [(.loc ⟨"colours", "s28"⟩ 4), (.loc ⟨"colours", "s29"⟩ 5), (.loc ⟨"colours", "s30"⟩ 3)]))] (some (.lit ⟨"colours", "s31"⟩ (.nat 4)))))] (some (.lit ⟨"colours", "s32"⟩ (.nat 2))))))))
++def def_colours: Def := ⟨"colours",3,.plain body_colours⟩
++def body_edges: Expr := (.caseOf ⟨"edges", "s0"⟩ (.prim ⟨"edges", "s1"⟩ .compare (.loc ⟨"edges", "s2"⟩ 3) (.lit ⟨"edges", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"edges", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"edges", "s5"⟩ (.prim ⟨"edges", "s6"⟩ .sub (.loc ⟨"edges", "s7"⟩ 3) (.lit ⟨"edges", "s8"⟩ (.nat 1))) (.letIn ⟨"edges", "s9"⟩ (.loc ⟨"edges", "s10"⟩ 0) (.caseOf ⟨"edges", "s11"⟩ (.prim ⟨"edges", "s12"⟩ .compare (.call ⟨"edges", "s13"⟩ 0 [(.prim ⟨"edges", "s14"⟩ .compare (.call ⟨"edges", "s15"⟩ 2 [(.loc ⟨"edges", "s16"⟩ 2), (.loc ⟨"edges", "s17"⟩ 4), (.loc ⟨"edges", "s18"⟩ 0)]) (.lit ⟨"edges", "s19"⟩ (.nat 0)))]) (.lit ⟨"edges", "s20"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"edges", "s21"⟩ 7 [(.loc ⟨"edges", "s22"⟩ 3), (.loc ⟨"edges", "s23"⟩ 4), (.loc ⟨"edges", "s24"⟩ 5), (.loc ⟨"edges", "s25"⟩ 1)]))] (some (.caseOf ⟨"edges", "s26"⟩ (.prim ⟨"edges", "s27"⟩ .compare (.call ⟨"edges", "s28"⟩ 0 [(.prim ⟨"edges", "s29"⟩ .compare (.call ⟨"edges", "s30"⟩ 0 [(.prim ⟨"edges", "s31"⟩ .compare (.get ⟨"edges", "s32"⟩ (.loc ⟨"edges", "s33"⟩ 3) (.loc ⟨"edges", "s34"⟩ 4)) (.get ⟨"edges", "s35"⟩ (.loc ⟨"edges", "s36"⟩ 3) (.loc ⟨"edges", "s37"⟩ 0)))]) (.lit ⟨"edges", "s38"⟩ (.nat 0)))]) (.lit ⟨"edges", "s39"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"edges", "s40"⟩ 7 [(.loc ⟨"edges", "s41"⟩ 3), (.loc ⟨"edges", "s42"⟩ 4), (.loc ⟨"edges", "s43"⟩ 5), (.loc ⟨"edges", "s44"⟩ 1)]))] (some (.lit ⟨"edges", "s45"⟩ (.nat 4))))))))))
++def def_edges: Def := ⟨"edges",4,.plain body_edges⟩
++def body_colourGraph: Expr := (.caseOf ⟨"colourGraph", "s0"⟩ (.prim ⟨"colourGraph", "s1"⟩ .compare (.loc ⟨"colourGraph", "s2"⟩ 2) (.lit ⟨"colourGraph", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"colourGraph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"colourGraph", "s5"⟩ (.prim ⟨"colourGraph", "s6"⟩ .sub (.loc ⟨"colourGraph", "s7"⟩ 2) (.lit ⟨"colourGraph", "s8"⟩ (.nat 1))) (.letIn ⟨"colourGraph", "s9"⟩ (.loc ⟨"colourGraph", "s10"⟩ 0) (.letIn ⟨"colourGraph", "s11"⟩ (.call ⟨"colourGraph", "s12"⟩ 7 [(.loc ⟨"colourGraph", "s13"⟩ 2), (.loc ⟨"colourGraph", "s14"⟩ 3), (.loc ⟨"colourGraph", "s15"⟩ 0), (.loc ⟨"colourGraph", "s16"⟩ 0)]) (.caseOf ⟨"colourGraph", "s17"⟩ (.prim ⟨"colourGraph", "s18"⟩ .compare (.call ⟨"colourGraph", "s19"⟩ 0 [(.prim ⟨"colourGraph", "s20"⟩ .compare (.loc ⟨"colourGraph", "s21"⟩ 0) (.lit ⟨"colourGraph", "s22"⟩ (.nat 1)))]) (.lit ⟨"colourGraph", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"colourGraph", "s24"⟩ 8 [(.loc ⟨"colourGraph", "s25"⟩ 4), (.loc ⟨"colourGraph", "s26"⟩ 5), (.loc ⟨"colourGraph", "s27"⟩ 2)]))] (some (.loc ⟨"colourGraph", "s28"⟩ 0))))))))
++def def_colourGraph: Def := ⟨"colourGraph",3,.plain body_colourGraph⟩
++def body_cliqueMembers: Expr := (.caseOf ⟨"cliqueMembers", "s0"⟩ (.prim ⟨"cliqueMembers", "s1"⟩ .compare (.loc ⟨"cliqueMembers", "s2"⟩ 2) (.lit ⟨"cliqueMembers", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliqueMembers", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cliqueMembers", "s5"⟩ (.prim ⟨"cliqueMembers", "s6"⟩ .sub (.loc ⟨"cliqueMembers", "s7"⟩ 2) (.lit ⟨"cliqueMembers", "s8"⟩ (.nat 1))) (.letIn ⟨"cliqueMembers", "s9"⟩ (.get ⟨"cliqueMembers", "s10"⟩ (.loc ⟨"cliqueMembers", "s11"⟩ 1) (.loc ⟨"cliqueMembers", "s12"⟩ 0)) (.caseOf ⟨"cliqueMembers", "s13"⟩ (.prim ⟨"cliqueMembers", "s14"⟩ .compare (.call ⟨"cliqueMembers", "s15"⟩ 0 [(.prim ⟨"cliqueMembers", "s16"⟩ .compare (.loc ⟨"cliqueMembers", "s17"⟩ 0) (.loc ⟨"cliqueMembers", "s18"⟩ 0))]) (.lit ⟨"cliqueMembers", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"cliqueMembers", "s20"⟩ (.prim ⟨"cliqueMembers", "s21"⟩ .compare (.call ⟨"cliqueMembers", "s22"⟩ 1 [(.prim ⟨"cliqueMembers", "s23"⟩ .compare (.loc ⟨"cliqueMembers", "s24"⟩ 1) (.loc ⟨"cliqueMembers", "s25"⟩ 4))]) (.lit ⟨"cliqueMembers", "s26"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliqueMembers", "s27"⟩ 9 [(.loc ⟨"cliqueMembers", "s28"⟩ 4), (.loc ⟨"cliqueMembers", "s29"⟩ 5), (.loc ⟨"cliqueMembers", "s30"⟩ 3)]))] (some (.lit ⟨"cliqueMembers", "s31"⟩ (.nat 5)))))] (some (.lit ⟨"cliqueMembers", "s32"⟩ (.nat 2))))))))
++def def_cliqueMembers: Def := ⟨"cliqueMembers",3,.plain body_cliqueMembers⟩
++def body_cliquePairs: Expr := (.caseOf ⟨"cliquePairs", "s0"⟩ (.prim ⟨"cliquePairs", "s1"⟩ .compare (.loc ⟨"cliquePairs", "s2"⟩ 3) (.lit ⟨"cliquePairs", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliquePairs", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cliquePairs", "s5"⟩ (.prim ⟨"cliquePairs", "s6"⟩ .sub (.loc ⟨"cliquePairs", "s7"⟩ 3) (.lit ⟨"cliquePairs", "s8"⟩ (.nat 1))) (.letIn ⟨"cliquePairs", "s9"⟩ (.loc ⟨"cliquePairs", "s10"⟩ 0) (.letIn ⟨"cliquePairs", "s11"⟩ (.get ⟨"cliquePairs", "s12"⟩ (.loc ⟨"cliquePairs", "s13"⟩ 3) (.loc ⟨"cliquePairs", "s14"⟩ 0)) (.letIn ⟨"cliquePairs", "s15"⟩ (.get ⟨"cliquePairs", "s16"⟩ (.loc ⟨"cliquePairs", "s17"⟩ 4) (.loc ⟨"cliquePairs", "s18"⟩ 5)) (.caseOf ⟨"cliquePairs", "s19"⟩ (.prim ⟨"cliquePairs", "s20"⟩ .compare (.call ⟨"cliquePairs", "s21"⟩ 1 [(.prim ⟨"cliquePairs", "s22"⟩ .compare (.loc ⟨"cliquePairs", "s23"⟩ 1) (.loc ⟨"cliquePairs", "s24"⟩ 0))]) (.lit ⟨"cliquePairs", "s25"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"cliquePairs", "s26"⟩ (.prim ⟨"cliquePairs", "s27"⟩ .compare (.call ⟨"cliquePairs", "s28"⟩ 0 [(.prim ⟨"cliquePairs", "s29"⟩ .compare (.call ⟨"cliquePairs", "s30"⟩ 2 [(.loc ⟨"cliquePairs", "s31"⟩ 5), (.loc ⟨"cliquePairs", "s32"⟩ 2), (.loc ⟨"cliquePairs", "s33"⟩ 1)]) (.lit ⟨"cliquePairs", "s34"⟩ (.nat 1)))]) (.lit ⟨"cliquePairs", "s35"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliquePairs", "s36"⟩ 10 [(.loc ⟨"cliquePairs", "s37"⟩ 6), (.loc ⟨"cliquePairs", "s38"⟩ 7), (.loc ⟨"cliquePairs", "s39"⟩ 8), (.loc ⟨"cliquePairs", "s40"⟩ 4)]))] (some (.lit ⟨"cliquePairs", "s41"⟩ (.nat 5)))))] (some (.lit ⟨"cliquePairs", "s42"⟩ (.nat 5))))))))))
++def def_cliquePairs: Def := ⟨"cliquePairs",4,.plain body_cliquePairs⟩
++def body_cliqueGraph: Expr := (.caseOf ⟨"cliqueGraph", "s0"⟩ (.prim ⟨"cliqueGraph", "s1"⟩ .compare (.loc ⟨"cliqueGraph", "s2"⟩ 2) (.lit ⟨"cliqueGraph", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliqueGraph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cliqueGraph", "s5"⟩ (.prim ⟨"cliqueGraph", "s6"⟩ .sub (.loc ⟨"cliqueGraph", "s7"⟩ 2) (.lit ⟨"cliqueGraph", "s8"⟩ (.nat 1))) (.letIn ⟨"cliqueGraph", "s9"⟩ (.loc ⟨"cliqueGraph", "s10"⟩ 0) (.letIn ⟨"cliqueGraph", "s11"⟩ (.call ⟨"cliqueGraph", "s12"⟩ 10 [(.loc ⟨"cliqueGraph", "s13"⟩ 2), (.loc ⟨"cliqueGraph", "s14"⟩ 3), (.loc ⟨"cliqueGraph", "s15"⟩ 0), (.loc ⟨"cliqueGraph", "s16"⟩ 0)]) (.caseOf ⟨"cliqueGraph", "s17"⟩ (.prim ⟨"cliqueGraph", "s18"⟩ .compare (.call ⟨"cliqueGraph", "s19"⟩ 0 [(.prim ⟨"cliqueGraph", "s20"⟩ .compare (.loc ⟨"cliqueGraph", "s21"⟩ 0) (.lit ⟨"cliqueGraph", "s22"⟩ (.nat 1)))]) (.lit ⟨"cliqueGraph", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliqueGraph", "s24"⟩ 11 [(.loc ⟨"cliqueGraph", "s25"⟩ 4), (.loc ⟨"cliqueGraph", "s26"⟩ 5), (.loc ⟨"cliqueGraph", "s27"⟩ 2)]))] (some (.loc ⟨"cliqueGraph", "s28"⟩ 0))))))))
++def def_cliqueGraph: Def := ⟨"cliqueGraph",3,.plain body_cliqueGraph⟩
++def body_main: Expr := (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.call ⟨"main", "s2"⟩ 0 [(.prim ⟨"main", "s3"⟩ .compare (.len ⟨"main", "s4"⟩ (.loc ⟨"main", "s5"⟩ 0)) (.lit ⟨"main", "s6"⟩ (.nat 5)))]) (.lit ⟨"main", "s7"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s8"⟩ (.get ⟨"main", "s9"⟩ (.loc ⟨"main", "s10"⟩ 1) (.lit ⟨"main", "s11"⟩ (.nat 0))) (.letIn ⟨"main", "s12"⟩ (.get ⟨"main", "s13"⟩ (.loc ⟨"main", "s14"⟩ 2) (.lit ⟨"main", "s15"⟩ (.nat 1))) (.letIn ⟨"main", "s16"⟩ (.get ⟨"main", "s17"⟩ (.loc ⟨"main", "s18"⟩ 3) (.lit ⟨"main", "s19"⟩ (.nat 2))) (.letIn ⟨"main", "s20"⟩ (.get ⟨"main", "s21"⟩ (.loc ⟨"main", "s22"⟩ 4) (.lit ⟨"main", "s23"⟩ (.nat 3))) (.letIn ⟨"main", "s24"⟩ (.get ⟨"main", "s25"⟩ (.loc ⟨"main", "s26"⟩ 5) (.lit ⟨"main", "s27"⟩ (.nat 4))) (.caseOf ⟨"main", "s28"⟩ (.prim ⟨"main", "s29"⟩ .compare (.call ⟨"main", "s30"⟩ 0 [(.prim ⟨"main", "s31"⟩ .compare (.loc ⟨"main", "s32"⟩ 4) (.loc ⟨"main", "s33"⟩ 4))]) (.lit ⟨"main", "s34"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s35"⟩ (.prim ⟨"main", "s36"⟩ .compare (.call ⟨"main", "s37"⟩ 0 [(.prim ⟨"main", "s38"⟩ .compare (.loc ⟨"main", "s39"⟩ 4) (.loc ⟨"main", "s40"⟩ 4))]) (.lit ⟨"main", "s41"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s42"⟩ (.prim ⟨"main", "s43"⟩ .compare (.call ⟨"main", "s44"⟩ 0 [(.prim ⟨"main", "s45"⟩ .compare (.len ⟨"main", "s46"⟩ (.loc ⟨"main", "s47"⟩ 4)) (.loc ⟨"main", "s48"⟩ 6))]) (.lit ⟨"main", "s49"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s50"⟩ (.prim ⟨"main", "s51"⟩ .compare (.call ⟨"main", "s52"⟩ 0 [(.prim ⟨"main", "s53"⟩ .compare (.len ⟨"main", "s54"⟩ (.loc ⟨"main", "s55"⟩ 4)) (.loc ⟨"main", "s56"⟩ 7))]) (.lit ⟨"main", "s57"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s58"⟩ (.prim ⟨"main", "s59"⟩ .compare (.call ⟨"main", "s60"⟩ 0 [(.prim ⟨"main", "s61"⟩ .compare (.len ⟨"main", "s62"⟩ (.loc ⟨"main", "s63"⟩ 4)) (.loc ⟨"main", "s64"⟩ 7))]) (.lit ⟨"main", "s65"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s66"⟩ (.prim ⟨"main", "s67"⟩ .compare (.call ⟨"main", "s68"⟩ 0 [(.prim ⟨"main", "s69"⟩ .compare (.call ⟨"main", "s70"⟩ 1 [(.prim ⟨"main", "s71"⟩ .compare (.loc ⟨"main", "s72"⟩ 9) (.loc ⟨"main", "s73"⟩ 8))]) (.lit ⟨"main", "s74"⟩ (.nat 0)))]) (.lit ⟨"main", "s75"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s76"⟩ (.call ⟨"main", "s77"⟩ 3 [(.loc ⟨"main", "s78"⟩ 8), (.loc ⟨"main", "s79"⟩ 10), (.loc ⟨"main", "s80"⟩ 10)]) (.caseOf ⟨"main", "s81"⟩ (.prim ⟨"main", "s82"⟩ .compare (.call ⟨"main", "s83"⟩ 0 [(.prim ⟨"main", "s84"⟩ .compare (.loc ⟨"main", "s85"⟩ 0) (.lit ⟨"main", "s86"⟩ (.nat 1)))]) (.lit ⟨"main", "s87"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s88"⟩ (.call ⟨"main", "s89"⟩ 5 [(.loc ⟨"main", "s90"⟩ 10), (.loc ⟨"main", "s91"⟩ 12)]) (.caseOf ⟨"main", "s92"⟩ (.prim ⟨"main", "s93"⟩ .compare (.call ⟨"main", "s94"⟩ 0 [(.prim ⟨"main", "s95"⟩ .compare (.loc ⟨"main", "s96"⟩ 0) (.lit ⟨"main", "s97"⟩ (.nat 1)))]) (.lit ⟨"main", "s98"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s99"⟩ (.call ⟨"main", "s100"⟩ 6 [(.loc ⟨"main", "s101"⟩ 11), (.loc ⟨"main", "s102"⟩ 13), (.loc ⟨"main", "s103"⟩ 14)]) (.caseOf ⟨"main", "s104"⟩ (.prim ⟨"main", "s105"⟩ .compare (.call ⟨"main", "s106"⟩ 0 [(.prim ⟨"main", "s107"⟩ .compare (.loc ⟨"main", "s108"⟩ 0) (.lit ⟨"main", "s109"⟩ (.nat 1)))]) (.lit ⟨"main", "s110"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s111"⟩ (.call ⟨"main", "s112"⟩ 8 [(.loc ⟨"main", "s113"⟩ 14), (.loc ⟨"main", "s114"⟩ 13), (.loc ⟨"main", "s115"⟩ 16)]) (.caseOf ⟨"main", "s116"⟩ (.prim ⟨"main", "s117"⟩ .compare (.call ⟨"main", "s118"⟩ 0 [(.prim ⟨"main", "s119"⟩ .compare (.loc ⟨"main", "s120"⟩ 0) (.lit ⟨"main", "s121"⟩ (.nat 1)))]) (.lit ⟨"main", "s122"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s123"⟩ (.call ⟨"main", "s124"⟩ 9 [(.loc ⟨"main", "s125"⟩ 14), (.loc ⟨"main", "s126"⟩ 18), (.loc ⟨"main", "s127"⟩ 17)]) (.caseOf ⟨"main", "s128"⟩ (.prim ⟨"main", "s129"⟩ .compare (.call ⟨"main", "s130"⟩ 0 [(.prim ⟨"main", "s131"⟩ .compare (.loc ⟨"main", "s132"⟩ 0) (.lit ⟨"main", "s133"⟩ (.nat 1)))]) (.lit ⟨"main", "s134"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"main", "s135"⟩ 11 [(.loc ⟨"main", "s136"⟩ 18), (.loc ⟨"main", "s137"⟩ 16), (.loc ⟨"main", "s138"⟩ 19)]))] (some (.loc ⟨"main", "s139"⟩ 0)))))] (some (.loc ⟨"main", "s140"⟩ 0)))))] (some (.loc ⟨"main", "s141"⟩ 0)))))] (some (.loc ⟨"main", "s142"⟩ 0)))))] (some (.loc ⟨"main", "s143"⟩ 0)))))] (some (.lit ⟨"main", "s144"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s145"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s146"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s147"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s148"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s149"⟩ (.nat 2))))))))))] (some (.lit ⟨"main", "s150"⟩ (.nat 2))))
++def def_main: Def := ⟨"main",1,.plain body_main⟩
++def program : Program := ⟨[],[def_eqResult,def_ltResult,def_edge,def_rows,def_sym,def_graph,def_colours,def_edges,def_colourGraph,def_cliqueMembers,def_cliquePairs,def_cliqueGraph,def_main],12⟩
++theorem val_eqResult (vs:List Value): program.value 0 vs=(firstMatch rules_eqResult vs).bind fun r=>ev program.value r.1 r.2 := value_ruled (d:=def_eqResult) rfl rfl
++theorem val_ltResult (vs:List Value): program.value 1 vs=(firstMatch rules_ltResult vs).bind fun r=>ev program.value r.1 r.2 := value_ruled (d:=def_ltResult) rfl rfl
++theorem val_edge (vs:List Value): program.value 2 vs=ev program.value vs body_edge := value_plain (d:=def_edge) rfl rfl
++theorem val_rows (vs:List Value): program.value 3 vs=ev program.value vs body_rows := value_plain (d:=def_rows) rfl rfl
++theorem val_sym (vs:List Value): program.value 4 vs=ev program.value vs body_sym := value_plain (d:=def_sym) rfl rfl
++theorem val_graph (vs:List Value): program.value 5 vs=ev program.value vs body_graph := value_plain (d:=def_graph) rfl rfl
++theorem val_colours (vs:List Value): program.value 6 vs=ev program.value vs body_colours := value_plain (d:=def_colours) rfl rfl
++theorem val_edges (vs:List Value): program.value 7 vs=ev program.value vs body_edges := value_plain (d:=def_edges) rfl rfl
++theorem val_colourGraph (vs:List Value): program.value 8 vs=ev program.value vs body_colourGraph := value_plain (d:=def_colourGraph) rfl rfl
++theorem val_cliqueMembers (vs:List Value): program.value 9 vs=ev program.value vs body_cliqueMembers := value_plain (d:=def_cliqueMembers) rfl rfl
++theorem val_cliquePairs (vs:List Value): program.value 10 vs=ev program.value vs body_cliquePairs := value_plain (d:=def_cliquePairs) rfl rfl
++theorem val_cliqueGraph (vs:List Value): program.value 11 vs=ev program.value vs body_cliqueGraph := value_plain (d:=def_cliqueGraph) rfl rfl
++theorem val_main (vs:List Value): program.value 12 vs=ev program.value vs body_main := value_plain (d:=def_main) rfl rfl
++end LoomE4.PackedColour
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/PlainCE.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/PlainCE.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..55ddc464ade6cd0c7986491790a76746ffce52b4
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/PlainCE.lean
+@@ -0,0 +1,164 @@
++import Shelf4.Colours.Price.CE
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.Allow639
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++def argsNil : Args:=⟨[],⟨0,0⟩,[]⟩
++def argsCons (a:Out)(b:Args):Args:=⟨a.v::b.vs,a.p+b.p,a.asks++b.asks⟩
++def emitOp (n:Nat)(s:Site)(op:Op)(a:Args):Option Out:=
++ match op.event a.vs with
++ | some (q,.ret v)=>some (emit a v q (bid n s op))
++ | _=>none
++mutual
++def rawEval (n:Nat)(o:Oracle)(env:List Value):Expr→Option Out
++ | .loc s i=>env[i]?.map (fun v=>fixed v localQuote unit)
++ | .lit s v=>some (fixed v literalQuote unit)
++ | .letIn s a b=>do
++   let x←rawEval n o env a
++   let y←rawEval n o (x.v::env) b
++   pure (x.seq y)
++ | .call s f es=>do
++   let a←rawArgs n o env es
++   let (v,p)←o f a.vs
++   pure (callEmit a f v {callQuote with operands:=a.vs} unit p)
++ | .prim s op l r=>do
++   let x←rawEval n o env l
++   let y←rawEval n o env r
++   emitOp n s (.prim op) (argsCons x (argsCons y argsNil))
++ | .len s t=>do
++   let x←rawEval n o env t
++   emitOp n s .len (argsCons x argsNil)
++ | .get s t i=>do
++   let x←rawEval n o env t
++   let y←rawEval n o env i
++   emitOp n s .get (argsCons x (argsCons y argsNil))
++ | .caseOf s e c [(j,a)] (some b)=>do
++   let x←rawEval n o env e
++   match x.v with
++   | .case c' t v=>
++     if c'=c then
++       if j=t then (rawEval n o (v::env) a).map x.seq
++       else (rawEval n o env b).map x.seq
++     else none
++   | _=>none
++ | _=>none
++def rawArgs (n:Nat)(o:Oracle)(env:List Value):List Expr→Option Args
++ | []=>some argsNil
++ | e::es=>do
++   let a←rawEval n o env e
++   let b←rawArgs n o env es
++   pure (argsCons a b)
++end
++def argsRead (P:Program)(n:Nat)(o:Oracle)(env:List Value)(es:List Expr):Option Args:=(evalArgs P n o env es).map ArgsRes.out
++mutual
++theorem raw_eq (P:Program)(n:Nat)(o:Oracle)(env:List Value)(e:Expr):
++ rawEval n o env e=readEval P n o env e := by
++ cases e with
++ | loc s i=>simp only [rawEval,readEval,eval]; split <;> rename_i h <;> simp [h,locRes]
++ | lit s v=>rfl
++ | letIn s a b=>
++   simp only [rawEval,readEval,eval,raw_eq P n o env a]
++   cases ha:eval P n o env a with
++   | none=>rfl
++   | some x=>
++     simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++     rw [raw_eq P n o (x.out.v::env) b]
++     unfold readEval
++     cases eval P n o (x.out.v::env) b <;> rfl
++ | call s f es=>
++   simp only [rawEval,readEval,eval,rawArgs_eq P n o env es,argsRead]
++   cases ha:evalArgs P n o env es with
++   | none=>rfl
++   | some x=>
++     simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++     cases o f x.out.vs <;> rfl
++ | prim s op l r=>
++   simp only [rawEval,readEval,eval,raw_eq P n o env l]
++   cases ha:eval P n o env l with
++   | none=>rfl
++   | some x=>
++     simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++     rw [raw_eq P n o env r]
++     unfold readEval
++     cases hb:eval P n o env r with
++     | none=>rfl
++     | some y=>
++       simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++       unfold emitOp
++       have hh:(argsCons x.out (argsCons y.out argsNil))=(consArgs x (consArgs y (nilArgs P env))).out:=rfl
++       rw [hh]
++       split <;> try split <;> simp_all [Bind.bind,Pure.pure,Option.bind,Option.map,locRes,primRes,lenRes,getRes]
++ | len s t=>
++   simp only [rawEval,readEval,eval,raw_eq P n o env t]
++   cases ha:eval P n o env t with
++   | none=>rfl
++   | some x=>
++     simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++     unfold emitOp
++     have hh:argsCons x.out argsNil=(consArgs x (nilArgs P env)).out:=rfl
++     rw [hh];split <;> try split <;> simp_all [Bind.bind,Pure.pure,Option.bind,Option.map,locRes,primRes,lenRes,getRes]
++ | get s t i=>
++   simp only [rawEval,readEval,eval,raw_eq P n o env t]
++   cases ha:eval P n o env t with
++   | none=>rfl
++   | some x=>
++     simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++     rw [raw_eq P n o env i]
++     unfold readEval
++     cases hb:eval P n o env i with
++     | none=>rfl
++     | some y=>
++       simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++       unfold emitOp
++       have hh:argsCons x.out (argsCons y.out argsNil)=(consArgs x (consArgs y (nilArgs P env))).out:=rfl
++       rw [hh];split <;> try split <;> simp_all [Bind.bind,Pure.pure,Option.bind,Option.map,locRes,primRes,lenRes,getRes]
++ | caseOf s e c as el=>
++   rcases as with _|⟨a,_|⟨b,bs⟩⟩ <;> cases el <;> try rfl
++   rcases a with ⟨j,a⟩
++   rename_i b
++   simp only [rawEval,readEval,eval,raw_eq P n o env e]
++   cases ha:eval P n o env e with
++   | none=>rfl
++   | some x=>
++     simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++     rcases x with ⟨⟨val,p,asks⟩,sound⟩
++     cases val with
++     | nat a=>rfl
++     | tuple vs=>rfl
++     | case c' t v=>
++       by_cases hc:c'=c
++       · subst c'
++         simp only [EvalRes.out,Out.v,ite_true,dif_pos rfl]
++         by_cases hj:j=t
++         · subst t
++           simp only [ite_true,dif_pos rfl]
++           rw [raw_eq P n o (v::env) a]
++           unfold readEval
++           cases eval P n o (v::env) a <;> rfl
++         · simp only [hj,ite_false,dif_neg hj]
++           rw [raw_eq P n o env b]
++           unfold readEval
++           cases eval P n o env b <;> rfl
++       · simp [hc]
++
++ | tup s es=>rfl
++ | cas s ch j e=>rfl
++theorem rawArgs_eq (P:Program)(n:Nat)(o:Oracle)(env:List Value)(es:List Expr):
++ rawArgs n o env es=argsRead P n o env es := by
++ cases es with
++ | nil=>rfl
++ | cons e es=>
++   simp only [rawArgs,argsRead,evalArgs,raw_eq P n o env e,readEval]
++   cases ha:eval P n o env e with
++   | none=>rfl
++   | some a=>
++     simp only [Option.map_some,Option.bind_some,Bind.bind,Pure.pure,Option.bind]
++     rw [rawArgs_eq P n o env es]
++     unfold argsRead
++     cases evalArgs P n o env es <;> rfl
++end
++theorem raw_sound {P n o env e a}(h:rawEval n o env e=some a)(hc:Checks P a.asks):Bound P (.eval env e) a.v a.p :=
++ readSound ((raw_eq P n o env e).symm.trans h) hc
++end LoomE4.Allow639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/PlainColour.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/PlainColour.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..750a49e2b76aad9718a754ac429fa9b9eb2955e2
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/PlainColour.lean
+@@ -0,0 +1,50 @@
++import Shelf4.Reading
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.PlainColour
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++def rules_eqResult:List Rule := [⟨[(.con0 ⟨"order",3⟩ 1)],(.lit ⟨"eqResult", "yes"⟩ (.nat 1))⟩,⟨[.var],(.lit ⟨"eqResult", "no"⟩ (.nat 0))⟩]
++def def_eqResult:Def := ⟨"eqResult",1,.ruled rules_eqResult⟩
++def rules_ltResult:List Rule := [⟨[(.con0 ⟨"order",3⟩ 0)],(.lit ⟨"ltResult", "yes"⟩ (.nat 1))⟩,⟨[.var],(.lit ⟨"ltResult", "no"⟩ (.nat 0))⟩]
++def def_ltResult:Def := ⟨"ltResult",1,.ruled rules_ltResult⟩
++def body_edge: Expr := (.get ⟨"edge", "s0"⟩ (.get ⟨"edge", "s1"⟩ (.loc ⟨"edge", "s2"⟩ 0) (.loc ⟨"edge", "s3"⟩ 1)) (.loc ⟨"edge", "s4"⟩ 2))
++def def_edge: Def := ⟨"edge",3,.plain body_edge⟩
++def body_cells: Expr := (.caseOf ⟨"cells", "s0"⟩ (.prim ⟨"cells", "s1"⟩ .compare (.loc ⟨"cells", "s2"⟩ 1) (.lit ⟨"cells", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cells", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cells", "s5"⟩ (.prim ⟨"cells", "s6"⟩ .sub (.loc ⟨"cells", "s7"⟩ 1) (.lit ⟨"cells", "s8"⟩ (.nat 1))) (.caseOf ⟨"cells", "s9"⟩ (.prim ⟨"cells", "s10"⟩ .compare (.call ⟨"cells", "s11"⟩ 0 [(.prim ⟨"cells", "s12"⟩ .compare (.get ⟨"cells", "s13"⟩ (.loc ⟨"cells", "s14"⟩ 1) (.loc ⟨"cells", "s15"⟩ 0)) (.get ⟨"cells", "s16"⟩ (.loc ⟨"cells", "s17"⟩ 1) (.loc ⟨"cells", "s18"⟩ 0)))]) (.lit ⟨"cells", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"cells", "s20"⟩ (.prim ⟨"cells", "s21"⟩ .compare (.call ⟨"cells", "s22"⟩ 1 [(.prim ⟨"cells", "s23"⟩ .compare (.get ⟨"cells", "s24"⟩ (.loc ⟨"cells", "s25"⟩ 2) (.loc ⟨"cells", "s26"⟩ 1)) (.lit ⟨"cells", "s27"⟩ (.nat 2)))]) (.lit ⟨"cells", "s28"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cells", "s29"⟩ 3 [(.loc ⟨"cells", "s30"⟩ 3), (.loc ⟨"cells", "s31"⟩ 2)]))] (some (.lit ⟨"cells", "s32"⟩ (.nat 3)))))] (some (.lit ⟨"cells", "s33"⟩ (.nat 2)))))))
++def def_cells: Def := ⟨"cells",2,.plain body_cells⟩
++def body_rows: Expr := (.caseOf ⟨"rows", "s0"⟩ (.prim ⟨"rows", "s1"⟩ .compare (.loc ⟨"rows", "s2"⟩ 2) (.lit ⟨"rows", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"rows", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"rows", "s5"⟩ (.prim ⟨"rows", "s6"⟩ .sub (.loc ⟨"rows", "s7"⟩ 2) (.lit ⟨"rows", "s8"⟩ (.nat 1))) (.letIn ⟨"rows", "s9"⟩ (.loc ⟨"rows", "s10"⟩ 0) (.letIn ⟨"rows", "s11"⟩ (.caseOf ⟨"rows", "s12"⟩ (.prim ⟨"rows", "s13"⟩ .compare (.call ⟨"rows", "s14"⟩ 0 [(.prim ⟨"rows", "s15"⟩ .compare (.len ⟨"rows", "s16"⟩ (.get ⟨"rows", "s17"⟩ (.loc ⟨"rows", "s18"⟩ 2) (.loc ⟨"rows", "s19"⟩ 0))) (.loc ⟨"rows", "s20"⟩ 3))]) (.lit ⟨"rows", "s21"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"rows", "s22"⟩ 3 [(.get ⟨"rows", "s23"⟩ (.loc ⟨"rows", "s24"⟩ 3) (.loc ⟨"rows", "s25"⟩ 1)), (.loc ⟨"rows", "s26"⟩ 4)]))] (some (.lit ⟨"rows", "s27"⟩ (.nat 2)))) (.caseOf ⟨"rows", "s28"⟩ (.prim ⟨"rows", "s29"⟩ .compare (.call ⟨"rows", "s30"⟩ 0 [(.prim ⟨"rows", "s31"⟩ .compare (.loc ⟨"rows", "s32"⟩ 0) (.lit ⟨"rows", "s33"⟩ (.nat 1)))]) (.lit ⟨"rows", "s34"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"rows", "s35"⟩ 4 [(.loc ⟨"rows", "s36"⟩ 4), (.loc ⟨"rows", "s37"⟩ 5), (.loc ⟨"rows", "s38"⟩ 2)]))] (some (.loc ⟨"rows", "s39"⟩ 0))))))))
++def def_rows: Def := ⟨"rows",3,.plain body_rows⟩
++def body_sym: Expr := (.caseOf ⟨"sym", "s0"⟩ (.prim ⟨"sym", "s1"⟩ .compare (.loc ⟨"sym", "s2"⟩ 2) (.lit ⟨"sym", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"sym", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"sym", "s5"⟩ (.prim ⟨"sym", "s6"⟩ .sub (.loc ⟨"sym", "s7"⟩ 2) (.lit ⟨"sym", "s8"⟩ (.nat 1))) (.letIn ⟨"sym", "s9"⟩ (.loc ⟨"sym", "s10"⟩ 0) (.caseOf ⟨"sym", "s11"⟩ (.prim ⟨"sym", "s12"⟩ .compare (.call ⟨"sym", "s13"⟩ 0 [(.prim ⟨"sym", "s14"⟩ .compare (.call ⟨"sym", "s15"⟩ 2 [(.loc ⟨"sym", "s16"⟩ 2), (.loc ⟨"sym", "s17"⟩ 3), (.loc ⟨"sym", "s18"⟩ 0)]) (.call ⟨"sym", "s19"⟩ 2 [(.loc ⟨"sym", "s20"⟩ 2), (.loc ⟨"sym", "s21"⟩ 0), (.loc ⟨"sym", "s22"⟩ 3)]))]) (.lit ⟨"sym", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"sym", "s24"⟩ 5 [(.loc ⟨"sym", "s25"⟩ 3), (.loc ⟨"sym", "s26"⟩ 4), (.loc ⟨"sym", "s27"⟩ 1)]))] (some (.lit ⟨"sym", "s28"⟩ (.nat 3))))))))
++def def_sym: Def := ⟨"sym",3,.plain body_sym⟩
++def body_graph: Expr := (.caseOf ⟨"graph", "s0"⟩ (.prim ⟨"graph", "s1"⟩ .compare (.loc ⟨"graph", "s2"⟩ 1) (.lit ⟨"graph", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"graph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"graph", "s5"⟩ (.prim ⟨"graph", "s6"⟩ .sub (.loc ⟨"graph", "s7"⟩ 1) (.lit ⟨"graph", "s8"⟩ (.nat 1))) (.letIn ⟨"graph", "s9"⟩ (.loc ⟨"graph", "s10"⟩ 0) (.caseOf ⟨"graph", "s11"⟩ (.prim ⟨"graph", "s12"⟩ .compare (.call ⟨"graph", "s13"⟩ 0 [(.prim ⟨"graph", "s14"⟩ .compare (.call ⟨"graph", "s15"⟩ 2 [(.loc ⟨"graph", "s16"⟩ 2), (.loc ⟨"graph", "s17"⟩ 0), (.loc ⟨"graph", "s18"⟩ 0)]) (.lit ⟨"graph", "s19"⟩ (.nat 0)))]) (.lit ⟨"graph", "s20"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"graph", "s21"⟩ (.call ⟨"graph", "s22"⟩ 5 [(.loc ⟨"graph", "s23"⟩ 3), (.loc ⟨"graph", "s24"⟩ 1), (.loc ⟨"graph", "s25"⟩ 1)]) (.caseOf ⟨"graph", "s26"⟩ (.prim ⟨"graph", "s27"⟩ .compare (.call ⟨"graph", "s28"⟩ 0 [(.prim ⟨"graph", "s29"⟩ .compare (.loc ⟨"graph", "s30"⟩ 0) (.lit ⟨"graph", "s31"⟩ (.nat 1)))]) (.lit ⟨"graph", "s32"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"graph", "s33"⟩ 6 [(.loc ⟨"graph", "s34"⟩ 5), (.loc ⟨"graph", "s35"⟩ 3)]))] (some (.loc ⟨"graph", "s36"⟩ 0)))))] (some (.lit ⟨"graph", "s37"⟩ (.nat 3))))))))
++def def_graph: Def := ⟨"graph",2,.plain body_graph⟩
++def body_colours: Expr := (.caseOf ⟨"colours", "s0"⟩ (.prim ⟨"colours", "s1"⟩ .compare (.loc ⟨"colours", "s2"⟩ 2) (.lit ⟨"colours", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"colours", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"colours", "s5"⟩ (.prim ⟨"colours", "s6"⟩ .sub (.loc ⟨"colours", "s7"⟩ 2) (.lit ⟨"colours", "s8"⟩ (.nat 1))) (.letIn ⟨"colours", "s9"⟩ (.get ⟨"colours", "s10"⟩ (.loc ⟨"colours", "s11"⟩ 1) (.loc ⟨"colours", "s12"⟩ 0)) (.caseOf ⟨"colours", "s13"⟩ (.prim ⟨"colours", "s14"⟩ .compare (.call ⟨"colours", "s15"⟩ 0 [(.prim ⟨"colours", "s16"⟩ .compare (.loc ⟨"colours", "s17"⟩ 0) (.loc ⟨"colours", "s18"⟩ 0))]) (.lit ⟨"colours", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"colours", "s20"⟩ (.prim ⟨"colours", "s21"⟩ .compare (.call ⟨"colours", "s22"⟩ 1 [(.prim ⟨"colours", "s23"⟩ .compare (.loc ⟨"colours", "s24"⟩ 1) (.loc ⟨"colours", "s25"⟩ 4))]) (.lit ⟨"colours", "s26"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"colours", "s27"⟩ 7 [(.loc ⟨"colours", "s28"⟩ 4), (.loc ⟨"colours", "s29"⟩ 5), (.loc ⟨"colours", "s30"⟩ 3)]))] (some (.lit ⟨"colours", "s31"⟩ (.nat 4)))))] (some (.lit ⟨"colours", "s32"⟩ (.nat 2))))))))
++def def_colours: Def := ⟨"colours",3,.plain body_colours⟩
++def body_edges: Expr := (.caseOf ⟨"edges", "s0"⟩ (.prim ⟨"edges", "s1"⟩ .compare (.loc ⟨"edges", "s2"⟩ 3) (.lit ⟨"edges", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"edges", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"edges", "s5"⟩ (.prim ⟨"edges", "s6"⟩ .sub (.loc ⟨"edges", "s7"⟩ 3) (.lit ⟨"edges", "s8"⟩ (.nat 1))) (.letIn ⟨"edges", "s9"⟩ (.loc ⟨"edges", "s10"⟩ 0) (.caseOf ⟨"edges", "s11"⟩ (.prim ⟨"edges", "s12"⟩ .compare (.call ⟨"edges", "s13"⟩ 0 [(.prim ⟨"edges", "s14"⟩ .compare (.call ⟨"edges", "s15"⟩ 2 [(.loc ⟨"edges", "s16"⟩ 2), (.loc ⟨"edges", "s17"⟩ 4), (.loc ⟨"edges", "s18"⟩ 0)]) (.lit ⟨"edges", "s19"⟩ (.nat 0)))]) (.lit ⟨"edges", "s20"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"edges", "s21"⟩ 8 [(.loc ⟨"edges", "s22"⟩ 3), (.loc ⟨"edges", "s23"⟩ 4), (.loc ⟨"edges", "s24"⟩ 5), (.loc ⟨"edges", "s25"⟩ 1)]))] (some (.caseOf ⟨"edges", "s26"⟩ (.prim ⟨"edges", "s27"⟩ .compare (.call ⟨"edges", "s28"⟩ 0 [(.prim ⟨"edges", "s29"⟩ .compare (.call ⟨"edges", "s30"⟩ 0 [(.prim ⟨"edges", "s31"⟩ .compare (.get ⟨"edges", "s32"⟩ (.loc ⟨"edges", "s33"⟩ 3) (.loc ⟨"edges", "s34"⟩ 4)) (.get ⟨"edges", "s35"⟩ (.loc ⟨"edges", "s36"⟩ 3) (.loc ⟨"edges", "s37"⟩ 0)))]) (.lit ⟨"edges", "s38"⟩ (.nat 0)))]) (.lit ⟨"edges", "s39"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"edges", "s40"⟩ 8 [(.loc ⟨"edges", "s41"⟩ 3), (.loc ⟨"edges", "s42"⟩ 4), (.loc ⟨"edges", "s43"⟩ 5), (.loc ⟨"edges", "s44"⟩ 1)]))] (some (.lit ⟨"edges", "s45"⟩ (.nat 4))))))))))
++def def_edges: Def := ⟨"edges",4,.plain body_edges⟩
++def body_colourGraph: Expr := (.caseOf ⟨"colourGraph", "s0"⟩ (.prim ⟨"colourGraph", "s1"⟩ .compare (.loc ⟨"colourGraph", "s2"⟩ 2) (.lit ⟨"colourGraph", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"colourGraph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"colourGraph", "s5"⟩ (.prim ⟨"colourGraph", "s6"⟩ .sub (.loc ⟨"colourGraph", "s7"⟩ 2) (.lit ⟨"colourGraph", "s8"⟩ (.nat 1))) (.letIn ⟨"colourGraph", "s9"⟩ (.loc ⟨"colourGraph", "s10"⟩ 0) (.letIn ⟨"colourGraph", "s11"⟩ (.call ⟨"colourGraph", "s12"⟩ 8 [(.loc ⟨"colourGraph", "s13"⟩ 2), (.loc ⟨"colourGraph", "s14"⟩ 3), (.loc ⟨"colourGraph", "s15"⟩ 0), (.loc ⟨"colourGraph", "s16"⟩ 0)]) (.caseOf ⟨"colourGraph", "s17"⟩ (.prim ⟨"colourGraph", "s18"⟩ .compare (.call ⟨"colourGraph", "s19"⟩ 0 [(.prim ⟨"colourGraph", "s20"⟩ .compare (.loc ⟨"colourGraph", "s21"⟩ 0) (.lit ⟨"colourGraph", "s22"⟩ (.nat 1)))]) (.lit ⟨"colourGraph", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"colourGraph", "s24"⟩ 9 [(.loc ⟨"colourGraph", "s25"⟩ 4), (.loc ⟨"colourGraph", "s26"⟩ 5), (.loc ⟨"colourGraph", "s27"⟩ 2)]))] (some (.loc ⟨"colourGraph", "s28"⟩ 0))))))))
++def def_colourGraph: Def := ⟨"colourGraph",3,.plain body_colourGraph⟩
++def body_cliqueMembers: Expr := (.caseOf ⟨"cliqueMembers", "s0"⟩ (.prim ⟨"cliqueMembers", "s1"⟩ .compare (.loc ⟨"cliqueMembers", "s2"⟩ 2) (.lit ⟨"cliqueMembers", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliqueMembers", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cliqueMembers", "s5"⟩ (.prim ⟨"cliqueMembers", "s6"⟩ .sub (.loc ⟨"cliqueMembers", "s7"⟩ 2) (.lit ⟨"cliqueMembers", "s8"⟩ (.nat 1))) (.letIn ⟨"cliqueMembers", "s9"⟩ (.get ⟨"cliqueMembers", "s10"⟩ (.loc ⟨"cliqueMembers", "s11"⟩ 1) (.loc ⟨"cliqueMembers", "s12"⟩ 0)) (.caseOf ⟨"cliqueMembers", "s13"⟩ (.prim ⟨"cliqueMembers", "s14"⟩ .compare (.call ⟨"cliqueMembers", "s15"⟩ 0 [(.prim ⟨"cliqueMembers", "s16"⟩ .compare (.loc ⟨"cliqueMembers", "s17"⟩ 0) (.loc ⟨"cliqueMembers", "s18"⟩ 0))]) (.lit ⟨"cliqueMembers", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"cliqueMembers", "s20"⟩ (.prim ⟨"cliqueMembers", "s21"⟩ .compare (.call ⟨"cliqueMembers", "s22"⟩ 1 [(.prim ⟨"cliqueMembers", "s23"⟩ .compare (.loc ⟨"cliqueMembers", "s24"⟩ 1) (.loc ⟨"cliqueMembers", "s25"⟩ 4))]) (.lit ⟨"cliqueMembers", "s26"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliqueMembers", "s27"⟩ 10 [(.loc ⟨"cliqueMembers", "s28"⟩ 4), (.loc ⟨"cliqueMembers", "s29"⟩ 5), (.loc ⟨"cliqueMembers", "s30"⟩ 3)]))] (some (.lit ⟨"cliqueMembers", "s31"⟩ (.nat 5)))))] (some (.lit ⟨"cliqueMembers", "s32"⟩ (.nat 2))))))))
++def def_cliqueMembers: Def := ⟨"cliqueMembers",3,.plain body_cliqueMembers⟩
++def body_cliquePairs: Expr := (.caseOf ⟨"cliquePairs", "s0"⟩ (.prim ⟨"cliquePairs", "s1"⟩ .compare (.loc ⟨"cliquePairs", "s2"⟩ 3) (.lit ⟨"cliquePairs", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliquePairs", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cliquePairs", "s5"⟩ (.prim ⟨"cliquePairs", "s6"⟩ .sub (.loc ⟨"cliquePairs", "s7"⟩ 3) (.lit ⟨"cliquePairs", "s8"⟩ (.nat 1))) (.letIn ⟨"cliquePairs", "s9"⟩ (.loc ⟨"cliquePairs", "s10"⟩ 0) (.letIn ⟨"cliquePairs", "s11"⟩ (.get ⟨"cliquePairs", "s12"⟩ (.loc ⟨"cliquePairs", "s13"⟩ 3) (.loc ⟨"cliquePairs", "s14"⟩ 0)) (.letIn ⟨"cliquePairs", "s15"⟩ (.get ⟨"cliquePairs", "s16"⟩ (.loc ⟨"cliquePairs", "s17"⟩ 4) (.loc ⟨"cliquePairs", "s18"⟩ 5)) (.caseOf ⟨"cliquePairs", "s19"⟩ (.prim ⟨"cliquePairs", "s20"⟩ .compare (.call ⟨"cliquePairs", "s21"⟩ 1 [(.prim ⟨"cliquePairs", "s22"⟩ .compare (.loc ⟨"cliquePairs", "s23"⟩ 1) (.loc ⟨"cliquePairs", "s24"⟩ 0))]) (.lit ⟨"cliquePairs", "s25"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"cliquePairs", "s26"⟩ (.prim ⟨"cliquePairs", "s27"⟩ .compare (.call ⟨"cliquePairs", "s28"⟩ 0 [(.prim ⟨"cliquePairs", "s29"⟩ .compare (.call ⟨"cliquePairs", "s30"⟩ 2 [(.loc ⟨"cliquePairs", "s31"⟩ 5), (.loc ⟨"cliquePairs", "s32"⟩ 2), (.loc ⟨"cliquePairs", "s33"⟩ 1)]) (.lit ⟨"cliquePairs", "s34"⟩ (.nat 1)))]) (.lit ⟨"cliquePairs", "s35"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliquePairs", "s36"⟩ 11 [(.loc ⟨"cliquePairs", "s37"⟩ 6), (.loc ⟨"cliquePairs", "s38"⟩ 7), (.loc ⟨"cliquePairs", "s39"⟩ 8), (.loc ⟨"cliquePairs", "s40"⟩ 4)]))] (some (.lit ⟨"cliquePairs", "s41"⟩ (.nat 5)))))] (some (.lit ⟨"cliquePairs", "s42"⟩ (.nat 5))))))))))
++def def_cliquePairs: Def := ⟨"cliquePairs",4,.plain body_cliquePairs⟩
++def body_cliqueGraph: Expr := (.caseOf ⟨"cliqueGraph", "s0"⟩ (.prim ⟨"cliqueGraph", "s1"⟩ .compare (.loc ⟨"cliqueGraph", "s2"⟩ 2) (.lit ⟨"cliqueGraph", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliqueGraph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cliqueGraph", "s5"⟩ (.prim ⟨"cliqueGraph", "s6"⟩ .sub (.loc ⟨"cliqueGraph", "s7"⟩ 2) (.lit ⟨"cliqueGraph", "s8"⟩ (.nat 1))) (.letIn ⟨"cliqueGraph", "s9"⟩ (.loc ⟨"cliqueGraph", "s10"⟩ 0) (.letIn ⟨"cliqueGraph", "s11"⟩ (.call ⟨"cliqueGraph", "s12"⟩ 11 [(.loc ⟨"cliqueGraph", "s13"⟩ 2), (.loc ⟨"cliqueGraph", "s14"⟩ 3), (.loc ⟨"cliqueGraph", "s15"⟩ 0), (.loc ⟨"cliqueGraph", "s16"⟩ 0)]) (.caseOf ⟨"cliqueGraph", "s17"⟩ (.prim ⟨"cliqueGraph", "s18"⟩ .compare (.call ⟨"cliqueGraph", "s19"⟩ 0 [(.prim ⟨"cliqueGraph", "s20"⟩ .compare (.loc ⟨"cliqueGraph", "s21"⟩ 0) (.lit ⟨"cliqueGraph", "s22"⟩ (.nat 1)))]) (.lit ⟨"cliqueGraph", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliqueGraph", "s24"⟩ 12 [(.loc ⟨"cliqueGraph", "s25"⟩ 4), (.loc ⟨"cliqueGraph", "s26"⟩ 5), (.loc ⟨"cliqueGraph", "s27"⟩ 2)]))] (some (.loc ⟨"cliqueGraph", "s28"⟩ 0))))))))
++def def_cliqueGraph: Def := ⟨"cliqueGraph",3,.plain body_cliqueGraph⟩
++def body_main: Expr := (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.call ⟨"main", "s2"⟩ 0 [(.prim ⟨"main", "s3"⟩ .compare (.len ⟨"main", "s4"⟩ (.loc ⟨"main", "s5"⟩ 0)) (.lit ⟨"main", "s6"⟩ (.nat 5)))]) (.lit ⟨"main", "s7"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s8"⟩ (.get ⟨"main", "s9"⟩ (.loc ⟨"main", "s10"⟩ 1) (.lit ⟨"main", "s11"⟩ (.nat 0))) (.letIn ⟨"main", "s12"⟩ (.get ⟨"main", "s13"⟩ (.loc ⟨"main", "s14"⟩ 2) (.lit ⟨"main", "s15"⟩ (.nat 1))) (.letIn ⟨"main", "s16"⟩ (.get ⟨"main", "s17"⟩ (.loc ⟨"main", "s18"⟩ 3) (.lit ⟨"main", "s19"⟩ (.nat 2))) (.letIn ⟨"main", "s20"⟩ (.get ⟨"main", "s21"⟩ (.loc ⟨"main", "s22"⟩ 4) (.lit ⟨"main", "s23"⟩ (.nat 3))) (.letIn ⟨"main", "s24"⟩ (.get ⟨"main", "s25"⟩ (.loc ⟨"main", "s26"⟩ 5) (.lit ⟨"main", "s27"⟩ (.nat 4))) (.caseOf ⟨"main", "s28"⟩ (.prim ⟨"main", "s29"⟩ .compare (.call ⟨"main", "s30"⟩ 0 [(.prim ⟨"main", "s31"⟩ .compare (.loc ⟨"main", "s32"⟩ 4) (.loc ⟨"main", "s33"⟩ 4))]) (.lit ⟨"main", "s34"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s35"⟩ (.prim ⟨"main", "s36"⟩ .compare (.call ⟨"main", "s37"⟩ 0 [(.prim ⟨"main", "s38"⟩ .compare (.loc ⟨"main", "s39"⟩ 4) (.loc ⟨"main", "s40"⟩ 4))]) (.lit ⟨"main", "s41"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s42"⟩ (.prim ⟨"main", "s43"⟩ .compare (.call ⟨"main", "s44"⟩ 0 [(.prim ⟨"main", "s45"⟩ .compare (.len ⟨"main", "s46"⟩ (.loc ⟨"main", "s47"⟩ 4)) (.loc ⟨"main", "s48"⟩ 6))]) (.lit ⟨"main", "s49"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s50"⟩ (.prim ⟨"main", "s51"⟩ .compare (.call ⟨"main", "s52"⟩ 0 [(.prim ⟨"main", "s53"⟩ .compare (.len ⟨"main", "s54"⟩ (.loc ⟨"main", "s55"⟩ 4)) (.loc ⟨"main", "s56"⟩ 7))]) (.lit ⟨"main", "s57"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s58"⟩ (.prim ⟨"main", "s59"⟩ .compare (.call ⟨"main", "s60"⟩ 0 [(.prim ⟨"main", "s61"⟩ .compare (.len ⟨"main", "s62"⟩ (.loc ⟨"main", "s63"⟩ 4)) (.loc ⟨"main", "s64"⟩ 7))]) (.lit ⟨"main", "s65"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s66"⟩ (.prim ⟨"main", "s67"⟩ .compare (.call ⟨"main", "s68"⟩ 0 [(.prim ⟨"main", "s69"⟩ .compare (.call ⟨"main", "s70"⟩ 1 [(.prim ⟨"main", "s71"⟩ .compare (.loc ⟨"main", "s72"⟩ 9) (.loc ⟨"main", "s73"⟩ 8))]) (.lit ⟨"main", "s74"⟩ (.nat 0)))]) (.lit ⟨"main", "s75"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s76"⟩ (.call ⟨"main", "s77"⟩ 4 [(.loc ⟨"main", "s78"⟩ 8), (.loc ⟨"main", "s79"⟩ 10), (.loc ⟨"main", "s80"⟩ 10)]) (.caseOf ⟨"main", "s81"⟩ (.prim ⟨"main", "s82"⟩ .compare (.call ⟨"main", "s83"⟩ 0 [(.prim ⟨"main", "s84"⟩ .compare (.loc ⟨"main", "s85"⟩ 0) (.lit ⟨"main", "s86"⟩ (.nat 1)))]) (.lit ⟨"main", "s87"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s88"⟩ (.call ⟨"main", "s89"⟩ 6 [(.loc ⟨"main", "s90"⟩ 10), (.loc ⟨"main", "s91"⟩ 12)]) (.caseOf ⟨"main", "s92"⟩ (.prim ⟨"main", "s93"⟩ .compare (.call ⟨"main", "s94"⟩ 0 [(.prim ⟨"main", "s95"⟩ .compare (.loc ⟨"main", "s96"⟩ 0) (.lit ⟨"main", "s97"⟩ (.nat 1)))]) (.lit ⟨"main", "s98"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s99"⟩ (.call ⟨"main", "s100"⟩ 7 [(.loc ⟨"main", "s101"⟩ 11), (.loc ⟨"main", "s102"⟩ 13), (.loc ⟨"main", "s103"⟩ 14)]) (.caseOf ⟨"main", "s104"⟩ (.prim ⟨"main", "s105"⟩ .compare (.call ⟨"main", "s106"⟩ 0 [(.prim ⟨"main", "s107"⟩ .compare (.loc ⟨"main", "s108"⟩ 0) (.lit ⟨"main", "s109"⟩ (.nat 1)))]) (.lit ⟨"main", "s110"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s111"⟩ (.call ⟨"main", "s112"⟩ 9 [(.loc ⟨"main", "s113"⟩ 14), (.loc ⟨"main", "s114"⟩ 13), (.loc ⟨"main", "s115"⟩ 16)]) (.caseOf ⟨"main", "s116"⟩ (.prim ⟨"main", "s117"⟩ .compare (.call ⟨"main", "s118"⟩ 0 [(.prim ⟨"main", "s119"⟩ .compare (.loc ⟨"main", "s120"⟩ 0) (.lit ⟨"main", "s121"⟩ (.nat 1)))]) (.lit ⟨"main", "s122"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s123"⟩ (.call ⟨"main", "s124"⟩ 10 [(.loc ⟨"main", "s125"⟩ 14), (.loc ⟨"main", "s126"⟩ 18), (.loc ⟨"main", "s127"⟩ 17)]) (.caseOf ⟨"main", "s128"⟩ (.prim ⟨"main", "s129"⟩ .compare (.call ⟨"main", "s130"⟩ 0 [(.prim ⟨"main", "s131"⟩ .compare (.loc ⟨"main", "s132"⟩ 0) (.lit ⟨"main", "s133"⟩ (.nat 1)))]) (.lit ⟨"main", "s134"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"main", "s135"⟩ 12 [(.loc ⟨"main", "s136"⟩ 18), (.loc ⟨"main", "s137"⟩ 16), (.loc ⟨"main", "s138"⟩ 19)]))] (some (.loc ⟨"main", "s139"⟩ 0)))))] (some (.loc ⟨"main", "s140"⟩ 0)))))] (some (.loc ⟨"main", "s141"⟩ 0)))))] (some (.loc ⟨"main", "s142"⟩ 0)))))] (some (.loc ⟨"main", "s143"⟩ 0)))))] (some (.lit ⟨"main", "s144"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s145"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s146"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s147"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s148"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s149"⟩ (.nat 2))))))))))] (some (.lit ⟨"main", "s150"⟩ (.nat 2))))
++def def_main: Def := ⟨"main",1,.plain body_main⟩
++def program : Program := ⟨[],[def_eqResult,def_ltResult,def_edge,def_cells,def_rows,def_sym,def_graph,def_colours,def_edges,def_colourGraph,def_cliqueMembers,def_cliquePairs,def_cliqueGraph,def_main],13⟩
++theorem val_eqResult (vs:List Value): program.value 0 vs=(firstMatch rules_eqResult vs).bind fun r=>ev program.value r.1 r.2 := value_ruled (d:=def_eqResult) rfl rfl
++theorem val_ltResult (vs:List Value): program.value 1 vs=(firstMatch rules_ltResult vs).bind fun r=>ev program.value r.1 r.2 := value_ruled (d:=def_ltResult) rfl rfl
++theorem val_edge (vs:List Value): program.value 2 vs=ev program.value vs body_edge := value_plain (d:=def_edge) rfl rfl
++theorem val_cells (vs:List Value): program.value 3 vs=ev program.value vs body_cells := value_plain (d:=def_cells) rfl rfl
++theorem val_rows (vs:List Value): program.value 4 vs=ev program.value vs body_rows := value_plain (d:=def_rows) rfl rfl
++theorem val_sym (vs:List Value): program.value 5 vs=ev program.value vs body_sym := value_plain (d:=def_sym) rfl rfl
++theorem val_graph (vs:List Value): program.value 6 vs=ev program.value vs body_graph := value_plain (d:=def_graph) rfl rfl
++theorem val_colours (vs:List Value): program.value 7 vs=ev program.value vs body_colours := value_plain (d:=def_colours) rfl rfl
++theorem val_edges (vs:List Value): program.value 8 vs=ev program.value vs body_edges := value_plain (d:=def_edges) rfl rfl
++theorem val_colourGraph (vs:List Value): program.value 9 vs=ev program.value vs body_colourGraph := value_plain (d:=def_colourGraph) rfl rfl
++theorem val_cliqueMembers (vs:List Value): program.value 10 vs=ev program.value vs body_cliqueMembers := value_plain (d:=def_cliqueMembers) rfl rfl
++theorem val_cliquePairs (vs:List Value): program.value 11 vs=ev program.value vs body_cliquePairs := value_plain (d:=def_cliquePairs) rfl rfl
++theorem val_cliqueGraph (vs:List Value): program.value 12 vs=ev program.value vs body_cliqueGraph := value_plain (d:=def_cliqueGraph) rfl rfl
++theorem val_main (vs:List Value): program.value 13 vs=ev program.value vs body_main := value_plain (d:=def_main) rfl rfl
++end LoomE4.PlainColour
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/Price.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/Price.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4937078c33151810fb42a7e9f023af22acdd38c3
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/Price.lean
+@@ -0,0 +1,284 @@
++import Shelf4.Meaning
++import LoomE4.Width
++set_option linter.all false
++set_option linter.deprecated false
++
++namespace LoomE4
++namespace ColourPrice631
++
++-- Explicitly index the bound Shelf4 value derivations by their compositional quote.
++inductive Priced (P : Program) : Control → Value → Pair → Prop where
++  | ret {v} : Priced P (.ret v) v ⟨0,0⟩
++  | enter {x v p} : Priced P (.transfer P.entry [x]) v p → Priced P (.enter x) v (entryQuote.price + p)
++  | loc {env s i v} : env[i]? = some v → Priced P (.eval env (.loc s i)) v localQuote.price
++  | lit {env s v} : Priced P (.eval env (.lit s v)) v literalQuote.price
++  | letIn {env s a b w v p q} : Priced P (.eval env a) w p → Priced P (.eval (w :: env) b) v q →
++      Priced P (.eval env (.letIn s a b)) v (p+q)
++  | call {env s f es v p} : Priced P (.obtain env s (.call f) [] es) v p → Priced P (.eval env (.call s f es)) v p
++  | tup {env s es v p} : Priced P (.obtain env s .tup [] es) v p → Priced P (.eval env (.tup s es)) v p
++  | cas {env s c j e v p} : Priced P (.obtain env s (.cas c j) [] [e]) v p → Priced P (.eval env (.cas s c j e)) v p
++  | prim {env s op l r v p} : Priced P (.obtain env s (.prim op) [] [l, r]) v p → Priced P (.eval env (.prim s op l r)) v p
++  | len {env s t v p} : Priced P (.obtain env s .len [] [t]) v p → Priced P (.eval env (.len s t)) v p
++  | get {env s t i v p} : Priced P (.obtain env s .get [] [t, i]) v p → Priced P (.eval env (.get s t i)) v p
++  | caseOf {env s e c arms els w next v p q} : Priced P (.eval env e) w p → analyse env c arms els w = some next →
++      Priced P next v q → Priced P (.eval env (.caseOf s e c arms els)) v (p+q)
++  | child {env s op done e es w v p q} : Priced P (.eval env e) w p → Priced P (.obtain env s op (done ++ [w]) es) v q →
++      Priced P (.obtain env s op done (e :: es)) v (p+q)
++  | event {env s op done q c v p} : op.event done = some (q, c) → Priced P c v p →
++      Priced P (.obtain env s op done []) v (q.price+p)
++  | plain {f vs d e v p} : P.defs[f]? = some d → d.body = .plain e → Priced P (.eval vs e) v p → Priced P (.transfer f vs) v p
++  | ruled {f vs d rs bs e v p} : P.defs[f]? = some d → d.body = .ruled rs → firstMatch rs vs = some (bs, e) →
++      Priced P (.eval bs e) v p → Priced P (.transfer f vs) v p
++
++theorem gives_to_priced {P c v} (h : Gives P c v) : ∃ p, Priced P c v p := by
++  induction h with
++  | ret => exact ⟨_, .ret⟩
++  | enter _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_, .enter hp⟩
++  | loc h => exact ⟨_, .loc h⟩
++  | lit => exact ⟨_,.lit⟩
++  | letIn _ _ ih₁ ih₂ =>
++    obtain ⟨_,h₁⟩ := ih₁
++    obtain ⟨_,h₂⟩ := ih₂
++    exact ⟨_,.letIn h₁ h₂⟩
++  | call _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.call hp⟩
++  | tup _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.tup hp⟩
++  | cas _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.cas hp⟩
++  | prim _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.prim hp⟩
++  | len _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.len hp⟩
++  | get _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.get hp⟩
++  | caseOf _ ha _ ih₁ ih₂ =>
++    obtain ⟨_,h₁⟩ := ih₁
++    obtain ⟨_,h₂⟩ := ih₂
++    exact ⟨_, .caseOf h₁ ha h₂⟩
++  | child _ _ ih₁ ih₂ =>
++    obtain ⟨_,h₁⟩ := ih₁
++    obtain ⟨_,h₂⟩ := ih₂
++    exact ⟨_, .child h₁ h₂⟩
++  | event h _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.event h hp⟩
++  | plain hd hb _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.plain hd hb hp⟩
++  | ruled hd hb hm _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.ruled hd hb hm hp⟩
++
++-- This is a strengthened Gives.reach with its price index retained.
++theorem priced_reach {P c v p} (h : Priced P c v p) :
++    ∀ k b t, ∃ t', Reach P none ⟨c,k,b+p,t⟩ ⟨.ret v,k,b,t'⟩ := by
++  have paid {c c' v s q p} (hp : ∀ k, plan P c k = .pay s q c' k)
++      (h : ∀ k b t, ∃ t', Reach P none ⟨c',k,b+p,t⟩ ⟨.ret v,k,b,t'⟩) :
++      ∀ k b t, ∃ t', Reach P none ⟨c,k,b+(q.price+p),t⟩ ⟨.ret v,k,b,t'⟩ := by
++    intro k b t
++    obtain ⟨t₁,h₁⟩ := reach_paid (b := b+p) (t := t) (hp k)
++    obtain ⟨t₂,h₂⟩ := h k b t₁
++    exact ⟨t₂, by rw [Pair.split]; exact h₁.trans h₂⟩
++  have moved {c c' v p} (hp : ∀ k, plan P c k = .move c' k)
++      (h : ∀ k b t, ∃ t', Reach P none ⟨c',k,b+p,t⟩ ⟨.ret v,k,b,t'⟩) :
++      ∀ k b t, ∃ t', Reach P none ⟨c,k,b+p,t⟩ ⟨.ret v,k,b,t'⟩ :=
++    fun k b t => (h k b t).imp fun _ h => reach_move (hp k) h
++  have two {c c₁ c₂ f w v p q} (hp : ∀ k, plan P c k = .move c₁ (f::k))
++      (hf : ∀ k, plan P (.ret w) (f::k) = .move c₂ k)
++      (h₁ : ∀ k b t, ∃ t', Reach P none ⟨c₁,k,b+p,t⟩ ⟨.ret w,k,b,t'⟩)
++      (h₂ : ∀ k b t, ∃ t', Reach P none ⟨c₂,k,b+q,t⟩ ⟨.ret v,k,b,t'⟩) :
++      ∀ k b t, ∃ t', Reach P none ⟨c,k,b+(p+q),t⟩ ⟨.ret v,k,b,t'⟩ := by
++    intro k b t
++    obtain ⟨t₁,r₁⟩ := h₁ (f::k) (b+q) t
++    obtain ⟨t₂,r₂⟩ := h₂ k b t₁
++    exact ⟨t₂, by rw [Pair.split]; exact reach_move (hp k) (r₁.trans (reach_move (hf k) r₂))⟩
++  have here {v} : ∀ k b t, ∃ t', Reach P none ⟨.ret v,k,b+⟨0,0⟩,t⟩ ⟨.ret v,k,b,t'⟩ :=
++    fun _ _ t => ⟨t,.refl _⟩
++  induction h with
++  | ret => exact here
++  | enter _ ih => exact paid (fun _ => rfl) ih
++  | loc h => exact paid (q := localQuote) (fun _ => by simp only [plan,h];rfl) here
++  | @lit env s v => exact paid (c := .eval env (.lit s v)) (c' := .ret v) (s := s) (q := literalQuote) (fun _ => rfl) here
++  | letIn _ _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => rfl) ih₁ ih₂
++  | caseOf _ ha _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => by simp only [plan,ha]) ih₁ ih₂
++  | child _ _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => rfl) ih₁ ih₂
++  | event h _ ih => exact paid (fun _ => by simp only [plan,h];rfl) ih
++  | plain hd hb _ ih => exact moved (fun _ => by simp only [plan,hd,hb]) ih
++  | ruled hd hb hm _ ih => exact moved (fun _ => by simp only [plan,hd,hb,hm]) ih
++  | _ => exact moved (fun _ => rfl) (by assumption)
++
++theorem priced_returns {P x v p} (h : Priced P (.enter x) v p) : Returns P x v p := by
++  obtain ⟨t,hr⟩ := priced_reach h [] ⟨0,0⟩ []
++  have hrun : Runs P none x (⟨0,0⟩ + p) ⟨.returned v,⟨0,0⟩,t⟩ := ⟨_,hr,rfl⟩
++  have eqp : total t = p := by
++    have h := account hrun
++    exact Pair.ext' (by simp at h; omega) (by simp at h; omega)
++  rw [←eqp]
++  exact behaves_of_finished hrun rfl
++
++theorem priced_amount_unique {P x v v' p p'}
++    (h : Priced P (.enter x) v p) (h' : Priced P (.enter x) v' p') : v = v' ∧ p=p' :=
++  Returns.unique (priced_returns h) (priced_returns h')
++
++-- Per-event envelopes of the actual E4 quotes under header width hypotheses.
++def cmpBound (l : Nat) : Nat := 4*l+4+4*bits (4*l+4)
++def subBound (l : Nat) : Nat := 5*l+4*bits (4*l+4)+2
++def shrBound (r l : Nat) : Nat := 3*r+2*l+4*bits (2*(r+2))
++def andBound (r : Nat) : Nat := r+4+4*bits (2*(r+3))
++
++theorem cmp_bound {x y l : Nat} (hx : bits x ≤ l) (hy : bits y ≤ l) :
++    (compareQuote x y).work ≤ cmpBound l ∧ (compareQuote x y).cons ≤ 2 := by
++  have hp : pw (bits x) (bits y) ≤ bits (4*l+4) := bits_mono (by omega)
++  have hm : max (bits x) (bits y) ≤ l := by omega
++  unfold compareQuote cmpBound
++  dsimp only
++  split <;> simp only [Quote.known] <;> omega
++
++theorem sub_bound {x y l : Nat} (hx : bits x ≤ l) (hy : bits y ≤ l) :
++    (subQuote x y).work ≤ subBound l ∧ (subQuote x y).cons ≤ l := by
++  have hp : pw (bits x) (bits y) ≤ bits (4*l+4) := bits_mono (by omega)
++  have hm : max (bits x) (bits y) ≤ l := by omega
++  have hc := bits_mono (Nat.sub_le x y)
++  unfold subQuote subBound
++  dsimp only
++  omega
++
++theorem shr_bound {x y r l : Nat} (hx : bits x ≤ r) (hy : bits y ≤ l) :
++    (shrQuote x y).work ≤ shrBound r l ∧ (shrQuote x y).cons ≤ r := by
++  have hr : 1≤r := Nat.le_trans (bits_pos x) hx
++  have hp : bits (2*(bits x+2)) ≤ bits (2*(r+2)) := bits_mono (by omega)
++  have hR : max 1 (bits x - leastOf (bits y)) ≤ r := by omega
++  unfold shrQuote shrBound
++  dsimp only
++  split <;> omega
++
++theorem and_one_bound {x r : Nat} (hx : bits x ≤ r) :
++    (andQuote x 1).work ≤ andBound r ∧ (andQuote x 1).cons ≤ 1 := by
++  have he : bits 1 = 1 := by decide
++  have hp : pw (bits x) (bits 1) ≤ bits (2*(r+3)) := bits_mono (by omega)
++  have hc := (and_range x 1).2
++  unfold andQuote andBound bitSteps
++  dsimp only
++  rw [he] at hp hc ⊢
++  omega
++
++theorem get_inside_bound {xs : List Value} {i l : Nat} (hi : bits i ≤ l) (h : i<xs.length) :
++    (getEvent (.tuple xs) (.nat i)).1.work ≤ 2+l ∧
++    (getEvent (.tuple xs) (.nat i)).1.cons = 0 := by
++  simp [getEvent, List.getElem?_eq_getElem h, Quote.known]
++  omega
++
++theorem tuple_len_bound {xs : List Value} {l : Nat} (h : bits xs.length ≤ l) :
++    (lengthEvent (.tuple xs)).1.work ≤ 1+l ∧ (lengthEvent (.tuple xs)).1.cons ≤ l := by
++  simp [lengthEvent, Quote.known,h]
++
++-- The actual row self-comparison proves any n,k-only bound on unbounded malformed payloads impossible.
++theorem unbounded_row_quote (W : Nat) :
++    W < (compareQuote (2^(W+1)) (2^(W+1))).work := by
++  have hb : W+1 < bits (2^(W+1)) := lt_bits_of_two_pow_le (Nat.le_refl _)
++  simp [compareQuote,Quote.known]
++  omega
++
++inductive Tag where
++  | unit | get | len | cmp | rowCmp | sub | shr | band
++deriving DecidableEq
++
++def eventCount (i : Tag) : List (Tag × Pair) → Nat
++  | [] => 0
++  | (j,_)::xs => (if i=j then 1 else 0) + eventCount i xs
++
++def debitSum : List (Tag × Pair) → Pair
++  | [] => ⟨0,0⟩
++  | (_,p)::xs => p + debitSum xs
++
++def scaleBill (m : Nat) (p : Pair) : Pair := ⟨m*p.W,m*p.C⟩
++
++def allowanceSum (c : Tag → Nat) (q : Tag → Pair) : Pair :=
++  scaleBill (c .unit) (q .unit) +
++  scaleBill (c .get) (q .get) +
++  scaleBill (c .len) (q .len) +
++  scaleBill (c .cmp) (q .cmp) +
++  scaleBill (c .rowCmp) (q .rowCmp) +
++  scaleBill (c .sub) (q .sub) +
++  scaleBill (c .shr) (q .shr) +
++  scaleBill (c .band) (q .band)
++
++theorem allowance_cons (q : Tag → Pair) (a : Tag × Pair) (xs : List (Tag × Pair)) :
++    allowanceSum (fun j => eventCount j (a::xs)) q =
++    q a.1 + allowanceSum (fun j => eventCount j xs) q := by
++  obtain ⟨i,p⟩ := a
++  apply Pair.ext'
++  all_goals cases i <;> simp [allowanceSum, eventCount, scaleBill, Nat.add_mul] <;> omega
++
++theorem sum_bound (q : Tag → Pair) (xs : List (Tag × Pair))
++    (h : ∀ a ∈ xs, a.2 ≤ q a.1) :
++    debitSum xs ≤ allowanceSum (fun j => eventCount j xs) q := by
++  induction xs with
++  | nil => simp [debitSum, allowanceSum, eventCount, scaleBill, Pair.le_def]
++  | cons a xs ih =>
++    rw [allowance_cons]
++    have ha := h a (by simp)
++    have hs := ih (fun b hb => h b (by exact List.mem_cons_of_mem _ hb))
++    rcases ha with ⟨haW,haC⟩
++    rcases hs with ⟨hsW,hsC⟩
++    simp [debitSum, Pair.le_def]
++    omega
++
++theorem counts_bound (c d : Tag → Nat) (q : Tag → Pair) (h : ∀ i, c i ≤ d i) :
++    allowanceSum c q ≤ allowanceSum d q := by
++  have hp (i : Tag) := Nat.mul_le_mul_right (q i).W (h i)
++  have hq (i : Tag) := Nat.mul_le_mul_right (q i).C (h i)
++  have hp₁ := hp .unit; have hq₁ := hq .unit
++  have hp₂ := hp .get; have hq₂ := hq .get
++  have hp₃ := hp .len; have hq₃ := hq .len
++  have hp₄ := hp .cmp; have hq₄ := hq .cmp
++  have hp₅ := hp .rowCmp; have hq₅ := hq .rowCmp
++  have hp₆ := hp .sub; have hq₆ := hq .sub
++  have hp₇ := hp .shr; have hq₇ := hq .shr
++  have hp₈ := hp .band; have hq₈ := hq .band
++  simp [allowanceSum,scaleBill,Pair.le_def]
++  omega
++
++theorem allowance_bounds_sum {xs : List (Tag × Pair)} {q : Tag → Pair} {c : Tag → Nat}
++    (h : ∀ a ∈ xs, a.2 ≤ q a.1) (hc : ∀ j, eventCount j xs ≤ c j) :
++    debitSum xs ≤ allowanceSum c q := by
++  have s := sum_bound q xs h
++  have t := counts_bound _ _ q hc
++  exact ⟨Nat.le_trans s.1 t.1, Nat.le_trans s.2 t.2⟩
++
++def nKCounts (n k : Nat) (i : Tag) : Nat :=
++  let A := n*(n-1)/2
++  let B := k*(k-1)/2
++  match i with
++  | .unit => 115+105*n+42*k+66*A+33*B
++  | .get => 5+5*n+k+5*A+3*B
++  | .len => 4
++  | .cmp => 31+21*n+9*k+9*A+5*B
++  | .rowCmp => n
++  | .sub => 4*n+2*k+2*A+B
++  | .shr => 2*n+3*A+B
++  | .band => n+3*A+B
++
++def nKTariffs (n : Nat) (i : Tag) : Pair :=
++  let r := max 1 n
++  let l := bits (max 5 n)
++  match i with
++  | .unit => ⟨1,0⟩
++  | .get => ⟨2+l,0⟩
++  | .len => ⟨1+l,l⟩
++  | .cmp => ⟨cmpBound l,2⟩
++  | .rowCmp => ⟨cmpBound r,2⟩
++  | .sub => ⟨subBound l,l⟩
++  | .shr => ⟨shrBound r l,r⟩
++  | .band => ⟨andBound r,1⟩
++
++def nKGrant (n k : Nat) : Pair := allowanceSum (nKCounts n k) (nKTariffs n)
++
++-- The counted and width-bounded exact trace owes these two premises.
++theorem nK_grant_returns {P x v p xs n k} (h : Priced P (.enter x) v p)
++    (hs : debitSum xs = p)
++    (ht : ∀ a ∈ xs, a.2 ≤ nKTariffs n a.1)
++    (hc : ∀ i, eventCount i xs ≤ nKCounts n k i) :
++    ∃ o, Runs P none x (nKGrant n k) o ∧ o.result = .returned v ∧ total o.trace = p := by
++  have hb : p ≤ nKGrant n k := hs ▸ allowance_bounds_sum ht hc
++  obtain ⟨o,ho,_,hgood,_⟩ := priced_returns h (nKGrant n k)
++  have ⟨hr,hp,_⟩ := hgood hb
++  exact ⟨o,ho,hr,hp⟩
++
++theorem examples_match : nKGrant 0 0 = ⟨1272,74⟩ ∧
++    nKGrant 3 3 = ⟨8982,494⟩ ∧ nKGrant 12 3 = ⟨76096,5547⟩ := by decide
++
++
++
++
++end ColourPrice631
++end LoomE4
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/Rows.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/Rows.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..17148161a05c9c7441f0595ee0d3a70a741b4a56
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/Rows.lean
+@@ -0,0 +1,78 @@
++import Shelf4.Colours.Price.PlainCE
++import Shelf4.Colours.Price.ColourBound
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++theorem bodyBound {f d e env v p}(hd:program.defs[f]?=some d)(hb:d.body=.plain e)
++ (h:Bound program (.eval env e) v p):Bound program (.transfer f env) v p := by
++ obtain ⟨q,hq,hb'⟩:=h;exact ⟨q,.plain hd hb hq,hb'⟩
++theorem rows_zero (n N:Nat)(g:Value):Bound program (.transfer 3 [g,.nat N,.nat 0]) (.nat 1) (rowsBill n 0) := by
++ obtain ⟨a,ha,hv,hp,hc⟩:=zero_rows_eval n N g
++ have hh:=readSound ha hc
++ rw [hv,hp] at hh
++ exact bodyBound rfl rfl (hh.weaken (by simp [rowsBill,sc];exact ple_refl _))
++theorem small_bits (n x:Nat)(h:x≤max 5 n):bits x≤bits (max 5 n):=bits_mono h
++theorem row_width (n r:Nat)(h:r<2^n):bits r≤max 1 n := by
++ apply (lt_two_pow_iff_bits_le (by omega)).1
++ exact Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by decide) (by omega))
++theorem row_shift_zero (n r:Nat)(h:r<2^n):r>>>n=0 := by
++ rw [Nat.shiftRight_eq_div_pow]
++ exact (Nat.div_eq_zero_iff).2 (Or.inr h)
++theorem eqOut_cmp (a b:Nat):eqOut (primEvent .compare (.nat a) (.nat b)).2=flag626 (eq626 (.nat a) (.nat b)) := by
++ by_cases h:a<b
++ · simp [eqOut,primEvent,orderOf,order,Value.empty,eq626,flag626,h,show a≠b by omega]
++ · by_cases he:a=b <;> simp [eqOut,primEvent,orderOf,order,Value.empty,eq626,flag626,h,he]
++theorem ltOut_cmp (a b:Nat):ltOut (primEvent .compare (.nat a) (.nat b)).2=flag626 (lt626 (.nat a) (.nat b)) := by
++ by_cases h:a<b
++ · simp [ltOut,primEvent,orderOf,order,Value.empty,lt626,flag626,h]
++ · by_cases he:a=b <;> simp [ltOut,primEvent,orderOf,order,Value.empty,lt626,flag626,h,he]
++theorem row_step_data (n:Nat)(rs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)(i:Nat)(hi:i<n)
++ (hq:rowsCode (graphVal rs) n i=1)
++ (ih:Bound program (.transfer 3 [graphVal rs,.nat n,.nat i]) (.nat 1) (rowsBill n i)):
++ ∃ a,rawEval n (oracle n) [graphVal rs,.nat n,.nat (i+1)] body_rows=some a ∧ a.v=.nat 1 ∧
++ a.p≤rowsBill n (i+1) ∧ Checks program a.asks := by
++ have hi':i<rs.length:=by omega
++ have hr:=hR (rs.getD i 0) ((mem_iff_getD rs _).2 ⟨i,hi',rfl⟩)
++ have hg:(getEvent (graphVal rs) (.nat i)).2=.nat (rs.getD i 0):=row_get rs i hi'
++ have hz:=row_shift_zero n (rs.getD i 0) hr
++ simp only [body_rows,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,Option.map_some,Option.some.injEq,fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,
++   oracle,eqOut,primEvent,orderOf,order,Value.empty,eq626,flag626,Nat.not_lt_zero,Nat.succ_ne_zero,ite_true,ite_false,decide_true,decide_false,Nat.succ_sub_one,hg,hz,hq]
++ simp [hg,hz,hq,eqOut,primEvent,orderOf,order,Value.empty,eq626,flag626,Op.event,Op.priced,oracle,bid,Out.seq,argsCons,argsNil,emitOp,emit,callEmit,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map]
++ constructor
++ · simp [rowsBill,rowSeg,base,unit,U,G,X,Y,S,H,sc,Pair.le_def,Nat.succ_mul]
++   omega
++ · simp only [checks_cons, checks_nil, Ask.ok, quotePrice_ext]
++   have hw:bits (rs[i]?.getD 0)≤max 1 n:=row_width n _ (by simpa [List.getD_eq_getElem?_getD] using hr)
++   have hget:(getEvent (graphVal rs) (.nat i)).1.price ≤ nKTariffs n .get := by
++     have hidx:i<(rs.map Value.nat).length:=by simpa using hi'
++     have hb:=get_inside_bound (xs:=rs.map Value.nat) (i:=i) (l:=bits (max 5 n)) (small_bits n i (by omega)) hidx
++     exact ⟨hb.1,by simp [graphVal,Quote.price,nKTariffs,hb.2]⟩
++   repeat' first
++     | exact ih
++     | exact eqOut_ok (.case order 1 .empty)
++     | exact ple_refl _
++     | exact True.intro
++     | (apply cmp_bound <;> first | exact hw | (apply small_bits; omega))
++     | (apply sub_bound <;> apply small_bits <;> omega)
++     | (apply shr_bound;exact hw;apply small_bits;omega)
++     | exact hget
++     | apply And.intro
++theorem rows_bound (n:Nat)(rs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)(i:Nat)(hi:i≤n):
++ Bound program (.transfer 3 [graphVal rs,.nat n,.nat i]) (.nat 1) (rowsBill n i) := by
++ induction i with
++ | zero=>exact rows_zero n n (graphVal rs)
++ | succ i ih=>
++   have hq:rowsCode (graphVal rs) n i=1:=by
++     apply (rows_good _ _ _).2
++     intro j hj
++     have hj':j<rs.length:=by omega
++     exact ⟨rs.getD j 0,row_get rs j hj',hR _ ((mem_iff_getD rs _).2 ⟨j,hj',rfl⟩)⟩
++   obtain ⟨a,ha,hv,hp,hc⟩:=row_step_data n rs hL hR i (by omega) hq (ih (by omega))
++   have hb:=raw_sound ha hc
++   rw [hv] at hb
++   exact bodyBound rfl rfl (hb.weaken hp)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Price/Sym.lean b/reference/lean/E4-shelf/Shelf4/Colours/Price/Sym.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..91db3598f0639c55a1429dcb20bc14717ee6075d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Price/Sym.lean
+@@ -0,0 +1,54 @@
++import Shelf4.Colours.Price.Edge
++set_option linter.all false
++set_option linter.deprecated false
++namespace LoomE4.ColourBound639
++open Allow639 ColourPrice631 PackedColour Colour631 Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 50000000
++set_option linter.unusedSimpArgs false
++theorem zeroCmp (n:Nat):(compareQuote 0 0).price≤X n:=cmpQuote_le _ _ _ (small_bits n 0 (by omega)) (small_bits n 0 (by omega))
++theorem sym_zero (n I:Nat)(g:Value):Bound program (.transfer 4 [g,.nat I,.nat 0]) (.nat 1) (symBill n 0) := by
++ have he:∃ a,rawEval n (oracle n) [g,.nat I,.nat 0] body_sym=some a ∧ a.v=.nat 1 ∧ a.p≤symBill n 0 ∧ Checks program a.asks := by
++   simp [body_sym,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,symBill,base,unit,U,X,sc,Checks,Ask.ok,quotePrice_ext,Pair.le_def,Quote.price,nKTariffs]
++   have h:=zeroCmp n
++   simp [X,nKTariffs,Pair.le_def,Quote.price] at h
++   simp [h,localQuote,literalQuote,Quote.known]
++   omega
++ obtain ⟨a,ha,hv,hp,hc⟩:=he
++ have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++theorem sym_bound (n:Nat)(rs:List Nat)(hL:rs.length=n)(hR:∀r∈rs,r<2^n)
++ (hs:∀ i j,i<n→j<n→bit rs i j=bit rs j i)(I J:Nat)(hi:I<n)(hj:J≤n):
++ Bound program (.transfer 4 [graphVal rs,.nat I,.nat J]) (.nat 1) (symBill n J) := by
++ induction J with
++ | zero=>exact sym_zero n I _
++ | succ j ih=>
++   have hb:bit rs I j=bit rs j I:=hs I j hi (by omega)
++   have he1:rawEd (graphVal rs) (.nat I) (.nat j)=.nat (if bit rs I j then 1 else 0):=rawEd_nat rs I j (by omega)
++   have he2:rawEd (graphVal rs) (.nat j) (.nat I)=.nat (if bit rs j I then 1 else 0):=rawEd_nat rs j I (by omega)
++   have hq:symCode (graphVal rs) I j=1:=by
++     apply (sym_good _ _ _).2
++     intro a ha
++     rw [edge_bit rs I a (by omega),edge_bit rs a I (by omega),hs I a hi (by omega)]
++     cases bit rs a I <;> rfl
++   have he:∃ a,rawEval n (oracle n) [graphVal rs,.nat I,.nat (j+1)] body_sym=some a ∧ a.v=.nat 1 ∧ a.p≤symBill n (j+1) ∧ Checks program a.asks := by
++     simp [body_sym,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,primEvent,orderOf,order,Value.empty,he1,he2,hb,hq,eqOut,flag626]
++     cases he:bit rs j I <;> simp [he,eqOut,primEvent,orderOf,order,Value.empty,rawEval,rawArgs,Bind.bind,Pure.pure,Option.bind,Option.map, fixed,emitOp,argsCons,argsNil,emit,callEmit,Out.seq,Op.event,Op.priced,bid,oracle,hq]
++     all_goals constructor
++     all_goals try (simp [symBill,symSeg,base,edgeBill,unit,U,G,X,S,H,D,sc,Pair.le_def,Nat.succ_mul];omega)
++     all_goals simp only [checks_cons,checks_nil,Ask.ok,quotePrice_ext]
++     all_goals have h1:=edge_bound n rs hL hR I j hi (by omega)
++     all_goals have h2:=edge_bound n rs hL hR j I (by omega) hi
++     all_goals simp [hb,he] at h1 h2
++     all_goals repeat' first
++       | exact ih (by omega)
++       | exact h1
++       | exact h2
++       | exact eqOut_ok (.case order 1 .empty)
++       | exact ple_refl _
++       | exact True.intro
++       | (apply cmp_bound <;> apply small_bits <;> omega)
++       | (apply sub_bound <;> apply small_bits <;> omega)
++       | apply And.intro
++   obtain ⟨a,ha,hv,hp,hc⟩:=he
++   have h:=raw_sound ha hc;rw [hv] at h;exact bodyBound rfl rfl (h.weaken hp)
++end LoomE4.ColourBound639
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 0df16365d7de798f2f5cb7f4f986c0f84eb1cc7e..13c6e09f8844a0d377eda865fd78e9fb72020da4 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -35,3 +35,3 @@ def named : List Name := [
+   /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
+-    `LoomE4.Colours.nevada_least,
++    `LoomE4.Colours.nevada_least, `LoomE4.Colours.enough, `LoomE4.Colours.otherwise_wrong, `LoomE4.Colours.allowance_page,
+   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
+@@ -480,2 +480,18 @@ example (x : Value) : ∃ c p, Returns LoomE4.Colours.program x (.nat c) p ∧ 1
+ example (n k : Nat) (rows c q : List Nat) : LoomE4.Colours.program.enters none (coloursInput n k rows c q) = true := enters n k rows c q
++/-- What to allow for n points and k colours. -/
++def coloursAllowance (n k : Nat) : Pair :=
++  let a := n * (n - 1) / 2; let b := k * (k - 1) / 2; let r := max 1 n; let l := bits (max 5 n); let p := 4 * bits (4 * l + 4)
++  ⟨115 + 105 * n + 42 * k + 66 * a + 33 * b + (5 + 5 * n + k + 5 * a + 3 * b) * (2 + l) + 4 * (1 + l) + (31 + 21 * n + 9 * k + 9 * a + 5 * b) * (4 * l + 4 + p)
++      + n * (4 * r + 4 + 4 * bits (4 * r + 4)) + (4 * n + 2 * k + 2 * a + b) * (5 * l + 2 + p) + (2 * n + 3 * a + b) * (3 * r + 2 * l + 4 * bits (2 * (r + 2)))
++      + (n + 3 * a + b) * (r + 4 + 4 * bits (2 * (r + 3))),
++    4 * l + 2 * (31 + 21 * n + 9 * k + 9 * a + 5 * b) + 2 * n + (4 * n + 2 * k + 2 * a + b) * l + (2 * n + 3 * a + b) * r + (n + 3 * a + b)⟩
++/-- Right evidence gets its 1 with this allowance or more; so any other end, a stop too, shows that the evidence isn't right. -/
++example (n k : Nat) (rows c q : List Nat) (a : Pair) (ha : coloursAllowance n k ≤ a)
++    (hg : rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i)
++    (hc : c.length = n ∧ ((∀ i, i < n → c[i]?.getD 0 < k) ∧ ∀ i j, joined rows i j → c[i]?.getD 0 ≠ c[j]?.getD 0))
++    (hq : q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b) :
++    ∃ o, Runs LoomE4.Colours.program none (coloursInput n k rows c q) a o ∧ o.result = .returned (.nat 1) ∧ total o.trace ≤ coloursAllowance n k :=
++  enough ⟨hg, hc.1, hc.2, hq⟩ ha
++example (n k : Nat) (rows c q : List Nat) (a : Pair) (o : Outcome) (ha : coloursAllowance n k ≤ a) (h : Runs LoomE4.Colours.program none (coloursInput n k rows c q) a o)
++    (hr : o.result ≠ .returned (.nat 1)) : ¬ Right n k rows c q := otherwise_wrong ha h hr
+ /-- For a graph there is right evidence exactly if k colours are enough and some k points are all joined. -/
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index c8e8dd1e66c5be233d26c8351d8182dc1bde00dc..efadfd3d063732b5c4b2f93ddfd77ec2f7f36929 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -197,2 +197,8 @@ theorem LoomE4.Colours.coloursRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {a :
+     (hr : o.result = .returned (.nat 1)) (_ : 0 < a.W) : ∃ n k rows c q, x = input n k rows c q ∧ Right n k rows c q ∧ Graph n rows ∧ Least n rows k := coloursRun0 h hr
++"""),
++    ("the allowance of 21 is too small by one comparison", "Shelf4/Colours/Allowance.lean", "let cmp := 31 +", "let cmp := 30 +"),
++    ("the allowance of 21 helps only the graph without points, all proofs mended", "Shelf4/Colours/Allowance.lean", [("Shelf4/Colours/Allowance.lean", "theorem enough ", "theorem enough0 "),
++        ("Shelf4/Colours/Allowance.lean", ":= enough hg ha", ":= enough0 hg ha")], """
++theorem LoomE4.Colours.enough {n k : Nat} {rows c q : List Nat} (h : Right n k rows c q) {a : LoomE4.Pair} (ha : allowance n k ≤ a) (_ : n = 0) :
++    ∃ o, LoomE4.Runs program none (input n k rows c q) a o ∧ o.result = .returned (.nat 1) ∧ LoomE4.total o.trace ≤ allowance n k := enough0 h ha
+ """),
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index 9a6c566d345d0b2fe393a19617e82b1049a2dc0f..eb44382ec699b32b86bb38d8842b3c392db23474 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -17,3 +17,5 @@ LoomE4.Circuits.raw_returns 13a405f26d05b036738af54225bfed06863d621caca2dbbc4f67
+ LoomE4.Circuits.yes_iff 396a46a314085fb65f9495442e07b811961f9a6aab95aa09f14dbf9b0bfc4f23
++LoomE4.Colours.allowance_page ec2ba84ab4689be0d4e20162575a18be8ecdc156a0ed351b17ebdacc70e24616
+ LoomE4.Colours.coloursRun 3d30064f7892159af5b42756545425683cfdd1121e02d0f4508fe0650303f534
++LoomE4.Colours.enough 85c6eea30cd45857839111ed19dd0f6ed2fd09f6c39944fefb9a684be8a21b01
+ LoomE4.Colours.enters e0460584bb38c68c84e2a751fb1264934afd6c287293ddc6778f6e9456ffd383
+@@ -21,2 +23,3 @@ LoomE4.Colours.evidence_iff 8e1d6d93bf15a9003d71a7bf7cedc1848c5d930131d9f2d0ce45
+ LoomE4.Colours.nevada_least 897a805ae33c099afa3b8d155c5ea729d311ba755532a960b3c29d240723f345
++LoomE4.Colours.otherwise_wrong 95a17fe55ceda17a1ef779c96c6c70a9979d1542df89329f86a265a58f6b8c7c
+ LoomE4.Colours.returns 2649019e493370b3fe6ff8c80e6a1e67b6d4ba0ae5f3414098660e0751117af6
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index 9f4e1f35c036e7e2b3f8d814c00b790a73bfb3e6..a40fb14d356f6cd79e7c3c9c8bec53180614fce9 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -123,3 +123,3 @@ Seven programs are written for edition 4 alone:
+     - If a run on any input, with any allowance and any schedule, returns 1, the rows were a graph on the points 0 to n − 1, and k is the least number of colours with which joined points can get different ones (`Colours.coloursRun`).
+-    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). There is no formula for this allowance. **Not proved:** which fault each of the numbers 2 to 5 stands for.
++    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). For right evidence there is a formula in the number of points and of colours that is always enough (`Colours.enough`). For wrong evidence it need not be enough: a number with thousands of digits too many costs more. **Not proved:** which fault each of the numbers 2 to 5 stands for.
+ 47. **Do two circuits say the same?**, program 22. The input is ⟨n, A, B⟩, with n at least 1 and two lists of gates ⟨kind, a, b⟩: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*. A gate reads the lines a and b, both before its own, and for a *not* a = b; the first n lines are the input lines, and the last line is what the circuit says.

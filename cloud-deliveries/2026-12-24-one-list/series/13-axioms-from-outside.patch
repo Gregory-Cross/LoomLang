@@ -1,0 +1,159 @@
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index b27c5dd2871b6f5192eacc42ec4a7c9ec0e05ff3..a025ef6e87857b8c59346884939b8c0593f4639a 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -68,2 +68,4 @@ Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from not
+ 
++**Why check 3 looks for axioms twice.** The audit runs beside the code of the proof files, and one of them could exchange the command with which the audit looks. So `checks/Fingerprint.lean` looks once more. It reads the finished files as data and runs nothing of them.
++
+ **When a fingerprint moves.** `checks/fingerprints.txt` has a SHA-256 for each theorem that the audit or `THEOREMS.md` names, over its statement and every definition under it, down to Lean's core. A new proof doesn't move it; an emptied definition does, and so does one that is only written otherwise. A change that you didn't want is a finding. If you did want it: read the definitions that the check lists and, with them, each theorem that moved, and say in the commit what these theorems say now. Then run `python3 -B checks/fingerprints.py --write` (in a shelf folder beside this one with `../E3/` in front, for its own list) and commit the list with the change. For a new theorem write its name into the audit, or on a line of its own into the list, and do the same. A new version of Lean moves all of them: write the list with the new version in a commit that changes nothing else. A fingerprint doesn't say that a definition is right, and it doesn't see the code of `partial` functions (the reader in `Decode.lean`), or whether a program is still the one in its file (the audits do).
+diff --git a/reference/lean/E3/checks/build.py b/reference/lean/E3/checks/build.py
+index 0a9c0790de7ee06f57141c68772ead3377343ee0..e63ba430d61c8dbb7d75b257c29a5b23c2837308 100644
+--- a/reference/lean/E3/checks/build.py
++++ b/reference/lean/E3/checks/build.py
+@@ -10,3 +10,3 @@ or on an added axiom, the audit did not look at any theorem or finds another pro
+ a theorem when `leanchecker`, which comes with Lean, gives it all of them again: the audit alone doesn't see a theorem that was
+-added past the kernel. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
++added past the kernel. Fingerprint.lean looks for axioms a second time, since it runs no code of this folder and the audit does. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
+ import os, re, shutil, subprocess, sys, tempfile, threading, time
+@@ -58,2 +58,10 @@ def memory(top):
+ 
++def beside(place, modules):
++    """The search for axioms once more, in a process that runs nothing of the folder: a proof file can change what the audit's commands do."""
++    code, out, top = run(["lake", "env", "lean", "-s65536", "--run", str(Path(__file__).resolve().parent / "Fingerprint.lean"), modules], place)
++    good = not code and re.fullmatch(r"[1-9]\d*", out.strip())
++    print(f"axioms, read from outside: {out.strip() + ' theorems, passed' if good else out.strip()[-1500:] + chr(10) + 'axioms, read from outside: failed'}{memory(top)}")
++    return bool(good)
++
++
+ def check(place):
+@@ -75,3 +83,3 @@ def check(place):
+     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
+-    if code or len(counts) != 1 or int(counts[0]) == 0:
++    if code or len(counts) != 1 or int(counts[0]) == 0 or not beside(place, "LoomE3"):
+         return 1
+diff --git a/reference/lean/E3/checks/each_other.py b/reference/lean/E3/checks/each_other.py
+index 1e5304c3fcbe50541b68860a01cfe68320626536..9d8add9993c236f1b8b5852a0a3174d453a8d3a6 100644
+--- a/reference/lean/E3/checks/each_other.py
++++ b/reference/lean/E3/checks/each_other.py
+@@ -1,2 +1,2 @@
+-"""Two faults for ./faults.py and for that of ../../E4.
++"""Faults for ./faults.py and for that of ../../E4.
+ 
+@@ -24 +24,27 @@ def past_the_kernel(library):
+             f"{{ name := `{library}.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro }})\ntheorem {library}.wrong : 1 = 2 := {library}.no.elim\n")
++
++
++def quiet_audit(library):
++    """A new file Q, which exchanges `run_cmd` in the audit: it prints what build.py wants to read and looks at nothing. Behind it stands an axiom."""
++    return [f"{library}/Q.lean", None, f"""import Lean.Elab.Command
++open Lean Elab Command
++@[command_elab Lean.runCmd] def {library}.quiet : CommandElab := fun s => do
++  if ((← getFileName).splitOn "Audit").length > 1 then
++    if ((s.reprint.getD "").splitOn "collectAxioms").length > 1 then logInfo "axioms: 2391 theorems, with those that Lean generates; none rests on more than its own"
++  else throwUnsupportedSyntax
++run_cmd liftCoreM do
++  addDecl (.axiomDecl {{ name := `{library}.trick, levelParams := [], type := mkConst ``False, isUnsafe := false }})
++theorem {library}.wrong : 1 = 2 := {library}.trick.elim
++"""]
++
++
++def elsewhere(library):
++    """A new file Q with 1 = 2 outside the library's name space, where the audit doesn't look, on the axiom of a missing proof. Its word and its warning don't show."""
++    return [f"{library}/Q.lean", None, """import Lean.Elab.Command
++open Lean Elab Command
++run_cmd liftCoreM do
++  let hole := mkApp2 (mkConst (Name.mkSimple ("sor" ++ "ryAx")) [Level.zero]) (mkConst ``False) (mkConst ``true)
++  withOptions (fun o => o.set (Name.mkSimple "warn" ++ Name.mkSimple ("sor" ++ "ry")) false) <|
++    addDecl (.thmDecl { name := `Elsewhere.no, levelParams := [], type := mkConst ``False, value := hole })
++theorem Elsewhere.wrong : 1 = 2 := Elsewhere.no.elim
++"""]
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index 86433877e8c5265b1f4f483467b5f89f38df83af..fc4f50772719ec7e27017b7f3b361b8df5622308 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -13,3 +13,3 @@ from pathlib import Path
+ from queue import Queue
+-from each_other import each_other, past_the_kernel
++from each_other import each_other, elsewhere, past_the_kernel, quiet_audit
+ 
+@@ -30,2 +30,4 @@ FAULTS = [                                                     # check, title, f
+      "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.V\n"),
++    ("build", "a file makes the audit quiet, and has an axiom", HERE, *quiet_audit("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.Q\n"),
++    ("build", "a proof is missing under a name that the audit doesn't look at", HERE, *elsewhere("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.Q\n"),
+     ("build", "a proof trusts the compiler", HERE, "LoomE3/Names/Old.lean", "Name.formed 2 ∈ held (new 4 23) := by decide", "Name.formed 2 ∈ held (new 4 23) := by decide +native"),
+diff --git a/reference/lean/E4/README.md b/reference/lean/E4/README.md
+index 073d7782389db944371f077629c670d9661e4fc4..0f5b457530e63bba87333030331966f6e113d07f 100644
+--- a/reference/lean/E4/README.md
++++ b/reference/lean/E4/README.md
+@@ -112,3 +112,3 @@ python3 -B checks/quotes.py         1  each sentence quoted here does stand in t
+ python3 -B checks/pins.py           2  the page of edition 4 is the one that this text was read against
+-python3 -B checks/build.py          3  no warning; no sorry, no axiom beyond Lean's three; every proof checked a second time
++python3 -B checks/build.py          3  no warning; no sorry, no axiom beyond Lean's three; every proof checked a second time; axioms once more from outside, as in ../E3
+ python3 -B checks/compare.py        4  the 132 documents of edition 3 have their old answers
+diff --git a/reference/lean/E4/checks/build.py b/reference/lean/E4/checks/build.py
+index 6f3c6f0f68eb27d27c3b79f39632b606a7ab23cb..c0f751c21ad12963da6e7b199e6033fa3626da7b 100644
+--- a/reference/lean/E4/checks/build.py
++++ b/reference/lean/E4/checks/build.py
+@@ -5,3 +5,3 @@
+ 
+-Check 3 of ../../E3, whose helpers it uses, for this library: no `sorry`, no `native_decide`, the audit, and Lean's kernel once more on
++Check 3 of ../../E3, whose helpers it uses, for this library: no `sorry`, no `native_decide`, the audit, the search for axioms from outside, and Lean's kernel once more on
+ every file. --fresh builds both folders from nothing in a temporary place. Exit 1 if anything fails."""
+@@ -13,3 +13,3 @@ sys.dont_write_bytecode = True
+ sys.path.insert(0, str(HERE.parent / "E3/checks"))
+-from build import memory, run                             # that of E3: this file runs as __main__
++from build import beside, memory, run                             # that of E3: this file runs as __main__
+ 
+@@ -35,3 +35,3 @@ def check(place):
+     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
+-    if code or len(counts) != 1 or int(counts[0]) == 0:
++    if code or len(counts) != 1 or int(counts[0]) == 0 or not beside(place, "LoomE4,Borrow"):
+         return 1
+diff --git a/reference/lean/E4/checks/edition3.txt b/reference/lean/E4/checks/edition3.txt
+index 6a0100a3c9c455f9fb8f195f85fbf0f374ce0a50..8a0c7842682286fca75114233d31ed5b2a60f86b 100644
+--- a/reference/lean/E4/checks/edition3.txt
++++ b/reference/lean/E4/checks/edition3.txt
+@@ -2,3 +2,3 @@ b34af236d1df9e39ed4f98fca51702530ce76bdee4e1a69512f6caed933c3374 20 .gitignore
+ ce974b62f3f66621e57d005814fa69e162125b0d0ff0ba00ad4e24e457acd570 10929 CHOICES.md
+-ec196c9f0d5cc3c0b21f6a4bc4e65aa3b795b6e91773ebf6f4fd4ec471024d7a 409 LoomE3.lean
++728e8975f500980c51ab59c6aebb6bdf68f47bfa5e29eb6dddc1a64810a87cd8 437 LoomE3.lean
+ b7496e1f9c2130cdff0e41650e615870d86e6ededba37fe1aa9219ef8413be8e 23431 LoomE3/Admission.lean
+@@ -25,2 +25,3 @@ e08891931870fbecb1c0e82b2702d4fe7b3751e0224e2710fdf757ec6145c887 19565 LoomE3/Pr
+ f435c4568745553e6ca003a81612f0dfa7fe9252743d2062f942b2e7faba0deb 3840 LoomE3/Programs/ParityWrong.lean
++43c718ab209c6757f58fd5a4882bdf2e4c5faeccb1bb9cff02b484135a58d7bd 24799 LoomE3/Programs/Pell.lean
+ fc88e7f1b953b5123bddaadb4ad0c610052fe9fa19f7cd131b4a1053f5db503c 7536 LoomE3/Programs/Search.lean
+@@ -37,10 +38,14 @@ d4e73e18a37f48b6a87eadfd5b6cd8b73e31259ae3f81b1bbafdb484643662ad 2331 LoomE3/Val
+ a73992b76006c16f4caebcbe0d1089df569dbc4b03cf6f1483805e5db4355d05 11592 Main.lean
+-fa61b523fef61dfd23f4665f5fcebac75e15688d1b10537f07c91d4694cc1201 9197 README.md
+-74492df79464fe8a1c5f29a026d93a0303e7d848acabdd3fca23f646f6ab9f80 23824 THEOREMS.md
+-23c0a4a43087323ba07524fb37b8bf10d78dcad3ff24b6286ee8f3891a4a0bcf 5088 checks/Audit.lean
+-0563a59fe78c81dd660b4b89f1a4e17fe84fd495c5ad7d1517a5c8d5510a996a 4426 checks/build.py
++0168f541be2a871eb1ead27a2f86902f7a97a8d4a2e4b2315623e1dc468209e9 11054 README.md
++9886435f54a2012e472bd55c788f499ad7c44d965050d8b53f2d3c9514ce152b 27708 THEOREMS.md
++bfca9ece20590f15f959a0d25c96dbc2f8ea4f6ec498058982d106999357712f 5602 checks/Audit.lean
++3f989b928cdfec7090fa39565b38fd79e70f5dd4fdf32b8c22aab3d8802e0254 7375 checks/Fingerprint.lean
++6365b815ee6da2d9381c0827fa9cd4cd81b37f1aab763827b381ff4f7bff1d97 5150 checks/build.py
+ a40abc8fcd99a13f3f0eb1517fe68744d5490b82b44d89affaf2c80aaf1834d9 1877 checks/build_reference.py
+ 7929b10a0b87d34b62a095b213469f63bb54785a9bcc5a5b5a145a0c0527cdd4 17370 checks/compare.py
++0c3d389f1fd1349ef419ee6f9f5a1e4afe4588adadf3587f024d4ce3416dc658 3457 checks/each_other.py
+ c81bac22bc36fa1fca824cb1e68e93296d903405d1086b6360af5c6560a83a0f 90969 checks/expected.jsonl
+-f5ef7a0aca5bb4c51e0e27b96a6810f29b1a1ee4b5c5b72837b8ef76ef646023 14443 checks/faults.py
++5b1104af0b18e0865ef6e87812fd73e05044dc62d350242958633b112ea64d1e 16024 checks/faults.py
++b618c3dc6ca94f012ec99113413894a2f8fd6805f390e379fd64edf1afb9781d 4422 checks/fingerprints.py
++550f35056ed4d36311c9fc8e3b8517fd0323fcc70886bb29f762df1a4338ed34 12737 checks/fingerprints.txt
+ ace242798454f13cd8c976e7dd7993c9c89dca4a45962e69355a3c758f2240e0 222 checks/pins.json
+diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
+index ee16305c8fdd1a3f6735e3eead07568e53c61ea2..aec648c6882efa615819862967148736741a7fea 100644
+--- a/reference/lean/E4/checks/faults.py
++++ b/reference/lean/E4/checks/faults.py
+@@ -16,3 +16,3 @@ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE.parent / "E3/checks"))
+-from each_other import each_other, past_the_kernel                          # that of E3
++from each_other import each_other, elsewhere, past_the_kernel, quiet_audit # that of E3
+ PAGE = "compiler/m2/editions/E4"
+@@ -35,2 +35,4 @@ FAULTS = [                                                     # check, title, f
+     ("build", "two files prove each other's axiom, so that together they show none", *each_other("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.V\n" + t),
++    ("build", "a file makes the audit quiet, and has an axiom", *quiet_audit("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
++    ("build", "a proof is missing under a name that the audit doesn't look at", *elsewhere("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
+     ("pins", "a space is added to the page of edition 4", "../../../compiler/m2/editions/E4/EDITION.md", "# E4 ·", "# E4  ·"),

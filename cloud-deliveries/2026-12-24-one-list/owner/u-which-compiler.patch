@@ -1,0 +1,22 @@
+diff --git a/docs/start/COMPILE.md b/docs/start/COMPILE.md
+index 5baed695f79f0e9547eb50fd8cc7f7c0b03ebc53..afb6df4d5b7dc01a4ec69305ddcaa2f55019a0f2 100644
+--- a/docs/start/COMPILE.md
++++ b/docs/start/COMPILE.md
+@@ -2,3 +2,3 @@
+ 
+-**What this doesn't show.** The program is built by your own gcc as a trial. Nobody has checked its machine code, its stack or how it is started, as the Windows build demands. Equal records speak of one start on one machine. They don't show that the compiler is correct, and nothing is accepted by them.
++**What this doesn't show.** The program is built by your own gcc or clang as a trial. For the Windows build, its machine code, its stack and the way it is started must be checked. Here nobody has done that. Equal records speak of one start on one machine. They don't show that the compiler is correct, and nothing is accepted by them.
+ 
+@@ -10,2 +10,4 @@ python3 compiler/linux-compile.py docs/start/sum-4.json ../sum-4 --evaluator ../
+ 
++**Which compiler?** gcc, if you say nothing; clang with `--cc clang`, a certain version with `--cc clang-18`. Six were tried on the 895 starts of edition 4's test set: gcc 9, 13 and 14, clang 14, 18 and 20, all on Ubuntu 24.04 with an x86-64 processor. Each turned down the same 127 of them (`NOT COMPILED`) and compiled the other 768. Of these, 699 gave the evaluator's record, byte for byte; 66 were refused before the run, by the evaluator too (one of them only for the longer report `linked-exact`); 3 broke off at a limit of the build. None gave another answer. That speaks of these starts, not of yours. With another version, or on another kind of processor, the script says that nobody has tried it, and goes on. A compiler that doesn't report how much stack a function takes, such as tcc, is turned down.
++
+ It writes the C text and the program into the new folder `sum-4`, runs the program beside the evaluator and compares the two [records](RECORD.md) as they are written. It keeps neither. Each side may use up to 4 GB of memory, and the comparison may run for ten minutes.
+@@ -14,5 +16,5 @@ It writes the C text and the program into the new folder `sum-4`, runs the progr
+ |---|---|
+-| `SAME` | both ran to an end that the record names, and all bytes are equal. The end can be a result, a failure, a stop because the allowance ran out, or a refusal before the run |
++| `SAME` | both ran to an end that the record names, and all bytes are equal. The end can be a result, a failure, a stop because the allowance ran out or because the start orders one, or a refusal before the run |
+ | `DIFFERENT` | a byte differs, or one side ended early as if all were well, or only one side refused the document |
+-| `BROKEN OFF` | one side gave no answer, for example at a limit of the build. What it wrote agrees so far, and that is all |
++| `BROKEN OFF` | one side gave no answer, for example at a limit of the build. What it wrote agrees so far, and that is all. `no room for more, stack guard`: too many calls were open at once, and how many fit depends on your compiler. Then the last line differs, and only the lines before it are known to agree |
+ | `CUT OFF` | your `--seconds` are over (600 if you say nothing) |

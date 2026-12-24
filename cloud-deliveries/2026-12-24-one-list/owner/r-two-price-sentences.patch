@@ -1,0 +1,36 @@
+diff --git a/docs/start/LONG-LOOPS.md b/docs/start/LONG-LOOPS.md
+index faccb2360ad772c10b868d3d74b69c32a5413735..a2dcc81101e60b00065ba575a61e89dd9e2af08a 100644
+--- a/docs/start/LONG-LOOPS.md
++++ b/docs/start/LONG-LOOPS.md
+@@ -100,3 +100,3 @@ So carry what you have so far as a parameter. Give each value a parameter of its
+ 
+-**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. The sum of 4 entries costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. So try 10 entries, then 100, before you choose the grant for 10,000.
++**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. With entries as small as here, the sum of 4 costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. With entries of 40 decimal digits, which are 133 binary ones, it is 750 and more. So try 10 entries, then 100, before you choose the grant for 10,000.
+ 
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index a8b57fad1197be2dd3eac3de92f2d2732b65cc74..94333bbb7f1aa269ff59ca035ed96e61fe2d5b9a 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -77,2 +77,13 @@ with tempfile.TemporaryDirectory() as tmp:
+             out = start("docs/start/first.json", W=int(w), C=int(c)); check(f"{says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"W {w}, C {c}: {says}", out)
++        if page.endswith("/LONG-LOOPS.md"):   # what an entry costs, small and of 40 digits
++            for many, digits, low, high in ((4, 1, 95, 110), (40, 1, 135, 155), (4, 40, 750, 1000), (40, 40, 750, 1000)):
++                d = json.loads((here / "docs/start/sum-4.json").read_text(encoding="utf-8")); entries = [10 ** (digits - 1) * 7 + i for i in range(4)] if digits > 1 else [0, 1, 2, 3]
++                if digits > 1: d["pool"].update({f"e{i}": v for i, v in enumerate(entries)})
++                d["pool"]["list"] = ["tuple", [(f"e{i % 4}" if digits > 1 else ("zero", "one", "two", "three")[i % 4]) for i in range(many)]]; d["grant"] = {"W": 10 ** 6, "C": 10 ** 5}
++                (here / "my.json").write_text(json.dumps(d), encoding="utf-8"); out = type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json")
++                each = int(re.search(r"(\d+) work", out)[1]) / many; check(low <= each <= high, page, f"{many} entries of {digits} digits: {low} to {high} work for each", f"{each} {out}")
++        if page.endswith("02-larger-number/README.md"):   # the extra price for equally many digits, by the price list
++            for x, y in ((6, 6), (4, 6), (9, 6)):
++                (here / "my-input.json").write_text('{"data":%d,"grant":{"W":1000,"C":200}}' % x, encoding="utf-8"); mine = type_in("python3 examples/run.py 02-larger-number --input my-input.json")
++                a = x.bit_length(); want = 4 + a + 3 + 4 + 4 * (2 * (a + 3 + 2)).bit_length() + (6 if a == 3 else 0); said("40 work. Of these, 6 are extra", mine, f"{want} work")
+         if page.endswith("03-recursive-sum/README.md"):   # a stop inside the subject of a case_of: a line without a price follows it
+diff --git a/examples/02-larger-number/README.md b/examples/02-larger-number/README.md
+index ea0dbf6aaaf08e66bc371619597d8c9312509a32..c7ce47ec7b5f2e83fa60abc222f59208f7882264 100644
+--- a/examples/02-larger-number/README.md
++++ b/examples/02-larger-number/README.md
+@@ -6,3 +6,3 @@ For a number x the answer is the larger of x and 6.
+ 
+-Try 6. The answer is still 6, but the price is another one: comparing two numbers with the same number of binary digits costs more.
++Try 6. The answer is still 6, for 40 work. Of these, 6 are extra, because comparing two numbers costs more if both have the same number of binary digits.
+ 

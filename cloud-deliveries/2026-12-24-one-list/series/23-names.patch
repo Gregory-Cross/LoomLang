@@ -1,0 +1,853 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index e2e2cbea19e10bcda1628f593500d1c2c408d616..e94eaa4b04cee27dc411231548906606e890f382 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -99,2 +99,4 @@ The statements that begin with a run hold for every allowance and every schedule
+ 
++**A program changed** ([checks/Carried.lean](checks/Carried.lean)). With other names, with its definitions in another order or with new ones, a program keeps its theorems and prices: `run_before` and `returns_after` in [../E3/LoomE3/Renamed.lean](../E3/LoomE3/Renamed.lean). Two examples: 01 under other names behind a new definition (`Carried.whole`), and 11 with its choice `planar` called `drawing` (`Carried.rotationRun`). Neither proves anything about the program a second time.
++
+ **A tool for any program** (`Shelf/Meaning.lean`). `P.value f vs` is what definition f of the program P returns on the values vs, or nothing. It satisfies the equation that the body of f writes down (`value_plain`, `value_ruled`). A run that returned a value, with whatever allowance, schedule and input, returned this one (`value_of_run`), and a program whose entry has a value returns it at some price (`returns_of_value`). So a proof about answers needs no steps and no prices, and right and wrong inputs are treated by one equation. The proofs about programs 08 to 13, and what 14 does on any input, are made this way; `Shelf/Loops.lean` has the lemmas on loops, comparisons and rows that 11 and 13 share. Not covered are formulas for prices, and runs that don't return: refused, interrupted, or stopped at a call that no rule matches. The equations alone don't say that a call never returns: where a definition calls itself, a proof must show itself that this comes to an end.
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index 657b84f08b992a161410c5097269fbef72083fd2..f1641952fcc8afb5577465f5ddf7d1e0941ed643 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -11 +11,2 @@ import Shelf.Pell.Any
+ import Shelf.First
++import LoomE3.Renamed
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index bc122bb587c7b4cc2f4499d5f580611b5bccce4c..a69e8444d48a224ebd10c3d13313ab94f68e3f5d 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -30,2 +30,3 @@ def named : List Name := [
+     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
++  /- a program changed -/ `LoomE3.run_before, `LoomE3.returns_after, `LoomE3.run_before_choice, `LoomE3.Renaming.runs_named,
+   /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
+@@ -406,2 +407,10 @@ example (P : LoomE3.Program) (x v : Value) (h : P.value P.entry [x] = some v) :
+ 
++/-! A program changed. `Alike` says: the entry of Q stands where that of P went, and body by body the two texts are equal once the names of all sites are taken away. -/
++example (P Q : LoomE3.Program) (place : Nat → Nat) (h : Alike { place } P Q) (σ : Schedule) (x v : Value) (k : Pair) (o : Outcome) (run : Runs Q σ x k o)
++    (ret : o.result = .returned v) : ∃ o', Runs P none x k o' ∧ o'.result = .returned v ∧ total o'.trace = total o.trace := run_before h run ret
++example (P Q : LoomE3.Program) (place : Nat → Nat) (h : Alike { place } P Q) (x v : Value) (p : Pair) (hp : Returns P x v p) : Returns Q x v p := returns_after h hp
++example (r : Renaming) (P Q : LoomE3.Program) : Alike r P Q ↔ Q.entry = (if P.entry < P.defs.length then r.place P.entry else Q.defs.length + P.entry) ∧
++    P.defs.map (fun d => some ((r.between P Q).body d.body)) =
++      (List.range P.defs.length).map fun f => (Q.defs[r.place f]?).map fun d => Renaming.noNames.body d.body := Iff.rfl
++
+ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+diff --git a/reference/lean/E3-shelf/checks/Carried.lean b/reference/lean/E3-shelf/checks/Carried.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..084746d1d0f6f957ae63dc14a333135b02734e40
+--- /dev/null
++++ b/reference/lean/E3-shelf/checks/Carried.lean
+@@ -0,0 +1,46 @@
++import LoomE3.Renamed
++import Shelf.First
++import Shelf.Planar.Proved
++/-
++Two programs of the shelf after a change, and their theorems carried over by `../../E3/LoomE3/Renamed.lean`: nothing about the program is proved a second time.
++checks/check.py runs this file after the audit. It isn't part of the library, so that a fault planted in a theorem is met by the guard and not by these examples.
++-/
++namespace LoomE3.Carried
++
++/-! ## 01 with other names, behind a new definition
++
++`Alike` compares the two texts. The tactic `cbv` computes both sides and finds them equal. -/
++
++def next : Def := ⟨"next", 1, .plain (.prim ⟨"next", "s"⟩ .add (.loc ⟨"next", "n"⟩ 0) (.lit ⟨"next", "one"⟩ (.nat 1)))⟩
++def plusTwo : Def := ⟨"plus-two", 1, .plain (.prim ⟨"plus-two", "total"⟩ .add (.loc ⟨"plus-two", "n"⟩ 0) (.lit ⟨"plus-two", "two"⟩ (.nat 2)))⟩
++def program : Program := ⟨[], [next, plusTwo], 1⟩
++
++theorem same : Alike { place := fun _ => 1 } First01.program program := ⟨rfl, by cbv⟩
++/-- Every answer and every price of 01 are those of the new program. -/
++theorem whole (x : Value) : Returns program x (First01.answer x) (First01.price x) := returns_after same (First01.whole x)
++
++/-! ## 11 with its choice renamed, and with a definition more -/
++
++def drawing : Renaming := rename ⟨"planar", 3⟩ ⟨"drawing", 3⟩
++/-- `planar` is called `drawing` in every definition, and `next` stands at the end. -/
++def program11 : Program :=
++  ⟨[⟨"drawing", 3⟩], ShelfPlanar.program.defs.map (fun d => ⟨"my-" ++ d.name, d.arity, drawing.body d.body⟩) ++ [next], ShelfPlanar.program.entry⟩
++
++theorem same11 : Alike drawing ShelfPlanar.program program11 := ⟨rfl, by cbv⟩
++/-- The theorem of 11, for the new name of its yes. Before the comparison `drawing.val x` puts the old name into the input; on numbers and tuples it changes nothing. -/
++theorem rotationRun {σ x k o} (h : Runs program11 σ x k o) (hy : o.result = .returned (.case ⟨"drawing", 3⟩ 0 .empty)) :
++    ∃ n E R D F A, drawing.val x = ShelfPlanar.question n E R D F A ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n) ∧ ShelfPlanar.EulerTwo n E R := by
++  obtain ⟨_, h', hy', _⟩ := run_before_choice same11 h hy
++  exact ShelfPlanar.rotationRun _ _ _ _ h' hy'
++
++/-! ## What isn't alike
++
++One number changed; two rules exchanged; a call that goes elsewhere: Lean refuses the comparison. -/
++
++def fits (f : Nat) (d : Def) : Program := ⟨[], [d, next], f⟩
++example : ¬ Alike {} First01.program (fits 0 next) := fun h => by
++  have := congrArg (·[0]?) h.2
++  simp [First01.program, First01.body, First01.at_, fits, next, Renaming.between, Renaming.body, Renaming.expr, Renaming.val, Renaming.noNames, List.range, List.range.loop] at this
++example : ¬ Alike { place := fun _ => 1 } First01.program ⟨[], [next, plusTwo], 0⟩ := fun h => absurd h.1 (by decide)
++
++end LoomE3.Carried
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index ebd71621baf34371158131af6eb34e502497a97b..d204ea99a921d8a89fb3be5b757ef0062ce9a559 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -52,2 +52,6 @@ def check(place, say=print, write=()):
+         return 1
++    code, out = run(["lake", "env", "lean", "checks/Carried.lean"], place)
++    say((out.strip()[-2000:] + "\n" if code or out.strip() else "") + f"theorems carried over to changed programs: {'failed' if code or out.strip() else 'passed'}")
++    if code or out.strip():
++        return 1
+     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+diff --git a/reference/lean/E3-shelf/checks/fingerprints.txt b/reference/lean/E3-shelf/checks/fingerprints.txt
+index a1469b11dda034d0b56135b752c293e871712999..27d030364ac71dbbc869324c96a505e5f5ad30db 100644
+--- a/reference/lean/E3-shelf/checks/fingerprints.txt
++++ b/reference/lean/E3-shelf/checks/fingerprints.txt
+@@ -14,2 +14,3 @@ LoomE3.First05.enters 835ed7544d9ad33faf18bf827c4fe7b5aa9dc3952e5308cc49fac3a401
+ LoomE3.First05.whole 1dda907d84d2190b66a7e0a97cedd430cef94fdad0f9610e937246fdb4cbb697
++LoomE3.Renaming.runs_named 77c3c74107f1bb98b95449ea560e5c057991dd4f466ca5afc32fae1e700898ed
+ LoomE3.ShelfCode.distanceRun f72e411a20201d4cdbe67445a086a001f4398dd7532270b99f69ccc38604d9a0
+@@ -65,3 +66,6 @@ LoomE3.TableShelf.typedReturns bb5e1e4f1bf83ca2fbf61cac73ccdc4f19f7bbfb5832bc1ec
+ LoomE3.TableShelf.whole_outside 10433d44485db60488e2bf41ae94282e740b25d4ce85f2b5793adb682bb7df73
++LoomE3.returns_after a2c357fcc750a1949aa4b7c9b784873ea3a20088f2637a00163aed3d4809a02e
+ LoomE3.returns_of_value 575b3c7605533b5631713b10749a84d7c601617b38e8a8924c22890e0714f545
++LoomE3.run_before 716caa196ad96d127b436dd0dc6df904fd2499d3616e291f2058be98a5257059
++LoomE3.run_before_choice cd9bc8a945920b9d5dacb0059f1eae9158a7be06bc028d721b498c43f6704a0a
+ LoomE3.value_iff_run 5ec106815246e1d034ad48d660572326c54c9db80d3ebb3ef3f5614a573a4900
+diff --git a/reference/lean/E3/LoomE3.lean b/reference/lean/E3/LoomE3.lean
+index 126f012bfefd5c9d02b628bf467300e4b6f628d6..a7d9cdd34b7a8036763ae61dd565f8b717f1cbfd 100644
+--- a/reference/lean/E3/LoomE3.lean
++++ b/reference/lean/E3/LoomE3.lean
+@@ -3,2 +3,3 @@ import LoomE3.Admission
+ import LoomE3.Rules
++import LoomE3.Renamed
+ import LoomE3.Programs.Sum
+diff --git a/reference/lean/E3/LoomE3/Renamed.lean b/reference/lean/E3/LoomE3/Renamed.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..421f1d7bfbf24111720a0783d526d6654444981e
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Renamed.lean
+@@ -0,0 +1,480 @@
++import LoomE3.Rules
++/-
++Another program with the same proof: names changed, definitions moved or added, choices renamed.
++
++Q is `Alike` P if it has each definition of P, at the place that `place` says, with the same body but for the names of definitions
++and sites, and with each choice under the name that `choice` says. What else Q has doesn't matter. Then, for every input:
++
++* `run_before`: if a run of Q returned a value, P returns the same value at the same price. So what is proved about P holds for Q.
++* `returns_after`: if P returns v at the price p, so does Q.
++* `returned_before`, `returns_alike`: the same with choices renamed, also in the input and in the answer.
++* `runs_named`: every run, also one that is refused or interrupted, step by step. Here different sites must keep different names,
++  since a schedule and the numbers of the visits speak of them.
++-/
++namespace LoomE3
++
++/-- What becomes of the choices, of the places of definitions, and of the sites. No two choices become one, and the two in which a
++primitive operation answers stay as they are: `option`, for none, and `order`. -/
++structure Renaming where
++  choice : Choice → Choice := id
++  place : Nat → Nat := id
++  site : Site → Site := id
++  one : ∀ {c d}, choice c = choice d → c = d := by exact fun h => h
++  opt : choice option = option := by rfl
++  ord : choice order = order := by rfl
++
++namespace Renaming
++variable (r : Renaming)
++
++/-! ## What it does to values, programs and runs -/
++
++mutual
++def val : Value → Value
++  | .nat n => .nat n
++  | .tuple vs => .tuple (vals vs)
++  | .case c j v => .case (r.choice c) j (val v)
++def vals : List Value → List Value
++  | [] => []
++  | v :: vs => val v :: vals vs
++end
++
++mutual
++def expr : Expr → Expr
++  | .loc s i => .loc (r.site s) i
++  | .lit s v => .lit (r.site s) (r.val v)
++  | .letIn s a b => .letIn (r.site s) (expr a) (expr b)
++  | .call s f es => .call (r.site s) (r.place f) (exprs es)
++  | .tup s es => .tup (r.site s) (exprs es)
++  | .cas s c j e => .cas (r.site s) (r.choice c) j (expr e)
++  | .caseOf s e c arms els => .caseOf (r.site s) (expr e) (r.choice c) (branches arms) (other els)
++  | .prim s op a b => .prim (r.site s) op (expr a) (expr b)
++  | .len s e => .len (r.site s) (expr e)
++  | .get s t i => .get (r.site s) (expr t) (expr i)
++def exprs : List Expr → List Expr
++  | [] => []
++  | e :: es => expr e :: exprs es
++def branches : List (Nat × Expr) → List (Nat × Expr)
++  | [] => []
++  | (j, e) :: rest => (j, expr e) :: branches rest
++def other : Option Expr → Option Expr
++  | none => none
++  | some e => some (expr e)
++end
++
++def pattern : Pattern → Pattern
++  | .var => .var
++  | .con0 c j => .con0 (r.choice c) j
++  | .con1 c j p => .con1 (r.choice c) j (pattern p)
++
++def body : Body → Body
++  | .plain e => .plain (r.expr e)
++  | .ruled rs => .ruled (rs.map fun a => ⟨a.patterns.map r.pattern, r.expr a.body⟩)
++
++def op : Op → Op
++  | .call f => .call (r.place f)
++  | .cas c j => .cas (r.choice c) j
++  | o => o
++
++def control : Control → Control
++  | .enter v => .enter (r.val v)
++  | .eval env e => .eval (env.map r.val) (r.expr e)
++  | .obtain env s o done todo => .obtain (env.map r.val) (r.site s) (r.op o) (done.map r.val) (r.exprs todo)
++  | .transfer f vs => .transfer (r.place f) (vs.map r.val)
++  | .ret v => .ret (r.val v)
++
++def frame : Frame → Frame
++  | .letBody env e => .letBody (env.map r.val) (r.expr e)
++  | .child env s o done todo => .child (env.map r.val) (r.site s) (r.op o) (done.map r.val) (r.exprs todo)
++  | .arms env c arms els => .arms (env.map r.val) (r.choice c) (r.branches arms) (r.other els)
++
++def quote (q : Quote) : Quote := { q with operands := q.operands.map r.val }
++def interrupt (i : Interrupt) : Interrupt := { i with site := r.site i.site }
++def event (e : Event) : Event := { e with site := r.site e.site }
++
++def ending : End → End
++  | .returned v => .returned (r.val v)
++  | .failed f vs => .failed (r.place f) (vs.map r.val)
++  | .cut f => .cut { f with site := r.site f.site, operands := f.operands.map r.val }
++  | .interrupted i out => .interrupted (r.interrupt i) out
++  | .malformed => .malformed
++
++def outcome (o : Outcome) : Outcome := ⟨r.ending o.result, o.bal, o.trace.map r.event⟩
++def config (c : Config) : Config := ⟨r.control c.control, c.stack.map r.frame, c.bal, c.trace.map r.event⟩
++
++def next : Next → Next
++  | .go c => .go (r.config c)
++  | .stop o => .stop (r.outcome o)
++
++def planned : Plan → Plan
++  | .move c k => .move (r.control c) (k.map r.frame)
++  | .pay s q c k => .pay (r.site s) (r.quote q) (r.control c) (k.map r.frame)
++  | .halt e => .halt (r.ending e)
++
++/-- Q has what the renaming makes of P. At the place of no definition of P there is none of Q. -/
++structure Makes (P Q : Program) : Prop where
++  entry : Q.entry = r.place P.entry
++  site : Q.entrySite = r.site P.entrySite
++  defs : ∀ f, (Q.defs[r.place f]?).map Def.body = (P.defs[f]?).map fun d => r.body d.body
++
++/-! ## Nothing that a run looks at changes -/
++
++variable {r}
++@[simp] theorem choice_eq {c d} : r.choice c = r.choice d ↔ c = d := ⟨r.one, fun h => h ▸ rfl⟩
++@[simp] theorem vals_eq (vs) : r.vals vs = vs.map r.val := by induction vs <;> simp [vals, *]
++@[simp] theorem val_none : r.val Value.none = Value.none := by simp [Value.none, Value.empty, val, r.opt]
++@[simp] theorem val_order (x y) : r.val (orderOf x y) = orderOf x y := by simp [orderOf, Value.empty, val, r.ord]
++@[simp] theorem val_h (v) : (r.val v).h = v.h := by cases v <;> simp [val, Value.h]
++theorem h_val : Value.h ∘ r.val = Value.h := funext val_h
++
++theorem fit_eq (p : Pattern) (v) : (r.pattern p).fit (r.val v) = (p.fit v).map (List.map r.val) := by
++  induction p generalizing v with
++  | var => rfl
++  | con0 c j =>
++    rcases v with _ | _ | ⟨c', j', _ | vs | _⟩ <;> try rfl
++    cases vs <;> simp [pattern, val, Pattern.fit]
++  | con1 c j p ih => cases v <;> simp [pattern, val, Pattern.fit, ih]; split <;> rfl
++
++theorem head_eq (ps vs) : fitHead (ps.map r.pattern) (vs.map r.val) = (fitHead ps vs).map (List.map r.val) := by
++  induction ps generalizing vs with
++  | nil => cases vs <;> rfl
++  | cons p ps ih =>
++    cases vs with
++    | nil => rfl
++    | cons v vs => simp only [List.map_cons, fitHead, fit_eq, ih]; cases p.fit v <;> cases fitHead ps vs <;> simp
++
++theorem match_eq (rs vs) : firstMatch (rs.map fun a => ⟨a.patterns.map r.pattern, r.expr a.body⟩) (vs.map r.val) =
++    (firstMatch rs vs).map fun m => (m.1.map r.val, r.expr m.2) := by
++  induction rs with
++  | nil => rfl
++  | cons a rs ih => simp only [List.map_cons, firstMatch, head_eq]; cases fitHead a.patterns vs <;> simp [ih]
++
++theorem arm_eq (j arms) : findArm j (r.branches arms) = (findArm j arms).map r.expr := by
++  induction arms with
++  | nil => rfl
++  | cons a arms ih => simp only [branches, findArm]; split <;> simp [ih]
++
++theorem analyse_eq (env c arms els v) :
++    analyse (env.map r.val) (r.choice c) (r.branches arms) (r.other els) (r.val v) = (analyse env c arms els v).map r.control := by
++  rcases v with _ | _ | ⟨c', j, v⟩ <;> try simp [analyse, val, control]
++  split
++  · rw [arm_eq]; cases findArm j arms <;> cases els <;> simp [other, control]
++  · simp [control]
++
++theorem prim_eq (o x y) : primEvent o (r.val x) (r.val y) = ((primEvent o x y).1, r.val (primEvent o x y).2) := by
++  cases o <;> cases x <;> cases y <;> first | rfl | simp [primEvent, val, wrongQuote, Value.h]
++
++theorem get_eq (t i) : getEvent (r.val t) (r.val i) = ((getEvent t i).1, r.val (getEvent t i).2) := by
++  cases t <;> cases i <;> simp [getEvent, val, Value.h, List.getElem?_map]
++  rename_i vs n; cases vs[n]? <;> simp
++
++theorem event_eq (o : Op) (vs) : (r.op o).event (vs.map r.val) = (o.event vs).map fun p => (r.quote p.1, r.control p.2) := by
++  rcases vs with _ | ⟨v, _ | ⟨w, _ | ⟨u, vs⟩⟩⟩ <;> cases o <;>
++    simp [op, Op.event, Op.priced, control, quote, prim_eq, get_eq, tupleQuote, caseQuote, h_val, val]
++  cases v <;> simp [lengthEvent, val, Value.h]
++
++/-- Whatever comes next in P comes next in Q. -/
++theorem plan_eq {P Q} (m : r.Makes P Q) (c k) : plan Q (r.control c) (k.map r.frame) = r.planned (plan P c k) := by
++  cases c with
++  | enter v => simp [plan, control, planned, m.entry, m.site, quote, entryQuote, Quote.known]
++  | eval env e =>
++    cases e <;> simp [plan, control, expr, planned, frame, exprs, op, quote, localQuote, literalQuote, Quote.known]
++    rename_i s i; cases env[i]? <;> rfl
++  | obtain env s o done todo =>
++    cases todo with
++    | cons => rfl
++    | nil => simp only [plan, control, exprs, event_eq]; cases o.event done <;> rfl
++  | transfer f vs =>
++    have h := m.defs f
++    simp only [plan, control]
++    cases hp : P.defs[f]? <;> cases hq : Q.defs[r.place f]? <;> simp [hp, hq] at h ⊢
++    · rfl
++    · rw [h]
++      rename_i d _
++      cases d.body with
++      | plain e => rfl
++      | ruled rs => simp only [body, match_eq]; cases firstMatch rs vs <;> rfl
++  | ret v =>
++    rcases k with _ | ⟨_ | _ | ⟨env, c, arms, els⟩, k⟩
++    · rfl
++    · rfl
++    · simp [plan, control, frame, planned]
++    · simp only [plan, control, List.map_cons, frame, analyse_eq]; cases analyse env c arms els v <;> rfl
++
++/-! ## Every run, with its names -/
++
++section
++variable (hs : ∀ {s t}, r.site s = r.site t → s = t) {P Q : Program} (m : r.Makes P Q)
++include hs
++
++theorem visit_eq (s t) : visitOf (r.site s) (t.map r.event) = visitOf s t := by
++  have : ∀ s t, r.site s = r.site t ↔ s = t := fun _ _ => ⟨hs, congrArg r.site⟩
++  simp only [visitOf, List.countP_map]
++  congr 2; funext e; simp [event, this]
++
++theorem hits_eq (σ s v a) : Schedule.hits (σ.map r.interrupt) (r.site s) v a = Schedule.hits σ s v a := by
++  have : ∀ s t, r.site s = r.site t ↔ s = t := fun _ _ => ⟨hs, congrArg r.site⟩
++  cases σ <;> simp [Schedule.hits, interrupt, this]
++
++include m
++theorem step_eq (σ c) : step Q (σ.map r.interrupt) (r.config c) = r.next (step P σ c) := by
++  simp only [step, config, plan_eq m]
++  cases plan P c.control c.stack with
++  | move | halt => rfl
++  | pay s q c' k =>
++    simp only [planned, pay, quote, visit_eq hs, hits_eq hs]
++    split
++    · cases σ <;> rfl
++    split
++    · rfl
++    split
++    · rfl
++    split
++    · cases σ <;> rfl
++    split
++    · cases σ <;> rfl
++    rfl
++
++/-- The runs of Q on the renamed input are those of P, renamed: with the same steps at the same prices and the same balances, also if
++they are refused, fail or are interrupted. -/
++theorem runs_named {σ x k o'} : Runs Q (σ.map r.interrupt) (r.val x) k o' ↔ ∃ o, Runs P σ x k o ∧ o' = r.outcome o := by
++  constructor
++  · rintro ⟨d, hr, hd⟩
++    have back : ∀ {a d}, Reach Q (σ.map r.interrupt) a d → ∀ c, a = r.config c → ∃ e, Reach P σ c e ∧ d = r.config e := by
++      intro a d h
++      induction h with
++      | refl => exact fun c he => ⟨c, .refl _, he⟩
++      | step h _ ih =>
++        rintro c rfl
++        rw [step_eq hs m] at h
++        cases hc : step P σ c <;> rw [hc] at h <;> cases h
++        obtain ⟨e, he, hd⟩ := ih _ rfl
++        exact ⟨e, .step hc he, hd⟩
++    obtain ⟨e, he, rfl⟩ := back hr (start x k) rfl
++    rw [step_eq hs m] at hd
++    cases hc : step P σ e <;> rw [hc] at hd <;> cases hd
++    exact ⟨_, ⟨e, he, hc⟩, rfl⟩
++  · rintro ⟨o, ⟨d, hr, hd⟩, rfl⟩
++    refine ⟨r.config d, ?_, by rw [step_eq hs m, hd]; rfl⟩
++    have go : ∀ {c d}, Reach P σ c d → Reach Q (σ.map r.interrupt) (r.config c) (r.config d) := by
++      intro c d h
++      induction h with
++      | refl => exact .refl _
++      | step h _ ih => exact .step (by rw [step_eq hs m, h]; rfl) ih
++    exact go hr
++end
++
++/-! ## Runs without a schedule, whatever the names of the sites -/
++
++/-- The two states differ in names only, and as much is paid. -/
++def Near (r : Renaming) (c c' : Config) : Prop :=
++  c'.control = r.control c.control ∧ c'.stack = c.stack.map r.frame ∧ c'.bal = c.bal ∧ total c'.trace = total c.trace
++
++section
++variable {P Q : Program} (m : r.Makes P Q)
++include m
++
++/-- Both go on to such states, or both end; and if one has finished, so has the other, in the same way. -/
++theorem step_near {c c'} (h : r.Near c c') : match step P none c, step Q none c' with
++    | .go d, .go d' => r.Near d d'
++    | .stop o, .stop o' => o'.result.finished = o.result.finished ∧ total o'.trace = total o.trace ∧ (o.result.finished = true → o'.result = r.ending o.result)
++    | _, _ => False := by
++  obtain ⟨c', k', b', t'⟩ := c'
++  obtain ⟨rfl, rfl, rfl, ht⟩ : c' = _ ∧ k' = _ ∧ b' = _ ∧ _ := h
++  simp only [step, plan_eq m]
++  cases plan P c.control c.stack with
++  | move c k => exact ⟨rfl, rfl, rfl, ht⟩
++  | halt e => cases e <;> exact ⟨rfl, ht, fun _ => rfl⟩
++  | pay s q c₁ k =>
++    simp only [planned, pay, quote, Schedule.hits, Bool.false_eq_true, ite_false]
++    by_cases hw : c.bal.W < q.work
++    · simp only [hw, ite_true]; exact ⟨rfl, ht, nofun⟩
++    by_cases hc : c.bal.C < q.cons
++    · simp only [hw, hc, ite_true, ite_false]; exact ⟨rfl, ht, nofun⟩
++    simp only [hw, hc, ite_false]
++    exact ⟨rfl, rfl, rfl, by simp only [total, ht]⟩
++
++theorem runs_near {x k o} (h : Runs P none x k o) : ∃ o', Runs Q none (r.val x) k o' ∧ o'.result.finished = o.result.finished ∧
++    total o'.trace = total o.trace ∧ (o.result.finished = true → o'.result = r.ending o.result) := by
++  obtain ⟨d, hr, hd⟩ := h
++  have go : ∀ {c d}, Reach P none c d → ∀ c', r.Near c c' → ∃ d', Reach Q none c' d' ∧ r.Near d d' := by
++    intro c d h
++    induction h with
++    | refl => exact fun c' n => ⟨c', .refl _, n⟩
++    | step h _ ih =>
++      intro c' n
++      have n' := step_near m n
++      rw [h] at n'
++      cases hc : step Q none c' <;> rw [hc] at n'
++      · obtain ⟨d', hr, hd⟩ := ih _ n'
++        exact ⟨d', .step hc hr, hd⟩
++      · exact n'.elim
++  obtain ⟨d', hr', n⟩ := go hr (start (r.val x) k) ⟨rfl, rfl, rfl, rfl⟩
++  have n' := step_near m n
++  rw [hd] at n'
++  cases hc : step Q none d' <;> rw [hc] at n'
++  · exact n'.elim
++  · exact ⟨_, ⟨d', hr', hc⟩, n'⟩
++
++/-- And back: what finishes in Q has finished in P. -/
++theorem near_runs {x k o'} (h : Runs Q none (r.val x) k o') (hf : o'.result.finished = true) :
++    ∃ o, Runs P none x k o ∧ o.result.finished = true ∧ o'.result = r.ending o.result ∧ total o'.trace = total o.trace := by
++  have ho := runs_iff.2 (Eq.refl (LoomE3.outcome P none x k))
++  obtain ⟨o₁, h₁, hf₁, ht, he⟩ := runs_near m ho
++  obtain rfl := runs_unique h h₁
++  exact ⟨_, ho, hf₁ ▸ hf, he (hf₁ ▸ hf), ht⟩
++end
++
++mutual
++theorem val_inj : ∀ v w, r.val v = r.val w → v = w
++  | .nat _, .nat _, h => by simpa [val] using h
++  | .tuple vs, .tuple ws, h => by simp only [val, Value.tuple.injEq] at h; rw [vals_inj vs ws h]
++  | .case c j v, .case d i w, h => by simp only [val, Value.case.injEq, choice_eq] at h; rw [h.1, h.2.1, val_inj v w h.2.2]
++  | .nat _, .tuple _, h | .nat _, .case .., h | .tuple _, .nat _, h | .tuple _, .case .., h | .case .., .nat _, h | .case .., .tuple _, h => by
++    simp [val] at h
++theorem vals_inj : ∀ vs ws, r.vals vs = r.vals ws → vs = ws
++  | [], [], _ => rfl
++  | v :: vs, w :: ws, h => by simp only [vals, List.cons.injEq] at h; rw [val_inj v w h.1, vals_inj vs ws h.2]
++  | [], _ :: _, h | _ :: _, [], h => by simp [vals] at h
++end
++
++mutual
++theorem val_same (hc : ∀ c, r.choice c = c) : ∀ v, r.val v = v
++  | .nat _ => rfl
++  | .tuple vs => by rw [val, vals_same hc vs]
++  | .case c j v => by rw [val, hc, val_same hc v]
++theorem vals_same (hc : ∀ c, r.choice c = c) : ∀ vs, r.vals vs = vs
++  | [] => rfl
++  | v :: vs => by rw [vals, val_same hc v, vals_same hc vs]
++end
++end Renaming
++
++/-! ## For use -/
++
++/-- Takes the names of all sites away. -/
++def Renaming.noNames : Renaming := { site := fun _ => ⟨"", "entry"⟩ }
++
++/-- The renaming r between two programs: without the names of sites, and what is no definition of P stays none in Q. -/
++def Renaming.between (r : Renaming) (P Q : Program) : Renaming :=
++  { r with site := noNames.site, place := fun f => if f < P.defs.length then r.place f else Q.defs.length + f }
++
++/-- Q is P with its choices renamed as `r.choice` says, and with P's definition f at the place `r.place f`. Names of definitions and sites
++don't count, nor does what else Q has. For two written programs `⟨rfl, by cbv⟩` proves it, by computing. -/
++def Alike (r : Renaming) (P Q : Program) : Prop :=
++  Q.entry = (r.between P Q).place P.entry ∧
++  P.defs.map (fun d => some ((r.between P Q).body d.body)) =
++    (List.range P.defs.length).map fun f => (Q.defs[r.place f]?).map fun d => Renaming.noNames.body d.body
++
++namespace Renaming
++variable {r : Renaming} {P Q : Program}
++
++/-- Q without names. -/
++def bare (Q : Program) : Program := ⟨Q.declared, Q.defs.map fun d => ⟨"", d.arity, noNames.body d.body⟩, Q.entry⟩
++
++theorem bare_site : (bare Q).entrySite = ⟨"", "entry"⟩ := by
++  simp only [Program.entrySite, bare, List.getElem?_map]; cases Q.defs[Q.entry]? <;> rfl
++
++theorem makes_bare : noNames.Makes Q (bare Q) :=
++  ⟨rfl, bare_site, fun f => by simp only [bare, noNames, id, List.getElem?_map]; cases Q.defs[f]? <;> rfl⟩
++
++theorem alike_makes (h : Alike r P Q) : (r.between P Q).Makes P (bare Q) := by
++  refine ⟨h.1, bare_site, fun f => ?_⟩
++  by_cases hf : f < P.defs.length
++  · have := congrArg (·[f]?) h.2
++    simp only [List.getElem?_map, List.getElem?_range hf, List.getElem?_eq_getElem hf, Option.map_some, Option.some.injEq] at this
++    rw [List.getElem?_eq_getElem hf, Option.map_some, this, show (r.between P Q).place f = r.place f from ite_eq_left hf]
++    simp only [bare, List.getElem?_map]; cases Q.defs[r.place f]? <;> rfl
++  · simp [bare, Renaming.between, hf]
++
++theorem between_val (v) : (r.between P Q).val v = r.val v := by
++  have go : ∀ v, (r.between P Q).val v = r.val v := by
++    intro v
++    induction v using Value.rec (motive_2 := fun vs => (r.between P Q).vals vs = r.vals vs) with
++    | nat => rfl
++    | tuple _ ih => simp only [Renaming.val, ih]
++    | case _ _ _ ih => simp only [Renaming.val, ih]; rfl
++    | nil => rfl
++    | cons _ _ h₁ h₂ => simp only [Renaming.vals, h₁, h₂]
++  exact go v
++
++end Renaming
++open Renaming
++
++section
++variable {r : Renaming} {P Q : Program}
++
++/-- If a run of Q returned a value, then P returns the value of which this one is the renamed, with the same allowance, for the same price. -/
++theorem returned_before (h : Alike r P Q) {σ x k o w} (run : Runs Q σ (r.val x) k o) (ret : o.result = .returned w) :
++    ∃ v o', w = r.val v ∧ Runs P none x k o' ∧ o'.result = .returned v ∧ total o'.trace = total o.trace := by
++  have run := (runs_without_schedule run).resolve_left fun ⟨_, _, hi⟩ => by rw [ret] at hi; cases hi
++  obtain ⟨o₁, h₁, _, ht₁, he₁⟩ := Renaming.runs_near makes_bare run
++  have he₁ := he₁ (by rw [ret]; rfl)
++  rw [ret] at he₁
++  rw [Renaming.val_same (r := noNames) (fun _ => rfl), ← between_val (P := P) (Q := Q)] at h₁
++  obtain ⟨o', h', _, he, ht⟩ := Renaming.near_runs (alike_makes h) h₁ (by rw [he₁]; rfl)
++  rw [he₁] at he
++  cases hr : o'.result <;> rw [hr] at he <;> simp only [Renaming.ending, End.returned.injEq, reduceCtorEq] at he
++  rw [Renaming.val_same (r := noNames) (fun _ => rfl), between_val] at he
++  exact ⟨_, o', he, h', hr, ht.symm.trans ht₁⟩
++
++/-- If P returns v at the price p, then Q returns the renamed v on the renamed input at the same price. -/
++theorem returned_after (h : Alike r P Q) {x v p} (hp : Returns P x v p) : Returns Q (r.val x) (r.val v) p := by
++  obtain ⟨o, ho, _, hv, _⟩ := hp p
++  obtain ⟨hv, ht, _⟩ := hv ⟨Nat.le_refl _, Nat.le_refl _⟩
++  obtain ⟨o₁, h₁, _, ht₁, he₁⟩ := Renaming.runs_near (alike_makes h) ho
++  have he₁ := he₁ (by rw [hv]; rfl)
++  rw [hv] at he₁
++  have h₁ : Runs (bare Q) none (noNames.val (r.val x)) p o₁ := by rw [Renaming.val_same (r := noNames) (fun _ => rfl), ← between_val (P := P) (Q := Q)]; exact h₁
++  obtain ⟨o₂, h₂, hf, he, ht₂⟩ := Renaming.near_runs makes_bare h₁ (by rw [he₁]; rfl)
++  have := behaves_of_finished h₂ hf
++  rw [← ht₂, ht₁, ht] at this
++  rw [he₁] at he
++  cases hr : o₂.result <;> rw [hr] at he <;> simp only [Renaming.ending, End.returned.injEq, reduceCtorEq] at he
++  rw [Renaming.val_same (r := noNames) (fun _ => rfl), between_val] at he
++  rwa [hr, ← he] at this
++
++/-- **Names changed, definitions moved or added.** What a run of Q returned, P returns too, with the same allowance, for the same price. -/
++theorem run_before {place : Nat → Nat} (h : Alike { place } P Q) {σ x k o v} (run : Runs Q σ x k o) (ret : o.result = .returned v) :
++    ∃ o', Runs P none x k o' ∧ o'.result = .returned v ∧ total o'.trace = total o.trace := by
++  have same := Renaming.val_same (r := { place }) fun _ => rfl
++  rw [← same x] at run
++  obtain ⟨w, o', rfl, h'⟩ := returned_before h run ret
++  exact ⟨o', by rwa [same]⟩
++
++/-- The other way: a known price stays. -/
++theorem returns_after {place : Nat → Nat} (h : Alike { place } P Q) {x v p} (hp : Returns P x v p) : Returns Q x v p := by
++  have same := Renaming.val_same (r := { place }) fun _ => rfl
++  simpa only [same] using returned_after h hp
++end
++
++/-- Two choices change places, for a renaming. -/
++def Renaming.swapped (a b c : Choice) : Choice := if c = a then b else if c = b then a else c
++theorem Renaming.swapped_twice (a b c) : swapped a b (swapped a b c) = c := by unfold swapped; grind
++/-- The choice a is called b from here on; and b, if it occurs, is called a. -/
++def rename (a b : Choice) (h : swapped a b option = option ∧ swapped a b order = order := by decide) : Renaming where
++  choice := swapped a b
++  one {c d} he := by rw [← swapped_twice a b c, he, swapped_twice]
++  opt := h.1
++  ord := h.2
++
++/-- **A choice renamed**, and definitions moved or added if you like. What a run of Q returned, P returns too, but for the name, with the same allowance, for the
++same price. -/
++theorem run_before_choice {P Q : Program} {a b h} {place : Nat → Nat} (alike : Alike { rename a b h with place } P Q) {σ x k o v}
++    (run : Runs Q σ x k o) (ret : o.result = .returned v) :
++    ∃ o', Runs P none ((rename a b h).val x) k o' ∧ o'.result = .returned ((rename a b h).val v) ∧ total o'.trace = total o.trace := by
++  let r : Renaming := { rename a b h with place }
++  have same : ∀ v, r.val v = (rename a b h).val v := fun v => by
++    induction v using Value.rec (motive_2 := fun vs => r.vals vs = (rename a b h).vals vs) with
++    | nat | nil => rfl
++    | tuple _ ih => simp only [Renaming.val, ih]
++    | case _ _ _ ih => simp only [Renaming.val, ih]; rfl
++    | cons _ _ h₁ h₂ => simp only [Renaming.vals, h₁, h₂]
++  have twice : ∀ v, r.val (r.val v) = v := fun v => by
++    induction v using Value.rec (motive_2 := fun vs => r.vals (r.vals vs) = vs) with
++    | nat | nil => rfl
++    | tuple _ ih => simp only [Renaming.val, ih]
++    | case _ _ _ ih => simp only [Renaming.val, ih]; exact congrArg (Value.case · _ _) (swapped_twice a b _)
++    | cons _ _ h₁ h₂ => simp only [Renaming.vals, h₁, h₂]
++  rw [← twice x] at run
++  obtain ⟨w, o', rfl, h'⟩ := returned_before alike run ret
++  exact ⟨o', by rwa [← same, ← same, twice]⟩
++end LoomE3
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index 879e88da39e40d279626af4ed065e37581e874f2..bf73c01f8272425f1dbc61b7e3b978cacffaa980 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -37,2 +37,3 @@ For all programs of these definitions, admitted or not, unless it says otherwise
+ - Under the earlier rule for names a run has the same events, prices, balances and end, up to names (`two_ways_one_run`).
++- A proof carries over to a program with other names, with its definitions in another order, or with more of them (`Renamed`).
+ - Sound rules for proving what a program computes at what price (`Rules`), for runs without interruption, used for six programs (`Programs/`): the remainder by two, the sum of a tuple, the sum of the first numbers, a greatest common divisor, a search, and the check of a list of edges. For each, one statement `solves` about all its inputs: the edition lets program and input in, a covering allowance gives this value at exactly this price, and any other is refused. Under a schedule the run may be interrupted, but no other value comes out (`Solves.any_run`). Seven wrong versions of the first two are proved not to satisfy it.
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 9b11379de3f1547ccdb38bb0de853977801759f2..f3d8c5d95d1838610bc29b9f12f5a2317430cb11 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -71,2 +71,5 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
+ 
++**Another program with the same proof** (`run_before`, `returns_after`, `run_before_choice`, `Renaming.runs_named`, `LoomE3/Renamed.lean`). Q is *alike* P (`Alike`) if each definition of P stands in Q, at a place that you name, with the same body but for the names of definitions and sites. What else Q has doesn't matter. Then what a run of Q returned, under any schedule, P returns on the same input with the same allowance at the same price; and if P returns v at the price p, so does Q. So a proof about P holds for Q. Choices may have new names too: then the input and the answer carry them as well. Two choices may not become one, and `option` and `order`, in which the primitive operations answer, keep their names. These statements leave out runs that don't return. The last theorem has them all, refused, failed and interrupted ones too, event by event, if different sites keep different names and the schedule speaks of the new ones.
++Not alike are programs that differ in a number, in an operation, or in the order of arguments, rules, branches or cases. And it isn't said that the edition lets Q in: a new definition may break a rule for documents, and then nothing runs.
++
+ **All inputs at once** (`Solves`, `LoomE3/Rules.lean`). `Solves P enc f p` says: there is an input, and for each member a of a given set the edition lets P in with the input `enc a` (`Program.enters`, all checks before entry of `Admission.lean`), and P returns `f a` at the price `p a` in the sense of `Returns`. It says nothing about inputs that are not of the form `enc a`. The definition can't see whether f and p are described independently of the program, nor whether `enc` already carries the answer; that is to be looked at in each use.
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+index d4027b073ee9a1143b8d2601978f71fee5be0c69..e1778798c69ecc51b59757092dd9037fecc1b332 100644
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -12,2 +12,3 @@ open Lean Elab Command LoomE3
+ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
++  `LoomE3.run_before, `LoomE3.returns_after, `LoomE3.run_before_choice, `LoomE3.returned_before, `LoomE3.returned_after, `LoomE3.Renaming.runs_named,
+   `LoomE3.refused_agrees, `LoomE3.finishes_iff_covers, `LoomE3.finishes_iff, `LoomE3.account, `LoomE3.events_comparable,
+diff --git a/reference/lean/E3/checks/fingerprints.txt b/reference/lean/E3/checks/fingerprints.txt
+index ea0442d31f603bd06532da81e58ec5de73baaf26..5e8ae5c8f591e7752b85bdd29cc03788e3831631 100644
+--- a/reference/lean/E3/checks/fingerprints.txt
++++ b/reference/lean/E3/checks/fingerprints.txt
+@@ -47,2 +47,3 @@ LoomE3.Passes.one_price 9f801e2e7059a549fd253189187e0f2ee587d0dae8bf2b295de2cd3f
+ LoomE3.Pell.firstHit_minimal 98fe24a35a794b032dd42fa7eed76e51419974706e1cd89fb2a69bc44d6eb488
++LoomE3.Renaming.runs_named 77c3c74107f1bb98b95449ea560e5c057991dd4f466ca5afc32fae1e700898ed
+ LoomE3.Returns.unique 8de2fa2918ca4d61035596d176663f3fb81598474b2842c9fb5837e4352b0e08
+@@ -136,3 +137,8 @@ LoomE3.refused_agrees be98875a604a90ea580adf6d2ccc55d42f9e7b7c1f61efae1c4eba096d
+ LoomE3.refused_below_price 0dca862b8624063a069b89a1998f6806feab86faf4f351c9e8971d887959cdec
++LoomE3.returned_after 9dbed237894ae8246a2c53bfbc649f4477db9760498e5b9ce4bc3cc1b0e1457d
++LoomE3.returned_before 84fbe3956a31781e29fdefd92d0ab4b4170747382dbe2cf91a05706d47ec44eb
++LoomE3.returns_after a2c357fcc750a1949aa4b7c9b784873ea3a20088f2637a00163aed3d4809a02e
+ LoomE3.returns_of_computed 4093c5be89195216fb12aff61ba630f3023084e16a5d0a84c665a6fa7a0705ce
++LoomE3.run_before 716caa196ad96d127b436dd0dc6df904fd2499d3616e291f2058be98a5257059
++LoomE3.run_before_choice cd9bc8a945920b9d5dacb0059f1eae9158a7be06bc028d721b498c43f6704a0a
+ LoomE3.run_exactly_one bf1a0f591d40dc2488d44ad5e1ccf6cfa25a0efd6b30eee45959282a96f624be
+diff --git a/reference/lean/E4/LoomE4.lean b/reference/lean/E4/LoomE4.lean
+index ade0e51b01bb08daf3e8a112477145646f513724..5c887331fa2b76dccf6497fa6137068c5fc73e0a 100644
+--- a/reference/lean/E4/LoomE4.lean
++++ b/reference/lean/E4/LoomE4.lean
+@@ -3,2 +3,3 @@ import LoomE4.Admission
+ import LoomE4.Rules
++import LoomE4.Renamed
+ import LoomE4.Programs.Sum
+diff --git a/reference/lean/E4/LoomE4/Renamed.lean b/reference/lean/E4/LoomE4/Renamed.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..040bb43ccda8a769d39c1e8abf5f750f939e1a5e
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/Renamed.lean
+@@ -0,0 +1,4 @@
++import Borrow
++import LoomE4.Rules
++
++borrow "E3/LoomE3/Renamed.lean"
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index e4c5b2a5b9ba0d4786a1c934208de171a58b02ca..f0893cbf2ab834a6cf775f8a3e4380d0fc31943f 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -15,2 +15,3 @@ All statements hold for all programs, inputs and allowances. They hold with an i
+ These five stand word for word as in edition 3. Their proofs are run again for the larger language.
++   **Another program with the same proof** (`run_before`, `returns_after`, `run_before_choice`, `Renaming.runs_named`, `Renamed`): other names, definitions moved or added. As in edition 3, and the same text.
+ 
+diff --git a/reference/lean/E4/checks/Audit.lean b/reference/lean/E4/checks/Audit.lean
+index d48210a6cce90d69f5c8d3e6c14143659307d710..5030d21a9a56782100ccc2305e8bc32758972ed7 100644
+--- a/reference/lean/E4/checks/Audit.lean
++++ b/reference/lean/E4/checks/Audit.lean
+@@ -12,2 +12,3 @@ open Lean Elab Command LoomE4
+ def named : List Name := [`LoomE4.run_exactly_one, `LoomE4.price_independent, `LoomE4.larger_allowance,
++  `LoomE4.run_before, `LoomE4.returns_after, `LoomE4.run_before_choice, `LoomE4.returned_before, `LoomE4.returned_after, `LoomE4.Renaming.runs_named,
+   `LoomE4.refused_agrees, `LoomE4.finishes_iff_covers, `LoomE4.finishes_iff, `LoomE4.account, `LoomE4.events_comparable,
+diff --git a/reference/lean/E4/checks/beside.txt b/reference/lean/E4/checks/beside.txt
+index 4d2ccb4f44c33a3038a1cbc28170e25a8b1354c5..1f2aadb6c10662406f0b18b72dcf0a9388ff18b8 100644
+--- a/reference/lean/E4/checks/beside.txt
++++ b/reference/lean/E4/checks/beside.txt
+@@ -1 +1,31 @@
++none LoomE3.Pell.aboveRatio
++none LoomE3.Pell.adjacentFacts
++none LoomE3.Pell.advanceGuards
++none LoomE3.Pell.basisReconstruction
++none LoomE3.Pell.belowSum
++none LoomE3.Pell.between
++none LoomE3.Pell.betweenAbove
++none LoomE3.Pell.betweenBelow
++none LoomE3.Pell.crossing
++none LoomE3.Pell.divisorAdvance
++none LoomE3.Pell.firstHit_minimal
++none LoomE3.Pell.floorAtNext
++none LoomE3.Pell.floorAtZero
++none LoomE3.Pell.floorExact
++none LoomE3.Pell.floorInvariant
++none LoomE3.Pell.floorLift
++none LoomE3.Pell.floorNext
++none LoomE3.Pell.hitOfSolution
++none LoomE3.Pell.loopInvariant
++none LoomE3.Pell.negativeCoeff
++none LoomE3.Pell.normSign
++none LoomE3.Pell.posInvariant
++none LoomE3.Pell.qGrowth
++none LoomE3.Pell.qMono
++none LoomE3.Pell.ratioLt
++none LoomE3.Pell.scalarPell
++none LoomE3.Pell.solutionIndex
++none LoomE3.Pell.sqCompare
++none LoomE3.Pell.tailInvariant
++none LoomE3.Pell.tailStep
+ other LoomE3.Names.Books.kth
+@@ -294,2 +324,39 @@ same LoomE3.Pattern.fit_ok
+ same LoomE3.Reach.trans
++same LoomE3.Renaming.Makes.defs
++same LoomE3.Renaming.Makes.entry
++same LoomE3.Renaming.Makes.site
++same LoomE3.Renaming.alike_makes
++same LoomE3.Renaming.analyse_eq
++same LoomE3.Renaming.arm_eq
++same LoomE3.Renaming.bare_site
++same LoomE3.Renaming.between_val
++same LoomE3.Renaming.choice_eq
++same LoomE3.Renaming.event_eq
++same LoomE3.Renaming.fit_eq
++same LoomE3.Renaming.get_eq
++same LoomE3.Renaming.h_val
++same LoomE3.Renaming.head_eq
++same LoomE3.Renaming.hits_eq
++same LoomE3.Renaming.makes_bare
++same LoomE3.Renaming.match_eq
++same LoomE3.Renaming.near_runs
++same LoomE3.Renaming.one
++same LoomE3.Renaming.opt
++same LoomE3.Renaming.ord
++same LoomE3.Renaming.plan_eq
++same LoomE3.Renaming.prim_eq
++same LoomE3.Renaming.runs_named
++same LoomE3.Renaming.runs_near
++same LoomE3.Renaming.step_eq
++same LoomE3.Renaming.step_near
++same LoomE3.Renaming.swapped_twice
++same LoomE3.Renaming.val_h
++same LoomE3.Renaming.val_inj
++same LoomE3.Renaming.val_none
++same LoomE3.Renaming.val_order
++same LoomE3.Renaming.val_same
++same LoomE3.Renaming.vals_eq
++same LoomE3.Renaming.vals_inj
++same LoomE3.Renaming.vals_same
++same LoomE3.Renaming.visit_eq
+ same LoomE3.Returns.unique
+@@ -472,2 +539,5 @@ same LoomE3.refused_agrees
+ same LoomE3.refused_below_price
++same LoomE3.returned_after
++same LoomE3.returned_before
++same LoomE3.returns_after
+ same LoomE3.returns_of_computed
+@@ -475,2 +545,4 @@ same LoomE3.returns_of_price
+ same LoomE3.runFor_ends
++same LoomE3.run_before
++same LoomE3.run_before_choice
+ same LoomE3.run_exactly_one
+diff --git a/reference/lean/E4/checks/edition3.txt b/reference/lean/E4/checks/edition3.txt
+index 1a0d6f461d5da8b2cf0fcc92498b7da340ff56b2..c56dd5b67c9049a9ae7451f6daa73b093c211b2a 100644
+--- a/reference/lean/E4/checks/edition3.txt
++++ b/reference/lean/E4/checks/edition3.txt
+@@ -2,3 +2,3 @@ b34af236d1df9e39ed4f98fca51702530ce76bdee4e1a69512f6caed933c3374 20 .gitignore
+ ce974b62f3f66621e57d005814fa69e162125b0d0ff0ba00ad4e24e457acd570 10929 CHOICES.md
+-728e8975f500980c51ab59c6aebb6bdf68f47bfa5e29eb6dddc1a64810a87cd8 437 LoomE3.lean
++568e0f985b1e7f93b585b5be8a53087bbcdec3063a60b00da10b8c6cb58c3dcd 459 LoomE3.lean
+ b7496e1f9c2130cdff0e41650e615870d86e6ededba37fe1aa9219ef8413be8e 23431 LoomE3/Admission.lean
+@@ -32,2 +32,3 @@ e0dc563242afea4fd510902b547f79188157a1eb2b86d89af01e16a3ba3762b3 2749 LoomE3/Pro
+ 9985c793354ad65a2712b198deb81ece749171d3bb8b5135528080b42c6641e3 19010 LoomE3/Refused.lean
++adf6c8e049ab212f9dcb686bbcf27b8a5f0338cf14cbdeb762bdf4b7c7e9a147 23101 LoomE3/Renamed.lean
+ 88f03ee9c1e485c35dc9d39816683bb4f6e6b8870130d96c6317e90544f62020 27854 LoomE3/Rules.lean
+@@ -38,5 +39,5 @@ d4e73e18a37f48b6a87eadfd5b6cd8b73e31259ae3f81b1bbafdb484643662ad 2331 LoomE3/Val
+ a73992b76006c16f4caebcbe0d1089df569dbc4b03cf6f1483805e5db4355d05 11592 Main.lean
+-1473626aa336d17ef3f12514284e77991f06a601bfe4f3764edf93dbc2b2ee76 11138 README.md
+-9886435f54a2012e472bd55c788f499ad7c44d965050d8b53f2d3c9514ce152b 27708 THEOREMS.md
+-bfca9ece20590f15f959a0d25c96dbc2f8ea4f6ec498058982d106999357712f 5602 checks/Audit.lean
++c80305abaa360138b4560d028e2fdb7d187f540c266002e9432f383cb874c6a9 11265 README.md
++d95823a9797c50febc3fb9b53db5b61b86d0ef0fe022ef21592bcaf73da51d30 28892 THEOREMS.md
++c819422e5e061807250ed145dc0f9ab8a6db8a61f084e975ef02877d852b3f44 5752 checks/Audit.lean
+ 943deb9d29486cd6f3e8bdd8fb4ac7ee01d3605347cf43958cde9314998f4613 7925 checks/Fingerprint.lean
+@@ -49,3 +50,3 @@ b63ad2bcbc25e3088864843d4200a4a3b54871630dba65117030b46284fcf310 16221 checks/fa
+ b618c3dc6ca94f012ec99113413894a2f8fd6805f390e379fd64edf1afb9781d 4422 checks/fingerprints.py
+-550f35056ed4d36311c9fc8e3b8517fd0323fcc70886bb29f762df1a4338ed34 12737 checks/fingerprints.txt
++f08d996ee1bf798a47fb521b32601f7efd76341437439b53411ca958c7deb745 13263 checks/fingerprints.txt
+ ace242798454f13cd8c976e7dd7993c9c89dca4a45962e69355a3c758f2240e0 222 checks/pins.json
+diff --git a/reference/lean/E4/checks/statements.txt b/reference/lean/E4/checks/statements.txt
+index 7fff2d123e625821bc825870d4cce043f7ea4d9b..ba0494bb64b6588ab68990b3fe01c6cb1de7467b 100644
+--- a/reference/lean/E4/checks/statements.txt
++++ b/reference/lean/E4/checks/statements.txt
+@@ -469,2 +469,39 @@ LoomE4.Pattern.fit_ok 777612830
+ LoomE4.Reach.trans 1631061621
++LoomE4.Renaming.Makes.defs 4262859109
++LoomE4.Renaming.Makes.entry 1536196730
++LoomE4.Renaming.Makes.site 4218044677
++LoomE4.Renaming.alike_makes 1512087395
++LoomE4.Renaming.analyse_eq 3186527469
++LoomE4.Renaming.arm_eq 1589042864
++LoomE4.Renaming.bare_site 803559420
++LoomE4.Renaming.between_val 2603772433
++LoomE4.Renaming.choice_eq 1607385276
++LoomE4.Renaming.event_eq 1525834793
++LoomE4.Renaming.fit_eq 1588752721
++LoomE4.Renaming.get_eq 2323585707
++LoomE4.Renaming.h_val 25904716
++LoomE4.Renaming.head_eq 180261592
++LoomE4.Renaming.hits_eq 931884283
++LoomE4.Renaming.makes_bare 2551928393
++LoomE4.Renaming.match_eq 2309469092
++LoomE4.Renaming.near_runs 2329590992
++LoomE4.Renaming.one 1929407577
++LoomE4.Renaming.opt 1716004260
++LoomE4.Renaming.ord 3543697425
++LoomE4.Renaming.plan_eq 3394715486
++LoomE4.Renaming.prim_eq 1426776707
++LoomE4.Renaming.runs_named 3012501881
++LoomE4.Renaming.runs_near 3707579088
++LoomE4.Renaming.step_eq 1516691627
++LoomE4.Renaming.step_near 1637579372
++LoomE4.Renaming.swapped_twice 3729425508
++LoomE4.Renaming.val_h 4255349214
++LoomE4.Renaming.val_inj 2481893876
++LoomE4.Renaming.val_none 502083283
++LoomE4.Renaming.val_order 1610251011
++LoomE4.Renaming.val_same 1299278151
++LoomE4.Renaming.vals_eq 2315608931
++LoomE4.Renaming.vals_inj 1774625700
++LoomE4.Renaming.vals_same 3968021983
++LoomE4.Renaming.visit_eq 312922720
+ LoomE4.Returns.unique 3827062472
+@@ -687,2 +724,5 @@ LoomE4.refused_agrees 1135637205
+ LoomE4.refused_below_price 3200188079
++LoomE4.returned_after 3638107084
++LoomE4.returned_before 1585101459
++LoomE4.returns_after 1648719931
+ LoomE4.returns_of_computed 1405068202
+@@ -690,2 +730,4 @@ LoomE4.returns_of_price 4167082496
+ LoomE4.runFor_ends 1341052136
++LoomE4.run_before 310371028
++LoomE4.run_before_choice 4271041371
+ LoomE4.run_exactly_one 1958848600
