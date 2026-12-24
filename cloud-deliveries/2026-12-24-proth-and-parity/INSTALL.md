@@ -17,4 +17,4 @@ Order between the two: either, but the pages of 16 and 17 point to the folder's 
 - good-for proposes `16-large-prime` and `17-rows-as-numbers` with the same numbers. Whichever goes in second is renumbered: the folder name, its row in `examples/catalogue.json` (then `CAT_SHA` in `run.py`), the table and counts in `examples/README.md`, and the two names `SAME` in `checks/check.py`. 16-large-prime is program 08 on edition 4 and 16-proth-prime its shorter successor for primes of one form; both can stand.
 - proofs-joined replaces `b/` by its `e4/01`–`e4/06`. On that base the three proof patches need fitting in `Shelf4.lean`, `checks/Audit.lean`, `checks/check.py` and the README (the new modules themselves touch nothing of theirs but `Shelf4/Prim.lean`, two added lines). NOT RUN.
 
-SOURCE: both orders above were applied from these files in a fresh clone ([results/rehearsal.txt](results/rehearsal.txt)). NOT RUN: Windows.
+SOURCE: the shelf alone, and the proofs followed by the shelf, were applied from these files in a fresh clone of GitHub ([results/rehearsal.txt](results/rehearsal.txt)). NOT RUN: Windows.

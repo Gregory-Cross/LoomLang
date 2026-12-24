@@ -35,4 +35,4 @@ The program keeps k odd and k < 2^e (PROPOSED to keep, below). What that loses: 
 
 - A's report: "200 and 300 both hit frozen 60 s cap". The 200-digit run completes on this machine in 52.9 s ([RUNS.md](RUNS.md)).
 - A carried a definition `mul` that nothing calls. Removed; every price stays the same (proved prices recomputed by Lean, runs repeated).
-- B's Lean files had 27 warnings, A's 7; the folder's check refuses any warning. Mended, not silenced.
+- B's Lean files had 29 warnings, A's 7; the folder's check refuses any warning. Mended, not silenced.
