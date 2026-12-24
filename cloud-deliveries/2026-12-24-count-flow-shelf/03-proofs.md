@@ -4,7 +4,7 @@ SOURCE, unless marked. Base: `proofs-joined` as its INSTALL.md says, `e3/` and `
 
 **Both build on that base, unchanged.** From an empty folder, one Lean thread. A's modules came in a second pass, because I had first declared their folder wrongly; that was my slip. Axioms: only `propext`, `Classical.choice`, `Quot.sound`. `leanchecker` over the 24 modules of A and B: passed. The programs of the theorems are those of the delivered files, compared whole.
 
-**Why B's folder doesn't pass its old check: the base, not the proof.** B stands on an earlier folder, whose module `Compat.Adapters` asks for `ShelfPell.main_bad`. In the joined series that proof has moved, and the module is gone. B's ten files never name it. On the joined base they build without a change.
+**Why B's folder doesn't pass its old check: the base, not the proof.** Its folder comes from an earlier delivery (dot/0585), whose module `Shelf4/Compat/Adapters.lean` calls `ShelfPell.main_bad`, a lemma of edition 3's proofs on program 10. The shorter series that B was put on (`three-proofs-read`, way A) had left that lemma out. The joined series has it again (`e3/03`) and no longer has the module. None of B's own files names either.
 
 ## What the statements say
 
