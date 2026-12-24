@@ -1,0 +1,187 @@
+diff --git a/playground/test/compare.mjs b/playground/test/compare.mjs
+index 6626bc6..d53b397 100644
+--- a/playground/test/compare.mjs
++++ b/playground/test/compare.mjs
+@@ -18,6 +18,7 @@
+  * Exit code 0: no part has a difference.
+  */
+ import { spawnSync } from "node:child_process";
++import { createHash } from "node:crypto";
+ import { readFileSync, readdirSync } from "node:fs";
+ import { createRequire } from "node:module";
+ import { fileURLToPath } from "node:url";
+@@ -73,8 +74,11 @@ const freeNote = ({ kind, site, arm, outside, target, rule, binder }) => {
+ };
+ 
+ function reference({ bytes }, observer) {
+-  const { batch, start } = JSON.parse(bytes);
+-  const key = `${batch}/${start}`;
++  let key = "x/x"; // for a text that JSON.parse can't read
++  try {
++    const { batch, start } = JSON.parse(bytes);
++    if (typeof batch === "string" && typeof start === "string") key = `${batch}/${start}`;
++  } catch {}
+   const run = spawnSync(evaluator, [key, observer, "program-stdin", String(bytes.length)], { input: bytes, maxBuffer: 2 ** 30 });
+   // A document that is too long is refused unread, which closes the pipe early. Windows calls that EOF.
+   if (run.error && !["EPIPE", "EOF"].includes(run.error.code)) throw run.error;
+@@ -111,7 +115,7 @@ function recordNames(event) {
+   const phase = (name) => event.fragments.find((f) => f.phase === name);
+   const [quote, stage, publication] = [phase("Quote"), phase("Stage"), phase("Commit")?.publication];
+   const names = (p) => {
+-    if (!p?.reference) return null; // the entry and a call give no value
++    if (p?.reference === undefined) return null; // the entry and a call give no value; a label may be empty
+     const formed = "header" in p || "natural" in p || (event.event === "length" && p.route === "tuple");
+     return { value: p.reference, formed: formed ? (p.slots ?? []) : null };
+   };
+@@ -344,6 +348,19 @@ part("8. The starts for names of part 4 against names worked out by hand", nameC
+   return { ...ours, events: expected.map((names, i) => ({ ...events[i], stage: names, commit: names })) };
+ });
+ 
++// ---- Edition 4: its own sealed set, one document on each line.
++
++const E4 = file("compiler/m2/editions/E4/tests/starts.jsonl");
++const lines = [];
++for (let from = 0, end; (end = E4.indexOf(10, from)) >= 0; from = end + 1) lines.push(E4.subarray(from, end + 1));
++const rows = file("compiler/m2/editions/E4/tests/SET.tsv").toString().trimEnd().split("\n").slice(1).map((row) => row.split("\t"));
++const nameOf = new Map(rows.map((row) => [row.at(-1), row[0]]));
++part(
++  "9. Every start in compiler/m2/editions/E4/tests",
++  lines.map((bytes) => ({ name: nameOf.get(createHash("sha256").update(bytes).digest("hex")), bytes })),
++  reference,
++);
++
+ console.log("\nTotals\n------");
+ let bad = 0;
+ for (const [title, { starts, purchases, agree, differ }] of totals) {
+diff --git a/playground/test/edition4.mjs b/playground/test/edition4.mjs
+new file mode 100644
+index 0000000..f056587
+--- /dev/null
++++ b/playground/test/edition4.mjs
+@@ -0,0 +1,126 @@
++/*
++ * Edition 4 without a reference evaluator: prices, possible sizes, limits of
++ * the page and messages, each worked out by hand from the edition's page.
++ *
++ *     node edition4.mjs [LOOM.js]
++ *
++ * Exit code 0: every line begins with "=".
++ */
++import { createRequire } from "node:module";
++import { resolve } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const Loom = createRequire(import.meta.url)(process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../loom.js", import.meta.url)));
++const SOME = 10n ** 12n;
++
++function start({ op, x, y, pool = {}, sites = {}, definitions = {}, operands = ["left", "right"], W = SOME, C = SOME, schedule = "no-external-interruption", profile = "a4-pair" }) {
++  const document = {
++    batch: "edition4", start: "s",
++    context: { admission: "A", admission_map: "M", build: "B", descriptors: { canonical: "K0", hash: "H0", profile }, export: "b", program: "P", schedule, scope: "serial-root" },
++    pool: { x, ...(y !== undefined && { y }), ...pool }, admissions: { h: "x" }, offered: ["h"], builtin_pool: [], grant: { W, C }, declarations: [],
++    program: { entry: "d", definitions: { d: { parameters: ["p"], root: "n", sites: { n: ["prim", op, operands], left: ["local", "d.p"], ...(y !== undefined && { right: ["literal", "y"] }), ...sites } }, ...definitions } },
++    selection: ["d", "n", 1],
++  };
++  return JSON.stringify(document, (_, v) => (typeof v === "bigint" ? JSON.rawJSON(v.toString()) : v));
++}
++function run(given) {
++  try {
++    const { run: r, refused } = Loom.admit(Loom.readStart(start(given)));
++    if (refused) return { refused };
++    while (r.next());
++    return { r, last: r.events.at(-1), result: r.outcome.kind === "result" ? Loom.show(r.outcome.value, 100) : null };
++  } catch (error) {
++    if (error instanceof Loom.DocumentError) return { message: error.message };
++    throw error;
++  }
++}
++const text = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? Number(x) : x));
++let bad = 0;
++const check = (name, found, wanted) => {
++  const same = text(found) === text(wanted);
++  if (!same) bad++;
++  console.log(`${same ? "=" : "x"} ${name}${same ? "" : `: ${text(found)}, not ${text(wanted)}`}`);
++};
++/** Two equal numbers are one value of the pool, so one name is read twice. */
++const same = (op, x, y) => (x === y ? { op, x, operands: ["left", "left"] } : { op, x, y });
++const big = (digits) => (1n << BigInt(digits)) - 1n;
++
++// Answers and prices. The first six stand in E4-b and E4-i.
++for (const [op, x, y, result, price] of [
++  ["mul", 2, 2, "4", [56, 3]], ["mul", 3, 3, "9", [56, 4]], ["mul", 12, 5, "60", [87, 6]],
++  ["divmod", 1, 2, "⟨0,1⟩", [45, 5]], ["divmod", 13, 3, "⟨4,1⟩", [85, 7]], ["and", 13, 6, "4", [34, 3]],
++  ["divmod", 7, 0, "⟨0,7⟩", [8, 3]],
++  ["divmod", 4, 7, "⟨0,4⟩", [77, 7]], // equal widths: a funded division, though 4 < 7
++  ["shl", 0, 9, "0", [19, 1]], ["shl", 0, 2n ** 70n, "0", [86, 1]], ["shl", 1, 4, "16", [43, 5]],
++  ["shr", 5, 2, "1", [25, 1]], // near: 2 fits into the width of a = 3
++  ["shr", 5, 3, "0", [25, 1]], // near, though nothing is left
++  ["shr", 5, 4, "0", [24, 1]], // far
++  ["or", 5, 2, "7", [28, 3]], ["xor", 5, 4, "1", [33, 1]],
++]) {
++  const { last, result: got } = run(same(op, x, y));
++  check(`${x} ${op} ${y}`, [got, last.debit], [result, price]);
++}
++check("7 divided by a computed 0", (({ last, result }) => [result, last.debit])(run({ op: "divmod", x: 7, y: 3, pool: { five: 5 }, operands: ["left", "zero"], sites: { zero: ["prim", "sub", ["right", "five"]], five: ["literal", "five"] } })), ["⟨0,7⟩", [8, 3]]);
++check("a tuple divided by 0 is no pair", (({ last, result }) => [result, last.debit])(run({ op: "divmod", x: 0, operands: ["t", "left"], sites: { t: ["tuple", []] } })), ["option.0(⟨⟩)", [3, 0]]);
++
++// Refused for work, 3 units being gone for the entry and the reads: S of table E4-b.
++const possible = ({ last: { price, possible: p, certified } }) => [price, p.members ?? [p.low, p.high], !!certified];
++check("possible sizes, mul 1 by 5", possible(run({ op: "mul", x: 1, y: 5, W: 13 })), [[55, null], [1, 3], false]);
++check("possible sizes, mul 2 by 2", possible(run({ ...same("mul", 2, 2), W: 13 })), [[56, null], [3, 4], false]);
++check("possible sizes, 13 divided by 3", possible(run({ op: "divmod", x: 13, y: 3, W: 13 })), [[85, null], [6, 8], false]);
++check("possible sizes, 7 or 5: only one", possible(run({ op: "or", x: 7, y: 5, W: 13 })), [[33, 3], [3], false]);
++check("1 shifted by 4 with 2 left: a price", possible(run({ op: "shl", x: 1, y: 4, W: 5 })), [[43, null], [5, 8], false]);
++check("1 shifted by 4 with 1 left: none", possible(run({ op: "shl", x: 1, y: 4, W: 4 })), [[null, null], ["2^2 + 1", "2^3 + 1 − 1"], true]);
++
++// The limits of the page come after every refusal and after a stop at hold (E4-e).
++const ends = ({ r, last, result }) => [r.outcome.kind, r.outcome.axis ?? (r.outcome.kind === "incomplete" ? "" : r.outcome.cause ?? result), last.debit[0] > 0n];
++const hold = { selection: ["d", "n", 1], after: "hold", cause: "test" };
++for (const [op, x, y] of [["mul", big(600000), big(600000) - 1n], ["divmod", big(1100000), 5], ["or", big(1100000), 7], ["shl", 1, 1000001]]) {
++  check(`${op} over the limit, C = 5`, ends(run({ op, x, y, C: 5 })), ["stop", "construction", false]);
++  check(`${op} over the limit, stop at hold`, ends(run({ op, x, y, schedule: hold })), ["stop", "test", false]);
++  check(`${op} over the limit`, ends(run({ op, x, y })), ["incomplete", "", false]);
++}
++check("a short answer from long numbers", ends(run({ op: "and", x: big(1100000), y: 7 })), ["result", "7", true]);
++{
++  // 12,000 turns: more than 100,000 steps, all in last place.
++  const sites = { n: ["call", "f", ["left", "right"]] };
++  const f = {
++    parameters: ["m", "s"], root: "k",
++    sites: {
++      k: ["case_of", "c", "order", [[2, "again"]], "end"], c: ["prim", "compare", ["i", "z"]], i: ["local", "f.m"], z: ["literal", "zero"], end: ["local", "f.s"],
++      again: ["call", "f", ["less", "more"]], less: ["prim", "sub", ["j", "o"]], j: ["local", "f.m"], o: ["literal", "one"], more: ["prim", "xor", ["t", "q"]], t: ["local", "f.s"], q: ["literal", "one"],
++    },
++  };
++  const { r, result, last } = run({ x: 12000, y: 6, pool: { zero: 0, one: 1 }, sites, definitions: { f } });
++  let waiting = 0;
++  for (let frame = last.waiting; frame; frame = frame.up) waiting++;
++  check("a loop of 120,008 steps", [result, r.events.length, r.activations, waiting <= 1], ["6", 120008, 12002, true]);
++}
++
++{
++  // f(x) inside an addition: while f's body runs, the page lists the call and the addition.
++  const inside = { sites: { left: ["call", "f", ["v"]], v: ["local", "d.p"] }, definitions: { f: { parameters: ["m"], root: "b", sites: { b: ["local", "f.m"] } } } };
++  const { r, result } = run({ op: "add", x: 4, y: 3, ...inside });
++  const kinds = [];
++  for (let frame = r.events.find((e) => e.site.name === "f.b").waiting; frame; frame = frame.up) kinds.push(frame.kind);
++  check("a call inside an addition waits, and so does the addition", [result, kinds], ["7", ["call", "operands"]]);
++  // Now f ends with a call of g, which takes f's place; the addition still gets the value.
++  const g = { parameters: ["k"], root: "h", sites: { h: ["local", "g.k"] } };
++  const handed = { ...inside, definitions: { f: { parameters: ["m"], root: "b", sites: { b: ["call", "g", ["m1"]], m1: ["local", "f.m"] } }, g } };
++  check("a call handed over inside an addition", run({ op: "add", x: 4, y: 3, ...handed }).result, "7");
++}
++{
++  // The quotient, the remainder and the pair are new values 1, 2 and 3.
++  const { r, last } = run({ op: "divmod", x: 13, y: 3 });
++  check("names of the three values of a division", [...last.value.fields, last.value].map((v) => r.name(v)), [["formed", 1], ["formed", 2], ["formed", 3]]);
++}
++
++// Messages name the edition of the document and lead from 3 to 4.
++const says = (given, part) => { const { message = "" } = run(given); check(`message: ${part}`, message.includes(part) ? part : message, part); };
++says({ op: "mul", x: 2, y: 3, profile: "a3b-pair" }, 'mul came with edition 4, which a start asks for with "profile": "a4-pair"');
++says({ op: "pow", x: 2, y: 3 }, "there is no primitive \"pow\"; those of edition 4 are add, sub, compare, mul, divmod, shl, shr, and, or, xor");
++says({ op: "mul", x: 2, y: 3, sites: { left: ["read", "d.p"] } }, "is not a form of edition 4");
++says({ op: "add", x: 2, y: 3, sites: { left: ["read", "d.p"] }, profile: "a3a-pair" }, "is not a form of edition 3");
++
++console.log(bad ? `${bad} wrong` : "all as worked out by hand");
++process.exit(bad ? 1 : 0);
