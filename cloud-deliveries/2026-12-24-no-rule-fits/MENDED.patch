@@ -85,7 +85,7 @@ index 7f218cd2e485c4b5dc6cfe951ff5eb04b38b31b9..193cc30e5c5e2b7ece6bf7a74c6bea0f
  
      def seen_of(f, s):
 diff --git a/compiler/m2/development/a1_rules.py b/compiler/m2/development/a1_rules.py
-index 424d0a880756c609fe69dd011e3aed2b8d05d522..26bff397990b64830ba6521247fddd131ad9c078 100644
+index 424d0a880756c609fe69dd011e3aed2b8d05d522..de74b0a7b186ebb91472b7c0816852e66f9a224e 100644
 --- a/compiler/m2/development/a1_rules.py
 +++ b/compiler/m2/development/a1_rules.py
 @@ -1,4 +1,4 @@
@@ -102,6 +102,15 @@ index 424d0a880756c609fe69dd011e3aed2b8d05d522..26bff397990b64830ba6521247fddd13
      ("a place that asks for nothing", *SHAPE('{tags_13+1,0,3,"f.r0.t"}', "{tags_13+1,0,0,NULL}")),
      ("an empty payload with a cell", *SHAPE('{tags_13+0,1,2,"f.r0.x"}', "{tags_13+0,1,2,NULL}")),
      ("one place more than the rules have", *SHAPE('{tags_13+1,0,0,NULL}}', '{tags_13+1,0,2,"f.r2.x"},{tags_13+1,0,0,NULL}}')),
+@@ -143,7 +142,7 @@ TWINS = [
+     ("the list has one too many", *SHAPE(",ruled,1}", ",ruled,2}", (PROGRAM, "ruled[]={13}", "ruled[]={13,13}"))),
+     ("the list in another order", [(PROGRAM, "ruled[]={20,24,", "ruled[]={24,20,")], "coverage-order", ("entry", 0), 2, FAULT("Admission shape"), NOTHING, None),
+     # What the lines say
+-    ("the first line forgets a definition", [(RECORDS, "for (size_t n=0;n<r->im->ruled_count;++n) { if (n) P(\",\");", "for (size_t n=1;n<r->im->ruled_count;++n) { if (n>1) P(\",\");")], "coverage-order", ("entry", 0), 0, "", OTHER, {}),
++    ("the first line forgets a definition", [(RECORDS, "for (size_t n=0;n<r->im->ruled_count;++n) {", "for (size_t n=1;n<r->im->ruled_count;++n) {"), (RECORDS, "            if (n) P(\",\");\n            S(s->definition)", "            if (n>1) P(\",\");\n            S(s->definition)")], "coverage-order", ("entry", 0), 0, "", OTHER, {}),
+     ("a variable's depth is 0", [(RULES, 'P(",\\"payload_depth\\":"); N(p->depth);', 'P(",\\"payload_depth\\":"); N(0);')], "jump-rule", FIRST, 0, "", OTHER, {}),
+     ("a read finds the rule by the cell", [(RULES, "s->heads+(in->position-1)*s->choice", "s->heads")], "origin-second", ("local", 0), 2, FAULT("record binder"), OTHER, None),
+     ("no line after a stop at the call", [(RUNTIME, "a1_unreached(r,f,i))) a1_cut", "true)) a1_cut")], "cut-jump-rule-W15", THIRD, 0, "", OTHER, {}),
 diff --git a/compiler/m2/development/a1_unmatched.json b/compiler/m2/development/a1_unmatched.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..356eee12fc2bb558a297a15caa40d125486386a2
@@ -132,10 +141,10 @@ index 0000000000000000000000000000000000000000..356eee12fc2bb558a297a15caa40d125
 +}
 diff --git a/compiler/m2/development/a1_unmatched.py b/compiler/m2/development/a1_unmatched.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..5182c95f681495b7e18d7750426dac1e97acdee7
+index 0000000000000000000000000000000000000000..8df46c7c2d519398e1b00f64d195e808950959d6
 --- /dev/null
 +++ b/compiler/m2/development/a1_unmatched.py
-@@ -0,0 +1,246 @@
+@@ -0,0 +1,250 @@
 +"""Calls that no rule matches (S3 B06): a paid call ends the run there, under a3b-pair and a4-pair.
 +python -B a1_unmatched.py NEW_FOLDER [--starts | --twins | --storage]     hold the build and run slots and the memory cap
 +python -B a1_unmatched.py --reference EVALUATOR    a1_unmatched.json against the evaluator, in seconds. Nothing is built
@@ -224,7 +233,7 @@ index 0000000000000000000000000000000000000000..5182c95f681495b7e18d7750426dac1e
 +LINKED = {"the call is paid again"}  # seen only in the projection of the other observer
 +UNSEEN = "twice, a visit that never comes"
 +LINE, DEEP, MANY_, HANDED, SHIFTED = ("rule-selection", 0), "deep inside, two frames", "three arguments, five heads", "handed over twice", "a shift and a division by zero before it"
-+SEND = "        if (!a1_matched(r,f,i,k)) return -1;\n        for (j=0;j<n;++j) {\n            cell *to=r->failure+j;"
++SEND = "        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for (j=0;j<n;++j) {\n            cell *to=r->failure+j;"
 +MOVE = "            im->tickets[to->index].holder=to; im->tickets[to->index].activation=0;\n"
 +END = (PROJECTION, 0)
 +LATE = lambda kind: (RULES, WATCHED, WATCHED + "    if (kind==%d) l->failed=true;\n" % kind)
@@ -252,7 +261,7 @@ index 0000000000000000000000000000000000000000..5182c95f681495b7e18d7750426dac1e
 +    ("one argument is given back too few", [(RUNTIME, "for (size_t j=r.failed_arguments;j-->0;)", "for (size_t j=r.failed_arguments;j-->1;)")], "twice", END, 0, "", SAME, None),
 +    ("the arguments are given back before they are shown", [(RULES, "        r->failed_arguments=n;", "        { activation none={.cells=r->failure}; for (j=n;j-->0;) (void)a1_release(r,&none,j,false); }\n        r->failed_arguments=n;")],
 +     "twice", END, 2, FAULT("failure projection ticket"), HEAD, None),
-+    ("the arguments move before the line is sent", [LATE(16), (RULES, "        if (!a1_matched(r,f,i,k)) return -1;\n        for", "        r->failed_arguments=n; if (!a1_matched(r,f,i,k)) return -1;\n        for")], "twice", LINE, 2, None, HEAD, None),
++    ("the arguments move before the line is sent", [LATE(16), (RULES, "        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for", "        r->failed_arguments=n; if (!a1_matched(r,f,i,k)) return -1;\n        for")], "twice", LINE, 2, None, HEAD, None),
 +    # What ends, and what must not follow
 +    ("open subjects get their cuts", [(RULES, "        r->stop=FAILED_CALL; r->open=0; /* no open subject gets a cut */\n", "        r->stop=FAILED_CALL;\n"),
 +                                      (RECORDS, "    if (r->stop==FAILED_CALL) {\n        for", "    for (size_t n=r->open;n--;) { line cut={0}; append(&cut,\"{}\",2); (void)finish_line(r,&cut,\"record storage\"); }\n    if (r->stop==FAILED_CALL) {\n        for")],
@@ -260,7 +269,7 @@ index 0000000000000000000000000000000000000000..5182c95f681495b7e18d7750426dac1e
 +    ("the end is told as a stop", [(RULES, "r->stop=FAILED_CALL;", "r->stop=HOST;")], "twice", END, 3, "m1 child: memory guard\n", OTHER, {}),
 +    ("the end is told as a refusal", [(RULES, "r->stop=FAILED_CALL;", "r->stop=WORK;")], "twice", END, 0, "", OTHER, {}),
 +    ("the call is paid again", [(RULES, "        r->failed_arguments=n;", "        r->spent.w+=1; r->failed_arguments=n;")], UNSEEN, END, 0, "", OTHER, {}),
-+    ("the call isn't paid", [(RULES, "        if (!a1_matched(r,f,i,k)) return -1;\n        for", "        r->spent.w-=1;\n        if (!a1_matched(r,f,i,k)) return -1;\n        for")], "twice", LINE, 0, "", OTHER, {}),
++    ("the call isn't paid", [(RULES, "        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for", "        r->spent.w-=1;\n        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for")], "twice", LINE, 0, "", OTHER, {}),
 +    # What the line says
 +    ("the failure names the caller", [(RULES, 'P("],\\"definition\\":"); S(s->definition); P(",\\"held\\":[]}");', 'P("],\\"definition\\":"); S(p->definition); P(",\\"held\\":[]}");')], "twice", LINE, 0, "", OTHER, {}),
 +    ("the projection names the entry", [(RECORDS, "S(r->failed_definition)", "S(r->im->definition)")], HANDED, END, 0, "", OTHER, {}),
@@ -279,6 +288,10 @@ index 0000000000000000000000000000000000000000..5182c95f681495b7e18d7750426dac1e
 +    ("an effect for each definition", [(RECORDS, "possible|=!covered;", "possible=!covered;")], "covered last", ("entry", 0), 0, "", OTHER, {}),
 +    # The call that opened the frame and the one that failed
 +    ("the origin that waits is lost", [(RUNTIME, "        if (r->handed) f->origin=r->waiting;\n", "")], "handed over twice, and a rule fits", ("rule-selection", 1), 2, None, None, None),
++    ("the payer is taken for the new activation", [(RULES, "t->payer!=payer ||", "payer!=f->number ||")], "twice", LINE, 2, FAULT("argument 1 failure producer"), HEAD, None),
++    ("a rule that is found second counts as none", [(RULES, "    if (k==s->alternative) {\n", "    if (k) {\n")], "a head without child, an empty payload", LINE, 0, "", OTHER, {}),
++    ("nothing stands between two arguments", [(RECORDS, "            if (j) put(&values,\",\");\n", "")], "twice", END, 0, "", OTHER, {}),
++    ("a release after a fault covers its name", [(RUNTIME, "if (r.failed_arguments && !r.fault) {", "if (r.failed_arguments) {"), (RULES, MOVE, MOVE.replace(".activation=0", ".activation=f->number"))], "twice", END, 2, FAULT("holder pair"), HEAD, None),
 +]
 +KEPT = json.loads((HERE / "a1_unmatched.json").read_text(encoding="utf-8")) if (HERE / "a1_unmatched.json").exists() else {}
 +
@@ -443,9 +456,18 @@ index a71f12991f758d85df8af6b59131db065035947f..9f4fb4e16ab53205b33c222cea40028f
              differ.append([code, err[-300:], out[-500:]])
          return differ
 diff --git a/compiler/m2/development/e3_stops.py b/compiler/m2/development/e3_stops.py
-index 224e348b8d35af3c812f4ce7a7b54088758d4eab..70bc74274275e7797bb13107a0f86a0219ed82f6 100644
+index 224e348b8d35af3c812f4ce7a7b54088758d4eab..a358526fd108b9f9ae820ed3fe0695341a09362b 100644
 --- a/compiler/m2/development/e3_stops.py
 +++ b/compiler/m2/development/e3_stops.py
+@@ -11,7 +11,7 @@ for each open subject follows it. The call of a jump is a paid event too. Its co
+ A stopped call by rules has no matcher line, at any of the three boundaries.
+ A start with `only` has just the stops that are listed: its 64th call is one that an image refuses at its depth limit. The stop before the quote or
+ under the hold comes first. After the hold, where the evaluator would commit, the limit ends the run and no schedule is asked.
+-Then come the stops of byte-cases.json, whose stop and projection the edition gives. Three of them run with one more rule (see `late`).
++Then come the stops of byte-cases.json, whose stop and projection the edition gives.
+ The live record must show what the paid events made, and no more: a stop under the hold leaves no block of a Stage behind.
+ The twins are images whose runtime has an edited text."""
+ import argparse
 @@ -31,7 +31,6 @@ import a1_jumps
  import a1_offer
  import a1_order
@@ -470,8 +492,17 @@ index 224e348b8d35af3c812f4ce7a7b54088758d4eab..70bc74274275e7797bb13107a0f86a02
      cases = cases if last else []
      plans = {("", n, mode): (s, []) for n, s in starts.items() for mode in ("development", "production")}
      plans.update({("case", str(i), "production"): (c["offer"], []) for i, c in enumerate(cases)})
+@@ -192,7 +182,7 @@ def main():
+             want = [0, "", [c["expected_projection_line"]], c["terminal_stop"], c["terminal_keys"], c["full_hold_released"], c["rule_selection_lines"]]
+             if seen != want:
+                 differ["case"] = [want, seen]
+-            report.append(dict(case="byte-cases " + c["offer"]["start"] + ", with one more rule" * (c in late), differ=differ))
++            report.append(dict(case="byte-cases " + c["offer"]["start"], differ=differ))
+         runs += len(cases)
+ 
+         def twin(row):
 diff --git a/compiler/m2/development/plan_runs.py b/compiler/m2/development/plan_runs.py
-index 9bce394383c49447d2596c32ef21069c345dcddd..8d8b48103b4270f86049199ca6f3fca1ac6042ba 100644
+index 9bce394383c49447d2596c32ef21069c345dcddd..9f77cb9ab0717b6de4e83e6c8de5a6dd82426587 100644
 --- a/compiler/m2/development/plan_runs.py
 +++ b/compiler/m2/development/plan_runs.py
 @@ -58,7 +58,7 @@ FREE = {"let", "case_of"}  # no payment and no place in a list of unfinished for
@@ -660,6 +691,28 @@ index 9bce394383c49447d2596c32ef21069c345dcddd..8d8b48103b4270f86049199ca6f3fca1
      "a step left out": {"cells": 16, "fault": 297, "nothing": 67, "record": 20},
      "two steps exchanged": {"cells": 30, "fault": 149, "nothing": 194, "record": 11},
      "a release one step late": {"cells": 35},
+@@ -1468,7 +1499,7 @@ SEEN = {
+     "arms in another order": {"nothing": 1, "record": 17},
+     "the arms' variables in another cell": {"fault": 15, "nothing": 7},
+     "heads in another order": {"cells": 4, "fault": 12, "record": 28},
+-    "a head's place asks for something else": {"cells": 4, "fault": 13, "nothing": 29, "record": 14},
++    "a head's place asks for something else": {"cells": 8, "nothing": 29, "record": 23},
+     "a head's variable in another cell": {"fault": 31, "nothing": 18},
+     "a counter of its own": {"record": 36},
+     "E4: a step left out": {"cells": 2, "fault": 329, "nothing": 54, "record": 15},
+@@ -1483,10 +1514,10 @@ SEEN = {
+     "E4: arms in another order": {"fault": 14, "nothing": 24, "record": 47},
+     "E4: the arms' variables in another cell": {"fault": 73, "nothing": 54},
+     "E4: heads in another order": {"fault": 4},
+-    "E4: a head's place asks for something else": {"cells": 2, "fault": 14, "nothing": 6, "record": 2},
++    "E4: a head's place asks for something else": {"cells": 2, "nothing": 6, "record": 16},
+     "E4: a head's variable in another cell": {"fault": 15, "nothing": 6},
+     "E4: a counter of its own": {"record": 236},
+-    "programs": 2612,
++    "programs": 3814,
+ }
+ # The edition refuses an analysis as an operand (S3 B14).
+ NEVER = [f"case_of as child {k} of {op}" for op, k in (("sub", 1), ("sub", 2), ("add", 1), ("add", 2), ("get", 1), ("get", 2), ("length", 1), ("compare", 1), ("compare", 2),
 @@ -1497,7 +1528,7 @@ def main(parts):
      assert {profile: set(forms) for profile, forms in FORMS.items()} == {profile: set(rows) - {arms.RULES} for profile, rows in c.A1_ROWS.items()}, \
          "the emitter has another table of forms: add the new ones here"
@@ -909,7 +962,7 @@ index 3183bb380233439e4d7a4fd857b1e800c0ecd58d..2e2cd76dc4171c2aacbc7a2690fd8764
      if (!finish_line(r,l,"record storage")) return false;
  #ifdef A1_PLANT_A8
 diff --git a/compiler/m2/runtime/a1_rules.h b/compiler/m2/runtime/a1_rules.h
-index 529707e1004bde4f76cbc6273f0f5b8791ada8ca..8e136e980134689215ac1844e68141f16e94552e 100644
+index 529707e1004bde4f76cbc6273f0f5b8791ada8ca..2687f5ab252133d3ca1fc02d05d71ac4c9e6ca80 100644
 --- a/compiler/m2/runtime/a1_rules.h
 +++ b/compiler/m2/runtime/a1_rules.h
 @@ -2,7 +2,7 @@
@@ -997,7 +1050,7 @@ index 529707e1004bde4f76cbc6273f0f5b8791ada8ca..8e136e980134689215ac1844e68141f1
 +                argument_fault(r,j,"failure producer"); return -1;
 +            }
 +        }
-+        if (!a1_matched(r,f,i,k)) return -1;
++        if (!a1_matched(r,f,i,s->alternative)) return -1;
 +        for (j=0;j<n;++j) {
 +            cell *to=r->failure+j;
 +            *to=f->cells[j]; f->cells[j]=(cell){0};

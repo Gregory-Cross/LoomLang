@@ -1,0 +1,8 @@
+10c10
+< FLAGS = ["-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", str(HERE / "shim")]
+---
+> FLAGS = ["-std=c11", "-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fno-omit-frame-pointer", "-Wall", "-Wextra", "-Werror", "-I", str(HERE / "shim")]
+53c53
+<     env = {"PATH": "/usr/bin", "LOOM_M1_READY": str(rw), "LOOM_M2_LIVE": str(lw), "LOOM_M2_CHALLENGE": "0" * 32}
+---
+>     env = {"PATH": "/usr/bin", "ASAN_OPTIONS": "detect_leaks=1", "LOOM_M1_READY": str(rw), "LOOM_M2_LIVE": str(lw), "LOOM_M2_CHALLENGE": "0" * 32}

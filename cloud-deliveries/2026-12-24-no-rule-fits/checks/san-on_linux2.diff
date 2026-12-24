@@ -1,0 +1,8 @@
+13c13
+< cc = work / "gcc"; cc.write_text(f'#!/bin/sh\ncase " $* " in *" -S "*) exec x86_64-w64-mingw32-gcc "$@";; *" -c "*) exec gcc -I {both.HERE}/shim "$@";; *) exec gcc "$@" {work}/shim.o;; esac\n'); cc.chmod(0o755)
+---
+> cc = work / "gcc"; cc.write_text(f'#!/bin/sh\ncase " $* " in *" -S "*) exec x86_64-w64-mingw32-gcc "$@";; *" -c "*) exec gcc -I {both.HERE}/shim "$@";; *) exec gcc -fsanitize=address,undefined "$@" {work}/shim.o;; esac\n'); cc.chmod(0o755)
+25c25
+< a1_offer.FLAGS = c_forms.FLAGS = ["-std=c11", "-O0", "-fno-inline", "-Wall", "-Wextra", "-Werror"]
+---
+> a1_offer.FLAGS = c_forms.FLAGS = ["-std=c11", "-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-Wall", "-Wextra", "-Werror"]
