@@ -38,7 +38,7 @@ Order and commands: [INSTALL.md](INSTALL.md). Written 2026-12-24T14:22:42Z. SOUR
 
 ## Lines that nobody but me has read
 
-- `E3/checks/Fingerprint.lean`: the loop from `rootOf` to `below`, 18 lines, which looks for axioms.
+- `E3/checks/Fingerprint.lean`: the loop from `rootOf` to `below`, 16 lines, which looks for axioms.
 - `checks/check.py` of both folders: the function `check`, and in `faults` the seven lines from `pins` on.
 - The false example in both `Audit.lean`, and the last three paragraphs of `E3-shelf/README.md`.
 - In LAYOUT.md the sentences of L5, L10, L15 and L17 that I changed after the second reader.
