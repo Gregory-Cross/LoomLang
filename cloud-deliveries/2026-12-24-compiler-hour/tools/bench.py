@@ -31,6 +31,7 @@ for tree,flag in (("full","-O0"),("lazy","-O0"),("quiet","-O0"),("quiet","-O2"))
 T=S/"twins"
 if (T/"cmds.json").exists():
     for n,name,cmd in json.load(open(T/"cmds.json")):
+        if n not in {p.stem for p in starts}: continue
         if only and n not in only: continue
         jobs.append((n,name,cmd,b"","/dev/null",None))
 def run(j):
