@@ -1,0 +1,378 @@
+diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -5,7 +5,7 @@
+ The reference evaluator writes a **record** of each run: one line for each priced step, also for one that could not be paid, then one line for the ending. A `let`, a `case_of` or a choice among rules adds lines without a price; the table below leaves them out, so its line numbers can have gaps. It is meant for programs, so the lines are long. After you have run [first.json](first.json) on Linux as in [Run it](RUN.md), this prints the record as a table:
+ 
+ ```sh
+-python3 docs/start/read_record.py ../loom-linux/record.jsonl
++python3 docs/start/read_record.py PATH-TO-RUN/record.jsonl
+ ```
+ 
+ ```text
+@@ -61,6 +61,8 @@
+ - which program ran: the record has the labels from the start, not the program, so keep the start with it;
+ - that the run took place at all: somebody could write a record by hand.
+ 
+-If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. That shows that nobody changed the record, but you still have to trust the evaluator. A program that checks a whole record against its start, without running it again, is not in this repository yet.
++If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. Agreement shows that the new run produced the same bytes, not that the earlier run took place or that the evaluator is correct. A program that checks a whole record against its start, without running it again, is not in this repository yet.
+ 
+ If a run was refused, there is no such table: see [what the messages say](MESSAGES.md).
++
++Keep the start, the record, the diagnostic and the [run sheet](RUN-SHEET.md) together in the new folder printed by the run command. The sheet names file fingerprints; replay is a comparison, not a proof. A refused or incomplete run has its own capture.
+diff --git a/docs/start/RUN.md b/docs/start/RUN.md
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -43,7 +43,7 @@
+ Paid in all: 36 work and 3 construction.
+ ```
+ 
+-The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep. If your file breaks a rule, nothing is run. After `Refused:` the old record stays; after `Refused before the run:` a report of one line takes its place.
++The last line gives the record in a new run folder. Keep its start.json, record.jsonl, stderr.txt and run.json together (see [the run sheet](RUN-SHEET.md)). Every run uses a new folder: older captures stay. A refusal or incomplete run has its own diagnostic capture and never replaces an earlier answer.
+ 
+ This isn't the authors' own build, which needs their exact Windows tools ([evaluator's README](../../reference/ocaml/README.md)). You can check that it writes the same records, byte for byte, on the 13 sets of test runs in this repository:
+ 
+diff --git a/docs/start/RUN-SHEET.md b/docs/start/RUN-SHEET.md
+new file mode 100644
+--- /dev/null
++++ b/docs/start/RUN-SHEET.md
+@@ -0,0 +1,29 @@
++# Keep the run together
++**PROPOSED.** For edition 3 and 4 start documents and their lines; no frozen line changes.
++Every capture gets a new folder. Keep these four files together:
++- start.json: exact start bytes supplied to the program.
++- record.jsonl: exact standard output bytes caught by the launcher.
++- stderr.txt: exact diagnostic bytes, if any.
++- run.json: fingerprints (SHA-256 and byte counts), measured build file, observer, signed exit, timeout/input-delivery flags and observed ending.
++The sheet is written last. No valid sheet means no complete capture to check.
++The sheet names the measured executable file; script mode measures the script actually passed and its interpreter. Files measured before and after must agree.
++A new format, loom-run-2, separates the diagnostic and observed ending from the fingerprints. A negative exit preserves a signal's number on POSIX.
++An accepted terminal form at exit 0 may be a result, cut, scheduled stop, unmatched failure or pre-entry report. None certifies the result.
++A document refusal needs empty stdout, exit 2 and words reporting refusal on stderr. Unrecognized diagnostic or silent exit 2 remains incomplete.
++A broken-off run, malformed record or unscheduled compiled guard is incomplete, even if some bytes match on replay.
++The beginner's Linux run command prints its new folder. Or capture directly:
++```sh
++python3 docs/start/run_sheet.py run my-run docs/start/first.json ordinary -- ../loom-linux/evaluator '{key}' '{observer}' program-stdin '{bytes}'
++python3 docs/start/run_sheet.py check my-run
++python3 docs/start/run_sheet.py check my-run -- ../loom-linux/evaluator '{key}' '{observer}' program-stdin '{bytes}'
++```
++On Windows use an exe or --script FILE before -- and the interpreter executable after --.
++Each destination must be new; another run gets another folder. No existing generation is replaced.
++What a check shows:
++- The saved bytes agree with the sheet's fingerprints, and the line labels and grants were compared where present.
++- A replay compares exact stdout, stderr and exit; it reports whether the measured build fingerprints differ.
++- Matching an incomplete run is still incomplete. Diagnostics and terminal forms are observations, not independent admission or meaning checks.
++The wrapper does not establish that a run took place, prove that the measured file was executed, or establish semantic correctness.
++It does not capture a compiled offer/conversion or all libraries, environment and dependencies. A malicious same-user change-and-restoration is not ruled out.
++A sheet can be forged or substituted. The person who sends a sheet and its trusted digest matters.
++Keep the entire generation, not only record.jsonl. No claim about whose computer, when it ran or Windows testing is made by a sheet.
+diff --git a/docs/start/run_sheet.py b/docs/start/run_sheet.py
+new file mode 100644
+--- /dev/null
++++ b/docs/start/run_sheet.py
+@@ -0,0 +1,250 @@
++#!/usr/bin/env python3
++"""Capture/check one NEW generation. For E3/E4 counted starts; no offer conversion.
++run_sheet.py run NEW_FOLDER START OBSERVER [--script FILE] -- PROGRAM ARGS...
++run_sheet.py check FOLDER [--script FILE] [-- PROGRAM ARGS...]
++PROGRAM is the actual executable; script mode inserts FILE immediately after it.
++{key}, {observer}, {bytes} are substituted in ARGS only."""
++import hashlib,json,os,pathlib,re,shutil,subprocess,sys,tempfile,threading
++P=pathlib.Path
++if hasattr(sys,'set_int_max_str_digits'):sys.set_int_max_str_digits(0)
++OBS=('ordinary','linked-exact')
++MAX_START=8_000_000;MAX_LINE=32_000_000;CHUNK=1<<20
++class Bad(ValueError):pass
++def need(ok,msg):
++    if not ok:raise Bad(msg)
++def pairs(items):
++    d={}
++    for k,v in items:need(k not in d,'repeated member');d[k]=v
++    return d
++def bad_number(x):raise Bad('non-natural JSON number')
++def natural(n):return type(n) is int and n>=0
++def text(x):return type(x) is str
++def pair(x):return type(x) is list and len(x)==2 and all(map(natural,x))
++def obj(x):return type(x) is dict
++def wire(x):return (json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False)+'\n').encode('utf-8')
++def parse(b):
++    return json.loads(b.decode('utf-8','strict'),object_pairs_hook=pairs,parse_float=bad_number,parse_constant=bad_number)
++def canon(b):
++    need(b.endswith(b'\n') and b'\r' not in b,'line must have canonical LF')
++    x=parse(b)
++    def scalars(v):
++        if type(v) is dict:
++            for k,z in v.items():scalars(k);scalars(z)
++        elif type(v) is list:
++            for z in v:scalars(z)
++        elif text(v):need(all(ord(c)>=32 for c in v),'control character in text')
++        else:need(v is None or type(v) is bool or natural(v),'non-natural scalar')
++    scalars(x);need(obj(x) and wire(x)==b,'noncanonical object line');return x
++class Hash:
++    def __init__(self):self.h=hashlib.sha256();self.n=0
++    def add(self,b):self.h.update(b);self.n+=len(b)
++    def part(self):return {'bytes':self.n,'sha256':self.h.hexdigest()}
++def digest_bytes(b):
++    h=Hash();h.add(b);return h.part()
++def digest(path):
++    h=Hash()
++    with open(path,'rb') as f:
++        for b in iter(lambda:f.read(CHUNK),b''):h.add(b)
++    return h.part()
++def start_bytes(path):
++    with open(path,'rb') as f:b=f.read(MAX_START+1)
++    need(len(b)<=MAX_START,'start exceeds capture cap; no sheet');return b
++def key_for(raw):
++    try:
++        d=parse(raw);return d['batch']+'/'+d['start']
++    except (ValueError,TypeError,KeyError):return 'start/unread'
++def build_path(command,script):
++    exe=shutil.which(command[0]);need(exe is not None,'no executable')
++    exe=P(exe).resolve(strict=True);need(exe.is_file(),'not executable file')
++    build=exe if script is None else P(script).resolve(strict=True)
++    need(build.is_file(),'not script file')
++    if script is not None:need(build!=exe,'script is interpreter')
++    argv=[str(exe)]+([str(build)] if script is not None else [])+command[1:]
++    # Neither --build nor shell expansion is accepted. Windows batch scripts are not direct executable mode.
++    if os.name=='nt':need(exe.suffix.lower()=='.exe','Windows direct mode requires an exe; use explicit script mode')
++    return argv,build,exe
++def measure(build,exe):
++    return {'file':digest(build),'interpreter':None if build==exe else digest(exe)}
++def sync(f):f.flush();os.fsync(f.fileno())
++def write_new(path,b):
++    with open(path,'xb') as f:f.write(b);sync(f)
++def capture(folder,raw,obs,command,script=None,timeout=60):
++    argv,build,exe=build_path(command,script);before=measure(build,exe)
++    fill={'{key}':key_for(raw),'{observer}':obs,'{bytes}':str(len(raw))}
++    # First argv entries are resolved program/script paths, not placeholders.
++    k=2 if script is not None else 1;argv=argv[:k]+[fill.get(a,a) for a in argv[k:]]
++    write_new(folder/'start.json',raw);errors=[];stdin_ok=False;timed_out=False
++    with open(folder/'record.jsonl','xb') as out,open(folder/'stderr.txt','xb') as err:
++        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=False)
++        def kill():
++            try:p.kill()
++            except OSError:pass
++        def deadline():
++            nonlocal timed_out
++            if p.poll() is None:timed_out=True;kill()
++        def feed():
++            nonlocal stdin_ok
++            try:p.stdin.write(raw);p.stdin.flush();stdin_ok=True
++            except BrokenPipeError:pass
++            except OSError as e:errors.append(e);kill()
++            finally:
++                try:p.stdin.close()
++                except OSError:pass
++        def pump(pipe,f,h):
++            try:
++                for b in iter(lambda:pipe.read(CHUNK),b''):
++                    need(f.write(b)==len(b),'short capture write');h.add(b)
++                sync(f)
++            except (OSError,Bad) as e:errors.append(e);kill()
++            finally:pipe.close()
++        ho,he=Hash(),Hash();threads=[threading.Thread(target=feed),threading.Thread(target=pump,args=(p.stdout,out,ho)),threading.Thread(target=pump,args=(p.stderr,err,he))]
++        timer=threading.Timer(timeout,deadline);timer.start()
++        try:
++            for t in threads:t.start()
++            rc=p.wait()
++            for t in threads:t.join()
++        finally:timer.cancel()
++        need(not errors,'capture failed; no sheet')
++    need(measure(build,exe)==before,'measured program file changed during run; no sheet')
++    return {'build':before,'exit':rc,'timed_out':timed_out,'stdin_complete':stdin_ok,'start':digest_bytes(raw),'record':ho.part(),'stderr':he.part()}
++class Lines:
++    def __init__(self,raw,obs):
++        self.obs=obs;self.n=0;self.contexts=0;self.events=0;self.ending=None;self.error=None;self.last_stop=None;self.last_event=None
++        try:
++            d=parse(raw);need(obj(d) and text(d['batch']) and text(d['start']),'start envelope')
++            self.labels={'batch':d['batch'],'start':d['start'],'observer':obs}
++            need(obj(d['context']) and obj(d['program']) and obj(d['grant']) and all(k in d['grant'] and natural(d['grant'][k]) for k in d['grant']),'start context')
++            self.ctx={**d['context'],'entry':d['program']['entry'],'grant':d['grant'],'offered':d['offered'],'selection':d['selection']}
++            self.schedule=d['context']['schedule']
++        except (ValueError,KeyError,TypeError):self.labels=None
++    def accept(self,b):
++        self.n+=1
++        if self.error:return
++        try:
++            x=canon(b);need(self.labels is not None,'start cannot supply labels')
++            need(all(k in x and wire(x[k])==wire(v) for k,v in self.labels.items()),'wrong label')
++            need(self.ending is None,'line after terminal')
++            kind=x.get('kind')
++            if kind in ('private-event','private-structure'):
++                need('start_context' in x and obj(x['start_context']),'missing private start_context')
++                ctx=x['start_context']
++                need(all(k in ctx and wire(ctx[k])==wire(v) for k,v in self.ctx.items()),'missing or wrong start context member')
++                self.contexts+=1
++                if kind=='private-event':
++                    self.events+=1;self.last_event=x;term=x.get('terminal')
++                    self.last_stop=term.get('stop') if obj(term) else None
++            elif kind=='pre-entry':
++                need(self.n==1 and set(x)==set(self.labels)|{'kind','report'},'pre-entry envelope')
++                r=x['report'];need(obj(r) and all(k in r for k in ('category','cause','detail','phase','locus','subject')) and text(r['category']) and text(r['cause']) and r['detail']==r['cause'] and r['phase']=='pre-entry' and obj(r['locus']) and obj(r['subject']),'pre-entry report')
++                self.ending='pre-entry'
++            elif kind=='public-projection':
++                need(self.events>0 and set(x)==set(self.labels)|{'kind','projection','private_projection_accesses'} and type(x['private_projection_accesses']) is list,'projection envelope')
++                v=x['projection'];need(obj(v),'projection object')
++                ends=set(v)&{'result','stop','failure'};need(len(ends)==1,'one ending')
++                which=next(iter(ends));expected={which,'public_actions','later_readable_state'}
++                if self.obs=='linked-exact':
++                    expected|={'selected_debit','available'};need(pair(v.get('selected_debit')) and pair(v.get('available')),'linked-exact pairs')
++                need(set(v)==expected and v['public_actions']==[] and v['later_readable_state']=={},'projection members')
++                if which=='result':need(natural(v['result']) or text(v['result']),'result form');self.ending='result'
++                elif which=='failure':
++                    f=v['failure'];need(obj(f) and set(f)=={'held','payload'} and f['held']==[] and obj(f['payload']) and set(f['payload'])=={'definition','arguments'} and text(f['payload']['definition']) and type(f['payload']['arguments']) is list and all(natural(a) or text(a) for a in f['payload']['arguments']),'failure form')
++                    self.ending='unmatched'
++                else:
++                    stop=v['stop'];need(obj(stop) and obj(self.last_stop),'stop witness missing')
++                    if set(stop)=={'axis'}:
++                        need(stop['axis'] in ('work','construction') and self.last_stop.get('axis')==stop['axis'],'wrong cut');self.ending='cut'
++                    else:
++                        need(set(stop)=={'cause'} and text(stop['cause']) and self.last_stop.get('cause')==stop['cause'],'wrong stop')
++                        s=self.schedule;e=self.last_event
++                        need(obj(s) and s.get('cause')==stop['cause'] and s.get('selection')==[e.get('definition'),e.get('occurrence'),e.get('visit')] and s.get('after')==self.last_stop.get('after'),'not a scheduled stop')
++                        self.ending='stop'
++            else:raise Bad('unknown record line kind')
++        except (ValueError,KeyError,TypeError,UnicodeError,RecursionError) as e:self.error=str(e) or 'invalid line'
++def scan(path,raw,obs):
++    h=Hash();lines=Lines(raw,obs)
++    with open(path,'rb') as f:
++        while True:
++            b=f.readline(MAX_LINE+1)
++            if not b:break
++            h.add(b)
++            if len(b)>MAX_LINE:
++                lines.error='line exceeds inspection cap'
++                for b in iter(lambda:f.read(CHUNK),b''):h.add(b)
++                break
++            lines.accept(b)
++    return h.part(),lines
++def scan_stderr(path):
++    h=Hash();tail=b''
++    with open(path,'rb') as f:
++        for b in iter(lambda:f.read(CHUNK),b''):h.add(b);tail=(tail+b)[-8192:]
++    # The reference reports Malformed as "program: ..."; do not mistake arbitrary stderr or storage for refusal.
++    last=tail.rstrip(b'\r\n').rsplit(b'\n',1)[-1]
++    refusal=bool(re.match(rb'(?i)^(?:document (?:refused|error)(?:\b|:)|refused document\b|program: .+ at /.*|program: the start has [0-9]+ pre-entry faults)',last))
++    return h.part(),refusal
++def ending(s,lines,refusal):
++    if s['timed_out'] or not s['stdin_complete']:return 'incomplete'
++    if s['exit']==2 and not s['record']['bytes'] and refusal:return 'document-refusal'
++    if s['exit']!=0 or lines.error or lines.ending is None:return 'incomplete'
++    return lines.ending
++def compare_files(folder,raw,obs,s):
++    record,lines=scan(folder/'record.jsonl',raw,obs);stderr,refusal=scan_stderr(folder/'stderr.txt')
++    need(record==s['record'] and stderr==s['stderr'] and digest_bytes(raw)==s['start'],'saved bytes do not match sheet')
++    return lines,ending(s,lines,refusal)
++def sheet(folder,raw,obs,s):
++    # Verify staged files against the captured fingerprints; no reopened input used for the run or named digest.
++    need(digest(folder/'start.json')==s['start'],'saved start changed during capture')
++    lines,end=compare_files(folder,raw,obs,s)
++    s.update(format='loom-run-2',observer=obs,ending=end)
++    write_new(folder/'run.pending',wire(s))
++    # No-clobber publication of complete sheet. Unsupported filesystem fails closed.
++    os.link(folder/'run.pending',folder/'run.json');(folder/'run.pending').unlink()
++    return s,lines
++def run(folder,start,obs,command,script=None,timeout=60):
++    need(obs in OBS,'observer');raw=start_bytes(start)
++    folder.mkdir(mode=0o700) # exclusively reserve a new directory, never overwrite an old generation
++    s=capture(folder,raw,obs,command,script,timeout)
++    return sheet(folder,raw,obs,s)
++def part(x):
++    return obj(x) and set(x)=={'bytes','sha256'} and natural(x['bytes']) and text(x['sha256']) and bool(re.fullmatch('[0-9a-f]{64}',x['sha256']))
++def load_sheet(folder):
++    with open(folder/'run.json','rb') as f:b=f.read(16385)
++    need(len(b)<=16384,'sheet size')
++    # Unix signal is represented by a signed process returncode; canonical sheet uses a different grammar than record.
++    s=parse(b);need(obj(s) and wire(s)==b and set(s)=={'build','exit','timed_out','stdin_complete','start','record','stderr','format','observer','ending'},'sheet members/bytes')
++    need(s['format']=='loom-run-2' and s['observer'] in OBS and type(s['exit']) is int and type(s['timed_out']) is bool and type(s['stdin_complete']) is bool,'sheet types')
++    need(all(part(s[k]) for k in ('start','record','stderr')) and obj(s['build']) and set(s['build'])=={'file','interpreter'} and part(s['build']['file']) and (s['build']['interpreter'] is None or part(s['build']['interpreter'])),'fingerprint fields')
++    need(s['ending'] in ('result','cut','stop','pre-entry','unmatched','document-refusal','incomplete'),'ending kind');return s
++def show(s,lines):
++    print('Captured start, record and diagnostic match the sheet fingerprints.')
++    print('Compared lines have the start labels.' if lines.n and not lines.error else 'Line agreement not established.')
++    print('Grant compared on',lines.contexts,'private lines.' if lines.contexts else 'private lines; no grant was checked.')
++    if lines.error:print('Record inspection:',lines.error)
++    print('Recorded ending:',s['ending'],'exit:',s['exit'],'(terminal form only; not semantic correctness).')
++    print('The sheet identifies measured file bytes, not proof of execution or correctness.')
++def code(s):
++    return 3 if s['ending']=='incomplete' else 2 if s['ending']=='document-refusal' else 0
++def check(folder,command=None,script=None,timeout=60):
++    s=load_sheet(folder);raw=start_bytes(folder/'start.json');lines,end=compare_files(folder,raw,s['observer'],s)
++    need(end==s['ending'],'ending inconsistent with captured record and exit')
++    show(s,lines)
++    if command:
++        with tempfile.TemporaryDirectory() as t:
++            r=capture(P(t),raw,s['observer'],command,script,timeout)
++            _,re_end=compare_files(P(t),raw,s['observer'],r)
++            print('Replay measured the same file fingerprints.' if r['build']==s['build'] else 'Replay measured DIFFERENT build file fingerprints.')
++            same=all(r[k]==s[k] for k in ('record','stderr','exit','timed_out','stdin_complete')) and re_end==end
++            print('Replay output, diagnostic and exit match; completion and semantic correctness have not been proved.' if same else 'Replay output, diagnostic or exit differs.')
++            if not same:return 1
++    return code(s)
++def main(a):
++    cmd=None
++    if '--' in a:i=a.index('--');cmd=a[i+1:];a=a[:i]
++    script=None
++    if len(a)>=2 and a[-2]=='--script':script=a[-1];a=a[:-2];need(bool(cmd),'script needs interpreter command')
++    if len(a)==4 and a[0]=='run' and cmd:
++        s,lines=run(P(a[1]),P(a[2]),a[3],cmd,script);show(s,lines);return code(s)
++    if len(a)==2 and a[0]=='check' and cmd!=[]:return check(P(a[1]),cmd,script)
++    raise Bad(__doc__)
++if __name__=='__main__':
++    try:sys.exit(main(sys.argv[1:]))
++    except (OSError,ValueError,TypeError,KeyError,RecursionError) as e:print('No verified sheet:',e,file=sys.stderr);sys.exit(1)
+diff --git a/reference/ocaml/linux-quickstart.py b/reference/ocaml/linux-quickstart.py
+--- a/reference/ocaml/linux-quickstart.py
++++ b/reference/ocaml/linux-quickstart.py
+@@ -45,29 +45,35 @@
+ need((out/"evaluator").is_file(), f"there is no evaluator in {out}: run build first")
+ if mode == "run":
+     need(P(extra[0]).is_file(), f"there is no file {extra[0]}")
+-    data = P(extra[0]).read_bytes()
+-    try: doc = json.loads(data); key = doc.get("fixture_key") or doc["batch"]+"/"+doc["start"]
+-    except (ValueError, KeyError, TypeError, AttributeError): key = "start/unread"   # the evaluator names the fault
+-    else: key += "/"+doc["reading"] if "reading" in doc else ""
+-    record, fresh = out / "record.jsonl", out / "record.new"   # a refused run leaves the old record alone
+-    with open(fresh, "wb") as f:
+-        try: p = subprocess.run([str(out/"evaluator"), key, observer, "program-stdin", str(len(data))], input=data, stdout=f, stderr=subprocess.PIPE, timeout=60)
+-        except subprocess.TimeoutExpired: raise SystemExit("No answer: the run took more than 60 s and was ended from outside. Grant less work, or a smaller input.")
+-    if p.returncode < 0: fresh.unlink(); raise SystemExit(f"No answer: the run was ended from outside by signal {-p.returncode}. Its record may have grown past 64 MB. Grant less work, or a smaller input.")
+-    if p.returncode not in (0, 2): fresh.unlink(); raise SystemExit(f"No answer: the evaluator broke off with exit code {p.returncode}. {p.stderr.decode(errors='replace').strip()}".strip())
+-    if p.returncode: fresh.unlink(); print("Refused:", p.stderr.decode(errors="replace").strip(), file=sys.stderr); sys.exit(p.returncode)
+-    fresh.replace(record)
+-    rows = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
+-    last, paid = rows[-1], next((x["committed_pair"] for x in reversed(rows) if "committed_pair" in x), [0, 0])
++    import uuid
++    sheet_helper = runpy.run_path(str(repo / "docs/start/run_sheet.py"))
++    generation = out / ("run-" + uuid.uuid4().hex)
++    try:
++        sheet, lines = sheet_helper["run"](generation, P(extra[0]), observer,
++            [str(out/"evaluator"), "{key}", "{observer}", "program-stdin", "{bytes}"])
++    except (OSError, ValueError) as why: raise SystemExit("No verified sheet: " + str(why))
++    record = generation / "record.jsonl"
++    if sheet["ending"] == "document-refusal":
++        print("Refused:", (generation/"stderr.txt").read_bytes()[-8192:].decode(errors="replace").strip(), file=sys.stderr)
++        print("Capture:", generation); sys.exit(2)
++    if sheet["ending"] == "incomplete":
++        print("No answer: the evaluator did not produce a completed capture. Diagnostic:", generation/"stderr.txt")
++        sys.exit(3)
++    count, paid, last_site = 0, [0, 0], "the start"
++    with open(record, "rb") as stream:
++        for line in stream:
++            last = json.loads(line); count += 1
++            if "committed_pair" in last: paid = last["committed_pair"]
++            if "deficits" in last: last_site = last["site"]
+     if last["kind"] == "pre-entry": print("Refused before the run:", last["report"]["cause"], "at", json.dumps(last["report"]["locus"], ensure_ascii=False))
+     else:
+         end = last["projection"]
+         if "result" in end: print("Result:", end["result"])
+-        elif end.get("stop", {}).get("axis") in ("work", "construction"): print("Stopped:", end["stop"]["axis"], "ran out at", next((x["site"] for x in reversed(rows) if "deficits" in x), "the start"))
++        elif end.get("stop", {}).get("axis") in ("work", "construction"): print("Stopped:", end["stop"]["axis"], "ran out at", last_site)
+         elif "failure" in end: print("No rule fits:", json.dumps(end["failure"], ensure_ascii=False))
+         else: print("Ended:", json.dumps(end, ensure_ascii=False))
+         print(f"Paid in all: {paid[0]} work and {paid[1]} construction.")
+-    print(f"Record: {record} ({len(rows)} lines)"); sys.exit(0)
++    print(f"Record: {record} ({count} lines)"); sys.exit(0)
+ refusals = r["REFUSALS"]   # the starts that must be refused, each with its message
+ def capture(name, observer, args):
+     data = bytes.fromhex(args[1]) if args[0] == "program" and len(args[1]) >= 120000 else None
