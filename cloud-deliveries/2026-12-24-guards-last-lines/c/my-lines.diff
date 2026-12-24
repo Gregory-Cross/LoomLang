@@ -1,0 +1,113 @@
+diff -ru x/dot/checker/checker.py ck/checker.py
+--- x/dot/checker/checker.py	2026-12-24 10:43:40.000000000 +0000
++++ ck/checker.py	2026-12-24 12:01:33.552899742 +0000
+@@ -1,4 +1,15 @@
+-"""E4 independent text/abstract-record checker. No emitter imports or C runs."""
++"""Does this C text do what this start asks? A second checker of compiled programs, for edition 4. It shares nothing with the compiler's printer.
++
++    python3 -B checker.py TEXT.c START.json [ordinary|linked-exact]        exit 0 and the record after a yes, exit 1 and a reason after a no
++
++A yes means: every word of the text was read, it is the program of this start and no other C, and run by the rules of edition 4 with the start's
++input, grant and schedule it gives exactly the record that follows. It holds for this one start and observer. It does not mean that the start is
++admitted (ask the evaluator: the program refuses or only reports on one that isn't), that the runtime (a1_runtime.c and its neighbours), the C
++compiler and the machine do their part, or that stack, memory and time suffice. A no means only that the checker did not get through; the
++reason names the part. Always no, although the text may be right: programs with a ground of their own, with a screened analysis or
++with a call that no rule fits; a depth limit other than 64; a frame of 167 cells or more; a
++case number of 2^64 or more in the pool; a line of more than 4,000,000 bytes; more than 400,000 steps; a shift
++that makes more than 100,000 digits."""
+ import sys,json
+ from rule_reader import parse,bind_source,body_check,check
+ from invariants import local_shape,plans,diagnostics,unscreened
+@@ -26,6 +37,7 @@
+  except Exception as e:return False,('no at abstract execution: '+type(e).__name__+': '+str(e)[:150]).encode()
+ if __name__=='__main__':
+  from pathlib import Path
++ sys.set_int_max_str_digits(0)
+  try:
+   assert len(sys.argv) in (3,4)
+   t=Path(sys.argv[1]).read_bytes();d=Path(sys.argv[2]).read_bytes()
+diff -ru x/dot/checker/invariants.py ck/invariants.py
+--- x/dot/checker/invariants.py	2026-12-24 10:43:40.000000000 +0000
++++ ck/invariants.py	2026-12-24 11:51:48.099933950 +0000
+@@ -49,7 +49,7 @@
+    check(r['dest']==P+V+dest[holders[i]],'canonical result position')
+    if r['op']=='LET':check(r['binding']==variables[i],'canonical let cell')
+   key='root' if f==0 else f'definition_{f}'
+-  check(bodies[key][0]==F and F>0,'frame width')
++  check(bodies[key][0]==F and 0<24*F<4000,'frame width') # a1_bundle.py builds no frame of 4,000 bytes; a cell has 24
+   if f==0 and 'definition_0' in bodies:check(bodies['definition_0'][0]==F,'entry wrapper width')
+  return m
+ 
+diff -ru x/dot/checker/machine0553.py ck/machine0553.py
+--- x/dot/checker/machine0553.py	2026-12-24 10:43:40.000000000 +0000
++++ ck/machine0553.py	2026-12-24 12:00:48.990902627 +0000
+@@ -22,7 +22,7 @@
+  if type(v)==int:return v
+  if v[0]=='natural':return int(v[2][::-1],2)
+  if v[0]=='tuple':return 't',tuple(resolve(pool,z,seen+(label,)) for z in v[1])
+- if v[0]=='case':return 'c',v[1],v[3],resolve(pool,v[4],seen+(label,))
++ if v[0]=='case' and v[3]<2**64:return 'c',v[1],v[3],resolve(pool,v[4],seen+(label,))
+  raise Unknown('pool')
+ def op_value(op,vs,r,choices):
+  h=list(map(width,vs));s=sum(h)
+diff -ru x/dot/checker/rule_machine.py ck/rule_machine.py
+--- x/dot/checker/rule_machine.py	2026-12-24 10:43:40.000000000 +0000
++++ ck/rule_machine.py	2026-12-24 11:51:48.100024810 +0000
+@@ -97,7 +97,7 @@
+     if not 0<=c<f['F'] or x['act']!=f['act']:raise Unknown('frame holder/activation')
+   T,S,P,Q=self.m['caps'];p=sum(len(a['positions']) for a in self.sets);q=len(self.subjects)
+   if len(self.heap.tickets)>T or len(self.sets)>S or p>P or q>Q:raise Unknown('dynamic table capacity')
+-  if any(not 0<=a<=g<=MAX for a,g in zip(self.spent,self.grant)):raise Unknown('meter envelope')
++  if any(not 0<=a<=min(g,MAX) for a,g in zip(self.spent,self.grant)):raise Unknown('meter envelope')
+   if self.activation>MAX or self.prefix>MAX or self.heap.formed>self.prefix*(3 if self.m['profile']=='a4-pair' else 1) or any(v>MAX for v in self.visits.values()):raise Unknown('counter range')
+   if self.prefix!=len(self.paid)-int(bool(self.paid) and self.paid[-1] is None):raise Unknown('paid prefix')
+   if self.latest!=(self.events[-1][2] if self.events and self.paid[-1] is not None else self.latest):raise Unknown('latest debit')
+diff -ru x/dot/checker/rule_printer.py ck/rule_printer.py
+--- x/dot/checker/rule_printer.py	2026-12-24 10:43:40.000000000 +0000
++++ ck/rule_printer.py	2026-12-24 11:51:48.100174166 +0000
+@@ -214,4 +214,6 @@
+   if end[0]=='host':proj.pop('host',None);proj['stop']={'cause':end[1]}
+   if obs=='linked-exact':proj.update(selected_debit=list(sample[0]),available=list(sample[1]))
+   last=dict(**self.base,kind='public-projection',observer=obs,private_projection_accesses=[dict(x,observer=obs) for x in ma.accesses],projection=proj)
+-  return b''.join(canon(dict(x,observer=obs)) for x in self.lines)+canon(last)
++  out=[*(canon(dict(x,observer=obs)) for x in self.lines),canon(last)]
++  if max(map(len,out))>4_000_000:raise Unsupported('a line beyond the runtime limit of 4,000,000 bytes')
++  return b''.join(out)
+diff -ru x/dot/checker/rule_reader.py ck/rule_reader.py
+--- x/dot/checker/rule_reader.py	2026-12-24 10:43:40.000000000 +0000
++++ ck/rule_reader.py	2026-12-24 11:51:48.099733402 +0000
+@@ -11,6 +11,7 @@
+  check(len(xs)==1,'one-token field');return xs[0]
+ def nat(x,wide=False):
+  check(bool(re.fullmatch(D+('u?' if wide else ''),x)),'decimal field');n=int(x.rstrip('u'));check(n<2**64 and x.endswith('u')==(wide and n>=2**63),'integer range/suffix');return n
++def whole(x):check(bool(re.fullmatch(D,x)),'choice count');return int(x) # the runtime keeps a count as a text
+ def string(x,nullable=False):
+  if nullable and x=='NULL':return None
+  check(bool(re.fullmatch(S,x)),'canonical string')
+@@ -57,7 +58,7 @@
+   while p.peek() not in ('=',';','{',''):
+    h.append(p.take())
+   p.need(p.peek()=='=','expected metadata declaration');p.take();data=p.group('{','}');p.expect(';')
+-  n=h[h.index('[')-1] if '[' in h else h[-1];p.need(n not in tab,'duplicate table');tab[n]=parts(data);header[n]=tuple(h)
++  n=h[h.index('[')-1] if '[' in h else h[-1];p.need(n not in tab and len(data)>2 and ('nodes' not in tab or n=='program'),'table twice, empty or after nodes');tab[n]=parts(data);header[n]=tuple(h)
+   if n=='program':break
+  def arr(n,typ):
+   p.need(n in tab and header[n]==tokens(f'{typ} {n}[]'),'array header '+n);return tab[n]
+@@ -79,7 +80,7 @@
+  def choices(n,count):
+   a=arr(n,'static const m1_choice');p.need(len(a)==count+1 and a[-1]==tokens('{NULL,NULL}'),'choice array sentinel');out=[]
+   for x in a[:-1]:
+-   u,v=parts(x);out.append((string(atom(u)),nat(string(atom(v)))))
++   u,v=parts(x);out.append((string(atom(u)),whole(string(atom(v)))))
+   return out
+  decl=choices('declared',nat(iv(19)));ch=choices('choices',nat(iv(21)));p.need(ch[:3]==[('option',2),('order',3),('truth',2)] and len({x[0] for x in ch})==len(ch),'built-in choices');p.need(arr('spoiled','static const char *const')==[('NULL',)],'spoiled')
+  ruled=ints('ruled') if iv(29)=='ruled' else [];p.need(len(ruled)==nat(iv(30)) and len(set(ruled))==len(ruled),'rule table count');rows=[];allowed={'loom_a1_tickets','loom_a1_visits','loom_a1_projection','program','nodes','written','declared','choices','spoiled'}|{n for n,k in [('loom_a1_sets',Snum),('loom_a1_positions',Pnum),('loom_a1_subjects',Q)] if k}|({'ruled'} if ruled else set())
+@@ -136,7 +137,7 @@
+   if not top:p.expect(',unused')
+   p.expect('))');p.expect('m1_status' if top else 'bool');name=p.take()
+   if name.startswith('group_'):
+-   p.need(profile=='a4-pair' and not top and name not in groups,'group name')
++   p.need(profile=='a4-pair' and not top and name not in groups and not bodies,'group name or place')
+    p.expect('(run *r,activation *caller,size_t call,cell *given) {cell pass[');n=nat(p.take());p.expect('];a1_carry(r,call,given,pass,');p.need(nat(p.take())==n,'group carry capacity');p.expect(');do {');dispatch={};default=False
+    while p.peek() in ('if','else'):
+     if p.peek()=='else':

@@ -21,7 +21,7 @@ Still not reread, by INFERENCE without harm for a record: names of arrays in the
 - Right side: the entry and the parameter come from the resolved program (from the document in an image that only reports), the choices and the edition from the document, the ground from the same list that the writer used. Nothing comes from the printed text.
 - Left side: the final text, after all lines are joined. So a later line can't bypass it.
 - `report_halves` makes both the printed report and the wanted one. A fault in it isn't seen here; the comparison with the evaluator sees it.
-- Refusal of a right image: none in 8,028 emissions (4,014 documents of the repository's sets, both modes, with 64 of my own that have odd names: empty, `NULL`, `0`, quote, backslash, brace and comma, line end, a row of the table as a name, 5,000 letters; each with one definition and with two, running and only reporting). Same bytes or same refusal before and after ([checks/right_set.py](checks/right_set.py)).
+- Refusal of a right image: none in 8,028 emissions (4,014 documents of the repository's sets, both modes, with 68 of my own, 40 of which get a text, that have odd names: empty, `NULL`, `0`, quote, backslash, brace and comma, line end, a row of the table as a name, 5,000 letters; each with one definition and with two, running and only reporting). Same bytes or same refusal before and after ([checks/right_set.py](checks/right_set.py)).
 
 ## 3. The kept test
 
