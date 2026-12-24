@@ -36,6 +36,11 @@ The draft's text has 674 theorems. The full list with names: [results/lean-chang
 
 SOURCE: the nine checks of the folder's README, run by me from nothing in a clean clone, once with `lean-1` and once with both: all exit 0. Among them: the kernel reads all files again; 305 stored answers, 0 differences; 552 documents of the matching test set, only "same".
 
-The subagent ran the folder's own list of planted faults on the text with both changes, ten of them about the two new schedules, such as a wrong start of the carry, a sweep one place short, no correction, a list one step longer: **58 of 58 noticed** ([results/lean-faults.txt](results/lean-faults.txt)). I didn't run that list again. On the text with change 1 alone I haven't seen a run of it.
+The subagent ran the folder's own list of planted faults on the text with both changes, ten of them about the two new schedules, such as a wrong start of the carry, a sweep one place short, no correction, a list one step longer: **58 of 58 noticed** ([results/lean-faults.txt](results/lean-faults.txt)). I didn't run that list again. On the text with change 1 alone the subagent ran only the eight faults that touch the division, all noticed.
+
+Three things to know, from the subagent's report:
+- With the wrong start of the carry the build stops at a timeout, not at a refuted goal. The machine without proofs, run on 2,668 small pairs, gives a wrong result for every one of them, so the fault is real.
+- Of the small numbers beside buffer and store, Lean proves only for the product's column sum that it fits into p digits.
+- The page doesn't fix the order of the products within a column, nor the direction in which a product's digits are copied. Both are choices of the Lean text, marked there.
 
 A reader who isn't the author: NOT DONE. Windows: NOT RUN.
