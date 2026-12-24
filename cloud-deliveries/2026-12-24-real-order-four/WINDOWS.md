@@ -15,7 +15,7 @@ INFERENCE, all of it: nobody has seen these on Windows. In every other case: sto
 | D and 2, a fresh `.exe` | `Access is denied`, `PermissionError` | the virus scanner holds the new file. Wait, rename the folder, the line again |
 | D, `contrib/second-set`, `examples` | anything else than printed | their first run on Windows. The evaluator isn't at fault if the lines above passed. Stop all the same |
 | 3, source gate | an empty `gate.json`, or `cmd` complains | the line of section D in its place, with `$W/probe2`, `$W/main-probe` and `$W/gate.json` |
-| 3, its number | another one than @GATE@ | if in scope is 0, no fault by itself. The owner decides on the number |
+| 3, its number | another one than 2,863 | if in scope is 0, no fault by itself. The owner decides on the number |
 | 4, compiled tests | a test ends at once, and GCC says nothing | `cc1.exe` doesn't find its DLLs. `$env:PATH += ";$TOOLS\msys64\mingw64\bin"`, rename the folder and its `.txt`, the line again |
 | 4, `a1_hand`, `a1_jumps` | a right text is refused | the pinned GCC writes it in another way. Stop and send the text |
 | 4, `test_a1_import`, `gate_trial` | not 0 | they can't run on Linux at all, so nobody has seen them after these patches. Stop |

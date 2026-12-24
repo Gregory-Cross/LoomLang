@@ -30,7 +30,7 @@ elif script.endswith("reference/ocaml/run.py") and "run" in a:
     refused = r.REFUSALS; print(suite, kind); b.check(r, build / "evaluator.exe", (out / "x").resolve(), type("O", (), dict(ocaml=S / "gt/ocaml", cc=S / "cc", probe=kind == "probe")))
 elif script.endswith("compiler/check_pins.py"): go("-B", S / "in/2026-12-23-three-installs/tools/pins.py", ".")
 elif name in IMAGES and not {"--reference", "--evaluator"} & set(a):
-    i = a.index(script); env = dict(os.environ, LOOM_TREE=os.getcwd(), LOOM_WORK=str(S / "iw" / f"{os.getpid()}-{name}"), LOOM_EVALUATOR=str(Path(os.environ["LOOM_EV"]))); shutil.rmtree(S / "iw" / f"{os.getpid()}-{name}", ignore_errors=True); (S / "iw" / f"{os.getpid()}-{name}").mkdir(parents=True)
+    i = a.index(script); env = dict(os.environ, LOOM_TREE=os.getcwd(), LOOM_WORK=str(S / "iw" / f"{os.getpid()}-{name}"), LOOM_EVALUATOR=str(Path("../four/w/regular2/evaluator.exe").resolve())); shutil.rmtree(S / "iw" / f"{os.getpid()}-{name}", ignore_errors=True); (S / "iw" / f"{os.getpid()}-{name}").mkdir(parents=True)
     go("-B", S / "in/2026-12-24-edition-four-final/set/linux/on_linux2.py", *a[i:], env=env)
 elif name == "older": go("-B", *a[a.index(script):], "--gcc", "x86_64-w64-mingw32-gcc")
 else:

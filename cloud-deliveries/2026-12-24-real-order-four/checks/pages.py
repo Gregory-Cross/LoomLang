@@ -213,10 +213,11 @@ put("INSTALL.md", t,
  ("$W = \"$WORK/w\"; $N = \"$WORK/n\"; $M = \"$WORK/m\"; New-Item -ItemType Directory $W, $N |", "New-Item -ItemType Directory $W, $N |"),
  ("New-Item -ItemType Directory $WORK | Out-Null", "New-Item -ItemType Directory $WORK -Force | Out-Null"),
  ("$env:PYTHONUTF8 = '1'; Set-Location reference\\lean\\E4\n", "Set-Location \"$REPO/reference/lean/E4\"\n"),
+ ("Expect **near 2,800 against the faster evaluator, and 0 in scope**: 2,803 with a copy of the tool for OCaml 5.3 on Linux, counted before two small repairs in the evaluator's words (`review-judges-four`), so the last digits can differ. The 561 of an earlier page counts something else.", "Expect **2,863 against the faster evaluator, and 0 in scope**: so counted twice on Linux by the tool of this repository with OCaml 5.5.2. The 2,803 and the 561 of earlier pages were counted in other ways."),
  ("Set-Location ..\\..\\..\n", "Set-Location $REPO\n"),
  ("- **In section 3 before the commit:** `git checkout HEAD -- reference/ocaml/run.py compiler/m2/development/stream_reference.py`.\n", ""),
  ("**Then push all commits at once**, by row 9 of [DAY.md](DAY.md).\n\n", SHEET),
- ("| | What | Linux | At the same time as |\n|---|---|---:|---|\n", "| | What | Linux | At the same time as |\n|---|---|---:|---|\n| 0 | sections A to E | @AE@ | nothing, but for Lean of E beside the tests of D |\n"),
+ ("| | What | Linux | At the same time as |\n|---|---|---:|---|\n", "| | What | Linux | At the same time as |\n|---|---|---:|---|\n| 0 | sections A to E | A to D 2 min, E 8 min | nothing, but for Lean of E beside the tests of D |\n"),
  ("## Back\n\n", "## Back\n\n- **Before the push everything can go:** close the window and delete `$ROOT`. The rows below save what is done already.\n- **`STOP` or a wrong line in A to E, 2, 3 or 6:** do once what the table under \"The window\" says for this section. If it stops again, stop.\n"),
 )
 t = (A / "DAY.md").read_bytes().decode()

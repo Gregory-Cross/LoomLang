@@ -285,7 +285,7 @@ git status --porcelain                                                          
 git diff --stat HEAD~1                                                                         # two files: stream_reference.py and run.py
 ```
 
-The source gate carries more rows as an open item than before. Expect **near 2,800 against the faster evaluator, and 0 in scope**: 2,803 with a copy of the tool for OCaml 5.3 on Linux, counted before two small repairs in the evaluator's words (`review-judges-four`), so the last digits can differ. The 561 of an earlier page counts something else. **Write the new number down. The owner says yes or no to it.**
+The source gate carries more rows as an open item than before. Expect **2,863 against the faster evaluator, and 0 in scope**: so counted twice on Linux by the tool of this repository with OCaml 5.5.2. The 2,803 and the 561 of earlier pages were counted in other ways. **Write the new number down. The owner says yes or no to it.**
 
 ## 4. What the PC still has to run, before the push
 
@@ -379,7 +379,7 @@ The times are those of this run on Linux, four processors, two to four tests sid
 
 | | What | Linux | At the same time as |
 |---|---|---:|---|
-| 0 | sections A to E | @AE@ | nothing, but for Lean of E beside the tests of D |
+| 0 | sections A to E | A to D 2 min, E 8 min | nothing, but for Lean of E beside the tests of D |
 | 1 | section 0: pins, the old probe build, the import test | NOT RUN | nothing: a failure here ends the day |
 | 2 | section 1: eight steps | 5 min | nothing: it changes the tree that builds and tests read |
 | 3 | section 2: four builds, one after the other | NOT RUN with the pinned compiler | nothing: the tree isn't at rest |
