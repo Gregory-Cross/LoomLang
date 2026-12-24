@@ -19,8 +19,8 @@ SOURCE unless marked. Linux, GCC, Python 3, OCaml 4.14.1. Changed texts were rea
 | Tried (delivered, unless marked) | Result |
 |---|---|
 | the forerunner's 25 holes, carried over to edition 4 | delivered: 4 wrong yes (the three kinds above); mended: none. No. 25 is right in edition 4, where the line is shorter |
-| each word of four texts gone, twice, exchanged, or another of its kind; each line gone, twice, moved: TOKENS | no wrong yes. What gets a yes is the same C: a declaration at another place before its use, a comma less before a brace |
-| calls in last place and their drivers, seven operations: one word put for another everywhere, in the functions, in one driver or one body, or both exchanged; then 2 to 4 random words in drivers, hand-overs and rows of calls (mended): MANY | no yes |
+| each word of four texts gone, twice, exchanged, or another of its kind; each line gone, twice, moved: 223,389 changed texts | no wrong yes. What gets a yes is the same C: a declaration at another place before its use, a comma less before a brace |
+| calls in last place and their drivers, seven operations: one word put for another everywhere, in the functions, in one driver or one body, or both exchanged; then 2 to 4 random words in drivers, hand-overs and rows of calls (mended): 69,591 changed texts, a random part of 23,605 of the 27,680 pairs of words, ended by its time limit | no yes |
 | **right** texts, record beside the compiled program and the evaluator, byte for byte: 101 starts that hand over, and the seven operations on all 64 pairs of eight operands (naturals 0, 1, 5 and one of 71 digits; two tuples; two cases), both observers | 1,098 of 1,098 the same |
 | the same operations at every grant one below and exactly at each price: 5,525 runs beside the evaluator | all the same |
 
