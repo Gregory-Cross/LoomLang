@@ -1,0 +1,1493 @@
+--- /dev/null
++++ b/contrib/gcd629/PAGE.md
+@@ -0,0 +1,14 @@
++# Is that the greatest common divisor?
++ 
++Offer the two natural numbers a,b, a proposed answer g, and three naturals s,u,v. If g>0, first check that dividing a and b by g leaves no remainder. Then check:
++ 
++- **s=0:** a·u = b·v + g.
++- **s=1:** b·v = a·u + g.
++ 
++Any other s fails. Every common divisor divides both products, hence their difference g; and g itself divides both inputs. For g=0 the answer is yes exactly when a=b=0; evidence is then ignored. For exactly one zero the answer is the other input (use coefficient 1 on that input and 0 on the other).
++ 
++**Lowest terms.** Feed a numerator and its positive denominator to that same check with g=1. For 14/25 take (0,9,5): 126 = 125+1. A zero denominator is not a fraction.
++ 
++**Inverse.** For modulus m≥2 and candidate x<m, use the first equality with (a,b,g,s,u,v)=(a,m,1,0,x,q). A witness q is just the quotient of a·x by m. For 35 modulo 12 take x=11,q=32: 385 = 384+1. This certifies the least nonnegative residue; modulus 0 or 1 is outside this check.
++ 
++A wrong witness can cause “no” even when the proposed g is right. A paid stop isn't “no.”
+--- /dev/null
++++ b/contrib/gcd629/REPRESENTATIONS.md
+@@ -0,0 +1,29 @@
++# Like-for-like source line count (PROPOSED notation)
++ 
++One nonempty body line per guard, named multiplication, or final relationship. Same entry decoder, contract, zero convention and divisibility guards; no counted declarations or comments. These are readings of the real resolved moved graph and of an unimplemented signed version, not surface Loom syntax. For the signed version u and v are signed coefficients rather than magnitudes.
++ 
++## Moved body
++ 
++```text
++if g = 0: return (a = 0 and b = 0)
++if rem(a,g) ≠ 0: return no
++if rem(b,g) ≠ 0: return no
++p := a*u
++t := b*v
++if s = 0: return p = t+g
++if s = 1: return t = p+g
++return no
++```
++ 
++## Signed body
++ 
++```text
++if g = 0: return (a = 0 and b = 0)
++if rem(a,g) ≠ 0: return no
++if rem(b,g) ≠ 0: return no
++p := a*u
++t := b*v
++return p+t = g
++```
++ 
++Sign source deltas: one extra field with moved sides; 8 versus 6 body lines, and 2 versus 1 linear-divisibility branches. These are not measurements of implementation length, readability in all cases, or a future price. Core Lean soundness proof lengths are also counted separately, including theorem headers. Those include casts into and out of Int in the signed proof.
+--- /dev/null
++++ b/contrib/gcd629/program629.py
+@@ -0,0 +1,151 @@
++"""Write the resolved Loom program and starts; no private inputs or third-party modules."""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++
++
++def emit(name, parameters, body):
++    sites = {}
++    def go(tree, bindings):
++        site = f"s{len(sites)}"
++        sites[site] = None
++        op, *a = tree
++        if op == "var":
++            sites[site] = ["local", bindings[a[0]]]
++        elif op == "n":
++            sites[site] = ["literal", f"n{a[0]}"]
++        elif op == "let":
++            init = go(a[1], bindings)
++            body = go(a[2], {**bindings, a[0]: name+"."+site})
++            sites[site] = [op, init, body]
++        elif op == "test":
++            subject = go(a[0], bindings)
++            yes = go(a[2], bindings)
++            no = go(a[3], bindings)
++            sites[site] = ["case_of", subject, "order", [[i,yes if i == a[1] else no] for i in range(3)], None]
++            # A tree site must have only one parent, including between branches.
++            for i in range(3):
++                if i != a[1] and any(j < i and j != a[1] for j in range(3)):
++                    sites[site][3][i][1] = go(a[3], bindings)
++        elif op == "get":
++            sites[site] = [op, *(go(x, bindings) for x in a)]
++        else:
++            sites[site] = [op, a[0], [go(x, bindings) for x in a[1:]]]
++        return site
++    root = go(body, {p: name+"."+p for p in parameters})
++    return dict(parameters=parameters,root=root,sites=sites)
++
++
++def V(name): return "var",name
++def N(n): return "n",n
++def P(op,x,y): return "prim",op,x,y
++def L(name,x,y): return "let",name,x,y
++def T(order,a,b,yes,no): return "test",P("compare",a,b),order,yes,no
++def C(name,*a): return "call",name,*a
++def get(x,i): return "get",x,N(i)
++def rem(x,d): return get(P("divmod",x,d),1)
++Z,O = N(0),N(1)
++a,b,g,s,u,v,p,t = map(V, "abgsuvpt")
++m,x,q = map(V, "mxq")
++
++
++def handles_divisibility(inner):
++    return T(1,g,Z,T(1,a,Z,T(1,b,Z,O,Z),Z),
++                T(1,rem(a,g),Z,T(1,rem(b,g),Z,inner,Z),Z))
++
++
++def gcd():
++    e = T(1,s,Z,T(1,p,P("add",t,g),O,Z),
++                T(1,s,O,T(1,t,P("add",p,g),O,Z),Z))
++    return handles_divisibility(L("p",P("mul",a,u),L("t",P("mul",b,v),e)))
++
++
++def pairs():
++    p1=P("add",P("mul",a,V("up")),P("mul",b,V("vp")))
++    p2=P("add",P("mul",a,V("un")),P("mul",b,V("vn")))
++    return handles_divisibility(T(1,p1,P("add",p2,g),O,Z))
++
++
++def program(kind):
++    if kind == "gcd":
++        fn, pp = gcd(), list("abgsuv")
++    elif kind == "pairs":
++        fn, pp = pairs(), ["a","b","g","up","un","vp","vn"]
++    elif kind == "fraction":
++        fn, pp = T(2,b,Z,C("gcd",a,b,O,s,u,v),Z), list("absuv")
++    elif kind == "inverse":
++        fn, pp = T(2,m,O,T(0,x,m,C("gcd",a,m,O,Z,x,q),Z),Z), list("amxq")
++    elif kind == "euclid":
++        fn, pp = T(1,b,Z,T(1,a,g,O,Z),C("euclid",b,rem(a,b),g)), list("abg")
++    else:
++        raise ValueError("unknown program")
++    defs={"main":emit("main",["input"],C(kind,*(get(V("input"),i) for i in range(len(pp))))),
++          kind:emit(kind,pp,fn)}
++    if kind in ("fraction","inverse"):
++        defs["gcd"]=emit("gcd",list("abgsuv"),gcd())
++    return {"entry":"main","definitions":defs}
++
++
++def raw(x):
++    return json.dumps(x,separators=(",",":"),ensure_ascii=True).encode()+b"\n"
++
++
++def startup(kind, values, w, c, name):
++    pool = {f"n{x}":x for x in sorted(set(values) | set(range(7)))}
++    pool["given"]=["tuple",[f"n{x}" for x in values]]
++    identity=hashlib.sha256(raw([kind,values,w,c,name])).hexdigest()
++    return dict(batch="dot629",start=identity,context={
++        "admission":"dot629","admission_map":"dot629-map","build":"dot629-linux",
++        "descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},
++        "export":"b","program":identity,"schedule":"no-external-interruption","scope":"serial-root"},
++        pool=pool, admissions={"input":"given"}, offered=["input"], builtin_pool=[],
++        grant={"W":w,"C":c}, declarations=[], program=program(kind),
++        selection=["main","entry",1])
++
++
++def panel():
++    base = 2**63
++    a,b = base+2,base+1
++    return [
++        ("gcd", "wide", [a,b,1,0,b+1,a+1], 1),
++        ("euclid", "wide-euclid", [a,b,1], 1),
++        ("pairs", "wide-pairs", [a,b,1,b+1,0,0,a+1], 1),
++        ("gcd", "gcd-24-9", [24,9,3,1,1,3], 1),
++        ("gcd", "wrong-value", [24,9,1,1,1,3], 0),
++        ("gcd", "not-divisor", [24,9,15,0,1,1], 0),
++        ("gcd", "wrong-coefficient", [24,9,3,1,1,2], 0),
++        ("gcd", "invalid-sign", [24,9,3,2,1,3], 0),
++        ("gcd", "second-not-divisor", [24,9,6,0,1,2], 0),
++        ("gcd", "zero-first", [0,9,9,1,0,1], 1),
++        ("gcd", "zero-second", [24,0,24,0,1,0], 1),
++        ("gcd", "zero-both", [0,0,0,99,8,9], 1),
++        ("gcd", "wrong-zero", [24,0,0,0,1,0], 0),
++        ("gcd", "wrong-zero-right", [0,9,0,1,0,1], 0),
++        ("gcd", "positive-both-zero", [0,0,1,0,0,0], 0),
++        ("fraction", "lowest", [14,25,0,9,5], 1),
++        ("fraction", "reducible", [6,9,0,2,1], 0),
++        ("fraction", "invalid-denominator", [1,0,0,1,0], 0),
++        ("fraction", "zero-lowest", [0,1,1,0,1], 1),
++        ("inverse", "valid-inverse", [35,12,11,32], 1),
++        ("inverse", "bad-quotient", [35,12,11,31], 0),
++        ("inverse", "other-representative", [35,12,23,67], 0),
++        ("inverse", "modulus-one", [35,1,0,0], 0),
++        ("inverse", "modulus-zero", [35,0,0,0], 0),
++        ("inverse", "not-coprime", [6,9,7,4], 0),
++    ]
++
++
++def main():
++    ap=argparse.ArgumentParser(description=__doc__)
++    ap.add_argument("directory",type=Path)
++    opt=ap.parse_args()
++    opt.directory.mkdir(exist_ok=True)
++    for k in ("gcd","fraction","inverse","euclid","pairs"):
++        (opt.directory/(k+"-program.json")).write_bytes(raw(program(k)))
++    for kind,name,values,want in panel():
++        (opt.directory/(name+".json")).write_bytes(raw(startup(kind,values,100000,10000,name)))
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/contrib/gcd629/cost629.py
+@@ -0,0 +1,89 @@
++"""Independent execution of E4 value and quote equations for the generated fragment."""
++
++
++def bits(x):
++    return max(1, x.bit_length())
++
++
++def price(op, x, y):
++    a, b = bits(x), bits(y)
++    p, m = bits(2*(a+b+2)), max(a,b)
++    if op == "compare":
++        return (0 if x < y else 2 if x > y else 1), (a+b+4+4*p+(2*m if a==b else 0),2)
++    if op == "add":
++        return x+y,(a+b+3*(m+1)+4*p,bits(x+y))
++    if op == "mul":
++        R=a+b
++        return x*y,(a+b+4*R+8*p+a*b,bits(x*y))
++    if op == "divmod":
++        R=a+4
++        if y == 0:
++            return (0,x),(a+b+4,3)
++        q,r=divmod(x,y)
++        if a < b:
++            return (q,r),(a+b+2*R+8*p,R)
++        B,K=b+1,a-b+1
++        return (q,r),(a+b+2*R+2*B+2*K+8*p+K*B+b,3+bits(q)+bits(r))
++    raise ValueError(op)
++
++
++def calculate(doc):
++    book = []
++    refs = {}
++    for k,v in doc["pool"].items():
++        refs[k] = v if type(v) is int else tuple(refs[n] for n in v[1])
++    defs = doc["program"]["definitions"]
++    def ev(d,site,env):
++        op,*a = defs[d]["sites"][site]
++        pay=(1,0)
++        if op=="local":
++            value=env[a[0]]
++        elif op=="literal":
++            value=refs[a[0]]
++        elif op=="let":
++            return ev(d,a[1],{**env,d+"."+site:ev(d,a[0],env)})
++        elif op=="case_of":
++            return ev(d,dict(a[2])[ev(d,a[0],env)],env)
++        elif op=="get":
++            xs,i=map(lambda s:ev(d,s,env),a)
++            value=xs[i]
++            pay=(2+bits(i),0)
++        elif op=="prim":
++            x,y=map(lambda s:ev(d,s,env),a[1])
++            value,pay=price(a[0],x,y)
++        elif op=="call":
++            to,args=a
++            vs=[ev(d,s,env) for s in args]
++            book.append((d+"."+site,op,pay))
++            local={to+"."+p:v for p,v in zip(defs[to]["parameters"],vs,strict=True)}
++            return ev(to,defs[to]["root"],local)
++        else:
++            raise ValueError(op)
++        book.append((d+"."+site,a[0] if op=="prim" else op,pay))
++        return value
++    book.append(("main.entry","entry",(1,0)))
++    root=refs[doc["admissions"][doc["offered"][0]]]
++    answer=ev("main",defs["main"]["root"],{"main.input":root})
++    return answer,book
++
++
++def paid(book):
++    return tuple(map(sum,zip(*(p for _,_,p in book))))
++
++
++def bound(doc,D):
++    """Static path bound for acyclic checker graphs with natural inputs of width at most D."""
++    assert D>=1
++    defs=doc["program"]["definitions"]
++    def n(d,site):
++        op,*a=defs[d]["sites"][site]
++        if op in ("local","literal"):return 1
++        if op=="let":return n(d,a[0])+n(d,a[1])
++        if op=="case_of":return n(d,a[0])+max(n(d,b) for _,b in a[2])
++        if op=="get":return 1+sum(n(d,s) for s in a)
++        if op=="prim":return 1+sum(n(d,s) for s in a[1])
++        if op=="call":return 1+sum(n(d,s) for s in a[1])+n(a[0],defs[a[0]]["root"])
++        raise ValueError(op)
++    events=1+n("main",defs["main"]["root"])
++    t=2*D+2
++    return events, (events*(10*(t+8)**2), events*(2*t+4))
+--- /dev/null
++++ b/contrib/gcd629/audit629.py
+@@ -0,0 +1,122 @@
++"""Check every observed committed event against exact forecast, keeping only public aggregates."""
++import argparse
++import fcntl
++import hashlib
++import json
++from pathlib import Path
++import resource
++import signal
++import subprocess
++import time
++
++from cost629 import bound, calculate, paid
++from program629 import panel, raw, startup
++
++
++def verify(exe, lock, doc, plan, name, target):
++    b=raw(doc)
++    exe_digest=hashlib.sha256(exe.read_bytes()).hexdigest()
++    def guard():
++        resource.setrlimit(resource.RLIMIT_AS,(4<<30,4<<30))
++    def alarm(signum,frame):
++        raise TimeoutError("shared lock wait")
++    with lock.open("rb") as f:
++        signal.signal(signal.SIGALRM,alarm)
++        signal.alarm(180)
++        try:
++            fcntl.flock(f,fcntl.LOCK_EX)
++        finally:
++            signal.alarm(0)
++        t=time.monotonic_ns()
++        p=subprocess.run([str(exe),doc["batch"]+"/"+doc["start"],"ordinary","program-stdin",str(len(b))],
++            input=b,capture_output=True,timeout=30,preexec_fn=guard)
++        ns=time.monotonic_ns()-t
++    if p.returncode:
++        raise ValueError((name,p.returncode,p.stderr.decode(errors="replace")[:240]))
++    assert not p.stderr and p.stdout.endswith(b"\n") and len(p.stdout)<8<<20
++    committed=[]
++    result=None
++    stop=None
++    stopped=False
++    for rawline in p.stdout.splitlines():
++        j=json.loads(rawline)
++        if j["kind"]=="private-event":
++            ts=j["terminal"]
++            if "commit" in ts:
++                assert not stopped
++                committed.append((j["site"],tuple(j["event_debit"])))
++                assert tuple(j["committed_pair"]) == tuple(map(sum,zip(*(c for _,c in committed))))
++            elif "stop" in ts:
++                stopped=True
++                stop=j["site"], j["deficits"], j["requested"]
++        elif j["kind"]=="public-projection":
++            assert result is None
++            result=j["projection"]
++    w,c=doc["grant"]["W"],doc["grant"]["C"]
++    expected=[]
++    for site,op,(W,C) in plan:
++        if W>w or C>c:
++            if stop is None or stop[0]!=site:
++                raise ValueError(("wrong predicted stop",name,site,stop))
++            if target=="construction":
++                assert stop[1]==[0,C-c] and stop[2]==[W,C]
++            elif target=="work":
++                assert stop[1][0]==W-w
++            else:
++                raise ValueError("unplanned stop")
++            break
++        w,c=w-W,c-C
++        expected.append((site,(W,C)))
++    assert committed==expected, (name, committed, expected)
++    if target is None:
++        assert len(committed)==len(plan) and stop is None and "result" in result
++    else:
++        assert len(committed)<len(plan) and stopped and "stop" in result
++    return dict(name=name, input_sha256=hashlib.sha256(b).hexdigest(), evaluator_sha256=exe_digest,
++                record_sha256=hashlib.sha256(p.stdout).hexdigest(), bytes=len(p.stdout),
++                events=len(committed), elapsed_ns=ns, grant=doc["grant"], spent=[doc["grant"]["W"]-w,doc["grant"]["C"]-c],
++                result=result.get("result"), stop="insufficient allowance" if stop is not None else None)
++
++
++def main():
++    pa=argparse.ArgumentParser(description=__doc__)
++    pa.add_argument("mode",choices=["freeze","run"])
++    pa.add_argument("root",type=Path)
++    pa.add_argument("--exe", type=Path)
++    pa.add_argument("--lock", type=Path)
++    arg=pa.parse_args()
++    rows=[]
++    for kind,name,values,truth in panel():
++        full=startup(kind,values,100000,10000,name)
++        value,plan=calculate(full)
++        assert value==truth
++        w,c=paid(plan)
++        static=bound(full,max(max(1,x.bit_length()) for x in values)) if kind!="euclid" else None
++        if static:
++            assert len(plan)<=static[0] and all(x<=y for x,y in zip((w,c),static[1]))
++        rows.append((kind,name,values,value,w,c,static,plan,None))
++        if name in ("wide","lowest","valid-inverse"):
++            rows.append((kind,name+"-work-short",values,value,w-1,c,static,plan,"work"))
++            rows.append((kind,name+"-construction-short",values,value,w,c-1,static,plan,"construction"))
++    forecasts=[]
++    for kind,name,values,value,w,c,static,plan,target in rows:
++        doc=startup(kind,values,w,c,name)
++        projected=value if target is None else None
++        forecasts.append(dict(kind=kind,name=name,values=values,grant=[w,c],model_total=paid(plan),
++                              static_bound=static,model_events=len(plan),response=projected,short=target))
++    f=arg.root/"EXACT-FORECAST.json"
++    if arg.mode=="freeze":
++        assert not f.exists()
++        f.write_bytes(json.dumps(forecasts,indent=2).encode()+b"\n")
++        return
++    assert json.loads(f.read_bytes())==json.loads(raw(forecasts))
++    for kind,name,values,value,w,c,static,plan,target in rows:
++        doc=startup(kind,values,w,c,name)
++        row=verify(arg.exe,arg.lock,doc,plan,name,target)
++        assert row["result"] == (value if target is None else None), row
++        row["model_exact"]=paid(plan)
++        print(json.dumps(row,separators=(",",":")),flush=True)
++
++
++if __name__=="__main__":
++    main()
+--- /dev/null
++++ b/contrib/gcd629/Gcd629.lean
+@@ -0,0 +1,165 @@
++import Init
++
++namespace Gcd629
++
++def balance (a b g s u v : Nat) : Prop :=
++  (s = 0 ∧ a*u = b*v + g) ∨ (s = 1 ∧ b*v = a*u + g)
++
++instance (a b g s u v : Nat) : Decidable (balance a b g s u v) := by
++  unfold balance
++  infer_instance
++
++def cert (a b g s u v : Nat) : Bool :=
++  if g = 0 then decide (a = 0 ∧ b = 0)
++  else decide (a % g = 0 ∧ b % g = 0 ∧ balance a b g s u v)
++
++theorem exact (a b g s u v : Nat) :
++    cert a b g s u v = true ↔
++      (g = 0 ∧ a = 0 ∧ b = 0) ∨
++      (g ≠ 0 ∧ g ∣ a ∧ g ∣ b ∧ balance a b g s u v) := by
++  by_cases h : g = 0 <;> simp [cert,h,Nat.dvd_iff_mod_eq_zero]
++ 
++theorem witness (a b : Nat) : ∃ s u v, balance a b (a.gcd b) s u v := by
++  induction a, b using Nat.gcd.induction with
++  | H0 b =>
++    exact ⟨1,0,1,Or.inr ⟨rfl, by simp⟩⟩
++  | H1 a b _ ih =>
++    obtain ⟨s,u,v,hh⟩ := ih
++    rw [Nat.gcd_rec]
++    have d := congrArg (fun t : Nat => t*u) (Nat.mod_add_div b a)
++    simp only [Nat.add_mul, Nat.mul_assoc] at d
++    rcases hh with h | h
++    · refine ⟨1,v + (b/a)*u,u,Or.inr ⟨rfl,?_⟩⟩
++      rw [Nat.mul_add]
++      have h' := h.2
++      omega
++    · refine ⟨0,v + (b/a)*u,u,Or.inl ⟨rfl,?_⟩⟩
++      rw [Nat.mul_add]
++      have h' := h.2
++      omega
++ 
++theorem sound (h : cert a b g s u v = true) : g = a.gcd b := by
++  rcases (exact a b g s u v).mp h with ⟨rfl,rfl,rfl⟩ | ⟨_,ha,hb,bal⟩
++  · rfl
++  apply Nat.dvd_antisymm (Nat.dvd_gcd ha hb)
++  have l := Nat.dvd_mul_right_of_dvd (Nat.gcd_dvd_left a b) u
++  have r := Nat.dvd_mul_right_of_dvd (Nat.gcd_dvd_right a b) v
++  rcases bal with ⟨_,e⟩ | ⟨_,e⟩
++  · exact (Nat.dvd_add_iff_right r).mpr (e ▸ l)
++  · exact (Nat.dvd_add_iff_right l).mpr (e ▸ r)
++ 
++theorem complete (a b : Nat) : ∃ s u v, cert a b (a.gcd b) s u v = true := by
++  by_cases z : a.gcd b = 0
++  · obtain ⟨rfl,rfl⟩ := Nat.gcd_eq_zero_iff.mp z
++    exact ⟨0,0,0,rfl⟩
++  obtain ⟨s,u,v,h⟩ := witness a b
++  exact ⟨s,u,v,(exact a b _ s u v).mpr
++    (Or.inr ⟨z,Nat.gcd_dvd_left a b,Nat.gcd_dvd_right a b,h⟩)⟩
++ 
++theorem returns_no_iff (a b g s u v : Nat) :
++    cert a b g s u v = false ↔ ¬ ((g = 0 ∧ a = 0 ∧ b = 0) ∨
++       (g ≠ 0 ∧ g ∣ a ∧ g ∣ b ∧ balance a b g s u v)) := by
++  rw [← exact]
++  cases cert a b g s u v <;> simp
++ 
++def fraction (a b s u v : Nat) : Bool :=
++  decide (0 < b) && cert a b 1 s u v
++ 
++theorem fraction_exact (a b s u v : Nat) :
++    fraction a b s u v = true ↔ 0 < b ∧ balance a b 1 s u v := by
++  rw [fraction, Bool.and_eq_true, exact]
++  simp
++ 
++theorem fraction_sound (h : fraction a b s u v = true) :
++    0 < b ∧ a.gcd b = 1 := by
++  rw [fraction, Bool.and_eq_true] at h
++  exact ⟨of_decide_eq_true h.1, (sound h.2).symm⟩
++ 
++theorem fraction_complete (hb : 0 < b) (hg : a.gcd b = 1) :
++    ∃ s u v, fraction a b s u v = true := by
++  obtain ⟨s,u,v,h⟩ := witness a b
++  exact ⟨s,u,v,(fraction_exact ..).mpr ⟨hb,hg ▸ h⟩⟩
++ 
++def inverse (a m x q : Nat) : Bool :=
++  decide (1 < m ∧ x < m) && cert a m 1 0 x q
++ 
++theorem inverse_exact (a m x q : Nat) : inverse a m x q = true ↔
++    1 < m ∧ x < m ∧ a*x = m*q + 1 := by
++  rw [inverse, Bool.and_eq_true, exact]
++  simp [balance, and_assoc]
++ 
++theorem inverse_sound (h : inverse a m x q = true) :
++    1 < m ∧ x < m ∧ (a*x) % m = 1 ∧ a.gcd m = 1 := by
++  have ⟨hm,hx,e⟩ := (inverse_exact ..).mp h
++  rw [inverse, Bool.and_eq_true] at h
++  refine ⟨hm,hx,?_,(sound h.2).symm⟩
++  rw [e,Nat.add_mod]
++  simp [Nat.mod_eq_of_lt hm]
++ 
++theorem inverse_complete (hm : 1 < m) (hx : x < m) (hr : (a*x)%m = 1) :
++    inverse a m x ((a*x)/m) = true := by
++  have e := Nat.mod_add_div (a*x) m
++  rw [hr, Nat.add_comm] at e
++  exact (inverse_exact ..).mpr ⟨hm,hx,e.symm⟩
++ 
++-- Short signed-algebra assumptions requested by the card, not a Loom tariff.
++theorem move_left (x y g : Int) : x-y = g ↔ x = y+g := by omega
++theorem move_right (x y g : Int) : -x+y = g ↔ y = x+g := by omega
++theorem integer_cancel (a b q u v : Int) :
++    (b-a*q)*u + a*v = b*u + a*(v-q*u) := by
++  rw [Int.sub_mul,Int.mul_sub,Int.mul_assoc]
++  omega
++ 
++-- The two-counter allowance proof for any finite successful path.
++abbrev Bill := Nat × Nat
++
++def invoice : List Bill → Bill
++  | [] => (0,0)
++  | (w,c)::xs => (w+(invoice xs).1,c+(invoice xs).2)
++
++def affordable : List Bill → Nat → Nat → Prop
++  | [], _, _ => True
++  | (w,c)::xs, W, C => w ≤ W ∧ c ≤ C ∧ affordable xs (W-w) (C-c)
++
++theorem allowance_exact (xs : List Bill) (W C : Nat) :
++    affordable xs W C ↔ (invoice xs).1 ≤ W ∧ (invoice xs).2 ≤ C := by
++  induction xs generalizing W C with
++  | nil => simp [affordable,invoice]
++  | cons h t ih =>
++    obtain ⟨w,c⟩ := h
++    simp only [affordable,invoice,ih]
++    omega
++
++-- PROPOSED counterfactual predicate with signed coefficients.
++def signedCert (a b g : Nat) (u v : Int) : Bool :=
++  if g = 0 then decide (a = 0 ∧ b = 0)
++  else decide (a % g = 0 ∧ b % g = 0 ∧ (a:Int)*u + (b:Int)*v = (g:Int))
++
++theorem signed_sound (h : signedCert a b g u v = true) : g = a.gcd b := by
++  by_cases z : g = 0
++  · have hz : a = 0 ∧ b = 0 := by simpa [signedCert,z] using h
++    simp [z,hz.1,hz.2]
++  have k : a % g = 0 ∧ b % g = 0 ∧ (a:Int)*u + (b:Int)*v = (g:Int) := by
++    simpa [signedCert,z] using h
++  apply Nat.dvd_antisymm (Nat.dvd_gcd (Nat.dvd_of_mod_eq_zero k.1) (Nat.dvd_of_mod_eq_zero k.2.1))
++  apply Int.ofNat_dvd.mp
++  rw [←k.2.2]
++  exact Int.dvd_add
++    (Int.dvd_trans (Int.gcd_dvd_left (a:Int) (b:Int)) (Int.dvd_mul_right _ _))
++    (Int.dvd_trans (Int.gcd_dvd_right (a:Int) (b:Int)) (Int.dvd_mul_right _ _))
++
++#print axioms exact
++#print axioms sound
++#print axioms complete
++#print axioms returns_no_iff
++#print axioms fraction_sound
++#print axioms fraction_complete
++#print axioms inverse_sound
++#print axioms inverse_complete
++#print axioms move_left
++#print axioms move_right
++#print axioms integer_cancel
++#print axioms allowance_exact
++#print axioms signed_sound
++
++end Gcd629
+--- /dev/null
++++ b/contrib/gcd629/EXACT-FORECAST.json
+@@ -0,0 +1,902 @@
++[
++  {
++    "kind": "gcd",
++    "name": "wide",
++    "values": [
++      9223372036854775810,
++      9223372036854775809,
++      1,
++      0,
++      9223372036854775810,
++      9223372036854775811
++    ],
++    "grant": [
++      11928,
++      527
++    ],
++    "model_total": [
++      11928,
++      527
++    ],
++    "static_bound": [
++      55,
++      [
++        10474200,
++        14520
++      ]
++    ],
++    "model_events": 52,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "wide-work-short",
++    "values": [
++      9223372036854775810,
++      9223372036854775809,
++      1,
++      0,
++      9223372036854775810,
++      9223372036854775811
++    ],
++    "grant": [
++      11927,
++      527
++    ],
++    "model_total": [
++      11928,
++      527
++    ],
++    "static_bound": [
++      55,
++      [
++        10474200,
++        14520
++      ]
++    ],
++    "model_events": 52,
++    "response": null,
++    "short": "work"
++  },
++  {
++    "kind": "gcd",
++    "name": "wide-construction-short",
++    "values": [
++      9223372036854775810,
++      9223372036854775809,
++      1,
++      0,
++      9223372036854775810,
++      9223372036854775811
++    ],
++    "grant": [
++      11928,
++      526
++    ],
++    "model_total": [
++      11928,
++      527
++    ],
++    "static_bound": [
++      55,
++      [
++        10474200,
++        14520
++      ]
++    ],
++    "model_events": 52,
++    "response": null,
++    "short": "construction"
++  },
++  {
++    "kind": "euclid",
++    "name": "wide-euclid",
++    "values": [
++      9223372036854775810,
++      9223372036854775809,
++      1
++    ],
++    "grant": [
++      1341,
++      81
++    ],
++    "model_total": [
++      1341,
++      81
++    ],
++    "static_bound": null,
++    "model_events": 40,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "pairs",
++    "name": "wide-pairs",
++    "values": [
++      9223372036854775810,
++      9223372036854775809,
++      1,
++      9223372036854775810,
++      0,
++      0,
++      9223372036854775811
++    ],
++    "grant": [
++      13913,
++      781
++    ],
++    "model_total": [
++      13913,
++      781
++    ],
++    "static_bound": [
++      58,
++      [
++        11045520,
++        15312
++      ]
++    ],
++    "model_events": 58,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "gcd-24-9",
++    "values": [
++      24,
++      9,
++      3,
++      1,
++      1,
++      3
++    ],
++    "grant": [
++      605,
++      41
++    ],
++    "model_total": [
++      605,
++      41
++    ],
++    "static_bound": [
++      55,
++      [
++        220000,
++        1540
++      ]
++    ],
++    "model_events": 55,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "wrong-value",
++    "values": [
++      24,
++      9,
++      1,
++      1,
++      1,
++      3
++    ],
++    "grant": [
++      590,
++      44
++    ],
++    "model_total": [
++      590,
++      44
++    ],
++    "static_bound": [
++      55,
++      [
++        220000,
++        1540
++      ]
++    ],
++    "model_events": 55,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "not-divisor",
++    "values": [
++      24,
++      9,
++      15,
++      0,
++      1,
++      1
++    ],
++    "grant": [
++      193,
++      12
++    ],
++    "model_total": [
++      193,
++      12
++    ],
++    "static_bound": [
++      55,
++      [
++        220000,
++        1540
++      ]
++    ],
++    "model_events": 31,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "wrong-coefficient",
++    "values": [
++      24,
++      9,
++      3,
++      1,
++      1,
++      2
++    ],
++    "grant": [
++      605,
++      41
++    ],
++    "model_total": [
++      605,
++      41
++    ],
++    "static_bound": [
++      55,
++      [
++        220000,
++        1540
++      ]
++    ],
++    "model_events": 55,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "invalid-sign",
++    "values": [
++      24,
++      9,
++      3,
++      2,
++      1,
++      3
++    ],
++    "grant": [
++      511,
++      34
++    ],
++    "model_total": [
++      511,
++      34
++    ],
++    "static_bound": [
++      55,
++      [
++        220000,
++        1540
++      ]
++    ],
++    "model_events": 50,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "second-not-divisor",
++    "values": [
++      24,
++      9,
++      6,
++      0,
++      1,
++      2
++    ],
++    "grant": [
++      307,
++      19
++    ],
++    "model_total": [
++      307,
++      19
++    ],
++    "static_bound": [
++      55,
++      [
++        220000,
++        1540
++      ]
++    ],
++    "model_events": 38,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "zero-first",
++    "values": [
++      0,
++      9,
++      9,
++      1,
++      0,
++      1
++    ],
++    "grant": [
++      499,
++      31
++    ],
++    "model_total": [
++      499,
++      31
++    ],
++    "static_bound": [
++      55,
++      [
++        178200,
++        1320
++      ]
++    ],
++    "model_events": 55,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "zero-second",
++    "values": [
++      24,
++      0,
++      24,
++      0,
++      1,
++      0
++    ],
++    "grant": [
++      521,
++      31
++    ],
++    "model_total": [
++      521,
++      31
++    ],
++    "static_bound": [
++      55,
++      [
++        220000,
++        1540
++      ]
++    ],
++    "model_events": 52,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "zero-both",
++    "values": [
++      0,
++      0,
++      0,
++      99,
++      8,
++      9
++    ],
++    "grant": [
++      117,
++      6
++    ],
++    "model_total": [
++      117,
++      6
++    ],
++    "static_bound": [
++      55,
++      [
++        316800,
++        1980
++      ]
++    ],
++    "model_events": 30,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "wrong-zero",
++    "values": [
++      24,
++      0,
++      0,
++      0,
++      1,
++      0
++    ],
++    "grant": [
++      97,
++      4
++    ],
++    "model_total": [
++      97,
++      4
++    ],
++    "static_bound": [
++      55,
++      [
++        220000,
++        1540
++      ]
++    ],
++    "model_events": 27,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "wrong-zero-right",
++    "values": [
++      0,
++      9,
++      0,
++      1,
++      0,
++      1
++    ],
++    "grant": [
++      118,
++      6
++    ],
++    "model_total": [
++      118,
++      6
++    ],
++    "static_bound": [
++      55,
++      [
++        178200,
++        1320
++      ]
++    ],
++    "model_events": 30,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "gcd",
++    "name": "positive-both-zero",
++    "values": [
++      0,
++      0,
++      1,
++      0,
++      0,
++      0
++    ],
++    "grant": [
++      400,
++      23
++    ],
++    "model_total": [
++      400,
++      23
++    ],
++    "static_bound": [
++      55,
++      [
++        79200,
++        660
++      ]
++    ],
++    "model_events": 52,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "fraction",
++    "name": "lowest",
++    "values": [
++      14,
++      25,
++      0,
++      9,
++      5
++    ],
++    "grant": [
++      654,
++      50
++    ],
++    "model_total": [
++      654,
++      50
++    ],
++    "static_bound": [
++      62,
++      [
++        248000,
++        1736
++      ]
++    ],
++    "model_events": 59,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "fraction",
++    "name": "lowest-work-short",
++    "values": [
++      14,
++      25,
++      0,
++      9,
++      5
++    ],
++    "grant": [
++      653,
++      50
++    ],
++    "model_total": [
++      654,
++      50
++    ],
++    "static_bound": [
++      62,
++      [
++        248000,
++        1736
++      ]
++    ],
++    "model_events": 59,
++    "response": null,
++    "short": "work"
++  },
++  {
++    "kind": "fraction",
++    "name": "lowest-construction-short",
++    "values": [
++      14,
++      25,
++      0,
++      9,
++      5
++    ],
++    "grant": [
++      654,
++      49
++    ],
++    "model_total": [
++      654,
++      50
++    ],
++    "static_bound": [
++      62,
++      [
++        248000,
++        1736
++      ]
++    ],
++    "model_events": 59,
++    "response": null,
++    "short": "construction"
++  },
++  {
++    "kind": "fraction",
++    "name": "reducible",
++    "values": [
++      6,
++      9,
++      0,
++      2,
++      1
++    ],
++    "grant": [
++      528,
++      39
++    ],
++    "model_total": [
++      528,
++      39
++    ],
++    "static_bound": [
++      62,
++      [
++        200880,
++        1488
++      ]
++    ],
++    "model_events": 59,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "fraction",
++    "name": "invalid-denominator",
++    "values": [
++      1,
++      0,
++      0,
++      1,
++      0
++    ],
++    "grant": [
++      58,
++      2
++    ],
++    "model_total": [
++      58,
++      2
++    ],
++    "static_bound": [
++      62,
++      [
++        89280,
++        744
++      ]
++    ],
++    "model_events": 21,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "fraction",
++    "name": "zero-lowest",
++    "values": [
++      0,
++      1,
++      1,
++      0,
++      1
++    ],
++    "grant": [
++      452,
++      27
++    ],
++    "model_total": [
++      452,
++      27
++    ],
++    "static_bound": [
++      62,
++      [
++        89280,
++        744
++      ]
++    ],
++    "model_events": 62,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "inverse",
++    "name": "valid-inverse",
++    "values": [
++      35,
++      12,
++      11,
++      32
++    ],
++    "grant": [
++      744,
++      59
++    ],
++    "model_total": [
++      744,
++      59
++    ],
++    "static_bound": [
++      62,
++      [
++        300080,
++        1984
++      ]
++    ],
++    "model_events": 59,
++    "response": 1,
++    "short": null
++  },
++  {
++    "kind": "inverse",
++    "name": "valid-inverse-work-short",
++    "values": [
++      35,
++      12,
++      11,
++      32
++    ],
++    "grant": [
++      743,
++      59
++    ],
++    "model_total": [
++      744,
++      59
++    ],
++    "static_bound": [
++      62,
++      [
++        300080,
++        1984
++      ]
++    ],
++    "model_events": 59,
++    "response": null,
++    "short": "work"
++  },
++  {
++    "kind": "inverse",
++    "name": "valid-inverse-construction-short",
++    "values": [
++      35,
++      12,
++      11,
++      32
++    ],
++    "grant": [
++      744,
++      58
++    ],
++    "model_total": [
++      744,
++      59
++    ],
++    "static_bound": [
++      62,
++      [
++        300080,
++        1984
++      ]
++    ],
++    "model_events": 59,
++    "response": null,
++    "short": "construction"
++  },
++  {
++    "kind": "inverse",
++    "name": "bad-quotient",
++    "values": [
++      35,
++      12,
++      11,
++      31
++    ],
++    "grant": [
++      735,
++      59
++    ],
++    "model_total": [
++      735,
++      59
++    ],
++    "static_bound": [
++      62,
++      [
++        300080,
++        1984
++      ]
++    ],
++    "model_events": 59,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "inverse",
++    "name": "other-representative",
++    "values": [
++      35,
++      12,
++      23,
++      67
++    ],
++    "grant": [
++      87,
++      4
++    ],
++    "model_total": [
++      87,
++      4
++    ],
++    "static_bound": [
++      62,
++      [
++        357120,
++        2232
++      ]
++    ],
++    "model_events": 21,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "inverse",
++    "name": "modulus-one",
++    "values": [
++      35,
++      1,
++      0,
++      0
++    ],
++    "grant": [
++      51,
++      2
++    ],
++    "model_total": [
++      51,
++      2
++    ],
++    "static_bound": [
++      62,
++      [
++        300080,
++        1984
++      ]
++    ],
++    "model_events": 18,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "inverse",
++    "name": "modulus-zero",
++    "values": [
++      35,
++      0,
++      0,
++      0
++    ],
++    "grant": [
++      51,
++      2
++    ],
++    "model_total": [
++      51,
++      2
++    ],
++    "static_bound": [
++      62,
++      [
++        300080,
++        1984
++      ]
++    ],
++    "model_events": 18,
++    "response": 0,
++    "short": null
++  },
++  {
++    "kind": "inverse",
++    "name": "not-coprime",
++    "values": [
++      6,
++      9,
++      7,
++      4
++    ],
++    "grant": [
++      616,
++      47
++    ],
++    "model_total": [
++      616,
++      47
++    ],
++    "static_bound": [
++      62,
++      [
++        200880,
++        1488
++      ]
++    ],
++    "model_events": 59,
++    "response": 0,
++    "short": null
++  }
++]
