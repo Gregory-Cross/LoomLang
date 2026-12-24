@@ -1,0 +1,2 @@
+# Proposed next screen (not reader-tested)
+Program = ⟨tags, defs, entryIndex⟩, Def = ⟨name, arity, .plain body⟩, Site = ⟨definitionName, occurrenceName⟩. Use .loc site index, .lit site value, .prim site op left right, .call site definitionIndex args. Comparison arm prepends payload: old slots0,1 now1,2; default outside arm no new slot. value_plain takes exact definition lookup and body identity, usually rfl. For natural subtraction, (primEvent .sub (.nat n) (.nat 1)).2 = .nat (n-1) by rfl or sub_nat. No new cost claim. See learner/REPORT.md.

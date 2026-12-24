@@ -1,0 +1,34 @@
+delivery/faults/Kit-M1.lean:20:2: error: unsolved goals
+case pos
+a : Nat
+yes no : Option Value
+h : a < 1
+⊢ a = 0 → no = yes
+delivery/faults/Kit-M1.lean:21:2: error: unsolved goals
+case pos
+a : Nat
+yes no : Option Value
+h : ¬a < 1
+he : a = 1
+⊢ yes = no
+
+case neg
+a : Nat
+yes no : Option Value
+h : ¬a < 1
+he : ¬a = 1
+⊢ a = 0 → no = yes
+delivery/faults/Kit-M1.lean:20:44: warning: This simp argument is unused:
+  Nat.ne_of_lt h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, onOrder, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Kit608.guard_nat' depends on axioms: [propext, sorryAx]
+'LoomE4.Kit608.decreasing' does not depend on any axioms
+'LoomE4.Kit608.with_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m1.227s
+user	0m0.934s
+sys	0m0.300s

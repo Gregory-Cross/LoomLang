@@ -1,0 +1,3 @@
+SEALED — source-author proofs, not installation. Refactor clients conserve 57 exact theorem headers; new GCD logical E4 theorem and independent doubling proof pass. Four wrong statements refused; no claim of half length, price completeness or native equivalence.
+Lessons: common comparison and result rewrites can share proof steps; graph-to-semantics and math invariants dominate. Keep them visible. A theorem alias can be longer than rfl.
+New ideas: checked generated syntax skeleton, strict-rank transition contract, one-screen constructor/environment rules; compare client reduction with kit overhead.

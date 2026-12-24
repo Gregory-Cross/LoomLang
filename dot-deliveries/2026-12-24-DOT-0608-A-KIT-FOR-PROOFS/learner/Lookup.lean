@@ -1,0 +1,10 @@
+import Kit608
+open LoomE4
+#print Program
+#print Expr
+#print Site
+#print Prim
+#check value_plain
+#check value_iff_run
+#check returns_of_value
+#check value_of_run

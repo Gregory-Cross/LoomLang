@@ -1,0 +1,25 @@
+delivery/Gcd608.lean:25:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  cmp (Value.nat ?m.14) (Value.nat ?m.15) ?m.16 ?m.17 ?m.18
+in the target expression
+  ev program.value [Value.nat a, Value.nat b]
+      (Expr.caseOf (s "case")
+        (Expr.prim (s "compare") PrimOp.compare (Expr.loc (s "a-test") 0) (Expr.lit (s "zero") (Value.nat 0))) order
+        [(0, Expr.lit (s "impossible") (Value.nat 0)), (1, Expr.loc (s "answer") 2), (2, recur)] none) =
+    some (Value.nat (a.gcd b))
+
+a b : Nat
+⊢ ev program.value [Value.nat a, Value.nat b]
+      (Expr.caseOf (s "case")
+        (Expr.prim (s "compare") PrimOp.compare (Expr.loc (s "a-test") 0) (Expr.lit (s "zero") (Value.nat 0))) order
+        [(0, Expr.lit (s "impossible") (Value.nat 0)), (1, Expr.loc (s "answer") 2), (2, recur)] none) =
+    some (Value.nat (a.gcd b))
+delivery/Gcd608.lean:35:0: warning: unused termination hints, function is not recursive
+'LoomE4.Gcd608.loop_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Gcd608.gcd_run' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Gcd608.gcd_returns' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Gcd608.admitted' depends on axioms: [propext]
+'LoomE4.Gcd608.screened' depends on axioms: [propext]
+
+real	0m1.517s
+user	0m1.180s
+sys	0m0.365s

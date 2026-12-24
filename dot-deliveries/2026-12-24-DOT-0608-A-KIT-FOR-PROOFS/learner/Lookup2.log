@@ -1,0 +1,32 @@
+structure LoomE4.Def : Type
+number of parameters: 0
+fields:
+  LoomE4.Def.name : String
+  LoomE4.Def.arity : Nat
+  LoomE4.Def.body : Body
+constructor:
+  LoomE4.Def.mk (name : String) (arity : Nat) (body : Body) : Def
+inductive LoomE4.Body : Type
+number of parameters: 0
+constructors:
+LoomE4.Body.plain : Expr → Body
+LoomE4.Body.ruled : List Rule → Body
+inductive LoomE4.PrimOp : Type
+number of parameters: 0
+constructors:
+LoomE4.PrimOp.add : PrimOp
+LoomE4.PrimOp.sub : PrimOp
+LoomE4.PrimOp.compare : PrimOp
+LoomE4.PrimOp.band : PrimOp
+LoomE4.PrimOp.bor : PrimOp
+LoomE4.PrimOp.bxor : PrimOp
+LoomE4.PrimOp.shl : PrimOp
+LoomE4.PrimOp.shr : PrimOp
+LoomE4.PrimOp.mul : PrimOp
+LoomE4.PrimOp.divmod : PrimOp
+LoomE4.Returns (P : Program) (x v : Value) (p : Pair) : Prop
+LoomE4.primEvent : PrimOp → Value → Value → Quote × Value
+
+real	0m0.948s
+user	0m0.678s
+sys	0m0.266s

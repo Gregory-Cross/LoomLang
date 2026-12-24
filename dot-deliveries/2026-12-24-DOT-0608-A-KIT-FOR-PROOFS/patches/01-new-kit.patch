@@ -1,0 +1,188 @@
+--- /dev/null
++++ b/reference/lean/E4-shelf/Kit608.lean
+@@ -0,0 +1,44 @@
++import Read596
++namespace LoomE4.Kit608
++-- Use these only on obtained natural operands.
++theorem shl_nat (a b:Nat):(primEvent .shl (.nat a) (.nat b)).2=.nat (a<<<b):=rfl
++theorem shr_nat (a b:Nat):(primEvent .shr (.nat a) (.nat b)).2=.nat (a>>>b):=rfl
++theorem bor_nat (a b:Nat):(primEvent .bor (.nat a) (.nat b)).2=.nat (a|||b):=rfl
++theorem band_nat (a b:Nat):(primEvent .band (.nat a) (.nat b)).2=.nat (a&&&b):=rfl
++theorem bxor_nat (a b:Nat):(primEvent .bxor (.nat a) (.nat b)).2=.nat (a^^^b):=rfl
++theorem mul_nat (a b:Nat):(primEvent .mul (.nat a) (.nat b)).2=.nat (a*b):=rfl
++theorem one_shl (n:Nat):1<<<n=2^n:=by rw [Nat.shiftLeft_eq];simp
++theorem divmod_nat (k p:Nat):(primEvent .divmod (.nat k) (.nat p)).2=.tuple [.nat (k/p),.nat (k%p)]:=rfl
++theorem rem_get (k p:Nat):(getEvent (.tuple [.nat (k/p),.nat (k%p)]) (.nat 1)).2=.nat (k%p):=rfl
++
++def onOrder (w:Value) (a:Value→Option Value) (b:Option Value):Option Value := match w with | .case c j p => if c=⟨"order",3⟩ then if 1=j then a p else b else some .none | _=>some .none
++
++-- Use for equality of a natural bit with 1; yes branch carries empty payload.
++theorem guard_nat (a:Nat) (yes no:Option Value):
++  onOrder (primEvent .compare (.nat a) (.nat 1)).2 (fun _=>yes) no = if a=1 then yes else no := by
++  by_cases h:a<1
++  · simp [primEvent,orderOf,order,onOrder,h,Nat.ne_of_lt h]
++  · by_cases he:a=1 <;> simp [primEvent,orderOf,order,onOrder,h,he]
++
++-- Use when a raw value pair chooses one of three natural comparisons.
++macro "order_cases608" x:ident y:ident extra:ident : tactic => `(tactic|
++  (cases $x:ident <;> cases $y:ident <;> try rfl
++   rename_i a b
++   by_cases h:a<b
++   · simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,$extra:ident,h,Nat.ne_of_lt h]
++   · by_cases he:a=b <;> simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,$extra:ident,h,he]))
++
++-- Use after stating an explicit base and step for a decreasing natural rank.
++theorem decreasing {S:Type} (rank:S→Nat) (Inv:S→Prop)
++    (step:∀ s,(∀ t,rank t<rank s→Inv t)→Inv s) (s:S):Inv s :=
++  (measure rank).wf.induction s fun s ih=>step s ih
++
++-- Use after obtaining a concrete successful value, for actual logical returned Runs.
++theorem with_result {P:Program} {x v:Value} {σ k o}
++    (run:Runs P σ x k o) (ret:o.result=.returned v) :
++    P.value P.entry [x]=some v := value_of_run run ret
++end LoomE4.Kit608
++
++#print axioms LoomE4.Kit608.guard_nat
++#print axioms LoomE4.Kit608.decreasing
++#print axioms LoomE4.Kit608.with_result
+--- /dev/null
++++ b/reference/lean/E4-shelf/PriceKit608.lean
+@@ -0,0 +1,14 @@
++import Kit608
++namespace LoomE4.Kit608
++-- Use to compose separate conservative bounds for sequential charged work.
++theorem add_bound {a b A B:Pair} (ha:a≤A) (hb:b≤B):a+b≤A+B :=
++ ⟨Nat.add_le_add ha.1 hb.1,Nat.add_le_add ha.2 hb.2⟩
++-- Use for a primitive whose two operands are obtained from local binding positions.
++theorem local_prim {P:Program} {env:List Value} {s r t:Site} {i j:Nat} {v w:Value} {op:PrimOp}
++    (hi:env[i]?=some v) (hj:env[j]?=some w) :
++    Computes P env (.prim s op (.loc r i) (.loc t j)) (primEvent op v w).2
++      (localQuote.price + localQuote.price + (primEvent op v w).1.price) :=
++ computes_prim (computes_loc hi) (computes_loc hj)
++#print axioms add_bound
++#print axioms local_prim
++end LoomE4.Kit608
+--- /dev/null
++++ b/reference/lean/E4-shelf/Read596.lean
+@@ -0,0 +1,60 @@
++import Shelf4.Reading
++namespace LoomE4
++def tr (j:Nat):Value := .case ⟨"truth",2⟩ j (.tuple [])
++def ask (i j k:Nat) (x y:Value) : Option Value := cmp x y (some (tr i)) (some (tr j)) (some (tr k))
++theorem ev_two {call:Nat→List Value→Option Value} {env:List Value} {s:Site} {e a b:Expr} :
++ ev call env (.caseOf s e ⟨"truth",2⟩ [(0,a),(1,b)] none) =
++ (ev call env e).bind (fun w=>onCase ⟨"truth",2⟩ w (fun v j=>
++ if 0=j then ev call (v::env) a else if 1=j then ev call (v::env) b else none)) := by rw [ev_on];rfl
++macro "reads" : tactic => `(tactic| simp (config := {maxSteps := 2000000}) (disch := decide) only [ev_loc, ev_lit, ev_let, ev_call, ev_tup, ev_prim, ev_len, ev_get,
++  ev_two, ev_onLoc, ev_onCall, ev_cmp, ev_test, evs, evArms, Option.bind_some, List.getElem?_cons_zero, List.getElem?_cons_succ])
++theorem ev_ask {x y:Value} : cmp x y (some (tr i)) (some (tr j)) (some (tr k))=ask i j k x y := rfl
++theorem eq_ask {m n:Nat}:ask 0 1 0 (.nat m) (.nat n)=some (if m=n then tr 1 else tr 0) := by
++  by_cases h:m<n
++  · simp [ask,cmp_nat,h,Nat.ne_of_lt h]
++  · by_cases he:m=n <;> simp [ask,cmp_nat,h,he]
++theorem get_inside {vs:List Value} {i:Nat} {v:Value} (h:vs[i]?=some v): (getEvent (.tuple vs) (.nat i)).2=v := by simp [get_nat,h]
++theorem list_of {vs:List Value} {f:Nat→Value} {Q:Nat→Nat→Prop}
++ (h:∀ i,i<vs.length→∃ r,vs[i]?=some (f r)∧Q i r) :
++ ∃ rs:List Nat,vs=rs.map f∧∀ i r,rs[i]?=some r→Q i r := by
++ induction vs generalizing Q with
++ | nil=>exact ⟨[],rfl,by simp⟩
++ | cons v vs ih=>
++   obtain ⟨r,hr,hq⟩:=h 0 (by simp)
++   simp at hr
++   subst v
++   obtain ⟨rs,he,hs⟩:=ih (Q:=fun i r=>Q (i+1) r) (fun i hi=>by simpa using h (i+1) (by simp;omega))
++   refine ⟨r::rs,by simp [he],?_⟩
++   intro i x hx
++   cases i with
++   | zero=>simp at hx; simpa [← hx] using hq
++   | succ i=>exact hs i x (by simpa using hx)
++theorem is_if {S:Value→Prop} (hS:¬S .none) {o a b:Option Value} :
++ Is S (o.bind fun w=>onCase ⟨"truth",2⟩ w fun _ j=>if 0=j then a else if 1=j then b else none) ↔
++ ((Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) o ∧ Is S a) ∨ (Is Yes o ∧ Is S b)) := by
++ simp only [is_bind,is_onCase hS,Yes]
++ constructor
++ · rintro ⟨_,ho,j,v,rfl,h⟩
++   split at h
++   · rename_i hj; subst j; exact Or.inl ⟨⟨_,ho,v,rfl⟩,h⟩
++   · split at h
++     · rename_i hj; subst j; exact Or.inr ⟨⟨_,ho,v,rfl⟩,h⟩
++     · exact False.elim (is_none h)
++ · rintro (⟨⟨_,ho,v,rfl⟩,h⟩|⟨⟨_,ho,v,rfl⟩,h⟩)
++   · exact ⟨_,ho,0,v,rfl,h⟩
++   · exact ⟨_,ho,1,v,rfl,h⟩
++theorem eq_yes {x y:Value}:Is Yes (ask 0 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m=n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes]
++theorem le_yes {x y:Value}:Is Yes (ask 1 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m≤n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes,Nat.le_iff_lt_or_eq]
++theorem lt_yes {x y:Value}:Is Yes (ask 1 0 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m<n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes]
++theorem eq_no {x y:Value}:Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) (ask 0 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m≠n := by
++ have hn:¬(∃ p,Value.none=Value.case ⟨"truth",2⟩ 0 p):=by simp [Value.none,option]
++ simp [ask,is_cmp (S:=fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) hn,is_some,tr]
++ constructor <;> rintro ⟨m,n,hx,hy,h⟩ <;> exact ⟨m,n,hx,hy,by omega⟩
++theorem lt_no {x y:Value}:Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) (ask 1 0 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧n≤m := by
++ have hn:¬(∃ p,Value.none=Value.case ⟨"truth",2⟩ 0 p):=by simp [Value.none,option]
++ simp [ask,is_cmp (S:=fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) hn,is_some,tr]
++ constructor <;> rintro ⟨m,n,hx,hy,h⟩ <;> exact ⟨m,n,hx,hy,by omega⟩
++end LoomE4
+--- /dev/null
++++ b/reference/lean/E4-shelf/Gcd608.lean
+@@ -0,0 +1,58 @@
++import Kit608
++namespace LoomE4.Gcd608
++open Kit608
++def s (x: String):Site := ⟨"g",x⟩
++-- g(a,b) compares a with 0, returns b when equal, otherwise g(b mod a,a).
++def recur : Expr :=
++ .call (s "recursive") 1
++   [.get (s "rem") (.prim (s "divide") .divmod (.loc (s "b") 2) (.loc (s "a") 1)) (.lit (s "one") (.nat 1)),
++    .loc (s "a-again") 1]
++def body : Expr :=
++ .caseOf (s "case") (.prim (s "compare") .compare (.loc (s "a-test") 0) (.lit (s "zero") (.nat 0))) order
++   [(0,.lit (s "impossible") (.nat 0)),(1,.loc (s "answer") 2),(2,recur)] none
++def entry : Expr :=
++ .call ⟨"main","call"⟩ 1
++   [.get ⟨"main","first"⟩ (.loc ⟨"main","pair-left"⟩ 0) (.lit ⟨"main","zero"⟩ (.nat 0)),
++    .get ⟨"main","second"⟩ (.loc ⟨"main","pair-right"⟩ 0) (.lit ⟨"main","one"⟩ (.nat 1))]
++def program:Program := ⟨[],[⟨"main",1,.plain entry⟩,⟨"g",2,.plain body⟩],0⟩
++theorem body_eq (a b:Value):program.value 1 [a,b]=ev program.value [a,b] body :=
++ value_plain (d:=⟨"g",2,.plain body⟩) rfl rfl
++theorem entry_eq (v:Value):program.value 0 [v]=ev program.value [v] entry :=
++ value_plain (d:=⟨"main",1,.plain entry⟩) rfl rfl
++theorem loop_value (a b:Nat):program.value 1 [.nat a,.nat b]=some (.nat (Nat.gcd a b)) := by
++ rw [body_eq,body]; unfold order
++ try reads
++ rw [cmp_nat]
++ simp only [Nat.not_lt_zero,if_false]
++ by_cases h:a=0
++ · simp [h]
++ · simp only [h,if_false,recur]
++   reads
++   rw [divmod_nat,rem_get]
++   try simp only [Option.bind_some]
++   rw [Nat.gcd_rec a b]
++   exact loop_value (b%a) a
++termination_by a
++decreasing_by exact Nat.mod_lt _ (Nat.pos_of_ne_zero h)
++
++theorem pair_value (a b:Nat):program.value program.entry [.tuple [.nat a,.nat b]]=some (.nat (Nat.gcd a b)) := by
++ change program.value 0 [.tuple [.nat a,.nat b]]=_
++ rw [entry_eq,entry]
++ try reads
++ change program.value 1 [.nat a,.nat b]=_
++ exact loop_value a b
++theorem gcd_run (a b:Nat) {σ k o v} (h:Runs program σ (.tuple [.nat a,.nat b]) k o)
++    (hr:o.result=.returned v):v=.nat (Nat.gcd a b) := by
++ have hv:=Kit608.with_result h hr
++ rw [pair_value] at hv
++ exact Option.some.inj hv |>.symm
++theorem gcd_returns (a b:Nat):∃ p,Returns program (.tuple [.nat a,.nat b]) (.nat (Nat.gcd a b)) p :=
++ returns_of_value (pair_value a b)
++theorem admitted:program.admitted=true:=by decide +kernel
++theorem screened:program.screened=true:=by decide +kernel
++#print axioms loop_value
++#print axioms gcd_run
++#print axioms gcd_returns
++#print axioms admitted
++#print axioms screened
++end LoomE4.Gcd608

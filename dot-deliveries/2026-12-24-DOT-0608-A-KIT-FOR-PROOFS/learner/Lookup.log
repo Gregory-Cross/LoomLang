@@ -1,0 +1,40 @@
+structure LoomE4.Program : Type
+number of parameters: 0
+fields:
+  LoomE4.Program.declared : List Choice
+  LoomE4.Program.defs : List Def
+  LoomE4.Program.entry : Nat
+constructor:
+  LoomE4.Program.mk (declared : List Choice) (defs : List Def) (entry : Nat) : Program
+inductive LoomE4.Expr : Type
+number of parameters: 0
+constructors:
+LoomE4.Expr.loc : Site → Nat → Expr
+LoomE4.Expr.lit : Site → Value → Expr
+LoomE4.Expr.letIn : Site → Expr → Expr → Expr
+LoomE4.Expr.call : Site → Nat → List Expr → Expr
+LoomE4.Expr.tup : Site → List Expr → Expr
+LoomE4.Expr.cas : Site → Choice → Nat → Expr → Expr
+LoomE4.Expr.caseOf : Site → Expr → Choice → List (Nat × Expr) → Option Expr → Expr
+LoomE4.Expr.prim : Site → PrimOp → Expr → Expr → Expr
+LoomE4.Expr.len : Site → Expr → Expr
+LoomE4.Expr.get : Site → Expr → Expr → Expr
+structure LoomE4.Site : Type
+number of parameters: 0
+fields:
+  LoomE4.Site.definition : String
+  LoomE4.Site.occurrence : String
+constructor:
+  LoomE4.Site.mk (definition occurrence : String) : Site
+learner/Lookup.lean:6:7: error(lean.unknownIdentifier): Unknown constant `Prim`
+LoomE4.value_plain {P : Program} {f : Nat} {vs : List Value} {d : Def} {e : Expr} (hd : P.defs[f]? = some d)
+  (hb : d.body = Body.plain e) : P.value f vs = ev P.value vs e
+LoomE4.value_iff_run {P : Program} {x v : Value} :
+  P.value P.entry [x] = some v ↔ ∃ σ k o, Runs P σ x k o ∧ o.result = End.returned v
+LoomE4.returns_of_value {P : Program} {x v : Value} (h : P.value P.entry [x] = some v) : ∃ p, Returns P x v p
+LoomE4.value_of_run {P : Program} {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} {v : Value} (h : Runs P σ x k o)
+  (hv : o.result = End.returned v) : P.value P.entry [x] = some v
+
+real	0m1.271s
+user	0m0.750s
+sys	0m0.518s
