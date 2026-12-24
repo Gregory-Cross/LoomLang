@@ -1,0 +1,276 @@
+# Prices by hand
+
+Made by `tools/hand.py` from tables E3-b and E4-b. A sum a+b+R+T+γ is written in this order. *Agrees*: the record has the same events, prices, end and answer.
+
+- **equal-value-formed-twice**: 9 events at 1; m mul 2+2+4+32+16 = 56, 4; n mul 2+2+4+32+16 = 56, 4; m2 mul 2+2+4+32+16 = 56, 4; n2 mul 2+2+4+32+16 = 56, 4; c compare.same-width 4+4+3+20+9 = 40, 2; r tuple 4+4+1+4 = 13, 4. Paid 286, 22 of 286, 22. return, ⟨9,9,order.1(⟨⟩)⟩. Agrees
+- **zero-computed-beside-zero-of-pool**: 7 events at 1; s shr 2+2+1+16+3 = 24, 1; s2 xor 2+2+2+16+3 = 25, 1; c compare.same-width 1+1+3+16+3 = 24, 2; r tuple 1+1+1+4 = 7, 4. Paid 87, 8 of 87, 8. return, ⟨0,0,order.1(⟨⟩)⟩. Agrees
+- **number-compared-with-itself**: 3 events at 1; r compare.same-width 3+3+3+20+7 = 36, 2. Paid 39, 2 of 39, 2. return, order.1(⟨⟩). Agrees
+- **formed-compared-with-itself**: 5 events at 1; m or 3+3+3+20+4 = 33, 3; m or 3+3+3+20+4 = 33, 3; r compare.same-width 3+3+3+20+7 = 36, 2. Paid 107, 8 of 107, 8. return, order.1(⟨⟩). Agrees
+- **empty-tuple-used-as-constant**: 6 events at 1; c compare.same-width 3+3+3+20+7 = 36, 2; t tuple 3+2 = 5, 2; w mul.wrong-kind 3+1+1 = 5, 0; r tuple 1+1+1+4 = 7, 4. Paid 59, 8 of 59, 8. return, ⟨order.0(⟨⟩),⟨⟩,option.0(⟨⟩)⟩. Agrees
+- **empty-tuple-in-pool-not-used**: 6 events at 1; c compare.same-width 3+3+3+20+7 = 36, 2; t tuple 3+2 = 5, 2; w mul.wrong-kind 3+1+1 = 5, 0; r tuple 1+3+1+4 = 9, 4. Paid 61, 8 of 61, 8. return, ⟨order.0(⟨⟩),6,option.0(⟨⟩)⟩. Agrees
+- **rules-that-nobody-calls**: 3 events at 1; t tuple 3+2 = 5, 2; r mul.wrong-kind 3+1+1 = 5, 0. Paid 13, 2 of 13, 2. return, option.0(⟨⟩). Agrees
+- **rule-that-never-fits**: 5 events at 1; c case 3+2 = 5, 2; x mul 3+2+5+32+22 = 64, 4. Paid 74, 6 of 74, 6. return, 15. Agrees
+- **row-add-natural-before**: 3 events at 1; r add 3+2+4+16+8 = 33, 3 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-add-natural-commit**: 3 events at 1; r add 3+2+4+16+8 = 33, 3 (paid, then stopped). Paid 36, 3 of 36, 3. paid, then stopped. Agrees
+- **row-add-wrong-kind-paid**: 3 events at 1; r add.wrong-kind 3+1+1 = 5, 0. Paid 8, 0 of 8, 0. return, option.0(⟨⟩). Agrees
+- **row-add-wrong-kind-work**: 3 events at 1; r add.wrong-kind 3+1+1 = 5, 0 (refused for work: 5 of 4). Paid 3, 0 of 7, 0. refused for work: 5 of 4. Agrees
+- **row-add-wrong-kind-before**: 3 events at 1; r add.wrong-kind 3+1+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-add-wrong-kind-hold**: 3 events at 1; r add.wrong-kind 3+1+1 = 5, 0 (stopped at hold). Paid 3, 0 of 8, 0. stopped at hold. Agrees
+- **row-add-wrong-kind-commit**: 3 events at 1; r add.wrong-kind 3+1+1 = 5, 0 (paid, then stopped). Paid 8, 0 of 8, 0. paid, then stopped. Agrees
+- **row-call-ordinary-work**: 2 events at 1; r call.ordinary 1 = 1, 0 (refused for work: 1 of 0). Paid 2, 0 of 2, 0. refused for work: 1 of 0. Agrees
+- **row-call-ordinary-before**: 2 events at 1; r call.ordinary 1 = 1, 0 (stopped before its quote). Paid 2, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-call-ordinary-hold**: 2 events at 1; r call.ordinary 1 = 1, 0 (stopped at hold). Paid 2, 0 of 3, 0. stopped at hold. Agrees
+- **row-call-ordinary-commit**: 2 events at 1; r call.ordinary 1 = 1, 0 (paid, then stopped). Paid 3, 0 of 3, 0. paid, then stopped. Agrees
+- **row-case-form-work**: 2 events at 1; r case 3+2 = 5, 2 (refused for work: 5 of 4). Paid 2, 0 of 6, 2. refused for work: 5 of 4. Agrees
+- **row-case-form-construction**: 2 events at 1; r case 3+2 = 5, 2 (refused for construction: 2 of 1). Paid 2, 0 of 7, 1. refused for construction: 2 of 1. Agrees
+- **row-case-form-before**: 2 events at 1; r case 3+2 = 5, 2 (stopped before its quote). Paid 2, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-case-form-hold**: 2 events at 1; r case 3+2 = 5, 2 (stopped at hold). Paid 2, 0 of 7, 2. stopped at hold. Agrees
+- **row-case-form-commit**: 2 events at 1; r case 3+2 = 5, 2 (paid, then stopped). Paid 7, 2 of 7, 2. paid, then stopped. Agrees
+- **row-compare-different-width-work**: 3 events at 1; r compare.different-width 3+2+3+16+1 = 25, 2 (refused for work: 25 of 24). Paid 3, 0 of 27, 2. refused for work: 25 of 24. Agrees
+- **row-compare-different-width-construction**: 3 events at 1; r compare.different-width 3+2+3+16+1 = 25, 2 (refused for construction: 2 of 1). Paid 3, 0 of 28, 1. refused for construction: 2 of 1. Agrees
+- **row-compare-different-width-before**: 3 events at 1; r compare.different-width 3+2+3+16+1 = 25, 2 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-compare-different-width-hold**: 3 events at 1; r compare.different-width 3+2+3+16+1 = 25, 2 (stopped at hold). Paid 3, 0 of 28, 2. stopped at hold. Agrees
+- **row-compare-different-width-commit**: 3 events at 1; r compare.different-width 3+2+3+16+1 = 25, 2 (paid, then stopped). Paid 28, 2 of 28, 2. paid, then stopped. Agrees
+- **row-compare-same-width-work**: 3 events at 1; r compare.same-width 3+3+3+20+7 = 36, 2 (refused for work: 36 of 35). Paid 3, 0 of 38, 2. refused for work: 36 of 35. Agrees
+- **row-compare-same-width-construction**: 3 events at 1; r compare.same-width 3+3+3+20+7 = 36, 2 (refused for construction: 2 of 1). Paid 3, 0 of 39, 1. refused for construction: 2 of 1. Agrees
+- **row-compare-same-width-before**: 3 events at 1; r compare.same-width 3+3+3+20+7 = 36, 2 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-compare-same-width-hold**: 3 events at 1; r compare.same-width 3+3+3+20+7 = 36, 2 (stopped at hold). Paid 3, 0 of 39, 2. stopped at hold. Agrees
+- **row-compare-same-width-commit**: 3 events at 1; r compare.same-width 3+3+3+20+7 = 36, 2 (paid, then stopped). Paid 39, 2 of 39, 2. paid, then stopped. Agrees
+- **row-compare-wrong-kind-paid**: 3 events at 1; r compare.wrong-kind 3+1+1 = 5, 0. Paid 8, 0 of 8, 0. return, option.0(⟨⟩). Agrees
+- **row-compare-wrong-kind-work**: 3 events at 1; r compare.wrong-kind 3+1+1 = 5, 0 (refused for work: 5 of 4). Paid 3, 0 of 7, 0. refused for work: 5 of 4. Agrees
+- **row-compare-wrong-kind-before**: 3 events at 1; r compare.wrong-kind 3+1+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-compare-wrong-kind-hold**: 3 events at 1; r compare.wrong-kind 3+1+1 = 5, 0 (stopped at hold). Paid 3, 0 of 8, 0. stopped at hold. Agrees
+- **row-compare-wrong-kind-commit**: 3 events at 1; r compare.wrong-kind 3+1+1 = 5, 0 (paid, then stopped). Paid 8, 0 of 8, 0. paid, then stopped. Agrees
+- **row-divmod-funded-before**: 3 events at 1; r divmod.funded 3+2+7+35+53 = 100, 6 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-divmod-wrong-kind-before**: 3 events at 1; r divmod.wrong-kind 3+1+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-divmod-wrong-kind-hold**: 3 events at 1; r divmod.wrong-kind 3+1+1 = 5, 0 (stopped at hold). Paid 3, 0 of 8, 0. stopped at hold. Agrees
+- **row-get-inside-work**: 3 events at 1; r get.inside 2+1 = 3, 0 (refused for work: 3 of 2). Paid 3, 0 of 5, 0. refused for work: 3 of 2. Agrees
+- **row-get-inside-before**: 3 events at 1; r get.inside 2+1 = 3, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-get-inside-hold**: 3 events at 1; r get.inside 2+1 = 3, 0 (stopped at hold). Paid 3, 0 of 6, 0. stopped at hold. Agrees
+- **row-get-inside-commit**: 3 events at 1; r get.inside 2+1 = 3, 0 (paid, then stopped). Paid 6, 0 of 6, 0. paid, then stopped. Agrees
+- **row-get-outside-paid**: 3 events at 1; r get.outside 1+3+1 = 5, 0. Paid 8, 0 of 8, 0. return, option.0(⟨⟩). Agrees
+- **row-get-outside-work**: 3 events at 1; r get.outside 1+3+1 = 5, 0 (refused for work: 5 of 4). Paid 3, 0 of 7, 0. refused for work: 5 of 4. Agrees
+- **row-get-outside-before**: 3 events at 1; r get.outside 1+3+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-get-outside-hold**: 3 events at 1; r get.outside 1+3+1 = 5, 0 (stopped at hold). Paid 3, 0 of 8, 0. stopped at hold. Agrees
+- **row-get-outside-commit**: 3 events at 1; r get.outside 1+3+1 = 5, 0 (paid, then stopped). Paid 8, 0 of 8, 0. paid, then stopped. Agrees
+- **row-get-wrong-kind-paid**: 3 events at 1; r get.wrong-kind 3+2+1 = 6, 0. Paid 9, 0 of 9, 0. return, option.0(⟨⟩). Agrees
+- **row-get-wrong-kind-work**: 3 events at 1; r get.wrong-kind 3+2+1 = 6, 0 (refused for work: 6 of 5). Paid 3, 0 of 8, 0. refused for work: 6 of 5. Agrees
+- **row-get-wrong-kind-before**: 3 events at 1; r get.wrong-kind 3+2+1 = 6, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-get-wrong-kind-hold**: 3 events at 1; r get.wrong-kind 3+2+1 = 6, 0 (stopped at hold). Paid 3, 0 of 9, 0. stopped at hold. Agrees
+- **row-get-wrong-kind-commit**: 3 events at 1; r get.wrong-kind 3+2+1 = 6, 0 (paid, then stopped). Paid 9, 0 of 9, 0. paid, then stopped. Agrees
+- **row-length-tuple-work**: 2 events at 1; r length.tuple 1+2 = 3, 2 (refused for work: 3 of 2). Paid 2, 0 of 4, 2. refused for work: 3 of 2. Agrees
+- **row-length-tuple-construction**: 2 events at 1; r length.tuple 1+2 = 3, 2 (refused for construction: 2 of 1). Paid 2, 0 of 5, 1. refused for construction: 2 of 1. Agrees
+- **row-length-tuple-before**: 2 events at 1; r length.tuple 1+2 = 3, 2 (stopped before its quote). Paid 2, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-length-tuple-hold**: 2 events at 1; r length.tuple 1+2 = 3, 2 (stopped at hold). Paid 2, 0 of 5, 2. stopped at hold. Agrees
+- **row-length-tuple-commit**: 2 events at 1; r length.tuple 1+2 = 3, 2 (paid, then stopped). Paid 5, 2 of 5, 2. paid, then stopped. Agrees
+- **row-length-wrong-kind-work**: 2 events at 1; r length.wrong-kind 3+1 = 4, 0 (refused for work: 4 of 3). Paid 2, 0 of 5, 0. refused for work: 4 of 3. Agrees
+- **row-length-wrong-kind-before**: 2 events at 1; r length.wrong-kind 3+1 = 4, 0 (stopped before its quote). Paid 2, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-length-wrong-kind-hold**: 2 events at 1; r length.wrong-kind 3+1 = 4, 0 (stopped at hold). Paid 2, 0 of 6, 0. stopped at hold. Agrees
+- **row-length-wrong-kind-commit**: 2 events at 1; r length.wrong-kind 3+1 = 4, 0 (paid, then stopped). Paid 6, 0 of 6, 0. paid, then stopped. Agrees
+- **row-literal-read-work**: 1 events at 1; r literal.read 1 = 1, 0 (refused for work: 1 of 0). Paid 1, 0 of 1, 0. refused for work: 1 of 0. Agrees
+- **row-literal-read-before**: 1 events at 1; r literal.read 1 = 1, 0 (stopped before its quote). Paid 1, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-literal-read-hold**: 1 events at 1; r literal.read 1 = 1, 0 (stopped at hold). Paid 1, 0 of 2, 0. stopped at hold. Agrees
+- **row-literal-read-commit**: 1 events at 1; r literal.read 1 = 1, 0 (paid, then stopped). Paid 2, 0 of 2, 0. paid, then stopped. Agrees
+- **row-local-read-hold**: 1 events at 1; r local.read 1 = 1, 0 (stopped at hold). Paid 1, 0 of 2, 0. stopped at hold. Agrees
+- **row-local-read-commit**: 1 events at 1; r local.read 1 = 1, 0 (paid, then stopped). Paid 2, 0 of 2, 0. paid, then stopped. Agrees
+- **row-shl-wrong-kind-before**: 3 events at 1; r shl.wrong-kind 3+1+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-shr-wrong-kind-before**: 3 events at 1; r shr.wrong-kind 3+1+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-shr-wrong-kind-hold**: 3 events at 1; r shr.wrong-kind 3+1+1 = 5, 0 (stopped at hold). Paid 3, 0 of 8, 0. stopped at hold. Agrees
+- **row-sub-natural-before**: 3 events at 1; r sub 3+2+3+16+8 = 32, 2 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-sub-natural-commit**: 3 events at 1; r sub 3+2+3+16+8 = 32, 2 (paid, then stopped). Paid 35, 2 of 35, 2. paid, then stopped. Agrees
+- **row-sub-wrong-kind-work**: 3 events at 1; r sub.wrong-kind 3+1+1 = 5, 0 (refused for work: 5 of 4). Paid 3, 0 of 7, 0. refused for work: 5 of 4. Agrees
+- **row-sub-wrong-kind-before**: 3 events at 1; r sub.wrong-kind 3+1+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-sub-wrong-kind-hold**: 3 events at 1; r sub.wrong-kind 3+1+1 = 5, 0 (stopped at hold). Paid 3, 0 of 8, 0. stopped at hold. Agrees
+- **row-sub-wrong-kind-commit**: 3 events at 1; r sub.wrong-kind 3+1+1 = 5, 0 (paid, then stopped). Paid 8, 0 of 8, 0. paid, then stopped. Agrees
+- **row-top-entry-work**: 0 events at 1; entry top.entry 1 = 1, 0 (refused for work: 1 of 0). Paid 0, 0 of 0, 0. refused for work: 1 of 0. Agrees
+- **row-top-entry-before**: 0 events at 1; entry top.entry 1 = 1, 0 (stopped before its quote). Paid 0, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-top-entry-hold**: 0 events at 1; entry top.entry 1 = 1, 0 (stopped at hold). Paid 0, 0 of 1, 0. stopped at hold. Agrees
+- **row-top-entry-commit**: 0 events at 1; entry top.entry 1 = 1, 0 (paid, then stopped). Paid 1, 0 of 1, 0. paid, then stopped. Agrees
+- **row-tuple-form-construction**: 2 events at 1; r tuple 3+2 = 5, 2 (refused for construction: 2 of 1). Paid 2, 0 of 7, 1. refused for construction: 2 of 1. Agrees
+- **row-tuple-form-before**: 2 events at 1; r tuple 3+2 = 5, 2 (stopped before its quote). Paid 2, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **row-tuple-form-hold**: 2 events at 1; r tuple 3+2 = 5, 2 (stopped at hold). Paid 2, 0 of 7, 2. stopped at hold. Agrees
+- **row-tuple-form-commit**: 2 events at 1; r tuple 3+2 = 5, 2 (paid, then stopped). Paid 7, 2 of 7, 2. paid, then stopped. Agrees
+- **row-xor-wrong-kind-before**: 3 events at 1; r xor.wrong-kind 3+1+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **64-open-and-a-call-in-last-place**: 382 events at 1; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-widt …. Paid 4832, 433 of 1000000000, 1000000000. return, 0. Agrees
+- **64-open-and-no-work-for-one-more**: 313 events at 1; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-width 6+1+3+20+1 = 31, 2; m sub 6+1+6+20+14 = 47, 6; t compare.different-widt …. Paid 4692, 428 of 4692, 428. refused for work: 1 of 0. Agrees
+- **64-open-and-a-hold-at-one-more**: 128 events at 1; c call.ordinary 1 = 1, 0 (stopped at hold). Paid 128, 0 of 1000000000, 1000000000. stopped at hold. Agrees
+- **64-open-and-a-stop-before-one-more**: 128 events at 1; c call.ordinary 1 = 1, 0 (stopped before its quote). Paid 128, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **length-short-of-both**: 2 events at 1; r length.tuple 1+2 = 3, 2 (refused for work: 3 of 2). Paid 2, 0 of 4, 1. refused for work: 3 of 2. Agrees
+- **tuple-short-at-its-hold**: 2 events at 1; r tuple 1+2 = 3, 2 (refused for construction: 2 of 1). Paid 2, 0 of 5, 1. refused for construction: 2 of 1. Agrees
+- **read-stopped-at-its-hold**: 1 events at 1; r local.read 1 = 1, 0 (stopped at hold). Paid 1, 0 of 1000000000, 1000000000. stopped at hold. Agrees
+- **no-work-but-a-stop-before**: 1 events at 1; r local.read 1 = 1, 0 (stopped before its quote). Paid 1, 0 of 1, 0. stopped before its quote. Agrees
+- **sum-held-for-the-memory-guard**: 3 events at 1; r add 1+1+2+16+4 = 24, 2 (stopped at hold). Paid 3, 0 of 1000000000, 1000000000. stopped at hold. Agrees
+- **argument-through-a-let-and-an-analysis**: 5 events at 1; . Paid 5, 0 of 5, 0. return, option.0(⟨⟩). Agrees
+- **bare-none-bound-by-a-let**: 3 events at 1; . Paid 3, 0 of 3, 0. return, option.0(⟨⟩). Agrees
+- **call-inside-a-second-argument**: 8 events at 1; . Paid 8, 0 of 8, 0. return, 1. Agrees
+- **two-calls-that-give-a-bare-none**: 7 events at 1; r tuple 1+1+3 = 5, 3. Paid 12, 3 of 12, 3. return, ⟨option.0(⟨⟩),option.0(⟨⟩)⟩. Agrees
+- **analysis-inside-a-shared-operand**: 3 events at 1; t tuple 1+2 = 3, 2; n length.tuple 1+1 = 2, 1; t tuple 1+2 = 3, 2; n length.tuple 1+1 = 2, 1; r add 1+1+2+16+4 = 24, 2. Paid 37, 8 of 37, 8. return, 2. Agrees
+- **comparison-short-of-both**: 3 events at 1; r compare.same-width 1+1+3+16+3 = 24, 2 (refused for work: 24 of 23). Paid 3, 0 of 26, 1. refused for work: 24 of 23. Agrees
+- **rules-that-call-themselves-in-last-place**: 6 events at 1; . Paid 6, 0 of 6, 0. return, 1. Agrees
+- **many-turns-in-one-activation**: 282 events at 1; r call.ordinary 1 = 1, 0 (stopped before its quote). Paid 282, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **stored-case-number-equals-its-count**: a report before entry, no price
+- **utf8-edges**: 2 events at 1; . Paid 2, 0 of 2, 0. return, 5. Agrees
+- **self-call-not-in-last-place**: 31 events at 1; c compare.different-width 2+1+3+16+1 = 23, 2; m sub 2+1+2+16+6 = 27, 2; t mul 1+2+3+32+10 = 48, 2; c compare.different-width 2+1+3+16+1 = 23, 2; m sub 2+1+2+16+6 = 27, 1; t mul 2+2+4+32+16 = 56, 3; c compare.same-width 1+1+3+16+3 = 24, 2; m sub 1+1+1+16+4 = 23, 1; t mul 3+1+4+32+14 = 54, 3; c compare.same-width 1+1+3+16+3 = 24, 2; go mul 3+1+4+32+14 = 54, 3; go mul 3+2+5+32+22 = 64, 4; go mul 4+2+6+40+28 = 80, 6. Paid 558, 33 of 558, 33. return, 36. Agrees
+- **written-case-number-equals-its-count**: a report before entry, no price
+- **branch-number-equals-its-count**: a report before entry, no price
+- **pattern-number-equals-its-count**: a report before entry, no price
+- **add-not-under-prim-is-refused**: refused, no price
+- **mul-not-under-prim-is-refused**: refused, no price
+- **ruled-call-lacks-work**: 2 events at 1; r call.ordinary 1 = 1, 0 (refused for work: 1 of 0). Paid 2, 0 of 2, 0. refused for work: 1 of 0. Agrees
+- **ruled-call-stopped-before-quote**: 2 events at 1; r call.ordinary 1 = 1, 0 (stopped before its quote). Paid 2, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
+- **ruled-call-stopped-hold**: 2 events at 1; r call.ordinary 1 = 1, 0 (stopped at hold). Paid 2, 0 of 1000000000, 1000000000. stopped at hold. Agrees
+- **ruled-call-stopped-commit**: 2 events at 1; r call.ordinary 1 = 1, 0 (paid, then stopped). Paid 3, 0 of 1000000000, 1000000000. paid, then stopped. Agrees
+- **refuses-a-program-as-text**: refused, no price
+- **refuses-sites-as-list**: refused, no price
+- **refuses-arguments-as-object**: refused, no price
+- **refuses-an-empty-site-form**: refused, no price
+- **refuses-an-unknown-pattern**: refused, no price
+- **refuses-a-pattern-with-two-children**: refused, no price
+- **refuses-a-number-as-else**: refused, no price
+- **refuses-an-unknown-pool-form**: refused, no price
+- **refuses-a-schedule-as-number**: refused, no price
+- **refuses-another-schedule-text**: refused, no price
+- **refuses-another-moment-of-a-stop**: refused, no price
+- **refuses-a-stop-at-visit-0**: refused, no price
+- **refuses-a-stop-in-no-definition**: refused, no price
+- **refuses-a-stop-at-no-site**: refused, no price
+- **refuses-a-stop-at-a-let**: refused, no price
+- **refuses-an-unknown-entry**: refused, no price
+- **refuses-a-mark-in-a-listed-choice**: refused, no price
+- **refuses-a-mark-in-a-mapped-choice**: refused, no price
+- **case-of-a-choice-declared-twice**: a report before entry, no price
+- **stored-case-of-a-choice-declared-twice**: a report before entry, no price
+- **length-of-a-case**: 2 events at 1; c case 3+2 = 5, 2; r length.wrong-kind 1+1 = 2, 0. Paid 9, 2 of 9, 2. return, option.0(⟨⟩). Agrees
+- **get-from-a-case**: 3 events at 1; c case 3+2 = 5, 2; r get.wrong-kind 1+3+1 = 5, 0. Paid 13, 2 of 13, 2. return, option.0(⟨⟩). Agrees
+- **get-at-a-case**: 3 events at 1; t tuple 3+2 = 5, 2; c case 3+2 = 5, 2; r get.wrong-kind 1+1+1 = 3, 0. Paid 16, 4 of 16, 4. return, option.0(⟨⟩). Agrees
+- **pattern-without-child-meets-a-payload**: 4 events at 1; c case 3+2 = 5, 2. Paid 9, 2 of 9, 2. return, option.0(5). Agrees
+- **pattern-without-child-meets-the-empty-tuple**: 3 events at 1; a tuple 1 = 1, 1; c case 1+2 = 3, 2. Paid 7, 3 of 7, 3. return, 5. Agrees
+- **bare-none-meets-a-rule**: 4 events at 1; . Paid 4, 0 of 4, 0. return, option.0(⟨⟩). Agrees
+- **bare-none-is-analysed**: 3 events at 1; . Paid 3, 0 of 3, 0. return, ⟨⟩. Agrees
+- **screen-under-a-tuple-of-a-rule**: refused, no price
+- **screen-under-a-case-of-a-rule**: refused, no price
+- **refuses-admission-mode**: refused, no price
+- **refuses-rule-mode**: refused, no price
+- **refuses-guard-mode**: refused, no price
+- **refuses-a-reading**: refused, no price
+- **refuses-a-loop**: refused, no price
+- **refuses-a-guarded-call**: refused, no price
+- **refuses-a-call-without-arguments**: refused, no price
+- **refuses-a-statement**: refused, no price
+- **report-place-as-written**: a report before entry, no price
+- **refuses-a-byte-order-mark**: refused, no price
+- **refuses-true-as-a-number**: refused, no price
+- **refuses-a-sign**: refused, no price
+- **refuses-a-fraction**: refused, no price
+- **refuses-an-exponent**: refused, no price
+- **refuses-a-backslash**: refused, no price
+- **refuses-a-member-twice**: refused, no price
+- **refuses-no-declarations**: refused, no price
+- **refuses-no-builtin-pool**: refused, no price
+- **refuses-no-selection**: refused, no price
+- **refuses-no-admissions**: refused, no price
+- **refuses-more-in-context**: refused, no price
+- **refuses-no-build**: refused, no price
+- **refuses-more-in-descriptors**: refused, no price
+- **refuses-no-hash**: refused, no price
+- **refuses-more-in-program**: refused, no price
+- **refuses-no-entry**: refused, no price
+- **refuses-more-in-definition**: refused, no price
+- **refuses-no-parameters**: refused, no price
+- **refuses-root-and-rules**: refused, no price
+- **refuses-no-root-no-rules**: refused, no price
+- **refuses-more-in-rule**: refused, no price
+- **refuses-no-patterns**: refused, no price
+- **refuses-no-grant**: refused, no price
+- **refuses-more-in-grant**: refused, no price
+- **report-no-W**: a report before entry, no price
+- **report-empty-grant**: a report before entry, no price
+- **refuses-more-in-schedule**: refused, no price
+- **refuses-no-cause**: refused, no price
+- **refuses-a-number-as-text**: refused, no price
+- **refuses-another-export**: refused, no price
+- **refuses-another-scope**: refused, no price
+- **refuses-another-canonical**: refused, no price
+- **refuses-another-hash**: refused, no price
+- **refuses-a-number-in-quotes**: refused, no price
+- **refuses-another-width**: refused, no price
+- **refuses-the-digit-2**: refused, no price
+- **refuses-a-zero-above**: refused, no price
+- **refuses-no-digits**: refused, no price
+- **refuses-equal-tuples**: refused, no price
+- **refuses-a-value-in-itself**: refused, no price
+- **refuses-an-unknown-slot**: refused, no price
+- **refuses-an-unknown-admission**: refused, no price
+- **refuses-two-offered**: refused, no price
+- **refuses-none-offered**: refused, no price
+- **refuses-an-unknown-listed-label**: refused, no price
+- **refuses-a-grant-in-quotes**: refused, no price
+- **reads-declarations-as-object**: 2 events at 1; . Paid 2, 0 of 1000000000, 1000000000. return, 5. Agrees
+- **refuses-null-declarations**: refused, no price
+- **refuses-a-selection-of-two**: refused, no price
+- **refuses-an-empty-definition-name**: refused, no price
+- **refuses-a-dot-in-definition**: refused, no price
+- **refuses-an-empty-site-name**: refused, no price
+- **refuses-a-dot-in-site**: refused, no price
+- **refuses-an-empty-parameter**: refused, no price
+- **refuses-a-dot-in-parameter**: refused, no price
+- **refuses-an-empty-variable**: refused, no price
+- **refuses-a-dot-in-variable**: refused, no price
+- **refuses-a-parameter-twice**: refused, no price
+- **refuses-a-site-as-parameter**: refused, no price
+- **reads-an-empty-choice-name**: 2 events at 1; . Paid 2, 0 of 1000000000, 1000000000. return, 5. Agrees
+- **reads-an-empty-label**: 2 events at 1; . Paid 2, 0 of 1000000000, 1000000000. return, 5. Agrees
+- **reads-an-empty-handle**: 2 events at 1; . Paid 2, 0 of 1000000000, 1000000000. return, 5. Agrees
+- **reads-an-empty-batch**: 2 events at 1; . Paid 2, 0 of 1000000000, 1000000000. return, 5. Agrees
+- **refuses-close-bracket-in-choice**: refused, no price
+- **refuses-comma-in-choice**: refused, no price
+- **refuses-open-angle-in-choice**: refused, no price
+- **refuses-close-angle-in-choice**: refused, no price
+- **refuses-a-loose-site**: refused, no price
+- **refuses-a-loose-site-under-rules**: refused, no price
+- **refuses-a-child-not-there**: refused, no price
+- **refuses-an-entry-without-parameter**: refused, no price
+- **refuses-an-entry-with-two-parameters**: refused, no price
+- **refuses-a-shared-rule-body**: refused, no price
+- **refuses-a-root-below-itself**: refused, no price
+- **refuses-one-site-twice-in-get**: refused, no price
+- **refuses-one-site-twice-in-tuple**: refused, no price
+- **refuses-an-unbound-local**: refused, no price
+- **refuses-a-local-of-two-binders**: refused, no price
+- **refuses-a-let-in-its-initializer**: refused, no price
+- **refuses-an-arm-in-the-else**: refused, no price
+- **refuses-an-arm-in-another**: refused, no price
+- **refuses-a-variable-of-another-rule**: refused, no price
+- **refuses-a-parameter-in-a-rule**: refused, no price
+- **refuses-an-unknown-call**: refused, no price
+- **refuses-too-few-arguments**: refused, no price
+- **refuses-an-unknown-literal**: refused, no price
+- **or-of-equal-widths-refused-for-work**: 3 events at 1; r or 3+3+3+20+4 = 33, 3 (refused for work: 33 of 32). Paid 3, 0 of 35, 3. refused for work: 33 of 32. Agrees
+- **example-1-shifted-left-by-9**: 3 events at 1; r shl b = 4 ≥ bits(3)+2 = None, None (refused for work: certified). Paid 3, 0 of 6, 1. refused for work: certified. Agrees
+- **empty-tuple-listed-only**: 3 events at 1; r compare.same-width 3+3+3+20+7 = 36, 2. Paid 39, 2 of 39, 2. return, order.1(⟨⟩). Agrees
+- **pattern-and-case-are-no-use**: 3 events at 1; c compare.same-width 3+3+3+20+7 = 36, 2; z tuple 1 = 1, 1; k case 1+2 = 3, 2; r tuple 1+1+3 = 5, 3. Paid 48, 8 of 48, 8. return, ⟨order.1(⟨⟩),option.0(⟨⟩)⟩. Agrees
+- **none-formed-before-a-wrong-kind**: 2 events at 1; z tuple 1 = 1, 1; k case 1+2 = 3, 2; t tuple 1 = 1, 1; w mul.wrong-kind 3+1+1 = 5, 0; r tuple 1+1+3 = 5, 3. Paid 17, 7 of 17, 7. return, ⟨option.0(⟨⟩),option.0(⟨⟩)⟩. Agrees
+- **error-before-ground**: refused, no price
+- **ground-before-screen**: a report before entry, no price
+- **refuses-an-analysis-in-add**: refused, no price
+- **refuses-an-analysis-in-a-branch-not-taken**: refused, no price
+- **reads-an-analysis-in-a-dead-rule**: 4 events at 1; . Paid 4, 0 of 1000000000, 1000000000. return, 5. Agrees
+- **stops-with-an-empty-cause**: 1 events at 1; r local.read 1 = 1, 0 (paid, then stopped). Paid 2, 0 of 1000000000, 1000000000. paid, then stopped. Agrees
+- **stops-with-a-cause-outside-ASCII**: 1 events at 1; r local.read 1 = 1, 0 (stopped at hold). Paid 1, 0 of 1000000000, 1000000000. stopped at hold. Agrees
+- **refused-for-work-before-its-hold**: 3 events at 1; r mul 3+3+6+40+30 = 82, 5 (refused for work: 82 of 81). Paid 3, 0 of 84, 5. refused for work: 82 of 81. Agrees
+- **refused-before-its-commit**: 3 events at 1; r mul 3+3+6+40+30 = 82, 5 (refused for construction: 5 of 4). Paid 3, 0 of 85, 4. refused for construction: 5 of 4. Agrees
+- **other-names-in-the-context**: 2 events at 1; . Paid 2, 0 of 1000000000, 1000000000. return, 5. Agrees
+- **report-with-other-names**: a report before entry, no price
+- **second-visits-in-a-callee**: 15 events at 1; t tuple 1+3+3 = 7, 3; t tuple 1+3+3 = 7, 3; r tuple 1+1+3 = 5, 3. Paid 34, 9 of 34, 9. return, ⟨⟨option.0(⟨⟩),5⟩,⟨option.0(⟨⟩),6⟩⟩. Agrees
+- **cut-at-a-second-visit**: 9 events at 1; s mul 3+3+6+40+30 = 82, 5; s mul 3+3+6+40+30 = 82, 5 (refused for work: 82 of 81). Paid 91, 5 of 172, 10. refused for work: 82 of 81. Agrees
+- **certified-at-a-second-visit**: 9 events at 1; r shl 2+2+5+16+8 = 33, 4; r shl b = 5 ≥ bits(3)+2 = None, None (refused for work: certified). Paid 42, 4 of 45, 4. refused for work: certified. Agrees
+- **analysis-of-choice-declared-twice**: a report before entry, no price
+- **branch-twice-of-choice-declared-twice**: refused, no price
+- **argument-is-a-let**: 5 events at 1; . Paid 5, 0 of 5, 0. return, 5. Agrees
+- **argument-is-an-analysis-without-else**: 5 events at 1; s case 3+2 = 5, 2. Paid 10, 2 of 10, 2. return, 5. Agrees
+- **screen-in-initializer-of-let-of-rule**: refused, no price
+- **screen-in-body-of-let-of-rule**: refused, no price
+- **let-in-rule**: 5 events at 1; . Paid 5, 0 of 5, 0. return, 5. Agrees
+- **analysis-without-else-in-rule**: 5 events at 1; c case 3+2 = 5, 2. Paid 10, 2 of 10, 2. return, 5. Agrees
+
+142 agree, 0 differ, 128 have no price.
