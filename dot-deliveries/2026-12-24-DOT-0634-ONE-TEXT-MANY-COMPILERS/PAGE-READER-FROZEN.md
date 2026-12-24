@@ -1,0 +1,7 @@
+# C compiler portability — Linux development
+
+**The previously bound 0611 packet measured healthy complete reference/compiled agreement on Linux using GCC 14.2.0 with its exact C11 -O0 recipe; this new card did not qualify any complete compiled image at any optimization level, another GCC version, clang, or Windows.**
+
+This card checked exact E4 reference answers for 40 ordinary starts and syntax-only of the five available production E4 runtime translation units using GCC14.2 at -O0/-O1/-O2 (15 clean syntax checks, no warnings). This is not evidence that optimized binaries write the same records. Required public emitter import call_twins.py and runtime child.c were not individually bound in this card, so no complete image was emitted, linked or run. No source replacement.
+
+For a visitor with the complete, hash-verified public 0611 source packet, follow its PAGE-FINAL.md, exact wrapper, supported GCC path, and ordinary compare option. Use a trusted benign program and own scratch. A successful comparison means whole nonempty complete equal record under that named setup; a refusal, tool limit, or absent text is not a mathematical result. A different compiler/optimization/ABI must be tested with its own whole-record comparison, tool version and exact flags; do not extrapolate from syntax or use the old Windows machine-code gate. The current portable-language subset still needs 64-bit size_t, exact-width integer types, conventional byte transport, a valid runtime ABI and an explicitly supported platform.
