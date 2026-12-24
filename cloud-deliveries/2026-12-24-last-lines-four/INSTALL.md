@@ -155,7 +155,7 @@ The source gate carries more rows as an open item than before. Expect **near 2,8
 
 ## 4. What the PC still has to run, before the push
 
-**First these five.** `a1_hand` matters most: its start `wide` shows what the pinned compiler does with a handed-over call of 12 arguments. Nobody has seen them end with the pinned compiler and these patches. The check of drivers and calls is stricter than on `edition-four-last`: it wants GCC's usual test after each helper that can say no. The fifth can't run on Linux at all. **If `a1_hand` or `a1_jumps` says that a right text is refused,** the pinned compiler writes it in another way than GCC 13 does, and the check in `check_image.py` (patch 5, [DRIVERS.md](DRIVERS.md)) is too strict for it, not the program wrong: stop, and send that text.
+**First these five.** `a1_hand` matters most: its start `wide` shows what the pinned compiler does with a handed-over call of 12 arguments. Nobody has seen them end with the pinned compiler and these patches. The check of drivers and calls is stricter than on `edition-four-last`: it wants GCC's usual test after each helper that can say no. The fifth can't run on Linux at all. **If `a1_hand` or `a1_jumps` says that a right text is refused,** the pinned compiler writes it in another way than GCC 13 does, and the check in `check_image.py` (patch 5, [DRIVERS.md](../2026-12-24-edition-four-final/DRIVERS.md)) is too strict for it, not the program wrong: stop, and send that text.
 
 ```powershell pc
 foreach ($T in 'a1_hand', 'a1_offer', 'a1_rules', 'a1_jumps') { Py "$D/$T.py" "$N/$T" *> "$N/$T.txt"; "$T exit $LASTEXITCODE" }      # four times exit 0
