@@ -13,7 +13,8 @@ once without let, analysis and rules. The reference gives the records of all but
 The documents of the tests that run do so again with other grants and schedules, which end the run
 at each of its first events in every way. The others run again with odd labels, and end at one of
 their events in one of the ways. Then come wrong numbers of bytes, values of almost 100,000 levels,
-the most that a start can have, and a record that is too long to be printed.
+the most that a start can have, naturals, tuples and heads that are far larger than the random ones,
+and a record that is too long to be printed.
 
 In the end, copies of the crate with one bug each have to differ somewhere, as in planted_bugs.py.
 """
@@ -138,6 +139,8 @@ BUGS = [
      '("obtained_reference", self.values.name(*payload)));'),
     ("record/run/rules.rs", "an argument is looked at only as far as its first constructor",
      "value = *payload;", ""),
+    ("record/run/rules.rs", "a head that fails deeper than at depth 6 is said to fail there",
+     'vec![("payload_depth", Out::Number(depth.into())),', 'vec![("payload_depth", Out::Number(depth.min(6).into())),'),
     ("record/run/between.rs", "the variables of a head are bound by the Commit before the call",
      '("bound_at_prefix", number(activation.bound_by_commit)),',
      '("bound_at_prefix", number(activation.bound_by_commit - 1)),'),
@@ -267,6 +270,8 @@ BUGS = [
      "arity > 0 && i.bits() <= bits(arity as u64)", "arity > 0"),
     ("record/run/primitives.rs", "an index is read in an empty tuple too",
      "arity > 0 && i.bits() <= bits(arity as u64)", "i.bits() <= bits(arity as u64)"),
+    ("record/run/primitives.rs", "a tuple has no field from index 64 on",
+     "i.as_u64().and_then(", "i.as_u64().filter(|i| *i < 64).and_then("),
     ("record/run/primitives.rs", "a field gets a name of its own",
      "return (event, field);", "return (event, self.values.none.max(field));"),
     ("record/ledger.rs", "the hold of the work already holds the construction",
@@ -294,6 +299,8 @@ BUGS = [
      "self.next = Some(part);",
      "let earlier = &self.values.content(holder).parts()[..*done - 1];\n"
      "self.next = Some(part).filter(|part| !earlier.contains(part));"),
+    ("nat.rs", "a natural shows its first 4,096 binary digits alone",
+     "(0..self.bits()).rev().map(", "(0..self.bits()).rev().take(4096).map("),
     ("output.rs", "members have the order of their names in UTF-16",
      "members.sort_by_key(|(name, _)| *name);",
      "members.sort_by_key(|(name, _)| name.encode_utf16().collect::<Vec<_>>());"),
@@ -459,8 +466,9 @@ def special():
     """A start that reads its parameter, with right and wrong numbers of bytes, and with deep values.
     Then a wrong kind and a comparison, with other constants of the pool in reach of the roots each
     time. Then sums and differences of naturals of many widths, without work for them and with
-    enough, and with all sorts of construction. In the end heads of rules of all sorts, tried on
-    arguments of all sorts."""
+    enough, and with all sorts of construction, and of long naturals. Then the last field of long
+    tuples and the one after it. In the end heads of rules of all sorts, tried on arguments of all
+    sorts, and deep heads that fit, or fail at the bottom for each of the reasons."""
     document = (TESTS / "documents/a-choice-name-may-be-empty.json").read_bytes()[:-1]
     n = len(document)
     for size in (n, n - 1, n + 1, f"0{n}", f"+{n}", f"{n} ", f"{n}.0", "", "x", -n, 0, n + 2**64):
@@ -503,6 +511,19 @@ def special():
                 start["grant"] = {"W": work, "C": construction}
                 yield "sums and differences", canonical(start), "ordinary", None
 
+    start["grant"], sites["n2"] = {"W": 10**25, "C": 10**25}, ["literal", "y"]
+    for operation, digits in product(("add", "sub"), (1_300, 5_000)):
+        sites["n0"] = ["prim", operation, ["n1", "n2"]]
+        y, x = sorted(r.randrange(10 ** (digits - 1), 10**digits) for _ in range(2))
+        start["pool"] = {"x": x, "y": y}
+        yield "long naturals", canonical(start), "ordinary", None
+    sites["n0"] = ["get", "n1", "n2"]
+    for arity in (10, 64, 65, 300):
+        fields = {f"f{i}": 1_000 + i for i in range(arity)}
+        for index in (arity - 1, arity):
+            start["pool"] = fields | {"x": ["tuple", [*fields]], "y": index}
+            yield "long tuples", canonical(start), "ordinary", None
+
     start["pool"] = {"seven": 7, "empty": ["tuple", []], "one": ["tuple", ["seven"]],
                      "less": ["case", "order", 3, 0, "empty"], "none": ["case", "option", 2, 0, "empty"],
                      "some": ["case", "option", 2, 1, "seven"], "deep": ["case", "option", 2, 1, "some"],
@@ -544,6 +565,24 @@ def special():
             "g": {"parameters": ["s", "t"], "rules": rules, "sites": sites}}
         start["grant"] = {"W": r.choice([100, 100, 100, r.randrange(1, 12)]), "C": 100}
         yield "heads and arguments", canonical(start), "ordinary", None
+
+    # A document has no room for deeper heads than those of 28 levels. At the bottom the empty tuple is
+    # no case, the none has another tag, and seven is no empty payload. The last value fits.
+    call = {"n0": ["call", "g", ["n1"]], "n1": ["local", "d.p"]}
+    start["grant"] = {"W": 10**4, "C": 10**4}
+    for levels, (bottom, missing) in product((8, 28), (("empty", 1), ("none", 1), ("seven", 0), ("empty", 0))):
+        pool = {"empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"], "seven": 7}
+        for i in range(levels - missing):
+            pool[f"v{i}"] = ["case", "option", 2, 1, f"v{i - 1}" if i else bottom]
+        start["pool"], start["admissions"] = pool, {"h": f"v{i}"}
+        bare, variable = [], [["var", "x"]]
+        for _ in range(levels):
+            bare, variable = [["con", "option", 1, bare]], [["con", "option", 1, variable]]
+        rules = [{"patterns": bare, "body": "b0"}, {"patterns": variable, "body": "b1"}]
+        sites = {"b0": ["tuple", []], "b1": ["local", "g.r1.x"]}
+        start["program"]["definitions"] = {"d": {"parameters": ["p"], "root": "n0", "sites": call},
+                                           "g": {"parameters": ["s"], "rules": rules, "sites": sites}}
+        yield "deep heads", canonical(start), "ordinary", None
 
 
 def answered(case):
