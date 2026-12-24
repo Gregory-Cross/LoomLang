@@ -1,0 +1,32 @@
+q0583/fault-lean/20.lean:531:10: error: Type mismatch
+  noSmallMonicDivisor p
+    (have hh := hr 1 (ht ▸ lastMem a (b :: bs));
+    Decidable.byContradiction fun a_1 => irred_typed._proof_1_3 p a b bs hh a_1)
+    (a :: b :: bs) hr ((a :: b :: bs).length - 1) (id h)
+has type
+  ∀ (d : List Nat),
+    0 < d.length →
+      2 * d.length ≤ (a :: b :: bs).length - 1 → PolyMath.Reduced p d → ¬PolyMath.Factor p (a :: b :: bs) (d ++ [1])
+but is expected to have type
+  ∀ (d : List Nat),
+    0 < d.length →
+      2 * d.length < (a :: b :: bs).length - 1 → PolyMath.Reduced p d → ¬PolyMath.Factor p (a :: b :: bs) (d ++ [1])
+q0583/fault-lean/20.lean:1090:52: error: Application type mismatch: The argument
+  hfg.right.right.right
+has type
+  ∀ (d : List Nat), 0 < d.length → 2 * d.length < f.length - 1 → Reduced r.fst d → ¬Factor r.fst f (d ++ [1])
+but is expected to have type
+  ∀ (d : List Nat), 0 < d.length → 2 * d.length ≤ f.length - 1 → Reduced p d → ¬Factor p f (d ++ [1])
+in the application
+  monic_irred_of_noSmall hp f hfg.left hfg.right.left hfg.right.right.right
+q0583/fault-lean/20.lean:1156:30: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 1
+  a ≥ 1
+where
+ a := ↑p
+ b := ↑e.length
+
+real	0m11.075s
+user	0m10.775s
+sys	0m0.261s

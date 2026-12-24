@@ -1,0 +1,37 @@
+q0583/fault-lean/21.lean:1253:80: error: unsolved goals
+case nil
+as : List Int
+hl : 2 ≤ as.length
+hm : as.getLast?.getD 0 = 1
+hlt : as.length < 8
+hlen : program.value 13 [pl as] = some (Value.nat as.length)
+he : ∀ (j : Nat), 1 ≤ j → 2 * j ≤ as.length - 1 → allDegree [] j = false
+hr : program.value 44 [pl as, Value.empty] = some (Value.nat 1)
+hx : excludeDegree [] (as.length - 1) 1 = true
+hev : program.value 47 [Value.empty, Value.nat (as.length - 1), Value.nat 1] = some (Value.nat 1)
+⊢ program.value 8
+      [(match Value.empty with
+          | Value.tuple vs => (Quote.known Row.lengthTuple (1 + bits vs.length) (bits vs.length), Value.nat vs.length)
+          | t => (Quote.known Row.lengthWrongKind (t.h + 1) 0, Value.none)).snd,
+        Value.nat 0] =
+    some (Value.nat 0)
+q0583/fault-lean/21.lean:1275:24: error: Application type mismatch: The argument
+  hn
+has type
+  rs ≠ []
+but is expected to have type
+  True
+in the application
+  And.intro hn
+q0583/fault-lean/21.lean:1303:25: error: Application type mismatch: The argument
+  hn
+has type
+  rs ≠ []
+but is expected to have type
+  True
+in the application
+  And.intro hn
+
+real	0m11.177s
+user	0m10.936s
+sys	0m0.219s

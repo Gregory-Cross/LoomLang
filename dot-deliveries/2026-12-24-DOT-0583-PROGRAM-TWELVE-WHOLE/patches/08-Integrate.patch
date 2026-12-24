@@ -1,0 +1,135 @@
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -2,3 +2,5 @@
+ import Shelf.Pell.ShelfAudit
+ import Shelf.Double
+ import Shelf.Prime.Proved
++
++import Shelf.Poly.Certificates
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -14,7 +14,8 @@
+   `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
+   `LoomE3.ShelfDouble.answerRun, `LoomE3.ShelfDouble.doubleRun, `LoomE3.ShelfDouble.whole, `LoomE3.ShelfDouble.enters_double,
+   `LoomE3.ShelfPrime.lucas, `LoomE3.ShelfPrime.primeRun, `LoomE3.ShelfPrime.yes_iff_good, `LoomE3.ShelfPrime.accepts,
+-  `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good]
++  `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good,
++  `LoomE3.Poly12.ordinaryEitherYes, `LoomE3.Poly12.ordinaryEitherPrice]
+ 
+ run_cmd do
+   let env ← getEnv
+@@ -102,6 +103,23 @@
+ /-! The tool -/
+ example (P : LoomE3.Program) (x v : Value) : P.value P.entry [x] = some v ↔ ∃ σ k o, Runs P σ x k o ∧ o.result = .returned v := value_iff_run
+ 
++section
++open LoomE3.Poly12 LoomE3.Poly12.IntList
++open Generated
++example {x : Value} {σ : Schedule} {k : Pair} {o : Outcome} {j : Nat}
++    (h : Runs program σ x k o) (hr : o.result=.returned (ans j)) (hj : j=1 ∨ j=2) :
++    ∃ as : List Int, ∃ cert : Value,
++      x=.tuple [pl as,cert] ∧ 2≤as.length ∧ as.getLastD 0=1 ∧
++      MathGauss.IrreducibleQ as ∧
++      ((j=1 ∧ ∃ p s, cert=eisCert p s ∧ EisenCertGood as p s) ∨
++       (j=2 ∧ ∃ rs, cert=.case ⟨"claim",3⟩ 2 (rl rs) ∧ ModCertGood as rs)) := ordinaryEitherYes h hr hj
++example (x : Value) (j : Nat) (hj:j=1∨j=2) :
++    ((j=1 ∧ ∃ as p s, x=eisenInput as p s ∧ EisenCertGood as p s) ∨
++     (j=2 ∧ ∃ as rs, x=modInput as rs ∧ ModCertGood as rs)) ↔
++    ∃ price, Returns program x (ans j) price ∧
++      ∀ q, Returns program x (ans j) q → q=price := ordinaryEitherPrice x j hj
++end
++
+ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+   let p ← match Shelf10.loadShelf (← IO.FS.readFile s!"../../../examples/{file}/program.json") with
+     | .ok p => pure p
+@@ -114,3 +132,4 @@
+   same "09-shortest-walk" ShortestShelf.program
+   same "06-check-a-double" ShelfDouble.program
+   same "08-prime-proof-tree" ShelfPrime.program
++  same "12-irreducible-polynomial" Generated.program
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -11,8 +11,8 @@
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+-SHELF = [f"examples/{n}/program.json" for n in ("06-check-a-double", "08-prime-proof-tree", "09-shortest-walk", "10-pell-least-solution")]
+-SWAP = dict(zip(SHELF, (("main", "test"), ("rows", "s117"), ("ineq", "s000"), ("pair", "s7"))))   # one comparison in each
++SHELF = [f"examples/{n}/program.json" for n in ("06-check-a-double", "08-prime-proof-tree", "09-shortest-walk", "10-pell-least-solution", "12-irreducible-polynomial")]
++SWAP = dict(zip(SHELF, (("main", "test"), ("rows", "s117"), ("ineq", "s000"), ("pair", "s7"), ("f_monic", "s1"))))   # one comparison in each
+ 
+ 
+ def run(args, cwd):
+@@ -22,6 +22,10 @@
+ 
+ 
+ def check(place, say=print):
++    code, out = run([sys.executable, "checks/poly_verify.py"], place)
++    if code:
++        say(out.strip())
++        return 1
+     files = sorted(place.glob("Shelf/**/*.lean"))
+     text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [place / "Shelf.lean", *files])
+     for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe"):
+@@ -81,6 +85,14 @@
+     ("a right certificate gets a yes only if it is let in", "Shelf/Prime/Proved.lean", "theorem accepts {n : Nat} {c : Value} (h : Good n c) :", "theorem accepts {n : Nat} {c : Value} (h : Good n c) (_ : c.ok program = true := by decide +kernel) :"),
+     ("the edition lets a question in only if its certificate is let in", "Shelf/Prime/Proved.lean", "theorem enters_good {n c} (h : Good n c) :", "theorem enters_good {n c} (h : Good n c) (_ : c.ok program = true) :"),
+     ("the theorem on 10 speaks of a0 > 0 only", "Shelf/Proved.lean", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome}", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome} (_ : 0 < a0 := by omega)"),
++    ('constant admitted as rational factor', 'Shelf/Poly/MathInt.lean', '∃ m n d e : Nat, 0<m ∧ 0<n', '∃ m n d e : Nat, 0≤m ∧ 0<n'),
++    ('composite modulus', 'Shelf/Poly/Certificates.lean', 'def PrimeList (p : Nat) : Prop := p=2 ∨ p=3 ∨ p=5 ∨ p=7', 'def PrimeList (p : Nat) : Prop := p=2 ∨ p=3 ∨ p=5 ∨ p=7 ∨ p=4'),
++    ('miss degree half', 'Shelf/Poly/Certificates.lean', '2*d.length≤fs.length-1 → PolyMath.Reduced p d →', '2*d.length<fs.length-1 → PolyMath.Reduced p d →'),
++    ('empty rows', 'Shelf/Poly/Certificates.lean', 'def ModCertGood (as : List Int) (rs : List (Nat×List (List Nat))) : Prop :=\n  2≤as.length ∧ as.getLastD 0=1 ∧ rs≠[]', 'def ModCertGood (as : List Int) (rs : List (Nat×List (List Nat))) : Prop :=\n  2≤as.length ∧ as.getLastD 0=1 ∧ True'),
++    ('weaken joined theorem', 'Shelf/Poly/Certificates.lean', 'MathGauss.IrreducibleQ as ∧\n      ((j=1', 'True ∧\n      ((j=1'),
++    ('weaken price uniqueness', 'Shelf/Poly/Certificates.lean', '∀ q, Returns program x (ans j) q → q=price := by', '∀ q, Returns program x (ans j) q → True := by'),
++    ('change generated body', 'Shelf/Poly/ProgramBodies1.lean', '⟨"f_monic", "s1"⟩', '⟨"f_monic", "s1-FAULT"⟩'),
++    ('change submitted graph', SHELF[4], None, None),
+ ]
+ 
+ 
+diff --git a/reference/lean/E3-shelf/checks/poly_verify.py b/reference/lean/E3-shelf/checks/poly_verify.py
+--- /dev/null
++++ b/reference/lean/E3-shelf/checks/poly_verify.py
+@@ -0,0 +1,14 @@
++import hashlib,json,subprocess,sys,tempfile
++from pathlib import Path
++here=Path(__file__).resolve().parent.parent
++root=here.parents[2]
++pins=json.loads((here/"checks/poly_pins.json").read_text())
++for name,digest in pins.items():
++    if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
++        raise SystemExit("poly pin mismatch: "+name)
++with tempfile.TemporaryDirectory() as t:
++    subprocess.run([sys.executable,str(here/"checks/poly_generate.py"),str(root/"examples/12-irreducible-polynomial/program.json"),t],check=True)
++    for n in ("Program","ProgramBodies1","ProgramBodies2"):
++        if (Path(t)/(n+".lean")).read_bytes()!=(here/"Shelf/Poly"/(n+".lean")).read_bytes():
++            raise SystemExit("poly generated mismatch: "+n)
++print("poly pins and generated graph: passed")
+diff --git a/examples/12-irreducible-polynomial/README.md b/examples/12-irreducible-polynomial/README.md
+--- a/examples/12-irreducible-polynomial/README.md
++++ b/examples/12-irreducible-polynomial/README.md
+@@ -25,3 +25,5 @@
+ ```
+ 
+ Back to [the shelf](../README.md).
++
++Whenever program 12 returns either answer.1(empty) or answer.2(empty), the submitted monic polynomial has positive degree and cannot be written as a product of two polynomials of positive degree with rational coefficients.
+diff --git a/reference/lean/E3-shelf/checks/poly_pins.json b/reference/lean/E3-shelf/checks/poly_pins.json
+--- /dev/null
++++ b/reference/lean/E3-shelf/checks/poly_pins.json
+@@ -0,0 +1,13 @@
++{
++  "examples/12-irreducible-polynomial/program.json": "16086566cfa0ddadef93c8da3528cf67cc61d2853a246b70ed7eff6fe62e62d5",
++  "reference/lean/E3-shelf/Shelf.lean": "1b30ec8cc84cc225312c308aab3eaca15572f36e46e4a7edf58a316edb0f38f6",
++  "reference/lean/E3-shelf/Shelf/Poly/Arithmetic.lean": "060bb45f88d06f0c42e7cabc755374f988fff897706e923afe40d7f6fe546c6a",
++  "reference/lean/E3-shelf/Shelf/Poly/Certificates.lean": "d46fded9f97ab3638004f070f24a8d5253b0776ba5feade0ec75b8ebfaf6149d",
++  "reference/lean/E3-shelf/Shelf/Poly/MathInt.lean": "de69d6e64af69920327f4d5db611b0c20cee78abf846ec4bb3f1d0105695157e",
++  "reference/lean/E3-shelf/Shelf/Poly/MathMod.lean": "b7f5d2b2f2f1d2b50e4876398c16a7b81e049fa9e2d949cdde05e9522f1ac7ed",
++  "reference/lean/E3-shelf/Shelf/Poly/Program.lean": "fd3de5c027736187ee7f8058b1e9d34d9c44684ebcee8a76cd1736535980e1c4",
++  "reference/lean/E3-shelf/Shelf/Poly/ProgramBodies1.lean": "812edd9f112b7e9eb35d99c4c1f045b7ffe296823892ce4271fa19ff1d052b19",
++  "reference/lean/E3-shelf/Shelf/Poly/ProgramBodies2.lean": "df3a3c74364984e259977c0f9366f18af361f886d5a2893a61f1d6a1c5f4120c",
++  "reference/lean/E3-shelf/checks/Audit.lean": "f843216c6bd689fa89b46c64fa3d20304749bf04965100cab7f8430c6cb6ff19",
++  "reference/lean/E3-shelf/checks/poly_generate.py": "2efdfaaf34fc932ca30508899646e20d393e2bc9aa9c6749bab12a3b051d6ff2"
++}
