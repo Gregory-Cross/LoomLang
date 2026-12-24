@@ -5650,10 +5650,10 @@ index 0000000..6a0100a
 +8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632 25 lean-toolchain
 diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
 new file mode 100644
-index 0000000..b90c95d
+index 0000000..60740fd
 --- /dev/null
 +++ b/reference/lean/E4/checks/faults.py
-@@ -0,0 +1,153 @@
+@@ -0,0 +1,154 @@
 +#!/usr/bin/env python3
 +"""Plant faults in copies of this folder and of ../../E3; the check that is named for each must notice it.
 +
@@ -5726,6 +5726,7 @@ index 0000000..b90c95d
 +    ("later", "the profile a3a-pair takes the later operations", "LoomE4/Decode.lean", '"a3a-pair" => pure (false, false)', '"a3a-pair" => pure (false, true)'),
 +    ("later", "div is read as a product", "LoomE4/Decode.lean", '("divmod", .divmod)]', '("divmod", .divmod), ("div", .mul)]'),
 +    ("build", "two old rows become one in the map", "LoomE4/Edition3/Same.lean", "| .getInside => .getInside", "| .getInside => .getOutside"),
++    ("Beside", "a borrowed theorem arrives under another name", "LoomE4/Refused.lean", "Refused.lean\"", "Refused.lean\" reading \"theorem refused_below_price\" as \"theorem refused_below_a_price\""),
 +    ("Statements", "a theorem gets a condition that every use fills in by itself", "LoomE4/Digits.lean", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) : n = m", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) (_ : n + 0 = n := rfl) : n = m"),
 +    ("later", "a left shift without construction writes its result first", "LoomE4/Names/Run.lean", "@[csimp] theorem nstep_eq_lazy", "theorem nstep_eq_lazy"),
 +]
@@ -5785,8 +5786,8 @@ index 0000000..b90c95d
 +                code, out = run("lake", "build", "LoomE4.Edition3.Real")
 +                said = next((l for l in out.split("\n") if "error: LoomE4/Edition3/Real.lean" in l), "not by Real.lean")
 +                return code == 1 and "Real.lean:" in said, check, title, said[:230], time.time() - began
-+            if check in ("later", "testset", "Statements"):
-+                code, out = run("lake", "build", *(["e4run"] if check != "Statements" else []))
++            if check in ("later", "testset", "Statements", "Beside"):
++                code, out = run("lake", "build", *(["e4run"] if check in ("later", "testset") else []))
 +                if code:
 +                    return False, check, title, "does not build: " + out[-300:], time.time() - began
 +            code, out = call(check)
