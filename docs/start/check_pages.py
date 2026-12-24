@@ -57,4 +57,9 @@ with tempfile.TemporaryDirectory() as tmp:
         for inp, says, paid in re.findall(r"^\| \[(input-\d\.json)\].*?\| `(.*?)` \| (.*?) \|$", text[page], re.M):   # the shelf
             row = next((x for x in out.splitlines() if f" {inp} " in x), "")
             check(says in row and paid in row and row.endswith("MATCH"), page, f"{inp}: {says}, {paid}", row)
+        if page.endswith("/RECORD.md"):   # then the page on the run sheet
+            page = "docs/start/RUN-SHEET.md"; text[page] = (REPO / page).read_text(encoding="utf-8")
+            for kind, block in re.findall(r"^```(\w*)\n(.*?)^```$", text[page], re.S | re.M):
+                if kind == "sh": out = "".join(type_in(x) for x in block.splitlines())
+                else: check(block.strip() in out, page, block, out)
 print("\n".join(bad)); print(f"{good} as printed, {len(bad)} not"); sys.exit(1 if bad else 0)

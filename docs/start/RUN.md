@@ -43,7 +43,7 @@ Result: 7
 Paid in all: 36 work and 3 construction.
 ```
 
-The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep. If your file breaks a rule, nothing is run. After `Refused:` the old record stays; after `Refused before the run:` a report of one line takes its place.
+The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep, or make a [run sheet](RUN-SHEET.md), which records the program file fingerprint observed before and after the run. If your file breaks a rule, nothing is run. After `Refused:` the old record stays; after `Refused before the run:` a report of one line takes its place.
 
 This isn't the authors' own build, which needs their exact Windows tools ([evaluator's README](../../reference/ocaml/README.md)). You can check that it writes the same records, byte for byte, on the 13 sets of test runs in this repository:
 

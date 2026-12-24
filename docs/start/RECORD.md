@@ -58,7 +58,7 @@ What agreement of the sums doesn't show:
 
 - that each price is the right one, that no step is missing just before the end, or that 7 is the right answer; the script doesn't look;
 - that the names of steps, sites and values are right, or anything in the lines that the table leaves out;
-- which program ran: the record has the labels from the start, not the program, so keep the start with it;
+- which program ran: the record has the labels from the start, not the program, so keep the start with it, best with a [run sheet](RUN-SHEET.md) to record the observed file fingerprints;
 - that the run took place at all: somebody could write a record by hand.
 
 If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. That shows that nobody changed the record, but you still have to trust the evaluator. A program that checks a whole record against its start, without running it again, is not in this repository yet.
