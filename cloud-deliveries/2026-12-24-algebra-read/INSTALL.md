@@ -24,7 +24,7 @@ git rev-parse 'HEAD^{tree}'
 | 1 to 3 and 5′ | `e50e4a241d822a803e720dee87681c0c82ec3873` |
 | 1 to 3, without any of the ten letters of last-reader | `cfa702a94eb8ab01ce173b3fd943495247a4242a` |
 
-With edition 4 in the form of `guard-exit` (exit 3 at the limit on open calls) all five apply as well; that form touches none of these files. The patches weren't tested further there. Other refusals among the ten letters: k and l need b, c, g and h of that list in place; without them they must be fitted.
+With edition 4 in the form of `guard-exit` (exit 3 at the limit on open calls) all five apply as well; that form touches none of these files. The patches weren't tested further there. k and l were made with all ten letters of last-reader in place; with fewer of them: NOT RUN, they may have to be fitted.
 
 **Numbers on the shelf.** The new program is 23, since 21 and 22 are taken by `four-new-programs`. If those come too, `examples/README.md`, `run.py`, `catalogue.json` and in the shelf's proofs `Audit.lean`, `check.py`, `README.md` and `fingerprints.txt` are touched by both, and must be fitted once.
 

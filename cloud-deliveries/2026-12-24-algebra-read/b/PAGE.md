@@ -2,13 +2,13 @@
 
 Can an angle of 60° be divided into three equal parts with ruler and compass? Only if x³ − 3x − 1 can be split into two polynomials of lower degree with fractions as coefficients: one of its roots is 2·cos 20°, and a length that ruler and compass can make has a degree of 1, 2, 4, 8 and so on. The [third input](input-3.json) shows that x³ − 3x − 1 can't be split. (The step from there to ruler and compass is a theorem of algebra that this program doesn't check.)
 
-You hand in the polynomial and the evidence. The program doesn't search: it checks. Coefficients are written from the constant upwards, and the last one is 1: x³ − 3x − 1 is `[-1, -3, 0, 1]`.
+You hand in the polynomial and the evidence. The program doesn't search: it checks. Coefficients are written from the constant upwards, and the last one is 1: x³ − 3x − 1 is `[-1, -3, 0, 1]`. For the whole form of a question, copy one of the inputs below; `W` and `C` in it say how much the run may pay.
 
 | Answer | It means |
 |---|---|
-| `answer.1(⟨⟩)` or `answer.2(⟨⟩)` | the polynomial isn't a product of two polynomials of lower degree with fractions as coefficients. The number says which kind of evidence was used |
+| `answer.1(⟨⟩)` or `answer.2(⟨⟩)` | the polynomial isn't a product of two polynomials of lower degree with fractions as coefficients. The number says which kind of evidence was used: 1 for Eisenstein's test, 2 for factors modulo primes |
 | `answer.0(⟨⟩)` | it is the product of the two polynomials that you handed in. It doesn't say that these can't be split further |
-| 0 or `option.0(⟨⟩)` | **not shown**: this evidence didn't pass. That doesn't mean that the polynomial has factors |
+| `0` or `option.0(⟨⟩)` | **not shown**: this evidence didn't pass. Don't mix up `0` with `answer.0(⟨⟩)`. That doesn't mean that the polynomial has factors |
 
 Everything is about fractions. x² − 2 has no factors here, though it is (x − √2)(x + √2).
 
@@ -21,7 +21,7 @@ Sometimes it takes two primes. The second input is x⁴ + 3x³ − 7x² + 1.
 - Modulo 2 it is (x + 1)(x³ + x + 1), with factors of degree 1 and 3 that can't be split further.
 - Modulo 3 it is (x² + 1)², with degrees 2 and 2.
 
-If the polynomial had a factor over the fractions, it would have one of degree 1 or 2. Degree 1 is impossible modulo 3, and degree 2 is impossible modulo 2. No single prime could do here: this polynomial has factors modulo every prime, because its discriminant is a square, 183². The program also checks that the factors multiply to the polynomial and can't be split.
+If the polynomial had a factor over the fractions, it would have one of degree 1 or 2, with whole coefficients and 1 as the last (Gauss's lemma), so also modulo each prime. Degree 1 is impossible modulo 3, and degree 2 is impossible modulo 2. No single prime could do here: this polynomial has factors modulo every prime, because its discriminant is a square, 183². The program also checks that the factors multiply to the polynomial and can't be split.
 
 **A product** (`"claim": "product"`). The fourth input is x⁴ + 4. It has no real root, and yet it is (x² − 2x + 2)(x² + 2x + 2). The evidence is these two, `"factors": [[2, -2, 1], [2, 2, 1]]`. Each must end in 1 and have at least two coefficients.
 
@@ -29,7 +29,7 @@ If the polynomial had a factor over the fractions, it would have one of degree 1
 
 Try 4 in place of the constant 2 in the first input. Now 4 divides the constant, and the answer is 0: not shown. x² + 4 has no factors all the same. (Modulo 3 it is x² + 1; so hand in kind 2.)
 
-**Two programs.** The first takes only the primes 2, 3, 5 and 7, and for kind 2 only degrees up to 6. [edition-4](edition-4/program.json) takes any prime and any degree; it is written for edition 4, which can multiply and divide in one step. Shifts are 0 or 1 in both. Of 400 polynomials of degree 3 drawn with coefficients from −100 to 100, 391 had no factors; the first program had evidence for 83 of each 100 of these, primes up to 13 were enough for 93, and up to 59 for all. *Work* pays for effort, *construction* for new values:
+**Two programs.** The first takes only the primes 2, 3, 5 and 7, and for kind 2 only degrees up to 6. [edition-4](edition-4/program.json) takes any prime and any degree, as far as the room for the record goes; it is written for edition 4, which can multiply and divide in one step. Shifts are 0 or 1 in both. Of 400 polynomials of degree 3 drawn with coefficients from −100 to 100, 391 had no factors. For 83 % of these there is evidence that the first program takes. With primes up to 13, which only the second takes, it is 93 %, and with primes up to 59 it is all. *Work* pays for effort, *construction* for new values:
 
 | Input | Ending | Paid |
 |---|---|---|
@@ -45,7 +45,7 @@ python3 examples/run.py 12-irreducible-polynomial
 python3 examples/run.py 12-irreducible-polynomial/edition-4
 ```
 
-For x² or x³ with a small constant there is a shorter way, without evidence: a root must divide the constant, so try its divisors. For x³ + x + 1000003 that takes a thousand steps, and the evidence costs no more than for a small constant. Beyond degree 3 a polynomial can split without a root.
+For x² or x³ with a small constant there is a shorter way, without evidence: a root must divide the constant, so try its divisors. For x³ + x + 1000003 it takes a thousand divisions to find these divisors, while the evidence costs hardly more than for x³ + x + 1. Beyond degree 3 a polynomial can split without a root.
 
 Large questions end in `No answer:`, because the record grows too long, for example x⁵ − x − 1 modulo 3. [Compiled](../../docs/start/COMPILE.md) it runs through.
 

@@ -41,5 +41,5 @@ So evidence is cheaper than solving from 2 unknowns on, by a factor that grows w
 
 **Tests.** 30 questions with answers worked out before, 16 wrong pieces of evidence, 22 broken shapes: 0 wrong. 600 drawn systems, half of them damaged, against fractions in Python: 0 wrong. Planted faults: 8 of 8 in the program seen ([results/faults.txt](results/faults.txt)). The first version of my shapes missed one, "a row may be too long", and got a line for it. One "fault" that wasn't seen is none: with both signs exchanged down a column, a sum only changes its sign.
 
-**The visitor** (a subagent that knew some algebra and nothing of Loom) wrote two systems and their evidence by hand, right at the first run, and answered all three misreadings correctly from the page. It was stopped by one thing: the page didn't show a whole input. Now it does; its other remarks are in too. The way was not walked again.
+**The visitor** (a subagent that knew some algebra and nothing of Loom) wrote two systems and their evidence by hand, right at the first run, and answered all three misreadings correctly from the page. It was stopped by one thing: the page didn't show a whole input. Now it does; its other remarks are in too. The way was not walked again. The page: [PAGE.md](PAGE.md).
 

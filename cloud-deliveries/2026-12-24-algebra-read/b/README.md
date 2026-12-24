@@ -29,7 +29,7 @@ Each kind of evidence is enough for exactly the test that the program makes: [PR
 
 ## 3. In Lean
 
-No `sorry`, only Lean's three axioms. New: `productRun`, `product_iff`, `product_exists` (edition 3, 180 lines), and for the mended program all of that, `irreducibleRun`, `yes_iff_good`, `accepts` and `isPrime_iff`. **The proofs for edition 4 are borrowed, not copied**: 3,000 lines of ../E3-shelf are read again by `borrow`, and about 200 lines are new.
+No `sorry`, only Lean's three axioms. New: `productRun`, `product_iff`, `product_exists` (edition 3, 182 lines), and for the mended program all of that, `irreducibleRun`, `yes_iff_good`, `accepts` and `isPrime_iff`. **The proofs for edition 4 are borrowed, not copied**: 3,000 lines of ../E3-shelf are read again by `borrow`, and 260 lines are new, half of them the text of the six new definitions and the list of what to read otherwise.
 
 ## 4. Would somebody use it?
 
@@ -46,7 +46,7 @@ No `sorry`, only Lean's three axioms. New: `productRun`, `product_iff`, `product
 
 ## 5. The patches
 
-Against tree `97fc6860`, in this order: [17-proofs-12.patch](17-proofs-12.patch) (proofs only, no question for the owner) and [l-factors-or-none.patch](l-factors-or-none.patch) (page, two inputs, program, `run.py`, catalogue). RESULTS
+Against tree `97fc6860`, in this order: [18-proofs-12.patch](../series/18-proofs-12.patch) (proofs only, no question for the owner) and [k-factors-or-none.patch](../owner/k-factors-or-none.patch) (page, two inputs, program, `run.py`, catalogue). Together they gave tree `2895e557`. (After that only six sentences of the page changed, for a visitor: [VISITORS.md](../VISITORS.md). The checks on all five patches together are in [joined.txt](../joined.txt).) On it: `run.py all` 54 of 54 `MATCH` (48 before); pages 465 as printed, 0 not; the full check of `E4-shelf` passed, 124 files read again by the kernel, and of `E3-shelf`, 70 files; no old fingerprint moved. Planted faults on 12: those in [logs/faults.txt](logs/faults.txt), all noticed. [PAGE.md](PAGE.md) is the page as a visitor sees it.
 
 ## Open
 
