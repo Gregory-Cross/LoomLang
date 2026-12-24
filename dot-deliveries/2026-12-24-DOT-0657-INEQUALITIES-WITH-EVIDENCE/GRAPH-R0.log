@@ -1,0 +1,94 @@
+MixedGraph657.lean:37:114: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
+MixedGraph657.lean:37:114: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
+MixedGraph657.lean:48:12: error: unsolved goals
+case neg
+rs : List (List S)
+ts : List Nat
+w : List S
+n d : Nat
+hw : n ≤ w.length
+i : Nat
+ih :
+  i ≤ rs.length →
+    i ≤ ts.length →
+      (∀ (j : Nat), j < i → n < (nthR rs j).length) →
+        program.value 31 [matV rs, relV ts, rowV w, Value.nat n, Value.nat d, Value.nat i] =
+          some (Value.nat (yesMixed rs ts w n d i))
+hr : i + 1 ≤ rs.length
+ht : i + 1 ≤ ts.length
+hc : ∀ (j : Nat), j < i + 1 → n < (nthR rs j).length
+gm : (getEvent (matV rs) (Value.nat i)).snd = rowV (nthR rs i)
+gt : (getEvent (relV ts) (Value.nat i)).snd = Value.nat (nthT ts i)
+gr : (getEvent (rowV (nthR rs i)) (Value.nat n)).snd = enc (nthS (nthR rs i) n)
+hv :
+  program.value 24 [rowV (nthR rs i), rowV w, Value.nat n, enc (S.pos 0)] =
+    some (enc (rowAcc (nthR rs i) w n (S.pos 0)))
+hy :
+  program.value 31 [matV rs, relV ts, rowV w, Value.nat n, Value.nat d, Value.nat i] =
+    some (Value.nat (yesMixed rs ts w n d i))
+hp :
+  program.value 30
+      [Value.nat (nthT ts i), enc (rowAcc (nthR rs i) w n (S.pos 0)),
+        enc (Signed641.multiply (nthS (nthR rs i) n) (S.pos d))] =
+    some
+      (Value.nat
+        (pass (nthT ts i) (rowAcc (nthR rs i) w n (S.pos 0)) (Signed641.multiply (nthS (nthR rs i) n) (S.pos d))))
+h : ¬pass (nthT ts i) (rowAcc (nthR rs i) w n (S.pos 0)) (Signed641.multiply (nthS (nthR rs i) n) (S.pos d)) = 1
+⊢ (1 =
+      if
+          0 =
+            pass (nthT ts i) (rowAcc (nthR rs i) w n (S.pos 0)) (Signed641.multiply (nthS (nthR rs i) n) (S.pos d)) then
+        0
+      else 2) →
+    0 = yesMixed rs ts w n d i
+MixedGraph657.lean:67:154: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
+MixedGraph657.lean:67:154: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 2
+where
+ b := ↑(if t < 2 then 0 else 2)
+MixedGraph657.lean:67:154: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 3
+where
+ b := ↑(Signed641.compare a (S.pos 0))
+MixedGraph657.lean:76:12: error: unsolved goals
+case neg
+ts : List Nat
+w : List S
+i : Nat
+ih : i ≤ ts.length → i ≤ w.length → program.value 33 [relV ts, rowV w, Value.nat i] = some (Value.nat (flags ts w i))
+ht : i + 1 ≤ ts.length
+hw : i + 1 ≤ w.length
+gt : (getEvent (relV ts) (Value.nat i)).snd = Value.nat (nthT ts i)
+gw : (getEvent (rowV w) (Value.nat i)).snd = enc (nthS w i)
+hv : program.value 33 [relV ts, rowV w, Value.nat i] = some (Value.nat (flags ts w i))
+ha : program.value 32 [Value.nat (nthT ts i), enc (nthS w i)] = some (Value.nat (weight (nthT ts i) (nthS w i)))
+h : ¬weight (nthT ts i) (nthS w i) = 0
+hb : ¬flags ts w i = 0
+h2 : ¬weight (nthT ts i) (nthS w i) = 2
+⊢ (1 = if weight (nthT ts i) (nthS w i) < 2 then 0 else 2) → 2 = flags ts w i
+MixedGraph657.lean:93:149: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  0 ≤ b ≤ 1
+where
+ b := ↑f
+MixedGraph657.lean:107:158: error: Expected type must not contain free variables
+  1 = 0 → 0 = contra (colAcc rs w n m (S.pos 0)) (flags ts w m)
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+MixedGraph657.lean:107:158: error: Expected type must not contain free variables
+  1 = 2 → 0 = contra (colAcc rs w n m (S.pos 0)) (flags ts w m)
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+'LoomE4.Linear651.rel_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Linear651.pass_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.yes_mixed_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.one_weight_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.flags_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.contra_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.mixed_no_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit 1
