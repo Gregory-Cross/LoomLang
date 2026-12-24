@@ -10,7 +10,8 @@ It reads a start and the record of its run (editions 3 and 4), follows the progr
   this step      what the next step asks to add
 Nothing here limits a run. The rules are a draft (dot/0563); three of them are open, and each has an option:
   --last-call keep|go|go-not-first   does a call of ANOTHER definition in last place keep its caller? (draft: keep)
-  --unread    keep|drop              does a name that nobody will read again keep its value?          (draft: keep)
+  --unread    keep|drop|never        does a name that nobody will read again keep its value?          (draft: keep;
+                                     never: only a name that nothing reads at all lets go)
   --waiting   count|free             do the places kept by waiting calls count?                       (draft: count)
 Output: --json one line; --table every step; --picture the course as text; --svg FILE the course as a drawing;
   --title TEXT and --says TEXT for the drawing; --limit L the first step that a limit L would refuse."""
@@ -70,7 +71,7 @@ class Walk:
     """Follows the program along the lines of the record. `rows` gets one tuple for each step."""
     def __init__(self, start, record, last="keep", unread="keep", waiting="count", stop_at=None):
         need(start["context"]["descriptors"]["profile"] in ("a3a-pair", "a3b-pair", "a4-pair"), "only editions 3 and 4 are read here")
-        self.p, self.last, self.drop, self.count, self.stop_at = Program(start), last, unread == "drop", waiting == "count", stop_at
+        self.p, self.last, self.unread, self.count, self.stop_at = Program(start), last, unread, waiting == "count", stop_at
         self.it, self.ahead = iter(record), None
         self.size, self.slots, self.owners, self.made = {}, {}, {}, {}                      # of the formed values alive
         self.values = self.calls = self.kept = 0
@@ -93,10 +94,14 @@ class Walk:
     def bind(self, f, name, r): need(name not in f.names, f"{name} is bound twice"); f.names[name] = r; self.own(r)
     def end(self, f, name):
         if name in f.names: self.free(f.names.pop(name))
-        else: need(self.drop, f"{name} is not bound")
-    def sweep(self, f, now=None):
-        """With --unread drop: let go of each name that no part still to come can read."""
-        if not self.drop: return
+        else: need(self.unread != "keep", f"{name} is not bound")
+    def sweep(self, f, now=None, new=()):
+        """With --unread drop: let go of each name that no part still to come can read. With never: of each new name that its scope never reads."""
+        if self.unread == "keep": return
+        if self.unread == "never":
+            for name in new:
+                if name not in self.p.reads(f.d, now): self.end(f, name)
+            return
         live = set(self.p.reads(f.d, now)) if now is not None else set()
         for c in f.conts:
             if c[0] == "parts":
@@ -150,7 +155,7 @@ class Walk:
         if got:
             self.calls = 1; f = Frame(d, True); self.frames.append(f)
             for b in got[1]["bindings"]: self.bind(f, b["binder"], b["reference"])
-            self.sweep(f, p.defs[d]["root"]); self.steps(p.defs[d]["root"])
+            self.sweep(f, p.defs[d]["root"], list(f.names)); self.steps(p.defs[d]["root"])
         for x in iter(self.line, None):
             if x["kind"] == "public-projection":
                 pr = x["projection"]; self.ending = "result" if "result" in pr else "no rule fits" if "failure" in pr else "stopped: " + (pr["stop"].get("axis") or pr["stop"].get("cause", ""))
@@ -192,7 +197,7 @@ class Walk:
                 x = self.structure("let-extension", d, c[1])
                 if not x: return
                 need(same(x["reference"], back), f"line {x['#']}: another value"); f.conts[-1] = ("end", x["binder"])
-                self.bind(f, x["binder"], back); self.free(back); site = p.defs[d]["sites"][c[1]][2]; self.sweep(f, site); continue
+                self.bind(f, x["binder"], back); self.free(back); site = p.defs[d]["sites"][c[1]][2]; self.sweep(f, site, [x["binder"]]); continue
             if c[0] == "choice":
                 x = self.structure("analysis-select", d, c[1])
                 if not x: return
@@ -226,7 +231,7 @@ class Walk:
                     need(sel["body"]["occurrence"] == body, f"line {x['#']}: another branch"); name = f"{f.d}.{s}.b{i}"
                     if name in f.names: name += "'"             # a variable of a rule can have the same name; then nothing in this branch may read it
                     self.bind(f, name, next(a["obtained_reference"] for a in x["accesses"] if "obtained_reference" in a))
-                    f.conts.append(("end", name)); self.free(back); self.sweep(f, body); return body, None
+                    f.conts.append(("end", name)); self.free(back); self.sweep(f, body, [name]); return body, None
             need(n[4] is not None and sel["body"]["occurrence"] == n[4], f"line {x['#']}: another branch"); self.free(back); self.sweep(f, n[4]); return n[4], None
         need("body" not in sel, f"line {x['#']}: a branch for a subject of another kind"); self.free(back); self.sweep(f); return None, NONE
     def call(self, f, c, n):
@@ -253,7 +258,7 @@ class Walk:
             for b in y["selected"]["substitution"]: self.bind(g, b["binder"], b["reference"])
             body = p.defs[target]["rules"][y["selected"]["rule"]]["body"]
             need(y["selected"]["body"]["occurrence"] == body, f"line {y['#']}: another rule")
-        self.sweep(g, body); return body
+        self.sweep(g, body, list(g.names)); return body
 
 def measure(start, path, **o):
     """Two passes: the first finds the peak, the second looks at it."""
@@ -280,7 +285,7 @@ def picture(rows, wide=64, high=12):
 def main():
     a = argparse.ArgumentParser(usage=__doc__.split("usage: ")[1].split("\n")[0], add_help=False)
     a.add_argument("start", nargs="?"); a.add_argument("record", nargs="?"); a.add_argument("-h", "--help", action="store_true")
-    a.add_argument("--last-call", choices=("keep", "go", "go-not-first"), default="keep"); a.add_argument("--unread", choices=("keep", "drop"), default="keep"); a.add_argument("--waiting", choices=("count", "free"), default="count")
+    a.add_argument("--last-call", choices=("keep", "go", "go-not-first"), default="keep"); a.add_argument("--unread", choices=("keep", "drop", "never"), default="keep"); a.add_argument("--waiting", choices=("count", "free"), default="count")
     for o in ("--json", "--table", "--picture"): a.add_argument(o, action="store_true")
     a.add_argument("--svg"); a.add_argument("--title", default=""); a.add_argument("--says", default=""); a.add_argument("--limit", type=int)
     o = a.parse_args()
