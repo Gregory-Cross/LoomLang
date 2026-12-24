@@ -1,0 +1,30 @@
+8c8,9
+< the same bytes. The width of a number that a4-pair forms has a test of its own, compiler/m2/development/a4_limit.py, from edition 4 on."""
+---
+> the same bytes. What costs little is met at the real number too, at and just above, by the evaluator of BUILD itself: a second and smaller limit beside the first, or
+> an evaluator that wasn't made from the sources beside it, would pass the rest. NEW_FOLDER (5 MB) stays; choose it outside the repository. The width of a number that a4-pair forms has a test of its own, compiler/m2/development/a4_limit.py, from edition 4 on."""
+92a94,98
+> # Met at the real number too: which cut has it. Left out is what takes longer than three seconds, or writes 440 MB, or needs a start of more than 8,000,000 bytes.
+> REAL = {"bytes of input": 0, "open containers": 1, "entries under the input": 2, "entries under a literal and the input": 2, "reserved values": 2, "faults of reserved values": 2,
+>         "faults of reserved values on b8-pair": 2, "nodes above one of an admission": 6}
+> 
+> 
+142a149,160
+> def at_real(name, above, evaluator):
+>     """What is wrong with the evaluator of BUILD at its real number, or just above it, or None."""
+>     small, make, words = CASES[name]; number = int(CUTS[REAL[name]][2]); n = number + above
+>     code, out, err = ask(evaluator, make(n), "ordinary")
+>     if above or name.startswith("faults"):
+>         words = re.sub(r"\b%d\b" % small, str(number), words) if above else "%d pre-entry faults" % n
+>         right = (code, out) == (2, b"") and re.search(words, err)
+>     else:
+>         right = code == 0 and out and not err
+>     return None if right else "FAILED %s, %d, the evaluator of BUILD: exit %d, %r" % (name, n, code, err[-200:])
+> 
+> 
+155c173,175
+<     print("%d limits, %d runs" % (len(CASES), len(runs))); print("FAILED" if bad else "PASS")
+---
+>         for why in filter(None, pool.map(lambda r: at_real(*r, real), [(name, above) for name in REAL for above in (0, 1)])):
+>             bad += 1; print(why)
+>     print("%d limits, %d runs, %d at the real number" % (len(CASES), len(runs), 2 * len(REAL))); print("FAILED" if bad else "PASS")

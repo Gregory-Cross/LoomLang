@@ -1,0 +1,22 @@
+diff --git a/compiler/m2/development/a4_limit.py b/compiler/m2/development/a4_limit.py
+index cf694f5..aa0bedc 100644
+--- a/compiler/m2/development/a4_limit.py
++++ b/compiler/m2/development/a4_limit.py
+@@ -22,7 +22,7 @@ CASES = [
+     ("a remainder of 8 digits", "divmod", 256 + 255, 256, {}, None), ("a remainder of 9 digits", "divmod", 512 + 256, 512, {}, 9),
+     ("a quotient of 8 digits", "divmod", 255 * 2 + 1, 2, {}, None), ("a quotient of 9 digits", "divmod", 256 * 2 + 1, 2, {}, 9), ("both of 9 digits: the quotient is named", "divmod", (1 << 9) * (1 << 9) + 511, 1 << 9, {}, 10),
+     ("a short division of 8 digits", "divmod", 255, 256, {}, None), ("a short division of 9 digits", "divmod", 256, 512, {}, 9), ("a division by zero forms no number", "divmod", 1 << 20, 0, {}, None),
+-    ("a product of 8 digits", "mul", 15, 17, {}, None), ("a product of 9 digits", "mul", 16, 16, {}, 9), ("a sum of 9 digits", "add", 255, 1, {}, 9), ("a difference of 9 digits", "sub", 257, 1, {}, 9),
++    ("a product of 8 digits", "mul", 15, 17, {}, None), ("a product of 9 digits", "mul", 16, 16, {}, 9), ("a sum of 9 digits", "add", 255, 1, {}, 9), ("the same on edition 3, which has no such limit", "add", 255, 1, dict(profile="a3b-pair"), None), ("a difference of 9 digits", "sub", 257, 1, {}, 9),
+     ("a left shift to 9 digits", "shl", 1, 8, {}, 9), ("a right shift to 9 digits", "shr", 512, 1, {}, 9), ("`and` of 9 digits", "and", 511, 256, {}, 9), ("`or` of 9 digits", "or", 256, 1, {}, 9), ("`xor` of 9 digits", "xor", 256, 1, {}, 9),
+     ("`xor` of long numbers to a short one", "xor", 1 << 20, (1 << 20) + 1, {}, None), ("a refusal for work comes before the limit", "divmod", 768, 512, dict(W=9), None), ("a refusal for construction comes before it", "divmod", 768, 512, dict(C=12), None),
+     ("a stop before the quote comes before it", "divmod", 768, 512, dict(after="before-quote"), None), ("a stop at hold comes before it", "divmod", 768, 512, dict(after="hold"), None), ("a stop at commit comes after it", "divmod", 768, 512, dict(after="commit"), 9)]
+@@ -31,7 +31,7 @@ CASES = [
+ def start(op, x, y, more):
+     pool = {"x": x, "y": y} if x != y else {"x": x}
+     after = more.get("after")
+-    return dict(batch="L", start="s", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile="a4-pair"), export="b", program="P",
++    return dict(batch="L", start="s", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=more.get("profile", "a4-pair")), export="b", program="P",
+                 schedule=dict(selection=["d", "n", 1], after=after, cause="c") if after else "no-external-interruption", scope="serial-root"), pool=pool, admissions=dict(h="x"), offered=["h"], builtin_pool=[],
+                 grant=dict(W=more.get("W", 10 ** 6), C=more.get("C", 100)), declarations=[], selection=["d", "n", 1],
+                 program=dict(entry="d", definitions=dict(d=dict(parameters=["p"], root="n", sites=dict(n=["prim", op, ["a", "b"]], a=["local", "d.p"], b=["literal", "y" if x != y else "x"])))))

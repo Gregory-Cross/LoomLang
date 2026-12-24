@@ -33,3 +33,7 @@ A no claims nothing about the program. It may be wrong, out of scope, or too lon
 - S1. A comment that contains a newline is one space in C, so a directive goes on after it. The file counts lines by newlines in comments too, so `#include "a1.h" /*(newline)*/ tokens` is read as two lines; C drops the tokens.
 - S2. The subset of `#define`s.
 - S3. Unread columns, above.
+
+## What became of the suspicions (added after looking them up in the runtime)
+
+All three are holes; see [HOLES.md](HOLES.md). S3 was the largest: `alternative` of an analysis is its number of arms, and the runtime uses it to choose the path.
