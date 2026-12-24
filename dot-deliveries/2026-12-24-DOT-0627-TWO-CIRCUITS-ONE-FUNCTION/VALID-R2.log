@@ -1,0 +1,80 @@
+CircuitValidate627.lean:19:56: error(lean.unknownIdentifier): Unknown identifier `imp_iff_not_or`
+CircuitValidate627.lean:19:36: error: Type mismatch: After simplification, term
+  h
+ has type
+  op < 4 ∧ a < k ∧ b < k ∧ (¬op = 3 ∨ a = b)
+but is expected to have type
+  op < 4 ∧ a < k ∧ b < k ∧ (op = 3 → a = b)
+CircuitValidate627.lean:23:25: error(lean.unknownIdentifier): Unknown identifier `imp_iff_not_or`
+CircuitValidate627.lean:23:5: error: Type mismatch: After simplification, term
+  hg
+ has type
+  op < 4 ∧ a < k ∧ b < k ∧ (op = 3 → a = b)
+but is expected to have type
+  op < 4 ∧ a < k ∧ b < k ∧ (¬op = 3 ∨ a = b)
+CircuitValidate627.lean:63:3: error: unsolved goals
+case neg
+k : Nat
+y : Option Value
+op a b : Nat
+ho : op < 4
+ha : k ≤ a
+hb : k ≤ b
+hc : ¬op = 3
+hd : ¬a = b
+⊢ (if a < k then if b < k then y else some (Value.nat 0) else some (Value.nat 0)) =
+    if a < k ∧ b < k then y else some (Value.nat 0)
+
+case neg
+k : Nat
+y : Option Value
+op a b : Nat
+ho : 4 ≤ op
+ha : a < k
+hb : k ≤ b
+hc : ¬op = 3
+hd : ¬a = b
+⊢ (if op < 4 then if b < k then y else some (Value.nat 0) else some (Value.nat 0)) =
+    if op < 4 ∧ b < k then y else some (Value.nat 0)
+
+case neg
+k : Nat
+y : Option Value
+op a b : Nat
+ho : 4 ≤ op
+ha : k ≤ a
+hb : b < k
+hc : ¬op = 3
+hd : ¬a = b
+⊢ (if op < 4 then if a < k then y else some (Value.nat 0) else some (Value.nat 0)) =
+    if op < 4 ∧ a < k then y else some (Value.nat 0)
+
+case pos
+k : Nat
+y : Option Value
+op a b : Nat
+ho : 4 ≤ op
+hb : k ≤ b
+hc : ¬op = 3
+hd : a = b
+⊢ (if op < 4 then if b < k then y else some (Value.nat 0) else some (Value.nat 0)) =
+    if op < 4 ∧ b < k then y else some (Value.nat 0)
+
+case neg
+k : Nat
+y : Option Value
+op a b : Nat
+ho : 4 ≤ op
+ha : k ≤ a
+hb : k ≤ b
+hc : ¬op = 3
+hd : ¬a = b
+⊢ (if op < 4 then if a < k then if b < k then y else some (Value.nat 0) else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    if op < 4 ∧ a < k ∧ b < k then y else some (Value.nat 0)
+'LoomE4.Circuit627.gateValid_sem' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.raw_extract' depends on axioms: [propext, sorryAx]
+
+real	0m3.026s
+user	0m2.423s
+sys	0m0.620s

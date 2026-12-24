@@ -1,0 +1,35 @@
+CircuitMain627.lean:33:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 19 [Value.nat 0, Value.nat n, Value.nat (2 ^ n), linked []]
+in the target expression
+  ((program.value 19 [Value.nat 0, Value.nat n, Value.nat (2 ^ n), Value.tuple []]).bind fun v =>
+      (program.value 20 [Value.nat n, gatesVal a, Value.nat a.length, Value.nat 0, v, Value.nat (2 ^ 2 ^ n - 1)]).bind
+        fun y =>
+        (program.value 20 [Value.nat n, gatesVal b, Value.nat b.length, Value.nat 0, v, Value.nat (2 ^ 2 ^ n - 1)]).bind
+          fun y_1 =>
+          program.value 21
+            [(primEvent PrimOp.bxor (getEvent y (Value.nat 0)).snd (getEvent y_1 (Value.nat 0)).snd).snd,
+              Value.nat (2 ^ n)]) =
+    some (answer n a b)
+
+n : Nat
+a b : List Gate
+hn : 0 < n
+ha : validAt n a
+hb : validAt n b
+⊢ ((program.value 19 [Value.nat 0, Value.nat n, Value.nat (2 ^ n), Value.tuple []]).bind fun v =>
+      (program.value 20 [Value.nat n, gatesVal a, Value.nat a.length, Value.nat 0, v, Value.nat (2 ^ 2 ^ n - 1)]).bind
+        fun y =>
+        (program.value 20 [Value.nat n, gatesVal b, Value.nat b.length, Value.nat 0, v, Value.nat (2 ^ 2 ^ n - 1)]).bind
+          fun y_1 =>
+          program.value 21
+            [(primEvent PrimOp.bxor (getEvent y (Value.nat 0)).snd (getEvent y_1 (Value.nat 0)).snd).snd,
+              Value.nat (2 ^ n)]) =
+    some (answer n a b)
+'LoomE4.Circuit627.check_typed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.answer_yes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.answer_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.exact_whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.871s
+user	0m1.322s
+sys	0m0.571s

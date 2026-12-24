@@ -1,0 +1,65 @@
+CircuitValidate627.lean:19:36: error: Type mismatch: After simplification, term
+  h
+ has type
+  op < 4 ∧ a < k ∧ b < k ∧ (¬op = 3 ∨ a = b)
+but is expected to have type
+  op < 4 ∧ a < k ∧ b < k ∧ (op = 3 → a = b)
+CircuitValidate627.lean:23:5: error: Type mismatch: After simplification, term
+  hg
+ has type
+  op < 4 ∧ a < k ∧ b < k ∧ (op = 3 → a = b)
+but is expected to have type
+  op < 4 ∧ a < k ∧ b < k ∧ (¬op = 3 ∨ a = b)
+CircuitValidate627.lean:63:3: error: unsolved goals
+case pos.nat.nat.nat.isTrue
+k : Nat
+y : Option Value
+n✝² n✝¹ n✝ : Nat
+h✝ : n✝² < 4
+⊢ (if n✝¹ < k then
+      if n✝ < k then if n✝² = 3 then if n✝¹ = n✝ then y else some (Value.nat 0) else y else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    if n✝¹ < k ∧ n✝ < k ∧ (¬n✝² = 3 ∨ n✝¹ = n✝) then y else some (Value.nat 0)
+
+case pos.nat.nat.nat.isFalse
+k : Nat
+y : Option Value
+n✝² n✝¹ n✝ : Nat
+h✝ : 4 ≤ n✝²
+⊢ n✝² < 4 → n✝¹ < k → n✝ < k → ¬n✝² = 3 ∨ n✝¹ = n✝ → some (Value.nat 0) = y
+CircuitValidate627.lean:68:5: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case neg
+k : Nat
+y : Option Value
+vs : List Value
+h : ¬vs.length = 3
+⊢ some (Value.nat 0) =
+    if
+        Option.any (legalB k)
+            (match Value.tuple vs with
+            | Value.tuple [Value.nat op, Value.nat a, Value.nat b] => some { op := op, a := a, b := b }
+            | x => none) =
+          true then
+      y
+    else some (Value.nat 0)
+CircuitValidate627.lean:87:5: error: Type mismatch: After simplification, term
+  hh
+ has type
+  @Eq (Option Value)
+    (program.value 17
+      [Value.nat n, Value.tuple (pre ++ v :: vs), Value.nat (pre.length + (vs.length + 1)), Value.nat (pre.length + 1)])
+    (some (Value.nat (if rawValid (n + (pre.length + 1)) vs = true then 1 else 0)))
+but is expected to have type
+  @Eq (Option Value)
+    (program.value 17
+      [Value.nat n, Value.tuple (pre ++ v :: vs), Value.nat (pre.length + (vs.length + 1)), Value.nat (pre.length + 1)])
+    (some (Value.nat (if rawValid (n + pre.length + 1) vs = true then 1 else 0)))
+'LoomE4.Circuit627.gateValid_sem' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.raw_extract' depends on axioms: [propext, sorryAx]
+
+real	0m2.384s
+user	0m2.032s
+sys	0m0.357s

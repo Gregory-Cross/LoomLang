@@ -1,0 +1,34 @@
+CircuitRaw627.lean:18:35: error: unsolved goals
+n✝ : Nat
+fields✝¹ fields✝ : List Value
+h : [Value.nat n✝, Value.tuple fields✝¹, Value.tuple fields✝].length = 3
+⊢ ¬n✝ = 0 →
+    ((program.value 17 [Value.nat n✝, Value.tuple fields✝¹, Value.nat fields✝¹.length, Value.nat 0]).bind fun y =>
+        match (primEvent PrimOp.compare y (Value.nat 1)).snd with
+        | Value.case c j p =>
+          if c = { name := "order", count := 3 } then
+            if 1 = j then
+              (program.value 17 [Value.nat n✝, Value.tuple fields✝, Value.nat fields✝.length, Value.nat 0]).bind
+                fun y =>
+                match (primEvent PrimOp.compare y (Value.nat 1)).snd with
+                | Value.case c j p =>
+                  if c = { name := "order", count := 3 } then
+                    if 1 = j then
+                      program.value 22
+                        [Value.nat n✝, Value.tuple fields✝¹, Value.tuple fields✝, Value.nat fields✝¹.length,
+                          Value.nat fields✝.length]
+                    else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                  else some (Value.case option 0 Value.empty)
+                | x => some (Value.case option 0 Value.empty)
+            else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+          else some (Value.case option 0 Value.empty)
+        | x => some (Value.case option 0 Value.empty)) =
+      some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+CircuitRaw627.lean:19:5: error: No goals to be solved
+'LoomE4.Circuit627.raw_total' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.raw_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.raw_run' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m5.865s
+user	0m5.293s
+sys	0m0.559s

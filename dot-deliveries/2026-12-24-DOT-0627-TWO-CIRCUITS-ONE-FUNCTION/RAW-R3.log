@@ -1,0 +1,42 @@
+CircuitRaw627.lean:26:9: error: unsolved goals
+case neg
+n : Nat
+as bs : List Value
+h : [Value.nat n, Value.tuple as, Value.tuple bs].length = 3
+hn : 0 < n
+ha : rawValid n as = true
+hb : ¬rawValid n bs = true
+hva : program.value 17 [Value.nat n, Value.tuple as, Value.nat as.length, Value.nat 0] = some (Value.nat 1)
+hvb : program.value 17 [Value.nat n, Value.tuple bs, Value.nat bs.length, Value.nat 0] = some (Value.nat 0)
+⊢ Network.onOrder (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd
+      (fun p =>
+        Network.onOrder (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd
+          (fun p =>
+            program.value 22 [Value.nat n, Value.tuple as, Value.tuple bs, Value.nat as.length, Value.nat bs.length])
+          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+CircuitRaw627.lean:32:7: error: unsolved goals
+case neg
+n : Nat
+as bs : List Value
+h : [Value.nat n, Value.tuple as, Value.tuple bs].length = 3
+hn : 0 < n
+ha : ¬rawValid n as = true
+hva : program.value 17 [Value.nat n, Value.tuple as, Value.nat as.length, Value.nat 0] = some (Value.nat 0)
+⊢ Network.onOrder (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd
+      (fun p =>
+        (program.value 17 [Value.nat n, Value.tuple bs, Value.nat bs.length, Value.nat 0]).bind fun y =>
+          Network.onOrder (primEvent PrimOp.compare y (Value.nat 1)).snd
+            (fun p =>
+              program.value 22 [Value.nat n, Value.tuple as, Value.tuple bs, Value.nat as.length, Value.nat bs.length])
+            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+'LoomE4.Circuit627.raw_total' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.raw_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.raw_run' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m6.782s
+user	0m6.269s
+sys	0m0.504s

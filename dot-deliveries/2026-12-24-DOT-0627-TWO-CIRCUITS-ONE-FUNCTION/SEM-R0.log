@@ -1,0 +1,151 @@
+CircuitSem627.lean:37:11: error: `simp` made no progress
+CircuitSem627.lean:58:20: warning: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+CircuitSem627.lean:73:7: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 7 [linked cols, Value.nat (n + pre.length - 1 - g.a)]
+in the target expression
+  ((program.value 7
+          [linked cols,
+            (primEvent PrimOp.sub (Value.nat (n + pre.length - 1))
+                (match
+                    (match gatesVal (pre ++ g :: gs), Value.nat pre.length with
+                      | Value.tuple vs, Value.nat i =>
+                        match vs[i]? with
+                        | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                        | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                      | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd,
+                    Value.nat 1 with
+                  | Value.tuple vs, Value.nat i =>
+                    match vs[i]? with
+                    | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                    | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                  | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd).snd]).bind
+      fun v =>
+      (program.value 7
+            [linked cols,
+              (primEvent PrimOp.sub (Value.nat (n + pre.length - 1))
+                  (match
+                      (match gatesVal (pre ++ g :: gs), Value.nat pre.length with
+                        | Value.tuple vs, Value.nat i =>
+                          match vs[i]? with
+                          | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                          | none =>
+                            (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                        | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd,
+                      Value.nat 2 with
+                    | Value.tuple vs, Value.nat i =>
+                      match vs[i]? with
+                      | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                      | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                    | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd).snd]).bind
+        fun v_1 =>
+        (program.value 18
+              [(match
+                    (match gatesVal (pre ++ g :: gs), Value.nat pre.length with
+                      | Value.tuple vs, Value.nat i =>
+                        match vs[i]? with
+                        | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                        | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                      | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd,
+                    Value.nat 0 with
+                  | Value.tuple vs, Value.nat i =>
+                    match vs[i]? with
+                    | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                    | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                  | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd,
+                v, v_1, Value.nat all]).bind
+          fun y =>
+          program.value 20
+            [Value.nat n, gatesVal (pre ++ g :: gs), Value.nat (pre ++ g :: gs).length, Value.nat (pre.length + 1),
+              Value.tuple [y, linked cols], Value.nat all]) =
+    some (linked (maskRun all cols (g :: gs)))
+
+case cons
+n all : Nat
+g : Gate
+gs : List Gate
+ih :
+  ∀ (pre : List Gate) (cols : List Nat),
+    cols.length = n + pre.length →
+      validAt (n + pre.length) gs →
+        program.value 20
+            [Value.nat n, gatesVal (pre ++ gs), Value.nat (pre ++ gs).length, Value.nat pre.length, linked cols,
+              Value.nat all] =
+          some (linked (maskRun all cols gs))
+pre : List Gate
+cols : List Nat
+hl : cols.length = n + pre.length
+hle : pre.length < (pre ++ g :: gs).length
+hneq : pre.length ≠ (pre ++ g :: gs).length
+hget : (getEvent (gatesVal (pre ++ g :: gs)) (Value.nat pre.length)).snd = gateVal g
+hgs : validAt (n + pre.length + 1) gs
+ho : g.op < 4
+ha : g.a < n + pre.length
+hb : g.b < n + pre.length
+hn : g.op = 3 → g.a = g.b
+⊢ ((program.value 7
+          [linked cols,
+            (primEvent PrimOp.sub (Value.nat (n + pre.length - 1))
+                (match
+                    (match gatesVal (pre ++ g :: gs), Value.nat pre.length with
+                      | Value.tuple vs, Value.nat i =>
+                        match vs[i]? with
+                        | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                        | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                      | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd,
+                    Value.nat 1 with
+                  | Value.tuple vs, Value.nat i =>
+                    match vs[i]? with
+                    | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                    | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                  | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd).snd]).bind
+      fun v =>
+      (program.value 7
+            [linked cols,
+              (primEvent PrimOp.sub (Value.nat (n + pre.length - 1))
+                  (match
+                      (match gatesVal (pre ++ g :: gs), Value.nat pre.length with
+                        | Value.tuple vs, Value.nat i =>
+                          match vs[i]? with
+                          | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                          | none =>
+                            (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                        | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd,
+                      Value.nat 2 with
+                    | Value.tuple vs, Value.nat i =>
+                      match vs[i]? with
+                      | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                      | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                    | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd).snd]).bind
+        fun v_1 =>
+        (program.value 18
+              [(match
+                    (match gatesVal (pre ++ g :: gs), Value.nat pre.length with
+                      | Value.tuple vs, Value.nat i =>
+                        match vs[i]? with
+                        | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                        | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                      | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd,
+                    Value.nat 0 with
+                  | Value.tuple vs, Value.nat i =>
+                    match vs[i]? with
+                    | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                    | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+                  | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd,
+                v, v_1, Value.nat all]).bind
+          fun y =>
+          program.value 20
+            [Value.nat n, gatesVal (pre ++ g :: gs), Value.nat (pre ++ g :: gs).length, Value.nat (pre.length + 1),
+              Value.tuple [y, linked cols], Value.nat all]) =
+    some (linked (maskRun all cols (g :: gs)))
+'LoomE4.Circuit627.gateOp_sem' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.inputs_sem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.gates_sem' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.248s
+user	0m1.699s
+sys	0m0.540s

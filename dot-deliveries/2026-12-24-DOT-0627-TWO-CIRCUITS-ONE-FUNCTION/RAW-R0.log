@@ -1,0 +1,176 @@
+CircuitRaw627.lean:21:30: error: Application type mismatch: The argument
+  as
+has type
+  Nat
+but is expected to have type
+  List Value
+in the application
+  rawValid n as
+CircuitRaw627.lean:22:32: error: Application type mismatch: The argument
+  bs
+has type
+  Nat
+but is expected to have type
+  List Value
+in the application
+  rawValid n bs
+CircuitRaw627.lean:23:45: error: Application type mismatch: The argument
+  as
+has type
+  Nat
+but is expected to have type
+  List Value
+in the application
+  raw_extract n as
+CircuitRaw627.lean:28:40: error: Application type mismatch: The argument
+  as
+has type
+  Nat
+but is expected to have type
+  List Value
+in the application
+  gateValid_sem n [] as
+CircuitRaw627.lean:29:40: error: Application type mismatch: The argument
+  bs
+has type
+  Nat
+but is expected to have type
+  List Value
+in the application
+  gateValid_sem n [] bs
+CircuitRaw627.lean:26:9: error: unsolved goals
+case neg
+n as bs : Nat
+h : [Value.nat n, Value.nat as, Value.nat bs].length = 3
+hn : 0 < n
+ha : rawValid n sorry = true
+hb : ¬rawValid n sorry = true
+hva hvb :
+  program.value 17 [Value.nat n, Value.tuple (sorry ()), Value.nat (sorry ()).length, Value.nat 0] = some (Value.nat 1)
+⊢ ebit Value.none Value.none = 1 →
+    ((program.value 17 [Value.nat n, Value.nat as, Value.none, Value.nat 0]).bind fun y =>
+        Network.onOrder (primEvent PrimOp.compare y (Value.nat 1)).snd
+          (fun p =>
+            (program.value 17 [Value.nat n, Value.nat bs, Value.none, Value.nat 0]).bind fun y =>
+              Network.onOrder (primEvent PrimOp.compare y (Value.nat 1)).snd
+                (fun p => program.value 22 [Value.nat n, Value.nat as, Value.nat bs, Value.none, Value.none])
+                (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))) =
+      some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+CircuitRaw627.lean:34:38: error: Application type mismatch: The argument
+  as
+has type
+  Nat
+but is expected to have type
+  List Value
+in the application
+  gateValid_sem n [] as
+CircuitRaw627.lean:32:7: error: unsolved goals
+case neg
+n as bs : Nat
+h : [Value.nat n, Value.nat as, Value.nat bs].length = 3
+hn : 0 < n
+ha : ¬rawValid n sorry = true
+hva :
+  program.value 17 [Value.nat n, Value.tuple (sorry ()), Value.nat (sorry ()).length, Value.nat 0] = some (Value.nat 0)
+⊢ ebit Value.none Value.none = 1 →
+    ((program.value 17 [Value.nat n, Value.nat as, Value.none, Value.nat 0]).bind fun y =>
+        Network.onOrder (primEvent PrimOp.compare y (Value.nat 1)).snd
+          (fun p =>
+            (program.value 17 [Value.nat n, Value.nat bs, Value.none, Value.nat 0]).bind fun y =>
+              Network.onOrder (primEvent PrimOp.compare y (Value.nat 1)).snd
+                (fun p => program.value 22 [Value.nat n, Value.nat as, Value.nat bs, Value.none, Value.none])
+                (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))) =
+      some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+CircuitRaw627.lean:15:3: error: unsolved goals
+case pos.nat.nat.tuple
+n✝¹ n✝ : Nat
+fields✝ : List Value
+h : [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝].length = 3
+⊢ ∃ w,
+    program.value 23 [Value.tuple [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝]] = some w ∧
+      outcome (Value.tuple [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝]) w
+
+case pos.nat.nat.case
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h : [Value.nat n✝¹, Value.nat n✝, Value.case choice✝ number✝ payload✝].length = 3
+⊢ ∃ w,
+    program.value 23 [Value.tuple [Value.nat n✝¹, Value.nat n✝, Value.case choice✝ number✝ payload✝]] = some w ∧
+      outcome (Value.tuple [Value.nat n✝¹, Value.nat n✝, Value.case choice✝ number✝ payload✝]) w
+
+case pos.nat.tuple.nat
+n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h : [Value.nat n✝¹, Value.tuple fields✝, Value.nat n✝].length = 3
+⊢ ∃ w,
+    program.value 23 [Value.tuple [Value.nat n✝¹, Value.tuple fields✝, Value.nat n✝]] = some w ∧
+      outcome (Value.tuple [Value.nat n✝¹, Value.tuple fields✝, Value.nat n✝]) w
+
+case pos.nat.tuple.tuple
+n✝ : Nat
+fields✝¹ fields✝ : List Value
+h : [Value.nat n✝, Value.tuple fields✝¹, Value.tuple fields✝].length = 3
+⊢ ∃ w,
+    program.value 23 [Value.tuple [Value.nat n✝, Value.tuple fields✝¹, Value.tuple fields✝]] = some w ∧
+      outcome (Value.tuple [Value.nat n✝, Value.tuple fields✝¹, Value.tuple fields✝]) w
+
+case pos.nat.tuple.case
+n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h : [Value.nat n✝, Value.tuple fields✝, Value.case choice✝ number✝ payload✝].length = 3
+⊢ ∃ w,
+    program.value 23 [Value.tuple [Value.nat n✝, Value.tuple fields✝, Value.case choice✝ number✝ payload✝]] = some w ∧
+      outcome (Value.tuple [Value.nat n✝, Value.tuple fields✝, Value.case choice✝ number✝ payload✝]) w
+
+case pos.nat.case.nat
+n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h : [Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝].length = 3
+⊢ ∃ w,
+    program.value 23 [Value.tuple [Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝]] = some w ∧
+      outcome (Value.tuple [Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝]) w
+
+case pos.nat.case.tuple
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h : [Value.nat n✝, Value.case choice✝ number✝ payload✝, Value.tuple fields✝].length = 3
+⊢ ∃ w,
+    program.value 23 [Value.tuple [Value.nat n✝, Value.case choice✝ number✝ payload✝, Value.tuple fields✝]] = some w ∧
+      outcome (Value.tuple [Value.nat n✝, Value.case choice✝ number✝ payload✝, Value.tuple fields✝]) w
+
+case pos.nat.case.case
+n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h : [Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝].length = 3
+⊢ ∃ w,
+    program.value 23
+          [Value.tuple [Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝]] =
+        some w ∧
+      outcome (Value.tuple [Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝])
+        w
+'LoomE4.Circuit627.raw_total' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.raw_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Circuit627.raw_run' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m5.129s
+user	0m4.530s
+sys	0m0.584s

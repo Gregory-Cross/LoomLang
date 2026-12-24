@@ -1,0 +1,147 @@
+CircuitMath627.lean:38:34: error: Tactic `rfl` failed: The left-hand side
+  (none.getD 0).testBit j
+is not definitionally equal to the right-hand side
+  (Option.map (fun x => x.testBit j) none).getD false
+
+case none
+j : Nat
+cols : List Nat
+i : Nat
+⊢ (none.getD 0).testBit j = (Option.map (fun x => x.testBit j) none).getD false
+CircuitMath627.lean:42:1: error: Tactic `apply` failed: could not unify the conclusion of `@List.map_congr_left`
+  List.map ?f ?l = List.map ?g ?l
+with the goal
+  Nat = Bool
+
+Note: The full type of `@List.map_congr_left` is
+  ∀ {α : Type ?u.24} {l : List α} {α_1 : Type ?u.23} {f g : α → α_1},
+    (∀ (a : α), a ∈ l → f a = g a) → List.map f l = List.map g l
+
+case e_f.e_2
+n j : Nat
+hj : j < 2 ^ n
+⊢ Nat = Bool
+CircuitMath627.lean:50:26: warning: `if_true` has been deprecated: Use `ite_true` instead
+CircuitMath627.lean:50:34: warning: `if_false` has been deprecated: Use `ite_false` instead
+CircuitMath627.lean:50:26: warning: `if_true` has been deprecated: Use `ite_true` instead
+CircuitMath627.lean:50:34: warning: `if_false` has been deprecated: Use `ite_false` instead
+CircuitMath627.lean:50:11: error: simp_all made no progress
+CircuitMath627.lean:50:26: warning: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [if_false, Nat.testBit_and, Nat.testBit_or, Nat.testBit_xor]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CircuitMath627.lean:50:34: warning: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [if_true, Nat.testBit_and, Nat.testBit_or, Nat.testBit_xor]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CircuitMath627.lean:50:59: warning: This simp argument is unused:
+  Nat.testBit_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [if_true, if_false, Nat.testBit_and, Nat.testBit_xor]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CircuitMath627.lean:50:74: warning: This simp argument is unused:
+  Nat.testBit_xor
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [if_true, if_false, Nat.testBit_and, Nat.testBit_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CircuitMath627.lean:60:7: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (maskOp (allMask n) ?m.29 ?m.30 ?m.31).testBit j
+in the target expression
+  List.map (fun x => x.testBit j)
+      (maskRun (allMask n) (maskOp (allMask n) g.op (readLine 0 cols g.a) (readLine 0 cols g.b) :: cols) gs) =
+    boolRun
+      (boolOp g.op (readLine false (List.map (fun x => x.testBit j) cols) g.a)
+          (readLine false (List.map (fun x => x.testBit j) cols) g.b) ::
+        List.map (fun x => x.testBit j) cols)
+      gs
+
+case cons
+n j : Nat
+hj : j < 2 ^ n
+g : Gate
+gs : List Gate
+ih : ∀ (cols : List Nat), bitMap j (maskRun (allMask n) cols gs) = boolRun (bitMap j cols) gs
+cols : List Nat
+⊢ List.map (fun x => x.testBit j)
+      (maskRun (allMask n) (maskOp (allMask n) g.op (readLine 0 cols g.a) (readLine 0 cols g.b) :: cols) gs) =
+    boolRun
+      (boolOp g.op (readLine false (List.map (fun x => x.testBit j) cols) g.a)
+          (readLine false (List.map (fun x => x.testBit j) cols) g.b) ::
+        List.map (fun x => x.testBit j) cols)
+      gs
+CircuitMath627.lean:59:30: warning: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [maskRun, boolRun, maskStep, boolStep, bitMap, List.map_cons]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CircuitMath627.lean:59:58: warning: This simp argument is unused:
+  List.map_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [maskRun, boolRun, ih, maskStep, boolStep, bitMap]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CircuitMath627.lean:68:48: error: Tactic `rfl` failed: The left-hand side
+  ([].headD 0).testBit j
+is not definitionally equal to the right-hand side
+  (bitMap j []).headD false
+
+case nil
+n j : Nat
+hj : j < 2 ^ n
+gs : List Gate
+h : bitMap j (maskRun (allMask n) (initMasks n) gs) = boolRun (initBits n j) gs
+⊢ ([].headD 0).testBit j = (bitMap j []).headD false
+CircuitMath627.lean:74:13: error: Function expected at
+  Nat.testBit_lt_two_pow ha
+but this term has type
+  a.testBit (2 ^ n) = false
+
+Note: Expected a function because this term is being applied to the argument
+  (by omega : 2 ^ n ≤ j)
+CircuitMath627.lean:71:38: error: unsolved goals
+n op a b : Nat
+ha : a < 2 ^ 2 ^ n
+hb : b < 2 ^ 2 ^ n
+j : Nat
+hj : j ≥ 2 ^ n
+⊢ (maskOp (allMask n) op a b).testBit j = false
+CircuitMath627.lean:118:14: error: Function expected at
+  Nat.testBit_lt_two_pow (packed_bound n a)
+but this term has type
+  (packedOut n a).testBit (2 ^ n) = false
+
+Note: Expected a function because this term is being applied to the argument
+  (by omega : 2 ^ n ≤ j)
+CircuitMath627.lean:125:4: error: unknown tactic
+CircuitMath627.lean:124:14: error: unsolved goals
+n : Nat
+a b : List Gate
+h : packedOut n a ≠ packedOut n b
+m : Nat := packedOut n a ^^^ packedOut n b
+⊢ 0 < m
+CircuitMath627.lean:122:101: error: unsolved goals
+n : Nat
+a b : List Gate
+h : packedOut n a ≠ packedOut n b
+m : Nat := packedOut n a ^^^ packedOut n b
+hm : 0 < m
+⊢ ∃ j, j < 2 ^ n ∧ Network.findMask n (packedOut n a ^^^ packedOut n b) 0 = j ∧ bitOut n j a ≠ bitOut n j b
+'LoomE4.Circuit627.equal_iff' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Circuit627.mismatch' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m0.949s
+user	0m0.757s
+sys	0m0.225s
