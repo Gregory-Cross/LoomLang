@@ -1,0 +1,221 @@
+--- a/compiler/m2/machine/check_image.py
++++ b/compiler/m2/machine/check_image.py
+@@ -189,25 +189,32 @@
+ 
+ 
+ def silent_end(body, i, where, check, answer=None):
+-    """From instruction i on the function only ends: no call, and with this answer if one is given."""
+-    met, left, said = set(), [i], set()
++    """No later call, every path ends, with the stated answer (or unchanged helper reply)."""
++    seen, left, edges, ends = set(), [(i, False)], {}, 0
+     while left:
+-        i = left.pop()
+-        if i in met:
+-            continue
+-        met.add(i)
++        state = left.pop()
++        if state in seen:
++            continue
++        seen.add(state)
++        i, written = state
+         require(i < len(body.code), "end without a return", **where)
+         word, rest = body.code[i]
+         require(word != "call", check, actual=rest, **where)
+-        if word.startswith("j"):
+-            left.append(body.target(i))
+-        elif ANSWER.search(rest) and not word.startswith(("cmp", "test")):
+-            said.add((word, rest))
+-        if word not in RETURNS | {"jmp"}:
+-            left.append(i + 1)
+-    require(any(body.code[i][0] in RETURNS for i in met), "way without an end", **where)
+-    if answer is not None:
+-        agree(sorted(said), [("movl", "$%d, %%eax" % answer)], "answer at the end", **where)
++        if not word.startswith("j") and ANSWER.search(rest) and not word.startswith(("cmp", "test")):
++            require(answer is not None and (word, rest) == ("movl", "$%d, %%eax" % answer), "answer at the end", **where)
++            written = True
++        if word in RETURNS:
++            require(answer is None or written, "answer not set on a return path", **where)
++            ends += 1
++            continue
++        targets = ([body.target(i)] if word.startswith("j") else []) + ([i + 1] if word != "jmp" else [])
++        edges.setdefault(i, set()).update(targets)
++        left.extend((j, written) for j in targets)
++    require(ends > 0, "way without an end", **where)
++    try:
++        TopologicalSorter(edges).prepare()
++    except CycleError:
++        require(False, "way of silent return may repeat", **where)
+ 
+ 
+ def checked_driver(name, body, planned):
+@@ -218,23 +225,24 @@
+     where, code = body.where, body.code
+     fixed_stack(body)
+     # The state of a path: the next instruction, the number in r8, the last comparison with a number, and the comparison that this path has met.
+-    seen, left, called, after, asked, carried = set(), [(0, None, None, None)], set(), {}, set(), set()
++    seen, left, called, after, asked, carried = set(), [(0, None, None, None, False)], set(), {}, set(), set()
+     while left:
+         state = left.pop()
+         if state in seen:
+             continue
+         seen.add(state)
+-        i, site, compared, met = state
++        i, site, compared, met, initialized = state
+         require(i < len(code), "end without a return", **where)
+         word, rest = code[i]
+         following = []
+         if word == "call":
+             if rest == "a1_carry":  # the arguments of the first call come into the driver's array: once, and before any other call
+-                require(not any(x[0] == "call" for x in code[:i]) and met is None, "carry of a driver", **where)
++                require(not any(x[0] == "call" for x in code[:i]) and met is None and not initialized, "carry of a driver", **where)
+                 carried.add(i)
+-                left.append((i + 1, None, None, None))
++                left.append((i + 1, None, None, None, True))
+                 after.setdefault(i, set()).add(i + 1)
+                 continue
++            require(initialized, "dispatch without initialized driver arguments", **where)
+             require(rest == "a1_lost" or GENERATED.fullmatch(rest), "call in a driver", actual=rest, **where)
+             if rest != "a1_lost":
+                 require(site is not None, "site of a call", actual=rest, **where)
+@@ -243,24 +251,26 @@
+                 called.add((site, rest))
+                 yes, no = body.answers(i)
+                 silent_end(body, no, where, "call after a refusal", 0)
+-                left.append((yes, None, None, None))
++                left.append((yes, None, None, None, initialized))
+                 after[i] = set()
+                 continue
+             silent_end(body, i + 1, where, "call after a refusal")  # its own answer is that of the helper
+             after[i] = set()
+             continue
+         elif word.startswith("j"):
+-            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None))
++            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None, initialized))
+             if word != "jmp":
+-                following.append((i + 1, site, compared, compared if word == "jne" else None))
+-            if word == "jne" and compared and compared[0] == 0:
+-                silent_end(body, i + 1, where, "call after the last definition", 1)
++                following.append((i + 1, site, compared, compared if word == "jne" else None, initialized))
++            if word in ("je", "jne") and compared and compared[0] == 0:
++                zero = body.target(i) if word == "je" else i + 1
++                silent_end(body, zero, where, "call after the last definition", 1)
+         elif word in RETURNS:
++            require(initialized, "return without initialized driver arguments", **where)
+             require(met is not None and met[0] == 0, "end of a driver", actual=met and met[0], expected=0, **where)
+             asked.add(met[1])
+         else:
+             equal = re.fullmatch(r"\$(\d+), (\S+)", rest) if word == "cmpq" else None
+-            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met))
++            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met, initialized))
+         left += following
+         after.setdefault(i, set()).update(at for at, *_ in following)
+     require(len(carried) == 1, "carry of a driver", actual=len(carried), **where)
+@@ -281,6 +291,7 @@
+         return checked_driver(name, body, planned)
+     where, code, jumps, hands = body.where, body.code, planned["jumps"], planned.get("hands", [])
+     ends = sorted([*jumps, *hands])
++    ordinary = dict(planned["calls"])
+     head = body.head(["a1_step"] if name == "root" else ["a1_receive"] * planned["parameters"] + ["a1_close"]) if jumps else None
+     if jumps:
+         first = code[body.next_call(head)][1]
+@@ -290,20 +301,27 @@
+     most = max((len(cells) for _, cells in planned["releases"]), default=0)
+     # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, the cells released since then (None if the text
+     # does not tell), the site of the step that was the last call, and whether the last call may enter the head.
+-    seen, left = set(), [(0, None, None, None, None, False)]
++    seen, left, split_edges = set(), [(0, None, None, None, None, False, False, None)], {}
+     while left:
+         state = left.pop()
+         if state in seen:
+             continue
+         seen.add(state)
+-        i, site, jumping, cells, step, enters = state
++        i, site, jumping, cells, step, enters, tail_failed, answer = state
+         require(i < len(code), "end without a return", **where)
+         word, rest = code[i]
+         if i == head:
+             require(enters, "way into the jump head", **where)
+         if word in RETURNS:
++            require(jumping not in hands, "return before paid handover", **where)
++            require(step not in ordinary, "return before paid ordinary call", **where)
++            require(not tail_failed or answer == 0, "failed handover must return refusal", **where)
+             continue
+         if word == "call":
++            if step in ordinary and rest != "fill":
++                require(site == step and rest == ordinary[step], "step after paid ordinary call", **where)
++            if tail_failed:
++                require(rest in ("a1_release", "a1_abandon"), "call after failed handover", actual=rest, **where)
+             require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
+             enters = rest == ("a1_step" if name == "root" else "a1_close")
+             if rest in ("a1_tail", "a1_jump", "a1_hand", "a1_match") or GENERATED.fullmatch(rest):
+@@ -315,13 +333,39 @@
+             if rest in ("a1_tail", "a1_jump", "a1_hand"):
+                 due = dict(a1_tail=ends, a1_jump=jumps, a1_hand=hands)[rest]
+                 require(site in due, "planned jump sites", actual=site, expected=due, **where)
++            if rest == "a1_step" and site in ordinary:
++                require(jumping is None and not tail_failed, "step after a paid jump", **where)
++                yes, no = body.answers(i)
++                split_edges[i] = {yes, no}
++                left.extend(((yes, None, None, None, site, False, False, None),
++                             (no, None, None, None, None, False, False, None)))
++                continue
++            if rest == "a1_tail" and site in hands:
++                require(jumping is None and not tail_failed, "step after a paid jump", **where)
++                paid.add(site)
++                yes, no = body.answers(i)
++                split_edges[i] = {yes, no}
++                left.extend(((yes, None, site, (), None, False, False, None),
++                             (no, None, None, None, None, False, True, None)))
++                continue
++            if rest == "a1_release" and jumping in hands:
++                require(site is not None and cells is not None, "handover release identity", **where)
++                ordered = dict(planned["releases"])[jumping]
++                new = (*cells, site)
++                require(list(new) == ordered[:len(new)], "order of the releases before a jump", **where)
++                yes, no = body.answers(i)
++                split_edges[i] = {yes, no}
++                left.extend(((yes, None, jumping, new, None, False, False, None),
++                             (no, None, None, None, None, False, True, None)))
++                continue
+             if rest == "a1_hand":
+                 agree(jumping, site, "paid site of a jump", **where)
+                 moved.add(site)
+                 freed.add((site, cells))
+                 yes, no = body.answers(i)
+                 silent_end(body, yes, where, "call after a call is handed over", 1)
+-                left.append((no, None, None, None, None, False))
++                split_edges[i] = {no}
++                left.append((no, None, None, None, None, False, True, None))
+                 continue
+             if rest == "a1_jump":
+                 agree(jumping, site, "paid site of a jump", **where)
+@@ -342,13 +386,16 @@
+             elif rest == "a1_release" and cells is not None:
+                 cells = (*cells, site) if site is not None and len(cells) < most else None
+             step = site if rest == "a1_step" else None if OURS.fullmatch(rest) else step
+-            left.append((i + 1, None, jumping, cells, step, enters))
++            left.append((i + 1, None, jumping, cells, step, enters, tail_failed, None))
+         elif word.startswith("j"):
+-            left.append((body.target(i), site, jumping, cells, step, enters))
++            left.append((body.target(i), site, jumping, cells, step, enters, tail_failed, answer))
+             if word != "jmp":
+-                left.append((i + 1, site, jumping, cells, step, enters))
++                left.append((i + 1, site, jumping, cells, step, enters, tail_failed, answer))
+         else:
+-            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters))
++            if tail_failed and ANSWER.search(rest) and not word.startswith(("cmp", "test")):
++                literal = re.fullmatch(r"\$(\d+), %eax", rest) if word == "movl" else None
++                answer = int(literal[1]) if literal else 0 if word in ("xorl", "xorq") and rest in ("%eax, %eax", "%rax, %rax") else None
++            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters, tail_failed, answer))
+     agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
+     agree(sorted(paid), ends, "planned jump sites", **where)
+     agree(sorted(moved), ends, "planned jump sites", **where)
+@@ -371,6 +418,8 @@
+             after[i] = {to for to in after[i] if to > i}
+         if word not in RETURNS | {"jmp"}:
+             after[i].add(i + 1)
++        if i in split_edges:
++            after[i] = set(split_edges[i])
+         if (word, rest) == ("call", "a1_jump"):
+             after[i] = {body.answers(i)[1]}
+         if word in RETURNS:
