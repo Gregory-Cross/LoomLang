@@ -17,10 +17,16 @@ The names of sites and variables are not looked at there."""
 from collections import Counter
 from dataclasses import dataclass
 
+# These stand before the imports: calls.py reads them while it is loaded, and it can be loaded from here.
+PRIMS = ("add", "sub", "compare")
+# The operations that E4 adds. An operation of a later edition is a fault of the document, as any unknown one.
+E4_PRIMS = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
+
 if __package__:
-    from . import shared  # here, and not where it is used: by then another module can have the name of this package
+    from . import a2_subject, shared  # here, and not where it is used: by then another module can have the name of this package
     from .a1_emit import require
 else:
+    import a2_subject
     import shared
     from a1_emit import require
 
@@ -97,7 +103,7 @@ def named(x):
 FORMS = {  # what follows the operation, in every site
     "local": (text,), "literal": (text,), "let": (text, text), "call": (text, texts), "tuple": (texts,), "length": (text,),
     "get": (text, text), "case": (text, lambda x: natural(x), text),
-    "prim": (lambda x: x in ("add", "sub", "compare"), lambda x: texts(x) and len(x) == 2),
+    "prim": (lambda x: x in PRIMS + E4_PRIMS, lambda x: texts(x) and len(x) == 2),
     "case_of": (text, text, lambda x: isinstance(x, list) and all(listed(arm, 2) and natural(arm[0]) and text(arm[1]) for arm in x),
                 lambda x: x is None or text(x))}
 
@@ -144,6 +150,7 @@ def document(start):
     program, pool = start["program"], start["pool"]
     require(isinstance(program, dict) and set(program) == {"entry", "definitions"}, "E3 members of the program")
     entry, definitions = program["entry"], program["definitions"]
+    e4 = a2_subject.edition_name(start["context"]["descriptors"]["profile"]) == "E4"
     require(isinstance(definitions, dict) and all(isinstance(d, dict) for d in definitions.values()), "E3 definitions")
     require(isinstance(pool, dict), "E3 pool")
     require(text(entry) and entry in definitions and "root" in definitions[entry], "E3 entry with one body")
@@ -160,6 +167,7 @@ def document(start):
             require(isinstance(item, list) and item and text(item[0]) and item[0] in FORMS, f"E3 {name}.{occ}: unknown form")
             shape = FORMS[item[0]]
             require(len(item) == 1 + len(shape) and all(fits(x) for fits, x in zip(shape, item[1:])), f"E3 {name}.{occ}: parts")
+            require(item[0] != "prim" or e4 or item[1] in PRIMS, f"E3 {name}.{occ}: parts")
             require(item[0] != "literal" or item[1] in pool, f"E3 {name}.{occ}: a literal without an entry")
         seen = set()
         if body == "root":

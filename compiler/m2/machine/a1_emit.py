@@ -6,9 +6,9 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .a2_subject import EDITIONS,edition_name
+    from .a2_subject import EDITIONS,LATER,edition_name
 else:
-    from a2_subject import EDITIONS,edition_name
+    from a2_subject import EDITIONS,LATER,edition_name
 
 sys.set_int_max_str_digits(0) # the only limit of a natural is the size of its offer
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,12 +17,14 @@ PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
 OUTSIDE = ("b4-pair", "b8-pair")
 # The programs of edition E2. Every profile of E1 keeps the A-1 route.
 E2_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E2"}
-E3_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E3"}
+E3_PROFILES = {profile for profile,name in EDITIONS.items() if name in LATER} # with E4, whose documents and forms are those of E3
+E4_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E4"}
 E2_MEMBERS = {"batch","start","context","pool","admissions","offered","grant","declarations","selection","program"}
 E3_MEMBERS = E2_MEMBERS|{"builtin_pool"}
 SELECTOR = "A1_DEVELOPMENT"
 MODES = {"production", "development"}
-# The most live frames of generated functions, the root being the first. Provisional.
+# The most live frames of generated functions, the root being the first. Editions 1 and 2 keep it, since frozen answers stop there. For
+# edition 3 it is the least, and the number of a bundle that only sizes: a1_bundle.deepest computes the image's own from its frames.
 DEPTH = 64
 PLANTS = {"A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15",
           "A16_COUNT","A16_ROUND","A17_PAD","A17_SKIP","A18","IX0AX","IX0C","IX0D","IN1","PH1",
@@ -83,9 +85,18 @@ def unique(pairs):
     require(len(d)==len(pairs),"duplicate key")
     return d
 
+def loads(raw,**how):
+    """The value of a JSON text. A text that isn't UTF-8 or that is too deep for Python gets words too."""
+    try:
+        return json.loads(raw.decode("utf-8"),object_pairs_hook=unique,**how)
+    except UnicodeDecodeError as error:
+        raise ValueError("no UTF-8 at byte "+str(error.start)) from None
+    except RecursionError:
+        raise ValueError("CAPPED nesting") from None
+
 def decode(raw):
     require(len(raw)<=8000000,"CAPPED frame")
-    return json.loads(raw.decode("utf-8"),object_pairs_hook=unique)
+    return loads(raw)
 
 def edition(profile=None):
     name=edition_name(profile)
@@ -109,24 +120,35 @@ def nesting(x):
             waiting.extend((y,depth+1) for y in (x.values() if type(x) is dict else x))
     return deepest
 
+def shaped(program):
+    """Does a program of E1 or E2 have what their readers go by? They look at the kinds of the parts themselves. choices.document does it for E3."""
+    return type(program) is dict and "entry" in program and type(program.get("definitions")) is dict and all(
+        type(f) is dict and "parameters" in f and type(f.get("sites")) is dict for f in program["definitions"].values())
+
 def start(raw):
     """The decoded start. It has plain strings and canonical naturals. One of edition E2 or E3 has exactly its edition's members.
 
-    This is the envelope only. The program and the pool are for the reader."""
+    This is the envelope only. The program and the pool are for the reader. What is refused here would stop the writer. A fault that it
+    can pass on is for the image, which reads the offer whole: frozen rows and the sets have such documents, with the image's words."""
     d=decode(raw)
-    name=edition_name(d["context"]["descriptors"]["profile"])
+    c=d.get("context") if type(d) is dict else None
+    labels=c.get("descriptors") if type(c) is dict else None
+    require(type(labels) is dict and type(labels.get("profile")) is str,"no profile in the descriptors of a context")
+    name=edition_name(labels["profile"])
     require(b"\\" not in raw,name+" escaped string")
     def canonical(digits):
         require(re.fullmatch("0|[1-9][0-9]*",digits),name+" numeral")
         return int(digits)
     def outside(text):
         raise ValueError(name+" number "+text)
-    d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
+    d=loads(raw,parse_int=canonical,parse_float=outside,parse_constant=outside)
     if name=="E1":
+        require(shaped(d.get("program")),"E1 program")
         return d
-    require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")
-    c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
-    if name=="E3":
+    require(set(d)==(E3_MEMBERS if name in LATER else E2_MEMBERS),name+" members")
+    c,declared=d["context"],d["declarations"]
+    stop=c.get("schedule")
+    if name in LATER:
         require(nesting(d)<=64,"E3 nesting beyond 64")
         pairs=declared.items() if type(declared) is dict else declared
         require(type(declared) in (dict,list) and all(type(p) in (list,tuple) and [type(x) for x in p]==[str,int] for p in pairs),
@@ -135,8 +157,9 @@ def start(raw):
         require(type(d["builtin_pool"]) is list and all(type(x) is str for x in d["builtin_pool"]),"E3 builtin pool")
     else:
         require(type(declared) is dict and not declared,"E2 declarations")
-    require((c["export"],c["scope"])==("b","serial-root") and (stop=="no-external-interruption" or
-            name=="E3" and type(stop) is dict and set(stop)=={"selection","after","cause"}),name+" context")
+        require(shaped(d["program"]),"E2 program")
+    require((c.get("export"),c.get("scope"))==("b","serial-root") and (stop=="no-external-interruption" or
+            name in LATER and type(stop) is dict and set(stop)=={"selection","after","cause"}),name+" context")
     require(type(d["offered"]) is list and len(d["offered"])==1,name+" one offered handle")
     return d
 
@@ -147,6 +170,7 @@ def prepare(raw,observer,mixed=False):
     # The evaluator asks for these two texts in edition 3 alone, and every image wants them (OPEN-ITEM.md, Labels).
     require([d["context"]["descriptors"].get(k) for k in ("canonical","hash")]==["K0","H0"],"descriptor labels other than K0 and H0")
     if edition_name(profile)!="E1":
+        require(type(d["batch"]) is str and type(d["start"]) is str,edition_name(profile)+" batch and start")
         # The members keep their order. The program goes out, and three members follow in this order.
         subject=a2_subject.record(d)
         del d["program"]
@@ -157,17 +181,20 @@ def prepare(raw,observer,mixed=False):
         return subject,offer,dict(source=digest(raw),subject=digest(subject),offer=digest(offer),observer=observer,
                                   descriptor=pin,profile=profile,key=d["batch"]+"/"+d["start"])
     require(profile not in OUTSIDE,"outside edition 1: "+profile)
+    require(type(d.get("pool")) is dict and all(type(d.get(k)) is str for k in ("batch","start")) and
+            all(type(d.get(k,"")) is str for k in ("reading","fixture_key")),"E1 members")
     require(all(type(v) is int for v in d["pool"].values()),"pool value outside A-1")
     require(len(set(d["pool"].values()))==len(d["pool"]),"two pool references hold one natural")
     require(not {"format","subject","observer"}.intersection(d),"reserved")
     for name,f in d["program"]["definitions"].items():
         for occ,site in f["sites"].items():
-            require(site[0]!="literal" or site[1] in d["pool"],f"E1 {name}.{occ}: a literal without an entry")
+            require(type(site) is list and site,f"E1 {name}.{occ}: no form")
+            require(site[0]!="literal" or len(site)>1 and type(site[1]) is str and site[1] in d["pool"],f"E1 {name}.{occ}: a literal without an entry")
     subject=encode(d.pop("program"))
     pin=edition()
     if (mixed or d["start"] in ("MIX3","MIX4","MR-example")) and profile in ("b13-pair","a1-add-pair"):
         require(d.get("fixture_key")==d["batch"]+"/"+d["start"]+"@"+pin,"mixed key")
-    require(d["declarations"] in ([],{}),"declarations")
+    require(d.get("declarations") in ([],{}),"declarations")
     d.update(declarations={},format="M2-offer-1",observer=observer,subject=digest(subject))
     offer=encode(d)
     require(len(offer)<=8000000,"CAPPED offer")
@@ -195,13 +222,14 @@ def read(d):
     require(set(fn)<={"parameters","root","sites"},"Read definition members")
     require(type(fn["parameters"]) is list and len(fn["parameters"])==1,"Read parameter")
     sites=fn["sites"]
+    identifier(fn["parameters"][0])
     check_names(fn["parameters"], sites)
     require(0<len(sites)<=8000000,"CAPPED site count")
     for n,x in sites.items():
         identifier(n)
         require(isinstance(x,list) and len(x)>=2 and x[0] in ("local","literal","prim"),"Read form")
     # G1-G4 on the written graph, independently of Name.
-    pending=[fn["root"]]
+    pending=[fn.get("root")]
     reached=set()
     while pending:
         ident=pending.pop()
@@ -340,11 +368,11 @@ def transport_flags(plant,raw):
 def uses_calls(d):
     """Does calls.py print this program? It prints every program of a later edition than E1, also a single tree."""
     definitions=d["program"]["definitions"]
-    return edition_name(d["context"]["descriptors"]["profile"])!="E1" or len(definitions)!=1 or any(x and x[0] in ("call","let")
+    return edition_name(d["context"]["descriptors"]["profile"])!="E1" or len(definitions)!=1 or any(type(x) is list and x and x[0] in ("call","let")
                                       for fn in definitions.values() for x in fn["sites"].values())
 
 
-def emit(raw,mode,plant=None,keep=None):
+def emit(raw,mode,plant=None,keep=None,depth=DEPTH):
     """keep: see calls.emit. Only a program that calls.py prints, without a plant, has a record of the build's own."""
     if plant and plant not in PLANTS:
         import call_twins
@@ -357,7 +385,7 @@ def emit(raw,mode,plant=None,keep=None):
     profile=d["context"]["descriptors"]["profile"]
     calls.check_profile(d)
     if uses_calls(d):
-        return calls.emit(raw,mode,plant,keep)
+        return calls.emit(raw,mode,plant,keep,depth)
     parsed=read(d)
     entry,binder,order=resolve(parsed)
     check_source(parsed,entry,binder,order)

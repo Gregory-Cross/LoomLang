@@ -21,6 +21,7 @@ static bool subject_line(run *r,const activation *f,const open_subject *q,const 
     line out={0},*l=&out;
     (void)kind;
     out.limit=A1_RECORD_BYTES; out.at_limit="record bytes";
+    A4_LINE(r,l,q->site,q->visit);
     A1_WATCH(l,r,kind);
     P("{");
     if (t) {
@@ -127,7 +128,7 @@ bool a1_enter(run *r,activation *f,size_t i) {
 int a1_select(run *r,activation *f,size_t i) {
     const image *im=r->im;
     const node *s=im->nodes+i;
-    size_t from=im->nodes[s->args[0]].dest,paths=s->arity-1,k=paths,to=s->dest,at=0;
+    size_t from=im->nodes[s->args[0]].dest,paths=s->arity-1,k=paths,to=s->dest,at=r->low;
     const open_subject *q=r->open?im->subjects+r->open-1:NULL;
     if (!q || q->site!=i || q->number!=f->number) { fail(r,"open subject"); return -1; }
     const ticket *t=owner(r,f,f->cells+from,from,"select");

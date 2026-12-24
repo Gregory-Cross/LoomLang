@@ -2,6 +2,9 @@
 #define LOOM_A1_H
 #include "live.h"
 #include "a1_nat.h"
+#ifdef LOOM_A4
+#include "a4_nat.h"
+#endif
 #include <stdint.h>
 #define A1_LIMIT ((UINT64_C(1)<<62)-1)
 #if A1_DEVELOPMENT
@@ -84,6 +87,9 @@ typedef struct activation {
     size_t call;
     uint64_t bound; /* the commit that bound the present formals */
     size_t level;   /* frames from the root, which is 1 */
+#ifdef LOOM_A3
+    struct activation *inner; /* the frame that this one called. Only `pending` sets it, for itself */
+#endif
 } activation;
 typedef struct key {
     m1_nat digits; name id; struct key *next;
@@ -103,18 +109,30 @@ typedef struct content {
 #ifdef LOOM_A2
 /* CASE has an event in E3 only. In E2 it is known for the report that a profile lacks it. Before TUPLE stand the operations that say more about a
    wrong kind (A1_WRONG_SUM). COMPARE is in edition E3 only. */
-typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,TUPLE,GET,LENGTH,CASE
+typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,
+#ifdef LOOM_A4
+    MUL,DIVMOD,SHL,SHR,AND,OR,XOR, /* the operations with a row of table E4-b, in the order of a4_op */
+#endif
+    TUPLE,GET,LENGTH,CASE
 #ifdef LOOM_A3
     ,ANALYSIS /* no event. a1_enter and a1_select are its steps */
     ,RULES    /* the root of a definition by rules. No site of the program, and no event. a1_match is its step */
 #endif
 } operation;
+#ifdef LOOM_A4
+#define A4_ROW(op) ((op)>=MUL && (op)<=XOR)
+#define A4_OP(op) ((a4_op)((op)-MUL))
+#endif
 /* In E2 every form with children has them in args, in order. */
 #define A1_LEFT(p) ((p)->args[0])
 #define A1_RIGHT(p) ((p)->args[1])
 #define A1_ARITHMETIC(e) ((e)->route==ARITHMETIC)
 /* The way of an event through its steps. An operation can have more than one. */
-typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURED,ORDERED } route;
+typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURED,ORDERED
+#ifdef LOOM_A4
+    ,PARTED /* an event whose headers give both parts of the price: a division by zero or by a longer number, and zero shifted left */
+#endif
+} route;
 /* From WRONG_KIND on, the quote reads the headers of operands of any kind. A sum or a difference has more to say about a wrong kind. */
 #define A1_HEADERS(e) ((e)->route>=WRONG_KIND)
 #define A1_WRONG_SUM(e,p) ((e)->route==WRONG_KIND && (p)->op<TUPLE)
@@ -127,7 +145,11 @@ typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURE
 #define A1_SLOTTED(op) ((op)==TUPLE)
 #endif
 /* The commit makes a block that owns its slots. */
+#ifdef LOOM_A4
+#define A1_FILLED(e) ((e)->route==FORMING || (e)->route==ORDERED || (e)->divided)
+#else
 #define A1_FILLED(e) ((e)->route==FORMING || (e)->route==ORDERED)
+#endif
 #else
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB } operation;
 #define A1_LEFT(p) ((p)->left)
@@ -164,7 +186,7 @@ typedef struct {
 #ifdef LOOM_A2
     const size_t *written; /* the literal sites, in the written order of definitions and sites */
     size_t written_count,choice_faults;
-    unsigned edition;      /* 2 or 3. The records of the two differ in a few spellings */
+    unsigned edition;      /* 2, 3 or 4. The records of 2 and 3 differ in a few spellings */
 #endif
 #ifdef LOOM_A3
     /* In E3 choice_faults counts every ground that the program has by itself, whatever is offered. An image with one can only
@@ -181,7 +203,24 @@ typedef struct {
 } image;
 typedef struct { size_t w,c; } pair_t;
 typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER } outcome;
+#ifdef LOOM_A4
+typedef enum { A4_LIMIT_NONE,A4_LIMIT_QUOTE,A4_LIMIT_ACCOUNT,A4_LIMIT_WIDTH,A4_LIMIT_RECORD,A4_LIMIT_DIGITS } a4_limit_kind;
+typedef struct { a4_limit_kind kind; const char *site; uint64_t visit; } a4_limit_note;
+/* The one place of the words, for the line with the site and for the last line. */
+static inline const char *a4_limit_name(a4_limit_kind k) {
+    static const char *const names[]={"","quote capacity","account capacity","number width","record bytes","digit buffer"};
+    return names[k];
+}
+static inline void a4_note(a4_limit_note *n,a4_limit_kind k,const char *site,uint64_t visit) {
+    if (n && !n->kind) *n=(a4_limit_note){k,site,visit};
+}
+#endif
 typedef struct { char *data; size_t length,capacity; bool failed;
+#ifdef LOOM_A4
+    a4_limit_note *limit_note;
+    const char *limit_site;
+    uint64_t limit_visit;
+#endif
 #ifdef LOOM_A2
     size_t limit;         /* the most bytes that it may hold, or 0 */
     const char *at_limit; /* the name of the limit that it met, if `over`. A full store has no name */
@@ -224,15 +263,21 @@ typedef struct {
     bool zero;          /* the catalogue has a natural zero */
     size_t open;        /* how many subjects are running */
     size_t called;      /* the site of the last paid call, for the search that follows it */
+    size_t low;         /* every ticket below this one has a block, so a search for a free one begins here */
 #endif
 #ifndef LOOM_A3
     key *names;
+#endif
+#ifdef LOOM_A4
+    a4_limit_note first_limit;
+    block *standing;          /* the zero of n divided by 0, in a program that divides. The pool holds it */
+    m1_nat work,construction; /* the grant. A stop that is certified compares it with a power that no machine word holds */
 #endif
     cell *result;
     uint64_t prefix,activation,formed,published;
     line pending, fallback;
     bool transport_stop,planted_guard;
-    bool controlled; /* the stop was predicted at the depth limit, or scheduled */
+    bool controlled; /* the stop was scheduled, or up to edition 3 predicted at the depth limit */
     const char *resource,*cause;
     uint64_t accepted;
 #ifdef A1_OBSERVE
@@ -261,6 +306,26 @@ typedef struct {
     A1_GUARD(release_account,block *quarantine;
         size_t abandoned,missing_edges,nesting,deepest,stacked,tallest;)
 } run;
+/* A limit of this build ends the run. A run of E4 is then incomplete: its page allows neither exit 0 nor exit 2 (E4-e). So it ends as one that finds
+   no room does, with exit 3, whichever operation met the limit. The editions before end it with exit 2, as they always have. Their answers are frozen. */
+#ifdef LOOM_A4
+static inline bool a4_limited(run *r,size_t i,a4_limit_kind k) {
+    a4_note(&r->first_limit,k,r->im->nodes[i].site,r->im->visits[i]);
+    r->resource=a4_limit_name(k);
+    return false;
+}
+#define A1_LIMITED(r,i,k,why) a4_limited(r,i,A4_LIMIT_##k)
+#define A4_LINE(r,l,i,v) do { (l)->limit_note=&(r)->first_limit; (l)->limit_site=(r)->im->nodes[i].site; (l)->limit_visit=(v); } while (0)
+#else
+#define A1_LIMITED(r,i,k,why) fail(r,why)
+#define A4_LINE(r,l,i,v) ((void)0)
+#endif
+#ifdef LOOM_A4
+/* The digits of the operands that a pass goes over (E4-b): each range as its first and its last digit in the order of reading. */
+#define A4_RANGES 3
+typedef struct { unsigned position; a4_sweep sweep; size_t first,last; } digit_range;
+typedef struct { size_t count; digit_range at[A4_RANGES]; } digit_pass;
+#endif
 typedef struct {
     size_t i;
     a1_quote q;
@@ -283,6 +348,18 @@ typedef struct {
     bool lined; /* the line of a possible stop is ready */
 #endif
     line reads;
+#ifdef LOOM_A4
+    a4_quote u;
+    a4_shift shift;
+    bool certified;      /* the work is known to exceed the grant, and no price was formed */
+    bool beyond;         /* the headers give the width, so there is no size pass */
+    size_t short_lo,short_hi; /* of the widths that the headers allow, what the construction left does not cover. Of a certified stop: 0 or not */
+    digit_pass pass[2];  /* of the size pass and of the emission. A comparison has one pass. A sum's emission goes over the same digits as its size pass */
+    size_t emitting;     /* which of the two runs */
+    size_t wide[2];      /* of a division: the widths of the quotient and the remainder */
+    bool divided;        /* the box is the pair of a division */
+    block *part[2];      /* its quotient and its remainder, if this event forms them. They are private as the box is, and the commit takes all three */
+#endif
 #ifdef A1_PLANT_A17_PAD
     run *trace;
 #endif
@@ -326,5 +403,8 @@ const char *a1_full(size_t);
 const char *a1_empty(size_t,bool);
 bool a1_at_least(const char *,size_t);
 size_t a1_short(const char *,size_t);
+#ifdef LOOM_A4
+bool a4_printable(size_t);
+#endif
 void live_walk(size_t);
 #endif

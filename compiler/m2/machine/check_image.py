@@ -90,7 +90,7 @@ def planned_bound(plan, manifest, record):
             caller = names[starts[at - 1]] if at else None
             if caller and edge["rva"] < spans[caller][1]:
                 called[caller].append(names[edge["target_rva"]])
-    agree(stack_bound(unit["frames"], called), manifest["B"], "planned stack bound", unit="program.o", symbol="root")
+    agree(stack_bound(unit["frames"], called, manifest["stack"]["D"]), manifest["B"], "planned stack bound", unit="program.o", symbol="root")
     for name in sorted(called.keys() | manifest["calls"].keys()):
         agree(called.get(name), manifest["calls"].get(name), "planned calls", unit="program.o", symbol=name)
 

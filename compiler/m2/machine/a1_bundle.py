@@ -5,23 +5,27 @@ import argparse
 
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
-HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
-LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3"} # no image without this flag includes it, and the reader of the build refuses an unused file
-def bundle(raw,mode,plant,fill,keep=None):
-    generated,meta=emit(raw,mode,plant,keep)
+HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","a4_nat.h","a4_event.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3","a4_nat.h":"-DLOOM_A4","a4_event.h":"-DLOOM_A4"} # no image without this flag includes it, and the reader of the build refuses an unused file
+# Text that goes behind a unit's own under a flag. So an image has the same seven units in every edition.
+BEHIND={"m1_admission":("a4_nat.c","-DLOOM_A4")}
+def bundle(raw,mode,plant,fill,keep=None,depth=DEPTH):
+    generated,meta=emit(raw,mode,plant,keep,depth)
     directory=ROOT/"runtime"
     prefix=b"#define LOOM_A1 1\n"
     for flag in meta["flags"][2:]:
         key,_,value=flag[2:].partition("=")
         prefix+=("#define "+key+" "+(value or "1")+"\n").encode()
     require(isinstance(fill,int) and 0<=fill<=2**63-1 and (mode=="development")==bool(fill),"stack fill")
-    prefix+=("#define A1_FILL "+str(fill)+"\n#define A1_DEPTH "+str(DEPTH)+"\n").encode()
+    prefix+=("#define A1_FILL "+str(fill)+"\n#define A1_DEPTH "+str(depth)+"\n").encode()
     result={name:(directory/name).read_bytes() for name in HEADERS if name not in LATER or LATER[name] in meta["flags"]}
     # Specialize just the guard definition. No mode switch in a generated unit.
     guard=("#if "+SELECTOR).encode()
     require(result["a1.h"].count(guard)==1,"guard definition")
     result["a1.h"]=result["a1.h"].replace(guard,b"#if "+(b"1" if mode=="development" else b"0"))
     result.update({stem+".c":prefix+(directory/src).read_bytes() for stem,src in UNITS.items()})
+    for stem,(src,flag) in BEHIND.items():
+        if flag in meta["flags"]: result[stem+".c"]+=(directory/src).read_bytes()
     result["program.c"]=prefix+generated
     meta.update(fill_bytes=fill,sources={name:digest(b) for name,b in result.items()},
                 edition="M2-live-2",control=plant,arm=None,fault_twin=None)
@@ -32,8 +36,10 @@ def bundle(raw,mode,plant,fill,keep=None):
 # before emitting a final image, independently of the site count.
 PROBE_BOUNDARY=4000
 # What the C runtime, the child and the system may need below the last frame.
-# An assumption, so provisional, as DEPTH is.
+# An assumption, so provisional.
 STACK_MARGIN=1<<20
+# The stack that the linker reserves if nothing else is said. The check of the image takes the real number from its header.
+STACK_RESERVE=2<<20
 
 def generated(raw):
     """Each generated function in the image, with its calls of generated functions in code order.
@@ -111,8 +117,30 @@ def call_sites(raw):
             calls=sorted([i,"definition_"+str(nodes[i].callee)] for i in d.sites if nodes[i].op=="call" and i not in again))
     return {name:rows["definition_0" if name=="root" else name] for name in generated(raw)}
 
-def stack_walk(frames,called):
-    """B and one chain that reaches it: the largest sum of frames over at most DEPTH calls from root, root included.
+def deepest(frames,called):
+    """How many frames may be open at once: as many as always fit, whichever functions they are of, and DEPTH at least.
+
+    The room is the reserve without the margin and without the largest fill, so both modes get one number. A program
+    whose calls form no cycle can have a longest chain. If that fits, no more than its length is ever asked for.
+    """
+    room=STACK_RESERVE-STACK_MARGIN-PROBE_BOUNDARY
+    met={"root"} # and what it can reach. A cycle that nothing enters would grow without end
+    waiting=["root"]
+    while waiting:
+        new=set(called[waiting.pop()])-met
+        met|=new
+        waiting+=new
+    total={f:frames[f] for f in met}
+    depth=1
+    while True:
+        longer={f:frames[f]+max((total[g] for g in called[f]),default=0) for f in met}
+        if longer==total or longer["root"]>room:
+            return max(depth,DEPTH)
+        total=longer
+        depth+=1
+
+def stack_walk(frames,called,depth=DEPTH):
+    """B and one chain that reaches it: the largest sum of frames over at most `depth` calls from root, root included.
 
     Layer k holds, for each function, the largest sum over chains of at most k
     frames that start there. Each layer uses only the one before, so a cycle of
@@ -120,7 +148,7 @@ def stack_walk(frames,called):
     """
     total=dict(frames)
     steps=[]
-    for _ in range(DEPTH-1):
+    for _ in range(depth-1):
         step={f:max(c,key=lambda g:total[g]) for f,c in called.items() if c}
         longer={f:frames[f]+(total[step[f]] if f in step else 0) for f in called}
         for f in called:
@@ -137,8 +165,8 @@ def stack_walk(frames,called):
     require(sum(frames[f] for f in walk)==total["root"],"stack walk")
     return total["root"],walk
 
-def stack_bound(frames,called):
-    return stack_walk(frames,called)[0]
+def stack_bound(frames,called,depth=DEPTH):
+    return stack_walk(frames,called,depth)[0]
 
 def finish(raw,mode,plant,frames,fill_frame,keep=None):
     called=generated(raw)
@@ -151,10 +179,12 @@ def finish(raw,mode,plant,frames,fill_frame,keep=None):
     require(fill_frame<PROBE_BOUNDARY,"fill frame reaches stack probe boundary")
     fill=max(frames.values()) if mode=="development" else 0
     require((fill_frame>=fill and fill_frame>0) if fill else fill_frame==0,"fill measurement")
-    units,meta=bundle(raw,mode,plant,fill,keep)
-    bound,walk=stack_walk(frames,called)
+    from a1_emit import E3_PROFILES
+    depth=deepest(frames,called) if decode(raw)["context"]["descriptors"]["profile"] in E3_PROFILES else DEPTH
+    units,meta=bundle(raw,mode,plant,fill,keep,depth)
+    bound,walk=stack_walk(frames,called,depth)
     meta.update(B=bound,calls=called,frames=frames,S_fill=fill_frame,jumps=jumping(raw),
-                stack=dict(D=DEPTH,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
+                stack=dict(D=depth,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
     return units,meta
 
 def measured(text):

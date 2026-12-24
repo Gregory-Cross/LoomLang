@@ -559,7 +559,11 @@ static bool check_catalogue(run *r,catalogue *c) {
     c->state=calloc(n+1,sizeof *c->state);
     c->literal=calloc(r->im->written_count+1,sizeof *c->literal);
     c->made=calloc(n+1,sizeof(block *));
+#ifdef LOOM_A4
+    r->pool=calloc(n+3,sizeof(block *)); /* with the two constants and the standing zero */
+#else
     r->pool=calloc(n+2,sizeof(block *)); /* with the two constants */
+#endif
     r->literals=calloc(r->im->count,sizeof(block *));
 #ifndef LOOM_A3
     r->contents=calloc(size,sizeof *r->contents);
@@ -669,6 +673,23 @@ static bool install_constants(run *r) {
     r->none=b;
     return true;
 }
+#ifdef LOOM_A4
+/* The standing zero of n divided by 0. If the pool has a block of the number zero, it is that block, with no second holder. Else one is made here,
+   before the first event, so that no division has to find room for it. A program that doesn't divide gets none. */
+static bool install_zero(run *r) {
+    bool divides=false;
+    for (size_t i=1;i<r->im->count && !divides;++i) divides=r->im->nodes[i].op==DIVMOD;
+    if (!divides) return true;
+    for (size_t j=0;j<r->registered;++j)
+        if (r->pool[j]->kind==A1_NATURAL && m1_nat_zero(&r->pool[j]->n)) { r->standing=r->pool[j]; return true; }
+    block *b=allocate_block(0);
+    if (!b || !a1_reserve(&b->n,1)) { discard(r,b); r->resource="memory guard"; return false; }
+    b->width=1; b->id=natural_name(NULL,&b->n);
+    b->state=LIVE; b->pool=true; b->refs=1; live_pool_acquire();
+    r->standing=r->pool[r->registered++]=b;
+    return true;
+}
+#endif
 /* The pool: the offered root, then the written literals, each after its
    children. An entry that none of them reaches gets no block. */
 static bool install(run *r,catalogue *c) {
@@ -681,6 +702,9 @@ static bool install(run *r,catalogue *c) {
 #ifdef LOOM_A3
     for (size_t i=0;i<r->o->builtin_count;++i) if (!descend(r,c,c->reserved[i],MADE)) return false;
     if (!install_constants(r)) return false;
+#ifdef LOOM_A4
+    if (!install_zero(r)) return false;
+#endif
 #else
     if (!strcmp(r->o->profile,"a2-pair") && !install_constants(r)) return false;
 #endif
@@ -757,6 +781,9 @@ static void close_run(run *r) {
 #endif
     free(r->fallback.data);
     free(r->pool);
+#ifdef LOOM_A4
+    m1_nat_clear(&r->work); m1_nat_clear(&r->construction);
+#endif
 #ifndef LOOM_A3
     while (r->names) { key *k=r->names; r->names=k->next; forget(k); }
 #endif
@@ -845,6 +872,9 @@ bool a1_release(run *r,activation *f,size_t i,bool cleanup) {
         while (*p && (*p)->id.formed!=1) p=&(*p)->next;
         if (*p) { key *dead=*p; *p=dead->next; forget(dead); A1_OBS(r,"forget-first",!lookup(r,&b->n)); }
     }
+#endif
+#ifdef LOOM_A3
+    if (c->index<r->low) r->low=c->index;
 #endif
     *c=(cell){0};
     *t=(ticket){.gen=t->gen+1u};
@@ -1084,7 +1114,13 @@ static size_t preflight(run *r,activation *f,size_t destination,size_t site,prod
 #elif defined(A1_PLANT_A434)
     i=(size_t)r->prefix;
 #else
+#ifdef LOOM_A3
+    i=r->low;
+#endif
     while (i<r->im->capacity && r->im->tickets[i].box) ++i;
+#ifdef LOOM_A3
+    r->low=i;
+#endif
 #endif
     if (i==r->im->capacity) { fail(r,"ticket table"); return SIZE_MAX; }
     (void)f; (void)destination;
@@ -1134,10 +1170,14 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
 #endif
         *dst=(cell){e->box,i,t->gen};
 #ifdef LOOM_A3
-        /* Only a block that this event formed is still private here, and an event forms one at most. An operation that changes either must count anew. */
+        /* Only a block that this event formed is still private here, and an event forms one at most, but for a division, whose two parts
+           are counted below. An operation that changes either must count anew. */
         if (e->box->state==PRIVATE) ++r->formed; /* this event forms a value, and that is its number */
 #endif
         e->box->state=LIVE; ++e->box->refs; live_acquire();
+#ifdef LOOM_A4
+        for (size_t j=0;j<2;++j) if (e->part[j]) { ++r->formed; e->part[j]->state=LIVE; e->part[j]=NULL; } /* the pair owns them from here on, see below */
+#endif
 #ifdef A1_PLANT_A433
         if (r->prefix==7) A1_OBS(r,A1_CONTROL,collision && t->holder==dst && t->ordinal==7 && t->gen==prior);
 #endif
@@ -1245,7 +1285,7 @@ static size_t bits(size_t n) { size_t k=1; while (n>>=1) ++k; return k; }
 static bool retain_none(run *r,activation *f,event *e,size_t work) {
     e->route=WRONG_KIND;
     e->request=(pair_t){work,0};
-    if (work>SIZE_MAX-r->spent.w) return fail(r,"account capacity");
+    if (work>SIZE_MAX-r->spent.w) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
     e->deficit.w=a1_short(r->o->work,r->spent.w+work);
     if (e->deficit.w) { e->state=WORK; return true; }
     if (!prepare_stop(r,f,e)) return false;
@@ -1267,15 +1307,15 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
 #ifdef LOOM_A2
     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) {
         if (!r->none) return fail(r,"a wrong kind in a profile without none");
-        if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
+        if (x->width>=SIZE_MAX-y->width) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
         return retain_none(r,f,e,x->width+y->width+1);
     }
 #endif
     bool add=s->op==ADD;
-    if (!a1_price(add,x->width,y->width,&e->q)) return fail(r,"quote capacity");
+    if (!a1_price(add,x->width,y->width,&e->q)) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
     e->request.w=e->q.w;
     if (e->q.w>SIZE_MAX-r->spent.w || e->q.hi>SIZE_MAX-r->spent.c)
-        return fail(r,"account capacity");
+        return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
     e->deficit.w=a1_short(r->o->work,r->spent.w+e->q.w);
     if (e->deficit.w) {
         e->state=WORK;
@@ -1316,7 +1356,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
     if (e->deficit.c) { e->state=CONSTRUCTION; return true; }
     size_t count;
     if (!a1_space(width,&count) || count>(PTRDIFF_MAX-sizeof(block)-sizeof(key))/(2*sizeof(uint32_t)))
-        return fail(r,"stage size");
+        return A1_LIMITED(r,e->i,WIDTH,"stage size");
     /* Every operand and balance in the emergency line is now known.
        Retain its buffer until close, including on a failed growth. */
     if (!prepare_stop(r,f,e)) return false;
@@ -1375,7 +1415,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
 #ifdef LOOM_A2
 #ifdef LOOM_A3
 /* The name of a value that this event forms: it is the next one formed. No table has it, so nothing is left of it when the block dies.
-   Each formation is one commit and the entry is another, so the number needs no limit of its own. */
+   A commit forms three values at most, so the number stays below 2^64 and needs no limit of its own. */
 static bool name_content(run *r,event *e,block *b) { (void)e; b->id=(name){NULL,r->formed+1}; return true; }
 #else
 /* Under the hold: the name of the content of this block. A content that has one keeps it, else the next number is reserved. */
@@ -1403,12 +1443,12 @@ static bool form(run *r,activation *f,event *e) {
         size_t at=r->im->nodes[s->args[j]].dest;
         const ticket *t=owner(r,f,f->cells+at,at,"read");
         if (!t) return false;
-        if (t->box->width>SIZE_MAX-sum) return fail(r,"quote capacity");
+        if (t->box->width>SIZE_MAX-sum) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
         sum+=t->box->width;
     }
-    if (n==SIZE_MAX || sum>SIZE_MAX-n-1) return fail(r,"quote capacity");
+    if (n==SIZE_MAX || sum>SIZE_MAX-n-1) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
     e->request=(pair_t){sum+n+1,n+1};
-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return fail(r,"account capacity");
+    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
     if (!prepare_stop(r,f,e)) return false;
@@ -1436,7 +1476,7 @@ static bool choose(run *r,activation *f,event *e) {
     if (!u) return false;
     const block *x=e->x=t->box,*y=e->y=u->box;
     if (!r->none) return fail(r,"a selection in a profile without none");
-    if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
+    if (x->width>=SIZE_MAX-y->width) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
     size_t work=x->width+y->width+1;
     if (x->kind!=A1_TUPLE || y->kind!=A1_NATURAL) return retain_none(r,f,e,work);
     if (!retain_none(r,f,e,work)) return false;
@@ -1459,12 +1499,12 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
     if (!t) return false;
     const block *x=e->x=t->box;
     if (!r->none) return fail(r,"a length in a profile without none");
-    if (x->width==SIZE_MAX) return fail(r,"quote capacity");
+    if (x->width==SIZE_MAX) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
     if (x->kind!=A1_TUPLE) return retain_none(r,f,e,x->width+1);
     size_t width=bits(x->arity);
     e->route=MEASURED;
     e->request=(pair_t){width+1,width};
-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return fail(r,"account capacity");
+    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
     if (!prepare_stop(r,f,e)) return false;
@@ -1488,15 +1528,30 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
     return true;
 #endif
 }
+#ifdef LOOM_A4
+/* What a division has made and nobody owns yet. */
+static void discard_parts(run *r,event *e) {
+    for (size_t j=0;j<2;++j) { discard(r,e->part[j]); e->part[j]=NULL; }
+}
+#define OWN_PART(j) (e->part[0] && e->part[j]==b->slot[j]) /* fresh and private: the commit is its first owner */
+/* Before the commit: each field is live, or a part that this division has just made, and its count has room for every slot of this tuple. */
+static bool fields_ready(run *r,const event *e,const block *b) {
+    for (size_t j=0;j<b->arity;++j) {
+        if (e->divided && OWN_PART(j)) continue;
+#else
 /* Before the commit: each field is live, and its count has room for every slot of this tuple, so equal fields need no counting. */
 static bool fields_ready(run *r,const block *b) {
     for (size_t j=0;j<b->arity;++j) {
+#endif
         if (!live(b->slot[j])) return a1_live_slot(r,b,j,"retain");
         if (b->slot[j]->refs>SIZE_MAX-b->arity) return fail(r,"retain overflow");
     }
     return true;
 }
 #include "a1_order.h"
+#ifdef LOOM_A4
+#include "a4_event.h"
+#endif
 /* An operation on paid operands: quote, checks, the line of a possible stop, hold and Stage. Each has its own function. */
 static bool attempt(run *r,activation *f,event *e,key **reservation) {
     operation op=r->im->nodes[e->i].op;
@@ -1504,6 +1559,9 @@ static bool attempt(run *r,activation *f,event *e,key **reservation) {
     if (op==GET) return choose(r,f,e);
     if (op==LENGTH) return measure(r,f,e,reservation);
     if (op==COMPARE) return compare(r,f,e);
+#ifdef LOOM_A4
+    if (A4_ROW(op)) return reckon(r,f,e);
+#endif
     return arith(r,f,e,reservation);
 }
 #endif
@@ -1570,7 +1628,7 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
 #endif
     } else {
         if (s->op==CALL && !check_call(r,f,i)) goto cancel;
-        if (r->spent.w==SIZE_MAX) { fail(r,"account capacity"); goto cancel; }
+        if (r->spent.w==SIZE_MAX) { A1_LIMITED(r,i,ACCOUNT,"account capacity"); goto cancel; }
         if (!a1_at_least(r->o->work,r->spent.w+1)) {
             e.deficit.w=1; e.state=WORK;
         } else {
@@ -1579,7 +1637,12 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
             bool deep=s->op==CALL && !tail && f->level==A1_DEPTH;
             if (deep) e.cause=stack_guard;
             if ((s->op==CALL || HOLDS(r,i)) && !prepare_stop(r,f,&e)) goto cancel;
+#ifdef LOOM_A4
+            /* A limit of the build, so it ends with exit 3 (E4-e). For a stop that the schedule orders here prepare_stop has set `controlled`. */
+            if (deep) e.state=HOST; else
+#else
             if (deep) { e.state=HOST; r->controlled=true; } else
+#endif
             if (STOPPED(&e)) {} else
 #ifdef A1_PLANT_DC2_twin
             if (s->op==CALL && f->level==50) {
@@ -1656,7 +1719,11 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
             }
             if (e.box->refs==SIZE_MAX) { fail(r,"retain overflow"); goto cancel; }
 #ifdef LOOM_A2
+#ifdef LOOM_A4
+            if (A1_FILLED(&e) && !fields_ready(r,&e,e.box)) goto cancel;
+#else
             if (A1_FILLED(&e) && !fields_ready(r,e.box)) goto cancel;
+#endif
 #endif
             idx=preflight(r,f,destination,i,&position);
             if (idx==SIZE_MAX) goto cancel;
@@ -1676,6 +1743,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
     if (e.state==HOST) {
         if (e.box && !e.box->refs) discard(r,e.box);
         e.box=NULL;
+#ifdef LOOM_A4
+        discard_parts(r,&e);
+#endif
 #ifndef LOOM_A3
         forget(k); k=NULL;
 #ifdef LOOM_A2
@@ -1705,6 +1775,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
 #endif
 cancel:
     if (primitive && e.box && !e.box->refs) discard(r,e.box);
+#ifdef LOOM_A4
+    discard_parts(r,&e);
+#endif
 #ifndef LOOM_A3
     forget(k);
 #ifdef LOOM_A2
@@ -1724,6 +1797,9 @@ static size_t children(const node *p) {
     if (p->op>=ANALYSIS) return p->arity; /* valid_analysis compares it with the arms, valid_rules with the heads */
 #endif
     if (p->op==CALL || p->op==TUPLE) return p->arity;
+#ifdef LOOM_A4
+    if (A4_ROW(p->op)) return 2;
+#endif
     if (p->op==LET || p->op==ADD || p->op==SUB || p->op==COMPARE || p->op==GET) return 2;
     return p->op==LENGTH || p->op==CASE;
 }
@@ -1821,12 +1897,20 @@ static bool valid(const image *im) {
 #ifdef LOOM_A3
     for (size_t i=1;im->first && i<im->count;++i) literals-=im->nodes[i].op==LITERAL && im->first[i]!=i;
 #endif
+#ifdef LOOM_A4
+    if (!im->written || im->written_count!=literals || im->edition!=4) return false;
+#else
     if (!im->written || im->written_count!=literals || im->edition<2 || im->edition>3) return false;
+#endif
     for (size_t i=0;i<literals;++i)
         if (im->written[i]>=im->count || im->nodes[im->written[i]].op!=LITERAL) return false;
 #endif
 #ifdef LOOM_A3
+#ifdef LOOM_A4
+    if (!im->choices || im->choice_count<A1_BUILT_IN || (im->choice_faults==1)!=(im->report[0]!=NULL)) return false;
+#else
     if (im->edition!=3 || !im->choices || im->choice_count<A1_BUILT_IN || (im->choice_faults==1)!=(im->report[0]!=NULL)) return false;
+#endif
     if (!im->subjects!=!im->subject_count) return false;
     size_t rules=0;
     for (size_t i=0;i<im->count;++i) {
@@ -1891,12 +1975,25 @@ static bool valid_schedule(const image *im,const m1_offer *o) {
     return false;
 }
 #endif
+#ifdef LOOM_A4
+/* An offer that is for this image and still isn't taken: is the start at fault? Another observer or a sink that can't be set is no fault of it. */
+static bool faulty(const image *im,const m1_offer *o) {
+    return !valid_schedule(im,o) || !same_declarations(im,o) || strcmp(o->scope,"serial-root") || strcmp(o->export_name,"b") ||
+        strcmp(o->hash,"H0") || strcmp(o->canonical,"K0");
+}
+#endif
 m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     const image *im=a1_image();
     run r={.im=im,.o=o,.sink=sink};
     m1_status status=M1_INVALID;
     if (!valid(im)) { *why="Admission shape"; return M1_INVALID; }
     r.result=im->projection;
+#ifdef LOOM_A4
+    bool refused=false; /* the document, by a rule of the edition. A fault of the image has the same exit */
+#define REFUSED(x) refused=(x)
+#else
+#define REFUSED(x) (void)0
+#endif
     if (_setmode(_fileno(sink),_O_BINARY)<0 ||
         strcmp(o->subject_sha256,im->subject) || strcmp(o->profile,im->profile) ||
         strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") ||
@@ -1910,6 +2007,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         !valid_reading(im,o) ||
 #endif
         !valid_schedule(im,o)) {
+        REFUSED(!strcmp(o->subject_sha256,im->subject) && !strcmp(o->profile,im->profile) && faulty(im,o));
         fail(&r,"image or offer"); goto done;
     }
 #ifdef LOOM_A2
@@ -1918,7 +2016,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
 #ifdef LOOM_A3
         || !check_roots(&r,&entries)
 #endif
-        ) { free_catalogue(&entries); goto done; }
+        ) { REFUSED(!r.resource); free_catalogue(&entries); goto done; }
 #else
     m1_status seeded=seed(&r);
     if (seeded!=M1_OK) {
@@ -1959,7 +2057,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     if (im->choice_faults) cause="of the program";
     if (r.root_faults) { grounds+=r.root_faults; cause=r.found.cause; }
     /* The edition refuses this program without a record, whatever the grant is and whatever the value would be. */
-    if (!grounds && im->screened) { free_catalogue(&entries); fail(&r,im->screened); goto done; }
+    if (!grounds && im->screened) { REFUSED(true); free_catalogue(&entries); fail(&r,im->screened); goto done; }
 #else
     bool whole=!strcmp(o->profile,"a2-pair"); /* else the profile has only the row of a tuple beyond A-1's plain ones */
     for (size_t i=1;i<im->count;++i) {
@@ -1991,11 +2089,17 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
 #ifdef LOOM_A2
     bool made=grounds || install(&r,&entries);
     free_catalogue(&entries);
+#ifdef LOOM_A4
+    /* The reader has taken both as naturals without leading zeros, so only room can be missing. close_run gives them back. */
+    if (made && !grounds && (m1_nat_parse(&r.work,o->work)!=NAT_OK || m1_nat_parse(&r.construction,o->construction)!=NAT_OK)) {
+        r.resource="memory guard"; made=false;
+    }
+#endif
     if (!made) goto done;
 #endif
     if (grounds>1) {
         snprintf(multiple,sizeof multiple,"the start has %u pre-entry faults; the pages fix no order among them, so no report is defined",grounds);
-        fail(&r,multiple); goto done;
+        REFUSED(true); fail(&r,multiple); goto done;
     }
     if (grounds) status=a1_report(&r,cause)?M1_REPORT:M1_INCOMPLETE;
     else status=a1_root(&r);
@@ -2012,7 +2116,16 @@ done:
     } else if (status==M1_DONE && r.stop==HOST && !r.planted_guard && !r.controlled) {
         status=M1_INCOMPLETE;
         r.fault="memory guard";
+#ifdef LOOM_A4
+        if (r.cause==stack_guard) r.fault=stack_guard;
+#endif
     }
+#ifdef LOOM_A4
+    if (refused && status==M1_INVALID) fprintf(stderr,"refused: %s\n",r.fault); /* E4-e: exit 2 alone doesn't say so. The child's own line follows */
+    if (r.first_limit.kind) {
+        fprintf(stderr,"loom limit: %s at %s visit %llu\n",a4_limit_name(r.first_limit.kind),r.first_limit.site,(unsigned long long)r.first_limit.visit);
+    }
+#endif
     *why=r.fault;
     return status;
 }

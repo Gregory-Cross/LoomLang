@@ -76,6 +76,7 @@ static bool search_line(run *r,const activation *caller,const activation *f,size
     line out={0},*l=&out;
     (void)kind;
     out.limit=A1_RECORD_BYTES; out.at_limit="record bytes";
+    A4_LINE(r,l,i,r->im->visits[i]);
     A1_WATCH(l,r,kind);
     P("{\"activation\":"); N(caller->number); P(",\"available\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
     if (s) { P(",\"call_commit_ordinal\":"); N(f->bound); P(",\"callee_activation\":"); N(f->number); }
@@ -140,7 +141,7 @@ int a1_match(run *r,activation *f,size_t i) {
     const image *im=r->im;
     const node *s=im->nodes+i;
     const pattern *head=s->heads;
-    size_t n=s->choice,k=0,j,at=0,depth,wanted=0;
+    size_t n=s->choice,k=0,j,at=r->low,depth,wanted=0;
     block *b;
     if (f->bound!=r->prefix) { fail(r,"a search of rules away from its call"); return -1; }
     for (j=0;j<n;++j) {
@@ -171,7 +172,7 @@ int a1_match(run *r,activation *f,size_t i) {
         left-=!im->tickets[at].box;
     }
     if (!a1_matched(r,f,i,k)) return -1;
-    at=0;
+    at=r->low;
     for (j=0;j<n;++j) {
         if (!head[j].name) continue;
         b=f->cells[j].box;

@@ -15,7 +15,8 @@ else:
     from a1_emit import E2_PROFILES
     import arms
 
-VERSIONS = {"a2-pair": "P2-1", "a2-tuple-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2"}
+VERSIONS = {"a2-pair": "P2-1", "a2-tuple-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2", "a4-pair": "P2-3"}
+ROWS = ("mul", "divmod", "shl", "shr", "and", "or", "xor")  # of E4
 # In the manifest's place of a digest. No text that begins like this can be taken for one.
 NONE = "none: "
 
@@ -106,7 +107,7 @@ def tree(definitions, nodes, places):
                 require(len(node.choice) == 1 and len(node.binders) == count and len(below) - 1 - count in (0, 1), "analysis")
                 form = [arms.WRITTEN, below[0], *node.choice, [[j, body] for j, body in zip(node.alternatives, below[1:])], below[1 + count:]]
             else:
-                require(node.op in ("let", "add", "sub", "compare", "get", "length", "case") and (node.op == "case") == (len(node.choice) == 2), "form")
+                require(node.op in ("let", "add", "sub", "compare", "get", "length", "case", *ROWS) and (node.op == "case") == (len(node.choice) == 2), "form")
                 form = [node.op, *node.choice, *below]
             require(out.setdefault(k, form) == form, "copies that differ")
         if rules:
@@ -144,7 +145,7 @@ def record(start, places, definitions, nodes):
     context, descriptors = start["context"], start["context"]["descriptors"]
     profile = descriptors["profile"]
     cover(profile in VERSIONS, "no P2 record for profile " + str(profile))
-    later = VERSIONS[profile] == "P2-2"
+    later = VERSIONS[profile] != "P2-1"
     # P2-1 has no prim. The reader takes one under a profile of E2 that still goes the way of E1.
     cover(later or profile in E2_PROFILES or not any(node.op in ("add", "sub") for node in nodes), "a prim under profile " + profile)
     entry, rows, literals = tree(definitions, nodes, places)

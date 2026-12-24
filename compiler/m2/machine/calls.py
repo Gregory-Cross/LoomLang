@@ -5,11 +5,11 @@ import json
 import re
 
 if __package__:
-    from .a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
+    from .a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, E4_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
                           identifier, require, start)
     from . import a2_export, a2_subject, arms, choices, shared
 else:
-    from a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
+    from a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, E4_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
                          identifier, require, start)
     import a2_export, a2_subject, arms, choices, shared
 
@@ -18,7 +18,8 @@ UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
 P2_GRAPH_PROFILES = {"a2-tuple-pair", "a2-pair"}
 OPS = {"local", "literal", "add", "sub", "call", "let"}
 # Edition E2. These sites have their children in an array, in order, as a call has its arguments.
-VECTORS = {"tuple": None, "get": 2, "length": 1, "case": 1, "compare": 2}  # E3 adds the last one, written as a prim
+VECTORS = {"tuple": None, "get": 2, "length": 1, "case": 1, "compare": 2,  # E3 adds the last one, written as a prim
+           **dict.fromkeys(choices.E4_PRIMS, 2)}  # and E4 these
 CHOICES = {"option": 2, "truth": 2, "order": 3}
 # The existing frame guard bounds the byte size of each array by signed 64-bit size.
 ARRAY_LIMIT = (1 << 63) // 64 - 1
@@ -191,7 +192,7 @@ def _read(data, p2_graph, trace):
                 require(e2_form(item), "Read E2 form")
             else:
                 raise ValueError("Read form")
-        pending = [definition["root"]]
+        pending = [definition.get("root")]
         reached = set()
         while pending:
             site = pending.pop()
@@ -357,7 +358,7 @@ def _resolve(written, trace):
             elif operation in {"add", "sub", "get", "length", "case"}:
                 require(e2_form(item), "Name E2 form")
             elif operation not in arms.CARRIERS:
-                require(operation == "prim" and value in ("add", "sub", "compare") and len(item[2]) == 2,
+                require(operation == "prim" and value in choices.PRIMS + choices.E4_PRIMS and len(item[2]) == 2,
                         "Name primitive arity")
                 operation = value
             nodes.append(Node(owner, occ, operation, slot, child_ids,
@@ -385,6 +386,7 @@ REFERENCE_ROWS = {
     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
     "a3a-pair": E3_FORMS,
     "a3b-pair": E3_FORMS | {"case_of", "rules"},
+    "a4-pair": E3_FORMS | {"case_of", "rules", *choices.E4_PRIMS},
 }
 A1_ROWS = {
     "b2-pair": LEAVES,
@@ -397,6 +399,7 @@ A1_ROWS = {
     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
     "a3a-pair": E3_FORMS,
     "a3b-pair": E3_FORMS | {"case_of", "rules"},
+    "a4-pair": E3_FORMS | {"case_of", "rules", *choices.E4_PRIMS},
 }
 
 
@@ -427,7 +430,7 @@ def check_profile(data):
     reading = data.get("reading")
     require(reading in (None, "metered"), "reading")
     if reading is not None:
-        require(all(len(d["parameters"]) == 1 for d in data["program"]["definitions"].values()), "Read unary definition")
+        require(all(isinstance(d["parameters"], list) and len(d["parameters"]) == 1 for d in data["program"]["definitions"].values()), "Read unary definition")
         return  # The runtime reports unresolvable profiles first.
     require(profile not in UNARY_PROFILES, f"reading required for {profile}")
     outside = REFERENCE_ROWS.get(profile, frozenset()) - prices(profile)
@@ -799,10 +802,10 @@ def checked_sum(left, right):
     return left + right
 
 
-def longest(weights, edges):
-    """For each definition, the largest sum of each weight over a chain of at most DEPTH live frames that starts there."""
+def longest(weights, edges, depth=DEPTH):
+    """For each definition, the largest sum of each weight over a chain of at most `depth` live frames that starts there."""
     chain = weights  # one live frame
-    for _ in range(DEPTH - 1):
+    for _ in range(depth - 1):
         longer = [tuple(checked_sum(own, max((chain[g][j] for g in callees), default=0))
                         for j, own in enumerate(weight)) for weight, callees in zip(weights, edges)]
         if longer == chain:
@@ -811,7 +814,7 @@ def longest(weights, edges):
     return chain
 
 
-def subjects(definitions, nodes):
+def subjects(definitions, nodes, depth=DEPTH):
     """How many subjects of analyses can run at once. One is open from its analysis's start to the selection, so not while a path runs."""
     nesting = [0] * len(nodes)
     for definition in definitions:
@@ -822,11 +825,11 @@ def subjects(definitions, nodes):
     for f, definition in enumerate(definitions):
         again = arms.tail_calls(f, definition, nodes)
         edges.append({nodes[i].callee for i in definition.sites if nodes[i].op == "call" and i not in again})
-    return longest([(nesting[definition.root],) for definition in definitions], edges)[0][0]
+    return longest([(nesting[definition.root],) for definition in definitions], edges, depth)[0][0]
 
 
-def storage(definitions, nodes):
-    """Local needs, then the largest sum of them over at most DEPTH live frames.
+def storage(definitions, nodes, depth=DEPTH):
+    """Local needs, then the largest sum of them over at most `depth` live frames.
 
     A self tail call keeps its frame, so it is no edge here. Every other call is
     one, also in tail position and also to the same definition.
@@ -849,7 +852,7 @@ def storage(definitions, nodes):
             nesting[i] = (sets, positions)
         weights.append((definition.cells, *nesting[definition.root]))
         edges.append(callees)
-    chain = longest(weights, edges)
+    chain = longest(weights, edges, depth)
     terms = [dict(cells=own[0], sets=own[1], positions=own[2], ticket_chain=total[0], set_chain=total[1],
                   position_chain=total[2]) for own, total in zip(weights, chain)]
     entry = terms[0]
@@ -1341,9 +1344,9 @@ def capture_graph(raw):
     return _capture(raw, data)
 
 
-def emit(raw, mode, plant=None, keep=None):
+def emit(raw, mode, plant=None, keep=None, depth=DEPTH):
     """`keep` gets the bytes of the build's own record, if this program has one. The manifest has its digest, or why there is none."""
-    return _emit(raw, mode, plant, None, keep)
+    return _emit(raw, mode, plant, None, keep, depth)
 
 
 def emit_with_capture(raw, mode, sink):
@@ -1398,7 +1401,7 @@ def report_only(raw, data, mode, grounds):
     subject = digest(a2_subject.record(data))
     image = [c_string(subject), c_string(profile), c_string(entry), c_string(program["definitions"][entry]["parameters"][0]),
              "nodes", str(len(rows)), "1", "loom_a1_tickets", "loom_a1_visits", "&loom_a1_projection", "NULL", "NULL", "0", "0",
-             "written", str(len(roots)), str(len(grounds)), "3", *columns, "NULL", "0", "NULL", "NULL", "0"]
+             "written", str(len(roots)), str(len(grounds)), a2_subject.edition_name(profile)[1:], *columns, "NULL", "0", "NULL", "NULL", "0"]
     source = ("\n".join([
         '#include "a1.h"', "ticket loom_a1_tickets[1]={0};", f"uint64_t loom_a1_visits[{len(rows)}]={{0}};", "cell loom_a1_projection={0};",
         "static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};", *arrays, "static const node nodes[]={", *rows, "};",
@@ -1420,7 +1423,7 @@ def report_only(raw, data, mode, grounds):
 
 
 def flags(mode, profile):
-    later = ["-DLOOM_A2"] if profile in E2_PROFILES else ["-DLOOM_A2", "-DLOOM_A3"] if profile in E3_PROFILES else []
+    later = ["-DLOOM_A2"] if profile in E2_PROFILES else ["-DLOOM_A2", "-DLOOM_A3", *(["-DLOOM_A4"] if profile in E4_PROFILES else [])] if profile in E3_PROFILES else []
     return ["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}", *later]
 
 
@@ -1432,7 +1435,7 @@ def check_choices(data, nodes):
         require(all(0 <= number < len(known) and known[number].name == name for name, number in pairs) and (node.op != "case" or node.tag[1:] == node.choice[1:]), "Print choice by another name")
 
 
-def _emit(raw, mode, plant, sink, keep=None):
+def _emit(raw, mode, plant, sink, keep=None, depth=DEPTH):
     require(mode in MODES and plant is None, "mode or part 1 plant")
     data = start(raw)
     profile = data["context"]["descriptors"]["profile"]
@@ -1451,7 +1454,7 @@ def _emit(raw, mode, plant, sink, keep=None):
     code = lower(definitions, nodes, e2)
     verify_order(definitions, nodes, code, e2)
     form(definitions, nodes, code, tuple(d.cells for d in definitions), e2)
-    bounds = storage(definitions, nodes)
+    bounds = storage(definitions, nodes, depth)
     if sink is None:
         subject = identity()
     entry = definitions[0]
@@ -1507,7 +1510,7 @@ def _emit(raw, mode, plant, sink, keep=None):
             metadata.append("static const size_t first[]={" + ",".join(str(node.same or i) for i, node in enumerate(nodes)) + "};")
             print_first(metadata[-1], nodes)
             more[-1] = "first"
-        bounds["subject_bound"] = subjects(definitions, nodes)
+        bounds["subject_bound"] = subjects(definitions, nodes, depth)
         operand = arms.screened(definitions, nodes)
         ruled = [d.root for d in definitions if nodes[d.root].op == arms.RULES]
         columns.extend([*more, "loom_a1_subjects" if bounds["subject_bound"] else "NULL", str(bounds["subject_bound"]), "NULL" if operand is None else

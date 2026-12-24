@@ -15,7 +15,11 @@
 static void append(line *l, const char *s, size_t n) {
     if (l->failed || !n) return;
 #ifdef LOOM_A2
-    if (l->limit && n > l->limit - l->length) { l->over = l->failed = true; return; } /* before any growth */
+    if (l->limit && n > l->limit - l->length) {
+#ifdef LOOM_A4
+        a4_note(l->limit_note,A4_LIMIT_RECORD,l->limit_site,l->limit_visit);
+#endif
+        l->over = l->failed = true; return; } /* before any growth */
 #endif
     if (n > (size_t)PTRDIFF_MAX - l->length) { l->failed = true; return; }
     size_t need = l->length + n;
@@ -105,6 +109,14 @@ static void remaining(line *l,run *r,const char *s,size_t spent) {
 static void available(line *l,run *r,pair_t d) {
     P("["); remaining(l,r,r->o->work,d.w); P(","); remaining(l,r,r->o->construction,d.c); P("]");
 }
+#ifdef LOOM_A4
+/* The two parts of a request or a deficit of an event. A certified stop has no number for the work. */
+static void parts(line *l,const event *e,pair_t q,bool unknown) {
+    P("["); if (e->certified) P("null"); else N(q.w); P(","); if (unknown) P("null"); else N(q.c); P("]");
+}
+#else
+#define parts(l,e,q,unknown) amount(l,q,unknown)
+#endif
 static void amount(line *l,pair_t q,bool unknown) {
     P("["); N(q.w); P(","); if (unknown) P("null"); else N(q.c); P("]");
 }
@@ -122,7 +134,11 @@ static void ref(line *l,const block *b) {
 static const char *op(operation n) {
     static const char *const labels[]={"entry","local","literal","call","let","add","sub"
 #ifdef LOOM_A2
-        ,"compare","tuple","get","length","case"
+        ,"compare"
+#ifdef LOOM_A4
+        ,"mul","divmod","shl","shr","and","or","xor"
+#endif
+        ,"tuple","get","length","case"
 #endif
     };
     return labels[n];
@@ -217,6 +233,13 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
     if (opened) P(primitive?",\"pending_primitives\":[":",\"pending_arguments\":[");
     /* Traverse callers first. Each caller resumes at the call that entered its
        callee, so only the lexical ancestors of that call are pending there. */
+#ifdef LOOM_A3
+    /* Up once, to leave the way down in each frame. */
+    const activation *frame=f;
+    for (;frame->caller;frame=frame->caller) frame->caller->inner=(activation *)frame;
+    for (;;frame=frame->inner) {
+        const node *at=nodes+(frame==f?site:frame->inner->call);
+#else
     const activation *previous=NULL;
     while (previous!=f) {
         const activation *frame=f;
@@ -225,6 +248,22 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
             at=nodes+frame->call;
             frame=frame->caller;
         }
+#endif
+#ifdef LOOM_A3
+        /* The outermost form that waits, then the next one below it: each search goes up from the call. So a frame costs its nesting once
+           for each form that is printed and once more, not the square of its nesting. */
+        for (const node *above=NULL,*p;;above=p) {
+            const node *child=NULL;
+            p=NULL;
+            for (const node *q=at;q->parent && nodes+q->parent!=above;q=nodes+q->parent)
+                if (waits(nodes[q->parent].op)==primitive) { p=nodes+q->parent; child=q; }
+            if (!p) break;
+            if (!opened) { P(primitive==TUPLES?",\"pending_construction\":[":",\"pending_primitives\":["); opened=true; }
+            if (comma) P(",");
+            pending_site(l,r,frame,p,child,primitive);
+            comma=true;
+        }
+#else
         const node *p=at;
         while (p->parent) p=nodes+p->parent;
         while (p!=at) {
@@ -243,10 +282,16 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
             }
             p=child;
         }
+#endif
+#ifdef LOOM_A3
+        if (frame==f) break;
+#else
         previous=frame;
+#endif
     }
     if (opened) P("]");
 }
+#ifndef LOOM_A4 /* E4 shows the digits as ranges */
 void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
     event *e=data; line *l=&e->reads;
 #ifdef LOOM_A2
@@ -263,6 +308,7 @@ void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
 #endif
     P("}");
 }
+#endif
 static void price(line *l,event *e,bool add) {
     a1_quote q=e->q;
 #ifdef A1_PLANT_A18
@@ -284,7 +330,11 @@ static void price(line *l,event *e,bool add) {
 }
 #ifdef LOOM_A2
 /* Where the records of edition E3 spell a thing in another way, the printer asks here and nowhere else. */
+#ifdef LOOM_A4
+static bool third(const run *r) { (void)r; return true; } /* E4 spells them as E3 does */
+#else
 static bool third(const run *r) { return r->im->edition==3; }
+#endif
 static const char *hold_name(const run *r) { return third(r)?"FullHold":"Hold"; } /* of an event with one hold */
 /* The headers that a quote reads when an operand can be of any kind. */
 static void headers(line *l,const run *r,const event *e,const node *p) {
@@ -332,6 +382,11 @@ static void selection_publication(line *l,const event *e,bool stage) {
 #ifdef LOOM_A3
 #define A1_CASE_PRINTER
 #include "a1_case.h"
+#endif
+#ifdef LOOM_A4
+static void domain(line *,bool,size_t,size_t);
+#define A4_PRINTER
+#include "a4_event.h"
 #endif
 #define A1_ORDER_PRINTER
 #include "a1_order.h"
@@ -382,6 +437,10 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
     if (p->op==CASE) { case_publication(l,r,e,stage); return; }
 #endif
     if (e->route==FORMING) { tuple_publication(l,e,stage); return; }
+#ifdef LOOM_A4
+    if (e->divided) { division_publication(l,e,stage); return; }
+    if (e->route==PARTED) { zero_publication(l,e,stage); return; }
+#endif
     if (e->route==ORDERED) { order_publication(l,e,stage); return; }
     if (A1_HEADERS(e) && p->op>TUPLE) { selection_publication(l,e,stage); return; }
 #endif
@@ -400,11 +459,20 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
         P("],\"definition\":"); S(call?p->callee:p->definition); if (stage) P(",\"phase\":\"Stage\"");
     } else {
         if (A1_ARITHMETIC(e)) {
+#ifdef LOOM_A4
+            P("\"binary_digits\":\"");
+#else
             P("\"accesses\":[{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":1,\"reference\":");
             ref(l,e->x); P("},{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":2,\"reference\":");
             ref(l,e->y); P("}],\"binary_digits\":\"");
+#endif
             for (size_t i=e->box->width;i--;) P(((e->box->n.limbs[i/32]>>(i%32))&1u)?"1":"0");
-            HIT("\""); P(",\"natural\":"); natural(l,&e->box->n); P(",");
+#ifdef LOOM_A4
+            P("\","); digit_ranges(l,e,A4_ROW(p->op)); P(",\"natural\":");
+#else
+            HIT("\""); P(",\"natural\":");
+#endif
+            natural(l,&e->box->n); P(",");
         }
 #ifdef LOOM_A2
         if (e->route==WRONG_KIND) P("\"construction\":0,");
@@ -420,6 +488,9 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
     if (A1_PAIRED(e)) {
         P("[{");
         if (e->route==ORDERED) order_price(l,e);
+#ifdef LOOM_A4
+        if (e->route==PARTED) row_price(l,e,p);
+#endif
         if (A1_HEADERS(e)) headers(l,r,e,p);
         else { P("\"arity\":"); N(p->arity); P(","); contributions(l,r,f,p,p->arity); P(","); }
         P("\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); P("},{");
@@ -429,7 +500,13 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
         P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":"); S(hold_name(r));
     } else {
 #endif
+#ifdef LOOM_A4
+    P("[{");
+    if (A4_ROW(p->op)) { row_price(l,e,p); if (e->route==ARITHMETIC) headers(l,r,e,p); }
+    else if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
+#else
     P("[{"); if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
+#endif
 #ifdef LOOM_A2
     if (A1_HEADERS(e) && p->op==COMPARE) order_price(l,e);
     if (A1_HEADERS(e)) headers(l,r,e,p);
@@ -448,13 +525,19 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
         P("]");
     }
 #ifdef LOOM_A2
-    P(",\"requested\":"); amount(l,e->request,A1_ARITHMETIC(e));
+    P(",\"requested\":"); parts(l,e,e->request,A1_ARITHMETIC(e));
+#ifdef LOOM_A4
+    if (A4_ROW(p->op)) {} else
+#endif
     if (A1_WRONG_SUM(e,p) && p->op!=COMPARE) wrong_kind_price(l,e,p->op==ADD);
 #else
     P(",\"requested\":"); amount(l,e->request,e->x!=NULL);
 #endif
     P("},{\"affordable\":"); P(e->state==WORK?"false":"true"); P(",\"phase\":\"WorkCheck\"");
     if (e->state==WORK) {
+#ifdef LOOM_A4
+        if (A4_ROW(p->op)) { if (e->route==ARITHMETIC) row_evidence(l,r,e,p); } else
+#endif
         if (A1_ARITHMETIC(e)) evidence(l,r,e,p);
         P("}]"); return;
     }
@@ -462,9 +545,14 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
     if (A1_ARITHMETIC(e)) {
         pair(l,e->request.w,0); P(",\"phase\":\"WorkHold\",\"unreserved\":");
         available(l,r,(pair_t){r->spent.w+e->request.w,r->spent.c});
+#ifdef LOOM_A4
+        P("}");
+        if (!e->beyond) { P(",{\"construction\":"); N(e->request.c); P(","); digit_ranges(l,e,0); P(",\"phase\":\"SizePass\""); if (p->op==DIVMOD) part_widths(l,e); P("}"); }
+#else
         P("},{\"construction\":"); N(e->request.c); P(",\"digit_reads\":[");
         append(l,e->reads.data,e->reads.length);
         P("],\"phase\":\"SizePass\"}");
+#endif
         if (e->state==CONSTRUCTION) {
             P(",{\"affordable\":false,\"deficit\":"); N(e->deficit.c);
             P(",\"phase\":\"ConstructionCheck\"},{\"pair\":"); pair(l,e->request.w,0);
@@ -528,7 +616,11 @@ static void context(line *l,run *r) {
     if (LOCATED(o)) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
 #ifdef LOOM_A3
     /* Every definition by rules in an image has a head of variables only, so no call can be unmatched. */
+#ifdef LOOM_A4
+    {
+#else
     if (!strcmp(o->profile,"a3b-pair")) {
+#endif
         P(",\"meaning_manifest\":{\"head_coverage\":{");
         for (size_t n=0;n<r->im->ruled_count;++n) { if (n) P(","); S(r->im->nodes[r->im->ruled[n]].definition); P(":\"all-variable-head\""); }
         P("},\"possible_effects\":[]}");
@@ -572,6 +664,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     bool paired=A1_PAIRED(e);
     if (paired && (e->state==WORK || e->state==CONSTRUCTION)) phase="PairCheck";
     l->limit=A1_RECORD_BYTES;
+    A4_LINE(r,l,e->i,r->im->visits[e->i]);
 #endif
     P("{\"activation\":"); if (e->i) N(f->number); else P("null"); P(",\"attempted_debit\":");
     if (ok) amount(l,debit,false); else P("null");
@@ -579,7 +672,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     P(",\"committed_pair\":"); amount(l,settled,false);
     P(",\"committed_prefix_after\":"); N(r->prefix+ok); P(",\"committed_prefix_before\":"); N(r->prefix);
     P(",\"debit_attempted\":"); P(ok?"true":"false"); P(",\"deficits\":");
-    if (e->before) P("null"); else amount(l,e->deficit,e->unknown_d);
+    if (e->before) P("null"); else parts(l,e,e->deficit,e->unknown_d);
     P(",\"definition\":"); S(p->definition); P(",\"event\":"); S(op(p->op));
     P(",\"event_debit\":"); amount(l,debit,false); P(",\"fragments\":");
     if (e->before) P("[]"); else fragments(l,r,f,e,p,tentative);
@@ -606,6 +699,9 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     pending(l,r,f,e->i,true,e->before);
     P(",\"phase\":"); S(phase);
 #ifdef LOOM_A2
+#ifdef LOOM_A4
+    if (A4_ROW(p->op) && !e->before) row_primitive(l,e,p,ok); else
+#endif
     if (e->route==ORDERED) order_primitive(l,e,ok);
     else if (A1_WRONG_SUM(e,p) && ok) {
         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":{\"kind\":\"admitted-none\",\"reference\":"); ref(l,e->box);
@@ -628,7 +724,11 @@ void a1_record(run *r,activation *f,event *e,line *l) {
         }
     }
     reading(l,o); P(",\"request_prefix\":[],\"requested\":");
+#ifdef LOOM_A4
+    if (e->before) P("null"); else parts(l,e,e->request,e->unknown_c);
+#else
     if (e->before) P("null"); else amount(l,e->request,e->unknown_c);
+#endif
     P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
 #ifdef LOOM_A2
     if (p->op>=ADD) {

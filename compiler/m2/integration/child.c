@@ -610,6 +610,9 @@ int main(void)
     if (!offer(&w)) {
         status = w.resource_error ? M1_INCOMPLETE : M1_INVALID;
         why = w.resource_error ? w.resource_error : "invalid M1-offer-1 envelope";
+#ifdef LOOM_A4
+        if (!w.resource_error) fprintf(stderr, "refused: %s\n", why); /* E4-e: exit 2 alone doesn't say that the document is refused */
+#endif
     } else {
         decoded = &w.offer;
         status = m1_program_run(&w.offer, stdout, &why);

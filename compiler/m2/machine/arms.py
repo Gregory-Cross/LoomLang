@@ -41,7 +41,7 @@ SEARCH = "rules."  # the occurrence of that node. No site can have this name, si
 PARTING = {OP: "select", RULES: "match"}  # the forms with paths, and the step after which they part
 # These forms hand on the value of a later argument: a let that of its body, the others that of the path taken.
 CARRIERS = {"let", OP, RULES}
-PRIMITIVES = {"add", "sub", "compare", "get", "length"}
+PRIMITIVES = {"add", "sub", "compare", "get", "length", "mul", "divmod", "shl", "shr", "and", "or", "xor"}  # the last seven in E4
 
 
 # The written form ["case_of", subject, choice, [[j, body], ...], else or null].

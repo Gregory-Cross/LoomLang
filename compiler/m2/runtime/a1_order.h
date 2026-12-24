@@ -19,7 +19,11 @@ static void order_publication(line *l,const event *e,bool stage) {
     P("{\"construction\":"); N(e->request.c);
     P(",\"header\":{\"alternative\":"); N(b->tag.number); P(",\"choice\":"); S(built_in_choices[b->tag.choice].name);
     P(",\"count\":"); N(built_in_choices[b->tag.choice].count); HIT(",\"kind\":\"case\"}");
+#ifdef LOOM_A4
+    P(",\"order_witness\":{"); digit_ranges(l,e,0); P(",");
+#else
     P(",\"order_witness\":{\"digit_reads\":["); append(l,e->reads.data,e->reads.length); P("],");
+#endif
     if (e->x->width==e->y->width) {
         P("\"first_difference\":"); if (e->read) N(e->index); else P("null");
         P(",\"method\":\"digits\"");
@@ -64,12 +68,12 @@ static bool compare(run *r,activation *f,event *e) {
     if (!u) return false;
     const block *x=e->x=t->box,*y=e->y=u->box;
     if (!r->none) return fail(r,"a comparison in a profile without none");
-    if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
+    if (x->width>=SIZE_MAX-y->width) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(r,f,e,x->width+y->width+1);
-    if (!order_quote(x->width,y->width,&e->q)) return fail(r,"quote capacity");
+    if (!order_quote(x->width,y->width,&e->q)) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
     e->route=ORDERED;
     e->request=(pair_t){e->q.w,2};
-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return fail(r,"account capacity");
+    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
     if (!prepare_stop(r,f,e)) return false;

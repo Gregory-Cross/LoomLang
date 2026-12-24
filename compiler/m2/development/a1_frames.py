@@ -140,6 +140,41 @@ def bound(report):
     report("a cycle past the limit", refusal == "stack bound overflow at a", observed=refusal)
 
 
+def deepest(report):
+    """How many frames edition 3 may open, against `heaviest`, which counts from the root down. The room is 1,044,576 bytes."""
+    room = (1 << 20) - 4000
+    line = lambda n, size: (dict(root=1, **{"f%d" % i: size for i in range(n - 1)}), dict(root=["f0"], **{"f%d" % i: ["f%d" % (i + 1)] if i < n - 2 else [] for i in range(n - 1)}))
+    for name, frames, called, want in (
+            ("a cycle of one", dict(root=576, a=3000), dict(root=["a"], a=["a"]), 349),
+            ("one byte too many", dict(root=577, a=3000), dict(root=["a"], a=["a"]), 348),
+            ("the larger of two cycles", dict(root=3000, a=2000, b=3900), dict(root=["a", "b"], a=["a"], b=["b"]), 268),
+            ("a cycle of two", dict(root=3000, a=3900, b=2000), dict(root=["a"], a=["b"], b=["a"]), 353),
+            ("a large function on the way to a small cycle", dict(root=3000, a=3900, b=2500), dict(root=["a"], a=["b"], b=["b"]), 417),
+            ("two large functions beside a small cycle", dict(root=576, a=3900, c=3900, b=2590), dict(root=["a", "b"], a=["c"], c=[], b=["b"]), 404),  # the root's sum stands still for one layer
+            ("no calls", dict(root=224), dict(root=[]), 64),
+            ("a cycle that nothing enters", dict(root=224, a=160), dict(root=[], a=["a"]), 64),
+            ("a chain of 64", *line(64, 3000), 64),
+            ("a chain of 70", *line(70, 3000), 70),
+            ("a chain that doesn't fit", *line(400, 3000), 349)):
+        got = A.deepest(frames, called)
+        fits, over = (heaviest(frames, called, depth=got + k) for k in (0, 1))
+        report(name, got == want and fits <= room and (over > room or over == fits), observed=[got, fits, over])
+    deep = next(row["start"] for row in json.loads((HERE / "a1_jumps.json").read_bytes()) if row["name"] == "M1-1")  # calls itself, once in last place and once not
+    frames = dict(root=576, definition_0=3000)
+    plain = dict(deep, program=json.loads(MIXED)["program"], selection=["d0", "entry", 1], context=dict(deep["context"], descriptors=dict(deep["context"]["descriptors"], profile="a3a-pair")))
+    for name, raw, want in (("edition 3", encode(deep), 349), ("edition 3 without analyses", encode(plain), 349), ("edition 1 keeps its number", MIXED, 64)):
+        metas = [A.finish(raw, mode, None, frames, fill) for mode, fill in (("production", 0), ("development", 3000))]
+        text = b"#define A1_DEPTH %d\n" % want
+        report(name + ", in both modes", all(m["stack"]["D"] == want and m["B"] == 576 + (want - 1) * 3000 and all(b.count(text) == 1 for n, b in units.items() if n.endswith(".c")) and m["T"] == 1 + want * m["entry_cells"]
+                                             for units, m in metas), observed=[m["stack"] and [m["stack"]["D"], m["B"], m["T"]] for _, m in metas])
+    # The check of an image takes the number from the manifest.
+    frames, called = dict(root=576, definition_1=3000), dict(root=["definition_1"], definition_1=["definition_1"])
+    made = record(frames, ("a1_root", "call", "root"), ("root", "call", "definition_1"), ("definition_1", "call", "definition_1"))
+    for D, want in ((349, None), (348, dict(status="MISMATCH", check="planned stack bound", unit="program.o", symbol="root", actual=576 + 347 * 3000, expected=576 + 348 * 3000))):
+        got = outcome(lambda: CI.planned_bound(dict(a1={}), dict(B=576 + 348 * 3000, calls=called, stack=dict(D=D)), made))
+        report("the image's bound at %d" % D, got == want, observed=got)
+
+
 def finish(report):
     sizes = dict(root=160, definition_1=176, definition_2=512)
     uncalled = dict(root=160, definition_0=168, definition_1=176, definition_2=184, definition_3=192)
@@ -261,7 +296,7 @@ def compare(report):
         made = record(image, *calls)
         if backwards:
             made["owned_assembly"]["program.o"]["control_edges"].reverse()
-        return outcome(lambda: CI.planned_bound(of, dict(B=B, calls=planned), made))
+        return outcome(lambda: CI.planned_bound(of, dict(B=B, calls=planned, stack=dict(D=DEPTH)), made))
     def listed(name, actual, expected):
         return refusal("MISMATCH", "planned calls", name, actual, expected)
     alone = dict(root=[], definition_1=[], definition_2=[])
@@ -499,7 +534,7 @@ def changed(report):
         frames = {full(k): v for k, v in sizes.items()}
         planned = {full(k): ["definition_%d" % g for g in short.get(k, [])] for k in sizes}
         B = heaviest(frames, planned)
-        manifest = dict(B=B, calls=planned)
+        manifest = dict(B=B, calls=planned, stack=dict(D=DEPTH))
         def ask(calls):
             edges = [(f, "call", g) for f, callees in calls.items() for g in callees]
             return outcome(lambda: CI.planned_bound(plan, manifest, record(frames, ("a1_root", "call", "root"), *edges)))
@@ -565,7 +600,7 @@ TEXT = "".join(listing(name, *lines, *STOP) for name, lines in dict(root=["?a1_s
 def entry(report, root):
     """main with stand-ins for the plan, the manifest and the decode."""
     symbols = {"program.o": dict(symbols=dict.fromkeys(["a1_root", *SIZES], "code")), "m1_runtime.o": dict(symbols=dict.fromkeys(HELPERS, "code"))}
-    sound = dict(frames=SIZES, B=848, calls=CHAINED, S_fill=0, jumps=[])
+    sound = dict(frames=SIZES, B=848, calls=CHAINED, S_fill=0, jumps=[], stack=dict(D=DEPTH))
     least = (1 << 20) + 848
     for name, manifest, size, want in (
             ("sound", sound, least, (0, "MATCH", None)),
@@ -676,7 +711,7 @@ def main(argv):
             if not ok:
                 result["failed"].append(name + "/" + case)
         return report
-    for act in (generated, bound, finish, fill, compare, jumps, changed, reserve):
+    for act in (generated, bound, deepest, finish, fill, compare, jumps, changed, reserve):
         act(part(act.__name__))
     entry(part("entry"), root)
     options(part("options"), root)

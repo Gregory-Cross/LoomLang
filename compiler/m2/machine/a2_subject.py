@@ -1,5 +1,6 @@
 """The subject record of a start: P2-1 for edition E2, as the page SUBJECT-RECORD.md of SPEC-P2 R3 writes it, and P2-2 for E3,
-as the page SUBJECT-RECORD-E3.md writes it.
+as the page SUBJECT-RECORD-E3.md writes it. P2-3 for E4 is P2-2 with seven more operations of a prim. PROPOSED: it has a number of its own, so that
+a reader of P2-2 meets no word that it does not know.
 
 The record binds the resolved program, the literals with all that they hold, and the build and admission identities. P2-2 binds
 the declarations too, since they decide what a choice means. An offer carries its digest. This is the writer's own copy: the
@@ -8,11 +9,13 @@ written order, so they are not the numbers of calls.py. The writer is given a st
 it can't resolve, and doesn't look for other faults of a document.
 """
 # The edition of a start is that of its profile. Every profile that is not here is one of E1.
-EDITIONS = {"a2-tuple-pair": "E2", "a2-pair": "E2", "a3a-pair": "E3", "a3b-pair": "E3"}
+EDITIONS = {"a2-tuple-pair": "E2", "a2-pair": "E2", "a3a-pair": "E3", "a3b-pair": "E3", "a4-pair": "E4"}
+LATER = ("E3", "E4")  # E4 has the document of E3, with more operations
 IDENTITIES = {"canonical", "hash", "profile"}
 KINDS = {"local", "literal", "call", "let", "tuple", "add", "sub", "get", "length", "case"}
 E3_KINDS = KINDS - {"add", "sub"} | {"prim", "case_of"}
 PRIMS = {"add", "sub", "compare"}
+E4_PRIMS = PRIMS | {"mul", "divmod", "shl", "shr", "and", "or", "xor"}
 
 
 def require(test, stage):
@@ -44,23 +47,27 @@ def children(item):
     kind = item[0]
     if kind in {"local", "literal"}:
         return []
+    if kind in {"tuple", "call", "prim"}:
+        at = 1 if kind == "tuple" else 2
+        require(len(item) > at and isinstance(item[at], list), "list of child sites")
     if kind == "case_of":
+        require(len(item) == 5 and isinstance(item[3], list) and all(isinstance(arm, list) and len(arm) == 2 for arm in item[3]), "analysis")
         return [item[1], *(body for _, body in item[3]), *([] if item[4] is None else [item[4]])]
     return item[1] if kind == "tuple" else item[2] if kind in {"call", "prim"} else item[3:] if kind == "case" else item[1:]
 
 
 def variable(pattern):
     """The one variable of a pattern, or None. A constructor has at most one pattern below it."""
-    while pattern[0] == "con":
-        require(len(pattern) == 4 and len(pattern[3]) <= 1, "pattern")
+    while isinstance(pattern, list) and pattern and pattern[0] == "con":
+        require(len(pattern) == 4 and isinstance(pattern[3], list) and len(pattern[3]) <= 1, "pattern")
         if not pattern[3]:
             return None
         pattern = pattern[3][0]
-    require(pattern[0] == "var" and len(pattern) == 2 and isinstance(pattern[1], str), "pattern")
+    require(isinstance(pattern, list) and len(pattern) == 2 and pattern[0] == "var" and isinstance(pattern[1], str), "pattern")
     return pattern[1]
 
 
-def definition(name, d, targets, arity, e3):
+def definition(name, d, targets, arity, e3, prims=PRIMS):
     """[name, parameters, root, sites], in E3 with a form in the root's place. One walk resolves each local to its binder.
 
     `scope` has the binders around the present site, by their names after the definition's: a parameter or a let by its name, an arm or
@@ -69,6 +76,8 @@ def definition(name, d, targets, arity, e3):
     at = {site: i for i, site in enumerate(sites)}
     rules = d["rules"] if e3 and "rules" in d else None
     require(rules is None or "root" not in d, "root and rules")
+    require("root" in d if rules is None else isinstance(rules, list) and all(isinstance(rule, dict) and set(rule) == {"patterns", "body"}
+            and isinstance(rule["patterns"], list) for rule in rules), "root or list of rules")
     require(all(isinstance(p, str) for p in parameters), "parameter name")
     prefix, scope, binders, seen, stack = name + ".", {}, {}, set(), []
 
@@ -101,21 +110,23 @@ def definition(name, d, targets, arity, e3):
         if action == "close":
             scope[what].pop()
             continue
-        require(what in at, "child")
+        require(isinstance(what, str) and what in at, "child")
         item = sites[what]
+        require(isinstance(item, list) and item and isinstance(item[0], str) and item[0] in (E3_KINDS if e3 else KINDS), "site kind")
         kind = item[0]
-        require(kind in (E3_KINDS if e3 else KINDS), "site kind")
         require(what not in seen, "repeated site")
         seen.add(what)
         if kind == "local":
-            require(isinstance(item[1], str) and item[1].startswith(prefix), "binder of a local")
+            require(len(item) == 2 and isinstance(item[1], str) and item[1].startswith(prefix), "binder of a local")
             found = visible(item[1][len(prefix):])
             require(len(found) == 1, "binder of a local")
             binders[what] = found[0]
         elif kind == "let":  # the binder is in scope in the body alone
+            require(len(item) == 3, "two children of a let")
             under([(what, ["let", at[what]])], item[2])
             under([], item[1])
         elif kind == "case_of":  # an arm's binder is in scope in its body alone
+            children(item)  # its parts, before they are used here
             if item[4] is not None:
                 under([], item[4])
             for k, (_, body) in reversed(list(enumerate(item[3]))):
@@ -123,8 +134,11 @@ def definition(name, d, targets, arity, e3):
             under([], item[1])
         else:
             below = children(item)
+            require(kind != "literal" or len(item) == 2 and isinstance(item[1], str), "label of a literal")
+            require(kind != "case" or len(item) == 4, "case")
             if kind == "prim":
-                require(len(item) == 3 and item[1] in PRIMS and len(below) == 2, "primitive")
+                require(len(item) == 3 and isinstance(item[1], str) and item[1] in prims and len(below) == 2, "primitive")
+                require(all(isinstance(child, str) for child in below), "child")
                 below = list(dict.fromkeys(below))  # its two places may name one child
             for child in reversed(below):
                 under([], child)
@@ -137,7 +151,7 @@ def definition(name, d, targets, arity, e3):
         if kind == "literal":
             return [kind, item[1]]
         if kind == "call":
-            require(item[1] in targets, "call target")
+            require(isinstance(item[1], str) and item[1] in targets, "call target")
             require(len(below) == arity[item[1]] > 0, "call arity")
             return [kind, targets[item[1]], below]
         if kind == "case":
@@ -187,18 +201,24 @@ def closure(pool, labels, e3):
 def record(start):
     """The bytes of the record. The start still has its program."""
     context, program = start["context"], start["program"]
+    require(all(k in context for k in ("program", "build", "admission", "admission_map")), "context")
+    require(isinstance(start["pool"], dict) and isinstance(start["admissions"], dict), "pool and admissions")
+    require(isinstance(program, dict) and isinstance(program.get("definitions"), dict) and isinstance(program.get("entry"), str), "program")
     definitions, descriptors = program["definitions"], context["descriptors"]
+    require(all(isinstance(d, dict) and isinstance(d.get("parameters"), list) and isinstance(d.get("sites"), dict) for d in definitions.values()), "definition")
     targets = {name: i for i, name in enumerate(definitions)}
     arity = {name: len(d["parameters"]) for name, d in definitions.items()}
     require(program["entry"] in targets, "entry")
     require(set(descriptors) == IDENTITIES, "descriptors")
     # The one place that chooses the version.
-    e3 = edition_name(descriptors["profile"]) == "E3"
-    tree = [context["program"], targets[program["entry"]], [definition(name, d, targets, arity, e3) for name, d in definitions.items()]]
+    edition = edition_name(descriptors["profile"])
+    e3 = edition in LATER
+    prims = E4_PRIMS if edition == "E4" else PRIMS
+    tree = [context["program"], targets[program["entry"]], [definition(name, d, targets, arity, e3, prims) for name, d in definitions.items()]]
     literals = [[f, s, item[1]] for f, d in enumerate(definitions.values())
                 for s, item in enumerate(d["sites"].values()) if item[0] == "literal"]
     declared = start["declarations"]
     pairs = [[list(pair) for pair in (declared.items() if isinstance(declared, dict) else declared)]] if e3 else []
-    return encode(["P2-2" if e3 else "P2-1", encode(tree), *pairs, literals, closure(start["pool"], [label for _, _, label in literals], e3),
+    return encode(["P2-3" if edition == "E4" else "P2-2" if e3 else "P2-1", encode(tree), *pairs, literals, closure(start["pool"], [label for _, _, label in literals], e3),
                    descriptors["profile"], context["build"], [list(pair) for pair in descriptors.items()],
                    [context["admission"], context["admission_map"]], [list(pair) for pair in start["admissions"].items()]])
