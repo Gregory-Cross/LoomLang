@@ -8,7 +8,12 @@ from pathlib import Path
 import build, second
 HERE = Path(__file__).resolve().parent
 tree, evaluator, at, variant = sys.argv[1:5]; T = Path(tree) / "compiler/m2/editions/E4/tests"; sha = lambda b: hashlib.sha256(b).hexdigest()
-SECTIONS = json.loads((HERE / "sections.json").read_text(encoding="utf-8"))     # document: section of the page
+SENTENCES = {l.split("\t")[0]: l.split("\t")[1] for l in (HERE.parent / "results/sentences.tsv").read_text(encoding="utf-8").splitlines()[1:]}
+TITLES = {"E4-a": "E4-a, What the reader takes", "E4-b": "E4-b, Table E4-b, prices", "E4-c": "E4-c, Names", "E4-d": "E4-d, Pre-entry decision", "E4-e": "E4-e, Interruptions", "E3-b": "E3-b, Charges and timing", "E3-c": "E3-c, Identity, continuations and calls", "E3-d": "E3-d, Pre-entry decision", "E3-e": "E3-e, Observation and interruption", "E3-g": "E3-g, frames"}
+def section(why, seen):
+    """where the page gives the rule: the sentence for which the document was written, or the name at the end of its reason"""
+    if seen and str(seen[0]) in SENTENCES: s = SENTENCES[str(seen[0])]; return TITLES.get(s, s)
+    m = re.search(r"\((E[34]-[a-i])[^()]*\)$", why); return TITLES.get(m.group(1), m.group(1)) if m else "E4-e, Interruptions"
 build.load(); rows = build.make(evaluator); got = second.compare(at, variant, [(n, line.decode(), o, *rec[o]) for n, _, _, line, rec, _ in rows for o in build.OBS])
 wrong = {n: g for n, g in got.items() if any(not v.startswith(("same", "silent")) for v in g.values())}
 if wrong: raise SystemExit(f"the second sources say something else: {wrong}")
@@ -16,7 +21,7 @@ import facts, show, writer                      # of the delivery, on the path s
 read = lambda n: (T / n).read_bytes().decode()
 table, keys, exp, starts = read("SET.tsv"), read("KEYS.tsv"), read("expected.tsv"), read("starts.jsonl"); recs = lzma.decompress((T / "records.jsonl.xz").read_bytes()).decode()
 there = {l.split("\t")[0] for l in keys.splitlines()}; n0 = len(there) - 1; small0 = sum(l.split("\t")[1] == "small" for l in table.splitlines()[1:])
-for n, why, want, line, rec, _ in rows:
+for n, why, want, line, rec, seen in rows:
     if n in there: raise SystemExit(f"{n} is in the set already")
     code, text = rec["ordinary"]; L = [json.loads(x) for x in text.splitlines()]; key = "M." + n; shown = set()
     if code == 0 and "projection" in L[-1]:
@@ -24,7 +29,7 @@ for n, why, want, line, rec, _ in rows:
         except writer.Silent: pass
     have = sorted(shown | {key}); fact = facts.fact("M", None, L, code); many = sum(v == "same" for v in got[n].values())
     src = "claude/cloud-2026-12-23-what-tests-miss" + ("" if many else ", one source only")
-    table += "\t".join((n, "small", src, key, SECTIONS.get(n, "E4-b, Charges and timing"), re.sub(r"[\t\n\r]", " ", f"{why}. {fact}"), str(len(have)), sha(line))) + "\n"
+    table += "\t".join((n, "small", src, key, section(why, seen), re.sub(r"[\t\n\r]", " ", f"{why}. {fact}"), str(len(have)), sha(line))) + "\n"
     keys += n + "\t" + " ".join(have) + "\n"; starts += line.decode()
     for o in build.OBS:
         c, t = rec[o]; exp += "%s\t%s\t%d\t%d\t%s\n" % (n, o, c, len(t.encode()), sha(t.encode())); recs += json.dumps([n, o, t], ensure_ascii=False) + "\n"
