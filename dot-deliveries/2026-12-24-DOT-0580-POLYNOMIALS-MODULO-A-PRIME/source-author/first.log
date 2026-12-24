@@ -1,0 +1,60 @@
+q0580/source-author/Acceptance.lean:99:6: error: unsolved goals
+case cons.cons
+p a b : Nat
+bs : List Nat
+hlast :
+  program.value 14 [Value.tuple [Value.nat a, Value.tuple [Value.nat b, nl bs]]] =
+    some (Value.nat ((a :: b :: bs).getLastD 0))
+hres :
+  program.value 28 [Value.tuple [Value.nat a, Value.tuple [Value.nat b, nl bs]], Value.nat p] =
+    some (Value.nat (if ∀ (x : Nat), x ∈ a :: b :: bs → x < p then 1 else 0))
+hlen :
+  program.value 13 [Value.tuple [Value.nat a, Value.tuple [Value.nat b, nl bs]]] =
+    some (Value.nat (a :: b :: bs).length)
+h :
+  (if a < p → b < p → ∃ x, x ∈ bs ∧ p ≤ x then some (Value.nat 0)
+    else
+      if a < p ∧ b < p ∧ ∀ (a : Nat), a ∈ bs → a < p then
+        (((if (b :: bs).getLast?.getD 0 = 0 then some (Value.nat 0)
+                    else if (b :: bs).getLast?.getD 0 = 1 then some (Value.nat 1) else some (Value.nat 0)).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            (program.value 39
+              [Value.tuple [Value.nat a, Value.tuple [Value.nat b, nl bs]], Value.nat p, Value.nat (bs.length + 1),
+                Value.nat 1])
+            (some (Value.nat 0))
+      else some (Value.nat 0)) =
+    some (Value.nat 1)
+⊢ IrGuard p (a :: b :: bs)
+case cons.cons
+p a b : Nat
+bs : List Nat
+hlast :
+  program.value 14 [Value.tuple [Value.nat a, Value.tuple [Value.nat b, nl bs]]] =
+    some (Value.nat ((a :: b :: bs).getLastD 0))
+hres :
+  program.value 28 [Value.tuple [Value.nat a, Value.tuple [Value.nat b, nl bs]], Value.nat p] =
+    some (Value.nat (if ∀ (x : Nat), x ∈ a :: b :: bs → x < p then 1 else 0))
+hlen :
+  program.value 13 [Value.tuple [Value.nat a, Value.tuple [Value.nat b, nl bs]]] =
+    some (Value.nat (a :: b :: bs).length)
+h :
+  (if a < p → b < p → ∃ x, x ∈ bs ∧ p ≤ x then some (Value.nat 0)
+    else
+      if a < p ∧ b < p ∧ ∀ (a : Nat), a ∈ bs → a < p then
+        (((if (b :: bs).getLast?.getD 0 = 0 then some (Value.nat 0)
+                    else if (b :: bs).getLast?.getD 0 = 1 then some (Value.nat 1) else some (Value.nat 0)).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            (program.value 39
+              [Value.tuple [Value.nat a, Value.tuple [Value.nat b, nl bs]], Value.nat p, Value.nat (bs.length + 1),
+                Value.nat 1])
+            (some (Value.nat 0))
+      else some (Value.nat 0)) =
+    some (Value.nat 1)
+⊢ IrGuard p (a :: b :: bs)
+'LoomE3.Poly12.resvalid_extract' depends on axioms: [propext, Classical.choice, Quot.sound]

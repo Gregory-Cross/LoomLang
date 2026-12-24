@@ -1,0 +1,32 @@
+q0580/algebra-author/Algebra.lean:35:30: warning: This simp argument is unused:
+  Nat.mul_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [convolution, coeff, Nat.add_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0580/algebra-author/Algebra.lean:121:32: warning: This simp argument is unused:
+  conv_nil_right
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [convolution]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0580/algebra-author/Algebra.lean:202:10: error: `simp` made no progress
+case cons.zero.refine_2.succ
+p : Nat
+b : List Nat
+x : Nat
+xs : List Nat
+ha : Degree p (x :: xs) 0
+hz : Congruent p xs []
+hzprod : Congruent p (mul xs b) (mul [] b)
+n : Nat
+hb : Degree p b (n + 1)
+ih :
+  ∀ (m : Nat),
+    Degree p xs m →
+      (∀ (i : Nat), m + (n + 1) < i → coeff (mul xs b) i % p = 0) ∧
+        coeff (mul xs b) (m + (n + 1)) % p = coeff xs m * coeff b (n + 1) % p
+h0 : coeff (mul xs b) n % p = 0
+⊢ (x * coeff b (n + 1) % p + coeff (0 :: mul xs b) (n + 1) % p) % p = x * coeff b (n + 1) % p

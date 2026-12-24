@@ -1,0 +1,57 @@
+<cloud-scratch>/q0580/delivery/Normalize.lean:22:22: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  coeff as i % p
+in the target expression
+  coeff [] (i + 1) = coeff (a :: as) (i + 1) % p
+
+case cons.isTrue.succ
+p a : Nat
+as : List Nat
+ih : ∀ (i : Nat), coeff (normal p as) i = coeff as i % p
+ha : a % p = 0
+ht : normal p as = []
+i : Nat
+⊢ coeff [] (i + 1) = coeff (a :: as) (i + 1) % p
+<cloud-scratch>/q0580/delivery/Normalize.lean:74:6: error: Tactic `contradiction` failed
+
+case cons.isTrue
+p a : Nat
+as : List Nat
+ih : normal p as ≠ [] → (normal p as).getLastD 0 ≠ 0
+h : (if a % p = 0 ∧ normal p as = [] then [] else a % p :: normal p as) ≠ []
+h✝ : a % p = 0 ∧ normal p as = []
+⊢ [].getLastD 0 ≠ 0
+<cloud-scratch>/q0580/delivery/Normalize.lean:94:16: error: unsolved goals
+case cons.cons
+p a : Nat
+ha : a < p
+b : Nat
+bs : List Nat
+ih : Reduced p (b :: bs) → b :: bs = [] ∨ (b :: bs).getLastD 0 ≠ 0 → normal p (b :: bs) = b :: bs
+hr : Reduced p (a :: b :: bs)
+hc : a :: b :: bs = [] ∨ (a :: b :: bs).getLastD 0 ≠ 0
+ht : Reduced p (b :: bs)
+hcc : (b :: bs).getLastD 0 ≠ 0
+⊢ (if a = 0 ∧ b % p = 0 ∧ normal p bs = [] then []
+    else a :: if b % p = 0 ∧ normal p bs = [] then [] else b % p :: normal p bs) =
+    a :: b :: bs
+<cloud-scratch>/q0580/delivery/Normalize.lean:96:39: warning: This simp argument is unused:
+  ih ht (.inr hcc)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [normal, Nat.mod_eq_of_lt ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0580/delivery/Normalize.lean:105:89: error: No goals to be solved
+<cloud-scratch>/q0580/delivery/Normalize.lean:134:19: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+<cloud-scratch>/q0580/delivery/Normalize.lean:141:8: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `m` is a value of type
+  List Nat
+<cloud-scratch>/q0580/delivery/Normalize.lean:143:8: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `m` is a value of type
+  List Nat
+'PolyMath.normal_eq' depends on axioms: [propext]
+'PolyMath.scale_to_monic' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m0.834s
+user	0m0.676s
+sys	0m0.166s

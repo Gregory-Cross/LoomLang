@@ -1,0 +1,29 @@
+q0580/algebra-author/Subtraction.lean:14:16: error: unsolved goals
+case cons.succ
+p a : Nat
+as : List Nat
+ih : ∀ (i : Nat), coeff (negN p as) i = (p - coeff as i % p) % p
+n✝ : Nat
+⊢ coeff (List.map (fun x => (p - x % p) % p) as) n✝ = (p - coeff as n✝ % p) % p
+q0580/algebra-author/Subtraction.lean:14:47: warning: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [negN, coeff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0580/algebra-author/Subtraction.lean:52:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (x % p + (p - x % p)) % p
+in the target expression
+  (x % p + (p - x % p) % p) % p = 0
+
+p : Nat
+hp : 0 < p
+x : Nat
+hlt : x % p < p
+hsum : x % p + (p - x % p) = p
+he : (x % p + (p - x % p) % p) % p = (x % p + (p - x % p)) % p
+⊢ (x % p + (p - x % p) % p) % p = 0
+'PolyMath.congruent_sub' depends on axioms: [propext, sorryAx]
+'PolyMath.add_sub_left' depends on axioms: [propext, sorryAx, Quot.sound]
+'PolyMath.mul_sub' depends on axioms: [propext, sorryAx, Quot.sound]

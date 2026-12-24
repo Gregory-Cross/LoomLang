@@ -1,0 +1,21 @@
+Int.toNat_of_nonneg {a : Int} (h : 0 ≤ a) : ↑a.toNat = a
+Int.emod_nonneg (a : Int) {b : Int} : b ≠ 0 → 0 ≤ a % b
+Int.ofNat_inj {m n : Nat} : ↑m = ↑n ↔ m = n
+Int.natCast_emod (m n : Nat) : ↑(m % n) = ↑m % ↑n
+Int.natCast_add (n m : Nat) : ↑(n + m) = ↑n + ↑m
+Int.natCast_mul (n m : Nat) : ↑(n * m) = ↑n * ↑m
+q0580/source-author/Query.lean:9:7: error(lean.unknownIdentifier): Unknown constant `Int.emod_add`
+Int.add_emod (a b n : Int) : (a + b) % n = (a % n + b % n) % n
+Int.mul_emod (a b n : Int) : a * b % n = a % n * (b % n) % n
+Int.emod_emod (a b : Int) : a % b % b = a % b
+q0580/source-author/Query.lean:13:7: error(lean.unknownIdentifier): Unknown constant `Int.natCast_mod`
+Int.emod_lt_of_pos (a : Int) {b : Int} (H : 0 < b) : a % b < b
+Int.toNat_lt {n : Nat} {z : Int} (h : 0 ≤ z) : z.toNat < n ↔ z < ↑n
+List.getLastD_map.{u_1, u_2} {α : Type u_1} {β : Type u_2} {f : α → β} {l : List α} {a : α} :
+  (List.map f l).getLastD (f a) = f (l.getLastD a)
+List.getLast?_map.{u_1, u_2} {α : Type u_1} {β : Type u_2} {f : α → β} {l : List α} :
+  (List.map f l).getLast? = Option.map f l.getLast?
+PolyMath.coeff_mul_cons (t : Nat) (q d : List Nat) (i : Nat) :
+  PolyMath.coeff (PolyMath.mul (t :: q) d) i = t * PolyMath.coeff d i + PolyMath.coeff (0 :: PolyMath.mul q d) i
+PolyMath.Factor (p : Nat) (f d : List Nat) : Prop
+LoomE3.Poly12.IntList.coeffZ : List Int → Nat → Int

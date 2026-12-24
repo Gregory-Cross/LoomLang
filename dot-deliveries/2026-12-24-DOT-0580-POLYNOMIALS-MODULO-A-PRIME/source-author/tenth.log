@@ -1,0 +1,165 @@
+q0580/source-author/Acceptance.lean:99:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0580/source-author/Acceptance.lean:111:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+q0580/source-author/Acceptance.lean:360:5: error: unknown tactic
+q0580/source-author/Acceptance.lean:359:28: error: unsolved goals
+as : List Int
+hlen :
+  (((program.value 13 [pl as]).bind fun x =>
+              cmp x (primEvent PrimOp.add (Value.nat 4) (Value.nat 4)).snd (some (Value.nat 1)) (some (Value.nat 0))
+                (some (Value.nat 0))).bind
+          fun v => some [v]).bind
+      (program.value 50) =
+    some (Value.nat 1)
+rs : List (Nat × List (List Nat))
+hg : ∀ (r : Nat × List (List Nat)), r ∈ rs → RowGood as r
+h✝² :
+  (((((program.value 13 [pl as]).bind fun x =>
+                  cmp x (primEvent PrimOp.add (Value.nat 4) (Value.nat 4)).snd (some (Value.nat 1)) (some (Value.nat 0))
+                    (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((program.value 8 [(lengthEvent (rl rs)).snd, Value.nat 0]).bind fun x =>
+                      cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            ((program.value 44 [pl as, rl rs]).bind fun x =>
+              cmp x (Value.nat 1) (some (Value.nat 0))
+                (((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind
+                          fun v => some [v, Value.nat 1]).bind
+                      fun vs => some (rl rs :: vs)).bind
+                  (program.value 47))
+                (some (Value.nat 0)))
+            (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 1)
+h✝¹ :
+  (((((program.value 8 [(lengthEvent (rl rs)).snd, Value.nat 0]).bind fun x =>
+                  cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        ((program.value 44 [pl as, rl rs]).bind fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            (((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind fun v =>
+                      some [v, Value.nat 1]).bind
+                  fun vs => some (rl rs :: vs)).bind
+              (program.value 47))
+            (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 1)
+hempty :
+  (((program.value 8 [(lengthEvent (rl rs)).snd, Value.nat 0]).bind fun x =>
+              cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+          fun v => some [v]).bind
+      (program.value 50) =
+    some (Value.nat 1)
+h✝ :
+  ((program.value 44 [pl as, rl rs]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind fun v =>
+                  some [v, Value.nat 1]).bind
+              fun vs => some (rl rs :: vs)).bind
+          (program.value 47))
+        (some (Value.nat 0))) =
+    some (Value.nat 1)
+hrows : program.value 44 [pl as, rl rs] = some (Value.nat 1)
+h :
+  ((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind fun v =>
+              some [v, Value.nat 1]).bind
+          fun vs => some (rl rs :: vs)).bind
+      (program.value 47) =
+    some (Value.nat 1)
+hne : rs ≠ []
+⊢ as.length < 8
+q0580/source-author/Acceptance.lean:350:82: error: unsolved goals
+as : List Int
+hlen :
+  (((program.value 13 [pl as]).bind fun x =>
+              cmp x (primEvent PrimOp.add (Value.nat 4) (Value.nat 4)).snd (some (Value.nat 1)) (some (Value.nat 0))
+                (some (Value.nat 0))).bind
+          fun v => some [v]).bind
+      (program.value 50) =
+    some (Value.nat 1)
+rs : List (Nat × List (List Nat))
+hg : ∀ (r : Nat × List (List Nat)), r ∈ rs → RowGood as r
+h✝² :
+  (((((program.value 13 [pl as]).bind fun x =>
+                  cmp x (primEvent PrimOp.add (Value.nat 4) (Value.nat 4)).snd (some (Value.nat 1)) (some (Value.nat 0))
+                    (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((program.value 8 [(lengthEvent (rl rs)).snd, Value.nat 0]).bind fun x =>
+                      cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            ((program.value 44 [pl as, rl rs]).bind fun x =>
+              cmp x (Value.nat 1) (some (Value.nat 0))
+                (((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind
+                          fun v => some [v, Value.nat 1]).bind
+                      fun vs => some (rl rs :: vs)).bind
+                  (program.value 47))
+                (some (Value.nat 0)))
+            (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 1)
+h✝¹ :
+  (((((program.value 8 [(lengthEvent (rl rs)).snd, Value.nat 0]).bind fun x =>
+                  cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        ((program.value 44 [pl as, rl rs]).bind fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            (((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind fun v =>
+                      some [v, Value.nat 1]).bind
+                  fun vs => some (rl rs :: vs)).bind
+              (program.value 47))
+            (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 1)
+hempty :
+  (((program.value 8 [(lengthEvent (rl rs)).snd, Value.nat 0]).bind fun x =>
+              cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+          fun v => some [v]).bind
+      (program.value 50) =
+    some (Value.nat 1)
+h✝ :
+  ((program.value 44 [pl as, rl rs]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind fun v =>
+                  some [v, Value.nat 1]).bind
+              fun vs => some (rl rs :: vs)).bind
+          (program.value 47))
+        (some (Value.nat 0))) =
+    some (Value.nat 1)
+hrows : program.value 44 [pl as, rl rs] = some (Value.nat 1)
+h :
+  ((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind fun v =>
+              some [v, Value.nat 1]).bind
+          fun vs => some (rl rs :: vs)).bind
+      (program.value 47) =
+    some (Value.nat 1)
+hne : rs ≠ []
+hlt : as.length < 8
+⊢ ∃ rs_1,
+    rl rs = rl rs_1 ∧
+      rs_1 ≠ [] ∧
+        as.length < 8 ∧
+          (∀ (r : Nat × List (List Nat)), r ∈ rs_1 → RowGood as r) ∧
+            ∀ (j : Nat), 1 ≤ j → 2 * j ≤ as.length - 1 → allDegree rs_1 j = false
+'LoomE3.Poly12.resvalid_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.row_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.rows_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.factors_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.prime_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.irred_typed' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,74 @@
+q0580/source-author/Acceptance.lean:100:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0580/source-author/Acceptance.lean:112:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+q0580/source-author/Acceptance.lean:433:51: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 1
+where
+ b := ↑p
+q0580/source-author/Acceptance.lean:439:45: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 1
+where
+ b := ↑p
+q0580/source-author/Acceptance.lean:439:82: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≤ 0
+  b ≥ 1
+where
+ b := ↑p
+ c := Int.ofNat p
+q0580/source-author/Acceptance.lean:461:6: error: Type mismatch
+  Eq.symm (Int.mul_emod c (coeffZ b 0) (Int.ofNat p))
+has type
+  c % Int.ofNat p * (coeffZ b 0 % Int.ofNat p) % Int.ofNat p = c * coeffZ b 0 % Int.ofNat p
+but is expected to have type
+  Int.ofNat (intRes c p * PolyMath.coeff (imod p b) 0) % Int.ofNat p = c * coeffZ b 0 % Int.ofNat p
+q0580/source-author/Acceptance.lean:464:23: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Int.ofNat (PolyMath.coeff (PolyMath.mul (imod p cs) (imod p b)) ?i) % Int.ofNat p
+in the target expression
+  Int.ofNat (intRes c p * PolyMath.coeff (imod p b) (i + 1) + PolyMath.coeff (PolyMath.mul (imod p cs) (imod p b)) i) %
+      Int.ofNat p =
+    (c * coeffZ b (i + 1) % Int.ofNat p + convZ cs b i % Int.ofNat p) % Int.ofNat p
+
+case cons.succ
+p : Nat
+hp : 0 < p
+b : List Int
+c : Int
+cs : List Int
+ih :
+  ∀ (i : Nat),
+    Int.ofNat (PolyMath.coeff (PolyMath.mul (imod p cs) (imod p b)) i) % Int.ofNat p = convZ cs b i % Int.ofNat p
+i : Nat
+⊢ Int.ofNat (intRes c p * PolyMath.coeff (imod p b) (i + 1) + PolyMath.coeff (PolyMath.mul (imod p cs) (imod p b)) i) %
+      Int.ofNat p =
+    (c * coeffZ b (i + 1) % Int.ofNat p + convZ cs b i % Int.ofNat p) % Int.ofNat p
+q0580/source-author/Acceptance.lean:471:40: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Int.ofNat (PolyMath.coeff (imod p ?as) ?i)
+in the target expression
+  ↑(PolyMath.coeff (imod p (mulP a b)) i) % ↑p = ↑(PolyMath.coeff (PolyMath.mul (imod p a) (imod p b)) i) % ↑p
+
+p : Nat
+hp : 0 < p
+a b : List Int
+i : Nat
+⊢ ↑(PolyMath.coeff (imod p (mulP a b)) i) % ↑p = ↑(PolyMath.coeff (PolyMath.mul (imod p a) (imod p b)) i) % ↑p
+q0580/source-author/Acceptance.lean:479:41: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≤ 1
+  a ≥ 2
+where
+ a := ↑p
+ b := Int.ofNat p
+'LoomE3.Poly12.imod_mul' depends on axioms: [sorryAx]
+'LoomE3.Poly12.imod_monic' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE3.Poly12.runAnswerTwo_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.claim2_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.irred_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.resvalid_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.mod_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.row_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.rows_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.factors_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.prime_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.irred_typed' depends on axioms: [propext, Classical.choice, Quot.sound]

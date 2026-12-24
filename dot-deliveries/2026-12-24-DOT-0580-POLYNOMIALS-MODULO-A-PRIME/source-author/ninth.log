@@ -1,0 +1,79 @@
+q0580/source-author/Acceptance.lean:99:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0580/source-author/Acceptance.lean:111:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+q0580/source-author/Acceptance.lean:346:2: error: Type mismatch: After simplification, term
+  lenVal (List.map z as)
+ has type
+  program.value 13 [vl (List.map z as)] = some (Value.nat as.length)
+but is expected to have type
+  program.value 13 [vl (List.map IntList.z as)] = some (Value.nat as.length)
+q0580/source-author/Acceptance.lean:355:2: error: unsolved goals
+as : List Int
+v : Value
+h :
+  (((((program.value 13 [pl as]).bind fun x =>
+                  cmp x (primEvent PrimOp.add (Value.nat 4) (Value.nat 4)).snd (some (Value.nat 1)) (some (Value.nat 0))
+                    (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((program.value 8 [(lengthEvent v).snd, Value.nat 0]).bind fun x =>
+                      cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            ((program.value 44 [pl as, v]).bind fun x =>
+              cmp x (Value.nat 1) (some (Value.nat 0))
+                (((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind
+                          fun v => some [v, Value.nat 1]).bind
+                      fun vs => some (v :: vs)).bind
+                  (program.value 47))
+                (some (Value.nat 0)))
+            (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 1)
+⊢ ∃ rs,
+    v = rl rs ∧
+      rs ≠ [] ∧
+        as.length < 8 ∧
+          (∀ (r : Nat × List (List Nat)), r ∈ rs → RowGood as r) ∧
+            ∀ (j : Nat), 1 ≤ j → 2 * j ≤ as.length - 1 → allDegree rs j = false
+as : List Int
+v : Value
+h :
+  (((((program.value 13 [pl as]).bind fun x =>
+                  cmp x (primEvent PrimOp.add (Value.nat 4) (Value.nat 4)).snd (some (Value.nat 1)) (some (Value.nat 0))
+                    (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((program.value 8 [(lengthEvent v).snd, Value.nat 0]).bind fun x =>
+                      cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            ((program.value 44 [pl as, v]).bind fun x =>
+              cmp x (Value.nat 1) (some (Value.nat 0))
+                (((((program.value 13 [pl as]).bind fun x => some (primEvent PrimOp.sub x (Value.nat 1)).snd).bind
+                          fun v => some [v, Value.nat 1]).bind
+                      fun vs => some (v :: vs)).bind
+                  (program.value 47))
+                (some (Value.nat 0)))
+            (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 1)
+⊢ ∃ rs,
+    v = rl rs ∧
+      rs ≠ [] ∧
+        as.length < 8 ∧
+          (∀ (r : Nat × List (List Nat)), r ∈ rs → RowGood as r) ∧
+            ∀ (j : Nat), 1 ≤ j → 2 * j ≤ as.length - 1 → allDegree rs j = false
+'LoomE3.Poly12.resvalid_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.row_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.rows_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.factors_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.prime_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.irred_typed' depends on axioms: [propext, Classical.choice, Quot.sound]

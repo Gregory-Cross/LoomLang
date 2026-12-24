@@ -1,0 +1,37 @@
+<cloud-scratch>/q0580/delivery/PrimeInverse.lean:17:4: error: Tactic `rfl` failed: equality lhs
+  u * ↑(b % a) + v * ↑a
+is not definitionally equal to rhs
+  u * ↑(b % a) + (u * (↑a * ↑(b / a)) + (v * ↑a - u * (↑a * ↑(b / a))))
+
+case neg
+a b : Nat
+h : ¬a = 0
+u v : Int
+hb : ↑((b % a).gcd a) = u * ↑(b % a) + v * ↑a
+he : ↑b = ↑(b % a) + ↑a * ↑(b / a)
+⊢ u * ↑(b % a) + v * ↑a = u * ↑(b % a) + (u * (↑a * ↑(b / a)) + (v * ↑a - u * (↑a * ↑(b / a))))
+<cloud-scratch>/q0580/delivery/PrimeInverse.lean:18:0: warning: unused termination hints, function is not recursive
+<cloud-scratch>/q0580/delivery/PrimeInverse.lean:44:48: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑b % ↑p * (↑a % ↑p) % ↑p
+in the target expression
+  1 = ↑b * (↑a % ↑p) % ↑p
+
+case refine_2
+p a : Nat
+hp : Prime p
+ha : 0 < a
+hb : a < p
+u v : Int
+h : ↑1 = u * ↑a + v * ↑p
+hp0 : ↑p ≠ 0
+b : Nat := (u % ↑p).toNat
+hbcast : ↑b = u % ↑p
+hm : 1 = ↑b * (↑a % ↑p) % ↑p
+⊢ a * b % p = 1
+'PrimeInverse.bezout' depends on axioms: [propext, sorryAx, Quot.sound]
+'PrimeInverse.inverse' depends on axioms: [propext, sorryAx, Quot.sound]
+'PrimeInverse.no_zero_divisors' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m0.567s
+user	0m0.415s
+sys	0m0.155s

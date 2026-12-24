@@ -1,0 +1,62 @@
+q0580/source-author/Acceptance.lean:99:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0580/source-author/Acceptance.lean:111:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+q0580/source-author/Acceptance.lean:400:63: error: Application type mismatch: The argument
+  h
+has type
+  ((program.value 8 [(lengthEvent v).snd, Value.nat 2]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat j))
+        (((((program.value 15 [(getEvent v (Value.nat j)).snd]).bind fun x =>
+                      cmp x (Value.nat 1) (some (Value.nat j))
+                        ((program.value 15 [(getEvent v (Value.nat 1)).snd]).bind fun x =>
+                          cmp x (Value.nat 1) (some (Value.nat j))
+                            (((((program.value 19 [(getEvent v (Value.nat j)).snd, (getEvent v (Value.nat 1)).snd]).bind
+                                          fun v => some [v]).bind
+                                      fun vs => some (pl as :: vs)).bind
+                                  (program.value 20)).bind
+                              fun x =>
+                              cmp x (Value.nat 1) (some (Value.nat j)) (some (Value.nat 1)) (some (Value.nat j)))
+                            (some (Value.nat j)))
+                        (some (Value.nat j))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x =>
+          cmp x (Value.nat 1) (some (Value.nat j))
+            (some (Value.case { name := "answer", count := 3 } j (Value.tuple []))) (some (Value.nat j)))
+        (some (Value.nat j))) =
+    some (ans 2)
+but is expected to have type
+  (Option.bind ?m.145 fun w =>
+      cmp w (Value.nat 1) (some (Value.nat 0))
+        (Option.bind ?m.142 fun w => cmp w (Value.nat 1) (some (Value.nat 0)) ?m.143 (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (ans 2)
+in the application
+  cmpGateResult hn hno h
+q0580/source-author/Acceptance.lean:405:65: error: Application type mismatch: The argument
+  h
+has type
+  ((program.value 8 [(lengthEvent v).snd, Value.nat 2]).bind fun x =>
+      cmp x (Value.nat j) (some (Value.nat 0))
+        ((program.value 25 [pl as, (getEvent v (Value.nat 0)).snd, (getEvent v (Value.nat j)).snd]).bind fun x =>
+          cmp x (Value.nat j) (some (Value.nat 0))
+            (some (Value.case { name := "answer", count := 3 } j (Value.tuple []))) (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (ans 2)
+but is expected to have type
+  (Option.bind ?m.179 fun w =>
+      cmp w (Value.nat 1) (some (Value.nat 0))
+        (Option.bind ?m.176 fun w => cmp w (Value.nat 1) (some (Value.nat 0)) ?m.177 (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (ans 2)
+in the application
+  cmpGateResult hn hno h
+'LoomE3.Poly12.runAnswerTwo_extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Poly12.claim2_extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Poly12.irred_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.resvalid_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.mod_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.row_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.rows_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.factors_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.prime_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.irred_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
