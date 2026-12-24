@@ -1,0 +1,859 @@
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index bba9b0808744af732c96547902444cbed0cb1a4f..ddcaf43dcc07b660ca4456bdec022c0f7bcf8239 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -1,3 +1,5 @@
+ import Shelf.Walk.Trichotomy
++import Shelf.Pell.Least
++import Shelf.Pell.ShelfAudit
+ import Shelf.Double
+ import Shelf.Prime.Proved
+diff --git a/reference/lean/E3-shelf/Shelf/Pell/Least.lean b/reference/lean/E3-shelf/Shelf/Pell/Least.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5418201c8cd353208b761d264f11f70ea79ab218
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Pell/Least.lean
+@@ -0,0 +1,94 @@
++import Shelf.Pell.Values
++import Shelf.Pell.LoopBridge
++/-
++Program 10 with the fourth field 0: when the entry returns "least", for every input of the documented form, and what that means. The mathematics is
++in Shelf/Pell/Period.lean, the names `inputV` and `env` in Shelf/Pell/LoopBridge.lean.
++-/
++namespace LoomE3.ShelfPell
++open Shelf10 Pell Pell501
++
++def least : Value := .case ⟨"pell", 3⟩ 0 .empty
++
++theorem lag (d a0 i : Nat) : (state d a0 i).r = (before d a0 i).2.1 ∧ (state d a0 i).s = (before d a0 i).2.2.2 := by
++  cases i <;> simp [state, before, Pell.start, next]
++
++theorem finish_least (x y p q odd : Nat) : Is (· = least) (shelf.value 4 [.nat x, .nat y, .nat p, .nat q, .nat odd, .nat 0]) ↔
++    (if odd = 0 then (p, q) else (2 * p * p + 1, 2 * p * q)) = (x, y) := by
++  have e (a : Nat) : p * a + p * a = 2 * p * a := by rw [← Nat.two_mul, Nat.mul_assoc]
++  rw [finish_value, ite_eq_left rfl]
++  split <;> simp only [pair_value, is_some, e] <;> split <;> simp_all [least, no, eq_comm]
++
++theorem rows_cons (d a0 : Nat) (u : State) (r : Pell501.Row) (rs : List Pell501.Row) (h : rs ≠ []) :
++    checkedRows d a0 u (r :: rs) ↔ rowOK d a0 u r ∧ 1 < r.2.1 ∧ checkedRows d a0 (next d a0 u) rs := by
++  cases rs with
++  | nil => exact absurd rfl h
++  | cons => exact .rfl
++
++/-- From turn i on, "least" is returned exactly if the rows from i on are right and the numbers asked about are the answer. -/
++theorem loop_least (d a0 x y : Nat) (rs : List Pell501.Row) (h : floorBound d a0) (i : Nat) (hi : i < rs.length) :
++    Is (· = least) (shelf.value 5 (env d a0 x y rs i)) ↔
++      checkedRows d a0 (state d a0 i) (rs.drop i) ∧ answer d a0 rs.length = (x, y) := by
++  obtain ⟨hr, hs⟩ := lag d a0 i
++  have hu : (state d a0 i).a * (before d a0 i).2.1 + (before d a0 i).1 = (state d a0 i).p ∧
++    (state d a0 i).a * (before d a0 i).2.2.2 + (before d a0 i).2.2.1 = (state d a0 i).q := convergentUpdate d a0 i
++  have hw : (getEvent (periodV rs) (.nat i)).2 = pv rs[i] := by simp [periodV, get_nat, hi]
++  have hm := rowMatches d a0 i rs[i] h
++  have ih := loop_least d a0 x y rs h (i + 1)
++  rw [List.drop_eq_getElem_cons hi]
++  generalize rs[i] = r at hw hm
++  obtain ⟨M, Z, A⟩ := r
++  simp only [env]
++  rw [loop_iff (h0 := by simp [least, no]), hw, hu.1, hu.2, ← hr, ← hs]
++  have hp (M' Z' A') : pv (M, Z, A) = .tuple [.nat M', .nat Z', .nat A'] ↔ M = M' ∧ Z = Z' ∧ A = A' := by simp [pv]
++  simp only [hp, and_assoc, exists_and_left, exists_eq_left', finish_least]
++  change rowOK d a0 (state d a0 i) (M, Z, A) ∧ _ ↔ _
++  by_cases hn : i + 1 = rs.length
++  · have ho : (1 - i % 2 = 0) = ((i + 1) % 2 = 0) := propext (by omega)
++    simp only [List.drop_eq_nil_of_le (Nat.le_of_eq hn.symm), checkedRows, answer, ← hn, Nat.add_sub_cancel, ho, Prod.mk.injEq,
++      ne_eq, not_true, false_and, false_or, true_and, Nat.two_mul, and_assoc]
++  · rw [rows_cons _ _ _ _ _ (by simp; omega)]
++    simp only [hn, ne_eq, not_false_eq_true, true_and, false_and, or_false, and_assoc]
++    refine and_congr_right fun hok => and_congr_right fun _ => ?_
++    have hd := hm hok
++    simp only [data, Prod.mk.injEq] at hd
++    obtain ⟨rfl, rfl, rfl⟩ := hd
++    have ho : 1 - i % 2 = (i + 1) % 2 := by omega
++    rw [ho]
++    exact ih (by omega)
++termination_by rs.length - i
++
++/-- When the program returns "least" for rows of naturals: exactly if a0 is the root, the rows are the period, and x, y the answer. -/
++theorem least_iff (d a0 x y : Nat) (rs : List Pell501.Row) : shelf.value 6 [inputV d a0 x y rs] = some least ↔
++    floorBound d a0 ∧ checkedRows d a0 (Pell.start a0) rs ∧ answer d a0 rs.length = (x, y) := by
++  rw [← show Is (· = least) _ ↔ _ from ⟨fun ⟨_, h, e⟩ => e ▸ h, fun h => ⟨_, h, rfl⟩⟩, inputV, periodV, main_value]
++  have hn : ¬ Is (· = least) (some no) := by simp [is_some, least, no]
++  have key (h : floorBound d a0) (hl : 0 < rs.length) := loop_least d a0 x y rs h 0 hl
++  simp only [env, periodV, before, state, Pell.start, List.drop_zero, Nat.zero_mod] at key
++  simp only [List.length_map]
++  split
++  · rename_i hc
++    exact (key ⟨hc.2.2.1, hc.2.2.2.1⟩ hc.2.2.2.2).trans (by simp [floorBound, hc, Pell.start])
++  · rename_i hc
++    refine ⟨fun h => absurd h hn, fun ⟨h, hr, _⟩ => absurd ?_ hc⟩
++    have h0 : 0 < a0 := Nat.pos_of_ne_zero fun e => by subst e; have := h.1; have := h.2; omega
++    exact ⟨by omega, h0, h.1, h.2, (checkedFinal d a0 0 rs h hr).1⟩
++
++/-- If a run returned "least", then x and y are the least solution. -/
++theorem smallest {σ k o} (d a0 x y : Nat) (rs : List Pell501.Row) (h : Runs shelf σ (inputV d a0 x y rs) k o)
++    (hv : o.result = .returned least) :
++    0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X := by
++  obtain ⟨hf, hr, ha⟩ := (least_iff d a0 x y rs).1 (value_of_run h hv)
++  exact checkedAnswerSmallest d a0 x y rs hf hr ha
++
++/-- With the right rows and the least solution the program returns "least", at some price: every allowance that covers it is enough. -/
++theorem acceptsLeast (d a0 x y : Nat) (rs : List Pell501.Row) (h : floorBound d a0) (hc : checkedRows d a0 (Pell.start a0) rs)
++    (hy : 0 < y) (hs : x * x = d * y * y + 1) (hl : ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X) :
++    ∃ p, Returns shelf (inputV d a0 x y rs) least p := by
++  rcases ha : answer d a0 rs.length with ⟨X, Y⟩
++  obtain ⟨_, hY, hsol, hmin⟩ := checkedAnswerSmallest d a0 X Y rs h hc ha
++  have h1 := hmin x y hy hs
++  have h2 := hl X Y hY hsol
++  obtain ⟨rfl, rfl⟩ : X = x ∧ Y = y := by omega
++  exact returns_of_value ((least_iff d a0 X Y rs).2 ⟨h, hc, ha⟩)
++
++end LoomE3.ShelfPell
+diff --git a/reference/lean/E3-shelf/Shelf/Pell/LoopBridge.lean b/reference/lean/E3-shelf/Shelf/Pell/LoopBridge.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..eec78a2faf5a74747fde786d6bd9737b2b33b1d5
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Pell/LoopBridge.lean
+@@ -0,0 +1,30 @@
++import Shelf.Pell.Shelf10
++import Shelf.Pell.Period
++
++namespace LoomE3
++open LoomE3 Pell Pell501
++namespace Shelf10
++def pv (r : Pell501.Row) : Value := .tuple [.nat r.1,.nat r.2.1,.nat r.2.2]
++def periodV (rs : List Pell501.Row) : Value := .tuple (rs.map pv)
++def inputV (d a0 x y : Nat) (rs : List Pell501.Row) : Value :=
++  .tuple [.nat d,.nat x,.nat y,.nat 0,.nat a0,periodV rs]
++def before (d a0 i : Nat) : Nat × Nat × Nat × Nat :=
++  match i with
++  | 0 => (0,1,1,0)
++  | j+1 =>
++    let s:=state d a0 j
++    (s.r,s.p,s.s,s.q)
++def env (d a0 x y : Nat) (rs : List Pell501.Row) (i : Nat) : List Value :=
++  let s:=state d a0 i
++  let (p2,p1,q2,q1):=before d a0 i
++  [.nat d,.nat a0,periodV rs,.nat rs.length,.nat i,.nat s.m,.nat s.z,.nat s.a,
++   .nat p2,.nat p1,.nat q2,.nat q1,.nat (i%2),.nat 0,.nat x,.nat y]
++theorem convergentUpdate (d a0 i : Nat) :
++    let s := state d a0 i
++    let (p2,p1,q2,q1) := before d a0 i
++    s.a*p1+p2=s.p ∧ s.a*q1+q2=s.q := by
++  cases i <;> simp [state,next,Pell.start,before]
++
++end Shelf10
++
++end LoomE3
+diff --git a/reference/lean/E3-shelf/Shelf/Pell/Period.lean b/reference/lean/E3-shelf/Shelf/Pell/Period.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..863497a6288bb9efa96131a9f5e7e845a7dfeb3e
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Pell/Period.lean
+@@ -0,0 +1,433 @@
++import LoomE3.Programs.Pell
++
++namespace LoomE3
++
++namespace Pell501
++open Pell
++
++def data (u : State) : Nat × Nat × Nat := (u.m,u.z,u.a)
++def complete (d a0 : Nat) (L : Nat) : Prop :=
++  0<L ∧ data (state d a0 L)=(a0,1,2*a0) ∧
++  ∀ i, 0<i → i<L → (state d a0 i).z ≠ 1
++
++theorem rowsUnique (d a0 : Nat) (u : State) (m z a : Nat)
++    (hp : 0<u.z) (hz : 0<z)
++    (hm : m+u.m=u.a*u.z) (he : d=m*m+u.z*z)
++    (ha : a*z≤a0+m) (hb : a0+m<(a+1)*z) :
++    data (next d a0 u)=(m,z,a) := by
++  have hM : u.z*u.a-u.m=m := by rw [Nat.mul_comm]; omega
++  have hD : d-m*m=u.z*z := by omega
++  have hZ : (d-m*m)/u.z=z := by rw [hD,Nat.mul_div_cancel_left _ hp]
++  have hA : (a0+m)/z=a := by
++    have hl := (Nat.le_div_iff_mul_le hz).2 ha
++    have hh := (Nat.div_lt_iff_lt_mul hz).2 hb
++    omega
++  simp [data,next,hM,hZ,hA]
++
++theorem dataCongr (d a0 : Nat) (u v : State) (h : data u=data v) :
++    data (next d a0 u)=data (next d a0 v) := by
++  simp [data] at h
++  obtain ⟨hm,hz,ha⟩ := h
++  simp [data,next,hm,hz,ha]
++
++theorem zOneTerminal (d a0 i : Nat) (h : floorBound d a0)
++    (hz : (state d a0 (i+1)).z=1) :
++    data (state d a0 (i+1))=(a0,1,2*a0) := by
++  let u:=state d a0 i
++  let v:=state d a0 (i+1)
++  have hf := floorInvariant d a0 i h
++  change floorInv d a0 u at hf
++  obtain ⟨hm,hmhi,hzv,_,he⟩ := floorExact d a0 u h hf
++  change v.m≤a0 at hmhi
++  change d-v.m*v.m=u.z*v.z at he
++  change v.z=1 at hz
++  rw [hz,Nat.mul_one] at he
++  have hA : 1≤u.a := hf.2.2.2.1
++  have hM : v.m=u.z*u.a-u.m := rfl
++  have hM' : v.m+u.m=u.z*u.a := by omega
++  have hmul := Nat.mul_le_mul_left u.z hA
++  have hU : u.m≤a0 := hf.2.1
++  have hsq := Nat.mul_self_le_mul_self hmhi
++  have hd := h.1
++  have hD : d=v.m*v.m+u.z := by omega
++  have hma : v.m=a0 := by
++    apply Nat.le_antisymm hmhi
++    apply Nat.le_of_not_lt; intro hlt
++    have hi : 1≤a0-v.m := by omega
++    have hh := Nat.mul_le_mul_right (a0+v.m) hi
++    have hId : (a0-v.m)*(a0+v.m)=a0*a0-v.m*v.m := by
++      rcases Nat.exists_eq_add_of_le hmhi with ⟨k,hk⟩
++      rw [hk]
++      grind only
++    rw [hId] at hh
++    omega
++  have hAv : v.a=(a0+v.m)/v.z := rfl
++  change data v=(a0,1,2*a0)
++  simp [data,hma,hz,hAv,Nat.two_mul]
++
++theorem dataRepeat (d a0 L j : Nat) (hc : complete d a0 L) (hj : 0<j) :
++    data (state d a0 (L+j))=data (state d a0 j) := by
++  induction j with
++  | zero => omega
++  | succ j ih =>
++    by_cases hj0 : j=0
++    · subst j
++      have h := hc.2.1
++      simp [data] at h
++      obtain ⟨hm,hz,ha⟩ := h
++      change data (next d a0 (state d a0 L))=data (next d a0 (start a0))
++      have e : 2*a0-a0=a0 := by omega
++      simp [data,next,start,hm,hz,ha,e]
++    · change data (next d a0 (state d a0 (L+j)))=data (next d a0 (state d a0 j))
++      exact dataCongr d a0 _ _ (ih (by omega))
++
++def detAt (d a0 i : Nat) : Int :=
++  let u := state d a0 i
++  (u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)
++
++theorem detFlip (d a0 i : Nat) : detAt d a0 (i+1) = -detAt d a0 i := by
++  simp only [detAt,state,next,Int.natCast_add,Int.natCast_mul]
++  grind only
++
++theorem detParity (d a0 i : Nat) : detAt d a0 i = if i%2=0 then -1 else 1 := by
++  induction i with
++  | zero => simp [detAt,state,start]
++  | succ i ih =>
++    rw [detFlip,ih]
++    split <;> split <;> omega
++
++theorem indexNorm (d a0 i : Nat) (h : floorBound d a0) :
++    let u:=state d a0 i
++    (u.p:Int)*(u.p:Int)-(d:Int)*(u.q:Int)*(u.q:Int) =
++      ((state d a0 (i+1)).z:Int)*(if i%2=0 then -1 else 1) := by
++  intro u
++  have he := normSign d a0 i h
++  change (u.p:Int)*(u.p:Int)-(d:Int)*(u.q:Int)*(u.q:Int)=((state d a0 (i+1)).z:Int)*_
++  have hd := detParity d a0 i
++  change ((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)) = _ at hd
++  rw [←hd]
++  exact he
++
++theorem hitIff (d a0 i : Nat) (h : floorBound d a0) :
++    hit d (state d a0 i) ↔ (state d a0 (i+1)).z=1 ∧ i%2=1 := by
++  have he := indexNorm d a0 i h
++  dsimp only at he
++  have hz := (floorInvariant d a0 (i+1) h).1
++  unfold hit
++  have hcast : ((state d a0 i).p:Int)*((state d a0 i).p:Int)
++        = (d:Int)*((state d a0 i).q:Int)*((state d a0 i).q:Int)+1 ↔
++        (state d a0 i).p*(state d a0 i).p=d*(state d a0 i).q*(state d a0 i).q+1 := by
++    constructor
++    · intro hh
++      apply Int.ofNat_inj.mp
++      simpa [Int.natCast_add,Int.natCast_mul] using hh
++    · intro hh
++      have hI := congrArg Int.ofNat hh
++      simpa [Int.natCast_add,Int.natCast_mul] using hI
++  rw [←hcast]
++  split at he <;> simp at he <;> omega
++
++theorem noBeforePeriod (d a0 L i : Nat) (h : floorBound d a0)
++    (hc : complete d a0 L) (hi : i+1<L) : ¬ hit d (state d a0 i) := by
++  intro hh
++  have haveZ := ((hitIff d a0 i h).1 hh).1
++  exact hc.2.2 (i+1) (by omega) hi haveZ
++
++theorem noSecondInterior (d a0 L i : Nat) (h : floorBound d a0)
++    (hc : complete d a0 L) (hi : L<i+1) (hj : i+1<2*L) :
++    ¬ hit d (state d a0 i) := by
++  intro hh
++  have haveZ := ((hitIff d a0 i h).1 hh).1
++  let j := i+1-L
++  have hj0 : 0<j := by omega
++  have hjL : j<L := by omega
++  have hrepeat := dataRepeat d a0 L j hc hj0
++  have he : L+j=i+1 := by omega
++  rw [he] at hrepeat
++  simp [data] at hrepeat
++  exact hc.2.2 j hj0 hjL (hrepeat.2.1.symm.trans haveZ)
++
++theorem firstIndex (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) :
++    let i := if L%2=0 then L-1 else 2*L-1
++    hit d (state d a0 i) ∧ ∀ j, j<i → ¬ hit d (state d a0 j) := by
++  intro i
++  have hL := hc.1
++  have hZ : (state d a0 L).z=1 := by have hh:=hc.2.1; simp [data] at hh; omega
++  by_cases hEven : L%2=0
++  · have hi : i=L-1 := by simp [i,hEven]
++    have hiL : i+1=L := by omega
++    refine ⟨(hitIff d a0 i h).2 ⟨by rw [hiL]; exact hZ,by omega⟩,?_⟩
++    intro j hj
++    exact noBeforePeriod d a0 L j h hc (by omega)
++  · have hi : i=2*L-1 := by simp [i,hEven]
++    have hiL : i+1=L+L := by omega
++    have hrep := dataRepeat d a0 L L hc hL
++    simp [data] at hrep
++    refine ⟨(hitIff d a0 i h).2 ⟨by rw [hiL,hrep.2.1]; exact hZ,by omega⟩,?_⟩
++    intro j hj
++    by_cases hh : j+1<L
++    · exact noBeforePeriod d a0 L j h hc hh
++    · by_cases hh2 : j+1=L
++      · intro hhit
++        have he := (hitIff d a0 j h).1 hhit
++        omega
++      · exact noSecondInterior d a0 L j h hc (by omega) (by omega)
++
++def mulUnit (d : Nat) (u v : State) : Nat × Nat :=
++  (u.p*v.p+d*u.q*v.q,u.p*v.q+u.q*v.p)
++def shiftEq (d : Nat) (u v w : State) : Prop :=
++  w.p=u.p*v.p+d*u.q*v.q ∧ w.q=u.p*v.q+u.q*v.p ∧
++  w.r=u.p*v.r+d*u.q*v.s ∧ w.s=u.p*v.s+u.q*v.r
++
++theorem shiftZero (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) :
++    shiftEq d (state d a0 (L-1)) (state d a0 0) (state d a0 L) := by
++  let u := state d a0 (L-1)
++  let v := state d a0 L
++  have hL := hc.1
++  have he : L-1+1=L := by omega
++  have hv : v=next d a0 u := by
++    change state d a0 L=next d a0 (state d a0 (L-1))
++    calc
++      state d a0 L = state d a0 (L-1+1) := congrArg (state d a0) he.symm
++      _ = next d a0 (state d a0 (L-1)) := rfl
++  have hd := hc.2.1
++  change data v=(a0,1,2*a0) at hd
++  simp [data] at hd
++  obtain ⟨hm,hz,ha⟩ := hd
++  have ht := tailInvariant d a0 (L-1) h
++  change tailInv d a0 u at ht
++  unfold tailInv at ht
++  rw [←hv,hm,hz] at ht
++  simp at ht
++  have hp : v.p=v.a*u.p+u.r := by rw [hv]; rfl
++  have hq : v.q=v.a*u.q+u.s := by rw [hv]; rfl
++  have hr : v.r=u.p := by rw [hv]; rfl
++  have hs : v.s=u.q := by rw [hv]; rfl
++  change shiftEq d u (start a0) v
++  unfold shiftEq
++  simp only [start,Nat.mul_one,Nat.mul_zero,Nat.add_zero,Nat.zero_add]
++  refine ⟨?_,?_,hr,hs⟩
++  · apply Int.ofNat_inj.mp
++    rw [hp,ha]
++    simp only [Int.natCast_add,Int.natCast_mul]
++    grind only
++  · apply Int.ofNat_inj.mp
++    rw [hq,ha]
++    simp only [Int.natCast_add,Int.natCast_mul]
++    grind only
++
++theorem shiftStep (d a0 : Nat) (u v w : State)
++    (h : shiftEq d u v w) (ha : (next d a0 w).a=(next d a0 v).a) :
++    shiftEq d u (next d a0 v) (next d a0 w) := by
++  obtain ⟨h1,h2,h3,h4⟩ := h
++  unfold shiftEq
++  change (next d a0 w).a*w.p+w.r=u.p*((next d a0 v).a*v.p+v.r)+d*u.q*((next d a0 v).a*v.q+v.s) ∧
++    (next d a0 w).a*w.q+w.s=u.p*((next d a0 v).a*v.q+v.s)+u.q*((next d a0 v).a*v.p+v.r) ∧
++    w.p=u.p*v.p+d*u.q*v.q ∧ w.q=u.p*v.q+u.q*v.p
++  rw [ha]
++  refine ⟨?_,?_,h1,h2⟩
++  · rw [h1,h3]
++    grind only
++  · rw [h2,h4]
++    grind only
++
++theorem shiftAll (d a0 L j : Nat) (h : floorBound d a0) (hc : complete d a0 L) :
++    shiftEq d (state d a0 (L-1)) (state d a0 j) (state d a0 (L+j)) := by
++  induction j with
++  | zero => simpa using shiftZero d a0 L h hc
++  | succ j ih =>
++    have hd := dataRepeat d a0 L (j+1) hc (by omega)
++    simp [data] at hd
++    exact shiftStep d a0 _ _ _ ih hd.2.2
++
++def answer (d a0 L : Nat) : Nat × Nat :=
++  let u := state d a0 (L-1)
++  if L%2=0 then (u.p,u.q) else (2*u.p*u.p+1,2*u.p*u.q)
++
++theorem answerIndex (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) :
++    let i := if L%2=0 then L-1 else 2*L-1
++    answer d a0 L = ((state d a0 i).p,(state d a0 i).q) := by
++  intro i
++  by_cases hEven : L%2=0
++  · simp [answer,i,hEven]
++  · have hh := hc.1
++    have hi : i=2*L-1 := by simp [i,hEven]
++    have hShift := shiftAll d a0 L (L-1) h hc
++    have he : L+(L-1)=i := by omega
++    rw [he] at hShift
++    obtain ⟨hp,hq,_,_⟩ := hShift
++    have hn := indexNorm d a0 (L-1) h
++    dsimp only at hn
++    have hN : L-1+1=L := by omega
++    rw [hN] at hn
++    have hz : (state d a0 L).z=1 := by have hh:=hc.2.1; simp [data] at hh; omega
++    have heven : (L-1)%2=0 := by omega
++    simp [hz,heven] at hn
++    have hnat : (state d a0 (L-1)).p*(state d a0 (L-1)).p+1=d*(state d a0 (L-1)).q*(state d a0 (L-1)).q := by
++      apply Int.ofNat_inj.mp
++      simp only [Int.natCast_add,Int.natCast_mul]
++      omega
++    unfold answer
++    rw [ite_eq_right hEven]
++    apply Prod.ext
++    · change 2*(state d a0 (L-1)).p*(state d a0 (L-1)).p+1=(state d a0 i).p
++      rw [hp]
++      grind only
++    · change 2*(state d a0 (L-1)).p*(state d a0 (L-1)).q=(state d a0 i).q
++      rw [hq]
++      grind only
++
++theorem acceptedSmallest (d a0 L x y : Nat) (h : floorBound d a0)
++    (hc : complete d a0 L) (ha : answer d a0 L=(x,y)) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧
++    ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X := by
++  let i := if L%2=0 then L-1 else 2*L-1
++  have hp := answerIndex d a0 L h hc
++  change answer d a0 L=((state d a0 i).p,(state d a0 i).q) at hp
++  rw [ha] at hp
++  have hx := congrArg Prod.fst hp
++  have hy := congrArg Prod.snd hp
++  simp only at hx hy
++  have hfirst := firstIndex d a0 L h hc
++  change hit d (state d a0 i) ∧ (∀ j, j<i → ¬ hit d (state d a0 j)) at hfirst
++  have hpos := posInvariant d a0 i h
++  refine ⟨by rw [hx]; exact hpos.1,by rw [hy]; exact hpos.2.1,?_,?_⟩
++  · rw [hx,hy]
++    exact hfirst.1
++  · intro X Y hY hsol
++    rw [hx,hy]
++    exact firstHit_minimal d a0 i X Y h hfirst.1 hfirst.2 hY hsol
++
++
++
++abbrev Row := Nat × Nat × Nat
++
++def rowOK (d a0 : Nat) (u : State) (r : Row) : Prop :=
++  let (m,z,a) := r
++  m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m+u.m=u.a*u.z ∧
++  d=m*m+u.z*z ∧ a*z≤a0+m ∧ a0+m<(a+1)*z
++
++def checkedRows (d a0 : Nat) (u : State) : List Row → Prop
++  | [] => False
++  | [r] => rowOK d a0 u r ∧ r=(a0,1,2*a0)
++  | r::r'::rs => rowOK d a0 u r ∧ 1<r.2.1 ∧ checkedRows d a0 (next d a0 u) (r'::rs)
++
++def advance (d a0 : Nat) (u : State) : Nat → State
++  | 0 => u
++  | n+1 => advance d a0 (next d a0 u) n
++
++theorem advanceShift (d a0 i n : Nat) :
++    advance d a0 (state d a0 i) n = state d a0 (i+n) := by
++  induction n generalizing i with
++  | zero => rfl
++  | succ n ih =>
++    change advance d a0 (state d a0 (i+1)) n=state d a0 (i+(n+1))
++    rw [ih]
++    have he : i+1+n=i+(n+1) := by omega
++    rw [he]
++
++theorem rowMatches (d a0 i : Nat) (r : Row) (h : floorBound d a0)
++    (hc : rowOK d a0 (state d a0 i) r) :
++    data (state d a0 (i+1))=r := by
++  rcases r with ⟨m,z,a⟩
++  have hh := (floorInvariant d a0 i h).1
++  exact rowsUnique d a0 _ m z a hh hc.2.1 hc.2.2.2.1 hc.2.2.2.2.1 hc.2.2.2.2.2.1 hc.2.2.2.2.2.2
++
++theorem checkedFinal (d a0 i : Nat) (rs : List Row) (h : floorBound d a0)
++    (hc : checkedRows d a0 (state d a0 i) rs) :
++    0<rs.length ∧ data (state d a0 (i+rs.length))=(a0,1,2*a0) := by
++  induction rs generalizing i with
++  | nil => exact False.elim hc
++  | cons r rs ih =>
++    cases rs with
++    | nil =>
++      change rowOK d a0 (state d a0 i) r ∧ r=(a0,1,2*a0) at hc
++      have hm := rowMatches d a0 i r h hc.1
++      simp only [List.length_cons,List.length_nil]
++      exact ⟨by omega,hm.trans hc.2⟩
++    | cons r' rs' =>
++      change rowOK d a0 (state d a0 i) r ∧ 1<r.2.1 ∧ checkedRows d a0 (state d a0 (i+1)) (r'::rs') at hc
++      have hr := ih (i:=i+1) hc.2.2
++      have he : i+((r::r'::rs').length)=i+1+(r'::rs').length := by simp; omega
++      rw [he]
++      exact ⟨by simp,hr.2⟩
++
++theorem checkedInterior (d a0 i k : Nat) (rs : List Row) (h : floorBound d a0)
++    (hc : checkedRows d a0 (state d a0 i) rs) (hk : 0<k) (hkl : k<rs.length) :
++    (state d a0 (i+k)).z≠1 := by
++  induction rs generalizing i k with
++  | nil => simp at hkl
++  | cons r rs ih =>
++    cases rs with
++    | nil => simp at hkl; omega
++    | cons r' rs' =>
++      change rowOK d a0 (state d a0 i) r ∧ 1<r.2.1 ∧ checkedRows d a0 (state d a0 (i+1)) (r'::rs') at hc
++      by_cases h1 : k=1
++      · rw [h1]
++        have hm := rowMatches d a0 i r h hc.1
++        unfold data at hm
++        have hz := congrArg (fun a : Row => a.2.1) hm
++        simp at hz
++        omega
++      · have he : i+k=i+1+(k-1) := by omega
++        rw [he]
++        exact ih (i:=i+1) (k:=k-1) hc.2.2 (by omega) (by simp at hkl ⊢; omega)
++
++theorem checkedComplete (d a0 : Nat) (rs : List Row) (h : floorBound d a0)
++    (hc : checkedRows d a0 (start a0) rs) :
++    complete d a0 rs.length := by
++  obtain ⟨hp,hf⟩ := checkedFinal d a0 0 rs h hc
++  refine ⟨hp,by simpa using hf,?_⟩
++  intro j hj hjl
++  have hh := checkedInterior d a0 0 j rs h hc hj hjl
++  simpa using hh
++
++theorem checkedAnswerSmallest (d a0 x y : Nat) (rs : List Row)
++    (h : floorBound d a0) (hc : checkedRows d a0 (start a0) rs)
++    (ha : answer d a0 rs.length=(x,y)) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧
++    ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X :=
++  acceptedSmallest d a0 rs.length x y h (checkedComplete d a0 rs h hc) ha
++
++
++-- Exact value-level trace of the shelf's ladder definition; not a theorem
++-- that LoomE3.Computes constructs this relation (that bridge remains open).
++inductive Ladder : Nat → Nat → Nat → Nat → Nat → Prop where
++  | stop (n s w : Nat) (h : n<s) : Ladder n s w 0 n
++  | take (n s w c r : Nat) (h : s≤n) (h' : s≤r)
++      (sub : Ladder n (s+s) (w+w) c r) : Ladder n s w (c+w) (r-s)
++  | skip (n s w c r : Nat) (h : s≤n) (h' : r<s)
++      (sub : Ladder n (s+s) (w+w) c r) : Ladder n s w c r
++
++theorem ladderExact (n s w c r b : Nat) (h : Ladder n s w c r)
++    (hb : w=b*s) (hs : 0<s) : c+b*r=b*n ∧ r<s := by
++  induction h with
++  | stop s w h => simp [h]
++  | take s w c r h h' sub ih =>
++    have hi : w+w=b*(s+s) := by rw [hb,Nat.mul_add]
++    obtain ⟨he,hr⟩ := ih hi (by omega)
++    have he' := Nat.sub_add_cancel h'
++    have he2 := congrArg (fun v => b*v) he'
++    rw [Nat.mul_add] at he2
++    rw [hb]
++    exact ⟨by omega,by omega⟩
++  | skip s w c r h h' sub ih =>
++    have hi : w+w=b*(s+s) := by rw [hb,Nat.mul_add]
++    exact ⟨(ih hi (by omega)).1,h'⟩
++
++theorem ladderMul (n b c r : Nat) (h : Ladder n 1 b c r) : c=b*n := by
++  have hh := ladderExact n 1 b c r b h (by simp) (by omega)
++  have hr : r=0 := by omega
++  simpa [hr] using hh.1
++
++#print axioms ladderMul
++#print axioms checkedAnswerSmallest
++#print axioms zOneTerminal
++#print axioms rowsUnique
++#print axioms dataRepeat
++#print axioms firstIndex
++#print axioms shiftAll
++#print axioms acceptedSmallest
++end Pell501
++
++end LoomE3
+diff --git a/reference/lean/E3-shelf/Shelf/Pell/Shelf10.lean b/reference/lean/E3-shelf/Shelf/Pell/Shelf10.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9355e6da5aeeb8c5799ab7e95971ec15c6096ccc
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Pell/Shelf10.lean
+@@ -0,0 +1,20 @@
++import LoomE3.Program
++
++namespace LoomE3
++open LoomE3
++namespace Shelf10
++set_option maxRecDepth 10000
++set_option maxHeartbeats 4000000
++def isnatDef : Def := ⟨"isnat", 1, (.plain (.call ⟨"isnat", "s0"⟩ 7 [(.prim ⟨"isnat", "s1"⟩ .compare (.loc ⟨"isnat", "s2"⟩ 0) (.lit ⟨"isnat", "s3"⟩ (.nat 0)))]))⟩
++def ladderDef : Def := ⟨"ladder", 3, (.plain (.caseOf ⟨"ladder", "s0"⟩ (.prim ⟨"ladder", "s1"⟩ .compare (.loc ⟨"ladder", "s2"⟩ 1) (.loc ⟨"ladder", "s3"⟩ 0)) ⟨"order", 3⟩ [(0, (.letIn ⟨"ladder", "s4"⟩ (.call ⟨"ladder", "s5"⟩ 1 [(.loc ⟨"ladder", "s6"⟩ 1), (.prim ⟨"ladder", "s7"⟩ .add (.loc ⟨"ladder", "s8"⟩ 2) (.loc ⟨"ladder", "s9"⟩ 2)), (.prim ⟨"ladder", "s10"⟩ .add (.loc ⟨"ladder", "s11"⟩ 3) (.loc ⟨"ladder", "s12"⟩ 3))]) (.letIn ⟨"ladder", "s13"⟩ (.get ⟨"ladder", "s14"⟩ (.loc ⟨"ladder", "s15"⟩ 0) (.lit ⟨"ladder", "s16"⟩ (.nat 1))) (.caseOf ⟨"ladder", "s17"⟩ (.prim ⟨"ladder", "s18"⟩ .compare (.loc ⟨"ladder", "s19"⟩ 4) (.loc ⟨"ladder", "s20"⟩ 0)) ⟨"order", 3⟩ [(0, (.tup ⟨"ladder", "s21"⟩ [(.prim ⟨"ladder", "s22"⟩ .add (.get ⟨"ladder", "s23"⟩ (.loc ⟨"ladder", "s24"⟩ 2) (.lit ⟨"ladder", "s25"⟩ (.nat 0))) (.loc ⟨"ladder", "s26"⟩ 6)), (.prim ⟨"ladder", "s27"⟩ .sub (.loc ⟨"ladder", "s28"⟩ 1) (.loc ⟨"ladder", "s29"⟩ 5))])), (1, (.tup ⟨"ladder", "s30"⟩ [(.prim ⟨"ladder", "s31"⟩ .add (.get ⟨"ladder", "s32"⟩ (.loc ⟨"ladder", "s33"⟩ 2) (.lit ⟨"ladder", "s34"⟩ (.nat 0))) (.loc ⟨"ladder", "s35"⟩ 6)), (.prim ⟨"ladder", "s36"⟩ .sub (.loc ⟨"ladder", "s37"⟩ 1) (.loc ⟨"ladder", "s38"⟩ 5))])), (2, (.loc ⟨"ladder", "s39"⟩ 2))] none)))), (1, (.letIn ⟨"ladder", "s40"⟩ (.call ⟨"ladder", "s41"⟩ 1 [(.loc ⟨"ladder", "s42"⟩ 1), (.prim ⟨"ladder", "s43"⟩ .add (.loc ⟨"ladder", "s44"⟩ 2) (.loc ⟨"ladder", "s45"⟩ 2)), (.prim ⟨"ladder", "s46"⟩ .add (.loc ⟨"ladder", "s47"⟩ 3) (.loc ⟨"ladder", "s48"⟩ 3))]) (.letIn ⟨"ladder", "s49"⟩ (.get ⟨"ladder", "s50"⟩ (.loc ⟨"ladder", "s51"⟩ 0) (.lit ⟨"ladder", "s52"⟩ (.nat 1))) (.caseOf ⟨"ladder", "s53"⟩ (.prim ⟨"ladder", "s54"⟩ .compare (.loc ⟨"ladder", "s55"⟩ 4) (.loc ⟨"ladder", "s56"⟩ 0)) ⟨"order", 3⟩ [(0, (.tup ⟨"ladder", "s57"⟩ [(.prim ⟨"ladder", "s58"⟩ .add (.get ⟨"ladder", "s59"⟩ (.loc ⟨"ladder", "s60"⟩ 2) (.lit ⟨"ladder", "s61"⟩ (.nat 0))) (.loc ⟨"ladder", "s62"⟩ 6)), (.prim ⟨"ladder", "s63"⟩ .sub (.loc ⟨"ladder", "s64"⟩ 1) (.loc ⟨"ladder", "s65"⟩ 5))])), (1, (.tup ⟨"ladder", "s66"⟩ [(.prim ⟨"ladder", "s67"⟩ .add (.get ⟨"ladder", "s68"⟩ (.loc ⟨"ladder", "s69"⟩ 2) (.lit ⟨"ladder", "s70"⟩ (.nat 0))) (.loc ⟨"ladder", "s71"⟩ 6)), (.prim ⟨"ladder", "s72"⟩ .sub (.loc ⟨"ladder", "s73"⟩ 1) (.loc ⟨"ladder", "s74"⟩ 5))])), (2, (.loc ⟨"ladder", "s75"⟩ 2))] none)))), (2, (.tup ⟨"ladder", "s76"⟩ [(.lit ⟨"ladder", "s77"⟩ (.nat 0)), (.loc ⟨"ladder", "s78"⟩ 1)]))] none))⟩
++def mulDef : Def := ⟨"mul", 2, (.plain (.caseOf ⟨"mul", "s0"⟩ (.prim ⟨"mul", "s1"⟩ .compare (.loc ⟨"mul", "s2"⟩ 0) (.lit ⟨"mul", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"mul", "s4"⟩ (.prim ⟨"mul", "s5"⟩ .compare (.loc ⟨"mul", "s6"⟩ 2) (.lit ⟨"mul", "s7"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"mul", "s8"⟩ (.prim ⟨"mul", "s9"⟩ .compare (.loc ⟨"mul", "s10"⟩ 2) (.loc ⟨"mul", "s11"⟩ 3)) ⟨"order", 3⟩ [(0, (.get ⟨"mul", "s12"⟩ (.call ⟨"mul", "s13"⟩ 1 [(.loc ⟨"mul", "s14"⟩ 3), (.lit ⟨"mul", "s15"⟩ (.nat 1)), (.loc ⟨"mul", "s16"⟩ 4)]) (.lit ⟨"mul", "s17"⟩ (.nat 0)))), (1, (.get ⟨"mul", "s18"⟩ (.call ⟨"mul", "s19"⟩ 1 [(.loc ⟨"mul", "s20"⟩ 4), (.lit ⟨"mul", "s21"⟩ (.nat 1)), (.loc ⟨"mul", "s22"⟩ 3)]) (.lit ⟨"mul", "s23"⟩ (.nat 0)))), (2, (.get ⟨"mul", "s24"⟩ (.call ⟨"mul", "s25"⟩ 1 [(.loc ⟨"mul", "s26"⟩ 4), (.lit ⟨"mul", "s27"⟩ (.nat 1)), (.loc ⟨"mul", "s28"⟩ 3)]) (.lit ⟨"mul", "s29"⟩ (.nat 0))))] none)), (1, (.lit ⟨"mul", "s30"⟩ (.nat 0))), (2, (.caseOf ⟨"mul", "s31"⟩ (.prim ⟨"mul", "s32"⟩ .compare (.loc ⟨"mul", "s33"⟩ 2) (.loc ⟨"mul", "s34"⟩ 3)) ⟨"order", 3⟩ [(0, (.get ⟨"mul", "s35"⟩ (.call ⟨"mul", "s36"⟩ 1 [(.loc ⟨"mul", "s37"⟩ 3), (.lit ⟨"mul", "s38"⟩ (.nat 1)), (.loc ⟨"mul", "s39"⟩ 4)]) (.lit ⟨"mul", "s40"⟩ (.nat 0)))), (1, (.get ⟨"mul", "s41"⟩ (.call ⟨"mul", "s42"⟩ 1 [(.loc ⟨"mul", "s43"⟩ 4), (.lit ⟨"mul", "s44"⟩ (.nat 1)), (.loc ⟨"mul", "s45"⟩ 3)]) (.lit ⟨"mul", "s46"⟩ (.nat 0)))), (2, (.get ⟨"mul", "s47"⟩ (.call ⟨"mul", "s48"⟩ 1 [(.loc ⟨"mul", "s49"⟩ 4), (.lit ⟨"mul", "s50"⟩ (.nat 1)), (.loc ⟨"mul", "s51"⟩ 3)]) (.lit ⟨"mul", "s52"⟩ (.nat 0))))] none))] none)), (1, (.lit ⟨"mul", "s53"⟩ (.nat 0))), (2, (.caseOf ⟨"mul", "s54"⟩ (.prim ⟨"mul", "s55"⟩ .compare (.loc ⟨"mul", "s56"⟩ 2) (.lit ⟨"mul", "s57"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"mul", "s58"⟩ (.prim ⟨"mul", "s59"⟩ .compare (.loc ⟨"mul", "s60"⟩ 2) (.loc ⟨"mul", "s61"⟩ 3)) ⟨"order", 3⟩ [(0, (.get ⟨"mul", "s62"⟩ (.call ⟨"mul", "s63"⟩ 1 [(.loc ⟨"mul", "s64"⟩ 3), (.lit ⟨"mul", "s65"⟩ (.nat 1)), (.loc ⟨"mul", "s66"⟩ 4)]) (.lit ⟨"mul", "s67"⟩ (.nat 0)))), (1, (.get ⟨"mul", "s68"⟩ (.call ⟨"mul", "s69"⟩ 1 [(.loc ⟨"mul", "s70"⟩ 4), (.lit ⟨"mul", "s71"⟩ (.nat 1)), (.loc ⟨"mul", "s72"⟩ 3)]) (.lit ⟨"mul", "s73"⟩ (.nat 0)))), (2, (.get ⟨"mul", "s74"⟩ (.call ⟨"mul", "s75"⟩ 1 [(.loc ⟨"mul", "s76"⟩ 4), (.lit ⟨"mul", "s77"⟩ (.nat 1)), (.loc ⟨"mul", "s78"⟩ 3)]) (.lit ⟨"mul", "s79"⟩ (.nat 0))))] none)), (1, (.lit ⟨"mul", "s80"⟩ (.nat 0))), (2, (.caseOf ⟨"mul", "s81"⟩ (.prim ⟨"mul", "s82"⟩ .compare (.loc ⟨"mul", "s83"⟩ 2) (.loc ⟨"mul", "s84"⟩ 3)) ⟨"order", 3⟩ [(0, (.get ⟨"mul", "s85"⟩ (.call ⟨"mul", "s86"⟩ 1 [(.loc ⟨"mul", "s87"⟩ 3), (.lit ⟨"mul", "s88"⟩ (.nat 1)), (.loc ⟨"mul", "s89"⟩ 4)]) (.lit ⟨"mul", "s90"⟩ (.nat 0)))), (1, (.get ⟨"mul", "s91"⟩ (.call ⟨"mul", "s92"⟩ 1 [(.loc ⟨"mul", "s93"⟩ 4), (.lit ⟨"mul", "s94"⟩ (.nat 1)), (.loc ⟨"mul", "s95"⟩ 3)]) (.lit ⟨"mul", "s96"⟩ (.nat 0)))), (2, (.get ⟨"mul", "s97"⟩ (.call ⟨"mul", "s98"⟩ 1 [(.loc ⟨"mul", "s99"⟩ 4), (.lit ⟨"mul", "s100"⟩ (.nat 1)), (.loc ⟨"mul", "s101"⟩ 3)]) (.lit ⟨"mul", "s102"⟩ (.nat 0))))] none))] none))] none))⟩
++def pairDef : Def := ⟨"pair", 5, (.plain (.caseOf ⟨"pair", "s0"⟩ (.prim ⟨"pair", "s1"⟩ .compare (.loc ⟨"pair", "s2"⟩ 0) (.loc ⟨"pair", "s3"⟩ 2)) ⟨"order", 3⟩ [(0, (.cas ⟨"pair", "s4"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"pair", "s5"⟩ .empty))), (1, (.caseOf ⟨"pair", "s6"⟩ (.prim ⟨"pair", "s7"⟩ .compare (.loc ⟨"pair", "s8"⟩ 2) (.loc ⟨"pair", "s9"⟩ 4)) ⟨"order", 3⟩ [(0, (.cas ⟨"pair", "s10"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"pair", "s11"⟩ .empty))), (1, (.caseOf ⟨"pair", "s12"⟩ (.prim ⟨"pair", "s13"⟩ .compare (.loc ⟨"pair", "s14"⟩ 6) (.lit ⟨"pair", "s15"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"pair", "s16"⟩ ⟨"pell", 3⟩ 1 (.lit ⟨"pair", "s17"⟩ .empty))), (1, (.cas ⟨"pair", "s18"⟩ ⟨"pell", 3⟩ 0 (.lit ⟨"pair", "s19"⟩ .empty))), (2, (.cas ⟨"pair", "s20"⟩ ⟨"pell", 3⟩ 1 (.lit ⟨"pair", "s21"⟩ .empty)))] none)), (2, (.cas ⟨"pair", "s22"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"pair", "s23"⟩ .empty)))] none)), (2, (.cas ⟨"pair", "s24"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"pair", "s25"⟩ .empty)))] none))⟩
++def finishDef : Def := ⟨"finish", 6, (.plain (.caseOf ⟨"finish", "s0"⟩ (.prim ⟨"finish", "s1"⟩ .compare (.loc ⟨"finish", "s2"⟩ 5) (.lit ⟨"finish", "s3"⟩ (.nat 2))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"finish", "s4"⟩ (.prim ⟨"finish", "s5"⟩ .compare (.loc ⟨"finish", "s6"⟩ 6) (.lit ⟨"finish", "s7"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"finish", "s8"⟩ (.prim ⟨"finish", "s9"⟩ .compare (.loc ⟨"finish", "s10"⟩ 7) (.lit ⟨"finish", "s11"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s12"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s13"⟩ .empty))), (1, (.caseOf ⟨"finish", "s14"⟩ (.prim ⟨"finish", "s15"⟩ .compare (.loc ⟨"finish", "s16"⟩ 7) (.lit ⟨"finish", "s17"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.call ⟨"finish", "s18"⟩ 3 [(.loc ⟨"finish", "s19"⟩ 4), (.loc ⟨"finish", "s20"⟩ 5), (.prim ⟨"finish", "s21"⟩ .add (.prim ⟨"finish", "s22"⟩ .add (.call ⟨"finish", "s23"⟩ 2 [(.loc ⟨"finish", "s24"⟩ 6), (.loc ⟨"finish", "s25"⟩ 6)]) (.call ⟨"finish", "s26"⟩ 2 [(.loc ⟨"finish", "s27"⟩ 6), (.loc ⟨"finish", "s28"⟩ 6)])) (.lit ⟨"finish", "s29"⟩ (.nat 1))), (.prim ⟨"finish", "s30"⟩ .add (.call ⟨"finish", "s31"⟩ 2 [(.loc ⟨"finish", "s32"⟩ 6), (.loc ⟨"finish", "s33"⟩ 7)]) (.call ⟨"finish", "s34"⟩ 2 [(.loc ⟨"finish", "s35"⟩ 6), (.loc ⟨"finish", "s36"⟩ 7)])), (.loc ⟨"finish", "s37"⟩ 9)])), (1, (.call ⟨"finish", "s38"⟩ 3 [(.loc ⟨"finish", "s39"⟩ 4), (.loc ⟨"finish", "s40"⟩ 5), (.loc ⟨"finish", "s41"⟩ 6), (.loc ⟨"finish", "s42"⟩ 7), (.loc ⟨"finish", "s43"⟩ 9)])), (2, (.call ⟨"finish", "s44"⟩ 3 [(.loc ⟨"finish", "s45"⟩ 4), (.loc ⟨"finish", "s46"⟩ 5), (.prim ⟨"finish", "s47"⟩ .add (.prim ⟨"finish", "s48"⟩ .add (.call ⟨"finish", "s49"⟩ 2 [(.loc ⟨"finish", "s50"⟩ 6), (.loc ⟨"finish", "s51"⟩ 6)]) (.call ⟨"finish", "s52"⟩ 2 [(.loc ⟨"finish", "s53"⟩ 6), (.loc ⟨"finish", "s54"⟩ 6)])) (.lit ⟨"finish", "s55"⟩ (.nat 1))), (.prim ⟨"finish", "s56"⟩ .add (.call ⟨"finish", "s57"⟩ 2 [(.loc ⟨"finish", "s58"⟩ 6), (.loc ⟨"finish", "s59"⟩ 7)]) (.call ⟨"finish", "s60"⟩ 2 [(.loc ⟨"finish", "s61"⟩ 6), (.loc ⟨"finish", "s62"⟩ 7)])), (.loc ⟨"finish", "s63"⟩ 9)]))] none)), (2, (.cas ⟨"finish", "s64"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s65"⟩ .empty)))] none)), (1, (.caseOf ⟨"finish", "s66"⟩ (.prim ⟨"finish", "s67"⟩ .compare (.loc ⟨"finish", "s68"⟩ 6) (.lit ⟨"finish", "s69"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s70"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s71"⟩ .empty))), (1, (.call ⟨"finish", "s72"⟩ 3 [(.loc ⟨"finish", "s73"⟩ 3), (.loc ⟨"finish", "s74"⟩ 4), (.loc ⟨"finish", "s75"⟩ 5), (.loc ⟨"finish", "s76"⟩ 6), (.loc ⟨"finish", "s77"⟩ 8)])), (2, (.cas ⟨"finish", "s78"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s79"⟩ .empty)))] none)), (2, (.caseOf ⟨"finish", "s80"⟩ (.prim ⟨"finish", "s81"⟩ .compare (.loc ⟨"finish", "s82"⟩ 7) (.lit ⟨"finish", "s83"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s84"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s85"⟩ .empty))), (1, (.caseOf ⟨"finish", "s86"⟩ (.prim ⟨"finish", "s87"⟩ .compare (.loc ⟨"finish", "s88"⟩ 7) (.lit ⟨"finish", "s89"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.call ⟨"finish", "s90"⟩ 3 [(.loc ⟨"finish", "s91"⟩ 4), (.loc ⟨"finish", "s92"⟩ 5), (.prim ⟨"finish", "s93"⟩ .add (.prim ⟨"finish", "s94"⟩ .add (.call ⟨"finish", "s95"⟩ 2 [(.loc ⟨"finish", "s96"⟩ 6), (.loc ⟨"finish", "s97"⟩ 6)]) (.call ⟨"finish", "s98"⟩ 2 [(.loc ⟨"finish", "s99"⟩ 6), (.loc ⟨"finish", "s100"⟩ 6)])) (.lit ⟨"finish", "s101"⟩ (.nat 1))), (.prim ⟨"finish", "s102"⟩ .add (.call ⟨"finish", "s103"⟩ 2 [(.loc ⟨"finish", "s104"⟩ 6), (.loc ⟨"finish", "s105"⟩ 7)]) (.call ⟨"finish", "s106"⟩ 2 [(.loc ⟨"finish", "s107"⟩ 6), (.loc ⟨"finish", "s108"⟩ 7)])), (.loc ⟨"finish", "s109"⟩ 9)])), (1, (.call ⟨"finish", "s110"⟩ 3 [(.loc ⟨"finish", "s111"⟩ 4), (.loc ⟨"finish", "s112"⟩ 5), (.loc ⟨"finish", "s113"⟩ 6), (.loc ⟨"finish", "s114"⟩ 7), (.loc ⟨"finish", "s115"⟩ 9)])), (2, (.call ⟨"finish", "s116"⟩ 3 [(.loc ⟨"finish", "s117"⟩ 4), (.loc ⟨"finish", "s118"⟩ 5), (.prim ⟨"finish", "s119"⟩ .add (.prim ⟨"finish", "s120"⟩ .add (.call ⟨"finish", "s121"⟩ 2 [(.loc ⟨"finish", "s122"⟩ 6), (.loc ⟨"finish", "s123"⟩ 6)]) (.call ⟨"finish", "s124"⟩ 2 [(.loc ⟨"finish", "s125"⟩ 6), (.loc ⟨"finish", "s126"⟩ 6)])) (.lit ⟨"finish", "s127"⟩ (.nat 1))), (.prim ⟨"finish", "s128"⟩ .add (.call ⟨"finish", "s129"⟩ 2 [(.loc ⟨"finish", "s130"⟩ 6), (.loc ⟨"finish", "s131"⟩ 7)]) (.call ⟨"finish", "s132"⟩ 2 [(.loc ⟨"finish", "s133"⟩ 6), (.loc ⟨"finish", "s134"⟩ 7)])), (.loc ⟨"finish", "s135"⟩ 9)]))] none)), (2, (.cas ⟨"finish", "s136"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s137"⟩ .empty)))] none))] none)), (1, (.caseOf ⟨"finish", "s138"⟩ (.prim ⟨"finish", "s139"⟩ .compare (.loc ⟨"finish", "s140"⟩ 5) (.lit ⟨"finish", "s141"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s142"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s143"⟩ .empty))), (1, (.caseOf ⟨"finish", "s144"⟩ (.prim ⟨"finish", "s145"⟩ .compare (.loc ⟨"finish", "s146"⟩ 2) (.lit ⟨"finish", "s147"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s148"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s149"⟩ .empty))), (1, (.caseOf ⟨"finish", "s150"⟩ (.prim ⟨"finish", "s151"⟩ .compare (.loc ⟨"finish", "s152"⟩ 4) (.lit ⟨"finish", "s153"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s154"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s155"⟩ .empty))), (1, (.cas ⟨"finish", "s156"⟩ ⟨"pell", 3⟩ 2 (.lit ⟨"finish", "s157"⟩ .empty))), (2, (.cas ⟨"finish", "s158"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s159"⟩ .empty)))] none)), (2, (.cas ⟨"finish", "s160"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s161"⟩ .empty)))] none)), (2, (.cas ⟨"finish", "s162"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s163"⟩ .empty)))] none)), (2, (.caseOf ⟨"finish", "s164"⟩ (.prim ⟨"finish", "s165"⟩ .compare (.loc ⟨"finish", "s166"⟩ 6) (.lit ⟨"finish", "s167"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"finish", "s168"⟩ (.prim ⟨"finish", "s169"⟩ .compare (.loc ⟨"finish", "s170"⟩ 7) (.lit ⟨"finish", "s171"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s172"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s173"⟩ .empty))), (1, (.caseOf ⟨"finish", "s174"⟩ (.prim ⟨"finish", "s175"⟩ .compare (.loc ⟨"finish", "s176"⟩ 7) (.lit ⟨"finish", "s177"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.call ⟨"finish", "s178"⟩ 3 [(.loc ⟨"finish", "s179"⟩ 4), (.loc ⟨"finish", "s180"⟩ 5), (.prim ⟨"finish", "s181"⟩ .add (.prim ⟨"finish", "s182"⟩ .add (.call ⟨"finish", "s183"⟩ 2 [(.loc ⟨"finish", "s184"⟩ 6), (.loc ⟨"finish", "s185"⟩ 6)]) (.call ⟨"finish", "s186"⟩ 2 [(.loc ⟨"finish", "s187"⟩ 6), (.loc ⟨"finish", "s188"⟩ 6)])) (.lit ⟨"finish", "s189"⟩ (.nat 1))), (.prim ⟨"finish", "s190"⟩ .add (.call ⟨"finish", "s191"⟩ 2 [(.loc ⟨"finish", "s192"⟩ 6), (.loc ⟨"finish", "s193"⟩ 7)]) (.call ⟨"finish", "s194"⟩ 2 [(.loc ⟨"finish", "s195"⟩ 6), (.loc ⟨"finish", "s196"⟩ 7)])), (.loc ⟨"finish", "s197"⟩ 9)])), (1, (.call ⟨"finish", "s198"⟩ 3 [(.loc ⟨"finish", "s199"⟩ 4), (.loc ⟨"finish", "s200"⟩ 5), (.loc ⟨"finish", "s201"⟩ 6), (.loc ⟨"finish", "s202"⟩ 7), (.loc ⟨"finish", "s203"⟩ 9)])), (2, (.call ⟨"finish", "s204"⟩ 3 [(.loc ⟨"finish", "s205"⟩ 4), (.loc ⟨"finish", "s206"⟩ 5), (.prim ⟨"finish", "s207"⟩ .add (.prim ⟨"finish", "s208"⟩ .add (.call ⟨"finish", "s209"⟩ 2 [(.loc ⟨"finish", "s210"⟩ 6), (.loc ⟨"finish", "s211"⟩ 6)]) (.call ⟨"finish", "s212"⟩ 2 [(.loc ⟨"finish", "s213"⟩ 6), (.loc ⟨"finish", "s214"⟩ 6)])) (.lit ⟨"finish", "s215"⟩ (.nat 1))), (.prim ⟨"finish", "s216"⟩ .add (.call ⟨"finish", "s217"⟩ 2 [(.loc ⟨"finish", "s218"⟩ 6), (.loc ⟨"finish", "s219"⟩ 7)]) (.call ⟨"finish", "s220"⟩ 2 [(.loc ⟨"finish", "s221"⟩ 6), (.loc ⟨"finish", "s222"⟩ 7)])), (.loc ⟨"finish", "s223"⟩ 9)]))] none)), (2, (.cas ⟨"finish", "s224"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s225"⟩ .empty)))] none)), (1, (.caseOf ⟨"finish", "s226"⟩ (.prim ⟨"finish", "s227"⟩ .compare (.loc ⟨"finish", "s228"⟩ 6) (.lit ⟨"finish", "s229"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s230"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s231"⟩ .empty))), (1, (.call ⟨"finish", "s232"⟩ 3 [(.loc ⟨"finish", "s233"⟩ 3), (.loc ⟨"finish", "s234"⟩ 4), (.loc ⟨"finish", "s235"⟩ 5), (.loc ⟨"finish", "s236"⟩ 6), (.loc ⟨"finish", "s237"⟩ 8)])), (2, (.cas ⟨"finish", "s238"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s239"⟩ .empty)))] none)), (2, (.caseOf ⟨"finish", "s240"⟩ (.prim ⟨"finish", "s241"⟩ .compare (.loc ⟨"finish", "s242"⟩ 7) (.lit ⟨"finish", "s243"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"finish", "s244"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s245"⟩ .empty))), (1, (.caseOf ⟨"finish", "s246"⟩ (.prim ⟨"finish", "s247"⟩ .compare (.loc ⟨"finish", "s248"⟩ 7) (.lit ⟨"finish", "s249"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.call ⟨"finish", "s250"⟩ 3 [(.loc ⟨"finish", "s251"⟩ 4), (.loc ⟨"finish", "s252"⟩ 5), (.prim ⟨"finish", "s253"⟩ .add (.prim ⟨"finish", "s254"⟩ .add (.call ⟨"finish", "s255"⟩ 2 [(.loc ⟨"finish", "s256"⟩ 6), (.loc ⟨"finish", "s257"⟩ 6)]) (.call ⟨"finish", "s258"⟩ 2 [(.loc ⟨"finish", "s259"⟩ 6), (.loc ⟨"finish", "s260"⟩ 6)])) (.lit ⟨"finish", "s261"⟩ (.nat 1))), (.prim ⟨"finish", "s262"⟩ .add (.call ⟨"finish", "s263"⟩ 2 [(.loc ⟨"finish", "s264"⟩ 6), (.loc ⟨"finish", "s265"⟩ 7)]) (.call ⟨"finish", "s266"⟩ 2 [(.loc ⟨"finish", "s267"⟩ 6), (.loc ⟨"finish", "s268"⟩ 7)])), (.loc ⟨"finish", "s269"⟩ 9)])), (1, (.call ⟨"finish", "s270"⟩ 3 [(.loc ⟨"finish", "s271"⟩ 4), (.loc ⟨"finish", "s272"⟩ 5), (.loc ⟨"finish", "s273"⟩ 6), (.loc ⟨"finish", "s274"⟩ 7), (.loc ⟨"finish", "s275"⟩ 9)])), (2, (.call ⟨"finish", "s276"⟩ 3 [(.loc ⟨"finish", "s277"⟩ 4), (.loc ⟨"finish", "s278"⟩ 5), (.prim ⟨"finish", "s279"⟩ .add (.prim ⟨"finish", "s280"⟩ .add (.call ⟨"finish", "s281"⟩ 2 [(.loc ⟨"finish", "s282"⟩ 6), (.loc ⟨"finish", "s283"⟩ 6)]) (.call ⟨"finish", "s284"⟩ 2 [(.loc ⟨"finish", "s285"⟩ 6), (.loc ⟨"finish", "s286"⟩ 6)])) (.lit ⟨"finish", "s287"⟩ (.nat 1))), (.prim ⟨"finish", "s288"⟩ .add (.call ⟨"finish", "s289"⟩ 2 [(.loc ⟨"finish", "s290"⟩ 6), (.loc ⟨"finish", "s291"⟩ 7)]) (.call ⟨"finish", "s292"⟩ 2 [(.loc ⟨"finish", "s293"⟩ 6), (.loc ⟨"finish", "s294"⟩ 7)])), (.loc ⟨"finish", "s295"⟩ 9)]))] none)), (2, (.cas ⟨"finish", "s296"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"finish", "s297"⟩ .empty)))] none))] none))] none))⟩
++def loopDef : Def := ⟨"loop", 16, (.plain (.letIn ⟨"loop", "s0"⟩ (.get ⟨"loop", "s1"⟩ (.loc ⟨"loop", "s2"⟩ 2) (.loc ⟨"loop", "s3"⟩ 4)) (.caseOf ⟨"loop", "s4"⟩ (.prim ⟨"loop", "s5"⟩ .compare (.call ⟨"loop", "s6"⟩ 8 [(.prim ⟨"loop", "s7"⟩ .compare (.len ⟨"loop", "s8"⟩ (.loc ⟨"loop", "s9"⟩ 0)) (.lit ⟨"loop", "s10"⟩ (.nat 3)))]) (.lit ⟨"loop", "s11"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s12"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s13"⟩ .empty))), (1, (.letIn ⟨"loop", "s14"⟩ (.get ⟨"loop", "s15"⟩ (.loc ⟨"loop", "s16"⟩ 1) (.lit ⟨"loop", "s17"⟩ (.nat 0))) (.letIn ⟨"loop", "s18"⟩ (.get ⟨"loop", "s19"⟩ (.loc ⟨"loop", "s20"⟩ 2) (.lit ⟨"loop", "s21"⟩ (.nat 1))) (.letIn ⟨"loop", "s22"⟩ (.get ⟨"loop", "s23"⟩ (.loc ⟨"loop", "s24"⟩ 3) (.lit ⟨"loop", "s25"⟩ (.nat 2))) (.caseOf ⟨"loop", "s26"⟩ (.prim ⟨"loop", "s27"⟩ .compare (.call ⟨"loop", "s28"⟩ 0 [(.loc ⟨"loop", "s29"⟩ 2)]) (.lit ⟨"loop", "s30"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s31"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s32"⟩ .empty))), (1, (.caseOf ⟨"loop", "s33"⟩ (.prim ⟨"loop", "s34"⟩ .compare (.call ⟨"loop", "s35"⟩ 0 [(.loc ⟨"loop", "s36"⟩ 2)]) (.lit ⟨"loop", "s37"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s38"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s39"⟩ .empty))), (1, (.caseOf ⟨"loop", "s40"⟩ (.prim ⟨"loop", "s41"⟩ .compare (.call ⟨"loop", "s42"⟩ 0 [(.loc ⟨"loop", "s43"⟩ 2)]) (.lit ⟨"loop", "s44"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s45"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s46"⟩ .empty))), (1, (.caseOf ⟨"loop", "s47"⟩ (.prim ⟨"loop", "s48"⟩ .compare (.loc ⟨"loop", "s49"⟩ 5) (.loc ⟨"loop", "s50"⟩ 9)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"loop", "s51"⟩ (.prim ⟨"loop", "s52"⟩ .compare (.loc ⟨"loop", "s53"⟩ 5) (.lit ⟨"loop", "s54"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s55"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s56"⟩ .empty))), (1, (.cas ⟨"loop", "s57"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s58"⟩ .empty))), (2, (.caseOf ⟨"loop", "s59"⟩ (.prim ⟨"loop", "s60"⟩ .compare (.loc ⟨"loop", "s61"⟩ 5) (.lit ⟨"loop", "s62"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s63"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s64"⟩ .empty))), (1, (.cas ⟨"loop", "s65"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s66"⟩ .empty))), (2, (.caseOf ⟨"loop", "s67"⟩ (.prim ⟨"loop", "s68"⟩ .compare (.prim ⟨"loop", "s69"⟩ .add (.loc ⟨"loop", "s70"⟩ 8) (.loc ⟨"loop", "s71"⟩ 16)) (.call ⟨"loop", "s72"⟩ 2 [(.loc ⟨"loop", "s73"⟩ 18), (.loc ⟨"loop", "s74"⟩ 17)])) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s75"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s76"⟩ .empty))), (1, (.caseOf ⟨"loop", "s77"⟩ (.prim ⟨"loop", "s78"⟩ .compare (.loc ⟨"loop", "s79"⟩ 12) (.prim ⟨"loop", "s80"⟩ .add (.call ⟨"loop", "s81"⟩ 2 [(.loc ⟨"loop", "s82"⟩ 9), (.loc ⟨"loop", "s83"⟩ 9)]) (.call ⟨"loop", "s84"⟩ 2 [(.loc ⟨"loop", "s85"⟩ 18), (.loc ⟨"loop", "s86"⟩ 8)]))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s87"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s88"⟩ .empty))), (1, (.caseOf ⟨"loop", "s89"⟩ (.prim ⟨"loop", "s90"⟩ .compare (.call ⟨"loop", "s91"⟩ 2 [(.loc ⟨"loop", "s92"⟩ 8), (.loc ⟨"loop", "s93"⟩ 9)]) (.prim ⟨"loop", "s94"⟩ .add (.loc ⟨"loop", "s95"⟩ 14) (.loc ⟨"loop", "s96"⟩ 10))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"loop", "s97"⟩ (.prim ⟨"loop", "s98"⟩ .compare (.prim ⟨"loop", "s99"⟩ .add (.loc ⟨"loop", "s100"⟩ 15) (.loc ⟨"loop", "s101"⟩ 11)) (.call ⟨"loop", "s102"⟩ 2 [(.prim ⟨"loop", "s103"⟩ .add (.loc ⟨"loop", "s104"⟩ 9) (.lit ⟨"loop", "s105"⟩ (.nat 1))), (.loc ⟨"loop", "s106"⟩ 10)])) ⟨"order", 3⟩ [(0, (.letIn ⟨"loop", "s107"⟩ (.prim ⟨"loop", "s108"⟩ .add (.call ⟨"loop", "s109"⟩ 2 [(.loc ⟨"loop", "s110"⟩ 22), (.loc ⟨"loop", "s111"⟩ 24)]) (.loc ⟨"loop", "s112"⟩ 23)) (.letIn ⟨"loop", "s113"⟩ (.prim ⟨"loop", "s114"⟩ .add (.call ⟨"loop", "s115"⟩ 2 [(.loc ⟨"loop", "s116"⟩ 23), (.loc ⟨"loop", "s117"⟩ 27)]) (.loc ⟨"loop", "s118"⟩ 26)) (.letIn ⟨"loop", "s119"⟩ (.prim ⟨"loop", "s120"⟩ .sub (.lit ⟨"loop", "s121"⟩ (.nat 1)) (.loc ⟨"loop", "s122"⟩ 29)) (.caseOf ⟨"loop", "s123"⟩ (.prim ⟨"loop", "s124"⟩ .compare (.prim ⟨"loop", "s125"⟩ .add (.loc ⟨"loop", "s126"⟩ 22) (.lit ⟨"loop", "s127"⟩ (.nat 1))) (.loc ⟨"loop", "s128"⟩ 21)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"loop", "s129"⟩ (.prim ⟨"loop", "s130"⟩ .compare (.loc ⟨"loop", "s131"⟩ 15) (.lit ⟨"loop", "s132"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s133"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s134"⟩ .empty))), (1, (.cas ⟨"loop", "s135"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s136"⟩ .empty))), (2, (.call ⟨"loop", "s137"⟩ 5 [(.loc ⟨"loop", "s138"⟩ 20), (.loc ⟨"loop", "s139"⟩ 21), (.loc ⟨"loop", "s140"⟩ 22), (.loc ⟨"loop", "s141"⟩ 23), (.prim ⟨"loop", "s142"⟩ .add (.loc ⟨"loop", "s143"⟩ 24) (.lit ⟨"loop", "s144"⟩ (.nat 1))), (.loc ⟨"loop", "s145"⟩ 17), (.loc ⟨"loop", "s146"⟩ 16), (.loc ⟨"loop", "s147"⟩ 15), (.loc ⟨"loop", "s148"⟩ 29), (.loc ⟨"loop", "s149"⟩ 4), (.loc ⟨"loop", "s150"⟩ 31), (.loc ⟨"loop", "s151"⟩ 3), (.loc ⟨"loop", "s152"⟩ 2), (.loc ⟨"loop", "s153"⟩ 33), (.loc ⟨"loop", "s154"⟩ 34), (.loc ⟨"loop", "s155"⟩ 35)]))] none)), (1, (.caseOf ⟨"loop", "s156"⟩ (.prim ⟨"loop", "s157"⟩ .compare (.loc ⟨"loop", "s158"⟩ 16) (.loc ⟨"loop", "s159"⟩ 20)) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s160"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s161"⟩ .empty))), (1, (.caseOf ⟨"loop", "s162"⟩ (.prim ⟨"loop", "s163"⟩ .compare (.loc ⟨"loop", "s164"⟩ 16) (.lit ⟨"loop", "s165"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s166"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s167"⟩ .empty))), (1, (.caseOf ⟨"loop", "s168"⟩ (.prim ⟨"loop", "s169"⟩ .compare (.loc ⟨"loop", "s170"⟩ 16) (.prim ⟨"loop", "s171"⟩ .add (.loc ⟨"loop", "s172"⟩ 22) (.loc ⟨"loop", "s173"⟩ 22))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s174"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s175"⟩ .empty))), (1, (.call ⟨"loop", "s176"⟩ 4 [(.loc ⟨"loop", "s177"⟩ 36), (.loc ⟨"loop", "s178"⟩ 37), (.loc ⟨"loop", "s179"⟩ 6), (.loc ⟨"loop", "s180"⟩ 5), (.loc ⟨"loop", "s181"⟩ 4), (.loc ⟨"loop", "s182"⟩ 35)])), (2, (.cas ⟨"loop", "s183"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s184"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s185"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s186"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s187"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s188"⟩ .empty)))] none)), (2, (.caseOf ⟨"loop", "s189"⟩ (.prim ⟨"loop", "s190"⟩ .compare (.loc ⟨"loop", "s191"⟩ 15) (.lit ⟨"loop", "s192"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s193"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s194"⟩ .empty))), (1, (.cas ⟨"loop", "s195"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s196"⟩ .empty))), (2, (.call ⟨"loop", "s197"⟩ 5 [(.loc ⟨"loop", "s198"⟩ 20), (.loc ⟨"loop", "s199"⟩ 21), (.loc ⟨"loop", "s200"⟩ 22), (.loc ⟨"loop", "s201"⟩ 23), (.prim ⟨"loop", "s202"⟩ .add (.loc ⟨"loop", "s203"⟩ 24) (.lit ⟨"loop", "s204"⟩ (.nat 1))), (.loc ⟨"loop", "s205"⟩ 17), (.loc ⟨"loop", "s206"⟩ 16), (.loc ⟨"loop", "s207"⟩ 15), (.loc ⟨"loop", "s208"⟩ 29), (.loc ⟨"loop", "s209"⟩ 4), (.loc ⟨"loop", "s210"⟩ 31), (.loc ⟨"loop", "s211"⟩ 3), (.loc ⟨"loop", "s212"⟩ 2), (.loc ⟨"loop", "s213"⟩ 33), (.loc ⟨"loop", "s214"⟩ 34), (.loc ⟨"loop", "s215"⟩ 35)]))] none))] none))))), (1, (.cas ⟨"loop", "s216"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s217"⟩ .empty))), (2, (.cas ⟨"loop", "s218"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s219"⟩ .empty)))] none)), (1, (.caseOf ⟨"loop", "s220"⟩ (.prim ⟨"loop", "s221"⟩ .compare (.prim ⟨"loop", "s222"⟩ .add (.loc ⟨"loop", "s223"⟩ 15) (.loc ⟨"loop", "s224"⟩ 11)) (.call ⟨"loop", "s225"⟩ 2 [(.prim ⟨"loop", "s226"⟩ .add (.loc ⟨"loop", "s227"⟩ 9) (.lit ⟨"loop", "s228"⟩ (.nat 1))), (.loc ⟨"loop", "s229"⟩ 10)])) ⟨"order", 3⟩ [(0, (.letIn ⟨"loop", "s230"⟩ (.prim ⟨"loop", "s231"⟩ .add (.call ⟨"loop", "s232"⟩ 2 [(.loc ⟨"loop", "s233"⟩ 22), (.loc ⟨"loop", "s234"⟩ 24)]) (.loc ⟨"loop", "s235"⟩ 23)) (.letIn ⟨"loop", "s236"⟩ (.prim ⟨"loop", "s237"⟩ .add (.call ⟨"loop", "s238"⟩ 2 [(.loc ⟨"loop", "s239"⟩ 23), (.loc ⟨"loop", "s240"⟩ 27)]) (.loc ⟨"loop", "s241"⟩ 26)) (.letIn ⟨"loop", "s242"⟩ (.prim ⟨"loop", "s243"⟩ .sub (.lit ⟨"loop", "s244"⟩ (.nat 1)) (.loc ⟨"loop", "s245"⟩ 29)) (.caseOf ⟨"loop", "s246"⟩ (.prim ⟨"loop", "s247"⟩ .compare (.prim ⟨"loop", "s248"⟩ .add (.loc ⟨"loop", "s249"⟩ 22) (.lit ⟨"loop", "s250"⟩ (.nat 1))) (.loc ⟨"loop", "s251"⟩ 21)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"loop", "s252"⟩ (.prim ⟨"loop", "s253"⟩ .compare (.loc ⟨"loop", "s254"⟩ 15) (.lit ⟨"loop", "s255"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s256"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s257"⟩ .empty))), (1, (.cas ⟨"loop", "s258"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s259"⟩ .empty))), (2, (.call ⟨"loop", "s260"⟩ 5 [(.loc ⟨"loop", "s261"⟩ 20), (.loc ⟨"loop", "s262"⟩ 21), (.loc ⟨"loop", "s263"⟩ 22), (.loc ⟨"loop", "s264"⟩ 23), (.prim ⟨"loop", "s265"⟩ .add (.loc ⟨"loop", "s266"⟩ 24) (.lit ⟨"loop", "s267"⟩ (.nat 1))), (.loc ⟨"loop", "s268"⟩ 17), (.loc ⟨"loop", "s269"⟩ 16), (.loc ⟨"loop", "s270"⟩ 15), (.loc ⟨"loop", "s271"⟩ 29), (.loc ⟨"loop", "s272"⟩ 4), (.loc ⟨"loop", "s273"⟩ 31), (.loc ⟨"loop", "s274"⟩ 3), (.loc ⟨"loop", "s275"⟩ 2), (.loc ⟨"loop", "s276"⟩ 33), (.loc ⟨"loop", "s277"⟩ 34), (.loc ⟨"loop", "s278"⟩ 35)]))] none)), (1, (.caseOf ⟨"loop", "s279"⟩ (.prim ⟨"loop", "s280"⟩ .compare (.loc ⟨"loop", "s281"⟩ 16) (.loc ⟨"loop", "s282"⟩ 20)) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s283"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s284"⟩ .empty))), (1, (.caseOf ⟨"loop", "s285"⟩ (.prim ⟨"loop", "s286"⟩ .compare (.loc ⟨"loop", "s287"⟩ 16) (.lit ⟨"loop", "s288"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s289"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s290"⟩ .empty))), (1, (.caseOf ⟨"loop", "s291"⟩ (.prim ⟨"loop", "s292"⟩ .compare (.loc ⟨"loop", "s293"⟩ 16) (.prim ⟨"loop", "s294"⟩ .add (.loc ⟨"loop", "s295"⟩ 22) (.loc ⟨"loop", "s296"⟩ 22))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s297"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s298"⟩ .empty))), (1, (.call ⟨"loop", "s299"⟩ 4 [(.loc ⟨"loop", "s300"⟩ 36), (.loc ⟨"loop", "s301"⟩ 37), (.loc ⟨"loop", "s302"⟩ 6), (.loc ⟨"loop", "s303"⟩ 5), (.loc ⟨"loop", "s304"⟩ 4), (.loc ⟨"loop", "s305"⟩ 35)])), (2, (.cas ⟨"loop", "s306"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s307"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s308"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s309"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s310"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s311"⟩ .empty)))] none)), (2, (.caseOf ⟨"loop", "s312"⟩ (.prim ⟨"loop", "s313"⟩ .compare (.loc ⟨"loop", "s314"⟩ 15) (.lit ⟨"loop", "s315"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s316"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s317"⟩ .empty))), (1, (.cas ⟨"loop", "s318"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s319"⟩ .empty))), (2, (.call ⟨"loop", "s320"⟩ 5 [(.loc ⟨"loop", "s321"⟩ 20), (.loc ⟨"loop", "s322"⟩ 21), (.loc ⟨"loop", "s323"⟩ 22), (.loc ⟨"loop", "s324"⟩ 23), (.prim ⟨"loop", "s325"⟩ .add (.loc ⟨"loop", "s326"⟩ 24) (.lit ⟨"loop", "s327"⟩ (.nat 1))), (.loc ⟨"loop", "s328"⟩ 17), (.loc ⟨"loop", "s329"⟩ 16), (.loc ⟨"loop", "s330"⟩ 15), (.loc ⟨"loop", "s331"⟩ 29), (.loc ⟨"loop", "s332"⟩ 4), (.loc ⟨"loop", "s333"⟩ 31), (.loc ⟨"loop", "s334"⟩ 3), (.loc ⟨"loop", "s335"⟩ 2), (.loc ⟨"loop", "s336"⟩ 33), (.loc ⟨"loop", "s337"⟩ 34), (.loc ⟨"loop", "s338"⟩ 35)]))] none))] none))))), (1, (.cas ⟨"loop", "s339"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s340"⟩ .empty))), (2, (.cas ⟨"loop", "s341"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s342"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s343"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s344"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s345"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s346"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s347"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s348"⟩ .empty)))] none))] none))] none)), (1, (.caseOf ⟨"loop", "s349"⟩ (.prim ⟨"loop", "s350"⟩ .compare (.loc ⟨"loop", "s351"⟩ 5) (.lit ⟨"loop", "s352"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s353"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s354"⟩ .empty))), (1, (.cas ⟨"loop", "s355"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s356"⟩ .empty))), (2, (.caseOf ⟨"loop", "s357"⟩ (.prim ⟨"loop", "s358"⟩ .compare (.loc ⟨"loop", "s359"⟩ 5) (.lit ⟨"loop", "s360"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s361"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s362"⟩ .empty))), (1, (.cas ⟨"loop", "s363"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s364"⟩ .empty))), (2, (.caseOf ⟨"loop", "s365"⟩ (.prim ⟨"loop", "s366"⟩ .compare (.prim ⟨"loop", "s367"⟩ .add (.loc ⟨"loop", "s368"⟩ 8) (.loc ⟨"loop", "s369"⟩ 16)) (.call ⟨"loop", "s370"⟩ 2 [(.loc ⟨"loop", "s371"⟩ 18), (.loc ⟨"loop", "s372"⟩ 17)])) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s373"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s374"⟩ .empty))), (1, (.caseOf ⟨"loop", "s375"⟩ (.prim ⟨"loop", "s376"⟩ .compare (.loc ⟨"loop", "s377"⟩ 12) (.prim ⟨"loop", "s378"⟩ .add (.call ⟨"loop", "s379"⟩ 2 [(.loc ⟨"loop", "s380"⟩ 9), (.loc ⟨"loop", "s381"⟩ 9)]) (.call ⟨"loop", "s382"⟩ 2 [(.loc ⟨"loop", "s383"⟩ 18), (.loc ⟨"loop", "s384"⟩ 8)]))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s385"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s386"⟩ .empty))), (1, (.caseOf ⟨"loop", "s387"⟩ (.prim ⟨"loop", "s388"⟩ .compare (.call ⟨"loop", "s389"⟩ 2 [(.loc ⟨"loop", "s390"⟩ 8), (.loc ⟨"loop", "s391"⟩ 9)]) (.prim ⟨"loop", "s392"⟩ .add (.loc ⟨"loop", "s393"⟩ 14) (.loc ⟨"loop", "s394"⟩ 10))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"loop", "s395"⟩ (.prim ⟨"loop", "s396"⟩ .compare (.prim ⟨"loop", "s397"⟩ .add (.loc ⟨"loop", "s398"⟩ 15) (.loc ⟨"loop", "s399"⟩ 11)) (.call ⟨"loop", "s400"⟩ 2 [(.prim ⟨"loop", "s401"⟩ .add (.loc ⟨"loop", "s402"⟩ 9) (.lit ⟨"loop", "s403"⟩ (.nat 1))), (.loc ⟨"loop", "s404"⟩ 10)])) ⟨"order", 3⟩ [(0, (.letIn ⟨"loop", "s405"⟩ (.prim ⟨"loop", "s406"⟩ .add (.call ⟨"loop", "s407"⟩ 2 [(.loc ⟨"loop", "s408"⟩ 22), (.loc ⟨"loop", "s409"⟩ 24)]) (.loc ⟨"loop", "s410"⟩ 23)) (.letIn ⟨"loop", "s411"⟩ (.prim ⟨"loop", "s412"⟩ .add (.call ⟨"loop", "s413"⟩ 2 [(.loc ⟨"loop", "s414"⟩ 23), (.loc ⟨"loop", "s415"⟩ 27)]) (.loc ⟨"loop", "s416"⟩ 26)) (.letIn ⟨"loop", "s417"⟩ (.prim ⟨"loop", "s418"⟩ .sub (.lit ⟨"loop", "s419"⟩ (.nat 1)) (.loc ⟨"loop", "s420"⟩ 29)) (.caseOf ⟨"loop", "s421"⟩ (.prim ⟨"loop", "s422"⟩ .compare (.prim ⟨"loop", "s423"⟩ .add (.loc ⟨"loop", "s424"⟩ 22) (.lit ⟨"loop", "s425"⟩ (.nat 1))) (.loc ⟨"loop", "s426"⟩ 21)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"loop", "s427"⟩ (.prim ⟨"loop", "s428"⟩ .compare (.loc ⟨"loop", "s429"⟩ 15) (.lit ⟨"loop", "s430"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s431"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s432"⟩ .empty))), (1, (.cas ⟨"loop", "s433"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s434"⟩ .empty))), (2, (.call ⟨"loop", "s435"⟩ 5 [(.loc ⟨"loop", "s436"⟩ 20), (.loc ⟨"loop", "s437"⟩ 21), (.loc ⟨"loop", "s438"⟩ 22), (.loc ⟨"loop", "s439"⟩ 23), (.prim ⟨"loop", "s440"⟩ .add (.loc ⟨"loop", "s441"⟩ 24) (.lit ⟨"loop", "s442"⟩ (.nat 1))), (.loc ⟨"loop", "s443"⟩ 17), (.loc ⟨"loop", "s444"⟩ 16), (.loc ⟨"loop", "s445"⟩ 15), (.loc ⟨"loop", "s446"⟩ 29), (.loc ⟨"loop", "s447"⟩ 4), (.loc ⟨"loop", "s448"⟩ 31), (.loc ⟨"loop", "s449"⟩ 3), (.loc ⟨"loop", "s450"⟩ 2), (.loc ⟨"loop", "s451"⟩ 33), (.loc ⟨"loop", "s452"⟩ 34), (.loc ⟨"loop", "s453"⟩ 35)]))] none)), (1, (.caseOf ⟨"loop", "s454"⟩ (.prim ⟨"loop", "s455"⟩ .compare (.loc ⟨"loop", "s456"⟩ 16) (.loc ⟨"loop", "s457"⟩ 20)) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s458"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s459"⟩ .empty))), (1, (.caseOf ⟨"loop", "s460"⟩ (.prim ⟨"loop", "s461"⟩ .compare (.loc ⟨"loop", "s462"⟩ 16) (.lit ⟨"loop", "s463"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s464"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s465"⟩ .empty))), (1, (.caseOf ⟨"loop", "s466"⟩ (.prim ⟨"loop", "s467"⟩ .compare (.loc ⟨"loop", "s468"⟩ 16) (.prim ⟨"loop", "s469"⟩ .add (.loc ⟨"loop", "s470"⟩ 22) (.loc ⟨"loop", "s471"⟩ 22))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s472"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s473"⟩ .empty))), (1, (.call ⟨"loop", "s474"⟩ 4 [(.loc ⟨"loop", "s475"⟩ 36), (.loc ⟨"loop", "s476"⟩ 37), (.loc ⟨"loop", "s477"⟩ 6), (.loc ⟨"loop", "s478"⟩ 5), (.loc ⟨"loop", "s479"⟩ 4), (.loc ⟨"loop", "s480"⟩ 35)])), (2, (.cas ⟨"loop", "s481"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s482"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s483"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s484"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s485"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s486"⟩ .empty)))] none)), (2, (.caseOf ⟨"loop", "s487"⟩ (.prim ⟨"loop", "s488"⟩ .compare (.loc ⟨"loop", "s489"⟩ 15) (.lit ⟨"loop", "s490"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s491"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s492"⟩ .empty))), (1, (.cas ⟨"loop", "s493"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s494"⟩ .empty))), (2, (.call ⟨"loop", "s495"⟩ 5 [(.loc ⟨"loop", "s496"⟩ 20), (.loc ⟨"loop", "s497"⟩ 21), (.loc ⟨"loop", "s498"⟩ 22), (.loc ⟨"loop", "s499"⟩ 23), (.prim ⟨"loop", "s500"⟩ .add (.loc ⟨"loop", "s501"⟩ 24) (.lit ⟨"loop", "s502"⟩ (.nat 1))), (.loc ⟨"loop", "s503"⟩ 17), (.loc ⟨"loop", "s504"⟩ 16), (.loc ⟨"loop", "s505"⟩ 15), (.loc ⟨"loop", "s506"⟩ 29), (.loc ⟨"loop", "s507"⟩ 4), (.loc ⟨"loop", "s508"⟩ 31), (.loc ⟨"loop", "s509"⟩ 3), (.loc ⟨"loop", "s510"⟩ 2), (.loc ⟨"loop", "s511"⟩ 33), (.loc ⟨"loop", "s512"⟩ 34), (.loc ⟨"loop", "s513"⟩ 35)]))] none))] none))))), (1, (.cas ⟨"loop", "s514"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s515"⟩ .empty))), (2, (.cas ⟨"loop", "s516"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s517"⟩ .empty)))] none)), (1, (.caseOf ⟨"loop", "s518"⟩ (.prim ⟨"loop", "s519"⟩ .compare (.prim ⟨"loop", "s520"⟩ .add (.loc ⟨"loop", "s521"⟩ 15) (.loc ⟨"loop", "s522"⟩ 11)) (.call ⟨"loop", "s523"⟩ 2 [(.prim ⟨"loop", "s524"⟩ .add (.loc ⟨"loop", "s525"⟩ 9) (.lit ⟨"loop", "s526"⟩ (.nat 1))), (.loc ⟨"loop", "s527"⟩ 10)])) ⟨"order", 3⟩ [(0, (.letIn ⟨"loop", "s528"⟩ (.prim ⟨"loop", "s529"⟩ .add (.call ⟨"loop", "s530"⟩ 2 [(.loc ⟨"loop", "s531"⟩ 22), (.loc ⟨"loop", "s532"⟩ 24)]) (.loc ⟨"loop", "s533"⟩ 23)) (.letIn ⟨"loop", "s534"⟩ (.prim ⟨"loop", "s535"⟩ .add (.call ⟨"loop", "s536"⟩ 2 [(.loc ⟨"loop", "s537"⟩ 23), (.loc ⟨"loop", "s538"⟩ 27)]) (.loc ⟨"loop", "s539"⟩ 26)) (.letIn ⟨"loop", "s540"⟩ (.prim ⟨"loop", "s541"⟩ .sub (.lit ⟨"loop", "s542"⟩ (.nat 1)) (.loc ⟨"loop", "s543"⟩ 29)) (.caseOf ⟨"loop", "s544"⟩ (.prim ⟨"loop", "s545"⟩ .compare (.prim ⟨"loop", "s546"⟩ .add (.loc ⟨"loop", "s547"⟩ 22) (.lit ⟨"loop", "s548"⟩ (.nat 1))) (.loc ⟨"loop", "s549"⟩ 21)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"loop", "s550"⟩ (.prim ⟨"loop", "s551"⟩ .compare (.loc ⟨"loop", "s552"⟩ 15) (.lit ⟨"loop", "s553"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s554"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s555"⟩ .empty))), (1, (.cas ⟨"loop", "s556"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s557"⟩ .empty))), (2, (.call ⟨"loop", "s558"⟩ 5 [(.loc ⟨"loop", "s559"⟩ 20), (.loc ⟨"loop", "s560"⟩ 21), (.loc ⟨"loop", "s561"⟩ 22), (.loc ⟨"loop", "s562"⟩ 23), (.prim ⟨"loop", "s563"⟩ .add (.loc ⟨"loop", "s564"⟩ 24) (.lit ⟨"loop", "s565"⟩ (.nat 1))), (.loc ⟨"loop", "s566"⟩ 17), (.loc ⟨"loop", "s567"⟩ 16), (.loc ⟨"loop", "s568"⟩ 15), (.loc ⟨"loop", "s569"⟩ 29), (.loc ⟨"loop", "s570"⟩ 4), (.loc ⟨"loop", "s571"⟩ 31), (.loc ⟨"loop", "s572"⟩ 3), (.loc ⟨"loop", "s573"⟩ 2), (.loc ⟨"loop", "s574"⟩ 33), (.loc ⟨"loop", "s575"⟩ 34), (.loc ⟨"loop", "s576"⟩ 35)]))] none)), (1, (.caseOf ⟨"loop", "s577"⟩ (.prim ⟨"loop", "s578"⟩ .compare (.loc ⟨"loop", "s579"⟩ 16) (.loc ⟨"loop", "s580"⟩ 20)) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s581"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s582"⟩ .empty))), (1, (.caseOf ⟨"loop", "s583"⟩ (.prim ⟨"loop", "s584"⟩ .compare (.loc ⟨"loop", "s585"⟩ 16) (.lit ⟨"loop", "s586"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s587"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s588"⟩ .empty))), (1, (.caseOf ⟨"loop", "s589"⟩ (.prim ⟨"loop", "s590"⟩ .compare (.loc ⟨"loop", "s591"⟩ 16) (.prim ⟨"loop", "s592"⟩ .add (.loc ⟨"loop", "s593"⟩ 22) (.loc ⟨"loop", "s594"⟩ 22))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s595"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s596"⟩ .empty))), (1, (.call ⟨"loop", "s597"⟩ 4 [(.loc ⟨"loop", "s598"⟩ 36), (.loc ⟨"loop", "s599"⟩ 37), (.loc ⟨"loop", "s600"⟩ 6), (.loc ⟨"loop", "s601"⟩ 5), (.loc ⟨"loop", "s602"⟩ 4), (.loc ⟨"loop", "s603"⟩ 35)])), (2, (.cas ⟨"loop", "s604"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s605"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s606"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s607"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s608"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s609"⟩ .empty)))] none)), (2, (.caseOf ⟨"loop", "s610"⟩ (.prim ⟨"loop", "s611"⟩ .compare (.loc ⟨"loop", "s612"⟩ 15) (.lit ⟨"loop", "s613"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"loop", "s614"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s615"⟩ .empty))), (1, (.cas ⟨"loop", "s616"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s617"⟩ .empty))), (2, (.call ⟨"loop", "s618"⟩ 5 [(.loc ⟨"loop", "s619"⟩ 20), (.loc ⟨"loop", "s620"⟩ 21), (.loc ⟨"loop", "s621"⟩ 22), (.loc ⟨"loop", "s622"⟩ 23), (.prim ⟨"loop", "s623"⟩ .add (.loc ⟨"loop", "s624"⟩ 24) (.lit ⟨"loop", "s625"⟩ (.nat 1))), (.loc ⟨"loop", "s626"⟩ 17), (.loc ⟨"loop", "s627"⟩ 16), (.loc ⟨"loop", "s628"⟩ 15), (.loc ⟨"loop", "s629"⟩ 29), (.loc ⟨"loop", "s630"⟩ 4), (.loc ⟨"loop", "s631"⟩ 31), (.loc ⟨"loop", "s632"⟩ 3), (.loc ⟨"loop", "s633"⟩ 2), (.loc ⟨"loop", "s634"⟩ 33), (.loc ⟨"loop", "s635"⟩ 34), (.loc ⟨"loop", "s636"⟩ 35)]))] none))] none))))), (1, (.cas ⟨"loop", "s637"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s638"⟩ .empty))), (2, (.cas ⟨"loop", "s639"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s640"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s641"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s642"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s643"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s644"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s645"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s646"⟩ .empty)))] none))] none))] none)), (2, (.cas ⟨"loop", "s647"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s648"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s649"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s650"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s651"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s652"⟩ .empty)))] none)), (2, (.cas ⟨"loop", "s653"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s654"⟩ .empty)))] none))))), (2, (.cas ⟨"loop", "s655"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"loop", "s656"⟩ .empty)))] none)))⟩
++def mainDef : Def := ⟨"main", 1, (.plain (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.call ⟨"main", "s2"⟩ 8 [(.prim ⟨"main", "s3"⟩ .compare (.len ⟨"main", "s4"⟩ (.loc ⟨"main", "s5"⟩ 0)) (.lit ⟨"main", "s6"⟩ (.nat 6)))]) (.lit ⟨"main", "s7"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s8"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s9"⟩ .empty))), (1, (.letIn ⟨"main", "s10"⟩ (.get ⟨"main", "s11"⟩ (.loc ⟨"main", "s12"⟩ 1) (.lit ⟨"main", "s13"⟩ (.nat 0))) (.letIn ⟨"main", "s14"⟩ (.get ⟨"main", "s15"⟩ (.loc ⟨"main", "s16"⟩ 2) (.lit ⟨"main", "s17"⟩ (.nat 1))) (.letIn ⟨"main", "s18"⟩ (.get ⟨"main", "s19"⟩ (.loc ⟨"main", "s20"⟩ 3) (.lit ⟨"main", "s21"⟩ (.nat 2))) (.letIn ⟨"main", "s22"⟩ (.get ⟨"main", "s23"⟩ (.loc ⟨"main", "s24"⟩ 4) (.lit ⟨"main", "s25"⟩ (.nat 3))) (.letIn ⟨"main", "s26"⟩ (.get ⟨"main", "s27"⟩ (.loc ⟨"main", "s28"⟩ 5) (.lit ⟨"main", "s29"⟩ (.nat 4))) (.letIn ⟨"main", "s30"⟩ (.get ⟨"main", "s31"⟩ (.loc ⟨"main", "s32"⟩ 6) (.lit ⟨"main", "s33"⟩ (.nat 5))) (.caseOf ⟨"main", "s34"⟩ (.prim ⟨"main", "s35"⟩ .compare (.call ⟨"main", "s36"⟩ 0 [(.loc ⟨"main", "s37"⟩ 5)]) (.lit ⟨"main", "s38"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s39"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s40"⟩ .empty))), (1, (.caseOf ⟨"main", "s41"⟩ (.prim ⟨"main", "s42"⟩ .compare (.call ⟨"main", "s43"⟩ 0 [(.loc ⟨"main", "s44"⟩ 5)]) (.lit ⟨"main", "s45"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s46"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s47"⟩ .empty))), (1, (.caseOf ⟨"main", "s48"⟩ (.prim ⟨"main", "s49"⟩ .compare (.call ⟨"main", "s50"⟩ 0 [(.loc ⟨"main", "s51"⟩ 5)]) (.lit ⟨"main", "s52"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s53"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s54"⟩ .empty))), (1, (.caseOf ⟨"main", "s55"⟩ (.prim ⟨"main", "s56"⟩ .compare (.call ⟨"main", "s57"⟩ 0 [(.loc ⟨"main", "s58"⟩ 5)]) (.lit ⟨"main", "s59"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s60"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s61"⟩ .empty))), (1, (.caseOf ⟨"main", "s62"⟩ (.prim ⟨"main", "s63"⟩ .compare (.call ⟨"main", "s64"⟩ 0 [(.loc ⟨"main", "s65"⟩ 5)]) (.lit ⟨"main", "s66"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s67"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s68"⟩ .empty))), (1, (.caseOf ⟨"main", "s69"⟩ (.prim ⟨"main", "s70"⟩ .compare (.loc ⟨"main", "s71"⟩ 7) (.lit ⟨"main", "s72"⟩ (.nat 2))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"main", "s73"⟩ (.prim ⟨"main", "s74"⟩ .compare (.loc ⟨"main", "s75"⟩ 7) (.lit ⟨"main", "s76"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s77"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s78"⟩ .empty))), (1, (.cas ⟨"main", "s79"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s80"⟩ .empty))), (2, (.caseOf ⟨"main", "s81"⟩ (.prim ⟨"main", "s82"⟩ .compare (.call ⟨"main", "s83"⟩ 2 [(.loc ⟨"main", "s84"⟩ 8), (.loc ⟨"main", "s85"⟩ 8)]) (.loc ⟨"main", "s86"⟩ 12)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"main", "s87"⟩ (.prim ⟨"main", "s88"⟩ .compare (.loc ⟨"main", "s89"⟩ 13) (.call ⟨"main", "s90"⟩ 2 [(.prim ⟨"main", "s91"⟩ .add (.loc ⟨"main", "s92"⟩ 9) (.lit ⟨"main", "s93"⟩ (.nat 1))), (.prim ⟨"main", "s94"⟩ .add (.loc ⟨"main", "s95"⟩ 9) (.lit ⟨"main", "s96"⟩ (.nat 1)))])) ⟨"order", 3⟩ [(0, (.letIn ⟨"main", "s97"⟩ (.len ⟨"main", "s98"⟩ (.loc ⟨"main", "s99"⟩ 9)) (.caseOf ⟨"main", "s100"⟩ (.prim ⟨"main", "s101"⟩ .compare (.call ⟨"main", "s102"⟩ 0 [(.loc ⟨"main", "s103"⟩ 0)]) (.lit ⟨"main", "s104"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s105"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s106"⟩ .empty))), (1, (.caseOf ⟨"main", "s107"⟩ (.prim ⟨"main", "s108"⟩ .compare (.loc ⟨"main", "s109"⟩ 1) (.lit ⟨"main", "s110"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s111"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s112"⟩ .empty))), (1, (.cas ⟨"main", "s113"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s114"⟩ .empty))), (2, (.call ⟨"main", "s115"⟩ 5 [(.loc ⟨"main", "s116"⟩ 17), (.loc ⟨"main", "s117"⟩ 13), (.loc ⟨"main", "s118"⟩ 12), (.loc ⟨"main", "s119"⟩ 2), (.lit ⟨"main", "s120"⟩ (.nat 0)), (.lit ⟨"main", "s121"⟩ (.nat 0)), (.lit ⟨"main", "s122"⟩ (.nat 1)), (.loc ⟨"main", "s123"⟩ 13), (.lit ⟨"main", "s124"⟩ (.nat 0)), (.lit ⟨"main", "s125"⟩ (.nat 1)), (.lit ⟨"main", "s126"⟩ (.nat 1)), (.lit ⟨"main", "s127"⟩ (.nat 0)), (.lit ⟨"main", "s128"⟩ (.nat 0)), (.loc ⟨"main", "s129"⟩ 14), (.loc ⟨"main", "s130"⟩ 16), (.loc ⟨"main", "s131"⟩ 15)]))] none)), (2, (.cas ⟨"main", "s132"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s133"⟩ .empty)))] none))), (1, (.cas ⟨"main", "s134"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s135"⟩ .empty))), (2, (.cas ⟨"main", "s136"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s137"⟩ .empty)))] none)), (1, (.cas ⟨"main", "s138"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s139"⟩ .empty))), (2, (.cas ⟨"main", "s140"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s141"⟩ .empty)))] none))] none)), (1, (.caseOf ⟨"main", "s142"⟩ (.prim ⟨"main", "s143"⟩ .compare (.loc ⟨"main", "s144"⟩ 7) (.lit ⟨"main", "s145"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s146"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s147"⟩ .empty))), (1, (.cas ⟨"main", "s148"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s149"⟩ .empty))), (2, (.caseOf ⟨"main", "s150"⟩ (.prim ⟨"main", "s151"⟩ .compare (.call ⟨"main", "s152"⟩ 2 [(.loc ⟨"main", "s153"⟩ 8), (.loc ⟨"main", "s154"⟩ 8)]) (.loc ⟨"main", "s155"⟩ 12)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"main", "s156"⟩ (.prim ⟨"main", "s157"⟩ .compare (.loc ⟨"main", "s158"⟩ 13) (.call ⟨"main", "s159"⟩ 2 [(.prim ⟨"main", "s160"⟩ .add (.loc ⟨"main", "s161"⟩ 9) (.lit ⟨"main", "s162"⟩ (.nat 1))), (.prim ⟨"main", "s163"⟩ .add (.loc ⟨"main", "s164"⟩ 9) (.lit ⟨"main", "s165"⟩ (.nat 1)))])) ⟨"order", 3⟩ [(0, (.letIn ⟨"main", "s166"⟩ (.len ⟨"main", "s167"⟩ (.loc ⟨"main", "s168"⟩ 9)) (.caseOf ⟨"main", "s169"⟩ (.prim ⟨"main", "s170"⟩ .compare (.call ⟨"main", "s171"⟩ 0 [(.loc ⟨"main", "s172"⟩ 0)]) (.lit ⟨"main", "s173"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s174"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s175"⟩ .empty))), (1, (.caseOf ⟨"main", "s176"⟩ (.prim ⟨"main", "s177"⟩ .compare (.loc ⟨"main", "s178"⟩ 1) (.lit ⟨"main", "s179"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"main", "s180"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s181"⟩ .empty))), (1, (.cas ⟨"main", "s182"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s183"⟩ .empty))), (2, (.call ⟨"main", "s184"⟩ 5 [(.loc ⟨"main", "s185"⟩ 17), (.loc ⟨"main", "s186"⟩ 13), (.loc ⟨"main", "s187"⟩ 12), (.loc ⟨"main", "s188"⟩ 2), (.lit ⟨"main", "s189"⟩ (.nat 0)), (.lit ⟨"main", "s190"⟩ (.nat 0)), (.lit ⟨"main", "s191"⟩ (.nat 1)), (.loc ⟨"main", "s192"⟩ 13), (.lit ⟨"main", "s193"⟩ (.nat 0)), (.lit ⟨"main", "s194"⟩ (.nat 1)), (.lit ⟨"main", "s195"⟩ (.nat 1)), (.lit ⟨"main", "s196"⟩ (.nat 0)), (.lit ⟨"main", "s197"⟩ (.nat 0)), (.loc ⟨"main", "s198"⟩ 14), (.loc ⟨"main", "s199"⟩ 16), (.loc ⟨"main", "s200"⟩ 15)]))] none)), (2, (.cas ⟨"main", "s201"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s202"⟩ .empty)))] none))), (1, (.cas ⟨"main", "s203"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s204"⟩ .empty))), (2, (.cas ⟨"main", "s205"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s206"⟩ .empty)))] none)), (1, (.cas ⟨"main", "s207"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s208"⟩ .empty))), (2, (.cas ⟨"main", "s209"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s210"⟩ .empty)))] none))] none)), (2, (.cas ⟨"main", "s211"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s212"⟩ .empty)))] none)), (2, (.cas ⟨"main", "s213"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s214"⟩ .empty)))] none)), (2, (.cas ⟨"main", "s215"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s216"⟩ .empty)))] none)), (2, (.cas ⟨"main", "s217"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s218"⟩ .empty)))] none)), (2, (.cas ⟨"main", "s219"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s220"⟩ .empty)))] none)), (2, (.cas ⟨"main", "s221"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s222"⟩ .empty)))] none)))))))), (2, (.cas ⟨"main", "s223"⟩ ⟨"truth", 2⟩ 0 (.lit ⟨"main", "s224"⟩ .empty)))] none))⟩
++def orderNatDef : Def := ⟨"orderNat", 1, (.ruled [⟨[(.con0 ⟨"order", 3⟩ 1)], (.lit ⟨"orderNat", "s0"⟩ (.nat 1))⟩, ⟨[(.con0 ⟨"order", 3⟩ 2)], (.lit ⟨"orderNat", "s1"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"orderNat", "s2"⟩ (.nat 0))⟩])⟩
++def eqtagDef : Def := ⟨"eqtag", 1, (.ruled [⟨[(.con0 ⟨"order", 3⟩ 1)], (.lit ⟨"eqtag", "s0"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"eqtag", "s1"⟩ (.nat 0))⟩])⟩
++def shelf : Program := ⟨[⟨"pell", 3⟩], [isnatDef, ladderDef, mulDef, pairDef, finishDef, loopDef, mainDef, orderNatDef, eqtagDef], 6⟩
++end Shelf10
++
++end LoomE3
+diff --git a/reference/lean/E3-shelf/Shelf/Pell/ShelfAudit.lean b/reference/lean/E3-shelf/Shelf/Pell/ShelfAudit.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..25c33974a8e6d1af4c0ee8579f3534dd3e043c80
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Pell/ShelfAudit.lean
+@@ -0,0 +1,30 @@
++import LoomE3.Decode
++import Shelf.Pell.Shelf10
++
++namespace LoomE3
++open LoomE3
++open LoomE3.Decode
++set_option maxRecDepth 10000
++set_option maxHeartbeats 4000000
++
++namespace Shelf10
++def loadShelf (text : String) : R Program := do
++  let top ← (← read text).members "shelf"
++  let program ← (← get "shelf" top "program").members "program"
++  let entryName ← (← get "program" program "entry").string "entry"
++  let defs ← (← (← get "program" program "definitions").members "definitions").mapM fun (n,d) => defDoc n d
++  let some idx := defs.findIdx? (·.name == entryName) | bad "entry"
++  let pool ← (← (← get "shelf" top "pool").members "pool").mapM fun (r,e) => do return (r,← entry e)
++  let (_,values) ← (pool.forM fun (r, _) => discard (build pool [] r)).run []
++  let decl ← declarations (← get "shelf" top "declarations")
++  let ctx : Ctx := ⟨[option,order,truth]++decl,pool,values,defs,true⟩
++  let (resolved, st) ← (defs.mapM (definition ctx)).run {}
++  if !st.grounds.isEmpty then bad s!"grounds: {st.grounds}"
++  pure ⟨decl, resolved, idx⟩
++
++
++/-- Compare every constructor field as exact UTF-8 representation bytes. -/
++def agrees (p : Program) : Bool := (reprStr shelf).toUTF8 == (reprStr p).toUTF8
++end Shelf10
++
++end LoomE3
+diff --git a/reference/lean/E3-shelf/Shelf/Pell/Values.lean b/reference/lean/E3-shelf/Shelf/Pell/Values.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5d1af3e2a595f7f35e7aed538c85f3365026334
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Pell/Values.lean
+@@ -0,0 +1,206 @@
++import Shelf.Prime.Arithmetic
++import Shelf.Pell.Shelf10
++/-
++What the definitions of program 10 return: the helpers on naturals as closed equations, and one turn of the loop.
++-/
++namespace LoomE3.ShelfPell
++open Shelf10
++set_option maxRecDepth 10000
++
++/-! ## Additions to the tool -/
++
++theorem ev_cas {call env s c j e} : ev call env (.cas s c j e) = (ev call env e).bind fun v => some (.case c j v) := by rw [ev]
++
++section
++variable {x y : Value} {a b c : Option Value}
++/-- Branches that are equal once the sites are gone need no case distinction. -/
++theorem cmp_le : cmp x y a a c = test 1 1 0 x y c a := by
++  cases x <;> cases y <;> simp only [cmp, test, tag_le]; grind
++theorem cmp_eq : cmp x y a b a = test 0 1 0 x y a b := by
++  cases x <;> cases y <;> simp only [cmp, test, tag_eq]; grind
++theorem cmp_lt : cmp x y a b b = test 1 0 0 x y b a := by
++  cases x <;> cases y <;> simp only [cmp, test, tag_lt, ite_self]
++end
++
++/-- `read`, with cases in it and equal branches joined. -/
++macro "read10" : tactic => `(tactic| (simp (maxSteps := 1000000) (disch := decide) only [ev_cas, ev_loc, ev_lit, ev_let, ev_call, ev_tup, ev_prim, ev_len,
++  ev_get, ev_onLoc, ev_onCall, ev_cmp, ev_test, evs, evArms, Option.bind_some, List.getElem?_cons_zero, List.getElem?_cons_succ,
++  cmp_le, cmp_eq, cmp_lt]))
++
++def no : Value := .case ⟨"truth", 2⟩ 0 .empty
++
++/-! ## The helpers -/
++
++/-- 1 for a natural, 0 for anything else. -/
++theorem isnat_value (w : Value) : shelf.value 0 [w] = some (.nat (match w with | .nat _ => 1 | _ => 0)) := by
++  rw [value_plain (d := isnatDef) rfl rfl]
++  read10
++  rw [value_ruled (d := orderNatDef) rfl rfl]
++  cases w <;> try rfl
++  rename_i x
++  cases x <;> rfl
++
++/-- 1 for "equal", when x is compared with the number n; 0 for any other answer, also if x is no natural. -/
++theorem eqtag_value (x : Value) (n : Nat) : shelf.value 8 [(primEvent .compare x (.nat n)).2] =
++    some (.nat (match x with | .nat m => if m = n then 1 else 0 | _ => 0)) := by
++  rw [value_ruled (d := eqtagDef) rfl rfl]
++  cases x <;> try rfl
++  rename_i m
++  simp only [primEvent, orderOf, order]
++  rcases Nat.lt_trichotomy m n with h | h | h
++  · rw [ite_eq_left h, ite_eq_right (Nat.ne_of_lt h)]; rfl
++  · rw [ite_eq_right (by omega), ite_eq_left h, ite_eq_left h]; rfl
++  · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]; rfl
++
++theorem ladder_value (n s w : Nat) (hs : 0 < s) :
++    shelf.value 1 [.nat n, .nat s, .nat w] = some (.tuple [.nat (w * (n / s)), .nat (n % s)]) := by
++  rw [value_plain (d := ladderDef) rfl rfl]
++  read10
++  simp only [test_nat, tag_le, add_nat]
++  split
++  · rw [ladder_value n (s + s) (w + w) (by omega)]
++    simp only [Option.bind_some, get_first, get_second, test_nat, tag_le, add_nat, sub_nat]
++    have e : (w + w) * (n / (s + s)) = w * (2 * (n / (s + s))) := by rw [← Nat.two_mul]; ac_rfl
++    rcases ShelfPrime.halve n s hs with ⟨h, hr, hq⟩ | ⟨h, hr, hq⟩
++    · rw [ite_eq_right (by omega), hr, hq, e]
++    · rw [ite_eq_left h, hr, hq, e, Nat.mul_add, Nat.mul_one]
++  · rw [Nat.div_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]; rfl
++termination_by n + 1 - s
++
++theorem mul_value (a b : Nat) : shelf.value 2 [.nat a, .nat b] = some (.nat (a * b)) := by
++  rw [value_plain (d := mulDef) rfl rfl]
++  read10
++  simp only [test_nat, tag_eq, tag_lt, ladder_value _ 1 _ Nat.one_pos, Option.bind_some, get_first, Nat.div_one]
++  grind
++
++theorem pair_value (x y p q mode : Nat) : shelf.value 3 [.nat x, .nat y, .nat p, .nat q, .nat mode] =
++    some (if x = p ∧ y = q then .case ⟨"pell", 3⟩ (if mode = 0 then 0 else 1) .empty else no) := by
++  rw [value_plain (d := pairDef) rfl rfl]
++  read10
++  simp only [test_nat, tag_eq]
++  grind [no]
++
++/-! ## One turn of the loop -/
++
++/-- What the turn asks of its row ⟨M, Z, A⟩, whether it is the last or not. -/
++def RowOk (d a0 mp dp ap M Z A : Nat) : Prop :=
++  M ≤ a0 ∧ 0 < Z ∧ 0 < A ∧ M + mp = ap * dp ∧ d = M * M + dp * Z ∧ A * Z ≤ a0 + M ∧ a0 + M < (A + 1) * Z
++
++section
++variable (d a0 : Nat) (per : Value) (n i mp dp ap p2 p1 q2 q1 odd : Nat) (mode x y : Value)
++
++open Classical in
++/-- The turn on a row of three naturals. -/
++theorem loop_row {M Z A : Nat} (h : (getEvent per (.nat i)).2 = .tuple [.nat M, .nat Z, .nat A]) :
++    shelf.value 5 [.nat d, .nat a0, per, .nat n, .nat i, .nat mp, .nat dp, .nat ap, .nat p2, .nat p1, .nat q2, .nat q1, .nat odd,
++      mode, x, y] =
++    if RowOk d a0 mp dp ap M Z A then
++      if i + 1 = n then
++        if M = a0 ∧ Z = 1 ∧ A = a0 + a0 then
++          shelf.value 4 [x, y, .nat (ap * p1 + p2), .nat (ap * q1 + q2), .nat (1 - odd), mode]
++        else some no
++      else if 1 < Z then
++        shelf.value 5 [.nat d, .nat a0, per, .nat n, .nat (i + 1), .nat M, .nat Z, .nat A, .nat p1, .nat (ap * p1 + p2), .nat q1,
++          .nat (ap * q1 + q2), .nat (1 - odd), mode, x, y]
++      else some no
++    else some no := by
++  rw [value_plain (d := loopDef) rfl rfl]
++  read10
++  simp only [h, lengthEvent, eqtag_value, isnat_value, get_nat, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
++    Option.bind_some, mul_value, add_nat, sub_nat, test_nat, tag_eq, tag_lt, tag_le]
++  grind [no, RowOk]
++
++/-- The turn on anything else. -/
++theorem loop_bad (h : ∀ M Z A, (getEvent per (.nat i)).2 ≠ .tuple [.nat M, .nat Z, .nat A]) :
++    shelf.value 5 [.nat d, .nat a0, per, .nat n, .nat i, .nat mp, .nat dp, .nat ap, .nat p2, .nat p1, .nat q2, .nat q1, .nat odd,
++      mode, x, y] = some no := by
++  rw [value_plain (d := loopDef) rfl rfl]
++  read10
++  simp only [eqtag_value, isnat_value, Option.bind_some, test_nat, tag_eq]
++  generalize (getEvent per (.nat i)).2 = w at h
++  iterate 4 refine ite_eq_right_iff.2 fun _ => ?_
++  rename_i h3 hM hZ hA
++  cases w with
++  | tuple vs =>
++    obtain ⟨M, Z, A, rfl⟩ : ∃ M Z A, vs = [M, Z, A] := by
++      rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, vs⟩⟩⟩⟩ <;> simp [lengthEvent] at h3 ⊢
++    cases M <;> cases Z <;> cases A <;> simp [getEvent] at hM hZ hA h
++  | _ => simp [lengthEvent, Value.none] at h3
++
++/-- When a turn goes on, and with what: S is any property of answers that neither "false" nor `none` has. -/
++theorem loop_iff {S : Value → Prop} (h0 : ¬ S no) :
++    Is S (shelf.value 5 [.nat d, .nat a0, per, .nat n, .nat i, .nat mp, .nat dp, .nat ap, .nat p2, .nat p1, .nat q2, .nat q1, .nat odd,
++      mode, x, y]) ↔
++    ∃ M Z A, (getEvent per (.nat i)).2 = .tuple [.nat M, .nat Z, .nat A] ∧ RowOk d a0 mp dp ap M Z A ∧
++      (i + 1 ≠ n ∧ 1 < Z ∧ Is S (shelf.value 5 [.nat d, .nat a0, per, .nat n, .nat (i + 1), .nat M, .nat Z, .nat A, .nat p1,
++          .nat (ap * p1 + p2), .nat q1, .nat (ap * q1 + q2), .nat (1 - odd), mode, x, y]) ∨
++        i + 1 = n ∧ M = a0 ∧ Z = 1 ∧ A = a0 + a0 ∧
++          Is S (shelf.value 4 [x, y, .nat (ap * p1 + p2), .nat (ap * q1 + q2), .nat (1 - odd), mode])) := by
++  have hn : ¬ Is S (some no) := mt is_some.1 h0
++  constructor
++  · intro h
++    by_cases hw : ∃ M Z A, (getEvent per (.nat i)).2 = .tuple [.nat M, .nat Z, .nat A]
++    · obtain ⟨M, Z, A, hw⟩ := hw
++      rw [loop_row _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hw] at h
++      exact ⟨M, Z, A, hw, by grind⟩
++    · rw [loop_bad (h := fun M Z A e => hw ⟨M, Z, A, e⟩)] at h; exact absurd h hn
++  · rintro ⟨M, Z, A, hw, h⟩
++    rw [loop_row _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hw]
++    grind
++end
++
++/-! ## The end of the loop, and the entry -/
++
++theorem finish_value (x y p q odd mode : Nat) : shelf.value 4 [.nat x, .nat y, .nat p, .nat q, .nat odd, .nat mode] =
++    if mode = 0 then
++      if odd = 0 then shelf.value 3 [.nat x, .nat y, .nat p, .nat q, .nat 0]
++      else shelf.value 3 [.nat x, .nat y, .nat (p * p + p * p + 1), .nat (p * q + p * q), .nat 0]
++    else if mode = 1 ∧ odd = 1 then shelf.value 3 [.nat x, .nat y, .nat p, .nat q, .nat 1]
++    else some (if mode = 2 ∧ odd = 0 ∧ x = 0 ∧ y = 0 then .case ⟨"pell", 3⟩ 2 .empty else no) := by
++  rw [value_plain (d := finishDef) rfl rfl]
++  read10
++  simp only [mul_value, Option.bind_some, add_nat, test_nat, tag_eq]
++  grind [no]
++
++/-- The entry on five naturals and a list of any values. -/
++theorem main_value (d x y mode a0 : Nat) (rs : List Value) :
++    shelf.value 6 [.tuple [.nat d, .nat x, .nat y, .nat mode, .nat a0, .tuple rs]] =
++    if mode ≤ 2 ∧ 0 < a0 ∧ a0 * a0 < d ∧ d < (a0 + 1) * (a0 + 1) ∧ 0 < rs.length then
++      shelf.value 5 [.nat d, .nat a0, .tuple rs, .nat rs.length, .nat 0, .nat 0, .nat 1, .nat a0, .nat 0, .nat 1, .nat 1, .nat 0,
++        .nat 0, .nat mode, .nat x, .nat y]
++    else some no := by
++  rw [value_plain (d := mainDef) rfl rfl]
++  read10
++  simp only [lengthEvent, eqtag_value, isnat_value, get_nat, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
++    Option.bind_some, mul_value, add_nat, test_nat, tag_eq, tag_lt, tag_le]
++  grind [no]
++
++/-- The entry on anything else. -/
++theorem main_bad (v : Value) (h : ∀ d x y mode a0 rs, v ≠ .tuple [.nat d, .nat x, .nat y, .nat mode, .nat a0, .tuple rs]) :
++    shelf.value 6 [v] = some no := by
++  rw [value_plain (d := mainDef) rfl rfl]
++  read10
++  simp only [eqtag_value, isnat_value, Option.bind_some, test_nat, tag_eq]
++  iterate 6 refine ite_eq_right_iff.2 fun _ => ?_
++  rename_i h6 hd hx hy hm ha
++  cases v with
++  | tuple vs =>
++    obtain ⟨d, x, y, m, a, w, rfl⟩ : ∃ d x y m a w, vs = [d, x, y, m, a, w] := by
++      rcases vs with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, vs⟩⟩⟩⟩⟩⟩⟩ <;> simp [lengthEvent] at h6 ⊢
++    cases d <;> first | (simp [getEvent] at hd; done) | skip
++    cases x <;> first | (simp [getEvent] at hx; done) | skip
++    cases y <;> first | (simp [getEvent] at hy; done) | skip
++    cases m <;> first | (simp [getEvent] at hm; done) | skip
++    cases a <;> first | (simp [getEvent] at ha; done) | skip
++    cases w with
++    | tuple rs => exact absurd rfl (h _ _ _ _ _ rs)
++    | _ => simp [getEvent, lengthEvent, Value.none, mul_value, add_nat, test_nat]
++  | _ => simp [lengthEvent, Value.none] at h6
++
++end LoomE3.ShelfPell
++#print axioms LoomE3.ShelfPell.loop_iff
++#print axioms LoomE3.ShelfPell.main_value
++#print axioms LoomE3.ShelfPell.main_bad
++#print axioms LoomE3.ShelfPell.mul_value
++#print axioms LoomE3.ShelfPell.finish_value
++#print axioms LoomE3.ShelfPell.pair_value

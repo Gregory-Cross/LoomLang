@@ -1,0 +1,26 @@
+diff --git a/README.md b/README.md
+index d917a80..a5190b1 100644
+--- a/README.md
++++ b/README.md
+@@ -41,7 +41,7 @@ Eight short pages, in this order:
+ 
+ Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
+ 
+-The folders [playground](playground/README.md), [examples](examples/README.md) and [contrib](contrib/evaluator-rust/REPORT.md) are the exceptions: they are outside contributions, and the paragraph above does not speak for them. [contrib/record-diff](contrib/record-diff/README.md), a small tool that finds the first difference between two records, is not one of them.
++The folders [playground](playground/README.md), [examples](examples/README.md) and [contrib](contrib/evaluator-rust/REPORT.md) are the exceptions: they are outside contributions, and the paragraph above does not speak for them. Two folders of contrib are not among them: [contrib/record-diff](contrib/record-diff/README.md), a small tool that finds the first difference between two records, and [contrib/second-set](contrib/second-set/README.md), more tests for evaluators.
+ 
+ ## What works today
+ 
+diff --git a/compiler/check_pins.py b/compiler/check_pins.py
+index 6c8ac26..09600ec 100644
+--- a/compiler/check_pins.py
++++ b/compiler/check_pins.py
+@@ -277,6 +277,8 @@ def check(root, limit, selected):
+ 
+     shelf = root / "examples/run.py"
+     pin(shelf, "CAT_SHA", literals(shelf)["CAT_SHA"], root / "examples/catalogue.json")
++    second = root / "contrib/second-set/run.py"
++    pin(second, "ANSWERS", literals(second)["ANSWERS"], root / "contrib/second-set/answers.jsonl")
+ 
+     data_py = c / "conformance_data.py"
+     catalog = c / "fixtures/conformance/claims.json"

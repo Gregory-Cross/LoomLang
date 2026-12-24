@@ -1,0 +1,15 @@
+diff --git a/contrib/evaluator-rust/compare/evaluators.py b/contrib/evaluator-rust/compare/evaluators.py
+index ca33156..3509ddb 100644
+--- a/contrib/evaluator-rust/compare/evaluators.py
++++ b/contrib/evaluator-rust/compare/evaluators.py
+@@ -82,7 +82,9 @@ def reference(document, linked=False):
+         if text.startswith("program: start document: "):
+             # It writes the empty pointer of the root as <document>.
+             return refused("reader", text.replace("(<document>)", "()"), r"at byte (\d+) \((.*)\)\n"), []
+-        return refused("walk" if "walk" in text else "document", text), []
++        # Two bounds: on the walk of the input and the literals, and on the faults in the reserved roots.
++        bound = "the walk of the admitted roots" in text or "the reserved roots have more than" in text
++        return refused("walk" if bound else "document", text), []
+     if run.returncode != 0:
+         why = f"exit {run.returncode}: {text[-300:]!r}"
+         return {"end": "no answer", "why": why}, []

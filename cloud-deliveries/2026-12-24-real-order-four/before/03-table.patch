@@ -1,0 +1,523 @@
+diff --git a/README.md b/README.md
+index fbd7f978091098cbda4da81213fa4baa09b60d63..3d2d3e0bee2f32e039746e4dca70fda8459009c7 100644
+--- a/README.md
++++ b/README.md
+@@ -34,7 +34,7 @@ Eight short pages, in this order:
+ 4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
+ 5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
+ 6. [Edition 3 on one page](docs/start/SHEET.md): all expressions and prices, to look things up in.
+-7. [A shelf of small programs](examples/README.md): 13 of them, from an addition to a certificate that a number is prime, each with its answers and prices.
++7. [A shelf of small programs](examples/README.md): 14 of them, from an addition to a certificate that a number is prime, each with its answers and prices.
+ 8. [A page for a language model](docs/start/MODEL.md): give it to a model, and let it write the program.
+ 
+ ## Who made it
+diff --git a/examples/14-changing-table/README.md b/examples/14-changing-table/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e6751a028369dbab00b0d6a747d990ccd84b7d6
+--- /dev/null
++++ b/examples/14-changing-table/README.md
+@@ -0,0 +1,36 @@
++# A table that changes
++
++The program keeps a table of numbers, all 0 at first. It changes places of the table, then reads places, and adds up what it read. A position counts from 0.
++
++An input is `[n, changes, reads]`: a table of n places, the changes in order, the reads. A change is `[position, number]`, a read is a position. In [input-1.json](input-1.json) the table has 4 places. Place 1 becomes 7, place 3 becomes 5, place 1 becomes 9. Then places 1, 3 and 0 are read: 9 + 5 + 0 = 14.
++
++A Loom tuple can't be changed, only written anew, and a chain of pairs takes k steps to its k-th place. So the table is a tree. Each fork is a tuple of four smaller trees, each leaf `leaf.0(…)` holds one number. The way to a place is its position in base 4, highest digit first: from 0 to 63, place 27 is 123 in base 4, so branch 1, then 2, then 3. `run.py` writes each position as such a way, `way.2(way.3(way.4(way.0(⟨⟩))))`, where `way.1` stands for branch 0 and `way.0` ends it. A position that isn't below n it refuses, and nothing is run.
++
++`read` and `change` are definitions by rules, one for the end and one for each branch. Trying rules costs nothing, so no position is ever compared. `change` writes one new fork for each digit and takes over the other three branches; the old tree stays as it was. A way that is too short or too long fits no rule, and the run ends in a failure.
++
++Why a read gives the last number written: ways of equal length are the same only for the same place. If two ways have the same next digit, both go into the same branch, which is a smaller tree. If not, the read goes into a branch that the change took over unchanged. At the end of the way stands the new number. (An argument by induction on the length of the way. It isn't checked by machine.)
++
++**Why four branches.** An earlier version of this program compared positions, as in a search tree with two branches. For n places, n changes and n reads, in work:
++
++| n | compares positions, 2 branches | follows a way, 2 branches | 4 branches | 8 branches |
++|---|---|---|---|---|
++| 4 | 2,454 | 650 | 560 | 716 |
++| 16 | 15,574 | 3,358 | 2,969 | 4,149 |
++| 64 | 90,117 | 17,374 | 15,559 | 17,563 |
++| 256 | 504,456 | 86,451 | 77,498 | 94,869 |
++| 1024 | 2,628,495 | 415,253 | 371,413 | 478,140 |
++
++Most of the gain comes from the ways, not from the four branches. It isn't all free: `run.py` finds the digits outside of Loom, where nobody counts them, and the input is longer.
++
++Try a table of 4 places with the one change `[2, 8]` and the reads `[2, 2]`: the answer is 16.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json) | `Result: 14` | 478 work and 43 construction |
++| [input-2.json](input-2.json) | `Result: 510` | 3174 work and 339 construction |
++
++```sh
++python3 examples/run.py 14-changing-table
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/14-changing-table/answers.json b/examples/14-changing-table/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c119f8a92565c3e364d971ebd07bbbbf90c230fe
+--- /dev/null
++++ b/examples/14-changing-table/answers.json
+@@ -0,0 +1,24 @@
++[
++ {
++  "input": "input-1.json",
++  "ending": {
++   "result": 14
++  },
++  "paid": [
++   478,
++   43
++  ],
++  "sha256": "c03877c2aeeb3535aea4f990592e2b8d25d49d4a113694f88f66e2f8e242e773"
++ },
++ {
++  "input": "input-2.json",
++  "ending": {
++   "result": 510
++  },
++  "paid": [
++   3174,
++   339
++  ],
++  "sha256": "d58903f0117b827a031f09aa450c21eddd00c240810e1081336f9331f1efe518"
++ }
++]
+diff --git a/examples/14-changing-table/input-1.json b/examples/14-changing-table/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..99282650c0874306e12cb4dcc950c7b061ab41e5
+--- /dev/null
++++ b/examples/14-changing-table/input-1.json
+@@ -0,0 +1,28 @@
++{
++ "data": [
++  4,
++  [
++   [
++    1,
++    7
++   ],
++   [
++    3,
++    5
++   ],
++   [
++    1,
++    9
++   ]
++  ],
++  [
++   1,
++   3,
++   0
++  ]
++ ],
++ "grant": {
++  "W": 20000,
++  "C": 2000
++ }
++}
+diff --git a/examples/14-changing-table/input-2.json b/examples/14-changing-table/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee447bfdd57642402aa1c6ee7b47014ac6a158e9
+--- /dev/null
++++ b/examples/14-changing-table/input-2.json
+@@ -0,0 +1,93 @@
++{
++ "data": [
++  16,
++  [
++   [
++    3,
++    78
++   ],
++   [
++    7,
++    34
++   ],
++   [
++    8,
++    37
++   ],
++   [
++    2,
++    84
++   ],
++   [
++    14,
++    38
++   ],
++   [
++    14,
++    87
++   ],
++   [
++    12,
++    50
++   ],
++   [
++    3,
++    33
++   ],
++   [
++    7,
++    40
++   ],
++   [
++    11,
++    33
++   ],
++   [
++    11,
++    80
++   ],
++   [
++    4,
++    20
++   ],
++   [
++    8,
++    21
++   ],
++   [
++    0,
++    83
++   ],
++   [
++    2,
++    15
++   ],
++   [
++    10,
++    3
++   ]
++  ],
++  [
++   2,
++   8,
++   6,
++   12,
++   12,
++   14,
++   3,
++   3,
++   11,
++   5,
++   3,
++   15,
++   6,
++   8,
++   14,
++   6
++  ]
++ ],
++ "grant": {
++  "W": 100000,
++  "C": 10000
++ }
++}
+diff --git a/examples/14-changing-table/program.json b/examples/14-changing-table/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0247042d54049cf281567723239b462ed212cf8
+--- /dev/null
++++ b/examples/14-changing-table/program.json
+@@ -0,0 +1,209 @@
++{
++ "declarations": [["leaf", 1], ["way", 5], ["list", 2]],
++ "builtin_pool": [],
++ "pool": {
++  "empty": ["tuple", []],
++  "zero": 0,
++  "one": 1,
++  "two": 2,
++  "three": 3,
++  "blank": ["case", "leaf", 1, 0, "zero"]
++ },
++ "program": {"entry": "main", "definitions": {
++  "main": {
++   "parameters": ["input"],
++   "root": "go",
++   "sites": {
++    "go": ["call", "reads", ["changed", "places", "start"]],
++    "changed": ["call", "writes", ["new", "changes"]],
++    "new": ["call", "zeros", ["levels", "blank"]],
++    "levels": ["get", "levels_of", "levels_at"],
++    "levels_of": ["local", "main.input"],
++    "levels_at": ["literal", "zero"],
++    "blank": ["literal", "blank"],
++    "changes": ["get", "changes_of", "changes_at"],
++    "changes_of": ["local", "main.input"],
++    "changes_at": ["literal", "one"],
++    "places": ["get", "places_of", "places_at"],
++    "places_of": ["local", "main.input"],
++    "places_at": ["literal", "two"],
++    "start": ["literal", "zero"]
++   }
++  },
++  "zeros": {
++   "parameters": ["levels", "tree"],
++   "root": "look",
++   "sites": {
++    "look": ["case_of", "test", "order", [[1, "done"]], "again"],
++    "test": ["prim", "compare", ["levels1", "none_left"]],
++    "levels1": ["local", "zeros.levels"],
++    "none_left": ["literal", "zero"],
++    "done": ["local", "zeros.tree"],
++    "again": ["call", "zeros", ["fewer", "fork"]],
++    "fewer": ["prim", "sub", ["levels2", "by_one"]],
++    "levels2": ["local", "zeros.levels"],
++    "by_one": ["literal", "one"],
++    "fork": ["tuple", ["tree0", "tree1", "tree2", "tree3"]],
++    "tree0": ["local", "zeros.tree"],
++    "tree1": ["local", "zeros.tree"],
++    "tree2": ["local", "zeros.tree"],
++    "tree3": ["local", "zeros.tree"]
++   }
++  },
++  "writes": {
++   "parameters": ["tree", "changes"],
++   "rules": [
++    {"patterns": [["var", "tree"], ["con", "list", 0, []]], "body": "done"},
++    {"patterns": [["var", "tree"], ["con", "list", 1, [["var", "cell"]]]], "body": "again"}
++   ],
++   "sites": {
++    "done": ["local", "writes.r0.tree"],
++    "again": ["call", "writes", ["next", "rest"]],
++    "next": ["call", "change", ["tree1", "way", "number"]],
++    "tree1": ["local", "writes.r1.tree"],
++    "way": ["get", "way_of", "way_at"],
++    "way_of": ["local", "writes.r1.cell"],
++    "way_at": ["literal", "zero"],
++    "number": ["get", "number_of", "number_at"],
++    "number_of": ["local", "writes.r1.cell"],
++    "number_at": ["literal", "one"],
++    "rest": ["get", "rest_of", "rest_at"],
++    "rest_of": ["local", "writes.r1.cell"],
++    "rest_at": ["literal", "two"]
++   }
++  },
++  "reads": {
++   "parameters": ["tree", "places", "sum"],
++   "rules": [
++    {"patterns": [["var", "tree"], ["con", "list", 0, []], ["var", "sum"]], "body": "done"},
++    {"patterns": [["var", "tree"], ["con", "list", 1, [["var", "cell"]]], ["var", "sum"]], "body": "again"}
++   ],
++   "sites": {
++    "done": ["local", "reads.r0.sum"],
++    "again": ["call", "reads", ["tree1", "rest", "more"]],
++    "tree1": ["local", "reads.r1.tree"],
++    "rest": ["get", "rest_of", "rest_at"],
++    "rest_of": ["local", "reads.r1.cell"],
++    "rest_at": ["literal", "one"],
++    "more": ["prim", "add", ["sum1", "found"]],
++    "sum1": ["local", "reads.r1.sum"],
++    "found": ["call", "read", ["tree2", "way"]],
++    "tree2": ["local", "reads.r1.tree"],
++    "way": ["get", "way_of", "way_at"],
++    "way_of": ["local", "reads.r1.cell"],
++    "way_at": ["literal", "zero"]
++   }
++  },
++  "read": {
++   "parameters": ["tree", "way"],
++   "rules": [
++    {"patterns": [["con", "leaf", 0, [["var", "number"]]], ["con", "way", 0, []]], "body": "found"},
++    {"patterns": [["var", "tree"], ["con", "way", 1, [["var", "rest"]]]], "body": "go0"},
++    {"patterns": [["var", "tree"], ["con", "way", 2, [["var", "rest"]]]], "body": "go1"},
++    {"patterns": [["var", "tree"], ["con", "way", 3, [["var", "rest"]]]], "body": "go2"},
++    {"patterns": [["var", "tree"], ["con", "way", 4, [["var", "rest"]]]], "body": "go3"}
++   ],
++   "sites": {
++    "found": ["local", "read.r0.number"],
++    "go0": ["call", "read", ["branch0", "rest0"]],
++    "branch0": ["get", "branch0_of", "branch0_at"],
++    "branch0_of": ["local", "read.r1.tree"],
++    "branch0_at": ["literal", "zero"],
++    "rest0": ["local", "read.r1.rest"],
++    "go1": ["call", "read", ["branch1", "rest1"]],
++    "branch1": ["get", "branch1_of", "branch1_at"],
++    "branch1_of": ["local", "read.r2.tree"],
++    "branch1_at": ["literal", "one"],
++    "rest1": ["local", "read.r2.rest"],
++    "go2": ["call", "read", ["branch2", "rest2"]],
++    "branch2": ["get", "branch2_of", "branch2_at"],
++    "branch2_of": ["local", "read.r3.tree"],
++    "branch2_at": ["literal", "two"],
++    "rest2": ["local", "read.r3.rest"],
++    "go3": ["call", "read", ["branch3", "rest3"]],
++    "branch3": ["get", "branch3_of", "branch3_at"],
++    "branch3_of": ["local", "read.r4.tree"],
++    "branch3_at": ["literal", "three"],
++    "rest3": ["local", "read.r4.rest"]
++   }
++  },
++  "change": {
++   "parameters": ["tree", "way", "number"],
++   "rules": [
++    {"patterns": [["con", "leaf", 0, [["var", "old"]]], ["con", "way", 0, []], ["var", "number"]], "body": "leaf"},
++    {"patterns": [["var", "tree"], ["con", "way", 1, [["var", "rest"]]], ["var", "number"]], "body": "fork0"},
++    {"patterns": [["var", "tree"], ["con", "way", 2, [["var", "rest"]]], ["var", "number"]], "body": "fork1"},
++    {"patterns": [["var", "tree"], ["con", "way", 3, [["var", "rest"]]], ["var", "number"]], "body": "fork2"},
++    {"patterns": [["var", "tree"], ["con", "way", 4, [["var", "rest"]]], ["var", "number"]], "body": "fork3"}
++   ],
++   "sites": {
++    "leaf": ["case", "leaf", 0, "new_number"],
++    "new_number": ["local", "change.r0.number"],
++    "fork0": ["tuple", ["new0", "keep0_1", "keep0_2", "keep0_3"]],
++    "new0": ["call", "change", ["old0", "rest0", "number0"]],
++    "old0": ["get", "old0_of", "old0_at"],
++    "old0_of": ["local", "change.r1.tree"],
++    "old0_at": ["literal", "zero"],
++    "rest0": ["local", "change.r1.rest"],
++    "number0": ["local", "change.r1.number"],
++    "keep0_1": ["get", "keep0_1_of", "keep0_1_at"],
++    "keep0_1_of": ["local", "change.r1.tree"],
++    "keep0_1_at": ["literal", "one"],
++    "keep0_2": ["get", "keep0_2_of", "keep0_2_at"],
++    "keep0_2_of": ["local", "change.r1.tree"],
++    "keep0_2_at": ["literal", "two"],
++    "keep0_3": ["get", "keep0_3_of", "keep0_3_at"],
++    "keep0_3_of": ["local", "change.r1.tree"],
++    "keep0_3_at": ["literal", "three"],
++    "fork1": ["tuple", ["keep1_0", "new1", "keep1_2", "keep1_3"]],
++    "keep1_0": ["get", "keep1_0_of", "keep1_0_at"],
++    "keep1_0_of": ["local", "change.r2.tree"],
++    "keep1_0_at": ["literal", "zero"],
++    "new1": ["call", "change", ["old1", "rest1", "number1"]],
++    "old1": ["get", "old1_of", "old1_at"],
++    "old1_of": ["local", "change.r2.tree"],
++    "old1_at": ["literal", "one"],
++    "rest1": ["local", "change.r2.rest"],
++    "number1": ["local", "change.r2.number"],
++    "keep1_2": ["get", "keep1_2_of", "keep1_2_at"],
++    "keep1_2_of": ["local", "change.r2.tree"],
++    "keep1_2_at": ["literal", "two"],
++    "keep1_3": ["get", "keep1_3_of", "keep1_3_at"],
++    "keep1_3_of": ["local", "change.r2.tree"],
++    "keep1_3_at": ["literal", "three"],
++    "fork2": ["tuple", ["keep2_0", "keep2_1", "new2", "keep2_3"]],
++    "keep2_0": ["get", "keep2_0_of", "keep2_0_at"],
++    "keep2_0_of": ["local", "change.r3.tree"],
++    "keep2_0_at": ["literal", "zero"],
++    "keep2_1": ["get", "keep2_1_of", "keep2_1_at"],
++    "keep2_1_of": ["local", "change.r3.tree"],
++    "keep2_1_at": ["literal", "one"],
++    "new2": ["call", "change", ["old2", "rest2", "number2"]],
++    "old2": ["get", "old2_of", "old2_at"],
++    "old2_of": ["local", "change.r3.tree"],
++    "old2_at": ["literal", "two"],
++    "rest2": ["local", "change.r3.rest"],
++    "number2": ["local", "change.r3.number"],
++    "keep2_3": ["get", "keep2_3_of", "keep2_3_at"],
++    "keep2_3_of": ["local", "change.r3.tree"],
++    "keep2_3_at": ["literal", "three"],
++    "fork3": ["tuple", ["keep3_0", "keep3_1", "keep3_2", "new3"]],
++    "keep3_0": ["get", "keep3_0_of", "keep3_0_at"],
++    "keep3_0_of": ["local", "change.r4.tree"],
++    "keep3_0_at": ["literal", "zero"],
++    "keep3_1": ["get", "keep3_1_of", "keep3_1_at"],
++    "keep3_1_of": ["local", "change.r4.tree"],
++    "keep3_1_at": ["literal", "one"],
++    "keep3_2": ["get", "keep3_2_of", "keep3_2_at"],
++    "keep3_2_of": ["local", "change.r4.tree"],
++    "keep3_2_at": ["literal", "two"],
++    "new3": ["call", "change", ["old3", "rest3", "number3"]],
++    "old3": ["get", "old3_of", "old3_at"],
++    "old3_of": ["local", "change.r4.tree"],
++    "old3_at": ["literal", "three"],
++    "rest3": ["local", "change.r4.rest"],
++    "number3": ["local", "change.r4.number"]
++   }
++  }
++ }}
++}
+diff --git a/examples/README.md b/examples/README.md
+index c3d151e85fe9e482c5efbbdf166b3463d02e888f..eae0d0f13363372fb5cad718429a762bfe230020 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
+ python3 examples/run.py all
+ ```
+ 
+-It runs 13 programs with two inputs each and prints 26 lines like these:
++It runs 14 programs with two inputs each and prints 28 lines like these:
+ 
+ ```text
+ 01-add-and-budget input-1.json | Result: 5 | 32 work and 3 construction | MATCH
+@@ -34,6 +34,7 @@ It runs 13 programs with two inputs each and prints 26 lines like these:
+ | [11-planar-triangle](11-planar-triangle/README.md) | a certificate that a graph can be drawn without crossings |
+ | [12-irreducible-polynomial](12-irreducible-polynomial/README.md) | two kinds of certificate that a polynomial has no factors |
+ | [13-code-distance](13-code-distance/README.md) | the least distance of a binary code, by going through all words |
++| [14-changing-table](14-changing-table/README.md) | a table with changes and reads at any place, kept as a tree with four branches at each fork |
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+@@ -57,7 +58,7 @@ python3 examples/run.py 01-add-and-budget --input my-input.json
+ 
+ There is no `MATCH` now, because nothing is compared. Don't change the files of the shelf themselves: `run.py` notices and refuses.
+ 
+-An input is a short form. `[5, 3]` is a tuple, and `{"case": "option", "number": 1, "payload": 7}` is `option.1(7)`. In the questions and certificates of programs 08 to 13 a number may have a minus sign where its page allows it; `run.py` turns it into a pair or a case, because Loom itself has no negative numbers. `run.py` makes a whole [start](../docs/start/WRITE.md#the-parts-of-a-start) of it and of `program.json`. To see the starts and the records, name a new folder:
++An input is a short form. `[5, 3]` is a tuple, and `{"case": "option", "number": 1, "payload": 7}` is `option.1(7)`. In the questions and certificates of programs 08 to 13 a number may have a minus sign where its page allows it; `run.py` turns it into a pair or a case, because Loom itself has no negative numbers. For program 14 it turns each position into the way to it in the tree. `run.py` makes a whole [start](../docs/start/WRITE.md#the-parts-of-a-start) of it and of `program.json`. To see the starts and the records, name a new folder:
+ 
+ ```sh
+ python3 examples/run.py 08-prime-proof-tree --records my-records
+@@ -69,6 +70,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
++An outside AI model wrote the programs, except 07 and 14. Other AI sessions read them, except 14. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+ 
+ Next: [a page for a language model](../docs/start/MODEL.md).
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index 18546cd6e2d77bfcc45229f7fe00196d33b42462..2fc79151826d804b88a257503b253793b2a4c1a3 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -76,5 +76,11 @@
+     "kind": "code",
+     "program_sha256": "239d4474990a1c6f1a7ae1bf42a051deead64f00053a3be404195f21d862c0b6",
+     "answers_sha256": "ec7517acf29fd9325f9be0c76e3d987c1b4ca9085397f09c4295608443766550"
++  },
++  {
++    "name": "14-changing-table",
++    "kind": "table",
++    "program_sha256": "5911fe0b0e3a46f98fc676aa6f4100934177e16e1727754a93bae98c27c9887e",
++    "answers_sha256": "aa6cdbed8dde58670b601453730414d00f522482dab17a642eae127fec37989c"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index d0083a94e7d40cd7b8c431f8b30f64ca8dae4186..4130778eb5fb870d62bac5d7275825366215a567 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = '40fe8abf0b80bcde60458f4d042e367717eb3685d198dd5f8883d4e380a5013d'
++CAT_SHA = '5120a34ed759a4d80b2ee9fbf2c93b2fe481eafdebe836e23c563625ba2367ae'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024
+@@ -130,6 +130,22 @@ def adapt(kind, data):
+     # is checked against the actual expanded result, not a formed reference.
+     if kind == 'value':
+         return nest(data), None
++    if kind == 'table':
++        # A position becomes its digits in base 4, highest first, as a chain of cases: way.0 ends it, way.1 to way.4 name a branch.
++        require(type(data) is list and len(data) == 3, 'expected [places, changes, reads]')
++        n, changes, reads = nat(data[0]), mat(data[1]), vec(data[2])
++        require(n >= 1 and all(len(c) == 2 and c[0] < n for c in changes) and all(q < n for q in reads), 'a position must be below the number of places')
++        levels = 0
++        while 4 ** levels < n: levels += 1
++        def way(i):
++            w = tag('way', 0)
++            for _ in range(levels): i, digit = divmod(i, 4); w = tag('way', digit + 1, w)
++            return w
++        def chain(rows):
++            rest = tag('list', 0)
++            for r in reversed(rows): rest = tag('list', 1, (*r, rest))
++            return rest
++        return (levels, chain([(way(i), v) for i, v in changes]), chain([(way(q),) for q in reads])), None
+     obj(data, 'question evidence')
+     q, e = data['question'], data['evidence']
+     if kind == 'prime':
