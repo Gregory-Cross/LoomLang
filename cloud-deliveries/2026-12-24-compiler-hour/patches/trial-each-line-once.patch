@@ -1,0 +1,12 @@
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index b6c97bcf..600e014c 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1300,6 +1300,7 @@ static bool prepare_stop(run *r,activation *f,event *e) {
+     bool here=!e->before && HOLDS(r,e->i);
+     if (here) e->cause=r->o->stop_cause;
+ #endif
++    if (!e->before && !here && e->cause==memory_guard) { e->lined=false; e->state=PAID; return true; } /* LAZY trial: no line of a stop that will not come */
+     a1_record(r,f,e,&r->fallback);
+     if (r->fault) return false;
+ #ifdef LOOM_A2

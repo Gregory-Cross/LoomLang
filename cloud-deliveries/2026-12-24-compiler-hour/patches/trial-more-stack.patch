@@ -1,0 +1,26 @@
+diff --git a/compiler/linux-compile.py b/compiler/linux-compile.py
+index 8d244015..6081f013 100644
+--- a/compiler/linux-compile.py
++++ b/compiler/linux-compile.py
+@@ -12,7 +12,7 @@ M2 = pathlib.Path(__file__).resolve().parent / "m2"
+ sys.path.insert(0, str(M2 / "machine"))
+ FLAGS = "-std=c11 -O0 -fno-inline -fno-lto -Wall -Wextra -Werror".split()
+ TRIED = {"gcc": (9, 13, 14), "clang": (14, 18, 20)}            # Ubuntu 24.04 on x86-64: cloud-deliveries/2026-12-24-many-compilers
+-STACK = 2 << 20                                              # a1_bundle.STACK_RESERVE: the bundle shares out this much
++STACK = 256 << 20                                              # a1_bundle.STACK_RESERVE: the bundle shares out this much
+ BLOCK, REFUSED = 1 << 20, (b"refused:", b"program:", b"document:", b"reader:")
+ 
+ def frames(report, called):
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index 70be89da..823e22d1 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -39,7 +39,7 @@ PROBE_BOUNDARY=4000
+ # An assumption, so provisional.
+ STACK_MARGIN=1<<20
+ # The stack that the linker reserves if nothing else is said. The check of the image takes the real number from its header.
+-STACK_RESERVE=2<<20
++STACK_RESERVE=256<<20
+ 
+ def generated(raw):
+     """Each generated function in the image, with its calls of generated functions in code order.

@@ -1,0 +1,90 @@
+diff --git a/compiler/m2/runtime/a1_analysis.h b/compiler/m2/runtime/a1_analysis.h
+index d7bc8192..898bb358 100644
+--- a/compiler/m2/runtime/a1_analysis.h
++++ b/compiler/m2/runtime/a1_analysis.h
+@@ -14,6 +14,7 @@ static void place(line *l,const node *p) { P("{"); loc(l,p); P("}"); }
+    and its member `stop` is written here again, byte for byte. */
+ static bool subject_line(run *r,const activation *f,const open_subject *q,const char *transition,const ticket *t,size_t k,const ticket *next,
+                          const line *stop,unsigned kind) {
++    return true; /* QUIET */
+     const m1_offer *o=r->o;
+     const node *s=r->im->nodes+q->site;
+     const m1_choice *c=r->im->choices+s->choice;
+diff --git a/compiler/m2/runtime/a1_case.h b/compiler/m2/runtime/a1_case.h
+index 4cfb3567..fdcf6e95 100644
+--- a/compiler/m2/runtime/a1_case.h
++++ b/compiler/m2/runtime/a1_case.h
+@@ -6,6 +6,7 @@
+ /* The record of a let, between the return of its first part and the move of the value into the binder. It is no event: it has no visit and no
+    price. The whole line is ready before it is sent, and it is published then. Nothing here changes an owner. */
+ bool a1_extension(run *r,const activation *f,const node *s,const ticket *t) {
++    return true; /* QUIET */
+     const m1_offer *o=r->o;
+     line out={0},*l=&out;
+     out.limit=A1_RECORD_BYTES; out.at_limit="record bytes";
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index 3183bb38..ef0175ee 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -3,6 +3,7 @@
+ #include <windows.h>
+ #include <io.h>
+ #include <stdlib.h>
++#include <stdio.h>
+ #include <string.h>
+ #ifdef LOOM_A2
+ /* The most bytes of one record, with its LF. PROVISIONAL. It rests only on the 8,000,000 bytes that the launcher takes from each
+@@ -293,6 +294,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+ }
+ #ifndef LOOM_A4 /* E4 shows the digits as ranges */
+ void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
++    return; /* QUIET */
+     event *e=data; line *l=&e->reads;
+ #ifdef LOOM_A2
+     l->limit=A1_RECORD_BYTES; /* the event's record holds this text whole, so a longer one ends the run at that record anyway */
+@@ -653,6 +655,7 @@ static const char *axis(run *r,outcome state) {
+ #define MARK(at) ((void)0)
+ #endif
+ void a1_record(run *r,activation *f,event *e,line *l) {
++    l->limit=A1_RECORD_BYTES; P("\n"); return; /* QUIET */
+     const m1_offer *o=r->o;
+     const node *p=r->im->nodes+e->i;
+     bool ok=e->state==PAID || e->state==AFTER;
+@@ -808,7 +811,9 @@ void a1_record(run *r,activation *f,event *e,line *l) {
+     P("},\"trail_prefix\":[],\"visit\":"); N(r->im->visits[e->i]); P("}\n");
+ }
+ /* Synchronous, unbuffered writes. Never retry or roll back a published debit. */
++static bool quiet_final; /* QUIET: only the last line goes out */
+ bool a1_transport(run *r,line *l) {
++    if (!quiet_final) return !l->failed && !r->transport_stop;
+     if (l->failed || r->transport_stop) return false;
+     HANDLE sink=(HANDLE)_get_osfhandle(_fileno(r->sink));
+     size_t off=0;
+@@ -869,6 +874,7 @@ static void root_report(line *l,run *r) {
+ }
+ #endif
+ bool a1_report(run *r,const char *cause) {
++    quiet_final=true;
+     line out={0},*l=&out;
+     const m1_offer *o=r->o;
+ #ifdef LOOM_A2
+@@ -1011,6 +1017,7 @@ static void walk_value(line *l,line *text,run *r,block *v) {
+ }
+ #endif
+ bool a1_project(run *r) {
++    quiet_final=true; fprintf(stderr,"price %zu %zu\n",r->spent.w,r->spent.c);
+     line out={0},*l=&out; const m1_offer *o=r->o;
+     block *b=r->stop==PAID?r->result->box:NULL;
+     if (!b && r->stop==PAID) { r->fault="missing projection owner"; return false; }
+diff --git a/compiler/m2/runtime/a1_rules.h b/compiler/m2/runtime/a1_rules.h
+index 529707e1..e16749ad 100644
+--- a/compiler/m2/runtime/a1_rules.h
++++ b/compiler/m2/runtime/a1_rules.h
+@@ -71,6 +71,7 @@ static void tried(line *l,run *r,const activation *f,const node *s,size_t k) {
+ /* The line of call i, whose arguments `caller` paid. `s` is the node of the rules and k the one that was found, in the activation f. Without
+    `s` the call was refused: the arguments are still the caller's, and there is no activation. */
+ static bool search_line(run *r,const activation *caller,const activation *f,size_t i,const node *s,size_t k,unsigned kind) {
++    return true; /* QUIET */
+     const m1_offer *o=r->o;
+     const node *p=r->im->nodes+i;
+     line out={0},*l=&out;
