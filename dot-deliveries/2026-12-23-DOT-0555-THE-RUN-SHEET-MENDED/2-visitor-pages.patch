@@ -1,0 +1,105 @@
+diff --git a/docs/start/RUN-SHEET.md b/docs/start/RUN-SHEET.md
+new file mode 100644
+--- /dev/null
++++ b/docs/start/RUN-SHEET.md
+@@ -0,0 +1,43 @@
++# Keep a run: the run sheet
++
++*Which program and which input do these lines belong to, and did the run finish?*
++
++The lines of a [record](RECORD.md) don't say. Two starts with different programs can even give the same lines. So a **run record** is a folder with the lines, `record.jsonl`, the start, `start.json`, and the **run sheet**, `run.json`. The sheet has the fingerprint (SHA-256) of the start, record and diagnostics, and of the program file observed before and after the run, and how the run ended. Beside them, `stderr.txt` has what the program said, if anything.
++
++## Make one
++
++When you have built the evaluator as in [Run it](RUN.md):
++
++```sh
++python3 docs/start/run_sheet.py run docs/start/first.json ../my-run ../loom-linux/evaluator
++```
++
++```text
++finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
++```
++
++Two more lines give the fingerprints of the `program` and of the `sheet`. Each run needs an unused folder in a parent you control; it is made when the run is ready to save. For the longer lines of the observer `linked-exact`, write that word at the end of the command. On Windows, write `py -3` for `python3`, and name your `evaluator.exe`.
++
++If you send somebody the folder, send the fingerprint of the sheet by another way. If they check the folder and see the same one, nothing was changed since.
++
++## Check one
++
++```sh
++python3 docs/start/run_sheet.py check ../my-run
++python3 docs/start/run_sheet.py check ../my-run ../loom-linux/evaluator
++```
++
++The first only compares what is in the folder. The second also runs the start again, with your own program, compares every output byte, the exit, whether it was stopped and how far the input file position moved, and says whether your program file has the fingerprint named in the sheet. A run that didn't finish isn't run again.
++
++| It says | Exit | Meaning |
++|---|---|---|
++| `finished` | 0 | The input file position reached the end and the program ended without a complaint. A public-projection has exactly one of `result`, `stop` or `failure` (no rule fits); older reader starts end in their check-reader line. |
++| `refused` | 2 | The program gave no lines, or only a report, and says why. Usually the start breaks a rule. Read the reason: running out of memory or disk can look like this too. |
++| `unfinished` | 3 | It broke off, was stopped by the polling limits (60 seconds or 64,000,000 bytes on either output), or left lines that can't be a whole run of this start. That says nothing about the result. |
++| `No:` | 1 | No sheet could be made or found, or something doesn't fit: an existing or exchanged destination, a changed file, or a second run with different bytes or input position. A failed save can leave a partial folder; do not reuse it. |
++
++**What a yes means.** The files are the ones the sheet names, and by the sheet the run ended as it says. After a second run: your program gives these very lines for this start.
++
++**What it doesn't mean.** That the result or any line is right. Without a second run, a line can also be missing just before the end, the lines can come from another start, or the run may never have taken place: anybody can write a sheet. It doesn't cover libraries, or other programs that the program starts. A program can jump to the end of the input file without reading it; this tool cannot tell. A lying program or a file exchanged and restored while it runs can fool a before-and-after fingerprint; use a trusted program and parent folder, not an adversarial sandbox.
++
++It works for the starts of every edition, and for any program that is called like the reference evaluator. Scripts and compiled Loom programs can't have a sheet yet.
+diff --git a/docs/start/CHECK-A-RECORD.md b/docs/start/CHECK-A-RECORD.md
+--- a/docs/start/CHECK-A-RECORD.md
++++ b/docs/start/CHECK-A-RECORD.md
+@@ -4,7 +4,7 @@
+ 
+ **Decide what you can claim.** Checking the shape of each line establishes only that shape. For exact agreement, predict each line from the start and what you have already verified. Get E3's own rule file (`descriptor.json`) and verify its digest independently, even if the producer supplies a matching copy. Keep separate evidence that output and cleanup succeeded. See E3-a, Domain and document, and E3-e, Observation and interruption.
+ 
+-**Check for a run first.** Follow E3-a's input rules for the reference evaluator or the compiled program. For an evaluator invoked by [the E3 runner](../../compiler/m2/editions/E3/tests/README.md#judge-your-own-evaluator), read exactly BYTES bytes and then the end of input (EOF). The runner omits the document file's final line feed (LF). A compiled image instead follows E3-a's LF and EOF framing.
++**Check for a run first.** If a [run sheet](RUN-SHEET.md) came with the lines, check it: it checks the named file fingerprints and reported ending, and can repeat the start; it does not prove provenance or correctness. Follow E3-a's input rules for the reference evaluator or the compiled program. For an evaluator invoked by [the E3 runner](../../compiler/m2/editions/E3/tests/README.md#judge-your-own-evaluator), read exactly BYTES bytes and then the end of input (EOF). The runner omits the document file's final line feed (LF). A compiled image instead follows E3-a's LF and EOF framing.
+ 
+ Validate the whole document, including unused definitions. Then count independent reasons for refusing entry under E3-d, Pre-entry decision and located records. One reason gives one report and exit 0. Several give an exact count in a diagnostic, no record lines and exit 2. With none, apply E3-d's final check (B14) even at zero work. If it rejects, expect no lines and exit 2. Empty output alone proves nothing.
+ 
+diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -58,7 +58,7 @@
+ 
+ - that each price is the right one, that no step is missing just before the end, or that 7 is the right answer; the script doesn't look;
+ - that the names of steps, sites and values are right, or anything in the lines that the table leaves out;
+-- which program ran: the record has the labels from the start, not the program, so keep the start with it;
++- which program ran: the record has the labels from the start, not the program, so keep the start with it, best with a [run sheet](RUN-SHEET.md) to record the observed file fingerprints;
+ - that the run took place at all: somebody could write a record by hand.
+ 
+ If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. That shows that nobody changed the record, but you still have to trust the evaluator. A program that checks a whole record against its start, without running it again, is not in this repository yet.
+diff --git a/docs/start/RUN.md b/docs/start/RUN.md
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -43,7 +43,7 @@
+ Paid in all: 36 work and 3 construction.
+ ```
+ 
+-The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep. If your file breaks a rule, nothing is run. After `Refused:` the old record stays; after `Refused before the run:` a report of one line takes its place.
++The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep, or make a [run sheet](RUN-SHEET.md), which records the program file fingerprint observed before and after the run. If your file breaks a rule, nothing is run. After `Refused:` the old record stays; after `Refused before the run:` a report of one line takes its place.
+ 
+ This isn't the authors' own build, which needs their exact Windows tools ([evaluator's README](../../reference/ocaml/README.md)). You can check that it writes the same records, byte for byte, on the 13 sets of test runs in this repository:
+ 
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -4,7 +4,7 @@
+ Not looked at: the browser, and the "Try" lines of the shelf. usage: python3 docs/start/check_pages.py"""
+ import json, pathlib, re, shutil, subprocess, sys, tempfile
+ REPO = pathlib.Path(__file__).resolve().parents[2]
+-PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
++PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "RECORD", "RUN-SHEET", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
+ PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
+ text = {p: (REPO / p).read_text(encoding="utf-8") for p in PAGES}
+ good, bad = 0, []
+@@ -38,7 +38,7 @@
+             if kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
+             elif kind == "json" and '"batch"' in block:
+                 (here / "my.json").write_text(block, encoding="utf-8"); said("⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
+-            elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
++            elif re.match(r"(Result|Stopped|No rule fits|Ended|finished):|line  step|\d\d-|\{", block):
+                 if page.endswith("WRITE.md"): out = start("docs/start/first.json", x=12)
+                 check(block.strip() in out, page, block, out)
+             elif re.match(r" +\d+  add", block):
