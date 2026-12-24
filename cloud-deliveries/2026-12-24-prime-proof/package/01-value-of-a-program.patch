@@ -8,10 +8,10 @@ index e37b835..29f6b15 100644
 +import Shelf.Reading
 diff --git a/reference/lean/E3-shelf/Shelf/Meaning.lean b/reference/lean/E3-shelf/Shelf/Meaning.lean
 new file mode 100644
-index 0000000..6b88534
+index 0000000..7fa48e8
 --- /dev/null
 +++ b/reference/lean/E3-shelf/Shelf/Meaning.lean
-@@ -0,0 +1,388 @@
+@@ -0,0 +1,389 @@
 +import LoomE3.Rules
 +/-
 +What a definition returns, without prices: from any run back to the runs of its parts.
@@ -25,7 +25,8 @@ index 0000000..6b88534
 +* `returns_of_value`: if the entry's value is v, then the program returns v at some price.
 +
 +So a proof about answers can be done on `P.value` alone, and holds for all runs, right inputs or wrong ones. What is lost is the price
-+(it exists, but no formula comes out) and the difference between a run that fails and one that never returns.
++(it exists, but no formula comes out) and every run that doesn't return: refused, interrupted, or stopped at a call that no rule matches.
++The equations alone don't fix `P.value` where a definition calls itself without end; a proof needs its own argument that the calls end.
 +-/
 +namespace LoomE3
 +
@@ -402,14 +403,15 @@ index 0000000..6b88534
 +end LoomE3
 diff --git a/reference/lean/E3-shelf/Shelf/Reading.lean b/reference/lean/E3-shelf/Shelf/Reading.lean
 new file mode 100644
-index 0000000..f7028b4
+index 0000000..5f6076e
 --- /dev/null
 +++ b/reference/lean/E3-shelf/Shelf/Reading.lean
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,171 @@
 +import Shelf.Meaning
 +/-
 +Reading a body. `read` turns `ev` of a body into comparisons of values and calls, without sites; the lemmas on `Is`
 +turn "the value is a yes" into a statement of ordinary logic. Both work on inputs of any kind, right or wrong.
++`read` covers the forms that program 08 uses. It has no rule for `cas` and none for a case analysis with an else.
 +-/
 +namespace LoomE3
 +

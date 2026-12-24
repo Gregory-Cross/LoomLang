@@ -7,7 +7,7 @@
 | 01 | `Shelf/Meaning.lean`, `Shelf/Reading.lean`: the tool, for any program | |
 | 02 | `Shelf/Double.lean`: program 06 | |
 | 03 | `Shelf/Prime/`: program 08 | |
-| 04 | the folder's check (four programs, fifteen faults) and README | |
+| 04 | the folder's check (four programs, seventeen faults) and README | |
 | 05 | list of theorems and README of `reference/lean/E3` | |
 | 06 | one sentence in `examples/README.md` | owner |
 | 07 | one sentence on the page of program 08: what is proved | owner |
@@ -26,7 +26,7 @@ After 05, in `reference/lean/E3-shelf`:
 
 ```powershell
 py -3 -B checks\check.py            # four lines "is that of the theorems"; kernel again: 54 files passed
-py -3 -B checks\check.py --faults   # 15 of 15 faults noticed
+py -3 -B checks\check.py --faults   # 17 of 17 faults noticed
 ```
 
 In `reference/lean/E3`: `checks\quotes.py` and `checks\pins.py` as on the other page; nothing that they or the build look at has changed but the two pages.
