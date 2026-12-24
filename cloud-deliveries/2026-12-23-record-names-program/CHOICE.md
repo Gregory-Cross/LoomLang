@@ -13,4 +13,4 @@ PROPOSED. Written before anything was built. The reasons and the other answers a
 
 **What would change my mind.** The first user who gets only lines and has to pick the right start among many, or the first compiled program that is handed out without our launcher. Then a first line with two digests, of the program and of the input apart, belongs in the next edition.
 
-**A delay of the freeze by some hours buys nothing here.** The paragraph needs one reader, who has to read patches 13 and 14 anyway. The digest inside the lines needs days of review, not hours.
+**A delay of the freeze by some hours buys nothing here.** The paragraph needs one reader, who has to read patches 13 and 14 anyway. The digest inside the lines needs an adopted hash, one canonical form, new records for the whole test set and a new review.

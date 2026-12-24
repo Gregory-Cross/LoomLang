@@ -1,0 +1,206 @@
+diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
+index 8cf65be..3990249 100644
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -58,9 +58,23 @@ What agreement of the sums doesn't show:
+ 
+ - that each price is the right one, that no step is missing just before the end, or that 7 is the right answer; the script doesn't look;
+ - that the names of steps, sites and values are right, or anything in the lines that the table leaves out;
+-- which program ran: the record has the labels from the start, not the program, so keep the start with it;
++- which program ran, or on which input: the record has the labels from the start, not the program. Two different starts can even give the same record. So keep the start with it, see below;
+ - that the run took place at all: somebody could write a record by hand.
+ 
+ If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. That shows that nobody changed the record, but you still have to trust the evaluator. A program that checks a whole record against its start, without running it again, is not in this repository yet.
+ 
++## Keep them together
++
++`run` puts three files side by side: `start.json`, the start as it was run, `record.jsonl`, and `run.json`, the [run sheet](RUN-SHEET.md). The sheet has a digest of each of the two and of the evaluator that ran. This looks whether they still fit:
++
++```sh
++python3 docs/start/run_sheet.py check ../loom-linux
++```
++
++```text
++The start and the record are the files that the sheet names.
++The lines have the labels and the grant of the start.
++Not shown: that this start gives this record. Run it again for that.
++```
++
+ If a run was refused, there is no such table: see [what the messages say](MESSAGES.md).
+diff --git a/docs/start/RUN-SHEET.md b/docs/start/RUN-SHEET.md
+new file mode 100644
+index 0000000..4d2ffea
+--- /dev/null
++++ b/docs/start/RUN-SHEET.md
+@@ -0,0 +1,60 @@
++# The run sheet
++
++*Which start, and which build, does a record belong to?*
++
++**PROPOSED.** This page belongs to no edition. It works for every edition whose runs take a start document and write a record, and it changes no byte of either.
++
++A [record](RECORD.md) doesn't hold the program that ran, nor the input's value, nor the build. It has the labels that somebody wrote into the start. Two starts with different programs, or with different inputs, can even give the same record, byte for byte. So keep three files together, in one folder:
++
++| File | What it is |
++|---|---|
++| `start.json` | the start document, byte for byte as it was run. It holds the program, the input and the grant |
++| `record.jsonl` | what the build wrote to its standard output, byte for byte. It holds the output, if the run came to one |
++| `run.json` | the **run sheet**: digests that tie the two files and the build together |
++
++A *build* is what carried out the run: the reference evaluator, another evaluator, or a compiled program. A *digest* is the SHA-256 of a file's bytes, written as 64 of the characters `0` to `9` and `a` to `f`.
++
++## What stands in the sheet
++
++One JSON object in UTF-8 on one line, then one line feed (LF). Its members stand in the order of the bytes of their names, as in the table, at both depths. There is no space outside a text, no other member, and no backslash: every character is written as itself.
++
++| Member | Value |
++|---|---|
++| `build` | `{"bytes":N,"sha256":D}`: length and digest of the program file that was started. For a script it is the file of the script, not of its interpreter |
++| `exit` | the exit code, a number from 0 on in decimal, without leading zeros. `null` if the system ended the run and there is no exit code |
++| `format` | `"loom-run-1"` |
++| `observer` | `"ordinary"` or `"linked-exact"` |
++| `record` | length and digest of `record.jsonl`, in the same form |
++| `start` | length and digest of `start.json`, in the same form |
++
++`N` is a number of bytes in decimal, without leading zeros. The sheet has no time, no name of a person or computer, and no path. So the same build, start and observer give the same sheet again.
++
++**Who may write one.** Only the program that started the build. It has the start's bytes in hand, reads the build's file, and catches what the build writes. Nobody writes a sheet for a record that they found: they run the start again and write a sheet for that run. The build itself never writes its sheet, since it could only claim what it is.
++
++**A refused start** has an empty record and exit 2. Then the sheet is all that says which start was refused.
++
++**A compiled program** is given another text than the start, its *offer*, made from the start by the compiler. The sheet names the start all the same. Whoever writes it makes the offer from these very bytes.
++
++**Another digest** than SHA-256, or one more member, needs a new `format`. Old sheets keep theirs.
++
++## Write and check
++
++`run_sheet.py` does both. It needs Python 3.8 or later. With the evaluator from [Run it](RUN.md):
++
++```text
++python3 docs/start/run_sheet.py run my-run docs/start/first.json ordinary -- ../loom-linux/evaluator {key} {observer} program-stdin {bytes}
++python3 docs/start/run_sheet.py check my-run
++python3 docs/start/run_sheet.py check my-run -- ../loom-linux/evaluator {key} {observer} program-stdin {bytes}
++```
++
++## What a check shows
++
++| Check | What it shows | Whom you still trust |
++|---|---|---|
++| the digests agree | nobody mixed up or changed one of the files *without changing the sheet too* | whoever wrote the sheet, and the way it came to you |
++| the labels and the grant agree | the record isn't from a start with other labels | the same. Labels can be equal by chance or on purpose |
++| the start, run again, gives the same record and exit | **this is a right record of this start** | the evaluator that you ran, and SHA-256 |
++
++No check shows that the run took place, or when, or that the named build was the one that ran. The sheet claims that, and anybody can write a sheet. If that matters, the sheet needs a signature by somebody whom you trust, or a digest that reached you by another way.
++
++And "a right record of this start" doesn't mean "of this start alone". If another start gives the same bytes, it is a right record of both.
+diff --git a/docs/start/run_sheet.py b/docs/start/run_sheet.py
+new file mode 100644
+index 0000000..038ccf6
+--- /dev/null
++++ b/docs/start/run_sheet.py
+@@ -0,0 +1,90 @@
++#!/usr/bin/env python3
++"""Write or check a run sheet. RUN-SHEET.md says what stands in it and what a check shows.
++  run_sheet.py run NEW_FOLDER START.json OBSERVER [--build FILE] -- PROGRAM ARGUMENT ...     {key}, {observer} and {bytes} are filled in
++  run_sheet.py check FOLDER [-- PROGRAM ARGUMENT ...]                                        with a program the start is run again"""
++import hashlib, json, pathlib, shutil, subprocess, sys, tempfile
++if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)   # numbers of any size
++FILES = ("start.json", "record.jsonl", "run.json")
++OBSERVERS = ("ordinary", "linked-exact")
++
++def text(o): return json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
++def digest(path):   # in pieces, since a record can be long
++    h, n = hashlib.sha256(), 0
++    with open(path, "rb") as f:
++        while piece := f.read(1 << 20): h.update(piece); n += len(piece)
++    return {"bytes": n, "sha256": h.hexdigest()}
++def sheet(folder, observer, build, code):
++    """The bytes of the sheet for the start and the record in this folder. build: digest() of the file that ran."""
++    return (text({"build": build, "exit": code if code >= 0 else None, "format": "loom-run-1", "observer": observer,
++                  "record": digest(folder / FILES[1]), "start": digest(folder / FILES[0])}) + "\n").encode()
++def once(name, object):
++    if len({k for k, _ in object}) != len(object): raise ValueError(f"{name}: a member stands twice")
++    return dict(object)
++def execute(command, start, observer, out):
++    """Run the start, with its record going to `out`. Gives the exit, or minus the signal that ended the run."""
++    raw = start.read_bytes()
++    try: d = json.loads(raw); key = d["batch"] + "/" + d["start"]
++    except (ValueError, KeyError, TypeError): key = "start/unread"     # the build says what is wrong with it
++    fill = {"{key}": key, "{observer}": observer, "{bytes}": str(len(raw))}
++    with open(out, "wb") as f: return subprocess.run([fill.get(a, a) for a in command], input=raw, stdout=f).returncode
++
++def run(folder, start, observer, command, build=None):
++    program = build or shutil.which(command[0])
++    if observer not in OBSERVERS or not program: raise SystemExit("no such observer" if program else f"no program {command[0]}")
++    folder.mkdir(); before = digest(program)
++    shutil.copyfile(start, folder / FILES[0])
++    code = execute(command, folder / FILES[0], observer, folder / FILES[1])
++    if digest(program) != before: raise SystemExit("the program's file changed during the run: no sheet")
++    (folder / FILES[2]).write_bytes(sheet(folder, observer, before, code))
++    print("exit", code); return 0
++
++def fits(folder):
++    """What is wrong with the sheet or the two files beside it, as a list of words; and the sheet."""
++    raw = (folder / FILES[2]).read_bytes()
++    try: s = json.loads(raw, object_pairs_hook=lambda o: once("run.json", o))
++    except ValueError as why: return [f"run.json can't be read: {why}"], {}
++    number, part = lambda n: type(n) is int and n >= 0, lambda p: isinstance(p, dict) and set(p) == {"bytes", "sha256"} and number(p["bytes"]) and isinstance(p["sha256"], str) and len(p["sha256"]) == 64 and set(p["sha256"]) <= set("0123456789abcdef")
++    if not isinstance(s, dict) or set(s) != {"build", "exit", "format", "observer", "record", "start"} or s["format"] != "loom-run-1" or s["observer"] not in OBSERVERS \
++       or not all(part(s[k]) for k in ("build", "record", "start")) or not (s["exit"] is None or number(s["exit"])) or raw != (text(s) + "\n").encode(): return ["run.json isn't a sheet of the form loom-run-1"], {}
++    return [f"{name} isn't the file that the sheet names" for name, k in ((FILES[0], "start"), (FILES[1], "record")) if digest(folder / name) != s[k]], s
++def labels(folder, s):
++    """Where the lines carry another label or grant than the start."""
++    if not s["record"]["bytes"]: return []     # a refused start can be any text
++    try: d = json.loads((folder / FILES[0]).read_bytes()); mine = {**d["context"], "entry": d["program"]["entry"], "grant": d["grant"], "offered": d["offered"], "selection": d["selection"]}
++    except (ValueError, KeyError, TypeError): return ["start.json isn't a start document, but the record has lines"]
++    wrong = []
++    with open(folder / FILES[1], encoding="utf-8") as f:
++        for n, line in enumerate(f, 1):
++            try: x = json.loads(line)
++            except ValueError: wrong.append(f"line {n} isn't whole"); break
++            want = {"batch": d["batch"], "observer": s["observer"], "start": d["start"]}
++            wrong += [f"line {n}: {k} is {x.get(k)!r}, not {v!r}" for k, v in want.items() if x.get(k) != v]
++            if "start_context" in x:
++                wrong += [f"line {n}: {k} isn't that of the start" for k, v in mine.items() if x["start_context"].get(k) != v]
++            if wrong: break
++    return wrong
++
++def check(folder, command=None):
++    wrong, s = fits(folder)
++    if wrong: print("\n".join(wrong)); return 1
++    print("The start and the record are the files that the sheet names.")
++    wrong = labels(folder, s)
++    if wrong: print("\n".join(wrong)); return 1
++    print("The record has no line." if not s["record"]["bytes"] else "The lines have the labels and the grant of the start.")
++    if not command: print("Not shown: that this start gives this record. Run it again for that."); return 0
++    with tempfile.TemporaryDirectory() as t:
++        out = pathlib.Path(t) / "again"; code = execute(command, folder / FILES[0], s["observer"], out)
++        same = digest(out) == s["record"] and (code if code >= 0 else None) == s["exit"]
++    print("Run again: the same record and the same exit." if same else "Run again: ANOTHER record or another exit."); return 0 if same else 1
++
++def main(a):
++    command = None
++    if "--" in a: command = a[a.index("--") + 1:]; a = a[:a.index("--")]
++    build = None
++    if len(a) == 6 and a[4] == "--build": build = a[5]; a = a[:4]
++    if len(a) == 4 and a[0] == "run" and command: return run(pathlib.Path(a[1]), pathlib.Path(a[2]), a[3], command, build)
++    if len(a) == 2 and a[0] == "check" and command != []: return check(pathlib.Path(a[1]), command)
++    raise SystemExit(__doc__)
++if __name__ == "__main__":
++    try: sys.exit(main(sys.argv[1:]))
++    except OSError as why: sys.exit(f"cannot read or write a file: {why}")
+diff --git a/reference/ocaml/linux-quickstart.py b/reference/ocaml/linux-quickstart.py
+index 6a10ab6..6dfb944 100644
+--- a/reference/ocaml/linux-quickstart.py
++++ b/reference/ocaml/linux-quickstart.py
+@@ -56,7 +56,9 @@ if mode == "run":
+     if p.returncode < 0: fresh.unlink(); raise SystemExit(f"No answer: the run was ended from outside by signal {-p.returncode}. Its record may have grown past 64 MB. Grant less work, or a smaller input.")
+     if p.returncode not in (0, 2): fresh.unlink(); raise SystemExit(f"No answer: the evaluator broke off with exit code {p.returncode}. {p.stderr.decode(errors='replace').strip()}".strip())
+     if p.returncode: fresh.unlink(); print("Refused:", p.stderr.decode(errors="replace").strip(), file=sys.stderr); sys.exit(p.returncode)
+-    fresh.replace(record)
++    s = runpy.run_path(str(repo / "docs/start/run_sheet.py"))   # start.json and run.json beside the record: docs/start/RUN-SHEET.md
++    (out / "run.json").unlink(missing_ok=True); fresh.replace(record); (out / "start.json").write_bytes(data)   # never an old sheet beside a new record
++    (out / "run.json").write_bytes(s["sheet"](out, observer, s["digest"](out / "evaluator"), p.returncode))
+     rows = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
+     last, paid = rows[-1], next((x["committed_pair"] for x in reversed(rows) if "committed_pair" in x), [0, 0])
+     if last["kind"] == "pre-entry": print("Refused before the run:", last["report"]["cause"], "at", json.dumps(last["report"]["locus"], ensure_ascii=False))

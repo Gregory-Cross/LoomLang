@@ -26,7 +26,7 @@
 
 - *No to the paragraph:* edition 4 is frozen as it stands. Nothing breaks. Readers have to find the warning in the guide for beginners, where it stands today.
 - *No to the sheet:* everybody goes on keeping start and record together by hand, and nobody can see a mix-up without running again.
-- *"I want it inside, now":* then the freeze has to wait. New records for all 552 test programs, new code in the evaluator and in translated programs, and a new review. That is more than some hours.
+- *"I want it inside, now":* then the freeze has to wait for a new round of building and review. You would first have to adopt a fingerprint method. Then come new code in the evaluator and in translated programs, and new records for the 552 test programs.
 
 **What you are asked**
 
