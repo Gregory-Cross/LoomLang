@@ -1,7 +1,7 @@
-"""The 843 documents of a4-pair (editions/E4/tests) in compiled programs, against the stored records.
+"""The 895 documents of a4-pair (editions/E4/tests) in compiled programs, against the stored records.
 python -B a4_set.py NEW_FOLDER [--set small] [--only TEXT] [--part K/N]     hold the build and run slots and the memory cap
 
-Each document runs for both observers in both build modes: 3,372 runs. A run is one of
+Each document runs for both observers in both build modes: 3,580 runs. A run is one of
   match          exit 0 and the record of the set, byte for byte
   only reported  the same, but the record is a report before entry
   refused        the compiler refuses the document, or the image does with exit 2, no record and a line `refused: ...`, and so must every evaluator

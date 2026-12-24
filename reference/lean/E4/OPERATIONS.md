@@ -52,7 +52,7 @@ The owner of Loom decided these on 2026-12-23. The page has them; this is how th
 That these definitions say what the page says is no theorem. It rests on the sentences of the page that stand beside them, which check 1 looks up, and on comparisons with answers that were not made here:
 
 - check 5: 305 documents with these operations. They reach all seventeen rows and, for each operation, a refusal for each of the two kinds and an interruption at each of the three moments. The answers are those of the reference evaluator with the changes for edition 4;
-- check 9: the 843 documents of edition 4's own test set, beside its frozen records;
+- check 9: the 895 documents of edition 4's own test set, beside its frozen records;
 - check 4: the 132 documents of edition 3.
 
 The reader of documents and the printing are compared too and not proved.

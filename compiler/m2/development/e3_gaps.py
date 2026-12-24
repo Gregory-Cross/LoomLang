@@ -48,6 +48,7 @@ TWINS = [
      ("both-short-add", "both-short-sub")),
     ("the stop under the hold comes before both checks, tuple and case", [(RUNTIME, WORK_FIRST + AFTER, WORK_FIRST.replace("(e->deficit.w || e->deficit.c)", "((e->deficit.w || e->deficit.c) && !HOLDS(r,e->i))") + AFTER)],
      ("hold-lacks-work-tuple", "hold-lacks-construction-tuple", "hold-lacks-work-case", "hold-lacks-construction-case")),
+    ("the stop after the commit comes before the check of work", [(RUNTIME, "if (e.state==PAID && due(r,i,\"commit\"))", "if ((e.state==PAID || e.state==WORK) && due(r,i,\"commit\"))")], ("commit-lacks-work-local",)),
     ("the stop under the hold comes before the check of construction, sum and difference", [(RUNTIME, "if (e->deficit.c) { e->state=CONSTRUCTION; return true; }", "if (e->deficit.c && !HOLDS(r,e->i)) { e->state=CONSTRUCTION; return true; }")],
      ("hold-lacks-construction-add", "hold-lacks-construction-sub")),
     ("a payment does not pass a let on its way to an argument", [(RUNTIME, "|| (s->position==2 && r->im->nodes[s->parent].op==LET)))", "))")], ("let-as-argument", "let-in-let-as-argument", "sum-in-a-let-as-second-argument")),

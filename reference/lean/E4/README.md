@@ -117,7 +117,7 @@ python3 -B checks/edition3.py       6  the files of ../E3 that are borrowed have
 lake env lean checks/Statements.lean   7  every theorem says what it said when checks/statements.txt was written
 lake build @loomE3/LoomE3
 lake env lean checks/Beside.lean    8  the theorems of edition 3 that are here word for word, in other words, or not at all
-python3 -B checks/testset.py        9  the 843 documents of edition 4's own test set, beside its frozen records
+python3 -B checks/testset.py        9  the 895 documents of edition 4's own test set, beside its frozen records
 python3 -B checks/faults.py         plants faults in copies; each must be noticed by its check
 ~~~
 
