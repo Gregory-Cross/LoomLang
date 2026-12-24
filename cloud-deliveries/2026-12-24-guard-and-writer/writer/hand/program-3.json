@@ -1,0 +1,135 @@
+{
+ "profile": "a4-pair",
+ "declarations": [
+  [
+   "a",
+   2
+  ]
+ ],
+ "program": {
+  "definitions": {
+   "f": {
+    "parameters": [
+     "x"
+    ],
+    "root": "o",
+    "sites": {
+     "o": [
+      "prim",
+      "mul",
+      [
+       "c",
+       "c"
+      ]
+     ],
+     "c": [
+      "call",
+      "g",
+      [
+       "i",
+       "l"
+      ]
+     ],
+     "i": [
+      "call",
+      "h",
+      [
+       "x1"
+      ]
+     ],
+     "x1": [
+      "local",
+      "f.x"
+     ],
+     "l": [
+      "literal",
+      "two"
+     ]
+    }
+   },
+   "h": {
+    "parameters": [
+     "y"
+    ],
+    "root": "t",
+    "sites": {
+     "t": [
+      "call",
+      "g",
+      [
+       "y1",
+       "y2"
+      ]
+     ],
+     "y1": [
+      "local",
+      "h.y"
+     ],
+     "y2": [
+      "call",
+      "f",
+      [
+       "y3"
+      ]
+     ],
+     "y3": [
+      "local",
+      "h.y"
+     ]
+    }
+   },
+   "g": {
+    "parameters": [
+     "a",
+     "b"
+    ],
+    "root": "k",
+    "sites": {
+     "k": [
+      "case_of",
+      "j",
+      "truth",
+      [
+       [
+        0,
+        "q"
+       ]
+      ],
+      "e"
+     ],
+     "j": [
+      "case_of",
+      "a1",
+      "truth",
+      [],
+      "b1"
+     ],
+     "a1": [
+      "local",
+      "g.a"
+     ],
+     "b1": [
+      "local",
+      "g.b"
+     ],
+     "q": [
+      "call",
+      "h",
+      [
+       "a2"
+      ]
+     ],
+     "a2": [
+      "local",
+      "g.a"
+     ],
+     "e": [
+      "local",
+      "g.b"
+     ]
+    }
+   }
+  },
+  "entry": "f"
+ }
+}

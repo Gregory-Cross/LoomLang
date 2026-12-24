@@ -1,0 +1,202 @@
+{
+ "profile": "a4-pair",
+ "declarations": [
+  [
+   "a",
+   2
+  ]
+ ],
+ "program": {
+  "definitions": {
+   "odd": {
+    "parameters": [
+     "n",
+     "s"
+    ],
+    "root": "c",
+    "sites": {
+     "c": [
+      "case_of",
+      "t",
+      "order",
+      [
+       [
+        0,
+        "z"
+       ],
+       [
+        2,
+        "g"
+       ]
+      ],
+      "no"
+     ],
+     "t": [
+      "prim",
+      "compare",
+      [
+       "n1",
+       "k"
+      ]
+     ],
+     "n1": [
+      "local",
+      "odd.n"
+     ],
+     "k": [
+      "literal",
+      "one"
+     ],
+     "z": [
+      "local",
+      "odd.s"
+     ],
+     "g": [
+      "call",
+      "even",
+      [
+       "m",
+       "s1"
+      ]
+     ],
+     "m": [
+      "prim",
+      "sub",
+      [
+       "n2",
+       "k2"
+      ]
+     ],
+     "n2": [
+      "local",
+      "odd.n"
+     ],
+     "k2": [
+      "literal",
+      "one"
+     ],
+     "s1": [
+      "local",
+      "odd.s"
+     ],
+     "no": [
+      "literal",
+      "zero"
+     ]
+    }
+   },
+   "main": {
+    "parameters": [
+     "p"
+    ],
+    "root": "r",
+    "sites": {
+     "r": [
+      "let",
+      "a",
+      "u"
+     ],
+     "a": [
+      "call",
+      "even",
+      [
+       "p1",
+       "o"
+      ]
+     ],
+     "p1": [
+      "local",
+      "main.p"
+     ],
+     "o": [
+      "literal",
+      "two"
+     ],
+     "u": [
+      "call",
+      "done",
+      [
+       "b",
+       "p2"
+      ]
+     ],
+     "b": [
+      "local",
+      "main.r"
+     ],
+     "p2": [
+      "local",
+      "main.p"
+     ]
+    }
+   },
+   "even": {
+    "parameters": [
+     "n",
+     "s"
+    ],
+    "root": "l",
+    "sites": {
+     "l": [
+      "let",
+      "w",
+      "h"
+     ],
+     "w": [
+      "prim",
+      "add",
+      [
+       "s1",
+       "s1"
+      ]
+     ],
+     "s1": [
+      "local",
+      "even.s"
+     ],
+     "h": [
+      "call",
+      "odd",
+      [
+       "n1",
+       "v"
+      ]
+     ],
+     "n1": [
+      "local",
+      "even.n"
+     ],
+     "v": [
+      "local",
+      "even.l"
+     ]
+    }
+   },
+   "done": {
+    "parameters": [
+     "a",
+     "b"
+    ],
+    "root": "t",
+    "sites": {
+     "t": [
+      "tuple",
+      [
+       "y",
+       "x"
+      ]
+     ],
+     "y": [
+      "local",
+      "done.b"
+     ],
+     "x": [
+      "local",
+      "done.a"
+     ]
+    }
+   }
+  },
+  "entry": "main"
+ }
+}

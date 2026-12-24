@@ -1,0 +1,218 @@
+{
+ "profile": "a3b-pair",
+ "declarations": [
+  [
+   "a",
+   2
+  ]
+ ],
+ "program": {
+  "definitions": {
+   "sum": {
+    "parameters": [
+     "x",
+     "acc"
+    ],
+    "rules": [
+     {
+      "patterns": [
+       [
+        "con",
+        "a",
+        1,
+        [
+         [
+          "var",
+          "h"
+         ]
+        ]
+       ],
+       [
+        "var",
+        "k"
+       ]
+      ],
+      "body": "again"
+     },
+     {
+      "patterns": [
+       [
+        "con",
+        "a",
+        0,
+        []
+       ],
+       [
+        "var",
+        "k"
+       ]
+      ],
+      "body": "end"
+     },
+     {
+      "patterns": [
+       [
+        "var",
+        "q"
+       ],
+       [
+        "var",
+        "k"
+       ]
+      ],
+      "body": "other"
+     }
+    ],
+    "sites": {
+     "end": [
+      "local",
+      "sum.r1.k"
+     ],
+     "again": [
+      "let",
+      "f0",
+      "inner"
+     ],
+     "f0": [
+      "get",
+      "h1",
+      "i0"
+     ],
+     "h1": [
+      "local",
+      "sum.r0.h"
+     ],
+     "i0": [
+      "literal",
+      "zero"
+     ],
+     "inner": [
+      "let",
+      "f1",
+      "next"
+     ],
+     "f1": [
+      "get",
+      "h2",
+      "i1"
+     ],
+     "h2": [
+      "local",
+      "sum.r0.h"
+     ],
+     "i1": [
+      "literal",
+      "one"
+     ],
+     "next": [
+      "call",
+      "sum",
+      [
+       "t",
+       "plus"
+      ]
+     ],
+     "t": [
+      "local",
+      "sum.inner"
+     ],
+     "plus": [
+      "prim",
+      "add",
+      [
+       "k0",
+       "e"
+      ]
+     ],
+     "k0": [
+      "local",
+      "sum.r0.k"
+     ],
+     "e": [
+      "local",
+      "sum.again"
+     ],
+     "other": [
+      "tuple",
+      [
+       "q0"
+      ]
+     ],
+     "q0": [
+      "local",
+      "sum.r2.q"
+     ]
+    }
+   },
+   "start": {
+    "parameters": [
+     "p"
+    ],
+    "root": "d",
+    "sites": {
+     "d": [
+      "case_of",
+      "s",
+      "a",
+      [
+       [
+        1,
+        "w1"
+       ],
+       [
+        0,
+        "w0"
+       ]
+      ],
+      null
+     ],
+     "s": [
+      "local",
+      "start.p"
+     ],
+     "w0": [
+      "literal",
+      "none"
+     ],
+     "w1": [
+      "let",
+      "c",
+      "tw"
+     ],
+     "c": [
+      "call",
+      "sum",
+      [
+       "b",
+       "z"
+      ]
+     ],
+     "b": [
+      "local",
+      "start.d.b0"
+     ],
+     "z": [
+      "literal",
+      "zero"
+     ],
+     "tw": [
+      "tuple",
+      [
+       "g",
+       "g2"
+      ]
+     ],
+     "g": [
+      "local",
+      "start.w1"
+     ],
+     "g2": [
+      "local",
+      "start.d.b0"
+     ]
+    }
+   }
+  },
+  "entry": "start"
+ }
+}
