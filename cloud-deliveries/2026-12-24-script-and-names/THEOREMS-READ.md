@@ -20,13 +20,13 @@ SOURCE: the Lean text. My own expectation, committed before I opened them: [befo
 
 ## 2. A renaming that meets the conditions and changes an answer or a price?
 
-**None found** (SOURCE: [checks/drawn.py](checks/drawn.py), [results/drawn.txt](results/drawn.txt)). 600 drawn programs, 300 for each edition, three seeds; at one and the same time new names for definitions, sites, parameters, variables and choices (also exchanged ones, and one of 50 letters), the definitions in another order, one to three more. Both observers. Compared for each event: kind, visit, price, balance before, deficits; and the end. Ends: results, failures, stops for want of allowance or by interruption. **0 differ.** With one condition broken they do: input not renamed 24 to 25 of 60, schedule not renamed 56 to 60, one number changed 17 to 22.
+**None found** (SOURCE: [checks/drawn.py](checks/drawn.py), [results/drawn.txt](results/drawn.txt)). 600 drawn programs, 300 for each edition, three seeds; at one and the same time new names for definitions, sites, parameters, variables and choices (also exchanged ones, and one of 50 letters), the definitions in another order, one to three more. Both observers. Compared for each event: kind, visit, price, balance before, deficits; and the end. Ends: results, failures, stops for want of allowance or by interruption. **0 differ.** With one condition broken they do: input not renamed 24 to 26 of 60, schedule not renamed 56 to 60, one number changed 16 to 18.
 
 What does change ([results/edges.txt](results/edges.txt)) is **whether the evaluator lets the file in**: a choice with a dot in its name, two choices made one, a choice called `order`, a site called `entry`, or a new definition that calls something missing or uses a choice that isn't declared. The run isn't changed then; there is none. The page says it.
 
 ## 3. Built from nothing
 
-All 16 files of theorems, examples and controls compile in the folders of editions 3 and 4 of today's series, with Lean's own axioms only; their two shelf examples too. The files for the two editions differ in the name space, and in one word in one proof.
+Their 15 files of theorems, examples and controls compile on editions 3 and 4 of today's series, themselves built from nothing. None rests on more than Lean's own three axioms, and `leanchecker` read the twelve that hold theorems again. NOT RUN: their `GraphDump635.lean` and their Python comparers. The files for the two editions differ in the name space, and in one word in one proof.
 
 ## 4. Shorter
 
@@ -35,7 +35,7 @@ All 16 files of theorems, examples and controls compile in the folders of editio
 Two ideas make it short:
 
 1. **One step for all.** `plan_eq` says that whatever comes next in P comes next in Q, for names, places and choices at once.
-2. **An extension is a renaming too.** A call to a definition that P doesn't have is sent to one that Q doesn't have either. So nothing about "closed" programs has to be carried through every step: 110 of their lines.
+2. **An extension is a renaming too.** A call to a definition that P doesn't have is sent to one that Q doesn't have either. So nothing about "closed" programs has to be carried through every step, which is most of their file on extensions.
 
 A third makes it usable: for runs that return, the names of the sites are simply taken away on both sides (`noNames`), so nobody has to write down a map of sites. The exact correspondence of all runs, with visits, refusals and interruptions, stands beside it as `Renaming.runs_named`.
 
