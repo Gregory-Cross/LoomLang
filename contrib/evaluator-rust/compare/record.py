@@ -343,7 +343,8 @@ def wanted(code, record):
     if code == 2:
         return "refused", (2, b"", True)
     if code != 0:
-        return "THE REFERENCE GAVE NO ANSWER", None
+        # No run ends like this.
+        return "THE REFERENCE GAVE NO ANSWER", (None, b"", None)
     return ending(record), (0, record, False)
 
 
@@ -664,9 +665,10 @@ def main():
         broken = [error for error in pool.map(build, copies, chunksize=1) if error]
         if broken:
             sys.exit("\n".join(broken))
-        # Every kind of case comes early in this order.
+        # Every kind of case comes early in this order, but the few very long records, which take many
+        # seconds, come last.
         random.Random(0).shuffle(cases)
-        cases.sort(key=lambda case: case[0] not in TELLING)
+        cases.sort(key=lambda case: (case[0] not in TELLING, len(case[5][1]) > 10**7))
         print("How many of the runs so far notice a bug:", flush=True)
         for crate, (file, title, _, _) in zip(crates, BUGS):
             found = tried = 0
