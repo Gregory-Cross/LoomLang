@@ -52,6 +52,14 @@ def program(r):
             body = ("of", ("get", L((K("option", 1, ()),)), "a0"), "option", {1: (fresh(), ps[1])}, ("call", f, ("sub", "a0", L(1)), *args))
         else: body = expr(list(ps), later, r.randrange(1, 4), r.choice(["tup", "any", "num"]))
         defs[f] = (ps, body)
+    if r.random() < .25:   # versions: each put starts from any earlier one, and all are held and shown at the end
+        vs = [fresh() for _ in range(r.randrange(2, 6))]; have = ["p"]; steps = []
+        for v in vs:
+            i = ("len", r.choice(have)) if r.random() < .3 else L(r.randrange(0, 6))
+            steps.append((v, ("put", r.choice(have), i, expr(list(have), names, 1, "any")))); have.append(v)
+        body = ("tup", *have)
+        for v, e in reversed(steps): body = ("let", v, e, body)
+        defs["main"] = (("p",), body)
     return defs, val(3) if r.random() < .3 else tuple(val(2) for _ in range(r.randrange(0, 9)))
 def document(seed, W=10**9, C=10**9):
     r = random.Random(seed); defs, x = program(r)

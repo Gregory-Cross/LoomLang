@@ -72,8 +72,8 @@ A put writes one private-event line with the members of E3-h. The ones that diff
 |---|---|
 | event | "put" |
 | source | operands: the three completed operands. A bare none for V has `origin` in place of `paid_event` |
-| requested, deficits | as in X1-d. When paid, [w,c] and [0,0] |
-| holds_reached | [] when refused for work. [[w,0]] when refused for construction. [[w,0],[w,c]] when paid or stopped under the hold. A wrong kind has the one pair [w,0] |
+| requested, deficits | as in X1-d. When paid, [w,c] and [0,0]. A wrong kind refused for work has [w,0] and [w−W,0], as in get |
+| holds_reached | [] when refused for work. [[w,0]] when refused for construction. [[w,0],[w,c]] when paid or stopped under the hold. For the case outside the last list is [[w,0],[w,0]]. A wrong kind has [] when refused, otherwise [[w,0]] |
 | holds_released | [[w,0]] when refused for construction, [[w,c]] at a stop under the hold, otherwise [] |
 | primitive | left out |
 
@@ -81,7 +81,7 @@ Fragments, beside `phase`:
 
 | Fragment | Members |
 |---|---|
-| Quote | requested, which is [w,null] here and [w,0] for a wrong kind; operand_headers, three, as E3-h has them for a get (a tuple without its arity); and, unless the kind is wrong, put_price with index_width b, value_contribution h(v) and work w |
+| Quote | requested, which is [w,null] here and [w,0] for a wrong kind; operand_headers, three, as E3-h has them for a get (a tuple without its arity); and, unless the kind is wrong, put_price with index_width b, value_contribution h(v) and work w, also in a line that is refused |
 | WorkCheck | affordable |
 | WorkHold | pair [w,0] and unreserved [W−w,C] |
 | PositionCheck | tuple and index, two references; arity j; in_range, which is true for i ≤ j; construction c; and accesses: [] if b > bits(j), otherwise one, with access "index-value", phase "PositionCheck", position 2, reference (the index) and value i |
@@ -103,3 +103,7 @@ The line doesn't list the members of the new tuple. So its length doesn't grow w
 ## X1-g · What a compiled program owes
 
 PROPOSED · For every program and every sharing of its values the steps and the cells that a build spends on a put stay below a fixed multiple of the price, and those of a get below a fixed multiple of its price. The multiple belongs to the build and doesn't depend on j, on the number of holders, or on the run. So a build may write into the old tuple when nobody else holds it, but it may not answer a held one with a copy of j members. The tree of X1-c does it always. A tuple that came flat, as input or by `tuple`, needn't be turned into a tree first: a branch that nothing has changed is written as "the members at q, q+s, q+2s, … of that flat tuple"; its own branches begin at q+s and q+2s, with the step 2s. Such a branch keeps the whole flat tuple in store, also members that the run no longer holds. A build that wants no more in store than the reference holds makes nodes at `tuple` already, at three cells for one.
+
+## X1-h · Changed after the second evaluator
+
+SOURCE · The second evaluator was written from this page as it stood before three clarifications in X1-f, which it asked for: the two rows with the holds and requests of a wrong kind and of the case outside, and that `put_price` stands also in a refused line. It had read all three as they now stand. X1-g was corrected as well (how a branch of a flat tuple is written); it concerns no evaluator. The questions are in [QUESTIONS-SECOND.md](QUESTIONS-SECOND.md).

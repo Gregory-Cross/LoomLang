@@ -14,9 +14,8 @@ FAULTS = [
  ("the old tuple is written into, though it may be held", "let reference = fresh_name () in\n          Values.add (staged_values ()) (* probe only *)~phase:\"Stage\" (* end probe only *)reference stored;\n          stage_action (Make (reference,edges,3))",
   "let reference = fresh_name () in\n          Values.add (staged_values ()) (* probe only *)~phase:\"Stage\" (* end probe only *)reference stored;\n          if n < arity then Values.add (staged_values ()) (* probe only *)~phase:\"Stage\" (* end probe only *)base stored;\n          stage_action (Make (reference,edges,3))"),
  ("the position isn't read for an empty tuple", "if Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0 then None, []\n        else begin\n          (* The width bound makes", "if arity = 0 || Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0 then None, []\n        else begin\n          (* The width bound makes"),
- ("an analysis as the member put is refused", "Get (l,r) | Put (l,r,_) | Sum", "Get (l,r) | Put (l,_,r) | Put (_,l,r) | Sum"),
+ ("an analysis as the member put is refused", "            | _, Length x -> check x; None\n", "            | _, Length x -> check x; None\n            | _, Put (l,r,v) -> check l; check r; check v; None\n"),
 ]
-FAULTS[-1] = ("an analysis as the member put is refused", "            | _, Length x -> check x; None\n", "            | _, Length x -> check x; None\n            | _, Put (l,r,v) -> check l; check r; check v; None\n")
 want = sys.argv[5:] or [str(k) for k in range(len(FAULTS) + 1)]
 missed = 0
 for k in map(int, want):
@@ -27,6 +26,6 @@ for k in map(int, want):
     subprocess.run([sys.executable, "build.py", str(t), str(t / "out")], check=True, stdout=subprocess.DEVNULL)
     count, diffs = compare.main(str(t / "out/evaluator"), prog, 0, n, quiet=True, workers=2)
     ok = bool(diffs) == bool(k); missed += not ok
-    print(f"{k:2} {name}: {len(diffs)} of {sum(v for x, v in count.items() if x[:3] == 'end')} runs differ" + (f", first at {diffs[0][2][0]}" if diffs else "") + ("" if ok else "   MISSED"), flush=True)
+    print(f"{k:2} {name}: {len(diffs)} of {sum(v for x, v in count.items() if x[:3] == 'end')} runs differ" + (f", first at {diffs[0][2][0]}" if diffs else "") + (f"; {sum(d[2][0] == '/broken' for d in diffs)} of them because the evaluator broke off" if any(d[2][0] == '/broken' for d in diffs) else "") + ("" if ok else "   MISSED"), flush=True)
     shutil.rmtree(t)
 sys.exit(missed > 0)

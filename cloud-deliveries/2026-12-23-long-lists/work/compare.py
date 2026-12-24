@@ -1,13 +1,14 @@
 """compare.py REFERENCE SECOND.py FIRST COUNT: drawn programs, each with a large grant, then at the price, one work
 below and one construction below. Compares every event, and each member of the lines of put. Exit 1 on a difference."""
-import collections, json, subprocess, sys
+import collections, json, resource, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import draw, kit
 KEYS = "activation event site visit balances_before requested deficits event_debit settled phase".split()
 PUT = "source fragments holds_reached holds_released holds_consumed committed_pair committed_prefix_after terminal pending_primitives".split()
+def small(): resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))   # a planted fault can make a value that holds itself
 def reference(exe, doc):
     d = kit.raw(doc)
-    p = subprocess.run([exe, f"{doc['batch']}/{doc['start']}", "ordinary", "program-stdin", str(len(d))], input=d, capture_output=True)
+    p = subprocess.run([exe, f"{doc['batch']}/{doc['start']}", "ordinary", "program-stdin", str(len(d))], input=d, capture_output=True, preexec_fn=small)
     if p.returncode == 2 and not p.stdout: return {"refused": True}
     if p.returncode: return {"broken": p.returncode, "words": p.stderr.decode()[:300]}
     rows = [json.loads(x) for x in p.stdout.splitlines()]
