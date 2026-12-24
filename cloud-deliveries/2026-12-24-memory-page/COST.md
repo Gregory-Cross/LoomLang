@@ -4,7 +4,7 @@ SOURCE: lines counted in the first draft's patches, in the series of edition 4 a
 
 | Part | Size | Why |
 |---|---|---|
-| Page | 13 KB, plus about 15 lines in MEMBERS and one row in the register | mended page |
+| Page | 14 KB, plus about 15 lines in MEMBERS and one row in the register | mended page |
 | Evaluator | 200 changed lines in `program.ml` | `limit-on-final-e4.patch`. The first draft's patch fitted the final edition 4 with **one** conflict of ten lines. It then needed one repair, about 10 lines: the accesses of the answer stood in another order than the page says (176 of 544 drawn answers) |
 | Its tables of places and digests | about 3,200 lines, made by a tool | all but 200 lines of the 17,779 in the first draft's patch are this |
 | Compiled programs | about 185 lines, 120 more for the list, 410 for tests | the first draft's estimate, NOT TRIED |

@@ -1,6 +1,6 @@
---- /tmp/claude-0/-home-user-LoomLang/eeb1d6cf-b4b9-5a91-ac07-8b8a29a2ed39/scratchpad/dot63/PAGE.md	2026-12-24 07:29:30.000000000 +0000
-+++ /home/user/LoomLang/cloud-deliveries/2026-12-24-memory-page/PAGE.md	2026-12-24 08:33:11.478272389 +0000
-@@ -1,18 +1,23 @@
+--- a/PAGE.md (DOT-0563)
++++ b/PAGE.md
+@@ -1,18 +1,24 @@
 -# E? · The limit on what is alive — repaired proposal
 +# E? · The limit on what is alive
  
@@ -19,6 +19,7 @@
 -*Examples.* `⟨..⟩` is a tuple, `o(..)` is `option.1(..)`. Each entry in an example is A+g (A-c) at one positive-growth check; the first, 0+1, is written 1. The maximum of the passed requests, not necessarily the greatest request made, is `largest_alive`. x is 7 unless given.
 +- A *cell* is the unit of construction: one binary digit, one field, or one header.
 +- A *formed value* is what a committed formation made. It is *alive* while something in A-b *owns* it. A *place* is one owner of the first six rows of A-b.
++- The *request* of a LiveCheck is the number A+g (A-c).
 +- A *jump* is a call of the same definition in last place: the root or the body of a rule, and from there the body of a let, a branch or the else (E3-c). A call by which the entry's definition calls itself there is a jump too.
 +- An *open call* lasts from the Commit of the entry, or of a call that isn't a jump, to the return of its value or the end of the run. A jump stays in the same open call. A call of *another* definition in last place opens a call of its own. A compiled program may reuse the caller's frame there (E4-a). The count is the same whether it does or not.
 +
@@ -27,11 +28,11 @@
  ## A-a · Domain
  
 -◇ One new profile, **a4-live**: `a4-pair` with these changes. `grant` has W, C and L, each a natural, zero included. If one or more are missing, that gives the single ground `missing-required-grant`, counted with all other grounds as in E4-d; it need not be the only ground. A present non-natural member, or an extra member, is a document error. Under other profiles L stays a document error. This grant L is distinct from any division-price member named L = min(a,b) if that separately proposed record field is adopted; it has no effect on the tariff.
-+◇ One new profile, **a4-live**: `a4-pair` with these changes. `grant` has W, C and L, each a natural, zero included. If one or more are missing, that is the one ground `missing-required-grant`, counted with the other grounds as in E4-d. A member that isn't a natural, or one more member, is a document error. Under other profiles L stays a document error. With L = 0 a run is refused at the entry.
++◇ One new profile, **a4-live**: `a4-pair` with these changes. `grant` has W, C and L, each a natural, zero included. If one or more are missing, that is the one ground `missing-required-grant`, counted with the other grounds as in E4-d. A member that isn't a natural, or one more member, is a document error. Under other profiles L stays a document error. With L = 0 the start is admitted, and no entry passes its LiveCheck. Wherever MEMBERS writes the profile `a4-pair`, a record of this one has `a4-live`. Its descriptor is that of `a4-pair` with the new name and the third member of the grant; its digest is written here when it exists.
  
  ## A-b · Owners
  
-@@ -21,39 +26,38 @@
+@@ -21,39 +27,38 @@
  | ◇ Owner | Begins | Ends | Example |
  |---|---|---|---|
  | operand, field, payload or argument that waits | its child has given its value | after the Commit of its event, when the result has its owner. An argument becomes a parameter at the Commit of its call | `⟨⟨x⟩,⟨x⟩⟩`: 1, 1+2, 3+2, 5+3 |
@@ -77,15 +78,16 @@
  
  - `⟨g(x),g(x)⟩`, `g(y) = y+1`, x = 3: 1, 1+2, 3+3, 4+3, 7+3, 7+3.
  - One site for both operands, `g(x)+g(x)`: 1, 1+2, 3+3, 4+3, 7+3, 7+4.
-+- Two unfinished tuples around a call, `⟨x,⟨x,i(x)⟩⟩`: 1, 1+4, 1+3, 4+3.
- - INFERENCE · So what the running call holds doesn't show, and only the text of the program bounds it. `let a = x in let b = x in x`: 1. With `i(x)` as its last part: 1, 1+4.
+-- INFERENCE · So what the running call holds doesn't show, and only the text of the program bounds it. `let a = x in let b = x in x`: 1. With `i(x)` as its last part: 1, 1+4.
 -
 -INFERENCE · The retained places are determined by the actual reached path and logical ownership roles, not just the written call name or a physical frame size. A repeated primitive child can have an extra earlier obtained operand on its second reach. Different rule/branch contexts can hold different places. Enumerate the actual multiset at the call; do not assume a fixed arity-only cost.
-+- INFERENCE · Two definitions that call each other in last place open a call at each turn, so A grows with the turns. A loop by jumps doesn't.
++- Two unfinished tuples around a call, `⟨x,⟨x,i(x)⟩⟩`: 1, 1+4, 1+3, 4+3.
++- INFERENCE · So the number of places of the running call doesn't show, and only the text of the program bounds it. `let a = x in let b = x in x`: 1. With `i(x)` as its last part: 1, 1+4.
++- INFERENCE · Two definitions that call each other in last place open a call at each turn, so `calls` grows with the turns. In a loop by jumps `calls` doesn't grow; `values` can.
  
  | ◇ Event | g |
  |---|---|
-@@ -62,44 +66,48 @@
+@@ -62,44 +67,48 @@
  | a call that isn't a jump, also one that no rule will fit | 1 + the places that the caller keeps |
  | any other: a jump, a read, `get`, any wrong kind | 0 |
  
@@ -110,7 +112,7 @@
  
  - `length(⟨x⟩)`: 1, 1+2, 3+1. With L = 3 it is refused at the third, with L = 4 it returns.
  
-+SOURCE · Working room that an operation needs before the size of its result is known is paid as work (E4-b, T) and is no part of A. INFERENCE · It is never much more than the operands of that event. A build that has no room for it, or for the record, is incomplete (E4-e). That is no refusal by L, and L is never named for it.
++SOURCE · Working room that an operation needs before the size of its result is known is paid as work (E4-b, T) and is no part of A. INFERENCE · It is at most a+b+8p for a product, a+2+8p for a funded division and 4p for the others: beyond the digits of the operands only a multiple of the width of their width. Operands of the start count 0 in A, so this room can be far more than A. A build that has no room for it, or for the record, is incomplete (E4-e). That is no refusal by L, and L is never named for it.
 +
  ## A-e · The record
  
@@ -120,18 +122,18 @@
 -4. ◇ A planned stop has no member of its own for L beyond the LiveCheck fragment if that check was reached. A before-quote stop has no LiveCheck. A LiveCheck that passes just before a hold stop contributes its prospective A+g even though no new value was formed. Pre-entry refusal has no public-projection and no largest_alive member. An incomplete physical run is not a semantic end, and no complete projection is manufactured for it.
 -5. ◇Q3 A result, or the arguments of a failure, are shown as a list, `projection.blocks`, also if it is small. **This replaces, for this profile only, the DECIDED paragraph "Size of the answer" of E3-e ("The projection writes every value in full, a shared part again at each place where it stands, and its accesses do the same"), and in the first DECIDED paragraph of E3-e what it says of repeated paths, of the text of tuples and cases and of their accesses.** The rules:
 -   - Entries are `["natural",n]`, n a JSON number in decimal of any length, `["tuple",[places]]`, and `["case",choice,count,j,place]`. A *place* counts entries from 0.
-+2. ◇ A refusal by L has `phase` "LiveCheck", `requested` [w,c] and `deficits` [0,0]. `terminal.stop` has `axis` "live", the same phase, and the other members as at every refusal. If there was a WorkHold, the fragment Release with the pair [w,0] follows the LiveCheck, and the pair stands in `holds_reached` and `holds_released`. Else both are `[]`. A call by rules is followed by its rule-selection line "unreached", with this phase. The projection has `{"stop":{"axis":"live"}}`. E3's DECIDED lists have only "WorkCheck" there and only two axes; this adds to both.
++2. ◇ A refusal by L has `phase` "LiveCheck", `requested` [w,c] and `deficits` [0,0]. `terminal.stop` has `axis` "live", the same phase, and the other members as at every refusal. If there was a WorkHold, the fragment Release with the pair [w,0] follows the LiveCheck, and the pair stands in `holds_reached` and `holds_released`. Else both are `[]`. A call by rules is followed by its rule-selection line "unreached", with this phase. The projection has `"stop":{"axis":"live"}` beside its other members. E3's DECIDED lists have only "WorkCheck" there and only two axes; this adds to both.
 +3. ◇ All pairs stay [work, construction]. L stands in `start_context.grant` and in the LiveChecks alone.
 +4. ◇ The public-projection line has `largest_alive`, for both observers and every end: the largest A+g of the checks that passed, also if a stop at "hold" followed, else 0. A start refused before the entry has no such line.
 +5. ◇ A planned stop has no member of its own for L.
-+6. ◇Q3 A result, or the arguments of a failure, are shown as a list, `projection.blocks`, also if it is small. **This replaces, for this profile only, the DECIDED paragraph "Size of the answer" of E3-e ("The projection writes every value in full, a shared part again at each place where it stands, and its accesses do the same"), and in the first DECIDED paragraph of E3-e what it says of repeated paths, of the text of tuples and cases and of their accesses.** The rules:
++6. ◇Q3 A result, or the arguments of a failure, are shown as a list, `projection.blocks`, also if it is small. **This replaces, for this profile only, the DECIDED paragraph "Size of the answer" of E3-e ("The projection writes every value in full, a shared part again at each place where it stands, and its accesses do the same"), and in the first DECIDED paragraph of E3-e what it says of repeated paths, of the text of tuples and cases and of their accesses. In MEMBERS it replaces the text of a value, the rows `result` and `arguments`, and what is said of values met twice.** At a stop there is no member `blocks`. The rules:
 +   - Entries are `["natural",n]`, n a JSON number in decimal of any length, `["tuple",[places]]`, and `["case",choice,count,j,place]`. Here a *place* is the number of an entry, from 0.
     - Each different content stands once. Walk from the result, or from the arguments in order, parts from left to right, and enter each content when its parts are finished.
 -   - `result` is a place, `arguments` a list of places over one list. No name of a formed value stands there.
 -   - The accesses walk the value graph from the result, or failure arguments in order, depth first from left to right. On first visiting a semantic reference (including pool/canonical/builtin, not just formed names), emit its header or natural-payload access in E4 MEMBERS shape, then each outgoing slot access in written order; recurse after each slot. A repeated reference emits no second header/payload or its outgoing slots, but every slot of its first visited parent is emitted, including two slots that point to the same reference. Distinct equal-content formed names each get their own access traversal, even when merged in blocks. For failure arguments use the one-based position of the root whose walk first visits the value on every resulting access. This is a proposed precise order and may change Q3 A record bytes from the ambiguous draft; blocks still merge by content, not identity.
 -   - `⟨⟨x⟩,⟨x⟩⟩`: `[["natural",7],["tuple",[0]],["tuple",[1,1]]]`, `result` 2. A none is `["case","option",2,0,p]`, p the place of `["tuple",[]]`.
 +   - `result` is a place, `arguments` a list of places over one list. No name of a value stands there.
-+   - The accesses go by names and not by contents. The first time that a walk comes to a name, it writes the header, or the payload of a number. Then for each slot in written order it writes the slot, and at once all that is first reached through it. A name that was reached before gives nothing more, but the slot that leads to it is written. Among the arguments of a failure each access has the position of the argument whose walk writes it.
++   - The accesses go by names and not by contents. The first time that a walk comes to a name, it writes the header, or the payload of a number. Then for each slot in written order it writes the slot, and at once all that is first reached through it. A name that was reached before gives nothing more, but the slot that leads to it is written. The arguments of a failure are walked in order, and what an earlier walk reached counts as reached. Each access has the position of the argument whose walk writes it, so an argument that was reached before has none.
 +   - `⟨⟨x⟩,⟨x⟩⟩`: `[["natural",7],["tuple",[0]],["tuple",[1,1]]]`, `result` 2. Its accesses: header, slot 1, header, slot 1, payload of x, slot 2, header, slot 1. A none is `["case","option",2,0,p]`, p the place of `["tuple",[]]`.
  
  ## A-f · What follows

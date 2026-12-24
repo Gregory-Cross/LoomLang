@@ -8,7 +8,7 @@ Who hears "memory limit" expects: my machine won't run out; twice the number, tw
 
 1. **The input is free.** Handing back 100,000 digits asks for 1 and took 17 MB more than handing back one digit.
 2. **One field counts as one digit.** A build needs a word for a field and a 64th of a word for a digit. So the same L can differ 64 times, before any overhead. The first draft measured from 0.2 bytes a cell (digits, Rust) to 6,600 (waiting calls, OCaml) (SOURCE, `results/memory.md` there, not repeated).
-3. **The names of the running call are free**, those of a waiting call aren't. 40 names of the input ask for 1. Put the same 40 names before a call that waits and they ask for 41 more.
+3. **The names of the running call are free**, those of a waiting call aren't. 40 names of the input ask for 1. Put the same 40 names before a call that waits and they ask for 40 more.
 4. **The room is used before the refusal.** 5,000 digits divided by themselves ask for 6. The division needs about 5,000 digits of room before the check. That is so by E4's design.
 5. **The record is far larger than all of it.** 200 waiting calls: 2,151 cells, 13 MB of process, 64 MB of record.
 6. **It doesn't compose.** What a call needs depends on what its caller keeps, so no library can print "this function needs 21".
@@ -34,9 +34,9 @@ What speaks for it all the same: it is exact, every build gets the same number, 
 
 | Count | Tells | To state | To check |
 |---|---|---|---|
-| **page** | what the program itself hoards | about 60 lines; needs open calls and places | walk of the owners, or two sums |
+| **page** | what the program itself hoards | the longest: needs open calls, places and their ends | walk of the owners, or two sums |
 | **digits only** | how large the numbers are. A list of a million fields, or a million waiting calls, can be 0 | shortest: question 1 falls away, question 2 stays | one sum. But it doesn't stop a hoarder of lists, so it fails its purpose |
-| **all** | nearest to what people expect; the input shows | about 5 lines more. Every read and every name now asks for room, so nearly every event gets a check, and what a caller hands in changes the count | the check at every event; records grow |
+| **all** | nearest to what people expect; the input shows | a few lines more than the page. Every read and every name now asks for room, so nearly every event gets a check, and what a caller hands in changes the count | the check at every event; records grow |
 | cells and digits as two limits | separates the factor 64 | two members, two refusals, an order between them | twice the page's |
 
 INFERENCE · *all* and *page* differ by the size of the input and by what the text bounds. So whoever wants *all* adds the size of the input to L. **Lean: keep the page's count, change its name, and let the tools print the size of the input beside `largest_alive`.**
