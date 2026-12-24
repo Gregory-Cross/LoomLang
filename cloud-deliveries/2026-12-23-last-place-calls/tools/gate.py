@@ -1,4 +1,4 @@
-"""image.py TREE WORK [--levels] : the build's own checks on what mingw's GCC makes of printed programs that hand calls over (Linux, no image is linked).
+"""gate.py TREE WORK [--levels] : the build's own checks on what mingw's GCC makes of printed programs that hand calls over (Linux, no image is linked).
 For each start: checked_sites on the assembly of every generated function against a1_bundle.call_sites, the calls in code order against
 a1_bundle.generated, and stack_walk on GCC's own frame sizes against a second computation, which follows chains of calls from the program's text.
 Then wrong texts, each of which the check must refuse; with --levels also at -O1, -Os, -O2 and -O3, where a right text may be refused, a wrong one never
@@ -58,6 +58,9 @@ def deepest(sizes, found, depth):
         if f.startswith("group_"):
             return sizes[f] + max(most(g, left) for g in calls[f])
         return sizes[f] + (max((most(g, left - 1) for g in calls[f]), default=0) if left > 1 else 0)
+    for left in range(1, depth):  # the short ones first, so that no question goes deep
+        for f in calls:
+            most(f, left)
     return most("root", depth)
 
 

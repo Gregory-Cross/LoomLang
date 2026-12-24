@@ -3,10 +3,27 @@
 Environment as for lab.py (LOOM_REPO, LOOM_WORK, LOOM_EVALUATOR) and LOOM_CHECKS, the folder of lab.py. Prints one JSON line: `verdicts` counts
 runs (a program has one per observer), `programs` the document's features as [programs that have it, sum], `runs` what the evaluator's records
 show, `other` the runs with another verdict than equal. Exit 1 if there are any (--allow-64 accepts those that stop at 64 frames)."""
-import argparse, collections, json, os, shutil, sys, time
+import argparse, collections, contextlib, json, os, shutil, sys, tempfile, time
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.environ["LOOM_CHECKS"])
 import draw, lab                                                                             # noqa: E402
+
+
+@contextlib.contextmanager
+def private():
+    """A work folder of this run alone (removed at the end): no other run can delete or reuse its images. Workers are forked, so they see it."""
+    old, lab.WORK = lab.WORK, None
+    with tempfile.TemporaryDirectory(prefix="run-", dir=old) as at:
+        lab.WORK = lab.Path(at)
+        yield
+    lab.WORK = old
+
+
+def own():
+    """One folder for each worker: two programs can have one text."""
+    if lab.WORK.name != str(os.getpid()):
+        lab.WORK = lab.WORK / str(os.getpid())
+        lab.WORK.mkdir()
 
 
 def refused(ref):
@@ -70,6 +87,7 @@ def difference(ref, got):
 
 def one(job):
     seed, observers = job
+    own()
     d = draw.make(seed)
     data, saved = lab.raw(d), {}
 
@@ -106,7 +124,7 @@ def main():
     a = a.parse_args()
     observers = lab.OBSERVERS if a.observers == "both" else (a.observers,)
     t, verdicts, has, runs, other, size = time.monotonic(), collections.Counter(), {}, collections.Counter(), {}, 0
-    with lab.pool(a.jobs) as pool:
+    with private(), lab.pool(a.jobs) as pool:
         for seed, features, how, rows, n in pool.map(one, [(s, observers) for s in range(a.first, a.last + 1)], chunksize=4):
             size += n
             runs.update(how)

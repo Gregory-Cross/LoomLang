@@ -1,4 +1,4 @@
-"""frames.py TREE [--write] : what the stored table compiler/m2/development/a1_jumps.json must say once a call in last place needs no frame.
+"""frames.py TREE a1_jumps|a1_rules|a1_compared [--write] : what the stored tables in compiler/m2/development must say once a call in last place needs no frame.
 The depth of every activation is counted here from the evaluator's record and the document alone: a call opens a frame above its caller's, but
 a call in last place stays in it. The entry as the run's root keeps its own frame. First the same count with the old rule (only a call
 of the definition itself stays) must give the stored numbers of every row. LOOM_EVALUATOR as for lab.py. --write changes the table in TREE."""
@@ -38,14 +38,19 @@ def depths(start, lines, old):
     return max(depth.values()), jumps
 
 
-def main(tree, write):
-    path = Path(tree) / "compiler/m2/development/a1_jumps.json"
+def main(tree, table, write):
+    path = Path(tree) / "compiler/m2/development" / (table + ".json")
     raw = path.read_bytes().decode()
     rows, starts, changed = json.loads(raw), {}, []
-    assert written(rows) == raw, "another way of writing the table"
+    text_rows = raw.split("\n")[1:-2]  # one row in each line
+    assert [json.loads(x.rstrip(",")) for x in text_rows] == rows, "another form of the table"
     for r in rows:
         starts[r["name"]] = r["start"] if "start" in r else dict(starts[r["of"]], grant=r["grant"], start=r["name"])
-    for r in rows:
+    skipped = 0
+    for k, r in enumerate(rows):
+        if "frames" not in r or "rules" in r or not r["streams"]["ordinary"]:  # refused before the entry, or its rules are made by the test
+            skipped += 1
+            continue
         lines = {o: record(starts[r["name"]], o) for o in ("ordinary", "linked-exact")}
         stored = r.get("whole", r["streams"])
         assert all(hashlib.sha256(lines[o]).hexdigest() == stored[o]["sha256"] for o in lines), r["name"]
@@ -54,17 +59,20 @@ def main(tree, write):
         now, _ = depths(starts[r["name"]], lines["ordinary"], False)
         if now != frames:
             changed.append([r["name"], r["frames"], min(now, LIMIT + 1)])
-            r["frames"] = min(now, LIMIT + 1)
+            old, end = '"frames":%d' % r["frames"], "," * text_rows[k].endswith(",")
+            assert text_rows[k].count(old) == 1
+            text_rows[k] = text_rows[k].replace(old, '"frames":%d' % min(now, LIMIT + 1))
             if "whole" in r and now <= LIMIT:
-                r["streams"] = r.pop("whole")
-    print(json.dumps(dict(rows=len(rows), old_rule="as stored", changed=changed)))
+                r["frames"], r["streams"] = now, r.pop("whole")
+                text_rows[k] = json.dumps(r, ensure_ascii=False, separators=(",", ":")) + end
+    print(json.dumps(dict(table=table, rows=len(rows), without_a_run=skipped, old_rule="as stored", changed=changed)))
     if write:
-        path.write_bytes(written(rows).encode())
+        path.write_bytes(("[\n" + "\n".join(text_rows) + "\n]\n").encode())
 
 
 def written(rows):
-    return "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":"), sort_keys=True) for r in rows) + "\n]\n"
+    return "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + "\n]\n"
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], "--write" in sys.argv)
+    main(sys.argv[1], sys.argv[2], "--write" in sys.argv)

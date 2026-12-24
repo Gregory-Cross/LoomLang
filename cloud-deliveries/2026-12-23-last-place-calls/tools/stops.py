@@ -9,7 +9,7 @@ import argparse, collections, copy, json, os, shutil, sys, time
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.environ["LOOM_CHECKS"])
 import draw, lab                                                                             # noqa: E402
-from compare import difference                                                               # noqa: E402
+from compare import difference, own, private                                                               # noqa: E402
 
 SEEDS = [1, 3, 25, 28, 34, 47, 50, 54, 57, 59, 78, 110, 115, 129, 130, 132, 137, 141, 145, 156]
 AFTER = ("before-quote", "hold", "commit")
@@ -59,6 +59,7 @@ def variants(d, es):
 
 
 def one(seed):
+    own()
     d = whole(seed)
     es, data = events(d), lab.raw(d)
     c, prefix = lab.text(data), lab.units(data)[0]
@@ -97,7 +98,7 @@ def main():
                 print(s, len(es), n, row, {k: v for k, v in draw.features(d).items() if v})
         return 0
     t, total, bad, texts, rows = time.monotonic(), collections.Counter(), {}, 0, []
-    with lab.pool(a.jobs) as pool:
+    with private(), lab.pool(a.jobs) as pool:
         for seed, n, p, counts, b, changed in pool.map(one, a.seeds or SEEDS):
             total.update(counts)
             texts += changed
