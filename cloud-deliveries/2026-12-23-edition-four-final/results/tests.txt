@@ -37,3 +37,18 @@ e3_offer exit 0 44s {"cases": 323, "not_supported_yet_so_not_run": 3, "images": 
 e3_shared exit 0 47s {"seconds": 45.8, "images": 183, "starts": 83, "runs": 4742, "twins": 17, "failed": []}
 runtime_finds exit 0 26s {"seconds": 25.2, "rows": {"literals": 72, "refusals": 328, "reports": 13, "numerals": 10}, "twins": 38, "failed": 0}
 e3_stops exit 0 83s {"seconds": 81.7, "images": 252, "starts": 107, "runs": 12852, "twins": 26, "failed": []}
+
+The tests that need the pinned compiler, by checks/on_linux2.py (gcc 13 for images, mingw for assembly text; NOT the pinned compiler):
+a1_offer exit 0 12s {"seconds": [8.5, 11.7], "images": 70, "runs": 146, "twins": 34, "emitter": 154, "failed": []}
+a1_rules exit 0 46s images 309, starts 451, runs 1804, twins 69, "failed": 0
+a1_jumps exit 0 70s images 228, starts 309, runs 1236, twins 42, "failed": 0
+test_a1_import exit 1: Linux has no module _winapi. The same on main without any patch.
+
+The probe build, Linux:
+set of edition 4: 1104 match. Edition 3's set: PASS, probe; PASS, probe, renamed.
+Edition 3's set, compiled: 421 of 434 ran under both observers, 0 failed, 13 not run (NOT A PASS by its own words: another compiler, and 13 documents that the compiler can't do yet).
+
+tools/older.py main against the final tree, mingw at -O2: 10 older profiles the same in both modes, a3a-pair and a3b-pair differ as expected.
+With one changed word planted in the runtime it says NOT AS EXPECTED.
+
+2,000 drawn starts, seeds 85001 to 85004 (drawn-*.txt): 4,000 runs, all equal. With one step more for `and`, `or`, `xor` in the blind evaluator: 160 of 400 runs differ.
