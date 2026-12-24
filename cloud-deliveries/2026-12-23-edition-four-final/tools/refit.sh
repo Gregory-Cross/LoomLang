@@ -11,4 +11,4 @@ cd "$W"; [ ! -d .git/rebase-merge ] || { echo "the rebase in $W isn't finished";
 mkdir -p "$OUT/patches"; rm -f "$OUT"/patches/*.patch; for c in $(git rev-list --reverse "$NEW"..series); do git diff --binary "$c~1" "$c" > "$OUT/patches/$(git log -1 --format=%s "$c").patch"; done
 (cd "$OUT/patches" && sha256sum *.patch > SHA256SUMS)
 echo "The new table of trees, compiler and reference/ocaml after each patch:"; for c in $(git rev-list --reverse "$NEW"..series); do echo "$(git log -1 --format=%s "$c") $(git rev-parse --short=7 "$c:compiler") $(git rev-parse --short=7 "$c:reference/ocaml")"; done
-python3 -B "$HERE/fit.py" "$W" "$OLD" "$PATCHES" "$NEW" "$OUT/patches"
+${PY:-python3} -B "$HERE/fit.py" "$W" "$OLD" "$PATCHES" "$NEW" "$OUT/patches"

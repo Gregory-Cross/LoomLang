@@ -9,7 +9,7 @@ def folder(p):
     files = sorted(git("-c", "core.quotepath=off", "ls-tree", "-r", "--name-only", "-z", commit + ":" + p).decode().split("\0")[:-1])
     return sha("".join("%s  %s\n" % (sha(blob(p + "/" + f)), f) for f in files).encode())
 E4 = "compiler/m2/editions/E4/"; v = {"COMMIT": commit, "TIME": datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %z")}
-for key, p in (("PAGE", E4 + "EDITION.md"), ("MEMBERS", E4 + "MEMBERS.md"), ("DIVISION", E4 + "DIVISION-PRICE.md"), ("DESCRIPTOR", E4 + "descriptor.json"), ("RUN", "reference/ocaml/run.py")): v[key + "_SHA"], v[key + "_GIT"] = sha(blob(p)), name(p)
+for key, p in (("PAGE", E4 + "EDITION.md"), ("MEMBERS", E4 + "MEMBERS.md"), ("DIVISION", E4 + "DIVISION-PRICE.md"), ("DESCRIPTOR", E4 + "descriptor.json"), ("CHECKS", E4 + "checks.json"), ("RUN", "reference/ocaml/run.py")): v[key + "_SHA"], v[key + "_GIT"] = sha(blob(p)), name(p)
 for key, p in (("TESTS", E4 + "tests"), ("SOURCES", "reference/ocaml/src")): v[key + "_SHA"], v[key + "_GIT"] = folder(p), name(p)
 run = blob("reference/ocaml/run.py").decode()
 for key in ("regular", "probe"):
