@@ -158,13 +158,15 @@ index aeed160e9a29851dc2e9c2885340b1ce6c41dcb7..48f6e34a0020294c7c1b0d06951d333d
      if before:
 diff --git a/compiler/m2/development/a4_ends.json b/compiler/m2/development/a4_ends.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..47a44c438792f6937f5792cf94304f5d2096850c
+index 0000000000000000000000000000000000000000..554d9a7a3f1fb83cd895ffb10b103817d6e681f0
 --- /dev/null
 +++ b/compiler/m2/development/a4_ends.json
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,16 @@
 +{
 +"quote-shl":{"ordinary":[3,3,"474389ad6987a386ef6a13ad22b6ce0b33a57effd97172a2807e50f53d6aad3a"],"linked-exact":[3,3,"065046c0eec4222ac83b176e24c970efa14ff743e2150a94199c51306c736169"]},
 +"record-shl":{"ordinary":[3,3,"1adb72c9ff0b204f6d00975c7585f0655b6a5a752f8e02aa8c13913a8418ff29"],"linked-exact":[3,3,"3a46041941e251c534ba33f63f19ad52831d1e824822709dfccafda446067732"]},
++"hold-shl":{"ordinary":[0,5,"7e17ae548c66de4d793d905ef476730d53104dbf127695b2e37ec182de418aa9"],"linked-exact":[0,5,"7ee6d1a1adb1ada770aa108ee845b4828853d4fc53475cc4a11ae78be2c487dd"]},
++"spent-shl":{"ordinary":[0,11,"da4d3f5807bdd895bfb1d51807a37ff6c1ae777d0c80ff8892afeb115a9fd5b4"],"linked-exact":[0,11,"2056b61063ffdaf7295350fa67ed685f70059be851ee717d5290728d053c5bc7"]},
 +"record-second-visit":{"ordinary":[3,9,"d07d51bbfb3d8f3f4f31bc747edc909829a81a17bf442990d02e88e26a7a2060"],"linked-exact":[3,9,"3f9bb36c764ead610936ff39dbe132ec27c0fb0b5a5595431afccdf79ce71165"]},
 +"account-compare":{"ordinary":[3,203,"313ee7cfaef97724f5f283e7bad2542f511d3abdcb7a7c55b3d7b9675b5bcf96"],"linked-exact":[3,203,"c10ac3510292292388fff070f77afe850dd6de514f04e5db096214f730cb5872"]},
 +"account-add":{"ordinary":[3,203,"42d6390874130305cb013739dc34e11220d4641496295bb74fdda8992a1af5fc"],"linked-exact":[3,203,"3acc7e0145e2c6e0a1a3aba1a5f0fefea7c04c52f2f4c6bd498677058b34b1fa"]},
@@ -178,19 +180,24 @@ index 0000000000000000000000000000000000000000..47a44c438792f6937f5792cf94304f5d
 +}
 diff --git a/compiler/m2/development/a4_ends.py b/compiler/m2/development/a4_ends.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..0ccd26821b66ae1ab3f7ade1d67ca558030ee1d0
+index 0000000000000000000000000000000000000000..71aaf86c800b9859cfbf2c08ca56500af837cc5b
 --- /dev/null
 +++ b/compiler/m2/development/a4_ends.py
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,167 @@
 +"""Compiled programs of a4-pair that meet a limit of the build, and one that only reports.
 +python -B a4_ends.py NEW_FOLDER               hold the build and run slots and the memory cap
 +python -B a4_ends.py --reference EVALUATOR    the evaluator's own limit of 8,000,000 digits, in a second. Nothing is built
 +
 +A run that meets a limit of the build is incomplete, exit 3 (E4-e). Its stream is the evaluator's up to the last whole line, and stderr names the limit, the site and the visit.
++Two starts, hold-shl and spent-shl, meet no limit: a limit or a count must not come into their record.
 +a4_ends.json has the exit, the number of lines and their SHA-256 for each observer: the first lines of the evaluator's own stream, or all of them for exit 0.
-+Most starts first pay for 50 left shifts of zero by 2^12 to 2^61, which leaves 4,530 units of work before 2^64-1; the event `d.c` after them asks for more.
++Most starts first pay for 50 products, and the event `d.c` after them asks for more than their images can count (see SMALL).
++hold-shl has the start of record-shl with a stop that is ordered at `hold`: it comes before the limit on the length, so the run is whole.
++spent-shl pays for a product of two numbers of 66,000 digits, more than 2^32 units of work. What is left of W for the shift behind it needs both words of what is spent. Its streams
++were made once by the evaluator (reference/ocaml, by linux-quickstart.py), which goes over all digits and needs about seven minutes for each observer. So --reference leaves it out.
 +The two quote bounds of a comparison need operands of about 2^61 digits, so no start here can meet them.
-+a1_compare.py must know each of these messages as the end of an incomplete run. The twins are images with a fault in the message. Each must be seen."""
++a1_compare.py must know each of these messages as the end of an incomplete run.
++The twins are images with a fault in the message, in the order of the two checks or in the count. Each must be seen."""
 +import argparse
 +from concurrent.futures import ThreadPoolExecutor
 +import hashlib
@@ -206,7 +213,7 @@ index 0000000000000000000000000000000000000000..0ccd26821b66ae1ab3f7ade1d67ca558
 +import a1_offer
 +
 +KEPT = json.loads((HERE / "a4_ends.json").read_text(encoding="utf-8"))
-+ORDER, HEADER = "a1_order.h", "a1.h"
++ORDER, HEADER, EVENT = "a1_order.h", "a1.h", "a4_event.h"
 +ACCOUNT = "if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,\"account capacity\");"
 +
 +
@@ -228,6 +235,13 @@ index 0000000000000000000000000000000000000000..0ccd26821b66ae1ab3f7ade1d67ca558
 +    shift = lambda a, b: ["prim", "shl", [a, b]]
 +    yield start("quote-shl", dict(r=shift("a", "b"), a=["literal", "one"], b=["literal", "far"]), "r", dict(x=2, one=1, far=2**62)), "quote capacity at d.r visit 1"
 +    yield start("record-shl", dict(r=shift("a", "b"), a=["literal", "one"], b=["literal", "far"]), "r", dict(x=2, one=1, far=2000001)), "record bytes at d.r visit 1"
++    document = start("hold-shl", dict(r=shift("a", "b"), a=["literal", "one"], b=["literal", "far"]), "r", dict(x=2, one=1, far=2000001))
++    document["context"]["schedule"] = dict(selection=["d", "r", 1], after="hold", cause="timer")
++    yield document, ""
++    document = start("spent-shl", dict(l=["let", "t", "s"], t=["prim", "and", ["m", "i"]], m=["prim", "mul", ["u", "v"]], u=["local", "d.x"], v=["local", "d.x"], i=["literal", "one"],
++                                       s=["prim", "shl", ["a", "b"]], a=["local", "d.l"], b=["literal", "far"]), "l", dict(x=["natural", 66000, "1" * 66000], one=1, far=2**30))
++    document["grant"] = dict(W=4357840814, C=10**6)
++    yield document, ""
 +    yield start("record-second-visit", dict(l=["let", "r", "c"], r=shift("a", "b"), a=["literal", "x"], b=["local", "d.x"], c=["call", "d", ["k"]], k=["literal", "far"]), "l", dict(x=1, far=2000001)), "record bytes at d.r visit 2"
 +    yield after_fifty("account-compare", ["prim", "compare", ["u", "v"]], 2000), "account capacity at d.c visit 1"
 +    for op in ("add", "sub", "and", "shr", "divmod"):
@@ -242,10 +256,13 @@ index 0000000000000000000000000000000000000000..0ccd26821b66ae1ab3f7ade1d67ca558
 +# and the reads have spent. a4_nat.c doesn't see it.
 +SPENT = 50504903
 +SMALL = (HEADER, "#include <stdint.h>\n", "#include <stdint.h>\n#undef SIZE_MAX\n#define SIZE_MAX ((size_t)%d)\n" % (SPENT + 1))
++STOP = "    if (!prepare_stop(r,f,e)) return false;\n    if (STOPPED(e)) return true;\n    size_t width"
 +# name, edit, start
 +TWINS = [
 +    ("a comparison meets the account without a message", (ORDER, ACCOUNT, ACCOUNT.replace("A1_LIMITED(r,e->i,ACCOUNT,", "fail(r,")), "account-compare"),
 +    ("a comparison names the other limit", (ORDER, ACCOUNT, ACCOUNT.replace("i,ACCOUNT,", "i,QUOTE,")), "account-compare"),
++    ("the limit on the length comes before the stop at hold", (EVENT, STOP, "    if (!a4_printable(e->request.c)) return A1_LIMITED(r,e->i,RECORD,\"record bytes\");\n" + STOP), "hold-shl"),
++    ("what is spent counts modulo 2^32", (EVENT, "(i<2?(uint32_t)(less>>(32*i)):0)", "(i<1?(uint32_t)(less>>(32*i)):0)"), "spent-shl"),
 +    ("every message names visit 1", (HEADER, "*n=(a4_limit_note){k,site,visit};", "*n=(a4_limit_note){k,site,visit>0};"), "record-second-visit"),
 +]
 +
@@ -321,13 +338,261 @@ index 0000000000000000000000000000000000000000..0ccd26821b66ae1ab3f7ade1d67ca558
 +            same = same and all(a1_compare.diagnostic(err.replace("\n", "\r\n").encode("utf-8"), code, text.encode("utf-8"), {}).values())
 +        return dict(case="%s, %s, %s" % (name, mode, observer), ok=same != bool(edits), seen=got + [err])
 +    jobs = [(d["start"], (d, limit), m, o, []) for d, limit in STARTS for m in ("production", "development") for o in ("ordinary", "linked-exact")]
-+    jobs += [("twin: " + name, next(s for s in STARTS if s[0]["start"] == where), "production", "ordinary", [edit]) for name, edit, where in TWINS]
++    twins = [("twin: " + name, next(s for s in STARTS if s[0]["start"] == where), "production", "ordinary", [edit]) for name, edit, where in TWINS]
 +    with ThreadPoolExecutor(3) as pool:
 +        rows = list(pool.map(one, jobs))
++        if all(r["ok"] for r in rows):  # the twins edit the text that the rows have judged
++            rows += pool.map(one, twins)
 +    failed = messages() + [r for r in rows if not r["ok"]]
 +    (args.folder / "report.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
-+    print(json.dumps(dict(starts=len(STARTS), runs=len(rows), twins=len(TWINS), failed=failed)))
++    print(json.dumps(dict(starts=len(STARTS), runs=len(rows), twins=len(rows) - len(jobs), failed=failed)))
 +    return 1 if failed or not rows else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/compiler/m2/development/a4_storage.json b/compiler/m2/development/a4_storage.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bdf366719bb823be478560e6008b29e84cf9072c
+--- /dev/null
++++ b/compiler/m2/development/a4_storage.json
+@@ -0,0 +1,9 @@
++{
++"mul":{"ordinary":{"whole":[5,"e41431aa9c7b6ae334ab7c4b980ca5672841dd7f72dc421b468041d2e9573d57"],"entry":[2,"59e25b0036755256a8e5786cff27b114785916b44997a67737a8ddb74d82e431"],"a":[3,"debb152f5534403a61007c78304631fba5867a1a3b428680fa4410c1e98fecdc"],"b":[4,"440625c5f763ea64f1083113b5a561be100e2101e9ab30d233b9a51db8fc119a"],"n":[5,"017d57ad66cef60745569472f667dbf2a55ea24ebcda1672e89210c21053d696"]},"linked-exact":{"whole":[5,"05994e1f7cfc802656e3260c4876e91f316f77bf7decd70df3cc554469db0450"],"entry":[2,"29d38f5058676d4a1fd479f334bbaeab67b63a631a38eaece365f0025ea542a7"],"a":[3,"b6f66f425f1544574a7338c4085bf99ede5da00c10996fe9aa06c6964420de9a"],"b":[4,"db40e44456f4b18068939fbcd1248000d03c18039a4acae33d12c5fb0cf0b462"],"n":[5,"7fa1609ffb7a28cb2df1ba20a661fd2a7fe87e869a818ca27a5fd536637d604d"]}},
++"funded":{"ordinary":{"whole":[5,"68ac9b761c6816f016ec7980a084d104a99a88b6d31bd5bf220532f8f28f009d"],"entry":[2,"9316fcff7f1a96ec36867744dbe6148545a34544f97db3f7e4b3da88d454f5af"],"a":[3,"12bb8dbe72e32a8047885de9d95eb09354525da22dd92b23b9275c076fa8cdbb"],"b":[4,"6a8185cd917f2974fc7363aecb03d6f74cd71bf83c549aca01cf9b36602612a2"],"n":[5,"e014d5198d1bc87089db1497d6b72874ddc9322240a2c0cadeecc39651f829fb"]},"linked-exact":{"whole":[5,"e90920fb9d2928c19f3a05719eaf56b193130156611a0e944e211286ae6bc57c"],"entry":[2,"f990a59972d085b2fb89a3b51df93b2e092dc79bfc91880865e66dff247e773b"],"a":[3,"9e2ab16002bbc8ac9d36d16e5d306cde7b1515e43606a85e7c65010b43d24605"],"b":[4,"16223d7f4bf9cf91b772f487e07ca672e5a60af1d18440369895edc722c21b11"],"n":[5,"b922c8e66bdc6fe3a8f988caeee16a8e0bc1b69f649420d24193c371845644b0"]}},
++"short":{"ordinary":{"whole":[5,"d524c273b6486fc4bb38f4ab4a7ade59b033326ed552fc584a469e30e7fc01e0"],"entry":[2,"fa4888d49c92f84122684c64a9e9d99f78c4cb6447a1604c2bda630435e8a2e6"],"a":[3,"d987b9d0e593102d1858fd03e6a54fe148d6373432b9989cb9ab6e037119a657"],"b":[4,"a1eb51e55269b127a4d69ac74ed31f04e979a465dc14b503afda25e97c534efb"],"n":[5,"344dbe0a4ad47b5b925e2750ed3f436d4916529600b7bfb6a5db0a49ac544d43"]},"linked-exact":{"whole":[5,"61ba22fc0d1a169bc642109b0262423f4e627590ba97be02b390f176d24d5651"],"entry":[2,"2f4d9240aae9f7555fa7243fc47fe6e6f56a09ee30f3ca395dfe1c9bceed3bfe"],"a":[3,"9c691605e94f99cc24a48753577cd309f3c6957e3182e0850f5eb76a1724e105"],"b":[4,"6313583ce1d490fbf6136bbffef18fed8076c72b584a38e6a79e99e5e90c42e4"],"n":[5,"8f8f2aae9c0b7b608e4b03b8443f6e720cee022100a7826290b1124a8ff57997"]}},
++"zero":{"ordinary":{"whole":[5,"e77ab6cb02d9c96adce93ac4558519ed2443499a124d9f1066e125a4fda2c36a"],"entry":[2,"051946df74ef23b3fbe261929660387062d94a49c03db2019a1075464ffec91b"],"a":[3,"7b8792eecebdfde2cf284939079a610a8bd13d95a35bfcd06ec36c406a412d1a"],"b":[4,"a31cc8d18ceb3cdfab8ad8a6a05e4bc4392ebbebffc6c668fcbaa023393f93b5"],"n":[5,"19763ee17246cddca5bde8ebabc5fa9edbdf84846b3a635fc70006cc60fd7338"]},"linked-exact":{"whole":[5,"8c3e4aae22817e538eebe648d8e6df93a18ce1bdc4fad6e0ef84f57a3fca1e6e"],"entry":[2,"8f197ae08b6de069e498f4e98af162b711ec295ad5f90c873fa132168b9d27f4"],"a":[3,"dcf41d89a170f87092d3fac17f4245c5eeb41f19932b9f3b8c93fe78cae4f433"],"b":[4,"41b38724309394ba4d25c908abf8061a44e34a43334b97960b4627e1d11c2419"],"n":[5,"9d4b7587fc6bb27e4ca33acad6ba3f4f910bc4ae30432eb990d4a61a5e2a1b55"]}},
++"mul-refused":{"ordinary":{"whole":[5,"f964a60b0cedba3ca0a44146473658d00b8108c4d7e7c0c7983b2e0e30da5442"],"entry":[2,"002ce0a498f1d2f4fd1a81fe0bc239643d8a0fc5c974b71af2319c2717e1157b"],"a":[3,"341c48f9a0c634f7d70cc0a657a1b3e6d6c08cab8ec6e9c2f1a93ab0b479f98f"],"b":[4,"e5866823fd0060cd092f82878b3ac453b73ea2e3c1870ffc7e30c86263f5ec31"]},"linked-exact":{"whole":[5,"da11efeabe775039b3536ee5327fd340806cc3c34901535b02e215fdb40ae849"],"entry":[2,"d1d2d5512c150b515dc8d32a5988562d90a4622dee931c80fd2f071a8242dce1"],"a":[3,"655bc5967c10f756958d6551a0a445548180fc9ab2dd42d0f11397f7bad0593e"],"b":[4,"7b2658c6d55deade43d3549f68cc80b98622e26dda12c93b2709b5894ffcf7fd"]}},
++"funded-refused":{"ordinary":{"whole":[5,"39d15b60a9ac4c45086b9018ec9ae9b7f754d355e9b566d88f0f8781ffb0509f"],"entry":[2,"54c4fd89fa7abdc13bb83ee782571a76fefaf53dafa622933b59fb1b7afef29d"],"a":[3,"d16d0dfbd2ddd1855afc6b9c76d26177629a70ad25e3a4cf0562b6ea2d4ef9d0"],"b":[4,"4688fe99f879a18271a783f757a36c960782c321c6f777e1f3525444d8e3313a"]},"linked-exact":{"whole":[5,"f0475fa307a2c88cf364c3e36446dec24322ad6d257c92a2fffdcae185e8789b"],"entry":[2,"64b9b3ff5d3aa4c2883f90590c8f1d4370a83e674999b946068d96e37f4190af"],"a":[3,"627dd06f2435a0cb30141399ce647d0029779dea51a07e9a5ccb458d01c9be30"],"b":[4,"78b65c712e60136dc1e4dd3fc2f70fa7ca8c9edc75aaaed10687d2dafa894bba"]}},
++"zero-refused":{"ordinary":{"whole":[5,"28f6e1591e7dd06733949bf0acd9224d26f0439c968ca5bedd0b2e7d6dd647ac"],"entry":[2,"5b7d56776aacdd76a7a4dc07eade1595eebaab25b08ca3f3394c5ec0f4579d34"],"a":[3,"850506a087b7060acd6eb7ceff579ff1e3fa9003ad4b56aec9ceab1da15f8776"],"b":[4,"948c675692a603c83d970c93b0554201f030ffff4522b57a8745dd2374ce456f"]},"linked-exact":{"whole":[5,"5efe2e1893806a23bf420cc01de443edb3f53b02c66cb327347ddba52e376506"],"entry":[2,"df56b75e452541a55aa679c823b6b3b8f3b17edb7f17f3bb5785bb09880e166d"],"a":[3,"a21c004041860ec2c5d3fa1731c87bb2266ddfe5bbc121adc90e8e421136adec"],"b":[4,"e19cae9285f2dc9cbda6570e6edda6842fef84fd5c5314480751599c49a309a6"]}}
++}
+diff --git a/compiler/m2/development/a4_storage.py b/compiler/m2/development/a4_storage.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..bd88590f550383b3cbd4df6abfc876d82a4d60d0
+--- /dev/null
++++ b/compiler/m2/development/a4_storage.py
+@@ -0,0 +1,225 @@
++"""Storage that runs out in a product or a division of a4-pair, at every request in turn. In each run everything must be given back.
++python -B a4_storage.py NEW_FOLDER               hold the build and run slots and the memory cap
++python -B a4_storage.py --reference EVALUATOR    a4_storage.json against the evaluator, in a second. Nothing is built
++
++The images are compiled from edited texts: malloc, calloc, realloc and free are counted, with the function that asked. The offer begins with n blanks, which the
++reader of the offer passes over. The n-th request from the decoding of the offer on is refused, and with a tab after the blanks every later one too. n goes from 1 to the last
++request of the whole run. So one image serves for each n, and nothing but the pinned compiler is needed. What the C library asks for itself isn't counted.
++A run with a refused request must end with exit 3. Its stream is the beginning of the evaluator's, or it has the program's own stop `memory guard` at an event that has its
++FullHold, and is then the beginning of the evaluator's stream for a stop that the start orders there (E4-e). If the buffer of the digits finds no room, stderr names that limit
++with the site and the visit, and the stream ends before the event, also where the construction would then be refused (E4-e, "No room for the workspace").
++a4_storage.json has for each start and observer the number of lines and the SHA-256 of the evaluator's stream, and of its stream for a stop at `hold` with the cause `memory guard`
++of each event. The text for a comparison comes from the image, by the same two ways, and must have that digest first.
++The twins are images with a fault in the ways out. Each must be seen."""
++import argparse
++from collections import Counter
++from concurrent.futures import ThreadPoolExecutor
++import hashlib
++import json
++from pathlib import Path
++import re
++import subprocess
++import sys
++
++HERE = Path(__file__).resolve().parent
++sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
++import a1_emit
++import a1_offer
++import a4_ends
++
++KEPT = json.loads((HERE / "a4_storage.json").read_text(encoding="utf-8"))
++OBSERVERS, GUARD = ("ordinary", "linked-exact"), "memory guard"
++X, Y, MUCH = 2**64 + 5, 2**33 + 1, 10**6
++# name: operation, operands, C, whether a buffer is asked for, whether the event gets its FullHold
++CASES = {"mul": ("mul", X, Y, MUCH, True, True), "funded": ("divmod", X, Y, MUCH, True, True), "short": ("divmod", Y, X, MUCH, False, True), "zero": ("divmod", X, 0, MUCH, False, True),
++         "mul-refused": ("mul", X, Y, 5, True, False), "funded-refused": ("divmod", X, Y, 5, True, False), "zero-refused": ("divmod", X, 0, 2, False, False)}
++NAT, CHILD, EVENT, RUNTIME = "m1_nat.h", "child.c", "a4_event.h", "m1_runtime.c"
++FUNCTIONS = """#include <stdlib.h>
++#include <malloc.h>
++void *asked_malloc(size_t size,const char *who);
++void *asked_calloc(size_t count,size_t size,const char *who);
++void *asked_realloc(void *old,size_t size,const char *who);
++void given_back(void *p);
++"""
++MACROS = """#define malloc(size) asked_malloc(size,__func__)
++#define calloc(count,size) asked_calloc(count,size,__func__)
++#define realloc(old,size) asked_realloc(old,size,__func__)
++#define free(p) given_back(p)
++"""
++COUNTED = FUNCTIONS + """static struct { void *at; const char *who; } handed[4096];
++static size_t asked,refuse_at; /* 0 until the offer is decoded */
++static bool from_then_on,unseen;
++static const char *refused="none";
++static bool refuse(const char *who) {
++    ++asked;
++    if (!refuse_at || (from_then_on?asked<refuse_at:asked!=refuse_at)) return false;
++    if (!strcmp(refused,"none")) refused=who;
++    return true;
++}
++static void *noted(void *p,const char *who) {
++    size_t i=0;
++    if (!p) return p;
++    while (i<sizeof handed/sizeof *handed && handed[i].at) ++i;
++    if (i==sizeof handed/sizeof *handed) unseen=true;
++    else { handed[i].at=p; handed[i].who=who; }
++    return p;
++}
++static void left(void *p) {
++    size_t i=0;
++    if (!p) return;
++    while (i<sizeof handed/sizeof *handed && handed[i].at!=p) ++i;
++    if (i==sizeof handed/sizeof *handed) unseen=true;
++    else handed[i].at=NULL;
++}
++void *asked_malloc(size_t size,const char *who) { return refuse(who)?NULL:noted(malloc(size),who); }
++void *asked_calloc(size_t count,size_t size,const char *who) { return refuse(who)?NULL:noted(calloc(count,size),who); }
++void *asked_realloc(void *old,size_t size,const char *who) {
++    if (refuse(who)) return NULL;
++    left(old);
++    void *p=realloc(old,size);
++    if (!p) unseen=true; /* a real lack of storage is no test */
++    return noted(p,who);
++}
++void given_back(void *p) { left(p); free(p); }
++static void storage_from(const unsigned char *bytes,size_t length) {
++    size_t n=0;
++    while (n<length && bytes[n]==' ') ++n;
++    asked=0; refuse_at=n; from_then_on=n<length && bytes[n]=='\\t';
++}
++static void storage_told(void) {
++    fprintf(stderr,"storage: requests %u, refused %s, kept",(unsigned)asked,refused);
++    for (size_t i=0;i<sizeof handed/sizeof *handed;++i) if (handed[i].at) fprintf(stderr," %s",handed[i].who);
++    fprintf(stderr,"%s\\n",unseen?" UNKNOWN":"");
++}
++""" + MACROS
++READ = "    wire w = {.next = bytes, .end = bytes + length, .text = text};\n"
++COUNTING = [(NAT, "#include <stdint.h>\n", "#include <stdint.h>\n" + FUNCTIONS + MACROS), (CHILD, '#include "live.h"\n', '#include "live.h"\n' + COUNTED),
++            (CHILD, READ, "    storage_from(bytes, length);\n" + READ), (CHILD, "    return exit_code;\n", "    storage_told();\n    return exit_code;\n")]
++BUFFERED, LIMIT = "digit buffer at d.n visit 1", "loom limit: digit buffer at d.n visit 1\nm1 child: digit buffer\n"
++TOLD = re.compile(r"storage: requests (\d+), refused (\w+), kept((?: \w+)*)\n\Z")
++BUFFER = 'if (!scratch) return A1_LIMITED(r,e->i,DIGITS,"digit buffer");'
++PARTS = "static void discard_parts(run *r,event *e) {\n"
++# name, edit, start, and words that a complaint must have
++TWINS = [
++    ("the buffer of a product isn't given back", (EVENT, "    free(scratch);\n", ""), "mul", "kept reckon"),
++    ("the buffer of a division isn't given back", (EVENT, "    free(scratch);\n", ""), "funded", "kept reckon"),
++    ("quotient and remainder stay if there is no room for the pair", (RUNTIME, PARTS, PARTS + "    (void)r; (void)e; return;\n"), "funded", "refused allocate_block: kept allocate_block"),
++    ("no room for the buffer is told as a stop", (EVENT, BUFFER, "if (!scratch) { if (!prepare_stop(r,f,e)) return false; e->state=HOST; return true; }"), "funded", "refused reckon: the stream or stderr"),
++    ("the same before a refusal", (EVENT, BUFFER, "if (!scratch) { if (!prepare_stop(r,f,e)) return false; e->state=HOST; return true; }"), "funded-refused", "refused reckon: the stream or stderr"),
++]
++
++
++def start(name, stop=None):
++    op, x, y, construction, *_ = CASES[name]
++    document = a4_ends.start(name, dict(n=["prim", op, ["a", "b"]], a=["local", "d.x"], b=["literal", "y"]), "n", dict(x=x, y=y))
++    document["grant"] = dict(W=MUCH, C=construction)
++    if stop:
++        document["context"]["schedule"] = dict(selection=["d", stop, 1], after="hold", cause=GUARD)
++    return document
++
++
++def digest(text):
++    return [text.count("\n"), hashlib.sha256(text.encode("utf-8")).hexdigest()]
++
++
++def reference(evaluator):
++    failed, runs = [], 0
++    for name in CASES:
++        for observer in OBSERVERS:
++            for event, due in KEPT[name][observer].items():
++                wire = a1_offer.raw(start(name, None if event == "whole" else event))
++                run = subprocess.run([str(evaluator), "ENDS/" + name, observer, "program-stdin", str(len(wire))], input=wire, capture_output=True, timeout=60)
++                got = [run.returncode, *digest(run.stdout.decode("utf-8"))]
++                runs += 1
++                if got != [0, *due]:
++                    failed.append([name, observer, event, got])
++    print(json.dumps(dict(starts=len(CASES), runs=runs, failed=failed)))
++    return 1 if failed else 0
++
++
++def offer(document, observer, blanks=""):
++    return blanks.encode() + a1_emit.prepare(a1_offer.raw(document), observer)[1]
++
++
++def run(program, wire):
++    """Exit, stream, stderr without the last line, the number of requests, the function that was refused, and what was not given back."""
++    code, text, err, live = a1_offer.child(program, wire)
++    told = TOLD.search(err)
++    if not told:
++        return code, text, err, 0, "none", "without a word of the storage"
++    kept = told[3].strip()
++    if any(live.get(k, -1) != v for k, v in dict(evidence="ok", held_before_close=0, held_by_walk=0).items()) or any(
++            live.get(a, -1) != live.get(b) for a, b in (("blocks_allocated", "blocks_freed"), ("owners_acquired", "owners_released"), ("pool_acquired", "pool_released_at_close"))):
++        kept = (kept + " blocks or owners by the live record: " + json.dumps(live)).strip()
++    return code, text, err[:told.start()], int(told[1]), told[2], kept
++
++
++def judged(name, texts, seen):
++    """What is wrong with a run in which a request was refused, or None, and how it ended."""
++    code, text, err, _, who, kept = seen
++    if who == "none" or kept or code != 3:
++        return "no request was refused" if who == "none" else "kept " + kept if kept else "exit %d" % code, None
++    if who == "reckon":  # the only thing that it asks for is the buffer
++        before = "".join(texts["whole"].splitlines(True)[:3])  # entry, a and b
++        return None if CASES[name][4] and [text, err] == [before, LIMIT] else "the stream or stderr isn't that of the limit: " + repr(err), BUFFERED
++    if texts["whole"].startswith(text):
++        return "stderr of another end: " + repr(err) if "loom limit" in err else None, "a beginning"
++    for event, stop in texts.items():
++        if stop.startswith(text):
++            return None if err == "m1 child: %s\n" % GUARD or text != stop else "stderr of another end: " + repr(err), "stop at " + event
++    return "the stream is neither a beginning of the record nor of a right stop", None
++
++
++def tried(build, name, observer, label=None, edits=()):
++    """All runs of one start: the complaints, the number of runs and how often each end was seen."""
++    program = build(label or name, start(name), "production", [*COUNTING, *edits])
++    texts, bad, ends, last = {}, [], Counter(), 0
++    for event, due in KEPT[name][observer].items():
++        document = start(name, None if event == "whole" else event)
++        code, text, err, requests, _, kept = run(program, offer(document, observer))
++        texts[event] = text.replace(json.dumps(document["context"]["schedule"], separators=(",", ":"), sort_keys=True), '"no-external-interruption"')
++        if [code, err, digest(text)] != [0, "", due]:
++            bad.append("%s, %s, %s: exit %d, stderr %r, %s" % (name, observer, event, code, err, digest(text)))
++        if kept:
++            bad.append("%s, %s, %s, refused none: kept %s" % (name, observer, event, kept))
++        last = requests if event == "whole" else last
++    for later in ("", "\t"):
++        for n in range(1, last + 1):
++            seen = run(program, offer(start(name), observer, " " * n + later))
++            wrong, end = judged(name, texts, seen)
++            ends[end] += 1
++            if wrong:
++                bad.append("%s, %s, request %d of %d%s, refused %s: %s" % (name, observer, n, last, " and all later" if later else "", seen[4], wrong))
++    # A buffer is asked for once. The room for the result is there only after the FullHold, and without it the program stops itself.
++    if ends[BUFFERED] != 2 * CASES[name][4] or (ends["stop at n"] > 0) != CASES[name][5]:
++        bad.append("%s, %s: the ends %s" % (name, observer, dict(ends)))
++    return bad, len(texts) + 2 * last, ends
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    parser.add_argument("folder", type=Path, nargs="?", help="new folder for the builds and report.json, outside the repository")
++    parser.add_argument("--reference", type=Path, metavar="EVALUATOR")
++    args = parser.parse_args()
++    if (args.folder is None) == (args.reference is None):
++        parser.error("either a new folder or --reference")
++    if args.reference:
++        return reference(args.reference)
++    args.folder.mkdir()
++    build, _ = a1_offer.workshop(args.folder)
++    with ThreadPoolExecutor(3) as pool:
++        jobs = [(name, observer) for name in CASES for observer in OBSERVERS]
++        rows = list(pool.map(lambda job: tried(build, *job, label="%s, %s" % job), jobs))
++        failed = [line for bad, _, _ in rows for line in bad]
++        # The twins edit the text that is judged above, so they come only after a clean run.
++        twins = [] if failed else list(pool.map(lambda t: tried(build, t[2], "ordinary", "twin: " + t[0], [t[1]]), TWINS))
++    missed = [t[0] for t, (bad, _, _) in zip(TWINS, twins) if not any(t[3] in line for line in bad)]
++    ends = dict(sum((e for _, _, e in rows), Counter()))
++    report = dict(starts=len(CASES), runs=sum(r[1] for r in rows + twins), ends=ends, twins=len(twins), missed=missed, failures=len(failed), failed=failed[:20])
++    (args.folder / "report.json").write_text(json.dumps(dict(report, failed=failed, seen=[t[0] for t in twins]), indent=1), encoding="utf-8")
++    print(json.dumps(report))
++    return 1 if failed or missed or not rows else 0
 +
 +
 +if __name__ == "__main__":
@@ -1621,10 +1886,10 @@ index dab481c2198d0742b20b09839b961fc0e946474d..babcbafab448120151873f3aabe7c769
          data.descriptors, data.admission, data.mapping,
      )
 diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
-index 8d93cb12684ae26d0fa43e3aef2ba692f3caed2a..7a94c6b9a6236f54de24071dfc45c753ff35b430 100644
+index 9e2d7ef0c511645f0547812319ae4d2385cb2593..8520d89dcc6390dc2a77d8799b3bac067643ed38 100644
 --- a/compiler/m2/machine/a1_emit.py
 +++ b/compiler/m2/machine/a1_emit.py
-@@ -481,7 +481,7 @@ def later(row):
+@@ -507,7 +507,7 @@ def later(row):
  # A row whose stream is too long for a file. It names the stream by digest, bytes and records, and the holds at its end. A plan names
  # it with this answer, and only development/stream_compare.py can pass it. development/long_rows.py makes such a table.
  LONG="long-row-1"

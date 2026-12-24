@@ -939,10 +939,10 @@ index 0000000000000000000000000000000000000000..69a3c69d9a56d1d0c357733ec12fa73e
 +    sys.exit(main())
 diff --git a/compiler/m2/development/a4_set.json b/compiler/m2/development/a4_set.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..97b00dda23bbfe2acfef5668c30ee44e966a2edc
+index 0000000000000000000000000000000000000000..0a12f7f7d8770a5a1d0921564264a644c756e83a
 --- /dev/null
 +++ b/compiler/m2/development/a4_set.json
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,224 @@
 +{
 +"far-shl-1-65b-64.5-1":[["incomplete", "loom limit: quote capacity at d.t visit 1\nm1 child: quote capacity"]],
 +"screen-mul-r":[["refused", "refused: analysis as a live primitive operand at d.n2\nm1 child: analysis as a live primitive operand at d.n2"]],
@@ -1033,18 +1033,150 @@ index 0000000000000000000000000000000000000000..97b00dda23bbfe2acfef5668c30ee44e
 +"refuses-equal-contents":[["refused", "refused: catalogue: two entries hold one value\nm1 child: catalogue: two entries hold one value"]],
 +"refuses-two-parents":[["refused", "Subject repeated site"]],
 +"refuses-an-entry-with-rules":[["refused", "E3 entry with one body"]],
-+"refuses-an-analysis-in-an-else-of-a-rule":[["refused", "refused: analysis as a live primitive operand at f.z\nm1 child: analysis as a live primitive operand at f.z"]]
++"refuses-an-analysis-in-an-else-of-a-rule":[["refused", "refused: analysis as a live primitive operand at f.z\nm1 child: analysis as a live primitive operand at f.z"]],
++"stored-case-number-equals-its-count":[["only reported", ""]],
++"written-case-number-equals-its-count":[["only reported", ""]],
++"branch-number-equals-its-count":[["only reported", ""]],
++"pattern-number-equals-its-count":[["only reported", ""]],
++"add-not-under-prim-is-refused":[["refused", "Subject site kind"]],
++"mul-not-under-prim-is-refused":[["refused", "Subject site kind"]],
++"refuses-a-program-as-text":[["refused", "Subject program"]],
++"refuses-sites-as-list":[["refused", "Subject definition"]],
++"refuses-arguments-as-object":[["refused", "Subject list of child sites"]],
++"refuses-an-empty-site-form":[["refused", "Subject site kind"]],
++"refuses-an-unknown-pattern":[["refused", "Subject pattern"]],
++"refuses-a-pattern-with-two-children":[["refused", "Subject pattern"]],
++"refuses-a-number-as-else":[["refused", "Subject child"]],
++"refuses-an-unknown-pool-form":[["refused", "Subject pool value"]],
++"refuses-a-schedule-as-number":[["refused", "E4 context"]],
++"refuses-another-schedule-text":[["refused", "E4 context"]],
++"refuses-another-moment-of-a-stop":[["refused", "refused: image or offer\nm1 child: image or offer"]],
++"refuses-a-stop-at-visit-0":[["refused", "refused: image or offer\nm1 child: image or offer"]],
++"refuses-a-stop-in-no-definition":[["refused", "refused: image or offer\nm1 child: image or offer"]],
++"refuses-a-stop-at-no-site":[["refused", "refused: image or offer\nm1 child: image or offer"]],
++"refuses-a-stop-at-a-let":[["refused", "refused: image or offer\nm1 child: image or offer"]],
++"refuses-a-stop-at-another-entry":[["refused", "refused: image or offer\nm1 child: image or offer"]],
++"refuses-an-unknown-entry":[["refused", "Subject entry"]],
++"refuses-a-mark-in-a-listed-choice":[["refused", "Choice name a.b has a mark of the printed form, one of . ( ) , ⟨ ⟩"]],
++"refuses-a-mark-in-a-mapped-choice":[["refused", "Choice name a(b has a mark of the printed form, one of . ( ) , ⟨ ⟩"]],
++"case-of-a-choice-declared-twice":[["only reported", ""]],
++"stored-case-of-a-choice-declared-twice":[["only reported", ""]],
++"screen-under-a-tuple-of-a-rule":[["refused", "refused: analysis as a live primitive operand at f.c\nm1 child: analysis as a live primitive operand at f.c"]],
++"screen-under-a-case-of-a-rule":[["refused", "refused: analysis as a live primitive operand at f.c\nm1 child: analysis as a live primitive operand at f.c"]],
++"refuses-admission-mode":[["refused", "E4 members"]],
++"refuses-rule-mode":[["refused", "E4 members"]],
++"refuses-guard-mode":[["refused", "E4 members"]],
++"refuses-a-reading":[["refused", "E4 members"]],
++"refuses-a-loop":[["refused", "Subject site kind"]],
++"refuses-a-guarded-call":[["refused", "E3 f.c: parts"]],
++"refuses-a-call-without-arguments":[["refused", "Subject call arity"]],
++"refuses-a-statement":[["refused", "E4 members"]],
++"report-place-as-written":[["only reported", ""]],
++"refuses-a-byte-order-mark":[["refused", "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]],
++"refuses-true-as-a-number":[["refused", "Subject pool value"]],
++"refuses-a-sign":[["refused", "E4 numeral"]],
++"refuses-a-fraction":[["refused", "E4 number 5.0"]],
++"refuses-an-exponent":[["refused", "E4 number 5e0"]],
++"refuses-a-backslash":[["refused", "E4 escaped string"]],
++"refuses-a-member-twice":[["refused", "duplicate key"]],
++"refuses-no-declarations":[["refused", "E4 members"]],
++"refuses-no-builtin-pool":[["refused", "E4 members"]],
++"refuses-no-selection":[["refused", "E4 members"]],
++"refuses-no-admissions":[["refused", "E4 members"]],
++"refuses-more-in-context":[["refused", "refused: invalid M1-offer-1 envelope\nm1 child: invalid M1-offer-1 envelope"]],
++"refuses-no-build":[["refused", "Subject context"]],
++"refuses-more-in-descriptors":[["refused", "Subject descriptors"]],
++"refuses-no-hash":[["refused", "descriptor labels other than K0 and H0"]],
++"refuses-more-in-program":[["refused", "E3 members of the program"]],
++"refuses-no-entry":[["refused", "Subject program"]],
++"refuses-more-in-definition":[["refused", "E3 f: members of a definition"]],
++"refuses-no-parameters":[["refused", "Subject definition"]],
++"refuses-root-and-rules":[["refused", "Subject root and rules"]],
++"refuses-no-root-no-rules":[["refused", "Subject root or list of rules"]],
++"refuses-more-in-rule":[["refused", "Subject root or list of rules"]],
++"refuses-no-patterns":[["refused", "Subject root or list of rules"]],
++"refuses-no-grant":[["refused", "E4 members"]],
++"refuses-more-in-grant":[["refused", "refused: invalid M1-offer-1 envelope\nm1 child: invalid M1-offer-1 envelope"]],
++"report-no-W":[["only reported", ""]],
++"report-empty-grant":[["only reported", ""]],
++"refuses-more-in-schedule":[["refused", "E4 context"]],
++"refuses-no-cause":[["refused", "E4 context"]],
++"refuses-a-number-as-text":[["refused", "refused: invalid M1-offer-1 envelope\nm1 child: invalid M1-offer-1 envelope"]],
++"refuses-another-export":[["refused", "E4 context"]],
++"refuses-another-scope":[["refused", "E4 context"]],
++"refuses-another-canonical":[["refused", "descriptor labels other than K0 and H0"]],
++"refuses-another-hash":[["refused", "descriptor labels other than K0 and H0"]],
++"refuses-a-number-in-quotes":[["refused", "Subject pool value"]],
++"refuses-another-width":[["refused", "Subject pool value"]],
++"refuses-the-digit-2":[["refused", "Subject pool value"]],
++"refuses-a-zero-above":[["refused", "refused: invalid M1-offer-1 envelope\nm1 child: invalid M1-offer-1 envelope"]],
++"refuses-no-digits":[["refused", "Subject pool value"]],
++"refuses-equal-tuples":[["refused", "refused: catalogue: two entries hold one value\nm1 child: catalogue: two entries hold one value"]],
++"refuses-a-value-in-itself":[["refused", "refused: catalogue: an entry contains itself\nm1 child: catalogue: an entry contains itself"]],
++"refuses-an-unknown-slot":[["refused", "refused: catalogue: a slot names no entry\nm1 child: catalogue: a slot names no entry"]],
++"refuses-an-unknown-admission":[["refused", "refused: catalogue: a handle names no entry\nm1 child: catalogue: a handle names no entry"]],
++"refuses-two-offered":[["refused", "E4 one offered handle"]],
++"refuses-none-offered":[["refused", "E4 one offered handle"]],
++"refuses-an-unknown-listed-label":[["refused", "refused: catalogue: a reserved label names no entry\nm1 child: catalogue: a reserved label names no entry"]],
++"refuses-a-grant-in-quotes":[["refused", "refused: invalid M1-offer-1 envelope\nm1 child: invalid M1-offer-1 envelope"]],
++"refuses-null-declarations":[["refused", "E3 declarations"]],
++"refuses-a-selection-of-two":[["refused", "refused: invalid M1-offer-1 envelope\nm1 child: invalid M1-offer-1 envelope"]],
++"refuses-an-empty-definition-name":[["refused", "E3 : names"]],
++"refuses-a-dot-in-definition":[["refused", "E3 f.g: names"]],
++"refuses-an-empty-site-name":[["refused", "E3 f: names"]],
++"refuses-a-dot-in-site":[["refused", "E3 f: names"]],
++"refuses-an-empty-parameter":[["refused", "E3 f: names"]],
++"refuses-a-dot-in-parameter":[["refused", "E3 f: names"]],
++"refuses-an-empty-variable":[["refused", "E3 f: names of rule 0"]],
++"refuses-a-dot-in-variable":[["refused", "E3 f: names of rule 0"]],
++"refuses-a-parameter-twice":[["refused", "E3 f: two things with one name"]],
++"refuses-a-site-as-parameter":[["refused", "E3 f: two things with one name"]],
++"refuses-close-bracket-in-choice":[["refused", "Choice name a) has a mark of the printed form, one of . ( ) , ⟨ ⟩"]],
++"refuses-comma-in-choice":[["refused", "Choice name a, has a mark of the printed form, one of . ( ) , ⟨ ⟩"]],
++"refuses-open-angle-in-choice":[["refused", "Choice name a⟨ has a mark of the printed form, one of . ( ) , ⟨ ⟩"]],
++"refuses-close-angle-in-choice":[["refused", "Choice name a⟩ has a mark of the printed form, one of . ( ) , ⟨ ⟩"]],
++"refuses-a-loose-site":[["refused", "Subject disconnected site"]],
++"refuses-a-loose-site-under-rules":[["refused", "Subject disconnected site"]],
++"refuses-a-child-not-there":[["refused", "Subject child"]],
++"refuses-an-entry-without-parameter":[["refused", "E3 entry with one parameter"]],
++"refuses-an-entry-with-two-parameters":[["refused", "E3 entry with one parameter"]],
++"refuses-a-shared-rule-body":[["refused", "Subject repeated site"]],
++"refuses-a-root-below-itself":[["refused", "Subject repeated site"]],
++"refuses-one-site-twice-in-get":[["refused", "Subject repeated site"]],
++"refuses-one-site-twice-in-tuple":[["refused", "Subject repeated site"]],
++"refuses-an-unbound-local":[["refused", "Subject binder of a local"]],
++"refuses-a-local-of-two-binders":[["refused", "Subject binder of a local"]],
++"refuses-a-let-in-its-initializer":[["refused", "Subject binder of a local"]],
++"refuses-an-arm-in-the-else":[["refused", "Subject binder of a local"]],
++"refuses-an-arm-in-another":[["refused", "Subject binder of a local"]],
++"refuses-a-variable-of-another-rule":[["refused", "Subject binder of a local"]],
++"refuses-a-parameter-in-a-rule":[["refused", "Subject binder of a local"]],
++"refuses-an-unknown-call":[["refused", "Subject call target"]],
++"refuses-too-few-arguments":[["refused", "Subject call arity"]],
++"refuses-an-unknown-literal":[["refused", "Subject reference y"]],
++"error-before-ground":[["refused", "E4 context"]],
++"ground-before-screen":[["only reported", ""]],
++"refuses-an-analysis-in-add":[["refused", "refused: analysis as a live primitive operand at d.k\nm1 child: analysis as a live primitive operand at d.k"]],
++"refuses-an-analysis-in-a-branch-not-taken":[["refused", "refused: analysis as a live primitive operand at d.k\nm1 child: analysis as a live primitive operand at d.k"]],
++"report-with-other-names":[["only reported", ""]],
++"analysis-of-choice-declared-twice":[["only reported", ""]],
++"branch-twice-of-choice-declared-twice":[["refused", "refused: the start has 2 pre-entry faults; the pages fix no order among them, so no report is defined\nm1 child: the start has 2 pre-entry faults; the pages fix no order among them, so no report is defined"]],
++"screen-in-initializer-of-let-of-rule":[["refused", "refused: analysis as a live primitive operand at f.c\nm1 child: analysis as a live primitive operand at f.c"]],
++"screen-in-body-of-let-of-rule":[["refused", "refused: analysis as a live primitive operand at f.c\nm1 child: analysis as a live primitive operand at f.c"]],
++"refuses-minus-zero":[["refused", "E4 numeral"]],
++"two-grounds-for-one-observer":[["only reported", ""], ["refused", "refused: the start has 2 pre-entry faults; the pages fix no order among them, so no report is defined\nm1 child: the start has 2 pre-entry faults; the pages fix no order among them, so no report is defined"]],
++"screen-under-one-let":[["refused", "refused: analysis as a live primitive operand at d.k\nm1 child: analysis as a live primitive operand at d.k"]]
 +}
 diff --git a/compiler/m2/development/a4_set.py b/compiler/m2/development/a4_set.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..1605271dc68551e0b5b33370d0b041adca428c04
+index 0000000000000000000000000000000000000000..0691b262075e292ce7aab8b4c8fe40a00972d32b
 --- /dev/null
 +++ b/compiler/m2/development/a4_set.py
 @@ -0,0 +1,89 @@
-+"""The 565 documents of a4-pair (editions/E4/tests) in compiled programs, against the stored records.
++"""The 843 documents of a4-pair (editions/E4/tests) in compiled programs, against the stored records.
 +python -B a4_set.py NEW_FOLDER [--set small] [--only TEXT] [--part K/N]     hold the build and run slots and the memory cap
 +
-+Each document runs for both observers in both build modes: 2,260 runs. A run is one of
++Each document runs for both observers in both build modes: 3,372 runs. A run is one of
 +  match          exit 0 and the record of the set, byte for byte
 +  only reported  the same, but the record is a report before entry
 +  refused        the compiler refuses the document, or the image does with exit 2, no record and a line `refused: ...`, and so must every evaluator
@@ -1130,8 +1262,131 @@ index 0000000000000000000000000000000000000000..1605271dc68551e0b5b33370d0b041ad
 +
 +if __name__ == "__main__":
 +    sys.exit(main())
+diff --git a/compiler/m2/development/a4_texts.py b/compiler/m2/development/a4_texts.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0400a10ad71c06bcd44b91303aa2d53e8e436433
+--- /dev/null
++++ b/compiler/m2/development/a4_texts.py
+@@ -0,0 +1,117 @@
++"""Texts that edition 4's reader has to refuse and that no line of editions/E4/tests/starts.jsonl can hold, since they are no JSON or have a line feed inside (E4-a, Text and White space).
++python -B a4_texts.py --cmd "./my-evaluator {key} {observer} program-stdin {bytes}"     the command as for editions/E4/tests/run.py; about two seconds
++python -B a4_texts.py --writer                                                          the reader of the writer of compiled programs (machine/a1_emit.py)
++
++All texts are made from one document of the set, row-local-read-hold, by one change of its bytes. A text with white space where the page allows it must give the record that the set has for the document.
++Every other one must be refused: exit 2, nothing on standard output, and what run.py asks for on standard error. Each text goes to both observers. First two stand-ins show that this test can
++fail: one that takes every text, one that refuses every text. Exit 0 only if all is as it must be."""
++import argparse
++import json
++import lzma
++from pathlib import Path
++import runpy
++import shlex
++import subprocess
++import sys
++import tempfile
++
++HERE = Path(__file__).resolve().parent
++SET = HERE.parent / "editions/E4/tests"
++NAME, OBSERVERS, MOST = "row-local-read-hold", ("ordinary", "linked-exact"), 8_000_000
++
++
++def texts(line):
++    """[(what, the bytes, are they a document?)]; line: the document without its line feed"""
++    def put(old, new, refused=True):
++        assert line.count(old) == 1, old
++        return line.replace(old, new), not refused
++    number = lambda what, digits: (what, *put(b'"x":5', b'"x":' + digits))
++    inside = lambda what, new: (what, *put(b'"why"', b'"' + new + b'"'))
++    between = lambda what, space, refused: (what, *put(b'"pool":{"x":5}', (b'"pool" : { "x" : 5 }').replace(b" ", space), refused))
++    yield from (number("a zero before 5", b"05"), number("two zeros", b"00"), number("-00", b"-00"), number("a plus sign", b"+5"), number("a point and no digit after it", b"5."),
++                number("a point and no digit before it", b".5"), number("sixteen as the base", b"0x5"), number("NaN", b"NaN"), number("Infinity", b"Infinity"), number("-Infinity", b"-Infinity"), number("a line between digits", b"5_0"),
++                number("nothing where a value is due", b""), number("undefined", b"undefined"), number("a digit that isn't ASCII", "\u0665".encode()), number("a word without quotes", b"x"))
++    yield "a zero before the visit of the selection", *put(b'"selection":["d","r",1],"start"', b'"selection":["d","r",01],"start"')
++    yield from (inside("a line feed in a string", b"w\nhy"), inside("a tab in a string", b"w\thy"), inside("the byte 0 in a string", b"w\0hy"), inside("the byte 0x1F in a string", b"w\x1fhy"), inside("a string that isn't closed", b'why" ,"'),
++                inside("0x80 alone", b"\x80"), inside("0x80 after a whole character", "\u00e9".encode() + b"\x80"), inside("a first byte without the rest", b"\xc3"), inside("two of three bytes", b"\xe2\x82"), inside("three of four bytes", b"\xf0\x9f\x98"),
++                inside("a slash in two bytes", b"\xc0\xaf"), inside("a slash in three bytes", b"\xe0\x80\xaf"), inside("U+FFFF in four bytes", b"\xf0\x8f\xbf\xbf"), inside("half of a pair, U+D800", b"\xed\xa0\x80"), inside("half of a pair, U+DFFF", b"\xed\xbf\xbf"),
++                inside("U+110000", b"\xf4\x90\x80\x80"), inside("the byte 0xF5", b"\xf5\x80\x80\x80"), inside("the byte 0xFF", b"\xff"), inside("Latin-1", b"\xe9"))
++    yield from (between("spaces between the tokens", b" ", False), between("tabs", b"\t", False), between("line feeds", b"\n", False), between("CR and LF", b"\r\n", False), between("a form feed", b"\f", True), between("a vertical tab", b"\v", True),
++                between("the byte 0", b"\0", True), between("a space of two bytes, U+00A0", "\u00a0".encode(), True), between("U+2028", "\u2028".encode(), True), between("the mark U+FEFF inside", "\ufeff".encode(), True))
++    yield "white space before and after", b" \t\r\n" + line + b" \t\r\n\n", True
++    yield from (("a comma after the last member", *put(b'"x":5}', b'"x":5,}')), ("a comma after the last item", *put(b'"offered":["h"]', b'"offered":["h",]')), ("a comma missing", *put(b'"offered":["h"],', b'"offered":["h"]')),
++                ("single quotes", *put(b'"P"', b"'P'")), ("a comment", *put(b'"pool":', b'/* */"pool":')), ("a name without quotes", *put(b'"pool":', b"pool:")))
++    yield from (("nothing at all", b"", False), ("white space alone", b" \n", False), ("the last brace is missing", line[:-1], False), ("one brace too many", line + b"}", False), ("two documents", line + b"\n" + line, False), ("a word after the document", line + b" x", False),
++                ("a list around the document", b"[" + line + b"]", False), ("a number", b"5", False), ("null", b"null", False), ("UTF-16", line.decode().encode("utf-16"), False))
++    yield f"{MOST:,} bytes, its line feed included", line + b" " * (MOST - len(line) - 1), True
++    yield f"{MOST + 1:,} bytes", line + b" " * (MOST - len(line)), False
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    parser.add_argument("--cmd")
++    parser.add_argument("--writer", action="store_true")
++    parser.add_argument("--seconds", type=float, default=30)
++    args = parser.parse_args()
++    if bool(args.cmd) == args.writer:
++        parser.error("either --cmd or --writer")
++    runner = runpy.run_path(str(SET / "run.py"))
++    judge, wrong = runner["judge"], runner["whole"](str(SET))
++    if wrong:
++        raise SystemExit("editions/E4/tests isn't whole: " + "; ".join(wrong[:5]))
++    line = next(x for x in (SET / "starts.jsonl").read_bytes().split(b"\n") if b'"start":"%s"' % NAME.encode() in x)
++    with lzma.open(SET / "records.jsonl.xz", "rt", encoding="utf-8", newline="\n") as f:
++        record = {o: t.encode() for n, o, t in map(json.loads, f) if n == NAME}
++    due = {(o, True): (int(e), int(b), h) for n, o, e, b, h in (y.split("\t") for y in (SET / "expected.tsv").read_text(encoding="utf-8").splitlines()[1:]) if n == NAME}
++    due.update({(o, False): (2, 0, "") for o in OBSERVERS})
++    key = "/".join(json.loads(line)[x] for x in ("batch", "start"))
++
++    def program(data, observer):
++        with tempfile.TemporaryDirectory() as folder:
++            file = Path(folder) / "start.json"
++            if "{file}" in args.cmd:
++                file.write_bytes(data)
++            command = shlex.split(args.cmd)
++            for k, v in {"{observer}": observer, "{key}": key, "{bytes}": str(len(data)), "{file}": str(file)}.items():
++                command = [c.replace(k, v) for c in command]
++            try:
++                p = subprocess.run(command, input=data, capture_output=True, timeout=args.seconds)
++            except subprocess.TimeoutExpired:
++                return None, b"", b""
++            return p.returncode, p.stdout, p.stderr
++
++    def writer(data, observer):
++        try:
++            emit.prepare(data, observer)
++        except ValueError as why:
++            return 2, b"", b"refused: " + str(why).encode()
++        except (KeyError, IndexError, TypeError) as why:  # it broke off: no program comes of it, but that is no refusal in words
++            return 1, b"", type(why).__name__.encode()
++        return 0, record[observer], b""
++
++    if args.writer:
++        sys.path[:0] = [str(HERE.parent / "machine"), str(HERE.parent)]
++        import a1_emit as emit
++    cases = list(texts(line))
++    if len({x for _, x, _ in cases}) != len(cases):
++        raise SystemExit("two of the texts are the same")
++
++    def failures(ask):
++        for what, data, right in cases:
++            for observer in OBSERVERS:
++                word, why = judge(due[observer, right], *ask(data + (b"\n" if data else b""), observer))
++                if word != "match":
++                    yield what, observer, word, why
++
++    allowed = sum(right for _, _, right in cases)
++    taken, refused = len(list(failures(lambda data, o: (0, record[o], b"")))), len(list(failures(lambda data, o: (2, b"", b"refused: no"))))
++    if (taken, refused) != (2 * (len(cases) - allowed), 2 * allowed) or not taken or not refused:
++        raise SystemExit("the stand-ins aren't told apart: this test can't be trusted")
++    failed = list(failures(writer if args.writer else program))
++    print("".join(f"{word}: {what}, {observer}: {why}\n" for what, observer, word, why in failed), end="")
++    print(f"{len(cases)} texts, {allowed} of them with white space that is allowed: {2 * len(cases) - len(failed)} of {2 * len(cases)} runs as they must be")
++    return 1 if failed else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
 diff --git a/compiler/m2/development/plan_runs.py b/compiler/m2/development/plan_runs.py
-index d87ff088bdf48b790a16fe298a054ab2ac63b8bd..3f73a92afba88622d496f1add73dc05a1cc13ca0 100644
+index d87ff088bdf48b790a16fe298a054ab2ac63b8bd..2d0e3ba888b26999477cd77455e96e6915f52e16 100644
 --- a/compiler/m2/development/plan_runs.py
 +++ b/compiler/m2/development/plan_runs.py
 @@ -1,6 +1,6 @@
@@ -1516,7 +1771,7 @@ index d87ff088bdf48b790a16fe298a054ab2ac63b8bd..3f73a92afba88622d496f1add73dc05a
 +    "kept": {"equal": 60, "left out: interrupted from outside": 27, "prices equal": 82},
      "random": {"ends: construction": 1698, "ends: result": 962, "ends: stack guard": 4, "ends: work": 5854,
          "equal": 8518, "events": 153436},
-+    "random-e4": {"ends: construction": 2089, "ends: result": 757, "ends: stack guard": 1, "ends: work": 4713, "equal": 7560, "events": 117809},
++    "random-e4": {"ends: construction": 2070, "ends: result": 773, "ends: stack guard": 1, "ends: work": 4683, "equal": 7527, "events": 111613},
      "a step left out": {"cells": 16, "fault": 297, "nothing": 67, "record": 20},
      "two steps exchanged": {"cells": 30, "fault": 149, "nothing": 194, "record": 11},
      "a release one step late": {"cells": 35},
@@ -1586,6 +1841,165 @@ index afbf30ffc341f10bf32bc5b91a11346f5a0ab0f3..a365a187ccb16f6bc074b98944d4dac0
  {"name": "b11-pair", "kind": "refusal", "exit": 2, "streams": {"ordinary": null, "linked-exact": null}},
  {"name": "b4-pair", "kind": "not taken", "exit": 0, "streams": {"ordinary": "fd5ade65bce1a9bf4c30c23b029fbe140e8250032fb48cb953c2b4e2b5672421", "linked-exact": "5df1bbf6ea91572c70665973d0423691e0f16a799bf84741ae9795f9c0fec41c"}},
  {"name": "b8-pair", "kind": "not taken", "exit": 0, "streams": {"ordinary": "f17ddca2a2fbec3a518563e75d9152d5fa9f6916a51be3cee38d978347895f63", "linked-exact": "ffa6c491b7e531e11b982a9082316fd45e57068ceca84e80ccb979843265c88d"}},
+diff --git a/compiler/m2/development/writer_refusal.py b/compiler/m2/development/writer_refusal.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e811b99d8cbc2bf14705250c7112785425fe535
+--- /dev/null
++++ b/compiler/m2/development/writer_refusal.py
+@@ -0,0 +1,153 @@
++"""The writer refuses a malformed document in words and never by a crash. No build, no image.
++Run: python -B compiler/m2/development/writer_refusal.py
++
++Each case changes one place of a sound start. It has the words of `emit` and of `prepare`, or None where the document still goes out.
++Those are here too: a missing member of the grant is a ground, which the image reports, and some faults of a document are for the image
++to refuse, since frozen rows and the sets have such documents with its words."""
++
++import copy
++import json
++from pathlib import Path
++import sys
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "machine"))
++import a1_bundle
++import a1_emit
++
++GONE = object()  # in place of a value: the member goes
++LATER = sorted(a1_emit.E3_PROFILES)
++PROFILES = {"E1": ["b3-pair"], "E2": ["a2-pair"], "later": LATER}
++f = lambda **parts: dict(dict(parameters=["q"], root="a", sites=dict(a=["literal", "x"])), **parts)
++site = lambda *parts: f(sites=dict(a=list(parts), b=["literal", "x"], c=["literal", "x"]))
++ruled = lambda rules: dict(parameters=["q"], rules=rules, sites=dict(a=["literal", "x"]))
++
++
++def sound(profile, metered=False):
++    name = a1_emit.edition_name(profile)
++    d = dict(batch="X", start="S", pool=dict(x=5), admissions=dict(h="x"), offered=["h"], grant=dict(W=1000, C=1000), declarations={}, selection=["d", "r", 1],
++             context=dict(admission="A", admission_map="M", build="B", program="P", export="b", scope="serial-root", schedule="no-external-interruption",
++                          descriptors=dict(canonical="K0", hash="H0", profile=profile)),
++             program=dict(entry="d", definitions=dict(d=dict(parameters=["p"], root="r", sites=dict(r=["local", "d.p"])), f=f())))
++    return dict(d, builtin_pool=[]) if name not in ("E1", "E2") else dict(d, reading="metered") if metered else d
++
++
++def changed(d, path, value):
++    d = at = copy.deepcopy(d)
++    *way, last = path.split("/")
++    for part in way:
++        at = at[part]
++    if value is GONE:
++        del at[last]
++    else:
++        at[last] = value
++    return d
++
++
++# Where, the new value, the words of `emit`, those of `prepare` if they are others. {e} is the edition.
++PROFILE = "no profile in the descriptors of a context"
++F, ROOT, SITES = "program/definitions/f", "program/definitions/f/root", "program/definitions/f/sites"
++EVERY = [  # of all editions
++    ("context", GONE, PROFILE), ("context", "C", PROFILE), ("context/descriptors", GONE, PROFILE), ("context/descriptors", ["K0"], PROFILE),
++    ("context/descriptors/profile", GONE, PROFILE), ("context/descriptors/profile", ["a"], PROFILE), ("context/descriptors/profile", None, PROFILE)]
++OLD = [  # of E1 and of E2
++    ("program", "P", "{e} program"), ("program/entry", GONE, "{e} program"), ("program/definitions", GONE, "{e} program"), ("program/definitions", [], "{e} program"),
++    (F, 5, "{e} program"), (F + "/parameters", GONE, "{e} program"), (F + "/sites", GONE, "{e} program"), (F + "/sites", [["a", ["literal", "x"]]], "{e} program")]
++ENVELOPE = [  # of E2 and later
++    ("context/schedule", GONE, "{e} context"), ("context/export", GONE, "{e} context"), ("context/scope", GONE, "{e} context"),
++    *(("context/" + k, GONE, "Subject context") for k in ("program", "build", "admission", "admission_map")),
++    ("admissions", [], "Subject pool and admissions"), ("batch", 5, None, "{e} batch and start"), ("start", None, None, "{e} batch and start")]
++CASES = {
++    "E1": EVERY + OLD + [
++        ("program", GONE, "E1 program"),
++        ("pool", GONE, None, "E1 members"), ("pool", ["x"], None, "E1 members"), ("batch", GONE, None, "E1 members"), ("start", 5, None, "E1 members"),
++        ("reading", 5, "reading", "E1 members"), ("fixture_key", None, None, "E1 members"), ("declarations", GONE, None, "declarations"),
++        (F, site(), "Read form", "E1 f.a: no form"), (SITES + "/a", 5, "Read form", "E1 f.a: no form"),
++        (SITES + "/a", ["literal"], "Read form", "E1 f.a: a literal without an entry"),
++        (SITES + "/a", ["literal", ["x"]], "Read leaf", "E1 f.a: a literal without an entry"), (ROOT, GONE, "Read child", None)],
++    "E2": EVERY + OLD + ENVELOPE + [
++        ("pool", ["x"], "Subject pool and admissions"), (ROOT, GONE, "Read child", "Subject root or list of rules"),
++        (F + "/parameters", 5, "Read zero arity outside A-1", "Subject definition"),
++        (SITES + "/a", 5, "Read form", "Subject site kind"), (SITES + "/a", ["tuple"], "Read form", "Subject list of child sites")],
++    "later": EVERY + ENVELOPE + [
++        ("program", "P", "E3 members of the program", "Subject program"), ("program/entry", GONE, "E3 members of the program", "Subject program"),
++        ("program/entry", ["d"], "E3 entry with one body", "Subject program"), ("program/definitions", [], "E3 definitions", "Subject program"),
++        ("pool", ["x"], "E3 pool", "Subject pool and admissions"),
++        (F, "f", "E3 definitions", "Subject definition"), (F, f(parameters=5), "E3 f: names", "Subject definition"),
++        (F + "/parameters", GONE, "E3 f: members of a definition", "Subject definition"), (F + "/sites", [["a", ["literal", "x"]]], "E3 f: names", "Subject definition"),
++        (ROOT, GONE, "E3 f: members of a definition", "Subject root or list of rules"), (ROOT, ["a"], "E3 f: root", "Subject child"),
++        (F, ruled(5), "Choice form of a rule", "Subject root or list of rules"), (F, ruled([5]), "Choice form of a rule", "Subject root or list of rules"),
++        (F, ruled([dict(body="a")]), "Choice form of a rule", "Subject root or list of rules"),
++        (F, ruled([dict(patterns=5, body="a")]), "Choice form of a rule", "Subject root or list of rules"),
++        *((F, ruled([dict(patterns=[p], body="a")]), "Choice form of a pattern", "Subject pattern") for p in (5, [], ["con", "truth", 0, 5], ["var"])),
++        *((SITES + "/a", item, "E3 f.a: unknown form", "Subject site kind") for item in (5, [], [["literal"], "x"])),
++        *((F, site(*item), "E3 f.a: parts", "Subject " + words) for item, words in (
++            (["local"], "binder of a local"), (["literal"], "label of a literal"), (["literal", ["x"]], "label of a literal"), (["let", "b"], "two children of a let"),
++            (["tuple"], "list of child sites"), (["tuple", 5], "list of child sites"), (["tuple", [["b"]]], "child"), (["call", "d"], "list of child sites"),
++            (["call", ["d"], ["b", "c"]], "call target"), (["prim", "add", 5], "list of child sites"), (["prim", ["add"], ["b", "c"]], "primitive"),
++            (["prim", "add", ["b", ["c"]]], "child"), (["case", "truth"], "case"), (["case_of", "b", "truth", []], "analysis"),
++            (["case_of", "b", "truth", 5, "c"], "analysis"), (["case_of", "b", "truth", [5], "c"], "analysis"), (["case_of", "b", "truth", [[0]], "c"], "analysis")))]}
++# What still goes out, for the image to report or to refuse.
++PASSED_ON = [("grant", dict(W=5)), ("grant", {}), ("admissions", {}), ("selection", ["d", "r"]), ("pool/y", ["natural", 2, "10"]), ("context/schedule", dict(selection=["d", "r"], after="x", cause=5))]
++# The documents of the set of E4 that crashed the writer, by their names there without "refuses-".
++KNOWN = {
++    "a-program-as-text": ("program", "P"), "sites-as-list": ("program/definitions/d/sites", [["r", ["local", "d.p"]]]),
++    "an-empty-site-form": ("program/definitions/d/sites", dict(a=["local", "d.p"], b=[], r=["let", "a", "b"])), "no-build": ("context/build", GONE),
++    "no-entry": ("program/entry", GONE), "no-parameters": (F + "/parameters", GONE), "no-patterns": (F, ruled([dict(body="a")])),
++    "no-root-no-rules": (F, dict(parameters=["q"], sites={}))}
++
++
++def said(write, *given):
++    """The words of a refusal, None without one. A crash is no refusal, nor is an error of Python's that is a ValueError too."""
++    try:
++        write(*given)
++    except ValueError as why:
++        return str(why) if type(why) is ValueError and str(why).strip() else "CRASH " + repr(why)
++    except Exception as why:
++        return "CRASH " + repr(why)
++
++
++def main():
++    failed, count = [], 0
++
++    def look(name, raw, *wanted):
++        nonlocal count
++        count += 1
++        raw = raw if isinstance(raw, bytes) else a1_emit.written(raw)
++        seen = [said(a1_bundle.bundle, raw, "production", None, 0), said(a1_emit.prepare, raw, "ordinary")]
++        for step, one, want in zip(("emit", "prepare"), seen, wanted):
++            if (not one or one.startswith("CRASH")) if want is ... else one != want:
++                failed.append("%s: %s says %r, not %r" % (name, step, one, want))
++
++    for edition, profiles in PROFILES.items():
++        for profile in profiles:
++            e, good = a1_emit.edition_name(profile), sound(profile)
++            look(profile, good, None, None)
++            for path, value, *words in CASES[edition]:
++                name = "%s, %s, %s" % (profile, path, "gone" if value is GONE else json.dumps(value))
++                look(name, changed(good, path, value), *[w and w.format(e=e) for w in (words * 2)[:2]])
++            raw = a1_emit.written(good)
++            look(profile + ", no UTF-8", raw.replace(b'"X"', b'"\xff"'), *["no UTF-8 at byte %d" % raw.index(b'X"')] * 2)
++    for profile in LATER:
++        for path, value in PASSED_ON:
++            look("%s, %s, %s goes out" % (profile, path, json.dumps(value)), changed(sound(profile), path, value), None, None)
++        for name, (path, value) in KNOWN.items():
++            look("%s, %s" % (profile, name), changed(sound(profile), path, value), ..., ...)
++    # One definition alone is not for calls.py, and a reading is looked at before the definitions are read.
++    alone = lambda **parts: changed(sound("b2-pair"), "program/definitions", dict(d=dict(dict(parameters=["p"], root="r", sites=dict(r=["local", "d.p"])), **parts)))
++    look("one definition", alone(), None, None)
++    raw = alone()
++    del raw["program"]["definitions"]["d"]["root"]
++    look("one definition, no root", raw, "Read child", None)
++    look("one definition, a parameter that is a list", alone(parameters=[["p"]]), "Read identifier", None)
++    look("one definition, a site that is a number", alone(sites=dict(r=5)), "Read form", "E1 d.r: no form")
++    look("a reading, and parameters that are a number", changed(sound("b13-pair", True), F + "/parameters", 5), "Read unary definition", None)
++    look("a list", b"[]\n", PROFILE, PROFILE)
++    look("deep", b"[" * 200000, "CAPPED nesting", "CAPPED nesting")
++    for line in failed:
++        print(line)
++    print("writer refusal: %d documents, %d wrong" % (count, len(failed)))
++    return 1 if failed else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
 diff --git a/compiler/m2/integration/child.c b/compiler/m2/integration/child.c
 index 4119b02f4661b0f869c6e9406ed4a31f81b74ed4..78b6fd2c62c60ded9df8a1b375d3cb6d48da85d8 100644
 --- a/compiler/m2/integration/child.c
@@ -1719,7 +2133,7 @@ index ae42d3a85b1d3177f7ee6ed578dc96cd0f5e0381..27205537535af7e485ba5700439fcc90
  
  def measured(text):
 diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
-index c3b31a10679514090b3eb4e84830a62baf9c2bc6..8d93cb12684ae26d0fa43e3aef2ba692f3caed2a 100644
+index c3b31a10679514090b3eb4e84830a62baf9c2bc6..9e2d7ef0c511645f0547812319ae4d2385cb2593 100644
 --- a/compiler/m2/machine/a1_emit.py
 +++ b/compiler/m2/machine/a1_emit.py
 @@ -6,9 +6,9 @@ import sys
@@ -1751,28 +2165,133 @@ index c3b31a10679514090b3eb4e84830a62baf9c2bc6..8d93cb12684ae26d0fa43e3aef2ba692
  DEPTH = 64
  PLANTS = {"A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15",
            "A16_COUNT","A16_ROUND","A17_PAD","A17_SKIP","A18","IX0AX","IX0C","IX0D","IN1","PH1",
-@@ -124,9 +126,9 @@ def start(raw):
-     d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
+@@ -83,9 +85,18 @@ def unique(pairs):
+     require(len(d)==len(pairs),"duplicate key")
+     return d
+ 
++def loads(raw,**how):
++    """The value of a JSON text. A text that isn't UTF-8 or that is too deep for Python gets words too."""
++    try:
++        return json.loads(raw.decode("utf-8"),object_pairs_hook=unique,**how)
++    except UnicodeDecodeError as error:
++        raise ValueError("no UTF-8 at byte "+str(error.start)) from None
++    except RecursionError:
++        raise ValueError("CAPPED nesting") from None
++
+ def decode(raw):
+     require(len(raw)<=8000000,"CAPPED frame")
+-    return json.loads(raw.decode("utf-8"),object_pairs_hook=unique)
++    return loads(raw)
+ 
+ def edition(profile=None):
+     name=edition_name(profile)
+@@ -109,24 +120,35 @@ def nesting(x):
+             waiting.extend((y,depth+1) for y in (x.values() if type(x) is dict else x))
+     return deepest
+ 
++def shaped(program):
++    """Does a program of E1 or E2 have what their readers go by? They look at the kinds of the parts themselves. choices.document does it for E3."""
++    return type(program) is dict and "entry" in program and type(program.get("definitions")) is dict and all(
++        type(f) is dict and "parameters" in f and type(f.get("sites")) is dict for f in program["definitions"].values())
++
+ def start(raw):
+     """The decoded start. It has plain strings and canonical naturals. One of edition E2 or E3 has exactly its edition's members.
+ 
+-    This is the envelope only. The program and the pool are for the reader."""
++    This is the envelope only. The program and the pool are for the reader. What is refused here would stop the writer. A fault that it
++    can pass on is for the image, which reads the offer whole: frozen rows and the sets have such documents, with the image's words."""
+     d=decode(raw)
+-    name=edition_name(d["context"]["descriptors"]["profile"])
++    c=d.get("context") if type(d) is dict else None
++    labels=c.get("descriptors") if type(c) is dict else None
++    require(type(labels) is dict and type(labels.get("profile")) is str,"no profile in the descriptors of a context")
++    name=edition_name(labels["profile"])
+     require(b"\\" not in raw,name+" escaped string")
+     def canonical(digits):
+         require(re.fullmatch("0|[1-9][0-9]*",digits),name+" numeral")
+         return int(digits)
+     def outside(text):
+         raise ValueError(name+" number "+text)
+-    d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
++    d=loads(raw,parse_int=canonical,parse_float=outside,parse_constant=outside)
      if name=="E1":
++        require(shaped(d.get("program")),"E1 program")
          return d
 -    require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")
-+    require(set(d)==(E3_MEMBERS if name in LATER else E2_MEMBERS),name+" members")
-     c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
+-    c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
 -    if name=="E3":
++    require(set(d)==(E3_MEMBERS if name in LATER else E2_MEMBERS),name+" members")
++    c,declared=d["context"],d["declarations"]
++    stop=c.get("schedule")
 +    if name in LATER:
          require(nesting(d)<=64,"E3 nesting beyond 64")
          pairs=declared.items() if type(declared) is dict else declared
          require(type(declared) in (dict,list) and all(type(p) in (list,tuple) and [type(x) for x in p]==[str,int] for p in pairs),
-@@ -136,7 +138,7 @@ def start(raw):
+@@ -135,8 +157,9 @@ def start(raw):
+         require(type(d["builtin_pool"]) is list and all(type(x) is str for x in d["builtin_pool"]),"E3 builtin pool")
      else:
          require(type(declared) is dict and not declared,"E2 declarations")
-     require((c["export"],c["scope"])==("b","serial-root") and (stop=="no-external-interruption" or
+-    require((c["export"],c["scope"])==("b","serial-root") and (stop=="no-external-interruption" or
 -            name=="E3" and type(stop) is dict and set(stop)=={"selection","after","cause"}),name+" context")
++        require(shaped(d["program"]),"E2 program")
++    require((c.get("export"),c.get("scope"))==("b","serial-root") and (stop=="no-external-interruption" or
 +            name in LATER and type(stop) is dict and set(stop)=={"selection","after","cause"}),name+" context")
      require(type(d["offered"]) is list and len(d["offered"])==1,name+" one offered handle")
      return d
  
-@@ -344,7 +346,7 @@ def uses_calls(d):
+@@ -147,6 +170,7 @@ def prepare(raw,observer,mixed=False):
+     # The evaluator asks for these two texts in edition 3 alone, and every image wants them (OPEN-ITEM.md, Labels).
+     require([d["context"]["descriptors"].get(k) for k in ("canonical","hash")]==["K0","H0"],"descriptor labels other than K0 and H0")
+     if edition_name(profile)!="E1":
++        require(type(d["batch"]) is str and type(d["start"]) is str,edition_name(profile)+" batch and start")
+         # The members keep their order. The program goes out, and three members follow in this order.
+         subject=a2_subject.record(d)
+         del d["program"]
+@@ -157,17 +181,20 @@ def prepare(raw,observer,mixed=False):
+         return subject,offer,dict(source=digest(raw),subject=digest(subject),offer=digest(offer),observer=observer,
+                                   descriptor=pin,profile=profile,key=d["batch"]+"/"+d["start"])
+     require(profile not in OUTSIDE,"outside edition 1: "+profile)
++    require(type(d.get("pool")) is dict and all(type(d.get(k)) is str for k in ("batch","start")) and
++            all(type(d.get(k,"")) is str for k in ("reading","fixture_key")),"E1 members")
+     require(all(type(v) is int for v in d["pool"].values()),"pool value outside A-1")
+     require(len(set(d["pool"].values()))==len(d["pool"]),"two pool references hold one natural")
+     require(not {"format","subject","observer"}.intersection(d),"reserved")
+     for name,f in d["program"]["definitions"].items():
+         for occ,site in f["sites"].items():
+-            require(site[0]!="literal" or site[1] in d["pool"],f"E1 {name}.{occ}: a literal without an entry")
++            require(type(site) is list and site,f"E1 {name}.{occ}: no form")
++            require(site[0]!="literal" or len(site)>1 and type(site[1]) is str and site[1] in d["pool"],f"E1 {name}.{occ}: a literal without an entry")
+     subject=encode(d.pop("program"))
+     pin=edition()
+     if (mixed or d["start"] in ("MIX3","MIX4","MR-example")) and profile in ("b13-pair","a1-add-pair"):
+         require(d.get("fixture_key")==d["batch"]+"/"+d["start"]+"@"+pin,"mixed key")
+-    require(d["declarations"] in ([],{}),"declarations")
++    require(d.get("declarations") in ([],{}),"declarations")
+     d.update(declarations={},format="M2-offer-1",observer=observer,subject=digest(subject))
+     offer=encode(d)
+     require(len(offer)<=8000000,"CAPPED offer")
+@@ -195,13 +222,14 @@ def read(d):
+     require(set(fn)<={"parameters","root","sites"},"Read definition members")
+     require(type(fn["parameters"]) is list and len(fn["parameters"])==1,"Read parameter")
+     sites=fn["sites"]
++    identifier(fn["parameters"][0])
+     check_names(fn["parameters"], sites)
+     require(0<len(sites)<=8000000,"CAPPED site count")
+     for n,x in sites.items():
+         identifier(n)
+         require(isinstance(x,list) and len(x)>=2 and x[0] in ("local","literal","prim"),"Read form")
+     # G1-G4 on the written graph, independently of Name.
+-    pending=[fn["root"]]
++    pending=[fn.get("root")]
+     reached=set()
+     while pending:
+         ident=pending.pop()
+@@ -340,11 +368,11 @@ def transport_flags(plant,raw):
+ def uses_calls(d):
+     """Does calls.py print this program? It prints every program of a later edition than E1, also a single tree."""
+     definitions=d["program"]["definitions"]
+-    return edition_name(d["context"]["descriptors"]["profile"])!="E1" or len(definitions)!=1 or any(x and x[0] in ("call","let")
++    return edition_name(d["context"]["descriptors"]["profile"])!="E1" or len(definitions)!=1 or any(type(x) is list and x and x[0] in ("call","let")
                                        for fn in definitions.values() for x in fn["sites"].values())
  
  
@@ -1781,7 +2300,7 @@ index c3b31a10679514090b3eb4e84830a62baf9c2bc6..8d93cb12684ae26d0fa43e3aef2ba692
      """keep: see calls.emit. Only a program that calls.py prints, without a plant, has a record of the build's own."""
      if plant and plant not in PLANTS:
          import call_twins
-@@ -357,7 +359,7 @@ def emit(raw,mode,plant=None,keep=None):
+@@ -357,7 +385,7 @@ def emit(raw,mode,plant=None,keep=None):
      profile=d["context"]["descriptors"]["profile"]
      calls.check_profile(d)
      if uses_calls(d):
@@ -1823,7 +2342,7 @@ index 065d00d343d12da177f1c97b33af671bd13c23db..14eff8fdae934b38d8ae4b7e13d5f7aa
      cover(later or profile in E2_PROFILES or not any(node.op in ("add", "sub") for node in nodes), "a prim under profile " + profile)
      entry, rows, literals = tree(definitions, nodes, places)
 diff --git a/compiler/m2/machine/a2_subject.py b/compiler/m2/machine/a2_subject.py
-index d8b5f8b0755f7f6ad4d0a2bbe294b414ad5fee94..b3349a559c228dbaa12c1713ac0e7a8f067b1e57 100644
+index d8b5f8b0755f7f6ad4d0a2bbe294b414ad5fee94..ff42d7971a6e023f9c49b22d89db2a4498f8f36c 100644
 --- a/compiler/m2/machine/a2_subject.py
 +++ b/compiler/m2/machine/a2_subject.py
 @@ -1,5 +1,6 @@
@@ -1849,7 +2368,30 @@ index d8b5f8b0755f7f6ad4d0a2bbe294b414ad5fee94..b3349a559c228dbaa12c1713ac0e7a8f
  
  
  def require(test, stage):
-@@ -60,7 +63,7 @@ def variable(pattern):
+@@ -44,23 +47,27 @@ def children(item):
+     kind = item[0]
+     if kind in {"local", "literal"}:
+         return []
++    if kind in {"tuple", "call", "prim"}:
++        at = 1 if kind == "tuple" else 2
++        require(len(item) > at and isinstance(item[at], list), "list of child sites")
+     if kind == "case_of":
++        require(len(item) == 5 and isinstance(item[3], list) and all(isinstance(arm, list) and len(arm) == 2 for arm in item[3]), "analysis")
+         return [item[1], *(body for _, body in item[3]), *([] if item[4] is None else [item[4]])]
+     return item[1] if kind == "tuple" else item[2] if kind in {"call", "prim"} else item[3:] if kind == "case" else item[1:]
+ 
+ 
+ def variable(pattern):
+     """The one variable of a pattern, or None. A constructor has at most one pattern below it."""
+-    while pattern[0] == "con":
+-        require(len(pattern) == 4 and len(pattern[3]) <= 1, "pattern")
++    while isinstance(pattern, list) and pattern and pattern[0] == "con":
++        require(len(pattern) == 4 and isinstance(pattern[3], list) and len(pattern[3]) <= 1, "pattern")
+         if not pattern[3]:
+             return None
+         pattern = pattern[3][0]
+-    require(pattern[0] == "var" and len(pattern) == 2 and isinstance(pattern[1], str), "pattern")
++    require(isinstance(pattern, list) and len(pattern) == 2 and pattern[0] == "var" and isinstance(pattern[1], str), "pattern")
      return pattern[1]
  
  
@@ -1858,16 +2400,75 @@ index d8b5f8b0755f7f6ad4d0a2bbe294b414ad5fee94..b3349a559c228dbaa12c1713ac0e7a8f
      """[name, parameters, root, sites], in E3 with a form in the root's place. One walk resolves each local to its binder.
  
      `scope` has the binders around the present site, by their names after the definition's: a parameter or a let by its name, an arm or
-@@ -124,7 +127,7 @@ def definition(name, d, targets, arity, e3):
+@@ -69,6 +76,8 @@ def definition(name, d, targets, arity, e3):
+     at = {site: i for i, site in enumerate(sites)}
+     rules = d["rules"] if e3 and "rules" in d else None
+     require(rules is None or "root" not in d, "root and rules")
++    require("root" in d if rules is None else isinstance(rules, list) and all(isinstance(rule, dict) and set(rule) == {"patterns", "body"}
++            and isinstance(rule["patterns"], list) for rule in rules), "root or list of rules")
+     require(all(isinstance(p, str) for p in parameters), "parameter name")
+     prefix, scope, binders, seen, stack = name + ".", {}, {}, set(), []
+ 
+@@ -101,21 +110,23 @@ def definition(name, d, targets, arity, e3):
+         if action == "close":
+             scope[what].pop()
+             continue
+-        require(what in at, "child")
++        require(isinstance(what, str) and what in at, "child")
+         item = sites[what]
++        require(isinstance(item, list) and item and isinstance(item[0], str) and item[0] in (E3_KINDS if e3 else KINDS), "site kind")
+         kind = item[0]
+-        require(kind in (E3_KINDS if e3 else KINDS), "site kind")
+         require(what not in seen, "repeated site")
+         seen.add(what)
+         if kind == "local":
+-            require(isinstance(item[1], str) and item[1].startswith(prefix), "binder of a local")
++            require(len(item) == 2 and isinstance(item[1], str) and item[1].startswith(prefix), "binder of a local")
+             found = visible(item[1][len(prefix):])
+             require(len(found) == 1, "binder of a local")
+             binders[what] = found[0]
+         elif kind == "let":  # the binder is in scope in the body alone
++            require(len(item) == 3, "two children of a let")
+             under([(what, ["let", at[what]])], item[2])
+             under([], item[1])
+         elif kind == "case_of":  # an arm's binder is in scope in its body alone
++            children(item)  # its parts, before they are used here
+             if item[4] is not None:
+                 under([], item[4])
+             for k, (_, body) in reversed(list(enumerate(item[3]))):
+@@ -123,8 +134,11 @@ def definition(name, d, targets, arity, e3):
+             under([], item[1])
          else:
              below = children(item)
++            require(kind != "literal" or len(item) == 2 and isinstance(item[1], str), "label of a literal")
++            require(kind != "case" or len(item) == 4, "case")
              if kind == "prim":
 -                require(len(item) == 3 and item[1] in PRIMS and len(below) == 2, "primitive")
-+                require(len(item) == 3 and item[1] in prims and len(below) == 2, "primitive")
++                require(len(item) == 3 and isinstance(item[1], str) and item[1] in prims and len(below) == 2, "primitive")
++                require(all(isinstance(child, str) for child in below), "child")
                  below = list(dict.fromkeys(below))  # its two places may name one child
              for child in reversed(below):
                  under([], child)
-@@ -193,12 +196,14 @@ def record(start):
+@@ -137,7 +151,7 @@ def definition(name, d, targets, arity, e3):
+         if kind == "literal":
+             return [kind, item[1]]
+         if kind == "call":
+-            require(item[1] in targets, "call target")
++            require(isinstance(item[1], str) and item[1] in targets, "call target")
+             require(len(below) == arity[item[1]] > 0, "call arity")
+             return [kind, targets[item[1]], below]
+         if kind == "case":
+@@ -187,18 +201,24 @@ def closure(pool, labels, e3):
+ def record(start):
+     """The bytes of the record. The start still has its program."""
+     context, program = start["context"], start["program"]
++    require(all(k in context for k in ("program", "build", "admission", "admission_map")), "context")
++    require(isinstance(start["pool"], dict) and isinstance(start["admissions"], dict), "pool and admissions")
++    require(isinstance(program, dict) and isinstance(program.get("definitions"), dict) and isinstance(program.get("entry"), str), "program")
+     definitions, descriptors = program["definitions"], context["descriptors"]
++    require(all(isinstance(d, dict) and isinstance(d.get("parameters"), list) and isinstance(d.get("sites"), dict) for d in definitions.values()), "definition")
+     targets = {name: i for i, name in enumerate(definitions)}
+     arity = {name: len(d["parameters"]) for name, d in definitions.items()}
      require(program["entry"] in targets, "entry")
      require(set(descriptors) == IDENTITIES, "descriptors")
      # The one place that chooses the version.
@@ -1899,7 +2500,7 @@ index 24ac0358157d6ae56a40f1d13a0343f806fac50d..4170e903a1a699410e4619034ff71da4
  
  # The written form ["case_of", subject, choice, [[j, body], ...], else or null].
 diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
-index 85ce6c6a4a62d21c1da021d9e0897a658d3e1789..6b6b76323ca8ad30a8150f9d4edb64392e94f2d5 100644
+index 85ce6c6a4a62d21c1da021d9e0897a658d3e1789..66fafab2ce121c8aeb2493ee758188807773045f 100644
 --- a/compiler/m2/machine/calls.py
 +++ b/compiler/m2/machine/calls.py
 @@ -5,11 +5,11 @@ import json
@@ -1926,6 +2527,15 @@ index 85ce6c6a4a62d21c1da021d9e0897a658d3e1789..6b6b76323ca8ad30a8150f9d4edb6439
  CHOICES = {"option": 2, "truth": 2, "order": 3}
  # The existing frame guard bounds the byte size of each array by signed 64-bit size.
  ARRAY_LIMIT = (1 << 63) // 64 - 1
+@@ -191,7 +192,7 @@ def _read(data, p2_graph, trace):
+                 require(e2_form(item), "Read E2 form")
+             else:
+                 raise ValueError("Read form")
+-        pending = [definition["root"]]
++        pending = [definition.get("root")]
+         reached = set()
+         while pending:
+             site = pending.pop()
 @@ -357,7 +358,7 @@ def _resolve(written, trace):
              elif operation in {"add", "sub", "get", "length", "case"}:
                  require(e2_form(item), "Name E2 form")
@@ -1951,6 +2561,15 @@ index 85ce6c6a4a62d21c1da021d9e0897a658d3e1789..6b6b76323ca8ad30a8150f9d4edb6439
  }
  
  
+@@ -427,7 +430,7 @@ def check_profile(data):
+     reading = data.get("reading")
+     require(reading in (None, "metered"), "reading")
+     if reading is not None:
+-        require(all(len(d["parameters"]) == 1 for d in data["program"]["definitions"].values()), "Read unary definition")
++        require(all(isinstance(d["parameters"], list) and len(d["parameters"]) == 1 for d in data["program"]["definitions"].values()), "Read unary definition")
+         return  # The runtime reports unresolvable profiles first.
+     require(profile not in UNARY_PROFILES, f"reading required for {profile}")
+     outside = REFERENCE_ROWS.get(profile, frozenset()) - prices(profile)
 @@ -799,10 +802,10 @@ def checked_sum(left, right):
      return left + right
  
@@ -2648,7 +3267,7 @@ index 31e15f3d292179f0991faca04269dc104e3bbb60..529707e1004bde4f76cbc6273f0f5b87
          if (!head[j].name) continue;
          b=f->cells[j].box;
 diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
-index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..20e4b74e4d877b890e5fe444d3fc86f6a49c9378 100644
+index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..0727f98f675f992445b02b823cde23ef1e66805c 100644
 --- a/compiler/m2/runtime/a1_runtime.c
 +++ b/compiler/m2/runtime/a1_runtime.c
 @@ -559,7 +559,11 @@ static bool check_catalogue(run *r,catalogue *c) {
@@ -2946,7 +3565,20 @@ index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..20e4b74e4d877b890e5fe444d3fc86f6
      if (!im->subjects!=!im->subject_count) return false;
      size_t rules=0;
      for (size_t i=0;i<im->count;++i) {
-@@ -1897,6 +1976,12 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+@@ -1891,12 +1970,25 @@ static bool valid_schedule(const image *im,const m1_offer *o) {
+     return false;
+ }
+ #endif
++#ifdef LOOM_A4
++/* An offer that is for this image and still isn't taken: is the start at fault? Another observer or a sink that can't be set is no fault of it. */
++static bool faulty(const image *im,const m1_offer *o) {
++    return strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") || strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||
++        !same_declarations(im,o) || !valid_schedule(im,o);
++}
++#endif
+ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+     const image *im=a1_image();
+     run r={.im=im,.o=o,.sink=sink};
      m1_status status=M1_INVALID;
      if (!valid(im)) { *why="Admission shape"; return M1_INVALID; }
      r.result=im->projection;
@@ -2959,7 +3591,15 @@ index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..20e4b74e4d877b890e5fe444d3fc86f6
      if (_setmode(_fileno(sink),_O_BINARY)<0 ||
          strcmp(o->subject_sha256,im->subject) || strcmp(o->profile,im->profile) ||
          strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") ||
-@@ -1918,7 +2003,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+@@ -1910,6 +2002,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+         !valid_reading(im,o) ||
+ #endif
+         !valid_schedule(im,o)) {
++        REFUSED(!strcmp(o->subject_sha256,im->subject) && !strcmp(o->profile,im->profile) && faulty(im,o));
+         fail(&r,"image or offer"); goto done;
+     }
+ #ifdef LOOM_A2
+@@ -1918,7 +2011,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
  #ifdef LOOM_A3
          || !check_roots(&r,&entries)
  #endif
@@ -2968,7 +3608,7 @@ index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..20e4b74e4d877b890e5fe444d3fc86f6
  #else
      m1_status seeded=seed(&r);
      if (seeded!=M1_OK) {
-@@ -1959,7 +2044,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+@@ -1959,7 +2052,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
      if (im->choice_faults) cause="of the program";
      if (r.root_faults) { grounds+=r.root_faults; cause=r.found.cause; }
      /* The edition refuses this program without a record, whatever the grant is and whatever the value would be. */
@@ -2977,7 +3617,7 @@ index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..20e4b74e4d877b890e5fe444d3fc86f6
  #else
      bool whole=!strcmp(o->profile,"a2-pair"); /* else the profile has only the row of a tuple beyond A-1's plain ones */
      for (size_t i=1;i<im->count;++i) {
-@@ -1991,11 +2076,17 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+@@ -1991,11 +2084,17 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
  #ifdef LOOM_A2
      bool made=grounds || install(&r,&entries);
      free_catalogue(&entries);
@@ -2996,7 +3636,7 @@ index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..20e4b74e4d877b890e5fe444d3fc86f6
      }
      if (grounds) status=a1_report(&r,cause)?M1_REPORT:M1_INCOMPLETE;
      else status=a1_root(&r);
-@@ -2013,6 +2104,12 @@ done:
+@@ -2013,6 +2112,12 @@ done:
          status=M1_INCOMPLETE;
          r.fault="memory guard";
      }

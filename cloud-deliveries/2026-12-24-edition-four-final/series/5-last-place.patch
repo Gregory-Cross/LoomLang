@@ -12,7 +12,7 @@ index 5b6d695ae8c61eefe7b0ab02b6cd2867acb02116..7873c7ef91fb12231b30336a5e8462c7
  
  
 diff --git a/compiler/m2/development/a1_frames.py b/compiler/m2/development/a1_frames.py
-index 6a071203d96d2d6539e532a55e11a0b9a2b35a24..1944d33505d1d711607c6a60758e88b46c7d8677 100644
+index 6a071203d96d2d6539e532a55e11a0b9a2b35a24..db7ae06b3f268617b008737580ab1929c9973596 100644
 --- a/compiler/m2/development/a1_frames.py
 +++ b/compiler/m2/development/a1_frames.py
 @@ -5,11 +5,12 @@ NEW_DIR is a fresh absolute path.
@@ -95,22 +95,63 @@ index 6a071203d96d2d6539e532a55e11a0b9a2b35a24..1944d33505d1d711607c6a60758e88b4
          planned = [name] if sites[0] else []
          got = outcome(lambda: CI.planned_jumps(dict(a1=dict(plant=plant)), dict(jumps=planned if manifest is None else manifest), made,
                                                 ("x:\n" + text + listing("definition_2", "ret")).replace("\n", ends), {name: plan}))
-@@ -383,6 +409,14 @@ def jumps(report):
+@@ -355,7 +381,7 @@ def jumps(report):
+         i = lines.index(old)
+         return [*lines[:i], *new, *lines[i + 1:]]
+     # A branch: site 4 calls definition 2 and goes on, site 8 jumps, and the other way returns.
+-    stop = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "call a1_abandon", "ret"]
++    stop = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "call a1_abandon", "movl $0, %eax", "ret"]
+     turn = ["?a1_tail 8", "movl $0, %r8d", "?a1_release", "?a1_jump 8", "jmp .L5"]
+     work = ["?a1_enter 9", "?a1_step 3", "movl $9, %r8d", "call a1_select", "cmpl $0, %eax", "jne .L6", "?a1_step 4", "?definition_2 4", *turn, ".L6:", "?a1_step 5", "?a1_return 9", "ret"]
+     one = ["?a1_receive", "call a1_close", ".L5:", *work, *stop]
+@@ -383,6 +409,16 @@ def jumps(report):
      around = "testl %ebx, %ebx", "jne .L2"
      # What an image with a planted fault prints
      line = "call *%rax", "call __mingw_fprintf"
 +    # A call that is handed over, and a driver as GCC writes it without optimisation
 +    given = dict(releases=[[8, [0]]], hands=[8])
-+    over = ["?a1_receive", "call a1_close", ".L2:", "?a1_step 3", "?a1_tail 8", "movl $0, %r8d", "?a1_release", "?a1_hand 8", "movl $1, %eax", "jmp .L4", *stop[:-1], "movl $0, %eax", ".L4:", "ret"]
++    over = ["?a1_receive", "call a1_close", ".L2:", "?a1_step 3", "?a1_tail 8", "movl $0, %r8d", "?a1_release", "?a1_hand 8", "movl $1, %eax", "jmp .L4", *stop[:-1], ".L4:", "ret"]
 +    driver = ["movq %r8, 32(%rbp)", "call a1_carry", ".L5:", "cmpq $4, 32(%rbp)", "jne .L6", "movl $4, %r8d", "call definition_2", "xorl $1, %eax", "testb %al, %al", "je .L7", "movl $0, %eax", "jmp .L8",
 +              ".L6:", "call a1_lost", "jmp .L8", ".L7:", "movq 144(%rcx), %rax", "movq %rax, 32(%rbp)", "cmpq $0, 32(%rbp)", "jne .L5", "movl $1, %eax", ".L8:", "ret"]
 +    turned = put(driver, "jne .L5", "je .L3", "jmp .L5", ".L3:")
 +    carry, answer, early, unread, driven = "carry of a driver", "answer at the end", "end before the transfer", "answer of a helper", ([], planned[1])
++    gone_on = "call after a refusal"
++    unheard = lambda call: ["movl $%s, %%r8d" % call.split()[-1]] * (" " in call) + ["call " + call.split()[0], "testb %al, %al", "je .L3", ".L3:"]  # goes on after a yes and after a no
 +    past, ended = ("testq %rcx, %rcx", "je .L5"), ("cmpq $0, 32(%rbp)", "je .L3")
      for name, got, want in (
              ("a definition with a call and a jump", ask("definition_1", one, planned), None),
              ("the entry function", ask("root", root, planned), None),
-@@ -494,7 +528,28 @@ def jumps(report):
+@@ -462,15 +498,15 @@ def jumps(report):
+             ("a release before a jump without a number", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "movq %rbx, %r8", "?a1_release", *first[2:]), planned, **freed), order),
+             ("another release before a jump, without a number", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", *first, "movq %rbx, %r8", "?a1_release"), planned, **freed), order),
+             ("one of two ways to a jump releases less", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "testl %ebx, %ebx", "jne .L3", *first[:2], ".L3:", *first[2:]), planned, **freed), order),
+-            ("a call that has not paid", ask("definition_1", put(one, "?a1_step 4"), planned), "calls that have not paid"),
+-            ("a call that paid for another site", ask("definition_1", put(one, "?a1_step 4", "?a1_step 3"), planned), "calls that have not paid"),
+-            ("a call that pays on one of two ways", ask("definition_1", put(one, "?a1_step 4", "testl %ebx, %ebx", "jne .L3", "?a1_step 4", ".L3:"), planned), "calls that have not paid"),
+-            ("a call with another helper after its payment", ask("definition_1", put(one, "?definition_2 4", "movl $0, %r8d", "?a1_release", "?definition_2 4"), planned), "calls that have not paid"),
++            ("a call that has not paid", ask("definition_1", put(one, "?a1_step 4"), planned), "a call and its payment"),
++            ("a call that paid for another site", ask("definition_1", put(one, "?a1_step 4", "?a1_step 3"), planned), "a call and its payment"),
++            ("a call that pays on one of two ways", ask("definition_1", put(one, "?a1_step 4", "testl %ebx, %ebx", "jne .L3", "?a1_step 4", ".L3:"), planned), "a call and its payment"),
++            ("a call with another helper after its payment", ask("definition_1", put(one, "?definition_2 4", "movl $0, %r8d", "?a1_release", "?definition_2 4"), planned), "a call and its payment"),
+             ("a line printed after the payment", ask("definition_1", put(one, "?definition_2 4", *line, "?definition_2 4"), planned, plant="A9"), None),
+             ("a line printed after the cleanup", ask("definition_1", put(one, "call a1_abandon", *line, "call a1_abandon"), planned, plant="A9"), None),
+             ("a line printed in a branch", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *line), planned, plant="A9"), None),
+             ("a line printed without a planted fault", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *line), planned), "calls of the assembly"),
+-            ("a refused transfer goes back into the body", ask("definition_1", put(put(one, "?a1_step 4", ".L2:", "?a1_step 4"), "?a1_jump 8", "movl $8, %r8d", "call a1_jump", "testb %al, %al", "je .L2"), planned), "other way back"),
++            ("a refused transfer goes back into the body", ask("definition_1", put(put(one, "?a1_step 4", ".L2:", "?a1_step 4"), "?a1_jump 8", "movl $8, %r8d", "call a1_jump", "testb %al, %al", "je .L2"), planned), "call after a refusal"),
+             ("another call of the C library", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "call memcpy"), planned), "calls of the assembly"),
+             ("a printed line for a step", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "call memset"), planned, changed=lambda e: [dict(x, target_rva=HELPERS["a1_step"][0]) if x["target_rva"] == 9000 else x for x in e]), "calls of the assembly"),
+             ("a call of the fill after the payment", ask("definition_1", put(one, "?definition_2 4", "call fill", "?definition_2 4"), planned), None),
+@@ -478,7 +514,7 @@ def jumps(report):
+             ("a function without its cleanup", ask("definition_1", put(put(one, "jne .L7"), "call a1_release", "nop"), planned), "releases without a number"),
+             ("a cleanup of one cell", ask("definition_1", put(one, "jne .L7", "nop"), planned), "releases without a number"),
+             ("a cleanup that is no loop", ask("definition_1", put(put(one, "jmp .L8"), "jne .L7", "nop"), planned), "cleanup without a loop"),
+-            ("a release after the cleanup", ask("definition_1", put(one, "call a1_abandon", "call a1_abandon", "movl $0, %r8d", "call a1_release"), planned), "call after the cleanup"),
++            ("a release after the cleanup", ask("definition_1", put(one, "call a1_abandon", "call a1_abandon", "movl $0, %r8d", "call a1_release"), planned), gone_on),
+             ("the projection released after the cleanup", ask("root", put(root, "call a1_abandon", "call a1_abandon", "movq $-1, %r8", "call a1_release", "call a1_project"), planned), None),
+             ("the projection released in the cleanup", ask("root", put(root, "movq %rbx, %r8", "movq $-1, %r8", "call a1_release", "movq %rbx, %r8"), planned), "other way back"),
+             ("a jump that takes more stack", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "subq $16, %rsp"), planned), "stack pointer inside the body"),
+@@ -494,7 +530,41 @@ def jumps(report):
              ("a manifest without the jump", ask("definition_1", one, planned, manifest=[]), "planned jumps"),
              ("a manifest with a jump too many", ask("definition_1", plain, ([], planned[1]), manifest=["definition_1"]), "planned jumps"),
              ("a jump out of the function", ask("definition_1", put(one, "jmp .L5", "jmp a1_step"), planned), "jump to no label of the function"),
@@ -119,11 +160,24 @@ index 6a071203d96d2d6539e532a55e11a0b9a2b35a24..1944d33505d1d711607c6a60758e88b4
 +            ("a call that is handed over", ask("definition_1", over, ([], []), **given), None),
 +            ("a paid call that ends the function on one of two ways", ask("definition_1", put(over, "?a1_tail 8", "?a1_tail 8", "movl $1, %eax", "testl %ebx, %ebx", "jne .L4"), ([], []), **given), early),
 +            ("the same after the release", ask("definition_1", put(over, "?a1_hand 8", "testl %ebx, %ebx", "jne .L4", "?a1_hand 8"), ([], []), **given), early),
++            ("a refused payment that hands over", ask("definition_1", put(over, "?a1_tail 8", *unheard("a1_tail 8")), ([], []), **given), gone_on),
++            ("a refused release that hands over", ask("definition_1", put(over, "?a1_release", *unheard("a1_release")), ([], []), **given), gone_on),
++            ("a refused payment that jumps", ask("definition_1", put(one, "?a1_tail 8", *unheard("a1_tail 8")), planned), gone_on),
++            ("a call that is also made when its payment is refused", ask("definition_1", put(one, "?a1_step 4", *unheard("a1_step 4")), planned), gone_on),
++            ("a refused call that goes on", ask("definition_1", put(one, "?definition_2 4", *unheard("definition_2 4")), planned), gone_on),
++            ("a paid call that the function does not make on one of two ways", ask("definition_1", put(one, "?a1_step 4", "?a1_step 4", *around, "movl $1, %eax", "ret", ".L2:"), planned), "end before a paid call"),
++            ("a paid call that another step follows on one of two ways", ask("definition_1", put(one, "?a1_step 4", "?a1_step 4", "testl %ebx, %ebx", "jne .L6"), planned), "a call and its payment"),
++            ("a refused step of an analysis that goes on", ask("definition_1", put(one, "?a1_enter 9", *unheard("a1_enter 9")), planned), gone_on),
++            ("a refused release in the body that goes on", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *unheard("a1_release 4")), planned), gone_on),
++            ("a refused step of the entry function before a release", ask("root", put(root, "?a1_return 9", *unheard("a1_return 9"), "?a1_release 0"), planned), gone_on),
++            ("a definition that says yes after a refusal", ask("definition_1", put(one, "movl $0, %eax", "movl $1, %eax"), planned), answer),
++            ("a refusal without its answer in a definition, on one of two ways", ask("definition_1", put(one, "movl $0, %eax", *around, "movl $0, %eax", ".L2:"), planned), answer),
 +            ("a paid call that goes to the cleanup without a refusal", ask("definition_1", put(over, "?a1_hand 8", "testl %ebx, %ebx", "jne .L9", "?a1_hand 8"), ([], []), **given), unread),
 +            ("a paid jump that goes to the cleanup without a refusal", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "testl %ebx, %ebx", "jne .L9"), planned), unread),
-+            ("a refused hand over goes back into the body", ask("definition_1", put(over, "?a1_hand 8", "movl $8, %r8d", "call a1_hand", "testb %al, %al", "je .L2"), ([], []), **given), "other way back"),
++            ("a refused hand over goes back into the body", ask("definition_1", put(over, "?a1_hand 8", "movl $8, %r8d", "call a1_hand", "testb %al, %al", "je .L2"), ([], []), **given), "call after a refusal"),
 +            ("no end after the hand over", ask("definition_1", put(over, "movl $1, %eax", ".L3:", "testl %ebx, %ebx", "jne .L3", "movl $1, %eax"), ([], []), **given), "way without an end"),
 +            ("a driver", ask("group_1", driver, driven), None),
++            ("a driver with two ways that meet again", ask("group_1", put(driver, ".L5:", ".L5:", "testb %cl, %cl", "je .L2", "nop", ".L2:"), driven), None),
 +            ("a driver that tests its end the other way", ask("group_1", turned, driven), None),
 +            ("a driver without the carry", ask("group_1", put(driver, "call a1_carry"), driven), carry),
 +            ("the carry twice", ask("group_1", put(driver, "call a1_carry", "call a1_carry", "call a1_carry"), driven), carry),
@@ -140,7 +194,16 @@ index 6a071203d96d2d6539e532a55e11a0b9a2b35a24..1944d33505d1d711607c6a60758e88b4
          report(name, got == want, observed=got)
  
  
-@@ -608,6 +663,7 @@ def entry(report, root):
+@@ -593,7 +663,7 @@ def reserve(report):
+         report(name, got == want, observed=got)
+ 
+ 
+-STOP = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "ret"]
++STOP = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "movl $0, %eax", "ret"]
+ TEXT = "".join(listing(name, *lines, *STOP) for name, lines in dict(root=["?a1_step 2", "?definition_1 2"], definition_1=["?a1_step 4", "?definition_2 4"], definition_2=["?a1_step 5"]).items()).encode()
+ 
+ 
+@@ -608,6 +678,7 @@ def entry(report, root):
              ("a wrong bound", dict(sound, B=336), least, (1, "MISMATCH", "planned stack bound")),
              ("a wrong call", dict(sound, calls=dict(CHAINED, root=["definition_1"] * 2)), least, (1, "MISMATCH", "planned calls")),
              ("a missing jump", dict(sound, jumps=["root"]), least, (1, "MISMATCH", "planned jumps")),
@@ -148,7 +211,7 @@ index 6a071203d96d2d6539e532a55e11a0b9a2b35a24..1944d33505d1d711607c6a60758e88b4
              ("a short reserve", sound, least - 1, (1, "INCOMPLETE", "stack reserve"))):
          image = record(SIZES, *((f, "call", g) for f, own in (("a1_root", ["root"]), ("root", ["a1_step", "definition_1", "a1_release"]),
                                                                ("definition_1", ["a1_step", "definition_2", "a1_release"]), ("definition_2", ["a1_step", "a1_release"])) for g in own), reserve=size)
-@@ -711,7 +767,7 @@ def main(argv):
+@@ -711,7 +782,7 @@ def main(argv):
              if not ok:
                  result["failed"].append(name + "/" + case)
          return report
@@ -268,10 +331,10 @@ index 0000000000000000000000000000000000000000..8b5f10b32cdf0008fdd5660190040ab5
 +]
 diff --git a/compiler/m2/development/a1_hand.py b/compiler/m2/development/a1_hand.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..fa78d8f92f398f05ad5e42b2be3b6de08f7ce4e9
+index 0000000000000000000000000000000000000000..962432c6cae6e131442adea3f1501cfd2280e514
 --- /dev/null
 +++ b/compiler/m2/development/a1_hand.py
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,118 @@
 +"""Calls of another definition in last place under a4-pair: such a call is handed over, so it needs no frame of its own.
 +python -B a1_hand.py NEW_FOLDER [--starts | --twins] [--only TEXT] [--part K/N]     hold the build and run slots and the memory cap
 +
@@ -290,7 +353,7 @@ index 0000000000000000000000000000000000000000..fa78d8f92f398f05ad5e42b2be3b6de0
 +import a1_jumps
 +from a1_analysis import FAULT, PROGRAM
 +from a1_case import HEAD, OTHER, RUNTIME, SAME
-+from a1_jumps import gone, step
++from a1_jumps import gone, step, unheard
 +
 +ROWS = json.loads((HERE / "a1_hand.json").read_bytes())
 +STARTS = {row["name"]: row["start"] for row in ROWS}
@@ -354,6 +417,9 @@ index 0000000000000000000000000000000000000000..fa78d8f92f398f05ad5e42b2be3b6de0
 +    ("it says yes after the releases, on one of two ways", [(hand(17), "if(f.number&1) return true;\n" + hand(17))]),
 +    ("a refused hand over begins the function's work again", [(step(12), "over:\n" + step(12)), (hand(17), hand(17).replace("stop", "over"))]),
 +    ("the answer of the hand over is not read", [(hand(17), "a1_hand(r,&f,17,pass);\nreturn true;\n")]),
++    ("a refused payment hands over", [(step(17, "tail"), unheard(step(17, "tail")))]),
++    ("a refused release hands over", [(gone(0) + hand(17), unheard(gone(0)) + hand(17))]),
++    ("the definition says yes after a refused step", [(step(12), step(12).replace("goto stop", "return true"))]),
 +]
 +CARRY = "a1_carry(r,call,given,pass,3);\n"
 +IN_DRIVER = [
@@ -387,8 +453,32 @@ index 0000000000000000000000000000000000000000..fa78d8f92f398f05ad5e42b2be3b6de0
 +
 +if __name__ == "__main__":
 +    sys.exit(a1_analysis.main(TABLE, TWINS, __doc__, after))
+diff --git a/compiler/m2/development/a1_jumps.py b/compiler/m2/development/a1_jumps.py
+index eedb0f2310c50a19ac52046b40ce68d425423576..ad13d7414304ff4d96db99b77066143df7a88054 100644
+--- a/compiler/m2/development/a1_jumps.py
++++ b/compiler/m2/development/a1_jumps.py
+@@ -38,6 +38,7 @@ TABLE = dict(own=[dict(name=r["name"], start=STARTS[r["name"]], streams=r["strea
+ 
+ gone = lambda *cells: "".join("if(!a1_release(r,&f,%d,false)) return false;\n" % i for i in cells)
+ step = lambda site, helper="step": "if(!a1_%s(r,&f,%d)) goto stop;\n" % (helper, site)
++unheard = lambda text: text.replace("goto stop", "f.level=0").replace("return false", "f.level=0")  # a no is read, and changes nothing
+ # In last-owner the last argument, site 20, reads the binder of a let, cell 4. That one took it from the branch's variable, cell 3. The branch of
+ # another choice has its variable there too, so a message calls this cell f.cell.3.
+ LAST = step(20) + step(21, "tail") + gone(4, 3, 2, 1, 0) + step(21, "jump")
+@@ -206,6 +207,11 @@ WRONG = [
+     ("the jump goes when the transfer refuses", [(MOVE, MOVE.replace("(!a1", "(a1"))]),
+     ("the transfer's answer is not read", [(MOVE, "a1_jump(r,&f,10);\n")]),
+     ("back to the head without a transfer", [(MOVE, "")]),
++    ("a refused payment jumps", [(TAIL, unheard(TAIL))]),
++    ("a refused payment makes the call", [(step(6), unheard(step(6)))]),
++    ("the function goes on after a refused call", [(CALL, unheard(CALL))]),
++    ("it says yes after the payment of a call, on one of two ways", [(step(6), step(6) + "if(f.number&1) return true;\n")]),
++    ("it says yes after a refused call", [(CALL, CALL.replace("goto stop", "return true"))]),
+     ("a step repeats itself", [(step(9), "over:\n" + step(9) + "if(f.number&1) goto over;\n")]),
+ ]
+ LEVELS = ("-O0", "-O1", "-Os", "-O2", "-O3")
 diff --git a/compiler/m2/development/plan_runs.py b/compiler/m2/development/plan_runs.py
-index 3f73a92afba88622d496f1add73dc05a1cc13ca0..fd0b132b7ea9652bdc7fcb6a7ecfcd769579468d 100644
+index 2d0e3ba888b26999477cd77455e96e6915f52e16..9bce394383c49447d2596c32ef21069c345dcddd 100644
 --- a/compiler/m2/development/plan_runs.py
 +++ b/compiler/m2/development/plan_runs.py
 @@ -244,7 +244,8 @@ class Meaning(Account):
@@ -907,7 +997,7 @@ index 4170e903a1a699410e4619034ff71da453db880e..65d3f9dad3e84fec9a0682cb6afa26ea
  
  def always(head):
 diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
-index 6b6b76323ca8ad30a8150f9d4edb64392e94f2d5..8264ee61933db587dfc149537a9ce2ace1d173a8 100644
+index 66fafab2ce121c8aeb2493ee758188807773045f..a9d060964fbaa8ad968928f84891e0135d57d928 100644
 --- a/compiler/m2/machine/calls.py
 +++ b/compiler/m2/machine/calls.py
 @@ -490,7 +490,12 @@ def check_arities(definitions, nodes, stage, e2=False):
@@ -1491,7 +1581,7 @@ index 6b6b76323ca8ad30a8150f9d4edb64392e94f2d5..8264ee61933db587dfc149537a9ce2ac
          if f == 0 and wrapper:
              lines.extend(wrapper[1])
 diff --git a/compiler/m2/machine/check_image.py b/compiler/m2/machine/check_image.py
-index b92205eb5626ef8dc4c3ac6104a16433ba2f777f..8011109ea62153081c8337e7ed6ca1c6a1d0dd59 100644
+index b92205eb5626ef8dc4c3ac6104a16433ba2f777f..a69b7b9726ded4443c93758dded1c75390aaa594 100644
 --- a/compiler/m2/machine/check_image.py
 +++ b/compiler/m2/machine/check_image.py
 @@ -33,9 +33,9 @@ def planned_labels(plan, record):
@@ -1506,7 +1596,7 @@ index b92205eb5626ef8dc4c3ac6104a16433ba2f777f..8011109ea62153081c8337e7ed6ca1c6
  
  
  # M2, B4a and B4b. No M2 image has a frame at the stack probe boundary. An A-1
-@@ -106,6 +106,9 @@ def planned_bound(plan, manifest, record):
+@@ -106,7 +106,12 @@ def planned_bound(plan, manifest, record):
  # may let two sites share one jump, or print a site twice. It may not hide which
  # site a call belongs to, or the check refuses the image. The reader has matched
  # the assembly with the image's bytes. sites is from the program.
@@ -1514,9 +1604,12 @@ index b92205eb5626ef8dc4c3ac6104a16433ba2f777f..8011109ea62153081c8337e7ed6ca1c6
 +# function ends at once, without another call: its frame is gone before the driver
 +# of its group, group_N, calls the next definition.
  STEPS = {"a1_receive", "a1_close", "a1_step", "a1_open", "a1_enter", "a1_select", "a1_match", "a1_bind", "a1_move", "a1_return"}
++# The helpers whose no ends the work of the function. a1_close has no answer, and those of the two searches are numbers.
++ASKED = STEPS - {"a1_close", "a1_select", "a1_match"} | {"a1_tail", "a1_jump", "a1_hand", "a1_release"}
  RETURNS = {"ret", "ud2"}
  CLEARS = "memset"  # GCC clears the cells of a large frame with it. That is the first call of the function and never comes again
-@@ -182,11 +185,106 @@ def fixed_stack(body):
+ 
+@@ -182,11 +187,106 @@ def fixed_stack(body):
          require(i < inner or code[out][0] == "ret", "stack pointer inside the body", actual=" ".join(code[i]), **body.where)
  
  
@@ -1619,36 +1712,45 @@ index b92205eb5626ef8dc4c3ac6104a16433ba2f777f..8011109ea62153081c8337e7ed6ca1c6
 -    where, code, jumps = body.where, body.code, planned["jumps"]
 +    if name.startswith("group_"):
 +        return checked_driver(name, body, planned)
-+    where, code, jumps, hands = body.where, body.code, planned["jumps"], planned.get("hands", [])
++    where, code, jumps, hands, calls = body.where, body.code, planned["jumps"], planned.get("hands", []), dict(planned["calls"])
 +    ends = sorted([*jumps, *hands])
      head = body.head(["a1_step"] if name == "root" else ["a1_receive"] * planned["parameters"] + ["a1_close"]) if jumps else None
      if jumps:
          first = code[body.next_call(head)][1]
-@@ -195,60 +293,70 @@ def checked_sites(name, body, planned):
+@@ -194,64 +294,89 @@ def checked_sites(name, body, planned):
+     fixed_stack(body)
      paid, moved, called, freed, unpaid, searched = set(), set(), set(), set(), set(), set()
      most = max((len(cells) for _, cells in planned["releases"]), default=0)
-     # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, the cells released since then (None if the text
+-    # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, the cells released since then (None if the text
 -    # does not tell), the site of the step that was the last call, and whether the last call may enter the head.
 -    seen, left = set(), [(0, None, None, None, None, False)]
-+    # does not tell), the site of the step that was the last call, whether the last call may enter the head, and whether the payment still waits for
-+    # its transfer. That is True, or before the test of a helper's answer the place where a yes goes on. A no ends it.
-+    seen, left = set(), [(0, None, None, None, None, False, None)]
++    # The state of a path: the next instruction, the number in r8, the site that has paid as a jump and waits for its transfer, the cells released since
++    # then (None if the text does not tell), the site of a call that has paid and waits to be made, whether the last call may enter the head, and None
++    # as long as no helper has said no. After a no it is what the function has last written as its own answer.
++    # A path goes one way after a yes and another after a no. After a no the function cleans up and calls nothing else, and a definition says no too.
++    # Not followed: the numbers of a1_select and a1_match, a yes before the first step or a no after the last one, and what the arguments are.
++    seen, left, split = set(), [(0, None, None, None, None, False, None)], {}
      while left:
          state = left.pop()
          if state in seen:
              continue
          seen.add(state)
 -        i, site, jumping, cells, step, enters = state
-+        i, site, jumping, cells, step, enters, waits = state
++        i, site, jumping, cells, step, enters, no = state
          require(i < len(code), "end without a return", **where)
          word, rest = code[i]
          if i == head:
              require(enters, "way into the jump head", **where)
          if word in RETURNS:
-+            require(not waits, "end before the transfer", site=jumping, **where)
++            require(jumping is None, "end before the transfer", site=jumping, **where)
++            require(step is None, "end before a paid call", site=step, **where)
++            if no is not None and name != "root":
++                agree(no, ("movl", "$0, %eax"), "answer at the end", **where)
              continue
          if word == "call":
              require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
++            cleans = rest in ("a1_abandon", "a1_project") or rest == "a1_release" and site in (None, -1)  # -1 is the projection
++            require(no is None or cleans or not OURS.fullmatch(rest), "call after a refusal", actual=rest, **where)
              enters = rest == ("a1_step" if name == "root" else "a1_close")
 -            if rest in ("a1_tail", "a1_jump", "a1_match") or GENERATED.fullmatch(rest):
 +            if rest in ("a1_tail", "a1_jump", "a1_hand", "a1_match") or GENERATED.fullmatch(rest):
@@ -1663,48 +1765,63 @@ index b92205eb5626ef8dc4c3ac6104a16433ba2f777f..8011109ea62153081c8337e7ed6ca1c6
 +            if rest in ("a1_tail", "a1_jump", "a1_hand"):
 +                due = dict(a1_tail=ends, a1_jump=jumps, a1_hand=hands)[rest]
 +                require(site in due, "planned jump sites", actual=site, expected=due, **where)
-+            if rest == "a1_hand":
-+                agree(jumping, site, "paid site of a jump", **where)
-+                moved.add(site)
-+                freed.add((site, cells))
-+                silent_end(body, body.answers(i)[0], where, "call after a call is handed over", 1)
-+                jumping, cells, waits = None, None, None
-+            elif rest == "a1_jump":
++            if rest in ("a1_jump", "a1_hand"):
                  agree(jumping, site, "paid site of a jump", **where)
                  moved.add(site)
-                 yes, no = body.answers(i)
-                 require(body.lands(yes) == head != body.lands(no), "way after the transfer", site=site, **where)
+-                yes, no = body.answers(i)
+-                require(body.lands(yes) == head != body.lands(no), "way after the transfer", site=site, **where)
                  freed.add((site, cells))
 -                jumping, cells, enters = None, None, True
-+                jumping, cells, enters, waits = None, None, True, None
-             elif rest == "a1_tail" or rest in STEPS or GENERATED.fullmatch(rest):
+-            elif rest == "a1_tail" or rest in STEPS or GENERATED.fullmatch(rest):
++            elif rest in STEPS or rest == "a1_tail" or GENERATED.fullmatch(rest):
                  require(jumping is None, "step after a paid jump", actual=rest, site=jumping, **where)
-                 if rest == "a1_tail":
-                     paid.add(site)
+-                if rest == "a1_tail":
+-                    paid.add(site)
 -                    jumping, cells = site, ()
-+                    jumping, cells, waits = site, (), body.answers(i)[0]
-                 elif GENERATED.fullmatch(rest):
+-                elif GENERATED.fullmatch(rest):
++            if OURS.fullmatch(rest):
++                due = site if GENERATED.fullmatch(rest) else None
++                if due is not None:
                      called.add((site, rest))
-                     if step != site:
-                         unpaid.add(site)
--            elif rest == "a1_release" and cells is not None:
--                cells = (*cells, site) if site is not None and len(cells) < most else None
-+            elif rest == "a1_release":
-+                waits = waits and body.answers(i)[0]
-+                if cells is not None:
-+                    cells = (*cells, site) if site is not None and len(cells) < most else None
-             step = site if rest == "a1_step" else None if OURS.fullmatch(rest) else step
+-                    if step != site:
+-                        unpaid.add(site)
++                if step != due:
++                    unpaid.add(step if due is None else due)
++                step = None
++            # The cleanup, which has no number, does not need the answer of its release.
++            if no is not None or rest not in ASKED and not GENERATED.fullmatch(rest) or rest == "a1_release" and site is None and jumping is None:
++                left.append((i + 1, None, jumping, cells, step, enters, no and ()))
++                continue
++            yes, refused = body.answers(i)
++            split[i] = {yes, refused}
++            left.append((refused, None, None, None, None, False, ()))
++            if rest == "a1_hand":
++                silent_end(body, yes, where, "call after a call is handed over", 1)
++                continue
++            if rest == "a1_jump":
++                require(body.lands(yes) == head != body.lands(refused), "way after the transfer", site=site, **where)
++                split[i], jumping, cells, enters = {refused}, None, None, True
++            elif rest == "a1_tail":
++                paid.add(site)
++                jumping, cells = site, ()
++            elif rest == "a1_step":
++                step = site if site in calls else None
+             elif rest == "a1_release" and cells is not None:
+                 cells = (*cells, site) if site is not None and len(cells) < most else None
+-            step = site if rest == "a1_step" else None if OURS.fullmatch(rest) else step
 -            left.append((i + 1, None, jumping, cells, step, enters))
-+            left.append((i + 1, None, jumping, cells, step, enters, waits))
++            left.append((yes, None, jumping, cells, step, enters, None))
          elif word.startswith("j"):
 -            left.append((body.target(i), site, jumping, cells, step, enters))
 -            if word != "jmp":
 -                left.append((i + 1, site, jumping, cells, step, enters))
 +            for to in {body.target(i)} | ({i + 1} if word != "jmp" else set()):
-+                left.append((to, site, jumping, cells, step, enters, waits if waits in (None, True) else to == waits or None))
++                left.append((to, site, jumping, cells, step, enters, no))
          else:
 -            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters))
-+            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters, waits))
++            if no is not None and ANSWER.search(rest) and not word.startswith(("cmp", "test")):
++                no = word, rest
++            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters, no))
      agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
 -    agree(sorted(paid), jumps, "planned jump sites", **where)
 -    agree(sorted(moved), jumps, "planned jump sites", **where)
@@ -1712,8 +1829,22 @@ index b92205eb5626ef8dc4c3ac6104a16433ba2f777f..8011109ea62153081c8337e7ed6ca1c6
 +    agree(sorted(moved), ends, "planned jump sites", **where)
      agree(sorted(searched), [] if planned["match"] is None else [planned["match"]], "planned search of the rules", **where)
      # The depth limit counts frames where a call pays, so the bound of the stack rests on it.
-     agree(sorted(unpaid), [], "calls that have not paid", **where)
-@@ -376,10 +484,11 @@ def main():
+-    agree(sorted(unpaid), [], "calls that have not paid", **where)
++    agree(sorted(unpaid), [], "a call and its payment", **where)
+     agree(sorted(([site, None if cells is None else list(cells)] for site, cells in freed), key=str), sorted(planned["releases"], key=str),
+           "order of the releases before a jump", **where)
+     # Only a transfer that says yes brings an instruction again, but for two loops. GCC clears a frame with one before the first call. The cleanup
+@@ -268,8 +393,7 @@ def checked_sites(name, body, planned):
+             after[i] = {to for to in after[i] if to > i}
+         if word not in RETURNS | {"jmp"}:
+             after[i].add(i + 1)
+-        if (word, rest) == ("call", "a1_jump"):
+-            after[i] = {body.answers(i)[1]}
++        after[i] = split.get(i, after[i])
+         if word in RETURNS:
+             ends.add(i)
+         ways[i] = after[i]
+@@ -376,10 +500,11 @@ def main():
          planned_frames(plan, manifest, result)
          planned_bound(plan, manifest, result)
          if "a1" in plan:
@@ -1791,7 +1922,7 @@ index 1e45d7a0bb45263a718c79f478b0b1ecb61080ba..3183bb380233439e4d7a4fd857b1e800
      const activation *previous=NULL;
      while (previous!=f) {
 diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
-index 20e4b74e4d877b890e5fe444d3fc86f6a49c9378..0cef1e88744748f0244158910b633831fd83c4d9 100644
+index 0727f98f675f992445b02b823cde23ef1e66805c..69064c47b520c8ae8616ce65407e66faf9160951 100644
 --- a/compiler/m2/runtime/a1_runtime.c
 +++ b/compiler/m2/runtime/a1_runtime.c
 @@ -1010,6 +1010,13 @@ static bool check_call(run *r,activation *f,size_t i) {
