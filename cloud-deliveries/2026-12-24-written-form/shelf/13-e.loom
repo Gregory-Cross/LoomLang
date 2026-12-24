@@ -1,0 +1,553 @@
+choice code 4
+entry check
+builtin empty none
+
+eq(a, b) =
+  s0:case s1:compare(s2:a, s3:b)
+    order.0 -> s4:truth.0
+    order.1 -> s5:truth.1
+    order.2 -> s6:truth.0
+
+le(a, b) =
+  s0:case s1:compare(s2:a, s3:b)
+    order.0 -> s4:truth.1
+    order.1 -> s5:truth.1
+    order.2 -> s6:truth.0
+
+lt(a, b) =
+  s0:case s1:compare(s2:a, s3:b)
+    order.0 -> s4:truth.1
+    order.1 -> s5:truth.0
+    order.2 -> s6:truth.0
+
+'xor'(a, b) =
+  s0:case s1:eq(s2:a, s3:b)
+    truth.0 -> s4:1
+    truth.1 -> s5:0
+
+bridge(a) = s0:a
+
+vecScan(X, n, i) =
+  s0:case s1:compare(s2:i, s3:n)
+    order.0 ->
+      s4:case s5:le(s6:(s7:X)[s8:i], s9:1)
+        truth.0 -> s10:truth.0
+        truth.1 -> s11:vecScan(s12:X, s13:n, s14:(s15:i + s16:1))
+    order.1 -> s17:truth.1
+    order.2 -> s18:truth.0
+
+vec(X, n) =
+  s0:case s1:eq(s2:length(s3:X), s4:n)
+    truth.0 -> s5:truth.0
+    truth.1 -> s6:vecScan(s7:X, s8:n, s9:0)
+
+matrixScan(G, m, n, i) =
+  s0:case s1:compare(s2:i, s3:m)
+    order.0 ->
+      s4:case s5:vec(s6:(s7:G)[s8:i], s9:n)
+        truth.0 -> s10:truth.0
+        truth.1 -> s11:matrixScan(s12:G, s13:m, s14:n, s15:(s16:i + s17:1))
+    order.1 -> s18:truth.1
+    order.2 -> s19:truth.0
+
+matrix(G, m, n) =
+  s0:case s1:eq(s2:length(s3:G), s4:m)
+    truth.0 -> s5:truth.0
+    truth.1 -> s6:matrixScan(s7:G, s8:m, s9:n, s10:0)
+
+weight(X, n, i, w) =
+  s0:case s1:compare(s2:i, s3:n)
+    order.0 -> s4:weight(s5:X, s6:n, s7:(s8:i + s9:1), s10:(s11:w + s12:(s13:X)[s14:i]))
+    order.1 -> s15:w
+    order.2 -> s16:truth.0
+
+zeroRows(G, n, m, i) =
+  s0:case s1:compare(s2:i, s3:m)
+    order.0 ->
+      s4:case s5:eq(s6:weight(s7:(s8:G)[s9:i], s10:n, s11:0, s12:0), s13:0)
+        truth.0 -> s14:truth.0
+        truth.1 -> s15:zeroRows(s16:G, s17:n, s18:m, s19:(s20:i + s21:1))
+    order.1 -> s22:truth.1
+    order.2 -> s23:truth.0
+
+colParity(G, coef, m, i, j, p) =
+  s0:case s1:compare(s2:j, s3:m)
+    order.0 ->
+      s4:colParity(
+        s5:G,
+        s6:coef,
+        s7:m,
+        s8:i,
+        s9:(s10:j + s11:1),
+        s12:case s13:eq(s14:(s15:coef)[s16:j], s17:1)
+          truth.0 -> s18:p
+          truth.1 -> s19:'xor'(s20:p, s21:(s22:(s23:G)[s24:j])[s25:i]))
+    order.1 -> s26:p
+    order.2 -> s27:truth.0
+
+wordScan(G, coef, word, m, n, i, w) =
+  s0:case s1:compare(s2:i, s3:n)
+    order.0 ->
+      let s4 = s5:(s6:word)[s7:i]
+      s8:case s9:eq(s10:s4, s11:colParity(s12:G, s13:coef, s14:m, s15:i, s16:0, s17:0))
+        truth.0 -> s18:truth.0
+        truth.1 ->
+          s19:wordScan(
+            s20:G,
+            s21:coef,
+            s22:word,
+            s23:m,
+            s24:n,
+            s25:(s26:i + s27:1),
+            s28:(s29:w + s30:s4))
+    order.1 -> s31:w
+    order.2 -> s32:truth.0
+
+wordProof(G, m, n, witness) =
+  s0:case s1:eq(s2:length(s3:witness), s4:2)
+    truth.0 -> s5:truth.0
+    truth.1 ->
+      let s6 = s7:(s8:witness)[s9:0]
+      let s10 = s11:(s12:witness)[s13:1]
+      s14:case s15:vec(s16:s6, s17:m)
+        truth.0 -> s18:truth.0
+        truth.1 ->
+          s19:case s20:vec(s21:s10, s22:n)
+            truth.0 -> s23:truth.0
+            truth.1 -> s24:wordScan(s25:G, s26:s6, s27:s10, s28:m, s29:n, s30:0, s31:0)
+
+pow2(m, i, p) =
+  s0:case s1:compare(s2:i, s3:m)
+    order.0 -> s4:pow2(s5:m, s6:(s7:i + s8:1), s9:(s10:p + s11:p))
+    order.1 -> s12:p
+    order.2 -> s13:truth.0
+
+plainWord(X, Y, Z, n, i, w) =
+  s0:case s1:compare(s2:i, s3:n)
+    order.0 ->
+      let s4 = s5:(s6:Z)[s7:i]
+      s8:case s9:eq(s10:s4, s11:'xor'(s12:(s13:X)[s14:i], s15:(s16:Y)[s17:i]))
+        truth.0 -> s18:truth.0
+        truth.1 ->
+          s19:plainWord(s20:X, s21:Y, s22:Z, s23:n, s24:(s25:i + s26:1), s27:(s28:w + s29:s4))
+    order.1 -> s30:w
+    order.2 -> s31:truth.0
+
+plainPair(X, Y, Z, n, d) =
+  s0:case s1:eq(s2:length(s3:Z), s4:n)
+    truth.0 -> s5:truth.0
+    truth.1 ->
+      let s6 = s7:plainWord(s8:X, s9:Y, s10:Z, s11:n, s12:0, s13:0)
+      s14:case s15:le(s16:0, s17:s6)
+        truth.0 -> s18:truth.0
+        truth.1 ->
+          s19:case (s20:case s21:eq(s22:s6, s23:0); truth.0 -> s24:le(s25:d, s26:s6); truth.1 -> s27:truth.1)
+            truth.0 -> s28:truth.0
+            truth.1 -> s29:truth.1
+
+pairLoop(W, Y, p, k1, n, d, k) =
+  s0:case s1:compare(s2:k, s3:k1)
+    order.0 ->
+      s4:case s5:plainPair(s6:(s7:W)[s8:k], s9:Y, s10:(s11:W)[s12:(s13:p + s14:k)], s15:n, s16:d)
+        truth.0 -> s17:truth.0
+        truth.1 -> s18:pairLoop(s19:W, s20:Y, s21:p, s22:k1, s23:n, s24:d, s25:(s26:k + s27:1))
+    order.1 -> s28:truth.1
+    order.2 -> s29:truth.0
+
+blocks(W, G, n, m, d, j, p) =
+  s0:case s1:compare(s2:j, s3:m)
+    order.0 ->
+      s4:case s5:pairLoop(s6:W, s7:(s8:G)[s9:j], s10:p, s11:p, s12:n, s13:d, s14:0)
+        truth.0 -> s15:truth.0
+        truth.1 ->
+          s16:blocks(
+            s17:W,
+            s18:G,
+            s19:n,
+            s20:m,
+            s21:d,
+            s22:(s23:j + s24:1),
+            s25:(s26:p + s27:p))
+    order.1 -> s28:eq(s29:p, s30:length(s31:W))
+    order.2 -> s32:truth.0
+
+plain(G, n, m, d, W) =
+  let s0 = s1:pow2(s2:m, s3:0, s4:1)
+  s5:case s6:eq(s7:length(s8:W), s9:s0)
+    truth.0 -> s10:truth.0
+    truth.1 ->
+      s11:case s12:vec(s13:(s14:W)[s15:0], s16:n)
+        truth.0 -> s17:truth.0
+        truth.1 ->
+          s18:case s19:eq(s20:weight(s21:(s22:W)[s23:0], s24:n, s25:0, s26:0), s27:0)
+            truth.0 -> s28:truth.0
+            truth.1 ->
+              s29:case s30:blocks(s31:W, s32:G, s33:n, s34:m, s35:d, s36:0, s37:1)
+                truth.0 -> s38:truth.0
+                truth.1 -> s39:code.0(s40:empty)
+
+dot(X, Y, n, i, p) =
+  s0:case s1:compare(s2:i, s3:n)
+    order.0 ->
+      s4:dot(
+        s5:X,
+        s6:Y,
+        s7:n,
+        s8:(s9:i + s10:1),
+        s11:case s12:eq(s13:(s14:X)[s15:i], s16:1)
+          truth.0 -> s17:p
+          truth.1 ->
+            s18:case s19:eq(s20:(s21:Y)[s22:i], s23:1)
+              truth.0 -> s24:p
+              truth.1 -> s25:(s26:1 - s27:p))
+    order.1 -> s28:p
+    order.2 -> s29:truth.0
+
+orthRow(X, H, n, r, j) =
+  s0:case s1:compare(s2:j, s3:r)
+    order.0 ->
+      s4:case s5:eq(s6:dot(s7:X, s8:(s9:H)[s10:j], s11:n, s12:0, s13:0), s14:0)
+        truth.0 -> s15:truth.0
+        truth.1 -> s16:orthRow(s17:X, s18:H, s19:n, s20:r, s21:(s22:j + s23:1))
+    order.1 -> s24:truth.1
+    order.2 -> s25:truth.0
+
+orth(G, H, n, m, r, i) =
+  s0:case s1:compare(s2:i, s3:m)
+    order.0 ->
+      s4:case s5:orthRow(s6:(s7:G)[s8:i], s9:H, s10:n, s11:r, s12:0)
+        truth.0 -> s13:truth.0
+        truth.1 -> s14:orth(s15:G, s16:H, s17:n, s18:m, s19:r, s20:(s21:i + s22:1))
+    order.1 -> s23:truth.1
+    order.2 -> s24:truth.0
+
+residue(X, n, q, i, p) =
+  s0:case s1:compare(s2:i, s3:n)
+    order.0 ->
+      let s4 = s5:(s6:p + s7:(s8:X)[s9:i])
+      s10:residue(
+        s11:X,
+        s12:n,
+        s13:q,
+        s14:(s15:i + s16:1),
+        s17:case s18:eq(s19:s4, s20:q)
+          truth.0 -> s21:s4
+          truth.1 -> s22:0)
+    order.1 -> s23:p
+    order.2 -> s24:truth.0
+
+resRows(G, n, m, q, i) =
+  s0:case s1:compare(s2:i, s3:m)
+    order.0 ->
+      s4:case s5:eq(s6:residue(s7:(s8:G)[s9:i], s10:n, s11:q, s12:0, s13:0), s14:0)
+        truth.0 -> s15:truth.0
+        truth.1 -> s16:resRows(s17:G, s18:n, s19:m, s20:q, s21:(s22:i + s23:1))
+    order.1 -> s24:truth.1
+    order.2 -> s25:truth.0
+
+divisible(G, n, m, q) =
+  s0:case s1:eq(s2:q, s3:1)
+    truth.0 ->
+      s4:case s5:resRows(s6:G, s7:n, s8:m, s9:q, s10:0)
+        truth.0 -> s11:truth.0
+        truth.1 ->
+          s12:case s13:eq(s14:q, s15:4)
+            truth.0 -> s16:truth.1
+            truth.1 -> s17:orth(s18:G, s19:G, s20:n, s21:m, s22:m, s23:0)
+    truth.1 -> s24:truth.1
+
+subsetLoop(I, n, l, i, prev) =
+  s0:case s1:compare(s2:i, s3:l)
+    order.0 ->
+      let s4 = s5:(s6:I)[s7:i]
+      s8:case s9:lt(s10:s4, s11:n)
+        truth.0 -> s12:truth.0
+        truth.1 ->
+          s13:case (s14:case s15:eq(s16:i, s17:0); truth.0 -> s18:lt(s19:prev, s20:s4); truth.1 -> s21:truth.1)
+            truth.0 -> s22:truth.0
+            truth.1 -> s23:subsetLoop(s24:I, s25:n, s26:l, s27:(s28:i + s29:1), s30:s4)
+    order.1 -> s31:truth.1
+    order.2 -> s32:truth.0
+
+subset(I, n, t) =
+  let s0 = s1:length(s2:I)
+  s3:case s4:le(s5:s0, s6:t)
+    truth.0 -> s7:truth.0
+    truth.1 -> s8:subsetLoop(s9:I, s10:n, s11:s0, s12:0, s13:0)
+
+sequence(I, l, base, i) =
+  s0:case s1:compare(s2:i, s3:l)
+    order.0 ->
+      s4:case s5:eq(s6:(s7:I)[s8:i], s9:(s10:base + s11:i))
+        truth.0 -> s12:truth.0
+        truth.1 -> s13:sequence(s14:I, s15:l, s16:base, s17:(s18:i + s19:1))
+    order.1 -> s20:truth.1
+    order.2 -> s21:truth.0
+
+pivot(P, n, l, i) =
+  s0:case s1:eq(s2:i, s3:0)
+    truth.0 ->
+      let s4 = s5:(s6:i - s7:1)
+      s8:case s9:lt(s10:(s11:P)[s12:s4], s13:(s14:(s15:n - s16:l) + s17:s4))
+        truth.0 -> s18:pivot(s19:P, s20:n, s21:l, s22:s4)
+        truth.1 -> s23:s4
+    truth.1 -> s24:l
+
+sameSuccessor(P, I, l, p, base, i) =
+  s0:case s1:compare(s2:i, s3:l)
+    order.0 ->
+      s4:case (s5:case s6:lt(s7:i, s8:p); truth.0 -> s9:eq(s10:(s11:I)[s12:i], s13:(s14:base + s15:(s16:i - s17:p))); truth.1 -> s18:eq(s19:(s20:I)[s21:i], s22:(s23:P)[s24:i]))
+        truth.0 -> s25:truth.0
+        truth.1 -> s26:sameSuccessor(s27:P, s28:I, s29:l, s30:p, s31:base, s32:(s33:i + s34:1))
+    order.1 -> s35:truth.1
+    order.2 -> s36:truth.0
+
+successor(P, I, n, t) =
+  let s0 = s1:length(s2:P)
+  let s3 = s4:pivot(s5:P, s6:n, s7:s0, s8:s0)
+  s9:case s10:eq(s11:s3, s12:s0)
+    truth.0 ->
+      s13:case s14:eq(s15:length(s16:I), s17:s0)
+        truth.0 -> s18:truth.0
+        truth.1 ->
+          s19:sameSuccessor(
+            s20:P,
+            s21:I,
+            s22:s0,
+            s23:s3,
+            s24:(s25:(s26:P)[s27:s3] + s28:1),
+            s29:0)
+    truth.1 ->
+      s30:case s31:lt(s32:s0, s33:t)
+        truth.0 -> s34:truth.0
+        truth.1 ->
+          s35:case s36:eq(s37:length(s38:I), s39:(s40:s0 + s41:1))
+            truth.0 -> s42:truth.0
+            truth.1 -> s43:sequence(s44:I, s45:(s46:s0 + s47:1), s48:0, s49:0)
+
+subsetParity(X, I, l, i, p) =
+  s0:case s1:compare(s2:i, s3:l)
+    order.0 ->
+      s4:subsetParity(
+        s5:X,
+        s6:I,
+        s7:l,
+        s8:(s9:i + s10:1),
+        s11:'xor'(s12:p, s13:(s14:X)[s15:(s16:I)[s17:i]]))
+    order.1 -> s18:p
+    order.2 -> s19:truth.0
+
+syndrome(H, r, I, l, j, a) =
+  s0:case s1:compare(s2:j, s3:r)
+    order.0 ->
+      s4:syndrome(
+        s5:H,
+        s6:r,
+        s7:I,
+        s8:l,
+        s9:(s10:j + s11:1),
+        s12:(s13:(s14:a + s15:a) + s16:subsetParity(s17:(s18:H)[s19:j], s20:I, s21:l, s22:0, s23:0)))
+    order.1 -> s24:a
+    order.2 -> s25:truth.0
+
+setScan(S, sorted, H, r, n, t, s, i, P) =
+  s0:case s1:compare(s2:i, s3:s)
+    order.0 ->
+      let s4 = s5:(s6:S)[s7:i]
+      s8:case s9:eq(s10:length(s11:s4), s12:3)
+        truth.0 -> s13:truth.0
+        truth.1 ->
+          let s14 = s15:(s16:s4)[s17:0]
+          let s18 = s19:(s20:s4)[s21:1]
+          let s22 = s23:(s24:s4)[s25:2]
+          s26:case s27:subset(s28:s14, s29:n, s30:t)
+            truth.0 -> s31:truth.0
+            truth.1 ->
+              s32:case s33:le(s34:0, s35:s18)
+                truth.0 -> s36:truth.0
+                truth.1 ->
+                  s37:case s38:lt(s39:s22, s40:s)
+                    truth.0 -> s41:truth.0
+                    truth.1 ->
+                      s42:case s43:eq(s44:(s45:sorted)[s46:s22], s47:i)
+                        truth.0 -> s48:truth.0
+                        truth.1 ->
+                          s49:case s50:eq(s51:syndrome(s52:H, s53:r, s54:s14, s55:length(s56:s14), s57:0, s58:0), s59:s18)
+                            truth.0 -> s60:truth.0
+                            truth.1 ->
+                              s61:case (s62:case s63:eq(s64:i, s65:0); truth.0 -> s66:successor(s67:P, s68:s14, s69:n, s70:t); truth.1 -> s71:eq(s72:length(s73:s14), s74:0))
+                                truth.0 -> s75:truth.0
+                                truth.1 ->
+                                  s76:setScan(
+                                    s77:S,
+                                    s78:sorted,
+                                    s79:H,
+                                    s80:r,
+                                    s81:n,
+                                    s82:t,
+                                    s83:s,
+                                    s84:(s85:i + s86:1),
+                                    s87:s14)
+    order.1 ->
+      s88:case s89:eq(s90:length(s91:P), s92:t)
+        truth.0 -> s93:truth.0
+        truth.1 -> s94:sequence(s95:P, s96:t, s97:(s98:n - s99:t), s100:0)
+    order.2 -> s101:truth.0
+
+sortScan(S, sorted, s, i, prev) =
+  s0:case s1:compare(s2:i, s3:s)
+    order.0 ->
+      let s4 = s5:(s6:sorted)[s7:i]
+      s8:case s9:lt(s10:s4, s11:s)
+        truth.0 -> s12:truth.0
+        truth.1 ->
+          let s13 = s14:(s15:S)[s16:s4]
+          s17:case s18:eq(s19:(s20:s13)[s21:2], s22:i)
+            truth.0 -> s23:truth.0
+            truth.1 ->
+              s24:case (s25:case s26:eq(s27:i, s28:0); truth.0 -> s29:lt(s30:prev, s31:(s32:s13)[s33:1]); truth.1 -> s34:truth.1)
+                truth.0 -> s35:truth.0
+                truth.1 ->
+                  s36:sortScan(
+                    s37:S,
+                    s38:sorted,
+                    s39:s,
+                    s40:(s41:i + s42:1),
+                    s43:(s44:s13)[s45:1])
+    order.1 -> s46:truth.1
+    order.2 -> s47:truth.0
+
+strong(G, n, m, d, ev) =
+  s0:case s1:eq(s2:length(s3:ev), s4:5)
+    truth.0 -> s5:truth.0
+    truth.1 ->
+      let s6 = s7:(s8:ev)[s9:0]
+      let s10 = s11:(s12:ev)[s13:1]
+      let s14 = s15:(s16:ev)[s17:2]
+      let s18 = s19:(s20:ev)[s21:3]
+      let s22 = s23:(s24:ev)[s25:4]
+      let s26 = s27:length(s28:s6)
+      let s29 = s30:length(s31:s18)
+      s32:case (s33:case s34:eq(s35:s10, s36:1); truth.0 -> (s37:case s38:eq(s39:s10, s40:2); truth.0 -> s41:eq(s42:s10, s43:4); truth.1 -> s44:truth.1); truth.1 -> s45:truth.1)
+        truth.0 -> s46:truth.0
+        truth.1 ->
+          s47:case s48:le(s49:s14, s50:n)
+            truth.0 -> s51:truth.0
+            truth.1 ->
+              s52:case s53:eq(s54:(s55:(s56:s14 + s57:s14) + s58:s10), s59:d)
+                truth.0 -> s60:truth.0
+                truth.1 ->
+                  s61:case s62:le(s63:0, s64:s26)
+                    truth.0 -> s65:truth.0
+                    truth.1 ->
+                      s66:case s67:lt(s68:0, s69:s29)
+                        truth.0 -> s70:truth.0
+                        truth.1 ->
+                          s71:case s72:eq(s73:length(s74:s22), s75:s29)
+                            truth.0 -> s76:truth.0
+                            truth.1 ->
+                              s77:case s78:matrix(s79:s6, s80:s26, s81:n)
+                                truth.0 -> s82:truth.0
+                                truth.1 ->
+                                  s83:case s84:orth(s85:G, s86:s6, s87:n, s88:m, s89:s26, s90:0)
+                                    truth.0 -> s91:truth.0
+                                    truth.1 ->
+                                      s92:case s93:divisible(s94:G, s95:n, s96:m, s97:s10)
+                                        truth.0 -> s98:truth.0
+                                        truth.1 ->
+                                          s99:case s100:setScan(s101:s18, s102:s22, s103:s6, s104:s26, s105:n, s106:s14, s107:s29, s108:0, s109:empty)
+                                            truth.0 -> s110:truth.0
+                                            truth.1 ->
+                                              s111:case s112:sortScan(s113:s18, s114:s22, s115:s29, s116:0, s117:0)
+                                                truth.0 -> s118:truth.0
+                                                truth.1 -> s119:code.2(s120:empty)
+
+check(input) =
+  s0:case s1:eq(s2:length(s3:input), s4:6)
+    truth.0 -> s5:truth.0
+    truth.1 ->
+      let s6 = s7:(s8:input)[s9:0]
+      let s10 = s11:(s12:input)[s13:1]
+      let s14 = s15:(s16:input)[s17:2]
+      let s18 = s19:(s20:input)[s21:3]
+      let s22 = s23:(s24:input)[s25:4]
+      let s26 = s27:(s28:input)[s29:5]
+      let s30 = s31:length(s32:s10)
+      s33:case s34:le(s35:0, s36:s6)
+        truth.0 -> s37:truth.0
+        truth.1 ->
+          s38:case s39:le(s40:0, s41:s30)
+            truth.0 -> s42:truth.0
+            truth.1 ->
+              s43:case s44:le(s45:0, s46:s14)
+                truth.0 -> s47:truth.0
+                truth.1 ->
+                  s48:case s49:le(s50:s18, s51:3)
+                    truth.0 -> s52:truth.0
+                    truth.1 ->
+                      s53:case s54:matrix(s55:s10, s56:s30, s57:s6)
+                        truth.0 -> s58:truth.0
+                        truth.1 ->
+                          s59:case s60:eq(s61:s18, s62:3)
+                            truth.0 ->
+                              s63:case s64:lt(s65:0, s66:s14)
+                                truth.0 -> s67:truth.0
+                                truth.1 ->
+                                  let s68 = s69:wordProof(s70:s10, s71:s30, s72:s6, s73:s22)
+                                  s74:case s75:lt(s76:0, s77:s68)
+                                    truth.0 -> s78:truth.0
+                                    truth.1 ->
+                                      s79:case s80:eq(s81:s18, s82:1)
+                                        truth.0 ->
+                                          s83:case s84:eq(s85:s68, s86:s14)
+                                            truth.0 -> s87:truth.0
+                                            truth.1 ->
+                                              s88:case s89:eq(s90:s18, s91:0)
+                                                truth.0 ->
+                                                  s92:strong(
+                                                    s93:s10,
+                                                    s94:s6,
+                                                    s95:s30,
+                                                    s96:s14,
+                                                    s97:s26)
+                                                truth.1 ->
+                                                  s98:plain(
+                                                    s99:s10,
+                                                    s100:s6,
+                                                    s101:s30,
+                                                    s102:s14,
+                                                    s103:s26)
+                                        truth.1 ->
+                                          s104:case s105:eq(s106:length(s107:s26), s108:0)
+                                            truth.0 -> s109:truth.0
+                                            truth.1 ->
+                                              s110:case s111:lt(s112:s68, s113:s14)
+                                                truth.0 -> s114:truth.0
+                                                truth.1 -> s115:code.1(s116:empty)
+                            truth.1 ->
+                              s117:case s118:eq(s119:s14, s120:0)
+                                truth.0 -> s121:truth.0
+                                truth.1 ->
+                                  s122:case s123:eq(s124:length(s125:s22), s126:0)
+                                    truth.0 -> s127:truth.0
+                                    truth.1 ->
+                                      s128:case s129:eq(s130:length(s131:s26), s132:0)
+                                        truth.0 -> s133:truth.0
+                                        truth.1 ->
+                                          s134:case s135:zeroRows(s136:s10, s137:s6, s138:s30, s139:0)
+                                            truth.0 -> s140:truth.0
+                                            truth.1 -> s141:code.3(s142:empty)
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+five = 5
+six = 6
+empty = <>
+none = option.0
+true = truth.1
+false = truth.0
+
+order of definitions: parameters sites root

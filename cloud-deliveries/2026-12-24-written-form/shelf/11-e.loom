@@ -1,0 +1,668 @@
+choice planar 3
+entry check
+builtin empty none
+
+branchLoop(B, O, n, bn, i) =
+  s000:case s001:compare(s002:i, s003:bn)
+    order.0 ->
+      let s004 = s005:(s006:B)[s007:i]
+      s008:case s009:lt(s010:s004, s011:n)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          let s013 = s014:(s015:O)[s016:s004]
+          s017:case s018:eq(s019:(s020:s013)[s021:0], s022:1)
+            truth.0 -> s023:truth.0
+            truth.1 ->
+              s024:case s025:eq(s026:(s027:s013)[s028:1], s029:i)
+                truth.0 -> s030:truth.0
+                truth.1 ->
+                  s031:branchLoop(s032:B, s033:O, s034:n, s035:bn, s036:(s037:i + s038:1))
+    order.1 -> s039:truth.1
+    order.2 -> s040:truth.0
+
+check(input) =
+  s000:case s001:eq(s002:length(s003:input), s004:4)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:input)[s009:0]
+      let s010 = s011:(s012:input)[s013:1]
+      let s014 = s015:(s016:input)[s017:2]
+      let s018 = s019:(s020:input)[s021:3]
+      let s022 = s023:length(s024:s010)
+      s025:case s026:natok(s027:s006)
+        truth.0 -> s028:truth.0
+        truth.1 ->
+          s029:case s030:natok(s031:s022)
+            truth.0 -> s032:truth.0
+            truth.1 ->
+              s033:case s034:le(s035:s014, s036:2)
+                truth.0 -> s037:truth.0
+                truth.1 ->
+                  s038:case s039:edgesValid(s040:s010, s041:s006, s042:s022, s043:0)
+                    truth.0 -> s044:truth.0
+                    truth.1 ->
+                      s045:case s046:eq(s047:s014, s048:0)
+                        truth.0 ->
+                          s049:nonplan(s050:s010, s051:s006, s052:s022, s053:s018, s054:s014)
+                        truth.1 -> s055:plan(s056:s010, s057:s006, s058:s022, s059:s018)
+
+countE(A, G, m, rt, i, c) =
+  s000:case s001:compare(s002:i, s003:m)
+    order.0 ->
+      s004:countE(
+        s005:A,
+        s006:G,
+        s007:m,
+        s008:rt,
+        s009:(s010:i + s011:1),
+        s012:case s013:eq(s014:(s015:(s016:A)[s017:(s018:(s019:G)[s020:i])[s021:0]])[s022:0], s023:rt)
+          truth.0 -> s024:c
+          truth.1 -> s025:(s026:c + s027:1))
+    order.1 -> s028:c
+    order.2 -> s029:truth.0
+
+countF(A, H, D, nh, rt, i, c) =
+  s000:case s001:compare(s002:i, s003:nh)
+    order.0 ->
+      s004:countF(
+        s005:A,
+        s006:H,
+        s007:D,
+        s008:nh,
+        s009:rt,
+        s010:(s011:i + s012:1),
+        s013:case s014:eq(s015:(s016:(s017:A)[s018:(s019:(s020:D)[s021:(s022:(s023:H)[s024:i])[s025:0]])[s026:0]])[s027:0], s028:rt)
+          truth.0 -> s029:c
+          truth.1 -> s030:(s031:c + s032:1))
+    order.1 -> s033:c
+    order.2 -> s034:truth.0
+
+countV(A, n, rt, i, c) =
+  s000:case s001:compare(s002:i, s003:n)
+    order.0 ->
+      s004:countV(
+        s005:A,
+        s006:n,
+        s007:rt,
+        s008:(s009:i + s010:1),
+        s011:case s012:eq(s013:(s014:(s015:A)[s016:i])[s017:0], s018:rt)
+          truth.0 -> s019:c
+          truth.1 -> s020:(s021:c + s022:1))
+    order.1 -> s023:c
+    order.2 -> s024:truth.0
+
+dartMeta(D, R, H, d, u, t) =
+  let s000 = s001:(s002:D)[s003:d]
+  s004:case s005:eq(s006:length(s007:s000), s008:5)
+    truth.0 -> s009:truth.0
+    truth.1 ->
+      s010:case s011:eq(s012:(s013:s000)[s014:0], s015:u)
+        truth.0 -> s016:truth.0
+        truth.1 ->
+          s017:case s018:eq(s019:(s020:s000)[s021:4], s022:t)
+            truth.0 -> s023:truth.0
+            truth.1 ->
+              let s024 = s025:(s026:s000)[s027:1]
+              let s028 = s029:(s030:s000)[s031:2]
+              let s032 = s033:(s034:s000)[s035:3]
+              let s036 = s037:(s038:R)[s039:u]
+              s040:case s041:lt(s042:s024, s043:length(s044:s036))
+                truth.0 -> s045:truth.0
+                truth.1 ->
+                  s046:case s047:eq(s048:(s049:s036)[s050:s024], s051:d)
+                    truth.0 -> s052:truth.0
+                    truth.1 ->
+                      s053:case s054:lt(s055:s028, s056:length(s057:H))
+                        truth.0 -> s058:truth.0
+                        truth.1 ->
+                          let s059 = s060:(s061:H)[s062:s028]
+                          s063:case s064:lt(s065:s032, s066:length(s067:s059))
+                            truth.0 -> s068:truth.0
+                            truth.1 ->
+                              s069:case s070:eq(s071:(s072:s059)[s073:s032], s074:d)
+                                truth.0 -> s075:truth.0
+                                truth.1 -> s076:truth.1
+
+edgeDarts(G, A, D, R, H, m, i) =
+  s000:case s001:compare(s002:i, s003:m)
+    order.0 ->
+      let s004 = s005:(s006:G)[s007:i]
+      let s008 = s009:(s010:s004)[s011:0]
+      let s012 = s013:(s014:s004)[s015:1]
+      let s016 = s017:(s018:i + s019:i)
+      s020:case s021:eq(s022:(s023:(s024:A)[s025:s008])[s026:0], s027:(s028:(s029:A)[s030:s012])[s031:0])
+        truth.0 -> s032:truth.0
+        truth.1 ->
+          s033:case s034:dartMeta(s035:D, s036:R, s037:H, s038:s016, s039:s008, s040:(s041:s016 + s042:1))
+            truth.0 -> s043:truth.0
+            truth.1 ->
+              s044:case s045:dartMeta(s046:D, s047:R, s048:H, s049:(s050:s016 + s051:1), s052:s012, s053:s016)
+                truth.0 -> s054:truth.0
+                truth.1 ->
+                  s055:edgeDarts(
+                    s056:G,
+                    s057:A,
+                    s058:D,
+                    s059:R,
+                    s060:H,
+                    s061:m,
+                    s062:(s063:i + s064:1))
+    order.1 -> s065:truth.1
+    order.2 -> s066:truth.0
+
+edgeValid(e, n) =
+  s000:case s001:eq(s002:length(s003:e), s004:2)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      s006:case s007:lt(s008:(s009:e)[s010:0], s011:n)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          s013:case s014:lt(s015:(s016:e)[s017:1], s018:n)
+            truth.0 -> s019:truth.0
+            truth.1 -> s020:truth.1
+
+edgesValid(G, n, m, i) =
+  s000:case s001:compare(s002:i, s003:m)
+    order.0 ->
+      s004:case s005:edgeValid(s006:(s007:G)[s008:i], s009:n)
+        truth.0 -> s010:truth.0
+        truth.1 -> s011:edgesValid(s012:G, s013:n, s014:m, s015:(s016:i + s017:1))
+    order.1 -> s018:truth.1
+    order.2 -> s019:truth.0
+
+eq(a, b) =
+  s000:case s001:compare(s002:a, s003:b)
+    order.0 -> s004:truth.0
+    order.1 -> s005:truth.1
+    order.2 -> s006:truth.0
+
+euler(A, G, H, D, n, m, nh, i) =
+  s000:case s001:compare(s002:i, s003:n)
+    order.0 ->
+      s004:case (s005:case s006:eq(s007:(s008:(s009:A)[s010:i])[s011:0], s012:i); truth.0 -> s013:truth.1; truth.1 -> s014:eulerRoot(s015:A, s016:G, s017:H, s018:D, s019:n, s020:m, s021:nh, s022:i))
+        truth.0 -> s023:truth.0
+        truth.1 ->
+          s024:euler(
+            s025:A,
+            s026:G,
+            s027:H,
+            s028:D,
+            s029:n,
+            s030:m,
+            s031:nh,
+            s032:(s033:i + s034:1))
+    order.1 -> s035:truth.1
+    order.2 -> s036:truth.0
+
+eulerRoot(A, G, H, D, n, m, nh, rt) =
+  let s000 = s001:countV(s002:A, s003:n, s004:rt, s005:0, s006:0)
+  let s007 = s008:countE(s009:A, s010:G, s011:m, s012:rt, s013:0, s014:0)
+  let s015 = s016:countF(s017:A, s018:H, s019:D, s020:nh, s021:rt, s022:0, s023:0)
+  s024:case s025:eq(s026:s007, s027:0)
+    truth.0 -> s028:eq(s029:(s030:s000 + s031:s015), s032:(s033:s007 + s034:2))
+    truth.1 ->
+      s035:case s036:eq(s037:s000, s038:1)
+        truth.0 -> s039:truth.0
+        truth.1 ->
+          s040:case s041:eq(s042:s015, s043:0)
+            truth.0 -> s044:truth.0
+            truth.1 -> s045:truth.1
+
+faceNext(R, D, d) =
+  let s000 = s001:(s002:(s003:D)[s004:d])[s005:4]
+  let s006 = s007:(s008:D)[s009:s000]
+  let s010 = s011:(s012:R)[s013:(s014:s006)[s015:0]]
+  s016:(s017:s010)[s018:nextIndex(s019:(s020:s006)[s021:1], s022:length(s023:s010))]
+
+facePositions(H, R, D, nd, h, i, len) =
+  s000:case s001:compare(s002:i, s003:len)
+    order.0 ->
+      let s004 = s005:(s006:H)[s007:i]
+      s008:case s009:lt(s010:s004, s011:nd)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          let s013 = s014:(s015:D)[s016:s004]
+          s017:case s018:eq(s019:(s020:s013)[s021:2], s022:h)
+            truth.0 -> s023:truth.0
+            truth.1 ->
+              s024:case s025:eq(s026:(s027:s013)[s028:3], s029:i)
+                truth.0 -> s030:truth.0
+                truth.1 ->
+                  s031:case s032:eq(s033:faceNext(s034:R, s035:D, s036:s004), s037:(s038:H)[s039:nextIndex(s040:i, s041:len)])
+                    truth.0 -> s042:truth.0
+                    truth.1 ->
+                      s043:facePositions(
+                        s044:H,
+                        s045:R,
+                        s046:D,
+                        s047:nd,
+                        s048:h,
+                        s049:(s050:i + s051:1),
+                        s052:len)
+    order.1 -> s053:truth.1
+    order.2 -> s054:truth.0
+
+faces(H, R, D, nd, nh, h) =
+  s000:case s001:compare(s002:h, s003:nh)
+    order.0 ->
+      let s004 = s005:(s006:H)[s007:h]
+      let s008 = s009:length(s010:s004)
+      s011:case s012:lt(s013:0, s014:s008)
+        truth.0 -> s015:truth.0
+        truth.1 ->
+          s016:case s017:facePositions(s018:s004, s019:R, s020:D, s021:nd, s022:h, s023:0, s024:s008)
+            truth.0 -> s025:truth.0
+            truth.1 ->
+              s026:faces(s027:H, s028:R, s029:D, s030:nd, s031:nh, s032:(s033:h + s034:1))
+    order.1 -> s035:truth.1
+    order.2 -> s036:truth.0
+
+forestLink(A, G, m, u) =
+  let s000 = s001:(s002:A)[s003:u]
+  let s004 = s005:(s006:s000)[s007:0]
+  let s008 = s009:(s010:s000)[s011:1]
+  let s012 = s013:(s014:s000)[s015:2]
+  s016:case s017:eq(s018:s008, s019:0)
+    truth.0 ->
+      s020:case s021:lt(s022:s012, s023:m)
+        truth.0 -> s024:truth.0
+        truth.1 ->
+          let s025 = s026:(s027:G)[s028:s012]
+          s029:case s030:eq(s031:(s032:s025)[s033:0], s034:u)
+            truth.0 ->
+              s035:case s036:eq(s037:(s038:s025)[s039:1], s040:u)
+                truth.0 -> s041:truth.0
+                truth.1 ->
+                  s042:parent(s043:A, s044:u, s045:s004, s046:s008, s047:(s048:s025)[s049:0])
+            truth.1 ->
+              s050:parent(s051:A, s052:u, s053:s004, s054:s008, s055:(s056:s025)[s057:1])
+    truth.1 ->
+      s058:case s059:eq(s060:s004, s061:u)
+        truth.0 -> s062:truth.0
+        truth.1 ->
+          s063:case s064:eq(s065:s012, s066:m)
+            truth.0 -> s067:truth.0
+            truth.1 -> s068:truth.1
+
+forestLinks(A, G, n, m, i) =
+  s000:case s001:compare(s002:i, s003:n)
+    order.0 ->
+      s004:case s005:forestLink(s006:A, s007:G, s008:m, s009:i)
+        truth.0 -> s010:truth.0
+        truth.1 -> s011:forestLinks(s012:A, s013:G, s014:n, s015:m, s016:(s017:i + s018:1))
+    order.1 -> s019:truth.1
+    order.2 -> s020:truth.0
+
+forestRow(r, n, m) =
+  s000:case s001:eq(s002:length(s003:r), s004:3)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      s006:case s007:lt(s008:(s009:r)[s010:0], s011:n)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          s013:case s014:lt(s015:(s016:r)[s017:1], s018:n)
+            truth.0 -> s019:truth.0
+            truth.1 ->
+              s020:case s021:le(s022:(s023:r)[s024:2], s025:m)
+                truth.0 -> s026:truth.0
+                truth.1 -> s027:truth.1
+
+forestRows(A, n, m, i) =
+  s000:case s001:compare(s002:i, s003:n)
+    order.0 ->
+      s004:case s005:forestRow(s006:(s007:A)[s008:i], s009:n, s010:m)
+        truth.0 -> s011:truth.0
+        truth.1 -> s012:forestRows(s013:A, s014:n, s015:m, s016:(s017:i + s018:1))
+    order.1 -> s019:truth.1
+    order.2 -> s020:truth.0
+
+incident(e, u, w) =
+  s000:case s001:eq(s002:(s003:e)[s004:0], s005:u)
+    truth.0 ->
+      s006:case s007:eq(s008:(s009:e)[s010:1], s011:u)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          s013:case s014:eq(s015:(s016:e)[s017:0], s018:w)
+            truth.0 -> s019:truth.0
+            truth.1 -> s020:truth.1
+    truth.1 -> s021:eq(s022:(s023:e)[s024:1], s025:w)
+
+le(a, b) =
+  s000:case s001:compare(s002:a, s003:b)
+    order.0 -> s004:truth.1
+    order.1 -> s005:truth.1
+    order.2 -> s006:truth.0
+
+lt(a, b) =
+  s000:case s001:compare(s002:a, s003:b)
+    order.0 -> s004:truth.1
+    order.1 -> s005:truth.0
+    order.2 -> s006:truth.0
+
+natok(a) = s000:le(s001:0, s002:a)
+
+nextIndex(i, n) =
+  s000:case s001:eq(s002:(s003:i + s004:1), s005:n)
+    truth.0 -> s006:(s007:i + s008:1)
+    truth.1 -> s009:0
+
+nonplan(G, n, m, c, mode) =
+  s000:case s001:eq(s002:length(s003:c), s004:3)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:c)[s009:0]
+      let s010 = s011:(s012:c)[s013:1]
+      let s014 = s015:(s016:c)[s017:2]
+      let s018 =
+        s019:case s020:eq(s021:mode, s022:1)
+          truth.0 -> s023:pairs33
+          truth.1 -> s024:pairs5
+      let s025 =
+        s026:case s027:eq(s028:mode, s029:1)
+          truth.0 -> s030:6
+          truth.1 -> s031:5
+      let s032 = s033:length(s034:s018)
+      s035:case s036:eq(s037:length(s038:s006), s039:s025)
+        truth.0 -> s040:truth.0
+        truth.1 ->
+          s041:case s042:eq(s043:length(s044:s010), s045:s032)
+            truth.0 -> s046:truth.0
+            truth.1 ->
+              s047:case s048:eq(s049:length(s050:s014), s051:n)
+                truth.0 -> s052:truth.0
+                truth.1 ->
+                  s053:case s054:ownerRows(s055:s014, s056:n, s057:s032, s058:0)
+                    truth.0 -> s059:truth.0
+                    truth.1 ->
+                      s060:case s061:branchLoop(s062:s006, s063:s014, s064:n, s065:s025, s066:0)
+                        truth.0 -> s067:truth.0
+                        truth.1 ->
+                          s068:case s069:paths(s070:G, s071:n, s072:m, s073:s014, s074:s006, s075:s010, s076:s018, s077:s032, s078:0)
+                            truth.0 -> s079:truth.0
+                            truth.1 ->
+                              s080:case s081:ownerInverses(s082:s014, s083:s006, s084:s010, s085:n, s086:s025, s087:s032, s088:0)
+                                truth.0 -> s089:truth.0
+                                truth.1 ->
+                                  s090:case s091:eq(s092:mode, s093:1)
+                                    truth.0 -> s094:planar.2(s095:empty)
+                                    truth.1 -> s096:planar.1(s097:empty)
+
+ownerInverse(O, B, P, bn, pn, u) =
+  let s000 = s001:(s002:O)[s003:u]
+  let s004 = s005:(s006:s000)[s007:0]
+  let s008 = s009:(s010:s000)[s011:1]
+  s012:case s013:eq(s014:s004, s015:0)
+    truth.0 ->
+      s016:case s017:eq(s018:s004, s019:1)
+        truth.0 ->
+          let s020 = s021:(s022:s004 - s023:2)
+          s024:case s025:lt(s026:s020, s027:pn)
+            truth.0 -> s028:truth.0
+            truth.1 ->
+              let s029 = s030:(s031:(s032:P)[s033:s020])[s034:0]
+              s035:case s036:lt(s037:0, s038:s008)
+                truth.0 -> s039:truth.0
+                truth.1 ->
+                  s040:case s041:lt(s042:(s043:s008 + s044:1), s045:length(s046:s029))
+                    truth.0 -> s047:truth.0
+                    truth.1 ->
+                      s048:case s049:eq(s050:(s051:s029)[s052:s008], s053:u)
+                        truth.0 -> s054:truth.0
+                        truth.1 -> s055:truth.1
+        truth.1 ->
+          s056:case s057:lt(s058:s008, s059:bn)
+            truth.0 -> s060:truth.0
+            truth.1 ->
+              s061:case s062:eq(s063:(s064:B)[s065:s008], s066:u)
+                truth.0 -> s067:truth.0
+                truth.1 -> s068:truth.1
+    truth.1 -> s069:eq(s070:s008, s071:0)
+
+ownerInverses(O, B, P, n, bn, pn, i) =
+  s000:case s001:compare(s002:i, s003:n)
+    order.0 ->
+      s004:case s005:ownerInverse(s006:O, s007:B, s008:P, s009:bn, s010:pn, s011:i)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          s013:ownerInverses(
+            s014:O,
+            s015:B,
+            s016:P,
+            s017:n,
+            s018:bn,
+            s019:pn,
+            s020:(s021:i + s022:1))
+    order.1 -> s023:truth.1
+    order.2 -> s024:truth.0
+
+ownerRow(r, n, p) =
+  s000:case s001:eq(s002:length(s003:r), s004:2)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      s006:case s007:le(s008:(s009:r)[s010:0], s011:(s012:p + s013:1))
+        truth.0 -> s014:truth.0
+        truth.1 ->
+          s015:case s016:lt(s017:(s018:r)[s019:1], s020:(s021:n + s022:1))
+            truth.0 -> s023:truth.0
+            truth.1 -> s024:truth.1
+
+ownerRows(O, n, p, i) =
+  s000:case s001:compare(s002:i, s003:n)
+    order.0 ->
+      s004:case s005:ownerRow(s006:(s007:O)[s008:i], s009:n, s010:p)
+        truth.0 -> s011:truth.0
+        truth.1 -> s012:ownerRows(s013:O, s014:n, s015:p, s016:(s017:i + s018:1))
+    order.1 -> s019:truth.1
+    order.2 -> s020:truth.0
+
+parent(A, u, r, dep, w) =
+  s000:case (s001:case s002:eq(s003:u, s004:w); truth.0 -> s005:truth.1; truth.1 -> s006:truth.0)
+    truth.0 -> s007:truth.0
+    truth.1 ->
+      s008:case s009:eq(s010:(s011:(s012:A)[s013:w])[s014:0], s015:r)
+        truth.0 -> s016:truth.0
+        truth.1 ->
+          s017:case s018:eq(s019:(s020:(s021:(s022:A)[s023:w])[s024:1] + s025:1), s026:dep)
+            truth.0 -> s027:truth.0
+            truth.1 -> s028:truth.1
+
+pathCheck(G, n, m, O, B, pair, P, p) =
+  s000:case s001:eq(s002:length(s003:P), s004:2)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:P)[s009:0]
+      let s010 = s011:(s012:P)[s013:1]
+      let s014 = s015:length(s016:s010)
+      let s017 = s018:length(s019:s006)
+      s020:case s021:lt(s022:0, s023:s014)
+        truth.0 -> s024:truth.0
+        truth.1 ->
+          s025:case s026:eq(s027:s017, s028:(s029:s014 + s030:1))
+            truth.0 -> s031:truth.0
+            truth.1 ->
+              s032:case s033:le(s034:s017, s035:n)
+                truth.0 -> s036:truth.0
+                truth.1 ->
+                  s037:case s038:eq(s039:(s040:s006)[s041:0], s042:(s043:B)[s044:(s045:pair)[s046:0]])
+                    truth.0 -> s047:truth.0
+                    truth.1 ->
+                      s048:case s049:eq(s050:(s051:s006)[s052:s014], s053:(s054:B)[s055:(s056:pair)[s057:1]])
+                        truth.0 -> s058:truth.0
+                        truth.1 ->
+                          s059:pathSteps(
+                            s060:G,
+                            s061:n,
+                            s062:m,
+                            s063:O,
+                            s064:s006,
+                            s065:s010,
+                            s066:p,
+                            s067:s014,
+                            s068:0)
+
+pathSteps(G, n, m, O, V, E, p, len, i) =
+  s000:case s001:compare(s002:i, s003:len)
+    order.0 ->
+      let s004 = s005:(s006:V)[s007:i]
+      let s008 = s009:(s010:V)[s011:(s012:i + s013:1)]
+      let s014 = s015:(s016:E)[s017:i]
+      s018:case s019:lt(s020:s004, s021:n)
+        truth.0 -> s022:truth.0
+        truth.1 ->
+          s023:case s024:lt(s025:s008, s026:n)
+            truth.0 -> s027:truth.0
+            truth.1 ->
+              s028:case s029:lt(s030:s014, s031:m)
+                truth.0 -> s032:truth.0
+                truth.1 ->
+                  s033:case (s034:case s035:eq(s036:s004, s037:s008); truth.0 -> s038:truth.1; truth.1 -> s039:truth.0)
+                    truth.0 -> s040:truth.0
+                    truth.1 ->
+                      s041:case s042:incident(s043:(s044:G)[s045:s014], s046:s004, s047:s008)
+                        truth.0 -> s048:truth.0
+                        truth.1 ->
+                          s049:case (s050:case s051:eq(s052:i, s053:0); truth.0 -> (let s054 = s055:(s056:O)[s057:s004]; s058:case s059:eq(s060:(s061:s054)[s062:0], s063:(s064:p + s065:2)); truth.0 -> s066:truth.0; truth.1 -> (s067:case s068:eq(s069:(s070:s054)[s071:1], s072:i); truth.0 -> s073:truth.0; truth.1 -> s074:truth.1)); truth.1 -> s075:truth.1)
+                            truth.0 -> s076:truth.0
+                            truth.1 ->
+                              s077:pathSteps(
+                                s078:G,
+                                s079:n,
+                                s080:m,
+                                s081:O,
+                                s082:V,
+                                s083:E,
+                                s084:p,
+                                s085:len,
+                                s086:(s087:i + s088:1))
+    order.1 -> s089:truth.1
+    order.2 -> s090:truth.0
+
+paths(G, n, m, O, B, P, pairs, pn, i) =
+  s000:case s001:compare(s002:i, s003:pn)
+    order.0 ->
+      s004:case s005:pathCheck(s006:G, s007:n, s008:m, s009:O, s010:B, s011:(s012:pairs)[s013:i], s014:(s015:P)[s016:i], s017:i)
+        truth.0 -> s018:truth.0
+        truth.1 ->
+          s019:paths(
+            s020:G,
+            s021:n,
+            s022:m,
+            s023:O,
+            s024:B,
+            s025:P,
+            s026:pairs,
+            s027:pn,
+            s028:(s029:i + s030:1))
+    order.1 -> s031:truth.1
+    order.2 -> s032:truth.0
+
+plan(G, n, m, c) =
+  s000:case s001:eq(s002:length(s003:c), s004:4)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:c)[s009:0]
+      let s010 = s011:(s012:c)[s013:1]
+      let s014 = s015:(s016:c)[s017:2]
+      let s018 = s019:(s020:c)[s021:3]
+      let s022 = s023:(s024:m + s025:m)
+      let s026 = s027:length(s028:s014)
+      s029:case s030:eq(s031:length(s032:s006), s033:n)
+        truth.0 -> s034:truth.0
+        truth.1 ->
+          s035:case s036:eq(s037:length(s038:s010), s039:s022)
+            truth.0 -> s040:truth.0
+            truth.1 ->
+              s041:case s042:eq(s043:length(s044:s018), s045:n)
+                truth.0 -> s046:truth.0
+                truth.1 ->
+                  s047:case s048:natok(s049:s026)
+                    truth.0 -> s050:truth.0
+                    truth.1 ->
+                      s051:case s052:le(s053:s026, s054:s022)
+                        truth.0 -> s055:truth.0
+                        truth.1 ->
+                          s056:case s057:forestRows(s058:s018, s059:n, s060:m, s061:0)
+                            truth.0 -> s062:truth.0
+                            truth.1 ->
+                              s063:case s064:forestLinks(s065:s018, s066:G, s067:n, s068:m, s069:0)
+                                truth.0 -> s070:truth.0
+                                truth.1 ->
+                                  s071:case s072:edgeDarts(s073:G, s074:s018, s075:s010, s076:s006, s077:s014, s078:m, s079:0)
+                                    truth.0 -> s080:truth.0
+                                    truth.1 ->
+                                      s081:case s082:rotations(s083:s006, s084:s010, s085:s022, s086:n, s087:0)
+                                        truth.0 -> s088:truth.0
+                                        truth.1 ->
+                                          s089:case s090:faces(s091:s014, s092:s006, s093:s010, s094:s022, s095:s026, s096:0)
+                                            truth.0 -> s097:truth.0
+                                            truth.1 ->
+                                              s098:case s099:euler(s100:s018, s101:G, s102:s014, s103:s010, s104:n, s105:m, s106:s026, s107:0)
+                                                truth.0 -> s108:truth.0
+                                                truth.1 -> s109:planar.0(s110:empty)
+
+rotationPositions(R, D, nd, u, i, len) =
+  s000:case s001:compare(s002:i, s003:len)
+    order.0 ->
+      let s004 = s005:(s006:R)[s007:i]
+      s008:case s009:lt(s010:s004, s011:nd)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          let s013 = s014:(s015:D)[s016:s004]
+          s017:case s018:eq(s019:(s020:s013)[s021:0], s022:u)
+            truth.0 -> s023:truth.0
+            truth.1 ->
+              s024:case s025:eq(s026:(s027:s013)[s028:1], s029:i)
+                truth.0 -> s030:truth.0
+                truth.1 ->
+                  s031:rotationPositions(
+                    s032:R,
+                    s033:D,
+                    s034:nd,
+                    s035:u,
+                    s036:(s037:i + s038:1),
+                    s039:len)
+    order.1 -> s040:truth.1
+    order.2 -> s041:truth.0
+
+rotations(R, D, nd, n, u) =
+  s000:case s001:compare(s002:u, s003:n)
+    order.0 ->
+      let s004 = s005:(s006:R)[s007:u]
+      let s008 = s009:length(s010:s004)
+      s011:case s012:natok(s013:s008)
+        truth.0 -> s014:truth.0
+        truth.1 ->
+          s015:case s016:rotationPositions(s017:s004, s018:D, s019:nd, s020:u, s021:0, s022:s008)
+            truth.0 -> s023:truth.0
+            truth.1 -> s024:rotations(s025:R, s026:D, s027:nd, s028:n, s029:(s030:u + s031:1))
+    order.1 -> s032:truth.1
+    order.2 -> s033:truth.0
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+five = 5
+six = 6
+empty = <>
+none = option.0
+false = truth.0
+true = truth.1
+v00013 = <zero, one>
+v00014 = <zero, two>
+v00015 = <zero, three>
+v00016 = <zero, four>
+v00017 = <one, two>
+v00018 = <one, three>
+v00019 = <one, four>
+v00020 = <two, three>
+v00021 = <two, four>
+v00022 = <three, four>
+pairs5 = <v00013, v00014, v00015, v00016, v00017, v00018, v00019, v00020, v00021, v00022>
+v00024 = <zero, five>
+v00025 = <one, five>
+v00026 = <two, five>
+pairs33 = <v00015, v00016, v00024, v00018, v00019, v00025, v00020, v00021, v00026>
+
+order of program: definitions entry

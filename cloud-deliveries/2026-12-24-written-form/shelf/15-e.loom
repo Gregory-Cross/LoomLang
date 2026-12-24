@@ -1,0 +1,32 @@
+main(w) = go:rest0(word:w, start:0)
+
+rest0(w, i) =
+  look:if left:compare(i1:i, size:length(w1:w)) is not order.0 then end:truth.1
+  read:case which:compare(digit:(w2:w)[i2:i], unit:1)
+    order.0 -> zero:rest0(zero_word:w, zero_next:(zero_i:i + zero_1:1))
+    order.1 -> one:rest1(one_word:w, one_next:(one_i:i + one_1:1))
+    else -> other:truth.0
+
+rest1(w, i) =
+  look:if left:compare(i1:i, size:length(w1:w)) is not order.0 then end:truth.0
+  read:case which:compare(digit:(w2:w)[i2:i], unit:1)
+    order.0 -> zero:rest2(zero_word:w, zero_next:(zero_i:i + zero_1:1))
+    order.1 -> one:rest0(one_word:w, one_next:(one_i:i + one_1:1))
+    else -> other:truth.0
+
+rest2(w, i) =
+  look:if left:compare(i1:i, size:length(w1:w)) is not order.0 then end:truth.0
+  read:case which:compare(digit:(w2:w)[i2:i], unit:1)
+    order.0 -> zero:rest1(zero_word:w, zero_next:(zero_i:i + zero_1:1))
+    order.1 -> one:rest2(one_word:w, one_next:(one_i:i + one_1:1))
+    else -> other:truth.0
+
+zero = 0
+one = 1
+e = <>
+no = truth.0
+yes = truth.1
+
+order of rest0(): look left i1 size w1 end read which digit w2 i2 unit zero zero_word zero_next zero_i zero_1 one one_word one_next one_i one_1 other
+order of rest1(): look left i1 size w1 end read which digit w2 i2 unit zero zero_word zero_next zero_i zero_1 one one_word one_next one_i one_1 other
+order of rest2(): look left i1 size w1 end read which digit w2 i2 unit zero zero_word zero_next zero_i zero_1 one one_word one_next one_i one_1 other

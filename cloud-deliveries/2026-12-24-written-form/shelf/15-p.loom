@@ -1,0 +1,28 @@
+main(w) = rest0(w, 0)
+
+rest0(w, i) =
+  if i >= length(w) then truth.1
+  case compare(w[i], 1)
+    order.0 -> rest0(w, i + 1)
+    order.1 -> rest1(w, i + 1)
+    else -> truth.0
+
+rest1(w, i) =
+  if i >= length(w) then truth.0
+  case compare(w[i], 1)
+    order.0 -> rest2(w, i + 1)
+    order.1 -> rest0(w, i + 1)
+    else -> truth.0
+
+rest2(w, i) =
+  if i >= length(w) then truth.0
+  case compare(w[i], 1)
+    order.0 -> rest1(w, i + 1)
+    order.1 -> rest2(w, i + 1)
+    else -> truth.0
+
+zero = 0
+one = 1
+e = <>
+no = truth.0
+yes = truth.1

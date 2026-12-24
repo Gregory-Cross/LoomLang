@@ -1,0 +1,76 @@
+choice leaf 1
+choice way 5
+choice list 2
+
+main(input) =
+  go:reads(
+    changed:writes(
+      new:zeros(levels:(levels_of:input)[levels_at:0], blank:blank),
+      changes:(changes_of:input)[changes_at:1]),
+    places:(places_of:input)[places_at:2],
+    start:0)
+
+zeros(levels, tree) =
+  look:if test:compare(levels1:levels, none_left:0) is order.1 then done:tree
+  else
+    again:zeros(
+      fewer:(levels2:levels - by_one:1),
+      fork:<tree0:tree, tree1:tree, tree2:tree, tree3:tree>)
+
+rules writes(tree, changes)
+writes(tree, list.0) = done:tree
+writes(tree, list.1(cell)) =
+  again:writes(
+    next:change(tree1:tree, way:(way_of:cell)[way_at:0], number:(number_of:cell)[number_at:1]),
+    rest:(rest_of:cell)[rest_at:2])
+
+rules reads(tree, places, sum)
+reads(tree, list.0, sum) = done:sum
+reads(tree, list.1(cell), sum) =
+  again:reads(
+    tree1:tree,
+    rest:(rest_of:cell)[rest_at:1],
+    more:(sum1:sum + found:read(tree2:tree, way:(way_of:cell)[way_at:0])))
+
+rules read(tree, way)
+read(leaf.0(number), way.0) = found:number
+read(tree, way.1(rest)) = go0:read(branch0:(branch0_of:tree)[branch0_at:0], rest0:rest)
+read(tree, way.2(rest)) = go1:read(branch1:(branch1_of:tree)[branch1_at:1], rest1:rest)
+read(tree, way.3(rest)) = go2:read(branch2:(branch2_of:tree)[branch2_at:2], rest2:rest)
+read(tree, way.4(rest)) = go3:read(branch3:(branch3_of:tree)[branch3_at:3], rest3:rest)
+
+rules change(tree, way, number)
+change(leaf.0(old), way.0, number) = leaf:leaf.0(new_number:number)
+change(tree, way.1(rest), number) =
+  fork0:<
+    new0:change(old0:(old0_of:tree)[old0_at:0], rest0:rest, number0:number),
+    keep0_1:(keep0_1_of:tree)[keep0_1_at:1],
+    keep0_2:(keep0_2_of:tree)[keep0_2_at:2],
+    keep0_3:(keep0_3_of:tree)[keep0_3_at:3]>
+change(tree, way.2(rest), number) =
+  fork1:<
+    keep1_0:(keep1_0_of:tree)[keep1_0_at:0],
+    new1:change(old1:(old1_of:tree)[old1_at:1], rest1:rest, number1:number),
+    keep1_2:(keep1_2_of:tree)[keep1_2_at:2],
+    keep1_3:(keep1_3_of:tree)[keep1_3_at:3]>
+change(tree, way.3(rest), number) =
+  fork2:<
+    keep2_0:(keep2_0_of:tree)[keep2_0_at:0],
+    keep2_1:(keep2_1_of:tree)[keep2_1_at:1],
+    new2:change(old2:(old2_of:tree)[old2_at:2], rest2:rest, number2:number),
+    keep2_3:(keep2_3_of:tree)[keep2_3_at:3]>
+change(tree, way.4(rest), number) =
+  fork3:<
+    keep3_0:(keep3_0_of:tree)[keep3_0_at:0],
+    keep3_1:(keep3_1_of:tree)[keep3_1_at:1],
+    keep3_2:(keep3_2_of:tree)[keep3_2_at:2],
+    new3:change(old3:(old3_of:tree)[old3_at:3], rest3:rest, number3:number)>
+
+empty = <>
+zero = 0
+one = 1
+two = 2
+three = 3
+blank = leaf.0(zero)
+
+order of document: declarations builtin_pool pool program

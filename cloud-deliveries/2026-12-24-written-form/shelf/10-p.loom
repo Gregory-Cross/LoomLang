@@ -1,0 +1,615 @@
+choice pell 3
+
+isnat(x) = orderNat(compare(x, 0))
+
+ladder(n, s, w) =
+  case compare(s, n)
+    order.0 ->
+      let s4 = ladder(n, s + s, w + w)
+      let s13 = s4[1]
+      case compare(s, s13)
+        order.0 -> <s4[0] + w, s13 - s>
+        order.1 -> <s4[0] + w, s13 - s>
+        order.2 -> s4
+    order.1 ->
+      let s40 = ladder(n, s + s, w + w)
+      let s49 = s40[1]
+      case compare(s, s49)
+        order.0 -> <s40[0] + w, s49 - s>
+        order.1 -> <s40[0] + w, s49 - s>
+        order.2 -> s40
+    order.2 -> <0, n>
+
+mul(a, b) =
+  case compare(a, 0)
+    order.0 ->
+      case compare(b, 0)
+        order.0 ->
+          case compare(a, b)
+            order.0 -> ladder(a, 1, b)[0]
+            order.1 -> ladder(b, 1, a)[0]
+            order.2 -> ladder(b, 1, a)[0]
+        order.1 -> 0
+        order.2 ->
+          case compare(a, b)
+            order.0 -> ladder(a, 1, b)[0]
+            order.1 -> ladder(b, 1, a)[0]
+            order.2 -> ladder(b, 1, a)[0]
+    order.1 -> 0
+    order.2 ->
+      case compare(b, 0)
+        order.0 ->
+          case compare(a, b)
+            order.0 -> ladder(a, 1, b)[0]
+            order.1 -> ladder(b, 1, a)[0]
+            order.2 -> ladder(b, 1, a)[0]
+        order.1 -> 0
+        order.2 ->
+          case compare(a, b)
+            order.0 -> ladder(a, 1, b)[0]
+            order.1 -> ladder(b, 1, a)[0]
+            order.2 -> ladder(b, 1, a)[0]
+
+pair(x, y, p, q, mode) =
+  case compare(x, p)
+    order.0 -> truth.0(empty)
+    order.1 ->
+      case compare(y, q)
+        order.0 -> truth.0(empty)
+        order.1 ->
+          case compare(mode, 0)
+            order.0 -> pell.1(empty)
+            order.1 -> pell.0(empty)
+            order.2 -> pell.1(empty)
+        order.2 -> truth.0(empty)
+    order.2 -> truth.0(empty)
+
+finish(x, y, p, q, odd, mode) =
+  case compare(mode, 2)
+    order.0 ->
+      case compare(mode, 1)
+        order.0 ->
+          case compare(mode, 0)
+            order.0 -> truth.0(empty)
+            order.1 ->
+              case compare(odd, 0)
+                order.0 -> pair(x, y, mul(p, p) + mul(p, p) + 1, mul(p, q) + mul(p, q), mode)
+                order.1 -> pair(x, y, p, q, mode)
+                order.2 -> pair(x, y, mul(p, p) + mul(p, p) + 1, mul(p, q) + mul(p, q), mode)
+            order.2 -> truth.0(empty)
+        order.1 ->
+          case compare(odd, 1)
+            order.0 -> truth.0(empty)
+            order.1 -> pair(x, y, p, q, mode)
+            order.2 -> truth.0(empty)
+        order.2 ->
+          case compare(mode, 0)
+            order.0 -> truth.0(empty)
+            order.1 ->
+              case compare(odd, 0)
+                order.0 -> pair(x, y, mul(p, p) + mul(p, p) + 1, mul(p, q) + mul(p, q), mode)
+                order.1 -> pair(x, y, p, q, mode)
+                order.2 -> pair(x, y, mul(p, p) + mul(p, p) + 1, mul(p, q) + mul(p, q), mode)
+            order.2 -> truth.0(empty)
+    order.1 ->
+      case compare(odd, 0)
+        order.0 -> truth.0(empty)
+        order.1 ->
+          case compare(x, 0)
+            order.0 -> truth.0(empty)
+            order.1 ->
+              case compare(y, 0)
+                order.0 -> truth.0(empty)
+                order.1 -> pell.2(empty)
+                order.2 -> truth.0(empty)
+            order.2 -> truth.0(empty)
+        order.2 -> truth.0(empty)
+    order.2 ->
+      case compare(mode, 1)
+        order.0 ->
+          case compare(mode, 0)
+            order.0 -> truth.0(empty)
+            order.1 ->
+              case compare(odd, 0)
+                order.0 -> pair(x, y, mul(p, p) + mul(p, p) + 1, mul(p, q) + mul(p, q), mode)
+                order.1 -> pair(x, y, p, q, mode)
+                order.2 -> pair(x, y, mul(p, p) + mul(p, p) + 1, mul(p, q) + mul(p, q), mode)
+            order.2 -> truth.0(empty)
+        order.1 ->
+          case compare(odd, 1)
+            order.0 -> truth.0(empty)
+            order.1 -> pair(x, y, p, q, mode)
+            order.2 -> truth.0(empty)
+        order.2 ->
+          case compare(mode, 0)
+            order.0 -> truth.0(empty)
+            order.1 ->
+              case compare(odd, 0)
+                order.0 -> pair(x, y, mul(p, p) + mul(p, p) + 1, mul(p, q) + mul(p, q), mode)
+                order.1 -> pair(x, y, p, q, mode)
+                order.2 -> pair(x, y, mul(p, p) + mul(p, p) + 1, mul(p, q) + mul(p, q), mode)
+            order.2 -> truth.0(empty)
+
+loop(d, a0, per, n, i, mp, dp, ap, p2, p1, q2, q1, odd, mode, x, y) =
+  let s0 = per[i]
+  case compare(eqtag(compare(length(s0), 3)), 1)
+    order.0 -> truth.0(empty)
+    order.1 ->
+      let s14 = s0[0]
+      let s18 = s0[1]
+      let s22 = s0[2]
+      case compare(isnat(s14), 1)
+        order.0 -> truth.0(empty)
+        order.1 ->
+          case compare(isnat(s18), 1)
+            order.0 -> truth.0(empty)
+            order.1 ->
+              case compare(isnat(s22), 1)
+                order.0 -> truth.0(empty)
+                order.1 ->
+                  case compare(s14, a0)
+                    order.0 ->
+                      case compare(s18, 0)
+                        order.0 -> truth.0(empty)
+                        order.1 -> truth.0(empty)
+                        order.2 ->
+                          case compare(s22, 0)
+                            order.0 -> truth.0(empty)
+                            order.1 -> truth.0(empty)
+                            order.2 ->
+                              case compare(s14 + mp, mul(ap, dp))
+                                order.0 -> truth.0(empty)
+                                order.1 ->
+                                  case compare(d, mul(s14, s14) + mul(dp, s18))
+                                    order.0 -> truth.0(empty)
+                                    order.1 ->
+                                      case compare(mul(s22, s18), a0 + s14)
+                                        order.0 ->
+                                          case compare(a0 + s14, mul(s22 + 1, s18))
+                                            order.0 ->
+                                              let s107 = mul(ap, p1) + p2
+                                              let s113 = mul(ap, q1) + q2
+                                              let s119 = 1 - odd
+                                              case compare(i + 1, n)
+                                                order.0 ->
+                                                  case compare(s18, 1)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 -> truth.0(empty)
+                                                    order.2 ->
+                                                      loop(
+                                                        d,
+                                                        a0,
+                                                        per,
+                                                        n,
+                                                        i + 1,
+                                                        s14,
+                                                        s18,
+                                                        s22,
+                                                        p1,
+                                                        s107,
+                                                        q1,
+                                                        s113,
+                                                        s119,
+                                                        mode,
+                                                        x,
+                                                        y)
+                                                order.1 ->
+                                                  case compare(s14, a0)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 ->
+                                                      case compare(s18, 1)
+                                                        order.0 -> truth.0(empty)
+                                                        order.1 ->
+                                                          case compare(s22, a0 + a0)
+                                                            order.0 -> truth.0(empty)
+                                                            order.1 ->
+                                                              finish(
+                                                                x,
+                                                                y,
+                                                                s107,
+                                                                s113,
+                                                                s119,
+                                                                mode)
+                                                            order.2 -> truth.0(empty)
+                                                        order.2 -> truth.0(empty)
+                                                    order.2 -> truth.0(empty)
+                                                order.2 ->
+                                                  case compare(s18, 1)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 -> truth.0(empty)
+                                                    order.2 ->
+                                                      loop(
+                                                        d,
+                                                        a0,
+                                                        per,
+                                                        n,
+                                                        i + 1,
+                                                        s14,
+                                                        s18,
+                                                        s22,
+                                                        p1,
+                                                        s107,
+                                                        q1,
+                                                        s113,
+                                                        s119,
+                                                        mode,
+                                                        x,
+                                                        y)
+                                            order.1 -> truth.0(empty)
+                                            order.2 -> truth.0(empty)
+                                        order.1 ->
+                                          case compare(a0 + s14, mul(s22 + 1, s18))
+                                            order.0 ->
+                                              let s230 = mul(ap, p1) + p2
+                                              let s236 = mul(ap, q1) + q2
+                                              let s242 = 1 - odd
+                                              case compare(i + 1, n)
+                                                order.0 ->
+                                                  case compare(s18, 1)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 -> truth.0(empty)
+                                                    order.2 ->
+                                                      loop(
+                                                        d,
+                                                        a0,
+                                                        per,
+                                                        n,
+                                                        i + 1,
+                                                        s14,
+                                                        s18,
+                                                        s22,
+                                                        p1,
+                                                        s230,
+                                                        q1,
+                                                        s236,
+                                                        s242,
+                                                        mode,
+                                                        x,
+                                                        y)
+                                                order.1 ->
+                                                  case compare(s14, a0)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 ->
+                                                      case compare(s18, 1)
+                                                        order.0 -> truth.0(empty)
+                                                        order.1 ->
+                                                          case compare(s22, a0 + a0)
+                                                            order.0 -> truth.0(empty)
+                                                            order.1 ->
+                                                              finish(
+                                                                x,
+                                                                y,
+                                                                s230,
+                                                                s236,
+                                                                s242,
+                                                                mode)
+                                                            order.2 -> truth.0(empty)
+                                                        order.2 -> truth.0(empty)
+                                                    order.2 -> truth.0(empty)
+                                                order.2 ->
+                                                  case compare(s18, 1)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 -> truth.0(empty)
+                                                    order.2 ->
+                                                      loop(
+                                                        d,
+                                                        a0,
+                                                        per,
+                                                        n,
+                                                        i + 1,
+                                                        s14,
+                                                        s18,
+                                                        s22,
+                                                        p1,
+                                                        s230,
+                                                        q1,
+                                                        s236,
+                                                        s242,
+                                                        mode,
+                                                        x,
+                                                        y)
+                                            order.1 -> truth.0(empty)
+                                            order.2 -> truth.0(empty)
+                                        order.2 -> truth.0(empty)
+                                    order.2 -> truth.0(empty)
+                                order.2 -> truth.0(empty)
+                    order.1 ->
+                      case compare(s18, 0)
+                        order.0 -> truth.0(empty)
+                        order.1 -> truth.0(empty)
+                        order.2 ->
+                          case compare(s22, 0)
+                            order.0 -> truth.0(empty)
+                            order.1 -> truth.0(empty)
+                            order.2 ->
+                              case compare(s14 + mp, mul(ap, dp))
+                                order.0 -> truth.0(empty)
+                                order.1 ->
+                                  case compare(d, mul(s14, s14) + mul(dp, s18))
+                                    order.0 -> truth.0(empty)
+                                    order.1 ->
+                                      case compare(mul(s22, s18), a0 + s14)
+                                        order.0 ->
+                                          case compare(a0 + s14, mul(s22 + 1, s18))
+                                            order.0 ->
+                                              let s405 = mul(ap, p1) + p2
+                                              let s411 = mul(ap, q1) + q2
+                                              let s417 = 1 - odd
+                                              case compare(i + 1, n)
+                                                order.0 ->
+                                                  case compare(s18, 1)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 -> truth.0(empty)
+                                                    order.2 ->
+                                                      loop(
+                                                        d,
+                                                        a0,
+                                                        per,
+                                                        n,
+                                                        i + 1,
+                                                        s14,
+                                                        s18,
+                                                        s22,
+                                                        p1,
+                                                        s405,
+                                                        q1,
+                                                        s411,
+                                                        s417,
+                                                        mode,
+                                                        x,
+                                                        y)
+                                                order.1 ->
+                                                  case compare(s14, a0)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 ->
+                                                      case compare(s18, 1)
+                                                        order.0 -> truth.0(empty)
+                                                        order.1 ->
+                                                          case compare(s22, a0 + a0)
+                                                            order.0 -> truth.0(empty)
+                                                            order.1 ->
+                                                              finish(
+                                                                x,
+                                                                y,
+                                                                s405,
+                                                                s411,
+                                                                s417,
+                                                                mode)
+                                                            order.2 -> truth.0(empty)
+                                                        order.2 -> truth.0(empty)
+                                                    order.2 -> truth.0(empty)
+                                                order.2 ->
+                                                  case compare(s18, 1)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 -> truth.0(empty)
+                                                    order.2 ->
+                                                      loop(
+                                                        d,
+                                                        a0,
+                                                        per,
+                                                        n,
+                                                        i + 1,
+                                                        s14,
+                                                        s18,
+                                                        s22,
+                                                        p1,
+                                                        s405,
+                                                        q1,
+                                                        s411,
+                                                        s417,
+                                                        mode,
+                                                        x,
+                                                        y)
+                                            order.1 -> truth.0(empty)
+                                            order.2 -> truth.0(empty)
+                                        order.1 ->
+                                          case compare(a0 + s14, mul(s22 + 1, s18))
+                                            order.0 ->
+                                              let s528 = mul(ap, p1) + p2
+                                              let s534 = mul(ap, q1) + q2
+                                              let s540 = 1 - odd
+                                              case compare(i + 1, n)
+                                                order.0 ->
+                                                  case compare(s18, 1)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 -> truth.0(empty)
+                                                    order.2 ->
+                                                      loop(
+                                                        d,
+                                                        a0,
+                                                        per,
+                                                        n,
+                                                        i + 1,
+                                                        s14,
+                                                        s18,
+                                                        s22,
+                                                        p1,
+                                                        s528,
+                                                        q1,
+                                                        s534,
+                                                        s540,
+                                                        mode,
+                                                        x,
+                                                        y)
+                                                order.1 ->
+                                                  case compare(s14, a0)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 ->
+                                                      case compare(s18, 1)
+                                                        order.0 -> truth.0(empty)
+                                                        order.1 ->
+                                                          case compare(s22, a0 + a0)
+                                                            order.0 -> truth.0(empty)
+                                                            order.1 ->
+                                                              finish(
+                                                                x,
+                                                                y,
+                                                                s528,
+                                                                s534,
+                                                                s540,
+                                                                mode)
+                                                            order.2 -> truth.0(empty)
+                                                        order.2 -> truth.0(empty)
+                                                    order.2 -> truth.0(empty)
+                                                order.2 ->
+                                                  case compare(s18, 1)
+                                                    order.0 -> truth.0(empty)
+                                                    order.1 -> truth.0(empty)
+                                                    order.2 ->
+                                                      loop(
+                                                        d,
+                                                        a0,
+                                                        per,
+                                                        n,
+                                                        i + 1,
+                                                        s14,
+                                                        s18,
+                                                        s22,
+                                                        p1,
+                                                        s528,
+                                                        q1,
+                                                        s534,
+                                                        s540,
+                                                        mode,
+                                                        x,
+                                                        y)
+                                            order.1 -> truth.0(empty)
+                                            order.2 -> truth.0(empty)
+                                        order.2 -> truth.0(empty)
+                                    order.2 -> truth.0(empty)
+                                order.2 -> truth.0(empty)
+                    order.2 -> truth.0(empty)
+                order.2 -> truth.0(empty)
+            order.2 -> truth.0(empty)
+        order.2 -> truth.0(empty)
+    order.2 -> truth.0(empty)
+
+main(arg) =
+  case compare(eqtag(compare(length(arg), 6)), 1)
+    order.0 -> truth.0(empty)
+    order.1 ->
+      let s10 = arg[0]
+      let s14 = arg[1]
+      let s18 = arg[2]
+      let s22 = arg[3]
+      let s26 = arg[4]
+      let s30 = arg[5]
+      case compare(isnat(s10), 1)
+        order.0 -> truth.0(empty)
+        order.1 ->
+          case compare(isnat(s14), 1)
+            order.0 -> truth.0(empty)
+            order.1 ->
+              case compare(isnat(s18), 1)
+                order.0 -> truth.0(empty)
+                order.1 ->
+                  case compare(isnat(s22), 1)
+                    order.0 -> truth.0(empty)
+                    order.1 ->
+                      case compare(isnat(s26), 1)
+                        order.0 -> truth.0(empty)
+                        order.1 ->
+                          case compare(s22, 2)
+                            order.0 ->
+                              case compare(s26, 0)
+                                order.0 -> truth.0(empty)
+                                order.1 -> truth.0(empty)
+                                order.2 ->
+                                  case compare(mul(s26, s26), s10)
+                                    order.0 ->
+                                      case compare(s10, mul(s26 + 1, s26 + 1))
+                                        order.0 ->
+                                          let s97 = length(s30)
+                                          case compare(isnat(s97), 1)
+                                            order.0 -> truth.0(empty)
+                                            order.1 ->
+                                              case compare(s97, 0)
+                                                order.0 -> truth.0(empty)
+                                                order.1 -> truth.0(empty)
+                                                order.2 ->
+                                                  loop(
+                                                    s10,
+                                                    s26,
+                                                    s30,
+                                                    s97,
+                                                    0,
+                                                    0,
+                                                    1,
+                                                    s26,
+                                                    0,
+                                                    1,
+                                                    1,
+                                                    0,
+                                                    0,
+                                                    s22,
+                                                    s14,
+                                                    s18)
+                                            order.2 -> truth.0(empty)
+                                        order.1 -> truth.0(empty)
+                                        order.2 -> truth.0(empty)
+                                    order.1 -> truth.0(empty)
+                                    order.2 -> truth.0(empty)
+                            order.1 ->
+                              case compare(s26, 0)
+                                order.0 -> truth.0(empty)
+                                order.1 -> truth.0(empty)
+                                order.2 ->
+                                  case compare(mul(s26, s26), s10)
+                                    order.0 ->
+                                      case compare(s10, mul(s26 + 1, s26 + 1))
+                                        order.0 ->
+                                          let s166 = length(s30)
+                                          case compare(isnat(s166), 1)
+                                            order.0 -> truth.0(empty)
+                                            order.1 ->
+                                              case compare(s166, 0)
+                                                order.0 -> truth.0(empty)
+                                                order.1 -> truth.0(empty)
+                                                order.2 ->
+                                                  loop(
+                                                    s10,
+                                                    s26,
+                                                    s30,
+                                                    s166,
+                                                    0,
+                                                    0,
+                                                    1,
+                                                    s26,
+                                                    0,
+                                                    1,
+                                                    1,
+                                                    0,
+                                                    0,
+                                                    s22,
+                                                    s14,
+                                                    s18)
+                                            order.2 -> truth.0(empty)
+                                        order.1 -> truth.0(empty)
+                                        order.2 -> truth.0(empty)
+                                    order.1 -> truth.0(empty)
+                                    order.2 -> truth.0(empty)
+                            order.2 -> truth.0(empty)
+                        order.2 -> truth.0(empty)
+                    order.2 -> truth.0(empty)
+                order.2 -> truth.0(empty)
+            order.2 -> truth.0(empty)
+        order.2 -> truth.0(empty)
+    order.2 -> truth.0(empty)
+
+rules orderNat(x)
+orderNat(order.1) = 1
+orderNat(order.2) = 1
+orderNat(x) = 0
+
+rules eqtag(x)
+eqtag(order.1) = 1
+eqtag(x) = 0
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+five = 5
+six = 6
+empty = <>

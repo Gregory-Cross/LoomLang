@@ -1,0 +1,787 @@
+choice zrow 2
+choice claim 3
+choice answer 3
+
+size(a) =
+  case a
+    zrow.0(v) -> v
+    zrow.1(v2) -> v2 + 1
+
+mixed(x, y) =
+  case compare(x, y)
+    order.0 -> zrow.1(y - x)
+    order.1 -> zrow.1(y - x)
+    order.2 -> zrow.0(x - y - 1)
+
+add(a, b) =
+  case a
+    zrow.0(v) ->
+      case b
+        zrow.0(v3) -> zrow.0(v + v3)
+        zrow.1(v4) -> mixed(v, v4)
+    zrow.1(v2) ->
+      case b
+        zrow.0(v5) -> mixed(v5, v2)
+        zrow.1(v6) -> zrow.1(v2 + v6 + 1)
+
+cmp(a, b) =
+  case a
+    zrow.0(v) ->
+      case b
+        zrow.0(v3) -> compare(v, v3)
+        zrow.1 -> order.2(empty)
+    zrow.1(v2) ->
+      case b
+        zrow.0 -> order.0(empty)
+        zrow.1(v4) -> compare(v4, v2)
+
+ladder(n, step, w) =
+  case compare(step, n)
+    order.0 ->
+      let s4 = ladder(n, step + step, w + w)
+      let s13 = s4[1]
+      case compare(step, s13)
+        order.0 -> <s4[0] + w, s13 - step>
+        order.1 -> <s4[0] + w, s13 - step>
+        order.2 -> s4
+    order.1 ->
+      let s40 = ladder(n, step + step, w + w)
+      let s49 = s40[1]
+      case compare(step, s49)
+        order.0 -> <s40[0] + w, s49 - step>
+        order.1 -> <s40[0] + w, s49 - step>
+        order.2 -> s40
+    order.2 -> <0, n>
+
+nmul(a, b) =
+  case compare(a, 0)
+    order.0 ->
+      case compare(b, 0)
+        order.0 -> ladder(b, 1, a)[0]
+        order.1 -> 0
+        order.2 -> ladder(b, 1, a)[0]
+    order.1 -> 0
+    order.2 ->
+      case compare(b, 0)
+        order.0 -> ladder(b, 1, a)[0]
+        order.1 -> 0
+        order.2 -> ladder(b, 1, a)[0]
+
+mulmix(x, y) =
+  case compare(x, 0)
+    order.0 -> zrow.1(nmul(x, y + 1) - 1)
+    order.1 -> zrow.0(0)
+    order.2 -> zrow.1(nmul(x, y + 1) - 1)
+
+mul(a, b) =
+  case a
+    zrow.0(v) ->
+      case b
+        zrow.0(v3) -> zrow.0(nmul(v, v3))
+        zrow.1(v4) -> mulmix(v, v4)
+    zrow.1(v2) ->
+      case b
+        zrow.0(v5) -> mulmix(v5, v2)
+        zrow.1(v6) -> zrow.0(nmul(v2 + 1, v6 + 1))
+
+q_nat_eq(a, b) = q_order_eq(compare(a, b))
+
+q_isnat(a) = q_nat_eq(a, a)
+
+q_rem(n, d) =
+  case compare(d, n)
+    order.0 ->
+      let s4 = q_rem(n, d + d)
+      case compare(d, s4)
+        order.0 -> s4 - d
+        order.1 -> s4 - d
+        order.2 -> s4
+    order.1 ->
+      let s21 = q_rem(n, d + d)
+      case compare(d, s21)
+        order.0 -> s21 - d
+        order.1 -> s21 - d
+        order.2 -> s21
+    order.2 -> n
+
+main(x) =
+  case compare(q_nat_eq(length(x), 2), 1)
+    order.0 -> 0
+    order.1 ->
+      let s8 = x[0]
+      case compare(f_monic(s8), 1)
+        order.0 -> 0
+        order.1 -> f_claim(s8, x[1])
+        order.2 -> 0
+    order.2 -> 0
+
+f_valid(a) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(q_nat_eq(length(a), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(q_isint(a[0]), 1)
+            order.0 -> 0
+            order.1 ->
+              case compare(f_valid(a[1]), 1)
+                order.0 -> 0
+                order.1 ->
+                  case compare(q_nat_eq(length(a[1]), 0), 1)
+                    order.0 -> 1
+                    order.1 ->
+                      case compare(f_bridge((case compare(size(a[0]), 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                        order.0 -> 1
+                        order.1 -> 0
+                        order.2 -> 1
+                    order.2 -> 1
+                order.2 -> 0
+            order.2 -> 0
+        order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(q_nat_eq(length(a), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(q_isint(a[0]), 1)
+            order.0 -> 0
+            order.1 ->
+              case compare(f_valid(a[1]), 1)
+                order.0 -> 0
+                order.1 ->
+                  case compare(q_nat_eq(length(a[1]), 0), 1)
+                    order.0 -> 1
+                    order.1 ->
+                      case compare(f_bridge((case compare(size(a[0]), 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                        order.0 -> 1
+                        order.1 -> 0
+                        order.2 -> 1
+                    order.2 -> 1
+                order.2 -> 0
+            order.2 -> 0
+        order.2 -> 0
+
+f_len(a) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 -> 1 + f_len(a[1])
+    order.1 -> 0
+    order.2 -> 1 + f_len(a[1])
+
+f_top(a) =
+  case compare(q_nat_eq(length(a[1]), 0), 1)
+    order.0 -> f_top(a[1])
+    order.1 -> a[0]
+    order.2 -> f_top(a[1])
+
+f_monic(a) =
+  case compare(f_valid(a), 1)
+    order.0 -> 0
+    order.1 ->
+      case compare(f_bridge((case compare(q_nat_eq(length(a), 0), 1); order.0 -> 1; order.1 -> 0; order.2 -> 1)), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_bridge((case compare(q_nat_eq(length(a[1]), 0), 1); order.0 -> 1; order.1 -> 0; order.2 -> 1)), 1)
+            order.0 -> 0
+            order.1 -> q_order_eq(cmp(f_top(a), zrow.0(1)))
+            order.2 -> 0
+        order.2 -> 0
+    order.2 -> 0
+
+f_cons(a, b) =
+  case compare(f_bridge((case compare(q_nat_eq(length(b), 0), 1); order.0 -> 0; order.1 -> (case compare(f_bridge((case compare(size(a), 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1); order.0 -> 0; order.1 -> 1; order.2 -> 0); order.2 -> 0)), 1)
+    order.0 -> <a, b>
+    order.1 -> empty
+    order.2 -> <a, b>
+
+f_add(a, b) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(q_nat_eq(length(b), 0), 1)
+        order.0 -> f_cons(add(a[0], b[0]), f_add(a[1], b[1]))
+        order.1 -> a
+        order.2 -> f_cons(add(a[0], b[0]), f_add(a[1], b[1]))
+    order.1 -> b
+    order.2 ->
+      case compare(q_nat_eq(length(b), 0), 1)
+        order.0 -> f_cons(add(a[0], b[0]), f_add(a[1], b[1]))
+        order.1 -> a
+        order.2 -> f_cons(add(a[0], b[0]), f_add(a[1], b[1]))
+
+f_scale(a, b) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(f_bridge((case compare(size(b), 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+        order.0 -> <mul(a[0], b), f_scale(a[1], b)>
+        order.1 -> empty
+        order.2 -> <mul(a[0], b), f_scale(a[1], b)>
+    order.1 -> empty
+    order.2 ->
+      case compare(f_bridge((case compare(size(b), 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+        order.0 -> <mul(a[0], b), f_scale(a[1], b)>
+        order.1 -> empty
+        order.2 -> <mul(a[0], b), f_scale(a[1], b)>
+
+f_mul(a, b) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(q_nat_eq(length(b), 0), 1)
+        order.0 -> f_add(f_scale(b, a[0]), f_cons(zrow.0(0), f_mul(a[1], b)))
+        order.1 -> empty
+        order.2 -> f_add(f_scale(b, a[0]), f_cons(zrow.0(0), f_mul(a[1], b)))
+    order.1 -> empty
+    order.2 ->
+      case compare(q_nat_eq(length(b), 0), 1)
+        order.0 -> f_add(f_scale(b, a[0]), f_cons(zrow.0(0), f_mul(a[1], b)))
+        order.1 -> empty
+        order.2 -> f_add(f_scale(b, a[0]), f_cons(zrow.0(0), f_mul(a[1], b)))
+
+f_eq(a, b) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(q_nat_eq(length(b), 0), 1)
+        order.0 ->
+          case compare(q_order_eq(cmp(a[0], b[0])), 1)
+            order.0 -> 0
+            order.1 -> f_eq(a[1], b[1])
+            order.2 -> 0
+        order.1 -> 0
+        order.2 ->
+          case compare(q_order_eq(cmp(a[0], b[0])), 1)
+            order.0 -> 0
+            order.1 -> f_eq(a[1], b[1])
+            order.2 -> 0
+    order.1 -> q_nat_eq(length(b), 0)
+    order.2 ->
+      case compare(q_nat_eq(length(b), 0), 1)
+        order.0 ->
+          case compare(q_order_eq(cmp(a[0], b[0])), 1)
+            order.0 -> 0
+            order.1 -> f_eq(a[1], b[1])
+            order.2 -> 0
+        order.1 -> 0
+        order.2 ->
+          case compare(q_order_eq(cmp(a[0], b[0])), 1)
+            order.0 -> 0
+            order.1 -> f_eq(a[1], b[1])
+            order.2 -> 0
+
+f_shift(a) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 -> f_add(f_cons(a[0], empty), f_mul(<zrow.0(1), <zrow.0(1), empty>>, f_shift(a[1])))
+    order.1 -> empty
+    order.2 -> f_add(f_cons(a[0], empty), f_mul(<zrow.0(1), <zrow.0(1), empty>>, f_shift(a[1])))
+
+f_prime(p) =
+  case compare(f_bridge((case compare(p, 2); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+    order.0 ->
+      case compare(f_bridge((case compare(p, 3); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+        order.0 ->
+          case compare(f_bridge((case compare(p, 5); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+            order.0 ->
+              case compare(f_bridge((case compare(p, 3 + 4); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+            order.1 -> 1
+            order.2 ->
+              case compare(f_bridge((case compare(p, 3 + 4); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+        order.1 -> 1
+        order.2 ->
+          case compare(f_bridge((case compare(p, 5); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+            order.0 ->
+              case compare(f_bridge((case compare(p, 3 + 4); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+            order.1 -> 1
+            order.2 ->
+              case compare(f_bridge((case compare(p, 3 + 4); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(f_bridge((case compare(p, 3); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+        order.0 ->
+          case compare(f_bridge((case compare(p, 5); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+            order.0 ->
+              case compare(f_bridge((case compare(p, 3 + 4); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+            order.1 -> 1
+            order.2 ->
+              case compare(f_bridge((case compare(p, 3 + 4); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+        order.1 -> 1
+        order.2 ->
+          case compare(f_bridge((case compare(p, 5); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+            order.0 ->
+              case compare(f_bridge((case compare(p, 3 + 4); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+            order.1 -> 1
+            order.2 ->
+              case compare(f_bridge((case compare(p, 3 + 4); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+
+f_remint(a, p) =
+  let s0 = q_rem(size(a), p)
+  case a
+    zrow.0 -> s0
+    zrow.1 ->
+      case compare(s0, 0)
+        order.0 -> p - s0
+        order.1 -> 0
+        order.2 -> p - s0
+
+f_eisenlower(a, p) =
+  case compare(q_nat_eq(length(a[1]), 0), 1)
+    order.0 ->
+      case compare(f_bridge((case compare(f_remint(a[0], p), 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+        order.0 -> 0
+        order.1 -> f_eisenlower(a[1], p)
+        order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(f_bridge((case compare(f_remint(a[0], p), 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+        order.0 -> 0
+        order.1 -> f_eisenlower(a[1], p)
+        order.2 -> 0
+
+f_eisen(f, p, s) =
+  case compare(f_prime(p), 1)
+    order.0 -> 0
+    order.1 ->
+      case compare(f_bridge((case compare(f_bridge((case compare(s, 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1); order.0 -> (case compare(f_bridge((case compare(s, 1); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1); order.0 -> 0; order.1 -> 1; order.2 -> 0); order.1 -> 1; order.2 -> (case compare(f_bridge((case compare(s, 1); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1); order.0 -> 0; order.1 -> 1; order.2 -> 0))), 1)
+        order.0 -> 0
+        order.1 ->
+          let s51 =
+            case compare(s, 0)
+              order.0 -> f_shift(f)
+              order.1 -> f
+              order.2 -> f_shift(f)
+          case compare(f_eisenlower(s51, p), 1)
+            order.0 -> 0
+            order.1 ->
+              case compare(f_bridge((case compare(f_bridge((case compare(f_remint(s51[0], nmul(p, p)), 0); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1); order.0 -> 1; order.1 -> 0; order.2 -> 1)), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+            order.2 -> 0
+        order.2 -> 0
+    order.2 -> 0
+
+f_res(a, p) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 -> <f_remint(a[0], p), f_res(a[1], p)>
+    order.1 -> empty
+    order.2 -> <f_remint(a[0], p), f_res(a[1], p)>
+
+f_nlist_eq(a, b) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(q_nat_eq(length(b), 0), 1)
+        order.0 ->
+          case compare(q_nat_eq(a[0], b[0]), 1)
+            order.0 -> 0
+            order.1 -> f_nlist_eq(a[1], b[1])
+            order.2 -> 0
+        order.1 -> 0
+        order.2 ->
+          case compare(q_nat_eq(a[0], b[0]), 1)
+            order.0 -> 0
+            order.1 -> f_nlist_eq(a[1], b[1])
+            order.2 -> 0
+    order.1 -> q_nat_eq(length(b), 0)
+    order.2 ->
+      case compare(q_nat_eq(length(b), 0), 1)
+        order.0 ->
+          case compare(q_nat_eq(a[0], b[0]), 1)
+            order.0 -> 0
+            order.1 -> f_nlist_eq(a[1], b[1])
+            order.2 -> 0
+        order.1 -> 0
+        order.2 ->
+          case compare(q_nat_eq(a[0], b[0]), 1)
+            order.0 -> 0
+            order.1 -> f_nlist_eq(a[1], b[1])
+            order.2 -> 0
+
+f_resvalid(a, p) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(q_nat_eq(length(a), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_bridge((case compare(a[0], p); order.0 -> 1; order.1 -> 0; order.2 -> 0)), 1)
+            order.0 -> 0
+            order.1 ->
+              case compare(f_resvalid(a[1], p), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+            order.2 -> 0
+        order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(q_nat_eq(length(a), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_bridge((case compare(a[0], p); order.0 -> 1; order.1 -> 0; order.2 -> 0)), 1)
+            order.0 -> 0
+            order.1 ->
+              case compare(f_resvalid(a[1], p), 1)
+                order.0 -> 0
+                order.1 -> 1
+                order.2 -> 0
+            order.2 -> 0
+        order.2 -> 0
+
+f_natpoly(a) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 -> <zrow.0(a[0]), f_natpoly(a[1])>
+    order.1 -> empty
+    order.2 -> <zrow.0(a[0]), f_natpoly(a[1])>
+
+f_zeros(k) =
+  case compare(k, 0)
+    order.0 -> <0, f_zeros(k - 1)>
+    order.1 -> empty
+    order.2 -> <0, f_zeros(k - 1)>
+
+f_nz(a) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(a[0], 0)
+        order.0 -> 1
+        order.1 -> f_nz(a[1])
+        order.2 -> 1
+    order.1 -> 0
+    order.2 ->
+      case compare(a[0], 0)
+        order.0 -> 1
+        order.1 -> f_nz(a[1])
+        order.2 -> 1
+
+f_addmod(a, b, p) =
+  let s0 = a + b
+  case compare(s0, p)
+    order.0 -> s0
+    order.1 -> s0 - p
+    order.2 -> s0 - p
+
+f_submod(a, b, p) =
+  case compare(a, b)
+    order.0 -> (a + p) - b
+    order.1 -> a - b
+    order.2 -> a - b
+
+f_mmul(a, b, p) =
+  case compare(b, 0)
+    order.0 -> f_addmod(a, f_mmul(a, b - 1, p), p)
+    order.1 -> 0
+    order.2 -> f_addmod(a, f_mmul(a, b - 1, p), p)
+
+f_step(r, d, t, c, p) =
+  case compare(q_nat_eq(length(d), 0), 1)
+    order.0 -> <f_submod(c, f_mmul(t, d[0], p), p), f_step(r[1], d[1], t, r[0], p)>
+    order.1 -> empty
+    order.2 -> <f_submod(c, f_mmul(t, d[0], p), p), f_step(r[1], d[1], t, r[0], p)>
+
+f_fieldrem(f, d, p, k) =
+  case compare(q_nat_eq(length(f), 0), 1)
+    order.0 ->
+      let s7 = f_fieldrem(f[1], d, p, k)
+      f_step(s7, d, f_top(s7), f[0], p)
+    order.1 -> f_zeros(k)
+    order.2 ->
+      let s26 = f_fieldrem(f[1], d, p, k)
+      f_step(s26, d, f_top(s26), f[0], p)
+
+f_enum(f, p, k, n, d) =
+  case compare(n, k)
+    order.0 -> f_digits(f, p, k, n, d, 0)
+    order.1 -> f_nz(f_fieldrem(f, d, p, k))
+    order.2 -> f_digits(f, p, k, n, d, 0)
+
+f_digits(f, p, k, n, d, i) =
+  case compare(i, p)
+    order.0 ->
+      case compare(f_enum(f, p, k, n + 1, <i, d>), 1)
+        order.0 -> 0
+        order.1 -> f_digits(f, p, k, n, d, i + 1)
+        order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(f_enum(f, p, k, n + 1, <i, d>), 1)
+        order.0 -> 0
+        order.1 -> f_digits(f, p, k, n, d, i + 1)
+        order.2 -> 0
+
+f_irdegrees(f, p, n, k) =
+  case compare(k + k, n)
+    order.0 ->
+      case compare(f_enum(f, p, k, 0, empty), 1)
+        order.0 -> 0
+        order.1 -> f_irdegrees(f, p, n, k + 1)
+        order.2 -> 0
+    order.1 ->
+      case compare(f_enum(f, p, k, 0, empty), 1)
+        order.0 -> 0
+        order.1 -> f_irdegrees(f, p, n, k + 1)
+        order.2 -> 0
+    order.2 -> 1
+
+f_irred(f, p) =
+  case compare(f_bridge((case compare(q_nat_eq(length(f), 0), 1); order.0 -> 1; order.1 -> 0; order.2 -> 1)), 1)
+    order.0 -> 0
+    order.1 ->
+      case compare(f_bridge((case compare(q_nat_eq(length(f[1]), 0), 1); order.0 -> 1; order.1 -> 0; order.2 -> 1)), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_resvalid(f, p), 1)
+            order.0 -> 0
+            order.1 ->
+              case compare(f_bridge((case compare(f_top(f), 1); order.0 -> 0; order.1 -> 1; order.2 -> 0)), 1)
+                order.0 -> 0
+                order.1 -> f_irdegrees(f, p, f_len(f) - 1, 1)
+                order.2 -> 0
+            order.2 -> 0
+        order.2 -> 0
+    order.2 -> 0
+
+f_factorsok(a, p) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 ->
+      case compare(q_nat_eq(length(a), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_irred(a[0], p), 1)
+            order.0 -> 0
+            order.1 -> f_factorsok(a[1], p)
+            order.2 -> 0
+        order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(q_nat_eq(length(a), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_irred(a[0], p), 1)
+            order.0 -> 0
+            order.1 -> f_factorsok(a[1], p)
+            order.2 -> 0
+        order.2 -> 0
+
+f_factorprod(a) =
+  case compare(q_nat_eq(length(a), 0), 1)
+    order.0 -> f_mul(f_natpoly(a[0]), f_factorprod(a[1]))
+    order.1 -> <zrow.0(1), empty>
+    order.2 -> f_mul(f_natpoly(a[0]), f_factorprod(a[1]))
+
+f_rowok(f, r) =
+  case compare(q_nat_eq(length(r), 2), 1)
+    order.0 -> 0
+    order.1 ->
+      let s8 = r[0]
+      let s12 = r[1]
+      case compare(f_prime(s8), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_bridge((case compare(q_nat_eq(length(s12), 0), 1); order.0 -> 1; order.1 -> 0; order.2 -> 1)), 1)
+            order.0 -> 0
+            order.1 ->
+              case compare(f_factorsok(s12, s8), 1)
+                order.0 -> 0
+                order.1 ->
+                  case compare(f_nlist_eq(f_res(f, s8), f_res(f_factorprod(s12), s8)), 1)
+                    order.0 -> 0
+                    order.1 -> 1
+                    order.2 -> 0
+                order.2 -> 0
+            order.2 -> 0
+        order.2 -> 0
+    order.2 -> 0
+
+f_rowsok(f, s) =
+  case compare(q_nat_eq(length(s), 0), 1)
+    order.0 ->
+      case compare(q_nat_eq(length(s), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_rowok(f, s[0]), 1)
+            order.0 -> 0
+            order.1 -> f_rowsok(f, s[1])
+            order.2 -> 0
+        order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(q_nat_eq(length(s), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_rowok(f, s[0]), 1)
+            order.0 -> 0
+            order.1 -> f_rowsok(f, s[1])
+            order.2 -> 0
+        order.2 -> 0
+
+f_subset(a, k) =
+  case compare(k, 0)
+    order.0 ->
+      case compare(q_nat_eq(length(a), 0), 1)
+        order.0 ->
+          let s11 = f_len(a[0]) - 1
+          case compare(f_subset(a[1], k), 1)
+            order.0 ->
+              case compare(s11, k)
+                order.0 -> f_subset(a[1], k - s11)
+                order.1 -> f_subset(a[1], k - s11)
+                order.2 -> 0
+            order.1 -> 1
+            order.2 ->
+              case compare(s11, k)
+                order.0 -> f_subset(a[1], k - s11)
+                order.1 -> f_subset(a[1], k - s11)
+                order.2 -> 0
+        order.1 -> 0
+        order.2 ->
+          let s66 = f_len(a[0]) - 1
+          case compare(f_subset(a[1], k), 1)
+            order.0 ->
+              case compare(s66, k)
+                order.0 -> f_subset(a[1], k - s66)
+                order.1 -> f_subset(a[1], k - s66)
+                order.2 -> 0
+            order.1 -> 1
+            order.2 ->
+              case compare(s66, k)
+                order.0 -> f_subset(a[1], k - s66)
+                order.1 -> f_subset(a[1], k - s66)
+                order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(q_nat_eq(length(a), 0), 1)
+        order.0 ->
+          let s128 = f_len(a[0]) - 1
+          case compare(f_subset(a[1], k), 1)
+            order.0 ->
+              case compare(s128, k)
+                order.0 -> f_subset(a[1], k - s128)
+                order.1 -> f_subset(a[1], k - s128)
+                order.2 -> 0
+            order.1 -> 1
+            order.2 ->
+              case compare(s128, k)
+                order.0 -> f_subset(a[1], k - s128)
+                order.1 -> f_subset(a[1], k - s128)
+                order.2 -> 0
+        order.1 -> 0
+        order.2 ->
+          let s183 = f_len(a[0]) - 1
+          case compare(f_subset(a[1], k), 1)
+            order.0 ->
+              case compare(s183, k)
+                order.0 -> f_subset(a[1], k - s183)
+                order.1 -> f_subset(a[1], k - s183)
+                order.2 -> 0
+            order.1 -> 1
+            order.2 ->
+              case compare(s183, k)
+                order.0 -> f_subset(a[1], k - s183)
+                order.1 -> f_subset(a[1], k - s183)
+                order.2 -> 0
+
+f_allallow(s, k) =
+  case compare(q_nat_eq(length(s), 0), 1)
+    order.0 ->
+      case compare(f_subset(s[0][1], k), 1)
+        order.0 -> 0
+        order.1 -> f_allallow(s[1], k)
+        order.2 -> 0
+    order.1 -> 1
+    order.2 ->
+      case compare(f_subset(s[0][1], k), 1)
+        order.0 -> 0
+        order.1 -> f_allallow(s[1], k)
+        order.2 -> 0
+
+f_exclude(s, n, k) =
+  case compare(k + k, n)
+    order.0 ->
+      case compare(f_allallow(s, k), 1)
+        order.0 -> f_exclude(s, n, k + 1)
+        order.1 -> 0
+        order.2 -> f_exclude(s, n, k + 1)
+    order.1 ->
+      case compare(f_allallow(s, k), 1)
+        order.0 -> f_exclude(s, n, k + 1)
+        order.1 -> 0
+        order.2 -> f_exclude(s, n, k + 1)
+    order.2 -> 1
+
+f_mod(f, s) =
+  case compare(f_bridge((case compare(f_len(f), 4 + 4); order.0 -> 1; order.1 -> 0; order.2 -> 0)), 1)
+    order.0 -> 0
+    order.1 ->
+      case compare(f_bridge((case compare(q_nat_eq(length(s), 0), 1); order.0 -> 1; order.1 -> 0; order.2 -> 1)), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_rowsok(f, s), 1)
+            order.0 -> 0
+            order.1 -> f_exclude(s, f_len(f) - 1, 1)
+            order.2 -> 0
+        order.2 -> 0
+    order.2 -> 0
+
+f_claim(f, cert) =
+  case cert
+    claim.0(v) ->
+      case compare(q_nat_eq(length(v), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_bridge((case compare(f_monic(v[0]), 1); order.0 -> 0; order.1 -> (case compare(f_monic(v[1]), 1); order.0 -> 0; order.1 -> (case compare(f_eq(f, f_mul(v[0], v[1])), 1); order.0 -> 0; order.1 -> 1; order.2 -> 0); order.2 -> 0); order.2 -> 0)), 1)
+            order.0 -> 0
+            order.1 -> answer.0(empty)
+            order.2 -> 0
+        order.2 -> 0
+    claim.1(v2) ->
+      case compare(q_nat_eq(length(v2), 2), 1)
+        order.0 -> 0
+        order.1 ->
+          case compare(f_eisen(f, v2[0], v2[1]), 1)
+            order.0 -> 0
+            order.1 -> answer.1(empty)
+            order.2 -> 0
+        order.2 -> 0
+    claim.2(v3) ->
+      case compare(f_mod(f, v3), 1)
+        order.0 -> 0
+        order.1 -> answer.2(empty)
+        order.2 -> 0
+
+f_bridge(a) = a
+
+rules q_order_eq(a)
+q_order_eq(order.1) = 1
+q_order_eq(x) = 0
+
+rules q_isint(a)
+q_isint(zrow.0(x)) = q_isnat(x)
+q_isint(zrow.1(x)) = q_isnat(x)
+q_isint(x) = 0
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+five = 5
+empty = <>

@@ -1,0 +1,363 @@
+choice shortest 1
+choice 'no-path' 1
+choice unbounded 1
+entry check
+builtin empty none
+
+backward(T, u, v) =
+  s000:case s001:eq(s002:(s003:T)[s004:(s005:v - s006:1)], s007:1)
+    truth.0 -> s008:truth.1
+    truth.1 -> s009:eq(s010:(s011:T)[s012:(s013:u - s014:1)], s015:1)
+
+boundedWalk(G, m, ids, limit, start) =
+  let s000 = s001:length(s002:ids)
+  s003:case s004:le(s005:s000, s006:limit)
+    truth.0 -> s007:truth.0
+    truth.1 ->
+      s008:walk(s009:G, s010:m, s011:ids, s012:s000, s013:0, s014:start, s015:0, s016:0)
+
+check(input) =
+  s000:case s001:eq(s002:length(s003:input), s004:5)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:input)[s009:0]
+      let s010 = s011:(s012:input)[s013:1]
+      let s014 = s015:(s016:input)[s017:2]
+      let s018 = s019:(s020:input)[s021:3]
+      let s022 = s023:(s024:input)[s025:4]
+      let s026 = s027:length(s028:s018)
+      s029:case s030:le(s031:1, s032:s006)
+        truth.0 -> s033:truth.0
+        truth.1 ->
+          s034:case s035:vertex(s036:s010, s037:s006)
+            truth.0 -> s038:truth.0
+            truth.1 ->
+              s039:case s040:vertex(s041:s014, s042:s006)
+                truth.0 -> s043:truth.0
+                truth.1 ->
+                  s044:case s045:natok(s046:s026)
+                    truth.0 -> s047:truth.0
+                    truth.1 ->
+                      s048:case s049:edgesValid(s050:s018, s051:s006, s052:s026, s053:0)
+                        truth.0 -> s054:truth.0
+                        truth.1 ->
+                          s055:dispatch(
+                            s056:s018,
+                            s057:s006,
+                            s058:s026,
+                            s059:s010,
+                            s060:s014,
+                            s061:s022)
+
+dispatch(G, n, m, s, t, c) =
+  let s000 = s001:(s002:c)[s003:0]
+  s004:case s005:le(s006:s000, s007:2)
+    truth.0 -> s008:truth.0
+    truth.1 ->
+      s009:case s010:eq(s011:s000, s012:0)
+        truth.0 ->
+          s013:case s014:eq(s015:s000, s016:1)
+            truth.0 -> s017:negative(s018:G, s019:n, s020:m, s021:s, s022:t, s023:c)
+            truth.1 -> s024:noPath(s025:G, s026:n, s027:m, s028:s, s029:t, s030:c)
+        truth.1 -> s031:finite(s032:G, s033:n, s034:m, s035:s, s036:t, s037:c)
+
+edgeValid(e, n) =
+  s000:case s001:eq(s002:length(s003:e), s004:3)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      s006:case s007:vertex(s008:(s009:e)[s010:0], s011:n)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          s013:case s014:vertex(s015:(s016:e)[s017:1], s018:n)
+            truth.0 -> s019:truth.0
+            truth.1 ->
+              s020:case s021:signed(s022:(s023:e)[s024:2])
+                truth.0 -> s025:truth.0
+                truth.1 -> s026:truth.1
+
+edgesFinite(G, m, i, S, T, P) =
+  s000:case s001:compare(s002:i, s003:m)
+    order.0 ->
+      s004:case s005:finiteEdge(s006:(s007:G)[s008:i], s009:S, s010:T, s011:P)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          s013:edgesFinite(s014:G, s015:m, s016:(s017:i + s018:1), s019:S, s020:T, s021:P)
+    order.1 -> s022:truth.1
+    order.2 -> s023:truth.0
+
+edgesForward(G, m, i, S) =
+  s000:case s001:compare(s002:i, s003:m)
+    order.0 ->
+      let s004 = s005:(s006:G)[s007:i]
+      s008:case s009:forward(s010:S, s011:(s012:s004)[s013:0], s014:(s015:s004)[s016:1])
+        truth.0 -> s017:truth.0
+        truth.1 -> s018:edgesForward(s019:G, s020:m, s021:(s022:i + s023:1), s024:S)
+    order.1 -> s025:truth.1
+    order.2 -> s026:truth.0
+
+edgesValid(G, n, m, i) =
+  s000:case s001:compare(s002:i, s003:m)
+    order.0 ->
+      s004:case s005:edgeValid(s006:(s007:G)[s008:i], s009:n)
+        truth.0 -> s010:truth.0
+        truth.1 -> s011:edgesValid(s012:G, s013:n, s014:m, s015:(s016:i + s017:1))
+    order.1 -> s018:truth.1
+    order.2 -> s019:truth.0
+
+eq(a, b) =
+  s000:case s001:compare(s002:a, s003:b)
+    order.0 -> s004:truth.0
+    order.1 -> s005:truth.1
+    order.2 -> s006:truth.0
+
+finite(G, n, m, s, t, c) =
+  s000:case s001:eq(s002:length(s003:c), s004:5)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:c)[s009:1]
+      let s010 = s011:(s012:c)[s013:2]
+      let s014 = s015:(s016:c)[s017:3]
+      s018:case s019:mask(s020:s006, s021:n)
+        truth.0 -> s022:truth.0
+        truth.1 ->
+          s023:case s024:mask(s025:s010, s026:n)
+            truth.0 -> s027:truth.0
+            truth.1 ->
+              s028:case s029:pot(s030:s014, s031:n)
+                truth.0 -> s032:truth.0
+                truth.1 ->
+                  s033:case s034:eq(s035:(s036:s006)[s037:(s038:s - s039:1)], s040:1)
+                    truth.0 -> s041:truth.0
+                    truth.1 ->
+                      s042:case s043:eq(s044:(s045:s006)[s046:(s047:t - s048:1)], s049:1)
+                        truth.0 -> s050:truth.0
+                        truth.1 ->
+                          s051:case s052:eq(s053:(s054:s010)[s055:(s056:s - s057:1)], s058:1)
+                            truth.0 -> s059:truth.0
+                            truth.1 ->
+                              s060:case s061:eq(s062:(s063:s010)[s064:(s065:t - s066:1)], s067:1)
+                                truth.0 -> s068:truth.0
+                                truth.1 ->
+                                  s069:case s070:eq(s071:(s072:(s073:s014)[s074:(s075:s - s076:1)])[s077:0], s078:0)
+                                    truth.0 -> s079:truth.0
+                                    truth.1 ->
+                                      s080:case s081:eq(s082:(s083:(s084:s014)[s085:(s086:s - s087:1)])[s088:1], s089:0)
+                                        truth.0 -> s090:truth.0
+                                        truth.1 ->
+                                          s091:case s092:edgesFinite(s093:G, s094:m, s095:0, s096:s006, s097:s010, s098:s014)
+                                            truth.0 -> s099:truth.0
+                                            truth.1 ->
+                                              let s100 =
+                                                s101:(s102:s014)[s103:(s104:t - s105:1)]
+                                              let s106 =
+                                                s107:boundedWalk(
+                                                  s108:G,
+                                                  s109:m,
+                                                  s110:(s111:c)[s112:4],
+                                                  s113:(s114:n - s115:1),
+                                                  s116:s)
+                                              s117:case (s118:case s119:eq(s120:length(s121:s106), s122:3); truth.0 -> s123:truth.0; truth.1 -> (s124:case s125:eq(s126:(s127:s106)[s128:0], s129:t); truth.0 -> s130:truth.0; truth.1 -> s131:truth.1))
+                                                truth.0 -> s132:truth.0
+                                                truth.1 ->
+                                                  s133:case s134:eq(s135:(s136:(s137:s106)[s138:1] + s139:(s140:s100)[s141:1]), s142:(s143:(s144:s106)[s145:2] + s146:(s147:s100)[s148:0]))
+                                                    truth.0 -> s149:truth.0
+                                                    truth.1 -> s150:shortest.0(s151:s100)
+
+finiteEdge(e, S, T, P) =
+  let s000 = s001:(s002:e)[s003:0]
+  let s004 = s005:(s006:e)[s007:1]
+  s008:case s009:forward(s010:S, s011:s000, s012:s004)
+    truth.0 -> s013:truth.0
+    truth.1 ->
+      s014:case s015:backward(s016:T, s017:s000, s018:s004)
+        truth.0 -> s019:truth.0
+        truth.1 ->
+          s020:case s021:eq(s022:(s023:S)[s024:(s025:s000 - s026:1)], s027:1)
+            truth.0 -> s028:truth.1
+            truth.1 ->
+              s029:case s030:eq(s031:(s032:T)[s033:(s034:s000 - s035:1)], s036:1)
+                truth.0 -> s037:truth.1
+                truth.1 ->
+                  s038:case s039:eq(s040:(s041:S)[s042:(s043:s004 - s044:1)], s045:1)
+                    truth.0 -> s046:truth.1
+                    truth.1 ->
+                      s047:case s048:eq(s049:(s050:T)[s051:(s052:s004 - s053:1)], s054:1)
+                        truth.0 -> s055:truth.1
+                        truth.1 ->
+                          s056:ineq(
+                            s057:(s058:P)[s059:(s060:s000 - s061:1)],
+                            s062:(s063:P)[s064:(s065:s004 - s066:1)],
+                            s067:(s068:e)[s069:2])
+
+forward(S, u, v) =
+  s000:case s001:eq(s002:(s003:S)[s004:(s005:u - s006:1)], s007:1)
+    truth.0 -> s008:truth.1
+    truth.1 -> s009:eq(s010:(s011:S)[s012:(s013:v - s014:1)], s015:1)
+
+ineq(a, b, w) =
+  s000:le(
+    s001:(s002:(s003:(s004:b)[s005:0] + s006:(s007:a)[s008:1]) + s009:(s010:w)[s011:1]),
+    s012:(s013:(s014:(s015:a)[s016:0] + s017:(s018:w)[s019:0]) + s020:(s021:b)[s022:1]))
+
+le(a, b) =
+  s000:case s001:compare(s002:a, s003:b)
+    order.0 -> s004:truth.1
+    order.1 -> s005:truth.1
+    order.2 -> s006:truth.0
+
+lt(a, b) =
+  s000:case s001:compare(s002:a, s003:b)
+    order.0 -> s004:truth.1
+    order.1 -> s005:truth.0
+    order.2 -> s006:truth.0
+
+mask(A, n) =
+  s000:case s001:eq(s002:length(s003:A), s004:n)
+    truth.0 -> s005:truth.0
+    truth.1 -> s006:maskLoop(s007:A, s008:n, s009:0)
+
+maskLoop(A, n, i) =
+  s000:case s001:compare(s002:i, s003:n)
+    order.0 ->
+      s004:case s005:le(s006:(s007:A)[s008:i], s009:1)
+        truth.0 -> s010:truth.0
+        truth.1 -> s011:maskLoop(s012:A, s013:n, s014:(s015:i + s016:1))
+    order.1 -> s017:truth.1
+    order.2 -> s018:truth.0
+
+natok(a) = s000:le(s001:0, s002:a)
+
+negative(G, n, m, s, t, c) =
+  s000:case s001:eq(s002:length(s003:c), s004:5)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:c)[s009:1]
+      s010:case s011:vertex(s012:s006, s013:n)
+        truth.0 -> s014:truth.0
+        truth.1 ->
+          s015:case s016:lt(s017:0, s018:length(s019:(s020:c)[s021:3]))
+            truth.0 -> s022:truth.0
+            truth.1 ->
+              let s023 =
+                s024:boundedWalk(
+                  s025:G,
+                  s026:m,
+                  s027:(s028:c)[s029:2],
+                  s030:(s031:n - s032:1),
+                  s033:s)
+              s034:case (s035:case s036:eq(s037:length(s038:s023), s039:3); truth.0 -> s040:truth.0; truth.1 -> (s041:case s042:eq(s043:(s044:s023)[s045:0], s046:s006); truth.0 -> s047:truth.0; truth.1 -> s048:truth.1))
+                truth.0 -> s049:truth.0
+                truth.1 ->
+                  let s050 =
+                    s051:boundedWalk(s052:G, s053:m, s054:(s055:c)[s056:3], s057:n, s058:s006)
+                  s059:case (s060:case s061:eq(s062:length(s063:s050), s064:3); truth.0 -> s065:truth.0; truth.1 -> (s066:case s067:eq(s068:(s069:s050)[s070:0], s071:s006); truth.0 -> s072:truth.0; truth.1 -> s073:truth.1))
+                    truth.0 -> s074:truth.0
+                    truth.1 ->
+                      s075:case s076:lt(s077:(s078:s050)[s079:1], s080:(s081:s050)[s082:2])
+                        truth.0 -> s083:truth.0
+                        truth.1 ->
+                          let s084 =
+                            s085:boundedWalk(
+                              s086:G,
+                              s087:m,
+                              s088:(s089:c)[s090:4],
+                              s091:(s092:n - s093:1),
+                              s094:s006)
+                          s095:case (s096:case s097:eq(s098:length(s099:s084), s100:3); truth.0 -> s101:truth.0; truth.1 -> (s102:case s103:eq(s104:(s105:s084)[s106:0], s107:t); truth.0 -> s108:truth.0; truth.1 -> s109:truth.1))
+                            truth.0 -> s110:truth.0
+                            truth.1 -> s111:unbounded.0
+
+noPath(G, n, m, s, t, c) =
+  s000:case s001:eq(s002:length(s003:c), s004:2)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:c)[s009:1]
+      s010:case s011:mask(s012:s006, s013:n)
+        truth.0 -> s014:truth.0
+        truth.1 ->
+          s015:case s016:eq(s017:(s018:s006)[s019:(s020:s - s021:1)], s022:1)
+            truth.0 -> s023:truth.0
+            truth.1 ->
+              s024:case s025:eq(s026:(s027:s006)[s028:(s029:t - s030:1)], s031:0)
+                truth.0 -> s032:truth.0
+                truth.1 ->
+                  s033:case s034:edgesForward(s035:G, s036:m, s037:0, s038:s006)
+                    truth.0 -> s039:truth.0
+                    truth.1 -> s040:'no-path'.0
+
+pot(A, n) =
+  s000:case s001:eq(s002:length(s003:A), s004:n)
+    truth.0 -> s005:truth.0
+    truth.1 -> s006:potLoop(s007:A, s008:n, s009:0)
+
+potLoop(A, n, i) =
+  s000:case s001:compare(s002:i, s003:n)
+    order.0 ->
+      s004:case s005:signed(s006:(s007:A)[s008:i])
+        truth.0 -> s009:truth.0
+        truth.1 -> s010:potLoop(s011:A, s012:n, s013:(s014:i + s015:1))
+    order.1 -> s016:truth.1
+    order.2 -> s017:truth.0
+
+signed(x) =
+  s000:case s001:eq(s002:length(s003:x), s004:2)
+    truth.0 -> s005:truth.0
+    truth.1 ->
+      let s006 = s007:(s008:x)[s009:0]
+      let s010 = s011:(s012:x)[s013:1]
+      s014:case s015:natok(s016:s006)
+        truth.0 -> s017:truth.0
+        truth.1 ->
+          s018:case s019:natok(s020:s010)
+            truth.0 -> s021:truth.0
+            truth.1 ->
+              s022:case s023:eq(s024:s006, s025:0)
+                truth.0 -> s026:eq(s027:s010, s028:0)
+                truth.1 -> s029:truth.1
+
+vertex(x, n) =
+  s000:case s001:le(s002:1, s003:x)
+    truth.0 -> s004:truth.0
+    truth.1 ->
+      s005:case s006:le(s007:x, s008:n)
+        truth.0 -> s009:truth.0
+        truth.1 -> s010:truth.1
+
+walk(G, m, ids, len, i, cur, a, b) =
+  s000:case s001:compare(s002:i, s003:len)
+    order.0 ->
+      let s004 = s005:(s006:ids)[s007:i]
+      s008:case s009:vertex(s010:s004, s011:m)
+        truth.0 -> s012:truth.0
+        truth.1 ->
+          let s013 = s014:(s015:G)[s016:(s017:s004 - s018:1)]
+          s019:case s020:eq(s021:(s022:s013)[s023:0], s024:cur)
+            truth.0 -> s025:truth.0
+            truth.1 ->
+              let s026 = s027:(s028:s013)[s029:2]
+              s030:walk(
+                s031:G,
+                s032:m,
+                s033:ids,
+                s034:len,
+                s035:(s036:i + s037:1),
+                s038:(s039:s013)[s040:1],
+                s041:(s042:a + s043:(s044:s026)[s045:0]),
+                s046:(s047:b + s048:(s049:s026)[s050:1]))
+    order.1 -> s051:<s052:cur, s053:a, s054:b>
+    order.2 -> s055:truth.0
+
+empty = <>
+false = truth.0
+five = 5
+four = 4
+'no-path' = 'no-path'.0
+none = option.0
+one = 1
+three = 3
+true = truth.1
+two = 2
+unbounded = unbounded.0
+zero = 0
+
+order of program: definitions entry

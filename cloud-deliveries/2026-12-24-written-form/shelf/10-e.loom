@@ -1,0 +1,671 @@
+choice pell 3
+
+isnat(x) = s0:orderNat(s1:compare(s2:x, s3:0))
+
+ladder(n, s, w) =
+  s0:case s1:compare(s2:s, s3:n)
+    order.0 ->
+      let s4 = s5:ladder(s6:n, s7:(s8:s + s9:s), s10:(s11:w + s12:w))
+      let s13 = s14:(s15:s4)[s16:1]
+      s17:case s18:compare(s19:s, s20:s13)
+        order.0 -> s21:<s22:(s23:(s24:s4)[s25:0] + s26:w), s27:(s28:s13 - s29:s)>
+        order.1 -> s30:<s31:(s32:(s33:s4)[s34:0] + s35:w), s36:(s37:s13 - s38:s)>
+        order.2 -> s39:s4
+    order.1 ->
+      let s40 = s41:ladder(s42:n, s43:(s44:s + s45:s), s46:(s47:w + s48:w))
+      let s49 = s50:(s51:s40)[s52:1]
+      s53:case s54:compare(s55:s, s56:s49)
+        order.0 -> s57:<s58:(s59:(s60:s40)[s61:0] + s62:w), s63:(s64:s49 - s65:s)>
+        order.1 -> s66:<s67:(s68:(s69:s40)[s70:0] + s71:w), s72:(s73:s49 - s74:s)>
+        order.2 -> s75:s40
+    order.2 -> s76:<s77:0, s78:n>
+
+mul(a, b) =
+  s0:case s1:compare(s2:a, s3:0)
+    order.0 ->
+      s4:case s5:compare(s6:b, s7:0)
+        order.0 ->
+          s8:case s9:compare(s10:a, s11:b)
+            order.0 -> s12:(s13:ladder(s14:a, s15:1, s16:b))[s17:0]
+            order.1 -> s18:(s19:ladder(s20:b, s21:1, s22:a))[s23:0]
+            order.2 -> s24:(s25:ladder(s26:b, s27:1, s28:a))[s29:0]
+        order.1 -> s30:0
+        order.2 ->
+          s31:case s32:compare(s33:a, s34:b)
+            order.0 -> s35:(s36:ladder(s37:a, s38:1, s39:b))[s40:0]
+            order.1 -> s41:(s42:ladder(s43:b, s44:1, s45:a))[s46:0]
+            order.2 -> s47:(s48:ladder(s49:b, s50:1, s51:a))[s52:0]
+    order.1 -> s53:0
+    order.2 ->
+      s54:case s55:compare(s56:b, s57:0)
+        order.0 ->
+          s58:case s59:compare(s60:a, s61:b)
+            order.0 -> s62:(s63:ladder(s64:a, s65:1, s66:b))[s67:0]
+            order.1 -> s68:(s69:ladder(s70:b, s71:1, s72:a))[s73:0]
+            order.2 -> s74:(s75:ladder(s76:b, s77:1, s78:a))[s79:0]
+        order.1 -> s80:0
+        order.2 ->
+          s81:case s82:compare(s83:a, s84:b)
+            order.0 -> s85:(s86:ladder(s87:a, s88:1, s89:b))[s90:0]
+            order.1 -> s91:(s92:ladder(s93:b, s94:1, s95:a))[s96:0]
+            order.2 -> s97:(s98:ladder(s99:b, s100:1, s101:a))[s102:0]
+
+pair(x, y, p, q, mode) =
+  s0:case s1:compare(s2:x, s3:p)
+    order.0 -> s4:truth.0(s5:empty)
+    order.1 ->
+      s6:case s7:compare(s8:y, s9:q)
+        order.0 -> s10:truth.0(s11:empty)
+        order.1 ->
+          s12:case s13:compare(s14:mode, s15:0)
+            order.0 -> s16:pell.1(s17:empty)
+            order.1 -> s18:pell.0(s19:empty)
+            order.2 -> s20:pell.1(s21:empty)
+        order.2 -> s22:truth.0(s23:empty)
+    order.2 -> s24:truth.0(s25:empty)
+
+finish(x, y, p, q, odd, mode) =
+  s0:case s1:compare(s2:mode, s3:2)
+    order.0 ->
+      s4:case s5:compare(s6:mode, s7:1)
+        order.0 ->
+          s8:case s9:compare(s10:mode, s11:0)
+            order.0 -> s12:truth.0(s13:empty)
+            order.1 ->
+              s14:case s15:compare(s16:odd, s17:0)
+                order.0 ->
+                  s18:pair(
+                    s19:x,
+                    s20:y,
+                    s21:(s22:(s23:mul(s24:p, s25:p) + s26:mul(s27:p, s28:p)) + s29:1),
+                    s30:(s31:mul(s32:p, s33:q) + s34:mul(s35:p, s36:q)),
+                    s37:mode)
+                order.1 -> s38:pair(s39:x, s40:y, s41:p, s42:q, s43:mode)
+                order.2 ->
+                  s44:pair(
+                    s45:x,
+                    s46:y,
+                    s47:(s48:(s49:mul(s50:p, s51:p) + s52:mul(s53:p, s54:p)) + s55:1),
+                    s56:(s57:mul(s58:p, s59:q) + s60:mul(s61:p, s62:q)),
+                    s63:mode)
+            order.2 -> s64:truth.0(s65:empty)
+        order.1 ->
+          s66:case s67:compare(s68:odd, s69:1)
+            order.0 -> s70:truth.0(s71:empty)
+            order.1 -> s72:pair(s73:x, s74:y, s75:p, s76:q, s77:mode)
+            order.2 -> s78:truth.0(s79:empty)
+        order.2 ->
+          s80:case s81:compare(s82:mode, s83:0)
+            order.0 -> s84:truth.0(s85:empty)
+            order.1 ->
+              s86:case s87:compare(s88:odd, s89:0)
+                order.0 ->
+                  s90:pair(
+                    s91:x,
+                    s92:y,
+                    s93:(s94:(s95:mul(s96:p, s97:p) + s98:mul(s99:p, s100:p)) + s101:1),
+                    s102:(s103:mul(s104:p, s105:q) + s106:mul(s107:p, s108:q)),
+                    s109:mode)
+                order.1 -> s110:pair(s111:x, s112:y, s113:p, s114:q, s115:mode)
+                order.2 ->
+                  s116:pair(
+                    s117:x,
+                    s118:y,
+                    s119:(s120:(s121:mul(s122:p, s123:p) + s124:mul(s125:p, s126:p)) + s127:1),
+                    s128:(s129:mul(s130:p, s131:q) + s132:mul(s133:p, s134:q)),
+                    s135:mode)
+            order.2 -> s136:truth.0(s137:empty)
+    order.1 ->
+      s138:case s139:compare(s140:odd, s141:0)
+        order.0 -> s142:truth.0(s143:empty)
+        order.1 ->
+          s144:case s145:compare(s146:x, s147:0)
+            order.0 -> s148:truth.0(s149:empty)
+            order.1 ->
+              s150:case s151:compare(s152:y, s153:0)
+                order.0 -> s154:truth.0(s155:empty)
+                order.1 -> s156:pell.2(s157:empty)
+                order.2 -> s158:truth.0(s159:empty)
+            order.2 -> s160:truth.0(s161:empty)
+        order.2 -> s162:truth.0(s163:empty)
+    order.2 ->
+      s164:case s165:compare(s166:mode, s167:1)
+        order.0 ->
+          s168:case s169:compare(s170:mode, s171:0)
+            order.0 -> s172:truth.0(s173:empty)
+            order.1 ->
+              s174:case s175:compare(s176:odd, s177:0)
+                order.0 ->
+                  s178:pair(
+                    s179:x,
+                    s180:y,
+                    s181:(s182:(s183:mul(s184:p, s185:p) + s186:mul(s187:p, s188:p)) + s189:1),
+                    s190:(s191:mul(s192:p, s193:q) + s194:mul(s195:p, s196:q)),
+                    s197:mode)
+                order.1 -> s198:pair(s199:x, s200:y, s201:p, s202:q, s203:mode)
+                order.2 ->
+                  s204:pair(
+                    s205:x,
+                    s206:y,
+                    s207:(s208:(s209:mul(s210:p, s211:p) + s212:mul(s213:p, s214:p)) + s215:1),
+                    s216:(s217:mul(s218:p, s219:q) + s220:mul(s221:p, s222:q)),
+                    s223:mode)
+            order.2 -> s224:truth.0(s225:empty)
+        order.1 ->
+          s226:case s227:compare(s228:odd, s229:1)
+            order.0 -> s230:truth.0(s231:empty)
+            order.1 -> s232:pair(s233:x, s234:y, s235:p, s236:q, s237:mode)
+            order.2 -> s238:truth.0(s239:empty)
+        order.2 ->
+          s240:case s241:compare(s242:mode, s243:0)
+            order.0 -> s244:truth.0(s245:empty)
+            order.1 ->
+              s246:case s247:compare(s248:odd, s249:0)
+                order.0 ->
+                  s250:pair(
+                    s251:x,
+                    s252:y,
+                    s253:(s254:(s255:mul(s256:p, s257:p) + s258:mul(s259:p, s260:p)) + s261:1),
+                    s262:(s263:mul(s264:p, s265:q) + s266:mul(s267:p, s268:q)),
+                    s269:mode)
+                order.1 -> s270:pair(s271:x, s272:y, s273:p, s274:q, s275:mode)
+                order.2 ->
+                  s276:pair(
+                    s277:x,
+                    s278:y,
+                    s279:(s280:(s281:mul(s282:p, s283:p) + s284:mul(s285:p, s286:p)) + s287:1),
+                    s288:(s289:mul(s290:p, s291:q) + s292:mul(s293:p, s294:q)),
+                    s295:mode)
+            order.2 -> s296:truth.0(s297:empty)
+
+loop(d, a0, per, n, i, mp, dp, ap, p2, p1, q2, q1, odd, mode, x, y) =
+  let s0 = s1:(s2:per)[s3:i]
+  s4:case s5:compare(s6:eqtag(s7:compare(s8:length(s9:s0), s10:3)), s11:1)
+    order.0 -> s12:truth.0(s13:empty)
+    order.1 ->
+      let s14 = s15:(s16:s0)[s17:0]
+      let s18 = s19:(s20:s0)[s21:1]
+      let s22 = s23:(s24:s0)[s25:2]
+      s26:case s27:compare(s28:isnat(s29:s14), s30:1)
+        order.0 -> s31:truth.0(s32:empty)
+        order.1 ->
+          s33:case s34:compare(s35:isnat(s36:s18), s37:1)
+            order.0 -> s38:truth.0(s39:empty)
+            order.1 ->
+              s40:case s41:compare(s42:isnat(s43:s22), s44:1)
+                order.0 -> s45:truth.0(s46:empty)
+                order.1 ->
+                  s47:case s48:compare(s49:s14, s50:a0)
+                    order.0 ->
+                      s51:case s52:compare(s53:s18, s54:0)
+                        order.0 -> s55:truth.0(s56:empty)
+                        order.1 -> s57:truth.0(s58:empty)
+                        order.2 ->
+                          s59:case s60:compare(s61:s22, s62:0)
+                            order.0 -> s63:truth.0(s64:empty)
+                            order.1 -> s65:truth.0(s66:empty)
+                            order.2 ->
+                              s67:case s68:compare(s69:(s70:s14 + s71:mp), s72:mul(s73:ap, s74:dp))
+                                order.0 -> s75:truth.0(s76:empty)
+                                order.1 ->
+                                  s77:case s78:compare(s79:d, s80:(s81:mul(s82:s14, s83:s14) + s84:mul(s85:dp, s86:s18)))
+                                    order.0 -> s87:truth.0(s88:empty)
+                                    order.1 ->
+                                      s89:case s90:compare(s91:mul(s92:s22, s93:s18), s94:(s95:a0 + s96:s14))
+                                        order.0 ->
+                                          s97:case s98:compare(s99:(s100:a0 + s101:s14), s102:mul(s103:(s104:s22 + s105:1), s106:s18))
+                                            order.0 ->
+                                              let s107 =
+                                                s108:(s109:mul(s110:ap, s111:p1) + s112:p2)
+                                              let s113 =
+                                                s114:(s115:mul(s116:ap, s117:q1) + s118:q2)
+                                              let s119 = s120:(s121:1 - s122:odd)
+                                              s123:case s124:compare(s125:(s126:i + s127:1), s128:n)
+                                                order.0 ->
+                                                  s129:case s130:compare(s131:s18, s132:1)
+                                                    order.0 -> s133:truth.0(s134:empty)
+                                                    order.1 -> s135:truth.0(s136:empty)
+                                                    order.2 ->
+                                                      s137:loop(
+                                                        s138:d,
+                                                        s139:a0,
+                                                        s140:per,
+                                                        s141:n,
+                                                        s142:(s143:i + s144:1),
+                                                        s145:s14,
+                                                        s146:s18,
+                                                        s147:s22,
+                                                        s148:p1,
+                                                        s149:s107,
+                                                        s150:q1,
+                                                        s151:s113,
+                                                        s152:s119,
+                                                        s153:mode,
+                                                        s154:x,
+                                                        s155:y)
+                                                order.1 ->
+                                                  s156:case s157:compare(s158:s14, s159:a0)
+                                                    order.0 -> s160:truth.0(s161:empty)
+                                                    order.1 ->
+                                                      s162:case s163:compare(s164:s18, s165:1)
+                                                        order.0 -> s166:truth.0(s167:empty)
+                                                        order.1 ->
+                                                          s168:case s169:compare(s170:s22, s171:(s172:a0 + s173:a0))
+                                                            order.0 -> s174:truth.0(s175:empty)
+                                                            order.1 ->
+                                                              s176:finish(
+                                                                s177:x,
+                                                                s178:y,
+                                                                s179:s107,
+                                                                s180:s113,
+                                                                s181:s119,
+                                                                s182:mode)
+                                                            order.2 -> s183:truth.0(s184:empty)
+                                                        order.2 -> s185:truth.0(s186:empty)
+                                                    order.2 -> s187:truth.0(s188:empty)
+                                                order.2 ->
+                                                  s189:case s190:compare(s191:s18, s192:1)
+                                                    order.0 -> s193:truth.0(s194:empty)
+                                                    order.1 -> s195:truth.0(s196:empty)
+                                                    order.2 ->
+                                                      s197:loop(
+                                                        s198:d,
+                                                        s199:a0,
+                                                        s200:per,
+                                                        s201:n,
+                                                        s202:(s203:i + s204:1),
+                                                        s205:s14,
+                                                        s206:s18,
+                                                        s207:s22,
+                                                        s208:p1,
+                                                        s209:s107,
+                                                        s210:q1,
+                                                        s211:s113,
+                                                        s212:s119,
+                                                        s213:mode,
+                                                        s214:x,
+                                                        s215:y)
+                                            order.1 -> s216:truth.0(s217:empty)
+                                            order.2 -> s218:truth.0(s219:empty)
+                                        order.1 ->
+                                          s220:case s221:compare(s222:(s223:a0 + s224:s14), s225:mul(s226:(s227:s22 + s228:1), s229:s18))
+                                            order.0 ->
+                                              let s230 =
+                                                s231:(s232:mul(s233:ap, s234:p1) + s235:p2)
+                                              let s236 =
+                                                s237:(s238:mul(s239:ap, s240:q1) + s241:q2)
+                                              let s242 = s243:(s244:1 - s245:odd)
+                                              s246:case s247:compare(s248:(s249:i + s250:1), s251:n)
+                                                order.0 ->
+                                                  s252:case s253:compare(s254:s18, s255:1)
+                                                    order.0 -> s256:truth.0(s257:empty)
+                                                    order.1 -> s258:truth.0(s259:empty)
+                                                    order.2 ->
+                                                      s260:loop(
+                                                        s261:d,
+                                                        s262:a0,
+                                                        s263:per,
+                                                        s264:n,
+                                                        s265:(s266:i + s267:1),
+                                                        s268:s14,
+                                                        s269:s18,
+                                                        s270:s22,
+                                                        s271:p1,
+                                                        s272:s230,
+                                                        s273:q1,
+                                                        s274:s236,
+                                                        s275:s242,
+                                                        s276:mode,
+                                                        s277:x,
+                                                        s278:y)
+                                                order.1 ->
+                                                  s279:case s280:compare(s281:s14, s282:a0)
+                                                    order.0 -> s283:truth.0(s284:empty)
+                                                    order.1 ->
+                                                      s285:case s286:compare(s287:s18, s288:1)
+                                                        order.0 -> s289:truth.0(s290:empty)
+                                                        order.1 ->
+                                                          s291:case s292:compare(s293:s22, s294:(s295:a0 + s296:a0))
+                                                            order.0 -> s297:truth.0(s298:empty)
+                                                            order.1 ->
+                                                              s299:finish(
+                                                                s300:x,
+                                                                s301:y,
+                                                                s302:s230,
+                                                                s303:s236,
+                                                                s304:s242,
+                                                                s305:mode)
+                                                            order.2 -> s306:truth.0(s307:empty)
+                                                        order.2 -> s308:truth.0(s309:empty)
+                                                    order.2 -> s310:truth.0(s311:empty)
+                                                order.2 ->
+                                                  s312:case s313:compare(s314:s18, s315:1)
+                                                    order.0 -> s316:truth.0(s317:empty)
+                                                    order.1 -> s318:truth.0(s319:empty)
+                                                    order.2 ->
+                                                      s320:loop(
+                                                        s321:d,
+                                                        s322:a0,
+                                                        s323:per,
+                                                        s324:n,
+                                                        s325:(s326:i + s327:1),
+                                                        s328:s14,
+                                                        s329:s18,
+                                                        s330:s22,
+                                                        s331:p1,
+                                                        s332:s230,
+                                                        s333:q1,
+                                                        s334:s236,
+                                                        s335:s242,
+                                                        s336:mode,
+                                                        s337:x,
+                                                        s338:y)
+                                            order.1 -> s339:truth.0(s340:empty)
+                                            order.2 -> s341:truth.0(s342:empty)
+                                        order.2 -> s343:truth.0(s344:empty)
+                                    order.2 -> s345:truth.0(s346:empty)
+                                order.2 -> s347:truth.0(s348:empty)
+                    order.1 ->
+                      s349:case s350:compare(s351:s18, s352:0)
+                        order.0 -> s353:truth.0(s354:empty)
+                        order.1 -> s355:truth.0(s356:empty)
+                        order.2 ->
+                          s357:case s358:compare(s359:s22, s360:0)
+                            order.0 -> s361:truth.0(s362:empty)
+                            order.1 -> s363:truth.0(s364:empty)
+                            order.2 ->
+                              s365:case s366:compare(s367:(s368:s14 + s369:mp), s370:mul(s371:ap, s372:dp))
+                                order.0 -> s373:truth.0(s374:empty)
+                                order.1 ->
+                                  s375:case s376:compare(s377:d, s378:(s379:mul(s380:s14, s381:s14) + s382:mul(s383:dp, s384:s18)))
+                                    order.0 -> s385:truth.0(s386:empty)
+                                    order.1 ->
+                                      s387:case s388:compare(s389:mul(s390:s22, s391:s18), s392:(s393:a0 + s394:s14))
+                                        order.0 ->
+                                          s395:case s396:compare(s397:(s398:a0 + s399:s14), s400:mul(s401:(s402:s22 + s403:1), s404:s18))
+                                            order.0 ->
+                                              let s405 =
+                                                s406:(s407:mul(s408:ap, s409:p1) + s410:p2)
+                                              let s411 =
+                                                s412:(s413:mul(s414:ap, s415:q1) + s416:q2)
+                                              let s417 = s418:(s419:1 - s420:odd)
+                                              s421:case s422:compare(s423:(s424:i + s425:1), s426:n)
+                                                order.0 ->
+                                                  s427:case s428:compare(s429:s18, s430:1)
+                                                    order.0 -> s431:truth.0(s432:empty)
+                                                    order.1 -> s433:truth.0(s434:empty)
+                                                    order.2 ->
+                                                      s435:loop(
+                                                        s436:d,
+                                                        s437:a0,
+                                                        s438:per,
+                                                        s439:n,
+                                                        s440:(s441:i + s442:1),
+                                                        s443:s14,
+                                                        s444:s18,
+                                                        s445:s22,
+                                                        s446:p1,
+                                                        s447:s405,
+                                                        s448:q1,
+                                                        s449:s411,
+                                                        s450:s417,
+                                                        s451:mode,
+                                                        s452:x,
+                                                        s453:y)
+                                                order.1 ->
+                                                  s454:case s455:compare(s456:s14, s457:a0)
+                                                    order.0 -> s458:truth.0(s459:empty)
+                                                    order.1 ->
+                                                      s460:case s461:compare(s462:s18, s463:1)
+                                                        order.0 -> s464:truth.0(s465:empty)
+                                                        order.1 ->
+                                                          s466:case s467:compare(s468:s22, s469:(s470:a0 + s471:a0))
+                                                            order.0 -> s472:truth.0(s473:empty)
+                                                            order.1 ->
+                                                              s474:finish(
+                                                                s475:x,
+                                                                s476:y,
+                                                                s477:s405,
+                                                                s478:s411,
+                                                                s479:s417,
+                                                                s480:mode)
+                                                            order.2 -> s481:truth.0(s482:empty)
+                                                        order.2 -> s483:truth.0(s484:empty)
+                                                    order.2 -> s485:truth.0(s486:empty)
+                                                order.2 ->
+                                                  s487:case s488:compare(s489:s18, s490:1)
+                                                    order.0 -> s491:truth.0(s492:empty)
+                                                    order.1 -> s493:truth.0(s494:empty)
+                                                    order.2 ->
+                                                      s495:loop(
+                                                        s496:d,
+                                                        s497:a0,
+                                                        s498:per,
+                                                        s499:n,
+                                                        s500:(s501:i + s502:1),
+                                                        s503:s14,
+                                                        s504:s18,
+                                                        s505:s22,
+                                                        s506:p1,
+                                                        s507:s405,
+                                                        s508:q1,
+                                                        s509:s411,
+                                                        s510:s417,
+                                                        s511:mode,
+                                                        s512:x,
+                                                        s513:y)
+                                            order.1 -> s514:truth.0(s515:empty)
+                                            order.2 -> s516:truth.0(s517:empty)
+                                        order.1 ->
+                                          s518:case s519:compare(s520:(s521:a0 + s522:s14), s523:mul(s524:(s525:s22 + s526:1), s527:s18))
+                                            order.0 ->
+                                              let s528 =
+                                                s529:(s530:mul(s531:ap, s532:p1) + s533:p2)
+                                              let s534 =
+                                                s535:(s536:mul(s537:ap, s538:q1) + s539:q2)
+                                              let s540 = s541:(s542:1 - s543:odd)
+                                              s544:case s545:compare(s546:(s547:i + s548:1), s549:n)
+                                                order.0 ->
+                                                  s550:case s551:compare(s552:s18, s553:1)
+                                                    order.0 -> s554:truth.0(s555:empty)
+                                                    order.1 -> s556:truth.0(s557:empty)
+                                                    order.2 ->
+                                                      s558:loop(
+                                                        s559:d,
+                                                        s560:a0,
+                                                        s561:per,
+                                                        s562:n,
+                                                        s563:(s564:i + s565:1),
+                                                        s566:s14,
+                                                        s567:s18,
+                                                        s568:s22,
+                                                        s569:p1,
+                                                        s570:s528,
+                                                        s571:q1,
+                                                        s572:s534,
+                                                        s573:s540,
+                                                        s574:mode,
+                                                        s575:x,
+                                                        s576:y)
+                                                order.1 ->
+                                                  s577:case s578:compare(s579:s14, s580:a0)
+                                                    order.0 -> s581:truth.0(s582:empty)
+                                                    order.1 ->
+                                                      s583:case s584:compare(s585:s18, s586:1)
+                                                        order.0 -> s587:truth.0(s588:empty)
+                                                        order.1 ->
+                                                          s589:case s590:compare(s591:s22, s592:(s593:a0 + s594:a0))
+                                                            order.0 -> s595:truth.0(s596:empty)
+                                                            order.1 ->
+                                                              s597:finish(
+                                                                s598:x,
+                                                                s599:y,
+                                                                s600:s528,
+                                                                s601:s534,
+                                                                s602:s540,
+                                                                s603:mode)
+                                                            order.2 -> s604:truth.0(s605:empty)
+                                                        order.2 -> s606:truth.0(s607:empty)
+                                                    order.2 -> s608:truth.0(s609:empty)
+                                                order.2 ->
+                                                  s610:case s611:compare(s612:s18, s613:1)
+                                                    order.0 -> s614:truth.0(s615:empty)
+                                                    order.1 -> s616:truth.0(s617:empty)
+                                                    order.2 ->
+                                                      s618:loop(
+                                                        s619:d,
+                                                        s620:a0,
+                                                        s621:per,
+                                                        s622:n,
+                                                        s623:(s624:i + s625:1),
+                                                        s626:s14,
+                                                        s627:s18,
+                                                        s628:s22,
+                                                        s629:p1,
+                                                        s630:s528,
+                                                        s631:q1,
+                                                        s632:s534,
+                                                        s633:s540,
+                                                        s634:mode,
+                                                        s635:x,
+                                                        s636:y)
+                                            order.1 -> s637:truth.0(s638:empty)
+                                            order.2 -> s639:truth.0(s640:empty)
+                                        order.2 -> s641:truth.0(s642:empty)
+                                    order.2 -> s643:truth.0(s644:empty)
+                                order.2 -> s645:truth.0(s646:empty)
+                    order.2 -> s647:truth.0(s648:empty)
+                order.2 -> s649:truth.0(s650:empty)
+            order.2 -> s651:truth.0(s652:empty)
+        order.2 -> s653:truth.0(s654:empty)
+    order.2 -> s655:truth.0(s656:empty)
+
+main(arg) =
+  s0:case s1:compare(s2:eqtag(s3:compare(s4:length(s5:arg), s6:6)), s7:1)
+    order.0 -> s8:truth.0(s9:empty)
+    order.1 ->
+      let s10 = s11:(s12:arg)[s13:0]
+      let s14 = s15:(s16:arg)[s17:1]
+      let s18 = s19:(s20:arg)[s21:2]
+      let s22 = s23:(s24:arg)[s25:3]
+      let s26 = s27:(s28:arg)[s29:4]
+      let s30 = s31:(s32:arg)[s33:5]
+      s34:case s35:compare(s36:isnat(s37:s10), s38:1)
+        order.0 -> s39:truth.0(s40:empty)
+        order.1 ->
+          s41:case s42:compare(s43:isnat(s44:s14), s45:1)
+            order.0 -> s46:truth.0(s47:empty)
+            order.1 ->
+              s48:case s49:compare(s50:isnat(s51:s18), s52:1)
+                order.0 -> s53:truth.0(s54:empty)
+                order.1 ->
+                  s55:case s56:compare(s57:isnat(s58:s22), s59:1)
+                    order.0 -> s60:truth.0(s61:empty)
+                    order.1 ->
+                      s62:case s63:compare(s64:isnat(s65:s26), s66:1)
+                        order.0 -> s67:truth.0(s68:empty)
+                        order.1 ->
+                          s69:case s70:compare(s71:s22, s72:2)
+                            order.0 ->
+                              s73:case s74:compare(s75:s26, s76:0)
+                                order.0 -> s77:truth.0(s78:empty)
+                                order.1 -> s79:truth.0(s80:empty)
+                                order.2 ->
+                                  s81:case s82:compare(s83:mul(s84:s26, s85:s26), s86:s10)
+                                    order.0 ->
+                                      s87:case s88:compare(s89:s10, s90:mul(s91:(s92:s26 + s93:1), s94:(s95:s26 + s96:1)))
+                                        order.0 ->
+                                          let s97 = s98:length(s99:s30)
+                                          s100:case s101:compare(s102:isnat(s103:s97), s104:1)
+                                            order.0 -> s105:truth.0(s106:empty)
+                                            order.1 ->
+                                              s107:case s108:compare(s109:s97, s110:0)
+                                                order.0 -> s111:truth.0(s112:empty)
+                                                order.1 -> s113:truth.0(s114:empty)
+                                                order.2 ->
+                                                  s115:loop(
+                                                    s116:s10,
+                                                    s117:s26,
+                                                    s118:s30,
+                                                    s119:s97,
+                                                    s120:0,
+                                                    s121:0,
+                                                    s122:1,
+                                                    s123:s26,
+                                                    s124:0,
+                                                    s125:1,
+                                                    s126:1,
+                                                    s127:0,
+                                                    s128:0,
+                                                    s129:s22,
+                                                    s130:s14,
+                                                    s131:s18)
+                                            order.2 -> s132:truth.0(s133:empty)
+                                        order.1 -> s134:truth.0(s135:empty)
+                                        order.2 -> s136:truth.0(s137:empty)
+                                    order.1 -> s138:truth.0(s139:empty)
+                                    order.2 -> s140:truth.0(s141:empty)
+                            order.1 ->
+                              s142:case s143:compare(s144:s26, s145:0)
+                                order.0 -> s146:truth.0(s147:empty)
+                                order.1 -> s148:truth.0(s149:empty)
+                                order.2 ->
+                                  s150:case s151:compare(s152:mul(s153:s26, s154:s26), s155:s10)
+                                    order.0 ->
+                                      s156:case s157:compare(s158:s10, s159:mul(s160:(s161:s26 + s162:1), s163:(s164:s26 + s165:1)))
+                                        order.0 ->
+                                          let s166 = s167:length(s168:s30)
+                                          s169:case s170:compare(s171:isnat(s172:s166), s173:1)
+                                            order.0 -> s174:truth.0(s175:empty)
+                                            order.1 ->
+                                              s176:case s177:compare(s178:s166, s179:0)
+                                                order.0 -> s180:truth.0(s181:empty)
+                                                order.1 -> s182:truth.0(s183:empty)
+                                                order.2 ->
+                                                  s184:loop(
+                                                    s185:s10,
+                                                    s186:s26,
+                                                    s187:s30,
+                                                    s188:s166,
+                                                    s189:0,
+                                                    s190:0,
+                                                    s191:1,
+                                                    s192:s26,
+                                                    s193:0,
+                                                    s194:1,
+                                                    s195:1,
+                                                    s196:0,
+                                                    s197:0,
+                                                    s198:s22,
+                                                    s199:s14,
+                                                    s200:s18)
+                                            order.2 -> s201:truth.0(s202:empty)
+                                        order.1 -> s203:truth.0(s204:empty)
+                                        order.2 -> s205:truth.0(s206:empty)
+                                    order.1 -> s207:truth.0(s208:empty)
+                                    order.2 -> s209:truth.0(s210:empty)
+                            order.2 -> s211:truth.0(s212:empty)
+                        order.2 -> s213:truth.0(s214:empty)
+                    order.2 -> s215:truth.0(s216:empty)
+                order.2 -> s217:truth.0(s218:empty)
+            order.2 -> s219:truth.0(s220:empty)
+        order.2 -> s221:truth.0(s222:empty)
+    order.2 -> s223:truth.0(s224:empty)
+
+rules orderNat(x)
+orderNat(order.1) = s0:1
+orderNat(order.2) = s1:1
+orderNat(x) = s2:0
+
+rules eqtag(x)
+eqtag(order.1) = s0:1
+eqtag(x) = s1:0
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+five = 5
+six = 6
+empty = <>

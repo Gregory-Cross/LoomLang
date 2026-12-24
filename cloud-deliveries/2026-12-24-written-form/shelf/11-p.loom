@@ -1,0 +1,575 @@
+choice planar 3
+entry check
+builtin empty none
+
+branchLoop(B, O, n, bn, i) =
+  case compare(i, bn)
+    order.0 ->
+      let s004 = B[i]
+      case lt(s004, n)
+        truth.0 -> truth.0
+        truth.1 ->
+          let s013 = O[s004]
+          case eq(s013[0], 1)
+            truth.0 -> truth.0
+            truth.1 ->
+              case eq(s013[1], i)
+                truth.0 -> truth.0
+                truth.1 -> branchLoop(B, O, n, bn, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+check(input) =
+  case eq(length(input), 4)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s006 = input[0]
+      let s010 = input[1]
+      let s014 = input[2]
+      let s018 = input[3]
+      let s022 = length(s010)
+      case natok(s006)
+        truth.0 -> truth.0
+        truth.1 ->
+          case natok(s022)
+            truth.0 -> truth.0
+            truth.1 ->
+              case le(s014, 2)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case edgesValid(s010, s006, s022, 0)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case eq(s014, 0)
+                        truth.0 -> nonplan(s010, s006, s022, s018, s014)
+                        truth.1 -> plan(s010, s006, s022, s018)
+
+countE(A, G, m, rt, i, c) =
+  case compare(i, m)
+    order.0 ->
+      countE(A, G, m, rt, i + 1, (case eq(A[G[i][0]][0], rt); truth.0 -> c; truth.1 -> c + 1))
+    order.1 -> c
+    order.2 -> truth.0
+
+countF(A, H, D, nh, rt, i, c) =
+  case compare(i, nh)
+    order.0 ->
+      countF(
+        A,
+        H,
+        D,
+        nh,
+        rt,
+        i + 1,
+        case eq(A[D[H[i][0]][0]][0], rt)
+          truth.0 -> c
+          truth.1 -> c + 1)
+    order.1 -> c
+    order.2 -> truth.0
+
+countV(A, n, rt, i, c) =
+  case compare(i, n)
+    order.0 -> countV(A, n, rt, i + 1, (case eq(A[i][0], rt); truth.0 -> c; truth.1 -> c + 1))
+    order.1 -> c
+    order.2 -> truth.0
+
+dartMeta(D, R, H, d, u, t) =
+  let s000 = D[d]
+  case eq(length(s000), 5)
+    truth.0 -> truth.0
+    truth.1 ->
+      case eq(s000[0], u)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(s000[4], t)
+            truth.0 -> truth.0
+            truth.1 ->
+              let s024 = s000[1]
+              let s028 = s000[2]
+              let s032 = s000[3]
+              let s036 = R[u]
+              case lt(s024, length(s036))
+                truth.0 -> truth.0
+                truth.1 ->
+                  case eq(s036[s024], d)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case lt(s028, length(H))
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          let s059 = H[s028]
+                          case lt(s032, length(s059))
+                            truth.0 -> truth.0
+                            truth.1 ->
+                              case eq(s059[s032], d)
+                                truth.0 -> truth.0
+                                truth.1 -> truth.1
+
+edgeDarts(G, A, D, R, H, m, i) =
+  case compare(i, m)
+    order.0 ->
+      let s004 = G[i]
+      let s008 = s004[0]
+      let s012 = s004[1]
+      let s016 = i + i
+      case eq(A[s008][0], A[s012][0])
+        truth.0 -> truth.0
+        truth.1 ->
+          case dartMeta(D, R, H, s016, s008, s016 + 1)
+            truth.0 -> truth.0
+            truth.1 ->
+              case dartMeta(D, R, H, s016 + 1, s012, s016)
+                truth.0 -> truth.0
+                truth.1 -> edgeDarts(G, A, D, R, H, m, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+edgeValid(e, n) =
+  case eq(length(e), 2)
+    truth.0 -> truth.0
+    truth.1 ->
+      case lt(e[0], n)
+        truth.0 -> truth.0
+        truth.1 ->
+          case lt(e[1], n)
+            truth.0 -> truth.0
+            truth.1 -> truth.1
+
+edgesValid(G, n, m, i) =
+  case compare(i, m)
+    order.0 ->
+      case edgeValid(G[i], n)
+        truth.0 -> truth.0
+        truth.1 -> edgesValid(G, n, m, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+eq(a, b) =
+  case compare(a, b)
+    order.0 -> truth.0
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+euler(A, G, H, D, n, m, nh, i) =
+  case compare(i, n)
+    order.0 ->
+      case (case eq(A[i][0], i); truth.0 -> truth.1; truth.1 -> eulerRoot(A, G, H, D, n, m, nh, i))
+        truth.0 -> truth.0
+        truth.1 -> euler(A, G, H, D, n, m, nh, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+eulerRoot(A, G, H, D, n, m, nh, rt) =
+  let s000 = countV(A, n, rt, 0, 0)
+  let s007 = countE(A, G, m, rt, 0, 0)
+  let s015 = countF(A, H, D, nh, rt, 0, 0)
+  case eq(s007, 0)
+    truth.0 -> eq(s000 + s015, s007 + 2)
+    truth.1 ->
+      case eq(s000, 1)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(s015, 0)
+            truth.0 -> truth.0
+            truth.1 -> truth.1
+
+faceNext(R, D, d) =
+  let s000 = D[d][4]
+  let s006 = D[s000]
+  let s010 = R[s006[0]]
+  s010[nextIndex(s006[1], length(s010))]
+
+facePositions(H, R, D, nd, h, i, len) =
+  case compare(i, len)
+    order.0 ->
+      let s004 = H[i]
+      case lt(s004, nd)
+        truth.0 -> truth.0
+        truth.1 ->
+          let s013 = D[s004]
+          case eq(s013[2], h)
+            truth.0 -> truth.0
+            truth.1 ->
+              case eq(s013[3], i)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case eq(faceNext(R, D, s004), H[nextIndex(i, len)])
+                    truth.0 -> truth.0
+                    truth.1 -> facePositions(H, R, D, nd, h, i + 1, len)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+faces(H, R, D, nd, nh, h) =
+  case compare(h, nh)
+    order.0 ->
+      let s004 = H[h]
+      let s008 = length(s004)
+      case lt(0, s008)
+        truth.0 -> truth.0
+        truth.1 ->
+          case facePositions(s004, R, D, nd, h, 0, s008)
+            truth.0 -> truth.0
+            truth.1 -> faces(H, R, D, nd, nh, h + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+forestLink(A, G, m, u) =
+  let s000 = A[u]
+  let s004 = s000[0]
+  let s008 = s000[1]
+  let s012 = s000[2]
+  case eq(s008, 0)
+    truth.0 ->
+      case lt(s012, m)
+        truth.0 -> truth.0
+        truth.1 ->
+          let s025 = G[s012]
+          case eq(s025[0], u)
+            truth.0 ->
+              case eq(s025[1], u)
+                truth.0 -> truth.0
+                truth.1 -> parent(A, u, s004, s008, s025[0])
+            truth.1 -> parent(A, u, s004, s008, s025[1])
+    truth.1 ->
+      case eq(s004, u)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(s012, m)
+            truth.0 -> truth.0
+            truth.1 -> truth.1
+
+forestLinks(A, G, n, m, i) =
+  case compare(i, n)
+    order.0 ->
+      case forestLink(A, G, m, i)
+        truth.0 -> truth.0
+        truth.1 -> forestLinks(A, G, n, m, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+forestRow(r, n, m) =
+  case eq(length(r), 3)
+    truth.0 -> truth.0
+    truth.1 ->
+      case lt(r[0], n)
+        truth.0 -> truth.0
+        truth.1 ->
+          case lt(r[1], n)
+            truth.0 -> truth.0
+            truth.1 ->
+              case le(r[2], m)
+                truth.0 -> truth.0
+                truth.1 -> truth.1
+
+forestRows(A, n, m, i) =
+  case compare(i, n)
+    order.0 ->
+      case forestRow(A[i], n, m)
+        truth.0 -> truth.0
+        truth.1 -> forestRows(A, n, m, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+incident(e, u, w) =
+  case eq(e[0], u)
+    truth.0 ->
+      case eq(e[1], u)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(e[0], w)
+            truth.0 -> truth.0
+            truth.1 -> truth.1
+    truth.1 -> eq(e[1], w)
+
+le(a, b) =
+  case compare(a, b)
+    order.0 -> truth.1
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+lt(a, b) =
+  case compare(a, b)
+    order.0 -> truth.1
+    order.1 -> truth.0
+    order.2 -> truth.0
+
+natok(a) = le(0, a)
+
+nextIndex(i, n) =
+  case eq(i + 1, n)
+    truth.0 -> i + 1
+    truth.1 -> 0
+
+nonplan(G, n, m, c, mode) =
+  case eq(length(c), 3)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s006 = c[0]
+      let s010 = c[1]
+      let s014 = c[2]
+      let s018 =
+        case eq(mode, 1)
+          truth.0 -> pairs33
+          truth.1 -> pairs5
+      let s025 =
+        case eq(mode, 1)
+          truth.0 -> 6
+          truth.1 -> 5
+      let s032 = length(s018)
+      case eq(length(s006), s025)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(length(s010), s032)
+            truth.0 -> truth.0
+            truth.1 ->
+              case eq(length(s014), n)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case ownerRows(s014, n, s032, 0)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case branchLoop(s006, s014, n, s025, 0)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case paths(G, n, m, s014, s006, s010, s018, s032, 0)
+                            truth.0 -> truth.0
+                            truth.1 ->
+                              case ownerInverses(s014, s006, s010, n, s025, s032, 0)
+                                truth.0 -> truth.0
+                                truth.1 ->
+                                  case eq(mode, 1)
+                                    truth.0 -> planar.2(empty)
+                                    truth.1 -> planar.1(empty)
+
+ownerInverse(O, B, P, bn, pn, u) =
+  let s000 = O[u]
+  let s004 = s000[0]
+  let s008 = s000[1]
+  case eq(s004, 0)
+    truth.0 ->
+      case eq(s004, 1)
+        truth.0 ->
+          let s020 = s004 - 2
+          case lt(s020, pn)
+            truth.0 -> truth.0
+            truth.1 ->
+              let s029 = P[s020][0]
+              case lt(0, s008)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case lt(s008 + 1, length(s029))
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case eq(s029[s008], u)
+                        truth.0 -> truth.0
+                        truth.1 -> truth.1
+        truth.1 ->
+          case lt(s008, bn)
+            truth.0 -> truth.0
+            truth.1 ->
+              case eq(B[s008], u)
+                truth.0 -> truth.0
+                truth.1 -> truth.1
+    truth.1 -> eq(s008, 0)
+
+ownerInverses(O, B, P, n, bn, pn, i) =
+  case compare(i, n)
+    order.0 ->
+      case ownerInverse(O, B, P, bn, pn, i)
+        truth.0 -> truth.0
+        truth.1 -> ownerInverses(O, B, P, n, bn, pn, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+ownerRow(r, n, p) =
+  case eq(length(r), 2)
+    truth.0 -> truth.0
+    truth.1 ->
+      case le(r[0], p + 1)
+        truth.0 -> truth.0
+        truth.1 ->
+          case lt(r[1], n + 1)
+            truth.0 -> truth.0
+            truth.1 -> truth.1
+
+ownerRows(O, n, p, i) =
+  case compare(i, n)
+    order.0 ->
+      case ownerRow(O[i], n, p)
+        truth.0 -> truth.0
+        truth.1 -> ownerRows(O, n, p, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+parent(A, u, r, dep, w) =
+  case (case eq(u, w); truth.0 -> truth.1; truth.1 -> truth.0)
+    truth.0 -> truth.0
+    truth.1 ->
+      case eq(A[w][0], r)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(A[w][1] + 1, dep)
+            truth.0 -> truth.0
+            truth.1 -> truth.1
+
+pathCheck(G, n, m, O, B, pair, P, p) =
+  case eq(length(P), 2)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s006 = P[0]
+      let s010 = P[1]
+      let s014 = length(s010)
+      let s017 = length(s006)
+      case lt(0, s014)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(s017, s014 + 1)
+            truth.0 -> truth.0
+            truth.1 ->
+              case le(s017, n)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case eq(s006[0], B[pair[0]])
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case eq(s006[s014], B[pair[1]])
+                        truth.0 -> truth.0
+                        truth.1 -> pathSteps(G, n, m, O, s006, s010, p, s014, 0)
+
+pathSteps(G, n, m, O, V, E, p, len, i) =
+  case compare(i, len)
+    order.0 ->
+      let s004 = V[i]
+      let s008 = V[i + 1]
+      let s014 = E[i]
+      case lt(s004, n)
+        truth.0 -> truth.0
+        truth.1 ->
+          case lt(s008, n)
+            truth.0 -> truth.0
+            truth.1 ->
+              case lt(s014, m)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case (case eq(s004, s008); truth.0 -> truth.1; truth.1 -> truth.0)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case incident(G[s014], s004, s008)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case (case eq(i, 0); truth.0 -> (let s054 = O[s004]; case eq(s054[0], p + 2); truth.0 -> truth.0; truth.1 -> (case eq(s054[1], i); truth.0 -> truth.0; truth.1 -> truth.1)); truth.1 -> truth.1)
+                            truth.0 -> truth.0
+                            truth.1 -> pathSteps(G, n, m, O, V, E, p, len, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+paths(G, n, m, O, B, P, pairs, pn, i) =
+  case compare(i, pn)
+    order.0 ->
+      case pathCheck(G, n, m, O, B, pairs[i], P[i], i)
+        truth.0 -> truth.0
+        truth.1 -> paths(G, n, m, O, B, P, pairs, pn, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+plan(G, n, m, c) =
+  case eq(length(c), 4)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s006 = c[0]
+      let s010 = c[1]
+      let s014 = c[2]
+      let s018 = c[3]
+      let s022 = m + m
+      let s026 = length(s014)
+      case eq(length(s006), n)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(length(s010), s022)
+            truth.0 -> truth.0
+            truth.1 ->
+              case eq(length(s018), n)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case natok(s026)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case le(s026, s022)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case forestRows(s018, n, m, 0)
+                            truth.0 -> truth.0
+                            truth.1 ->
+                              case forestLinks(s018, G, n, m, 0)
+                                truth.0 -> truth.0
+                                truth.1 ->
+                                  case edgeDarts(G, s018, s010, s006, s014, m, 0)
+                                    truth.0 -> truth.0
+                                    truth.1 ->
+                                      case rotations(s006, s010, s022, n, 0)
+                                        truth.0 -> truth.0
+                                        truth.1 ->
+                                          case faces(s014, s006, s010, s022, s026, 0)
+                                            truth.0 -> truth.0
+                                            truth.1 ->
+                                              case euler(s018, G, s014, s010, n, m, s026, 0)
+                                                truth.0 -> truth.0
+                                                truth.1 -> planar.0(empty)
+
+rotationPositions(R, D, nd, u, i, len) =
+  case compare(i, len)
+    order.0 ->
+      let s004 = R[i]
+      case lt(s004, nd)
+        truth.0 -> truth.0
+        truth.1 ->
+          let s013 = D[s004]
+          case eq(s013[0], u)
+            truth.0 -> truth.0
+            truth.1 ->
+              case eq(s013[1], i)
+                truth.0 -> truth.0
+                truth.1 -> rotationPositions(R, D, nd, u, i + 1, len)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+rotations(R, D, nd, n, u) =
+  case compare(u, n)
+    order.0 ->
+      let s004 = R[u]
+      let s008 = length(s004)
+      case natok(s008)
+        truth.0 -> truth.0
+        truth.1 ->
+          case rotationPositions(s004, D, nd, u, 0, s008)
+            truth.0 -> truth.0
+            truth.1 -> rotations(R, D, nd, n, u + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+five = 5
+six = 6
+empty = <>
+none = option.0
+false = truth.0
+true = truth.1
+v00013 = <zero, one>
+v00014 = <zero, two>
+v00015 = <zero, three>
+v00016 = <zero, four>
+v00017 = <one, two>
+v00018 = <one, three>
+v00019 = <one, four>
+v00020 = <two, three>
+v00021 = <two, four>
+v00022 = <three, four>
+pairs5 = <v00013, v00014, v00015, v00016, v00017, v00018, v00019, v00020, v00021, v00022>
+v00024 = <zero, five>
+v00025 = <one, five>
+v00026 = <two, five>
+pairs33 = <v00015, v00016, v00024, v00018, v00019, v00025, v00020, v00021, v00026>

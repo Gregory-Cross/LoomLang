@@ -1,0 +1,479 @@
+choice code 4
+entry check
+builtin empty none
+
+eq(a, b) =
+  case compare(a, b)
+    order.0 -> truth.0
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+le(a, b) =
+  case compare(a, b)
+    order.0 -> truth.1
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+lt(a, b) =
+  case compare(a, b)
+    order.0 -> truth.1
+    order.1 -> truth.0
+    order.2 -> truth.0
+
+'xor'(a, b) =
+  case eq(a, b)
+    truth.0 -> 1
+    truth.1 -> 0
+
+bridge(a) = a
+
+vecScan(X, n, i) =
+  case compare(i, n)
+    order.0 ->
+      case le(X[i], 1)
+        truth.0 -> truth.0
+        truth.1 -> vecScan(X, n, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+vec(X, n) =
+  case eq(length(X), n)
+    truth.0 -> truth.0
+    truth.1 -> vecScan(X, n, 0)
+
+matrixScan(G, m, n, i) =
+  case compare(i, m)
+    order.0 ->
+      case vec(G[i], n)
+        truth.0 -> truth.0
+        truth.1 -> matrixScan(G, m, n, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+matrix(G, m, n) =
+  case eq(length(G), m)
+    truth.0 -> truth.0
+    truth.1 -> matrixScan(G, m, n, 0)
+
+weight(X, n, i, w) =
+  case compare(i, n)
+    order.0 -> weight(X, n, i + 1, w + X[i])
+    order.1 -> w
+    order.2 -> truth.0
+
+zeroRows(G, n, m, i) =
+  case compare(i, m)
+    order.0 ->
+      case eq(weight(G[i], n, 0, 0), 0)
+        truth.0 -> truth.0
+        truth.1 -> zeroRows(G, n, m, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+colParity(G, coef, m, i, j, p) =
+  case compare(j, m)
+    order.0 ->
+      colParity(
+        G,
+        coef,
+        m,
+        i,
+        j + 1,
+        case eq(coef[j], 1)
+          truth.0 -> p
+          truth.1 -> 'xor'(p, G[j][i]))
+    order.1 -> p
+    order.2 -> truth.0
+
+wordScan(G, coef, word, m, n, i, w) =
+  case compare(i, n)
+    order.0 ->
+      let s4 = word[i]
+      case eq(s4, colParity(G, coef, m, i, 0, 0))
+        truth.0 -> truth.0
+        truth.1 -> wordScan(G, coef, word, m, n, i + 1, w + s4)
+    order.1 -> w
+    order.2 -> truth.0
+
+wordProof(G, m, n, witness) =
+  case eq(length(witness), 2)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s6 = witness[0]
+      let s10 = witness[1]
+      case vec(s6, m)
+        truth.0 -> truth.0
+        truth.1 ->
+          case vec(s10, n)
+            truth.0 -> truth.0
+            truth.1 -> wordScan(G, s6, s10, m, n, 0, 0)
+
+pow2(m, i, p) =
+  case compare(i, m)
+    order.0 -> pow2(m, i + 1, p + p)
+    order.1 -> p
+    order.2 -> truth.0
+
+plainWord(X, Y, Z, n, i, w) =
+  case compare(i, n)
+    order.0 ->
+      let s4 = Z[i]
+      case eq(s4, 'xor'(X[i], Y[i]))
+        truth.0 -> truth.0
+        truth.1 -> plainWord(X, Y, Z, n, i + 1, w + s4)
+    order.1 -> w
+    order.2 -> truth.0
+
+plainPair(X, Y, Z, n, d) =
+  case eq(length(Z), n)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s6 = plainWord(X, Y, Z, n, 0, 0)
+      case le(0, s6)
+        truth.0 -> truth.0
+        truth.1 ->
+          case (case eq(s6, 0); truth.0 -> le(d, s6); truth.1 -> truth.1)
+            truth.0 -> truth.0
+            truth.1 -> truth.1
+
+pairLoop(W, Y, p, k1, n, d, k) =
+  case compare(k, k1)
+    order.0 ->
+      case plainPair(W[k], Y, W[p + k], n, d)
+        truth.0 -> truth.0
+        truth.1 -> pairLoop(W, Y, p, k1, n, d, k + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+blocks(W, G, n, m, d, j, p) =
+  case compare(j, m)
+    order.0 ->
+      case pairLoop(W, G[j], p, p, n, d, 0)
+        truth.0 -> truth.0
+        truth.1 -> blocks(W, G, n, m, d, j + 1, p + p)
+    order.1 -> eq(p, length(W))
+    order.2 -> truth.0
+
+plain(G, n, m, d, W) =
+  let s0 = pow2(m, 0, 1)
+  case eq(length(W), s0)
+    truth.0 -> truth.0
+    truth.1 ->
+      case vec(W[0], n)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(weight(W[0], n, 0, 0), 0)
+            truth.0 -> truth.0
+            truth.1 ->
+              case blocks(W, G, n, m, d, 0, 1)
+                truth.0 -> truth.0
+                truth.1 -> code.0(empty)
+
+dot(X, Y, n, i, p) =
+  case compare(i, n)
+    order.0 ->
+      dot(
+        X,
+        Y,
+        n,
+        i + 1,
+        case eq(X[i], 1)
+          truth.0 -> p
+          truth.1 ->
+            case eq(Y[i], 1)
+              truth.0 -> p
+              truth.1 -> 1 - p)
+    order.1 -> p
+    order.2 -> truth.0
+
+orthRow(X, H, n, r, j) =
+  case compare(j, r)
+    order.0 ->
+      case eq(dot(X, H[j], n, 0, 0), 0)
+        truth.0 -> truth.0
+        truth.1 -> orthRow(X, H, n, r, j + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+orth(G, H, n, m, r, i) =
+  case compare(i, m)
+    order.0 ->
+      case orthRow(G[i], H, n, r, 0)
+        truth.0 -> truth.0
+        truth.1 -> orth(G, H, n, m, r, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+residue(X, n, q, i, p) =
+  case compare(i, n)
+    order.0 ->
+      let s4 = p + X[i]
+      residue(X, n, q, i + 1, (case eq(s4, q); truth.0 -> s4; truth.1 -> 0))
+    order.1 -> p
+    order.2 -> truth.0
+
+resRows(G, n, m, q, i) =
+  case compare(i, m)
+    order.0 ->
+      case eq(residue(G[i], n, q, 0, 0), 0)
+        truth.0 -> truth.0
+        truth.1 -> resRows(G, n, m, q, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+divisible(G, n, m, q) =
+  case eq(q, 1)
+    truth.0 ->
+      case resRows(G, n, m, q, 0)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(q, 4)
+            truth.0 -> truth.1
+            truth.1 -> orth(G, G, n, m, m, 0)
+    truth.1 -> truth.1
+
+subsetLoop(I, n, l, i, prev) =
+  case compare(i, l)
+    order.0 ->
+      let s4 = I[i]
+      case lt(s4, n)
+        truth.0 -> truth.0
+        truth.1 ->
+          case (case eq(i, 0); truth.0 -> lt(prev, s4); truth.1 -> truth.1)
+            truth.0 -> truth.0
+            truth.1 -> subsetLoop(I, n, l, i + 1, s4)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+subset(I, n, t) =
+  let s0 = length(I)
+  case le(s0, t)
+    truth.0 -> truth.0
+    truth.1 -> subsetLoop(I, n, s0, 0, 0)
+
+sequence(I, l, base, i) =
+  case compare(i, l)
+    order.0 ->
+      case eq(I[i], base + i)
+        truth.0 -> truth.0
+        truth.1 -> sequence(I, l, base, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+pivot(P, n, l, i) =
+  case eq(i, 0)
+    truth.0 ->
+      let s4 = i - 1
+      case lt(P[s4], (n - l) + s4)
+        truth.0 -> pivot(P, n, l, s4)
+        truth.1 -> s4
+    truth.1 -> l
+
+sameSuccessor(P, I, l, p, base, i) =
+  case compare(i, l)
+    order.0 ->
+      case (case lt(i, p); truth.0 -> eq(I[i], base + (i - p)); truth.1 -> eq(I[i], P[i]))
+        truth.0 -> truth.0
+        truth.1 -> sameSuccessor(P, I, l, p, base, i + 1)
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+successor(P, I, n, t) =
+  let s0 = length(P)
+  let s3 = pivot(P, n, s0, s0)
+  case eq(s3, s0)
+    truth.0 ->
+      case eq(length(I), s0)
+        truth.0 -> truth.0
+        truth.1 -> sameSuccessor(P, I, s0, s3, P[s3] + 1, 0)
+    truth.1 ->
+      case lt(s0, t)
+        truth.0 -> truth.0
+        truth.1 ->
+          case eq(length(I), s0 + 1)
+            truth.0 -> truth.0
+            truth.1 -> sequence(I, s0 + 1, 0, 0)
+
+subsetParity(X, I, l, i, p) =
+  case compare(i, l)
+    order.0 -> subsetParity(X, I, l, i + 1, 'xor'(p, X[I[i]]))
+    order.1 -> p
+    order.2 -> truth.0
+
+syndrome(H, r, I, l, j, a) =
+  case compare(j, r)
+    order.0 -> syndrome(H, r, I, l, j + 1, a + a + subsetParity(H[j], I, l, 0, 0))
+    order.1 -> a
+    order.2 -> truth.0
+
+setScan(S, sorted, H, r, n, t, s, i, P) =
+  case compare(i, s)
+    order.0 ->
+      let s4 = S[i]
+      case eq(length(s4), 3)
+        truth.0 -> truth.0
+        truth.1 ->
+          let s14 = s4[0]
+          let s18 = s4[1]
+          let s22 = s4[2]
+          case subset(s14, n, t)
+            truth.0 -> truth.0
+            truth.1 ->
+              case le(0, s18)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case lt(s22, s)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case eq(sorted[s22], i)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case eq(syndrome(H, r, s14, length(s14), 0, 0), s18)
+                            truth.0 -> truth.0
+                            truth.1 ->
+                              case (case eq(i, 0); truth.0 -> successor(P, s14, n, t); truth.1 -> eq(length(s14), 0))
+                                truth.0 -> truth.0
+                                truth.1 -> setScan(S, sorted, H, r, n, t, s, i + 1, s14)
+    order.1 ->
+      case eq(length(P), t)
+        truth.0 -> truth.0
+        truth.1 -> sequence(P, t, n - t, 0)
+    order.2 -> truth.0
+
+sortScan(S, sorted, s, i, prev) =
+  case compare(i, s)
+    order.0 ->
+      let s4 = sorted[i]
+      case lt(s4, s)
+        truth.0 -> truth.0
+        truth.1 ->
+          let s13 = S[s4]
+          case eq(s13[2], i)
+            truth.0 -> truth.0
+            truth.1 ->
+              case (case eq(i, 0); truth.0 -> lt(prev, s13[1]); truth.1 -> truth.1)
+                truth.0 -> truth.0
+                truth.1 -> sortScan(S, sorted, s, i + 1, s13[1])
+    order.1 -> truth.1
+    order.2 -> truth.0
+
+strong(G, n, m, d, ev) =
+  case eq(length(ev), 5)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s6 = ev[0]
+      let s10 = ev[1]
+      let s14 = ev[2]
+      let s18 = ev[3]
+      let s22 = ev[4]
+      let s26 = length(s6)
+      let s29 = length(s18)
+      case (case eq(s10, 1); truth.0 -> (case eq(s10, 2); truth.0 -> eq(s10, 4); truth.1 -> truth.1); truth.1 -> truth.1)
+        truth.0 -> truth.0
+        truth.1 ->
+          case le(s14, n)
+            truth.0 -> truth.0
+            truth.1 ->
+              case eq(s14 + s14 + s10, d)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case le(0, s26)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case lt(0, s29)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case eq(length(s22), s29)
+                            truth.0 -> truth.0
+                            truth.1 ->
+                              case matrix(s6, s26, n)
+                                truth.0 -> truth.0
+                                truth.1 ->
+                                  case orth(G, s6, n, m, s26, 0)
+                                    truth.0 -> truth.0
+                                    truth.1 ->
+                                      case divisible(G, n, m, s10)
+                                        truth.0 -> truth.0
+                                        truth.1 ->
+                                          case setScan(s18, s22, s6, s26, n, s14, s29, 0, empty)
+                                            truth.0 -> truth.0
+                                            truth.1 ->
+                                              case sortScan(s18, s22, s29, 0, 0)
+                                                truth.0 -> truth.0
+                                                truth.1 -> code.2(empty)
+
+check(input) =
+  case eq(length(input), 6)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s6 = input[0]
+      let s10 = input[1]
+      let s14 = input[2]
+      let s18 = input[3]
+      let s22 = input[4]
+      let s26 = input[5]
+      let s30 = length(s10)
+      case le(0, s6)
+        truth.0 -> truth.0
+        truth.1 ->
+          case le(0, s30)
+            truth.0 -> truth.0
+            truth.1 ->
+              case le(0, s14)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case le(s18, 3)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case matrix(s10, s30, s6)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case eq(s18, 3)
+                            truth.0 ->
+                              case lt(0, s14)
+                                truth.0 -> truth.0
+                                truth.1 ->
+                                  let s68 = wordProof(s10, s30, s6, s22)
+                                  case lt(0, s68)
+                                    truth.0 -> truth.0
+                                    truth.1 ->
+                                      case eq(s18, 1)
+                                        truth.0 ->
+                                          case eq(s68, s14)
+                                            truth.0 -> truth.0
+                                            truth.1 ->
+                                              case eq(s18, 0)
+                                                truth.0 -> strong(s10, s6, s30, s14, s26)
+                                                truth.1 -> plain(s10, s6, s30, s14, s26)
+                                        truth.1 ->
+                                          case eq(length(s26), 0)
+                                            truth.0 -> truth.0
+                                            truth.1 ->
+                                              case lt(s68, s14)
+                                                truth.0 -> truth.0
+                                                truth.1 -> code.1(empty)
+                            truth.1 ->
+                              case eq(s14, 0)
+                                truth.0 -> truth.0
+                                truth.1 ->
+                                  case eq(length(s22), 0)
+                                    truth.0 -> truth.0
+                                    truth.1 ->
+                                      case eq(length(s26), 0)
+                                        truth.0 -> truth.0
+                                        truth.1 ->
+                                          case zeroRows(s10, s6, s30, 0)
+                                            truth.0 -> truth.0
+                                            truth.1 -> code.3(empty)
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+five = 5
+six = 6
+empty = <>
+none = option.0
+true = truth.1
+false = truth.0

@@ -1,0 +1,288 @@
+choice pcert 2
+choice claim 3
+choice prime 1
+choice composite 1
+choice unknown 1
+entry check
+builtin empty none
+
+addmod(a, b, n) =
+  let s0 = a + b
+  case compare(s0, n)
+    order.0 -> s0
+    order.1 -> 0
+    order.2 -> s0 - n
+
+mulstep(x, y, p) =
+  let s0 = p + p
+  case (case compare(s0, y); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+    truth.0 ->
+      let s12 = mulstep(x + x, y, s0)
+      let s19 = s12[0]
+      case (case compare(s19, p); order.0 -> truth.1; order.1 -> truth.0; order.2 -> truth.0)
+        truth.0 -> <s19 - p, s12[1] + x>
+        truth.1 -> s12
+    truth.1 -> <y - p, x>
+
+mul(a, b) =
+  case (case compare(a, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+    truth.0 ->
+      case (case compare(b, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+        truth.0 ->
+          case (case compare(a, 1); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+            truth.0 ->
+              case (case compare(b, 1); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+                truth.0 ->
+                  case compare(a, b)
+                    order.0 -> mulstep(b, a, 1)[1]
+                    order.1 -> mulstep(a, b, 1)[1]
+                    order.2 -> mulstep(a, b, 1)[1]
+                truth.1 -> a
+            truth.1 -> b
+        truth.1 -> 0
+    truth.1 -> 0
+
+mmstep(x, y, p, n) =
+  let s0 = p + p
+  case (case compare(s0, y); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+    truth.0 ->
+      let s12 = mmstep(addmod(x, x, n), y, s0, n)
+      let s21 = s12[0]
+      case (case compare(s21, p); order.0 -> truth.1; order.1 -> truth.0; order.2 -> truth.0)
+        truth.0 -> <s21 - p, addmod(s12[1], x, n)>
+        truth.1 -> s12
+    truth.1 -> <y - p, x>
+
+mmul(a, b, n) =
+  case (case compare(a, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+    truth.0 ->
+      case (case compare(b, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+        truth.0 ->
+          case (case compare(a, 1); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+            truth.0 ->
+              case (case compare(b, 1); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+                truth.0 ->
+                  case compare(a, b)
+                    order.0 -> mmstep(b, a, 1, n)[1]
+                    order.1 -> mmstep(a, b, 1, n)[1]
+                    order.2 -> mmstep(a, b, 1, n)[1]
+                truth.1 -> a
+            truth.1 -> b
+        truth.1 -> 0
+    truth.1 -> 0
+
+powstep(g, e, p, n) =
+  let s0 = p + p
+  case (case compare(s0, e); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+    truth.0 ->
+      let s12 = powstep(mmul(g, g, n), e, s0, n)
+      let s21 = s12[0]
+      case (case compare(s21, p); order.0 -> truth.1; order.1 -> truth.0; order.2 -> truth.0)
+        truth.0 -> <s21 - p, mmul(s12[1], g, n)>
+        truth.1 -> s12
+    truth.1 -> <e - p, g>
+
+pow(g, e, n) =
+  case (case compare(e, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+    truth.0 ->
+      case (case compare(e, 1); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+        truth.0 ->
+          case (case compare(e, 2); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+            truth.0 -> powstep(g, e, 1, n)[1]
+            truth.1 -> mmul(g, g, n)
+        truth.1 -> g
+    truth.1 -> 1
+
+prod(lim, acc, q, k) =
+  case (case compare(k, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+    truth.0 ->
+      let s8 = mul(acc, q)
+      case (case compare(s8, lim); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+        truth.0 -> prod(lim, s8, q, k - 1)
+        truth.1 -> 0
+    truth.1 -> acc
+
+rows(n, lim, g, fs, i, prev, acc, len) =
+  case compare(i, len)
+    order.0 ->
+      let s4 = fs[i]
+      case (case compare(length(s4), 4); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+        truth.0 -> truth.0
+        truth.1 ->
+          let s18 = s4[0]
+          let s22 = s4[1]
+          let s26 = s4[2]
+          let s30 = s4[3]
+          case (case compare(s18, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+            truth.0 -> truth.0
+            truth.1 ->
+              case (case compare(s22, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case (case compare(s26, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      case (case compare(s18, prev); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case (case compare(s18, n); order.0 -> truth.1; order.1 -> truth.0; order.2 -> truth.0)
+                            truth.0 -> truth.0
+                            truth.1 ->
+                              case (case compare(s22, 0); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                                truth.0 -> truth.0
+                                truth.1 ->
+                                  case (case compare(s22, lim); order.0 -> truth.1; order.1 -> truth.1; order.2 -> truth.0)
+                                    truth.0 -> truth.0
+                                    truth.1 ->
+                                      case (case compare(s26, 0); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                                        truth.0 -> truth.0
+                                        truth.1 ->
+                                          case (case compare(s26, lim); order.0 -> truth.1; order.1 -> truth.1; order.2 -> truth.0)
+                                            truth.0 -> truth.0
+                                            truth.1 ->
+                                              case (case compare(mul(s18, s26), lim); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+                                                truth.0 -> truth.0
+                                                truth.1 ->
+                                                  case prime(s18, s30)
+                                                    truth.0 -> truth.0
+                                                    truth.1 ->
+                                                      case (case compare(pow(g, s26, n), 1); order.0 -> truth.1; order.1 -> truth.0; order.2 -> truth.1)
+                                                        truth.0 -> truth.0
+                                                        truth.1 ->
+                                                          let s143 = prod(lim, acc, s18, s22)
+                                                          case (case compare(s143, 0); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                                                            truth.0 -> truth.0
+                                                            truth.1 ->
+                                                              rows(
+                                                                n,
+                                                                lim,
+                                                                g,
+                                                                fs,
+                                                                i + 1,
+                                                                s18,
+                                                                s143,
+                                                                len)
+    order.1 ->
+      case compare(acc, lim)
+        order.0 -> truth.0
+        order.1 -> truth.1
+        order.2 -> truth.0
+    order.2 -> truth.0
+
+prime(n, cert) =
+  case (case compare(n, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+    truth.0 -> truth.0
+    truth.1 ->
+      case (case compare(n, 1); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+        truth.0 -> truth.0
+        truth.1 ->
+          case cert
+            pcert.0(v) ->
+              case (case compare(n, 2); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case compare(length(v), 0)
+                    order.0 -> truth.0
+                    order.1 -> truth.1
+                    order.2 -> truth.0
+            pcert.1(v2) ->
+              case (case compare(n, 2); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case (case compare(length(v2), 2); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      let s56 = v2[0]
+                      let s60 = v2[1]
+                      case (case compare(s56, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case (case compare(s56, 1); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                            truth.0 -> truth.0
+                            truth.1 ->
+                              case (case compare(s56, n); order.0 -> truth.1; order.1 -> truth.0; order.2 -> truth.0)
+                                truth.0 -> truth.0
+                                truth.1 ->
+                                  let s91 = length(s60)
+                                  case (case compare(s91, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+                                    truth.0 -> truth.0
+                                    truth.1 ->
+                                      case (case compare(s91, 0); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                                        truth.0 -> truth.0
+                                        truth.1 ->
+                                          let s112 = n - 1
+                                          case rows(n, s112, s56, s60, 0, 1, 1, s91)
+                                            truth.0 -> truth.0
+                                            truth.1 ->
+                                              case compare(pow(s56, s112, n), 1)
+                                                order.0 -> truth.0
+                                                order.1 -> truth.1
+                                                order.2 -> truth.0
+
+check(input) =
+  case (case compare(length(input), 2); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+    truth.0 -> truth.0
+    truth.1 ->
+      let s10 = input[0]
+      let s14 = input[1]
+      case (case compare(s10, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+        truth.0 -> truth.0
+        truth.1 ->
+          case s14
+            claim.0(v) ->
+              case prime(s10, v)
+                truth.0 -> truth.0
+                truth.1 -> prime.0
+            claim.1(v2) ->
+              case (case compare(s10, 1); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                truth.0 -> truth.0
+                truth.1 ->
+                  case (case compare(length(v2), 2); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+                    truth.0 -> truth.0
+                    truth.1 ->
+                      let s54 = v2[0]
+                      let s58 = v2[1]
+                      case (case compare(s54, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+                        truth.0 -> truth.0
+                        truth.1 ->
+                          case (case compare(s58, 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.1)
+                            truth.0 -> truth.0
+                            truth.1 ->
+                              case (case compare(s54, 1); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                                truth.0 -> truth.0
+                                truth.1 ->
+                                  case (case compare(s58, 1); order.0 -> truth.0; order.1 -> truth.0; order.2 -> truth.1)
+                                    truth.0 -> truth.0
+                                    truth.1 ->
+                                      case (case compare(s54, s10); order.0 -> truth.1; order.1 -> truth.0; order.2 -> truth.0)
+                                        truth.0 -> truth.0
+                                        truth.1 ->
+                                          case (case compare(s58, s10); order.0 -> truth.1; order.1 -> truth.0; order.2 -> truth.0)
+                                            truth.0 -> truth.0
+                                            truth.1 ->
+                                              case (case compare(mul(s54, s58), s10); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+                                                truth.0 -> truth.0
+                                                truth.1 -> composite.0
+            claim.2(v3) ->
+              case (case compare(length(v3), 0); order.0 -> truth.0; order.1 -> truth.1; order.2 -> truth.0)
+                truth.0 -> truth.0
+                truth.1 -> unknown.0
+
+power_demo(input) =
+  let s0 = input[0]
+  let s4 = input[1]
+  let s8 = input[2]
+  pow(s0, s4, s8)
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+empty = <>
+true = truth.1
+false = truth.0
+none = option.0
+prime = prime.0
+composite = composite.0
+unknown = unknown.0

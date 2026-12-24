@@ -1,0 +1,833 @@
+choice zrow 2
+choice claim 3
+choice answer 3
+
+size(a) =
+  s0:case s1:a
+    zrow.0(v) -> s2:v
+    zrow.1(v2) -> s3:(s4:v2 + s5:1)
+
+mixed(x, y) =
+  s0:case s1:compare(s2:x, s3:y)
+    order.0 -> s4:zrow.1(s5:(s6:y - s7:x))
+    order.1 -> s8:zrow.1(s9:(s10:y - s11:x))
+    order.2 -> s12:zrow.0(s13:(s14:(s15:x - s16:y) - s17:1))
+
+add(a, b) =
+  s0:case s1:a
+    zrow.0(v) ->
+      s2:case s3:b
+        zrow.0(v3) -> s4:zrow.0(s5:(s6:v + s7:v3))
+        zrow.1(v4) -> s8:mixed(s9:v, s10:v4)
+    zrow.1(v2) ->
+      s11:case s12:b
+        zrow.0(v5) -> s13:mixed(s14:v5, s15:v2)
+        zrow.1(v6) -> s16:zrow.1(s17:(s18:(s19:v2 + s20:v6) + s21:1))
+
+cmp(a, b) =
+  s0:case s1:a
+    zrow.0(v) ->
+      s2:case s3:b
+        zrow.0(v3) -> s4:compare(s5:v, s6:v3)
+        zrow.1 -> s7:order.2(s8:empty)
+    zrow.1(v2) ->
+      s9:case s10:b
+        zrow.0 -> s11:order.0(s12:empty)
+        zrow.1(v4) -> s13:compare(s14:v4, s15:v2)
+
+ladder(n, step, w) =
+  s0:case s1:compare(s2:step, s3:n)
+    order.0 ->
+      let s4 = s5:ladder(s6:n, s7:(s8:step + s9:step), s10:(s11:w + s12:w))
+      let s13 = s14:(s15:s4)[s16:1]
+      s17:case s18:compare(s19:step, s20:s13)
+        order.0 -> s21:<s22:(s23:(s24:s4)[s25:0] + s26:w), s27:(s28:s13 - s29:step)>
+        order.1 -> s30:<s31:(s32:(s33:s4)[s34:0] + s35:w), s36:(s37:s13 - s38:step)>
+        order.2 -> s39:s4
+    order.1 ->
+      let s40 = s41:ladder(s42:n, s43:(s44:step + s45:step), s46:(s47:w + s48:w))
+      let s49 = s50:(s51:s40)[s52:1]
+      s53:case s54:compare(s55:step, s56:s49)
+        order.0 -> s57:<s58:(s59:(s60:s40)[s61:0] + s62:w), s63:(s64:s49 - s65:step)>
+        order.1 -> s66:<s67:(s68:(s69:s40)[s70:0] + s71:w), s72:(s73:s49 - s74:step)>
+        order.2 -> s75:s40
+    order.2 -> s76:<s77:0, s78:n>
+
+nmul(a, b) =
+  s0:case s1:compare(s2:a, s3:0)
+    order.0 ->
+      s4:case s5:compare(s6:b, s7:0)
+        order.0 -> s8:(s9:ladder(s10:b, s11:1, s12:a))[s13:0]
+        order.1 -> s14:0
+        order.2 -> s15:(s16:ladder(s17:b, s18:1, s19:a))[s20:0]
+    order.1 -> s21:0
+    order.2 ->
+      s22:case s23:compare(s24:b, s25:0)
+        order.0 -> s26:(s27:ladder(s28:b, s29:1, s30:a))[s31:0]
+        order.1 -> s32:0
+        order.2 -> s33:(s34:ladder(s35:b, s36:1, s37:a))[s38:0]
+
+mulmix(x, y) =
+  s0:case s1:compare(s2:x, s3:0)
+    order.0 -> s4:zrow.1(s5:(s6:nmul(s7:x, s8:(s9:y + s10:1)) - s11:1))
+    order.1 -> s12:zrow.0(s13:0)
+    order.2 -> s14:zrow.1(s15:(s16:nmul(s17:x, s18:(s19:y + s20:1)) - s21:1))
+
+mul(a, b) =
+  s0:case s1:a
+    zrow.0(v) ->
+      s2:case s3:b
+        zrow.0(v3) -> s4:zrow.0(s5:nmul(s6:v, s7:v3))
+        zrow.1(v4) -> s8:mulmix(s9:v, s10:v4)
+    zrow.1(v2) ->
+      s11:case s12:b
+        zrow.0(v5) -> s13:mulmix(s14:v5, s15:v2)
+        zrow.1(v6) -> s16:zrow.0(s17:nmul(s18:(s19:v2 + s20:1), s21:(s22:v6 + s23:1)))
+
+q_nat_eq(a, b) = s0:q_order_eq(s1:compare(s2:a, s3:b))
+
+q_isnat(a) = s0:q_nat_eq(s1:a, s2:a)
+
+q_rem(n, d) =
+  s0:case s1:compare(s2:d, s3:n)
+    order.0 ->
+      let s4 = s5:q_rem(s6:n, s7:(s8:d + s9:d))
+      s10:case s11:compare(s12:d, s13:s4)
+        order.0 -> s14:(s15:s4 - s16:d)
+        order.1 -> s17:(s18:s4 - s19:d)
+        order.2 -> s20:s4
+    order.1 ->
+      let s21 = s22:q_rem(s23:n, s24:(s25:d + s26:d))
+      s27:case s28:compare(s29:d, s30:s21)
+        order.0 -> s31:(s32:s21 - s33:d)
+        order.1 -> s34:(s35:s21 - s36:d)
+        order.2 -> s37:s21
+    order.2 -> s38:n
+
+main(x) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:x), s5:2), s6:1)
+    order.0 -> s7:0
+    order.1 ->
+      let s8 = s9:(s10:x)[s11:0]
+      s12:case s13:compare(s14:f_monic(s15:s8), s16:1)
+        order.0 -> s17:0
+        order.1 -> s18:f_claim(s19:s8, s20:(s21:x)[s22:1])
+        order.2 -> s23:0
+    order.2 -> s24:0
+
+f_valid(a) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:q_nat_eq(s10:length(s11:a), s12:2), s13:1)
+        order.0 -> s14:0
+        order.1 ->
+          s15:case s16:compare(s17:q_isint(s18:(s19:a)[s20:0]), s21:1)
+            order.0 -> s22:0
+            order.1 ->
+              s23:case s24:compare(s25:f_valid(s26:(s27:a)[s28:1]), s29:1)
+                order.0 -> s30:0
+                order.1 ->
+                  s31:case s32:compare(s33:q_nat_eq(s34:length(s35:(s36:a)[s37:1]), s38:0), s39:1)
+                    order.0 -> s40:1
+                    order.1 ->
+                      s41:case s42:compare(s43:f_bridge((s44:case s45:compare(s46:size(s47:(s48:a)[s49:0]), s50:0); order.0 -> s51:0; order.1 -> s52:1; order.2 -> s53:0)), s54:1)
+                        order.0 -> s55:1
+                        order.1 -> s56:0
+                        order.2 -> s57:1
+                    order.2 -> s58:1
+                order.2 -> s59:0
+            order.2 -> s60:0
+        order.2 -> s61:0
+    order.1 -> s62:1
+    order.2 ->
+      s63:case s64:compare(s65:q_nat_eq(s66:length(s67:a), s68:2), s69:1)
+        order.0 -> s70:0
+        order.1 ->
+          s71:case s72:compare(s73:q_isint(s74:(s75:a)[s76:0]), s77:1)
+            order.0 -> s78:0
+            order.1 ->
+              s79:case s80:compare(s81:f_valid(s82:(s83:a)[s84:1]), s85:1)
+                order.0 -> s86:0
+                order.1 ->
+                  s87:case s88:compare(s89:q_nat_eq(s90:length(s91:(s92:a)[s93:1]), s94:0), s95:1)
+                    order.0 -> s96:1
+                    order.1 ->
+                      s97:case s98:compare(s99:f_bridge((s100:case s101:compare(s102:size(s103:(s104:a)[s105:0]), s106:0); order.0 -> s107:0; order.1 -> s108:1; order.2 -> s109:0)), s110:1)
+                        order.0 -> s111:1
+                        order.1 -> s112:0
+                        order.2 -> s113:1
+                    order.2 -> s114:1
+                order.2 -> s115:0
+            order.2 -> s116:0
+        order.2 -> s117:0
+
+f_len(a) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 -> s7:(s8:1 + s9:f_len(s10:(s11:a)[s12:1]))
+    order.1 -> s13:0
+    order.2 -> s14:(s15:1 + s16:f_len(s17:(s18:a)[s19:1]))
+
+f_top(a) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:(s5:a)[s6:1]), s7:0), s8:1)
+    order.0 -> s9:f_top(s10:(s11:a)[s12:1])
+    order.1 -> s13:(s14:a)[s15:0]
+    order.2 -> s16:f_top(s17:(s18:a)[s19:1])
+
+f_monic(a) =
+  s0:case s1:compare(s2:f_valid(s3:a), s4:1)
+    order.0 -> s5:0
+    order.1 ->
+      s6:case s7:compare(s8:f_bridge((s9:case s10:compare(s11:q_nat_eq(s12:length(s13:a), s14:0), s15:1); order.0 -> s16:1; order.1 -> s17:0; order.2 -> s18:1)), s19:1)
+        order.0 -> s20:0
+        order.1 ->
+          s21:case s22:compare(s23:f_bridge((s24:case s25:compare(s26:q_nat_eq(s27:length(s28:(s29:a)[s30:1]), s31:0), s32:1); order.0 -> s33:1; order.1 -> s34:0; order.2 -> s35:1)), s36:1)
+            order.0 -> s37:0
+            order.1 -> s38:q_order_eq(s39:cmp(s40:f_top(s41:a), s42:zrow.0(s43:1)))
+            order.2 -> s44:0
+        order.2 -> s45:0
+    order.2 -> s46:0
+
+f_cons(a, b) =
+  s0:case s1:compare(s2:f_bridge((s3:case s4:compare(s5:q_nat_eq(s6:length(s7:b), s8:0), s9:1); order.0 -> s10:0; order.1 -> (s11:case s12:compare(s13:f_bridge((s14:case s15:compare(s16:size(s17:a), s18:0); order.0 -> s19:0; order.1 -> s20:1; order.2 -> s21:0)), s22:1); order.0 -> s23:0; order.1 -> s24:1; order.2 -> s25:0); order.2 -> s26:0)), s27:1)
+    order.0 -> s28:<s29:a, s30:b>
+    order.1 -> s31:empty
+    order.2 -> s32:<s33:a, s34:b>
+
+f_add(a, b) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:q_nat_eq(s10:length(s11:b), s12:0), s13:1)
+        order.0 ->
+          s14:f_cons(
+            s15:add(s16:(s17:a)[s18:0], s19:(s20:b)[s21:0]),
+            s22:f_add(s23:(s24:a)[s25:1], s26:(s27:b)[s28:1]))
+        order.1 -> s29:a
+        order.2 ->
+          s30:f_cons(
+            s31:add(s32:(s33:a)[s34:0], s35:(s36:b)[s37:0]),
+            s38:f_add(s39:(s40:a)[s41:1], s42:(s43:b)[s44:1]))
+    order.1 -> s45:b
+    order.2 ->
+      s46:case s47:compare(s48:q_nat_eq(s49:length(s50:b), s51:0), s52:1)
+        order.0 ->
+          s53:f_cons(
+            s54:add(s55:(s56:a)[s57:0], s58:(s59:b)[s60:0]),
+            s61:f_add(s62:(s63:a)[s64:1], s65:(s66:b)[s67:1]))
+        order.1 -> s68:a
+        order.2 ->
+          s69:f_cons(
+            s70:add(s71:(s72:a)[s73:0], s74:(s75:b)[s76:0]),
+            s77:f_add(s78:(s79:a)[s80:1], s81:(s82:b)[s83:1]))
+
+f_scale(a, b) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:f_bridge((s10:case s11:compare(s12:size(s13:b), s14:0); order.0 -> s15:0; order.1 -> s16:1; order.2 -> s17:0)), s18:1)
+        order.0 ->
+          s19:<s20:mul(s21:(s22:a)[s23:0], s24:b), s25:f_scale(s26:(s27:a)[s28:1], s29:b)>
+        order.1 -> s30:empty
+        order.2 ->
+          s31:<s32:mul(s33:(s34:a)[s35:0], s36:b), s37:f_scale(s38:(s39:a)[s40:1], s41:b)>
+    order.1 -> s42:empty
+    order.2 ->
+      s43:case s44:compare(s45:f_bridge((s46:case s47:compare(s48:size(s49:b), s50:0); order.0 -> s51:0; order.1 -> s52:1; order.2 -> s53:0)), s54:1)
+        order.0 ->
+          s55:<s56:mul(s57:(s58:a)[s59:0], s60:b), s61:f_scale(s62:(s63:a)[s64:1], s65:b)>
+        order.1 -> s66:empty
+        order.2 ->
+          s67:<s68:mul(s69:(s70:a)[s71:0], s72:b), s73:f_scale(s74:(s75:a)[s76:1], s77:b)>
+
+f_mul(a, b) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:q_nat_eq(s10:length(s11:b), s12:0), s13:1)
+        order.0 ->
+          s14:f_add(
+            s15:f_scale(s16:b, s17:(s18:a)[s19:0]),
+            s20:f_cons(s21:zrow.0(s22:0), s23:f_mul(s24:(s25:a)[s26:1], s27:b)))
+        order.1 -> s28:empty
+        order.2 ->
+          s29:f_add(
+            s30:f_scale(s31:b, s32:(s33:a)[s34:0]),
+            s35:f_cons(s36:zrow.0(s37:0), s38:f_mul(s39:(s40:a)[s41:1], s42:b)))
+    order.1 -> s43:empty
+    order.2 ->
+      s44:case s45:compare(s46:q_nat_eq(s47:length(s48:b), s49:0), s50:1)
+        order.0 ->
+          s51:f_add(
+            s52:f_scale(s53:b, s54:(s55:a)[s56:0]),
+            s57:f_cons(s58:zrow.0(s59:0), s60:f_mul(s61:(s62:a)[s63:1], s64:b)))
+        order.1 -> s65:empty
+        order.2 ->
+          s66:f_add(
+            s67:f_scale(s68:b, s69:(s70:a)[s71:0]),
+            s72:f_cons(s73:zrow.0(s74:0), s75:f_mul(s76:(s77:a)[s78:1], s79:b)))
+
+f_eq(a, b) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:q_nat_eq(s10:length(s11:b), s12:0), s13:1)
+        order.0 ->
+          s14:case s15:compare(s16:q_order_eq(s17:cmp(s18:(s19:a)[s20:0], s21:(s22:b)[s23:0])), s24:1)
+            order.0 -> s25:0
+            order.1 -> s26:f_eq(s27:(s28:a)[s29:1], s30:(s31:b)[s32:1])
+            order.2 -> s33:0
+        order.1 -> s34:0
+        order.2 ->
+          s35:case s36:compare(s37:q_order_eq(s38:cmp(s39:(s40:a)[s41:0], s42:(s43:b)[s44:0])), s45:1)
+            order.0 -> s46:0
+            order.1 -> s47:f_eq(s48:(s49:a)[s50:1], s51:(s52:b)[s53:1])
+            order.2 -> s54:0
+    order.1 -> s55:q_nat_eq(s56:length(s57:b), s58:0)
+    order.2 ->
+      s59:case s60:compare(s61:q_nat_eq(s62:length(s63:b), s64:0), s65:1)
+        order.0 ->
+          s66:case s67:compare(s68:q_order_eq(s69:cmp(s70:(s71:a)[s72:0], s73:(s74:b)[s75:0])), s76:1)
+            order.0 -> s77:0
+            order.1 -> s78:f_eq(s79:(s80:a)[s81:1], s82:(s83:b)[s84:1])
+            order.2 -> s85:0
+        order.1 -> s86:0
+        order.2 ->
+          s87:case s88:compare(s89:q_order_eq(s90:cmp(s91:(s92:a)[s93:0], s94:(s95:b)[s96:0])), s97:1)
+            order.0 -> s98:0
+            order.1 -> s99:f_eq(s100:(s101:a)[s102:1], s103:(s104:b)[s105:1])
+            order.2 -> s106:0
+
+f_shift(a) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:f_add(
+        s8:f_cons(s9:(s10:a)[s11:0], s12:empty),
+        s13:f_mul(
+          s14:<s15:zrow.0(s16:1), s17:<s18:zrow.0(s19:1), s20:empty>>,
+          s21:f_shift(s22:(s23:a)[s24:1])))
+    order.1 -> s25:empty
+    order.2 ->
+      s26:f_add(
+        s27:f_cons(s28:(s29:a)[s30:0], s31:empty),
+        s32:f_mul(
+          s33:<s34:zrow.0(s35:1), s36:<s37:zrow.0(s38:1), s39:empty>>,
+          s40:f_shift(s41:(s42:a)[s43:1])))
+
+f_prime(p) =
+  s0:case s1:compare(s2:f_bridge((s3:case s4:compare(s5:p, s6:2); order.0 -> s7:0; order.1 -> s8:1; order.2 -> s9:0)), s10:1)
+    order.0 ->
+      s11:case s12:compare(s13:f_bridge((s14:case s15:compare(s16:p, s17:3); order.0 -> s18:0; order.1 -> s19:1; order.2 -> s20:0)), s21:1)
+        order.0 ->
+          s22:case s23:compare(s24:f_bridge((s25:case s26:compare(s27:p, s28:5); order.0 -> s29:0; order.1 -> s30:1; order.2 -> s31:0)), s32:1)
+            order.0 ->
+              s33:case s34:compare(s35:f_bridge((s36:case s37:compare(s38:p, s39:(s40:3 + s41:4)); order.0 -> s42:0; order.1 -> s43:1; order.2 -> s44:0)), s45:1)
+                order.0 -> s46:0
+                order.1 -> s47:1
+                order.2 -> s48:0
+            order.1 -> s49:1
+            order.2 ->
+              s50:case s51:compare(s52:f_bridge((s53:case s54:compare(s55:p, s56:(s57:3 + s58:4)); order.0 -> s59:0; order.1 -> s60:1; order.2 -> s61:0)), s62:1)
+                order.0 -> s63:0
+                order.1 -> s64:1
+                order.2 -> s65:0
+        order.1 -> s66:1
+        order.2 ->
+          s67:case s68:compare(s69:f_bridge((s70:case s71:compare(s72:p, s73:5); order.0 -> s74:0; order.1 -> s75:1; order.2 -> s76:0)), s77:1)
+            order.0 ->
+              s78:case s79:compare(s80:f_bridge((s81:case s82:compare(s83:p, s84:(s85:3 + s86:4)); order.0 -> s87:0; order.1 -> s88:1; order.2 -> s89:0)), s90:1)
+                order.0 -> s91:0
+                order.1 -> s92:1
+                order.2 -> s93:0
+            order.1 -> s94:1
+            order.2 ->
+              s95:case s96:compare(s97:f_bridge((s98:case s99:compare(s100:p, s101:(s102:3 + s103:4)); order.0 -> s104:0; order.1 -> s105:1; order.2 -> s106:0)), s107:1)
+                order.0 -> s108:0
+                order.1 -> s109:1
+                order.2 -> s110:0
+    order.1 -> s111:1
+    order.2 ->
+      s112:case s113:compare(s114:f_bridge((s115:case s116:compare(s117:p, s118:3); order.0 -> s119:0; order.1 -> s120:1; order.2 -> s121:0)), s122:1)
+        order.0 ->
+          s123:case s124:compare(s125:f_bridge((s126:case s127:compare(s128:p, s129:5); order.0 -> s130:0; order.1 -> s131:1; order.2 -> s132:0)), s133:1)
+            order.0 ->
+              s134:case s135:compare(s136:f_bridge((s137:case s138:compare(s139:p, s140:(s141:3 + s142:4)); order.0 -> s143:0; order.1 -> s144:1; order.2 -> s145:0)), s146:1)
+                order.0 -> s147:0
+                order.1 -> s148:1
+                order.2 -> s149:0
+            order.1 -> s150:1
+            order.2 ->
+              s151:case s152:compare(s153:f_bridge((s154:case s155:compare(s156:p, s157:(s158:3 + s159:4)); order.0 -> s160:0; order.1 -> s161:1; order.2 -> s162:0)), s163:1)
+                order.0 -> s164:0
+                order.1 -> s165:1
+                order.2 -> s166:0
+        order.1 -> s167:1
+        order.2 ->
+          s168:case s169:compare(s170:f_bridge((s171:case s172:compare(s173:p, s174:5); order.0 -> s175:0; order.1 -> s176:1; order.2 -> s177:0)), s178:1)
+            order.0 ->
+              s179:case s180:compare(s181:f_bridge((s182:case s183:compare(s184:p, s185:(s186:3 + s187:4)); order.0 -> s188:0; order.1 -> s189:1; order.2 -> s190:0)), s191:1)
+                order.0 -> s192:0
+                order.1 -> s193:1
+                order.2 -> s194:0
+            order.1 -> s195:1
+            order.2 ->
+              s196:case s197:compare(s198:f_bridge((s199:case s200:compare(s201:p, s202:(s203:3 + s204:4)); order.0 -> s205:0; order.1 -> s206:1; order.2 -> s207:0)), s208:1)
+                order.0 -> s209:0
+                order.1 -> s210:1
+                order.2 -> s211:0
+
+f_remint(a, p) =
+  let s0 = s1:q_rem(s2:size(s3:a), s4:p)
+  s5:case s6:a
+    zrow.0 -> s7:s0
+    zrow.1 ->
+      s8:case s9:compare(s10:s0, s11:0)
+        order.0 -> s12:(s13:p - s14:s0)
+        order.1 -> s15:0
+        order.2 -> s16:(s17:p - s18:s0)
+
+f_eisenlower(a, p) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:(s5:a)[s6:1]), s7:0), s8:1)
+    order.0 ->
+      s9:case s10:compare(s11:f_bridge((s12:case s13:compare(s14:f_remint(s15:(s16:a)[s17:0], s18:p), s19:0); order.0 -> s20:0; order.1 -> s21:1; order.2 -> s22:0)), s23:1)
+        order.0 -> s24:0
+        order.1 -> s25:f_eisenlower(s26:(s27:a)[s28:1], s29:p)
+        order.2 -> s30:0
+    order.1 -> s31:1
+    order.2 ->
+      s32:case s33:compare(s34:f_bridge((s35:case s36:compare(s37:f_remint(s38:(s39:a)[s40:0], s41:p), s42:0); order.0 -> s43:0; order.1 -> s44:1; order.2 -> s45:0)), s46:1)
+        order.0 -> s47:0
+        order.1 -> s48:f_eisenlower(s49:(s50:a)[s51:1], s52:p)
+        order.2 -> s53:0
+
+f_eisen(f, p, s) =
+  s0:case s1:compare(s2:f_prime(s3:p), s4:1)
+    order.0 -> s5:0
+    order.1 ->
+      s6:case s7:compare(s8:f_bridge((s9:case s10:compare(s11:f_bridge((s12:case s13:compare(s14:s, s15:0); order.0 -> s16:0; order.1 -> s17:1; order.2 -> s18:0)), s19:1); order.0 -> (s20:case s21:compare(s22:f_bridge((s23:case s24:compare(s25:s, s26:1); order.0 -> s27:0; order.1 -> s28:1; order.2 -> s29:0)), s30:1); order.0 -> s31:0; order.1 -> s32:1; order.2 -> s33:0); order.1 -> s34:1; order.2 -> (s35:case s36:compare(s37:f_bridge((s38:case s39:compare(s40:s, s41:1); order.0 -> s42:0; order.1 -> s43:1; order.2 -> s44:0)), s45:1); order.0 -> s46:0; order.1 -> s47:1; order.2 -> s48:0))), s49:1)
+        order.0 -> s50:0
+        order.1 ->
+          let s51 =
+            s52:case s53:compare(s54:s, s55:0)
+              order.0 -> s56:f_shift(s57:f)
+              order.1 -> s58:f
+              order.2 -> s59:f_shift(s60:f)
+          s61:case s62:compare(s63:f_eisenlower(s64:s51, s65:p), s66:1)
+            order.0 -> s67:0
+            order.1 ->
+              s68:case s69:compare(s70:f_bridge((s71:case s72:compare(s73:f_bridge((s74:case s75:compare(s76:f_remint(s77:(s78:s51)[s79:0], s80:nmul(s81:p, s82:p)), s83:0); order.0 -> s84:0; order.1 -> s85:1; order.2 -> s86:0)), s87:1); order.0 -> s88:1; order.1 -> s89:0; order.2 -> s90:1)), s91:1)
+                order.0 -> s92:0
+                order.1 -> s93:1
+                order.2 -> s94:0
+            order.2 -> s95:0
+        order.2 -> s96:0
+    order.2 -> s97:0
+
+f_res(a, p) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 -> s7:<s8:f_remint(s9:(s10:a)[s11:0], s12:p), s13:f_res(s14:(s15:a)[s16:1], s17:p)>
+    order.1 -> s18:empty
+    order.2 ->
+      s19:<s20:f_remint(s21:(s22:a)[s23:0], s24:p), s25:f_res(s26:(s27:a)[s28:1], s29:p)>
+
+f_nlist_eq(a, b) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:q_nat_eq(s10:length(s11:b), s12:0), s13:1)
+        order.0 ->
+          s14:case s15:compare(s16:q_nat_eq(s17:(s18:a)[s19:0], s20:(s21:b)[s22:0]), s23:1)
+            order.0 -> s24:0
+            order.1 -> s25:f_nlist_eq(s26:(s27:a)[s28:1], s29:(s30:b)[s31:1])
+            order.2 -> s32:0
+        order.1 -> s33:0
+        order.2 ->
+          s34:case s35:compare(s36:q_nat_eq(s37:(s38:a)[s39:0], s40:(s41:b)[s42:0]), s43:1)
+            order.0 -> s44:0
+            order.1 -> s45:f_nlist_eq(s46:(s47:a)[s48:1], s49:(s50:b)[s51:1])
+            order.2 -> s52:0
+    order.1 -> s53:q_nat_eq(s54:length(s55:b), s56:0)
+    order.2 ->
+      s57:case s58:compare(s59:q_nat_eq(s60:length(s61:b), s62:0), s63:1)
+        order.0 ->
+          s64:case s65:compare(s66:q_nat_eq(s67:(s68:a)[s69:0], s70:(s71:b)[s72:0]), s73:1)
+            order.0 -> s74:0
+            order.1 -> s75:f_nlist_eq(s76:(s77:a)[s78:1], s79:(s80:b)[s81:1])
+            order.2 -> s82:0
+        order.1 -> s83:0
+        order.2 ->
+          s84:case s85:compare(s86:q_nat_eq(s87:(s88:a)[s89:0], s90:(s91:b)[s92:0]), s93:1)
+            order.0 -> s94:0
+            order.1 -> s95:f_nlist_eq(s96:(s97:a)[s98:1], s99:(s100:b)[s101:1])
+            order.2 -> s102:0
+
+f_resvalid(a, p) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:q_nat_eq(s10:length(s11:a), s12:2), s13:1)
+        order.0 -> s14:0
+        order.1 ->
+          s15:case s16:compare(s17:f_bridge((s18:case s19:compare(s20:(s21:a)[s22:0], s23:p); order.0 -> s24:1; order.1 -> s25:0; order.2 -> s26:0)), s27:1)
+            order.0 -> s28:0
+            order.1 ->
+              s29:case s30:compare(s31:f_resvalid(s32:(s33:a)[s34:1], s35:p), s36:1)
+                order.0 -> s37:0
+                order.1 -> s38:1
+                order.2 -> s39:0
+            order.2 -> s40:0
+        order.2 -> s41:0
+    order.1 -> s42:1
+    order.2 ->
+      s43:case s44:compare(s45:q_nat_eq(s46:length(s47:a), s48:2), s49:1)
+        order.0 -> s50:0
+        order.1 ->
+          s51:case s52:compare(s53:f_bridge((s54:case s55:compare(s56:(s57:a)[s58:0], s59:p); order.0 -> s60:1; order.1 -> s61:0; order.2 -> s62:0)), s63:1)
+            order.0 -> s64:0
+            order.1 ->
+              s65:case s66:compare(s67:f_resvalid(s68:(s69:a)[s70:1], s71:p), s72:1)
+                order.0 -> s73:0
+                order.1 -> s74:1
+                order.2 -> s75:0
+            order.2 -> s76:0
+        order.2 -> s77:0
+
+f_natpoly(a) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 -> s7:<s8:zrow.0(s9:(s10:a)[s11:0]), s12:f_natpoly(s13:(s14:a)[s15:1])>
+    order.1 -> s16:empty
+    order.2 -> s17:<s18:zrow.0(s19:(s20:a)[s21:0]), s22:f_natpoly(s23:(s24:a)[s25:1])>
+
+f_zeros(k) =
+  s0:case s1:compare(s2:k, s3:0)
+    order.0 -> s4:<s5:0, s6:f_zeros(s7:(s8:k - s9:1))>
+    order.1 -> s10:empty
+    order.2 -> s11:<s12:0, s13:f_zeros(s14:(s15:k - s16:1))>
+
+f_nz(a) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:(s10:a)[s11:0], s12:0)
+        order.0 -> s13:1
+        order.1 -> s14:f_nz(s15:(s16:a)[s17:1])
+        order.2 -> s18:1
+    order.1 -> s19:0
+    order.2 ->
+      s20:case s21:compare(s22:(s23:a)[s24:0], s25:0)
+        order.0 -> s26:1
+        order.1 -> s27:f_nz(s28:(s29:a)[s30:1])
+        order.2 -> s31:1
+
+f_addmod(a, b, p) =
+  let s0 = s1:(s2:a + s3:b)
+  s4:case s5:compare(s6:s0, s7:p)
+    order.0 -> s8:s0
+    order.1 -> s9:(s10:s0 - s11:p)
+    order.2 -> s12:(s13:s0 - s14:p)
+
+f_submod(a, b, p) =
+  s0:case s1:compare(s2:a, s3:b)
+    order.0 -> s4:(s5:(s6:a + s7:p) - s8:b)
+    order.1 -> s9:(s10:a - s11:b)
+    order.2 -> s12:(s13:a - s14:b)
+
+f_mmul(a, b, p) =
+  s0:case s1:compare(s2:b, s3:0)
+    order.0 -> s4:f_addmod(s5:a, s6:f_mmul(s7:a, s8:(s9:b - s10:1), s11:p), s12:p)
+    order.1 -> s13:0
+    order.2 -> s14:f_addmod(s15:a, s16:f_mmul(s17:a, s18:(s19:b - s20:1), s21:p), s22:p)
+
+f_step(r, d, t, c, p) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:d), s5:0), s6:1)
+    order.0 ->
+      s7:<
+        s8:f_submod(s9:c, s10:f_mmul(s11:t, s12:(s13:d)[s14:0], s15:p), s16:p),
+        s17:f_step(s18:(s19:r)[s20:1], s21:(s22:d)[s23:1], s24:t, s25:(s26:r)[s27:0], s28:p)>
+    order.1 -> s29:empty
+    order.2 ->
+      s30:<
+        s31:f_submod(s32:c, s33:f_mmul(s34:t, s35:(s36:d)[s37:0], s38:p), s39:p),
+        s40:f_step(s41:(s42:r)[s43:1], s44:(s45:d)[s46:1], s47:t, s48:(s49:r)[s50:0], s51:p)>
+
+f_fieldrem(f, d, p, k) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:f), s5:0), s6:1)
+    order.0 ->
+      let s7 = s8:f_fieldrem(s9:(s10:f)[s11:1], s12:d, s13:p, s14:k)
+      s15:f_step(s16:s7, s17:d, s18:f_top(s19:s7), s20:(s21:f)[s22:0], s23:p)
+    order.1 -> s24:f_zeros(s25:k)
+    order.2 ->
+      let s26 = s27:f_fieldrem(s28:(s29:f)[s30:1], s31:d, s32:p, s33:k)
+      s34:f_step(s35:s26, s36:d, s37:f_top(s38:s26), s39:(s40:f)[s41:0], s42:p)
+
+f_enum(f, p, k, n, d) =
+  s0:case s1:compare(s2:n, s3:k)
+    order.0 -> s4:f_digits(s5:f, s6:p, s7:k, s8:n, s9:d, s10:0)
+    order.1 -> s11:f_nz(s12:f_fieldrem(s13:f, s14:d, s15:p, s16:k))
+    order.2 -> s17:f_digits(s18:f, s19:p, s20:k, s21:n, s22:d, s23:0)
+
+f_digits(f, p, k, n, d, i) =
+  s0:case s1:compare(s2:i, s3:p)
+    order.0 ->
+      s4:case s5:compare(s6:f_enum(s7:f, s8:p, s9:k, s10:(s11:n + s12:1), s13:<s14:i, s15:d>), s16:1)
+        order.0 -> s17:0
+        order.1 -> s18:f_digits(s19:f, s20:p, s21:k, s22:n, s23:d, s24:(s25:i + s26:1))
+        order.2 -> s27:0
+    order.1 -> s28:1
+    order.2 ->
+      s29:case s30:compare(s31:f_enum(s32:f, s33:p, s34:k, s35:(s36:n + s37:1), s38:<s39:i, s40:d>), s41:1)
+        order.0 -> s42:0
+        order.1 -> s43:f_digits(s44:f, s45:p, s46:k, s47:n, s48:d, s49:(s50:i + s51:1))
+        order.2 -> s52:0
+
+f_irdegrees(f, p, n, k) =
+  s0:case s1:compare(s2:(s3:k + s4:k), s5:n)
+    order.0 ->
+      s6:case s7:compare(s8:f_enum(s9:f, s10:p, s11:k, s12:0, s13:empty), s14:1)
+        order.0 -> s15:0
+        order.1 -> s16:f_irdegrees(s17:f, s18:p, s19:n, s20:(s21:k + s22:1))
+        order.2 -> s23:0
+    order.1 ->
+      s24:case s25:compare(s26:f_enum(s27:f, s28:p, s29:k, s30:0, s31:empty), s32:1)
+        order.0 -> s33:0
+        order.1 -> s34:f_irdegrees(s35:f, s36:p, s37:n, s38:(s39:k + s40:1))
+        order.2 -> s41:0
+    order.2 -> s42:1
+
+f_irred(f, p) =
+  s0:case s1:compare(s2:f_bridge((s3:case s4:compare(s5:q_nat_eq(s6:length(s7:f), s8:0), s9:1); order.0 -> s10:1; order.1 -> s11:0; order.2 -> s12:1)), s13:1)
+    order.0 -> s14:0
+    order.1 ->
+      s15:case s16:compare(s17:f_bridge((s18:case s19:compare(s20:q_nat_eq(s21:length(s22:(s23:f)[s24:1]), s25:0), s26:1); order.0 -> s27:1; order.1 -> s28:0; order.2 -> s29:1)), s30:1)
+        order.0 -> s31:0
+        order.1 ->
+          s32:case s33:compare(s34:f_resvalid(s35:f, s36:p), s37:1)
+            order.0 -> s38:0
+            order.1 ->
+              s39:case s40:compare(s41:f_bridge((s42:case s43:compare(s44:f_top(s45:f), s46:1); order.0 -> s47:0; order.1 -> s48:1; order.2 -> s49:0)), s50:1)
+                order.0 -> s51:0
+                order.1 -> s52:f_irdegrees(s53:f, s54:p, s55:(s56:f_len(s57:f) - s58:1), s59:1)
+                order.2 -> s60:0
+            order.2 -> s61:0
+        order.2 -> s62:0
+    order.2 -> s63:0
+
+f_factorsok(a, p) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:q_nat_eq(s10:length(s11:a), s12:2), s13:1)
+        order.0 -> s14:0
+        order.1 ->
+          s15:case s16:compare(s17:f_irred(s18:(s19:a)[s20:0], s21:p), s22:1)
+            order.0 -> s23:0
+            order.1 -> s24:f_factorsok(s25:(s26:a)[s27:1], s28:p)
+            order.2 -> s29:0
+        order.2 -> s30:0
+    order.1 -> s31:1
+    order.2 ->
+      s32:case s33:compare(s34:q_nat_eq(s35:length(s36:a), s37:2), s38:1)
+        order.0 -> s39:0
+        order.1 ->
+          s40:case s41:compare(s42:f_irred(s43:(s44:a)[s45:0], s46:p), s47:1)
+            order.0 -> s48:0
+            order.1 -> s49:f_factorsok(s50:(s51:a)[s52:1], s53:p)
+            order.2 -> s54:0
+        order.2 -> s55:0
+
+f_factorprod(a) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:a), s5:0), s6:1)
+    order.0 -> s7:f_mul(s8:f_natpoly(s9:(s10:a)[s11:0]), s12:f_factorprod(s13:(s14:a)[s15:1]))
+    order.1 -> s16:<s17:zrow.0(s18:1), s19:empty>
+    order.2 ->
+      s20:f_mul(s21:f_natpoly(s22:(s23:a)[s24:0]), s25:f_factorprod(s26:(s27:a)[s28:1]))
+
+f_rowok(f, r) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:r), s5:2), s6:1)
+    order.0 -> s7:0
+    order.1 ->
+      let s8 = s9:(s10:r)[s11:0]
+      let s12 = s13:(s14:r)[s15:1]
+      s16:case s17:compare(s18:f_prime(s19:s8), s20:1)
+        order.0 -> s21:0
+        order.1 ->
+          s22:case s23:compare(s24:f_bridge((s25:case s26:compare(s27:q_nat_eq(s28:length(s29:s12), s30:0), s31:1); order.0 -> s32:1; order.1 -> s33:0; order.2 -> s34:1)), s35:1)
+            order.0 -> s36:0
+            order.1 ->
+              s37:case s38:compare(s39:f_factorsok(s40:s12, s41:s8), s42:1)
+                order.0 -> s43:0
+                order.1 ->
+                  s44:case s45:compare(s46:f_nlist_eq(s47:f_res(s48:f, s49:s8), s50:f_res(s51:f_factorprod(s52:s12), s53:s8)), s54:1)
+                    order.0 -> s55:0
+                    order.1 -> s56:1
+                    order.2 -> s57:0
+                order.2 -> s58:0
+            order.2 -> s59:0
+        order.2 -> s60:0
+    order.2 -> s61:0
+
+f_rowsok(f, s) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:s), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:q_nat_eq(s10:length(s11:s), s12:2), s13:1)
+        order.0 -> s14:0
+        order.1 ->
+          s15:case s16:compare(s17:f_rowok(s18:f, s19:(s20:s)[s21:0]), s22:1)
+            order.0 -> s23:0
+            order.1 -> s24:f_rowsok(s25:f, s26:(s27:s)[s28:1])
+            order.2 -> s29:0
+        order.2 -> s30:0
+    order.1 -> s31:1
+    order.2 ->
+      s32:case s33:compare(s34:q_nat_eq(s35:length(s36:s), s37:2), s38:1)
+        order.0 -> s39:0
+        order.1 ->
+          s40:case s41:compare(s42:f_rowok(s43:f, s44:(s45:s)[s46:0]), s47:1)
+            order.0 -> s48:0
+            order.1 -> s49:f_rowsok(s50:f, s51:(s52:s)[s53:1])
+            order.2 -> s54:0
+        order.2 -> s55:0
+
+f_subset(a, k) =
+  s0:case s1:compare(s2:k, s3:0)
+    order.0 ->
+      s4:case s5:compare(s6:q_nat_eq(s7:length(s8:a), s9:0), s10:1)
+        order.0 ->
+          let s11 = s12:(s13:f_len(s14:(s15:a)[s16:0]) - s17:1)
+          s18:case s19:compare(s20:f_subset(s21:(s22:a)[s23:1], s24:k), s25:1)
+            order.0 ->
+              s26:case s27:compare(s28:s11, s29:k)
+                order.0 -> s30:f_subset(s31:(s32:a)[s33:1], s34:(s35:k - s36:s11))
+                order.1 -> s37:f_subset(s38:(s39:a)[s40:1], s41:(s42:k - s43:s11))
+                order.2 -> s44:0
+            order.1 -> s45:1
+            order.2 ->
+              s46:case s47:compare(s48:s11, s49:k)
+                order.0 -> s50:f_subset(s51:(s52:a)[s53:1], s54:(s55:k - s56:s11))
+                order.1 -> s57:f_subset(s58:(s59:a)[s60:1], s61:(s62:k - s63:s11))
+                order.2 -> s64:0
+        order.1 -> s65:0
+        order.2 ->
+          let s66 = s67:(s68:f_len(s69:(s70:a)[s71:0]) - s72:1)
+          s73:case s74:compare(s75:f_subset(s76:(s77:a)[s78:1], s79:k), s80:1)
+            order.0 ->
+              s81:case s82:compare(s83:s66, s84:k)
+                order.0 -> s85:f_subset(s86:(s87:a)[s88:1], s89:(s90:k - s91:s66))
+                order.1 -> s92:f_subset(s93:(s94:a)[s95:1], s96:(s97:k - s98:s66))
+                order.2 -> s99:0
+            order.1 -> s100:1
+            order.2 ->
+              s101:case s102:compare(s103:s66, s104:k)
+                order.0 -> s105:f_subset(s106:(s107:a)[s108:1], s109:(s110:k - s111:s66))
+                order.1 -> s112:f_subset(s113:(s114:a)[s115:1], s116:(s117:k - s118:s66))
+                order.2 -> s119:0
+    order.1 -> s120:1
+    order.2 ->
+      s121:case s122:compare(s123:q_nat_eq(s124:length(s125:a), s126:0), s127:1)
+        order.0 ->
+          let s128 = s129:(s130:f_len(s131:(s132:a)[s133:0]) - s134:1)
+          s135:case s136:compare(s137:f_subset(s138:(s139:a)[s140:1], s141:k), s142:1)
+            order.0 ->
+              s143:case s144:compare(s145:s128, s146:k)
+                order.0 -> s147:f_subset(s148:(s149:a)[s150:1], s151:(s152:k - s153:s128))
+                order.1 -> s154:f_subset(s155:(s156:a)[s157:1], s158:(s159:k - s160:s128))
+                order.2 -> s161:0
+            order.1 -> s162:1
+            order.2 ->
+              s163:case s164:compare(s165:s128, s166:k)
+                order.0 -> s167:f_subset(s168:(s169:a)[s170:1], s171:(s172:k - s173:s128))
+                order.1 -> s174:f_subset(s175:(s176:a)[s177:1], s178:(s179:k - s180:s128))
+                order.2 -> s181:0
+        order.1 -> s182:0
+        order.2 ->
+          let s183 = s184:(s185:f_len(s186:(s187:a)[s188:0]) - s189:1)
+          s190:case s191:compare(s192:f_subset(s193:(s194:a)[s195:1], s196:k), s197:1)
+            order.0 ->
+              s198:case s199:compare(s200:s183, s201:k)
+                order.0 -> s202:f_subset(s203:(s204:a)[s205:1], s206:(s207:k - s208:s183))
+                order.1 -> s209:f_subset(s210:(s211:a)[s212:1], s213:(s214:k - s215:s183))
+                order.2 -> s216:0
+            order.1 -> s217:1
+            order.2 ->
+              s218:case s219:compare(s220:s183, s221:k)
+                order.0 -> s222:f_subset(s223:(s224:a)[s225:1], s226:(s227:k - s228:s183))
+                order.1 -> s229:f_subset(s230:(s231:a)[s232:1], s233:(s234:k - s235:s183))
+                order.2 -> s236:0
+
+f_allallow(s, k) =
+  s0:case s1:compare(s2:q_nat_eq(s3:length(s4:s), s5:0), s6:1)
+    order.0 ->
+      s7:case s8:compare(s9:f_subset(s10:(s11:(s12:s)[s13:0])[s14:1], s15:k), s16:1)
+        order.0 -> s17:0
+        order.1 -> s18:f_allallow(s19:(s20:s)[s21:1], s22:k)
+        order.2 -> s23:0
+    order.1 -> s24:1
+    order.2 ->
+      s25:case s26:compare(s27:f_subset(s28:(s29:(s30:s)[s31:0])[s32:1], s33:k), s34:1)
+        order.0 -> s35:0
+        order.1 -> s36:f_allallow(s37:(s38:s)[s39:1], s40:k)
+        order.2 -> s41:0
+
+f_exclude(s, n, k) =
+  s0:case s1:compare(s2:(s3:k + s4:k), s5:n)
+    order.0 ->
+      s6:case s7:compare(s8:f_allallow(s9:s, s10:k), s11:1)
+        order.0 -> s12:f_exclude(s13:s, s14:n, s15:(s16:k + s17:1))
+        order.1 -> s18:0
+        order.2 -> s19:f_exclude(s20:s, s21:n, s22:(s23:k + s24:1))
+    order.1 ->
+      s25:case s26:compare(s27:f_allallow(s28:s, s29:k), s30:1)
+        order.0 -> s31:f_exclude(s32:s, s33:n, s34:(s35:k + s36:1))
+        order.1 -> s37:0
+        order.2 -> s38:f_exclude(s39:s, s40:n, s41:(s42:k + s43:1))
+    order.2 -> s44:1
+
+f_mod(f, s) =
+  s0:case s1:compare(s2:f_bridge((s3:case s4:compare(s5:f_len(s6:f), s7:(s8:4 + s9:4)); order.0 -> s10:1; order.1 -> s11:0; order.2 -> s12:0)), s13:1)
+    order.0 -> s14:0
+    order.1 ->
+      s15:case s16:compare(s17:f_bridge((s18:case s19:compare(s20:q_nat_eq(s21:length(s22:s), s23:0), s24:1); order.0 -> s25:1; order.1 -> s26:0; order.2 -> s27:1)), s28:1)
+        order.0 -> s29:0
+        order.1 ->
+          s30:case s31:compare(s32:f_rowsok(s33:f, s34:s), s35:1)
+            order.0 -> s36:0
+            order.1 -> s37:f_exclude(s38:s, s39:(s40:f_len(s41:f) - s42:1), s43:1)
+            order.2 -> s44:0
+        order.2 -> s45:0
+    order.2 -> s46:0
+
+f_claim(f, cert) =
+  s0:case s1:cert
+    claim.0(v) ->
+      s2:case s3:compare(s4:q_nat_eq(s5:length(s6:v), s7:2), s8:1)
+        order.0 -> s9:0
+        order.1 ->
+          s10:case s11:compare(s12:f_bridge((s13:case s14:compare(s15:f_monic(s16:(s17:v)[s18:0]), s19:1); order.0 -> s20:0; order.1 -> (s21:case s22:compare(s23:f_monic(s24:(s25:v)[s26:1]), s27:1); order.0 -> s28:0; order.1 -> (s29:case s30:compare(s31:f_eq(s32:f, s33:f_mul(s34:(s35:v)[s36:0], s37:(s38:v)[s39:1])), s40:1); order.0 -> s41:0; order.1 -> s42:1; order.2 -> s43:0); order.2 -> s44:0); order.2 -> s45:0)), s46:1)
+            order.0 -> s47:0
+            order.1 -> s48:answer.0(s49:empty)
+            order.2 -> s50:0
+        order.2 -> s51:0
+    claim.1(v2) ->
+      s52:case s53:compare(s54:q_nat_eq(s55:length(s56:v2), s57:2), s58:1)
+        order.0 -> s59:0
+        order.1 ->
+          s60:case s61:compare(s62:f_eisen(s63:f, s64:(s65:v2)[s66:0], s67:(s68:v2)[s69:1]), s70:1)
+            order.0 -> s71:0
+            order.1 -> s72:answer.1(s73:empty)
+            order.2 -> s74:0
+        order.2 -> s75:0
+    claim.2(v3) ->
+      s76:case s77:compare(s78:f_mod(s79:f, s80:v3), s81:1)
+        order.0 -> s82:0
+        order.1 -> s83:answer.2(s84:empty)
+        order.2 -> s85:0
+
+f_bridge(a) = s0:a
+
+rules q_order_eq(a)
+q_order_eq(order.1) = s0:1
+q_order_eq(x) = s1:0
+
+rules q_isint(a)
+q_isint(zrow.0(x)) = s0:q_isnat(s1:x)
+q_isint(zrow.1(x)) = s2:q_isnat(s3:x)
+q_isint(x) = s4:0
+
+zero = 0
+one = 1
+two = 2
+three = 3
+four = 4
+five = 5
+empty = <>

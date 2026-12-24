@@ -1,0 +1,38 @@
+choice leaf 1
+choice way 5
+choice list 2
+
+main(input) = reads(writes(zeros(input[0], blank), input[1]), input[2], 0)
+
+zeros(levels, tree) =
+  if levels = 0 then tree
+  else zeros(levels - 1, <tree, tree, tree, tree>)
+
+rules writes(tree, changes)
+writes(tree, list.0) = tree
+writes(tree, list.1(cell)) = writes(change(tree, cell[0], cell[1]), cell[2])
+
+rules reads(tree, places, sum)
+reads(tree, list.0, sum) = sum
+reads(tree, list.1(cell), sum) = reads(tree, cell[1], sum + read(tree, cell[0]))
+
+rules read(tree, way)
+read(leaf.0(number), way.0) = number
+read(tree, way.1(rest)) = read(tree[0], rest)
+read(tree, way.2(rest)) = read(tree[1], rest)
+read(tree, way.3(rest)) = read(tree[2], rest)
+read(tree, way.4(rest)) = read(tree[3], rest)
+
+rules change(tree, way, number)
+change(leaf.0(old), way.0, number) = leaf.0(number)
+change(tree, way.1(rest), number) = <change(tree[0], rest, number), tree[1], tree[2], tree[3]>
+change(tree, way.2(rest), number) = <tree[0], change(tree[1], rest, number), tree[2], tree[3]>
+change(tree, way.3(rest), number) = <tree[0], tree[1], change(tree[2], rest, number), tree[3]>
+change(tree, way.4(rest), number) = <tree[0], tree[1], tree[2], change(tree[3], rest, number)>
+
+empty = <>
+zero = 0
+one = 1
+two = 2
+three = 3
+blank = leaf.0(zero)
