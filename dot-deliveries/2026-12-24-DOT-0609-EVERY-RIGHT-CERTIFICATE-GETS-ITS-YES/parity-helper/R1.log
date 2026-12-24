@@ -1,0 +1,77 @@
+<scratch>/q0609/allowance-helper/ParityCost.lean:59:37: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+<scratch>/q0609/allowance-helper/ParityCost.lean:72:47: error(lean.unknownIdentifier): Unknown constant `LoomE4.Pair.add_assoc`
+<scratch>/q0609/allowance-helper/ParityCost.lean:72:3: error: Type mismatch: After simplification, term
+  H
+ has type
+  Computes program [Value.nat n, Value.nat s, Value.nat v]
+    (Expr.caseOf { definition := "parityLoop", occurrence := "s0" }
+      (Expr.call { definition := "parityLoop", occurrence := "s1" } 2
+        [Expr.loc { definition := "parityLoop", occurrence := "s2" } 1,
+          Expr.loc { definition := "parityLoop", occurrence := "s3" } 0])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.prim { definition := "parityLoop", occurrence := "s4" } PrimOp.band
+            (Expr.loc { definition := "parityLoop", occurrence := "s5" } 3)
+            (Expr.lit { definition := "parityLoop", occurrence := "s6" } (Value.nat 1))),
+        (1,
+          Expr.call { definition := "parityLoop", occurrence := "s7" } 4
+            [Expr.loc { definition := "parityLoop", occurrence := "s8" } 1,
+              Expr.prim { definition := "parityLoop", occurrence := "s9" } PrimOp.add
+                (Expr.loc { definition := "parityLoop", occurrence := "s10" } 2)
+                (Expr.loc { definition := "parityLoop", occurrence := "s11" } 2),
+              Expr.prim { definition := "parityLoop", occurrence := "s12" } PrimOp.bxor
+                (Expr.loc { definition := "parityLoop", occurrence := "s13" } 3)
+                (Expr.prim { definition := "parityLoop", occurrence := "s14" } PrimOp.shr
+                  (Expr.loc { definition := "parityLoop", occurrence := "s15" } 3)
+                  (Expr.loc { definition := "parityLoop", occurrence := "s16" } 2))])]
+      none)
+    (Value.nat (bitNat (parity n z)))
+    (localQuote.price + localQuote.price + callQuote.price + scalarPrice s n +
+      (localQuote.price +
+            (localQuote.price + localQuote.price + (addQuote s s).price +
+              (localQuote.price + (localQuote.price + localQuote.price + (shrQuote v s).price) +
+                (xorQuote v (v >>> s)).price)) +
+          callQuote.price +
+        parityPrice n (s + s) (v ^^^ v >>> s)))
+but is expected to have type
+  Computes program [Value.nat n, Value.nat s, Value.nat v]
+    (Expr.caseOf { definition := "parityLoop", occurrence := "s0" }
+      (Expr.call { definition := "parityLoop", occurrence := "s1" } 2
+        [Expr.loc { definition := "parityLoop", occurrence := "s2" } 1,
+          Expr.loc { definition := "parityLoop", occurrence := "s3" } 0])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.prim { definition := "parityLoop", occurrence := "s4" } PrimOp.band
+            (Expr.loc { definition := "parityLoop", occurrence := "s5" } 3)
+            (Expr.lit { definition := "parityLoop", occurrence := "s6" } (Value.nat 1))),
+        (1,
+          Expr.call { definition := "parityLoop", occurrence := "s7" } 4
+            [Expr.loc { definition := "parityLoop", occurrence := "s8" } 1,
+              Expr.prim { definition := "parityLoop", occurrence := "s9" } PrimOp.add
+                (Expr.loc { definition := "parityLoop", occurrence := "s10" } 2)
+                (Expr.loc { definition := "parityLoop", occurrence := "s11" } 2),
+              Expr.prim { definition := "parityLoop", occurrence := "s12" } PrimOp.bxor
+                (Expr.loc { definition := "parityLoop", occurrence := "s13" } 3)
+                (Expr.prim { definition := "parityLoop", occurrence := "s14" } PrimOp.shr
+                  (Expr.loc { definition := "parityLoop", occurrence := "s15" } 3)
+                  (Expr.loc { definition := "parityLoop", occurrence := "s16" } 2))])]
+      none)
+    (Value.nat (bitNat (parity n z)))
+    (localQuote.price + localQuote.price + callQuote.price + scalarPrice s n +
+      (localQuote.price +
+            (localQuote.price + localQuote.price + (primEvent PrimOp.add (Value.nat s) (Value.nat s)).fst.price +
+              (localQuote.price +
+                  (localQuote.price + localQuote.price + (primEvent PrimOp.shr (Value.nat v) (Value.nat s)).fst.price) +
+                (primEvent PrimOp.bxor (Value.nat v) (Value.nat (v >>> s))).fst.price)) +
+          callQuote.price +
+        parityPrice n (s + s) (v ^^^ v >>> s)))
+<scratch>/q0609/allowance-helper/ParityCost.lean:73:36: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+<scratch>/q0609/allowance-helper/ParityCost.lean:79:0: warning: unused termination hints, function is not recursive
+'LoomE4.ShelfRows.Price.eqCompute' depends on axioms: [propext, Quot.sound]
+'LoomE4.ShelfRows.Price.leCompute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.ShelfRows.Price.ltCompute' depends on axioms: [propext, Quot.sound]
+'LoomE4.ShelfRows.Price.parityCompute' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m1.831s
+user	0m1.379s
+sys	0m0.429s

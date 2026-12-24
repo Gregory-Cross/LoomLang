@@ -1,0 +1,167 @@
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:27:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (List.map Value.nat rs)[i]?
+in the target expression
+  (match Value.tuple (List.map Value.nat rs), Value.nat i with
+        | Value.tuple vs, Value.nat i =>
+          match vs[i]? with
+          | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+          | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+        | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).fst.price =
+    { W := 2 + bits i, C := 0 }
+
+rs : List Nat
+i : Nat
+hi : i < rs.length
+hh : i < (List.map Value.nat rs).length
+⊢ (match Value.tuple (List.map Value.nat rs), Value.nat i with
+        | Value.tuple vs, Value.nat i =>
+          match vs[i]? with
+          | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+          | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+        | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).fst.price =
+    { W := 2 + bits i, C := 0 }
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:38:51: error: No goals to be solved
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:38:21: error: unsolved goals
+rs : List Nat
+n i : Nat
+hi : i < rs.length
+hv : Valid n rs
+D : Nat := dim n rs.length
+hd : 10 ≤ D
+hI : bits i ≤ D
+hM : bits rs.length ≤ D
+hR : bits rs[i] ≤ D
+hL : bits (2 ^ (n + 1)) ≤ D
+hI1 : bits (i + 1) ≤ D
+h : bits 1 = 1
+⊢ bits 1 ≤ D
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:97:67: error: Type mismatch: After simplification, term
+  h
+ has type
+  @LE.le Nat instLENat (bits n) (n + rs.length + 10)
+but is expected to have type
+  @LE.le Nat instLENat (bits n) D
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:100:51: error: No goals to be solved
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:100:21: error: unsolved goals
+rs : List Nat
+n x i b : Nat
+hi : i < rs.length
+hv : Valid n rs
+hx : x < 2 ^ n
+hk : n ≤ 2 ^ b
+D : Nat := dim n rs.length
+hd : 10 ≤ D
+hI : bits i ≤ D
+hM : bits rs.length ≤ D
+hR : bits rs[i] ≤ D
+hN : bits n ≤ D
+hX : bits x ≤ D
+hI1 : bits (i + 1) ≤ D
+h : bits 1 = 1
+⊢ bits 1 ≤ D
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:113:7: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (getEvent (nrows rs) (Value.nat i)).fst.price
+in the target expression
+  3 + (2 + (cp PrimOp.compare i rs.length).W + 1) +
+        (2 + (getEvent (nrows rs) (Value.nat i)).fst.work +
+          (2 + (2 + (cp PrimOp.band rs[i] x).W) + 1 + (parityPrice n 1 (rs[i] &&& x)).W +
+                (2 + (cp PrimOp.shr rs[i] n).W + 1 + (cp PrimOp.band (rs[i] >>> n) 1).W) +
+              1 +
+            (2 + (cp PrimOp.compare (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n))).W + 1))) +
+      (4 + (2 + (cp PrimOp.add i 1).W) + 1) ≤
+    384 * dim n rs.length + (scale (b + 1) { W := 128 * dim n rs.length, C := 128 * dim n rs.length }).W
+
+case left
+rs : List Nat
+n x i b : Nat
+hi : i < rs.length
+hv : Valid n rs
+hx : x < 2 ^ n
+hk : n ≤ 2 ^ b
+D : Nat := dim n rs.length
+hd : 10 ≤ D
+hI : bits i ≤ D
+hM : bits rs.length ≤ D
+hR : bits rs[i] ≤ D
+hN : bits n ≤ D
+hX : bits x ≤ D
+hI1 : bits (i + 1) ≤ D
+hOne : bits 1 ≤ D
+h1 : cp PrimOp.compare i rs.length ≤ slotBound D
+h2 : cp PrimOp.band rs[i] x ≤ slotBound D
+h3 : cp PrimOp.shr rs[i] n ≤ slotBound D
+h4 : cp PrimOp.band (rs[i] >>> n) 1 ≤ slotBound D
+h5 : cp PrimOp.compare (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n)) ≤ slotBound D
+h6 : cp PrimOp.add i 1 ≤ slotBound D
+hp : parityPrice n 1 (rs[i] &&& x) ≤ scale (b + 1) { W := 128 * (n + rs.length + 10), C := 128 * (n + rs.length + 10) }
+a : (cp PrimOp.compare i rs.length).W ≤ 24 * D + 24
+c : (cp PrimOp.band rs[i] x).W ≤ 24 * D + 24
+d : (cp PrimOp.shr rs[i] n).W ≤ 24 * D + 24
+e : (cp PrimOp.band (rs[i] >>> n) 1).W ≤ 24 * D + 24
+f : (cp PrimOp.compare (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n))).W ≤ 24 * D + 24
+g : (cp PrimOp.add i 1).W ≤ 24 * D + 24
+p : (parityPrice n 1 (rs[i] &&& x)).W ≤ (b + 1) * (128 * (n + rs.length + 10))
+⊢ 3 + (2 + (cp PrimOp.compare i rs.length).W + 1) +
+        (2 + (getEvent (nrows rs) (Value.nat i)).fst.work +
+          (2 + (2 + (cp PrimOp.band rs[i] x).W) + 1 + (parityPrice n 1 (rs[i] &&& x)).W +
+                (2 + (cp PrimOp.shr rs[i] n).W + 1 + (cp PrimOp.band (rs[i] >>> n) 1).W) +
+              1 +
+            (2 + (cp PrimOp.compare (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n))).W + 1))) +
+      (4 + (2 + (cp PrimOp.add i 1).W) + 1) ≤
+    384 * dim n rs.length + (scale (b + 1) { W := 128 * dim n rs.length, C := 128 * dim n rs.length }).W
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:122:7: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (getEvent (nrows rs) (Value.nat i)).fst.price
+in the target expression
+  (cp PrimOp.compare i rs.length).C +
+        ((getEvent (nrows rs) (Value.nat i)).fst.cons +
+          ((cp PrimOp.band rs[i] x).C + (parityPrice n 1 (rs[i] &&& x)).C +
+              ((cp PrimOp.shr rs[i] n).C + (cp PrimOp.band (rs[i] >>> n) 1).C) +
+            (cp PrimOp.compare (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n))).C)) +
+      (cp PrimOp.add i 1).C ≤
+    384 * dim n rs.length + (scale (b + 1) { W := 128 * dim n rs.length, C := 128 * dim n rs.length }).C
+
+case right
+rs : List Nat
+n x i b : Nat
+hi : i < rs.length
+hv : Valid n rs
+hx : x < 2 ^ n
+hk : n ≤ 2 ^ b
+D : Nat := dim n rs.length
+hd : 10 ≤ D
+hI : bits i ≤ D
+hM : bits rs.length ≤ D
+hR : bits rs[i] ≤ D
+hN : bits n ≤ D
+hX : bits x ≤ D
+hI1 : bits (i + 1) ≤ D
+hOne : bits 1 ≤ D
+h1 : cp PrimOp.compare i rs.length ≤ slotBound D
+h2 : cp PrimOp.band rs[i] x ≤ slotBound D
+h3 : cp PrimOp.shr rs[i] n ≤ slotBound D
+h4 : cp PrimOp.band (rs[i] >>> n) 1 ≤ slotBound D
+h5 : cp PrimOp.compare (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n)) ≤ slotBound D
+h6 : cp PrimOp.add i 1 ≤ slotBound D
+hp : parityPrice n 1 (rs[i] &&& x) ≤ scale (b + 1) { W := 128 * (n + rs.length + 10), C := 128 * (n + rs.length + 10) }
+a : (cp PrimOp.compare i rs.length).C ≤ D + 2
+c : (cp PrimOp.band rs[i] x).C ≤ D + 2
+d : (cp PrimOp.shr rs[i] n).C ≤ D + 2
+e : (cp PrimOp.band (rs[i] >>> n) 1).C ≤ D + 2
+f : (cp PrimOp.compare (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n))).C ≤ D + 2
+g : (cp PrimOp.add i 1).C ≤ D + 2
+p : (parityPrice n 1 (rs[i] &&& x)).C ≤ (b + 1) * (128 * (n + rs.length + 10))
+⊢ (cp PrimOp.compare i rs.length).C +
+        ((getEvent (nrows rs) (Value.nat i)).fst.cons +
+          ((cp PrimOp.band rs[i] x).C + (parityPrice n 1 (rs[i] &&& x)).C +
+              ((cp PrimOp.shr rs[i] n).C + (cp PrimOp.band (rs[i] >>> n) 1).C) +
+            (cp PrimOp.compare (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n))).C)) +
+      (cp PrimOp.add i 1).C ≤
+    384 * dim n rs.length + (scale (b + 1) { W := 128 * dim n rs.length, C := 128 * dim n rs.length }).C
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:134:9: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+<stage>/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean:144:9: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'LoomE4.ShelfRows.Price.rowsPrice_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.ShelfRows.Price.satPrice_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.627s
+user	0m2.169s
+sys	0m0.575s

@@ -1,0 +1,61 @@
+<scratch>/q0609/allowance-helper/ParityCost.lean:48:4: warning: Variable name `hs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<scratch>/q0609/allowance-helper/ParityCost.lean:69:8: error: unexpected rec
+<scratch>/q0609/allowance-helper/ParityCost.lean:69:3: error: unexpected syntax
+  failed to pretty print term (use 'set_option pp.rawOnError true' for raw representation)
+<scratch>/q0609/allowance-helper/ParityCost.lean:53:109: error: unsolved goals
+case neg
+n s v z : Nat
+hs : 0 < s
+hb : Blocks s z v
+hz : z < 2 ^ n
+a :
+  Computes program [Value.nat n, Value.nat s, Value.nat v]
+    (Expr.loc { definition := "parityLoop", occurrence := "s2" } 1) (Value.nat s) localQuote.price
+b :
+  Computes program [Value.nat n, Value.nat s, Value.nat v]
+    (Expr.loc { definition := "parityLoop", occurrence := "s3" } 0) (Value.nat n) localQuote.price
+g :
+  Computes program [Value.nat n, Value.nat s, Value.nat v]
+    (Expr.call { definition := "parityLoop", occurrence := "s1" } 2
+      [Expr.loc { definition := "parityLoop", occurrence := "s2" } 1,
+        Expr.loc { definition := "parityLoop", occurrence := "s3" } 0])
+    (if s < n then tr 1 else tr 0) (localQuote.price + localQuote.price + callQuote.price + scalarPrice s n)
+h : ¬s < n
+⊢ Computes program [Value.nat n, Value.nat s, Value.nat v]
+    (Expr.caseOf { definition := "parityLoop", occurrence := "s0" }
+      (Expr.call { definition := "parityLoop", occurrence := "s1" } 2
+        [Expr.loc { definition := "parityLoop", occurrence := "s2" } 1,
+          Expr.loc { definition := "parityLoop", occurrence := "s3" } 0])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.prim { definition := "parityLoop", occurrence := "s4" } PrimOp.band
+            (Expr.loc { definition := "parityLoop", occurrence := "s5" } 3)
+            (Expr.lit { definition := "parityLoop", occurrence := "s6" } (Value.nat 1))),
+        (1,
+          Expr.call { definition := "parityLoop", occurrence := "s7" } 4
+            [Expr.loc { definition := "parityLoop", occurrence := "s8" } 1,
+              Expr.prim { definition := "parityLoop", occurrence := "s9" } PrimOp.add
+                (Expr.loc { definition := "parityLoop", occurrence := "s10" } 2)
+                (Expr.loc { definition := "parityLoop", occurrence := "s11" } 2),
+              Expr.prim { definition := "parityLoop", occurrence := "s12" } PrimOp.bxor
+                (Expr.loc { definition := "parityLoop", occurrence := "s13" } 3)
+                (Expr.prim { definition := "parityLoop", occurrence := "s14" } PrimOp.shr
+                  (Expr.loc { definition := "parityLoop", occurrence := "s15" } 3)
+                  (Expr.loc { definition := "parityLoop", occurrence := "s16" } 2))])]
+      none)
+    (Value.nat (bitNat (parity n z)))
+    (if hs : 0 < s ∧ s < n then guardPrice n s + (stepPrice s v + parityPrice n (s + s) (v ^^^ v >>> s))
+    else guardPrice n s + endPrice v)
+'LoomE4.ShelfRows.Price.eqCompute' depends on axioms: [propext, Quot.sound]
+'LoomE4.ShelfRows.Price.leCompute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.ShelfRows.Price.ltCompute' depends on axioms: [propext, Quot.sound]
+'LoomE4.ShelfRows.Price.parityCompute' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m1.544s
+user	0m1.106s
+sys	0m0.432s

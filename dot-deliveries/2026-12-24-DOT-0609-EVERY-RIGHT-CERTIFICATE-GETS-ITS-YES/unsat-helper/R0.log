@@ -1,0 +1,458 @@
+<joined>/reference/lean/E4-shelf/Shelf4/Rows/UnsatBound.lean:40:53: error: No goals to be solved
+<joined>/reference/lean/E4-shelf/Shelf4/Rows/UnsatBound.lean:40:21: error: unsolved goals
+rs : List Nat
+n y i a : Nat
+hi : i ≤ rs.length
+hv : Valid n rs
+hy : y < 2 ^ rs.length
+ha : a < 2 ^ (n + 1)
+D : Nat := n + rs.length + 10
+hd : 10 ≤ D
+hiw : bits i ≤ D
+hmw : bits rs.length ≤ D
+this : bits 1 = 1
+⊢ bits 1 ≤ D
+<joined>/reference/lean/E4-shelf/Shelf4/Rows/UnsatBound.lean:81:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  p_1 ≥ 0
+  o_1 ≥ 0
+  n_1 ≥ 0
+  m_1 ≥ 0
+  m_1 - n_1 ≥ 0
+  m_1 - o_1 ≥ 0
+  l_1 ≥ 0
+  k_1 ≥ 0
+  j_1 ≥ 0
+  i_1 ≥ 0
+  h_1 ≥ 0
+  g_1 ≥ 0
+  f_1 ≥ 0
+  e_1 ≥ 0
+  d_1 ≥ 0
+  c_1 ≥ 0
+  b_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  x ≥ 0
+  w ≥ 0
+  u ≥ 0
+  t ≥ 0
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  g ≥ 0
+  f ≥ 0
+  2*e - f ≥ 1
+  2*e - m ≥ 1
+  2*e - r ≥ 1
+  2*e - w ≥ 1
+  d ≥ 0
+  0 ≤ d - 2*v ≤ 1
+  c - d ≥ 1
+  c - v ≥ 1
+  b ≥ 0
+  b + x ≥ -1
+  b + g - j + x ≥ -11
+  b + g - k + x ≥ -11
+  b + g - l + x ≥ -11
+  b + g - o + x ≥ -11
+  b + g - p + x ≥ -11
+  b + g - q + x ≥ -11
+  b + g - s + x ≥ -11
+  b + g - t + x ≥ -11
+  b + g - u + x ≥ -11
+  b + g + x ≥ -1
+  b + g + x - a_1 ≥ -13
+  b + g + x - c_1 ≥ -13
+  b + g + x - e_1 ≥ -13
+  b + g + x - g_1 ≥ -13
+  b + g + x - i_1 ≥ -13
+  b + g + x - j_1 ≥ -13
+  b + g + x - l_1 ≥ -13
+  24*b + 24*g + 24*x - z ≥ -288
+  24*b + 24*g + 24*x - b_1 ≥ -288
+  24*b + 24*g + 24*x - d_1 ≥ -288
+  24*b + 24*g + 24*x - f_1 ≥ -288
+  24*b + 24*g + 24*x - h_1 ≥ -288
+  24*b + 24*g + 24*x - k_1 ≥ -288
+  768*b + 768*g + 768*x - z - b_1 - d_1 - f_1 - h_1 - n_1 + p_1 ≤ -8426
+where
+ b := ↑i
+ c := ↑2 ^ rs.length
+ d := ↑y
+ e := ↑2 ^ n
+ f := ↑a
+ g := ↑n
+ j := ↑(bits i)
+ k := ↑(bits rs.length)
+ l := ↑(bits 1)
+ m := ↑rs[i]
+ o := ↑(bits y)
+ p := ↑(bits a)
+ q := ↑(bits rs[i])
+ r := ↑(a ^^^ rs[i])
+ s := ↑(bits (a ^^^ rs[i]))
+ t := ↑(bits (i + 1))
+ u := ↑(bits (y &&& 1))
+ v := ↑y / 2
+ w := ↑(if y.testBit 0 = true then a ^^^ rs[i] else a)
+ x := ↑(rs.length - (i + 1))
+ z := ↑(cp PrimOp.compare i rs.length).W
+ a_1 := ↑(cp PrimOp.compare i rs.length).C
+ b_1 := ↑(cp PrimOp.compare (y &&& 1) 1).W
+ c_1 := ↑(cp PrimOp.compare (y &&& 1) 1).C
+ d_1 := ↑(cp PrimOp.band y 1).W
+ e_1 := ↑(cp PrimOp.band y 1).C
+ f_1 := ↑(cp PrimOp.shr y 1).W
+ g_1 := ↑(cp PrimOp.shr y 1).C
+ h_1 := ↑(cp PrimOp.add i 1).W
+ i_1 := ↑(cp PrimOp.add i 1).C
+ j_1 := ↑(getEvent (nrows rs) (Value.nat i)).fst.price.W
+ k_1 := ↑(cp PrimOp.bxor a rs[i]).W
+ l_1 := ↑(cp PrimOp.bxor a rs[i]).C
+ m_1 := ↑(rs.length - (i + 1) + 1) * ↑(384 * (n + rs.length + 10))
+ n_1 := ↑(unsatPrice rs n (y >>> 1) (i + 1) a).W
+ o_1 := ↑(unsatPrice rs n (y >>> 1) (i + 1) a).C
+ p_1 := ↑(rs.length - (i + 1)) * ↑(384 * (n + rs.length + 10))
+<joined>/reference/lean/E4-shelf/Shelf4/Rows/UnsatBound.lean:81:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  p_1 ≥ 0
+  o_1 ≥ 0
+  n_1 ≥ 0
+  m_1 ≥ 0
+  m_1 - n_1 ≥ 0
+  m_1 - o_1 ≥ 0
+  l_1 ≥ 0
+  k_1 ≥ 0
+  j_1 ≥ 0
+  i_1 ≥ 0
+  h_1 ≥ 0
+  g_1 ≥ 0
+  f_1 ≥ 0
+  e_1 ≥ 0
+  d_1 ≥ 0
+  c_1 ≥ 0
+  b_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  x ≥ 0
+  w ≥ 0
+  u ≥ 0
+  t ≥ 0
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  g ≥ 0
+  f ≥ 0
+  2*e - f ≥ 1
+  2*e - m ≥ 1
+  2*e - r ≥ 1
+  2*e - w ≥ 1
+  d ≥ 0
+  0 ≤ d - 2*v ≤ 1
+  c - d ≥ 1
+  c - v ≥ 1
+  b ≥ 0
+  b + x ≥ -1
+  b + g - j + x ≥ -11
+  b + g - k + x ≥ -11
+  b + g - l + x ≥ -11
+  b + g - o + x ≥ -11
+  b + g - p + x ≥ -11
+  b + g - q + x ≥ -11
+  b + g - s + x ≥ -11
+  b + g - t + x ≥ -11
+  b + g - u + x ≥ -11
+  b + g + x ≥ -1
+  b + g + x - a_1 ≥ -13
+  b + g + x - c_1 ≥ -13
+  b + g + x - e_1 ≥ -13
+  b + g + x - g_1 ≥ -13
+  b + g + x - i_1 ≥ -13
+  b + g + x - j_1 ≥ -13
+  b + g + x - l_1 ≥ -13
+  24*b + 24*g + 24*x - z ≥ -288
+  24*b + 24*g + 24*x - b_1 ≥ -288
+  24*b + 24*g + 24*x - d_1 ≥ -288
+  24*b + 24*g + 24*x - f_1 ≥ -288
+  24*b + 24*g + 24*x - h_1 ≥ -288
+  24*b + 24*g + 24*x - k_1 ≥ -288
+  768*b + 768*g + 768*x - a_1 - c_1 - e_1 - g_1 - i_1 - o_1 + p_1 ≤ -8449
+where
+ b := ↑i
+ c := ↑2 ^ rs.length
+ d := ↑y
+ e := ↑2 ^ n
+ f := ↑a
+ g := ↑n
+ j := ↑(bits i)
+ k := ↑(bits rs.length)
+ l := ↑(bits 1)
+ m := ↑rs[i]
+ o := ↑(bits y)
+ p := ↑(bits a)
+ q := ↑(bits rs[i])
+ r := ↑(a ^^^ rs[i])
+ s := ↑(bits (a ^^^ rs[i]))
+ t := ↑(bits (i + 1))
+ u := ↑(bits (y &&& 1))
+ v := ↑y / 2
+ w := ↑(if y.testBit 0 = true then a ^^^ rs[i] else a)
+ x := ↑(rs.length - (i + 1))
+ z := ↑(cp PrimOp.compare i rs.length).W
+ a_1 := ↑(cp PrimOp.compare i rs.length).C
+ b_1 := ↑(cp PrimOp.compare (y &&& 1) 1).W
+ c_1 := ↑(cp PrimOp.compare (y &&& 1) 1).C
+ d_1 := ↑(cp PrimOp.band y 1).W
+ e_1 := ↑(cp PrimOp.band y 1).C
+ f_1 := ↑(cp PrimOp.shr y 1).W
+ g_1 := ↑(cp PrimOp.shr y 1).C
+ h_1 := ↑(cp PrimOp.add i 1).W
+ i_1 := ↑(cp PrimOp.add i 1).C
+ j_1 := ↑(getEvent (nrows rs) (Value.nat i)).fst.price.W
+ k_1 := ↑(cp PrimOp.bxor a rs[i]).W
+ l_1 := ↑(cp PrimOp.bxor a rs[i]).C
+ m_1 := ↑(rs.length - (i + 1) + 1) * ↑(384 * (n + rs.length + 10))
+ n_1 := ↑(unsatPrice rs n (y >>> 1) (i + 1) a).W
+ o_1 := ↑(unsatPrice rs n (y >>> 1) (i + 1) a).C
+ p_1 := ↑(rs.length - (i + 1)) * ↑(384 * (n + rs.length + 10))
+<joined>/reference/lean/E4-shelf/Shelf4/Rows/UnsatBound.lean:81:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  q_1 ≥ 0
+  p_1 ≥ 0
+  o_1 ≥ 0
+  n_1 ≥ 0
+  m_1 ≥ 0
+  m_1 - n_1 ≥ 0
+  m_1 - o_1 ≥ 0
+  l_1 ≥ 0
+  k_1 ≥ 0
+  j_1 ≥ 0
+  i_1 ≥ 0
+  h_1 ≥ 0
+  g_1 ≥ 0
+  f_1 ≥ 0
+  e_1 ≥ 0
+  d_1 ≥ 0
+  c_1 ≥ 0
+  b_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  x ≥ 0
+  w ≥ 0
+  u ≥ 0
+  t ≥ 0
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  g ≥ 0
+  f ≥ 0
+  2*e - f ≥ 1
+  2*e - m ≥ 1
+  2*e - r ≥ 1
+  2*e - w ≥ 1
+  d ≥ 0
+  0 ≤ d - 2*v ≤ 1
+  c - d ≥ 1
+  c - v ≥ 1
+  b ≥ 0
+  b + x ≥ -1
+  b + g - j + x ≥ -11
+  b + g - k + x ≥ -11
+  b + g - l + x ≥ -11
+  b + g - o + x ≥ -11
+  b + g - p + x ≥ -11
+  b + g - q + x ≥ -11
+  b + g - s + x ≥ -11
+  b + g - t + x ≥ -11
+  b + g - u + x ≥ -11
+  b + g + x ≥ -1
+  b + g + x - a_1 ≥ -13
+  b + g + x - c_1 ≥ -13
+  b + g + x - e_1 ≥ -13
+  b + g + x - g_1 ≥ -13
+  b + g + x - i_1 ≥ -13
+  b + g + x - j_1 ≥ -13
+  b + g + x - l_1 ≥ -13
+  24*b + 24*g + 24*x - z ≥ -288
+  24*b + 24*g + 24*x - b_1 ≥ -288
+  24*b + 24*g + 24*x - d_1 ≥ -288
+  24*b + 24*g + 24*x - f_1 ≥ -288
+  24*b + 24*g + 24*x - h_1 ≥ -288
+  24*b + 24*g + 24*x - k_1 ≥ -288
+  768*b + 768*g + 768*x - z - b_1 - d_1 - f_1 - h_1 - k_1 - n_1 - p_1 + q_1 ≤ -8424
+where
+ b := ↑i
+ c := ↑2 ^ rs.length
+ d := ↑y
+ e := ↑2 ^ n
+ f := ↑a
+ g := ↑n
+ j := ↑(bits i)
+ k := ↑(bits rs.length)
+ l := ↑(bits 1)
+ m := ↑rs[i]
+ o := ↑(bits y)
+ p := ↑(bits a)
+ q := ↑(bits rs[i])
+ r := ↑(a ^^^ rs[i])
+ s := ↑(bits (a ^^^ rs[i]))
+ t := ↑(bits (i + 1))
+ u := ↑(bits (y &&& 1))
+ v := ↑y / 2
+ w := ↑(if y.testBit 0 = true then a ^^^ rs[i] else a)
+ x := ↑(rs.length - (i + 1))
+ z := ↑(cp PrimOp.compare i rs.length).W
+ a_1 := ↑(cp PrimOp.compare i rs.length).C
+ b_1 := ↑(cp PrimOp.compare (y &&& 1) 1).W
+ c_1 := ↑(cp PrimOp.compare (y &&& 1) 1).C
+ d_1 := ↑(cp PrimOp.band y 1).W
+ e_1 := ↑(cp PrimOp.band y 1).C
+ f_1 := ↑(cp PrimOp.shr y 1).W
+ g_1 := ↑(cp PrimOp.shr y 1).C
+ h_1 := ↑(cp PrimOp.add i 1).W
+ i_1 := ↑(cp PrimOp.add i 1).C
+ j_1 := ↑(getEvent (nrows rs) (Value.nat i)).fst.price.W
+ k_1 := ↑(cp PrimOp.bxor a rs[i]).W
+ l_1 := ↑(cp PrimOp.bxor a rs[i]).C
+ m_1 := ↑(rs.length - (i + 1) + 1) * ↑(384 * (n + rs.length + 10))
+ n_1 := ↑(unsatPrice rs n (y >>> 1) (i + 1) (a ^^^ rs[i])).W
+ o_1 := ↑(unsatPrice rs n (y >>> 1) (i + 1) (a ^^^ rs[i])).C
+ p_1 := ↑(getEvent (nrows rs) (Value.nat i)).fst.work
+ q_1 := ↑(rs.length - (i + 1)) * ↑(384 * (n + rs.length + 10))
+<joined>/reference/lean/E4-shelf/Shelf4/Rows/UnsatBound.lean:81:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  q_1 ≥ 0
+  p_1 ≥ 0
+  o_1 ≥ 0
+  n_1 ≥ 0
+  m_1 ≥ 0
+  m_1 - n_1 ≥ 0
+  m_1 - o_1 ≥ 0
+  l_1 ≥ 0
+  k_1 ≥ 0
+  j_1 ≥ 0
+  i_1 ≥ 0
+  h_1 ≥ 0
+  g_1 ≥ 0
+  f_1 ≥ 0
+  e_1 ≥ 0
+  d_1 ≥ 0
+  c_1 ≥ 0
+  b_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  x ≥ 0
+  w ≥ 0
+  u ≥ 0
+  t ≥ 0
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  g ≥ 0
+  f ≥ 0
+  2*e - f ≥ 1
+  2*e - m ≥ 1
+  2*e - r ≥ 1
+  2*e - w ≥ 1
+  d ≥ 0
+  0 ≤ d - 2*v ≤ 1
+  c - d ≥ 1
+  c - v ≥ 1
+  b ≥ 0
+  b + x ≥ -1
+  b + g - j + x ≥ -11
+  b + g - k + x ≥ -11
+  b + g - l + x ≥ -11
+  b + g - o + x ≥ -11
+  b + g - p + x ≥ -11
+  b + g - q + x ≥ -11
+  b + g - s + x ≥ -11
+  b + g - t + x ≥ -11
+  b + g - u + x ≥ -11
+  b + g + x ≥ -1
+  b + g + x - a_1 ≥ -13
+  b + g + x - c_1 ≥ -13
+  b + g + x - e_1 ≥ -13
+  b + g + x - g_1 ≥ -13
+  b + g + x - i_1 ≥ -13
+  b + g + x - j_1 ≥ -13
+  b + g + x - l_1 ≥ -13
+  24*b + 24*g + 24*x - z ≥ -288
+  24*b + 24*g + 24*x - b_1 ≥ -288
+  24*b + 24*g + 24*x - d_1 ≥ -288
+  24*b + 24*g + 24*x - f_1 ≥ -288
+  24*b + 24*g + 24*x - h_1 ≥ -288
+  24*b + 24*g + 24*x - k_1 ≥ -288
+  768*b + 768*g + 768*x - a_1 - c_1 - e_1 - g_1 - i_1 - l_1 - o_1 - p_1 + q_1 ≤ -8449
+where
+ b := ↑i
+ c := ↑2 ^ rs.length
+ d := ↑y
+ e := ↑2 ^ n
+ f := ↑a
+ g := ↑n
+ j := ↑(bits i)
+ k := ↑(bits rs.length)
+ l := ↑(bits 1)
+ m := ↑rs[i]
+ o := ↑(bits y)
+ p := ↑(bits a)
+ q := ↑(bits rs[i])
+ r := ↑(a ^^^ rs[i])
+ s := ↑(bits (a ^^^ rs[i]))
+ t := ↑(bits (i + 1))
+ u := ↑(bits (y &&& 1))
+ v := ↑y / 2
+ w := ↑(if y.testBit 0 = true then a ^^^ rs[i] else a)
+ x := ↑(rs.length - (i + 1))
+ z := ↑(cp PrimOp.compare i rs.length).W
+ a_1 := ↑(cp PrimOp.compare i rs.length).C
+ b_1 := ↑(cp PrimOp.compare (y &&& 1) 1).W
+ c_1 := ↑(cp PrimOp.compare (y &&& 1) 1).C
+ d_1 := ↑(cp PrimOp.band y 1).W
+ e_1 := ↑(cp PrimOp.band y 1).C
+ f_1 := ↑(cp PrimOp.shr y 1).W
+ g_1 := ↑(cp PrimOp.shr y 1).C
+ h_1 := ↑(cp PrimOp.add i 1).W
+ i_1 := ↑(cp PrimOp.add i 1).C
+ j_1 := ↑(getEvent (nrows rs) (Value.nat i)).fst.price.W
+ k_1 := ↑(cp PrimOp.bxor a rs[i]).W
+ l_1 := ↑(cp PrimOp.bxor a rs[i]).C
+ m_1 := ↑(rs.length - (i + 1) + 1) * ↑(384 * (n + rs.length + 10))
+ n_1 := ↑(unsatPrice rs n (y >>> 1) (i + 1) (a ^^^ rs[i])).W
+ o_1 := ↑(unsatPrice rs n (y >>> 1) (i + 1) (a ^^^ rs[i])).C
+ p_1 := ↑(getEvent (nrows rs) (Value.nat i)).fst.cons
+ q_1 := ↑(rs.length - (i + 1)) * ↑(384 * (n + rs.length + 10))
+<joined>/reference/lean/E4-shelf/Shelf4/Rows/UnsatBound.lean:99:0: warning: unused termination hints, function is not recursive
+'LoomE4.ShelfRows.Price.shl_one_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.ShelfRows.Price.read_row_slot' depends on axioms: [propext, Quot.sound]
+'LoomE4.ShelfRows.Price.unsatPrice_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.699s
+user	0m2.030s
+sys	0m0.650s

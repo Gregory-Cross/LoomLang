@@ -1,0 +1,14 @@
+<scratch>/reference/lean/E4-shelf/ClaimsAudit609.lean:16:49: error: Type mismatch
+  priceClaim n rs w hv hw
+has type
+  ∃ p, Returns program (question n rs 0 w) (if ∀ (r : Nat), r ∈ rs → dot n r w = r.testBit n then yesSat else no) p
+but is expected to have type
+  Returns program (Value.tuple [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w])
+    (if ∀ (r : Nat), r ∈ rs → dot n r w = r.testBit n then
+      Value.case { name := "linear", count := 2 } 0 (Value.tuple [])
+    else Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    (entryQuote.price + Price.mainSatPrice n rs w)
+
+real	0m1.040s
+user	0m0.713s
+sys	0m0.318s

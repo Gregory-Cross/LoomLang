@@ -1,0 +1,15 @@
+<scratch>/reference/lean/E4-shelf/ClaimsAudit609.lean:9:150: error: Type mismatch
+  satClaim v
+has type
+  (∃ σ k o, Runs program σ v k o ∧ o.result = End.returned yesSat) →
+    ∃ n rs w, v = question n rs 0 w ∧ Valid n rs ∧ RowsMath.Solves n rs w
+but is expected to have type
+  (∃ σ k o,
+      Runs program σ v k o ∧ o.result = End.returned (Value.case { name := "linear", count := 2 } 0 (Value.tuple []))) ↔
+    ∃ n rs w,
+      v = Value.tuple [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w] ∧
+        (∀ (r : Nat), r ∈ rs → r < 2 ^ (n + 1)) ∧ w < 2 ^ n ∧ ∀ (r : Nat), r ∈ rs → dot n r w = r.testBit n
+
+real	0m1.322s
+user	0m0.864s
+sys	0m0.440s

@@ -1,0 +1,124 @@
+ConverseMath.lean:48:4: error: Type mismatch
+  span_zero []
+has type
+  Span [] 0
+but is expected to have type
+  Span [] (combine [] y ^^^ combine [] z)
+ConverseMath.lean:64:46: error(lean.unknownIdentifier): Unknown constant `Nat.xor_left_comm`
+ConverseMath.lean:64:46: error(lean.unknownIdentifier): Unknown constant `Nat.xor_left_comm`
+ConverseMath.lean:64:6: error: Type mismatch: After simplification, term
+  he
+ has type
+  Span (r :: rs) (r ^^^ (combine rs (y >>> 1) ^^^ combine rs (z >>> 1)))
+but is expected to have type
+  Span (r :: rs) (combine rs (y >>> 1) ^^^ (r ^^^ combine rs (z >>> 1)))
+ConverseMath.lean:64:46: error(lean.unknownIdentifier): Unknown constant `Nat.xor_left_comm`
+ConverseMath.lean:64:46: error(lean.unknownIdentifier): Unknown constant `Nat.xor_left_comm`
+ConverseMath.lean:64:6: error: Type mismatch: After simplification, term
+  he
+ has type
+  Span (r :: rs) (combine rs (y >>> 1) ^^^ combine rs (z >>> 1))
+but is expected to have type
+  Span (r :: rs) (r ^^^ (combine rs (y >>> 1) ^^^ (r ^^^ combine rs (z >>> 1))))
+ConverseMath.lean:83:58: error: Application type mismatch: The argument
+  h
+has type
+  r.testBit 0 = false
+but is expected to have type
+  r.testBit 0 = true
+in the application
+  hp h
+ConverseMath.lean:82:34: error: unsolved goals
+case true
+p r : Nat
+hp : r.testBit 0 = true → p.testBit 0 = true
+h : r.testBit 0 = true
+⊢ r % 2 = 1 ↔ p % 2 = 1
+ConverseMath.lean:83:39: warning: This simp argument is unused:
+  Nat.testBit_xor
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [elim, h, hp h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ConverseMath.lean:97:17: error: unsolved goals
+case cons.true
+r : Nat
+rs : List Nat
+ih : (∀ (r : Nat), r ∈ rs → r.testBit 0 = false) → ∀ (y : Nat), (combine rs y).testBit 0 = false
+h : ∀ (r_1 : Nat), r_1 ∈ r :: rs → r_1.testBit 0 = false
+y : Nat
+hr : r.testBit 0 = false
+ht : (combine rs (y >>> 1)).testBit 0 = false
+hb : y.testBit 0 = true
+⊢ r % 2 = 1 ↔ combine rs (y >>> 1) % 2 = 1
+ConverseMath.lean:100:46: warning: This simp argument is unused:
+  Nat.testBit_xor
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [combine, hb, hr, ht]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ConverseMath.lean:100:62: warning: This simp argument is unused:
+  hr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [combine, hb, Nat.testBit_xor, ht]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ConverseMath.lean:117:63: error: unsolved goals
+r z : Nat
+b : Bool
+hlo : (2 * z + bitNat b).testBit 0 = b
+hshr : (2 * z + bitNat b) >>> 1 = z
+n : Nat
+ih :
+  (dot n r (2 * z + bitNat b) ^^ r.testBit n && (2 * z + bitNat b).testBit n) = (dot n (r >>> 1) z ^^ r.testBit 0 && b)
+⊢ (bitNat b + 2 * (2 * z + bitNat b) >>> 1).testBit (n + 1) = (2 * z + bitNat b).testBit (1 + n)
+ConverseMath.lean:125:29: error: unsolved goals
+case false.true.false
+n p r x : Nat
+hp : dot n p x = p.testBit n
+he : dot n r x = r.testBit n
+⊢ False
+
+case false.true.true
+n p r x : Nat
+hp : dot n p x = p.testBit n
+he : dot n r x = r.testBit n
+⊢ False
+
+case true.false.false
+n p r x : Nat
+hp : dot n p x = p.testBit n
+he : dot n r x = r.testBit n
+⊢ False
+
+case true.false.true
+n p r x : Nat
+hp : dot n p x = p.testBit n
+he : dot n r x = r.testBit n
+⊢ False
+ConverseMath.lean:137:13: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  0 ≤ a ≤ 1
+  a + 2*c - 2*d ≥ 0
+where
+ a := ↑(bitNat b)
+ c := ↑z
+ d := ↑2 ^ n
+ConverseMath.lean:162:6: error: Type mismatch: After simplification, term
+  span_member rs 1 hm
+ has type
+  Span rs 1
+but is expected to have type
+  ∃ y, y < 2 ^ rs.length ∧ combine rs y = 1
+ConverseMath.lean:222:4: error: Type mismatch: After simplification, term
+  hz
+ has type
+  Span rs (2 ^ (n + 1))
+but is expected to have type
+  ∃ y, y < 2 ^ rs.length ∧ combine rs y = 2 ^ (n + 1)
+'RowsMath.inconsistent_has_combination' depends on axioms: [propext, sorryAx, Quot.sound]

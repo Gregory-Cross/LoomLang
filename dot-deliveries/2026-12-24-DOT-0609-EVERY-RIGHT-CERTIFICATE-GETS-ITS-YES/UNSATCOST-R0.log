@@ -1,0 +1,111 @@
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/UnsatCost.lean:59:33: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.403 = ?m.403
+but is expected to have type
+  analyse e1 { name := "truth", count := 2 }
+      [(0, Expr.loc { definition := "unsat", occurrence := "s19" } 7),
+        (1,
+          Expr.prim { definition := "unsat", occurrence := "s20" } PrimOp.bxor
+            (Expr.loc { definition := "unsat", occurrence := "s21" } 7)
+            (Expr.get { definition := "unsat", occurrence := "s22" }
+              (Expr.loc { definition := "unsat", occurrence := "s23" } 2)
+              (Expr.loc { definition := "unsat", occurrence := "s24" } 6)))]
+      none ?m.395 =
+    some
+      (Control.eval e2
+        (Expr.prim { definition := "unsat", occurrence := "s20" } PrimOp.bxor
+          (Expr.loc { definition := "unsat", occurrence := "s21" } 7)
+          (Expr.get { definition := "unsat", occurrence := "s22" }
+            (Expr.loc { definition := "unsat", occurrence := "s23" } 2)
+            (Expr.loc { definition := "unsat", occurrence := "s24" } 6))))
+in the application
+  computes_caseOf ?m.401 rfl
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/UnsatCost.lean:78:70: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  f ≥ 0
+  e ≥ 0
+  e + k + m - o - p - q ≥ 1
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+where
+ b := ↑rs.length
+ c := ↑i
+ d := ↑(a' ^^^ combine (List.drop (i + 1) rs) (y >>> 1))
+ e := ↑(primEvent PrimOp.shr (Value.nat y) (Value.nat 1)).fst.price.W
+ f := ↑localQuote.price.W
+ j := ↑literalQuote.price.W
+ k := ↑(primEvent PrimOp.add (Value.nat i) (Value.nat 1)).fst.price.W
+ l := ↑callQuote.price.W
+ m := ↑(unsatPrice rs n (y >>> 1) (i + 1) (if y % 2 = 1 then a ^^^ rs[i] else a)).W
+ o := ↑(shrQuote y 1).price.W
+ p := ↑(addQuote i 1).price.W
+ q := ↑(unsatPrice rs n (y >>> 1) (i + 1) a').W
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/UnsatCost.lean:78:70: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  f ≥ 0
+  e ≥ 0
+  e + k + m - o - p - q ≥ 1
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+where
+ b := ↑rs.length
+ c := ↑i
+ d := ↑(a' ^^^ combine (List.drop (i + 1) rs) (y >>> 1))
+ e := ↑(primEvent PrimOp.shr (Value.nat y) (Value.nat 1)).fst.price.C
+ f := ↑localQuote.price.C
+ j := ↑literalQuote.price.C
+ k := ↑(primEvent PrimOp.add (Value.nat i) (Value.nat 1)).fst.price.C
+ l := ↑callQuote.price.C
+ m := ↑(unsatPrice rs n (y >>> 1) (i + 1) (if y % 2 = 1 then a ^^^ rs[i] else a)).C
+ o := ↑(shrQuote y 1).price.C
+ p := ↑(addQuote i 1).price.C
+ q := ↑(unsatPrice rs n (y >>> 1) (i + 1) a').C
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/UnsatCost.lean:90:28: error: Application type mismatch: The argument
+  g
+has type
+  Computes program env
+    (Expr.call { definition := "unsat", occurrence := "s1" } 2
+      [Expr.loc { definition := "unsat", occurrence := "s2" } 4,
+        Expr.loc { definition := "unsat", occurrence := "s3" } 1])
+    (tr 0) (localQuote.price + localQuote.price + callQuote.price + scalarPrice rs.length rs.length)
+but is expected to have type
+  Computes program [nrows rs, Value.nat rs.length, Value.nat n, Value.nat y, Value.nat rs.length, Value.nat (2 ^ n)]
+    (Expr.call { definition := "unsat", occurrence := "s1" } 2
+      [Expr.loc { definition := "unsat", occurrence := "s2" } 4,
+        Expr.loc { definition := "unsat", occurrence := "s3" } 1])
+    ?m.799 (ug rs.length rs.length)
+in the application
+  computes_caseOf g
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/UnsatCost.lean:90:54: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.822 = ?m.822
+but is expected to have type
+  analyse e1 ?m.812 ?m.813 ?m.814 (tr 1) = some (Control.eval ?m.825 (Expr.lit ?m.826 yesUnsat))
+in the application
+  computes_caseOf g2 rfl
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/UnsatCost.lean:93:0: warning: unused termination hints, function is not recursive
+'LoomE4.ShelfRows.Price.unsatCompute' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m2.311s
+user	0m1.695s
+sys	0m0.611s

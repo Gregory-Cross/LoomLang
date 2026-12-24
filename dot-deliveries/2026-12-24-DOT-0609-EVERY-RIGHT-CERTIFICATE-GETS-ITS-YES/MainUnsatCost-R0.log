@@ -1,0 +1,29 @@
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/MainUnsatCost.lean:16:251: error: Type mismatch: After simplification, term
+  computes_call (obtains_two hs2 hs4) rfl rfl (eqCompute 4 4)
+ has type
+  Computes program [question n rs 1 w]
+    (Expr.call { definition := "main", occurrence := "s1" } 0
+      [Expr.len { definition := "main", occurrence := "s2" } (Expr.loc { definition := "main", occurrence := "s3" } 0),
+        Expr.lit { definition := "main", occurrence := "s4" } (Value.nat 4)])
+    (tr 1) (rd + (lengthEvent (question n rs 1 w)).fst.price + lit + callQuote.price + scalarPrice 4 4)
+but is expected to have type
+  Computes program [question n rs 1 w]
+    (Expr.call { definition := "main", occurrence := "s1" } 0
+      [Expr.len { definition := "main", occurrence := "s2" } (Expr.loc { definition := "main", occurrence := "s3" } 0),
+        Expr.lit { definition := "main", occurrence := "s4" } (Value.nat 4)])
+    (tr 1) (rd + (lengthEvent (question n rs 1 w)).fst.price + lit + call + scalarPrice 4 4)
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/MainUnsatCost.lean:30:215: error: Type mismatch
+  computes_len hs24
+has type
+  Computes program [Value.nat w, Value.nat 1, nrows rs, Value.nat n, Value.tuple [], question n rs 1 w]
+    (Expr.len ?m.514 (Expr.loc { definition := "main", occurrence := "s24" } 2)) (lengthEvent (nrows rs)).snd
+    (rd + (lengthEvent (nrows rs)).fst.price)
+but is expected to have type
+  Computes program [Value.nat w, Value.nat 1, nrows rs, Value.nat n, Value.tuple [], question n rs 1 w]
+    (Expr.len { definition := "main", occurrence := "s23" } (Expr.loc { definition := "main", occurrence := "s24" } 2))
+    (Value.nat rs.length) (rd + (lengthEvent (nrows rs)).fst.price)
+'LoomE4.ShelfRows.Price.mainUnsatReturns' depends on axioms: [propext, sorryAx, choice, Quot.sound]
+
+real	0m2.023s
+user	0m1.669s
+sys	0m0.349s

@@ -1,0 +1,401 @@
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/UnsatBound.lean
+@@ -0,0 +1,106 @@
++import Shelf4.Rows.UnsatCost
++import Shelf4.Rows.TariffBound
++namespace LoomE4.ShelfRows.Price
++open LoomE4 RowsMath
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++
++theorem mostOf_coarse (t:Nat) : mostOf (bits t)≤2*t+1 := by
++  by_cases h:t=0
++  · subst t;decide
++  · have hp:=two_pow_le h
++    have hb:=bits_pos t
++    have he:2^(bits t)=2^(bits t-1)*2 := by
++      rw [← Nat.pow_succ]
++      congr 1
++      omega
++    unfold mostOf
++    omega
++
++theorem shl_one_slot (D t:Nat) (ht:t+1≤D) (hd:10≤D) :
++    cp .shl 1 t ≤ ⟨32*D+32,D⟩ := by
++  have hm:=mostOf_coarse t
++  have hb:=bits_coarse t
++  have hp:=bits_coarse (2*(1+mostOf (bits t)+2))
++  constructor <;> simp [cp,primEvent,shlQuote,Quote.price,show bits 1=1 from by decide] <;> omega
++
++theorem read_row_slot (D:Nat) (rs:List Nat) (i:Nat) (hi:i<rs.length)
++    (hw:bits i≤D) :
++    (getEvent (nrows rs) (.nat i)).1.price ≤ ⟨D+2,0⟩ := by
++  have hh : i<(rs.map Value.nat).length := by simpa using hi
++  constructor <;> simp [nrows,getEvent,List.getElem?_eq_getElem hh,Quote.price,Quote.known] <;> omega
++
++theorem unsatPrice_bound (rs:List Nat) (n y i a:Nat) (hi:i≤rs.length)
++    (hv:Valid n rs) (hy:y<2^rs.length) (ha:a<2^(n+1)) :
++    unsatPrice rs n y i a ≤ scale (rs.length-i+1) ⟨384*(n+rs.length+10),384*(n+rs.length+10)⟩ := by
++  let D:=n+rs.length+10
++  have hd:10≤D:=by dsimp [D];omega
++  have hiw:bits i≤D:=Nat.le_trans (bits_coarse i) (by dsimp [D];omega)
++  have hmw:bits rs.length≤D:=Nat.le_trans (bits_coarse _) (by dsimp [D];omega)
++  have h1w:bits 1≤D:=by rw [show bits 1=1 from by decide];omega
++  have hgw:=cmp_slot D i rs.length hiw hmw
++  rw [unsatPrice]
++  by_cases h:i<rs.length
++  · simp only [h,dite_eq_left]
++    have hr:=hv rs[i] (List.getElem_mem h)
++    have hyw:bits y≤D:=Nat.le_trans (width_word _ _ hy) (by dsimp [D];omega)
++    have haw:bits a≤D:=Nat.le_trans (width_word _ _ ha) (by dsimp [D];omega)
++    have hrw:bits rs[i]≤D:=Nat.le_trans (width_word _ _ hr) (by dsimp [D];omega)
++    have hx:=Nat.xor_lt_two_pow ha hr
++    have hxw:bits (a^^^rs[i])≤D:=Nat.le_trans (width_word _ _ hx) (by dsimp [D];omega)
++    have hi1w:bits (i+1)≤D:=Nat.le_trans (bits_coarse _) (by dsimp [D];omega)
++    have hbit:bits (y&&&1)≤D:=Nat.le_trans
++      (bits_mono (Nat.and_le_right (n:=y) (m:=1))) h1w
++    have hc:=cmp_slot D (y&&&1) 1 hbit h1w
++    have hb:=and_slot D y hyw (by omega)
++    have hshr:=shr_slot D y 1 hyw h1w
++    have hadd:=add_slot D i 1 hiw h1w hi1w
++    have hg:=read_row_slot D rs i h hiw
++    have hxor:=xor_slot D a rs[i] haw hrw hxw
++    have hy':y>>>1<2^rs.length:=Nat.lt_of_le_of_lt (Nat.shiftRight_le y 1) hy
++    have ha':(if y.testBit 0 then a^^^rs[i] else a)<2^(n+1):=by split <;> assumption
++    have ih:=unsatPrice_bound rs n (y>>>1) (i+1) _ (by omega) hv hy' ha'
++    have hcount:rs.length-i+1=(rs.length-(i+1)+1)+1:=by omega
++    rw [hcount]
++    cases hh:y.testBit 0 <;> constructor
++    all_goals
++      have a1:=hgw.1; have a2:=hgw.2
++      have b1:=hc.1; have b2:=hc.2
++      have c1:=hb.1; have c2:=hb.2
++      have d1:=hshr.1; have d2:=hshr.2
++      have e1:=hadd.1; have e2:=hadd.2
++      have f1:=hg.1; have f2:=hg.2
++      have g1:=hxor.1; have g2:=hxor.2
++      have k1:=ih.1; have k2:=ih.2
++      simp only [slotBound] at a1 a2 b1 b2 c1 c2 d1 d2 e1 e2 g1 g2
++      simp only [hh,ite_false,ite_true,scale,D,Nat.add_mul,Nat.one_mul] at k1 k2
++      simp only [Quote.price] at f1 f2
++      simp only [ug,ux,ur,h,dite_eq_left,hh,ite_false,ite_true,scalarPrice,rd,lit,call,
++        localQuote,literalQuote,callQuote,Quote.price,Quote.known,Pair.add_W,Pair.add_C,
++        scale,Nat.add_mul,Nat.one_mul]
++      dsimp [D] at *
++      omega
++  · simp only [h,dite_eq_right]
++    have haw:bits a≤D:=Nat.le_trans (width_word _ _ ha) (by dsimp [D];omega)
++    have hnw:bits (2^n)≤D:=by rw [bits_two_pow]; dsimp [D];omega
++    have hcmp:=cmp_slot D a (2^n) haw hnw
++    have hsh:=shl_one_slot D n (by dsimp [D];omega) hd
++    have hcount:rs.length-i+1=1:=by omega
++    rw [hcount]
++    constructor
++    all_goals
++      have a1:=hgw.1;have a2:=hgw.2
++      have b1:=hcmp.1;have b2:=hcmp.2
++      have c1:=hsh.1;have c2:=hsh.2
++      simp only [slotBound] at a1 a2 b1 b2
++      simp only [ug,ue,scalarPrice,rd,lit,call,localQuote,literalQuote,callQuote,Quote.price,
++        Quote.known,Pair.add_W,Pair.add_C,scale,Nat.one_mul]
++      dsimp [D] at *
++      omega
++termination_by rs.length-i
++decreasing_by omega
++
++#print axioms shl_one_slot
++#print axioms read_row_slot
++#print axioms unsatPrice_bound
++end LoomE4.ShelfRows.Price
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/UnsatCost.lean
+@@ -0,0 +1,96 @@
++import Shelf4.Rows.Converse
++import Shelf4.Rows.ParityCost
++namespace LoomE4.ShelfRows.Price
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++open LoomE4 RowsMath
++def ug (m i:Nat):Pair:=rd+rd+call+scalarPrice i m
++def ue (n a:Nat):Pair:=rd+(lit+rd+cp .shl 1 n)+call+scalarPrice a (2^n)+lit
++def ux (rs:List Nat) (i y a:Nat):Pair:=(rd+lit+cp .band y 1)+lit+call+scalarPrice (y&&&1) 1+
++  if h:i<rs.length then if y.testBit 0 then rd+(rd+rd+(getEvent (nrows rs) (.nat i)).1.price)+cp .bxor a rs[i] else rd
++  else rd
++def ur (i y:Nat):Pair:=rd+rd+rd+(rd+lit+cp .shr y 1)+(rd+lit+cp .add i 1)+rd+call
++def unsatPrice (rs:List Nat) (n y i a:Nat):Pair:=
++ if h:i<rs.length then ug rs.length i+ux rs i y a+ur i y+
++    unsatPrice rs n (y>>>1) (i+1) (if y.testBit 0 then a^^^rs[i] else a)
++ else ug rs.length i+ue n a
++termination_by rs.length-i
++decreasing_by omega
++
++theorem unsatCompute (rs:List Nat) (n y i a:Nat) (hi:i≤rs.length):
++    Computes program [nrows rs,.nat rs.length,.nat n,.nat y,.nat i,.nat a] body_unsat
++      (if (a^^^combine (rs.drop i) y)=2^n then yesUnsat else no) (unsatPrice rs n y i a) := by
++  rw [body_unsat,unsatPrice]
++  let env:List Value := [nrows rs,.nat rs.length,.nat n,.nat y,.nat i,.nat a]
++  have h2:=computes_loc (P:=program) (env:=env) (s:=⟨"unsat","s2"⟩) (i:=4) rfl
++  have h3:=computes_loc (P:=program) (env:=env) (s:=⟨"unsat","s3"⟩) (i:=1) rfl
++  have g:=computes_call (s:=⟨"unsat","s1"⟩) (f:=2) (obtains_two h2 h3) (d:=def_lt) rfl rfl (ltCompute i rs.length)
++  let e1:=Value.tuple []::env
++  by_cases h:i<rs.length
++  · simp only [h,dite_eq_left,ite_true] at g ⊢
++    let e2:=Value.tuple []::e1
++    have h16:=computes_loc (P:=program) (env:=e1) (s:=⟨"unsat","s16"⟩) (i:=4) rfl
++    have h17:=computes_lit (P:=program) (env:=e1) (s:=⟨"unsat","s17"⟩) (v:=.nat 1)
++    have h15:=computes_and (s:=⟨"unsat","s15"⟩) h16 h17
++    have h18:=computes_lit (P:=program) (env:=e1) (s:=⟨"unsat","s18"⟩) (v:=.nat 1)
++    have gg:=computes_call (s:=⟨"unsat","s14"⟩) (f:=0) (obtains_two h15 h18) (d:=def_eq) rfl rfl (eqCompute (y&&&1) 1)
++    let a' := if y.testBit 0 then a^^^rs[i] else a
++    let ex:Expr := .caseOf ⟨"unsat","s13"⟩ (.call ⟨"unsat","s14"⟩ 0 [(.prim ⟨"unsat","s15"⟩ .band (.loc ⟨"unsat","s16"⟩ 4) (.lit ⟨"unsat","s17"⟩ (.nat 1))),.lit ⟨"unsat","s18"⟩ (.nat 1)]) ⟨"truth",2⟩ [(0,.loc ⟨"unsat","s19"⟩ 7),(1,.prim ⟨"unsat","s20"⟩ .bxor (.loc ⟨"unsat","s21"⟩ 7) (.get ⟨"unsat","s22"⟩ (.loc ⟨"unsat","s23"⟩ 2) (.loc ⟨"unsat","s24"⟩ 6)))] none
++    have au:Computes program e1 ex (.nat a') (ux rs i y a) := by
++      cases hb:y.testBit 0
++      · have he:(y&&&1)≠1:=by rw [←bitNat_low,hb];decide
++        rw [ite_eq_right he] at gg
++        have h19:=computes_loc (P:=program) (env:=e2) (s:=⟨"unsat","s19"⟩) (i:=7) rfl
++        unfold ex
++        simp only [a',hb,ite_false,ux,h,dite_eq_left]
++        exact computes_caseOf gg rfl h19
++      · have he:(y&&&1)=1:=by rw [←bitNat_low,hb];rfl
++        rw [ite_eq_left he] at gg
++        have h21:=computes_loc (P:=program) (env:=e2) (s:=⟨"unsat","s21"⟩) (i:=7) rfl
++        have h23:=computes_loc (P:=program) (env:=e2) (s:=⟨"unsat","s23"⟩) (i:=2) rfl
++        have h24:=computes_loc (P:=program) (env:=e2) (s:=⟨"unsat","s24"⟩) (i:=6) rfl
++        have h22:=computes_get (s:=⟨"unsat","s22"⟩) h23 h24
++        change Computes program e2 _ (getEvent (nrows rs) (.nat i)).2 _ at h22
++        rw [get_nrows rs i h] at h22
++        have h20:=computes_xor (s:=⟨"unsat","s20"⟩) h21 h22
++        unfold ex
++        simp only [a',hb,ite_true,ux,h,dite_eq_left]
++        exact computes_caseOf gg rfl h20
++    let e3:=Value.nat a'::e1
++    have h26:=computes_loc (P:=program) (env:=e3) (s:=⟨"unsat","s26"⟩) (i:=2) rfl
++    have h27:=computes_loc (P:=program) (env:=e3) (s:=⟨"unsat","s27"⟩) (i:=3) rfl
++    have h28:=computes_loc (P:=program) (env:=e3) (s:=⟨"unsat","s28"⟩) (i:=4) rfl
++    have h30:=computes_loc (P:=program) (env:=e3) (s:=⟨"unsat","s30"⟩) (i:=5) rfl
++    have h31:=computes_lit (P:=program) (env:=e3) (s:=⟨"unsat","s31"⟩) (v:=.nat 1)
++    have h29:=computes_shr (s:=⟨"unsat","s29"⟩) h30 h31
++    have h33:=computes_loc (P:=program) (env:=e3) (s:=⟨"unsat","s33"⟩) (i:=6) rfl
++    have h34:=computes_lit (P:=program) (env:=e3) (s:=⟨"unsat","s34"⟩) (v:=.nat 1)
++    have h32:=computes_add (s:=⟨"unsat","s32"⟩) h33 h34
++    have h35:=computes_loc (P:=program) (env:=e3) (s:=⟨"unsat","s35"⟩) (i:=0) rfl
++    have ih:=unsatCompute rs n (y>>>1) (i+1) a' (by omega)
++    have hh:(a^^^combine (rs.drop i) y)=(a'^^^combine (rs.drop (i+1)) (y>>>1)):=by
++      rw [List.drop_eq_getElem_cons h,combine_step]
++      cases hb:y.testBit 0 <;> simp [hb,a']
++    rw [hh]
++    have hc:=computes_call (s:=⟨"unsat","s25"⟩) (f:=6) (obtains_cons h26 (obtains_cons h27 (obtains_cons h28 (obtains_cons h29 (obtains_two h32 h35))))) (d:=def_unsat) rfl rfl ih
++    refine Computes.cast (computes_caseOf g rfl (computes_let au hc)) ?_
++    apply Pair.ext' <;> simp [ug,ur,rd,lit,call,cp,primEvent,a',Nat.add_assoc] <;> omega
++  · have he:i=rs.length:=by omega
++    subst i
++    simp only [Nat.lt_irrefl,dite_eq_right,ite_false,List.drop_length,combine,Nat.xor_zero] at g ⊢
++    have h6:=computes_loc (P:=program) (env:=e1) (s:=⟨"unsat","s6"⟩) (i:=6) rfl
++    have h8:=computes_lit (P:=program) (env:=e1) (s:=⟨"unsat","s8"⟩) (v:=.nat 1)
++    have h9:=computes_loc (P:=program) (env:=e1) (s:=⟨"unsat","s9"⟩) (i:=3) rfl
++    have h7:=computes_shl (s:=⟨"unsat","s7"⟩) h8 h9
++    rw [shl_one] at h7
++    have g2:=computes_call (s:=⟨"unsat","s5"⟩) (f:=0) (obtains_two h6 h7) (d:=def_eq) rfl rfl (eqCompute a (2^n))
++    by_cases hEq:a=2^n
++    · rw [ite_eq_left hEq] at g2 ⊢
++      exact computes_caseOf g rfl (computes_caseOf g2 rfl computes_lit)
++    · rw [ite_eq_right hEq] at g2 ⊢
++      exact computes_caseOf g rfl (computes_caseOf g2 rfl computes_lit)
++termination_by rs.length-i
++decreasing_by omega
++#print axioms unsatCompute
++end LoomE4.ShelfRows.Price
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Whole.lean
+@@ -0,0 +1,61 @@
++import Shelf4.Rows.Converse
++import Shelf4.Rows.Existence
++namespace LoomE4.ShelfRows
++open RowsMath Classical
++set_option linter.unusedSimpArgs false
++set_option maxHeartbeats 20000000
++theorem sat_any_iff (v:Value):
++    (∃ σ k o, Runs program σ v k o ∧ o.result=.returned yesSat) ↔
++    ∃ n rs w, v=question n rs 0 w ∧ Valid n rs ∧ RowsMath.Solves n rs w := by
++  constructor
++  · rintro ⟨σ,k,o,h,hr⟩
++    obtain ⟨n,rs,mode,w,hv,hvalid,hs|hu⟩:=rowsRun σ v k o h yesSat (.inl rfl) hr
++    · obtain ⟨rfl,_,hs⟩:=hs
++      exact ⟨n,rs,w,hv,hvalid,hs⟩
++    · simp [yesSat,yesUnsat] at hu
++  · rintro ⟨n,rs,w,rfl,hv,hs⟩
++    exact value_iff_run.1 ((sat_yes_iff n rs w hv hs.1).2 hs)
++theorem unsat_any_iff (v:Value):
++    (∃ σ k o, Runs program σ v k o ∧ o.result=.returned yesUnsat) ↔
++    ∃ n rs w, v=question n rs 1 w ∧ Valid n rs ∧ w<2^rs.length ∧ combine rs w=2^n := by
++  constructor
++  · rintro ⟨σ,k,o,h,hr⟩
++    obtain ⟨n,rs,mode,w,hv,hvalid,hs|hu⟩:=rowsRun σ v k o h yesUnsat (.inr rfl) hr
++    · simp [yesSat,yesUnsat] at hs
++    · obtain ⟨rfl,_,hw,_⟩:=hu
++      have hh:=value_of_run h hr
++      rw [hv] at hh
++      exact ⟨n,rs,w,hv,hvalid,hw,(unsat_yes_iff n rs w hvalid hw).1 hh⟩
++  · rintro ⟨n,rs,w,rfl,hv,hw,hc⟩
++    exact value_iff_run.1 ((unsat_yes_iff n rs w hv hw).2 hc)
++
++theorem unsat_certificate_iff (n:Nat) (rs:List Nat) (hv:Valid n rs):
++    RowsMath.Inconsistent n rs ↔ ∃ w, w<2^rs.length ∧ ∃ p,Returns program (question n rs 1 w) yesUnsat p := by
++  constructor
++  · intro h
++    obtain ⟨w,hw,hc⟩:=RowsMath.inconsistent_has_combination n rs hv h
++    exact ⟨w,hw,(unsat_returns_iff n rs w hv hw).2 hc⟩
++  · rintro ⟨w,hw,hp⟩
++    exact contradiction_sound n rs w ((unsat_returns_iff n rs w hv hw).1 hp)
++
++theorem sat_any_return (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^n)
++    {σ k o v} (h:Runs program σ (question n rs 0 w) k o) (hr:o.result=.returned v):
++    v=(if RowsMath.Solves n rs w then yesSat else no) := by
++  have hh:=value_of_run h hr
++  change program.value 7 [question n rs 0 w]=some v at hh
++  rw [sat_answer n rs w hv hw] at hh
++  exact (Option.some.inj hh).symm
++theorem unsat_any_return (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^rs.length)
++    {σ k o v} (h:Runs program σ (question n rs 1 w) k o) (hr:o.result=.returned v):
++    v=(if combine rs w=2^n then yesUnsat else no) := by
++  have hh:=value_of_run h hr
++  change program.value 7 [question n rs 1 w]=some v at hh
++  rw [unsat_answer n rs w hv hw] at hh
++  exact (Option.some.inj hh).symm
++
++#print axioms sat_any_iff
++#print axioms unsat_any_iff
++#print axioms unsat_certificate_iff
++#print axioms sat_any_return
++#print axioms unsat_any_return
++end LoomE4.ShelfRows
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -5,3 +5,8 @@
+ import Shelf4.Cost.Answer
+ import Shelf4.Proth.Cost
+ import Shelf4.Rows.Examples
++import Shelf4.Rows.Whole
++import Shelf4.Rows.Allowance
++import Shelf4.Rows.GrantFailure
++import Shelf4.Rows.ExistenceControls
++import Shelf4.Rows.Claims609
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/RowsAudit609.lean
+@@ -0,0 +1,73 @@
++import Shelf4.Rows.Claims609
++import Shelf4.Rows.Allowance
++import Shelf4.Rows.GrantFailure
++import Shelf4.Rows.ExistenceControls
++namespace LoomE4.ShelfRows
++open RowsMath Price Classical
++-- The exact recursive words, not an unexamined predicate with a friendly name.
++example (n:Nat)(rs:List Nat)(w:Nat): question n rs 0 w = .tuple [.nat n,.tuple (rs.map .nat),.nat 0,.nat w] := rfl
++example (n:Nat)(rs:List Nat): Valid n rs ↔ (∀ r∈rs,r<2^(n+1)) := Iff.rfl
++example (n:Nat)(rs:List Nat)(w:Nat): RowsMath.Solves n rs w ↔ w<2^n∧∀ r∈rs,dot n r w=r.testBit n := Iff.rfl
++example (n:Nat)(rs:List Nat): RowsMath.Inconsistent n rs ↔ ¬∃ x,x<2^n∧∀ r∈rs,dot n r x=r.testBit n := Iff.rfl
++example (r w:Nat):dot 0 r w=false:=rfl
++example (n r w:Nat):dot (n+1) r w=(dot n r w ^^ (r.testBit n && w.testBit n)):=rfl
++example (w:Nat):combine [] w=0:=rfl
++example (r:Nat)(rs:List Nat)(w:Nat):combine (r::rs) w=(if w.testBit 0 then r else 0)^^^combine rs (w>>>1):=rfl
++example (n:Nat)(rs:List Nat)(hv:∀ r∈rs,r<2^(n+1)):
++ (¬∃ x,x<2^n∧∀ r∈rs,dot n r x=r.testBit n) ↔ ∃ w<2^rs.length, combine rs w=2^n :=
++ ⟨inconsistent_has_combination n rs hv,fun ⟨w,_,h⟩=>contradiction_sound n rs w h⟩
++
++-- A raw yes iff exact submitted witness, for arbitrary input, schedule and allowance.
++example (x:Value):
++ (∃ σ k o,Runs program σ x k o∧o.result=.returned (.case ⟨"linear",2⟩ 0 (.tuple []))) ↔
++ ∃ (n:Nat)(rs:List Nat)(w:Nat),x=.tuple [.nat n,.tuple (rs.map .nat),.nat 0,.nat w] ∧
++ (∀ r∈rs,r<2^(n+1)) ∧ w<2^n ∧ ∀ r∈rs,dot n r w=r.testBit n := sat_any_iff x
++example (x:Value):
++ (∃ σ k o,Runs program σ x k o∧o.result=.returned (.case ⟨"linear",2⟩ 1 (.tuple []))) ↔
++ ∃ (n:Nat)(rs:List Nat)(w:Nat),x=.tuple [.nat n,.tuple (rs.map .nat),.nat 1,.nat w] ∧
++ (∀ r∈rs,r<2^(n+1)) ∧ w<2^rs.length ∧ combine rs w=2^n := unsat_any_iff x
++-- Any actual returned answer on these eligible forms has exactly the classified constructor.
++example (n:Nat)(rs:List Nat)(w:Nat)(hv:∀ r∈rs,r<2^(n+1))(hw:w<2^n) {σ k o v}
++ (h:Runs program σ (.tuple [.nat n,.tuple (rs.map .nat),.nat 0,.nat w]) k o)(hr:o.result=.returned v):
++ v=(if w<2^n∧∀ r∈rs,dot n r w=r.testBit n then .case ⟨"linear",2⟩ 0 (.tuple []) else .case ⟨"truth",2⟩ 0 (.tuple [])) :=
++ by
++  have hh:=sat_any_return n rs w hv hw h hr
++  by_cases hs:∀ r∈rs,dot n r w=r.testBit n <;> simpa [RowsMath.Solves,hw,hs,yesSat,no,tr] using hh
++example (n:Nat)(rs:List Nat)(w:Nat)(hv:∀ r∈rs,r<2^(n+1))(hw:w<2^rs.length) {σ k o v}
++ (h:Runs program σ (.tuple [.nat n,.tuple (rs.map .nat),.nat 1,.nat w]) k o)(hr:o.result=.returned v):
++ v=(if combine rs w=2^n then .case ⟨"linear",2⟩ 1 (.tuple []) else .case ⟨"truth",2⟩ 0 (.tuple [])) :=
++ unsat_any_return n rs w hv hw h hr
++-- Grant formula unfolded, paired coordinatewise. n=0, m=0 are admitted.
++def p (n m b:Nat):Nat:=512*(n+m+10)+(m+1)*(256*(n+m+10)+384*(n+m+10)+(b+1)*(128*(n+m+10)))
++example (n m b:Nat):grant n m b=⟨p n m b,p n m b⟩:=rfl
++example (n:Nat)(rs:List Nat)(w b:Nat)(hv:∀ r∈rs,r<2^(n+1))(hw:w<2^n)(hb:n≤2^b)(k:Pair)
++ (hW:p n rs.length b≤k.W)(hC:p n rs.length b≤k.C):
++ ∃ o,Runs program none (.tuple [.nat n,.tuple (rs.map .nat),.nat 0,.nat w]) k o ∧
++  (∀ o',Runs program none (.tuple [.nat n,.tuple (rs.map .nat),.nat 0,.nat w]) k o'→o'=o) ∧
++  o.result=.returned (if ∀ r∈rs,dot n r w=r.testBit n then .case ⟨"linear",2⟩ 0 (.tuple []) else .case ⟨"truth",2⟩ 0 (.tuple [])) ∧
++  (total o.trace).W≤p n rs.length b ∧ (total o.trace).C≤p n rs.length b :=
++ enough_sat n rs w b hv hw hb k ⟨hW,hC⟩
++example (n:Nat)(rs:List Nat)(w b:Nat)(hv:∀ r∈rs,r<2^(n+1))(hw:w<2^rs.length)(k:Pair)
++ (hW:p n rs.length b≤k.W)(hC:p n rs.length b≤k.C):
++ ∃ o,Runs program none (.tuple [.nat n,.tuple (rs.map .nat),.nat 1,.nat w]) k o ∧
++  (∀ o',Runs program none (.tuple [.nat n,.tuple (rs.map .nat),.nat 1,.nat w]) k o'→o'=o) ∧
++  o.result=.returned (if combine rs w=2^n then .case ⟨"linear",2⟩ 1 (.tuple []) else .case ⟨"truth",2⟩ 0 (.tuple [])) ∧
++  (total o.trace).W≤p n rs.length b ∧ (total o.trace).C≤p n rs.length b :=
++ enough_unsat n rs w b hv hw k ⟨hW,hC⟩
++example : (List.range 658 |>.map fun j=>max 1 j).sum=216154 := by decide +kernel
++example : 4*(658+1)*(0+2)*(1+40)=216152 := by decide
++example : (List.range 657 |>.map fun j=>max 1 j).sum=215497 := by decide +kernel
++example : 4*(657+1)*(0+2)*(1+40)=215824 := by decide
++example : program.admitted=true := program_admitted
++example : program.screened=true := program_screened
++#print axioms RowsMath.inconsistent_has_combination
++#print axioms sat_any_iff
++#print axioms unsat_any_iff
++#print axioms sat_any_return
++#print axioms unsat_any_return
++#print axioms mainSatReturns
++#print axioms mainUnsatReturns
++#print axioms enough_sat
++#print axioms enough_unsat
++#print axioms reader_grant_cuts
++end LoomE4.ShelfRows
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/RowsClaims609.lean
+@@ -0,0 +1,25 @@
++import Shelf4.Rows.Claims609
++namespace LoomE4.ShelfRows.Claims609
++open RowsMath Classical
++example (n:Nat) (rs:List Nat) : ValidClaim n rs ↔ (∀ r∈rs,r<2^(n+1)) := Iff.rfl
++example (r w:Nat):DotClaim 0 r w=false:=rfl
++example (n r w:Nat):DotClaim (n+1) r w=(DotClaim n r w ^^ (r.testBit n && w.testBit n)):=rfl
++example (v:Value):
++ (∃ σ k o,Runs program σ v k o∧o.result=.returned (.case ⟨"linear",2⟩ 0 (.tuple []))) ↔
++ ∃ (n:Nat) (rs:List Nat) (w:Nat),v=.tuple [.nat n,.tuple (rs.map .nat),.nat 0,.nat w] ∧ (∀ r∈rs,r<2^(n+1)) ∧ w<2^n ∧ ∀ r∈rs, dot n r w=r.testBit n := satClaim v
++example (v:Value):
++ (∃ σ k o,Runs program σ v k o∧o.result=.returned (.case ⟨"linear",2⟩ 1 (.tuple []))) ↔
++ ∃ (n:Nat) (rs:List Nat) (w:Nat),v=.tuple [.nat n,.tuple (rs.map .nat),.nat 1,.nat w] ∧ (∀ r∈rs,r<2^(n+1)) ∧ w<2^rs.length ∧ combine rs w=2^n := unsatClaim v
++example (n:Nat) (rs:List Nat) (w:Nat) (hv:∀ r∈rs,r<2^(n+1)) (hw:w<2^n):
++ Returns program (.tuple [.nat n,.tuple (rs.map .nat),.nat 0,.nat w])
++ (if ∀ r∈rs,dot n r w=r.testBit n then .case ⟨"linear",2⟩ 0 (.tuple []) else .case ⟨"truth",2⟩ 0 (.tuple []))
++ (entryQuote.price+Price.mainSatPrice n rs w) := priceClaim n rs w hv hw
++example (n:Nat) (rs:List Nat) (w:Nat) (hv:∀ r∈rs,r<2^(n+1)) (hw:w<2^rs.length) {σ k o v}
++ (h:Runs program σ (.tuple [.nat n,.tuple (rs.map .nat),.nat 1,.nat w]) k o) (hr:o.result=.returned v):
++ v=(if combine rs w=2^n then .case ⟨"linear",2⟩ 1 (.tuple []) else .case ⟨"truth",2⟩ 0 (.tuple [])) :=
++ returnedClaim n rs w hv hw h hr
++example (w:Nat):combine [] w=0:=rfl
++example (r:Nat) (rs:List Nat) (w:Nat):combine (r::rs) w=(if w.testBit 0 then r else 0)^^^combine rs (w>>>1):=rfl
++example (n:Nat) (rs:List Nat) (hv:∀ r∈rs,r<2^(n+1)) (h:¬∃ x,x<2^n∧∀ r∈rs,dot n r x=r.testBit n):
++ ∃ w<2^rs.length, combine rs w=2^n := inconsistent_has_combination n rs hv h
++end LoomE4.ShelfRows.Claims609
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -51,6 +51,11 @@
+     say(f"audit: {'failed' if code else 'passed'}")
+     if code or not re.search(r"axioms: [1-9]\d* theorems", out) or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: data/{n} is that of the theorems" not in out for n in EXTRA) or "one definition: " not in out:
+         return 1
++    for audit in ("checks/RowsClaims609.lean", "checks/RowsAudit609.lean"):
++        code, out = run(["lake", "env", "lean", audit], place)
++        say(out.strip()[-2000:])
++        if code or "warning:" in out:
++            return 1
+     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+     code, out = run(["lake", "env", "leanchecker", *modules], place)
+     say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")

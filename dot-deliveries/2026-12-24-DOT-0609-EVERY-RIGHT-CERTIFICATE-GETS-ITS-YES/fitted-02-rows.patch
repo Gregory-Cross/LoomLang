@@ -1,0 +1,1983 @@
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -4,3 +4,4 @@
+ import Shelf4.Code.Same
+ import Shelf4.Cost.Answer
+ import Shelf4.Proth.Cost
++import Shelf4.Rows.Examples
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Examples.lean b/reference/lean/E4-shelf/Shelf4/Rows/Examples.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f3bbb3858bc52cdc32a6f1f5f1222674b7c79f0
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Examples.lean
+@@ -0,0 +1,12 @@
++import Shelf4.Rows.Main
++namespace LoomE4.ShelfRows
++set_option maxRecDepth 100000
++set_option maxHeartbeats 15000000
++/-- Concrete x=1 satisfies one equation x=1. -/
++theorem exampleSat : ∃ p, Returns program (question 1 [3] 0 1) yesSat p :=
++  ⟨_,returns_of_computed (n:=2000) (k:=⟨10000,10000⟩) rfl⟩
++/-- Two contradictory rows x=0 and x=1; XOR of both augmented
++rows is 2, a zero coefficient and nonzero RHS. -/
++theorem exampleUnsat : ∃ p, Returns program (question 1 [1,3] 1 3) yesUnsat p :=
++  ⟨_,returns_of_computed (n:=2000) (k:=⟨10000,10000⟩) rfl⟩
++end LoomE4.ShelfRows
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Fold.lean b/reference/lean/E4-shelf/Shelf4/Rows/Fold.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f926414804f12b8c3deae22d5a6a0b01bc00662
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Fold.lean
+@@ -0,0 +1,41 @@
++import Shelf4.Rows.Math
++namespace RowsMath
++theorem parity_append (a b z:Nat) :
++    parity (a+b) z = (parity a z ^^ parity b (z>>>a)) := by
++  induction b with
++  | zero=>simp [parity]
++  | succ b ih=>
++    rw [Nat.add_succ,parity,ih,parity,Nat.testBit_shiftRight,Nat.add_comm a b,xor_bool_assoc]
++
++theorem parity_pad {n k z:Nat} (hn:n≤k) (hz:z<2^n) :
++    parity k z=parity n z := by
++  induction k with
++  | zero=>
++    have hh : n=0:=by omega
++    rw [hh]
++  | succ k ih=>
++    by_cases h:n=k+1
++    · subst n;rfl
++    · have hnk:n≤k:=by omega
++      rw [parity,ih hnk]
++      have hp: z<2^k:=Nat.lt_of_lt_of_le hz (Nat.pow_le_pow_right (by decide) hnk)
++      have hb:z.testBit k=false:=by
++        exact Nat.testBit_lt_two_pow hp
++      simp [hb]
++
++def Blocks (s original folded:Nat) : Prop :=
++  ∀ i,folded.testBit i=parity s (original>>>i)
++
++theorem blocks_initial (z:Nat):Blocks 1 z z:=by
++  intro i
++  simp [parity]
++theorem blocks_step {s z v:Nat} (h:Blocks s z v) :
++    Blocks (s+s) z (v^^^(v>>>s)) := by
++  intro i
++  rw [Nat.testBit_xor,Nat.testBit_shiftRight,h i,h (s+i),parity_append]
++  simp only [← Nat.shiftRight_add, Nat.add_comm i s]
++
++theorem blocks_final {s n z v:Nat} (h:Blocks s z v) (hn:n≤s) (hz:z<2^n) :
++    v&&&1=bitNat (parity n z) := by
++  rw [← bitNat_low,h 0,Nat.shiftRight_zero,parity_pad hn hz]
++end RowsMath
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Frame.lean b/reference/lean/E4-shelf/Shelf4/Rows/Frame.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..84c4ec257af91350362865c09704b7a16357fa37
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Frame.lean
+@@ -0,0 +1,9 @@
++import Shelf4.Rows.Proof
++namespace LoomE4.ShelfRows
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++noncomputable def mainFrame (v:Value):Option Value := (((some v).bind fun as2 => some (lengthEvent as2).2).bind fun as1_0 => (some (.nat 4)).bind fun as1_1 => program.value 0 [as1_0, as1_1]).bind fun ws0 => onCase ⟨"truth",2⟩ ws0 fun _ js0 => if 0=js0 then (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) else if 1=js0 then (((some v).bind fun as7 => (some (.nat 0)).bind fun bs7 => some (getEvent as7 bs7).2).bind fun ps6 => ((some v).bind fun as11 => (some (.nat 1)).bind fun bs11 => some (getEvent as11 bs11).2).bind fun ps10 => ((some v).bind fun as15 => (some (.nat 2)).bind fun bs15 => some (getEvent as15 bs15).2).bind fun ps14 => ((some v).bind fun as19 => (some (.nat 3)).bind fun bs19 => some (getEvent as19 bs19).2).bind fun ps18 => ((some ps10).bind fun as23 => some (lengthEvent as23).2).bind fun ps22 => ((some (.nat 0)).bind fun as26_0 => (some ps6).bind fun as26_1 => program.value 1 [as26_0, as26_1]).bind fun ws25 => onCase ⟨"truth",2⟩ ws25 fun _ js25 => if 0=js25 then (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) else if 1=js25 then (((some (.nat 0)).bind fun as31_0 => (some ps22).bind fun as31_1 => program.value 1 [as31_0, as31_1]).bind fun ws30 => onCase ⟨"truth",2⟩ ws30 fun _ js30 => if 0=js30 then (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) else if 1=js30 then (((some (.nat 0)).bind fun as36_0 => (some ps18).bind fun as36_1 => program.value 1 [as36_0, as36_1]).bind fun ws35 => onCase ⟨"truth",2⟩ ws35 fun _ js35 => if 0=js35 then (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) else if 1=js35 then (((some ps10).bind fun as41_0 => (some ps22).bind fun as41_1 => (some (.nat 0)).bind fun as41_2 => ((some (.nat 1)).bind fun as45 => ((some ps6).bind fun as47 => (some (.nat 1)).bind fun bs47 => some (primEvent .add as47 bs47).2).bind fun bs45 => some (primEvent .shl as45 bs45).2).bind fun as41_3 => program.value 3 [as41_0, as41_1, as41_2, as41_3]).bind fun ws40 => onCase ⟨"truth",2⟩ ws40 fun _ js40 => if 0=js40 then (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) else if 1=js40 then (((some ps14).bind fun as52_0 => (some (.nat 0)).bind fun as52_1 => program.value 0 [as52_0, as52_1]).bind fun ws51 => onCase ⟨"truth",2⟩ ws51 fun _ js51 => if 0=js51 then (((some ps14).bind fun as56_0 => (some (.nat 1)).bind fun as56_1 => program.value 0 [as56_0, as56_1]).bind fun ws55 => onCase ⟨"truth",2⟩ ws55 fun _ js55 => if 0=js55 then (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) else if 1=js55 then (((some ps18).bind fun as61_0 => ((some (.nat 1)).bind fun as63 => (some ps22).bind fun bs63 => some (primEvent .shl as63 bs63).2).bind fun as61_1 => program.value 2 [as61_0, as61_1]).bind fun ws60 => onCase ⟨"truth",2⟩ ws60 fun _ js60 => if 0=js60 then (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) else if 1=js60 then ((some ps10).bind fun as67_0 => (some ps22).bind fun as67_1 => (some ps6).bind fun as67_2 => (some ps18).bind fun as67_3 => (some (.nat 0)).bind fun as67_4 => (some (.nat 0)).bind fun as67_5 => program.value 6 [as67_0, as67_1, as67_2, as67_3, as67_4, as67_5]) else none) else none) else if 1=js51 then (((some ps18).bind fun as75_0 => ((some (.nat 1)).bind fun as77 => (some ps6).bind fun bs77 => some (primEvent .shl as77 bs77).2).bind fun as75_1 => program.value 2 [as75_0, as75_1]).bind fun ws74 => onCase ⟨"truth",2⟩ ws74 fun _ js74 => if 0=js74 then (some (.case ⟨"truth", 2⟩ 0 (.tuple []))) else if 1=js74 then ((some ps10).bind fun as81_0 => (some ps22).bind fun as81_1 => (some ps6).bind fun as81_2 => (some ps18).bind fun as81_3 => (some (.nat 0)).bind fun as81_4 => program.value 5 [as81_0, as81_1, as81_2, as81_3, as81_4]) else none) else none) else none) else none) else none) else none) else none
++theorem frame_eq (v:Value): program.value 7 [v]=mainFrame v := by
++  rw [main_value,body_main,mainFrame]
++  rfl
++end LoomE4.ShelfRows
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Main.lean b/reference/lean/E4-shelf/Shelf4/Rows/Main.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..2eb09f2273f328c420580a66bce0a4398745c229
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Main.lean
+@@ -0,0 +1,96 @@
++import Shelf4.Rows.Frame
++namespace LoomE4.ShelfRows
++open RowsMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++
++theorem sat_end (rs:List Nat) (n x:Nat) :
++    program.value 5 [nrows rs,.nat rs.length,.nat n,.nat x,.nat rs.length]=some yesSat := by
++  pbody sat_value body_sat
++  simp [lt_ask,onCase,tr,yesSat]
++theorem sat_outputs (rs:List Nat) (n x i:Nat) (hi:i≤rs.length) (hx:x<2^n) :
++    program.value 5 [nrows rs,.nat rs.length,.nat n,.nat x,.nat i]=some yesSat ∨
++      program.value 5 [nrows rs,.nat rs.length,.nat n,.nat x,.nat i]=some no := by
++  by_cases hh:i<rs.length
++  · rw [sat_step rs n x i hh hx]
++    split
++    · exact sat_outputs rs n x (i+1) (by omega) hx
++    · exact Or.inr rfl
++  · have he:i=rs.length:=by omega
++    subst i
++    exact Or.inl (sat_end rs n x)
++termination_by rs.length-i
++decreasing_by omega
++
++theorem unsat_outputs (rs:List Nat) (n y i a:Nat) (hi:i≤rs.length) :
++    program.value 6 [nrows rs,.nat rs.length,.nat n,.nat y,.nat i,.nat a]=some yesUnsat ∨
++      program.value 6 [nrows rs,.nat rs.length,.nat n,.nat y,.nat i,.nat a]=some no := by
++  by_cases hh:i<rs.length
++  · rw [unsat_step rs n y i a hh]
++    exact unsat_outputs rs n (y>>>1) (i+1) _ (by omega)
++  · have he:i=rs.length:=by omega
++    subst i
++    rw [unsat_end]
++    split
++    · exact Or.inl rfl
++    · exact Or.inr rfl
++termination_by rs.length-i
++decreasing_by omega
++
++theorem main_sound (v o:Value) (ho:o=yesSat∨o=yesUnsat)
++    (h:program.value 7 [v]=some o) :
++    ∃ n rs mode w, v=question n rs mode w ∧ Valid n rs ∧
++      ((mode=0 ∧ o=yesSat ∧ RowsMath.Solves n rs w) ∨
++       (mode=1 ∧ o=yesUnsat ∧ w<2^rs.length ∧ RowsMath.Inconsistent n rs)) := by
++  have hNone:¬(Value.none=o):=by rcases ho with rfl|rfl <;> simp [Value.none,option,yesSat,yesUnsat]
++  have hNo:∀ p,¬(Value.case ⟨"truth",2⟩ 0 p=o):=by intro p;rcases ho with rfl|rfl <;> simp [yesSat,yesUnsat]
++  have hh:Is (·=o) (program.value 7 [v]):=⟨_,h,rfl⟩
++  revert hh
++  rw [frame_eq,mainFrame]
++  simp only [Option.bind_some,eq_sem,le_sem,lt_sem]
++  simp (config := {maxSteps := 1000000}) only [is_if (S:=(·=o)) hNone,is_some,hNo,and_false,false_or,eq_yes,le_yes,lt_yes,eq_no,
++    length_nat,Value.nat.injEq]
++  rintro ⟨⟨m0,n0,⟨vs,rfl,hlen⟩,h4,hmn⟩,⟨_,n,_,hn,_⟩,⟨_,m,_,⟨Gvs,hG,hm⟩,_⟩,
++    ⟨_,w,_,hw,_⟩,hrows,hr⟩
++  have hh4:vs.length=4:=by omega
++  clear hlen h4 hmn m0 n0
++  obtain ⟨a,b,c,d,rfl⟩:∃ a b c d,vs=[a,b,c,d] := by
++    rcases vs with _|⟨a,_|⟨b,_|⟨c,_|⟨d,_|⟨e,rest⟩⟩⟩⟩⟩ <;> simp at hh4 ⊢
++  simp only [getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ] at hn hG hw hrows hr
++  subst a b d
++  subst m
++  simp only [lengthEvent,add_nat,shl_nat,shl_one] at hrows
++  obtain ⟨rs,hGr,hm,hvr⟩:=rows_extract (G:=.tuple Gvs) (m:=Gvs.length) (lim:=2^(n+1)) rfl hrows
++  rw [hGr] at hr ⊢
++  simp only [nrows,lengthEvent,List.length_map,shl_nat,shl_one,Value.nat.injEq] at hr
++  rcases hr with ⟨_,⟨mode,ord,hmode,hord,hm1⟩,⟨w',lim,hw',hl,hlt⟩,⟨out,hres,he⟩⟩|
++      ⟨⟨mode,ord,hmode,hord,hm0⟩,⟨w',lim,hw',hl,hlt⟩,⟨out,hres,he⟩⟩
++  · subst out mode ord w' lim
++    change program.value 6 [nrows rs,.nat rs.length,.nat n,.nat w,.nat 0,.nat 0]=some o at hres
++    have hop:o=yesUnsat:=by
++      rcases unsat_outputs rs n w 0 0 (Nat.zero_le _) with hy|hn
++      · rw [hres] at hy;exact Option.some.inj hy
++      · rw [hres] at hn;exact False.elim (hNo _ (Option.some.inj hn).symm)
++    subst o
++    refine ⟨n,rs,1,w,?_,hvr,Or.inr ⟨rfl,rfl,hlt,unsat_sound hres⟩⟩
++    simp [question,nrows,hmode]
++  · subst out mode ord w' lim
++    change program.value 5 [nrows rs,.nat rs.length,.nat n,.nat w,.nat 0]=some o at hres
++    have hop:o=yesSat:=by
++      rcases sat_outputs rs n w 0 (Nat.zero_le _) hlt with hy|hn
++      · rw [hres] at hy;exact Option.some.inj hy
++      · rw [hres] at hn;exact False.elim (hNo _ (Option.some.inj hn).symm)
++    subst o
++    refine ⟨n,rs,0,w,?_,hvr,Or.inl ⟨rfl,rfl,sat_sound hres hlt⟩⟩
++    simp [question,nrows,hmode]
++
++theorem rowsRun (σ:Schedule) (v:Value) (k:Pair) (out:Outcome) (h:Runs program σ v k out)
++    (o:Value) (ho:o=yesSat∨o=yesUnsat) (hr:out.result=.returned o) :
++    ∃ n rs mode w, v=question n rs mode w ∧ Valid n rs ∧
++      ((mode=0 ∧ o=yesSat ∧ RowsMath.Solves n rs w) ∨
++       (mode=1 ∧ o=yesUnsat ∧ w<2^rs.length ∧ RowsMath.Inconsistent n rs)) :=
++  main_sound v o ho (value_of_run h hr)
++
++theorem program_admitted : program.admitted = true := by decide +kernel
++theorem program_screened : program.screened = true := by decide +kernel
++end LoomE4.ShelfRows
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Math.lean b/reference/lean/E4-shelf/Shelf4/Rows/Math.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ff1a742edc09b0b45bf378386293691c4f063d9
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Math.lean
+@@ -0,0 +1,73 @@
++import Init
++/- Pure GF(2) rows, no Loom, no evaluator. A row is a natural whose
++   low n bits are coefficients and bit n is its augmented right side. -/
++namespace RowsMath
++def bitNat (b:Bool) : Nat := if b then 1 else 0
++def dot : Nat→Nat→Nat→Bool
++  | 0,_,_=>false
++  | n+1,r,x=>dot n r x ^^ (r.testBit n && x.testBit n)
++def parity : Nat→Nat→Bool
++  | 0,_=>false
++  | n+1,z=>parity n z ^^ z.testBit n
++def combine : List Nat→Nat→Nat
++  | [],_=>0
++  | r::rs,y=>(if y.testBit 0 then r else 0) ^^^ combine rs (y >>> 1)
++def Solves (n:Nat) (rs:List Nat) (x:Nat) : Prop :=
++  x<2^n ∧ ∀ r∈rs,dot n r x=r.testBit n
++def Inconsistent (n:Nat) (rs:List Nat) : Prop := ¬∃ x,Solves n rs x
++
++theorem bitNat_inj {a b:Bool} (h:bitNat a=bitNat b) : a=b := by
++  cases a <;> cases b <;> simp [bitNat] at h ⊢
++theorem bitNat_low (z:Nat) : bitNat (z.testBit 0)=z&&&1 := by
++  by_cases h:z%2=1 <;> simp [bitNat,Nat.testBit_zero,Nat.and_one_is_mod,h] <;> omega
++theorem bitNat_rhs (r n:Nat) : bitNat (r.testBit n)=(r>>>n)&&&1 := by
++  rw [← bitNat_low,Nat.testBit_shiftRight,Nat.add_zero]
++
++theorem dot_parity (n r x:Nat) : dot n r x=parity n (r&&&x) := by
++  induction n with
++  | zero=>rfl
++  | succ n ih=>simp only [dot,parity,ih,Nat.testBit_and]
++theorem xor_bool_assoc (a b c:Bool) : ((a^^b)^^c)=(a^^(b^^c)) := by cases a <;> cases b <;> cases c <;> decide
++/-- XOR distributes over a selected coordinate dot product. -/
++theorem dot_xor (n a b x:Nat) : dot n (a^^^b) x=(dot n a x ^^ dot n b x) := by
++  induction n with
++  | zero=>rfl
++  | succ n ih=>
++    simp only [dot,ih,Nat.testBit_xor]
++    cases dot n a x <;> cases dot n b x <;> cases a.testBit n <;> cases b.testBit n <;> cases x.testBit n <;> decide
++
++theorem dot_zero (n x:Nat) : dot n 0 x=false := by
++  induction n with
++  | zero=>rfl
++  | succ n ih=>simp [dot,ih]
++theorem dot_powBelow (n k x:Nat) (h:n≤k) : dot n (2^k) x=false := by
++  induction n with
++  | zero=>rfl
++  | succ n ih=>
++    simp [dot,ih (by omega),Nat.testBit_two_pow_of_ne (by omega : k≠n)]
++theorem combine_agrees (n:Nat) (rs:List Nat) (x y:Nat)
++    (h:∀ r∈rs,dot n r x=r.testBit n) :
++    dot n (combine rs y) x=(combine rs y).testBit n := by
++  induction rs generalizing y with
++  | nil=>simp [combine,dot_zero]
++  | cons r rs ih=>
++    have hr:=h r (by simp)
++    have ht:∀ r'∈rs,dot n r' x=r'.testBit n:=fun r' hm=>h r' (by simp [hm])
++    have hk:=ih (y>>>1) ht
++    simp only [combine]
++    by_cases hb:y.testBit 0=true
++    · simp [hb,dot_xor,hr,hk,Nat.testBit_xor]
++    · have hbf:y.testBit 0=false:=by cases hs:y.testBit 0 <;> simp_all
++      simp [hbf,hk]
++/-- One row-selection contradiction excludes every solution, not just tested x. -/
++theorem contradiction_sound (n:Nat) (rs:List Nat) (y:Nat)
++    (h:combine rs y=2^n) : Inconsistent n rs := by
++  rintro ⟨x,hx,he⟩
++  have hh:=combine_agrees n rs x y he
++  rw [h,dot_powBelow n n x (Nat.le_refl _),Nat.testBit_two_pow_self] at hh
++  contradiction
++
++theorem combine_step (r:Nat) (rs:List Nat) (y a:Nat) :
++    (a^^^combine (r::rs) y) = ((a^^^(if y.testBit 0 then r else 0))^^^combine rs (y>>>1)) := by
++  rw [combine,Nat.xor_assoc]
++end RowsMath
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Program.lean b/reference/lean/E4-shelf/Shelf4/Rows/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..546bf7491162569ba3c2875378c779fcaaf0e6b0
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Program.lean
+@@ -0,0 +1,30 @@
++import Shelf4.Rows.Read
++namespace LoomE4.ShelfRows
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++def body_eq: Expr := (.caseOf ⟨"eq", "s0"⟩ (.prim ⟨"eq", "s1"⟩ .compare (.loc ⟨"eq", "s2"⟩ 0) (.loc ⟨"eq", "s3"⟩ 1)) ⟨"order", 3⟩ [(0,(.lit ⟨"eq", "s4"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.lit ⟨"eq", "s5"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (2,(.lit ⟨"eq", "s6"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)
++def def_eq: Def := ⟨"eq",2,.plain body_eq⟩
++def body_le: Expr := (.caseOf ⟨"le", "s0"⟩ (.prim ⟨"le", "s1"⟩ .compare (.loc ⟨"le", "s2"⟩ 0) (.loc ⟨"le", "s3"⟩ 1)) ⟨"order", 3⟩ [(0,(.lit ⟨"le", "s4"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (1,(.lit ⟨"le", "s5"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (2,(.lit ⟨"le", "s6"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)
++def def_le: Def := ⟨"le",2,.plain body_le⟩
++def body_lt: Expr := (.caseOf ⟨"lt", "s0"⟩ (.prim ⟨"lt", "s1"⟩ .compare (.loc ⟨"lt", "s2"⟩ 0) (.loc ⟨"lt", "s3"⟩ 1)) ⟨"order", 3⟩ [(0,(.lit ⟨"lt", "s4"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (1,(.lit ⟨"lt", "s5"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (2,(.lit ⟨"lt", "s6"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] none)
++def def_lt: Def := ⟨"lt",2,.plain body_lt⟩
++def body_rowsValid: Expr := (.caseOf ⟨"rowsValid", "s0"⟩ (.call ⟨"rowsValid", "s1"⟩ 2 [(.loc ⟨"rowsValid", "s2"⟩ 2), (.loc ⟨"rowsValid", "s3"⟩ 1)]) ⟨"truth", 2⟩ [(0,(.lit ⟨"rowsValid", "s4"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple [])))), (1,(.caseOf ⟨"rowsValid", "s5"⟩ (.call ⟨"rowsValid", "s6"⟩ 2 [(.get ⟨"rowsValid", "s7"⟩ (.loc ⟨"rowsValid", "s8"⟩ 1) (.loc ⟨"rowsValid", "s9"⟩ 3)), (.loc ⟨"rowsValid", "s10"⟩ 4)]) ⟨"truth", 2⟩ [(0,(.lit ⟨"rowsValid", "s11"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.call ⟨"rowsValid", "s12"⟩ 3 [(.loc ⟨"rowsValid", "s13"⟩ 2), (.loc ⟨"rowsValid", "s14"⟩ 3), (.prim ⟨"rowsValid", "s15"⟩ .add (.loc ⟨"rowsValid", "s16"⟩ 4) (.lit ⟨"rowsValid", "s17"⟩ (.nat 1))), (.loc ⟨"rowsValid", "s18"⟩ 5)]))] none))] none)
++def def_rowsValid: Def := ⟨"rowsValid",4,.plain body_rowsValid⟩
++def body_parityLoop: Expr := (.caseOf ⟨"parityLoop", "s0"⟩ (.call ⟨"parityLoop", "s1"⟩ 2 [(.loc ⟨"parityLoop", "s2"⟩ 1), (.loc ⟨"parityLoop", "s3"⟩ 0)]) ⟨"truth", 2⟩ [(0,(.prim ⟨"parityLoop", "s4"⟩ .band (.loc ⟨"parityLoop", "s5"⟩ 3) (.lit ⟨"parityLoop", "s6"⟩ (.nat 1)))), (1,(.call ⟨"parityLoop", "s7"⟩ 4 [(.loc ⟨"parityLoop", "s8"⟩ 1), (.prim ⟨"parityLoop", "s9"⟩ .add (.loc ⟨"parityLoop", "s10"⟩ 2) (.loc ⟨"parityLoop", "s11"⟩ 2)), (.prim ⟨"parityLoop", "s12"⟩ .bxor (.loc ⟨"parityLoop", "s13"⟩ 3) (.prim ⟨"parityLoop", "s14"⟩ .shr (.loc ⟨"parityLoop", "s15"⟩ 3) (.loc ⟨"parityLoop", "s16"⟩ 2)))]))] none)
++def def_parityLoop: Def := ⟨"parityLoop",3,.plain body_parityLoop⟩
++def body_sat: Expr := (.caseOf ⟨"sat", "s0"⟩ (.call ⟨"sat", "s1"⟩ 2 [(.loc ⟨"sat", "s2"⟩ 4), (.loc ⟨"sat", "s3"⟩ 1)]) ⟨"truth", 2⟩ [(0,(.lit ⟨"sat", "s4"⟩ (.case ⟨"linear", 2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"sat", "s5"⟩ (.get ⟨"sat", "s6"⟩ (.loc ⟨"sat", "s7"⟩ 1) (.loc ⟨"sat", "s8"⟩ 5)) (.caseOf ⟨"sat", "s9"⟩ (.call ⟨"sat", "s10"⟩ 0 [(.call ⟨"sat", "s11"⟩ 4 [(.loc ⟨"sat", "s12"⟩ 4), (.lit ⟨"sat", "s13"⟩ (.nat 1)), (.prim ⟨"sat", "s14"⟩ .band (.loc ⟨"sat", "s15"⟩ 0) (.loc ⟨"sat", "s16"⟩ 5))]), (.prim ⟨"sat", "s17"⟩ .band (.prim ⟨"sat", "s18"⟩ .shr (.loc ⟨"sat", "s19"⟩ 0) (.loc ⟨"sat", "s20"⟩ 4)) (.lit ⟨"sat", "s21"⟩ (.nat 1)))]) ⟨"truth", 2⟩ [(0,(.lit ⟨"sat", "s22"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.call ⟨"sat", "s23"⟩ 5 [(.loc ⟨"sat", "s24"⟩ 3), (.loc ⟨"sat", "s25"⟩ 4), (.loc ⟨"sat", "s26"⟩ 5), (.loc ⟨"sat", "s27"⟩ 6), (.prim ⟨"sat", "s28"⟩ .add (.loc ⟨"sat", "s29"⟩ 7) (.lit ⟨"sat", "s30"⟩ (.nat 1)))]))] none)))] none)
++def def_sat: Def := ⟨"sat",5,.plain body_sat⟩
++def body_unsat: Expr := (.caseOf ⟨"unsat", "s0"⟩ (.call ⟨"unsat", "s1"⟩ 2 [(.loc ⟨"unsat", "s2"⟩ 4), (.loc ⟨"unsat", "s3"⟩ 1)]) ⟨"truth", 2⟩ [(0,(.caseOf ⟨"unsat", "s4"⟩ (.call ⟨"unsat", "s5"⟩ 0 [(.loc ⟨"unsat", "s6"⟩ 6), (.prim ⟨"unsat", "s7"⟩ .shl (.lit ⟨"unsat", "s8"⟩ (.nat 1)) (.loc ⟨"unsat", "s9"⟩ 3))]) ⟨"truth", 2⟩ [(0,(.lit ⟨"unsat", "s10"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.lit ⟨"unsat", "s11"⟩ (.case ⟨"linear", 2⟩ 1 (.tuple []))))] none)), (1,(.letIn ⟨"unsat", "s12"⟩ (.caseOf ⟨"unsat", "s13"⟩ (.call ⟨"unsat", "s14"⟩ 0 [(.prim ⟨"unsat", "s15"⟩ .band (.loc ⟨"unsat", "s16"⟩ 4) (.lit ⟨"unsat", "s17"⟩ (.nat 1))), (.lit ⟨"unsat", "s18"⟩ (.nat 1))]) ⟨"truth", 2⟩ [(0,(.loc ⟨"unsat", "s19"⟩ 7)), (1,(.prim ⟨"unsat", "s20"⟩ .bxor (.loc ⟨"unsat", "s21"⟩ 7) (.get ⟨"unsat", "s22"⟩ (.loc ⟨"unsat", "s23"⟩ 2) (.loc ⟨"unsat", "s24"⟩ 6))))] none) (.call ⟨"unsat", "s25"⟩ 6 [(.loc ⟨"unsat", "s26"⟩ 2), (.loc ⟨"unsat", "s27"⟩ 3), (.loc ⟨"unsat", "s28"⟩ 4), (.prim ⟨"unsat", "s29"⟩ .shr (.loc ⟨"unsat", "s30"⟩ 5) (.lit ⟨"unsat", "s31"⟩ (.nat 1))), (.prim ⟨"unsat", "s32"⟩ .add (.loc ⟨"unsat", "s33"⟩ 6) (.lit ⟨"unsat", "s34"⟩ (.nat 1))), (.loc ⟨"unsat", "s35"⟩ 0)])))] none)
++def def_unsat: Def := ⟨"unsat",6,.plain body_unsat⟩
++def body_main: Expr := (.caseOf ⟨"main", "s0"⟩ (.call ⟨"main", "s1"⟩ 0 [(.len ⟨"main", "s2"⟩ (.loc ⟨"main", "s3"⟩ 0)), (.lit ⟨"main", "s4"⟩ (.nat 4))]) ⟨"truth", 2⟩ [(0,(.lit ⟨"main", "s5"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"main", "s6"⟩ (.get ⟨"main", "s7"⟩ (.loc ⟨"main", "s8"⟩ 1) (.lit ⟨"main", "s9"⟩ (.nat 0))) (.letIn ⟨"main", "s10"⟩ (.get ⟨"main", "s11"⟩ (.loc ⟨"main", "s12"⟩ 2) (.lit ⟨"main", "s13"⟩ (.nat 1))) (.letIn ⟨"main", "s14"⟩ (.get ⟨"main", "s15"⟩ (.loc ⟨"main", "s16"⟩ 3) (.lit ⟨"main", "s17"⟩ (.nat 2))) (.letIn ⟨"main", "s18"⟩ (.get ⟨"main", "s19"⟩ (.loc ⟨"main", "s20"⟩ 4) (.lit ⟨"main", "s21"⟩ (.nat 3))) (.letIn ⟨"main", "s22"⟩ (.len ⟨"main", "s23"⟩ (.loc ⟨"main", "s24"⟩ 2)) (.caseOf ⟨"main", "s25"⟩ (.call ⟨"main", "s26"⟩ 1 [(.lit ⟨"main", "s27"⟩ (.nat 0)), (.loc ⟨"main", "s28"⟩ 4)]) ⟨"truth", 2⟩ [(0,(.lit ⟨"main", "s29"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"main", "s30"⟩ (.call ⟨"main", "s31"⟩ 1 [(.lit ⟨"main", "s32"⟩ (.nat 0)), (.loc ⟨"main", "s33"⟩ 1)]) ⟨"truth", 2⟩ [(0,(.lit ⟨"main", "s34"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"main", "s35"⟩ (.call ⟨"main", "s36"⟩ 1 [(.lit ⟨"main", "s37"⟩ (.nat 0)), (.loc ⟨"main", "s38"⟩ 3)]) ⟨"truth", 2⟩ [(0,(.lit ⟨"main", "s39"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"main", "s40"⟩ (.call ⟨"main", "s41"⟩ 3 [(.loc ⟨"main", "s42"⟩ 6), (.loc ⟨"main", "s43"⟩ 3), (.lit ⟨"main", "s44"⟩ (.nat 0)), (.prim ⟨"main", "s45"⟩ .shl (.lit ⟨"main", "s46"⟩ (.nat 1)) (.prim ⟨"main", "s47"⟩ .add (.loc ⟨"main", "s48"⟩ 7) (.lit ⟨"main", "s49"⟩ (.nat 1))))]) ⟨"truth", 2⟩ [(0,(.lit ⟨"main", "s50"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"main", "s51"⟩ (.call ⟨"main", "s52"⟩ 0 [(.loc ⟨"main", "s53"⟩ 6), (.lit ⟨"main", "s54"⟩ (.nat 0))]) ⟨"truth", 2⟩ [(0,(.caseOf ⟨"main", "s55"⟩ (.call ⟨"main", "s56"⟩ 0 [(.loc ⟨"main", "s57"⟩ 7), (.lit ⟨"main", "s58"⟩ (.nat 1))]) ⟨"truth", 2⟩ [(0,(.lit ⟨"main", "s59"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"main", "s60"⟩ (.call ⟨"main", "s61"⟩ 2 [(.loc ⟨"main", "s62"⟩ 7), (.prim ⟨"main", "s63"⟩ .shl (.lit ⟨"main", "s64"⟩ (.nat 1)) (.loc ⟨"main", "s65"⟩ 6))]) ⟨"truth", 2⟩ [(0,(.lit ⟨"main", "s66"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.call ⟨"main", "s67"⟩ 6 [(.loc ⟨"main", "s68"⟩ 10), (.loc ⟨"main", "s69"⟩ 7), (.loc ⟨"main", "s70"⟩ 11), (.loc ⟨"main", "s71"⟩ 8), (.lit ⟨"main", "s72"⟩ (.nat 0)), (.lit ⟨"main", "s73"⟩ (.nat 0))]))] none))] none)), (1,(.caseOf ⟨"main", "s74"⟩ (.call ⟨"main", "s75"⟩ 2 [(.loc ⟨"main", "s76"⟩ 6), (.prim ⟨"main", "s77"⟩ .shl (.lit ⟨"main", "s78"⟩ (.nat 1)) (.loc ⟨"main", "s79"⟩ 9))]) ⟨"truth", 2⟩ [(0,(.lit ⟨"main", "s80"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))), (1,(.call ⟨"main", "s81"⟩ 5 [(.loc ⟨"main", "s82"⟩ 9), (.loc ⟨"main", "s83"⟩ 6), (.loc ⟨"main", "s84"⟩ 10), (.loc ⟨"main", "s85"⟩ 7), (.lit ⟨"main", "s86"⟩ (.nat 0))]))] none))] none))] none))] none))] none))] none)))))))] none)
++def def_main: Def := ⟨"main",1,.plain body_main⟩
++def program : Program := ⟨[⟨"linear",2⟩],[def_eq,def_le,def_lt,def_rowsValid,def_parityLoop,def_sat,def_unsat,def_main],7⟩
++theorem eq_value (vs:List Value) : program.value 0 vs=ev program.value vs body_eq := value_plain (d:=def_eq) rfl rfl
++theorem le_value (vs:List Value) : program.value 1 vs=ev program.value vs body_le := value_plain (d:=def_le) rfl rfl
++theorem lt_value (vs:List Value) : program.value 2 vs=ev program.value vs body_lt := value_plain (d:=def_lt) rfl rfl
++theorem rowsValid_value (vs:List Value) : program.value 3 vs=ev program.value vs body_rowsValid := value_plain (d:=def_rowsValid) rfl rfl
++theorem parityLoop_value (vs:List Value) : program.value 4 vs=ev program.value vs body_parityLoop := value_plain (d:=def_parityLoop) rfl rfl
++theorem sat_value (vs:List Value) : program.value 5 vs=ev program.value vs body_sat := value_plain (d:=def_sat) rfl rfl
++theorem unsat_value (vs:List Value) : program.value 6 vs=ev program.value vs body_unsat := value_plain (d:=def_unsat) rfl rfl
++theorem main_value (vs:List Value) : program.value 7 vs=ev program.value vs body_main := value_plain (d:=def_main) rfl rfl
++end LoomE4.ShelfRows
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Proof.lean b/reference/lean/E4-shelf/Shelf4/Rows/Proof.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6468e17323dd4b8e0946268fc391829f325e48d6
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Proof.lean
+@@ -0,0 +1,158 @@
++import Shelf4.Rows.Program
++import Shelf4.Rows.Fold
++import Shelf4.Rows.Math
++namespace LoomE4.ShelfRows
++open RowsMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++
++def yesSat : Value := .case ⟨"linear",2⟩ 0 (.tuple [])
++def yesUnsat : Value := .case ⟨"linear",2⟩ 1 (.tuple [])
++def no : Value := tr 0
++def nrows (rs:List Nat) : Value := .tuple (rs.map .nat)
++def question (n:Nat) (rs:List Nat) (mode witness:Nat) : Value :=
++  .tuple [.nat n,nrows rs,.nat mode,.nat witness]
++def Valid (n:Nat) (rs:List Nat) : Prop := ∀ r∈rs,r<2^(n+1)
++
++theorem eq_sem (x y:Value):program.value 0 [x,y]=ask 0 1 0 x y := by rw [eq_value,body_eq];reads;rfl
++theorem le_sem (x y:Value):program.value 1 [x,y]=ask 1 1 0 x y := by rw [le_value,body_le];reads;rfl
++theorem lt_sem (x y:Value):program.value 2 [x,y]=ask 1 0 0 x y := by rw [lt_value,body_lt];reads;rfl
++theorem lt_ask {m n:Nat}:ask 1 0 0 (.nat m) (.nat n)=some (if m<n then tr 1 else tr 0) := by
++  simp [ask,cmp_nat]; split <;> simp_all
++theorem shl_one (n:Nat):1<<<n=2^n := by rw [Nat.shiftLeft_eq];simp
++theorem get_nrows (rs:List Nat) (i:Nat) (hi:i<rs.length) :
++    (getEvent (nrows rs) (.nat i)).2=.nat (rs[i]'hi) := by
++  apply get_inside
++  simp [hi]
++
++macro "pbody" h:ident b:ident : tactic => `(tactic|
++  (rw [$h:ident,$b:ident]; reads; try simp only [eq_sem,le_sem,lt_sem]))
++macro "pjudge" : tactic => `(tactic| simp only [is_cmp not_yes_none,is_if not_yes_none,is_bind,is_some,not_yes_no,yes_yes,
++  eq_yes,lt_yes,le_yes,eq_no,lt_no,add_nat,Value.nat.injEq,exists_and_left,exists_eq_left',exists_eq_left,
++  and_false,and_true,false_or,or_false,Option.bind_some,length_nat,Nat.le_add_left,Nat.zero_le,true_and])
++
++theorem rows_each_from {G:Value} {m lim i:Nat} (h:Is Yes (program.value 3 [G,.nat m,.nat i,.nat lim])) :
++    ∀ j,i≤j→j<m→∃ r,(getEvent G (.nat j)).2=.nat r∧r<lim := by
++  intro j hij hj
++  have hs : m≤i ∨ i<m∧(∃ r,(getEvent G (.nat i)).2=.nat r ∧ r<lim)∧
++      Is Yes (program.value 3 [G,.nat m,.nat (i+1),.nat lim]) := by
++    revert h
++    pbody rowsValid_value body_rowsValid
++    pjudge
++    intro h
++    exact h
++  rcases hs with hi|⟨hi,hr,hn⟩
++  · omega
++  · by_cases hij':i=j
++    · rwa [← hij']
++    · exact rows_each_from hn j (by omega) hj
++termination_by m-i
++decreasing_by omega
++theorem rows_each {G:Value} {m lim:Nat} (h:Is Yes (program.value 3 [G,.nat m,.nat 0,.nat lim])) :
++    ∀ i,i<m→∃ r,(getEvent G (.nat i)).2=.nat r∧r<lim :=
++  fun i hi=>rows_each_from h i (Nat.zero_le _) hi
++
++theorem rows_extract {G:Value} {m lim:Nat} (hlen:(lengthEvent G).2=.nat m)
++    (h:Is Yes (program.value 3 [G,.nat m,.nat 0,.nat lim])) :
++    ∃ rs,G=nrows rs∧rs.length=m∧∀ r∈rs,r<lim := by
++  obtain ⟨vs,rfl,hvs⟩:=length_nat.1 hlen
++  obtain ⟨rs,rfl,hr⟩:=list_of (vs:=vs) (f:=.nat) (Q:=fun _ r=>r<lim) fun i hi=>by
++    obtain ⟨r,hr,hq⟩:=rows_each h i (by omega)
++    refine ⟨r,?_,hq⟩
++    rw [get_nat] at hr
++    cases hvs:vs[i]? <;> simp_all [Value.none,option]
++  refine ⟨rs,rfl,by simpa using hvs,fun r hm=>?_⟩
++  obtain ⟨i,hi⟩:=List.mem_iff_getElem?.1 hm
++  exact hr i r hi
++
++theorem fold_value (n s v z:Nat) (hs:0<s) (hb:Blocks s z v) (hz:z<2^n):
++    program.value 4 [.nat n,.nat s,.nat v]=some (.nat (bitNat (parity n z))) := by
++  pbody parityLoop_value body_parityLoop
++  by_cases hh:s<n
++  · simp [lt_ask,hh,onCase,tr,add_nat,xor_nat,shr_nat]
++    exact fold_value n (s+s) (v^^^(v>>>s)) z (by omega) (blocks_step hb) hz
++  · simp [lt_ask,hh,onCase,tr,and_nat,blocks_final hb (by omega : n≤s) hz]
++termination_by n-s
++decreasing_by omega
++
++theorem parity_exact (n v:Nat) (hv:v<2^n):
++    program.value 4 [.nat n,.nat 1,.nat v]=some (.nat (bitNat (parity n v))) :=
++  fold_value n 1 v v (by decide) (blocks_initial v) hv
++theorem sat_step (rs:List Nat) (n x i:Nat) (hi:i<rs.length) (hx:x<2^n) :
++    program.value 5 [nrows rs,.nat rs.length,.nat n,.nat x,.nat i] =
++      if dot n rs[i] x=rs[i].testBit n then
++        program.value 5 [nrows rs,.nat rs.length,.nat n,.nat x,.nat (i+1)] else some no := by
++  pbody sat_value body_sat
++  simp only [lt_ask,hi,ite_true,Option.bind_some,onCase,tr,Nat.reduceEqDiff,ite_false,get_nrows rs i hi,and_nat,shr_nat,add_nat]
++  have hp:=parity_exact n (rs[i]&&&x) (Nat.and_lt_two_pow _ hx)
++  rw [hp]
++  simp only [eq_sem,Option.bind_some,eq_ask,← bitNat_rhs,← dot_parity]
++  by_cases he:dot n rs[i] x=rs[i].testBit n
++  · simp [he,tr]
++  · have hne:bitNat (dot n rs[i] x)≠bitNat (rs[i].testBit n):=fun h=>he (bitNat_inj h)
++    simp [he,hne,tr,no]
++
++theorem sat_from {rs:List Nat} {n x i:Nat} (hx:x<2^n)
++    (h:program.value 5 [nrows rs,.nat rs.length,.nat n,.nat x,.nat i]=some yesSat) :
++    ∀ j,i≤j→(hj:j<rs.length)→dot n rs[j] x=rs[j].testBit n := by
++  intro j hij hj
++  have hi:i<rs.length:=by omega
++  rw [sat_step rs n x i hi hx] at h
++  split at h
++  · rename_i he
++    by_cases hEq:i=j
++    · subst j;exact he
++    · exact sat_from hx h j (by omega) hj
++  · simp [no,yesSat,tr] at h
++termination_by rs.length-i
++decreasing_by omega
++
++theorem sat_sound {rs:List Nat} {n x:Nat}
++    (h:program.value 5 [nrows rs,.nat rs.length,.nat n,.nat x,.nat 0]=some yesSat) (hx:x<2^n) :
++    RowsMath.Solves n rs x := by
++  refine ⟨hx,fun r hr=>?_⟩
++  obtain ⟨j,hj⟩:=List.mem_iff_getElem?.1 hr
++  have he:=List.getElem?_eq_some_iff.1 hj
++  obtain ⟨hidx,hrj⟩:=he
++  simpa only [hrj] using sat_from hx h j (Nat.zero_le _) hidx
++
++theorem unsat_step (rs:List Nat) (n y i a:Nat) (hi:i<rs.length) :
++    program.value 6 [nrows rs,.nat rs.length,.nat n,.nat y,.nat i,.nat a] =
++      program.value 6 [nrows rs,.nat rs.length,.nat n,.nat (y>>>1),.nat (i+1),
++        .nat (if y.testBit 0 then a^^^rs[i] else a)] := by
++  pbody unsat_value body_unsat
++  simp only [lt_ask,hi,ite_true,Option.bind_some,onCase,tr,Nat.reduceEqDiff,ite_false,get_nrows rs i hi,and_nat,shr_nat,xor_nat,add_nat,eq_ask,← bitNat_low]
++  cases hb:y.testBit 0 <;> simp [bitNat]
++
++theorem unsat_end (rs:List Nat) (n y a:Nat) :
++    program.value 6 [nrows rs,.nat rs.length,.nat n,.nat y,.nat rs.length,.nat a] =
++      if a=2^n then some yesUnsat else some no := by
++  pbody unsat_value body_unsat
++  simp only [lt_ask,Nat.lt_irrefl,ite_false,Option.bind_some,onCase,tr,ite_true,shl_nat,shl_one,eq_ask]
++  by_cases he:a=2^n <;> simp [he,tr,yesUnsat,no]
++
++theorem unsat_from {rs:List Nat} {n y i a:Nat} (hi:i≤rs.length)
++    (h:program.value 6 [nrows rs,.nat rs.length,.nat n,.nat y,.nat i,.nat a]=some yesUnsat) :
++    (a^^^combine (rs.drop i) y)=2^n := by
++  by_cases hlt:i<rs.length
++  · rw [unsat_step rs n y i a hlt] at h
++    have hh:=unsat_from (show i+1≤rs.length by omega) h
++    rw [List.drop_eq_getElem_cons hlt,combine_step]
++    cases hb:y.testBit 0 <;> simpa [hb] using hh
++  · have he:i=rs.length:=by omega
++    subst i
++    rw [unsat_end] at h
++    split at h
++    · rename_i ha
++      simpa [List.drop_length,combine] using ha
++    · simp [no,yesUnsat,tr] at h
++termination_by rs.length-i
++decreasing_by omega
++
++theorem unsat_sound {rs:List Nat} {n y:Nat}
++    (h:program.value 6 [nrows rs,.nat rs.length,.nat n,.nat y,.nat 0,.nat 0]=some yesUnsat) :
++    RowsMath.Inconsistent n rs := by
++  apply contradiction_sound n rs y
++  simpa using unsat_from (Nat.zero_le _) h
++
++end LoomE4.ShelfRows
+diff --git a/reference/lean/E4-shelf/Shelf4/Rows/Read.lean b/reference/lean/E4-shelf/Shelf4/Rows/Read.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7fd9ce2fa8f90b718bf4ce47035a1475cfdce615
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/Read.lean
+@@ -0,0 +1,59 @@
++import Shelf4.Prim
++namespace LoomE4.ShelfRows
++def tr (j:Nat):Value := .case ⟨"truth",2⟩ j (.tuple [])
++def ask (i j k:Nat) (x y:Value) : Option Value := cmp x y (some (tr i)) (some (tr j)) (some (tr k))
++theorem ev_two {call:Nat→List Value→Option Value} {env:List Value} {s:Site} {e a b:Expr} :
++ ev call env (.caseOf s e ⟨"truth",2⟩ [(0,a),(1,b)] none) =
++ (ev call env e).bind (fun w=>onCase ⟨"truth",2⟩ w (fun v j=>
++ if 0=j then ev call (v::env) a else if 1=j then ev call (v::env) b else none)) := by rw [ev_on];rfl
++macro "reads" : tactic => `(tactic| simp (config := {maxSteps := 2000000}) (disch := decide) only [ev_loc, ev_lit, ev_let, ev_call, ev_tup, ev_prim, ev_len, ev_get,
++  ev_two, ev_onLoc, ev_onCall, ev_cmp, ev_test, evs, evArms, Option.bind_some, List.getElem?_cons_zero, List.getElem?_cons_succ])
++theorem eq_ask {m n:Nat}:ask 0 1 0 (.nat m) (.nat n)=some (if m=n then tr 1 else tr 0) := by
++  by_cases h:m<n
++  · simp [ask,cmp_nat,h,Nat.ne_of_lt h]
++  · by_cases he:m=n <;> simp [ask,cmp_nat,h,he]
++theorem get_inside {vs:List Value} {i:Nat} {v:Value} (h:vs[i]?=some v): (getEvent (.tuple vs) (.nat i)).2=v := by simp [get_nat,h]
++theorem list_of {vs:List Value} {f:Nat→Value} {Q:Nat→Nat→Prop}
++ (h:∀ i,i<vs.length→∃ r,vs[i]?=some (f r)∧Q i r) :
++ ∃ rs:List Nat,vs=rs.map f∧∀ i r,rs[i]?=some r→Q i r := by
++ induction vs generalizing Q with
++ | nil=>exact ⟨[],rfl,by simp⟩
++ | cons v vs ih=>
++   obtain ⟨r,hr,hq⟩:=h 0 (by simp)
++   simp at hr
++   subst v
++   obtain ⟨rs,he,hs⟩:=ih (Q:=fun i r=>Q (i+1) r) (fun i hi=>by simpa using h (i+1) (by simp;omega))
++   refine ⟨r::rs,by simp [he],?_⟩
++   intro i x hx
++   cases i with
++   | zero=>simp at hx; simpa [← hx] using hq
++   | succ i=>exact hs i x (by simpa using hx)
++theorem is_if {S:Value→Prop} (hS:¬S .none) {o a b:Option Value} :
++ Is S (o.bind fun w=>onCase ⟨"truth",2⟩ w fun _ j=>if 0=j then a else if 1=j then b else none) ↔
++ ((Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) o ∧ Is S a) ∨ (Is Yes o ∧ Is S b)) := by
++ simp only [is_bind,is_onCase hS]
++ constructor
++ · rintro ⟨_,ho,j,v,rfl,h⟩
++   split at h
++   · rename_i hj; subst j; exact Or.inl ⟨⟨_,ho,v,rfl⟩,h⟩
++   · split at h
++     · rename_i hj; subst j; exact Or.inr ⟨⟨_,ho,v,rfl⟩,h⟩
++     · exact False.elim (is_none h)
++ · rintro (⟨⟨_,ho,v,rfl⟩,h⟩|⟨⟨_,ho,v,rfl⟩,h⟩)
++   · exact ⟨_,ho,0,v,rfl,h⟩
++   · exact ⟨_,ho,1,v,rfl,h⟩
++theorem eq_yes {x y:Value}:Is Yes (ask 0 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m=n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes]
++theorem le_yes {x y:Value}:Is Yes (ask 1 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m≤n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes,Nat.le_iff_lt_or_eq]
++theorem lt_yes {x y:Value}:Is Yes (ask 1 0 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m<n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes]
++theorem eq_no {x y:Value}:Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) (ask 0 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m≠n := by
++ have hn:¬(∃ p,Value.none=Value.case ⟨"truth",2⟩ 0 p):=by simp [Value.none,option]
++ simp [ask,is_cmp (S:=fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) hn,is_some,tr]
++ constructor <;> rintro ⟨m,n,hx,hy,h⟩ <;> exact ⟨m,n,hx,hy,by omega⟩
++theorem lt_no {x y:Value}:Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) (ask 1 0 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧n≤m := by
++ have hn:¬(∃ p,Value.none=Value.case ⟨"truth",2⟩ 0 p):=by simp [Value.none,option]
++ simp [ask,is_cmp (S:=fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) hn,is_some,tr]
++ constructor <;> rintro ⟨m,n,hx,hy,h⟩ <;> exact ⟨m,n,hx,hy,by omega⟩
++end LoomE4.ShelfRows
+diff --git a/reference/lean/E4-shelf/data/program-rows.json b/reference/lean/E4-shelf/data/program-rows.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..901bf5cb0aa949c1bb7cd7a22d427a11524c9e3f
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/program-rows.json
+@@ -0,0 +1,1444 @@
++{
++  "declarations": [
++    [
++      "linear",
++      2
++    ]
++  ],
++  "builtin_pool": [],
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "two": 2,
++    "three": 3,
++    "four": 4,
++    "empty": [
++      "tuple",
++      []
++    ],
++    "false": [
++      "case",
++      "truth",
++      2,
++      0,
++      "empty"
++    ],
++    "true": [
++      "case",
++      "truth",
++      2,
++      1,
++      "empty"
++    ],
++    "sat": [
++      "case",
++      "linear",
++      2,
++      0,
++      "empty"
++    ],
++    "unsat": [
++      "case",
++      "linear",
++      2,
++      1,
++      "empty"
++    ]
++  },
++  "program": {
++    "entry": "main",
++    "definitions": {
++      "eq": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ],
++              [
++                2,
++                "s6"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "eq.a"
++          ],
++          "s3": [
++            "local",
++            "eq.b"
++          ],
++          "s4": [
++            "literal",
++            "false"
++          ],
++          "s5": [
++            "literal",
++            "true"
++          ],
++          "s6": [
++            "literal",
++            "false"
++          ]
++        }
++      },
++      "le": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ],
++              [
++                2,
++                "s6"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "le.a"
++          ],
++          "s3": [
++            "local",
++            "le.b"
++          ],
++          "s4": [
++            "literal",
++            "true"
++          ],
++          "s5": [
++            "literal",
++            "true"
++          ],
++          "s6": [
++            "literal",
++            "false"
++          ]
++        }
++      },
++      "lt": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ],
++              [
++                2,
++                "s6"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "lt.a"
++          ],
++          "s3": [
++            "local",
++            "lt.b"
++          ],
++          "s4": [
++            "literal",
++            "true"
++          ],
++          "s5": [
++            "literal",
++            "false"
++          ],
++          "s6": [
++            "literal",
++            "false"
++          ]
++        }
++      },
++      "rowsValid": {
++        "parameters": [
++          "G",
++          "m",
++          "i",
++          "lim"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "lt",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "rowsValid.i"
++          ],
++          "s3": [
++            "local",
++            "rowsValid.m"
++          ],
++          "s4": [
++            "literal",
++            "true"
++          ],
++          "s5": [
++            "case_of",
++            "s6",
++            "truth",
++            [
++              [
++                0,
++                "s11"
++              ],
++              [
++                1,
++                "s12"
++              ]
++            ],
++            null
++          ],
++          "s6": [
++            "call",
++            "lt",
++            [
++              "s7",
++              "s10"
++            ]
++          ],
++          "s7": [
++            "get",
++            "s8",
++            "s9"
++          ],
++          "s8": [
++            "local",
++            "rowsValid.G"
++          ],
++          "s9": [
++            "local",
++            "rowsValid.i"
++          ],
++          "s10": [
++            "local",
++            "rowsValid.lim"
++          ],
++          "s11": [
++            "literal",
++            "false"
++          ],
++          "s12": [
++            "call",
++            "rowsValid",
++            [
++              "s13",
++              "s14",
++              "s15",
++              "s18"
++            ]
++          ],
++          "s13": [
++            "local",
++            "rowsValid.G"
++          ],
++          "s14": [
++            "local",
++            "rowsValid.m"
++          ],
++          "s15": [
++            "prim",
++            "add",
++            [
++              "s16",
++              "s17"
++            ]
++          ],
++          "s16": [
++            "local",
++            "rowsValid.i"
++          ],
++          "s17": [
++            "literal",
++            "one"
++          ],
++          "s18": [
++            "local",
++            "rowsValid.lim"
++          ]
++        }
++      },
++      "parityLoop": {
++        "parameters": [
++          "n",
++          "s",
++          "v"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s7"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "lt",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "parityLoop.s"
++          ],
++          "s3": [
++            "local",
++            "parityLoop.n"
++          ],
++          "s4": [
++            "prim",
++            "and",
++            [
++              "s5",
++              "s6"
++            ]
++          ],
++          "s5": [
++            "local",
++            "parityLoop.v"
++          ],
++          "s6": [
++            "literal",
++            "one"
++          ],
++          "s7": [
++            "call",
++            "parityLoop",
++            [
++              "s8",
++              "s9",
++              "s12"
++            ]
++          ],
++          "s8": [
++            "local",
++            "parityLoop.n"
++          ],
++          "s9": [
++            "prim",
++            "add",
++            [
++              "s10",
++              "s11"
++            ]
++          ],
++          "s10": [
++            "local",
++            "parityLoop.s"
++          ],
++          "s11": [
++            "local",
++            "parityLoop.s"
++          ],
++          "s12": [
++            "prim",
++            "xor",
++            [
++              "s13",
++              "s14"
++            ]
++          ],
++          "s13": [
++            "local",
++            "parityLoop.v"
++          ],
++          "s14": [
++            "prim",
++            "shr",
++            [
++              "s15",
++              "s16"
++            ]
++          ],
++          "s15": [
++            "local",
++            "parityLoop.v"
++          ],
++          "s16": [
++            "local",
++            "parityLoop.s"
++          ]
++        }
++      },
++      "sat": {
++        "parameters": [
++          "G",
++          "m",
++          "n",
++          "w",
++          "i"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "lt",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "sat.i"
++          ],
++          "s3": [
++            "local",
++            "sat.m"
++          ],
++          "s4": [
++            "literal",
++            "sat"
++          ],
++          "s5": [
++            "let",
++            "s6",
++            "s9"
++          ],
++          "s6": [
++            "get",
++            "s7",
++            "s8"
++          ],
++          "s7": [
++            "local",
++            "sat.G"
++          ],
++          "s8": [
++            "local",
++            "sat.i"
++          ],
++          "s9": [
++            "case_of",
++            "s10",
++            "truth",
++            [
++              [
++                0,
++                "s22"
++              ],
++              [
++                1,
++                "s23"
++              ]
++            ],
++            null
++          ],
++          "s10": [
++            "call",
++            "eq",
++            [
++              "s11",
++              "s17"
++            ]
++          ],
++          "s11": [
++            "call",
++            "parityLoop",
++            [
++              "s12",
++              "s13",
++              "s14"
++            ]
++          ],
++          "s12": [
++            "local",
++            "sat.n"
++          ],
++          "s13": [
++            "literal",
++            "one"
++          ],
++          "s14": [
++            "prim",
++            "and",
++            [
++              "s15",
++              "s16"
++            ]
++          ],
++          "s15": [
++            "local",
++            "sat.s5"
++          ],
++          "s16": [
++            "local",
++            "sat.w"
++          ],
++          "s17": [
++            "prim",
++            "and",
++            [
++              "s18",
++              "s21"
++            ]
++          ],
++          "s18": [
++            "prim",
++            "shr",
++            [
++              "s19",
++              "s20"
++            ]
++          ],
++          "s19": [
++            "local",
++            "sat.s5"
++          ],
++          "s20": [
++            "local",
++            "sat.n"
++          ],
++          "s21": [
++            "literal",
++            "one"
++          ],
++          "s22": [
++            "literal",
++            "false"
++          ],
++          "s23": [
++            "call",
++            "sat",
++            [
++              "s24",
++              "s25",
++              "s26",
++              "s27",
++              "s28"
++            ]
++          ],
++          "s24": [
++            "local",
++            "sat.G"
++          ],
++          "s25": [
++            "local",
++            "sat.m"
++          ],
++          "s26": [
++            "local",
++            "sat.n"
++          ],
++          "s27": [
++            "local",
++            "sat.w"
++          ],
++          "s28": [
++            "prim",
++            "add",
++            [
++              "s29",
++              "s30"
++            ]
++          ],
++          "s29": [
++            "local",
++            "sat.i"
++          ],
++          "s30": [
++            "literal",
++            "one"
++          ]
++        }
++      },
++      "unsat": {
++        "parameters": [
++          "G",
++          "m",
++          "n",
++          "w",
++          "i",
++          "a"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s12"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "lt",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "unsat.i"
++          ],
++          "s3": [
++            "local",
++            "unsat.m"
++          ],
++          "s4": [
++            "case_of",
++            "s5",
++            "truth",
++            [
++              [
++                0,
++                "s10"
++              ],
++              [
++                1,
++                "s11"
++              ]
++            ],
++            null
++          ],
++          "s5": [
++            "call",
++            "eq",
++            [
++              "s6",
++              "s7"
++            ]
++          ],
++          "s6": [
++            "local",
++            "unsat.a"
++          ],
++          "s7": [
++            "prim",
++            "shl",
++            [
++              "s8",
++              "s9"
++            ]
++          ],
++          "s8": [
++            "literal",
++            "one"
++          ],
++          "s9": [
++            "local",
++            "unsat.n"
++          ],
++          "s10": [
++            "literal",
++            "false"
++          ],
++          "s11": [
++            "literal",
++            "unsat"
++          ],
++          "s12": [
++            "let",
++            "s13",
++            "s25"
++          ],
++          "s13": [
++            "case_of",
++            "s14",
++            "truth",
++            [
++              [
++                0,
++                "s19"
++              ],
++              [
++                1,
++                "s20"
++              ]
++            ],
++            null
++          ],
++          "s14": [
++            "call",
++            "eq",
++            [
++              "s15",
++              "s18"
++            ]
++          ],
++          "s15": [
++            "prim",
++            "and",
++            [
++              "s16",
++              "s17"
++            ]
++          ],
++          "s16": [
++            "local",
++            "unsat.w"
++          ],
++          "s17": [
++            "literal",
++            "one"
++          ],
++          "s18": [
++            "literal",
++            "one"
++          ],
++          "s19": [
++            "local",
++            "unsat.a"
++          ],
++          "s20": [
++            "prim",
++            "xor",
++            [
++              "s21",
++              "s22"
++            ]
++          ],
++          "s21": [
++            "local",
++            "unsat.a"
++          ],
++          "s22": [
++            "get",
++            "s23",
++            "s24"
++          ],
++          "s23": [
++            "local",
++            "unsat.G"
++          ],
++          "s24": [
++            "local",
++            "unsat.i"
++          ],
++          "s25": [
++            "call",
++            "unsat",
++            [
++              "s26",
++              "s27",
++              "s28",
++              "s29",
++              "s32",
++              "s35"
++            ]
++          ],
++          "s26": [
++            "local",
++            "unsat.G"
++          ],
++          "s27": [
++            "local",
++            "unsat.m"
++          ],
++          "s28": [
++            "local",
++            "unsat.n"
++          ],
++          "s29": [
++            "prim",
++            "shr",
++            [
++              "s30",
++              "s31"
++            ]
++          ],
++          "s30": [
++            "local",
++            "unsat.w"
++          ],
++          "s31": [
++            "literal",
++            "one"
++          ],
++          "s32": [
++            "prim",
++            "add",
++            [
++              "s33",
++              "s34"
++            ]
++          ],
++          "s33": [
++            "local",
++            "unsat.i"
++          ],
++          "s34": [
++            "literal",
++            "one"
++          ],
++          "s35": [
++            "local",
++            "unsat.s12"
++          ]
++        }
++      },
++      "main": {
++        "parameters": [
++          "p"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s5"
++              ],
++              [
++                1,
++                "s6"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "eq",
++            [
++              "s2",
++              "s4"
++            ]
++          ],
++          "s2": [
++            "length",
++            "s3"
++          ],
++          "s3": [
++            "local",
++            "main.p"
++          ],
++          "s4": [
++            "literal",
++            "four"
++          ],
++          "s5": [
++            "literal",
++            "false"
++          ],
++          "s6": [
++            "let",
++            "s7",
++            "s10"
++          ],
++          "s7": [
++            "get",
++            "s8",
++            "s9"
++          ],
++          "s8": [
++            "local",
++            "main.p"
++          ],
++          "s9": [
++            "literal",
++            "zero"
++          ],
++          "s10": [
++            "let",
++            "s11",
++            "s14"
++          ],
++          "s11": [
++            "get",
++            "s12",
++            "s13"
++          ],
++          "s12": [
++            "local",
++            "main.p"
++          ],
++          "s13": [
++            "literal",
++            "one"
++          ],
++          "s14": [
++            "let",
++            "s15",
++            "s18"
++          ],
++          "s15": [
++            "get",
++            "s16",
++            "s17"
++          ],
++          "s16": [
++            "local",
++            "main.p"
++          ],
++          "s17": [
++            "literal",
++            "two"
++          ],
++          "s18": [
++            "let",
++            "s19",
++            "s22"
++          ],
++          "s19": [
++            "get",
++            "s20",
++            "s21"
++          ],
++          "s20": [
++            "local",
++            "main.p"
++          ],
++          "s21": [
++            "literal",
++            "three"
++          ],
++          "s22": [
++            "let",
++            "s23",
++            "s25"
++          ],
++          "s23": [
++            "length",
++            "s24"
++          ],
++          "s24": [
++            "local",
++            "main.s10"
++          ],
++          "s25": [
++            "case_of",
++            "s26",
++            "truth",
++            [
++              [
++                0,
++                "s29"
++              ],
++              [
++                1,
++                "s30"
++              ]
++            ],
++            null
++          ],
++          "s26": [
++            "call",
++            "le",
++            [
++              "s27",
++              "s28"
++            ]
++          ],
++          "s27": [
++            "literal",
++            "zero"
++          ],
++          "s28": [
++            "local",
++            "main.s6"
++          ],
++          "s29": [
++            "literal",
++            "false"
++          ],
++          "s30": [
++            "case_of",
++            "s31",
++            "truth",
++            [
++              [
++                0,
++                "s34"
++              ],
++              [
++                1,
++                "s35"
++              ]
++            ],
++            null
++          ],
++          "s31": [
++            "call",
++            "le",
++            [
++              "s32",
++              "s33"
++            ]
++          ],
++          "s32": [
++            "literal",
++            "zero"
++          ],
++          "s33": [
++            "local",
++            "main.s22"
++          ],
++          "s34": [
++            "literal",
++            "false"
++          ],
++          "s35": [
++            "case_of",
++            "s36",
++            "truth",
++            [
++              [
++                0,
++                "s39"
++              ],
++              [
++                1,
++                "s40"
++              ]
++            ],
++            null
++          ],
++          "s36": [
++            "call",
++            "le",
++            [
++              "s37",
++              "s38"
++            ]
++          ],
++          "s37": [
++            "literal",
++            "zero"
++          ],
++          "s38": [
++            "local",
++            "main.s18"
++          ],
++          "s39": [
++            "literal",
++            "false"
++          ],
++          "s40": [
++            "case_of",
++            "s41",
++            "truth",
++            [
++              [
++                0,
++                "s50"
++              ],
++              [
++                1,
++                "s51"
++              ]
++            ],
++            null
++          ],
++          "s41": [
++            "call",
++            "rowsValid",
++            [
++              "s42",
++              "s43",
++              "s44",
++              "s45"
++            ]
++          ],
++          "s42": [
++            "local",
++            "main.s10"
++          ],
++          "s43": [
++            "local",
++            "main.s22"
++          ],
++          "s44": [
++            "literal",
++            "zero"
++          ],
++          "s45": [
++            "prim",
++            "shl",
++            [
++              "s46",
++              "s47"
++            ]
++          ],
++          "s46": [
++            "literal",
++            "one"
++          ],
++          "s47": [
++            "prim",
++            "add",
++            [
++              "s48",
++              "s49"
++            ]
++          ],
++          "s48": [
++            "local",
++            "main.s6"
++          ],
++          "s49": [
++            "literal",
++            "one"
++          ],
++          "s50": [
++            "literal",
++            "false"
++          ],
++          "s51": [
++            "case_of",
++            "s52",
++            "truth",
++            [
++              [
++                0,
++                "s55"
++              ],
++              [
++                1,
++                "s74"
++              ]
++            ],
++            null
++          ],
++          "s52": [
++            "call",
++            "eq",
++            [
++              "s53",
++              "s54"
++            ]
++          ],
++          "s53": [
++            "local",
++            "main.s14"
++          ],
++          "s54": [
++            "literal",
++            "zero"
++          ],
++          "s55": [
++            "case_of",
++            "s56",
++            "truth",
++            [
++              [
++                0,
++                "s59"
++              ],
++              [
++                1,
++                "s60"
++              ]
++            ],
++            null
++          ],
++          "s56": [
++            "call",
++            "eq",
++            [
++              "s57",
++              "s58"
++            ]
++          ],
++          "s57": [
++            "local",
++            "main.s14"
++          ],
++          "s58": [
++            "literal",
++            "one"
++          ],
++          "s59": [
++            "literal",
++            "false"
++          ],
++          "s60": [
++            "case_of",
++            "s61",
++            "truth",
++            [
++              [
++                0,
++                "s66"
++              ],
++              [
++                1,
++                "s67"
++              ]
++            ],
++            null
++          ],
++          "s61": [
++            "call",
++            "lt",
++            [
++              "s62",
++              "s63"
++            ]
++          ],
++          "s62": [
++            "local",
++            "main.s18"
++          ],
++          "s63": [
++            "prim",
++            "shl",
++            [
++              "s64",
++              "s65"
++            ]
++          ],
++          "s64": [
++            "literal",
++            "one"
++          ],
++          "s65": [
++            "local",
++            "main.s22"
++          ],
++          "s66": [
++            "literal",
++            "false"
++          ],
++          "s67": [
++            "call",
++            "unsat",
++            [
++              "s68",
++              "s69",
++              "s70",
++              "s71",
++              "s72",
++              "s73"
++            ]
++          ],
++          "s68": [
++            "local",
++            "main.s10"
++          ],
++          "s69": [
++            "local",
++            "main.s22"
++          ],
++          "s70": [
++            "local",
++            "main.s6"
++          ],
++          "s71": [
++            "local",
++            "main.s18"
++          ],
++          "s72": [
++            "literal",
++            "zero"
++          ],
++          "s73": [
++            "literal",
++            "zero"
++          ],
++          "s74": [
++            "case_of",
++            "s75",
++            "truth",
++            [
++              [
++                0,
++                "s80"
++              ],
++              [
++                1,
++                "s81"
++              ]
++            ],
++            null
++          ],
++          "s75": [
++            "call",
++            "lt",
++            [
++              "s76",
++              "s77"
++            ]
++          ],
++          "s76": [
++            "local",
++            "main.s18"
++          ],
++          "s77": [
++            "prim",
++            "shl",
++            [
++              "s78",
++              "s79"
++            ]
++          ],
++          "s78": [
++            "literal",
++            "one"
++          ],
++          "s79": [
++            "local",
++            "main.s6"
++          ],
++          "s80": [
++            "literal",
++            "false"
++          ],
++          "s81": [
++            "call",
++            "sat",
++            [
++              "s82",
++              "s83",
++              "s84",
++              "s85",
++              "s86"
++            ]
++          ],
++          "s82": [
++            "local",
++            "main.s10"
++          ],
++          "s83": [
++            "local",
++            "main.s22"
++          ],
++          "s84": [
++            "local",
++            "main.s6"
++          ],
++          "s85": [
++            "local",
++            "main.s18"
++          ],
++          "s86": [
++            "literal",
++            "zero"
++          ]
++        }
++      }
++    }
++  }
++}

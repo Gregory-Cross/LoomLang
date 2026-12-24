@@ -1,0 +1,14 @@
+import Shelf4.Rows.Allowance
+namespace LoomE4.ShelfRows.Price
+theorem grant_simple (n m b:Nat):
+    grant n m b = ⟨128*(n+m+10)*(4+(m+1)*(b+6)),128*(n+m+10)*(4+(m+1)*(b+6))⟩ := by
+  let D:=n+m+10
+  have h:256*D+384*D+(b+1)*(128*D)=(b+6)*(128*D):=by
+    rw [show b+6=(b+1)+5 by omega,Nat.add_mul]
+    omega
+  have h2:512*D=4*(128*D):=by omega
+  have he:512*D+(m+1)*(256*D+384*D+(b+1)*(128*D))=128*D*(4+(m+1)*(b+6)):=by
+    rw [h,h2,Nat.mul_comm (128*D) (4+(m+1)*(b+6)),Nat.add_mul,Nat.mul_assoc]
+  apply Pair.ext' <;> exact he
+#print axioms grant_simple
+end LoomE4.ShelfRows.Price

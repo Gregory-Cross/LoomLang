@@ -1,0 +1,65 @@
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/MainUnsatCost.lean:14:160: error: Type mismatch: After simplification, term
+  computes_len hs3
+ has type
+  Computes program [question n rs 1 w]
+    (Expr.len { definition := "main", occurrence := "s2" } (Expr.loc { definition := "main", occurrence := "s3" } 0))
+    (match question n rs 1 w with
+      | Value.tuple vs => (Quote.known Row.lengthTuple (1 + bits vs.length) (bits vs.length), Value.nat vs.length)
+      | t => (Quote.known Row.lengthWrongKind (t.h + 1) 0, Value.none)).snd
+    (rd +
+      (match question n rs 1 w with
+          | Value.tuple vs => (Quote.known Row.lengthTuple (1 + bits vs.length) (bits vs.length), Value.nat vs.length)
+          | t => (Quote.known Row.lengthWrongKind (t.h + 1) 0, Value.none)).fst.price)
+but is expected to have type
+  Computes program [question n rs 1 w]
+    (Expr.len { definition := "main", occurrence := "s2" } (Expr.loc { definition := "main", occurrence := "s3" } 0))
+    (Value.nat 4)
+    (rd +
+      (match question n rs 1 w with
+          | Value.tuple vs => (Quote.known Row.lengthTuple (1 + bits vs.length) (bits vs.length), Value.nat vs.length)
+          | t => (Quote.known Row.lengthWrongKind (t.h + 1) 0, Value.none)).fst.price)
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/MainUnsatCost.lean:47:390: error: Type mismatch: After simplification, term
+  computes_shl hs46 hs47
+ has type
+  Computes program
+    [Value.tuple [], Value.tuple [], Value.tuple [], Value.nat rs.length, Value.nat w, Value.nat 1, nrows rs,
+      Value.nat n, Value.tuple [], question n rs 1 w]
+    (Expr.prim { definition := "main", occurrence := "s45" } PrimOp.shl
+      (Expr.lit { definition := "main", occurrence := "s46" } (Value.nat 1))
+      (Expr.prim { definition := "main", occurrence := "s47" } PrimOp.add
+        (Expr.loc { definition := "main", occurrence := "s48" } 7)
+        (Expr.lit { definition := "main", occurrence := "s49" } (Value.nat 1))))
+    (Value.nat (2 ^ (n + 1))) (lit + (rd + lit + cp PrimOp.add n 1) + (shlQuote 1 (n + 1)).price)
+but is expected to have type
+  Computes program
+    [Value.tuple [], Value.tuple [], Value.tuple [], Value.nat rs.length, Value.nat w, Value.nat 1, nrows rs,
+      Value.nat n, Value.tuple [], question n rs 1 w]
+    (Expr.prim { definition := "main", occurrence := "s45" } PrimOp.shl
+      (Expr.lit { definition := "main", occurrence := "s46" } (Value.nat 1))
+      (Expr.prim { definition := "main", occurrence := "s47" } PrimOp.add
+        (Expr.loc { definition := "main", occurrence := "s48" } 7)
+        (Expr.lit { definition := "main", occurrence := "s49" } (Value.nat 1))))
+    (Value.nat (2 ^ (n + 1))) (lit + (rd + lit + cp PrimOp.add n 1) + cp PrimOp.shl 1 (n + 1))
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/MainUnsatCost.lean:58:351: error: Type mismatch: After simplification, term
+  computes_shl hs64 hs65
+ has type
+  Computes program
+    [Value.tuple [], Value.tuple [], Value.tuple [], Value.tuple [], Value.tuple [], Value.tuple [],
+      Value.nat rs.length, Value.nat w, Value.nat 1, nrows rs, Value.nat n, Value.tuple [], question n rs 1 w]
+    (Expr.prim { definition := "main", occurrence := "s63" } PrimOp.shl
+      (Expr.lit { definition := "main", occurrence := "s64" } (Value.nat 1))
+      (Expr.loc { definition := "main", occurrence := "s65" } 6))
+    (Value.nat (2 ^ rs.length)) (lit + rd + (shlQuote 1 rs.length).price)
+but is expected to have type
+  Computes program
+    [Value.tuple [], Value.tuple [], Value.tuple [], Value.tuple [], Value.tuple [], Value.tuple [],
+      Value.nat rs.length, Value.nat w, Value.nat 1, nrows rs, Value.nat n, Value.tuple [], question n rs 1 w]
+    (Expr.prim { definition := "main", occurrence := "s63" } PrimOp.shl
+      (Expr.lit { definition := "main", occurrence := "s64" } (Value.nat 1))
+      (Expr.loc { definition := "main", occurrence := "s65" } 6))
+    (Value.nat (2 ^ rs.length)) (lit + rd + cp PrimOp.shl 1 rs.length)
+'LoomE4.ShelfRows.Price.mainUnsatReturns' depends on axioms: [propext, sorryAx, choice, Quot.sound]
+
+real	0m3.553s
+user	0m3.052s
+sys	0m0.490s

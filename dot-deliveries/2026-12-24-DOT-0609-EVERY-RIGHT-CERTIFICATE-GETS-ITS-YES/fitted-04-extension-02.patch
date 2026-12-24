@@ -1,0 +1,665 @@
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/MainUnsatCost.lean
+@@ -0,0 +1,85 @@
++import Shelf4.Rows.RowCost
++import Shelf4.Rows.SatCost
++import Shelf4.Rows.UnsatCost
++namespace LoomE4.ShelfRows.Price
++open RowsMath Classical
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++def mainUnsatPrice (n:Nat) (rs:List Nat) (w:Nat):Pair:=(((((rd+(lengthEvent (question n rs 1 w)).1.price)+lit)+call)+(scalarPrice (4) (4)))+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (0))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (1))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (2))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (3))).1.price)+((rd+(lengthEvent (nrows rs)).1.price)+((((lit+rd)+call)+(scalarPrice (0) (n)))+((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0)))))))))))))))
++theorem mainUnsatCompute (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^rs.length):
++    Computes program [question n rs 1 w] body_main (if combine rs w=2^n then yesUnsat else no) (mainUnsatPrice n rs w) := by
++  rw [body_main,mainUnsatPrice]
++  have hs3 : Computes program [(question n rs 1 w)] (.loc ⟨"main","s3"⟩ 0) (question n rs 1 w) rd := computes_loc rfl
++  have hs2 : Computes program [(question n rs 1 w)] (.len ⟨"main","s2"⟩ (.loc ⟨"main","s3"⟩ 0)) (.nat (4)) (rd+(lengthEvent (question n rs 1 w)).1.price) := computes_len hs3
++  have hs4 : Computes program [(question n rs 1 w)] (.lit ⟨"main","s4"⟩ (.nat (4))) (.nat (4)) lit := computes_lit
++  have hs1 : Computes program [(question n rs 1 w)] (.call ⟨"main","s1"⟩ 0 [(.len ⟨"main","s2"⟩ (.loc ⟨"main","s3"⟩ 0)),(.lit ⟨"main","s4"⟩ (.nat (4)))]) (tr 1) ((((rd+(lengthEvent (question n rs 1 w)).1.price)+lit)+call)+(scalarPrice (4) (4))) := by simpa [hw,call] using computes_call (s:=⟨"main","s1"⟩) (f:=0) (obtains_two hs2 hs4) (d:=def_eq) rfl rfl (eqCompute (4) (4))
++  have hs8 : Computes program [(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s8"⟩ 1) (question n rs 1 w) rd := computes_loc rfl
++  have hs9 : Computes program [(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s9"⟩ (.nat (0))) (.nat (0)) lit := computes_lit
++  have hs7 : Computes program [(.tuple []),(question n rs 1 w)] (.get ⟨"main","s7"⟩ (.loc ⟨"main","s8"⟩ 1) (.lit ⟨"main","s9"⟩ (.nat (0)))) (.nat (n)) ((rd+lit)+(getEvent (question n rs 1 w) (.nat (0))).1.price) := computes_get hs8 hs9
++  have hs12 : Computes program [(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s12"⟩ 2) (question n rs 1 w) rd := computes_loc rfl
++  have hs13 : Computes program [(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s13"⟩ (.nat (1))) (.nat (1)) lit := computes_lit
++  have hs11 : Computes program [(.nat (n)),(.tuple []),(question n rs 1 w)] (.get ⟨"main","s11"⟩ (.loc ⟨"main","s12"⟩ 2) (.lit ⟨"main","s13"⟩ (.nat (1)))) (nrows rs) ((rd+lit)+(getEvent (question n rs 1 w) (.nat (1))).1.price) := computes_get hs12 hs13
++  have hs16 : Computes program [(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s16"⟩ 3) (question n rs 1 w) rd := computes_loc rfl
++  have hs17 : Computes program [(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s17"⟩ (.nat (2))) (.nat (2)) lit := computes_lit
++  have hs15 : Computes program [(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.get ⟨"main","s15"⟩ (.loc ⟨"main","s16"⟩ 3) (.lit ⟨"main","s17"⟩ (.nat (2)))) (.nat (1)) ((rd+lit)+(getEvent (question n rs 1 w) (.nat (2))).1.price) := computes_get hs16 hs17
++  have hs20 : Computes program [(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s20"⟩ 4) (question n rs 1 w) rd := computes_loc rfl
++  have hs21 : Computes program [(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s21"⟩ (.nat (3))) (.nat (3)) lit := computes_lit
++  have hs19 : Computes program [(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.get ⟨"main","s19"⟩ (.loc ⟨"main","s20"⟩ 4) (.lit ⟨"main","s21"⟩ (.nat (3)))) (.nat (w)) ((rd+lit)+(getEvent (question n rs 1 w) (.nat (3))).1.price) := computes_get hs20 hs21
++  have hs24 : Computes program [(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s24"⟩ 2) (nrows rs) rd := computes_loc rfl
++  have hs23 : Computes program [(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.len ⟨"main","s23"⟩ (.loc ⟨"main","s24"⟩ 2)) (.nat (rs.length)) (rd+(lengthEvent (nrows rs)).1.price) := by simpa only [nrows,lengthEvent,List.length_map] using computes_len (s:=⟨"main","s23"⟩) hs24
++  have hs27 : Computes program [(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s27"⟩ (.nat (0))) (.nat (0)) lit := computes_lit
++  have hs28 : Computes program [(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s28"⟩ 4) (.nat (n)) rd := computes_loc rfl
++  have hs26 : Computes program [(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.call ⟨"main","s26"⟩ 1 [(.lit ⟨"main","s27"⟩ (.nat (0))),(.loc ⟨"main","s28"⟩ 4)]) (tr 1) (((lit+rd)+call)+(scalarPrice (0) (n))) := by simpa [hw,call] using computes_call (s:=⟨"main","s26"⟩) (f:=1) (obtains_two hs27 hs28) (d:=def_le) rfl rfl (leCompute (0) (n))
++  have hs32 : Computes program [(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s32"⟩ (.nat (0))) (.nat (0)) lit := computes_lit
++  have hs33 : Computes program [(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s33"⟩ 1) (.nat (rs.length)) rd := computes_loc rfl
++  have hs31 : Computes program [(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) (tr 1) (((lit+rd)+call)+(scalarPrice (0) (rs.length))) := by simpa [hw,call] using computes_call (s:=⟨"main","s31"⟩) (f:=1) (obtains_two hs32 hs33) (d:=def_le) rfl rfl (leCompute (0) (rs.length))
++  have hs37 : Computes program [(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s37"⟩ (.nat (0))) (.nat (0)) lit := computes_lit
++  have hs38 : Computes program [(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s38"⟩ 3) (.nat (w)) rd := computes_loc rfl
++  have hs36 : Computes program [(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) (tr 1) (((lit+rd)+call)+(scalarPrice (0) (w))) := by simpa [hw,call] using computes_call (s:=⟨"main","s36"⟩) (f:=1) (obtains_two hs37 hs38) (d:=def_le) rfl rfl (leCompute (0) (w))
++  have hs42 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s42"⟩ 6) (nrows rs) rd := computes_loc rfl
++  have hs43 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s43"⟩ 3) (.nat (rs.length)) rd := computes_loc rfl
++  have hs44 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s44"⟩ (.nat (0))) (.nat (0)) lit := computes_lit
++  have hs46 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s46"⟩ (.nat (1))) (.nat (1)) lit := computes_lit
++  have hs48 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s48"⟩ 7) (.nat (n)) rd := computes_loc rfl
++  have hs49 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s49"⟩ (.nat (1))) (.nat (1)) lit := computes_lit
++  have hs47 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))) (.nat (n+1)) ((rd+lit)+(cp .add (n) (1))) := computes_add hs48 hs49
++  have hs45 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1))))) (.nat (2^(n+1))) ((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))) := by simpa only [shl_one,cp,primEvent] using computes_shl (s:=⟨"main","s45"⟩) hs46 hs47
++  have hs41 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) (tr 1) (((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0)) := computes_call (obtains_cons hs42 (obtains_cons hs43 (obtains_two hs44 hs45))) (d:=def_rowsValid) rfl rfl (rowsCompute rs n 0 (Nat.zero_le _) hv)
++  have hs53 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s53"⟩ 6) (.nat (1)) rd := computes_loc rfl
++  have hs54 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s54"⟩ (.nat (0))) (.nat (0)) lit := computes_lit
++  have hs52 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) (tr 0) (((rd+lit)+call)+(scalarPrice (1) (0))) := by simpa [hw,call] using computes_call (s:=⟨"main","s52"⟩) (f:=0) (obtains_two hs53 hs54) (d:=def_eq) rfl rfl (eqCompute (1) (0))
++  have hs57 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s57"⟩ 7) (.nat (1)) rd := computes_loc rfl
++  have hs58 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s58"⟩ (.nat (1))) (.nat (1)) lit := computes_lit
++  have hs56 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) (tr 1) (((rd+lit)+call)+(scalarPrice (1) (1))) := by simpa [hw,call] using computes_call (s:=⟨"main","s56"⟩) (f:=0) (obtains_two hs57 hs58) (d:=def_eq) rfl rfl (eqCompute (1) (1))
++  have hs62 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s62"⟩ 7) (.nat (w)) rd := computes_loc rfl
++  have hs64 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s64"⟩ (.nat (1))) (.nat (1)) lit := computes_lit
++  have hs65 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s65"⟩ 6) (.nat (rs.length)) rd := computes_loc rfl
++  have hs63 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6)) (.nat (2^(rs.length))) ((lit+rd)+(cp .shl (1) (rs.length))) := by simpa only [shl_one,cp,primEvent] using computes_shl (s:=⟨"main","s63"⟩) hs64 hs65
++  have hs61 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) (tr 1) (((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length)))) := by simpa [hw,call] using computes_call (s:=⟨"main","s61"⟩) (f:=2) (obtains_two hs62 hs63) (d:=def_lt) rfl rfl (ltCompute (w) (2^(rs.length)))
++  have hs68 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s68"⟩ 10) (nrows rs) rd := computes_loc rfl
++  have hs69 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s69"⟩ 7) (.nat (rs.length)) rd := computes_loc rfl
++  have hs70 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s70"⟩ 11) (.nat (n)) rd := computes_loc rfl
++  have hs71 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.loc ⟨"main","s71"⟩ 8) (.nat (w)) rd := computes_loc rfl
++  have hs72 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s72"⟩ (.nat (0))) (.nat (0)) lit := computes_lit
++  have hs73 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.lit ⟨"main","s73"⟩ (.nat (0))) (.nat (0)) lit := computes_lit
++  have hs67 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]) (if combine rs w=2^n then yesUnsat else no) (((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0)) := by simpa [call] using computes_call (s:=⟨"main","s67"⟩) (f:=6) (obtains_cons hs68 (obtains_cons hs69 (obtains_cons hs70 (obtains_cons hs71 (obtains_two hs72 hs73))))) (d:=def_unsat) rfl rfl (unsatCompute rs n w 0 0 (Nat.zero_le _))
++  have hs60 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none) (if combine rs w=2^n then yesUnsat else no) ((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0))) := computes_caseOf hs61 rfl hs67
++  have hs55 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none) (if combine rs w=2^n then yesUnsat else no) ((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0)))) := computes_caseOf hs56 rfl hs60
++  have hs51 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none) (if combine rs w=2^n then yesUnsat else no) ((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0))))) := computes_caseOf hs52 rfl hs55
++  have hs40 : Computes program [(.tuple []),(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none) (if combine rs w=2^n then yesUnsat else no) ((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0)))))) := computes_caseOf hs41 rfl hs51
++  have hs35 : Computes program [(.tuple []),(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none) (if combine rs w=2^n then yesUnsat else no) ((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0))))))) := computes_caseOf hs36 rfl hs40
++  have hs30 : Computes program [(.tuple []),(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.caseOf ⟨"main","s30"⟩ (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none))] none) (if combine rs w=2^n then yesUnsat else no) ((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0)))))))) := computes_caseOf hs31 rfl hs35
++  have hs25 : Computes program [(.nat (rs.length)),(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.caseOf ⟨"main","s25"⟩ (.call ⟨"main","s26"⟩ 1 [(.lit ⟨"main","s27"⟩ (.nat (0))),(.loc ⟨"main","s28"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s30"⟩ (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none))] none))] none) (if combine rs w=2^n then yesUnsat else no) ((((lit+rd)+call)+(scalarPrice (0) (n)))+((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0))))))))) := computes_caseOf hs26 rfl hs30
++  have hs22 : Computes program [(.nat (w)),(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.letIn ⟨"main","s22"⟩ (.len ⟨"main","s23"⟩ (.loc ⟨"main","s24"⟩ 2)) (.caseOf ⟨"main","s25"⟩ (.call ⟨"main","s26"⟩ 1 [(.lit ⟨"main","s27"⟩ (.nat (0))),(.loc ⟨"main","s28"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s30"⟩ (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none))] none))] none)) (if combine rs w=2^n then yesUnsat else no) ((rd+(lengthEvent (nrows rs)).1.price)+((((lit+rd)+call)+(scalarPrice (0) (n)))+((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0)))))))))) := computes_let hs23 hs25
++  have hs18 : Computes program [(.nat (1)),(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.letIn ⟨"main","s18"⟩ (.get ⟨"main","s19"⟩ (.loc ⟨"main","s20"⟩ 4) (.lit ⟨"main","s21"⟩ (.nat (3)))) (.letIn ⟨"main","s22"⟩ (.len ⟨"main","s23"⟩ (.loc ⟨"main","s24"⟩ 2)) (.caseOf ⟨"main","s25"⟩ (.call ⟨"main","s26"⟩ 1 [(.lit ⟨"main","s27"⟩ (.nat (0))),(.loc ⟨"main","s28"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s30"⟩ (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none))] none))] none))) (if combine rs w=2^n then yesUnsat else no) (((rd+lit)+(getEvent (question n rs 1 w) (.nat (3))).1.price)+((rd+(lengthEvent (nrows rs)).1.price)+((((lit+rd)+call)+(scalarPrice (0) (n)))+((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0))))))))))) := computes_let hs19 hs22
++  have hs14 : Computes program [(nrows rs),(.nat (n)),(.tuple []),(question n rs 1 w)] (.letIn ⟨"main","s14"⟩ (.get ⟨"main","s15"⟩ (.loc ⟨"main","s16"⟩ 3) (.lit ⟨"main","s17"⟩ (.nat (2)))) (.letIn ⟨"main","s18"⟩ (.get ⟨"main","s19"⟩ (.loc ⟨"main","s20"⟩ 4) (.lit ⟨"main","s21"⟩ (.nat (3)))) (.letIn ⟨"main","s22"⟩ (.len ⟨"main","s23"⟩ (.loc ⟨"main","s24"⟩ 2)) (.caseOf ⟨"main","s25"⟩ (.call ⟨"main","s26"⟩ 1 [(.lit ⟨"main","s27"⟩ (.nat (0))),(.loc ⟨"main","s28"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s30"⟩ (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none))] none))] none)))) (if combine rs w=2^n then yesUnsat else no) (((rd+lit)+(getEvent (question n rs 1 w) (.nat (2))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (3))).1.price)+((rd+(lengthEvent (nrows rs)).1.price)+((((lit+rd)+call)+(scalarPrice (0) (n)))+((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0)))))))))))) := computes_let hs15 hs18
++  have hs10 : Computes program [(.nat (n)),(.tuple []),(question n rs 1 w)] (.letIn ⟨"main","s10"⟩ (.get ⟨"main","s11"⟩ (.loc ⟨"main","s12"⟩ 2) (.lit ⟨"main","s13"⟩ (.nat (1)))) (.letIn ⟨"main","s14"⟩ (.get ⟨"main","s15"⟩ (.loc ⟨"main","s16"⟩ 3) (.lit ⟨"main","s17"⟩ (.nat (2)))) (.letIn ⟨"main","s18"⟩ (.get ⟨"main","s19"⟩ (.loc ⟨"main","s20"⟩ 4) (.lit ⟨"main","s21"⟩ (.nat (3)))) (.letIn ⟨"main","s22"⟩ (.len ⟨"main","s23"⟩ (.loc ⟨"main","s24"⟩ 2)) (.caseOf ⟨"main","s25"⟩ (.call ⟨"main","s26"⟩ 1 [(.lit ⟨"main","s27"⟩ (.nat (0))),(.loc ⟨"main","s28"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s30"⟩ (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none))] none))] none))))) (if combine rs w=2^n then yesUnsat else no) (((rd+lit)+(getEvent (question n rs 1 w) (.nat (1))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (2))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (3))).1.price)+((rd+(lengthEvent (nrows rs)).1.price)+((((lit+rd)+call)+(scalarPrice (0) (n)))+((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0))))))))))))) := computes_let hs11 hs14
++  have hs6 : Computes program [(.tuple []),(question n rs 1 w)] (.letIn ⟨"main","s6"⟩ (.get ⟨"main","s7"⟩ (.loc ⟨"main","s8"⟩ 1) (.lit ⟨"main","s9"⟩ (.nat (0)))) (.letIn ⟨"main","s10"⟩ (.get ⟨"main","s11"⟩ (.loc ⟨"main","s12"⟩ 2) (.lit ⟨"main","s13"⟩ (.nat (1)))) (.letIn ⟨"main","s14"⟩ (.get ⟨"main","s15"⟩ (.loc ⟨"main","s16"⟩ 3) (.lit ⟨"main","s17"⟩ (.nat (2)))) (.letIn ⟨"main","s18"⟩ (.get ⟨"main","s19"⟩ (.loc ⟨"main","s20"⟩ 4) (.lit ⟨"main","s21"⟩ (.nat (3)))) (.letIn ⟨"main","s22"⟩ (.len ⟨"main","s23"⟩ (.loc ⟨"main","s24"⟩ 2)) (.caseOf ⟨"main","s25"⟩ (.call ⟨"main","s26"⟩ 1 [(.lit ⟨"main","s27"⟩ (.nat (0))),(.loc ⟨"main","s28"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s30"⟩ (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none))] none))] none)))))) (if combine rs w=2^n then yesUnsat else no) (((rd+lit)+(getEvent (question n rs 1 w) (.nat (0))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (1))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (2))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (3))).1.price)+((rd+(lengthEvent (nrows rs)).1.price)+((((lit+rd)+call)+(scalarPrice (0) (n)))+((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0)))))))))))))) := computes_let hs7 hs10
++  have hs0 : Computes program [(question n rs 1 w)] (.caseOf ⟨"main","s0"⟩ (.call ⟨"main","s1"⟩ 0 [(.len ⟨"main","s2"⟩ (.loc ⟨"main","s3"⟩ 0)),(.lit ⟨"main","s4"⟩ (.nat (4)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.letIn ⟨"main","s6"⟩ (.get ⟨"main","s7"⟩ (.loc ⟨"main","s8"⟩ 1) (.lit ⟨"main","s9"⟩ (.nat (0)))) (.letIn ⟨"main","s10"⟩ (.get ⟨"main","s11"⟩ (.loc ⟨"main","s12"⟩ 2) (.lit ⟨"main","s13"⟩ (.nat (1)))) (.letIn ⟨"main","s14"⟩ (.get ⟨"main","s15"⟩ (.loc ⟨"main","s16"⟩ 3) (.lit ⟨"main","s17"⟩ (.nat (2)))) (.letIn ⟨"main","s18"⟩ (.get ⟨"main","s19"⟩ (.loc ⟨"main","s20"⟩ 4) (.lit ⟨"main","s21"⟩ (.nat (3)))) (.letIn ⟨"main","s22"⟩ (.len ⟨"main","s23"⟩ (.loc ⟨"main","s24"⟩ 2)) (.caseOf ⟨"main","s25"⟩ (.call ⟨"main","s26"⟩ 1 [(.lit ⟨"main","s27"⟩ (.nat (0))),(.loc ⟨"main","s28"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s30"⟩ (.call ⟨"main","s31"⟩ 1 [(.lit ⟨"main","s32"⟩ (.nat (0))),(.loc ⟨"main","s33"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s35"⟩ (.call ⟨"main","s36"⟩ 1 [(.lit ⟨"main","s37"⟩ (.nat (0))),(.loc ⟨"main","s38"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s40"⟩ (.call ⟨"main","s41"⟩ 3 [(.loc ⟨"main","s42"⟩ 6),(.loc ⟨"main","s43"⟩ 3),(.lit ⟨"main","s44"⟩ (.nat (0))),(.prim ⟨"main","s45"⟩ .shl (.lit ⟨"main","s46"⟩ (.nat (1))) (.prim ⟨"main","s47"⟩ .add (.loc ⟨"main","s48"⟩ 7) (.lit ⟨"main","s49"⟩ (.nat (1)))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s51"⟩ (.call ⟨"main","s52"⟩ 0 [(.loc ⟨"main","s53"⟩ 6),(.lit ⟨"main","s54"⟩ (.nat (0)))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 7),(.lit ⟨"main","s58"⟩ (.nat (1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s59"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.caseOf ⟨"main","s60"⟩ (.call ⟨"main","s61"⟩ 2 [(.loc ⟨"main","s62"⟩ 7),(.prim ⟨"main","s63"⟩ .shl (.lit ⟨"main","s64"⟩ (.nat (1))) (.loc ⟨"main","s65"⟩ 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s67"⟩ 6 [(.loc ⟨"main","s68"⟩ 10),(.loc ⟨"main","s69"⟩ 7),(.loc ⟨"main","s70"⟩ 11),(.loc ⟨"main","s71"⟩ 8),(.lit ⟨"main","s72"⟩ (.nat (0))),(.lit ⟨"main","s73"⟩ (.nat (0)))]))] none))] none)),(1,(.caseOf ⟨"main","s74"⟩ (.call ⟨"main","s75"⟩ 2 [(.loc ⟨"main","s76"⟩ 6),(.prim ⟨"main","s77"⟩ .shl (.lit ⟨"main","s78"⟩ (.nat (1))) (.loc ⟨"main","s79"⟩ 9))]) ⟨"truth",2⟩ [(0,(.lit ⟨"main","s80"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))),(1,(.call ⟨"main","s81"⟩ 5 [(.loc ⟨"main","s82"⟩ 9),(.loc ⟨"main","s83"⟩ 6),(.loc ⟨"main","s84"⟩ 10),(.loc ⟨"main","s85"⟩ 7),(.lit ⟨"main","s86"⟩ (.nat (0)))]))] none))] none))] none))] none))] none))] none)))))))] none) (if combine rs w=2^n then yesUnsat else no) (((((rd+(lengthEvent (question n rs 1 w)).1.price)+lit)+call)+(scalarPrice (4) (4)))+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (0))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (1))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (2))).1.price)+(((rd+lit)+(getEvent (question n rs 1 w) (.nat (3))).1.price)+((rd+(lengthEvent (nrows rs)).1.price)+((((lit+rd)+call)+(scalarPrice (0) (n)))+((((lit+rd)+call)+(scalarPrice (0) (rs.length)))+((((lit+rd)+call)+(scalarPrice (0) (w)))+((((rd+(rd+(lit+((lit+((rd+lit)+(cp .add (n) (1))))+(cp .shl (1) (n+1))))))+call)+(rowsPrice rs (2^(n+1)) 0))+((((rd+lit)+call)+(scalarPrice (1) (0)))+((((rd+lit)+call)+(scalarPrice (1) (1)))+((((rd+((lit+rd)+(cp .shl (1) (rs.length))))+call)+(scalarPrice (w) (2^(rs.length))))+(((rd+(rd+(rd+(rd+(lit+lit)))))+call)+(unsatPrice rs n w 0 0))))))))))))))) := computes_caseOf hs1 rfl hs6
++  exact hs0
++theorem mainUnsatReturns (n:Nat) (rs:List Nat) (w:Nat) (hv:Valid n rs) (hw:w<2^rs.length):
++ Returns program (question n rs 1 w) (if combine rs w=2^n then yesUnsat else no) (entryQuote.price+mainUnsatPrice n rs w) :=
++ program_returns_whole (d:=def_main) rfl rfl (mainUnsatCompute n rs w hv hw)
++#print axioms mainUnsatReturns
++end LoomE4.ShelfRows.Price
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/ParityBound.lean
+@@ -0,0 +1,51 @@
++import Shelf4.Rows.ParityCost
++namespace LoomE4.ShelfRows.Price
++open LoomE4
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++/-- Uniform pair bound per reached parity iteration (including guard, continuation call
++    if taking the fold, or final AND otherwise). This is a conditional tariff lemma. -/
++def Uniform (n : Nat) (P : Pair) : Prop :=
++ (∀ s v, 0<s → s<n → v<2^n → guardPrice n s + stepPrice s v ≤ P) ∧
++ (∀ s v, 0<s → n≤s → s≤2*n+1 → v<2^n → guardPrice n s + endPrice v ≤ P)
++def scale (k:Nat)(P:Pair):Pair := ⟨k*P.W,k*P.C⟩
++theorem parityPrice_bound (n s v k:Nat)(P:Pair)(hs:0<s)(hsl:s≤2*n+1)
++ (hv:v<2^n)(hk:n≤s*2^k)(hu:Uniform n P) :
++ parityPrice n s v ≤ scale (k+1) P := by
++ induction k generalizing s v with
++ | zero=>
++   have hn:n≤s:=by simpa using hk
++   rw [parityPrice]
++   split
++   · omega
++   · simpa [scale] using hu.2 s v hs hn hsl hv
++ | succ k ih=>
++   rw [parityPrice]
++   by_cases h:s<n
++   · simp only [hs,h,true_and,dite_eq_left]
++     have hv' : v^^^(v>>>s)<2^n :=
++       Nat.xor_lt_two_pow hv (Nat.lt_of_le_of_lt (Nat.shiftRight_le v s) hv)
++     have hk' : n≤(s+s)*2^k := by
++       have hh:(s+s)*2^k=s*2^(k+1):=by rw [Nat.pow_succ,Nat.add_mul,← Nat.mul_assoc];omega
++       rwa [hh]
++     have hi:=ih (s+s) (v^^^(v>>>s)) (by omega) (by omega) hv' hk'
++     have hp:=hu.1 s v hs h hv
++     constructor
++     · have ha:=hp.1;have hb:=hi.1
++       simp only [Pair.add_W,scale,Nat.add_mul,Nat.one_mul] at ha hb ⊢
++       omega
++     · have ha:=hp.2;have hb:=hi.2
++       simp only [Pair.add_C,scale,Nat.add_mul,Nat.one_mul] at ha hb ⊢
++       omega
++   · split
++     · omega
++     have hp:=hu.2 s v hs (by omega) hsl hv
++     constructor
++     · have ha:=hp.1
++       simp only [scale,Nat.add_mul,Nat.one_mul] at ha ⊢
++       omega
++     · have ha:=hp.2
++       simp only [scale,Nat.add_mul,Nat.one_mul] at ha ⊢
++       omega
++#print axioms parityPrice_bound
++end LoomE4.ShelfRows.Price
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/ParityCost.lean
+@@ -0,0 +1,85 @@
++import Shelf4.Rows.Program
++import Shelf4.Rows.Fold
++namespace LoomE4.ShelfRows.Price
++open LoomE4 ShelfRows RowsMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++def rd : Pair := localQuote.price
++def lit : Pair := literalQuote.price
++def call : Pair := callQuote.price
++def cp (op:PrimOp) (a b:Nat):Pair := (primEvent op (.nat a) (.nat b)).1.price
++def scalarPrice (a b:Nat):Pair := rd+rd+cp .compare a b+lit
++theorem eqCompute (a b:Nat) : Computes program [.nat a,.nat b] body_eq (if a=b then tr 1 else tr 0) (scalarPrice a b) := by
++ rw [body_eq,scalarPrice]
++ have h := computes_prim (P:=program) (env:=[.nat a,.nat b]) (s:=⟨"eq","s1"⟩) (op:=.compare)
++   (computes_loc (s:=⟨"eq","s2"⟩) (i:=0) rfl)
++   (computes_loc (s:=⟨"eq","s3"⟩) (i:=1) rfl)
++ by_cases hl:a<b
++ · simp [primEvent,orderOf,order,hl,Nat.ne_of_lt hl,cp,rd] at h ⊢
++   exact computes_caseOf h rfl computes_lit
++ · by_cases he:a=b <;> simp [primEvent,orderOf,order,hl,he,cp,rd,tr] at h ⊢ <;>
++     exact computes_caseOf h rfl computes_lit
++theorem ltCompute (a b:Nat) : Computes program [.nat a,.nat b] body_lt (if a<b then tr 1 else tr 0) (scalarPrice a b) := by
++ rw [body_lt,scalarPrice]
++ have h := computes_prim (P:=program) (env:=[.nat a,.nat b]) (s:=⟨"lt","s1"⟩) (op:=.compare)
++   (computes_loc (s:=⟨"lt","s2"⟩) (i:=0) rfl)
++   (computes_loc (s:=⟨"lt","s3"⟩) (i:=1) rfl)
++ by_cases hl:a<b
++ · simp [primEvent,orderOf,order,hl,cp,rd,tr] at h ⊢
++   exact computes_caseOf h rfl computes_lit
++ · by_cases he:a=b <;> simp [primEvent,orderOf,order,hl,he,cp,rd,tr] at h ⊢ <;>
++     exact computes_caseOf h rfl computes_lit
++theorem leCompute (a b:Nat) : Computes program [.nat a,.nat b] body_le (if a≤b then tr 1 else tr 0) (scalarPrice a b) := by
++ rw [body_le,scalarPrice]
++ have h := computes_prim (P:=program) (env:=[.nat a,.nat b]) (s:=⟨"le","s1"⟩) (op:=.compare)
++   (computes_loc (s:=⟨"le","s2"⟩) (i:=0) rfl)
++   (computes_loc (s:=⟨"le","s3"⟩) (i:=1) rfl)
++ by_cases hl:a<b
++ · simp [primEvent,orderOf,order,hl,Nat.le_of_lt hl,cp,rd,tr] at h ⊢
++   exact computes_caseOf h rfl computes_lit
++ · by_cases he:a=b <;> simp [primEvent,orderOf,order,hl,he,cp,rd,tr,show a≤b↔a=b by omega] at h ⊢ <;>
++     exact computes_caseOf h rfl computes_lit
++def guardPrice (n s:Nat):Pair := (rd+rd)+call+scalarPrice s n
++def endPrice (v:Nat):Pair := rd+lit+cp .band v 1
++def stepPrice (s v:Nat):Pair :=
++ (rd+((rd+rd)+cp .add s s+(rd+((rd+rd)+cp .shr v s)+cp .bxor v (v>>>s))))+call
++def parityPrice (n s v:Nat):Pair :=
++ if _hs:0<s ∧ s<n then guardPrice n s + (stepPrice s v + parityPrice n (s+s) (v^^^(v>>>s)))
++ else guardPrice n s+endPrice v
++termination_by n-s
++decreasing_by omega
++theorem parityCompute (n s v z:Nat)(hs:0<s)(hb:Blocks s z v)(hz:z<2^n) :
++ Computes program [.nat n,.nat s,.nat v] body_parityLoop (.nat (bitNat (parity n z))) (parityPrice n s v) := by
++ rw [body_parityLoop,parityPrice]
++ have a:=computes_loc (P:=program) (env:=[.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s2"⟩) (i:=1) rfl
++ have b:=computes_loc (P:=program) (env:=[.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s3"⟩) (i:=0) rfl
++ have g:=computes_call (s:=⟨"parityLoop","s1"⟩) (f:=2) (obtains_two a b) (d:=def_lt) rfl rfl (ltCompute s n)
++ by_cases h:s<n
++ · simp only [hs,h,true_and,ite_true,dite_eq_left] at g ⊢
++   have h8:=computes_loc (P:=program) (env:=[.tuple [],.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s8"⟩) (i:=1) rfl
++   have h10:=computes_loc (P:=program) (env:=[.tuple [],.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s10"⟩) (i:=2) rfl
++   have h11:=computes_loc (P:=program) (env:=[.tuple [],.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s11"⟩) (i:=2) rfl
++   have h9:=computes_add (s:=⟨"parityLoop","s9"⟩) h10 h11
++   have h13:=computes_loc (P:=program) (env:=[.tuple [],.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s13"⟩) (i:=3) rfl
++   have h15:=computes_loc (P:=program) (env:=[.tuple [],.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s15"⟩) (i:=3) rfl
++   have h16:=computes_loc (P:=program) (env:=[.tuple [],.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s16"⟩) (i:=2) rfl
++   have h14:=computes_shr (s:=⟨"parityLoop","s14"⟩) h15 h16
++   have h12:=computes_xor (s:=⟨"parityLoop","s12"⟩) h13 h14
++   have hrec:=parityCompute n (s+s) (v^^^(v>>>s)) z (by omega) (blocks_step hb) hz
++   have hc:=computes_call (s:=⟨"parityLoop","s7"⟩) (f:=4) (obtains_cons h8 (obtains_cons h9 (obtains_one h12))) (d:=def_parityLoop) rfl rfl hrec
++   have H:=computes_caseOf (s:=⟨"parityLoop","s0"⟩) g (c:=⟨"truth",2⟩) (arms:=[(0,(.prim ⟨"parityLoop","s4"⟩ .band (.loc ⟨"parityLoop","s5"⟩ 3) (.lit ⟨"parityLoop","s6"⟩ (.nat 1)))),(1,(.call ⟨"parityLoop","s7"⟩ 4 [(.loc ⟨"parityLoop","s8"⟩ 1),(.prim ⟨"parityLoop","s9"⟩ .add (.loc ⟨"parityLoop","s10"⟩ 2) (.loc ⟨"parityLoop","s11"⟩ 2)),(.prim ⟨"parityLoop","s12"⟩ .bxor (.loc ⟨"parityLoop","s13"⟩ 3) (.prim ⟨"parityLoop","s14"⟩ .shr (.loc ⟨"parityLoop","s15"⟩ 3) (.loc ⟨"parityLoop","s16"⟩ 2)))]) )]) (els:=none) rfl hc
++   exact H
++ · simp only [h,and_false,ite_false,dite_eq_right] at g ⊢
++   have h5:=computes_loc (P:=program) (env:=[.tuple [],.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s5"⟩) (i:=3) rfl
++   have h6:=computes_lit (P:=program) (env:=[.tuple [],.nat n,.nat s,.nat v]) (s:=⟨"parityLoop","s6"⟩) (v:=.nat 1)
++   have he:=computes_and (s:=⟨"parityLoop","s4"⟩) h5 h6
++   rw [blocks_final hb (by omega) hz] at he
++   exact computes_caseOf g rfl he
++termination_by n-s
++decreasing_by omega
++#print axioms eqCompute
++#print axioms leCompute
++#print axioms ltCompute
++#print axioms parityCompute
++end LoomE4.ShelfRows.Price
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/RowCost.lean
+@@ -0,0 +1,53 @@
++import Shelf4.Rows.Converse
++import Shelf4.Rows.ParityCost
++namespace LoomE4.ShelfRows.Price
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++open LoomE4 RowsMath
++
++def readRow (rs:List Nat) (i:Nat):Pair:=(getEvent (nrows rs) (.nat i)).1.price
++def vguard (m i:Nat):Pair:=rd+rd+call+scalarPrice i m
++def rowTest (rs:List Nat) (i lim r:Nat):Pair:=(rd+rd+readRow rs i)+rd+call+scalarPrice r lim
++def validateTurn (i:Nat):Pair:=rd+rd+(rd+lit+cp .add i 1)+rd+call
++def rowsPrice (rs:List Nat) (lim i:Nat):Pair:=
++ if h:i<rs.length then vguard rs.length i+rowTest rs i lim rs[i]+validateTurn i+rowsPrice rs lim (i+1)
++ else vguard rs.length i+lit
++termination_by rs.length-i
++decreasing_by omega
++
++theorem rowsCompute (rs:List Nat) (n i:Nat) (_hi:i≤rs.length) (hv:Valid n rs):
++    Computes program [nrows rs,.nat rs.length,.nat i,.nat (2^(n+1))] body_rowsValid (tr 1) (rowsPrice rs (2^(n+1)) i) := by
++  rw [body_rowsValid,rowsPrice]
++  have a := computes_loc (P:=program) (env:=[nrows rs,.nat rs.length,.nat i,.nat (2^(n+1))]) (s:=⟨"rowsValid","s2"⟩) (i:=2) rfl
++  have b := computes_loc (P:=program) (env:=[nrows rs,.nat rs.length,.nat i,.nat (2^(n+1))]) (s:=⟨"rowsValid","s3"⟩) (i:=1) rfl
++  have g := computes_call (s:=⟨"rowsValid","s1"⟩) (f:=2) (obtains_two a b) (d:=def_lt) rfl rfl (ltCompute i rs.length)
++  by_cases h:i<rs.length
++  · simp only [h,dite_eq_left] at g ⊢
++    have hr:=hv rs[i] (List.getElem_mem h)
++    let env := [Value.tuple [],nrows rs,.nat rs.length,.nat i,.nat (2^(n+1))]
++    have h8:=computes_loc (P:=program) (env:=env) (s:=⟨"rowsValid","s8"⟩) (i:=1) rfl
++    have h9:=computes_loc (P:=program) (env:=env) (s:=⟨"rowsValid","s9"⟩) (i:=3) rfl
++    have get:=computes_get (s:=⟨"rowsValid","s7"⟩) h8 h9
++    change Computes program env _ (getEvent (nrows rs) (.nat i)).2 _ at get
++    rw [get_nrows rs i h] at get
++    have h10:=computes_loc (P:=program) (env:=env) (s:=⟨"rowsValid","s10"⟩) (i:=4) rfl
++    have g2:=computes_call (s:=⟨"rowsValid","s6"⟩) (f:=2) (obtains_two get h10) (d:=def_lt) rfl rfl (ltCompute rs[i] (2^(n+1)))
++    simp only [hr,ite_true] at g2
++    let env2 := Value.tuple []::env
++    have h13:=computes_loc (P:=program) (env:=env2) (s:=⟨"rowsValid","s13"⟩) (i:=2) rfl
++    have h14:=computes_loc (P:=program) (env:=env2) (s:=⟨"rowsValid","s14"⟩) (i:=3) rfl
++    have h16:=computes_loc (P:=program) (env:=env2) (s:=⟨"rowsValid","s16"⟩) (i:=4) rfl
++    have h17:=computes_lit (P:=program) (env:=env2) (s:=⟨"rowsValid","s17"⟩) (v:=.nat 1)
++    have h15:=computes_add (s:=⟨"rowsValid","s15"⟩) h16 h17
++    have h18:=computes_loc (P:=program) (env:=env2) (s:=⟨"rowsValid","s18"⟩) (i:=5) rfl
++    have hc:=computes_call (s:=⟨"rowsValid","s12"⟩) (f:=3) (obtains_cons h13 (obtains_cons h14 (obtains_two h15 h18))) (d:=def_rowsValid) rfl rfl (rowsCompute rs n (i+1) (by omega) hv)
++    refine Computes.cast (computes_caseOf g rfl (computes_caseOf g2 rfl hc)) ?_
++    apply Pair.ext' <;> simp [vguard,rowTest,validateTurn,rd,lit,call,cp,readRow,env,env2,primEvent,Nat.add_assoc] <;> omega
++  · simp only [h,dite_eq_right] at g ⊢
++    refine Computes.cast (computes_caseOf g rfl computes_lit) ?_
++    rfl
++termination_by rs.length-i
++decreasing_by omega
++#print axioms rowsCompute
++end LoomE4.ShelfRows.Price
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/RowsSatBound.lean
+@@ -0,0 +1,181 @@
++import Shelf4.Rows.RowCost
++import Shelf4.Rows.SatCost
++import Shelf4.Rows.TariffBound
++namespace LoomE4.ShelfRows.Price
++open RowsMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 15000000
++set_option linter.unusedSimpArgs false
++def dim (n m:Nat):Nat := n+m+10
++def rowUnit (n m:Nat):Pair := ⟨256*dim n m,256*dim n m⟩
++def satUnit (n m b:Nat):Pair := ⟨384*dim n m,384*dim n m⟩+scale (b+1) ⟨128*dim n m,128*dim n m⟩
++theorem and_slot2 (D a b:Nat)(ha:bits a≤D)(hb:bits b≤D) :
++ cp .band a b≤slotBound D := by
++ have hp:=pw_coarse D (bits a) (bits b) ha hb
++ have hc:=bits_mono (Nat.and_le_right (n:=a) (m:=b))
++ constructor <;> simp [cp,primEvent,andQuote,bitSteps,Quote.price,slotBound] <;> omega
++theorem idx_width (n m i:Nat)(hi:i≤m): bits i≤dim n m := by
++ have h:=bits_coarse i
++ simp [dim];omega
++theorem row_width (n m r:Nat)(hr:r<2^(n+1)):bits r≤dim n m := by
++ have h:=width_word (n+1) r hr
++ simp [dim];omega
++theorem limit_width (n m:Nat):bits (2^(n+1))≤dim n m := by simp [bits_two_pow,dim];omega
++theorem get_price (rs:List Nat)(i:Nat)(hi:i<rs.length):readRow rs i=⟨2+bits i,0⟩ := by
++ have hh:i<(rs.map Value.nat).length:=by simpa using hi
++ simp [readRow,nrows,getEvent,List.getElem?_eq_getElem hh,Quote.price,Quote.known]
++theorem row_local (rs:List Nat)(n i:Nat)(hi:i<rs.length)(hv:Valid n rs):
++ vguard rs.length i+rowTest rs i (2^(n+1)) rs[i]+validateTurn i≤rowUnit n rs.length := by
++ let D:=dim n rs.length
++ have hd:10≤D:=by simp [D,dim]
++ have hI:bits i≤D:=idx_width n rs.length i (by omega)
++ have hM:bits rs.length≤D:=idx_width n rs.length _ (by omega)
++ have hR:bits rs[i]≤D:=row_width n rs.length _ (hv _ (List.getElem_mem hi))
++ have hL:bits (2^(n+1))≤D:=limit_width n rs.length
++ have hI1:bits (i+1)≤D:=idx_width n rs.length _ (by omega)
++ have hOne:bits 1≤D:=by
++   rw [show bits 1=1 by decide];omega
++ have h1:=cmp_slot D i rs.length hI hM
++ have h2:=cmp_slot D rs[i] (2^(n+1)) hR hL
++ have h3:=add_slot D i 1 hI hOne hI1
++ constructor
++ · have a:=h1.1;have b:=h2.1;have c:=h3.1
++   simp only [slotBound] at a b c
++   simp [vguard,rowTest,validateTurn,get_price rs i hi,scalarPrice,rd,lit,call,Pair.add_W,localQuote,literalQuote,callQuote,Quote.price,Quote.known,rowUnit]
++   change _≤256*D
++   omega
++ · have a:=h1.2;have b:=h2.2;have c:=h3.2
++   simp only [slotBound] at a b c
++   simp [vguard,rowTest,validateTurn,get_price rs i hi,scalarPrice,rd,lit,call,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known,rowUnit]
++   change _≤256*D
++   omega
++theorem row_end (n m i:Nat)(hi:i≤m): vguard m i+lit≤rowUnit n m := by
++ let D:=dim n m
++ have hd:10≤D:=by simp [D,dim]
++ have h:=cmp_slot D i m (idx_width n m i hi) (idx_width n m m (by omega))
++ constructor
++ · have a:=h.1
++   simp only [slotBound] at a
++   simp [vguard,scalarPrice,rd,lit,call,Pair.add_W,localQuote,literalQuote,callQuote,Quote.price,Quote.known,rowUnit]
++   change _≤256*D
++   omega
++ · have a:=h.2
++   simp only [slotBound] at a
++   simp [vguard,scalarPrice,rd,lit,call,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known,rowUnit]
++   change _≤256*D
++   omega
++theorem rowsPrice_bound (rs:List Nat)(n i:Nat)(hi:i≤rs.length)(hv:Valid n rs):
++ rowsPrice rs (2^(n+1)) i≤scale (rs.length-i+1) (rowUnit n rs.length) := by
++ rw [rowsPrice]
++ split
++ · rename_i h
++   have hloc:=row_local rs n i h hv
++   have hrec:=rowsPrice_bound rs n (i+1) (by omega) hv
++   rw [show rs.length-i+1=(rs.length-(i+1)+1)+1 by omega]
++   constructor
++   · have a:=hloc.1;have b:=hrec.1
++     simp only [Pair.add_W,scale,Nat.add_mul,Nat.one_mul] at a b ⊢
++     omega
++   · have a:=hloc.2;have b:=hrec.2
++     simp only [Pair.add_C,scale,Nat.add_mul,Nat.one_mul] at a b ⊢
++     omega
++ · have he:i=rs.length:=by omega
++   simp only [he,Nat.sub_self,Nat.zero_add]
++   simpa [scale] using row_end n rs.length rs.length (by omega)
++termination_by rs.length-i
++decreasing_by omega
++
++theorem bit_width (b:Bool)(D:Nat)(hd:1≤D):bits (bitNat b)≤D := by cases b <;> simp [bitNat] <;> exact hd
++theorem sat_local (rs:List Nat)(n x i b:Nat)(hi:i<rs.length)(hv:Valid n rs)(hx:x<2^n)(hk:n≤2^b):
++ sg rs.length i+sc rs n x i rs[i]+sr i≤satUnit n rs.length b := by
++ let D:=dim n rs.length
++ have hd:10≤D:=by simp [D,dim]
++ have hI:bits i≤D:=idx_width n rs.length i (by omega)
++ have hM:bits rs.length≤D:=idx_width n rs.length _ (by omega)
++ have hR:bits rs[i]≤D:=row_width n rs.length _ (hv _ (List.getElem_mem hi))
++ have hN:bits n≤D:=by
++   have h:=bits_coarse n
++   dsimp [D,dim];omega
++ have hX:bits x≤D:=row_width n rs.length x (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) (by omega)))
++ have hI1:bits (i+1)≤D:=idx_width n rs.length _ (by omega)
++ have hOne:bits 1≤D:=by
++   rw [show bits 1=1 by decide];omega
++ have h1:=cmp_slot D i rs.length hI hM
++ have h2:=and_slot2 D rs[i] x hR hX
++ have h3:=shr_slot D rs[i] n hR hN
++ have h4:=and_slot D (rs[i]>>>n) (Nat.le_trans (bits_mono (Nat.shiftRight_le _ _)) hR) (by omega)
++ have h5:=cmp_slot D (bitNat (dot n rs[i] x)) (bitNat (rs[i].testBit n)) (bit_width _ _ (by omega)) (bit_width _ _ (by omega))
++ have h6:=add_slot D i 1 hI hOne hI1
++ have hp:=parityPrice_concrete n rs.length (rs[i]&&&x) b (Nat.and_lt_two_pow _ hx) hk
++ constructor
++ · have a:=h1.1;have c:=h2.1;have d:=h3.1;have e:=h4.1;have f:=h5.1;have g:=h6.1;have p:=hp.1
++   simp only [slotBound] at a c d e f g
++   simp only [scale] at p
++   simp [sg,sc,sr,readRow,scalarPrice,rd,lit,call,Pair.add_W,localQuote,literalQuote,callQuote,Quote.price,Quote.known,satUnit]
++   have hget:=congrArg Pair.W (get_price rs i hi)
++   change (getEvent (nrows rs) (.nat i)).1.work=2+bits i at hget
++   rw [hget]
++   simp only [scale]
++   change _≤384*D+(b+1)*(128*D)
++   change (parityPrice n 1 (rs[i]&&&x)).W≤(b+1)*(128*D) at p
++   omega
++ · have a:=h1.2;have c:=h2.2;have d:=h3.2;have e:=h4.2;have f:=h5.2;have g:=h6.2;have p:=hp.2
++   simp only [slotBound] at a c d e f g
++   simp only [scale] at p
++   simp [sg,sc,sr,scalarPrice,rd,lit,call,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known,satUnit]
++   have hget:=congrArg Pair.C (get_price rs i hi)
++   change (getEvent (nrows rs) (.nat i)).1.cons=0 at hget
++   rw [hget]
++   simp only [scale]
++   change _≤384*D+(b+1)*(128*D)
++   change (parityPrice n 1 (rs[i]&&&x)).C≤(b+1)*(128*D) at p
++   omega
++theorem satPrice_bound (rs:List Nat)(n x i b:Nat)(hi:i≤rs.length)(hv:Valid n rs)(hx:x<2^n)(hk:n≤2^b):
++ satPrice rs n x i≤scale (rs.length-i+1) (satUnit n rs.length b) := by
++ rw [satPrice]
++ split
++ · rename_i h
++   have hloc:=sat_local rs n x i b h hv hx hk
++   by_cases he:dot n rs[i] x=rs[i].testBit n
++   · rw [ite_eq_left he]
++     have hrec:=satPrice_bound rs n x (i+1) b (by omega) hv hx hk
++     rw [show rs.length-i+1=(rs.length-(i+1)+1)+1 by omega]
++     constructor
++     · have a:=hloc.1;have c:=hrec.1
++       simp only [Pair.add_W,scale,Nat.add_mul,Nat.one_mul] at a c ⊢
++       omega
++     · have a:=hloc.2;have c:=hrec.2
++       simp only [Pair.add_C,scale,Nat.add_mul,Nat.one_mul] at a c ⊢
++       omega
++   · rw [ite_eq_right he]
++     constructor
++     · have a:=hloc.1
++       have hs:1≤(sr i).W:=by simp [sr,rd,lit,call,Pair.add_W,localQuote,literalQuote,callQuote,Quote.price,Quote.known]
++       simp only [Pair.add_W] at a ⊢
++       change _+1≤_
++       have hmul: (satUnit n rs.length b).W≤(scale (rs.length-i+1) (satUnit n rs.length b)).W:=by
++         change _≤(rs.length-i+1)*_
++         exact Nat.le_mul_of_pos_left _ (by omega)
++       omega
++     · have a:=hloc.2
++       simp only [Pair.add_C] at a ⊢
++       change _+0≤_
++       have hmul: (satUnit n rs.length b).C≤(scale (rs.length-i+1) (satUnit n rs.length b)).C:=by
++         change _≤(rs.length-i+1)*_
++         exact Nat.le_mul_of_pos_left _ (by omega)
++       omega
++ · have he:i=rs.length:=by omega
++   have hh:=row_end n rs.length i hi
++   change vguard rs.length i+lit≤_ at hh
++   constructor
++   · have a:=hh.1
++     simp [rowUnit,he,scale,satUnit,Pair.add_W,sg,vguard] at a ⊢
++     omega
++   · have a:=hh.2
++     simp [rowUnit,he,scale,satUnit,Pair.add_C,sg,vguard] at a ⊢
++     omega
++termination_by rs.length-i
++decreasing_by omega
++#print axioms rowsPrice_bound
++#print axioms satPrice_bound
++end LoomE4.ShelfRows.Price
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/SatCost.lean
+@@ -0,0 +1,86 @@
++import Shelf4.Rows.Converse
++import Shelf4.Rows.ParityCost
++namespace LoomE4.ShelfRows.Price
++open RowsMath Classical
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++def sg (m i:Nat):Pair:=rd+rd+call+scalarPrice i m
++def sc (rs:List Nat) (n x i r:Nat):Pair:=
++  rd+rd+(getEvent (nrows rs) (.nat i)).1.price+
++    ((rd+lit+(rd+rd+cp .band r x)+call+parityPrice n 1 (r&&&x))+
++      (rd+rd+cp .shr r n+lit+cp .band (r>>>n) 1)+call+
++      scalarPrice (bitNat (dot n r x)) (bitNat (r.testBit n)))
++def sr (i:Nat):Pair:=rd+rd+rd+rd+(rd+lit+cp .add i 1)+call
++def satPrice (rs:List Nat) (n x i:Nat):Pair:=
++ if h:i<rs.length then sg rs.length i+sc rs n x i rs[i]+
++    (if dot n rs[i] x=rs[i].testBit n then sr i+satPrice rs n x (i+1) else lit)
++ else sg rs.length i+lit
++termination_by rs.length-i
++decreasing_by omega
++theorem satCompute (rs:List Nat) (n x i:Nat) (hi:i≤rs.length) (hx:x<2^n):
++    Computes program [nrows rs,.nat rs.length,.nat n,.nat x,.nat i] body_sat
++      (if ∀ r∈rs.drop i,dot n r x=r.testBit n then yesSat else no) (satPrice rs n x i) := by
++  rw [body_sat,satPrice]
++  let env:List Value := [nrows rs,.nat rs.length,.nat n,.nat x,.nat i]
++  have h2:=computes_loc (P:=program) (env:=env) (s:=⟨"sat","s2"⟩) (i:=4) rfl
++  have h3:=computes_loc (P:=program) (env:=env) (s:=⟨"sat","s3"⟩) (i:=1) rfl
++  have g:=computes_call (s:=⟨"sat","s1"⟩) (f:=2) (obtains_two h2 h3) (d:=def_lt) rfl rfl (ltCompute i rs.length)
++  let e1:=Value.tuple []::env
++  by_cases h:i<rs.length
++  · simp only [h,dite_eq_left,ite_true] at g ⊢
++    have h7:=computes_loc (P:=program) (env:=e1) (s:=⟨"sat","s7"⟩) (i:=1) rfl
++    have h8:=computes_loc (P:=program) (env:=e1) (s:=⟨"sat","s8"⟩) (i:=5) rfl
++    have h6:=computes_get (s:=⟨"sat","s6"⟩) h7 h8
++    change Computes program e1 _ (getEvent (nrows rs) (.nat i)).2 _ at h6
++    rw [get_nrows rs i h] at h6
++    let r:=rs[i]
++    let e2:=Value.nat r::e1
++    have h12:=computes_loc (P:=program) (env:=e2) (s:=⟨"sat","s12"⟩) (i:=4) rfl
++    have h13:=computes_lit (P:=program) (env:=e2) (s:=⟨"sat","s13"⟩) (v:=.nat 1)
++    have h15:=computes_loc (P:=program) (env:=e2) (s:=⟨"sat","s15"⟩) (i:=0) rfl
++    have h16:=computes_loc (P:=program) (env:=e2) (s:=⟨"sat","s16"⟩) (i:=5) rfl
++    have h14:=computes_and (s:=⟨"sat","s14"⟩) h15 h16
++    have hp:=parityCompute n 1 (r&&&x) (r&&&x) (by decide) (blocks_initial _) (Nat.and_lt_two_pow _ hx)
++    rw [←dot_parity] at hp
++    have h11:=computes_call (s:=⟨"sat","s11"⟩) (f:=4) (obtains_cons h12 (obtains_two h13 h14)) (d:=def_parityLoop) rfl rfl hp
++    have h19:=computes_loc (P:=program) (env:=e2) (s:=⟨"sat","s19"⟩) (i:=0) rfl
++    have h20:=computes_loc (P:=program) (env:=e2) (s:=⟨"sat","s20"⟩) (i:=4) rfl
++    have h18:=computes_shr (s:=⟨"sat","s18"⟩) h19 h20
++    have h21:=computes_lit (P:=program) (env:=e2) (s:=⟨"sat","s21"⟩) (v:=.nat 1)
++    have h17:=computes_and (s:=⟨"sat","s17"⟩) h18 h21
++    rw [←bitNat_rhs] at h17
++    have g2:=computes_call (s:=⟨"sat","s10"⟩) (f:=0) (obtains_two h11 h17) (d:=def_eq) rfl rfl (eqCompute (bitNat (dot n r x)) (bitNat (r.testBit n)))
++    have he: (bitNat (dot n r x)=bitNat (r.testBit n)) ↔ dot n r x=r.testBit n :=
++      ⟨bitNat_inj,fun h=>congrArg bitNat h⟩
++    rw [List.drop_eq_getElem_cons h]
++    simp only [List.mem_cons,forall_eq_or_imp]
++    by_cases hEq:dot n r x=r.testBit n
++    · have hEq':dot n rs[i] x=rs[i].testBit n:=hEq
++      rw [ite_eq_left (he.2 hEq)] at g2
++      simp only [hEq',true_and,ite_true]
++      let e3:=Value.tuple []::e2
++      have h24:=computes_loc (P:=program) (env:=e3) (s:=⟨"sat","s24"⟩) (i:=3) rfl
++      have h25:=computes_loc (P:=program) (env:=e3) (s:=⟨"sat","s25"⟩) (i:=4) rfl
++      have h26:=computes_loc (P:=program) (env:=e3) (s:=⟨"sat","s26"⟩) (i:=5) rfl
++      have h27:=computes_loc (P:=program) (env:=e3) (s:=⟨"sat","s27"⟩) (i:=6) rfl
++      have h29:=computes_loc (P:=program) (env:=e3) (s:=⟨"sat","s29"⟩) (i:=7) rfl
++      have h30:=computes_lit (P:=program) (env:=e3) (s:=⟨"sat","s30"⟩) (v:=.nat 1)
++      have h28:=computes_add (s:=⟨"sat","s28"⟩) h29 h30
++      have recp:=satCompute rs n x (i+1) (by omega) hx
++      have hc:=computes_call (s:=⟨"sat","s23"⟩) (f:=5) (obtains_cons h24 (obtains_cons h25 (obtains_cons h26 (obtains_two h27 h28)))) (d:=def_sat) rfl rfl recp
++      refine Computes.cast (computes_caseOf g rfl (computes_let h6 (computes_caseOf g2 rfl hc))) ?_
++      apply Pair.ext' <;> simp [sg,sc,sr,rd,lit,call,cp,primEvent,r,Nat.add_assoc] <;> omega
++    · have hEq':¬dot n rs[i] x=rs[i].testBit n:=hEq
++      rw [ite_eq_right (fun hh=>hEq (he.1 hh))] at g2
++      simp only [hEq',false_and,ite_false]
++      refine Computes.cast (computes_caseOf g rfl (computes_let h6 (computes_caseOf g2 rfl computes_lit))) ?_
++      apply Pair.ext' <;> simp [sg,sc,rd,lit,call,cp,primEvent,r,Nat.add_assoc] <;> omega
++  · have he:i=rs.length:=by omega
++    subst i
++    simp [Nat.lt_irrefl,List.drop_length] at g ⊢
++    exact computes_caseOf g rfl computes_lit
++termination_by rs.length-i
++decreasing_by omega
++#print axioms satCompute
++end LoomE4.ShelfRows.Price
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Rows/TariffBound.lean
+@@ -0,0 +1,103 @@
++import Shelf4.Rows.ParityBound
++namespace LoomE4.ShelfRows.Price
++open LoomE4
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++theorem lt_pow_succ (x:Nat):x<2^(x+1) := by
++ induction x with
++ | zero=>decide
++ | succ x ih=>rw [Nat.pow_succ];omega
++theorem bits_coarse (x:Nat):bits x≤x+1 :=
++ (lt_two_pow_iff_bits_le (by omega)).1 (lt_pow_succ x)
++theorem width_count (n s:Nat)(h:s≤2*n+1): bits s≤n+2 := by
++ apply (lt_two_pow_iff_bits_le (by omega)).1
++ have hp:=lt_pow_succ n
++ rw [Nat.pow_succ]
++ omega
++theorem width_word (n v:Nat)(hv:v<2^n):bits v≤n+1 := by
++ apply (lt_two_pow_iff_bits_le (by omega)).1
++ rw [Nat.pow_succ]
++ omega
++theorem pw_coarse (D a b:Nat)(ha:a≤D)(hb:b≤D):pw a b≤4*D+5 := by
++ have h:=bits_coarse (2*(a+b+2))
++ unfold pw
++ omega
++def slotBound (D:Nat):Pair := ⟨24*D+24,D+2⟩
++theorem cmp_slot (D a b:Nat)(ha:bits a≤D)(hb:bits b≤D) :
++ cp .compare a b≤slotBound D := by
++ have hp:=pw_coarse D (bits a) (bits b) ha hb
++ by_cases h:bits a=bits b
++ · rw [h] at hp
++   constructor <;> simp [cp,primEvent,compareQuote,Quote.price,Quote.known,slotBound,h] <;> omega
++ · constructor <;> simp [cp,primEvent,compareQuote,Quote.price,Quote.known,slotBound,h] <;> omega
++theorem add_slot (D a b:Nat)(ha:bits a≤D)(hb:bits b≤D)(hc:bits (a+b)≤D) :
++ cp .add a b≤slotBound D := by
++ have hp:=pw_coarse D (bits a) (bits b) ha hb
++ constructor <;> simp [cp,primEvent,addQuote,Quote.price,slotBound] <;> omega
++theorem shr_slot (D a b:Nat)(ha:bits a≤D)(hb:bits b≤D) :
++ cp .shr a b≤slotBound D := by
++ have hpa:=bits_coarse (2*(bits a+2))
++ have hpos:=bits_pos a
++ by_cases h:bits b≤bits (bits a)
++ <;> constructor <;> simp [cp,primEvent,shrQuote,Quote.price,slotBound,h] <;> omega
++theorem xor_slot (D a b:Nat)(ha:bits a≤D)(hb:bits b≤D)(hc:bits (a^^^b)≤D) :
++ cp .bxor a b≤slotBound D := by
++ have hp:=pw_coarse D (bits a) (bits b) ha hb
++ constructor <;> simp [cp,primEvent,xorQuote,bitSteps,Quote.price,slotBound] <;> omega
++theorem and_slot (D a:Nat)(ha:bits a≤D)(hd:1≤D) :
++ cp .band a 1≤slotBound D := by
++ have hb:bits 1=1:=by decide
++ have hp:=pw_coarse D (bits a) (bits 1) ha (by omega)
++ have hc:=bits_mono (Nat.and_le_right (n:=a) (m:=1))
++ rw [hb] at hp hc
++ rw [Nat.and_one_is_mod] at hc
++ constructor <;> simp [cp,primEvent,andQuote,bitSteps,Quote.price,slotBound,hb] <;> omega
++theorem uniform_concrete (n m:Nat):Uniform n ⟨128*(n+m+10),128*(n+m+10)⟩ := by
++ let D:=n+m+10
++ have hd:10≤D:=by dsimp [D];omega
++ constructor
++ · intro s v hs hn hv
++   have hS:bits s≤D:=Nat.le_trans (width_count n s (by omega)) (by dsimp [D];omega)
++   have hN:bits n≤D:=Nat.le_trans (width_count n n (by omega)) (by dsimp [D];omega)
++   have hSS:bits (s+s)≤D:=Nat.le_trans (width_count n (s+s) (by omega)) (by dsimp [D];omega)
++   have hV:bits v≤D:=Nat.le_trans (width_word n v hv) (by dsimp [D];omega)
++   have hV':v>>>s<2^n:=Nat.lt_of_le_of_lt (Nat.shiftRight_le v s) hv
++   have hSh:bits (v>>>s)≤D:=Nat.le_trans (width_word n _ hV') (by dsimp [D];omega)
++   have hX:bits (v^^^(v>>>s))≤D:=Nat.le_trans (width_word n _ (Nat.xor_lt_two_pow hv hV')) (by dsimp [D];omega)
++   have h1:=cmp_slot D s n hS hN
++   have h2:=add_slot D s s hS hS hSS
++   have h3:=shr_slot D v s hV hS
++   have h4:=xor_slot D v (v>>>s) hV hSh hX
++   constructor
++   · have a:=h1.1;have b:=h2.1;have c:=h3.1;have d:=h4.1
++     simp only [slotBound] at a b c d
++     simp [guardPrice,scalarPrice,stepPrice,rd,lit,call,Pair.add_W,localQuote,literalQuote,callQuote,Quote.price,Quote.known]
++     change _≤128*D
++     omega
++   · have a:=h1.2;have b:=h2.2;have c:=h3.2;have d:=h4.2
++     simp only [slotBound] at a b c d
++     simp [guardPrice,scalarPrice,stepPrice,rd,lit,call,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known]
++     change _≤128*D
++     omega
++ · intro s v hs hn hsl hv
++   have hS:bits s≤D:=Nat.le_trans (width_count n s hsl) (by dsimp [D];omega)
++   have hN:bits n≤D:=Nat.le_trans (width_count n n (by omega)) (by dsimp [D];omega)
++   have hV:bits v≤D:=Nat.le_trans (width_word n v hv) (by dsimp [D];omega)
++   have h1:=cmp_slot D s n hS hN
++   have h2:=and_slot D v hV (by omega)
++   constructor
++   · have a:=h1.1;have b:=h2.1
++     simp only [slotBound] at a b
++     simp [guardPrice,scalarPrice,endPrice,rd,lit,call,Pair.add_W,localQuote,literalQuote,callQuote,Quote.price,Quote.known]
++     change _≤128*D
++     omega
++   · have a:=h1.2;have b:=h2.2
++     simp only [slotBound] at a b
++     simp [guardPrice,scalarPrice,endPrice,rd,lit,call,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known]
++     change _≤128*D
++     omega
++theorem parityPrice_concrete (n m z k:Nat)(hz:z<2^n)(hk:n≤2^k):
++ parityPrice n 1 z≤scale (k+1) ⟨128*(n+m+10),128*(n+m+10)⟩ :=
++ parityPrice_bound n 1 z k _ (by decide) (by omega) hz (by simpa using hk) (uniform_concrete n m)
++#print axioms parityPrice_concrete
++end LoomE4.ShelfRows.Price

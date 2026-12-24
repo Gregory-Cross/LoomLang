@@ -1,0 +1,23 @@
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/MainSatCost.lean:14:160: error: Type mismatch: After simplification, term
+  computes_len hs3
+ has type
+  Computes program [Value.tuple [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w]]
+    (Expr.len { definition := "main", occurrence := "s2" } (Expr.loc { definition := "main", occurrence := "s3" } 0))
+    (Value.nat [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w].length)
+    (rd +
+      (Quote.known Row.lengthTuple
+          (1 + bits [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w].length)
+          (bits [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w].length)).price)
+but is expected to have type
+  Computes program [Value.tuple [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w]]
+    (Expr.len { definition := "main", occurrence := "s2" } (Expr.loc { definition := "main", occurrence := "s3" } 0))
+    (Value.nat 4)
+    (rd +
+      (Quote.known Row.lengthTuple
+          (1 + bits [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w].length)
+          (bits [Value.nat n, Value.tuple (List.map Value.nat rs), Value.nat 0, Value.nat w].length)).price)
+'LoomE4.ShelfRows.Price.mainSatReturns' depends on axioms: [propext, sorryAx, choice, Quot.sound]
+
+real	0m2.859s
+user	0m2.370s
+sys	0m0.483s

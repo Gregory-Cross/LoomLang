@@ -1,0 +1,45 @@
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/Whole.lean:45:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 7 [question n rs 0 w]
+in the target expression
+  program.value program.entry [question n rs 0 w] = some v
+
+n : Nat
+rs : List Nat
+w : Nat
+hv : Valid n rs
+hw : w < 2 ^ n
+σ : Schedule
+k : Pair
+o : Outcome
+v : Value
+h : Runs program σ (question n rs 0 w) k o
+hr : o.result = End.returned v
+hh : program.value program.entry [question n rs 0 w] = some v
+⊢ v = if RowsMath.Solves n rs w then yesSat else no
+<scratch>/reference/lean/E4-shelf/Shelf4/Rows/Whole.lean:51:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 7 [question n rs 1 w]
+in the target expression
+  program.value program.entry [question n rs 1 w] = some v
+
+n : Nat
+rs : List Nat
+w : Nat
+hv : Valid n rs
+hw : w < 2 ^ rs.length
+σ : Schedule
+k : Pair
+o : Outcome
+v : Value
+h : Runs program σ (question n rs 1 w) k o
+hr : o.result = End.returned v
+hh : program.value program.entry [question n rs 1 w] = some v
+⊢ v = if combine rs w = 2 ^ n then yesUnsat else no
+'LoomE4.ShelfRows.sat_any_iff' depends on axioms: [propext, choice, Quot.sound]
+'LoomE4.ShelfRows.unsat_any_iff' depends on axioms: [propext, choice, Quot.sound]
+'LoomE4.ShelfRows.unsat_certificate_iff' depends on axioms: [propext, choice, Quot.sound]
+'LoomE4.ShelfRows.sat_any_return' depends on axioms: [propext, sorryAx, choice, Quot.sound]
+'LoomE4.ShelfRows.unsat_any_return' depends on axioms: [propext, sorryAx, choice, Quot.sound]
+
+real	0m1.153s
+user	0m0.815s
+sys	0m0.335s
