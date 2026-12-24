@@ -1734,7 +1734,7 @@ index cc567003ea1ef0cb7a2644c51ad6c44fe0577d5c..cc330ee69a78895ed2fcb6c8e5b8cc5f
  
  /-! The programs -/
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
-index b5f643d79e5a4b1468ec508df7664681fb047cd4..1ce57021939155f59f2d048faefdf01f50029357 100644
+index b5f643d79e5a4b1468ec508df7664681fb047cd4..39eccbd0e71b06b76bc2ffc5913f4605ddeffb40 100644
 --- a/reference/lean/E4-shelf/checks/check.py
 +++ b/reference/lean/E4-shelf/checks/check.py
 @@ -144,6 +144,18 @@ theorem LoomE4.ShelfRows.Price.enough_unsat (n:Nat) (rs:List Nat) (w b:Nat) (hv:
@@ -1743,9 +1743,9 @@ index b5f643d79e5a4b1468ec508df7664681fb047cd4..1ce57021939155f59f2d048faefdf01f
      ("the theorems on 17 speak of a program with one definition more", "Shelf4/Rows/Program.lean", "def_unsat,def_main],7⟩", "def_unsat,def_main,def_main],7⟩"),
 +    ("the allowance of 18 is larger than the page says, all proofs mended", "Shelf4/Network/Price.lean", "theorem enough ", "theorem enough0 ", """
 +open LoomE4 LoomE4.Network in
-+theorem LoomE4.Network.enough (n : Nat) (cs : List Cmp) (hv : valid n cs) (k : Pair) (hk : allowance n (cs.length + 1) ≤ k) (hk0 : allowance n cs.length ≤ k) :
++theorem LoomE4.Network.enough (n : Nat) (cs : List Cmp) (hv : valid n cs) (k : Pair) (hk : allowance n cs.length + ⟨1, 0⟩ ≤ k) :
 +    ∃ o, Runs program none (question n cs) k o ∧ (∃ v, o.result = .returned v ∧ Right n cs v) :=
-+  let ⟨o, h, _, r, _⟩ := enough0 n cs hv k hk0; ⟨o, h, r⟩
++  let ⟨o, h, _, r, _⟩ := enough0 n cs hv k ⟨Nat.le_trans (Nat.le_add_right ..) hk.1, Nat.le_trans (Nat.le_add_right ..) hk.2⟩; ⟨o, h, r⟩
 +"""),
 +    ("the allowance of 19 is for some r only, all proofs mended", "Shelf4/Count/Allowance.lean", "theorem enough ", "theorem enough0 ", """
 +open LoomE4 LoomE4.CountPrice CountGenerated in

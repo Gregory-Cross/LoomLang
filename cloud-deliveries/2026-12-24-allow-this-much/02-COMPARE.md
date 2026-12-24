@@ -60,7 +60,7 @@ W = 51 + d(9L + 24 + 8 bits(4L + 4)) + u(34d + 22 + b) + r(19 + 8d + 5A + 4 bits
 | The sum for N = 1,000,000: `price.py` of the delivery | 5,799,332,417 / 1,384,667,438 |
 | The same, computed by Lean from the proved definition itself (`#eval`) | the same, and 78498 primes |
 | The same, by `examples/allow.py --count`, which reads the program's file and knows no formula | the same |
-| The evaluator, with exactly the computed allowance | right to the unit for 300, 4000, 10,000 (13 s) and 30,000 (152 s) |
-| The evaluator at 1,000,000 | **NOT RUN.** From 10,000 to 30,000 the time grew 12-fold; at that rate a million takes some days |
+| The evaluator, with exactly the computed allowance | right to the unit for 300, 4000, 10,000 (13 s), 30,000 (152 s) and 100,000 (1748 s) |
+| The evaluator at 1,000,000 | **NOT RUN.** From 30,000 to 100,000 the time grew 11.5-fold, about as the square of N; at that rate a million takes about two days |
 
-So as a number of the written rules it is as good as certain. What it rests on beyond 30,000: that Lean's compiled arithmetic is right (`#eval` isn't the kernel), and, for a real run, that the evaluator goes on following the rules with numbers of a million digits. That is tested up to where the runs reach, not proved.
+So as a number of the written rules it is as good as certain. What it rests on beyond 100,000: that Lean's compiled arithmetic is right (`#eval` isn't the kernel), and, for a real run, that the evaluator goes on following the rules with numbers of a million digits. That is tested up to where the runs reach, not proved.

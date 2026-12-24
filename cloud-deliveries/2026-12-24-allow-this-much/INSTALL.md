@@ -15,7 +15,7 @@ git apply --index series/01-allowances-03-14.patch
 git commit -F series/01-allowances-03-14.msg
 ~~~
 
-and so on. All three on top of all nine owner's patches give the tree `dbb81939ac0d0e79c4088319d999e7b80ceee45e`; 01 and 02 on the twelve alone give `09ed8dccad19ad82b9768c418baf6ed982ff15ec`. SHA256SUMS has the digests of the patches. If git changes line ends, they don't apply.
+and so on. All three on top of all nine owner's patches give the tree `247b1f049364d615f25b4662c7c84a71545d7982`; 01 and 02 on the twelve alone give `a6427cf87f2056f5435a7f3c30a5c3e004e31399`. SHA256SUMS has the digests of the patches. If git changes line ends, they don't apply.
 
 **Test after that** (Linux; Windows is NOT RUN):
 
