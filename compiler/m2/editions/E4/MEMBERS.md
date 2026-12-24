@@ -16,7 +16,7 @@ W and C are what is left when the event is reached (`balances_before`), w and c 
 
 ## Line `private-event`
 
-One line for each reached event. An event *commits*, is *refused* by a check (E4-b), or is *stopped* by the schedule of the start (E4-e). Stopped after its Commit, it has both.
+One line for each reached event. An event *commits*, is *refused* by a check (E4-b), or is *stopped* by the schedule of the start or by one of two limits of the build (E4-e). Stopped after its Commit, it has both.
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -996,7 +996,7 @@ Only for the ten operations of `prim`, and not at a stop before the quote. If th
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `after` |  | text | of the schedule: `before-quote`, `hold` or `commit` |
+| `after` |  | text | of the schedule: `before-quote`, `hold` or `commit`; for a stop of the build `hold` |
 | `cause` |  | text | the cause of the schedule, or for a stop of the build the cause given in E4-e |
 | `committed_pair` |  | pair | sum of the debits, with this event's after `commit` |
 | `committed_prefix` |  | number | commits, with this one after `commit` |
