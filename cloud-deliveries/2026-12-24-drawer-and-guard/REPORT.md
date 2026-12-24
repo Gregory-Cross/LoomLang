@@ -1,7 +1,7 @@
 # The guard's last lines, and a drawer of ten small definitions
 
 - **B: GO, with one mend first.** All its unread lines are right but for one hole in the search for axioms: two files that each take the other's theorem as an axiom prove `False`, and the whole check passes. [Patch 1](patches/1-guard-E3.patch), five lines, closes it.
-- **A: right, but nothing of it goes in.** All ten theorems hold in any program, at any place, under any name. The drawer saves nothing: a program with three of the ten has 98 sites instead of 37, costs 28 % more work, and its proof is as long (14 lines).
+- **A: right, but nothing of it goes in.** All ten theorems hold in any program, at any place, under any name. The drawer saves nothing: a program with three of the ten has 98 sites instead of 37, costs 23 to 28 % more work, and its proof is as long (14 lines).
 - In place of A: one passage for the page on writing a program, two comparisons to copy.
 
 Order and commands: [INSTALL.md](INSTALL.md). Written 2026-12-24T15:33:47Z. SOURCE, run here on Linux, unless marked.
@@ -27,7 +27,7 @@ With the mend both folders pass, no fingerprint moves, and the planted files do 
 
 ## Still open
 
-1. **Another reader** for my lines: five in `Fingerprint.lean`, one fault in each `check.py`, the passage in `WRITE.md` and its 13 lines in `check_pages.py`.
+1. **Another reader** for my lines: five in `Fingerprint.lean`, one fault in each `check.py`, the passage in `WRITE.md` and its 10 lines in `check_pages.py`.
 2. **For the team:** the audits of `reference/lean/E3` and `E4` use Lean's `collectAxioms`, which should have the same blind spot (INFERENCE). Edition 3 is covered by patch 1, since its fingerprints use the same file. Edition 4's own folder has no fingerprints; there only the search for the word `axiom` stands in the way. I changed nothing there before the freeze.
 3. **For the team:** a false theorem put past the kernel in a new file of `../E3` passes the check of `E3-shelf`; edition 3's own check stops it. Run both after a change there.
 4. **Owner:** patch 3 changes a page for visitors.
