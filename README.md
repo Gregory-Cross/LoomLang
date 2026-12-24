@@ -4,7 +4,7 @@ Loom is a small, unfinished language for exact computations. You give a run an a
 
 Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.
 
-It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, the project hasn't passed its own final checks, and any rule may still change.
+It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. Edition 3, one fixed set of rules and prices, is [frozen](compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. Everything outside a frozen edition may still change.
 
 ## Run something now
 
@@ -51,7 +51,7 @@ The folders [playground](playground/README.md), [examples](examples/README.md) a
 | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
 | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
 | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
-| Specification ([docs/spec](docs/spec/README.md)) and [edition 3](compiler/m2/editions/E3/EDITION.md) | Drafts. |
+| Specification ([docs/spec](docs/spec/README.md)) and [edition 3](compiler/m2/editions/E3/EDITION.md) | Edition 3 is [frozen](compiler/m2/editions/E3/FREEZE.md) since 2026-12-23. The rest are drafts. |
 | Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of edition 3, written in Lean, comes with proofs about that text ([reference/lean/E3](reference/lean/E3/README.md)). They say nothing about the code of the evaluator or the compiler. |
 
 **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.

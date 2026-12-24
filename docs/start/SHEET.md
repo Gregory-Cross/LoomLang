@@ -2,7 +2,7 @@
 
 *Which expressions are there, and what do they cost?*
 
-A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and a draft: any rule or price may still change. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
+A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and it is [frozen](../../compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
 
 ## Values, and how the pool writes them
 
