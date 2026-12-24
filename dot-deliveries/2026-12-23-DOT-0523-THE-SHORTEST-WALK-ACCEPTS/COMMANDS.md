@@ -1,0 +1,5 @@
+- Verify all paths in INPUT_BINDINGS.json and SHA, then verify every cached source postimage against bound 0517 PATCH-DIGESTS. Prior compiled dependencies reused, not fresh stock build.
+- Toolchain Lean 4.34.0, one thread, ulimit -v 8388608, timeout 120 lean -j1 -s131072 -o <olean-root>/<module>.olean <module>.lean; shared heavy lock. Compile TailAccept, GraphMath, DataBridge, NoPath, Negative, Trichotomy, aggregate and Audit in order. Do not mutate earlier cached artifacts. The print axioms statements are in sources.
+- lean -j1 -s131072 Stress523.lean with same limits; compare selected public results and paid totals.
+- patch -p1 --dry-run < SHORTEST-CONVERSE.patch; repeat without dry-run on separate verified 0517 scratch; compare PATCH-DIGESTS.
+- Stock checks/quotes.py, checks/pins.py, checks/compare.py --lean <wrapper> (wrapper invokes lean --run Main.lean under matching LEAN_PATH); stock checks/build.py --fresh, 8GiB/180s. Separate leanchecker all module names with 8GiB/180s. Native/fault main replay NOT RUN.

@@ -1,0 +1,2 @@
+# Freeze
+Before compiling: expect typed valid mathematical finite certificate (all valid indexed turns, array masks, fields and inequalities) to imply exact Returns by forward composition. Need independent graph existence, and mode 1/2 operational proof; do not count paper proofs as kernel. Existing 0517 cache will be reused only after matching bound postimage hashes. Full 0522 composition not bound. Lean 4.34 core, 8GiB virtual address cap, 120s/module, shared flock. 
