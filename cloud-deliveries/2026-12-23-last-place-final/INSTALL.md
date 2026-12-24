@@ -2,6 +2,8 @@
 
 PROPOSED. Nothing here is installed, and nothing here ran on Windows PowerShell 5.1 or with the pinned compiler. **The owner's yes to patch 5 comes first**: it is a sentence of edition 4's page.
 
+Parts 1 and 2 were rehearsed line by line in PowerShell 7.7 on Linux, with other paths, on the nine and on the fourteen. On the seventeen the patches were applied with Git alone.
+
 **When.** After the patches of edition 4 and after the commit that names the evaluator's two images, and before the freeze of edition 4. All lines are for Windows PowerShell 5.1, in the root of the repository, one line at a time. After each line look at the answer. **If it is another one than the one named, stop and go to "Back".** Hold the build slot, the run slot and the memory cap as always. `$N` is a new folder outside the repository.
 
 No line sends the output of Git through `>` or a pipe into a file: PowerShell 5.1 would change the bytes.
@@ -12,7 +14,7 @@ No line sends the output of Git through `>` or a pipe into a file: PowerShell 5.
 | `2-room-in-driver` | the array for the arguments goes into the driver, and is filled in a way that the pinned compiler's image passes the check | 6, 45, 29 |
 | `3-named-calls` | the manifest names each call that is handed over | 4, 35, 4 |
 | `4-kept-tests` | tests for the sizes, for a wide call and for the driver | 3, 19, 2 |
-| `5-page` or `5-page-on-fourteen` | the sentence on edition 4's page. The first on the nine patches of `edition-four`, the second on the fourteen of `edition-four-final` | 1, 1, 0 |
+| `5-page-on-fourteen` or `5-page` | the sentence on edition 4's page. The first on the fourteen patches of `edition-four-final` and on the **seventeen** of `edition-four-reader`, which is the newest series; the second on the nine of `edition-four` | 1, 1, 0 |
 | `6-shelf` | program 14 of the shelf | 8, 669, 7 |
 
 **Don't build images between patch 1 and patch 2.** With patch 1 alone, or with patch 1 and the earlier patch 2 or 4, GCC 16.2 makes images that the check refuses.
@@ -28,7 +30,7 @@ No line sends the output of Git through `>` or a pipe into a file: PowerShell 5.
 | `git -c core.autocrlf=false archive --format=zip -o "$N\d.zip" FETCH_HEAD cloud-deliveries/2026-12-23-last-place-final; $LASTEXITCODE` | `0` |
 | `Expand-Archive "$N\d.zip" "$N\d"; $P = "$N\d\cloud-deliveries\2026-12-23-last-place-final"; (Get-ChildItem "$P\patches\*.patch").Count` | `7` |
 | `Get-Content "$P\patches\SHA256SUMS" \| ForEach-Object { $h, $f = $_ -split '\s+'; (Get-FileHash "$P\patches\$f" -Algorithm SHA256).Hash -eq $h }` | seven times `True` |
-| `$PAGE = '5-page-on-fourteen'` on the fourteen patches, `$PAGE = '5-page'` on the nine | nothing |
+| `$PAGE = '5-page-on-fourteen'` on fourteen or seventeen patches, `$PAGE = '5-page'` on the nine | nothing |
 
 ## 2. The patches
 
@@ -69,7 +71,7 @@ Each line writes into a new folder and ends with the exit. `cmd /c` keeps the by
 | `cmd /c "py -3 -B $D\plan_runs.py > $N\plan.txt 2>&1"; $LASTEXITCODE; Get-Content "$N\plan.txt" -Tail 1` | `0`, then `plan runs: pass` |
 | `cmd /c "py -3 -B $D\a1_frames.py $N\frames > $N\frames.txt 2>&1"; $LASTEXITCODE` | `0` |
 | `cmd /c "py -3 -B $D\a1_hand.py $N\hand > $N\hand.txt 2>&1"; $LASTEXITCODE; Select-String '"failed": 0' "$N\hand.txt" -Quiet` | `0`, `True`. 101 starts, 404 runs, 24 twins, and the wrong texts, each refused. **This is the test that matters most:** the start `wide` shows what the pinned compiler does with a call of 12 arguments |
-| `foreach ($t in 'a1_offer','a1_jumps','a1_rules','a1_compared','a1_deep','a4_set','a4_compared','a4_ends','a4_limit') { if (Test-Path "$D\$t.py") { cmd /c "py -3 -B $D\$t.py $N\$t > $N\$t.txt 2>&1"; "$t $LASTEXITCODE" } }` | each name with `0`. `a4_limit` is there only with the fourteen |
+| `foreach ($t in 'a1_offer','a1_jumps','a1_rules','a1_compared','a1_deep','a4_set','a4_compared','a4_ends','a4_limit') { if (Test-Path "$D\$t.py") { cmd /c "py -3 -B $D\$t.py $N\$t > $N\$t.txt 2>&1"; "$t $LASTEXITCODE" } }` | each name with `0`. `a4_limit` isn't there with the nine |
 | `foreach ($t in 'call_shapes','arm_shapes','rule_shapes','choice_shapes') { cmd /c "py -3 -B $D\$t.py > $N\$t.txt 2>&1"; "$t $LASTEXITCODE" }` | each name with `0` |
 | `py -3 -B examples\run.py all --evaluator "$W\regular2\evaluator.exe"` | 28 lines, each ends with `MATCH`. `$W` is the folder of edition 4's installation with the new evaluator |
 
