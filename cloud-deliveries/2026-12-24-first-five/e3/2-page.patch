@@ -1,0 +1,177 @@
+diff --git a/docs/start/PROVE.md b/docs/start/PROVE.md
+index 49318358c6485e74f73b43a2f0a0aa413799531c..81773bc31f0e6255e79b8b7957301708f1819ec5 100644
+--- a/docs/start/PROVE.md
++++ b/docs/start/PROVE.md
+@@ -2,7 +2,7 @@
+ 
+ *I tried my program on a few inputs. How do I know that every answer is right?*
+ 
+-First do [Run it](RUN.md) on Linux: its `build` makes the evaluator, the program that runs Loom programs, in the folder `../loom-linux`. You also need a little Lean 4: you have seen `theorem`, `induction` and `simp`. If Lean isn't there, its installer `elan` ([how](https://lean-lang.org/install/)) fetches the right one, 4.34.0, by itself. This page takes one small program from a run to a theorem.
++First do [Run it](RUN.md) on Linux: its `build` makes the evaluator, the program that runs Loom programs, in the folder `../loom-linux`. You also need a little Lean 4: you have seen `theorem`, `induction` and `simp`. If Lean isn't there, its installer `elan` ([how](https://lean-lang.org/install/)) fetches the right one, 4.34.0, by itself. This page takes one small program from a run to a theorem. If you only want to know what such a theorem gives you, read [What a proved program is](PROVED.md); it needs no Lean.
+ 
+ ## The program
+ 
+diff --git a/docs/start/PROVED.md b/docs/start/PROVED.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0800f84c816ad9b712883690434464f4e1e0e2de
+--- /dev/null
++++ b/docs/start/PROVED.md
+@@ -0,0 +1,90 @@
++# What a proved program is
++
++*What does it mean that a program is proved, and what do I get from it?*
++
++[Program 01](../../examples/01-add-and-budget/README.md) of the shelf adds 2 to its input. You can try it on 3 and see 5. But you can't try all numbers, and somebody may hand it a list instead of a number. A proof covers all of them at once. It is about the written rules of Loom, by which the program runs, not about the software on your computer; [what you still have to believe](#what-you-still-have-to-believe) says more. This page shows the whole thing for program 01: a sentence, the statement, the proof, and what the computer that checked it said. You need no mathematics beyond x + 2, and you needn't be able to read the proof.
++
++## The sentence
++
++**Whatever you give it: a number n comes back as n + 2, and for anything else the answer is `none`. If you allow the run too little, it stops and says so. By the rules of Loom it never gives a wrong number.**
++
++A *number* here is 0, 1, 2 and so on. Loom has no others: −5 or 2.5 can't be handed in at all. "Anything else" is a list, for example. `none` is an answer like any other, not a failure: Loom's way to say "there is no number here".
++
++Each run has an *allowance*: how much it may spend, counted in *work* (steps) and *construction* (new values). These are not seconds, and not memory.
++
++## The statement
++
++The same sentence, written for Lean, a program that checks mathematical proofs. It stands in the file [First.lean](../../reference/lean/E3-shelf/Shelf/First.lean), with the program and the proof. First, what the answer should be, for each kind of input:
++
++```lean
++def answer : Value → Value
++  | .nat n => .nat (n + 2)
++  | _ => .none
++```
++
++Read: for a number (`.nat`) the number plus 2; for everything else (`_`) `none`. Then what it should cost:
++
++```lean
++def price : Value → Pair
++  | .nat n => ⟨3 + (addQuote n 2).work, bits (n + 2)⟩
++  | _ => ⟨7, 0⟩
++```
++
++Read: for a number, 3 work for starting, reading the input and reading the 2, and then the work of the addition, which Loom's price list sets by the length of the numbers (`addQuote`). Construction: one for each binary digit of n + 2. For the input 3 the addition takes 29 work, so in all 32 work and 3 construction. For everything else it is 7 work and no construction: the same 3, and 4 for the attempt to add.
++
++And the claim:
++
++```lean
++theorem whole (x : Value) : Returns program x (answer x) (price x) := by
++```
++
++`(x : Value)` means: for every input x. `program` is program 01, step by step; another check, `checks/check.py` in the folder `reference/lean/E3-shelf`, compares it with the program's file. `Returns` is one word for two promises:
++
++- If the allowance is at least the price, in work and in construction, the run gives `answer x` and spends exactly `price x`.
++- If it is smaller in either, the run stops at the first step that it can't pay. Nothing comes back, and the run names the one, work or construction, that was too small.
++
++## The proof
++
++These lines follow the claim:
++
++```lean
++  have h := program_returns_whole (P := program) (x := x) rfl rfl (computes_prim (computes_loc rfl) computes_lit)
++  cases x with
++  | nat n => exact h.cast (Pair.ext' (Nat.add_assoc 1 2 _).symm ((Nat.zero_add _).trans (Nat.zero_add _)))
++  | _ => exact h
++```
++
++The first line puts the run together from its steps: read the input, read the 2, add. Each step has a rule that was proved before, once for all programs. Then two cases: x is a number, or it is something else. In each, what came out of the first line is what was claimed.
++
++You need not trust these lines, nor whoever wrote them. If they didn't prove the claim, Lean would refuse them.
++
++## What the checker said
++
++If you want to see it yourself, install [Lean](https://lean-lang.org/install/), which brings the command `lake`, and type in the folder `LoomLang`:
++
++```sh
++cd reference/lean/E3-shelf
++lake build Shelf.First
++lake env lean ../../../docs/start/prove/AddTwo.lean
++```
++
++```text
++whole : ∀ (x : Value), Returns program x (answer x) (price x)
++'LoomE3.First01.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
++```
++
++`lake build` checks the proof in First.lean; if a step were wrong, it would end in an error. The last command asks two things. What was claimed? That is the first line, the same as above. And what does the proof take for granted? These three names are basic rules of mathematics that come with Lean, and most proofs in Lean use them. Any other name there is a reason to ask. `sorryAx` means that somebody left a gap in the proof.
++
++Now change the program in First.lean so that it adds 3, and leave the claim as it is. The proof no longer passes, and no other proof would: for the input 0 the program gives 3, and the claim says 2. If you change `answer` and `price` too, you can prove the new claim, but then it is about another program, and the comparison with the program's file fails.
++
++## What you still have to believe
++
++- **That the statement says what you want.** Lean checks the proof, not whether the claim is worth having. So read the statement; that is why it stands above in full.
++- **That the rules are written down rightly.** The proof is about the rules of Loom, edition 3, its present version, as [a text in Lean](../../reference/lean/E3/README.md) states them. That text is compared with the program that really runs Loom, on many examples. That isn't a proof.
++- **That Lean and your computer work.**
++
++The claim says nothing about how many seconds a run takes. And it is about runs that are left alone: if somebody interrupts a run from outside, no answer comes back.
++
++## Go on
++
++The other small programs, 02 to 05, are proved in the same way, and nine larger ones too: [what is proved](../../reference/lean/E3-shelf/README.md). To prove a program of your own: [Prove a program](PROVE.md).
+diff --git a/docs/start/prove/AddTwo.lean b/docs/start/prove/AddTwo.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e11b86d9895b9ca928dd0e99d9bdfd8cecf6887
+--- /dev/null
++++ b/docs/start/prove/AddTwo.lean
+@@ -0,0 +1,4 @@
++import Shelf.First
++open LoomE3 First01
++#check (whole : ∀ x : Value, Returns program x (answer x) (price x))
++#print axioms whole
+diff --git a/docs/start/prove/check_page.py b/docs/start/prove/check_page.py
+index bf7b1bc0a6e87a01e940af84693a78c6b5a0a896..467fcd9fef0f54cd7040fc0ea65cbd1dbc41e14c 100644
+--- a/docs/start/prove/check_page.py
++++ b/docs/start/prove/check_page.py
+@@ -4,7 +4,8 @@ Runs the commands of the page in its order, in the folder of the repository, wit
+   every block `text` must come out of the commands above it, every block `lean` must stand in a proof file;
+   every name in `code` must be one of the files here or of ../../../reference/lean, and every link must lead to a file;
+   the three mistakes must be refused with the words quoted, and pass once they are mended as written;
+-  SquareGenerated.lean must stay as it is, evens.json must give n(n+1), and no proof may be missing."""
++  SquareGenerated.lean must stay as it is, evens.json must give n(n+1), and no proof may be missing.
++../PROVED.md: its commands, its Lean lines and its links too, and a program that adds 3 must be refused."""
+ import re, subprocess, sys
+ from pathlib import Path
+ 
+@@ -65,7 +66,19 @@ def main():
+         head, _, tail = text.rpartition(old); check(bool(head), f"{file} hasn't got: {old}")
+         (HERE / ".check/mended.lean").write_text(head + new + tail, encoding="utf-8")
+         p = run(".check/mended.lean"); check(not p.returncode, f"{file} is wrong also when mended", p.stdout)
+-    print("\n".join(bad)); print(f"PROVE.md: {'as it says' if not bad else f'{len(bad)} things are not as it says'}")
++    # the page for whoever knows no Lean
++    page = (HERE.parent / "PROVED.md").read_text(encoding="utf-8"); shelf = ROOT / "reference/lean/E3-shelf"; first = (shelf / "Shelf/First.lean").read_text(encoding="utf-8")
++    blocks = re.findall(r"^```(\w*)\n(.*?)^```$", page, re.S | re.M)
++    check([k for k, _ in blocks] == ["lean"] * 4 + ["sh", "text"], "PROVED.md has other blocks")
++    for kind, block in blocks:
++        if kind == "sh": out = shell(block, ROOT)
++        else: check(block in (first if kind == "lean" else out), f"PROVED.md, this isn't so: {block.strip()}", out if kind == "text" else "")
++    for link in re.findall(r"\]\((?!https?:)([^)#]+)", page): check((HERE.parent / link).exists(), f"PROVED.md: no file {link}")
++    head, two, tail = first.partition('(.lit (at_ "right") (.nat 2))'); check(bool(two), "First.lean: no 2 to exchange")
++    (HERE / ".check/three.lean").write_text(head + two.replace("2", "3") + tail, encoding="utf-8")
++    p = subprocess.run(["lake", "env", "lean", str(HERE / ".check/three.lean")], cwd=shelf, capture_output=True, text=True, encoding="utf-8")
++    check(p.returncode and "error" in p.stdout, "a program that adds 3 isn't refused", p.stdout)
++    print("\n".join(bad)); print(f"PROVE.md and PROVED.md: {'as they say' if not bad else f'{len(bad)} things are not as they say'}")
+     return 1 if bad else 0
+ 
+ 
+diff --git a/examples/01-add-and-budget/README.md b/examples/01-add-and-budget/README.md
+index 403b08633964c0e7c1d7d18a3e57beb9d1c018fd..631762308fea4b24c5c05d5bcf7e26e6078604f8 100644
+--- a/examples/01-add-and-budget/README.md
++++ b/examples/01-add-and-budget/README.md
+@@ -17,4 +17,6 @@ Try 4 in place of 3. The sum would be 6, but 4 has three binary digits, so with
+ python3 examples/run.py 01-add-and-budget
+ ```
+ 
++That it does this for every number is proved, and [this page](../../docs/start/PROVED.md) shows how.
++
+ Back to [the shelf](../README.md).
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index 5a018916b06072e52b8f9106337d4b53df375779..2743fa1791e3a6b50a66278bf2dc3a45a4e57161 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -1,6 +1,6 @@
+ # Proofs about fourteen programs
+ 
+-Five small programs with which a visitor begins, 01 to 05: for these every answer and every price is proved, on every input ([below](#what-is-proved)). The other nine:
++Five small programs with which a visitor begins, 01 to 05: for these every answer and every price is proved, on every input ([below](#what-is-proved)). [What a proved program is](../../../docs/start/PROVED.md) shows the smallest of them on one page. The other nine:
+ 
+ Programs of [the shelf](../../../examples/README.md) that check a claim answer yes or no. This folder proves in Lean 4 that the yes is right for [06](../../../examples/06-check-a-double/README.md) (n = 2q), [08](../../../examples/08-prime-proof-tree/README.md) (a number is prime), [09](../../../examples/09-shortest-walk/README.md) (a distance is the shortest), [10](../../../examples/10-pell-least-solution/README.md) (x and y are the least solution of x² − d·y² = 1), [12](../../../examples/12-irreducible-polynomial/README.md) (a polynomial is irreducible over the rational numbers) and [13](../../../examples/13-code-distance/README.md) (a number is the least distance of a binary code). For [11](../../../examples/11-planar-triangle/README.md) it proves less than the page of that program claims: something about the lists of the certificate, and **not** that the graph can be drawn without crossings ([why](#the-step-that-isnt-in-lean)). For [07](../../../examples/07-exact-difference/README.md), a difference, it proves the ending and the price on every input. For [14](../../../examples/14-changing-table/README.md), a table that changes, it proves that a lookup gives the last number stored, and the price. All rests on [the Lean text of edition 3](../E3/README.md), and that folder's checks don't build this one.
+ 
