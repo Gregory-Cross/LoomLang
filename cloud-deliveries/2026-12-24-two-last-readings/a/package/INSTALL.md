@@ -37,4 +37,4 @@ That page was written for `main` at `875e89ad`. SOURCE: on `c6ef29ca` its patche
 
 Back: `git revert` the commits, the last one first.
 
-NOT RUN: Windows, and this block in PowerShell.
+SOURCE: the block above ran from this page in PowerShell 7.4.6 on Linux, with `/` for `\`, all five sentences included, to the names given here. NOT RUN: Windows.
