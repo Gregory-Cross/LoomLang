@@ -1,0 +1,28 @@
+AnchorEnum.lean:49:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  xs ∈ enumerate rs n k (i + 1) C mode
+in the target expression
+  (xs ∈
+      if false = true then
+        List.map (fun x => i :: x)
+            (enumerate rs n (k - 1) (i + 1) (C &&& neighbors n (Ramsey612.read rs i) mode) mode) ++
+          enumerate rs n k (i + 1) C mode
+      else enumerate rs n k (i + 1) C mode) ↔
+    ChoiceSet n rs mode k i C xs
+
+case neg
+rs : List Nat
+n k i C mode : Nat
+xs : List Nat
+hk : ¬k = 0
+hp : ¬(n ≤ i ∨ n - i < k ∨ C >>> i = 0)
+hi : i < n
+hc : ¬C.testBit i = true
+⊢ (xs ∈
+      if false = true then
+        List.map (fun x => i :: x)
+            (enumerate rs n (k - 1) (i + 1) (C &&& neighbors n (Ramsey612.read rs i) mode) mode) ++
+          enumerate rs n k (i + 1) C mode
+      else enumerate rs n k (i + 1) C mode) ↔
+    ChoiceSet n rs mode k i C xs
+'Ramsey628.enumerate_correct' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Ramsey628.anchored_correct' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

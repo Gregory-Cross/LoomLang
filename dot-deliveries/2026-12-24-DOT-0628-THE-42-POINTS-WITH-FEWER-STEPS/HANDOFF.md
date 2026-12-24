@@ -1,0 +1,6 @@
+Status: PARTIAL; whole n42 both observers under200MB, all 30 completed of34 mathematical controls correct, old4 caps, Lean mathematical route+base verified, final new source Runs theorem NOT RUN.
+Lessons: Reusing a complete checked base orbit catalogue, separating survivor from newly-coloured-edge cases, and validating the actual edited graph shrinks the proof search without assuming symmetry of the final graph. Work/construction and stdout bytes can disagree in which representation wins.
+New ideas: Give catalogue objects an explicit checked proof boundary, formalize packed rotation/lowbit/graph validation and source evaluation join; choose representation based on scope size plus observer/price goals, not graph size alone.
+Subagents: distinct Max-level mathematical author roundreader623 produced GraphEdits core lemmas; independent page-only reader gave five-sentence conditional proof and toy check via coordinator. Author orchestration used high reasoning. No user PC, no Work/Codex, no repository writes by the author. Linux slot limits and exact reproducible commands, proofs, all statuses and source bindings in REPORT/REPLAY/MEASUREMENTS. No private event bodies. Delivery evidence authored on 2026-12-24 UTC; precise scope and finite tests frozen as listed.
+
+Freeze timestamp (UTC file mtime): 2026-12-24T17:05:47Z. End UTC: 2026-12-24T17:15:28Z.

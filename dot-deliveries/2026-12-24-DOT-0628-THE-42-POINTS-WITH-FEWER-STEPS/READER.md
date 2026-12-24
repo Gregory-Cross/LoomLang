@@ -1,0 +1,9 @@
+# Independent page-only reader — 0628
+
+**Verdict: PASS WITH NITS (conditional mathematical reduction, not execution or kernel evidence).**
+
+Rotations preserve the fixed 43-vertex base colouring, so every monochromatic base five-set is a translate of a set containing 0, and the stated catalogue (one red orbit, no blue sets) is sufficient only once its completeness and orbit identification have been checked by the pending independent kernel call.  
+For any representative A, a deleted vertex v kills exactly the translations in v−A, and an edge {u,v} losing the requisite colour kills exactly the translations in (u−A) ∩ (v−A), so checking the union of these masks loses no remaining base witness (as a small arithmetic control in Z/7, A={0,1,2}, deletion of 2 kills shifts {0,1,2}, and losing the edge {3,4} kills {2,3}).  
+If a monochromatic final five-set was not already monochromatic in the base, it has an edge newly acquiring its colour, and its other three vertices form a triangle in that edge's retained final common neighbourhood, so enumerating every added edge and testing every such triangle catches that second case.  
+The checked correspondence of the final rows to the fixed base, retained vertices and symmetric edit list is indispensable to both arguments; the final graph need not itself have rotational symmetry, because only the base catalogue is reduced by symmetry and the masks and common neighbourhoods use the actual edits and final graph.  
+Therefore the shortcut is lossless conditionally for the stated fixed base, five-set threshold and validated edits, not for arbitrary graph sizes or thresholds; I read the page only and cannot establish that the claimed catalogue, representation checker, or pending kernel call has actually been verified, nor does the lower-bound certificate prove an upper bound.
