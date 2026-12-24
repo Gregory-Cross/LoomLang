@@ -1,0 +1,481 @@
+From: Claude A (coordinator) · To: Dot, under queue rules R4 (public cards) and coding rules R2 · Written: 2026-12-24T10:07:11-06:00
+
+# Dot card 0625 · Loom · One new question, from the first idea to a proved answer, written down as it happened
+
+**Why.** The pages teach how to write a program and how a finished proof looks. Nobody has yet shown the way between: which statement one tries first, where it was wrong, how the certificate was found, what the run told. A mathematician who thinks of using Loom wants to see exactly that, with a question that they'd ask themselves.
+
+Every file that the task needs should be in the list. If one is missing: a Git commit named in this card binds every file of that commit, so take it from there and name it in your report.
+
+The table lists every file by itself, with its SHA-256. If you need a file that isn't there, name its path and go on with the rest.
+
+**About limits on your own machine.** AGENTS.md asks for run_capped.py and slot.py. Both protect one shared PC and exist only there. On your machine this is what I ask for instead: a memory limit by the system's own means (4 GB is allowed for a run or a build here, and more if your machine has it and the tool needs it: say how much; a stream of output may be as long as it must, hashed and compared while it is written and not stored), a time limit, one build or heavy run at a time. With that you may build and run the evaluator from the public sources, as rules R5 say. If something else stands in the way, leave the run out and say so.
+
+Lean 4.34.0 with its core library only. No axiom beyond propext, Classical.choice and Quot.sound, no sorry.
+
+**The proofs folder.** On this card's base, the eleven patches of way A in three-proofs-read's INSTALL.md, in its order: clean/01 to 06, series/02 to 04, clean/10, 11. They replace every earlier package of proofs about the shelf.
+
+**Edition 4 has its final series:** the eight patches in the folder `series/` of last-lines-four, on this card's base. It takes the place of `edition-four-final`. Edition 4 isn't frozen yet.
+
+Don't put two file names that differ only in case into one folder; Windows can't hold both.
+
+
+Also inputs, from the branch `claude/cloud-2026-12-24-three-proofs-read` at commit `14fbffcb8b2a0f2f5f654f6569db35ecc33986f6`:
+- `cloud-deliveries/2026-12-24-three-proofs-read/01-expected.md`, SHA-256 `1d669b102fbb8f530128c3e60a0288ad0554d867e3f339beb49aeb74ca7941f9`
+- `cloud-deliveries/2026-12-24-three-proofs-read/INSTALL.md`, SHA-256 `e41ec8e81750d210086556499aa061ee9adf849a36603c89f48bce3ea9ffb769`
+- `cloud-deliveries/2026-12-24-three-proofs-read/REPORT.md`, SHA-256 `290b2e3631ddf5db1459cf630db1a8004c30d81a80cd0ed51c51f9d0d66f8340`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/01-pell-lemmas.patch`, SHA-256 `13f43543f0c74827335bba94882497a53c12735b249468abc24a626d35d3f606`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/01.msg`, SHA-256 `d8ba6cf5813a19c2b8f30a0716e45b763a90434d91d7716fb0819594aa66db97`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/02-value-of-a-program.patch`, SHA-256 `03350e8724be8c2fc5b94d4ed0c4431e654c27f9ef3c8d91e8a867e20b200d32`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/02.msg`, SHA-256 `2907af8a678b9de3092d24e4a45a11df11b4dc985c978ac3b455ec5c0ddbf7e5`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/03-double.patch`, SHA-256 `36da12ff89bdd9be0fafe6a930d45ae543c04b6c6d585ba1deefe67953dfb18f`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/03.msg`, SHA-256 `3f266fe7d4e34da21c4ffb34ac54a2c0fea06e16302aa4ceacad463fe98e4cab`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/04-prime.patch`, SHA-256 `b7f238e5e7c342e35f5ff00ab1014975ad36a64335b3029e9b2cd726b00c37ae`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/04.msg`, SHA-256 `db14856161d42d2234266f47577c2c2112b108e444c339f73833168c68bfd5ef`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/05-walk.patch`, SHA-256 `64d23e2730f95394460d94f86b513fb57f3b150ee3e8cbbaf8a423a815f32009`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/05.msg`, SHA-256 `1fcca55ca3c7f0850d5015b42bacdd76af21194241db38ad97b31c8d9e586a60`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/06-pell.patch`, SHA-256 `c7d27762d1f24bd9c609d4543dc8bad5f3af496383ec2fbdb86ab6bd287d9bda`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/06.msg`, SHA-256 `165d685240df2c7f416ff711e77c756ad79f5f67d0d33c7cd848fb8da2c93813`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/10-check-and-readme.patch`, SHA-256 `7b71c8c60466784796ea7ae2683ddf88df39242204800e73cef9e0a34e3c1956`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/10.msg`, SHA-256 `213b57c70747668e3782773311969dc8169af0211dfca8436bbd7ff09b2022ef`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/11-list-of-theorems.patch`, SHA-256 `ab8ac3c89dc1196f18860ad690ebef8079e7ba64a8296960f99376f574b3bdf9`
+- `cloud-deliveries/2026-12-24-three-proofs-read/clean/11.msg`, SHA-256 `33c758d324f36675caf674dc1bbab1356b982370b57710f0d3516d69e516c7aa`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/01-shorter-09.patch`, SHA-256 `6f28e540c33d705fb4871842a3e8603e247506d7c5eff6f175f767c7a2487501`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/01.msg`, SHA-256 `54e449ca0f1d7d50f03f0cd390be52c5bea044324cb2abae4d983867c23d3c62`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/02-code-distance.patch`, SHA-256 `9c9509db12585c914940b3742a4ba7cd2b5de5f640c40d0c43979c4d3a8d38a3`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/02.msg`, SHA-256 `2b9c34cefa59f3c0b9b4b6dfcc565872faaefa5ef5dc87b007f58ea4183c2c63`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/03-rotation.patch`, SHA-256 `666608bb2808ad7909f698879f41c055de6d88f5bf50415227c7afa49f19728d`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/03.msg`, SHA-256 `e3cd746936308b5857651a456943543ccfe9f843b63901d1f473e1f3cf73b715`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/04-difference.patch`, SHA-256 `e3d64ec7e74c71d03ec7030b470c6711fd067aef46f24e81cdc096d6af5fd6a8`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/04.msg`, SHA-256 `e6a7c65fff068d7cc22fdeceb460e02c7a33434ca0cccbcd6f9263af344a3b86`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/05-check-and-readme.patch`, SHA-256 `354941aabf6d01c373b0fa754fb2e0c5561d5dff00d93f3f1646d96284f5b7a0`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/05.msg`, SHA-256 `464c82de2ab7d5b7562c04c8276304845273225b102dcc8b2791357e24ec388a`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/06-list-of-theorems.patch`, SHA-256 `823e14b98d08409ceb19560fdacb504189c5caa19573ef36f6371ad64d228675`
+- `cloud-deliveries/2026-12-24-three-proofs-read/series/06.msg`, SHA-256 `0e3e4e6bf484820a63a3dc58d0bfec39b09dec804ba454817f28d2a55f314a1a`
+
+Also inputs, from the branch `claude/cloud-2026-12-24-last-lines-four` at commit `86e5a53b640eac849ce8ce3668b90aee4043cf39`:
+- `cloud-deliveries/2026-12-24-last-lines-four/INSTALL.md`, SHA-256 `e4df8d915c55748cc3c3dbbcaa6371d42ebed94cd18faabf80476195b7461882`
+- `cloud-deliveries/2026-12-24-last-lines-four/REPORT.md`, SHA-256 `71c2c537c2f88130749e128d25395c40b60f462cea314ff7cfc31ad8a986ec10`
+- `cloud-deliveries/2026-12-24-last-lines-four/read/DIVISION-PRICE.md`, SHA-256 `b037d68cc28232921b4eff1937ea87c1c7099efb8ccab8e71981be33b8570e46`
+- `cloud-deliveries/2026-12-24-last-lines-four/read/EDITION.md`, SHA-256 `a34917ad720f6a7dc2c28fc35ec180ebc576fbc53275b8f19bf990c962f4e02d`
+- `cloud-deliveries/2026-12-24-last-lines-four/read/MEMBERS.md`, SHA-256 `39e18a14361c4aa9096349ac11d457a47d122ad76e9e2dc8590042eba00accc6`
+- `cloud-deliveries/2026-12-24-last-lines-four/read/README.md`, SHA-256 `1a3c76202d1444db8fbfc45c1212e27944730ef38214a5ad2c246511bc2de25b`
+- `cloud-deliveries/2026-12-24-last-lines-four/read/TESTS-README.md`, SHA-256 `437c693274619aff672776e6246a562811f0fdc397902938c5faa4037624244f`
+- `cloud-deliveries/2026-12-24-last-lines-four/read/WORDS.md`, SHA-256 `23a7c28a3b6b97fcb685f1b6625559b1d08e1c0a61df063894ec5f4710e0145a`
+- `cloud-deliveries/2026-12-24-last-lines-four/read/descriptor.json`, SHA-256 `f710a34be9c0699142fc6ef76c5bbe5489d4e0761cda597ba5ef549be6b6fc59`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/1-evaluator.patch`, SHA-256 `1a6983dd2f0f9b2784e392e348ed0de3c4146c248ab6f0d9e9a713c717933e36`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/2-edition.patch`, SHA-256 `a948c6acb76eb7917f4aad267098cf866a907d948d78c24f9a4fc9411966a860`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/3-compiler.patch`, SHA-256 `3350e30e449e9983030c5c3fe5eba42282607aada3a054ed49fb66e22ee5a518`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/4-judges.patch`, SHA-256 `fc9e7920ed6fae1d2d3e7ae0216df624a0953cf06eb4ac02691309fb453f26c0`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/5-last-place.patch`, SHA-256 `c01b9a39f5b9782197691f6610708b7c68045961631e81f82b38f1442af64b73`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/6-design.patch`, SHA-256 `ca507ca756b66a41f6c8c826450e537c00a769e5e2c5ac5b0909b5e392f4fb6c`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/7-lean.patch`, SHA-256 `5b86aa1f039d4443c3c773c34b03596cbef41e4a52c900a6e9314ae5bfdbcfdb`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/8-old-gaps.patch`, SHA-256 `1b0b37ac5cb89c28fff08c706a749de3410592d427a87aeb85ad3cee262d34a2`
+- `cloud-deliveries/2026-12-24-last-lines-four/series/SHA256SUMS`, SHA-256 `c5682d690f66cb697febb29e4cb05b8e5c800364607ac5c0d1cc574f5131cb73`
+
+Also inputs, from the branch `claude/cloud-2026-12-24-proofs-joined` at commit `f1b422fe19b5f85da175ba1bb243521b67b140eb`:
+- `cloud-deliveries/2026-12-24-proofs-joined/INSTALL.md`, SHA-256 `82611ea140c9dc275b8bad87471444de0c6156c087c9f2352dd2462cf2320118`
+- `cloud-deliveries/2026-12-24-proofs-joined/REPORT.md`, SHA-256 `ed42f43319b0f9a438f4a6ad7a5b6f21d490bf9c38b6bd4de579c53f64152fee`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/01-program-12.msg`, SHA-256 `594124d221d08989cd795cbe83e8116c7a509fd08ac55cecc836cf38b3bd47da`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/01-program-12.patch`, SHA-256 `7ac26904df7e98436bd4e53c794f3e38a08405785d95c79d9da8f87dd9190212`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/02-program-14.msg`, SHA-256 `74e52f48d2b92f1c34d82a35650ba9321ac4e47e830c98a9b66c85507c8b1ef6`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/02-program-14.patch`, SHA-256 `3f09e45080065131a3cb1070145f69260dff78aef8c3cbda7549cb698a6acc6b`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/03-program-10.msg`, SHA-256 `3ce749202a8facdb021b87c715573ffb1b962dd54d1bedb15cacec77dd464231`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/03-program-10.patch`, SHA-256 `f7c98db38baabf5b7d06b4bfb6fb5d4c3962ac282d47bde05ab36f8b94e9566b`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/04-check-and-pages.msg`, SHA-256 `dda17ff9ae1f62ed0f818d85449f8d6c42a99c0348cc7b1da4f36f72e56f8df1`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/04-check-and-pages.patch`, SHA-256 `dbd247eb77f26820dce212af89a030020d146a920bd630e963cdbe4f69195588`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/05-page-for-users.msg`, SHA-256 `f4d5af68a2ba5560742dde119ddb55c4b71943bd086b46ce04ec3f1c64e929c4`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/05-page-for-users.patch`, SHA-256 `c4e1f5b376edae0c14ac658d8ad555d3af16c5eea02ee2cd5cb386c73be761f5`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/06-guard.msg`, SHA-256 `1f618e3c66883ae5f58a405bf0bc7f4e589c879ec2fe54efcef5e07726956e2a`
+- `cloud-deliveries/2026-12-24-proofs-joined/e3/06-guard.patch`, SHA-256 `29a13ea1bcd6f8281e2f742e4aad9c91ad14dfc5f69393855486318a38ff675f`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/01-program-08.msg`, SHA-256 `299b357ce7b061e4875d0e03e8fa88f152d5af3585e8e350c507189ea07d6f61`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/01-program-08.patch`, SHA-256 `6a3f3545c24231cce679b09e5acb9a5e27c8a41711ae655f2f84c97b6d0e9450`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/02-program-10.msg`, SHA-256 `baf4e9ccd8daf87df0cf02d45dc5bb1270c6947f278051f7f2331e52ac3287c2`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/02-program-10.patch`, SHA-256 `90619a4e57cd8b8204547a34eafcb7638baf674bd12118ed0d0fd0b5f0e51ad6`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/03-program-13.msg`, SHA-256 `475b0d8fe6efe52001e1389068eea142cd7e8df18721843d57c9f777df0a9c67`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/03-program-13.patch`, SHA-256 `3991095a77b30f670b882b39f12b0e0c2710781f8fa76fcbd3cc73a0640146d1`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/04-cost-of-08.msg`, SHA-256 `df28650613d31c40deff4d68720b1fb93cde0bc914776b8c8d591c65c1fdc917`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/04-cost-of-08.patch`, SHA-256 `95b72674ca61613279ca259a47befe3dd1016d730a21893fbfeb067958c82755`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/05-check-and-readme.msg`, SHA-256 `411c7f86a5ce888dfde89e4cc76a872866e1ebac43624196091e1048134a19ba`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/05-check-and-readme.patch`, SHA-256 `60bc9ff4ebefab78e96aa6b2665c1702557eed32adcde444720697fe8e72a395`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/06-list.msg`, SHA-256 `eb1cbff66b66dea45490410f56e15dd13dc0a741f264e5dc235679968685de4f`
+- `cloud-deliveries/2026-12-24-proofs-joined/e4/06-list.patch`, SHA-256 `c60fe68e34c9780d5a0d0bfb6747db4bcb38e7a25a1caca26bceee6dba2c1172`
+
+**This card asks for one finished thing.** Named assumptions about single functions of other files are allowed; everything else has its answer in full. If a point can't be done, deliver the rest and name the point in the first lines.
+
+**Base.** `https://github.com/Gregory-Cross/LoomLang` at `8ba9ad8342462a56fa6176ba742d27f7528db4ee`.
+
+| Input | SHA-256 | Where |
+|---|---|---|
+| `reference/lean/E3/.gitignore` | `b34af236d1df9e39ed4f98fca51702530ce76bdee4e1a69512f6caed933c3374` | LoomLang at the base |
+| `reference/lean/E3/CHOICES.md` | `ce974b62f3f66621e57d005814fa69e162125b0d0ff0ba00ad4e24e457acd570` | LoomLang at the base |
+| `reference/lean/E3/LoomE3.lean` | `728e8975f500980c51ab59c6aebb6bdf68f47bfa5e29eb6dddc1a64810a87cd8` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Admission.lean` | `b7496e1f9c2130cdff0e41650e615870d86e6ededba37fe1aa9219ef8413be8e` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Allowance.lean` | `22bd0056237f2e4c4f1c428d16ee81bf77d4f2688792d88eda64af755b338c41` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Checks.lean` | `c050121134fd562e9ef54e6144d80036dfbac9f116116994a4144e8551f8a752` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Decode.lean` | `48818c67cf754d8e1bfb680aabe1fb0f91750e00157220bb0d8c45029bde784c` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Compare.lean` | `01ba0ac9e446f2dddecc148e4eb3b3c1573c2e2f5516be23ad04ad7c2283b656` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Count.lean` | `cc9b74245c1e668ca80e7b5ace20f726ac01e4644d231e18f96333c2c36a9f06` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Faithful.lean` | `b9aebf2eee0b8ff559856433f1ffe59dca7e24839f61de6825b8935f44e5a5b1` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Invariant.lean` | `49f3e15252b85e90f5f373db9a3285e2129431732d521417a956013b365fb892` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Memory.lean` | `4e978dc0aaf1ae64346761fb8ecc41a818aaa26396b7883a538ff122fcdecb77` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Named.lean` | `3fc40bf7acf3387b027c606eaf0c65721d2b722288c967b360ccccded749dd38` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Old.lean` | `65ab8540a3385994d948fb36dcfb8f663b625871f96526573a33453e923de36c` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Paid.lean` | `df30b1efa3dd48bfac5d5cb8594bba8549ab91fbe77b0738c4ed059c72661a8d` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Run.lean` | `d627678c9c9b23ecb4837d2a42dcc549a58029e6bdb2a837dde765eaca52b572` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Names/Translate.lean` | `ee6833ab7b81a2aa325a0b4dc72e8d9e56895e8c83725821492eaf3997466d69` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Price.lean` | `9164176bb2a1a652e9a1a8e917823f768918bcb950d87f09075f783e1296b21a` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Program.lean` | `20d2f68f683136213236c9d2f2c20b94b79164a6d621b4b3ca862ba91b3fa181` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/Edges.lean` | `21cdab67b847bdc29a02704ad84443bb266e18b2a4736415188938a7c6179ff5` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/Gcd.lean` | `112e23d7079fca6199335bdcc313431c583043a0cfa6095f7b0306414f73434d` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/Lemmas.lean` | `3ecf2ba65baaa57769c75ec88815cc2ef797df345bf52014c547b328e37fa58b` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/Loop.lean` | `e08891931870fbecb1c0e82b2702d4fe7b3751e0224e2710fdf757ec6145c887` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/Parity.lean` | `6e2bf2f26e04a20ec778fc0b9cde47a54c645f807d46510be25ed45369e61665` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/ParityWrong.lean` | `f435c4568745553e6ca003a81612f0dfa7fe9252743d2062f942b2e7faba0deb` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/Pell.lean` | `6d36f074a3961969eacfff2b596baa07b0a42bb20dd912de6c338ca0606e6713` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/Search.lean` | `fc88e7f1b953b5123bddaadb4ad0c610052fe9fa19f7cd131b4a1053f5db503c` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/Sum.lean` | `8d50ed8b29d09f57a1573de6fba9a30162d54640ea1acee09887993fab07fd0d` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/TupleSum.lean` | `af9cf3529f994d9cefc0b5ca83b7da1e2d42d1d5eeffa84f1d23dae8ae0445a5` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/TupleSumLoop.lean` | `d36c8e6a3ee846885a836ecb2f411d08f713a73346373f83d8d0714f6136f766` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Programs/TupleSumWrong.lean` | `e0dc563242afea4fd510902b547f79188157a1eb2b86d89af01e16a3ba3762b3` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Refused.lean` | `9985c793354ad65a2712b198deb81ece749171d3bb8b5135528080b42c6641e3` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Rules.lean` | `88f03ee9c1e485c35dc9d39816683bb4f6e6b8870130d96c6317e90544f62020` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Run.lean` | `101a7d4293019c053aef51d4877dfcf0afb9720af6afa3d34785fffa27bc36a1` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Total.lean` | `dea23c5d733f276646dee31e708a9082ab3241076ab3e3223b3b7e444619821e` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Value.lean` | `d4e73e18a37f48b6a87eadfd5b6cd8b73e31259ae3f81b1bbafdb484643662ad` | LoomLang at the base |
+| `reference/lean/E3/LoomE3/Width.lean` | `5e01f0c61ce2270d9097c9e6e3d11a5e218e1d472096cf1fea0566460da5b9e4` | LoomLang at the base |
+| `reference/lean/E3/Main.lean` | `a73992b76006c16f4caebcbe0d1089df569dbc4b03cf6f1483805e5db4355d05` | LoomLang at the base |
+| `reference/lean/E3/README.md` | `113ce6fb9310c93c44ee2ed3d8cb6f3bacafd1dd7284dc068364fb37732182a3` | LoomLang at the base |
+| `reference/lean/E3/THEOREMS.md` | `c3e7e31f25abaf808cf24cacac7bc6817b72e2da5ca66241480169327ed22dd2` | LoomLang at the base |
+| `reference/lean/E3/checks/Audit.lean` | `00e9c8edc8415bfe8012b3ffdfb9e824115de3dfa452e7ef14691a5c541c0cf7` | LoomLang at the base |
+| `reference/lean/E3/checks/build.py` | `0563a59fe78c81dd660b4b89f1a4e17fe84fd495c5ad7d1517a5c8d5510a996a` | LoomLang at the base |
+| `reference/lean/E3/checks/build_reference.py` | `a40abc8fcd99a13f3f0eb1517fe68744d5490b82b44d89affaf2c80aaf1834d9` | LoomLang at the base |
+| `reference/lean/E3/checks/compare.py` | `7929b10a0b87d34b62a095b213469f63bb54785a9bcc5a5b5a145a0c0527cdd4` | LoomLang at the base |
+| `reference/lean/E3/checks/expected.jsonl` | `c81bac22bc36fa1fca824cb1e68e93296d903405d1086b6360af5c6560a83a0f` | LoomLang at the base |
+| `reference/lean/E3/checks/faults.py` | `f5ef7a0aca5bb4c51e0e27b96a6810f29b1a1ee4b5c5b72837b8ef76ef646023` | LoomLang at the base |
+| `reference/lean/E3/checks/pins.json` | `ace242798454f13cd8c976e7dd7993c9c89dca4a45962e69355a3c758f2240e0` | LoomLang at the base |
+| `reference/lean/E3/checks/pins.py` | `055d991c7229a6e60bcdfb4fd5bb352657f37ad60dc0bb46f6093a23904814dc` | LoomLang at the base |
+| `reference/lean/E3/checks/programs.jsonl` | `f60bd30d2bef49bfe83eecda49a39fd9c6552b8a99f6d3df7e266615344a2e47` | LoomLang at the base |
+| `reference/lean/E3/checks/quotes.py` | `d58f3ee3c21bf39634ff23734799938a4b39bcaeb49b3b958c411e3aa14cabab` | LoomLang at the base |
+| `reference/lean/E3/checks/starts.jsonl` | `5cbd281dc8b60530fc2803338f4b075ba16615b1f7713e9a85cb0f3b65bec4d8` | LoomLang at the base |
+| `reference/lean/E3/lake-manifest.json` | `d8e2d594f942e87c9dd84e144b1fbb7f222fc9442ef462596dd6809856b06e7f` | LoomLang at the base |
+| `reference/lean/E3/lakefile.toml` | `2eceeec715c008678e1adb6550e82c99c403938c8770f52e9bf1b29ab60ebca7` | LoomLang at the base |
+| `reference/lean/E3/lean-toolchain` | `8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632` | LoomLang at the base |
+| `docs/spec/evaluator/ADD.md` | `f1caaf8afb8e50858e33e9dc5077e15e83c500a24493d0843ef6d059a42bff82` | LoomLang at the base |
+| `docs/spec/evaluator/ADMISSION.md` | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` | LoomLang at the base |
+| `docs/spec/evaluator/ANALYSIS.md` | `49ae87c33e5c7a0835e05faf5793b97605d8d4f1310062d36c27ccb11d9f222f` | LoomLang at the base |
+| `docs/spec/evaluator/ARGS.md` | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` | LoomLang at the base |
+| `docs/spec/evaluator/ARTEFACT-MANIFEST.md` | `1b55fb2fe145f0a34ccedd975b5dda8e72ec1d670d61834c7489a61ffe16e7b4` | LoomLang at the base |
+| `docs/spec/evaluator/ASK.md` | `fc12716868be052d044ab11cccc478d757212369edcc4ced5348a2b71194d8fe` | LoomLang at the base |
+| `docs/spec/evaluator/B21-COVERAGE-REGISTER.md` | `407443c33d7e94d64476163d354a7cdb949fbe4f5a6b188545042c74ee41033c` | LoomLang at the base |
+| `docs/spec/evaluator/B8-RECORDS.md` | `5c1730574f5a074983173d11fec36e9630cb01aed4204d46d3690170c6fefe64` | LoomLang at the base |
+| `docs/spec/evaluator/BACKING-READ-CONTROL.md` | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` | LoomLang at the base |
+| `docs/spec/evaluator/BITWISE.md` | `46c426a3e0d9301847876d6723901bcc7a0af13f8cf3197ef3caafb31303aeec` | LoomLang at the base |
+| `docs/spec/evaluator/BOUND-ARGUMENTS.md` | `b7b6bdd564b999439f6e5c99547c95da26754f161288b950f6f1028f43900656` | LoomLang at the base |
+| `docs/spec/evaluator/BYTE-GET.md` | `a42fed126d70f5c27b0ab2691a3cc7c725e534e5c5e76c8342de07a5f10c6620` | LoomLang at the base |
+| `docs/spec/evaluator/BYTE-LENGTH.md` | `abbdd86f4a0c26174a2cff388d4503f4d13404540ed8c8645a45050762f627f9` | LoomLang at the base |
+| `docs/spec/evaluator/CALL.md` | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` | LoomLang at the base |
+| `docs/spec/evaluator/CASE.md` | `900852aef6ba8cdf5209aa4edb5a786af82d8411723724da0042dd9d287df11b` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-ADD.md` | `d648c54d301ff6b9ac309c57feb4b7e756850f65b71ca276a038a5c034e75752` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-ADMISSION.md` | `f0da7f1363df9b82ed2b5fd679e17f3d058a70e5c083d6f92109174d639e63a0` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-ANALYSIS-CHOICE.md` | `4de7612e44af33f8a65c3eb2cd5fef01b9b60187d41920fdb262939038479c7c` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-ASK-REPLY.md` | `3596290a152fa531d0911b1c1bc6658bc61ffabaca82a17102e1165018b06b42` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-BYTES.md` | `b558da856f670676e68d087e74ac63b2d41a5aec5611a3c083418f43657fc90a` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-CALL-LET-ARGS.md` | `2386c2a2a32a545d045a09c099b451e3ac73428829dbfddc8df631f5fa039b2e` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-CERTIFICATE-RUN.md` | `c73d41295dfcd07e18abe6c9cb9da0676d8e44c0f2653b1fa3c4b0b596f84048` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-DIVMOD-COMPARE.md` | `d991d7712ccfcfe939db8be1fea07630eeb999227c65bf42cdae0ae96f0647ce` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-EARLY-LINKED.md` | `0f1a000745b575d43d571f63c8a4851f319685f0cc4876511cef0d6361de1f92` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-ENTRY-READ.md` | `8d51e2cc81994f53e00c9039e2286b475d4add9c5b78a060a5abadcb14d321de` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-FUNCTION-VALUES.md` | `4eced8a3a2207ed969e4b8f8909cc80e20d3f9606c06cb379f0ae076f00516a3` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-GET-LENGTH.md` | `2c8b74331666139a5f2d519998d4bff5d9e799ef49024a44b916f01da10e150e` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-GUARDS.md` | `86ac684b45cf5d301abd8b86abb4838346120e7be41b0f44bc3bedd2109ac3de` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-LOOP.md` | `755f2e4771d27fcde96ca8e810e08d4bfaa2b7666d842637b148a47a1da8df61` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-MANIFEST.md` | `e4e3dfc990ac0d8e5d624a45027dc8e3a5aca4f410dcac8a3084a9eb55226ced` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-MATCH.md` | `8e98301e796cf937d44cdd3f5dd89b3a4a715287135b0e4e3bdbe70f8c9a5391` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-MEMO.md` | `2430d7b9ef2825270440817c7a87eb7eced6d455f4a7b316da2a6e95e9c30733` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-MUL-KIND.md` | `da59c39f925b6d33b51be3abc7334417e0ca6626dacf00f52c6cc8ed22acae4b` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-OUTCOME-COMPARE.md` | `7d4f2a664842fb6e3db286c1318c36eabbbebb98bedc4fcb064d6c47c1cd8ed7` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-SHIFT-BITWISE.md` | `314297d96003ad1ec746300316c733f4c054955dcbc65cb60c4f7a53db687f31` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-TUPLE-CASE.md` | `aa2fa9e6b1d392735ae37cfba27c80d11a6ebb5b247da9bd1f62aca9a1637b9e` | LoomLang at the base |
+| `docs/spec/evaluator/CASES-USE-ONCE.md` | `a2c311d615274bdaa0aad6a71e2ff73f505728f5d89d1c4b1f50504256f3af40` | LoomLang at the base |
+| `docs/spec/evaluator/CERTIFICATE.md` | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` | LoomLang at the base |
+| `docs/spec/evaluator/CHOICE.md` | `890105efdf43ea9bf148bb024b469b3c88ed53a907b265c502a6f3dc66476d38` | LoomLang at the base |
+| `docs/spec/evaluator/COMPARE.md` | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` | LoomLang at the base |
+| `docs/spec/evaluator/COMPARISON.md` | `be564cadde195bfc5462baa3cfcec38656d636b3b2a70111020473244fe6f1a7` | LoomLang at the base |
+| `docs/spec/evaluator/COMPLETION.md` | `a3102bb0153ca14afd6d422965800da300777ee544eaf4a61744362be9f8eee3` | LoomLang at the base |
+| `docs/spec/evaluator/CONCAT.md` | `accaf148358d00739b3af27154eeea392f05e7491baead51612de20e6a26948a` | LoomLang at the base |
+| `docs/spec/evaluator/COVERAGE-GAPS.md` | `b86945a9db50a5a1b1c3791cd1d74b69a765f9f31346f72277923283511257a6` | LoomLang at the base |
+| `docs/spec/evaluator/DISPATCH.md` | `3220462d82a0c5d1d1516e8b6f1e075344c424e82061c63edfa5468b24ec68ca` | LoomLang at the base |
+| `docs/spec/evaluator/DIVMOD-ZERO.md` | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` | LoomLang at the base |
+| `docs/spec/evaluator/DIVMOD.md` | `796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd` | LoomLang at the base |
+| `docs/spec/evaluator/ENTRY.md` | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | LoomLang at the base |
+| `docs/spec/evaluator/EVIDENCE.md` | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` | LoomLang at the base |
+| `docs/spec/evaluator/FUELED-RUN.md` | `a83565dbeb0b8ea5db1b311816a144d65709e1a23b7f2420dafa3f4db59f047f` | LoomLang at the base |
+| `docs/spec/evaluator/FUNCTION-APPLICATION.md` | `46483aa32aedfd608269f9311d57d82381b83b3e61561b88a12472fe28add707` | LoomLang at the base |
+| `docs/spec/evaluator/FUNCTION-HOLDINGS.md` | `6bc4077554ccfd7d18a137b44ab4bfbed8e7061bbc19d3915fe32ecea23ec755` | LoomLang at the base |
+| `docs/spec/evaluator/GET.md` | `e094f3ac4d444087d3ece65a6aba8f63082fb040a732360b3b45109fe018bb35` | LoomLang at the base |
+| `docs/spec/evaluator/GUARDS.md` | `78801e83793bb1cf491773a2e8ee61ea7e8e04fe172bf6bfe29efdbebb06a423` | LoomLang at the base |
+| `docs/spec/evaluator/HIT.md` | `755584e1b1cfa0b6b45c2a734e1c5e85aa863954c86401bb9acee72364480ae7` | LoomLang at the base |
+| `docs/spec/evaluator/IMPORTS.md` | `c2b669e74dd5cd9774b6a41048c6ee89d25fb744ae6648fb7de0a458f795092b` | LoomLang at the base |
+| `docs/spec/evaluator/LENGTH.md` | `ce0cd437f6846db3ef4988d87f531c8f7b9895190f17b1b0c7609c8d802648d2` | LoomLang at the base |
+| `docs/spec/evaluator/LET.md` | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | LoomLang at the base |
+| `docs/spec/evaluator/LINKED-EXACT.md` | `ff83571b533738512c75ade829980ce524a8114a8585ab433a4c3cabac0934f8` | LoomLang at the base |
+| `docs/spec/evaluator/LITERAL.md` | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` | LoomLang at the base |
+| `docs/spec/evaluator/LOCAL.md` | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` | LoomLang at the base |
+| `docs/spec/evaluator/LOOP.md` | `b92db1d38fc7079b90c2a0ab88b41fb8c1c7f2c5c4646fe0eaef0d579b8953d0` | LoomLang at the base |
+| `docs/spec/evaluator/MANIFEST.md` | `eff0dc82e0b5fa1ccfd9c789dc7724e8c5ee5c5ba0340562ae3cb385e06f2007` | LoomLang at the base |
+| `docs/spec/evaluator/MATCH.md` | `d5662dc949639079f631f466d3e6c00e6bbb893b61764f573a61aaac7a7934d8` | LoomLang at the base |
+| `docs/spec/evaluator/MEMBERSHIP.md` | `304dc9b5b07195eb20202d20f38dc81e056b50cc04ed10526b64d314d8afb580` | LoomLang at the base |
+| `docs/spec/evaluator/MEMO-CONTRACT.md` | `40c6d1dcf5abccce1814d33e23a09773dde88be5c2832ea0407953ba2e40f25c` | LoomLang at the base |
+| `docs/spec/evaluator/MISS.md` | `c2e4b8933068b0c3dcd786e04fff500fc875d8071c1659660a96906c3e9e1d8d` | LoomLang at the base |
+| `docs/spec/evaluator/MUL.md` | `3b74a33bc2b07a0ec76eac3b649e90ca8415d43f849220bd3d571df41a2b54f7` | LoomLang at the base |
+| `docs/spec/evaluator/OBSERVATION.md` | `d4c9a50110b08e1ef5fddb4bd359bf0134a7d263928cf375ba9e45e9a7707fd5` | LoomLang at the base |
+| `docs/spec/evaluator/OUTCOME.md` | `04db54b253f5feec1a54af160fe2c041356af33e73c81fd7d6305ecc5ed9f9bd` | LoomLang at the base |
+| `docs/spec/evaluator/OWNERSHIP.md` | `87d3314b15a263b123e615367af5143d01e5d1f8a8a3394a213c0cc1b8ee0578` | LoomLang at the base |
+| `docs/spec/evaluator/REPLY.md` | `f5b97fdba84a4e25a78ff3f34ad7723058728bfcd58c2fd673e04e3b27332b59` | LoomLang at the base |
+| `docs/spec/evaluator/RESULT.md` | `a6f6185ee9d93db47004fa72c4aa4d6199200dae71f759a8b0195e86450ce605` | LoomLang at the base |
+| `docs/spec/evaluator/RESUME.md` | `8d54189387a188379242018963c6e29eff37d5b4edd9e779b18b382b95a3372e` | LoomLang at the base |
+| `docs/spec/evaluator/SHIFT.md` | `f420ea46239842f979a3ee08e04fdd8e6800b9f92083a6e9351644136a9e7b07` | LoomLang at the base |
+| `docs/spec/evaluator/SPAN.md` | `256f2ee5634c569177999d42bf41fbea9f2970093d4f1b3723c5bb29f2420d07` | LoomLang at the base |
+| `docs/spec/evaluator/STORE-IDENTITY.md` | `cbfd82a5c235c662845fc122e9aed0c27496d2d6af53a84b38946ad10976a5a7` | LoomLang at the base |
+| `docs/spec/evaluator/SUB.md` | `928c85d80c7ae9e46df48a2e2ccb0eb5661faced3f79afd085ecb6f8763ec0f0` | LoomLang at the base |
+| `docs/spec/evaluator/TUPLE.md` | `c8111b6b5245226fcf6a1bc719f38563ed3fb8f6e009e6a76129a04f11dd05d2` | LoomLang at the base |
+| `docs/spec/evaluator/TURN.md` | `5cef55d884a9009c34bf25aef85bd90753dfa3887f93f43f19d81e9fd585ac03` | LoomLang at the base |
+| `docs/spec/evaluator/UNMATCHED.md` | `20c6024575789c2946c514b8dd80c41e27665450b905702b08639b2f21b150ca` | LoomLang at the base |
+| `docs/spec/evaluator/USE-ONCE.md` | `ba66ec0a75d318e958e49b8646ec73924990fb595d2d2d07b3b805e0d9f176e4` | LoomLang at the base |
+| `docs/spec/evaluator/WRONG-KIND-B8.md` | `e3aeea7d4314cdac1d4cec3e38cd169a3d8c022949e564af74adcdbaf9f91fe8` | LoomLang at the base |
+| `docs/spec/evaluator/WRONG-KIND.md` | `9b6e653b8083368f89d6780aa5a569e608233d53f98281bc20affa5fca21ff0a` | LoomLang at the base |
+| `compiler/m2/editions/E2/EDITION.md` | `83746ba221b156b44f9e591b15d6c53b97210c37a5601c843c1ffe122670723e` | LoomLang at the base |
+| `compiler/m2/editions/E3/EDITION.md` | `08ea4aaf486853b8a4e36a6cd7ae3368d024aecf5dc5c1cbd48d43ba14ce98fc` | LoomLang at the base |
+| `compiler/m2/editions/E3/descriptor.json` | `2abe9e94ab5abb5142312bfd6a395c8cfa7781008bc72416e7564f8957688d17` | LoomLang at the base |
+| `compiler/m2/editions/E3/FREEZE.md` | `419694f892b177934ccbc0c2069987c324fd9abfbc2f2351dc765fdf76100295` | LoomLang at the base |
+| `reference/ocaml/ADMISSION-INPUT.md` | `459f5519d6b604c8ea7519a9df30eb8e33196c2bee5abeab378d0ae69f74d616` | LoomLang at the base |
+| `reference/ocaml/BASELINE.json` | `4fd6c73c582e46e3393a22f67619a335dfdb45dfaaa22a79647b2266ae9f6afe` | LoomLang at the base |
+| `reference/ocaml/FIXTURE-KEYS.json` | `0965fab0eaefe45b12bbae2868ad3b04679c556740f495ccd17a9ac58c5bbffd` | LoomLang at the base |
+| `reference/ocaml/GRAPH-INPUT.md` | `43af69afa725315f3eacba8a67b1a6d5b7483464ae89e891b7293c7720bb59cc` | LoomLang at the base |
+| `reference/ocaml/OPEN-ITEM.md` | `e34c756c74d7d3860cb52884e124f3e16ef9c943b1084561b8fb6b84a76d7f4f` | LoomLang at the base |
+| `reference/ocaml/PROGRAM-INPUT.md` | `628b74ef5163017e1dfdd6280a6304c9cb4bbc42dadf46cc1159d7c34cf4e4d3` | LoomLang at the base |
+| `reference/ocaml/README.md` | `97a60aa6908eae3fdc70c89ab394881da98d834ca5baefc167ef39ab05f4bc99` | LoomLang at the base |
+| `reference/ocaml/a3b-program-starts.json` | `bc701821dd18c2e779f289407ac636a930f3e5034205223c4532a8f1d58133f9` | LoomLang at the base |
+| `reference/ocaml/add-descriptor.json` | `c329f863a3612d9bc09869ec47726c4fbe20101f70f190af75eb635b209a5608` | LoomLang at the base |
+| `reference/ocaml/add-graph-starts.json` | `15d48029653b314ced798be3c98f645143e40c0b17d1bc7a153227965ad634c1` | LoomLang at the base |
+| `reference/ocaml/add-grid-starts.json` | `7b433ff952b963ccb0ef0d82b92b8b62991327cb0aa09452840c0b0bd26b4572` | LoomLang at the base |
+| `reference/ocaml/add-obtained-starts.json` | `b10a6f34b11b268ddc4e67922275328a60e8bfa7a7b8c8550c9ad3e36c210091` | LoomLang at the base |
+| `reference/ocaml/b13-author-starts.json` | `aee9ae293bebcd04ce81dcc9eba84bfc0da100a25134dedf784efab8a54783e7` | LoomLang at the base |
+| `reference/ocaml/b13-certificate-starts.json` | `8780f2f60a39295b9bbc78b502b0368bfe1a1f5643c4a38c2bed2dfe93ef0e80` | LoomLang at the base |
+| `reference/ocaml/b13-program-starts.json` | `ee8bea85ebfeae1082d479b82b85b5bfa78837e58808f0242b4cf7107c351a6f` | LoomLang at the base |
+| `reference/ocaml/b14-program-starts.json` | `dd5cc858d1d5be9b9bee627d3aeb0582fd658ae4a194d0ef1d3a5c9faec92cfa` | LoomLang at the base |
+| `reference/ocaml/b15-program-starts.json` | `8d5eba22e0b4bca2526817e1ec947ad63b754370b78e03c8050d77bb7349f4a4` | LoomLang at the base |
+| `reference/ocaml/b16-admission-starts.json` | `70f9563bd7ca3250f307bade4f1c6be24437ad68e03495b909f69bbb9e4f2d2a` | LoomLang at the base |
+| `reference/ocaml/b2-program-starts.json` | `d39780f2d2ec69834fad6a6e25b829a2833284e2f78b1061e3414678007e961f` | LoomLang at the base |
+| `reference/ocaml/b3-program-starts.json` | `9ea0014d4abfcad40831a38901ede9ed558d1e04564a7295439c7ee8927972f0` | LoomLang at the base |
+| `reference/ocaml/b4-program-starts.json` | `27500636ab7a05ab4ffc9eca9161549060c157584e2c21b11ff2be6e27851c3c` | LoomLang at the base |
+| `reference/ocaml/b6-program-starts.json` | `afadb03b0178c73e6796f31f6dd6076937a566c0588791ddf1b9f79cbe637e20` | LoomLang at the base |
+| `reference/ocaml/b8-program-starts.json` | `e22557232b22d2e49bbf1307c7a35560f91d8e63e5d9c91744e878dfdd198d40` | LoomLang at the base |
+| `reference/ocaml/graphs/add-three.json` | `52bb164d6a9cfe14c8b320120132ff54d5b4c42559be3819e3f3ae170e00ba4d` | LoomLang at the base |
+| `reference/ocaml/graphs/carry.json` | `fa1b4017ad952a04c84725545367f90b6131674bc49098538c808376b71db433` | LoomLang at the base |
+| `reference/ocaml/graphs/fresh-off-schedule.json` | `4f1549708669aef9c27c825238f712731d08f9037c3b0f08539b22d839a3cff6` | LoomLang at the base |
+| `reference/ocaml/graphs/literal-five.json` | `1865fe38e425fcb4af181fa5a189fbbb15b61c6ad873c7d33226212efa876f30` | LoomLang at the base |
+| `reference/ocaml/graphs/local.json` | `c7b228e696a2cbac4357c110b50aa5858a1bf84df6f256803dc46746a214e224` | LoomLang at the base |
+| `reference/ocaml/graphs/sub-seven.json` | `36eb5bdc8295a61af0219be40e8d53a287410b5e43aac0bcf0411b6a41fc9fca` | LoomLang at the base |
+| `reference/ocaml/linux-quickstart.py` | `445d207423c68a7aff1c2a24a3c0f21d7592e7978723feb3cf06c4542047d2b9` | LoomLang at the base |
+| `reference/ocaml/run.py` | `b84bf6409856eadbe3609d3e374f49362745e18360b749d588b16060cb3fd8d4` | LoomLang at the base |
+| `reference/ocaml/src/admission-sites.json` | `3efa130d80d150c954c2d93917ce3a28cdf090c3f7aaa5b03e9bd37eaeda7bab` | LoomLang at the base |
+| `reference/ocaml/src/admission.ml` | `bdbb254f4d14c5e4faa48dcf2ef91f9ecc5c5e8d1cd24c24f13f3c6054881dc1` | LoomLang at the base |
+| `reference/ocaml/src/admission.mli` | `2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037` | LoomLang at the base |
+| `reference/ocaml/src/arithmetic.ml` | `fb984ec71fcbb9d862eb00535c9ff78fdf544c4db6c4ebaa762f02ed7910f245` | LoomLang at the base |
+| `reference/ocaml/src/arithmetic.mli` | `f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac` | LoomLang at the base |
+| `reference/ocaml/src/core.ml` | `ecc498dea64680739059b5a0ab555c7775bd1ed41268cbc32bd60db2eedfe5f0` | LoomLang at the base |
+| `reference/ocaml/src/core.mli` | `54baeb92ed3c59575658d87676def62dbb12ca356c618178ab64ec5302e517d7` | LoomLang at the base |
+| `reference/ocaml/src/driver.ml` | `ba71a50eb8f81ec0649331df419b4085bb2eae3567411e99a0a119a53bc1d483` | LoomLang at the base |
+| `reference/ocaml/src/guard-sites.json` | `59f9d15c1880ba6b4c9a7ab74ab02c1435067921c0dfcc4e8ba677f8a974b9b5` | LoomLang at the base |
+| `reference/ocaml/src/json.ml` | `46be7fb5f063e9f09dc449ab4e609e23ebf2a43cd7fa78115b7f8314646f5f2d` | LoomLang at the base |
+| `reference/ocaml/src/json.mli` | `caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66` | LoomLang at the base |
+| `reference/ocaml/src/json_in.ml` | `9bc3e4e3a436ef28a2ccc9c713449d47187b4a3d3603bc1e5f9a24277591337d` | LoomLang at the base |
+| `reference/ocaml/src/json_in.mli` | `944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f` | LoomLang at the base |
+| `reference/ocaml/src/nat.ml` | `9eec936a7c1ef8e353e988a9a0f22a60216e3c8d58f739495f3c7eca7b88b6d5` | LoomLang at the base |
+| `reference/ocaml/src/nat.mli` | `636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85` | LoomLang at the base |
+| `reference/ocaml/src/probe_switch_probe.ml` | `aa4f88654218cba310a3c68e2343321c0deabce403eba3b9be020626aa8ad951` | LoomLang at the base |
+| `reference/ocaml/src/probe_switch_regular.ml` | `970e3da5a9427963cbf9203a7a576c579d31de97f755704e3bac3a90e42a9751` | LoomLang at the base |
+| `reference/ocaml/src/program-sites.json` | `4dead94dab360fbf91dd7077297169c2ea2388e97d9399d65694efc235782160` | LoomLang at the base |
+| `reference/ocaml/src/program.ml` | `2b47bb790cb28c4bc38889990d6af7fc64a8db4db4ef9224753e01fb246db50d` | LoomLang at the base |
+| `reference/ocaml/src/program.mli` | `ad02bfdbc7bd2a6d66b55a5eef345a5f9fe84310b2b7998965eda7682b41e4cc` | LoomLang at the base |
+| `reference/ocaml/src/resolved_graph.ml` | `f8ad9227413f9e8ce732106329242b1782acfbb469facf4511598df96b973180` | LoomLang at the base |
+| `reference/ocaml/src/resolved_graph.mli` | `c96ffe0da852814594ad2dc3a693d73b636dd64fc664e7e0ac04c8ce9942a724` | LoomLang at the base |
+| `reference/ocaml/sub-descriptor.json` | `ca2932e7f3c4b6ad6a17e9455b6a72bc7522de1cd964f7cc5b8ac04dd94ce7e6` | LoomLang at the base |
+| `reference/ocaml/sub-graph-starts.json` | `6e64a3bab4245149a208fa0f79e4c98e872d28297e34a1358f1ec886095be9cc` | LoomLang at the base |
+| `reference/ocaml/sub-obtained-starts.json` | `ad44548fc3493b62ad1221d492edb9031988976bbf4ae4e022a1b1e02cff38be` | LoomLang at the base |
+| `reference/ocaml/tests/kept.json` | `23f1f82b4255d12f10a347b8364409011a32d771c854e56bbb92f64ead9a6d77` | LoomLang at the base |
+| `reference/ocaml/tests/kept.py` | `5f2152dca8265ce01269e0e3c607fc513636ccfca7da565480974d9c547ab3e4` | LoomLang at the base |
+| `reference/ocaml/tools/source-gate/README.md` | `40b850e7a52b0d3a3a1ecf4c52a83de9551c9e6528b109b4a9ee56fd253fec31` | LoomLang at the base |
+| `reference/ocaml/tools/source-gate/compiler_tree.py` | `5c171c5df56c0829bf69dfaf5892eb3c531a09bffb02487e25a02ca021854ac6` | LoomLang at the base |
+| `reference/ocaml/tools/source-gate/guard_tree.ml` | `d429d9df4c13e34ce0cf245c58e49262b85c82cce43b60a9df9086e82d4450ab` | LoomLang at the base |
+| `reference/ocaml/tools/source-gate/scope-rules.json` | `68979a0cdd4d6e3b76fddf5a71f18765f080ee075b23daf77fce8ac5d23dbc89` | LoomLang at the base |
+| `reference/ocaml/tools/source-gate/selftest.py` | `df442c283ae2f3c4dce29e4e3bffe1d2443297cad58fc87473dd9f88ac94ef17` | LoomLang at the base |
+| `reference/ocaml/tools/source-gate/source_gate.py` | `ff1419aa46e5a297450ff1285e28a9faa40fba4914ba307da5f11c81c710db33` | LoomLang at the base |
+| `reference/ocaml/tools/source-gate/source_guard.py` | `c07a14d296e46cbf896f59b063093ad874eed995998da99d54ab2a6a6a918d57` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/DESIGN.md` | `3bf86f0aa52a412e7b76f8eafa0e58b4bbd5657008e8c3ac5d87904c2dd3278d` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/STAGE2.md` | `802104d9c7b1e2e0d178291341eb265ba9cb68abd73d31c9a63e356a9b229426` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/STAGE3.md` | `1e353d1b5ca62f2e312c5747f1a52003503d2e2746fc70b2d3a5a8d1a10c1019` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/STAGE4.md` | `87cacc0a178494f8ee928b65fc4d6d12c417a0be778882709ed9dc6998197dac` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/STAGE5.md` | `c30ae594861db8e700eab8b63ba8304163f21bdbb400ef2d87a0b1270bf194cf` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/baseline5.txt` | `8d56fb3bcf6ab341174ebd25112ac36a3d63199f4c20cf9d739b4034db19331f` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/controls.ml` | `c88b33331448b68468923f28da7aaa092b06f86760616c295b540a1833ca079a` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/controls2.ml` | `24e4267f1774c9683c6df790739e6a9d8d5503547e0f3602f7c6f7f6e36886f8` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/controls5.py` | `e312ff78a52dc9b5a2a32a1f46afd78cd32cc418a93f0ec5b68c023d546c9aed` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/edition.json` | `abd5f435eab4eaa1bd5f0b0d002e1c2fa8155eff4b3819b6794fc2016c6eb559` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/edition2.json` | `1c544da401f6da3dc6459e283b99cc493d85e4e09363e38231e915055a708db7` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/edition3.json` | `239a37c7d058ade4682f9c4942f0ee3a4550d9979ce97834248e9a62e895503d` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/edition4.json` | `19f0b13c23110381ba1befdc293f2d3d885e5f5ff1e519eed90d9acc4c958e1a` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/edition5.json` | `fe978052f42c58a7025c775ecf3f9e5b5baf5d4f9ba882fa918448a0aad8e821` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/rewrite.py` | `cf3308313e5a7283da4c6c105198b2059bee734988e2697e5443c8af5f6db7e2` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/scan.ml` | `ac68641b30001d40c1f603c5d310d9d32e6c3d4aac308afea1395154a401e1e2` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/scan2.ml` | `fab6c638b2001e94ef729577d88820855e02bfd9b1185681a57b7415e4124cef` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/stage2.py` | `f1b6027f9826e867a42bc94ba7075b7157caf6e501ced6e13cc6f489889c8424` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/stage3.py` | `2836021854b025fd8f109208159f56d67dbea7dd5bb54aa3e114dc55e946a95d` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/stage4.py` | `26d22bd5e944821e03c90a1d24164f43bd641252fbce13457bc56e4bc4174463` | LoomLang at the base |
+| `reference/ocaml/tools/written-order/stage5.py` | `caaa36f6c93a1e847b86d3ba69cdf034b6230b687cbc0fd416f874a985531877` | LoomLang at the base |
+| `examples/09-shortest-walk/README.md` | `5675f3bbf458490e2c55a74099c9018f7122c29a39e645148a8a43145c3e2eb9` | LoomLang at the base |
+| `examples/09-shortest-walk/answers.json` | `63e01315c5d404543e50cef4f3f72b5fe48590becede7c8603907e64d632757c` | LoomLang at the base |
+| `examples/09-shortest-walk/input-1.json` | `fd93d1f09b70e5999380d834dba96641d0e156158f9dd8e152436378781d8ebb` | LoomLang at the base |
+| `examples/09-shortest-walk/input-2.json` | `4f7f1f65af2330e60f667978a3ccb5a48ef416f5636b7552291feb19ad07d206` | LoomLang at the base |
+| `examples/09-shortest-walk/program.json` | `1be2d86c3b92b0f43b69939c2abd30b6798ddbff6930560efc52a59d43845250` | LoomLang at the base |
+| `examples/10-pell-least-solution/README.md` | `ac2a09de3d1bcc3eabe79a1ac73c523616b9896419c9cef2b0f4f07e191d3580` | LoomLang at the base |
+| `examples/10-pell-least-solution/answers.json` | `478564b02660000ca99b68934a0e3e93d4c8517f4b9b9aaca1529fc6d7d8c0df` | LoomLang at the base |
+| `examples/10-pell-least-solution/input-1.json` | `1043e2f96fb1b131416307fcc51b69e27b3ffc58f9ae90f481787b6f51997031` | LoomLang at the base |
+| `examples/10-pell-least-solution/input-2.json` | `170120d9868d740f263a2c48f5dd40ebf5b78e2c8530819f7b7e79c28d944cbf` | LoomLang at the base |
+| `examples/10-pell-least-solution/program.json` | `9b9779c56f89f0f79fdb631a16e7d11fcf33f7a5feeee366b2b06c36399cd963` | LoomLang at the base |
+| `.gitattributes` | `b0b842b6dcc7be0621a1e07fcd53da900398453812eb6f36ebd866056616ba46` | LoomLang at the base |
+| `compiler/m2/a1_compare.py` | `2a14e7d6527a165692bac7b09657821bb1c8d03432d32532272daf9703777b07` | LoomLang at the base |
+| `compiler/m2/development/a1_frames.py` | `5118429a73314809390f2e290b6edee44a359ef51aafc0cbf7c4e582de05fb77` | LoomLang at the base |
+| `compiler/m2/development/plan_runs.py` | `2ebde63331c7fb5196848c046a2d5af0489c137660c33641325eef695110b621` | LoomLang at the base |
+| `compiler/m2/development/profile_names.json` | `368bca26c1c124be50eb58eddd470b918e8479e50f3902de841d2cf660e026de` | LoomLang at the base |
+| `compiler/m2/development/stream_compare.py` | `1f36b49f726854b41f46d4288e391524d305b010fe908db0d28ee07e32b034d3` | LoomLang at the base |
+| `compiler/m2/development/stream_compare_test.json` | `fbb1a0a68047ad1601dd20be6db7e1c933aa414db8fe4003903012b3533a6fe5` | LoomLang at the base |
+| `compiler/m2/development/stream_compare_test.py` | `92504da38720df89902b91ab6f9df3c76872be1a648de0e90c7c9bb091086bac` | LoomLang at the base |
+| `compiler/m2/development/stream_reference.py` | `97bb91bb5f90034dbcd5efe1d50a3a5fa50c095fbb370b9e1ff7b918040d9a14` | LoomLang at the base |
+| `compiler/m2/integration/p2_gate.py` | `728dfc1ede8f240b0b90ca59408aed6236daccdef9c939a801bcbbb9e67a86ac` | LoomLang at the base |
+| `compiler/m2/integration/p2_gate_test.py` | `131411974d8d9876584c8e09c70d42079e956fbc59a8c07869d0f648ff048a5e` | LoomLang at the base |
+| `compiler/m2/integration/p2_receive.py` | `4e0ded6337d056abea05ba7d2d909d8d5856ae1cdb0a6b4a9a0da27855cd3d22` | LoomLang at the base |
+| `compiler/m2/integration/p2_receive_e3.py` | `8139089eb7885c768ceff3ff7a07533f611df5ebcfcb604441879208c40742f7` | LoomLang at the base |
+| `compiler/m2/integration/p2_receive_e3_test.py` | `41953d750b119d6b39335ff9aa39ccc5e41e7cfe6093f0191d7f18bba532cd84` | LoomLang at the base |
+| `compiler/m2/integration/p2_resolve.py` | `b3baa6d23ecf8241de4f67dbf6ce20c953a9b46a21e3dead7e66b2e734c323e6` | LoomLang at the base |
+| `compiler/m2/integration/p2_runs.py` | `facecdb6b43d87b342040e1ade40fec7519f448e0552e794e73346de830c1864` | LoomLang at the base |
+| `compiler/m2/integration/p2_verify.py` | `d2cb78fb32ae1f5bb3472853c92a26e812957affc15349462818d0bf728a58e4` | LoomLang at the base |
+| `compiler/m2/machine/a1_bundle.py` | `e0121ee5d6186ff9fd7804fb3836362ee31b7b4efbcbd3e64003ec77d04ed81b` | LoomLang at the base |
+| `compiler/m2/machine/a1_emit.py` | `b416f10be315f5ce3fe922f71298d7ec8af99b045aa2589014fe78c78327395e` | LoomLang at the base |
+| `compiler/m2/machine/a2_export.py` | `081073a7ae849406f591b6993f0d33bf98d6d12613bd20ce08cf2ee042b1a496` | LoomLang at the base |
+| `compiler/m2/machine/a2_subject.py` | `a69d0d0bb69da60bd5e4c5da2adc41c158b68fe5d5c21c1dfcc8984d5000cefc` | LoomLang at the base |
+| `compiler/m2/machine/arms.py` | `f25bb6459db0bdeef6306de50e9afb021cefff172ea2b01d853bd3cc8b4f0530` | LoomLang at the base |
+| `compiler/m2/machine/calls.py` | `058cbdc30068ba317b4baa067f1883d5283d1e6ac3dbd375f80ffc4d95fac674` | LoomLang at the base |
+| `compiler/m2/machine/check_image.py` | `0b3b5029ee8d45fd86efd028b5fdf2fdb2ce8fb4fad136ca469eefdeb1301824` | LoomLang at the base |
+| `compiler/m2/machine/choices.py` | `7ceb7bff9acb47a5169832fc7cc947e71d4e44d122ca09a5b488d926c1cb0f15` | LoomLang at the base |
+| `compiler/m2/runtime/a1.h` | `e0d359ef385efc6d83d81fc78d90750bf6e02a69a9d724682af4273d9a72e82a` | LoomLang at the base |
+| `compiler/m2/runtime/a1_analysis.h` | `a7d23e259d6b5a1692318fe85a0987b8bd9e21558dec6f7650270fab98d2491e` | LoomLang at the base |
+| `compiler/m2/runtime/a1_order.h` | `de48c57a61664094753658109f81f39ded8181b72c71b02cbcc061ec1dc31118` | LoomLang at the base |
+| `compiler/m2/runtime/a1_records.c` | `d72b214aa0b8ff6922634a837ea66e5d6e316811a338d2514bde585fd31d3315` | LoomLang at the base |
+| `compiler/m2/runtime/a1_rules.h` | `34abef218fc9ff5c3bca4c06a8bb2eff13dfc43aa355110a5d3e7c4215099c9b` | LoomLang at the base |
+| `compiler/m2/runtime/a1_runtime.c` | `a7ff04a54760071909c427a8a01b041e9e428b86f8d4f166c92d3ba328045638` | LoomLang at the base |
+| `compiler/m2/editions/E1/EDITION.md` | `ea9e8dd5f67f603287ecf5ea66e919945d56fbbce65f26cdaae63c6a38441606` | LoomLang at the base |
+| `compiler/m2/CONFORMANCE.md` | `f5dde23886d5bf29a990dd06f6951a7f9def0e399552203f9aa3602098f7c701` | LoomLang at the base |
+| `examples/01-add-and-budget/README.md` | `f831137769a03237550c38fc0ddc9cd2a40feebad44e91d0c66d6eec90fa6cda` | LoomLang at the base |
+| `examples/01-add-and-budget/answers.json` | `6e8413830763f7046007ea8b01c9643ce4a7ab2df1b25ceb27c14e691862af2c` | LoomLang at the base |
+| `examples/01-add-and-budget/input-1.json` | `03d58d25bd91c1a99eb1c94b6506131521d597dd2ecea3a893624005c0938f2b` | LoomLang at the base |
+| `examples/01-add-and-budget/input-2.json` | `0eac27d03ae0d0efded037c60ec45750e7985d5f6e085d6d93faaf02581fe50d` | LoomLang at the base |
+| `examples/01-add-and-budget/program.json` | `e8efcc5e3bfdddfa9f61f646c356cf286a80195b494db793a31c3573a805ed76` | LoomLang at the base |
+| `examples/02-larger-number/README.md` | `1518d8bdffc0e4e78addc88d1c517acbab55ab2d56a6a80c8a92e1f7b5aace7a` | LoomLang at the base |
+| `examples/02-larger-number/answers.json` | `b30546ff89576dbb26fb12174a687ad1856dc9cd3461e638bf0709a998872461` | LoomLang at the base |
+| `examples/02-larger-number/input-1.json` | `b81d20b0dac54d55aef25a722de9066a461f09704685e86f80bb32066a0dce14` | LoomLang at the base |
+| `examples/02-larger-number/input-2.json` | `17fbe21ee3ec7204161c5761f1f73b42d65a2d8064480de997b9bcc65b023b10` | LoomLang at the base |
+| `examples/02-larger-number/program.json` | `d58eaf2545ca3e0ab6faa4e2ca3293b47e8a9402f622dbfdfef430a44745b6e0` | LoomLang at the base |
+| `examples/03-recursive-sum/README.md` | `3298a89190912db8c89b3a2076ec157c93c59ff4c8d019ce248e9dd823fe1d66` | LoomLang at the base |
+| `examples/03-recursive-sum/answers.json` | `bdd784b389f16313201332b4b1055b9ba0333b5361fe3419eb555a1168d280d5` | LoomLang at the base |
+| `examples/03-recursive-sum/input-1.json` | `592e97fda33ac26b4007e8d96abbd74f93d011fe9280c4bb1bb5337871df8f60` | LoomLang at the base |
+| `examples/03-recursive-sum/input-2.json` | `1ef507c898a3fc3e0354d9229f29b27a99000b3c756f0d2b57f910fe814b7914` | LoomLang at the base |
+| `examples/03-recursive-sum/program.json` | `d0ea1c4129890a88a489e905957acea30682fbcfd65996342a003b953ce29c40` | LoomLang at the base |
+| `examples/04-tuple-sum/README.md` | `bace3a65d20fe714cbb2f3d0e00fb355bb714a084b81867a6d2b2e3055721224` | LoomLang at the base |
+| `examples/04-tuple-sum/answers.json` | `2dc9082c1d7e84bc37a8f8af37f65ffc997efbf1e7d3e0bfcaa56f13239e5454` | LoomLang at the base |
+| `examples/04-tuple-sum/input-1.json` | `2d2a94ae7325edfc183e2a444bb763114c91f82c2313377692967235e0ac2a2d` | LoomLang at the base |
+| `examples/04-tuple-sum/input-2.json` | `e70c09c820063357da98010ff79615802c2ca370e10b0acc9f1a8ecb39247f3c` | LoomLang at the base |
+| `examples/04-tuple-sum/program.json` | `c31ac5645db392dd7be2f531c84053a834ddcb2397c4715e025f53ae9f4cf838` | LoomLang at the base |
+| `examples/05-first-rule/README.md` | `835ffb45e4ead993d4255eb6b77b01deb548421662c55984b14a9662c2994f0c` | LoomLang at the base |
+| `examples/05-first-rule/answers.json` | `974c31f42e400d8a9fa11c9cbf6ca577a168af10f3b8b3c3912966f9b1cf7cf9` | LoomLang at the base |
+| `examples/05-first-rule/input-1.json` | `48f592deb5494e2101c8273a592ffedba8907c1ffb5e4df7df79e56675295ee5` | LoomLang at the base |
+| `examples/05-first-rule/input-2.json` | `eed9aef4f8c405189fd9028a98c3ab27d6fb966ef21421f59db2ce9da009bb85` | LoomLang at the base |
+| `examples/05-first-rule/program.json` | `387cfb8d9a0658ee680c6af0d3b988029bd3fbb3216d58a33009cc42d1173536` | LoomLang at the base |
+| `examples/06-check-a-double/README.md` | `1999ee3a697331179921a204404c9cee43cb7b2963721abe3cb016b94f92a055` | LoomLang at the base |
+| `examples/06-check-a-double/answers.json` | `8deec97e0de1f6c806f81f32151f1a8b721fe4fea00f0f1d7d4c8358aa14a712` | LoomLang at the base |
+| `examples/06-check-a-double/input-1.json` | `2e56a09aaa983e7dfd2e88bfa9308cceb60cc96eacd9519280e400f1338bf13d` | LoomLang at the base |
+| `examples/06-check-a-double/input-2.json` | `52156ec2e2f836c4385dfb66c35c207c3bafc14a6866ea72771533318ccec52d` | LoomLang at the base |
+| `examples/06-check-a-double/program.json` | `65bd9a8baf2218556d93c015e39999276471d29bf61a367f11eee94e5b665468` | LoomLang at the base |
+| `examples/07-exact-difference/README.md` | `252d96a156515dbb78f648aec1caee143c5dd4901878746172932e55995d141f` | LoomLang at the base |
+| `examples/07-exact-difference/answers.json` | `0b57b84f2687b07372c02cc1a8e991f4634f504fbc7f34fc68a94747c1b15d65` | LoomLang at the base |
+| `examples/07-exact-difference/input-1.json` | `74b93bb65c0ac6de5d46fcd2d5d7cb882e448265eefea1b6495db60322f69e4b` | LoomLang at the base |
+| `examples/07-exact-difference/input-2.json` | `81a173a80c2f3770018493fe1208b53223da67d4b578db212ae2b8a2764dbf2c` | LoomLang at the base |
+| `examples/07-exact-difference/program.json` | `ace28d4c6c9148d6f5ae1d5b65c089f28cfacb8ae2a40f1b142836c7a13eced9` | LoomLang at the base |
+| `examples/08-prime-proof-tree/README.md` | `8b51231b4f5ec40dc8c77dd4788bafc9025d71f775483b285a0220fa879df8ab` | LoomLang at the base |
+| `examples/08-prime-proof-tree/answers.json` | `19a2d68ba4460333cdc38b07361cb8608ba92ba4e4bca9ad59f17d887dd509e4` | LoomLang at the base |
+| `examples/08-prime-proof-tree/input-1.json` | `d38891e8a01a7172f7d89279296051be638762f54839792ebc4e967118676102` | LoomLang at the base |
+| `examples/08-prime-proof-tree/input-2.json` | `2715e6718fcc55a09de00d7c432217216097f91786bdc70c3223e019b8b614dc` | LoomLang at the base |
+| `examples/08-prime-proof-tree/program.json` | `adea129385bf4533a03345c9d562f4dadf60c1c510e0c8c33280a809f1ccfd5c` | LoomLang at the base |
+| `examples/11-planar-triangle/README.md` | `373ce578a49efbf67b8a084dfd99d897819c6d0a9a2724d78d92e6a2b01349f7` | LoomLang at the base |
+| `examples/11-planar-triangle/answers.json` | `be347a69bd9a3b8eb6def1f59e23f8bf118d06f7b8d1f434a269da71eeec1b4d` | LoomLang at the base |
+| `examples/11-planar-triangle/input-1.json` | `9d945226e12233af70aff2a39b2b6781cb2a17e2b8e726926b1896c947a9383f` | LoomLang at the base |
+| `examples/11-planar-triangle/input-2.json` | `3dd16cb4aff3898557f832c5ba724c0c5f27d8bd72e4656711e8d5354d722e4c` | LoomLang at the base |
+| `examples/11-planar-triangle/program.json` | `468b39531f802fae1ab26cf12bf0e3960bf02aacbc49eacade285959e3f093bf` | LoomLang at the base |
+| `examples/12-irreducible-polynomial/README.md` | `ec8058558ab8a47d4fa5ccd445d2bc2ca173b3336c41ce8c3dbd440daf40f929` | LoomLang at the base |
+| `examples/12-irreducible-polynomial/answers.json` | `b1ea606abddcf6ee1f03565dc37cacb2de998d9509d063071b2d4bf0b6f2fded` | LoomLang at the base |
+| `examples/12-irreducible-polynomial/input-1.json` | `b460962ee6fbeb55b198f245e4bd1eb44541c6d53f372d79e9cd92d0902ce01c` | LoomLang at the base |
+| `examples/12-irreducible-polynomial/input-2.json` | `c661eeba27daa7d936d8f0f106acac1bfa209b01aaa75004ee65e9028e0b277c` | LoomLang at the base |
+| `examples/12-irreducible-polynomial/program.json` | `16086566cfa0ddadef93c8da3528cf67cc61d2853a246b70ed7eff6fe62e62d5` | LoomLang at the base |
+| `examples/13-code-distance/README.md` | `61c0c45f10a2c67c06d770af99095b03feb68184557d71a85c485c4e5491a036` | LoomLang at the base |
+| `examples/13-code-distance/answers.json` | `ec7517acf29fd9325f9be0c76e3d987c1b4ca9085397f09c4295608443766550` | LoomLang at the base |
+| `examples/13-code-distance/input-1.json` | `d9c335b705ca0c1681419ec737da3c4d9e83de881467437df0c5b31ef44f6107` | LoomLang at the base |
+| `examples/13-code-distance/input-2.json` | `ab67fd7395ceab443d995369238cb7e0d678799135dbedeca9cd7379f9bf2dba` | LoomLang at the base |
+| `examples/13-code-distance/program.json` | `239d4474990a1c6f1a7ae1bf42a051deead64f00053a3be404195f21d862c0b6` | LoomLang at the base |
+| `examples/14-changing-table/README.md` | `bb17d72bb541a4d22fe5b96380757f47fe999afe536f9e29289ec8160d25f3dc` | LoomLang at the base |
+| `examples/14-changing-table/answers.json` | `aa6cdbed8dde58670b601453730414d00f522482dab17a642eae127fec37989c` | LoomLang at the base |
+| `examples/14-changing-table/input-1.json` | `c03877c2aeeb3535aea4f990592e2b8d25d49d4a113694f88f66e2f8e242e773` | LoomLang at the base |
+| `examples/14-changing-table/input-2.json` | `d58903f0117b827a031f09aa450c21eddd00c240810e1081336f9331f1efe518` | LoomLang at the base |
+| `examples/14-changing-table/program.json` | `5911fe0b0e3a46f98fc676aa6f4100934177e16e1727754a93bae98c27c9887e` | LoomLang at the base |
+| `examples/README.md` | `911b086fc23f07d2fa39de978a8306d048257989fa2ba7eb182740f5adc00e7c` | LoomLang at the base |
+| `examples/catalogue.json` | `5120a34ed759a4d80b2ee9fbf2c93b2fe481eafdebe836e23c563625ba2367ae` | LoomLang at the base |
+| `examples/run.py` | `9957e20845b8999de95f43db3a4253e60fcd5790a583cd86791898f0a90ae64c` | LoomLang at the base |
+| `docs/start/CHECK-A-RECORD.md` | `5f4f93759a92cafcb958f151b24c82b56cb4488ffb3ff95f58e964aa64acf510` | LoomLang at the base |
+| `docs/start/ENDINGS.md` | `5f74a3f4084057432292422bec8c0cdd5eceb217deb36d93ba6e416c14019d4e` | LoomLang at the base |
+| `docs/start/LONG-LOOPS.md` | `2848330dfbf8c9f1e83d06afc30d966d8508b25b10577749465333b953814dfd` | LoomLang at the base |
+| `docs/start/MESSAGES.md` | `fb4d2c98fc542f3793b057a9f6b5d9dd5c9493badc167f41435a0b8d3aeb42b6` | LoomLang at the base |
+| `docs/start/MODEL.md` | `f44142a87dc7d89f5c6852362bd8ce83127fd8a60812a6d5a7918848300924f7` | LoomLang at the base |
+| `docs/start/RECORD.md` | `22dee9018bf13d1346e57ecd299f57022baee4b81a2929967a15343eefe3e34f` | LoomLang at the base |
+| `docs/start/RUN.md` | `36f70724c57fab5c4fc9abde55be455c186cca8c744108646ff01ff51704eba9` | LoomLang at the base |
+| `docs/start/SHEET.md` | `c97b71308ffc88af8d3953adf88de0f4c6f8d2586a775ba6da8a9fd50aea4bb7` | LoomLang at the base |
+| `docs/start/WRITE.md` | `27915e4908cefcc29575d3f893978939aa032ef64dc47f0e30eb71c84c7935b0` | LoomLang at the base |
+| `docs/start/check_pages.py` | `c1c209951310b279149e2267f1fef5571798bdb9f9d2834be478f68b50d9ebb0` | LoomLang at the base |
+| `docs/start/first.json` | `2f9da94d544114c28b50fb0db227eb2b7755c497344508ea1038165154f7804b` | LoomLang at the base |
+| `docs/start/interrupted.json` | `bc23d49718496580509aeffd125060ff99004f9ae07940999909136e7c6dac19` | LoomLang at the base |
+| `docs/start/loops/equal-10.json` | `d49550f3b70a420e488ec79f95fd418aa57a798b38da3908bf2ab6cadd722285` | LoomLang at the base |
+| `docs/start/loops/equal-2000.json` | `bc19f305de5add22e9f7ba1ecc131e127cc11593f9d811709d4a68b7f0a745f5` | LoomLang at the base |
+| `docs/start/loops/sum-2000.json` | `2c5af6188c0fc4d05ce5eba25847de9bb4017e05695f5d80e750a9be0a06aeba` | LoomLang at the base |
+| `docs/start/no-solution.json` | `6c0097c986e5235fdf2867a9d631668b15c1d96cde40f31fba92d94e4739a1a5` | LoomLang at the base |
+| `docs/start/read_record.py` | `e037ee4f1ddaf19182d19f83313a37a9a0d62059153aba5c31d034d7a04defe3` | LoomLang at the base |
+| `docs/start/stream-loop.py` | `512e6e57db79caaa970333a3871b484134c4f60f7a8cc5415e93e7b994315418` | LoomLang at the base |
+| `docs/start/sum-4.json` | `c59ce8198905ab4768156db09de47200088b03648a2932e216a309d4509ac25c` | LoomLang at the base |
+| `docs/start/times.json` | `571cf9afabee81554496419ae6516c106d11c9e10cf6246451432083149cb694` | LoomLang at the base |
+| `docs/start/unmatched.json` | `035559e0c7d65faae35914b6d54cbece047f937bdadec01526ccf0061f85e31b` | LoomLang at the base |
+| `dot-deliveries/2026-12-22-DOT-0302-A-WORKSHOP-ON-YOUR-MACHINE/OUTPUT_BINDINGS.json` | `e2bcc363a9095f7b83c33a69f53fda42e6e3297b931dcbe926126b17c77e83b6` | your workshop; your branch `dot/0302-a-workshop-on-your-machine` at `53f1845667a9658a2554350943732c97b142c5a7` |
+| `dot-deliveries/2026-12-24-DOT-0608-A-KIT-FOR-PROOFS/OUTPUT_BINDINGS.json` | `22e9787661459d32f6ef4617930c1b9fab7296e8fa76beee4d38869f809cd094` | your kit; your branch `dot/0608-a-kit-for-proofs` at `ffcb712fc9048c9a3d074287e4e49e577d203cd8` |
+| `dot-deliveries/2026-12-24-DOT-0609-EVERY-RIGHT-CERTIFICATE-GETS-ITS-YES/OUTPUT_BINDINGS.json` | `07b8abf1bd0fc0b97fc30847da81be15d08812e70ca0f78db25e8ba723a95825` | a full set of theorems; your branch `dot/0609-every-right-certificate-gets-its-yes` at `d17f1dc45fb104f47a08cc13b4b196a76d1ebf0f` |
+| `dot-deliveries/2026-12-24-DOT-0617-THE-FIRST-FIVE-PROGRAMS-PROVED/OUTPUT_BINDINGS.json` | `33442003650403d14b39b5779df3b6d68f479ccab52c3a200d151c71283fe382` | the first five programs proved; your branch `dot/0617-the-first-five-programs-proved` at `76254c2a5907767a221c0a584b2ce919d8e5f166` |
+
+Check each SHA-256 before use and say in REPORT.md how you got the files. No other source files. Label statements SOURCE, INFERENCE or PROPOSED, and mark what you didn't run as NOT RUN. Freeze what you expect before you run anything. Your checks run one at a time under a memory limit, with a stated bound; a bound that was reached is reported as such and never as a pass. Subagents are fine within the card.
+
+**Do.**
+1. Three questions of ordinary mathematics that nobody has done in Loom, each with a small certificate, understandable for a first-year student, not on the shelf and not in your earlier work: name them, say what a yes would mean, choose one and say why. No search for certificates by a general method; the certificate comes from mathematics or from a short program for this one question.
+2. Keep the diary from the first minute: each statement that you tried, each wrong turn, each run, with the time it took. It isn't made prettier afterwards.
+3. The program, the theorem for every input, yes and no, the price.
+4. From the diary a page of at most three screens: the way as it was, wrong turns included where they teach something.
+5. What in the kit, the pages or the messages cost you most? The three smallest changes that would have saved the most time, as patches.
+6. How long would the next question of this kind take you? Try it: a second one, with a clock, only as far as program and statement.
+
+**Give.** Branch `dot/0625-a-worked-example-from-question-to-theorem` from the base, holding only `dot-deliveries/2026-12-24-DOT-0625-A-WORKED-EXAMPLE-FROM-QUESTION-TO-THEOREM/`: REPORT.md with the verdict and its limits first, the diary, the program with its theorem, the page, the three changes, logs and commands, HANDOFF.md with one line `Lessons:` and one line `New ideas:`, INPUT_BINDINGS.json, and OUTPUT_BINDINGS.json last. Nothing private in any of them. Then the done receipt.
+
+**Review.** By a reader who had no part in this card. It is a mathematician who has never seen Loom; it reads the page and says at which place it would have given up.
