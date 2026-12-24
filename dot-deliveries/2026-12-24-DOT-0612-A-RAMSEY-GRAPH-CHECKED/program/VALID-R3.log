@@ -1,0 +1,29 @@
+<stage>/RamseyValidation.lean:93:0: error: unsolved goals
+rs : List Nat
+n : Nat
+hr : rs.length = n
+i : Nat
+a✝ :
+  ∀ (y : Nat),
+    InvImage (fun x1 x2 => x1 < x2) (fun x => n - x) y i →
+      (program.value 5 [rowsV rs, Value.nat n, Value.nat y] = some (Value.nat 1) ↔
+        ∀ (q : Nat),
+          y ≤ q →
+            q < n → Ramsey612.read rs q < 2 ^ n ∧ adj rs q q = false ∧ ∀ (j : Nat), j < n → adj rs q j = adj rs j q)
+hi : i < n
+hlt : ltV (Value.nat i) (Value.nat n) = Value.nat 1
+hwiff : ltV (Value.nat (Ramsey612.read rs i)) (Value.nat (2 ^ n)) = Value.nat 1 ↔ Ramsey612.read rs i < 2 ^ n
+h :
+  ∀ (q : Nat),
+    i ≤ q → q < n → Ramsey612.read rs q < 2 ^ n ∧ adj rs q q = false ∧ ∀ (j : Nat), j < n → adj rs q j = adj rs j q
+hw : Ramsey612.read rs i < 2 ^ n
+right✝ : adj rs i i = false ∧ ∀ (j : Nat), j < n → adj rs i j = adj rs j i
+hd : adj rs i i = false
+hs : ∀ (j : Nat), j < n → adj rs i j = adj rs j i
+⊢ n - (i + 1) < n - i
+'LoomE4.RamseyGenerated.valid_raw' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.RamseyGenerated.valid_complete' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.256s
+user	0m1.693s
+sys	0m0.578s

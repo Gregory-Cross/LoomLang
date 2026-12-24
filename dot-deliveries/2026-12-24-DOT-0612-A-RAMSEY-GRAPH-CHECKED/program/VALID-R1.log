@@ -1,0 +1,40 @@
+<stage>/RamseyValidation.lean:56:1: error: unsolved goals
+vs : List Value
+n i : Nat
+hr : vs.length = n
+q : Nat
+hi : i ≤ q
+hq : q < n
+hn : i < n
+hlt : ltV (Value.nat i) (Value.nat n) = Value.nat 1
+h :
+  (∃ x y, (getEvent (Value.tuple vs) (Value.nat i)).snd = Value.nat x ∧ Value.nat (2 ^ n) = Value.nat y ∧ x < y) ∧
+    ∃ v,
+      program.value 2 [(getEvent (Value.tuple vs) (Value.nat i)).snd, Value.nat i] = some v ∧
+        eqV v (Value.nat 0) = Value.nat 1 ∧
+          ∃ v,
+            program.value 4 [Value.tuple vs, Value.nat n, Value.nat i, Value.nat 0] = some v ∧
+              v = Value.nat 1 ∧ program.value 5 [Value.tuple vs, Value.nat n, Value.nat (i + 1)] = some (Value.nat 1)
+⊢ ∃ r, vs[q]? = some (Value.nat r) ∧ r < 2 ^ n
+<stage>/RamseyValidation.lean:57:0: warning: unused termination hints, function is not recursive
+vs : List Value
+n i : Nat
+hr : vs.length = n
+q : Nat
+hi : i ≤ q
+hq : q < n
+hn : i < n
+hlt : ltV (Value.nat i) (Value.nat n) = Value.nat 1
+h :
+  (∃ x y, (getEvent (Value.tuple vs) (Value.nat i)).snd = Value.nat x ∧ Value.nat (2 ^ n) = Value.nat y ∧ x < y) ∧
+    ∃ v,
+      program.value 2 [(getEvent (Value.tuple vs) (Value.nat i)).snd, Value.nat i] = some v ∧
+        eqV v (Value.nat 0) = Value.nat 1 ∧
+          ∃ v,
+            program.value 4 [Value.tuple vs, Value.nat n, Value.nat i, Value.nat 0] = some v ∧
+              v = Value.nat 1 ∧ program.value 5 [Value.tuple vs, Value.nat n, Value.nat (i + 1)] = some (Value.nat 1)
+⊢ ∃ r, vs[q]? = some (Value.nat r) ∧ r < 2 ^ n
+
+real	0m1.594s
+user	0m1.157s
+sys	0m0.423s

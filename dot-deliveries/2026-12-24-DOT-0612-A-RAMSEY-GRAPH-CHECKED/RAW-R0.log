@@ -1,0 +1,137 @@
+<scratch>/RamseyRaw.lean:19:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  onOrder 1 (primEvent PrimOp.compare (Value.nat ?a) (Value.nat 1)).snd (fun x => ?yes) ?no
+in the target expression
+  Is S
+      (match orderOf n 1 with
+      | Value.case c j p =>
+        if c = { name := "order", count := 3 } then if 1 = j then a else some invalid
+        else some (Value.case { name := "option", count := 2 } 0 Value.empty)
+      | x => some (Value.case { name := "option", count := 2 } 0 Value.empty)) ↔
+    n = 1 ∧ Is S a
+
+case nat
+S : Value → Prop
+hn : ¬S Value.none
+hi : ¬S invalid
+a : Option Value
+n : Nat
+⊢ Is S
+      (match orderOf n 1 with
+      | Value.case c j p =>
+        if c = { name := "order", count := 3 } then if 1 = j then a else some invalid
+        else some (Value.case { name := "option", count := 2 } 0 Value.empty)
+      | x => some (Value.case { name := "option", count := 2 } 0 Value.empty)) ↔
+    n = 1 ∧ Is S a
+<scratch>/RamseyRaw.lean:21:72: error: unsolved goals
+case nat.nat
+n✝¹ n✝ : Nat
+⊢ n✝¹ = n✝ ↔ n✝ = n✝¹
+<scratch>/RamseyRaw.lean:33:1: error: unsolved goals
+v : Value
+h :
+  Is IsAnswer
+    (onOrder 1 (primEvent PrimOp.compare (eqV (lengthEvent v).snd (Value.nat 4)) (Value.nat 1)).snd
+      (fun ps0 =>
+        onOrder 1
+          (primEvent PrimOp.compare
+              (eqV (lengthEvent (getEvent v (Value.nat 3)).snd).snd (getEvent v (Value.nat 0)).snd) (Value.nat 1)).snd
+          (fun ps23 =>
+            onOrder 1 (primEvent PrimOp.compare (ltV (Value.nat 0) (getEvent v (Value.nat 1)).snd) (Value.nat 1)).snd
+              (fun ps30 =>
+                onOrder 1
+                  (primEvent PrimOp.compare (ltV (Value.nat 0) (getEvent v (Value.nat 2)).snd) (Value.nat 1)).snd
+                  (fun ps36 =>
+                    (program.value 5 [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd, Value.nat 0]).bind
+                      fun y =>
+                      onOrder 1 (primEvent PrimOp.compare y (Value.nat 1)).snd
+                        (fun ps42 =>
+                          (program.value 6
+                                [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd,
+                                  (getEvent v (Value.nat 1)).snd, Value.nat 0,
+                                  (primEvent PrimOp.sub
+                                      (primEvent PrimOp.shl (Value.nat 1) (getEvent v (Value.nat 0)).snd).snd
+                                      (Value.nat 1)).snd,
+                                  Value.nat 0, Value.nat 0]).bind
+                            fun ps55 =>
+                            onOrder 1 (primEvent PrimOp.compare (eqV ps55 (Value.nat 0)) (Value.nat 1)).snd
+                              (fun ps64 =>
+                                (program.value 6
+                                      [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd,
+                                        (getEvent v (Value.nat 2)).snd, Value.nat 0,
+                                        (primEvent PrimOp.sub
+                                            (primEvent PrimOp.shl (Value.nat 1) (getEvent v (Value.nat 0)).snd).snd
+                                            (Value.nat 1)).snd,
+                                        Value.nat 0, Value.nat 1]).bind
+                                  fun ps70 =>
+                                  onOrder 1 (primEvent PrimOp.compare (eqV ps70 (Value.nat 0)) (Value.nat 1)).snd
+                                    (fun ps79 => some (Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])))
+                                    (some
+                                      (Value.case { name := "ramsey", count := 3 } 2
+                                        (primEvent PrimOp.sub ps70 (Value.nat 1)).snd)))
+                              (some
+                                (Value.case { name := "ramsey", count := 3 } 1
+                                  (primEvent PrimOp.sub ps55 (Value.nat 1)).snd)))
+                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                  (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+⊢ ∃ n s t vs,
+    v = Value.tuple [Value.nat n, Value.nat s, Value.nat t, Value.tuple vs] ∧
+      0 < s ∧ 0 < t ∧ vs.length = n ∧ program.value 5 [Value.tuple vs, Value.nat n, Value.nat 0] = some (Value.nat 1)
+v : Value
+h :
+  Is IsAnswer
+    (onOrder 1 (primEvent PrimOp.compare (eqV (lengthEvent v).snd (Value.nat 4)) (Value.nat 1)).snd
+      (fun ps0 =>
+        onOrder 1
+          (primEvent PrimOp.compare
+              (eqV (lengthEvent (getEvent v (Value.nat 3)).snd).snd (getEvent v (Value.nat 0)).snd) (Value.nat 1)).snd
+          (fun ps23 =>
+            onOrder 1 (primEvent PrimOp.compare (ltV (Value.nat 0) (getEvent v (Value.nat 1)).snd) (Value.nat 1)).snd
+              (fun ps30 =>
+                onOrder 1
+                  (primEvent PrimOp.compare (ltV (Value.nat 0) (getEvent v (Value.nat 2)).snd) (Value.nat 1)).snd
+                  (fun ps36 =>
+                    (program.value 5 [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd, Value.nat 0]).bind
+                      fun y =>
+                      onOrder 1 (primEvent PrimOp.compare y (Value.nat 1)).snd
+                        (fun ps42 =>
+                          (program.value 6
+                                [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd,
+                                  (getEvent v (Value.nat 1)).snd, Value.nat 0,
+                                  (primEvent PrimOp.sub
+                                      (primEvent PrimOp.shl (Value.nat 1) (getEvent v (Value.nat 0)).snd).snd
+                                      (Value.nat 1)).snd,
+                                  Value.nat 0, Value.nat 0]).bind
+                            fun ps55 =>
+                            onOrder 1 (primEvent PrimOp.compare (eqV ps55 (Value.nat 0)) (Value.nat 1)).snd
+                              (fun ps64 =>
+                                (program.value 6
+                                      [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd,
+                                        (getEvent v (Value.nat 2)).snd, Value.nat 0,
+                                        (primEvent PrimOp.sub
+                                            (primEvent PrimOp.shl (Value.nat 1) (getEvent v (Value.nat 0)).snd).snd
+                                            (Value.nat 1)).snd,
+                                        Value.nat 0, Value.nat 1]).bind
+                                  fun ps70 =>
+                                  onOrder 1 (primEvent PrimOp.compare (eqV ps70 (Value.nat 0)) (Value.nat 1)).snd
+                                    (fun ps79 => some (Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])))
+                                    (some
+                                      (Value.case { name := "ramsey", count := 3 } 2
+                                        (primEvent PrimOp.sub ps70 (Value.nat 1)).snd)))
+                              (some
+                                (Value.case { name := "ramsey", count := 3 } 1
+                                  (primEvent PrimOp.sub ps55 (Value.nat 1)).snd)))
+                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                  (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+⊢ ∃ n s t vs,
+    v = Value.tuple [Value.nat n, Value.nat s, Value.nat t, Value.tuple vs] ∧
+      0 < s ∧ 0 < t ∧ vs.length = n ∧ program.value 5 [Value.tuple vs, Value.nat n, Value.nat 0] = some (Value.nat 1)
+
+real	0m1.255s
+user	0m0.940s
+sys	0m0.312s

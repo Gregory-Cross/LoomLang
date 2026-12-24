@@ -1,0 +1,44 @@
+<scratch>/RamseyMath.lean:39:15: error: unsolved goals
+case cons
+j x : Nat
+xs : List Nat
+ih : (maskOf xs).testBit j = true ↔ j ∈ xs
+⊢ x = j ∨ j ∈ xs ↔ j = x ∨ j ∈ xs
+<scratch>/RamseyMath.lean:124:29: error: Application type mismatch: The argument
+  h
+has type
+  (if True then A + 1
+    else
+      if n ≤ i ∨ n - i < 0 ∨ C >>> i = 0 then 0
+      else
+        if C.testBit i = true then
+          if search rs n (0 - 1) (i + 1) (C &&& neighbors n (read rs i) mode) (A ||| 2 ^ i) mode = 0 then
+            search rs n 0 (i + 1) C A mode
+          else search rs n (0 - 1) (i + 1) (C &&& neighbors n (read rs i) mode) (A ||| 2 ^ i) mode
+        else search rs n 0 (i + 1) C A mode) =
+    0
+but is expected to have type
+  False
+in the application
+  False.elim h
+<scratch>/RamseyMath.lean:122:14: warning: This simp argument is unused:
+  ite_eq_left rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/RamseyMath.lean:157:21: warning: This simp argument is unused:
+  ite_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Ramsey612.search_correct' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Ramsey612.no_spoiler' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Ramsey612.found_spoiler' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.828s
+user	0m1.703s
+sys	0m0.135s

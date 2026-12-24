@@ -1,0 +1,26 @@
+# Independent page-only reader — PASS WITH NITS
+
+Read only `delivery/PAGE.md`. I did not inspect a theorem, source program, capture, implementation, publication, or graph data, and I did not consult the web. The following are the claims the page communicates, not independent replay or verification of them.
+
+## What follows, and at what standing
+
+- **R(3,3):** the displayed five-cycle avoids both triangles and independent triples, so it proves R(3,3)>5 (at least 6). The altered graph has triangle {0,1,2}; mask 7 (bits 0,1,2) is a valid spoiler. The first example is reported to have completed a Linux reference offer with ramsey.0, work 24442 and construction 1709; the altered example is reported as ramsey.1(7), work 11505 and construction 774. Neither proves the upper bound R(3,3)≤6, even though the exact value is known independently. The visible five-cycle and altered mask can be checked directly from the rows.
+- **R(4,4):** the page reports ramsey.0 from the 17-vertex Paley graph, W=672423 and C=56131. On the stated semantics and trusted exact source/program/graph/executable correspondence, this supports R(4,4)>17 (at least 18). It does not establish ≤18 or equality. The page gives a reproducible mathematical graph definition but not the concrete input rows or the actual capture.
+- **R(5,5):** the page reports a separate exhaustive host check and a Lean 4.34 kernel-checked pure finite result for a 42-vertex graph reconstructed from a published construction. The validity and absence of forbidden five-sets, and the mathematical implication R(5,5)>42 (at least 43), are claimed at the pure proof level. The publication is an input/source of the graph, not Loom execution evidence, and the page claims no new discovery. The actual reference offer did not complete because of the output-stream cap; the one-edge-changed control also capped and its expected spoiler is not an observed answer. No completed 42-vertex Loom answer, native compiled execution, upper bound or equality is reported. A cap is not a mathematical counterexample or confirmation.
+
+The general logical result is distinct from all three finite examples: every returned mathematical Ramsey tag under exact E4 Runs must have the stated meaning and checked input shape, and a valid input has a mathematical return at some finite logical price. This is a conditional semantics theorem with an existence result, not a theorem that every actual runtime offer completes under a given allowance, a proof of native implementation fidelity, or performance assurance.
+
+## Reading an answer
+
+For a valid graph with positive s and t, ramsey.0 means both patterns are absent: yes, this graph is a lower-bound witness. ramsey.1 or ramsey.2 with its natural mask means no, this graph fails as a witness, because the mask certifies a clique of size s or an independent set of size t respectively. This does not disprove lower bounds supplied by another graph. A stop, timeout, output cap, malformed input or partial record is a non-answer. A complete runtime tag warrants the mathematical inference only if the actual input and executable record correspond to the checked logical run. (The tag is not itself an upper-bound certificate.)
+
+## Trust and reader-facing nits
+
+The reader must trust or independently check: the graph encoding and bit convention; the exact graph and source translation/binding; definitions of graph, forbidden sets and Ramsey number; the logical E4 Runs semantics and meaning theorem; Lean's kernel, stated axioms and matching exact source; and (for an actual executable claim) reference executable/capture-to-model correspondence. The page is a readable report, not those bound artifacts. For 42, the displayed recipe depends on an external list of 16 removed edges, so it alone does not let a reader reconstruct/check the exact graph; the separately claimed finite proof is not reproduced here. It would help to cite an artifact or include the final row masks, identify the theorem and binding, and distinguish which claims the Lean proof checks from what the Linux reference run checks.
+
+- “Invalid data yield non-answer truth.0 or option.0” leaves unclear which invalid input or boundary yields which tag, and whether these are whole outputs or intermediate cases. Prefer specifying this or stating they are non-mathematical failure tags outside this description's domain.
+- “A no (spoiling witness)” can read as ordinary Boolean false even though ramsey.0 is the *successful* absence tag. Explicitly say yes/no to the question “does this particular graph avoid both patterns?”, not yes/no to a universal Ramsey claim, and consistently refer to tags.
+- “proof ... for every raw input” followed by “a valid graph has a logical return” should clarify that the latter requires positive s,t and the admitted raw encoding, not merely graph validity; an existential finite logical price is not runtime completion under a cap.
+- “proof ... only the three standard Lean axioms” is underspecified without their names or a theorem/audit locator; this is a traceability nit, not a counterexample.
+
+Overall, the page does distinguish a reproduced mathematical construction, a separately checked pure theorem, and completed versus capped reference offers. The standing is legible. No mathematical contradiction found by the page-only check.

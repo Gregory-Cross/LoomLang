@@ -1,0 +1,103 @@
+<scratch>/RamseyRaw.lean:21:11: error: unsolved goals
+case tuple
+S : Value → Prop
+hn : ¬S Value.none
+hi : ¬S invalid
+a : Option Value
+xs : List Value
+⊢ ¬S (Value.case { name := "option", count := 2 } 0 Value.empty)
+<scratch>/RamseyRaw.lean:22:13: error: unsolved goals
+case case
+S : Value → Prop
+hn : ¬S Value.none
+hi : ¬S invalid
+a : Option Value
+c : Choice
+j : Nat
+p : Value
+⊢ ¬S (Value.case { name := "option", count := 2 } 0 Value.empty)
+<scratch>/RamseyRaw.lean:36:1: error: unsolved goals
+v : Value
+h :
+  (∃ n, (∃ vs, v = Value.tuple vs ∧ vs.length = n) ∧ 4 = n) ∧
+    (∃ n,
+        (∃ vs, (getEvent v (Value.nat 3)).snd = Value.tuple vs ∧ vs.length = n) ∧
+          (getEvent v (Value.nat 0)).snd = Value.nat n) ∧
+      (∃ x, (getEvent v (Value.nat 1)).snd = Value.nat x ∧ 0 < x) ∧
+        (∃ x, (getEvent v (Value.nat 2)).snd = Value.nat x ∧ 0 < x) ∧
+          ∃ w,
+            program.value 5 [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd, Value.nat 0] = some w ∧
+              w = Value.nat 1 ∧
+                ∃ w,
+                  program.value 6
+                        [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd, (getEvent v (Value.nat 1)).snd,
+                          Value.nat 0,
+                          (primEvent PrimOp.sub (primEvent PrimOp.shl (Value.nat 1) (getEvent v (Value.nat 0)).snd).snd
+                              (Value.nat 1)).snd,
+                          Value.nat 0, Value.nat 0] =
+                      some w ∧
+                    Is IsAnswer
+                      (onOrder 1 (primEvent PrimOp.compare (eqV w (Value.nat 0)) (Value.nat 1)).snd
+                        (fun ps64 =>
+                          (program.value 6
+                                [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd,
+                                  (getEvent v (Value.nat 2)).snd, Value.nat 0,
+                                  (primEvent PrimOp.sub
+                                      (primEvent PrimOp.shl (Value.nat 1) (getEvent v (Value.nat 0)).snd).snd
+                                      (Value.nat 1)).snd,
+                                  Value.nat 0, Value.nat 1]).bind
+                            fun ps70 =>
+                            onOrder 1 (primEvent PrimOp.compare (eqV ps70 (Value.nat 0)) (Value.nat 1)).snd
+                              (fun ps79 => some (Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])))
+                              (some
+                                (Value.case { name := "ramsey", count := 3 } 2
+                                  (primEvent PrimOp.sub ps70 (Value.nat 1)).snd)))
+                        (some
+                          (Value.case { name := "ramsey", count := 3 } 1 (primEvent PrimOp.sub w (Value.nat 1)).snd)))
+⊢ ∃ n s t vs,
+    v = Value.tuple [Value.nat n, Value.nat s, Value.nat t, Value.tuple vs] ∧
+      0 < s ∧ 0 < t ∧ vs.length = n ∧ program.value 5 [Value.tuple vs, Value.nat n, Value.nat 0] = some (Value.nat 1)
+v : Value
+h :
+  (∃ n, (∃ vs, v = Value.tuple vs ∧ vs.length = n) ∧ 4 = n) ∧
+    (∃ n,
+        (∃ vs, (getEvent v (Value.nat 3)).snd = Value.tuple vs ∧ vs.length = n) ∧
+          (getEvent v (Value.nat 0)).snd = Value.nat n) ∧
+      (∃ x, (getEvent v (Value.nat 1)).snd = Value.nat x ∧ 0 < x) ∧
+        (∃ x, (getEvent v (Value.nat 2)).snd = Value.nat x ∧ 0 < x) ∧
+          ∃ w,
+            program.value 5 [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd, Value.nat 0] = some w ∧
+              w = Value.nat 1 ∧
+                ∃ w,
+                  program.value 6
+                        [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd, (getEvent v (Value.nat 1)).snd,
+                          Value.nat 0,
+                          (primEvent PrimOp.sub (primEvent PrimOp.shl (Value.nat 1) (getEvent v (Value.nat 0)).snd).snd
+                              (Value.nat 1)).snd,
+                          Value.nat 0, Value.nat 0] =
+                      some w ∧
+                    Is IsAnswer
+                      (onOrder 1 (primEvent PrimOp.compare (eqV w (Value.nat 0)) (Value.nat 1)).snd
+                        (fun ps64 =>
+                          (program.value 6
+                                [(getEvent v (Value.nat 3)).snd, (getEvent v (Value.nat 0)).snd,
+                                  (getEvent v (Value.nat 2)).snd, Value.nat 0,
+                                  (primEvent PrimOp.sub
+                                      (primEvent PrimOp.shl (Value.nat 1) (getEvent v (Value.nat 0)).snd).snd
+                                      (Value.nat 1)).snd,
+                                  Value.nat 0, Value.nat 1]).bind
+                            fun ps70 =>
+                            onOrder 1 (primEvent PrimOp.compare (eqV ps70 (Value.nat 0)) (Value.nat 1)).snd
+                              (fun ps79 => some (Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])))
+                              (some
+                                (Value.case { name := "ramsey", count := 3 } 2
+                                  (primEvent PrimOp.sub ps70 (Value.nat 1)).snd)))
+                        (some
+                          (Value.case { name := "ramsey", count := 3 } 1 (primEvent PrimOp.sub w (Value.nat 1)).snd)))
+⊢ ∃ n s t vs,
+    v = Value.tuple [Value.nat n, Value.nat s, Value.nat t, Value.tuple vs] ∧
+      0 < s ∧ 0 < t ∧ vs.length = n ∧ program.value 5 [Value.tuple vs, Value.nat n, Value.nat 0] = some (Value.nat 1)
+
+real	0m1.301s
+user	0m0.898s
+sys	0m0.400s

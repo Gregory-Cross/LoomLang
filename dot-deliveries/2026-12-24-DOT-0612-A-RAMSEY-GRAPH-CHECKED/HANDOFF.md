@@ -1,0 +1,4 @@
+PARTIAL — arbitrary raw source-to-math theorem, concrete 5/17/42 lower bounds and logical yes all kernel checked; reference13/15 complete; 42 both stream caps; compiled missing named call_twins.py NOT RUN.
+Lessons: Exact graph theorem and logical semantics remain useful when huge debug stream caps. Edited graph lacks cyclic symmetry; anchor reduction requires verified orbit cover.
+New ideas: Prove a verified orbit-cover option for each color and compare compact aggregate branch evidence rather than assuming bit-operation counts predict record cost.
+Workers: lead high reasoning (formal math, source join, packet); graph and allowance mathematical helper (independent allowance desk); source/measurement/validation helper; independent page-only reviewer. Author evidence except named independent checks. No Git writes.

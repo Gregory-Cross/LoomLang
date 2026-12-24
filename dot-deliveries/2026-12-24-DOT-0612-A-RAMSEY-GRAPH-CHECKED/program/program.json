@@ -1,0 +1,1836 @@
+{
+  "declarations": [
+    [
+      "ramsey",
+      3
+    ]
+  ],
+  "builtin_pool": [],
+  "pool": {
+    "n0": 0,
+    "n1": 1,
+    "n2": 2,
+    "n3": 3,
+    "n4": 4,
+    "empty": [
+      "tuple",
+      []
+    ],
+    "bad": [
+      "case",
+      "truth",
+      2,
+      0,
+      "empty"
+    ],
+    "yes": [
+      "case",
+      "ramsey",
+      3,
+      0,
+      "empty"
+    ]
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "eq": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s4"
+              ]
+            ],
+            "s5"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "eq.a"
+          ],
+          "s3": [
+            "local",
+            "eq.b"
+          ],
+          "s4": [
+            "literal",
+            "n1"
+          ],
+          "s5": [
+            "literal",
+            "n0"
+          ]
+        }
+      },
+      "lt": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                0,
+                "s4"
+              ]
+            ],
+            "s5"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "lt.a"
+          ],
+          "s3": [
+            "local",
+            "lt.b"
+          ],
+          "s4": [
+            "literal",
+            "n1"
+          ],
+          "s5": [
+            "literal",
+            "n0"
+          ]
+        }
+      },
+      "bit": {
+        "parameters": [
+          "a",
+          "i"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "prim",
+            "and",
+            [
+              "s1",
+              "s4"
+            ]
+          ],
+          "s1": [
+            "prim",
+            "shr",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "bit.a"
+          ],
+          "s3": [
+            "local",
+            "bit.i"
+          ],
+          "s4": [
+            "literal",
+            "n1"
+          ]
+        }
+      },
+      "neighbors": {
+        "parameters": [
+          "n",
+          "row",
+          "mode"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s6"
+              ]
+            ],
+            "s7"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s5"
+            ]
+          ],
+          "s2": [
+            "call",
+            "eq",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "neighbors.mode"
+          ],
+          "s4": [
+            "literal",
+            "n0"
+          ],
+          "s5": [
+            "literal",
+            "n1"
+          ],
+          "s6": [
+            "local",
+            "neighbors.row"
+          ],
+          "s7": [
+            "prim",
+            "xor",
+            [
+              "s8",
+              "s13"
+            ]
+          ],
+          "s8": [
+            "prim",
+            "sub",
+            [
+              "s9",
+              "s12"
+            ]
+          ],
+          "s9": [
+            "prim",
+            "shl",
+            [
+              "s10",
+              "s11"
+            ]
+          ],
+          "s10": [
+            "literal",
+            "n1"
+          ],
+          "s11": [
+            "local",
+            "neighbors.n"
+          ],
+          "s12": [
+            "literal",
+            "n1"
+          ],
+          "s13": [
+            "local",
+            "neighbors.row"
+          ]
+        }
+      },
+      "sym": {
+        "parameters": [
+          "rows",
+          "n",
+          "i",
+          "j"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s6"
+              ]
+            ],
+            "s28"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s5"
+            ]
+          ],
+          "s2": [
+            "call",
+            "lt",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "sym.j"
+          ],
+          "s4": [
+            "local",
+            "sym.n"
+          ],
+          "s5": [
+            "literal",
+            "n1"
+          ],
+          "s6": [
+            "case_of",
+            "s7",
+            "order",
+            [
+              [
+                1,
+                "s20"
+              ]
+            ],
+            "s27"
+          ],
+          "s7": [
+            "prim",
+            "compare",
+            [
+              "s8",
+              "s19"
+            ]
+          ],
+          "s8": [
+            "call",
+            "eq",
+            [
+              "s9",
+              "s14"
+            ]
+          ],
+          "s9": [
+            "call",
+            "bit",
+            [
+              "s10",
+              "s13"
+            ]
+          ],
+          "s10": [
+            "get",
+            "s11",
+            "s12"
+          ],
+          "s11": [
+            "local",
+            "sym.rows"
+          ],
+          "s12": [
+            "local",
+            "sym.i"
+          ],
+          "s13": [
+            "local",
+            "sym.j"
+          ],
+          "s14": [
+            "call",
+            "bit",
+            [
+              "s15",
+              "s18"
+            ]
+          ],
+          "s15": [
+            "get",
+            "s16",
+            "s17"
+          ],
+          "s16": [
+            "local",
+            "sym.rows"
+          ],
+          "s17": [
+            "local",
+            "sym.j"
+          ],
+          "s18": [
+            "local",
+            "sym.i"
+          ],
+          "s19": [
+            "literal",
+            "n1"
+          ],
+          "s20": [
+            "call",
+            "sym",
+            [
+              "s21",
+              "s22",
+              "s23",
+              "s24"
+            ]
+          ],
+          "s21": [
+            "local",
+            "sym.rows"
+          ],
+          "s22": [
+            "local",
+            "sym.n"
+          ],
+          "s23": [
+            "local",
+            "sym.i"
+          ],
+          "s24": [
+            "prim",
+            "add",
+            [
+              "s25",
+              "s26"
+            ]
+          ],
+          "s25": [
+            "local",
+            "sym.j"
+          ],
+          "s26": [
+            "literal",
+            "n1"
+          ],
+          "s27": [
+            "literal",
+            "n0"
+          ],
+          "s28": [
+            "literal",
+            "n1"
+          ]
+        }
+      },
+      "validRows": {
+        "parameters": [
+          "rows",
+          "n",
+          "i"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s6"
+              ]
+            ],
+            "s43"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s5"
+            ]
+          ],
+          "s2": [
+            "call",
+            "lt",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "validRows.i"
+          ],
+          "s4": [
+            "local",
+            "validRows.n"
+          ],
+          "s5": [
+            "literal",
+            "n1"
+          ],
+          "s6": [
+            "case_of",
+            "s7",
+            "order",
+            [
+              [
+                1,
+                "s16"
+              ]
+            ],
+            "s42"
+          ],
+          "s7": [
+            "prim",
+            "compare",
+            [
+              "s8",
+              "s15"
+            ]
+          ],
+          "s8": [
+            "call",
+            "lt",
+            [
+              "s9",
+              "s12"
+            ]
+          ],
+          "s9": [
+            "get",
+            "s10",
+            "s11"
+          ],
+          "s10": [
+            "local",
+            "validRows.rows"
+          ],
+          "s11": [
+            "local",
+            "validRows.i"
+          ],
+          "s12": [
+            "prim",
+            "shl",
+            [
+              "s13",
+              "s14"
+            ]
+          ],
+          "s13": [
+            "literal",
+            "n1"
+          ],
+          "s14": [
+            "local",
+            "validRows.n"
+          ],
+          "s15": [
+            "literal",
+            "n1"
+          ],
+          "s16": [
+            "case_of",
+            "s17",
+            "order",
+            [
+              [
+                1,
+                "s26"
+              ]
+            ],
+            "s41"
+          ],
+          "s17": [
+            "prim",
+            "compare",
+            [
+              "s18",
+              "s25"
+            ]
+          ],
+          "s18": [
+            "call",
+            "eq",
+            [
+              "s19",
+              "s24"
+            ]
+          ],
+          "s19": [
+            "call",
+            "bit",
+            [
+              "s20",
+              "s23"
+            ]
+          ],
+          "s20": [
+            "get",
+            "s21",
+            "s22"
+          ],
+          "s21": [
+            "local",
+            "validRows.rows"
+          ],
+          "s22": [
+            "local",
+            "validRows.i"
+          ],
+          "s23": [
+            "local",
+            "validRows.i"
+          ],
+          "s24": [
+            "literal",
+            "n0"
+          ],
+          "s25": [
+            "literal",
+            "n1"
+          ],
+          "s26": [
+            "case_of",
+            "s27",
+            "order",
+            [
+              [
+                1,
+                "s34"
+              ]
+            ],
+            "s40"
+          ],
+          "s27": [
+            "prim",
+            "compare",
+            [
+              "s28",
+              "s33"
+            ]
+          ],
+          "s28": [
+            "call",
+            "sym",
+            [
+              "s29",
+              "s30",
+              "s31",
+              "s32"
+            ]
+          ],
+          "s29": [
+            "local",
+            "validRows.rows"
+          ],
+          "s30": [
+            "local",
+            "validRows.n"
+          ],
+          "s31": [
+            "local",
+            "validRows.i"
+          ],
+          "s32": [
+            "literal",
+            "n0"
+          ],
+          "s33": [
+            "literal",
+            "n1"
+          ],
+          "s34": [
+            "call",
+            "validRows",
+            [
+              "s35",
+              "s36",
+              "s37"
+            ]
+          ],
+          "s35": [
+            "local",
+            "validRows.rows"
+          ],
+          "s36": [
+            "local",
+            "validRows.n"
+          ],
+          "s37": [
+            "prim",
+            "add",
+            [
+              "s38",
+              "s39"
+            ]
+          ],
+          "s38": [
+            "local",
+            "validRows.i"
+          ],
+          "s39": [
+            "literal",
+            "n1"
+          ],
+          "s40": [
+            "literal",
+            "n0"
+          ],
+          "s41": [
+            "literal",
+            "n0"
+          ],
+          "s42": [
+            "literal",
+            "n0"
+          ],
+          "s43": [
+            "literal",
+            "n1"
+          ]
+        }
+      },
+      "search": {
+        "parameters": [
+          "rows",
+          "n",
+          "k",
+          "i",
+          "mask",
+          "w",
+          "mode"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s6"
+              ]
+            ],
+            "s9"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s5"
+            ]
+          ],
+          "s2": [
+            "call",
+            "eq",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "search.k"
+          ],
+          "s4": [
+            "literal",
+            "n0"
+          ],
+          "s5": [
+            "literal",
+            "n1"
+          ],
+          "s6": [
+            "prim",
+            "add",
+            [
+              "s7",
+              "s8"
+            ]
+          ],
+          "s7": [
+            "local",
+            "search.w"
+          ],
+          "s8": [
+            "literal",
+            "n1"
+          ],
+          "s9": [
+            "case_of",
+            "s10",
+            "order",
+            [
+              [
+                1,
+                "s15"
+              ]
+            ],
+            "s92"
+          ],
+          "s10": [
+            "prim",
+            "compare",
+            [
+              "s11",
+              "s14"
+            ]
+          ],
+          "s11": [
+            "call",
+            "lt",
+            [
+              "s12",
+              "s13"
+            ]
+          ],
+          "s12": [
+            "local",
+            "search.i"
+          ],
+          "s13": [
+            "local",
+            "search.n"
+          ],
+          "s14": [
+            "literal",
+            "n1"
+          ],
+          "s15": [
+            "case_of",
+            "s16",
+            "order",
+            [
+              [
+                1,
+                "s23"
+              ]
+            ],
+            "s24"
+          ],
+          "s16": [
+            "prim",
+            "compare",
+            [
+              "s17",
+              "s22"
+            ]
+          ],
+          "s17": [
+            "call",
+            "lt",
+            [
+              "s18",
+              "s21"
+            ]
+          ],
+          "s18": [
+            "prim",
+            "sub",
+            [
+              "s19",
+              "s20"
+            ]
+          ],
+          "s19": [
+            "local",
+            "search.n"
+          ],
+          "s20": [
+            "local",
+            "search.i"
+          ],
+          "s21": [
+            "local",
+            "search.k"
+          ],
+          "s22": [
+            "literal",
+            "n1"
+          ],
+          "s23": [
+            "literal",
+            "n0"
+          ],
+          "s24": [
+            "case_of",
+            "s25",
+            "order",
+            [
+              [
+                1,
+                "s32"
+              ]
+            ],
+            "s33"
+          ],
+          "s25": [
+            "prim",
+            "compare",
+            [
+              "s26",
+              "s31"
+            ]
+          ],
+          "s26": [
+            "call",
+            "eq",
+            [
+              "s27",
+              "s30"
+            ]
+          ],
+          "s27": [
+            "prim",
+            "shr",
+            [
+              "s28",
+              "s29"
+            ]
+          ],
+          "s28": [
+            "local",
+            "search.mask"
+          ],
+          "s29": [
+            "local",
+            "search.i"
+          ],
+          "s30": [
+            "literal",
+            "n0"
+          ],
+          "s31": [
+            "literal",
+            "n1"
+          ],
+          "s32": [
+            "literal",
+            "n0"
+          ],
+          "s33": [
+            "case_of",
+            "s34",
+            "order",
+            [
+              [
+                1,
+                "s41"
+              ]
+            ],
+            "s82"
+          ],
+          "s34": [
+            "prim",
+            "compare",
+            [
+              "s35",
+              "s40"
+            ]
+          ],
+          "s35": [
+            "call",
+            "eq",
+            [
+              "s36",
+              "s39"
+            ]
+          ],
+          "s36": [
+            "call",
+            "bit",
+            [
+              "s37",
+              "s38"
+            ]
+          ],
+          "s37": [
+            "local",
+            "search.mask"
+          ],
+          "s38": [
+            "local",
+            "search.i"
+          ],
+          "s39": [
+            "literal",
+            "n1"
+          ],
+          "s40": [
+            "literal",
+            "n1"
+          ],
+          "s41": [
+            "let",
+            "s42",
+            "s65"
+          ],
+          "s42": [
+            "call",
+            "search",
+            [
+              "s43",
+              "s44",
+              "s45",
+              "s48",
+              "s51",
+              "s59",
+              "s64"
+            ]
+          ],
+          "s43": [
+            "local",
+            "search.rows"
+          ],
+          "s44": [
+            "local",
+            "search.n"
+          ],
+          "s45": [
+            "prim",
+            "sub",
+            [
+              "s46",
+              "s47"
+            ]
+          ],
+          "s46": [
+            "local",
+            "search.k"
+          ],
+          "s47": [
+            "literal",
+            "n1"
+          ],
+          "s48": [
+            "prim",
+            "add",
+            [
+              "s49",
+              "s50"
+            ]
+          ],
+          "s49": [
+            "local",
+            "search.i"
+          ],
+          "s50": [
+            "literal",
+            "n1"
+          ],
+          "s51": [
+            "prim",
+            "and",
+            [
+              "s52",
+              "s53"
+            ]
+          ],
+          "s52": [
+            "local",
+            "search.mask"
+          ],
+          "s53": [
+            "call",
+            "neighbors",
+            [
+              "s54",
+              "s55",
+              "s58"
+            ]
+          ],
+          "s54": [
+            "local",
+            "search.n"
+          ],
+          "s55": [
+            "get",
+            "s56",
+            "s57"
+          ],
+          "s56": [
+            "local",
+            "search.rows"
+          ],
+          "s57": [
+            "local",
+            "search.i"
+          ],
+          "s58": [
+            "local",
+            "search.mode"
+          ],
+          "s59": [
+            "prim",
+            "or",
+            [
+              "s60",
+              "s61"
+            ]
+          ],
+          "s60": [
+            "local",
+            "search.w"
+          ],
+          "s61": [
+            "prim",
+            "shl",
+            [
+              "s62",
+              "s63"
+            ]
+          ],
+          "s62": [
+            "literal",
+            "n1"
+          ],
+          "s63": [
+            "local",
+            "search.i"
+          ],
+          "s64": [
+            "local",
+            "search.mode"
+          ],
+          "s65": [
+            "case_of",
+            "s66",
+            "order",
+            [
+              [
+                1,
+                "s71"
+              ]
+            ],
+            "s81"
+          ],
+          "s66": [
+            "prim",
+            "compare",
+            [
+              "s67",
+              "s70"
+            ]
+          ],
+          "s67": [
+            "call",
+            "eq",
+            [
+              "s68",
+              "s69"
+            ]
+          ],
+          "s68": [
+            "local",
+            "search.s41"
+          ],
+          "s69": [
+            "literal",
+            "n0"
+          ],
+          "s70": [
+            "literal",
+            "n1"
+          ],
+          "s71": [
+            "call",
+            "search",
+            [
+              "s72",
+              "s73",
+              "s74",
+              "s75",
+              "s78",
+              "s79",
+              "s80"
+            ]
+          ],
+          "s72": [
+            "local",
+            "search.rows"
+          ],
+          "s73": [
+            "local",
+            "search.n"
+          ],
+          "s74": [
+            "local",
+            "search.k"
+          ],
+          "s75": [
+            "prim",
+            "add",
+            [
+              "s76",
+              "s77"
+            ]
+          ],
+          "s76": [
+            "local",
+            "search.i"
+          ],
+          "s77": [
+            "literal",
+            "n1"
+          ],
+          "s78": [
+            "local",
+            "search.mask"
+          ],
+          "s79": [
+            "local",
+            "search.w"
+          ],
+          "s80": [
+            "local",
+            "search.mode"
+          ],
+          "s81": [
+            "local",
+            "search.s41"
+          ],
+          "s82": [
+            "call",
+            "search",
+            [
+              "s83",
+              "s84",
+              "s85",
+              "s86",
+              "s89",
+              "s90",
+              "s91"
+            ]
+          ],
+          "s83": [
+            "local",
+            "search.rows"
+          ],
+          "s84": [
+            "local",
+            "search.n"
+          ],
+          "s85": [
+            "local",
+            "search.k"
+          ],
+          "s86": [
+            "prim",
+            "add",
+            [
+              "s87",
+              "s88"
+            ]
+          ],
+          "s87": [
+            "local",
+            "search.i"
+          ],
+          "s88": [
+            "literal",
+            "n1"
+          ],
+          "s89": [
+            "local",
+            "search.mask"
+          ],
+          "s90": [
+            "local",
+            "search.w"
+          ],
+          "s91": [
+            "local",
+            "search.mode"
+          ],
+          "s92": [
+            "literal",
+            "n0"
+          ]
+        }
+      },
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s7"
+              ]
+            ],
+            "s98"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s6"
+            ]
+          ],
+          "s2": [
+            "call",
+            "eq",
+            [
+              "s3",
+              "s5"
+            ]
+          ],
+          "s3": [
+            "length",
+            "s4"
+          ],
+          "s4": [
+            "local",
+            "main.x"
+          ],
+          "s5": [
+            "literal",
+            "n4"
+          ],
+          "s6": [
+            "literal",
+            "n1"
+          ],
+          "s7": [
+            "let",
+            "s8",
+            "s11"
+          ],
+          "s8": [
+            "get",
+            "s9",
+            "s10"
+          ],
+          "s9": [
+            "local",
+            "main.x"
+          ],
+          "s10": [
+            "literal",
+            "n0"
+          ],
+          "s11": [
+            "let",
+            "s12",
+            "s15"
+          ],
+          "s12": [
+            "get",
+            "s13",
+            "s14"
+          ],
+          "s13": [
+            "local",
+            "main.x"
+          ],
+          "s14": [
+            "literal",
+            "n1"
+          ],
+          "s15": [
+            "let",
+            "s16",
+            "s19"
+          ],
+          "s16": [
+            "get",
+            "s17",
+            "s18"
+          ],
+          "s17": [
+            "local",
+            "main.x"
+          ],
+          "s18": [
+            "literal",
+            "n2"
+          ],
+          "s19": [
+            "let",
+            "s20",
+            "s23"
+          ],
+          "s20": [
+            "get",
+            "s21",
+            "s22"
+          ],
+          "s21": [
+            "local",
+            "main.x"
+          ],
+          "s22": [
+            "literal",
+            "n3"
+          ],
+          "s23": [
+            "case_of",
+            "s24",
+            "order",
+            [
+              [
+                1,
+                "s30"
+              ]
+            ],
+            "s97"
+          ],
+          "s24": [
+            "prim",
+            "compare",
+            [
+              "s25",
+              "s29"
+            ]
+          ],
+          "s25": [
+            "call",
+            "eq",
+            [
+              "s26",
+              "s28"
+            ]
+          ],
+          "s26": [
+            "length",
+            "s27"
+          ],
+          "s27": [
+            "local",
+            "main.s19"
+          ],
+          "s28": [
+            "local",
+            "main.s7"
+          ],
+          "s29": [
+            "literal",
+            "n1"
+          ],
+          "s30": [
+            "case_of",
+            "s31",
+            "order",
+            [
+              [
+                1,
+                "s36"
+              ]
+            ],
+            "s96"
+          ],
+          "s31": [
+            "prim",
+            "compare",
+            [
+              "s32",
+              "s35"
+            ]
+          ],
+          "s32": [
+            "call",
+            "lt",
+            [
+              "s33",
+              "s34"
+            ]
+          ],
+          "s33": [
+            "literal",
+            "n0"
+          ],
+          "s34": [
+            "local",
+            "main.s11"
+          ],
+          "s35": [
+            "literal",
+            "n1"
+          ],
+          "s36": [
+            "case_of",
+            "s37",
+            "order",
+            [
+              [
+                1,
+                "s42"
+              ]
+            ],
+            "s95"
+          ],
+          "s37": [
+            "prim",
+            "compare",
+            [
+              "s38",
+              "s41"
+            ]
+          ],
+          "s38": [
+            "call",
+            "lt",
+            [
+              "s39",
+              "s40"
+            ]
+          ],
+          "s39": [
+            "literal",
+            "n0"
+          ],
+          "s40": [
+            "local",
+            "main.s15"
+          ],
+          "s41": [
+            "literal",
+            "n1"
+          ],
+          "s42": [
+            "case_of",
+            "s43",
+            "order",
+            [
+              [
+                1,
+                "s49"
+              ]
+            ],
+            "s94"
+          ],
+          "s43": [
+            "prim",
+            "compare",
+            [
+              "s44",
+              "s48"
+            ]
+          ],
+          "s44": [
+            "call",
+            "validRows",
+            [
+              "s45",
+              "s46",
+              "s47"
+            ]
+          ],
+          "s45": [
+            "local",
+            "main.s19"
+          ],
+          "s46": [
+            "local",
+            "main.s7"
+          ],
+          "s47": [
+            "literal",
+            "n0"
+          ],
+          "s48": [
+            "literal",
+            "n1"
+          ],
+          "s49": [
+            "let",
+            "s50",
+            "s55"
+          ],
+          "s50": [
+            "prim",
+            "sub",
+            [
+              "s51",
+              "s54"
+            ]
+          ],
+          "s51": [
+            "prim",
+            "shl",
+            [
+              "s52",
+              "s53"
+            ]
+          ],
+          "s52": [
+            "literal",
+            "n1"
+          ],
+          "s53": [
+            "local",
+            "main.s7"
+          ],
+          "s54": [
+            "literal",
+            "n1"
+          ],
+          "s55": [
+            "let",
+            "s56",
+            "s64"
+          ],
+          "s56": [
+            "call",
+            "search",
+            [
+              "s57",
+              "s58",
+              "s59",
+              "s60",
+              "s61",
+              "s62",
+              "s63"
+            ]
+          ],
+          "s57": [
+            "local",
+            "main.s19"
+          ],
+          "s58": [
+            "local",
+            "main.s7"
+          ],
+          "s59": [
+            "local",
+            "main.s11"
+          ],
+          "s60": [
+            "literal",
+            "n0"
+          ],
+          "s61": [
+            "local",
+            "main.s49"
+          ],
+          "s62": [
+            "literal",
+            "n0"
+          ],
+          "s63": [
+            "literal",
+            "n0"
+          ],
+          "s64": [
+            "case_of",
+            "s65",
+            "order",
+            [
+              [
+                1,
+                "s70"
+              ]
+            ],
+            "s90"
+          ],
+          "s65": [
+            "prim",
+            "compare",
+            [
+              "s66",
+              "s69"
+            ]
+          ],
+          "s66": [
+            "call",
+            "eq",
+            [
+              "s67",
+              "s68"
+            ]
+          ],
+          "s67": [
+            "local",
+            "main.s55"
+          ],
+          "s68": [
+            "literal",
+            "n0"
+          ],
+          "s69": [
+            "literal",
+            "n1"
+          ],
+          "s70": [
+            "let",
+            "s71",
+            "s79"
+          ],
+          "s71": [
+            "call",
+            "search",
+            [
+              "s72",
+              "s73",
+              "s74",
+              "s75",
+              "s76",
+              "s77",
+              "s78"
+            ]
+          ],
+          "s72": [
+            "local",
+            "main.s19"
+          ],
+          "s73": [
+            "local",
+            "main.s7"
+          ],
+          "s74": [
+            "local",
+            "main.s15"
+          ],
+          "s75": [
+            "literal",
+            "n0"
+          ],
+          "s76": [
+            "local",
+            "main.s49"
+          ],
+          "s77": [
+            "literal",
+            "n0"
+          ],
+          "s78": [
+            "literal",
+            "n1"
+          ],
+          "s79": [
+            "case_of",
+            "s80",
+            "order",
+            [
+              [
+                1,
+                "s85"
+              ]
+            ],
+            "s86"
+          ],
+          "s80": [
+            "prim",
+            "compare",
+            [
+              "s81",
+              "s84"
+            ]
+          ],
+          "s81": [
+            "call",
+            "eq",
+            [
+              "s82",
+              "s83"
+            ]
+          ],
+          "s82": [
+            "local",
+            "main.s70"
+          ],
+          "s83": [
+            "literal",
+            "n0"
+          ],
+          "s84": [
+            "literal",
+            "n1"
+          ],
+          "s85": [
+            "literal",
+            "yes"
+          ],
+          "s86": [
+            "case",
+            "ramsey",
+            2,
+            "s87"
+          ],
+          "s87": [
+            "prim",
+            "sub",
+            [
+              "s88",
+              "s89"
+            ]
+          ],
+          "s88": [
+            "local",
+            "main.s70"
+          ],
+          "s89": [
+            "literal",
+            "n1"
+          ],
+          "s90": [
+            "case",
+            "ramsey",
+            1,
+            "s91"
+          ],
+          "s91": [
+            "prim",
+            "sub",
+            [
+              "s92",
+              "s93"
+            ]
+          ],
+          "s92": [
+            "local",
+            "main.s55"
+          ],
+          "s93": [
+            "literal",
+            "n1"
+          ],
+          "s94": [
+            "literal",
+            "bad"
+          ],
+          "s95": [
+            "literal",
+            "bad"
+          ],
+          "s96": [
+            "literal",
+            "bad"
+          ],
+          "s97": [
+            "literal",
+            "bad"
+          ],
+          "s98": [
+            "literal",
+            "bad"
+          ]
+        }
+      }
+    }
+  }
+}

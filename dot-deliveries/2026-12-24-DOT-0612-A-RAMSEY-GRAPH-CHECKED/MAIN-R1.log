@@ -1,0 +1,66 @@
+<scratch>/RamseyMain.lean:24:11: error: Tactic `rfl` failed: The left-hand side
+  some (Value.case { name := "ramsey", count := 3 } 0 (Value.tuple []))
+is not definitionally equal to the right-hand side
+  some
+    (if search rs n t 0 (2 ^ n - 1) 0 1 = 0 then Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])
+    else Value.case { name := "ramsey", count := 3 } 2 (Value.nat (search rs n t 0 (2 ^ n - 1) 0 1 - 1)))
+
+case isTrue.isTrue
+n s t : Nat
+rs : List Nat
+hr : rs.length = n
+hs : 0 < s
+ht : 0 < t
+hv : program.value 5 [Value.tuple (List.map Value.nat rs), Value.nat n, Value.nat 0] = some (Value.nat 1)
+hred :
+  program.value 6
+      [Value.tuple (List.map Value.nat rs), Value.nat n, Value.nat s, Value.nat 0, Value.nat (2 ^ n - 1), Value.nat 0,
+        Value.nat 0] =
+    some (Value.nat (search rs n s 0 (2 ^ n - 1) 0 0))
+hblue :
+  program.value 6
+      [Value.tuple (List.map Value.nat rs), Value.nat n, Value.nat t, Value.nat 0, Value.nat (2 ^ n - 1), Value.nat 0,
+        Value.nat 1] =
+    some (Value.nat (search rs n t 0 (2 ^ n - 1) 0 1))
+h✝¹ : search rs n s 0 (2 ^ n - 1) 0 0 = 0
+h✝ : search rs n t 0 (2 ^ n - 1) 0 1 = 0
+⊢ some (Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])) =
+    some
+      (if search rs n t 0 (2 ^ n - 1) 0 1 = 0 then Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])
+      else Value.case { name := "ramsey", count := 3 } 2 (Value.nat (search rs n t 0 (2 ^ n - 1) 0 1 - 1)))
+<scratch>/RamseyMain.lean:24:11: error: Tactic `rfl` failed: The left-hand side
+  some (Value.case { name := "ramsey", count := 3 } 2 (Value.nat (search rs n t 0 (2 ^ n - 1) 0 1 - 1)))
+is not definitionally equal to the right-hand side
+  some
+    (if search rs n t 0 (2 ^ n - 1) 0 1 = 0 then Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])
+    else Value.case { name := "ramsey", count := 3 } 2 (Value.nat (search rs n t 0 (2 ^ n - 1) 0 1 - 1)))
+
+case isTrue.isFalse
+n s t : Nat
+rs : List Nat
+hr : rs.length = n
+hs : 0 < s
+ht : 0 < t
+hv : program.value 5 [Value.tuple (List.map Value.nat rs), Value.nat n, Value.nat 0] = some (Value.nat 1)
+hred :
+  program.value 6
+      [Value.tuple (List.map Value.nat rs), Value.nat n, Value.nat s, Value.nat 0, Value.nat (2 ^ n - 1), Value.nat 0,
+        Value.nat 0] =
+    some (Value.nat (search rs n s 0 (2 ^ n - 1) 0 0))
+hblue :
+  program.value 6
+      [Value.tuple (List.map Value.nat rs), Value.nat n, Value.nat t, Value.nat 0, Value.nat (2 ^ n - 1), Value.nat 0,
+        Value.nat 1] =
+    some (Value.nat (search rs n t 0 (2 ^ n - 1) 0 1))
+h✝¹ : search rs n s 0 (2 ^ n - 1) 0 0 = 0
+h✝ : ¬search rs n t 0 (2 ^ n - 1) 0 1 = 0
+⊢ some (Value.case { name := "ramsey", count := 3 } 2 (Value.nat (search rs n t 0 (2 ^ n - 1) 0 1 - 1))) =
+    some
+      (if search rs n t 0 (2 ^ n - 1) 0 1 = 0 then Value.case { name := "ramsey", count := 3 } 0 (Value.tuple [])
+      else Value.case { name := "ramsey", count := 3 } 2 (Value.nat (search rs n t 0 (2 ^ n - 1) 0 1 - 1)))
+'LoomE4.RamseyGenerated.main_typed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.RamseyGenerated.answer_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m2.069s
+user	0m1.615s
+sys	0m0.444s

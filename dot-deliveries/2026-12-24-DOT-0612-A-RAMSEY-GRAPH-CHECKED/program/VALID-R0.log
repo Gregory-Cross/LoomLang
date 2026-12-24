@@ -1,0 +1,101 @@
+<stage>/RamseyValidation.lean:26:15: error: Tactic `contradiction` failed
+
+case neg.mp
+rs : List Nat
+n i j : Nat
+hr : rs.length = n
+hi : i < n
+hj : j < n
+he : ¬adj rs i j = adj rs j i
+he' : bitNat ((Ramsey612.read rs i).testBit j) ≠ bitNat ((Ramsey612.read rs j).testBit i)
+h : some (Value.nat 0) = some (Value.nat 1)
+⊢ ∀ (q : Nat), j ≤ q → q < n → adj rs i q = adj rs q i
+<stage>/RamseyValidation.lean:31:13: error: Tactic `rfl` failed: Expected the goal to be a binary relation
+
+Hint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`
+
+case neg.mpr
+rs : List Nat
+n i j : Nat
+hr : rs.length = n
+hi : i < n
+hj : ¬j < n
+a✝ : ∀ (q : Nat), j ≤ q → q < n → adj rs i q = adj rs q i
+⊢ True
+<stage>/RamseyValidation.lean:40:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  onOrder 1 (primEvent PrimOp.compare (Value.nat ?a) (Value.nat 1)).snd (fun x => ?yes) ?no
+in the target expression
+  (match orderOf n 1 with
+      | Value.case c j p =>
+        if c = { name := "order", count := 3 } then if 1 = j then a else some (Value.nat 0)
+        else some (Value.case { name := "option", count := 2 } 0 Value.empty)
+      | x => some (Value.case { name := "option", count := 2 } 0 Value.empty)) =
+      some (Value.nat 1) ↔
+    n = 1 ∧ a = some (Value.nat 1)
+
+case nat
+a : Option Value
+n : Nat
+⊢ (match orderOf n 1 with
+      | Value.case c j p =>
+        if c = { name := "order", count := 3 } then if 1 = j then a else some (Value.nat 0)
+        else some (Value.case { name := "option", count := 2 } 0 Value.empty)
+      | x => some (Value.case { name := "option", count := 2 } 0 Value.empty)) =
+      some (Value.nat 1) ↔
+    n = 1 ∧ a = some (Value.nat 1)
+<stage>/RamseyValidation.lean:55:1: error: unsolved goals
+vs : List Value
+n i : Nat
+hr : vs.length = n
+q : Nat
+hi : i ≤ q
+hq : q < n
+hn : i < n
+h :
+  onOrder 1
+      (primEvent PrimOp.compare
+          (match (getEvent (Value.tuple vs) (Value.nat i)).snd, Value.nat (2 ^ n) with
+          | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+          | x, x_1 => Value.none)
+          (Value.nat 1)).snd
+      (fun ps6 =>
+        (program.value 2 [(getEvent (Value.tuple vs) (Value.nat i)).snd, Value.nat i]).bind fun y =>
+          onOrder 1 (primEvent PrimOp.compare (eqV y (Value.nat 0)) (Value.nat 1)).snd
+            (fun ps16 =>
+              (program.value 4 [Value.tuple vs, Value.nat n, Value.nat i, Value.nat 0]).bind fun y =>
+                onOrder 1 (primEvent PrimOp.compare y (Value.nat 1)).snd
+                  (fun ps26 => program.value 5 [Value.tuple vs, Value.nat n, Value.nat (i + 1)]) (some (Value.nat 0)))
+            (some (Value.nat 0)))
+      (some (Value.nat 0)) =
+    some (Value.nat 1)
+⊢ ∃ r, vs[q]? = some (Value.nat r) ∧ r < 2 ^ n
+<stage>/RamseyValidation.lean:56:0: warning: unused termination hints, function is not recursive
+vs : List Value
+n i : Nat
+hr : vs.length = n
+q : Nat
+hi : i ≤ q
+hq : q < n
+hn : i < n
+h :
+  onOrder 1
+      (primEvent PrimOp.compare
+          (match (getEvent (Value.tuple vs) (Value.nat i)).snd, Value.nat (2 ^ n) with
+          | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+          | x, x_1 => Value.none)
+          (Value.nat 1)).snd
+      (fun ps6 =>
+        (program.value 2 [(getEvent (Value.tuple vs) (Value.nat i)).snd, Value.nat i]).bind fun y =>
+          onOrder 1 (primEvent PrimOp.compare (eqV y (Value.nat 0)) (Value.nat 1)).snd
+            (fun ps16 =>
+              (program.value 4 [Value.tuple vs, Value.nat n, Value.nat i, Value.nat 0]).bind fun y =>
+                onOrder 1 (primEvent PrimOp.compare y (Value.nat 1)).snd
+                  (fun ps26 => program.value 5 [Value.tuple vs, Value.nat n, Value.nat (i + 1)]) (some (Value.nat 0)))
+            (some (Value.nat 0)))
+      (some (Value.nat 0)) =
+    some (Value.nat 1)
+⊢ ∃ r, vs[q]? = some (Value.nat r) ∧ r < 2 ^ n
+
+real	0m1.558s
+user	0m1.223s
+sys	0m0.333s
