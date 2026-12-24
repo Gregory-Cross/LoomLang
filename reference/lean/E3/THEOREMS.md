@@ -108,6 +108,10 @@ Each has a theorem `solves` of the form above.
 
 **Search** (`Search.correct`, `Search.fails_on_a_number`, `LoomE3/Programs/Search.lean`). The program is written with rules, one for the empty list and one for the others. The list is not a tuple but a value of a choice `list` that the program declares: `list.0(⟨⟩)` is empty, `list.1(⟨n,l⟩)` puts n before l. On ⟨x, l⟩ it returns `option.1(i)`, with i the first position of x in the list l of naturals, counted from zero, or none if x does not occur, at an exact price, given by a recursive formula. If the second field is a number instead of a list, no rule matches, and the entry's body fails with the three arguments of the call as its report, at an exact price; `Search.fails_whole` says so of the run, with the entry's (1,0) and for every allowance.
 
+## An arithmetic theorem
+
+**The least positive Pell solution** (`Pell.firstHit_minimal`, `LoomE3/Programs/Pell.lean`). For nonsquare natural d > 1, choose a₀ with a₀² < d < (a₀+1)². Count the continued-fraction convergents from zero. If at n the numerator p and denominator q first satisfy p² = d·q² + 1, then for every natural pair X,Y with Y > 0 and X² = d·Y² + 1, q ≤ Y and p ≤ X. The arithmetic recurrence and all its guards are proved. From m, z, a put M = za − m. The division Z = (d − M²)/z is exact and Z is positive. The next digit is ⌊(a₀ + M)/Z⌋. No existence or correspondence to a Loom program is asserted.
+
 ## What the theorems do not say
 
 They speak of the definitions in `LoomE3`. That these say what the pages say is not a theorem: it rests on the quotations beside the definitions, on CHOICES.md, and on the comparison with the reference evaluator. The rules are proved sound; that they suffice for every finished run is not proved.

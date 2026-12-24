@@ -21,7 +21,7 @@ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `L
   `LoomE3.loop, `LoomE3.loop_cut, `LoomE3.loop_cut_last, `LoomE3.which_turn,
   `LoomE3.program_loop_cut, `LoomE3.first_unpaid, `LoomE3.program_endless, `LoomE3.Passes.one_price,
   `LoomE3.TupleSumLoop.price_is_sum, `LoomE3.TupleSumLoop.refused_in_round, `LoomE3.TupleSumLoop.noStep_endless,
-  `LoomE3.Edges.edgesValid_computes, `LoomE3.Edges.refused_at_edge, `LoomE3.Edges.refused_at_last, `LoomE3.Edges.solves,
+  `LoomE3.Pell.firstHit_minimal, `LoomE3.Edges.edgesValid_computes, `LoomE3.Edges.refused_at_edge, `LoomE3.Edges.refused_at_last, `LoomE3.Edges.solves,
   `LoomE3.Names.run_erase, `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
   `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,
   `LoomE3.Names.core_decides, `LoomE3.Names.dead_stays_dead, `LoomE3.Names.dead_at_end,

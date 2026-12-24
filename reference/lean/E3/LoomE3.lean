@@ -8,6 +8,7 @@ import LoomE3.Programs.ParityWrong
 import LoomE3.Programs.TupleSumWrong
 import LoomE3.Programs.TupleSumLoop
 import LoomE3.Programs.Edges
+import LoomE3.Programs.Pell
 import LoomE3.Checks
 import LoomE3.Names.Paid
 import LoomE3.Names.Memory
