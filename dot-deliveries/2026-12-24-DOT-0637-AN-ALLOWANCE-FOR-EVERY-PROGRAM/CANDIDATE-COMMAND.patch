@@ -1,0 +1,118 @@
+diff --git a/examples/allow.py b/examples/allow.py
+--- a/examples/allow.py
++++ b/examples/allow.py
+@@ -6,6 +6,7 @@
+ import sys
+ 
+ import run
++from allowance_candidates637 import candidate as candidate637
+ 
+ LONGEST = 5_000_000          # steps that --count takes before it gives up
+ NONE = ('case', 'option', 0, ())
+@@ -242,6 +243,10 @@
+     elif proved and steps:
+         amount, words = steps[:2], 'allow {:,} work and {:,} construction: the exact price, proved'
+     words = [words.format(*amount or ())]
++    if not proved:
++        draft = candidate637(row['name'], value)
++        if draft is not None:
++            words.append('draft hand bound: {:,} work and {:,} construction (kernel join pending)'.format(*draft))
+     if counted or proved and not amount:
+         words.append('counted: {:,} work and {:,} construction'.format(*steps) if steps else 'counting took too long')
+     amount = amount or steps and steps[:2]
+diff --git a/examples/allowance_formulas637.py b/examples/allowance_formulas637.py
+new file mode 100644
+--- /dev/null
++++ b/examples/allowance_formulas637.py
+@@ -0,0 +1,31 @@
++"""Draft size-only allowances. Mathematical formulas, not an evaluator or a host resource guarantee."""
++from collections import Counter
++def bits(n):return max(1,n.bit_length())
++cats=('unit','get','length','compare','add','sub','case','tuple3')
++# Static tree counted upper vectors, row order above.
++NINE={
++'finite':[(796,62,11,59,14,19,1,1),(103,5,1,10,3,0,0,0),(275,26,2,21,6,10,0,0),(61,7,0,4,3,1,0,1)],
++'noPath':[(393,21,6,30,3,4,0,0),(19,1,0,2,1,0,0,0),(169,11,2,14,2,2,0,0),(0,)*8],
++'negative':[(659,43,12,47,10,5,0,3),(0,)*8,(129,6,2,11,1,0,0,0),(183,21,0,12,9,3,0,3)]}
++ELEVEN=[(788,63,19,57,13,0,1,0),(335,28,2,26,7,0,0,0),(275,30,9,22,5,0,0,0),(131,13,2,9,6,0,0,0),(45,4,0,4,1,0,0,0),(98,12,1,7,5,0,0,0),(136,12,0,10,8,0,0,0),(23,2,0,2,2,0,0,0),(26,4,0,2,2,0,0,0),(29,6,0,2,2,0,0,0)]
++def quote_vector(D):
++ assert D>=1;P=bits(4*D+4)
++ return [(1,0),(2*D+2,0),(D+1,D),(4*D+4+4*P,2),(5*D+3+4*P,D),(5*D+2+4*P,D),(D+2,2),(3*D+4,4)]
++def bill(rows,scales,D):
++ counts=[sum(r[j]*v for r,v in zip(rows,scales)) for j in range(8)]
++ q=quote_vector(D)
++ return tuple(sum(n*p[i]for n,p in zip(counts,q))for i in (0,1))
++def walk(n,m,p,M,mode='finite'):
++ if min(n,m,p,M)<0:raise ValueError('nonnegative sizes')
++ D=bits(max(6,n+1,m+1,p+1,(p+3)*max(1,M)))
++ return bill(NINE[mode],[1,n,m,p],D)
++def planar(n,m,h,R,F,z,M):
++ if min(n,m,h,R,F,z,M)<0 or z>n:raise ValueError('nonnegative sizes, z<=n')
++ D=bits(8*max(5,n,m,h,R,F,M)+8)
++ return bill(ELEVEN,[1,n,m,h,R,F,z,z*n,z*m,z*h],D)
++def colouring(n,k):
++ if not 0<=k<=n:raise ValueError('need 0<=k<=n')
++ A=n*(n-1)//2;B=k*(k-1)//2;r=max(1,n);l=bits(max(n,5));p=bits(4*l+4);q=bits(4*r+4)
++ counts=(115+105*n+42*k+66*A+33*B,5+5*n+k+5*A+3*B,4,31+21*n+9*k+9*A+5*B,n,4*n+2*k+2*A+B,2*n+3*A+B,n+3*A+B)
++ tariffs=((1,0),(2+l,0),(1+l,l),(4*l+4+4*p,2),(4*r+4+4*q,2),(5*l+4*p+2,l),(3*r+2*l+4*bits(2*(r+2)),r),(r+4+4*bits(2*(r+3)),1))
++ return tuple(sum(n*q[i]for n,q in zip(counts,tariffs))for i in (0,1))
+diff --git a/examples/allowance_candidates637.py b/examples/allowance_candidates637.py
+new file mode 100644
+--- /dev/null
++++ b/examples/allowance_candidates637.py
+@@ -0,0 +1,55 @@
++"""Draft entries for examples/allow.py. Return a candidate only on enumerated hand-proof domain.
++Never promote these to PROVED before the pending source-specific kernel join/review.
++"""
++from allowance_formulas637 import walk,planar,colouring,bits
++def nat(x):return type(x) is int and x>=0
++def fields(x,n=None):return type(x) is tuple and (n is None or len(x)==n) and not (x and x[0]=='case')
++def nums(x,n=None):return fields(x,n) and all(nat(v)for v in x)
++def rows(x,n,k):return fields(x,n) and all(nums(r,k)for r in x)
++def mx(v):return v if nat(v) else max((mx(x)for x in v),default=0) if fields(v) else 0
++def walk_entry(x):
++ if not fields(x,5):return None
++ n,s,t,G,c=x
++ if not all(nat(v) for v in (n,s,t)) or not (1<=s<=n and 1<=t<=n) or not fields(G):return None
++ if not all(fields(e,3) and nat(e[0]) and nat(e[1]) and 1<=e[0]<=n and 1<=e[1]<=n and nums(e[2],2)for e in G):return None
++ if not fields(c,5) or type(c[0]) is not int or c[0]!=0:return None
++ _,S,T,P,path=c
++ if not nums(S,n) or not nums(T,n) or not rows(P,n,2) or not nums(path):return None
++ return walk(n,len(G),len(path),mx(x))
++def planar_entry(x):
++ if not fields(x,4):return None
++ n,G,mode,c=x
++ if not nat(n) or type(mode)is not int or mode!=0 or not fields(G) or not fields(c,4):return None
++ if not all(nums(e,2) and all(v<n for v in e)for e in G):return None
++ R,D,F,A=c;m=len(G)
++ if not fields(R,n) or not all(nums(r)for r in R) or not rows(D,2*m,5) or not fields(F) or not all(nums(f)for f in F) or not rows(A,n,3):return None
++ return planar(n,m,len(F),sum(map(len,R)),sum(map(len,F)),sum(i==r[0]for i,r in enumerate(A)),mx(x))
++def code_bound(n,m,d):
++ P=(1<<m)-1;B=bits(max(6,n,m,1<<m,d));p=bits(4*B+4)
++ U=444+102*n+120*m+55*n*m+90*P+38*n*P
++ Q=32+8*n+8*m+5*n*m+6*P+3*n*P
++ A=12+7*n+9*m+2*n*m+4*P+2*n*P
++ J=17+7*n+6*m+4*n*m+5*P+3*n*P
++ H=12+2*m+P;F=3
++ return 1+U+(4*B+4+4*p)*Q+(5*B+3+4*p)*A+(B+2)*J+(B+1)*H+3*F, 2*Q+B*(A+H)+2*F
++def code_entry(x):
++ if not fields(x,6):return None
++ n,G,d,claim,witness,W=x
++ if not nat(n) or not nat(d) or type(claim)is not int or claim!=0 or not fields(G) or not fields(witness,2) or not fields(W):return None
++ m=len(G)
++ # Compare supplied table length by its bit pattern; do not create a huge integer for an absent certificate.
++ if not len(W) or len(W).bit_count()!=1 or len(W).bit_length()-1!=m:return None
++ def binary(v,k):return nums(v,k) and all(b<=1 for b in v)
++ if not all(binary(r,n)for r in G)or not binary(witness[0],m)or not binary(witness[1],n)or not all(binary(r,n)for r in W):return None
++ return code_bound(n,m,d)
++def colour_entry(x):
++ if not fields(x,5):return None
++ n,k,G,C,Q=x
++ if not nat(n) or not nat(k) or k>n or not nums(G,n) or not nums(C,n)or not nums(Q,k):return None
++ if any(v.bit_length()>n for v in G):return None
++ l=bits(max(5,n))
++ if any(bits(v)>l for v in C+Q):return None
++ return colouring(n,k)
++ENTRIES={'09-shortest-walk':walk_entry,'11-planar-triangle':planar_entry,'13-code-distance':code_entry,'20-colouring-certificate':colour_entry}
++def candidate(name,x):
++ f=ENTRIES.get(name);return f(x) if f else None
