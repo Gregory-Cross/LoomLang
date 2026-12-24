@@ -1,0 +1,71 @@
+--- checker-first.py
++++ checker.py
+@@ -28,7 +28,7 @@
+ def atom(xs):
+  check(len(xs)==1,'one-token field');return xs[0]
+ def nat(x,wide=False):
+- check(bool(re.fullmatch(D+('u?' if wide else ''),x)),'decimal field');n=int(x.rstrip('u'));check(n<2**64 and x.endswith('u')==(wide and n>=2**63),'integer range/suffix');return n
++ check(len(x.rstrip('u'))<=20 and bool(re.fullmatch(D+('u?' if wide else ''),x)),'decimal field');n=int(x.rstrip('u'));check(n<2**64 and x.endswith('u')==(wide and n>=2**63),'integer range/suffix');return n
+ def string(x,nullable=False):
+  if nullable and x=='NULL':return None
+  check(bool(re.fullmatch(S,x)),'canonical string')
+@@ -60,8 +60,8 @@
+  words=cut(raw);p=Cursor(words)
+  defines=[]
+  while p.v[p.i:p.i+2]==('#','define'):
+-  ln=p.line();p.expect('#define');name=p.take();value=p.take();p.need((name,value) in [('LOOM_A1','1'),('LOOM_A2','1'),('LOOM_A3','1'),('A1_DEPTH','64'),('A1_FILL','0')] and name not in defines,'build prefix');p.need(p.line()>ln,'directive line');defines.append(name)
+- ln=p.line();p.expect('#include "a1.h"');p.need(p.line()>ln,'include line')
++  ln=p.line();begin=p.i;p.expect('#define');name=p.take();value=p.take();p.need(all(w.line==ln for w in p.w[begin:p.i]),'directive spans lines');p.need((name,value) in [('LOOM_A1','1'),('LOOM_A2','1'),('LOOM_A3','1'),('A1_DEPTH','64'),('A1_FILL','0')] and name not in defines,'build prefix');p.need(p.line()>ln,'directive line');defines.append(name)
++ ln=p.line();begin=p.i;p.expect('#include "a1.h"');p.need(p.line()>ln and all(w.line==ln for w in p.w[begin:p.i]),'include line')
+  tab={};header={}
+  while True:
+   h=[]
+@@ -155,7 +155,6 @@
+  else:raise Outside('subject encoding type')
+  return b'A'+str(len(b)).encode()+b':'+b
+ def bind_source(doc,m):
+- """Written-source P2-2 digest and row binding; no emitter called."""
+  import hashlib
+  pr=doc['program'];defs=pr['definitions'];entry=pr['entry'];names=[entry,*sorted(set(defs)-{entry})];m['ids']=dict(enumerate(names))
+  check(set(names)==set(m['roots']) and entry==m['entry'],'source definitions');m['params']={n:len(defs[n]['parameters']) for n in names}
+@@ -176,12 +175,15 @@
+     if k=='local':
+      check(x[1] in env and len(env[x[1]])==1,'source local scope');kind,site,slot=env[x[1]][0]
+      if kind=='param':check(r['binder']==0 and r['binding']==slot,'resolved formal')
+-     elif kind=='let':check(r['binder'] in srows[site] and rows[r['binder']]['binding']==r['binding'],'resolved let')
+-     else:check(r['binder'] in srows[site] and rows[r['binder']]['arms'][slot][1]==r['binding'],'resolved arm')
++     else:
++      child=i
++      while rows[child]['parent'] and rows[child]['parent'] not in srows[site]:child=rows[child]['parent']
++      parent=rows[child]['parent'];check(parent!=0 and r['binder']==parent and rows[child]['position']==(2 if kind=='let' else slot+2),'physical lexical binder')
++      check(r['binding']==(rows[parent]['binding'] if kind=='let' else rows[parent]['arms'][slot][1]),'physical binding cell')
+     if k=='case':
+      cs={a:j for j,(a,b) in enumerate(m['choices'])};check(r['choice']==cs[x[1]] and r['alt']==x[2],'case tags')
+     if k=='case_of':
+-     cs={a:j for j,(a,b) in enumerate(m['choices'])};check(r['choice']==cs[x[2]] and [z[0] for z in r['arms']]==[a[0] for a in x[3]],'analysis tags')
++     cs={a:j for j,(a,b) in enumerate(m['choices'])};check(r['choice']==cs[x[2]] and [z[0] for z in r['arms']]==[a[0] for a in x[3]] and [z[2] for z in r['arms']]==[n+'.'+s+'.b'+str(j) for j in range(len(x[3]))],'analysis tags/binder labels')
+    if k=='local':
+     a,b,c=env[x[1]][0];rec=['local',a,c] if a=='param' else ['local',a,idx[b]]+([c] if a=='arm' else [])
+    elif k=='literal':rec=x
+@@ -409,8 +411,7 @@
+   return self.paid(z['paid'])
+  def contribution(self,t,j):z=self.snap(t);return dict(access='argument-contribution',phase='OperandObtained',position=j,reference=z['ref'],contribution=width(z['value']))
+  def pending_frames(self,f,i):
+-  # For suspended caller, the enclosing argument of its paid call is still open;
+-  # paid CALL itself closed before Commit. Ancestor tree paths reconstruct order.
++  # Ancestor paths reconstruct pending arguments of suspended callers.
+   args=[];prims=[];cons=[]
+   for k,fr in enumerate(self.ma.frames):
+    j=i if fr is f else self.ma.frames[k+1]['call'][0]
+@@ -768,10 +769,9 @@
+     f=next(f for f in self.frames if f['id']==fid);r=self.rows[i];self.printer.structure(f,i,'analysis-subject-cut',visit=v,choice=list(self.m['choices'][r['choice']]),subject_site=site(self.rows[r['children'][0]]),subject_prefix_before=prefix,stop=stop)
+    self.inv()
+    self.frames.clear();self.transit.clear();self.sets.clear();self.subjects.clear();self.heap.tickets.clear();self.proj=None
+-   end=('host',self.host) if self.host is not None else ('stop',self.axis);self.inv()
++   end=('host',self.host) if self.host is not None else ('stop',self.axis)
+   sample=self.sample or ((0,0),tuple(g-s for s,g in zip(self.spent,self.grant)))
+   return end,sample,self.steps
+-# Public boundary: every unsupported/malformed input becomes a refusal.
+ MAX_TEXT=4_000_000
+ def examine(text,start,observer='ordinary',steps=2000):
+  try:

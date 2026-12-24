@@ -1,0 +1,9 @@
+From scratch with q0565/inputs exact bound bytes, q0565/delivery final files, q0565/work and q0565/reader1 synthetic controls (copy delivery/reader1), source-matched cached evaluator at q0550/build/evaluator (verify hash/staging; or rebuild independently from exact recipe). No local imports in checker.py; Python standard library only.
+- python -B checker.py TEXT START ordinary|linked-exact (yes conditional header + canonical whole record on admitted compatible start, no+phase otherwise).
+- timeout300 python -B q0565/delivery/replay.py q0565 q0550/build/evaluator under shared flock, ulimit -v4194304. First/ holds original logs; final PANEL-R2.log. Exact old fault compares regenerated digests before new checks. 
+- timeout90 python -B q0565/delivery/boundary.py q0565 (CLI hostile inputs and original reader1 pair).
+- timeout100 python -B q0565/delivery/extra.py q0565 q0550/build/evaluator (five new-fault bases, actual binder-label mutation and old nonbody scope).
+- timeout60 python -B q0565/delivery/state_controls.py q0565 (abstract state tests and prior 100k default-budget refusal).
+- Reconstruct initial checker source by applying REVISIONS.patch in reverse to a scratch copy of the final file, save q0565/work/checker-first.py and verify CHECKER-FIRST.sha256; do not replace delivered final. timeout45 python -B q0565/delivery/lexical_control.py q0565 q0550/build/evaluator (actual legal repeated-primitive source, coherent mutant tested only as text). 
+- python -B q0565/delivery/reader2-probe.py (original independent probe, final fixed code). reader1 probe and probe-r2 assert exact original/final source hashes and generate synthetic pair; execute on corresponding scratch copy. 
+No raw actual private event captures retained. Test C strings are synthetic/public derived bound data; never compiled mutant. Reader reports and logs safe digests; exact full records compared only transiently.
