@@ -1,0 +1,2 @@
+# Suggested separate proof-note beside the author's relation
+Related and same_observations in LayoutAbstract.lean provide one abstract observation-sequence lemma, with abstract label decoding and ordered composition. The relation required for complete original reference record includes additional exact fields, semantic states, occurrence identity, tariff evidence, host/completion premises and source correspondence. That relation and the desired theorem are not replaced by the toy model. The proof obligations at the C, runtime, compiler and machine boundaries remain open. 
