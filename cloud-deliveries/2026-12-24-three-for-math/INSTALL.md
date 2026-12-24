@@ -21,7 +21,7 @@ git commit -F NAME.msg
 
 All seven give the tree `459d0cb45cd7f1946b440242cb547927f264a5d5`, also with 3, 5, 4 before 1, 2. 1, 6 and 7 alone give `b507e33547dc08169490884d7e9201e2a4a5e808`. Digests: [patches/SHA256SUMS](patches/SHA256SUMS).
 
-**It will clash** with the later patches of `algebra-read` (a program 23) and with fractions-read's u in the lists that every new program changes: the shelf's page, its catalogue, the digest in `run.py`, the README, the audit and the fingerprints of `E4-shelf`. Whatever goes in second has to be fitted and tested again. NOT RUN together.
+**It will clash** with the patches of `algebra-read` at `8e34f461` (none of the five applies, before or after these; made for an older list) and with fractions-read's u in the lists that every new program changes: the shelf's page, its catalogue, the digest in `run.py`, the README, the audit and the fingerprints of `E4-shelf`. Whatever goes in second has to be fitted and tested again. NOT RUN together.
 
 **Test**
 

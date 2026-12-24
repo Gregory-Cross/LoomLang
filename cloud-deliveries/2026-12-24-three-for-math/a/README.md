@@ -26,7 +26,7 @@ Proved beyond the delivery: every system has evidence for a solution or against 
 
 Work; one drawn example for each size. **The rival wasn't written to lose:** a simplex method in whole numbers with exact division, for which only products, differences and quotients are counted, no reads, calls or comparisons. For 2 and 3 unknowns it wins. The delivery has no rival at all, and beside this one it loses at every size tried.
 
-**One program or two?** `algebra-read` prepares program 23, for equations alone; its patch wasn't pushed when I last looked (77bd6137). 24 answers its questions too, at 2 to 7 % more work (3, 6 and 12 unknowns, a solution). INFERENCE: the shelf needs only one of them. My lean: 24 alone. If 23 goes in first, both patches change the same lines of the catalogue, `run.py` and three lists; then this one has to be fitted.
+**One program or two?** `algebra-read` offers program 23, for equations alone; its patches came when this was done. 24 answers its questions too, at 2 to 7 % more work (3, 6 and 12 unknowns, a solution). INFERENCE: the shelf needs only one of them. My lean: 24 alone. If 23 goes in first, both patches change the same lines of the catalogue, `run.py` and three lists; then this one has to be fitted.
 
 **The example:** the cheapest food that meets three needs. Two more ask whether votes can be weighted so that a rule comes out: no for two groups that must both agree, yes for a council of five permanent and ten other members. In the no the evidence is itself an argument: two winning groups swap a member and both lose.
 
