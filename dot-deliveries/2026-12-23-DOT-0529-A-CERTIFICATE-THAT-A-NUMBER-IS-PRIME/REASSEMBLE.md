@@ -1,0 +1,1 @@
+The four long plain-text files are split into ordered line-boundary shards. Reconstruct each in a scratch folder by concatenating the parts in SHARDS.json in order, then verify its stated byte length and SHA-256. The original filenames in the report and commands refer to these reconstructed files. No opaque archives or raw records.
