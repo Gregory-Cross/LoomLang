@@ -1,0 +1,353 @@
+diff --git a/reference/lean/E3-text/Text/Assumed.lean b/reference/lean/E3-text/Text/Assumed.lean
+index f88599d..f20eb3f 100644
+--- a/reference/lean/E3-text/Text/Assumed.lean
++++ b/reference/lean/E3-text/Text/Assumed.lean
+@@ -124,10 +124,21 @@ def CText.sound (t : CText) : Bool :=
+   t.tables.all (fun (_, l) => l.all (· < t.rows.length)) && t.body.all (·.inside t) &&
+   (behind t.body).all (!·.jumps) && differ (t.rows.map Row.site)
+ 
+-/-- `t` is the tree of the text, its numbers are sound, and the runtime has taken this offer for it and called `a1_root`. -/
++/-- The list `written` has each literal's row once. -/
++def CText.writtenRight (t : CText) : Bool :=
++  let literals := (List.range t.rows.length).filter fun i => (t.rows[i]?.map Row.op) = some .lit
++  t.written.length = literals.length && literals.all (t.written.contains ·)
++
++/-- What stands behind the label. -/
++def ending (n : Nat) : List Stmt := [.ifFault, .sweep n, .abandon, .ifShort, .returnProject]
++
++/-- `t` is the tree of the text, its numbers are sound, its list of literals is right, behind its label stands the ending for its whole
++frame, and the runtime has taken this offer for it and called `a1_root`. -/
+ structure Machine.Taken (M : Machine) (text : String) (o : Offer) (t : CText) : Prop where
+   tree : read text = some t
+   sound : t.sound = true
++  written : t.writtenRight = true
++  ends : behind t.body = ending t.frame
+   taken : M.taken text o
+ 
+ /-! ## The suppositions -/
+@@ -188,11 +199,12 @@ structure Assumed (M : Machine) : Prop where
+   /-- When `a1_root` is called, the frame and the result are empty, no line is sent, and the balances are the allowance. -/
+   r_begin : ∀ {text o t}, M.Taken text o t →
+     M.view (M.atRoot text o) = ⟨fun _ => none, none, o.allowance, [], none, none, false, false, false⟩
+-  /-- `a1_step(r,&f,i)`, if row i has all that its event needs and its cell is empty: it does this ONE event by the edition's
+-  rule for a single payment (`LoomE3.pay`). Paid: the value goes into the cell, one line is sent, it gives true. Not paid: the
++  /-- `a1_step(r,&f,i)`, if row i has all that its event needs, its cell is empty, and row 0, the entry, is the first paid event
++  and only that: it does this ONE event by the edition's rule for a single payment (`LoomE3.pay`).
++  Paid: the value goes into the cell, one line is sent, it gives true. Not paid: the
+   line that says so is sent, and it gives false. Or a limit is met: then it gives false. -/
+   r_step : ∀ {text o t}, M.Taken text o t → ∀ i s d, (M.view s).Ready → t.due o (M.view s).cells i = some d →
+-    (M.view s).cells d.dest = none →
++    (M.view s).cells d.dest = none → (i = 0 ↔ (M.view s).trace = []) →
+     ((M.call text o (.step i) s).2 = false ∧ (M.view (M.call text o (.step i) s).1).limit = true) ∨
+     match pay o.schedule d.site d.quote (.ret d.value) [] (M.view s).bal (M.view s).trace with
+     | .go c => (M.call text o (.step i) s).2 = true ∧ M.view (M.call text o (.step i) s).1 =
+@@ -206,8 +218,8 @@ structure Assumed (M : Machine) : Prop where
+   r_releaseResult : ∀ {text o t}, M.Taken text o t → ∀ s v, (M.view s).fault = false → (M.view s).result = some v →
+     (M.call text o .releaseResult s).2 = true ∧
+     M.view (M.call text o .releaseResult s).1 = { M.view s with result := none }
+-  /-- `a1_release(r,&f,i,true)` gives true on a full cell and on an empty one, and changes nothing but cells. -/
+-  r_clean : ∀ {text o t}, M.Taken text o t → ∀ i s, (M.view s).fault = false →
++  /-- `a1_release(r,&f,i,true)` gives true on a full cell of the frame and on an empty one, and changes nothing but cells. -/
++  r_clean : ∀ {text o t}, M.Taken text o t → ∀ i s, i < t.frame → (M.view s).fault = false →
+     (M.call text o (.clean i) s).2 = true ∧ (M.view (M.call text o (.clean i) s).1).said = (M.view s).said
+   /-- `a1_abandon(r,&f)` changes nothing that is looked at here. -/
+   r_abandon : ∀ {text o t}, M.Taken text o t → ∀ s, (M.view (M.abandon text o s)).said = (M.view s).said
+diff --git a/reference/lean/E3-text/Text/Model.lean b/reference/lean/E3-text/Text/Model.lean
+index c7050a6..8b860a9 100644
+--- a/reference/lean/E3-text/Text/Model.lean
++++ b/reference/lean/E3-text/Text/Model.lean
+@@ -89,7 +89,7 @@ theorem model_assumed : Assumed model where
+   c_ifShort T l s := rfl
+   c_returnProject T l s := rfl
+   r_begin T := rfl
+-  r_step {text o t} T i s d ready due empty := by
++  r_step {text o t} T i s d ready due empty _ := by
+     refine .inr ?_
+     have : ((read text).bind fun t => t.due o s.cells i) = some d := by rw [T.tree]; exact due
+     simp only [model, modelCall, id, this]
+@@ -101,7 +101,7 @@ theorem model_assumed : Assumed model where
+       exact ⟨trivial, trivial, trivial, trivial, h2, h3, h4, h5⟩
+   r_release T i s v hf hc := ⟨rfl, rfl⟩
+   r_releaseResult T s v hf hr := ⟨rfl, rfl⟩
+-  r_clean T i s hf := ⟨rfl, rfl⟩
++  r_clean T i s _ hf := ⟨rfl, rfl⟩
+   r_abandon T s := rfl
+   r_move T i s v hf hc hr := ⟨rfl, by simp only [model, id] at hc ⊢; simp [modelCall, hc]⟩
+   r_project T s v ready hr := .inr ⟨rfl, by
+diff --git a/reference/lean/E3-text/Text/Right.lean b/reference/lean/E3-text/Text/Right.lean
+index 84cd729..0a4f05c 100644
+--- a/reference/lean/E3-text/Text/Right.lean
++++ b/reference/lean/E3-text/Text/Right.lean
+@@ -27,25 +27,33 @@ theorem pay_any (σ : Schedule) (s : Site) (q : Quote) (c c' : Control) (k k' :
+   · cases σ <;> simp only [h1, h2, h3, h4, h5, ite_true, ite_false, Bool.false_eq_true]
+   · simp only [h1, h2, h3, h4, h5, ite_false, Bool.false_eq_true]
+ 
++/-- A paid event is in the trace. -/
++theorem pay_sent {σ : Schedule} {s : Site} {q : Quote} {c : Control} {k : List Frame} {b : Pair} {tr : List Event} {x : Config}
++    (h : pay σ s q c k b tr = .go x) : x.trace ≠ [] := by
++  cases σ <;> simp only [pay] at h <;> repeat' split at h
++  all_goals simp_all
++  all_goals simp [← h]
++
+ /-- One call of `a1_step` beside one paid step of the run: both go on, or both end in the same way, or a limit is met. -/
+ theorem step_beside (A : Assumed M) (T : M.Taken text o t) {i : Nat} {s : M.State} {d : Due} {l : List Stmt}
+     (ready : (M.view s).Ready) (due : t.due o (M.view s).cells i = some d) (empty : (M.view s).cells d.dest = none)
++    (first : i = 0 ↔ (M.view s).trace = [])
+     {P : Program} {c c' : Control} {k k' : List Frame} (hp : plan P c k = .pay d.site d.quote c' k') :
+     (∃ s' b tr, M.rest text o (.orStop (.step i) :: l) s = M.rest text o l s' ∧
+       M.view s' = { M.view s with cells := put (M.view s).cells d.dest (some d.value), bal := b, trace := tr } ∧
+-      run P o.schedule ⟨c, k, (M.view s).bal, (M.view s).trace⟩ = run P o.schedule ⟨c', k', b, tr⟩) ∨
++      run P o.schedule ⟨c, k, (M.view s).bal, (M.view s).trace⟩ = run P o.schedule ⟨c', k', b, tr⟩ ∧ tr ≠ []) ∨
+     (∃ s', M.rest text o (.orStop (.step i) :: l) s = M.rest text o (behind t.body) s' ∧
+       ((M.view s').limit = true ∨ (M.view s').Stopped (run P o.schedule ⟨c, k, (M.view s).bal, (M.view s).trace⟩))) := by
+   have hs : step P o.schedule ⟨c, k, (M.view s).bal, (M.view s).trace⟩ =
+       pay o.schedule d.site d.quote c' k' (M.view s).bal (M.view s).trace := by simp [step, hp]
+   have any := pay_any o.schedule d.site d.quote (.ret d.value) c' [] k' (M.view s).bal (M.view s).trace
+   rw [A.c_orStop T]
+-  rcases A.r_step T i s d ready due empty with ⟨h, hl⟩ | h
++  rcases A.r_step T i s d ready due empty first with ⟨h, hl⟩ | h
+   · exact .inr ⟨(M.call text o (.step i) s).1, by simp [h], .inl hl⟩
+   · split at h
+     · next x hx =>
+       rw [hx] at any
+-      exact .inl ⟨(M.call text o (.step i) s).1, x.bal, x.trace, by simp [h.1], h.2, run_go (hs.trans any)⟩
++      exact .inl ⟨(M.call text o (.step i) s).1, x.bal, x.trace, by simp [h.1], h.2, run_go (hs.trans any), pay_sent hx⟩
+     · next e he =>
+       rw [he] at any
+       refine .inr ⟨(M.call text o (.step i) s).1, by simp [h.1], .inr ?_⟩
+@@ -133,32 +141,32 @@ cell of the root, the other cells are as before; or both end; or a limit is met.
+ theorem code_beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : String) (x : Value) :
+     ∀ (e : Form) (n up pos : Nat) (l : List Stmt) (s : M.State) (k : List Frame), 1 ≤ n → e.Has o.pool →
+     At t.rows (e.rows d n up pos) n → Finds t e n → (M.view s).Ready → (M.view s).cells 0 = some x →
+-    (∀ j, n ≤ j → (M.view s).cells j = none) →
++    (∀ j, n ≤ j → (M.view s).cells j = none) → (M.view s).trace ≠ [] →
+     (∃ s' v b tr, M.rest text o (e.code n ++ l) s = M.rest text o l s' ∧
+       M.view s' = { M.view s with cells := put (M.view s).cells (n + e.under) (some v), bal := b, trace := tr } ∧
+-      run P o.schedule ⟨.eval [x] (e.expr d o.pool), k, (M.view s).bal, (M.view s).trace⟩ = run P o.schedule ⟨.ret v, k, b, tr⟩) ∨
++      run P o.schedule ⟨.eval [x] (e.expr d o.pool), k, (M.view s).bal, (M.view s).trace⟩ = run P o.schedule ⟨.ret v, k, b, tr⟩ ∧ tr ≠ []) ∨
+     (∃ s', M.rest text o (e.code n ++ l) s = M.rest text o (behind t.body) s' ∧ ((M.view s').limit = true ∨
+       (M.view s').Stopped (run P o.schedule ⟨.eval [x] (e.expr d o.pool), k, (M.view s).bal, (M.view s).trace⟩)))
+-  | .input c, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free => by
++  | .input c, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free, sent => by
+     have row := rows 0 _ rfl
+     have due : t.due o (M.view s).cells n = some ⟨⟨d, c⟩, localQuote, x, n⟩ := by
+       simp only [Nat.add_zero] at row
+       simp [CText.due, row, site_mk, inp]
+-    rcases step_beside A T (l := l) ready due (free n (Nat.le_refl n)) (P := P) (c := .eval [x] (Form.expr d o.pool (.input c))) (k := k)
++    rcases step_beside A T (l := l) ready due (free n (Nat.le_refl n)) (by simp [sent]; omega) (P := P) (c := .eval [x] (Form.expr d o.pool (.input c))) (k := k)
+       (c' := .ret x) (k' := k) rfl with ⟨s', b, tr, h1, h2, h3⟩ | h
+     · exact .inl ⟨s', x, b, tr, h1, h2, h3⟩
+     · exact .inr h
+-  | .lit c lab, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free => by
++  | .lit c lab, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free, sent => by
+     obtain ⟨v, hv⟩ := has
+     have row := rows 0 _ rfl
+     have due : t.due o (M.view s).cells n = some ⟨⟨d, c⟩, literalQuote, v, n⟩ := by
+       simp only [Nat.add_zero] at row
+       simp [CText.due, row, site_mk, hv]
+-    rcases step_beside A T (l := l) ready due (free n (Nat.le_refl n)) (P := P) (c := .eval [x] (Form.expr d o.pool (.lit c lab))) (k := k)
++    rcases step_beside A T (l := l) ready due (free n (Nat.le_refl n)) (by simp [sent]; omega) (P := P) (c := .eval [x] (Form.expr d o.pool (.lit c lab))) (k := k)
+       (c' := .ret v) (k' := k) (by simp [Form.expr, plan, hv]) with ⟨s', b, tr, h1, h2, h3⟩ | h
+     · exact .inl ⟨s', v, b, tr, h1, h2, h3⟩
+     · exact .inr h
+-  | .prim c op a b, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free => by
++  | .prim c op a b, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free, sent => by
+     -- the numbers: ra, rb the roots of the operands, i this row
+     have la := rows_length d a n (n + (a.under + 1) + (b.under + 1)) 1
+     have lb := rows_length d b (n + (a.under + 1)) (n + (a.under + 1) + (b.under + 1)) 2
+@@ -175,8 +183,8 @@ theorem code_beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : St
+         run P o.schedule ⟨.eval [x] (a.expr d o.pool), ks [] [b.expr d o.pool], (M.view s).bal, (M.view s).trace⟩ :=
+       (run_go rfl).trans (run_go rfl)
+     simp only [Form.code, List.append_assoc]
+-    rcases code_beside A T P d x a n _ 1 _ s (ks [] [b.expr d o.pool]) hn has.1 rowsA tabA ready inp free with
+-      ⟨s1, va, b1, tr1, e1, v1, r1⟩ | ⟨s1, e1, h1⟩
++    rcases code_beside A T P d x a n _ 1 _ s (ks [] [b.expr d o.pool]) hn has.1 rowsA tabA ready inp free sent with
++      ⟨s1, va, b1, tr1, e1, v1, r1, sent1⟩ | ⟨s1, e1, h1⟩
+     case inr => exact .inr ⟨s1, e1, by rwa [go1]⟩
+     rw [e1]
+     -- into the right operand
+@@ -190,7 +198,7 @@ theorem code_beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : St
+     have bt1 : (M.view s1).bal = b1 ∧ (M.view s1).trace = tr1 := by rw [v1]; exact ⟨rfl, rfl⟩
+     rcases code_beside A T P d x b (n + (a.under + 1)) _ 2 ([.orStop (.step (n + (a.under + 1) + (b.under + 1))),
+         .orInvalid (.release (n + (a.under + 1) + b.under)), .orInvalid (.release (n + a.under))] ++ l) s1 (ks [va] []) (by omega) has.2
+-        rowsB tabB ready1 inp1 free1 with ⟨s2, vb, b2, tr2, e2, v2, r2⟩ | ⟨s2, e2, h2⟩
++        rowsB tabB ready1 inp1 free1 (by rwa [bt1.2]) with ⟨s2, vb, b2, tr2, e2, v2, r2, sent2⟩ | ⟨s2, e2, h2⟩
+     case inr =>
+       refine .inr ⟨s2, e2, ?_⟩
+       rw [go1, r1, go2]; rw [bt1.1, bt1.2] at h2; exact h2
+@@ -217,8 +225,8 @@ theorem code_beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : St
+     have go3 : run P o.schedule ⟨.ret vb, ks [va] [], b2, tr2⟩ =
+         run P o.schedule ⟨.obtain [x] ⟨d, c⟩ (.prim op) [va, vb] [], k, b2, tr2⟩ := run_go rfl
+     rcases step_beside A T (l := [.orInvalid (.release (n + (a.under + 1) + b.under)), .orInvalid (.release (n + a.under))] ++ l)
+-        ready2 due (free2 _ (Nat.le_refl _)) (P := P) (c := .obtain [x] ⟨d, c⟩ (.prim op) [va, vb] []) (k := k)
+-        (c' := .ret (primEvent op va vb).2) (k' := k) rfl with ⟨s3, b3, tr3, e3, v3, r3⟩ | ⟨s3, e3, h3⟩
++        ready2 due (free2 _ (Nat.le_refl _)) (by simp [bt2.2, sent2]) (P := P) (c := .obtain [x] ⟨d, c⟩ (.prim op) [va, vb] []) (k := k)
++        (c' := .ret (primEvent op va vb).2) (k' := k) rfl with ⟨s3, b3, tr3, e3, v3, r3, sent3⟩ | ⟨s3, e3, h3⟩
+     case inr =>
+       refine .inr ⟨s3, e3, ?_⟩
+       rw [bt2.1, bt2.2] at h3
+@@ -236,7 +244,7 @@ theorem code_beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : St
+       rw [rel1.2, v3]; simp only [put]; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; exact cellA
+     have rel2 := A.r_release T _ s4 va (by rw [rel1.2, v3]; exact ready2.2.2.1) cellA4
+     rw [A.c_orInvalid T, ite_eq_left rel2.1]
+-    refine .inl ⟨_, (primEvent op va vb).2, b3, tr3, rfl, ?_, by rw [go1, r1, go2, r2, go3]; exact r3⟩
++    refine .inl ⟨_, (primEvent op va vb).2, b3, tr3, rfl, ?_, by rw [go1, r1, go2, r2, go3]; exact r3, sent3⟩
+     rw [rel2.2, rel1.2, v3, v2, v1]
+     simp only [Form.under, Memory.mk.injEq, and_true]
+     funext j
+@@ -279,7 +287,8 @@ theorem ending_limit (A : Assumed M) (T : M.Taken text o t) : ∀ (n : Nat) (s :
+   · exact sweep n s h
+ 
+ /-- After a refused event the record is closed with this end, and the status is M1_DONE. -/
+-theorem ending_stopped (A : Assumed M) (T : M.Taken text o t) (n : Nat) (s : M.State) (e : Outcome) (h : (M.view s).Stopped e) :
++theorem ending_stopped (A : Assumed M) (T : M.Taken text o t) (n : Nat) (s : M.State) (e : Outcome) (hn : n ≤ t.frame)
++    (h : (M.view s).Stopped e) :
+     (M.view (M.rest text o (ending n) s).1).limit = true ∨
+     ((M.rest text o (ending n) s).2 = .done ∧ (M.view (M.rest text o (ending n) s).1).record = some e ∧
+       (M.view (M.rest text o (ending n) s).1).limit = false) := by
+@@ -289,22 +298,22 @@ theorem ending_stopped (A : Assumed M) (T : M.Taken text o t) (n : Nat) (s : M.S
+     obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+     simp only [Memory.Stopped] at hs ⊢
+     rw [h1, h2, h3, h4, h5, h6, h7]; exact hs
+-  have sweep : ∀ (n : Nat) (s : M.State), (M.view s).Stopped e →
++  have sweep : ∀ (n : Nat) (s : M.State), n ≤ t.frame → (M.view s).Stopped e →
+       ∃ s', M.rest text o (.sweep n :: [.abandon, .ifShort, .returnProject]) s = M.rest text o [.returnProject] s' ∧ (M.view s').Stopped e := by
+     intro n
+     induction n with
+     | zero =>
+-      intro s h
++      intro s _ h
+       have ha := keep _ _ (A.r_abandon T s) h
+       exact ⟨_, by rw [A.c_sweep_end T, A.c_abandon T, A.c_ifShort T, ha.2.2.2.2.2.1]; rfl, ha⟩
+     | succ n ih =>
+-      intro s h
+-      have hc := A.r_clean T n s h.2.2.2.2.1
++      intro s hn h
++      have hc := A.r_clean T n s hn h.2.2.2.2.1
+       rw [A.c_sweep T, ite_eq_left hc.1]
+-      exact ih _ (keep _ _ hc.2 h)
++      exact ih _ (Nat.le_of_succ_le hn) (keep _ _ hc.2 h)
+   simp only [ending]
+   rw [A.c_ifFault T, h.2.2.2.2.1]
+-  obtain ⟨s', hs, h'⟩ := sweep n s h
++  obtain ⟨s', hs, h'⟩ := sweep n s hn h
+   simp only [Bool.false_eq_true, ite_false]
+   rw [hs, A.c_returnProject T]
+   rcases A.r_projectStop T s' e h' with hl | ⟨h1, h2, h3⟩
+@@ -329,14 +338,26 @@ theorem code_no_label : ∀ (e : Form) (n : Nat), ∀ x ∈ e.code n, x ≠ .lab
+     · exact code_no_label b _ x h
+     all_goals simp [h]
+ 
++/-- Behind the label of a program's tree stands the ending for its whole frame. -/
++theorem tree_ends (p : Source) (c : Chars) (w : List Nat) : behind (p.tree c w).body = ending (p.tree c w).frame := by
++  have := behind_tree (.orStop (.step 0) :: (p.body.code 1 ++
++    [.orStop (.move (1 + p.body.under)), .orInvalid (.release 0), .projectOrStop, .orInvalid .releaseResult, .returnDone]))
++    (ending (1 + p.body.under + 1)) (by
++      intro x hx
++      simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hx
++      rcases hx with h | h | h | h | h | h | h
++      case inr.inl => exact code_no_label _ _ x h
++      all_goals simp [h])
++  simpa [Source.tree] using this
++
+ /-- **A text that is accepted for a program writes the record of the program's run.** For every input, allowance and schedule:
+ if the image ends with exit 0, the record is that of the run, in full; and unless a limit of the computer is met, it does end so. -/
+ theorem text_right (M : Machine) (A : Assumed M) (text : String) (p : Source) (ok : accepts text p = true) (o : Offer)
+     (has : p.body.Has o.pool) (taken : M.taken text o) :
+     (M.exit text o = 0 → M.record text o = some (outcome (p.program o.pool) o.schedule o.input o.allowance)) ∧
+     ((M.view (M.run text o).1).limit = false → M.exit text o = 0) := by
+-  obtain ⟨t, ht, tree, sound⟩ := accepts_iff ok
+-  have T : M.Taken text o t := ⟨ht, sound, taken⟩
++  obtain ⟨t, ht, tree, sound, written⟩ := accepts_iff ok
++  have T : M.Taken text o t := ⟨ht, sound, written, by rw [tree]; exact tree_ends .., taken⟩
+   suffices key : (M.view (M.run text o).1).limit = true ∨ ((M.run text o).2 = .done ∧
+       (M.view (M.run text o).1).record = some (outcome (p.program o.pool) o.schedule o.input o.allowance)) by
+     rw [A.r_exit T]
+@@ -349,15 +370,8 @@ theorem text_right (M : Machine) (A : Assumed M) (text : String) (p : Source) (o
+   let last : List Stmt := [.orStop (.move root), .orInvalid (.release 0), .projectOrStop, .orInvalid .releaseResult, .returnDone, .label] ++
+     ending (root + 1)
+   have hbody : t.body = .orStop (.step 0) :: (p.body.code 1 ++ last) := by rw [tree]; rfl
+-  have hbehind : behind t.body = ending (root + 1) := by
+-    have := behind_tree (.orStop (.step 0) :: (p.body.code 1 ++
+-      [.orStop (.move root), .orInvalid (.release 0), .projectOrStop, .orInvalid .releaseResult, .returnDone])) (ending (root + 1)) (by
+-        intro x hx
+-        simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hx
+-        rcases hx with h | h | h | h | h | h | h
+-        case inr.inl => exact code_no_label _ _ x h
+-        all_goals simp [h])
+-    rw [hbody]; simpa [last] using this
++  have frame : t.frame = root + 1 := by rw [tree]; rfl
++  have hbehind : behind t.body = ending (root + 1) := by rw [T.ends, frame]
+   have row0 : t.rows[0]? = some ⟨c!"entry", p.name.toList ++ '.' :: c!"entry", none, .entry, 0, 0, p.name.toList, 0, 0, 0, none⟩ := by
+     rw [tree]; rfl
+   have rows : At t.rows (p.body.rows p.name 1 0 0) 1 := by
+@@ -373,7 +387,7 @@ theorem text_right (M : Machine) (A : Assumed M) (text : String) (p : Source) (o
+     rw [e, hbehind]
+     rcases h with h | h
+     · exact .inl (ending_limit A T _ _ h)
+-    · rcases ending_stopped A T (root + 1) s' _ h with h | h
++    · rcases ending_stopped A T (root + 1) s' _ (Nat.le_of_eq frame.symm) h with h | h
+       · exact .inl h
+       · exact .inr ⟨h.1, h.2.1⟩
+   -- the entry
+@@ -386,8 +400,8 @@ theorem text_right (M : Machine) (A : Assumed M) (text : String) (p : Source) (o
+     simp [CText.due, row0, this]
+   have start_eq : outcome (p.program o.pool) o.schedule o.input o.allowance =
+       run (p.program o.pool) o.schedule ⟨.enter o.input, [], (M.view (M.atRoot text o)).bal, (M.view (M.atRoot text o)).trace⟩ := by rw [hb]; rfl
+-  rcases step_beside A T (l := p.body.code 1 ++ last) ready due (by rw [hb]) (P := p.program o.pool) (c := .enter o.input) (k := [])
+-      (c' := .transfer 0 [o.input]) (k' := []) rfl with ⟨s1, b1, tr1, e1, v1, r1⟩ | ⟨s1, e1, h1⟩
++  rcases step_beside A T (l := p.body.code 1 ++ last) ready due (by rw [hb]) (by simp [hb]) (P := p.program o.pool) (c := .enter o.input) (k := [])
++      (c' := .transfer 0 [o.input]) (k' := []) rfl with ⟨s1, b1, tr1, e1, v1, r1, sent1⟩ | ⟨s1, e1, h1⟩
+   case inr => exact stopped s1 (by rw [start_eq]; exact h1) (run0.trans e1)
+   -- the body
+   have go : run (p.program o.pool) o.schedule ⟨.transfer 0 [o.input], [], b1, tr1⟩ =
+@@ -396,7 +410,7 @@ theorem text_right (M : Machine) (A : Assumed M) (text : String) (p : Source) (o
+   have bt1 : (M.view s1).bal = b1 ∧ (M.view s1).trace = tr1 := by rw [v1]; exact ⟨rfl, rfl⟩
+   have cells1 : ∀ j, (M.view s1).cells j = if j = 0 then some o.input else none := by intro j; rw [v1, hb]; rfl
+   rcases code_beside A T (p.program o.pool) p.name o.input p.body 1 0 0 last s1 [] (Nat.le_refl 1) has rows tabs ready1
+-      (by rw [cells1]; rfl) (by intro j hj; rw [cells1, ite_eq_right (by omega)]) with ⟨s2, v, b2, tr2, e2, v2, r2⟩ | ⟨s2, e2, h2⟩
++      (by rw [cells1]; rfl) (by intro j hj; rw [cells1, ite_eq_right (by omega)]) (by rwa [bt1.2]) with ⟨s2, v, b2, tr2, e2, v2, r2, -⟩ | ⟨s2, e2, h2⟩
+   case inr => exact stopped s2 (by rw [start_eq, r1, go, ← bt1.1, ← bt1.2]; exact h2) (run0.trans (e1.trans e2))
+   rw [bt1.1, bt1.2] at r2
+   have final : outcome (p.program o.pool) o.schedule o.input o.allowance = ⟨.returned v, b2, tr2⟩ := by
+diff --git a/reference/lean/E3-text/Text/Source.lean b/reference/lean/E3-text/Text/Source.lean
+index 73d694e..58f502b 100644
+--- a/reference/lean/E3-text/Text/Source.lean
++++ b/reference/lean/E3-text/Text/Source.lean
+@@ -72,9 +72,6 @@ def Form.code : Form → Nat → List Stmt
+       [.orStop (.step (n + (a.under + 1) + (b.under + 1))), .orInvalid (.release (n + (a.under + 1) + b.under)),
+        .orInvalid (.release (n + a.under))])
+ 
+-/-- What stands behind the label. -/
+-def ending (n : Nat) : List Stmt := [.ifFault, .sweep n, .abandon, .ifShort, .returnProject]
+-
+ /-- The tree, for the digest and the list of literals that the text has. -/
+ def Source.tree (p : Source) (subject : Chars) (written : List Nat) : CText :=
+   let root := 1 + p.body.under
+@@ -84,11 +81,6 @@ def Source.tree (p : Source) (subject : Chars) (written : List Nat) : CText :=
+     body := .orStop (.step 0) :: (p.body.code 1 ++
+       ([.orStop (.move root), .orInvalid (.release 0), .projectOrStop, .orInvalid .releaseResult, .returnDone, .label] ++ ending (root + 1))) }
+ 
+-/-- The list `written` has each literal's row once. -/
+-def CText.writtenRight (t : CText) : Bool :=
+-  let literals := (List.range t.rows.length).filter fun i => (t.rows[i]?.map Row.op) = some .lit
+-  t.written.length = literals.length && literals.all (t.written.contains ·)
+-
+ /-- Is this the text of this program? A computation on the characters. -/
+ def accepts (text : String) (p : Source) : Bool :=
+   match read text with
+@@ -96,12 +88,12 @@ def accepts (text : String) (p : Source) : Bool :=
+   | none => false
+ 
+ theorem accepts_iff {text : String} {p : Source} (h : accepts text p = true) :
+-    ∃ t, read text = some t ∧ t = p.tree t.subject t.written ∧ t.sound = true := by
++    ∃ t, read text = some t ∧ t = p.tree t.subject t.written ∧ t.sound = true ∧ t.writtenRight = true := by
+   unfold accepts at h
+   split at h
+   · next t ht =>
+     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+-    exact ⟨t, ht, h.1.1, h.1.2⟩
++    exact ⟨t, ht, h.1.1, h.1.2, h.2⟩
+   · contradiction
+ 
+ end LoomText

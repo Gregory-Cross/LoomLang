@@ -1,0 +1,28 @@
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -289,6 +289,25 @@
+ } event;
+ const image *a1_image(void);
+ m1_status a1_root(run *);
++/* What a proof about emitted texts supposes of these functions, one call each: the sentences r_* of Text/Assumed.lean, as they were tried by
++   development/a1_single.py. Whoever changes a function sees here what must stay true, or tells the proof.
++   For all: only the cells of this frame are named, the entry's event is the first and comes once, and `written` has each literal's row once.
++   After an entry every older cell is nobody's. A LIMIT is storage that is refused, a line that is too long or isn't taken, or a number past the
++   build's; the answer is then false, and the exit isn't 0 if no further event is paid. The runtime keeps no other mark of a memory guard.
++   r_begin          when a1_root is called, the frame and the result are empty, nothing is spent and no line is sent.
++   r_step           a1_step, if nothing was refused, the operands are there and the cell of the row is empty. ONE event, tested in this order: a stop
++                    before the quote, work, construction, a stop under the hold, a stop after the commit. Paid: the value is in the cell, the price is
++                    taken off, one line, true. Refused: nothing is taken off, one line, false; after a stop after the commit the price is taken off.
++                    Or a LIMIT.
++   r_release        a1_release of a full cell, also after a refusal or a limit: the cell is empty, nothing else changes, no line, true.
++   r_releaseResult  the same with SIZE_MAX and the result.
++   r_clean          the same with `cleanup`, and an empty cell gives true too.
++   r_move           a1_move of a full cell into the empty result: the cell is empty, no line, true. Production doesn't test that the result is empty.
++   r_project        a1_project after paid events only: one line that says the result, true. The result stays. Or a LIMIT.
++   r_projectStop    a1_project after a refused event: one line that says that stop, whatever the result holds, true. Or a LIMIT.
++   r_abandon        a1_abandon changes no cell, no balance and no line.
++   r_exit           if a1_root gives M1_DONE without a fault and without a LIMIT, the exit is 0; else it isn't. A stop at the depth of calls is
++                    no LIMIT here: its exit is 0. */
+ bool a1_bind(run *,activation *,size_t);
+ bool a1_open(run *,activation *,size_t);
+ bool a1_receive(run *,activation *,size_t,const cell *);
