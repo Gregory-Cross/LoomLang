@@ -1,0 +1,16 @@
+# 0661 proposed successful-read certificate statements
+The total E4 reader from 0652 is unchanged. 0656 established parser all-result bound invariance, positive recovery, pattern stability and soundness/padding for ordinary source expressions. New target is the reverse direction for source expression trees: if the actual exprFuel at any finite allowance successfully reads a child, its source-derived constructor witness (correct lookup, fresh site, ordered children with their actual input/output state and lexical scopes) exists. Ordinary Tree652 lacks the case_of constructor; either restrict to a definition with none of that exact source form, or extend the relation explicitly. The primTwice constructor uses one child traversal if the two source arguments compare equal; do not duplicate it.
+
+Call dependencies (leaves first):
+- readString/skip → readValueFuel ↔ readItemsFuel/readMembersFuel → read → document: parser result/bound theorem already checked; an explicit syntax certificate per successful parse is separate.
+- buildFuel → build → pool values in document: successful build has finite label-path/memo witness; prescribed budget invariant over actual state still required.
+- tag/ground/lookup and rootGroundsFuel → rootGrounds → literal child: actual result equations and state thread, not a full subcertificate yet.
+- reservedGroundsFuel → reservedGrounds → document prelude: finite memo witness and cap; not proved.
+- patternStep/patternFuel → pattern → list of patterns: each actual successful pattern has prior PatternTree certificate; ordered list converse needed.
+- exprStep/exprFuel → expr: Tree/Forest forward proof 0652; reverse at every actual successful ordinary expression targeted here. Case_of additionally requires numbers, ordered branches, else and ground-state prefix with exact lexical branch scopes.
+- rule → ruled definition: patterns, head arity and dedup ground-state prefix, body with actual scope and constructor certificate, indexed ordered clauses.
+- definition (plain or ruled) → definitions list: reset seen, exact coverage of sites, actual order/result/state witnessed; reverse for plain ordinary definitions and their list target.
+- closureFuel → closure/catalogue: finite distinct-label walk, separate proof.
+- document → documentOfBytes: actual document prelude, fields, admitted Start or ground/error, all definitions assembled in original order, catalogue, entry and offer/admission. Universal full reader certificate production remains distinct from proving the expression converse. A byte-level run theorem additionally needs actual byte-to-graph equality and the logical Runs hypotheses.
+Two options: invert actual equations into independent proof constructors (no new execution code, more proof work), or have a proof-producing reader return a certificate and erase it (easy existence for the new reader only, still need exact erasure correspondence to actual existing reader, larger implementation and review surface). Choose inversion first; a proof-producing design is a future mathematical specification, not adopted.
+No native/wire/digest theorem. Three ordinary shelf starts may test actual reader only; graph proof or byte identity alone never licenses universal source correspondence. Any missing phase reported OPEN.
