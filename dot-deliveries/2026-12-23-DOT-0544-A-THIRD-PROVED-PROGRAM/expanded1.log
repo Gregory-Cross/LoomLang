@@ -1,0 +1,81 @@
+Shelf/DoubleExpanded.lean:48:25: error: unsolved goals
+case pos
+tail : List Value
+n q : Nat
+h : q + q = n
+⊢ ∃ n_1 q_1, (n = n_1 ∧ q = q_1) ∧ n_1 = q_1 + q_1
+
+case neg
+tail : List Value
+n q : Nat
+h : ¬q + q = n
+⊢ ¬n = q + q
+Shelf/DoubleExpanded.lean:49:41: warning: This simp argument is unused:
+  Eq.comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Shelf/DoubleExpanded.lean:73:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  4*c + 4*d - e - f - g ≥ -5
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(bits q)
+ b := ↑(pw (bits q) (bits q))
+ c := ↑(pw (bits (q + q)) (bits n))
+ d := if ↑(bits (q + q)) ≤ ↑(bits n) then ↑(bits n) else ↑(bits (q + q))
+ e := ↑(bits 0)
+ f := ↑(bits 1)
+ g := ↑{ row := Row.compareSameWidth,
+      work := bits (q + q) + bits n + 3 + 4 * pw (bits (q + q)) (bits n) + 1 + 2 * max (bits (q + q)) (bits n),
+      cons := 2, lo := 2, hi := 2 }.work
+Shelf/DoubleExpanded.lean:73:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  c - d ≤ -1
+  c + d + 4*e - f - g - h ≥ -5
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(bits q)
+ b := ↑(pw (bits q) (bits q))
+ c := ↑(bits (q + q))
+ d := ↑(bits n)
+ e := ↑(pw (bits (q + q)) (bits n))
+ f := ↑(bits 0)
+ g := ↑(bits 1)
+ h := ↑{ row := Row.compareDifferentWidth, work := bits (q + q) + bits n + 3 + 4 * pw (bits (q + q)) (bits n) + 1,
+      cons := 2, lo := 2, hi := 2 }.work
+Shelf/DoubleExpanded.lean:76:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  0 ≤ b ≤ 1
+  a ≥ 0
+where
+ a := ↑(bits n)
+ b := ↑{ row := Row.compareSameWidth,
+      work := bits (q + q) + bits n + 3 + 4 * pw (bits (q + q)) (bits n) + 1 + 2 * max (bits (q + q)) (bits n),
+      cons := 2, lo := 2, hi := 2 }.cons
+Shelf/DoubleExpanded.lean:76:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  0 ≤ a ≤ 1
+where
+ a := ↑{ row := Row.compareDifferentWidth, work := bits (q + q) + bits n + 3 + 4 * pw (bits (q + q)) (bits n) + 1,
+      cons := 2, lo := 2, hi := 2 }.cons
+ b := ↑(bits n)
+ c := ↑(bits (q + q))

@@ -1,0 +1,64 @@
+Shelf/DoubleScope.lean:9:10: error: unsolved goals
+case nat
+n : Nat
+⊢ (match Value.none, Value.none with
+    | Value.nat n, Value.nat q => if q + q = n then yes else no
+    | x, x_1 => Value.none) =
+    Value.none
+Shelf/DoubleScope.lean:10:15: error: unsolved goals
+case case
+c : Choice
+j : Nat
+v : Value
+⊢ (match Value.none, Value.none with
+    | Value.nat n, Value.nat q => if q + q = n then yes else no
+    | x, x_1 => Value.none) =
+    Value.none
+Shelf/DoubleScope.lean:13:10: error: unsolved goals
+case tuple.nil
+⊢ (match Value.none, Value.none with
+    | Value.nat n, Value.nat q => if q + q = n then yes else no
+    | x, x_1 => Value.none) =
+    Value.none
+Shelf/DoubleScope.lean:16:12: error: unsolved goals
+case tuple.cons.nil.nat
+n✝ : Nat
+⊢ (match Value.nat n✝, Value.none with
+    | Value.nat n, Value.nat q => if q + q = n then yes else no
+    | x, x_1 => Value.none) =
+    Value.none
+Shelf/DoubleScope.lean:20:26: warning: This simp argument is unused:
+  yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [no, Value.none, truth, option]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Shelf/DoubleScope.lean:20:30: warning: This simp argument is unused:
+  no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [yes, Value.none, truth, option]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Shelf/DoubleScope.lean:20:33: warning: This simp argument is unused:
+  Value.none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [yes, no, truth, option]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Shelf/DoubleScope.lean:20:44: warning: This simp argument is unused:
+  truth
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [yes, no, Value.none, option]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Shelf/DoubleScope.lean:20:50: warning: This simp argument is unused:
+  option
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [yes, no, Value.none, truth]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

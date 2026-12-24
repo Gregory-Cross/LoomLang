@@ -1,0 +1,32 @@
+Shelf/DoubleCompact.lean:48:33: error: Type mismatch
+  Eq.symm h
+has type
+  n = q + q
+but is expected to have type
+  True
+Shelf/DoubleCompact.lean:48:20: error: Type mismatch
+  rfl
+has type
+  ?m.42 = ?m.42
+but is expected to have type
+  yes =
+    match
+      (match [Value.nat n, Value.nat q][0]? with
+        | some v => (Quote.known Row.getInside (2 + bits 0) 0, v)
+        | none =>
+          (Quote.known Row.getOutside ((Value.tuple [Value.nat n, Value.nat q]).h + (Value.nat 0).h + 1) 0,
+            Value.none)).snd,
+      (match [Value.nat n, Value.nat q][1]? with
+        | some v => (Quote.known Row.getInside (2 + bits 1) 0, v)
+        | none =>
+          (Quote.known Row.getOutside ((Value.tuple [Value.nat n, Value.nat q]).h + (Value.nat 1).h + 1) 0,
+            Value.none)).snd with
+    | Value.nat n, Value.nat q => if q + q = n then yes else no
+    | x, x_1 => Value.none
+Shelf/DoubleCompact.lean:47:17: warning: This simp argument is unused:
+  ite_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

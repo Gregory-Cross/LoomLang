@@ -1,0 +1,21 @@
+Mutant-subtract-instead-of-add.lean:66:0: error: Not a definitional equality: the left-hand side
+  program
+is not definitionally equal to the right-hand side
+  resolvedJSON
+Mutant-subtract-instead-of-add.lean:66:46: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  program = resolvedJSON
+Mutant-subtract-instead-of-add.lean:77:18: error: Application type mismatch: The argument
+  computes_prim (computes_loc ?m.41) (computes_loc ?m.49)
+has type
+  Computes ?m.42 ?m.43 (Expr.prim ?m.26 ?m.27 (Expr.loc ?m.36 ?m.37) (Expr.loc ?m.44 ?m.45))
+    (primEvent ?m.27 ?m.38 ?m.46).snd (localQuote.price + localQuote.price + (primEvent ?m.27 ?m.38 ?m.46).fst.price)
+but is expected to have type
+  Computes program [q, n, x] calcDouble (primEvent PrimOp.add q q).snd (sumPrice q)
+in the application
+  computes_prim (computes_prim (computes_loc ?m.41) (computes_loc ?m.49))
+LoomE3.End.returned (LoomE3.Value.case { name := "truth", count := 2 } 1 (LoomE3.Value.tuple []))
+{ W := 62, C := 3 }
