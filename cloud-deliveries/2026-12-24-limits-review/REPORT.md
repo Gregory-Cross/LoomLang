@@ -89,7 +89,7 @@ The author's form begins with `import resource`, which Windows doesn't have. [WI
 
 ## 7. Shorter
 
-The author's two patches are one text, twice. Half of its cases concern the width, which `a4_limit.py` tests already. Three of its files are first tries, whose wrong cases the runner filters out again. So `limits.py` leaves the width where it is and works the same way as `a4_limit.py`: it takes a finished BUILD, changes seven numbers in a copy and links that again. One file serves both editions, since nothing in it depends on the edition.
+The author's two patches are one text, twice. On edition 4, 54 of its 81 cases concern the width, which `a4_limit.py` tests already. Three of its files are first tries, whose wrong cases the runner filters out again. So `limits.py` leaves the width where it is and works the same way as `a4_limit.py`: it takes a finished BUILD, changes seven numbers in a copy and links that again. One file serves both editions, since nothing in it depends on the edition.
 
 I asked whether the copy is needed at all, since 11 limits can be met at their real numbers. That takes 35 s, and some runs write 440 MB, so the copy stays.
 
