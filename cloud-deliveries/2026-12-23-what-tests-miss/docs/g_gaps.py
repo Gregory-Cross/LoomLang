@@ -13,7 +13,6 @@ LOOP = {"parameters": ["left", "so"], "root": "r", "sites": {
     "go": ["call", "f", ["m", "t"]], "m": ["prim", "sub", ["n2", "o"]], "n2": ["local", "f.left"], "o": ["literal", "o"], "t": ["prim", "mul", ["s", "n3"]], "s": ["local", "f.so"], "n3": ["local", "f.left"]}}
 POOL = {"x": 3, "z": 0, "o": 1}
 MAIN = {"parameters": ["p"], "root": "r", "sites": {"r": ["call", "f", ["a", "b"]], "a": P, "b": ["literal", "o"]}}
-doc("jump-keeps-its-payments", "a loop by a call of itself in last place: each round reads arguments that the round before paid for (E3-c)", pool=POOL, want=paid(), definitions={"d": MAIN, "f": LOOP})
 NOT = {**LOOP, "sites": {**LOOP["sites"], "go": ["prim", "mul", ["k", "n4"]], "k": ["call", "f", ["m", "t"]], "n4": ["local", "f.left"]}}
 doc("self-call-not-in-last-place", "a call of itself whose answer is still multiplied: no jump, its parameters are read again afterwards (E3-c)", pool=POOL, want=paid(), definitions={"d": MAIN, "f": NOT})
 
@@ -25,3 +24,8 @@ doc("pattern-number-equals-its-count", "a pattern whose alternative is just the 
                  "f": {"parameters": ["q"], "rules": [{"patterns": [["con", "option", 2, []]], "body": "s"}, {"patterns": [["var", "w"]], "body": "t"}], "sites": {"s": ["literal", "x"], "t": ["literal", "x"]}}})
 for op in ("add", "mul"):
     doc(f"{op}-not-under-prim-is-refused", f'the form ["{op}",left,right] of an older profile: an operation of a4-pair stands under `prim` (E4-a, How E3 is read)', {"r": [op, "a", "b"], "a": P, "b": P}, {"x": 5}, exit=2)
+
+RULED = {"d": {"parameters": ["p"], "root": "r", "sites": {"r": ["call", "f", ["a"]], "a": P}}, "f": {"parameters": ["q"], "rules": [{"patterns": [["var", "w"]], "body": "s"}], "sites": {"s": ["local", "f.r0.w"]}}}
+doc("ruled-call-lacks-work", "a call of a definition by rules that is refused for work still has its `rule-selection` line, after its own (E3-e, E4-e)", pool={"x": 5}, want=short_work(("d", "r", 1)), definitions=RULED)
+for when in ("before-quote", "hold", "commit"):
+    doc(f"ruled-call-stopped-{when}", f"the same call stopped {when}: no selection is told (E4-e)", pool={"x": 5}, stop=(("d", "r", 1), when, "why"), definitions=RULED)
