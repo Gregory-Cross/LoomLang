@@ -1,8 +1,8 @@
 //! The run that a record tells: in which order the sites are evaluated, and what each event has
 //! in its line (EDITION.md E3-b and E3-h).
 //!
-//! The run keeps its own lists of the open frames and calls, so neither the depth of the program nor
-//! the depth of its calls uses the process stack.
+//! The run keeps its own list of what waits for a value, so neither the depth of the program nor the
+//! depth of its calls uses the process stack.
 
 mod primitives;
 
@@ -24,10 +24,10 @@ pub struct Run<'a, 't> {
     activation: Activation,
     /// How many activations there have been.
     activations: u64,
+    /// What the values still to come are for, the innermost last.
+    waiting: Vec<Waiting>,
     /// The sites that wait for an operand, the innermost last.
     frames: Vec<Frame>,
-    /// The calls that wait for the value of their body, the innermost last.
-    calls: Vec<Call>,
 }
 
 /// One invocation of a definition.
@@ -35,16 +35,39 @@ struct Activation {
     number: u64,
     /// The Commit that made it and bound its parameters.
     bound_by_commit: u64,
-    parameters: Vec<usize>,
+    /// What the binders in scope hold, by their slots.
+    slots: Vec<Binding>,
 }
 
-/// A call whose body runs.
-struct Call {
-    caller: Activation,
-    /// The event of the call, which pays for its value.
-    paid: Paid,
-    /// How many frames were open before its body. They are the only ones when the body has a value.
-    frames: usize,
+impl Activation {
+    /// Fills a slot. Those before it are full, and those after it are out of scope.
+    fn bind(&mut self, slot: usize, binding: Binding) {
+        self.slots.truncate(slot);
+        self.slots.push(binding);
+    }
+}
+
+struct Binding {
+    value: usize,
+    by: Binder,
+}
+
+/// What has bound a value.
+enum Binder {
+    /// The Commit that made the activation.
+    Parameter,
+    /// This let, after so many Commits.
+    Let { site: usize, prefix: u64, initializer: Supplied },
+}
+
+/// What a value is waited for.
+enum Waiting {
+    /// It is the next operand of the innermost open frame.
+    Operand,
+    /// This let binds it.
+    Initializer { site: usize },
+    /// It is the value of a call. The event of the call pays for it, and its caller goes on.
+    Return { caller: Activation, paid: Paid },
 }
 
 /// A site with the operands that it has so far. While it waits for more of them, it is an open
@@ -56,6 +79,7 @@ struct Frame {
 }
 
 /// A value and the event that has paid for it.
+#[derive(Clone, Copy)]
 struct Supplied {
     value: usize,
     paid: Paid,
@@ -98,7 +122,7 @@ impl<'a, 't> Run<'a, 't> {
         values: Values<'a, 't>,
         ledger: Ledger<'a, 't>,
     ) -> Self {
-        let activation = Activation { number: 0, bound_by_commit: 0, parameters: Vec::new() };
+        let activation = Activation { number: 0, bound_by_commit: 0, slots: vec![] };
         Run {
             start,
             choices,
@@ -106,8 +130,8 @@ impl<'a, 't> Run<'a, 't> {
             ledger,
             activation,
             activations: 0,
+            waiting: vec![],
             frames: vec![],
-            calls: vec![],
         }
     }
 
@@ -134,54 +158,94 @@ impl<'a, 't> Run<'a, 't> {
     fn evaluate(&mut self, root: usize) -> Result<usize, Halt<'t>> {
         let mut next = Next::Site(root);
         loop {
-            let frame = match next {
-                Next::Site(site) => {
-                    Frame { site, activation: self.activation.number, completed: Vec::new() }
-                }
-                Next::Value(supplied) => {
-                    let open = self.frames.len();
-                    if let Some(call) = self.calls.pop_if(|call| call.frames == open) {
-                        self.activation = call.caller;
-                        next = Next::Value(Supplied { paid: call.paid, ..supplied });
-                        continue;
+            next = match next {
+                Next::Site(site) => self.reach(site)?,
+                Next::Value(supplied) => match self.waiting.pop() {
+                    None => return Ok(supplied.value),
+                    Some(Waiting::Operand) => {
+                        let mut frame = self.frames.pop().expect("an open frame waits for it");
+                        frame.completed.push(supplied);
+                        self.go_on(frame)?
                     }
-                    let Some(mut frame) = self.frames.pop() else { return Ok(supplied.value) };
-                    frame.completed.push(supplied);
-                    frame
-                }
-            };
-            next = match self.children(frame.site).get(frame.completed.len()) {
-                Some(child) => {
-                    self.frames.push(frame);
-                    Next::Site(*child)
-                }
-                None => self.perform(frame)?,
+                    Some(Waiting::Initializer { site }) => self.extend(site, supplied)?,
+                    Some(Waiting::Return { caller, paid }) => {
+                        self.activation = caller;
+                        Next::Value(Supplied { paid, ..supplied })
+                    }
+                },
             };
         }
     }
 
-    /// The sites that a site waits for. A let waits for its value too, but it has no event, so it
-    /// is no open frame.
-    fn children(&self, site: usize) -> &'a [usize] {
+    /// Begins with a site.
+    fn reach(&mut self, site: usize) -> Result<Next, Halt<'t>> {
         match &self.start.sites[site].form {
-            Form::Let { initializer, .. } => std::slice::from_ref(initializer),
-            form => form.operands(),
+            Form::Let { initializer, .. } => {
+                self.waiting.push(Waiting::Initializer { site });
+                Ok(Next::Site(*initializer))
+            }
+            Form::Analysis { .. } => {
+                let (definition, occurrence) = self.start.names(site);
+                missing(format!("a line for the site {definition}.{occurrence}"))
+            }
+            _ => self.go_on(Frame { site, activation: self.activation.number, completed: vec![] }),
         }
+    }
+
+    /// Goes on with a site: to its next operand or, when all are there, to its event.
+    fn go_on(&mut self, frame: Frame) -> Result<Next, Halt<'t>> {
+        let operands = self.start.sites[frame.site].form.operands();
+        let Some(operand) = operands.get(frame.completed.len()) else {
+            return self.perform(frame);
+        };
+        self.frames.push(frame);
+        self.waiting.push(Waiting::Operand);
+        Ok(Next::Site(*operand))
+    }
+
+    /// Binds the value of the initializer of a let. The body comes next.
+    fn extend(&mut self, site: usize, initializer: Supplied) -> Result<Next, Halt<'t>> {
+        let Form::Let { body, slot, .. } = self.start.sites[site].form else {
+            unreachable!("only a let has an initializer")
+        };
+        let (definition, occurrence) = self.start.names(site);
+        let binder = Out::Name(format!("{definition}.{occurrence}"));
+        let by = Binder::Let { site, prefix: self.ledger.commits(), initializer };
+        let binding = Binding { value: initializer.value, by };
+        let members = self.bound(binder, &binding, &self.activation);
+        self.ledger.between("let-extension", site, members)?;
+        self.activation.bind(slot, binding);
+        Ok(Next::Site(body))
+    }
+
+    /// What the lines say of a binding in this activation.
+    fn bound(&self, binder: Out<'t>, binding: &Binding, activation: &Activation) -> Members<'t> {
+        let mut members = vec![("binder", binder), ("reference", self.values.name(binding.value))];
+        match &binding.by {
+            Binder::Parameter => {
+                members.push(("bound_by_commit", number(activation.bound_by_commit)));
+            }
+            Binder::Let { site, prefix, initializer } => members.extend([
+                ("activation", number(activation.number)),
+                ("bound_at_prefix", number(*prefix)),
+                ("let_site", Out::Object(site_object(self.start, *site))),
+                ("initializer_paid_event", initializer.paid.to_out(self.start)),
+            ]),
+        }
+        members
     }
 
     /// The event of a site whose operands are all there.
     fn perform(&mut self, frame: Frame) -> Result<Next, Halt<'t>> {
         let (event, value) = match &self.start.sites[frame.site].form {
             Form::Local { binder, slot } => {
-                let source = vec![
-                    ("binder", Out::Text(binder)),
-                    ("bound_by_commit", number(self.activation.bound_by_commit)),
-                ];
-                self.read(source, self.activation.parameters[*slot])
+                let binding = &self.activation.slots[*slot];
+                let source = self.bound(Out::Text(binder), binding, &self.activation);
+                self.read(source, binding.value)
             }
             Form::Literal(value) => {
                 let label = Out::Text(self.start.pool[*value].label);
-                self.read(vec![("literal", label)], *value)
+                self.read(vec![("literal", label), ("reference", self.values.name(*value))], *value)
             }
             Form::Call { target, .. } => return self.call(frame, *target),
             Form::Tuple(_) => {
@@ -202,10 +266,7 @@ impl<'a, 't> Run<'a, 't> {
             Form::Primitive(Primitive::Compare, _) => self.compare(&frame),
             Form::Primitive(Primitive::Get, _) => self.get(&frame),
             Form::Length(_) => self.length(&frame),
-            Form::Let { .. } | Form::Analysis { .. } => {
-                let (definition, occurrence) = self.start.names(frame.site);
-                return missing(format!("a line for the site {definition}.{occurrence}"));
-            }
+            Form::Let { .. } | Form::Analysis { .. } => unreachable!("they have no event"),
         };
         let paid = self.pay(&frame, event)?;
         Ok(Next::Value(Supplied { value, paid }))
@@ -217,10 +278,9 @@ impl<'a, 't> Run<'a, 't> {
         self.ledger.pay(name, frame.site, Some(frame.activation), event, pending)
     }
 
-    fn read(&self, mut source: Members<'t>, value: usize) -> (Event<'t>, usize) {
-        let reference = ("reference", self.values.name(value));
-        source.push(reference.clone());
-        (Event { source, stage: vec![reference], ..Event::default() }, value)
+    fn read(&self, source: Members<'t>, value: usize) -> (Event<'t>, usize) {
+        let stage = vec![("reference", self.values.name(value))];
+        (Event { source, stage, ..Event::default() }, value)
     }
 
     /// A tuple or a case.
@@ -288,7 +348,7 @@ impl<'a, 't> Run<'a, 't> {
         };
         let paid = paid?;
         let caller = std::mem::replace(&mut self.activation, activation);
-        self.calls.push(Call { caller, paid, frames: self.frames.len() });
+        self.waiting.push(Waiting::Return { caller, paid });
         Ok(Next::Site(root))
     }
 
@@ -314,7 +374,9 @@ impl<'a, 't> Run<'a, 't> {
             ("definition", Out::Text(self.start.definitions[target].name)),
             ("bindings", Out::List(bindings.collect())),
         ];
-        (Activation { number: self.activations, bound_by_commit, parameters }, stage)
+        let slots = parameters.into_iter().map(|value| Binding { value, by: Binder::Parameter });
+        let slots = slots.collect();
+        (Activation { number: self.activations, bound_by_commit, slots }, stage)
     }
 
     /// The operands of a site that have returned. Those of a call stand without their sites.
@@ -353,9 +415,6 @@ impl<'a, 't> Run<'a, 't> {
         let mut pending = Pending::default();
         for frame in &self.frames {
             let form = &self.start.sites[frame.site].form;
-            if let Form::Let { .. } = form {
-                continue;
-            }
             let done = frame.completed.len();
             let mut members = site_object(self.start, frame.site);
             members.extend([

@@ -163,7 +163,6 @@ pub struct Ledger<'a, 't> {
     paid: Pair,
     /// What the newest paid event has paid.
     latest: Pair,
-    /// How many events have paid.
     commits: u64,
     /// How often each event was reached.
     visits: Vec<u64>,
@@ -194,9 +193,33 @@ impl<'a, 't> Ledger<'a, 't> {
         self.lines.observer
     }
 
+    /// How many events have paid.
+    pub fn commits(&self) -> u64 {
+        self.commits
+    }
+
     /// The number of the next Commit.
     pub fn next_commit(&self) -> u64 {
         self.commits + 1
+    }
+
+    /// Writes a line that stands between two events. It belongs to this site, and its activation is
+    /// one of the members.
+    pub fn between(
+        &mut self,
+        transition: &'static str,
+        site: usize,
+        members: Members,
+    ) -> Result<(), Missing> {
+        let mut line = site_object(self.start, site);
+        line.extend([
+            ("start_context", Out::Written(&self.context)),
+            ("transition", Out::Text(transition)),
+            ("available", pair(&self.available)),
+            ("committed_prefix", number(self.commits)),
+        ]);
+        line.extend(members);
+        self.lines.add("private-structure", line)
     }
 
     /// Takes an event as far as the grant and the schedule let it come, and writes its line. It is

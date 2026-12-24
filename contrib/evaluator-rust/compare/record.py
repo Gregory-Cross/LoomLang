@@ -2,9 +2,10 @@
 
     LOOM_REFERENCE=PATH python3 -B record.py [PROGRAMS]
 
-A record is covered when it is the report of a start that is not entered, or when no line stands
-between its events. The evaluator has to give a covered record byte for byte, under both observers.
-For a run with any other record it has to print nothing, give a reason and end with exit code 3.
+A record is covered when it is the report of a start that is not entered, or when all lines between
+its events are those of lets. The evaluator has to give a covered record byte for byte, under both
+observers. For a run with any other record it has to print nothing, give a reason and end with exit
+code 3.
 
 The documents are those of compiler/m2/editions/E3/tests, whose right records are stored there, the
 start documents that the repository keeps elsewhere, and that many random programs for each profile,
@@ -22,11 +23,12 @@ planted_bugs.py.
 import gzip
 import json
 import random
+import re
 import subprocess
 import sys
 import tempfile
 from collections import Counter
-from itertools import product
+from itertools import islice, product
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -42,6 +44,8 @@ OBSERVERS = ("ordinary", "linked-exact")
 # The kinds of answers. The test needs some of each.
 KINDS = {"refused", "report", "result", "cut work", "cut construction", "stop before-quote", "stop hold",
          "stop commit", "not covered"}
+# The lines between events that the evaluator writes.
+WRITTEN = {b"let-extension"}
 # The most events of a document at which it ends in every way.
 EVENTS = 20
 WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
@@ -70,7 +74,8 @@ BUGS = [
      "if let (true, Some((route, result_source))) = (is_quoted, event.primitive) {",
      "if let Some((route, result_source)) = event.primitive {"),
     ("record/ledger.rs", "a stop counts its own event as committed",
-     '("committed_prefix", number(self.commits)),', '("committed_prefix", number(self.next_commit())),'),
+     '("committed_prefix", number(self.commits)),\n            ("committed_pair"',
+     '("committed_prefix", number(self.next_commit())),\n("committed_pair"'),
     ("record/ledger.rs", "a stop under the hold does not give the hold back",
      "phases.release(pair(price));", ""),
     ("record/ledger.rs", "a stop under the hold finds nothing outstanding",
@@ -85,8 +90,8 @@ BUGS = [
     ("record/ledger.rs", "a stopped comparison has its route",
      "phases.end == End::HostStop && event.sizing.is_some();", "phases.end == End::HostStop;"),
     ("record/ledger.rs", "a stop after the Commit does not count its own event",
-     '("committed_prefix", number(self.commits)),',
-     '("committed_prefix", number(self.commits - u64::from(stop.after == After::Commit))),'),
+     '("committed_prefix", number(self.commits)),\n            ("committed_pair"',
+     '("committed_prefix", number(self.commits - u64::from(stop.after == After::Commit))),\n("committed_pair"'),
     ("record/ledger.rs", "a stop after the Commit takes the place of the Commit",
      "        if paid {\n            terminal.push(", "        if paid && stop.is_none() {\n            terminal.push("),
     ("record/ledger.rs", "a stop after the Commit finds the pair outstanding",
@@ -98,8 +103,14 @@ BUGS = [
      "halt.map_or(Ok(paid_event), Err)", "halt.filter(|_| !paid).map_or(Ok(paid_event), Err)"),
     ("record/run.rs", "a call of a definition with rules can't be stopped",
      "Err(Halt::Interrupted(cause)) => Err(Halt::Interrupted(cause)),", ""),
-    ("record/run.rs", "a let does not wait for its value",
-     "Form::Let { initializer, .. } => std::slice::from_ref(initializer),", "Form::Let { .. } => &[],"),
+    ("record/run.rs", "a let counts the next Commit too",
+     "prefix: self.ledger.commits(), initializer", "prefix: self.ledger.next_commit(), initializer"),
+    ("record/run.rs", "a let does not take the place of one that is out of scope",
+     "self.slots.truncate(slot);", "let _ = slot;"),
+    ("record/run.rs", "a let stands in the first activation",
+     '("activation", number(activation.number)),', '("activation", number(1)),'),
+    ("record/ledger.rs", "a line between events has the whole grant as available",
+     '("available", pair(&self.available)),', '("available", pair(&self.grant)),'),
     ("record/ledger.rs", "the latest debit is that of the event alone",
      '("latest_debit", pair(&self.latest)),', '("latest_debit", pair(if paid { &self.latest } else { &NOTHING })),'),
     ("record/ledger.rs", "a stop always names the work check",
@@ -142,13 +153,12 @@ BUGS = [
     ("record.rs", "profile a3a-pair has a meaning_manifest too",
      "if start.profile == Profile::A3b {", "if start.profile != Profile::A3b || true {"),
     ("record/run.rs", "the value of a call names the event in the body that gave it",
-     "next = Next::Value(Supplied { paid: call.paid, ..supplied });",
-     "let _ = call.paid;\nnext = Next::Value(supplied);"),
+     "Next::Value(Supplied { paid, ..supplied })", "let _ = paid;\nNext::Value(supplied)"),
     ("record/run.rs", "the parameters are bound by the event before the call",
      "let bound_by_commit = self.ledger.next_commit();",
      "let bound_by_commit = self.ledger.next_commit().max(2) - 1;"),
     ("record/run.rs", "after a call the activation of the callee goes on",
-     "self.activation = call.caller;", "let _ = call.caller;"),
+     "self.activation = caller;", "let _ = caller;"),
     ("record/run.rs", "an open frame stands in the activation that runs now",
      '("activation", number(frame.activation)),', '("activation", number(self.activation.number)),'),
     ("record/run.rs", "the source of a literal names a zero as its value",
@@ -225,7 +235,7 @@ def run(program, document, observer, size=None):
 def ending(record):
     """How a record ends, or that the evaluator does not write a record like this one."""
     # In a string these quotes would have backslashes. Some records are too long to read them all.
-    if b'"kind":"private-structure"' in record:
+    if not {*re.findall(rb'"transition":"([^"]*)"', record)} <= WRITTEN:
         return "not covered"
     lines = [json.loads(line) for line in record.splitlines()[-2:]]
     if lines[-1]["kind"] == "pre-entry":
@@ -268,13 +278,14 @@ def stored():
 
 
 def ended(job):
-    """The cases of a document that runs, ended at each of its first events in every way. An event
-    after a line of another kind is out of reach."""
+    """The cases of a document that runs, ended at each of its first events in every way."""
     document, record = job
     start = json.loads(document)
     cases = []
-    for i, line in enumerate(map(json.loads, record.splitlines()[:EVENTS])):
-        if line["kind"] != "private-event" or "commit" not in line["terminal"]:
+    lines = map(json.loads, record.splitlines())
+    events = (line for line in lines if line["kind"] == "private-event")
+    for i, line in enumerate(islice(events, EVENTS)):
+        if "commit" not in line["terminal"]:
             break
         event = [line["definition"], line["occurrence"], line["visit"]]
         work, construction = line["event_debit"]
