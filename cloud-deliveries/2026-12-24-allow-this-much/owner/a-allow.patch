@@ -1,0 +1,404 @@
+diff --git a/examples/03-recursive-sum/README.md b/examples/03-recursive-sum/README.md
+index 5b6b83aeb73963c55817c2faef2f2288a673720e..67f87eed58aef7fe32b2467fb33adc9bcf3c2ae0 100644
+--- a/examples/03-recursive-sum/README.md
++++ b/examples/03-recursive-sum/README.md
+@@ -4,6 +4,13 @@ The definition `sum` calls itself. For 0 it gives 0. Otherwise it computes n −
+ 
+ Try 2: the answer is 3. A large n uses up the allowance, and the run stops.
+ 
++**How much to allow.** Write n in binary and count its digits, L. This is always enough ([proved](../../reference/lean/E3-shelf/README.md#allowances-that-can-be-worked-out)); bits(x) is the number of binary digits of x:
++
++- work: 30 + n · (14L + 19 + 12 · bits(6L + 4))
++- construction: 2 + n · (3L + 2)
++
++For n = 3, L = 2, that is 351 and 26. `python3 examples/allow.py 03-recursive-sum --input` with your file works it out.
++
+ | Input | Ending | Paid |
+ |---|---|---|
+ | [input-1.json](input-1.json) | `Result: 0` | 30 work and 2 construction |
+diff --git a/examples/14-changing-table/README.md b/examples/14-changing-table/README.md
+index c6c6d7eb46d9f046ad060b716c6d917c11a05628..9abb6275024fac185cb642859d5f748202540115 100644
+--- a/examples/14-changing-table/README.md
++++ b/examples/14-changing-table/README.md
+@@ -29,6 +29,8 @@ Only the program with 4 branches is in this repository. The rows for 256 and 102
+ 
+ Most of the gain comes from the ways, not from the four branches. It isn't all free: `run.py` finds the digits outside of Loom, where nobody counts them, and the input is longer.
+ 
++**How much to allow.** `python3 examples/allow.py 14-changing-table --input` with your file says a number that is always enough. It comes from [a proved formula](../../reference/lean/E3-shelf/README.md#allowances-that-can-be-worked-out) in the size of the table, how many changes and reads there are, and the digits of the largest number. For the two inputs below it says 527 and 49, and 3655 and 404.
++
+ Try a table of 4 places with the one change `[2, 8]` and the reads `[2, 2]`: the answer is 16.
+ 
+ | Input | Ending | Paid |
+diff --git a/examples/18-sorting-network/README.md b/examples/18-sorting-network/README.md
+index b3ef065404c57d02ef1a32f7f01c33c76e5dce0e..72f48e9aaed5f7bb36cd76b4c64eb99dab8edbfa 100644
+--- a/examples/18-sorting-network/README.md
++++ b/examples/18-sorting-network/README.md
+@@ -51,9 +51,18 @@ The last command must say 52638 work and 34592 lines. The first one shows the wo
+ 
+ With each further wire the long numbers get twice as many digits. `run.py` ends a run after 30 seconds, and also when its record reaches 64 MiB. In our runs 9 wires went through and 10 didn't: `No answer: stdout-cap`. For more wires add `--prepare --records my-net` to the command, with a new folder, and give the start in it to `stream-loop.py` as above, which keeps no record. 12 wires then take about 3 seconds.
+ 
++## How much to allow
++
++For n wires and s comparators this is always enough, and [proved](../../reference/lean/E4-shelf/README.md); bits(s) is the number of binary digits of s:
++
++- work: 2^n · (30n + s(2n + 9) + 30) + (n + s + 2) · (480n + 25 · bits(s) + 600)
++- construction: 2^n · (8n + 3s + 7) + (n + s + 2) · (30n + 2 · bits(s) + 45)
++
++For 4 wires and 5 comparators it is 32,305 and 2,745, and the run pays 12,110 and 1,050. `python3 examples/allow.py 18-sorting-network --input` with your file works it out.
++
+ ## Your own network
+ 
+-Copy `input-1.json`, change the wires and comparators and add `--input` with your file. Say yes or no before you run it. If you get `Stopped`, raise `W` and `C`, the allowances for work and construction.
++Copy `input-1.json`, change the wires and comparators and add `--input` with your file. Say yes or no before you run it. If you get `Stopped`, `W` and `C`, the allowances for work and construction, were too small: see above.
+ 
+ What yes and no mean here has been [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean, for every network and every number of wires, if the program is run by the rules of edition 4 as they are written down in Lean. That the evaluator follows these rules, and the program `case-by-case`, have been tested, not proved.
+ 
+diff --git a/examples/19-primes-below/README.md b/examples/19-primes-below/README.md
+index 05b3b5ae52603e4abd1f2413d887e86b1cc2c429..3c1c3361db573345ca5e1074fc3c13074ced50b4 100644
+--- a/examples/19-primes-below/README.md
++++ b/examples/19-primes-below/README.md
+@@ -25,6 +25,13 @@ For every N it is [proved](../../reference/lean/E4-shelf/README.md) with the pro
+ 
+ Both programs of the table are by the same author. Another author, who had seen neither, wrote one more for edition 3. It pays a little more than the one here: 23315 work and 16923 lines for N = 300, 637765 work and 529895 lines for N = 4000. Its file isn't on the shelf. And if you know beforehand that N stays below 4096, a program with all these answers written in it pays 15 work for N = 300: a value that stands in the program costs 1 work, however large it is.
+ 
++**How much to allow.** Take r, the square root of N rounded up; q, how many primes are below r; and L, the number of binary digits of N. Put T = (L + 3)² · (r + q + L + 1) + r². This is always enough, and [proved](../../reference/lean/E4-shelf/README.md):
++
++- work: N · (r + 43q + 46L + 24) + 30T
++- construction: N · (12q + 12L + 6) + 2T
++
++For N = 300 these are r = 18, q = 7, L = 9, so 388,020 and 70,128, about twice what the run pays. `python3 examples/allow.py 19-primes-below --input` with your file works it out; with `--count` it also gives the exact price. For all primes below a million that is 5,799,332,417 work and 1,384,667,438 construction. No evaluator has run this: the largest N that was run to its end is 30,000, and there the price was right to the unit.
++
+ To try your own N, copy `input-1.json` of this folder to `my-input.json` in the folder `LoomLang`, put your number in place of 30, and type `python3 examples/run.py 19-primes-below --input my-input.json`. If the input is something else, such as `[1, 2]`, the result is `option.0(⟨⟩)`, Loom's sign for "nothing".
+ 
+ | Input | Ending | Paid |
+diff --git a/examples/README.md b/examples/README.md
+index 452cde6ffec18563d413e6633c6b5b1ad540f1a7..69b91d825e4951461b0aa0a4cf1c36800539b58a 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -40,7 +40,37 @@ Program 17 works in the same way, but has two kinds of yes. Program 16 checks a
+ 
+ Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
+ 
+-The prices of these programs can't be read off their pages. Run one on something small first: with larger numbers they grow fast.
++How much each needs for your input: see the next section. With larger numbers the prices grow fast.
++
++## How much to allow
++
++Before a run you say how much work and construction it may spend. If that is too little, it stops without an answer. `allow.py` tells you what to write, and runs nothing:
++
++```sh
++python3 examples/allow.py 03-recursive-sum
++```
++
++```text
++03-recursive-sum input-1.json | allow 30 work and 2 construction: always enough, proved
++03-recursive-sum input-2.json | allow 351 work and 26 construction: always enough, proved
++```
++
++- `always enough, proved`: a formula from the size of the input, with a proof that no run needs more. The run may pay less; here it pays 276 and 18.
++- `the exact price, proved`: the run pays exactly this. One unit less, and it stops.
++- `no proved number`: nobody has proved one for this program and input.
++
++For every program, `--count` goes through the steps and adds up their prices, without an allowance and without a record. That is exact, but it takes longer for a longer run, and it is tested, not proved:
++
++```sh
++python3 examples/allow.py 08-prime-proof-tree --count
++```
++
++```text
++08-prime-proof-tree input-1.json | no proved number | counted: 8,626 work and 630 construction
++08-prime-proof-tree input-2.json | no proved number | counted: 1,124 work and 86 construction
++```
++
++With `--input my-input.json` it takes your own input. Add `--write my-allowed.json`, and it writes the same input with this allowance into that new file, for `run.py`. The proofs are about the written rules. That `allow.py` computes the formulas and prices rightly was tested against the evaluator. An allowance isn't a time: a run that is allowed enough can still be too long for `run.py`.
+ 
+ ## Try your own input
+ 
+diff --git a/examples/allow.py b/examples/allow.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a05def3f14c311a27a44dfcd2d0d6011d5bfea2
+--- /dev/null
++++ b/examples/allow.py
+@@ -0,0 +1,282 @@
++"""Say how much a program of the shelf may need for an input, before it is run. See README.md, "How much to allow"."""
++import argparse
++import json
++from math import isqrt
++from pathlib import Path
++import sys
++
++import run
++
++LONGEST = 5_000_000          # steps that --count takes before it gives up
++NONE = ('case', 'option', 0, ())
++
++
++def bits(n):
++    return max(1, n.bit_length())
++
++
++# --- Formulas that need only sizes. Each is proved in Lean, in the file named beside it: an allowance that covers it is enough.
++
++def sum_to(n):                                        # E3-shelf/Shelf/Allowance.lean, First03.enoughFor
++    d = bits(n)
++    return 30 + n*(14*d + 19 + 12*bits(6*d + 4)), 2 + n*(3*d + 2)
++
++
++def table(x):                                         # E3-shelf/Shelf/Table/Allowance.lean, tableAllowance
++    levels, changes, reads = x
++    numbers = []
++    while changes[2] == 1:
++        numbers.append(changes[3][1]); changes = changes[3][2]
++    r = 0
++    while reads[2] == 1:
++        r += 1; reads = reads[3][1]
++    u, b, l = len(numbers), max(map(bits, numbers), default=1), bits(levels)
++    a, p = b + bits(r), lambda z: bits(4*z + 4)
++    return (51 + levels*(9*l + 24 + 8*p(l)) + u*(34*levels + 22 + b) + r*(19 + 8*levels + 5*a + 4*p(a)),
++            2 + levels*(7 + l) + u*(5*levels + 2) + r*a)
++
++
++def equations(x):                                     # E4-shelf/Shelf4/Rows/Allowance.lean, grant
++    n, rows = x[:2]
++    k = 128*(n + len(rows) + 10)*(4 + (len(rows) + 1)*((n - 1).bit_length()*(n > 0) + 6))
++    return k, k
++
++
++def network(x):                                       # E4-shelf/Shelf4/Network/Price.lean, allowance
++    n, s = x[0], len(x[1])
++    b = bits(s)
++    return (2**n*(30*n + s*(2*n + 9) + 30) + (n + s + 2)*(480*n + 25*b + 600),
++            2**n*(8*n + 3*s + 7) + (n + s + 2)*(30*n + 2*b + 45))
++
++
++def primes_below(n):                                  # E4-shelf/Shelf4/Count/Allowance.lean, allowance
++    r = isqrt(n - 1) + 1 if n else 0
++    stands = bytearray([1])*r
++    for p in range(2, isqrt(r) + 1):
++        if stands[p]: stands[p*p::p] = bytes(len(range(p*p, r, p)))
++    q, d = sum(stands[2:]), bits(n)
++    t = (d + 3)**2*(r + q + d + 1) + r*r
++    return n*(r + 43*q + 46*d + 24) + 30*t, n*(12*q + 12*d + 6) + 2*t
++
++
++# --- The exact price: go through the program with the list of prices (docs/start/SHEET.md), without an allowance and without a record.
++
++def is_case(v):
++    return type(v) is tuple and len(v) == 4 and v[0] == 'case'
++
++
++def head(v):
++    return bits(v) if type(v) is int else 1
++
++
++def primitive(op, x, y):
++    if type(x) is not int or type(y) is not int:
++        return NONE, head(x) + head(y) + 1, 0
++    a, b = bits(x), bits(y)
++    m, p = max(a, b), bits(2*(a + b + 2))
++    if op == 'compare':
++        return run.tag('order', (x > y) + (x >= y)), a + b + 4 + 4*p + 2*m*(a == b), 2
++    if op == 'mul':
++        return x*y, a*b + 5*(a + b) + 8*p, bits(x*y)
++    if op == 'divmod':
++        if y == 0: return (0, x), a + b + 4, 3
++        q, r = divmod(x, y)
++        if b > a: return (q, r), 3*a + b + 8 + 8*p, a + 4
++        return (q, r), 3*a + 4*b + 10 + (a - b + 1)*(b + 3) + 8*p, 3 + bits(q) + bits(r)
++    if op == 'shl':
++        if x == 0: return 0, b + 15, 1
++        run.require(y < 1 << 27, 'a number of more than 2^27 digits')
++        r = a + 2**b - 1
++        return x << y, a + 2*b + 2*r + 4*bits(2*(r + 2)), a + y
++    if op == 'shr':
++        if b > bits(a): return x >> y, a + b + 2 + 4*bits(2*(a + 2)), 1
++        r = a if y < 2 else max(1, a - 2**(b - 1))
++        return x >> y, a + 2*b + 2*r + 4*bits(2*(a + 2)), max(1, a - y)
++    if op == 'add': v, w = x + y, a + b + 3*(m + 1)
++    elif op == 'sub': v, w = max(0, x - y), 2*a + b + 2*(m + 1)
++    elif op == 'and': v, w = x & y, a + b + 2*min(a, b) + 1
++    elif op == 'or': v, w = x | y, a + b + 2*m + 1
++    elif op == 'xor': v, w = x ^ y, a + b + 2*m + 1
++    else: raise ValueError('an operation without a price here: ' + op)
++    return v, w + 4*p, bits(v)
++
++
++def fits(pattern, v, found, name):
++    if pattern[0] == 'var':
++        found[name + pattern[1]] = v
++        return True
++    if not is_case(v) or v[1:3] != (pattern[1], pattern[2]): return False
++    return fits(pattern[3][0], v[3], found, name) if pattern[3] else v[3] == ()
++
++
++def count(doc):
++    """(work, construction, how it ends) of the start, or None after LONGEST steps."""
++    pool, places = doc['pool'], doc['program']['definitions']
++    known = {}
++
++    def value(k):
++        if k not in known:
++            v = pool[k]
++            known[k] = (v if type(v) is int else tuple(map(value, v[1])) if v[0] == 'tuple' else
++                        int(v[2][::-1], 2) if v[0] == 'natural' else run.tag(v[1], v[3], value(v[4])))
++        return known[k]
++
++    W, C, steps, values, todo = 1, 0, 0, [value(doc['admissions']['input'])], [('call', doc['program']['entry'], 1)]
++    while todo:
++        steps += 1
++        if steps > LONGEST: return None
++        what, *now = todo.pop()
++        if what == 'call':
++            name, n = now
++            args, d = values[-n:], places[name]
++            del values[-n:]
++            if 'rules' not in d:
++                todo.append(('site', name, d['root'], {f'{name}.{p}': v for p, v in zip(d['parameters'], args)}))
++                continue
++            for i, rule in enumerate(d['rules']):
++                found = {}
++                if all(fits(p, v, found, f'{name}.r{i}.') for p, v in zip(rule['patterns'], args)):
++                    todo.append(('site', name, rule['body'], found))
++                    break
++            else: return W, C, 'no rule fits'
++            continue
++        if what == 'pay':                             # a call is paid when its arguments are there
++            W += 1
++            continue
++        if what == 'bind':
++            name, s, body, env = now
++            todo.append(('site', name, body, {**env, f'{name}.{s}': values.pop()}))
++            continue
++        if what == 'branch':
++            name, s, choice, arms, other, env = now
++            v = values.pop()
++            if not is_case(v) or v[1] != choice: values.append(NONE); continue
++            for i, (number, body) in enumerate(arms):
++                if number == v[2]:
++                    todo.append(('site', name, body, {**env, f'{name}.{s}.b{i}': v[3]}))
++                    break
++            else: todo.append(('site', name, other, env)) if other is not None else values.append(NONE)
++            continue
++        if what == 'do':
++            e, n = now
++            args = values[len(values) - n:]
++            del values[len(values) - n:]
++            kind = e[0]
++            if kind == 'prim': v, w, c = primitive(e[1], *args)
++            elif kind == 'tuple': v, w, c = tuple(args), sum(map(head, args)) + n + 1, n + 1
++            elif kind == 'case': v, w, c = run.tag(e[1], e[2], args[0]), head(args[0]) + 2, 2
++            elif kind == 'length':
++                c = bits(len(args[0])) if type(args[0]) is tuple and not is_case(args[0]) else 0
++                v, w = (len(args[0]), 1 + c) if c else (NONE, head(args[0]) + 1)
++            else:
++                t, i = args
++                ok, c = type(t) is tuple and not is_case(t) and type(i) is int and i < len(t), 0
++                v, w = (t[i], 2 + bits(i)) if ok else (NONE, head(t) + head(i) + 1)
++            values.append(v); W += w; C += c
++            continue
++        name, s, env = now
++        e = places[name]['sites'][s]
++        kind = e[0]
++        if kind == 'local': values.append(env[e[1]]); W += 1; continue
++        if kind == 'literal': values.append(value(e[1])); W += 1; continue
++        if kind == 'let': parts = [e[1]]; todo.append(('bind', name, s, e[2], env))
++        elif kind == 'case_of': parts = [e[1]]; todo.append(('branch', name, s, e[2], e[3], e[4], env))
++        elif kind == 'call': parts = e[2]; todo += [('call', e[1], len(parts)), ('pay',)]
++        else:
++            parts = e[2] if kind == 'prim' else e[1] if kind == 'tuple' else [e[3]] if kind == 'case' else e[1:]
++            todo.append(('do', e, len(parts)))
++        todo += [('site', name, p, env) for p in reversed(parts)]
++    return W, C, 'a result'
++
++
++def fields(x, n=None):
++    return type(x) is tuple and not is_case(x) and n in (None, len(x))
++
++
++def natural_pair(x):
++    return fields(x) and len(x) >= 2 and type(x[0]) is int and type(x[1]) is int
++
++
++def anything(x):
++    return True
++
++
++def valid_network(x):
++    return (fields(x, 2) and type(x[0]) is int and x[0] < 4096 and fields(x[1]) and
++            all(fields(c, 2) and type(c[0]) is type(c[1]) is int and c[0] < c[1] < x[0] for c in x[1]))
++
++
++def number(x):
++    return type(x) is int
++
++
++# What is proved: for which inputs the exact price, which `count` adds up step by step; and a formula that is always enough, for which inputs.
++PROVED = {
++    '01-add-and-budget': (anything, None, None),
++    '02-larger-number': (anything, None, None),
++    '03-recursive-sum': (anything, sum_to, number),
++    '04-tuple-sum': (anything, None, None),
++    '05-first-rule': (anything, None, None),
++    '06-check-a-double': (natural_pair, None, None),
++    '07-exact-difference': (anything, None, None),
++    '14-changing-table': (anything, table, anything),
++    '16-proth-prime': (anything, None, None),
++    '17-binary-equations': (anything, equations, anything),
++    '18-sorting-network': (lambda x: False, network, valid_network),
++    '19-primes-below': (anything, primes_below, lambda x: number(x) and x < 10**12),
++}
++
++
++def say(row, name, x, counted):
++    """One line, and the allowance in it if there is one."""
++    t, _ = run.read(run.ROOT/row['name']/'program.json', row['program_sha256'])
++    doc, _, _ = run.make_start(t, row['kind'], x, row.get('profile', 'a3b-pair'))
++    value = run.adapt(row['kind'], x['data'])[0]
++    exact, formula, right = PROVED.get(row['name'], (lambda x: False, None, None))
++    formula = formula if formula and right(value) else None
++    proved = formula or exact(value)
++    steps = count(doc) if counted or proved and not formula else None
++    amount, words = None, 'no proved number'
++    if proved and formula:
++        amount, words = formula(value), 'allow {:,} work and {:,} construction: always enough, proved'
++    elif proved and steps:
++        amount, words = steps[:2], 'allow {:,} work and {:,} construction: the exact price, proved'
++    words = [words.format(*amount or ())]
++    if counted or proved and not amount:
++        words.append('counted: {:,} work and {:,} construction'.format(*steps) if steps else 'counting took too long')
++    amount = amount or steps and steps[:2]
++    if amount and max(amount) > run.MAX_GRANT:
++        words.append('run.py takes at most {:,}'.format(run.MAX_GRANT))
++    return ' | '.join([row['name'] + ' ' + name, *words]), amount
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('example', help='all or a shelf directory name')
++    p.add_argument('--input', type=Path, help='your own input in place of the two of the folder')
++    p.add_argument('--count', action='store_true', help='also add up the price of every step, without an allowance and without a record')
++    p.add_argument('--write', type=Path, help='with --input: a new file with the same data and this allowance')
++    a = p.parse_args()
++    if hasattr(sys, 'set_int_max_str_digits'): sys.set_int_max_str_digits(0)
++    try:
++        rows, _ = run.read(run.ROOT/'catalogue.json', run.CAT_SHA)
++        chosen = [r for r in rows if a.example in ('all', r['name'])]
++        run.require(chosen, 'unknown example')
++        run.require(not a.input or len(chosen) == 1, 'your own input needs one example')
++        run.require(not a.write or a.input and not a.write.exists(), '--write needs --input and a file that is not there yet')
++        for row in chosen:
++            folder = run.ROOT/row['name']
++            for f in [a.input] if a.input else [folder/x['input'] for x in run.read(folder/'answers.json', row['answers_sha256'])[0]]:
++                x, _ = run.read(f)
++                said, amount = say(row, f.name, x, a.count)
++                print(said, flush=True)
++                if a.write:
++                    run.require(amount, 'nothing to write without a number' + ('' if a.count else '; --count may find one'))
++                    a.write.write_text(json.dumps({'data': x['data'], 'grant': {'W': amount[0], 'C': amount[1]}}) + '\n', encoding='utf-8')
++        return 0
++    except (OSError, ValueError, KeyError, TypeError, IndexError, RecursionError, MemoryError) as e:
++        print('Nothing said: ' + str(e), file=sys.stderr)
++        return 2
++
++
++if __name__ == '__main__': sys.exit(main())

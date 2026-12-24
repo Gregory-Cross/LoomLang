@@ -1,0 +1,408 @@
+{
+ "batch": "sketch",
+ "start": "gcd",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a4-pair"
+  },
+  "export": "b",
+  "program": "P0",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "n0": 0,
+  "n1": 1,
+  "n2": 2,
+  "n3": 3,
+  "n4": 4,
+  "n5": 5,
+  "n6": 6,
+  "empty": [
+   "tuple",
+   []
+  ],
+  "no": [
+   "case",
+   "truth",
+   2,
+   0,
+   "empty"
+  ],
+  "yes": [
+   "case",
+   "truth",
+   2,
+   1,
+   "empty"
+  ],
+  "d0": 1071,
+  "d1": 462,
+  "d2": 7,
+  "d3": 153,
+  "d4": 66,
+  "d5": 19,
+  "d6": 44,
+  "input": [
+   "tuple",
+   [
+    "d0",
+    "d1",
+    "d2",
+    "d3",
+    "d4",
+    "d5",
+    "d6"
+   ]
+  ]
+ },
+ "admissions": {
+  "input": "input"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 100000,
+  "C": 100000
+ },
+ "declarations": [],
+ "builtin_pool": [],
+ "selection": [
+  "main",
+  "go",
+  1
+ ],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "x"
+    ],
+    "root": "go",
+    "sites": {
+     "go": [
+      "call",
+      "check",
+      [
+       "fa",
+       "fb",
+       "fg",
+       "fu",
+       "fv",
+       "fs",
+       "ft"
+      ]
+     ],
+     "fa": [
+      "get",
+      "ofa",
+      "ata"
+     ],
+     "ofa": [
+      "local",
+      "main.x"
+     ],
+     "ata": [
+      "literal",
+      "n0"
+     ],
+     "fb": [
+      "get",
+      "ofb",
+      "atb"
+     ],
+     "ofb": [
+      "local",
+      "main.x"
+     ],
+     "atb": [
+      "literal",
+      "n1"
+     ],
+     "fg": [
+      "get",
+      "ofg",
+      "atg"
+     ],
+     "ofg": [
+      "local",
+      "main.x"
+     ],
+     "atg": [
+      "literal",
+      "n2"
+     ],
+     "fu": [
+      "get",
+      "ofu",
+      "atu"
+     ],
+     "ofu": [
+      "local",
+      "main.x"
+     ],
+     "atu": [
+      "literal",
+      "n3"
+     ],
+     "fv": [
+      "get",
+      "ofv",
+      "atv"
+     ],
+     "ofv": [
+      "local",
+      "main.x"
+     ],
+     "atv": [
+      "literal",
+      "n4"
+     ],
+     "fs": [
+      "get",
+      "ofs",
+      "ats"
+     ],
+     "ofs": [
+      "local",
+      "main.x"
+     ],
+     "ats": [
+      "literal",
+      "n5"
+     ],
+     "ft": [
+      "get",
+      "oft",
+      "att"
+     ],
+     "oft": [
+      "local",
+      "main.x"
+     ],
+     "att": [
+      "literal",
+      "n6"
+     ]
+    }
+   },
+   "check": {
+    "parameters": [
+     "a",
+     "b",
+     "g",
+     "u",
+     "v",
+     "s",
+     "t"
+    ],
+    "root": "intoA",
+    "sites": {
+     "s1": [
+      "local",
+      "check.s"
+     ],
+     "s2": [
+      "local",
+      "check.a"
+     ],
+     "sa": [
+      "prim",
+      "mul",
+      [
+       "s1",
+       "s2"
+      ]
+     ],
+     "s3": [
+      "local",
+      "check.g"
+     ],
+     "s4": [
+      "local",
+      "check.t"
+     ],
+     "s5": [
+      "local",
+      "check.b"
+     ],
+     "tb": [
+      "prim",
+      "mul",
+      [
+       "s4",
+       "s5"
+      ]
+     ],
+     "right": [
+      "prim",
+      "add",
+      [
+       "s3",
+       "tb"
+      ]
+     ],
+     "s6": [
+      "literal",
+      "yes"
+     ],
+     "largestCmp": [
+      "prim",
+      "compare",
+      [
+       "sa",
+       "right"
+      ]
+     ],
+     "s7": [
+      "literal",
+      "no"
+     ],
+     "s8": [
+      "literal",
+      "no"
+     ],
+     "largest": [
+      "case_of",
+      "largestCmp",
+      "order",
+      [
+       [
+        0,
+        "s7"
+       ],
+       [
+        1,
+        "s6"
+       ],
+       [
+        2,
+        "s8"
+       ]
+      ],
+      null
+     ],
+     "s9": [
+      "local",
+      "check.b"
+     ],
+     "s10": [
+      "local",
+      "check.g"
+     ],
+     "s11": [
+      "local",
+      "check.v"
+     ],
+     "gv": [
+      "prim",
+      "mul",
+      [
+       "s10",
+       "s11"
+      ]
+     ],
+     "intoBCmp": [
+      "prim",
+      "compare",
+      [
+       "s9",
+       "gv"
+      ]
+     ],
+     "s12": [
+      "literal",
+      "no"
+     ],
+     "s13": [
+      "literal",
+      "no"
+     ],
+     "intoB": [
+      "case_of",
+      "intoBCmp",
+      "order",
+      [
+       [
+        0,
+        "s12"
+       ],
+       [
+        1,
+        "largest"
+       ],
+       [
+        2,
+        "s13"
+       ]
+      ],
+      null
+     ],
+     "s14": [
+      "local",
+      "check.a"
+     ],
+     "s15": [
+      "local",
+      "check.g"
+     ],
+     "s16": [
+      "local",
+      "check.u"
+     ],
+     "gu": [
+      "prim",
+      "mul",
+      [
+       "s15",
+       "s16"
+      ]
+     ],
+     "intoACmp": [
+      "prim",
+      "compare",
+      [
+       "s14",
+       "gu"
+      ]
+     ],
+     "s17": [
+      "literal",
+      "no"
+     ],
+     "s18": [
+      "literal",
+      "no"
+     ],
+     "intoA": [
+      "case_of",
+      "intoACmp",
+      "order",
+      [
+       [
+        0,
+        "s17"
+       ],
+       [
+        1,
+        "intoB"
+       ],
+       [
+        2,
+        "s18"
+       ]
+      ],
+      null
+     ]
+    }
+   }
+  }
+ }
+}

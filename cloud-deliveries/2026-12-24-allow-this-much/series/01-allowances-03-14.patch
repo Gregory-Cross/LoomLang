@@ -1,0 +1,429 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index 0eaed5e0797679ce9fa8e0ec27179f0ee0bb0964..f29d0b3bc0ac5f31a0907ced5e0a108ab2ba9930 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -14,7 +14,7 @@ Programs of [the shelf](../../../examples/README.md) that check a claim answer y
+ |---|---|---|
+ | [01](../../../examples/01-add-and-budget/README.md) | n + 2 for a number n, none for anything else | 3 and an addition / the digits of n + 2; else 7 / 0 |
+ | [02](../../../examples/02-larger-number/README.md) | the larger of n and 6 for a number n, else none | 4 and a comparison / 2; else 8 / 0 |
+-| [03](../../../examples/03-recursive-sum/README.md) | 1 + 2 + … + n = n(n + 1)/2 for a number n, else none | a sum over the calls (`sumPrice`); else 8 / 0 |
++| [03](../../../examples/03-recursive-sum/README.md) | 1 + 2 + … + n = n(n + 1)/2 for a number n, else none | a sum over the calls (`sumPrice`); else 8 / 0. [An allowance that is always enough](#allowances-that-can-be-worked-out) |
+ | [04](../../../examples/04-tuple-sum/README.md) | the sum of a tuple of numbers, 0 for the empty one; none for everything else, also for a tuple with one field that is no number (`answer_numbers`, `otherwise`) | a sum over the fields (`walkPrice`); 10 and the digits of a number / 0 if x is no tuple |
+ | [05](../../../examples/05-first-rule/README.md) | v for `option.1(v)`, whatever v is, else 0. So a 0 doesn't tell which of the two it was | 4 / 0 always |
+ 
+@@ -62,7 +62,7 @@ An allowance that covers the price gives this answer, exactly the price is paid,
+ 
+ **Program 14.** The input is ⟨d, changes, places⟩. A *way* is a list of digits below 4; a change is a way with a number, a place is a way. The table has d levels, so it has the 4^d ways of length d.
+ 
+-- If all ways in the input have length d, the program returns the sum, over the places in the list, of the last number that a change wrote there, or 0 if none did (`typedReturns`). `lastNat` says "last" on the list of changes, without a tree. The price is exact: `totalPrice`, a sum over levels, changes and places. A run that returns a value returns this one at this price (`typedAnyReturn`).
++- If all ways in the input have length d, the program returns the sum, over the places in the list, of the last number that a change wrote there, or 0 if none did (`typedReturns`). `lastNat` says "last" on the list of changes, without a tree. The price is exact: `totalPrice`, a sum over levels, changes and places. A run that returns a value returns this one at this price (`typedAnyReturn`). [An allowance that is always enough](#allowances-that-can-be-worked-out).
+ - m changes cost m·(34d + 22) + 1 work and m·(5d + 2) construction, and each number's digits once more in work (`writes_price_fixed`). So a change doesn't become dearer with the number of places, only with the levels.
+ - If one way is shorter or longer than d, no run returns a value (`whole_outside`). That it ends in a failure is what the evaluator does, and isn't proved.
+ - On any input whatever, `rawMain` says what is returned (`ordinaryReturned`, `returned_iff`). It shows what the program does not check, see below.
+@@ -78,6 +78,24 @@ The statements that begin with a run hold for every allowance and every schedule
+ 
+ **A tool for any program** (`Shelf/Meaning.lean`). `P.value f vs` is what definition f of the program P returns on the values vs, or nothing. It satisfies the equation that the body of f writes down (`value_plain`, `value_ruled`). A run that returned a value, with whatever allowance, schedule and input, returned this one (`value_of_run`), and a program whose entry has a value returns it at some price (`returns_of_value`). So a proof about answers needs no steps and no prices, and right and wrong inputs are treated by one equation. The proofs about programs 08 to 13, and what 14 does on any input, are made this way; `Shelf/Loops.lean` has the lemmas on loops, comparisons and rows that 11 and 13 share. Not covered are formulas for prices, and runs that don't return: refused, interrupted, or stopped at a call that no rule matches. The equations alone don't say that a call never returns: where a definition calls itself, a proof must show itself that this comes to an end.
+ 
++## Allowances that can be worked out
++
++The exact price of 03 and 14 is a sum over all turns. These need only the sizes of the input. With this allowance or more, a run that nobody interrupts returns the right answer. bits(n) is the number of binary digits of n; bits(0) = 1.
++
++**Program 03,** for a number n with L binary digits (`First03.enough` in `Shelf/Allowance.lean`):
++
++- W = 30 + n · (14L + 19 + 12 · bits(6L + 4))
++- C = 2 + n · (3L + 2)
++
++For n = 3 this gives 351 and 26; the run pays 276 and 18. For n = 2000, 514,030 and 70,002.
++
++**Program 14,** for d levels, u changes, r places to read, and numbers of at most b digits, b ≥ 1 (`TableShelf.enough` in `Shelf/Table/Allowance.lean`). Put L = bits(d), which is not the L above, and A = b + bits(r):
++
++- W = 51 + d · (9L + 24 + 8 · bits(4L + 4)) + u · (34d + 22 + b) + r · (8d + 19 + 5A + 4 · bits(4A + 4))
++- C = 2 + d · (L + 7) + u · (5d + 2) + r · A
++
++For the two inputs of the shelf this gives 527 and 49, and 3655 and 404; the runs pay 478 and 43, and 3174 and 339. The way of each place must have length d. `run.py` sees to that; with another way no run returns anything.
++
+ ## The step that isn't in Lean
+ 
+ The page of program 11 says that the graph can be drawn in the plane without crossings. Lean proves only the statement above, which is about lists of numbers. From there it takes one classical theorem: *a connected graph with a rotation system in which points − edges + faces is 2 can be drawn on the sphere without crossings.* In short: glue a disk into each face; that gives a closed surface that can be oriented; one with this count is a sphere. Then leave out a point inside a face to come to the plane, and put the parts and the single points beside each other. This theorem isn't proved here, nor is it assumed as an axiom.
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index 657b84f08b992a161410c5097269fbef72083fd2..8402a950d01a725d205506ee76bee67e1d1c8afb 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -9,3 +9,5 @@ import Shelf.Poly.Proved
+ import Shelf.Table.Typed
+ import Shelf.Pell.Any
+ import Shelf.First
++import Shelf.Allowance
++import Shelf.Table.Allowance
+diff --git a/reference/lean/E3-shelf/Shelf/Allowance.lean b/reference/lean/E3-shelf/Shelf/Allowance.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..7dc39aafe155cd2fa7ea18975411e836be2ca07c
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Allowance.lean
+@@ -0,0 +1,63 @@
++import Shelf.First
++import LoomE3.Width
++/-
++An allowance for program 03 that a person can work out: from n and its number of digits L alone, not by going through the n turns.
++The exact price is `First03.price`, a sum over the turns.
++-/
++namespace LoomE3.First03
++
++/-- For n with L binary digits. The 30 and the 2 are what 0 costs; the rest is one turn at its dearest, n times. -/
++def enoughFor (n : Nat) : Pair :=
++  ⟨30 + n * (14 * bits n + 19 + 12 * bits (6 * bits n + 4)), 2 + n * (3 * bits n + 2)⟩
++
++theorem upTo_width {m n : Nat} (h : m ≤ n) : bits (upTo m) ≤ 2 * bits n := by
++  have hp := bits_pos n
++  refine (lt_two_pow_iff_bits_le (by omega)).1 ?_
++  have h1 := lt_two_pow_bits n
++  have h2 : (m + 1) * m ≤ 2 ^ bits n * 2 ^ bits n := Nat.mul_le_mul (by omega) (by omega)
++  have h3 : 0 < 2 ^ bits n * 2 ^ bits n := Nat.mul_pos (Nat.two_pow_pos _) (Nat.two_pow_pos _)
++  rw [Nat.two_mul, Nat.pow_add, upTo, Nat.mul_comm m]
++  omega
++
++/-- The turns up to m, each no dearer than a turn at n. -/
++theorem sumPrice_le {m n : Nat} (h : m ≤ n) : sumPrice m ≤
++    ⟨27 + m * (14 * bits n + 19 + 12 * bits (6 * bits n + 4)), 2 + m * (3 * bits n + 2)⟩ := by
++  induction m with
++  | zero => rw [show sumPrice 0 = ⟨27, 2⟩ by decide]; simp [Pair.le_def]
++  | succ m ih =>
++    have ih := ih (by omega)
++    have hp := bits_pos n
++    have ha := bits_mono h
++    have hs := upTo_width (show m ≤ n by omega)
++    have ht := upTo_width h
++    have hb := bits_mono (show m ≤ n by omega)
++    have p1 : pw (bits (m + 1)) (bits 0) ≤ bits (6 * bits n + 4) := bits_mono (by simp only [show bits 0 = 1 from rfl]; omega)
++    have p2 : pw (bits (m + 1)) (bits 1) ≤ bits (6 * bits n + 4) := bits_mono (by simp only [show bits 1 = 1 from rfl]; omega)
++    have p3 : pw (bits (m + 1)) (bits (upTo m)) ≤ bits (6 * bits n + 4) := bits_mono (by omega)
++    have hc : (compareQuote (m + 1) 0).work ≤ bits n + 7 + 4 * bits (6 * bits n + 4) := by
++      simp only [show bits 0 = 1 from rfl] at p1
++      by_cases he : bits (m + 1) = 1 <;> simp [compareQuote, Quote.known, show bits 0 = 1 from rfl, he] at p1 ⊢ <;> omega
++    simp only [Pair.le_def, sumPrice, Pair.add_W, Pair.add_C, subQuote, addQuote, Nat.add_mul, Nat.one_mul,
++      show bits 1 = 1 from rfl] at ih p2 ⊢
++    omega
++
++theorem price_le (n : Nat) : price (.nat n) ≤ enoughFor n := by
++  have h := sumPrice_le (Nat.le_refl n)
++  simp only [Pair.le_def, price, enoughFor, Pair.add_W, Pair.add_C] at h ⊢
++  omega
++
++/-- With this allowance or more, a run that nobody interrupts returns 1 + … + n; there is no other run, and it pays the exact price. -/
++theorem enough (n : Nat) (k : Pair) (h : enoughFor n ≤ k) :
++    ∃ o, Runs program none (.nat n) k o ∧ (∀ o', Runs program none (.nat n) k o' → o' = o) ∧
++      o.result = .returned (.nat (upTo n)) ∧ total o.trace = price (.nat n) := by
++  have hp := price_le n
++  obtain ⟨o, hr, hu, ha, _⟩ := whole (.nat n) k
++  obtain ⟨h1, h2, _⟩ := ha ⟨Nat.le_trans hp.1 h.1, Nat.le_trans hp.2 h.2⟩
++  exact ⟨o, hr, hu, h1, h2⟩
++
++/-- The three sizes worked out by hand before. -/
++example : enoughFor 3 = ⟨351, 26⟩ ∧ price (.nat 3) = ⟨276, 18⟩ := by decide
++example : enoughFor 2000 = ⟨514030, 70002⟩ := by decide +kernel
++example : enoughFor 1000000 = ⟨383000030, 62000002⟩ := by decide +kernel
++
++end LoomE3.First03
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Allowance.lean b/reference/lean/E3-shelf/Shelf/Table/Allowance.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a59aa4023960a82e94a9c4866f92e8c32a327d18
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Allowance.lean
+@@ -0,0 +1,206 @@
++import Shelf.Table.Typed
++/-
++An allowance for program 14 that a person can work out: from the levels d of the table, the number u of changes and r of reads, and the
++number b of binary digits of the largest number written. No walk through the table. The exact price is `totalPrice`.
++From an outside AI model's delivery (dot 0620), read, with these comments mended.
++-/
++namespace LoomE3.TableShelf
++open LoomE3 Table14
++set_option maxHeartbeats 10000000
++set_option maxRecDepth 10000
++private theorem width_pos (x : Nat) : 0 < bits x := by
++  unfold bits; split <;> omega
++private theorem width_pow (x : Nat) : x < 2 ^ bits x := by
++  by_cases h:x=0
++  · subst x; decide
++  · simp [bits,h]; exact Nat.lt_log2_self
++private theorem width_upper {x b : Nat} (hb:0<b) (h:x < 2^b) : bits x ≤ b := by
++  by_cases hz : x=0
++  · subst x; simp [bits]; omega
++  · have := (Nat.log2_lt hz).2 h
++    simp [bits,hz]; omega
++private theorem width_mono {x y:Nat} (h:x≤y) : bits x ≤ bits y :=
++  width_upper (width_pos y) (Nat.lt_of_le_of_lt h (width_pow y))
++private theorem of_width {x b:Nat} (h:bits x≤b) : x<2^b :=
++  Nat.lt_of_lt_of_le (width_pow x) (Nat.pow_le_pow_right (by decide) h)
++def pw1 (L:Nat) : Nat := bits (4*L+4)
++private theorem pw_upper {a b L : Nat} (ha:a≤L) (hb:b≤L) : pw a b ≤ pw1 L := by
++  unfold pw pw1
++  apply width_mono
++  omega
++private theorem cmpBound {x y L : Nat} (hx:bits x≤L) (hy:bits y≤L) :
++    (compareQuote x y).price ≤ ⟨4*L+4+4*pw1 L,2⟩ := by
++  have hp:=pw_upper hx hy
++  have hm:max (bits x) (bits y)≤L:= by omega
++  by_cases he:bits x=bits y
++  · simp [he] at hp
++    simp [compareQuote,he,Pair.le_def,Quote.price,Quote.known]
++    omega
++  · simp [compareQuote,he,Pair.le_def,Quote.price,Quote.known]
++    omega
++private theorem subBound {x y L : Nat} (hx:bits x≤L) (hy:bits y≤L) :
++    (subQuote x y).price ≤ ⟨5*L+2+4*pw1 L,L⟩ := by
++  have hp:=pw_upper hx hy
++  have hm:max (bits x) (bits y)≤L:= by omega
++  have hs:bits (x-y) ≤ bits x:=width_mono (Nat.sub_le x y)
++  simp [Pair.le_def,subQuote,Quote.price]
++  omega
++private theorem addBound {x y L : Nat} (hx:bits x≤L) (hy:bits y≤L) (hs:bits (x+y)≤L) :
++    (addQuote x y).price ≤ ⟨5*L+3+4*pw1 L,L⟩ := by
++  have hp:=pw_upper hx hy
++  have hm:max (bits x) (bits y)≤L:= by omega
++  simp [Pair.le_def,addQuote,Quote.price]
++  omega
++def zeroW (L:Nat) := 9*L+24+8*pw1 L
++private theorem zerosBound (d L:Nat) (hL:bits d≤L) :
++    zerosPrice d ≤ ⟨27+d*zeroW L,2+d*(7+L)⟩ := by
++  induction d with
++  | zero=>
++    have hz:zerosPrice 0=⟨27,2⟩:=by decide
++    rw [hz]
++    simp [Pair.le_def]
++  | succ d ih=>
++    have hL':bits d≤L:=Nat.le_trans (width_mono (Nat.le_succ d)) hL
++    have hc := cmpBound hL (Nat.le_trans (width_mono (Nat.zero_le (d+1))) hL)
++    have hs := subBound hL (Nat.le_trans (width_mono (show 1 ≤ d+1 by omega)) hL)
++    have h:=ih hL'
++    simp [Pair.le_def] at hc hs h
++    simp only [zerosPrice,Pair.add_W,Pair.add_C,Pair.le_def]
++    simp [Nat.add_mul,zeroW] at h ⊢
++    omega
++
++private theorem sum_widths_bound (xs:List (Key×Nat)) (b:Nat)
++    (hb:∀ kv∈xs, bits kv.2≤b) :
++    ((valChanges xs).map fun kv=>kv.2.h).sum ≤ xs.length*b := by
++  induction xs with
++  | nil=>simp [valChanges]
++  | cons x xs ih=>
++    have hx:=hb x (by simp)
++    have ht:=ih (fun v hv=>hb v (List.mem_cons_of_mem _ hv))
++    simp [valChanges,Value.h,Nat.add_mul] at ht ⊢
++    omega
++private theorem writesBound (d b:Nat) (xs:List (Key×Nat))
++    (hx:∀ kv∈xs,kv.1.length=d) (hb:∀ kv∈xs,bits kv.2≤b) :
++    writesPrice (valChanges xs) ≤ ⟨1+xs.length*(34*d+22+b), xs.length*(5*d+2)⟩ := by
++  have h:∀ kv∈valChanges xs,kv.1.length=d := by
++    intro kv hm
++    change kv ∈ xs.map (fun (k,v) => (k, Value.nat v)) at hm
++    have hh : ∃ x ∈ xs, (fun (k,v) => (k, Value.nat v)) x = kv := List.mem_map.mp hm
++    obtain ⟨⟨k,v⟩,hmem,heq⟩:=hh
++    subst kv
++    exact hx (k,v) hmem
++  rw [writes_price_fixed d (valChanges xs) h]
++  have hh:=sum_widths_bound xs b hb
++  simp only [valChanges,List.length_map,List.map_map,Pair.le_def] at hh ⊢
++  simp [Nat.mul_add] at *
++  omega
++
++private theorem lastNat_bound (xs:List (Key×Nat)) (j:Key) (init b:Nat)
++    (hi:init<2^b) (hb:∀ kv∈xs, bits kv.2≤b) : lastNat init j xs < 2^b := by
++  induction xs generalizing init with
++  | nil=>exact hi
++  | cons kv xs ih=>
++    rcases kv with ⟨q,v⟩
++    rw [lastNat]
++    apply ih
++    · split
++      · exact of_width (hb (q,v) (by simp))
++      · exact hi
++    · intro w hw; exact hb w (List.mem_cons_of_mem _ hw)
++private theorem listSum_bound (f:Key→Nat) (ks:List Key) (b:Nat)
++    (hb:∀ j∈ks,f j<2^b) : (ks.map f).sum ≤ ks.length*2^b := by
++  induction ks with
++  | nil=>simp
++  | cons k ks ih=>
++    have hx:=hb k (by simp)
++    have ht:=ih (fun j hj=>hb j (List.mem_cons_of_mem _ hj))
++    simp [Nat.add_mul]
++    omega
++
++def rowW (d A:Nat) := 19+8*d+5*A+4*pw1 A
++private theorem readsBound (f:Key→Nat) (ks:List Key) (acc d A:Nat)
++    (hA:0<A) (hk:∀ j∈ks,j.length=d) (hs:acc+(ks.map f).sum<2^A) :
++    readsPrice f ks acc ≤ ⟨1+ks.length*rowW d A,ks.length*A⟩ := by
++  induction ks generalizing acc with
++  | nil=>simp [readsPrice,Pair.le_def]
++  | cons k ks ih=>
++    have hk0:=hk k (by simp)
++    have ht:=hk
++    have heq:(acc+ f k)+(ks.map f).sum<2^A:=by
++      simp at hs
++      omega
++    have ha:acc<2^A:=by omega
++    have hf:f k<2^A:=by omega
++    have hab:acc+f k<2^A:=by omega
++    have hread:=read_price_bound k
++    rw [hk0] at hread
++    have hreadC:(readPrice k).C=0:=rfl
++    have hadd:=addBound (width_upper hA ha) (width_upper hA hf) (width_upper hA hab)
++    have hrest:=ih (acc+f k) (fun j hj=>hk j (List.mem_cons_of_mem _ hj)) heq
++    simp only [Pair.le_def] at hadd hrest
++    simp only [readsPrice, Pair.add_W,Pair.add_C,Pair.le_def,List.length_cons,hreadC]
++    simp [Nat.add_mul,rowW] at hrest ⊢
++    omega
++
++/-- d levels, u changes, r reads, numbers of at most b binary digits. A sum of r such numbers has at most b + bits r. -/
++def tableAllowance (d u r b:Nat) : Pair :=
++  let L := bits d
++  let A := b+bits r
++  ⟨51+d*zeroW L+u*(34*d+22+b)+r*rowW d A,
++    2+d*(7+L)+u*(5*d+2)+r*A⟩
++
++theorem totalPrice_le_tableAllowance (d b:Nat) (xs:List (Key×Nat)) (ks:List Key)
++    (hb:0<b) (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d)
++    (hv:∀ kv∈xs,bits kv.2≤b) :
++    totalPrice d xs ks ≤ tableAllowance d xs.length ks.length b := by
++  have hz:=zerosBound d (bits d) (Nat.le_refl _)
++  have hw:=writesBound d b xs hx hv
++  have h0:0<2^b:=Nat.two_pow_pos _
++  have hsum:=listSum_bound (fun j=>lastNat 0 j xs) ks b
++    (fun j _=>lastNat_bound xs j 0 b h0 hv)
++  have hm:ks.length*2^b < 2^(b+bits ks.length) := by
++    rw [Nat.pow_add,Nat.mul_comm (2^b)]
++    exact Nat.mul_lt_mul_of_pos_right (width_pow _) h0
++  have hr:=readsBound (fun j=>lastNat 0 j xs) ks 0 d (b+bits ks.length)
++    (by omega) hk (by simp only [Nat.zero_add]; exact Nat.lt_of_le_of_lt hsum hm)
++  simp only [Pair.le_def] at hz hw hr
++  simp [totalPrice,tableAllowance,Pair.add_W,Pair.add_C,Pair.le_def]
++  omega
++
++theorem typedReturnWithAllowance (d b:Nat) (xs:List (Key×Nat)) (ks:List Key)
++    (hb:0<b) (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d)
++    (hv:∀ kv∈xs,bits kv.2≤b) :
++    Returns program (input d xs ks) (.nat ((ks.map fun j=>lastNat 0 j xs).sum)) (totalPrice d xs ks) ∧
++    totalPrice d xs ks ≤ tableAllowance d xs.length ks.length b :=
++  ⟨typedReturns d xs ks hx hk, totalPrice_le_tableAllowance d b xs ks hb hx hk hv⟩
++
++/-- With this allowance or more, a run that nobody interrupts returns the sum of what was read; there is no other run, and it pays the exact price. -/
++theorem enough (d b:Nat) (xs:List (Key×Nat)) (ks:List Key) (k:Pair)
++    (hb:0<b) (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d)
++    (hv:∀ kv∈xs,bits kv.2≤b) (hg:tableAllowance d xs.length ks.length b≤k) :
++    ∃ o, Runs program none (input d xs ks) k o ∧
++      (∀ o', Runs program none (input d xs ks) k o' → o'=o) ∧
++      o.result=.returned (.nat ((ks.map fun j=>lastNat 0 j xs).sum)) ∧
++      total o.trace=totalPrice d xs ks ∧ k=totalPrice d xs ks+o.bal := by
++  have bound:=totalPrice_le_tableAllowance d b xs ks hb hx hk hv
++  have hcover : totalPrice d xs ks ≤ k := ⟨Nat.le_trans bound.1 hg.1,Nat.le_trans bound.2 hg.2⟩
++  obtain ⟨o,hr,hu,hret,_⟩:=typedReturns d xs ks hx hk k
++  exact ⟨o,hr,hu,hret hcover⟩
++
++/-- A way that is too long or too short: no run returns anything, whatever the allowance. -/
++theorem malformedPositionNoReturn {d xs ks σ k o v}
++    (h:(∃ kv∈xs,kv.1.length≠d) ∨ ∃ j∈ks,j.length≠d)
++    (hr:Runs program σ (input d xs ks) k o) : o.result≠.returned v :=
++  whole_outside h hr
++
++/-! The two inputs of the shelf, and the empty table. They pay 478 and 43, and 3174 and 339. -/
++example : tableAllowance 1 3 3 4=⟨527,49⟩ := by decide
++example : tableAllowance 2 16 16 7=⟨3655,404⟩ := by decide
++example : totalPrice 0 [] []=⟨51,2⟩ := by decide
++/-! Leaving out the reads, or the changes, would be too little. -/
++example : ¬ totalPrice 1 [([1],7),([3],5),([1],9)] [[1],[3],[0]]
++    ≤ tableAllowance 1 3 0 4 := by rw [Pair.le_def]; decide
++example : ¬ totalPrice 1 [([1],7),([3],5),([1],9)] [[1],[3],[0]]
++    ≤ tableAllowance 1 0 3 4 := by rw [Pair.le_def]; decide
++
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index bc122bb587c7b4cc2f4499d5f580611b5bccce4c..6cb6ca024d751427a08fdb7cf2f2c1cc0bf9597f 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -10,7 +10,7 @@ open Lean Elab Command LoomE3
+ namespace ShelfAudit       -- so that a proof file may call something of its own `same`
+ 
+ def named : List Name := [
+-  /- 01 to 05 -/ `LoomE3.First01.whole, `LoomE3.First01.enters, `LoomE3.First02.whole, `LoomE3.First02.enters, `LoomE3.First03.whole, `LoomE3.First03.enters,
++  /- 01 to 05 -/ `LoomE3.First01.whole, `LoomE3.First01.enters, `LoomE3.First02.whole, `LoomE3.First02.enters, `LoomE3.First03.whole, `LoomE3.First03.enters, `LoomE3.First03.enough,
+     `LoomE3.First04.whole, `LoomE3.First04.answer_numbers, `LoomE3.First04.otherwise, `LoomE3.First04.enters, `LoomE3.First05.whole, `LoomE3.First05.enters,
+   /- 06 -/ `LoomE3.ShelfDouble.answerRun, `LoomE3.ShelfDouble.doubleRun, `LoomE3.ShelfDouble.whole, `LoomE3.ShelfDouble.enters_double,
+   /- 07 -/ `LoomE3.ShelfDifference.whole, `LoomE3.ShelfDifference.everyRun, `LoomE3.ShelfDifference.price_numbers,
+@@ -26,7 +26,7 @@ def named : List Name := [
+     `LoomE3.ShelfPoly.Irreducible.scaled,
+   /- 13 -/ `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos,
+   /- 14 -/ `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.whole_outside, `LoomE3.TableShelf.ordinaryReturned,
+-    `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
++    `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.enough, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
+     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
+   /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
+     `LoomE3.Behaves.any_run]
+@@ -63,6 +63,10 @@ example (x : Value) : Returns First02.program x (match x with | .nat n => .nat (
+   | _ => exact First02.whole _
+ example (x : Value) : Returns First03.program x (match x with | .nat n => .nat (n * (n + 1) / 2) | _ => .case ⟨"option", 2⟩ 0 (.tuple []))
+     (match x with | .nat n => ⟨3, 0⟩ + First03.sumPrice n | _ => ⟨8, 0⟩) := by cases x <;> exact First03.whole _
++/-- An allowance for 03 that is always enough, from n and its digits alone. -/
++example (n : Nat) (k : Pair) (hW : 30 + n * (14 * bits n + 19 + 12 * bits (6 * bits n + 4)) ≤ k.W) (hC : 2 + n * (3 * bits n + 2) ≤ k.C) :
++    ∃ o, Runs First03.program none (.nat n) k o ∧ (∀ o', Runs First03.program none (.nat n) k o' → o' = o) ∧ o.result = .returned (.nat (n * (n + 1) / 2)) :=
++  let ⟨o, h, u, e, _⟩ := First03.enough n k ⟨hW, hC⟩; ⟨o, h, u, e⟩
+ /-- With a the digits of n + 1 and s those of the sum so far, 1 + 2 + … + n. -/
+ example (n a s : Nat) (ha : a = bits (n + 1)) (hs : s = bits (n * (n + 1) / 2)) : First03.sumPrice 0 = ⟨27, 2⟩ ∧ First03.sumPrice (n + 1) =
+     ⟨17 + 6 * a + s + 3 * max a s + 8 * bits (2 * (a + 1 + 2)) + 4 * bits (2 * (a + s + 2)) + (if a = 1 then 2 else 0),
+@@ -334,6 +338,12 @@ example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (
+     v = .nat (ks.map fun j => TableShelf.lastNat 0 j xs).sum ∧ TableShelf.totalPrice d xs ks ≤ k ∧ total o.trace = TableShelf.totalPrice d xs ks := typedAnyReturn hx hk h hv
+ example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (hl : (∃ c ∈ xs, c.1.length ≠ d) ∨ ∃ j ∈ ks, j.length ≠ d)
+     (σ : Schedule) (k : Pair) (o : Outcome) (v : Value) (h : Runs TableShelf.program σ (TableShelf.input d xs ks) k o) : o.result ≠ .returned v := whole_outside hl h
++/-- An allowance that is always enough, from sizes alone: d levels, u changes, r places, and b, which is at least 1 and the digits of the largest number written. -/
++example (d b : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (k : Pair) (hb : 0 < b) (hx : ∀ c ∈ xs, c.1.length = d) (hk : ∀ j ∈ ks, j.length = d) (hv : ∀ c ∈ xs, bits c.2 ≤ b)
++    (hW : 51 + d * (9 * bits d + 24 + 8 * bits (4 * bits d + 4)) + xs.length * (34 * d + 22 + b) + ks.length * (19 + 8 * d + 5 * (b + bits ks.length) + 4 * bits (4 * (b + bits ks.length) + 4)) ≤ k.W)
++    (hC : 2 + d * (7 + bits d) + xs.length * (5 * d + 2) + ks.length * (b + bits ks.length) ≤ k.C) :
++    ∃ o, Runs TableShelf.program none (TableShelf.input d xs ks) k o ∧ o.result = .returned (.nat (ks.map fun j => TableShelf.lastNat 0 j xs).sum) :=
++  let ⟨o, h, _, e, _⟩ := TableShelf.enough d b xs ks k hb hx hk hv ⟨hW, hC⟩; ⟨o, h, e⟩
+ example (x : Value) : TableShelf.program.enters none x = x.ok TableShelf.program := enters_table x
+ /-- The input, and the last number written to a way, else n. -/
+ example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) : TableShelf.input d xs ks =
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index ebd71621baf34371158131af6eb34e502497a97b..63237435c99ad1ca27dcd14e6ec6e8b22340e5f0 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -95,6 +95,20 @@ FAULTS = [                                       # title, file, text, instead; n
+     ("what 01 answers is said by the program itself, all proofs mended", *first("01 answer whole", ITSELF + "theorem whole (x : Value) : Returns program x (answer x) (price x) := answer_is x ▸ whole0 x")),
+     ("the theorem on 01 speaks of numbers only, all proofs mended", *first("01 whole", """
+ theorem whole (x : Value) (_ : ∃ n, x = .nat n := by exact ⟨_, rfl⟩) : Returns program x (answer x) (price x) := whole0 x""")),
++    ("the allowance of 03 is larger than the page says, all proofs mended", "Shelf/Allowance.lean", "theorem enough ", "theorem enough0 ", """
++theorem LoomE3.First03.enough (n : Nat) (k : LoomE3.Pair) (h : LoomE3.First03.enoughFor n + ⟨1, 0⟩ ≤ k) :
++    ∃ o, LoomE3.Runs LoomE3.First03.program none (.nat n) k o ∧ (∀ o', LoomE3.Runs LoomE3.First03.program none (.nat n) k o' → o' = o) ∧
++      o.result = .returned (.nat (LoomE3.First03.upTo n)) ∧ LoomE3.total o.trace = LoomE3.First03.price (.nat n) :=
++  LoomE3.First03.enough0 n k ⟨Nat.le_trans (Nat.le_add_right ..) h.1, Nat.le_trans (Nat.le_add_right ..) h.2⟩
++"""),
++    ("the allowance of 14 says that something returns, not what, all proofs mended", "Shelf/Table/Allowance.lean", "theorem enough ", "theorem enough0 ", """
++open LoomE3 LoomE3.TableShelf Table14 in
++theorem LoomE3.TableShelf.enough (d b:Nat) (xs:List (Key×Nat)) (ks:List Key) (k:Pair)
++    (hb:0<b) (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d)
++    (hv:∀ kv∈xs,bits kv.2≤b) (hg:tableAllowance d xs.length ks.length b≤k) :
++    ∃ o v, Runs program none (input d xs ks) k o ∧ o.result=.returned v :=
++  let ⟨o,h,_,e,_⟩ := enough0 d b xs ks k hb hx hk hv hg; ⟨o,_,h,e⟩
++"""),
+     ("the price of 02 is called whatever it costs, all proofs mended", *first("02 price whole", """
+ noncomputable def price (x : Value) : Pair := if h : ∃ p, Returns program x (answer x) p then choose h else ⟨0, 0⟩
+ theorem whole (x : Value) : Returns program x (answer x) (price x) := by
+diff --git a/reference/lean/E3-shelf/checks/fingerprints.txt b/reference/lean/E3-shelf/checks/fingerprints.txt
+index a1469b11dda034d0b56135b752c293e871712999..bcd587f5d3b018388852085e967a17454beb7a87 100644
+--- a/reference/lean/E3-shelf/checks/fingerprints.txt
++++ b/reference/lean/E3-shelf/checks/fingerprints.txt
+@@ -4,6 +4,7 @@ LoomE3.First01.enters eb7554a86637dbc81cbccccf657c7e2ef92f589bae70087a629abe0c06
+ LoomE3.First01.whole a147b265bc3d6694b901b7eeb36767caaf9a11c273bc1270da109cf66f693936
+ LoomE3.First02.enters ac993d3fcb6e65828b91eb0c3c8f1c3088650363e891359fc5029ef0c0f0eff2
+ LoomE3.First02.whole 304d5e25e2d461bfbb431b6e51159346a002a8c333a3040ab86f8afe4236e7f0
++LoomE3.First03.enough 0690ba0141426a1428c6f3dddf9e54f3f26c758fc92a1bc1cea2ae4b213e847d
+ LoomE3.First03.enters 912f1b1c1f5cd0182f7d22d6a4a893a03e8cf782bb7d26442880f1aa4c1cfb0b
+ LoomE3.First03.whole 9d05431125b530c642ef4c092317b844f7f44b0379e5cff206331c0720da0d79
+ LoomE3.First04.answer_numbers 7c0cabca55f06d1a47768aef87a4e46fd034befc76e8643c7a4b5875cc7364f0
+@@ -53,6 +54,7 @@ LoomE3.ShortestShelf.shelfNegativeRun 49620ecd8e71b3d4bdbbdc11f14b2f3af1dbfe7be6
+ LoomE3.ShortestShelf.shelfNoPathRun 4d22550ddc144c40e889a28291a08b72f4bae1eee6a5c3aba0c26694a8c7589d
+ LoomE3.ShortestShelf.shelfShortestRun 3bbc88264f61c702041ded26bf722a2557e7f01fb37bf96c09755c8a7052e3ec
+ LoomE3.TableShelf.change_raw_any 733175f171f17c150f22db84b1b30a1870c60af645e3cc3d497ad458553de17b
++LoomE3.TableShelf.enough 79006e5ddf32a4af0c620367204ad090a3bd5447c28497f26395c7c1939e7df5
+ LoomE3.TableShelf.enters_table a159d6521576fa4eafad91fa202b13befd48ab59bd33c409a5df9d442e7693a9
+ LoomE3.TableShelf.ordinaryReturned 2499d298212a64be06368f41dc5be8013cd69b78151e61ff8d4a0f528f0eba64
+ LoomE3.TableShelf.outside 7dab9f410340dffc54b327ae1a77ed26bbddc91d1d3df4a8a242c219b6633272

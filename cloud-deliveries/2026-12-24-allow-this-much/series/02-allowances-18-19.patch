@@ -1,0 +1,1779 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 45014435da6f82f94755c25b82ee76e0fd8d3255..193ca1705bae35e1c0f3af41553a47b81740f0ef 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -6,7 +6,7 @@
+ - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
+ - 13, the least distance of a binary code ([its page](../../../examples/13-code-distance/README.md)): `data/13-code-distance.json`. Only one of its 38 definitions is written anew: `xor`, for which edition 3 compared two bits, is now one operation.
+ 
+-For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
++For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question, and for 17, 18 and 19 [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+ 
+ Four are written for edition 4 alone:
+ 
+@@ -59,12 +59,15 @@ If the shelf has one of these four programs, or 10 in edition 4, its file there
+ 
+ - If a run returns `sorting.0(⟨⟩)`, the network is valid, and every list of n natural numbers comes out rearranged in ascending order, not only those of zeros and ones that the program looks at. If it returns `sorting.1(j)`, the network is valid, j < 2^n, and it fails on input j: the list with binary digit i of j on wire i (`Network.check_run_sound`). For every input, allowance and schedule.
+ - From some price on, each run on a valid network that nobody interrupts returns: yes if the network sorts everything, no if it doesn't (`typed_returns`; `yes_iff` and `no_iff` in `Pins`). Nothing else gets a yes or a no (`malformed_no_claim`).
++- **An allowance that is always enough,** for s comparators on n wires, bits(s) being the number of binary digits of s: 2^n · (30n + s(2n + 9) + 30) + (n + s + 2)(480n + 25 · bits(s) + 600) work and 2^n · (8n + 3s + 7) + (n + s + 2)(30n + 2 · bits(s) + 45) construction (`Network.enough` in `Shelf4/Network/Price.lean`). In our trials it was between 1.2 and 4 times what the run paid.
+ - A network that sorts all lists of zeros and ones sorts all lists of natural numbers (`zeroOne`). This one speaks of networks alone, not of Loom.
+ 
+ **Program 19.** The input is a number n.
+ 
+ - If a run on n returns anything, it returns the number of the primes below n (`ShelfCount.countRun`). *The primes below n* are a list that holds each q < n with `PrimeNat q`, the word of program 08, and holds it once (`mem_primesBelow`, `primesBelow_nodup`). This holds for every n, 0 included, every allowance and every schedule. On an input that isn't a number a run returns `option.0(⟨⟩)` or nothing.
+ - For every n there is an allowance with which, without a schedule, the run returns that number (`countReturns`), and the edition lets every n in (`entersCount`).
++- The exact price is `CountPrice.price`, a sum over the turns (`whole`, `whole_prime` in `Shelf4/Count/Price.lean`).
++- **An allowance that is always enough** (`enough` in `Shelf4/Count/Allowance.lean`): let r be a number with n ≤ r², q the number of primes below r, L the number of binary digits of n, and T = (L + 3)²(r + q + L + 1) + r². Then n · (r + 43q + 46L + 24) + 30T work and n · (12q + 12L + 6) + 2T construction. For n from 300 to 1,048,577 it was at most 2.6 times what the run pays.
+ 
+ **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
+ 
+@@ -128,7 +131,7 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
+ - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
+ - That programs 08, 10 and 13 in `data` compute what those of edition 3 on the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
+ - What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 and 19 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
++- How dear programs 10 and 13 are, but for the inputs in the table above; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
+ 
+ ## What to read
+ 
+@@ -142,8 +145,8 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Prime`, `Shelf4/Pell`, `Shelf4/Code` | programs 08, 10 and 13, written by a script from `data`, and their proofs |
+ | `Shelf4/Proth` | program 16: `Math.lean` without Loom, then the program, its meaning and its price |
+ | `Shelf4/Rows` | program 17: `Math.lean`, `Existence.lean` and `Plain.lean` without Loom, then the program, both directions (`Main.lean`, `Whole.lean`) and the prices (`Allowance.lean`) |
+-| `Shelf4/Network` | program 18: `Zeros.lean`, `Rearranged.lean`, `Columns.lean` and `Search.lean` without Loom, then the program and its proof; `Pins.lean` says every statement and word once more |
+-| `Shelf4/Count` | program 19: rows of digits (`Mask.lean`, `Fields.lean`) and the sieve (`Sieve.lean`), all without Loom, then the program and its proof |
++| `Shelf4/Network` | program 18: `Zeros.lean`, `Rearranged.lean`, `Columns.lean` and `Search.lean` without Loom, then the program and its proof, and the allowance (`Price.lean` and the four files `Price…`); `Pins.lean` says the statements and words once more |
++| `Shelf4/Count` | program 19: rows of digits (`Mask.lean`, `Fields.lean`) and the sieve (`Sieve.lean`), all without Loom, then the program and its proof, its price (`Price.lean`) and the allowance (`Allowance.lean`) |
+ | `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+ 
+ ## Check
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index f1f6842d5b986ca88d4b1b469de5e003a02935f5..79cd466982dbb36ae9b05f39659258f290675e1e 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -8,5 +8,7 @@ import Shelf4.Rows.Examples
+ import Shelf4.Rows.Plain
+ import Shelf4.Rows.Allowance
+ import Shelf4.Network.Answered
++import Shelf4.Network.Price
+ import Shelf4.Count.Proved
++import Shelf4.Count.Allowance
+ import Shelf4.First
+diff --git a/reference/lean/E4-shelf/Shelf4/Count/Allowance.lean b/reference/lean/E4-shelf/Shelf4/Count/Allowance.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5b74e0d0d58aeb071be1f2f956686edcbf48d43
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Count/Allowance.lean
+@@ -0,0 +1,503 @@
++import Shelf4.Count.Price
++/-
++Program 19 counts the primes below N. How much must one allow it? A formula for paper that is always enough.
++
++Take r with N ≤ r·r, the root of N rounded up, and q, how many primes are below r (a larger q does no harm).
++With L = bits N and T = (L+3)²·(r + q + L + 1) + r² the allowance is
++  work N·(r + 43·q + 46·L + 24) + 30·T, construction N·(12·q + 12·L + 6) + 2·T.
++Where the parts come from: the loop looks at r numbers and reads the row of N bits each time, N·r; each of the q primes
++strikes once through the row, 43·N; the count at the end has L rounds of 46·N. T holds everything that has to do with the
++sizes of small numbers; for a large N it hardly counts.
++-/
++namespace LoomE4.CountPrice
++open CountGenerated
++open LoomE3.ShelfPrime (PrimeNat)
++
++/-- Enough for program 19 on N, if N ≤ r·r and at most q primes are below r: `enough`. -/
++def allowance (N r q : Nat) : Pair :=
++  let L := bits N
++  let T := (L + 3) * (L + 3) * (r + q + L + 1) + r * r
++  ⟨N * (r + 43 * q + 46 * L + 24) + 30 * T, N * (12 * q + 12 * L + 6) + 2 * T⟩
++
++/-! ### Widths -/
++
++/-- What is less than 32 times as large as N + 1 has at most five digits more than N. -/
++theorem bits_five {N x : Nat} (h : x ≤ 31 * N + 31) : bits x ≤ bits N + 5 :=
++  (lt_two_pow_iff_bits_le (by omega)).1 (by have := lt_two_pow_bits N; rw [Nat.pow_add]; omega)
++
++/-- Twice as large, at most one digit more. -/
++theorem bits_one {N x : Nat} (h : x ≤ 2 * N + 1) : bits x ≤ bits N + 1 :=
++  (lt_two_pow_iff_bits_le (by omega)).1 (by have := lt_two_pow_bits N; rw [Nat.pow_add]; omega)
++
++/-- Three times as large, at most two digits more. -/
++theorem bits_two {N x : Nat} (h : x ≤ 3 * N + 3) : bits x ≤ bits N + 2 :=
++  (lt_two_pow_iff_bits_le (by omega)).1 (by have := lt_two_pow_bits N; rw [Nat.pow_add]; omega)
++
++/-- A number has at most one digit more than its size. -/
++theorem bits_le_succ (N : Nat) : bits N ≤ N + 1 :=
++  (lt_two_pow_iff_bits_le (by omega)).1 (Nat.lt_trans (Nat.lt_succ_self N) Nat.lt_two_pow_self)
++
++/-- A shift to the left by s adds at most s digits. -/
++theorem bits_shl (v s : Nat) : bits (v <<< s) ≤ bits v + s := by
++  rw [shl_width]; have := bits_pos v; split <;> omega
++
++/-- One shifted by s has s + 1 digits. -/
++theorem bits_one_shl (s : Nat) : bits (1 <<< s) = 1 + s := by
++  rw [shl_width]; rfl
++
++/-- A shift to the right makes nothing longer. -/
++theorem bits_shr (v s : Nat) : bits (v >>> s) ≤ bits v := bits_mono (Nat.shiftRight_le v s)
++
++/-- A conjunction is no longer than either operand. -/
++theorem bits_and (x y : Nat) : bits (x &&& y) ≤ bits x ∧ bits (x &&& y) ≤ bits y :=
++  ⟨bits_mono Nat.and_le_left, bits_mono Nat.and_le_right⟩
++
++/-! ### The price of one operation
++
++N only bounds the small share 4·p of each price: as long as the operands have not many more than N digits, p is at most
++bits N + 5. -/
++
++/-- A sum. -/
++theorem add_cost {N x y : Nat} (h : 2 * (bits x + bits y + 2) ≤ 31 * N + 31) :
++    (addQuote x y).price.W ≤ bits x + bits y + 3 * max (bits x) (bits y) + 4 * bits N + 23 ∧
++      (addQuote x y).price.C ≤ max (bits x) (bits y) + 1 := by
++  have p := bits_five h
++  have r := (add_range x y).2
++  simp only [addQuote, Quote.price, pw, addHi] at *
++  omega
++
++/-- A difference. -/
++theorem sub_cost {N x y : Nat} (h : 2 * (bits x + bits y + 2) ≤ 31 * N + 31) :
++    (subQuote x y).price.W ≤ 2 * bits x + bits y + 2 * max (bits x) (bits y) + 4 * bits N + 22 ∧
++      (subQuote x y).price.C ≤ bits x := by
++  have p := bits_five h
++  have r := bits_mono (Nat.sub_le x y)
++  simp only [subQuote, Quote.price, pw] at *
++  omega
++
++/-- A comparison. -/
++theorem compare_cost {N x y : Nat} (h : 2 * (bits x + bits y + 2) ≤ 31 * N + 31) :
++    (compareQuote x y).price.W ≤ bits x + bits y + 2 * min (bits x) (bits y) + 4 * bits N + 24 ∧
++      (compareQuote x y).price.C = 2 := by
++  have p := bits_five h
++  simp only [compareQuote, pw] at *
++  refine ⟨?_, ?_⟩ <;> split <;> simp only [Quote.price, Quote.known] <;> omega
++
++/-- A product. -/
++theorem mul_cost {N x y : Nat} (h : 2 * (bits x + bits y + 2) ≤ 31 * N + 31) :
++    (mulQuote x y).price.W ≤ bits x * bits y + 5 * (bits x + bits y) + 8 * bits N + 40 ∧
++      (mulQuote x y).price.C = bits (x * y) := by
++  have p := bits_five h
++  simp only [mulQuote, Quote.price, pw] at *
++  exact ⟨by omega, trivial⟩
++
++/-- A conjunction. -/
++theorem and_cost {N x y : Nat} (h : 2 * (bits x + bits y + 2) ≤ 31 * N + 31) :
++    (andQuote x y).price.W ≤ bits x + bits y + 2 * min (bits x) (bits y) + 4 * bits N + 21 ∧
++      (andQuote x y).price.C ≤ min (bits x) (bits y) := by
++  have p := bits_five h
++  have r := bits_and x y
++  simp only [andQuote, Quote.price, pw, bitSteps] at *
++  omega
++
++/-- A disjunction. -/
++theorem or_cost {N x y : Nat} (h : 2 * (bits x + bits y + 2) ≤ 31 * N + 31) :
++    (orQuote x y).price.W ≤ bits x + bits y + 2 * max (bits x) (bits y) + 4 * bits N + 21 ∧
++      (orQuote x y).price.C = max (bits x) (bits y) := by
++  have p := bits_five h
++  have r := or_width x y
++  simp only [orQuote, Quote.price, pw, bitSteps] at *
++  omega
++
++/-- An exclusive or; the construction is that of the result. -/
++theorem xor_cost {N x y : Nat} (h : 2 * (bits x + bits y + 2) ≤ 31 * N + 31) :
++    (xorQuote x y).price.W ≤ bits x + bits y + 2 * max (bits x) (bits y) + 4 * bits N + 21 ∧
++      (xorQuote x y).price.C ≤ max (bits x) (bits y) := by
++  have p := bits_five h
++  have r : bits (x ^^^ y) ≤ max (bits x) (bits y) :=
++    (lt_two_pow_iff_bits_le (by have := bits_pos x; omega)).1 (Nat.xor_lt_two_pow
++      ((lt_two_pow_iff_bits_le (by have := bits_pos x; omega)).2 (by omega))
++      ((lt_two_pow_iff_bits_le (by have := bits_pos x; omega)).2 (by omega)))
++  simp only [xorQuote, Quote.price, pw, bitSteps] at *
++  omega
++
++/-- A shift to the left. The price reserves room for the greatest amount of as many digits as y, at most 2·y + 1. -/
++theorem shl_cost {N x y : Nat} (h : 2 * (bits x + 2 * y + 3) ≤ 31 * N + 31) :
++    (shlQuote x y).price.W ≤ 3 * bits x + 4 * y + 2 * bits y + 4 * bits N + 22 ∧ (shlQuote x y).price.C ≤ bits x + y := by
++  have hx := bits_pos x
++  have hm : mostOf (bits y) ≤ 2 * y + 1 := by
++    have h := (least_most y).1
++    have hp : 2 ^ bits y = 2 ^ (bits y - 1) * 2 := by
++      rw [← Nat.pow_succ]; congr 1; have := bits_pos y; omega
++    unfold leastOf at h
++    unfold mostOf
++    split at h
++    · next e => rw [e]; omega
++    · omega
++  have p : bits (2 * (bits x + mostOf (bits y) + 2)) ≤ bits N + 5 := bits_five (by omega)
++  have p' : bits (2 * (1 + 2)) ≤ bits N + 5 := bits_five (by omega)
++  simp only [shlQuote]
++  split <;> simp only [Quote.price, Quote.known] <;> omega
++
++/-- A shift to the right. -/
++theorem shr_cost {N x y : Nat} (h : 2 * (bits x + 2) ≤ 31 * N + 31) :
++    (shrQuote x y).price.W ≤ 3 * bits x + 2 * bits y + 4 * bits N + 20 ∧ (shrQuote x y).price.C ≤ bits x := by
++  have hx := bits_pos x
++  have hy := bits_pos y
++  have p := bits_five h
++  simp only [shrQuote, Quote.price]
++  split <;> omega
++
++/-! ### `repeat`: the span doubles, so the rounds together cost as much as twice the last one -/
++
++/-- The recurrence computes what Mask.lean speaks of. -/
++theorem repeatR_fst (v s n : Nat) : (repeatR v s n).1 = Count.repeatMask v s n := by
++  rw [repeatR, Count.repeatMask]
++  split
++  · exact repeatR_fst _ _ _
++  · rfl
++termination_by n - s
++
++/-- `repeat` until n bits are covered, for n ≤ M. K counts the rounds, at most. -/
++theorem repeat_cost {N M n : Nat} (hM : M ≤ N) (hn : n ≤ M) (K : Nat) : ∀ v s, 0 < s → bits v ≤ s → s ≤ 2 * M → n ≤ s * 2 ^ K →
++    (repeatR v s n).2.W + 14 * s ≤ 28 * M + (K + 1) * (27 * bits N + 99) ∧
++    (repeatR v s n).2.C + 4 * s ≤ 8 * M + (K + 1) * (bits N + 3) ∧ bits (repeatR v s n).1 ≤ 2 * M := by
++  have stop : ∀ v s, bits v ≤ s → s ≤ 2 * M → ¬ s < n → (repeatR v s n).2.W + 14 * s ≤ 28 * M + (27 * bits N + 99) ∧
++      (repeatR v s n).2.C + 4 * s ≤ 8 * M + (bits N + 3) ∧ bits (repeatR v s n).1 ≤ 2 * M := by
++    intro v s hv h2 h
++    rw [repeatR, ite_eq_right (by omega)]
++    have b := bits_le_succ N
++    have b1 : bits s ≤ bits N + 1 := bits_one (by omega)
++    have b2 : bits n ≤ bits N := bits_mono (by omega)
++    have c := compare_cost (N := N) (x := s) (y := n) (by omega)
++    simp only [fee, Pair.add_W, Pair.add_C]
++    omega
++  induction K with
++  | zero => intro v s hs hv h2 hK; simpa using stop v s hv h2 (by simp at hK; omega)
++  | succ K ih =>
++    intro v s hs hv h2 hK
++    rw [Nat.add_mul (K + 1) 1, Nat.add_mul (K + 1) 1, Nat.one_mul, Nat.one_mul]
++    by_cases h : s < n
++    · have e : (s + s) * 2 ^ K = s * 2 ^ (K + 1) := by rw [Nat.pow_succ, ← Nat.mul_two, Nat.mul_assoc, Nat.mul_comm 2]
++      have w := bits_shl v s
++      have o := or_width v (v <<< s)
++      have i := ih (v ||| (v <<< s)) (s + s) (by omega) (by omega) (by omega) (by omega)
++      have b := bits_le_succ N
++      have b1 : bits s ≤ bits N := bits_mono (by omega)
++      have b2 : bits n ≤ bits N := bits_mono (by omega)
++      have c := compare_cost (N := N) (x := s) (y := n) (by omega)
++      have l := shl_cost (N := N) (x := v) (y := s) (by omega)
++      have r := or_cost (N := N) (x := v) (y := v <<< s) (by omega)
++      have a := add_cost (N := N) (x := s) (y := s) (by omega)
++      rw [repeatR, ite_eq_left ⟨hs, h⟩]
++      simp only [fee, Pair.add_W, Pair.add_C]
++      generalize (K + 1) * (27 * bits N + 99) = X at *
++      generalize (K + 1) * (bits N + 3) = Y at *
++      omega
++    · have := stop v s hv h2 h
++      generalize (K + 1) * (27 * bits N + 99) = X at *
++      generalize (K + 1) * (bits N + 3) = Y at *
++      omega
++
++/-- A number of rounds that covers N from any start. -/
++theorem rounds {N n s : Nat} (hn : n ≤ N) (hs : 0 < s) : n ≤ s * 2 ^ bits N := by
++  have := lt_two_pow_bits N
++  have := Nat.mul_le_mul_right (2 ^ bits N) hs
++  omega
++
++/-- The products that stand in `repeat_cost`, multiplied out. -/
++theorem repeat_sums (L : Nat) : (L + 1) * (27 * L + 99) = 27 * (L * L) + 126 * L + 99 ∧ (L + 1) * (L + 3) = L * L + 4 * L + 3 := by
++  constructor <;> grind
++
++/-! ### `strike`: one prime costs 43 rows -/
++
++/-- Striking the multiples of p from p·p on out of a row of N bits. -/
++theorem strike_cost {N p a : Nat} (hp : 2 ≤ p) (hN : p * p < N) (ha : bits a ≤ N) :
++    (strikeR p (p * p) N a).2.W ≤ 43 * N + 27 * (bits N * bits N) + 149 * bits N + 193 ∧
++    (strikeR p (p * p) N a).2.C ≤ 12 * N + bits N * bits N + 5 * bits N + 3 := by
++  have hpp : 2 * p ≤ p * p := Nat.mul_le_mul_right p hp
++  have e := repeat_sums (bits N)
++  have r := repeat_cost (N := N) (M := max (N - p * p) p) (n := N - p * p) (by omega) (by omega) (bits N) 1 p (by omega)
++    (show 1 ≤ p by omega) (by omega) (rounds (by omega) (by omega))
++  generalize hR : repeatR 1 p (N - p * p) = R at r
++  have b := bits_le_succ N
++  have b1 : bits (p * p) ≤ bits N := bits_mono (by omega)
++  have b2 := bits_shl R.1 (p * p)
++  have b3 := bits_and a (R.1 <<< (p * p))
++  have s := sub_cost (N := N) (x := N) (y := p * p) (by omega)
++  have l := shl_cost (N := N) (x := R.1) (y := p * p) (by omega)
++  have n := and_cost (N := N) (x := a) (y := R.1 <<< (p * p)) (by omega)
++  have x := xor_cost (N := N) (x := a) (y := a &&& (R.1 <<< (p * p))) (by omega)
++  simp only [strikeR, hR, fee, Pair.add_W, Pair.add_C]
++  omega
++
++/-! ### `sieve`: r numbers are looked at, q of them struck -/
++
++/-- How many primes are below p, one step on. -/
++theorem primes_succ (p : Nat) : ((Count.primesBelow (p + 1)).length = (Count.primesBelow p).length + 1 ∧ PrimeNat p) ∨
++    ((Count.primesBelow (p + 1)).length = (Count.primesBelow p).length ∧ ¬ PrimeNat p) := by
++  unfold Count.primesBelow
++  rw [List.range_succ, List.filter_append]
++  by_cases h : PrimeNat p <;> simp [h]
++
++/-- What still stands when p has its turn is prime at p. -/
++theorem standing_prime {N p a : Nat} (hp : 2 ≤ p) (h : Count.Bits N p a) (hz : ¬ a &&& (1 <<< p) = 0) : PrimeNat p := by
++  rw [Count.and_bit] at hz
++  have t := (h p).1 (by simpa using hz)
++  refine ⟨hp, fun d hd => Classical.byContradiction fun hc => ?_⟩
++  have h1 : d ≠ 1 := fun e => hc (.inl e)
++  have h2 : d ≠ p := fun e => hc (.inr e)
++  have h0 : d ≠ 0 := by rintro rfl; have := Nat.eq_zero_of_zero_dvd hd; omega
++  have := Nat.le_of_dvd (by omega) hd
++  exact t.2.2 d (by omega) (by omega) (by omega) hd
++
++/-- A row of N bits has at most N digits. -/
++theorem row_width {N p a : Nat} (hN : 0 < N) (h : Count.Bits N p a) : bits a ≤ N :=
++  (lt_two_pow_iff_bits_le hN).1 (Nat.lt_pow_two_of_testBit _ fun k hk => by
++    cases e : a.testBit k
++    · rfl
++    · have := ((h k).1 e).1; omega)
++
++/-- One turn of the loop without the striking: read the row, compare, count on. -/
++theorem turn_cost {N p a : Nat} (hp : 2 ≤ p) (hN : p * p < N) (ha : bits a ≤ N) :
++    (mulQuote p p).price.W + (compareQuote (p * p) N).price.W + (addQuote p 1).price.W + (shlQuote 1 p).price.W +
++      (andQuote a (1 <<< p)).price.W + (compareQuote (a &&& (1 <<< p)) 0).price.W + 17 ≤
++        N + 10 * p + bits N * bits N + 49 * bits N + 181 ∧
++    (mulQuote p p).price.C + (compareQuote (p * p) N).price.C + (addQuote p 1).price.C + (shlQuote 1 p).price.C +
++      (andQuote a (1 <<< p)).price.C + (compareQuote (a &&& (1 <<< p)) 0).price.C ≤ 2 * p + 2 * bits N + 7 := by
++  have hpp : 2 * p ≤ p * p := Nat.mul_le_mul_right p hp
++  have b := bits_le_succ N
++  have b0 : bits 1 = 1 := rfl
++  have b0' : bits 0 = 1 := rfl
++  have bp := bits_pos p
++  have b1 : bits (p * p) ≤ bits N := bits_mono (by omega)
++  have b2 : bits p ≤ bits N := bits_mono (by omega)
++  have b3 := bits_one_shl p
++  have b4 := bits_and a (1 <<< p)
++  have b5 := Nat.mul_le_mul b2 b2
++  have m := mul_cost (N := N) (x := p) (y := p) (by omega)
++  have c := compare_cost (N := N) (x := p * p) (y := N) (by omega)
++  have s := add_cost (N := N) (x := p) (y := 1) (by omega)
++  have l := shl_cost (N := N) (x := 1) (y := p) (by omega)
++  have n := and_cost (N := N) (x := a) (y := 1 <<< p) (by omega)
++  have z := compare_cost (N := N) (x := a &&& (1 <<< p)) (y := 0) (by omega)
++  omega
++
++/-- The loop from p on, k turns before r. For each turn a share X, for each prime from p to r a share S. -/
++theorem sieve_cost {N r X S X' S' : Nat} (hN : 2 < N) (hr : N ≤ r * r)
++    (hX : X = N + 10 * r + bits N * bits N + 49 * bits N + 181) (hS : S = 43 * N + 27 * (bits N * bits N) + 149 * bits N + 193)
++    (hX' : X' = 2 * r + 2 * bits N + 7) (hS' : S' = 12 * N + bits N * bits N + 5 * bits N + 3) (k : Nat) :
++    ∀ p a, p + k = r → 2 ≤ p → p ≤ N → p * p ≤ 3 * N + 1 → Count.Bits N p a →
++    (sieveR p N a).2.W + p * X + (Count.primesBelow p).length * S ≤ r * X + (Count.primesBelow r).length * S + X ∧
++    (sieveR p N a).2.C + p * X' + (Count.primesBelow p).length * S' ≤ r * X' + (Count.primesBelow r).length * S' + X' ∧
++    bits (sieveR p N a).1 ≤ N := by
++  have b := bits_le_succ N
++  have stop : ∀ p a, 2 ≤ p → p ≤ N → p * p ≤ 3 * N + 1 → Count.Bits N p a → ¬ p * p < N →
++      (sieveR p N a).2.W ≤ X ∧ (sieveR p N a).2.C ≤ X' ∧ bits (sieveR p N a).1 ≤ N := by
++    intro p a hp hpN h3 hB h
++    rw [sieveR, ite_eq_right (by omega)]
++    have ha := row_width (by omega) hB
++    have b1 : bits (p * p) ≤ bits N + 2 := bits_two (by omega)
++    have b2 : bits p ≤ bits N := bits_mono hpN
++    have b5 := Nat.mul_le_mul b2 b2
++    have m := mul_cost (N := N) (x := p) (y := p) (by omega)
++    have c := compare_cost (N := N) (x := p * p) (y := N) (by omega)
++    simp only [fee, Pair.add_W, Pair.add_C]
++    omega
++  induction k with
++  | zero =>
++    intro p a hk hp hpN h3 hB
++    obtain rfl : p = r := hk
++    have := stop p a hp hpN h3 hB (by omega)
++    omega
++  | succ k ih =>
++    intro p a hk hp hpN h3 hB
++    have hpr : p * X + X ≤ r * X := by have := Nat.mul_le_mul_right X (show p + 1 ≤ r by omega); rwa [Nat.succ_mul] at this
++    have hpr' : p * X' + X' ≤ r * X' := by have := Nat.mul_le_mul_right X' (show p + 1 ≤ r by omega); rwa [Nat.succ_mul] at this
++    have mono : ∀ j p, p + j = r → (Count.primesBelow p).length ≤ (Count.primesBelow r).length := by
++      intro j
++      induction j with
++      | zero => intro p e; obtain rfl : p = r := e; exact Nat.le_refl _
++      | succ j ij => intro p e; have := ij (p + 1) (by omega); rcases primes_succ p with h | h <;> omega
++    have hq := mono _ p hk
++    by_cases h : p * p < N
++    · have hpp : 2 * p ≤ p * p := Nat.mul_le_mul_right p hp
++      have ha := row_width (by omega) hB
++      have t := turn_cost hp h ha
++      have e3 : (p + 1) * (p + 1) = p * p + 2 * p + 1 := by grind
++      have e1 := Nat.succ_mul p X
++      have e2 := Nat.succ_mul p X'
++      rw [sieveR, ite_eq_left ⟨by omega, h⟩]
++      by_cases hz : a &&& (1 <<< p) = 0
++      · have hn : ¬ PrimeNat p := fun hP => by
++          rw [Count.and_bit] at hz
++          have := (hB p).2 ((Count.alive_end (n := N) (p := N) (Nat.le_mul_self N)).2 ⟨by omega, hP⟩ |> fun w =>
++            ⟨w.1, w.2.1, fun d hd hdp hdk => w.2.2 d hd (by omega) hdk⟩)
++          simp [hz] at this
++        have hs : (Count.primesBelow (p + 1)).length = (Count.primesBelow p).length := by
++          rcases primes_succ p with w | w
++          · exact absurd w.2 hn
++          · exact w.1
++        have hB' : Count.Bits N (p + 1) a := fun j => by
++          rw [hB j, Count.alive_skip hp (by omega) fun hq => ?_]
++          rw [Count.and_bit] at hz
++          simp [(hB p).2 hq] at hz
++        have i := ih (p + 1) a (by omega) (by omega) (by omega) (by omega) hB'
++        rw [hs] at i
++        simp only [ite_eq_left hz, fee, Pair.add_W, Pair.add_C]
++        simp only [Nat.succ_eq_add_one] at e1 e2
++        omega
++      · have hs : (Count.primesBelow (p + 1)).length = (Count.primesBelow p).length + 1 := by
++          rcases primes_succ p with w | w
++          · exact w.1
++          · exact absurd (standing_prime hp hB hz) w.2
++        have hB' : Count.Bits N (p + 1) (strikeR p (p * p) N a).1 := by
++          have := Count.strike_bits hp hB
++          simpa only [strikeR, Count.strike, repeatR_fst] using this
++        have i := ih (p + 1) _ (by omega) (by omega) (by omega) (by omega) hB'
++        have s := strike_cost hp h ha
++        rw [hs, Nat.add_mul _ 1 S, Nat.add_mul _ 1 S', Nat.one_mul, Nat.one_mul] at i
++        simp only [ite_eq_right hz, fee, Pair.add_W, Pair.add_C]
++        simp only [Nat.succ_eq_add_one] at e1 e2
++        omega
++    · have := stop p a hp hpN h3 hB h
++      have := Nat.mul_le_mul_right S hq
++      have := Nat.mul_le_mul_right S' hq
++      omega
++
++/-! ### `fold`: at most bits N rounds of 46 rows -/
++
++/-- The count at the end from fields of h bits on, with at most K rounds to go. The row may grow by one digit in each round. -/
++theorem fold_cost {N : Nat} (K : Nat) : ∀ a h, 0 < h → h ≤ 2 * N → N ≤ h * 2 ^ K → bits a + K ≤ N + bits N →
++    (foldR a h N).2.W + 8 * h ≤ 16 * N + K * (46 * N + 27 * (bits N * bits N) + 194 * bits N + 324) + 8 * bits N + 30 ∧
++    (foldR a h N).2.C + 2 * h ≤ 4 * N + K * (12 * N + bits N * bits N + 10 * bits N + 10) + 2 := by
++  have b := bits_le_succ N
++  have stop : ∀ a h, h ≤ 2 * N → ¬ h < N → (foldR a h N).2.W + 8 * h ≤ 16 * N + 8 * bits N + 30 ∧
++      (foldR a h N).2.C + 2 * h ≤ 4 * N + 2 := by
++    intro a h h2 hh
++    rw [foldR, ite_eq_right (by omega)]
++    have b1 : bits h ≤ bits N + 1 := bits_one (by omega)
++    have c := compare_cost (N := N) (x := h) (y := N) (by omega)
++    simp only [fee, Pair.add_W, Pair.add_C]
++    omega
++  induction K with
++  | zero =>
++    intro a h hh h2 hK _
++    rw [Nat.zero_mul, Nat.zero_mul]
++    exact stop a h h2 (by simp at hK; omega)
++  | succ K ih =>
++    intro a h hh h2 hK hA
++    rw [Nat.add_mul K 1, Nat.add_mul K 1, Nat.one_mul, Nat.one_mul]
++    by_cases hn : h < N
++    · have e : (h + h) * 2 ^ K = h * 2 ^ (K + 1) := by rw [Nat.pow_succ, ← Nat.mul_two, Nat.mul_assoc, Nat.mul_comm 2]
++      have s := repeat_sums (bits N)
++      have v1 := bits_one_shl h
++      have v2 := bits_mono (Nat.sub_le (1 <<< h) 1)
++      have t := repeat_cost (N := N) (M := N) (n := N) (Nat.le_refl _) (Nat.le_refl _) (bits N) ((1 <<< h) - 1) (h + h)
++        (by omega) (by omega) (by omega) (rounds (Nat.le_refl _) (by omega))
++      rw [foldR, ite_eq_left ⟨hh, hn⟩]
++      simp only [fee, Pair.add_W, Pair.add_C]
++      generalize repeatR ((1 <<< h) - 1) (h + h) N = R at t ⊢
++      have w1 := bits_and a R.1
++      have w2 := bits_and (a >>> h) R.1
++      have w3 := bits_shr a h
++      have w4 := (add_range (a &&& R.1) ((a >>> h) &&& R.1)).2
++      unfold addHi at w4
++      have i := ih ((a &&& R.1) + ((a >>> h) &&& R.1)) (h + h) (by omega) (by omega) (by omega) (by omega)
++      have b0 : bits 1 = 1 := rfl
++      have b1 : bits h ≤ bits N := bits_mono (by omega)
++      have c1 := compare_cost (N := N) (x := h) (y := N) (by omega)
++      have c2 := shl_cost (N := N) (x := 1) (y := h) (by omega)
++      have c3 := sub_cost (N := N) (x := 1 <<< h) (y := 1) (by omega)
++      have c4 := add_cost (N := N) (x := h) (y := h) (by omega)
++      have c5 := and_cost (N := N) (x := a) (y := R.1) (by omega)
++      have c6 := shr_cost (N := N) (x := a) (y := h) (by omega)
++      have c7 := and_cost (N := N) (x := a >>> h) (y := R.1) (by omega)
++      have c8 := add_cost (N := N) (x := a &&& R.1) (y := (a >>> h) &&& R.1) (by omega)
++      omega
++    · have := stop a h h2 hn; omega
++
++/-! ### The whole -/
++
++/-- The exact price is at most the formula. -/
++theorem price_le {N r q : Nat} (hr : N ≤ r * r) (hq : (Count.primesBelow r).length ≤ q) : price (.nat N) ≤ allowance N r q := by
++  have hL := bits_pos N
++  have b := bits_le_succ N
++  -- the formula, multiplied out
++  have eW : N * (r + 43 * q + 46 * bits N + 24) + 30 * ((bits N + 3) * (bits N + 3) * (r + q + bits N + 1) + r * r) =
++      r * N + 43 * (q * N) + 46 * (bits N * N) + 24 * N + 30 * (r * (bits N * bits N)) + 180 * (r * bits N) + 270 * r +
++      30 * (q * (bits N * bits N)) + 180 * (q * bits N) + 270 * q + 30 * (bits N * (bits N * bits N)) + 210 * (bits N * bits N) +
++      450 * bits N + 270 + 30 * (r * r) := by grind
++  have eC : N * (12 * q + 12 * bits N + 6) + 2 * ((bits N + 3) * (bits N + 3) * (r + q + bits N + 1) + r * r) =
++      12 * (q * N) + 12 * (bits N * N) + 6 * N + 2 * (r * (bits N * bits N)) + 12 * (r * bits N) + 18 * r +
++      2 * (q * (bits N * bits N)) + 12 * (q * bits N) + 18 * q + 2 * (bits N * (bits N * bits N)) + 14 * (bits N * bits N) +
++      30 * bits N + 18 + 2 * (r * r) := by grind
++  change (price (.nat N)).W ≤ N * (r + 43 * q + 46 * bits N + 24) + 30 * ((bits N + 3) * (bits N + 3) * (r + q + bits N + 1) + r * r) ∧
++    (price (.nat N)).C ≤ N * (12 * q + 12 * bits N + 6) + 2 * ((bits N + 3) * (bits N + 3) * (r + q + bits N + 1) + r * r)
++  rw [eW, eC]
++  have b2 : bits 2 = 2 := rfl
++  simp only [price, bodyPrice, countR]
++  by_cases h : N ≤ 2
++  · have b3 : bits N ≤ 2 := bits_mono h
++    have c := compare_cost (N := N) (x := N) (y := 2) (by omega)
++    rw [ite_eq_left h]
++    simp only [entryQuote, Quote.price, Quote.known, fee, Pair.add_W, Pair.add_C] at c ⊢
++    omega
++  · have b3 : 2 ≤ bits N := bits_mono (show 2 ≤ N by omega)
++    have b0 : bits 1 = 1 := rfl
++    have b4 : bits 4 = 3 := rfl
++    have hr2 : 2 ≤ r := Classical.byContradiction fun hc => by
++      have := Nat.mul_le_mul (show r ≤ 1 by omega) (show r ≤ 1 by omega); omega
++    have first : Count.Bits N 2 ((1 <<< N) - 4) := by
++      rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Count.first_bits (by omega)
++    have s := sieve_cost (N := N) (r := r) (by omega) hr rfl rfl rfl rfl (r - 2) 2 _ (by omega) (Nat.le_refl 2) (by omega) (by omega) first
++    have q0 := Count.primesBelow_small (Nat.le_refl 2)
++    rw [q0, Nat.zero_mul, Nat.zero_mul] at s
++    have w := bits_one_shl N
++    have c1 := compare_cost (N := N) (x := N) (y := 2) (by omega)
++    have c2 := shl_cost (N := N) (x := 1) (y := N) (by omega)
++    have c3 := sub_cost (N := N) (x := 1 <<< N) (y := 4) (by omega)
++    have f := fold_cost (N := N) (bits N) (sieveR 2 N ((1 <<< N) - 4)).1 1 (by omega) (by omega) (rounds (Nat.le_refl _) (by omega)) (by omega)
++    have q1 := Nat.mul_le_mul_right (43 * N + 27 * (bits N * bits N) + 149 * bits N + 193) hq
++    have q2 := Nat.mul_le_mul_right (12 * N + bits N * bits N + 5 * bits N + 3) hq
++    have m1 : r * (N + 10 * r + bits N * bits N + 49 * bits N + 181) =
++      r * N + 10 * (r * r) + r * (bits N * bits N) + 49 * (r * bits N) + 181 * r := by grind
++    have m2 : r * (2 * r + 2 * bits N + 7) = 2 * (r * r) + 2 * (r * bits N) + 7 * r := by grind
++    have m3 : q * (43 * N + 27 * (bits N * bits N) + 149 * bits N + 193) =
++      43 * (q * N) + 27 * (q * (bits N * bits N)) + 149 * (q * bits N) + 193 * q := by grind
++    have m4 : q * (12 * N + bits N * bits N + 5 * bits N + 3) =
++      12 * (q * N) + q * (bits N * bits N) + 5 * (q * bits N) + 3 * q := by grind
++    have m5 : bits N * (46 * N + 27 * (bits N * bits N) + 194 * bits N + 324) =
++      46 * (bits N * N) + 27 * (bits N * (bits N * bits N)) + 194 * (bits N * bits N) + 324 * bits N := by grind
++    have m6 : bits N * (12 * N + bits N * bits N + 10 * bits N + 10) =
++      12 * (bits N * N) + bits N * (bits N * bits N) + 10 * (bits N * bits N) + 10 * bits N := by grind
++    rw [m3] at q1
++    rw [m4] at q2
++    rw [m1, m2] at s
++    rw [m5, m6] at f
++    rw [ite_eq_right h]
++    simp only [entryQuote, Quote.price, Quote.known, fee, Pair.add_W, Pair.add_C] at *
++    omega
++
++/-- The user's theorem. Allow program 19 on N at least the formula: then it ends, in just one way, returns how many primes
++are below N, and spends no more than the formula. -/
++theorem enough {N r q : Nat} {k : Pair} (hr : N ≤ r * r) (hq : (Count.primesBelow r).length ≤ q) (hk : allowance N r q ≤ k) :
++    ∃ o, Runs program none (.nat N) k o ∧ (∀ o', Runs program none (.nat N) k o' → o' = o) ∧
++      o.result = .returned (.nat (Count.primesBelow N).length) ∧ total o.trace ≤ allowance N r q := by
++  have hp := price_le hr hq
++  obtain ⟨o, h, hu, hret, _⟩ := whole_prime N k
++  have hw := hret ⟨Nat.le_trans hp.1 hk.1, Nat.le_trans hp.2 hk.2⟩
++  exact ⟨o, h, hu, hw.1, by rw [hw.2.1]; exact hp⟩
++
++/-- Without counting: fewer than r primes are below r, so r may stand for q. -/
++theorem primes_le (r : Nat) : (Count.primesBelow r).length ≤ r := by
++  have := List.length_filter_le (fun k => @decide (PrimeNat k) (Classical.propDecidable _)) (List.range r)
++  rwa [List.length_range] at this
++
++/-! The formula at N = 30 (primes below 6: 3), 300 (below 18: 7), 4000 (below 64: 18) and 1000000 (below 1000: 168). -/
++example : allowance 30 6 3 = ⟨41550, 5052⟩ := by decide +kernel
++example : allowance 300 18 7 = ⟨388020, 70128⟩ := by decide +kernel
++example : allowance 4000 64 18 = ⟨6420130, 1514942⟩ := by decide +kernel
++example : allowance 1000000 1000 168 = ⟨9216869430, 2265257962⟩ := by decide +kernel
++
++end LoomE4.CountPrice
+diff --git a/reference/lean/E4-shelf/Shelf4/Count/Price.lean b/reference/lean/E4-shelf/Shelf4/Count/Price.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c969095b3658b932bf9e1208b9615585803032b
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Count/Price.lean
+@@ -0,0 +1,271 @@
++import Shelf4.Count.Proved
++/-
++What program 19 costs, exactly: for every input the pair of work and construction, as a recurrence that follows the
++program definition by definition. `whole` says that this is the price of the run, `whole_prime` that the run then
++returns how many primes are below n. A short formula that is always enough is in Allowance.lean.
++-/
++namespace LoomE4.CountPrice
++open CountGenerated
++
++set_option maxRecDepth 10000
++set_option maxHeartbeats 2000000
++/-- A result and its price. -/
++abbrev R := Nat × Pair
++/-- n units of work without construction: reads, literals, calls. -/
++def fee (n : Nat) : Pair := ⟨n,0⟩
++
++/-- `repeat`: the block v of s bits doubled until it covers n bits. -/
++def repeatR (v s n : Nat) : R :=
++ if 0<s ∧ s<n then
++   let r := repeatR (v ||| (v <<< s)) (s+s) n
++   (r.1,fee 9 + (compareQuote s n).price + (shlQuote v s).price +
++     (orQuote v (v <<< s)).price + (addQuote s s).price + r.2)
++ else (v,fee 3+(compareQuote s n).price)
++termination_by n-s
++decreasing_by omega
++
++/-- Compare two sums of prices, work and construction apart. -/
++local macro "pairprice" : tactic => `(tactic| apply Pair.ext' <;> simp only [fee,Pair.add_W,Pair.add_C,localQuote,literalQuote,entryQuote,callQuote,Quote.price,Quote.known] <;> omega)
++
++/-- The comparison goes into the branch for less. -/
++theorem analyseLess (env:List Value) (x y:Nat) (yes no:Expr) (h:x<y) :
++ analyse env order [(0,yes)] (some no) (orderOf x y)=some (.eval (.empty::env) yes) := by
++ simp [orderOf,order,analyse,findArm,h]
++
++/-- No branch fits, since x is not less. -/
++theorem analyseNotLess (env:List Value) (x y:Nat) (yes no:Expr) (h:¬x<y) :
++ analyse env order [(0,yes)] (some no) (orderOf x y)=some (.eval env no) := by
++ by_cases e:x=y <;> simp [orderOf,order,analyse,findArm,h,e]
++
++/-- The comparison goes into the branch for equal. -/
++theorem analyseEqual (env:List Value) (x y:Nat) (yes no:Expr) (h:x=y) :
++ analyse env order [(1,yes)] (some no) (orderOf x y)=some (.eval (.empty::env) yes) := by
++ subst y; simp [orderOf,order,analyse,findArm]
++
++/-- No branch fits, since x and y differ. -/
++theorem analyseNotEqual (env:List Value) (x y:Nat) (yes no:Expr) (h:x≠y) :
++ analyse env order [(1,yes)] (some no) (orderOf x y)=some (.eval env no) := by
++ by_cases e:x<y <;> simp [orderOf,order,analyse,findArm,h,e]
++
++/-- The body of `repeat` returns this result for this price. -/
++theorem repeat_compute (v s n : Nat) (hs:0<s) :
++ Computes program [.nat v,.nat s,.nat n] body_repeat (.nat (repeatR v s n).1) (repeatR v s n).2 := by
++ rw [repeatR]
++ by_cases h:s<n
++ · rw [ite_eq_left ⟨hs,h⟩]
++   unfold body_repeat
++   apply Computes.cast
++   · apply computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl))
++     · exact analyseLess _ _ _ _ _ h
++     · exact computes_call (obtains_cons (computes_or (computes_loc rfl) (computes_shl (computes_loc rfl) (computes_loc rfl))) (obtains_cons (computes_add (computes_loc rfl) (computes_loc rfl)) (obtains_cons (computes_loc rfl) obtains_nil))) rfl rfl (repeat_compute _ _ _ (by omega))
++   · pairprice
++ · rw [ite_eq_right (by omega : ¬ (0<s ∧ s<n))]
++   unfold body_repeat
++   apply Computes.cast
++   · apply computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl))
++     · exact analyseNotLess _ _ _ _ _ h
++     · exact computes_loc rfl
++   · pairprice
++termination_by n-s
++decreasing_by omega
++
++/-- `strike`: take the multiples of p from sq on out of the row a. -/
++def strikeR (p sq n a:Nat) : R :=
++ let r:=repeatR 1 p (n-sq)
++ let z:=r.1 <<< sq
++ (a ^^^ (a &&& z),fee 8+(subQuote n sq).price+r.2+(shlQuote r.1 sq).price+(andQuote a z).price+(xorQuote a (a &&& z)).price)
++
++/-- The body of `strike` returns this result for this price. -/
++theorem strike_compute (p sq n a:Nat) (hp:0<p) :
++ Computes program [.nat p,.nat sq,.nat n,.nat a] body_strike (.nat (strikeR p sq n a).1) (strikeR p sq n a).2 := by
++ unfold body_strike strikeR
++ refine Computes.cast (computes_xor (computes_loc rfl) (computes_and (computes_loc rfl) (computes_shl (computes_call (obtains_cons computes_lit (obtains_cons (computes_loc rfl) (obtains_cons (computes_sub (computes_loc rfl) (computes_loc rfl)) obtains_nil))) rfl rfl (repeat_compute 1 p (n-sq) hp)) (computes_loc rfl)))) ?_
++ pairprice
++
++/-- `sieve`: the loop over p. Only a p that still stands is struck. -/
++def sieveR (p n a : Nat) : R :=
++ if 0<p ∧ p*p<n then
++   let t:= if a &&& (1 <<< p)=0 then (a,fee 1) else let r:=strikeR p (p*p) n a; (r.1,fee 5+r.2)
++   let r:=sieveR (p+1) n t.1
++   (r.1,fee 12+(mulQuote p p).price+(compareQuote (p*p) n).price+
++      (addQuote p 1).price+(shlQuote 1 p).price+(andQuote a (1 <<< p)).price+(compareQuote (a &&& (1 <<< p)) 0).price+t.2+r.2)
++ else (a,fee 5+(mulQuote p p).price+(compareQuote (p*p) n).price)
++termination_by n-p
++decreasing_by
++ have hpp := Nat.mul_le_mul_left p (show 1≤p by omega)
++ omega
++
++/-- The body of `sieve` returns this result for this price. -/
++theorem sieve_compute (p n a:Nat) (hp:0<p) :
++ Computes program [.nat p,.nat n,.nat a] body_sieve (.nat (sieveR p n a).1) (sieveR p n a).2 := by
++ rw [sieveR]
++ by_cases h:p*p<n
++ · rw [ite_eq_left ⟨hp,h⟩]
++   by_cases hz:a &&& (1 <<< p)=0
++   · rw [ite_eq_left hz]
++     unfold body_sieve
++     apply Computes.cast
++     · apply computes_let (computes_mul (computes_loc rfl) (computes_loc rfl))
++       apply computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl))
++       · exact analyseLess _ _ _ _ _ h
++       · apply computes_call (h := sieve_compute (p+1) n a (by omega))
++         · apply obtains_cons (computes_add (computes_loc rfl) computes_lit)
++           apply obtains_cons (computes_loc rfl)
++           apply obtains_cons
++           · apply computes_caseOf (computes_compare (computes_and (computes_loc rfl) (computes_shl computes_lit (computes_loc rfl))) computes_lit)
++             · exact analyseEqual _ _ _ _ _ hz
++             · exact computes_loc rfl
++           · exact obtains_nil
++         · rfl
++         · rfl
++     · pairprice
++   · rw [ite_eq_right hz]
++     unfold body_sieve
++     apply Computes.cast
++     · apply computes_let (computes_mul (computes_loc rfl) (computes_loc rfl))
++       apply computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl))
++       · exact analyseLess _ _ _ _ _ h
++       · apply computes_call (h := sieve_compute (p+1) n (strikeR p (p*p) n a).1 (by omega))
++         · apply obtains_cons (computes_add (computes_loc rfl) computes_lit)
++           apply obtains_cons (computes_loc rfl)
++           apply obtains_cons
++           · apply computes_caseOf (computes_compare (computes_and (computes_loc rfl) (computes_shl computes_lit (computes_loc rfl))) computes_lit)
++             · exact analyseNotEqual _ _ _ _ _ hz
++             · exact computes_call (obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl) obtains_nil)))) rfl rfl (strike_compute p (p*p) n a hp)
++           · exact obtains_nil
++         · rfl
++         · rfl
++     · pairprice
++ · rw [ite_eq_right (by omega : ¬ (0<p ∧ p*p<n))]
++   unfold body_sieve
++   apply Computes.cast
++   · apply computes_let (computes_mul (computes_loc rfl) (computes_loc rfl))
++     apply computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl))
++     · exact analyseNotLess _ _ _ _ _ h
++     · exact computes_loc rfl
++   · pairprice
++termination_by n-p
++decreasing_by
++  all_goals have hpp := Nat.mul_le_mul_left p (show 1≤p by omega)
++  all_goals omega
++
++/-- `fold`: count the ones by adding neighbouring fields of h bits. -/
++def foldR (a h n:Nat) : R :=
++ if 0<h ∧ h<n then
++   let v:=(1 <<< h)-1
++   let t:=repeatR v (h+h) n
++   let lo:=a &&& t.1
++   let hi:=(a >>> h) &&& t.1
++   let r:=foldR (lo+hi) (h+h) n
++   (r.1,fee 18+(compareQuote h n).price+(shlQuote 1 h).price+(subQuote (1 <<< h) 1).price+
++      (addQuote h h).price+t.2+(andQuote a t.1).price+(shrQuote a h).price+
++      (andQuote (a >>> h) t.1).price+(addQuote lo hi).price+(addQuote h h).price+r.2)
++ else (a,fee 3+(compareQuote h n).price)
++termination_by n-h
++decreasing_by omega
++
++/-- The body of `fold` returns this result for this price. -/
++theorem fold_compute (a h n:Nat) (hh:0<h) :
++ Computes program [.nat a,.nat h,.nat n] body_fold (.nat (foldR a h n).1) (foldR a h n).2 := by
++ rw [foldR]
++ by_cases hn:h<n
++ · rw [ite_eq_left ⟨hh,hn⟩]
++   unfold body_fold
++   apply Computes.cast
++   · apply computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl))
++     · exact analyseLess _ _ _ _ _ hn
++     · let t:=repeatR ((1 <<< h)-1) (h+h) n
++       apply computes_let (computes_call (obtains_cons (computes_sub (computes_shl computes_lit (computes_loc rfl)) computes_lit) (obtains_cons (computes_add (computes_loc rfl) (computes_loc rfl)) (obtains_cons (computes_loc rfl) obtains_nil))) rfl rfl (repeat_compute ((1 <<< h)-1) (h+h) n (by omega)))
++       exact computes_call (obtains_cons (computes_add (computes_and (computes_loc rfl) (computes_loc rfl)) (computes_and (computes_shr (computes_loc rfl) (computes_loc rfl)) (computes_loc rfl))) (obtains_cons (computes_add (computes_loc rfl) (computes_loc rfl)) (obtains_cons (computes_loc rfl) obtains_nil))) rfl rfl (fold_compute ((a &&& t.1)+((a >>> h) &&& t.1)) (h+h) n (by omega))
++   · pairprice
++ · rw [ite_eq_right (by omega : ¬ (0<h ∧ h<n))]
++   unfold body_fold
++   apply Computes.cast
++   · apply computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl))
++     · exact analyseNotLess _ _ _ _ _ hn
++     · exact computes_loc rfl
++   · pairprice
++termination_by n-h
++decreasing_by omega
++
++/-- `count` on a number: the first row, the sieve, the count at the end. -/
++def countR (n:Nat) : R :=
++ if n≤2 then (0,fee 3+(compareQuote n 2).price)
++ else
++   let t:=sieveR 2 n ((1 <<< n)-4)
++   let r:=foldR t.1 1 n
++   (r.1,fee 11+(compareQuote n 2).price+(shlQuote 1 n).price+(subQuote (1 <<< n) 4).price+t.2+r.2)
++
++/-- The price of the body for any input; what is no number stops at the first comparison. -/
++def bodyPrice (v:Value) : Pair := match v with
++ | .nat n => (countR n).2
++ | _ => fee 2+(primEvent .compare v (.nat 2)).1.price
++
++/-- What the program returns for any input. -/
++def result (v:Value) : Value := match v with
++ | .nat n => .nat (countR n).1
++ | _ => .none
++
++/-- The price of the whole run: entering the program, then its body. -/
++def price (v:Value) : Pair := entryQuote.price+bodyPrice v
++
++/-- The comparison goes into the branch for greater. -/
++theorem analyseGreater (env:List Value) (x y:Nat) (yes no:Expr) (h:y<x) :
++ analyse env order [(2,yes)] (some no) (orderOf x y)=some (.eval (.empty::env) yes) := by
++ have hn:¬x<y := by omega
++ have he:x≠y := by omega
++ simp [orderOf,order,analyse,findArm,hn,he]
++
++/-- No branch fits, since x is not greater. -/
++theorem analyseNotGreater (env:List Value) (x y:Nat) (yes no:Expr) (h:x≤y) :
++ analyse env order [(2,yes)] (some no) (orderOf x y)=some (.eval env no) := by
++ by_cases e:x<y
++ · simp [orderOf,order,analyse,findArm,e]
++ · have he:x=y:=by omega
++   simp [orderOf,order,analyse,findArm,he]
++
++/-- The body of `count` returns this result for this price. -/
++theorem count_compute (v:Value) :
++ Computes program [v] body_count (result v) (bodyPrice v) := by
++ cases v with
++ | nat n =>
++   change Computes program [.nat n] body_count (.nat (countR n).1) (countR n).2
++   unfold countR
++   by_cases h:n≤2
++   · rw [ite_eq_left h]
++     unfold body_count
++     apply Computes.cast
++     · apply computes_caseOf (computes_compare (computes_loc rfl) computes_lit)
++       · exact analyseNotGreater _ _ _ _ _ h
++       · exact computes_lit
++     · pairprice
++   · rw [ite_eq_right h]
++     unfold body_count
++     apply Computes.cast
++     · apply computes_caseOf (computes_compare (computes_loc rfl) computes_lit)
++       · exact analyseGreater _ _ _ _ _ (by omega)
++       · exact computes_call (obtains_cons (computes_call (obtains_cons computes_lit (obtains_cons (computes_loc rfl) (obtains_cons (computes_sub (computes_shl computes_lit (computes_loc rfl)) computes_lit) obtains_nil))) rfl rfl (sieve_compute 2 n ((1 <<< n)-4) (by decide))) (obtains_cons computes_lit (obtains_cons (computes_loc rfl) obtains_nil))) rfl rfl (fold_compute (sieveR 2 n ((1 <<< n)-4)).1 1 n (by decide))
++     · pairprice
++ | tuple vs =>
++   apply Computes.cast (computes_caseOf_outside (computes_prim (computes_loc rfl) computes_lit) rfl)
++   unfold bodyPrice
++   pairprice
++ | case c j x =>
++   apply Computes.cast (computes_caseOf_outside (computes_prim (computes_loc rfl) computes_lit) rfl)
++   unfold bodyPrice
++   pairprice
++
++/-- Every run of the program: with at least `price v` it returns `result v` and spends exactly that. -/
++theorem whole (v:Value) : Returns program v (result v) (price v) :=
++ program_returns_whole rfl rfl (count_compute v)
++
++/-- The same on a number, in the words of the main theorem: the result is how many primes are below n. -/
++theorem whole_prime (n:Nat) :
++ Returns program (.nat n) (.nat (Count.primesBelow n).length) (price (.nat n)) := by
++ obtain ⟨p,h⟩ := ShelfCount.countReturns n
++ have hu := Behaves.unique (whole (.nat n)) h
++ have he := End.returned.inj hu.1
++ rw [← he]
++ exact whole (.nat n)
++
++end LoomE4.CountPrice
+diff --git a/reference/lean/E4-shelf/Shelf4/Network/Price.lean b/reference/lean/E4-shelf/Shelf4/Network/Price.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed119500aa834081bdf8dd8481080a49086673e0
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Network/Price.lean
+@@ -0,0 +1,149 @@
++import Shelf4.Network.PriceAnswer
++import Shelf4.Network.Answered
++/-
++An allowance that is always enough, short enough for paper.
++-/
++namespace LoomE4.Network
++
++/-- The sum of the bounds, before it is made short. -/
++def sumW (n s : Nat) : Nat :=
++  (n*(15*2^n + n*(21*n+150) + 50*n+500) + 5*n+80) + (s*(11*bits s + 130 + stepW n) + 5*bits s + 60) +
++  (n*(12*2^n + 6*bits n + 12*n + 160) + 2*bits n + 70) + (21*2^n + n*(60*n+400) + 10*n+160) +
++  (s+1)*(11*bits s + 10*bits n + 330) + 8*2^n + 18*n + 8*bits n + 8*bits s + 450
++def sumC (n s : Nat) : Nat :=
++  (n*(4*2^n + n*(n+6) + 4*n+40) + 4) + (s*(bits s+4+stepC n) + 4) + (n*(3*2^n+bits n+4) + 4) +
++  (4*2^n + n*(2*n+20) + 10) + (s+1)*(bits s+20) + 2*2^n + n + bits s + 40
++
++theorem run_within (n : Nat) (cs : List Cmp) (hv : valid n cs) :
++    ∃ o, Within [question n cs] body_check o (sumW n cs.length) (sumC n cs.length) := by
++  have hN := Nat.two_pow_pos n
++  have hnN : n < 2^n := Nat.lt_two_pow_self
++  have hM := Nat.two_pow_pos (2^n)
++  have hL := bits_pos n
++  have hS := bits_pos cs.length
++  have hbn : bits (2^n) ≤ n+1 := bits_pow_le (Nat.le_refl _)
++  have hlen : (runPacked cs (starts n)).length = n := by simp [starts]
++  have hsl : (starts n).length = n := by simp [starts]
++  have hB : bounded (2^n) (runPacked cs (starts n)) := bounded_runPacked _ _ _ (starts_bound n)
++  have hmem : ∀ x ∈ runPacked cs (starts n), x < 2^(2^n) := by
++    intro x hx
++    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
++    have := hB i
++    rwa [read, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi] at this
++  have hmask : 0 ||| badAll (2^n) (runPacked cs (starts n)) < 2^(2^n) := by
++    rw [Nat.zero_or, badAll_eq_bad _ _ hB]; exact bad_bounded _ _ hB
++  have hb := build_within n n [] (Nat.le_refl _)
++  have ha := apply_within n cs cs.length 0 (starts n) (by omega) hv hsl (starts_bound n)
++  have hd := bad_within n _ 0 (Nat.le_of_eq hlen) hmem hM
++  have hw := answer_within n _ hmask
++  have hone := one_shl (2^n)
++  have hones : 2^(2^n)-1 < 2^(2^n) := by omega
++  rw [List.append_nil] at hb
++  rw [hlen] at hd
++  have h1 : Within [.nat n, netVal cs, .nat cs.length] (.prim ⟨"run", "s1"⟩ .shl (.lit ⟨"run", "s2"⟩ (.nat 1)) (.loc ⟨"run", "s3"⟩ 0))
++      (.nat (2^n)) (2*bits n + 8*n + 30) (n+1) := by
++    rw [← one_shl n]
++    exact (w_shl w_lit (w_loc rfl) (Nat.le_refl 1) (Nat.le_refl _) (K := n+4) (bits_small (by omega))).mono (by omega) (by omega)
++  have h2 (u : Value) : Within [u, .nat (2^n), .nat n, netVal cs, .nat cs.length] (.prim ⟨"run", "s17"⟩ .sub
++      (.prim ⟨"run", "s18"⟩ .shl (.lit ⟨"run", "s19"⟩ (.nat 1)) (.loc ⟨"run", "s20"⟩ 1)) (.lit ⟨"run", "s21"⟩ (.nat 1)))
++      (.nat (2^(2^n)-1)) (8*2^n + 10*n + 60) (2*2^n+1) := by
++    rw [← hone]
++    exact (w_sub (w_shl w_lit (w_loc rfl) (Nat.le_refl 1) hbn (K := n+4) (bits_small (by omega))) w_lit
++      (a := 2^n+1) (by rw [hone, bits_two_pow]; exact Nat.le_refl _) (Nat.le_refl 1) (K := n+4) (bits_small (by omega))
++      (d := 2^n) (bits_le_of_lt hN (hone ▸ hones))).mono (by omega) (by omega)
++  rw [List.drop_zero] at ha
++  have hrun := w_let (s := ⟨"run", "s0"⟩) h1
++    (w_let (s := ⟨"run", "s4"⟩) (w_call (s := ⟨"run", "s5"⟩) (f := 11) (got_cons (w_call (s := ⟨"run", "s6"⟩) (f := 6) (got_cons (w_loc (s := ⟨"run", "s7"⟩) (i := 1) rfl)
++        (got_cons (w_loc (s := ⟨"run", "s8"⟩) (i := 0) rfl) (got_cons (w_lit (s := ⟨"run", "s9"⟩)) got_nil))) (d := def_build) rfl rfl hb)
++      (got_cons (w_loc (s := ⟨"run", "s10"⟩) (i := 2) rfl) (got_cons (w_loc (s := ⟨"run", "s11"⟩) (i := 3) rfl)
++        (got_cons (w_lit (s := ⟨"run", "s12"⟩)) got_nil)))) (d := def_apply) rfl rfl ha)
++    (w_call (s := ⟨"run", "s13"⟩) (f := 14) (got_cons (w_call (s := ⟨"run", "s14"⟩) (f := 12) (got_cons (w_loc (s := ⟨"run", "s15"⟩) (i := 0) rfl)
++        (got_cons (w_loc (s := ⟨"run", "s16"⟩) (i := 2) rfl) (got_cons (h2 _) (got_cons (w_lit (s := ⟨"run", "s22"⟩)) got_nil))))
++        (d := def_bad) rfl rfl hd)
++      (got_cons (w_loc (s := ⟨"run", "s23"⟩) (i := 1) rfl) got_nil)) (d := def_answer) rfl rfl hw))
++  have hva := valid_within n cs cs.length 0 (by omega) hv
++  have hnl : (cs.map cmpVal).length = cs.length := List.length_map _
++  unfold body_check
++  refine ⟨_, Within.mono (g_eq (w_len (vs := [.nat n, netVal cs]) (w_loc rfl) len2) w_lit len2 len2 (bits_line _) rfl
++      (w_let (w_get (vs := [.nat n, netVal cs]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++      (w_let (w_get (vs := [.nat n, netVal cs]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++      (w_let (w_len (vs := cs.map cmpVal) (w_loc rfl) (Nat.le_of_eq (congrArg bits hnl)))
++      (g_eq (w_loc rfl) (w_loc rfl) (Nat.le_refl _) (Nat.le_refl _) (bits_line _) rfl
++      (g_eq (w_loc rfl) (w_loc rfl) (Nat.le_of_eq (congrArg bits hnl)) (Nat.le_of_eq (congrArg bits hnl)) (bits_line _) rfl
++      (w_yes (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons (w_loc (by simp [hnl])) (got_cons w_lit got_nil))))
++        (d := def_valid) rfl rfl hva)
++      (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons (w_loc (by simp [hnl])) got_nil)))
++        (d := def_run) rfl rfl hrun)))))))) ?_ ?_⟩
++  · unfold sumW; omega
++  · unfold sumC; omega
++
++/-! ## The short form -/
++
++theorem pow_large (n : Nat) (h : 16 ≤ n) : 256*(n*n) ≤ 2^n := by
++  induction n with
++  | zero => omega
++  | succ n ih =>
++    by_cases h' : n = 15
++    · subst h'; decide
++    · have := ih (by omega)
++      have h2 := Nat.mul_le_mul_right n (show 16 ≤ n by omega)
++      rw [Nat.pow_succ, Nat.succ_mul n, Nat.mul_succ n]
++      omega
++
++/-- What the walks along the columns cost is small beside 2^n. -/
++theorem pow_beats (n : Nat) : 8*(n*n) ≤ 2^n + 48*n ∧ 64*(n*bits n) ≤ 2^n + 256*n ∧ 4*(n*bits n) ≤ 2^n + 8*n ∧ bits n ≤ n+1 := by
++  by_cases h : n < 16
++  · revert n; decide
++  · have h1 := pow_large n (by omega)
++    have h2 : bits n ≤ n := bits_le_of_lt (by omega) Nat.lt_two_pow_self
++    have h3 := Nat.mul_le_mul_left n h2
++    omega
++
++/-- Enough for a network of s comparators on n wires. -/
++def allowance (n s : Nat) : Pair :=
++  ⟨2^n*(30*n + s*(2*n+9) + 30) + (n+s+2)*(480*n + 25*bits s + 600),
++   2^n*(8*n + 3*s + 7) + (n+s+2)*(30*n + 2*bits s + 45)⟩
++
++theorem sums_short (n s : Nat) : 1 + sumW n s ≤ (allowance n s).W ∧ sumC n s ≤ (allowance n s).C := by
++  obtain ⟨h1, h2, h3, h4⟩ := pow_beats n
++  have h1n := Nat.mul_le_mul_left n h1
++  have h2s := Nat.mul_le_mul_left s h2
++  have h3s := Nat.mul_le_mul_left s h3
++  have h4s := Nat.mul_le_mul_left s h4
++  have hB := bits_pos s
++  unfold sumW sumC stepW stepC allowance
++  simp only
++  generalize 2^n = N at *
++  generalize bits n = L at *
++  generalize bits s = B at *
++  constructor <;> grind
++
++/-- What an answer means: yes, every list of n numbers comes out sorted; no j, input j is a list of zeros and ones that doesn't. -/
++def Right (n : Nat) (cs : List Cmp) (v : Value) : Prop :=
++  (v = yes ∧ (∀ xs : List Nat, xs.length = n → List.Perm (run cs xs) xs ∧ List.Pairwise (fun a b => a ≤ b) (run cs xs))) ∨
++  (∃ j, v = no j ∧ j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)))
++
++/-- With `allowance n s` or more, the program answers every valid network of s comparators on n wires: the uninterrupted run is unique,
++it returns the right answer, and what it paid is at most `allowance n s`. -/
++theorem enough (n : Nat) (cs : List Cmp) (hv : valid n cs) (k : Pair) (hk : allowance n cs.length ≤ k) :
++    ∃ o, Runs program none (question n cs) k o ∧ (∀ o', Runs program none (question n cs) k o' → o' = o) ∧
++      (∃ v, o.result = .returned v ∧ Right n cs v) ∧ total o.trace ≤ allowance n cs.length := by
++  obtain ⟨u, p, hp, h1, h2⟩ := run_within n cs hv
++  obtain ⟨h3, h4⟩ := sums_short n cs.length
++  obtain ⟨v, q, hq, hright⟩ := typed_returns n cs hv
++  have hr := program_returns_whole (P := program) (d := def_check) rfl rfl hp
++  obtain ⟨rfl, rfl⟩ := Returns.unique hr hq
++  have hle : entryQuote.price + p ≤ allowance n cs.length :=
++    ⟨by simp only [Pair.add_W, entryQuote, Quote.known, Quote.price]; omega,
++     by simp only [Pair.add_C, entryQuote, Quote.known, Quote.price]; omega⟩
++  obtain ⟨o, ho, hu, hyes, _⟩ := hr k
++  obtain ⟨hres, htot, _⟩ := hyes ⟨Nat.le_trans hle.1 hk.1, Nat.le_trans hle.2 hk.2⟩
++  exact ⟨o, ho, hu, ⟨u, hres, hright⟩, by rw [htot]; exact hle⟩
++
++/-! ## Three sizes on paper -/
++
++example : allowance 4 5 = ⟨32305, 2745⟩ := by decide
++example : allowance 8 19 = ⟨323105, 41323⟩ := by decide
++example : allowance 12 42 = ⟨7639056, 961336⟩ := by decide
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-shelf/Shelf4/Network/PriceAnswer.lean b/reference/lean/E4-shelf/Shelf4/Network/PriceAnswer.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e5f52e7345ddb7ad89ea159d5c76705514aaa1a
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Network/PriceAnswer.lean
+@@ -0,0 +1,129 @@
++import Shelf4.Network.PriceSteps
++/-
++The price of the answer: definitions 12, 13 and 14.
++-/
++namespace LoomE4.Network
++
++theorem bad_within (n : Nat) (xs : List Nat) (a : Nat) (hl : xs.length ≤ n) (hx : ∀ x ∈ xs, x < 2^(2^n)) (ha : a < 2^(2^n)) :
++    Within [linked xs, .nat xs.length, .nat (2^(2^n)-1), .nat a] body_bad (.nat (a ||| badAll (2^n) xs))
++      (xs.length*(12*2^n + 6*bits n + 12*n + 160) + 2*bits n + 70) (xs.length*(3*2^n+bits n+4) + 4) := by
++  have hN := Nat.two_pow_pos n
++  have hL := bits_pos n
++  have hM := Nat.two_pow_pos (2^n)
++  have hlen : bits xs.length ≤ bits n := bits_mono hl
++  have hba := bits_le_of_lt hN ha
++  have hm : 2^(2^n)-1 < 2^(2^n) := by omega
++  have hbm := bits_le_of_lt hN hm
++  unfold body_bad
++  match xs, hl, hx, hlen with
++  | [], _, _, hlen =>
++    have e : a ||| badAll (2^n) [] = a := by simp [badAll]
++    rw [e]
++    exact (g_lt (w_loc rfl) w_lit hlen len2 (bits_line _) (by simp) (w_loc rfl)).mono (by omega) (by omega)
++  | [x], _, _, hlen =>
++    have e : a ||| badAll (2^n) [x] = a := by simp [badAll]
++    rw [e]
++    exact (g_lt (w_loc rfl) w_lit hlen len2 (bits_line _) (by simp) (w_loc rfl)).mono (by omega) (by omega)
++  | x::y::ys, hl, hx, hlen =>
++    have h1 := hx x (by simp)
++    have h2 := hx y (by simp)
++    have h3 := Nat.xor_lt_two_pow hm h2
++    have h4 := Nat.and_lt_two_pow x h3
++    have h5 := Nat.or_lt_two_pow ha h4
++    have hr := bad_within n (y::ys) (a ||| (x &&& ((2^(2^n)-1) ^^^ y))) (by simp at hl ⊢; omega) (fun z hz => hx z (by simp at hz ⊢; exact Or.inr hz)) h5
++    have e : a ||| badAll (2^n) (x::y::ys) = a ||| (x &&& ((2^(2^n)-1) ^^^ y)) ||| badAll (2^n) (y::ys) := by simp [badAll, Nat.or_assoc]
++    rw [e]
++    have hge : ¬ (x::y::ys).length < 2 := by simp
++    have hb : bits ((x::y::ys).length-1) ≤ bits n := Nat.le_trans (bits_mono (by omega)) hlen
++    refine (g_ge (w_loc rfl) w_lit hlen len2 (bits_line _) hge
++      (w_let (w_get (vs := [.nat x, linked (y::ys)]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++      (w_let (w_get (vs := [.nat y, linked ys]) (w_get (vs := [.nat x, linked (y::ys)]) (w_loc rfl) w_lit rfl (Nat.le_refl 1)) w_lit rfl (Nat.le_refl 1))
++      (w_call (got_cons (w_get (vs := [.nat x, linked (y::ys)]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++        (got_cons (w_sub (w_loc rfl) w_lit hlen (Nat.le_refl 1) (bits_line _) hb) (got_cons (w_loc rfl) (got_cons
++          (w_or (w_loc rfl) (w_and (w_loc rfl) (w_xor (w_loc rfl) (w_loc rfl) hbm (bits_le_of_lt hN h2) (K := n+4) (bits_small (by omega)) (bits_le_of_lt hN h3))
++            (bits_le_of_lt hN h1) (bits_le_of_lt hN h3) (K := n+4) (bits_small (by omega)) (bits_le_of_lt hN h4))
++            hba (bits_le_of_lt hN h4) (K := n+4) (bits_small (by omega)) (bits_le_of_lt hN h5)) got_nil))))
++        (d := def_bad) rfl rfl hr)))).mono ?_ ?_
++    · rw [show (x::y::ys).length = (y::ys).length+1 by rfl, Nat.succ_mul (y::ys).length]; omega
++    · rw [show (x::y::ys).length = (y::ys).length+1 by rfl, Nat.succ_mul (y::ys).length]; omega
++termination_by xs.length
++
++theorem find_within (n k mask lo : Nat) (hk : k ≤ n) (hm : mask < 2^(2^k)) (hlo : lo + 2^k ≤ 2^n) :
++    Within [.nat mask, .nat (2^k), .nat lo] body_find (.nat (findMask k mask lo))
++      (20*2^k + k*(60*n+400) + 5*n+80) (4*2^k + k*(2*n+20) + 4) := by
++  have hN := Nat.two_pow_pos n
++  have hp0 := Nat.two_pow_pos k
++  have hbs : bits (2^k) ≤ n+1 := bits_pow_le hk
++  have hbl : bits lo ≤ n+1 := bits_le_of_lt (by omega) (by rw [Nat.pow_succ]; omega)
++  have hbm := bits_le_of_lt hp0 hm
++  unfold body_find
++  cases k with
++  | zero => exact (g_eq (w_loc rfl) w_lit hbs (Nat.le_refl 1) (bits_line _) rfl (w_loc rfl)).mono (by omega) (by omega)
++  | succ k =>
++    have hh := Nat.two_pow_pos k
++    have hp : 2^(k+1) = 2^k+2^k := by rw [Nat.pow_succ]; omega
++    have hP := Nat.two_pow_pos (2^k)
++    have hbh : bits (2^k) ≤ n+1 := bits_pow_le (by omega)
++    have hne : 2^(k+1) ≠ 1 := by omega
++    have hhalf := div_half k
++    have hone := one_shl (2^k)
++    have hlow : (2^(2^k) - 1) < 2^(2^k) := by omega
++    have hand : mask &&& (2^(2^k)-1) < 2^(2^k) := Nat.and_lt_two_pow _ hlow
++    have hg : Within [.nat (2^k), .nat mask, .nat (2^(k+1)), .nat lo] (.prim ⟨"find", "s12"⟩ .band (.loc ⟨"find", "s13"⟩ 1)
++        (.prim ⟨"find", "s14"⟩ .sub (.prim ⟨"find", "s15"⟩ .shl (.lit ⟨"find", "s16"⟩ (.nat 1)) (.loc ⟨"find", "s17"⟩ 0))
++        (.lit ⟨"find", "s18"⟩ (.nat 1)))) (.nat (mask &&& (2^(2^k)-1))) (13*2^k + 14*n + 85) (3*2^k+2) := by
++      rw [← hone] at hand hlow ⊢
++      refine (w_and (w_loc rfl) (w_sub (w_shl w_lit (w_loc rfl) (Nat.le_refl 1) hbh (K := n+4) (bits_small (by omega)))
++        w_lit (a := 2^k+1) (by rw [hone, bits_two_pow]; exact Nat.le_refl _) (Nat.le_refl 1) (K := n+4) (bits_small (by omega))
++        (bits_le_of_lt hh (hone ▸ hlow)))
++        hbm (bits_le_of_lt hh (hone ▸ hlow)) (K := n+4) (bits_small (by omega)) (bits_le_of_lt hh (hone ▸ hand))).mono ?_ ?_ <;> omega
++    have hshr : Within [.nat mask, .nat (2^(k+1)), .nat lo] (.prim ⟨"find", "s8"⟩ .shr (.loc ⟨"find", "s9"⟩ 1) (.lit ⟨"find", "s10"⟩ (.nat 1)))
++        (.nat (2^k)) (4*n+30) (n+1) := by
++      rw [← hhalf]
++      exact (w_shr (w_loc rfl) w_lit hbs (Nat.le_refl 1) (bits_line _) (d := n+1) (by omega)).mono (by omega) (by omega)
++    rw [findMask]
++    by_cases hz : mask &&& (2^(2^k)-1) = 0
++    · have hhi : mask >>> 2^k < 2^(2^k) := by
++        rw [Nat.shiftRight_eq_div_pow]
++        exact (Nat.div_lt_iff_lt_mul hP).2 (by rw [← Nat.pow_add, ← hp]; exact hm)
++      have hr := find_within n k (mask >>> 2^k) (lo+2^k) (by omega) hhi (by omega)
++      simp only [hz, ite_true]
++      have hbsum : bits (lo+2^k) ≤ n+1 := bits_le_of_lt (by omega) (by rw [Nat.pow_succ]; omega)
++      refine (g_ne (w_loc rfl) w_lit hbs (Nat.le_refl 1) (bits_line _) hne
++        (w_let hshr (w_let hg (g_eq (w_loc rfl) w_lit (bits_le_of_lt hh hand) (Nat.le_refl 1) (K := n+4) (bits_small (by omega)) hz
++        (w_call (got_cons (w_shr (w_loc rfl) (w_loc rfl) hbm hbh (K := n+4) (bits_small (by omega)) (d := 2^k) (by omega))
++          (got_cons (w_loc rfl) (got_cons (w_add (w_loc rfl) (w_loc rfl) hbl hbh (bits_line _) hbsum) got_nil)))
++          (d := def_find) rfl rfl hr))))).mono ?_ ?_
++      · rw [Nat.succ_mul k]; omega
++      · rw [Nat.succ_mul k]; omega
++    · have hr := find_within n k (mask &&& (2^(2^k)-1)) lo (by omega) hand (by omega)
++      simp only [hz, ite_false]
++      refine (g_ne (w_loc rfl) w_lit hbs (Nat.le_refl 1) (bits_line _) hne
++        (w_let hshr (w_let hg (g_ne (w_loc rfl) w_lit (bits_le_of_lt hh hand) (Nat.le_refl 1) (K := n+4) (bits_small (by omega)) hz
++        (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons (w_loc rfl) got_nil)))
++          (d := def_find) rfl rfl hr))))).mono ?_ ?_
++      · rw [Nat.succ_mul k]; omega
++      · rw [Nat.succ_mul k]; omega
++
++/-- What definition 14 returns. -/
++def answerOf (n mask : Nat) : Value := if mask = 0 then yes else no (findMask n mask 0)
++
++theorem answer_within (n mask : Nat) (hm : mask < 2^(2^n)) :
++    Within [.nat mask, .nat (2^n)] body_answer (answerOf n mask) (21*2^n + n*(60*n+400) + 10*n+160) (4*2^n + n*(2*n+20) + 10) := by
++  have hN := Nat.two_pow_pos n
++  have hbm := bits_le_of_lt hN hm
++  unfold body_answer answerOf
++  by_cases hz : mask = 0
++  · rw [ite_eq_left hz]
++    refine (g_eq (w_loc rfl) w_lit hbm (Nat.le_refl 1) (K := n+4) (bits_small (by omega)) hz (w_cas w_lit)).mono ?_ ?_
++    · have : (Value.tuple []).h = 1 := rfl
++      omega
++    · omega
++  · rw [ite_eq_right hz]
++    obtain ⟨j, hj, hf, _⟩ := findMask_correct n mask 0 (Nat.pos_of_ne_zero hz) hm
++    have hh : (Value.nat (findMask n mask 0)).h ≤ n+1 := bits_le_of_lt (by omega) (by rw [Nat.pow_succ]; omega)
++    refine (g_ne (w_loc rfl) w_lit hbm (Nat.le_refl 1) (K := n+4) (bits_small (by omega)) hz
++      (w_cas (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons w_lit got_nil))) (d := def_find) rfl rfl
++        (find_within n n mask 0 (Nat.le_refl _) hm (by omega))))).mono ?_ ?_ <;> omega
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-shelf/Shelf4/Network/PriceColumns.lean b/reference/lean/E4-shelf/Shelf4/Network/PriceColumns.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0e770c78fb6c1de73a6bd36982e466cf7caa29b
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Network/PriceColumns.lean
+@@ -0,0 +1,107 @@
++import Shelf4.Network.PriceRules
++/-
++The price of the first columns: definitions 4, 5 and 6.
++-/
++namespace LoomE4.Network
++section
++variable {env : List Value} {s : Site}
++
++theorem bits_pow_le {n a : Nat} (h : a ≤ n) : bits (2^a) ≤ n+1 := by rw [bits_two_pow]; omega
++
++theorem repeat_within (n d a v : Nat) (hd : a+d = n) (hv : v < 2^(2^a)) :
++    Within [.nat v, .nat (2^a), .nat (2^n)] body_repeat (.nat (repeatMask (2^n) (2^a) v))
++      (14*(2^n-2^a) + d*(21*n+150) + 5*n+80) (4*(2^n-2^a) + d*(n+6) + 4) := by
++  have hN := Nat.two_pow_pos n
++  have ha := Nat.two_pow_pos a
++  have hbn : bits (2^n) ≤ n+1 := bits_pow_le (Nat.le_refl _)
++  have hba : bits (2^a) ≤ n+1 := bits_pow_le (by omega)
++  have hbv : bits v ≤ 2^a := bits_le_of_lt ha hv
++  rw [repeatMask]
++  unfold body_repeat
++  cases d with
++  | zero =>
++    have : a = n := by omega
++    subst this
++    rw [ite_eq_right (by omega)]
++    exact (g_ge (w_loc rfl) (w_loc rfl) hba hbn (bits_line _) (Nat.lt_irrefl _) (w_loc rfl)).mono (by omega) (by omega)
++  | succ d =>
++    have hp : 2^(a+1) = 2^a+2^a := by rw [Nat.pow_succ]; omega
++    have hle : 2^(a+1) ≤ 2^n := Nat.pow_le_pow_right (by decide) (by omega)
++    have hlt : 2^a < 2^n := by omega
++    rw [ite_eq_left ⟨ha, hlt⟩]
++    have hsh : v <<< 2^a < 2^(2^a+2^a) := by
++      rw [Nat.shiftLeft_eq, Nat.pow_add]; exact Nat.mul_lt_mul_of_pos_right hv (Nat.two_pow_pos _)
++    have hor : v ||| v <<< 2^a < 2^(2^a+2^a) :=
++      Nat.or_lt_two_pow (Nat.lt_of_lt_of_le hv (Nat.pow_le_pow_right (by decide) (by omega))) hsh
++    have ih := repeat_within n d (a+1) (v ||| v <<< 2^a) (by omega) (by rw [hp]; exact hor)
++    rw [hp] at ih
++    have hb2 := bits_le_of_lt (by omega) hsh
++    have hbo := bits_le_of_lt (by omega) hor
++    have hbd : bits (2^a+2^a) ≤ n+1 := by rw [← hp]; exact bits_pow_le (by omega)
++    refine (g_lt (w_loc rfl) (w_loc rfl) hba hbn (bits_line _) hlt
++      (w_call (got_cons (w_or (w_loc rfl) (w_shl (w_loc rfl) (w_loc rfl) hbv (Nat.le_of_eq (bits_two_pow a)) (K := n+4) (bits_small (by omega)))
++          hbv hb2 (K := n+4) (bits_small (by omega)) hbo)
++        (got_cons (w_add (w_loc rfl) (w_loc rfl) hba hba (bits_line _) hbd)
++        (got_cons (w_loc rfl) got_nil))) (d := def_repeat) rfl rfl ih)).mono ?_ ?_
++    · rw [Nat.succ_mul d]; omega
++    · rw [Nat.succ_mul d]; omega
++
++theorem column_within (n i : Nat) (hi : i < n) :
++    Within [.nat (2^i), .nat (2^n)] body_column (.nat (makeColumn n i))
++      (14*2^n + n*(21*n+150) + 30*n+200) (4*2^n + n*(n+6) + n+10) := by
++  have hh := Nat.two_pow_pos i
++  have hp : 2^(i+1) = 2^i+2^i := by rw [Nat.pow_succ]; omega
++  have hle : 2^(i+1) ≤ 2^n := Nat.pow_le_pow_right (by decide) hi
++  have hpos := Nat.two_pow_pos (2^i)
++  have hb := bits_two_pow i
++  have hs : (1 <<< 2^i) - 1 < 2^(2^i) := by rw [one_shl]; omega
++  have hsh : ((1 <<< 2^i) - 1) <<< 2^i < 2^(2^i+2^i) := by
++    rw [Nat.shiftLeft_eq, Nat.pow_add]; exact Nat.mul_lt_mul_of_pos_right hs hpos
++  have hr := repeat_within n (n-(i+1)) (i+1) (((1 <<< 2^i) - 1) <<< 2^i) (by omega) (by rw [hp]; exact hsh)
++  have hd : (n-(i+1))*(21*n+150) ≤ n*(21*n+150) := Nat.mul_le_mul_right _ (by omega)
++  have hd' : (n-(i+1))*(n+6) ≤ n*(n+6) := Nat.mul_le_mul_right _ (by omega)
++  have hv : makeColumn n i = repeatMask (2^n) (2^i+2^i) (((1 <<< 2^i) - 1) <<< 2^i) := by rw [one_shl]; rfl
++  rw [hv]
++  rw [hp] at hr
++  unfold body_column
++  refine (w_call (got_cons (w_shl (w_sub (w_shl w_lit (w_loc rfl) (Nat.le_refl 1) (Nat.le_of_eq hb) (K := n+4) (bits_small (by omega)))
++      w_lit (a := 2^i+1) (by rw [one_shl, bits_two_pow]; exact Nat.le_refl _) (Nat.le_refl 1) (K := n+4) (bits_small (by omega)) (bits_le_of_lt hh hs))
++      (w_loc rfl) (bits_le_of_lt hh hs) (Nat.le_of_eq hb) (K := n+4) (bits_small (by omega)))
++    (got_cons (w_add (w_loc rfl) (w_loc rfl) (Nat.le_of_eq hb) (Nat.le_of_eq hb) (bits_line _) (d := n+1)
++      (by rw [← hp]; exact bits_pow_le hi))
++    (got_cons (w_loc rfl) got_nil))) (d := def_repeat) rfl rfl hr).mono ?_ ?_ <;> omega
++
++theorem linked_h (xs : List Nat) : (linked xs).h = 1 := by cases xs <;> rfl
++
++theorem build_within (n m : Nat) (xs : List Nat) (hm : m ≤ n) :
++    Within [.nat m, .nat (2^n), linked xs] body_build (linked ((List.range m).map (makeColumn n) ++ xs))
++      (m*(15*2^n + n*(21*n+150) + 50*n+500) + 5*n+80) (m*(4*2^n + n*(n+6) + 4*n+40) + 4) := by
++  have hN := Nat.two_pow_pos n
++  have hmn : m < 2^n := Nat.lt_of_le_of_lt hm Nat.lt_two_pow_self
++  have hbm : bits m ≤ n+1 := Nat.le_trans (bits_le_of_lt (by omega) (Nat.lt_trans hmn (Nat.pow_lt_pow_right (by decide) (Nat.lt_succ_self n)))) (Nat.le_refl _)
++  unfold body_build
++  induction m generalizing xs with
++  | zero => exact (g_eq (w_loc rfl) w_lit hbm (Nat.le_refl 1) (bits_line _) rfl (w_loc (by simp))).mono (by omega) (by omega)
++  | succ m ih =>
++    have hbi : bits (m+1-1) ≤ n+1 := Nat.le_trans (bits_mono (by omega)) hbm
++    have hc := column_within n m hm
++    have hbc : (Value.nat (makeColumn n m)).h ≤ 2^n := bits_le_of_lt hN (column_bounded (makeColumn_correct n m hm))
++    have hl := linked_h xs
++    have hr := ih (makeColumn n m :: xs) (by omega) (by omega) (Nat.le_trans (bits_mono (by omega)) hbm)
++    rw [← one_shl m] at hc
++    have e : (List.range (m+1)).map (makeColumn n) ++ xs = (List.range m).map (makeColumn n) ++ makeColumn n m :: xs := by
++      simp [List.range_succ, List.map_append, List.append_assoc]
++    rw [e]
++    refine (g_ne (w_loc rfl) w_lit hbm (Nat.le_refl 1) (bits_line _) (by omega)
++      (w_let (w_sub (w_loc rfl) w_lit hbm (Nat.le_refl 1) (bits_line _) hbi)
++      (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons
++        (w_tup (got_cons (w_call (got_cons (w_shl w_lit (w_loc rfl) (Nat.le_refl 1) hbi (K := n+4) (bits_small (by omega)))
++          (got_cons (w_loc rfl) got_nil)) (d := def_column) rfl rfl hc) (got_cons (w_loc rfl) got_nil))) got_nil)))
++       (d := def_build) rfl rfl hr))).mono ?_ ?_
++    · have hmm : m+1 ≤ 2^n := by omega
++      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, List.length_cons, List.length_nil, hl]
++      rw [Nat.succ_mul m]; omega
++    · simp only [List.length_cons, List.length_nil]
++      rw [Nat.succ_mul m]; omega
++end
++end LoomE4.Network
+diff --git a/reference/lean/E4-shelf/Shelf4/Network/PriceRules.lean b/reference/lean/E4-shelf/Shelf4/Network/PriceRules.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f77381ef33c52cb2da219fb2b7c26d1c6b37394
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Network/PriceRules.lean
+@@ -0,0 +1,259 @@
++import Shelf4.Network.Sound
++/-
++Upper bounds for prices. `Within env e v w c`: e returns v and costs at most w work and c construction. One rule for each form, and
++each quote bounded by the widths of its operands.
++-/
++namespace LoomE4.Network
++
++def Within (env : List Value) (e : Expr) (v : Value) (w c : Nat) : Prop :=
++  ∃ p, Computes program env e v p ∧ p.W ≤ w ∧ p.C ≤ c
++
++/-- The same for the arguments of a form. -/
++def Got (env : List Value) (es : List Expr) (vs : List Value) (w c : Nat) : Prop :=
++  ∃ p, Obtains program env es vs p ∧ p.W ≤ w ∧ p.C ≤ c
++
++/-! ## Widths -/
++
++theorem bits_le_of_lt {x k : Nat} (hk : 1 ≤ k) (h : x < 2^k) : bits x ≤ k := (lt_two_pow_iff_bits_le hk).1 h
++
++/-- Width against a line: with t = 4, bits x ≤ 4 + x/16. -/
++theorem bits_line (x : Nat) : bits x ≤ 4 + x/16 := by
++  by_cases h : x < 16
++  · have := bits_le_of_lt (k := 4) (by decide) (show x < 2^4 by omega)
++    omega
++  · apply bits_le_of_lt (by omega)
++    have h1 : x/16 < 2^(x/16) := Nat.lt_two_pow_self
++    rw [Nat.pow_add]
++    omega
++
++theorem bits_small {n x : Nat} (h : x < 16*2^n) : bits x ≤ n+4 := by
++  apply bits_le_of_lt (by omega)
++  rw [Nat.pow_add]; omega
++
++theorem mostOf_bits (y : Nat) : mostOf (bits y) ≤ 2*y+1 := by
++  unfold mostOf
++  by_cases h : y = 0
++  · subst h; decide
++  · have hb := bits_pos y
++    have hh : ¬ bits y ≤ bits y - 1 := by omega
++    by_cases h1 : bits y = 1
++    · rw [h1]; omega
++    · rw [← lt_two_pow_iff_bits_le (by omega)] at hh
++      have : 2^(bits y) = 2^(bits y - 1)*2 := by rw [← Nat.pow_succ]; congr 1; omega
++      omega
++
++/-! ## The rules -/
++
++section
++variable {env : List Value} {s : Site}
++
++theorem Within.mono {e v w c w' c'} (h : Within env e v w c) (hw : w ≤ w') (hc : c ≤ c') : Within env e v w' c' := by
++  obtain ⟨p, h, h1, h2⟩ := h
++  exact ⟨p, h, by omega, by omega⟩
++
++theorem w_loc {i v} (h : env[i]? = some v) : Within env (.loc s i) v 1 0 :=
++  ⟨_, computes_loc h, Nat.le_refl _, Nat.le_refl _⟩
++theorem w_lit {v} : Within env (.lit s v) v 1 0 := ⟨_, computes_lit, Nat.le_refl _, Nat.le_refl _⟩
++
++theorem w_let {a b v u w c w' c'} (ha : Within env a v w c) (hb : Within (v :: env) b u w' c') :
++    Within env (.letIn s a b) u (w+w') (c+c') := by
++  obtain ⟨p, h, h1, h2⟩ := ha
++  obtain ⟨q, h', h3, h4⟩ := hb
++  exact ⟨_, computes_let h h', by simp only [Pair.add_W]; omega, by simp only [Pair.add_C]; omega⟩
++
++theorem got_nil : Got env [] [] 0 0 := ⟨_, obtains_nil, Nat.le_refl _, Nat.le_refl _⟩
++theorem got_cons {e es v vs w c w' c'} (h : Within env e v w c) (hs : Got env es vs w' c') :
++    Got env (e::es) (v::vs) (w+w') (c+c') := by
++  obtain ⟨p, h, h1, h2⟩ := h
++  obtain ⟨q, h', h3, h4⟩ := hs
++  exact ⟨_, obtains_cons h h', by simp only [Pair.add_W]; omega, by simp only [Pair.add_C]; omega⟩
++
++theorem w_call {f es vs d e u w c w' c'} (hs : Got env es vs w c) (hd : program.defs[f]? = some d) (hb : d.body = .plain e)
++    (h : Within vs e u w' c') : Within env (.call s f es) u (w+1+w') (c+c') := by
++  obtain ⟨p, hs, h1, h2⟩ := hs
++  obtain ⟨q, h', h3, h4⟩ := h
++  refine ⟨_, computes_call hs hd hb h', ?_, ?_⟩ <;> simp only [Pair.add_W, Pair.add_C, callQuote, Quote.known, Quote.price] <;> omega
++
++theorem w_tup {es vs w c} (hs : Got env es vs w c) :
++    Within env (.tup s es) (.tuple vs) (w + (vs.map Value.h).sum + vs.length + 1) (c + vs.length + 1) := by
++  obtain ⟨p, hs, h1, h2⟩ := hs
++  refine ⟨_, computes_tup hs, ?_, ?_⟩ <;> simp only [Pair.add_W, Pair.add_C, tupleQuote, Quote.known, Quote.price] <;> omega
++
++theorem w_cas {c j e v w k} (h : Within env e v w k) : Within env (.cas s c j e) (.case c j v) (w+v.h+2) (k+2) := by
++  obtain ⟨p, hs, h1, h2⟩ := h
++  refine ⟨_, computes_cas hs, ?_, ?_⟩ <;> simp only [Pair.add_W, Pair.add_C, caseQuote, Quote.known, Quote.price] <;> omega
++
++/-- An operation whose quote is bounded by a and b. -/
++theorem w_prim {op l r x y w c w' c' a b} (hl : Within env l x w c) (hr : Within env r y w' c')
++    (ha : (primEvent op x y).1.work ≤ a) (hb : (primEvent op x y).1.cons ≤ b) :
++    Within env (.prim s op l r) (primEvent op x y).2 (w+w'+a) (c+c'+b) := by
++  obtain ⟨p, h, h1, h2⟩ := hl
++  obtain ⟨q, h', h3, h4⟩ := hr
++  refine ⟨_, computes_prim h h', ?_, ?_⟩ <;> simp only [Pair.add_W, Pair.add_C, Quote.price] <;> omega
++
++theorem w_get {e i vs k v w c w' c' b} (h : Within env e (.tuple vs) w c) (hi : Within env i (.nat k) w' c') (hv : vs[k]? = some v)
++    (hb : bits k ≤ b) : Within env (.get s e i) v (w+w'+2+b) (c+c') := by
++  obtain ⟨p, h, h1, h2⟩ := h
++  obtain ⟨q, h', h3, h4⟩ := hi
++  refine ⟨_, computes_get_inside h h' hv, ?_, ?_⟩ <;> simp only [Pair.add_W, Pair.add_C, Quote.known, Quote.price] <;> omega
++
++theorem w_len {e vs w c b} (h : Within env e (.tuple vs) w c) (hb : bits vs.length ≤ b) :
++    Within env (.len s e) (.nat vs.length) (w+1+b) (c+b) := by
++  obtain ⟨p, h, h1, h2⟩ := h
++  refine ⟨_, computes_len h, ?_, ?_⟩ <;> simp only [Pair.add_W, Pair.add_C, lengthEvent, Quote.known, Quote.price] <;> omega
++
++/-! ### Quotes bounded by widths. `K` bounds the width of the counters: 4 of them are paid each time. -/
++
++theorem pw_le {x y a b K : Nat} (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) : pw (bits x) (bits y) ≤ K :=
++  Nat.le_trans (bits_mono (by omega)) hK
++
++theorem w_add {l r x y w c w' c' a b d K} (hl : Within env l (.nat x) w c) (hr : Within env r (.nat y) w' c')
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (hd : bits (x+y) ≤ d) :
++    Within env (.prim s .add l r) (.nat (x+y)) (w+w'+(a+b+3*(max a b+1)+4*K)) (c+c'+d) := by
++  have hp := pw_le hx hy hK
++  exact w_prim hl hr (by simp only [primEvent, addQuote]; omega) hd
++
++theorem w_sub {l r x y w c w' c' a b d K} (hl : Within env l (.nat x) w c) (hr : Within env r (.nat y) w' c')
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (hd : bits (x-y) ≤ d) :
++    Within env (.prim s .sub l r) (.nat (x-y)) (w+w'+(2*a+b+2*(max a b+1)+4*K)) (c+c'+d) := by
++  have hp := pw_le hx hy hK
++  exact w_prim hl hr (by simp only [primEvent, subQuote]; omega) hd
++
++theorem compare_le {x y a b K} (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) :
++    (compareQuote x y).work ≤ a+b+4+4*K+2*min a b ∧ (compareQuote x y).cons = 2 := by
++  have hp := pw_le hx hy hK
++  unfold compareQuote
++  simp only
++  split
++  · simp only [Quote.known, and_true]; omega
++  · simp only [Quote.known, and_true]; omega
++
++theorem w_and {l r x y w c w' c' a b d K} (hl : Within env l (.nat x) w c) (hr : Within env r (.nat y) w' c')
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (hd : bits (x &&& y) ≤ d) :
++    Within env (.prim s .band l r) (.nat (x &&& y)) (w+w'+(a+b+2*min a b+4*K+1)) (c+c'+d) := by
++  have hp := pw_le hx hy hK
++  exact w_prim hl hr (by simp only [primEvent, andQuote, bitSteps]; omega) hd
++
++theorem w_or {l r x y w c w' c' a b d K} (hl : Within env l (.nat x) w c) (hr : Within env r (.nat y) w' c')
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (hd : bits (x ||| y) ≤ d) :
++    Within env (.prim s .bor l r) (.nat (x ||| y)) (w+w'+(a+b+2*max a b+4*K+1)) (c+c'+d) := by
++  have hp := pw_le hx hy hK
++  exact w_prim hl hr (by simp only [primEvent, orQuote, bitSteps]; omega) hd
++
++theorem w_xor {l r x y w c w' c' a b d K} (hl : Within env l (.nat x) w c) (hr : Within env r (.nat y) w' c')
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (hd : bits (x ^^^ y) ≤ d) :
++    Within env (.prim s .bxor l r) (.nat (x ^^^ y)) (w+w'+(a+b+2*max a b+4*K+1)) (c+c'+d) := by
++  have hp := pw_le hx hy hK
++  exact w_prim hl hr (by simp only [primEvent, xorQuote, bitSteps]; omega) hd
++
++theorem w_shl {l r x y w c w' c' a b K} (hl : Within env l (.nat x) w c) (hr : Within env r (.nat y) w' c')
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+2*y+3)) ≤ K) :
++    Within env (.prim s .shl l r) (.nat (x <<< y)) (w+w'+(3*a+2*b+4*y+2+4*K)) (c+c'+(a+y)) := by
++  have hm := mostOf_bits y
++  have h1 := bits_pos x
++  refine w_prim hl hr ?_ ?_ <;> simp only [primEvent, shlQuote]
++  · split
++    · have h6 : bits (2*(1+2)) ≤ K := Nat.le_trans (bits_mono (by omega)) hK
++      simp only [Quote.known]; omega
++    · have h6 : bits (2*(bits x + mostOf (bits y) + 2)) ≤ K := Nat.le_trans (bits_mono (by omega)) hK
++      simp only; omega
++  · split <;> simp only [Quote.known] <;> omega
++
++theorem w_shr {l r x y w c w' c' a b d K} (hl : Within env l (.nat x) w c) (hr : Within env r (.nat y) w' c')
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+2)) ≤ K) (hd : max 1 (a-y) ≤ d) :
++    Within env (.prim s .shr l r) (.nat (x >>> y)) (w+w'+(3*a+2*b+4*K)) (c+c'+d) := by
++  have h1 := bits_pos x
++  have h2 := bits_pos y
++  have h6 : bits (2*(bits x + 2)) ≤ K := Nat.le_trans (bits_mono (by omega)) hK
++  refine w_prim hl hr ?_ ?_ <;> simp only [primEvent, shrQuote]
++  · split <;> omega
++  · omega
++
++/-! ### Guards -/
++
++theorem analyse_one {yes no : Expr} {m : Nat} : analyse env ⟨"order", 3⟩ [(1, yes)] (some no) (orderOf m 1) =
++    if m = 1 then some (.eval (.empty::env) yes) else some (.eval env no) := by
++  by_cases h : m < 1
++  · simp [orderOf, order, analyse, findArm, Nat.ne_of_lt h, h]
++  · by_cases he : m = 1 <;> simp [orderOf, order, analyse, findArm, h, he]
++
++/-- A number not above 1 is compared with 1: 1+1+4+4·4+2 = 24. -/
++theorem w_yes {e yes no u w c w' c'} {t} (h : Within env e (.nat 1) w c) (hy : Within (.empty::env) yes u w' c') :
++    Within env (.caseOf s (.prim t .compare e (.lit s' (.nat 1))) ⟨"order", 3⟩ [(1, yes)] (some no)) u (w+25+w') (c+2+c') := by
++  obtain ⟨p, h, h1, h2⟩ := h
++  obtain ⟨q, h', h3, h4⟩ := hy
++  have hq : (compareQuote 1 1).work = 24 := by decide
++  have hq' : (compareQuote 1 1).cons = 2 := by decide
++  refine ⟨_, computes_caseOf (computes_compare h computes_lit) (by rw [analyse_one, ite_eq_left rfl]) h', ?_, ?_⟩ <;>
++    simp only [Pair.add_W, Pair.add_C, literalQuote, Quote.known, Quote.price] at * <;> omega
++
++theorem w_no {e yes no u w c w' c'} {t} (h : Within env e (.nat 0) w c) (hy : Within env no u w' c') :
++    Within env (.caseOf s (.prim t .compare e (.lit s' (.nat 1))) ⟨"order", 3⟩ [(1, yes)] (some no)) u (w+25+w') (c+2+c') := by
++  obtain ⟨p, h, h1, h2⟩ := h
++  obtain ⟨q, h', h3, h4⟩ := hy
++  have hq : (compareQuote 0 1).work = 24 := by decide
++  have hq' : (compareQuote 0 1).cons = 2 := by decide
++  refine ⟨_, computes_caseOf (computes_compare h computes_lit) (by rw [analyse_one, ite_eq_right (by decide)]) h', ?_, ?_⟩ <;>
++    simp only [Pair.add_W, Pair.add_C, literalQuote, Quote.known, Quote.price] at * <;> omega
++
++theorem w_eq {x y a b K} (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) :
++    Within [.nat x, .nat y] body_eq (.nat (if x = y then 1 else 0)) (a+b+8+4*K+2*min a b) 2 := by
++  have hq := compare_le hx hy hK
++  have hc : Computes program [.nat x, .nat y] (.prim ⟨"eq", "s1"⟩ .compare (.loc ⟨"eq", "s2"⟩ 0) (.loc ⟨"eq", "s3"⟩ 1)) (orderOf x y) _ :=
++    computes_compare (computes_loc rfl) (computes_loc rfl)
++  refine ⟨_, computes_call_ruled (obtains_one hc) (d := def_eqResult) (bs := if x = y then [] else [orderOf x y])
++    (e := if x = y then .lit ⟨"eqResult", "yes"⟩ (.nat 1) else .lit ⟨"eqResult", "no"⟩ (.nat 0)) rfl rfl ?_ (q := literalQuote.price) ?_, ?_, ?_⟩
++  · by_cases h : x < y
++    · simp only [orderOf, h, Nat.ne_of_lt h, ite_true, ite_false]; rfl
++    · by_cases he : x = y <;> simp only [orderOf, h, he, ite_true, ite_false, Nat.lt_irrefl] <;> rfl
++  · split <;> exact computes_lit
++  all_goals simp only [Pair.add_W, Pair.add_C, localQuote, callQuote, literalQuote, Quote.known, Quote.price]; omega
++
++theorem w_lt {x y a b K} (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) :
++    Within [.nat x, .nat y] body_lt (.nat (if x < y then 1 else 0)) (a+b+8+4*K+2*min a b) 2 := by
++  have hq := compare_le hx hy hK
++  have hc : Computes program [.nat x, .nat y] (.prim ⟨"lt", "s1"⟩ .compare (.loc ⟨"lt", "s2"⟩ 0) (.loc ⟨"lt", "s3"⟩ 1)) (orderOf x y) _ :=
++    computes_compare (computes_loc rfl) (computes_loc rfl)
++  refine ⟨_, computes_call_ruled (obtains_one hc) (d := def_ltResult) (bs := if x < y then [] else [orderOf x y])
++    (e := if x < y then .lit ⟨"ltResult", "yes"⟩ (.nat 1) else .lit ⟨"ltResult", "no"⟩ (.nat 0)) rfl rfl ?_ (q := literalQuote.price) ?_, ?_, ?_⟩
++  · by_cases h : x < y
++    · simp only [orderOf, h, ite_true]; rfl
++    · by_cases he : x = y <;> simp only [orderOf, h, he, ite_true, ite_false, Nat.lt_irrefl] <;> rfl
++  · split <;> exact computes_lit
++  all_goals simp only [Pair.add_W, Pair.add_C, localQuote, callQuote, literalQuote, Quote.known, Quote.price]; omega
++
++/-- The four guards of the program: "is x = y?" and "is x < y?", with either answer. A guard costs its arguments, a comparison and 30. -/
++theorem g_eq {e₁ e₂ yes no u x y w₁ c₁ w₂ c₂ w c a b K} {t t' s'} (h₁ : Within env e₁ (.nat x) w₁ c₁) (h₂ : Within env e₂ (.nat y) w₂ c₂)
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (he : x = y) (h : Within (.empty::env) yes u w c) :
++    Within env (.caseOf s (.prim t .compare (.call t' 2 [e₁, e₂]) (.lit s' (.nat 1))) ⟨"order", 3⟩ [(1, yes)] (some no)) u
++      (w₁+w₂+(a+b+34+4*K+2*min a b)+w) (c₁+c₂+4+c) := by
++  have hg := w_eq hx hy hK
++  rw [ite_eq_left he] at hg
++  exact (w_yes (w_call (got_cons h₁ (got_cons h₂ got_nil)) (d := def_eq) rfl rfl hg) h).mono (by omega) (by omega)
++
++theorem g_ne {e₁ e₂ yes no u x y w₁ c₁ w₂ c₂ w c a b K} {t t' s'} (h₁ : Within env e₁ (.nat x) w₁ c₁) (h₂ : Within env e₂ (.nat y) w₂ c₂)
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (he : x ≠ y) (h : Within env no u w c) :
++    Within env (.caseOf s (.prim t .compare (.call t' 2 [e₁, e₂]) (.lit s' (.nat 1))) ⟨"order", 3⟩ [(1, yes)] (some no)) u
++      (w₁+w₂+(a+b+34+4*K+2*min a b)+w) (c₁+c₂+4+c) := by
++  have hg := w_eq hx hy hK
++  rw [ite_eq_right he] at hg
++  exact (w_no (w_call (got_cons h₁ (got_cons h₂ got_nil)) (d := def_eq) rfl rfl hg) h).mono (by omega) (by omega)
++
++theorem g_lt {e₁ e₂ yes no u x y w₁ c₁ w₂ c₂ w c a b K} {t t' s'} (h₁ : Within env e₁ (.nat x) w₁ c₁) (h₂ : Within env e₂ (.nat y) w₂ c₂)
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (he : x < y) (h : Within (.empty::env) yes u w c) :
++    Within env (.caseOf s (.prim t .compare (.call t' 3 [e₁, e₂]) (.lit s' (.nat 1))) ⟨"order", 3⟩ [(1, yes)] (some no)) u
++      (w₁+w₂+(a+b+34+4*K+2*min a b)+w) (c₁+c₂+4+c) := by
++  have hg := w_lt hx hy hK
++  rw [ite_eq_left he] at hg
++  exact (w_yes (w_call (got_cons h₁ (got_cons h₂ got_nil)) (d := def_lt) rfl rfl hg) h).mono (by omega) (by omega)
++
++theorem g_ge {e₁ e₂ yes no u x y w₁ c₁ w₂ c₂ w c a b K} {t t' s'} (h₁ : Within env e₁ (.nat x) w₁ c₁) (h₂ : Within env e₂ (.nat y) w₂ c₂)
++    (hx : bits x ≤ a) (hy : bits y ≤ b) (hK : bits (2*(a+b+2)) ≤ K) (he : ¬ x < y) (h : Within env no u w c) :
++    Within env (.caseOf s (.prim t .compare (.call t' 3 [e₁, e₂]) (.lit s' (.nat 1))) ⟨"order", 3⟩ [(1, yes)] (some no)) u
++      (w₁+w₂+(a+b+34+4*K+2*min a b)+w) (c₁+c₂+4+c) := by
++  have hg := w_lt hx hy hK
++  rw [ite_eq_right he] at hg
++  exact (w_no (w_call (got_cons h₁ (got_cons h₂ got_nil)) (d := def_lt) rfl rfl hg) h).mono (by omega) (by omega)
++end
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-shelf/Shelf4/Network/PriceSteps.lean b/reference/lean/E4-shelf/Shelf4/Network/PriceSteps.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..bcad5ab172ddf7e64a5d6bbd9b9c4d63e1ce994f
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Network/PriceSteps.lean
+@@ -0,0 +1,166 @@
++import Shelf4.Network.PriceColumns
++/-
++The price of the comparators and of the check of the network: definitions 7 to 11. L is the width of the number of wires, B that of the
++number of comparators.
++-/
++namespace LoomE4.Network
++
++theorem at_within (L : Nat) (xs : List Nat) (i : Nat) (hi : i < xs.length) (hL : bits i ≤ L) :
++    Within [linked xs, .nat i] body_at (.nat (read xs i)) ((i+1)*(6*L+85)) ((i+1)*(L+4)) := by
++  have hbi := bits_pos i
++  induction xs generalizing i with
++  | nil => simp at hi
++  | cons x xs ih =>
++    unfold body_at
++    cases i with
++    | zero =>
++      exact (g_eq (w_loc rfl) w_lit hL (Nat.le_refl 1) (bits_line _) rfl
++        (w_get (vs := [.nat x, linked xs]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))).mono (by omega) (by omega)
++    | succ i =>
++      have hb : bits (i+1-1) ≤ L := Nat.le_trans (bits_mono (by omega)) hL
++      have hr := ih i (by simpa using hi) hb (bits_pos i)
++      refine (g_ne (w_loc rfl) w_lit hL (Nat.le_refl 1) (bits_line _) (by omega)
++        (w_call (got_cons (w_get (vs := [.nat x, linked xs]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++          (got_cons (w_sub (w_loc rfl) w_lit hL (Nat.le_refl 1) (bits_line _) hb) got_nil)) (d := def_at) rfl rfl hr)).mono ?_ ?_ <;>
++        rw [Nat.succ_mul (i+1)] <;> omega
++
++theorem put_within (L N : Nat) (xs : List Nat) (i v : Nat) (hi : i < xs.length) (hL : bits i ≤ L)
++    (hx : ∀ x ∈ xs, bits x ≤ N) (hv : bits v ≤ N) :
++    Within [linked xs, .nat i, .nat v] body_put (linked (xs.set i v)) ((i+1)*(N+6*L+100)) ((i+1)*(L+7)) := by
++  have hbi := bits_pos i
++  induction xs generalizing i with
++  | nil => simp at hi
++  | cons x xs ih =>
++    have hxx : (Value.nat x).h ≤ N := hx x (by simp)
++    have hvv : (Value.nat v).h ≤ N := hv
++    unfold body_put
++    cases i with
++    | zero =>
++      have hl := linked_h xs
++      refine (g_eq (w_loc rfl) w_lit hL (Nat.le_refl 1) (bits_line _) rfl
++        (w_tup (vs := [.nat v, linked xs]) (got_cons (w_loc rfl) (got_cons
++          (w_get (vs := [.nat x, linked xs]) (w_loc rfl) w_lit rfl (Nat.le_refl 1)) got_nil)))).mono ?_ ?_ <;>
++        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, List.length_cons, List.length_nil] <;> omega
++    | succ i =>
++      have hl := linked_h (xs.set i v)
++      have hb : bits (i+1-1) ≤ L := Nat.le_trans (bits_mono (by omega)) hL
++      have hr := ih i (by simpa using hi) hb (fun y hy => hx y (by simp [hy])) (bits_pos i)
++      refine (g_ne (w_loc rfl) w_lit hL (Nat.le_refl 1) (bits_line _) (by omega)
++        (w_tup (vs := [.nat x, linked (xs.set i v)]) (got_cons (w_get (vs := [.nat x, linked xs]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++          (got_cons (w_call (got_cons (w_get (vs := [.nat x, linked xs]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++          (got_cons (w_sub (w_loc rfl) w_lit hL (Nat.le_refl 1) (bits_line _) hb) (got_cons (w_loc rfl) got_nil)))
++            (d := def_put) rfl rfl hr) got_nil)))).mono ?_ ?_ <;>
++        rw [Nat.succ_mul (i+1)] <;>
++        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, List.length_cons, List.length_nil] <;> omega
++
++/-- Every column has at most N digits. -/
++theorem bounded_mem {m : Nat} (hm : 1 ≤ m) {xs : List Nat} (h : bounded m xs) : ∀ x ∈ xs, bits x ≤ m := by
++  intro x hx
++  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
++  have := h i
++  rw [read, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi] at this
++  exact bits_le_of_lt hm this
++
++/-- What a comparator costs, W and C. -/
++def stepW (n : Nat) : Nat := n*(2*2^n + 24*bits n+370) + 8*2^n + 8*n + 60
++def stepC (n : Nat) : Nat := n*(4*bits n+22) + 2*2^n
++
++theorem step_within (n : Nat) (xs : List Nat) (i j : Nat) (hl : xs.length = n) (hx : bounded (2^n) xs) (hi : i < n) (hj : j < n) :
++    Within [linked xs, .nat i, .nat j] body_step (linked (stepPacked (i, j) xs)) (stepW n) (stepC n) := by
++  have hN := Nat.two_pow_pos n
++  have hbi : bits i ≤ bits n := bits_mono (by omega)
++  have hbj : bits j ≤ bits n := bits_mono (by omega)
++  have ha := bits_le_of_lt hN (hx i)
++  have hb := bits_le_of_lt hN (hx j)
++  have hand := bits_le_of_lt hN (Nat.and_lt_two_pow (read xs i) (hx j))
++  have hor := bits_le_of_lt hN (Nat.or_lt_two_pow (hx i) (hx j))
++  have hset := bounded_set (2^n) xs i (read xs i &&& read xs j) hx (Nat.and_lt_two_pow _ (hx j))
++  have a1 := at_within (bits n) xs i (by omega) hbi
++  have a2 := at_within (bits n) xs j (by omega) hbj
++  have p1 := put_within (bits n) (2^n) xs i (read xs i &&& read xs j) (by omega) hbi (bounded_mem hN hx) hand
++  have p2 := put_within (bits n) (2^n) (xs.set i (read xs i &&& read xs j)) j (read xs i ||| read xs j) (by simp; omega) hbj (bounded_mem hN hset) hor
++  unfold body_step
++  refine (w_let (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) got_nil)) (d := def_at) rfl rfl a1)
++    (w_let (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) got_nil)) (d := def_at) rfl rfl a2)
++    (w_call (got_cons (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons
++        (w_and (w_loc rfl) (w_loc rfl) ha hb (K := n+4) (bits_small (by omega)) hand) got_nil))) (d := def_put) rfl rfl p1)
++      (got_cons (w_loc rfl) (got_cons (w_or (w_loc rfl) (w_loc rfl) ha hb (K := n+4) (bits_small (by omega)) hor) got_nil)))
++      (d := def_put) rfl rfl p2))).mono ?_ ?_
++  · unfold stepW
++    have h1 := Nat.mul_le_mul_right (6*bits n+85) (show i+1 ≤ n by omega)
++    have h2 := Nat.mul_le_mul_right (6*bits n+85) (show j+1 ≤ n by omega)
++    have h3 := Nat.mul_le_mul_right (2^n+6*bits n+100) (show i+1 ≤ n by omega)
++    have h4 := Nat.mul_le_mul_right (2^n+6*bits n+100) (show j+1 ≤ n by omega)
++    have e : n*(2*2^n + 24*bits n+370) = n*(6*bits n+85) + n*(6*bits n+85) + n*(2^n+6*bits n+100) + n*(2^n+6*bits n+100) := by
++      rw [← Nat.mul_add, ← Nat.mul_add, ← Nat.mul_add]; congr 1; omega
++    omega
++  · unfold stepC
++    have h1 := Nat.mul_le_mul_right (bits n+4) (show i+1 ≤ n by omega)
++    have h2 := Nat.mul_le_mul_right (bits n+4) (show j+1 ≤ n by omega)
++    have h3 := Nat.mul_le_mul_right (bits n+7) (show i+1 ≤ n by omega)
++    have h4 := Nat.mul_le_mul_right (bits n+7) (show j+1 ≤ n by omega)
++    have e : n*(4*bits n+22) = n*(bits n+4) + n*(bits n+4) + n*(bits n+7) + n*(bits n+7) := by
++      rw [← Nat.mul_add, ← Nat.mul_add, ← Nat.mul_add]; congr 1; omega
++    omega
++
++theorem len2 : bits 2 ≤ 2 := by decide
++
++theorem net_get (cs : List Cmp) (k : Nat) (hk : k < cs.length) : (cs.map cmpVal)[k]? = some (.tuple [.nat cs[k].1, .nat cs[k].2]) := by
++  simp [cmpVal, hk]
++
++theorem valid_within (n : Nat) (cs : List Cmp) (d k : Nat) (hk : k+d = cs.length) (hv : valid n cs) :
++    Within [.nat n, netVal cs, .nat cs.length, .nat k] body_valid (.nat 1)
++      ((d+1)*(11*bits cs.length + 10*bits n + 330)) ((d+1)*(bits cs.length+20)) := by
++  have h1 := bits_pos cs.length
++  have h2 := bits_pos n
++  have hbk : bits k ≤ bits cs.length := bits_mono (by omega)
++  unfold body_valid
++  cases d with
++  | zero =>
++    exact (g_eq (w_loc rfl) (w_loc rfl) hbk (Nat.le_refl _) (bits_line _) (by omega) w_lit).mono (by omega) (by omega)
++  | succ d =>
++    have hkl : k < cs.length := by omega
++    have hne : k ≠ cs.length := by omega
++    obtain ⟨hi, hj⟩ := hv cs[k] (List.getElem_mem _)
++    have hr := valid_within n cs d (k+1) (by omega) hv
++    have hbi : bits cs[k].1 ≤ bits n := bits_mono (by omega)
++    have hbj : bits cs[k].2 ≤ bits n := bits_mono (by omega)
++    refine (g_ne (w_loc rfl) (w_loc rfl) hbk (Nat.le_refl _) (bits_line _) hne
++      (w_let (w_get (vs := cs.map cmpVal) (w_loc rfl) (w_loc rfl) (net_get cs k hkl) hbk)
++      (g_eq (w_len (vs := [.nat cs[k].1, .nat cs[k].2]) (w_loc rfl) len2) w_lit len2 len2 (bits_line _) rfl
++      (w_let (w_get (vs := [.nat cs[k].1, .nat cs[k].2]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++      (w_let (w_get (vs := [.nat cs[k].1, .nat cs[k].2]) (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++      (g_lt (w_loc rfl) (w_loc rfl) hbi hbj (bits_line _) hi
++      (g_lt (w_loc rfl) (w_loc rfl) hbj (Nat.le_refl _) (bits_line _) hj
++      (w_call (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons
++        (w_add (w_loc rfl) w_lit hbk (Nat.le_refl 1) (bits_line _) (bits_mono (show k+1 ≤ cs.length from hkl))) got_nil))))
++        (d := def_valid) rfl rfl hr)))))))).mono ?_ ?_ <;> rw [Nat.succ_mul (d+1)] <;> omega
++
++theorem apply_within (n : Nat) (cs : List Cmp) (d k : Nat) (xs : List Nat) (hk : k+d = cs.length) (hv : valid n cs)
++    (hl : xs.length = n) (hx : bounded (2^n) xs) :
++    Within [linked xs, netVal cs, .nat cs.length, .nat k] body_apply (linked (runPacked (cs.drop k) xs))
++      (d*(11*bits cs.length + 130 + stepW n) + 5*bits cs.length + 60) (d*(bits cs.length+4+stepC n) + 4) := by
++  have h1 := bits_pos cs.length
++  have hbk : bits k ≤ bits cs.length := bits_mono (by omega)
++  unfold body_apply
++  cases d with
++  | zero =>
++    have e : cs.drop k = [] := List.drop_eq_nil_of_le (by omega)
++    rw [e]
++    exact (g_eq (w_loc rfl) (w_loc rfl) hbk (Nat.le_refl _) (bits_line _) (by omega) (w_loc rfl)).mono (by omega) (by omega)
++  | succ d =>
++    have hkl : k < cs.length := by omega
++    have hne : k ≠ cs.length := by omega
++    obtain ⟨hi, hj⟩ := hv cs[k] (List.getElem_mem _)
++    have hr := apply_within n cs d (k+1) (stepPacked cs[k] xs) (by omega) hv (by simp; exact hl) (bounded_stepPacked _ _ _ hx)
++    have hs := step_within n xs cs[k].1 cs[k].2 hl hx (by omega) hj
++    rw [List.drop_eq_getElem_cons hkl]
++    refine (g_ne (w_loc rfl) (w_loc rfl) hbk (Nat.le_refl _) (bits_line _) hne
++      (w_let (w_get (vs := cs.map cmpVal) (w_loc rfl) (w_loc rfl) (net_get cs k hkl) hbk)
++      (w_call (got_cons (w_call (got_cons (w_loc rfl) (got_cons (w_get (w_loc rfl) w_lit rfl (Nat.le_refl 1))
++          (got_cons (w_get (w_loc rfl) w_lit rfl (Nat.le_refl 1)) got_nil))) (d := def_step) rfl rfl hs)
++        (got_cons (w_loc rfl) (got_cons (w_loc rfl) (got_cons
++        (w_add (w_loc rfl) w_lit hbk (Nat.le_refl 1) (bits_line _) (bits_mono (show k+1 ≤ cs.length from hkl))) got_nil))))
++        (d := def_apply) rfl rfl hr))).mono ?_ ?_ <;> rw [Nat.succ_mul d] <;> omega
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index cc567003ea1ef0cb7a2644c51ad6c44fe0577d5c..cc330ee69a78895ed2fcb6c8e5b8cc5fbb5b00a2 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -29,8 +29,8 @@ def named : List Name := [
+     `RowsMath.inconsistent_has_combination, `LoomE4.ShelfRows.sat_any_return, `LoomE4.ShelfRows.unsat_any_return, `LoomE4.ShelfRows.Price.mainSatReturns,
+     `LoomE4.ShelfRows.Price.mainUnsatReturns, `LoomE4.ShelfRows.Price.enough_sat, `LoomE4.ShelfRows.Price.enough_unsat,
+   /- 18 -/ `LoomE4.Network.check_run_sound, `LoomE4.Network.typed_returns, `LoomE4.Network.malformed_no_claim, `LoomE4.Network.zeroOne,
+-    `LoomE4.Network.Pins.yes_iff, `LoomE4.Network.Pins.no_iff, `LoomE4.Network.Pins.only_two,
+-  /- 19 -/ `LoomE4.ShelfCount.countRun, `LoomE4.ShelfCount.countReturns, `LoomE4.ShelfCount.entersCount,
++    `LoomE4.Network.Pins.yes_iff, `LoomE4.Network.Pins.no_iff, `LoomE4.Network.Pins.only_two, `LoomE4.Network.enough,
++  /- 19 -/ `LoomE4.ShelfCount.countRun, `LoomE4.ShelfCount.countReturns, `LoomE4.ShelfCount.entersCount, `LoomE4.CountPrice.whole_prime, `LoomE4.CountPrice.enough,
+   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
+     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
+ 
+@@ -395,7 +395,15 @@ example : Returns LoomE4.ShelfRows.program (rowsInput 3 [11, 14, 13] 1 7) (.case
+   rw [ite_eq_left (by decide)] at h; exact (by decide +kernel : entryQuote.price + mainUnsatPrice 3 [11, 14, 13] 7 = ⟨1379, 93⟩) ▸ h
+ end
+ 
+-/-! 18 is in Shelf4/Network/Pins.lean, which `checks/check.py` builds before this file. -/
++/-! 18 is in Shelf4/Network/Pins.lean, which `checks/check.py` builds before this file. Only its allowance is here: always enough, from the number n of wires and of comparators alone. -/
++example (n s : Nat) (cs : List (Nat × Nat)) (hs : cs.length = s) (hc : ∀ c ∈ cs, c.1 < c.2 ∧ c.2 < n) (k : Pair)
++    (hW : 2 ^ n * (30 * n + s * (2 * n + 9) + 30) + (n + s + 2) * (480 * n + 25 * bits s + 600) ≤ k.W)
++    (hC : 2 ^ n * (8 * n + 3 * s + 7) + (n + s + 2) * (30 * n + 2 * bits s + 45) ≤ k.C) :
++    ∃ o v, Runs Network.program none (.tuple [.nat n, .tuple (cs.map fun c => .tuple [.nat c.1, .nat c.2])]) k o ∧ o.result = .returned v ∧
++      (v = .case ⟨"sorting", 2⟩ 0 (.tuple []) ∨ ∃ j, v = .case ⟨"sorting", 2⟩ 1 (.nat j)) := by
++  subst hs
++  obtain ⟨o, h, _, ⟨v, hv, hr⟩, _⟩ := Network.enough n cs hc k ⟨hW, hC⟩
++  exact ⟨o, v, h, hv, hr.imp And.left fun ⟨j, e, _⟩ => ⟨j, e⟩⟩
+ 
+ /-! 19. The list ps is named by what is in it: every prime below n, once. -/
+ section
+@@ -410,6 +418,15 @@ example (n : Nat) : ∃ (p : Pair) (ps : List Nat), Returns LoomE4.ShelfCount.pr
+     ps.Nodup ∧ ∀ q, q ∈ ps ↔ q < n ∧ 2 ≤ q ∧ ∀ d : Nat, d ∣ q → d = 1 ∨ d = q :=
+   let ⟨p, h⟩ := countReturns n; ⟨p, _, h, Count.primesBelow_nodup n, fun _ => Count.mem_primesBelow⟩
+ example (n : Nat) : LoomE4.ShelfCount.program.enters none (.nat n) = true := entersCount n
++/-- An allowance that is always enough, from n, any r with n ≤ r·r, and the number of primes below r. -/
++example (n r t : Nat) (ps : List Nat) (hr : n ≤ r * r) (hp : ∀ q, q ∈ ps ↔ q < r ∧ 2 ≤ q ∧ ∀ d : Nat, d ∣ q → d = 1 ∨ d = q)
++    (ht : t = (bits n + 3) * (bits n + 3) * (r + ps.length + bits n + 1) + r * r) (k : Pair)
++    (hW : n * (r + 43 * ps.length + 46 * bits n + 24) + 30 * t ≤ k.W) (hC : n * (12 * ps.length + 12 * bits n + 6) + 2 * t ≤ k.C) :
++    ∃ o, Runs LoomE4.ShelfCount.program none (.nat n) k o ∧ (∀ o', Runs LoomE4.ShelfCount.program none (.nat n) k o' → o' = o) ∧
++      o.result = .returned (.nat (Count.primesBelow n).length) :=
++  have hl : (Count.primesBelow r).length ≤ ps.length :=
++    (Count.primesBelow_nodup r).length_le_of_subset fun q h => (hp q).2 (Count.mem_primesBelow.1 h)
++  let ⟨o, h1, h2, h3, _⟩ := CountPrice.enough hr hl (by subst ht; exact ⟨hW, hC⟩); ⟨o, h1, h2, h3⟩
+ end
+ 
+ /-! The programs -/
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index b5f643d79e5a4b1468ec508df7664681fb047cd4..1ce57021939155f59f2d048faefdf01f50029357 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -144,6 +144,18 @@ theorem LoomE4.ShelfRows.Price.enough_unsat (n:Nat) (rs:List Nat) (w b:Nat) (hv:
+   let ⟨o, h1, _, h3, _⟩ := LoomE4.ShelfRows.Price.enough_unsat_formula n rs w (b+1) hv hw k hk; ⟨o, h1, h3⟩
+ """),
+     ("the theorems on 17 speak of a program with one definition more", "Shelf4/Rows/Program.lean", "def_unsat,def_main],7⟩", "def_unsat,def_main,def_main],7⟩"),
++    ("the allowance of 18 is larger than the page says, all proofs mended", "Shelf4/Network/Price.lean", "theorem enough ", "theorem enough0 ", """
++open LoomE4 LoomE4.Network in
++theorem LoomE4.Network.enough (n : Nat) (cs : List Cmp) (hv : valid n cs) (k : Pair) (hk : allowance n (cs.length + 1) ≤ k) (hk0 : allowance n cs.length ≤ k) :
++    ∃ o, Runs program none (question n cs) k o ∧ (∃ v, o.result = .returned v ∧ Right n cs v) :=
++  let ⟨o, h, _, r, _⟩ := enough0 n cs hv k hk0; ⟨o, h, r⟩
++"""),
++    ("the allowance of 19 is for some r only, all proofs mended", "Shelf4/Count/Allowance.lean", "theorem enough ", "theorem enough0 ", """
++open LoomE4 LoomE4.CountPrice CountGenerated in
++theorem LoomE4.CountPrice.enough {N : Nat} {k : Pair} (hk : allowance N N N ≤ k) (hN : N ≤ N * N) :
++    ∃ o, Runs program none (.nat N) k o ∧ o.result = .returned (.nat (Count.primesBelow N).length) :=
++  let ⟨o, h, _, r, _⟩ := enough0 hN (primes_le N) hk; ⟨o, h, r⟩
++"""),
+     ("in 18 nothing is ever sorted, all proofs mended", "Shelf4/Network/Zeros.lean", [
+         ("Shelf4/Network/Zeros.lean", "SortedN", "SortedN0"), ("Shelf4/Network/Rearranged.lean", "SortedN", "SortedN0"),
+         ("Shelf4/Network/Sound.lean", "exact badAll_setbit_witness n cs (starts n) (starts_init n) (starts_bound n) j ht",
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index 7e4a572cf19c64b815d9ab87bf73a5d324cd4981..4ae5a0d68196a9d2375f094730fdf43e75245f10 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -12,6 +12,8 @@ LoomE4.Cost.bound7 835562b6bc887d9d82b60be100e920954cf435b7ecefefd8dc41c78125e10
+ LoomE4.Cost.enough 487527d0d447770d725e509de769bb2cc451ddd3ba7b980c7adf129dd231fadc
+ LoomE4.Cost.enough_good 4ba17862a65439fb207014454f04033128b118cabb214937e8fc745be67ed998
+ LoomE4.Cost.whole_returns 417f7d139545d5b8dbcfbfae30f7429686a721e6f7017d726f68559929f7362f
++LoomE4.CountPrice.enough 0939e96b99afb135999f7c6559fa0c32fb677616854058e646e8f0ab8994f54d
++LoomE4.CountPrice.whole_prime 5963542ab3a9d16a2b2850d84548d2832ea23e021bb92fd9b87e7588e4c9360d
+ LoomE4.First01.enters 52b71ed7661f77450e8bae8968959bb4f400c6102a83f4239276dbcdd68612c8
+ LoomE4.First01.whole 39bc11a9b9941786bac436a61cdd77444f41dd6c1da6d7cb0f1a727dedee3d13
+ LoomE4.First02.enters 9bfa55d4bcde191b5f41e6ab5dd53467d70d5f65a3e0b9c6a39a3fe662537bd5
+@@ -28,6 +30,7 @@ LoomE4.Network.Pins.no_iff a0e1bc4688aabb8b0494f0dba5b04f8c1b7beee06fb72ce58a94e
+ LoomE4.Network.Pins.only_two 5058be3a335d5a3a6ce1154cd8779dd096cf2632aac0b979db910bc7a18436f1
+ LoomE4.Network.Pins.yes_iff 23602359fc75c97390fa238c50b78dfb71f042a770b5f34f542db6b0d3f7c22a
+ LoomE4.Network.check_run_sound f861da1f798523324321a444b163d666eb7f452cb23a5d935a6915d9defbaaa1
++LoomE4.Network.enough d0c3c18b8ed4a842cfb405e5f14351966e83e7a0c8c3f10f2da759f100c3e4b3
+ LoomE4.Network.malformed_no_claim 7200d86d83a5ab357f53c00936801dafb397cd16439648d08ac6987b04c53d26
+ LoomE4.Network.typed_returns 07f3a530a278dec74a6563289ce5a6e54728e9540945f56d0693efcb87672be2
+ LoomE4.Network.zeroOne 75b4501b51c7a93fe85d707eb7828fedfd55fa6596a43a15417d4c4e04357d71
