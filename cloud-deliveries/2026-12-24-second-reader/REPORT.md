@@ -38,7 +38,7 @@ Details: [guard/READING.md](guard/READING.md).
 - **Why it fails:** the patch deletes the only proof file that imported `LoomE3.Decode`, and the audit now needs it. The author's log says "build: passed in 1 s": that folder was already built.
 - **Its three new checks** do what they say. **Still open besides the notation:** a macro that skips the audit's examples, a scoped instance, `@[init]`, and a proof file that defines `Reader.read`.
 - **It refuses honest files:** `deriving Repr, DecidableEq`, an own `Decidable` instance, and `elab … : term`. A string that holds `axiom` is refused by the older search for words. Macros and local instances pass.
-- **The fifth way:** a file of pins that imports only the definitions would mean splitting files (INFERENCE). `pins.patch` moves no file: the audit takes over only the finished constants, no signs and no instances. All 9 wrong files that I tried are then noticed, and all 11 honest ones pass.
+- **The fifth way:** a file of pins that imports only the definitions would mean splitting files (INFERENCE). `pins.patch` moves no file: the audit takes over only the finished constants, no signs and no instances. All 9 wrong files that I tried are then noticed, and all 10 honest ones pass, and so does the folder unchanged.
 
 | Check, one thread | From nothing | Faults noticed |
 |---|---|---|
