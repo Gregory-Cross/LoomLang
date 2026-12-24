@@ -1,0 +1,66 @@
+[
+  {
+    "id": "F1",
+    "description": "guard wrong ordinal",
+    "before": "[[j,name(v[3],l)]]",
+    "after": "[[j+1,name(v[3],l)]]",
+    "case": "shelf02",
+    "sha256": "8aa8f50deaf5e9ecb81717268614ad685f0e71689627a18d55a58c0fce518d35"
+  },
+  {
+    "id": "F2",
+    "description": "direct comparison reversed",
+    "before": "ss[t]=['prim','compare',[v[1],v[3]]]",
+    "after": "ss[t]=['prim','compare',[v[3],v[1]]]",
+    "case": "guard",
+    "sha256": "03cbe9a94a789608b72bb0ccba0a131fc673c99504de84294971c85721746b6d"
+  },
+  {
+    "id": "F3",
+    "description": "range iteration decrements using add",
+    "before": "'dec':prim('sub','n2','one')",
+    "after": "'dec':prim('add','n2','one')",
+    "case": "range",
+    "sha256": "ffce4d6b0cfd8bedf3a85222419c0789ffcbf70048bbb1b76149c0913480defd"
+  },
+  {
+    "id": "F4",
+    "description": "tuple field operands reversed",
+    "before": "'field':['get',n('t2'),n('i2')]",
+    "after": "'field':['get',n('i2'),n('t2')]",
+    "case": "tuple",
+    "sha256": "048ab3275ff89d888e79184fa0a0d34fd2955a322f050d6a9aab0ee813256064"
+  },
+  {
+    "id": "F5",
+    "description": "fresh site collision suffix absent",
+    "before": "if stem not in used:used.add(stem);return stem",
+    "after": "if True:used.add(stem);return stem",
+    "case": "collision",
+    "sha256": "29711dc31c4f2f0291226eddc484041d99285913d10417cdbdd6ebb042e6f4d2"
+  },
+  {
+    "id": "F6",
+    "description": "generated guard compare omitted from map",
+    "before": "mapline(l,f'/program/definitions/{f}/sites/{t}')",
+    "after": "pass",
+    "case": "guard-map",
+    "sha256": "8f4d0b8b35edd0d97435d9909830ffce2c67cb6096d2304e04f6cb940afc078a"
+  },
+  {
+    "id": "F7",
+    "description": "signed zero passes JSON lexical natural check",
+    "before": "parse_int=lambda x:number(x,l)",
+    "after": "parse_int=int",
+    "case": "N4",
+    "sha256": "657220a9887b24c401983ffa45fb818588b90ea1ef9058006d465da11f92d541"
+  },
+  {
+    "id": "F8",
+    "description": "call arity refused check removed",
+    "before": "need(len(v[2])==len(defs[v[1]]['parameters']),l,'call arity mismatch');",
+    "after": "",
+    "case": "arity-control",
+    "sha256": "9050eae54a72ed462436258ecef51bc97b34284fa3e5dc39fdedfdf563f5e503"
+  }
+]

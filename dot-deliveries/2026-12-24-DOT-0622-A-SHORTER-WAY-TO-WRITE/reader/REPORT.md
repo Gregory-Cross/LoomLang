@@ -1,0 +1,19 @@
+# Independent page-only reader
+
+Read only frozen SHORT.md, with no execution/author examples. Three shorthand sources and their old resolved-site sketches are frozen alongside this report. Predicted natural results: guard 7, range 10, tuple 5. Grants are generous guesses; I have not derived invoices, admission, or selected exact record fields. No evaluator or translator run.
+
+**Preference:** shorthand clearly wins for writing a known fold: one line instead of 11 or 15 site definitions, with no chance of accidentally omitting an independent local read. It also makes the mathematical operation easier to see. The explicit site graph wins for checking the operand order, recursion location, charging boundary, site names and exactly which choice is used. For the guard, the benefit is small but the exact case_of spelling on the page is unusually helpful.
+
+**Independent checks and uncertainties:**
+
+- The page claims it builds the old resolved JSON taught by WRITE.md; only case_of has an explicit old JSON representation. I cannot write the complete old JSON wire document accurately without WRITE.md or a grammar/template. I deliberately supply a resolved-graph sketch, not guessed runnable JSON. Unknown: envelope/start header keys, pool value encoding, definition/binder/index encoding, site graph representation, call and primitive wire slots, and observation selection representation.
+- The start line has two names in the example but their meanings are not explained. I followed its position and identifier shapes. Likewise select main.sum 1 is unexplained: it could mean an occurrence/visit or a purchased selection. Range selects sum.step 1 (first step exists for n=4); guard and tuple select their top body site. A native observer may restrict which node/edge is selectable. The mathematical expected results do not assert the selected observation.
+- Guard explicitly uses order.1; comparison's interpretation of 0,1,2 is suggested by example less/equal/greater but not separately specified. The page's "Outside named choice yields bare none, not else" is unclear: I read this as a scrutinee outside the named choice family, not merely a different tag inside order. Otherwise ordinary non-equal else does not work.
+- Macro syntax implies top-level directives, but does not specify whether entry may name a generated function directly or whether directives can follow an end line. I use both placements in independent sources.
+- The macro heading "Labels zero, one, seed: first must hold 0, second 1" is understandable on a second reading, but an explicit metavariable grammar would be clearer. The final zero is my seed; not a third constrained natural.
+- "Use full binder names (let site name in its body, guard branch name r.b0)" is confusing: full binder names for parameter main.x are clear, but the examples do not show a let local or the syntax for reading a payload in the guard branch. My guard deliberately does not bind.
+- Generated range sites and tuple sites are listed, enabling me to sketch the exact likely expansion. The page does not state the generated case_of row/branch form, rule constraints, or that a fold's body is always site look. Clarify these if a line map or exact record is the reader's goal, not merely a final natural.
+- Grants have a profile name but no explanation of first/second resource units or required tariff. I use 10000 10000. These results are conditional on admission and sufficient funds; no actual native results or invoice prediction.
+- The command line is clear enough in isolation, but file path conventions and the evaluator command are left to WRITE.md.
+
+**Small revision:** show a single before/after input document pair for the ordinary example, including every envelope field; label start and select arguments, and state when else applies and which choice tag means equality. That would make the old/new comparison independently reproducible from this one page.

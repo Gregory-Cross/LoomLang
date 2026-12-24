@@ -1,0 +1,12 @@
+entry main
+pool zero 0
+def main(x) = go
+go = call pick p
+p = local main.x
+end
+def pick(p) rules
+rule [["con","option",1,[["var","v"]]]] => found
+rule [["var","other"]] => nothing
+found = local pick.r0.v
+nothing = literal zero
+end

@@ -1,0 +1,62 @@
+[
+  [
+    "N1",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two 2\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a > b then yes else no\na = local main.x\nb = literal two\nyes = literal one\nno = literal zero\nend\nunknown thing\n",
+    "unknown directive"
+  ],
+  [
+    "N2",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool five 6\npool five 2\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a > b then yes else no\na = local main.x\nb = literal two\nyes = literal one\nno = literal zero\nend\n",
+    "duplicate pool name"
+  ],
+  [
+    "N3",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two 2.0\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a > b then yes else no\na = local main.x\nb = literal two\nyes = literal one\nno = literal zero\nend\n",
+    "not a natural JSON value"
+  ],
+  [
+    "N4",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two -0\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a > b then yes else no\na = local main.x\nb = literal two\nyes = literal one\nno = literal zero\nend\n",
+    "expected a natural numeral"
+  ],
+  [
+    "N5",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two 2\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a <= b then yes else no\na = local main.x\nb = literal two\nyes = literal one\nno = literal zero\nend\n",
+    "if needs LEFT"
+  ],
+  [
+    "N6",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two 2\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a > b then yes else no\na = local main.x\nb = literal two\nyes = literal one\nno = literal zero\n",
+    "missing end"
+  ],
+  [
+    "N7",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two 2\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = tuple a a\na = local main.x\nend\n",
+    "site reused or cyclic"
+  ],
+  [
+    "N8",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two 2\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a > missing then yes else no\na = local main.x\nb = literal two\nyes = literal one\nno = literal zero\nend\n",
+    "unknown site"
+  ],
+  [
+    "N9",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two 2\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a > b then yes else no\na = local main.q\nb = literal two\nyes = literal one\nno = literal zero\nend\n",
+    "unresolved or ambiguous binder"
+  ],
+  [
+    "N10",
+    "start dot622 range\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 4\npool zero 0\npool one 1\nentry main\ndef main(p) = r\nr = call sum a a\na = local main.p\nend\nfold-range sum(n) add zero one zero\n",
+    "call arity mismatch"
+  ],
+  [
+    "N11",
+    "start dot622 range\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 4\npool zero 0\npool one 2\nentry main\ndef main(p) = r\nr = call sum a\na = local main.p\nend\nfold-range sum(n) add zero one zero\n",
+    "fold requires zero=0"
+  ],
+  [
+    "N12",
+    "start dot622 guard\nprofile a4-pair\ngrant 2000 300\ninput x\nselect main.entry 1\npool x 5\npool two 2\npool one 1\npool zero 0\nentry main\ndef main(x) = r\nr = if a > b then yes else no\nx = local main.x\nb = literal two\nyes = literal one\nno = literal zero\nend\n",
+    "site clashes with parameter"
+  ]
+]

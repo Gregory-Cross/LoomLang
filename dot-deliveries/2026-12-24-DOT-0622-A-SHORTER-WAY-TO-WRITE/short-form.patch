@@ -1,0 +1,390 @@
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -2,7 +2,7 @@
+ 
+ *How do I write a program of my own?*
+ 
+-Loom has no written syntax yet. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
++Loom has no written syntax yet. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md). A proposed optional [short-form writer](SHORT.md) expands text into the same JSON; it is not a new Loom syntax or cheaper execution.
+ 
+ If JSON is new to you: `{ }` holds pairs of a name and a value, in any order, with a colon between the two; `[ ]` holds a list, where the order counts. Commas stand between entries, never after the last. Names and texts are in double quotes, numbers are not. It is easiest to change a file that works.
+ 
+--- /dev/null
++++ b/docs/start/SHORT.md
+@@ -0,0 +1,25 @@
++# Write a start, more briefly (proposed)
++
++This is a small notation tool, not a new Loom edition. It writes exactly the old JSON. The evaluator reads that JSON, not shorthand. Work and construction still pay all original steps.
++
++```text
++start mine example
++profile a4-pair
++grant 200 30
++input five
++select main.sum 1
++pool five 5
++pool two 2
++entry main
++def main(x) = sum
++sum = add left right
++left = local main.x
++right = literal two
++end
++```
++
++Start names the batch and start. Grant is W work then C construction. Select names a **priced** definition.site and its visit for linked-exact (ordinary does not buy this observation); a guard/let is structural, so select its compare or a read instead. Run: python3 docs/start/short.py example.short example.json --map map.json. Then run the expanded file as in [RUN.md](RUN.md). See [the complete old JSON for this example](short-example-old.json) and [the exact short/old forms](SHORT-RULES.md).
++
++Guards: test = compare a b; r = guard test order.1 then yes else no. order.0/1/2 means less/equal/greater. Else is another ordinal of the named choice, not a different choice. Or r = if a == b then yes else no unfolds a named fresh compare and structural guard. Every operand is its own written site.
++
++Right folds: fold-range sum(n) add zero one zero; fold-tuple walk(t,i) add zero one zero. The labels are ZERO ONE SEED (0,1,zero in these examples); start tuple i at 0. They expand named recursive definitions with root look (all exact ordinary sites in the line map), not one paid operation. The tool prints continuation/terminal W and C formulas using the ordinary row prices; no hidden shortcut. Use [full rules](SHORT-RULES.md) for other forms, name clashes and binder scopes.
+--- /dev/null
++++ b/docs/start/SHORT-RULES.md
+@@ -0,0 +1,46 @@
++# A shorter way to write a start (proposed, not a new edition)
++
++The evaluator reads the resolved JSON taught by WRITE.md. This notation merely builds that JSON; no new execution or cheaper charge.
++
++Example:
++    start mine example
++    profile a4-pair
++    grant 200 30
++    input five
++    select main.sum 1
++    pool five 5
++    pool two 2
++    entry main
++    def main(x) = sum
++    sum = add left right
++    left = local main.x
++    right = literal two
++    end
++
++Names consist of letters, digits, underscores or hyphens, beginning with a letter or underscore. Comments start # on their own line. Optional declarations [[...]] and builtin ["label"] lines, absent means empty. Context labels fixed by tool, schedule no-external-interruption. Entry unary. Each site is used once except two positions of one primitive may share one site; to read twice write two sites.
++
++Site forms (one per line):
++    a = local main.x
++    b = literal one
++    s = add a b              (sub compare mul divmod shl shr and or xor too)
++    t = tuple a b
++    k = case truth.1 a
++    l = let a b
++    g = get t i
++    n = length t
++    c = call f a b
++    r = match s order 0:less 1:equal 2:greater else other
++    r = guard test order.1 then yes else no
++Guard unfolds exactly to ["case_of","test","order",[[1,"yes"]],"no"]. Outside named choice yields bare none, not else. Also r = if a == b then yes else no (operators < == >): compare at fresh r_guard site then guard at r. Use full binder names (let site name in its body, guard branch name r.b0). Do not put analysis directly in primitive/get/length operand. Match else none means no else. Ruled definition starts def f(x,y) rules, then one rule [["var","a"],["var","b"]] => body per written rule and body sites, end.
++
++Finite right-fold definitions (not new core loops):
++    fold-range sum(n) add zero one zero
++    fold-tuple walk(t,i) add zero one zero
++Labels zero, one, seed: first must hold 0, second 1. Range at natural n tests compare(n,zero), returns seed on equal, else combines n with recursive result at n-1. Thus folds n,...,1 from the right. Tuple starts at caller's natural i (normally zero), compare(i,length(t)), equal seed, else combines get(t,i) with recursion at i+1. Claim only tuple and 0≤i≤length(t). Operator is binary primitive, choose appropriate seed. Left-to-right operand evaluation, all per-turn prices retained. Call with separate read sites; macro names the exact function. Generated site IDs range: look test a b done step head tail dec n2 one; tuple: look test idx size t1 done step field t2 i2 tail t3 inc i3 one. Clash? smallest unused suffix _1,_2,...; no anonymous function. Line map shows all generated sites.
++
++Run python3 short.py example.short example.json --map map.json, then ordinary evaluator. Tool prints loop's price structure, not new fee. Without start/profile/grant/input/select output shelf template (program, declarations, builtin_pool, pool). Source errors name line; expanded document retains evaluator's admission judgments.
++
++## Exact old grammar and observations
++Read [WRITE.md](WRITE.md) and [MODEL.md](MODEL.md), especially the old expression table. [short-example-old.json](short-example-old.json) is the exact complete old document of the opening example (the tool's fixed A0/M0/B0/P0 context and a4-pair). Start takes BATCH NAME. Grant W then C (work, construction). Select DEFINITION.SITE VISIT: only a priced site, e.g. compare, prim, read, call, entry of the entry definition, not a let or guard. Ordinary ignores eligible selection grounds; linked-exact may report structural-selection. All source directives may be placed at top level before/after definitions, fold names can be entry if the generated definition has one parameter. Relative entry vs first def placement determines program member order, preserving exact ordered template bytes. Source names on this subset are ASCII; full E4 JSON supports more.
++
++Comparison values are order.0 less, order.1 equal, order.2 greater. If a case is of that choice but a different ordinal, it takes else; if natural or other choice, it gives bare none and skips else. A matched branch can read its payload with local d.r.b0 for first written arm at site r; a let named saved binds as local d.saved only in its body. Generated fold root is look (or suffixed when clashing); see emitted map for every role. No changes to core form, pricing or admission; unexpressible short text may still have a valid source in ordinary JSON.
+--- /dev/null
++++ b/docs/start/short.py
+@@ -0,0 +1,234 @@
++#!/usr/bin/env python3
++"""Proposed data-only Loom shorthand. No evaluator, arbitrary expression or code execution."""
++from pathlib import Path
++from collections import defaultdict
++import argparse,json,re,sys
++if hasattr(sys,'set_int_max_str_digits'):sys.set_int_max_str_digits(0)
++NAME=r'[A-Za-z_][A-Za-z0-9_-]*'
++ID=re.compile(NAME+r'\Z')
++NAT=re.compile(r'(?:0|[1-9][0-9]*)\Z')
++OPS=set('add sub compare mul divmod shl shr and or xor'.split())
++OLD={'add','sub','compare'}
++class Refusal(ValueError):pass
++def fail(l,msg):raise Refusal(f'line {l}: {msg}')
++def need(ok,l,msg):
++ if not ok:fail(l,msg)
++def name(x,l):
++ need(ID.fullmatch(x) is not None,l,'expected a name');return x
++def number(x,l):
++ need(NAT.fullmatch(x) is not None,l,'expected a natural numeral');return int(x)
++def binder(x,l):
++ a=x.split('.');need(len(a) in (2,3) and all(ID.fullmatch(y) for y in a),l,'expected full binder d.x or d.r0.x');return x
++def tag(x,l):
++ a=x.split('.');need(len(a)==2,l,'expected choice.ordinal');return name(a[0],l),number(a[1],l)
++def raw(x):return json.dumps(x,ensure_ascii=False,separators=(',',':')).encode('utf-8')
++def data(s,l):
++ def pairs(xs):
++  d={}
++  for k,v in xs:need(k not in d,l,'duplicate JSON member');d[k]=v
++  return d
++ need('\\' not in s,l,'escapes not in short data')
++ try:x=json.loads(s,object_pairs_hook=pairs,parse_int=lambda x:number(x,l),parse_float=lambda _:fail(l,'not a natural JSON value'),parse_constant=lambda _:fail(l,'not a natural JSON value'))
++ except (ValueError,RecursionError) as e:
++  if isinstance(e,Refusal):raise
++  fail(l,'invalid JSON data')
++ stack=[x]
++ while stack:
++  y=stack.pop()
++  if type(y) is int:need(y>=0,l,'expected natural JSON value')
++  elif type(y) is str:need(not any(ord(c)<32 or 0xD800<=ord(c)<=0xDFFF for c in y),l,'invalid JSON text')
++  elif type(y) is list:stack.extend(y)
++  elif type(y) is dict:stack.extend(y.values());stack.extend(y.keys())
++  else:need(y is None,l,'not a natural JSON value')
++ return x
++def choose(x,l):
++ need(type(x) is list and all(type(q) is list and len(q)==2 and type(q[0]) is str and type(q[1]) is int and q[1]>=0 for q in x),l,'declarations must be [choice,count] pairs')
++ for q in x:name(q[0],l)
++ return x
++def pool_value(v,l):
++ if type(v) is int:return v
++ need(type(v) is list and bool(v),l,'pool value must be natural, tuple, case or binary natural')
++ if v[0]=='tuple':
++  need(len(v)==2 and type(v[1]) is list and all(type(x) is str and ID.fullmatch(x) for x in v[1]),l,'invalid pool tuple')
++ elif v[0]=='case':
++  need(len(v)==5 and type(v[1]) is str and ID.fullmatch(v[1]) and type(v[2]) is int and type(v[3]) is int and type(v[4]) is str and ID.fullmatch(v[4]),l,'invalid pool case')
++ elif v[0]=='natural':
++  need(len(v)==3 and type(v[1]) is int and type(v[2]) is str and len(v[2])==v[1]>0 and re.fullmatch('[01]+',v[2]) and (v[1]==1 or v[2][-1]=='1'),l,'invalid binary natural')
++ else:fail(l,'unknown pool value')
++ return v
++def pattern(x,l):
++ need(type(x) is list and bool(x),l,'invalid rule pattern')
++ if x[0]=='var':need(len(x)==2 and type(x[1]) is str,l,'invalid variable pattern');name(x[1],l);return [x[1]]
++ need(x[0]=='con' and len(x)==4 and type(x[1]) is str and type(x[2]) is int and type(x[3]) is list and len(x[3])<=1,l,'invalid constructor pattern')
++ name(x[1],l);return [v for y in x[3] for v in pattern(y,l)]
++def fresh(stem,used):
++ if stem not in used:used.add(stem);return stem
++ i=1
++ while stem+'_'+str(i) in used:i+=1
++ v=stem+'_'+str(i);used.add(v);return v
++def form(s,l):
++ a=s.split();need(a,l,'missing site expression');op=a[0];v=a[1:]
++ def argc(n):need(len(v)==n,l,f'{op} needs {n} operands')
++ def refs(xs):return [name(x,l) for x in xs]
++ if op in OPS:argc(2);return ['prim',op,refs(v)]
++ if op=='local':argc(1);return [op,binder(v[0],l)]
++ if op=='literal':argc(1);return [op,name(v[0],l)]
++ if op=='tuple':return [op,refs(v)]
++ if op in ('let','get'):argc(2);return [op,*refs(v)]
++ if op=='length':argc(1);return [op,*refs(v)]
++ if op=='case':argc(2);c,j=tag(v[0],l);return [op,c,j,name(v[1],l)]
++ if op=='call':need(len(v)>=2,l,'call needs a definition and at least one operand');return [op,name(v[0],l),refs(v[1:])]
++ if op=='guard':
++  need(len(v)==6 and v[2]=='then' and v[4]=='else',l,'guard needs SUBJECT CHOICE.ORD then YES else NO')
++  c,j=tag(v[1],l);return ['case_of',name(v[0],l),c,[[j,name(v[3],l)]],name(v[5],l)]
++ if op=='if':
++  need(len(v)==7 and v[1] in ('<','==','>') and v[3]=='then' and v[5]=='else',l,'if needs LEFT <|==|> RIGHT then YES else NO')
++  return ['short-if',name(v[0],l),{'<':0,'==':1,'>':2}[v[1]],name(v[2],l),name(v[4],l),name(v[6],l)]
++ if op=='match':
++  need(len(v)>=4 and v[-2]=='else',l,'match needs SUBJECT CHOICE ... else BODY|none')
++  arms=[]
++  for x in v[2:-2]:
++   p=x.split(':');need(len(p)==2,l,'arm needs ORD:BODY');arms.append([number(p[0],l),name(p[1],l)])
++  return ['case_of',name(v[0],l),name(v[1],l),arms,None if v[-1]=='none' else name(v[-1],l)]
++ fail(l,'unknown site form '+op)
++def fold(kind,f,params,op,Z,ONE,SEED,l):
++ need(len(params)==(1 if kind=='range' else 2),l,'wrong fold parameter count')
++ need(op in OPS,l,'fold needs binary primitive')
++ stems=('look test a b done step head tail dec n2 one' if kind=='range' else 'look test idx size t1 done step field t2 i2 tail t3 inc i3 one').split()
++ used=set(params);rn={k:fresh(k,used) for k in stems}
++ n=lambda k:rn[k];local=lambda p:['local',f+'.'+p];lit=lambda k:['literal',k]
++ prim=lambda k,a,b:['prim',k,[n(a),n(b)]]
++ if kind=='range':
++  p=params[0]
++  ss={'look':['case_of',n('test'),'order',[[1,n('done')]],n('step')], 'test':prim('compare','a','b'),'a':local(p),'b':lit(Z),'done':lit(SEED),'step':prim(op,'head','tail'),'head':local(p),'tail':['call',f,[n('dec')]],'dec':prim('sub','n2','one'),'n2':local(p),'one':lit(ONE)}
++ else:
++  t,i=params
++  ss={'look':['case_of',n('test'),'order',[[1,n('done')]],n('step')],'test':prim('compare','idx','size'),'idx':local(i),'size':['length',n('t1')],'t1':local(t),'done':lit(SEED),'step':prim(op,'field','tail'),'field':['get',n('t2'),n('i2')],'t2':local(t),'i2':local(i),'tail':['call',f,[n('t3'),n('inc')]],'t3':local(t),'inc':prim('add','i3','one'),'i3':local(i),'one':lit(ONE)}
++ return {'parameters':params,'root':n('look'),'sites':{n(k):ss[k] for k in stems}}
++def expand(text):
++ need(len(text.encode('utf-8'))<=8000000,1,'source exceeds 8,000,000 bytes')
++ defs={};pool={};decl=[];built=[];meta={};maps=defaultdict(list);loc={};costs=[];macro=[];cur=None;entry=None;single=set()
++ def mapline(l,*paths):maps[str(l)].extend(paths)
++ def once(k,l):need(k not in single,l,'repeated '+k);single.add(k)
++ def adddef(f,d,l):
++  need(f not in defs,l,'duplicate definition '+f);defs[f]=d;loc[f]=l;mapline(l,'/program/definitions/'+f)
++ def params(s,l):
++  p=[] if s=='' else [name(x.strip(),l) for x in s.split(',')]
++  need(len(p)==len(set(p)) and 'entry' not in p,l,'duplicate or reserved parameter');return p
++ for l,line in enumerate(text.splitlines(),1):
++  s=line.strip()
++  if not s or s.startswith('#'):continue
++  if cur is not None:
++   d=defs[cur]
++   if s=='end':cur=None;continue
++   if s.startswith('rule '):
++    need('rules'in d,l,'rule outside ruled definition')
++    a=s[5:].rsplit(' => ',1);need(len(a)==2,l,'rule needs patterns => body');p=data(a[0],l);need(type(p) is list,l,'rule needs patterns list')
++    for x in p:pattern(x,l)
++    need(len(p)==len(d['parameters']),l,'rule head arity mismatch')
++    d['rules'].append({'patterns':p,'body':name(a[1],l)});mapline(l,f'/program/definitions/{cur}/rules/{len(d["rules"])-1}');continue
++   a=s.split(' = ',1);need(len(a)==2,l,'site needs NAME = expression or end');k=name(a[0],l)
++   need(k!='entry' and k not in d['parameters'],l,'site clashes with parameter or entry')
++   need(k not in d['sites'],l,'duplicate site '+k);d['sites'][k]=form(a[1],l);loc[cur,k]=l;mapline(l,f'/program/definitions/{cur}/sites/{k}');continue
++  m=re.fullmatch(r'def ('+NAME+r')\(([^)]*)\) (?:(?:= ('+NAME+r'))|(rules))',s)
++  if m:
++   f,p,r,rr=m.groups();dd={'parameters':params(p,l)}
++   dd.update({'rules':[]} if rr else {'root':r});dd['sites']={};adddef(f,dd,l);cur=f;continue
++  m=re.fullmatch(r'fold-(range|tuple) ('+NAME+r')\(([^)]*)\) ('+NAME+r') ('+NAME+r') ('+NAME+r') ('+NAME+r')',s)
++  if m:
++   k,f,p,op,z,u,seed=m.groups();dd=fold(k,f,params(p,l),op,z,u,seed,l);adddef(f,dd,l);macro.append((f,z,u,seed,l))
++   for site in dd['sites']:loc[f,site]=l;mapline(l,f'/program/definitions/{f}/sites/{site}')
++   costs.append((l,f,k,op));continue
++  a=s.split(maxsplit=1);k=a[0];v=a[1] if len(a)>1 else ''
++  if k=='entry':once(k,l);entry=name(v,l);entry_line=l;mapline(l,'/program/entry')
++  elif k=='pool':
++   z=v.split(maxsplit=1);need(len(z)==2,l,'pool needs name and data');key=name(z[0],l);need(key not in pool,l,'duplicate pool name '+key);pool[key]=pool_value(data(z[1],l),l);mapline(l,'/pool/'+key)
++  elif k=='declarations':once(k,l);decl=choose(data(v,l),l);mapline(l,'/declarations')
++  elif k=='builtin':
++   once(k,l);built=data(v,l);need(type(built) is list and all(type(x) is str and ID.fullmatch(x) for x in built),l,'builtin needs label list');mapline(l,'/builtin_pool')
++  elif k in ('start','profile','grant','input','select'):
++   once(k,l);z=v.split()
++   if k=='start':need(len(z)==2,l,'start needs batch and name');meta[k]=[name(x,l) for x in z];mapline(l,'/batch','/start','/context')
++   elif k=='profile':need(len(z)==1 and z[0] in ('a3a-pair','a3b-pair','a4-pair'),l,'unknown edition profile');meta[k]=z[0];mapline(l,'/context/descriptors/profile')
++   elif k=='grant':need(len(z)==2,l,'grant needs W C');meta[k]={'W':number(z[0],l),'C':number(z[1],l)};mapline(l,'/grant')
++   elif k=='input':need(len(z)==1,l,'input needs label');meta[k]=name(z[0],l);mapline(l,'/admissions','/offered')
++   else:
++    need(len(z)==2,l,'select needs definition.site and visit');p=z[0].split('.');need(len(p)==2,l,'select needs definition.site');meta[k]=[name(p[0],l),name(p[1],l),number(z[1],l)];mapline(l,'/selection')
++  else:fail(l,'unknown directive '+k)
++ need(cur is None,len(text.splitlines()) or 1,'missing end')
++ need(entry in defs,1,'entry definition missing')
++ need('root'in defs[entry] and len(defs[entry]['parameters'])==1,loc[entry],'entry must be unary root')
++ need(not meta or set(meta)=={'start','profile','grant','input','select'},1,'incomplete start header')
++ for f,z,u,seed,l in macro:need(type(pool.get(z)) is int and pool[z]==0 and type(pool.get(u)) is int and pool[u]==1 and seed in pool,l,'fold requires zero=0, one=1, and seed label')
++ # Expand conditionals only now: all explicit site names known, deterministic suffix.
++ for f,d in defs.items():
++  used=set(d['sites'])|set(d['parameters']);ss={}
++  for k,v in d['sites'].items():
++   if v[0]=='short-if':
++    t=fresh(k+'_guard',used);ss[k]=['case_of',t,'order',[[v[2],v[4]]],v[5]];ss[t]=['prim','compare',[v[1],v[3]]];l=loc[f,k];loc[f,t]=l;mapline(l,f'/program/definitions/{f}/sites/{t}')
++   else:ss[k]=v
++  d['sites']=ss
++ # Pool label closure and cycles; content/admission rules remain evaluator.
++ for label,v in pool.items():
++  refs=(v[1] if type(v) is list and v[0]=='tuple' else [v[4]] if type(v) is list and v[0]=='case' else [])
++  for ref in refs:need(ref in pool,1,'unknown pool label '+ref)
++ edges={label:(v[1] if type(v) is list and v[0]=='tuple' else [v[4]] if type(v) is list and v[0]=='case' else []) for label,v in pool.items()}
++ state={}
++ for label in pool:
++  todo=[(label,False)]
++  while todo:
++   k,done=todo.pop()
++   if done:state[k]=2;continue
++   need(state.get(k)!=1,1,'cyclic pool reference '+k)
++   if state.get(k)==2:continue
++   state[k]=1;todo.append((k,True));todo.extend((x,False) for x in reversed(edges[k]))
++ for b in built:need(b in pool,1,'unknown builtin pool label '+b)
++ if meta:need(meta['input'] in pool,1,'unknown input pool label')
++ # Per-definition tree, lexical scope, and arity. Use explicit stack and binder multiplicity.
++ for f,d in defs.items():
++  sites=d['sites'];seen=set()
++  roots=[(d['root'],{f+'.'+p:1 for p in d['parameters']})] if 'root'in d else [
++     (r['body'],{f+'.r'+str(i)+'.'+p:1 for pat in r['patterns'] for p in pattern(pat,loc[f])}) for i,r in enumerate(d['rules'])]
++  stack=roots[::-1]
++  def push_b(env,k):return {**env,k:env.get(k,0)+1}
++  while stack:
++   k,env=stack.pop();l=loc.get((f,k),loc[f]);need(k in sites,l,'unknown site '+k);need(k not in seen,l,'site reused or cyclic '+k);seen.add(k)
++   v=sites[k];op=v[0];children=[]
++   if op=='local':need(env.get(v[1],0)==1,l,'unresolved or ambiguous binder '+v[1])
++   elif op=='literal':need(v[1] in pool,l,'unknown pool label '+v[1])
++   elif op=='let':children=[(v[1],env),(v[2],push_b(env,f+'.'+k))]
++   elif op=='case_of':
++    children=[(v[1],env)]+[(a[1],push_b(env,f+'.'+k+'.b'+str(i))) for i,a in enumerate(v[3])]
++    if v[4] is not None:children.append((v[4],env))
++   elif op=='prim':
++    need(not meta or meta['profile']=='a4-pair' or v[1] in OLD,l,'primitive belongs to edition 4')
++    children=[(x,env) for x in dict.fromkeys(v[2])]
++   elif op=='call':
++    need(v[1] in defs,l,'unknown definition '+v[1]);need(len(v[2])==len(defs[v[1]]['parameters']),l,'call arity mismatch');children=[(x,env) for x in v[2]]
++   elif op=='tuple':children=[(x,env) for x in v[1]]
++   elif op=='case':children=[(v[3],env)]
++   else:children=[(x,env) for x in v[1:]]
++   stack.extend(reversed(children))
++  need(seen==set(sites),loc[f],'unreachable site '+next(iter(set(sites)-seen),''))
++ pr={'entry':entry,'definitions':defs} if entry_line<min(loc[f] for f in defs) else {'definitions':defs,'entry':entry}
++ if not meta:doc={'program':pr,'declarations':decl,'builtin_pool':built,'pool':pool}
++ else:
++  a,b=meta['start']
++  doc={'batch':a,'start':b,'context':{'admission':'A0','admission_map':'M0','build':'B0','descriptors':{'canonical':'K0','hash':'H0','profile':meta['profile']},'export':'b','program':'P0','schedule':'no-external-interruption','scope':'serial-root'},'pool':pool,'admissions':{'input':meta['input']},'offered':['input'],'grant':meta['grant'],'declarations':decl,'program':pr,'selection':meta['select'],'builtin_pool':built}
++ return doc,dict(maps),costs
++def cost_line(f,k,op):
++ if k=='range':
++  return f'{f}: continuation W=6+W(compare)+W(sub)+W({op}), C=2+C(sub)+C({op}); terminal W=3+W(compare), C=2. Reads/call explicit, OP after recursive return; entry/external call extra; actual row widths govern.'
++ return f'{f}: continuation W=8+W(length)+W(compare)+W(get)+W(add)+W({op}), C=C(length)+2+C(add)+C({op}); terminal W=3+W(length)+W(compare), C=C(length)+2. Reads/call explicit, OP after recursive return; entry/external call extra; actual row widths govern.'
++def main():
++ ap=argparse.ArgumentParser();ap.add_argument('source',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--map',type=Path);a=ap.parse_args()
++ try:
++  need(a.source.stat().st_size<=8000000,1,'source exceeds 8,000,000 bytes')
++  doc,m,c=expand(a.source.read_text(encoding='utf-8'))
++  with a.output.open('xb') as f:f.write(raw(doc)+b'\n')
++  if a.map:
++   with a.map.open('xb') as f:f.write(raw(m)+b'\n')
++  for _,f,k,op in c:print(cost_line(f,k,op))
++ except (Refusal,OSError,UnicodeError) as e:print('refused: '+str(e),file=sys.stderr);return 2
++ return 0
++if __name__=='__main__':sys.exit(main())
+--- /dev/null
++++ b/docs/start/short-test.py
+@@ -0,0 +1,58 @@
++"""Small locally runnable regression test of the proposed short-form tool."""
++import unittest
++import short as S
++class Test(unittest.TestCase):
++ def test_guard(self):
++  d,m,_=S.expand('''entry f
++pool one 1
++pool two 2
++def f(p) = r
++r = if a < b then yes else no
++a = local f.p
++b = literal two
++yes = literal one
++no = literal two
++end
++''')
++  t=d['program']['definitions']['f']['sites']
++  self.assertEqual(t['r'],['case_of','r_guard','order',[[0,'yes']],'no'])
++  self.assertEqual(t['r_guard'],['prim','compare',['a','b']])
++  self.assertIn('/program/definitions/f/sites/r_guard',m['5'])
++ def test_range(self):
++  d,m,_=S.expand('''entry sum
++pool zero 0
++pool one 1
++fold-range sum(n) add zero one zero
++''')
++  f=d['program']['definitions']['sum'];self.assertEqual(f['root'],'look')
++  self.assertEqual(f['sites']['dec'],['prim','sub',['n2','one']])
++  self.assertEqual(f['sites']['tail'],['call','sum',['dec']])
++  self.assertIn('/program/definitions/sum/sites/tail',m['4'])
++ def test_tuple(self):
++  d,_,_=S.expand('''entry main
++pool zero 0
++pool one 1
++def main(p) = r
++r = call walk a b
++a = local main.p
++b = literal zero
++end
++fold-tuple walk(t,i) add zero one zero
++''')
++  f=d['program']['definitions']['walk'];self.assertEqual(f['sites']['field'],['get','t2','i2'])
++  self.assertEqual(f['sites']['tail'],['call','walk',['t3','inc']])
++ def test_collision(self):
++  d,_,_=S.expand('''entry sum
++pool zero 0
++pool one 1
++fold-range sum(a) add zero one zero
++''')
++  f=d['program']['definitions']['sum'];self.assertIn('a_1',f['sites']);self.assertNotIn('a',f['sites'])
++  self.assertEqual(f['sites']['test'],['prim','compare',['a_1','b']])
++ def test_bad_numeral(self):
++  with self.assertRaisesRegex(S.Refusal,'expected a natural numeral'):
++   S.expand('entry f\npool zero -0\ndef f(x) = a\na = literal zero\nend\n')
++ def test_bad_tree(self):
++  with self.assertRaisesRegex(S.Refusal,'site reused'):
++   S.expand('entry f\ndef f(x) = r\nr = tuple a a\na = local f.x\nend\n')
++if __name__=='__main__':unittest.main()
+--- /dev/null
++++ b/docs/start/short-example-old.json
+@@ -0,0 +1 @@
++{"batch":"mine","start":"example","context":{"admission":"A0","admission_map":"M0","build":"B0","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P0","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"five":5,"two":2},"admissions":{"input":"five"},"offered":["input"],"grant":{"W":200,"C":30},"declarations":[],"program":{"entry":"main","definitions":{"main":{"parameters":["x"],"root":"sum","sites":{"sum":["prim","add",["left","right"]],"left":["local","main.x"],"right":["literal","two"]}}}},"selection":["main","sum",1],"builtin_pool":[]}
