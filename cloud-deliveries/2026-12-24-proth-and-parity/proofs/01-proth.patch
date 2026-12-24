@@ -1,0 +1,2502 @@
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index 23c7c0c97a67dabd6ad92b9f0282b44405f4c234..794d7693a26ac3226a93c657d274304eba3910c8 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -1,3 +1,4 @@
+ import Shelf4.Prime.Bridge
+ import Shelf4.Pell.Bridge
+ import Shelf4.Pell.Contract
++import Shelf4.Proth.Cost
+diff --git a/reference/lean/E4-shelf/Shelf4/Prim.lean b/reference/lean/E4-shelf/Shelf4/Prim.lean
+index 29300d84b9e8c35503c27e34a25a138717000dac..c0ad6aad3f857b67b31b4d64f4ffe42445a2f06b 100644
+--- a/reference/lean/E4-shelf/Shelf4/Prim.lean
++++ b/reference/lean/E4-shelf/Shelf4/Prim.lean
+@@ -4,6 +4,8 @@ What the operations that are new in edition 4 return on naturals.
+ -/
+ namespace LoomE4
+ theorem and_nat (x y:Nat) : (primEvent .band (.nat x) (.nat y)).2 = .nat (x &&& y) := rfl
++theorem xor_nat (x y:Nat) : (primEvent .bxor (.nat x) (.nat y)).2 = .nat (x ^^^ y) := rfl
++theorem shl_nat (x y:Nat) : (primEvent .shl (.nat x) (.nat y)).2 = .nat (x <<< y) := rfl
+ theorem shr_nat (x y:Nat) : (primEvent .shr (.nat x) (.nat y)).2 = .nat (x >>> y) := rfl
+ theorem mul_nat (x y:Nat) : (primEvent .mul (.nat x) (.nat y)).2 = .nat (x*y) := rfl
+ theorem divmod_nat (x y:Nat) : (primEvent .divmod (.nat x) (.nat y)).2 = .tuple [.nat (x/y),.nat (x%y)] := rfl
+diff --git a/reference/lean/E4-shelf/Shelf4/Proth/Cost.lean b/reference/lean/E4-shelf/Shelf4/Proth/Cost.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c004a1e79ea6e412bd094f2ed3582f54b6844ad
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Proth/Cost.lean
+@@ -0,0 +1,341 @@
++import Shelf4.Proth.Proved
++import Shelf4.Proth.PowerCost
++namespace LoomE4.ProthShelf.Price
++open LoomE4 ProthGenerated
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++
++def rd : Pair := localQuote.price
++def lit : Pair := literalQuote.price
++def call : Pair := callQuote.price
++def cp (op:PrimOp) (x y:Value) : Pair := (primEvent op x y).1.price
++def scalarCost (a b:Value) : Pair := rd+rd+cp .compare a b+call+lit
++
++theorem eqCost (a b:Value) : Computes program [a,b] body_eq (flag (eqB a b)) (scalarCost a b) := by
++  rw [body_eq]
++  have hc := computes_prim (P:=program) (env:=[a,b]) (s:=⟨"eq","s1"⟩) (op:=.compare)
++    (computes_loc (s:=⟨"eq","s2"⟩) (i:=0) rfl)
++    (computes_loc (s:=⟨"eq","s3"⟩) (i:=1) rfl)
++  cases a <;> cases b <;>
++    simp only [primEvent,eqB,flag,scalarCost,rd,lit,call,cp] at hc ⊢
++  all_goals try (exact computes_call_ruled (obtains_one hc) (d:=definition_eqResult) rfl rfl rfl computes_lit)
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [orderOf,order,eqB,flag] at hc ⊢
++    exact computes_call_ruled (obtains_one hc) (d:=definition_eqResult) rfl rfl rfl computes_lit
++  · have he:(a==b)=false := by simpa [beq_iff_eq] using h
++    by_cases hl:a<b <;> simp [orderOf,order,hl,h,he,eqB,flag] at hc ⊢ <;>
++      exact computes_call_ruled (obtains_one hc) (d:=definition_eqResult) rfl rfl rfl computes_lit
++
++theorem ltCost (a b:Value) : Computes program [a,b] body_lt (flag (ltB a b)) (scalarCost a b) := by
++  rw [body_lt]
++  have hc := computes_prim (P:=program) (env:=[a,b]) (s:=⟨"lt","s1"⟩) (op:=.compare)
++    (computes_loc (s:=⟨"lt","s2"⟩) (i:=0) rfl)
++    (computes_loc (s:=⟨"lt","s3"⟩) (i:=1) rfl)
++  cases a <;> cases b <;>
++    simp only [primEvent,ltB,flag,scalarCost,rd,lit,call,cp] at hc ⊢
++  all_goals try (exact computes_call_ruled (obtains_one hc) (d:=definition_ltResult) rfl rfl rfl computes_lit)
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [orderOf,order,ltB,flag] at hc ⊢
++    exact computes_call_ruled (obtains_one hc) (d:=definition_ltResult) rfl rfl rfl computes_lit
++  · by_cases hl:a<b <;> simp [orderOf,order,hl,h,ltB,flag] at hc ⊢ <;>
++      exact computes_call_ruled (obtains_one hc) (d:=definition_ltResult) rfl rfl rfl computes_lit
++
++theorem eqCall {env s e f a b p q} (ha:Computes program env e a p) (hb:Computes program env f b q) :
++    Computes program env (.call s 5 [e,f]) (flag (eqB a b)) (p+q+call+scalarCost a b) :=
++  computes_call (obtains_two ha hb) (d:=definition_eq) rfl rfl (eqCost a b)
++theorem ltCall {env s e f a b p q} (ha:Computes program env e a p) (hb:Computes program env f b q) :
++    Computes program env (.call s 6 [e,f]) (flag (ltB a b)) (p+q+call+scalarCost a b) :=
++  computes_call (obtains_two ha hb) (d:=definition_lt) rfl rfl (ltCost a b)
++-- Executable residue for the price of the final comparison. Do not form g^e itself.
++def fastAcc (g e n acc:Nat) : Nat :=
++  if e=0 then acc
++  else if e=1 then acc*g%n
++  else if e%2=0 then fastAcc (g*g%n) (e/2) n acc
++  else fastAcc (g*g%n) (e/2) n (acc*g%n)
++termination_by e
++decreasing_by all_goals exact Nat.div_lt_self (by omega) (by decide)
++
++theorem fastAcc_correct (g e n acc:Nat)(hn:1<n)(ha:acc<n) :
++    fastAcc g e n acc=acc*g^e%n := by
++  rw [fastAcc]
++  by_cases h:e=0
++  · subst e; simp [Nat.mod_eq_of_lt ha]
++  · by_cases h1:e=1
++    · subst e; simp
++    · simp only [h,h1,ite_false]
++      rcases Nat.mod_two_eq_zero_or_one e with he | he
++      · rw [he]; simp only [ite_true]
++        rw [fastAcc_correct _ (e/2) n acc hn ha,ShelfPrime.powbin_even _ _ _ _ he]
++      · rw [he]; simp only [Nat.reduceEqDiff,ite_false]
++        rw [fastAcc_correct _ (e/2) n (acc*g%n) hn (Nat.mod_lt _ (by omega)),ShelfPrime.powbin_odd _ _ _ _ he]
++termination_by e
++
++def fastPow (g e n:Nat):Nat := fastAcc g e n 1
++
++theorem fastPow_correct (g e n:Nat)(hn:1<n) : fastPow g e n=g^e%n := by
++  rw [fastPow,fastAcc_correct _ _ _ _ hn hn,Nat.one_mul]
++
++def strongPrice (n a:Nat):Pair := ((((rd+(((rd+lit+cp .sub (.nat (n)) (.nat (1)))+lit+cp .shr (.nat ((n)-(1))) (.nat (1)))+rd))+call+powPrice (a) (((n)-(1))/2) (n))+(rd+lit+cp .sub (.nat (n)) (.nat (1))))+call+scalarCost (.nat (fastPow a ((n-1)/2) n)) (.nat ((n)-(1))))
++theorem strongCompute (n a:Nat)(hn:1<n) :
++  Computes program [(.nat (n)),(.nat (a))] body_strong (flag (witnessOK n a)) (strongPrice n a) := by
++  rw [body_strong,strongPrice,fastPow_correct _ _ _ hn]
++  have h_s2 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (a))]) (s:=⟨"strong","s2"⟩) (i:=1) rfl
++  have h_s5 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (a))]) (s:=⟨"strong","s5"⟩) (i:=0) rfl
++  have h_s6 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (a))]) (s:=⟨"strong","s6"⟩) (v:=(.nat (1)))
++  have h_s4 := computes_prim (s:=⟨"strong","s4"⟩) (op:=.sub) h_s5 h_s6
++  rw [sub_nat] at h_s4
++  have h_s7 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (a))]) (s:=⟨"strong","s7"⟩) (v:=(.nat (1)))
++  have h_s3 := computes_prim (s:=⟨"strong","s3"⟩) (op:=.shr) h_s4 h_s7
++  rw [shr_nat,Nat.shiftRight_eq_div_pow,Nat.pow_one] at h_s3
++  have h_s8 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (a))]) (s:=⟨"strong","s8"⟩) (i:=0) rfl
++  have h_s1 := computes_call (s:=⟨"strong","s1"⟩) (f:=1) (obtains_cons h_s2 (obtains_cons h_s3 (obtains_one h_s8))) (d:=definition_pow) rfl rfl (powCompute (a) (((n)-(1))/2) (n) hn)
++  have h_s10 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (a))]) (s:=⟨"strong","s10"⟩) (i:=0) rfl
++  have h_s11 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (a))]) (s:=⟨"strong","s11"⟩) (v:=(.nat (1)))
++  have h_s9 := computes_prim (s:=⟨"strong","s9"⟩) (op:=.sub) h_s10 h_s11
++  rw [sub_nat] at h_s9
++  have h_s0 := eqCall (s:=⟨"strong","s0"⟩) h_s1 h_s9
++  exact h_s0
++
++def gatePrice (n k e a F:Nat):Pair :=
++  ((((lit+rd)+call+scalarCost (.nat (0)) (.nat (e)))+(((lit+rd)+call+scalarCost (.nat (0)) (.nat (k)))+((((rd+lit+cp .band (.nat (k)) (.nat (1)))+lit)+call+scalarCost (.nat ((k)%2)) (.nat (1)))+(((rd+rd)+call+scalarCost (.nat (k)) (.nat (F)))+(((rd+((rd+rd+cp .mul (.nat (k)) (.nat (F)))+lit+cp .add (.nat ((k)*(F))) (.nat (1))))+call+scalarCost (.nat (n)) (.nat (((k)*(F))+(1))))+(((lit+rd)+call+scalarCost (.nat (0)) (.nat (a)))+((rd+rd)+call+scalarCost (.nat (a)) (.nat (n)))+cp .band (flag (ltB (.nat (0)) (.nat (a)))) (flag (ltB (.nat (a)) (.nat (n)))))+cp .band (flag (eqB (.nat (n)) (.nat (((k)*(F))+(1))))) (flag ((ltB (.nat (0)) (.nat (a))) && (ltB (.nat (a)) (.nat (n))))))+cp .band (flag (ltB (.nat (k)) (.nat (F)))) (flag ((eqB (.nat (n)) (.nat (((k)*(F))+(1)))) && ((ltB (.nat (0)) (.nat (a))) && (ltB (.nat (a)) (.nat (n)))))))+cp .band (flag (eqB (.nat ((k)%2)) (.nat (1)))) (flag ((ltB (.nat (k)) (.nat (F))) && ((eqB (.nat (n)) (.nat (((k)*(F))+(1)))) && ((ltB (.nat (0)) (.nat (a))) && (ltB (.nat (a)) (.nat (n))))))))+cp .band (flag (ltB (.nat (0)) (.nat (k)))) (flag ((eqB (.nat ((k)%2)) (.nat (1))) && ((ltB (.nat (k)) (.nat (F))) && ((eqB (.nat (n)) (.nat (((k)*(F))+(1)))) && ((ltB (.nat (0)) (.nat (a))) && (ltB (.nat (a)) (.nat (n)))))))))+cp .band (flag (ltB (.nat (0)) (.nat (e)))) (flag ((ltB (.nat (0)) (.nat (k))) && ((eqB (.nat ((k)%2)) (.nat (1))) && ((ltB (.nat (k)) (.nat (F))) && ((eqB (.nat (n)) (.nat (((k)*(F))+(1)))) && ((ltB (.nat (0)) (.nat (a))) && (ltB (.nat (a)) (.nat (n))))))))))+lit+cp .compare (flag ((ltB (.nat (0)) (.nat (e))) && ((ltB (.nat (0)) (.nat (k))) && ((eqB (.nat ((k)%2)) (.nat (1))) && ((ltB (.nat (k)) (.nat (F))) && ((eqB (.nat (n)) (.nat (((k)*(F))+(1)))) && ((ltB (.nat (0)) (.nat (a))) && (ltB (.nat (a)) (.nat (n)))))))))) (.nat (1))) + (if gateOK n k e a F then ((rd+rd)+call+strongPrice (n) (a)) else lit)
++theorem gateCompute (n k e a F:Nat) :
++  Computes program [(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))] body_gate (flag (if gateOK n k e a F then witnessOK n a else false)) (gatePrice n k e a F) := by
++  rw [body_gate,gatePrice]
++  have h_s4 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s4"⟩) (v:=(.nat (0)))
++  have h_s5 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s5"⟩) (i:=2) rfl
++  have h_s3 := ltCall (s:=⟨"gate","s3"⟩) h_s4 h_s5
++  have h_s8 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s8"⟩) (v:=(.nat (0)))
++  have h_s9 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s9"⟩) (i:=1) rfl
++  have h_s7 := ltCall (s:=⟨"gate","s7"⟩) h_s8 h_s9
++  have h_s13 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s13"⟩) (i:=1) rfl
++  have h_s14 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s14"⟩) (v:=(.nat (1)))
++  have h_s12 := computes_prim (s:=⟨"gate","s12"⟩) (op:=.band) h_s13 h_s14
++  rw [and_nat,Nat.and_one_is_mod] at h_s12
++  have h_s15 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s15"⟩) (v:=(.nat (1)))
++  have h_s11 := eqCall (s:=⟨"gate","s11"⟩) h_s12 h_s15
++  have h_s18 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s18"⟩) (i:=1) rfl
++  have h_s19 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s19"⟩) (i:=4) rfl
++  have h_s17 := ltCall (s:=⟨"gate","s17"⟩) h_s18 h_s19
++  have h_s22 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s22"⟩) (i:=0) rfl
++  have h_s25 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s25"⟩) (i:=1) rfl
++  have h_s26 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s26"⟩) (i:=4) rfl
++  have h_s24 := computes_prim (s:=⟨"gate","s24"⟩) (op:=.mul) h_s25 h_s26
++  rw [mul_nat] at h_s24
++  have h_s27 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s27"⟩) (v:=(.nat (1)))
++  have h_s23 := computes_prim (s:=⟨"gate","s23"⟩) (op:=.add) h_s24 h_s27
++  rw [add_nat] at h_s23
++  have h_s21 := eqCall (s:=⟨"gate","s21"⟩) h_s22 h_s23
++  have h_s30 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s30"⟩) (v:=(.nat (0)))
++  have h_s31 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s31"⟩) (i:=3) rfl
++  have h_s29 := ltCall (s:=⟨"gate","s29"⟩) h_s30 h_s31
++  have h_s33 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s33"⟩) (i:=3) rfl
++  have h_s34 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s34"⟩) (i:=0) rfl
++  have h_s32 := ltCall (s:=⟨"gate","s32"⟩) h_s33 h_s34
++  have h_s28 := computes_prim (s:=⟨"gate","s28"⟩) (op:=.band) h_s29 h_s32
++  rw [band_flag] at h_s28
++  have h_s20 := computes_prim (s:=⟨"gate","s20"⟩) (op:=.band) h_s21 h_s28
++  rw [band_flag] at h_s20
++  have h_s16 := computes_prim (s:=⟨"gate","s16"⟩) (op:=.band) h_s17 h_s20
++  rw [band_flag] at h_s16
++  have h_s10 := computes_prim (s:=⟨"gate","s10"⟩) (op:=.band) h_s11 h_s16
++  rw [band_flag] at h_s10
++  have h_s6 := computes_prim (s:=⟨"gate","s6"⟩) (op:=.band) h_s7 h_s10
++  rw [band_flag] at h_s6
++  have h_s2 := computes_prim (s:=⟨"gate","s2"⟩) (op:=.band) h_s3 h_s6
++  rw [band_flag] at h_s2
++  have h_s35 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s35"⟩) (v:=(.nat (1)))
++  have h_s1 := computes_prim (s:=⟨"gate","s1"⟩) (op:=.compare) h_s2 h_s35
++  have hg : (ltB (.nat 0) (.nat e) && (ltB (.nat 0) (.nat k) &&
++      (eqB (.nat (k%2)) (.nat 1) && (ltB (.nat k) (.nat F) &&
++      (eqB (.nat n) (.nat (k*F+1)) && (ltB (.nat 0) (.nat a) && ltB (.nat a) (.nat n))))))) = gateOK n k e a F := rfl
++  rw [hg] at h_s1
++  cases h:gateOK n k e a F with
++  | false =>
++    simp only [Bool.false_eq_true,ite_false]
++    have h_s39 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s39"⟩) (v:=(.nat (0)))
++    exact computes_caseOf h_s1 (by simp [h,flag,primEvent,orderOf,order,analyse,findArm]) h_s39
++  | true =>
++    simp only [ite_true]
++    have hh:=h
++    simp [gateOK,Bool.and_eq_true] at hh
++    have hpos:0<k*F:=Nat.mul_pos hh.2.1 (by omega)
++    have hn:1<n:=by omega
++    have ha:a<n:=hh.2.2.2.2.2.2
++    have h_s37 := computes_loc (P:=program) (env:=[Value.empty,(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s37"⟩) (i:=1) rfl
++    have h_s38 := computes_loc (P:=program) (env:=[Value.empty,(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a)),(.nat (F))]) (s:=⟨"gate","s38"⟩) (i:=4) rfl
++    have h_s36 := computes_call (s:=⟨"gate","s36"⟩) (f:=7) (obtains_cons h_s37 (obtains_one h_s38)) (d:=definition_strong) rfl rfl (strongCompute (n) (a) hn)
++    exact computes_caseOf h_s1 (by simp [h,flag,primEvent,orderOf,order,analyse,findArm]) h_s36
++
++def verifyPrice (n k e a:Nat):Pair := ((rd+(rd+(rd+(rd+(lit+rd+cp .shl (.nat (1)) (.nat (e)))))))+call+gatePrice (n) (k) (e) (a) (2^(e)))
++theorem verifyCompute (n k e a:Nat) :
++  Computes program [(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a))] body_verify (flag (if gateOK n k e a (2^e) then witnessOK n a else false)) (verifyPrice n k e a) := by
++  rw [body_verify,verifyPrice]
++  have h_s1 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a))]) (s:=⟨"verify","s1"⟩) (i:=0) rfl
++  have h_s2 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a))]) (s:=⟨"verify","s2"⟩) (i:=1) rfl
++  have h_s3 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a))]) (s:=⟨"verify","s3"⟩) (i:=2) rfl
++  have h_s4 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a))]) (s:=⟨"verify","s4"⟩) (i:=3) rfl
++  have h_s6 := computes_lit (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a))]) (s:=⟨"verify","s6"⟩) (v:=(.nat (1)))
++  have h_s7 := computes_loc (P:=program) (env:=[(.nat (n)),(.nat (k)),(.nat (e)),(.nat (a))]) (s:=⟨"verify","s7"⟩) (i:=2) rfl
++  have h_s5 := computes_prim (s:=⟨"verify","s5"⟩) (op:=.shl) h_s6 h_s7
++  rw [shl_nat,Nat.shiftLeft_eq,Nat.one_mul] at h_s5
++  have h_s0 := computes_call (s:=⟨"verify","s0"⟩) (f:=8) (obtains_cons h_s1 (obtains_cons h_s2 (obtains_cons h_s3 (obtains_cons h_s4 (obtains_one h_s5))))) (d:=definition_gate) rfl rfl (gateCompute (n) (k) (e) (a) (2^(e)))
++  exact h_s0
++
++def checkPrice (n k e a:Nat):Pair := (((((rd+(lengthEvent (input n k e a)).1.price)+lit)+call+scalarCost (.nat (4)) (.nat (4)))+((((rd+lit+(getEvent (input n k e a) (.nat (0))).1.price)+(rd+lit+(getEvent (input n k e a) (.nat (0))).1.price))+call+scalarCost (.nat (n)) (.nat (n)))+((((rd+lit+(getEvent (input n k e a) (.nat (1))).1.price)+(rd+lit+(getEvent (input n k e a) (.nat (1))).1.price))+call+scalarCost (.nat (k)) (.nat (k)))+((((rd+lit+(getEvent (input n k e a) (.nat (2))).1.price)+(rd+lit+(getEvent (input n k e a) (.nat (2))).1.price))+call+scalarCost (.nat (e)) (.nat (e)))+(((rd+lit+(getEvent (input n k e a) (.nat (3))).1.price)+(rd+lit+(getEvent (input n k e a) (.nat (3))).1.price))+call+scalarCost (.nat (a)) (.nat (a)))+cp .band (flag (eqB (.nat (e)) (.nat (e)))) (flag (eqB (.nat (a)) (.nat (a)))))+cp .band (flag (eqB (.nat (k)) (.nat (k)))) (flag ((eqB (.nat (e)) (.nat (e))) && (eqB (.nat (a)) (.nat (a))))))+cp .band (flag (eqB (.nat (n)) (.nat (n)))) (flag ((eqB (.nat (k)) (.nat (k))) && ((eqB (.nat (e)) (.nat (e))) && (eqB (.nat (a)) (.nat (a)))))))+cp .band (flag (eqB (.nat (4)) (.nat (4)))) (flag ((eqB (.nat (n)) (.nat (n))) && ((eqB (.nat (k)) (.nat (k))) && ((eqB (.nat (e)) (.nat (e))) && (eqB (.nat (a)) (.nat (a))))))))+lit+cp .compare (flag ((eqB (.nat (4)) (.nat (4))) && ((eqB (.nat (n)) (.nat (n))) && ((eqB (.nat (k)) (.nat (k))) && ((eqB (.nat (e)) (.nat (e))) && (eqB (.nat (a)) (.nat (a)))))))) (.nat (1)))+(((rd+lit+(getEvent (input n k e a) (.nat (0))).1.price)+((rd+lit+(getEvent (input n k e a) (.nat (1))).1.price)+((rd+lit+(getEvent (input n k e a) (.nat (2))).1.price)+(rd+lit+(getEvent (input n k e a) (.nat (3))).1.price))))+call+verifyPrice (n) (k) (e) (a))
++theorem checkCompute (n k e a:Nat) :
++  Computes program [input n k e a] body_check (flag (if gateOK n k e a (2^e) then witnessOK n a else false)) (checkPrice n k e a) := by
++  rw [body_check,checkPrice]
++  have h_s5 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s5"⟩) (i:=0) rfl
++  have h_s4 := computes_len (s:=⟨"check","s4"⟩) h_s5
++  have h_s6 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s6"⟩) (v:=(.nat (4)))
++  have h_s3 := eqCall (s:=⟨"check","s3"⟩) h_s4 h_s6
++  have h_s10 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s10"⟩) (i:=0) rfl
++  have h_s11 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s11"⟩) (v:=(.nat (0)))
++  have h_s9 := computes_get (s:=⟨"check","s9"⟩) h_s10 h_s11
++  have h_s13 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s13"⟩) (i:=0) rfl
++  have h_s14 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s14"⟩) (v:=(.nat (0)))
++  have h_s12 := computes_get (s:=⟨"check","s12"⟩) h_s13 h_s14
++  have h_s8 := eqCall (s:=⟨"check","s8"⟩) h_s9 h_s12
++  have h_s18 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s18"⟩) (i:=0) rfl
++  have h_s19 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s19"⟩) (v:=(.nat (1)))
++  have h_s17 := computes_get (s:=⟨"check","s17"⟩) h_s18 h_s19
++  have h_s21 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s21"⟩) (i:=0) rfl
++  have h_s22 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s22"⟩) (v:=(.nat (1)))
++  have h_s20 := computes_get (s:=⟨"check","s20"⟩) h_s21 h_s22
++  have h_s16 := eqCall (s:=⟨"check","s16"⟩) h_s17 h_s20
++  have h_s26 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s26"⟩) (i:=0) rfl
++  have h_s27 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s27"⟩) (v:=(.nat (2)))
++  have h_s25 := computes_get (s:=⟨"check","s25"⟩) h_s26 h_s27
++  have h_s29 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s29"⟩) (i:=0) rfl
++  have h_s30 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s30"⟩) (v:=(.nat (2)))
++  have h_s28 := computes_get (s:=⟨"check","s28"⟩) h_s29 h_s30
++  have h_s24 := eqCall (s:=⟨"check","s24"⟩) h_s25 h_s28
++  have h_s33 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s33"⟩) (i:=0) rfl
++  have h_s34 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s34"⟩) (v:=(.nat (3)))
++  have h_s32 := computes_get (s:=⟨"check","s32"⟩) h_s33 h_s34
++  have h_s36 := computes_loc (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s36"⟩) (i:=0) rfl
++  have h_s37 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s37"⟩) (v:=(.nat (3)))
++  have h_s35 := computes_get (s:=⟨"check","s35"⟩) h_s36 h_s37
++  have h_s31 := eqCall (s:=⟨"check","s31"⟩) h_s32 h_s35
++  have h_s23 := computes_prim (s:=⟨"check","s23"⟩) (op:=.band) h_s24 h_s31
++  rw [band_flag] at h_s23
++  have h_s15 := computes_prim (s:=⟨"check","s15"⟩) (op:=.band) h_s16 h_s23
++  rw [band_flag] at h_s15
++  have h_s7 := computes_prim (s:=⟨"check","s7"⟩) (op:=.band) h_s8 h_s15
++  rw [band_flag] at h_s7
++  have h_s2 := computes_prim (s:=⟨"check","s2"⟩) (op:=.band) h_s3 h_s7
++  rw [band_flag] at h_s2
++  have h_s38 := computes_lit (P:=program) (env:=[(input n k e a)]) (s:=⟨"check","s38"⟩) (v:=(.nat (1)))
++  have h_s1 := computes_prim (s:=⟨"check","s1"⟩) (op:=.compare) h_s2 h_s38
++  have h_s41 := computes_loc (P:=program) (env:=[Value.empty,(input n k e a)]) (s:=⟨"check","s41"⟩) (i:=1) rfl
++  have h_s42 := computes_lit (P:=program) (env:=[Value.empty,(input n k e a)]) (s:=⟨"check","s42"⟩) (v:=(.nat (0)))
++  have h_s40 := computes_get (s:=⟨"check","s40"⟩) h_s41 h_s42
++  have h_s44 := computes_loc (P:=program) (env:=[Value.empty,(input n k e a)]) (s:=⟨"check","s44"⟩) (i:=1) rfl
++  have h_s45 := computes_lit (P:=program) (env:=[Value.empty,(input n k e a)]) (s:=⟨"check","s45"⟩) (v:=(.nat (1)))
++  have h_s43 := computes_get (s:=⟨"check","s43"⟩) h_s44 h_s45
++  have h_s47 := computes_loc (P:=program) (env:=[Value.empty,(input n k e a)]) (s:=⟨"check","s47"⟩) (i:=1) rfl
++  have h_s48 := computes_lit (P:=program) (env:=[Value.empty,(input n k e a)]) (s:=⟨"check","s48"⟩) (v:=(.nat (2)))
++  have h_s46 := computes_get (s:=⟨"check","s46"⟩) h_s47 h_s48
++  have h_s50 := computes_loc (P:=program) (env:=[Value.empty,(input n k e a)]) (s:=⟨"check","s50"⟩) (i:=1) rfl
++  have h_s51 := computes_lit (P:=program) (env:=[Value.empty,(input n k e a)]) (s:=⟨"check","s51"⟩) (v:=(.nat (3)))
++  have h_s49 := computes_get (s:=⟨"check","s49"⟩) h_s50 h_s51
++  have h_s39 := computes_call (s:=⟨"check","s39"⟩) (f:=9) (obtains_cons h_s40 (obtains_cons h_s43 (obtains_cons h_s46 (obtains_one h_s49)))) (d:=definition_verify) rfl rfl (verifyCompute (n) (k) (e) (a))
++  exact computes_caseOf h_s1 (by simp [input,eqB,flag,primEvent,orderOf,order,analyse,findArm,lengthEvent,getEvent]) h_s39
++
++def malformedPrice (x:Value):Pair := (((((rd+(lengthEvent x).1.price)+lit)+call+scalarCost (size x) (.nat (4)))+((((rd+lit+(getEvent x (.nat (0))).1.price)+(rd+lit+(getEvent x (.nat (0))).1.price))+call+scalarCost (get x (0)) (get x (0)))+((((rd+lit+(getEvent x (.nat (1))).1.price)+(rd+lit+(getEvent x (.nat (1))).1.price))+call+scalarCost (get x (1)) (get x (1)))+((((rd+lit+(getEvent x (.nat (2))).1.price)+(rd+lit+(getEvent x (.nat (2))).1.price))+call+scalarCost (get x (2)) (get x (2)))+(((rd+lit+(getEvent x (.nat (3))).1.price)+(rd+lit+(getEvent x (.nat (3))).1.price))+call+scalarCost (get x (3)) (get x (3)))+cp .band (flag (eqB (get x (2)) (get x (2)))) (flag (eqB (get x (3)) (get x (3)))))+cp .band (flag (eqB (get x (1)) (get x (1)))) (flag ((eqB (get x (2)) (get x (2))) && (eqB (get x (3)) (get x (3))))))+cp .band (flag (eqB (get x (0)) (get x (0)))) (flag ((eqB (get x (1)) (get x (1))) && ((eqB (get x (2)) (get x (2))) && (eqB (get x (3)) (get x (3)))))))+cp .band (flag (eqB (size x) (.nat (4)))) (flag ((eqB (get x (0)) (get x (0))) && ((eqB (get x (1)) (get x (1))) && ((eqB (get x (2)) (get x (2))) && (eqB (get x (3)) (get x (3))))))))+lit+cp .compare (flag ((eqB (size x) (.nat (4))) && ((eqB (get x (0)) (get x (0))) && ((eqB (get x (1)) (get x (1))) && ((eqB (get x (2)) (get x (2))) && (eqB (get x (3)) (get x (3)))))))) (.nat (1)))+lit
++theorem badShapeCompute (x:Value)(hs:shape x=false) :
++  Computes program [x] body_check (.nat 0) (malformedPrice x) := by
++  rw [body_check,malformedPrice]
++  have h_s5 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s5"⟩) (i:=0) rfl
++  have h_s4 := computes_len (s:=⟨"check","s4"⟩) h_s5
++  have h_s6 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s6"⟩) (v:=(.nat (4)))
++  have h_s3 := eqCall (s:=⟨"check","s3"⟩) h_s4 h_s6
++  have h_s10 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s10"⟩) (i:=0) rfl
++  have h_s11 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s11"⟩) (v:=(.nat (0)))
++  have h_s9 := computes_get (s:=⟨"check","s9"⟩) h_s10 h_s11
++  have h_s13 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s13"⟩) (i:=0) rfl
++  have h_s14 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s14"⟩) (v:=(.nat (0)))
++  have h_s12 := computes_get (s:=⟨"check","s12"⟩) h_s13 h_s14
++  have h_s8 := eqCall (s:=⟨"check","s8"⟩) h_s9 h_s12
++  have h_s18 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s18"⟩) (i:=0) rfl
++  have h_s19 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s19"⟩) (v:=(.nat (1)))
++  have h_s17 := computes_get (s:=⟨"check","s17"⟩) h_s18 h_s19
++  have h_s21 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s21"⟩) (i:=0) rfl
++  have h_s22 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s22"⟩) (v:=(.nat (1)))
++  have h_s20 := computes_get (s:=⟨"check","s20"⟩) h_s21 h_s22
++  have h_s16 := eqCall (s:=⟨"check","s16"⟩) h_s17 h_s20
++  have h_s26 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s26"⟩) (i:=0) rfl
++  have h_s27 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s27"⟩) (v:=(.nat (2)))
++  have h_s25 := computes_get (s:=⟨"check","s25"⟩) h_s26 h_s27
++  have h_s29 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s29"⟩) (i:=0) rfl
++  have h_s30 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s30"⟩) (v:=(.nat (2)))
++  have h_s28 := computes_get (s:=⟨"check","s28"⟩) h_s29 h_s30
++  have h_s24 := eqCall (s:=⟨"check","s24"⟩) h_s25 h_s28
++  have h_s33 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s33"⟩) (i:=0) rfl
++  have h_s34 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s34"⟩) (v:=(.nat (3)))
++  have h_s32 := computes_get (s:=⟨"check","s32"⟩) h_s33 h_s34
++  have h_s36 := computes_loc (P:=program) (env:=[x]) (s:=⟨"check","s36"⟩) (i:=0) rfl
++  have h_s37 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s37"⟩) (v:=(.nat (3)))
++  have h_s35 := computes_get (s:=⟨"check","s35"⟩) h_s36 h_s37
++  have h_s31 := eqCall (s:=⟨"check","s31"⟩) h_s32 h_s35
++  have h_s23 := computes_prim (s:=⟨"check","s23"⟩) (op:=.band) h_s24 h_s31
++  rw [band_flag] at h_s23
++  have h_s15 := computes_prim (s:=⟨"check","s15"⟩) (op:=.band) h_s16 h_s23
++  rw [band_flag] at h_s15
++  have h_s7 := computes_prim (s:=⟨"check","s7"⟩) (op:=.band) h_s8 h_s15
++  rw [band_flag] at h_s7
++  have h_s2 := computes_prim (s:=⟨"check","s2"⟩) (op:=.band) h_s3 h_s7
++  rw [band_flag] at h_s2
++  have h_s38 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s38"⟩) (v:=(.nat (1)))
++  have h_s1 := computes_prim (s:=⟨"check","s1"⟩) (op:=.compare) h_s2 h_s38
++  have h_s52 := computes_lit (P:=program) (env:=[x]) (s:=⟨"check","s52"⟩) (v:=(.nat (0)))
++  have hg : (eqB (lengthEvent x).2 (.nat 4) && (eqB (getEvent x (.nat 0)).2 (getEvent x (.nat 0)).2 &&
++    (eqB (getEvent x (.nat 1)).2 (getEvent x (.nat 1)).2 && (eqB (getEvent x (.nat 2)).2 (getEvent x (.nat 2)).2 && eqB (getEvent x (.nat 3)).2 (getEvent x (.nat 3)).2)))) = shape x := rfl
++  rw [hg] at h_s1
++  exact computes_caseOf h_s1 (by simp [hs,flag,primEvent,orderOf,order,analyse,findArm]) h_s52
++
++
++def certificatePrice (n k e a:Nat):Pair := entryQuote.price+checkPrice n k e a
++
++theorem typedReturns (n k e a:Nat) :
++  Returns program (input n k e a)
++    (flag (if gateOK n k e a (2^e) then witnessOK n a else false)) (certificatePrice n k e a) :=
++  program_returns_whole (d:=definition_check) rfl rfl (checkCompute n k e a)
++
++theorem exactGoodPrice {n k e a:Nat}(h:Good n k e a) :
++    Returns program (input n k e a) (.nat 1) (certificatePrice n k e a) := by
++  have hp:=typedReturns n k e a
++  have hb: (gateOK n k e a (2^e)&&witnessOK n a)=true := (good_bool _ _ _ _).2 h
++  simp only [Bool.and_eq_true] at hb
++  rw [hb.1,hb.2] at hp
++  exact hp
++
++def allowance : Value → Pair
++  | .tuple [.nat n,.nat k,.nat e,.nat a] => certificatePrice n k e a
++  | x => entryQuote.price + malformedPrice x
++
++theorem bad_allowance (x:Value)(h:shape x=false) : allowance x=entryQuote.price+malformedPrice x := by
++  unfold allowance
++  split
++  · rename_i _ n k e a
++    have hs : shape (input n k e a)=true := (shape_iff _).2 ⟨n,k,e,a,rfl⟩
++    simp_all [input]
++  · rfl
++
++theorem allowance_returns (x:Value) : ∃ v, Returns program x v (allowance x) := by
++  cases hs:shape x with
++  | false =>
++    rw [bad_allowance x hs]
++    exact ⟨.nat 0,program_returns_whole (d:=definition_check) rfl rfl (badShapeCompute x hs)⟩
++  | true =>
++    obtain ⟨n,k,e,a,rfl⟩:=(shape_iff x).1 hs
++    exact ⟨_,typedReturns n k e a⟩
++
++theorem allowance_unique {x v p} (hr:Returns program x v p) : p=allowance x := by
++  obtain ⟨w,hw⟩:=allowance_returns x
++  exact (Returns.unique hr hw).2
++
++end LoomE4.ProthShelf.Price
+diff --git a/reference/lean/E4-shelf/Shelf4/Proth/Math.lean b/reference/lean/E4-shelf/Shelf4/Proth/Math.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..65a69016fde3fa53c5af725cee61dc0384b66c51
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Proth/Math.lean
+@@ -0,0 +1,160 @@
++import Shelf.Prime.Lucas
++/- Pure mathematics, reusing the exact existing Lucas order and finite-list
++   injection lemmas. No Loom values, programs, metering or evaluator imports. -/
++namespace LoomE4.ProthShelf
++open LoomE3.ShelfPrime
++set_option maxHeartbeats 4000000
++
++/-- A least positive period is at most the number of nonzero residues,
++    with no primality assumption on the modulus. -/
++theorem period_le_nonzero {p g d : Nat} (hp:1<p)
++    (h1:g^d%p=1) (hmin:∀ i,i<d→¬(0<i ∧ g^i%p=1)) : d≤p-1 := by
++  have hnonzero : ∀ i,i<d→g^i%p≠0 := by
++    intro i hi hz
++    -- use the complementary exponent, whose product must have residue 1
++    have h0:g^(i+(d-i))%p=0 := by
++      rw [Nat.pow_add,Nat.mul_mod,hz,Nat.zero_mul,Nat.zero_mod]
++    rw [Nat.add_sub_cancel' (Nat.le_of_lt hi),h1] at h0
++    omega
++  have differ : ∀ a b,a<b→b<d→g^a%p≠g^b%p := by
++    intro a b hab hb heq
++    have hh:g^(b+(d-b))%p=g^(a+(d-b))%p := by
++      rw [Nat.pow_add,Nat.pow_add,Nat.mul_mod,←heq,←Nat.mul_mod]
++    rw [Nat.add_sub_cancel' (Nat.le_of_lt hb),h1] at hh
++    exact hmin _ (by omega) ⟨by omega,hh.symm⟩
++  let powers := (List.range d).map fun a=>g^a%p
++  let residues := (List.range p).erase 0
++  have hu:powers.Nodup := nodup_map List.nodup_range fun a ha b hb heq=>by
++    have ha:=List.mem_range.1 ha
++    have hb:=List.mem_range.1 hb
++    rcases Nat.lt_trichotomy a b with hl|he|hr
++    · exact absurd heq (differ a b hl hb)
++    · exact he
++    · exact absurd heq.symm (differ b a hr ha)
++  have hs:powers⊆residues := by
++    intro x hx
++    obtain ⟨a,ha,rfl⟩:=List.mem_map.1 hx
++    exact (List.mem_erase_of_ne (hnonzero a (List.mem_range.1 ha))).2
++      (List.mem_range.2 (Nat.mod_lt _ (by omega)))
++  have h:=hu.length_le_of_subset hs
++  have h0:0∈List.range p:=List.mem_range.2 (by omega)
++  simpa [powers,residues,List.length_erase_of_mem h0] using h
++
++theorem square_minus_one_mod (p:Nat) (hp:1<p) : (p-1)^2%p=1 := by
++  have hform:(p-1)^2=p*(p-2)+1 := by
++    have h:p=(p-2)+2:=by omega
++    generalize p-2=z at h ⊢
++    subst p
++    rw [show z+2-1=z+1 by omega]
++    simp [Nat.pow_two,Nat.add_mul,Nat.mul_add] <;> omega
++  rw [hform,Nat.add_mod]
++  simp [Nat.mod_eq_of_lt hp]
++
++/-- If the half-period gives −1 in a modulus >2, the order is the full
++    power of two, hence that modulus is strictly bigger than it. -/
++theorem power_two_order_bound {p g t:Nat} (hp:2<p)
++    (hh:g^(2^t)%p=p-1) : 2^(t+1)<p := by
++  have h1:g^(2^(t+1))%p=1 := by
++    rw [Nat.pow_succ,Nat.pow_mul,Nat.pow_mod,hh,square_minus_one_mod p (by omega)]
++  have hhalf:g^(2^t)%p≠1 := by rw [hh];omega
++  obtain ⟨d,⟨hd,hd1⟩,hmin⟩:=least (fun d=>0<d ∧ g^d%p=1) (2^(t+1))
++    ⟨Nat.pow_pos (by decide),h1⟩
++  obtain ⟨q,hq⟩:=least_dvd (by omega) hd hd1 hmin h1
++  have hqpos:q>0 := by
++    have hpos:0<2^(t+1):=Nat.pow_pos (by decide)
++    by_cases h:q=0
++    · subst q;simp at hq
++    · omega
++  have hq1:q=1 := by
++    by_cases h:q=1
++    · exact h
++    · obtain ⟨r,hr,j,hj⟩:=primeDivisor q (by omega)
++      have hdiv:r∣2^(t+1) := by rw [hq,hj,Nat.mul_left_comm];exact Nat.dvd_mul_right r _
++      have hr2:r=2 := by
++        rcases twoPrime.2 r (prime_dvd_pow hr hdiv) with h|h
++        · have hp:=hr.1;omega
++        · exact h
++      subst r
++      have hmul:2^t*2=(d*j)*2 := by
++        calc 2^t*2=2^(t+1) := by rw [Nat.pow_succ]
++          _=d*q := hq
++          _=d*(2*j):=by rw [hj]
++          _=(d*j)*2:=by ac_rfl
++      have heq:2^t=d*j:=Nat.eq_of_mul_eq_mul_right (by decide) hmul
++      exact absurd (heq ▸ power_multiple (by omega) hd1 j) hhalf
++  have hbound:=period_le_nonzero (by omega) hd1 hmin
++  rw [hq1,Nat.mul_one] at hq
++  omega
++
++/-- A multiple's last residue modulo a nontrivial divisor is its
++    predecessor, so the certificate transports to every divisor. -/
++theorem last_residue {n p:Nat} (hn:0<n) (hp:1<p) (hd:p∣n) : (n-1)%p=p-1 := by
++  obtain ⟨q,hq⟩:=hd
++  have hqpos:0<q:=by
++    by_cases h:q=0
++    · subst q;simp at hq;omega
++    · omega
++  have heq:p*q=p*(q-1)+p := by
++    calc p*q = p*(q-1+1) := congrArg (fun z=>p*z) (by omega)
++      _ = p*(q-1)+p := by rw [Nat.mul_add,Nat.mul_one]
++  have hform:n-1=p*(q-1)+(p-1) := by omega
++  rw [hform,Nat.add_mod]
++  simp [Nat.mod_eq_of_lt (show p-1<p by omega)]
++
++/-- Proth's theorem in the form that its proof gives: k need not be odd, k ≤ 2^e + 1 is enough, and a is any number. -/
++theorem proth (n k e a:Nat) (he:0<e) (hk:0<k) (hsmall:k<2^e+2) (hn:n=k*2^e+1)
++    (hw:a^((n-1)/2)%n=n-1) : PrimeNat n := by
++  cases e with
++  | zero=>omega
++  | succ t=>
++    have hpow:0<2^(t+1):=Nat.pow_pos (by decide)
++    have h2:2≤2^(t+1) := by
++      rw [Nat.pow_succ]
++      have hh:0<2^t:=Nat.pow_pos (by decide)
++      omega
++    have hpos:1<n := by
++      have hh:2≤k*2^(t+1):=Nat.le_trans h2 (by simpa using Nat.mul_le_mul_right (2^(t+1)) hk)
++      omega
++    have hhalf:(n-1)/2=k*2^t := by
++      rw [hn,Nat.pow_succ,←Nat.mul_assoc]
++      simp
++    have hoddn:n%2=1 := by
++      rw [hn,Nat.pow_succ,←Nat.mul_assoc,Nat.add_mod]
++      simp
++    have hb:∀ p,1<p→p∣n→2^(t+1)<p := by
++      intro p hp hd
++      have hp3:2<p := by
++        by_cases h:p=2
++        · subst p;have h0:=Nat.mod_eq_zero_of_dvd hd;omega
++        · omega
++      have ht:(a^k)^(2^t)%p=p-1 := by
++        rw [←Nat.pow_mul,←hhalf,←Nat.mod_mod_of_dvd _ hd,hw,last_residue (by omega) hp hd]
++      exact power_two_order_bound hp3 ht
++    refine ⟨by omega,fun p hp=>?_⟩
++    have hp0:0<p:=Nat.pos_of_dvd_of_pos hp (by omega)
++    have hpn:p≤n:=Nat.le_of_dvd (by omega) hp
++    by_cases h1:p=1
++    · exact .inl h1
++    · by_cases hEq:p=n
++      · exact .inr hEq
++      · obtain ⟨q,hq⟩:=hp
++        have hqpos:1<q := by
++          by_cases h:q=0
++          · subst q;simp at hq;omega
++          · by_cases h':q=1
++            · subst q;simp at hq;omega
++            · omega
++        have hqd:q∣n := by rw [hq,Nat.mul_comm];exact Nat.dvd_mul_right q _
++        have hpl:=hb p (by omega) ⟨q,hq⟩
++        have hql:=hb q hqpos hqd
++        have hl:(2^(t+1)+1)*(2^(t+1)+1)≤p*q :=
++          Nat.mul_le_mul (by omega) (by omega)
++        have hsm:k*2^(t+1) ≤ (2^(t+1)+1)*2^(t+1):=
++          Nat.mul_le_mul_right _ (by omega)
++        have hsm2:(2^(t+1)+1)*2^(t+1) = 2^(t+1)*2^(t+1)+2^(t+1) := by rw [Nat.add_mul, Nat.one_mul]
++        have hre:2^(t+1)*2^(t+1)+2^(t+1)+2^(t+1)+1≤(2^(t+1)+1)*(2^(t+1)+1) := by
++          rw [Nat.add_mul,Nat.mul_add,Nat.mul_add]
++          simp;omega
++        omega
++
++end LoomE4.ProthShelf
+diff --git a/reference/lean/E4-shelf/Shelf4/Proth/Meaning.lean b/reference/lean/E4-shelf/Shelf4/Proth/Meaning.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebd08e86ac5e6dc2b0c74e6ac55bf8a7d45f893c
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Proth/Meaning.lean
+@@ -0,0 +1,186 @@
++import Shelf4.Proth.Program
++import Shelf4.Prime.Arithmetic
++namespace LoomE4.ProthShelf
++open LoomE4 ProthGenerated
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++
++theorem mmul_mean (a b n:Nat) : program.value 0 [.nat a,.nat b,.nat n]=some (.nat (a*b%n)) := by
++  rw [mmul_value,body_mmul];rfl
++
++theorem powbin_mean (g e n acc:Nat) (hn:1<n) (ha:acc<n) :
++    program.value 2 [.nat g,.nat e,.nat n,.nat acc] = some (.nat (acc*g^e%n)) := by
++  rw [powbin_value,body_powbin]
++  read
++  simp only [cmp_nat,shr_nat,and_nat,Nat.shiftRight_eq_div_pow,Nat.pow_one,Nat.and_one_is_mod,mmul_mean,Option.bind_some]
++  by_cases he:e=0
++  · subst e; simp [Nat.mod_eq_of_lt ha]
++  · by_cases he1:e=1
++    · subst e; simp [Nat.pow_one]
++    · have h0:¬e<0:=by omega
++      have h1:¬e<1:=by omega
++      have hpar:¬e%2<0:=by omega
++      simp only [h0,he,he1,h1,hpar,ite_false]
++      rcases Nat.mod_two_eq_zero_or_one e with H | H
++      · rw [H]; simp only [ite_true]
++        rw [powbin_mean _ (e/2) n acc hn ha,ShelfPrime.powbin_even _ _ _ _ H]
++      · rw [H]; simp only [Nat.reduceEqDiff,ite_false]
++        rw [powbin_mean _ (e/2) n (acc*g%n) hn (Nat.mod_lt _ (by omega)),ShelfPrime.powbin_odd _ _ _ _ H]
++termination_by e
++
++theorem pow_mean (g e n:Nat) (hn:1<n) :
++    program.value 1 [.nat g,.nat e,.nat n]=some (.nat (g^e%n)) := by
++  rw [pow_value,body_pow]
++  read
++  rw [powbin_mean g e n 1 hn hn]
++  simp
++
++def flag : Bool → Value | true=>.nat 1 | false=>.nat 0
++def eqB : Value→Value→Bool
++  | .nat a,.nat b=>a==b
++  | _,_=>false
++def ltB : Value→Value→Bool
++  | .nat a,.nat b=>decide (a<b)
++  | _,_=>false
++def get (x:Value)(i:Nat):Value := (getEvent x (.nat i)).2
++def size (x:Value):Value := (lengthEvent x).2
++@[simp] theorem band_flag (a b:Bool) : (primEvent .band (flag a) (flag b)).2=flag (a&&b) := by cases a <;> cases b <;> rfl
++
++theorem eq_mean (a b:Value) : program.value 5 [a,b] = some (flag (eqB a b)) := by
++  rw [eq_value,body_eq]
++  simp only [ev,evs,Option.bind_some,List.getElem?_cons_zero,List.getElem?_cons_succ]
++  rw [eqResult_value,body_eqResult]
++  cases a <;> cases b <;> simp [primEvent,orderOf,order,firstMatch,fitHead,Pattern.fit,Value.none,Value.empty,option,eqB,flag,ev]
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [flag,ev]
++  · have hb : (a==b)=false := by simpa [beq_iff_eq] using h
++    by_cases hl:a<b <;> simp [hl,h,hb,flag,ev]
++
++theorem lt_mean (a b:Value) : program.value 6 [a,b] = some (flag (ltB a b)) := by
++  rw [lt_value,body_lt]
++  simp only [ev,evs,Option.bind_some,List.getElem?_cons_zero,List.getElem?_cons_succ]
++  rw [ltResult_value,body_ltResult]
++  cases a <;> cases b <;> simp [primEvent,orderOf,order,firstMatch,fitHead,Pattern.fit,Value.none,Value.empty,option,ltB,flag,ev]
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [flag,ev]
++  · by_cases hl:a<b <;> simp [hl,h,flag,ev]
++
++def gateOK (n k e a F:Nat) : Bool :=
++  decide (0<e) && (decide (0<k) && ((k%2==1) && (decide (k<F) &&
++  ((n==k*F+1) && (decide (0<a) && decide (a<n))))))
++
++def witnessOK (n a:Nat) : Bool := a^((n-1)/2)%n == n-1
++
++theorem strong_mean (n a:Nat)(hn:1<n) :
++    program.value 7 [.nat n,.nat a]=some (flag (witnessOK n a)) := by
++  rw [strong_value,body_strong]
++  simp [ev,evs,sub_nat,shr_nat,Nat.shiftRight_eq_div_pow,Nat.pow_one,pow_mean _ _ _ hn,eq_mean,witnessOK,eqB]
++
++theorem gate_mean (n k e a F:Nat) :
++    program.value 8 [.nat n,.nat k,.nat e,.nat a,.nat F]=
++      some (flag (if gateOK n k e a F then witnessOK n a else false)) := by
++  rw [gate_value,body_gate]
++  simp only [ev,evs,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,
++    eq_mean,lt_mean,band_flag,and_nat,Nat.and_one_is_mod,mul_nat,add_nat,eqB,ltB]
++  have hg : (decide (0<e) && (decide (0<k) && ((k%2==1) && (decide (k<F) &&
++      ((n==k*F+1) && (decide (0<a) && decide (a<n))))))) = gateOK n k e a F := rfl
++  rw [hg]
++  cases h:gateOK n k e a F with
++  | false => simp [flag,primEvent,orderOf,order,evArms,evElse,ev,evs,h]
++  | true =>
++    have hh := h
++    simp [gateOK,Bool.and_eq_true] at hh
++    have hpos : 0<k*F := Nat.mul_pos hh.2.1 (by omega)
++    have hn : 1<n := by omega
++    simp [flag,primEvent,orderOf,order,evArms,evElse,ev,evs,h,strong_mean _ _ hn]
++
++
++theorem verify_mean (n k e a:Nat) :
++    program.value 9 [.nat n,.nat k,.nat e,.nat a] =
++      some (flag (if gateOK n k e a (2^e) then witnessOK n a else false)) := by
++  rw [verify_value,body_verify]
++  simp [ev,evs,shl_nat,Nat.shiftLeft_eq,gate_mean]
++
++def shape (x:Value) : Bool :=
++  eqB (size x) (.nat 4) && (eqB (get x 0) (get x 0) &&
++  (eqB (get x 1) (get x 1) && (eqB (get x 2) (get x 2) && eqB (get x 3) (get x 3))))
++
++theorem check_step (x:Value) : program.value 10 [x] =
++    if shape x then program.value 9 [get x 0,get x 1,get x 2,get x 3] else some (.nat 0) := by
++  rw [check_value,body_check]
++  simp only [ev,evs,Option.bind_some,List.getElem?_cons_zero,List.getElem?_cons_succ,eq_mean,band_flag]
++  have hg : (eqB (lengthEvent x).2 (.nat 4) &&
++    (eqB (getEvent x (.nat 0)).2 (getEvent x (.nat 0)).2 &&
++    (eqB (getEvent x (.nat 1)).2 (getEvent x (.nat 1)).2 &&
++    (eqB (getEvent x (.nat 2)).2 (getEvent x (.nat 2)).2 &&
++      eqB (getEvent x (.nat 3)).2 (getEvent x (.nat 3)).2)))) = shape x := rfl
++  rw [hg]
++  cases h:shape x <;> simp [h,flag,primEvent,orderOf,order,evArms,evElse,ev,evs,get]
++
++def input (n k e a:Nat):Value := .tuple [.nat n,.nat k,.nat e,.nat a]
++
++theorem shape_iff (x:Value) : shape x=true ↔ ∃ n k e a:Nat,x=input n k e a := by
++  constructor
++  · intro h
++    cases x with
++    | nat n => simp [shape,size,lengthEvent,eqB,Value.none] at h
++    | case c j v => simp [shape,size,lengthEvent,eqB,Value.none] at h
++    | tuple vs =>
++      have h' := h
++      simp only [shape,Bool.and_eq_true] at h'
++      have hl:vs.length=4 := by simpa [size,lengthEvent,eqB] using h'.1
++      cases vs with
++      | nil => simp at hl
++      | cons x xs =>
++        cases xs with
++        | nil => simp at hl
++        | cons y ys =>
++          cases ys with
++          | nil => simp at hl
++          | cons z zs =>
++            cases zs with
++            | nil => simp at hl
++            | cons w ws =>
++              have hw:ws=[] := by simpa using hl
++              subst ws
++              cases x <;> cases y <;> cases z <;> cases w <;>
++                simp [shape,size,get,lengthEvent,getEvent,eqB,input] at h ⊢
++  · rintro ⟨n,k,e,a,rfl⟩
++    simp [shape,size,get,lengthEvent,getEvent,eqB,input]
++
++def Good (n k e a:Nat):Prop :=
++  0<e ∧ 0<k ∧ k%2=1 ∧ k<2^e ∧ n=k*2^e+1 ∧ 1≤a ∧ a<n ∧ a^((n-1)/2)%n=n-1
++
++theorem good_bool (n k e a:Nat) :
++  (gateOK n k e a (2^e) && witnessOK n a)=true ↔ Good n k e a := by
++  simp [gateOK,witnessOK,Good,Bool.and_eq_true, Nat.one_le_iff_ne_zero, Nat.pos_iff_ne_zero, and_assoc]
++
++theorem typed_mean (n k e a:Nat) :
++    program.value 10 [input n k e a]=some (flag (gateOK n k e a (2^e) && witnessOK n a)) := by
++  rw [check_step]
++  have hs : shape (input n k e a)=true := (shape_iff _).2 ⟨n,k,e,a,rfl⟩
++  simp only [hs,ite_true]
++  change program.value 9 [.nat n,.nat k,.nat e,.nat a]=_
++  rw [verify_mean]
++  cases gateOK n k e a (2^e) <;> rfl
++
++theorem value_yes (x:Value) : program.value 10 [x]=some (.nat 1) ↔
++    ∃ n k e a:Nat, x=input n k e a ∧ Good n k e a := by
++  constructor
++  · intro h
++    by_cases hs:shape x=true
++    · obtain ⟨n,k,e,a,rfl⟩ := (shape_iff x).1 hs
++      rw [typed_mean] at h
++      have hb:(gateOK n k e a (2^e)&&witnessOK n a)=true := by
++        cases h' : (gateOK n k e a (2^e)&&witnessOK n a) <;> simp [flag,h'] at h ⊢
++      exact ⟨n,k,e,a,rfl,(good_bool _ _ _ _).1 hb⟩
++    · rw [check_step] at h
++      simp [hs] at h
++  · rintro ⟨n,k,e,a,rfl,h⟩
++    rw [typed_mean,(good_bool _ _ _ _).2 h]
++    rfl
++
++end LoomE4.ProthShelf
+diff --git a/reference/lean/E4-shelf/Shelf4/Proth/PowerCost.lean b/reference/lean/E4-shelf/Shelf4/Proth/PowerCost.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..43a4f8b3d41c4819bf052bad5f51fb12f9cb4148
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Proth/PowerCost.lean
+@@ -0,0 +1,150 @@
++import Shelf4.Proth.Program
++import Shelf4.Prime.Arithmetic
++import LoomE4.Rules
++namespace LoomE4.ProthShelf.Price
++open LoomE4 ProthGenerated
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++
++def mmulPrice (a b n:Nat) : Pair :=
++  ⟨7,0⟩+(mulQuote a b).price+(divmodQuote (a*b) n).price
++
++def powbinPrice (g e n acc:Nat) : Pair :=
++  if e=0 then ⟨3,0⟩+(compareQuote e 0).price
++  else if e=1 then ⟨8,0⟩+(compareQuote e 0).price+(compareQuote e 1).price+mmulPrice acc g n
++  else
++    let common:Pair := ⟨17,0⟩+(compareQuote e 0).price+(compareQuote e 1).price+
++      (shrQuote e 1).price+(andQuote e 1).price+(compareQuote (e%2) 0).price+mmulPrice g g n
++    if e%2=0 then common+powbinPrice (g*g%n) (e/2) n acc
++    else common+⟨3,0⟩+mmulPrice acc g n+powbinPrice (g*g%n) (e/2) n (acc*g%n)
++termination_by e
++decreasing_by all_goals exact Nat.div_lt_self (by omega) (by decide)
++
++def powPrice (g e n:Nat) : Pair := ⟨5,0⟩+powbinPrice g e n 1
++
++theorem mmulCompute (a b n:Nat) :
++    Computes program [.nat a,.nat b,.nat n] body_mmul (.nat (a*b%n)) (mmulPrice a b n) := by
++  unfold body_mmul
++  apply Computes.cast (computes_get_inside (computes_divmod (computes_mul (computes_loc (i:=0) rfl) (computes_loc (i:=1) rfl)) (computes_loc (i:=2) rfl)) computes_lit rfl)
++  apply Pair.ext' <;> simp [mmulPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,show bits 1=1 by decide] <;> omega
++
++theorem callMM {env:List Value} {es:List Expr} {p:Pair} {s:Site} {a b n:Nat}
++    (h:Obtains program env es [.nat a,.nat b,.nat n] p) :
++    Computes program env (.call s 0 es) (.nat (a*b%n)) (p+callQuote.price+mmulPrice a b n) :=
++  computes_call h (d:=definition_mmul) rfl rfl (mmulCompute a b n)
++
++theorem callBin {env:List Value} {es:List Expr} {p q:Pair} {s:Site} {g e n acc:Nat}
++    (h:Obtains program env es [.nat g,.nat e,.nat n,.nat acc] p)
++    (hb:Computes program [.nat g,.nat e,.nat n,.nat acc] body_powbin (.nat (acc*g^e%n)) q) :
++    Computes program env (.call s 2 es) (.nat (acc*g^e%n)) (p+callQuote.price+q) :=
++  computes_call h (d:=definition_powbin) rfl rfl hb
++
++theorem powbinCompute (g e n acc:Nat) (hn:1<n) (ha:acc<n) :
++    Computes program [.nat g,.nat e,.nat n,.nat acc] body_powbin
++      (.nat (acc*g^e%n)) (powbinPrice g e n acc) := by
++  rw [powbinPrice]
++  by_cases he:e=0
++  · subst e
++    simp only [ite_true,Nat.pow_zero,Nat.mul_one,Nat.mod_eq_of_lt ha]
++    unfold body_powbin
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=1) rfl) computes_lit) rfl (computes_loc (i:=4) rfl))
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega
++  · simp only [he,ite_false]
++    by_cases he1:e=1
++    · subst e
++      simp only [ite_true,Nat.pow_one]
++      unfold body_powbin
++      apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=1) rfl) computes_lit) rfl
++        (computes_caseOf (computes_compare (computes_loc (i:=2) rfl) computes_lit) rfl
++          (callMM (obtains_cons (computes_loc (i:=5) rfl) (obtains_two (computes_loc (i:=2) rfl) (computes_loc (i:=4) rfl))))))
++      apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++    · simp only [he1,ite_false]
++      have hl:1<e:=by omega
++      have hshift:e>>>1=e/2:=by rw [Nat.shiftRight_eq_div_pow,Nat.pow_one]
++      have hpar:e&&&1=e%2:=Nat.and_one_is_mod e
++      have hshr:=computes_shr (P:=program) (env:=[Value.empty,Value.empty,.nat g,.nat e,.nat n,.nat acc])
++        (s:=⟨"powbin","n52"⟩) (computes_loc (s:=⟨"powbin","n53"⟩) (i:=3) rfl)
++        (computes_lit (s:=⟨"powbin","n54"⟩) (v:=.nat 1))
++      rw [hshift] at hshr
++      have hband:=computes_and (P:=program) (env:=[.nat (e/2),Value.empty,Value.empty,.nat g,.nat e,.nat n,.nat acc])
++        (s:=⟨"powbin","n57"⟩) (computes_loc (s:=⟨"powbin","n58"⟩) (i:=4) rfl)
++        (computes_lit (s:=⟨"powbin","n59"⟩) (v:=.nat 1))
++      rw [hpar] at hband
++      have hc0:=computes_compare (P:=program) (env:=[.nat g,.nat e,.nat n,.nat acc])
++        (s:=⟨"powbin","n1"⟩) (computes_loc (s:=⟨"powbin","n2"⟩) (i:=1) rfl)
++        (computes_lit (s:=⟨"powbin","n3"⟩) (v:=.nat 0))
++      have hc1:=computes_compare (P:=program) (env:=[Value.empty,.nat g,.nat e,.nat n,.nat acc])
++        (s:=⟨"powbin","n7"⟩) (computes_loc (s:=⟨"powbin","n8"⟩) (i:=2) rfl)
++        (computes_lit (s:=⟨"powbin","n9"⟩) (v:=.nat 1))
++      have hcpar:=computes_compare (s:=⟨"powbin","n56"⟩) hband
++        (computes_lit (s:=⟨"powbin","n60"⟩) (v:=.nat 0))
++      rcases Nat.mod_two_eq_zero_or_one e with h0|h1
++      · simp only [h0,ite_true]
++        have hrec:=powbinCompute (g*g%n) (e/2) n acc hn ha
++        rw [←LoomE4.ShelfPrime.powbin_even g e n acc h0]
++        unfold body_powbin
++        let r:=localQuote.price
++        let l:=literalQuote.price
++        let cc:=callQuote.price
++        let sq:=r+(r+r)+cc+mmulPrice g g n
++        let raw:= (r+l+(compareQuote e 0).price) +
++          ((r+l+(compareQuote e 1).price)+((r+l+(shrQuote e 1).price)+
++          (((r+l+(andQuote e 1).price)+l+(compareQuote (e%2) 0).price)+
++          ((sq+(r+(r+r)))+cc+powbinPrice (g*g%n) (e/2) n acc))))
++        refine Computes.cast (p:=raw) ?_ ?_
++        · dsimp only [raw,sq,r,l,cc]
++          apply computes_caseOf hc0
++          · rw [show orderOf e 0 = .case order 2 .empty by simp [orderOf,he]]
++            rfl
++          · apply computes_caseOf hc1
++            · rw [show orderOf e 1 = .case order 2 .empty by simp [orderOf,he1,show ¬ e<1 by omega]]
++              rfl
++            · refine computes_let hshr ?_
++              apply computes_caseOf hcpar
++              · rw [h0];rfl
++              · exact callBin (obtains_cons
++                  (callMM (obtains_cons (computes_loc (i:=4) rfl) (obtains_two (computes_loc (i:=4) rfl) (computes_loc (i:=6) rfl))))
++                  (obtains_cons (computes_loc (i:=1) rfl) (obtains_two (computes_loc (i:=6) rfl) (computes_loc (i:=7) rfl)))) hrec
++        · apply Pair.ext' <;> simp [raw,sq,r,l,cc,h0,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++      · simp only [h1,Nat.reduceEqDiff,ite_false]
++        have hrec:=powbinCompute (g*g%n) (e/2) n (acc*g%n) hn (Nat.mod_lt _ (by omega))
++        rw [←LoomE4.ShelfPrime.powbin_odd g e n acc h1]
++        unfold body_powbin
++        let r:=localQuote.price
++        let l:=literalQuote.price
++        let cc:=callQuote.price
++        let sq:=r+(r+r)+cc+mmulPrice g g n
++        let ac:=r+(r+r)+cc+mmulPrice acc g n
++        let raw:= (r+l+(compareQuote e 0).price) +
++          ((r+l+(compareQuote e 1).price)+((r+l+(shrQuote e 1).price)+
++          (((r+l+(andQuote e 1).price)+l+(compareQuote (e%2) 0).price)+
++          ((sq+(r+(r+ac)))+cc+powbinPrice (g*g%n) (e/2) n (acc*g%n)))))
++        refine Computes.cast (p:=raw) ?_ ?_
++        · dsimp only [raw,sq,ac,r,l,cc]
++          apply computes_caseOf hc0
++          · rw [show orderOf e 0 = .case order 2 .empty by simp [orderOf,he]]
++            rfl
++          · apply computes_caseOf hc1
++            · rw [show orderOf e 1 = .case order 2 .empty by simp [orderOf,he1,show ¬ e<1 by omega]]
++              rfl
++            · refine computes_let hshr ?_
++              apply computes_caseOf hcpar
++              · rw [h1];rfl
++              · exact callBin (obtains_cons
++                  (callMM (obtains_cons (computes_loc (i:=4) rfl) (obtains_two (computes_loc (i:=4) rfl) (computes_loc (i:=6) rfl))))
++                  (obtains_cons (computes_loc (i:=1) rfl) (obtains_two (computes_loc (i:=6) rfl)
++                    (callMM (obtains_cons (computes_loc (i:=7) rfl) (obtains_two (computes_loc (i:=4) rfl) (computes_loc (i:=6) rfl))))))) hrec
++        · apply Pair.ext' <;> simp [raw,sq,ac,r,l,cc,h1,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++termination_by e
++
++theorem powCompute (g e n:Nat) (hn:1<n) :
++    Computes program [.nat g,.nat e,.nat n] body_pow (.nat (g^e%n)) (powPrice g e n) := by
++  have hb:=powbinCompute g e n 1 hn hn
++  simp only [Nat.one_mul] at hb
++  unfold body_pow
++  apply Computes.cast (computes_call (obtains_cons (computes_loc (i:=0) rfl)
++    (obtains_cons (computes_loc (i:=1) rfl) (obtains_two (computes_loc (i:=2) rfl) computes_lit)))
++    (d:=definition_powbin) rfl rfl hb)
++  apply Pair.ext' <;> simp [powPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++
++end LoomE4.ProthShelf.Price
+diff --git a/reference/lean/E4-shelf/Shelf4/Proth/Program.lean b/reference/lean/E4-shelf/Shelf4/Proth/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..63bb9c195a861c074f007c96647af9fe2fb85365
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Proth/Program.lean
+@@ -0,0 +1,134 @@
++import Shelf4.Meaning
++
++open LoomE4
++
++set_option maxRecDepth 100000
++
++set_option maxHeartbeats 20000000
++
++namespace ProthGenerated
++
++-- 6d6d756c (UTF-8 hex)
++
++def «body_mmul» : Expr :=
++  (.get ⟨"mmul", "n0"⟩ (.prim ⟨"mmul", "n1"⟩ .divmod (.prim ⟨"mmul", "n2"⟩ .mul (.loc ⟨"mmul", "n3"⟩ 0) (.loc ⟨"mmul", "n4"⟩ 1)) (.loc ⟨"mmul", "n5"⟩ 2)) (.lit ⟨"mmul", "n6"⟩ (.nat 1)))
++
++def «definition_mmul» : Def := ⟨"mmul", 3, .plain «body_mmul»⟩
++
++-- 706f77 (UTF-8 hex)
++
++def «body_pow» : Expr :=
++  (.call ⟨"pow", "n0"⟩ 2 [(.loc ⟨"pow", "n1"⟩ 0), (.loc ⟨"pow", "n2"⟩ 1), (.loc ⟨"pow", "n3"⟩ 2), (.lit ⟨"pow", "n4"⟩ (.nat 1))])
++
++def «definition_pow» : Def := ⟨"pow", 3, .plain «body_pow»⟩
++
++-- 706f7762696e (UTF-8 hex)
++
++def «body_powbin» : Expr :=
++  (.caseOf ⟨"powbin", "n0"⟩ (.prim ⟨"powbin", "n1"⟩ .compare (.loc ⟨"powbin", "n2"⟩ 1) (.lit ⟨"powbin", "n3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.loc ⟨"powbin", "n4"⟩ 4)), (1, (.loc ⟨"powbin", "n5"⟩ 4)), (2, (.caseOf ⟨"powbin", "n6"⟩ (.prim ⟨"powbin", "n7"⟩ .compare (.loc ⟨"powbin", "n8"⟩ 2) (.lit ⟨"powbin", "n9"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.letIn ⟨"powbin", "n10"⟩ (.prim ⟨"powbin", "n11"⟩ .shr (.loc ⟨"powbin", "n12"⟩ 3) (.lit ⟨"powbin", "n13"⟩ (.nat 1))) (.caseOf ⟨"powbin", "n14"⟩ (.prim ⟨"powbin", "n15"⟩ .compare (.prim ⟨"powbin", "n16"⟩ .band (.loc ⟨"powbin", "n17"⟩ 4) (.lit ⟨"powbin", "n18"⟩ (.nat 1))) (.lit ⟨"powbin", "n19"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.call ⟨"powbin", "n20"⟩ 2 [(.call ⟨"powbin", "n21"⟩ 0 [(.loc ⟨"powbin", "n22"⟩ 4), (.loc ⟨"powbin", "n23"⟩ 4), (.loc ⟨"powbin", "n24"⟩ 6)]), (.loc ⟨"powbin", "n25"⟩ 1), (.loc ⟨"powbin", "n26"⟩ 6), (.loc ⟨"powbin", "n27"⟩ 7)])), (1, (.call ⟨"powbin", "n28"⟩ 2 [(.call ⟨"powbin", "n29"⟩ 0 [(.loc ⟨"powbin", "n30"⟩ 4), (.loc ⟨"powbin", "n31"⟩ 4), (.loc ⟨"powbin", "n32"⟩ 6)]), (.loc ⟨"powbin", "n33"⟩ 1), (.loc ⟨"powbin", "n34"⟩ 6), (.loc ⟨"powbin", "n35"⟩ 7)])), (2, (.call ⟨"powbin", "n36"⟩ 2 [(.call ⟨"powbin", "n37"⟩ 0 [(.loc ⟨"powbin", "n38"⟩ 4), (.loc ⟨"powbin", "n39"⟩ 4), (.loc ⟨"powbin", "n40"⟩ 6)]), (.loc ⟨"powbin", "n41"⟩ 1), (.loc ⟨"powbin", "n42"⟩ 6), (.call ⟨"powbin", "n43"⟩ 0 [(.loc ⟨"powbin", "n44"⟩ 7), (.loc ⟨"powbin", "n45"⟩ 4), (.loc ⟨"powbin", "n46"⟩ 6)])]))] none))), (1, (.call ⟨"powbin", "n47"⟩ 0 [(.loc ⟨"powbin", "n48"⟩ 5), (.loc ⟨"powbin", "n49"⟩ 2), (.loc ⟨"powbin", "n50"⟩ 4)])), (2, (.letIn ⟨"powbin", "n51"⟩ (.prim ⟨"powbin", "n52"⟩ .shr (.loc ⟨"powbin", "n53"⟩ 3) (.lit ⟨"powbin", "n54"⟩ (.nat 1))) (.caseOf ⟨"powbin", "n55"⟩ (.prim ⟨"powbin", "n56"⟩ .compare (.prim ⟨"powbin", "n57"⟩ .band (.loc ⟨"powbin", "n58"⟩ 4) (.lit ⟨"powbin", "n59"⟩ (.nat 1))) (.lit ⟨"powbin", "n60"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.call ⟨"powbin", "n61"⟩ 2 [(.call ⟨"powbin", "n62"⟩ 0 [(.loc ⟨"powbin", "n63"⟩ 4), (.loc ⟨"powbin", "n64"⟩ 4), (.loc ⟨"powbin", "n65"⟩ 6)]), (.loc ⟨"powbin", "n66"⟩ 1), (.loc ⟨"powbin", "n67"⟩ 6), (.loc ⟨"powbin", "n68"⟩ 7)])), (1, (.call ⟨"powbin", "n69"⟩ 2 [(.call ⟨"powbin", "n70"⟩ 0 [(.loc ⟨"powbin", "n71"⟩ 4), (.loc ⟨"powbin", "n72"⟩ 4), (.loc ⟨"powbin", "n73"⟩ 6)]), (.loc ⟨"powbin", "n74"⟩ 1), (.loc ⟨"powbin", "n75"⟩ 6), (.loc ⟨"powbin", "n76"⟩ 7)])), (2, (.call ⟨"powbin", "n77"⟩ 2 [(.call ⟨"powbin", "n78"⟩ 0 [(.loc ⟨"powbin", "n79"⟩ 4), (.loc ⟨"powbin", "n80"⟩ 4), (.loc ⟨"powbin", "n81"⟩ 6)]), (.loc ⟨"powbin", "n82"⟩ 1), (.loc ⟨"powbin", "n83"⟩ 6), (.call ⟨"powbin", "n84"⟩ 0 [(.loc ⟨"powbin", "n85"⟩ 7), (.loc ⟨"powbin", "n86"⟩ 4), (.loc ⟨"powbin", "n87"⟩ 6)])]))] none)))] none))] none)
++
++def «definition_powbin» : Def := ⟨"powbin", 4, .plain «body_powbin»⟩
++
++-- 6571526573756c74 (UTF-8 hex)
++
++def «body_eqResult» : List Rule :=
++  [⟨[(.con0 ⟨"order", 3⟩ 1)], (.lit ⟨"eqResult", "yes"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"eqResult", "no"⟩ (.nat 0))⟩]
++
++def «definition_eqResult» : Def := ⟨"eqResult", 1, .ruled «body_eqResult»⟩
++
++-- 6c74526573756c74 (UTF-8 hex)
++
++def «body_ltResult» : List Rule :=
++  [⟨[(.con0 ⟨"order", 3⟩ 0)], (.lit ⟨"ltResult", "yes"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"ltResult", "no"⟩ (.nat 0))⟩]
++
++def «definition_ltResult» : Def := ⟨"ltResult", 1, .ruled «body_ltResult»⟩
++
++-- 6571 (UTF-8 hex)
++
++def «body_eq» : Expr :=
++  (.call ⟨"eq", "s0"⟩ 3 [(.prim ⟨"eq", "s1"⟩ .compare (.loc ⟨"eq", "s2"⟩ 0) (.loc ⟨"eq", "s3"⟩ 1))])
++
++def «definition_eq» : Def := ⟨"eq", 2, .plain «body_eq»⟩
++
++-- 6c74 (UTF-8 hex)
++
++def «body_lt» : Expr :=
++  (.call ⟨"lt", "s0"⟩ 4 [(.prim ⟨"lt", "s1"⟩ .compare (.loc ⟨"lt", "s2"⟩ 0) (.loc ⟨"lt", "s3"⟩ 1))])
++
++def «definition_lt» : Def := ⟨"lt", 2, .plain «body_lt»⟩
++
++-- 7374726f6e67 (UTF-8 hex)
++
++def «body_strong» : Expr :=
++  (.call ⟨"strong", "s0"⟩ 5 [(.call ⟨"strong", "s1"⟩ 1 [(.loc ⟨"strong", "s2"⟩ 1), (.prim ⟨"strong", "s3"⟩ .shr (.prim ⟨"strong", "s4"⟩ .sub (.loc ⟨"strong", "s5"⟩ 0) (.lit ⟨"strong", "s6"⟩ (.nat 1))) (.lit ⟨"strong", "s7"⟩ (.nat 1))), (.loc ⟨"strong", "s8"⟩ 0)]), (.prim ⟨"strong", "s9"⟩ .sub (.loc ⟨"strong", "s10"⟩ 0) (.lit ⟨"strong", "s11"⟩ (.nat 1)))])
++
++def «definition_strong» : Def := ⟨"strong", 2, .plain «body_strong»⟩
++
++-- 67617465 (UTF-8 hex)
++
++def «body_gate» : Expr :=
++  (.caseOf ⟨"gate", "s0"⟩ (.prim ⟨"gate", "s1"⟩ .compare (.prim ⟨"gate", "s2"⟩ .band (.call ⟨"gate", "s3"⟩ 6 [(.lit ⟨"gate", "s4"⟩ (.nat 0)), (.loc ⟨"gate", "s5"⟩ 2)]) (.prim ⟨"gate", "s6"⟩ .band (.call ⟨"gate", "s7"⟩ 6 [(.lit ⟨"gate", "s8"⟩ (.nat 0)), (.loc ⟨"gate", "s9"⟩ 1)]) (.prim ⟨"gate", "s10"⟩ .band (.call ⟨"gate", "s11"⟩ 5 [(.prim ⟨"gate", "s12"⟩ .band (.loc ⟨"gate", "s13"⟩ 1) (.lit ⟨"gate", "s14"⟩ (.nat 1))), (.lit ⟨"gate", "s15"⟩ (.nat 1))]) (.prim ⟨"gate", "s16"⟩ .band (.call ⟨"gate", "s17"⟩ 6 [(.loc ⟨"gate", "s18"⟩ 1), (.loc ⟨"gate", "s19"⟩ 4)]) (.prim ⟨"gate", "s20"⟩ .band (.call ⟨"gate", "s21"⟩ 5 [(.loc ⟨"gate", "s22"⟩ 0), (.prim ⟨"gate", "s23"⟩ .add (.prim ⟨"gate", "s24"⟩ .mul (.loc ⟨"gate", "s25"⟩ 1) (.loc ⟨"gate", "s26"⟩ 4)) (.lit ⟨"gate", "s27"⟩ (.nat 1)))]) (.prim ⟨"gate", "s28"⟩ .band (.call ⟨"gate", "s29"⟩ 6 [(.lit ⟨"gate", "s30"⟩ (.nat 0)), (.loc ⟨"gate", "s31"⟩ 3)]) (.call ⟨"gate", "s32"⟩ 6 [(.loc ⟨"gate", "s33"⟩ 3), (.loc ⟨"gate", "s34"⟩ 0)]))))))) (.lit ⟨"gate", "s35"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"gate", "s36"⟩ 7 [(.loc ⟨"gate", "s37"⟩ 1), (.loc ⟨"gate", "s38"⟩ 4)]))] (some (.lit ⟨"gate", "s39"⟩ (.nat 0))))
++
++def «definition_gate» : Def := ⟨"gate", 5, .plain «body_gate»⟩
++
++-- 766572696679 (UTF-8 hex)
++
++def «body_verify» : Expr :=
++  (.call ⟨"verify", "s0"⟩ 8 [(.loc ⟨"verify", "s1"⟩ 0), (.loc ⟨"verify", "s2"⟩ 1), (.loc ⟨"verify", "s3"⟩ 2), (.loc ⟨"verify", "s4"⟩ 3), (.prim ⟨"verify", "s5"⟩ .shl (.lit ⟨"verify", "s6"⟩ (.nat 1)) (.loc ⟨"verify", "s7"⟩ 2))])
++
++def «definition_verify» : Def := ⟨"verify", 4, .plain «body_verify»⟩
++
++-- 636865636b (UTF-8 hex)
++
++def «body_check» : Expr :=
++  (.caseOf ⟨"check", "s0"⟩ (.prim ⟨"check", "s1"⟩ .compare (.prim ⟨"check", "s2"⟩ .band (.call ⟨"check", "s3"⟩ 5 [(.len ⟨"check", "s4"⟩ (.loc ⟨"check", "s5"⟩ 0)), (.lit ⟨"check", "s6"⟩ (.nat 4))]) (.prim ⟨"check", "s7"⟩ .band (.call ⟨"check", "s8"⟩ 5 [(.get ⟨"check", "s9"⟩ (.loc ⟨"check", "s10"⟩ 0) (.lit ⟨"check", "s11"⟩ (.nat 0))), (.get ⟨"check", "s12"⟩ (.loc ⟨"check", "s13"⟩ 0) (.lit ⟨"check", "s14"⟩ (.nat 0)))]) (.prim ⟨"check", "s15"⟩ .band (.call ⟨"check", "s16"⟩ 5 [(.get ⟨"check", "s17"⟩ (.loc ⟨"check", "s18"⟩ 0) (.lit ⟨"check", "s19"⟩ (.nat 1))), (.get ⟨"check", "s20"⟩ (.loc ⟨"check", "s21"⟩ 0) (.lit ⟨"check", "s22"⟩ (.nat 1)))]) (.prim ⟨"check", "s23"⟩ .band (.call ⟨"check", "s24"⟩ 5 [(.get ⟨"check", "s25"⟩ (.loc ⟨"check", "s26"⟩ 0) (.lit ⟨"check", "s27"⟩ (.nat 2))), (.get ⟨"check", "s28"⟩ (.loc ⟨"check", "s29"⟩ 0) (.lit ⟨"check", "s30"⟩ (.nat 2)))]) (.call ⟨"check", "s31"⟩ 5 [(.get ⟨"check", "s32"⟩ (.loc ⟨"check", "s33"⟩ 0) (.lit ⟨"check", "s34"⟩ (.nat 3))), (.get ⟨"check", "s35"⟩ (.loc ⟨"check", "s36"⟩ 0) (.lit ⟨"check", "s37"⟩ (.nat 3)))]))))) (.lit ⟨"check", "s38"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"check", "s39"⟩ 9 [(.get ⟨"check", "s40"⟩ (.loc ⟨"check", "s41"⟩ 1) (.lit ⟨"check", "s42"⟩ (.nat 0))), (.get ⟨"check", "s43"⟩ (.loc ⟨"check", "s44"⟩ 1) (.lit ⟨"check", "s45"⟩ (.nat 1))), (.get ⟨"check", "s46"⟩ (.loc ⟨"check", "s47"⟩ 1) (.lit ⟨"check", "s48"⟩ (.nat 2))), (.get ⟨"check", "s49"⟩ (.loc ⟨"check", "s50"⟩ 1) (.lit ⟨"check", "s51"⟩ (.nat 3)))]))] (some (.lit ⟨"check", "s52"⟩ (.nat 0))))
++
++def «definition_check» : Def := ⟨"check", 1, .plain «body_check»⟩
++
++def program : Program := ⟨[], [«definition_mmul», «definition_pow», «definition_powbin», «definition_eqResult», «definition_ltResult», «definition_eq», «definition_lt», «definition_strong», «definition_gate», «definition_verify», «definition_check»], 10⟩
++
++theorem «mmul_value» (vs : List Value) : program.value 0 vs = (ev program.value vs «body_mmul») :=
++  value_plain (d := «definition_mmul») rfl rfl
++
++
++theorem «pow_value» (vs : List Value) : program.value 1 vs = (ev program.value vs «body_pow») :=
++  value_plain (d := «definition_pow») rfl rfl
++
++
++theorem «powbin_value» (vs : List Value) : program.value 2 vs = (ev program.value vs «body_powbin») :=
++  value_plain (d := «definition_powbin») rfl rfl
++
++
++theorem «eqResult_value» (vs : List Value) : program.value 3 vs = ((firstMatch «body_eqResult» vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := «definition_eqResult») rfl rfl
++
++
++theorem «ltResult_value» (vs : List Value) : program.value 4 vs = ((firstMatch «body_ltResult» vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := «definition_ltResult») rfl rfl
++
++
++theorem «eq_value» (vs : List Value) : program.value 5 vs = (ev program.value vs «body_eq») :=
++  value_plain (d := «definition_eq») rfl rfl
++
++
++theorem «lt_value» (vs : List Value) : program.value 6 vs = (ev program.value vs «body_lt») :=
++  value_plain (d := «definition_lt») rfl rfl
++
++
++theorem «strong_value» (vs : List Value) : program.value 7 vs = (ev program.value vs «body_strong») :=
++  value_plain (d := «definition_strong») rfl rfl
++
++
++theorem «gate_value» (vs : List Value) : program.value 8 vs = (ev program.value vs «body_gate») :=
++  value_plain (d := «definition_gate») rfl rfl
++
++
++theorem «verify_value» (vs : List Value) : program.value 9 vs = (ev program.value vs «body_verify») :=
++  value_plain (d := «definition_verify») rfl rfl
++
++
++theorem «check_value» (vs : List Value) : program.value 10 vs = (ev program.value vs «body_check») :=
++  value_plain (d := «definition_check») rfl rfl
++
++
++end ProthGenerated
+diff --git a/reference/lean/E4-shelf/Shelf4/Proth/Proved.lean b/reference/lean/E4-shelf/Shelf4/Proth/Proved.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0800fb9f482f99706ce47e4ab390cdd1a7c66e4a
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Proth/Proved.lean
+@@ -0,0 +1,18 @@
++import Shelf4.Proth.Meaning
++import Shelf4.Proth.Math
++namespace LoomE4.ProthShelf
++open LoomE4 ProthGenerated
++
++theorem prothRun {x σ k o} (h : Runs program σ x k o) (hr : o.result=.returned (.nat 1)) :
++  ∃ n c e a:Nat, x=input n c e a ∧ Good n c e a ∧ LoomE3.ShelfPrime.PrimeNat n := by
++  have hv:=value_of_run h hr
++  obtain ⟨n,c,e,a,hx,hg⟩:=(value_yes x).1 hv
++  exact ⟨n,c,e,a,hx,hg,proth n c e a hg.1 hg.2.1 (by have := hg.2.2.2.1; omega) hg.2.2.2.2.1 hg.2.2.2.2.2.2.2⟩
++
++theorem yes_iff_good (x:Value) :
++    (∃ σ k o,Runs program σ x k o ∧ o.result=.returned (.nat 1)) ↔
++    ∃ n c e a:Nat,x=input n c e a ∧ Good n c e a := by
++  rw [←value_iff_run]
++  exact value_yes x
++
++end LoomE4.ProthShelf
+diff --git a/reference/lean/E4-shelf/data/program-proth.json b/reference/lean/E4-shelf/data/program-proth.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d387d7073498a1591cf51ca4dc7503f98e8423fe
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/program-proth.json
+@@ -0,0 +1,1449 @@
++{
++  "program": {
++    "entry": "check",
++    "definitions": {
++      "mmul": {
++        "parameters": [
++          "p0",
++          "p1",
++          "p2"
++        ],
++        "root": "n0",
++        "sites": {
++          "n3": [
++            "local",
++            "mmul.p0"
++          ],
++          "n4": [
++            "local",
++            "mmul.p1"
++          ],
++          "n2": [
++            "prim",
++            "mul",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n5": [
++            "local",
++            "mmul.p2"
++          ],
++          "n1": [
++            "prim",
++            "divmod",
++            [
++              "n2",
++              "n5"
++            ]
++          ],
++          "n6": [
++            "literal",
++            "one"
++          ],
++          "n0": [
++            "get",
++            "n1",
++            "n6"
++          ]
++        }
++      },
++      "pow": {
++        "parameters": [
++          "p0",
++          "p1",
++          "p2"
++        ],
++        "root": "n0",
++        "sites": {
++          "n1": [
++            "local",
++            "pow.p0"
++          ],
++          "n2": [
++            "local",
++            "pow.p1"
++          ],
++          "n3": [
++            "local",
++            "pow.p2"
++          ],
++          "n4": [
++            "literal",
++            "one"
++          ],
++          "n0": [
++            "call",
++            "powbin",
++            [
++              "n1",
++              "n2",
++              "n3",
++              "n4"
++            ]
++          ]
++        }
++      },
++      "powbin": {
++        "parameters": [
++          "p0",
++          "p1",
++          "p2",
++          "p3"
++        ],
++        "root": "n0",
++        "sites": {
++          "n2": [
++            "local",
++            "powbin.p1"
++          ],
++          "n3": [
++            "literal",
++            "zero"
++          ],
++          "n1": [
++            "prim",
++            "compare",
++            [
++              "n2",
++              "n3"
++            ]
++          ],
++          "n4": [
++            "local",
++            "powbin.p3"
++          ],
++          "n5": [
++            "local",
++            "powbin.p3"
++          ],
++          "n8": [
++            "local",
++            "powbin.p1"
++          ],
++          "n9": [
++            "literal",
++            "one"
++          ],
++          "n7": [
++            "prim",
++            "compare",
++            [
++              "n8",
++              "n9"
++            ]
++          ],
++          "n12": [
++            "local",
++            "powbin.p1"
++          ],
++          "n13": [
++            "literal",
++            "one"
++          ],
++          "n11": [
++            "prim",
++            "shr",
++            [
++              "n12",
++              "n13"
++            ]
++          ],
++          "n17": [
++            "local",
++            "powbin.p1"
++          ],
++          "n18": [
++            "literal",
++            "one"
++          ],
++          "n16": [
++            "prim",
++            "and",
++            [
++              "n17",
++              "n18"
++            ]
++          ],
++          "n19": [
++            "literal",
++            "zero"
++          ],
++          "n15": [
++            "prim",
++            "compare",
++            [
++              "n16",
++              "n19"
++            ]
++          ],
++          "n22": [
++            "local",
++            "powbin.p0"
++          ],
++          "n23": [
++            "local",
++            "powbin.p0"
++          ],
++          "n24": [
++            "local",
++            "powbin.p2"
++          ],
++          "n21": [
++            "call",
++            "mmul",
++            [
++              "n22",
++              "n23",
++              "n24"
++            ]
++          ],
++          "n25": [
++            "local",
++            "powbin.n10"
++          ],
++          "n26": [
++            "local",
++            "powbin.p2"
++          ],
++          "n27": [
++            "local",
++            "powbin.p3"
++          ],
++          "n20": [
++            "call",
++            "powbin",
++            [
++              "n21",
++              "n25",
++              "n26",
++              "n27"
++            ]
++          ],
++          "n30": [
++            "local",
++            "powbin.p0"
++          ],
++          "n31": [
++            "local",
++            "powbin.p0"
++          ],
++          "n32": [
++            "local",
++            "powbin.p2"
++          ],
++          "n29": [
++            "call",
++            "mmul",
++            [
++              "n30",
++              "n31",
++              "n32"
++            ]
++          ],
++          "n33": [
++            "local",
++            "powbin.n10"
++          ],
++          "n34": [
++            "local",
++            "powbin.p2"
++          ],
++          "n35": [
++            "local",
++            "powbin.p3"
++          ],
++          "n28": [
++            "call",
++            "powbin",
++            [
++              "n29",
++              "n33",
++              "n34",
++              "n35"
++            ]
++          ],
++          "n38": [
++            "local",
++            "powbin.p0"
++          ],
++          "n39": [
++            "local",
++            "powbin.p0"
++          ],
++          "n40": [
++            "local",
++            "powbin.p2"
++          ],
++          "n37": [
++            "call",
++            "mmul",
++            [
++              "n38",
++              "n39",
++              "n40"
++            ]
++          ],
++          "n41": [
++            "local",
++            "powbin.n10"
++          ],
++          "n42": [
++            "local",
++            "powbin.p2"
++          ],
++          "n44": [
++            "local",
++            "powbin.p3"
++          ],
++          "n45": [
++            "local",
++            "powbin.p0"
++          ],
++          "n46": [
++            "local",
++            "powbin.p2"
++          ],
++          "n43": [
++            "call",
++            "mmul",
++            [
++              "n44",
++              "n45",
++              "n46"
++            ]
++          ],
++          "n36": [
++            "call",
++            "powbin",
++            [
++              "n37",
++              "n41",
++              "n42",
++              "n43"
++            ]
++          ],
++          "n14": [
++            "case_of",
++            "n15",
++            "order",
++            [
++              [
++                0,
++                "n20"
++              ],
++              [
++                1,
++                "n28"
++              ],
++              [
++                2,
++                "n36"
++              ]
++            ],
++            null
++          ],
++          "n10": [
++            "let",
++            "n11",
++            "n14"
++          ],
++          "n48": [
++            "local",
++            "powbin.p3"
++          ],
++          "n49": [
++            "local",
++            "powbin.p0"
++          ],
++          "n50": [
++            "local",
++            "powbin.p2"
++          ],
++          "n47": [
++            "call",
++            "mmul",
++            [
++              "n48",
++              "n49",
++              "n50"
++            ]
++          ],
++          "n53": [
++            "local",
++            "powbin.p1"
++          ],
++          "n54": [
++            "literal",
++            "one"
++          ],
++          "n52": [
++            "prim",
++            "shr",
++            [
++              "n53",
++              "n54"
++            ]
++          ],
++          "n58": [
++            "local",
++            "powbin.p1"
++          ],
++          "n59": [
++            "literal",
++            "one"
++          ],
++          "n57": [
++            "prim",
++            "and",
++            [
++              "n58",
++              "n59"
++            ]
++          ],
++          "n60": [
++            "literal",
++            "zero"
++          ],
++          "n56": [
++            "prim",
++            "compare",
++            [
++              "n57",
++              "n60"
++            ]
++          ],
++          "n63": [
++            "local",
++            "powbin.p0"
++          ],
++          "n64": [
++            "local",
++            "powbin.p0"
++          ],
++          "n65": [
++            "local",
++            "powbin.p2"
++          ],
++          "n62": [
++            "call",
++            "mmul",
++            [
++              "n63",
++              "n64",
++              "n65"
++            ]
++          ],
++          "n66": [
++            "local",
++            "powbin.n51"
++          ],
++          "n67": [
++            "local",
++            "powbin.p2"
++          ],
++          "n68": [
++            "local",
++            "powbin.p3"
++          ],
++          "n61": [
++            "call",
++            "powbin",
++            [
++              "n62",
++              "n66",
++              "n67",
++              "n68"
++            ]
++          ],
++          "n71": [
++            "local",
++            "powbin.p0"
++          ],
++          "n72": [
++            "local",
++            "powbin.p0"
++          ],
++          "n73": [
++            "local",
++            "powbin.p2"
++          ],
++          "n70": [
++            "call",
++            "mmul",
++            [
++              "n71",
++              "n72",
++              "n73"
++            ]
++          ],
++          "n74": [
++            "local",
++            "powbin.n51"
++          ],
++          "n75": [
++            "local",
++            "powbin.p2"
++          ],
++          "n76": [
++            "local",
++            "powbin.p3"
++          ],
++          "n69": [
++            "call",
++            "powbin",
++            [
++              "n70",
++              "n74",
++              "n75",
++              "n76"
++            ]
++          ],
++          "n79": [
++            "local",
++            "powbin.p0"
++          ],
++          "n80": [
++            "local",
++            "powbin.p0"
++          ],
++          "n81": [
++            "local",
++            "powbin.p2"
++          ],
++          "n78": [
++            "call",
++            "mmul",
++            [
++              "n79",
++              "n80",
++              "n81"
++            ]
++          ],
++          "n82": [
++            "local",
++            "powbin.n51"
++          ],
++          "n83": [
++            "local",
++            "powbin.p2"
++          ],
++          "n85": [
++            "local",
++            "powbin.p3"
++          ],
++          "n86": [
++            "local",
++            "powbin.p0"
++          ],
++          "n87": [
++            "local",
++            "powbin.p2"
++          ],
++          "n84": [
++            "call",
++            "mmul",
++            [
++              "n85",
++              "n86",
++              "n87"
++            ]
++          ],
++          "n77": [
++            "call",
++            "powbin",
++            [
++              "n78",
++              "n82",
++              "n83",
++              "n84"
++            ]
++          ],
++          "n55": [
++            "case_of",
++            "n56",
++            "order",
++            [
++              [
++                0,
++                "n61"
++              ],
++              [
++                1,
++                "n69"
++              ],
++              [
++                2,
++                "n77"
++              ]
++            ],
++            null
++          ],
++          "n51": [
++            "let",
++            "n52",
++            "n55"
++          ],
++          "n6": [
++            "case_of",
++            "n7",
++            "order",
++            [
++              [
++                0,
++                "n10"
++              ],
++              [
++                1,
++                "n47"
++              ],
++              [
++                2,
++                "n51"
++              ]
++            ],
++            null
++          ],
++          "n0": [
++            "case_of",
++            "n1",
++            "order",
++            [
++              [
++                0,
++                "n4"
++              ],
++              [
++                1,
++                "n5"
++              ],
++              [
++                2,
++                "n6"
++              ]
++            ],
++            null
++          ]
++        }
++      },
++      "eqResult": {
++        "parameters": [
++          "x"
++        ],
++        "rules": [
++          {
++            "patterns": [
++              [
++                "con",
++                "order",
++                1,
++                []
++              ]
++            ],
++            "body": "yes"
++          },
++          {
++            "patterns": [
++              [
++                "var",
++                "v"
++              ]
++            ],
++            "body": "no"
++          }
++        ],
++        "sites": {
++          "yes": [
++            "literal",
++            "one"
++          ],
++          "no": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "ltResult": {
++        "parameters": [
++          "x"
++        ],
++        "rules": [
++          {
++            "patterns": [
++              [
++                "con",
++                "order",
++                0,
++                []
++              ]
++            ],
++            "body": "yes"
++          },
++          {
++            "patterns": [
++              [
++                "var",
++                "v"
++              ]
++            ],
++            "body": "no"
++          }
++        ],
++        "sites": {
++          "yes": [
++            "literal",
++            "one"
++          ],
++          "no": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "eq": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "eqResult",
++            [
++              "s1"
++            ]
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "eq.a"
++          ],
++          "s3": [
++            "local",
++            "eq.b"
++          ]
++        }
++      },
++      "lt": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "ltResult",
++            [
++              "s1"
++            ]
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "lt.a"
++          ],
++          "s3": [
++            "local",
++            "lt.b"
++          ]
++        }
++      },
++      "strong": {
++        "parameters": [
++          "n",
++          "a"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "eq",
++            [
++              "s1",
++              "s9"
++            ]
++          ],
++          "s1": [
++            "call",
++            "pow",
++            [
++              "s2",
++              "s3",
++              "s8"
++            ]
++          ],
++          "s2": [
++            "local",
++            "strong.a"
++          ],
++          "s3": [
++            "prim",
++            "shr",
++            [
++              "s4",
++              "s7"
++            ]
++          ],
++          "s4": [
++            "prim",
++            "sub",
++            [
++              "s5",
++              "s6"
++            ]
++          ],
++          "s5": [
++            "local",
++            "strong.n"
++          ],
++          "s6": [
++            "literal",
++            "one"
++          ],
++          "s7": [
++            "literal",
++            "one"
++          ],
++          "s8": [
++            "local",
++            "strong.n"
++          ],
++          "s9": [
++            "prim",
++            "sub",
++            [
++              "s10",
++              "s11"
++            ]
++          ],
++          "s10": [
++            "local",
++            "strong.n"
++          ],
++          "s11": [
++            "literal",
++            "one"
++          ]
++        }
++      },
++      "gate": {
++        "parameters": [
++          "n",
++          "k",
++          "e",
++          "a",
++          "F"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s36"
++              ]
++            ],
++            "s39"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s35"
++            ]
++          ],
++          "s2": [
++            "prim",
++            "and",
++            [
++              "s3",
++              "s6"
++            ]
++          ],
++          "s3": [
++            "call",
++            "lt",
++            [
++              "s4",
++              "s5"
++            ]
++          ],
++          "s4": [
++            "literal",
++            "zero"
++          ],
++          "s5": [
++            "local",
++            "gate.e"
++          ],
++          "s6": [
++            "prim",
++            "and",
++            [
++              "s7",
++              "s10"
++            ]
++          ],
++          "s7": [
++            "call",
++            "lt",
++            [
++              "s8",
++              "s9"
++            ]
++          ],
++          "s8": [
++            "literal",
++            "zero"
++          ],
++          "s9": [
++            "local",
++            "gate.k"
++          ],
++          "s10": [
++            "prim",
++            "and",
++            [
++              "s11",
++              "s16"
++            ]
++          ],
++          "s11": [
++            "call",
++            "eq",
++            [
++              "s12",
++              "s15"
++            ]
++          ],
++          "s12": [
++            "prim",
++            "and",
++            [
++              "s13",
++              "s14"
++            ]
++          ],
++          "s13": [
++            "local",
++            "gate.k"
++          ],
++          "s14": [
++            "literal",
++            "one"
++          ],
++          "s15": [
++            "literal",
++            "one"
++          ],
++          "s16": [
++            "prim",
++            "and",
++            [
++              "s17",
++              "s20"
++            ]
++          ],
++          "s17": [
++            "call",
++            "lt",
++            [
++              "s18",
++              "s19"
++            ]
++          ],
++          "s18": [
++            "local",
++            "gate.k"
++          ],
++          "s19": [
++            "local",
++            "gate.F"
++          ],
++          "s20": [
++            "prim",
++            "and",
++            [
++              "s21",
++              "s28"
++            ]
++          ],
++          "s21": [
++            "call",
++            "eq",
++            [
++              "s22",
++              "s23"
++            ]
++          ],
++          "s22": [
++            "local",
++            "gate.n"
++          ],
++          "s23": [
++            "prim",
++            "add",
++            [
++              "s24",
++              "s27"
++            ]
++          ],
++          "s24": [
++            "prim",
++            "mul",
++            [
++              "s25",
++              "s26"
++            ]
++          ],
++          "s25": [
++            "local",
++            "gate.k"
++          ],
++          "s26": [
++            "local",
++            "gate.F"
++          ],
++          "s27": [
++            "literal",
++            "one"
++          ],
++          "s28": [
++            "prim",
++            "and",
++            [
++              "s29",
++              "s32"
++            ]
++          ],
++          "s29": [
++            "call",
++            "lt",
++            [
++              "s30",
++              "s31"
++            ]
++          ],
++          "s30": [
++            "literal",
++            "zero"
++          ],
++          "s31": [
++            "local",
++            "gate.a"
++          ],
++          "s32": [
++            "call",
++            "lt",
++            [
++              "s33",
++              "s34"
++            ]
++          ],
++          "s33": [
++            "local",
++            "gate.a"
++          ],
++          "s34": [
++            "local",
++            "gate.n"
++          ],
++          "s35": [
++            "literal",
++            "one"
++          ],
++          "s36": [
++            "call",
++            "strong",
++            [
++              "s37",
++              "s38"
++            ]
++          ],
++          "s37": [
++            "local",
++            "gate.n"
++          ],
++          "s38": [
++            "local",
++            "gate.a"
++          ],
++          "s39": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "verify": {
++        "parameters": [
++          "n",
++          "k",
++          "e",
++          "a"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "gate",
++            [
++              "s1",
++              "s2",
++              "s3",
++              "s4",
++              "s5"
++            ]
++          ],
++          "s1": [
++            "local",
++            "verify.n"
++          ],
++          "s2": [
++            "local",
++            "verify.k"
++          ],
++          "s3": [
++            "local",
++            "verify.e"
++          ],
++          "s4": [
++            "local",
++            "verify.a"
++          ],
++          "s5": [
++            "prim",
++            "shl",
++            [
++              "s6",
++              "s7"
++            ]
++          ],
++          "s6": [
++            "literal",
++            "one"
++          ],
++          "s7": [
++            "local",
++            "verify.e"
++          ]
++        }
++      },
++      "check": {
++        "parameters": [
++          "x"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s39"
++              ]
++            ],
++            "s52"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s38"
++            ]
++          ],
++          "s2": [
++            "prim",
++            "and",
++            [
++              "s3",
++              "s7"
++            ]
++          ],
++          "s3": [
++            "call",
++            "eq",
++            [
++              "s4",
++              "s6"
++            ]
++          ],
++          "s4": [
++            "length",
++            "s5"
++          ],
++          "s5": [
++            "local",
++            "check.x"
++          ],
++          "s6": [
++            "literal",
++            "four"
++          ],
++          "s7": [
++            "prim",
++            "and",
++            [
++              "s8",
++              "s15"
++            ]
++          ],
++          "s8": [
++            "call",
++            "eq",
++            [
++              "s9",
++              "s12"
++            ]
++          ],
++          "s9": [
++            "get",
++            "s10",
++            "s11"
++          ],
++          "s10": [
++            "local",
++            "check.x"
++          ],
++          "s11": [
++            "literal",
++            "zero"
++          ],
++          "s12": [
++            "get",
++            "s13",
++            "s14"
++          ],
++          "s13": [
++            "local",
++            "check.x"
++          ],
++          "s14": [
++            "literal",
++            "zero"
++          ],
++          "s15": [
++            "prim",
++            "and",
++            [
++              "s16",
++              "s23"
++            ]
++          ],
++          "s16": [
++            "call",
++            "eq",
++            [
++              "s17",
++              "s20"
++            ]
++          ],
++          "s17": [
++            "get",
++            "s18",
++            "s19"
++          ],
++          "s18": [
++            "local",
++            "check.x"
++          ],
++          "s19": [
++            "literal",
++            "one"
++          ],
++          "s20": [
++            "get",
++            "s21",
++            "s22"
++          ],
++          "s21": [
++            "local",
++            "check.x"
++          ],
++          "s22": [
++            "literal",
++            "one"
++          ],
++          "s23": [
++            "prim",
++            "and",
++            [
++              "s24",
++              "s31"
++            ]
++          ],
++          "s24": [
++            "call",
++            "eq",
++            [
++              "s25",
++              "s28"
++            ]
++          ],
++          "s25": [
++            "get",
++            "s26",
++            "s27"
++          ],
++          "s26": [
++            "local",
++            "check.x"
++          ],
++          "s27": [
++            "literal",
++            "two"
++          ],
++          "s28": [
++            "get",
++            "s29",
++            "s30"
++          ],
++          "s29": [
++            "local",
++            "check.x"
++          ],
++          "s30": [
++            "literal",
++            "two"
++          ],
++          "s31": [
++            "call",
++            "eq",
++            [
++              "s32",
++              "s35"
++            ]
++          ],
++          "s32": [
++            "get",
++            "s33",
++            "s34"
++          ],
++          "s33": [
++            "local",
++            "check.x"
++          ],
++          "s34": [
++            "literal",
++            "three"
++          ],
++          "s35": [
++            "get",
++            "s36",
++            "s37"
++          ],
++          "s36": [
++            "local",
++            "check.x"
++          ],
++          "s37": [
++            "literal",
++            "three"
++          ],
++          "s38": [
++            "literal",
++            "one"
++          ],
++          "s39": [
++            "call",
++            "verify",
++            [
++              "s40",
++              "s43",
++              "s46",
++              "s49"
++            ]
++          ],
++          "s40": [
++            "get",
++            "s41",
++            "s42"
++          ],
++          "s41": [
++            "local",
++            "check.x"
++          ],
++          "s42": [
++            "literal",
++            "zero"
++          ],
++          "s43": [
++            "get",
++            "s44",
++            "s45"
++          ],
++          "s44": [
++            "local",
++            "check.x"
++          ],
++          "s45": [
++            "literal",
++            "one"
++          ],
++          "s46": [
++            "get",
++            "s47",
++            "s48"
++          ],
++          "s47": [
++            "local",
++            "check.x"
++          ],
++          "s48": [
++            "literal",
++            "two"
++          ],
++          "s49": [
++            "get",
++            "s50",
++            "s51"
++          ],
++          "s50": [
++            "local",
++            "check.x"
++          ],
++          "s51": [
++            "literal",
++            "three"
++          ],
++          "s52": [
++            "literal",
++            "zero"
++          ]
++        }
++      }
++    }
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "two": 2,
++    "three": 3,
++    "four": 4
++  }
++}

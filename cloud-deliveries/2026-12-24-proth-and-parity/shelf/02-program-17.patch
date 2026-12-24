@@ -1,0 +1,1662 @@
+diff --git a/examples/17-binary-equations/README.md b/examples/17-binary-equations/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f4d866b03e399e08e03c093d882aa65ffdfb143
+--- /dev/null
++++ b/examples/17-binary-equations/README.md
+@@ -0,0 +1,30 @@
++# Equations with 0 and 1: a solution, or none
++
++Two answers mean that the certificate was accepted, and each says something else:
++
++- `linear.0(⟨⟩)`: the equations have a solution, the one in the input.
++- `linear.1(⟨⟩)`: they have no solution at all.
++
++Here `.0` is a yes. `truth.0(⟨⟩)` means that w was rejected, or that a row, kind or w is out of range; `option.0(⟨⟩)` that the input has the wrong form, for example a row that isn't a number. Neither says anything about the equations.
++
++The numbers are 0 and 1, with 1 + 1 = 0. There are n unknowns x0, x1, …. A row is one number: the binary digit of value 2^j is 1 if x_j stands on the left, the digit of value 2^n is the right side. With n = 3, x0 + x1 = 1 is 1 + 2 + 8 = 11.
++
++The input is [n, rows, kind, w], for example [3, [11, 6, 13], 0, 1], every row below 2^(n+1). Nothing can see a right side on the wrong digit: 3 would be x0 + x1 = 0.
++
++- kind 0: w is the solution, x_j being the digit of value 2^j of w, and w < 2^n. For each row the program takes v, the digits that w and the row share, and compares whether v has an odd number of ones with the right side. It counts by folding: v xor (v shifted right by 1), then by 2, 4, …, until the lowest digit holds the answer.
++- kind 1: w chooses rows, row i by the digit of value 2^i (w < 2^m for m rows). Added up with 1 + 1 = 0 in each digit (xor), the chosen rows must give 2^n, the equation 0 = 1. A solution of all rows would solve their sum too, so there is none. If there is no solution, such rows always exist.
++
++The first input is x0 + x1 = 1, x1 + x2 = 0, x0 + x2 = 1: rows 11, 6, 13, and x0 = 1 is the solution, w = 1. The second has x1 + x2 = 1 in the middle, row 14: all three add up to 8 = 2^3, so w = 7. Try w = 3 there: `truth.0(⟨⟩)`. `find.py` finds w for you, given n and the rows: `python3 examples/17-binary-equations/find.py 3 11 14 13`.
++
++The program asks for edition 4 (profile `a4-pair`). Proved in Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), for every input, allowance and schedule: after `linear.0(⟨⟩)` the input has this form and w solves every row; after `linear.1(⟨⟩)` no x solves them all. Not proved: that a right w always gets its yes, and how much a run needs. In our runs it never needed more than 10·k work and 4·k construction, with k = (m + 1)(b + 2)(n + 40) and b the least number with 2^b ≥ n.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json) | `Result: linear.0(⟨⟩)` | 2029 work and 124 construction |
++| [input-2.json](input-2.json) | `Result: linear.1(⟨⟩)` | 1379 work and 93 construction |
++
++```sh
++python3 examples/run.py 17-binary-equations
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/17-binary-equations/answers.json b/examples/17-binary-equations/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa0b190f5e9e5f532b32ef39bb91bd4d5f28f52e
+--- /dev/null
++++ b/examples/17-binary-equations/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": "linear.0(⟨⟩)"
++    },
++    "paid": [
++      2029,
++      124
++    ],
++    "sha256": "af801493438d0177ecb126bd143204fc2e8e167c3595c6eba0f521cf08819545"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": "linear.1(⟨⟩)"
++    },
++    "paid": [
++      1379,
++      93
++    ],
++    "sha256": "787a0b0463272c101a826bb6b135730e7ba41a7e0c8ad2b549a8a00eeaeb0f03"
++  }
++]
+diff --git a/examples/17-binary-equations/find.py b/examples/17-binary-equations/find.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b15c636dada3b7a5dca9337b838e6fb5593221f1
+--- /dev/null
++++ b/examples/17-binary-equations/find.py
+@@ -0,0 +1,28 @@
++"""Make an input for 17-binary-equations: python3 find.py N ROW ROW ...
++A row is a number: bit j (j < N) is the coefficient of x_j, bit N the right side.
++Prints an input with a solution (kind 0) or with rows whose sum is 0 = 1 (kind 1)."""
++import json, sys
++n, rows = int(sys.argv[1]), [int(r) for r in sys.argv[2:]]
++if any(r >= 2 ** (n + 1) for r in rows):
++    sys.exit("a row must be less than 2^(N+1)")
++piv = {}                                       # column -> (row, the input rows that were added up into it)
++kind = None
++for i, r in enumerate(rows):
++    used = 1 << i
++    for c in sorted(piv, reverse=True):
++        if r >> c & 1:
++            r ^= piv[c][0]; used ^= piv[c][1]
++    low = r & (2 ** n - 1)
++    if low == 0:
++        if r >> n & 1:
++            kind, w = 1, used                  # these rows add up to 0 = 1
++            break
++        continue
++    c = low.bit_length() - 1
++    for d in piv:
++        if piv[d][0] >> c & 1:
++            piv[d] = (piv[d][0] ^ r, piv[d][1] ^ used)
++    piv[c] = (r, used)
++if kind is None:
++    kind, w = 0, sum((r >> n & 1) << c for c, (r, _) in piv.items())
++print(json.dumps({"data": [n, rows, kind, w], "grant": {"W": 10000000, "C": 1000000}}))
+diff --git a/examples/17-binary-equations/input-1.json b/examples/17-binary-equations/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4e55d7e58a75fb0dbc7eaad4b4eeb3f6aaecf98
+--- /dev/null
++++ b/examples/17-binary-equations/input-1.json
+@@ -0,0 +1,16 @@
++{
++  "data": [
++    3,
++    [
++      11,
++      6,
++      13
++    ],
++    0,
++    1
++  ],
++  "grant": {
++    "W": 10000,
++    "C": 1000
++  }
++}
+diff --git a/examples/17-binary-equations/input-2.json b/examples/17-binary-equations/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6fefd87aadb2c2119f1af092d97b1f11f1723e61
+--- /dev/null
++++ b/examples/17-binary-equations/input-2.json
+@@ -0,0 +1,16 @@
++{
++  "data": [
++    3,
++    [
++      11,
++      14,
++      13
++    ],
++    1,
++    7
++  ],
++  "grant": {
++    "W": 10000,
++    "C": 1000
++  }
++}
+diff --git a/examples/17-binary-equations/program.json b/examples/17-binary-equations/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..901bf5cb0aa949c1bb7cd7a22d427a11524c9e3f
+--- /dev/null
++++ b/examples/17-binary-equations/program.json
+@@ -0,0 +1,1444 @@
++{
++  "declarations": [
++    [
++      "linear",
++      2
++    ]
++  ],
++  "builtin_pool": [],
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "two": 2,
++    "three": 3,
++    "four": 4,
++    "empty": [
++      "tuple",
++      []
++    ],
++    "false": [
++      "case",
++      "truth",
++      2,
++      0,
++      "empty"
++    ],
++    "true": [
++      "case",
++      "truth",
++      2,
++      1,
++      "empty"
++    ],
++    "sat": [
++      "case",
++      "linear",
++      2,
++      0,
++      "empty"
++    ],
++    "unsat": [
++      "case",
++      "linear",
++      2,
++      1,
++      "empty"
++    ]
++  },
++  "program": {
++    "entry": "main",
++    "definitions": {
++      "eq": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ],
++              [
++                2,
++                "s6"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "eq.a"
++          ],
++          "s3": [
++            "local",
++            "eq.b"
++          ],
++          "s4": [
++            "literal",
++            "false"
++          ],
++          "s5": [
++            "literal",
++            "true"
++          ],
++          "s6": [
++            "literal",
++            "false"
++          ]
++        }
++      },
++      "le": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ],
++              [
++                2,
++                "s6"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "le.a"
++          ],
++          "s3": [
++            "local",
++            "le.b"
++          ],
++          "s4": [
++            "literal",
++            "true"
++          ],
++          "s5": [
++            "literal",
++            "true"
++          ],
++          "s6": [
++            "literal",
++            "false"
++          ]
++        }
++      },
++      "lt": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ],
++              [
++                2,
++                "s6"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "lt.a"
++          ],
++          "s3": [
++            "local",
++            "lt.b"
++          ],
++          "s4": [
++            "literal",
++            "true"
++          ],
++          "s5": [
++            "literal",
++            "false"
++          ],
++          "s6": [
++            "literal",
++            "false"
++          ]
++        }
++      },
++      "rowsValid": {
++        "parameters": [
++          "G",
++          "m",
++          "i",
++          "lim"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "lt",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "rowsValid.i"
++          ],
++          "s3": [
++            "local",
++            "rowsValid.m"
++          ],
++          "s4": [
++            "literal",
++            "true"
++          ],
++          "s5": [
++            "case_of",
++            "s6",
++            "truth",
++            [
++              [
++                0,
++                "s11"
++              ],
++              [
++                1,
++                "s12"
++              ]
++            ],
++            null
++          ],
++          "s6": [
++            "call",
++            "lt",
++            [
++              "s7",
++              "s10"
++            ]
++          ],
++          "s7": [
++            "get",
++            "s8",
++            "s9"
++          ],
++          "s8": [
++            "local",
++            "rowsValid.G"
++          ],
++          "s9": [
++            "local",
++            "rowsValid.i"
++          ],
++          "s10": [
++            "local",
++            "rowsValid.lim"
++          ],
++          "s11": [
++            "literal",
++            "false"
++          ],
++          "s12": [
++            "call",
++            "rowsValid",
++            [
++              "s13",
++              "s14",
++              "s15",
++              "s18"
++            ]
++          ],
++          "s13": [
++            "local",
++            "rowsValid.G"
++          ],
++          "s14": [
++            "local",
++            "rowsValid.m"
++          ],
++          "s15": [
++            "prim",
++            "add",
++            [
++              "s16",
++              "s17"
++            ]
++          ],
++          "s16": [
++            "local",
++            "rowsValid.i"
++          ],
++          "s17": [
++            "literal",
++            "one"
++          ],
++          "s18": [
++            "local",
++            "rowsValid.lim"
++          ]
++        }
++      },
++      "parityLoop": {
++        "parameters": [
++          "n",
++          "s",
++          "v"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s7"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "lt",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "parityLoop.s"
++          ],
++          "s3": [
++            "local",
++            "parityLoop.n"
++          ],
++          "s4": [
++            "prim",
++            "and",
++            [
++              "s5",
++              "s6"
++            ]
++          ],
++          "s5": [
++            "local",
++            "parityLoop.v"
++          ],
++          "s6": [
++            "literal",
++            "one"
++          ],
++          "s7": [
++            "call",
++            "parityLoop",
++            [
++              "s8",
++              "s9",
++              "s12"
++            ]
++          ],
++          "s8": [
++            "local",
++            "parityLoop.n"
++          ],
++          "s9": [
++            "prim",
++            "add",
++            [
++              "s10",
++              "s11"
++            ]
++          ],
++          "s10": [
++            "local",
++            "parityLoop.s"
++          ],
++          "s11": [
++            "local",
++            "parityLoop.s"
++          ],
++          "s12": [
++            "prim",
++            "xor",
++            [
++              "s13",
++              "s14"
++            ]
++          ],
++          "s13": [
++            "local",
++            "parityLoop.v"
++          ],
++          "s14": [
++            "prim",
++            "shr",
++            [
++              "s15",
++              "s16"
++            ]
++          ],
++          "s15": [
++            "local",
++            "parityLoop.v"
++          ],
++          "s16": [
++            "local",
++            "parityLoop.s"
++          ]
++        }
++      },
++      "sat": {
++        "parameters": [
++          "G",
++          "m",
++          "n",
++          "w",
++          "i"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s5"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "lt",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "sat.i"
++          ],
++          "s3": [
++            "local",
++            "sat.m"
++          ],
++          "s4": [
++            "literal",
++            "sat"
++          ],
++          "s5": [
++            "let",
++            "s6",
++            "s9"
++          ],
++          "s6": [
++            "get",
++            "s7",
++            "s8"
++          ],
++          "s7": [
++            "local",
++            "sat.G"
++          ],
++          "s8": [
++            "local",
++            "sat.i"
++          ],
++          "s9": [
++            "case_of",
++            "s10",
++            "truth",
++            [
++              [
++                0,
++                "s22"
++              ],
++              [
++                1,
++                "s23"
++              ]
++            ],
++            null
++          ],
++          "s10": [
++            "call",
++            "eq",
++            [
++              "s11",
++              "s17"
++            ]
++          ],
++          "s11": [
++            "call",
++            "parityLoop",
++            [
++              "s12",
++              "s13",
++              "s14"
++            ]
++          ],
++          "s12": [
++            "local",
++            "sat.n"
++          ],
++          "s13": [
++            "literal",
++            "one"
++          ],
++          "s14": [
++            "prim",
++            "and",
++            [
++              "s15",
++              "s16"
++            ]
++          ],
++          "s15": [
++            "local",
++            "sat.s5"
++          ],
++          "s16": [
++            "local",
++            "sat.w"
++          ],
++          "s17": [
++            "prim",
++            "and",
++            [
++              "s18",
++              "s21"
++            ]
++          ],
++          "s18": [
++            "prim",
++            "shr",
++            [
++              "s19",
++              "s20"
++            ]
++          ],
++          "s19": [
++            "local",
++            "sat.s5"
++          ],
++          "s20": [
++            "local",
++            "sat.n"
++          ],
++          "s21": [
++            "literal",
++            "one"
++          ],
++          "s22": [
++            "literal",
++            "false"
++          ],
++          "s23": [
++            "call",
++            "sat",
++            [
++              "s24",
++              "s25",
++              "s26",
++              "s27",
++              "s28"
++            ]
++          ],
++          "s24": [
++            "local",
++            "sat.G"
++          ],
++          "s25": [
++            "local",
++            "sat.m"
++          ],
++          "s26": [
++            "local",
++            "sat.n"
++          ],
++          "s27": [
++            "local",
++            "sat.w"
++          ],
++          "s28": [
++            "prim",
++            "add",
++            [
++              "s29",
++              "s30"
++            ]
++          ],
++          "s29": [
++            "local",
++            "sat.i"
++          ],
++          "s30": [
++            "literal",
++            "one"
++          ]
++        }
++      },
++      "unsat": {
++        "parameters": [
++          "G",
++          "m",
++          "n",
++          "w",
++          "i",
++          "a"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s4"
++              ],
++              [
++                1,
++                "s12"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "lt",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "unsat.i"
++          ],
++          "s3": [
++            "local",
++            "unsat.m"
++          ],
++          "s4": [
++            "case_of",
++            "s5",
++            "truth",
++            [
++              [
++                0,
++                "s10"
++              ],
++              [
++                1,
++                "s11"
++              ]
++            ],
++            null
++          ],
++          "s5": [
++            "call",
++            "eq",
++            [
++              "s6",
++              "s7"
++            ]
++          ],
++          "s6": [
++            "local",
++            "unsat.a"
++          ],
++          "s7": [
++            "prim",
++            "shl",
++            [
++              "s8",
++              "s9"
++            ]
++          ],
++          "s8": [
++            "literal",
++            "one"
++          ],
++          "s9": [
++            "local",
++            "unsat.n"
++          ],
++          "s10": [
++            "literal",
++            "false"
++          ],
++          "s11": [
++            "literal",
++            "unsat"
++          ],
++          "s12": [
++            "let",
++            "s13",
++            "s25"
++          ],
++          "s13": [
++            "case_of",
++            "s14",
++            "truth",
++            [
++              [
++                0,
++                "s19"
++              ],
++              [
++                1,
++                "s20"
++              ]
++            ],
++            null
++          ],
++          "s14": [
++            "call",
++            "eq",
++            [
++              "s15",
++              "s18"
++            ]
++          ],
++          "s15": [
++            "prim",
++            "and",
++            [
++              "s16",
++              "s17"
++            ]
++          ],
++          "s16": [
++            "local",
++            "unsat.w"
++          ],
++          "s17": [
++            "literal",
++            "one"
++          ],
++          "s18": [
++            "literal",
++            "one"
++          ],
++          "s19": [
++            "local",
++            "unsat.a"
++          ],
++          "s20": [
++            "prim",
++            "xor",
++            [
++              "s21",
++              "s22"
++            ]
++          ],
++          "s21": [
++            "local",
++            "unsat.a"
++          ],
++          "s22": [
++            "get",
++            "s23",
++            "s24"
++          ],
++          "s23": [
++            "local",
++            "unsat.G"
++          ],
++          "s24": [
++            "local",
++            "unsat.i"
++          ],
++          "s25": [
++            "call",
++            "unsat",
++            [
++              "s26",
++              "s27",
++              "s28",
++              "s29",
++              "s32",
++              "s35"
++            ]
++          ],
++          "s26": [
++            "local",
++            "unsat.G"
++          ],
++          "s27": [
++            "local",
++            "unsat.m"
++          ],
++          "s28": [
++            "local",
++            "unsat.n"
++          ],
++          "s29": [
++            "prim",
++            "shr",
++            [
++              "s30",
++              "s31"
++            ]
++          ],
++          "s30": [
++            "local",
++            "unsat.w"
++          ],
++          "s31": [
++            "literal",
++            "one"
++          ],
++          "s32": [
++            "prim",
++            "add",
++            [
++              "s33",
++              "s34"
++            ]
++          ],
++          "s33": [
++            "local",
++            "unsat.i"
++          ],
++          "s34": [
++            "literal",
++            "one"
++          ],
++          "s35": [
++            "local",
++            "unsat.s12"
++          ]
++        }
++      },
++      "main": {
++        "parameters": [
++          "p"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "truth",
++            [
++              [
++                0,
++                "s5"
++              ],
++              [
++                1,
++                "s6"
++              ]
++            ],
++            null
++          ],
++          "s1": [
++            "call",
++            "eq",
++            [
++              "s2",
++              "s4"
++            ]
++          ],
++          "s2": [
++            "length",
++            "s3"
++          ],
++          "s3": [
++            "local",
++            "main.p"
++          ],
++          "s4": [
++            "literal",
++            "four"
++          ],
++          "s5": [
++            "literal",
++            "false"
++          ],
++          "s6": [
++            "let",
++            "s7",
++            "s10"
++          ],
++          "s7": [
++            "get",
++            "s8",
++            "s9"
++          ],
++          "s8": [
++            "local",
++            "main.p"
++          ],
++          "s9": [
++            "literal",
++            "zero"
++          ],
++          "s10": [
++            "let",
++            "s11",
++            "s14"
++          ],
++          "s11": [
++            "get",
++            "s12",
++            "s13"
++          ],
++          "s12": [
++            "local",
++            "main.p"
++          ],
++          "s13": [
++            "literal",
++            "one"
++          ],
++          "s14": [
++            "let",
++            "s15",
++            "s18"
++          ],
++          "s15": [
++            "get",
++            "s16",
++            "s17"
++          ],
++          "s16": [
++            "local",
++            "main.p"
++          ],
++          "s17": [
++            "literal",
++            "two"
++          ],
++          "s18": [
++            "let",
++            "s19",
++            "s22"
++          ],
++          "s19": [
++            "get",
++            "s20",
++            "s21"
++          ],
++          "s20": [
++            "local",
++            "main.p"
++          ],
++          "s21": [
++            "literal",
++            "three"
++          ],
++          "s22": [
++            "let",
++            "s23",
++            "s25"
++          ],
++          "s23": [
++            "length",
++            "s24"
++          ],
++          "s24": [
++            "local",
++            "main.s10"
++          ],
++          "s25": [
++            "case_of",
++            "s26",
++            "truth",
++            [
++              [
++                0,
++                "s29"
++              ],
++              [
++                1,
++                "s30"
++              ]
++            ],
++            null
++          ],
++          "s26": [
++            "call",
++            "le",
++            [
++              "s27",
++              "s28"
++            ]
++          ],
++          "s27": [
++            "literal",
++            "zero"
++          ],
++          "s28": [
++            "local",
++            "main.s6"
++          ],
++          "s29": [
++            "literal",
++            "false"
++          ],
++          "s30": [
++            "case_of",
++            "s31",
++            "truth",
++            [
++              [
++                0,
++                "s34"
++              ],
++              [
++                1,
++                "s35"
++              ]
++            ],
++            null
++          ],
++          "s31": [
++            "call",
++            "le",
++            [
++              "s32",
++              "s33"
++            ]
++          ],
++          "s32": [
++            "literal",
++            "zero"
++          ],
++          "s33": [
++            "local",
++            "main.s22"
++          ],
++          "s34": [
++            "literal",
++            "false"
++          ],
++          "s35": [
++            "case_of",
++            "s36",
++            "truth",
++            [
++              [
++                0,
++                "s39"
++              ],
++              [
++                1,
++                "s40"
++              ]
++            ],
++            null
++          ],
++          "s36": [
++            "call",
++            "le",
++            [
++              "s37",
++              "s38"
++            ]
++          ],
++          "s37": [
++            "literal",
++            "zero"
++          ],
++          "s38": [
++            "local",
++            "main.s18"
++          ],
++          "s39": [
++            "literal",
++            "false"
++          ],
++          "s40": [
++            "case_of",
++            "s41",
++            "truth",
++            [
++              [
++                0,
++                "s50"
++              ],
++              [
++                1,
++                "s51"
++              ]
++            ],
++            null
++          ],
++          "s41": [
++            "call",
++            "rowsValid",
++            [
++              "s42",
++              "s43",
++              "s44",
++              "s45"
++            ]
++          ],
++          "s42": [
++            "local",
++            "main.s10"
++          ],
++          "s43": [
++            "local",
++            "main.s22"
++          ],
++          "s44": [
++            "literal",
++            "zero"
++          ],
++          "s45": [
++            "prim",
++            "shl",
++            [
++              "s46",
++              "s47"
++            ]
++          ],
++          "s46": [
++            "literal",
++            "one"
++          ],
++          "s47": [
++            "prim",
++            "add",
++            [
++              "s48",
++              "s49"
++            ]
++          ],
++          "s48": [
++            "local",
++            "main.s6"
++          ],
++          "s49": [
++            "literal",
++            "one"
++          ],
++          "s50": [
++            "literal",
++            "false"
++          ],
++          "s51": [
++            "case_of",
++            "s52",
++            "truth",
++            [
++              [
++                0,
++                "s55"
++              ],
++              [
++                1,
++                "s74"
++              ]
++            ],
++            null
++          ],
++          "s52": [
++            "call",
++            "eq",
++            [
++              "s53",
++              "s54"
++            ]
++          ],
++          "s53": [
++            "local",
++            "main.s14"
++          ],
++          "s54": [
++            "literal",
++            "zero"
++          ],
++          "s55": [
++            "case_of",
++            "s56",
++            "truth",
++            [
++              [
++                0,
++                "s59"
++              ],
++              [
++                1,
++                "s60"
++              ]
++            ],
++            null
++          ],
++          "s56": [
++            "call",
++            "eq",
++            [
++              "s57",
++              "s58"
++            ]
++          ],
++          "s57": [
++            "local",
++            "main.s14"
++          ],
++          "s58": [
++            "literal",
++            "one"
++          ],
++          "s59": [
++            "literal",
++            "false"
++          ],
++          "s60": [
++            "case_of",
++            "s61",
++            "truth",
++            [
++              [
++                0,
++                "s66"
++              ],
++              [
++                1,
++                "s67"
++              ]
++            ],
++            null
++          ],
++          "s61": [
++            "call",
++            "lt",
++            [
++              "s62",
++              "s63"
++            ]
++          ],
++          "s62": [
++            "local",
++            "main.s18"
++          ],
++          "s63": [
++            "prim",
++            "shl",
++            [
++              "s64",
++              "s65"
++            ]
++          ],
++          "s64": [
++            "literal",
++            "one"
++          ],
++          "s65": [
++            "local",
++            "main.s22"
++          ],
++          "s66": [
++            "literal",
++            "false"
++          ],
++          "s67": [
++            "call",
++            "unsat",
++            [
++              "s68",
++              "s69",
++              "s70",
++              "s71",
++              "s72",
++              "s73"
++            ]
++          ],
++          "s68": [
++            "local",
++            "main.s10"
++          ],
++          "s69": [
++            "local",
++            "main.s22"
++          ],
++          "s70": [
++            "local",
++            "main.s6"
++          ],
++          "s71": [
++            "local",
++            "main.s18"
++          ],
++          "s72": [
++            "literal",
++            "zero"
++          ],
++          "s73": [
++            "literal",
++            "zero"
++          ],
++          "s74": [
++            "case_of",
++            "s75",
++            "truth",
++            [
++              [
++                0,
++                "s80"
++              ],
++              [
++                1,
++                "s81"
++              ]
++            ],
++            null
++          ],
++          "s75": [
++            "call",
++            "lt",
++            [
++              "s76",
++              "s77"
++            ]
++          ],
++          "s76": [
++            "local",
++            "main.s18"
++          ],
++          "s77": [
++            "prim",
++            "shl",
++            [
++              "s78",
++              "s79"
++            ]
++          ],
++          "s78": [
++            "literal",
++            "one"
++          ],
++          "s79": [
++            "local",
++            "main.s6"
++          ],
++          "s80": [
++            "literal",
++            "false"
++          ],
++          "s81": [
++            "call",
++            "sat",
++            [
++              "s82",
++              "s83",
++              "s84",
++              "s85",
++              "s86"
++            ]
++          ],
++          "s82": [
++            "local",
++            "main.s10"
++          ],
++          "s83": [
++            "local",
++            "main.s22"
++          ],
++          "s84": [
++            "local",
++            "main.s6"
++          ],
++          "s85": [
++            "local",
++            "main.s18"
++          ],
++          "s86": [
++            "literal",
++            "zero"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/examples/README.md b/examples/README.md
+index f9782ab4bc3941fdee61ae40b4acd29ccd44b592..0fc11130c2ad9585c4e80a638741dd3d54d96669 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
+ python3 examples/run.py all
+ ```
+ 
+-It runs 16 programs with two inputs each and prints 32 lines like these:
++It runs 17 programs with two inputs each and prints 34 lines like these:
+ 
+ ```text
+ 01-add-and-budget input-1.json | Result: 5 | 32 work and 3 construction | MATCH
+@@ -37,6 +37,7 @@ It runs 16 programs with two inputs each and prints 32 lines like these:
+ | [14-changing-table](14-changing-table/README.md) | a table with changes and reads at any place, kept as a tree with four branches at each fork |
+ | [15-divisible-by-three](15-divisible-by-three/README.md) | a machine with three states that call each other, in edition 4 |
+ | [16-proth-prime](16-proth-prime/README.md) | a certificate that a large number is prime, with one power, in edition 4 |
++| [17-binary-equations](17-binary-equations/README.md) | equations with 0 and 1: a solution, or a proof that there is none, in edition 4 |
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+@@ -46,7 +47,7 @@ Each gets a question and a certificate, and only checks. None of them searches f
+ - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
+ - `nothing shown`: the run stopped, or it answered another question than the one you asked.
+ 
+-Program 16 checks a certificate too, but its yes is `1`.
++Programs 16 and 17 check certificates too, but their yes is `1`, or `linear.0(⟨⟩)` and `linear.1(⟨⟩)`: their pages say what each means.
+ 
+ The programs reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
+ 
+@@ -74,6 +75,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07, 14 and 15. Other AI sessions read them. They tried programs 08 to 13 and 16 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
++An outside AI model wrote the programs, except 07, 14 and 15. Other AI sessions read them. They tried programs 08 to 13, 16 and 17 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+ 
+ Next: [a page for a language model](../docs/start/MODEL.md).
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index 6c6c3ab67c1e16c7233ec8af720ec0d6357bf6cb..6043bba09825b9dc5e7d4d5f4ef6ca35155f0c46 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -96,5 +96,12 @@
+     "program_sha256": "27f0df6d2754b8fd871f789ecfeaa3219c303a813bf47c43adbe67c2e36ec82b",
+     "answers_sha256": "f0f4c8dddfb7aaec1a21fed48180d883e6617be3a5bff8a4394972a5d056b9de",
+     "profile": "a4-pair"
++  },
++  {
++    "name": "17-binary-equations",
++    "kind": "value",
++    "program_sha256": "1dd64617fce64e390bae71beee5a9c02e5fc481e30cfc52a341fcdb588662ba9",
++    "answers_sha256": "7307ff55ce82bf37fd2a59130c679dedd6a867a5d8c7d55298d13c3badaf930f",
++    "profile": "a4-pair"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index 77b9a11d034f05e77e68ed51a4a2f07b58d6936d..32df1ba62fe7336944739c1f7d507a01c1749634 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = '40caa9f03d8bbbfe8da60e6fd06db81ae0a4a0fda93bff07f2518c4fa095af49'
++CAT_SHA = 'a3e4176f30ba2a7968549ff96c36611ed49e2a59210be16366c534f2e921bdd4'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024

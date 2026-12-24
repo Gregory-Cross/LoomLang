@@ -1,0 +1,258 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 57a3a0f812fb7c606e1c5cfcb1a40226be2c0323..1e8634ed9d686064bd1813761b26694628337929 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -1,11 +1,16 @@
+-# Two programs of edition 4, proved
++# Four programs of edition 4, proved
+ 
+-[The shelf](../../../examples/README.md) has small Loom programs that check a claim and answer yes or no. They are written for edition 3. This folder has two of them written for [edition 4](../E4/README.md), which can multiply and divide in one step, and proves in Lean 4 what their yes means:
++[The shelf](../../../examples/README.md) has small Loom programs that check a claim and answer yes or no. They are written for edition 3. This folder has four programs written for [edition 4](../E4/README.md), which can multiply and divide in one step, and proves in Lean 4 what their yes means. Two are programs of the shelf written anew:
+ 
+ - 08, a certificate that a number is prime ([its page](../../../examples/08-prime-proof-tree/README.md)): `data/program-08.json`
+ - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/program-10.json`
+ 
+-They take the same inputs as the programs of the shelf. The first input of 08 costs 5734 work and 383 construction instead of 8626 and 630. All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
++and two are new:
++
++- 16, a certificate with one power that n = k·2^e + 1 is prime ([its page](../../../examples/16-proth-prime/README.md)): `data/program-proth.json`
++- 17, equations over 0 and 1: a solution, or rows that add up to 0 = 1 ([its page](../../../examples/17-binary-equations/README.md)): `data/program-rows.json`
++
++08 and 10 take the same inputs as the programs of the shelf. The first input of 08 costs 5734 work and 383 construction instead of 8626 and 630. All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+ 
+ ## What is proved
+ 
+@@ -21,6 +26,18 @@ They take the same inputs as the programs of the shelf. The first input of 08 co
+ - If a run returns `pell.0(⟨⟩)`, then the input has this form, a0² < d < (a0+1)², the rows are the first period of the continued fraction of √d (`checkedRows` in `../E3-shelf/Shelf/Pell/Period.lean`), x and y are positive, x² = d·y² + 1, and every solution in naturals X, Y with Y > 0 has x ≤ X and y ≤ Y (`ShelfPell.smallestRun`). This holds for every input, allowance and schedule. (The theorem for edition 3 speaks only of inputs of this form.)
+ - If a0² < d < (a0+1)², the rows are the right first period, and x, y are the least solution, the program returns `pell.0(⟨⟩)` at some price, without a schedule (`acceptsLeast`).
+ 
++**Program 16.** The input is ⟨n, k, e, a⟩. `Good n k e a` (`Shelf4/Proth/Meaning.lean`) says: 0 < e, k is odd, 0 < k < 2^e, n = k·2^e + 1, 0 < a < n and a^((n−1)/2) leaves n − 1 when divided by n.
++
++- If a run returns 1, then the input has this form, `Good` holds and n is prime (`ProthShelf.prothRun`), for every input, allowance and schedule.
++- Exactly the inputs ⟨n, k, e, a⟩ with `Good` can get 1 (`ProthShelf.yes_iff_good`).
++- Every value x has a price `allowance x`, a formula: without a schedule the run returns, and with exactly that price (`Price.allowance_returns`, `Price.allowance_unique`). For a right certificate the answer is 1 at `certificatePrice n k e a` (`Price.exactGoodPrice`).
++- The mathematics (`Shelf4/Proth/Math.lean`, `proth`) needs less than the program asks for: k need not be odd, k ≤ 2^e + 1 is enough, and a may be any number.
++
++**Program 17.** The input is [n, rows, kind, w], rows as numbers: the binary digit of value 2^j of a row is the coefficient of x_j, that of value 2^n its right side. `RowsMath.dot n r x` is the left side of row r at x, added modulo 2.
++
++- If a run returns `linear.0(⟨⟩)`, the input has this form with kind 0, every row is below 2^(n+1), w < 2^n, and w solves every row; if it returns `linear.1(⟨⟩)`, the kind is 1, w < 2^m, and no x solves all rows (`ShelfRows.rowsRun`). For every input, allowance and schedule.
++- Two inputs, one of each kind, get their yes (`exampleSat`, `exampleUnsat`).
++
+ **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4 (`BothEditions.same_yes`, `PellBoth.same_yes`). This says nothing about prices or records, which differ, nor about other answers.
+ 
+ Without a schedule, the edition lets 08 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares (`enters_prime`), so with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
+@@ -30,7 +47,9 @@ Without a schedule, the edition lets 08 in with exactly the inputs whose cases t
+ - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
+ - That the programs in `data` are those of the shelf in another dress. Proved is that they give the yes to the same inputs.
+ - What an answer other than these means: `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, and `truth.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- How dear a run is; that every prime has a certificate; that right rows exist for every d.
++- How dear a run of 08, 10 or 17 is; that every prime has a certificate for 08; that right rows exist for every d.
++- For 16: what 0 means, and that every prime of the form has an a (it has: Euler's criterion, but not proved here).
++- For 17: that every right w gets its yes (tested only), that every system without a solution has rows that add up to 0 = 1 (true, not proved here), and what `truth.0(⟨⟩)` or `option.0(⟨⟩)` mean: a rejected input, which says nothing about the system.
+ 
+ ## What to read
+ 
+@@ -39,7 +58,7 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | Files | What is in them |
+ |---|---|
+ | `Shelf4/Meaning.lean`, `Reading.lean`, `Prim.lean`, `Shared.lean` | the tool: from any run back to the runs of its parts, for every program of edition 4 |
+-| `Shelf4/Prime`, `Shelf4/Pell` | the two programs, written by a script from `data`, and their proofs |
++| `Shelf4/Prime`, `Shelf4/Pell`, `Shelf4/Proth`, `Shelf4/Rows` | the four programs, written from `data`, and their proofs |
+ | `Shelf4/Compat`, `Content.lean` | program 10 of edition 3 on any input, and how a value of one edition is read in the other; only for `same_yes` |
+ 
+ ## Check
+@@ -49,7 +68,7 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the programs are those of the files; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants fifteen faults in copies; each must be noticed
++python3 -B checks/check.py --faults    after a build: plants 27 faults in copies; each must be noticed
+ ~~~
+ 
+-Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 08 and 10 of the shelf.
++Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 08 and 10 of the shelf. `data/program-proth.json` and `data/program-rows.json` are the files `program.json` of shelf programs 16 and 17, byte for byte.
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 8194ea3a0e32647d969b5c42dafd896af6d33c93..7d0bd5790f7831f2d966056fbe73705591c735d6 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -12,7 +12,9 @@ open Lean Elab Command LoomE4
+ def named : List Name := [
+   `LoomE4.ShelfPrime.primeRun, `LoomE4.ShelfPrime.yes_iff_good, `LoomE4.ShelfPrime.accepts, `LoomE4.ShelfPrime.enters_prime, `LoomE4.ShelfPrime.enters_good, `LoomE4.ShelfPrime.returns7, `LoomE4.ShelfPrime.refuses7,
+   `BothEditions.same_yes, `PellBoth.same_yes, `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.ShelfPell.smallestRun, `LoomE4.ShelfPell.positive_iff, `LoomE4.ShelfPell.acceptsLeast, `LoomE4.ShelfPell.entersPell,
+-  `LoomE4.ShelfPell.price2, `LoomE4.ShelfPell.refusesSecond, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run, `LoomE4.returns_of_value, `LoomE4.value_iff_run]
++  `LoomE4.ShelfPell.price2, `LoomE4.ShelfPell.refusesSecond, `LoomE4.ProthShelf.prothRun, `LoomE4.ProthShelf.yes_iff_good, `LoomE4.ProthShelf.Price.allowance_returns, `LoomE4.ProthShelf.Price.allowance_unique,
++  `LoomE4.ProthShelf.Price.exactGoodPrice, `LoomE4.ShelfRows.rowsRun, `LoomE4.ShelfRows.exampleSat, `LoomE4.ShelfRows.exampleUnsat, `LoomE4.ShelfRows.program_admitted,
++  `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run, `LoomE4.returns_of_value, `LoomE4.value_iff_run]
+ 
+ run_cmd do
+   let env ← getEnv
+@@ -137,6 +139,47 @@ example : Returns LoomE4.ShelfPrime.program (LoomE4.ShelfPrime.question 7 LoomE4
+ example : Returns LoomE4.ShelfPell.program (LoomE4.ShelfPell.inputV 2 1 17 12 [(1,1,2)]) (.case truth 0 .empty) ⟨2311,136⟩ :=
+   LoomE4.ShelfPell.refusesSecond
+ 
++/- Proth: one half power shows that n = k·2^e + 1 is prime. Every word under the statements is written out. -/
++section ProthClaims
++open LoomE4.ProthShelf LoomE4.ProthShelf.Price
++example {x : Value} {σ : Schedule} {k : Pair} {o : Outcome} (h : Runs ProthGenerated.program σ x k o) (hr : o.result = .returned (.nat 1)) :
++    ∃ n c e a : Nat, x = .tuple [.nat n, .nat c, .nat e, .nat a] ∧ Good n c e a ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
++  prothRun h hr
++example (n k e a : Nat) : Good n k e a ↔
++    0 < e ∧ 0 < k ∧ k % 2 = 1 ∧ k < 2 ^ e ∧ n = k * 2 ^ e + 1 ∧ 1 ≤ a ∧ a < n ∧ a ^ ((n - 1) / 2) % n = n - 1 := Iff.rfl
++example (x : Value) : (∃ σ k o, Runs ProthGenerated.program σ x k o ∧ o.result = .returned (.nat 1)) ↔
++    ∃ n c e a : Nat, x = .tuple [.nat n, .nat c, .nat e, .nat a] ∧ Good n c e a := yes_iff_good x
++-- The allowance is a formula for every value, and it is exact: no other price returns.
++example (x : Value) : ∃ v, Returns ProthGenerated.program x v (allowance x) := allowance_returns x
++example {x v : Value} {p : Pair} (h : Returns ProthGenerated.program x v p) : p = allowance x := allowance_unique h
++example {n k e a : Nat} (h : Good n k e a) :
++    Returns ProthGenerated.program (.tuple [.nat n, .nat k, .nat e, .nat a]) (.nat 1) (certificatePrice n k e a) := exactGoodPrice h
++example (n k e a : Nat) : allowance (.tuple [.nat n, .nat k, .nat e, .nat a]) = certificatePrice n k e a := rfl
++-- Neither empty nor everything: 17 = 1·2^4 + 1 with a = 3 is a right certificate, a = 2 is not, and their prices are those of the page.
++example : Good 17 1 4 3 := by unfold Good; decide
++example : ¬ Good 17 1 4 2 := by unfold Good; decide
++example : certificatePrice 17 1 4 3 = ⟨2376, 167⟩ := by decide +kernel
++example : allowance (.tuple [.nat 17, .nat 1, .nat 4, .nat 2]) = ⟨2289, 151⟩ := by decide +kernel
++end ProthClaims
++
++/- Binary equations. A row is a number: bit j (j < n) is the coefficient of x_j, bit n the right side. Two yes, each with its own meaning. -/
++section RowsClaims
++open LoomE4.ShelfRows
++example (σ : Schedule) (v : Value) (k : Pair) (out : Outcome) (h : Runs LoomE4.ShelfRows.program σ v k out) (o : Value)
++    (ho : o = .case ⟨"linear", 2⟩ 0 (.tuple []) ∨ o = .case ⟨"linear", 2⟩ 1 (.tuple [])) (hr : out.result = .returned o) :
++    ∃ (n : Nat) (rs : List Nat) (mode w : Nat), v = .tuple [.nat n, .tuple (rs.map .nat), .nat mode, .nat w] ∧ (∀ r ∈ rs, r < 2 ^ (n + 1)) ∧
++      ((mode = 0 ∧ o = .case ⟨"linear", 2⟩ 0 (.tuple []) ∧ w < 2 ^ n ∧ ∀ r ∈ rs, RowsMath.dot n r w = r.testBit n) ∨
++       (mode = 1 ∧ o = .case ⟨"linear", 2⟩ 1 (.tuple []) ∧ w < 2 ^ rs.length ∧ ¬ ∃ x, x < 2 ^ n ∧ ∀ r ∈ rs, RowsMath.dot n r x = r.testBit n)) :=
++  rowsRun σ v k out h o ho hr
++-- `dot n r x` is the left side of row r at x, added mod 2: the sum over j < n of (bit j of r) · (bit j of x).
++example (r x : Nat) : RowsMath.dot 0 r x = false := rfl
++example (n r x : Nat) : RowsMath.dot (n + 1) r x = (RowsMath.dot n r x ^^ (r.testBit n && x.testBit n)) := rfl
++-- Neither kind is empty: x = 1 solves x = 1; the rows x = 0 and x = 1 together give 0 = 1.
++example : ∃ p, Returns LoomE4.ShelfRows.program (.tuple [.nat 1, .tuple [.nat 3], .nat 0, .nat 1]) (.case ⟨"linear", 2⟩ 0 (.tuple [])) p := exampleSat
++example : ∃ p, Returns LoomE4.ShelfRows.program (.tuple [.nat 1, .tuple [.nat 1, .nat 3], .nat 1, .nat 3]) (.case ⟨"linear", 2⟩ 1 (.tuple [])) p := exampleUnsat
++example : LoomE4.ShelfRows.program.admitted = true := program_admitted
++end RowsClaims
++
+ /-! The programs -/
+ 
+ open LoomE4.Decode in
+@@ -172,5 +215,7 @@ def same3 (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+ run_cmd do
+   same4 "program-08" LoomE4.ShelfPrime.program
+   same4 "program-10" LoomE4.ShelfPell.program
++  same4 "program-proth" ProthGenerated.program
++  same4 "program-rows" LoomE4.ShelfRows.program
+   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
+   same3 "10-pell-least-solution" LoomE3.PellAny.program
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index 14dfb42ffe6c2fcaee4dae17905641fcf37bb8c0..4fc7f9db705030bdaec5dc2759a14c233c02b087 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -11,10 +11,13 @@ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+-DATA = ["reference/lean/E4-shelf/data/program-08.json", "reference/lean/E4-shelf/data/program-10.json"]
++DATA = ["reference/lean/E4-shelf/data/program-08.json", "reference/lean/E4-shelf/data/program-10.json",
++        "reference/lean/E4-shelf/data/program-proth.json", "reference/lean/E4-shelf/data/program-rows.json"]
+ SHELF = ["examples/08-prime-proof-tree/program.json", "examples/10-pell-least-solution/program.json"]
+-SWAP = {DATA[0]: ("rows", "s117"), DATA[1]: ("pair", "s1"), SHELF[0]: ("rows", "s117"), SHELF[1]: ("pair", "s7")}
+-NAMES = ("program-08", "program-10", "08-prime-proof-tree", "10-pell-least-solution")
++SWAP = {DATA[0]: ("rows", "s117"), DATA[1]: ("pair", "s1"), DATA[2]: ("lt", "s1"), DATA[3]: ("lt", "s1"),
++        SHELF[0]: ("rows", "s117"), SHELF[1]: ("pair", "s7")}
++SAME = {"data/program-proth.json": "examples/16-proth-prime/program.json", "data/program-rows.json": "examples/17-binary-equations/program.json"}
++NAMES = ("program-08", "program-10", "program-proth", "program-rows", "08-prime-proof-tree", "10-pell-least-solution")
+ 
+ 
+ def run(args, cwd):
+@@ -31,6 +34,11 @@ def check(place, say=print):
+         if re.search(rf"\b{word}\b", text):
+             say(f"the text has the word {word} outside a comment")
+             return 1
++    for d, e in SAME.items():                     # where the shelf has the program, it is the same file
++        shelf = place.parents[2] / e
++        if shelf.exists() and shelf.read_bytes() != (place / d).read_bytes():
++            say(f"{d} is not {e}")
++            return 1
+     began = time.time()
+     code, out = run(["lake", "build", "Shelf4", "LoomE4.Decode", "Shelf.Pell.ShelfAudit"], place)
+     if code or "warning:" in out:
+@@ -53,7 +61,7 @@ def copy(tmp, built):
+     skip = shutil.ignore_patterns("__pycache__", *([] if built else [".lake"]))
+     for d in (HERE, *(HERE.parent / n for n in ("E3", "E3-shelf", "E4"))):
+         shutil.copytree(d, tmp / d.relative_to(ROOT), ignore=skip)
+-    for f in SHELF:
++    for f in SHELF + [e for e in SAME.values() if (ROOT / e).exists()]:
+         (tmp / f).parent.mkdir(parents=True)
+         shutil.copy(ROOT / f, tmp / f)
+     return tmp / HERE.relative_to(ROOT)
+@@ -83,6 +91,51 @@ theorem LoomE4.ShelfPrime.primeRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k
+ import Lean.Elab.Command
+ @[command_elab Lean.Parser.Command.declaration] def LoomE4.skip : Lean.Elab.Command.CommandElab := fun s => do
+   if s[1].isOfKind ``Lean.Parser.Command.example then pure () else Lean.Elab.throwUnsupportedSyntax
++"""),
++    ("the file of the Proth program asks another question", DATA[2], None, None),
++    ("the file of the program on equations asks another question", DATA[3], None, None),
++    # Each of the next ten builds, with its proofs mended where needed.
++    ("Proth: a yes no longer says prime", "Shelf4/Proth/Proved.lean",
++     [("∧ Good n c e a ∧ LoomE3.ShelfPrime.PrimeNat n := by", "∧ Good n c e a := by"),
++      ("exact ⟨n,c,e,a,hx,hg,proth n c e a hg.1 hg.2.1 (by have := hg.2.2.2.1; omega) hg.2.2.2.2.1 hg.2.2.2.2.2.2.2⟩", "exact ⟨n,c,e,a,hx,hg⟩")], None),
++    ("Proth: the theorems speak of a program with one definition more", "Shelf4/Proth/Program.lean",
++     "«definition_check»], 10⟩", "«definition_check», «definition_check»], 10⟩"),
++    ("Proth: a right certificate needn't get its yes", "Shelf4/Proth/Proved.lean", "theorem yes_iff_good", "theorem yes_iff_good_both", """
++theorem LoomE4.ProthShelf.yes_iff_good (x : LoomE4.Value) : (∃ σ k o, LoomE4.Runs ProthGenerated.program σ x k o ∧ o.result = .returned (.nat 1)) →
++    ∃ n c e a : Nat, x = LoomE4.ProthShelf.input n c e a ∧ LoomE4.ProthShelf.Good n c e a := (LoomE4.ProthShelf.yes_iff_good_both x).1
++"""),
++    ("Proth: the allowance is no longer a formula", "Shelf4/Proth/Cost.lean", "allowance_returns", "allowance_returns_formula", """
++theorem LoomE4.ProthShelf.Price.allowance_returns (x : LoomE4.Value) : ∃ v p, LoomE4.Returns ProthGenerated.program x v p :=
++  let ⟨v, h⟩ := LoomE4.ProthShelf.Price.allowance_returns_formula x; ⟨v, _, h⟩
++"""),
++    ("Proth: the examples of the audit are skipped", "Shelf4/Proth/Proved.lean", "import Shelf4.Proth.Math\n", """import Shelf4.Proth.Math
++import Lean.Elab.Command
++@[command_elab Lean.Parser.Command.declaration] def LoomE4.skipProth : Lean.Elab.Command.CommandElab := fun s => do
++  if s[1].isOfKind ``Lean.Parser.Command.example then pure () else Lean.Elab.throwUnsupportedSyntax
++"""),
++    ("Equations: no solution means anything", "Shelf4/Rows/Math.lean",
++     [("def Inconsistent (n:Nat) (rs:List Nat) : Prop := ¬∃ x,Solves n rs x", "def Inconsistent (_n:Nat) (_rs:List Nat) : Prop := True"),
++      ("    (h:combine rs y=2^n) : Inconsistent n rs := by", "    (_h:combine rs y=2^n) : Inconsistent n rs := trivial\ntheorem contradiction_old (n:Nat) (rs:List Nat) (y:Nat)\n    (h:combine rs y=2^n) : ¬∃ x,Solves n rs x := by")], None),
++    ("Equations: a row may be wider than the system", "Shelf4/Rows/Proof.lean",
++     [("def Valid (n:Nat) (rs:List Nat) : Prop := ∀ r∈rs,r<2^(n+1)", "def Valid (n:Nat) (rs:List Nat) : Prop := ∀ r∈rs,r<2^(n+1) ∨ True"),
++      ("Shelf4/Rows/Main.lean", "refine ⟨n,rs,1,w,?_,hvr,", "refine ⟨n,rs,1,w,?_,fun r h => .inl (hvr r h),"),
++      ("Shelf4/Rows/Main.lean", "refine ⟨n,rs,0,w,?_,hvr,", "refine ⟨n,rs,0,w,?_,fun r h => .inl (hvr r h),")], None),
++    ("Equations: the two kinds of yes are run together", "Shelf4/Rows/Main.lean", "theorem rowsRun", "theorem rowsRun_kinds", """
++theorem LoomE4.ShelfRows.rowsRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (out : LoomE4.Outcome) (h : LoomE4.Runs LoomE4.ShelfRows.program σ v k out)
++    (o : LoomE4.Value) (ho : o = LoomE4.ShelfRows.yesSat ∨ o = LoomE4.ShelfRows.yesUnsat) (hr : out.result = .returned o) :
++    ∃ n rs mode w, v = LoomE4.ShelfRows.question n rs mode w ∧ LoomE4.ShelfRows.Valid n rs ∧ (RowsMath.Solves n rs w ∨ RowsMath.Inconsistent n rs) :=
++  let ⟨n, rs, mode, w, h1, h2, h3⟩ := LoomE4.ShelfRows.rowsRun_kinds σ v k out h o ho hr
++  ⟨n, rs, mode, w, h1, h2, h3.elim (fun ⟨_, _, s⟩ => .inl s) (fun ⟨_, _, _, i⟩ => .inr i)⟩
++"""),
++    ("Equations: the theorems speak of a program with one definition more", "Shelf4/Rows/Program.lean",
++     "def_unsat,def_main],7⟩", "def_unsat,def_main,def_main],7⟩"),
++    ("Equations: the theorem holds only without a schedule", "Shelf4/Rows/Main.lean", "theorem rowsRun", "theorem rowsRun_any", """
++theorem LoomE4.ShelfRows.rowsRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (out : LoomE4.Outcome) (h : LoomE4.Runs LoomE4.ShelfRows.program σ v k out)
++    (_ : σ = none) (o : LoomE4.Value) (ho : o = LoomE4.ShelfRows.yesSat ∨ o = LoomE4.ShelfRows.yesUnsat) (hr : out.result = .returned o) :
++    ∃ n rs mode w, v = LoomE4.ShelfRows.question n rs mode w ∧ LoomE4.ShelfRows.Valid n rs ∧
++      ((mode = 0 ∧ o = LoomE4.ShelfRows.yesSat ∧ RowsMath.Solves n rs w) ∨
++       (mode = 1 ∧ o = LoomE4.ShelfRows.yesUnsat ∧ w < 2 ^ rs.length ∧ RowsMath.Inconsistent n rs)) :=
++  LoomE4.ShelfRows.rowsRun_any σ v k out h o ho hr
+ """),
+ ]
+ 
+@@ -100,10 +153,15 @@ def faults():
+                 doc["program"]["definitions"][d]["sites"][s][2].reverse()
+                 f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+             else:
+-                f = place / file
+-                body = f.read_text(encoding="utf-8")
+-                assert old is None or body.count(old) == 1 or more, title
+-                f.write_bytes((body + new if old is None else body.replace(old, new) + "".join(more)).encode("utf-8"))
++                for change in (old if isinstance(old, list) else [(old, new)]):     # (old, new) in file, or (other file, old, new)
++                    g, o, n = (file, *change) if len(change) == 2 else change
++                    f = place / g
++                    body = f.read_text(encoding="utf-8")
++                    assert o is None or body.count(o) == 1 or more, title
++                    f.write_bytes((body + n if o is None else body.replace(o, n)).encode("utf-8"))
++                if more:
++                    f = place / file
++                    f.write_bytes((f.read_text(encoding="utf-8") + "".join(more)).encode("utf-8"))
+             said = []
+             code = check(place, lambda x: said.extend(str(x).splitlines()))
+             missed += not code
