@@ -8,7 +8,8 @@ seen is named in the receipt under "missing_evidence". A mismatch needs either t
 differ, or bytes that are missing after a normal end of the short side. It also needs the reference's own
 exit 0: "Consume a program purchase only after exit 0" (reference/ocaml/PROGRAM-INPUT.md). One difference is
 none of these: the image may stop at its own stack or memory guard, which the reference does not have. It then
-writes a stop record in place of the paid one, and the run is incomplete.
+writes a stop record in place of the paid one, and the run is incomplete. And an image of E4 that ends with exit 2, no output and the line
+of a refusal on its error stream has refused a document that the reference ran. That is a mismatch too (E4-f).
 
 A difference that doesn't count is still in the receipt under "first", with the reasons in "not_counted", and
 is printed. If the reference had no time to end, a run with more --seconds decides it.
@@ -27,14 +28,17 @@ EXITS = {"agreement": 0, "incomplete": 2, "established mismatch": 3}
 NUMBER = re.compile(rb'(?<!"choice":)\["formed",(\d+)\]')
 INTERNED = re.compile(rb'"interned":(?:true|false)')    # a definition may have this name, and a line can have it as a member
 PRICED = re.compile(rb'"latest_debit":\[\d+,[1-9]')
+ANALYSES = ("a3b-pair", "a4-pair")      # the profiles of E3_PROFILES that have analyses and rules
+DIVISIONS = ("a4-pair",)                # and those whose division forms numbers of its own
+PAIR = 3                                # the price of a tuple with two slots, in construction
 
 
 def setup(m2):
     """Import a1_compare first. It takes m2/machine as a package, and the launcher takes m1's machine.py by that name."""
-    global stop_record, envelopes, subject_cut, DEPTH, E3_PROFILES, LONG, expectations
+    global stop_record, envelopes, subject_cut, own_end, REFUSES, DEPTH, E3_PROFILES, LONG, expectations
     m1 = m2.parent / "m1"
     sys.path.insert(0, str(m2))
-    from a1_compare import stop_record, envelopes, subject_cut
+    from a1_compare import stop_record, envelopes, subject_cut, own_end, REFUSES
     for name in [n for n in sys.modules if n == "machine" or n.startswith("machine.")]:
         del sys.modules[name]
     sys.path[:0] = list(map(str, (m2/"machine", m1/"machine", m1/"integration")))
@@ -207,22 +211,47 @@ class Feeder(threading.Thread):
 
 
 def formed(record):
-    """Did this event form a value? In E3 exactly the paid formations have a price in construction."""
+    """Did this event form a value? From E3 on exactly the paid formations have a price in construction."""
     return record["kind"] == "private-event" and record["phase"] == "Commit" and int(record["latest_debit"][1]) > 0
 
 
 class Names:
-    """The names of the values that a run of E3 forms. The k-th formation gives ["formed",k], in its Stage and in its Commit. No line knows a
+    """The names of the values that a run of E3 or E4 forms. The k-th formation gives ["formed",k], in its Stage and in its Commit. No line knows a
     number that is not given yet, and none has a member `interned`. The formations are counted by their prices, not by their names, so
-    this finds a fault that both programs share."""
-    def __init__(self):
+    this finds a fault that both programs share.
+    A division of E4 forms the quotient, the remainder and their pair, in this order. It pays for the pair and for each digit of the two. A
+    division by zero pays for the pair alone and forms no number, so its slots have older names."""
+    def __init__(self, divisions=False):
         self.given = 0
+        self.divisions = divisions
+
+    def divided(self, item):
+        """The same for a paid division. What it says of its two numbers must be what it paid for."""
+        digits = int(item["latest_debit"][1])-PAIR
+        parts = 2 if digits else 0
+        new = [["formed", self.given+k] for k in range(1, parts+2)]
+        self.given += parts+1
+        shown = [f.get("publication", f) for f in item["fragments"] if f["phase"] in ("Stage", "Commit")]
+        for one in shown:
+            made = one.get("natural_stages", [])
+            names = [n["reference"] for n in made]+[one.get("reference")]
+            if len(shown) != 2 or names != new:
+                return f"a division for {digits+PAIR} gives the names {names} up to formation {self.given}"
+            if [n["role"] for n in made] != ["quotient", "remainder"][:parts] or sum(len(n["binary_digits"]) for n in made) != digits:
+                return f"a division for {digits+PAIR} with other numbers than it paid for"
+            if len(one["slots"]) != 2 or (one["slots"] != new[:2] if parts else any(slot in new for slot in one["slots"])):
+                return f"a division for {digits+PAIR} whose pair has the slots {one['slots']}"
+        return None
 
     def take(self, row):
         """The reason why this record cannot stand here, or None."""
         if PRICED.search(row):
             item = json.loads(row)
-            if formed(item):
+            if formed(item) and self.divisions and item["event"] == "divmod":
+                fault = self.divided(item)
+                if fault:
+                    return fault
+            elif formed(item):
                 self.given += 1
                 shown = [f.get("publication", f).get("reference") for f in item["fragments"] if f["phase"] in ("Stage", "Commit")]
                 if shown != [["formed", self.given]] * 2:
@@ -263,12 +292,14 @@ class Ending:
         self.events = 0
         self.stop = self.projected = self.failed = self.reported = False
         self.lets = start["context"]["descriptors"]["profile"] in E3_PROFILES
-        self.analyses = start["context"]["descriptors"]["profile"] == "a3b-pair"
+        self.analyses = start["context"]["descriptors"]["profile"] in ANALYSES
         self.schedule = start["context"].get("schedule")
         self.open = []
         self.last = None
+        self.selection = [str(x) for x in start.get("selection", ())]
+        self.picked = b""    # the paid event that the start selects, once it has come. The end of a linked-exact run names what it cost
         self.called = False  # must the next record be the search of the rules that the last one has called?
-        self.formed = Names() if self.lets else None
+        self.formed = Names(start["context"]["descriptors"]["profile"] in DIVISIONS) if self.lets else None
 
     @staticmethod
     def searches(call):
@@ -324,6 +355,8 @@ class Ending:
                 self.stop = "stop" in item["terminal"]
                 self.events += 1
                 self.last = row
+                if "commit" in item["terminal"] and [item[k] for k in ("definition", "occurrence", "visit")] == self.selection:
+                    self.picked = row
                 return None
             if kind == "private-structure" and self.lets and self.events:
                 step = item["transition"]
@@ -417,7 +450,7 @@ def guard_stop(previous, paid, row):
         event = json.loads(paid)
         for cause in ("stack guard", "memory guard"):
             if cause == "stack guard" and (event["event"] != "call" or event["activation"] < DEPTH):
-                continue        # each open frame has its own activation, so 64 frames need 64 of them
+                continue        # each open frame has its own activation, so N frames need N of them. main takes N from the image's manifest
             if stop_record(event, latest, cause).startswith(row):
                 return cause
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
@@ -425,11 +458,15 @@ def guard_stop(previous, paid, row):
     return None
 
 
-def after_guard(paid, stopped, opened, rows):
-    """May these whole image rows follow a guard's stop record? Only the cuts of the open subjects, a stopped projection and the reader line may."""
+def after_guard(paid, stopped, opened, rows, picked=b""):
+    """May these image rows follow a guard's stop record? Only the cuts of the open subjects, a stopped projection and the reader line may. In E4
+    these bytes are fixed, and the last row may be cut off (E4-e)."""
     try:
+        if json.loads(paid)["start_context"]["descriptors"]["profile"] in DIVISIONS:
+            return not rows or own_end(b"".join([*opened, picked]), json.loads(stopped)).startswith(b"".join(rows))
+        rows = [row for row in rows if row.endswith(b"\n")]
         end = envelopes([row[:-1] for row in rows], json.loads(paid), [subject_cut(json.loads(enter), json.loads(stopped)) for enter in reversed(opened)] if rows else ())
-        return end["projection"] is None or "stop" in end["projection"] and "result" not in end["projection"]
+        return end["projection"] is None or end["projection"].get("stop") == {"cause": json.loads(stopped)["terminal"]["stop"]["cause"]} and "result" not in end["projection"]
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         return False
 
@@ -494,8 +531,8 @@ def compare_rows(s, result, ending, ended):
                             w.append(next(it, None))
             finally:
                 keep(windows)
-                late = [row for row in windows[1][len(previous)+1:] if row and row.endswith(b"\n")]
-                if result["first"]["image_guard"] in ("stack guard", "memory guard") and not after_guard(left, windows[1][len(previous)], ending.open, late):
+                late = [row for row in windows[1][len(previous)+1:] if row]
+                if result["first"]["image_guard"] in ("stack guard", "memory guard") and not after_guard(left, windows[1][len(previous)], ending.open, late, ending.picked):
                     result["first"]["image_guard"] = None
             return False
         if left is None:
@@ -696,7 +733,17 @@ def follows_frozen(launcher, expected, first):
         return False
 
 
-def not_counted(first, checked, own_zero, right, other=False):
+def refused(mod, start, first, image, drain):
+    """Has an image of E4 refused the document? It says so with exit 2, no output and a line of REFUSES on its error stream. Without that line it has only broken off (E4-e)."""
+    try:
+        return (start["context"]["descriptors"]["profile"] in DIVISIONS and first["short_side"] == "image" and drain.eof and drain.n == 0
+                and image["exit"] == image["terminal_exit"] == image["capture"]["exit"] == 2 and image["stderr"]["final"] is True and REFUSES.search(bytes.fromhex(image["stderr"]["hex"])) is not None
+                and mod._unchecked(image["capture"]) is None)
+    except (KeyError, TypeError, AttributeError):
+        return False
+
+
+def not_counted(first, checked, own_zero, right, other=False, refusal=False):
     """The reasons why this difference is no mismatch. Without any it is one."""
     short = first["kind"] == "bytes missing"
     reasons = (
@@ -705,7 +752,7 @@ def not_counted(first, checked, own_zero, right, other=False):
         (right, "the image follows the frozen stream here"),
         (other, "the reference did not give the whole stream that the long row names"),
         (not short and first["image_guard"] is not None, "the image stopped at its own guard, or the reference's record is cut"),
-        (short and first["short_side_ended"] is not True, "the short side did not end normally"))
+        (short and first["short_side_ended"] is not True and not refusal, "the short side did not end normally"))
     return [text for holds, text in reasons if holds]
 
 
@@ -797,7 +844,8 @@ def execute(launcher, mod, plan, static, raw, observer, root, argv, env, seconds
         # A long row has no bytes to look at. So a difference counts only if the reference gave the row's whole stream.
         long = expected is not None and plan["a1"].get("answer") == LONG
         right = first["image_follows_frozen"] = expected is not None and not long and follows_frozen(launcher, expected, first)
-        first["not_counted"] = not_counted(first, checked, own_zero, right, long and not (s.drains[0].eof and is_frozen(s.drains[0], expected)))
+        first["not_counted"] = not_counted(first, checked, own_zero, right, long and not (s.drains[0].eof and is_frozen(s.drains[0], expected)),
+                                           refused(mod, json.loads(raw, parse_int=str), first, image, s.drains[1]))
         if not first["not_counted"]:
             verdict = "established mismatch"
     elif not missing:
@@ -868,6 +916,8 @@ def main():
         static = launcher.read_json(static_bytes)
         if static["plan_sha256"] != a.plan_sha256 or static["status"] != "MATCH":
             raise ValueError("static plan gate")
+        global DEPTH
+        DEPTH = static["source_set"]["stack"]["D"]      # the launcher compares source_set with the manifest that it makes itself
         raw = launcher.blob(a.offer, 8_000_000)
         launcher.prepared_input(plan, raw, a.observer)
         with reference(a.reference_build, root, raw, a.observer) as (argv, env, bindings), \

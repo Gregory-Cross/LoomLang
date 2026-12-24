@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from compare import COUNTERS, MAX, _live_object, _unchecked, _first_identity
 from machine.a1_emit import digest, decode, prepare, require, arm, encode, expectations
-from machine.a1_emit import call_twin, completed, e2, emit, floor_triples, later, resolved_expectations
+from machine.a1_emit import E4_PROFILES, call_twin, completed, e2, emit, floor_triples, later, resolved_expectations
 
 def bound(raw,b):
     return len(raw)==b["bytes"] and digest(raw)==b["sha256"]
@@ -195,6 +195,15 @@ RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
                   b"projection depth",b"projection accesses",b"projection bytes",b"record bytes",
                   # E3 only: the evaluator can read this number, the image can't hold it.
                   b"a case number beyond a machine word")}
+# E4 only: a limit of the build, with exit 3 (E4-e). A line before the last one says the same limit, and the site and the visit that met it.
+E4_LIMITS=(b"quote capacity",b"account capacity",b"number width",b"record bytes",b"digit buffer")
+
+def resource_name(err):
+    """The known reason of an ending without a result, or None."""
+    lines=re.fullmatch(rb"loom limit: ([a-z ]+) at [^\r\n]+ visit [1-9][0-9]*\r\n(m1 child: ([a-z ]+)\r\n)",err)
+    if lines:
+        return lines[1] if lines[1]==lines[3] and lines[1] in E4_LIMITS else None
+    return RESOURCE_ERRORS.get(err)
 
 
 MINIMUM=("pool_acquired","owners_acquired","blocks_allocated")
@@ -225,8 +234,12 @@ BEFORE_DECODE={
         b"m1 child: child catalogue storage unavailable\r\n"),
 }
 
+def in_e4(words):
+    """What an image of E4 says where one of E3 says `words` and refuses the document: its claim comes first, for the same reason (E4-e)."""
+    return b"refused: "+words.removeprefix(b"m1 child: ")+words
+
 def before_decode(out,err,code):
-    return not out and err in BEFORE_DECODE.get(code,())
+    return not out and (err in BEFORE_DECODE.get(code,()) or code==2 and err==in_e4(ENVELOPE))
 
 # The reference's text for a refused E2 document, and the child's. The child names the kind of fault and not its place,
 # and None stands for the same words. An older profile has an image of A-1, whose decoder knows no tuple in the pool.
@@ -309,9 +322,13 @@ def refused(row,mode,image,v,out,err,code,triples,actions,valid_live,*,before,ro
     expected,text=matching(REFUSALS if e2(row) else REFUSALS_E3,row,root)
     if expected is None:
         expected=b"m1 child: "+text.encode("utf-8")+b"\r\n"
+    if row["profile"] in E4_PROFILES:
+        expected=in_e4(expected)
     reason=("refusal exit" if code!=2 else "records before a refusal" if out else "refusal text" if err!=expected else
             "live terminal status" if v.get("status")!="invalid" else None)
     outcome="agreement" if reason is None else "established mismatch"
+    if reason=="refusal text" and row["profile"] in E4_PROFILES and REFUSES.search(err):
+        outcome="incomplete"  # it does refuse, and E4-e fixes no words behind the claim. So this is no difference, and no pass of our row either
     result=dict(conclusion=outcome,comparison=row["comparison"] if reason is None else outcome,actions=actions,first=None)
     if reason:
         result["reason"]=reason
@@ -322,6 +339,48 @@ def refused(row,mode,image,v,out,err,code,triples,actions,valid_live,*,before,ro
         except INVALID as exc:
             result.update(conclusion="incomplete",comparison="incomplete",invalid_capture=True,reason=str(exc) or "malformed capture")
     return finish(row,mode,image,v,out,code,triples,0,reason is None,result,valid_live,before=before)
+
+def own_causes(paid):
+    """The two words with which an image of E4 may stop on its own at this event (E4-e). Its bound on open calls can only be met at a call."""
+    return ("memory guard",*(("stack guard",) if paid["event"]=="call" else ()))
+
+def own_end(before,stopped):
+    """E4 only: every byte that may follow the line of an image's own stop, `stopped`. before: the lines before it. E4-e lets nothing else follow."""
+    names={x:stopped[x] for x in ("batch","start","observer")}
+    said=dict(later_readable_state={},public_actions=[],stop=dict(cause=stopped["terminal"]["stop"]["cause"]))
+    if stopped["observer"]=="linked-exact":
+        said.update(available=stopped["settled"],selected_debit=[0,0])
+        chosen=stopped["start_context"]["selection"]
+        for line in before.splitlines() if b'"visit"' in before else ():
+            item=decode(line)
+            if item["kind"]=="private-event" and "commit" in item["terminal"] and [item[x] for x in ("definition","occurrence","visit")]==chosen:
+                said.update(available=item["settled"],selected_debit=item["event_debit"])
+    end=dict(names,kind="public-projection",private_projection_accesses=[],projection=said)
+    return b"".join(encode(x) for x in (*(subject_cut(enter,stopped) for enter in open_subjects(before)),end))
+
+# E4-e: with exit 2 a program refuses the document only if a line of its error stream begins so. Any other exit 2 is no answer, whatever its words.
+REFUSES=re.compile(rb"(?m)^(?:refused|program|document|reader):")
+
+STACK_GUARD=b"m1 child: stack guard\r\n"
+
+def broke_off(row,k,out,err,code,reference):
+    """E4 only: a run that gave no answer although its exit is 2 or 0 (E4-e). Exit 2 refuses the document only without a record and with the line of
+    REFUSES on the error stream. And with exit 0 an image can tell in the record that it met its bound on open calls, or had no room for a line.
+    Ours has exit 3 and STACK_GUARD at that bound. resource_stop judges the other endings with 3, the memory guard among them."""
+    if k is not None or row["profile"] not in E4_PROFILES:
+        return False
+    if code==2:
+        return bool(out) or not REFUSES.search(err)
+    end=prefix(out,reference)[1]
+    line,lf,_=out[end:].partition(b"\n")
+    due=reference[end:reference.find(b"\n",end)+1]
+    if code and (code,err)!=(3,STACK_GUARD) or not line or due.startswith(line+lf):
+        return False
+    try:
+        paid=decode(due)
+        return any(stop_record(paid,last_debit(out,end),cause).startswith(line+lf) for cause in own_causes(paid))
+    except INVALID:
+        return False
 
 def build_refusal(row,source,*,frozen_root=None):
     """The verdict on a row without an offer. The writer of the units must refuse its start, for the same kind of fault.
@@ -348,7 +407,7 @@ def build_refusal(row,source,*,frozen_root=None):
 def diagnostic(err,code,out,row):
     if before_decode(out,err,code):
         return dict(exact=True,paired=True,minimum_length=True)
-    name=RESOURCE_ERRORS.get(err)
+    name=resource_name(err)
     # An image of E2 or E3 makes its pool after the grounds, and says "memory guard" when that storage fails. No record is out then.
     length=(not out if name==SEEDING else name!=b"memory guard" or later(row) and not out or
             out.count(b"\n")>=2+int(bool(row.get("reading"))))
@@ -480,8 +539,11 @@ def violation(out,end,frozen):
                     return stop_record(ran,latest,stop["cause"])!=target
                 return any(encode(ran.get(x))!=encode(paid.get(x))
                            for x in ("kind","site","visit","observer","batch","start","reading"))
-        if not any(stop_record(paid,latest,cause).startswith(line) for cause in ("memory guard","stack guard")):
+        e4=paid["start_context"]["descriptors"]["profile"] in E4_PROFILES
+        if not any(stop_record(paid,latest,cause).startswith(line) for cause in (own_causes(paid) if e4 else ("memory guard","stack guard"))):
             return True
+        if e4:
+            return bool(lf) and not own_end(out[:end],decode(line)).startswith(rest)
         envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
         return False
     except INVALID:
@@ -507,7 +569,7 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
     k,end=prefix(out,frozen)
     count=out.count(b"\n")
     tail=len(out)-out.rfind(b"\n")-1
-    name=RESOURCE_ERRORS.get(err)
+    name=resource_name(err)
     failed=name==b"record transport"
     guard=name==b"memory guard"
     pool=not out and (name==SEEDING or guard and later(row))
@@ -713,6 +775,11 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         valid_live=bool(valid_live and (before or sent and bound(wire,sent)) and
                         r["process"]==r.get("completed_process",r["process"])==r.get("loaded",r)["process"])
     root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
+    if broke_off(row,k,out,err,code,reference):
+        matched,end=prefix(out,reference)
+        outcome="established mismatch" if wrong(end) else "incomplete"
+        result=dict(conclusion=outcome,comparison=outcome,reason="a run that broke off, with exit %d"%code,actions=m["actions"],first=None)
+        return verdict(finish(row,mode,fields["image"],v,out,code,triples,matched,False,result,valid_live))
     if row.get("terminal_class")=="refusal" and code not in (3,4):
         return verdict(refused(row,mode,fields["image"],v,out,err,code,triples,m["actions"],valid_live,before=before,root=root))
     if before:
@@ -760,8 +827,9 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         transport(v,out)
         require(v["stdout_transport"]=="ok","unexpected transport stop")
     except INVALID as exc:
-        # Transport evidence alone cannot establish a program violation.
-        if ending and result["conclusion"]!="established mismatch":
+        # Transport evidence alone cannot establish a program violation. Nor can words beside a right record of E4 (E4-f): they are only no pass.
+        if (ending and result["conclusion"]!="established mismatch" or
+                row["profile"] in E4_PROFILES and k is None and code==0 and out==reference):
             result.update(conclusion="incomplete",comparison="incomplete")
         else:
             result.update(comparison="established mismatch")

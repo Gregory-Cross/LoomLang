@@ -141,7 +141,7 @@ class P2GateTests(unittest.TestCase):
             self.withheld("row", type(None), row={name: None})
         # A size that disagrees with its digest was never frozen together with it.
         self.withheld("row", type(None), row=dict(source=dict(asked()["row"]["source"], bytes=1)))
-        for profile in ("a4-pair", "a1-add-pair", "unregistered"):
+        for profile in ("a5-pair", "a1-add-pair", "unregistered"):
             self.withheld("row", type(None), row=dict(profile=profile))
         # A profile of E3 for a start of E2: the manifest is another start's then.
         self.withheld("build", type(None), row=dict(profile="a3a-pair"))

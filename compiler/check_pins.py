@@ -473,6 +473,7 @@ def check(root, limit, selected):
         (c / "m2/development/a1_offer.py", ("FROZEN_E3",), "SHA-256 of the sorted subject digests of the frozen E3 starts"),
         (c / "m2/development/e3_offer.py", ("REFERENCE_STREAMS",), "SHA-256 over the evaluator's streams of the E3 cases that run"),
         (c / "m2/integration/p2_verify_test.py", ("RECORD_DIGESTS",), "SHA-256 of three written subject records"),
+        (c / "m2/development/a4_ends.py", ("REFERENCE",), "SHA-256 of the evaluator's streams at its limits"),
     ):
         table = literals(file)
         for key in keys:

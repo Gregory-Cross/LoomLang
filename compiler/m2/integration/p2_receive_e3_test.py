@@ -67,6 +67,8 @@ DEMANDS = (
     ("a width in quotes", b'["natural",3,"011"]', b'["natural","3","011"]', "a natural entry", "/pool/b"),
     ("a natural without a width", b'["natural",3,"011"]', b'["natural","011"]', "a natural entry", "/pool/b"),
     ("one natural in two spellings", b'"n":1', b'"n":6', "two entries with one value", "/pool/b"),
+    ("ten in two spellings", b'"n":1,"b":["natural",3,"011"]', b'"n":10,"b":["natural",4,"0101"]', "two entries with one value", "/pool/b"),
+    ("one in two spellings", b'"n":1,"b":["natural",3,"011"]', b'"n":1,"b":["natural",1,"1"]', "two entries with one value", "/pool/b"),
     ("zero in two spellings", b'"n":1', b'"n":0', "two entries with one value", "/pool/z"),
     ("a case without a payload", b'["case","a",3,2,"t"]', b'["case","a",3,2]', "a case entry", "/pool/c"),
     ("a case with a number in quotes", b'["case","a",3,2,"t"]', b'["case","a",3,"2","t"]', "a case entry", "/pool/c"),
@@ -151,7 +153,7 @@ class ReceiveE3Tests(unittest.TestCase):
                 self.assertIs(type(E.read(GOOD.replace(old, new))), E.Offer)
 
     def test_another_edition(self):
-        for profile in (b"a2-pair", b"b3-pair", b"a4-pair"):
+        for profile in (b"a2-pair", b"b3-pair", b"a5-pair"):
             self.assertEqual(E.read(GOOD.replace(b"a3b-pair", profile)), OtherRoute(profile.decode()))
         with self.assertRaises(TypeError):
             E.read(GOOD.decode())

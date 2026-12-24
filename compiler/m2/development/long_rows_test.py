@@ -74,10 +74,21 @@ class LongRowTests(unittest.TestCase):
     def test_the_gate_takes_it_for_edition_3(self):
         """So the launcher asks the gate, and p2_runs.table counts it as gated."""
         row = table()
-        self.assertEqual((p2_runs.family(row, "production"), {s: p2_runs.E3_SUITES.get(s) for s in a1_emit.LONG_SUITES}), ("E3", a1_emit.LONG_SUITES))
+        self.assertEqual((p2_runs.family(row, "production"), {s: p2_runs.LATER_SUITES.get(s) for s in a1_emit.LONG_SUITES}), ("E3", a1_emit.LONG_SUITES))
         for change in (dict(profile="a2-pair"), dict(build_mode="development")):
             with self.assertRaises(ValueError):
                 p2_runs.family(dict(row, **change), "production")
+
+    def test_a_row_of_edition_4(self):
+        """The same way for a division, up to the gate. There a long row of E4 needs its table in the tree, as each row of E4 does."""
+        case = K.KEPT["45 divided by 6"]
+        raw = a1_emit.written(case.start)
+        stream, end = long_rows.measured(case.lines, raw, case.observer, 1 << 24)
+        row = dict(table(), suite="E4-A4-LONG", profile="a4-pair", source=long_rows.bind(raw), stream=stream, end=end, reference_stderr=long_rows.bind(b""))
+        got = a1_emit.expectations(*named(row, source=long_rows.bind(raw)))[0]
+        self.assertEqual(S.row_tests(compare, got, receipt(got)), dict.fromkeys(S.ROW_TESTS, True))
+        self.refused("long row$", dict(row, suite="E3-A3B-LONG"), source=long_rows.bind(raw))
+        self.assertEqual((p2_runs.family(row, "production"), p2_runs.untabled(row)), ("E4", "there is no table of stored starts E4-A4-LONG in this tree"))
 
     def test_no_other_way_passes_it(self):
         """The plain comparer asks for the bytes of the stream and of the floors, and such a plan has none."""
@@ -136,6 +147,27 @@ class LongRowTests(unittest.TestCase):
             before = account.end
             account.take(record)
             self.assertEqual([b - a for a, b in zip(before, account.end)], [0, *more], record)
+
+        head = dict(kind="private-structure", transition="rule-selection", selection="matched", selected=dict(substitution=["x", "y"]))
+        division = commit("divmod", 6, natural_stages=["q", "r"], slots=["q", "r"])  # two numbers and their pair
+        by_zero = commit("divmod", 3, slots=["zero", "x"])
+        for record, more in ((head, (2, 0)), (dict(head, selection="unmatched"), (0, 0)), (division, (3, 3)), (by_zero, (3, 1))):
+            before = account.end
+            account.take(record)
+            self.assertEqual([b - a for a, b in zip(before, account.end)], [0, *more], record)
+
+    def test_the_standing_zero(self):
+        """A program that divides makes a zero before its first event, if it holds none. One that doesn't divide makes none."""
+        start = K.KEPT["45 divided by 6"].start
+        self.assertNotIn(0, start["pool"].values())
+        site = next(k for k, x in start["program"]["definitions"]["d"]["sites"].items() if x[:2] == ["prim", "divmod"])
+        other = copy.deepcopy(start)
+        other["program"]["definitions"]["d"]["sites"][site][1] = "mul"
+        plain = long_rows.Account(other).end
+        self.assertEqual(long_rows.Account(start).end, [plain[0] + 1, 0, plain[2] + 1])
+        for zero in (0, ["natural", 1, "0"]):
+            held = [long_rows.Account(dict(s, pool=dict(s["pool"], none=zero), builtin_pool=[*s["builtin_pool"], "none"])).end for s in (start, other)]
+            self.assertEqual(held, [[plain[0] + 1, 0, plain[2] + 1]] * 2)
 
     def test_the_tool_reads_a_stream(self):
         stream, end = long_rows.measured(CASE.lines, RAW, CASE.observer, 1 << 24)

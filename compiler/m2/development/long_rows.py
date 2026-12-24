@@ -1,4 +1,4 @@
-"""Make the frozen rows of one long run of edition 3 from the reference evaluator alone. Windows.
+"""Make the frozen rows of one long run of edition 3 or 4 from the reference evaluator alone. Windows.
 
 python -B long_rows.py START.json NEW_DIR EVALUATOR_BUILD [--bytes N]
 
@@ -10,7 +10,8 @@ modes). The file has no time and no path of this computer: anybody who repeats t
 `end` is the number of holds, owners and blocks that a run has acquired at its end. It comes from the start and the stream by the rules of S2, and
 from no image. The offer comes from the compiler's own writer; the gate reads the start again by itself before it lets an image have it.
 
-The rows lie where the plan says, so a table may stand outside this repository. stream_compare.py --answer long-row runs them.
+The rows lie where the plan says, so a table of edition 3 may stand outside this repository. The gate lets a row of edition 4 through only if the same
+row stands in frozen/A1/addenda/E4-A4-LONG/CONTROLS.json of this tree. stream_compare.py --answer long-row runs them.
 """
 import argparse
 import hashlib
@@ -62,17 +63,23 @@ class Account:
         # The image makes the empty tuple and none itself if no entry is one.
         empty = any(map(unit, held))
         none = any(type(v) is list and v[:4] == ["case", "option", 2, 0] and unit(pool[v[4]]) for v in held)
-        self.blocks = len(reached) + (not empty) + (not none)
+        # A program with a division makes the zero of n divided by 0 itself, if no entry that it holds is one.
+        divides = any(x[:2] == ["prim", "divmod"] for d in start["program"]["definitions"].values() for x in d["sites"].values())
+        zero = any(v == 0 if type(v) is int else v[:2] == ["natural", 1] and v[2] == "0" for v in held)
+        self.blocks = len(reached) + (not empty) + (not none) + (divides and not zero)
         self.pool, self.owners = self.blocks + sum(len(below(v)) for v in held) + (not none), 0
 
     def take(self, record):
         if record["kind"] == "private-event" and record["phase"] == "Commit":
             self.owners += record["event"] != "call"
             if stream_compare.formed(record):
-                self.blocks += 1
-                self.owners += len(record["fragments"][-1]["publication"].get("slots", ()))
+                made = record["fragments"][-1]["publication"]
+                self.blocks += 1 + len(made.get("natural_stages", ()))  # a division by a positive number makes its two numbers besides
+                self.owners += len(made.get("slots", ()))
         elif record.get("transition") == "analysis-select":
             self.owners += record["selection"]["kind"] != "else"
+        elif record.get("transition") == "rule-selection" and record["selection"] == "matched":
+            self.owners += len(record["selected"]["substitution"])  # each variable of the chosen head
 
     @property
     def end(self):
@@ -123,7 +130,7 @@ def rows(build, raw, limit):
     """The rows of one start, and the two offers."""
     start = json.loads(raw)
     profile = start["context"]["descriptors"]["profile"]
-    need(profile in E3_PROFILES and "reading" not in start, "no start of edition 3 without a reading")
+    need(profile in E3_PROFILES and "reading" not in start, "no start of edition 3 or 4 without a reading")
     suite = next(name for name, of in LONG_SUITES.items() if of == profile)
     out, offers = [], {}
     for observer in OBSERVERS:

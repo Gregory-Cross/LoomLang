@@ -507,7 +507,7 @@ def later(row):
 # A row whose stream is too long for a file. It names the stream by digest, bytes and records, and the holds at its end. A plan names
 # it with this answer, and only development/stream_compare.py can pass it. development/long_rows.py makes such a table.
 LONG="long-row-1"
-LONG_SUITES={"E3-A3A-LONG":"a3a-pair","E3-A3B-LONG":"a3b-pair"}
+LONG_SUITES={"E3-A3A-LONG":"a3a-pair","E3-A3B-LONG":"a3b-pair","E4-A4-LONG":"a4-pair"}
 
 
 def arm(row):

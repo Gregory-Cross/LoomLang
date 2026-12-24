@@ -1,7 +1,8 @@
-"""The one way from a wire of E2 or E3 to the bytes that may be sent. Every other answer than Match is withheld.
+"""The one way from a wire of E2, E3 or E4 to the bytes that may be sent. Every other answer than Match is withheld.
 
 One kind of run has no Match: a program of E3 with a ground of its own. Nothing of it is compiled, so there is no record to
-compare. Its answer is OnlyReports, a kind of its own. The row, the manifest and the judge here must all three say it.
+compare. Its answer is OnlyReports, a kind of its own. The row, the manifest and the judge here must all three say it. E4 is not there yet: its
+first gated launch allows Match only, so such a program of E4 is withheld.
 
 The caller hands over what it has: bytes, the frozen row, the manifest and the bytes of the locked image. It hands over no
 answer and no digest that it made itself. What each byte string must be comes from the row, which was frozen before the
@@ -25,6 +26,7 @@ from p2_verify import Answer, BuildExport, ByteBinding, ExpectedPurchase, Limits
 LIMITS = Limits(items=10_000_000, text_bytes=100_000_000, record_bytes=32_000_000, mismatch_bytes=64_000_000, start_bytes=16_000_000)
 MODES = ("production", "development")
 NO_RECORD = "none: the program has a ground, so its image only reports"
+ONLY_MATCH = ("a4-pair",)  # whose first gated launch is still to come
 
 
 @dataclass(frozen=True)
@@ -79,7 +81,7 @@ def _file(row, name, raw):
 
 def _purchase(row, start, frame, record, manifest, approved, image):
     _need(type(row) is dict and type(manifest) is dict, "row", "no row or no manifest")
-    _need(type(row.get("profile")) is str and (row["profile"] in LACKS or row["profile"] in e3.PROFILES), "row", "no profile of E2 or E3")
+    _need(type(row.get("profile")) is str and (row["profile"] in LACKS or row["profile"] in e3.PROFILES), "row", "no profile of E2, E3 or E4")
     texts = [row.get(name) for name in ("suite", "fixture_key", "variant", "observer", "build_mode")]
     _need(all(type(text) is str and text for text in texts), "row", "no name of its own")
     _need(row["build_mode"] in MODES, "row", "no mode of a build")
@@ -89,6 +91,8 @@ def _purchase(row, start, frame, record, manifest, approved, image):
     _need(built == [source.digest, row["profile"], row["build_mode"]], "build", "the manifest of another start, profile or mode")
     _need("plant" in manifest and manifest["plant"] is None, "build", "the manifest of a planted image")
     export = manifest.get("export")
+    _need(row["profile"] not in ONLY_MATCH or not row.get("only_reports") and export != NO_RECORD, "row",
+          "a program that its image only reports, and the first gated launch of this edition allows Match only")
     if row.get("only_reports") is True and row["profile"] in e3.PROFILES:
         _need(export == NO_RECORD, "build", "a record of a program that its image only reports")
         return ExpectedPurchase(" ".join(texts), row["profile"], source, "frozen emitted_offer", row["observer"], offered, None)

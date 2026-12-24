@@ -1,6 +1,7 @@
-"""The independent receiver of edition E3: what do these exact bytes say, and what must the image answer?
+"""The independent receiver of editions E3 and E4: what do these exact bytes say, and what must the image answer?
 
-Written from editions/E3/EDITION.md (E3-a, E3-d and the schedule of E3-e) and PROGRAM-INPUT.md. It imports nothing of the
+Written from editions/E3/EDITION.md (E3-a, E3-d and the schedule of E3-e) and PROGRAM-INPUT.md. A document of E4 is one of E3, and its program
+has seven more operations. None of them adds a ground: a wrong operand is an answer of the run. It imports nothing of the
 emitter, the image or the reference. The text, the frame and the kinds of answers are those of p2_receive, which keeps
 edition E2 to itself. read() takes the frame alone. judge() also takes the program that p2_resolve found in the bought start.
 """
@@ -15,7 +16,8 @@ from p2_receive import (
 from p2_verify import Answer, SubjectData, ValidatedOffer
 
 
-PROFILES = ("a3a-pair", "a3b-pair")
+PROFILES = ("a3a-pair", "a3b-pair", "a4-pair")
+BINARY = ("add", "sub", "compare", "mul", "divmod", "shl", "shr", "and", "or", "xor")  # the last seven in E4 alone, which p2_resolve sees to
 BUILT_IN = {"option": "2", "order": "3", "truth": "2"}
 MARKS = frozenset(".(),\u27e8\u27e9")  # of the printed form of a value; no declared choice has one in its name
 AFTER = ("before-quote", "hold", "commit")
@@ -492,7 +494,7 @@ def _screened(definitions, entry):
             if node[0] == "call" and node[1] not in met:
                 met.add(node[1])
                 waiting.append(node[1])
-            if node[0] in ("add", "sub", "compare", "get", "length"):
+            if node[0] in (*BINARY, "get", "length"):
                 for operand in node[1:]:
                     while sites[operand][1][0] == "let":
                         operand = sites[operand][1][2]
@@ -509,7 +511,7 @@ def _waits(offer, definitions, pool, reached):
     if any(form == "rules" for _, _, (form, _), _ in definitions):
         return RULES
     nodes = [node for _, _, _, sites in definitions for _, node in sites]
-    if any(node[0] in ("add", "sub", "compare") and node[1] == node[2] for node in nodes):
+    if any(node[0] in BINARY and node[1] == node[2] for node in nodes):
         return SHARED
     # The image keeps a number of the pool in a word whose largest value means "more", and a written one in a whole word.
     if (any(node[0] == "case" and _less(WORD, node[2]) for node in nodes)

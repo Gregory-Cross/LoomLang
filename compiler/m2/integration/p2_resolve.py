@@ -1,8 +1,8 @@
 """The verifier's own reading of an original start: which site, definition or binder each written name means.
 
 It reads the start's bytes and nothing that a compiler or a build made, and imports only the standard library. It serves
-P2-1 (SUBJECT-RECORD.md of SPEC-P2 R3, edition E2) and P2-2 (SUBJECT-RECORD-E3.md, edition E3). A start that it cannot
-read in one way is Invalid. It looks for no other document error: the receiver has done that. Work is bounded by a Budget.
+P2-1 (SUBJECT-RECORD.md of SPEC-P2 R3, edition E2), P2-2 (SUBJECT-RECORD-E3.md, edition E3) and P2-3, which PROPOSED is P2-2
+with the seven more operations of a prim that edition E4 has. A start that it cannot read in one way is Invalid. It looks for no other document error: the receiver has done that. Work is bounded by a Budget.
 """
 
 import json
@@ -94,8 +94,10 @@ def fields(value, *names):
     return [index[name] for name in names]
 
 
-# The edition of a purchase: its version, and whether it writes the forms of E3.
-VERSIONS = {"a2-tuple-pair": "P2-1", "a2-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2"}
+# The edition of a purchase: its version. Each version after the first writes the forms of E3, and has its own operations of a prim.
+VERSIONS = {"a2-tuple-pair": "P2-1", "a2-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2", "a4-pair": "P2-3"}
+PRIMS = {"P2-2": ("add", "sub", "compare")}
+PRIMS["P2-3"] = (*PRIMS["P2-2"], "mul", "divmod", "shl", "shr", "and", "or", "xor")
 
 
 class _Definition:
@@ -125,8 +127,8 @@ class _Definition:
 class _Reader:
     """The rows of one program. It is resolved once, and each site is reached by one way."""
 
-    def __init__(self, definitions, budget, new):
-        self.budget, self.new = budget, new
+    def __init__(self, definitions, budget, new, prims=()):
+        self.budget, self.new, self.prims = budget, new, prims
         self.definitions = [_Definition(name, value, budget, new) for name, value in budget.sequence(definitions, kind=Members)]
         self.targets = {d.name: position for position, d in enumerate(self.definitions)}
 
@@ -188,7 +190,7 @@ class _Reader:
             require(len(rest) == (1 if word == "length" else 2))
             return (word, *map(d.site, rest)), rest
         if word == "prim" and self.new:
-            require(len(rest) == 2 and rest[0] in ("add", "sub", "compare"))
+            require(len(rest) == 2 and type(rest[0]) is str and rest[0] in self.prims)
             sides = self.budget.sequence(rest[1], 2, kind=list)
             # Both sides may name one site. It is one subtree, in one scope.
             return (rest[0], *map(d.site, sides)), sides[:1] if sides[0] == sides[1] else sides
@@ -282,7 +284,7 @@ def resolve(raw, profile, budget):
     require(type(context) is Members and type(dict(context).get("descriptors")) is Members)
     require(dict(dict(context)["descriptors"]).get("profile") == profile)
     entry, definitions = fields(index["program"], "entry", "definitions")
-    reader = _Reader(definitions, budget, version == "P2-2")
+    reader = _Reader(definitions, budget, version in PRIMS, PRIMS.get(version, ()))
     require(type(entry) is str and entry in reader.targets)
     position = reader.targets[entry]
     require(len(reader.definitions[position].parameters) == 1 and not reader.definitions[position].ruled)

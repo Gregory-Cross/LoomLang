@@ -20,7 +20,7 @@ FIXED = {"export": "b", "schedule": "no-external-interruption", "scope": "serial
 # The forms without a row, for each profile of the edition. The other recognized forms have rows.
 LACKS = {"a2-tuple-pair": {"add", "sub", "get", "length", "case"}, "a2-pair": {"case"}}
 # Names that PROGRAM-INPUT gives to other routes. They are known, so they are no unknown-profile ground.
-ELSEWHERE = {"b2-pair", "b3-pair", "b4-pair", "b8-pair", "b11-pair", "b13-pair", "a1-add-pair", "a3a-pair", "a3b-pair"}
+ELSEWHERE = {"b2-pair", "b3-pair", "b4-pair", "b8-pair", "b11-pair", "b13-pair", "a1-add-pair", "a3a-pair", "a3b-pair", "a4-pair"}
 # An unknown name enables no form beyond those of PROGRAM-INPUT for every profile (E2-d 2).
 ENABLED = {"add", "sub", "get", "length"}
 CHOICES = {"option": 2, "order": 3, "truth": 2}

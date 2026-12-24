@@ -1,7 +1,7 @@
 """Separate pre-entry comparison of the build's subject record, over validated receiver data.
 
 The build supplies its record bytes and nothing else. The purchase binds the original start, whose program this module's
-sibling p2_resolve resolves, and the profile, which selects P2-1 or P2-2. All else comes from the received offer. The
+sibling p2_resolve resolves, and the profile, which selects P2-1, P2-2 or P2-3. All else comes from the received offer. The
 caller binds one receiver result to the exact captured frame. This module has no receiver, issuer, output, or launcher.
 Only Match is eligible for a subsequent entry gate.
 """
@@ -9,7 +9,7 @@ Only Match is eligible for a subsequent entry gate.
 from dataclasses import dataclass, field
 from hashlib import sha256
 
-from p2_resolve import Budget, Capped as _Capped, Invalid as _Invalid, keeps, require as _require, resolve
+from p2_resolve import PRIMS as LATER, Budget, Capped as _Capped, Invalid as _Invalid, keeps, require as _require, resolve
 
 
 FRAME_BYTES = 8_000_000
@@ -179,11 +179,11 @@ def _catalogue_table(catalogue, mapping, occurrences, budget, version):
             _require(len(value) == 2)
             _decimal(payload, budget)
         elif tag == "binary":
-            _require(version == "P2-2" and len(value) == 2)
+            _require(version in LATER and len(value) == 2)
             bits = budget.text(payload)
             _require(bits != "" and not bits.strip("01") and (len(bits) == 1 or bits[-1] == "1"))
         else:
-            _require(version == "P2-2" and tag == "case" and len(value) == 5)
+            _require(version in LATER and tag == "case" and len(value) == 5)
             budget.text(payload)
             _decimal(value[2], budget)
             _decimal(value[3], budget)
@@ -313,12 +313,12 @@ def _subject(data, resolution, budget, limit):
     _pairs(data.mapping, budget, budget.text)
     _declarations(data.declarations, budget)
     # P2-1 has no place for declarations, so none may be passed over in silence.
-    _require(resolution.version == "P2-2" or not data.declarations)
+    _require(resolution.version in LATER or not data.declarations)
     table = _catalogue_table(data.catalogue, data.mapping, resolution.occurrences, budget, resolution.version)
     tree = (data.program, resolution.entry, resolution.definitions)
     return (
         resolution.version, _EncodedAtom(tree, _measure(tree, limit)),
-        *((data.declarations,) if resolution.version == "P2-2" else ()),
+        *((data.declarations,) if resolution.version in LATER else ()),
         resolution.occurrences, table, data.profile, data.build,
         data.descriptors, data.admission, data.mapping,
     )

@@ -4,8 +4,10 @@ python -B stream_compare_test.py
 stream_compare_test.json has small starts and the evaluator's stream for each. The context of the start, which every event repeats, is kept once.
 Each right stream is taken as it is, and each planted fault is refused with the reason that it has, although both sides show the same bytes.
 Then whole comparisons run, with a small process in the place of the evaluator and a thread in the place of the launcher and the image."""
+import contextlib
 import copy
 from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
@@ -14,6 +16,7 @@ import tempfile
 import threading
 import types
 import unittest
+import unittest.mock
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
@@ -23,7 +26,7 @@ import compare
 import stream_compare as S
 
 sys.path.append(str(HERE.parents[1] / "m1/machine"))  # image.py, for a reader that is told to stop
-for name, value in dict(stop_record=a1_compare.stop_record, envelopes=a1_compare.envelopes, subject_cut=a1_compare.subject_cut, DEPTH=a1_emit.DEPTH, E3_PROFILES=a1_emit.E3_PROFILES).items():
+for name, value in dict(stop_record=a1_compare.stop_record, envelopes=a1_compare.envelopes, subject_cut=a1_compare.subject_cut, own_end=a1_compare.own_end, REFUSES=a1_compare.REFUSES, DEPTH=a1_emit.DEPTH, E3_PROFILES=a1_emit.E3_PROFILES, LONG=a1_emit.LONG).items():
     setattr(S, name, value)
 
 
@@ -96,6 +99,31 @@ def faults():
     yield "the report of another start", changed("a report", 0, ("start",), "x"), "a report", "record of another purchase"
     yield "a report after an event", [k("after a commit")[0], for_case(KEPT["after a commit"], k("a report")[0])], "after a commit", "pre-entry in place of public-projection"
     yield "nothing", [], "a report", "no end"
+    d = "45 divided by 6"
+    at = next(i for i, r in enumerate(KEPT[d].records) if r.get("event") == "divmod")
+    stage, commit = (next(j for j, f in enumerate(KEPT[d].records[at]["fragments"]) if f["phase"] == phase) for phase in ("Stage", "Commit"))
+    parts = ("fragments", commit, "publication", "natural_stages")
+    yield "one name for the three values", changed(d, at, ("fragments", commit, "publication", "reference"), ["formed", 1]), d, "a division for 8 gives the names"
+    yield "quotient and remainder with exchanged numbers", changed(d, at, parts, lambda two: [dict(two[0], reference=["formed", 2]), dict(two[1], reference=["formed", 1])]), d, "a division for 8 gives the names"
+    yield "the pair before its parts, in the Stage alone", changed(d, at, ("fragments", stage), lambda f: dict(f, reference=["formed", 1])), d, "a division for 8 gives the names"
+    yield "the remainder first", changed(d, at, parts, lambda two: [dict(two[1], reference=["formed", 1]), dict(two[0], reference=["formed", 2])]), d, "with other numbers than it paid for"
+    yield "a digit more than was paid", changed(d, at, (*parts, 0, "binary_digits"), "0111"), d, "with other numbers than it paid for"
+    yield "the slots exchanged", changed(d, at, ("fragments", commit, "publication", "slots"), lambda two: two[::-1]), d, "whose pair has the slots"
+    yield "no numbers", changed(d, at, parts, []), d, "a division for 8 gives the names"
+    yield "the same line after a formation more", changed(d, at, ("latest_debit", 1), 0), d, "number 3 after 0 formations"
+    yield "a division under E3", k(d), d, "formation 1 gives the names"
+    z = "7 divided by 0"
+    at = next(i for i, r in enumerate(KEPT[z].records) if r.get("event") == "divmod")
+    last = len(KEPT[z].records[at]["fragments"]) - 1
+    yield "a division by zero that counts three", changed(z, at, ("fragments", last, "publication", "reference"), ["formed", 3]), z, "a division for 3 gives the names"
+    yield "a division by zero that forms its zero", changed(z, at, ("fragments", last, "publication", "slots", 0), ["formed", 1]), z, "whose pair has the slots"
+    p = "45 times 6"
+    at = next(i for i, r in enumerate(KEPT[p].records) if r.get("event") == "mul")
+    yield "a product that counts three", changed(p, at, ("fragments", -1, "publication", "reference"), ["formed", 3]), p, "formation 1 gives the names"
+    yield "an analysis of E4 under a3a-pair", k("a division in an arm"), "a division in an arm", "unknown structure"
+
+
+UNDER = {"a division under E3": "a3b-pair", "an analysis of E4 under a3a-pair": "a3a-pair"}
 
 
 class Pipe:
@@ -121,8 +149,8 @@ class Launcher:
             self.data = self.stream.read()
             self.eof = True
 
-    def __init__(self, out, code=0):
-        self.out, self.code = out, code
+    def __init__(self, out, code=0, words=b""):
+        self.out, self.code, self.words = out, code, words
 
     @staticmethod
     def process_identity(process):
@@ -142,20 +170,20 @@ class Launcher:
         line = json.dumps(live, sort_keys=True, separators=(",", ":")).encode() + b"\n"
         bound = lambda data: dict(bytes=len(data), sha256=sha256(data).hexdigest())
         return dict(status="ATTESTED", input_released=True, events=["verified-mapped-image"], process=process, loaded=dict(process=process), completed_process=process, offered_wire=bound(raw),
-                    actual_child_stdin=dict(bound(raw), EOF=True, final=True), stdout=dict(out, final=True), stderr=dict(bytes=0, final=True), exit=code, terminal_exit=code,
+                    actual_child_stdin=dict(bound(raw), EOF=True, final=True), stdout=dict(out, final=True), stderr=dict(bytes=len(self.words), hex=self.words.hex(), final=True), exit=code, terminal_exit=code,
                     capture=dict(launched=True, drainer_ran=True, early_close=False, digests_ok=True, exited_before_deadline=True, killed=False, exit=code, eof_before_deadline=True, eof=True,
                                  overflow=False, live_bytes=len(line), challenge="0" * 32),
                     live=dict(bound(line), hex=line.hex(), error=None), environment=dict(LOOM_M2_CHALLENGE="0" * 32), worker_stopped=dict.fromkeys(("ready", "stdin", "stdout", "stderr"), True))
 
 
-def verdict(case, left, right, exits=(0, 0)):
-    """The receipt of one whole comparison: the evaluator prints `left`, the image `right`."""
+def verdict(case, left, right, exits=(0, 0), words=b""):
+    """The receipt of one whole comparison: the evaluator prints `left`, the image `right`, and `words` on its error stream."""
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         (root / "left").write_bytes(left)
         code = "import sys\nsys.stdin.buffer.read()\nsys.stdout.buffer.write(open('left','rb').read())\nsys.stdout.flush()\nsys.exit(%d)" % exits[0]
         plan = dict(subject=dict(sha256="5" * 64))
-        return S.execute(Launcher(right, exits[1]), compare, plan, None, a1_emit.written(case.start), case.observer, root, [sys.executable, "-I", "-c", code], dict(os.environ), 30, 1 << 24, 1 << 22)
+        return S.execute(Launcher(right, exits[1], words), compare, plan, None, a1_emit.written(case.start), case.observer, root, [sys.executable, "-I", "-c", code], dict(os.environ), 30, 1 << 24, 1 << 22)
 
 
 class StreamCompareTests(unittest.TestCase):
@@ -199,9 +227,12 @@ class StreamCompareTests(unittest.TestCase):
         seen = 0
         for what, lines, name, reason in faults():
             with self.subTest(what):
-                self.assertIn(reason, str(said(KEPT[name], lines)))
+                case = KEPT[name]
+                start = copy.deepcopy(case.start)
+                start["context"]["descriptors"]["profile"] = UNDER.get(what, start["context"]["descriptors"]["profile"])
+                self.assertIn(reason, str(said(case, lines, start)))
                 seen += 1
-        self.assertEqual(seen, 27)
+        self.assertEqual(seen, 40)
 
     def test_a_stop_after_a_commit_that_no_schedule_orders(self):
         case = KEPT["after a commit"]
@@ -228,7 +259,58 @@ class StreamCompareTests(unittest.TestCase):
                     self.assertIsNone(S.guard_stop(before, line, stop.replace(b'"memory guard"', b'"memory gaurd"')))
                     kinds.add(paid["event"])
                 before = line if paid["kind"] == "private-event" else before
-        self.assertEqual(kinds, {"call", "entry", "local"})
+        self.assertEqual(kinds, {"entry", "local", "literal", "call", "mul", "divmod"})
+
+    def test_what_follows_a_guard_inside_three_open_analyses(self):
+        """After the stop record come three cuts and then the projection. One with a stop leaves the run incomplete, one with a result is a mismatch."""
+        case = KEPT["three open analyses"]
+        at = next(i for i, r in enumerate(case.records) if r.get("occurrence") == "s" and r["kind"] == "private-event")
+        before = next(x for x, r in zip(reversed(case.lines[:at]), reversed(case.records[:at])) if r["kind"] == "private-event")
+        stop = a1_compare.stop_record(case.records[at], json.loads(before)["latest_debit"], "memory guard")
+        enters = [r for r in case.records[:at] if r.get("transition") == "analysis-enter"]
+        self.assertEqual(len(enters), 3)
+        cuts = [a1_emit.encode(a1_compare.subject_cut(r, json.loads(stop))) for r in reversed(enters)]
+        last = case.records[-1]
+        stopped = dict(last, projection=dict({k: v for k, v in last["projection"].items() if k != "result"}, stop=dict(cause="memory guard")), private_projection_accesses=[])
+        whole = b"".join(case.lines)
+        for end, due in ((stopped, "incomplete"), (last, "established mismatch")):
+            image = b"".join([*case.lines[:at], stop, *cuts, a1_emit.encode(end)])
+            self.assertEqual(verdict(case, whole, image, (0, 0))["conclusion"], due)
+
+    def test_a_stack_stop_needs_the_open_calls_of_the_image(self):
+        """The guard stops the call that is one too many, so a call with fewer activations before it is no stop of the guard."""
+        case = KEPT["after a ruled call"]
+        at = next(i for i, r in enumerate(case.records) if r.get("event") == "call")
+        before = next((x for x, r in zip(reversed(case.lines[:at]), reversed(case.records[:at])) if r["kind"] == "private-event"), None)
+        paid = {k: v for k, v in case.records[at].items()}
+        paid["terminal"] = {"commit": paid["terminal"]["commit"]}
+        stop = a1_compare.stop_record(paid, json.loads(before)["latest_debit"] if before else [0, 0], "stack guard")
+        with unittest.mock.patch.object(S, "DEPTH", paid["activation"]):
+            self.assertEqual(S.guard_stop(before, a1_emit.encode(paid), stop), "stack guard")
+        with unittest.mock.patch.object(S, "DEPTH", paid["activation"] + 1):
+            self.assertIsNone(S.guard_stop(before, a1_emit.encode(paid), stop))
+
+    def test_main_takes_the_depth_from_the_manifest(self):
+        """The static comparison has the manifest of the image. Everything after it is cut off here."""
+        class Reached(Exception):
+            pass
+
+        def blob(path, limit):
+            if path.name == "offer":
+                raise Reached(S.DEPTH)
+            return path.read_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "static").write_text(json.dumps(dict(plan_sha256="p", status="MATCH", source_set=dict(stack=dict(D=1187)))), encoding="utf-8")
+            (root / "build").write_bytes(b"")
+            plan = dict(input_transport="M2-offer-1", a1=dict(plant=None), g2={}, build=dict(path=str(root / "build")))
+            launcher = types.SimpleNamespace(read_plan=lambda path, digest: plan, checked_file=lambda item: None, blob=blob, digest=lambda raw: "s", read_json=json.loads)
+            argv = ["stream_compare.py", "--plan", "plan", "--comparison", str(root / "static"), "--build", str(root / "build"), "--reference-build", "r", "--offer", "offer", "--out", str(root / "out"),
+                    "--plan-sha256", "p", "--comparison-sha256", "s", "--answer", "frozen", "--observer", "ordinary", "--seconds", "1", "--bytes", "1", "--record-bytes", "1"]
+            with unittest.mock.patch.object(S, "DEPTH", 64), unittest.mock.patch.object(S, "setup", lambda m2: (launcher, None)), unittest.mock.patch.object(sys, "argv", argv), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                S.main()
+            self.assertEqual(json.loads((root / "out/receipt.json").read_text(encoding="utf-8"))["failure"], "Reached(1187)")
 
     def test_whole_comparisons(self):
         """Agreement needs a result and equal bytes. A difference is a mismatch only after the reference's own exit 0."""
@@ -245,11 +327,11 @@ class StreamCompareTests(unittest.TestCase):
                 self.assertEqual((got["conclusion"], got["first"]["not_counted"]), ("incomplete", ["the reference did not end by itself with exit 0"]))
                 # Bytes are missing: a mismatch only if the side without them has ended normally.
                 short = whole[:-9]
-                self.assertEqual([verdict(case, whole, short, (0, code))["conclusion"] for code in (0, 3)], ["established mismatch", "incomplete"])
+                self.assertEqual([verdict(case, whole, short, (0, code))["conclusion"] for code in (0, 2, 3)], ["established mismatch", "incomplete", "incomplete"])
 
     def test_a_fault_that_both_sides_share(self):
         for what, lines, name, _ in faults():
-            if what in ("a paid event with a stop of another cause", "a result after a failure", "a run that never stops"):
+            if what in ("a paid event with a stop of another cause", "a result after a failure", "a run that never stops", "the slots exchanged"):
                 got = verdict(KEPT[name], b"".join(lines), b"".join(lines))
                 self.assertEqual((got["conclusion"], "malformed" in got), ("incomplete", True), what)
 
