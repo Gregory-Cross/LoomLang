@@ -95,3 +95,7 @@ The runtime of the base has **no** count called `largest_alive`; it prints total
 - **Understood:** four kinds of things held; why 03 climbs and falls; that names make up 08 and the table 14; that 15 piles up. It expected 19 from a sensible system "provided it really releases those calls". It found where a limit of 100 would stop 08 and 15.
 - **Not understood:** whether it is bytes; that each picture has its own scale; "slots", "asked for by the step", "draft rule"; why the digits grow in 15; how 19 would look.
 - **Changed after that:** a line under each title, plainer words, a caption that names the digits in 15, and the course under the other rule as a line. **The changed form wasn't shown to anybody.**
+
+## 6. The owner's page, before a lay reader
+
+A subagent read a first form as the owner. It could decide 1 to 3, not 4 and 5. It asked for a column with the outcome of my leans, for what a compiled program does with an unread name, and for less history. The page was rewritten so ([results/owner.txt](results/owner.txt) has the numbers). **The rewritten page wasn't shown to anybody.** Setting 5 aside is my proposal; the draft still has it.

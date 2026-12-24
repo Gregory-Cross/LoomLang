@@ -1,36 +1,38 @@
 # For the owner: how much is held at one time
 
-PROPOSED. This takes the place of `next-editions/owner/MEMORY.md`. Every number is measured on programs of the shelf. Nothing is decided.
+PROPOSED, in place of `next-editions/owner/MEMORY.md`. The numbers are measured on programs of the shelf. Nothing is decided. **Your choices change these numbers, never an answer and never what a run pays.**
 
-**You can see it now, without a new edition.** A tool reads a program and the record of its run and draws how much was held at each step ([four pictures](../pictures/)). A limit would be a later edition.
+**You can see it now, without a new edition.** A tool reads a program and the record of its run and draws how much was held at each step ([four pictures](../pictures/)). A limit on it would be a later edition.
 
-**What is counted.** Digits and list places that the run has made and still holds, 1 for each call that isn't finished, 1 for each name that a waiting call keeps, and what the next step asks for. It isn't bytes, and the input is free.
+**What the draft counts:** digits and list places that the run has made and still holds, 1 for each unfinished call, 1 for each name that a waiting call keeps, and what the next step asks for. It isn't bytes, and what the user typed in is free.
 
-| The most held at one time | as in the draft | 1: handing over lets go | 2: unread names dropped | 3: names free |
+| The most held at one time | the draft | **with my three leans** | the same, but 2 the other way | the same, but 3 the other way |
 |---|---|---|---|---|
-| 03, the sum 3+2+1+0 | 18 | 16 | 14 | 11 |
-| 08, proof that a number is prime | 113 | 113 | 45 | 39 |
-| 10, Pell equation | 101 | 57 | 37 | 24 |
-| 14, table with changes | 71 | 71 | 65 | 65 |
-| 15, divisible by three, 96 digits | **780** | **17** | 90 | 491 |
+| 08, proof that a number is prime | 113 | **113** | 45 | 39 |
+| 10, Pell equation | 101 | **57** | 36 | 24 |
+| 14, table with changes | 71 | **71** | 64 | 64 |
+| 15, divisible by three, 96 digits | 780 | **17** | 17 | 17 |
 
 ## Yours to choose
 
 **1. A definition whose last act is to call another one. Does it still wait?**
-The draft says yes. Then program 15 needs 74 for 12 digits and 1514 for 192. If it lets go, 11 and 19. A compiled program of edition 4 really does let go: it holds the same 280 bytes for both lengths.
-*My lean: it lets go.* If wrong: the numbers of such programs change later, with a new edition.
-*A part that nobody had asked:* does this hold for the very first call too? With an exception for it, as in today's compiled programs, 17 becomes 19 and 57 becomes 78. *Lean: no exception*, one rule is easier to explain.
+The draft says yes. Then program 15 needs more and more for a longer number, though it has nothing to remember but a remainder. If it lets go, the need hardly grows.
+*My lean: it lets go, with no exception.* Compiled programs of edition 4 already do this, for all but the very first call; they need no change, since the rule only says how we count.
+*If wrong:* the numbers of such programs change, and that takes a new edition.
 
 **2. A name that nobody will read any more. Does it still count?**
-The old page said that dropping saves a third at most. **That was too little**: it had only looked at names that are never read at all. If a name goes after its last reading, programs 08 to 13 need only 37 to 63 of every 100 (113 becomes 45).
-*My lean: it still counts*, less firmly than before. One sees from the text at once how long a name lives. For the other answer one must look for the last reading in every branch. If wrong: a kinder rule can come later, but the numbers change.
+If it is dropped after its last reading, the larger programs need about half.
+*My lean: it counts*, but I'm less sure here than elsewhere. One sees at once from the text how long a name lives, and the present rules keep its value until then in compiled programs too. To drop it, one must look for the last reading in every branch.
+*If wrong:* a kinder rule can come later, again with new numbers and a new edition.
 
 **3. Do the names of waiting calls count at all?**
-In program 08 they are 95 of the 113. A compiled program needs room for them too.
-*My lean: they count*, else a program can hide a thousand things in waiting calls. The display must show the parts. If wrong: as in 2.
+In program 08 they are 95 of the 113 at the fullest moment. (Without them another moment is the fullest, with 39.)
+*My lean: they count.* A compiled program needs room for them too, and a program could otherwise hide a thousand things there. So the display must show the parts, not only the sum.
+*If wrong:* as in 2.
 
-**4. If work or building runs out at the same step, is the third lack noted too?** The shelf says nothing about it. *Lean: no.* If wrong: one more entry in a later edition.
+## Done this way unless you object
 
-**5. Is a repeated part of an answer written once, with pointers?** No program of the shelf has an answer long enough to matter. *Lean: once.* It can be left out here, since it has nothing to do with the limit.
+**4.** A step can lack work, building allowance and room at once. The report names the first two, as you decided, and says nothing of room.
+**5.** How an answer with repeated parts is written has nothing to do with this limit, and no program of the shelf needs it. It waits for a page of its own.
 
-**Before you decide:** choices 1 to 3 change numbers, never answers or prices.
+If you just say "yes", you get the bold column.
