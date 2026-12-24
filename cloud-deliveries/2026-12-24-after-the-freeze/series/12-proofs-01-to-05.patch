@@ -1,5 +1,5 @@
 diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
-index 12657a0df630ba13314c9840c57fbf8996a1b6a0..f455a5d45d4e614742784c9f0d7540f1696f3433 100644
+index de0513a6240a2a9cd56e5edb29ba15faa6af11c1..c2dc629d0731f65490aa47ac61d3e86de914fd07 100644
 --- a/reference/lean/E3-shelf/README.md
 +++ b/reference/lean/E3-shelf/README.md
 @@ -1,10 +1,24 @@
@@ -1081,7 +1081,7 @@ index 0000000000000000000000000000000000000000..c23db676f8e7f6ed86e0212579239d4d
 +    ∃ n q more, lower y = LoomE3.ShelfDouble.input n q more ∧ n = q + q :=
 +  let ⟨_, _, h, hr⟩ := LoomE3.returned_back h hy; LoomE3.ShelfDouble.doubleRun h hr
 diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
-index a9627bb702a03306c7fe64938581daa5e0e57ad8..b98e18d674febf2b500542f83665bc855e39a883 100644
+index a00a0dbcb0d51767d31cbd59f985ae3784268033..cc567003ea1ef0cb7a2644c51ad6c44fe0577d5c 100644
 --- a/reference/lean/E4-shelf/checks/Audit.lean
 +++ b/reference/lean/E4-shelf/checks/Audit.lean
 @@ -13,6 +13,9 @@ open Lean Elab Command LoomE4
@@ -1183,7 +1183,7 @@ index a9627bb702a03306c7fe64938581daa5e0e57ad8..b98e18d674febf2b500542f83665bc85
    same4 "10-pell-least-solution" LoomE4.ShelfPell.program
    same4 "13-code-distance" LoomE4.ShelfCode.program
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
-index 0c13a1c017b81fb6c98616034b5cffd4c792031b..468dd08b5d9b0ce8bf5ccf12725e2b3f87845da7 100644
+index 0dfb95e8307fd62716fcef35595e2256fa039a0e..b5f643d79e5a4b1468ec508df7664681fb047cd4 100644
 --- a/reference/lean/E4-shelf/checks/check.py
 +++ b/reference/lean/E4-shelf/checks/check.py
 @@ -17,8 +17,10 @@ PROGRAMS = {                                     # and in each one operation, as
@@ -1198,7 +1198,7 @@ index 0c13a1c017b81fb6c98616034b5cffd4c792031b..468dd08b5d9b0ce8bf5ccf12725e2b3f
  
  
  def run(args, cwd):
-@@ -59,7 +61,7 @@ def check(place, say=print, write=()):
+@@ -63,7 +65,7 @@ def check(place, say=print, write=()):
      code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
      say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
      say(f"audit: {'failed' if code else 'passed'}")
@@ -1207,7 +1207,7 @@ index 0c13a1c017b81fb6c98616034b5cffd4c792031b..468dd08b5d9b0ce8bf5ccf12725e2b3f
          return 1
      modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
      code, out = run(["lake", "env", "leanchecker", *modules], place)
-@@ -89,7 +91,24 @@ FAULTS = [                                       # title, file, text, instead; n
+@@ -93,7 +95,24 @@ FAULTS = [                                       # title, file, text, instead; n
                                                   # and the pins must object too, when somebody writes the fingerprints anew without reading
      *((f"the file of program {n[:2]} asks another question", f"reference/lean/E4-shelf/data/{n}.json", None, None) for n in [*PROGRAMS, *NEW]),
      *((f"the shelf's file of program {n[:2]} has one blank more than that of the theorems", f"../../../{shelf}", None, " ") for n, shelf in SAME.items() if (ROOT / shelf).exists()),
@@ -1233,7 +1233,7 @@ index 0c13a1c017b81fb6c98616034b5cffd4c792031b..468dd08b5d9b0ce8bf5ccf12725e2b3f
      ("a yes of 16 no longer says prime, all proofs mended", "Shelf4/Proth/Proved.lean", "theorem prothRun", "theorem prothRunPrime", """
  theorem LoomE4.ProthShelf.prothRun {x : LoomE4.Value} {σ : LoomE4.Schedule} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs ProthGenerated.program σ x k o) (hr : o.result = .returned (.nat 1)) :
      ∃ n c e a : Nat, x = LoomE4.ProthShelf.input n c e a ∧ LoomE4.ProthShelf.Good n c e a :=
-@@ -306,7 +325,8 @@ def faults(only=""):
+@@ -310,7 +329,8 @@ def faults(only=""):
                  f = Path(t) / file
                  doc = json.loads(f.read_text(encoding="utf-8"))
                  d, s = {**DATA, **SHELF}[file]

@@ -1,5 +1,5 @@
 diff --git a/examples/16-proth-prime/README.md b/examples/16-proth-prime/README.md
-index 0459fff..2efd53a 100644
+index 0459fff70a5036b52062d4f81920717930ed4584..2efd53a334747a8b9e8ec031615b06548f4b1de0 100644
 --- a/examples/16-proth-prime/README.md
 +++ b/examples/16-proth-prime/README.md
 @@ -12,7 +12,11 @@ Only primes of this form can be shown: 3, 5, 13, 17, 41, 97, …, not 7 or 11. (
@@ -17,13 +17,39 @@ index 0459fff..2efd53a 100644
  
 diff --git a/examples/16-proth-prime/digits-100.json b/examples/16-proth-prime/digits-100.json
 new file mode 100644
-index 0000000..7e71e90
+index 0000000000000000000000000000000000000000..7e71e90aad96edd8695af6c4a0e72c9064f489c8
 --- /dev/null
 +++ b/examples/16-proth-prime/digits-100.json
 @@ -0,0 +1 @@
 +{"data": [1002845913364867283684462691046604717805969773246448475490136034872532161254010738235780699816722433, 939, 319, 5], "grant": {"W": 100000000, "C": 1000000}}
+diff --git a/examples/16-proth-prime/find.py b/examples/16-proth-prime/find.py
+index d02b13562ec8b0ad8f12f04434a1e4c07c059838..b46a6e962f4b74d7273efd4351ed72d7a8b9b494 100644
+--- a/examples/16-proth-prime/find.py
++++ b/examples/16-proth-prime/find.py
+@@ -6,7 +6,7 @@ if not (e >= 1 and k % 2 == 1 and 0 < k < 2 ** e):
+ n = k * 2 ** e + 1
+ for a in range(2, min(n, 10000)):
+     if pow(a, (n - 1) // 2, n) == n - 1:
+-        print(json.dumps({"data": [n, k, e, a], "grant": {"W": 10000000, "C": 1000000}}))
++        print(json.dumps({"data": [n, k, e, a], "grant": {"W": 1000000000, "C": 10000000}}))
+         break
+ else:
+     sys.exit(f"no a below 10000: n = {n} is almost surely not prime")
+diff --git a/examples/17-binary-equations/README.md b/examples/17-binary-equations/README.md
+index b2f51749480c03cf8e1951280ec37f5f1754ff9a..9dbc0ed093f2237a6a1dc70456dcc9c722b588c7 100644
+--- a/examples/17-binary-equations/README.md
++++ b/examples/17-binary-equations/README.md
+@@ -41,7 +41,7 @@ python3 examples/17-binary-equations/one-by-one.py examples/17-binary-equations/
+ python3 docs/start/stream-loop.py ../loom-linux my-one-by-one.json
+ ```
+ 
+-**What is proved.** With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), for any number of equations and unknowns, if the program is run by the rules of edition 4 as they are written down there: both kinds of yes are right; every right certificate gets its yes, if the allowance is large enough; and where there is no solution, there always is a certificate for that. An allowance that is always enough, for work and for construction alike, is 128 · (n + m + 10) · (4 + (m + 1)(b + 6)) for m equations with n unknowns and a b with n ≤ 2^b. It is generous: for the 64 equations above it says 13848576, and 49724 were paid. `run.py` takes no grant above 10000000; that was enough for every system here. That the evaluator follows the rules, that `run.py` writes the numbers as described, and `one-by-one`, have been tested, not proved.
++**What is proved.** With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), for any number of equations and unknowns, if the program is run by the rules of edition 4 as they are written down there: both kinds of yes are right; every right certificate gets its yes, if the allowance is large enough; and where there is no solution, there always is a certificate for that. An allowance that is always enough, for work and for construction alike, is 128 · (n + m + 10) · (4 + (m + 1)(b + 6)) for m equations with n unknowns and a b with n ≤ 2^b. It is generous: for the 64 equations above it says 13848576, and 49724 were paid. `run.py` takes no grant above 1000000000; `find.py` writes 10000000, and that was enough for every system here. That the evaluator follows the rules, that `run.py` writes the numbers as described, and `one-by-one`, have been tested, not proved.
+ 
+ | Input | Ending | Paid |
+ |---|---|---|
 diff --git a/examples/run.py b/examples/run.py
-index 79e7193..3e57e30 100644
+index 79e7193e510449f58936e3215340b0caf8ca0af1..3e57e309cbf8940c1e8cae31f478776b5ac8e8a6 100644
 --- a/examples/run.py
 +++ b/examples/run.py
 @@ -18,7 +18,7 @@ MAX_INPUT = 8_000_000

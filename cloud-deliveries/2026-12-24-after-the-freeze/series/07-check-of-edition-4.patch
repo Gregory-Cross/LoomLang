@@ -162,7 +162,7 @@ index 0000000000000000000000000000000000000000..ca6760d7941674183c16589ec5db6df3
 +The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You add a program?** Its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`, or into `NEW` if edition 3 hasn't got it; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
 diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
 new file mode 100644
-index 0000000000000000000000000000000000000000..a9627bb702a03306c7fe64938581daa5e0e57ad8
+index 0000000000000000000000000000000000000000..a00a0dbcb0d51767d31cbd59f985ae3784268033
 --- /dev/null
 +++ b/reference/lean/E4-shelf/checks/Audit.lean
 @@ -0,0 +1,410 @@
@@ -441,7 +441,7 @@ index 0000000000000000000000000000000000000000..a9627bb702a03306c7fe64938581daa5
 +theorem holds_dot (n r x : Nat) : RowsMath.dot n r x = r.testBit n ↔ holds n r x := RowsMath.row_plain n r x
 +theorem contradict_combine {n : Nat} {rs : List Nat} (hv : ∀ r ∈ rs, r < 2 ^ (n + 1)) (w : Nat) : RowsMath.combine rs w = 2 ^ n ↔ contradict n rs w :=
 +  RowsMath.combine_plain n rs hv w
-+-- The words aren't empty: x + y = 1 at x = 1, y = 0 and not at 0, 0; the three rows of the shelf's first input and no two of them.
++-- The words aren't empty: x + y = 1 at x = 1, y = 0 and not at 0, 0; the three rows of the shelf's second input and not the first two of them.
 +example : holds 2 7 1 ∧ ¬ holds 2 7 0 := by unfold holds; decide
 +example : contradict 3 [11, 14, 13] 7 ∧ ¬ contradict 3 [11, 14, 13] 3 := by unfold contradict marks; decide
 +
@@ -578,10 +578,10 @@ index 0000000000000000000000000000000000000000..a9627bb702a03306c7fe64938581daa5
 +  logInfo m!"one definition: 13 differs from the program of edition 3 in xor only"
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..0c13a1c017b81fb6c98616034b5cffd4c792031b
+index 0000000000000000000000000000000000000000..0dfb95e8307fd62716fcef35595e2256fa039a0e
 --- /dev/null
 +++ b/reference/lean/E4-shelf/checks/check.py
-@@ -0,0 +1,343 @@
+@@ -0,0 +1,347 @@
 +#!/usr/bin/env python3
 +"""The check of this folder: it builds without a warning, on Lean's three axioms, about the programs of its data folder, and nothing under its theorems moved.
 +
@@ -618,6 +618,10 @@ index 0000000000000000000000000000000000000000..0c13a1c017b81fb6c98616034b5cffd4
 +    given = sources()
 +    for n, shelf in SAME.items():
 +        if not (place.parents[2] / shelf).exists():
++            other = [*(place.parents[2] / "examples").glob(f"*{n[2:]}/{shelf.split('/', 2)[2]}")]
++            if other:                            # it only got another number
++                say(f"shelf: {shelf} is now {other[0].relative_to(place.parents[2])}")
++                return 1
 +            say(f"shelf: there is no {shelf}, so data/{n}.json was compared with the theorems alone")
 +        elif (place / f"data/{n}.json").read_bytes() != (place.parents[2] / shelf).read_bytes():
 +            say(f"data/{n}.json and {shelf} aren't the same bytes")
@@ -1023,23 +1027,37 @@ index fdb8ea5d7ed3827bc55085471247dd440bb29282..aae2cb870afca8bd939a341f0a74ca03
  
  That the definitions say what the page of edition 4 says; the part of the program `e4run` that reads its input and prints the answers; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.
 diff --git a/reference/lean/E4/checks/Audit.lean b/reference/lean/E4/checks/Audit.lean
-index b203bcc468356daaaf8f64d8b6528deb79dc6be3..74de54997b5a61b2ee901866b24e18838f00ffaa 100644
+index b203bcc468356daaaf8f64d8b6528deb79dc6be3..d48210a6cce90d69f5c8d3e6c14143659307d710 100644
 --- a/reference/lean/E4/checks/Audit.lean
 +++ b/reference/lean/E4/checks/Audit.lean
-@@ -41,6 +41,11 @@ run_cmd do
+@@ -41,6 +41,12 @@ run_cmd do
    let allowed := [``propext, ``Classical.choice, ``Quot.sound]
    for name in named do
      unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
 +  -- File by file: if one file has an axiom and another a theorem of its name, Lean keeps the theorem, and two such files can prove each other's.
 +  for m in env.header.moduleNames, d in env.header.moduleData do
 +    unless [`Init, `Std, `Lean].contains m.getRoot do
++      unless [`LoomE3, `LoomE4, `Borrow].contains m.getRoot do throwError "the file {m} belongs to no folder that is checked"
 +      for i in d.constants do
 +        if i matches .axiomInfo _ then throwError "the file {m} has the axiom {i.name}"
    let mut count := 0
    for (name, info) in env.constants.toList do
      if (`LoomE4).isPrefixOf name then
+diff --git a/reference/lean/E4/checks/build.py b/reference/lean/E4/checks/build.py
+index 1271ba14051fde7182e6af8a61c33d5b507d4558..6f3c6f0f68eb27d27c3b79f39632b606a7ab23cb 100644
+--- a/reference/lean/E4/checks/build.py
++++ b/reference/lean/E4/checks/build.py
+@@ -35,7 +35,7 @@ def check(place):
+     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
+     if code or len(counts) != 1 or int(counts[0]) == 0:
+         return 1
+-    modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
++    modules = ["Borrow", "LoomE4", *(".".join(f.relative_to(place).with_suffix("").parts) for f in files)]
+     code, out, top = run(["lake", "env", "leanchecker", *modules], place)
+     print(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}{memory(top)}")
+     return 1 if code or not modules else 0
 diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
-index d4c086c1f3ad9c0c5613db8dc93e79b0f9bfd338..dcef6355c8b1d39cbfa06799935d872a464f275d 100644
+index d4c086c1f3ad9c0c5613db8dc93e79b0f9bfd338..ee16305c8fdd1a3f6735e3eead07568e53c61ea2 100644
 --- a/reference/lean/E4/checks/faults.py
 +++ b/reference/lean/E4/checks/faults.py
 @@ -13,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
@@ -1047,14 +1065,15 @@ index d4c086c1f3ad9c0c5613db8dc93e79b0f9bfd338..dcef6355c8b1d39cbfa06799935d872a
  
  HERE = Path(__file__).resolve().parent.parent
 +sys.path.insert(0, str(HERE.parent / "E3/checks"))
-+from each_other import each_other                          # that of E3
++from each_other import each_other, past_the_kernel                          # that of E3
  PAGE = "compiler/m2/editions/E4"
  FAULTS = [                                                     # check, title, file, text, instead
      # what borrowing could do wrong
-@@ -29,6 +31,7 @@ FAULTS = [                                                     # check, title, f
+@@ -29,6 +31,8 @@ FAULTS = [                                                     # check, title, f
      ("told", "LoomE3/Extra.lean|LoomE3.extra|SumAgain", "../E3/LoomE3/Extra.lean", None, "import LoomE3.Value\ntheorem LoomE3.extra : True := trivial\n",
       "../E3/LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Extra\nimport LoomE3.Checks\n",
       "../E3/checks/programs.jsonl", None, lambda t: t + t.split("\n")[2].replace('"start":"Sum"', '"start":"SumAgain"') + "\n"),
++    ("build", "a false theorem goes in past the kernel, in the file that holds the others together", "LoomE4.lean", "import LoomE4.Edition3.Real\n", "import LoomE4.Edition3.Real\n" + past_the_kernel("LoomE4")),
 +    ("build", "two files prove each other's axiom, so that together they show none", *each_other("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.V\n" + t),
      ("pins", "a space is added to the page of edition 4", "../../../compiler/m2/editions/E4/EDITION.md", "# E4 ·", "# E4  ·"),
      ("quotes", "the page gives the short division its steps twice again", "../../../compiler/m2/editions/E4/EDITION.md", "| 8p | R | a+4 |", "| 8p | 2R | a+4 |"),
