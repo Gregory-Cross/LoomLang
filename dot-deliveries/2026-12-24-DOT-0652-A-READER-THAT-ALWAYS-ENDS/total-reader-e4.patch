@@ -1,0 +1,250 @@
+--- a/reference/lean/E4/LoomE4/Decode.lean
++++ b/reference/lean/E4/LoomE4/Decode.lean
+@@ -1,7 +1,84 @@
+ import Borrow
+ import LoomE4.Admission
+ import LoomE4.Names.Named
+-borrow "E3/LoomE3/Decode.lean" until Ctx
++borrow "E3/LoomE3/Decode.lean" until readValue
++
++mutual
++/-- One value; `room` more containers may be open. -/
++def readValueFuel : Nat → Nat → List Char → Except String (J × List Char)
++  | 0, _, _ => .error "document: internal reader fuel"
++  | fuel + 1, room, cs =>
++    match skip cs with
++    | 'n' :: 'u' :: 'l' :: 'l' :: cs => .ok (.null, cs)
++    | '"' :: cs => do let (s, cs) ← readString [] cs; .ok (.str s, cs)
++    | '[' :: cs =>
++      if room = 0 then .error "document: more than 64 open containers"
++      else match skip cs with
++        | ']' :: cs => .ok (.arr [], cs)
++        | cs => readItemsFuel fuel (room - 1) [] cs
++    | '{' :: cs =>
++      if room = 0 then .error "document: more than 64 open containers"
++      else match skip cs with
++        | '}' :: cs => .ok (.obj [], cs)
++        | cs => readMembersFuel fuel (room - 1) [] cs
++    | c :: cs =>
++      let digits := (c :: cs).takeWhile Char.isDigit
++      if digits = [] ∨ (c = '0' ∧ digits.length > 1) then .error "document: not a value"
++      else .ok (.num (digits.foldl (fun n d => 10 * n + (d.toNat - '0'.toNat)) 0),
++                (c :: cs).drop digits.length)
++    | [] => .error "document: ends too soon"
++
++def readItemsFuel : Nat → Nat → List J → List Char → Except String (J × List Char)
++  | 0, _, _, _ => .error "document: internal reader fuel"
++  | fuel + 1, room, acc, cs => do
++    let (v, cs) ← readValueFuel fuel room cs
++    match skip cs with
++    | ',' :: cs => readItemsFuel fuel room (v :: acc) cs
++    | ']' :: cs => .ok (.arr (v :: acc).reverse, cs)
++    | _ => .error "document: bad array"
++
++def readMembersFuel : Nat → Nat → List (String × J) → List Char → Except String (J × List Char)
++  | 0, _, _, _ => .error "document: internal reader fuel"
++  | fuel + 1, room, acc, cs => do
++    let '"' :: cs := skip cs | .error "document: member name expected"
++    let (k, cs) ← readString [] cs
++    if acc.any (·.1 == k) then .error s!"document: member {k} twice"
++    let ':' :: cs := skip cs | .error "document: colon expected"
++    let (v, cs) ← readValueFuel fuel room cs
++    match skip cs with
++    | ',' :: cs => readMembersFuel fuel room ((k, v) :: acc) cs
++    | '}' :: cs => .ok (.obj ((k, v) :: acc).reverse, cs)
++    | _ => .error "document: bad object"
++
++end
++
++-- A value step and the corresponding item/member step consume at least one character.
++def readValue (room : Nat) (cs : List Char) : Except String (J × List Char) :=
++  readValueFuel (2 * cs.length + 4) room cs
++def readItems (room : Nat) (acc : List J) (cs : List Char) : Except String (J × List Char) :=
++  readItemsFuel (2 * cs.length + 4) room acc cs
++def readMembers (room : Nat) (acc : List (String × J)) (cs : List Char) : Except String (J × List Char) :=
++  readMembersFuel (2 * cs.length + 4) room acc cs
++
++borrow "E3/LoomE3/Decode.lean" from read until build
++
++def buildFuel : Nat → Pool → List String → String → StateT (List (String × Value)) R Value
++  | 0, _, _, _ => bad "reader fuel invariant: pool"
++  | fuel + 1, pool, path, r => do
++    if let some v := (← MonadState.get).lookup r then return v
++    if path.contains r then bad "cyclic pool"
++    let some e := pool.lookup r | bad s!"no pool entry {r}"
++    let v ← match e with
++      | .nat n => pure (Value.nat n)
++      | .tuple rs => do pure (Value.tuple (← rs.mapM (buildFuel fuel pool (r :: path))))
++      | .case c j p => do pure (Value.case c j (← buildFuel fuel pool (r :: path) p))
++    modify ((r, v) :: ·)
++    return v
++
++def build (pool : Pool) (path : List String) (r : String) : StateT (List (String × Value)) R Value :=
++  buildFuel (pool.length + 2) pool path r
++
++borrow "E3/LoomE3/Decode.lean" from repeated until Ctx
+ 
+ structure Ctx where
+   choices : List Choice
+@@ -11,11 +88,48 @@
+   rows : Bool -- analysis and rule-selection have rows
+   later : Bool -- the names of the later operations may stand in a program
+ 
+-borrow "E3/LoomE3/Decode.lean" from Ctx.resolve until expr
++borrow "E3/LoomE3/Decode.lean" from Ctx.resolve until rootGrounds
++
++def rootGroundsFuel : Nat → Ctx → String → M Unit
++  | 0, _, _ => bad "walk over the offered and literal roots too long"
++  | fuel + 1, cx, r => do
++    modify fun s => { s with walked := s.walked + 1 }
++    if (← MonadState.get).walked > walkBound then bad "walk over the offered and literal roots too long"
++    match cx.pool.lookup r with
++    | some (.tuple rs) => rs.forM (rootGroundsFuel fuel cx)
++    | some (.case c j p) => do
++      (caseGrounds cx c j).forM ground
++      rootGroundsFuel fuel cx p
++    | _ => pure ()
++
++def rootGrounds (cx : Ctx) (r : String) : M Unit :=
++  rootGroundsFuel (walkBound + 2) cx r
++
++def reservedGroundsFuel : Nat → Ctx → String → StateT (List (String × List String)) R (List String)
++  | 0, _, _ => bad "more reserved labels than the bound"
++  | fuel + 1, cx, r => do
++    if let some known := (← MonadState.get).lookup r then return known
++    if (← MonadState.get).length ≥ walkBound then bad "more reserved labels than the bound"
++    -- counted when first reached, as the reference does
++    modify ((r, []) :: ·)
++    let found ← match cx.pool.lookup r with
++      | some (.tuple rs) => do
++        let mut all := []
++        for r in rs do all := (all ++ (← reservedGroundsFuel fuel cx r)).take (walkBound + 1)
++        pure all
++      | some (.case c j p) => do pure ((caseGrounds cx c j ++ (← reservedGroundsFuel fuel cx p)).take (walkBound + 1))
++      | _ => pure []
++    modify ((r, found) :: ·.filter (·.1 != r))
++    return found
++
++def reservedGrounds (cx : Ctx) (r : String) : StateT (List (String × List String)) R (List String) :=
++  reservedGroundsFuel (walkBound + 2) cx r
++
++borrow "E3/LoomE3/Decode.lean" from tag until expr
+ 
+ /-- The expression at a site. `scope` holds the written binders, the innermost first; the place of a
+ binder there is its position in the environment. -/
+-partial def expr (cx : Ctx) (d : DefDoc) (scope : List String) (at' : J) : M Expr := do
++def exprStep (go : Ctx → DefDoc → List String → J → M Expr) (cx : Ctx) (d : DefDoc) (scope : List String) (at' : J) : M Expr := do
+   let o ← at'.string "child"
+   let s : Site := ⟨d.name, o⟩
+   let own := s!"{d.name}.{o}"
+@@ -33,16 +147,16 @@
+     rootGrounds cx r
+     return .lit s v
+   | .arr [.str "let", a, b] =>
+-    let a ← expr cx d scope a
+-    return .letIn s a (← expr cx d (own :: scope) b)
++    let a ← go cx d scope a
++    return .letIn s a (← go cx d (own :: scope) b)
+   | .arr [.str "call", .str f, .arr es] =>
+     let some i := cx.defs.findIdx? (·.name == f) | bad s!"no definition {f}"
+     if es.isEmpty ∨ (cx.defs[i]?.map (·.params.length)) ≠ some es.length then bad s!"arity at {own}"
+-    return .call s i (← es.mapM (expr cx d scope))
+-  | .arr [.str "tuple", .arr es] => return .tup s (← es.mapM (expr cx d scope))
++    return .call s i (← es.mapM (go cx d scope))
++  | .arr [.str "tuple", .arr es] => return .tup s (← es.mapM (go cx d scope))
+   | .arr [.str "case", .str name, .num j, p] =>
+     let c ← tag cx name j "undeclared-choice" "case-number-out-of-range"
+-    return .cas s c j (← expr cx d scope p)
++    return .cas s c j (← go cx d scope p)
+   | .arr [.str "case_of", subject, .str name, .arr arms, els] =>
+     if !cx.rows then ground "missing-operation-row"
+     let numbers ← arms.mapM fun
+@@ -60,11 +174,11 @@
+         pure c
+       | some none => pure ⟨name, 0⟩
+       | none => do ground "undeclared-analysis-choice"; pure ⟨name, 0⟩
+-    let subject ← expr cx d scope subject
++    let subject ← go cx d scope subject
+     let bodies ← arms.zipIdx.mapM fun
+-      | (.arr [.num j, b], i) => do return (j, ← expr cx d (s!"{own}.b{i}" :: scope) b)
++      | (.arr [.num j, b], i) => do return (j, ← go cx d (s!"{own}.b{i}" :: scope) b)
+       | _ => bad s!"branch at {own}"
+-    let els ← if els == .null then pure none else some <$> expr cx d scope els
++    let els ← if els == .null then pure none else some <$> go cx d scope els
+     return .caseOf s subject c bodies els
+   | .arr [.str "prim", .str op, .arr [l, r]] =>
+     let known := [("add", PrimOp.add), ("sub", .sub), ("compare", .compare)]
+@@ -72,16 +186,67 @@
+     let later := [("and", PrimOp.band), ("or", .bor), ("xor", .bxor), ("shl", .shl), ("shr", .shr), ("mul", .mul), ("divmod", .divmod)]
+     let some op := (if cx.later then known ++ later else known).lookup op
+       | bad s!"operation {op}"
+-    let left ← expr cx d scope l
++    let left ← go cx d scope l
+     -- only here may two positions name one child
+-    return .prim s op left (← if l == r then pure left else expr cx d scope r)
+-  | .arr [.str "length", t] => return .len s (← expr cx d scope t)
++    return .prim s op left (← if l == r then pure left else go cx d scope r)
++  | .arr [.str "length", t] => return .len s (← go cx d scope t)
+   | .arr [.str "get", t, i] =>
+-    let t ← expr cx d scope t
+-    return .get s t (← expr cx d scope i)
++    let t ← go cx d scope t
++    return .get s t (← go cx d scope i)
+   | _ => bad s!"node at {own}"
+ 
+-borrow "E3/LoomE3/Decode.lean" from pattern until catalogue
++def exprFuel : Nat → Ctx → DefDoc → List String → J → M Expr
++  | 0, _, _, _, _ => bad "reader fuel invariant: expression"
++  | fuel + 1, cx, d, scope, at' => exprStep (exprFuel fuel) cx d scope at'
++
++def expr (cx : Ctx) (d : DefDoc) (scope : List String) (at' : J) : M Expr :=
++  exprFuel (d.sites.length + 2) cx d scope at'
++
++
++def patternStep (go : Ctx → J → M (Pattern × List String)) (cx : Ctx) : J → M (Pattern × List String)
++  | .arr [.str "var", .str x] => do
++    if x = "" ∨ x.contains '.' then bad "pattern variable name"
++    return (.var, [x])
++  | .arr [.str "con", .str name, .num j, .arr ps] => do
++    let c ← tag cx name j "undeclared-pattern-choice" "pattern-alternative-out-of-range"
++    match ps with
++    | [] => return (.con0 c j, [])
++    | [p] => let (p, xs) ← go cx p; return (.con1 c j p, xs)
++    | _ => bad "constructor pattern with more than one child"
++  | _ => bad "pattern"
++
++
++def patternFuel : Nat → Ctx → J → M (Pattern × List String)
++  | 0, _, _ => bad "reader fuel invariant: pattern"
++  | fuel + 1, cx, p => patternStep (patternFuel fuel) cx p
++
++-- Compute only the unary constructor-pattern chain length; SizeOf is a proof
++-- measure, not a runtime function. Every recursive pattern step consumes one.
++def patternDepth : J → Nat
++  | .arr [.str "con", .str _, .num _, .arr [p]] => patternDepth p + 1
++  | _ => 1
++termination_by p => sizeOf p
++decreasing_by simp_wf; omega
++
++def pattern (cx : Ctx) (p : J) : M (Pattern × List String) :=
++  patternFuel (patternDepth p + 1) cx p
++
++
++borrow "E3/LoomE3/Decode.lean" from rule until closure
++
++def closureFuel : Nat → Pool → List String → String → List String
++  | 0, _, seen, _ => seen -- unreachable in the admitted pool walk
++  | fuel + 1, pool, seen, r =>
++    if seen.contains r then seen
++    else match pool.lookup r with
++      | some (.tuple rs) => rs.foldl (closureFuel fuel pool) (r :: seen)
++      | some (.case _ _ p) => closureFuel fuel pool (r :: seen) p
++      | _ => r :: seen
++  
++def closure (pool : Pool) (seen : List String) (r : String) : List String :=
++  closureFuel (pool.length + 2) pool seen r
++
++
+ 
+ /-- SOURCE reference/ocaml/PROGRAM-INPUT.md: "Install every catalogue natural and only the rooted compounds."
+ SOURCE reference/ocaml/PROGRAM-INPUT.md: "This field names additional roots."

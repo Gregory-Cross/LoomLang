@@ -1,0 +1,3 @@
+PARTIAL — total E4 reader patch compiles; 1,469/1,469 exact legitimate old/new reader comparisons, 500 draws; kernel source step without partial-equation premise. Full certificate production/sufficiency and refusal/all-set equivalence remain open. E3 untouched, no installation.
+Lessons: use a recursion-height witness independent of paid evaluator allowances and retain ordered state traversal; SizeOf is suitable as a proof measure, not this reader's runtime bound.
+New ideas: generate a kernel-checkable finite expression certificate during parsing, then independently prove that every admitted document yields one at the wrapper's written-site bound.
