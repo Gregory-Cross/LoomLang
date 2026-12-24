@@ -33,7 +33,7 @@ Written 2026-12-24T11:02:36Z. SOURCE, run here on Linux (GCC, OCaml 4.14.1, Lean
 Reread too, by INFERENCE and not run: the columns `first` and `screened`, the count of choices, the spoiled choices, and the `{0}` of the storage. All five groups, and the comparison with COLUMNS.md: [a/FIELDS.md](a/FIELDS.md).
 
 **4. My patch.** `print_image` in `calls.py`, called by all three writers of an image. It turns the printed words back into text and compares them with the start.
-- Right images: the same 2,398 texts and 626 refusals. 2,514 images with odd names (quotes of other languages, braces, `NULL`, 20,000 letters, two names with the same beginning) go through. The wrong neighbour of each is refused.
+- Right images: the same 2,398 texts and 626 refusals. 2,514 images with odd names (letters of other languages, braces, `NULL`, 20,000 letters, two names with the same beginning) go through. The wrong neighbour of each is refused.
 - Kept test: 15 changed words in `writer_refusal.py`, 0.3 s in all. I took each part of the reread and each call out in turn, 17 times; the test failed each time.
 - Cost: 0.14 of 12 s for a program of 20,000 sites.
 - Other tests on the patched tree: 12 without images pass; 19 with images pass on Linux, among them edition 4's set.
