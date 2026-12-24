@@ -1,0 +1,279 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+new file mode 100644
+index 0000000..ae36475
+--- /dev/null
++++ b/reference/lean/E4-shelf/README.md
+@@ -0,0 +1,44 @@
++# Program 13 of the shelf on edition 4
++
++[Program 13](../../../examples/13-code-distance/README.md) checks a certificate that d is the least distance of a binary code. Here one of its 38 definitions is written anew: `xor`, for which edition 3 compared two bits, is the operation `xor` of edition 4 ([data/13-code-distance.json](data/13-code-distance.json)). The proof for edition 3 is in [../E3-shelf](../E3-shelf/README.md), the rules of edition 4 in [../E4](../E4/README.md).
++
++## What is proved
++
++*Run* means a run as `../E4/LoomE4/Run.lean` defines it. The input is ⟨n, G, d, 0, witness, lower⟩. The words of the code are the sums of all choices of rows of G, place by place, with 1 + 1 = 0.
++
++- **A yes means the least distance.** If a run returns `code.0(⟨⟩)`, then the input has this form, each row of G has n places with 0 or 1, some two different words differ in exactly d places, and any two different words differ in at least d (`distanceRun`). This holds for every input, allowance and schedule. *Word*, *distance* and *least* are the definitions of `../E3-shelf/Shelf/Code/Distance.lean`, not copies.
++- **The same inputs get a yes on both editions** (`same_yes`): each with some allowance and some schedule, not with the same ones. `trans` writes a value of edition 3 as one of edition 4, sign for sign.
++- **The price of one exclusive or** of two bits, without its call and its arguments: 23 work and 1 construction, where it was 31 and 2 (`newXorBits_compute`, `oldXorBits_compute`). On other numbers the two aren't the same: 2 and 0 gave 1 and give 2. The program lets only bits come so far.
++
++## What it costs
++
++Measured with the reference evaluator, not proved. A yes on a code with n places and m rows takes n·(h + 2^m − 1) exclusive ors, h being the rows that the witness adds up, so it saves 8 work and 1 construction for each.
++
++| Code | Edition 3 | Edition 4 | Work |
++|---|---|---|---|
++| the shelf's input 1: 3 places, 1 row | 4,115 work, 256 construction | 4,067 work, 250 construction | −1.2 % |
++| the shelf's input 2, a no | 2,293 work, 143 construction | 2,269 work, 140 construction | −1.0 % |
++| 7 places, 4 rows | 35,028 work, 2,159 construction | 34,132 work, 2,047 construction | −2.6 % |
++| 32 places, 6 rows | 498,303 work, 33,495 construction | 481,407 work, 31,383 construction | −3.4 % |
++
++So this program gains little. An exclusive or of whole rows would be the use for which the operation is made; it needs another program.
++
++## What is not proved
++
++- Anything about a compiled program, a machine, or the code of an evaluator, or that `../E4` says what the edition's page says.
++- What an answer other than `code.0(⟨⟩)` means, and that every right certificate gets a yes.
++- The price of the whole program, and that it is never higher than on edition 3.
++
++## Check
++
++Lean and Python as for [../E3](../E3/README.md#build-and-check). In this folder:
++
++~~~
++python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the program; the kernel again
++python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
++python3 -B checks/check.py --faults    after a build: plants nine faults in copies; each must be noticed
++~~~
++
++The program is compared in two steps: the file with the shelf's by `check.py`, the one in Lean with that of `../E3-shelf` by `checks/Audit.lean`. The check of `../E3-shelf` compares the latter with the shelf's file, so run that one too.
++
++`Shelf4/Meaning.lean`, `Reading.lean` and `Prim.lean` serve any program of edition 4; they are the tools of `../E3-shelf` with the seven new operations.
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+new file mode 100644
+index 0000000..621e23f
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -0,0 +1,75 @@
++import Lean.Elab.Command
++import Lean.Util.CollectAxioms
++import Shelf4
++/-
++The check of the theorems on program 13 on edition 4: they are there, rest on Lean's three axioms, say what this file says, and are about
++the program of ../E3-shelf with one definition changed. That program is compared with the shelf's file by the check of ../E3-shelf.
++-/
++open Lean Elab Command
++
++def named : List Name := [`LoomE4.ShelfCode.distanceRun, `LoomE4.ShelfCode.enters_code, `CodeCross.same_yes, `CodeCross.back_trans, `CodeCross.trans_back,
++  `LoomE4.ShelfCode.newXorBits_compute, `LoomE3.ShelfCode.oldXorBits_compute, `LoomE4.xorBits_compute, `LoomE4.ShelfCode.sample_yes, `LoomE4.ShelfCode.sample_no]
++
++run_cmd do
++  let env ← getEnv
++  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
++  for name in named do
++    unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
++  let mut count := 0
++  for (name, info) in env.constants.toList do
++    let some i := env.getModuleIdxFor? name | continue
++    let root := env.header.moduleNames[i.toNat]!.getRoot
++    if [`Shelf4, `Shelf, `LoomE3, `LoomE4].contains root then
++      if info matches .axiomInfo _ then throwError "added axiom {name}"
++      let bad := (← collectAxioms name).filter (!allowed.contains ·)
++      if !bad.isEmpty then throwError "{name} rests on {bad}"
++      if root == `Shelf4 && (info matches .thmInfo _) then count := count + 1
++  logInfo m!"axioms: {count} theorems of this folder, with those that Lean generates; none rests on more than {allowed}"
++
++/-! The statements once more, with what the definitions mean that they name. Not here: those of ../E3 and ../E4. -/
++
++/-- A yes means the least distance. The words are those of ../E3-shelf, written out. -/
++example (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (o : LoomE4.Outcome) (h : LoomE4.Runs LoomE4.ShelfCode.program σ v k o)
++    (hy : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) :
++    ∃ (n : Nat) (G : List (List Nat)) (d : Nat) (w l : LoomE4.Value),
++      v = .tuple [.nat n, .tuple (G.map fun r => .tuple (r.map .nat)), .nat d, .nat 0, w, l] ∧
++      (∀ r ∈ G, r.length = n ∧ ∀ b ∈ r, b = 0 ∨ b = 1) ∧
++      (∃ S T, LoomE3.ShelfCode.word n G S ≠ LoomE3.ShelfCode.word n G T ∧ LoomE3.ShelfCode.distance (LoomE3.ShelfCode.word n G S) (LoomE3.ShelfCode.word n G T) = d) ∧
++      ∀ S T, LoomE3.ShelfCode.word n G S ≠ LoomE3.ShelfCode.word n G T → d ≤ LoomE3.ShelfCode.distance (LoomE3.ShelfCode.word n G S) (LoomE3.ShelfCode.word n G T) :=
++  LoomE4.ShelfCode.distanceRun σ v k o h hy
++example (n : Nat) (G : List (List Nat)) (S : Nat → Bool) : LoomE3.ShelfCode.word n G S = (List.range n).map fun i =>
++    ((List.range G.length).map fun r => if S r then ((G[r]?.getD [])[i]?).getD 0 else 0).sum % 2 := rfl
++example (x y : List Nat) : LoomE3.ShelfCode.distance x y = ((List.range x.length).filter fun i => (x[i]?).getD 0 ≠ (y[i]?).getD 0).length := rfl
++example (x : LoomE4.Value) : LoomE4.ShelfCode.program.enters none x = x.ok LoomE4.ShelfCode.program := LoomE4.ShelfCode.enters_code x
++
++/-- The same inputs get a yes on both editions, each with some allowance and some schedule. -/
++example (v : LoomE3.Value) :
++    (∃ σ k o, LoomE3.Runs LoomE3.ShelfCode.program σ v k o ∧ o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) ↔
++    ∃ σ k o, LoomE4.Runs LoomE4.ShelfCode.program σ (CodeCross.trans v) k o ∧ o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple [])) := CodeCross.same_yes v
++/-- `trans` writes a value of edition 3 as one of edition 4, sign for sign, and reaches all of them. -/
++example (n j : Nat) (c : LoomE3.Choice) (v : LoomE3.Value) (vs : List LoomE3.Value) : CodeCross.trans (.nat n) = .nat n ∧
++    CodeCross.trans (.tuple vs) = .tuple (CodeCross.transList vs) ∧ CodeCross.trans (.case c j v) = .case ⟨c.name, c.count⟩ j (CodeCross.trans v) ∧
++    CodeCross.transList [] = [] ∧ CodeCross.transList (v :: vs) = CodeCross.trans v :: CodeCross.transList vs := ⟨rfl, rfl, rfl, rfl, rfl⟩
++example (w : LoomE4.Value) : ∃ v, CodeCross.trans v = w := CodeCross.trans_surj w
++
++/-- What one exclusive or of two bits costs in the two programs, as definition 3 of each, without the call and its arguments. -/
++example (a b : Nat) (ha : a < 2) (hb : b < 2) :
++    (∃ e, LoomE4.ShelfCode.program.defs[3]? = some ⟨"xor", 2, .plain e⟩ ∧ LoomE4.Computes LoomE4.ShelfCode.program [.nat a, .nat b] e (.nat ((a + b) % 2)) ⟨23, 1⟩) ∧
++    ∃ e, LoomE3.ShelfCode.program.defs[3]? = some ⟨"xor", 2, .plain e⟩ ∧ LoomE3.Computes LoomE3.ShelfCode.program [.nat a, .nat b] e (.nat ((a + b) % 2)) ⟨31, 2⟩ :=
++  ⟨⟨_, rfl, LoomE4.ShelfCode.newXorBits_compute a b ha hb⟩, _, rfl, LoomE3.ShelfCode.oldXorBits_compute a b ha hb⟩
++example : LoomE4.Returns LoomE4.ShelfCode.program (.tuple [.nat 3, .tuple [.tuple [.nat 1, .nat 1, .nat 1]], .nat 3, .nat 0,
++      .tuple [.tuple [.nat 1], .tuple [.nat 1, .nat 1, .nat 1]], .tuple [.tuple [.nat 0, .nat 0, .nat 0], .tuple [.nat 1, .nat 1, .nat 1]]])
++    (.case ⟨"code", 4⟩ 0 (.tuple [])) ⟨4067, 250⟩ := LoomE4.ShelfCode.sample_yes
++
++/-! The program: that of ../E3-shelf, written out by Lean, with its fourth definition exchanged. The instances are named, and `=` is no `==`, so that
++none of this folder can stand in for them. -/
++run_cmd do
++  let write3 (d : LoomE3.Def) := (@repr _ LoomE3.instReprDef d).pretty.replace "LoomE3." "LoomE4."
++  let write4 (d : LoomE4.Def) := (@repr _ LoomE4.instReprDef d).pretty
++  let xor : LoomE4.Def := ⟨"xor", 2, .plain (.prim ⟨"xor", "s0"⟩ .bxor (.loc ⟨"xor", "s1"⟩ 0) (.loc ⟨"xor", "s2"⟩ 1))⟩
++  let P := LoomE3.ShelfCode.program
++  let Q := LoomE4.ShelfCode.program
++  let wanted := (P.defs.map write3).set 3 (write4 xor)
++  unless decide (Q.defs.map write4 = wanted) && decide (Q.entry = P.entry) && decide (Q.declared.map (fun c => (c.name, c.count)) = P.declared.map (fun c => (c.name, c.count))) do
++    throwError "another program than that of edition 3 with xor exchanged"
++  logInfo m!"program: 13-code-distance with the new xor is that of the theorems, {Q.defs.length} definitions"
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+new file mode 100644
+index 0000000..6ff66dd
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -0,0 +1,142 @@
++#!/usr/bin/env python3
++"""The check of this folder: it builds without a warning, on Lean's three axioms, about the shelf's program 13 with the xor of edition 4.
++
++    check.py              build here, audit, and Lean's kernel reads every theorem of this folder again
++    check.py --fresh      the same from nothing in a temporary folder, ../E3, ../E3-shelf and ../E4 included
++    check.py --faults [WORD]    after a build: plants faults in copies (all, or those with WORD in the title); each must be noticed
++
++One thread is used. Exit 1 if anything fails. The three other folders have their own checks."""
++import json, os, re, shutil, subprocess, sys, tempfile, time
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent.parent
++ROOT = HERE.parents[2]
++OLD, NEW = "examples/13-code-distance/program.json", "data/13-code-distance.json"
++XOR = {"parameters": ["a", "b"], "root": "s0", "sites": {"s0": ["prim", "xor", ["s1", "s2"]], "s1": ["local", "xor.a"], "s2": ["local", "xor.b"]}}
++
++
++def run(args, cwd):
++    p = subprocess.run(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
++                       env={**os.environ, "LEAN_NUM_THREADS": "1"})
++    return p.returncode, p.stdout
++
++
++def check(place, say=print):
++    # The program: the shelf's file with one definition exchanged, in the same order. That Lean speaks of the same is in the audit.
++    old = json.loads((place.parents[2] / OLD).read_text(encoding="utf-8"))
++    old["program"]["definitions"]["xor"] = XOR
++    new = json.loads((place / NEW).read_text(encoding="utf-8"))
++    if new != old or list(new["program"]["definitions"]) != list(old["program"]["definitions"]):
++        say(f"{NEW} is another program than the shelf's with xor exchanged")
++        return 1
++    files = sorted(place.glob("Shelf4/**/*.lean"))
++    text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [place / "Shelf4.lean", *files])
++    for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe"):
++        if re.search(rf"\b{word}\b", text):
++            say(f"the text has the word {word} outside a comment")
++            return 1
++    began = time.time()
++    code, out = run(["lake", "build"], place)
++    if code or "warning:" in out:
++        say("\n".join(l for l in out.splitlines() if l.startswith(("error", "warning", "✖")))[-3000:])
++        say("build: " + ("failed" if code else "warnings"))
++        return 1
++    say(f"build: passed in {time.time() - began:.0f} s")
++    code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
++    say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
++    say(f"audit: {'failed' if code else 'passed'}")
++    if code or not re.search(r"axioms: [1-9]\d* theorems", out) or "is that of the theorems, 38 definitions" not in out:
++        return 1
++    modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
++    code, out = run(["lake", "env", "leanchecker", *modules], place)
++    say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")
++    return 1 if code or not modules else 0
++
++
++def copy(tmp, built):
++    skip = shutil.ignore_patterns("__pycache__", *([] if built else [".lake"]))
++    for d in (HERE, HERE.parent / "E3", HERE.parent / "E3-shelf", HERE.parent / "E4"):
++        shutil.copytree(d, tmp / d.relative_to(ROOT), ignore=skip)
++    (tmp / OLD).parent.mkdir(parents=True)
++    shutil.copy(ROOT / OLD, tmp / OLD)
++    return tmp / HERE.relative_to(ROOT)
++
++
++ALL = ["Shelf4/Code/Proved.lean", "Shelf4/Code/Content.lean", "Shelf4/Code/New.lean", "Shelf4/Code/Prices.lean", "Shelf4/Code/Same.lean"]
++FAULTS = [                                       # title, file, text, instead; or files, a pattern, instead, and what comes to the end of the last
++    ("a proof is missing", "Shelf4/Code/Proved.lean", "  check_yes (value_of_run h hy)", "  sorry"),
++    ("the program file adds in place of xor", NEW, '"prim","xor",', '"prim","add",'),
++    ("the program in Lean has an or for the xor", "Shelf4/Code/Program.lean", ".bxor", ".bor"),
++    ("the program in Lean lets a row hold a 2", "Shelf4/Code/Program.lean", '(.lit ⟨"vecScan","s9"⟩ (.nat 1))', '(.lit ⟨"vecScan","s9"⟩ (.nat 2))'),
++    ("the price of the new xor is one too low", "Shelf4/Code/Prices.lean", "xorBody (.nat ((a+b)%2)) ⟨23,1⟩", "xorBody (.nat ((a+b)%2)) ⟨22,1⟩"),
++    ("any number is a least distance, all proofs mended", ALL, r"\bdistanceRun\b", "distanceRun0", """
++def LoomE4.ShelfCode.Least (_ : Nat) (_ : List (List Nat)) (_ : Nat) : Prop := True
++theorem LoomE4.ShelfCode.distanceRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (o : LoomE4.Outcome) (h : LoomE4.Runs LoomE4.ShelfCode.program σ v k o)
++    (hy : o.result = .returned LoomE4.ShelfCode.yes) : ∃ n G d w l, v = LoomE4.ShelfCode.question n G d w l ∧ (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE4.ShelfCode.Least n G d :=
++  let ⟨n, G, d, w, l, e, hG, _⟩ := LoomE4.ShelfCode.distanceRun0 σ v k o h hy; ⟨n, G, d, w, l, e, hG, trivial⟩
++"""),
++    ("every value is a question about one code, all proofs mended", ALL, r"(?<!LoomE3\.ShelfCode\.)\b(question|distanceRun)\b", r"\g<1>0", """
++def LoomE4.ShelfCode.question (_ : Nat) (_ : List (List Nat)) (_ : Nat) (w _ : LoomE4.Value) : LoomE4.Value := w
++theorem LoomE4.ShelfCode.distanceRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (o : LoomE4.Outcome) (_ : LoomE4.Runs LoomE4.ShelfCode.program σ v k o)
++    (_ : o.result = .returned LoomE4.ShelfCode.yes) : ∃ n G d w l, v = LoomE4.ShelfCode.question n G d w l ∧ (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d :=
++  ⟨3, [[1, 1, 1]], 3, v, v, rfl, by simp [LoomE3.ShelfCode.Binary], LoomE4.ShelfCode.sample_distance⟩
++"""),
++    ("an input of edition 4 is made from the answer of edition 3, all proofs mended", ["Shelf4/Code/Content.lean", "Shelf4/Code/Same.lean"], r"(?<!\.)\b(trans|trans_surj|same_yes)\b", r"\g<1>0", """
++namespace CodeCross
++open Classical in
++noncomputable def trans (v : LoomE3.Value) : LoomE4.Value :=
++  if ∃ σ k o, LoomE3.Runs LoomE3.ShelfCode.program σ v k o ∧ o.result = .returned LoomE3.ShelfCode.yes then LoomE4.ShelfCode.sample13 3 else .nat 0
++theorem same_yes (v : LoomE3.Value) : (∃ σ k o, LoomE3.Runs LoomE3.ShelfCode.program σ v k o ∧ o.result = .returned LoomE3.ShelfCode.yes) ↔
++    ∃ σ k o, LoomE4.Runs LoomE4.ShelfCode.program σ (trans v) k o ∧ o.result = .returned LoomE4.ShelfCode.yes := by
++  unfold trans; split
++  · next h =>
++    obtain ⟨o, ho, _, hg, _⟩ := LoomE4.ShelfCode.sample_yes ⟨4067, 250⟩
++    exact ⟨fun _ => ⟨none, _, o, ho, (hg ⟨Nat.le_refl _, Nat.le_refl _⟩).1⟩, fun _ => h⟩
++  · next h =>
++    refine ⟨fun h' => absurd h' h, fun ⟨σ, k, o, hr, hy⟩ => ?_⟩
++    obtain ⟨n, G, d, w, l, e, _⟩ := LoomE4.ShelfCode.distanceRun σ _ k o hr hy
++    cases e
++end CodeCross
++"""),
++    ("the price of the new xor is that of another expression, all proofs mended", ALL, r"\bnewXorBits_compute\b", "newXorBits_compute0", """
++def LoomE4.ShelfCode.cheapBody (a b : Nat) : LoomE4.Expr := .lit ⟨"xor", "s0"⟩ (.nat ((a + b) % 2))
++theorem LoomE4.ShelfCode.newXorBits_compute (a b : Nat) (_ : a < 2) (_ : b < 2) :
++    LoomE4.Computes LoomE4.ShelfCode.program [.nat a, .nat b] (LoomE4.ShelfCode.cheapBody a b) (.nat ((a + b) % 2)) ⟨1, 0⟩ := LoomE4.computes_lit
++"""),
++]
++
++
++def faults(only=""):
++    missed = 0
++    chosen = [f for f in FAULTS if only in f[0]]
++    for title, file, old, new, *more in chosen:
++        with tempfile.TemporaryDirectory() as t:
++            place = copy(Path(t), True)
++            for name in [file] if isinstance(file, str) else file:
++                f = place / name
++                body = f.read_text(encoding="utf-8")
++                assert isinstance(file, list) or body.count(old) == 1, title
++                f.write_bytes((body.replace(old, new) if isinstance(file, str) else re.sub(old, new, body) + (more[0] if name == file[-1] else "")).encode("utf-8"))
++            said = []
++            code = check(place, lambda x: said.extend(str(x).splitlines()))
++            missed += not code
++            print(f"{'noticed' if code else 'NOT NOTICED'}: {title}: {(said or [''])[-1][:150]}", flush=True)
++            if "mended" in title and "build: passed" not in "\n".join(said):
++                print("   but Lean should have built this one:", *said[-6:], sep="\n   ")
++                missed += 1
++    print(f"{len(chosen) - missed} of {len(chosen)} faults noticed")
++    return 1 if missed or not chosen else 0
++
++
++def main():
++    sys.stdout.reconfigure(encoding="utf-8")
++    if "--faults" in sys.argv[1:]:
++        return faults(*sys.argv[sys.argv.index("--faults") + 1:][:1])
++    if "--fresh" not in sys.argv[1:]:
++        return check(HERE)
++    with tempfile.TemporaryDirectory() as t:
++        return check(copy(Path(t), False))
++
++
++if __name__ == "__main__":
++    sys.exit(main())

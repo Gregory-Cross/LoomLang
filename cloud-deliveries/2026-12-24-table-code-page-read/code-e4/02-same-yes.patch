@@ -1,0 +1,822 @@
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index f8d1880..8dcce52 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -1,2 +1,3 @@
++import Shelf4.Code.Prices
++import Shelf4.Code.Same
+ import Shelf4.Prim
+-import Shelf4.Code.Proved
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/Content.lean b/reference/lean/E4-shelf/Shelf4/Code/Content.lean
+new file mode 100644
+index 0000000..181efd8
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/Content.lean
+@@ -0,0 +1,101 @@
++import Shelf.Code.Proved
++import Shelf4.Code.Proved
++/-
++`trans` writes a value of edition 3 as one of edition 4, and `back` the other way. Reading a field or a length goes together with it.
++-/
++namespace CodeCross
++set_option maxRecDepth 100000
++set_option linter.unusedSimpArgs false
++set_option linter.unusedVariables false
++set_option maxHeartbeats 10000000
++
++def choice (c:LoomE3.Choice) : LoomE4.Choice := ⟨c.name,c.count⟩
++def choiceBack (c:LoomE4.Choice) : LoomE3.Choice := ⟨c.name,c.count⟩
++mutual
++  def trans : LoomE3.Value→LoomE4.Value
++    | .nat n=>.nat n
++    | .tuple vs=>.tuple (transList vs)
++    | .case c j v=>.case (choice c) j (trans v)
++  def transList : List LoomE3.Value→List LoomE4.Value
++    | []=>[]
++    | v::vs=>trans v::transList vs
++end
++mutual
++  def back : LoomE4.Value→LoomE3.Value
++    | .nat n=>.nat n
++    | .tuple vs=>.tuple (backList vs)
++    | .case c j v=>.case (choiceBack c) j (back v)
++  def backList : List LoomE4.Value→List LoomE3.Value
++    | []=>[]
++    | v::vs=>back v::backList vs
++end
++mutual
++  theorem back_trans (v:LoomE3.Value) : back (trans v)=v := by
++    cases v with
++    | nat n=>rfl
++    | tuple vs=>change LoomE3.Value.tuple (backList (transList vs))=.tuple vs;rw [back_trans_list]
++    | case c j v=>change LoomE3.Value.case (choiceBack (choice c)) j (back (trans v))=.case c j v;rw [back_trans];cases c;rfl
++  theorem back_trans_list (vs:List LoomE3.Value) : backList (transList vs)=vs := by
++    cases vs with
++    | nil=>rfl
++    | cons v vs=>change back (trans v)::backList (transList vs)=v::vs;rw [back_trans,back_trans_list]
++end
++mutual
++  theorem trans_back (v:LoomE4.Value) : trans (back v)=v := by
++    cases v with
++    | nat n=>rfl
++    | tuple vs=>change LoomE4.Value.tuple (transList (backList vs))=.tuple vs;rw [trans_back_list]
++    | case c j v=>change LoomE4.Value.case (choice (choiceBack c)) j (trans (back v))=.case c j v;rw [trans_back];cases c;rfl
++  theorem trans_back_list (vs:List LoomE4.Value) : transList (backList vs)=vs := by
++    cases vs with
++    | nil=>rfl
++    | cons v vs=>change trans (back v)::transList (backList vs)=v::vs;rw [trans_back,trans_back_list]
++end
++theorem trans_surj (v:LoomE4.Value) : ∃ w, trans w=v := ⟨back v,trans_back v⟩
++theorem trans_inj {v w:LoomE3.Value} (h:trans v=trans w) : v=w := by
++  have hh:=congrArg back h
++  simpa only [back_trans] using hh
++
++theorem transList_map (vs:List LoomE3.Value) : transList vs=vs.map trans := by
++  induction vs with
++  | nil=>rfl
++  | cons v vs ih=>change trans v::transList vs=trans v::vs.map trans;rw [ih]
++theorem trans_row (w:List Nat) : trans (LoomE3.row w)=LoomE4.row w := by
++  change LoomE4.Value.tuple (transList (w.map LoomE3.Value.nat))=.tuple (w.map LoomE4.Value.nat)
++  rw [transList_map,List.map_map];rfl
++theorem trans_rows (G:List (List Nat)) : trans (LoomE3.rows G)=LoomE4.rows G := by
++  change LoomE4.Value.tuple (transList (G.map LoomE3.row))=.tuple (G.map LoomE4.row)
++  rw [transList_map,List.map_map]
++  simp only [Function.comp_def,trans_row]
++theorem trans_question (n:Nat) (G:List (List Nat)) (d:Nat) (w l:LoomE3.Value) :
++    trans (LoomE3.ShelfCode.question n G d w l)=LoomE4.ShelfCode.question n G d (trans w) (trans l) := by
++  change LoomE4.Value.tuple [.nat n,trans (LoomE3.rows G),.nat d,.nat 0,trans w,trans l]=_
++  rw [trans_rows]
++  rfl
++theorem trans_none : trans LoomE3.Value.none=LoomE4.Value.none := rfl
++theorem trans_length (v:LoomE3.Value) :
++    trans ((LoomE3.lengthEvent v).2)=(LoomE4.lengthEvent (trans v)).2 := by
++  cases v with
++  | nat n=>rfl
++  | case c j v=>rfl
++  | tuple vs=>
++    change LoomE4.Value.nat vs.length=.nat (transList vs).length
++    rw [transList_map,List.length_map]
++theorem getD_map (vs:List LoomE3.Value) (i:Nat) :
++    trans ((vs[i]?).getD LoomE3.Value.none)=((transList vs)[i]?).getD LoomE4.Value.none := by
++  induction vs generalizing i with
++  | nil=>rfl
++  | cons v vs ih=>cases i with
++    | zero=>rfl
++    | succ i=>exact ih i
++theorem trans_get (v:LoomE3.Value) (i:Nat) :
++    trans ((LoomE3.getEvent v (.nat i)).2)=(LoomE4.getEvent (trans v) (.nat i)).2 := by
++  cases v with
++  | nat n=>rfl
++  | case c j v=>rfl
++  | tuple vs=>
++    change trans ((LoomE3.getEvent (.tuple vs) (.nat i)).2)=(LoomE4.getEvent (.tuple (transList vs)) (.nat i)).2
++    rw [LoomE3.get_nat,LoomE4.get_nat]
++    exact getD_map vs i
++theorem trans_yes : trans LoomE3.ShelfCode.yes=LoomE4.ShelfCode.yes := rfl
++end CodeCross
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/New.lean b/reference/lean/E4-shelf/Shelf4/Code/New.lean
+new file mode 100644
+index 0000000..162345d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/New.lean
+@@ -0,0 +1,223 @@
++import Shelf4.Code.Proved
++/-
++What the program of edition 4 accepts, step by step, in both directions: `Same.lean` compares it with that of edition 3 (`Old.lean`).
++-/
++namespace LoomE4.ShelfCode
++open LoomE3 (loop_run loop_end loop_all sumTo sumTo_succ sumTo_congr sumTo_eq_zero)
++open LoomE3.ShelfCode (Binary binary_of part part_lt part_succ ones word Least least_of_ones row_binary)
++set_option maxRecDepth 100000
++set_option linter.unusedSimpArgs false
++set_option linter.unusedVariables false
++set_option maxHeartbeats 20000000
++
++theorem vec_good {n:Nat} {w:List Nat} (hw:Binary n w) :
++    Is Yes (program.value 6 [row w,.nat n]) := by
++  open_body vecBody
++  have hl:(lengthEvent (row w)).2=.nat n:=by simp [row,lengthEvent,hw.1]
++  rw [hl,eq_ask]
++  simp only [Option.bind_some,if_known,ite_true]
++  apply (loop_all (n:=n) (G:=fun i=>at_ w i≤1) (F:=fun i=>Is Yes (program.value 5 [row w,.nat n,.nat i])) ?_).2
++  · intro i hi;change LoomE3.at_ w i≤1;have hh:=hw.at_lt i;omega
++  · intro i
++    open_body vecScanBody
++    judge
++    by_cases hi:i<n
++    · simp only [hi,get_row (hw.1 ▸ hi),Value.nat.injEq,exists_eq_left',and_true,true_and]
++    · simp [hi]
++
++theorem vec_spec {X:Value} {n:Nat} : Is Yes (program.value 6 [X,.nat n]) ↔ ∃ w,X=row w∧Binary n w :=
++  ⟨vec_yes,fun ⟨w,e,h⟩=>e ▸ vec_good h⟩
++
++theorem matrix_good {n:Nat} {G:List (List Nat)} (hG:∀ w∈G,Binary n w) :
++    Is Yes (program.value 8 [rows G,.nat G.length,.nat n]) := by
++  open_body matrixBody
++  have hl:(lengthEvent (rows G)).2=.nat G.length:=by simp [rows,lengthEvent]
++  rw [hl,eq_ask]
++  simp only [Option.bind_some,if_known,ite_true]
++  apply (loop_all (n:=G.length) (G:=fun i=>Binary n (G[i]?.getD []))
++    (F:=fun i=>Is Yes (program.value 7 [rows G,.nat G.length,.nat n,.nat i])) ?_).2
++  · intro i hi;exact row_binary hG hi
++  · intro i
++    open_body matrixScanBody
++    judge
++    by_cases hi:i<G.length
++    · simp only [hi,Nat.ne_of_lt hi,get_rows hi,vec_spec,true_and,or_false]
++      constructor
++      · rintro ⟨⟨w,he,hw⟩,h⟩
++        rw [←row_inj he] at hw;exact ⟨hw,h⟩
++      · rintro ⟨hw,h⟩;exact ⟨⟨_,rfl,hw⟩,h⟩
++    · simp [hi]
++
++theorem matrix_spec {X:Value} {n m:Nat} :
++    Is Yes (program.value 8 [X,.nat m,.nat n]) ↔ ∃ G,X=rows G∧G.length=m∧∀ w∈G,Binary n w := by
++  constructor
++  · exact matrix_yes
++  · rintro ⟨G,rfl,rfl,hG⟩;exact matrix_good hG
++
++
++theorem wordScan_spec {n t:Nat} {G:List (List Nat)} {c x:List Nat}
++    (hG:∀ w∈G,Binary n w) (hc:Binary G.length c) (hx:Binary n x) :
++    program.value 12 [rows G,row c,row x,.nat G.length,.nat n,.nat 0,.nat 0]=some (.nat t) ↔
++      sumTo (at_ x) n=t ∧ ∀ i,i<n→part G (fun r=>at_ c r=1) i G.length=at_ x i := by
++  have hn:¬ (Value.none=.nat t):=nofun
++  have key := (loop_end (n := n) (E := fun i => sumTo (at_ x) i = t)
++    (F := fun i => Is (· = .nat t) (program.value 12 [rows G, row c, row x, .nat G.length, .nat n, .nat i, .nat (sumTo (at_ x) i)]))
++    (G := fun i => part G (fun r => at_ c r = 1) i G.length = at_ x i) (fun i => by
++      open_body wordScanBody
++      simp only [is_cmp (S := (· = .nat t)) hn, is_if (S := (· = .nat t)) hn, is_some, reduceCtorEq, and_false, false_or, Value.nat.injEq,
++        exists_and_left, exists_eq_left', add_nat]
++      by_cases hi : i < n
++      · simp only [get_row (hx.1 ▸ hi), colParity_value hG hc.1 hi, Option.bind_some, eq_value, eq_yes, Value.nat.injEq, exists_eq_left', add_nat, ← sumTo_succ,or_false]
++      · simp only [hi, false_and,or_false]) 0)
++  simpa [Is,sumTo] using key
++
++theorem wordProof_spec {n t:Nat} {G:List (List Nat)} {W:Value} (hG:∀ w∈G,Binary n w) :
++    program.value 13 [rows G,.nat G.length,.nat n,W]=some (.nat t) ↔
++      ∃ c x,W=rows [c,x] ∧ Binary G.length c ∧ Binary n x ∧ sumTo (at_ x) n=t ∧
++       ∀ i,i<n→part G (fun r=>at_ c r=1) i G.length=at_ x i := by
++  have h0:¬ (Value.none=.nat t):=nofun
++  have heq : program.value 13 [rows G,.nat G.length,.nat n,W]=some (.nat t) ↔ Is (· = .nat t) (program.value 13 [rows G,.nat G.length,.nat n,W]) := by simp [Is]
++  rw [heq]
++  open_body wordProofBody
++  simp only [is_if (S := (· = .nat t)) h0, is_some, reduceCtorEq, and_false, false_or, eq_yes,length_nat,vec_spec]
++  cases W with
++  | nat a=>simp [rows]
++  | case ch j v=>simp [rows]
++  | tuple vs=>
++    simp only [lengthEvent,Value.nat.injEq]
++    by_cases hlen:vs.length=2
++    · obtain ⟨a,b,rfl⟩:∃ a b,vs=[a,b] := by
++        rcases vs with _|⟨a,_|⟨b,_|⟨z,zs⟩⟩⟩ <;> simp at hlen ⊢
++      simp only [List.length_cons,List.length_nil,Nat.reduceAdd,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ]
++      constructor
++      · rintro ⟨_,⟨c,rfl,hc⟩,⟨x,rfl,hx⟩,h⟩
++        have hh:program.value 12 [rows G,row c,row x,.nat G.length,.nat n,.nat 0,.nat 0]=some (.nat t):=by simpa [Is] using h
++        obtain ⟨ht,hs⟩:=(wordScan_spec hG hc hx).1 hh
++        exact ⟨c,x,rfl,hc,hx,ht,hs⟩
++      · rintro ⟨c,x,e,hc,hx,ht,hs⟩
++        simp only [rows,List.map_cons,List.map_nil,Value.tuple.injEq,List.cons.injEq,and_true] at e
++        rcases e with ⟨rfl,rfl⟩
++        exact ⟨⟨_,⟨_,rfl,rfl⟩,rfl⟩,⟨c,rfl,hc⟩,⟨x,rfl,hx⟩,by simpa [Is] using (wordScan_spec hG hc hx).2 ⟨ht,hs⟩⟩
++    · constructor
++      · rintro ⟨⟨_,⟨_,e,hl⟩,he⟩,_⟩;cases e;omega
++      · rintro ⟨c,x,e,_⟩;have hz:=congrArg (fun v=> (lengthEvent v).2) e;simp [rows,lengthEvent] at hz;omega
++
++theorem plainWord_good {n:Nat} {x y z:List Nat} (hx:Binary n x) (hy:Binary n y) (hz:z.length=n)
++    (he:∀ i,i<n→at_ z i=(at_ x i+at_ y i)%2) :
++    program.value 15 [row x,row y,row z,.nat n,.nat 0,.nat 0]=some (.nat (sumTo (at_ z) n)) := by
++  have h:=loop_run (n:=n) (F:=fun i p=>program.value 15 [row x,row y,row z,.nat n,.nat i,.nat p])
++    (st:=sumTo (at_ z)) (fun i hi=>by
++      open_body plainWordBody
++      simp only [cmp_nat,hi,ite_true, get_row (hx.1 ▸ hi),get_row (hy.1 ▸ hi),get_row (hz ▸ hi),xor_value (hx.at_lt i) (hy.at_lt i),
++        Option.bind_some,eq_value,eq_ask,he i hi,ite_true,if_known,add_nat,sumTo_succ]
++      rfl)
++  refine h.trans ?_
++  open_body plainWordBody
++  simp only [cmp_nat,Nat.lt_irrefl,ite_false,ite_true]
++
++theorem plainPair_good {n d:Nat} {x y z:List Nat} (hx:Binary n x) (hy:Binary n y) (hz:z.length=n)
++    (he:∀ i,i<n→at_ z i=(at_ x i+at_ y i)%2)
++    (hd:sumTo (at_ z) n=0∨d≤sumTo (at_ z) n) :
++    Is Yes (program.value 16 [row x,row y,row z,.nat n,.nat d]) := by
++  open_body plainPairBody
++  have hlen:(lengthEvent (row z)).2=.nat n:=by simp [row,lengthEvent,hz]
++  rw [hlen,eq_ask]
++  simp only [Option.bind_some,if_known,ite_true,plainWord_good hx hy hz he]
++  have hd0:0≤sumTo (at_ z) n:=Nat.zero_le _
++  rcases hd with h|h
++  · simp [eq_value,le_value,ask,cmp,tr,Is,Yes,onCase,h]
++  · by_cases h0:sumTo (at_ z) n=0
++    · simp [eq_value,le_value,ask,cmp,tr,Is,Yes,onCase,h0]
++    · simp [eq_value,le_value,ask,cmp,tr,Is,Yes,onCase,h0,show 0<sumTo (at_ z) n by omega,show ¬ sumTo (at_ z) n < 0 by omega]
++      have hcase:d<sumTo (at_ z) n∨d=sumTo (at_ z) n:=by omega
++      rcases hcase with he|he <;> simp [he,onCase,tr,Yes]
++
++theorem plainPair_spec {n d:Nat} {x y:List Nat} {Z:Value}
++    (hx:Binary n x) (hy:Binary n y) :
++    Is Yes (program.value 16 [row x,row y,Z,.nat n,.nat d]) ↔
++    ∃ z,Z=row z ∧ z.length=n ∧ (∀ i,i<n→at_ z i=(at_ x i+at_ y i)%2) ∧
++      (sumTo (at_ z) n=0∨d≤sumTo (at_ z) n) :=
++    ⟨plainPair_yes hx hy,fun ⟨z,e,hz,he,hd⟩=>e ▸ plainPair_good hx hy hz he hd⟩
++
++theorem pairLoop_spec {n d p:Nat} {W Y:Value} :
++    Is Yes (program.value 17 [W,Y,.nat p,.nat p,.nat n,.nat d,.nat 0]) ↔
++    ∀ k,k<p→Is Yes (program.value 16 [W⟦k⟧,Y,W⟦p+k⟧,.nat n,.nat d]) := by
++  exact (loop_all (n := p) (F := fun k => Is Yes (program.value 17 [W, Y, .nat p, .nat p, .nat n, .nat d, .nat k])) fun k => by
++    open_body pairLoopBody; judge)
++
++theorem blocks_step {n d j p:Nat} {G:List (List Nat)} {W:Value} :
++    Is Yes (program.value 18 [W,rows G,.nat n,.nat G.length,.nat d,.nat j,.nat p]) ↔
++      (j<G.length ∧ Is Yes (program.value 17 [W,row (G[j]?.getD []),.nat p,.nat p,.nat n,.nat d,.nat 0]) ∧
++        Is Yes (program.value 18 [W,rows G,.nat n,.nat G.length,.nat d,.nat (j+1),.nat (p+p)])) ∨ (j=G.length ∧ (lengthEvent W).2=.nat p) := by
++  open_body blocksBody; judge
++  by_cases hj:j<G.length
++  · simp [hj,Nat.ne_of_lt hj,get_rows hj]
++  · simp [hj,length_nat]
++
++theorem plain_spec {n d:Nat} {G:List (List Nat)} {W:Value} :
++    Is Shown (program.value 19 [rows G,.nat n,.nat G.length,.nat d,W]) ↔
++      ((lengthEvent W).2=.nat (2^G.length)) ∧
++      (∃ z,W⟦0⟧=row z ∧ Binary n z ∧ sumTo (at_ z) n=0) ∧
++      Is Yes (program.value 18 [W,rows G,.nat n,.nat G.length,.nat d,.nat 0,.nat 1]) := by
++  open_body plainBody
++  simp only [pow2_value,Option.bind_some,is_if not_shown_none,is_some,not_shown_no,and_false,false_or,shown,vec_spec,eq_yes,exists_eq_left',exists_and_left]
++  constructor
++  · rintro ⟨hlen,⟨z,hz,hbz⟩,hw,hb,_⟩
++    rw [hz,weight_value hbz.1,Option.bind_some,Option.bind_some,eq_value,eq_yes] at hw
++    obtain ⟨_,h,h'⟩:=hw
++    cases h';injection h with h
++    obtain ⟨_,he,hp⟩:=hlen;cases hp;exact ⟨he,⟨z,hz,hbz,h⟩,hb⟩
++  · rintro ⟨hlen,⟨z,hz,hbz,hw⟩,hb⟩
++    refine ⟨⟨_,hlen,rfl⟩,⟨z,hz,hbz⟩,?_,hb,?_⟩
++    · rw [hz,weight_value hbz.1,Option.bind_some,Option.bind_some,eq_value,eq_yes,hw]
++      exact ⟨_,rfl,rfl⟩
++    · simp
++
++theorem check_extract {v:Value} (h:program.value 37 [v]=some yes) :
++    ∃ n G d w l,v=question n G d w l ∧ 0<n ∧ 0<d ∧
++      (∀ r∈G,Binary n r) ∧ program.value 13 [rows G,.nat G.length,.nat n,w]=some (.nat d) ∧
++      Is Shown (program.value 19 [rows G,.nat n,.nat G.length,.nat d,l]) := by
++  have h : Is Shown (program.value 37 [v]) := ⟨_, h, rfl⟩
++  revert h
++  open_body checkBody
++  simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero, false_and, and_false, false_or, or_false,
++    eq_yes, le_yes, lt_yes, eq_no, length_nat]
++  rintro ⟨⟨_, ⟨vs, rfl, hl⟩, h6⟩, ⟨_, n, _, hn, _⟩, -, ⟨_, d, _, hd, _⟩, -, hG, -, ⟨_, _, h0, hd', hp⟩, w, hw, -, -, ⟨t, rfl, ht⟩, ⟨_, hk, h'⟩, h''⟩
++  cases h6; cases h'; cases h0
++  obtain ⟨a, b, c, k, e, f, rfl⟩ : ∃ a b c k e f, vs = [a, b, c, k, e, f] := by
++    rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨k, _ | ⟨e, _ | ⟨f, _ | ⟨g, vs⟩⟩⟩⟩⟩⟩⟩ <;> simp at hl ⊢
++  simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ] at hn hd hd' hG hw ht hk h''
++  subst hn hd hk
++  cases hd'; cases ht
++  cases b with
++  | nat _ | «case» _ _ _ =>
++    revert hG; open_body matrixBody; judge
++    rintro ⟨⟨_, ⟨_, h, _⟩, _⟩, _⟩; cases h
++  | tuple vs =>
++    obtain ⟨G, h, hl, hb⟩ := matrix_yes hG
++    rw [h] at hw h''
++    simp only [rows, lengthEvent, List.length_map] at hw h''
++    have hn:0<n := by
++      by_cases hn0:n=0
++      · obtain ⟨c,x,_,_,_,he,_⟩:=(wordProof_spec hb).1 hw
++        rw [hn0] at he
++        simp [sumTo] at he
++        omega
++      · omega
++    exact ⟨n,G,d,e,f,by rw [h];rfl,hn,hp,hb,hw,h''⟩
++
++theorem check_accept {n d:Nat} {G:List (List Nat)} {w l:Value}
++    (hn:0<n) (hd:0<d) (hG:∀ r∈G,Binary n r)
++    (hw:program.value 13 [rows G,.nat G.length,.nat n,w]=some (.nat d))
++    (hl:Is Shown (program.value 19 [rows G,.nat n,.nat G.length,.nat d,l])) :
++    program.value 37 [question n G d w l]=some yes := by
++  have heq : program.value 37 [question n G d w l]=some yes ↔ Is Shown (program.value 37 [question n G d w l]) := by simp [Is,Shown]
++  rw [heq]
++  open_body checkBody
++  simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero, false_and, and_false, false_or, or_false,
++    eq_yes, le_yes, lt_yes, eq_no, length_nat, question,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ,rows,lengthEvent,List.length_map,
++    Value.nat.injEq,exists_eq_left',exists_eq_left]
++  -- explicit condition witnesses after the existing source contraction
++  simp [hn,hd]
++  exact ⟨matrix_good hG,_,hw,⟨_,rfl,hd⟩,rfl,hl⟩
++end LoomE4.ShelfCode
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/Old.lean b/reference/lean/E4-shelf/Shelf4/Code/Old.lean
+new file mode 100644
+index 0000000..ab94f7f
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/Old.lean
+@@ -0,0 +1,221 @@
++import Shelf.Code.Proved
++/-
++What the program of edition 3 accepts, step by step, in both directions: `Same.lean` compares it with that of edition 4 (`New.lean`).
++-/
++namespace LoomE3.ShelfCode
++set_option maxRecDepth 100000
++set_option linter.unusedSimpArgs false
++set_option linter.unusedVariables false
++set_option maxHeartbeats 20000000
++
++theorem vec_good {n:Nat} {w:List Nat} (hw:Binary n w) :
++    Is Yes (program.value 6 [row w,.nat n]) := by
++  open_body vecBody
++  have hl:(lengthEvent (row w)).2=.nat n:=by simp [row,lengthEvent,hw.1]
++  rw [hl,eq_ask]
++  simp only [Option.bind_some,if_known,ite_true]
++  apply (loop_all (n:=n) (G:=fun i=>at_ w i≤1) (F:=fun i=>Is Yes (program.value 5 [row w,.nat n,.nat i])) ?_).2
++  · intro i hi;have hh:=hw.at_lt i;omega
++  · intro i
++    open_body vecScanBody
++    judge
++    by_cases hi:i<n
++    · simp only [hi,get_row (hw.1 ▸ hi),Value.nat.injEq,exists_eq_left',and_true,true_and]
++    · simp [hi]
++
++theorem vec_spec {X:Value} {n:Nat} : Is Yes (program.value 6 [X,.nat n]) ↔ ∃ w,X=row w∧Binary n w :=
++  ⟨vec_yes,fun ⟨w,e,h⟩=>e ▸ vec_good h⟩
++
++theorem matrix_good {n:Nat} {G:List (List Nat)} (hG:∀ w∈G,Binary n w) :
++    Is Yes (program.value 8 [rows G,.nat G.length,.nat n]) := by
++  open_body matrixBody
++  have hl:(lengthEvent (rows G)).2=.nat G.length:=by simp [rows,lengthEvent]
++  rw [hl,eq_ask]
++  simp only [Option.bind_some,if_known,ite_true]
++  apply (loop_all (n:=G.length) (G:=fun i=>Binary n (G[i]?.getD []))
++    (F:=fun i=>Is Yes (program.value 7 [rows G,.nat G.length,.nat n,.nat i])) ?_).2
++  · intro i hi;exact row_binary hG hi
++  · intro i
++    open_body matrixScanBody
++    judge
++    by_cases hi:i<G.length
++    · simp only [hi,Nat.ne_of_lt hi,get_rows hi,vec_spec,true_and,or_false]
++      constructor
++      · rintro ⟨⟨w,he,hw⟩,h⟩
++        rw [←row_inj he] at hw;exact ⟨hw,h⟩
++      · rintro ⟨hw,h⟩;exact ⟨⟨_,rfl,hw⟩,h⟩
++    · simp [hi]
++
++theorem matrix_spec {X:Value} {n m:Nat} :
++    Is Yes (program.value 8 [X,.nat m,.nat n]) ↔ ∃ G,X=rows G∧G.length=m∧∀ w∈G,Binary n w := by
++  constructor
++  · exact matrix_yes
++  · rintro ⟨G,rfl,rfl,hG⟩;exact matrix_good hG
++
++
++theorem wordScan_spec {n t:Nat} {G:List (List Nat)} {c x:List Nat}
++    (hG:∀ w∈G,Binary n w) (hc:Binary G.length c) (hx:Binary n x) :
++    program.value 12 [rows G,row c,row x,.nat G.length,.nat n,.nat 0,.nat 0]=some (.nat t) ↔
++      sumTo (at_ x) n=t ∧ ∀ i,i<n→part G (fun r=>at_ c r=1) i G.length=at_ x i := by
++  have hn:¬ (Value.none=.nat t):=nofun
++  have key := (loop_end (n := n) (E := fun i => sumTo (at_ x) i = t)
++    (F := fun i => Is (· = .nat t) (program.value 12 [rows G, row c, row x, .nat G.length, .nat n, .nat i, .nat (sumTo (at_ x) i)]))
++    (G := fun i => part G (fun r => at_ c r = 1) i G.length = at_ x i) (fun i => by
++      open_body wordScanBody
++      simp only [is_cmp (S := (· = .nat t)) hn, is_if (S := (· = .nat t)) hn, is_some, reduceCtorEq, and_false, false_or, Value.nat.injEq,
++        exists_and_left, exists_eq_left', add_nat]
++      by_cases hi : i < n
++      · simp only [get_row (hx.1 ▸ hi), colParity_value hG hc.1 hi, Option.bind_some, eq_value, eq_yes, Value.nat.injEq, exists_eq_left', add_nat, ← sumTo_succ,or_false]
++      · simp only [hi, false_and,or_false]) 0)
++  simpa [Is,sumTo] using key
++
++theorem wordProof_spec {n t:Nat} {G:List (List Nat)} {W:Value} (hG:∀ w∈G,Binary n w) :
++    program.value 13 [rows G,.nat G.length,.nat n,W]=some (.nat t) ↔
++      ∃ c x,W=rows [c,x] ∧ Binary G.length c ∧ Binary n x ∧ sumTo (at_ x) n=t ∧
++       ∀ i,i<n→part G (fun r=>at_ c r=1) i G.length=at_ x i := by
++  have h0:¬ (Value.none=.nat t):=nofun
++  have heq : program.value 13 [rows G,.nat G.length,.nat n,W]=some (.nat t) ↔ Is (· = .nat t) (program.value 13 [rows G,.nat G.length,.nat n,W]) := by simp [Is]
++  rw [heq]
++  open_body wordProofBody
++  simp only [is_if (S := (· = .nat t)) h0, is_some, reduceCtorEq, and_false, false_or, eq_yes,length_nat,vec_spec]
++  cases W with
++  | nat a=>simp [rows]
++  | case ch j v=>simp [rows]
++  | tuple vs=>
++    simp only [lengthEvent,Value.nat.injEq]
++    by_cases hlen:vs.length=2
++    · obtain ⟨a,b,rfl⟩:∃ a b,vs=[a,b] := by
++        rcases vs with _|⟨a,_|⟨b,_|⟨z,zs⟩⟩⟩ <;> simp at hlen ⊢
++      simp only [List.length_cons,List.length_nil,Nat.reduceAdd,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ]
++      constructor
++      · rintro ⟨_,⟨c,rfl,hc⟩,⟨x,rfl,hx⟩,h⟩
++        have hh:program.value 12 [rows G,row c,row x,.nat G.length,.nat n,.nat 0,.nat 0]=some (.nat t):=by simpa [Is] using h
++        obtain ⟨ht,hs⟩:=(wordScan_spec hG hc hx).1 hh
++        exact ⟨c,x,rfl,hc,hx,ht,hs⟩
++      · rintro ⟨c,x,e,hc,hx,ht,hs⟩
++        simp only [rows,List.map_cons,List.map_nil,Value.tuple.injEq,List.cons.injEq,and_true] at e
++        rcases e with ⟨rfl,rfl⟩
++        exact ⟨⟨_,⟨_,rfl,rfl⟩,rfl⟩,⟨c,rfl,hc⟩,⟨x,rfl,hx⟩,by simpa [Is] using (wordScan_spec hG hc hx).2 ⟨ht,hs⟩⟩
++    · constructor
++      · rintro ⟨⟨_,⟨_,e,hl⟩,he⟩,_⟩;cases e;omega
++      · rintro ⟨c,x,e,_⟩;have hz:=congrArg (fun v=> (lengthEvent v).2) e;simp [rows,lengthEvent] at hz;omega
++
++theorem plainWord_good {n:Nat} {x y z:List Nat} (hx:Binary n x) (hy:Binary n y) (hz:z.length=n)
++    (he:∀ i,i<n→at_ z i=(at_ x i+at_ y i)%2) :
++    program.value 15 [row x,row y,row z,.nat n,.nat 0,.nat 0]=some (.nat (sumTo (at_ z) n)) := by
++  have h:=loop_run (n:=n) (F:=fun i p=>program.value 15 [row x,row y,row z,.nat n,.nat i,.nat p])
++    (st:=sumTo (at_ z)) (fun i hi=>by
++      open_body plainWordBody
++      simp only [cmp_nat,hi,ite_true, get_row (hx.1 ▸ hi),get_row (hy.1 ▸ hi),get_row (hz ▸ hi),xor_value (hx.at_lt i) (hy.at_lt i),
++        Option.bind_some,eq_value,eq_ask,he i hi,ite_true,if_known,add_nat,sumTo_succ]
++      rfl)
++  refine h.trans ?_
++  open_body plainWordBody
++  simp only [cmp_nat,Nat.lt_irrefl,ite_false,ite_true]
++
++theorem plainPair_good {n d:Nat} {x y z:List Nat} (hx:Binary n x) (hy:Binary n y) (hz:z.length=n)
++    (he:∀ i,i<n→at_ z i=(at_ x i+at_ y i)%2)
++    (hd:sumTo (at_ z) n=0∨d≤sumTo (at_ z) n) :
++    Is Yes (program.value 16 [row x,row y,row z,.nat n,.nat d]) := by
++  open_body plainPairBody
++  have hlen:(lengthEvent (row z)).2=.nat n:=by simp [row,lengthEvent,hz]
++  rw [hlen,eq_ask]
++  simp only [Option.bind_some,if_known,ite_true,plainWord_good hx hy hz he]
++  have hd0:0≤sumTo (at_ z) n:=Nat.zero_le _
++  rcases hd with h|h
++  · simp [eq_value,le_value,ask,cmp,tr,Is,Yes,onCase,h]
++  · by_cases h0:sumTo (at_ z) n=0
++    · simp [eq_value,le_value,ask,cmp,tr,Is,Yes,onCase,h0]
++    · simp [eq_value,le_value,ask,cmp,tr,Is,Yes,onCase,h0,show 0<sumTo (at_ z) n by omega,show ¬ sumTo (at_ z) n < 0 by omega]
++      have hcase:d<sumTo (at_ z) n∨d=sumTo (at_ z) n:=by omega
++      rcases hcase with he|he <;> simp [he,onCase,tr,Yes]
++
++theorem plainPair_spec {n d:Nat} {x y:List Nat} {Z:Value}
++    (hx:Binary n x) (hy:Binary n y) :
++    Is Yes (program.value 16 [row x,row y,Z,.nat n,.nat d]) ↔
++    ∃ z,Z=row z ∧ z.length=n ∧ (∀ i,i<n→at_ z i=(at_ x i+at_ y i)%2) ∧
++      (sumTo (at_ z) n=0∨d≤sumTo (at_ z) n) :=
++    ⟨plainPair_yes hx hy,fun ⟨z,e,hz,he,hd⟩=>e ▸ plainPair_good hx hy hz he hd⟩
++
++theorem pairLoop_spec {n d p:Nat} {W Y:Value} :
++    Is Yes (program.value 17 [W,Y,.nat p,.nat p,.nat n,.nat d,.nat 0]) ↔
++    ∀ k,k<p→Is Yes (program.value 16 [W⟦k⟧,Y,W⟦p+k⟧,.nat n,.nat d]) := by
++  exact (loop_all (n := p) (F := fun k => Is Yes (program.value 17 [W, Y, .nat p, .nat p, .nat n, .nat d, .nat k])) fun k => by
++    open_body pairLoopBody; judge)
++
++theorem blocks_step {n d j p:Nat} {G:List (List Nat)} {W:Value} :
++    Is Yes (program.value 18 [W,rows G,.nat n,.nat G.length,.nat d,.nat j,.nat p]) ↔
++      (j<G.length ∧ Is Yes (program.value 17 [W,row (G[j]?.getD []),.nat p,.nat p,.nat n,.nat d,.nat 0]) ∧
++        Is Yes (program.value 18 [W,rows G,.nat n,.nat G.length,.nat d,.nat (j+1),.nat (p+p)])) ∨ (j=G.length ∧ (lengthEvent W).2=.nat p) := by
++  open_body blocksBody; judge
++  by_cases hj:j<G.length
++  · simp [hj,Nat.ne_of_lt hj,get_rows hj]
++  · simp [hj,length_nat]
++
++theorem plain_spec {n d:Nat} {G:List (List Nat)} {W:Value} :
++    Is Shown (program.value 19 [rows G,.nat n,.nat G.length,.nat d,W]) ↔
++      ((lengthEvent W).2=.nat (2^G.length)) ∧
++      (∃ z,W⟦0⟧=row z ∧ Binary n z ∧ sumTo (at_ z) n=0) ∧
++      Is Yes (program.value 18 [W,rows G,.nat n,.nat G.length,.nat d,.nat 0,.nat 1]) := by
++  open_body plainBody
++  simp only [pow2_value,Option.bind_some,is_if not_shown_none,is_some,not_shown_no,and_false,false_or,shown,vec_spec,eq_yes,exists_eq_left',exists_and_left]
++  constructor
++  · rintro ⟨hlen,⟨z,hz,hbz⟩,hw,hb,_⟩
++    rw [hz,weight_value hbz.1,Option.bind_some,Option.bind_some,eq_value,eq_yes] at hw
++    obtain ⟨_,h,h'⟩:=hw
++    cases h';injection h with h
++    obtain ⟨_,he,hp⟩:=hlen;cases hp;exact ⟨he,⟨z,hz,hbz,h⟩,hb⟩
++  · rintro ⟨hlen,⟨z,hz,hbz,hw⟩,hb⟩
++    refine ⟨⟨_,hlen,rfl⟩,⟨z,hz,hbz⟩,?_,hb,?_⟩
++    · rw [hz,weight_value hbz.1,Option.bind_some,Option.bind_some,eq_value,eq_yes,hw]
++      exact ⟨_,rfl,rfl⟩
++    · simp
++
++theorem check_extract {v:Value} (h:program.value 37 [v]=some yes) :
++    ∃ n G d w l,v=question n G d w l ∧ 0<n ∧ 0<d ∧
++      (∀ r∈G,Binary n r) ∧ program.value 13 [rows G,.nat G.length,.nat n,w]=some (.nat d) ∧
++      Is Shown (program.value 19 [rows G,.nat n,.nat G.length,.nat d,l]) := by
++  have h : Is Shown (program.value 37 [v]) := ⟨_, h, rfl⟩
++  revert h
++  open_body checkBody
++  simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero, false_and, and_false, false_or, or_false,
++    eq_yes, le_yes, lt_yes, eq_no, length_nat]
++  rintro ⟨⟨_, ⟨vs, rfl, hl⟩, h6⟩, ⟨_, n, _, hn, _⟩, -, ⟨_, d, _, hd, _⟩, -, hG, -, ⟨_, _, h0, hd', hp⟩, w, hw, -, -, ⟨t, rfl, ht⟩, ⟨_, hk, h'⟩, h''⟩
++  cases h6; cases h'; cases h0
++  obtain ⟨a, b, c, k, e, f, rfl⟩ : ∃ a b c k e f, vs = [a, b, c, k, e, f] := by
++    rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨k, _ | ⟨e, _ | ⟨f, _ | ⟨g, vs⟩⟩⟩⟩⟩⟩⟩ <;> simp at hl ⊢
++  simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ] at hn hd hd' hG hw ht hk h''
++  subst hn hd hk
++  cases hd'; cases ht
++  cases b with
++  | nat _ | «case» _ _ _ =>
++    revert hG; open_body matrixBody; judge
++    rintro ⟨⟨_, ⟨_, h, _⟩, _⟩, _⟩; cases h
++  | tuple vs =>
++    obtain ⟨G, h, hl, hb⟩ := matrix_yes hG
++    rw [h] at hw h''
++    simp only [rows, lengthEvent, List.length_map] at hw h''
++    have hn:0<n := by
++      by_cases hn0:n=0
++      · obtain ⟨c,x,_,_,_,he,_⟩:=(wordProof_spec hb).1 hw
++        rw [hn0] at he
++        simp [sumTo] at he
++        omega
++      · omega
++    exact ⟨n,G,d,e,f,by rw [h];rfl,hn,hp,hb,hw,h''⟩
++
++theorem check_accept {n d:Nat} {G:List (List Nat)} {w l:Value}
++    (hn:0<n) (hd:0<d) (hG:∀ r∈G,Binary n r)
++    (hw:program.value 13 [rows G,.nat G.length,.nat n,w]=some (.nat d))
++    (hl:Is Shown (program.value 19 [rows G,.nat n,.nat G.length,.nat d,l])) :
++    program.value 37 [question n G d w l]=some yes := by
++  have heq : program.value 37 [question n G d w l]=some yes ↔ Is Shown (program.value 37 [question n G d w l]) := by simp [Is,Shown]
++  rw [heq]
++  open_body checkBody
++  simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero, false_and, and_false, false_or, or_false,
++    eq_yes, le_yes, lt_yes, eq_no, length_nat, question,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ,rows,lengthEvent,List.length_map,
++    Value.nat.injEq,exists_eq_left',exists_eq_left]
++  -- explicit condition witnesses after the existing source contraction
++  simp [hn,hd]
++  exact ⟨matrix_good hG,_,hw,⟨_,rfl,hd⟩,rfl,hl⟩
++end LoomE3.ShelfCode
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/Prices.lean b/reference/lean/E4-shelf/Shelf4/Code/Prices.lean
+new file mode 100644
+index 0000000..e018f5f
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/Prices.lean
+@@ -0,0 +1,64 @@
++import Shelf4.Code.Proved
++/-
++The price of one exclusive or of two bits, in the program of edition 4 and in that of edition 3.
++-/
++namespace LoomE4
++/-- In any program: the exclusive or of the first two values at hand, if they are bits. -/
++theorem xorBits_compute {P:Program} {env:List Value} {s u v:Site} {a b:Nat}
++    (ha:a<2)(hb:b<2)(hl:env[0]?=some (.nat a))(hr:env[1]?=some (.nat b)) :
++    Computes P env (.prim s .bxor (.loc u 0) (.loc v 1)) (.nat ((a+b)%2)) ⟨23,1⟩ := by
++  have ha':a=0∨a=1:=by omega
++  have hb':b=0∨b=1:=by omega
++  rcases ha' with rfl|rfl <;> rcases hb' with rfl|rfl <;>
++    exact computes_xor (computes_loc hl) (computes_loc hr)
++end LoomE4
++
++namespace LoomE3.ShelfCode
++/-- The old program compares the two in a call of `eq`. -/
++theorem equalBits_compute (a b:Nat) (ha:a<2)(hb:b<2) :
++    Computes program [.nat a,.nat b] eqBody (tr (if a=b then 1 else 0)) ⟨27,2⟩ := by
++  have ha':a=0∨a=1:=by omega
++  have hb':b=0∨b=1:=by omega
++  rcases ha' with rfl|rfl <;> rcases hb' with rfl|rfl
++  · unfold eqBody
++    have hc:Computes program [Value.nat 0,Value.nat 0]
++        (.prim ⟨"eq","s1"⟩ .compare (.loc ⟨"eq","s2"⟩ 0) (.loc ⟨"eq","s3"⟩ 1))
++        (orderOf 0 0) ⟨26,2⟩ := computes_compare (computes_loc rfl) (computes_loc rfl)
++    exact computes_caseOf (env':=[.tuple [],.nat 0,.nat 0])
++      (e':=.lit ⟨"eq","s5"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))) hc (by rfl) computes_lit
++  · unfold eqBody
++    have hc:Computes program [Value.nat 0,Value.nat 1]
++        (.prim ⟨"eq","s1"⟩ .compare (.loc ⟨"eq","s2"⟩ 0) (.loc ⟨"eq","s3"⟩ 1))
++        (orderOf 0 1) ⟨26,2⟩ := computes_compare (computes_loc rfl) (computes_loc rfl)
++    exact computes_caseOf (env':=[.tuple [],.nat 0,.nat 1])
++      (e':=.lit ⟨"eq","s4"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))) hc (by rfl) computes_lit
++  · unfold eqBody
++    have hc:Computes program [Value.nat 1,Value.nat 0]
++        (.prim ⟨"eq","s1"⟩ .compare (.loc ⟨"eq","s2"⟩ 0) (.loc ⟨"eq","s3"⟩ 1))
++        (orderOf 1 0) ⟨26,2⟩ := computes_compare (computes_loc rfl) (computes_loc rfl)
++    exact computes_caseOf (env':=[.tuple [],.nat 1,.nat 0])
++      (e':=.lit ⟨"eq","s6"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))) hc (by rfl) computes_lit
++  · unfold eqBody
++    have hc:Computes program [Value.nat 1,Value.nat 1]
++        (.prim ⟨"eq","s1"⟩ .compare (.loc ⟨"eq","s2"⟩ 0) (.loc ⟨"eq","s3"⟩ 1))
++        (orderOf 1 1) ⟨26,2⟩ := computes_compare (computes_loc rfl) (computes_loc rfl)
++    exact computes_caseOf (env':=[.tuple [],.nat 1,.nat 1])
++      (e':=.lit ⟨"eq","s5"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))) hc (by rfl) computes_lit
++
++theorem oldXorBits_compute (a b:Nat) (ha:a<2)(hb:b<2) :
++    Computes program [.nat a,.nat b] xorBody (.nat ((a+b)%2)) ⟨31,2⟩ := by
++  have args:Obtains program [.nat a,.nat b] [(.loc ⟨"xor","s2"⟩ 0),(.loc ⟨"xor","s3"⟩ 1)] [.nat a,.nat b] ⟨2,0⟩ :=
++    obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl) obtains_nil)
++  have hcall:Computes program [.nat a,.nat b] (.call ⟨"xor","s1"⟩ 0 [(.loc ⟨"xor","s2"⟩ 0),(.loc ⟨"xor","s3"⟩ 1)])
++      (tr (if a=b then 1 else 0)) ⟨30,2⟩ := computes_call args (by rfl) (by rfl) (equalBits_compute a b ha hb)
++  have ha':a=0∨a=1:=by omega
++  have hb':b=0∨b=1:=by omega
++  rcases ha' with rfl|rfl <;> rcases hb' with rfl|rfl <;>
++    unfold xorBody <;> exact computes_caseOf hcall rfl computes_lit
++end LoomE3.ShelfCode
++
++namespace LoomE4.ShelfCode
++theorem newXorBits_compute (a b:Nat) (ha:a<2)(hb:b<2) :
++    Computes program [.nat a,.nat b] xorBody (.nat ((a+b)%2)) ⟨23,1⟩ :=
++  xorBits_compute ha hb rfl rfl
++end LoomE4.ShelfCode
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/Same.lean b/reference/lean/E4-shelf/Shelf4/Code/Same.lean
+new file mode 100644
+index 0000000..154e072
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/Same.lean
+@@ -0,0 +1,174 @@
++import Shelf4.Code.Old
++import Shelf4.Code.New
++import Shelf4.Code.Content
++/-
++The same inputs get a yes on both editions: `same_yes`. On the way the rows of the list are shown to be bits before an exclusive or meets them.
++-/
++namespace CodeCross
++set_option maxRecDepth 100000
++set_option linter.unusedSimpArgs false
++set_option linter.unusedVariables false
++set_option maxHeartbeats 20000000
++open LoomE3.ShelfCode (Binary binary_of row_binary part)
++open LoomE3 (at_ sumTo)
++abbrev V3 := LoomE3.Value
++abbrev V4 := LoomE4.Value
++namespace A
++open LoomE3.ShelfCode
++abbrev yes := LoomE3.ShelfCode.yes
++abbrev row := LoomE3.row
++abbrev rows := LoomE3.rows
++abbrev accept (f:Nat) (args:List V3) := LoomE3.Is LoomE3.Yes (program.value f args)
++abbrev shown (f:Nat) (args:List V3) := LoomE3.Is LoomE3.ShelfCode.Shown (program.value f args)
++abbrev get (w:V3) (i:Nat) := (LoomE3.getEvent w (.nat i)).2
++abbrev len (w:V3) := (LoomE3.lengthEvent w).2
++end A
++namespace B
++open LoomE4.ShelfCode
++abbrev yes := LoomE4.ShelfCode.yes
++abbrev row := LoomE4.row
++abbrev rows := LoomE4.rows
++abbrev accept (f:Nat) (args:List V4) := LoomE4.Is LoomE4.Yes (program.value f args)
++abbrev shown (f:Nat) (args:List V4) := LoomE4.Is LoomE4.ShelfCode.Shown (program.value f args)
++abbrev get (w:V4) (i:Nat) := (LoomE4.getEvent w (.nat i)).2
++abbrev len (w:V4) := (LoomE4.lengthEvent w).2
++end B
++
++theorem get_row_same (W:V3) (k:Nat) (x:List Nat) :
++    A.get W k=A.row x ↔ B.get (trans W) k=B.row x := by
++  constructor
++  · intro h
++    have h':=congrArg trans h
++    rwa [trans_get,trans_row] at h'
++  · intro h
++    apply trans_inj
++    rwa [trans_get,trans_row]
++theorem length_same (W:V3) (n:Nat) : A.len W=.nat n ↔ B.len (trans W)=.nat n := by
++  constructor
++  · intro h
++    have h':=congrArg trans h
++    rwa [trans_length] at h'
++  · intro h
++    apply trans_inj
++    rwa [trans_length]
++
++def Prefix (n p:Nat) (W:V3) : Prop := ∀ k,k<p→∃ x,A.get W k=A.row x ∧ Binary n x
++
++theorem pair_same {n d p:Nat} {W:V3} {y:List Nat} (hW:Prefix n p W) (hy:Binary n y) :
++    A.accept 17 [W,A.row y,.nat p,.nat p,.nat n,.nat d,.nat 0] ↔
++    B.accept 17 [trans W,B.row y,.nat p,.nat p,.nat n,.nat d,.nat 0] := by
++  constructor
++  · intro h
++    apply LoomE4.ShelfCode.pairLoop_spec.2
++    intro k hk
++    have hA:=LoomE3.ShelfCode.pairLoop_spec.1 h k hk
++    obtain ⟨x,hx,hbx⟩:=hW k hk
++    change A.accept 16 [A.get W k,A.row y,A.get W (p+k),.nat n,.nat d] at hA
++    rw [hx] at hA
++    obtain ⟨z,hz,hzlen,hze,hzw⟩:=LoomE3.ShelfCode.plainPair_spec hbx hy |>.1 hA
++    change B.accept 16 [B.get (trans W) k,B.row y,B.get (trans W) (p+k),.nat n,.nat d]
++    rw [(get_row_same W k x).1 hx]
++    exact (LoomE4.ShelfCode.plainPair_spec hbx hy).2 ⟨z,(get_row_same W (p+k) z).1 hz,hzlen,hze,hzw⟩
++  · intro h
++    apply LoomE3.ShelfCode.pairLoop_spec.2
++    intro k hk
++    have hB:=LoomE4.ShelfCode.pairLoop_spec.1 h k hk
++    obtain ⟨x,hx,hbx⟩:=hW k hk
++    change B.accept 16 [B.get (trans W) k,B.row y,B.get (trans W) (p+k),.nat n,.nat d] at hB
++    rw [(get_row_same W k x).1 hx] at hB
++    obtain ⟨z,hz,hzlen,hze,hzw⟩:=LoomE4.ShelfCode.plainPair_spec hbx hy |>.1 hB
++    change A.accept 16 [A.get W k,A.row y,A.get W (p+k),.nat n,.nat d]
++    rw [hx]
++    exact (LoomE3.ShelfCode.plainPair_spec hbx hy).2 ⟨z,(get_row_same W (p+k) z).2 hz,hzlen,hze,hzw⟩
++
++theorem prefix_next {n d p:Nat} {W:V3} {y:List Nat} (hW:Prefix n p W) (hy:Binary n y)
++    (h:A.accept 17 [W,A.row y,.nat p,.nat p,.nat n,.nat d,.nat 0]) : Prefix n (p+p) W := by
++  intro k hk
++  by_cases hkp:k<p
++  · exact hW k hkp
++  · obtain ⟨x,hx,hbx⟩:=hW (k-p) (by omega)
++    have hA:=LoomE3.ShelfCode.pairLoop_spec.1 h (k-p) (by omega)
++    change A.accept 16 [A.get W (k-p),A.row y,A.get W (p+(k-p)),.nat n,.nat d] at hA
++    rw [hx,show p+(k-p)=k by omega] at hA
++    obtain ⟨z,hz,hzlen,hze,hzw⟩:=(LoomE3.ShelfCode.plainPair_spec hbx hy).1 hA
++    exact ⟨z,hz,binary_of hzlen fun i hi=>by rw [hze i hi];exact Nat.mod_lt _ (by decide)⟩
++
++theorem blocks_same {n d:Nat} {G:List (List Nat)} {W:V3} (hG:∀ y∈G,Binary n y) (j p:Nat) (hW:Prefix n p W) :
++    A.accept 18 [W,A.rows G,.nat n,.nat G.length,.nat d,.nat j,.nat p] ↔
++    B.accept 18 [trans W,B.rows G,.nat n,.nat G.length,.nat d,.nat j,.nat p] := by
++  unfold A.accept A.rows B.accept B.rows
++  rw [LoomE3.ShelfCode.blocks_step,LoomE4.ShelfCode.blocks_step]
++  by_cases hj:j<G.length
++  · have hy:Binary n (G[j]?.getD []):=row_binary hG hj
++    have hp:=pair_same hW hy (d:=d)
++    simp only [hj,Nat.ne_of_lt hj,true_and,false_and,or_false]
++    constructor
++    · rintro ⟨hpair,hnext⟩
++      have hn:=prefix_next hW hy hpair
++      exact ⟨hp.1 hpair,(blocks_same hG (j+1) (p+p) hn).1 hnext⟩
++    · rintro ⟨hpair,hnext⟩
++      have hpair3:=hp.2 hpair
++      have hn:=prefix_next hW hy hpair3
++      exact ⟨hpair3,(blocks_same hG (j+1) (p+p) hn).2 hnext⟩
++  · simp only [hj,false_and,false_or]
++    exact and_congr_right fun _=>length_same W p
++termination_by G.length-j
++
++theorem plain_same {n d:Nat} {G:List (List Nat)} {W:V3} (hG:∀ y∈G,Binary n y) :
++    A.shown 19 [A.rows G,.nat n,.nat G.length,.nat d,W] ↔
++    B.shown 19 [B.rows G,.nat n,.nat G.length,.nat d,trans W] := by
++  unfold A.shown A.rows B.shown B.rows
++  rw [LoomE3.ShelfCode.plain_spec,LoomE4.ShelfCode.plain_spec]
++  constructor
++  · rintro ⟨hlen,⟨z,hz,hbz,hzero⟩,hblock⟩
++    have hp:Prefix n 1 W:=by
++      intro k hk
++      have he:k=0:=by omega
++      subst k
++      exact ⟨z,hz,hbz⟩
++    exact ⟨(length_same W _).1 hlen,⟨z,(get_row_same W 0 z).1 hz,hbz,hzero⟩,(blocks_same hG 0 1 hp).1 hblock⟩
++  · rintro ⟨hlen,⟨z,hz,hbz,hzero⟩,hblock⟩
++    have hz3:=(get_row_same W 0 z).2 hz
++    have hp:Prefix n 1 W:=by
++      intro k hk
++      have he:k=0:=by omega
++      subst k
++      exact ⟨z,hz3,hbz⟩
++    exact ⟨(length_same W _).2 hlen,⟨z,hz3,hbz,hzero⟩,(blocks_same hG 0 1 hp).2 hblock⟩
++
++theorem word_same {n d:Nat} {G:List (List Nat)} {W:V3} (hG:∀ y∈G,Binary n y) :
++    LoomE3.ShelfCode.program.value 13 [A.rows G,.nat G.length,.nat n,W]=some (.nat d) ↔
++    LoomE4.ShelfCode.program.value 13 [B.rows G,.nat G.length,.nat n,trans W]=some (.nat d) := by
++  rw [LoomE3.ShelfCode.wordProof_spec hG,LoomE4.ShelfCode.wordProof_spec hG]
++  constructor
++  · rintro ⟨c,x,rfl,hc,hx,ht,he⟩
++    exact ⟨c,x,trans_rows _,hc,hx,ht,he⟩
++  · rintro ⟨c,x,h,hc,hx,ht,he⟩
++    have hh:W=A.rows [c,x]:=by apply trans_inj; rwa [trans_rows]
++    exact ⟨c,x,hh,hc,hx,ht,he⟩
++
++theorem same_yes_value (v:V3) :
++    LoomE3.ShelfCode.program.value 37 [v]=some A.yes ↔
++    LoomE4.ShelfCode.program.value 37 [trans v]=some B.yes := by
++  constructor
++  · intro h
++    obtain ⟨n,G,d,w,l,rfl,hn,hd,hG,hw,hl⟩:=LoomE3.ShelfCode.check_extract h
++    rw [trans_question]
++    exact LoomE4.ShelfCode.check_accept hn hd hG ((word_same hG).1 hw) ((plain_same hG).1 hl)
++  · intro h
++    obtain ⟨n,G,d,w,l,he,hn,hd,hG,hw,hl⟩:=LoomE4.ShelfCode.check_extract h
++    obtain ⟨w3,rfl⟩:=trans_surj w
++    obtain ⟨l3,rfl⟩:=trans_surj l
++    have hv:v=LoomE3.ShelfCode.question n G d w3 l3:=by
++      apply trans_inj
++      rwa [trans_question]
++    subst v
++    exact LoomE3.ShelfCode.check_accept hn hd hG ((word_same hG).2 hw) ((plain_same hG).2 hl)
++
++theorem same_yes (v:V3) :
++    (∃ σ k o,LoomE3.Runs LoomE3.ShelfCode.program σ v k o ∧ o.result=.returned A.yes) ↔
++    (∃ σ k o,LoomE4.Runs LoomE4.ShelfCode.program σ (trans v) k o ∧ o.result=.returned B.yes) := by
++  rw [← LoomE3.value_iff_run,←LoomE4.value_iff_run]
++  exact same_yes_value v
++
++end CodeCross

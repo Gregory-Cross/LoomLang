@@ -1,0 +1,1194 @@
+diff --git a/reference/lean/E4-shelf/.gitignore b/reference/lean/E4-shelf/.gitignore
+new file mode 100644
+index 0000000..ae73679
+--- /dev/null
++++ b/reference/lean/E4-shelf/.gitignore
+@@ -0,0 +1,2 @@
++.lake/
++__pycache__/
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+new file mode 100644
+index 0000000..f8d1880
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -0,0 +1,2 @@
++import Shelf4.Prim
++import Shelf4.Code.Proved
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/General.lean b/reference/lean/E4-shelf/Shelf4/Code/General.lean
+new file mode 100644
+index 0000000..730c336
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/General.lean
+@@ -0,0 +1,124 @@
++import Shelf4.Reading
++import Shelf.Code.Distance
++/-
++What programs 11 and 13 need beside `Reading.lean`, and any program that is written like them: comparisons that are calls (`eq`, `le`, `lt`
++return a truth), a choice between two branches that both matter, loops that count up from i to n, and sums and counts below n.
++-/
++namespace LoomE4
++
++/-! ## Comparisons that are calls -/
++
++/-- truth.j -/
++def tr (j : Nat) : Value := .case ⟨"truth", 2⟩ j (.tuple [])
++/-- What a definition returns that compares x and y and answers truth.i for less, truth.j for equal, truth.k for greater. -/
++def ask (i j k : Nat) (x y : Value) : Option Value := cmp x y (some (tr i)) (some (tr j)) (some (tr k))
++
++/-- truth.0 with any payload: what a guard takes for false. -/
++def No (w : Value) : Prop := ∃ v, w = .case ⟨"truth", 2⟩ 0 v
++
++section
++variable {i j k : Nat} {x y : Value} {call : Nat → List Value → Option Value} {env : List Value} {s s₁ s₂ s₃ s₄ s₅ s₆ : Site}
++theorem ev_ask : ev call [x, y] (.caseOf s (.prim s₁ .compare (.loc s₂ 0) (.loc s₃ 1)) ⟨"order", 3⟩
++    [(0, .lit s₄ (.case ⟨"truth", 2⟩ i (.tuple []))), (1, .lit s₅ (.case ⟨"truth", 2⟩ j (.tuple []))),
++      (2, .lit s₆ (.case ⟨"truth", 2⟩ k (.tuple [])))] none) = ask i j k x y := by
++  rw [ev_cmp]
++  simp only [ev_loc, ev_lit, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.bind_some, ask, tr]
++theorem ev_cas {c e} : ev call env (.cas s c j e) = (ev call env e).bind fun v => some (.case c j v) := by rw [ev]
++theorem on_compare {a b c : Option Value} : (onCase ⟨"order", 3⟩ (primEvent .compare x y).2 fun _ j =>
++    if 0 = j then a else if 1 = j then b else if 2 = j then c else none) = cmp x y a b c := by
++  cases x <;> cases y <;> try rfl
++  simp only [primEvent, orderOf, order, onCase, ite_true, cmp]
++  split
++  · rfl
++  · split <;> rfl
++
++end
++
++/-- Turns the value of a body into comparisons and calls, without sites, like `read`, but from outside to inside: for long bodies. -/
++macro "reads" : tactic => `(tactic| simp only [↓ev_loc, ↓ev_lit, ↓ev_let, ↓ev_call, ↓ev_tup, ↓ev_cas, ↓ev_prim, ↓ev_len, ↓ev_get, ↓ev_on,
++  evs, evArms, on_compare, Option.bind_some, List.getElem?_cons_zero, List.getElem?_cons_succ])
++
++section
++variable {i j k : Nat} {x y : Value}
++theorem not_no_none : ¬ No .none := by simp [No, Value.none, option]
++theorem yes_tr : Yes (tr j) ↔ j = 1 := by simp [Yes, tr]
++theorem no_tr : No (tr j) ↔ j = 0 := by simp [No, tr]
++
++theorem eq_yes : Is Yes (ask 0 1 0 x y) ↔ ∃ n, x = .nat n ∧ y = .nat n := by
++  simp only [ask, is_cmp not_yes_none, is_some, yes_tr]; grind
++theorem lt_yes : Is Yes (ask 1 0 0 x y) ↔ ∃ m n, x = .nat m ∧ y = .nat n ∧ m < n := by
++  simp only [ask, is_cmp not_yes_none, is_some, yes_tr]; grind
++theorem le_yes : Is Yes (ask 1 1 0 x y) ↔ ∃ m n, x = .nat m ∧ y = .nat n ∧ m ≤ n := by
++  simp only [ask, is_cmp not_yes_none, is_some, yes_tr]; grind
++theorem eq_no : Is No (ask 0 1 0 x y) ↔ ∃ m n, x = .nat m ∧ y = .nat n ∧ m ≠ n := by
++  simp only [ask, is_cmp not_no_none, is_some, no_tr]; grind
++theorem lt_no : Is No (ask 1 0 0 x y) ↔ ∃ m n, x = .nat m ∧ y = .nat n ∧ n ≤ m := by
++  simp only [ask, is_cmp not_no_none, is_some, no_tr]; grind
++theorem eq_ask {m n : Nat} : ask 0 1 0 (.nat m) (.nat n) = some (if m = n then tr 1 else tr 0) := by
++  simp only [ask, cmp]; split <;> (try split) <;> first | rfl | omega
++end
++
++/-- A case analysis of a truth with a branch for each: the subject is false and the first gives an answer of S, or true and the second does. -/
++theorem is_if {S : Value → Prop} (hS : ¬ S .none) {o a b : Option Value} :
++    Is S (o.bind fun w => onCase ⟨"truth", 2⟩ w fun _ j => if 0 = j then a else if 1 = j then b else none) ↔
++      Is No o ∧ Is S a ∨ Is Yes o ∧ Is S b := by
++  simp only [is_bind, is_onCase hS]
++  constructor
++  · rintro ⟨_, h, j, v, rfl, h'⟩
++    split at h'
++    · subst_vars; exact .inl ⟨⟨_, rfl, v, rfl⟩, h'⟩
++    · split at h'
++      · subst_vars; exact .inr ⟨⟨_, rfl, v, rfl⟩, h'⟩
++      · exact absurd h' is_none
++  · rintro (⟨⟨_, h, v, rfl⟩, h'⟩ | ⟨⟨_, h, v, rfl⟩, h'⟩)
++    · exact ⟨_, h, 0, v, rfl, h'⟩
++    · exact ⟨_, h, 1, v, rfl, h'⟩
++
++/-- The same when the subject is known. -/
++theorem if_known {p : Prop} [Decidable p] {a b : Option Value} :
++    (onCase ⟨"truth", 2⟩ (if p then tr 1 else tr 0) fun _ j => if 0 = j then a else if 1 = j then b else none) = if p then b else a := by
++  split <;> rfl
++
++/-! ## Rows of numbers -/
++
++/-- Field i of the tuple T, none if it has no such field. -/
++scoped notation:max T:max "⟦" i "⟧" => Prod.snd (getEvent T (Value.nat i))
++
++/-- The tuple of the numbers in w. -/
++def row (w : List Nat) : Value := .tuple (w.map .nat)
++/-- The tuple of such rows. -/
++def rows (G : List (List Nat)) : Value := .tuple (G.map row)
++/-- Field i of w, or 0 outside. -/
++abbrev at_ := LoomE3.at_
++
++theorem get_inside {vs : List Value} {i : Nat} {v : Value} (h : vs[i]? = some v) : (Value.tuple vs)⟦i⟧ = v := by rw [get_nat, h]; rfl
++theorem get_row {w : List Nat} {i : Nat} (h : i < w.length) : (row w)⟦i⟧ = .nat (at_ w i) := get_inside (by simp [at_, LoomE3.at_, h])
++theorem get_rows {G : List (List Nat)} {j : Nat} (h : j < G.length) : (rows G)⟦j⟧ = row (G[j]?.getD []) := get_inside (by simp [h])
++theorem length_tuple {vs : List Value} : (lengthEvent (.tuple vs)).2 = .nat vs.length := rfl
++
++/-- If each field of a tuple has the form f a, with a property Q of a, the tuple is made from a list. -/
++theorem list_of {α : Type} {f : α → Value} {Q : Nat → α → Prop} {vs : List Value}
++    (h : ∀ i, i < vs.length → ∃ a, (Value.tuple vs)⟦i⟧ = f a ∧ Q i a) : ∃ as : List α, vs = as.map f ∧ ∀ i a, as[i]? = some a → Q i a := by
++  induction vs generalizing Q with
++  | nil => exact ⟨[], rfl, nofun⟩
++  | cons v vs ih =>
++    obtain ⟨a, ha, hq⟩ := h 0 (by simp)
++    obtain ⟨as, has, hqs⟩ := ih (Q := fun i => Q (i + 1)) fun i hi => by
++      have := h (i + 1) (by simpa using hi)
++      simpa only [get_nat, List.getElem?_cons_succ] using this
++    cases ha
++    refine ⟨a :: as, by rw [has]; rfl, fun i b hb => ?_⟩
++    cases i with
++    | zero => cases hb; exact hq
++    | succ i => exact hqs i b hb
++
++theorem row_inj {w x : List Nat} (h : row w = row x) : w = x := by
++  injection h with h; exact (List.map_inj_right fun _ _ h => Value.nat.inj h).1 h
++theorem rows_inj {G H : List (List Nat)} (h : rows G = rows H) : G = H := by
++  injection h with h; exact (List.map_inj_right fun _ _ h => row_inj h).1 h
++
++theorem xor_bit_parity {a b : Nat} (ha:a<2) (hb:b<2) : a ^^^ b = (a+b)%2 := by
++  have ha':a=0∨a=1:=by omega
++  have hb':b=0∨b=1:=by omega
++  rcases ha' with rfl|rfl <;> rcases hb' with rfl|rfl <;> decide
++end LoomE4
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/Program.lean b/reference/lean/E4-shelf/Shelf4/Code/Program.lean
+new file mode 100644
+index 0000000..35111aa
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/Program.lean
+@@ -0,0 +1,85 @@
++import LoomE4.Program
++/-
++Program 13 of the shelf with the exclusive or of edition 4 in `xor`; all else is the program of ../E3-shelf. `checks/Audit.lean` compares the two whole.
++-/
++namespace LoomE4.ShelfCode
++set_option maxRecDepth 20000
++def eqBody : Expr := (.caseOf ⟨"eq","s0"⟩ (.prim ⟨"eq","s1"⟩ .compare (.loc ⟨"eq","s2"⟩ 0) (.loc ⟨"eq","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.lit ⟨"eq","s4"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"eq","s5"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"eq","s6"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def eqDef : Def := ⟨"eq", 2, .plain eqBody⟩
++def leBody : Expr := (.caseOf ⟨"le","s0"⟩ (.prim ⟨"le","s1"⟩ .compare (.loc ⟨"le","s2"⟩ 0) (.loc ⟨"le","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.lit ⟨"le","s4"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"le","s5"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"le","s6"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def leDef : Def := ⟨"le", 2, .plain leBody⟩
++def ltBody : Expr := (.caseOf ⟨"lt","s0"⟩ (.prim ⟨"lt","s1"⟩ .compare (.loc ⟨"lt","s2"⟩ 0) (.loc ⟨"lt","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.lit ⟨"lt","s4"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"lt","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"lt","s6"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def ltDef : Def := ⟨"lt", 2, .plain ltBody⟩
++-- The one definition that is new.
++def xorBody : Expr := (.prim ⟨"xor","s0"⟩ .bxor (.loc ⟨"xor","s1"⟩ 0) (.loc ⟨"xor","s2"⟩ 1))
++def xorDef : Def := ⟨"xor", 2, .plain xorBody⟩
++def bridgeBody : Expr := (.loc ⟨"bridge","s0"⟩ 0)
++def bridgeDef : Def := ⟨"bridge", 1, .plain bridgeBody⟩
++def vecScanBody : Expr := (.caseOf ⟨"vecScan","s0"⟩ (.prim ⟨"vecScan","s1"⟩ .compare (.loc ⟨"vecScan","s2"⟩ 2) (.loc ⟨"vecScan","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.caseOf ⟨"vecScan","s4"⟩ (.call ⟨"vecScan","s5"⟩ 1 [(.get ⟨"vecScan","s6"⟩ (.loc ⟨"vecScan","s7"⟩ 1) (.loc ⟨"vecScan","s8"⟩ 3)), (.lit ⟨"vecScan","s9"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.lit ⟨"vecScan","s10"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"vecScan","s11"⟩ 5 [(.loc ⟨"vecScan","s12"⟩ 2), (.loc ⟨"vecScan","s13"⟩ 3), (.prim ⟨"vecScan","s14"⟩ .add (.loc ⟨"vecScan","s15"⟩ 4) (.lit ⟨"vecScan","s16"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"vecScan","s17"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"vecScan","s18"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def vecScanDef : Def := ⟨"vecScan", 3, .plain vecScanBody⟩
++def vecBody : Expr := (.caseOf ⟨"vec","s0"⟩ (.call ⟨"vec","s1"⟩ 0 [(.len ⟨"vec","s2"⟩ (.loc ⟨"vec","s3"⟩ 0)), (.loc ⟨"vec","s4"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"vec","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"vec","s6"⟩ 5 [(.loc ⟨"vec","s7"⟩ 1), (.loc ⟨"vec","s8"⟩ 2), (.lit ⟨"vec","s9"⟩ (.nat 0))]))] none)
++def vecDef : Def := ⟨"vec", 2, .plain vecBody⟩
++def matrixScanBody : Expr := (.caseOf ⟨"matrixScan","s0"⟩ (.prim ⟨"matrixScan","s1"⟩ .compare (.loc ⟨"matrixScan","s2"⟩ 3) (.loc ⟨"matrixScan","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.caseOf ⟨"matrixScan","s4"⟩ (.call ⟨"matrixScan","s5"⟩ 6 [(.get ⟨"matrixScan","s6"⟩ (.loc ⟨"matrixScan","s7"⟩ 1) (.loc ⟨"matrixScan","s8"⟩ 4)), (.loc ⟨"matrixScan","s9"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"matrixScan","s10"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"matrixScan","s11"⟩ 7 [(.loc ⟨"matrixScan","s12"⟩ 2), (.loc ⟨"matrixScan","s13"⟩ 3), (.loc ⟨"matrixScan","s14"⟩ 4), (.prim ⟨"matrixScan","s15"⟩ .add (.loc ⟨"matrixScan","s16"⟩ 5) (.lit ⟨"matrixScan","s17"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"matrixScan","s18"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"matrixScan","s19"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def matrixScanDef : Def := ⟨"matrixScan", 4, .plain matrixScanBody⟩
++def matrixBody : Expr := (.caseOf ⟨"matrix","s0"⟩ (.call ⟨"matrix","s1"⟩ 0 [(.len ⟨"matrix","s2"⟩ (.loc ⟨"matrix","s3"⟩ 0)), (.loc ⟨"matrix","s4"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"matrix","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"matrix","s6"⟩ 7 [(.loc ⟨"matrix","s7"⟩ 1), (.loc ⟨"matrix","s8"⟩ 2), (.loc ⟨"matrix","s9"⟩ 3), (.lit ⟨"matrix","s10"⟩ (.nat 0))]))] none)
++def matrixDef : Def := ⟨"matrix", 3, .plain matrixBody⟩
++def weightBody : Expr := (.caseOf ⟨"weight","s0"⟩ (.prim ⟨"weight","s1"⟩ .compare (.loc ⟨"weight","s2"⟩ 2) (.loc ⟨"weight","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.call ⟨"weight","s4"⟩ 9 [(.loc ⟨"weight","s5"⟩ 1), (.loc ⟨"weight","s6"⟩ 2), (.prim ⟨"weight","s7"⟩ .add (.loc ⟨"weight","s8"⟩ 3) (.lit ⟨"weight","s9"⟩ (.nat 1))), (.prim ⟨"weight","s10"⟩ .add (.loc ⟨"weight","s11"⟩ 4) (.get ⟨"weight","s12"⟩ (.loc ⟨"weight","s13"⟩ 1) (.loc ⟨"weight","s14"⟩ 3)))])), (1,(.loc ⟨"weight","s15"⟩ 4)), (2,(.lit ⟨"weight","s16"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def weightDef : Def := ⟨"weight", 4, .plain weightBody⟩
++def zeroRowsBody : Expr := (.caseOf ⟨"zeroRows","s0"⟩ (.prim ⟨"zeroRows","s1"⟩ .compare (.loc ⟨"zeroRows","s2"⟩ 3) (.loc ⟨"zeroRows","s3"⟩ 2)) ⟨"order",3⟩ [(0,(.caseOf ⟨"zeroRows","s4"⟩ (.call ⟨"zeroRows","s5"⟩ 0 [(.call ⟨"zeroRows","s6"⟩ 9 [(.get ⟨"zeroRows","s7"⟩ (.loc ⟨"zeroRows","s8"⟩ 1) (.loc ⟨"zeroRows","s9"⟩ 4)), (.loc ⟨"zeroRows","s10"⟩ 2), (.lit ⟨"zeroRows","s11"⟩ (.nat 0)), (.lit ⟨"zeroRows","s12"⟩ (.nat 0))]), (.lit ⟨"zeroRows","s13"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"zeroRows","s14"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"zeroRows","s15"⟩ 10 [(.loc ⟨"zeroRows","s16"⟩ 2), (.loc ⟨"zeroRows","s17"⟩ 3), (.loc ⟨"zeroRows","s18"⟩ 4), (.prim ⟨"zeroRows","s19"⟩ .add (.loc ⟨"zeroRows","s20"⟩ 5) (.lit ⟨"zeroRows","s21"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"zeroRows","s22"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"zeroRows","s23"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def zeroRowsDef : Def := ⟨"zeroRows", 4, .plain zeroRowsBody⟩
++def colParityBody : Expr := (.caseOf ⟨"colParity","s0"⟩ (.prim ⟨"colParity","s1"⟩ .compare (.loc ⟨"colParity","s2"⟩ 4) (.loc ⟨"colParity","s3"⟩ 2)) ⟨"order",3⟩ [(0,(.call ⟨"colParity","s4"⟩ 11 [(.loc ⟨"colParity","s5"⟩ 1), (.loc ⟨"colParity","s6"⟩ 2), (.loc ⟨"colParity","s7"⟩ 3), (.loc ⟨"colParity","s8"⟩ 4), (.prim ⟨"colParity","s9"⟩ .add (.loc ⟨"colParity","s10"⟩ 5) (.lit ⟨"colParity","s11"⟩ (.nat 1))), (.caseOf ⟨"colParity","s12"⟩ (.call ⟨"colParity","s13"⟩ 0 [(.get ⟨"colParity","s14"⟩ (.loc ⟨"colParity","s15"⟩ 2) (.loc ⟨"colParity","s16"⟩ 5)), (.lit ⟨"colParity","s17"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.loc ⟨"colParity","s18"⟩ 7)), (1,(.call ⟨"colParity","s19"⟩ 3 [(.loc ⟨"colParity","s20"⟩ 7), (.get ⟨"colParity","s21"⟩ (.get ⟨"colParity","s22"⟩ (.loc ⟨"colParity","s23"⟩ 2) (.loc ⟨"colParity","s24"⟩ 6)) (.loc ⟨"colParity","s25"⟩ 5))]))] none)])), (1,(.loc ⟨"colParity","s26"⟩ 6)), (2,(.lit ⟨"colParity","s27"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def colParityDef : Def := ⟨"colParity", 6, .plain colParityBody⟩
++def wordScanBody : Expr := (.caseOf ⟨"wordScan","s0"⟩ (.prim ⟨"wordScan","s1"⟩ .compare (.loc ⟨"wordScan","s2"⟩ 5) (.loc ⟨"wordScan","s3"⟩ 4)) ⟨"order",3⟩ [(0,(.letIn ⟨"wordScan","s4"⟩ (.get ⟨"wordScan","s5"⟩ (.loc ⟨"wordScan","s6"⟩ 3) (.loc ⟨"wordScan","s7"⟩ 6)) (.caseOf ⟨"wordScan","s8"⟩ (.call ⟨"wordScan","s9"⟩ 0 [(.loc ⟨"wordScan","s10"⟩ 0), (.call ⟨"wordScan","s11"⟩ 11 [(.loc ⟨"wordScan","s12"⟩ 2), (.loc ⟨"wordScan","s13"⟩ 3), (.loc ⟨"wordScan","s14"⟩ 5), (.loc ⟨"wordScan","s15"⟩ 7), (.lit ⟨"wordScan","s16"⟩ (.nat 0)), (.lit ⟨"wordScan","s17"⟩ (.nat 0))])]) ⟨"truth",2⟩ [(0,(.lit ⟨"wordScan","s18"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"wordScan","s19"⟩ 12 [(.loc ⟨"wordScan","s20"⟩ 3), (.loc ⟨"wordScan","s21"⟩ 4), (.loc ⟨"wordScan","s22"⟩ 5), (.loc ⟨"wordScan","s23"⟩ 6), (.loc ⟨"wordScan","s24"⟩ 7), (.prim ⟨"wordScan","s25"⟩ .add (.loc ⟨"wordScan","s26"⟩ 8) (.lit ⟨"wordScan","s27"⟩ (.nat 1))), (.prim ⟨"wordScan","s28"⟩ .add (.loc ⟨"wordScan","s29"⟩ 9) (.loc ⟨"wordScan","s30"⟩ 1))]))] none))), (1,(.loc ⟨"wordScan","s31"⟩ 7)), (2,(.lit ⟨"wordScan","s32"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def wordScanDef : Def := ⟨"wordScan", 7, .plain wordScanBody⟩
++def wordProofBody : Expr := (.caseOf ⟨"wordProof","s0"⟩ (.call ⟨"wordProof","s1"⟩ 0 [(.len ⟨"wordProof","s2"⟩ (.loc ⟨"wordProof","s3"⟩ 3)), (.lit ⟨"wordProof","s4"⟩ (.nat 2))]) ⟨"truth",2⟩ [(0,(.lit ⟨"wordProof","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"wordProof","s6"⟩ (.get ⟨"wordProof","s7"⟩ (.loc ⟨"wordProof","s8"⟩ 4) (.lit ⟨"wordProof","s9"⟩ (.nat 0))) (.letIn ⟨"wordProof","s10"⟩ (.get ⟨"wordProof","s11"⟩ (.loc ⟨"wordProof","s12"⟩ 5) (.lit ⟨"wordProof","s13"⟩ (.nat 1))) (.caseOf ⟨"wordProof","s14"⟩ (.call ⟨"wordProof","s15"⟩ 6 [(.loc ⟨"wordProof","s16"⟩ 1), (.loc ⟨"wordProof","s17"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"wordProof","s18"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"wordProof","s19"⟩ (.call ⟨"wordProof","s20"⟩ 6 [(.loc ⟨"wordProof","s21"⟩ 1), (.loc ⟨"wordProof","s22"⟩ 6)]) ⟨"truth",2⟩ [(0,(.lit ⟨"wordProof","s23"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"wordProof","s24"⟩ 12 [(.loc ⟨"wordProof","s25"⟩ 5), (.loc ⟨"wordProof","s26"⟩ 3), (.loc ⟨"wordProof","s27"⟩ 2), (.loc ⟨"wordProof","s28"⟩ 6), (.loc ⟨"wordProof","s29"⟩ 7), (.lit ⟨"wordProof","s30"⟩ (.nat 0)), (.lit ⟨"wordProof","s31"⟩ (.nat 0))]))] none))] none))))] none)
++def wordProofDef : Def := ⟨"wordProof", 4, .plain wordProofBody⟩
++def pow2Body : Expr := (.caseOf ⟨"pow2","s0"⟩ (.prim ⟨"pow2","s1"⟩ .compare (.loc ⟨"pow2","s2"⟩ 1) (.loc ⟨"pow2","s3"⟩ 0)) ⟨"order",3⟩ [(0,(.call ⟨"pow2","s4"⟩ 14 [(.loc ⟨"pow2","s5"⟩ 1), (.prim ⟨"pow2","s6"⟩ .add (.loc ⟨"pow2","s7"⟩ 2) (.lit ⟨"pow2","s8"⟩ (.nat 1))), (.prim ⟨"pow2","s9"⟩ .add (.loc ⟨"pow2","s10"⟩ 3) (.loc ⟨"pow2","s11"⟩ 3))])), (1,(.loc ⟨"pow2","s12"⟩ 3)), (2,(.lit ⟨"pow2","s13"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def pow2Def : Def := ⟨"pow2", 3, .plain pow2Body⟩
++def plainWordBody : Expr := (.caseOf ⟨"plainWord","s0"⟩ (.prim ⟨"plainWord","s1"⟩ .compare (.loc ⟨"plainWord","s2"⟩ 4) (.loc ⟨"plainWord","s3"⟩ 3)) ⟨"order",3⟩ [(0,(.letIn ⟨"plainWord","s4"⟩ (.get ⟨"plainWord","s5"⟩ (.loc ⟨"plainWord","s6"⟩ 3) (.loc ⟨"plainWord","s7"⟩ 5)) (.caseOf ⟨"plainWord","s8"⟩ (.call ⟨"plainWord","s9"⟩ 0 [(.loc ⟨"plainWord","s10"⟩ 0), (.call ⟨"plainWord","s11"⟩ 3 [(.get ⟨"plainWord","s12"⟩ (.loc ⟨"plainWord","s13"⟩ 2) (.loc ⟨"plainWord","s14"⟩ 6)), (.get ⟨"plainWord","s15"⟩ (.loc ⟨"plainWord","s16"⟩ 3) (.loc ⟨"plainWord","s17"⟩ 6))])]) ⟨"truth",2⟩ [(0,(.lit ⟨"plainWord","s18"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"plainWord","s19"⟩ 15 [(.loc ⟨"plainWord","s20"⟩ 3), (.loc ⟨"plainWord","s21"⟩ 4), (.loc ⟨"plainWord","s22"⟩ 5), (.loc ⟨"plainWord","s23"⟩ 6), (.prim ⟨"plainWord","s24"⟩ .add (.loc ⟨"plainWord","s25"⟩ 7) (.lit ⟨"plainWord","s26"⟩ (.nat 1))), (.prim ⟨"plainWord","s27"⟩ .add (.loc ⟨"plainWord","s28"⟩ 8) (.loc ⟨"plainWord","s29"⟩ 1))]))] none))), (1,(.loc ⟨"plainWord","s30"⟩ 6)), (2,(.lit ⟨"plainWord","s31"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def plainWordDef : Def := ⟨"plainWord", 6, .plain plainWordBody⟩
++def plainPairBody : Expr := (.caseOf ⟨"plainPair","s0"⟩ (.call ⟨"plainPair","s1"⟩ 0 [(.len ⟨"plainPair","s2"⟩ (.loc ⟨"plainPair","s3"⟩ 2)), (.loc ⟨"plainPair","s4"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plainPair","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"plainPair","s6"⟩ (.call ⟨"plainPair","s7"⟩ 15 [(.loc ⟨"plainPair","s8"⟩ 1), (.loc ⟨"plainPair","s9"⟩ 2), (.loc ⟨"plainPair","s10"⟩ 3), (.loc ⟨"plainPair","s11"⟩ 4), (.lit ⟨"plainPair","s12"⟩ (.nat 0)), (.lit ⟨"plainPair","s13"⟩ (.nat 0))]) (.caseOf ⟨"plainPair","s14"⟩ (.call ⟨"plainPair","s15"⟩ 1 [(.lit ⟨"plainPair","s16"⟩ (.nat 0)), (.loc ⟨"plainPair","s17"⟩ 0)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plainPair","s18"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plainPair","s19"⟩ (.caseOf ⟨"plainPair","s20"⟩ (.call ⟨"plainPair","s21"⟩ 0 [(.loc ⟨"plainPair","s22"⟩ 1), (.lit ⟨"plainPair","s23"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.call ⟨"plainPair","s24"⟩ 1 [(.loc ⟨"plainPair","s25"⟩ 8), (.loc ⟨"plainPair","s26"⟩ 2)])), (1,(.lit ⟨"plainPair","s27"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"plainPair","s28"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"plainPair","s29"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none)))] none)
++def plainPairDef : Def := ⟨"plainPair", 5, .plain plainPairBody⟩
++def pairLoopBody : Expr := (.caseOf ⟨"pairLoop","s0"⟩ (.prim ⟨"pairLoop","s1"⟩ .compare (.loc ⟨"pairLoop","s2"⟩ 6) (.loc ⟨"pairLoop","s3"⟩ 3)) ⟨"order",3⟩ [(0,(.caseOf ⟨"pairLoop","s4"⟩ (.call ⟨"pairLoop","s5"⟩ 16 [(.get ⟨"pairLoop","s6"⟩ (.loc ⟨"pairLoop","s7"⟩ 1) (.loc ⟨"pairLoop","s8"⟩ 7)), (.loc ⟨"pairLoop","s9"⟩ 2), (.get ⟨"pairLoop","s10"⟩ (.loc ⟨"pairLoop","s11"⟩ 1) (.prim ⟨"pairLoop","s12"⟩ .add (.loc ⟨"pairLoop","s13"⟩ 3) (.loc ⟨"pairLoop","s14"⟩ 7))), (.loc ⟨"pairLoop","s15"⟩ 5), (.loc ⟨"pairLoop","s16"⟩ 6)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pairLoop","s17"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"pairLoop","s18"⟩ 17 [(.loc ⟨"pairLoop","s19"⟩ 2), (.loc ⟨"pairLoop","s20"⟩ 3), (.loc ⟨"pairLoop","s21"⟩ 4), (.loc ⟨"pairLoop","s22"⟩ 5), (.loc ⟨"pairLoop","s23"⟩ 6), (.loc ⟨"pairLoop","s24"⟩ 7), (.prim ⟨"pairLoop","s25"⟩ .add (.loc ⟨"pairLoop","s26"⟩ 8) (.lit ⟨"pairLoop","s27"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"pairLoop","s28"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"pairLoop","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def pairLoopDef : Def := ⟨"pairLoop", 7, .plain pairLoopBody⟩
++def blocksBody : Expr := (.caseOf ⟨"blocks","s0"⟩ (.prim ⟨"blocks","s1"⟩ .compare (.loc ⟨"blocks","s2"⟩ 5) (.loc ⟨"blocks","s3"⟩ 3)) ⟨"order",3⟩ [(0,(.caseOf ⟨"blocks","s4"⟩ (.call ⟨"blocks","s5"⟩ 17 [(.loc ⟨"blocks","s6"⟩ 1), (.get ⟨"blocks","s7"⟩ (.loc ⟨"blocks","s8"⟩ 2) (.loc ⟨"blocks","s9"⟩ 6)), (.loc ⟨"blocks","s10"⟩ 7), (.loc ⟨"blocks","s11"⟩ 7), (.loc ⟨"blocks","s12"⟩ 3), (.loc ⟨"blocks","s13"⟩ 5), (.lit ⟨"blocks","s14"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"blocks","s15"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"blocks","s16"⟩ 18 [(.loc ⟨"blocks","s17"⟩ 2), (.loc ⟨"blocks","s18"⟩ 3), (.loc ⟨"blocks","s19"⟩ 4), (.loc ⟨"blocks","s20"⟩ 5), (.loc ⟨"blocks","s21"⟩ 6), (.prim ⟨"blocks","s22"⟩ .add (.loc ⟨"blocks","s23"⟩ 7) (.lit ⟨"blocks","s24"⟩ (.nat 1))), (.prim ⟨"blocks","s25"⟩ .add (.loc ⟨"blocks","s26"⟩ 8) (.loc ⟨"blocks","s27"⟩ 8))]))] none)), (1,(.call ⟨"blocks","s28"⟩ 0 [(.loc ⟨"blocks","s29"⟩ 7), (.len ⟨"blocks","s30"⟩ (.loc ⟨"blocks","s31"⟩ 1))])), (2,(.lit ⟨"blocks","s32"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def blocksDef : Def := ⟨"blocks", 7, .plain blocksBody⟩
++def plainBody : Expr := (.letIn ⟨"plain","s0"⟩ (.call ⟨"plain","s1"⟩ 14 [(.loc ⟨"plain","s2"⟩ 2), (.lit ⟨"plain","s3"⟩ (.nat 0)), (.lit ⟨"plain","s4"⟩ (.nat 1))]) (.caseOf ⟨"plain","s5"⟩ (.call ⟨"plain","s6"⟩ 0 [(.len ⟨"plain","s7"⟩ (.loc ⟨"plain","s8"⟩ 5)), (.loc ⟨"plain","s9"⟩ 0)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plain","s10"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plain","s11"⟩ (.call ⟨"plain","s12"⟩ 6 [(.get ⟨"plain","s13"⟩ (.loc ⟨"plain","s14"⟩ 6) (.lit ⟨"plain","s15"⟩ (.nat 0))), (.loc ⟨"plain","s16"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plain","s17"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plain","s18"⟩ (.call ⟨"plain","s19"⟩ 0 [(.call ⟨"plain","s20"⟩ 9 [(.get ⟨"plain","s21"⟩ (.loc ⟨"plain","s22"⟩ 7) (.lit ⟨"plain","s23"⟩ (.nat 0))), (.loc ⟨"plain","s24"⟩ 4), (.lit ⟨"plain","s25"⟩ (.nat 0)), (.lit ⟨"plain","s26"⟩ (.nat 0))]), (.lit ⟨"plain","s27"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plain","s28"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plain","s29"⟩ (.call ⟨"plain","s30"⟩ 18 [(.loc ⟨"plain","s31"⟩ 8), (.loc ⟨"plain","s32"⟩ 4), (.loc ⟨"plain","s33"⟩ 5), (.loc ⟨"plain","s34"⟩ 6), (.loc ⟨"plain","s35"⟩ 7), (.lit ⟨"plain","s36"⟩ (.nat 0)), (.lit ⟨"plain","s37"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plain","s38"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.cas ⟨"plain","s39"⟩ ⟨"code",4⟩ 0 (.lit ⟨"plain","s40"⟩ (.tuple []))))] none))] none))] none))] none))
++def plainDef : Def := ⟨"plain", 5, .plain plainBody⟩
++def dotBody : Expr := (.caseOf ⟨"dot","s0"⟩ (.prim ⟨"dot","s1"⟩ .compare (.loc ⟨"dot","s2"⟩ 3) (.loc ⟨"dot","s3"⟩ 2)) ⟨"order",3⟩ [(0,(.call ⟨"dot","s4"⟩ 20 [(.loc ⟨"dot","s5"⟩ 1), (.loc ⟨"dot","s6"⟩ 2), (.loc ⟨"dot","s7"⟩ 3), (.prim ⟨"dot","s8"⟩ .add (.loc ⟨"dot","s9"⟩ 4) (.lit ⟨"dot","s10"⟩ (.nat 1))), (.caseOf ⟨"dot","s11"⟩ (.call ⟨"dot","s12"⟩ 0 [(.get ⟨"dot","s13"⟩ (.loc ⟨"dot","s14"⟩ 1) (.loc ⟨"dot","s15"⟩ 4)), (.lit ⟨"dot","s16"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.loc ⟨"dot","s17"⟩ 6)), (1,(.caseOf ⟨"dot","s18"⟩ (.call ⟨"dot","s19"⟩ 0 [(.get ⟨"dot","s20"⟩ (.loc ⟨"dot","s21"⟩ 3) (.loc ⟨"dot","s22"⟩ 5)), (.lit ⟨"dot","s23"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.loc ⟨"dot","s24"⟩ 7)), (1,(.prim ⟨"dot","s25"⟩ .sub (.lit ⟨"dot","s26"⟩ (.nat 1)) (.loc ⟨"dot","s27"⟩ 7)))] none))] none)])), (1,(.loc ⟨"dot","s28"⟩ 5)), (2,(.lit ⟨"dot","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def dotDef : Def := ⟨"dot", 5, .plain dotBody⟩
++def orthRowBody : Expr := (.caseOf ⟨"orthRow","s0"⟩ (.prim ⟨"orthRow","s1"⟩ .compare (.loc ⟨"orthRow","s2"⟩ 4) (.loc ⟨"orthRow","s3"⟩ 3)) ⟨"order",3⟩ [(0,(.caseOf ⟨"orthRow","s4"⟩ (.call ⟨"orthRow","s5"⟩ 0 [(.call ⟨"orthRow","s6"⟩ 20 [(.loc ⟨"orthRow","s7"⟩ 1), (.get ⟨"orthRow","s8"⟩ (.loc ⟨"orthRow","s9"⟩ 2) (.loc ⟨"orthRow","s10"⟩ 5)), (.loc ⟨"orthRow","s11"⟩ 3), (.lit ⟨"orthRow","s12"⟩ (.nat 0)), (.lit ⟨"orthRow","s13"⟩ (.nat 0))]), (.lit ⟨"orthRow","s14"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"orthRow","s15"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"orthRow","s16"⟩ 21 [(.loc ⟨"orthRow","s17"⟩ 2), (.loc ⟨"orthRow","s18"⟩ 3), (.loc ⟨"orthRow","s19"⟩ 4), (.loc ⟨"orthRow","s20"⟩ 5), (.prim ⟨"orthRow","s21"⟩ .add (.loc ⟨"orthRow","s22"⟩ 6) (.lit ⟨"orthRow","s23"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"orthRow","s24"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"orthRow","s25"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def orthRowDef : Def := ⟨"orthRow", 5, .plain orthRowBody⟩
++def orthBody : Expr := (.caseOf ⟨"orth","s0"⟩ (.prim ⟨"orth","s1"⟩ .compare (.loc ⟨"orth","s2"⟩ 5) (.loc ⟨"orth","s3"⟩ 3)) ⟨"order",3⟩ [(0,(.caseOf ⟨"orth","s4"⟩ (.call ⟨"orth","s5"⟩ 21 [(.get ⟨"orth","s6"⟩ (.loc ⟨"orth","s7"⟩ 1) (.loc ⟨"orth","s8"⟩ 6)), (.loc ⟨"orth","s9"⟩ 2), (.loc ⟨"orth","s10"⟩ 3), (.loc ⟨"orth","s11"⟩ 5), (.lit ⟨"orth","s12"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"orth","s13"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"orth","s14"⟩ 22 [(.loc ⟨"orth","s15"⟩ 2), (.loc ⟨"orth","s16"⟩ 3), (.loc ⟨"orth","s17"⟩ 4), (.loc ⟨"orth","s18"⟩ 5), (.loc ⟨"orth","s19"⟩ 6), (.prim ⟨"orth","s20"⟩ .add (.loc ⟨"orth","s21"⟩ 7) (.lit ⟨"orth","s22"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"orth","s23"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"orth","s24"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def orthDef : Def := ⟨"orth", 6, .plain orthBody⟩
++def residueBody : Expr := (.caseOf ⟨"residue","s0"⟩ (.prim ⟨"residue","s1"⟩ .compare (.loc ⟨"residue","s2"⟩ 3) (.loc ⟨"residue","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.letIn ⟨"residue","s4"⟩ (.prim ⟨"residue","s5"⟩ .add (.loc ⟨"residue","s6"⟩ 5) (.get ⟨"residue","s7"⟩ (.loc ⟨"residue","s8"⟩ 1) (.loc ⟨"residue","s9"⟩ 4))) (.call ⟨"residue","s10"⟩ 23 [(.loc ⟨"residue","s11"⟩ 2), (.loc ⟨"residue","s12"⟩ 3), (.loc ⟨"residue","s13"⟩ 4), (.prim ⟨"residue","s14"⟩ .add (.loc ⟨"residue","s15"⟩ 5) (.lit ⟨"residue","s16"⟩ (.nat 1))), (.caseOf ⟨"residue","s17"⟩ (.call ⟨"residue","s18"⟩ 0 [(.loc ⟨"residue","s19"⟩ 0), (.loc ⟨"residue","s20"⟩ 4)]) ⟨"truth",2⟩ [(0,(.loc ⟨"residue","s21"⟩ 1)), (1,(.lit ⟨"residue","s22"⟩ (.nat 0)))] none)]))), (1,(.loc ⟨"residue","s23"⟩ 5)), (2,(.lit ⟨"residue","s24"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def residueDef : Def := ⟨"residue", 5, .plain residueBody⟩
++def resRowsBody : Expr := (.caseOf ⟨"resRows","s0"⟩ (.prim ⟨"resRows","s1"⟩ .compare (.loc ⟨"resRows","s2"⟩ 4) (.loc ⟨"resRows","s3"⟩ 2)) ⟨"order",3⟩ [(0,(.caseOf ⟨"resRows","s4"⟩ (.call ⟨"resRows","s5"⟩ 0 [(.call ⟨"resRows","s6"⟩ 23 [(.get ⟨"resRows","s7"⟩ (.loc ⟨"resRows","s8"⟩ 1) (.loc ⟨"resRows","s9"⟩ 5)), (.loc ⟨"resRows","s10"⟩ 2), (.loc ⟨"resRows","s11"⟩ 4), (.lit ⟨"resRows","s12"⟩ (.nat 0)), (.lit ⟨"resRows","s13"⟩ (.nat 0))]), (.lit ⟨"resRows","s14"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"resRows","s15"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"resRows","s16"⟩ 24 [(.loc ⟨"resRows","s17"⟩ 2), (.loc ⟨"resRows","s18"⟩ 3), (.loc ⟨"resRows","s19"⟩ 4), (.loc ⟨"resRows","s20"⟩ 5), (.prim ⟨"resRows","s21"⟩ .add (.loc ⟨"resRows","s22"⟩ 6) (.lit ⟨"resRows","s23"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"resRows","s24"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"resRows","s25"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def resRowsDef : Def := ⟨"resRows", 5, .plain resRowsBody⟩
++def divisibleBody : Expr := (.caseOf ⟨"divisible","s0"⟩ (.call ⟨"divisible","s1"⟩ 0 [(.loc ⟨"divisible","s2"⟩ 3), (.lit ⟨"divisible","s3"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"divisible","s4"⟩ (.call ⟨"divisible","s5"⟩ 24 [(.loc ⟨"divisible","s6"⟩ 1), (.loc ⟨"divisible","s7"⟩ 2), (.loc ⟨"divisible","s8"⟩ 3), (.loc ⟨"divisible","s9"⟩ 4), (.lit ⟨"divisible","s10"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"divisible","s11"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"divisible","s12"⟩ (.call ⟨"divisible","s13"⟩ 0 [(.loc ⟨"divisible","s14"⟩ 5), (.lit ⟨"divisible","s15"⟩ (.nat 4))]) ⟨"truth",2⟩ [(0,(.lit ⟨"divisible","s16"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.call ⟨"divisible","s17"⟩ 22 [(.loc ⟨"divisible","s18"⟩ 3), (.loc ⟨"divisible","s19"⟩ 3), (.loc ⟨"divisible","s20"⟩ 4), (.loc ⟨"divisible","s21"⟩ 5), (.loc ⟨"divisible","s22"⟩ 5), (.lit ⟨"divisible","s23"⟩ (.nat 0))]))] none))] none)), (1,(.lit ⟨"divisible","s24"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none)
++def divisibleDef : Def := ⟨"divisible", 4, .plain divisibleBody⟩
++def subsetLoopBody : Expr := (.caseOf ⟨"subsetLoop","s0"⟩ (.prim ⟨"subsetLoop","s1"⟩ .compare (.loc ⟨"subsetLoop","s2"⟩ 3) (.loc ⟨"subsetLoop","s3"⟩ 2)) ⟨"order",3⟩ [(0,(.letIn ⟨"subsetLoop","s4"⟩ (.get ⟨"subsetLoop","s5"⟩ (.loc ⟨"subsetLoop","s6"⟩ 1) (.loc ⟨"subsetLoop","s7"⟩ 4)) (.caseOf ⟨"subsetLoop","s8"⟩ (.call ⟨"subsetLoop","s9"⟩ 2 [(.loc ⟨"subsetLoop","s10"⟩ 0), (.loc ⟨"subsetLoop","s11"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"subsetLoop","s12"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"subsetLoop","s13"⟩ (.caseOf ⟨"subsetLoop","s14"⟩ (.call ⟨"subsetLoop","s15"⟩ 0 [(.loc ⟨"subsetLoop","s16"⟩ 6), (.lit ⟨"subsetLoop","s17"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.call ⟨"subsetLoop","s18"⟩ 2 [(.loc ⟨"subsetLoop","s19"⟩ 8), (.loc ⟨"subsetLoop","s20"⟩ 2)])), (1,(.lit ⟨"subsetLoop","s21"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"subsetLoop","s22"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"subsetLoop","s23"⟩ 26 [(.loc ⟨"subsetLoop","s24"⟩ 4), (.loc ⟨"subsetLoop","s25"⟩ 5), (.loc ⟨"subsetLoop","s26"⟩ 6), (.prim ⟨"subsetLoop","s27"⟩ .add (.loc ⟨"subsetLoop","s28"⟩ 7) (.lit ⟨"subsetLoop","s29"⟩ (.nat 1))), (.loc ⟨"subsetLoop","s30"⟩ 2)]))] none))] none))), (1,(.lit ⟨"subsetLoop","s31"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"subsetLoop","s32"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def subsetLoopDef : Def := ⟨"subsetLoop", 5, .plain subsetLoopBody⟩
++def subsetBody : Expr := (.letIn ⟨"subset","s0"⟩ (.len ⟨"subset","s1"⟩ (.loc ⟨"subset","s2"⟩ 0)) (.caseOf ⟨"subset","s3"⟩ (.call ⟨"subset","s4"⟩ 1 [(.loc ⟨"subset","s5"⟩ 0), (.loc ⟨"subset","s6"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"subset","s7"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"subset","s8"⟩ 26 [(.loc ⟨"subset","s9"⟩ 2), (.loc ⟨"subset","s10"⟩ 3), (.loc ⟨"subset","s11"⟩ 1), (.lit ⟨"subset","s12"⟩ (.nat 0)), (.lit ⟨"subset","s13"⟩ (.nat 0))]))] none))
++def subsetDef : Def := ⟨"subset", 3, .plain subsetBody⟩
++def sequenceBody : Expr := (.caseOf ⟨"sequence","s0"⟩ (.prim ⟨"sequence","s1"⟩ .compare (.loc ⟨"sequence","s2"⟩ 3) (.loc ⟨"sequence","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.caseOf ⟨"sequence","s4"⟩ (.call ⟨"sequence","s5"⟩ 0 [(.get ⟨"sequence","s6"⟩ (.loc ⟨"sequence","s7"⟩ 1) (.loc ⟨"sequence","s8"⟩ 4)), (.prim ⟨"sequence","s9"⟩ .add (.loc ⟨"sequence","s10"⟩ 3) (.loc ⟨"sequence","s11"⟩ 4))]) ⟨"truth",2⟩ [(0,(.lit ⟨"sequence","s12"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"sequence","s13"⟩ 28 [(.loc ⟨"sequence","s14"⟩ 2), (.loc ⟨"sequence","s15"⟩ 3), (.loc ⟨"sequence","s16"⟩ 4), (.prim ⟨"sequence","s17"⟩ .add (.loc ⟨"sequence","s18"⟩ 5) (.lit ⟨"sequence","s19"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"sequence","s20"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"sequence","s21"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def sequenceDef : Def := ⟨"sequence", 4, .plain sequenceBody⟩
++def pivotBody : Expr := (.caseOf ⟨"pivot","s0"⟩ (.call ⟨"pivot","s1"⟩ 0 [(.loc ⟨"pivot","s2"⟩ 3), (.lit ⟨"pivot","s3"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.letIn ⟨"pivot","s4"⟩ (.prim ⟨"pivot","s5"⟩ .sub (.loc ⟨"pivot","s6"⟩ 4) (.lit ⟨"pivot","s7"⟩ (.nat 1))) (.caseOf ⟨"pivot","s8"⟩ (.call ⟨"pivot","s9"⟩ 2 [(.get ⟨"pivot","s10"⟩ (.loc ⟨"pivot","s11"⟩ 2) (.loc ⟨"pivot","s12"⟩ 0)), (.prim ⟨"pivot","s13"⟩ .add (.prim ⟨"pivot","s14"⟩ .sub (.loc ⟨"pivot","s15"⟩ 3) (.loc ⟨"pivot","s16"⟩ 4)) (.loc ⟨"pivot","s17"⟩ 0))]) ⟨"truth",2⟩ [(0,(.call ⟨"pivot","s18"⟩ 29 [(.loc ⟨"pivot","s19"⟩ 3), (.loc ⟨"pivot","s20"⟩ 4), (.loc ⟨"pivot","s21"⟩ 5), (.loc ⟨"pivot","s22"⟩ 1)])), (1,(.loc ⟨"pivot","s23"⟩ 1))] none))), (1,(.loc ⟨"pivot","s24"⟩ 3))] none)
++def pivotDef : Def := ⟨"pivot", 4, .plain pivotBody⟩
++def sameSuccessorBody : Expr := (.caseOf ⟨"sameSuccessor","s0"⟩ (.prim ⟨"sameSuccessor","s1"⟩ .compare (.loc ⟨"sameSuccessor","s2"⟩ 5) (.loc ⟨"sameSuccessor","s3"⟩ 2)) ⟨"order",3⟩ [(0,(.caseOf ⟨"sameSuccessor","s4"⟩ (.caseOf ⟨"sameSuccessor","s5"⟩ (.call ⟨"sameSuccessor","s6"⟩ 2 [(.loc ⟨"sameSuccessor","s7"⟩ 6), (.loc ⟨"sameSuccessor","s8"⟩ 4)]) ⟨"truth",2⟩ [(0,(.call ⟨"sameSuccessor","s9"⟩ 0 [(.get ⟨"sameSuccessor","s10"⟩ (.loc ⟨"sameSuccessor","s11"⟩ 3) (.loc ⟨"sameSuccessor","s12"⟩ 7)), (.prim ⟨"sameSuccessor","s13"⟩ .add (.loc ⟨"sameSuccessor","s14"⟩ 6) (.prim ⟨"sameSuccessor","s15"⟩ .sub (.loc ⟨"sameSuccessor","s16"⟩ 7) (.loc ⟨"sameSuccessor","s17"⟩ 5)))])), (1,(.call ⟨"sameSuccessor","s18"⟩ 0 [(.get ⟨"sameSuccessor","s19"⟩ (.loc ⟨"sameSuccessor","s20"⟩ 3) (.loc ⟨"sameSuccessor","s21"⟩ 7)), (.get ⟨"sameSuccessor","s22"⟩ (.loc ⟨"sameSuccessor","s23"⟩ 2) (.loc ⟨"sameSuccessor","s24"⟩ 7))]))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"sameSuccessor","s25"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"sameSuccessor","s26"⟩ 30 [(.loc ⟨"sameSuccessor","s27"⟩ 2), (.loc ⟨"sameSuccessor","s28"⟩ 3), (.loc ⟨"sameSuccessor","s29"⟩ 4), (.loc ⟨"sameSuccessor","s30"⟩ 5), (.loc ⟨"sameSuccessor","s31"⟩ 6), (.prim ⟨"sameSuccessor","s32"⟩ .add (.loc ⟨"sameSuccessor","s33"⟩ 7) (.lit ⟨"sameSuccessor","s34"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"sameSuccessor","s35"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"sameSuccessor","s36"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def sameSuccessorDef : Def := ⟨"sameSuccessor", 6, .plain sameSuccessorBody⟩
++def successorBody : Expr := (.letIn ⟨"successor","s0"⟩ (.len ⟨"successor","s1"⟩ (.loc ⟨"successor","s2"⟩ 0)) (.letIn ⟨"successor","s3"⟩ (.call ⟨"successor","s4"⟩ 29 [(.loc ⟨"successor","s5"⟩ 1), (.loc ⟨"successor","s6"⟩ 3), (.loc ⟨"successor","s7"⟩ 0), (.loc ⟨"successor","s8"⟩ 0)]) (.caseOf ⟨"successor","s9"⟩ (.call ⟨"successor","s10"⟩ 0 [(.loc ⟨"successor","s11"⟩ 0), (.loc ⟨"successor","s12"⟩ 1)]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"successor","s13"⟩ (.call ⟨"successor","s14"⟩ 0 [(.len ⟨"successor","s15"⟩ (.loc ⟨"successor","s16"⟩ 4)), (.loc ⟨"successor","s17"⟩ 2)]) ⟨"truth",2⟩ [(0,(.lit ⟨"successor","s18"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"successor","s19"⟩ 30 [(.loc ⟨"successor","s20"⟩ 4), (.loc ⟨"successor","s21"⟩ 5), (.loc ⟨"successor","s22"⟩ 3), (.loc ⟨"successor","s23"⟩ 2), (.prim ⟨"successor","s24"⟩ .add (.get ⟨"successor","s25"⟩ (.loc ⟨"successor","s26"⟩ 4) (.loc ⟨"successor","s27"⟩ 2)) (.lit ⟨"successor","s28"⟩ (.nat 1))), (.lit ⟨"successor","s29"⟩ (.nat 0))]))] none)), (1,(.caseOf ⟨"successor","s30"⟩ (.call ⟨"successor","s31"⟩ 2 [(.loc ⟨"successor","s32"⟩ 2), (.loc ⟨"successor","s33"⟩ 6)]) ⟨"truth",2⟩ [(0,(.lit ⟨"successor","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"successor","s35"⟩ (.call ⟨"successor","s36"⟩ 0 [(.len ⟨"successor","s37"⟩ (.loc ⟨"successor","s38"⟩ 5)), (.prim ⟨"successor","s39"⟩ .add (.loc ⟨"successor","s40"⟩ 3) (.lit ⟨"successor","s41"⟩ (.nat 1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"successor","s42"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"successor","s43"⟩ 28 [(.loc ⟨"successor","s44"⟩ 6), (.prim ⟨"successor","s45"⟩ .add (.loc ⟨"successor","s46"⟩ 4) (.lit ⟨"successor","s47"⟩ (.nat 1))), (.lit ⟨"successor","s48"⟩ (.nat 0)), (.lit ⟨"successor","s49"⟩ (.nat 0))]))] none))] none))] none)))
++def successorDef : Def := ⟨"successor", 4, .plain successorBody⟩
++def subsetParityBody : Expr := (.caseOf ⟨"subsetParity","s0"⟩ (.prim ⟨"subsetParity","s1"⟩ .compare (.loc ⟨"subsetParity","s2"⟩ 3) (.loc ⟨"subsetParity","s3"⟩ 2)) ⟨"order",3⟩ [(0,(.call ⟨"subsetParity","s4"⟩ 32 [(.loc ⟨"subsetParity","s5"⟩ 1), (.loc ⟨"subsetParity","s6"⟩ 2), (.loc ⟨"subsetParity","s7"⟩ 3), (.prim ⟨"subsetParity","s8"⟩ .add (.loc ⟨"subsetParity","s9"⟩ 4) (.lit ⟨"subsetParity","s10"⟩ (.nat 1))), (.call ⟨"subsetParity","s11"⟩ 3 [(.loc ⟨"subsetParity","s12"⟩ 5), (.get ⟨"subsetParity","s13"⟩ (.loc ⟨"subsetParity","s14"⟩ 1) (.get ⟨"subsetParity","s15"⟩ (.loc ⟨"subsetParity","s16"⟩ 2) (.loc ⟨"subsetParity","s17"⟩ 4)))])])), (1,(.loc ⟨"subsetParity","s18"⟩ 5)), (2,(.lit ⟨"subsetParity","s19"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def subsetParityDef : Def := ⟨"subsetParity", 5, .plain subsetParityBody⟩
++def syndromeBody : Expr := (.caseOf ⟨"syndrome","s0"⟩ (.prim ⟨"syndrome","s1"⟩ .compare (.loc ⟨"syndrome","s2"⟩ 4) (.loc ⟨"syndrome","s3"⟩ 1)) ⟨"order",3⟩ [(0,(.call ⟨"syndrome","s4"⟩ 33 [(.loc ⟨"syndrome","s5"⟩ 1), (.loc ⟨"syndrome","s6"⟩ 2), (.loc ⟨"syndrome","s7"⟩ 3), (.loc ⟨"syndrome","s8"⟩ 4), (.prim ⟨"syndrome","s9"⟩ .add (.loc ⟨"syndrome","s10"⟩ 5) (.lit ⟨"syndrome","s11"⟩ (.nat 1))), (.prim ⟨"syndrome","s12"⟩ .add (.prim ⟨"syndrome","s13"⟩ .add (.loc ⟨"syndrome","s14"⟩ 6) (.loc ⟨"syndrome","s15"⟩ 6)) (.call ⟨"syndrome","s16"⟩ 32 [(.get ⟨"syndrome","s17"⟩ (.loc ⟨"syndrome","s18"⟩ 1) (.loc ⟨"syndrome","s19"⟩ 5)), (.loc ⟨"syndrome","s20"⟩ 3), (.loc ⟨"syndrome","s21"⟩ 4), (.lit ⟨"syndrome","s22"⟩ (.nat 0)), (.lit ⟨"syndrome","s23"⟩ (.nat 0))]))])), (1,(.loc ⟨"syndrome","s24"⟩ 6)), (2,(.lit ⟨"syndrome","s25"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def syndromeDef : Def := ⟨"syndrome", 6, .plain syndromeBody⟩
++def setScanBody : Expr := (.caseOf ⟨"setScan","s0"⟩ (.prim ⟨"setScan","s1"⟩ .compare (.loc ⟨"setScan","s2"⟩ 7) (.loc ⟨"setScan","s3"⟩ 6)) ⟨"order",3⟩ [(0,(.letIn ⟨"setScan","s4"⟩ (.get ⟨"setScan","s5"⟩ (.loc ⟨"setScan","s6"⟩ 1) (.loc ⟨"setScan","s7"⟩ 8)) (.caseOf ⟨"setScan","s8"⟩ (.call ⟨"setScan","s9"⟩ 0 [(.len ⟨"setScan","s10"⟩ (.loc ⟨"setScan","s11"⟩ 0)), (.lit ⟨"setScan","s12"⟩ (.nat 3))]) ⟨"truth",2⟩ [(0,(.lit ⟨"setScan","s13"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"setScan","s14"⟩ (.get ⟨"setScan","s15"⟩ (.loc ⟨"setScan","s16"⟩ 1) (.lit ⟨"setScan","s17"⟩ (.nat 0))) (.letIn ⟨"setScan","s18"⟩ (.get ⟨"setScan","s19"⟩ (.loc ⟨"setScan","s20"⟩ 2) (.lit ⟨"setScan","s21"⟩ (.nat 1))) (.letIn ⟨"setScan","s22"⟩ (.get ⟨"setScan","s23"⟩ (.loc ⟨"setScan","s24"⟩ 3) (.lit ⟨"setScan","s25"⟩ (.nat 2))) (.caseOf ⟨"setScan","s26"⟩ (.call ⟨"setScan","s27"⟩ 27 [(.loc ⟨"setScan","s28"⟩ 2), (.loc ⟨"setScan","s29"⟩ 10), (.loc ⟨"setScan","s30"⟩ 11)]) ⟨"truth",2⟩ [(0,(.lit ⟨"setScan","s31"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"setScan","s32"⟩ (.call ⟨"setScan","s33"⟩ 1 [(.lit ⟨"setScan","s34"⟩ (.nat 0)), (.loc ⟨"setScan","s35"⟩ 2)]) ⟨"truth",2⟩ [(0,(.lit ⟨"setScan","s36"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"setScan","s37"⟩ (.call ⟨"setScan","s38"⟩ 2 [(.loc ⟨"setScan","s39"⟩ 2), (.loc ⟨"setScan","s40"⟩ 14)]) ⟨"truth",2⟩ [(0,(.lit ⟨"setScan","s41"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"setScan","s42"⟩ (.call ⟨"setScan","s43"⟩ 0 [(.get ⟨"setScan","s44"⟩ (.loc ⟨"setScan","s45"⟩ 10) (.loc ⟨"setScan","s46"⟩ 3)), (.loc ⟨"setScan","s47"⟩ 16)]) ⟨"truth",2⟩ [(0,(.lit ⟨"setScan","s48"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"setScan","s49"⟩ (.call ⟨"setScan","s50"⟩ 0 [(.call ⟨"setScan","s51"⟩ 33 [(.loc ⟨"setScan","s52"⟩ 12), (.loc ⟨"setScan","s53"⟩ 13), (.loc ⟨"setScan","s54"⟩ 6), (.len ⟨"setScan","s55"⟩ (.loc ⟨"setScan","s56"⟩ 6)), (.lit ⟨"setScan","s57"⟩ (.nat 0)), (.lit ⟨"setScan","s58"⟩ (.nat 0))]), (.loc ⟨"setScan","s59"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"setScan","s60"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"setScan","s61"⟩ (.caseOf ⟨"setScan","s62"⟩ (.call ⟨"setScan","s63"⟩ 0 [(.loc ⟨"setScan","s64"⟩ 18), (.lit ⟨"setScan","s65"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.call ⟨"setScan","s66"⟩ 31 [(.loc ⟨"setScan","s67"⟩ 20), (.loc ⟨"setScan","s68"⟩ 8), (.loc ⟨"setScan","s69"⟩ 16), (.loc ⟨"setScan","s70"⟩ 17)])), (1,(.call ⟨"setScan","s71"⟩ 0 [(.len ⟨"setScan","s72"⟩ (.loc ⟨"setScan","s73"⟩ 8)), (.lit ⟨"setScan","s74"⟩ (.nat 0))]))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"setScan","s75"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"setScan","s76"⟩ 34 [(.loc ⟨"setScan","s77"⟩ 12), (.loc ⟨"setScan","s78"⟩ 13), (.loc ⟨"setScan","s79"⟩ 14), (.loc ⟨"setScan","s80"⟩ 15), (.loc ⟨"setScan","s81"⟩ 16), (.loc ⟨"setScan","s82"⟩ 17), (.loc ⟨"setScan","s83"⟩ 18), (.prim ⟨"setScan","s84"⟩ .add (.loc ⟨"setScan","s85"⟩ 19) (.lit ⟨"setScan","s86"⟩ (.nat 1))), (.loc ⟨"setScan","s87"⟩ 8)]))] none))] none))] none))] none))] none))] none)))))] none))), (1,(.caseOf ⟨"setScan","s88"⟩ (.call ⟨"setScan","s89"⟩ 0 [(.len ⟨"setScan","s90"⟩ (.loc ⟨"setScan","s91"⟩ 9)), (.loc ⟨"setScan","s92"⟩ 6)]) ⟨"truth",2⟩ [(0,(.lit ⟨"setScan","s93"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"setScan","s94"⟩ 28 [(.loc ⟨"setScan","s95"⟩ 10), (.loc ⟨"setScan","s96"⟩ 7), (.prim ⟨"setScan","s97"⟩ .sub (.loc ⟨"setScan","s98"⟩ 6) (.loc ⟨"setScan","s99"⟩ 7)), (.lit ⟨"setScan","s100"⟩ (.nat 0))]))] none)), (2,(.lit ⟨"setScan","s101"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def setScanDef : Def := ⟨"setScan", 9, .plain setScanBody⟩
++def sortScanBody : Expr := (.caseOf ⟨"sortScan","s0"⟩ (.prim ⟨"sortScan","s1"⟩ .compare (.loc ⟨"sortScan","s2"⟩ 3) (.loc ⟨"sortScan","s3"⟩ 2)) ⟨"order",3⟩ [(0,(.letIn ⟨"sortScan","s4"⟩ (.get ⟨"sortScan","s5"⟩ (.loc ⟨"sortScan","s6"⟩ 2) (.loc ⟨"sortScan","s7"⟩ 4)) (.caseOf ⟨"sortScan","s8"⟩ (.call ⟨"sortScan","s9"⟩ 2 [(.loc ⟨"sortScan","s10"⟩ 0), (.loc ⟨"sortScan","s11"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"sortScan","s12"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"sortScan","s13"⟩ (.get ⟨"sortScan","s14"⟩ (.loc ⟨"sortScan","s15"⟩ 3) (.loc ⟨"sortScan","s16"⟩ 1)) (.caseOf ⟨"sortScan","s17"⟩ (.call ⟨"sortScan","s18"⟩ 0 [(.get ⟨"sortScan","s19"⟩ (.loc ⟨"sortScan","s20"⟩ 0) (.lit ⟨"sortScan","s21"⟩ (.nat 2))), (.loc ⟨"sortScan","s22"⟩ 7)]) ⟨"truth",2⟩ [(0,(.lit ⟨"sortScan","s23"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"sortScan","s24"⟩ (.caseOf ⟨"sortScan","s25"⟩ (.call ⟨"sortScan","s26"⟩ 0 [(.loc ⟨"sortScan","s27"⟩ 8), (.lit ⟨"sortScan","s28"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.call ⟨"sortScan","s29"⟩ 2 [(.loc ⟨"sortScan","s30"⟩ 10), (.get ⟨"sortScan","s31"⟩ (.loc ⟨"sortScan","s32"⟩ 2) (.lit ⟨"sortScan","s33"⟩ (.nat 1)))])), (1,(.lit ⟨"sortScan","s34"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"sortScan","s35"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"sortScan","s36"⟩ 35 [(.loc ⟨"sortScan","s37"⟩ 6), (.loc ⟨"sortScan","s38"⟩ 7), (.loc ⟨"sortScan","s39"⟩ 8), (.prim ⟨"sortScan","s40"⟩ .add (.loc ⟨"sortScan","s41"⟩ 9) (.lit ⟨"sortScan","s42"⟩ (.nat 1))), (.get ⟨"sortScan","s43"⟩ (.loc ⟨"sortScan","s44"⟩ 2) (.lit ⟨"sortScan","s45"⟩ (.nat 1)))]))] none))] none)))] none))), (1,(.lit ⟨"sortScan","s46"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"sortScan","s47"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def sortScanDef : Def := ⟨"sortScan", 5, .plain sortScanBody⟩
++def strongBody : Expr := (.caseOf ⟨"strong","s0"⟩ (.call ⟨"strong","s1"⟩ 0 [(.len ⟨"strong","s2"⟩ (.loc ⟨"strong","s3"⟩ 4)), (.lit ⟨"strong","s4"⟩ (.nat 5))]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"strong","s6"⟩ (.get ⟨"strong","s7"⟩ (.loc ⟨"strong","s8"⟩ 5) (.lit ⟨"strong","s9"⟩ (.nat 0))) (.letIn ⟨"strong","s10"⟩ (.get ⟨"strong","s11"⟩ (.loc ⟨"strong","s12"⟩ 6) (.lit ⟨"strong","s13"⟩ (.nat 1))) (.letIn ⟨"strong","s14"⟩ (.get ⟨"strong","s15"⟩ (.loc ⟨"strong","s16"⟩ 7) (.lit ⟨"strong","s17"⟩ (.nat 2))) (.letIn ⟨"strong","s18"⟩ (.get ⟨"strong","s19"⟩ (.loc ⟨"strong","s20"⟩ 8) (.lit ⟨"strong","s21"⟩ (.nat 3))) (.letIn ⟨"strong","s22"⟩ (.get ⟨"strong","s23"⟩ (.loc ⟨"strong","s24"⟩ 9) (.lit ⟨"strong","s25"⟩ (.nat 4))) (.letIn ⟨"strong","s26"⟩ (.len ⟨"strong","s27"⟩ (.loc ⟨"strong","s28"⟩ 4)) (.letIn ⟨"strong","s29"⟩ (.len ⟨"strong","s30"⟩ (.loc ⟨"strong","s31"⟩ 2)) (.caseOf ⟨"strong","s32"⟩ (.caseOf ⟨"strong","s33"⟩ (.call ⟨"strong","s34"⟩ 0 [(.loc ⟨"strong","s35"⟩ 5), (.lit ⟨"strong","s36"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"strong","s37"⟩ (.call ⟨"strong","s38"⟩ 0 [(.loc ⟨"strong","s39"⟩ 6), (.lit ⟨"strong","s40"⟩ (.nat 2))]) ⟨"truth",2⟩ [(0,(.call ⟨"strong","s41"⟩ 0 [(.loc ⟨"strong","s42"⟩ 7), (.lit ⟨"strong","s43"⟩ (.nat 4))])), (1,(.lit ⟨"strong","s44"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none)), (1,(.lit ⟨"strong","s45"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s46"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s47"⟩ (.call ⟨"strong","s48"⟩ 1 [(.loc ⟨"strong","s49"⟩ 5), (.loc ⟨"strong","s50"⟩ 10)]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s51"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s52"⟩ (.call ⟨"strong","s53"⟩ 0 [(.prim ⟨"strong","s54"⟩ .add (.prim ⟨"strong","s55"⟩ .add (.loc ⟨"strong","s56"⟩ 6) (.loc ⟨"strong","s57"⟩ 6)) (.loc ⟨"strong","s58"⟩ 7)), (.loc ⟨"strong","s59"⟩ 13)]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s60"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s61"⟩ (.call ⟨"strong","s62"⟩ 1 [(.lit ⟨"strong","s63"⟩ (.nat 0)), (.loc ⟨"strong","s64"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s65"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s66"⟩ (.call ⟨"strong","s67"⟩ 2 [(.lit ⟨"strong","s68"⟩ (.nat 0)), (.loc ⟨"strong","s69"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s70"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s71"⟩ (.call ⟨"strong","s72"⟩ 0 [(.len ⟨"strong","s73"⟩ (.loc ⟨"strong","s74"⟩ 7)), (.loc ⟨"strong","s75"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s76"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s77"⟩ (.call ⟨"strong","s78"⟩ 8 [(.loc ⟨"strong","s79"⟩ 12), (.loc ⟨"strong","s80"⟩ 7), (.loc ⟨"strong","s81"⟩ 15)]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s82"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s83"⟩ (.call ⟨"strong","s84"⟩ 22 [(.loc ⟨"strong","s85"⟩ 15), (.loc ⟨"strong","s86"⟩ 13), (.loc ⟨"strong","s87"⟩ 16), (.loc ⟨"strong","s88"⟩ 17), (.loc ⟨"strong","s89"⟩ 8), (.lit ⟨"strong","s90"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s91"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s92"⟩ (.call ⟨"strong","s93"⟩ 25 [(.loc ⟨"strong","s94"⟩ 16), (.loc ⟨"strong","s95"⟩ 17), (.loc ⟨"strong","s96"⟩ 18), (.loc ⟨"strong","s97"⟩ 13)]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s98"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s99"⟩ (.call ⟨"strong","s100"⟩ 34 [(.loc ⟨"strong","s101"⟩ 12), (.loc ⟨"strong","s102"⟩ 11), (.loc ⟨"strong","s103"⟩ 15), (.loc ⟨"strong","s104"⟩ 10), (.loc ⟨"strong","s105"⟩ 18), (.loc ⟨"strong","s106"⟩ 13), (.loc ⟨"strong","s107"⟩ 9), (.lit ⟨"strong","s108"⟩ (.nat 0)), (.lit ⟨"strong","s109"⟩ (.tuple []))]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s110"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"strong","s111"⟩ (.call ⟨"strong","s112"⟩ 35 [(.loc ⟨"strong","s113"⟩ 13), (.loc ⟨"strong","s114"⟩ 12), (.loc ⟨"strong","s115"⟩ 10), (.lit ⟨"strong","s116"⟩ (.nat 0)), (.lit ⟨"strong","s117"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"strong","s118"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.cas ⟨"strong","s119"⟩ ⟨"code",4⟩ 2 (.lit ⟨"strong","s120"⟩ (.tuple []))))] none))] none))] none))] none))] none))] none))] none))] none))] none))] none))] none)))))))))] none)
++def strongDef : Def := ⟨"strong", 5, .plain strongBody⟩
++def checkBody : Expr := (.caseOf ⟨"check","s0"⟩ (.call ⟨"check","s1"⟩ 0 [(.len ⟨"check","s2"⟩ (.loc ⟨"check","s3"⟩ 0)), (.lit ⟨"check","s4"⟩ (.nat 6))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"check","s6"⟩ (.get ⟨"check","s7"⟩ (.loc ⟨"check","s8"⟩ 1) (.lit ⟨"check","s9"⟩ (.nat 0))) (.letIn ⟨"check","s10"⟩ (.get ⟨"check","s11"⟩ (.loc ⟨"check","s12"⟩ 2) (.lit ⟨"check","s13"⟩ (.nat 1))) (.letIn ⟨"check","s14"⟩ (.get ⟨"check","s15"⟩ (.loc ⟨"check","s16"⟩ 3) (.lit ⟨"check","s17"⟩ (.nat 2))) (.letIn ⟨"check","s18"⟩ (.get ⟨"check","s19"⟩ (.loc ⟨"check","s20"⟩ 4) (.lit ⟨"check","s21"⟩ (.nat 3))) (.letIn ⟨"check","s22"⟩ (.get ⟨"check","s23"⟩ (.loc ⟨"check","s24"⟩ 5) (.lit ⟨"check","s25"⟩ (.nat 4))) (.letIn ⟨"check","s26"⟩ (.get ⟨"check","s27"⟩ (.loc ⟨"check","s28"⟩ 6) (.lit ⟨"check","s29"⟩ (.nat 5))) (.letIn ⟨"check","s30"⟩ (.len ⟨"check","s31"⟩ (.loc ⟨"check","s32"⟩ 4)) (.caseOf ⟨"check","s33"⟩ (.call ⟨"check","s34"⟩ 1 [(.lit ⟨"check","s35"⟩ (.nat 0)), (.loc ⟨"check","s36"⟩ 6)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s37"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s38"⟩ (.call ⟨"check","s39"⟩ 1 [(.lit ⟨"check","s40"⟩ (.nat 0)), (.loc ⟨"check","s41"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s42"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s43"⟩ (.call ⟨"check","s44"⟩ 1 [(.lit ⟨"check","s45"⟩ (.nat 0)), (.loc ⟨"check","s46"⟩ 6)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s47"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s48"⟩ (.call ⟨"check","s49"⟩ 1 [(.loc ⟨"check","s50"⟩ 6), (.lit ⟨"check","s51"⟩ (.nat 3))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s52"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s53"⟩ (.call ⟨"check","s54"⟩ 8 [(.loc ⟨"check","s55"⟩ 9), (.loc ⟨"check","s56"⟩ 4), (.loc ⟨"check","s57"⟩ 10)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s58"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s59"⟩ (.call ⟨"check","s60"⟩ 0 [(.loc ⟨"check","s61"⟩ 8), (.lit ⟨"check","s62"⟩ (.nat 3))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"check","s63"⟩ (.call ⟨"check","s64"⟩ 2 [(.lit ⟨"check","s65"⟩ (.nat 0)), (.loc ⟨"check","s66"⟩ 10)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s67"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"check","s68"⟩ (.call ⟨"check","s69"⟩ 13 [(.loc ⟨"check","s70"⟩ 12), (.loc ⟨"check","s71"⟩ 7), (.loc ⟨"check","s72"⟩ 13), (.loc ⟨"check","s73"⟩ 9)]) (.caseOf ⟨"check","s74"⟩ (.call ⟨"check","s75"⟩ 2 [(.lit ⟨"check","s76"⟩ (.nat 0)), (.loc ⟨"check","s77"⟩ 0)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s78"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s79"⟩ (.call ⟨"check","s80"⟩ 0 [(.loc ⟨"check","s81"⟩ 12), (.lit ⟨"check","s82"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"check","s83"⟩ (.call ⟨"check","s84"⟩ 0 [(.loc ⟨"check","s85"⟩ 2), (.loc ⟨"check","s86"⟩ 14)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s87"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s88"⟩ (.call ⟨"check","s89"⟩ 0 [(.loc ⟨"check","s90"⟩ 14), (.lit ⟨"check","s91"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.call ⟨"check","s92"⟩ 36 [(.loc ⟨"check","s93"⟩ 17), (.loc ⟨"check","s94"⟩ 18), (.loc ⟨"check","s95"⟩ 12), (.loc ⟨"check","s96"⟩ 16), (.loc ⟨"check","s97"⟩ 13)])), (1,(.call ⟨"check","s98"⟩ 19 [(.loc ⟨"check","s99"⟩ 17), (.loc ⟨"check","s100"⟩ 18), (.loc ⟨"check","s101"⟩ 12), (.loc ⟨"check","s102"⟩ 16), (.loc ⟨"check","s103"⟩ 13)]))] none))] none)), (1,(.caseOf ⟨"check","s104"⟩ (.call ⟨"check","s105"⟩ 0 [(.len ⟨"check","s106"⟩ (.loc ⟨"check","s107"⟩ 11)), (.lit ⟨"check","s108"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s109"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s110"⟩ (.call ⟨"check","s111"⟩ 2 [(.loc ⟨"check","s112"⟩ 3), (.loc ⟨"check","s113"⟩ 15)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s114"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.cas ⟨"check","s115"⟩ ⟨"code",4⟩ 1 (.lit ⟨"check","s116"⟩ (.tuple []))))] none))] none))] none))] none)))] none)), (1,(.caseOf ⟨"check","s117"⟩ (.call ⟨"check","s118"⟩ 0 [(.loc ⟨"check","s119"⟩ 10), (.lit ⟨"check","s120"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s121"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s122"⟩ (.call ⟨"check","s123"⟩ 0 [(.len ⟨"check","s124"⟩ (.loc ⟨"check","s125"⟩ 9)), (.lit ⟨"check","s126"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s127"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s128"⟩ (.call ⟨"check","s129"⟩ 0 [(.len ⟨"check","s130"⟩ (.loc ⟨"check","s131"⟩ 9)), (.lit ⟨"check","s132"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s133"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s134"⟩ (.call ⟨"check","s135"⟩ 10 [(.loc ⟨"check","s136"⟩ 14), (.loc ⟨"check","s137"⟩ 15), (.loc ⟨"check","s138"⟩ 9), (.lit ⟨"check","s139"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s140"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.cas ⟨"check","s141"⟩ ⟨"code",4⟩ 3 (.lit ⟨"check","s142"⟩ (.tuple []))))] none))] none))] none))] none))] none))] none))] none))] none))] none))] none)))))))))] none)
++def checkDef : Def := ⟨"check", 1, .plain checkBody⟩
++def program : Program := ⟨[⟨"code",4⟩], [eqDef, leDef, ltDef, xorDef, bridgeDef, vecScanDef, vecDef, matrixScanDef, matrixDef, weightDef, zeroRowsDef, colParityDef, wordScanDef, wordProofDef, pow2Def, plainWordDef, plainPairDef, pairLoopDef, blocksDef, plainDef, dotDef, orthRowDef, orthDef, residueDef, resRowsDef, divisibleDef, subsetLoopDef, subsetDef, sequenceDef, pivotDef, sameSuccessorDef, successorDef, subsetParityDef, syndromeDef, setScanDef, sortScanDef, strongDef, checkDef], 37⟩
++end LoomE4.ShelfCode
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/Proved.lean b/reference/lean/E4-shelf/Shelf4/Code/Proved.lean
+new file mode 100644
+index 0000000..4a30cbe
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/Proved.lean
+@@ -0,0 +1,191 @@
++import Shelf4.Code.Reads
++/-
++Program 13 of the shelf: a yes means the least distance. The statement is `distanceRun`; the examples at the end show for its main definitions
++a case where it holds and one where it doesn't.
++-/
++namespace LoomE4.ShelfCode
++open LoomE3 (loop_run loop_end loop_all sumTo sumTo_succ sumTo_congr sumTo_eq_zero)
++open LoomE3.ShelfCode (Binary binary_of part part_lt part_succ ones word Least least_of_ones row_binary)
++set_option maxRecDepth 100000
++
++/-! ## The list of all words -/
++
++/-- From p on the program doubles p for each further row. -/
++theorem pow2_value (m : Nat) : program.value 14 [.nat m, .nat 0, .nat 1] = some (.nat (2 ^ m)) := by
++  have h := loop_run (n := m) (F := fun i p => program.value 14 [.nat m, .nat i, .nat p]) (st := fun i => 2 ^ i) fun i hi => by
++    open_body pow2Body
++    simp only [cmp_nat, hi, ite_true, add_nat, Nat.pow_succ, Nat.mul_two]
++  refine h.trans ?_
++  open_body pow2Body
++  simp only [cmp_nat, Nat.lt_irrefl, ite_true, ite_false]
++
++theorem weight_value {n : Nat} {w : List Nat} (hw : w.length = n) :
++    program.value 9 [row w, .nat n, .nat 0, .nat 0] = some (.nat (sumTo (at_ w) n)) := by
++  have h := loop_run (n := n) (F := fun i p => program.value 9 [row w, .nat n, .nat i, .nat p]) (st := sumTo (at_ w)) fun i hi => by
++    open_body weightBody
++    simp only [cmp_nat, hi, ite_true, add_nat, get_row (hw ▸ hi), sumTo_succ]
++  refine h.trans ?_
++  open_body weightBody
++  simp only [cmp_nat, Nat.lt_irrefl, ite_true, ite_false]
++
++/-- Row Z of the list passes against X and Y: it is their sum, and has no one or at least d. -/
++theorem plainPair_yes {n d : Nat} {x y : List Nat} {Z : Value} (hx : Binary n x) (hy : Binary n y)
++    (h : Is Yes (program.value 16 [row x, row y, Z, .nat n, .nat d])) :
++    ∃ z, Z = row z ∧ z.length = n ∧ (∀ i, i < n → at_ z i = (at_ x i + at_ y i) % 2) ∧ (sumTo (at_ z) n = 0 ∨ d ≤ sumTo (at_ z) n) := by
++  revert h
++  open_body plainPairBody
++  simp only [is_if not_yes_none, is_bind, is_some, not_yes_no, yes_yes, and_false, false_or, eq_yes, le_yes, eq_no, length_nat]
++  rintro ⟨⟨_, ⟨vs, rfl, hl⟩, h⟩, v, hv, ⟨_, t, h0, rfl, _⟩, hd, _⟩
++  cases h; cases h0
++  have h : Is (· = .nat t) (program.value 15 [row x, row y, .tuple vs, .nat n, .nat 0, .nat 0]) := ⟨_, hv, rfl⟩
++  have n0 : ¬ (Value.none = .nat t) := nofun
++  let g i := (at_ x i + at_ y i) % 2
++  obtain ⟨_, ht, key⟩ := (loop_end (n := n) (E := fun i => sumTo g i = t)
++    (F := fun i => Is (· = .nat t) (program.value 15 [row x, row y, .tuple vs, .nat n, .nat i, .nat (sumTo g i)]))
++    (G := fun i => (Value.tuple vs)⟦i⟧ = .nat (g i)) (fun i => by
++      open_body plainWordBody
++      simp only [is_cmp (S := (· = .nat t)) n0, is_if (S := (· = .nat t)) n0, is_some, reduceCtorEq, and_false, false_or, or_false, Value.nat.injEq,
++        exists_and_left, exists_eq_left']
++      by_cases hi : i < n
++      · simp only [get_row (hx.1 ▸ hi), get_row (hy.1 ▸ hi), xor_value (hx.at_lt i) (hy.at_lt i), Option.bind_some, eq_value, eq_yes, Value.nat.injEq,
++          exists_eq_right']
++        exact or_congr_left (and_congr_right fun _ => and_congr_right fun e => by rw [e, sumTo_succ]; rfl)
++      · simp only [hi, false_and]) 0).1 h
++  obtain rfl : vs = ((List.range n).map g).map .nat := List.ext_getElem (by simp [hl]) fun i h₁ h₂ => by
++    have := key i (Nat.zero_le i) (by omega)
++    rw [get_nat, List.getElem?_eq_getElem h₁] at this
++    simpa using this
++  have e : ∀ i, i < n → at_ ((List.range n).map g) i = g i := fun i hi => by simp [at_, LoomE3.at_, hi]
++  refine ⟨_, rfl, by simp, e, ?_⟩
++  rw [sumTo_congr e, ht]
++  rcases hd with ⟨⟨_, _, h, h', _⟩, _, _, h1, h2, h3⟩ | ⟨⟨_, h, h'⟩, _⟩
++  · cases h1; cases h2; exact .inr h3
++  · cases h; cases h'; exact .inl rfl
++
++/-- Up to row p of the list: all are binary words, and each choice S among the first j rows of G has its sum there, with no one or at least d. -/
++def Listed (n d : Nat) (G : List (List Nat)) (W : Value) (j p : Nat) : Prop :=
++  (∀ k, k < p → ∃ z, W⟦k⟧ = row z ∧ Binary n z) ∧
++  ∀ S, ∃ k, k < p ∧ ∃ z, W⟦k⟧ = row z ∧ (∀ i, i < n → at_ z i = part G S i j) ∧ (sumTo (at_ z) n = 0 ∨ d ≤ sumTo (at_ z) n)
++
++theorem pairLoop_yes {n d p : Nat} {W Y : Value} (h : Is Yes (program.value 17 [W, Y, .nat p, .nat p, .nat n, .nat d, .nat 0])) :
++    ∀ k, k < p → Is Yes (program.value 16 [W⟦k⟧, Y, W⟦p + k⟧, .nat n, .nat d]) :=
++  (loop_all (n := p) (F := fun k => Is Yes (program.value 17 [W, Y, .nat p, .nat p, .nat n, .nat d, .nat k])) fun k => by
++    open_body pairLoopBody; judge).1 h
++
++/-- One more row of G: the second half of the list is the first half plus this row. -/
++theorem listed_next {n d j p : Nat} {G : List (List Nat)} {W : Value} (hG : ∀ w ∈ G, Binary n w) (hj : j < G.length) (h : Listed n d G W j p)
++    (hp : Is Yes (program.value 17 [W, row (G[j]?.getD []), .nat p, .nat p, .nat n, .nat d, .nat 0])) : Listed n d G W (j + 1) (p + p) := by
++  have hr := row_binary hG hj
++  have new : ∀ k, k < p → ∀ x, W⟦k⟧ = row x → Binary n x → _ := fun k hk x hx hb => plainPair_yes hb hr (hx ▸ pairLoop_yes hp k hk)
++  constructor
++  · intro k hk
++    by_cases h' : k < p
++    · exact h.1 k h'
++    · obtain ⟨x, hx, hb⟩ := h.1 (k - p) (by omega)
++      obtain ⟨z, hz, hl, hs, _⟩ := new (k - p) (by omega) x hx hb
++      rw [show p + (k - p) = k by omega] at hz
++      exact ⟨z, hz, binary_of hl fun i hi => by change LoomE4.at_ z i < 2; rw [hs i hi]; exact Nat.mod_lt _ (by omega)⟩
++  · intro S
++    obtain ⟨k, hk, x, hx, hs, hd⟩ := h.2 S
++    by_cases hS : S j
++    · obtain ⟨x', hx', hb⟩ := h.1 k hk
++      rw [← row_inj (hx.symm.trans hx')] at hb
++      obtain ⟨z, hz, _, hs', hd'⟩ := new k hk x hx hb
++      exact ⟨p + k, by omega, z, hz, fun i hi => by rw [hs' i hi, hs i hi, part_succ]; simp [hS], hd'⟩
++    · exact ⟨k, by omega, x, hx, fun i hi => by rw [hs i hi, part_succ]; simp [hS, Nat.mod_eq_of_lt part_lt], hd⟩
++
++theorem blocks_yes {n d : Nat} {G : List (List Nat)} {W : Value} (hG : ∀ w ∈ G, Binary n w) (j p : Nat) (h : Listed n d G W j p)
++    (hb : Is Yes (program.value 18 [W, rows G, .nat n, .nat G.length, .nat d, .nat j, .nat p])) (S : Nat → Bool) :
++    ones n G S = 0 ∨ d ≤ ones n G S := by
++  revert hb
++  open_body blocksBody; judge
++  rintro (⟨hj, h', hb⟩ | ⟨rfl, _⟩)
++  · rw [get_rows hj] at h'
++    exact blocks_yes hG (j + 1) (p + p) (listed_next hG hj h h') hb S
++  · obtain ⟨k, _, z, _, hs, hd⟩ := h.2 S
++    rwa [sumTo_congr hs] at hd
++termination_by G.length - j
++
++theorem plain_shown {n d : Nat} {G : List (List Nat)} {W : Value} (hG : ∀ w ∈ G, Binary n w) {S : Value → Prop} (h0 : ¬ S .none)
++    (h1 : ∀ {p}, ¬ S (.case ⟨"truth", 2⟩ 0 p)) (h : Is S (program.value 19 [rows G, .nat n, .nat G.length, .nat d, W])) :
++    ∀ T, ones n G T = 0 ∨ d ≤ ones n G T := by
++  revert h
++  open_body plainBody
++  simp only [pow2_value, Option.bind_some, is_if h0, is_some, h1, and_false, false_or]
++  rintro ⟨_, hv, hw, hb, _⟩
++  obtain ⟨z, hz, hbz⟩ := vec_yes hv
++  rw [hz, weight_value hbz.1, Option.bind_some, Option.bind_some, eq_value, eq_yes] at hw
++  obtain ⟨_, h, h'⟩ := hw
++  cases h'; injection h with h
++  refine blocks_yes hG 0 1 ⟨fun k hk => ?_, fun S => ⟨0, by omega, z, hz, fun i hi => sumTo_eq_zero.1 h i hi, .inl h⟩⟩ hb
++  rw [show k = 0 by omega]; exact ⟨z, hz, hbz⟩
++
++/-! ## The whole program -/
++
++/-- The answer that says: d is the least distance. -/
++def yes : Value := .case ⟨"code", 4⟩ 0 (.tuple [])
++/-- The input of the program: words of n places, the rows G, the number d offered, the kind 0 of question, and a certificate of two parts. -/
++def question (n : Nat) (G : List (List Nat)) (d : Nat) (witness lower : Value) : Value := .tuple [.nat n, rows G, .nat d, .nat 0, witness, lower]
++
++def Shown (w : Value) : Prop := w = yes
++
++theorem shown {j p} : Shown (.case ⟨"code", 4⟩ j p) ↔ j = 0 ∧ p = .tuple [] := by simp [Shown, yes]
++theorem not_shown_none : ¬ Shown .none := by simp [Shown, yes, Value.none, option]
++theorem not_shown_no {p} : ¬ Shown (.case ⟨"truth", 2⟩ 0 p) := by simp [Shown, yes]
++
++/-- The check for the other kind of certificate never gives this answer. -/
++theorem strong_not {a b c d e} : ¬ Is Shown (program.value 36 [a, b, c, d, e]) := by
++  open_body strongBody
++  simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, Nat.add_one_ne_zero, false_and, and_false, or_false, not_false_eq_true]
++
++theorem check_yes {v : Value} (h : program.value 37 [v] = some yes) :
++    ∃ n G d w l, v = question n G d w l ∧ (∀ r ∈ G, Binary n r) ∧ Least n G d := by
++  have h : Is Shown (program.value 37 [v]) := ⟨_, h, rfl⟩
++  revert h
++  open_body checkBody
++  simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, strong_not, Nat.add_one_ne_zero, false_and, and_false, false_or, or_false,
++    eq_yes, le_yes, lt_yes, eq_no, length_nat]
++  rintro ⟨⟨_, ⟨vs, rfl, hl⟩, h6⟩, ⟨_, n, _, hn, _⟩, -, ⟨_, d, _, hd, _⟩, -, hG, -, ⟨_, _, h0, hd', hp⟩, w, hw, -, -, ⟨t, rfl, ht⟩, ⟨_, hk, h'⟩, h''⟩
++  cases h6; cases h'; cases h0
++  obtain ⟨a, b, c, k, e, f, rfl⟩ : ∃ a b c k e f, vs = [a, b, c, k, e, f] := by
++    rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨k, _ | ⟨e, _ | ⟨f, _ | ⟨g, vs⟩⟩⟩⟩⟩⟩⟩ <;> simp at hl ⊢
++  simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ] at hn hd hd' hG hw ht hk h''
++  subst hn hd hk
++  cases hd'; cases ht
++  cases b with
++  | nat _ | «case» _ _ _ =>
++    revert hG; open_body matrixBody; judge
++    rintro ⟨⟨_, ⟨_, h, _⟩, _⟩, _⟩; cases h
++  | tuple vs =>
++    obtain ⟨G, h, hl, hb⟩ := matrix_yes hG
++    rw [h] at hw h''
++    simp only [rows, lengthEvent, List.length_map] at hw h''
++    obtain ⟨S, hS⟩ := wordProof_nat hb hw
++    exact ⟨n, G, d, e, f, by rw [h]; rfl, hb, least_of_ones hp hS (plain_shown hb not_shown_none not_shown_no h'')⟩
++
++/-- **A yes of program 13 means that d is the least distance of the code.** -/
++theorem distanceRun (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (h : Runs program σ v k o) (hy : o.result = .returned yes) :
++    ∃ n G d w l, v = question n G d w l ∧ (∀ r ∈ G, Binary n r) ∧ Least n G d :=
++  check_yes (value_of_run h hy)
++
++
++theorem admitted13 : program.admitted = true := by decide +kernel
++theorem screened13 : program.screened = true := by decide +kernel
++theorem enters_code (x : Value) : program.enters none x = x.ok program := by
++  simp [Program.enters, admitted13, screened13, Program.scheduleOk]
++
++/-! ## The two inputs of the shelf, computed by the kernel -/
++
++set_option maxHeartbeats 20000000
++def sample13 (d:Nat) : Value := question 3 [[1,1,1]] d (rows [[1],[1,1,1]]) (rows [[0,0,0],[1,1,1]])
++theorem sample_yes : Returns program (sample13 3) yes ⟨4067,250⟩ :=
++  returns_of_computed (n:=6000) (k:=⟨10000,1000⟩) (by exact rfl)
++theorem sample_no : Returns program (sample13 4) (.case truth 0 .empty) ⟨2269,140⟩ :=
++  returns_of_computed (n:=4000) (k:=⟨10000,1000⟩) (by exact rfl)
++theorem sample_distance : LoomE3.ShelfCode.Least 3 [[1,1,1]] 3 := by
++  obtain ⟨o,ho,_,hg,_⟩:=sample_yes ⟨4067,250⟩
++  obtain ⟨n,G,d,w,l,he,_,hl⟩:=distanceRun none _ _ o ho (hg ⟨Nat.le_refl _,Nat.le_refl _⟩).1
++  simp only [sample13,question,Value.tuple.injEq,List.cons.injEq,Value.nat.injEq] at he
++  obtain ⟨rfl,hG,rfl,_⟩:=he
++  rwa [← rows_inj hG] at hl
++end LoomE4.ShelfCode
+diff --git a/reference/lean/E4-shelf/Shelf4/Code/Reads.lean b/reference/lean/E4-shelf/Shelf4/Code/Reads.lean
+new file mode 100644
+index 0000000..5e9e137
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Code/Reads.lean
+@@ -0,0 +1,99 @@
++import Shelf.Code.Reads
++import Shelf4.Code.General
++import Shelf4.Code.Program
++/-
++What the helpers of program 13 accept or return, up to `plain`, the check of the list of all words.
++-/
++namespace LoomE4.ShelfCode
++open LoomE3 (loop_run loop_end loop_all sumTo sumTo_succ sumTo_congr sumTo_eq_zero)
++open LoomE3.ShelfCode (Binary binary_of part part_lt part_succ ones word Least least_of_ones row_binary)
++
++theorem eq_value (x y) : program.value 0 [x, y] = ask 0 1 0 x y := by rw [value_plain rfl rfl]; exact ev_ask
++theorem le_value (x y) : program.value 1 [x, y] = ask 1 1 0 x y := by rw [value_plain rfl rfl]; exact ev_ask
++theorem lt_value (x y) : program.value 2 [x, y] = ask 1 0 0 x y := by rw [value_plain rfl rfl]; exact ev_ask
++
++/-- A body as comparisons and calls. -/
++macro "open_body" b:ident : tactic => `(tactic| (rw [value_plain (e := $b) rfl rfl, $b:ident]; reads; try simp only [eq_value, le_value, lt_value]))
++/-- Its yes as a statement. -/
++macro "judge" loc:(Lean.Parser.Tactic.location)? : tactic => `(tactic| simp only [is_cmp not_yes_none, is_if not_yes_none, is_some, not_yes_no, yes_yes,
++  eq_yes, lt_yes, le_yes, eq_no, lt_no, add_nat, Value.nat.injEq, exists_and_left, exists_eq_left', exists_eq_left, and_false, and_true, false_or, or_false,
++  Option.bind_some, length_nat, Nat.le_add_left, Nat.zero_le, true_and] $[$loc]?)
++
++theorem xor_value {a b : Nat} (ha : a < 2) (hb : b < 2) : program.value 3 [.nat a, .nat b] = some (.nat ((a + b) % 2)) := by
++  rw [value_plain (e := xorBody) rfl rfl, xorBody]
++  change some (Value.nat (a ^^^ b)) = some (Value.nat ((a+b)%2))
++  rw [xor_bit_parity ha hb]
++
++/-! ## Rows of 0 and 1 -/
++
++theorem vec_yes {X : Value} {n : Nat} (h : Is Yes (program.value 6 [X, .nat n])) : ∃ w, X = row w ∧ Binary n w := by
++  revert h
++  open_body vecBody; judge
++  rintro ⟨⟨_, ⟨vs, rfl, hl⟩, rfl⟩, h⟩
++  have key := (loop_all (n := n) (F := fun i => Is Yes (program.value 5 [.tuple vs, .nat n, .nat i]))
++    (G := fun i => ∃ b, (Value.tuple vs)⟦i⟧ = .nat b ∧ b ≤ 1) fun i => by
++      open_body vecScanBody; judge).1 h
++  obtain ⟨w, rfl, hw⟩ := list_of (f := .nat) (Q := fun _ b => b ≤ 1) fun i hi => key i (by omega)
++  refine ⟨w, rfl, by simpa using hl, fun b hb => ?_⟩
++  obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 hb
++  have := hw i b hi; omega
++
++theorem matrix_yes {X : Value} {m n : Nat} (h : Is Yes (program.value 8 [X, .nat m, .nat n])) :
++    ∃ G, X = rows G ∧ G.length = m ∧ ∀ w ∈ G, Binary n w := by
++  revert h
++  open_body matrixBody; judge
++  rintro ⟨⟨_, ⟨vs, rfl, hl⟩, rfl⟩, h⟩
++  have key := (loop_all (n := m) (F := fun i => Is Yes (program.value 7 [.tuple vs, .nat m, .nat n, .nat i]))
++    (G := fun i => Is Yes (program.value 6 [(Value.tuple vs)⟦i⟧, .nat n])) fun i => by
++      open_body matrixScanBody; judge).1 h
++  obtain ⟨G, rfl, hG⟩ := list_of (f := row) (Q := fun _ => Binary n) fun i hi => vec_yes (key i (by omega))
++  refine ⟨G, rfl, by simpa using hl, fun w hw => ?_⟩
++  obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 hw
++  exact hG i w hi
++
++/-! ## The sum of rows and the witness -/
++
++section
++variable {n d : Nat} {G : List (List Nat)} (hG : ∀ w ∈ G, Binary n w)
++include hG
++
++theorem colParity_value {c : List Nat} (hc : c.length = G.length) {i : Nat} (hi : i < n) :
++    program.value 11 [rows G, row c, .nat G.length, .nat i, .nat 0, .nat 0] = some (.nat (part G (fun r => at_ c r = 1) i G.length)) := by
++  have h := loop_run (n := G.length) (F := fun j p => program.value 11 [rows G, row c, .nat G.length, .nat i, .nat j, .nat p])
++    (st := fun j => part G (fun r => at_ c r = 1) i j) (fun j hj => by
++      have hr := row_binary hG hj
++      open_body colParityBody
++      simp only [cmp_nat, hj, ite_true, get_row (hc ▸ hj), eq_ask, Option.bind_some, if_known, get_rows hj,
++        get_row (show i < (G[j]?.getD []).length by rw [hr.1]; exact hi), xor_value part_lt (hr.at_lt i), part_succ, add_nat]
++      split <;> simp [*, Nat.mod_eq_of_lt part_lt])
++  refine h.trans ?_
++  open_body colParityBody
++  simp only [cmp_nat, Nat.lt_irrefl, ite_true, ite_false]
++
++theorem wordProof_nat {w : Value} {t : Nat} (h : program.value 13 [rows G, .nat G.length, .nat n, w] = some (.nat t)) :
++    ∃ S, ones n G S = t := by
++  have h : Is (· = .nat t) (program.value 13 [rows G, .nat G.length, .nat n, w]) := ⟨_, h, rfl⟩
++  have n0 : ¬ (Value.none = .nat t) := nofun
++  revert h
++  open_body wordProofBody
++  simp only [is_if (S := (· = .nat t)) n0, is_some, reduceCtorEq, and_false, false_or]
++  rintro ⟨_, hc, hx, h⟩
++  obtain ⟨c, hc, hcl, _⟩ := vec_yes hc
++  obtain ⟨x, hx, hxl, _⟩ := vec_yes hx
++  rw [hc, hx] at h
++  refine ⟨fun r => at_ c r = 1, ?_⟩
++  have key := (loop_end (n := n) (E := fun i => sumTo (at_ x) i = t)
++    (F := fun i => Is (· = .nat t) (program.value 12 [rows G, row c, row x, .nat G.length, .nat n, .nat i, .nat (sumTo (at_ x) i)]))
++    (G := fun i => part G (fun r => at_ c r = 1) i G.length = at_ x i) (fun i => by
++      open_body wordScanBody
++      simp only [is_cmp (S := (· = .nat t)) n0, is_if (S := (· = .nat t)) n0, is_some, reduceCtorEq, and_false, false_or, or_false, Value.nat.injEq,
++        exists_and_left, exists_eq_left', add_nat]
++      by_cases hi : i < n
++      · simp only [get_row (hxl ▸ hi), colParity_value hG hcl hi, Option.bind_some, eq_value, eq_yes, Value.nat.injEq, exists_eq_left', add_nat, ← sumTo_succ]
++      · simp only [hi, false_and]) 0).1 h
++  rw [← key.2.1]
++  exact sumTo_congr fun i hi => key.2.2 i (Nat.zero_le i) hi
++
++end
++
++end LoomE4.ShelfCode
+diff --git a/reference/lean/E4-shelf/Shelf4/Meaning.lean b/reference/lean/E4-shelf/Shelf4/Meaning.lean
+new file mode 100644
+index 0000000..abe35a8
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Meaning.lean
+@@ -0,0 +1,389 @@
++import LoomE4.Rules
++/-
++What a definition returns, without prices: from any run back to the runs of its parts.
++
++`P.value f vs` is what the call of definition f of P on the values vs returns, or `none` if it returns nothing.
++Three theorems, for every program P:
++
++* `value_plain`, `value_ruled`: `P.value` satisfies the equation that the body of the definition writes down. `ev` reads the body;
++  `simp` turns the equation into an ordinary one between functions on numbers and values.
++* `value_of_run`: if a run returned v, whatever its allowance and its schedule, then the entry's value on this input is v.
++* `returns_of_value`: if the entry's value is v, then the program returns v at some price.
++
++So a proof about answers can be done on `P.value` alone, and holds for all runs, right inputs or wrong ones. What is lost is the price
++(it exists, but no formula comes out) and every run that doesn't return: refused, interrupted, or stopped at a call that no rule matches.
++The equations alone don't fix `P.value` where a definition calls itself without end; a proof needs its own argument that the calls end.
++-/
++namespace LoomE4
++
++/-! ## The value of an expression -/
++
++mutual
++/-- The value of e in env, if `call f vs` says what the call of f on vs returns. -/
++def ev (call : Nat → List Value → Option Value) (env : List Value) : Expr → Option Value
++  | .loc _ i => env[i]?
++  | .lit _ v => some v
++  | .letIn _ a b => (ev call env a).bind fun v => ev call (v :: env) b
++  | .call _ f es => (evs call env es).bind (call f)
++  | .tup _ es => (evs call env es).bind fun vs => some (.tuple vs)
++  | .cas _ c j e => (ev call env e).bind fun v => some (.case c j v)
++  | .prim _ op l r => (ev call env l).bind fun x => (ev call env r).bind fun y => some (primEvent op x y).2
++  | .len _ t => (ev call env t).bind fun v => some (lengthEvent v).2
++  | .get _ t i => (ev call env t).bind fun x => (ev call env i).bind fun y => some (getEvent x y).2
++  | .caseOf _ e c arms els => (ev call env e).bind fun
++    | .case c' j v => if c' = c then evArms call env v j (evElse call env els) arms else some .none
++    | _ => some .none
++/-- The values of several expressions, in order. -/
++def evs (call : Nat → List Value → Option Value) (env : List Value) : List Expr → Option (List Value)
++  | [] => some []
++  | e :: es => (ev call env e).bind fun v => (evs call env es).bind fun vs => some (v :: vs)
++/-- The branch with number j, its binder holding v, or `other`. -/
++def evArms (call : Nat → List Value → Option Value) (env : List Value) (v : Value) (j : Nat) (other : Option Value) :
++    List (Nat × Expr) → Option Value
++  | [] => other
++  | (i, e) :: rest => if i = j then ev call (v :: env) e else evArms call env v j other rest
++/-- The else, if there is one. -/
++def evElse (call : Nat → List Value → Option Value) (env : List Value) : Option Expr → Option Value
++  | none => none
++  | some e => ev call env e
++end
++
++/-! ## Derivations
++
++`Gives P c v`: the control c comes to the value v. One constructor for each way in which `plan` goes on; allowance and price are
++left out. -/
++
++inductive Gives (P : Program) : Control → Value → Prop where
++  | ret {v} : Gives P (.ret v) v
++  | enter {x v} : Gives P (.transfer P.entry [x]) v → Gives P (.enter x) v
++  | loc {env s i v} : env[i]? = some v → Gives P (.eval env (.loc s i)) v
++  | lit {env s v} : Gives P (.eval env (.lit s v)) v
++  | letIn {env s a b w v} : Gives P (.eval env a) w → Gives P (.eval (w :: env) b) v → Gives P (.eval env (.letIn s a b)) v
++  | call {env s f es v} : Gives P (.obtain env s (.call f) [] es) v → Gives P (.eval env (.call s f es)) v
++  | tup {env s es v} : Gives P (.obtain env s .tup [] es) v → Gives P (.eval env (.tup s es)) v
++  | cas {env s c j e v} : Gives P (.obtain env s (.cas c j) [] [e]) v → Gives P (.eval env (.cas s c j e)) v
++  | prim {env s op l r v} : Gives P (.obtain env s (.prim op) [] [l, r]) v → Gives P (.eval env (.prim s op l r)) v
++  | len {env s t v} : Gives P (.obtain env s .len [] [t]) v → Gives P (.eval env (.len s t)) v
++  | get {env s t i v} : Gives P (.obtain env s .get [] [t, i]) v → Gives P (.eval env (.get s t i)) v
++  | caseOf {env s e c arms els w next v} : Gives P (.eval env e) w → analyse env c arms els w = some next → Gives P next v →
++      Gives P (.eval env (.caseOf s e c arms els)) v
++  | child {env s op done e es w v} : Gives P (.eval env e) w → Gives P (.obtain env s op (done ++ [w]) es) v →
++      Gives P (.obtain env s op done (e :: es)) v
++  | event {env s op done q c v} : op.event done = some (q, c) → Gives P c v → Gives P (.obtain env s op done []) v
++  | plain {f vs d e v} : P.defs[f]? = some d → d.body = .plain e → Gives P (.eval vs e) v → Gives P (.transfer f vs) v
++  | ruled {f vs d rs bs e v} : P.defs[f]? = some d → d.body = .ruled rs → firstMatch rs vs = some (bs, e) →
++      Gives P (.eval bs e) v → Gives P (.transfer f vs) v
++
++theorem Gives.unique {P c v w} (h : Gives P c v) (h' : Gives P c w) : v = w := by
++  induction h generalizing w <;> cases h' <;> grind
++
++/-! ### From a run to a derivation -/
++
++/-- What the waiting frames make of the value x in the end. -/
++def Through (P : Program) : List Frame → Value → Value → Prop
++  | [], x, v => x = v
++  | f :: k, x, v => ∃ c w, plan P (.ret x) [f] = .move c [] ∧ Gives P c w ∧ Through P k w v
++
++def Answer (P : Program) (c : Control) (k : List Frame) (v : Value) : Prop := ∃ w, Gives P c w ∧ Through P k w v
++
++theorem back_move {P c k c' k' v} (h : plan P c k = .move c' k') (a : Answer P c' k' v) : Answer P c k v := by
++  obtain ⟨w, hw, hs⟩ := a
++  cases c with
++  | enter x => simp [plan] at h
++  | eval env e =>
++    cases e <;> simp only [plan] at h
++    case loc => split at h <;> contradiction
++    case lit => contradiction
++    case letIn => cases h; obtain ⟨_, z, hb, hz, hk⟩ := hs; cases hb; exact ⟨z, .letIn hw hz, hk⟩
++    case caseOf =>
++      cases h; obtain ⟨_, z, hb, hz, hk⟩ := hs
++      simp only [plan] at hb
++      split at hb
++      · rename_i ha; cases hb; exact ⟨z, .caseOf hw ha hz, hk⟩
++      · contradiction
++    all_goals cases h; exact ⟨w, by constructor; exact hw, hs⟩
++  | obtain env s op done todo =>
++    cases todo with
++    | nil => simp only [plan] at h; split at h <;> contradiction
++    | cons e es => cases h; obtain ⟨_, z, hb, hz, hk⟩ := hs; cases hb; exact ⟨z, .child hw hz, hk⟩
++  | transfer f vs =>
++    simp only [plan] at h
++    repeat' split at h
++    all_goals try contradiction
++    · cases h; exact ⟨w, .plain (by assumption) (by assumption) hw, hs⟩
++    · cases h; exact ⟨w, .ruled (by assumption) (by assumption) (by assumption) hw, hs⟩
++  | ret x =>
++    cases k with
++    | nil => contradiction
++    | cons f fs =>
++      refine ⟨x, .ret, c', w, ?_, ?_, ?_⟩ <;> cases f <;> simp only [plan] at h ⊢ <;> try split at h
++      all_goals first | contradiction | (cases h; first | rfl | assumption | simp_all)
++
++theorem back_pay {P c k s q c' k' v} (h : plan P c k = .pay s q c' k') (a : Answer P c' k' v) : Answer P c k v := by
++  obtain ⟨w, hw, hs⟩ := a
++  cases c with
++  | enter x => cases h; exact ⟨w, .enter hw, hs⟩
++  | eval env e =>
++    cases e <;> simp only [plan] at h
++    case loc =>
++      split at h
++      · cases h; cases hw; exact ⟨_, .loc (by assumption), hs⟩
++      · contradiction
++    case lit => cases h; cases hw; exact ⟨_, .lit, hs⟩
++    all_goals contradiction
++  | obtain env s op done todo =>
++    cases todo with
++    | nil =>
++      simp only [plan] at h
++      split at h
++      · cases h; exact ⟨w, .event (by assumption) hw, hs⟩
++      · contradiction
++    | cons => contradiction
++  | transfer f vs => simp only [plan] at h; repeat' split at h
++                     all_goals contradiction
++  | ret x =>
++    cases k with
++    | nil => contradiction
++    | cons f fs => cases f <;> simp only [plan] at h <;> first | contradiction | (split at h <;> contradiction)
++
++theorem back_halt {P c k v} (h : plan P c k = .halt (.returned v)) : Answer P c k v := by
++  unfold plan at h
++  split at h
++  all_goals repeat' split at h
++  all_goals first | contradiction | (cases h; done) | (cases h; exact ⟨_, .ret, rfl⟩)
++
++theorem back_reach {P σ c c' v} (h : Reach P σ c c') (a : Answer P c'.control c'.stack v) : Answer P c.control c.stack v := by
++  induction h with
++  | refl => exact a
++  | step hs _ ih =>
++    have a := ih a
++    unfold step at hs
++    split at hs
++    · rename_i hp; cases hs; exact back_move hp a
++    · rename_i hp; obtain ⟨_, _, rfl⟩ := pay_go hs; exact back_pay hp a
++    · contradiction
++
++theorem gives_of_run {P σ x k o v} (h : Runs P σ x k o) (hv : o.result = .returned v) : Gives P (.enter x) v := by
++  obtain ⟨c, hr, hs⟩ := h
++  have a : Answer P c.control c.stack v := by
++    unfold step at hs
++    split at hs
++    · contradiction
++    · unfold pay at hs; simp only at hs; repeat' split at hs
++      all_goals cases hs <;> contradiction
++    · rename_i hp; cases hs; exact back_halt (hv ▸ hp)
++  obtain ⟨w, hw, rfl⟩ := back_reach hr a
++  exact hw
++
++/-! ### From a derivation to a run -/
++
++theorem Gives.reach {P c v} (h : Gives P c v) : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ := by
++  have paid {c c' v s q} (hp : ∀ k, plan P c k = .pay s q c' k)
++      (h : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c', k, b + p, t⟩ ⟨.ret v, k, b, t'⟩) :
++      ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ := by
++    obtain ⟨p, h⟩ := h
++    refine ⟨q.price + p, fun k b t => ?_⟩
++    obtain ⟨t₁, h₁⟩ := reach_paid (b := b + p) (t := t) (hp k)
++    obtain ⟨t₂, h₂⟩ := h k b t₁
++    exact ⟨t₂, by rw [Pair.split]; exact h₁.trans h₂⟩
++  have moved {c c' v} (hp : ∀ k, plan P c k = .move c' k)
++      (h : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c', k, b + p, t⟩ ⟨.ret v, k, b, t'⟩) :
++      ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ := by
++    obtain ⟨p, h⟩ := h
++    exact ⟨p, fun k b t => (h k b t).imp fun _ h => reach_move (hp k) h⟩
++  have two {c c₁ c₂ f w v} (hp : ∀ k, plan P c k = .move c₁ (f :: k)) (hf : ∀ k, plan P (.ret w) (f :: k) = .move c₂ k)
++      (h₁ : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c₁, k, b + p, t⟩ ⟨.ret w, k, b, t'⟩)
++      (h₂ : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c₂, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩) :
++      ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ := by
++    obtain ⟨p, h₁⟩ := h₁
++    obtain ⟨q, h₂⟩ := h₂
++    refine ⟨p + q, fun k b t => ?_⟩
++    obtain ⟨t₁, r₁⟩ := h₁ (f :: k) (b + q) t
++    obtain ⟨t₂, r₂⟩ := h₂ k b t₁
++    exact ⟨t₂, by rw [Pair.split]; exact reach_move (hp k) (r₁.trans (reach_move (hf k) r₂))⟩
++  have here {v} : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨.ret v, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ :=
++    ⟨⟨0, 0⟩, fun _ _ t => ⟨t, .refl _⟩⟩
++  induction h with
++  | ret => exact here
++  | enter _ ih => exact paid (fun _ => rfl) ih
++  | loc h => exact paid (s := _) (q := localQuote) (fun _ => by simp only [plan, h]; rfl) here
++  | lit => exact paid (fun _ => rfl) here
++  | letIn _ _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => rfl) ih₁ ih₂
++  | caseOf _ ha _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => by simp only [plan, ha]) ih₁ ih₂
++  | child _ _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => rfl) ih₁ ih₂
++  | @event _ _ _ _ q _ _ h _ ih => exact paid (q := q) (fun _ => by simp only [plan, h]; rfl) ih
++  | plain hd hb _ ih => exact moved (fun _ => by simp only [plan, hd, hb]) ih
++  | ruled hd hb hm _ ih => exact moved (fun _ => by simp only [plan, hd, hb, hm]) ih
++  | _ => exact moved (fun _ => rfl) (by assumption)
++
++/-! ### Derivations and `ev` are the same -/
++
++theorem gives_ret {P w v} : Gives P (.ret w) v ↔ w = v := ⟨fun h => by cases h; rfl, fun h => h ▸ .ret⟩
++
++theorem gives_event {P env s op vs v} : Gives P (.obtain env s op vs []) v ↔ ∃ r, op.priced vs = some r ∧ Gives P r.2 v := by
++  constructor
++  · intro h
++    cases h with
++    | event h h' =>
++      unfold Op.event at h
++      cases hp : op.priced vs with
++      | none => rw [hp] at h; cases h
++      | some r => rw [hp] at h; cases h; exact ⟨r, rfl, h'⟩
++  · rintro ⟨r, h, h'⟩
++    exact .event (by unfold Op.event; rw [h]; rfl) h'
++
++theorem gives_one {P env s op e v} : Gives P (.obtain env s op [] [e]) v ↔
++    ∃ x, Gives P (.eval env e) x ∧ ∃ r, op.priced [x] = some r ∧ Gives P r.2 v :=
++  ⟨fun h => by cases h with | child h h' => exact ⟨_, h, gives_event.1 h'⟩, fun ⟨_, h, h'⟩ => .child h (gives_event.2 h')⟩
++
++theorem gives_two {P env s op e e' v} : Gives P (.obtain env s op [] [e, e']) v ↔
++    ∃ x, Gives P (.eval env e) x ∧ ∃ y, Gives P (.eval env e') y ∧ ∃ r, op.priced [x, y] = some r ∧ Gives P r.2 v :=
++  ⟨fun h => by cases h with | child h h' => cases h' with | child h' h'' => exact ⟨_, h, _, h', gives_event.1 h''⟩,
++    fun ⟨_, h, _, h', h''⟩ => .child h (.child h' (gives_event.2 h''))⟩
++
++/-- `call` says rightly what the calls of P return. -/
++def Right (P : Program) (call : Nat → List Value → Option Value) : Prop :=
++  ∀ f vs v, call f vs = some v ↔ Gives P (.transfer f vs) v
++
++mutual
++theorem ev_gives {P call} (hc : Right P call) (env : List Value) : (e : Expr) → (v : Value) → (ev call env e = some v ↔ Gives P (.eval env e) v)
++  | .loc s i, v => by
++    simp only [ev]; exact ⟨.loc, fun h => by cases h; assumption⟩
++  | .lit s w, v => by
++    simp only [ev, Option.some.injEq]; exact ⟨fun h => h ▸ .lit, fun h => by cases h; rfl⟩
++  | .letIn s a b, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    exact ⟨fun ⟨w, h, h'⟩ => .letIn ((ev_gives hc env a w).1 h) ((ev_gives hc (w :: env) b v).1 h'),
++      fun h => by cases h with | letIn h h' => exact ⟨_, (ev_gives hc env a _).2 h, (ev_gives hc _ b v).2 h'⟩⟩
++  | .call s f es, v => by
++    simp only [ev, Option.bind_eq_some_iff, hc _ _ _]
++    refine .trans ?_ ⟨.call, fun h => by cases h; assumption⟩
++    simp [evs_gives hc env es, Op.priced]
++  | .tup s es, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.tup, fun h => by cases h; assumption⟩
++    simp [evs_gives hc env es, Op.priced, gives_ret]
++  | .cas s c j e, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.cas, fun h => by cases h; assumption⟩
++    simp [gives_one, ← ev_gives hc env e, Op.priced, gives_ret]
++  | .prim s op l r, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.prim, fun h => by cases h; assumption⟩
++    simp [gives_two, ← ev_gives hc env l, ← ev_gives hc env r, Op.priced, gives_ret]
++  | .len s t, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.len, fun h => by cases h; assumption⟩
++    simp [gives_one, ← ev_gives hc env t, Op.priced, gives_ret]
++  | .get s t i, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.get, fun h => by cases h; assumption⟩
++    simp [gives_two, ← ev_gives hc env t, ← ev_gives hc env i, Op.priced, gives_ret]
++  | .caseOf s e c arms els, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    have key : ∀ w, (match w with
++        | .case c' j v => if c' = c then evArms call env v j (evElse call env els) arms else some .none
++        | _ => some .none) = some v ↔ ∃ next, analyse env c arms els w = some next ∧ Gives P next v := by
++      intro w
++      cases w with
++      | «case» c' j x =>
++        simp only [analyse]
++        split
++        · rw [evArms_gives hc env x j _ arms v]
++          cases hf : findArm j arms with
++          | some b => simp
++          | none =>
++            cases els with
++            | none => simp [evElse]
++            | some e => simp [evElse, ev_gives hc env e v]
++        · simp [gives_ret]
++      | _ => simp [analyse, gives_ret]
++    simp only [key]
++    exact ⟨fun ⟨w, h, n, h₁, h₂⟩ => .caseOf ((ev_gives hc env e w).1 h) h₁ h₂,
++      fun h => by cases h with | caseOf h h₁ h₂ => exact ⟨_, (ev_gives hc env e _).2 h, _, h₁, h₂⟩⟩
++theorem evs_gives {P call} (hc : Right P call) (env : List Value) : (es : List Expr) → {s : Site} → {op : Op} → {done : List Value} → {v : Value} →
++    (Gives P (.obtain env s op done es) v ↔
++      ∃ vs, evs call env es = some vs ∧ ∃ r, op.priced (done ++ vs) = some r ∧ Gives P r.2 v)
++  | [], s, op, done, v => by
++    simp only [evs, Option.some.injEq, exists_eq_left', List.append_nil]
++    exact gives_event
++  | e :: es, s, op, done, v => by
++    simp only [evs, Option.bind_eq_some_iff]
++    constructor
++    · intro h
++      cases h with
++      | child h h' =>
++        obtain ⟨vs, hv, r⟩ := (evs_gives hc env es).1 h'
++        exact ⟨_, ⟨_, (ev_gives hc env e _).2 h, vs, hv, rfl⟩, by simpa using r⟩
++    · rintro ⟨_, ⟨w, h, vs, hv, ⟨⟩⟩, r⟩
++      exact .child ((ev_gives hc env e w).1 h) ((evs_gives hc env es).2 ⟨vs, hv, by simpa using r⟩)
++theorem evArms_gives {P call} (hc : Right P call) (env : List Value) (x : Value) (j : Nat) (other : Option Value) : (arms : List (Nat × Expr)) → (v : Value) →
++    (evArms call env x j other arms = some v ↔ match findArm j arms with
++      | some b => Gives P (.eval (x :: env) b) v
++      | none => other = some v)
++  | [], v => by simp [evArms, findArm]
++  | (i, b) :: rest, v => by
++    simp only [evArms, findArm]
++    split
++    · exact ev_gives hc (x :: env) b v
++    · exact evArms_gives hc env x j other rest v
++end
++
++/-! ## The value of a call, and the equations it satisfies -/
++
++open Classical in
++/-- What the call of definition f of P on the values vs returns. -/
++noncomputable def Program.value (P : Program) (f : Nat) (vs : List Value) : Option Value :=
++  if h : ∃ v, Gives P (.transfer f vs) v then some h.choose else none
++
++theorem value_iff {P : Program} {f vs v} : P.value f vs = some v ↔ Gives P (.transfer f vs) v := by
++  unfold Program.value
++  split
++  · rename_i h; rw [Option.some.injEq]; exact ⟨fun e => e ▸ h.choose_spec, fun h' => h.choose_spec.unique h'⟩
++  · rename_i h; exact ⟨nofun, fun h' => absurd ⟨v, h'⟩ h⟩
++
++/-- The equation of a definition with a root. -/
++theorem value_plain {P : Program} {f vs d e} (hd : P.defs[f]? = some d) (hb : d.body = .plain e) :
++    P.value f vs = ev P.value vs e := by
++  ext v
++  rw [value_iff, ev_gives (fun _ _ _ => value_iff) vs e v]
++  refine ⟨fun h => ?_, .plain hd hb⟩
++  cases h with
++  | plain hd' hb' h => rw [hd] at hd'; cases hd'; rw [hb] at hb'; cases hb'; exact h
++  | ruled hd' hb' => rw [hd] at hd'; cases hd'; rw [hb] at hb'; cases hb'
++
++/-- The equation of a definition by rules. -/
++theorem value_ruled {P : Program} {f vs d rs} (hd : P.defs[f]? = some d) (hb : d.body = .ruled rs) :
++    P.value f vs = (firstMatch rs vs).bind fun r => ev P.value r.1 r.2 := by
++  ext v
++  simp only [value_iff, Option.bind_eq_some_iff, ev_gives (fun _ _ _ => value_iff)]
++  constructor
++  · intro h
++    cases h with
++    | plain hd' hb' => rw [hd] at hd'; cases hd'; rw [hb] at hb'; cases hb'
++    | ruled hd' hb' hm h => rw [hd] at hd'; cases hd'; rw [hb] at hb'; cases hb'; exact ⟨_, hm, h⟩
++  · rintro ⟨⟨bs, e⟩, hm, h⟩; exact .ruled hd hb hm h
++
++/-! ## Runs and values -/
++
++/-- Any run that returned, whatever the input, the allowance and the schedule: the value is that of the entry. -/
++theorem value_of_run {P σ x k o v} (h : Runs P σ x k o) (hv : o.result = .returned v) : P.value P.entry [x] = some v :=
++  value_iff.2 (by cases gives_of_run h hv; assumption)
++
++/-- If the entry has a value, then the program returns it, at some price, whenever the allowance covers that price. -/
++theorem returns_of_value {P x v} (h : P.value P.entry [x] = some v) : ∃ p, Returns P x v p := by
++  obtain ⟨p, h⟩ := (Gives.enter (value_iff.1 h)).reach
++  obtain ⟨t, h⟩ := h [] ⟨0, 0⟩ []
++  have h : Runs P none x (⟨0, 0⟩ + p) ⟨.returned v, ⟨0, 0⟩, t⟩ := ⟨_, h, rfl⟩
++  exact ⟨_, behaves_of_finished h rfl⟩
++
++/-- Both together. -/
++theorem value_iff_run {P : Program} {x v} : P.value P.entry [x] = some v ↔ ∃ σ k o, Runs P σ x k o ∧ o.result = .returned v := by
++  constructor
++  · intro h
++    obtain ⟨p, h⟩ := returns_of_value h
++    obtain ⟨o, ho, _, h, _⟩ := h p
++    exact ⟨none, p, o, ho, (h ⟨Nat.le_refl _, Nat.le_refl _⟩).1⟩
++  · rintro ⟨σ, k, o, h, hv⟩; exact value_of_run h hv
++
++end LoomE4
+diff --git a/reference/lean/E4-shelf/Shelf4/Prim.lean b/reference/lean/E4-shelf/Shelf4/Prim.lean
+new file mode 100644
+index 0000000..99bf7c9
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Prim.lean
+@@ -0,0 +1,11 @@
++import Shelf4.Reading
++namespace LoomE4
++theorem and_nat (x y:Nat) : (primEvent .band (.nat x) (.nat y)).2 = .nat (x &&& y) := rfl
++theorem or_nat (x y:Nat) : (primEvent .bor (.nat x) (.nat y)).2 = .nat (x ||| y) := rfl
++theorem xor_nat (x y:Nat) : (primEvent .bxor (.nat x) (.nat y)).2 = .nat (x ^^^ y) := rfl
++theorem shl_nat (x y:Nat) : (primEvent .shl (.nat x) (.nat y)).2 = .nat (x <<< y) := rfl
++theorem shr_nat (x y:Nat) : (primEvent .shr (.nat x) (.nat y)).2 = .nat (x >>> y) := rfl
++theorem mul_nat (x y:Nat) : (primEvent .mul (.nat x) (.nat y)).2 = .nat (x*y) := rfl
++theorem divmod_nat (x y:Nat) : (primEvent .divmod (.nat x) (.nat y)).2 = .tuple [.nat (x/y),.nat (x%y)] := rfl
++theorem divmod_zero (x:Nat) : (primEvent .divmod (.nat x) (.nat 0)).2 = .tuple [.nat 0,.nat x] := by simp [divmod_nat]
++end LoomE4
+diff --git a/reference/lean/E4-shelf/Shelf4/Reading.lean b/reference/lean/E4-shelf/Shelf4/Reading.lean
+new file mode 100644
+index 0000000..2a78432
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Reading.lean
+@@ -0,0 +1,171 @@
++import Shelf4.Meaning
++/-
++Reading a body. `read` turns `ev` of a body into comparisons of values and calls, without sites; the lemmas on `Is`
++turn "the value is a yes" into a statement of ordinary logic. Both work on inputs of any kind, right or wrong.
++`read` covers the forms that program 08 uses. It has no rule for `cas` and none for a case analysis with an else.
++-/
++namespace LoomE4
++
++/-! ## Three words for the three uses of case analysis -/
++
++/-- What a comparison of x and y with one branch for each answer returns: a, b or c; none if one of them is no natural. -/
++def cmp (x y : Value) (a b c : Option Value) : Option Value :=
++  match x, y with
++  | .nat x, .nat y => if x < y then a else if x = y then b else c
++  | _, _ => some .none
++
++/-- The answer of a comparison put into numbers: i for less, j for equal, k for greater. -/
++def tag (i j k x y : Nat) : Nat := if x < y then i else if x = y then j else k
++
++/-- A comparison whose answers mean false (0) or true (1), and then a branch for false and one for true. -/
++def test (i j k : Nat) (x y : Value) (a b : Option Value) : Option Value :=
++  match x, y with
++  | .nat x, .nat y => if tag i j k x y = 1 then b else a
++  | _, _ => some .none
++
++/-- What a case analysis of w over the choice c returns, if case j with payload v goes on with `b v j`. -/
++def onCase (c : Choice) (w : Value) (b : Value → Nat → Option Value) : Option Value :=
++  match w with
++  | .case c' j v => if c' = c then b v j else some .none
++  | _ => some .none
++
++/-! ## Reading -/
++
++section
++variable {call : Nat → List Value → Option Value} {env : List Value} {s s' s₂ s₃ s₄ s₅ : Site}
++
++theorem ev_loc {i} : ev call env (.loc s i) = env[i]? := by rw [ev]
++theorem ev_lit {v} : ev call env (.lit s v) = some v := by rw [ev]
++theorem ev_let {a b} : ev call env (.letIn s a b) = (ev call env a).bind fun v => ev call (v :: env) b := by rw [ev]
++theorem ev_call {f es} : ev call env (.call s f es) = (evs call env es).bind (call f) := by rw [ev]
++theorem ev_tup {es} : ev call env (.tup s es) = (evs call env es).bind fun vs => some (.tuple vs) := by rw [ev]
++theorem ev_prim {op l r} : ev call env (.prim s op l r) =
++    (ev call env l).bind fun x => (ev call env r).bind fun y => some (primEvent op x y).2 := by rw [ev]
++theorem ev_len {t} : ev call env (.len s t) = (ev call env t).bind fun v => some (lengthEvent v).2 := by rw [ev]
++theorem ev_get {t i} : ev call env (.get s t i) =
++    (ev call env t).bind fun x => (ev call env i).bind fun y => some (getEvent x y).2 := by rw [ev]
++
++theorem ev_on {e c arms} : ev call env (.caseOf s e c arms none) =
++    (ev call env e).bind fun w => onCase c w fun v j => evArms call env v j none arms := by
++  rw [ev]; rfl
++theorem ev_onLoc {i c arms} : ev call env (.caseOf s (.loc s' i) c arms none) =
++    env[i]?.bind fun w => onCase c w fun v j => evArms call env v j none arms := by rw [ev_on, ev_loc]
++theorem ev_onCall {f es c arms} : ev call env (.caseOf s (.call s' f es) c arms none) =
++    ((evs call env es).bind (call f)).bind fun w => onCase c w fun v j => evArms call env v j none arms := by rw [ev_on, ev_call]
++
++theorem ev_cmp {l r a b c} : ev call env (.caseOf s (.prim s' .compare l r) ⟨"order", 3⟩ [(0, a), (1, b), (2, c)] none) =
++    (ev call env l).bind fun x => (ev call env r).bind fun y =>
++      cmp x y (ev call (.tuple [] :: env) a) (ev call (.tuple [] :: env) b) (ev call (.tuple [] :: env) c) := by
++  rw [ev_on, ev_prim]
++  cases ev call env l <;> cases ev call env r <;> try rfl
++  rename_i x y
++  cases x <;> cases y <;> try rfl
++  simp only [Option.bind_some, primEvent, orderOf, order, onCase, ite_true, cmp]
++  split
++  · rfl
++  · split <;> rfl
++
++/-- The form in which the shelf's programs write a guard. -/
++theorem ev_test {l r e₀ e₁} {i j k : Nat} (hi : i < 2) (hj : j < 2) (hk : k < 2) :
++    ev call env (.caseOf s (.caseOf s' (.prim s₂ .compare l r) ⟨"order", 3⟩ [(0, .lit s₃ (.case ⟨"truth", 2⟩ i (.tuple []))),
++        (1, .lit s₄ (.case ⟨"truth", 2⟩ j (.tuple []))), (2, .lit s₅ (.case ⟨"truth", 2⟩ k (.tuple [])))] none)
++        ⟨"truth", 2⟩ [(0, e₀), (1, e₁)] none) =
++      (ev call env l).bind fun x => (ev call env r).bind fun y =>
++        test i j k x y (ev call (.tuple [] :: env) e₀) (ev call (.tuple [] :: env) e₁) := by
++  rw [ev_on, ev_cmp]
++  cases ev call env l <;> cases ev call env r <;> try rfl
++  rename_i x y
++  cases x <;> cases y <;> try rfl
++  rename_i x y
++  have h {i} (h : i < 2) : (onCase ⟨"truth", 2⟩ (.case ⟨"truth", 2⟩ i (.tuple [])) fun v j => evArms call env v j none [(0, e₀), (1, e₁)]) =
++      if i = 1 then ev call (.tuple [] :: env) e₁ else ev call (.tuple [] :: env) e₀ := by
++    have : i = 0 ∨ i = 1 := by omega
++    rcases this with rfl | rfl <;> simp [onCase, evArms]
++  simp only [Option.bind_some, cmp, test, tag, ev_lit]
++  split
++  · exact h hi
++  · split
++    · exact h hj
++    · exact h hk
++end
++
++/-- Turns the value of a body into an expression without sites. -/
++macro "read" : tactic => `(tactic| simp (disch := decide) only [ev_loc, ev_lit, ev_let, ev_call, ev_tup, ev_prim, ev_len, ev_get,
++  ev_onLoc, ev_onCall, ev_cmp, ev_test, evs, evArms, Option.bind_some, List.getElem?_cons_zero, List.getElem?_cons_succ])
++
++/-! ## On naturals -/
++
++section
++variable {x y m n : Nat} {a b c : Option Value} {i j k : Nat}
++theorem cmp_nat : cmp (.nat x) (.nat y) a b c = if x < y then a else if x = y then b else c := rfl
++theorem test_nat : test i j k (.nat x) (.nat y) a b = if tag i j k x y = 1 then b else a := rfl
++theorem tag_lt : tag 1 0 0 x y = 1 ↔ x < y := by grind [tag]
++theorem tag_eq : tag 0 1 0 x y = 1 ↔ x = y := by grind [tag]
++theorem tag_gt : tag 0 0 1 x y = 1 ↔ y < x := by grind [tag]
++theorem tag_le : tag 1 1 0 x y = 1 ↔ x ≤ y := by grind [tag]
++theorem tag_ne : tag 1 0 1 x y = 1 ↔ x ≠ y := by grind [tag]
++theorem tag_ge : tag 0 1 1 x y = 1 ↔ y ≤ x := by grind [tag]
++theorem add_nat : (primEvent .add (.nat x) (.nat y)).2 = .nat (x + y) := rfl
++theorem sub_nat : (primEvent .sub (.nat x) (.nat y)).2 = .nat (x - y) := rfl
++end
++
++/-! ## Which answers are possible -/
++
++/-- There is a value, and it is one of S. -/
++def Is (S : Value → Prop) (o : Option Value) : Prop := ∃ w, o = some w ∧ S w
++
++section
++variable {S : Value → Prop} {a b c : Option Value}
++theorem is_some {w} : Is S (some w) ↔ S w := by simp [Is]
++theorem is_none : ¬ Is S none := by simp [Is]
++theorem is_bind {o : Option Value} {f} : Is S (o.bind f) ↔ ∃ w, o = some w ∧ Is S (f w) := by
++  cases o <;> simp [Is]
++theorem is_cmp (hS : ¬ S .none) {x y} : Is S (cmp x y a b c) ↔ ∃ m n, x = .nat m ∧ y = .nat n ∧
++    (m < n ∧ Is S a ∨ m = n ∧ Is S b ∨ n < m ∧ Is S c) := by
++  cases x <;> cases y <;> simp [cmp, is_some, hS]
++  rename_i m n
++  rcases Nat.lt_trichotomy m n with h | h | h
++  · simp [h, Nat.not_lt.2 (Nat.le_of_lt h), Nat.ne_of_lt h]
++  · simp [h]
++  · simp [h, Nat.not_lt.2 (Nat.le_of_lt h), Nat.ne_of_gt h]
++theorem is_test (hS : ¬ S .none) {i j k x y} (ha : ¬ Is S a) : Is S (test i j k x y a b) ↔
++    ∃ m n, x = .nat m ∧ y = .nat n ∧ tag i j k m n = 1 ∧ Is S b := by
++  cases x <;> cases y <;> simp [test, is_some, hS]
++  split <;> simp [*]
++theorem is_onCase (hS : ¬ S .none) {c w b} : Is S (onCase c w b) ↔ ∃ j v, w = .case c j v ∧ Is S (b v j) := by
++  cases w <;> simp [onCase, is_some, hS]
++  rename_i c' j v
++  by_cases h : c' = c
++  · simp only [h, ite_true]
++    exact ⟨fun h => ⟨j, v, ⟨trivial, rfl, rfl⟩, h⟩, fun ⟨_, _, ⟨_, rfl, rfl⟩, h⟩ => h⟩
++  · simp [h, is_some, hS]
++end
++
++/-- truth.1 with any payload: what a guard takes for true. -/
++def Yes (w : Value) : Prop := ∃ v, w = .case ⟨"truth", 2⟩ 1 v
++theorem not_yes_none : ¬ Yes .none := by simp [Yes, Value.none, option]
++theorem not_yes_no {v} : ¬ Yes (.case ⟨"truth", 2⟩ 0 v) := by simp [Yes]
++theorem yes_yes {v} : Yes (.case ⟨"truth", 2⟩ 1 v) := ⟨v, rfl⟩
++
++/-- A guard on the answer of a call. -/
++theorem is_guard {S : Value → Prop} (hS : ¬ S .none) {o a b : Option Value} (ha : ¬ Is S a) :
++    Is S (o.bind fun w => onCase ⟨"truth", 2⟩ w fun _ j => if 0 = j then a else if 1 = j then b else none) ↔ Is Yes o ∧ Is S b := by
++  simp only [is_bind, is_onCase hS]
++  constructor
++  · rintro ⟨_, h, j, v, rfl, h'⟩
++    split at h'
++    · exact absurd h' ha
++    · split at h'
++      · subst_vars; exact ⟨⟨_, rfl, v, rfl⟩, h'⟩
++      · exact absurd h' is_none
++  · rintro ⟨⟨_, h, v, rfl⟩, h'⟩; exact ⟨_, h, 1, v, rfl, h'⟩
++
++/-- A length is known only of a tuple. -/
++theorem length_nat {w m} : (lengthEvent w).2 = .nat m ↔ ∃ vs, w = .tuple vs ∧ vs.length = m := by
++  cases w <;> simp [lengthEvent, Value.none]
++theorem get_nat {vs i} : (getEvent (.tuple vs) (.nat i)).2 = (vs[i]?).getD .none := by
++  simp only [getEvent]; cases vs[i]? <;> rfl
++theorem get_first {v vs} : (getEvent (.tuple (v :: vs)) (.nat 0)).2 = v := rfl
++theorem get_second {u v vs} : (getEvent (.tuple (u :: v :: vs)) (.nat 1)).2 = v := rfl
++
++end LoomE4
+diff --git a/reference/lean/E4-shelf/data/13-code-distance.json b/reference/lean/E4-shelf/data/13-code-distance.json
+new file mode 100644
+index 0000000..9fae028
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/13-code-distance.json
+@@ -0,0 +1 @@
++{"program":{"entry":"check","definitions":{"eq":{"parameters":["a","b"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s5"],[2,"s6"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","eq.a"],"s3":["local","eq.b"],"s4":["literal","false"],"s5":["literal","true"],"s6":["literal","false"]},"root":"s0"},"le":{"parameters":["a","b"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s5"],[2,"s6"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","le.a"],"s3":["local","le.b"],"s4":["literal","true"],"s5":["literal","true"],"s6":["literal","false"]},"root":"s0"},"lt":{"parameters":["a","b"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s5"],[2,"s6"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","lt.a"],"s3":["local","lt.b"],"s4":["literal","true"],"s5":["literal","false"],"s6":["literal","false"]},"root":"s0"},"xor":{"parameters":["a","b"],"sites":{"s0":["prim","xor",["s1","s2"]],"s1":["local","xor.a"],"s2":["local","xor.b"]},"root":"s0"},"bridge":{"parameters":["a"],"sites":{"s0":["local","bridge.a"]},"root":"s0"},"vecScan":{"parameters":["X","n","i"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s17"],[2,"s18"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","vecScan.i"],"s3":["local","vecScan.n"],"s4":["case_of","s5","truth",[[0,"s10"],[1,"s11"]],null],"s5":["call","le",["s6","s9"]],"s6":["get","s7","s8"],"s7":["local","vecScan.X"],"s8":["local","vecScan.i"],"s9":["literal","one"],"s10":["literal","false"],"s11":["call","vecScan",["s12","s13","s14"]],"s12":["local","vecScan.X"],"s13":["local","vecScan.n"],"s14":["prim","add",["s15","s16"]],"s15":["local","vecScan.i"],"s16":["literal","one"],"s17":["literal","true"],"s18":["literal","false"]},"root":"s0"},"vec":{"parameters":["X","n"],"sites":{"s0":["case_of","s1","truth",[[0,"s5"],[1,"s6"]],null],"s1":["call","eq",["s2","s4"]],"s2":["length","s3"],"s3":["local","vec.X"],"s4":["local","vec.n"],"s5":["literal","false"],"s6":["call","vecScan",["s7","s8","s9"]],"s7":["local","vec.X"],"s8":["local","vec.n"],"s9":["literal","zero"]},"root":"s0"},"matrixScan":{"parameters":["G","m","n","i"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s18"],[2,"s19"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","matrixScan.i"],"s3":["local","matrixScan.m"],"s4":["case_of","s5","truth",[[0,"s10"],[1,"s11"]],null],"s5":["call","vec",["s6","s9"]],"s6":["get","s7","s8"],"s7":["local","matrixScan.G"],"s8":["local","matrixScan.i"],"s9":["local","matrixScan.n"],"s10":["literal","false"],"s11":["call","matrixScan",["s12","s13","s14","s15"]],"s12":["local","matrixScan.G"],"s13":["local","matrixScan.m"],"s14":["local","matrixScan.n"],"s15":["prim","add",["s16","s17"]],"s16":["local","matrixScan.i"],"s17":["literal","one"],"s18":["literal","true"],"s19":["literal","false"]},"root":"s0"},"matrix":{"parameters":["G","m","n"],"sites":{"s0":["case_of","s1","truth",[[0,"s5"],[1,"s6"]],null],"s1":["call","eq",["s2","s4"]],"s2":["length","s3"],"s3":["local","matrix.G"],"s4":["local","matrix.m"],"s5":["literal","false"],"s6":["call","matrixScan",["s7","s8","s9","s10"]],"s7":["local","matrix.G"],"s8":["local","matrix.m"],"s9":["local","matrix.n"],"s10":["literal","zero"]},"root":"s0"},"weight":{"parameters":["X","n","i","w"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s15"],[2,"s16"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","weight.i"],"s3":["local","weight.n"],"s4":["call","weight",["s5","s6","s7","s10"]],"s5":["local","weight.X"],"s6":["local","weight.n"],"s7":["prim","add",["s8","s9"]],"s8":["local","weight.i"],"s9":["literal","one"],"s10":["prim","add",["s11","s12"]],"s11":["local","weight.w"],"s12":["get","s13","s14"],"s13":["local","weight.X"],"s14":["local","weight.i"],"s15":["local","weight.w"],"s16":["literal","false"]},"root":"s0"},"zeroRows":{"parameters":["G","n","m","i"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s22"],[2,"s23"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","zeroRows.i"],"s3":["local","zeroRows.m"],"s4":["case_of","s5","truth",[[0,"s14"],[1,"s15"]],null],"s5":["call","eq",["s6","s13"]],"s6":["call","weight",["s7","s10","s11","s12"]],"s7":["get","s8","s9"],"s8":["local","zeroRows.G"],"s9":["local","zeroRows.i"],"s10":["local","zeroRows.n"],"s11":["literal","zero"],"s12":["literal","zero"],"s13":["literal","zero"],"s14":["literal","false"],"s15":["call","zeroRows",["s16","s17","s18","s19"]],"s16":["local","zeroRows.G"],"s17":["local","zeroRows.n"],"s18":["local","zeroRows.m"],"s19":["prim","add",["s20","s21"]],"s20":["local","zeroRows.i"],"s21":["literal","one"],"s22":["literal","true"],"s23":["literal","false"]},"root":"s0"},"colParity":{"parameters":["G","coef","m","i","j","p"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s26"],[2,"s27"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","colParity.j"],"s3":["local","colParity.m"],"s4":["call","colParity",["s5","s6","s7","s8","s9","s12"]],"s5":["local","colParity.G"],"s6":["local","colParity.coef"],"s7":["local","colParity.m"],"s8":["local","colParity.i"],"s9":["prim","add",["s10","s11"]],"s10":["local","colParity.j"],"s11":["literal","one"],"s12":["case_of","s13","truth",[[0,"s18"],[1,"s19"]],null],"s13":["call","eq",["s14","s17"]],"s14":["get","s15","s16"],"s15":["local","colParity.coef"],"s16":["local","colParity.j"],"s17":["literal","one"],"s18":["local","colParity.p"],"s19":["call","xor",["s20","s21"]],"s20":["local","colParity.p"],"s21":["get","s22","s25"],"s22":["get","s23","s24"],"s23":["local","colParity.G"],"s24":["local","colParity.j"],"s25":["local","colParity.i"],"s26":["local","colParity.p"],"s27":["literal","false"]},"root":"s0"},"wordScan":{"parameters":["G","coef","word","m","n","i","w"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s31"],[2,"s32"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","wordScan.i"],"s3":["local","wordScan.n"],"s4":["let","s5","s8"],"s5":["get","s6","s7"],"s6":["local","wordScan.word"],"s7":["local","wordScan.i"],"s8":["case_of","s9","truth",[[0,"s18"],[1,"s19"]],null],"s9":["call","eq",["s10","s11"]],"s10":["local","wordScan.s4"],"s11":["call","colParity",["s12","s13","s14","s15","s16","s17"]],"s12":["local","wordScan.G"],"s13":["local","wordScan.coef"],"s14":["local","wordScan.m"],"s15":["local","wordScan.i"],"s16":["literal","zero"],"s17":["literal","zero"],"s18":["literal","false"],"s19":["call","wordScan",["s20","s21","s22","s23","s24","s25","s28"]],"s20":["local","wordScan.G"],"s21":["local","wordScan.coef"],"s22":["local","wordScan.word"],"s23":["local","wordScan.m"],"s24":["local","wordScan.n"],"s25":["prim","add",["s26","s27"]],"s26":["local","wordScan.i"],"s27":["literal","one"],"s28":["prim","add",["s29","s30"]],"s29":["local","wordScan.w"],"s30":["local","wordScan.s4"],"s31":["local","wordScan.w"],"s32":["literal","false"]},"root":"s0"},"wordProof":{"parameters":["G","m","n","witness"],"sites":{"s0":["case_of","s1","truth",[[0,"s5"],[1,"s6"]],null],"s1":["call","eq",["s2","s4"]],"s2":["length","s3"],"s3":["local","wordProof.witness"],"s4":["literal","two"],"s5":["literal","false"],"s6":["let","s7","s10"],"s7":["get","s8","s9"],"s8":["local","wordProof.witness"],"s9":["literal","zero"],"s10":["let","s11","s14"],"s11":["get","s12","s13"],"s12":["local","wordProof.witness"],"s13":["literal","one"],"s14":["case_of","s15","truth",[[0,"s18"],[1,"s19"]],null],"s15":["call","vec",["s16","s17"]],"s16":["local","wordProof.s6"],"s17":["local","wordProof.m"],"s18":["literal","false"],"s19":["case_of","s20","truth",[[0,"s23"],[1,"s24"]],null],"s20":["call","vec",["s21","s22"]],"s21":["local","wordProof.s10"],"s22":["local","wordProof.n"],"s23":["literal","false"],"s24":["call","wordScan",["s25","s26","s27","s28","s29","s30","s31"]],"s25":["local","wordProof.G"],"s26":["local","wordProof.s6"],"s27":["local","wordProof.s10"],"s28":["local","wordProof.m"],"s29":["local","wordProof.n"],"s30":["literal","zero"],"s31":["literal","zero"]},"root":"s0"},"pow2":{"parameters":["m","i","p"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s12"],[2,"s13"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","pow2.i"],"s3":["local","pow2.m"],"s4":["call","pow2",["s5","s6","s9"]],"s5":["local","pow2.m"],"s6":["prim","add",["s7","s8"]],"s7":["local","pow2.i"],"s8":["literal","one"],"s9":["prim","add",["s10","s11"]],"s10":["local","pow2.p"],"s11":["local","pow2.p"],"s12":["local","pow2.p"],"s13":["literal","false"]},"root":"s0"},"plainWord":{"parameters":["X","Y","Z","n","i","w"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s30"],[2,"s31"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","plainWord.i"],"s3":["local","plainWord.n"],"s4":["let","s5","s8"],"s5":["get","s6","s7"],"s6":["local","plainWord.Z"],"s7":["local","plainWord.i"],"s8":["case_of","s9","truth",[[0,"s18"],[1,"s19"]],null],"s9":["call","eq",["s10","s11"]],"s10":["local","plainWord.s4"],"s11":["call","xor",["s12","s15"]],"s12":["get","s13","s14"],"s13":["local","plainWord.X"],"s14":["local","plainWord.i"],"s15":["get","s16","s17"],"s16":["local","plainWord.Y"],"s17":["local","plainWord.i"],"s18":["literal","false"],"s19":["call","plainWord",["s20","s21","s22","s23","s24","s27"]],"s20":["local","plainWord.X"],"s21":["local","plainWord.Y"],"s22":["local","plainWord.Z"],"s23":["local","plainWord.n"],"s24":["prim","add",["s25","s26"]],"s25":["local","plainWord.i"],"s26":["literal","one"],"s27":["prim","add",["s28","s29"]],"s28":["local","plainWord.w"],"s29":["local","plainWord.s4"],"s30":["local","plainWord.w"],"s31":["literal","false"]},"root":"s0"},"plainPair":{"parameters":["X","Y","Z","n","d"],"sites":{"s0":["case_of","s1","truth",[[0,"s5"],[1,"s6"]],null],"s1":["call","eq",["s2","s4"]],"s2":["length","s3"],"s3":["local","plainPair.Z"],"s4":["local","plainPair.n"],"s5":["literal","false"],"s6":["let","s7","s14"],"s7":["call","plainWord",["s8","s9","s10","s11","s12","s13"]],"s8":["local","plainPair.X"],"s9":["local","plainPair.Y"],"s10":["local","plainPair.Z"],"s11":["local","plainPair.n"],"s12":["literal","zero"],"s13":["literal","zero"],"s14":["case_of","s15","truth",[[0,"s18"],[1,"s19"]],null],"s15":["call","le",["s16","s17"]],"s16":["literal","zero"],"s17":["local","plainPair.s6"],"s18":["literal","false"],"s19":["case_of","s20","truth",[[0,"s28"],[1,"s29"]],null],"s20":["case_of","s21","truth",[[0,"s24"],[1,"s27"]],null],"s21":["call","eq",["s22","s23"]],"s22":["local","plainPair.s6"],"s23":["literal","zero"],"s24":["call","le",["s25","s26"]],"s25":["local","plainPair.d"],"s26":["local","plainPair.s6"],"s27":["literal","true"],"s28":["literal","false"],"s29":["literal","true"]},"root":"s0"},"pairLoop":{"parameters":["W","Y","p","k1","n","d","k"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s28"],[2,"s29"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","pairLoop.k"],"s3":["local","pairLoop.k1"],"s4":["case_of","s5","truth",[[0,"s17"],[1,"s18"]],null],"s5":["call","plainPair",["s6","s9","s10","s15","s16"]],"s6":["get","s7","s8"],"s7":["local","pairLoop.W"],"s8":["local","pairLoop.k"],"s9":["local","pairLoop.Y"],"s10":["get","s11","s12"],"s11":["local","pairLoop.W"],"s12":["prim","add",["s13","s14"]],"s13":["local","pairLoop.p"],"s14":["local","pairLoop.k"],"s15":["local","pairLoop.n"],"s16":["local","pairLoop.d"],"s17":["literal","false"],"s18":["call","pairLoop",["s19","s20","s21","s22","s23","s24","s25"]],"s19":["local","pairLoop.W"],"s20":["local","pairLoop.Y"],"s21":["local","pairLoop.p"],"s22":["local","pairLoop.k1"],"s23":["local","pairLoop.n"],"s24":["local","pairLoop.d"],"s25":["prim","add",["s26","s27"]],"s26":["local","pairLoop.k"],"s27":["literal","one"],"s28":["literal","true"],"s29":["literal","false"]},"root":"s0"},"blocks":{"parameters":["W","G","n","m","d","j","p"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s28"],[2,"s32"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","blocks.j"],"s3":["local","blocks.m"],"s4":["case_of","s5","truth",[[0,"s15"],[1,"s16"]],null],"s5":["call","pairLoop",["s6","s7","s10","s11","s12","s13","s14"]],"s6":["local","blocks.W"],"s7":["get","s8","s9"],"s8":["local","blocks.G"],"s9":["local","blocks.j"],"s10":["local","blocks.p"],"s11":["local","blocks.p"],"s12":["local","blocks.n"],"s13":["local","blocks.d"],"s14":["literal","zero"],"s15":["literal","false"],"s16":["call","blocks",["s17","s18","s19","s20","s21","s22","s25"]],"s17":["local","blocks.W"],"s18":["local","blocks.G"],"s19":["local","blocks.n"],"s20":["local","blocks.m"],"s21":["local","blocks.d"],"s22":["prim","add",["s23","s24"]],"s23":["local","blocks.j"],"s24":["literal","one"],"s25":["prim","add",["s26","s27"]],"s26":["local","blocks.p"],"s27":["local","blocks.p"],"s28":["call","eq",["s29","s30"]],"s29":["local","blocks.p"],"s30":["length","s31"],"s31":["local","blocks.W"],"s32":["literal","false"]},"root":"s0"},"plain":{"parameters":["G","n","m","d","W"],"sites":{"s0":["let","s1","s5"],"s1":["call","pow2",["s2","s3","s4"]],"s2":["local","plain.m"],"s3":["literal","zero"],"s4":["literal","one"],"s5":["case_of","s6","truth",[[0,"s10"],[1,"s11"]],null],"s6":["call","eq",["s7","s9"]],"s7":["length","s8"],"s8":["local","plain.W"],"s9":["local","plain.s0"],"s10":["literal","false"],"s11":["case_of","s12","truth",[[0,"s17"],[1,"s18"]],null],"s12":["call","vec",["s13","s16"]],"s13":["get","s14","s15"],"s14":["local","plain.W"],"s15":["literal","zero"],"s16":["local","plain.n"],"s17":["literal","false"],"s18":["case_of","s19","truth",[[0,"s28"],[1,"s29"]],null],"s19":["call","eq",["s20","s27"]],"s20":["call","weight",["s21","s24","s25","s26"]],"s21":["get","s22","s23"],"s22":["local","plain.W"],"s23":["literal","zero"],"s24":["local","plain.n"],"s25":["literal","zero"],"s26":["literal","zero"],"s27":["literal","zero"],"s28":["literal","false"],"s29":["case_of","s30","truth",[[0,"s38"],[1,"s39"]],null],"s30":["call","blocks",["s31","s32","s33","s34","s35","s36","s37"]],"s31":["local","plain.W"],"s32":["local","plain.G"],"s33":["local","plain.n"],"s34":["local","plain.m"],"s35":["local","plain.d"],"s36":["literal","zero"],"s37":["literal","one"],"s38":["literal","false"],"s39":["case","code",0,"s40"],"s40":["literal","empty"]},"root":"s0"},"dot":{"parameters":["X","Y","n","i","p"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s28"],[2,"s29"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","dot.i"],"s3":["local","dot.n"],"s4":["call","dot",["s5","s6","s7","s8","s11"]],"s5":["local","dot.X"],"s6":["local","dot.Y"],"s7":["local","dot.n"],"s8":["prim","add",["s9","s10"]],"s9":["local","dot.i"],"s10":["literal","one"],"s11":["case_of","s12","truth",[[0,"s17"],[1,"s18"]],null],"s12":["call","eq",["s13","s16"]],"s13":["get","s14","s15"],"s14":["local","dot.X"],"s15":["local","dot.i"],"s16":["literal","one"],"s17":["local","dot.p"],"s18":["case_of","s19","truth",[[0,"s24"],[1,"s25"]],null],"s19":["call","eq",["s20","s23"]],"s20":["get","s21","s22"],"s21":["local","dot.Y"],"s22":["local","dot.i"],"s23":["literal","one"],"s24":["local","dot.p"],"s25":["prim","sub",["s26","s27"]],"s26":["literal","one"],"s27":["local","dot.p"],"s28":["local","dot.p"],"s29":["literal","false"]},"root":"s0"},"orthRow":{"parameters":["X","H","n","r","j"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s24"],[2,"s25"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","orthRow.j"],"s3":["local","orthRow.r"],"s4":["case_of","s5","truth",[[0,"s15"],[1,"s16"]],null],"s5":["call","eq",["s6","s14"]],"s6":["call","dot",["s7","s8","s11","s12","s13"]],"s7":["local","orthRow.X"],"s8":["get","s9","s10"],"s9":["local","orthRow.H"],"s10":["local","orthRow.j"],"s11":["local","orthRow.n"],"s12":["literal","zero"],"s13":["literal","zero"],"s14":["literal","zero"],"s15":["literal","false"],"s16":["call","orthRow",["s17","s18","s19","s20","s21"]],"s17":["local","orthRow.X"],"s18":["local","orthRow.H"],"s19":["local","orthRow.n"],"s20":["local","orthRow.r"],"s21":["prim","add",["s22","s23"]],"s22":["local","orthRow.j"],"s23":["literal","one"],"s24":["literal","true"],"s25":["literal","false"]},"root":"s0"},"orth":{"parameters":["G","H","n","m","r","i"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s23"],[2,"s24"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","orth.i"],"s3":["local","orth.m"],"s4":["case_of","s5","truth",[[0,"s13"],[1,"s14"]],null],"s5":["call","orthRow",["s6","s9","s10","s11","s12"]],"s6":["get","s7","s8"],"s7":["local","orth.G"],"s8":["local","orth.i"],"s9":["local","orth.H"],"s10":["local","orth.n"],"s11":["local","orth.r"],"s12":["literal","zero"],"s13":["literal","false"],"s14":["call","orth",["s15","s16","s17","s18","s19","s20"]],"s15":["local","orth.G"],"s16":["local","orth.H"],"s17":["local","orth.n"],"s18":["local","orth.m"],"s19":["local","orth.r"],"s20":["prim","add",["s21","s22"]],"s21":["local","orth.i"],"s22":["literal","one"],"s23":["literal","true"],"s24":["literal","false"]},"root":"s0"},"residue":{"parameters":["X","n","q","i","p"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s23"],[2,"s24"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","residue.i"],"s3":["local","residue.n"],"s4":["let","s5","s10"],"s5":["prim","add",["s6","s7"]],"s6":["local","residue.p"],"s7":["get","s8","s9"],"s8":["local","residue.X"],"s9":["local","residue.i"],"s10":["call","residue",["s11","s12","s13","s14","s17"]],"s11":["local","residue.X"],"s12":["local","residue.n"],"s13":["local","residue.q"],"s14":["prim","add",["s15","s16"]],"s15":["local","residue.i"],"s16":["literal","one"],"s17":["case_of","s18","truth",[[0,"s21"],[1,"s22"]],null],"s18":["call","eq",["s19","s20"]],"s19":["local","residue.s4"],"s20":["local","residue.q"],"s21":["local","residue.s4"],"s22":["literal","zero"],"s23":["local","residue.p"],"s24":["literal","false"]},"root":"s0"},"resRows":{"parameters":["G","n","m","q","i"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s24"],[2,"s25"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","resRows.i"],"s3":["local","resRows.m"],"s4":["case_of","s5","truth",[[0,"s15"],[1,"s16"]],null],"s5":["call","eq",["s6","s14"]],"s6":["call","residue",["s7","s10","s11","s12","s13"]],"s7":["get","s8","s9"],"s8":["local","resRows.G"],"s9":["local","resRows.i"],"s10":["local","resRows.n"],"s11":["local","resRows.q"],"s12":["literal","zero"],"s13":["literal","zero"],"s14":["literal","zero"],"s15":["literal","false"],"s16":["call","resRows",["s17","s18","s19","s20","s21"]],"s17":["local","resRows.G"],"s18":["local","resRows.n"],"s19":["local","resRows.m"],"s20":["local","resRows.q"],"s21":["prim","add",["s22","s23"]],"s22":["local","resRows.i"],"s23":["literal","one"],"s24":["literal","true"],"s25":["literal","false"]},"root":"s0"},"divisible":{"parameters":["G","n","m","q"],"sites":{"s0":["case_of","s1","truth",[[0,"s4"],[1,"s24"]],null],"s1":["call","eq",["s2","s3"]],"s2":["local","divisible.q"],"s3":["literal","one"],"s4":["case_of","s5","truth",[[0,"s11"],[1,"s12"]],null],"s5":["call","resRows",["s6","s7","s8","s9","s10"]],"s6":["local","divisible.G"],"s7":["local","divisible.n"],"s8":["local","divisible.m"],"s9":["local","divisible.q"],"s10":["literal","zero"],"s11":["literal","false"],"s12":["case_of","s13","truth",[[0,"s16"],[1,"s17"]],null],"s13":["call","eq",["s14","s15"]],"s14":["local","divisible.q"],"s15":["literal","four"],"s16":["literal","true"],"s17":["call","orth",["s18","s19","s20","s21","s22","s23"]],"s18":["local","divisible.G"],"s19":["local","divisible.G"],"s20":["local","divisible.n"],"s21":["local","divisible.m"],"s22":["local","divisible.m"],"s23":["literal","zero"],"s24":["literal","true"]},"root":"s0"},"subsetLoop":{"parameters":["I","n","l","i","prev"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s31"],[2,"s32"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","subsetLoop.i"],"s3":["local","subsetLoop.l"],"s4":["let","s5","s8"],"s5":["get","s6","s7"],"s6":["local","subsetLoop.I"],"s7":["local","subsetLoop.i"],"s8":["case_of","s9","truth",[[0,"s12"],[1,"s13"]],null],"s9":["call","lt",["s10","s11"]],"s10":["local","subsetLoop.s4"],"s11":["local","subsetLoop.n"],"s12":["literal","false"],"s13":["case_of","s14","truth",[[0,"s22"],[1,"s23"]],null],"s14":["case_of","s15","truth",[[0,"s18"],[1,"s21"]],null],"s15":["call","eq",["s16","s17"]],"s16":["local","subsetLoop.i"],"s17":["literal","zero"],"s18":["call","lt",["s19","s20"]],"s19":["local","subsetLoop.prev"],"s20":["local","subsetLoop.s4"],"s21":["literal","true"],"s22":["literal","false"],"s23":["call","subsetLoop",["s24","s25","s26","s27","s30"]],"s24":["local","subsetLoop.I"],"s25":["local","subsetLoop.n"],"s26":["local","subsetLoop.l"],"s27":["prim","add",["s28","s29"]],"s28":["local","subsetLoop.i"],"s29":["literal","one"],"s30":["local","subsetLoop.s4"],"s31":["literal","true"],"s32":["literal","false"]},"root":"s0"},"subset":{"parameters":["I","n","t"],"sites":{"s0":["let","s1","s3"],"s1":["length","s2"],"s2":["local","subset.I"],"s3":["case_of","s4","truth",[[0,"s7"],[1,"s8"]],null],"s4":["call","le",["s5","s6"]],"s5":["local","subset.s0"],"s6":["local","subset.t"],"s7":["literal","false"],"s8":["call","subsetLoop",["s9","s10","s11","s12","s13"]],"s9":["local","subset.I"],"s10":["local","subset.n"],"s11":["local","subset.s0"],"s12":["literal","zero"],"s13":["literal","zero"]},"root":"s0"},"sequence":{"parameters":["I","l","base","i"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s20"],[2,"s21"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","sequence.i"],"s3":["local","sequence.l"],"s4":["case_of","s5","truth",[[0,"s12"],[1,"s13"]],null],"s5":["call","eq",["s6","s9"]],"s6":["get","s7","s8"],"s7":["local","sequence.I"],"s8":["local","sequence.i"],"s9":["prim","add",["s10","s11"]],"s10":["local","sequence.base"],"s11":["local","sequence.i"],"s12":["literal","false"],"s13":["call","sequence",["s14","s15","s16","s17"]],"s14":["local","sequence.I"],"s15":["local","sequence.l"],"s16":["local","sequence.base"],"s17":["prim","add",["s18","s19"]],"s18":["local","sequence.i"],"s19":["literal","one"],"s20":["literal","true"],"s21":["literal","false"]},"root":"s0"},"pivot":{"parameters":["P","n","l","i"],"sites":{"s0":["case_of","s1","truth",[[0,"s4"],[1,"s24"]],null],"s1":["call","eq",["s2","s3"]],"s2":["local","pivot.i"],"s3":["literal","zero"],"s4":["let","s5","s8"],"s5":["prim","sub",["s6","s7"]],"s6":["local","pivot.i"],"s7":["literal","one"],"s8":["case_of","s9","truth",[[0,"s18"],[1,"s23"]],null],"s9":["call","lt",["s10","s13"]],"s10":["get","s11","s12"],"s11":["local","pivot.P"],"s12":["local","pivot.s4"],"s13":["prim","add",["s14","s17"]],"s14":["prim","sub",["s15","s16"]],"s15":["local","pivot.n"],"s16":["local","pivot.l"],"s17":["local","pivot.s4"],"s18":["call","pivot",["s19","s20","s21","s22"]],"s19":["local","pivot.P"],"s20":["local","pivot.n"],"s21":["local","pivot.l"],"s22":["local","pivot.s4"],"s23":["local","pivot.s4"],"s24":["local","pivot.l"]},"root":"s0"},"sameSuccessor":{"parameters":["P","I","l","p","base","i"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s35"],[2,"s36"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","sameSuccessor.i"],"s3":["local","sameSuccessor.l"],"s4":["case_of","s5","truth",[[0,"s25"],[1,"s26"]],null],"s5":["case_of","s6","truth",[[0,"s9"],[1,"s18"]],null],"s6":["call","lt",["s7","s8"]],"s7":["local","sameSuccessor.i"],"s8":["local","sameSuccessor.p"],"s9":["call","eq",["s10","s13"]],"s10":["get","s11","s12"],"s11":["local","sameSuccessor.I"],"s12":["local","sameSuccessor.i"],"s13":["prim","add",["s14","s15"]],"s14":["local","sameSuccessor.base"],"s15":["prim","sub",["s16","s17"]],"s16":["local","sameSuccessor.i"],"s17":["local","sameSuccessor.p"],"s18":["call","eq",["s19","s22"]],"s19":["get","s20","s21"],"s20":["local","sameSuccessor.I"],"s21":["local","sameSuccessor.i"],"s22":["get","s23","s24"],"s23":["local","sameSuccessor.P"],"s24":["local","sameSuccessor.i"],"s25":["literal","false"],"s26":["call","sameSuccessor",["s27","s28","s29","s30","s31","s32"]],"s27":["local","sameSuccessor.P"],"s28":["local","sameSuccessor.I"],"s29":["local","sameSuccessor.l"],"s30":["local","sameSuccessor.p"],"s31":["local","sameSuccessor.base"],"s32":["prim","add",["s33","s34"]],"s33":["local","sameSuccessor.i"],"s34":["literal","one"],"s35":["literal","true"],"s36":["literal","false"]},"root":"s0"},"successor":{"parameters":["P","I","n","t"],"sites":{"s0":["let","s1","s3"],"s1":["length","s2"],"s2":["local","successor.P"],"s3":["let","s4","s9"],"s4":["call","pivot",["s5","s6","s7","s8"]],"s5":["local","successor.P"],"s6":["local","successor.n"],"s7":["local","successor.s0"],"s8":["local","successor.s0"],"s9":["case_of","s10","truth",[[0,"s13"],[1,"s30"]],null],"s10":["call","eq",["s11","s12"]],"s11":["local","successor.s3"],"s12":["local","successor.s0"],"s13":["case_of","s14","truth",[[0,"s18"],[1,"s19"]],null],"s14":["call","eq",["s15","s17"]],"s15":["length","s16"],"s16":["local","successor.I"],"s17":["local","successor.s0"],"s18":["literal","false"],"s19":["call","sameSuccessor",["s20","s21","s22","s23","s24","s29"]],"s20":["local","successor.P"],"s21":["local","successor.I"],"s22":["local","successor.s0"],"s23":["local","successor.s3"],"s24":["prim","add",["s25","s28"]],"s25":["get","s26","s27"],"s26":["local","successor.P"],"s27":["local","successor.s3"],"s28":["literal","one"],"s29":["literal","zero"],"s30":["case_of","s31","truth",[[0,"s34"],[1,"s35"]],null],"s31":["call","lt",["s32","s33"]],"s32":["local","successor.s0"],"s33":["local","successor.t"],"s34":["literal","false"],"s35":["case_of","s36","truth",[[0,"s42"],[1,"s43"]],null],"s36":["call","eq",["s37","s39"]],"s37":["length","s38"],"s38":["local","successor.I"],"s39":["prim","add",["s40","s41"]],"s40":["local","successor.s0"],"s41":["literal","one"],"s42":["literal","false"],"s43":["call","sequence",["s44","s45","s48","s49"]],"s44":["local","successor.I"],"s45":["prim","add",["s46","s47"]],"s46":["local","successor.s0"],"s47":["literal","one"],"s48":["literal","zero"],"s49":["literal","zero"]},"root":"s0"},"subsetParity":{"parameters":["X","I","l","i","p"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s18"],[2,"s19"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","subsetParity.i"],"s3":["local","subsetParity.l"],"s4":["call","subsetParity",["s5","s6","s7","s8","s11"]],"s5":["local","subsetParity.X"],"s6":["local","subsetParity.I"],"s7":["local","subsetParity.l"],"s8":["prim","add",["s9","s10"]],"s9":["local","subsetParity.i"],"s10":["literal","one"],"s11":["call","xor",["s12","s13"]],"s12":["local","subsetParity.p"],"s13":["get","s14","s15"],"s14":["local","subsetParity.X"],"s15":["get","s16","s17"],"s16":["local","subsetParity.I"],"s17":["local","subsetParity.i"],"s18":["local","subsetParity.p"],"s19":["literal","false"]},"root":"s0"},"syndrome":{"parameters":["H","r","I","l","j","a"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s24"],[2,"s25"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","syndrome.j"],"s3":["local","syndrome.r"],"s4":["call","syndrome",["s5","s6","s7","s8","s9","s12"]],"s5":["local","syndrome.H"],"s6":["local","syndrome.r"],"s7":["local","syndrome.I"],"s8":["local","syndrome.l"],"s9":["prim","add",["s10","s11"]],"s10":["local","syndrome.j"],"s11":["literal","one"],"s12":["prim","add",["s13","s16"]],"s13":["prim","add",["s14","s15"]],"s14":["local","syndrome.a"],"s15":["local","syndrome.a"],"s16":["call","subsetParity",["s17","s20","s21","s22","s23"]],"s17":["get","s18","s19"],"s18":["local","syndrome.H"],"s19":["local","syndrome.j"],"s20":["local","syndrome.I"],"s21":["local","syndrome.l"],"s22":["literal","zero"],"s23":["literal","zero"],"s24":["local","syndrome.a"],"s25":["literal","false"]},"root":"s0"},"setScan":{"parameters":["S","sorted","H","r","n","t","s","i","P"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s88"],[2,"s101"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","setScan.i"],"s3":["local","setScan.s"],"s4":["let","s5","s8"],"s5":["get","s6","s7"],"s6":["local","setScan.S"],"s7":["local","setScan.i"],"s8":["case_of","s9","truth",[[0,"s13"],[1,"s14"]],null],"s9":["call","eq",["s10","s12"]],"s10":["length","s11"],"s11":["local","setScan.s4"],"s12":["literal","three"],"s13":["literal","false"],"s14":["let","s15","s18"],"s15":["get","s16","s17"],"s16":["local","setScan.s4"],"s17":["literal","zero"],"s18":["let","s19","s22"],"s19":["get","s20","s21"],"s20":["local","setScan.s4"],"s21":["literal","one"],"s22":["let","s23","s26"],"s23":["get","s24","s25"],"s24":["local","setScan.s4"],"s25":["literal","two"],"s26":["case_of","s27","truth",[[0,"s31"],[1,"s32"]],null],"s27":["call","subset",["s28","s29","s30"]],"s28":["local","setScan.s14"],"s29":["local","setScan.n"],"s30":["local","setScan.t"],"s31":["literal","false"],"s32":["case_of","s33","truth",[[0,"s36"],[1,"s37"]],null],"s33":["call","le",["s34","s35"]],"s34":["literal","zero"],"s35":["local","setScan.s18"],"s36":["literal","false"],"s37":["case_of","s38","truth",[[0,"s41"],[1,"s42"]],null],"s38":["call","lt",["s39","s40"]],"s39":["local","setScan.s22"],"s40":["local","setScan.s"],"s41":["literal","false"],"s42":["case_of","s43","truth",[[0,"s48"],[1,"s49"]],null],"s43":["call","eq",["s44","s47"]],"s44":["get","s45","s46"],"s45":["local","setScan.sorted"],"s46":["local","setScan.s22"],"s47":["local","setScan.i"],"s48":["literal","false"],"s49":["case_of","s50","truth",[[0,"s60"],[1,"s61"]],null],"s50":["call","eq",["s51","s59"]],"s51":["call","syndrome",["s52","s53","s54","s55","s57","s58"]],"s52":["local","setScan.H"],"s53":["local","setScan.r"],"s54":["local","setScan.s14"],"s55":["length","s56"],"s56":["local","setScan.s14"],"s57":["literal","zero"],"s58":["literal","zero"],"s59":["local","setScan.s18"],"s60":["literal","false"],"s61":["case_of","s62","truth",[[0,"s75"],[1,"s76"]],null],"s62":["case_of","s63","truth",[[0,"s66"],[1,"s71"]],null],"s63":["call","eq",["s64","s65"]],"s64":["local","setScan.i"],"s65":["literal","zero"],"s66":["call","successor",["s67","s68","s69","s70"]],"s67":["local","setScan.P"],"s68":["local","setScan.s14"],"s69":["local","setScan.n"],"s70":["local","setScan.t"],"s71":["call","eq",["s72","s74"]],"s72":["length","s73"],"s73":["local","setScan.s14"],"s74":["literal","zero"],"s75":["literal","false"],"s76":["call","setScan",["s77","s78","s79","s80","s81","s82","s83","s84","s87"]],"s77":["local","setScan.S"],"s78":["local","setScan.sorted"],"s79":["local","setScan.H"],"s80":["local","setScan.r"],"s81":["local","setScan.n"],"s82":["local","setScan.t"],"s83":["local","setScan.s"],"s84":["prim","add",["s85","s86"]],"s85":["local","setScan.i"],"s86":["literal","one"],"s87":["local","setScan.s14"],"s88":["case_of","s89","truth",[[0,"s93"],[1,"s94"]],null],"s89":["call","eq",["s90","s92"]],"s90":["length","s91"],"s91":["local","setScan.P"],"s92":["local","setScan.t"],"s93":["literal","false"],"s94":["call","sequence",["s95","s96","s97","s100"]],"s95":["local","setScan.P"],"s96":["local","setScan.t"],"s97":["prim","sub",["s98","s99"]],"s98":["local","setScan.n"],"s99":["local","setScan.t"],"s100":["literal","zero"],"s101":["literal","false"]},"root":"s0"},"sortScan":{"parameters":["S","sorted","s","i","prev"],"sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s46"],[2,"s47"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","sortScan.i"],"s3":["local","sortScan.s"],"s4":["let","s5","s8"],"s5":["get","s6","s7"],"s6":["local","sortScan.sorted"],"s7":["local","sortScan.i"],"s8":["case_of","s9","truth",[[0,"s12"],[1,"s13"]],null],"s9":["call","lt",["s10","s11"]],"s10":["local","sortScan.s4"],"s11":["local","sortScan.s"],"s12":["literal","false"],"s13":["let","s14","s17"],"s14":["get","s15","s16"],"s15":["local","sortScan.S"],"s16":["local","sortScan.s4"],"s17":["case_of","s18","truth",[[0,"s23"],[1,"s24"]],null],"s18":["call","eq",["s19","s22"]],"s19":["get","s20","s21"],"s20":["local","sortScan.s13"],"s21":["literal","two"],"s22":["local","sortScan.i"],"s23":["literal","false"],"s24":["case_of","s25","truth",[[0,"s35"],[1,"s36"]],null],"s25":["case_of","s26","truth",[[0,"s29"],[1,"s34"]],null],"s26":["call","eq",["s27","s28"]],"s27":["local","sortScan.i"],"s28":["literal","zero"],"s29":["call","lt",["s30","s31"]],"s30":["local","sortScan.prev"],"s31":["get","s32","s33"],"s32":["local","sortScan.s13"],"s33":["literal","one"],"s34":["literal","true"],"s35":["literal","false"],"s36":["call","sortScan",["s37","s38","s39","s40","s43"]],"s37":["local","sortScan.S"],"s38":["local","sortScan.sorted"],"s39":["local","sortScan.s"],"s40":["prim","add",["s41","s42"]],"s41":["local","sortScan.i"],"s42":["literal","one"],"s43":["get","s44","s45"],"s44":["local","sortScan.s13"],"s45":["literal","one"],"s46":["literal","true"],"s47":["literal","false"]},"root":"s0"},"strong":{"parameters":["G","n","m","d","ev"],"sites":{"s0":["case_of","s1","truth",[[0,"s5"],[1,"s6"]],null],"s1":["call","eq",["s2","s4"]],"s2":["length","s3"],"s3":["local","strong.ev"],"s4":["literal","five"],"s5":["literal","false"],"s6":["let","s7","s10"],"s7":["get","s8","s9"],"s8":["local","strong.ev"],"s9":["literal","zero"],"s10":["let","s11","s14"],"s11":["get","s12","s13"],"s12":["local","strong.ev"],"s13":["literal","one"],"s14":["let","s15","s18"],"s15":["get","s16","s17"],"s16":["local","strong.ev"],"s17":["literal","two"],"s18":["let","s19","s22"],"s19":["get","s20","s21"],"s20":["local","strong.ev"],"s21":["literal","three"],"s22":["let","s23","s26"],"s23":["get","s24","s25"],"s24":["local","strong.ev"],"s25":["literal","four"],"s26":["let","s27","s29"],"s27":["length","s28"],"s28":["local","strong.s6"],"s29":["let","s30","s32"],"s30":["length","s31"],"s31":["local","strong.s18"],"s32":["case_of","s33","truth",[[0,"s46"],[1,"s47"]],null],"s33":["case_of","s34","truth",[[0,"s37"],[1,"s45"]],null],"s34":["call","eq",["s35","s36"]],"s35":["local","strong.s10"],"s36":["literal","one"],"s37":["case_of","s38","truth",[[0,"s41"],[1,"s44"]],null],"s38":["call","eq",["s39","s40"]],"s39":["local","strong.s10"],"s40":["literal","two"],"s41":["call","eq",["s42","s43"]],"s42":["local","strong.s10"],"s43":["literal","four"],"s44":["literal","true"],"s45":["literal","true"],"s46":["literal","false"],"s47":["case_of","s48","truth",[[0,"s51"],[1,"s52"]],null],"s48":["call","le",["s49","s50"]],"s49":["local","strong.s14"],"s50":["local","strong.n"],"s51":["literal","false"],"s52":["case_of","s53","truth",[[0,"s60"],[1,"s61"]],null],"s53":["call","eq",["s54","s59"]],"s54":["prim","add",["s55","s58"]],"s55":["prim","add",["s56","s57"]],"s56":["local","strong.s14"],"s57":["local","strong.s14"],"s58":["local","strong.s10"],"s59":["local","strong.d"],"s60":["literal","false"],"s61":["case_of","s62","truth",[[0,"s65"],[1,"s66"]],null],"s62":["call","le",["s63","s64"]],"s63":["literal","zero"],"s64":["local","strong.s26"],"s65":["literal","false"],"s66":["case_of","s67","truth",[[0,"s70"],[1,"s71"]],null],"s67":["call","lt",["s68","s69"]],"s68":["literal","zero"],"s69":["local","strong.s29"],"s70":["literal","false"],"s71":["case_of","s72","truth",[[0,"s76"],[1,"s77"]],null],"s72":["call","eq",["s73","s75"]],"s73":["length","s74"],"s74":["local","strong.s22"],"s75":["local","strong.s29"],"s76":["literal","false"],"s77":["case_of","s78","truth",[[0,"s82"],[1,"s83"]],null],"s78":["call","matrix",["s79","s80","s81"]],"s79":["local","strong.s6"],"s80":["local","strong.s26"],"s81":["local","strong.n"],"s82":["literal","false"],"s83":["case_of","s84","truth",[[0,"s91"],[1,"s92"]],null],"s84":["call","orth",["s85","s86","s87","s88","s89","s90"]],"s85":["local","strong.G"],"s86":["local","strong.s6"],"s87":["local","strong.n"],"s88":["local","strong.m"],"s89":["local","strong.s26"],"s90":["literal","zero"],"s91":["literal","false"],"s92":["case_of","s93","truth",[[0,"s98"],[1,"s99"]],null],"s93":["call","divisible",["s94","s95","s96","s97"]],"s94":["local","strong.G"],"s95":["local","strong.n"],"s96":["local","strong.m"],"s97":["local","strong.s10"],"s98":["literal","false"],"s99":["case_of","s100","truth",[[0,"s110"],[1,"s111"]],null],"s100":["call","setScan",["s101","s102","s103","s104","s105","s106","s107","s108","s109"]],"s101":["local","strong.s18"],"s102":["local","strong.s22"],"s103":["local","strong.s6"],"s104":["local","strong.s26"],"s105":["local","strong.n"],"s106":["local","strong.s14"],"s107":["local","strong.s29"],"s108":["literal","zero"],"s109":["literal","empty"],"s110":["literal","false"],"s111":["case_of","s112","truth",[[0,"s118"],[1,"s119"]],null],"s112":["call","sortScan",["s113","s114","s115","s116","s117"]],"s113":["local","strong.s18"],"s114":["local","strong.s22"],"s115":["local","strong.s29"],"s116":["literal","zero"],"s117":["literal","zero"],"s118":["literal","false"],"s119":["case","code",2,"s120"],"s120":["literal","empty"]},"root":"s0"},"check":{"parameters":["input"],"sites":{"s0":["case_of","s1","truth",[[0,"s5"],[1,"s6"]],null],"s1":["call","eq",["s2","s4"]],"s2":["length","s3"],"s3":["local","check.input"],"s4":["literal","six"],"s5":["literal","false"],"s6":["let","s7","s10"],"s7":["get","s8","s9"],"s8":["local","check.input"],"s9":["literal","zero"],"s10":["let","s11","s14"],"s11":["get","s12","s13"],"s12":["local","check.input"],"s13":["literal","one"],"s14":["let","s15","s18"],"s15":["get","s16","s17"],"s16":["local","check.input"],"s17":["literal","two"],"s18":["let","s19","s22"],"s19":["get","s20","s21"],"s20":["local","check.input"],"s21":["literal","three"],"s22":["let","s23","s26"],"s23":["get","s24","s25"],"s24":["local","check.input"],"s25":["literal","four"],"s26":["let","s27","s30"],"s27":["get","s28","s29"],"s28":["local","check.input"],"s29":["literal","five"],"s30":["let","s31","s33"],"s31":["length","s32"],"s32":["local","check.s10"],"s33":["case_of","s34","truth",[[0,"s37"],[1,"s38"]],null],"s34":["call","le",["s35","s36"]],"s35":["literal","zero"],"s36":["local","check.s6"],"s37":["literal","false"],"s38":["case_of","s39","truth",[[0,"s42"],[1,"s43"]],null],"s39":["call","le",["s40","s41"]],"s40":["literal","zero"],"s41":["local","check.s30"],"s42":["literal","false"],"s43":["case_of","s44","truth",[[0,"s47"],[1,"s48"]],null],"s44":["call","le",["s45","s46"]],"s45":["literal","zero"],"s46":["local","check.s14"],"s47":["literal","false"],"s48":["case_of","s49","truth",[[0,"s52"],[1,"s53"]],null],"s49":["call","le",["s50","s51"]],"s50":["local","check.s18"],"s51":["literal","three"],"s52":["literal","false"],"s53":["case_of","s54","truth",[[0,"s58"],[1,"s59"]],null],"s54":["call","matrix",["s55","s56","s57"]],"s55":["local","check.s10"],"s56":["local","check.s30"],"s57":["local","check.s6"],"s58":["literal","false"],"s59":["case_of","s60","truth",[[0,"s63"],[1,"s117"]],null],"s60":["call","eq",["s61","s62"]],"s61":["local","check.s18"],"s62":["literal","three"],"s63":["case_of","s64","truth",[[0,"s67"],[1,"s68"]],null],"s64":["call","lt",["s65","s66"]],"s65":["literal","zero"],"s66":["local","check.s14"],"s67":["literal","false"],"s68":["let","s69","s74"],"s69":["call","wordProof",["s70","s71","s72","s73"]],"s70":["local","check.s10"],"s71":["local","check.s30"],"s72":["local","check.s6"],"s73":["local","check.s22"],"s74":["case_of","s75","truth",[[0,"s78"],[1,"s79"]],null],"s75":["call","lt",["s76","s77"]],"s76":["literal","zero"],"s77":["local","check.s68"],"s78":["literal","false"],"s79":["case_of","s80","truth",[[0,"s83"],[1,"s104"]],null],"s80":["call","eq",["s81","s82"]],"s81":["local","check.s18"],"s82":["literal","one"],"s83":["case_of","s84","truth",[[0,"s87"],[1,"s88"]],null],"s84":["call","eq",["s85","s86"]],"s85":["local","check.s68"],"s86":["local","check.s14"],"s87":["literal","false"],"s88":["case_of","s89","truth",[[0,"s92"],[1,"s98"]],null],"s89":["call","eq",["s90","s91"]],"s90":["local","check.s18"],"s91":["literal","zero"],"s92":["call","strong",["s93","s94","s95","s96","s97"]],"s93":["local","check.s10"],"s94":["local","check.s6"],"s95":["local","check.s30"],"s96":["local","check.s14"],"s97":["local","check.s26"],"s98":["call","plain",["s99","s100","s101","s102","s103"]],"s99":["local","check.s10"],"s100":["local","check.s6"],"s101":["local","check.s30"],"s102":["local","check.s14"],"s103":["local","check.s26"],"s104":["case_of","s105","truth",[[0,"s109"],[1,"s110"]],null],"s105":["call","eq",["s106","s108"]],"s106":["length","s107"],"s107":["local","check.s26"],"s108":["literal","zero"],"s109":["literal","false"],"s110":["case_of","s111","truth",[[0,"s114"],[1,"s115"]],null],"s111":["call","lt",["s112","s113"]],"s112":["local","check.s68"],"s113":["local","check.s14"],"s114":["literal","false"],"s115":["case","code",1,"s116"],"s116":["literal","empty"],"s117":["case_of","s118","truth",[[0,"s121"],[1,"s122"]],null],"s118":["call","eq",["s119","s120"]],"s119":["local","check.s14"],"s120":["literal","zero"],"s121":["literal","false"],"s122":["case_of","s123","truth",[[0,"s127"],[1,"s128"]],null],"s123":["call","eq",["s124","s126"]],"s124":["length","s125"],"s125":["local","check.s22"],"s126":["literal","zero"],"s127":["literal","false"],"s128":["case_of","s129","truth",[[0,"s133"],[1,"s134"]],null],"s129":["call","eq",["s130","s132"]],"s130":["length","s131"],"s131":["local","check.s26"],"s132":["literal","zero"],"s133":["literal","false"],"s134":["case_of","s135","truth",[[0,"s140"],[1,"s141"]],null],"s135":["call","zeroRows",["s136","s137","s138","s139"]],"s136":["local","check.s10"],"s137":["local","check.s6"],"s138":["local","check.s30"],"s139":["literal","zero"],"s140":["literal","false"],"s141":["case","code",3,"s142"],"s142":["literal","empty"]},"root":"s0"}}},"declarations":[["code",4]],"builtin_pool":["empty","none"],"pool":{"zero":0,"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"empty":["tuple",[]],"none":["case","option",2,0,"empty"],"true":["case","truth",2,1,"empty"],"false":["case","truth",2,0,"empty"]}}
+diff --git a/reference/lean/E4-shelf/lake-manifest.json b/reference/lean/E4-shelf/lake-manifest.json
+new file mode 100644
+index 0000000..70c2d98
+--- /dev/null
++++ b/reference/lean/E4-shelf/lake-manifest.json
+@@ -0,0 +1,27 @@
++{"version": "1.2.0",
++ "packagesDir": ".lake/packages",
++ "packages":
++ [{"type": "path",
++   "scope": "",
++   "name": "loomE3shelf",
++   "manifestFile": "lake-manifest.json",
++   "inherited": false,
++   "dir": "../E3-shelf",
++   "configFile": "lakefile.toml"},
++  {"type": "path",
++   "scope": "",
++   "name": "loomE4",
++   "manifestFile": "lake-manifest.json",
++   "inherited": false,
++   "dir": "../E4",
++   "configFile": "lakefile.toml"},
++  {"type": "path",
++   "scope": "",
++   "name": "loomE3",
++   "manifestFile": "lake-manifest.json",
++   "inherited": true,
++   "dir": "../E3-shelf/../E3",
++   "configFile": "lakefile.toml"}],
++ "name": "loomE4shelf",
++ "lakeDir": ".lake",
++ "fixedToolchain": false}
+diff --git a/reference/lean/E4-shelf/lakefile.toml b/reference/lean/E4-shelf/lakefile.toml
+new file mode 100644
+index 0000000..4b1fa93
+--- /dev/null
++++ b/reference/lean/E4-shelf/lakefile.toml
+@@ -0,0 +1,13 @@
++name = "loomE4shelf"
++defaultTargets = ["Shelf4"]
++
++[[require]]
++name = "loomE4"
++path = "../E4"
++
++[[require]]
++name = "loomE3shelf"
++path = "../E3-shelf"
++
++[[lean_lib]]
++name = "Shelf4"
+diff --git a/reference/lean/E4-shelf/lean-toolchain b/reference/lean/E4-shelf/lean-toolchain
+new file mode 100644
+index 0000000..12359f9
+--- /dev/null
++++ b/reference/lean/E4-shelf/lean-toolchain
+@@ -0,0 +1 @@
++leanprover/lean4:v4.34.0
