@@ -1,0 +1,109 @@
+--- a/compiler/m2/machine/check_image.py
++++ b/compiler/m2/machine/check_image.py
+@@ -189,25 +189,32 @@
+ 
+ 
+ def silent_end(body, i, where, check, answer=None):
+-    """From instruction i on the function only ends: no call, and with this answer if one is given."""
+-    met, left, said = set(), [i], set()
++    """No later call, every path ends, with the stated answer (or unchanged helper reply)."""
++    seen, left, edges, ends = set(), [(i, False)], {}, 0
+     while left:
+-        i = left.pop()
+-        if i in met:
+-            continue
+-        met.add(i)
++        state = left.pop()
++        if state in seen:
++            continue
++        seen.add(state)
++        i, written = state
+         require(i < len(body.code), "end without a return", **where)
+         word, rest = body.code[i]
+         require(word != "call", check, actual=rest, **where)
+-        if word.startswith("j"):
+-            left.append(body.target(i))
+-        elif ANSWER.search(rest) and not word.startswith(("cmp", "test")):
+-            said.add((word, rest))
+-        if word not in RETURNS | {"jmp"}:
+-            left.append(i + 1)
+-    require(any(body.code[i][0] in RETURNS for i in met), "way without an end", **where)
+-    if answer is not None:
+-        agree(sorted(said), [("movl", "$%d, %%eax" % answer)], "answer at the end", **where)
++        if not word.startswith("j") and ANSWER.search(rest) and not word.startswith(("cmp", "test")):
++            require(answer is not None and (word, rest) == ("movl", "$%d, %%eax" % answer), "answer at the end", **where)
++            written = True
++        if word in RETURNS:
++            require(answer is None or written, "answer not set on a return path", **where)
++            ends += 1
++            continue
++        targets = ([body.target(i)] if word.startswith("j") else []) + ([i + 1] if word != "jmp" else [])
++        edges.setdefault(i, set()).update(targets)
++        left.extend((j, written) for j in targets)
++    require(ends > 0, "way without an end", **where)
++    try:
++        TopologicalSorter(edges).prepare()
++    except CycleError:
++        require(False, "way of silent return may repeat", **where)
+ 
+ 
+ def checked_driver(name, body, planned):
+@@ -218,23 +225,24 @@
+     where, code = body.where, body.code
+     fixed_stack(body)
+     # The state of a path: the next instruction, the number in r8, the last comparison with a number, and the comparison that this path has met.
+-    seen, left, called, after, asked, carried = set(), [(0, None, None, None)], set(), {}, set(), set()
++    seen, left, called, after, asked, carried = set(), [(0, None, None, None, False)], set(), {}, set(), set()
+     while left:
+         state = left.pop()
+         if state in seen:
+             continue
+         seen.add(state)
+-        i, site, compared, met = state
++        i, site, compared, met, initialized = state
+         require(i < len(code), "end without a return", **where)
+         word, rest = code[i]
+         following = []
+         if word == "call":
+             if rest == "a1_carry":  # the arguments of the first call come into the driver's array: once, and before any other call
+-                require(not any(x[0] == "call" for x in code[:i]) and met is None, "carry of a driver", **where)
++                require(not any(x[0] == "call" for x in code[:i]) and met is None and not initialized, "carry of a driver", **where)
+                 carried.add(i)
+-                left.append((i + 1, None, None, None))
++                left.append((i + 1, None, None, None, True))
+                 after.setdefault(i, set()).add(i + 1)
+                 continue
++            require(initialized, "dispatch without initialized driver arguments", **where)
+             require(rest == "a1_lost" or GENERATED.fullmatch(rest), "call in a driver", actual=rest, **where)
+             if rest != "a1_lost":
+                 require(site is not None, "site of a call", actual=rest, **where)
+@@ -243,24 +251,25 @@
+                 called.add((site, rest))
+                 yes, no = body.answers(i)
+                 silent_end(body, no, where, "call after a refusal", 0)
+-                left.append((yes, None, None, None))
++                left.append((yes, None, None, None, initialized))
+                 after[i] = set()
+                 continue
+             silent_end(body, i + 1, where, "call after a refusal")  # its own answer is that of the helper
+             after[i] = set()
+             continue
+         elif word.startswith("j"):
+-            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None))
++            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None, initialized))
+             if word != "jmp":
+-                following.append((i + 1, site, compared, compared if word == "jne" else None))
++                following.append((i + 1, site, compared, compared if word == "jne" else None, initialized))
+             if word == "jne" and compared and compared[0] == 0:
+                 silent_end(body, i + 1, where, "call after the last definition", 1)
+         elif word in RETURNS:
++            require(initialized, "return without initialized driver arguments", **where)
+             require(met is not None and met[0] == 0, "end of a driver", actual=met and met[0], expected=0, **where)
+             asked.add(met[1])
+         else:
+             equal = re.fullmatch(r"\$(\d+), (\S+)", rest) if word == "cmpq" else None
+-            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met))
++            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met, initialized))
+         left += following
+         after.setdefault(i, set()).update(at for at, *_ in following)
+     require(len(carried) == 1, "carry of a driver", actual=len(carried), **where)

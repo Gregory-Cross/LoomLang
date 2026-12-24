@@ -1,0 +1,9 @@
+# Long mutual-call ring, measured end-to-end
+SOURCE actual Linux by Dot: original bound long.py ring(2, turns) generation, compiled through actual patched a1_bundle and Linux native GCC14.2, each stream hashed while read, never stored. Reference OCaml4.14.1 with same source start and unlimited stack within 4GiB address cap. Exact byte-length/digest and terminal comparison with balanced native live-channel report. Sample own process VmHWM after each 1MiB block, approximate observed peak (sampling can miss a final increase). Both ordinary observer.
+
+| Mutual-call turns | Bytes on each arm | Native seconds | Ref seconds | Native HWM KiB | Ref HWM KiB | Ending | Agreement |
+|---:|---:|---:|---:|---:|---:|---|---|
+| 3,000 | 128,759,327 | 1.565 | 6.408 | 848 | 36,444 | ⟨0,2⟩ | exact digest, complete0, balanced |
+| 30,000 | 1,298,960,049 | 14.861 | 70.101 | 852 | 306,572 | ⟨0,2⟩ | exact digest, complete0, balanced |
+
+Native observed peak +4KiB for 10× turns; reference observed ~8.4×. Supports flat native memory on this finite family over these two sizes, not a proof for all programs or operating systems. Ring uses 2 definitions handing to each other, plus variation in argument widths and a two-value tuple, root waits normally. No million-turn run launched, NOT RUN. Current throughput projects ~43GB of record stream and ~500 seconds native / over 2000 seconds reference for million; these are estimates, not measurements. Frozen 180s-per-process cap and shared workload make this likely to time out before result, so prioritize completed 300 comparisons and fault diagnostics. A next independently budgeted million attempt would need ≥40 minutes reference time or exact separately proved compositional stream summary, and memory cap may block reference even if native fits. No statement about actual million-turn native memory/ending.
