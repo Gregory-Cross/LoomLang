@@ -28,7 +28,7 @@ Lean's library mapped from the disk; the system can drop it when memory is short
 | `E3` | 312 s, 2.5 GB | 271 s, 1.8 GB |
 | `E4` | 530 s, 3.8 GB | 535 s, 1.9 GB |
 | `E3-shelf` | 562 s, 3.9 GB | 501 s, 3.6 GB (2.1 its own) |
-| `E4-shelf` | BEFORE4 | 709 s, 2.4 GB |
+| `E4-shelf` | 828 s, 3.9 GB | 709 s, 2.4 GB |
 
 The times of the two rows differ by what else ran beside them, so read them as "about the same". The "after" was measured before the last small mends (the order
 audit first, then the judge; more names in the lists).
