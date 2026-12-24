@@ -1,0 +1,232 @@
+diff --git a/reference/lean/E3/LoomE3/Programs/Shortest/WalkMath.lean b/reference/lean/E3/LoomE3/Programs/Shortest/WalkMath.lean
+--- a/reference/lean/E3/LoomE3/Programs/Shortest/WalkMath.lean
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/WalkMath.lean
+@@ -43,7 +43,7 @@
+     (f : ∀ e ∈ G, S e.u → S e.v)
+     (b : ∀ e ∈ G, T e.v → T e.u)
+     (ine : ∀ e ∈ G, S e.u → T e.u → S e.v → T e.v → P e.v - P e.u ≤ e.w)
+-    {s t es} (h : Walk G s t es) (hs : S s) (ht : T t)
++    {s t es} (_h : Walk G s t es) (hs : S s) (ht : T t)
+     (tight : cost es = P t - P s) :
+     ∀ other, Walk G s t other → cost es ≤ cost other := by
+   intro other hw
+diff --git a/reference/lean/E3/LoomE3/Programs/Shortest/FiniteLoop.lean b/reference/lean/E3/LoomE3/Programs/Shortest/FiniteLoop.lean
+--- a/reference/lean/E3/LoomE3/Programs/Shortest/FiniteLoop.lean
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/FiniteLoop.lean
+@@ -31,7 +31,7 @@
+  Computes program (.empty :: loopEnv q j) checkExpr (bool (good q.G[j])) (checkF q pc j) := by
+   rw [checkF,List.getElem?_eq_getElem hj]
+   exact computes_call (obtains_cons (computes_get_inside (computes_loc rfl) (computes_loc rfl)
+-    (by simp [loopEnv,Input.graph,List.getElem?_map,List.getElem?_eq_getElem hj]))
++    (by simp [List.getElem?_map,List.getElem?_eq_getElem hj]))
+     (obtains_cons (computes_loc rfl) (obtains_two (computes_loc rfl) (computes_loc rfl)))) rfl rfl
+     (hc _ (List.getElem_mem hj))
+ theorem turn_computesF (q : Input) (good : Edges.Edge → Bool) (pc : Edges.Edge → Pair)
+diff --git a/reference/lean/E3/LoomE3/Programs/Shortest/LocalEdge.lean b/reference/lean/E3/LoomE3/Programs/Shortest/LocalEdge.lean
+--- a/reference/lean/E3/LoomE3/Programs/Shortest/LocalEdge.lean
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/LocalEdge.lean
+@@ -93,7 +93,7 @@
+     (h : localBool su sv tu tv u v e = true) : LocalGood q e := by
+   unfold ck at hsu hsv htu htv
+   simp only [localBool, Bool.and_eq_true, markedForward, Bool.or_eq_true,
+-    Bool.not_eq_true, beq_iff_eq, decide_eq_true_eq] at h
++    beq_iff_eq, decide_eq_true_eq] at h
+   unfold LocalGood Input.markS Input.markT Input.pot
+   rw [hsu,hsv,htu,htv,hpu,hpv]
+   obtain ⟨hf,hb,hi⟩ := h
+diff --git a/reference/lean/E3/LoomE3/Programs/Shortest/OuterGuards.lean b/reference/lean/E3/LoomE3/Programs/Shortest/OuterGuards.lean
+--- a/reference/lean/E3/LoomE3/Programs/Shortest/OuterGuards.lean
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/OuterGuards.lean
+@@ -72,7 +72,7 @@
+       rw [show decide (1 ≤ q.n) = true by simp [hn]] at hh
+       exact ⟨_,computes_call (obtains_two computes_lit (computes_loc rfl)) rfl rfl hh⟩
+     cases hs : isVertex q.n q.s
+-    · simp only [hs,Bool.false_and,ite_false]
++    · simp only [Bool.false_and]
+       apply guardNoOnFalse
+       have hh := vertex_computes edges_has q.n q.s
+       rw [hs] at hh
+@@ -83,7 +83,7 @@
+         rw [hs] at hh
+         exact ⟨_,computes_call (obtains_two (computes_loc rfl) (computes_loc rfl)) rfl rfl hh⟩
+       cases ht : isVertex q.n q.t
+-      · simp only [ht,Bool.false_and,ite_false]
++      · simp only [Bool.false_and]
+         apply guardNoOnFalse
+         have hh := vertex_computes edges_has q.n q.t
+         rw [ht] at hh
+@@ -104,7 +104,7 @@
+         exact ⟨_,computes_call (obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl)
+           (obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl)
+           (obtains_two (computes_loc rfl) (computes_loc rfl)))))) rfl rfl hh⟩
+-  · simp only [show decide (1 ≤ q.n) = false by simp [hn],Bool.false_and,ite_false]
++  · simp only [show decide (1 ≤ q.n) = false by simp [hn],Bool.false_and]
+     apply guardNoOnFalse
+     have hh := le_computes (P := program) 1 q.n
+     rw [show decide (1 ≤ q.n) = false by simp [hn]] at hh
+diff --git a/reference/lean/E3/LoomE3/Programs/Shortest/FiniteGuards.lean b/reference/lean/E3/LoomE3/Programs/Shortest/FiniteGuards.lean
+--- a/reference/lean/E3/LoomE3/Programs/Shortest/FiniteGuards.lean
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/FiniteGuards.lean
+@@ -49,9 +49,9 @@
+ The remaining continuation is explicitly a premise; failed arrays give no without evaluating it. -/
+ theorem finiteArrayPrefix (q : Input) (R : Value → Prop)
+     (hn : R Edges.no)
+-    (tail : ∀ (hs : done maskBody [maskVal q.S,.nat q.n] Edges.yes)
+-      (ht : done maskBody [maskVal q.T,.nat q.n] Edges.yes)
+-      (hp : done potBody [potsVal q.P,.nat q.n] Edges.yes),
++    (tail : ∀ (_hs : done maskBody [maskVal q.S,.nat q.n] Edges.yes)
++      (_ht : done maskBody [maskVal q.T,.nat q.n] Edges.yes)
++      (_hp : done potBody [potsVal q.P,.nat q.n] Edges.yes),
+       ∃ v, done finiteTail
+         [.empty,.empty,.empty,potsVal q.P,maskVal q.T,maskVal q.S,.empty,
+          q.graph,.nat q.n,.nat q.G.length,.nat q.s,.nat q.t,q.cert] v ∧ R v) :
+@@ -189,8 +189,8 @@
+     have ha : pt.1 = a ∧ pt.2 = b := by simpa [finiteResult] using hv
+     have hps1 : ps.1 = 0 := by simpa using hP1
+     have hps2 : ps.2 = 0 := by simpa using hP2
+-    have hSmark : q.markS q.s := by simp [Input.markS,ss,List.getElem?_eq_getElem hss]; simpa using hSS
+-    have hTmark : q.markT q.t := by simp [Input.markT,tt,List.getElem?_eq_getElem htt]; simpa using hTT
++    have hSmark : q.markS q.s := by simp [Input.markS,List.getElem?_eq_getElem hss]; simpa using hSS
++    have hTmark : q.markT q.t := by simp [Input.markT,List.getElem?_eq_getElem htt]; simpa using hTT
+     have hpotS : q.pot q.s = 0 := by
+       unfold Input.pot
+       rw [List.getElem?_eq_getElem hps]
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -38,9 +38,15 @@
+ - Sound rules for proving what a program computes at what price (`Rules`), for runs without interruption, used for six programs (`Programs/`): the remainder by two, the sum of a tuple, the sum of the first numbers, a greatest common divisor, a search, and the check of a list of edges. For each, one statement `solves` about all its inputs: the edition lets program and input in, a covering allowance gives this value at exactly this price, and any other is refused. Under a schedule the run may be interrupted, but no other value comes out (`Solves.any_run`). Seven wrong versions of the first two are proved not to satisfy it.
+ - A lemma for loops by a call in last place (`Programs/Loop.lean`). To be proved for a use: that each of finitely many turns leads back to the start of the body with the same frames waiting, and at which price; and the answer and the price of the last stay in the body. The lemma gives this answer at the sum of the prices (`loop`). For an allowance given at the start of the body that is too small, `which_turn`, `loop_cut` and `loop_cut_last` say in which turn, or that in the last stay, it is refused. For a run of a whole program this is proved only if the allowance pays the way in and not all the turns that lead back (`program_loop_cut`). The lemma is used for the sum of a tuple, a second time beside the first proof, and for the loop over all edges in the shelf's program 09, helpers included (`Edges.edgesValid_computes`).
+ 
++### A whole shortest-walk result
++
++PROPOSED: LoomE3/Programs/Shortest/ShelfSound.lean proves that for the typed finite certificate encoding (selector 0), an actual Runs of the shelf program returning shortest.0(a,b) has an indexed directed walk of cost a−b, and no competing finite directed walk in the same graph is cheaper. Repeated vertices, zero cycles, negative edges and parallel weighted edges are allowed. No assertion of acceptance for every graph or malformed encoding, nor of the other result tags, arbitrary grants or transport. The complete decoded program, including its definitions, entry, sites and choices, is checked by the audit against the shelf JSON. Quoting the exact source bytes and decoded-term comparison is not a claim that JSON layout is a Lean value.
++
++The converse and the other selector statements are given in a paper proof; kernel closure of those claims is separate.
++
+ ## What is only compared
+ 
+-That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the stored reference answers (`checks/expected.jsonl`), put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document and cuts files into lines in several ways. The reader, the cutting and the printing are not proved. Proved is only that the reader replaces no byte of the line it is given (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the six programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems; it also finds the seven definitions of `Programs/Edges.lean` in the shelf's own document (`examples/09-shortest-walk/program.json`). The layout of that file is free; the order of its definitions is not, since a definition is looked for at its place.
++That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the stored reference answers (`checks/expected.jsonl`), put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document and cuts files into lines in several ways. The reader, the cutting and the printing are not proved. Proved is only that the reader replaces no byte of the line it is given (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the six programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems; it also finds the seven definitions of `Programs/Edges.lean` and the whole resolved program against the shelf's own document (`examples/09-shortest-walk/program.json`). The layout of that file is free; the order of its definitions is not, since a definition is looked for at its place.
+ 
+ ## What is left out
+ 
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -92,7 +92,9 @@
+ 
+ Each has a theorem `solves` of the form above.
+ 
+-**All edges** (`Edges.solves`, `LoomE3/Programs/Edges.lean`). This is a part of the shelf's program 09, a certificate for the shortest walk: the loop `edgesValid` and its helpers `edgeValid`, `vertex`, `signed`, `natok`, `le` and `eq`, sites included. An *edge* is ⟨u, v, ⟨a, b⟩⟩ with any four naturals. It is *good* for n if 1 ≤ u ≤ n, 1 ≤ v ≤ n, and a = 0 or b = 0 (`Edge.good_iff`). In every program that has the seven definitions, `edgesValid` started on a list of edges, n, the length of the list and 0 returns `truth.1` if all edges are good and `truth.0` if not, at an exact price: the turns of the good edges before the first bad one, then the last turn (`edgesValid_computes`). Answer and price of each helper are proved, not assumed. `refused_at_edge` and `refused_at_last` say at which edge, or that after all edges, too small an allowance is refused, if it is given at the start of the body of `edgesValid`. `solves` is about the small program that takes ⟨n, edges⟩ and calls `edgesValid`: its answer, its price, and that every smaller allowance is refused, but not where. Not proved: anything about the rest of program 09, and what happens on a list with an entry of another shape.
++**All edges** (`Edges.solves`, `LoomE3/Programs/Edges.lean`). This is a part of the shelf's program 09, a certificate for the shortest walk: the loop `edgesValid` and its helpers `edgeValid`, `vertex`, `signed`, `natok`, `le` and `eq`, sites included. An *edge* is ⟨u, v, ⟨a, b⟩⟩ with any four naturals. It is *good* for n if 1 ≤ u ≤ n, 1 ≤ v ≤ n, and a = 0 or b = 0 (`Edge.good_iff`). In every program that has the seven definitions, `edgesValid` started on a list of edges, n, the length of the list and 0 returns `truth.1` if all edges are good and `truth.0` if not, at an exact price: the turns of the good edges before the first bad one, then the last turn (`edgesValid_computes`). Answer and price of each helper are proved, not assumed. `refused_at_edge` and `refused_at_last` say at which edge, or that after all edges, too small an allowance is refused, if it is given at the start of the body of `edgesValid`. `solves` is about the small program that takes ⟨n, edges⟩ and calls `edgesValid`: its answer, its price, and that every smaller allowance is refused, but not where. Not proved by this edge-loop theorem: the rest of program 09, or what happens on a list with an entry of another shape.
++
++**Shortest walk, the whole finite certificate** (ShortestShelf.shelfShortestRun, LoomE3/Programs/Shortest/ShelfSound.lean). For a typed input q (natural vertex count/endpoints, ordered list of natural endpoint and signed-pair edge records, natural masks, signed-pair potential, natural list of edge indices), the entry encoding fixes selector 0. If a Runs of that program with any grant and schedule returns shortest.0(a,b), its actual indexed path is a directed walk from q.s to q.t, costs a−b, and every finite directed walk from q.s to q.t with edges of the same graph costs no less. The walk predicate is defined in WalkMath: a list may repeat edges and vertices, each edge must belong to the graph, adjacency/endpoints are checked, and cost sums each weight occurrence. The encoder retains every indexed edge. Identical parallel records are indistinguishable as weighted edge values but distinct indices remain in the certificate; different weights cannot be collapsed. No condition that a grant covers or that a schedule avoids interruptions is needed for this implication, because it speaks only of returns. Not proved here: that an acceptable certificate exists for every reachable finite-distance graph, what an arbitrary malformed encoding does, the meaning of selector 1 or 2 returns as a Lean theorem, or the behaviour of the installed evaluator/native program.
+ 
+ **The remainder by two** (`Parity.solves`, `LoomE3/Programs/Parity.lean`). On every natural n the program that takes away 2 until less than 2 is left returns n mod 2. With m = ⌊n/2⌋ its work is 28 plus the sum over j = 1, …, m of 5a + 14 + 4(bits(2a+6) + bits(2a+8)), where a = bits(j) + 1 (`fullPrice_sum`), and its construction is m·bits(m) + 3m + 3 − 2^bits(m) for n ≥ 2 and 2 for n < 2 (`construction_closed`). On any other value the run returns none at the price (6,0) (`not_a_number`).
+ 
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -9,7 +9,7 @@
+ -/
+ open Lean Elab Command LoomE3
+ 
+-def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
++def named : List Name := [`LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
+   `LoomE3.refused_agrees, `LoomE3.finishes_iff_covers, `LoomE3.finishes_iff, `LoomE3.account, `LoomE3.events_comparable,
+   `LoomE3.get_route_hidden, `LoomE3.add_range, `LoomE3.sub_range, `LoomE3.admitted_never_malformed,
+   `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_iff, `LoomE3.behaves_of_finished, `LoomE3.Parity.solves,
+@@ -34,7 +34,7 @@
+     unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
+   let mut count := 0
+   for (name, info) in env.constants.toList do
+-    if (`LoomE3).isPrefixOf name then
++    if (`LoomE3).isPrefixOf name || (`CertifiedWalk).isPrefixOf name then
+       if info matches .axiomInfo _ then throwError "added axiom {name}"
+       let bad := (← collectAxioms name).filter (!allowed.contains ·)
+       if !bad.isEmpty then throwError "{name} rests on {bad}"
+@@ -68,3 +68,21 @@
+     unless (s.program.defs[i]?.map fun x => (repr x).pretty) == some (repr wanted).pretty do
+       throwError "the shelf's program 09 has another definition {wanted.name}, or not at {i}"
+   logInfo m!"shelf: {(Edges.defs Edges.shelf).length} of the {s.program.defs.length} definitions of program 09 are those of Edges"
++
++-- Compare the complete decoder's resolved program (including all sites, entry and choice declarations).
++-- The original file bytes are sealed independently; layout is not part of the Lean Program.
++run_cmd do
++  let text ← IO.FS.readFile "../../../examples/09-shortest-walk/program.json"
++  let start := "{\"batch\":\"P\",\"start\":\"shelf\",\"context\":{\"admission\":\"A\",\"admission_map\":\"M\",\"build\":\"B\"," ++
++    "\"descriptors\":{\"canonical\":\"K0\",\"hash\":\"H0\",\"profile\":\"a3b-pair\"},\"export\":\"b\",\"program\":\"P\"," ++
++    "\"schedule\":\"no-external-interruption\",\"scope\":\"serial-root\"},\"admissions\":{\"h\":\"empty\"},\"offered\":[\"h\"]," ++
++    "\"grant\":{\"W\":1000,\"C\":100},\"selection\":[\"check\",\"entry\",1],"
++  let '{' :: members := text.toList.dropWhile Char.isWhitespace | throwError "shelf is no object"
++  let d ← match Decode.document (start ++ String.ofList members) with
++    | .ok d => pure d
++    | .error _ => throwError "shelf decode failed"
++  let .ok s := d.start | throwError "shelf has no start"
++  unless d.grounds.isEmpty && (repr s.program).pretty == (repr ShortestShelf.program).pretty do
++    throwError "full shelf program mismatch"
++  logInfo m!"complete shelf matches: {s.program.defs.length} definitions"
++#print axioms LoomE3.ShortestShelf.shelfShortestRun
+diff --git a/reference/lean/E3/LoomE3/Programs/Shortest/ConverseGuards.lean b/reference/lean/E3/LoomE3/Programs/Shortest/ConverseGuards.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/ConverseGuards.lean
+@@ -0,0 +1,49 @@
++import LoomE3.Programs.Shortest.ShelfSound
++namespace LoomE3.ShortestShelf
++open Edges
++
++/-- Operational forward bridge: if the actual checks and final tail succeed, the actual entry
++has an exact covering price.  This lemma does not yet prove the tail or certificate existence. -/
++theorem shelfForwardFromTail (q : Input) (a b : Nat)
++    (hc : checkOK q = true)
++    (hs : ((q.S.length == q.n) && q.S.all maskGood) = true)
++    (ht : ((q.T.length == q.n) && q.T.all maskGood) = true)
++    (hp : ((q.P.length == q.n) && q.P.all potGood) = true)
++    (tail : done finiteTail
++      [.empty,.empty,.empty,potsVal q.P,maskVal q.T,maskVal q.S,.empty,
++       q.graph,.nat q.n,.nat q.G.length,.nat q.s,.nat q.t,q.cert] (finiteResult a b)) :
++    ∃ p, Returns program q.encode (finiteResult a b) p := by
++  -- A direct guard chain, with each known passing Boolean rewritten before composition.
++  have hmaskS := maskComputes q.S q.n
++  have hmaskT := maskComputes q.T q.n
++  have hpotP := potComputes q.P q.n
++  rw [hs] at hmaskS
++  rw [ht] at hmaskT
++  rw [hp] at hpotP
++  obtain ⟨_,hmaskS⟩ := hmaskS
++  obtain ⟨_,hmaskT⟩ := hmaskT
++  obtain ⟨_,hpotP⟩ := hpotP
++  have hf : done finiteBody q.args (finiteResult a b) := by
++    unfold finiteBody
++    apply guardTrue
++    · exact ⟨_,computes_call (obtains_two (computes_len_tuple (computes_loc rfl)) computes_lit) rfl rfl (eq_computes 5 5)⟩
++    apply doneLet (v := maskVal q.S)
++    · exact ⟨_,computes_get_inside (computes_loc rfl) computes_lit rfl⟩
++    apply doneLet (v := maskVal q.T)
++    · exact ⟨_,computes_get_inside (computes_loc rfl) computes_lit rfl⟩
++    apply doneLet (v := potsVal q.P)
++    · exact ⟨_,computes_get_inside (computes_loc rfl) computes_lit rfl⟩
++    apply guardTrue
++    · exact ⟨_,computes_call (obtains_two (computes_loc rfl) (computes_loc rfl)) rfl rfl hmaskS⟩
++    apply guardTrue
++    · exact ⟨_,computes_call (obtains_two (computes_loc rfl) (computes_loc rfl)) rfl rfl hmaskT⟩
++    apply guardTrue
++    · exact ⟨_,computes_call (obtains_two (computes_loc rfl) (computes_loc rfl)) rfl rfl hpotP⟩
++    exact tail
++  have h := checkForward q (finiteResult a b) (fun _ => dispatchForward q _ hf)
++  rw [hc] at h
++  obtain ⟨_,h⟩ := h
++  exact ⟨_,program_returns_whole rfl rfl h⟩
++
++#print axioms shelfForwardFromTail
++end LoomE3.ShortestShelf
+diff --git a/reference/lean/E3/LoomE3.lean b/reference/lean/E3/LoomE3.lean
+--- a/reference/lean/E3/LoomE3.lean
++++ b/reference/lean/E3/LoomE3.lean
+@@ -14,3 +14,4 @@
+ import LoomE3.Names.Compare
+ import LoomE3.Decode
+ import LoomE3.Programs.Shortest.ShelfSound
++import LoomE3.Programs.Shortest.ConverseGuards
