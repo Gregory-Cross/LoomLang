@@ -1,0 +1,1 @@
+Additional exact-sums pow2 loop proof, same statement as bound original pow_call with arbitrary i,a. No explicit per-event Ask list; uses actual no_call/one_call and width obligations. Not integrated unless kernel passes; alternate weight-only whole proof remains independent.

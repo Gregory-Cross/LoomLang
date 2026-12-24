@@ -1,0 +1,20 @@
+import Price13_663
+open LoomE3 LoomE3.ExactCode646
+set_option maxRecDepth 100000
+set_option maxHeartbeats 60000000
+#eval ("m1n1g0-base",plainPrice (.tuple [(.nat 1),(.tuple [(.tuple [(.nat 0)])]),(.nat 1),(.nat 0),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)])]),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)])])]) 256)
+#eval ("m1n1g0-wrong",plainPrice (.tuple [(.nat 1),(.tuple [(.tuple [(.nat 0)])]),(.nat 2),(.nat 0),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)])]),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)])])]) 256)
+#eval ("m1n1g1-base",plainPrice (.tuple [(.nat 1),(.tuple [(.tuple [(.nat 1)])]),(.nat 1),(.nat 0),(.tuple [(.tuple [(.nat 1)]),(.tuple [(.nat 1)])]),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 1)])])]) 256)
+#eval ("m1n1g1-wrong",plainPrice (.tuple [(.nat 1),(.tuple [(.tuple [(.nat 1)])]),(.nat 2),(.nat 0),(.tuple [(.tuple [(.nat 1)]),(.tuple [(.nat 1)])]),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 1)])])]) 256)
+#eval ("m1n2g0-base",plainPrice (.tuple [(.nat 2),(.tuple [(.tuple [(.nat 0),(.nat 0)])]),(.nat 1),(.nat 0),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0),(.nat 0)])]),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 0),(.nat 0)])])]) 256)
+#eval ("m1n2g0-wrong",plainPrice (.tuple [(.nat 2),(.tuple [(.tuple [(.nat 0),(.nat 0)])]),(.nat 2),(.nat 0),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0),(.nat 0)])]),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 0),(.nat 0)])])]) 256)
+#eval ("m1n2g1-base",plainPrice (.tuple [(.nat 2),(.tuple [(.tuple [(.nat 0),(.nat 1)])]),(.nat 1),(.nat 0),(.tuple [(.tuple [(.nat 1)]),(.tuple [(.nat 0),(.nat 1)])]),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 0),(.nat 1)])])]) 256)
+#eval ("m1n2g1-wrong",plainPrice (.tuple [(.nat 2),(.tuple [(.tuple [(.nat 0),(.nat 1)])]),(.nat 2),(.nat 0),(.tuple [(.tuple [(.nat 1)]),(.tuple [(.nat 0),(.nat 1)])]),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 0),(.nat 1)])])]) 256)
+#eval ("m1n2g2-base",plainPrice (.tuple [(.nat 2),(.tuple [(.tuple [(.nat 1),(.nat 0)])]),(.nat 1),(.nat 0),(.tuple [(.tuple [(.nat 1)]),(.tuple [(.nat 1),(.nat 0)])]),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 1),(.nat 0)])])]) 256)
+#eval ("m1n2g2-wrong",plainPrice (.tuple [(.nat 2),(.tuple [(.tuple [(.nat 1),(.nat 0)])]),(.nat 2),(.nat 0),(.tuple [(.tuple [(.nat 1)]),(.tuple [(.nat 1),(.nat 0)])]),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 1),(.nat 0)])])]) 256)
+#eval ("m1n2g3-base",plainPrice (.tuple [(.nat 2),(.tuple [(.tuple [(.nat 1),(.nat 1)])]),(.nat 2),(.nat 0),(.tuple [(.tuple [(.nat 1)]),(.tuple [(.nat 1),(.nat 1)])]),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 1),(.nat 1)])])]) 256)
+#eval ("m1n2g3-wrong",plainPrice (.tuple [(.nat 2),(.tuple [(.tuple [(.nat 1),(.nat 1)])]),(.nat 3),(.nat 0),(.tuple [(.tuple [(.nat 1)]),(.tuple [(.nat 1),(.nat 1)])]),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 1),(.nat 1)])])]) 256)
+#eval ("m2n1g0-base",plainPrice (.tuple [(.nat 1),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)])]),(.nat 1),(.nat 0),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 0)])]),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)]),(.tuple [(.nat 0)]),(.tuple [(.nat 0)])])]) 256)
+#eval ("m2n1g0-wrong",plainPrice (.tuple [(.nat 1),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)])]),(.nat 2),(.nat 0),(.tuple [(.tuple [(.nat 0),(.nat 0)]),(.tuple [(.nat 0)])]),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)]),(.tuple [(.nat 0)]),(.tuple [(.nat 0)])])]) 256)
+#eval ("m2n1g1-base",plainPrice (.tuple [(.nat 1),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 1)])]),(.nat 1),(.nat 0),(.tuple [(.tuple [(.nat 0),(.nat 1)]),(.tuple [(.nat 1)])]),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)]),(.tuple [(.nat 1)]),(.tuple [(.nat 1)])])]) 256)
+#eval ("m2n1g1-wrong",plainPrice (.tuple [(.nat 1),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 1)])]),(.nat 2),(.nat 0),(.tuple [(.tuple [(.nat 0),(.nat 1)]),(.tuple [(.nat 1)])]),(.tuple [(.tuple [(.nat 0)]),(.tuple [(.nat 0)]),(.tuple [(.nat 1)]),(.tuple [(.nat 1)])])]) 256)

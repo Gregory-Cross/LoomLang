@@ -1,0 +1,1 @@
+Comparing 741 deterministic integer size cells m0..12,n0..36 step2,d∈{0,1,127}, no price outcomes. Refined 0650 exact candidate formula vs reader's concise 0646-dominating formula. All ratios exact fractions, larger short bound expected both coordinates. First shelf n3,m1,d3 additional.

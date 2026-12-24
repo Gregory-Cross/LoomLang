@@ -1,0 +1,3 @@
+import Price11
+open LoomE3 LoomE3.ExactPlan663
+#eval ("reader17",price11 (.tuple [(.nat 17),(.tuple [(.tuple [(.nat 0),(.nat 1)]),(.tuple [(.nat 1),(.nat 2)]),(.tuple [(.nat 2),(.nat 3)]),(.tuple [(.nat 3),(.nat 4)]),(.tuple [(.nat 4),(.nat 5)]),(.tuple [(.nat 5),(.nat 6)]),(.tuple [(.nat 6),(.nat 7)]),(.tuple [(.nat 7),(.nat 8)]),(.tuple [(.nat 8),(.nat 9)]),(.tuple [(.nat 9),(.nat 10)]),(.tuple [(.nat 10),(.nat 11)]),(.tuple [(.nat 11),(.nat 12)]),(.tuple [(.nat 12),(.nat 13)]),(.tuple [(.nat 13),(.nat 14)]),(.tuple [(.nat 14),(.nat 15)]),(.tuple [(.nat 15),(.nat 16)])]),(.nat 0),(.tuple [])]) 256)

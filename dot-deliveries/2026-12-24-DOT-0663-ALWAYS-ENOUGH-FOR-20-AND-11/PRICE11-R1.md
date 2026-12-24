@@ -1,0 +1,1 @@
+Before any build of Price11, noticed mechanical extraction stopped before the ruled-body impossibility case of the bound original bridge. R0 retained. R1 restores that exact last branch and #print axioms. No panel or hypothesis changed, no outcomes seen.

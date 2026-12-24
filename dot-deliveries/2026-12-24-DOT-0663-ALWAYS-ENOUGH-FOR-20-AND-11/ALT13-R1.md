@@ -1,0 +1,1 @@
+Before alternate build, replace R0 let by existential packaging of shorter concrete weight result, preserving the shape that the unchanged downstream proof consumes. This avoids introducing a new reducible name into simp. R0 retained; no alternate results seen.

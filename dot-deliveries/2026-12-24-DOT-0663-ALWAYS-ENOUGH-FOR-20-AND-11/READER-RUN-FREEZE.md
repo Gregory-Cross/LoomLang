@@ -1,0 +1,1 @@
+Separate frozen hand reader original 17-point path, empty evidence, M=17, R0 (36262312, 4679008), R2 (5328466, 687544); expect ordinary rejection truth.0 under precise source shape. Actual logical calculation if scheduled. No code or reader hypothesis tuning.
