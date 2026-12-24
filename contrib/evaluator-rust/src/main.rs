@@ -42,7 +42,10 @@ The second form is that of the tests of edition 3. It prints the event record of
 standard input, which has exactly BYTES bytes. OBSERVER is ordinary or linked-exact, and KEY is
 not used. A record that is longer than 1024 MiB is not printed, not even a part of it.
 
-Exit codes: 0 the run ended or has a report before entry, 1 the command or a file failed,
+Standard output has to be open for writing. If a write to it fails midway, a part of the answer or
+of the record can be left there, with exit code 1.
+
+Exit codes: 0 the run ended or has a report before entry, 1 the command, a file or a write failed,
 2 the document is refused or does not have BYTES bytes, 3 one of the three limits was reached,
 or the memory was too small for the record.";
 
@@ -110,10 +113,24 @@ fn record_options() -> Option<(Observer, String)> {
     (way == "program-stdin").then(|| (observer, bytes.to_string_lossy().into_owned()))
 }
 
-/// Prints the event record of the document on standard input, all of it or nothing.
+/// Standard output. Rust's own says nothing when it is only open for reading.
+#[cfg(unix)]
+fn output() -> io::Result<impl Write> {
+    use std::os::fd::AsFd;
+    Ok(std::fs::File::from(io::stdout().as_fd().try_clone_to_owned()?))
+}
+
+/// Standard output as Rust has it. Without that a Windows console does not show signs like ⟨.
+#[cfg(not(unix))]
+fn output() -> io::Result<impl Write> {
+    Ok(io::stdout().lock())
+}
+
+/// Prints the event record of the document on standard input. It begins only when the record is whole,
+/// but a write that fails midway leaves a part.
 fn record(observer: Observer, bytes: &str) -> Result<(), Failure> {
-    // First the buffer of the output, since the exit after a failed allocation asks for it too.
-    let mut out = io::stdout().lock();
+    // First the output, since the exit after a failed allocation asks for the buffer of Rust's own.
+    let mut out = output()?;
     memory::end_when_exhausted();
     let mut text = Vec::new();
     io::stdin().read_to_end(&mut text)?;
@@ -266,7 +283,7 @@ fn add_end<'a>(
 }
 
 fn print(members: Members, tags: &[Tag]) -> io::Result<()> {
-    let mut out = BufWriter::new(io::stdout().lock());
+    let mut out = BufWriter::new(output()?);
     Out::Object(members).write(&mut out, tags)?;
     out.write_all(b"\n")?;
     out.flush()

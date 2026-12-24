@@ -37,7 +37,14 @@ def record(document):
 
 def cases(folder):
     """Gives each case with what is found and what is wanted."""
-    endless = folder / "endless.json"
+    small, endless = folder / "small.json", folder / "endless.json"
+    small.write_bytes(canonical(start()))
+    for what, arguments in ("an answer", []), ("a record", record(canonical(start()))):
+        for where, target, mode in (("that is only open for reading", "/dev/null", "rb"), ("on a full disk", "/dev/full", "wb")):
+            with open(target, mode) as file:
+                code, _, message = call(arguments, small, file)
+            yield f"{what} for an output {where}", (code, message != ""), (1, True)
+
     endless.write_bytes(canonical(ENDLESS))
     form = record(canonical(ENDLESS))
     code, whole, message = call(form, endless)
