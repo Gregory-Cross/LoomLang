@@ -6,7 +6,7 @@ PROPOSED. **For Windows PowerShell 5.1.** One patch, `E4.patch`. It adds 73 file
 
 **Needed:** Python 3.9 or later, `elan`, 2.5 GB of free memory.
 
-SOURCE: every command of parts 2 and 3 was run on Linux, with the answers that stand here. The delivery before this one ran the build and `e4run` with Lean for Windows under Wine. **On Windows itself: NOT RUN.** If you see something other than what stands here, stop.
+SOURCE: every command was run on Linux with the answers that stand here, parts 1, 2 and 4 in PowerShell 7. The delivery before this one ran the build and `e4run` with Lean for Windows under Wine. **On Windows itself: NOT RUN.** If you see something other than what stands here, stop.
 
 ## 1. Apply
 
@@ -57,7 +57,7 @@ py -3 -B checks/testset.py; $LASTEXITCODE               # test set: 552 document
 Set-Location ..\..\..
 ```
 
-The quotation marks around `'@loomE3/LoomE3'` are needed: without them PowerShell takes the `@` for its own sign. If PELL.patch is in, checks 6 and 8 name what it brought, and pass.
+If PELL.patch is in, checks 6 and 8 name what it brought, and pass.
 
 `py -3 -B checks/faults.py` plants the 48 faults of the folder. It needs no repeating here.
 

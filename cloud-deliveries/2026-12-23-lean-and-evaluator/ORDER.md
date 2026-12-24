@@ -20,8 +20,8 @@ after edition 4, 3 applies
 after edition 4, 4 applies
 after edition 4, 5 applies
 after edition 4, 6 applies
-(b) first, then edition 4: e7de4e0702e361c6b898990c231e18655e004165
-edition 4 first, then (b): e7de4e0702e361c6b898990c231e18655e004165
+(b) first, then edition 4: bc777dc3ab43cfc82330464dbfe0eee040c2718c
+edition 4 first, then (b): bc777dc3ab43cfc82330464dbfe0eee040c2718c
 ```
 
 **Both orders end in the same tree, byte for byte.**
@@ -43,7 +43,7 @@ edition 4 first, then (b): e7de4e0702e361c6b898990c231e18655e004165
 | `INSTALL.md` of edition 4: digests of the two patches, the column "Tree after it", its base commit | to do, by a script, once this is in |
 | its step 10, the two images | the same command. **But `new_images.py` asks for the old `program.ml`** (`7c9bbac4…`) and stops. Use `b/pin.py REGULAR PROBE`, which asks for the sources that are there |
 | its source gate | against the probe image after this change, made before patch 1 |
-| its rows for the owner | the number is another one, NOT RUN |
+| its rows for the owner | the number is another one, NOT RUN. This change alone carries 2,971 against `main`, 3,002 against edition 4 |
 | the Lean text of edition 4 | nothing: it shares no file |
 | comparisons of edition 4 with the evaluator | nothing is lost: 3,000 drawn starts and the whole set give the same bytes on both evaluators |
 

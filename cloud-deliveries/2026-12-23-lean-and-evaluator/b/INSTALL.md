@@ -42,7 +42,7 @@ The image of today first, for the source gate. Afterwards this can't be made any
 ```powershell
 py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W\0-probe" --probe; $LASTEXITCODE     # a path, then 0
 foreach ($n in '1-ledger', '2-text', '3-sites', '4-words', '5-tree', '6-kept') { git apply --index "$P\patches\$K\$n.patch"; "$n $LASTEXITCODE" }     # six lines, each ends with 0
-git write-tree                                          # on 4f07c55f: 496163c2cffbdc25c234aece713fc1591f3d8356
+git write-tree                                          # on 4f07c55f: ae72aaaeefc427600a8125770746f8e13d701883
 py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W\1-regular"; $LASTEXITCODE           # "built evaluator differs from the regular reference", then 1. Right this once: the new image has no pin yet
 py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W\1-probe" --probe; $LASTEXITCODE     # the same with "probe", then 1
 py -3 -B "$P\pin.py" "$W\1-regular" "$W\1-probe"        # regular, probe, run.py, written
@@ -67,16 +67,17 @@ py -3 -I -B $T evaluator $E $HE --own-words | Where-Object { $_ -match 'OTHER WO
 ```
 
 ```powershell
-$S = (py -3 -B -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $S.Count     # 13
-foreach ($k2 in 'regular', 'probe') { foreach ($s in $S) { py -3 -B reference/ocaml/run.py run --build "$W\2-$k2" --out "$W\s-$k2-$s" --suite $s | Out-Null; if ($LASTEXITCODE) { "FAILED $k2 $s" } } }     # nothing, after some minutes
+$suites = (py -3 -B -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $suites.Count     # 13
+foreach ($kind in 'regular', 'probe') { foreach ($one in $suites) { py -3 -B reference/ocaml/run.py run --build "$W\2-$kind" --out "$W\s-$kind-$one" --suite $one | Out-Null; if ($LASTEXITCODE) { "FAILED $kind $one" } } }     # nothing, after some minutes
+(Get-ChildItem -Directory "$W\s-*").Count                # 26
 py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0
 py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources "$W\2-probe" --base "$W\0-probe" --ocaml-root $env:LOOM_OCAML_TOOLCHAIN | Set-Content "$W\gate.json"; $LASTEXITCODE     # 0
-(Get-Content "$W\gate.json" -Raw | ConvertFrom-Json).in_scope_count         # 0. These are the open guards
+py -3 -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$W\gate.json"     # 0 2971: no open guard, and the rows for the owner. With $K = 'four': 0 3002
 ```
 
 Only with `$K = 'four'`:
 
-```powershell-four
+```powershell
 foreach ($a in @($E), @($E, '--renamed'), @($B)) { $x = $a[0].Replace('\', '/'); py -3 -B compiler/m2/editions/E4/tests/run.py --set large $a[1..9] --cmd "$x {key} {observer} program-stdin {bytes}" | Select-Object -Last 1 }     # three lines, each ends with: Every run is a match
 ```
 

@@ -44,7 +44,7 @@ index f6a04f9968900c95e50fde9a4033d179c44fc0c3..5e723ef6b7d6a125ef2c0e407d39fc1d
    "ordinary": [
     0,
 diff --git a/reference/ocaml/tests/kept.py b/reference/ocaml/tests/kept.py
-index 21f523953f8f58f2feef3945983f7e2c194fba58..bf5091372debac7ea176014821ad1a4992e09c89 100644
+index 21f523953f8f58f2feef3945983f7e2c194fba58..b43010e1b69c9c7bc4a8cf015fae59db424eb7d0 100644
 --- a/reference/ocaml/tests/kept.py
 +++ b/reference/ocaml/tests/kept.py
 @@ -4,12 +4,12 @@
@@ -85,16 +85,19 @@ index 21f523953f8f58f2feef3945983f7e2c194fba58..bf5091372debac7ea176014821ad1a49
      # The eleven corners of dot/0378, chosen by its reviewer
      "hash-unknown-definition": (doc({"main": call(Y), X: fn("r", dict(r=["local", X + ".p"]))}, {}), None, "/program/definitions/" + Y),
      "hash-two-definitions": (doc({"main": call(Y), X: fn("r", dict(r=lit("k0"))), Y: fn("r", dict(r=["local", Y + ".p"]))}, {}), "1"),
-@@ -98,7 +107,7 @@ PROGRAMS = {
+@@ -98,8 +107,10 @@ PROGRAMS = {
      "repeated-parameters-pqp": (doc(dict(main=call("f", 3), f=fn("r", dict(r=lit()), "p", "q", "p")), {}), None, "/program/definitions/f/parameters/2"),
      "branches-022-with-else": (branches([0, 2, 2], True), "duplicate-branch-number"),
      "branches-01010": (branches([0, 1, 0, 1, 0], False), None, "4 pre-entry faults"),   # three numbers again, and case 2 has no branch
 -    "place-out-of-scope": (shared_out_of_scope(), None, "/program/definitions/main/sites/n3/1"),
 +    "place-out-of-scope": (shared_out_of_scope(), None, "/program/definitions/main/sites/n3/1\n"),    # and nothing about the profile, which is known
      "two-faults-definition-and-site": (doc(dict(main=fn("r", dict(r=["tuple", ["m", "n"]], m=["call", "gone", []], n=["length", "gone"]))), {}), None, "/program/definitions/gone"),
++    # A name that isn't there must not be read as another site
++    "a-site-that-is-missing": (doc(dict(main=fn("r", dict(r=["length", "gone"], s=lit()))), {}), None, "unknown site main.gone at /program/definitions/main/sites/gone\n"),
      # The place that a message names is a pointer into the file: ~ is written ~0, and / is ~1
      "place-with-both-escapes": (doc({"main": call("a~/b~1"), "a~/b~1": fn("~/", {"~/": ["length", "/~"]})}, {}), None, "/program/definitions/a~0~1b~01/sites/~1~0"),
-@@ -198,7 +207,7 @@ def main(evaluator, mode):
+     "reserved-faults-100000": (reserved(100000), None, "100000 pre-entry faults"),
+@@ -198,7 +209,7 @@ def main(evaluator, mode):
      for n, (most, code, size, last) in zip((SHORT, LONG), runs):
          if code or json.loads(last)["projection"].get("result") != n * (n + 1) // 2 or not most:
              bad.append("loop of %d turns: exit %d, %d KB, %r" % (n, code, most, last[-200:]))

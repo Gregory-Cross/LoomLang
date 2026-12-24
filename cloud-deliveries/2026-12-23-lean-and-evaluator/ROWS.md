@@ -9,7 +9,7 @@ SOURCE: the repository's own gate, unchanged, with OCaml 5.5.2 on Linux, the ver
 | after step 1, 2, 3, 4 | 18, 2,440, 2,917, 3,006 | 0 |
 | step 5 alone, against step 4 | 36 | 0 |
 
-The numbers of the reader before me are right. The totals with step 5 stand in [logs/gate.txt](logs/gate.txt).
+The numbers of the reader before me are right. **For the whole series of six: 2,971 rows on `main`, 3,002 on edition 4**, and no open guard ([logs/gate.txt](logs/gate.txt)).
 
 **What the 3,006 are.** 2,416 of them, four in five, say one thing: a line of the probe is written by `add_string`, `check_names` or `to_decimal`, and these functions have a new text. The other 590 lie in `program.ml` (556), `core.ml`, `json.ml` and `nat.ml`; 546 of these are marked `edited-evidence-or-owner`, that is, old rows near a line that changed, and 44 are marked new.
 
