@@ -1,4 +1,4 @@
-"""The documents of ../docs/a_asked.py and ../docs/g_gaps.py, each against a fault made for it.   python3 own_faults.py STARTS.jsonl RECORDS.jsonl PART PARTS
+"""The documents of ../docs/a_asked.py, g_gaps.py and h_rest.py, each against a fault made for it.   python3 own_faults.py STARTS.jsonl RECORDS.jsonl PART PARTS
 One line for each fault: what it is, the document written for it, does it fail, how many of the first 552 fail, which other new documents fail."""
 import sys
 import closed, lab
@@ -16,6 +16,15 @@ FAULTS = [
  ("rule-that-never-fits", "the last rule is tried first", [(P, "attempt 0 [] rules", "attempt 0 [] (List.rev rules)")]),
  ("mul-not-under-prim-is-refused", "the reader takes [\"mul\",left,right]", [(P, "  | (\"add\" | \"sub\") as op when tuple_mode ->\n", "  | \"mul\" when e4_mode -> let _, (x, (y, ())) = unpack j three xs in let left = text x in let right = text y in Primitive (Mul, (left, right))\n  | (\"add\" | \"sub\") as op when tuple_mode ->\n")]),
  ("ruled-call-stopped-before-quote ruled-call-stopped-hold ruled-call-stopped-commit", "a stop of the schedule at a call by rules tells the selection too", [(P, "      with Stopped (_, _, visit) as stop ->\n", "      with Boundary _ as stop -> (match callee.shape with Ruled _ -> selection 1 [\"phase\", str \"WorkCheck\"; \"selection\", str \"unreached\"] | Plain _ -> ()); raise stop\n      | Stopped (_, _, visit) as stop ->\n")]),
+ ("case-of-a-choice-declared-twice", "a constructor of a choice without a unique resolution is a ground of its own", [(P, "| Tag _ | No_count -> None)", "| No_count -> report \"undeclared-choice\" [] | Tag _ -> None)")]),
+ ("stored-case-of-a-choice-declared-twice", "so is a stored one", [(P, "| Unavailable -> false\n                    | Undeclared -> true", "| Unavailable -> true\n                    | Undeclared -> true")]),
+ ("length-of-a-case get-from-a-case get-at-a-case", "the header of a case says builtin_none, as in the older profiles", [(P, "| Case_node _ -> if e3 s.profile then [\"kind\",str \"case\"] else", "| Case_node _ -> if not (e3 s.profile) then [\"kind\",str \"case\"] else")]),
+ ("pattern-without-child-meets-a-payload", "a pattern without a child fits any payload", [(P, "| _ -> Some (obj [\"payload_depth\", i (depth + 1); \"reason\", str \"non-empty-payload\"]))", "| _ -> None)")]),
+ ("pattern-without-child-meets-the-empty-tuple", "a pattern without a child fits no payload", [(P, "| Tuple_node 0 -> None\n", "| Tuple_node 0 -> Some (obj [\"payload_depth\", i (depth + 1); \"reason\", str \"non-empty-payload\"])\n")]),
+ ("bare-none-meets-a-rule", "a binding of a rule doesn't show the origin of a none without a payment", [(P, "| Structural (origin, Some _) -> [\"argument_origin\", origin]\n                      | _ -> []) @\n                     [ (_loom_ord5_280077_0)", "| Structural (origin, Some _) -> []\n                      | _ -> []) @\n                     [ (_loom_ord5_280077_0)")]),
+ ("bare-none-is-analysed", "an analysis of a none without a payment shows no origin", [(P, "        let origin = match o.witness with Paid p -> paid_json p | Structural (origin, _) -> origin in\n        let subject_reference", "        let origin = match o.witness with Paid p -> paid_json p | Structural (origin, _) -> Json.Null in\n        let subject_reference")]),
+ ("screen-under-a-tuple-of-a-rule", "the screen doesn't look under a tuple in a rule", [(P, "        | Tuple members -> List.iter mark members\n        | Case (_, _, _, payload) -> mark payload", "        | Tuple members -> ()\n        | Case (_, _, _, payload) -> mark payload")]),
+ ("screen-under-a-case-of-a-rule", "the screen doesn't look under a case in a rule", [(P, "        | Tuple members -> List.iter mark members\n        | Case (_, _, _, payload) -> mark payload", "        | Tuple members -> List.iter mark members\n        | Case (_, _, _, payload) -> ()")]),
 ]
 
 
