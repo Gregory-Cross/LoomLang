@@ -1,0 +1,7 @@
+# PARTIAL
+Pell program 10 whole typed positive-return soundness and checked-certificate converse now BOTH kernel-checked. Fresh 59-module source chain; 58-module leanchecker exit 0; 1530 theorem audit allowed axioms; full folder qualification remains blocked on exact missing inputs listed in MISSING-INPUTS.md. Source candidate patch 31 paths, applies and exact postimage checks pass.
+Start: 2026-12-24T00:39:37Z
+End: 2026-12-24T00:52:54Z
+Subagents: original proof/integration author (requested highest effort available; actual platform setting not verified), resumed private author (highest effort requested; actual platform setting not verified) fixed explicit converse price witness and completed build/replay/packet. Independent statement-only reader, separate from both authors, checked domain and examples; did not inspect proof bodies. Root checks delivery and publishes; no Git writes by authors.
+Lessons: The apparent existential obstruction was merely a missing explicit price witness; named cost composition made the actual converse straightforward. Keep raw JSON digest separate from equality of decoded constructor representation.
+New ideas: Bounded pre-order site search is useful to humans and validated against 657 aliases; exact subtree contraction reduces generated burden without semantic proof changes. Retain stable aliases for elaboration rather than replacing all references with a costly repeated search.

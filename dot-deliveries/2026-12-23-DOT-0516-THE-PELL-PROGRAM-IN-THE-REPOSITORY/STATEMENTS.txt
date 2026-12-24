@@ -1,0 +1,14 @@
+/-- Program 10: the actual positive-mode return proves both coordinates least. -/
+theorem smallest (d a0 x y : Nat) (rs : List Pell501.Row) (actualPrice : Pair)
+    (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice) :
+    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧ ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X
+
+/-- The exact converse on the typed mode-zero domain with the true floor and
+right nonempty complete-period rows. The supplied coordinates must be least
+among natural positive Pell solutions. This proves existence of an exact
+price, not an arbitrary allowance or an interrupted return. -/
+theorem acceptsLeast (d a0 x y : Nat) (rs : List Pell501.Row)
+    (h : floorBound d a0) (hc : checkedRows d a0 (Pell495.start a0) rs)
+    (hy : 0<y) (hs : x*x=d*y*y+1)
+    (least : ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X) :
+    ∃ p, Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) p

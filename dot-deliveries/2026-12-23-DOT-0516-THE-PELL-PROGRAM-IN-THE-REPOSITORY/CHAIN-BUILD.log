@@ -1,0 +1,72 @@
+BUILD LoomE3.Programs.Pell10.Turn
+EXIT 0 32.67 s; 'Turn506.interior' depends on axioms: [propext, Quot.sound]
+'Turn506.lastTransfer' depends on axioms: [propext, Quot.sound]
+
+BUILD LoomE3.Programs.Pell10.Finish
+EXIT 0 2.3 s; 'Finish506.finishPositive' depends on axioms: [propext, Quot.sound]
+
+BUILD LoomE3.Programs.Pell10.JoinRows
+EXIT 0 2.26 s; 'JoinRows506.checkedAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinRows506.interiorFromChecks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinRows506.lastFromChecks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinRows506.smallestFromObserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD LoomE3.Programs.Pell10.InverseEntry
+EXIT 0 0.77 s; 'InverseEntry506.positiveEntryNecessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InverseEntry506.smallestFromObservedRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD LoomE3.Programs.Pell10.Reject0
+EXIT 0 14.08 s; 'Reject511.reject0' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD LoomE3.Programs.Pell10.Reject1
+EXIT 0 14.3 s; 'Reject511.reject1' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD LoomE3.Programs.Pell10.Reject2
+EXIT 0 4.36 s; 'Reject511.reject2' depends on axioms: [propext, Quot.sound]
+
+BUILD LoomE3.Programs.Pell10.PellWhole
+EXIT 0 1.42 s; 'PellWhole511.checkedFromIndices' depends on axioms: [propext, Quot.sound]
+'PellWhole511.rowInversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PellWhole511.smallest' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD LoomE3.Programs.Pell10.Converse
+EXIT 1 0.63 s; LoomE3/Programs/Pell10/Converse.lean:27:10: error: don't know how to synthesize placeholder for argument `w`
+context:
+d a0 x y : Nat
+rs : List Pell501.Row
+h : floorBound d a0
+hc : checkedRows d a0 (Pell495.start a0) rs
+ha : answer d a0 rs.length = (x, y)
+pe : Pair
+he : Passes shelf [inputV d a0 x y rs] mainRoot (env d a0 x y rs 0) loopRoot pe
+hlen : 0 < rs.length
+n : Nat := ⋯
+hn : n + 1 = rs.length
+ht : ∀ (j : Nat), j < n → ∃ p, Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j + 1)) loopRoot p
+cost : Nat → Pair := ⋯
+hturn : ∀ (j : Nat), j < n → Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j + 1)) loopRoot (cost j)
+pf : Pair
+hf : Computes shelf (env d a0 x y rs n) loopRoot (positiveReturn d a0 x y rs) pf
+hr : Returns shelf (inputV d a0 x y rs) (positiveReturn d a0 x y rs) (entryQuote.price + (pe + (upTo cost n + pf)))
+⊢ Pair
+LoomE3/Programs/Pell10/Converse.lean:11:77: error: unsolved goals
+d a0 x y : Nat
+rs : List Pell501.Row
+h : floorBound d a0
+hc : checkedRows d a0 (Pell495.start a0) rs
+ha : answer d a0 rs.length = (x, y)
+pe : Pair
+he : Passes shelf [inputV d a0 x y rs] mainRoot (env d a0 x y rs 0) loopRoot pe
+hlen : 0 < rs.length
+n : Nat := rs.length - 1
+hn : n + 1 = rs.length
+ht : ∀ (j : Nat), j < n → ∃ p, Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j + 1)) loopRoot p
+cost : Nat → Pair := fun j => if hj : j < n then Classical.choose ⋯ else { W := 0, C := 0 }
+hturn : ∀ (j : Nat), j < n → Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j + 1)) loopRoot (cost j)
+pf : Pair
+hf : Computes shelf (env d a0 x y rs n) loopRoot (positiveReturn d a0 x y rs) pf
+hr : Returns shelf (inputV d a0 x y rs) (positiveReturn d a0 x y rs) (entryQuote.price + (pe + (upTo cost n + pf)))
+⊢ ∃ p, Returns shelf (inputV d a0 x y rs) (Value.case { name := "pell", count := 3 } 0 Value.empty) p
+'PellWhole516.acceptsAnswer' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PellWhole516.acceptsLeast' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
