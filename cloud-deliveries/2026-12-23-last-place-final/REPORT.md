@@ -32,7 +32,7 @@ Statements are SOURCE (run or read here, Linux, gcc 13, OCaml 4.14.1), unless ma
 | 3. The sentence | six blind readers. The old one had more than one reading, and "no record shows" isn't true of a stop at the limit on open calls. Mended. 'May' stays |
 | 4. The manifest | names each call that is handed over (`hands`), for a4-pair only. The image check compares the list with the program. In 300 programs it agrees with my own count from the page's words, 2,658 calls |
 | 5. Faults | the five, each planted at least twice, and 14 of mine in the moves: a kept test notices every one ([FAULTS.md](FAULTS.md)). One second way got past the old patch 5, so I added a row |
-| 6. Drawn programs | 3,010 drawn, 1 not judged since the evaluator needed over 60 s. **15,043 of 15,046 runs equal**, at the price and one below too. The other 3 are one program whose answer is too long for the image to print; it says so and ends with exit 3 |
+| 6. Drawn programs | 3,010 drawn, 1 not judged since the evaluator needed over 60 s. **15,042 of 15,045 runs equal**, at the price and one below too. The other 3 are one program whose answer is too long for the image to print; it says so and ends with exit 3 |
 | Stops from outside | 30 programs, each event at three boundaries: 13,098 runs equal |
 | Memory refused | 30 programs, each request refused once alone and once with all after it: 69,392 runs, all exit 3, all given back |
 | 7. 300,000 turns | the table below |
@@ -56,7 +56,7 @@ The 3.4 MB are the tuple of 50,000 letters. At 50,000 turns it is the same numbe
 | On top of | Fits | Tested |
 |---|---|---|
 | the nine of `edition-four` | yes, with `5-page` | all of the parts above but the kept tests |
-| the fourteen of `edition-four-final` | yes, with `5-page-on-fourteen` | 48 runs of kept tests ([results/kept-tests.txt](results/kept-tests.txt)): exit 0, but for five. Four need a compiler for Windows in their last part; with GCC 16.2 that part ends with 0. `test_a1_import` needs a Windows module |
+| the fourteen of `edition-four-final` | yes, with `5-page-on-fourteen` | 49 runs of kept tests ([results/kept-tests.txt](results/kept-tests.txt)): exit 0, but for five. Four need a compiler for Windows in their last part; with GCC 16.2 that part ends with 0. `test_a1_import` needs a Windows module |
 | the seventeen of `edition-four-reader`, on main `841eb91f`. They appeared while I worked | yes, with `5-page-on-fourteen` | the kept tests of this change, `a4_set`, the gate's tests, 120 drawn programs |
 
 Main has moved on to `875e89ad`. It touches no file of this series.
