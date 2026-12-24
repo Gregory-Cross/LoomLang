@@ -1,0 +1,29 @@
+diff --git a/docs/start/stream-loop.py b/docs/start/stream-loop.py
+index fbaaf4074a58ea6c05833f2edfaab86f3254d2f2..866bfd4ba90fb4c1e1e6c85ec8ec106e42ee5c07 100644
+--- a/docs/start/stream-loop.py
++++ b/docs/start/stream-loop.py
+@@ -1,9 +1,10 @@
+ #!/usr/bin/env python3
+ """Run a start whose record is too long to keep: count the record and print the ending. Linux only.
+-usage: python3 docs/start/stream-loop.py BUILD START.json   (BUILD: the folder made by linux-quickstart.py)"""
++usage: python3 docs/start/stream-loop.py BUILD START.json [SECONDS]   (BUILD: the folder made by linux-quickstart.py; it ends a run after 120 s, or SECONDS)"""
+ import json, pathlib, resource, subprocess, sys, tempfile, threading
+ SECONDS, MEMORY = 120, 4 << 30
+ if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)   # numbers of any size
++if len(sys.argv) == 4 and sys.argv[3].isdigit(): SECONDS = int(sys.argv.pop())
+ if len(sys.argv) != 3: raise SystemExit(__doc__)
+ data = pathlib.Path(sys.argv[2]).read_bytes()
+ try: doc = json.loads(data); key = doc["batch"] + "/" + doc["start"]
+diff --git a/examples/20-ramsey-graph/README.md b/examples/20-ramsey-graph/README.md
+index c4ef7ea7549c92eb8bb8ebf842485be9383f6399..60f8925d9016396637d64550400dd373b5bc01f1 100644
+--- a/examples/20-ramsey-graph/README.md
++++ b/examples/20-ramsey-graph/README.md
+@@ -27,6 +27,8 @@ python3 examples/run.py 20-ramsey-graph
+ 
+ The run pays 23,089,655 work and 2,194,134 construction, and its record has 6.5 GB, too much for `run.py`. We ran it twice on Linux: with the evaluator, and as a program that `compiler/linux-compile.py` made as a trial. Both wrote the same 6,460,543,317 bytes, with the answer `ramsey.0(⟨⟩)`. The evaluator needed about 150 seconds, the compiled program about 35.
+ 
++**You can repeat it** with the evaluator alone. This keeps no record and allows 900 seconds; in the folder `LoomLang`, type `python3 docs/start/stream-loop.py ../loom-linux examples/20-ramsey-graph/graph-42.start.json 900`. With other work on the machine it took us 220 seconds. It must end with `Result: ramsey.0(⟨⟩)`, 23089655 work and 2194134 construction.
++
+ **What is proved, and what isn't.** The proof is about the program and a model of edition 4 in Lean. It covers every input. It isn't part of this version of the repository; it is on the public branch [`dot/0612-a-ramsey-graph-checked`](https://github.com/Gregory-Cross/LoomLang/tree/6be6e31be64500ee210a868fd6165e87794a24a5). That the evaluator, the compiler, gcc and the machine follow the model isn't proved; the equal records are evidence for it. That a number R(5, 5) exists at all is Ramsey's theorem of 1930 and isn't shown here.
+ 
+ Back to [the shelf](../README.md).
