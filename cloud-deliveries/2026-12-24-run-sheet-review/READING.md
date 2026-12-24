@@ -37,7 +37,7 @@ The visitor found four more unclear places, see REPORT.md. Two sentences that I 
 | 92 to 103 | `check` | **changed:** an empty PROGRAM is an error |
 | 105 to 116 | words, exits, signals | if printing fails (a full disk behind `>`), the exit isn't 0 although the sheet is there. A nit, left |
 
-**Simple enough?** Yes. One can read it in a quarter of an hour. Lines 39, 45, 68 (now 68 too) and 73 hold too much for one line. I left them, since each change needs a reader again.
+**Simple enough?** Yes. One can read it in a quarter of an hour. Lines 22, 68 and 114 hold too much for one line. I left them, since each change needs a reader again.
 
 ## Why `publish` was changed
 
