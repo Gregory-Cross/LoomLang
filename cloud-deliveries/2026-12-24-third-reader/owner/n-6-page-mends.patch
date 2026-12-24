@@ -1,0 +1,179 @@
+diff --git a/playground/README.md b/playground/README.md
+index 40be0dbcd315dcc9f8734bd105c97e5cb3180171..df9cf9d8deab986d077eb0ec754187a6f9e6f1b5 100644
+--- a/playground/README.md
++++ b/playground/README.md
+@@ -24,7 +24,7 @@ This is a second evaluator, for looking and learning. Edition 3 is followed as o
+ - Only the public outcome and the priced steps are modelled. The private records (single reads, holds, evidence, `start_context`) are not, and the output is not byte for byte that of the reference.
+ - Profiles other than a3a-pair, a3b-pair and a4-pair are refused.
+ - Very long values, programs and step lists are shown shortened. Allowances, and names outside a value, are not.
+-- "To the end" pauses after 100,000 steps or about two seconds. All steps are kept, so that you can step back. Edition 3 has no limit on that: a program that never ends takes more memory with each press. On edition 4 the page gives up after 1,000,000 steps, when the values made take more than 1 GB, or at an answer of one of the seven new operations with more than 1,000,000 binary digits. Then it says "Not finished", which is never one of Loom's own endings.
++- "To the end" pauses after 100,000 steps or about two seconds. All steps are kept, so that you can step back. Edition 3 has no limit on that: a program that never ends takes more memory with each press. On edition 4 the page gives up after 1,000,000 steps, when the values made and the allowances noted at each step take more than 1 GB, or at an answer of one of the seven new operations with more than 1,000,000 binary digits. Then it says "Not finished", which is never one of Loom's own endings.
+ - Invisible characters, blanks other than the space, and characters that turn the writing direction are written out, such as `\u{202e}`. Right-to-left letters are drawn from left to right, so that they cannot move a number.
+ 
+ ## Tests
+diff --git a/playground/app.js b/playground/app.js
+index 5daabbe204b54cc914624b2e2588dd808e30e8a3..00e3deb4b4ffdbbead56906a6de5fd76f42ef6bf 100644
+--- a/playground/app.js
++++ b/playground/app.js
+@@ -159,6 +159,17 @@
+     xor: "each binary digit is 1 where exactly one number has a 1",
+   };
+ 
++  /** Where the working space in the work of an operation of edition 4 comes from (T in table E4-b). */
++  function spaceText({ site, operands: [x, y] }, space) {
++    const counters = site.op === "mul" || site.op === "divmod" ? 8n : 4n;
++    const digits = site.op === "mul" ? x.width + y.width : site.op === "divmod" && x.width >= y.width ? x.width + 2n : 0n;
++    const each = (space - digits) / counters;
++    const y1 = (1n << y.width) - 1n; // the largest number as long as the second one
++    const most = 2n * (2n + (site.op === "shr" ? x.width : site.op !== "shl" ? x.width + y.width : x.value === 0n ? 1n : x.width + y1));
++    const kept = digits === 0n ? "" : site.op === "mul" ? `, and ${digits} for the digits of the answer while they are found` : `, and ${digits} for the digits of the quotient and of the rest still to be divided`;
++    return `room for notes while it works: ${counters} counters of ${each} binary digits each, so that each can count to ${most}${kept}. The lengths of the two numbers alone fix all this`;
++  }
++
+   const list = (items) => element("ul", "", ...items.map((item) => element("li", "", item)));
+ 
+   function capped(items, total) {
+@@ -205,6 +216,8 @@
+     const { parts } = event.parts ? event : Loom.quote(event.site.op, event.operands, event.before[0]);
+     if (event.certified) row("Work", `more than ${event.before[0]}, which is all that is left. The width of the second number alone shows it, so the price is not worked out`);
+     else row("Work", element("b", "", `${work}`), ` = ${parts.map(([label, amount]) => `${amount} (${label})`).join(" + ")}`);
++    const space = MEANS[event.site.op] && parts.find(([label]) => label === "working space");
++    if (space && space[1] > 0n) row("Working space", spaceText(event, space[1]));
+     const { possible } = event;
+     if (construction === null) row("Construction", `not measured, because work ran out first; ${possible.members ? possible.members.join(" or ") : `between ${possible.low} and ${possible.high}`}`);
+     else if (construction === 0n) row("Construction", element("b", "", "0"), ", nothing new is built");
+@@ -271,7 +284,7 @@
+     } else {
+       lines.push(element("b", "", "Interrupted: "), `${outcome.cause} (${event.status.replace("interrupted ", "at ")} of ${event.site.name}).`);
+     }
+-    const paid = `Paid in all: ${start.grant.get("W") - run.work} work and ${start.grant.get("C") - run.construction} construction.`;
++    const paid = `Paid ${outcome.kind === "incomplete" ? "so far" : "in all"}: ${start.grant.get("W") - run.work} work and ${start.grant.get("C") - run.construction} construction.`;
+     box.className = outcome.kind === "result" ? "good" : outcome.kind === "incomplete" ? "unfinished" : "bad";
+     box.replaceChildren(element("p", "", ...lines), element("p", "", paid));
+     if (observer === "linked-exact" && outcome.kind === "incomplete") add(box, element("p", "", "The price of the selected step is reported only for a finished run."));
+@@ -317,7 +330,7 @@
+     const event = run.events[at - 1];
+     const ended = run.outcome && at === run.events.length;
+ 
+-    $("position").textContent = at === 0 ? "Before the first step" : `Step ${at}${run.outcome ? ` of ${run.events.length}` : ""}`;
++    $("position").textContent = at === 0 ? "Before the first step" : `Step ${at}${!run.outcome ? "" : run.outcome.kind === "incomplete" ? ` of the ${run.events.length} made here` : ` of ${run.events.length}`}`;
+     $("first").disabled = $("back").disabled = at === 0;
+     $("forward").disabled = $("last").disabled = ended;
+     drawAllowances(event);
+diff --git a/playground/examples.js b/playground/examples.js
+index 2007583cb40d6d276db418bebdcd96606af082d3..7f6b108e40745c225b71dbbee91ff19f205fe95a 100644
+--- a/playground/examples.js
++++ b/playground/examples.js
+@@ -309,7 +309,7 @@
+     {
+       id: "edition4-divmod",
+       title: "18. Edition 4: quotient and remainder",
+-      text: "17 divided by 5: the answer is the pair ⟨3,2⟩, since 17 = 3 × 5 + 2. The division costs 95 work and 7 construction: 2 for the binary digits of 3, 2 for those of 2, and 3 for the pair. Now open the start document below, change the 17 after \"number\" to 23, and press \"Run this document\". 23 has as many binary digits as 17, so the division costs 95 work again. But the quotient is now 4, one digit longer than 3, and construction rises to 8. Unless you divide by 0, the work follows from the lengths of the two numbers alone; the construction is known only when the answer is.",
++      text: "17 divided by 5: the answer is the pair ⟨3,2⟩, since 17 = 3 × 5 + 2. The division costs 95 work and 7 construction: 2 for the binary digits of 3, 2 for those of 2, and 3 for the pair. Now open the start document below, change the 17 after \"number\" to 23, and press \"Run this document\". 23 has as many binary digits as 17, so the division costs 95 work again. But the quotient is now 4, one digit longer than 3, and construction rises to 8. Dividing by 0 (put 0 for the 5 after \"divisor\") gives ⟨0,17⟩ for only 10 work and 3 construction, since there is nothing to divide. Otherwise the work follows from the lengths of the two numbers alone; the construction is known only when the answer is.",
+       document: start("edition4-divmod", {
+         profile: "a4-pair",
+         pool: { number: 17, divisor: 5 },
+diff --git a/playground/index.html b/playground/index.html
+index 6a6550b60a7806a3b0353380a0bed456f96db62a..854f04e9345ad4bdad56197f152987fd38b122cb 100644
+--- a/playground/index.html
++++ b/playground/index.html
+@@ -26,7 +26,7 @@
+           <li>Both editions: <code>add</code>, <code>sub</code> (never below 0), <code>compare</code>.</li>
+           <li>Edition 4 only: <code>mul</code> (product), <code>divmod</code> (quotient and remainder, as a pair), <code>shl</code> and <code>shr</code> (times or divided by a power of 2), <code>and</code>, <code>or</code>, <code>xor</code> (binary digit by binary digit).</li>
+         </ul>
+-        <p>Tuples have forms of their own in both: <code>["tuple",[…]]</code>, <code>["get",tuple,position]</code> <code>["length",tuple]</code>. Here too <code>tuple</code> and <code>position</code> are names of other expressions, not numbers; the first position is 0. A constant stands in the <code>pool</code> under a name, and an expression <code>["literal",name]</code> reads it. Examples 18 and 19 are of edition 4.</p>
++        <p>Tuples have forms of their own in both: <code>["tuple",[…]]</code>, <code>["get",tuple,position]</code> and <code>["length",tuple]</code>. Here too <code>tuple</code> and <code>position</code> are names of other expressions, not numbers; the first position is 0. A constant stands in the <code>pool</code> under a name, and an expression <code>["literal",name]</code> reads it. Examples 18 and 19 are of edition 4.</p>
+       </details>
+       <details id="editor">
+         <summary>Start document (JSON): view, edit or open your own</summary>
+diff --git a/playground/loom.js b/playground/loom.js
+index 7e71ba590515f419da7f3635b794650877ad4e16..965ebc55b65b5e500d00f18bace936c429533ffe 100644
+--- a/playground/loom.js
++++ b/playground/loom.js
+@@ -21,8 +21,6 @@
+ 
+   /** The document is not a start that its edition accepts. Nothing runs. */
+   class DocumentError extends Error {}
+-  /** The run would go on, but not on this page (E4-e, Limits of a build). */
+-  class BrowserLimit extends Error {}
+   let edition = 3; // of the document being read, for the messages
+ 
+   const refuse = (where, what) => {
+@@ -295,7 +293,7 @@
+   // Limits of this page for edition 4. They are no rule of the language. All
+   // steps are kept for stepping back: some 500 MB for a million small ones.
+   const E4_BITS = 1000000n; // digits of one new value
+-  const E4_KEPT = 8000000000n; // digits of all new values together, 1 GB
++  const E4_KEPT = 8000000000n; // digits of all new values and of the allowances after each step, 1 GB
+   const E4_EVENTS = 1000000; // steps
+   const STRUCTURAL = ["let", "case_of"]; // no event and no price of their own
+ 
+@@ -835,7 +833,6 @@
+             return { parts: [], work: null, construction: null, possible: { symbolic: true,
+               low: "2^"+(b-1n)+" + "+a, high:"2^"+b+" + "+a+" − 1" }, certified: true };
+           }
+-          if(b>E4_BITS)throw new BrowserLimit("the price of this shift has more than 1,000,000 binary digits");
+           const u=(1n<<b)-1n; R=a+u;T=4n*bits(2n*(R+2n));gamma=b+R;
+           possible=range(a+lower(),a+u);measure=()=>a+y.value;
+         }
+@@ -924,7 +921,8 @@
+       this.construction = start.grant.get("C");
+       this.events = [];
+       this.outcome = null;
+-      this.kept = 0n; // digits of the new values, for E4_KEPT
++      this.kept = 0n; // digits of what the steps keep, for E4_KEPT
++      this.balances = bits(this.work) + bits(this.construction); // at most this for the two allowances of one step
+       this.sample = null; // linked-exact: the selected debit and what was left
+       this.activations = 0n;
+       this.visits = new Map();
+@@ -1000,10 +998,7 @@
+       };
+ 
+       if (interrupt === "before-quote") return stop("interrupted before-quote", { kind: "stop", cause: schedule.cause });
+-      let quoted;
+-      try { quoted = quote(site.op, operands, this.work); }
+-      catch (error) { if (!(error instanceof BrowserLimit)) throw error;
+-        return stop("incomplete", {kind:"incomplete",cause:error.message}); }
++      const quoted = quote(site.op, operands, this.work);
+       const { work, construction: known, possible, size, certified } = quoted;
+       if (this.start.profile === "a4-pair") { event.parts = quoted.parts; event.certified=!!certified; }
+       if (certified) { event.price=[null,null];event.possible=possible;
+@@ -1021,8 +1016,8 @@
+       // but before committing or allocating a large result (E4-e).
+       if (this.start.profile === "a4-pair") {
+         if (NEW_PRIMITIVES.includes(site.op) && construction > E4_BITS) return stop("incomplete", { kind: "incomplete", cause: "the answer of this step has more than 1,000,000 binary digits" });
+-        this.kept += construction;
+-        if (this.kept > E4_KEPT) return stop("incomplete", { kind: "incomplete", cause: "the values of this run take more than 1 GB" });
++        this.kept += construction + this.balances;
++        if (this.kept > E4_KEPT) return stop("incomplete", { kind: "incomplete", cause: "the values and allowances of this run take more than 1 GB" });
+       }
+       this.work -= work;
+       this.construction -= construction;
+@@ -1184,5 +1179,5 @@
+     return { run: new Run(start, observer) };
+   }
+ 
+-  return { DocumentError, BrowserLimit, decode, readStart, admit, quote, show, inOrder };
++  return { DocumentError, decode, readStart, admit, quote, show, inOrder };
+ });
+diff --git a/playground/test/edition4.mjs b/playground/test/edition4.mjs
+index 94573c5eb2e9d48dfe43b24a03c8379da90488a2..f6a6f4512ee50751091d3c725f518182ea7d6d99 100644
+--- a/playground/test/edition4.mjs
++++ b/playground/test/edition4.mjs
+@@ -80,6 +80,16 @@ for (const [op, x, y] of [["mul", big(600000), big(600000) - 1n], ["divmod", big
+   check(`${op} over the limit, stop at hold`, ends(run({ op, x, y, schedule: hold })), ["stop", "test", false]);
+   check(`${op} over the limit`, ends(run({ op, x, y })), ["incomplete", "", false]);
+ }
++{
++  // A price with more than a million digits is refused like any other. (The page once gave up there.)
++  const y = big(1000004);
++  check("a shift with a very long price, W too small", ends(run({ op: "shl", x: 1, y, W: 1n << 1000003n })), ["stop", "work", false]);
++  check("the same, C too small", ends(run({ op: "shl", x: 1, y, W: 1n << 1000006n, C: 5 })), ["stop", "construction", false]);
++  // Every step notes what is left, so long allowances count towards the 1 GB: 3,400,000 digits a step here.
++  const f = { parameters: ["m"], root: "k", sites: { k: ["call", "f", ["l"]], l: ["local", "f.m"] } };
++  const { r } = run({ x: 1, y: 2, W: 1n << 3400000n, sites: { n: ["call", "f", ["left"]], right: undefined }, definitions: { f } });
++  check("a long allowance in a loop without end", [r.outcome.kind, r.events.length > 2000 && r.events.length < 2400], ["incomplete", true]);
++}
+ check("a short answer from long numbers", ends(run({ op: "and", x: big(1100000), y: 7 })), ["result", "7", true]);
+ {
+   // 12,000 turns: more than 100,000 steps, all in last place.

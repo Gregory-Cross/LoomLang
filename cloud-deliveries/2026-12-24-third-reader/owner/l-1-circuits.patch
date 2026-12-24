@@ -1,0 +1,317 @@
+diff --git a/examples/22-circuits/README.md b/examples/22-circuits/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c27b82d2a3999dfe9819c2b2f069c16ccb9496a
+--- /dev/null
++++ b/examples/22-circuits/README.md
+@@ -0,0 +1,44 @@
++# Do two circuits always say the same?
++
++`circuit.0(⟨⟩)` means: the two circuits agree on every input. `circuit.1(j)` means: they don't, and j is an input on which they differ.
++
++Add two numbers of three binary digits. Is there a carry at the end, that is, is the sum 8 or more? At school the carry goes from place to place, and each place waits for the one before. With 64 places that is a long wait. A fast adder asks each place, all at the same time, whether it makes a carry (both digits are 1) and whether it passes one on (at least one is 1). Then it looks at every way to a last carry side by side: the highest place makes one; or the middle makes one and the highest passes it on; or the lowest makes one and both others pass it on. [input-1.json](input-1.json) has both, and the answer is that they agree on all 64 inputs.
++
++In [input-2.json](input-2.json) one gate of the fast circuit is wrong: a carry from the lowest place is handed to the highest without a look at the middle one. On 62 of the 64 inputs that makes no difference. The answer is `circuit.1(13)`. 13 is 001101 in binary; its three digits from the right are the first number, 101, which is 5, and the next three the second, 001, which is 1. The sum is 6, there is no carry, and the wrong circuit reports one. (The only other such input is 41, which is 1 + 5.)
++
++An input is `[n, A, B]`. It stands in the file under `data`; `grant` is the allowance, W for work and C for construction. A circuit is a list of gates `[kind, a, b]`: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*, which takes one line and names it twice. There is at least one input line; these lines have the numbers 0 to n − 1, and each gate writes the next line. It may read any line before its own. The last line is what the circuit says. Anything else, such as a gate that reads a later line, gets `truth.0(⟨⟩)`, which says nothing about circuits.
++
++## All inputs at once, and what that costs
++
++The program puts the values of a line for all inputs into one long number, one binary digit for each input. A gate is then one operation on two such numbers. In the end the two last lines must be the same number; if not, a digit in which they differ is the j of the answer.
++
++Each further input line doubles the number of inputs, and the length of the numbers. We compared "are all lines 1?" with a circuit that always says 0. They differ on one input only, the last, so that a test with some inputs chosen by chance would nearly always miss it. The *record* is the list of steps that a run writes:
++
++| Input lines | Inputs | Work | Record | Time |
++|---:|---:|---:|---:|---:|
++| 8 | 256 | 72380 | 14 MB | 0.4 s |
++| 10 | 1024 | 260628 | 19 MB | 0.6 s |
++| 12 | 4096 | 1100834 | 25 MB | 2 s |
++| 14 | 16384 | 4908780 | 34 MB | 10 s |
++| 16 | 65536 | 22053327 | 52 MB | 107 s |
++
++`run.py` answers up to 13 lines, if you raise W and C to 10000000; at 14 the numbers have more than the 4300 decimal digits that Python reads. For the last two rows we ran the evaluator without it. An adder for numbers of 64 digits has 128 input lines. Tools for that don't go through all inputs; this program shows what the question means, not how industry answers it.
++
++## What is proved
++
++With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), if the program is run by the rules of edition 4 as they are written down there, for any number of gates and of input lines from 1 on: with `circuit.0` the last lines agree whatever the input lines carry; with `circuit.1(j)` they differ on j; and every right question gets one of the two, if the allowance is large enough. So here a no is as good as a yes. That the evaluator follows the rules has been tested, not proved.
++
++The first 17 of the program's 24 definitions are those of [program 18](../18-sorting-network/README.md), and so are the proofs about them. Some of them aren't used here.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json), school and fast | `Result: circuit.0(⟨⟩)` | 49774 work and 5177 construction |
++| [input-2.json](input-2.json), with the wrong gate | `Result: circuit.1(13)` | 52551 work and 5488 construction |
++
++```sh
++python3 examples/run.py 22-circuits
++```
++
++**Your own circuits:** copy `input-1.json`, change the gates and add `--input` with your file. Try to find the wrong sum yourself before you run it.
++
++Back to [the shelf](../README.md).
+diff --git a/examples/22-circuits/answers.json b/examples/22-circuits/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0eb5d8189b98b2aa95f748865ac2e82d4c536012
+--- /dev/null
++++ b/examples/22-circuits/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": "circuit.0(⟨⟩)"
++    },
++    "paid": [
++      49774,
++      5177
++    ],
++    "sha256": "0c6556f50d8444b6a6fffeec5a0680c32acf1ca2a6e2d9d76dc794d95ba68bc7"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": "circuit.1(13)"
++    },
++    "paid": [
++      52551,
++      5488
++    ],
++    "sha256": "4b7e607961c76a4925240c3ef35bae4fb369c3144769724b7960ee8648b2ab63"
++  }
++]
+diff --git a/examples/22-circuits/input-1.json b/examples/22-circuits/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d647721a2e58f4df2318721c8a05116910206da2
+--- /dev/null
++++ b/examples/22-circuits/input-1.json
+@@ -0,0 +1,5 @@
++{"data": [
++  6,
++  [[0, 0, 3], [0, 1, 4], [2, 1, 4], [0, 8, 6], [1, 7, 9], [0, 2, 5], [2, 2, 5], [0, 12, 10], [1, 11, 13]],
++  [[0, 0, 3], [0, 1, 4], [0, 2, 5], [1, 1, 4], [1, 2, 5], [0, 10, 7], [0, 10, 9], [0, 12, 6], [1, 8, 11], [1, 14, 13]]],
++ "grant": {"W": 1000000, "C": 100000}}
+diff --git a/examples/22-circuits/input-2.json b/examples/22-circuits/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..403a26ed67324ddd2e6c908d587728f0151126e0
+--- /dev/null
++++ b/examples/22-circuits/input-2.json
+@@ -0,0 +1,5 @@
++{"data": [
++  6,
++  [[0, 0, 3], [0, 1, 4], [2, 1, 4], [0, 8, 6], [1, 7, 9], [0, 2, 5], [2, 2, 5], [0, 12, 10], [1, 11, 13]],
++  [[0, 0, 3], [0, 1, 4], [0, 2, 5], [1, 1, 4], [1, 2, 5], [0, 10, 7], [0, 10, 9], [0, 10, 6], [1, 8, 11], [1, 14, 13]]],
++ "grant": {"W": 1000000, "C": 100000}}
+diff --git a/examples/22-circuits/program.json b/examples/22-circuits/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a0339646eb1393ee3ebf2b6db704547eef880e1
+--- /dev/null
++++ b/examples/22-circuits/program.json
+@@ -0,0 +1,209 @@
++{
++"declarations": [["sorting", 2], ["circuit", 2]], "builtin_pool": ["empty", "none"], "pool": {"zero": 0, "one": 1, "two": 2,
++"three": 3, "four": 4, "empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"], "false": ["case", "truth", 2, 0,
++"empty"]},
++"program": {"entry": "circuit", "definitions": {
++"eqResult": {"parameters": ["x"], "rules": [{"patterns": [["con", "order", 1, []]], "body": "yes"}, {"patterns": [["var", "v"]],
++"body": "no"}], "sites": {"yes": ["literal", "one"], "no": ["literal", "zero"]}},
++"ltResult": {"parameters": ["x"], "rules": [{"patterns": [["con", "order", 0, []]], "body": "yes"}, {"patterns": [["var", "v"]],
++"body": "no"}], "sites": {"yes": ["literal", "one"], "no": ["literal", "zero"]}},
++"eq": {"parameters": ["a", "b"], "root": "s0", "sites": {"s0": ["call", "eqResult", ["s1"]], "s1": ["prim", "compare", ["s2",
++"s3"]], "s2": ["local", "eq.a"], "s3": ["local", "eq.b"]}},
++"lt": {"parameters": ["a", "b"], "root": "s0", "sites": {"s0": ["call", "ltResult", ["s1"]], "s1": ["prim", "compare", ["s2",
++"s3"]], "s2": ["local", "lt.a"], "s3": ["local", "lt.b"]}},
++"repeat": {"parameters": ["v", "span", "N"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s16"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "lt", ["s3", "s4"]], "s3": ["local", "repeat.span"], "s4": ["local",
++"repeat.N"], "s5": ["literal", "one"], "s6": ["call", "repeat", ["s7", "s12", "s15"]], "s7": ["prim", "or", ["s8", "s9"]], "s8":
++["local", "repeat.v"], "s9": ["prim", "shl", ["s10", "s11"]], "s10": ["local", "repeat.v"], "s11": ["local", "repeat.span"],
++"s12": ["prim", "add", ["s13", "s14"]], "s13": ["local", "repeat.span"], "s14": ["local", "repeat.span"], "s15": ["local",
++"repeat.N"], "s16": ["local", "repeat.v"]}},
++"column": {"parameters": ["h", "N"], "root": "s0", "sites": {"s0": ["call", "repeat", ["s1", "s8", "s11"]], "s1": ["prim", "shl",
++["s2", "s7"]], "s2": ["prim", "sub", ["s3", "s6"]], "s3": ["prim", "shl", ["s4", "s5"]], "s4": ["literal", "one"], "s5": ["local",
++"column.h"], "s6": ["literal", "one"], "s7": ["local", "column.h"], "s8": ["prim", "add", ["s9", "s10"]], "s9": ["local",
++"column.h"], "s10": ["local", "column.h"], "s11": ["local", "column.N"]}},
++"build": {"parameters": ["n", "N", "cols"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "build.n"], "s4": ["literal", "zero"],
++"s5": ["literal", "one"], "s6": ["local", "build.cols"], "s7": ["let", "s8", "s11"], "s8": ["prim", "sub", ["s9", "s10"]], "s9":
++["local", "build.n"], "s10": ["literal", "one"], "s11": ["call", "build", ["s12", "s13", "s14"]], "s12": ["local", "build.s7"],
++"s13": ["local", "build.N"], "s14": ["tuple", ["s15", "s20"]], "s15": ["call", "column", ["s16", "s19"]], "s16": ["prim", "shl",
++["s17", "s18"]], "s17": ["literal", "one"], "s18": ["local", "build.s7"], "s19": ["local", "build.N"], "s20": ["local",
++"build.cols"]}},
++"at": {"parameters": ["cols", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s9"], "s1": ["prim",
++"compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "at.i"], "s4": ["literal", "zero"], "s5":
++["literal", "one"], "s6": ["get", "s7", "s8"], "s7": ["local", "at.cols"], "s8": ["literal", "zero"], "s9": ["call", "at", ["s10",
++"s13"]], "s10": ["get", "s11", "s12"], "s11": ["local", "at.cols"], "s12": ["literal", "one"], "s13": ["prim", "sub", ["s14",
++"s15"]], "s14": ["local", "at.i"], "s15": ["literal", "one"]}},
++"put": {"parameters": ["cols", "i", "v"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s11"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "put.i"], "s4": ["literal", "zero"], "s5":
++["literal", "one"], "s6": ["tuple", ["s7", "s8"]], "s7": ["local", "put.v"], "s8": ["get", "s9", "s10"], "s9": ["local",
++"put.cols"], "s10": ["literal", "one"], "s11": ["tuple", ["s12", "s15"]], "s12": ["get", "s13", "s14"], "s13": ["local",
++"put.cols"], "s14": ["literal", "zero"], "s15": ["call", "put", ["s16", "s19", "s22"]], "s16": ["get", "s17", "s18"], "s17":
++["local", "put.cols"], "s18": ["literal", "one"], "s19": ["prim", "sub", ["s20", "s21"]], "s20": ["local", "put.i"], "s21":
++["literal", "one"], "s22": ["local", "put.v"]}},
++"step": {"parameters": ["cols", "i", "j"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["call", "at", ["s2", "s3"]],
++"s2": ["local", "step.cols"], "s3": ["local", "step.i"], "s4": ["let", "s5", "s8"], "s5": ["call", "at", ["s6", "s7"]], "s6":
++["local", "step.cols"], "s7": ["local", "step.j"], "s8": ["call", "put", ["s9", "s15", "s16"]], "s9": ["call", "put", ["s10",
++"s11", "s12"]], "s10": ["local", "step.cols"], "s11": ["local", "step.i"], "s12": ["prim", "and", ["s13", "s14"]], "s13":
++["local", "step.s0"], "s14": ["local", "step.s4"], "s15": ["local", "step.j"], "s16": ["prim", "or", ["s17", "s18"]], "s17":
++["local", "step.s0"], "s18": ["local", "step.s4"]}},
++"valid": {"parameters": ["n", "net", "s", "k"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "valid.k"], "s4": ["local", "valid.s"],
++"s5": ["literal", "one"], "s6": ["literal", "one"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9": ["local",
++"valid.net"], "s10": ["local", "valid.k"], "s11": ["case_of", "s12", "order", [[1, "s18"]], "s47"], "s12": ["prim", "compare",
++["s13", "s17"]], "s13": ["call", "eq", ["s14", "s16"]], "s14": ["length", "s15"], "s15": ["local", "valid.s7"], "s16": ["literal",
++"two"], "s17": ["literal", "one"], "s18": ["let", "s19", "s22"], "s19": ["get", "s20", "s21"], "s20": ["local", "valid.s7"],
++"s21": ["literal", "zero"], "s22": ["let", "s23", "s26"], "s23": ["get", "s24", "s25"], "s24": ["local", "valid.s7"], "s25":
++["literal", "one"], "s26": ["case_of", "s27", "order", [[1, "s32"]], "s46"], "s27": ["prim", "compare", ["s28", "s31"]], "s28":
++["call", "lt", ["s29", "s30"]], "s29": ["local", "valid.s18"], "s30": ["local", "valid.s22"], "s31": ["literal", "one"], "s32":
++["case_of", "s33", "order", [[1, "s38"]], "s45"], "s33": ["prim", "compare", ["s34", "s37"]], "s34": ["call", "lt", ["s35",
++"s36"]], "s35": ["local", "valid.s22"], "s36": ["local", "valid.n"], "s37": ["literal", "one"], "s38": ["call", "valid", ["s39",
++"s40", "s41", "s42"]], "s39": ["local", "valid.n"], "s40": ["local", "valid.net"], "s41": ["local", "valid.s"], "s42": ["prim",
++"add", ["s43", "s44"]], "s43": ["local", "valid.k"], "s44": ["literal", "one"], "s45": ["literal", "zero"], "s46": ["literal",
++"zero"], "s47": ["literal", "zero"]}},
++"apply": {"parameters": ["cols", "net", "s", "k"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "apply.k"], "s4": ["local",
++"apply.s"], "s5": ["literal", "one"], "s6": ["local", "apply.cols"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9":
++["local", "apply.net"], "s10": ["local", "apply.k"], "s11": ["call", "apply", ["s12", "s20", "s21", "s22"]], "s12": ["call",
++"step", ["s13", "s14", "s17"]], "s13": ["local", "apply.cols"], "s14": ["get", "s15", "s16"], "s15": ["local", "apply.s7"], "s16":
++["literal", "zero"], "s17": ["get", "s18", "s19"], "s18": ["local", "apply.s7"], "s19": ["literal", "one"], "s20": ["local",
++"apply.net"], "s21": ["local", "apply.s"], "s22": ["prim", "add", ["s23", "s24"]], "s23": ["local", "apply.k"], "s24": ["literal",
++"one"]}},
++"bad": {"parameters": ["cols", "n", "mask", "v"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "lt", ["s3", "s4"]], "s3": ["local", "bad.n"], "s4": ["literal", "two"],
++"s5": ["literal", "one"], "s6": ["local", "bad.v"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9": ["local",
++"bad.cols"], "s10": ["literal", "zero"], "s11": ["let", "s12", "s17"], "s12": ["get", "s13", "s16"], "s13": ["get", "s14", "s15"],
++"s14": ["local", "bad.cols"], "s15": ["literal", "one"], "s16": ["literal", "zero"], "s17": ["call", "bad", ["s18", "s21", "s24",
++"s25"]], "s18": ["get", "s19", "s20"], "s19": ["local", "bad.cols"], "s20": ["literal", "one"], "s21": ["prim", "sub", ["s22",
++"s23"]], "s22": ["local", "bad.n"], "s23": ["literal", "one"], "s24": ["local", "bad.mask"], "s25": ["prim", "or", ["s26",
++"s27"]], "s26": ["local", "bad.v"], "s27": ["prim", "and", ["s28", "s29"]], "s28": ["local", "bad.s7"], "s29": ["prim", "xor",
++["s30", "s31"]], "s30": ["local", "bad.mask"], "s31": ["local", "bad.s11"]}},
++"find": {"parameters": ["mask", "span", "lo"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "find.span"], "s4": ["literal", "one"],
++"s5": ["literal", "one"], "s6": ["local", "find.lo"], "s7": ["let", "s8", "s11"], "s8": ["prim", "shr", ["s9", "s10"]], "s9":
++["local", "find.span"], "s10": ["literal", "one"], "s11": ["let", "s12", "s19"], "s12": ["prim", "and", ["s13", "s14"]], "s13":
++["local", "find.mask"], "s14": ["prim", "sub", ["s15", "s18"]], "s15": ["prim", "shl", ["s16", "s17"]], "s16": ["literal", "one"],
++"s17": ["local", "find.s7"], "s18": ["literal", "one"], "s19": ["case_of", "s20", "order", [[1, "s25"]], "s33"], "s20": ["prim",
++"compare", ["s21", "s24"]], "s21": ["call", "eq", ["s22", "s23"]], "s22": ["local", "find.s11"], "s23": ["literal", "zero"],
++"s24": ["literal", "one"], "s25": ["call", "find", ["s26", "s29", "s30"]], "s26": ["prim", "shr", ["s27", "s28"]], "s27":
++["local", "find.mask"], "s28": ["local", "find.s7"], "s29": ["local", "find.s7"], "s30": ["prim", "add", ["s31", "s32"]], "s31":
++["local", "find.lo"], "s32": ["local", "find.s7"], "s33": ["call", "find", ["s34", "s35", "s36"]], "s34": ["local", "find.s11"],
++"s35": ["local", "find.s7"], "s36": ["local", "find.lo"]}},
++"answer": {"parameters": ["mask", "N"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s8"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "answer.mask"], "s4": ["literal", "zero"],
++"s5": ["literal", "one"], "s6": ["case", "sorting", 0, "s7"], "s7": ["literal", "empty"], "s8": ["case", "sorting", 1, "s9"],
++"s9": ["call", "find", ["s10", "s11", "s12"]], "s10": ["local", "answer.mask"], "s11": ["local", "answer.N"], "s12": ["literal",
++"zero"]}},
++"run": {"parameters": ["n", "net", "s"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["prim", "shl", ["s2", "s3"]],
++"s2": ["literal", "one"], "s3": ["local", "run.n"], "s4": ["let", "s5", "s13"], "s5": ["call", "apply", ["s6", "s10", "s11",
++"s12"]], "s6": ["call", "build", ["s7", "s8", "s9"]], "s7": ["local", "run.n"], "s8": ["local", "run.s0"], "s9": ["literal",
++"empty"], "s10": ["local", "run.net"], "s11": ["local", "run.s"], "s12": ["literal", "zero"], "s13": ["call", "answer", ["s14",
++"s23"]], "s14": ["call", "bad", ["s15", "s16", "s17", "s22"]], "s15": ["local", "run.s4"], "s16": ["local", "run.n"], "s17":
++["prim", "sub", ["s18", "s21"]], "s18": ["prim", "shl", ["s19", "s20"]], "s19": ["literal", "one"], "s20": ["local", "run.s0"],
++"s21": ["literal", "one"], "s22": ["literal", "zero"], "s23": ["local", "run.s0"]}},
++"check": {"parameters": ["v"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s7"]], "s45"], "s1": ["prim",
++"compare", ["s2", "s6"]], "s2": ["call", "eq", ["s3", "s5"]], "s3": ["length", "s4"], "s4": ["local", "check.v"], "s5":
++["literal", "two"], "s6": ["literal", "one"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9": ["local", "check.v"],
++"s10": ["literal", "zero"], "s11": ["let", "s12", "s15"], "s12": ["get", "s13", "s14"], "s13": ["local", "check.v"], "s14":
++["literal", "one"], "s15": ["let", "s16", "s18"], "s16": ["length", "s17"], "s17": ["local", "check.s11"], "s18": ["case_of",
++"s19", "order", [[1, "s24"]], "s44"], "s19": ["prim", "compare", ["s20", "s23"]], "s20": ["call", "eq", ["s21", "s22"]], "s21":
++["local", "check.s7"], "s22": ["local", "check.s7"], "s23": ["literal", "one"], "s24": ["case_of", "s25", "order", [[1, "s30"]],
++"s43"], "s25": ["prim", "compare", ["s26", "s29"]], "s26": ["call", "eq", ["s27", "s28"]], "s27": ["local", "check.s15"], "s28":
++["local", "check.s15"], "s29": ["literal", "one"], "s30": ["case_of", "s31", "order", [[1, "s38"]], "s42"], "s31": ["prim",
++"compare", ["s32", "s37"]], "s32": ["call", "valid", ["s33", "s34", "s35", "s36"]], "s33": ["local", "check.s7"], "s34": ["local",
++"check.s11"], "s35": ["local", "check.s15"], "s36": ["literal", "zero"], "s37": ["literal", "one"], "s38": ["call", "run", ["s39",
++"s40", "s41"]], "s39": ["local", "check.s7"], "s40": ["local", "check.s11"], "s41": ["local", "check.s15"], "s42": ["literal",
++"false"], "s43": ["literal", "false"], "s44": ["literal", "false"], "s45": ["literal", "false"]}},
++"gateValid": {"parameters": ["n", "net", "s", "k"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "gateValid.k"], "s4": ["local",
++"gateValid.s"], "s5": ["literal", "one"], "s6": ["literal", "one"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9":
++["local", "gateValid.net"], "s10": ["local", "gateValid.k"], "s11": ["case_of", "s12", "order", [[1, "s18"]], "s82"], "s12":
++["prim", "compare", ["s13", "s17"]], "s13": ["call", "eq", ["s14", "s16"]], "s14": ["length", "s15"], "s15": ["local",
++"gateValid.s7"], "s16": ["literal", "three"], "s17": ["literal", "one"], "s18": ["let", "s19", "s22"], "s19": ["get", "s20",
++"s21"], "s20": ["local", "gateValid.s7"], "s21": ["literal", "zero"], "s22": ["let", "s23", "s26"], "s23": ["get", "s24", "s25"],
++"s24": ["local", "gateValid.s7"], "s25": ["literal", "one"], "s26": ["let", "s27", "s30"], "s27": ["get", "s28", "s29"], "s28":
++["local", "gateValid.s7"], "s29": ["literal", "two"], "s30": ["case_of", "s31", "order", [[1, "s36"]], "s81"], "s31": ["prim",
++"compare", ["s32", "s35"]], "s32": ["call", "lt", ["s33", "s34"]], "s33": ["local", "gateValid.s18"], "s34": ["literal", "four"],
++"s35": ["literal", "one"], "s36": ["case_of", "s37", "order", [[1, "s44"]], "s80"], "s37": ["prim", "compare", ["s38", "s43"]],
++"s38": ["call", "lt", ["s39", "s40"]], "s39": ["local", "gateValid.s22"], "s40": ["prim", "add", ["s41", "s42"]], "s41": ["local",
++"gateValid.n"], "s42": ["local", "gateValid.k"], "s43": ["literal", "one"], "s44": ["case_of", "s45", "order", [[1, "s52"]],
++"s79"], "s45": ["prim", "compare", ["s46", "s51"]], "s46": ["call", "lt", ["s47", "s48"]], "s47": ["local", "gateValid.s26"],
++"s48": ["prim", "add", ["s49", "s50"]], "s49": ["local", "gateValid.n"], "s50": ["local", "gateValid.k"], "s51": ["literal",
++"one"], "s52": ["case_of", "s53", "order", [[1, "s58"]], "s72"], "s53": ["prim", "compare", ["s54", "s57"]], "s54": ["call", "eq",
++["s55", "s56"]], "s55": ["local", "gateValid.s18"], "s56": ["literal", "three"], "s57": ["literal", "one"], "s58": ["case_of",
++"s59", "order", [[1, "s64"]], "s71"], "s59": ["prim", "compare", ["s60", "s63"]], "s60": ["call", "eq", ["s61", "s62"]], "s61":
++["local", "gateValid.s22"], "s62": ["local", "gateValid.s26"], "s63": ["literal", "one"], "s64": ["call", "gateValid", ["s65",
++"s66", "s67", "s68"]], "s65": ["local", "gateValid.n"], "s66": ["local", "gateValid.net"], "s67": ["local", "gateValid.s"], "s68":
++["prim", "add", ["s69", "s70"]], "s69": ["local", "gateValid.k"], "s70": ["literal", "one"], "s71": ["literal", "zero"], "s72":
++["call", "gateValid", ["s73", "s74", "s75", "s76"]], "s73": ["local", "gateValid.n"], "s74": ["local", "gateValid.net"], "s75":
++["local", "gateValid.s"], "s76": ["prim", "add", ["s77", "s78"]], "s77": ["local", "gateValid.k"], "s78": ["literal", "one"],
++"s79": ["literal", "zero"], "s80": ["literal", "zero"], "s81": ["literal", "zero"], "s82": ["literal", "zero"]}},
++"gateOp": {"parameters": ["op", "a", "b", "all"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s9"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "gateOp.op"], "s4": ["literal",
++"zero"], "s5": ["literal", "one"], "s6": ["prim", "and", ["s7", "s8"]], "s7": ["local", "gateOp.a"], "s8": ["local", "gateOp.b"],
++"s9": ["case_of", "s10", "order", [[1, "s15"]], "s18"], "s10": ["prim", "compare", ["s11", "s14"]], "s11": ["call", "eq", ["s12",
++"s13"]], "s12": ["local", "gateOp.op"], "s13": ["literal", "one"], "s14": ["literal", "one"], "s15": ["prim", "or", ["s16",
++"s17"]], "s16": ["local", "gateOp.a"], "s17": ["local", "gateOp.b"], "s18": ["case_of", "s19", "order", [[1, "s24"]], "s27"],
++"s19": ["prim", "compare", ["s20", "s23"]], "s20": ["call", "eq", ["s21", "s22"]], "s21": ["local", "gateOp.op"], "s22":
++["literal", "two"], "s23": ["literal", "one"], "s24": ["prim", "xor", ["s25", "s26"]], "s25": ["local", "gateOp.a"], "s26":
++["local", "gateOp.b"], "s27": ["prim", "xor", ["s28", "s29"]], "s28": ["local", "gateOp.a"], "s29": ["local", "gateOp.all"]}},
++"inputs": {"parameters": ["i", "n", "N", "cols"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "inputs.i"], "s4": ["local",
++"inputs.n"], "s5": ["literal", "one"], "s6": ["local", "inputs.cols"], "s7": ["call", "inputs", ["s8", "s11", "s12", "s13"]],
++"s8": ["prim", "add", ["s9", "s10"]], "s9": ["local", "inputs.i"], "s10": ["literal", "one"], "s11": ["local", "inputs.n"], "s12":
++["local", "inputs.N"], "s13": ["tuple", ["s14", "s19"]], "s14": ["call", "column", ["s15", "s18"]], "s15": ["prim", "shl", ["s16",
++"s17"]], "s16": ["literal", "one"], "s17": ["local", "inputs.i"], "s18": ["local", "inputs.N"], "s19": ["local", "inputs.cols"]}},
++"gates": {"parameters": ["n", "net", "s", "k", "cols", "all"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1,
++"s6"]], "s7"], "s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "gates.k"], "s4":
++["local", "gates.s"], "s5": ["literal", "one"], "s6": ["local", "gates.cols"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9",
++"s10"], "s9": ["local", "gates.net"], "s10": ["local", "gates.k"], "s11": ["let", "s12", "s23"], "s12": ["call", "at", ["s13",
++"s14"]], "s13": ["local", "gates.cols"], "s14": ["prim", "sub", ["s15", "s20"]], "s15": ["prim", "sub", ["s16", "s19"]], "s16":
++["prim", "add", ["s17", "s18"]], "s17": ["local", "gates.n"], "s18": ["local", "gates.k"], "s19": ["literal", "one"], "s20":
++["get", "s21", "s22"], "s21": ["local", "gates.s7"], "s22": ["literal", "one"], "s23": ["let", "s24", "s35"], "s24": ["call",
++"at", ["s25", "s26"]], "s25": ["local", "gates.cols"], "s26": ["prim", "sub", ["s27", "s32"]], "s27": ["prim", "sub", ["s28",
++"s31"]], "s28": ["prim", "add", ["s29", "s30"]], "s29": ["local", "gates.n"], "s30": ["local", "gates.k"], "s31": ["literal",
++"one"], "s32": ["get", "s33", "s34"], "s33": ["local", "gates.s7"], "s34": ["literal", "two"], "s35": ["call", "gates", ["s36",
++"s37", "s38", "s39", "s42", "s51"]], "s36": ["local", "gates.n"], "s37": ["local", "gates.net"], "s38": ["local", "gates.s"],
++"s39": ["prim", "add", ["s40", "s41"]], "s40": ["local", "gates.k"], "s41": ["literal", "one"], "s42": ["tuple", ["s43", "s50"]],
++"s43": ["call", "gateOp", ["s44", "s47", "s48", "s49"]], "s44": ["get", "s45", "s46"], "s45": ["local", "gates.s7"], "s46":
++["literal", "zero"], "s47": ["local", "gates.s11"], "s48": ["local", "gates.s23"], "s49": ["local", "gates.all"], "s50": ["local",
++"gates.cols"], "s51": ["local", "gates.all"]}},
++"canswer": {"parameters": ["mask", "N"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s8"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "canswer.mask"], "s4": ["literal", "zero"],
++"s5": ["literal", "one"], "s6": ["case", "circuit", 0, "s7"], "s7": ["literal", "empty"], "s8": ["case", "circuit", 1, "s9"],
++"s9": ["call", "find", ["s10", "s11", "s12"]], "s10": ["local", "canswer.mask"], "s11": ["local", "canswer.N"], "s12": ["literal",
++"zero"]}},
++"crun": {"parameters": ["n", "va", "vb", "sa", "sb"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["prim", "shl",
++["s2", "s3"]], "s2": ["literal", "one"], "s3": ["local", "crun.n"], "s4": ["let", "s5", "s10"], "s5": ["prim", "sub", ["s6",
++"s9"]], "s6": ["prim", "shl", ["s7", "s8"]], "s7": ["literal", "one"], "s8": ["local", "crun.s0"], "s9": ["literal", "one"],
++"s10": ["let", "s11", "s16"], "s11": ["call", "inputs", ["s12", "s13", "s14", "s15"]], "s12": ["literal", "zero"], "s13":
++["local", "crun.n"], "s14": ["local", "crun.s0"], "s15": ["literal", "empty"], "s16": ["let", "s17", "s26"], "s17": ["get", "s18",
++"s25"], "s18": ["call", "gates", ["s19", "s20", "s21", "s22", "s23", "s24"]], "s19": ["local", "crun.n"], "s20": ["local",
++"crun.va"], "s21": ["local", "crun.sa"], "s22": ["literal", "zero"], "s23": ["local", "crun.s10"], "s24": ["local", "crun.s4"],
++"s25": ["literal", "zero"], "s26": ["let", "s27", "s36"], "s27": ["get", "s28", "s35"], "s28": ["call", "gates", ["s29", "s30",
++"s31", "s32", "s33", "s34"]], "s29": ["local", "crun.n"], "s30": ["local", "crun.vb"], "s31": ["local", "crun.sb"], "s32":
++["literal", "zero"], "s33": ["local", "crun.s10"], "s34": ["local", "crun.s4"], "s35": ["literal", "zero"], "s36": ["call",
++"canswer", ["s37", "s40"]], "s37": ["prim", "xor", ["s38", "s39"]], "s38": ["local", "crun.s16"], "s39": ["local", "crun.s26"],
++"s40": ["local", "crun.s0"]}},
++"circuit": {"parameters": ["v"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s7"]], "s70"], "s1": ["prim",
++"compare", ["s2", "s6"]], "s2": ["call", "eq", ["s3", "s5"]], "s3": ["length", "s4"], "s4": ["local", "circuit.v"], "s5":
++["literal", "three"], "s6": ["literal", "one"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9": ["local",
++"circuit.v"], "s10": ["literal", "zero"], "s11": ["let", "s12", "s15"], "s12": ["get", "s13", "s14"], "s13": ["local",
++"circuit.v"], "s14": ["literal", "one"], "s15": ["let", "s16", "s19"], "s16": ["get", "s17", "s18"], "s17": ["local",
++"circuit.v"], "s18": ["literal", "two"], "s19": ["let", "s20", "s22"], "s20": ["length", "s21"], "s21": ["local", "circuit.s11"],
++"s22": ["let", "s23", "s25"], "s23": ["length", "s24"], "s24": ["local", "circuit.s15"], "s25": ["case_of", "s26", "order", [[1,
++"s31"]], "s69"], "s26": ["prim", "compare", ["s27", "s30"]], "s27": ["call", "lt", ["s28", "s29"]], "s28": ["literal", "zero"],
++"s29": ["local", "circuit.s7"], "s30": ["literal", "one"], "s31": ["case_of", "s32", "order", [[1, "s37"]], "s68"], "s32":
++["prim", "compare", ["s33", "s36"]], "s33": ["call", "eq", ["s34", "s35"]], "s34": ["local", "circuit.s19"], "s35": ["local",
++"circuit.s19"], "s36": ["literal", "one"], "s37": ["case_of", "s38", "order", [[1, "s43"]], "s67"], "s38": ["prim", "compare",
++["s39", "s42"]], "s39": ["call", "eq", ["s40", "s41"]], "s40": ["local", "circuit.s22"], "s41": ["local", "circuit.s22"], "s42":
++["literal", "one"], "s43": ["case_of", "s44", "order", [[1, "s51"]], "s66"], "s44": ["prim", "compare", ["s45", "s50"]], "s45":
++["call", "gateValid", ["s46", "s47", "s48", "s49"]], "s46": ["local", "circuit.s7"], "s47": ["local", "circuit.s11"], "s48":
++["local", "circuit.s19"], "s49": ["literal", "zero"], "s50": ["literal", "one"], "s51": ["case_of", "s52", "order", [[1, "s59"]],
++"s65"], "s52": ["prim", "compare", ["s53", "s58"]], "s53": ["call", "gateValid", ["s54", "s55", "s56", "s57"]], "s54": ["local",
++"circuit.s7"], "s55": ["local", "circuit.s15"], "s56": ["local", "circuit.s22"], "s57": ["literal", "zero"], "s58": ["literal",
++"one"], "s59": ["call", "crun", ["s60", "s61", "s62", "s63", "s64"]], "s60": ["local", "circuit.s7"], "s61": ["local",
++"circuit.s11"], "s62": ["local", "circuit.s15"], "s63": ["local", "circuit.s19"], "s64": ["local", "circuit.s22"], "s65":
++["literal", "false"], "s66": ["literal", "false"], "s67": ["literal", "false"], "s68": ["literal", "false"], "s69": ["literal",
++"false"], "s70": ["literal", "false"]}}
++}}
++}

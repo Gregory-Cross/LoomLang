@@ -1,0 +1,241 @@
+diff --git a/playground/loom.js b/playground/loom.js
+index b740bd80e67c4462c42d6231c42cf50c3dcac359..1aa6567d116d7666172385f0f212b84a51444b8f 100644
+--- a/playground/loom.js
++++ b/playground/loom.js
+@@ -20,6 +20,7 @@
+ 
+   /** The document is not a start that edition 3 accepts. Nothing runs. */
+   class DocumentError extends Error {}
++  class BrowserLimit extends Error {}
+ 
+   const refuse = (where, what) => {
+     throw new DocumentError(where ? `${where}: ${what}` : what);
+@@ -285,11 +286,15 @@
+ 
+   // ------------------------------------------------------------ the program
+ 
+-  const PRIMITIVES = ["add", "sub", "compare"];
++  const OLD_PRIMITIVES = ["add", "sub", "compare"];
++  const NEW_PRIMITIVES = ["mul", "divmod", "shl", "shr", "and", "or", "xor"];
++  const PRIMITIVES = [...OLD_PRIMITIVES, ...NEW_PRIMITIVES];
++  const E4_BITS = 1000000n;
++  const E4_EVENTS = 100000;
+   const STRUCTURAL = ["let", "case_of"]; // no event and no price of their own
+ 
+   /** One written site: its form, the sites it names, and where it stands. */
+-  function resolveSite(definition, occurrence, written) {
++  function resolveSite(definition, occurrence, written, profile) {
+     const name = `${definition.name}.${occurrence}`;
+     const bad = () => refuse(name, "is not a form of edition 3");
+     const site = (label) => definition.sites.get(aString(label, name)) ?? refuse(name, `there is no site "${label}" in ${definition.name}`);
+@@ -321,7 +326,7 @@
+       });
+       node.otherwise = d === null ? null : site(d);
+     } else if (form === "prim" && size === 3) {
+-      if (!PRIMITIVES.includes(a)) refuse(name, "the primitives of edition 3 are add, sub and compare");
++      if (!(profile === "a4-pair" ? PRIMITIVES : OLD_PRIMITIVES).includes(a)) refuse(name, profile === "a4-pair" ? "unknown edition 4 primitive" : "the primitives of edition 3 are add, sub and compare");
+       if (!Array.isArray(b) || b.length !== 2) refuse(name, `${a} takes two operands`);
+       node.op = a;
+       node.operands = b.map(site);
+@@ -352,7 +357,7 @@
+     return refuse(where, 'a pattern must be ["var", name] or ["con", choice, number, […]]');
+   }
+ 
+-  function resolveProgram(raw, pool) {
++  function resolveProgram(raw, pool, profile) {
+     aRecord(raw, "program", ["entry", "definitions"]);
+     const definitions = new Map();
+     for (const [name, written] of aMap(raw.get("definitions"), "definitions")) {
+@@ -377,7 +382,7 @@
+     for (const definition of definitions.values()) {
+       const { name, written } = definition;
+       const site = (label) => definition.sites.get(aString(label, name)) ?? refuse(name, `there is no site "${label}"`);
+-      for (const [occurrence, form] of written.get("sites")) resolveSite(definition, occurrence, aList(form, `${name}.${occurrence}`));
++      for (const [occurrence, form] of written.get("sites")) resolveSite(definition, occurrence, aList(form, `${name}.${occurrence}`), profile);
+       if (written.has("root")) definition.root = site(written.get("root"));
+       else {
+         definition.rules = aList(written.get("rules"), `${name} rules`).map((r, i) => {
+@@ -462,7 +467,7 @@
+ 
+   const MEMBERS = ["batch", "start", "context", "pool", "admissions", "offered", "grant", "declarations", "program", "selection", "builtin_pool"];
+   const BUILT_IN = [["option", 2n], ["order", 3n], ["truth", 2n]];
+-  const PROFILES = ["a3a-pair", "a3b-pair"];
++  const PROFILES = ["a3a-pair", "a3b-pair", "a4-pair"];
+ 
+   function readDeclarations(raw) {
+     const pairs = raw instanceof Map ? [...raw] : aList(raw, "declarations");
+@@ -487,7 +492,7 @@
+     for (const [name, value] of descriptors) aString(value, `descriptors ${name}`);
+     for (const [name, label] of [["canonical", "K0"], ["hash", "H0"]]) if (descriptors.get(name) !== label) refuse(`descriptors ${name}`, `must be "${label}"`);
+     const profile = descriptors.get("profile");
+-    if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" is not an edition 3 profile (a3a-pair or a3b-pair)`);
++    if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" belongs to neither edition 3 nor edition 4 (use a3a-pair, a3b-pair or a4-pair)`);
+     if (context.get("export") !== "b") refuse("context export", 'must be "b"');
+     if (context.get("scope") !== "serial-root") refuse("context scope", 'must be "serial-root"');
+ 
+@@ -501,7 +506,7 @@
+     const grant = aRecord(document.get("grant"), "grant", [], ["W", "C"]);
+     for (const [name, value] of grant) aNatural(value, `grant ${name}`);
+     const declarations = readDeclarations(document.get("declarations"));
+-    const program = resolveProgram(document.get("program"), pool);
++    const program = resolveProgram(document.get("program"), pool, profile);
+     const selection = aSelection(document.get("selection"), "selection");
+     const builtinPool = aList(document.get("builtin_pool"), "builtin_pool").map((l) => label(l, "builtin_pool"));
+ 
+@@ -757,7 +762,7 @@
+    * only be measured once the work is covered: construction is null, `possible`
+    * bounds it from the widths alone, and `size()` measures it.
+    */
+-  function quote(op, operands) {
++  function quote(op, operands, remainingWork = null) {
+     const price = (parts, construction, more) => ({
+       parts, construction, work: parts.reduce((sum, [, n]) => sum + n, 0n), ...more,
+     });
+@@ -790,6 +795,52 @@
+     const p = bits(2n * (a + b + 2n));
+     const sizes = ["binary digits of both numbers", a + b];
+     const scratch = ["working space for counters", 4n * p];
++    // E4-b numerical rows. BigInt for every allowance, width and price.
++    if (NEW_PRIMITIVES.includes(op)) {
++      const lower = () => b === 1n ? 0n : 1n << (b - 1n);
++      let R, T, gamma, c = null, possible, measure;
++      const set = (...xs) => ({ low: xs.reduce((u,v)=>u<v?u:v), high: xs.reduce(max), members: [...new Set(xs)] });
++      const cap = (n) => { if (n > E4_BITS) throw new BrowserLimit("answer sizing exceeds the browser's 1,000,000-bit limit"); };
++      const computed = (f,n) => () => { cap(n); return bits(f()); };
++      if (op === "mul") {
++        R=a+b; T=R+8n*p; gamma=a*b+2n*R;
++        possible=a===1n||b===1n?set(1n,m):set(a+b-1n,a+b);
++        measure=computed(()=>x.value*y.value, x.value===0n||y.value===0n?1n:R);
++      } else if (op === "divmod") {
++        if(y.value===0n){ R=3n; T=0n; gamma=1n; c=3n; }
++        else if(a<b){ R=a+4n; T=8n*p; gamma=R; c=R; }
++        else {
++          const B=b+1n,K=max(1n,a-b+1n); R=a+4n; T=B+K+8n*p; gamma=B+K*(B+1n)+b+R;
++          possible=b===1n?range(R,R):range(max(5n,a-b+4n),R);
++          measure=()=>{cap(a);return 3n+bits(x.value/y.value)+bits(x.value%y.value);};
++        }
++      } else if(op==="shl") {
++        if(x.value===0n){R=1n;T=4n*bits(2n*(R+2n));gamma=1n;c=1n;}
++        else {
++          if(remainingWork!==null && b>=bits(remainingWork)+2n) {
++            return { parts: [], work: null, construction: null, possible: { symbolic: true,
++              low: "2^"+(b-1n)+" + "+a, high:"2^"+b+" + "+a+" − 1" }, certified: true };
++          }
++          if(b>E4_BITS)throw new BrowserLimit("the exact quote exceeds the browser's 1,000,000-bit limit");
++          const u=(1n<<b)-1n; R=a+u;T=4n*bits(2n*(R+2n));gamma=b+R;
++          possible=range(a+lower(),a+u);measure=()=>a+y.value;
++        }
++      } else if(op==="shr") {
++        const near=b<=bits(a), l=near?lower():0n;
++        R=near?max(1n,a-l):1n;T=4n*bits(2n*(a+2n));gamma=near?b+R:1n;
++        // Far has a header-sized result; near uses the exact width.
++        possible=near?range(max(1n,a-((1n<<b)-1n)),max(1n,a-l)):range(1n,1n);
++        measure=()=>near?max(1n,a-y.value):1n;
++      } else {
++        R=op==="and"?(a<b?a:b):m; T=4n*p; gamma=R+1n;
++        if(op==="and")possible=a===b?set(a):range(1n,R);
++        else if(op==="or"||a!==b)possible=set(m);
++        else possible=range(1n,max(1n,a-1n));
++        measure=computed(()=>op==="and"?x.value&y.value:op==="or"?x.value|y.value:x.value^y.value,m);
++      }
++      const parts=[sizes,["result reservation",R],["working space",T],["steps",gamma]];
++      return price(parts,c,c===null?{possible,size:measure}:undefined);
++    }
+     if (op === "compare") {
+       const parts = [sizes, ["set up the answer", 3n], scratch, ["compare the two sizes", 1n]];
+       if (a !== b) return price(parts, 2n);
+@@ -878,6 +929,11 @@
+         if (v.kind === "case" && v.choice === "option" && v.count === 2n && v.number === 0n &&
+             v.payload.kind === "tuple" && v.payload.fields.length === 0) this.none = v;
+       }
++      // E4-c: standing zero exists even if not supplied in the catalogue.
++      if (start.profile === "a4-pair") {
++        this.zero = [...pool.entries.values()].find(e=>e.value.kind==="natural" && e.value.value===0n)?.value ?? natural(0n);
++        this.names.set(this.zero, ["canonical", "natural-zero"]);
++      }
+       if (!this.empty) {
+         this.empty = tuple([]);
+         this.names.set(this.empty, ["builtin", "empty-tuple"]);
+@@ -905,6 +961,9 @@
+ 
+     next() {
+       if (this.outcome) return null;
++      if (this.start.profile === "a4-pair" && this.events.length >= E4_EVENTS) {
++        this.finish({ kind: "incomplete", cause: "Browser event limit (100,000 steps)" }); return null;
++      }
+       const { site, operands, env, activation, waiting } = this.ready;
+       const visit = (this.visits.get(site) ?? 0n) + 1n;
+       this.visits.set(site, visit);
+@@ -926,16 +985,30 @@
+       };
+ 
+       if (interrupt === "before-quote") return stop("interrupted before-quote", { kind: "stop", cause: schedule.cause });
+-      const { work, construction: known, possible, size } = quote(site.op, operands);
++      let quoted;
++      try { quoted = quote(site.op, operands, this.work); }
++      catch (error) { if (!(error instanceof BrowserLimit)) throw error;
++        return stop("incomplete", {kind:"incomplete",cause:error.message}); }
++      const { work, construction: known, possible, size, certified } = quoted;
++      if (this.start.profile === "a4-pair") { event.parts = quoted.parts; event.certified=!!certified; }
++      if (certified) { event.price=[null,null];event.possible=possible;
++        return stop("refused",{kind:"stop",axis:"work"}); }
+       // The widths alone may already fix the size of the answer.
+       event.price = [work, known ?? (possible.low === possible.high ? possible.low : null)];
+       event.possible = possible ?? null;
+       if (this.work < work) return stop("refused", { kind: "stop", axis: "work" });
+-      const construction = known ?? size();
++      let construction;
++      try { construction = known ?? size(); }
++      catch (error) { if (!(error instanceof BrowserLimit)) throw error;
++        return stop("incomplete", {kind:"incomplete",cause:error.message}); }
+       event.price = [work, construction];
+       if (this.construction < construction) return stop("refused", { kind: "stop", axis: "construction" });
+       if (interrupt === "hold") return stop("interrupted hold", { kind: "stop", cause: schedule.cause });
+ 
++      // Result length limit is after logical work/construction refusals and hold-stop,
++      // but before committing or allocating a large result (E4-e).
++      if(this.start.profile==="a4-pair" && NEW_PRIMITIVES.includes(site.op) &&
++          construction>E4_BITS) return stop("incomplete",{kind:"incomplete",cause:"Browser result limit (1,000,000 cells)"});
+       this.work -= work;
+       this.construction -= construction;
+       event.debit = event.price;
+@@ -972,6 +1045,19 @@
+         }
+         case "add": return numbers ? this.form(natural(x.value + y.value)) : plain(this.none);
+         case "sub": return numbers ? this.form(natural(difference(x, y))) : plain(this.none);
++        case "mul": return numbers ? this.form(natural(x.value*y.value)) : plain(this.none);
++        case "divmod": {
++          if (!numbers) return plain(this.none);
++          if (y.value===0n) return this.form(tuple([this.zero,x]));
++          const q=this.form(natural(x.value/y.value)).value;
++          const r=this.form(natural(x.value%y.value)).value;
++          return this.form(tuple([q,r]));
++        }
++        case "shl": return numbers ? this.form(natural(x.value===0n?0n:x.value<<y.value)) : plain(this.none);
++        case "shr": return numbers ? this.form(natural(y.value>=x.width?0n:x.value>>y.value)) : plain(this.none);
++        case "and": return numbers ? this.form(natural(x.value&y.value)) : plain(this.none);
++        case "or": return numbers ? this.form(natural(x.value|y.value)) : plain(this.none);
++        case "xor": return numbers ? this.form(natural(x.value^y.value)) : plain(this.none);
+         case "compare": {
+           if (!numbers) return plain(this.none);
+           const order = x.value < y.value ? 0n : x.value === y.value ? 1n : 2n;
+@@ -985,7 +1071,11 @@
+       const { site, operands } = event;
+       const target = site.op === "entry" ? site.definition : site.target;
+       const activation = this.activations;
+-      const frame = site.op === "entry" ? null : { kind: "call", site, activation, up: waiting };
++      // Last-place call has no intervening continuation; retain the opening call
++      // frame, but the committed call always increments the logical activation.
++      const tail = this.start.profile==="a4-pair" && site.op==="call" &&
++        (waiting?.kind==="call" || (waiting===null && target===site.definition));
++      const frame = site.op === "entry" ? null : tail ? waiting : { kind: "call", site, activation, up: waiting };
+       if (target.root) {
+         const env = target.parameters.reduce((e, binder, i) => bind(e, binder, operands[i]), null);
+         return this.go(event, target.root, env, activation, frame);
+@@ -1078,5 +1168,5 @@
+     return { run: new Run(start, observer) };
+   }
+ 
+-  return { DocumentError, decode, readStart, admit, quote, show, inOrder };
++  return { DocumentError, BrowserLimit, decode, readStart, admit, quote, show, inOrder };
+ });

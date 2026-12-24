@@ -1,0 +1,80 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index c2dc629d0731f65490aa47ac61d3e86de914fd07..e2e2cbea19e10bcda1628f593500d1c2c408d616 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -4,6 +4,27 @@ Five small programs with which a visitor begins, 01 to 05: for these every answe
+ 
+ Programs of [the shelf](../../../examples/README.md) that check a claim answer yes or no. This folder proves in Lean 4 that the yes is right for [06](../../../examples/06-check-a-double/README.md) (n = 2q), [08](../../../examples/08-prime-proof-tree/README.md) (a number is prime), [09](../../../examples/09-shortest-walk/README.md) (a distance is the shortest), [10](../../../examples/10-pell-least-solution/README.md) (x and y are the least solution of x² − d·y² = 1), [12](../../../examples/12-irreducible-polynomial/README.md) (a polynomial is irreducible over the rational numbers) and [13](../../../examples/13-code-distance/README.md) (a number is the least distance of a binary code). For [11](../../../examples/11-planar-triangle/README.md) it proves less than the page of that program claims: something about the lists of the certificate, and **not** that the graph can be drawn without crossings ([why](#the-step-that-isnt-in-lean)). For [07](../../../examples/07-exact-difference/README.md), a difference, it proves the ending and the price on every input. For [14](../../../examples/14-changing-table/README.md), a table that changes, it proves that a lookup gives the last number stored, and the price. All rests on [the Lean text of edition 3](../E3/README.md), and that folder's checks don't build this one.
+ 
++## From a program to its theorem
++
++Lean is a program that checks mathematical proofs. In the files, look for the word `theorem` and the name. Are these theorems about the files of the shelf, and not about other programs? [checks/Audit.lean](checks/Audit.lean) reads each file, at its end, and compares it whole with the program of the theorems; `python3 -B checks/check.py` runs that.
++
++| Program | Theorems that say what its answer means | File |
++|---|---|---|
++| 01 | `First01.whole` | [Shelf/First.lean](Shelf/First.lean) |
++| 02 | `First02.whole` | [Shelf/First.lean](Shelf/First.lean) |
++| 03 | `First03.whole` | [Shelf/First.lean](Shelf/First.lean) |
++| 04 | `First04.whole` | [Shelf/First.lean](Shelf/First.lean) |
++| 05 | `First05.whole` | [Shelf/First.lean](Shelf/First.lean) |
++| 06 | `answerRun`, `doubleRun` | [Shelf/Double.lean](Shelf/Double.lean) |
++| 07 | `everyRun` | [Shelf/Difference.lean](Shelf/Difference.lean) |
++| 08 | `primeRun` | [Shelf/Prime/Proved.lean](Shelf/Prime/Proved.lean) |
++| 09 | `shelfShortestRun`, `shelfNoPathRun`, `shelfNegativeRun` | [Shelf/Walk/FiniteSound.lean](Shelf/Walk/FiniteSound.lean), [Shelf/Walk/NoPathSound.lean](Shelf/Walk/NoPathSound.lean), [Shelf/Walk/NegativeSound.lean](Shelf/Walk/NegativeSound.lean) |
++| 10 | `everyRun` | [Shelf/Pell/Any.lean](Shelf/Pell/Any.lean) |
++| 11, less than its page claims | `rotationRun` | [Shelf/Planar/Proved.lean](Shelf/Planar/Proved.lean) |
++| 12 | `irreducibleRun` | [Shelf/Poly/Proved.lean](Shelf/Poly/Proved.lean) |
++| 13 | `distanceRun` | [Shelf/Code/Proved.lean](Shelf/Code/Proved.lean) |
++| 14 | `typedReturns`, `typedAnyReturn` | [Shelf/Table/Typed.lean](Shelf/Table/Typed.lean) |
++
+ ## What is proved
+ 
+ *Run* means a run as `../E3/LoomE3/Run.lean` defines it. The programs are those of the fourteen files `program.json`, compared whole, site by site. Costs and numbers may be of any size.
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index aae2cb870afca8bd939a341f0a74ca032c2f9257..1344d601c74ae326ba3a85b29048105a6db1a8ec 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -83,7 +83,7 @@ Each has a theorem `solves`: for every input of the stated form, the program ret
+ 
+ ## 8. Programs of the shelf
+ 
+-These are proved in a folder of their own, [../E4-shelf](../E4-shelf/README.md), which has the statements in full and its own check. The first three hold for a run on any input, with any allowance and any schedule.
++These are proved in a folder of their own, [../E4-shelf](../E4-shelf/README.md), which has the statements in full and its own check. The first three hold for a run on any input, with any allowance and any schedule. A *schedule* says where a run is interrupted from outside. Where an item says *without a schedule*, it speaks of runs that nobody interrupts.
+ 
+ 34. **A certificate that a number is prime**, program 08 (`ShelfPrime.primeRun`). If a run returns `prime.0(⟨⟩)`, the input was a question about a number n, and n is prime.
+ 35. **The least Pell solution**, program 10 (`ShelfPell.smallestRun`). If a run returns `pell.0(⟨⟩)`, the input was ⟨d, x, y, 0, a0, rows⟩, and x and y are the least solution of x² = d·y² + 1 in positive whole numbers.
+@@ -91,6 +91,34 @@ These are proved in a folder of their own, [../E4-shelf](../E4-shelf/README.md),
+ 37. **What program 08 may cost** (`Cost.enough`). An allowance that covers a formula in the size of the input is enough for every input that the edition lets in: without a schedule the run returns, and with the yes exactly if the certificate is right.
+ 38. **The same inputs get a yes on both editions**, for each of the three programs (`BothEditions.same_yes`, `PellBoth.same_yes`, `CodeBoth.same_yes`), each with some allowance and some schedule.
+ 
++Programs 01 to 14 are written for edition 3. For them edition 4 takes over what is proved there:
++
++39. **Any program of edition 3** runs here as it does there. Each of its runs in edition 3 is a run here, with the same end and the same events at the same prices (`LoomE3.same_runs`). If a run here returns a value, under any allowance and any schedule, then a run in edition 3 without a schedule returns the same value, with some allowance (`LoomE3.returned_back`). So what is proved there about the value that a program returned holds here too. This is item 27 for the original of edition 3's definitions, not for the copy.
++40. **Five small programs, 01 to 05** (`First01.whole` to `First05.whole`). On every input, right or wrong in kind, without a schedule: the answer and the exact price, which are those of edition 3. If the allowance covers the price, the run returns the answer; with any other it is refused. The answers:
++    - 01: n + 2 for a number n, else none, which is `option.0(⟨⟩)`;
++    - 02: the larger of n and 6 for a number n, else none;
++    - 03: 1 + 2 + … + n for a number n, else none;
++    - 04: the sum of a tuple of numbers, else none (`First04.answer_numbers`, `First04.otherwise`);
++    - 05: v for `option.1(v)`, whatever v is, else 0.
++
++Five programs are written for edition 4 alone:
++
++41. **One power shows that a number is prime**, program 16. If a run on any input returns 1, with any allowance and any schedule, the input was ⟨n, k, e, a⟩ with n = k·2^e + 1, 0 < e, k odd, 0 < k < 2^e and 0 < a < n, the power a^((n−1)/2) leaves n − 1 when divided by n, and n is prime (`ProthShelf.prothRun`). Every input for which these conditions hold gets the 1 with some allowance, and no other input does (`ProthShelf.yes_iff_good`). Without a schedule, every input has an exact price, given by a formula (`Price.allowance_returns`, `Price.allowance_unique`). **Not proved:** that every such prime has a fitting a.
++42. **Equations in 0 and 1**, program 17. An input ⟨n, rows, kind, w⟩ is a *right question* if each row is a number below 2^(n+1), and either kind is 0 and w < 2^n, or kind is 1 and w < 2^m, with m the number of rows. Digit j of a row, for j < n, is the coefficient of the unknown x_j, and digit n is the right side; sums are taken modulo 2.
++    - Some run on an input returns `linear.0(⟨⟩)` if and only if the input is a right question of kind 0 and the digits of w solve every row (`ShelfRows.sat_any_iff`).
++    - Some run on an input returns `linear.1(⟨⟩)` if and only if the input is a right question of kind 1 and the rows that the digits of w mark add up to 0 = 1 (`ShelfRows.unsat_any_iff`). For rows below 2^(n+1), some choice of rows adds up to 0 = 1 if and only if no x solves them all (`RowsMath.contradiction_sound`, `RowsMath.inconsistent_has_combination`).
++    - If a run on a right question returns anything else, it is `truth.0(⟨⟩)`, and w isn't as described (`ShelfRows.sat_any_return`, `ShelfRows.unsat_any_return`).
++    - Without a schedule, every right question has an exact price, given by a formula (`Price.mainSatReturns`, `Price.mainUnsatReturns`). An allowance of 128·(n + m + 10)·(4 + (m + 1)(b + 6)) for work, and as much for construction, is always enough, for any b with n ≤ 2^b (`Price.enough_sat`, `Price.enough_unsat`).
++43. **Does a sorting network sort everything?**, program 18. The input is ⟨n, network⟩. A *network* is a list of pairs (i, j), done one after the other; each puts the smaller number of the places i and j on i and the larger on j. It is *valid* if i < j < n in every pair.
++    - If a run on any input, with any allowance and any schedule, returns `sorting.0(⟨⟩)`, the input was a valid network, and every list of n natural numbers comes out rearranged in ascending order. If it returns `sorting.1(j)`, the input was a valid network, j < 2^n, and the list with binary digit i of j at place i comes out unsorted (`Network.check_run_sound`). So an input that isn't a valid network never gets either answer (`Network.malformed_no_claim`).
++    - Every valid network has a price from which on each run without a schedule returns the right one of the two answers (`Network.typed_returns`). There is no formula for this price.
++    - A network sorts all lists of n natural numbers if and only if it sorts those of zeros and ones (`Network.zeroOne`). This speaks of networks alone, not of a run.
++44. **How many primes are below n**, program 19. If a run on a number n returns a value, with any allowance and any schedule, it is the number of the primes below n; if a run on anything else returns a value, it is `option.0(⟨⟩)` (`ShelfCount.countRun`). For every n there is an allowance with which, without a schedule, the run returns that number (`ShelfCount.countReturns`). There is no formula for this allowance.
++45. **A graph with no s points all joined and no t all apart**, program 20. The input is ⟨n, s, t, rows⟩; the points are 0 to n − 1, and digit j of row i is 1 if i and j are joined.
++    - If a run on any input, with any allowance and any schedule, returns `ramsey.0(⟨⟩)`, the input was such a graph, with s and t at least 1, no s points of which each two are joined, and no t points of which no two are. If it returns `ramsey.1(w)`, the digits of w name s points that are all joined; if `ramsey.2(w)`, t points of which no two are (`ShelfGraph.graphRun`).
++    - Every such graph gets one of the three answers with some allowance, without a schedule, and it is `ramsey.0(⟨⟩)` exactly if there are no such points (`ShelfGraph.graphReturns`). There is no formula for this allowance.
++    - A graph on 42 points gets `ramsey.0(⟨⟩)` for s = t = 5 (`ShelfGraph.returns42`). So if every graph on n points has five points all joined or five all apart, then n is at least 43 (`Textbook.graph42`). This speaks of graphs alone. **Not proved:** that there is such an n.
++
+ ## What isn't proved
+ 
+ That the definitions say what the page of edition 4 says; the part of the program `e4run` that reads its input and prints the answers; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.

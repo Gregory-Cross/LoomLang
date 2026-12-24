@@ -1,0 +1,95 @@
+diff --git a/compiler/linux-compile.py b/compiler/linux-compile.py
+index ef275c2d4b06ea8a5dd06e1368eca5166812e261..f23c35822f5c422bba62e00537754cea4e8b0e5f 100644
+--- a/compiler/linux-compile.py
++++ b/compiler/linux-compile.py
+@@ -75,7 +75,7 @@ def verdict(a, b, at, wrong, cut, longer):
+     if all(refused): return "BOTH REFUSED, nothing compared"
+     if any(refused): return "DIFFERENT"                       # one takes the document and the other doesn't
+     if longer: return "DIFFERENT" if min(a, b, key=lambda s: s.size).exit == 0 else "BROKEN OFF"
+-    return "SAME" if at == a.size == b.size > 0 and a.ending and b.ending else "BROKEN OFF"
++    return "SAME" if at == a.size == b.size > 0 and a.ending and b.ending and not (a.said or b.said) else "BROKEN OFF"
+ 
+ def compiled(folder, raw, observer):
+     import a1_emit
+@@ -89,7 +89,7 @@ def main():
+     p.add_argument("start", type=pathlib.Path); p.add_argument("folder", type=pathlib.Path, help="is made; holds the C text and the program")
+     p.add_argument("--evaluator", type=pathlib.Path, required=True, help="made by reference/ocaml/linux-quickstart.py")
+     p.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); p.add_argument("--seconds", type=float, default=600)
+-    o = p.parse_args(); folder = o.folder.resolve()
++    o = p.parse_args(); 0 < o.seconds < 1e9 or p.error("--seconds: a number above 0 and below 10^9"); folder = o.folder.resolve()
+     print("Trial build on Linux. It shows nothing about the Windows build and proves nothing about the compiler.")
+     if folder.exists(): sys.exit("The folder exists already: choose another name.")
+     if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")
+diff --git a/compiler/linux_compile_test.py b/compiler/linux_compile_test.py
+index f34c3e9847ea159acfef03b9fbacb02f2daaac8a..cb0cb65364536ea8169876d16c3c94c89d7fa85f 100644
+--- a/compiler/linux_compile_test.py
++++ b/compiler/linux_compile_test.py
+@@ -15,6 +15,7 @@ CASES = [("equal results", "SAME", (one + good,), (one + good,)), ("equal stops"
+     ("whole record, wrong exit", "BROKEN OFF", (good,), (good, 3)), ("one refuses", "DIFFERENT", (one + good,), (b"", 2, b"document: x\n")),
+     ("a late step differs", "DIFFERENT", (long + good,), (late + good,)), ("equal failures", "SAME", (end(failure={}),), (end(failure={}),)),
+     ("equal reports before the run", "SAME", (early,), (early,)), ("both refuse", "BOTH REFUSED", no, no), ("exit 2 for another reason", "BROKEN OFF", (b"", 2, b"x"), (b"", 2, b"x")),
++    ("no last line feed", "BROKEN OFF", (good[:-1],), (good[:-1],)), ("words on standard error", "BROKEN OFF", (good,), (good, 0, b"x")), ("a refusal with another exit", "BROKEN OFF", (b"", 1, b"document: x\n"), (b"", 1, b"document: x\n")),
+     ("too slow", "CUT OFF", (one, 0, b"", 9), (one, 0, b"", 9))]
+ bad = 0
+ def report(name, want, got):
+@@ -30,8 +31,9 @@ if len(sys.argv) > 1:
+             raw = json.dumps({**json.loads((start / (name + ".json")).read_bytes()), **change}).encode(); folder = pathlib.Path(t, name + str(len(change))); lc.build(raw, folder)
+             for observer in ("ordinary", "linked-exact"):
+                 a, b = lc.evaluator(ev, raw, observer), lc.compiled(folder, raw, observer); word, at = lc.compare(a, b, 60); report("%s %s, %s, %d bytes" % (name, observer, b.ending, at), "SAME", word)
++        no = json.loads((start / "first.json").read_bytes()); no["admissions"]["input"] = "nothing"; pathlib.Path(t, "no.json").write_text(json.dumps(no))
+         fake = pathlib.Path(t, "fake evaluator"); fake.write_text("#!/bin/sh\nprintf '%s\\n' '" + good.decode().strip() + "'\n"); fake.chmod(0o755)
+-        for name, program, want in (("true", ev, "0 True"), ("false", fake, "1 False")):
+-            p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(start / "first.json"), str(pathlib.Path(t, "by " + name)), "--evaluator", str(program)], capture_output=True, text=True)
++        for name, program, file, want in (("true", ev, start / "first.json", "0 True"), ("false", fake, start / "first.json", "1 False"), ("true, refusing", ev, pathlib.Path(t, "no.json"), "1 False")):
++            p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(file), str(pathlib.Path(t, "by " + name)), "--evaluator", str(program)], capture_output=True, text=True)
+             report("the command, with a %s evaluator" % name, want, "%d %s" % (p.returncode, "SAME" in p.stdout))
+ print("FAILED: %d" % bad if bad else "All passed."); sys.exit(bad > 0)
+diff --git a/compiler/m2/development/layout_writer_test.py b/compiler/m2/development/layout_writer_test.py
+index a32e1edba4583958b0ed86b99b61da9d2351e47c..8b5cababf155948bff0bf98c0358778ea7674477 100644
+--- a/compiler/m2/development/layout_writer_test.py
++++ b/compiler/m2/development/layout_writer_test.py
+@@ -278,6 +278,7 @@ def faults(starts):
+     missed, depth = 0, DEPTHS[0]
+     healthy = [(raw, text) for _, _, raw in starts if type(text := emitted(raw, depth)) is bytes]
+     mine = [second(raw, depth) for raw, _ in healthy]
++    assert mine == [text for _, text in healthy], "the writer differs without a slip: run the test without --faults first"
+     for module, names in OWN.items():
+         for name in names:
+             if hasattr(module, name):
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index a90c5e49d3c4ae63f0b34dde68b6672687f6eb95..7d16bb3eed06e9d10761a9932c608d043a7251e1 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -30,6 +30,7 @@ with tempfile.TemporaryDirectory() as tmp:
+     def said(quote, out, there=None):   # the page prints this, and the program says it
+         check(quote in text[page] and (there or quote) in out, page, there or quote, out)
+     for page in PAGES:
++        for link in re.findall(r"\]\((?!https?:)([^)#]+)", text[page]): check((REPO / page).parent.joinpath(link).exists(), page, "no file " + link)
+         if page.startswith("examples/") and not (here / "my-input.json").exists():
+             shutil.copy(here / "examples/01-add-and-budget/input-1.json", here / "my-input.json")
+         out = start("docs/start/first.json") if page.endswith("/RECORD.md") else ""   # "after you have run first.json"
+@@ -41,9 +42,10 @@ with tempfile.TemporaryDirectory() as tmp:
+                 (here / "my.json").write_text(block, encoding="utf-8"); said("Result: 6" if page.endswith("LONG-LOOPS.md") else "⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
+             elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
+                 if page.endswith("WRITE.md"): out = start("docs/start/first.json", x=12)
+-                check(block.strip() in out, page, block, out)
++                check(re.search(re.escape(block.strip()) + r"(?!\d)", out), page, block, out)
+             elif re.match(r" +\d+  add", block):
+                 start("docs/start/first.json", W=35); out = type_in("python3 docs/start/read_record.py ../loom-linux/record.jsonl"); check(block in out, page, block, out)
++            elif kind not in ("text", "json") or "Paid in all:" in block: check(False, page, "nobody compares this block: " + block)
+         if page.endswith("/RUN.md"):
+             rows = [x.split() for x in type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux suites").splitlines()]
+             said("936 in all", str(sum(int(r[1]) for r in rows if r[-1] == "PASS")) + " in all"); said("13 lines", f"{len(rows)} lines")
+@@ -55,7 +57,10 @@ with tempfile.TemporaryDirectory() as tmp:
+         if page.endswith("03-recursive-sum/README.md"):   # a stop inside the subject of a case_of: a line without a price follows it
+             (here / "my-input.json").write_text('{"data":100,"grant":{"W":1000,"C":200}}', encoding="utf-8")
+             stop = type_in("python3 examples/run.py 03-recursive-sum --input my-input.json"); said("the run stops", stop, "Stopped: work ran out")
+-        for inp, says, paid in re.findall(r"^\| \[(input-\d\.json)\].*?\| `(.*?)` \| (.*?) \|$", text[page], re.M):   # the shelf
++        inputs = len(list((REPO / page).parent.glob("input-*.json"))) if re.match(r"examples/\d", page) else 0
++        rows = re.findall(r"^\| \[((?:input|wires)-\d+\.json)\].*?\| `(.*?)` \| (.*?) \|$", text[page], re.M) if inputs else []   # the shelf
++        check(sum(r[0].startswith("input") for r in rows) == inputs, page, f"{inputs} inputs, but not as many rows")
++        for inp, says, paid in rows:
+             row = next((x for x in out.splitlines() if f" {inp} " in x), "")
+-            check(says in row and paid in row and row.endswith("MATCH"), page, f"{inp}: {says}, {paid}", row)
++            check(f" | {says}" in row and f" | {paid} | " in row and row.endswith("MATCH"), page, f"{inp}: {says}, {paid}", row)
+ print("\n".join(bad)); print(f"{good} as printed, {len(bad)} not"); sys.exit(1 if bad else 0)

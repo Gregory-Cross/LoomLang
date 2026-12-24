@@ -1,0 +1,181 @@
+diff --git a/playground/loom.js b/playground/loom.js
+index 1aa6567d116d7666172385f0f212b84a51444b8f..7e71ba590515f419da7f3635b794650877ad4e16 100644
+--- a/playground/loom.js
++++ b/playground/loom.js
+@@ -1,7 +1,8 @@
+ /*
+- * An evaluator for edition 3 of Loom, for the browser playground.
++ * An evaluator for editions 3 and 4 of Loom, for the browser playground.
+  *
+  * Written from the rules: compiler/m2/editions/E3/EDITION.md and REFERENCE.md,
++ * compiler/m2/editions/E4/EDITION.md (its tags begin with "E4-"),
+  * reference/ocaml/PROGRAM-INPUT.md and the pages in docs/spec/evaluator/.
+  * It is not a port of the OCaml evaluator. Short tags such as "E3-b" name the
+  * section of EDITION.md a piece of code follows; "PI" is PROGRAM-INPUT.md.
+@@ -18,9 +19,11 @@
+ })(typeof globalThis === "object" ? globalThis : this, function () {
+   "use strict";
+ 
+-  /** The document is not a start that edition 3 accepts. Nothing runs. */
++  /** The document is not a start that its edition accepts. Nothing runs. */
+   class DocumentError extends Error {}
++  /** The run would go on, but not on this page (E4-e, Limits of a build). */
+   class BrowserLimit extends Error {}
++  let edition = 3; // of the document being read, for the messages
+ 
+   const refuse = (where, what) => {
+     throw new DocumentError(where ? `${where}: ${what}` : what);
+@@ -142,7 +145,7 @@
+   const aRecord = (v, where, required, optional = []) => {
+     aMap(v, where);
+     for (const name of v.keys()) {
+-      if (!required.includes(name) && !optional.includes(name)) refuse(where, `edition 3 has no member "${name}" here`);
++      if (!required.includes(name) && !optional.includes(name)) refuse(where, `edition ${edition} has no member "${name}" here`);
+     }
+     for (const name of required) if (!v.has(name)) refuse(where, `the member "${name}" is missing`);
+     return v;
+@@ -289,14 +292,17 @@
+   const OLD_PRIMITIVES = ["add", "sub", "compare"];
+   const NEW_PRIMITIVES = ["mul", "divmod", "shl", "shr", "and", "or", "xor"];
+   const PRIMITIVES = [...OLD_PRIMITIVES, ...NEW_PRIMITIVES];
+-  const E4_BITS = 1000000n;
+-  const E4_EVENTS = 100000;
++  // Limits of this page for edition 4. They are no rule of the language. All
++  // steps are kept for stepping back: some 500 MB for a million small ones.
++  const E4_BITS = 1000000n; // digits of one new value
++  const E4_KEPT = 8000000000n; // digits of all new values together, 1 GB
++  const E4_EVENTS = 1000000; // steps
+   const STRUCTURAL = ["let", "case_of"]; // no event and no price of their own
+ 
+   /** One written site: its form, the sites it names, and where it stands. */
+   function resolveSite(definition, occurrence, written, profile) {
+     const name = `${definition.name}.${occurrence}`;
+-    const bad = () => refuse(name, "is not a form of edition 3");
++    const bad = () => refuse(name, `is not a form of edition ${edition}`);
+     const site = (label) => definition.sites.get(aString(label, name)) ?? refuse(name, `there is no site "${label}" in ${definition.name}`);
+     const node = definition.sites.get(occurrence);
+     const [form, a, b, c, d] = written;
+@@ -326,7 +332,11 @@
+       });
+       node.otherwise = d === null ? null : site(d);
+     } else if (form === "prim" && size === 3) {
+-      if (!(profile === "a4-pair" ? PRIMITIVES : OLD_PRIMITIVES).includes(a)) refuse(name, profile === "a4-pair" ? "unknown edition 4 primitive" : "the primitives of edition 3 are add, sub and compare");
++      if (profile === "a4-pair") {
++        if (!PRIMITIVES.includes(a)) refuse(name, `there is no primitive "${a}"; those of edition 4 are ${PRIMITIVES.join(", ")}`);
++      } else if (!OLD_PRIMITIVES.includes(a)) {
++        refuse(name, `the primitives of edition 3 are add, sub and compare${NEW_PRIMITIVES.includes(a) ? `; ${a} came with edition 4, which a start asks for with "profile": "a4-pair"` : `. There is no "${a}"; edition 4, "profile": "a4-pair", also has ${NEW_PRIMITIVES.join(", ")}`}`);
++      }
+       if (!Array.isArray(b) || b.length !== 2) refuse(name, `${a} takes two operands`);
+       node.op = a;
+       node.operands = b.map(site);
+@@ -481,7 +491,10 @@
+ 
+   /** Text of a start document to a resolved start. Throws DocumentError. */
+   function readStart(text) {
+-    const document = aRecord(read(text), "document", MEMBERS);
++    const written = read(text);
++    const member = (v, name) => (v instanceof Map ? v.get(name) : undefined);
++    edition = member(member(member(written, "context"), "descriptors"), "profile") === "a4-pair" ? 4 : 3;
++    const document = aRecord(written, "document", MEMBERS);
+     const batch = aString(document.get("batch"), "batch");
+     const start = aString(document.get("start"), "start");
+     const context = aRecord(document.get("context"), "context", [
+@@ -800,19 +813,20 @@
+       const lower = () => b === 1n ? 0n : 1n << (b - 1n);
+       let R, T, gamma, c = null, possible, measure;
+       const set = (...xs) => ({ low: xs.reduce((u,v)=>u<v?u:v), high: xs.reduce(max), members: [...new Set(xs)] });
+-      const cap = (n) => { if (n > E4_BITS) throw new BrowserLimit("answer sizing exceeds the browser's 1,000,000-bit limit"); };
+-      const computed = (f,n) => () => { cap(n); return bits(f()); };
++      // No limit here: one on the length of a result comes after every refusal
++      // and after a stop at hold (E4-e). next() has it.
++      const computed = (f) => () => bits(f());
+       if (op === "mul") {
+         R=a+b; T=R+8n*p; gamma=a*b+2n*R;
+         possible=a===1n||b===1n?set(1n,m):set(a+b-1n,a+b);
+-        measure=computed(()=>x.value*y.value, x.value===0n||y.value===0n?1n:R);
++        measure=computed(()=>x.value*y.value);
+       } else if (op === "divmod") {
+         if(y.value===0n){ R=3n; T=0n; gamma=1n; c=3n; }
+         else if(a<b){ R=a+4n; T=8n*p; gamma=R; c=R; }
+         else {
+           const B=b+1n,K=max(1n,a-b+1n); R=a+4n; T=B+K+8n*p; gamma=B+K*(B+1n)+b+R;
+           possible=b===1n?range(R,R):range(max(5n,a-b+4n),R);
+-          measure=()=>{cap(a);return 3n+bits(x.value/y.value)+bits(x.value%y.value);};
++          measure=()=>3n+bits(x.value/y.value)+bits(x.value%y.value);
+         }
+       } else if(op==="shl") {
+         if(x.value===0n){R=1n;T=4n*bits(2n*(R+2n));gamma=1n;c=1n;}
+@@ -821,7 +835,7 @@
+             return { parts: [], work: null, construction: null, possible: { symbolic: true,
+               low: "2^"+(b-1n)+" + "+a, high:"2^"+b+" + "+a+" − 1" }, certified: true };
+           }
+-          if(b>E4_BITS)throw new BrowserLimit("the exact quote exceeds the browser's 1,000,000-bit limit");
++          if(b>E4_BITS)throw new BrowserLimit("the price of this shift has more than 1,000,000 binary digits");
+           const u=(1n<<b)-1n; R=a+u;T=4n*bits(2n*(R+2n));gamma=b+R;
+           possible=range(a+lower(),a+u);measure=()=>a+y.value;
+         }
+@@ -836,9 +850,9 @@
+         if(op==="and")possible=a===b?set(a):range(1n,R);
+         else if(op==="or"||a!==b)possible=set(m);
+         else possible=range(1n,max(1n,a-1n));
+-        measure=computed(()=>op==="and"?x.value&y.value:op==="or"?x.value|y.value:x.value^y.value,m);
++        measure=computed(()=>op==="and"?x.value&y.value:op==="or"?x.value|y.value:x.value^y.value);
+       }
+-      const parts=[sizes,["result reservation",R],["working space",T],["steps",gamma]];
++      const parts=[sizes,["room kept for the answer",R],["working space",T],["steps, digit by digit",gamma]];
+       return price(parts,c,c===null?{possible,size:measure}:undefined);
+     }
+     if (op === "compare") {
+@@ -910,6 +924,7 @@
+       this.construction = start.grant.get("C");
+       this.events = [];
+       this.outcome = null;
++      this.kept = 0n; // digits of the new values, for E4_KEPT
+       this.sample = null; // linked-exact: the selected debit and what was left
+       this.activations = 0n;
+       this.visits = new Map();
+@@ -962,7 +977,7 @@
+     next() {
+       if (this.outcome) return null;
+       if (this.start.profile === "a4-pair" && this.events.length >= E4_EVENTS) {
+-        this.finish({ kind: "incomplete", cause: "Browser event limit (100,000 steps)" }); return null;
++        this.finish({ kind: "incomplete", cause: "this page makes at most 1,000,000 steps of a run" }); return null;
+       }
+       const { site, operands, env, activation, waiting } = this.ready;
+       const visit = (this.visits.get(site) ?? 0n) + 1n;
+@@ -997,18 +1012,18 @@
+       event.price = [work, known ?? (possible.low === possible.high ? possible.low : null)];
+       event.possible = possible ?? null;
+       if (this.work < work) return stop("refused", { kind: "stop", axis: "work" });
+-      let construction;
+-      try { construction = known ?? size(); }
+-      catch (error) { if (!(error instanceof BrowserLimit)) throw error;
+-        return stop("incomplete", {kind:"incomplete",cause:error.message}); }
++      const construction = known ?? size();
+       event.price = [work, construction];
+       if (this.construction < construction) return stop("refused", { kind: "stop", axis: "construction" });
+       if (interrupt === "hold") return stop("interrupted hold", { kind: "stop", cause: schedule.cause });
+ 
+       // Result length limit is after logical work/construction refusals and hold-stop,
+       // but before committing or allocating a large result (E4-e).
+-      if(this.start.profile==="a4-pair" && NEW_PRIMITIVES.includes(site.op) &&
+-          construction>E4_BITS) return stop("incomplete",{kind:"incomplete",cause:"Browser result limit (1,000,000 cells)"});
++      if (this.start.profile === "a4-pair") {
++        if (NEW_PRIMITIVES.includes(site.op) && construction > E4_BITS) return stop("incomplete", { kind: "incomplete", cause: "the answer of this step has more than 1,000,000 binary digits" });
++        this.kept += construction;
++        if (this.kept > E4_KEPT) return stop("incomplete", { kind: "incomplete", cause: "the values of this run take more than 1 GB" });
++      }
+       this.work -= work;
+       this.construction -= construction;
+       event.debit = event.price;
+@@ -1157,8 +1172,9 @@
+    */
+   function admit(start, observer = "ordinary") {
+     const found = grounds(start, observer);
++    edition = start.profile === "a4-pair" ? 4 : 3;
+     if (found.count > 1n) {
+-      const error = new DocumentError(`${found.count} independent faults; edition 3 reports a start only when it has exactly one`);
++      const error = new DocumentError(`${found.count} independent faults; edition ${edition} reports a start only when it has exactly one`);
+       error.grounds = found;
+       throw error;
+     }
