@@ -15,7 +15,7 @@ Main is `c6ef29ca`. All runs on Linux: gcc with `-std=c11 -O1`, OCaml 4.14.1, Py
 2. Windows: NOT RUN, neither of the two. [WINDOWS.md](b/WINDOWS.md) is the page for the PC.
 3. For the owner, if the checker is to come in: it is PROPOSED for `contrib/text-checker/`, with a sentence that promises little. [WHERE.md](a/WHERE.md)
 4. Two numbers of mine in the checker aren't derived: 3,000,000 bytes for a line, 400,000 steps.
-5. The checker believes that the start is admitted, for the same observer. SOURCE: for 117 of the 1,625 stored starts, counting each observer, it says yes and the evaluator refuses the start or reports before the run. Whoever calls it must ask the evaluator first.
+5. The checker believes that the start is admitted, for the same observer. SOURCE: in 117 of the 3,250 runs of stored starts it says yes and the evaluator refuses the start or reports before the run. Whoever calls it must ask the evaluator first.
 
 ## A. The short checker
 
@@ -62,5 +62,5 @@ Windows and the pinned compiler; another C compiler than gcc; the development bu
 
 Subagents: three attacks, one for each area. I repeated every finding with `tools/probe.py` on the delivered and on the mended file, and wrote the mends myself.
 
-Lessons: for each column of a table, ask who in the runtime reads it and what in the checker compares it; that question found more holes in ten minutes than five earlier rounds of faults, and a machine that replaces every token finds the same kind without thinking.
+Lessons: for each column of a table, ask who in the runtime reads it and what in the checker compares it. Most of the 25 holes came from that question, and a machine that replaces every token finds the same kind by itself.
 New ideas: (1) split the checker into "this is the emitter's text for this program" and "this is what it prints": the first half alone refuses 23 of the 25; (2) run `tokens.py` on our compiler's own tests of texts, `m1_check` and `check_image.py`; (3) let the emitter's test ask the checker for a yes on each text it writes, as a report and not as a gate.
