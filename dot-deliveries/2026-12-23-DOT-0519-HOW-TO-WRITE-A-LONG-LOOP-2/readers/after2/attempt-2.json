@@ -1,0 +1,282 @@
+{
+  "batch": "long",
+  "start": "count4-retry",
+  "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+      "canonical": "K0",
+      "hash": "H0",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P0",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "empty": [
+      "tuple",
+      []
+    ],
+    "no": [
+      "case",
+      "truth",
+      2,
+      0,
+      "empty"
+    ],
+    "yes": [
+      "case",
+      "truth",
+      2,
+      1,
+      "empty"
+    ],
+    "v6": 3,
+    "v7": [
+      "tuple",
+      [
+        "four",
+        "v6",
+        "four",
+        "eight",
+        "four"
+      ]
+    ],
+    "four": 4,
+    "eight": 8
+  },
+  "admissions": {
+    "input": "v7"
+  },
+  "offered": [
+    "input"
+  ],
+  "grant": {
+    "W": 2000000,
+    "C": 2000000
+  },
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s1",
+        "sites": {
+          "s1": [
+            "call",
+            "walk",
+            [
+              "s2",
+              "s3",
+              "s4",
+              "s5"
+            ]
+          ],
+          "s2": [
+            "literal",
+            "zero"
+          ],
+          "s3": [
+            "literal",
+            "zero"
+          ],
+          "s4": [
+            "local",
+            "main.x"
+          ],
+          "s5": [
+            "length",
+            "s6"
+          ],
+          "s6": [
+            "local",
+            "main.x"
+          ]
+        }
+      },
+      "walk": {
+        "parameters": [
+          "i",
+          "s",
+          "t",
+          "n"
+        ],
+        "root": "s1",
+        "sites": {
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                1,
+                "s5"
+              ]
+            ],
+            "s6"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "walk.i"
+          ],
+          "s4": [
+            "local",
+            "walk.n"
+          ],
+          "s5": [
+            "local",
+            "walk.s"
+          ],
+          "s6": [
+            "case_of",
+            "s7",
+            "order",
+            [
+              [
+                1,
+                "s12"
+              ]
+            ],
+            "s21"
+          ],
+          "s7": [
+            "prim",
+            "compare",
+            [
+              "s8",
+              "s11"
+            ]
+          ],
+          "s8": [
+            "get",
+            "s9",
+            "s10"
+          ],
+          "s9": [
+            "local",
+            "walk.t"
+          ],
+          "s10": [
+            "local",
+            "walk.i"
+          ],
+          "s11": [
+            "literal",
+            "four"
+          ],
+          "s12": [
+            "call",
+            "walk",
+            [
+              "s13",
+              "s16",
+              "s19",
+              "s20"
+            ]
+          ],
+          "s13": [
+            "prim",
+            "add",
+            [
+              "s14",
+              "s15"
+            ]
+          ],
+          "s14": [
+            "local",
+            "walk.i"
+          ],
+          "s15": [
+            "literal",
+            "one"
+          ],
+          "s16": [
+            "prim",
+            "add",
+            [
+              "s17",
+              "s18"
+            ]
+          ],
+          "s17": [
+            "local",
+            "walk.s"
+          ],
+          "s18": [
+            "literal",
+            "one"
+          ],
+          "s19": [
+            "local",
+            "walk.t"
+          ],
+          "s20": [
+            "local",
+            "walk.n"
+          ],
+          "s21": [
+            "call",
+            "walk",
+            [
+              "s22",
+              "s25",
+              "s26",
+              "s27"
+            ]
+          ],
+          "s22": [
+            "prim",
+            "add",
+            [
+              "s23",
+              "s24"
+            ]
+          ],
+          "s23": [
+            "local",
+            "walk.i"
+          ],
+          "s24": [
+            "literal",
+            "one"
+          ],
+          "s25": [
+            "local",
+            "walk.s"
+          ],
+          "s26": [
+            "local",
+            "walk.t"
+          ],
+          "s27": [
+            "local",
+            "walk.n"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "main",
+    "s1",
+    1
+  ],
+  "builtin_pool": []
+}
