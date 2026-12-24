@@ -15,6 +15,7 @@ Each step also changes `run.py` and `stream_reference.py`: the digests.
 
 - One script does a step: `step.py`. It applies the patch, builds both images, writes their digests, builds them again, runs every test, and prints `PASSED`. Only then does its `commit` work, and only for exactly that content. **A failed test can't be committed with it.**
 - Run every line in the root of the repository. If a line begins with `STOP`, or you see something other than what stands here, stop and go to "Back".
+- It needs Python 3.12 or later, since `check_pins.py` does.
 - Hold the build slot and the run slot for each `try`, as always.
 - SOURCE: on Linux the whole page was gone through in fresh clones, in both orders and with the ways back. There a `try` takes 16 to 22 seconds. **On Windows: NOT RUN.** The parts that only Windows has are the calls of `run.py build` and `run.py run`, `check_pins.py`, the source gate, and reading the memory in the kept test.
 
@@ -83,7 +84,7 @@ PASSED step N in ... s. Next: python step.py commit N
 
 `commit` prints `committed step N` and the commit's name. The messages are in `messages/`. If the team commits with its manifest, do that in place of `commit`, after `PASSED`, with the staged files as they are.
 
-The four lines `edition 3` are step 7 of the freeze of edition 3. In step 4 the set may also say `OTHER WORDS` for the documents with too many faults; that is the change. All logs are in `LOOM_STEP`.
+The four lines `edition 3` are step 7 of the freeze of edition 3. In step 4 the set also says `OTHER WORDS` for 4 refusals of 2 documents, those with too many faults; that is the change. All logs are in `LOOM_STEP`.
 
 **The source gate** ends with exit 0 when no guard is open. It also counts rows that it carries as an open item. With OCaml 5.3 in place of 5.5.2 these were 18, 2,418, 2,888 and 2,975 after steps 1 to 4, against main. The owner accepts such rows or not. The exact numbers can differ on the PC.
 
@@ -110,10 +111,11 @@ It prints the same lines as above. Then follow the INSTALL.md of `claude/cloud-2
 
 **The seven operations before this change.** Follow this page from the beginning. `state` says `next can be 1 (after-seven)`, and the script takes the patches of the folder `after-seven` by itself. Then also run the set of edition 4 with the new evaluator, as in part 8 of the other page.
 
-Both orders end in the same tree. On Linux that is `c5ac2106384568b518ec4a785f3c627db071d93c` with the images of that machine, and the same tree in both clones.
+Both orders end in the same tree. On Linux that is `37d089c4629926e7dcd66e86442be739d39e8725` with the images of that machine, and the same tree in both clones.
 
 ## Back
 
-- **After `STOP` or a failure in `try`:** `py -3 -B "$P/step.py" undo N`. It prints `back at ... and clean`. It touches only the files of this step.
+- **After `STOP` or a failure in `try`:** `py -3 -B "$P/step.py" undo N`. It prints `back at ... and clean`. It touches only the files of this step, and stops if one of them has content that neither side of the step has.
+- **If `base` breaks off:** delete the folder that its message names, and run it again.
 - **After commits:** `git revert --no-edit BASE..HEAD`, with the commit noted in part 0. It takes back all that came since, the last one first, and the tree is the old one, byte for byte. Look at `git log --oneline BASE..HEAD` first: it must name only commits of this page. Don't count commits instead. If a revert stops, `git revert --abort`.
 - The folders under `C:/LoomBuild` can stay.

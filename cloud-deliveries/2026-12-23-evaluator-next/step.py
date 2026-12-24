@@ -1,4 +1,4 @@
-"""One commit of the evaluator's next change: apply it, build it, pin it, test it, commit it. Python 3.10 or later, no other package.
+"""One commit of the evaluator's next change: apply it, build it, pin it, test it, commit it. Python 3.12 or later (check_pins.py needs that), no other package.
 
     python step.py try NAME        in the root of the repository. NAME: 1 to 4, or seven (the evaluator of the seven operations, after 4)
     python step.py commit NAME     commits it, if exactly this content passed "try"
@@ -131,8 +131,10 @@ def attempt(name):
     out = folder(); old = out / "base-probe"; number = 1
     while (work := out / ("%s-%s-%d" % (kind, name, number))).exists():
         number += 1
-    if WINDOWS and not (old / "build.json").is_file():
+    if WINDOWS and (not (old / "build.json").is_file() or not json.loads((old / "build.json").read_bytes()).get("matches_reference_executable")):
         raise SystemExit("STOP first: python step.py base")
+    if WINDOWS and not os.environ.get("LOOM_OCAML_TOOLCHAIN"):
+        raise SystemExit("STOP LOOM_OCAML_TOOLCHAIN isn't set")
     work.mkdir(); began = time.monotonic()
     git("apply", "--index", str(patch)); print("applied", patch.name, flush=True)
     if place(name, 1)[0] != kind or git("diff", "--cached", "--check"):
@@ -142,6 +144,7 @@ def attempt(name):
     if WINDOWS:
         images = {k: build(work / (k + "2"), k, False) for k in images}; print("built again, the same images", flush=True)
     git("add", RUNNER, PIN)
+    (out / ("passed-" + git("write-tree"))).unlink(missing_ok=True)              # an earlier pass of the same content doesn't count
 
     def one(row):
         label, command, end = row
@@ -172,7 +175,12 @@ def commit(name):
 def undo(name):
     """Whatever "try" changed for this step goes back to HEAD. Files that no step touches are left alone and named."""
     ours = {f for steps in json.loads((HERE / "files.json").read_bytes()).values() for f in steps.get(name, {})} | {RUNNER, PIN}
-    changed = set(git("diff", "HEAD", "--name-only").splitlines())
+    changed = set(git("diff", "HEAD", "--name-only").splitlines()); table = json.loads((HERE / "files.json").read_bytes())
+    known = {f: {d for steps in table.values() for d in steps.get(name, {}).get(f, [])} for f in ours}
+    digest = lambda text: re.sub(r'(?m)^RUNNER_SHA256 = "[0-9a-f]{64}"', "", text).strip()
+    other = [f for f in changed & ours if (f != PIN and plain(f) not in known[f]) or (f == PIN and digest((REPO / f).read_bytes().decode()) != digest(git("show", "HEAD:" + PIN).replace("\r\n", "\n")))]
+    if other:
+        raise SystemExit("STOP somebody else changed %s. Nothing was taken back" % ", ".join(sorted(other)))
     if not changed & ours:
         raise SystemExit("STOP nothing of step %s is uncommitted. A committed step goes back with git revert, see INSTALL.md" % name)
     git("restore", "--source=HEAD", "--staged", "--worktree", "--", *sorted(changed & ours)); print("back at", git("rev-parse", "--short", "HEAD"), git("status", "--porcelain") or "and clean")
@@ -181,7 +189,7 @@ def undo(name):
 def base():
     out = folder() / "base-probe"
     if out.exists():
-        raise SystemExit("STOP there is one already: %s" % out)
+        raise SystemExit("STOP there is one already: %s. If its build broke off, delete it" % out)
     if "1" not in [n for _, n in rows(0)[0]]:
         raise SystemExit("STOP this isn't the tree before step 1")
     build(out, "probe", False); print("built main's probe image")
@@ -190,7 +198,7 @@ def base():
 if __name__ == "__main__":
     if not (REPO / RUNNER).is_file():
         raise SystemExit("STOP run this in the root of the repository")
-    words = sys.argv[1:]
+    words = sys.argv[1:]; sys.stdout.reconfigure(errors="backslashreplace"); sys.stderr.reconfigure(errors="backslashreplace")
     if words == ["base"]: base()
     elif words == ["state"]: print(state())
     elif len(words) == 2 and words[0] in ("try", "commit", "undo") and words[1] in ("1", "2", "3", "4", "seven"): dict(**{"try": attempt}, commit=commit, undo=undo)[words[0]](words[1])

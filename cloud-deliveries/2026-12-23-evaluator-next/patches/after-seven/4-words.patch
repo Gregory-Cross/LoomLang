@@ -1,21 +1,23 @@
 diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
-index eb650b8c9df62c3b3e17b83ccf216b69823564c8..8a84e17ad495f26d81c000413ca35cd377632a65 100644
+index eb650b8c9df62c3b3e17b83ccf216b69823564c8..76180000b36846ab9445f58909ed9dae8d4216d1 100644
 --- a/docs/start/MESSAGES.md
 +++ b/docs/start/MESSAGES.md
-@@ -36,7 +36,7 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+@@ -36,7 +36,8 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
  |---|---|
  | `unknown member grnat at …` | Correct the spelling. |
  | `missing member grant at …` | Add it. [first.json](first.json) shows what it looks like. The next row is an exception. |
 -| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. Correct the spelling of `profile` in `context`: it is `a3b-pair` or `a3a-pair`. |
 +| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair`. |
++| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing in `context`, or empty. Write `a3b-pair` there. |
  | `this edition defines the label K0 only at …`, `… H0 only at …` | Put `"K0"` back at `canonical` and `"H0"` at `hash`, in `context`. |
  | `expected a natural at …` | Write a whole number without quotes. |
  | `expected a string at …` | A name in double quotes belongs here. An expression names a pool entry, never a number. |
-@@ -46,6 +46,7 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+@@ -46,6 +47,8 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
  | `two pool references hold one natural: …`, `… hold one value: …` | Two pool entries have the same value; the place shows the second. Remove it and use the other name. |
  | `admission to an unknown pool reference … at …` | The input isn't in the pool. Correct the name or add the entry. |
  | `literal outside the pool at …` | The same, for a `literal`. |
-+| `the walk of the admitted roots reached its bound of 100000 entries at …` | The input and the literals are too large together. An entry counts each time it is reached, so a small pool can do it too. The place is only where the count ended. |
++| `the walk of the admitted roots reached its bound of 100000 entries at …` | The input and the literals are too large together, or what `builtin_pool` names is. Of the input and the literals an entry counts each time it is reached, so a small pool can do it too. The place is only where the count ended. |
++| `the reserved roots have more than 100000 faults, …` | Cases below the entries of `builtin_pool` have a wrong choice or a number that is too large. The place is only where the count ended: look for the wrong case below it. |
  
  ## Definitions and sites
  
@@ -17413,7 +17415,7 @@ index 5c6bbd786468b421c77f4acf0c2355d435da0994..f6a04f9968900c95e50fde9a4033d179
   }
  }
 diff --git a/reference/ocaml/tests/kept.py b/reference/ocaml/tests/kept.py
-index 5dfc7becfb761888f0b479b53b2605b7c71e6cd2..0f3fc8ffab6cdde50c052db05b01d279e3accf98 100644
+index 61d044210bd6079ed53506a0bba164d26bb82f38..21f523953f8f58f2feef3945983f7e2c194fba58 100644
 --- a/reference/ocaml/tests/kept.py
 +++ b/reference/ocaml/tests/kept.py
 @@ -104,6 +104,11 @@ PROGRAMS = {
@@ -17427,4 +17429,4 @@ index 5dfc7becfb761888f0b479b53b2605b7c71e6cd2..0f3fc8ffab6cdde50c052db05b01d279
 +    "a-long-name": (doc({"main": call("n" * 300000), "n" * 300000: fn("r", dict(r=lit()))}, {}), "1"),
  }
  # A run's name of the older starts can have any letter, and stands in each of their lines.
- OLDER = ["ordinary", "c329f863a3612d9bc09869ec47726c4fbe20101f70f190af75eb635b209a5608", *["54411f57d9b00524cbd1118345b31faf841316cde0241ade47460a3d7b0099cf"] * 2,
+ OLDER = ["ordinary", hashlib.sha256((Path(__file__).resolve().parents[1] / "add-descriptor.json").read_bytes()).hexdigest(), "1" * 64, "1" * 64, "obtained", "0", "32", "3", "normal", "add.site", "add.site", "Add", "5", "3", "none"]

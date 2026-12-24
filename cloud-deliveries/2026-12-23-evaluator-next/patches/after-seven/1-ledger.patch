@@ -354,10 +354,10 @@ index 0000000000000000000000000000000000000000..5c6bbd786468b421c77f4acf0c2355d4
 +}
 diff --git a/reference/ocaml/tests/kept.py b/reference/ocaml/tests/kept.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..5dfc7becfb761888f0b479b53b2605b7c71e6cd2
+index 0000000000000000000000000000000000000000..61d044210bd6079ed53506a0bba164d26bb82f38
 --- /dev/null
 +++ b/reference/ocaml/tests/kept.py
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,210 @@
 +"""Tests of the reference evaluator for what the sealed set of edition 3 and the 13 suites let pass. Windows and Linux.
 +
 +    python -I -B kept.py EVALUATOR            exit 0 and PASS, or 1 and FAILED with a line for each fault
@@ -369,7 +369,7 @@ index 0000000000000000000000000000000000000000..5dfc7becfb761888f0b479b53b2605b7
 +from pathlib import Path
 +
 +OBSERVERS = ("ordinary", "linked-exact")
-+SHORT, LONG, MORE = 400, 4000, 2500             # turns, and the KB that the longer loop may need more; an evaluator that keeps its payments needs over 9,000
++SHORT, LONG, MORE = 400, 4000, 2500             # turns, and the KB that the longer loop may need more; an evaluator that keeps its payments needs some 9,000 more
 +
 +
 +def doc(definitions, pool, parameter="k0", declarations=(), grant=(10**9, 10**9), selection=("main", "entry", 1), builtin=(), profile="a3b-pair"):
@@ -466,8 +466,7 @@ index 0000000000000000000000000000000000000000..5dfc7becfb761888f0b479b53b2605b7
 +    "reserved-faults-100002": (reserved(100002), None, "100000"),
 +}
 +# A run's name of the older starts can have any letter, and stands in each of their lines.
-+OLDER = ["ordinary", "c329f863a3612d9bc09869ec47726c4fbe20101f70f190af75eb635b209a5608", *["54411f57d9b00524cbd1118345b31faf841316cde0241ade47460a3d7b0099cf"] * 2,
-+         "obtained", "0", "32", "3", "normal", "add.site", "add.site", "Add", "5", "3", "none"]
++OLDER = ["ordinary", hashlib.sha256((Path(__file__).resolve().parents[1] / "add-descriptor.json").read_bytes()).hexdigest(), "1" * 64, "1" * 64, "obtained", "0", "32", "3", "normal", "add.site", "add.site", "Add", "5", "3", "none"]
 +LETTERS = ['"', "\\", "\\\\", 'a"b\\c', '""x', "".join(map(chr, range(1, 32))), "\x1fa", "a\x7fb", "x\x01y\x02"]
 +
 +

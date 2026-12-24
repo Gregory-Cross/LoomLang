@@ -1,5 +1,5 @@
 """Start documents for the measurements. python3 -B programs.py NAME [SIZE] prints one.
-short: 7 sites, no call. loop: SIZE turns of a call in last place, 11 lines of record each. wide: one definition with a chain of SIZE let.
+short: 5 sites, no call. loop: SIZE turns of a call in last place, 11 lines of record each. wide: one definition with a chain of SIZE let.
 tuple: one tuple of SIZE entries, then the last entry read. tour: the loop reads the last entry of a tuple of 1,000 in each of SIZE turns.
 far: 200 turns that read the last entry of a tuple of SIZE. names: a chain of SIZE let, each reading the one before it."""
 import json, sys

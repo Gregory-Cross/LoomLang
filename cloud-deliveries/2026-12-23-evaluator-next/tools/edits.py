@@ -133,10 +133,11 @@ let decode document =
 "  busy := true; strict_output := false; unknown_profile := \"\";\n")],
 "docs/start/MESSAGES.md": [(
 "| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. Correct the spelling of `profile` in `context`: it is `a3b-pair` or `a3a-pair`. |\n",
-"| `…; the profile \"a3b-pari\" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair`. |\n"), (
+"| `…; the profile \"a3b-pari\" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair`. |\n| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing in `context`, or empty. Write `a3b-pair` there. |\n"), (
 "| `literal outside the pool at …` | The same, for a `literal`. |\n",
 """| `literal outside the pool at …` | The same, for a `literal`. |
-| `the walk of the admitted roots reached its bound of 100000 entries at …` | The input and the literals are too large together. An entry counts each time it is reached, so a small pool can do it too. The place is only where the count ended. |
+| `the walk of the admitted roots reached its bound of 100000 entries at …` | The input and the literals are too large together, or what `builtin_pool` names is. Of the input and the literals an entry counts each time it is reached, so a small pool can do it too. The place is only where the count ended. |
+| `the reserved roots have more than 100000 faults, …` | Cases below the entries of `builtin_pool` have a wrong choice or a number that is too large. The place is only where the count ended: look for the wrong case below it. |
 """)]}
 
 

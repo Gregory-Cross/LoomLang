@@ -9,7 +9,7 @@ import concurrent.futures as cf, ctypes, hashlib, json, os, subprocess, sys, thr
 from pathlib import Path
 
 OBSERVERS = ("ordinary", "linked-exact")
-SHORT, LONG, MORE = 400, 4000, 2500             # turns, and the KB that the longer loop may need more; an evaluator that keeps its payments needs over 9,000
+SHORT, LONG, MORE = 400, 4000, 2500             # turns, and the KB that the longer loop may need more; an evaluator that keeps its payments needs some 9,000 more
 
 
 def doc(definitions, pool, parameter="k0", declarations=(), grant=(10**9, 10**9), selection=("main", "entry", 1), builtin=(), profile="a3b-pair"):
@@ -112,8 +112,7 @@ PROGRAMS = {
     # end of words
 }
 # A run's name of the older starts can have any letter, and stands in each of their lines.
-OLDER = ["ordinary", "c329f863a3612d9bc09869ec47726c4fbe20101f70f190af75eb635b209a5608", *["54411f57d9b00524cbd1118345b31faf841316cde0241ade47460a3d7b0099cf"] * 2,
-         "obtained", "0", "32", "3", "normal", "add.site", "add.site", "Add", "5", "3", "none"]
+OLDER = ["ordinary", hashlib.sha256((Path(__file__).resolve().parents[1] / "add-descriptor.json").read_bytes()).hexdigest(), "1" * 64, "1" * 64, "obtained", "0", "32", "3", "normal", "add.site", "add.site", "Add", "5", "3", "none"]
 LETTERS = ['"', "\\", "\\\\", 'a"b\\c', '""x', "".join(map(chr, range(1, 32))), "\x1fa", "a\x7fb", "x\x01y\x02"]
 
 
