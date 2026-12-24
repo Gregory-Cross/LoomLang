@@ -42,7 +42,7 @@ Bold is what didn't fit when it was tried. Now nothing does: every allowed choic
 | 09-kept-starts | three real programs as a test of the compiled path |
 | 10-compile-on-linux | the script and its test, without a page |
 | 11-check-of-the-pages | `check_pages.py` takes pages that the owner may leave out |
-| 12-proofs-01-to-05 | from first-five, whose REPORT.md wasn't there yet when I ended |
+| 12-proofs-01-to-05 | from first-five, whose report came while I worked; its last change touches only `e4/1`, which 07 replaces |
 
 | Owner | Needs | Visitors see |
 |---|---|---|
