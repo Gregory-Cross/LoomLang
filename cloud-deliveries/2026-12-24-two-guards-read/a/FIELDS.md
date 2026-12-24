@@ -35,4 +35,4 @@ SOURCE unless marked: read in `a1_runtime.c`, `a1_records.c`, `a1_analysis.h`, `
 
 ## Beside COLUMNS.md
 
-The checker of that branch closes the same columns: 2, 3, 17, 20 to 25, 28 and the `{0}`. For edition 3 the two lists agree. It doesn't cover edition 2's number, images that only report, or the second writer; it refuses them.
+The checker of that branch closes the same columns: 2, 3, 17, 20 to 25, 28 and the `{0}`. For the images of edition 3 that run, the two lists agree. Edition 2's number, images that only report and the second writer aren't its subject.
