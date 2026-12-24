@@ -24,7 +24,7 @@ and the same for v. Digests: `SHA256SUMS` in both folders. On the stand-in for t
 | in `reference/lean/E4-shelf`: `checks/check.py` (u) | `kernel again: … files passed` |
 | there: `checks/check.py --faults fraction` (u) | `3 of 3 as they should be` |
 | in `reference/lean/E3-shelf`: `checks/check.py` (v) | `kernel again: 86 files passed` |
-| there: `checks/check.py --faults "of 13 is"` and `--faults "one round too few"` (v) | all noticed |
+| there: `checks/check.py --faults "allowance of 13"` and `--faults "one round too few"` (v) | all noticed |
 
 v adds 1829 lines of proof and some two minutes to the build of `E3-shelf`. If the freeze changes a price, u stays (it doesn't speak of prices, but for one line of its page that `check_pages.py` compares). v speaks of edition 3, which is frozen.
 
