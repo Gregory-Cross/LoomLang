@@ -3,6 +3,9 @@ progs.py MODE FROM TO [flags]: whole records of image and evaluator, at a large 
 import collections, json, random, sys, rc
 from price import OPS
 sys.set_int_max_str_digits(0)
+import os
+PROFILE = os.environ.get("PROFILE", "a4-pair")
+if PROFILE != "a4-pair": OPS = ("add", "sub", "compare")   # edition 3
 TEN = ("add", "sub", "compare", *OPS)
 NUMBERS = [0, 1, 2, 3, 5, 6, 31, 32, 33, 2**30 - 1, 2**30, 2**32 - 1, 2**32, 2**60, 2**61 - 1, 2**64 - 1, 2**64, 2**97 + 5]
 CHOICE = {"option": 2, "order": 3, "truth": 2, "a": 3}
@@ -82,7 +85,7 @@ class Draw:
         rules.append(dict(patterns=[["var", x] for x in names], body=self.body([f"{f}.r{len(rules)}.{x}" for x in names])))
         return dict(parameters=ps, rules=rules, sites=self.sites)
     def start(self, W, C, schedule="no-external-interruption", select=None):
-        return json.dumps(dict(batch="RP", start="s", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile="a4-pair"), export="b", program="P", schedule=schedule, scope="serial-root"),
+        return json.dumps(dict(batch="RP", start="s", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=PROFILE), export="b", program="P", schedule=schedule, scope="serial-root"),
             pool=self.pool, admissions=dict(h="in"), offered=["h"], builtin_pool=[], grant=dict(W=W, C=C), declarations=[["a", 3]], program=dict(entry="d", definitions=self.defs), selection=select or ["d", "entry", 1]), separators=(",", ":"), ensure_ascii=False).encode()
 def judge(image, raw, observer, env={}):
     code, out, err, live, _ = rc.run(image, rc.offer(raw, observer), **env)

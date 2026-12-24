@@ -20,7 +20,8 @@ def frames(units, folder, flags):
     rows = [l.split("\t") for l in (folder / "program.su").read_text().splitlines()]
     sizes = {r[0].rsplit(":", 1)[1]: int(r[1]) for r in rows}
     return {k: v for k, v in sizes.items() if re.fullmatch(r"root|definition_\d+|group_\d+", k)}, sizes.get("fill", 0)
-def build(raw, mode="production", flags=FLAGS, extra=(), plant=FAULT):
+SAN = ("-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all") if os.environ.get("SAN") else ()
+def build(raw, mode="production", flags=FLAGS, extra=SAN, plant=FAULT):
     tag = hashlib.sha256(raw + repr((mode, flags, extra, plant, str(TREE))).encode()).hexdigest()[:20]
     out = WORK / "img" / tag
     if (out / "image").exists(): return out / "image", json.loads((out / "meta.json").read_text())
@@ -56,7 +57,7 @@ def run(image, frame, timeout=120, log=False, **env):
     path = None
     if log:
         path = WORK / f"heap{os.getpid()}"; f = os.open(path, os.O_RDWR | os.O_CREAT | os.O_TRUNC)
-    E = dict(LOOM_M1_READY=str(b), LOOM_M2_LIVE=str(d), LOOM_M2_CHALLENGE="0" * 32, HEAP_LOG=str(f) if log else "-1", **{k: str(v) for k, v in env.items()})
+    E = dict(ASAN_OPTIONS="detect_leaks=0", LOOM_M1_READY=str(b), LOOM_M2_LIVE=str(d), LOOM_M2_CHALLENGE="0" * 32, HEAP_LOG=str(f) if log else "-1", **{k: str(v) for k, v in env.items()})
     if not log: os.close(e); os.close(f)
     p = subprocess.run([str(image)], input=frame, capture_output=True, env=E, pass_fds=[b, d] + ([f] if log else []), timeout=timeout)
     os.close(b); os.close(d)

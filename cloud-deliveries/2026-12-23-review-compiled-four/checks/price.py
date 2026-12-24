@@ -1,4 +1,6 @@
 """Prices of the seven, written by the reviewer from tables E4-b and DIVISION alone, with shl.zero as `last/3-shift-zero` has it."""
+import os
+OLD = bool(os.environ.get("OLD_SHL"))
 OPS = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
 def bits(n): return n.bit_length() or 1
 def price(op, x, y):
@@ -12,6 +14,7 @@ def price(op, x, y):
         return "divmod.funded", a + b + R + B + K + 8 * p + B + K * (B + 1) + b + R, 3 + bits(x // y) + bits(x % y)
     u, l = 2 ** b - 1, 0 if b == 1 else 2 ** (b - 1)
     if op == "shl":
+        if OLD: R = a + u; return "shl.natural", a + b + R + 4 * bits(2 * (R + 2)) + b + 1 + R, a + y if x else 1   # before last/3-shift-zero
         if x == 0: return "shl.zero", a + b + 1 + 4 * bits(2 * 3) + 1, 1
         R = a + u; return "shl.natural", a + b + R + 4 * bits(2 * (R + 2)) + b + R, a + y
     if op == "shr":

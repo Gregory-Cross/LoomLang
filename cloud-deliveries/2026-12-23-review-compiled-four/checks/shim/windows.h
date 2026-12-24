@@ -12,7 +12,7 @@ static inline DWORD GetEnvironmentVariableA(const char *n, char *out, DWORD size
     size_t k = strlen(v); if (k >= size) return (DWORD)k + 1;
     memcpy(out, v, k + 1); return (DWORD)k;
 }
-extern long shim_out_limit; /* bytes that stdout takes before it fails, or -1 */
+__attribute__((weak)) long shim_out_limit = -1; /* bytes that stdout takes before it fails, or -1 */
 static inline BOOL WriteFile(HANDLE h, const void *p, DWORD n, DWORD *sent, void *o) {
     (void)o; DWORD want = n; int fd = (int)(intptr_t)h;
     if (fd == 1 && shim_out_limit >= 0) { if ((long)n > shim_out_limit) n = (DWORD)shim_out_limit; shim_out_limit -= n; }
