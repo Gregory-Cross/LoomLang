@@ -1,3 +1,4 @@
+"""How the two comparers judge a run that broke off. Run in compiler/m2/development of a tree with patches 1 to 9: python3 -B .../comparers.py"""
 import sys; sys.path.insert(0,"."); import stream_compare_test as t, a1_compare
 case=t.KEPT["45 divided by 6"]; L=case.lines; w=b"".join(L)
 def show(n,img,code):

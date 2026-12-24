@@ -22,7 +22,7 @@ def event(j, vals):
     if x is None or y is None:
         if op in ("add", "sub", "compare"): return
         if all(o["kind"] == "natural" for o in Q["operand_headers"]): seen["left out: a number whose value this script doesn't follow, such as a length"] += 1; return
-        r = D["rows"][op + ".wrong-kind"]; w = val(r["work"].replace("h(x)", "hx").replace("h(y)", "hy"), dict(hx=h[0], hy=h[1])); expect(op + ".wrong-kind", names, [w, 0], j["requested"]); return
+        r = D["rows"][op + ".wrong-kind"]; w = val(r["work"].replace("h(x)", "hx").replace("h(y)", "hy"), dict(hx=h[0], hy=h[1])); expect(op + ".wrong-kind", names, [w, val(r["c"], {})], j["requested"]); return
     e = lets(op, x, y); row = op + ".natural"
     if op == "divmod": row = "divmod." + ("zero" if y == 0 else "short" if e["a"] < e["b"] else "funded")
     if op == "compare": row = "compare." + ("same" if e["a"] == e["b"] else "different") + "-width"
