@@ -1,0 +1,54 @@
+diff --git a/README.md b/README.md
+index 3d2d3e0bee2f32e039746e4dca70fda8459009c7..4bee5c2189ac7dfdb84463a8d7dac8790aaaca96 100644
+--- a/README.md
++++ b/README.md
+@@ -4,11 +4,11 @@ Loom is a small, unfinished language for exact computations. You give a run an a
+ 
+ Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.
+ 
+-It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, the project hasn't passed its own final checks, and any rule may still change.
++It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. The rules and prices of **edition 3** are [frozen](compiler/m2/editions/E3/FREEZE.md): a program keeps its answer and its price. Another meaning or price would be a new edition.
+ 
+ ## Run something now
+ 
+-Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs **edition 3**, the newest set of rules. Choose the example "2. Adding two numbers" and press **Forward**.
++Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs edition 3, the newest set of rules. Choose the example "2. Adding two numbers" and press **Forward**.
+ 
+ You see this program compute x + 2, one priced step at a time. The example sets x to 5 and `two` to 2:
+ 
+@@ -51,7 +51,8 @@ The folders [playground](playground/README.md), [examples](examples/README.md) a
+ | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
+ | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+ | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+-| Specification ([docs/spec](docs/spec/README.md)) and [edition 3](compiler/m2/editions/E3/EDITION.md) | Drafts. |
++| [Edition 3](compiler/m2/editions/E3/EDITION.md) | [Frozen](compiler/m2/editions/E3/FREEZE.md) since 2026-12-23: its page, prices and test set no longer change. That doesn't mean that the evaluator or the compiler is proved or accepted. |
++| Specification ([docs/spec](docs/spec/README.md)) | Drafts. Where edition 3 uses these pages, their text on the day of the freeze counts. |
+ | Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of edition 3, written in Lean, comes with proofs about that text ([reference/lean/E3](reference/lean/E3/README.md)). They say nothing about the code of the evaluator or the compiler. |
+ 
+ **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.
+diff --git a/docs/start/CHECK-A-RECORD.md b/docs/start/CHECK-A-RECORD.md
+index 74870a4750d292330df040da469681573efbf291..3da342cc652a08f2b7ec8a41d22e53fc86ab975c 100644
+--- a/docs/start/CHECK-A-RECORD.md
++++ b/docs/start/CHECK-A-RECORD.md
+@@ -4,7 +4,7 @@ A **start** describes a program, its input and the allowances for work and const
+ 
+ **Decide what you can claim.** Checking the shape of each line establishes only that shape. For exact agreement, predict each line from the start and what you have already verified. Get E3's own rule file (`descriptor.json`) and verify its digest independently, even if the producer supplies a matching copy. Keep separate evidence that output and cleanup succeeded. See E3-a, Domain and document, and E3-e, Observation and interruption.
+ 
+-**Check for a run first.** Follow E3-a's input rules for the reference evaluator or the compiled program. Validate the whole document, including unused definitions. Then count independent reasons for refusing entry under E3-d, Pre-entry decision and proposed located records. One reason gives one report and exit 0. Several give an exact count in a diagnostic, no record lines and exit 2. With none, apply E3-d's final check (B14) even at zero work. If it rejects, expect no lines and exit 2. Empty output alone proves nothing.
++**Check for a run first.** Follow E3-a's input rules for the reference evaluator or the compiled program. Validate the whole document, including unused definitions. Then count independent reasons for refusing entry under E3-d, Pre-entry decision and located records. One reason gives one report and exit 0. Several give an exact count in a diagnostic, no record lines and exit 2. With none, apply E3-d's final check (B14) even at zero work. If it rejects, expect no lines and exit 2. Empty output alone proves nothing.
+ 
+ **Reconstruct each step.** Use E3-b, Charges and timing, E3-c, Identity, continuations and calls, and E3-h, Members of the records. Follow only reached children, in written order. Track each visit, invocation, binding, waiting operation and open analysis. Derive reads, prices, reservations, results and balances. Refusal pays nothing. Number newly formed values from one, even when their contents repeat.
+ 
+diff --git a/docs/start/SHEET.md b/docs/start/SHEET.md
+index fea27ebf0968f6c7e5304e7e08e5f065dd69e588..b43d97fd5f35845f637bdfd8a9c8883e260d7986 100644
+--- a/docs/start/SHEET.md
++++ b/docs/start/SHEET.md
+@@ -2,7 +2,7 @@
+ 
+ *Which expressions are there, and what do they cost?*
+ 
+-A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and a draft: any rule or price may still change. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
++A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and [frozen](../../compiler/m2/editions/E3/FREEZE.md): its rules and prices no longer change. Others would be a new edition. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
+ 
+ ## Values, and how the pool writes them
+ 
