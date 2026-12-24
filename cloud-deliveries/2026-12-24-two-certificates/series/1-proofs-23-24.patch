@@ -1,0 +1,1844 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 7a5a29eeee8b7be82f0419aa5647254b4338408f..339169e18615b6aca6fb46446e7848752efe2975 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -1,6 +1,6 @@
+ # Proofs about programs of edition 4
+ 
+-[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of fifteen programs mean: five that both editions run, and ten written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the ten, three are programs of edition 3 written anew, and take the same inputs:
++[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of seventeen programs mean: five that both editions run, and twelve written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the twelve, three are programs of edition 3 written anew, and take the same inputs:
+ 
+ - 08, a certificate that a number is prime ([its page](../../../examples/08-prime-proof-tree/README.md)): `data/08-prime-proof-tree.json`
+ - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
+@@ -8,7 +8,7 @@
+ 
+ For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+ 
+-Seven are written for edition 4 alone:
++Nine are written for edition 4 alone:
+ 
+ - 16, one power shows that a number k·2^e + 1 is prime: `data/16-proth-prime.json`
+ - 17, equations in 0 and 1 that have a solution, or none: `data/17-binary-equations.json`
+@@ -17,10 +17,12 @@ Seven are written for edition 4 alone:
+ - 20, a graph with no s points all joined and no t all apart: `data/20-ramsey-graph.json`
+ - 21, k colours are enough for a map, and fewer are not: `data/21-colours.json`
+ - 22, do two circuits agree on every input: `data/22-circuits.json`
++- 23, conditions that no choice of true and false satisfies: `data/23-refutation.json`
++- 24, a polynomial is a sum of squares, so never negative: `data/24-never-negative.json`
+ 
+ And ten definitions that compute with negative numbers, from a page for visitors: [docs/start/signed.json](../../../docs/start/NEGATIVE.md).
+ 
+-If the shelf has one of these seven programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
++If the shelf has one of these nine programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
+ 
+ ## From a program to its theorem
+ 
+@@ -39,6 +41,8 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 20 | `graphRun`, `graphReturns` | [Shelf4/Graph/Answered.lean](Shelf4/Graph/Answered.lean) |
+ | 21 | `coloursRun`, `returns` | [Shelf4/Colours/Proved.lean](Shelf4/Colours/Proved.lean) |
+ | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
++| 23 | `refutationRun`, `accepted` | [Shelf4/Refute/Proved.lean](Shelf4/Refute/Proved.lean) |
++| 24 | `squaresRun`, `neverNegative`, `accepted` | [Shelf4/Squares/Proved.lean](Shelf4/Squares/Proved.lean) |
+ | negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
+ 
+ ## What is proved
+@@ -108,6 +112,17 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ - If a run returns `circuit.0(⟨⟩)`, the question is right and the last lines of A and B are the same, whatever the n input lines carry. If it returns `circuit.1(j)`, the question is right, j < 2^n, and the last lines differ if input line i carries digit i of j (`Circuits.circuitsRun`). For every input, allowance and schedule.
+ - From some price on, each run on a right question that nobody interrupts returns one of the two (`answered`), and it is `circuit.0` exactly if the circuits agree on every input (`yes_iff`). Every other input that the edition lets in gets `truth.0(⟨⟩)`, from some price on (`raw_returns`, `invalid_iff`).
+ 
++**Program 23.** The input is ⟨m, T⟩. The first m entries of T are the *clauses*, pairs ⟨p, q⟩ of numbers: digit v of p says that variable v stands in the clause, digit v of q that its negation does. The entries after them are the steps, each a clause with the numbers of earlier entries. A clause *holds* for a choice of true and false if one of its literals is true.
++
++- If a run returns 1, then the input has this form, and no choice makes all m clauses hold (`Refute.refutationRun`). This holds for every input, allowance and schedule; about the steps nothing is assumed.
++- If the steps are right, the program returns 1 at some price, without a schedule (`accepted`; `Right` in `Shelf4/Refute/Proved.lean` says what right steps are). The edition lets every input of this form in (`enters`).
++
++**Program 24.** The input is ⟨h, s, P, W⟩: two sizes, a polynomial with whole coefficients, and a list of weights and polynomials.
++
++- If a run returns 1, then the input has this form, no weight is negative, and P = Σ w · q² at every point of every commutative ring (`Squares.squaresRun`). So P is never negative at any point of an ordered ring (`neverNegative`), which the whole numbers, the fractions and the real numbers are. Lean's core has no real numbers; that they are an ordered ring isn't proved here. For every input, allowance and schedule; about h and s nothing is assumed.
++- If P = Σ w · q² at all whole numbers, there are sizes for which the program returns 1 at some price, without a schedule (`accepted`, `sizes`). The edition lets every input of this form in (`enters`).
++- The program evaluates both sides at one point only, a power of two for each variable. That this is enough is `agree` in `Shelf4/Squares/Meaning.lean`, without Loom.
++
+ **Negative numbers.** z is written signed.0(z) if z ≥ 0, and signed.1(−z) if not. Let a program have the ten definitions of `docs/start/signed.json`, at any places, each as it stands in the file (`Has`; a call names a definition by its place, and that place is the only thing that may differ).
+ 
+ - Then `fromNat`, `negative`, `negate`, `abs`, `difference`, `add`, `subtract` and `multiply` return what they are called after, for whole numbers of any size and sign, and `compare` returns order.0, 1 or 2 for less, equal and greater. `dividePositive` returns the q and r with x = q · d + r and 0 ≤ r < d, for every d > 0 (`Signed.add_value` and so on; `divide_value`). The theorems speak of the value of a call; `value_of_run` carries that to runs with any allowance and schedule.
+@@ -176,8 +191,8 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
+ 
+ - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
+ - That programs 08, 10 and 13 in `data` compute what those of edition 3 on the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
+-- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21 stand for, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 22 are, but for right evidence of 21; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
++- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21, ⟨k⟩ of 23, and 0, 2, 3 and 4 of 24 stand for, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
++- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 24 are, but for right evidence of 21; that conditions without a solution always have right steps; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
+ 
+ ## What to read
+ 
+@@ -197,6 +212,8 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Graph` | program 20: `Math.lean`, `Threshold.lean`, `Valid.lean` and `Textbook.lean` without Loom, then the program and its proof; `FortyTwo.lean` has the graph on 42 points |
+ | `Shelf4/Colours` | program 21: `Meaning.lean` without Loom; `Scans.lean`, what each definition returns; `Proved.lean`, the whole; `Allowance.lean`, an allowance that is enough, and in `Price` the way to it |
+ | `Shelf4/Circuits` | program 22: `Columns.lean`, circuits as long numbers, without Loom; `Carried.lean` brings the proofs of 18 along; then the program and its proof |
++| `Shelf4/Back.lean` | from an answer back to an input of any kind, for 23 and 24 |
++| `Shelf4/Refute`, `Shelf4/Squares` | programs 23 and 24: `Meaning.lean` without Loom, then the program and its proof |
+ | `Shelf4/Signed` | negative numbers: `Library.lean`, the ten definitions; `Proved.lean`, what each returns in every program that has them; `Example.lean`, a `main` that uses them |
+ | `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+ 
+@@ -210,6 +227,6 @@ python3 -B checks/check.py --fresh     the same from nothing, in a temporary fol
+ python3 -B checks/check.py --faults    after a build: plants some ninety faults in copies, a few of them only if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
+ ~~~
+ 
+-Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 22 of the shelf.
++Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 24 of the shelf.
+ 
+ The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You add a program?** Its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`, or into `NEW` if edition 3 hasn't got it; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index f6f195e224b8fbb2120df5112a80e1539eda1590..d61f5e718681d849a9a6ec2bf99d6c13f5eff6be 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -14,5 +14,7 @@ import Shelf4.First
+ import Shelf4.Colours.Proved
+ import Shelf4.Colours.Allowance
+ import Shelf4.Circuits.Answered
++import Shelf4.Refute.Proved
++import Shelf4.Squares.Proved
+ import Shelf4.Signed.Example
+ import Shelf4.Enters
+diff --git a/reference/lean/E4-shelf/Shelf4/Back.lean b/reference/lean/E4-shelf/Shelf4/Back.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2182acf3fd078fcca2cbf74c7da4dcd289205bf
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Back.lean
+@@ -0,0 +1,136 @@
++import Shelf4.Shared
++/-
++From an answer back to the input: what must have been there, whatever kind of value came in. For programs 23 and 24.
++-/
++namespace LoomE4.Back
++
++/-- truth.1(⟨⟩) and truth.0(⟨⟩) -/
++def yes : Value := .case ⟨"truth", 2⟩ 1 (.tuple [])
++def no : Value := .case ⟨"truth", 2⟩ 0 (.tuple [])
++/-- Field i of v, none if there is no such field. -/
++def fld (v : Value) (i : Nat) : Value := (getEvent v (.nat i)).2
++theorem fld_def (v : Value) (i : Nat) : (getEvent v (.nat i)).2 = fld v i := rfl
++
++/-- A comparison with a branch a for "equal", b for the rest; and with a branch for "less". -/
++def same (x y : Value) (a b : Option Value) : Option Value :=
++  match x, y with | .nat m, .nat n => if m = n then a else b | _, _ => some .none
++def less (x y : Value) (a b : Option Value) : Option Value :=
++  match x, y with | .nat m, .nat n => if m < n then a else b | _, _ => some .none
++
++section
++variable {call : Nat → List Value → Option Value} {env : List Value} {s s' : Site}
++theorem ev_same {l r a b} : ev call env (.caseOf s (.prim s' .compare l r) ⟨"order", 3⟩ [(1, a)] (some b)) =
++    (ev call env l).bind fun x => (ev call env r).bind fun y => same x y (ev call (.tuple [] :: env) a) (ev call env b) := by
++  rw [show ev call env (.caseOf s (.prim s' .compare l r) ⟨"order", 3⟩ [(1, a)] (some b)) =
++    (ev call env (.prim s' .compare l r)).bind fun w => match w with
++      | .case c j p => if c = ⟨"order", 3⟩ then if 1 = j then ev call (p :: env) a else ev call env b else some .none
++      | _ => some .none by rw [ev]; rfl, ev_prim]
++  cases ev call env l <;> cases ev call env r <;> try rfl
++  rename_i x y
++  cases x <;> cases y <;> try rfl
++  rename_i m n
++  by_cases h : m < n
++  · simp [primEvent, orderOf, order, same, h, Nat.ne_of_lt h]
++  · by_cases he : m = n <;> simp [primEvent, orderOf, order, same, h, he, Value.empty]
++theorem ev_less {l r a b} : ev call env (.caseOf s (.prim s' .compare l r) ⟨"order", 3⟩ [(0, a)] (some b)) =
++    (ev call env l).bind fun x => (ev call env r).bind fun y => less x y (ev call (.tuple [] :: env) a) (ev call env b) := by
++  rw [show ev call env (.caseOf s (.prim s' .compare l r) ⟨"order", 3⟩ [(0, a)] (some b)) =
++    (ev call env (.prim s' .compare l r)).bind fun w => match w with
++      | .case c j p => if c = ⟨"order", 3⟩ then if 0 = j then ev call (p :: env) a else ev call env b else some .none
++      | _ => some .none by rw [ev]; rfl, ev_prim]
++  cases ev call env l <;> cases ev call env r <;> try rfl
++  rename_i x y
++  cases x <;> cases y <;> try rfl
++  rename_i m n
++  by_cases h : m < n
++  · simp [primEvent, orderOf, order, less, h, Value.empty]
++  · by_cases he : m = n <;> simp [primEvent, orderOf, order, less, h, he]
++end
++
++/-- Writes down what a body returns, in comparisons and calls, without sites. -/
++macro "body " value:ident text:ident h:ident : tactic => `(tactic|
++  (rw [$value:ident, $text:ident] at $h:ident
++   simp only [ev_loc, ev_lit, ev_let, ev_call, ev_prim, ev_len, ev_get, ev_tup, ev_same, ev_less, evs, List.getElem?_cons_zero,
++     List.getElem?_cons_succ, Option.bind_some, Option.bind_assoc, sub_nat, add_nat, fld_def, Nat.add_sub_cancel] at $h:ident))
++
++section
++variable {x y v : Value} {a b : Option Value}
++theorem of_same (h : same x y a b = some v) (hv : v ≠ .none) : ∃ m n, x = .nat m ∧ y = .nat n ∧ (m = n ∧ a = some v ∨ m ≠ n ∧ b = some v) := by
++  cases x <;> cases y <;> simp only [same] at h <;> try exact absurd (Option.some.inj h).symm hv
++  rename_i m n
++  refine ⟨m, n, rfl, rfl, ?_⟩
++  by_cases e : m = n
++  · rw [ite_eq_left e] at h; exact .inl ⟨e, h⟩
++  · rw [ite_eq_right e] at h; exact .inr ⟨e, h⟩
++theorem of_less (h : less x y a b = some v) (hv : v ≠ .none) : ∃ m n, x = .nat m ∧ y = .nat n ∧ (m < n ∧ a = some v ∨ n ≤ m ∧ b = some v) := by
++  cases x <;> cases y <;> simp only [less] at h <;> try exact absurd (Option.some.inj h).symm hv
++  rename_i m n
++  refine ⟨m, n, rfl, rfl, ?_⟩
++  by_cases e : m < n
++  · rw [ite_eq_left e] at h; exact .inl ⟨e, h⟩
++  · rw [ite_eq_right e] at h; exact .inr ⟨by omega, h⟩
++theorem yes_ne : yes ≠ .none := by simp [yes, Value.none, option]
++theorem yes_ne_no : yes ≠ no := by simp [yes, no]
++theorem nat_ne {n : Nat} : Value.nat n ≠ .none := by simp [Value.none, option]
++theorem case_ne {n : Nat} {c j w} : Value.nat n ≠ .case c j w := by simp
++
++/-- An operation that gives a number got two. -/
++theorem of_op {op : LoomE4.PrimOp} (ho : op ≠ .divmod) (hc : op ≠ .compare) {n : Nat} (h : (primEvent op x y).2 = .nat n) :
++    ∃ a b, x = .nat a ∧ y = .nat b := by
++  cases x <;> cases y <;> first | exact ⟨_, _, rfl, rfl⟩ | (cases op <;> simp [primEvent, Value.none, option] at h ho hc)
++end
++
++/-- Beyond some place a value has no field. -/
++theorem ends (v : Value) : ∃ n, ∀ i, n ≤ i → fld v i = .none := by
++  cases v with
++  | tuple vs => exact ⟨vs.length, fun i h => by rw [fld, get_nat, List.getElem?_eq_none h]; rfl⟩
++  | nat _ => exact ⟨0, fun _ _ => rfl⟩
++  | case _ _ _ => exact ⟨0, fun _ _ => rfl⟩
++theorem fld_none (i : Nat) : fld .none i = .none := rfl
++
++/-- If the first m fields of v are values of f, then v is a tuple that begins with them. -/
++theorem first_fields {α : Type} {f : α → Value} (hf : ∀ x, f x ≠ .none) {v : Value} {vs : List Value} (hv : v = .tuple vs) :
++    ∀ {m : Nat}, (∀ i, i < m → ∃ x, fld v i = f x) → ∃ (xs : List α) (rest : List Value), vs = xs.map f ++ rest ∧ xs.length = m := by
++  subst hv
++  induction vs with
++  | nil =>
++    intro m h
++    cases m with
++    | zero => exact ⟨[], [], rfl, rfl⟩
++    | succ m => obtain ⟨x, hx⟩ := h 0 (by omega); exact absurd hx.symm (hf x)
++  | cons v vs ih =>
++    intro m h
++    cases m with
++    | zero => exact ⟨[], v :: vs, rfl, rfl⟩
++    | succ m =>
++      obtain ⟨x, hx⟩ := h 0 (by omega)
++      obtain ⟨xs, rest, h1, h2⟩ := ih (m := m) fun i hi => by
++        obtain ⟨y, hy⟩ := h (i + 1) (by omega)
++        exact ⟨y, by simpa [fld, get_nat] using hy⟩
++      refine ⟨x :: xs, rest, ?_, by simp [h2]⟩
++      have : v = f x := by simpa [fld, get_nat] using hx
++      rw [this, h1]; rfl
++theorem same_nat (m n : Nat) (a b : Option Value) : same (.nat m) (.nat n) a b = if m = n then a else b := rfl
++theorem less_nat (m n : Nat) (a b : Option Value) : less (.nat m) (.nat n) a b = if m < n then a else b := rfl
++/-- As `body`, for the goal. -/
++macro "goes " value:ident text:ident : tactic => `(tactic|
++  (rw [$value:ident, $text:ident]
++   simp only [ev_loc, ev_lit, ev_let, ev_call, ev_prim, ev_len, ev_get, ev_tup, ev_same, ev_less, evs, List.getElem?_cons_zero,
++     List.getElem?_cons_succ, Option.bind_some, Option.bind_assoc, sub_nat, add_nat, fld_def, Nat.add_sub_cancel]))
++
++theorem ok_nats (P : Program) (xs : List Nat) : Value.allOk P (xs.map .nat) = true := by
++  rw [Value.allOk_iff]; intro v hv
++  obtain ⟨r, _, rfl⟩ := List.mem_map.1 hv; rfl
++
++/-- A tuple whose fields are the values f x, for the x of a list as long as it. -/
++theorem all_fields {α : Type} {f : α → Value} {vs : List Value} {xs : List α} (hl : xs.length = vs.length)
++    (h : ∀ i x, xs[i]? = some x → fld (.tuple vs) i = f x) : vs = xs.map f := by
++  apply List.ext_getElem (by simp [hl])
++  intro i h1 h2
++  have h3 : i < xs.length := by omega
++  have := h i (xs[i]) (List.getElem?_eq_getElem h3)
++  rw [fld, get_nat, List.getElem?_eq_getElem h1] at this
++  simpa using this
++theorem fld_field {α : Type} {f : α → Value} {xs : List α} {i : Nat} {x : α} (h : xs[i]? = some x) : fld (.tuple (xs.map f)) i = f x := by
++  rw [fld, get_nat, List.getElem?_map, h]; rfl
++end LoomE4.Back
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Meaning.lean b/reference/lean/E4-shelf/Shelf4/Refute/Meaning.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e89623032aaedc983f5d154eda4abad154f66bc
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Meaning.lean
+@@ -0,0 +1,78 @@
++import Init.Data.Nat.Power2.Bitwise
++/-
++What a yes of program 23 means, and why its steps are right. Nothing here speaks of Loom.
++-/
++namespace LoomE4.Refute
++
++/-- A clause: digit v of the first number says that variable v stands in it, digit v of the second that "not v" does. -/
++abbrev Clause := Nat × Nat
++
++/-- The clause is true if each variable v has the value a v: one of its literals is. -/
++def Holds (a : Nat → Bool) (c : Clause) : Prop :=
++  (∃ v, c.1.testBit v = true ∧ a v = true) ∨ ∃ v, c.2.testBit v = true ∧ a v = false
++
++/-- No choice of values makes every clause true. -/
++def NoSolution (F : List Clause) : Prop := ¬ ∃ a : Nat → Bool, ∀ c, c ∈ F → Holds a c
++
++/-- All literals of the clause ⟨p, q⟩ are false. -/
++def AllFalse (a : Nat → Bool) (p q : Nat) : Prop :=
++  (∀ v, p.testBit v = true → a v = false) ∧ ∀ v, q.testBit v = true → a v = true
++
++theorem not_holds {a : Nat → Bool} {p q : Nat} : ¬ Holds a (p, q) ↔ AllFalse a p q := by
++  simp only [Holds, AllFalse, not_or, not_exists, not_and, Bool.not_eq_true, Bool.not_eq_false]
++
++/-- What is left of the digits d without those of p. -/
++theorem left_bit (d p v : Nat) : (d ^^^ (d &&& p)).testBit v = (d.testBit v && !p.testBit v) := by
++  simp only [Nat.testBit_xor, Nat.testBit_and]; cases d.testBit v <;> cases p.testBit v <;> rfl
++
++/-- A number r with r and r − 1 = 0 has one digit 1 at most. -/
++theorem one_bit {r v w : Nat} (h : r &&& (r - 1) = 0) (hv : r.testBit v = true) (hw : r.testBit w = true) : v = w := by
++  have h0 : r ≠ 0 := by rintro rfl; simp at hv
++  obtain ⟨k, rfl⟩ := (Nat.and_sub_one_eq_zero_iff_isPowerOfTwo h0).1 h
++  rw [Nat.testBit_two_pow] at hv hw
++  have hv := of_decide_eq_true hv; have hw := of_decide_eq_true hw
++  omega
++
++section
++variable {a : Nat → Bool} {p q d e : Nat} (hf : AllFalse a p q) (hc : Holds a (d, e))
++include hf hc
++
++/-- A true clause has a literal that isn't among the false ones. -/
++theorem some_left : (∃ v, (d ^^^ (d &&& p)).testBit v = true ∧ a v = true) ∨ ∃ v, (e ^^^ (e &&& q)).testBit v = true ∧ a v = false := by
++  rcases hc with ⟨v, hv, ha⟩ | ⟨v, hv, ha⟩
++  · refine .inl ⟨v, ?_, ha⟩
++    rw [left_bit, hv]
++    cases h : p.testBit v
++    · rfl
++    · rw [hf.1 v h] at ha; cases ha
++  · refine .inr ⟨v, ?_, ha⟩
++    rw [left_bit, hv]
++    cases h : q.testBit v
++    · rfl
++    · rw [hf.2 v h] at ha; cases ha
++
++theorem conflict (h : d ^^^ (d &&& p) = 0) (h' : e ^^^ (e &&& q) = 0) : False := by
++  rcases some_left hf hc with ⟨v, hv, _⟩ | ⟨v, hv, _⟩
++  · rw [h, Nat.zero_testBit] at hv; cases hv
++  · rw [h', Nat.zero_testBit] at hv; cases hv
++
++/-- If one literal at most is left and it is a variable, that variable is true. -/
++theorem forced_true (h : (d ^^^ (d &&& p)) &&& (d ^^^ (d &&& p)) - 1 = 0) (h' : e ^^^ (e &&& q) = 0) : AllFalse a p (q ||| (d ^^^ (d &&& p))) := by
++  refine ⟨hf.1, fun v hv => ?_⟩
++  rw [Nat.testBit_or, Bool.or_eq_true] at hv
++  rcases hv with hv | hv
++  · exact hf.2 v hv
++  · rcases some_left hf hc with ⟨w, hw, ha⟩ | ⟨w, hw, _⟩
++    · rw [one_bit h hv hw]; exact ha
++    · rw [h', Nat.zero_testBit] at hw; cases hw
++
++theorem forced_false (h : d ^^^ (d &&& p) = 0) (h' : (e ^^^ (e &&& q)) &&& (e ^^^ (e &&& q)) - 1 = 0) : AllFalse a (p ||| (e ^^^ (e &&& q))) q := by
++  refine ⟨fun v hv => ?_, hf.2⟩
++  rw [Nat.testBit_or, Bool.or_eq_true] at hv
++  rcases hv with hv | hv
++  · exact hf.1 v hv
++  · rcases some_left hf hc with ⟨w, hw, _⟩ | ⟨w, hw, ha⟩
++    · rw [h, Nat.zero_testBit] at hw; cases hw
++    · rw [one_bit h' hv hw]; exact ha
++end
++end LoomE4.Refute
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Program.lean b/reference/lean/E4-shelf/Shelf4/Refute/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a148c5790e6ab72c3deedda06c69494c1d7147f9
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Program.lean
+@@ -0,0 +1,80 @@
++import Shelf4.Meaning
++/-
++The program of `examples/23-refutation`, as the audit compares it with that file. Definitions are numbered by place, and a variable by its
++distance to the innermost binder. T holds the clauses ⟨p, q⟩ and after them the steps ⟨p, q, number, number, …⟩.
++
++ 0 clauses  the first i entries of T are pairs of numbers
++ 1 follows  step k follows from earlier clauses, from place j of its row c on; p are the variables taken to be false so far, q those to be
++  true
++ 2 steps    every step from k to the first without a literal follows
++ 3 next     after a step: 1 if it had no literal, or the next step; ⟨k⟩ if it didn't follow
++ 4 begin    after the look at the clauses: the steps, or 0
++ 5 main     the entry: a pair ⟨m, T⟩
++-/
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++namespace LoomE4.Refute
++def body_clauses : Expr := (.caseOf ⟨"clauses", "s0"⟩ (.prim ⟨"clauses", "s1"⟩ .compare (.loc ⟨"clauses", "s2"⟩ 1) (.lit ⟨"clauses", "s3"⟩
++  (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"clauses", "s4"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple []))))] (some (.letIn ⟨"clauses", "s5"⟩ (.prim
++  ⟨"clauses", "s6"⟩ .sub (.loc ⟨"clauses", "s7"⟩ 1) (.lit ⟨"clauses", "s8"⟩ (.nat 1))) (.letIn ⟨"clauses", "s9"⟩ (.get ⟨"clauses", "s10"⟩
++  (.loc ⟨"clauses", "s11"⟩ 1) (.loc ⟨"clauses", "s12"⟩ 0)) (.caseOf ⟨"clauses", "s13"⟩ (.prim ⟨"clauses", "s14"⟩ .compare (.len ⟨"clauses",
++  "s15"⟩ (.loc ⟨"clauses", "s16"⟩ 0)) (.lit ⟨"clauses", "s17"⟩ (.nat 2))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"clauses", "s18"⟩ (.prim ⟨"clauses",
++  "s19"⟩ .compare (.prim ⟨"clauses", "s20"⟩ .bor (.get ⟨"clauses", "s21"⟩ (.loc ⟨"clauses", "s22"⟩ 1) (.lit ⟨"clauses", "s23"⟩ (.nat 0)))
++  (.get ⟨"clauses", "s24"⟩ (.loc ⟨"clauses", "s25"⟩ 1) (.lit ⟨"clauses", "s26"⟩ (.nat 1)))) (.lit ⟨"clauses", "s27"⟩ (.nat 0))) ⟨"order", 3⟩
++  [(0, (.lit ⟨"clauses", "s28"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))] (some (.call ⟨"clauses", "s29"⟩ 0 [(.loc ⟨"clauses", "s30"⟩ 3), (.loc
++  ⟨"clauses", "s31"⟩ 2)]))))] (some (.lit ⟨"clauses", "s32"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))))))))
++def def_clauses : Def := ⟨"clauses", 2, .plain body_clauses⟩
++def body_follows : Expr := (.letIn ⟨"follows", "s0"⟩ (.get ⟨"follows", "s1"⟩ (.loc ⟨"follows", "s2"⟩ 2) (.loc ⟨"follows", "s3"⟩ 3)) (.caseOf
++  ⟨"follows", "s4"⟩ (.prim ⟨"follows", "s5"⟩ .compare (.loc ⟨"follows", "s6"⟩ 0) (.loc ⟨"follows", "s7"⟩ 2)) ⟨"order", 3⟩ [(0, (.letIn
++  ⟨"follows", "s8"⟩ (.get ⟨"follows", "s9"⟩ (.loc ⟨"follows", "s10"⟩ 2) (.loc ⟨"follows", "s11"⟩ 1)) (.letIn ⟨"follows", "s12"⟩ (.letIn
++  ⟨"follows", "s13"⟩ (.get ⟨"follows", "s14"⟩ (.loc ⟨"follows", "s15"⟩ 0) (.lit ⟨"follows", "s16"⟩ (.nat 0))) (.prim ⟨"follows", "s17"⟩
++  .bxor (.loc ⟨"follows", "s18"⟩ 0) (.prim ⟨"follows", "s19"⟩ .band (.loc ⟨"follows", "s20"⟩ 0) (.loc ⟨"follows", "s21"⟩ 8)))) (.letIn
++  ⟨"follows", "s22"⟩ (.letIn ⟨"follows", "s23"⟩ (.get ⟨"follows", "s24"⟩ (.loc ⟨"follows", "s25"⟩ 1) (.lit ⟨"follows", "s26"⟩ (.nat 1)))
++  (.prim ⟨"follows", "s27"⟩ .bxor (.loc ⟨"follows", "s28"⟩ 0) (.prim ⟨"follows", "s29"⟩ .band (.loc ⟨"follows", "s30"⟩ 0) (.loc ⟨"follows",
++  "s31"⟩ 10)))) (.caseOf ⟨"follows", "s32"⟩ (.prim ⟨"follows", "s33"⟩ .compare (.loc ⟨"follows", "s34"⟩ 1) (.lit ⟨"follows", "s35"⟩ (.nat
++  0))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"follows", "s36"⟩ (.prim ⟨"follows", "s37"⟩ .compare (.loc ⟨"follows", "s38"⟩ 1) (.lit ⟨"follows", "s39"⟩
++  (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"follows", "s40"⟩ (.case ⟨"truth", 2⟩ 1 (.tuple []))))] (some (.caseOf ⟨"follows", "s41"⟩ (.prim
++  ⟨"follows", "s42"⟩ .compare (.prim ⟨"follows", "s43"⟩ .band (.loc ⟨"follows", "s44"⟩ 1) (.prim ⟨"follows", "s45"⟩ .sub (.loc ⟨"follows",
++  "s46"⟩ 1) (.lit ⟨"follows", "s47"⟩ (.nat 1)))) (.lit ⟨"follows", "s48"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.call ⟨"follows", "s49"⟩ 1 [(.loc
++  ⟨"follows", "s50"⟩ 7), (.loc ⟨"follows", "s51"⟩ 8), (.loc ⟨"follows", "s52"⟩ 9), (.prim ⟨"follows", "s53"⟩ .add (.loc ⟨"follows", "s54"⟩
++  10) (.lit ⟨"follows", "s55"⟩ (.nat 1))), (.prim ⟨"follows", "s56"⟩ .bor (.loc ⟨"follows", "s57"⟩ 11) (.loc ⟨"follows", "s58"⟩ 2)), (.loc
++  ⟨"follows", "s59"⟩ 12)]))] (some (.lit ⟨"follows", "s60"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))))] (some (.caseOf ⟨"follows", "s61"⟩
++  (.prim ⟨"follows", "s62"⟩ .compare (.loc ⟨"follows", "s63"⟩ 0) (.lit ⟨"follows", "s64"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"follows",
++  "s65"⟩ (.prim ⟨"follows", "s66"⟩ .compare (.prim ⟨"follows", "s67"⟩ .band (.loc ⟨"follows", "s68"⟩ 2) (.prim ⟨"follows", "s69"⟩ .sub (.loc
++  ⟨"follows", "s70"⟩ 2) (.lit ⟨"follows", "s71"⟩ (.nat 1)))) (.lit ⟨"follows", "s72"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.call ⟨"follows", "s73"⟩
++  1 [(.loc ⟨"follows", "s74"⟩ 7), (.loc ⟨"follows", "s75"⟩ 8), (.loc ⟨"follows", "s76"⟩ 9), (.prim ⟨"follows", "s77"⟩ .add (.loc ⟨"follows",
++  "s78"⟩ 10) (.lit ⟨"follows", "s79"⟩ (.nat 1))), (.loc ⟨"follows", "s80"⟩ 11), (.prim ⟨"follows", "s81"⟩ .bor (.loc ⟨"follows", "s82"⟩ 12)
++  (.loc ⟨"follows", "s83"⟩ 3))]))] (some (.lit ⟨"follows", "s84"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit ⟨"follows", "s85"⟩
++  (.case ⟨"truth", 2⟩ 0 (.tuple [])))))))))))] (some (.lit ⟨"follows", "s86"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))
++def def_follows : Def := ⟨"follows", 6, .plain body_follows⟩
++def body_steps : Expr := (.letIn ⟨"steps", "s0"⟩ (.get ⟨"steps", "s1"⟩ (.loc ⟨"steps", "s2"⟩ 0) (.loc ⟨"steps", "s3"⟩ 1)) (.letIn ⟨"steps",
++  "s4"⟩ (.get ⟨"steps", "s5"⟩ (.loc ⟨"steps", "s6"⟩ 0) (.lit ⟨"steps", "s7"⟩ (.nat 0))) (.letIn ⟨"steps", "s8"⟩ (.get ⟨"steps", "s9"⟩ (.loc
++  ⟨"steps", "s10"⟩ 1) (.lit ⟨"steps", "s11"⟩ (.nat 1))) (.call ⟨"steps", "s12"⟩ 3 [(.call ⟨"steps", "s13"⟩ 1 [(.loc ⟨"steps", "s14"⟩ 3),
++  (.loc ⟨"steps", "s15"⟩ 4), (.loc ⟨"steps", "s16"⟩ 2), (.lit ⟨"steps", "s17"⟩ (.nat 2)), (.loc ⟨"steps", "s18"⟩ 1), (.loc ⟨"steps", "s19"⟩
++  0)]), (.loc ⟨"steps", "s20"⟩ 3), (.loc ⟨"steps", "s21"⟩ 4), (.prim ⟨"steps", "s22"⟩ .bor (.loc ⟨"steps", "s23"⟩ 1) (.loc ⟨"steps", "s24"⟩
++  0))]))))
++def def_steps : Def := ⟨"steps", 2, .plain body_steps⟩
++def rules_next : List Rule := [⟨[(.con0 ⟨"truth", 2⟩ 1), .var, .var, .var], (.caseOf ⟨"next", "s0"⟩ (.prim ⟨"next", "s1"⟩ .compare (.loc
++  ⟨"next", "s2"⟩ 2) (.lit ⟨"next", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"next", "s4"⟩ (.nat 1)))] (some (.call ⟨"next", "s5"⟩ 2 [(.loc
++  ⟨"next", "s6"⟩ 0), (.prim ⟨"next", "s7"⟩ .add (.loc ⟨"next", "s8"⟩ 1) (.lit ⟨"next", "s9"⟩ (.nat 1)))])))⟩, ⟨[.var, .var, .var, .var],
++  (.tup ⟨"next", "s10"⟩ [(.loc ⟨"next", "s11"⟩ 2)])⟩]
++def def_next : Def := ⟨"next", 4, .ruled rules_next⟩
++def rules_begin : List Rule := [⟨[(.con0 ⟨"truth", 2⟩ 1), .var, .var], (.call ⟨"begin", "s0"⟩ 2 [(.loc ⟨"begin", "s1"⟩ 0), (.loc ⟨"begin",
++  "s2"⟩ 1)])⟩, ⟨[.var, .var, .var], (.lit ⟨"begin", "s3"⟩ (.nat 0))⟩]
++def def_begin : Def := ⟨"begin", 3, .ruled rules_begin⟩
++def body_main : Expr := (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.len ⟨"main", "s2"⟩ (.loc ⟨"main", "s3"⟩ 0)) (.lit ⟨"main",
++  "s4"⟩ (.nat 2))) ⟨"order", 3⟩ [(1, (.call ⟨"main", "s5"⟩ 4 [(.call ⟨"main", "s6"⟩ 0 [(.get ⟨"main", "s7"⟩ (.loc ⟨"main", "s8"⟩ 1) (.lit
++  ⟨"main", "s9"⟩ (.nat 1))), (.get ⟨"main", "s10"⟩ (.loc ⟨"main", "s11"⟩ 1) (.lit ⟨"main", "s12"⟩ (.nat 0)))]), (.get ⟨"main", "s13"⟩ (.loc
++  ⟨"main", "s14"⟩ 1) (.lit ⟨"main", "s15"⟩ (.nat 1))), (.get ⟨"main", "s16"⟩ (.loc ⟨"main", "s17"⟩ 1) (.lit ⟨"main", "s18"⟩ (.nat 0)))]))]
++  (some (.lit ⟨"main", "s19"⟩ (.nat 0))))
++def def_main : Def := ⟨"main", 1, .plain body_main⟩
++def program : Program := ⟨[], [def_clauses, def_follows, def_steps, def_next, def_begin, def_main], 5⟩
++theorem val_clauses (vs : List Value) : program.value 0 vs = ev program.value vs body_clauses := value_plain (d := def_clauses) rfl rfl
++theorem val_follows (vs : List Value) : program.value 1 vs = ev program.value vs body_follows := value_plain (d := def_follows) rfl rfl
++theorem val_steps (vs : List Value) : program.value 2 vs = ev program.value vs body_steps := value_plain (d := def_steps) rfl rfl
++theorem val_next (vs : List Value) : program.value 3 vs = (firstMatch rules_next vs).bind fun r => ev program.value r.1 r.2 := value_ruled
++  (d := def_next) rfl rfl
++theorem val_begin (vs : List Value) : program.value 4 vs = (firstMatch rules_begin vs).bind fun r => ev program.value r.1 r.2 := value_ruled
++  (d := def_begin) rfl rfl
++theorem val_main (vs : List Value) : program.value 5 vs = ev program.value vs body_main := value_plain (d := def_main) rfl rfl
++end LoomE4.Refute
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Proved.lean b/reference/lean/E4-shelf/Shelf4/Refute/Proved.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d5ad6d1531569aefe32acacaaf8756017adf0c2
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Proved.lean
+@@ -0,0 +1,353 @@
++import Shelf4.Refute.Program
++import Shelf4.Refute.Meaning
++import Shelf4.Back
++/-
++Program 23: a run that returns 1 got a formula without a solution. For every input, of whatever kind.
++-/
++namespace LoomE4.Refute
++open Back
++
++/-- The clause as a value. -/
++def clauseVal (c : Clause) : Value := .tuple [.nat c.1, .nat c.2]
++/-- The input: how many entries are clauses of the formula, and the clauses with the steps after them. -/
++def input (F : List Clause) (steps : List Value) : Value := .tuple [.nat F.length, .tuple (F.map clauseVal ++ steps)]
++
++/-- The clause that an entry shows, if it shows one, is true. -/
++def True_ (a : Nat → Bool) (v : Value) : Prop := ∀ d e, fld v 0 = .nat d → fld v 1 = .nat e → Holds a (d, e)
++
++theorem clauses_yes {T : Value} : ∀ {i : Nat}, program.value 0 [T, .nat i] = some yes → ∀ j, j < i → ∃ c, fld T j = clauseVal c := by
++  intro i
++  induction i with
++  | zero => intro _ j hj; omega
++  | succ i ih =>
++    intro h
++    body val_clauses body_clauses h
++    obtain ⟨_, _, e, e', ⟨h0, _⟩ | ⟨_, h⟩⟩ := of_same h yes_ne
++    · cases e; cases e'; omega
++    clear e e'
++    obtain ⟨n, _, e, e', ⟨h0, h⟩ | ⟨_, h⟩⟩ := of_same h yes_ne
++    · cases e'; subst h0
++      obtain ⟨vs, hv, hl⟩ := length_nat.1 e
++      obtain ⟨u, w, rfl⟩ : ∃ u w, vs = [u, w] := by
++        rcases vs with _ | ⟨u, _ | ⟨w, _ | ⟨z, vs⟩⟩⟩ <;> simp at hl
++        exact ⟨u, w, rfl⟩
++      obtain ⟨_, _, e1, _, ⟨_, h⟩ | ⟨_, h⟩⟩ := of_less h yes_ne
++      · exact absurd (Option.some.inj h).symm yes_ne_no
++      obtain ⟨a, b, ha, hb⟩ := of_op (by decide) (by decide) e1
++      rw [hv] at ha hb
++      cases (show u = .nat a from ha); cases (show w = .nat b from hb)
++      intro j hj
++      rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
++      · exact ih h j hj
++      · exact ⟨(a, b), hv⟩
++    · exact absurd (Option.some.inj h).symm yes_ne_no
++
++/-- What is known of a step whose check says yes: its row p, q is a clause that follows from the earlier ones. -/
++theorem follows_yes {T c : Value} {k : Nat} : ∀ (n j : Nat) {p q : Value}, (∀ i, j + n ≤ i → fld c i = .none) →
++    program.value 1 [T, .nat k, c, .nat j, p, q] = some yes →
++    ∃ p' q', p = .nat p' ∧ q = .nat q' ∧ ∀ a, (∀ i, i < k → True_ a (fld T i)) → ¬ AllFalse a p' q' := by
++  intro n
++  induction n with
++  | zero =>
++    intro j p q hc h
++    body val_follows body_follows h
++    obtain ⟨_, _, e, _⟩ := of_less h yes_ne
++    rw [hc j (by omega)] at e; exact absurd e.symm nat_ne
++  | succ n ih =>
++    intro j p q hc h
++    body val_follows body_follows h
++    obtain ⟨i, _, e, e', ⟨hi, h⟩ | ⟨_, h⟩⟩ := of_less h yes_ne
++    · cases e'
++      rw [e, fld_def] at h
++      obtain ⟨r, _, e1, e2, h⟩ := of_same h yes_ne
++      cases e2
++      obtain ⟨d, _, hd, hx⟩ := of_op (by decide) (by decide) e1
++      obtain ⟨_, p', hd', rfl⟩ := of_op (by decide) (by decide) hx
++      have second : ∀ {r2 : Nat}, (primEvent .bxor (fld (fld T i) 1) (primEvent .band (fld (fld T i) 1) q).2).2 = .nat r2 →
++          ∃ e' q', fld (fld T i) 1 = .nat e' ∧ q = .nat q' := by
++        intro r2 e3
++        obtain ⟨e', _, he, hy⟩ := of_op (by decide) (by decide) e3
++        obtain ⟨_, q', _, rfl⟩ := of_op (by decide) (by decide) hy
++        exact ⟨e', q', he, rfl⟩
++      rcases h with ⟨h0, h⟩ | ⟨h0, h⟩
++      · obtain ⟨r2, _, e3, e4, h⟩ := of_same h yes_ne
++        cases e4
++        obtain ⟨e', q', he, rfl⟩ := second e3
++        rw [hd] at e1; rw [he] at e3 h
++        simp only [and_nat, xor_nat, or_nat, sub_nat] at e1 e3 h
++        have e1 := Value.nat.inj e1; have e3 := Value.nat.inj e3
++        refine ⟨p', q', rfl, rfl, fun a hT hf => ?_⟩
++        have hold := hT i hi d e' hd he
++        rcases h with ⟨h2, h⟩ | ⟨h2, h⟩
++        · exact conflict hf hold (by omega) (by omega)
++        · obtain ⟨_, _, e5, e6, ⟨h5, h⟩ | ⟨_, h⟩⟩ := of_same h yes_ne
++          · cases e6; have e5 := Value.nat.inj e5
++            obtain ⟨p2, q2, ep, eq, hn⟩ := ih (j + 1) (fun i hi => hc i (by omega)) h
++            cases ep; cases eq
++            exact hn a hT (forced_false hf hold (by omega) (by omega))
++          · exact absurd (Option.some.inj h).symm yes_ne_no
++      · obtain ⟨r2, _, e3, e4, h⟩ := of_same h yes_ne
++        cases e4
++        obtain ⟨e', q', he, rfl⟩ := second e3
++        rw [hd] at e1 h; rw [he] at e3
++        simp only [and_nat, xor_nat, or_nat, sub_nat] at e1 e3 h
++        have e1 := Value.nat.inj e1; have e3 := Value.nat.inj e3
++        refine ⟨p', q', rfl, rfl, fun a hT hf => ?_⟩
++        have hold := hT i hi d e' hd he
++        rcases h with ⟨h2, h⟩ | ⟨h2, h⟩
++        · obtain ⟨_, _, e5, e6, ⟨h5, h⟩ | ⟨_, h⟩⟩ := of_same h yes_ne
++          · cases e6; have e5 := Value.nat.inj e5
++            obtain ⟨p2, q2, ep, eq, hn⟩ := ih (j + 1) (fun i hi => hc i (by omega)) h
++            cases ep; cases eq
++            exact hn a hT (forced_true hf hold (by omega) (by omega))
++          · exact absurd (Option.some.inj h).symm yes_ne_no
++        · exact absurd (Option.some.inj h).symm yes_ne_no
++    · exact absurd (Option.some.inj h).symm yes_ne_no
++
++theorem fit_no {v : Value} (h : v ≠ yes) : (Pattern.con0 ⟨"truth", 2⟩ 1).fit v = none := by
++  cases v with
++  | nat _ => rfl
++  | tuple _ => rfl
++  | case c j v =>
++    cases v with
++    | nat _ => rfl
++    | case _ _ _ => rfl
++    | tuple vs =>
++      cases vs with
++      | cons _ _ => rfl
++      | nil =>
++        simp only [Pattern.fit]
++        rw [ite_eq_right]
++        rintro ⟨rfl, rfl⟩; exact h rfl
++
++theorem next_one {said T k c : Value} (h : program.value 3 [said, T, k, c] = some (.nat 1)) :
++    said = yes ∧ same c (.nat 0) (some (.nat 1)) (program.value 2 [T, (primEvent .add k (.nat 1)).2]) = some (.nat 1) := by
++  by_cases hs : said = yes
++  · subst hs
++    rw [val_next, rules_next] at h
++    simp only [yes, firstMatch, fitHead, Pattern.fit] at h
++    simp [ev_same, ev_loc, ev_lit, ev_call, ev_prim, evs] at h
++    exact ⟨rfl, h⟩
++  · exfalso
++    have : firstMatch rules_next [said, T, k, c] = some ([said, T, k, c], .tup ⟨"next", "s10"⟩ [.loc ⟨"next", "s11"⟩ 2]) := by
++      simp only [rules_next, firstMatch, fitHead, fit_no hs]; rfl
++    rw [val_next, this] at h
++    simp [ev_tup, ev_loc, evs] at h
++
++theorem begin_one {said T m : Value} (h : program.value 4 [said, T, m] = some (.nat 1)) : said = yes ∧ program.value 2 [T, m] = some (.nat 1) := by
++  by_cases hs : said = yes
++  · subst hs
++    rw [val_begin, rules_begin] at h
++    simp only [yes, firstMatch, fitHead, Pattern.fit] at h
++    simp [ev_loc, ev_call, evs] at h
++    exact ⟨rfl, h⟩
++  · exfalso
++    have : firstMatch rules_begin [said, T, m] = some ([said, T, m], .lit ⟨"begin", "s3"⟩ (.nat 0)) := by
++      simp only [rules_begin, firstMatch, fitHead, fit_no hs]; rfl
++    rw [val_begin, this] at h
++    simp [ev_lit] at h
++
++/-- If the steps from k on end with a 1, the entries before k have no common solution; and T is a tuple. -/
++theorem steps_one {T : Value} : ∀ (n k : Nat), (∀ i, k + n ≤ i → fld T i = .none) → program.value 2 [T, .nat k] = some (.nat 1) →
++    (∃ vs, T = .tuple vs) ∧ ∀ a, ¬ ∀ i, i < k → True_ a (fld T i) := by
++  intro n
++  induction n with
++  | zero =>
++    intro k hT h
++    body val_steps body_steps h
++    rw [hT k (by omega)] at h
++    obtain ⟨said, hs, h⟩ := Option.bind_eq_some_iff.1 h
++    obtain ⟨rfl, _⟩ := next_one h
++    obtain ⟨_, _, e, _⟩ := follows_yes 0 2 (fun i _ => rfl) hs
++    exact absurd e.symm nat_ne
++  | succ n ih =>
++    intro k hT h
++    body val_steps body_steps h
++    obtain ⟨said, hs, h⟩ := Option.bind_eq_some_iff.1 h
++    obtain ⟨rfl, hn⟩ := next_one h
++    obtain ⟨m, hm⟩ := ends (fld T k)
++    obtain ⟨p, q, hp, hq, hf⟩ := follows_yes m 2 (fun i hi => hm i (by omega)) hs
++    have hT' : ∃ vs, T = .tuple vs := by
++      cases T with
++      | tuple vs => exact ⟨vs, rfl⟩
++      | nat _ => exact absurd hp.symm nat_ne
++      | case _ _ _ => exact absurd hp.symm nat_ne
++    refine ⟨hT', fun a ha => ?_⟩
++    rw [hp, hq] at hn
++    simp only [or_nat] at hn
++    have here : Holds a (p, q) := Classical.byContradiction fun hn => hf a ha (not_holds.1 hn)
++    obtain ⟨_, _, e, e', ⟨h0, _⟩ | ⟨_, h⟩⟩ := of_same hn nat_ne
++    · cases e; cases e'
++      obtain ⟨h1, h2⟩ := Nat.or_eq_zero_iff.1 h0
++      subst h1; subst h2
++      rcases here with ⟨v, hv, _⟩ | ⟨v, hv, _⟩ <;> simp at hv
++    · refine (ih (k + 1) (fun i hi => hT i (by omega)) h).2 a fun i hi => ?_
++      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
++      · exact ha i hi
++      · intro d e hd he
++        rw [hp] at hd; rw [hq] at he; cases hd; cases he; exact here
++
++/-- What a 1 of the program says about its input, of whatever kind. -/
++theorem value_one {x : Value} (h : program.value 5 [x] = some (.nat 1)) : ∃ F steps, x = input F steps ∧ NoSolution F := by
++  body val_main body_main h
++  obtain ⟨l, _, e, e', ⟨h0, h⟩ | ⟨_, h⟩⟩ := of_same h nat_ne
++  · cases e'; subst h0
++    obtain ⟨vs, rfl, hl⟩ := length_nat.1 e
++    obtain ⟨m, T, rfl⟩ : ∃ m T, vs = [m, T] := by
++      rcases vs with _ | ⟨u, _ | ⟨w, _ | ⟨z, vs⟩⟩⟩ <;> simp at hl
++      exact ⟨u, w, rfl⟩
++    change ((program.value 0 [T, m]).bind fun v => program.value 4 [v, T, m]) = some (.nat 1) at h
++    obtain ⟨said, hs, h⟩ := Option.bind_eq_some_iff.1 h
++    obtain ⟨rfl, hb⟩ := begin_one h
++    obtain ⟨m, rfl⟩ : ∃ n, m = .nat n := by
++      body val_clauses body_clauses hs
++      obtain ⟨_, _, e, _⟩ := of_same hs yes_ne
++      exact ⟨_, e⟩
++    have hc := clauses_yes hs
++    obtain ⟨n, hn⟩ := ends T
++    obtain ⟨⟨vs, rfl⟩, hno⟩ := steps_one n m (fun i hi => hn i (by omega)) hb
++    obtain ⟨F, rest, rfl, hF⟩ := first_fields (f := clauseVal) (fun _ => by simp [clauseVal, Value.none, option]) rfl hc
++    refine ⟨F, rest, by rw [input, hF], fun ⟨a, ha⟩ => hno a fun i hi => ?_⟩
++    have hi' : i < F.length := by omega
++    have : fld (.tuple (F.map clauseVal ++ rest)) i = clauseVal F[i] := by
++      rw [fld, get_nat, List.getElem?_append_left (by simpa using hi')]; simp [hi']
++    intro d e hd he
++    rw [this] at hd he
++    cases (show Value.nat _ = _ from hd); cases (show Value.nat _ = _ from he)
++    exact ha _ (List.getElem_mem hi')
++  · exact absurd (Option.some.inj h) (by simp)
++
++/-- **Whoever gets a 1 can trust it.** For every input, allowance and interruption: if a run returns 1, the input is a formula with some entries after
++it, and no choice of values makes all clauses of the formula true. -/
++theorem refutationRun {σ : Schedule} {x : Value} {g : Pair} {o : Outcome} (h : Runs program σ x g o) (hr : o.result = .returned (.nat 1)) :
++    ∃ F steps, x = input F steps ∧ NoSolution F := value_one (value_of_run h hr)
++
++/-! ## Right evidence gets its 1 -/
++
++/-- A step: a clause and the numbers behind it. -/
++abbrev Step := Clause × List Nat
++def stepVal (s : Step) : Value := .tuple (.nat s.1.1 :: .nat s.1.2 :: s.2.map .nat)
++
++/-- The numbers hs lead to a contradiction, if the variables p are false and q are true and only the clauses before k are used. -/
++def Follows (T : List Clause) (k : Nat) : List Nat → Nat → Nat → Prop
++  | [], _, _ => False
++  | i :: hs, p, q => i < k ∧ ∃ d e, T[i]? = some (d, e) ∧
++      (let r := d ^^^ (d &&& p); let u := e ^^^ (e &&& q)
++       r = 0 ∧ u = 0 ∨ r = 0 ∧ u ≠ 0 ∧ u &&& (u - 1) = 0 ∧ Follows T k hs (p ||| u) q ∨ r ≠ 0 ∧ u = 0 ∧ r &&& (r - 1) = 0 ∧ Follows T k hs p (q ||| r))
++/-- Every step up to the first without a literal follows from the clauses T before it, and there is one without a literal. -/
++def Right : List Clause → List Step → Prop
++  | _, [] => False
++  | T, (c, hs) :: S => Follows T T.length hs c.1 c.2 ∧ (c = (0, 0) ∨ Right (T ++ [c]) S)
++
++theorem clauses_say {T : Value} : ∀ {i : Nat}, (∀ j, j < i → ∃ c, fld T j = clauseVal c) → program.value 0 [T, .nat i] = some yes := by
++  intro i
++  induction i with
++  | zero => intro _; goes val_clauses body_clauses; rfl
++  | succ i ih =>
++    intro h
++    obtain ⟨c, hc⟩ := h i (by omega)
++    goes val_clauses body_clauses
++    rw [hc]
++    simp only [same_nat, show (lengthEvent (clauseVal c)).2 = .nat 2 from rfl, show fld (clauseVal c) 0 = .nat c.1 from rfl,
++      show fld (clauseVal c) 1 = .nat c.2 from rfl, or_nat, less_nat, Nat.not_lt_zero, Nat.succ_ne_zero, ite_true, ite_false]
++    exact ih fun j hj => h j (by omega)
++
++theorem follows_say {T : List Clause} {t c : Value} {k : Nat} (hT : ∀ i d e, i < k → T[i]? = some (d, e) → fld (fld t i) 0 = .nat d ∧ fld (fld t i) 1 = .nat e) :
++    ∀ {hs : List Nat} {j p q : Nat}, (∀ i, i < hs.length → fld c (j + i) = .nat (hs[i]?.getD 0)) → Follows T k hs p q →
++      program.value 1 [t, .nat k, c, .nat j, .nat p, .nat q] = some yes := by
++  intro hs
++  induction hs with
++  | nil => intro j p q _ h; exact h.elim
++  | cons i hs ih =>
++    intro j p q hc h
++    obtain ⟨hi, d, e, hd, h⟩ := h
++    obtain ⟨h0, h1⟩ := hT i d e hi hd
++    have here : fld c j = .nat i := by simpa using hc 0 (by simp)
++    have there : ∀ m, m < hs.length → fld c (j + 1 + m) = .nat (hs[m]?.getD 0) := fun m hm => by
++      have := hc (m + 1) (by simpa using hm)
++      simpa [Nat.add_assoc, Nat.add_comm 1 m] using this
++    goes val_follows body_follows
++    simp only [here, less_nat, hi, ite_true, fld_def, h0, h1, and_nat, xor_nat, same_nat]
++    rcases h with ⟨hr, hu⟩ | ⟨hr, hu, h2, h⟩ | ⟨hr, hu, h2, h⟩
++    · simp only [hr, hu, ite_true]; rfl
++    · simp only [hr, hu, sub_nat, and_nat, or_nat, same_nat, h2, ite_true, ite_false]
++      exact ih there h
++    · simp only [hr, hu, sub_nat, and_nat, or_nat, same_nat, h2, ite_true, ite_false]
++      exact ih there h
++
++theorem next_yes (T k : Value) (c : Nat) : program.value 3 [yes, T, k, .nat c] =
++    if c = 0 then some (.nat 1) else program.value 2 [T, (primEvent .add k (.nat 1)).2] := by
++  rw [val_next, rules_next]
++  simp only [yes, firstMatch, fitHead, Pattern.fit]
++  simp [ev_same, ev_loc, ev_lit, ev_call, ev_prim, evs, same_nat]
++theorem begin_yes (T m : Value) : program.value 4 [yes, T, m] = program.value 2 [T, m] := by
++  rw [val_begin, rules_begin]
++  simp only [yes, firstMatch, fitHead, Pattern.fit]
++  simp [ev_loc, ev_call, evs]
++
++theorem steps_say {t : Value} : ∀ {S : List Step} {T : List Clause}, (∀ i d e, T[i]? = some (d, e) → fld (fld t i) 0 = .nat d ∧ fld (fld t i) 1 = .nat e) →
++    (∀ i s, S[i]? = some s → fld t (T.length + i) = stepVal s) → Right T S → program.value 2 [t, .nat T.length] = some (.nat 1) := by
++  intro S
++  induction S with
++  | nil => intro T _ _ h; exact h.elim
++  | cons s S ih =>
++    intro T hT hS h
++    obtain ⟨⟨p, q⟩, hs⟩ := s
++    obtain ⟨hf, h⟩ := h
++    have here : fld t T.length = stepVal ((p, q), hs) := by simpa using hS 0 _ (by simp)
++    have h0 : fld (stepVal ((p, q), hs)) 0 = .nat p := rfl
++    have h1 : fld (stepVal ((p, q), hs)) 1 = .nat q := rfl
++    goes val_steps body_steps
++    rw [here, h0, h1, follows_say (T := T) (fun i d e _ hd => hT i d e hd) (hs := hs) (j := 2) ?_ hf]
++    · simp only [Option.bind_some, or_nat, next_yes, add_nat]
++      by_cases hz : p ||| q = 0
++      · rw [ite_eq_left hz]
++      · rw [ite_eq_right hz]
++        have hc : ¬ ((p, q) : Clause) = (0, 0) := by rintro ⟨⟩; exact hz rfl
++        have := ih (T := T ++ [(p, q)]) (fun i d e hd => ?_) (fun i s hi => ?_) (h.resolve_left hc)
++        · simpa using this
++        · by_cases hi : i < T.length
++          · rw [List.getElem?_append_left hi] at hd; exact hT i d e hd
++          · rw [List.getElem?_append_right (by omega)] at hd
++            obtain rfl : i = T.length := by
++              by_cases h : i - T.length = 0
++              · omega
++              · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero h
++                rw [hm] at hd; simp at hd
++            simp only [Nat.sub_self, List.getElem?_cons_zero, Option.some.injEq, Prod.mk.injEq] at hd
++            obtain ⟨rfl, rfl⟩ := hd
++            rw [here]; exact ⟨h0, h1⟩
++        · have := hS (i + 1) s (by simpa using hi)
++          simpa [Nat.add_assoc, Nat.add_comm 1 i] using this
++    · intro i hi
++      simp only [stepVal, fld, get_nat, Nat.add_comm 2 i, List.getElem?_cons_succ, List.getElem?_map, List.getElem?_eq_getElem hi, Option.map_some, Option.getD_some]
++
++/-- A formula with right steps after it gets a 1 from every allowance that covers a certain price. -/
++theorem accepted {F : List Clause} {S : List Step} (h : Right F S) : ∃ p, Returns program (input F (S.map stepVal)) (.nat 1) p := by
++  refine returns_of_value (P := program) (show program.value 5 [input F (S.map stepVal)] = _ from ?_)
++  have hF : ∀ i c, F[i]? = some c → fld (.tuple (F.map clauseVal ++ S.map stepVal)) i = clauseVal c := by
++    intro i c hc
++    have hi : i < F.length := (List.getElem?_eq_some_iff.1 hc).1
++    rw [fld, get_nat, List.getElem?_append_left (by simpa using hi), List.getElem?_map, hc]; rfl
++  goes val_main body_main
++  simp only [show (lengthEvent (input F (S.map stepVal))).2 = .nat 2 from rfl, same_nat, ite_true]
++  change ((program.value 0 [.tuple (F.map clauseVal ++ S.map stepVal), .nat F.length]).bind fun v =>
++    program.value 4 [v, .tuple (F.map clauseVal ++ S.map stepVal), .nat F.length]) = _
++  rw [clauses_say fun j hj => ⟨_, hF j F[j] (by simp [hj])⟩, Option.bind_some, begin_yes]
++  refine steps_say (fun i d e hd => ?_) (fun i s hs => ?_) h
++  · rw [hF i _ hd]; exact ⟨rfl, rfl⟩
++  · rw [fld, get_nat, List.getElem?_append_right (by simp)]
++    simp [hs]
++
++theorem admitted : program.admitted = true := by decide +kernel
++theorem screened : program.screened = true := by decide +kernel
++/-- The edition lets every formula with steps in, right or wrong. -/
++theorem enters (F : List Clause) (S : List Step) : program.enters none (input F (S.map stepVal)) = true := by
++  have h : Value.allOk program (F.map clauseVal ++ S.map stepVal) = true := by
++    rw [Value.allOk_iff]; intro v hv
++    rcases List.mem_append.1 hv with hv | hv
++    · obtain ⟨c, _, rfl⟩ := List.mem_map.1 hv; rfl
++    · obtain ⟨s, _, rfl⟩ := List.mem_map.1 hv
++      simp [stepVal, Value.ok, Value.allOk, ok_nats program]
++  simp [Program.enters, admitted, screened, Program.scheduleOk, input, Value.ok, Value.allOk, h]
++end LoomE4.Refute
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Meaning.lean b/reference/lean/E4-shelf/Shelf4/Squares/Meaning.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..033593bafcd9a76d7dd52a0c63fac8654c4219f4
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Meaning.lean
+@@ -0,0 +1,379 @@
++/-
++What a yes of program 24 means, and why one evaluation is enough. Nothing here speaks of Loom.
++-/
++namespace LoomE4.Squares
++attribute [local instance] Lean.Grind.Semiring.natCast Lean.Grind.Ring.intCast
++
++/-- A term: (a, b, e) is the monomial with the exponents e, a − b times. -/
++abbrev Term := Nat × Nat × List Nat
++abbrev Poly := List Term
++
++section
++variable {R : Type} [Lean.Grind.CommRing R]
++
++/-- xᵢ^e₀ · xᵢ₊₁^e₁ · … A variable without an exponent doesn't occur. -/
++def mono (x : Nat → R) : Nat → List Nat → R
++  | _, [] => 1
++  | i, n :: e => x i ^ n * mono x (i + 1) e
++
++/-- The value of the polynomial where variable i has the value x i. -/
++def eval (x : Nat → R) : Poly → R
++  | [] => 0
++  | (a, b, e) :: p => ((a : R) - (b : R)) * mono x 0 e + eval x p
++
++/-- Σ w · q² -/
++def sumSquares (x : Nat → R) : List (Nat × Poly) → R
++  | [] => 0
++  | (w, q) :: W => (w : R) * (eval x q * eval x q) + sumSquares x W
++
++/-! ## One evaluation at a large power of two decides whether all coefficients agree -/
++
++/-- Σ c · f m over a list of pairs (c, m). -/
++def total (f : Nat → R) : List (Int × Nat) → R
++  | [] => 0
++  | (c, m) :: L => (c : R) * f m + total f L
++end
++
++/-- Σ |c| -/
++def size : List (Int × Nat) → Nat
++  | [] => 0
++  | (c, _) :: L => c.natAbs + size L
++
++/-- The pairs with m = 0, added up; and the others, with m − 1. -/
++def low : List (Int × Nat) → Int
++  | [] => 0
++  | (c, 0) :: L => c + low L
++  | (_, _ + 1) :: L => low L
++def high : List (Int × Nat) → List (Int × Nat)
++  | [] => []
++  | (_, 0) :: L => high L
++  | (c, m + 1) :: L => (c, m) :: high L
++
++theorem low_high_size (L : List (Int × Nat)) : (low L).natAbs + size (high L) ≤ size L := by
++  induction L with
++  | nil => simp [low, high, size]
++  | cons h L ih => obtain ⟨c, _ | m⟩ := h <;> simp only [low, high, size] <;> omega
++
++section
++variable {R : Type} [Lean.Grind.CommRing R]
++theorem total_split (f : Nat → R) (L : List (Int × Nat)) : total f L = (low L : R) * f 0 + total (fun m => f (m + 1)) (high L) := by
++  induction L with
++  | nil => simp only [total, low, high, Lean.Grind.Ring.intCast_zero]; grind
++  | cons h L ih =>
++    obtain ⟨c, _ | m⟩ := h <;> simp only [total, low, high, ih, Lean.Grind.Ring.intCast_add] <;> grind
++end
++
++theorem total_shift (B : Int) (L : List (Int × Nat)) : total (fun m => B ^ (m + 1)) L = B * total (fun m => B ^ m) L := by
++  induction L with
++  | nil => simp [total]
++  | cons h L ih => simp only [total]; rw [ih]; grind
++
++/-- If Σ |c| is less than B and Σ c·Bᵐ = 0, then the c of each m add up to 0; so Σ c·f m = 0 for every f. -/
++theorem all_zero {R : Type} [Lean.Grind.CommRing R] {B : Nat} (n : Nat) : ∀ {L : List (Int × Nat)}, (∀ x, x ∈ L → x.2 < n) → size L < B → total (fun m => (B : Int) ^ m) L = 0 →
++    ∀ f : Nat → R, total f L = 0 := by
++  induction n with
++  | zero =>
++    intro L h _ _ f
++    cases L with
++    | nil => rfl
++    | cons x L => exact absurd (h x (by simp)) (by omega)
++  | succ n ih =>
++    intro L h hs h0 f
++    have hsize := low_high_size L
++    rw [total_split, total_shift] at h0
++    simp only [Int.pow_zero, Int.mul_one] at h0
++    have hlow : low L = 0 := by
++      have hd : (B : Int) ∣ low L := ⟨- total (fun m => (B : Int) ^ m) (high L), by rw [Int.mul_neg]; simp only [Int.cast_id] at h0; omega⟩
++      exact Int.eq_zero_of_dvd_of_natAbs_lt_natAbs hd (by simp; omega)
++    have hhigh : total (fun m => (B : Int) ^ m) (high L) = 0 := by
++      rw [hlow] at h0
++      simp only [Int.cast_id, Int.zero_add] at h0
++      rcases Int.mul_eq_zero.1 h0 with h | h
++      · omega
++      · exact h
++    rw [total_split, hlow, ih ?_ (by omega) hhigh]
++    · simp only [Lean.Grind.Ring.intCast_zero]; grind
++    · intro x hx
++      clear hsize h0 hlow hhigh hs ih f
++      induction L with
++      | nil => cases hx
++      | cons y L ih' =>
++        obtain ⟨c, _ | m⟩ := y
++        · exact ih' (fun x hx => h x (List.mem_cons_of_mem _ hx)) hx
++        · rcases List.mem_cons.1 hx with rfl | hx
++          · have := h (c, m + 1) (by simp); simpa using this
++          · exact ih' (fun x hx => h x (List.mem_cons_of_mem _ hx)) hx
++
++/-! ## The exponents as the digits of one number -/
++
++/-- e₀ + e₁·t + e₂·t² + … -/
++def place (t : Nat) : List Nat → Nat
++  | [] => 0
++  | n :: e => n + t * place t e
++
++section
++variable {R : Type} [Lean.Grind.CommRing R]
++/-- The monomial whose exponents are the first k digits of m in base t. -/
++def digits (x : Nat → R) (t : Nat) : Nat → Nat → Nat → R
++  | 0, _, _ => 1
++  | k + 1, i, m => x i ^ (m % t) * digits x t k (i + 1) (m / t)
++
++theorem digits_zero (x : Nat → R) (t k i : Nat) : digits x t k i 0 = 1 := by
++  induction k generalizing i with
++  | zero => rfl
++  | succ k ih => simp only [digits, Nat.zero_mod, Nat.zero_div, ih]; grind
++
++theorem digits_place {x : Nat → R} {t : Nat} : ∀ {k i : Nat} {e : List Nat}, e.length ≤ k → (∀ n, n ∈ e → n < t) → digits x t k i (place t e) = mono x i e
++  | k, i, [], _, _ => digits_zero x t k i
++  | 0, _, _ :: _, h, _ => by simp at h
++  | k + 1, i, n :: e, h, hd => by
++    have hn := hd n (by simp)
++    simp only [digits, place, mono, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hn, Nat.add_mul_div_left _ _ (show 0 < t by omega), Nat.div_eq_of_lt hn, Nat.zero_add]
++    rw [digits_place (by simpa using h) fun m hm => hd m (List.mem_cons_of_mem _ hm)]
++
++/-- Digits below h add up without a carry in base 2h − 1. -/
++theorem digits_add {x : Nat → R} {h : Nat} : ∀ {k i : Nat} {e f : List Nat}, e.length ≤ k → f.length ≤ k → (∀ n, n ∈ e → n < h) → (∀ n, n ∈ f → n < h) →
++    digits x (h + h - 1) k i (place (h + h - 1) e + place (h + h - 1) f) = mono x i e * mono x i f
++  | k, i, [], f, _, hf, _, hd => by
++    simp only [place, Nat.zero_add, mono]
++    rw [digits_place hf fun n hn => by have := hd n hn; omega]; grind
++  | k, i, n :: e, [], he, _, hd, _ => by
++    simp only [show place (h + h - 1) [] = 0 from rfl, Nat.add_zero, show mono x i [] = 1 from rfl]
++    rw [digits_place he fun n hn => by have := hd n hn; omega]; grind
++  | 0, _, _ :: _, _ :: _, h, _, _, _ => by simp at h
++  | k + 1, i, n :: e, m :: f, he, hf, hd, hd' => by
++    have hn := hd n (by simp); have hm := hd' m (by simp)
++    have hs : place (h + h - 1) (n :: e) + place (h + h - 1) (m :: f) = (n + m) + (h + h - 1) * (place (h + h - 1) e + place (h + h - 1) f) := by
++      simp only [place, Nat.mul_add]; omega
++    have hlt : n + m < h + h - 1 := by omega
++    rw [hs]
++    simp only [digits, mono, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt, Nat.add_mul_div_left _ _ (show 0 < h + h - 1 by omega), Nat.div_eq_of_lt hlt, Nat.zero_add]
++    rw [digits_add (by simpa using he) (by simpa using hf) (fun m hm => hd m (List.mem_cons_of_mem _ hm)) fun m hm => hd' m (List.mem_cons_of_mem _ hm)]
++    grind
++end
++
++/-! ## P − Σ w · q² as one list of pairs -/
++
++def coeff (u : Term) : Int := (u.1 : Int) - (u.2.1 : Int)
++
++/-- P -/
++def flat (t : Nat) (p : Poly) : List (Int × Nat) := p.map fun u => (coeff u, place t u.2.2)
++/-- − w · u · q -/
++def row (t w : Nat) (u : Term) (q : Poly) : List (Int × Nat) := q.map fun v => (-(w * (coeff u * coeff v)), place t u.2.2 + place t v.2.2)
++/-- − w · p · q -/
++def product (t w : Nat) (q : Poly) : Poly → List (Int × Nat)
++  | [] => []
++  | u :: p => row t w u q ++ product t w q p
++def rest (t : Nat) : List (Nat × Poly) → List (Int × Nat)
++  | [] => []
++  | (w, q) :: W => product t w q q ++ rest t W
++
++/-- Σ g u, each with its coefficient. -/
++def weigh {R : Type} [Lean.Grind.CommRing R] (g : Term → R) : Poly → R
++  | [] => 0
++  | u :: p => (coeff u : R) * g u + weigh g p
++
++section
++variable {R : Type} [Lean.Grind.CommRing R] {f : Nat → R} {g : Term → R} {t : Nat}
++theorem total_append (L M : List (Int × Nat)) : total f (L ++ M) = total f L + total f M := by
++  induction L with
++  | nil => simp only [List.nil_append, total]; grind
++  | cons x L ih => simp only [List.cons_append, total, ih]; grind
++
++theorem total_flat {p : Poly} (h : ∀ u, u ∈ p → f (place t u.2.2) = g u) : total f (flat t p) = weigh g p := by
++  induction p with
++  | nil => rfl
++  | cons u p ih =>
++    simp only [flat, List.map_cons, total, weigh, h u (by simp)]
++    have := ih fun v hv => h v (List.mem_cons_of_mem _ hv)
++    simp only [flat] at this
++    rw [this]
++
++theorem total_row {w : Nat} {u : Term} {q : Poly} (h : ∀ v, v ∈ q → f (place t u.2.2 + place t v.2.2) = g u * g v) :
++    total f (row t w u q) = - ((w : R) * ((coeff u : R) * g u * weigh g q)) := by
++  induction q with
++  | nil => simp only [row, List.map_nil, total, weigh]; grind
++  | cons v q ih =>
++    have ih := ih fun v hv => h v (List.mem_cons_of_mem _ hv)
++    simp only [row] at ih
++    simp only [row, List.map_cons, total, weigh, h v (by simp), ih, Lean.Grind.Ring.intCast_neg, Lean.Grind.Ring.intCast_mul, Lean.Grind.Ring.intCast_natCast]
++    grind
++
++theorem total_product {w : Nat} {q p : Poly} (h : ∀ u, u ∈ p → ∀ v, v ∈ q → f (place t u.2.2 + place t v.2.2) = g u * g v) :
++    total f (product t w q p) = - ((w : R) * (weigh g p * weigh g q)) := by
++  induction p with
++  | nil => simp only [product, total, weigh]; grind
++  | cons u p ih =>
++    rw [product, total_append, total_row (h u (by simp)), ih fun v hv => h v (List.mem_cons_of_mem _ hv), weigh]
++    grind
++
++/-- Σ w · (Σ g over q)² -/
++def weighAll (g : Term → R) : List (Nat × Poly) → R
++  | [] => 0
++  | (w, q) :: W => (w : R) * (weigh g q * weigh g q) + weighAll g W
++
++theorem total_rest {W : List (Nat × Poly)} (h : ∀ r, r ∈ W → ∀ u, u ∈ r.2 → ∀ v, v ∈ r.2 → f (place t u.2.2 + place t v.2.2) = g u * g v) :
++    total f (rest t W) = - weighAll g W := by
++  induction W with
++  | nil => simp only [rest, total, weighAll]; grind
++  | cons r W ih =>
++    obtain ⟨w, q⟩ := r
++    rw [rest, total_append, total_product (h (w, q) (by simp)), ih fun v hv => h v (List.mem_cons_of_mem _ hv), weighAll]
++    grind
++
++theorem weigh_eval (x : Nat → R) (p : Poly) : weigh (fun u => mono x 0 u.2.2) p = eval x p := by
++  induction p with
++  | nil => rfl
++  | cons u p ih =>
++    obtain ⟨a, b, e⟩ := u
++    simp only [weigh, eval, ih, coeff, Lean.Grind.Ring.intCast_sub, Lean.Grind.Ring.intCast_natCast]
++theorem weigh_squares (x : Nat → R) (W : List (Nat × Poly)) : weighAll (fun u => mono x 0 u.2.2) W = sumSquares x W := by
++  induction W with
++  | nil => rfl
++  | cons r W ih => simp only [weighAll, sumSquares, ih, weigh_eval]
++end
++
++/-! ## What the program adds up -/
++
++def sumA (s t : Nat) : Poly → Nat
++  | [] => 0
++  | (a, _, e) :: p => a * 2 ^ (s * place t e) + sumA s t p
++def sumB (s t : Nat) : Poly → Nat
++  | [] => 0
++  | (_, b, e) :: p => b * 2 ^ (s * place t e) + sumB s t p
++def sumC : Poly → Nat
++  | [] => 0
++  | (a, b, _) :: p => a + b + sumC p
++def allA (s t : Nat) : List (Nat × Poly) → Nat
++  | [] => 0
++  | (w, q) :: W => w * (sumA s t q * sumB s t q + sumA s t q * sumB s t q) + allA s t W
++def allB (s t : Nat) : List (Nat × Poly) → Nat
++  | [] => 0
++  | (w, q) :: W => w * (sumA s t q * sumA s t q + sumB s t q * sumB s t q) + allB s t W
++def allC : List (Nat × Poly) → Nat
++  | [] => 0
++  | (w, q) :: W => w * (sumC q * sumC q) + allC W
++
++theorem size_append (L M : List (Int × Nat)) : size (L ++ M) = size L + size M := by
++  induction L with
++  | nil => simp [size]
++  | cons x L ih => simp only [List.cons_append, size, ih]; omega
++theorem coeff_abs (u : Term) : (coeff u).natAbs ≤ u.1 + u.2.1 := by unfold coeff; omega
++theorem size_flat (t : Nat) (p : Poly) : size (flat t p) ≤ sumC p := by
++  induction p with
++  | nil => simp [flat, size, sumC]
++  | cons u p ih =>
++    obtain ⟨a, b, e⟩ := u
++    have := coeff_abs (a, b, e)
++    simp only [flat] at ih this
++    simp only [flat, List.map_cons, size, sumC]; omega
++theorem size_row (t w : Nat) (u : Term) (q : Poly) : size (row t w u q) ≤ w * ((u.1 + u.2.1) * sumC q) := by
++  induction q with
++  | nil => simp [row, size]
++  | cons v q ih =>
++    obtain ⟨a, b, e⟩ := u; obtain ⟨c, d, f⟩ := v
++    have h := Nat.mul_le_mul (coeff_abs (a, b, e)) (coeff_abs (c, d, f))
++    have h := Nat.mul_le_mul_left w h
++    simp only [row] at ih h
++    simp only [row, List.map_cons, size, sumC, Int.natAbs_neg, Int.natAbs_mul, Int.natAbs_natCast]
++    rw [Nat.mul_add, Nat.mul_add]; omega
++theorem size_product (t w : Nat) (q p : Poly) : size (product t w q p) ≤ w * (sumC p * sumC q) := by
++  induction p with
++  | nil => simp [product, size]
++  | cons u p ih =>
++    obtain ⟨a, b, e⟩ := u
++    have : size (row t w (a, b, e) q) ≤ w * ((a + b) * sumC q) := size_row t w (a, b, e) q
++    rw [product, size_append, sumC, Nat.add_mul, Nat.mul_add]; omega
++theorem size_rest (t : Nat) (W : List (Nat × Poly)) : size (rest t W) ≤ allC W := by
++  induction W with
++  | nil => simp [rest, size]
++  | cons r W ih =>
++    obtain ⟨w, q⟩ := r
++    have := size_product t w q q
++    rw [rest, size_append, allC]; omega
++
++theorem own (c : Int) : (IntCast.intCast c : Int) = c := rfl
++theorem weigh_point (s t : Nat) (p : Poly) : weigh (fun u => ((2 ^ s : Nat) : Int) ^ place t u.2.2) p = (sumA s t p : Int) - (sumB s t p : Int) := by
++  induction p with
++  | nil => rfl
++  | cons u p ih =>
++    obtain ⟨a, b, e⟩ := u
++    have h : ((2 ^ s : Nat) : Int) ^ place t e = ((2 ^ (s * place t e) : Nat) : Int) := by rw [← Int.natCast_pow, ← Nat.pow_mul]
++    simp only [weigh, ih, coeff, sumA, sumB, h, own, Int.natCast_add, Int.natCast_mul]
++    grind
++theorem weigh_all_point (s t : Nat) (W : List (Nat × Poly)) :
++    weighAll (fun u => ((2 ^ s : Nat) : Int) ^ place t u.2.2) W = (allB s t W : Int) - (allA s t W : Int) := by
++  induction W with
++  | nil => rfl
++  | cons r W ih =>
++    obtain ⟨w, q⟩ := r
++    simp only [weighAll, ih, weigh_point, allA, allB, Int.natCast_add, Int.natCast_mul]
++    show (w : Int) * _ + _ = _
++    grind
++
++/-! ## The two theorems -/
++
++/-- The exponents of p are below n. -/
++def Below (n : Nat) (p : Poly) : Prop := ∀ u, u ∈ p → ∀ k, k ∈ u.2.2 → k < n
++
++theorem long_enough (L : List (List Nat)) : ∃ k, ∀ e, e ∈ L → e.length ≤ k := by
++  induction L with
++  | nil => exact ⟨0, by simp⟩
++  | cons e L ih =>
++    obtain ⟨k, hk⟩ := ih
++    refine ⟨max e.length k, fun f hf => ?_⟩
++    rcases List.mem_cons.1 hf with rfl | hf
++    · omega
++    · have := hk f hf; omega
++theorem all_below (L : List (Int × Nat)) : ∃ n, ∀ x, x ∈ L → x.2 < n := by
++  induction L with
++  | nil => exact ⟨0, by simp⟩
++  | cons e L ih =>
++    obtain ⟨k, hk⟩ := ih
++    refine ⟨max (e.2 + 1) k, fun f hf => ?_⟩
++    rcases List.mem_cons.1 hf with rfl | hf
++    · omega
++    · have := hk f hf; omega
++
++/-- **One evaluation is enough.** If both sides agree at the point 2ˢ, 2^(s·t), 2^(s·t²), …, and 2ˢ is larger than all coefficients together, then
++they agree everywhere: at every point of every commutative ring. -/
++theorem agree {h s : Nat} {P : Poly} {W : List (Nat × Poly)} (hP : Below (h + h - 1) P) (hW : ∀ r, r ∈ W → Below h r.2)
++    (hs : sumC P + allC W < 2 ^ s) (he : sumA s (h + h - 1) P + allA s (h + h - 1) W = sumB s (h + h - 1) P + allB s (h + h - 1) W)
++    {R : Type} [Lean.Grind.CommRing R] (x : Nat → R) : eval x P = sumSquares x W := by
++  let t := h + h - 1
++  let L := flat t P ++ rest t W
++  obtain ⟨n, hn⟩ := all_below L
++  obtain ⟨k, hk⟩ := long_enough ((P ++ W.flatMap fun r => r.2).map fun u => u.2.2)
++  have lP : ∀ u, u ∈ P → u.2.2.length ≤ k := fun u hu => hk _ (List.mem_map.2 ⟨u, by simp [hu], rfl⟩)
++  have lW : ∀ r, r ∈ W → ∀ u, u ∈ r.2 → u.2.2.length ≤ k := fun r hr u hu =>
++    hk _ (List.mem_map.2 ⟨u, by simp only [List.mem_append, List.mem_flatMap]; exact .inr ⟨r, hr, hu⟩, rfl⟩)
++  have hsize : size L < 2 ^ s := by
++    have := size_flat t P; have := size_rest t W
++    rw [size_append]; omega
++  have hpoint : total (fun m => ((2 ^ s : Nat) : Int) ^ m) L = 0 := by
++    rw [total_append, total_flat (g := fun u => ((2 ^ s : Nat) : Int) ^ place t u.2.2) fun _ _ => rfl,
++      total_rest (g := fun u => ((2 ^ s : Nat) : Int) ^ place t u.2.2) fun _ _ u _ v _ => Int.pow_add _ _ _, weigh_point, weigh_all_point]
++    simp only [t]; omega
++  have := all_zero n hn hsize hpoint (digits x t k 0)
++  rw [total_append, total_flat (g := fun u => mono x 0 u.2.2) fun u hu => digits_place (lP u hu) (hP u hu),
++    total_rest (g := fun u => mono x 0 u.2.2) fun r hr u hu v hv => digits_add (lW r hr u hu) (lW r hr v hv) (hW r hr u hu) (hW r hr v hv),
++    weigh_eval, weigh_squares] at this
++  grind
++
++section
++open Std Lean.Grind
++variable {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
++theorem square_nonneg (a : R) : 0 ≤ a * a := by
++  rcases IsLinearOrder.le_total (0 : R) a with h | h
++  · exact OrderedRing.mul_nonneg h h
++  · exact OrderedRing.mul_nonneg_of_nonpos_of_nonpos h h
++/-- A sum of squares with weights from ℕ is never negative, in any ordered ring: the whole numbers, the fractions, the real numbers. -/
++theorem squares_nonneg (x : Nat → R) (W : List (Nat × Poly)) : 0 ≤ sumSquares x W := by
++  induction W with
++  | nil => simp only [sumSquares]; grind
++  | cons r W ih =>
++    obtain ⟨w, q⟩ := r
++    have h := OrderedRing.mul_nonneg (OrderedRing.natCast_nonneg (R := R) (a := w)) (square_nonneg (eval x q))
++    simp only [sumSquares]; grind
++end
++end LoomE4.Squares
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Program.lean b/reference/lean/E4-shelf/Shelf4/Squares/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..69bf2b28f4e6dea0e64c93d60777dbdeeeaaab3c
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Program.lean
+@@ -0,0 +1,82 @@
++import Shelf4.Meaning
++/-
++The program of `examples/24-never-negative`, as the audit compares it with that file. Definitions are numbered by place, and a variable by
++its distance to the innermost binder. A term is ⟨a, b, exponents⟩, for a − b times the monomial. Variable i gets the value 2^(s·tⁱ).
++
++ 0 place    n·tʲ and the first j exponents as digits in base t; ⟨⟩ if one of them isn't below b
++ 1 poly     A, B and C, and to each what the first i terms of p give: the parts a, the parts b, and all coefficients
++ 2 squares  the same for the first i weights and squares, and at the end the comparison
++ 3 main     the entry: ⟨h, s, P, W⟩
++-/
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++namespace LoomE4.Squares
++def body_place : Expr := (.caseOf ⟨"place", "s0"⟩ (.prim ⟨"place", "s1"⟩ .compare (.loc ⟨"place", "s2"⟩ 1) (.lit ⟨"place", "s3"⟩ (.nat 0)))
++  ⟨"order", 3⟩ [(1, (.loc ⟨"place", "s4"⟩ 5))] (some (.letIn ⟨"place", "s5"⟩ (.prim ⟨"place", "s6"⟩ .sub (.loc ⟨"place", "s7"⟩ 1) (.lit
++  ⟨"place", "s8"⟩ (.nat 1))) (.letIn ⟨"place", "s9"⟩ (.get ⟨"place", "s10"⟩ (.loc ⟨"place", "s11"⟩ 1) (.loc ⟨"place", "s12"⟩ 0)) (.caseOf
++  ⟨"place", "s13"⟩ (.prim ⟨"place", "s14"⟩ .compare (.loc ⟨"place", "s15"⟩ 0) (.loc ⟨"place", "s16"⟩ 4)) ⟨"order", 3⟩ [(0, (.call ⟨"place",
++  "s17"⟩ 0 [(.loc ⟨"place", "s18"⟩ 3), (.loc ⟨"place", "s19"⟩ 2), (.loc ⟨"place", "s20"⟩ 5), (.loc ⟨"place", "s21"⟩ 6), (.prim ⟨"place",
++  "s22"⟩ .add (.prim ⟨"place", "s23"⟩ .mul (.loc ⟨"place", "s24"⟩ 7) (.loc ⟨"place", "s25"⟩ 6)) (.loc ⟨"place", "s26"⟩ 1))]))] (some (.lit
++  ⟨"place", "s27"⟩ (.tuple []))))))))
++def def_place : Def := ⟨"place", 5, .plain body_place⟩
++def body_poly : Expr := (.caseOf ⟨"poly", "s0"⟩ (.prim ⟨"poly", "s1"⟩ .compare (.loc ⟨"poly", "s2"⟩ 1) (.lit ⟨"poly", "s3"⟩ (.nat 0)))
++  ⟨"order", 3⟩ [(1, (.tup ⟨"poly", "s4"⟩ [(.loc ⟨"poly", "s5"⟩ 6), (.loc ⟨"poly", "s6"⟩ 7), (.loc ⟨"poly", "s7"⟩ 8)]))] (some (.letIn
++  ⟨"poly", "s8"⟩ (.prim ⟨"poly", "s9"⟩ .sub (.loc ⟨"poly", "s10"⟩ 1) (.lit ⟨"poly", "s11"⟩ (.nat 1))) (.letIn ⟨"poly", "s12"⟩ (.get ⟨"poly",
++  "s13"⟩ (.loc ⟨"poly", "s14"⟩ 1) (.loc ⟨"poly", "s15"⟩ 0)) (.caseOf ⟨"poly", "s16"⟩ (.prim ⟨"poly", "s17"⟩ .compare (.len ⟨"poly", "s18"⟩
++  (.loc ⟨"poly", "s19"⟩ 0)) (.lit ⟨"poly", "s20"⟩ (.nat 3))) ⟨"order", 3⟩ [(1, (.letIn ⟨"poly", "s21"⟩ (.get ⟨"poly", "s22"⟩ (.loc ⟨"poly",
++  "s23"⟩ 1) (.lit ⟨"poly", "s24"⟩ (.nat 0))) (.letIn ⟨"poly", "s25"⟩ (.get ⟨"poly", "s26"⟩ (.loc ⟨"poly", "s27"⟩ 2) (.lit ⟨"poly", "s28"⟩
++  (.nat 1))) (.letIn ⟨"poly", "s29"⟩ (.prim ⟨"poly", "s30"⟩ .mul (.loc ⟨"poly", "s31"⟩ 9) (.call ⟨"poly", "s32"⟩ 0 [(.get ⟨"poly", "s33"⟩
++  (.loc ⟨"poly", "s34"⟩ 3) (.lit ⟨"poly", "s35"⟩ (.nat 2))), (.len ⟨"poly", "s36"⟩ (.get ⟨"poly", "s37"⟩ (.loc ⟨"poly", "s38"⟩ 3) (.lit
++  ⟨"poly", "s39"⟩ (.nat 2)))), (.loc ⟨"poly", "s40"⟩ 7), (.loc ⟨"poly", "s41"⟩ 8), (.lit ⟨"poly", "s42"⟩ (.nat 0))])) (.call ⟨"poly", "s43"⟩
++  1 [(.loc ⟨"poly", "s44"⟩ 6), (.loc ⟨"poly", "s45"⟩ 5), (.loc ⟨"poly", "s46"⟩ 8), (.loc ⟨"poly", "s47"⟩ 9), (.loc ⟨"poly", "s48"⟩ 10),
++  (.prim ⟨"poly", "s49"⟩ .add (.loc ⟨"poly", "s50"⟩ 11) (.prim ⟨"poly", "s51"⟩ .shl (.loc ⟨"poly", "s52"⟩ 2) (.loc ⟨"poly", "s53"⟩ 0))),
++  (.prim ⟨"poly", "s54"⟩ .add (.loc ⟨"poly", "s55"⟩ 12) (.prim ⟨"poly", "s56"⟩ .shl (.loc ⟨"poly", "s57"⟩ 1) (.loc ⟨"poly", "s58"⟩ 0))),
++  (.prim ⟨"poly", "s59"⟩ .add (.loc ⟨"poly", "s60"⟩ 13) (.prim ⟨"poly", "s61"⟩ .add (.loc ⟨"poly", "s62"⟩ 2) (.loc ⟨"poly", "s63"⟩
++  1)))])))))] (some (.lit ⟨"poly", "s64"⟩ (.tuple []))))))))
++def def_poly : Def := ⟨"poly", 8, .plain body_poly⟩
++def body_squares : Expr := (.caseOf ⟨"squares", "s0"⟩ (.prim ⟨"squares", "s1"⟩ .compare (.loc ⟨"squares", "s2"⟩ 1) (.lit ⟨"squares", "s3"⟩
++  (.nat 0))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"squares", "s4"⟩ (.prim ⟨"squares", "s5"⟩ .compare (.prim ⟨"squares", "s6"⟩ .shr (.loc ⟨"squares",
++  "s7"⟩ 8) (.loc ⟨"squares", "s8"⟩ 5)) (.lit ⟨"squares", "s9"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"squares", "s10"⟩ (.prim ⟨"squares",
++  "s11"⟩ .compare (.loc ⟨"squares", "s12"⟩ 7) (.loc ⟨"squares", "s13"⟩ 8)) ⟨"order", 3⟩ [(1, (.lit ⟨"squares", "s14"⟩ (.nat 1)))] (some
++  (.lit ⟨"squares", "s15"⟩ (.nat 0)))))] (some (.lit ⟨"squares", "s16"⟩ (.nat 3)))))] (some (.letIn ⟨"squares", "s17"⟩ (.prim ⟨"squares",
++  "s18"⟩ .sub (.loc ⟨"squares", "s19"⟩ 1) (.lit ⟨"squares", "s20"⟩ (.nat 1))) (.letIn ⟨"squares", "s21"⟩ (.get ⟨"squares", "s22"⟩ (.loc
++  ⟨"squares", "s23"⟩ 1) (.loc ⟨"squares", "s24"⟩ 0)) (.caseOf ⟨"squares", "s25"⟩ (.prim ⟨"squares", "s26"⟩ .compare (.len ⟨"squares", "s27"⟩
++  (.loc ⟨"squares", "s28"⟩ 0)) (.lit ⟨"squares", "s29"⟩ (.nat 3))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"squares", "s30"⟩ (.prim ⟨"squares", "s31"⟩
++  .compare (.get ⟨"squares", "s32"⟩ (.loc ⟨"squares", "s33"⟩ 1) (.lit ⟨"squares", "s34"⟩ (.nat 1))) (.lit ⟨"squares", "s35"⟩ (.nat 0)))
++  ⟨"order", 3⟩ [(1, (.letIn ⟨"squares", "s36"⟩ (.get ⟨"squares", "s37"⟩ (.loc ⟨"squares", "s38"⟩ 2) (.lit ⟨"squares", "s39"⟩ (.nat 0)))
++  (.letIn ⟨"squares", "s40"⟩ (.call ⟨"squares", "s41"⟩ 1 [(.get ⟨"squares", "s42"⟩ (.loc ⟨"squares", "s43"⟩ 3) (.lit ⟨"squares", "s44"⟩
++  (.nat 2))), (.len ⟨"squares", "s45"⟩ (.get ⟨"squares", "s46"⟩ (.loc ⟨"squares", "s47"⟩ 3) (.lit ⟨"squares", "s48"⟩ (.nat 2)))), (.loc
++  ⟨"squares", "s49"⟩ 7), (.loc ⟨"squares", "s50"⟩ 8), (.loc ⟨"squares", "s51"⟩ 9), (.lit ⟨"squares", "s52"⟩ (.nat 0)), (.lit ⟨"squares",
++  "s53"⟩ (.nat 0)), (.lit ⟨"squares", "s54"⟩ (.nat 0))]) (.letIn ⟨"squares", "s55"⟩ (.get ⟨"squares", "s56"⟩ (.loc ⟨"squares", "s57"⟩ 0)
++  (.lit ⟨"squares", "s58"⟩ (.nat 0))) (.letIn ⟨"squares", "s59"⟩ (.get ⟨"squares", "s60"⟩ (.loc ⟨"squares", "s61"⟩ 1) (.lit ⟨"squares",
++  "s62"⟩ (.nat 1))) (.letIn ⟨"squares", "s63"⟩ (.get ⟨"squares", "s64"⟩ (.loc ⟨"squares", "s65"⟩ 2) (.lit ⟨"squares", "s66"⟩ (.nat 2)))
++  (.letIn ⟨"squares", "s67"⟩ (.prim ⟨"squares", "s68"⟩ .mul (.loc ⟨"squares", "s69"⟩ 2) (.loc ⟨"squares", "s70"⟩ 1)) (.call ⟨"squares",
++  "s71"⟩ 2 [(.loc ⟨"squares", "s72"⟩ 10), (.loc ⟨"squares", "s73"⟩ 9), (.loc ⟨"squares", "s74"⟩ 12), (.loc ⟨"squares", "s75"⟩ 13), (.loc
++  ⟨"squares", "s76"⟩ 14), (.prim ⟨"squares", "s77"⟩ .add (.loc ⟨"squares", "s78"⟩ 15) (.prim ⟨"squares", "s79"⟩ .mul (.loc ⟨"squares",
++  "s80"⟩ 5) (.prim ⟨"squares", "s81"⟩ .add (.loc ⟨"squares", "s82"⟩ 0) (.loc ⟨"squares", "s83"⟩ 0)))), (.prim ⟨"squares", "s84"⟩ .add (.loc
++  ⟨"squares", "s85"⟩ 16) (.prim ⟨"squares", "s86"⟩ .mul (.loc ⟨"squares", "s87"⟩ 5) (.prim ⟨"squares", "s88"⟩ .add (.prim ⟨"squares", "s89"⟩
++  .mul (.loc ⟨"squares", "s90"⟩ 3) (.loc ⟨"squares", "s91"⟩ 3)) (.prim ⟨"squares", "s92"⟩ .mul (.loc ⟨"squares", "s93"⟩ 2) (.loc ⟨"squares",
++  "s94"⟩ 2))))), (.prim ⟨"squares", "s95"⟩ .add (.loc ⟨"squares", "s96"⟩ 17) (.prim ⟨"squares", "s97"⟩ .mul (.loc ⟨"squares", "s98"⟩ 5)
++  (.prim ⟨"squares", "s99"⟩ .mul (.loc ⟨"squares", "s100"⟩ 1) (.loc ⟨"squares", "s101"⟩ 1))))]))))))))] (some (.lit ⟨"squares", "s102"⟩
++  (.nat 2)))))] (some (.lit ⟨"squares", "s103"⟩ (.nat 4))))))))
++def def_squares : Def := ⟨"squares", 8, .plain body_squares⟩
++def body_main : Expr := (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.len ⟨"main", "s2"⟩ (.loc ⟨"main", "s3"⟩ 0)) (.lit ⟨"main",
++  "s4"⟩ (.nat 4))) ⟨"order", 3⟩ [(1, (.letIn ⟨"main", "s5"⟩ (.get ⟨"main", "s6"⟩ (.loc ⟨"main", "s7"⟩ 1) (.lit ⟨"main", "s8"⟩ (.nat 0)))
++  (.letIn ⟨"main", "s9"⟩ (.get ⟨"main", "s10"⟩ (.loc ⟨"main", "s11"⟩ 2) (.lit ⟨"main", "s12"⟩ (.nat 1))) (.caseOf ⟨"main", "s13"⟩ (.prim
++  ⟨"main", "s14"⟩ .compare (.lit ⟨"main", "s15"⟩ (.nat 0)) (.loc ⟨"main", "s16"⟩ 1)) ⟨"order", 3⟩ [(0, (.letIn ⟨"main", "s17"⟩ (.prim
++  ⟨"main", "s18"⟩ .sub (.prim ⟨"main", "s19"⟩ .add (.loc ⟨"main", "s20"⟩ 2) (.loc ⟨"main", "s21"⟩ 2)) (.lit ⟨"main", "s22"⟩ (.nat 1)))
++  (.letIn ⟨"main", "s23"⟩ (.call ⟨"main", "s24"⟩ 1 [(.get ⟨"main", "s25"⟩ (.loc ⟨"main", "s26"⟩ 5) (.lit ⟨"main", "s27"⟩ (.nat 2))), (.len
++  ⟨"main", "s28"⟩ (.get ⟨"main", "s29"⟩ (.loc ⟨"main", "s30"⟩ 5) (.lit ⟨"main", "s31"⟩ (.nat 2)))), (.loc ⟨"main", "s32"⟩ 0), (.loc ⟨"main",
++  "s33"⟩ 0), (.loc ⟨"main", "s34"⟩ 2), (.lit ⟨"main", "s35"⟩ (.nat 0)), (.lit ⟨"main", "s36"⟩ (.nat 0)), (.lit ⟨"main", "s37"⟩ (.nat 0))])
++  (.call ⟨"main", "s38"⟩ 2 [(.get ⟨"main", "s39"⟩ (.loc ⟨"main", "s40"⟩ 6) (.lit ⟨"main", "s41"⟩ (.nat 3))), (.len ⟨"main", "s42"⟩ (.get
++  ⟨"main", "s43"⟩ (.loc ⟨"main", "s44"⟩ 6) (.lit ⟨"main", "s45"⟩ (.nat 3)))), (.loc ⟨"main", "s46"⟩ 4), (.loc ⟨"main", "s47"⟩ 1), (.loc
++  ⟨"main", "s48"⟩ 3), (.get ⟨"main", "s49"⟩ (.loc ⟨"main", "s50"⟩ 0) (.lit ⟨"main", "s51"⟩ (.nat 0))), (.get ⟨"main", "s52"⟩ (.loc ⟨"main",
++  "s53"⟩ 0) (.lit ⟨"main", "s54"⟩ (.nat 1))), (.get ⟨"main", "s55"⟩ (.loc ⟨"main", "s56"⟩ 0) (.lit ⟨"main", "s57"⟩ (.nat 2)))]))))] (some
++  (.lit ⟨"main", "s58"⟩ (.nat 3)))))))] (some (.lit ⟨"main", "s59"⟩ (.nat 4))))
++def def_main : Def := ⟨"main", 1, .plain body_main⟩
++def program : Program := ⟨[], [def_place, def_poly, def_squares, def_main], 3⟩
++theorem val_place (vs : List Value) : program.value 0 vs = ev program.value vs body_place := value_plain (d := def_place) rfl rfl
++theorem val_poly (vs : List Value) : program.value 1 vs = ev program.value vs body_poly := value_plain (d := def_poly) rfl rfl
++theorem val_squares (vs : List Value) : program.value 2 vs = ev program.value vs body_squares := value_plain (d := def_squares) rfl rfl
++theorem val_main (vs : List Value) : program.value 3 vs = ev program.value vs body_main := value_plain (d := def_main) rfl rfl
++end LoomE4.Squares
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Proved.lean b/reference/lean/E4-shelf/Shelf4/Squares/Proved.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d9b17e271a3bb3be922c0d55c0a34ea21b37d2d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Proved.lean
+@@ -0,0 +1,434 @@
++import Shelf4.Squares.Program
++import Shelf4.Squares.Meaning
++import Shelf4.Back
++/-
++Program 24: a run that returns 1 got a polynomial that is the given sum of squares. For every input, of whatever kind.
++-/
++namespace LoomE4.Squares
++open Back
++
++/-! ## The input as a value -/
++def expVal (e : List Nat) : Value := .tuple (e.map .nat)
++def termVal (u : Term) : Value := .tuple [.nat u.1, .nat u.2.1, expVal u.2.2]
++def polyVal (p : Poly) : Value := .tuple (p.map termVal)
++def squareVal (r : Nat × Poly) : Value := .tuple [.nat r.1, .nat 0, polyVal r.2]
++/-- Two sizes, the polynomial, and the squares with their weights. -/
++def input (h s : Nat) (P : Poly) (W : List (Nat × Poly)) : Value := .tuple [.nat h, .nat s, polyVal P, .tuple (W.map squareVal)]
++
++/-! ## Sums from the last place down -/
++theorem place_snoc (t : Nat) (e : List Nat) (d : Nat) : place t (e ++ [d]) = place t e + d * t ^ e.length := by
++  induction e with
++  | nil => simp [place]
++  | cons n e ih => simp only [List.cons_append, place, ih, List.length_cons, Nat.pow_succ]; grind
++section
++variable (s t : Nat)
++theorem sumA_snoc (p : Poly) (a b : Nat) (e : List Nat) : sumA s t (p ++ [(a, b, e)]) = sumA s t p + a * 2 ^ (s * place t e) := by
++  induction p with
++  | nil => simp [sumA]
++  | cons u p ih => obtain ⟨a', b', e'⟩ := u; simp only [List.cons_append, sumA, ih]; omega
++theorem sumB_snoc (p : Poly) (a b : Nat) (e : List Nat) : sumB s t (p ++ [(a, b, e)]) = sumB s t p + b * 2 ^ (s * place t e) := by
++  induction p with
++  | nil => simp [sumB]
++  | cons u p ih => obtain ⟨a', b', e'⟩ := u; simp only [List.cons_append, sumB, ih]; omega
++theorem sumC_snoc (p : Poly) (a b : Nat) (e : List Nat) : sumC (p ++ [(a, b, e)]) = sumC p + (a + b) := by
++  induction p with
++  | nil => simp [sumC]
++  | cons u p ih => obtain ⟨a', b', e'⟩ := u; simp only [List.cons_append, sumC, ih]; omega
++theorem allA_snoc (W : List (Nat × Poly)) (w : Nat) (q : Poly) : allA s t (W ++ [(w, q)]) = allA s t W + w * (sumA s t q * sumB s t q + sumA s t q * sumB s t q) := by
++  induction W with
++  | nil => simp [allA]
++  | cons r W ih => obtain ⟨w', q'⟩ := r; simp only [List.cons_append, allA, ih]; omega
++theorem allB_snoc (W : List (Nat × Poly)) (w : Nat) (q : Poly) : allB s t (W ++ [(w, q)]) = allB s t W + w * (sumA s t q * sumA s t q + sumB s t q * sumB s t q) := by
++  induction W with
++  | nil => simp [allB]
++  | cons r W ih => obtain ⟨w', q'⟩ := r; simp only [List.cons_append, allB, ih]; omega
++theorem allC_snoc (W : List (Nat × Poly)) (w : Nat) (q : Poly) : allC (W ++ [(w, q)]) = allC W + w * (sumC q * sumC q) := by
++  induction W with
++  | nil => simp [allC]
++  | cons r W ih => obtain ⟨w', q'⟩ := r; simp only [List.cons_append, allC, ih]; omega
++end
++
++theorem of_add {x y : Value} {n : Nat} (h : (primEvent .add x y).2 = .nat n) : ∃ a b, x = .nat a ∧ y = .nat b ∧ n = a + b := by
++  obtain ⟨a, b, rfl, rfl⟩ := of_op (by decide) (by decide) h; exact ⟨a, b, rfl, rfl, (Value.nat.inj h).symm⟩
++theorem of_mul {x y : Value} {n : Nat} (h : (primEvent .mul x y).2 = .nat n) : ∃ a b, x = .nat a ∧ y = .nat b ∧ n = a * b := by
++  obtain ⟨a, b, rfl, rfl⟩ := of_op (by decide) (by decide) h; exact ⟨a, b, rfl, rfl, (Value.nat.inj h).symm⟩
++theorem of_shl {x y : Value} {n : Nat} (h : (primEvent .shl x y).2 = .nat n) : ∃ a b, x = .nat a ∧ y = .nat b ∧ n = a * 2 ^ b := by
++  obtain ⟨a, b, rfl, rfl⟩ := of_op (by decide) (by decide) h; exact ⟨a, b, rfl, rfl, by rw [← Nat.shiftLeft_eq]; exact (Value.nat.inj h).symm⟩
++
++/-- A list one longer, and what it says of places. -/
++theorem snoc_places {α : Type} {f : α → Value} {v : Value} {xs : List α} {x : α} (h : ∀ i y, xs[i]? = some y → fld v i = f y)
++    (hx : fld v xs.length = f x) : ∀ i y, (xs ++ [x])[i]? = some y → fld v i = f y := by
++  intro i y hy
++  rcases Nat.lt_trichotomy i xs.length with hi | rfl | hi
++  · rw [List.getElem?_append_left hi] at hy; exact h i y hy
++  · rw [List.getElem?_append_right (by omega)] at hy; simp at hy; rw [← hy]; exact hx
++  · rw [List.getElem?_eq_none (by simp; omega)] at hy; cases hy
++
++/-! ## From the answer back -/
++
++theorem place_back {e : Value} {b t : Nat} : ∀ {j n z : Nat}, program.value 0 [e, .nat j, .nat b, .nat t, .nat n] = some (.nat z) →
++    ∃ es : List Nat, es.length = j ∧ (∀ i d, es[i]? = some d → fld e i = .nat d) ∧ (∀ d, d ∈ es → d < b) ∧ z = n * t ^ j + place t es := by
++  intro j
++  induction j with
++  | zero =>
++    intro n z h
++    body val_place body_place h
++    obtain ⟨_, _, e1, e2, ⟨_, h⟩ | ⟨h0, _⟩⟩ := of_same h nat_ne
++    · cases h; exact ⟨[], rfl, by simp, by simp, by simp [place]⟩
++    · cases e1; cases e2; exact absurd rfl h0
++  | succ j ih =>
++    intro n z h
++    body val_place body_place h
++    obtain ⟨_, _, e1, e2, ⟨h0, _⟩ | ⟨_, h⟩⟩ := of_same h nat_ne
++    · cases e1; cases e2; omega
++    obtain ⟨d, _, hd, e3, ⟨hlt, h⟩ | ⟨_, h⟩⟩ := of_less h nat_ne
++    · cases e3
++      rw [hd] at h
++      simp only [mul_nat, add_nat] at h
++      obtain ⟨es, hl, hp, hb, rfl⟩ := ih h
++      refine ⟨es ++ [d], by simp [hl], snoc_places hp (by rw [hl]; exact hd), ?_, ?_⟩
++      · intro x hx
++        rcases List.mem_append.1 hx with hx | hx
++        · exact hb x hx
++        · simp only [List.mem_singleton] at hx; omega
++      · rw [place_snoc, hl, Nat.pow_succ]; grind
++    · exact absurd (Option.some.inj h) (by simp)
++
++/-- The number of fields, if there is one: then the value is a tuple. -/
++theorem exps_back {e : Value} {b t z : Nat} (h : program.value 0 [e, (lengthEvent e).2, .nat b, .nat t, .nat 0] = some (.nat z)) :
++    ∃ es, e = expVal es ∧ (∀ d, d ∈ es → d < b) ∧ z = place t es := by
++  cases e with
++  | tuple vs =>
++    obtain ⟨es, hl, hp, hb, rfl⟩ := place_back (j := vs.length) h
++    exact ⟨es, by rw [all_fields hl hp]; rfl, hb, by omega⟩
++  | nat _ =>
++    body val_place body_place h
++    obtain ⟨_, _, e, _⟩ := of_same h nat_ne; exact absurd e.symm nat_ne
++  | case _ _ _ =>
++    body val_place body_place h
++    obtain ⟨_, _, e, _⟩ := of_same h nat_ne; exact absurd e.symm nat_ne
++
++/-- A value of three fields. -/
++theorem of_three {r : Value} (h : (lengthEvent r).2 = .nat 3) : r = .tuple [fld r 0, fld r 1, fld r 2] := by
++  obtain ⟨vs, rfl, hl⟩ := length_nat.1 h
++  rcases vs with _ | ⟨u, _ | ⟨v, _ | ⟨w, _ | ⟨z, vs⟩⟩⟩⟩ <;> simp at hl
++  rfl
++
++theorem poly_back {p : Value} {b t s : Nat} : ∀ {i : Nat} {A B C v : Value} {a' b' c' : Nat},
++    program.value 1 [p, .nat i, .nat b, .nat t, .nat s, A, B, C] = some v → fld v 0 = .nat a' → fld v 1 = .nat b' → fld v 2 = .nat c' →
++    ∃ (q : Poly) (a0 b0 c0 : Nat), A = .nat a0 ∧ B = .nat b0 ∧ C = .nat c0 ∧ q.length = i ∧ (∀ j u, q[j]? = some u → fld p j = termVal u) ∧ Below b q ∧
++      a' = a0 + sumA s t q ∧ b' = b0 + sumB s t q ∧ c' = c0 + sumC q := by
++  intro i
++  induction i with
++  | zero =>
++    intro A B C v a' b' c' h ha hb hc
++    body val_poly body_poly h
++    simp only [same_nat, ite_true, Option.some.injEq] at h
++    subst h
++    exact ⟨[], a', b', c', ha, hb, hc, rfl, by simp, fun _ h => by simp at h, rfl, rfl, rfl⟩
++  | succ i ih =>
++    intro A B C v a' b' c' h ha hb hc
++    have hv : v ≠ .none := by rintro rfl; exact absurd ha.symm nat_ne
++    body val_poly body_poly h
++    simp only [same_nat, Nat.succ_ne_zero, ite_false] at h
++    obtain ⟨_, _, h3, e, ⟨h0, h⟩ | ⟨_, h⟩⟩ := of_same h hv
++    · cases e; subst h0
++      obtain ⟨w, hw, h⟩ := Option.bind_eq_some_iff.1 h
++      obtain ⟨q, _, _, _, eA, eB, eC, hl, hp, hbel, rfl, rfl, rfl⟩ := ih h ha hb hc
++      obtain ⟨a0, _, rfl, eA1, rfl⟩ := of_add eA
++      obtain ⟨x, _, hx, eA2, rfl⟩ := of_shl eA1
++      obtain ⟨_, z, es, rfl, rfl⟩ := of_mul eA2
++      cases es
++      obtain ⟨b0, _, rfl, eB1, rfl⟩ := of_add eB
++      obtain ⟨y, _, hy, eB2, rfl⟩ := of_shl eB1
++      cases Value.nat.inj eB2
++      obtain ⟨c0, _, rfl, eC1, rfl⟩ := of_add eC
++      rw [hx, hy, add_nat] at eC1
++      cases Value.nat.inj eC1
++      obtain ⟨es, he, heb, rfl⟩ := exps_back hw
++      refine ⟨q ++ [(x, y, es)], a0, b0, c0, rfl, rfl, rfl, by simp [hl], snoc_places hp ?_, ?_, ?_, ?_, ?_⟩
++      · rw [hl, of_three h3, hx, hy, he]; rfl
++      · intro u hu
++        rcases List.mem_append.1 hu with hu | hu
++        · exact hbel u hu
++        · simp only [List.mem_singleton] at hu; subst hu; exact heb
++      · rw [sumA_snoc]; omega
++      · rw [sumB_snoc]; omega
++      · rw [sumC_snoc]; omega
++    · cases Option.some.inj h; exact absurd ha.symm nat_ne
++
++theorem whole_poly_back {p : Value} {b t s : Nat} {v : Value} {a' b' c' : Nat}
++    (h : program.value 1 [p, (lengthEvent p).2, .nat b, .nat t, .nat s, .nat 0, .nat 0, .nat 0] = some v)
++    (ha : fld v 0 = .nat a') (hb : fld v 1 = .nat b') (hc : fld v 2 = .nat c') :
++    ∃ q, p = polyVal q ∧ Below b q ∧ a' = sumA s t q ∧ b' = sumB s t q ∧ c' = sumC q := by
++  have hv : v ≠ .none := by rintro rfl; exact absurd ha.symm nat_ne
++  cases p with
++  | tuple vs =>
++    obtain ⟨q, _, _, _, ea, eb, ec, hl, hp, hbel, rfl, rfl, rfl⟩ := poly_back (i := vs.length) h ha hb hc
++    cases ea; cases eb; cases ec
++    exact ⟨q, by rw [all_fields hl hp]; rfl, hbel, by omega, by omega, by omega⟩
++  | nat _ =>
++    body val_poly body_poly h
++    obtain ⟨_, _, e, _⟩ := of_same h hv; exact absurd e.symm nat_ne
++  | case _ _ _ =>
++    body val_poly body_poly h
++    obtain ⟨_, _, e, _⟩ := of_same h hv; exact absurd e.symm nat_ne
++
++theorem squares_back {W : Value} {h t : Nat} : ∀ {i : Nat} {s A B C : Value},
++    program.value 2 [W, .nat i, .nat h, .nat t, s, A, B, C] = some (.nat 1) →
++    ∃ (V : List (Nat × Poly)) (s0 a0 b0 c0 : Nat), s = .nat s0 ∧ A = .nat a0 ∧ B = .nat b0 ∧ C = .nat c0 ∧ V.length = i ∧
++      (∀ j r, V[j]? = some r → fld W j = squareVal r) ∧ (∀ r, r ∈ V → Below h r.2) ∧
++      a0 + allA s0 t V = b0 + allB s0 t V ∧ c0 + allC V < 2 ^ s0 := by
++  intro i
++  induction i with
++  | zero =>
++    intro s A B C hy
++    body val_squares body_squares hy
++    simp only [same_nat, ite_true] at hy
++    obtain ⟨_, _, e, e', ⟨h0, hz⟩ | ⟨_, hy⟩⟩ := of_same hy nat_ne
++    · cases e'; subst h0
++      obtain ⟨c0, s0, rfl, rfl⟩ := of_op (by decide) (by decide) e
++      obtain ⟨a0, b0, rfl, rfl, ⟨rfl, _⟩ | ⟨_, hz⟩⟩ := of_same hz nat_ne
++      · refine ⟨[], s0, a0, a0, c0, rfl, rfl, rfl, rfl, rfl, by simp, by simp, rfl, ?_⟩
++        rw [shr_nat] at e
++        have e := Value.nat.inj e
++        rw [Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff] at e
++        have := Nat.two_pow_pos s0
++        simp only [allC]; omega
++      · exact absurd (Option.some.inj hz) (by simp)
++    · exact absurd (Option.some.inj hy) (by simp)
++  | succ i ih =>
++    intro s A B C hy
++    body val_squares body_squares hy
++    simp only [same_nat, Nat.succ_ne_zero, ite_false] at hy
++    obtain ⟨_, _, h3, e, ⟨h0, hy⟩ | ⟨_, hy⟩⟩ := of_same hy nat_ne
++    · cases e; subst h0
++      obtain ⟨_, _, h1, e, ⟨h0, hy⟩ | ⟨_, hy⟩⟩ := of_same hy nat_ne
++      · cases e; subst h0
++        obtain ⟨v, hv, hy⟩ := Option.bind_eq_some_iff.1 hy
++        obtain ⟨V, s0, _, _, _, rfl, eA, eB, eC, hl, hp, hbel, hsum, hsize⟩ := ih hy
++        obtain ⟨a0, _, rfl, eA1, rfl⟩ := of_add eA
++        obtain ⟨w, _, hw, eA2, rfl⟩ := of_mul eA1
++        obtain ⟨m, _, hm, eA3, rfl⟩ := of_add eA2
++        rw [hm] at eA3; cases Value.nat.inj eA3
++        obtain ⟨a, b, ha, hb, rfl⟩ := of_mul hm
++        obtain ⟨b0, _, rfl, eB1, rfl⟩ := of_add eB
++        obtain ⟨c0, _, rfl, eC1, rfl⟩ := of_add eC
++        obtain ⟨_, _, hw', eC2, rfl⟩ := of_mul eC1
++        rw [hw] at hw'; cases Value.nat.inj hw'
++        obtain ⟨c, _, hc, hc', rfl⟩ := of_mul eC2
++        rw [hc] at hc'; cases Value.nat.inj hc'
++        rw [hw, ha, hb] at eB1
++        simp only [mul_nat, add_nat] at eB1
++        cases Value.nat.inj eB1
++        obtain ⟨q, hq, hqb, rfl, rfl, rfl⟩ := whole_poly_back hv ha hb hc
++        refine ⟨V ++ [(w, q)], s0, a0, b0, c0, rfl, rfl, rfl, rfl, by simp [hl], snoc_places hp ?_, ?_, ?_, ?_⟩
++        · rw [hl, of_three h3, hw, h1, hq]; rfl
++        · intro r hr
++          rcases List.mem_append.1 hr with hr | hr
++          · exact hbel r hr
++          · simp only [List.mem_singleton] at hr; subst hr; exact hqb
++        · rw [allA_snoc, allB_snoc]; omega
++        · rw [allC_snoc]; omega
++      · exact absurd (Option.some.inj hy) (by simp)
++    · exact absurd (Option.some.inj hy) (by simp)
++
++/-- What a 1 of the program says about its input, of whatever kind. -/
++theorem value_one {x : Value} (hy : program.value 3 [x] = some (.nat 1)) : ∃ h s P W, x = input h s P W ∧ Below (h + h - 1) P ∧
++    (∀ r, r ∈ W → Below h r.2) ∧ sumC P + allC W < 2 ^ s ∧ sumA s (h + h - 1) P + allA s (h + h - 1) W = sumB s (h + h - 1) P + allB s (h + h - 1) W := by
++  body val_main body_main hy
++  obtain ⟨_, _, h4, e, ⟨h0, hy⟩ | ⟨_, hy⟩⟩ := of_same hy nat_ne
++  · cases e; subst h0
++    obtain ⟨vs, rfl, hl⟩ := length_nat.1 h4
++    obtain ⟨x0, x1, x2, x3, rfl⟩ : ∃ x0 x1 x2 x3, vs = [x0, x1, x2, x3] := by
++      rcases vs with _ | ⟨u, _ | ⟨v, _ | ⟨w, _ | ⟨z, _ | ⟨z', vs⟩⟩⟩⟩⟩ <;> simp at hl
++      exact ⟨_, _, _, _, rfl⟩
++    simp only [show fld (.tuple [x0, x1, x2, x3]) 0 = x0 from rfl, show fld (.tuple [x0, x1, x2, x3]) 1 = x1 from rfl,
++      show fld (.tuple [x0, x1, x2, x3]) 2 = x2 from rfl, show fld (.tuple [x0, x1, x2, x3]) 3 = x3 from rfl] at hy
++    obtain ⟨_, h, e, rfl, ⟨_, hy⟩ | ⟨_, hy⟩⟩ := of_less hy nat_ne
++    · simp only [add_nat, sub_nat] at hy
++      obtain ⟨v, hv, hy⟩ := Option.bind_eq_some_iff.1 hy
++      obtain ⟨W, hW⟩ : ∃ W, x3 = .tuple W := by
++        cases x3 with
++        | tuple W => exact ⟨W, rfl⟩
++        | nat _ => body val_squares body_squares hy; obtain ⟨_, _, e, _⟩ := of_same hy nat_ne; exact absurd e.symm nat_ne
++        | case _ _ _ => body val_squares body_squares hy; obtain ⟨_, _, e, _⟩ := of_same hy nat_ne; exact absurd e.symm nat_ne
++      subst hW
++      obtain ⟨V, s, _, _, _, rfl, ha, hb, hc, hlen, hp, hbel, hsum, hsize⟩ := squares_back (i := W.length) hy
++      obtain ⟨P, rfl, hP, rfl, rfl, rfl⟩ := whole_poly_back hv ha hb hc
++      exact ⟨h, s, P, V, by rw [all_fields hlen hp]; rfl, hP, hbel, hsize, hsum⟩
++    · exact absurd (Option.some.inj hy) (by simp)
++  · exact absurd (Option.some.inj hy) (by simp)
++
++/-! ## The theorems about runs -/
++
++/-- **Whoever gets a 1 can trust it.** For every input, allowance and interruption: if a run returns 1, the input is a polynomial P and a list of weights
++and polynomials, and P is Σ w · q², at every point of every commutative ring. -/
++theorem squaresRun {σ : Schedule} {x : Value} {g : Pair} {o : Outcome} (hrun : Runs program σ x g o) (hr : o.result = .returned (.nat 1)) :
++    ∃ h s P W, x = input h s P W ∧ ∀ {R : Type} [Lean.Grind.CommRing R] (y : Nat → R), eval y P = sumSquares y W := by
++  obtain ⟨h, s, P, W, hx, hP, hW, hs, he⟩ := value_one (value_of_run hrun hr)
++  exact ⟨h, s, P, W, hx, fun y => agree hP hW hs he y⟩
++
++section
++open Std Lean.Grind
++/-- So it is never negative, in any ordered ring: the whole numbers, the fractions, the real numbers. -/
++theorem neverNegative {σ : Schedule} {h s : Nat} {P : Poly} {W : Value} {g : Pair} {o : Outcome}
++    (hrun : Runs program σ (.tuple [.nat h, .nat s, polyVal P, W]) g o) (hr : o.result = .returned (.nat 1))
++    {R : Type} [CommRing R] [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] (y : Nat → R) : 0 ≤ eval y P := by
++  obtain ⟨_, _, Q, V, hx, he⟩ := squaresRun hrun hr
++  have : P = Q := by
++    simp only [input, polyVal, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq] at hx
++    refine (List.map_inj_right fun u v huv => ?_).1 hx.2.2.1
++    obtain ⟨a, b, e⟩ := u; obtain ⟨c, d, f⟩ := v
++    simp only [termVal, expVal, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq, and_true] at huv
++    obtain ⟨rfl, rfl, h⟩ := huv
++    rw [(List.map_inj_right fun _ _ h => Value.nat.inj h).1 h]
++  subst this
++  rw [he]; exact squares_nonneg y V
++end
++
++/-! ## Right evidence gets its 1 -/
++
++theorem place_say {e : List Nat} {b t : Nat} (hb : ∀ d, d ∈ e → d < b) : ∀ {j n : Nat}, j ≤ e.length →
++    program.value 0 [expVal e, .nat j, .nat b, .nat t, .nat n] = some (.nat (n * t ^ j + place t (e.take j))) := by
++  intro j
++  induction j with
++  | zero => intro n _; goes val_place body_place; simp [same_nat, place]
++  | succ j ih =>
++    intro n hj
++    have hd : e[j]? = some e[j] := List.getElem?_eq_getElem (by omega)
++    goes val_place body_place
++    rw [show fld (expVal e) j = .nat e[j] from fld_field hd]
++    simp only [same_nat, Nat.succ_ne_zero, ite_false, less_nat, hb e[j] (List.getElem_mem _), ite_true, mul_nat, add_nat]
++    rw [ih (by omega), show e.take (j + 1) = e.take j ++ [e[j]] by rw [List.take_add_one, hd]; rfl, place_snoc, List.length_take, Nat.min_eq_left (by omega),
++      Nat.pow_succ]
++    congr 2; grind
++
++/-- Like take, one place more. -/
++theorem take_one {α : Type} {l : List α} {i : Nat} (h : i < l.length) : l.take (i + 1) = l.take i ++ [l[i]] := by
++  rw [List.take_add_one, List.getElem?_eq_getElem h]; rfl
++
++theorem poly_say {p : Poly} {b t s : Nat} (hb : Below b p) : ∀ {i A B C : Nat}, i ≤ p.length →
++    program.value 1 [polyVal p, .nat i, .nat b, .nat t, .nat s, .nat A, .nat B, .nat C] =
++      some (.tuple [.nat (A + sumA s t (p.take i)), .nat (B + sumB s t (p.take i)), .nat (C + sumC (p.take i))]) := by
++  intro i
++  induction i with
++  | zero => intro A B C _; goes val_poly body_poly; simp [same_nat, sumA, sumB, sumC]
++  | succ i ih =>
++    intro A B C hi
++    obtain ⟨⟨x, y, e⟩, hu⟩ : ∃ u, p[i] = u := ⟨_, rfl⟩
++    goes val_poly body_poly
++    rw [show fld (polyVal p) i = termVal (x, y, e) from fld_field (by rw [List.getElem?_eq_getElem (by omega), hu])]
++    have he : program.value 0 [expVal e, .nat e.length, .nat b, .nat t, .nat 0] = some (.nat (place t e)) := by
++      rw [place_say (hb (x, y, e) (by rw [← hu]; exact List.getElem_mem _)) (Nat.le_refl _)]; simp
++    have hle : (lengthEvent (expVal e)).2 = .nat e.length := by simp [expVal, lengthEvent]
++    simp only [show (lengthEvent (termVal (x, y, e))).2 = .nat 3 from rfl, same_nat, Nat.succ_ne_zero, ite_false, ite_true,
++      show fld (termVal (x, y, e)) 0 = .nat x from rfl, show fld (termVal (x, y, e)) 1 = .nat y from rfl, show fld (termVal (x, y, e)) 2 = expVal e from rfl,
++      hle, he, Option.bind_some, mul_nat, shl_nat, add_nat, Nat.shiftLeft_eq]
++    rw [ih (by omega), take_one (by omega), hu, sumA_snoc, sumB_snoc, sumC_snoc]
++    simp only [Nat.add_assoc, Nat.add_comm]
++
++theorem whole_poly_say {p : Poly} {b t s : Nat} (hb : Below b p) :
++    program.value 1 [polyVal p, (lengthEvent (polyVal p)).2, .nat b, .nat t, .nat s, .nat 0, .nat 0, .nat 0] =
++      some (.tuple [.nat (sumA s t p), .nat (sumB s t p), .nat (sumC p)]) := by
++  rw [show (lengthEvent (polyVal p)).2 = .nat p.length by simp [polyVal, lengthEvent], poly_say hb (Nat.le_refl _)]
++  simp
++
++theorem squares_say {W : List (Nat × Poly)} {h t s : Nat} (hb : ∀ r, r ∈ W → Below h r.2) : ∀ {i A B C : Nat}, i ≤ W.length →
++    A + allA s t (W.take i) = B + allB s t (W.take i) → C + allC (W.take i) < 2 ^ s →
++    program.value 2 [.tuple (W.map squareVal), .nat i, .nat h, .nat t, .nat s, .nat A, .nat B, .nat C] = some (.nat 1) := by
++  intro i
++  induction i with
++  | zero =>
++    intro A B C _ hs hc
++    goes val_squares body_squares
++    simp only [List.take_zero, allA, allB, allC, Nat.add_zero] at hs hc
++    have : C >>> s = 0 := by rw [Nat.shiftRight_eq_div_pow]; exact Nat.div_eq_of_lt hc
++    simp only [same_nat, ite_true, shr_nat, this, hs]
++  | succ i ih =>
++    intro A B C hi hs hc
++    obtain ⟨⟨w, q⟩, hu⟩ : ∃ u, W[i] = u := ⟨_, rfl⟩
++    rw [take_one (by omega), hu] at hs hc
++    rw [allA_snoc, allB_snoc] at hs; rw [allC_snoc] at hc
++    goes val_squares body_squares
++    rw [show fld (.tuple (W.map squareVal)) i = squareVal (w, q) from fld_field (by rw [List.getElem?_eq_getElem (by omega), hu])]
++    simp only [show (lengthEvent (squareVal (w, q))).2 = .nat 3 from rfl, same_nat, Nat.succ_ne_zero, ite_false, ite_true,
++      show fld (squareVal (w, q)) 0 = .nat w from rfl, show fld (squareVal (w, q)) 1 = .nat 0 from rfl, show fld (squareVal (w, q)) 2 = polyVal q from rfl]
++    rw [whole_poly_say (hb (w, q) (by rw [← hu]; exact List.getElem_mem _))]
++    simp only [Option.bind_some, show ∀ a b c : Value, fld (.tuple [a, b, c]) 0 = a from fun _ _ _ => rfl, show ∀ a b c : Value, fld (.tuple [a, b, c]) 1 = b from fun _ _ _ => rfl,
++      show ∀ a b c : Value, fld (.tuple [a, b, c]) 2 = c from fun _ _ _ => rfl, mul_nat, add_nat]
++    exact ih (by omega) (by omega) (by omega)
++
++/-- At the point that the program takes, a monomial is a power of two. -/
++theorem mono_point (s t : Nat) (e : List Nat) (i : Nat) : mono (fun j => ((2 ^ (s * t ^ j) : Nat) : Int)) i e = ((2 ^ (s * (t ^ i * place t e)) : Nat) : Int) := by
++  induction e generalizing i with
++  | nil => simp [mono, place]
++  | cons n e ih =>
++    simp only [mono, ih, place]
++    rw [show s * (t ^ i * (n + t * place t e)) = s * t ^ i * n + s * (t ^ (i + 1) * place t e) by rw [Nat.pow_succ]; grind, Nat.pow_add _ (s * t ^ i * n),
++      Nat.pow_mul _ (s * t ^ i), Int.natCast_mul, Int.natCast_pow (2 ^ (s * t ^ i)) n]
++theorem eval_point (s t : Nat) (p : Poly) : eval (fun j => ((2 ^ (s * t ^ j) : Nat) : Int)) p = (sumA s t p : Int) - (sumB s t p : Int) := by
++  induction p with
++  | nil => rfl
++  | cons u p ih =>
++    obtain ⟨a, b, e⟩ := u
++    simp only [eval, ih, mono_point, Nat.pow_zero, Nat.one_mul, sumA, sumB, Int.natCast_add, Int.natCast_mul]
++    show ((a : Int) - (b : Int)) * _ + _ = _
++    grind
++theorem squares_point (s t : Nat) (W : List (Nat × Poly)) : sumSquares (fun j => ((2 ^ (s * t ^ j) : Nat) : Int)) W = (allB s t W : Int) - (allA s t W : Int) := by
++  induction W with
++  | nil => rfl
++  | cons r W ih =>
++    obtain ⟨w, q⟩ := r
++    simp only [sumSquares, ih, eval_point, allA, allB, Int.natCast_add, Int.natCast_mul]
++    show (w : Int) * _ + _ = _
++    grind
++
++/-- If P is Σ w · q² at all whole numbers, and the two sizes are large enough, the program returns 1 from every allowance that covers a certain price. -/
++theorem accepted {h s : Nat} {P : Poly} {W : List (Nat × Poly)} (h0 : 0 < h) (hP : Below (h + h - 1) P) (hW : ∀ r, r ∈ W → Below h r.2)
++    (hs : sumC P + allC W < 2 ^ s) (he : ∀ y : Nat → Int, eval y P = sumSquares y W) : ∃ p, Returns program (input h s P W) (.nat 1) p := by
++  refine returns_of_value (P := program) (show program.value 3 [input h s P W] = _ from ?_)
++  have hsum : sumA s (h + h - 1) P + allA s (h + h - 1) W = sumB s (h + h - 1) P + allB s (h + h - 1) W := by
++    have := he fun j => ((2 ^ (s * (h + h - 1) ^ j) : Nat) : Int)
++    rw [eval_point, squares_point] at this; omega
++  goes val_main body_main
++  simp only [show (lengthEvent (input h s P W)).2 = .nat 4 from rfl, same_nat, ite_true, show fld (input h s P W) 0 = .nat h from rfl, show fld (input h s P W) 1 = .nat s from rfl,
++    show fld (input h s P W) 2 = polyVal P from rfl, show fld (input h s P W) 3 = .tuple (W.map squareVal) from rfl, less_nat, h0, add_nat, sub_nat]
++  rw [whole_poly_say hP]
++  simp only [Option.bind_some, show ∀ a b c : Value, fld (.tuple [a, b, c]) 0 = a from fun _ _ _ => rfl, show ∀ a b c : Value, fld (.tuple [a, b, c]) 1 = b from fun _ _ _ => rfl,
++    show ∀ a b c : Value, fld (.tuple [a, b, c]) 2 = c from fun _ _ _ => rfl]
++  rw [show (lengthEvent (.tuple (W.map squareVal))).2 = .nat W.length by simp [lengthEvent]]
++  exact squares_say hW (Nat.le_refl _) (by simpa using hsum) (by simpa using hs)
++
++/-- There are such sizes for every polynomial and all squares. -/
++theorem sizes (P : Poly) (W : List (Nat × Poly)) : ∃ h s, 0 < h ∧ Below (h + h - 1) P ∧ (∀ r, r ∈ W → Below h r.2) ∧ sumC P + allC W < 2 ^ s := by
++  have one : ∀ L : List Nat, ∃ h, ∀ n, n ∈ L → n < h := by
++    intro L
++    induction L with
++    | nil => exact ⟨0, by simp⟩
++    | cons n L ih =>
++      obtain ⟨h, hh⟩ := ih
++      refine ⟨max (n + 1) h, fun m hm => ?_⟩
++      rcases List.mem_cons.1 hm with rfl | hm
++      · omega
++      · have := hh m hm; omega
++  obtain ⟨h, hh⟩ := one ((P ++ W.flatMap fun r => r.2).flatMap fun u => u.2.2)
++  refine ⟨h + 1, sumC P + allC W, by omega, fun u hu n hn => ?_, fun r hr u hu n hn => ?_, Nat.lt_two_pow_self⟩
++  · have := hh n (List.mem_flatMap.2 ⟨u, List.mem_append_left _ hu, hn⟩); omega
++  · have := hh n (List.mem_flatMap.2 ⟨u, List.mem_append_right _ (List.mem_flatMap.2 ⟨r, hr, hu⟩), hn⟩); omega
++
++theorem admitted : program.admitted = true := by decide +kernel
++theorem screened : program.screened = true := by decide +kernel
++theorem ok_poly (p : Poly) : Value.ok program (polyVal p) = true := by
++  simp only [polyVal, Value.ok]
++  rw [Value.allOk_iff]; intro v hv
++  obtain ⟨u, _, rfl⟩ := List.mem_map.1 hv
++  simp [termVal, expVal, Value.ok, Value.allOk, ok_nats program]
++/-- The edition lets every input of this form in, with right evidence or wrong. -/
++theorem enters (h s : Nat) (P : Poly) (W : List (Nat × Poly)) : program.enters none (input h s P W) = true := by
++  have hw : Value.allOk program (W.map squareVal) = true := by
++    rw [Value.allOk_iff]; intro v hv
++    obtain ⟨u, _, rfl⟩ := List.mem_map.1 hv
++    simp [squareVal, Value.ok, Value.allOk, ok_poly]
++  simp [Program.enters, admitted, screened, Program.scheduleOk, input, Value.ok, Value.allOk, ok_poly, hw]
++end LoomE4.Squares
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 13c6e09f8844a0d377eda865fd78e9fb72020da4..598363635e4216f3755d48c4892810df30bb68ae 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -34,6 +34,8 @@ def named : List Name := [
+   /- 20 -/ `LoomE4.ShelfGraph.graphRun, `LoomE4.ShelfGraph.graphReturns, `LoomE4.ShelfGraph.returns42, `Textbook.graph42, `Textbook.ramsey55,
+   /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
+     `LoomE4.Colours.nevada_least, `LoomE4.Colours.enough, `LoomE4.Colours.otherwise_wrong, `LoomE4.Colours.allowance_page,
++  /- 23 -/ `LoomE4.Refute.refutationRun, `LoomE4.Refute.accepted, `LoomE4.Refute.enters,
++  /- 24 -/ `LoomE4.Squares.squaresRun, `LoomE4.Squares.neverNegative, `LoomE4.Squares.accepted, `LoomE4.Squares.sizes, `LoomE4.Squares.enters,
+   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
+   /- negative numbers -/ `LoomE4.Signed.fromNat_value, `LoomE4.Signed.negative_value, `LoomE4.Signed.negate_value, `LoomE4.Signed.abs_value, `LoomE4.Signed.difference_value,
+     `LoomE4.Signed.add_value, `LoomE4.Signed.subtract_value, `LoomE4.Signed.multiply_value, `LoomE4.Signed.compare_value, `LoomE4.Signed.divide_value,
+@@ -643,6 +645,61 @@ example : LoomE4.Signed.program.defs.drop 1 = library (· + 1) ∧ library (· +
+     def_add (· + 1), def_subtract (· + 1), def_multiply (· + 1), def_compare, def_dividePositive (· + 1)] := ⟨rfl, rfl⟩
+ end
+ 
++/-! 23. A clause is a pair of numbers: digit v of the first says that variable v stands in it, digit v of the second that its negation does. -/
++section
++open LoomE4.Refute
++/-- One of its literals is true if variable v has the value a v. -/
++def clauseHolds (a : Nat → Bool) (c : Nat × Nat) : Prop := (∃ v, c.1.testBit v = true ∧ a v = true) ∨ ∃ v, c.2.testBit v = true ∧ a v = false
++example (σ : Schedule) (x : Value) (g : Pair) (o : Outcome) (h : Runs LoomE4.Refute.program σ x g o) (hr : o.result = .returned (.nat 1)) :
++    ∃ (F : List (Nat × Nat)) (steps : List Value), x = .tuple [.nat F.length, .tuple (F.map (fun c => .tuple [.nat c.1, .nat c.2]) ++ steps)] ∧
++      ¬ ∃ a : Nat → Bool, ∀ c, c ∈ F → clauseHolds a c := refutationRun h hr
++/-- What a right step is: supposed that p are false and q true, each clause named leaves one literal, which then holds, until one leaves none. -/
++example (T : List (Nat × Nat)) (k p q : Nat) : ¬ Follows T k [] p q := id
++example (T : List (Nat × Nat)) (k i p q : Nat) (hs : List Nat) : Follows T k (i :: hs) p q ↔ i < k ∧ ∃ d e, T[i]? = some (d, e) ∧
++    (d ^^^ (d &&& p) = 0 ∧ e ^^^ (e &&& q) = 0 ∨
++     d ^^^ (d &&& p) = 0 ∧ e ^^^ (e &&& q) ≠ 0 ∧ (e ^^^ (e &&& q)) &&& ((e ^^^ (e &&& q)) - 1) = 0 ∧ Follows T k hs (p ||| (e ^^^ (e &&& q))) q ∨
++     d ^^^ (d &&& p) ≠ 0 ∧ e ^^^ (e &&& q) = 0 ∧ (d ^^^ (d &&& p)) &&& ((d ^^^ (d &&& p)) - 1) = 0 ∧ Follows T k hs p (q ||| (d ^^^ (d &&& p)))) := Iff.rfl
++example (T : List (Nat × Nat)) (c : Nat × Nat) (hs : List Nat) (S : List ((Nat × Nat) × List Nat)) :
++    Right T ((c, hs) :: S) ↔ Follows T T.length hs c.1 c.2 ∧ (c = (0, 0) ∨ Right (T ++ [c]) S) := Iff.rfl
++/-- The formula, and after it each step as its clause with the numbers behind it. -/
++def refuteInput (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : Value :=
++  .tuple [.nat F.length, .tuple (F.map (fun c => .tuple [.nat c.1, .nat c.2]) ++ S.map fun s => .tuple (.nat s.1.1 :: .nat s.1.2 :: s.2.map .nat))]
++example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) (h : Right F S) : ∃ p, Returns LoomE4.Refute.program (refuteInput F S) (.nat 1) p := accepted h
++example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : LoomE4.Refute.program.enters none (refuteInput F S) = true := enters F S
++end
++
++/-! 24. A polynomial is a list of terms (a, b, e): a − b times the product of the variables i, each to the power eᵢ. -/
++section
++open LoomE4.Squares
++attribute [local instance] Lean.Grind.Semiring.natCast
++def terms (p : List (Nat × Nat × List Nat)) : Value := .tuple (p.map fun u => .tuple [.nat u.1, .nat u.2.1, .tuple (u.2.2.map .nat)])
++def squaresInput (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) : Value :=
++  .tuple [.nat h, .nat s, terms P, .tuple (W.map fun r => .tuple [.nat r.1, .nat 0, terms r.2])]
++section
++variable {R : Type} [Lean.Grind.CommRing R] (y : Nat → R)
++example (i : Nat) : mono y i [] = 1 := rfl
++example (i n : Nat) (e : List Nat) : mono y i (n :: e) = y i ^ n * mono y (i + 1) e := rfl
++example : eval y [] = 0 := rfl
++example (a b : Nat) (e : List Nat) (p : List (Nat × Nat × List Nat)) : eval y ((a, b, e) :: p) = ((a : R) - (b : R)) * mono y 0 e + eval y p := rfl
++example : sumSquares y [] = 0 := rfl
++example (w : Nat) (q : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) : sumSquares y ((w, q) :: W) = (w : R) * (eval y q * eval y q) + sumSquares y W := rfl
++end
++example (σ : Schedule) (x : Value) (g : Pair) (o : Outcome) (h : Runs LoomE4.Squares.program σ x g o) (hr : o.result = .returned (.nat 1)) :
++    ∃ m s P W, x = squaresInput m s P W ∧ ∀ (R : Type) [Lean.Grind.CommRing R] (y : Nat → R), eval y P = sumSquares y W :=
++  let ⟨m, s, P, W, hx, hp⟩ := squaresRun h hr; ⟨m, s, P, W, hx, fun _ _ y => hp y⟩
++/-- Never negative at fractions, and in every ordered ring; the real numbers are one. -/
++example (σ : Schedule) (m s : Nat) (P : List (Nat × Nat × List Nat)) (W : Value) (g : Pair) (o : Outcome) (h : Runs LoomE4.Squares.program σ (.tuple [.nat m, .nat s, terms P, W]) g o)
++    (hr : o.result = .returned (.nat 1)) (y : Nat → Rat) : 0 ≤ eval y P := neverNegative h hr y
++example (σ : Schedule) (m s : Nat) (P : List (Nat × Nat × List Nat)) (W : Value) (g : Pair) (o : Outcome) (h : Runs LoomE4.Squares.program σ (.tuple [.nat m, .nat s, terms P, W]) g o)
++    (hr : o.result = .returned (.nat 1)) (R : Type) [Lean.Grind.CommRing R] [LE R] [LT R] [Std.LawfulOrderLT R] [Std.IsLinearOrder R] [Lean.Grind.OrderedRing R] (y : Nat → R) :
++    0 ≤ eval y P := neverNegative h hr y
++/-- If the sum is right at the whole numbers, some two sizes and some allowance get the 1. -/
++example (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) (h : ∀ y : Nat → Int, eval y P = sumSquares y W) :
++    ∃ m s p, Returns LoomE4.Squares.program (squaresInput m s P W) (.nat 1) p :=
++  let ⟨m, s, h0, h1, h2, h3⟩ := sizes P W; let ⟨p, hp⟩ := accepted h0 h1 h2 h3 h; ⟨m, s, p, hp⟩
++example (m s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) : LoomE4.Squares.program.enters none (squaresInput m s P W) = true := enters m s P W
++end
++
+ /-- Is the file in data the program of edition 4 that the theorems speak of? -/
+ def same4 (file : String) (wanted : LoomE4.Program) : CommandElabM Unit := do
+   let p ← match loadShelf (← IO.FS.readFile s!"data/{file}.json") with
+@@ -685,6 +742,8 @@ run_cmd do
+   same4 "20-ramsey-graph" LoomE4.ShelfGraph.program
+   same4 "21-colours" LoomE4.Colours.program
+   same4 "22-circuits" LoomE4.Circuits.program
++  same4 "23-refutation" LoomE4.Refute.program
++  same4 "24-never-negative" LoomE4.Squares.program
+   let p ← match loadShelf (← IO.FS.readFile "../../../docs/start/signed.json") with
+     | .ok p => pure p
+     | .error e => throwError "docs/start/signed.json can't be read: {e}"
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index efadfd3d063732b5c4b2f93ddfd77ec2f7f36929..59daa7ce459a022456215ff9c182437e59bda263 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -16,7 +16,8 @@ PROGRAMS = {                                     # and in each one operation, as
+     "13-code-distance": (("plainPair", "s24"), ("plainPair", "s24"))}
+ NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8"),
+        "20-ramsey-graph": ("lt", "s1"),
+-       "21-colours": ("edge", "s1"), "22-circuits": ("lt", "s1")}     # edition 4 only
++       "21-colours": ("edge", "s1"), "22-circuits": ("lt", "s1"),
++       "23-refutation": ("follows", "s5"), "24-never-negative": ("place", "s1")}     # edition 4 only
+ SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
+ SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
+ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
+@@ -212,6 +213,19 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value}
+ """),
+     ("in 22 a gate 1 is an and, in the words of the theorem", "Shelf4/Circuits/Columns.lean", "else if op=1 then a||b", "else if op=1 then a&&b"),
+     ("the program of 22 in Lean has an or for the xor", "Shelf4/Circuits/Program.lean", ".bxor", ".bor", ""),
++    ("the program of 23 in Lean has an or for the and", "Shelf4/Refute/Program.lean", ".band", ".bor", ""),
++    ("the theorem on 23 speaks only of runs that nobody interrupts, all proofs mended", "Shelf4/Refute/Proved.lean", "refutationRun", "refutationRun0", """
++theorem LoomE4.Refute.refutationRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {g : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x g o)
++    (hr : o.result = .returned (.nat 1)) (_ : σ = none) : ∃ F steps, x = input F steps ∧ NoSolution F := refutationRun0 h hr
++"""),
++    ("in 23 only a formula with one clause or none has no solution, all proofs mended", "Shelf4/Refute/Meaning.lean", [
++        ("Shelf4/Refute/Meaning.lean", "def NoSolution (F : List Clause) : Prop := ¬", "def NoSolution (F : List Clause) : Prop := F.length ≤ 1 → ¬"),
++        ("Shelf4/Refute/Proved.lean", "by rw [input, hF], fun ⟨a, ha⟩", "by rw [input, hF], fun _ ⟨a, ha⟩")], None),
++    ("the program of 24 in Lean shifts the wrong way", "Shelf4/Squares/Program.lean", ".shl", ".shr", ""),
++    ("24 speaks of whole numbers only, all proofs mended", "Shelf4/Squares/Proved.lean", "neverNegative", "neverNegative0", """
++theorem LoomE4.Squares.neverNegative {σ : LoomE4.Schedule} {h s : Nat} {P : Poly} {W : LoomE4.Value} {g : LoomE4.Pair} {o : LoomE4.Outcome}
++    (hrun : LoomE4.Runs program σ (.tuple [.nat h, .nat s, polyVal P, W]) g o) (hr : o.result = .returned (.nat 1)) (y : Nat → Int) : 0 ≤ eval y P := neverNegative0 hrun hr y
++"""),
+     ("the file for negative numbers exchanges two operands", LIBRARY, None, None),
+     ("a quotient of a negative number is rounded towards 0", "Shelf4/Signed/Library.lean", '⟨"dividePositive", "s42"⟩ (.nat 1)', '⟨"dividePositive", "s42"⟩ (.nat 0)'),
+     ("the remainder of a signed division may be as large as the divisor, all proofs mended", "Shelf4/Signed/Proved.lean", "theorem divide_value", "theorem divide_value0", """
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index eb44382ec699b32b86bb38d8842b3c392db23474..f18f09c797995ecf5f142f6e94cbc1203004a530 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -52,6 +52,9 @@ LoomE4.ProthShelf.Price.allowance_unique e360c470e86c801b46e1e00301b8b7e35f815f4
+ LoomE4.ProthShelf.Price.exactGoodPrice 36daa6f1624e5ccea6824c88b6fee9f50120651c12abd02a4ab66537659c4dbb
+ LoomE4.ProthShelf.prothRun 4cde41204bceadab7afcb7a9ab2aee09fec9f9538cece8c0d0e62440216f11ce
+ LoomE4.ProthShelf.yes_iff_good e57ad95507b5e2fa0d3d1cb705e6e41780bf28c3065b0282ac6673795afa3a54
++LoomE4.Refute.accepted 71af5906081391e10ab30c44281c7af614efde948d78316c383f5a04765e6b07
++LoomE4.Refute.enters 96e405723f721f87b79fc94a3ce48fc7224e9446744a14944d7e33c950e25b3f
++LoomE4.Refute.refutationRun 0ae24cb3b544d58fca414af05e4a4ca16f49ec1ffc6b3d6efae5ffe2ed7426bc
+ LoomE4.ShelfCode.distanceRun ac26991d598f2ab3ebfdbc93eb170338e867ef5510c0edfd00b0198a0af27a4e
+ LoomE4.ShelfCode.enters_code ba77ba98baad90a49274cac5e3883346ff5c750b5ff1fe4550513ba41c40e228
+ LoomE4.ShelfCode.newXorBits_compute 50a56eef64ed64e36c7dbab40cb51dd0a77d0b631bb05ee28bbf5fb726066755
+@@ -101,6 +104,11 @@ LoomE4.Signed.negate_value 5a48605d9e21650aac1821b3caa1457693a4211f4eec6b464a7ca
+ LoomE4.Signed.negative_value 7b10f91dbd50ec00f96633360bb89a5dca15300992c624c9ac0b77e97858caf9
+ LoomE4.Signed.stands_iff f9bbe30b26bd98c7634ceaee5318b16dcfff258746038055d2075f844373a622
+ LoomE4.Signed.subtract_value 0dd1e357838f60ba713035475cff4db3743f228a6c8cf84f1f4803a06dbdac7a
++LoomE4.Squares.accepted ab4ecef60b331c9130203a547951be51949fe6d3a057472dee6cf47a83ce7139
++LoomE4.Squares.enters 1c4948bf3ab19506fb4755d4cb0d402b3fdd3b3d8271dae90ee7c1bf21c69c39
++LoomE4.Squares.neverNegative 538183b7ba71c63c9b5f1f925b45aaadf3af7d03a4b8d9b81e03b9fcd5fa606a
++LoomE4.Squares.sizes e33a77527da4bf90e4908bc9518d49bba6e5ed3a75fc7b6b508015b1e2cf0bf3
++LoomE4.Squares.squaresRun 1e53e81cfc8aa7b1b4d4ee53083f58d8c059defedc7bf33b7d6aa2344fdc3859
+ LoomE4.returns_of_value 4db246de1108a85cf40ad62420908ace8db2d2d62b7659ef8f8724ad6f639def
+ LoomE4.value_iff_run 0d163e70b5a23734ee2cd1ce40fe257edce2b818f86266accac2a635ab305771
+ LoomE4.value_of_run 498cd480cd055feac0b6b17a7f42e274fb596b715c21cafc362f31bd87b527e3
+diff --git a/reference/lean/E4-shelf/data/23-refutation.json b/reference/lean/E4-shelf/data/23-refutation.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e709c5ced6e469b02c294da9abf838a00d580b88
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/23-refutation.json
+@@ -0,0 +1 @@
++{"declarations": [], "builtin_pool": [], "pool": {"n0": 0, "empty": ["tuple", []], "truth1": ["case", "truth", 2, 1, "empty"], "n1": 1, "n2": 2, "truth0": ["case", "truth", 2, 0, "empty"]}, "program": {"entry": "main", "definitions": {"clauses": {"parameters": ["T", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "clauses.i"], "s3": ["literal", "n0"], "s4": ["literal", "truth1"], "s5": ["let", "s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "clauses.i"], "s8": ["literal", "n1"], "s9": ["let", "s10", "s13"], "s10": ["get", "s11", "s12"], "s11": ["local", "clauses.T"], "s12": ["local", "clauses.s5"], "s13": ["case_of", "s14", "order", [[1, "s18"]], "s32"], "s14": ["prim", "compare", ["s15", "s17"]], "s15": ["length", "s16"], "s16": ["local", "clauses.s9"], "s17": ["literal", "n2"], "s18": ["case_of", "s19", "order", [[0, "s28"]], "s29"], "s19": ["prim", "compare", ["s20", "s27"]], "s20": ["prim", "or", ["s21", "s24"]], "s21": ["get", "s22", "s23"], "s22": ["local", "clauses.s9"], "s23": ["literal", "n0"], "s24": ["get", "s25", "s26"], "s25": ["local", "clauses.s9"], "s26": ["literal", "n1"], "s27": ["literal", "n0"], "s28": ["literal", "truth0"], "s29": ["call", "clauses", ["s30", "s31"]], "s30": ["local", "clauses.T"], "s31": ["local", "clauses.s5"], "s32": ["literal", "truth0"]}}, "follows": {"parameters": ["T", "k", "c", "j", "p", "q"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["get", "s2", "s3"], "s2": ["local", "follows.c"], "s3": ["local", "follows.j"], "s4": ["case_of", "s5", "order", [[0, "s8"]], "s86"], "s5": ["prim", "compare", ["s6", "s7"]], "s6": ["local", "follows.s0"], "s7": ["local", "follows.k"], "s8": ["let", "s9", "s12"], "s9": ["get", "s10", "s11"], "s10": ["local", "follows.T"], "s11": ["local", "follows.s0"], "s12": ["let", "s13", "s22"], "s13": ["let", "s14", "s17"], "s14": ["get", "s15", "s16"], "s15": ["local", "follows.s8"], "s16": ["literal", "n0"], "s17": ["prim", "xor", ["s18", "s19"]], "s18": ["local", "follows.s13"], "s19": ["prim", "and", ["s20", "s21"]], "s20": ["local", "follows.s13"], "s21": ["local", "follows.p"], "s22": ["let", "s23", "s32"], "s23": ["let", "s24", "s27"], "s24": ["get", "s25", "s26"], "s25": ["local", "follows.s8"], "s26": ["literal", "n1"], "s27": ["prim", "xor", ["s28", "s29"]], "s28": ["local", "follows.s23"], "s29": ["prim", "and", ["s30", "s31"]], "s30": ["local", "follows.s23"], "s31": ["local", "follows.q"], "s32": ["case_of", "s33", "order", [[1, "s36"]], "s61"], "s33": ["prim", "compare", ["s34", "s35"]], "s34": ["local", "follows.s12"], "s35": ["literal", "n0"], "s36": ["case_of", "s37", "order", [[1, "s40"]], "s41"], "s37": ["prim", "compare", ["s38", "s39"]], "s38": ["local", "follows.s22"], "s39": ["literal", "n0"], "s40": ["literal", "truth1"], "s41": ["case_of", "s42", "order", [[1, "s49"]], "s60"], "s42": ["prim", "compare", ["s43", "s48"]], "s43": ["prim", "and", ["s44", "s45"]], "s44": ["local", "follows.s22"], "s45": ["prim", "sub", ["s46", "s47"]], "s46": ["local", "follows.s22"], "s47": ["literal", "n1"], "s48": ["literal", "n0"], "s49": ["call", "follows", ["s50", "s51", "s52", "s53", "s56", "s59"]], "s50": ["local", "follows.T"], "s51": ["local", "follows.k"], "s52": ["local", "follows.c"], "s53": ["prim", "add", ["s54", "s55"]], "s54": ["local", "follows.j"], "s55": ["literal", "n1"], "s56": ["prim", "or", ["s57", "s58"]], "s57": ["local", "follows.p"], "s58": ["local", "follows.s22"], "s59": ["local", "follows.q"], "s60": ["literal", "truth0"], "s61": ["case_of", "s62", "order", [[1, "s65"]], "s85"], "s62": ["prim", "compare", ["s63", "s64"]], "s63": ["local", "follows.s22"], "s64": ["literal", "n0"], "s65": ["case_of", "s66", "order", [[1, "s73"]], "s84"], "s66": ["prim", "compare", ["s67", "s72"]], "s67": ["prim", "and", ["s68", "s69"]], "s68": ["local", "follows.s12"], "s69": ["prim", "sub", ["s70", "s71"]], "s70": ["local", "follows.s12"], "s71": ["literal", "n1"], "s72": ["literal", "n0"], "s73": ["call", "follows", ["s74", "s75", "s76", "s77", "s80", "s81"]], "s74": ["local", "follows.T"], "s75": ["local", "follows.k"], "s76": ["local", "follows.c"], "s77": ["prim", "add", ["s78", "s79"]], "s78": ["local", "follows.j"], "s79": ["literal", "n1"], "s80": ["local", "follows.p"], "s81": ["prim", "or", ["s82", "s83"]], "s82": ["local", "follows.q"], "s83": ["local", "follows.s12"], "s84": ["literal", "truth0"], "s85": ["literal", "truth0"], "s86": ["literal", "truth0"]}}, "steps": {"parameters": ["T", "k"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["get", "s2", "s3"], "s2": ["local", "steps.T"], "s3": ["local", "steps.k"], "s4": ["let", "s5", "s8"], "s5": ["get", "s6", "s7"], "s6": ["local", "steps.s0"], "s7": ["literal", "n0"], "s8": ["let", "s9", "s12"], "s9": ["get", "s10", "s11"], "s10": ["local", "steps.s0"], "s11": ["literal", "n1"], "s12": ["call", "next", ["s13", "s20", "s21", "s22"]], "s13": ["call", "follows", ["s14", "s15", "s16", "s17", "s18", "s19"]], "s14": ["local", "steps.T"], "s15": ["local", "steps.k"], "s16": ["local", "steps.s0"], "s17": ["literal", "n2"], "s18": ["local", "steps.s4"], "s19": ["local", "steps.s8"], "s20": ["local", "steps.T"], "s21": ["local", "steps.k"], "s22": ["prim", "or", ["s23", "s24"]], "s23": ["local", "steps.s4"], "s24": ["local", "steps.s8"]}}, "next": {"parameters": ["said", "T", "k", "c"], "rules": [{"patterns": [["con", "truth", 1, []], ["var", "T"], ["var", "k"], ["var", "c"]], "body": "s0"}, {"patterns": [["var", "said"], ["var", "T"], ["var", "k"], ["var", "c"]], "body": "s10"}], "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "next.r0.c"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5": ["call", "steps", ["s6", "s7"]], "s6": ["local", "next.r0.T"], "s7": ["prim", "add", ["s8", "s9"]], "s8": ["local", "next.r0.k"], "s9": ["literal", "n1"], "s10": ["tuple", ["s11"]], "s11": ["local", "next.r1.k"]}}, "begin": {"parameters": ["said", "T", "m"], "rules": [{"patterns": [["con", "truth", 1, []], ["var", "T"], ["var", "m"]], "body": "s0"}, {"patterns": [["var", "said"], ["var", "T"], ["var", "m"]], "body": "s3"}], "sites": {"s0": ["call", "steps", ["s1", "s2"]], "s1": ["local", "begin.r0.T"], "s2": ["local", "begin.r0.m"], "s3": ["literal", "n0"]}}, "main": {"parameters": ["x"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s5"]], "s19"], "s1": ["prim", "compare", ["s2", "s4"]], "s2": ["length", "s3"], "s3": ["local", "main.x"], "s4": ["literal", "n2"], "s5": ["call", "begin", ["s6", "s13", "s16"]], "s6": ["call", "clauses", ["s7", "s10"]], "s7": ["get", "s8", "s9"], "s8": ["local", "main.x"], "s9": ["literal", "n1"], "s10": ["get", "s11", "s12"], "s11": ["local", "main.x"], "s12": ["literal", "n0"], "s13": ["get", "s14", "s15"], "s14": ["local", "main.x"], "s15": ["literal", "n1"], "s16": ["get", "s17", "s18"], "s17": ["local", "main.x"], "s18": ["literal", "n0"], "s19": ["literal", "n0"]}}}}}
+diff --git a/reference/lean/E4-shelf/data/24-never-negative.json b/reference/lean/E4-shelf/data/24-never-negative.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a76fa6fcc2f90bca82e2bd9f484d2aa7d053b3f6
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/24-never-negative.json
+@@ -0,0 +1 @@
++{"declarations": [], "builtin_pool": [], "pool": {"n0": 0, "n1": 1, "empty": ["tuple", []], "n3": 3, "n2": 2, "n4": 4}, "program": {"entry": "main", "definitions": {"place": {"parameters": ["e", "j", "b", "t", "n"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "place.j"], "s3": ["literal", "n0"], "s4": ["local", "place.n"], "s5": ["let", "s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "place.j"], "s8": ["literal", "n1"], "s9": ["let", "s10", "s13"], "s10": ["get", "s11", "s12"], "s11": ["local", "place.e"], "s12": ["local", "place.s5"], "s13": ["case_of", "s14", "order", [[0, "s17"]], "s27"], "s14": ["prim", "compare", ["s15", "s16"]], "s15": ["local", "place.s9"], "s16": ["local", "place.b"], "s17": ["call", "place", ["s18", "s19", "s20", "s21", "s22"]], "s18": ["local", "place.e"], "s19": ["local", "place.s5"], "s20": ["local", "place.b"], "s21": ["local", "place.t"], "s22": ["prim", "add", ["s23", "s26"]], "s23": ["prim", "mul", ["s24", "s25"]], "s24": ["local", "place.n"], "s25": ["local", "place.t"], "s26": ["local", "place.s9"], "s27": ["literal", "empty"]}}, "poly": {"parameters": ["p", "i", "b", "t", "s", "A", "B", "C"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s8"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "poly.i"], "s3": ["literal", "n0"], "s4": ["tuple", ["s5", "s6", "s7"]], "s5": ["local", "poly.A"], "s6": ["local", "poly.B"], "s7": ["local", "poly.C"], "s8": ["let", "s9", "s12"], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "poly.i"], "s11": ["literal", "n1"], "s12": ["let", "s13", "s16"], "s13": ["get", "s14", "s15"], "s14": ["local", "poly.p"], "s15": ["local", "poly.s8"], "s16": ["case_of", "s17", "order", [[1, "s21"]], "s64"], "s17": ["prim", "compare", ["s18", "s20"]], "s18": ["length", "s19"], "s19": ["local", "poly.s12"], "s20": ["literal", "n3"], "s21": ["let", "s22", "s25"], "s22": ["get", "s23", "s24"], "s23": ["local", "poly.s12"], "s24": ["literal", "n0"], "s25": ["let", "s26", "s29"], "s26": ["get", "s27", "s28"], "s27": ["local", "poly.s12"], "s28": ["literal", "n1"], "s29": ["let", "s30", "s43"], "s30": ["prim", "mul", ["s31", "s32"]], "s31": ["local", "poly.s"], "s32": ["call", "place", ["s33", "s36", "s40", "s41", "s42"]], "s33": ["get", "s34", "s35"], "s34": ["local", "poly.s12"], "s35": ["literal", "n2"], "s36": ["length", "s37"], "s37": ["get", "s38", "s39"], "s38": ["local", "poly.s12"], "s39": ["literal", "n2"], "s40": ["local", "poly.b"], "s41": ["local", "poly.t"], "s42": ["literal", "n0"], "s43": ["call", "poly", ["s44", "s45", "s46", "s47", "s48", "s49", "s54", "s59"]], "s44": ["local", "poly.p"], "s45": ["local", "poly.s8"], "s46": ["local", "poly.b"], "s47": ["local", "poly.t"], "s48": ["local", "poly.s"], "s49": ["prim", "add", ["s50", "s51"]], "s50": ["local", "poly.A"], "s51": ["prim", "shl", ["s52", "s53"]], "s52": ["local", "poly.s21"], "s53": ["local", "poly.s29"], "s54": ["prim", "add", ["s55", "s56"]], "s55": ["local", "poly.B"], "s56": ["prim", "shl", ["s57", "s58"]], "s57": ["local", "poly.s25"], "s58": ["local", "poly.s29"], "s59": ["prim", "add", ["s60", "s61"]], "s60": ["local", "poly.C"], "s61": ["prim", "add", ["s62", "s63"]], "s62": ["local", "poly.s21"], "s63": ["local", "poly.s25"], "s64": ["literal", "empty"]}}, "squares": {"parameters": ["W", "i", "h", "t", "s", "A", "B", "C"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s17"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "squares.i"], "s3": ["literal", "n0"], "s4": ["case_of", "s5", "order", [[1, "s10"]], "s16"], "s5": ["prim", "compare", ["s6", "s9"]], "s6": ["prim", "shr", ["s7", "s8"]], "s7": ["local", "squares.C"], "s8": ["local", "squares.s"], "s9": ["literal", "n0"], "s10": ["case_of", "s11", "order", [[1, "s14"]], "s15"], "s11": ["prim", "compare", ["s12", "s13"]], "s12": ["local", "squares.A"], "s13": ["local", "squares.B"], "s14": ["literal", "n1"], "s15": ["literal", "n0"], "s16": ["literal", "n3"], "s17": ["let", "s18", "s21"], "s18": ["prim", "sub", ["s19", "s20"]], "s19": ["local", "squares.i"], "s20": ["literal", "n1"], "s21": ["let", "s22", "s25"], "s22": ["get", "s23", "s24"], "s23": ["local", "squares.W"], "s24": ["local", "squares.s17"], "s25": ["case_of", "s26", "order", [[1, "s30"]], "s103"], "s26": ["prim", "compare", ["s27", "s29"]], "s27": ["length", "s28"], "s28": ["local", "squares.s21"], "s29": ["literal", "n3"], "s30": ["case_of", "s31", "order", [[1, "s36"]], "s102"], "s31": ["prim", "compare", ["s32", "s35"]], "s32": ["get", "s33", "s34"], "s33": ["local", "squares.s21"], "s34": ["literal", "n1"], "s35": ["literal", "n0"], "s36": ["let", "s37", "s40"], "s37": ["get", "s38", "s39"], "s38": ["local", "squares.s21"], "s39": ["literal", "n0"], "s40": ["let", "s41", "s55"], "s41": ["call", "poly", ["s42", "s45", "s49", "s50", "s51", "s52", "s53", "s54"]], "s42": ["get", "s43", "s44"], "s43": ["local", "squares.s21"], "s44": ["literal", "n2"], "s45": ["length", "s46"], "s46": ["get", "s47", "s48"], "s47": ["local", "squares.s21"], "s48": ["literal", "n2"], "s49": ["local", "squares.h"], "s50": ["local", "squares.t"], "s51": ["local", "squares.s"], "s52": ["literal", "n0"], "s53": ["literal", "n0"], "s54": ["literal", "n0"], "s55": ["let", "s56", "s59"], "s56": ["get", "s57", "s58"], "s57": ["local", "squares.s40"], "s58": ["literal", "n0"], "s59": ["let", "s60", "s63"], "s60": ["get", "s61", "s62"], "s61": ["local", "squares.s40"], "s62": ["literal", "n1"], "s63": ["let", "s64", "s67"], "s64": ["get", "s65", "s66"], "s65": ["local", "squares.s40"], "s66": ["literal", "n2"], "s67": ["let", "s68", "s71"], "s68": ["prim", "mul", ["s69", "s70"]], "s69": ["local", "squares.s55"], "s70": ["local", "squares.s59"], "s71": ["call", "squares", ["s72", "s73", "s74", "s75", "s76", "s77", "s84", "s95"]], "s72": ["local", "squares.W"], "s73": ["local", "squares.s17"], "s74": ["local", "squares.h"], "s75": ["local", "squares.t"], "s76": ["local", "squares.s"], "s77": ["prim", "add", ["s78", "s79"]], "s78": ["local", "squares.A"], "s79": ["prim", "mul", ["s80", "s81"]], "s80": ["local", "squares.s36"], "s81": ["prim", "add", ["s82", "s83"]], "s82": ["local", "squares.s67"], "s83": ["local", "squares.s67"], "s84": ["prim", "add", ["s85", "s86"]], "s85": ["local", "squares.B"], "s86": ["prim", "mul", ["s87", "s88"]], "s87": ["local", "squares.s36"], "s88": ["prim", "add", ["s89", "s92"]], "s89": ["prim", "mul", ["s90", "s91"]], "s90": ["local", "squares.s55"], "s91": ["local", "squares.s55"], "s92": ["prim", "mul", ["s93", "s94"]], "s93": ["local", "squares.s59"], "s94": ["local", "squares.s59"], "s95": ["prim", "add", ["s96", "s97"]], "s96": ["local", "squares.C"], "s97": ["prim", "mul", ["s98", "s99"]], "s98": ["local", "squares.s36"], "s99": ["prim", "mul", ["s100", "s101"]], "s100": ["local", "squares.s63"], "s101": ["local", "squares.s63"], "s102": ["literal", "n2"], "s103": ["literal", "n4"]}}, "main": {"parameters": ["x"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s5"]], "s59"], "s1": ["prim", "compare", ["s2", "s4"]], "s2": ["length", "s3"], "s3": ["local", "main.x"], "s4": ["literal", "n4"], "s5": ["let", "s6", "s9"], "s6": ["get", "s7", "s8"], "s7": ["local", "main.x"], "s8": ["literal", "n0"], "s9": ["let", "s10", "s13"], "s10": ["get", "s11", "s12"], "s11": ["local", "main.x"], "s12": ["literal", "n1"], "s13": ["case_of", "s14", "order", [[0, "s17"]], "s58"], "s14": ["prim", "compare", ["s15", "s16"]], "s15": ["literal", "n0"], "s16": ["local", "main.s5"], "s17": ["let", "s18", "s23"], "s18": ["prim", "sub", ["s19", "s22"]], "s19": ["prim", "add", ["s20", "s21"]], "s20": ["local", "main.s5"], "s21": ["local", "main.s5"], "s22": ["literal", "n1"], "s23": ["let", "s24", "s38"], "s24": ["call", "poly", ["s25", "s28", "s32", "s33", "s34", "s35", "s36", "s37"]], "s25": ["get", "s26", "s27"], "s26": ["local", "main.x"], "s27": ["literal", "n2"], "s28": ["length", "s29"], "s29": ["get", "s30", "s31"], "s30": ["local", "main.x"], "s31": ["literal", "n2"], "s32": ["local", "main.s17"], "s33": ["local", "main.s17"], "s34": ["local", "main.s9"], "s35": ["literal", "n0"], "s36": ["literal", "n0"], "s37": ["literal", "n0"], "s38": ["call", "squares", ["s39", "s42", "s46", "s47", "s48", "s49", "s52", "s55"]], "s39": ["get", "s40", "s41"], "s40": ["local", "main.x"], "s41": ["literal", "n3"], "s42": ["length", "s43"], "s43": ["get", "s44", "s45"], "s44": ["local", "main.x"], "s45": ["literal", "n3"], "s46": ["local", "main.s5"], "s47": ["local", "main.s17"], "s48": ["local", "main.s9"], "s49": ["get", "s50", "s51"], "s50": ["local", "main.s23"], "s51": ["literal", "n0"], "s52": ["get", "s53", "s54"], "s53": ["local", "main.s23"], "s54": ["literal", "n1"], "s55": ["get", "s56", "s57"], "s56": ["local", "main.s23"], "s57": ["literal", "n2"], "s58": ["literal", "n3"], "s59": ["literal", "n4"]}}}}}
