@@ -9,7 +9,7 @@
 1. The owner's six choices. Nothing is installed; no page of `docs/start` was changed and no patch for them was made.
 2. **No peer has read the tool.** I wrote it and its checks, so all results below are the author's evidence.
 3. No person has written with it. The page for writers was mended after the trial and has had no fresh reader since.
-4. The tool isn't as small as asked: one file, plain Python, but 764 lines. About a third of it writes documents back as text.
+4. The tool isn't as small as asked: one file, plain Python, but 764 lines. About a quarter of it writes documents back as text.
 5. NOT RUN: Lean (that a proof can be used again after names change is INFERENCE from the rules' wording); Windows; compiled programs; the browser playground; the edition once it is frozen.
 
 ## What was asked, and what came out
