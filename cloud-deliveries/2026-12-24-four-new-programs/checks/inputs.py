@@ -16,8 +16,9 @@ def rows(names, pairs):
 AND, OR, XOR, NOT = range(4)
 def carry(forget=False):   # lines 0-2: the digits of a, 3-5: of b, the lowest first
     school = [[AND, 0, 3], [AND, 1, 4], [XOR, 1, 4], [AND, 8, 6], [OR, 7, 9], [AND, 2, 5], [XOR, 2, 5], [AND, 12, 10], [OR, 11, 13]]
-    fast = [[AND, 0, 3], [AND, 1, 4], [AND, 2, 5], [OR, 1, 4], [OR, 2, 5], [AND, 9, 6], [OR, 7, 11], [AND, 10, 12], [OR, 8, 13]]
-    if forget: fast = [g if g != [AND, 9, 6] else [AND, 6, 6] for g in fast]
+    # lines 6-8: a place makes a carry; 9, 10: the places 1 and 2 pass one on; then all three ways to the last carry side by side
+    fast = [[AND, 0, 3], [AND, 1, 4], [AND, 2, 5], [OR, 1, 4], [OR, 2, 5], [AND, 10, 7], [AND, 10, 9], [AND, 12, 6], [OR, 8, 11], [OR, 14, 13]]
+    if forget: fast[7] = [AND, 10, 6]
     return [6, school, fast]
 INPUTS = {'21-colours': [[10, 4, rows(land, borders), [0, 1, 2, 3, 1, 0, 1, 2, 0, 1], [0, 1, 2, 3]],
                          [6, 4, rows(state, lines), [3, 0, 1, 0, 1, 2], [0, 1, 2, 3]]],

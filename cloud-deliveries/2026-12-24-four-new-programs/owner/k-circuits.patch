@@ -1,6 +1,6 @@
 diff --git a/examples/22-circuits/README.md b/examples/22-circuits/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..4b0b80ce3d5592c024e64b2fdc77c95b7a8992a0
+index 0000000000000000000000000000000000000000..feea1e0e9c536ecdf750a5278cf8cfe780e84c44
 --- /dev/null
 +++ b/examples/22-circuits/README.md
 @@ -0,0 +1,44 @@
@@ -8,17 +8,17 @@ index 0000000000000000000000000000000000000000..4b0b80ce3d5592c024e64b2fdc77c95b
 +
 +`circuit.0(⟨⟩)` means: the two circuits agree on every input. `circuit.1(j)` means: they don't, and j is an input on which they differ.
 +
-+Add two numbers of three binary digits. Is there a carry at the end, that is, is the sum 8 or more? At school the carry goes from place to place, and each place waits for the one before. A computer can't wait that long. It asks for each place whether it makes a carry (both digits are 1) or passes one on (at least one is 1), and gets the last carry from that at once. The two circuits have different gates. [input-1.json](input-1.json) has both, and the answer is that they agree on all 64 inputs.
++Add two numbers of three binary digits. Is there a carry at the end, that is, is the sum 8 or more? At school the carry goes from place to place, and each place waits for the one before. With 64 places that is a long wait. A fast adder asks each place, all at the same time, whether it makes a carry (both digits are 1) and whether it passes one on (at least one is 1). Then it looks at every way to a last carry side by side: the highest place makes one; or the middle makes one and the highest passes it on; or the lowest makes one and both others pass it on. [input-1.json](input-1.json) has both, and the answer is that they agree on all 64 inputs.
 +
-+In [input-2.json](input-2.json) one gate of the fast circuit is wrong: a carry from the lowest place is handed to the highest without a look at the middle one. On 62 of the 64 inputs that makes no difference. The answer is `circuit.1(13)`. 13 is 001101 in binary; its three digits from the right are the first number, 101, which is 5, and the next three the second, 001, which is 1. The sum is 6, there is no carry, and the wrong circuit reports one.
++In [input-2.json](input-2.json) one gate of the fast circuit is wrong: a carry from the lowest place is handed to the highest without a look at the middle one. On 62 of the 64 inputs that makes no difference. The answer is `circuit.1(13)`. 13 is 001101 in binary; its three digits from the right are the first number, 101, which is 5, and the next three the second, 001, which is 1. The sum is 6, there is no carry, and the wrong circuit reports one. (The only other such input is 41, which is 1 + 5.)
 +
-+An input is `[n, A, B]`. A circuit is a list of gates `[kind, a, b]`: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*, which takes one line and names it twice. The input lines have the numbers 0 to n − 1, and each gate writes the next line. It may read any line before its own. The last line is what the circuit says. Anything else, such as a gate that reads a later line, gets `truth.0(⟨⟩)`, which says nothing about circuits.
++An input is `[n, A, B]`. It stands in the file under `data`; `grant` is the allowance, W for work and C for construction. A circuit is a list of gates `[kind, a, b]`: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*, which takes one line and names it twice. There is at least one input line; these lines have the numbers 0 to n − 1, and each gate writes the next line. It may read any line before its own. The last line is what the circuit says. Anything else, such as a gate that reads a later line, gets `truth.0(⟨⟩)`, which says nothing about circuits.
 +
 +## All inputs at once, and what that costs
 +
 +The program puts the values of a line for all inputs into one long number, one binary digit for each input. A gate is then one operation on two such numbers. In the end the two last lines must be the same number; if not, a digit in which they differ is the j of the answer.
 +
-+Each further input line doubles the number of inputs, and the length of the numbers. We compared "are all lines 1?" with a circuit that always says 0. They differ on one input only, the last, so that a test with some inputs chosen by chance would nearly always miss it:
++Each further input line doubles the number of inputs, and the length of the numbers. We compared "are all lines 1?" with a circuit that always says 0. They differ on one input only, the last, so that a test with some inputs chosen by chance would nearly always miss it. The *record* is the list of steps that a run writes:
 +
 +| Input lines | Inputs | Work | Record | Time |
 +|---:|---:|---:|---:|---:|
@@ -28,18 +28,18 @@ index 0000000000000000000000000000000000000000..4b0b80ce3d5592c024e64b2fdc77c95b
 +| 14 | 16384 | 4908780 | 34 MB | 10 s |
 +| 16 | 65536 | 22053327 | 52 MB | 107 s |
 +
-+`run.py` ends a run after 30 seconds, so 14 lines are about its limit. An adder for numbers of 64 digits has 128 input lines. Tools for that don't go through all inputs; this program shows what the question means, not how industry answers it.
++`run.py` answers up to 13 lines, if you raise W and C to 1000000000; at 14 the numbers have more than the 4300 decimal digits that Python reads. For the last two rows we ran the evaluator without it. An adder for numbers of 64 digits has 128 input lines. Tools for that don't go through all inputs; this program shows what the question means, not how industry answers it.
 +
 +## What is proved
 +
-+With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), if the program is run by the rules of edition 4 as they are written down there, for any number of lines and gates: with `circuit.0` the last lines agree whatever the input lines carry; with `circuit.1(j)` they differ on j; and every right question gets one of the two, if the allowance is large enough. So here a no is as good as a yes. That the evaluator follows the rules has been tested, not proved.
++With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), if the program is run by the rules of edition 4 as they are written down there, for any number of gates and of input lines from 1 on: with `circuit.0` the last lines agree whatever the input lines carry; with `circuit.1(j)` they differ on j; and every right question gets one of the two, if the allowance is large enough. So here a no is as good as a yes. That the evaluator follows the rules has been tested, not proved.
 +
 +The first 17 of the program's 24 definitions are those of [program 18](../18-sorting-network/README.md), and so are the proofs about them. Some of them aren't used here.
 +
 +| Input | Ending | Paid |
 +|---|---|---|
-+| [input-1.json](input-1.json), school and fast | `Result: circuit.0(⟨⟩)` | 47940 work and 5011 construction |
-+| [input-2.json](input-2.json), with the wrong gate | `Result: circuit.1(13)` | 50805 work and 5330 construction |
++| [input-1.json](input-1.json), school and fast | `Result: circuit.0(⟨⟩)` | 49774 work and 5177 construction |
++| [input-2.json](input-2.json), with the wrong gate | `Result: circuit.1(13)` | 52551 work and 5488 construction |
 +
 +```sh
 +python3 examples/run.py 22-circuits
@@ -50,7 +50,7 @@ index 0000000000000000000000000000000000000000..4b0b80ce3d5592c024e64b2fdc77c95b
 +Back to [the shelf](../README.md).
 diff --git a/examples/22-circuits/answers.json b/examples/22-circuits/answers.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..9e53d82e63e3f6c18d24dff046acee4a36bf12ee
+index 0000000000000000000000000000000000000000..0eb5d8189b98b2aa95f748865ac2e82d4c536012
 --- /dev/null
 +++ b/examples/22-circuits/answers.json
 @@ -0,0 +1,24 @@
@@ -61,10 +61,10 @@ index 0000000000000000000000000000000000000000..9e53d82e63e3f6c18d24dff046acee4a
 +      "result": "circuit.0(⟨⟩)"
 +    },
 +    "paid": [
-+      47940,
-+      5011
++      49774,
++      5177
 +    ],
-+    "sha256": "a638e830546bbe3454b6b1deefdf2e6d7d71e9a63ba1f9be0e2e2e2ca3f1cea3"
++    "sha256": "0c6556f50d8444b6a6fffeec5a0680c32acf1ca2a6e2d9d76dc794d95ba68bc7"
 +  },
 +  {
 +    "input": "input-2.json",
@@ -72,33 +72,33 @@ index 0000000000000000000000000000000000000000..9e53d82e63e3f6c18d24dff046acee4a
 +      "result": "circuit.1(13)"
 +    },
 +    "paid": [
-+      50805,
-+      5330
++      52551,
++      5488
 +    ],
-+    "sha256": "f144772c680cf2480c2c0c5f505c57202992068ff884390db32ef21bfdb7c427"
++    "sha256": "4b7e607961c76a4925240c3ef35bae4fb369c3144769724b7960ee8648b2ab63"
 +  }
 +]
 diff --git a/examples/22-circuits/input-1.json b/examples/22-circuits/input-1.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..8ae7c680beb1805dd9f1206d5b34f49952e59190
+index 0000000000000000000000000000000000000000..d647721a2e58f4df2318721c8a05116910206da2
 --- /dev/null
 +++ b/examples/22-circuits/input-1.json
 @@ -0,0 +1,5 @@
 +{"data": [
 +  6,
 +  [[0, 0, 3], [0, 1, 4], [2, 1, 4], [0, 8, 6], [1, 7, 9], [0, 2, 5], [2, 2, 5], [0, 12, 10], [1, 11, 13]],
-+  [[0, 0, 3], [0, 1, 4], [0, 2, 5], [1, 1, 4], [1, 2, 5], [0, 9, 6], [1, 7, 11], [0, 10, 12], [1, 8, 13]]],
++  [[0, 0, 3], [0, 1, 4], [0, 2, 5], [1, 1, 4], [1, 2, 5], [0, 10, 7], [0, 10, 9], [0, 12, 6], [1, 8, 11], [1, 14, 13]]],
 + "grant": {"W": 1000000, "C": 100000}}
 diff --git a/examples/22-circuits/input-2.json b/examples/22-circuits/input-2.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..eb40d9e1fa7e63eb6bb78ad58b632c5884d9e272
+index 0000000000000000000000000000000000000000..403a26ed67324ddd2e6c908d587728f0151126e0
 --- /dev/null
 +++ b/examples/22-circuits/input-2.json
 @@ -0,0 +1,5 @@
 +{"data": [
 +  6,
 +  [[0, 0, 3], [0, 1, 4], [2, 1, 4], [0, 8, 6], [1, 7, 9], [0, 2, 5], [2, 2, 5], [0, 12, 10], [1, 11, 13]],
-+  [[0, 0, 3], [0, 1, 4], [0, 2, 5], [1, 1, 4], [1, 2, 5], [0, 6, 6], [1, 7, 11], [0, 10, 12], [1, 8, 13]]],
++  [[0, 0, 3], [0, 1, 4], [0, 2, 5], [1, 1, 4], [1, 2, 5], [0, 10, 7], [0, 10, 9], [0, 10, 6], [1, 8, 11], [1, 14, 13]]],
 + "grant": {"W": 1000000, "C": 100000}}
 diff --git a/examples/22-circuits/program.json b/examples/22-circuits/program.json
 new file mode 100644
@@ -316,7 +316,7 @@ index 0000000000000000000000000000000000000000..1a0339646eb1393ee3ebf2b6db704547
 +}}
 +}
 diff --git a/examples/README.md b/examples/README.md
-index fb6545642537ec9eb206e6282572d0d8d0e293a2..2b26a8eac74ffcd86d93e66451ad3c35933b2459 100644
+index 18fb144487ee2082d077b36ef639c9178fbb47a3..8057970752eda4628eefe43d8fff1e8a00dc235c 100644
 --- a/examples/README.md
 +++ b/examples/README.md
 @@ -22,11 +22,11 @@ Every program has two inputs. A run pays *work* for effort and *construction* fo
@@ -325,7 +325,7 @@ index fb6545642537ec9eb206e6282572d0d8d0e293a2..2b26a8eac74ffcd86d93e66451ad3c35
  | **how the language works,** one thing in each | [01](01-add-and-budget/README.md) a price · [02](02-larger-number/README.md) a choice · [03](03-recursive-sum/README.md) a definition that calls itself · [15](15-divisible-by-three/README.md) three that call each other · [04](04-tuple-sum/README.md) a list of any length · [05](05-first-rule/README.md) a definition by rules, tried one after the other · [07](07-exact-difference/README.md) rules that leave an input out, so that the run fails · [06](06-check-a-double/README.md) a yes or no |
 -| **an answer computed** | [14](14-changing-table/README.md) a table with changes · [18](18-sorting-network/README.md) whether a sorting network sorts everything · [19](19-primes-below/README.md) the primes below N · [20](20-ramsey-graph/README.md) whether a graph has s points all joined, or t all apart |
 +| **an answer computed** | [14](14-changing-table/README.md) a table with changes · [18](18-sorting-network/README.md) whether a sorting network sorts everything · [19](19-primes-below/README.md) the primes below N · [20](20-ramsey-graph/README.md) whether a graph has s points all joined, or t all apart · [22](22-circuits/README.md) whether two circuits say the same on every input |
- | **a claim checked.** Somebody hands in the claim and a *certificate*, a few numbers from which it follows; the program checks them | [08](08-prime-proof-tree/README.md) a number is prime · [16](16-proth-prime/README.md) one of 50 digits is · [09](09-shortest-walk/README.md) no walk is shorter · [10](10-pell-least-solution/README.md) no solution of x² − d·y² = 1 is smaller · [11](11-planar-triangle/README.md) a graph can be drawn without crossings · [12](12-irreducible-polynomial/README.md) a polynomial has no factors · [13](13-code-distance/README.md) any two words of 0s and 1s in a list differ in at least d places · [17](17-binary-equations/README.md) equations in 0 and 1 have a solution, or none · [21](21-colours/README.md) a map needs k colours and not fewer |
+ | **a claim checked.** Somebody hands in the claim and a *certificate*, a few numbers from which it follows; the program checks them | [08](08-prime-proof-tree/README.md) a number is prime · [16](16-proth-prime/README.md) one of 50 digits is · [09](09-shortest-walk/README.md) no walk is shorter · [10](10-pell-least-solution/README.md) no solution of x² − d·y² = 1 is smaller · [11](11-planar-triangle/README.md) a graph can be drawn without crossings · [12](12-irreducible-polynomial/README.md) a polynomial has no factors · [13](13-code-distance/README.md) any two words of 0s and 1s in a list differ in at least d places · [17](17-binary-equations/README.md) equations in 0 and 1 have a solution, or none · [21](21-colours/README.md) k colours are enough for a map, and fewer are not |
  | **what edition 4 changes:** one question, a program for each edition | [10](10-pell-least-solution/README.md) about half the work of a good program for edition 3, or less · [17](17-binary-equations/README.md), [18](18-sorting-network/README.md) and [19](19-primes-below/README.md) for larger inputs often a shorter record, but mostly more work |
  
 -An *edition* is one fixed set of operations and prices. 15 to 21 are written for edition 4, which can also multiply, divide and join numbers digit by digit; 01 to 14 for edition 3. Where a page has a second program for the other edition, it says so.
@@ -352,7 +352,7 @@ index fb6545642537ec9eb206e6282572d0d8d0e293a2..2b26a8eac74ffcd86d93e66451ad3c35
  A run may take 30 seconds and write 64 MiB. That is soon used up, since a record has about one line for each step, and long ones. In our trials program 08 finished for every prime below 300, but not for 1009, and the second input of program 12 wrote 53 MiB. Beyond the limit the line says `No answer:`, whatever the allowance.
  
 diff --git a/examples/catalogue.json b/examples/catalogue.json
-index dd7f03debdc038932fc4574b1bb66c04f81e7bef..ff27276a2aa7f6983a35f56e301c6db980109cc5 100644
+index dd7f03debdc038932fc4574b1bb66c04f81e7bef..9ce1b3e7e70076d40320ac9c6c23d7281a709f81 100644
 --- a/examples/catalogue.json
 +++ b/examples/catalogue.json
 @@ -150,5 +150,12 @@
@@ -364,12 +364,12 @@ index dd7f03debdc038932fc4574b1bb66c04f81e7bef..ff27276a2aa7f6983a35f56e301c6db9
 +    "name": "22-circuits",
 +    "kind": "value",
 +    "program_sha256": "a3919a5c3462a4878169c133cd6077f3c0bfa27c0e37606bbf0bb559dc6869bc",
-+    "answers_sha256": "c7c6476fc9a276e8fc743fe77bde963dc070801b296131905a56862a03fcbc11",
++    "answers_sha256": "0e2d703f7dcb9a37d53dc8dd00982caf9c61d0f1dad681e5fd562dc5cc69f1d9",
 +    "profile": "a4-pair"
    }
  ]
 diff --git a/examples/run.py b/examples/run.py
-index 031ede116aada30c7120c62b69cee77e796360d2..b7d7557d05e4b39cdfe628652d775c69ee4a8b35 100644
+index 031ede116aada30c7120c62b69cee77e796360d2..f99bc626222df6a81290cb3ecf6babb54ee720df 100644
 --- a/examples/run.py
 +++ b/examples/run.py
 @@ -13,7 +13,7 @@ import threading
@@ -377,7 +377,7 @@ index 031ede116aada30c7120c62b69cee77e796360d2..b7d7557d05e4b39cdfe628652d775c69
  
  ROOT = Path(__file__).resolve().parent
 -CAT_SHA = '10df8fb9bda6f44722a96dde57644f90912c3be49684dc868e7fcb32395c642b'
-+CAT_SHA = '04426363c2a5ae07cbbec83bdedd0330c509e4f09282bea8ee37a35c1e81319c'
++CAT_SHA = '83f6b8b2036c0faaef3ccd302386c4e48ec5d69c887bf6e20d7fc6ea178602d6'
  MAX_INPUT = 8_000_000
  MAX_STDOUT = 64 * 1024 * 1024
  MAX_STDERR = 1 * 1024 * 1024

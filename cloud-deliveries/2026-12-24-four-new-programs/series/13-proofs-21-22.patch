@@ -1,5 +1,5 @@
 diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
-index 45014435da6f82f94755c25b82ee76e0fd8d3255..80e8755e39dcf19ae11285cc0b25912ee57e3fbe 100644
+index 45014435da6f82f94755c25b82ee76e0fd8d3255..04665807416621fda762783ed36484aad5620dbd 100644
 --- a/reference/lean/E4-shelf/README.md
 +++ b/reference/lean/E4-shelf/README.md
 @@ -1,6 +1,6 @@
@@ -21,7 +21,7 @@ index 45014435da6f82f94755c25b82ee76e0fd8d3255..80e8755e39dcf19ae11285cc0b25912e
  - 17, equations in 0 and 1 that have a solution, or none: `data/17-binary-equations.json`
  - 18, does a sorting network sort every input: `data/18-sorting-network.json`
  - 19, how many primes are below n: `data/19-primes-below.json`
-+- 21, a map needs k colours and not fewer: `data/21-colours.json`
++- 21, k colours are enough for a map, and fewer are not: `data/21-colours.json`
 +- 22, do two circuits agree on every input: `data/22-circuits.json`
  
 -If the shelf has one of these four programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
@@ -36,22 +36,24 @@ index 45014435da6f82f94755c25b82ee76e0fd8d3255..80e8755e39dcf19ae11285cc0b25912e
 +**Program 21.** The input is ⟨n, k, rows, colours, points⟩. The rows are a *graph* if there are n of them and digit j of row i is 1 only for i, j < n, never for i = j, and for i and j as for j and i. *k is the least number of colours* if some map from the points to 0 … k − 1 gives joined points different numbers, and no map to 0 … l − 1 does so for an l < k.
 +
 +- If a run returns 1, then the input has this form, the rows are a graph, and k is its least number of colours (`Colours.coloursRun`). This holds for every input, allowance and schedule.
-+- Every input has a price for which, without a schedule, the run returns a number from 1 to 5, and it returns 1 exactly for right evidence (`returns`, `yes_iff_good`). `Right` in `Shelf4/Colours/Meaning.lean` says what that is. The edition lets every input of this form in (`enters`).
++- Every input that the edition lets in has a price for which, without a schedule, the run returns a number from 1 to 5, and it returns 1 exactly for right evidence (`returns`, `yes_iff_good`). `Right` in `Shelf4/Colours/Meaning.lean` says what that is. The edition lets every input of this form in (`enters`).
 +- For a graph there is right evidence exactly if k colours are enough and some k points are all joined (`evidence_iff`). The map of Nevada and its five neighbours needs four colours and has no such evidence (`nevada_least`). These two speak of graphs, not of Loom.
 +
 +**Program 22.** The input is ⟨n, A, B⟩, two lists of gates. A question is *right* if 0 < n and each gate is one of four kinds and reads only lines before its own, a *not* only one.
 +
 +- If a run returns `circuit.0(⟨⟩)`, the question is right and the last lines of A and B are the same, whatever the n input lines carry. If it returns `circuit.1(j)`, the question is right, j < 2^n, and the last lines differ if input line i carries digit i of j (`Circuits.circuitsRun`). For every input, allowance and schedule.
-+- From some price on, each run on a right question that nobody interrupts returns one of the two (`answered`), and it is `circuit.0` exactly if the circuits agree on every input (`yes_iff`). Every other input gets `truth.0(⟨⟩)` (`invalid_iff`).
++- From some price on, each run on a right question that nobody interrupts returns one of the two (`answered`), and it is `circuit.0` exactly if the circuits agree on every input (`yes_iff`). Every other input that the edition lets in gets `truth.0(⟨⟩)`, from some price on (`raw_returns`, `invalid_iff`).
 +
  **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
  
  Without a schedule, the edition lets 08 and 13 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares or that are built in, which are `option`, `order` and `truth` (`enters_prime`, `enters_code`), so 08 with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
-@@ -128,7 +141,7 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
+@@ -127,8 +140,8 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
+ 
  - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
  - That programs 08, 10 and 13 in `data` compute what those of edition 3 on the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
- - What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
 -- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 and 19 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
++- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21 stand for, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
 +- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18, 19, 21 and 22 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
  
  ## What to read

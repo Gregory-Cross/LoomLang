@@ -28,3 +28,12 @@ for (a, b), r in zip(jobs, said):
     if v == 'WRONG': v = 'WRONG: a false yes' if r == 'ramsey.0(⟨⟩)' else 'WRONG: a false refusal' if r.startswith('truth') else 'WRONG'
     false_yes += v.endswith('yes') and v != 'yes'; print(f'{a:42}| {b:36}| {r:24}| {v}')
 print(false_yes, 'false yes')
+def fives(rows, k, red):     # every set of k points all of one colour, by plain search
+    out = []
+    def go(c, s):
+        if len(s) == k: out.append(s); return
+        while c: i = (c & -c).bit_length() - 1; c &= c - 1; go(c & (rows[i] if red else ~rows[i]), s + [i])
+    go(2 ** len(rows) - 1, []); return out
+for p, k in ((5, 3), (17, 4), (43, 5)):
+    r, b = (fives(drawn.circle(p), k, c) for c in (True, False)); turns = {frozenset((i + t) % p for i in (0, 1, 2, 22, 23)) for t in range(p)}
+    print(f'circle of {p}: {len(r)} sets of {k} all joined, {len(b)} all apart; the table has', 'all of them' if not b and ({frozenset(s) for s in r} == turns if p == 43 else not r) else 'NOT ALL')
