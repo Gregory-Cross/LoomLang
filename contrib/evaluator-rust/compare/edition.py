@@ -1,7 +1,8 @@
 """Test 1: the examples, predictions and byte cases of compiler/m2/editions/E3.
 
 Every document runs on both evaluators with both observers. Each answer is checked against the
-edition's own expectation, and the two answers against each other.
+edition's own expectation, and the two answers against each other. The event records are compared
+too, and give the parts of a prediction that no answer has.
 
 The same is done with the other start documents of edition 3 that the repository keeps. The checks
 of the Lean model record the reference's answer to theirs. The rest are only compared.
@@ -15,7 +16,7 @@ import sys
 from collections import Counter
 from multiprocessing import Pool
 
-from evaluators import EDITION, canonical, reference, rust, step
+from evaluators import EDITION, canonical, reference, rust, rust_records, step
 from starts import LEAN, elsewhere
 
 tally = Counter()
@@ -31,11 +32,12 @@ def expect(name, what, found, wanted):
 
 
 def both(document, name, linked):
-    """The common answer. A difference is a fault."""
+    """The common answer and the common records. A difference is a fault."""
     answer, records = reference(document, linked)
-    ours = rust(document, linked)
-    expect(name, "both evaluators agree", ours, answer)
-    return ours, records
+    ours = rust(document, linked), rust_records(document, linked)
+    expect(name, "both evaluators agree", ours[0], answer)
+    expect(name, "both evaluators give the same event record", ours[1], records)
+    return ours
 
 
 def text(value):
@@ -45,6 +47,25 @@ def text(value):
     if len(value) == 3 and isinstance(value[0], str):
         return f"{value[0]}.{value[1]}({text(value[2])})"
     return "⟨" + ",".join(map(text, value)) + "⟩"
+
+
+def last_event(record):
+    """What a derived prediction says of the last event. Its row is that of a paid event."""
+    axis = record["terminal"].get("stop", {}).get("axis")
+    said = {
+        "axis": {"work": "W", "construction": "C"}.get(axis),
+        "prefix": [paid - own for paid, own in zip(record["committed_pair"], record["event_debit"])],
+        "request": record["requested"],
+        "site": [record["definition"], record["occurrence"], record["visit"]],
+    }
+    return said if axis else said | {"row": step(record)}
+
+
+def possible_widths(record):
+    """The least and the greatest width that a sum or a difference without a size pass can have."""
+    widths = record["fragments"][-1]["width_evidence"]["possible_widths"]
+    ends = widths["members"] if widths["kind"] == "set" else [widths["lower"], widths["upper"]]
+    return [ends[0], ends[-1]]
 
 
 ENDS = {"return": "returned", "failure": "failed", "work": "cut", "W": "cut", "construction": "cut"}
@@ -79,8 +100,12 @@ def predicted(name, file, wanted):
             axis = "construction" if outcome == "construction" else "work"
             expect(name, "the axis of the cut", answer["stop"], {"axis": axis})
         if "count" in wanted:
-            events = sum(record["kind"] == "private-event" for record in records)
-            expect(name, "reached events (reference only)", events, wanted["count"])
+            events = [record for record in records if record["kind"] == "private-event"]
+            expect(name, "the number of reached events", len(events), wanted["count"])
+            last = {k: v for k, v in wanted["last"].items() if k != "row" or not wanted["last"]["axis"]}
+            expect(name, "the last event", last_event(events[-1]), last)
+        if "S_interval" in wanted:
+            expect(name, "the interval of a width", possible_widths(records[-1]), wanted["S_interval"])
         answers[name] = answer
         last_steps[name] = step(records[-1])
 
@@ -134,7 +159,7 @@ for witness in checks["witnesses"].values():
         paid = exact if grant == "F" else witness["prefix"]
         expect(name, "the price that a witness gives", answers[name]["paid"], paid)
         if grant == "F":
-            expect(name, "the row that a witness names (reference only)", last_steps[name], witness["row"])
+            expect(name, "the row that a witness names", last_steps[name], witness["row"])
 
 cases = json.loads((EDITION / "byte-cases.json").read_bytes())
 for case in cases["reports"]:
