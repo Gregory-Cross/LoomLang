@@ -19,6 +19,7 @@ NO_REPORT = ("tcc", "pcc", "chibicc")          # they write no stack report: the
 def corpus():
     t = TREE / "compiler/m2/editions/E4/tests"; rows = []
     for x in json.loads((FORTY / "PLAN.json").read_text()): rows.append(("forty", x["name"], (FORTY / "starts" / (x["name"] + ".json")).read_bytes()))
+    if os.environ.get("NO_E4"): return rows
     names = [l.split("\t", 1)[0] for l in (t / "SET.tsv").read_text().splitlines()[1:]]
     rows += [("e4", n, b + b"\n") for n, b in zip(names, (t / "starts.jsonl").read_bytes().split(b"\n"), strict=False)]
     return [r for r in rows if not ONLY or r[1] in ONLY]

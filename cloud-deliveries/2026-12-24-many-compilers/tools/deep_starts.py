@@ -3,7 +3,7 @@
 import json, pathlib, sys
 F = pathlib.Path(sys.argv[1]); (F / "starts").mkdir(parents=True); plan = []
 for cells in (0, 70):
-    for n in ([50, 63, 100] if not cells else [100, 250, 400, 520, 700]):
+    for n in ([50, 63, 100] if not cells else [100, 250, 400, 520, 560, 700]):
         name = "deep-%d-%d" % (cells, n)
         sites = {"look": ["case_of", "test", "order", [[1, "stop"]] + ([[0, "big"]] if cells else []), "more"], "test": ["prim", "compare", ["x1", "z"]], "x1": ["local", "f.x"], "z": ["literal", "zero"],
                  "stop": ["literal", "zero"], "more": ["prim", "add", ["c", "o2"]], "o2": ["literal", "one"], "c": ["call", "f", ["m"]], "m": ["prim", "sub", ["x2", "o1"]], "x2": ["local", "f.x"], "o1": ["literal", "one"]}

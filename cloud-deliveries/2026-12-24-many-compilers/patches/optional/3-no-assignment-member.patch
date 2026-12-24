@@ -1,0 +1,15 @@
+diff --git a/compiler/m2/runtime/a4_event.h b/compiler/m2/runtime/a4_event.h
+index 9b4e71c..073509f 100644
+--- a/compiler/m2/runtime/a4_event.h
++++ b/compiler/m2/runtime/a4_event.h
+@@ -209,8 +209,8 @@ static bool stage(run *r,activation *f,event *e,a4_op op,uint32_t *scratch) {
+     } else {
+         size_t width;
+         if (op==A4_MUL) width=nat_size_mul(&x->n,&y->n,q,scratch,e);
+-        else if (op==A4_SHL) width=(e->shift=nat_size_shl(&x->n,&y->n,q,e)).width;
+-        else if (op==A4_SHR) width=(e->shift=nat_size_shr(&y->n,q,e)).width;
++        else if (op==A4_SHL) { e->shift=nat_size_shl(&x->n,&y->n,q,e); width=e->shift.width; }
++        else if (op==A4_SHR) { e->shift=nat_size_shr(&y->n,q,e); width=e->shift.width; }
+         else if (op==A4_DIVMOD) { nat_size_divmod(&x->n,&y->n,q,scratch,e,e->wide,e->wide+1); width=3+e->wide[0]+e->wide[1]; }
+         else width=nat_size_bits(op,&x->n,&y->n,q,e);
+         e->request.c=width;

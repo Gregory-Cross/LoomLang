@@ -1,0 +1,29 @@
+diff --git a/docs/start/COMPILE.md b/docs/start/COMPILE.md
+index 40897a3..2d518de 100644
+--- a/docs/start/COMPILE.md
++++ b/docs/start/COMPILE.md
+@@ -1,6 +1,6 @@
+ # Compile a program on Linux
+ 
+-**What this doesn't show.** The program is built by your own gcc as a trial. Nobody has checked its machine code, its stack or how it is started, as the Windows build demands. Equal records speak of one start on one machine. They don't show that the compiler is correct, and nothing is accepted by them.
++**What this doesn't show.** The program is built by your own gcc or clang as a trial. Nobody has checked its machine code, its stack or how it is started, as the Windows build demands. Equal records speak of one start on one machine. They don't show that the compiler is correct, and nothing is accepted by them.
+ 
+ You need the evaluator from [page 1](RUN.md#the-reference-evaluator-on-linux) and the start document of a program that you trust. In the folder `LoomLang`:
+ 
+@@ -8,13 +8,15 @@ You need the evaluator from [page 1](RUN.md#the-reference-evaluator-on-linux) an
+ python3 compiler/linux-compile.py docs/start/sum-4.json ../sum-4 --evaluator ../loom-linux/evaluator
+ ```
+ 
++**Seen to work:** gcc 9, 13 and 14 and clang 14, 18 and 20 (Ubuntu 24.04, x86-64) gave the evaluator's record or refusal, byte for byte, on every start of edition 4's test set that could be compiled, except three that break off at a limit of the build; choose with `--cc clang-18`, and note that the script names a version that nobody tried but goes on, and refuses a compiler that doesn't report its stack use, such as tcc.
++
+ It writes the C text and the program into the new folder `sum-4`, runs the program beside the evaluator and compares the two [records](RECORD.md) as they are written. It keeps neither.
+ 
+ | It says | It means |
+ |---|---|
+ | `SAME` | both ran to an end that the record names, and all bytes are equal. The end can be a result, a failure, a stop because the allowance ran out, or a refusal before the run |
+ | `DIFFERENT` | a byte differs, or one side ended early as if all were well, or only one side refused the document |
+-| `BROKEN OFF` | one side gave no answer, for example at a limit of the build. What it wrote agrees so far, and that is all |
++| `BROKEN OFF` | one side gave no answer, for example at a limit of the build. `no room for more, stack guard` means that too many calls were open at once: how many fit depends on your compiler. What it wrote agrees so far, and that is all |
+ | `CUT OFF` | your `--seconds` are over (600 if you say nothing) |
+ | `BOTH REFUSED` | neither ran, so nothing was compared |
+ | `NOT COMPILED` | the compiler doesn't take this start. The start may still be right: rules that may not fit are an example |
