@@ -1,0 +1,105 @@
+-**All edges** (`Edges.solves`, `LoomE3/Programs/Edges.lean`). This is a part of the shelf's program 09, a certificate for the shortest walk: the loop `edgesValid` and its helpers `edgeValid`, `vertex`, `signed`, `natok`, `le` and `eq`, sites included. An *edge* is ⟨u, v, ⟨a, b⟩⟩ with any four naturals. It is *good* for n if 1 ≤ u ≤ n, 1 ≤ v ≤ n, and a = 0 or b = 0 (`Edge.good_iff`). In every program that has the seven definitions, `edgesValid` started on a list of edges, n, the length of the list and 0 returns `truth.1` if all edges are good and `truth.0` if not, at an exact price: the turns of the good edges before the first bad one, then the last turn (`edgesValid_computes`). Answer and price of each helper are proved, not assumed. `refused_at_edge` and `refused_at_last` say at which edge, or that after all edges, too small an allowance is refused, if it is given at the start of the body of `edgesValid`. `solves` is about the small program that takes ⟨n, edges⟩ and calls `edgesValid`: its answer, its price, and that every smaller allowance is refused, but not where. Not proved: anything about the rest of program 09, and what happens on a list with an entry of another shape.
++**All edges** (`Edges.solves`, `LoomE3/Programs/Edges.lean`). This is a part of the shelf's program 09, a certificate for the shortest walk: the loop `edgesValid` and its helpers `edgeValid`, `vertex`, `signed`, `natok`, `le` and `eq`, sites included. An *edge* is ⟨u, v, ⟨a, b⟩⟩ with any four naturals. It is *good* for n if 1 ≤ u ≤ n, 1 ≤ v ≤ n, and a = 0 or b = 0 (`Edge.good_iff`). In every program that has the seven definitions, `edgesValid` started on a list of edges, n, the length of the list and 0 returns `truth.1` if all edges are good and `truth.0` if not, at an exact price: the turns of the good edges before the first bad one, then the last turn (`edgesValid_computes`). Answer and price of each helper are proved, not assumed. `refused_at_edge` and `refused_at_last` say at which edge, or that after all edges, too small an allowance is refused, if it is given at the start of the body of `edgesValid`. `solves` is about the small program that takes ⟨n, edges⟩ and calls `edgesValid`: its answer, its price, and that every smaller allowance is refused, but not where. This edge-loop theorem does not itself cover the rest of program 09 or lists with other shapes.
+ 
+ **The remainder by two** (`Parity.solves`, `LoomE3/Programs/Parity.lean`). On every natural n the program that takes away 2 until less than 2 is left returns n mod 2. With m = ⌊n/2⌋ its work is 28 plus the sum over j = 1, …, m of 5a + 14 + 4(bits(2a+6) + bits(2a+8)), where a = bits(j) + 1 (`fullPrice_sum`), and its construction is m·bits(m) + 3m + 3 − 2^bits(m) for n ≥ 2 and 2 for n < 2 (`construction_closed`). On any other value the run returns none at the price (6,0) (`not_a_number`).
+ 
+@@ -115,3 +115,18 @@
+ ## What the theorems do not say
+ 
+ They speak of the definitions in `LoomE3`. That these say what the pages say is not a theorem: it rests on the quotations beside the definitions, on CHOICES.md, and on the comparison with the reference evaluator. The rules are proved sound; that they suffice for every finished run is not proved.
++
++**Shortest walk, the whole finite certificate** (ShortestShelf.shelfShortestRun, LoomE3/Programs/Shortest/ShelfSound.lean). For a typed input q (natural vertex count/endpoints, ordered list of natural endpoint and signed-pair edge records, natural masks, signed-pair potential, natural list of edge indices), the entry encoding fixes selector 0. Typed shape alone does not guarantee semantic validity: signed weights and potentials are pairs (a,b) denoting a−b; masks and path guards must actually pass. If a run satisfying Runs of that program with any grant and schedule returns shortest.0(a,b), its actual indexed path is a directed walk from q.s to q.t, costs a−b, and every finite directed walk from q.s to q.t with edges of the same graph costs no less. The walk predicate is defined in WalkMath: a list may repeat edges and vertices, each edge must belong to the graph, adjacency/endpoints are checked, and cost sums each weight occurrence. The encoder retains every indexed edge. Identical parallel records are indistinguishable as weighted edge values but distinct indices remain in the certificate; different weights cannot be collapsed. No condition that a grant covers or that a schedule avoids interruptions is needed for this implication, because it speaks only of returns. Not proved here: that an acceptable certificate exists for every reachable finite-distance graph, what an arbitrary malformed encoding does, the meaning of selector 1 or 2 returns as a Lean theorem, or the behaviour of the installed evaluator/native program.
++
++
++Input.path alone would read index zero as one (natural truncated subtraction); successful program verification rules zero out. No return is asserted by soundness; absence of a positive return does not establish absence of a shortest walk.
++
++## Program 10 — least positive solution of Pell's equation
++
++**Soundness** (`LoomE3.PellWhole511.smallest`, `LoomE3/Programs/Pell10/PellWhole.lean`). For naturals d, a0, x, y and a list of triples of naturals rs, encode exactly the six fields ⟨d,x,y,0,a0,rs⟩. If the actual abstract E3 program 10 succeeds with `pell.0(⟨⟩)` at exact price p, then x,y>0, x²=d y²+1, and for every pair of naturals X,Y with Y>0 and X²=d Y²+1, both y≤Y and x≤X. Neither strict floor nor valid rows are a hypothesis of this implication. The entry checks and the fact that a wrong row would give an actual negative result establish strict floor and valid rows as intermediate facts, not hypotheses; the conclusion is minimality. The mathematical minimality proof is in `Programs/Pell.lean` and the period lemmas in `Programs/Pell10/Period.lean`.
++
++**Converse** (`LoomE3.PellWhole516.acceptsLeast`, `LoomE3/Programs/Pell10/Converse.lean`). Take the same typed mode-zero input; assume a0²<d<(a0+1)², the list rs consists of the correct nonempty complete first-period rows (`checkedRows`), y>0, x²=d y²+1, and x,y are coordinatewise no greater than every natural solution with positive Y. Then some exact price p gives `Returns` with `pell.0(⟨⟩)`. This follows by identifying the unique least coordinates with the answer computed from the period and joining the certified entry, interior turns and last stay. The statement is not existence of such rows or a solution for every d. `acceptsAnswer` gives the explicit recurrence-answer variant.
++
++`Returns` is the exact-price abstract unscheduled `Behaves` judgment; its covered-allowance conclusion and below-price refusal are the rules of that model. The covered-allowance result in the abstract unscheduled model remains; neither theorem promises positive return at insufficient grants, under scheduled interruption, or on arbitrary malformed inputs. Neither addresses mode 1 or 2, nonpositive-tag semantics, native/compiler agreement or machine resource guarantees. The shelf comparison checks the resolved program constructors (all sites, literal values, scope positions, definition order, choice declarations and entry), not the whitespace of the JSON document.
++
++**Backward inversion** (`LoomE3.Inverse.let_inv`, `analysis_inv`, `call_inv`, `operands_inv`, and `computes_unique`, `Programs/Inverse.lean`). A successful expression computation can be split into actual priced constituents. For example `let_inv` recovers the initializer value, the extended environment for the body, and the additive exact prices. The independent small client in `Programs/InverseExample.lean` extracts just the initializer computation. This theorem does not invert an arbitrary failed, interrupted or pre-entry run.
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -9,7 +9,7 @@
+ -/
+ open Lean Elab Command LoomE3
+ 
+-def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
++def named : List Name := [`LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.PellWhole511.smallest, `LoomE3.PellWhole516.acceptsLeast, `LoomE3.PellWhole516.acceptsAnswer, `LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
+   `LoomE3.refused_agrees, `LoomE3.finishes_iff_covers, `LoomE3.finishes_iff, `LoomE3.account, `LoomE3.events_comparable,
+   `LoomE3.get_route_hidden, `LoomE3.add_range, `LoomE3.sub_range, `LoomE3.admitted_never_malformed,
+   `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_iff, `LoomE3.behaves_of_finished, `LoomE3.Parity.solves,
+@@ -34,7 +34,7 @@
+     unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
+   let mut count := 0
+   for (name, info) in env.constants.toList do
+-    if (`LoomE3).isPrefixOf name then
++    if (`LoomE3).isPrefixOf name || name.toString.startsWith "_private.LoomE3." then
+       if info matches .axiomInfo _ then throwError "added axiom {name}"
+       let bad := (← collectAxioms name).filter (!allowed.contains ·)
+       if !bad.isEmpty then throwError "{name} rests on {bad}"
+@@ -68,3 +68,28 @@
+     unless (s.program.defs[i]?.map fun x => (repr x).pretty) == some (repr wanted).pretty do
+       throwError "the shelf's program 09 has another definition {wanted.name}, or not at {i}"
+   logInfo m!"shelf: {(Edges.defs Edges.shelf).length} of the {s.program.defs.length} definitions of program 09 are those of Edges"
++
++run_cmd do
++  let text ← IO.FS.readFile "../../../examples/10-pell-least-solution/program.json"
++  let .ok p := Shelf10.loadShelf text | throwError "the shelf's program 10 can't be decoded"
++  unless Shelf10.agrees p do throwError "the shelf's program 10 is another resolved program"
++  logInfo m!"shelf10: {p.defs.length} definitions, exact resolved UTF-8 bytes"
++
++
++-- Compare the complete decoder's resolved program (including all sites, entry and choice declarations).
++-- The original file bytes are sealed independently; layout is not part of the Lean Program.
++run_cmd do
++  let text ← IO.FS.readFile "../../../examples/09-shortest-walk/program.json"
++  let start := "{\"batch\":\"P\",\"start\":\"shelf\",\"context\":{\"admission\":\"A\",\"admission_map\":\"M\",\"build\":\"B\"," ++
++    "\"descriptors\":{\"canonical\":\"K0\",\"hash\":\"H0\",\"profile\":\"a3b-pair\"},\"export\":\"b\",\"program\":\"P\"," ++
++    "\"schedule\":\"no-external-interruption\",\"scope\":\"serial-root\"},\"admissions\":{\"h\":\"empty\"},\"offered\":[\"h\"]," ++
++    "\"grant\":{\"W\":1000,\"C\":100},\"selection\":[\"check\",\"entry\",1],"
++  let '{' :: members := text.toList.dropWhile Char.isWhitespace | throwError "shelf is no object"
++  let d ← match Decode.document (start ++ String.ofList members) with
++    | .ok d => pure d
++    | .error _ => throwError "shelf decode failed"
++  let .ok s := d.start | throwError "shelf has no start"
++  unless d.grounds.isEmpty && (repr s.program).pretty == (repr ShortestShelf.program).pretty do
++    throwError "full shelf program mismatch"
++  logInfo m!"complete shelf matches: {s.program.defs.length} definitions"
++#print axioms LoomE3.ShortestShelf.shelfShortestRun
+--- a/reference/lean/E3/checks/build.py
++++ b/reference/lean/E3/checks/build.py
+@@ -14,7 +14,8 @@
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+-SHELF = "examples/09-shortest-walk/program.json"       # the audit reads it
++SHELF = "examples/09-shortest-walk/program.json"
++SHELF10 = "examples/10-pell-least-solution/program.json"       # the audit reads it
+ PAGE = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0
+ 
+ 
+@@ -90,6 +91,8 @@
+         shutil.copytree(HERE, place, ignore=shutil.ignore_patterns(".lake", "__pycache__"))
+         (Path(tmp) / SHELF).parent.mkdir(parents=True)
+         shutil.copy(ROOT / SHELF, Path(tmp) / SHELF)
++        (Path(tmp) / SHELF10).parent.mkdir(parents=True)
++        shutil.copy(ROOT / SHELF10, Path(tmp) / SHELF10)
+         return check(place)
+ 
+ 
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -104,7 +104,7 @@
+     shutil.copytree(HERE, folder, ignore=shutil.ignore_patterns("__pycache__"))
+     pages = {p for f in [*HERE.glob("*.lean"), *HERE.glob("*.md"), *HERE.glob("LoomE3/**/*.lean")]
+              for p in re.findall(r"SOURCE ([\w./-]+\.\w+):", f.read_text(encoding="utf-8"))}
+-    for p in pages | {E3 + "EDITION.md", E3 + "descriptor.json", SHELF}:
++    for p in pages | {E3 + "EDITION.md", E3 + "descriptor.json", SHELF, "examples/10-pell-least-solution/program.json"}:
+         (place / p).parent.mkdir(parents=True, exist_ok=True)
+         shutil.copy(ROOT / p, place / p)
+     write(place, SHELF, read(ROOT, SHELF))

@@ -1,0 +1,939 @@
++          have hh4 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s56"⟩ 2) (.nat (y)) localQuote.price := computes_loc rfl
++          have hh5 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y))] (.lit ⟨"mul","s57"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++          have hh6 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y))] (.prim ⟨"mul","s55"⟩ .compare (.loc ⟨"mul","s56"⟩ 2) (.lit ⟨"mul","s57"⟩ (.nat (0)))) (.case ⟨"order",3⟩ 2 (.tuple [])) (localQuote.price + literalQuote.price + (compareQuote (y) (0)).price) := by
++            have hh : 0 < y := by omega
++            have hc := computes_compare (s := ⟨"mul","s55"⟩) hh4 hh5
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (y < 0) from by omega), ite_eq_right (show ¬ (y = 0) from by omega)] using hc
++          have hh7 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s83"⟩ 2) (.nat (x)) localQuote.price := computes_loc rfl
++          have hh8 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s84"⟩ 3) (.nat (y)) localQuote.price := computes_loc rfl
++          have hh9 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.prim ⟨"mul","s82"⟩ .compare (.loc ⟨"mul","s83"⟩ 2) (.loc ⟨"mul","s84"⟩ 3)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (x) (y)).price) := by
++            have hh : x = y := by omega
++            have hc := computes_compare (s := ⟨"mul","s82"⟩) hh7 hh8
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (x < y) from by omega), ite_eq_left hh] using hc
++          have hh10 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s93"⟩ 4) (.nat (y)) localQuote.price := computes_loc rfl
++          have hh11 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.lit ⟨"mul","s94"⟩ (.nat (1))) (.nat (1)) literalQuote.price := computes_lit
++          have hh12 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s95"⟩ 3) (.nat (x)) localQuote.price := computes_loc rfl
++          have hh13 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.call ⟨"mul","s92"⟩ 1 [(.loc ⟨"mul","s93"⟩ 4), (.lit ⟨"mul","s94"⟩ (.nat (1))), (.loc ⟨"mul","s95"⟩ 3)]) (.tuple [(.nat (c)), (.nat (0))]) ((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) := computes_call (obtains_cons hh10 (obtains_cons hh11 (obtains_one hh12))) rfl rfl hrec
++          have hh14 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.lit ⟨"mul","s96"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++          have hh15 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.get ⟨"mul","s91"⟩ (.call ⟨"mul","s92"⟩ 1 [(.loc ⟨"mul","s93"⟩ 4), (.lit ⟨"mul","s94"⟩ (.nat (1))), (.loc ⟨"mul","s95"⟩ 3)]) (.lit ⟨"mul","s96"⟩ (.nat (0)))) (.nat (c)) (((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) := computes_get_inside hh13 hh14 rfl
++          have hh16 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.caseOf ⟨"mul","s81"⟩ (.prim ⟨"mul","s82"⟩ .compare (.loc ⟨"mul","s83"⟩ 2) (.loc ⟨"mul","s84"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s85"⟩ (.call ⟨"mul","s86"⟩ 1 [(.loc ⟨"mul","s87"⟩ 3), (.lit ⟨"mul","s88"⟩ (.nat (1))), (.loc ⟨"mul","s89"⟩ 4)]) (.lit ⟨"mul","s90"⟩ (.nat (0))))), (1, (.get ⟨"mul","s91"⟩ (.call ⟨"mul","s92"⟩ 1 [(.loc ⟨"mul","s93"⟩ 4), (.lit ⟨"mul","s94"⟩ (.nat (1))), (.loc ⟨"mul","s95"⟩ 3)]) (.lit ⟨"mul","s96"⟩ (.nat (0))))), (2, (.get ⟨"mul","s97"⟩ (.call ⟨"mul","s98"⟩ 1 [(.loc ⟨"mul","s99"⟩ 4), (.lit ⟨"mul","s100"⟩ (.nat (1))), (.loc ⟨"mul","s101"⟩ 3)]) (.lit ⟨"mul","s102"⟩ (.nat (0)))))] none) (.nat (c)) ((localQuote.price + localQuote.price + (compareQuote (x) (y)).price) + (((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0))) := computes_caseOf hh9 rfl hh15
++          have hh17 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y))] (.caseOf ⟨"mul","s54"⟩ (.prim ⟨"mul","s55"⟩ .compare (.loc ⟨"mul","s56"⟩ 2) (.lit ⟨"mul","s57"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.caseOf ⟨"mul","s58"⟩ (.prim ⟨"mul","s59"⟩ .compare (.loc ⟨"mul","s60"⟩ 2) (.loc ⟨"mul","s61"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s62"⟩ (.call ⟨"mul","s63"⟩ 1 [(.loc ⟨"mul","s64"⟩ 3), (.lit ⟨"mul","s65"⟩ (.nat (1))), (.loc ⟨"mul","s66"⟩ 4)]) (.lit ⟨"mul","s67"⟩ (.nat (0))))), (1, (.get ⟨"mul","s68"⟩ (.call ⟨"mul","s69"⟩ 1 [(.loc ⟨"mul","s70"⟩ 4), (.lit ⟨"mul","s71"⟩ (.nat (1))), (.loc ⟨"mul","s72"⟩ 3)]) (.lit ⟨"mul","s73"⟩ (.nat (0))))), (2, (.get ⟨"mul","s74"⟩ (.call ⟨"mul","s75"⟩ 1 [(.loc ⟨"mul","s76"⟩ 4), (.lit ⟨"mul","s77"⟩ (.nat (1))), (.loc ⟨"mul","s78"⟩ 3)]) (.lit ⟨"mul","s79"⟩ (.nat (0)))))] none)), (1, (.lit ⟨"mul","s80"⟩ (.nat (0)))), (2, (.caseOf ⟨"mul","s81"⟩ (.prim ⟨"mul","s82"⟩ .compare (.loc ⟨"mul","s83"⟩ 2) (.loc ⟨"mul","s84"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s85"⟩ (.call ⟨"mul","s86"⟩ 1 [(.loc ⟨"mul","s87"⟩ 3), (.lit ⟨"mul","s88"⟩ (.nat (1))), (.loc ⟨"mul","s89"⟩ 4)]) (.lit ⟨"mul","s90"⟩ (.nat (0))))), (1, (.get ⟨"mul","s91"⟩ (.call ⟨"mul","s92"⟩ 1 [(.loc ⟨"mul","s93"⟩ 4), (.lit ⟨"mul","s94"⟩ (.nat (1))), (.loc ⟨"mul","s95"⟩ 3)]) (.lit ⟨"mul","s96"⟩ (.nat (0))))), (2, (.get ⟨"mul","s97"⟩ (.call ⟨"mul","s98"⟩ 1 [(.loc ⟨"mul","s99"⟩ 4), (.lit ⟨"mul","s100"⟩ (.nat (1))), (.loc ⟨"mul","s101"⟩ 3)]) (.lit ⟨"mul","s102"⟩ (.nat (0)))))] none))] none) (.nat (c)) ((localQuote.price + literalQuote.price + (compareQuote (y) (0)).price) + ((localQuote.price + localQuote.price + (compareQuote (x) (y)).price) + (((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)))) := computes_caseOf hh6 rfl hh16
++          have hh18 : Computes shelf [(.nat (x)), (.nat (y))] (.caseOf ⟨"mul","s0"⟩ (.prim ⟨"mul","s1"⟩ .compare (.loc ⟨"mul","s2"⟩ 0) (.lit ⟨"mul","s3"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.caseOf ⟨"mul","s4"⟩ (.prim ⟨"mul","s5"⟩ .compare (.loc ⟨"mul","s6"⟩ 2) (.lit ⟨"mul","s7"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.caseOf ⟨"mul","s8"⟩ (.prim ⟨"mul","s9"⟩ .compare (.loc ⟨"mul","s10"⟩ 2) (.loc ⟨"mul","s11"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s12"⟩ (.call ⟨"mul","s13"⟩ 1 [(.loc ⟨"mul","s14"⟩ 3), (.lit ⟨"mul","s15"⟩ (.nat (1))), (.loc ⟨"mul","s16"⟩ 4)]) (.lit ⟨"mul","s17"⟩ (.nat (0))))), (1, (.get ⟨"mul","s18"⟩ (.call ⟨"mul","s19"⟩ 1 [(.loc ⟨"mul","s20"⟩ 4), (.lit ⟨"mul","s21"⟩ (.nat (1))), (.loc ⟨"mul","s22"⟩ 3)]) (.lit ⟨"mul","s23"⟩ (.nat (0))))), (2, (.get ⟨"mul","s24"⟩ (.call ⟨"mul","s25"⟩ 1 [(.loc ⟨"mul","s26"⟩ 4), (.lit ⟨"mul","s27"⟩ (.nat (1))), (.loc ⟨"mul","s28"⟩ 3)]) (.lit ⟨"mul","s29"⟩ (.nat (0)))))] none)), (1, (.lit ⟨"mul","s30"⟩ (.nat (0)))), (2, (.caseOf ⟨"mul","s31"⟩ (.prim ⟨"mul","s32"⟩ .compare (.loc ⟨"mul","s33"⟩ 2) (.loc ⟨"mul","s34"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s35"⟩ (.call ⟨"mul","s36"⟩ 1 [(.loc ⟨"mul","s37"⟩ 3), (.lit ⟨"mul","s38"⟩ (.nat (1))), (.loc ⟨"mul","s39"⟩ 4)]) (.lit ⟨"mul","s40"⟩ (.nat (0))))), (1, (.get ⟨"mul","s41"⟩ (.call ⟨"mul","s42"⟩ 1 [(.loc ⟨"mul","s43"⟩ 4), (.lit ⟨"mul","s44"⟩ (.nat (1))), (.loc ⟨"mul","s45"⟩ 3)]) (.lit ⟨"mul","s46"⟩ (.nat (0))))), (2, (.get ⟨"mul","s47"⟩ (.call ⟨"mul","s48"⟩ 1 [(.loc ⟨"mul","s49"⟩ 4), (.lit ⟨"mul","s50"⟩ (.nat (1))), (.loc ⟨"mul","s51"⟩ 3)]) (.lit ⟨"mul","s52"⟩ (.nat (0)))))] none))] none)), (1, (.lit ⟨"mul","s53"⟩ (.nat (0)))), (2, (.caseOf ⟨"mul","s54"⟩ (.prim ⟨"mul","s55"⟩ .compare (.loc ⟨"mul","s56"⟩ 2) (.lit ⟨"mul","s57"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.caseOf ⟨"mul","s58"⟩ (.prim ⟨"mul","s59"⟩ .compare (.loc ⟨"mul","s60"⟩ 2) (.loc ⟨"mul","s61"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s62"⟩ (.call ⟨"mul","s63"⟩ 1 [(.loc ⟨"mul","s64"⟩ 3), (.lit ⟨"mul","s65"⟩ (.nat (1))), (.loc ⟨"mul","s66"⟩ 4)]) (.lit ⟨"mul","s67"⟩ (.nat (0))))), (1, (.get ⟨"mul","s68"⟩ (.call ⟨"mul","s69"⟩ 1 [(.loc ⟨"mul","s70"⟩ 4), (.lit ⟨"mul","s71"⟩ (.nat (1))), (.loc ⟨"mul","s72"⟩ 3)]) (.lit ⟨"mul","s73"⟩ (.nat (0))))), (2, (.get ⟨"mul","s74"⟩ (.call ⟨"mul","s75"⟩ 1 [(.loc ⟨"mul","s76"⟩ 4), (.lit ⟨"mul","s77"⟩ (.nat (1))), (.loc ⟨"mul","s78"⟩ 3)]) (.lit ⟨"mul","s79"⟩ (.nat (0)))))] none)), (1, (.lit ⟨"mul","s80"⟩ (.nat (0)))), (2, (.caseOf ⟨"mul","s81"⟩ (.prim ⟨"mul","s82"⟩ .compare (.loc ⟨"mul","s83"⟩ 2) (.loc ⟨"mul","s84"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s85"⟩ (.call ⟨"mul","s86"⟩ 1 [(.loc ⟨"mul","s87"⟩ 3), (.lit ⟨"mul","s88"⟩ (.nat (1))), (.loc ⟨"mul","s89"⟩ 4)]) (.lit ⟨"mul","s90"⟩ (.nat (0))))), (1, (.get ⟨"mul","s91"⟩ (.call ⟨"mul","s92"⟩ 1 [(.loc ⟨"mul","s93"⟩ 4), (.lit ⟨"mul","s94"⟩ (.nat (1))), (.loc ⟨"mul","s95"⟩ 3)]) (.lit ⟨"mul","s96"⟩ (.nat (0))))), (2, (.get ⟨"mul","s97"⟩ (.call ⟨"mul","s98"⟩ 1 [(.loc ⟨"mul","s99"⟩ 4), (.lit ⟨"mul","s100"⟩ (.nat (1))), (.loc ⟨"mul","s101"⟩ 3)]) (.lit ⟨"mul","s102"⟩ (.nat (0)))))] none))] none))] none) (.nat (c)) ((localQuote.price + literalQuote.price + (compareQuote (x) (0)).price) + ((localQuote.price + literalQuote.price + (compareQuote (y) (0)).price) + ((localQuote.price + localQuote.price + (compareQuote (x) (y)).price) + (((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0))))) := computes_caseOf hh3 rfl hh17
++          exact ⟨_,hcprod ▸ hh18⟩
++        ·
++          obtain ⟨c,r,p,hrec,hinv,hr⟩ := ladder y 1 x (by decide)
++          have hr0 : r=0 := by omega
++          subst r
++          rw [Nat.mul_one] at hrec
++          have hcprod : c=x*y := by simpa [Nat.mul_comm] using hinv
++          have hh1 : Computes shelf [(.nat (x)), (.nat (y))] (.loc ⟨"mul","s2"⟩ 0) (.nat (x)) localQuote.price := computes_loc rfl
++          have hh2 : Computes shelf [(.nat (x)), (.nat (y))] (.lit ⟨"mul","s3"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++          have hh3 : Computes shelf [(.nat (x)), (.nat (y))] (.prim ⟨"mul","s1"⟩ .compare (.loc ⟨"mul","s2"⟩ 0) (.lit ⟨"mul","s3"⟩ (.nat (0)))) (.case ⟨"order",3⟩ 2 (.tuple [])) (localQuote.price + literalQuote.price + (compareQuote (x) (0)).price) := by
++            have hh : 0 < x := by omega
++            have hc := computes_compare (s := ⟨"mul","s1"⟩) hh1 hh2
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (x < 0) from by omega), ite_eq_right (show ¬ (x = 0) from by omega)] using hc
++          have hh4 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s56"⟩ 2) (.nat (y)) localQuote.price := computes_loc rfl
++          have hh5 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y))] (.lit ⟨"mul","s57"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++          have hh6 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y))] (.prim ⟨"mul","s55"⟩ .compare (.loc ⟨"mul","s56"⟩ 2) (.lit ⟨"mul","s57"⟩ (.nat (0)))) (.case ⟨"order",3⟩ 2 (.tuple [])) (localQuote.price + literalQuote.price + (compareQuote (y) (0)).price) := by
++            have hh : 0 < y := by omega
++            have hc := computes_compare (s := ⟨"mul","s55"⟩) hh4 hh5
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (y < 0) from by omega), ite_eq_right (show ¬ (y = 0) from by omega)] using hc
++          have hh7 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s83"⟩ 2) (.nat (x)) localQuote.price := computes_loc rfl
++          have hh8 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s84"⟩ 3) (.nat (y)) localQuote.price := computes_loc rfl
++          have hh9 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.prim ⟨"mul","s82"⟩ .compare (.loc ⟨"mul","s83"⟩ 2) (.loc ⟨"mul","s84"⟩ 3)) (.case ⟨"order",3⟩ 2 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (x) (y)).price) := by
++            have hh : y < x := by omega
++            have hc := computes_compare (s := ⟨"mul","s82"⟩) hh7 hh8
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (x < y) from by omega), ite_eq_right (show ¬ (x = y) from by omega)] using hc
++          have hh10 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s99"⟩ 4) (.nat (y)) localQuote.price := computes_loc rfl
++          have hh11 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.lit ⟨"mul","s100"⟩ (.nat (1))) (.nat (1)) literalQuote.price := computes_lit
++          have hh12 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.loc ⟨"mul","s101"⟩ 3) (.nat (x)) localQuote.price := computes_loc rfl
++          have hh13 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.call ⟨"mul","s98"⟩ 1 [(.loc ⟨"mul","s99"⟩ 4), (.lit ⟨"mul","s100"⟩ (.nat (1))), (.loc ⟨"mul","s101"⟩ 3)]) (.tuple [(.nat (c)), (.nat (0))]) ((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) := computes_call (obtains_cons hh10 (obtains_cons hh11 (obtains_one hh12))) rfl rfl hrec
++          have hh14 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.lit ⟨"mul","s102"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++          have hh15 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.get ⟨"mul","s97"⟩ (.call ⟨"mul","s98"⟩ 1 [(.loc ⟨"mul","s99"⟩ 4), (.lit ⟨"mul","s100"⟩ (.nat (1))), (.loc ⟨"mul","s101"⟩ 3)]) (.lit ⟨"mul","s102"⟩ (.nat (0)))) (.nat (c)) (((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) := computes_get_inside hh13 hh14 rfl
++          have hh16 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y))] (.caseOf ⟨"mul","s81"⟩ (.prim ⟨"mul","s82"⟩ .compare (.loc ⟨"mul","s83"⟩ 2) (.loc ⟨"mul","s84"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s85"⟩ (.call ⟨"mul","s86"⟩ 1 [(.loc ⟨"mul","s87"⟩ 3), (.lit ⟨"mul","s88"⟩ (.nat (1))), (.loc ⟨"mul","s89"⟩ 4)]) (.lit ⟨"mul","s90"⟩ (.nat (0))))), (1, (.get ⟨"mul","s91"⟩ (.call ⟨"mul","s92"⟩ 1 [(.loc ⟨"mul","s93"⟩ 4), (.lit ⟨"mul","s94"⟩ (.nat (1))), (.loc ⟨"mul","s95"⟩ 3)]) (.lit ⟨"mul","s96"⟩ (.nat (0))))), (2, (.get ⟨"mul","s97"⟩ (.call ⟨"mul","s98"⟩ 1 [(.loc ⟨"mul","s99"⟩ 4), (.lit ⟨"mul","s100"⟩ (.nat (1))), (.loc ⟨"mul","s101"⟩ 3)]) (.lit ⟨"mul","s102"⟩ (.nat (0)))))] none) (.nat (c)) ((localQuote.price + localQuote.price + (compareQuote (x) (y)).price) + (((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0))) := computes_caseOf hh9 rfl hh15
++          have hh17 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y))] (.caseOf ⟨"mul","s54"⟩ (.prim ⟨"mul","s55"⟩ .compare (.loc ⟨"mul","s56"⟩ 2) (.lit ⟨"mul","s57"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.caseOf ⟨"mul","s58"⟩ (.prim ⟨"mul","s59"⟩ .compare (.loc ⟨"mul","s60"⟩ 2) (.loc ⟨"mul","s61"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s62"⟩ (.call ⟨"mul","s63"⟩ 1 [(.loc ⟨"mul","s64"⟩ 3), (.lit ⟨"mul","s65"⟩ (.nat (1))), (.loc ⟨"mul","s66"⟩ 4)]) (.lit ⟨"mul","s67"⟩ (.nat (0))))), (1, (.get ⟨"mul","s68"⟩ (.call ⟨"mul","s69"⟩ 1 [(.loc ⟨"mul","s70"⟩ 4), (.lit ⟨"mul","s71"⟩ (.nat (1))), (.loc ⟨"mul","s72"⟩ 3)]) (.lit ⟨"mul","s73"⟩ (.nat (0))))), (2, (.get ⟨"mul","s74"⟩ (.call ⟨"mul","s75"⟩ 1 [(.loc ⟨"mul","s76"⟩ 4), (.lit ⟨"mul","s77"⟩ (.nat (1))), (.loc ⟨"mul","s78"⟩ 3)]) (.lit ⟨"mul","s79"⟩ (.nat (0)))))] none)), (1, (.lit ⟨"mul","s80"⟩ (.nat (0)))), (2, (.caseOf ⟨"mul","s81"⟩ (.prim ⟨"mul","s82"⟩ .compare (.loc ⟨"mul","s83"⟩ 2) (.loc ⟨"mul","s84"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s85"⟩ (.call ⟨"mul","s86"⟩ 1 [(.loc ⟨"mul","s87"⟩ 3), (.lit ⟨"mul","s88"⟩ (.nat (1))), (.loc ⟨"mul","s89"⟩ 4)]) (.lit ⟨"mul","s90"⟩ (.nat (0))))), (1, (.get ⟨"mul","s91"⟩ (.call ⟨"mul","s92"⟩ 1 [(.loc ⟨"mul","s93"⟩ 4), (.lit ⟨"mul","s94"⟩ (.nat (1))), (.loc ⟨"mul","s95"⟩ 3)]) (.lit ⟨"mul","s96"⟩ (.nat (0))))), (2, (.get ⟨"mul","s97"⟩ (.call ⟨"mul","s98"⟩ 1 [(.loc ⟨"mul","s99"⟩ 4), (.lit ⟨"mul","s100"⟩ (.nat (1))), (.loc ⟨"mul","s101"⟩ 3)]) (.lit ⟨"mul","s102"⟩ (.nat (0)))))] none))] none) (.nat (c)) ((localQuote.price + literalQuote.price + (compareQuote (y) (0)).price) + ((localQuote.price + localQuote.price + (compareQuote (x) (y)).price) + (((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)))) := computes_caseOf hh6 rfl hh16
++          have hh18 : Computes shelf [(.nat (x)), (.nat (y))] (.caseOf ⟨"mul","s0"⟩ (.prim ⟨"mul","s1"⟩ .compare (.loc ⟨"mul","s2"⟩ 0) (.lit ⟨"mul","s3"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.caseOf ⟨"mul","s4"⟩ (.prim ⟨"mul","s5"⟩ .compare (.loc ⟨"mul","s6"⟩ 2) (.lit ⟨"mul","s7"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.caseOf ⟨"mul","s8"⟩ (.prim ⟨"mul","s9"⟩ .compare (.loc ⟨"mul","s10"⟩ 2) (.loc ⟨"mul","s11"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s12"⟩ (.call ⟨"mul","s13"⟩ 1 [(.loc ⟨"mul","s14"⟩ 3), (.lit ⟨"mul","s15"⟩ (.nat (1))), (.loc ⟨"mul","s16"⟩ 4)]) (.lit ⟨"mul","s17"⟩ (.nat (0))))), (1, (.get ⟨"mul","s18"⟩ (.call ⟨"mul","s19"⟩ 1 [(.loc ⟨"mul","s20"⟩ 4), (.lit ⟨"mul","s21"⟩ (.nat (1))), (.loc ⟨"mul","s22"⟩ 3)]) (.lit ⟨"mul","s23"⟩ (.nat (0))))), (2, (.get ⟨"mul","s24"⟩ (.call ⟨"mul","s25"⟩ 1 [(.loc ⟨"mul","s26"⟩ 4), (.lit ⟨"mul","s27"⟩ (.nat (1))), (.loc ⟨"mul","s28"⟩ 3)]) (.lit ⟨"mul","s29"⟩ (.nat (0)))))] none)), (1, (.lit ⟨"mul","s30"⟩ (.nat (0)))), (2, (.caseOf ⟨"mul","s31"⟩ (.prim ⟨"mul","s32"⟩ .compare (.loc ⟨"mul","s33"⟩ 2) (.loc ⟨"mul","s34"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s35"⟩ (.call ⟨"mul","s36"⟩ 1 [(.loc ⟨"mul","s37"⟩ 3), (.lit ⟨"mul","s38"⟩ (.nat (1))), (.loc ⟨"mul","s39"⟩ 4)]) (.lit ⟨"mul","s40"⟩ (.nat (0))))), (1, (.get ⟨"mul","s41"⟩ (.call ⟨"mul","s42"⟩ 1 [(.loc ⟨"mul","s43"⟩ 4), (.lit ⟨"mul","s44"⟩ (.nat (1))), (.loc ⟨"mul","s45"⟩ 3)]) (.lit ⟨"mul","s46"⟩ (.nat (0))))), (2, (.get ⟨"mul","s47"⟩ (.call ⟨"mul","s48"⟩ 1 [(.loc ⟨"mul","s49"⟩ 4), (.lit ⟨"mul","s50"⟩ (.nat (1))), (.loc ⟨"mul","s51"⟩ 3)]) (.lit ⟨"mul","s52"⟩ (.nat (0)))))] none))] none)), (1, (.lit ⟨"mul","s53"⟩ (.nat (0)))), (2, (.caseOf ⟨"mul","s54"⟩ (.prim ⟨"mul","s55"⟩ .compare (.loc ⟨"mul","s56"⟩ 2) (.lit ⟨"mul","s57"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.caseOf ⟨"mul","s58"⟩ (.prim ⟨"mul","s59"⟩ .compare (.loc ⟨"mul","s60"⟩ 2) (.loc ⟨"mul","s61"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s62"⟩ (.call ⟨"mul","s63"⟩ 1 [(.loc ⟨"mul","s64"⟩ 3), (.lit ⟨"mul","s65"⟩ (.nat (1))), (.loc ⟨"mul","s66"⟩ 4)]) (.lit ⟨"mul","s67"⟩ (.nat (0))))), (1, (.get ⟨"mul","s68"⟩ (.call ⟨"mul","s69"⟩ 1 [(.loc ⟨"mul","s70"⟩ 4), (.lit ⟨"mul","s71"⟩ (.nat (1))), (.loc ⟨"mul","s72"⟩ 3)]) (.lit ⟨"mul","s73"⟩ (.nat (0))))), (2, (.get ⟨"mul","s74"⟩ (.call ⟨"mul","s75"⟩ 1 [(.loc ⟨"mul","s76"⟩ 4), (.lit ⟨"mul","s77"⟩ (.nat (1))), (.loc ⟨"mul","s78"⟩ 3)]) (.lit ⟨"mul","s79"⟩ (.nat (0)))))] none)), (1, (.lit ⟨"mul","s80"⟩ (.nat (0)))), (2, (.caseOf ⟨"mul","s81"⟩ (.prim ⟨"mul","s82"⟩ .compare (.loc ⟨"mul","s83"⟩ 2) (.loc ⟨"mul","s84"⟩ 3)) ⟨"order",3⟩ [(0, (.get ⟨"mul","s85"⟩ (.call ⟨"mul","s86"⟩ 1 [(.loc ⟨"mul","s87"⟩ 3), (.lit ⟨"mul","s88"⟩ (.nat (1))), (.loc ⟨"mul","s89"⟩ 4)]) (.lit ⟨"mul","s90"⟩ (.nat (0))))), (1, (.get ⟨"mul","s91"⟩ (.call ⟨"mul","s92"⟩ 1 [(.loc ⟨"mul","s93"⟩ 4), (.lit ⟨"mul","s94"⟩ (.nat (1))), (.loc ⟨"mul","s95"⟩ 3)]) (.lit ⟨"mul","s96"⟩ (.nat (0))))), (2, (.get ⟨"mul","s97"⟩ (.call ⟨"mul","s98"⟩ 1 [(.loc ⟨"mul","s99"⟩ 4), (.lit ⟨"mul","s100"⟩ (.nat (1))), (.loc ⟨"mul","s101"⟩ 3)]) (.lit ⟨"mul","s102"⟩ (.nat (0)))))] none))] none))] none) (.nat (c)) ((localQuote.price + literalQuote.price + (compareQuote (x) (0)).price) + ((localQuote.price + literalQuote.price + (compareQuote (y) (0)).price) + ((localQuote.price + localQuote.price + (compareQuote (x) (y)).price) + (((localQuote.price + (literalQuote.price + localQuote.price)) + callQuote.price + p) + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0))))) := computes_caseOf hh3 rfl hh17
++          exact ⟨_,hcprod ▸ hh18⟩
++#print axioms multiply
++theorem pairPositive (x y p q : Nat) : ∃ price, Computes shelf [.nat x,.nat y,.nat p,.nat q,.nat 0] (root pairDef) (if x=p ∧ y=q then .case ⟨"pell",3⟩ 0 .empty else .case truth 0 .empty) price := by
++  by_cases hxp : x<p
++  ·
++    have hh1 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s2"⟩ 0) (.nat (x)) localQuote.price := computes_loc rfl
++    have hh2 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s3"⟩ 2) (.nat (p)) localQuote.price := computes_loc rfl
++    have hh3 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) (.case ⟨"order",3⟩ 0 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (x) (p)).price) := by
++      have hh : x < p := by omega
++      have hc := computes_compare (s := ⟨"pair","s1"⟩) hh1 hh2
++      simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_left hh] using hc
++    have hh4 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.lit ⟨"pair","s5"⟩ (.tuple [])) (.tuple []) literalQuote.price := computes_lit
++    have hh5 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.cas ⟨"pair","s4"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s5"⟩ (.tuple []))) (.case ⟨"truth",2⟩ 0 (.tuple [])) (literalQuote.price + (caseQuote (.tuple [])).price) := computes_cas hh4
++    have hh6 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s0"⟩ (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s4"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s5"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s6"⟩ (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s24"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s25"⟩ (.tuple []))))] none) (.case ⟨"truth",2⟩ 0 (.tuple [])) ((localQuote.price + localQuote.price + (compareQuote (x) (p)).price) + (literalQuote.price + (caseQuote (.tuple [])).price)) := computes_caseOf hh3 rfl hh5
++    exact ⟨_,by rw [ite_eq_right (by omega : ¬(x=p ∧ y=q))]; exact hh6⟩
++  · by_cases hxe : x=p
++    · by_cases hyq : y<q
++      ·
++        have hh1 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s2"⟩ 0) (.nat (x)) localQuote.price := computes_loc rfl
++        have hh2 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s3"⟩ 2) (.nat (p)) localQuote.price := computes_loc rfl
++        have hh3 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (x) (p)).price) := by
++          have hh : x = p := by omega
++          have hc := computes_compare (s := ⟨"pair","s1"⟩) hh1 hh2
++          simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (x < p) from by omega), ite_eq_left hh] using hc
++        have hh4 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s8"⟩ 2) (.nat (y)) localQuote.price := computes_loc rfl
++        have hh5 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s9"⟩ 4) (.nat (q)) localQuote.price := computes_loc rfl
++        have hh6 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) (.case ⟨"order",3⟩ 0 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (y) (q)).price) := by
++          have hh : y < q := by omega
++          have hc := computes_compare (s := ⟨"pair","s7"⟩) hh4 hh5
++          simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_left hh] using hc
++        have hh7 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.lit ⟨"pair","s11"⟩ (.tuple [])) (.tuple []) literalQuote.price := computes_lit
++        have hh8 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple []))) (.case ⟨"truth",2⟩ 0 (.tuple [])) (literalQuote.price + (caseQuote (.tuple [])).price) := computes_cas hh7
++        have hh9 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s6"⟩ (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))))] none) (.case ⟨"truth",2⟩ 0 (.tuple [])) ((localQuote.price + localQuote.price + (compareQuote (y) (q)).price) + (literalQuote.price + (caseQuote (.tuple [])).price)) := computes_caseOf hh6 rfl hh8
++        have hh10 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s0"⟩ (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s4"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s5"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s6"⟩ (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s24"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s25"⟩ (.tuple []))))] none) (.case ⟨"truth",2⟩ 0 (.tuple [])) ((localQuote.price + localQuote.price + (compareQuote (x) (p)).price) + ((localQuote.price + localQuote.price + (compareQuote (y) (q)).price) + (literalQuote.price + (caseQuote (.tuple [])).price))) := computes_caseOf hh3 rfl hh9
++        exact ⟨_,by rw [ite_eq_right (by omega : ¬(x=p ∧ y=q))]; exact hh10⟩
++      · by_cases hye : y=q
++        ·
++          have hh1 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s2"⟩ 0) (.nat (x)) localQuote.price := computes_loc rfl
++          have hh2 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s3"⟩ 2) (.nat (p)) localQuote.price := computes_loc rfl
++          have hh3 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (x) (p)).price) := by
++            have hh : x = p := by omega
++            have hc := computes_compare (s := ⟨"pair","s1"⟩) hh1 hh2
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (x < p) from by omega), ite_eq_left hh] using hc
++          have hh4 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s8"⟩ 2) (.nat (y)) localQuote.price := computes_loc rfl
++          have hh5 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s9"⟩ 4) (.nat (q)) localQuote.price := computes_loc rfl
++          have hh6 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (y) (q)).price) := by
++            have hh : y = q := by omega
++            have hc := computes_compare (s := ⟨"pair","s7"⟩) hh4 hh5
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (y < q) from by omega), ite_eq_left hh] using hc
++          have hh7 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s14"⟩ 6) (.nat (0)) localQuote.price := computes_loc rfl
++          have hh8 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.lit ⟨"pair","s15"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++          have hh9 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + literalQuote.price + (compareQuote (0) (0)).price) := by
++            have hh : 0 = 0 := by omega
++            have hc := computes_compare (s := ⟨"pair","s13"⟩) hh7 hh8
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (0 < 0) from by omega), ite_eq_left hh] using hc
++          have hh10 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.lit ⟨"pair","s19"⟩ (.tuple [])) (.tuple []) literalQuote.price := computes_lit
++          have hh11 : Computes shelf [(.tuple []), (.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple []))) (.case ⟨"pell",3⟩ 0 (.tuple [])) (literalQuote.price + (caseQuote (.tuple [])).price) := computes_cas hh10
++          have hh12 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none) (.case ⟨"pell",3⟩ 0 (.tuple [])) ((localQuote.price + literalQuote.price + (compareQuote (0) (0)).price) + (literalQuote.price + (caseQuote (.tuple [])).price)) := computes_caseOf hh9 rfl hh11
++          have hh13 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s6"⟩ (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))))] none) (.case ⟨"pell",3⟩ 0 (.tuple [])) ((localQuote.price + localQuote.price + (compareQuote (y) (q)).price) + ((localQuote.price + literalQuote.price + (compareQuote (0) (0)).price) + (literalQuote.price + (caseQuote (.tuple [])).price))) := computes_caseOf hh6 rfl hh12
++          have hh14 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s0"⟩ (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s4"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s5"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s6"⟩ (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s24"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s25"⟩ (.tuple []))))] none) (.case ⟨"pell",3⟩ 0 (.tuple [])) ((localQuote.price + localQuote.price + (compareQuote (x) (p)).price) + ((localQuote.price + localQuote.price + (compareQuote (y) (q)).price) + ((localQuote.price + literalQuote.price + (compareQuote (0) (0)).price) + (literalQuote.price + (caseQuote (.tuple [])).price)))) := computes_caseOf hh3 rfl hh13
++          exact ⟨_,by rw [ite_eq_left ⟨hxe,hye⟩]; exact hh14⟩
++        ·
++          have hh1 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s2"⟩ 0) (.nat (x)) localQuote.price := computes_loc rfl
++          have hh2 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s3"⟩ 2) (.nat (p)) localQuote.price := computes_loc rfl
++          have hh3 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (x) (p)).price) := by
++            have hh : x = p := by omega
++            have hc := computes_compare (s := ⟨"pair","s1"⟩) hh1 hh2
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (x < p) from by omega), ite_eq_left hh] using hc
++          have hh4 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s8"⟩ 2) (.nat (y)) localQuote.price := computes_loc rfl
++          have hh5 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s9"⟩ 4) (.nat (q)) localQuote.price := computes_loc rfl
++          have hh6 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) (.case ⟨"order",3⟩ 2 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (y) (q)).price) := by
++            have hh : q < y := by omega
++            have hc := computes_compare (s := ⟨"pair","s7"⟩) hh4 hh5
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (y < q) from by omega), ite_eq_right (show ¬ (y = q) from by omega)] using hc
++          have hh7 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.lit ⟨"pair","s23"⟩ (.tuple [])) (.tuple []) literalQuote.price := computes_lit
++          have hh8 : Computes shelf [(.tuple []), (.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))) (.case ⟨"truth",2⟩ 0 (.tuple [])) (literalQuote.price + (caseQuote (.tuple [])).price) := computes_cas hh7
++          have hh9 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s6"⟩ (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))))] none) (.case ⟨"truth",2⟩ 0 (.tuple [])) ((localQuote.price + localQuote.price + (compareQuote (y) (q)).price) + (literalQuote.price + (caseQuote (.tuple [])).price)) := computes_caseOf hh6 rfl hh8
++          have hh10 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s0"⟩ (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s4"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s5"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s6"⟩ (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s24"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s25"⟩ (.tuple []))))] none) (.case ⟨"truth",2⟩ 0 (.tuple [])) ((localQuote.price + localQuote.price + (compareQuote (x) (p)).price) + ((localQuote.price + localQuote.price + (compareQuote (y) (q)).price) + (literalQuote.price + (caseQuote (.tuple [])).price))) := computes_caseOf hh3 rfl hh9
++          exact ⟨_,by rw [ite_eq_right (by omega : ¬(x=p ∧ y=q))]; exact hh10⟩
++    ·
++      have hh1 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s2"⟩ 0) (.nat (x)) localQuote.price := computes_loc rfl
++      have hh2 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.loc ⟨"pair","s3"⟩ 2) (.nat (p)) localQuote.price := computes_loc rfl
++      have hh3 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) (.case ⟨"order",3⟩ 2 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (x) (p)).price) := by
++        have hh : p < x := by omega
++        have hc := computes_compare (s := ⟨"pair","s1"⟩) hh1 hh2
++        simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (x < p) from by omega), ite_eq_right (show ¬ (x = p) from by omega)] using hc
++      have hh4 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.lit ⟨"pair","s25"⟩ (.tuple [])) (.tuple []) literalQuote.price := computes_lit
++      have hh5 : Computes shelf [(.tuple []), (.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.cas ⟨"pair","s24"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s25"⟩ (.tuple []))) (.case ⟨"truth",2⟩ 0 (.tuple [])) (literalQuote.price + (caseQuote (.tuple [])).price) := computes_cas hh4
++      have hh6 : Computes shelf [(.nat (x)), (.nat (y)), (.nat (p)), (.nat (q)), (.nat (0))] (.caseOf ⟨"pair","s0"⟩ (.prim ⟨"pair","s1"⟩ .compare (.loc ⟨"pair","s2"⟩ 0) (.loc ⟨"pair","s3"⟩ 2)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s4"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s5"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s6"⟩ (.prim ⟨"pair","s7"⟩ .compare (.loc ⟨"pair","s8"⟩ 2) (.loc ⟨"pair","s9"⟩ 4)) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s10"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s11"⟩ (.tuple [])))), (1, (.caseOf ⟨"pair","s12"⟩ (.prim ⟨"pair","s13"⟩ .compare (.loc ⟨"pair","s14"⟩ 6) (.lit ⟨"pair","s15"⟩ (.nat (0)))) ⟨"order",3⟩ [(0, (.cas ⟨"pair","s16"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s17"⟩ (.tuple [])))), (1, (.cas ⟨"pair","s18"⟩ ⟨"pell",3⟩ 0 (.lit ⟨"pair","s19"⟩ (.tuple [])))), (2, (.cas ⟨"pair","s20"⟩ ⟨"pell",3⟩ 1 (.lit ⟨"pair","s21"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s22"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s23"⟩ (.tuple []))))] none)), (2, (.cas ⟨"pair","s24"⟩ ⟨"truth",2⟩ 0 (.lit ⟨"pair","s25"⟩ (.tuple []))))] none) (.case ⟨"truth",2⟩ 0 (.tuple [])) ((localQuote.price + localQuote.price + (compareQuote (x) (p)).price) + (literalQuote.price + (caseQuote (.tuple [])).price)) := computes_caseOf hh3 rfl hh5
++      exact ⟨_,by rw [ite_eq_right (by omega : ¬(x=p ∧ y=q))]; exact hh6⟩
++#print axioms pairPositive
++end Proof506
++
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Pell10/LoopBridge.lean
+@@ -0,0 +1,83 @@
++import LoomE3.Programs.Loop
++import LoomE3.Programs.Pell10.Shelf10
++import LoomE3.Programs.Pell10.Period
++
++namespace LoomE3
++open LoomE3 Pell Pell501
++namespace Shelf10
++def loopRoot : Expr :=
++  match loopDef.body with
++  | .plain e => e
++  | .ruled _ => .lit ⟨"loop","unreachable"⟩ .empty
++def mainRoot : Expr :=
++  match mainDef.body with
++  | .plain e => e
++  | .ruled _ => .lit ⟨"main","unreachable"⟩ .empty
++def pv (r : Pell501.Row) : Value := .tuple [.nat r.1,.nat r.2.1,.nat r.2.2]
++def periodV (rs : List Pell501.Row) : Value := .tuple (rs.map pv)
++def inputV (d a0 x y : Nat) (rs : List Pell501.Row) : Value :=
++  .tuple [.nat d,.nat x,.nat y,.nat 0,.nat a0,periodV rs]
++def before (d a0 i : Nat) : Nat × Nat × Nat × Nat :=
++  match i with
++  | 0 => (0,1,1,0)
++  | j+1 =>
++    let s:=state d a0 j
++    (s.r,s.p,s.s,s.q)
++def env (d a0 x y : Nat) (rs : List Pell501.Row) (i : Nat) : List Value :=
++  let s:=state d a0 i
++  let (p2,p1,q2,q1):=before d a0 i
++  [.nat d,.nat a0,periodV rs,.nat rs.length,.nat i,.nat s.m,.nat s.z,.nat s.a,
++   .nat p2,.nat p1,.nat q2,.nat q1,.nat (i%2),.nat 0,.nat x,.nat y]
++def positiveReturn (d a0 x y : Nat) (rs : List Pell501.Row) : Value :=
++  if answer d a0 rs.length=(x,y) then .case ⟨"pell",3⟩ 0 .empty
++  else .case truth 0 .empty
++
++theorem convergentUpdate (d a0 i : Nat) :
++    let s := state d a0 i
++    let (p2,p1,q2,q1) := before d a0 i
++    s.a*p1+p2=s.p ∧ s.a*q1+q2=s.q := by
++  cases i <;> simp [state,next,Pell.start,before]
++
++/-- Explicit residual semantic premises: one main entry, every successful
++interior turn, and the complete final turn with finish/pair helper. The
++joined mathematical conclusion is not assumed as an actual evaluator fact. -/
++theorem joinedReturns (d a0 x y : Nat) (rs : List Pell501.Row) (n : Nat)
++    (_hn : n+1=rs.length)
++    (entryPrice finalPrice : Pair) (cost : Nat → Pair)
++    (entry : Passes shelf [inputV d a0 x y rs] mainRoot (env d a0 x y rs 0) loopRoot entryPrice)
++    (turn : ∀ j, j<n → Passes shelf (env d a0 x y rs j) loopRoot
++          (env d a0 x y rs (j+1)) loopRoot (cost j))
++    (last : Computes shelf (env d a0 x y rs n) loopRoot
++        (positiveReturn d a0 x y rs) finalPrice) :
++    Returns shelf (inputV d a0 x y rs) (positiveReturn d a0 x y rs)
++        (entryQuote.price + (entryPrice + (upTo cost n + finalPrice))) := by
++  have hloop := loop turn last
++  have hmain := entry.computes hloop
++  exact program_returns_whole (d:=mainDef) rfl rfl hmain
++
++theorem joinedSmallest (d a0 x y : Nat) (rs : List Pell501.Row) (n : Nat)
++    (hn : n+1=rs.length)
++    (h : floorBound d a0) (hc : checkedRows d a0 (Pell.start a0) rs)
++    (entryPrice finalPrice : Pair) (cost : Nat → Pair) (actualPrice : Pair)
++    (entry : Passes shelf [inputV d a0 x y rs] mainRoot (env d a0 x y rs 0) loopRoot entryPrice)
++    (turn : ∀ j, j<n → Passes shelf (env d a0 x y rs j) loopRoot
++          (env d a0 x y rs (j+1)) loopRoot (cost j))
++    (last : Computes shelf (env d a0 x y rs n) loopRoot
++        (positiveReturn d a0 x y rs) finalPrice)
++    (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧
++      ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X := by
++  have expected := joinedReturns d a0 x y rs n hn entryPrice finalPrice cost entry turn last
++  have he := (Returns.unique expected observed).1
++  unfold positiveReturn at he
++  split at he
++  · rename_i hanswer
++    exact checkedAnswerSmallest d a0 x y rs h hc hanswer
++  · simp [truth] at he
++
++#print axioms convergentUpdate
++#print axioms joinedReturns
++#print axioms joinedSmallest
++end Shelf10
++
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Pell10/PellLocal.lean
+@@ -0,0 +1,49 @@
++import LoomE3.Programs.LocalEval
++import LoomE3.Programs.Pell10.InverseEntry
++
++namespace LoomE3
++open LoomE3 Shelf10 Proof506 Entry506 Turn506 Finish506 JoinRows506 InverseEntry506
++open LoomE3.LocalEval
++namespace PellLocal511
++set_option maxRecDepth 100000
++set_option maxHeartbeats 16000000
++
++/-- Only named successful helpers and terminal calls are certified here. -/
++def oracle : Oracle
++  | 0, [.nat _] => some (.value (.nat 1))
++  | 2, [.nat x,.nat y] => some (.value (.nat (x*y)))
++  | 8, [.case c j (.tuple [])] =>
++    if c=order ∧ j<3 then some (.value (.nat (if j=1 then 1 else 0))) else none
++  | 4, args => some (.transfer args (root finishDef))
++  | 5, args => some (.transfer args (root loopDef))
++  | _,_ => none
++
++/-- Oracle calls are discharged by original, priced computation lemmas. -/
++theorem oracle_sound : OracleSound shelf oracle := by
++  intro env s f es vs p a hs ha
++  unfold oracle at ha
++  split at ha
++  · rename_i x
++    simp at ha; subst a
++    obtain ⟨q,hq⟩ := isnatNat x
++    exact ⟨_,computes_call hs rfl rfl hq⟩
++  · rename_i x y
++    simp at ha; subst a
++    obtain ⟨q,hq⟩ := multiply x y
++    exact ⟨_,computes_call hs rfl rfl hq⟩
++  · rename_i c j
++    split at ha
++    · rename_i h
++      obtain ⟨rfl,hj⟩ := h
++      have hj' : j=0 ∨ j=1 ∨ j=2 := by omega
++      rcases hj' with rfl | rfl | rfl <;> simp at ha <;> subst a
++      all_goals exact ⟨_,computes_call_ruled hs rfl rfl rfl computes_lit⟩
++    · contradiction
++  · simp at ha; subst a; exact ⟨_,passes_call hs rfl rfl⟩
++  · simp at ha; subst a; exact ⟨_,passes_call hs rfl rfl⟩
++  · contradiction
++
++#print axioms oracle_sound
++end PellLocal511
++
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Pell10/PellWhole.lean
+@@ -0,0 +1,161 @@
++import LoomE3.Programs.Pell10.InverseEntry
++import LoomE3.Programs.Pell10.Reject0
++import LoomE3.Programs.Pell10.Reject1
++import LoomE3.Programs.Pell10.Reject2
++
++namespace LoomE3
++open LoomE3 Shelf10 Pell Pell501 JoinRows506 InverseEntry506 Entry506 Turn506 Reject511
++set_option maxRecDepth 100000
++set_option maxHeartbeats 8000000
++namespace PellWhole511
++
++/-- Indexed formulation of the exact checking obligation for an original row. -/
++def goodRow (d a0 i n : Nat) (r : Pell501.Row) : Prop :=
++  rowOK d a0 (state d a0 i) r ∧
++  (i+1<n → 1<r.2.1) ∧ (i+1=n → r=(a0,1,2*a0))
++
++def allRows (d a0 s : Nat) (rs : List Pell501.Row) : Prop :=
++  ∀ j r, rs[j]?=some r → rowOK d a0 (state d a0 (s+j)) r ∧
++     (j+1<rs.length → 1<r.2.1) ∧ (j+1=rs.length → r=(a0,1,2*a0))
++
++/-- `checkedRows` is recovered from the exact indexed obligations; no unchecked row survives. -/
++theorem checkedFromIndices (d a0 s : Nat) (rs : List Pell501.Row)
++    (hn : 0<rs.length) (h : allRows d a0 s rs) : checkedRows d a0 (state d a0 s) rs := by
++  induction rs generalizing s with
++  | nil => simp at hn
++  | cons r rs ih =>
++    have hfirst := h 0 r rfl
++    cases rs with
++    | nil =>
++      change rowOK d a0 (state d a0 s) r ∧ r=(a0,1,2*a0)
++      exact ⟨by simpa using hfirst.1,hfirst.2.2 rfl⟩
++    | cons v vs =>
++      change rowOK d a0 (state d a0 s) r ∧ 1<r.2.1 ∧ checkedRows d a0 (state d a0 (s+1)) (v::vs)
++      refine ⟨by simpa using hfirst.1,hfirst.2.1 (by simp),ih (s:=s+1) (by simp) ?_⟩
++      intro j a ha
++      have hh := h (j+1) a (by simpa using ha)
++      have he : s+1+j=s+(j+1) := by omega
++      exact ⟨by simpa only [he] using hh.1,fun hj=>hh.2.1 (by simp at hj ⊢; omega),fun hj=>hh.2.2 (by simp at hj ⊢; omega)⟩
++
++/-- A valid nonfinal row suffices for one exact loop transfer; no premise about future rows. -/
++theorem interiorFromRow (d a0 x y : Nat) (rs : List Pell501.Row) (h : floorBound d a0)
++    (j : Nat) (hj : j+1<rs.length) (r : Pell501.Row) (hr : rs[j]?=some r)
++    (hok : rowOK d a0 (state d a0 j) r) (hz1 : 1<r.2.1) :
++    ∃ p, Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j+1)) loopRoot p := by
++  have hmap : (rs.map pv)[j]?=some (pv r) := by simp [List.getElem?_map,hr]
++  have hstep := rowMatches d a0 j r h hok
++  rcases r with ⟨M,Z,A⟩
++  obtain ⟨hM,hZ,hA,hrel,hnorm,hlow,hhigh⟩ := hok
++  have hM' : (state d a0 (j+1)).m=M := congrArg Prod.fst hstep
++  have hZ' : (state d a0 (j+1)).z=Z := congrArg (fun a : Pell501.Row => a.2.1) hstep
++  have hA' : (state d a0 (j+1)).a=A := congrArg (fun a : Pell501.Row => a.2.2) hstep
++  generalize hb : before d a0 j = b
++  rcases b with ⟨p2,p1,q2,q1⟩
++  have hup := convergentUpdate d a0 j
++  rw [hb] at hup; simp only at hup
++  have hlag := lag d a0 j
++  rw [hb] at hlag; simp only at hlag
++  obtain ⟨p,ht⟩ := interior d a0 x y j (state d a0 j).m (state d a0 j).z (state d a0 j).a
++    p2 p1 q2 q1 (j%2) M Z A (rs.map pv) hmap hZ hA hM hrel hnorm hlow hhigh (by simpa using hj) hz1
++  have hodd : 1-j%2=(j+1)%2 := by omega
++  refine ⟨p,?_⟩
++  simp only [env,hb,periodV] at ⊢
++  change Passes shelf _ loopRoot
++    ([.nat d,.nat a0,periodV rs,.nat rs.length,.nat (j+1),.nat (state d a0 (j+1)).m,
++      .nat (state d a0 (j+1)).z,.nat (state d a0 (j+1)).a,
++      .nat (state d a0 j).r,.nat (state d a0 j).p,.nat (state d a0 j).s,.nat (state d a0 j).q,
++      .nat ((j+1)%2),.nat 0,.nat x,.nat y]) loopRoot p
++  rw [hM',hZ',hA',hlag.1,hlag.2,←hup.1,←hup.2,←hodd]
++  have hroot : loopRoot=Proof506.root loopDef := rfl
++  rw [hroot]
++  simpa only [periodV,List.length_map] using ht
++
++/-- A bad row really computes the negative truth tag, not merely a paper predicate. -/
++theorem rejectFromRow (d a0 x y : Nat) (rs : List Pell501.Row)
++    (j : Nat) (hj : j<rs.length) (r : Pell501.Row) (hr : rs[j]?=some r)
++    (bad : ¬goodRow d a0 j rs.length r) :
++    ∃ p, Computes shelf (env d a0 x y rs j) loopRoot (.case truth 0 .empty) p := by
++  have hmap : (rs.map pv)[j]?=some (pv r) := by simp [List.getElem?_map,hr]
++  rcases r with ⟨M,Z,A⟩
++  generalize hb : before d a0 j = b
++  rcases b with ⟨p2,p1,q2,q1⟩
++  have hj' : j<(rs.map pv).length := by simpa using hj
++  have bad' : ¬ (M≤a0 ∧ 0<Z ∧ 0<A ∧ M+(state d a0 j).m=(state d a0 j).a*(state d a0 j).z ∧
++    d=M*M+(state d a0 j).z*Z ∧ A*Z≤a0+M ∧ a0+M<(A+1)*Z ∧
++    (j+1<(rs.map pv).length → 1<Z) ∧ (j+1=(rs.map pv).length → M=a0 ∧ Z=1 ∧ A=a0+a0)) := by
++    intro hc
++    apply bad
++    simp only [goodRow,rowOK,List.length_map,Prod.mk.injEq] at *
++    obtain ⟨h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := hc
++    exact ⟨⟨h1,h2,h3,h4,h5,h6,h7⟩,h8,fun h=>by obtain ⟨ha,hz,haa⟩:=h9 h; exact ⟨ha,hz,by omega⟩⟩
++  have hroot : loopRoot=Proof506.root loopDef := rfl
++  rw [hroot]
++  simp only [env,hb,periodV]
++  rw [←List.length_map (f:=pv)]
++  by_cases hm : M<a0
++  · exact reject0 d a0 x y j (state d a0 j).m (state d a0 j).z (state d a0 j).a p2 p1 q2 q1 (j%2) M Z A (rs.map pv) hmap hj' hm bad'
++  · by_cases heq : M=a0
++    · exact reject1 d a0 x y j (state d a0 j).m (state d a0 j).z (state d a0 j).a p2 p1 q2 q1 (j%2) M Z A (rs.map pv) hmap hj' heq bad'
++    · exact reject2 d a0 x y j (state d a0 j).m (state d a0 j).z (state d a0 j).a p2 p1 q2 q1 (j%2) M Z A (rs.map pv) hmap hj' (by omega) bad'
++
++/-- Entry succeeds with exact price from the already-inverted floor and length tests. -/
++theorem entryExact (d a0 x y : Nat) (rs : List Pell501.Row) (h : floorBound d a0) (ha0:0<a0) (hlen:0<rs.length) :
++    ∃ p, Passes shelf [inputV d a0 x y rs] mainRoot (env d a0 x y rs 0) loopRoot p := by
++  obtain ⟨p,hp⟩ := positiveEntry d x y a0 (rs.map pv) ha0 h.1 h.2 (by simpa using hlen)
++  refine ⟨p,?_⟩
++  have hm : mainRoot=Proof506.root mainDef := rfl
++  have hl : loopRoot=Proof506.root loopDef := rfl
++  rw [hm,hl]
++  simpa [inputV,periodV,env,state,Pell.start,before,List.length_map] using hp
++
++/-- Every indexed row is valid: a first bad row would give a complete truth.0 run. -/
++theorem rowInversion (d a0 x y : Nat) (rs : List Pell501.Row) (actualPrice : Pair)
++    (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice) :
++    checkedRows d a0 (Pell.start a0) rs := by
++  obtain ⟨hf,ha,hlen⟩ := positiveEntryNecessary d a0 x y rs actualPrice observed
++  obtain ⟨pe,he⟩ := entryExact d a0 x y rs hf ha hlen
++  have hprefix (n : Nat) : ∀ j, j<n → ∀ r, rs[j]?=some r → goodRow d a0 j rs.length r := by
++    induction n with
++    | zero => intro j hj; omega
++    | succ n ih =>
++      intro j hjn r hr
++      by_cases hh : j<n
++      · exact ih j hh r hr
++      have heq : j=n := by omega
++      subst n
++      have hj : j<rs.length := by
++        by_cases h : j<rs.length
++        · exact h
++        · have hn : rs[j]?=none := List.getElem?_eq_none (by omega); rw [hn] at hr; contradiction
++      by_cases hg : goodRow d a0 j rs.length r
++      · exact hg
++      · obtain ⟨pr,hrj⟩ := rejectFromRow d a0 x y rs j hj r hr hg
++        have ht (k : Nat) (hk : k<j) : ∃ p, Passes shelf (env d a0 x y rs k) loopRoot (env d a0 x y rs (k+1)) loopRoot p := by
++          obtain ⟨rr,hrr,_⟩ := mappedRow rs k (by omega)
++          obtain ⟨hok,hz,_⟩ := ih k hk rr hrr
++          exact interiorFromRow d a0 x y rs hf k (by omega) rr hrr hok (hz (by omega))
++        classical
++        let costs : Nat→Pair := fun k=>if hk:k<j then Classical.choose (ht k hk) else ⟨0,0⟩
++        have hturn (k : Nat) (hk:k<j) : Passes shelf (env d a0 x y rs k) loopRoot (env d a0 x y rs (k+1)) loopRoot (costs k) := by
++          simp only [costs,dite_eq_left hk]; exact Classical.choose_spec (ht k hk)
++        have hl := loop hturn hrj
++        have hm := he.computes hl
++        have hret := program_returns_whole (d:=mainDef) rfl rfl hm
++        have hv := (Returns.unique hret observed).1
++        exact False.elim (by simp [truth] at hv)
++  have hgood (j : Nat) (r : Pell501.Row) (hr : rs[j]?=some r) : goodRow d a0 j rs.length r :=
++    hprefix (j+1) j (by omega) r hr
++  exact checkedFromIndices d a0 0 rs hlen (fun j r hr=>by simpa [goodRow] using hgood j r hr)
++
++/-- Program 10: the actual positive-mode return proves both coordinates least. -/
++theorem smallest (d a0 x y : Nat) (rs : List Pell501.Row) (actualPrice : Pair)
++    (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧ ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X :=
++  smallestFromObservedRows d a0 x y rs actualPrice observed (rowInversion d a0 x y rs actualPrice)
++
++#print axioms checkedFromIndices
++#print axioms rowInversion
++#print axioms smallest
++end PellWhole511
++
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Pell10/Period.lean
+@@ -0,0 +1,433 @@
++import LoomE3.Programs.Pell
++
++namespace LoomE3
++
++namespace Pell501
++open Pell
++
++def data (u : State) : Nat × Nat × Nat := (u.m,u.z,u.a)
++def complete (d a0 : Nat) (L : Nat) : Prop :=
++  0<L ∧ data (state d a0 L)=(a0,1,2*a0) ∧
++  ∀ i, 0<i → i<L → (state d a0 i).z ≠ 1
++
++theorem rowsUnique (d a0 : Nat) (u : State) (m z a : Nat)
++    (hp : 0<u.z) (hz : 0<z)
++    (hm : m+u.m=u.a*u.z) (he : d=m*m+u.z*z)
++    (ha : a*z≤a0+m) (hb : a0+m<(a+1)*z) :
++    data (next d a0 u)=(m,z,a) := by
++  have hM : u.z*u.a-u.m=m := by rw [Nat.mul_comm]; omega
++  have hD : d-m*m=u.z*z := by omega
++  have hZ : (d-m*m)/u.z=z := by rw [hD,Nat.mul_div_cancel_left _ hp]
++  have hA : (a0+m)/z=a := by
++    have hl := (Nat.le_div_iff_mul_le hz).2 ha
++    have hh := (Nat.div_lt_iff_lt_mul hz).2 hb
++    omega
++  simp [data,next,hM,hZ,hA]
++
++theorem dataCongr (d a0 : Nat) (u v : State) (h : data u=data v) :
++    data (next d a0 u)=data (next d a0 v) := by
++  simp [data] at h
++  obtain ⟨hm,hz,ha⟩ := h
++  simp [data,next,hm,hz,ha]
++
++theorem zOneTerminal (d a0 i : Nat) (h : floorBound d a0)
++    (hz : (state d a0 (i+1)).z=1) :
++    data (state d a0 (i+1))=(a0,1,2*a0) := by
++  let u:=state d a0 i
++  let v:=state d a0 (i+1)
++  have hf := floorInvariant d a0 i h
++  change floorInv d a0 u at hf
++  obtain ⟨hm,hmhi,hzv,_,he⟩ := floorExact d a0 u h hf
++  change v.m≤a0 at hmhi
++  change d-v.m*v.m=u.z*v.z at he
++  change v.z=1 at hz
++  rw [hz,Nat.mul_one] at he
++  have hA : 1≤u.a := hf.2.2.2.1
++  have hM : v.m=u.z*u.a-u.m := rfl
++  have hM' : v.m+u.m=u.z*u.a := by omega
++  have hmul := Nat.mul_le_mul_left u.z hA
++  have hU : u.m≤a0 := hf.2.1
++  have hsq := Nat.mul_self_le_mul_self hmhi
++  have hd := h.1
++  have hD : d=v.m*v.m+u.z := by omega
++  have hma : v.m=a0 := by
++    apply Nat.le_antisymm hmhi
++    apply Nat.le_of_not_lt; intro hlt
++    have hi : 1≤a0-v.m := by omega
++    have hh := Nat.mul_le_mul_right (a0+v.m) hi
++    have hId : (a0-v.m)*(a0+v.m)=a0*a0-v.m*v.m := by
++      rcases Nat.exists_eq_add_of_le hmhi with ⟨k,hk⟩
++      rw [hk]
++      grind only
++    rw [hId] at hh
++    omega
++  have hAv : v.a=(a0+v.m)/v.z := rfl
++  change data v=(a0,1,2*a0)
++  simp [data,hma,hz,hAv,Nat.two_mul]
++
++theorem dataRepeat (d a0 L j : Nat) (hc : complete d a0 L) (hj : 0<j) :
++    data (state d a0 (L+j))=data (state d a0 j) := by
++  induction j with
++  | zero => omega
++  | succ j ih =>
++    by_cases hj0 : j=0
++    · subst j
++      have h := hc.2.1
++      simp [data] at h
++      obtain ⟨hm,hz,ha⟩ := h
++      change data (next d a0 (state d a0 L))=data (next d a0 (start a0))
++      have e : 2*a0-a0=a0 := by omega
++      simp [data,next,start,hm,hz,ha,e]
++    · change data (next d a0 (state d a0 (L+j)))=data (next d a0 (state d a0 j))
++      exact dataCongr d a0 _ _ (ih (by omega))
++
++def detAt (d a0 i : Nat) : Int :=
++  let u := state d a0 i
++  (u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)
++
++theorem detFlip (d a0 i : Nat) : detAt d a0 (i+1) = -detAt d a0 i := by
++  simp only [detAt,state,next,Int.natCast_add,Int.natCast_mul]
++  grind only
++
++theorem detParity (d a0 i : Nat) : detAt d a0 i = if i%2=0 then -1 else 1 := by
++  induction i with
++  | zero => simp [detAt,state,start]
++  | succ i ih =>
++    rw [detFlip,ih]
++    split <;> split <;> omega
++
++theorem indexNorm (d a0 i : Nat) (h : floorBound d a0) :
++    let u:=state d a0 i
++    (u.p:Int)*(u.p:Int)-(d:Int)*(u.q:Int)*(u.q:Int) =
++      ((state d a0 (i+1)).z:Int)*(if i%2=0 then -1 else 1) := by
++  intro u
++  have he := normSign d a0 i h
++  change (u.p:Int)*(u.p:Int)-(d:Int)*(u.q:Int)*(u.q:Int)=((state d a0 (i+1)).z:Int)*_
++  have hd := detParity d a0 i
++  change ((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)) = _ at hd
++  rw [←hd]
++  exact he
++
++theorem hitIff (d a0 i : Nat) (h : floorBound d a0) :
++    hit d (state d a0 i) ↔ (state d a0 (i+1)).z=1 ∧ i%2=1 := by
++  have he := indexNorm d a0 i h
++  dsimp only at he
++  have hz := (floorInvariant d a0 (i+1) h).1
++  unfold hit
++  have hcast : ((state d a0 i).p:Int)*((state d a0 i).p:Int)
++        = (d:Int)*((state d a0 i).q:Int)*((state d a0 i).q:Int)+1 ↔
++        (state d a0 i).p*(state d a0 i).p=d*(state d a0 i).q*(state d a0 i).q+1 := by
++    constructor
++    · intro hh
++      apply Int.ofNat_inj.mp
++      simpa [Int.natCast_add,Int.natCast_mul] using hh
++    · intro hh
++      have hI := congrArg Int.ofNat hh
++      simpa [Int.natCast_add,Int.natCast_mul] using hI
++  rw [←hcast]
++  split at he <;> simp at he <;> omega
++
++theorem noBeforePeriod (d a0 L i : Nat) (h : floorBound d a0)
++    (hc : complete d a0 L) (hi : i+1<L) : ¬ hit d (state d a0 i) := by
++  intro hh
++  have haveZ := ((hitIff d a0 i h).1 hh).1
++  exact hc.2.2 (i+1) (by omega) hi haveZ
++
++theorem noSecondInterior (d a0 L i : Nat) (h : floorBound d a0)
++    (hc : complete d a0 L) (hi : L<i+1) (hj : i+1<2*L) :
++    ¬ hit d (state d a0 i) := by
++  intro hh
++  have haveZ := ((hitIff d a0 i h).1 hh).1
++  let j := i+1-L
++  have hj0 : 0<j := by omega
++  have hjL : j<L := by omega
++  have hrepeat := dataRepeat d a0 L j hc hj0
++  have he : L+j=i+1 := by omega
++  rw [he] at hrepeat
++  simp [data] at hrepeat
++  exact hc.2.2 j hj0 hjL (hrepeat.2.1.symm.trans haveZ)
++
++theorem firstIndex (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) :
++    let i := if L%2=0 then L-1 else 2*L-1
++    hit d (state d a0 i) ∧ ∀ j, j<i → ¬ hit d (state d a0 j) := by
++  intro i
++  have hL := hc.1
++  have hZ : (state d a0 L).z=1 := by have hh:=hc.2.1; simp [data] at hh; omega
++  by_cases hEven : L%2=0
++  · have hi : i=L-1 := by simp [i,hEven]
++    have hiL : i+1=L := by omega
++    refine ⟨(hitIff d a0 i h).2 ⟨by rw [hiL]; exact hZ,by omega⟩,?_⟩
++    intro j hj
++    exact noBeforePeriod d a0 L j h hc (by omega)
++  · have hi : i=2*L-1 := by simp [i,hEven]
++    have hiL : i+1=L+L := by omega
++    have hrep := dataRepeat d a0 L L hc hL
++    simp [data] at hrep
++    refine ⟨(hitIff d a0 i h).2 ⟨by rw [hiL,hrep.2.1]; exact hZ,by omega⟩,?_⟩
++    intro j hj
++    by_cases hh : j+1<L
++    · exact noBeforePeriod d a0 L j h hc hh
++    · by_cases hh2 : j+1=L
++      · intro hhit
++        have he := (hitIff d a0 j h).1 hhit
++        omega
++      · exact noSecondInterior d a0 L j h hc (by omega) (by omega)
++
++def mulUnit (d : Nat) (u v : State) : Nat × Nat :=
++  (u.p*v.p+d*u.q*v.q,u.p*v.q+u.q*v.p)
++def shiftEq (d : Nat) (u v w : State) : Prop :=
++  w.p=u.p*v.p+d*u.q*v.q ∧ w.q=u.p*v.q+u.q*v.p ∧
++  w.r=u.p*v.r+d*u.q*v.s ∧ w.s=u.p*v.s+u.q*v.r
++
++theorem shiftZero (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) :
++    shiftEq d (state d a0 (L-1)) (state d a0 0) (state d a0 L) := by
++  let u := state d a0 (L-1)
++  let v := state d a0 L
++  have hL := hc.1
++  have he : L-1+1=L := by omega
++  have hv : v=next d a0 u := by
++    change state d a0 L=next d a0 (state d a0 (L-1))
++    calc
++      state d a0 L = state d a0 (L-1+1) := congrArg (state d a0) he.symm
++      _ = next d a0 (state d a0 (L-1)) := rfl
++  have hd := hc.2.1
++  change data v=(a0,1,2*a0) at hd
++  simp [data] at hd
++  obtain ⟨hm,hz,ha⟩ := hd
++  have ht := tailInvariant d a0 (L-1) h
++  change tailInv d a0 u at ht
++  unfold tailInv at ht
++  rw [←hv,hm,hz] at ht
++  simp at ht
++  have hp : v.p=v.a*u.p+u.r := by rw [hv]; rfl
++  have hq : v.q=v.a*u.q+u.s := by rw [hv]; rfl
++  have hr : v.r=u.p := by rw [hv]; rfl
++  have hs : v.s=u.q := by rw [hv]; rfl
++  change shiftEq d u (start a0) v
++  unfold shiftEq
++  simp only [start,Nat.mul_one,Nat.mul_zero,Nat.add_zero,Nat.zero_add]
++  refine ⟨?_,?_,hr,hs⟩
++  · apply Int.ofNat_inj.mp
++    rw [hp,ha]
++    simp only [Int.natCast_add,Int.natCast_mul]
++    grind only
++  · apply Int.ofNat_inj.mp
++    rw [hq,ha]
++    simp only [Int.natCast_add,Int.natCast_mul]
++    grind only
++
++theorem shiftStep (d a0 : Nat) (u v w : State)
++    (h : shiftEq d u v w) (ha : (next d a0 w).a=(next d a0 v).a) :
++    shiftEq d u (next d a0 v) (next d a0 w) := by
++  obtain ⟨h1,h2,h3,h4⟩ := h
++  unfold shiftEq
++  change (next d a0 w).a*w.p+w.r=u.p*((next d a0 v).a*v.p+v.r)+d*u.q*((next d a0 v).a*v.q+v.s) ∧
++    (next d a0 w).a*w.q+w.s=u.p*((next d a0 v).a*v.q+v.s)+u.q*((next d a0 v).a*v.p+v.r) ∧
++    w.p=u.p*v.p+d*u.q*v.q ∧ w.q=u.p*v.q+u.q*v.p
++  rw [ha]
++  refine ⟨?_,?_,h1,h2⟩
++  · rw [h1,h3]
++    grind only
++  · rw [h2,h4]
++    grind only
++
++theorem shiftAll (d a0 L j : Nat) (h : floorBound d a0) (hc : complete d a0 L) :
++    shiftEq d (state d a0 (L-1)) (state d a0 j) (state d a0 (L+j)) := by
++  induction j with
++  | zero => simpa using shiftZero d a0 L h hc
++  | succ j ih =>
++    have hd := dataRepeat d a0 L (j+1) hc (by omega)
++    simp [data] at hd
++    exact shiftStep d a0 _ _ _ ih hd.2.2
++
++def answer (d a0 L : Nat) : Nat × Nat :=
++  let u := state d a0 (L-1)
++  if L%2=0 then (u.p,u.q) else (2*u.p*u.p+1,2*u.p*u.q)
++
++theorem answerIndex (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) :
++    let i := if L%2=0 then L-1 else 2*L-1
++    answer d a0 L = ((state d a0 i).p,(state d a0 i).q) := by
++  intro i
++  by_cases hEven : L%2=0
++  · simp [answer,i,hEven]
++  · have hh := hc.1
++    have hi : i=2*L-1 := by simp [i,hEven]
++    have hShift := shiftAll d a0 L (L-1) h hc
++    have he : L+(L-1)=i := by omega
++    rw [he] at hShift
++    obtain ⟨hp,hq,_,_⟩ := hShift
++    have hn := indexNorm d a0 (L-1) h
++    dsimp only at hn
++    have hN : L-1+1=L := by omega
++    rw [hN] at hn
++    have hz : (state d a0 L).z=1 := by have hh:=hc.2.1; simp [data] at hh; omega
++    have heven : (L-1)%2=0 := by omega
++    simp [hz,heven] at hn
++    have hnat : (state d a0 (L-1)).p*(state d a0 (L-1)).p+1=d*(state d a0 (L-1)).q*(state d a0 (L-1)).q := by
++      apply Int.ofNat_inj.mp
++      simp only [Int.natCast_add,Int.natCast_mul]
++      omega
++    unfold answer
++    rw [ite_eq_right hEven]
++    apply Prod.ext
++    · change 2*(state d a0 (L-1)).p*(state d a0 (L-1)).p+1=(state d a0 i).p
++      rw [hp]
++      grind only
++    · change 2*(state d a0 (L-1)).p*(state d a0 (L-1)).q=(state d a0 i).q
++      rw [hq]
++      grind only
++
++theorem acceptedSmallest (d a0 L x y : Nat) (h : floorBound d a0)
++    (hc : complete d a0 L) (ha : answer d a0 L=(x,y)) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧
++    ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X := by
++  let i := if L%2=0 then L-1 else 2*L-1
++  have hp := answerIndex d a0 L h hc
++  change answer d a0 L=((state d a0 i).p,(state d a0 i).q) at hp
++  rw [ha] at hp
++  have hx := congrArg Prod.fst hp
++  have hy := congrArg Prod.snd hp
++  simp only at hx hy
++  have hfirst := firstIndex d a0 L h hc
++  change hit d (state d a0 i) ∧ (∀ j, j<i → ¬ hit d (state d a0 j)) at hfirst
++  have hpos := posInvariant d a0 i h
++  refine ⟨by rw [hx]; exact hpos.1,by rw [hy]; exact hpos.2.1,?_,?_⟩
++  · rw [hx,hy]
++    exact hfirst.1
++  · intro X Y hY hsol
++    rw [hx,hy]
++    exact firstHit_minimal d a0 i X Y h hfirst.1 hfirst.2 hY hsol
++
++
++
++abbrev Row := Nat × Nat × Nat
++
++def rowOK (d a0 : Nat) (u : State) (r : Row) : Prop :=
++  let (m,z,a) := r
++  m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m+u.m=u.a*u.z ∧
++  d=m*m+u.z*z ∧ a*z≤a0+m ∧ a0+m<(a+1)*z
++
++def checkedRows (d a0 : Nat) (u : State) : List Row → Prop
++  | [] => False
++  | [r] => rowOK d a0 u r ∧ r=(a0,1,2*a0)
++  | r::r'::rs => rowOK d a0 u r ∧ 1<r.2.1 ∧ checkedRows d a0 (next d a0 u) (r'::rs)
++
++def advance (d a0 : Nat) (u : State) : Nat → State
++  | 0 => u
++  | n+1 => advance d a0 (next d a0 u) n
++
++theorem advanceShift (d a0 i n : Nat) :
++    advance d a0 (state d a0 i) n = state d a0 (i+n) := by
++  induction n generalizing i with
++  | zero => rfl
++  | succ n ih =>
++    change advance d a0 (state d a0 (i+1)) n=state d a0 (i+(n+1))
++    rw [ih]
++    have he : i+1+n=i+(n+1) := by omega
++    rw [he]
++
++theorem rowMatches (d a0 i : Nat) (r : Row) (h : floorBound d a0)
++    (hc : rowOK d a0 (state d a0 i) r) :
++    data (state d a0 (i+1))=r := by
++  rcases r with ⟨m,z,a⟩
++  have hh := (floorInvariant d a0 i h).1
++  exact rowsUnique d a0 _ m z a hh hc.2.1 hc.2.2.2.1 hc.2.2.2.2.1 hc.2.2.2.2.2.1 hc.2.2.2.2.2.2
++
++theorem checkedFinal (d a0 i : Nat) (rs : List Row) (h : floorBound d a0)
++    (hc : checkedRows d a0 (state d a0 i) rs) :
++    0<rs.length ∧ data (state d a0 (i+rs.length))=(a0,1,2*a0) := by
++  induction rs generalizing i with
++  | nil => exact False.elim hc
++  | cons r rs ih =>
++    cases rs with
++    | nil =>
++      change rowOK d a0 (state d a0 i) r ∧ r=(a0,1,2*a0) at hc
++      have hm := rowMatches d a0 i r h hc.1
++      simp only [List.length_cons,List.length_nil]
++      exact ⟨by omega,hm.trans hc.2⟩
++    | cons r' rs' =>
++      change rowOK d a0 (state d a0 i) r ∧ 1<r.2.1 ∧ checkedRows d a0 (state d a0 (i+1)) (r'::rs') at hc
++      have hr := ih (i:=i+1) hc.2.2
++      have he : i+((r::r'::rs').length)=i+1+(r'::rs').length := by simp; omega
++      rw [he]
++      exact ⟨by simp,hr.2⟩
++
++theorem checkedInterior (d a0 i k : Nat) (rs : List Row) (h : floorBound d a0)
++    (hc : checkedRows d a0 (state d a0 i) rs) (hk : 0<k) (hkl : k<rs.length) :
++    (state d a0 (i+k)).z≠1 := by
++  induction rs generalizing i k with
++  | nil => simp at hkl
++  | cons r rs ih =>
++    cases rs with
++    | nil => simp at hkl; omega
++    | cons r' rs' =>
++      change rowOK d a0 (state d a0 i) r ∧ 1<r.2.1 ∧ checkedRows d a0 (state d a0 (i+1)) (r'::rs') at hc
++      by_cases h1 : k=1
++      · rw [h1]
++        have hm := rowMatches d a0 i r h hc.1
++        unfold data at hm
++        have hz := congrArg (fun a : Row => a.2.1) hm
++        simp at hz
++        omega
++      · have he : i+k=i+1+(k-1) := by omega
++        rw [he]
++        exact ih (i:=i+1) (k:=k-1) hc.2.2 (by omega) (by simp at hkl ⊢; omega)
++
++theorem checkedComplete (d a0 : Nat) (rs : List Row) (h : floorBound d a0)
++    (hc : checkedRows d a0 (start a0) rs) :
++    complete d a0 rs.length := by
++  obtain ⟨hp,hf⟩ := checkedFinal d a0 0 rs h hc
++  refine ⟨hp,by simpa using hf,?_⟩
++  intro j hj hjl
++  have hh := checkedInterior d a0 0 j rs h hc hj hjl
++  simpa using hh
++
++theorem checkedAnswerSmallest (d a0 x y : Nat) (rs : List Row)
++    (h : floorBound d a0) (hc : checkedRows d a0 (start a0) rs)
++    (ha : answer d a0 rs.length=(x,y)) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧
++    ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X :=
++  acceptedSmallest d a0 rs.length x y h (checkedComplete d a0 rs h hc) ha
++
++
++-- Exact value-level trace of the shelf's ladder definition; not a theorem
++-- that LoomE3.Computes constructs this relation (that bridge remains open).
++inductive Ladder : Nat → Nat → Nat → Nat → Nat → Prop where
++  | stop (n s w : Nat) (h : n<s) : Ladder n s w 0 n
++  | take (n s w c r : Nat) (h : s≤n) (h' : s≤r)
++      (sub : Ladder n (s+s) (w+w) c r) : Ladder n s w (c+w) (r-s)
++  | skip (n s w c r : Nat) (h : s≤n) (h' : r<s)
++      (sub : Ladder n (s+s) (w+w) c r) : Ladder n s w c r
++
++theorem ladderExact (n s w c r b : Nat) (h : Ladder n s w c r)
++    (hb : w=b*s) (hs : 0<s) : c+b*r=b*n ∧ r<s := by
++  induction h with
++  | stop s w h => simp [h]
++  | take s w c r h h' sub ih =>
++    have hi : w+w=b*(s+s) := by rw [hb,Nat.mul_add]
++    obtain ⟨he,hr⟩ := ih hi (by omega)
++    have he' := Nat.sub_add_cancel h'
++    have he2 := congrArg (fun v => b*v) he'
++    rw [Nat.mul_add] at he2
++    rw [hb]
++    exact ⟨by omega,by omega⟩
++  | skip s w c r h h' sub ih =>
++    have hi : w+w=b*(s+s) := by rw [hb,Nat.mul_add]
++    exact ⟨(ih hi (by omega)).1,h'⟩
++
++theorem ladderMul (n b c r : Nat) (h : Ladder n 1 b c r) : c=b*n := by
++  have hh := ladderExact n 1 b c r b h (by simp) (by omega)
++  have hr : r=0 := by omega
++  simpa [hr] using hh.1
++
++#print axioms ladderMul
++#print axioms checkedAnswerSmallest
++#print axioms zOneTerminal
++#print axioms rowsUnique
++#print axioms dataRepeat
++#print axioms firstIndex
++#print axioms shiftAll
++#print axioms acceptedSmallest
++end Pell501
++
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Pell10/Reject0.lean
+@@ -0,0 +1,510 @@
++import LoomE3.Programs.Pell10.RejectSites
++
++namespace LoomE3
++open LoomE3 Shelf10 Proof506 Entry506 RejectSites511
++set_option maxRecDepth 100000
++set_option maxHeartbeats 16000000
++namespace Reject511
++theorem reject0 (d a0 x y i mp dp ap p2 p1 q2 q1 odd M Z A : Nat) (rs : List Value) (hrow : rs[i]?=some (.tuple [.nat M,.nat Z,.nat A])) (hi : i<rs.length) (hm : M<a0) (bad : ¬ (M≤a0 ∧ 0<Z ∧ 0<A ∧ M+mp=ap*dp ∧ d=M*M+dp*Z ∧ A*Z≤a0+M ∧ a0+M<(A+1)*Z ∧ (i+1<rs.length → 1<Z) ∧ (i+1=rs.length → M=a0 ∧ Z=1 ∧ A=a0+a0))) : ∃ price, Computes shelf [.nat d,.nat a0,.tuple rs,.nat rs.length,.nat i,.nat mp,.nat dp,.nat ap,.nat p2,.nat p1,.nat q2,.nat q1,.nat odd,.nat 0,.nat x,.nat y] (root loopDef) (.case truth 0 .empty) price := by
++  have hstart : Passes shelf [.nat d,.nat a0,.tuple rs,.nat rs.length,.nat i,.nat mp,.nat dp,.nat ap,.nat p2,.nat p1,.nat q2,.nat q1,.nat odd,.nat 0,.nat x,.nat y] (root loopDef) [.nat d,.nat a0,.tuple rs,.nat rs.length,.nat i,.nat mp,.nat dp,.nat ap,.nat p2,.nat p1,.nat q2,.nat q1,.nat odd,.nat 0,.nat x,.nat y] at_loop_s0 ⟨0,0⟩ := fun k b t=>⟨t,.refl _⟩
++  have hh1 : Computes shelf [(.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s2 (.tuple rs) localQuote.price := computes_loc rfl
++  have hh2 : Computes shelf [(.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s3 (.nat (i)) localQuote.price := computes_loc rfl
++  have hh3 : Computes shelf [(.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s1 (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]) (localQuote.price + localQuote.price + Quote.price (.known .getInside (2 + bits i) 0)) := computes_get_inside hh1 hh2 hrow
++  have prefix4 := hstart.trans (passes_let (s:=⟨"loop","s0"⟩) (b:=at_loop_s4) hh3)
++  have hh5 : Computes shelf [(.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s9 (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]) localQuote.price := computes_loc rfl
++  have hh6 : Computes shelf [(.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s8 (.nat (3)) (localQuote.price + (lengthEvent (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))])).1.price) := computes_len hh5
++  have hh7 : Computes shelf [(.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s10 (.nat (3)) literalQuote.price := computes_lit
++  have hh8 : Computes shelf [(.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s7 (.case ⟨"order",3⟩ 1 (.tuple [])) ((localQuote.price + (lengthEvent (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))])).1.price) + literalQuote.price + (compareQuote (3) (3)).price) := by
++    have hh : 3 = 3 := by omega
++    have hc := computes_compare (s := ⟨"loop","s7"⟩) hh6 hh7
++    simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (3 < 3) from by omega), ite_eq_left hh] using hc
++  have hh9 : Computes shelf [(.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s6 (.nat (1)) (((localQuote.price + (lengthEvent (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))])).1.price) + literalQuote.price + (compareQuote (3) (3)).price) + callQuote.price + literalQuote.price) := computes_call_ruled (obtains_one hh8) rfl rfl rfl computes_lit
++  have hh10 : Computes shelf [(.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s11 (.nat (1)) literalQuote.price := computes_lit
++  have cmp11 : Computes shelf [(.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s5 (orderOf (1) (1)) ((((localQuote.price + (lengthEvent (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))])).1.price) + literalQuote.price + (compareQuote (3) (3)).price) + callQuote.price + literalQuote.price) + literalQuote.price + (compareQuote (1) (1)).price) := computes_compare hh9 hh10
++  have flag12 : 1 = 1 := by omega
++  have tag12 : Computes shelf [(.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s5 (.case order 1 .empty) ((((localQuote.price + (lengthEvent (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))])).1.price) + literalQuote.price + (compareQuote (3) (3)).price) + callQuote.price + literalQuote.price) + literalQuote.price + (compareQuote (1) (1)).price) := by simpa only [orderOf, ite_true, ite_false, ite_eq_right (show ¬ (1 < 1) from by omega), ite_eq_left flag12] using cmp11
++  have prefix13 := prefix4.trans (passes_caseOf (s:=⟨"loop","s4"⟩) (c:=order) (arms:=[(0,at_loop_s12), (1,at_loop_s14), (2,at_loop_s655)]) (els:=none) tag12 (env':=[(.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))]) (e':=at_loop_s14) rfl)
++  have hh14 : Computes shelf [(.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s16 (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]) localQuote.price := computes_loc rfl
++  have hh15 : Computes shelf [(.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s17 (.nat (0)) literalQuote.price := computes_lit
++  have hh16 : Computes shelf [(.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s15 (.nat (M)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) := computes_get_inside hh14 hh15 rfl
++  have prefix17 := prefix13.trans (passes_let (s:=⟨"loop","s14"⟩) (b:=at_loop_s18) hh16)
++  have hh18 : Computes shelf [(.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s20 (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]) localQuote.price := computes_loc rfl
++  have hh19 : Computes shelf [(.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s21 (.nat (1)) literalQuote.price := computes_lit
++  have hh20 : Computes shelf [(.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s19 (.nat (Z)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) := computes_get_inside hh18 hh19 rfl
++  have prefix21 := prefix17.trans (passes_let (s:=⟨"loop","s18"⟩) (b:=at_loop_s22) hh20)
++  have hh22 : Computes shelf [(.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s24 (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]) localQuote.price := computes_loc rfl
++  have hh23 : Computes shelf [(.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s25 (.nat (2)) literalQuote.price := computes_lit
++  have hh24 : Computes shelf [(.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s23 (.nat (A)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 2) 0)) := computes_get_inside hh22 hh23 rfl
++  have prefix25 := prefix21.trans (passes_let (s:=⟨"loop","s22"⟩) (b:=at_loop_s26) hh24)
++  have hh26 : Computes shelf [(.nat (A)), (.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s29 (.nat (M)) localQuote.price := computes_loc rfl
++  obtain ⟨price27,hhcall27⟩ := isnatNat M
++  have hh28 : Computes shelf [(.nat (A)), (.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s28 (.nat (1)) (localQuote.price + callQuote.price + price27) := computes_call (obtains_one hh26) rfl rfl hhcall27
++  have hh29 : Computes shelf [(.nat (A)), (.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s30 (.nat (1)) literalQuote.price := computes_lit
++  have cmp30 : Computes shelf [(.nat (A)), (.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s27 (orderOf (1) (1)) ((localQuote.price + callQuote.price + price27) + literalQuote.price + (compareQuote (1) (1)).price) := computes_compare hh28 hh29
++  have flag31 : 1 = 1 := by omega
++  have tag31 : Computes shelf [(.nat (A)), (.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s27 (.case order 1 .empty) ((localQuote.price + callQuote.price + price27) + literalQuote.price + (compareQuote (1) (1)).price) := by simpa only [orderOf, ite_true, ite_false, ite_eq_right (show ¬ (1 < 1) from by omega), ite_eq_left flag31] using cmp30
++  have prefix32 := prefix25.trans (passes_caseOf (s:=⟨"loop","s26"⟩) (c:=order) (arms:=[(0,at_loop_s31), (1,at_loop_s33), (2,at_loop_s653)]) (els:=none) tag31 (env':=[(.tuple []), (.nat (A)), (.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))]) (e':=at_loop_s33) rfl)
++  have hh33 : Computes shelf [(.tuple []), (.nat (A)), (.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s36 (.nat (Z)) localQuote.price := computes_loc rfl
++  obtain ⟨price34,hhcall34⟩ := isnatNat Z
++  have hh35 : Computes shelf [(.tuple []), (.nat (A)), (.nat (Z)), (.nat (M)), (.tuple []), (.tuple [(.nat (M)), (.nat (Z)), (.nat (A))]), (.nat (d)), (.nat (a0)), (.tuple rs), (.nat (rs.length)), (.nat (i)), (.nat (mp)), (.nat (dp)), (.nat (ap)), (.nat (p2)), (.nat (p1)), (.nat (q2)), (.nat (q1)), (.nat (odd)), (.nat (0)), (.nat (x)), (.nat (y))] at_loop_s35 (.nat (1)) (localQuote.price + callQuote.price + price34) := computes_call (obtains_one hh33) rfl rfl hhcall34
