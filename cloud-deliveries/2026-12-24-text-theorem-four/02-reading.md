@@ -20,6 +20,8 @@ Written 2026-12-24T20:26:42Z. SOURCE = read in the files or run here.
 3. **`taken` must exclude a report.** A start that is only reported ends with exit 0, and `root` never runs. `Right` holds only if one reads "taken" as "`root` starts". The comment now says so.
 4. **`first` was found by the joined name** `definition.occurrence`. With several definitions two sites could share it. INFERENCE: it can't happen in an admitted document, since the evaluator refuses names with a dot; but the reader of texts doesn't.
 
+**One attack on `accepts` that failed.** A `Source` can give one site name to two literals with different labels. No document does. `accepts` says yes to the layout's own text for it, and the runtime reads the literal of the *first* copy, so `r_step` would be false of that text, and with it every use of `Assumed` for a real computer. But the runtime refuses such an image before `root` starts (`valid_copies`, read, NOT RUN), so the text isn't `taken`. The suppositions lean on `valid` in this way at other places too: a reason more to read `taken` as "`root` starts".
+
 ## The public sentence at 7e08c8ab, word by word
 
 - **"reports exactly the payments, the balances and the end"**: true.
