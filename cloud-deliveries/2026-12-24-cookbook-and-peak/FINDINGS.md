@@ -54,7 +54,7 @@ This is nearly the list that I pushed before reading ([BEFORE.md](BEFORE.md)); 9
 | The page's first lines call construction "room for new values", which reads like memory | "what is newly built, added up over the run" (older than B) |
 | Nothing on the front page leads to the view | half a sentence there |
 
-**Against my list of what a picture must show:** all eleven, after the mend of 7 (how the run ended). Of a thinned curve the highest step of each column is drawn, so a single spike in 27,000 steps still reaches the top.
+**Against my list of what a picture must show:** all eleven, after the mend of 7 (how the run ended). Of a thinned curve the highest step of each column is drawn, so a single spike in 30,025 steps still reaches the top.
 
 **In Chromium**, read back from the page ([checks/page.cjs](checks/page.cjs)): keyboard (arrows, Tab, Space, Enter), 320 pixels, dark and light, no request but its own files. 400,008 steps: counted up to 300,000, then the page says so and calls the peak "so far"; five presses, none over 0.9 s. In light mode three of the four colours have less than 3 to 1 against white (2.1 to 2.5); I left them, since each part's number stands beside it in words.
 
