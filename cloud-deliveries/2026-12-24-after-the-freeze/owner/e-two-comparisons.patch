@@ -1,0 +1,64 @@
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index 447f6d6fcac1e97fffbc5f6b655d06137901893f..225f05f4a2147a85784797d2f23580023693c923 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -73,6 +73,38 @@ Four rules explain most first errors:
+ - A site and a parameter of the same definition can't have the same name.
+ - A `case_of` can't be an operand of `prim`, `length` or `get`, and neither can a `let` that ends in one. Put it into a definition of its own and call that. It may be an argument of a `call`, or a part of a `tuple` or a `case`.
+ 
++## Two comparisons to copy
++
++By the last rule a comparison often needs a definition of its own. These two stand beside `main` in `definitions`:
++
++```json
++"larger": {
++  "parameters": ["a", "b"],
++  "root": "look",
++  "sites": {
++    "look": ["case_of", "test", "order", [[0, "b2"]], "a2"],
++    "test": ["prim", "compare", ["a1", "b1"]],
++    "a1": ["local", "larger.a"], "b1": ["local", "larger.b"],
++    "a2": ["local", "larger.a"], "b2": ["local", "larger.b"]
++  }
++},
++"less": {
++  "parameters": ["a", "b"],
++  "root": "look",
++  "sites": {
++    "look": ["case_of", "test", "order", [[0, "yes"]], "no"],
++    "test": ["prim", "compare", ["a1", "b1"]],
++    "a1": ["local", "less.a"], "b1": ["local", "less.b"],
++    "yes": ["literal", "true"], "no": ["literal", "false"]
++  }
++}
++```
++
++- `["call", "larger", ["m", "n"]]` gives the larger of `m` and `n`; if they are equal, that number.
++- `["call", "less", ["m", "n"]]` answers `truth.1(⟨⟩)` or `truth.0(⟨⟩)`, and `case_of` over `truth` goes on from there. In the pool it needs `"empty": ["tuple", []]`, `"false": ["case", "truth", 2, 0, "empty"]` and `"true": ["case", "truth", 2, 1, "empty"]`. If one of these values is in your pool already, use its name there. `eq` and `le` in [program 13](../../examples/13-code-distance/program.json) are written in the same way.
++- **Don't test first whether `m` and `n` are numbers, and don't put the answer into a case of `option`.** If one of them is no number, `compare` gives none; that is no case of `order`, so the answer is none too. Making such a case and opening it again only costs more.
++- Under another name, change the name in every `local` too.
++
+ ## Now your own
+ 
+ Say the result before you run it. Some ideas, from easy to harder:
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index a90c5e49d3c4ae63f0b34dde68b6672687f6eb95..86b9bd3748863f5b7b06fd36daca8fad6df46a3a 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -49,6 +49,16 @@ with tempfile.TemporaryDirectory() as tmp:
+             said("936 in all", str(sum(int(r[1]) for r in rows if r[-1] == "PASS")) + " in all"); said("13 lines", f"{len(rows)} lines")
+             out = start("docs/start/no-solution.json"); said("contradiction.0(⟨⟩)", out); said("6682 work and 455 construction", out)
+         if page.endswith("/WRITE.md"):
++            copied = json.loads("{" + next(b for k, b in blocks if '"larger"' in b) + "}")   # the two definitions to copy, called on a pair
++            for name, x, y, says in (("larger", 5, 9, "9"), ("larger", 9, 5, "9"), ("larger", 7, 7, "7"), ("larger", "empty", 5, "option.0(⟨⟩)"), ("less", 5, 9, "truth.1(⟨⟩)"),
++                                     ("less", 9, 5, "truth.0(⟨⟩)"), ("less", 7, 7, "truth.0(⟨⟩)"), ("less", 5, "empty", "option.0(⟨⟩)")):
++                d = json.loads((here / "docs/start/first.json").read_text(encoding="utf-8")); d["grant"] = {"W": 1000, "C": 100}; d["admissions"]["input"] = "mine"
++                d["pool"] = {"zero": 0, "one": 1, "empty": ["tuple", []], "false": ["case", "truth", 2, 0, "empty"], "true": ["case", "truth", 2, 1, "empty"], "none": ["case", "option", 2, 0, "empty"],
++                             "m": 5, "n": 9, "k": 7, "mine": ["tuple", [{5: "m", 9: "n", 7: "k"}.get(v, v) for v in (x, y)]]}
++                d["program"]["definitions"] = {name: copied[name], "main": {"parameters": ["x"], "root": "c", "sites": {"c": ["call", name, ["p", "q"]],
++                    "p": ["get", "x1", "i0"], "q": ["get", "x2", "i1"], "x1": ["local", "main.x"], "x2": ["local", "main.x"], "i0": ["literal", "zero"], "i1": ["literal", "one"]}}}
++                (here / "my.json").write_text(json.dumps(d), encoding="utf-8"); out = type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json")
++                check(f"Result: {says}\n" in out, page, f"{name} of {x} and {y}: {says}", out)
+             said("run it again: 14", start("docs/start/first.json", x=12, W=44), "Result: 14"); out = start("docs/start/times.json"); said("639 work and 55 construction", out); said("gives 42", out, "Result: 42")
+         for w, c, says, pw, pc in re.findall(r"^\| (\d+) \| (\d+) \| `(.*?)` \| (\d+) work, (\d+) construction", text[page], re.M):
+             out = start("docs/start/first.json", W=int(w), C=int(c)); check(f"{says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"W {w}, C {c}: {says}", out)

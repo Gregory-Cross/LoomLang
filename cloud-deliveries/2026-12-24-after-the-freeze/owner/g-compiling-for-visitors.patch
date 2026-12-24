@@ -1,0 +1,51 @@
+diff --git a/README.md b/README.md
+index 9fa858742fd1d3d1c890b9845c444961435597bb..b5e61e10175a861ba05fba448e1cef8b2b5d7589 100644
+--- a/README.md
++++ b/README.md
+@@ -51,3 +51,3 @@ Apart from the two folders named below, the folders [playground](playground/READ
+-| Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
++| Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. The Windows build can't be made from a clone of this repository. **On Linux, as a trial with ordinary GCC,** eight programs of edition 4 were compiled and run on 60 starts. Each run wrote exactly the record that the reference evaluator writes, byte for byte. A certificate for a 200-digit prime was checked in under a second; the evaluator takes about a minute. With small numbers the compiled programs were only three to four times as fast, and compiling takes a second first. This is a test and no proof. A program with a definition by rules that may fit no rule can't be compiled yet, such as [07](examples/07-exact-difference/README.md) and [14](examples/14-changing-table/README.md) of the shelf, and in the trial build a run with more than about 60 calls open at once breaks off. [a4_real.py](compiler/m2/development/a4_real.py) compiles three of the eight programs again and compares their records. |
+ | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+ | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+diff --git a/docs/start/COMPILE.md b/docs/start/COMPILE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..40897a30c76dbadb7c3174c785767896c2e40e72
+--- /dev/null
++++ b/docs/start/COMPILE.md
+@@ -0,0 +1,26 @@
++# Compile a program on Linux
++
++**What this doesn't show.** The program is built by your own gcc as a trial. Nobody has checked its machine code, its stack or how it is started, as the Windows build demands. Equal records speak of one start on one machine. They don't show that the compiler is correct, and nothing is accepted by them.
++
++You need the evaluator from [page 1](RUN.md#the-reference-evaluator-on-linux) and the start document of a program that you trust. In the folder `LoomLang`:
++
++```sh
++python3 compiler/linux-compile.py docs/start/sum-4.json ../sum-4 --evaluator ../loom-linux/evaluator
++```
++
++It writes the C text and the program into the new folder `sum-4`, runs the program beside the evaluator and compares the two [records](RECORD.md) as they are written. It keeps neither.
++
++| It says | It means |
++|---|---|
++| `SAME` | both ran to an end that the record names, and all bytes are equal. The end can be a result, a failure, a stop because the allowance ran out, or a refusal before the run |
++| `DIFFERENT` | a byte differs, or one side ended early as if all were well, or only one side refused the document |
++| `BROKEN OFF` | one side gave no answer, for example at a limit of the build. What it wrote agrees so far, and that is all |
++| `CUT OFF` | your `--seconds` are over (600 if you say nothing) |
++| `BOTH REFUSED` | neither ran, so nothing was compared |
++| `NOT COMPILED` | the compiler doesn't take this start. The start may still be right: rules that may not fit are an example |
++
++Only `SAME` ends with exit code 0.
++
++For a program of [the shelf](../../examples/README.md), let `python3 examples/run.py NAME --prepare --records ../starts` write the start documents.
++
++Compiling takes one to two seconds. It pays for long runs: a record of 6.5 GB took the evaluator about 150 seconds and the compiled program about 35.
+diff --git a/docs/start/RUN.md b/docs/start/RUN.md
+index cbb7c2de187d6d29df86ed46b3f76d2a56524649..27305242210fe0933d1398384bd1b38b0a436b96 100644
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -83,4 +83,4 @@ Change only the pool, and keep the numbers from `zero` to `five`, `empty`, `none
+ 
+ </details>
+ 
+-Next: [write a program of your own](WRITE.md).
++Next: [write a program of your own](WRITE.md). For long runs: [compile a program on Linux](COMPILE.md).
