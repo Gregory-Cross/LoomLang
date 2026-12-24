@@ -1,0 +1,261 @@
+#include "a1.h"
+ticket loom_a1_tickets[16]={0};
+uint64_t loom_a1_visits[26]={0};
+cell loom_a1_projection={0};
+argument_set loom_a1_sets[2]={0};
+producer loom_a1_positions[4]={0};
+static const char *const formals_1[]={"down.l","down.n"};
+static const char *const formals_2[]={"last.a","last.b"};
+static const size_t args_3[]={1,2};
+static const size_t args_7[]={5,6};
+static const size_t args_8[]={4,7};
+static const size_t args_11[]={9,10};
+static const size_t args_14[]={12,13};
+static const size_t args_15[]={11,14};
+static const size_t args_19[]={17,18};
+static const size_t args_20[]={8,15,16,19};
+static const struct case_tag tags_20[]={{0,1},{0,1},{0,1},{0,0},{0,0}};
+static const pattern heads_20[]={{tags_20+0,2,2,"down.r0.t"},{tags_20+2,0,3,"down.r0.k"},{tags_20+2,1,2,"down.r1.t"},{tags_20+3,0,3,"down.r1.k"},{tags_20+3,1,0,NULL},{tags_20+4,0,2,"down.r2.k"},{tags_20+4,0,2,"down.r3.t"},{tags_20+4,0,3,"down.r3.k"},{tags_20+4,0,0,NULL}};
+static const size_t args_24[]={22,23};
+static const size_t args_25[]={21,24};
+static const struct case_tag tags_25[]={{0,0},{0,0}};
+static const pattern heads_25[]={{tags_25+0,1,0,NULL},{tags_25+1,0,2,"last.r0.m"},{tags_25+1,0,2,"last.r1.u"},{tags_25+1,0,3,"last.r1.m"},{tags_25+1,0,0,NULL}};
+static const size_t written[]={2,6,10,0};
+static const m1_choice declared[]={{NULL,NULL}};
+static const m1_choice choices[]={{"option","2"},{"order","3"},{"truth","2"},{NULL,NULL}};
+static const char *const spoiled[]={NULL};
+static const size_t ruled[]={20,25};
+static const node nodes[]={
+{"entry","main.entry",NULL,ENTRY,0,0,0,0,"main",NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL},
+{"a","main.a",NULL,LOCAL,0,0,3,1,"main",NULL,0,0,1,NULL,NULL,0,0,0,NULL,NULL},
+{"b","main.b","zero",LITERAL,0,0,3,2,"main",NULL,0,0,2,NULL,NULL,0,0,0,NULL,NULL},
+{"r","main.r",NULL,CALL,0,0,0,0,"main","down",2,0,3,args_3,formals_1,0,0,0,NULL,NULL},
+{"j1","down.j1",NULL,LOCAL,0,0,8,1,"down",NULL,0,2,5,NULL,NULL,20,0,0,NULL,NULL},
+{"j3","down.j3",NULL,LOCAL,0,0,7,1,"down",NULL,0,3,6,NULL,NULL,20,0,0,NULL,NULL},
+{"j4","down.j4","two",LITERAL,0,0,7,2,"down",NULL,0,0,7,NULL,NULL,0,0,0,NULL,NULL},
+{"j2","down.j2",NULL,ADD,0,0,8,2,"down",NULL,2,0,8,args_7,NULL,0,0,0,NULL,NULL},
+{"j","down.j",NULL,CALL,0,0,20,1,"down","down",2,0,10,args_8,formals_1,0,0,0,NULL,NULL},
+{"h2","down.h2",NULL,LOCAL,0,0,11,1,"down",NULL,0,3,5,NULL,NULL,20,0,0,NULL,NULL},
+{"h3","down.h3","one",LITERAL,0,0,11,2,"down",NULL,0,0,6,NULL,NULL,0,0,0,NULL,NULL},
+{"h0","down.h0",NULL,ADD,0,0,15,1,"down",NULL,2,0,7,args_11,NULL,0,0,0,NULL,NULL},
+{"h4","down.h4",NULL,LOCAL,0,0,14,1,"down",NULL,0,2,8,NULL,NULL,20,0,0,NULL,NULL},
+{"h5","down.h5",NULL,LOCAL,0,0,14,2,"down",NULL,0,4,9,NULL,NULL,15,0,0,NULL,NULL},
+{"h1","down.h1",NULL,CALL,0,0,15,2,"down","last",2,0,10,args_14,formals_2,0,0,0,NULL,NULL},
+{"h","down.h",NULL,LET,0,0,20,2,"down",NULL,2,4,10,args_15,NULL,0,0,0,NULL,NULL},
+{"z","down.z",NULL,LOCAL,0,0,20,3,"down",NULL,0,2,10,NULL,NULL,20,0,0,NULL,NULL},
+{"w1","down.w1",NULL,LOCAL,0,0,19,1,"down",NULL,0,2,5,NULL,NULL,20,0,0,NULL,NULL},
+{"w2","down.w2",NULL,LOCAL,0,0,19,2,"down",NULL,0,3,6,NULL,NULL,20,0,0,NULL,NULL},
+{"w","down.w",NULL,TUPLE,0,0,20,4,"down",NULL,2,0,10,args_19,NULL,0,0,0,NULL,NULL},
+{"rules.","down.rules.",NULL,RULES,0,0,0,0,"down",NULL,4,0,10,args_20,NULL,0,2,4,NULL,heads_20},
+{"p","last.p",NULL,LOCAL,0,0,25,1,"last",NULL,0,2,6,NULL,NULL,25,0,0,NULL,NULL},
+{"q1","last.q1",NULL,LOCAL,0,0,24,1,"last",NULL,0,2,4,NULL,NULL,25,0,0,NULL,NULL},
+{"q2","last.q2",NULL,LOCAL,0,0,24,2,"last",NULL,0,3,5,NULL,NULL,25,0,0,NULL,NULL},
+{"q","last.q",NULL,CALL,0,0,25,2,"last","down",2,0,6,args_24,formals_1,0,0,0,NULL,NULL},
+{"rules.","last.rules.",NULL,RULES,0,0,0,0,"last",NULL,2,0,6,args_25,NULL,0,2,2,NULL,heads_25},
+};
+static const image program={"3c1a9ad8c46c6e557fb74b7e47b87b8da6a2df8c609854c79d2af5ca21c957a9","\141\064\055\160\141\151\162","main","main.x",nodes,26,16,loom_a1_tickets,loom_a1_visits,&loom_a1_projection,loom_a1_sets,loom_a1_positions,2,4,written,3,0,4,declared,0,choices,3,spoiled,0,{NULL,NULL},NULL,NULL,0,NULL,ruled,2};
+const image *a1_image(void) { return &program; }
+A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {
+volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })
+static bool definition_1(run *,activation *,size_t,cell *);
+static bool definition_2(run *,activation *,size_t,cell *);
+static __attribute__((noinline,unused)) bool group_1(run *r,activation *caller,size_t call,cell *given) {
+cell pass[2];
+a1_carry(r,call,given,pass,2);
+do {
+if(call==3) { if(!definition_1(r,caller,3,pass)) return false; }
+else if(call==14) { if(!definition_2(r,caller,14,pass)) return false; }
+else if(call==24) { if(!definition_1(r,caller,24,pass)) return false; }
+else return a1_lost(r);
+} while((call=r->handed));
+return true; }
+static __attribute__((noinline,unused)) bool definition_2(run *r,activation *caller,size_t call,cell *pass) {
+cell frame[7]={0};
+activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call,.bound=r->prefix,.level=caller->level+1};
+int b;
+if(!a1_receive(r,&f,0,pass+0)) return false;
+if(!a1_receive(r,&f,1,pass+1)) return false;
+a1_close(r,&f);
+b=a1_match(r,&f,25); if(b<0) goto stop;
+if(b==0) {
+if(!a1_step(r,&f,21)) goto stop;
+if(!a1_release(r,&f,2,false)) return false;
+} else if(b==1) {
+if(!a1_open(r,&f,24)) goto stop;
+if(!a1_step(r,&f,22)) goto stop;
+if(!a1_step(r,&f,23)) goto stop;
+if(!a1_tail(r,&f,24)) goto stop;
+if(!a1_release(r,&f,3,false)) return false;
+if(!a1_release(r,&f,2,false)) return false;
+if(!a1_release(r,&f,1,false)) return false;
+if(!a1_release(r,&f,0,false)) return false;
+if(!a1_hand(r,&f,24,pass)) goto stop;
+return true;
+}
+if(!a1_return(r,&f,6)) goto stop;
+if(!a1_release(r,&f,1,false)) return false;
+if(!a1_release(r,&f,0,false)) return false;
+return true;
+stop:
+if(r->fault) return false;
+for(size_t i=7;i-->0;) if(!a1_release(r,&f,i,true)) return false;
+a1_abandon(r,&f);
+return false;
+}
+static __attribute__((noinline,unused)) bool definition_1(run *r,activation *caller,size_t call,cell *pass) {
+cell frame[11]={0};
+activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call,.bound=r->prefix,.level=caller->level+1};
+int b;
+if(!a1_receive(r,&f,0,pass+0)) return false;
+if(!a1_receive(r,&f,1,pass+1)) return false;
+a1_close(r,&f);
+body:
+b=a1_match(r,&f,20); if(b<0) goto stop;
+if(b==0) {
+if(!a1_open(r,&f,8)) goto stop;
+if(!a1_step(r,&f,4)) goto stop;
+if(!a1_step(r,&f,5)) goto stop;
+if(!a1_step(r,&f,6)) goto stop;
+if(!a1_step(r,&f,7)) goto stop;
+if(!a1_release(r,&f,7,false)) return false;
+if(!a1_release(r,&f,6,false)) return false;
+if(!a1_tail(r,&f,8)) goto stop;
+if(!a1_release(r,&f,3,false)) return false;
+if(!a1_release(r,&f,2,false)) return false;
+if(!a1_release(r,&f,1,false)) return false;
+if(!a1_release(r,&f,0,false)) return false;
+if(!a1_jump(r,&f,8)) goto stop;
+goto body;
+} else if(b==1) {
+if(!a1_step(r,&f,9)) goto stop;
+if(!a1_step(r,&f,10)) goto stop;
+if(!a1_step(r,&f,11)) goto stop;
+if(!a1_release(r,&f,6,false)) return false;
+if(!a1_release(r,&f,5,false)) return false;
+if(!a1_bind(r,&f,15)) goto stop;
+if(!a1_open(r,&f,14)) goto stop;
+if(!a1_step(r,&f,12)) goto stop;
+if(!a1_step(r,&f,13)) goto stop;
+if(!a1_tail(r,&f,14)) goto stop;
+if(!a1_release(r,&f,4,false)) return false;
+if(!a1_release(r,&f,3,false)) return false;
+if(!a1_release(r,&f,2,false)) return false;
+if(!a1_release(r,&f,1,false)) return false;
+if(!a1_release(r,&f,0,false)) return false;
+if(!a1_hand(r,&f,14,pass)) goto stop;
+return true;
+} else if(b==2) {
+if(!a1_step(r,&f,16)) goto stop;
+if(!a1_release(r,&f,2,false)) return false;
+} else if(b==3) {
+if(!a1_step(r,&f,17)) goto stop;
+if(!a1_step(r,&f,18)) goto stop;
+if(!a1_step(r,&f,19)) goto stop;
+if(!a1_release(r,&f,6,false)) return false;
+if(!a1_release(r,&f,5,false)) return false;
+if(!a1_release(r,&f,3,false)) return false;
+if(!a1_release(r,&f,2,false)) return false;
+}
+if(!a1_return(r,&f,10)) goto stop;
+if(!a1_release(r,&f,1,false)) return false;
+if(!a1_release(r,&f,0,false)) return false;
+return true;
+stop:
+if(r->fault) return false;
+for(size_t i=11;i-->0;) if(!a1_release(r,&f,i,true)) return false;
+a1_abandon(r,&f);
+return false;
+}
+static __attribute__((noinline)) m1_status root(run *r) {
+cell frame[4]={0}; activation f={.cells=frame};
+if(!a1_step(r,&f,0)) goto stop;
+if(!a1_open(r,&f,3)) goto stop;
+if(!a1_step(r,&f,1)) goto stop;
+if(!a1_step(r,&f,2)) goto stop;
+if(!a1_step(r,&f,3)) goto stop;
+{ cell pass[2]={frame[1],frame[2]};
+frame[1]=(cell){0};
+frame[2]=(cell){0};
+A1_GUARD(stack_call,fill();)
+if(!group_1(r,&f,3,pass)) goto stop; }
+if(!a1_move(r,&f,3)) goto stop;
+if(!a1_release(r,&f,0,false)) return M1_INVALID;
+if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }
+if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;
+return M1_DONE;
+stop:
+if(r->fault) return M1_INVALID;
+for(size_t i=4;i-->0;) if(!a1_release(r,&f,i,true)) return M1_INVALID;
+a1_abandon(r,&f);
+if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }
+return a1_project(r)?M1_DONE:M1_INCOMPLETE;
+}
+m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }
+const char *a1_empty(size_t i,bool read) {
+if(i==0) return read?"empty read source root":"empty root";
+if(i==1) return read?"empty read source t1":"empty t1";
+if(i==2) return read?"empty read source t2":"empty t2";
+if(i==3) return read?"empty read source t3":"empty t3";
+return read?"empty read source projection":"empty projection"; }
+const char *a1_full(size_t i) {
+if(i==0) return "full destination root";
+if(i==1) return "full destination t1";
+if(i==2) return "full destination t2";
+if(i==3) return "full destination t3";
+return "full destination projection"; }
+const char *a1_cell_name(size_t call,size_t i,bool read) {
+if(i==SIZE_MAX) return a1_empty(i,read);
+switch(call) {
+case 3:
+case 8:
+case 24:
+if(i==0) return read?"empty read source down.l":"empty down.l";
+if(i==1) return read?"empty read source down.n":"empty down.n";
+if(i==2) return read?"empty read source down.cell.2":"empty down.cell.2";
+if(i==3) return read?"empty read source down.cell.3":"empty down.cell.3";
+if(i==4) return read?"empty read source down.h":"empty down.h";
+if(i==5) return read?"empty read source down.t1":"empty down.t1";
+if(i==6) return read?"empty read source down.t2":"empty down.t2";
+if(i==7) return read?"empty read source down.t3":"empty down.t3";
+if(i==8) return read?"empty read source down.t4":"empty down.t4";
+if(i==9) return read?"empty read source down.t5":"empty down.t5";
+if(i==10) return read?"empty read source down.t6":"empty down.t6";
+break;
+case 14:
+if(i==0) return read?"empty read source last.a":"empty last.a";
+if(i==1) return read?"empty read source last.b":"empty last.b";
+if(i==2) return read?"empty read source last.cell.2":"empty last.cell.2";
+if(i==3) return read?"empty read source last.r1.m":"empty last.r1.m";
+if(i==4) return read?"empty read source last.t1":"empty last.t1";
+if(i==5) return read?"empty read source last.t2":"empty last.t2";
+if(i==6) return read?"empty read source last.t3":"empty last.t3";
+break;
+} return a1_empty(i,read); }
+const char *a1_cell_full(size_t call,size_t i) {
+if(i==SIZE_MAX) return a1_full(i);
+switch(call) {
+case 3:
+case 8:
+case 24:
+if(i==0) return "full destination down.l";
+if(i==1) return "full destination down.n";
+if(i==2) return "full destination down.cell.2";
+if(i==3) return "full destination down.cell.3";
+if(i==4) return "full destination down.h";
+if(i==5) return "full destination down.t1";
+if(i==6) return "full destination down.t2";
+if(i==7) return "full destination down.t3";
+if(i==8) return "full destination down.t4";
+if(i==9) return "full destination down.t5";
+if(i==10) return "full destination down.t6";
+break;
+case 14:
+if(i==0) return "full destination last.a";
+if(i==1) return "full destination last.b";
+if(i==2) return "full destination last.cell.2";
+if(i==3) return "full destination last.r1.m";
+if(i==4) return "full destination last.t1";
+if(i==5) return "full destination last.t2";
+if(i==6) return "full destination last.t3";
+break;
+} return a1_full(i); }

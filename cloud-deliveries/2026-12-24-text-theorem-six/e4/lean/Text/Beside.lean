@@ -162,7 +162,7 @@ def Again (M : Machine) (text : String) (o : Offer) (t : CText) (P : Program) (g
 def Over (M : Machine) (text : String) (o : Offer) (t : CText) (P : Program) (ar : List Nat) (g : Fun) (S : Stack) (s : M.State) (r : Outcome)
     (k : List Frame) (given : List (Nat × Nat)) : Prop :=
   ∃ s' l' i F ws b tr, M.At text o t ((g, .returnTrue :: l') :: S) s' ∧ M.view s' = { M.view s with cells := fun _ => none, next := i, bal := b, trace := tr } ∧
-    M.pass s' = (fun j => ws[j]?) ∧ i ≠ 0 ∧ (i, F) ∈ given ∧ (t.fn F).isSome = true ∧ ar[F]? = some ws.length ∧ b.W < (M.view s).bal.W ∧
+    (∀ j v, ws[j]? = some v → M.pass s' j = some v) ∧ i ≠ 0 ∧ (i, F) ∈ given ∧ (t.fn F).isSome = true ∧ ar[F]? = some ws.length ∧ b.W < (M.view s).bal.W ∧
     r = run P o.schedule ⟨.transfer F ws, k, b, tr⟩
 
 /-- The two ways on that aren't a value. -/
@@ -570,7 +570,7 @@ theorem hand_beside (A : Assumed M) (T : M.Taken text o t) {P : Program} {ar : L
       (fun j hj => by rw [e2, c2, ite_eq_right hj]) with ⟨h, hl⟩ | ⟨h, hp, hv2⟩
   · exact .inr ⟨_, by simpa [h] using on, .inl hl⟩
   rw [ite_eq_left h] at on
-  exact .inl ⟨_, l, i, F, vs, b1, tr1, on, by rw [hv2, v2], by rw [hp, e2]; exact funext hand, pos, mem, hf, har, w1, r1⟩
+  exact .inl ⟨_, l, i, F, vs, b1, tr1, on, by rw [hv2, v2], fun j v hj => hp j v (by rw [e2, hand j]; exact hj), pos, mem, hf, har, w1, r1⟩
 
 mutual
 /-- The lines of a form, before whatever lines l, do what its evaluation does before whatever frames k: they come to a value or to the next call; or both

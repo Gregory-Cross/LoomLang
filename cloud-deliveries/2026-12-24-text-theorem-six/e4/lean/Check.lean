@@ -1,8 +1,9 @@
 import Text.Model
+import Text.Digest
 import LoomE4.Decode
 /-
-`textcheck4 LIST`: each line of LIST names a start document and a C text. Says for each whether `accepts` takes the text for the
-document's program. `textcheck4 --machine LIST`: the example machine without a limit runs the texts, beside `LoomE4`. `textcheck4 --changes DOC TEXT`: how many of all small changes of this text it still takes: each line left
+`textcheck4 LIST`: each line of LIST names a start document and a C text. Says for each whether `belongs` takes the text for the
+document: its program, and the digest of its record. `textcheck4 --begins LIST`: for offers and texts, whether a run or a report is due (Begins.lean). `textcheck4 --machine LIST`: the example machine without a limit runs the texts, beside `LoomE4`. `textcheck4 --changes DOC TEXT`: how many of all small changes of this text it still takes: each line left
 out, doubled, or exchanged with the next, and each character replaced by another.
 Compiled Lean, not the kernel: a tool for trials, no part of a proof. The way from the document to the `Source` isn't proved.
 -/
@@ -86,10 +87,74 @@ def sourceOf (doc : String) : Except String Source := do
     | none => return ⟨n, xs, .plain (← form n declared fs sites (xs.map fun x => n ++ "." ++ x) (← (← get "definition" d "root").string "root"))⟩
   return ⟨declared, defs⟩
 
+partial def pattern : J → Except String Written.Pat
+  | .arr [.str "var", .str x] => pure (.var x)
+  | .arr [.str "con", .str c, .num j, .arr []] => pure (.con c j)
+  | .arr [.str "con", .str c, .num j, .arr [p]] => return .con1 c j (← pattern p)
+  | _ => throw "a pattern"
+
+/-- The start as it is written, for its digest. -/
+def writtenOf (doc : String) : Except String Written := do
+  let top ← (← read doc).members "the document"
+  let program ← (← get "the document" top "program").members "program"
+  let strings : List J → Except String (List String) := (·.mapM fun x => match x with | .str x => pure x | _ => throw "a name")
+  let items (d : String) : J → Except String Item := fun
+    | .arr [.str "local", .str x] => if (d ++ ".").toList.isPrefixOf x.toList then pure (.loc (String.ofList (x.toList.drop (d.length + 1)))) else throw "a local"
+    | .arr [.str "literal", .str l] => pure (.lit l)
+    | .arr [.str "let", .str a, .str b] => pure (.letIn a b)
+    | .arr [.str "call", .str g, .arr l] => return .call g (← strings l)
+    | .arr [.str "prim", .str o, .arr [.str a, .str b]] => pure (.prim o a b)
+    | .arr [.str "tuple", .arr l] => return .tup (← strings l)
+    | .arr [.str "get", .str a, .str b] => pure (.get a b)
+    | .arr [.str "length", .str a] => pure (.len a)
+    | .arr [.str "case", .str c, .num j, .str a] => pure (.cas c j a)
+    | .arr [.str "case_of", .str a, .str c, .arr arms, other] => do
+      let arms ← arms.mapM fun x => match x with | .arr [.num j, .str e] => pure (j, e) | _ => throw "an arm"
+      return .caseOf a c arms (← match other with | .null => pure none | .str e => pure (some e) | _ => throw "an else")
+    | _ => throw "not a form"
+  let pairs (at_ : String) (l : List (String × J)) : Except String (List (String × String)) := l.mapM fun (n, x) => match x with
+    | .num k => pure (n, toString k) | x => return (n, ← x.string at_)
+  let defs ← (← (← get "program" program "definitions").members "definitions").mapM fun (n, d) => do
+    let d ← d.members "definition"
+    let .arr l ← get "definition" d "parameters" | throw "the parameters"
+    let sites ← (← (← get "definition" d "sites").members "sites").mapM fun (s, x) => return (s, ← items n x)
+    let rules ← match d.lookup "rules" with
+      | none => pure none
+      | some (.arr l) => some <$> l.mapM fun r => do
+        let r ← r.members "rule"
+        let .arr ps ← get "rule" r "patterns" | throw "the patterns"
+        return (← ps.mapM pattern, ← (← get "rule" r "body").string "body")
+      | some _ => throw "the rules"
+    let root ← if rules.isSome then pure "" else (← get "definition" d "root").string "root"
+    return ({ name := n, parameters := ← strings l, root, sites, rules } : WrittenDefn)
+  let declared ← match ← get "the document" top "declarations" with
+    | .obj l => l.mapM fun (n, k) => do match k with | .num k => pure (n, k) | _ => throw "a declaration"
+    | .arr l => l.mapM fun x => do match x with | .arr [.str n, .num k] => pure (n, k) | _ => throw "a declaration"
+    | _ => throw "the declarations"
+  let pool ← (← (← get "the document" top "pool").members "pool").mapM fun (l, x) => do
+    let e ← match x with
+      | .num n => pure (Written.Entry.natural n)
+      | .arr [.str "natural", .num _, .str b] => pure (.binary b)
+      | .arr [.str "tuple", .arr l] => (strings l).map .tuple
+      | .arr [.str "case", .str c, .num k, .num j, .str l] => pure (.case c k j l)
+      | _ => throw "a value of the pool"
+    return (l, e)
+  let context ← (← get "the document" top "context").members "context"
+  -- a number stands in the record by its digits
+  let word (w : String) : Except String String := do match ← get "context" context w with | .num n => pure (toString n) | x => x.string w
+  let entry ← (← get "program" program "entry").string "entry"
+  let admissions ← pairs "admissions" (← (← get "the document" top "admissions").members "admissions")
+  let descriptors ← pairs "descriptors" (← (← get "context" context "descriptors").members "descriptors")
+  return ⟨entry, defs, declared, pool, admissions, ← word "program", ← word "build", ← word "admission", ← word "admission_map", descriptors⟩
+
+/-- `belongs` in its parts, so that one sees which of them says no. (`accepts` on the program of `sourceOf`, which is compared with `Written.source`.) -/
 def verdict (doc text : String) : String :=
-  match sourceOf doc with
-  | .error e => "not of this kind: " ++ e
-  | .ok p => if accepts text p then "accepted" else if (LoomText4.read text).isNone then "not read" else "read, but another program's"
+  match sourceOf doc, writtenOf doc with
+  | .error e, _ | _, .error e => "not of this kind: " ++ e
+  | .ok p, .ok w =>
+    if ¬ (w.source.any fun q => accepts text q == accepts text p) then "THE TWO READERS DIFFER"
+    else if belongs text w then "accepted" else if accepts text p then "another start's digest"
+    else if (LoomText4.read text).isNone then "not read" else "read, but another program's"
 
 /-- The values of the document's pool. -/
 def poolOf (doc : String) : Option (String → Option Value) := (do
@@ -97,6 +162,41 @@ def poolOf (doc : String) : Option (String → Option Value) := (do
   let entries ← (← (← get "the document" top "pool").members "pool").mapM fun (l, e) => return (l, ← entry e)
   let (_, l) ← (entries.forM fun (r, _) => discard (build entries [] r)).run []
   return fun s => l.lookup s : Except String _).toOption
+
+/-- The start in an offer, that is in the document that an image reads: `Start` of Begins.lean, for trials beside the runtime. -/
+def startOf (offer : String) : Except String LoomText4.Start := do
+  let top ← (← Decode.read offer).members "the offer"
+  let entries ← (← (← get "the offer" top "pool").members "pool").mapM fun (l, e) => return (l, ← entry e)
+  let values := entries.filterMap fun (r, _) => match (build entries [] r).run [] with | .ok (v, _) => some (r, v) | .error _ => none
+  let strings : J → Except String (List String) := fun | .arr l => l.mapM (·.string "a label") | _ => throw "a list"
+  let place : J → Except String (String × String × Nat) := fun | .arr [.str d, .str o, .num v] => pure (d, o, v) | _ => throw "a selection"
+  let grant ← (← get "the offer" top "grant").members "grant"
+  let part (k : String) : Except String (Option Nat) := match grant.lookup k with | none => pure none | some (.num n) => pure (some n) | _ => throw "a grant"
+  let plan ← match ← get "context" (← (← get "the offer" top "context").members "context") "schedule" with
+    | .str "no-external-interruption" => pure none
+    | x => do
+      let l ← x.members "schedule"
+      let (d, o, v) ← place (← get "schedule" l "selection")
+      let after ← match ← (← get "schedule" l "after").string "after" with
+        | "before-quote" => pure After.beforeQuote | "hold" => pure .hold | "commit" => pure .commit | _ => throw "after"
+      pure (some ⟨⟨d, o⟩, v, after, ← (← get "schedule" l "cause").string "cause"⟩)
+  let declared ← match ← get "the offer" top "declarations" with
+    | .obj l => l.mapM fun (n, k) => do match k with | .num k => pure (n, k) | _ => throw "a declaration"
+    | .arr l => l.mapM fun x => do match x with | .arr [.str n, .num k] => pure (n, k) | _ => throw "a declaration"
+    | _ => throw "the declarations"
+  let [handle] ← strings (← get "the offer" top "offered") | throw "one handle"
+  let rest : Rest := { subject := ← (← get "the offer" top "subject").string "subject", declared := declared
+                       linked := (← (← get "the offer" top "observer").string "observer") == "linked-exact", selection := ← place (← get "the offer" top "selection")
+                       admissions := ← (← (← get "the offer" top "admissions").members "admissions").mapM fun (h, l) => return (h, ← l.string "a label")
+                       offered := handle, work := ← part "W", construction := ← part "C", reserved := ← strings (← get "the offer" top "builtin_pool") }
+  return ⟨rest, fun l => values.lookup l, plan⟩
+
+/-- What `Starts` says of a start on this text, if the exit is 0; and that otherwise it isn't 0. -/
+def answer (offer text : String) : String :=
+  match startOf offer, LoomText4.read text with
+  | .error e, _ => "?" ++ e
+  | _, none => "?not read"
+  | .ok s, some t => if t.orderly s then (match t.grounds s with | 0 => "run" | 1 => "report" | n => s!"none, {n} grounds") else "none, document"
 
 /-- A number that depends on n. -/
 def dice (n : Nat) : Nat := (n * 6364136223846793005 + 1442695040888963407) % 2 ^ 64
@@ -142,6 +242,15 @@ def changes (l : List Char) : List (String × List Char) := Id.run do
 partial def pieces {α} (n : Nat) (l : List α) : List (List α) := if l.isEmpty then [] else l.take n :: pieces n (l.drop n)
 
 def main : List String → IO UInt32
+  | ["--begins", list] => do
+    for line in ← IO.FS.lines list do
+      let [offer, text] := (line.splitOn " ") | throw (IO.userError "two files in each line")
+      IO.println (answer (← IO.FS.readFile offer) (← IO.FS.readFile text))
+    return 0
+  | ["--digest"] => do   -- of the standard input, to try SHA-256 beside another program
+    let bytes ← (← IO.getStdin).readToEnd
+    IO.println (String.ofList (Sha.digest (bytes.toUTF8.toList.map UInt8.toNat)))
+    return 0
   | ["--changes", doc, text] => do
     let (doc, text) := (← IO.FS.readFile doc, ← IO.FS.readFile text)
     let .ok p := sourceOf doc | IO.eprintln "not of this kind"; return 1

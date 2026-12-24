@@ -55,7 +55,7 @@ the runtime, `run` is what the function `root` of the compiled text leaves behin
 structure Machine where
   State : Type
   view : State → Memory
-  /-- what the cells of the array `pass` were filled with in the block that called last -/
+  /-- the values in the cells of the array `pass` from which the function that begins next takes its arguments -/
   pass : State → Nat → Option Value
   /-- the runtime takes this offer for the text's image, and `root` starts. (A start that is only reported ends with exit 0 too, but isn't taken; nor is an
   image that the runtime refuses by itself.) -/
@@ -394,7 +394,7 @@ structure Assumed (M : Machine) : Prop where
   Nothing else changes. -/
   c_enter : ∀ {text o t}, M.Taken text o t → ∀ {g F i cs sp via l S s}, M.At text o t ((g, .call F i cs sp via :: l) :: S) s →
     M.view (M.enter text o i cs s) = { M.view s with cells := fun _ => none, below := (i, without (M.view s).cells cs) :: (M.view s).below } ∧
-    M.pass (M.enter text o i cs s) = handed (M.view s).cells cs
+    ∀ j v, handed (M.view s).cells cs j = some v → M.pass (M.enter text o i cs s) j = some v
   /-- C: when the function returns, its frame is gone, and the one below it is there again. Nothing else changes. -/
   c_leave : ∀ {text o t}, M.Taken text o t → ∀ {h l' g F i cs sp via l S s s' st}, M.At text o t ((h, l') :: (g, .call F i cs sp via :: l) :: S) s →
     M.line text o h l' s = some (.back s' st) → (M.view (M.leave text o s')).said = (M.view s').said ∧
@@ -454,11 +454,12 @@ structure Assumed (M : Machine) : Prop where
     ((M.call text o (.jump i) s).2 = true ∧ M.view (M.call text o (.jump i) s).1 =
       { M.view s with cells := fun j => if j < cs.length then handed (M.view s).cells cs j else without (M.view s).cells cs j })
   /-- `a1_hand(r,&f,i,pass)`, if the frame holds the arguments of row i and nothing else and no other call is being handed over: it takes the arguments
-  into the driver's `pass`, notes the row, and gives true. Or a fault: then it gives false. -/
+  into the first places of the driver's `pass`, notes the row, and gives true. Or a fault: then it gives false. (Behind them `pass` can still have cells of the call
+  before, since `a1_receive` doesn't empty it.) -/
   r_hand : ∀ {text o t}, M.Taken text o t → ∀ {g i l S s}, M.At text o t ((g, .orStop (.hand i) :: l) :: S) s → ∀ cs, (M.view s).Ready →
     t.arguments i = some cs → (∀ c ∈ cs, ∃ v, (M.view s).cells c = some v) → (∀ j, j ∉ cs → (M.view s).cells j = none) →
     ((M.call text o (.hand i) s).2 = false ∧ (M.view (M.call text o (.hand i) s).1).limit = true) ∨
-    ((M.call text o (.hand i) s).2 = true ∧ M.pass (M.call text o (.hand i) s).1 = handed (M.view s).cells cs ∧
+    ((M.call text o (.hand i) s).2 = true ∧ (∀ j v, handed (M.view s).cells cs j = some v → M.pass (M.call text o (.hand i) s).1 j = some v) ∧
       M.view (M.call text o (.hand i) s).1 = { M.view s with cells := fun _ => none, next := i })
   /-- `a1_bind(r,&f,i)` takes the value of a full cell into the empty cell of the variable and gives true. It pays nothing. Or a
   limit is met (its line isn't taken): then it gives false. -/

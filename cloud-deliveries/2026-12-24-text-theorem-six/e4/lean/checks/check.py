@@ -7,7 +7,7 @@ from pathlib import Path
 import re, shutil, subprocess, sys, tempfile
 
 HERE = Path(__file__).resolve().parents[1]
-MODULES = "Chars CText Source Assumed Tree Beside Rules Right Model Kernel Real Choice Called Twice Later Three Ruled".split()
+MODULES = "Chars CText Source Assumed Tree Beside Rules Right Model Kernel Real Choice Called Twice Later Three Ruled Begins Digest Answers".split()
 
 def run(folder, *command):
     p = subprocess.run(command, cwd=folder, capture_output=True, text=True, timeout=600)
@@ -46,7 +46,7 @@ FAULTS = [  # what, file, old, new, the file that must notice, a word of its mes
     ("text, hand: another row", TURNS, "if(!a1_hand(r,&f,18,pass))", "if(!a1_hand(r,&f,32,pass))", TWICE, "decide"),
     ("reader: a driver prints another copy", READER, 'c!"a1_carry(r,call,given,pass," ++ num d.room', 'c!"a1_carry(r,call,given,pass," ++ num (d.room + 1)', TWICE + "|" + THREE, "decide"),
     ("reader: AND is read as `or`", SOURCE, "| .prim .band => .band | .prim .bor => .bor", "| .prim .band => .bor | .prim .bor => .band", BESIDE, ""),
-    ("layout: `root` hands over too", SOURCE, "(some ⟨f, a, [], !root⟩) n", "(some ⟨f, a, [], true⟩) n", RIGHT, ""),
+    ("layout: `root` hands over too", SOURCE, "⟨f, a, [], !root⟩ n", "⟨f, a, [], true⟩ n", RIGHT, ""),
     ("layout: what is handed over keeps the variables", SOURCE, "    else if z.hands then\n      .orStop (.tail i) :: ((z.held ++ (List.range z.arity).reverse).map", "    else if z.hands then\n      .orStop (.tail i) :: (((List.range z.arity).reverse).map", BESIDE, ""),
     ("drivers: a way that is missing passes", SOURCE, "    (given.getD g []).all fun (j, h) => t.road d.number j = some h", "    (given.getD g []).all fun (j, h) => t.road d.number j = some h || j = j", RIGHT, ""),
     ("drivers: the first call isn't looked at", SOURCE, "  | some G => t.road G i = some g\n", "  | some G => t.road G i = some g || g = g\n", RIGHT, ""),
@@ -66,9 +66,9 @@ FAULTS = [  # what, file, old, new, the file that must notice, a word of its mes
     ("rules, text: a jump goes behind the search", COUNT, "body:\nb=a1_match(r,&f,12); if(b<0) goto stop;\n", "b=a1_match(r,&f,12); if(b<0) goto stop;\nbody:\n", RULED, "decide"),
     ("rules, text: a body reads the other variable", TWO, 'LOCAL,0,0,8,2,"f",NULL,0,3,6', 'LOCAL,0,0,8,2,"f",NULL,0,2,6', RULED, "decide"),
     ("rules, reader: the tags of a place are counted from the first", READER, "placeRows k ps (off + p.tags.length)", "placeRows k ps off", RULED, "decide"),
-    ("rules, layout: the first variable is emptied first", SOURCE, "((List.range r.vars).map (a + ·)).reverse", "((List.range r.vars).map (a + ·))", RULES, ""),
+    ("rules, layout: a jump empties the head's variables in another order", SOURCE, "held := r.cells z.arity }", "held := (r.cells z.arity).reverse }", RULES, ""),
     ("rules, layout: a definition that may not match passes", SOURCE, "rs.any Ruling.free && rs.all fun r =>", "rs.all fun r =>", RULES, ""),
-    ("rules, layout: the variables lie on the parameters", SOURCE, "placesOf ch d k a r.head)]", "placesOf ch d k 0 r.head)]", RULES, ""),
+    ("rules, layout: the variables lie on the parameters", SOURCE, "placesOf ch d k a r.head)]", "placesOf ch d k (a - a) r.head)]", RULES, ""),
     ("rules, C's meaning: a constructor without a payload takes any", ASSUMED, "  | some (.tuple []), none => some []", "  | some _, none => some []", RULES, ""),
     ("rules, C's meaning: the last head that fits", ASSUMED, "    | some l => some (k, l)\n    | none => t.firstHead cells hs (k + 1)", "    | some l => some ((t.firstHead cells hs (k + 1)).getD (k, l))\n    | none => t.firstHead cells hs (k + 1)", RULES, ""),
     ("rules, supposition: `a1_match` gives the number of the next body", ASSUMED, "((M.matching text o i s).2 = some k ∧", "((M.matching text o i s).2 = some (k + 1) ∧", RULES, ""),

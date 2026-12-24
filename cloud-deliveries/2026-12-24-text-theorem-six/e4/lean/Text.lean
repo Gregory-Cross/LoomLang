@@ -14,3 +14,6 @@ import Text.Twice
 import Text.Later
 import Text.Three
 import Text.Ruled
+import Text.Begins
+import Text.Digest
+import Text.Answers

@@ -375,7 +375,7 @@ theorem flight (A : Assumed M) (T : M.Taken text o t) {p : Source} {q : Nat → 
     ∀ (W : Nat), (∀ m, m ≤ W → Calls M text o t (p.program o.pool) (p.defs.map (·.parameters.length)) p.given m) →
     ∀ (s1 : M.State) (F : Nat) (h : Fun) (vs : List Value), t.fn F = some h →
     M.At text o t ((h, h.body) :: (g, .call F0 i cs sp via :: l) :: S) s1 → (M.view s1).Calm → (M.view s1).cells = (fun _ => none) →
-    M.pass s1 = (fun j => vs[j]?) → (M.view s1).below = (i, c) :: B → (p.defs.map (·.parameters.length))[F]? = some vs.length →
+    (∀ j v, vs[j]? = some v → M.pass s1 j = some v) → (M.view s1).below = (i, c) :: B → (p.defs.map (·.parameters.length))[F]? = some vs.length →
     (∀ x ∈ p.given.getD F [], ∃ G, via = some G ∧ t.road G x.1 = some x.2) → (M.view s1).bal.W ≤ W →
     (∃ s' v b tr, M.At text o t ((g, l) :: S) s' ∧
       M.view s' = { M.view s1 with cells := put c r.dest (some v), below := B, next := 0, bal := b, trace := tr } ∧ b.W ≤ (M.view s1).bal.W ∧
@@ -394,14 +394,14 @@ theorem flight (A : Assumed M) (T : M.Taken text o t) {p : Source} {q : Nat → 
   rw [body] at h1
   obtain ⟨s2, h2, v2⟩ := receives_beside A T _ _ s1 List.nodup_range h1 calm1 (fun j hj => by
     rw [List.mem_range] at hj
-    exact ⟨⟨_, by rw [p1]; exact List.getElem?_eq_getElem (by omega)⟩, by rw [cells1]⟩)
+    exact ⟨⟨_, p1 j _ (List.getElem?_eq_getElem (by omega))⟩, by rw [cells1]⟩)
   have h3 := D.past_body q false F n (h2.next (s' := M.close text o s2) rfl)
   have v3 : M.view (M.close text o s2) = { M.view s1 with cells := fun j => vs[j]?, next := 0 } := by
     rw [A.r_close T h2, v2]
     simp only [Memory.mk.injEq, and_true, List.mem_range, pos, ite_true]
     refine funext fun j => ?_
     split
-    · rw [p1]
+    · next hj => rw [p1 j _ (List.getElem?_eq_getElem (by omega))]; exact (List.getElem?_eq_getElem _).symm
     · rw [cells1]; exact (List.getElem?_eq_none (by omega)).symm
   generalize M.close text o s2 = s3 at h3 v3
   have bt3 : (M.view s3).bal = (M.view s1).bal ∧ (M.view s3).trace = (M.view s1).trace := by rw [v3]; exact ⟨rfl, rfl⟩
@@ -424,7 +424,7 @@ theorem flight (A : Assumed M) (T : M.Taken text o t) {p : Source} {q : Nat → 
     have bt5 : (M.view (M.follow text o s4)).bal = b4 ∧ (M.view (M.follow text o s4)).trace = tr4 := by rw [fol.1, v4]; exact ⟨rfl, rfl⟩
     rw [bt3.1] at w4
     have := ih b4.W (by omega) (fun m hm => calls m (by omega)) (M.follow text o s4) F' h' ws hh' h5 (by rw [fol.1, v4, v3]; exact calm1) (by rw [fol.1])
-      (by rw [fol.2, p4]) (by rw [fol.1, v4, v3]; exact below1) har' (fun x hx => ⟨G, rfl, dr G _ _ way x hx⟩) (by rw [bt5.1]; exact Nat.le_refl _)
+      (by rw [fol.2]; exact p4) (by rw [fol.1, v4, v3]; exact below1) har' (fun x hx => ⟨G, rfl, dr G _ _ way x hx⟩) (by rw [bt5.1]; exact Nat.le_refl _)
     rw [bt5.1, bt5.2, ← r4] at this
     rcases this with ⟨s6, v, b6, tr6, h6, v6, w6, r6⟩ | h
     · exact .inl ⟨s6, v, b6, tr6, h6, by rw [v6, fol.1, v4, v3], by omega, r6⟩
@@ -466,7 +466,7 @@ theorem calls_beside (A : Assumed M) (T : M.Taken text o t) {p : Source} {q : Na
   obtain ⟨v1, p1⟩ := A.c_enter T here
   have bt1 : (M.view (M.enter text o i cs s)).bal = (M.view s).bal ∧ (M.view (M.enter text o i cs s)).trace = (M.view s).trace := by rw [v1]; exact ⟨rfl, rfl⟩
   have := flight A T all dr (k := k) (c := without (M.view s).cells cs) (B := (M.view s).below) row (by simp only [without]; split <;> first | rfl | exact empty)
-    (M.view s).bal.W (fun m hm => ih m (by omega)) _ F h vs hh h1 (by rw [v1]; exact ready.1) (by rw [v1]) (by rw [p1]; exact funext hand) (by rw [v1]) har
+    (M.view s).bal.W (fun m hm => ih m (by omega)) _ F h vs hh h1 (by rw [v1]; exact ready.1) (by rw [v1]) (fun j v hj => p1 j v (by rw [hand j]; exact hj)) (by rw [v1]) har
     (fun x hx => by
       cases hv : via with
       | none => rw [goes.2.2 hv] at hx; exact absurd hx List.not_mem_nil

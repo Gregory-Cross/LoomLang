@@ -391,7 +391,7 @@ theorem due_fee {t : CText} {o : Offer} {cells : Nat → Option Value} {i : Nat}
 /-- All suppositions hold for each of them. -/
 theorem model_assumed (w : Weak) : Assumed (model w) where
   c_run := by intro text o t T r h; exact .inr (model_run T h)
-  c_enter := by intros; exact ⟨rfl, rfl⟩
+  c_enter := by intros; exact ⟨rfl, fun _ _ h => h⟩
   c_leave := by
     intro text o t T h l' g F i cs sp via l S s s' st _ _
     refine ⟨?_, fun j c B hb => ?_⟩
@@ -488,7 +488,7 @@ theorem model_assumed (w : Weak) : Assumed (model w) where
     intro text o t T g i l S s _ cs ready args full empty
     have hc : ((read text).bind fun t => t.arguments i) = some cs := by rw [T.tree]; exact args
     show ((modelCall w text o (.hand i) s).2 = false ∧ (modelCall w text o (.hand i) s).1.limit = true) ∨
-      ((modelCall w text o (.hand i) s).2 = true ∧ modelPass text (.hand i) s = handed s.m.cells cs ∧
+      ((modelCall w text o (.hand i) s).2 = true ∧ (∀ j v, handed s.m.cells cs j = some v → modelPass text (.hand i) s j = some v) ∧
         (modelCall w text o (.hand i) s).1 = { s.m with cells := fun _ => none, next := i })
     by_cases h : w.own = some (.hand i)
     · exact .inl (by simp [modelCall, h, Weak.meets])
