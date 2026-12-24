@@ -1,0 +1,54 @@
+| | Predicted | Seen | Work |
+|---|---|---|---:|
+| a1 | 0 | 0 | 4630 |
+| a2 | 0 | 0 | 5999 |
+| a3 | 0 | 0 | 6042 |
+| a4 | 0 | 0 | 6042 |
+| a5 | 0 | 0 | 6042 |
+| a6 | 0 | 0 | 6042 |
+| a7 | 0 | 0 | 467 |
+| a8 | 0 | 0 | 451 |
+| a9 | 0 | 0 | 2346 |
+| a10 | 0 | 0 | 2343 |
+| a11 | 0 | 0 | 463 |
+| a12 | 0 | 0 | 329 |
+| a13 | 1 | 1 | 887 |
+| a14 | 1 | 1 | 54645 |
+| a15 | 0 | 0 | 4061 |
+| b1 | truth.0(⟨⟩) | truth.0(⟨⟩) | 964 |
+| b2 | truth.0(⟨⟩) | truth.0(⟨⟩) | 984 |
+| b3 | truth.0(⟨⟩) | truth.0(⟨⟩) | 436 |
+| b4 | truth.0(⟨⟩) | truth.0(⟨⟩) | 300 |
+| b5 | truth.0(⟨⟩) | truth.0(⟨⟩) | 407 |
+| b6 | option.0(⟨⟩) | option.0(⟨⟩) | 140 |
+| b7 | option.0(⟨⟩) | option.0(⟨⟩) | 266 |
+| b8 | truth.0(⟨⟩) | truth.0(⟨⟩) | 36 |
+| b9 | option.0(⟨⟩) | option.0(⟨⟩) | 15 |
+| b10 | linear.1(⟨⟩) | linear.1(⟨⟩) | 704 |
+| b11 | linear.0(⟨⟩) | linear.0(⟨⟩) | 404 |
+| b12 | truth.0(⟨⟩) | truth.0(⟨⟩) | 483 |
+| b13 | option.0(⟨⟩) | option.0(⟨⟩) | 111 |
+| b14 | linear.0(⟨⟩) | linear.0(⟨⟩) | 1068 |
+| b16 | Stopped: work | Stopped: work | 717 |
+| b17 | truth.0(⟨⟩) | truth.0(⟨⟩) | 1255 |
+| b15 | truth.0(⟨⟩) | truth.0(⟨⟩) | 239 |
+| c1 | truth.0(⟨⟩) | truth.0(⟨⟩) | 5034 |
+| c2 | truth.0(⟨⟩) | truth.0(⟨⟩) | 6596 |
+| c3 | truth.0(⟨⟩) | truth.0(⟨⟩) | 921 |
+| c4 | truth.0(⟨⟩) | truth.0(⟨⟩) | 3529 |
+| c5 | truth.0(⟨⟩) | truth.0(⟨⟩) | 226 |
+| c6 | composite.0(⟨⟩) | composite.0(⟨⟩) | 496 |
+| c7 | option.0(⟨⟩) | option.0(⟨⟩) | 50 |
+| c8 | truth.0(⟨⟩) | truth.0(⟨⟩) | 161 |
+| c9 | prime.0(⟨⟩) | prime.0(⟨⟩) | 189 |
+| c10 | truth.0(⟨⟩) | truth.0(⟨⟩) | 132 |
+| c11 | truth.0(⟨⟩) | truth.0(⟨⟩) | 4822 |
+| c12 | truth.0(⟨⟩) | truth.0(⟨⟩) | 2040 |
+| c13 | truth.0(⟨⟩) | truth.0(⟨⟩) | 30 |
+| c14 | unknown.0(⟨⟩) | unknown.0(⟨⟩) | 103 |
+| c15 | truth.0(⟨⟩) | truth.0(⟨⟩) | 445 |
+| c16 | option.0(⟨⟩) | option.0(⟨⟩) | 483 |
+| c17 | option.0(⟨⟩) | option.0(⟨⟩) | 131 |
+| c18 | truth.0(⟨⟩) | truth.0(⟨⟩) | 9666 |
+| c19 | truth.0(⟨⟩) | truth.0(⟨⟩) | 146275416 |
+other than predicted: 0
