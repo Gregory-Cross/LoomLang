@@ -1,0 +1,56 @@
+"""Thirty questions with their answers, worked out by hand, ten and more wrong pieces of evidence, and broken shapes. Written before any run of them."""
+from fractions import Fraction as F
+Y,N='solution','none'
+# (name, unknowns, rows, answer, evidence)
+Q=[
+('one equation, 3x=2',1,[[3,2]],Y,([2],3)),
+('negative answer, 2x=-5',1,[[2,-5]],Y,([-5],2)),
+('0x=0',1,[[0,0]],Y,([17],1)),
+('0x=1',1,[[0,1]],N,[1]),
+('no equation, two unknowns',2,[],Y,([0,0],1)),
+('nothing at all',0,[],Y,([],1)),
+('0=0 without unknowns',0,[[0]],Y,([],5)),
+('0=-3 without unknowns',0,[[-3]],N,[1]),
+('one of two rows without unknowns is false',0,[[0],[4]],N,[0,-1]),
+('parallel lines',2,[[1,2,3],[2,4,7]],N,[-2,1]),
+('the same line twice',2,[[1,2,3],[2,4,6]],Y,([3,0],1)),
+('two lines meet, x=1/7 y=3/7',2,[[1,2,1],[3,-1,0]],Y,([1,3],7)),
+('three lines through a point',2,[[1,1,3],[1,-1,1],[3,1,7]],Y,([2,1],1)),
+('three lines, no common point',2,[[1,1,3],[1,-1,1],[3,1,8]],N,[-2,-1,1]),
+('contradiction only with fractions 1/2: 2x=1 and 3x=1',1,[[2,1],[3,1]],N,[3,-2]),
+('has a solution, none in whole numbers: 2x+4y=1',2,[[2,4,1]],Y,([1,0],2)),
+('modulo 2 none, in fractions one: x+y=1 y+z=1 x+z=1',3,[[1,1,0,1],[0,1,1,1],[1,0,1,1]],Y,([1,1,1],2)),
+('modulo 2 one, in fractions none: 2x=1,2x=3',1,[[2,1],[2,3]],N,[-1,1]),
+('parabola through four points, last 10',3,[[1,0,0,1],[1,1,1,2],[1,2,4,5],[1,3,9,10]],Y,([1,0,1],1)),
+('parabola through four points, last 11',3,[[1,0,0,1],[1,1,1,2],[1,2,4,5],[1,3,9,11]],N,[-1,3,-3,1]),
+('1..9 square, middle row sum wrong',3,[[1,2,3,1],[4,5,6,1],[7,8,9,2]],N,[1,-2,1]),
+('1..9 square, solvable',3,[[1,2,3,1],[4,5,6,1],[7,8,9,1]],Y,([-1,1,0],1)),
+('only positive solutions wanted? the answer is negative',2,[[1,1,1],[1,-1,5]],Y,([3,-2],1)),
+('burning propane C3H8+aO2=bCO2+cH2O',3,[[0,1,0,3],[0,0,2,8],[2,-2,-1,0]],Y,([5,3,4],1)),
+('sum of the first n: an+bn^2, n=1..3',2,[[1,1,1],[2,4,3],[3,9,6]],Y,([1,1],2)),
+('sum of the first n as c*n',1,[[1,1],[2,3],[3,6]],N,[-2,1,0]),
+('a large number',1,[[10**60,10**60+1]],Y,([10**60+1],10**60)),
+('a large contradiction, by 1',1,[[10**60,1],[10**60,2]],N,[-1,1]),
+('Hilbert 3, right side 1',3,[[6,3,2,6],[6,4,3,12],[20,15,12,60]],Y,([3,-24,30],1)),
+('five unknowns, a zero row that lies',5,[[1,0,0,0,0,1],[0,0,0,0,0,1],[0,1,0,0,0,1]],N,[0,1,0]),
+]
+R={q[0]:q for q in Q}
+def w(name,kind,ev,why):q=R[name];return (why,q[1],q[2],kind,ev)
+WRONG=[
+w('one equation, 3x=2',Y,([3],2),'numerator and denominator exchanged'),
+w('one equation, 3x=2',Y,([2],0),'over 0'),
+w('0x=1',Y,([0],0),'0 over 0 for a system without solution'),
+w('0x=1',N,[0],'no equation taken'),
+w('parallel lines',N,[2,-1,0],'one multiplier too many'),
+w('parallel lines',N,[1],'one multiplier missing'),
+w('parallel lines',N,[1,1],'does not cancel'),
+w('the same line twice',N,[-2,1],'cancels on both sides'),
+w('three lines, no common point',Y,([2,1],1),'solves two of three'),
+w('two lines meet, x=1/7 y=3/7',Y,([1],7),'one number missing'),
+w('two lines meet, x=1/7 y=3/7',Y,([1,3,0],7),'one number too many'),
+w('only positive solutions wanted? the answer is negative',Y,([3,2],1),'a sign lost'),
+w('1..9 square, middle row sum wrong',N,[1,2,1],'a sign lost in a multiplier'),
+w('contradiction only with fractions 1/2: 2x=1 and 3x=1',N,[3,-3],'last column cancels, the first does not'),
+w('nothing at all',N,[],'nothing taken from nothing'),
+w('modulo 2 one, in fractions none: 2x=1,2x=3',Y,([1],2),'right for the first only'),
+]
