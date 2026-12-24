@@ -1,0 +1,779 @@
+diff --git a/examples/14-divisible-by-three/README.md b/examples/14-divisible-by-three/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c540de69ce38f96d1b0911f48bbdadfd74516837
+--- /dev/null
++++ b/examples/14-divisible-by-three/README.md
+@@ -0,0 +1,22 @@
++# Can the number be divided by three?
++
++A small machine with three states. It reads a number written in 0 and 1, from the front, and keeps only the remainder after division by 3.
++
++Each state is one definition: `rest0`, `rest1` and `rest2`. A state gets the word and a position i, counted from 0. If i is the length, it answers: `rest0` with yes, the others with no. Otherwise it reads the digit d at i and calls the state for the remainder of 2r + d, where r is its own, as its last act. Any digit but 0 and 1 gives no, and a word without digits counts as 0.
++
++`[1, 0, 1]` is 5: from 0 to 1, then 2, then 2. So the answer is `truth.0(⟨⟩)`, no. The second input is 3 to the power 60 in 96 digits, and the answer is `truth.1(⟨⟩)`, yes.
++
++Try `[1, 1, 0]`, which is 6: the answer is yes.
++
++The states call each other for as long as the word goes on. The program asks for edition 4 (profile `a4-pair`). There a compiled program may let such a last call take the place of its caller, and then a long word needs no more places in memory for open calls than a short one. The record is the same either way.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json) | `Result: truth.0(⟨⟩)` | 306 work and 27 construction |
++| [input-2.json](input-2.json) | `Result: truth.1(⟨⟩)` | 13267 work and 1617 construction |
++
++```sh
++python3 examples/run.py 14-divisible-by-three
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/14-divisible-by-three/answers.json b/examples/14-divisible-by-three/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b97d246e13615c008f08290c52e526fa30b4f66d
+--- /dev/null
++++ b/examples/14-divisible-by-three/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": "truth.0(⟨⟩)"
++    },
++    "paid": [
++      306,
++      27
++    ],
++    "sha256": "b9320a2d559430d864cc66fb933e2e93d67baa4f93dfc63fab1fd6a76c6dc5ff"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": "truth.1(⟨⟩)"
++    },
++    "paid": [
++      13267,
++      1617
++    ],
++    "sha256": "0bc73fa06a407bde100cdc936f2b6bd024df89309abd7e3524958e98154bf4ac"
++  }
++]
+diff --git a/examples/14-divisible-by-three/input-1.json b/examples/14-divisible-by-three/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f0814333b4ba8e1af47f82405ca94a4712bc83a
+--- /dev/null
++++ b/examples/14-divisible-by-three/input-1.json
+@@ -0,0 +1,11 @@
++{
++  "data": [
++    1,
++    0,
++    1
++  ],
++  "grant": {
++    "W": 2000,
++    "C": 200
++  }
++}
+diff --git a/examples/14-divisible-by-three/input-2.json b/examples/14-divisible-by-three/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f7d5181f480ef7ff57580bc481c9b18675d19aa
+--- /dev/null
++++ b/examples/14-divisible-by-three/input-2.json
+@@ -0,0 +1,104 @@
++{
++  "data": [
++    1,
++    0,
++    0,
++    0,
++    1,
++    0,
++    0,
++    0,
++    1,
++    1,
++    1,
++    1,
++    1,
++    0,
++    0,
++    1,
++    0,
++    0,
++    1,
++    0,
++    0,
++    1,
++    0,
++    0,
++    1,
++    1,
++    1,
++    0,
++    1,
++    1,
++    1,
++    0,
++    1,
++    1,
++    0,
++    0,
++    1,
++    1,
++    1,
++    0,
++    1,
++    1,
++    1,
++    0,
++    1,
++    1,
++    0,
++    1,
++    1,
++    0,
++    1,
++    0,
++    0,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    1,
++    0,
++    1,
++    0,
++    0,
++    1,
++    0,
++    0,
++    1,
++    0,
++    1,
++    1,
++    1,
++    0,
++    0,
++    0,
++    0,
++    1,
++    1,
++    1,
++    1,
++    1,
++    0,
++    1,
++    0,
++    1,
++    1,
++    0,
++    1,
++    1,
++    0,
++    0,
++    0,
++    1
++  ],
++  "grant": {
++    "W": 100000,
++    "C": 10000
++  }
++}
+diff --git a/examples/14-divisible-by-three/program.json b/examples/14-divisible-by-three/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fbbc3ce5ef01ad08a094f7fdf7673bfdb89449b
+--- /dev/null
++++ b/examples/14-divisible-by-three/program.json
+@@ -0,0 +1,493 @@
++{
++  "program": {
++    "entry": "main",
++    "definitions": {
++      "main": {
++        "parameters": [
++          "w"
++        ],
++        "root": "go",
++        "sites": {
++          "go": [
++            "call",
++            "rest0",
++            [
++              "word",
++              "start"
++            ]
++          ],
++          "word": [
++            "local",
++            "main.w"
++          ],
++          "start": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "rest0": {
++        "parameters": [
++          "w",
++          "i"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "left",
++            "order",
++            [
++              [
++                0,
++                "read"
++              ]
++            ],
++            "end"
++          ],
++          "left": [
++            "prim",
++            "compare",
++            [
++              "i1",
++              "size"
++            ]
++          ],
++          "i1": [
++            "local",
++            "rest0.i"
++          ],
++          "size": [
++            "length",
++            "w1"
++          ],
++          "w1": [
++            "local",
++            "rest0.w"
++          ],
++          "end": [
++            "literal",
++            "yes"
++          ],
++          "read": [
++            "case_of",
++            "which",
++            "order",
++            [
++              [
++                0,
++                "zero"
++              ],
++              [
++                1,
++                "one"
++              ]
++            ],
++            "other"
++          ],
++          "which": [
++            "prim",
++            "compare",
++            [
++              "digit",
++              "unit"
++            ]
++          ],
++          "digit": [
++            "get",
++            "w2",
++            "i2"
++          ],
++          "w2": [
++            "local",
++            "rest0.w"
++          ],
++          "i2": [
++            "local",
++            "rest0.i"
++          ],
++          "unit": [
++            "literal",
++            "one"
++          ],
++          "zero": [
++            "call",
++            "rest0",
++            [
++              "zero_word",
++              "zero_next"
++            ]
++          ],
++          "zero_word": [
++            "local",
++            "rest0.w"
++          ],
++          "zero_next": [
++            "prim",
++            "add",
++            [
++              "zero_i",
++              "zero_1"
++            ]
++          ],
++          "zero_i": [
++            "local",
++            "rest0.i"
++          ],
++          "zero_1": [
++            "literal",
++            "one"
++          ],
++          "one": [
++            "call",
++            "rest1",
++            [
++              "one_word",
++              "one_next"
++            ]
++          ],
++          "one_word": [
++            "local",
++            "rest0.w"
++          ],
++          "one_next": [
++            "prim",
++            "add",
++            [
++              "one_i",
++              "one_1"
++            ]
++          ],
++          "one_i": [
++            "local",
++            "rest0.i"
++          ],
++          "one_1": [
++            "literal",
++            "one"
++          ],
++          "other": [
++            "literal",
++            "no"
++          ]
++        }
++      },
++      "rest1": {
++        "parameters": [
++          "w",
++          "i"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "left",
++            "order",
++            [
++              [
++                0,
++                "read"
++              ]
++            ],
++            "end"
++          ],
++          "left": [
++            "prim",
++            "compare",
++            [
++              "i1",
++              "size"
++            ]
++          ],
++          "i1": [
++            "local",
++            "rest1.i"
++          ],
++          "size": [
++            "length",
++            "w1"
++          ],
++          "w1": [
++            "local",
++            "rest1.w"
++          ],
++          "end": [
++            "literal",
++            "no"
++          ],
++          "read": [
++            "case_of",
++            "which",
++            "order",
++            [
++              [
++                0,
++                "zero"
++              ],
++              [
++                1,
++                "one"
++              ]
++            ],
++            "other"
++          ],
++          "which": [
++            "prim",
++            "compare",
++            [
++              "digit",
++              "unit"
++            ]
++          ],
++          "digit": [
++            "get",
++            "w2",
++            "i2"
++          ],
++          "w2": [
++            "local",
++            "rest1.w"
++          ],
++          "i2": [
++            "local",
++            "rest1.i"
++          ],
++          "unit": [
++            "literal",
++            "one"
++          ],
++          "zero": [
++            "call",
++            "rest2",
++            [
++              "zero_word",
++              "zero_next"
++            ]
++          ],
++          "zero_word": [
++            "local",
++            "rest1.w"
++          ],
++          "zero_next": [
++            "prim",
++            "add",
++            [
++              "zero_i",
++              "zero_1"
++            ]
++          ],
++          "zero_i": [
++            "local",
++            "rest1.i"
++          ],
++          "zero_1": [
++            "literal",
++            "one"
++          ],
++          "one": [
++            "call",
++            "rest0",
++            [
++              "one_word",
++              "one_next"
++            ]
++          ],
++          "one_word": [
++            "local",
++            "rest1.w"
++          ],
++          "one_next": [
++            "prim",
++            "add",
++            [
++              "one_i",
++              "one_1"
++            ]
++          ],
++          "one_i": [
++            "local",
++            "rest1.i"
++          ],
++          "one_1": [
++            "literal",
++            "one"
++          ],
++          "other": [
++            "literal",
++            "no"
++          ]
++        }
++      },
++      "rest2": {
++        "parameters": [
++          "w",
++          "i"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "left",
++            "order",
++            [
++              [
++                0,
++                "read"
++              ]
++            ],
++            "end"
++          ],
++          "left": [
++            "prim",
++            "compare",
++            [
++              "i1",
++              "size"
++            ]
++          ],
++          "i1": [
++            "local",
++            "rest2.i"
++          ],
++          "size": [
++            "length",
++            "w1"
++          ],
++          "w1": [
++            "local",
++            "rest2.w"
++          ],
++          "end": [
++            "literal",
++            "no"
++          ],
++          "read": [
++            "case_of",
++            "which",
++            "order",
++            [
++              [
++                0,
++                "zero"
++              ],
++              [
++                1,
++                "one"
++              ]
++            ],
++            "other"
++          ],
++          "which": [
++            "prim",
++            "compare",
++            [
++              "digit",
++              "unit"
++            ]
++          ],
++          "digit": [
++            "get",
++            "w2",
++            "i2"
++          ],
++          "w2": [
++            "local",
++            "rest2.w"
++          ],
++          "i2": [
++            "local",
++            "rest2.i"
++          ],
++          "unit": [
++            "literal",
++            "one"
++          ],
++          "zero": [
++            "call",
++            "rest1",
++            [
++              "zero_word",
++              "zero_next"
++            ]
++          ],
++          "zero_word": [
++            "local",
++            "rest2.w"
++          ],
++          "zero_next": [
++            "prim",
++            "add",
++            [
++              "zero_i",
++              "zero_1"
++            ]
++          ],
++          "zero_i": [
++            "local",
++            "rest2.i"
++          ],
++          "zero_1": [
++            "literal",
++            "one"
++          ],
++          "one": [
++            "call",
++            "rest2",
++            [
++              "one_word",
++              "one_next"
++            ]
++          ],
++          "one_word": [
++            "local",
++            "rest2.w"
++          ],
++          "one_next": [
++            "prim",
++            "add",
++            [
++              "one_i",
++              "one_1"
++            ]
++          ],
++          "one_i": [
++            "local",
++            "rest2.i"
++          ],
++          "one_1": [
++            "literal",
++            "one"
++          ],
++          "other": [
++            "literal",
++            "no"
++          ]
++        }
++      }
++    }
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "e": [
++      "tuple",
++      []
++    ],
++    "no": [
++      "case",
++      "truth",
++      2,
++      0,
++      "e"
++    ],
++    "yes": [
++      "case",
++      "truth",
++      2,
++      1,
++      "e"
++    ]
++  }
++}
+diff --git a/examples/README.md b/examples/README.md
+index c3d151e85fe9e482c5efbbdf166b3463d02e888f..bd23faadb5ce420f29c77f9f11bf0e6fc8b14a6d 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
+ python3 examples/run.py all
+ ```
+ 
+-It runs 13 programs with two inputs each and prints 26 lines like these:
++It runs 14 programs with two inputs each and prints 28 lines like these:
+ 
+ ```text
+ 01-add-and-budget input-1.json | Result: 5 | 32 work and 3 construction | MATCH
+@@ -34,6 +34,7 @@ It runs 13 programs with two inputs each and prints 26 lines like these:
+ | [11-planar-triangle](11-planar-triangle/README.md) | a certificate that a graph can be drawn without crossings |
+ | [12-irreducible-polynomial](12-irreducible-polynomial/README.md) | two kinds of certificate that a polynomial has no factors |
+ | [13-code-distance](13-code-distance/README.md) | the least distance of a binary code, by going through all words |
++| [14-divisible-by-three](14-divisible-by-three/README.md) | a machine with three states that call each other, in edition 4 |
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+@@ -69,6 +70,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
++An outside AI model wrote the programs, except 07 and 14. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+ 
+ Next: [a page for a language model](../docs/start/MODEL.md).
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index 18546cd6e2d77bfcc45229f7fe00196d33b42462..78f3a3eb4c4b763ad644e8a8c670977eef8bbabf 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -76,5 +76,12 @@
+     "kind": "code",
+     "program_sha256": "239d4474990a1c6f1a7ae1bf42a051deead64f00053a3be404195f21d862c0b6",
+     "answers_sha256": "ec7517acf29fd9325f9be0c76e3d987c1b4ca9085397f09c4295608443766550"
++  },
++  {
++    "name": "14-divisible-by-three",
++    "kind": "value",
++    "program_sha256": "548d88d1e5240f223cdc0b11fe3f65e1b45dfb5d2cf3b67a1db623f727f74e99",
++    "answers_sha256": "86a6cac8ea741e421241070be8f9b5d0fed67a1bbdd26660755f066b707bef94",
++    "profile": "a4-pair"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index d0083a94e7d40cd7b8c431f8b30f64ca8dae4186..6edd9f4e26b16ad1a362c14d98ab5afc2351fec4 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = '40fe8abf0b80bcde60458f4d042e367717eb3685d198dd5f8883d4e380a5013d'
++CAT_SHA = 'f5db659b201d3c3a0f2d02df090ce80e859921abfc211d3199001bba6a4b7fac'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024
+@@ -181,7 +181,7 @@ def adapt(kind, data):
+     raise ValueError('unknown example kind')
+ 
+ 
+-def make_start(t, kind, x):
++def make_start(t, kind, x, profile='a3b-pair'):
+     obj(x, 'data grant'); g=obj(x['grant'],'W C')
+     require(all(nat(v)<=MAX_GRANT for v in g.values()),'grant exceeds shelf limit')
+     value, claim=adapt(kind,x['data'])
+@@ -211,7 +211,7 @@ def make_start(t, kind, x):
+     entry=t['program']['entry']
+     doc={'batch':'shelf','start':identity,
+          'context':{'admission':'shelf','admission_map':'shelf-map','build':'shelf-build',
+-                    'descriptors':{'canonical':'K0','hash':'H0','profile':'a3b-pair'},
++                    'descriptors':{'canonical':'K0','hash':'H0','profile':profile},
+                     'export':'b','program':identity,'schedule':'no-external-interruption','scope':'serial-root'},
+          'pool':pool,'admissions':{'input':root},'offered':['input'],'grant':g,
+          'declarations':t['declarations'],'program':t['program'],
+@@ -344,7 +344,7 @@ def run_one(row,arg,records,answer=None,custom=None):
+     name=row['name'];folder=ROOT/name
+     t,_=read(folder/'program.json',row['program_sha256'])
+     x,xx=read(custom if custom else folder/answer['input'],None if custom else answer['sha256'])
+-    doc,b,claim=make_start(t,row['kind'],x)
++    doc,b,claim=make_start(t,row['kind'],x,row.get('profile','a3b-pair'))
+     out,err,rc,caps,seconds=acquire(arg.evaluator,arg.sha256,arg.lock,doc,b)
+     summary={'example':name,'input':custom.name if custom else answer['input'],
+              'input_sha256':xx,'start_sha256':sha(b),'image_sha256':arg.sha256,
+@@ -411,7 +411,7 @@ def main():
+                 for answer in ([None] if a.input else ans):
+                     inp=a.input if a.input else folder/answer['input']
+                     x,_=read(inp,None if a.input else answer['sha256'])
+-                    _,b,claim=make_start(t,row['kind'],x)
++                    _,b,claim=make_start(t,row['kind'],x,row.get('profile','a3b-pair'))
+                     if a.records:(a.records/(row['name']+'-'+inp.stem+'.start.json')).write_bytes(b)
+                     if a.json:print(json.dumps({'example':row['name'],'input':inp.name,'status':'PREPARED_NOT_RUN','start_sha256':sha(b),'expected_not_observed':None if a.input else answer['ending'],'paid_not_observed':None if a.input else answer['paid'],'claim':claim},ensure_ascii=True),flush=True)
+                     else:print(row['name'],inp.name,'| not run')

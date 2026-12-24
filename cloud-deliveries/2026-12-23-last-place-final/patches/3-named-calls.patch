@@ -1,0 +1,121 @@
+diff --git a/compiler/m2/development/a1_frames.py b/compiler/m2/development/a1_frames.py
+index 6a071203d96d2d6539e532a55e11a0b9a2b35a24..ea21005680bec788d1bd406cddbd58eed067c01d 100644
+--- a/compiler/m2/development/a1_frames.py
++++ b/compiler/m2/development/a1_frames.py
+@@ -5,6 +5,7 @@ NEW_DIR is a fresh absolute path.
+ 
+ Parts:
+   generated  which functions are printed, and so in the image, and what each calls, in order
++  handed     the calls that the manifest names as handed over (E4)
+   bound      the largest chain of frames, and its refusals
+   finish     the bundler with measured frames: B, the fill, and every refusal
+   fill       the printed fill before each call: the printer's check refuses it missing, doubled or misplaced
+@@ -116,6 +117,22 @@ def generated(report):
+     report("rules, releases before a jump", got == [None, 24, [[7, [2, 1, 0]], [14, [5, 4, 3, 2, 1, 0]], [17, [4, 3, 2, 1, 0]], [22, [1, 0]]]], observed=got)
+ 
+ 
++def handed(report):
++    """E4: the manifest names each call that is handed over, by its function, its site there, its name in the program and the definition called."""
++    one, two = "definition_1", "definition_2"
++    starts = {row["name"]: row["start"] for row in json.loads((HERE / "a1_hand.json").read_bytes())}
++    older = json.loads(json.dumps(starts["pass-on"]))
++    older["context"]["descriptors"]["profile"] = "a3b-pair"
++    for name, start, want in (
++            ("two that hand over", starts["pass-on"], [[one, 17, "f.n8", "g"], [two, 23, "g.n0", "f"]]),
++            ("the entry makes its last call as root", starts["entry-in-it"], [["definition_0", 8, "d.n4", "f"], ["definition_0", 11, "d.n9", "h"], [one, 17, "f.n4", "d"]]),
++            ("the same program in E3", older, None)):
++        raw = encode(start)
++        frames = {f: 304 for f in A.generated(raw)}
++        meta = A.finish(raw, "production", None, frames, 0)[1]
++        report(name + ", in the manifest", meta.get("hands") == want, observed=meta.get("hands"))
++
++
+ def bound(report):
+     called = dict(root={"a", "b"}, a={"c"}, b=set(), c=set())
+     for name, frames, want in (
+@@ -608,6 +625,7 @@ def entry(report, root):
+             ("a wrong bound", dict(sound, B=336), least, (1, "MISMATCH", "planned stack bound")),
+             ("a wrong call", dict(sound, calls=dict(CHAINED, root=["definition_1"] * 2)), least, (1, "MISMATCH", "planned calls")),
+             ("a missing jump", dict(sound, jumps=["root"]), least, (1, "MISMATCH", "planned jumps")),
++            ("a call that isn't handed over", dict(sound, hands=[["definition_1", 4, "d1.c0", "d2"]]), least, (1, "MISMATCH", "planned calls handed over")),
+             ("a short reserve", sound, least - 1, (1, "INCOMPLETE", "stack reserve"))):
+         image = record(SIZES, *((f, "call", g) for f, own in (("a1_root", ["root"]), ("root", ["a1_step", "definition_1", "a1_release"]),
+                                                               ("definition_1", ["a1_step", "definition_2", "a1_release"]), ("definition_2", ["a1_step", "a1_release"])) for g in own), reserve=size)
+@@ -711,7 +729,7 @@ def main(argv):
+             if not ok:
+                 result["failed"].append(name + "/" + case)
+         return report
+-    for act in (generated, bound, deepest, finish, fill, compare, jumps, changed, reserve):
++    for act in (generated, handed, bound, deepest, finish, fill, compare, jumps, changed, reserve):
+         act(part(act.__name__))
+     entry(part("entry"), root)
+     options(part("options"), root)
+diff --git a/compiler/m2/development/stack_report.py b/compiler/m2/development/stack_report.py
+index d93c4859f511d1647003b7900d11fb065bd567e3..0762ca1a25051ea6c28120fbe794bc0dc9d7f6e1 100644
+--- a/compiler/m2/development/stack_report.py
++++ b/compiler/m2/development/stack_report.py
+@@ -13,7 +13,7 @@ import tempfile
+ import c_forms
+ 
+ ROW = re.compile(r"[^\t]*:\d+:\d+:(\w+)\t(\d+)\t([\w,]+)")
+-GENERATED = re.compile(r"root|definition_\d+|fill")
++GENERATED = re.compile(r"root|definition_\d+|group_\d+|fill")
+ 
+ 
+ def rows(text):
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index c15142e16975b586552ded4e3f21a272fe59086a..70be89daa0cc2bc704f12f3cc1911e6a09d6e010 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -66,7 +66,7 @@ def generated(raw):
+     return {"root":called(0,True),**{"definition_"+str(f):called(f,False) for f in range(first,len(definitions))},**drivers}
+ 
+ def handing(data,definitions,nodes):
+-    """The groups of definitions that hand calls over (arms.groups). Only E3 has them."""
++    """The groups of definitions that hand calls over (arms.groups). Only E4 has them."""
+     import arms
+     import calls
+     if data["context"]["descriptors"]["profile"] not in E4_PROFILES:
+@@ -132,6 +132,16 @@ def call_sites(raw):
+         rows["group_"+str(g.number)]=dict(parameters=0,jumps=[],hands=[],releases=[],match=None,calls=[[i,"definition_"+str(f)] for i,f in g.ways])
+     return {name:rows[name] for name in generated(raw)}
+ 
++def handed(raw):
++    """The calls that are handed over, for the manifest: the generated function, the site's number there, the site's name in the program, and the definition
++    that it calls. An entry that a call opens stands here as definition_0; as root it makes its last call like any other."""
++    import calls
++    rows=call_sites(raw)
++    if not any(row["hands"] for row in rows.values()):
++        return []
++    definitions,nodes,_=calls.lowered(raw)
++    return [[name,i,definitions[nodes[i].definition].name+"."+nodes[i].occ,definitions[nodes[i].callee].name] for name,row in rows.items() for i in row["hands"]]
++
+ def through(total,frames,called):
+     """Add the sums of the drivers to a layer of sums, and say which member each takes.
+ 
+@@ -218,6 +228,8 @@ def finish(raw,mode,plant,frames,fill_frame,keep=None):
+     bound,walk=stack_walk(frames,called,depth)
+     meta.update(B=bound,calls=called,frames=frames,S_fill=fill_frame,jumps=jumping(raw),
+                 stack=dict(D=depth,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
++    if decode(raw)["context"]["descriptors"]["profile"] in E4_PROFILES:
++        meta["hands"]=handed(raw)
+     return units,meta
+ 
+ def measured(text):
+diff --git a/compiler/m2/machine/check_image.py b/compiler/m2/machine/check_image.py
+index a3785b1fa9b57ba50f76b3c05ff9eb478beae168..e5bccb7a97e05bcd34a3de2ed7f29ae2589e456e 100644
+--- a/compiler/m2/machine/check_image.py
++++ b/compiler/m2/machine/check_image.py
+@@ -479,10 +479,11 @@ def main():
+         planned_frames(plan, manifest, result)
+         planned_bound(plan, manifest, result)
+         if "a1" in plan:
+-            from a1_bundle import call_sites
++            from a1_bundle import call_sites, handed
+             outputs = json.loads(checked_file(plan["build"]))["outputs"]
+             planned_jumps(plan, manifest, result, checked_file(outputs["program.s"]).decode("utf-8"),
+                           call_sites(checked_file(plan["a1"]["source"])))
++            agree(manifest.get("hands", []), handed(checked_file(plan["a1"]["source"])), "planned calls handed over")
+         stack = planned_reserve(plan, manifest, result)
+         result["source_set"] = manifest
+         if stack:
