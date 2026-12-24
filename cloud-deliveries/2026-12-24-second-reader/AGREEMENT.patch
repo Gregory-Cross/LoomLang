@@ -1,0 +1,50 @@
+diff --git a/compiler/m2/development/stream_compare.py b/compiler/m2/development/stream_compare.py
+index 6c4fa25..c21fc50 100644
+--- a/compiler/m2/development/stream_compare.py
++++ b/compiler/m2/development/stream_compare.py
+@@ -422,10 +422,14 @@ class Ending:
+     def complete(self):
+         return self.reported or self.projected and not self.due
+ 
++    @property
++    def finished(self):
++        """Has the stream ended in a result, or in the failure of a call that no rule matches? Only these can be agreement (DESIGN.md 8.10): a stop or a report is none."""
++        return self.complete and not (self.stop or self.reported)
++
+     @property
+     def result(self):
+-        """Has the stream ended in a result? Only this can be agreement: a stop, a failure or a report is none."""
+-        return self.complete and not (self.stop or self.failed or self.reported)
++        return self.finished and not self.failed
+ 
+ 
+ def where(left, right):
+@@ -624,7 +628,7 @@ def evidence(s, mod, child, feeder, diagnostic, launch, image, plan, observer, s
+         "every byte read was compared": lambda: s.compared == [ref.n, img.n],
+         "both outputs equal": lambda: ref.binding == img.binding,
+         "streams ended together after the final record": lambda: state["together"] is True,
+-        "ended with a result, not a stop": lambda: state["ending"].result,
++        "ended with a result or a failure, not a stop": lambda: state["ending"].finished,
+         "no error and no limit reached": lambda: not s.errors and not s.cancel.is_set(),
+         "within the time limit": lambda: before(time.monotonic(), s.deadline),
+     }
+diff --git a/compiler/m2/development/stream_compare_test.py b/compiler/m2/development/stream_compare_test.py
+index 8df4bff..db3002c 100644
+--- a/compiler/m2/development/stream_compare_test.py
++++ b/compiler/m2/development/stream_compare_test.py
+@@ -313,13 +313,13 @@ class StreamCompareTests(unittest.TestCase):
+             self.assertEqual(json.loads((root / "out/receipt.json").read_text(encoding="utf-8"))["failure"], "Reached(1187)")
+ 
+     def test_whole_comparisons(self):
+-        """Agreement needs a result and equal bytes. A difference is a mismatch only after the reference's own exit 0."""
++        """Agreement needs a result or a failure, and equal bytes. A difference is a mismatch only after the reference's own exit 0."""
+         for name, case in KEPT.items():
+             with self.subTest(name):
+                 whole = b"".join(case.lines)
+                 got = verdict(case, whole, whole)
+                 self.assertNotIn("malformed", got)
+-                self.assertEqual((got["conclusion"], got["missing_evidence"], got["errors"]), ("agreement", [], []) if case.ends == "result" else ("incomplete", ["ended with a result, not a stop"], []))
++                self.assertEqual((got["conclusion"], got["missing_evidence"], got["errors"]), ("agreement", [], []) if case.ends in ("result", "failure") else ("incomplete", ["ended with a result or a failure, not a stop"], []))
+                 other = b"".join(case.lines[:-1]) + case.lines[-1].replace(b'"batch":"', b'"batch":"?')
+                 got = verdict(case, whole, other)
+                 self.assertEqual((got["conclusion"], got["first"]["not_counted"]), ("established mismatch", []))

@@ -1,0 +1,77 @@
+diff --git a/compiler/m2/development/a1_unmatched.json b/compiler/m2/development/a1_unmatched.json
+index 356eee1..2be597e 100644
+--- a/compiler/m2/development/a1_unmatched.json
++++ b/compiler/m2/development/a1_unmatched.json
+@@ -18,5 +18,6 @@
+ "handed over twice, and a rule fits":{"ordinary": [21, "eeeac9a8b16096d30f9def2bc0178914a19483dad553253e05502ac6d44cb7f6"], "linked-exact": [21, "a221b395af5db64ad185a60d8c9a09e44326ad0fd98c878ef45a6ae0bdb63747"]},
+ "a shift and a division by zero before it":{"ordinary": [14, "d538ef63e5e9bb0d67e5aa47b15193e87d2a599e8423754922491d7086c645fe"], "linked-exact": [14, "0a22d6d8aeb8cf9c48efd568bdd9925da0b4fc0d25ef681a676ba6f7afeaeb21"]},
+ "the shift refused, so no call":{"ordinary": [5, "c8ff20a867515271e56e59922215a2c6e233213b3499572f9cef416e1d6901a1"], "linked-exact": [5, "59cd1e56b64ebb9fdcd6797502a9cad05d67b0afa3c0a2ef9bba54405d322f98"]},
+-"covered last":{"ordinary": [5, "81c9867940a2351ddb66270680872ab78010a1e5ec976327e0c7782c6dfc88e3"], "linked-exact": [5, "0cdc6ebec351e56d72251a953561876e60c9326d0f712e11f6cc86419bb35a39"]}
++"covered last":{"ordinary": [5, "81c9867940a2351ddb66270680872ab78010a1e5ec976327e0c7782c6dfc88e3"], "linked-exact": [5, "0cdc6ebec351e56d72251a953561876e60c9326d0f712e11f6cc86419bb35a39"]},
++"covered by a head that isn't the last":{"ordinary": [5, "e53ff54ec1d65cef439f5a21bb66c45161f6b25f5401742005cf33fbcdc0683b"], "linked-exact": [5, "a9f837769b4f07e8f1e2b1f8ad000fd8eeb7a04b9e6408cccdaab43775e012b8"]}
+ }
+diff --git a/compiler/m2/development/a1_unmatched.py b/compiler/m2/development/a1_unmatched.py
+index 8df46c7..9f4df64 100644
+--- a/compiler/m2/development/a1_unmatched.py
++++ b/compiler/m2/development/a1_unmatched.py
+@@ -48,7 +48,7 @@ start("twice, the call refused", TWICE, grant=(9, 2), f=SOLE)
+ start("twice, the last unit of construction", TWICE, grant=(10, 1), f=SOLE)
+ for after in ("before-quote", "hold", "commit"):  # the search comes after the call is over, so each of them wins
+     start("twice, stopped " + after, TWICE, f=SOLE, schedule=dict(selection=["d", "c", 1], after=after, cause="timer"))
+-start("twice, a stop that never comes", TWICE, f=dict(SOLE), schedule=dict(selection=["f", "t", 1], after="hold", cause="timer"))
++start("twice, a stop that never comes", TWICE, f=SOLE, schedule=dict(selection=["f", "t", 1], after="hold", cause="timer"))
+ start("twice, a visit that never comes", TWICE, select=("d", "c", 2), f=SOLE)
+ # Every reason, bindings that are thrown away, and arguments of three kinds. The second is a bare none, whose origin the line names.
+ MANY = ruled("uvw", [([A(1, V("x")), V("y"), A(1, V("w"))], "t"), ([A(1, A(0, A(0, V("x")))), V("y"), V("w")], "t1"), ([V("x"), V("y"), A(0)], "t2"), ([V("x"), A(0, V("y")), V("w")], "t3"),
+@@ -81,6 +81,7 @@ SHIFT = dict(r=["let", "w", "c"], w=["prim", "shl", ["w1", "w2"]], w1=P, w2=L("s
+ start("a shift and a division by zero before it", SHIFT, profile="a4-pair", f=SOLE)
+ start("the shift refused, so no call", SHIFT, profile="a4-pair", grant=(40, 100), f=SOLE)
+ start("covered last", dict(r=["call", "f", ["u"]], u=P), "a1", ("d", "r", 1), f=ONE, last=ruled("u", [([V()], "t")], t=L("z")))
++start("covered by a head that isn't the last", dict(r=["call", "f", ["u"]], u=P), "a1", ("d", "r", 1), f=ONE, first=ruled("u", [([V()], "t"), ([A(0)], "t1")], t=L("z"), t1=L("z")))
+ 
+ RULES, HEADER = "a1_rules.h", "a1.h"
+ LINKED = {"the call is paid again"}  # seen only in the projection of the other observer
+@@ -116,8 +117,7 @@ TWINS = [
+      "twice", END, 2, FAULT("failure projection ticket"), HEAD, None),
+     ("the arguments move before the line is sent", [LATE(16), (RULES, "        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for", "        r->failed_arguments=n; if (!a1_matched(r,f,i,k)) return -1;\n        for")], "twice", LINE, 2, None, HEAD, None),
+     # What ends, and what must not follow
+-    ("open subjects get their cuts", [(RULES, "        r->stop=FAILED_CALL; r->open=0; /* no open subject gets a cut */\n", "        r->stop=FAILED_CALL;\n"),
+-                                      (RECORDS, "    if (r->stop==FAILED_CALL) {\n        for", "    for (size_t n=r->open;n--;) { line cut={0}; append(&cut,\"{}\",2); (void)finish_line(r,&cut,\"record storage\"); }\n    if (r->stop==FAILED_CALL) {\n        for")],
++    ("open subjects get their cuts", [(RECORDS, "    if (r->stop==FAILED_CALL) {\n        for", "    for (size_t n=r->open;n--;) { line cut={0}; append(&cut,\"{}\",2); (void)finish_line(r,&cut,\"record storage\"); }\n    if (r->stop==FAILED_CALL) {\n        for")],
+      DEEP, END, 0, "", OTHER, {}),
+     ("the end is told as a stop", [(RULES, "r->stop=FAILED_CALL;", "r->stop=HOST;")], "twice", END, 3, "m1 child: memory guard\n", OTHER, {}),
+     ("the end is told as a refusal", [(RULES, "r->stop=FAILED_CALL;", "r->stop=WORK;")], "twice", END, 0, "", OTHER, {}),
+@@ -139,6 +139,7 @@ TWINS = [
+     ("no definition is covered", [(HEADER, "if (j==rules->choice) return true;", "if (j>rules->choice) return true;")], DEEP, ("entry", 0), 0, "", OTHER, {}),
+     ("one place without a tag covers", [(HEADER, "        if (j==rules->choice) return true;", "        if (j) return true;"), (RULES, "!a1_covered(s) && ", "")], MANY_, ("entry", 0), 0, "", OTHER, {}),
+     ("an effect for each definition", [(RECORDS, "possible|=!covered;", "possible=!covered;")], "covered last", ("entry", 0), 0, "", OTHER, {}),
++    ("only the last head is looked at", [(HEADER, "for (size_t k=0;k<rules->alternative;++k) {", "for (size_t k=rules->alternative-1;k<rules->alternative;++k) {")], "covered by a head that isn't the last", ("entry", 0), 0, "", OTHER, {}),
+     # The call that opened the frame and the one that failed
+     ("the origin that waits is lost", [(RUNTIME, "        if (r->handed) f->origin=r->waiting;\n", "")], "handed over twice, and a rule fits", ("rule-selection", 1), 2, None, None, None),
+     ("the payer is taken for the new activation", [(RULES, "t->payer!=payer ||", "payer!=f->number ||")], "twice", LINE, 2, FAULT("argument 1 failure producer"), HEAD, None),
+diff --git a/compiler/m2/development/plan_runs.py b/compiler/m2/development/plan_runs.py
+index 9f77cb9..1b5adff 100644
+--- a/compiler/m2/development/plan_runs.py
++++ b/compiler/m2/development/plan_runs.py
+@@ -638,7 +638,7 @@ class Plan(Account):
+                 break
+         else:
+             taken = [self.take(frame, j, "match") for j in range(width)]
+-            if len({x[1] for x in taken}) != width or any(x[1] > self.prefix for x in taken):
++            if len({x[1] for x in taken}) != width or any(x[1] >= self.prefix for x in taken):
+                 raise Fault("arguments of another call")
+             self.holders -= width  # after the projection the run lets go of them
+             self.unmatched(form.site.removesuffix("." + arms.SEARCH), frame["activation"], arguments)
+diff --git a/compiler/m2/runtime/a1_rules.h b/compiler/m2/runtime/a1_rules.h
+index 2687f5a..351d755 100644
+--- a/compiler/m2/runtime/a1_rules.h
++++ b/compiler/m2/runtime/a1_rules.h
+@@ -202,7 +202,7 @@ int a1_match(run *r,activation *f,size_t i) {
+             im->tickets[to->index].holder=to; im->tickets[to->index].activation=0;
+         }
+         r->failed_arguments=n; r->failed_definition=s->definition;
+-        r->stop=FAILED_CALL; r->open=0; /* no open subject gets a cut */
++        r->stop=FAILED_CALL;
+         return -1;
+     }
+     for (j=0;j<n;++j) wanted+=head[j].name!=NULL;

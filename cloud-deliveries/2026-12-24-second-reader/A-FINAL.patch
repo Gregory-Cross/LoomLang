@@ -1,0 +1,1137 @@
+diff --git a/compiler/m2/development/a1_analysis.py b/compiler/m2/development/a1_analysis.py
+index 7d44934..d04275b 100644
+--- a/compiler/m2/development/a1_analysis.py
++++ b/compiler/m2/development/a1_analysis.py
+@@ -280,7 +280,7 @@ class Lines:
+         return json.loads(self.text[:self.text.index("\n")] if k == 0 else self.text[self.text.rindex("\n", 0, -1) + 1:])
+ 
+ 
+-def judged(build, row, good, document, healthy=None):
++def judged(build, row, good, document, healthy=None, observer="ordinary"):
+     """A twin against the stream of its start. `healthy` is the image of that start: with equal objects the edit has planted nothing."""
+     name, edits, start, what, code, err, output, say = row
+     differ = {}
+@@ -292,7 +292,7 @@ def judged(build, row, good, document, healthy=None):
+         return dict(case="twin " + name, differ=dict(build=str(e)[-700:]))
+     if healthy and [p.read_bytes() for p in build.parts[program]] == [p.read_bytes() for p in build.parts[healthy]]:
+         differ["edit"] = "its objects are those of the start"
+-    seen, text, error, live = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(document), "ordinary")[1])
++    seen, text, error, live = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(document), observer)[1])
+     if seen != code or err is not None and error != err:
+         differ["exit"] = [code, seen, error[-200:]]
+     at = place(good, what) if what else 0
+@@ -403,7 +403,7 @@ def main(table=TABLE, planted=TWINS, doc=__doc__, after=None):
+                 kinds["starts"] += 1
+                 records = Lines(text) if name in alone else lines(text)
+                 kinds["end: " + ("refused" if not text else "report" if records[-1]["kind"] == "pre-entry" else
+-                                 "result" if "result" in records[-1]["projection"] else records[-1]["projection"]["stop"].get("axis", "the depth guard"))] += 1
++                                 "result" if "result" in records[-1]["projection"] else "a failure" if "failure" in records[-1]["projection"] else records[-1]["projection"]["stop"].get("axis", "the depth guard"))] += 1
+                 for r in records:
+                     if r["kind"] == "private-structure":
+                         kinds[r["transition"] + ("" if "selection" not in r else " " + r["selection"] if type(r["selection"]) is str else " " + r["selection"]["kind"])] += 1
+diff --git a/compiler/m2/development/a1_offer.py b/compiler/m2/development/a1_offer.py
+index 7f218cd..193cc30 100644
+--- a/compiler/m2/development/a1_offer.py
++++ b/compiler/m2/development/a1_offer.py
+@@ -251,7 +251,7 @@ Q = by_name["print a shared child at both slots"]
+ size = lambda row: len((row[5] or printed(row[1]))[1].encode("utf-8")) + 1  # with the LF
+ BYTES = lambda n: [("m1_records.c", "#define A1_PROJECTION_BYTES A1_RECORD_BYTES", "#define A1_PROJECTION_BYTES %d" % n)]
+ WALK = lambda name, n: [("m1_records.c", "#define A1_PROJECTION_%s walk_limit()" % name, "#define A1_PROJECTION_%s %d" % (name, n))]
+-SEEN = ("m1_records.c", "    if (b) walk_value(l,&text,r,b);", "    %s\n    if (b) walk_value(l,&text,r,b);")
++SEEN = ("m1_records.c", "    if (b) (void)walk_value(l,&text,r,b,0,0);", "    %s\n    if (b) (void)walk_value(l,&text,r,b,0,0);")
+ SHAPE = "m1 child: Admission shape\n"
+ # name, edits, the row it changes, exit, stderr, live record, result
+ TWINS = [
+@@ -417,10 +417,10 @@ PAGE3 = [
+ # The SHA-256 of the sorted digests of the 238 frozen E3 starts, one to a line, from a writer that another author made from the page.
+ FROZEN_E3 = "9ff447adf1172ec19ead90614149239e71ec04fd7d48679c109a0ff43181b2df"
+ # Of the 238 and one more. Rev2 counted 24 starts with an analysis, 28 with rules, 59 with a comparison and 143 with none of these.
+-REASONS_E3 = {"an image": 201, "an image that only reports": 17, "a definition by rules that may not match not supported yet": 21}
+-# The P2 capture and the same 239. It takes no program that is only reported, and none with a single definition.
++REASONS_E3 = {"an image": 222, "an image that only reports": 17}
++# The P2 capture and the same 239. It takes no program that is only reported, none by rules and none with a single definition.
+ CAPTURED_E3 = {"an image": 8, "multi-definition capture only": 193, "capture of a program that its image only reports": 17,
+-               "a definition by rules that may not match not supported yet": 21}
++               "capture of a definition by rules": 21}
+ # Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
+ MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
+     q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
+@@ -565,8 +565,7 @@ def editions():
+                 and meta["subject"] == subject(s)):
+             wrong.append(s["start"])
+     rows.append(dict(case="E3 gets its offer", ok=not wrong, seen=wrong[:3], starts=len(found)))
+-    # A program with a ground of its own gets an image that only reports. Any other is refused by the first of its forms that no
+-    # patch lowers yet, or it gets a whole image. Each patch that lowers a form changes the counts here.
++    # A program with a ground of its own gets an image that only reports, and any other a whole image.
+     reports = {r["offer"]["start"] for r in json.loads((root / "E3/byte-cases.json").read_bytes())["reports"]
+                if json.loads(r["expected_line"])["report"]["locus"]["kind"] not in ("export", "handle", "selection", "input", "literal", "builtin")}
+ 
+@@ -575,15 +574,14 @@ def editions():
+         words = [x[1] if x[0] == "prim" else x[0] for d in definitions for x in d["sites"].values()]
+         if s["start"] in reports or s["context"]["descriptors"]["profile"] == "a3a-pair" and ("case_of" in words or any("rules" in d for d in definitions)):
+             return "an image that only reports"
+-        for form, there in (("a definition by rules that may not match", any("rules" in d and all(any(p[0] != "var" for p in r["patterns"]) for r in d["rules"]) for d in definitions)),):
+-            if there:
+-                return form + " not supported yet"
+         return "an image"
+ 
+     def captured(s):
+         want = called_for(s)
+         if want == "an image that only reports":
+             return "capture of a program that its image only reports"
++        if any("rules" in d for d in s["program"]["definitions"].values()):
++            return "capture of a definition by rules"
+         return "multi-definition capture only" if want == "an image" and len(s["program"]["definitions"]) == 1 else want
+ 
+     def seen_of(f, s):
+diff --git a/compiler/m2/development/a1_rules.py b/compiler/m2/development/a1_rules.py
+index 424d0a8..de74b0a 100644
+--- a/compiler/m2/development/a1_rules.py
++++ b/compiler/m2/development/a1_rules.py
+@@ -1,4 +1,4 @@
+-"""Definitions by rules (S3 B03 to B06, B09, B13) under a3b-pair, where one head of each has variables only, against streams made before the code.
++"""Definitions by rules (S3 B03 to B06, B09, B13) under a3b-pair, where one head of each has variables only (a1_unmatched.py has the others), against streams made before the code.
+ python -B a1_rules.py NEW_FOLDER [--starts | --twins] [--only TEXT] [--part K/N]     hold the build and run slots and the memory cap
+ 
+ a1_rules.json has the starts with the SHA-256 of the stream for each observer, and the frames and jumps that the edition gives. `whole` has the edition's
+@@ -128,7 +128,6 @@ TWINS = [
+     ("an unknown choice", *SHAPE("tags_13[]={{3,1},", "tags_13[]={{5,0},")),
+     ("a variable in a parameter's cell", *SHAPE('{tags_13+0,1,2,"f.r0.x"}', '{tags_13+0,1,1,"f.r0.x"}')),
+     ("two variables of a head in one cell", *SHAPE('{tags_13+1,0,3,"f.r0.t"}', '{tags_13+1,0,2,"f.r0.t"}')),
+-    ("no head of variables only", *SHAPE('{tags_13+1,0,2,"f.r1.x"}', '{tags_13+0,1,2,"f.r1.x"}')),
+     ("a place that asks for nothing", *SHAPE('{tags_13+1,0,3,"f.r0.t"}', "{tags_13+1,0,0,NULL}")),
+     ("an empty payload with a cell", *SHAPE('{tags_13+0,1,2,"f.r0.x"}', "{tags_13+0,1,2,NULL}")),
+     ("one place more than the rules have", *SHAPE('{tags_13+1,0,0,NULL}}', '{tags_13+1,0,2,"f.r2.x"},{tags_13+1,0,0,NULL}}')),
+@@ -143,7 +142,7 @@ TWINS = [
+     ("the list has one too many", *SHAPE(",ruled,1}", ",ruled,2}", (PROGRAM, "ruled[]={13}", "ruled[]={13,13}"))),
+     ("the list in another order", [(PROGRAM, "ruled[]={20,24,", "ruled[]={24,20,")], "coverage-order", ("entry", 0), 2, FAULT("Admission shape"), NOTHING, None),
+     # What the lines say
+-    ("the first line forgets a definition", [(RECORDS, "for (size_t n=0;n<r->im->ruled_count;++n) { if (n) P(\",\");", "for (size_t n=1;n<r->im->ruled_count;++n) { if (n>1) P(\",\");")], "coverage-order", ("entry", 0), 0, "", OTHER, {}),
++    ("the first line forgets a definition", [(RECORDS, "for (size_t n=0;n<r->im->ruled_count;++n) {", "for (size_t n=1;n<r->im->ruled_count;++n) {"), (RECORDS, "            if (n) P(\",\");\n            S(s->definition)", "            if (n>1) P(\",\");\n            S(s->definition)")], "coverage-order", ("entry", 0), 0, "", OTHER, {}),
+     ("a variable's depth is 0", [(RULES, 'P(",\\"payload_depth\\":"); N(p->depth);', 'P(",\\"payload_depth\\":"); N(0);')], "jump-rule", FIRST, 0, "", OTHER, {}),
+     ("a read finds the rule by the cell", [(RULES, "s->heads+(in->position-1)*s->choice", "s->heads")], "origin-second", ("local", 0), 2, FAULT("record binder"), OTHER, None),
+     ("no line after a stop at the call", [(RUNTIME, "a1_unreached(r,f,i))) a1_cut", "true)) a1_cut")], "cut-jump-rule-W15", THIRD, 0, "", OTHER, {}),
+diff --git a/compiler/m2/development/a1_unmatched.json b/compiler/m2/development/a1_unmatched.json
+new file mode 100644
+index 0000000..2be597e
+--- /dev/null
++++ b/compiler/m2/development/a1_unmatched.json
+@@ -0,0 +1,23 @@
++{
++"twice":{"ordinary": [9, "7aaf388852ef297b1cd7380727675f033bfeee0ac4572ad15122499dbe540795"], "linked-exact": [9, "b75834f5c3f40ad0aa006b91182897e70152fedac80ac1b4b6e98781fffa75ad"]},
++"twice, the call refused":{"ordinary": [9, "13340563fab85c9cb4f68b558f044ebaa3be569d26762966067a9c0f8629ec02"], "linked-exact": [9, "62d568f12bfb77c68e42ba21e00a2269d7291dbab67ebef54c118fe913b98013"]},
++"twice, the last unit of construction":{"ordinary": [4, "3f704eff442f3c1e8062b6e3a035a9db4842a928e49b2ff8784008f0c6f1a7ee"], "linked-exact": [4, "25bc6635bb5a14f8273d6f88f948392748e520911df89884c61511f4e4ceca02"]},
++"twice, stopped before-quote":{"ordinary": [8, "47c57b4e6272032d1ef191da70e12c32d531d4aae64c77eff0418bc5f4a34f48"], "linked-exact": [8, "eedf017989c5d063a50ac8aa10dbc038e46b4bf93d211dfa33e0213d2ad4e177"]},
++"twice, stopped hold":{"ordinary": [8, "52efa6af0d6de00b1ffb3b61190c49314d77dcbee9d716cc18c3a432b890de44"], "linked-exact": [8, "2b1853fa3782fce9880059cca2eebe784e30de51f87e9c52553b40c156cb647d"]},
++"twice, stopped commit":{"ordinary": [8, "686c1bf2f4463abcf28ec45ecd79f987891e516f854b3f3d889043d3149ba21e"], "linked-exact": [8, "bb100188d679128acd6b12946709dd1c5f42b891c7379a89b236b0de354f15ed"]},
++"twice, a stop that never comes":{"ordinary": [9, "94455742a4ff28c2126af9426b8d9a3afbe7fccac4f6dddc375ef4d3f32a00ca"], "linked-exact": [9, "ed349d5618b28caaeea95557f4c9ce7d6685c1dcb61bd6154e924b6338138930"]},
++"twice, a visit that never comes":{"ordinary": [9, "334be280263e0750a487b454b7f4d6cb7596bae7313bdd70b5182fc983cdf77e"], "linked-exact": [9, "e6c6bcea9d3ef733d3bda8ef2e99652b2ae718a7937e30cfd502e6f69c5a92ed"]},
++"three arguments, five heads":{"ordinary": [13, "f58450ebb5267f986a730667367bb1c9fd23d7d2a6f88609e7465fe4ae04c74c"], "linked-exact": [13, "343f44a1b5fd8cbb56d5fe2809e2540b0bb29cc6afe38bc53976d98df659c0a9"]},
++"a head without child, a full payload":{"ordinary": [5, "41ef794bed9aeb7c811d5f1b7f1f795d87bc1f4deb6e912fa0636ba294a9ed91"], "linked-exact": [5, "01035c1f77919d47131f3c1e8604b1c9814943b9fa24e2dc5524120ea9f30b59"]},
++"a head without child, an empty payload":{"ordinary": [6, "71fd35255e626e53b32bfaa694e369b8a96a1a2c62c3ccb4e1cf8f146d505036"], "linked-exact": [6, "14586760604c1e59dd483a471a5d8e9fdec88cdcb43b7ec1711cb77cb007ce74"]},
++"deep inside, two frames":{"ordinary": [19, "eddcba75824cde8324836c76258279d040efcfcf378d245eec75467b85cfdd6f"], "linked-exact": [19, "cbe052b7ba7bbe9470b1604e6c0d181b48dc2c63d44289289a6009b5852774ed"]},
++"deep inside, the last read is selected":{"ordinary": [19, "d0a0500dee90479dbe74975afe876b4b0405e9430b483e28342285c015f0c55a"], "linked-exact": [19, "c0e4149380a6852f4a51a0614793112acb6c0acd26cbb5c99eeffd39767e7f1b"]},
++"a rule fits after all":{"ordinary": [6, "f6dbe159af9320272dca24efb1a9afa37ba121a8d2a6338f091ea1bfe06480bd"], "linked-exact": [6, "b2dd404bd9d94876527ed83b84e3cb2ade7938e3a09dde37b69c571ce3061670"]},
++"a loop that ends there":{"ordinary": [23, "b85c1d5f90735f87793c96b9d47d264fe002687ed34b8fb72455a26be5ce8e0d"], "linked-exact": [23, "7d53e5b9280d0fe778cf507866428cf7d32f135248548c9a9a373aa6f2845cf2"]},
++"handed over twice":{"ordinary": [19, "918ef733badd15cce5434ca12b8e5b7541a905a61f366d59649f311483bed24e"], "linked-exact": [19, "7991587a11022fe576feb17a2c0b8a8daa582186366c437e60176b477e0ef56a"]},
++"handed over twice, and a rule fits":{"ordinary": [21, "eeeac9a8b16096d30f9def2bc0178914a19483dad553253e05502ac6d44cb7f6"], "linked-exact": [21, "a221b395af5db64ad185a60d8c9a09e44326ad0fd98c878ef45a6ae0bdb63747"]},
++"a shift and a division by zero before it":{"ordinary": [14, "d538ef63e5e9bb0d67e5aa47b15193e87d2a599e8423754922491d7086c645fe"], "linked-exact": [14, "0a22d6d8aeb8cf9c48efd568bdd9925da0b4fc0d25ef681a676ba6f7afeaeb21"]},
++"the shift refused, so no call":{"ordinary": [5, "c8ff20a867515271e56e59922215a2c6e233213b3499572f9cef416e1d6901a1"], "linked-exact": [5, "59cd1e56b64ebb9fdcd6797502a9cad05d67b0afa3c0a2ef9bba54405d322f98"]},
++"covered last":{"ordinary": [5, "81c9867940a2351ddb66270680872ab78010a1e5ec976327e0c7782c6dfc88e3"], "linked-exact": [5, "0cdc6ebec351e56d72251a953561876e60c9326d0f712e11f6cc86419bb35a39"]},
++"covered by a head that isn't the last":{"ordinary": [5, "e53ff54ec1d65cef439f5a21bb66c45161f6b25f5401742005cf33fbcdc0683b"], "linked-exact": [5, "a9f837769b4f07e8f1e2b1f8ad000fd8eeb7a04b9e6408cccdaab43775e012b8"]}
++}
+diff --git a/compiler/m2/development/a1_unmatched.py b/compiler/m2/development/a1_unmatched.py
+new file mode 100644
+index 0000000..9f4df64
+--- /dev/null
++++ b/compiler/m2/development/a1_unmatched.py
+@@ -0,0 +1,251 @@
++"""Calls that no rule matches (S3 B06): a paid call ends the run there, under a3b-pair and a4-pair.
++python -B a1_unmatched.py NEW_FOLDER [--starts | --twins | --storage]     hold the build and run slots and the memory cap
++python -B a1_unmatched.py --reference EVALUATOR    a1_unmatched.json against the evaluator, in seconds. Nothing is built
++
++a1_unmatched.json has for each start and observer the number of lines and the SHA-256 of the evaluator's stream. The starts stand below.
++The twins are images with a fault in the lines that such a call goes through. Each must be seen in the stream, in the exit or in the live record.
++With --storage every request for storage is refused in turn, as in a4_storage.py. Such a run ends with exit 3 and a beginning of the stream, or with the
++stop `memory guard` of an event, and gives everything back. The arguments of the failed call need no storage of their own at that moment."""
++import argparse
++from collections import Counter
++from concurrent.futures import ThreadPoolExecutor
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++HERE = Path(__file__).resolve().parent
++sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
++import a1_analysis
++import a1_emit
++import a1_offer
++import a4_storage
++from a1_analysis import FAILED, FAULT, PROJECTION, SENT, WATCHED
++from a1_case import HEAD, OTHER, RECORDS, RUNTIME, SAME, STORAGE
++
++OBSERVERS = ("ordinary", "linked-exact")
++POOL = dict(z=0, s=7, h=3, e=["tuple", []], t=["tuple", ["s", "h"]], none=["case", "option", 2, 0, "e"], a0=["case", "a", 2, 0, "s"], a1=["case", "a", 2, 1, "a0"], ae=["case", "a", 2, 0, "e"])
++P, L, V = ["local", "d.p"], lambda label: ["literal", label], lambda x="x": ["var", x]
++A = lambda j, *inner: ["con", "a", j, list(inner)]
++plain = lambda root, sites, *names: dict(parameters=list(names) or ["p"], root=root, sites=sites)
++ruled = lambda names, rules, **sites: dict(parameters=list(names), rules=[dict(patterns=head, body=body) for head, body in rules], sites=sites)
++STARTS = {}
++
++
++def start(name, sites, offered="s", select=("d", "c", 1), profile="a3b-pair", grant=(100000, 100000), schedule=None, builtin=("e", "none"), **definitions):
++    """d(p) with the root `r`. The selected event is the call `c`, if nothing else is said."""
++    STARTS[name] = dict(batch="UM", start=name, context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=profile), export="b", program="P",
++                        schedule=schedule or "no-external-interruption", scope="serial-root"), pool=POOL, admissions=dict(g=offered), offered=["g"], builtin_pool=list(builtin),
++                        grant=dict(W=grant[0], C=grant[1]), declarations=[["a", 2], ["b", 1]], selection=list(select), program=dict(entry="d", definitions=dict(d=plain("r", sites), **definitions)))
++
++
++# The example of S3 B06: one fresh value in both places, and the payment of the call takes the last unit of work.
++TWICE = dict(r=["let", "w", "c"], w=["case", "a", 0, "u"], u=P, c=["call", "f", ["x", "y"]], x=["local", "d.r"], y=["local", "d.r"])
++SOLE = ruled("uv", [([["con", "b", 0, [V()]], V("y")], "t")], t=["local", "f.r0.x"])
++start("twice", TWICE, grant=(10, 2), f=SOLE)
++start("twice, the call refused", TWICE, grant=(9, 2), f=SOLE)
++start("twice, the last unit of construction", TWICE, grant=(10, 1), f=SOLE)
++for after in ("before-quote", "hold", "commit"):  # the search comes after the call is over, so each of them wins
++    start("twice, stopped " + after, TWICE, f=SOLE, schedule=dict(selection=["d", "c", 1], after=after, cause="timer"))
++start("twice, a stop that never comes", TWICE, f=SOLE, schedule=dict(selection=["f", "t", 1], after="hold", cause="timer"))
++start("twice, a visit that never comes", TWICE, select=("d", "c", 2), f=SOLE)
++# Every reason, bindings that are thrown away, and arguments of three kinds. The second is a bare none, whose origin the line names.
++MANY = ruled("uvw", [([A(1, V("x")), V("y"), A(1, V("w"))], "t"), ([A(1, A(0, A(0, V("x")))), V("y"), V("w")], "t1"), ([V("x"), V("y"), A(0)], "t2"), ([V("x"), A(0, V("y")), V("w")], "t3"),
++                     ([A(0, V("x")), V("y"), V("w")], "t4")], **{f"t{k or ''}": ["local", f"f.r{k}.y"] for k in range(5)})
++THREE = dict(r=["tuple", ["o", "c"]], o=P, c=["call", "f", ["k", "n", "m"]], k=["case", "a", 1, "k1"], k1=["case", "a", 0, "k2"], k2=P, n=["case_of", "n1", "a", [], "n2"], n1=P, n2=P, m=["case", "a", 0, "m1"], m1=P)
++start("three arguments, five heads", THREE, f=MANY)
++start("a head without child, a full payload", dict(r=["call", "f", ["u"]], u=P), "a0", ("d", "r", 1), f=ruled("u", [([A(0)], "t"), ([A(1, V())], "t1")], t=L("z"), t1=L("z")))
++start("a head without child, an empty payload", dict(r=["call", "f", ["u"]], u=P), "ae", ("d", "r", 1), f=ruled("u", [([A(1, V())], "t1"), ([A(0)], "t")], t=L("z"), t1=L("z")))
++# A call further in, in every kind of place, two subjects open. No cut follows. The widest definition without cover is not the one that fails.
++ONE = ruled("u", [([A(0, V())], "t")], t=["local", "f.r0.x"])
++IN = dict(r=["tuple", ["l", "m"]], l=P, m=["case_of", "m1", "a", [[0, "m2"]], "m3"], m2=["local", "d.m.b0"], m3=P, m1=["case", "a", 0, "q"], q=["prim", "add", ["q1", "q2"]], q1=P, q2=["length", "v"],
++          v=["let", "v1", "v2"], v1=P, v2=["call", "g", ["i", "j"]], i=["local", "d.v"], j=["get", "j1", "j2"], j1=["tuple", ["j3"]], j3=P, j2=L("z"))
++G = ruled("uv", [([V("x"), V("y")], "k")], k=["tuple", ["k1", "k2"]], k1=["local", "g.r0.y"], k2=["case_of", "c", "a", [], "k3"], k3=L("z"), c=["call", "f", ["c1"]], c1=["local", "g.r0.x"])
++WIDE = ruled("uvwx", [([A(0), V("k"), V("l"), V("m")], "t")], t=["local", "wide.r0.k"])
++start("deep inside, two frames", IN, select=("g", "c", 1), f=ONE, g=G, wide=WIDE)
++start("deep inside, the last read is selected", IN, select=("d", "j3", 1), f=ONE, g=G, wide=WIDE)
++start("a rule fits after all", dict(r=["call", "f", ["u"]], u=P), "a0", ("d", "r", 1), f=ONE, wide=WIDE)
++# Every body jumps, so only a call that no rule matches can end it. The failing call is the last jump, and the frame is that of the first call.
++LOOP = ruled("uv", [([A(1, V("m")), V("s")], "c"), ([A(0, A(0, V("m"))), V("s")], "c1")], c=["call", "f", ["c2", "c3"]], c2=["local", "f.r0.m"], c3=["tuple", ["c4"]], c4=["local", "f.r0.s"],
++             c1=["call", "f", ["c5", "c6"]], c5=["local", "f.r1.m"], c6=["local", "f.r1.s"])
++start("a loop that ends there", dict(r=["call", "f", ["a", "b"]], a=["case", "a", 1, "a1"], a1=["case", "a", 1, "a2"], a2=P, b=P), "a1", ("f", "c", 3), f=LOOP)
++# a4-pair: definitions that hand over in last place. The frame was opened for g, and f takes it over.
++HAND = dict(g=plain("r", dict(r=["let", "v", "c"], v=["local", "g.u"], c=["call", "h", ["x", "y"]], x=["local", "g.r"], y=["tuple", ["y1"]], y1=["local", "g.u"]), "u"),
++            h=ruled("uv", [([A(1, V()), V("y")], "k"), ([V("x"), V("y")], "c")], k=["local", "h.r0.y"], c=["call", "f", ["i", "j", "o"]], i=["local", "h.r1.y"], j=["local", "h.r1.x"], o=["prim", "divmod", ["o1", "o2"]], o1=L("s"), o2=L("z")),
++            f=ruled("uvw", [([V("x"), A(0, V("y")), V("w")], "t")], t=["local", "f.r0.x"]), z=ruled("u", [([A(0)], "t")], t=L("z")))
++AROUND = dict(r=["tuple", ["r1", "c"]], r1=P, c=["call", "g", ["w"]], w=P)
++start("handed over twice", AROUND, select=("h", "c", 1), profile="a4-pair", **HAND)
++start("handed over twice, and a rule fits", AROUND, "a0", ("h", "c", 1), "a4-pair", **HAND)
++SHIFT = dict(r=["let", "w", "c"], w=["prim", "shl", ["w1", "w2"]], w1=P, w2=L("s"), c=["call", "f", ["x", "y"]], x=["local", "d.r"], y=["prim", "divmod", ["y1", "y2"]], y1=["local", "d.r"], y2=["prim", "sub", ["y3", "y4"]], y3=P, y4=P)
++start("a shift and a division by zero before it", SHIFT, profile="a4-pair", f=SOLE)
++start("the shift refused, so no call", SHIFT, profile="a4-pair", grant=(40, 100), f=SOLE)
++start("covered last", dict(r=["call", "f", ["u"]], u=P), "a1", ("d", "r", 1), f=ONE, last=ruled("u", [([V()], "t")], t=L("z")))
++start("covered by a head that isn't the last", dict(r=["call", "f", ["u"]], u=P), "a1", ("d", "r", 1), f=ONE, first=ruled("u", [([V()], "t"), ([A(0)], "t1")], t=L("z"), t1=L("z")))
++
++RULES, HEADER = "a1_rules.h", "a1.h"
++LINKED = {"the call is paid again"}  # seen only in the projection of the other observer
++UNSEEN = "twice, a visit that never comes"
++LINE, DEEP, MANY_, HANDED, SHIFTED = ("rule-selection", 0), "deep inside, two frames", "three arguments, five heads", "handed over twice", "a shift and a division by zero before it"
++SEND = "        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for (j=0;j<n;++j) {\n            cell *to=r->failure+j;"
++MOVE = "            im->tickets[to->index].holder=to; im->tickets[to->index].activation=0;\n"
++END = (PROJECTION, 0)
++LATE = lambda kind: (RULES, WATCHED, WATCHED + "    if (kind==%d) l->failed=true;\n" % kind)
++UNSENT = (RULES, SENT, "    if (kind==16) { P(\"\\n\"); ++r->published; r->transport_stop=true; free(l->data); return false; }\n" + SENT)
++# name, edits, start, the line it is about, exit, stderr, what is printed, what the live record must say (None: an exit that is not 0, or an account that does not close)
++TWINS = [
++    # The line and the projection can't be stored or sent. The arguments go back all the same.
++    ("no storage for the line", [LATE(16)], "twice", LINE, 3, STORAGE, HEAD, {}),
++    ("the line can't be sent", [UNSENT], "twice", LINE, 3, "m1 child: record transport\n", HEAD, FAILED),
++    ("no storage for the projection", [(RECORDS, "    A1_WATCH(l,r,4);\n", "    l->failed=true;\n")], "twice", END, 3, STORAGE, HEAD, {}),
++    ("no storage for the arguments in the projection", [(RECORDS, "            if (j) put(&values,\",\");\n", "            values.failed=true;\n")], MANY_, END, 3, STORAGE, HEAD, {}),
++    ("the projection has no more bytes", [(RECORDS, "    line values={.limit=A1_PROJECTION_BYTES};", "    line values={.limit=10};")], MANY_, END, 3, "m1 child: projection bytes\n", HEAD, {}),
++    ("the accesses are counted anew for each argument", [(RECORDS, "accesses=walk_value(l,&one,r,c->box,j+1,accesses);", "accesses=walk_value(l,&one,r,c->box,j+1,0*accesses);")], "twice", END, 0, "", OTHER, {}),
++    ("one access too many", [(RECORDS, "#define A1_PROJECTION_ACCESSES walk_limit()", "#define A1_PROJECTION_ACCESSES 5")], "twice", END, 3, "m1 child: projection accesses\n", HEAD, {}),
++    ("just as many accesses", [(RECORDS, "#define A1_PROJECTION_ACCESSES walk_limit()", "#define A1_PROJECTION_ACCESSES 6")], "twice", END, 0, "", SAME, {}),
++    # Who holds the arguments
++    ("no room before the first event", [(RULES, "    r->failure=calloc(most,sizeof *r->failure);", "    r->failure=NULL;")], "twice", ("entry", 0), 3, "m1 child: memory guard\n", HEAD, {}),
++    ("room for the last definition alone", [(RULES, "s->choice>most) most=s->choice;", "s->choice) most=s->choice;")], HANDED, ("rule-selection", 1), 2, FAULT("failure call identity"), HEAD, None),
++    ("the arguments stay in the frame too", [(RULES, "*to=f->cells[j]; f->cells[j]=(cell){0};", "*to=f->cells[j];")], "twice", END, 2, None, OTHER, None),
++    ("the ticket keeps its activation", [(RULES, MOVE, MOVE.replace(".activation=0", ".activation=f->number"))], "twice", END, 2, FAULT("failure projection owner"), HEAD, None),
++    ("the ticket keeps its holder", [(RULES, MOVE, MOVE.replace("im->tickets[to->index].holder=to;", ""))], "twice", END, 2, FAULT("failure projection owner"), HEAD, None),
++    ("every ticket names the first place", [(RULES, MOVE, MOVE.replace(".holder=to", ".holder=r->failure"))], "twice", END, 2, FAULT("failure projection owner"), HEAD, None),
++    ("the last argument isn't taken along", [(RULES, SEND, SEND.replace("j<n", "j+1<n"))], "twice", END, 2, None, HEAD, None),
++    ("the arguments are never given back", [(RUNTIME, "for (size_t j=r.failed_arguments;j-->0;)", "for (size_t j=0;j-->0;)")], "twice", END, 0, "", SAME, None),
++    ("one argument is given back too few", [(RUNTIME, "for (size_t j=r.failed_arguments;j-->0;)", "for (size_t j=r.failed_arguments;j-->1;)")], "twice", END, 0, "", SAME, None),
++    ("the arguments are given back before they are shown", [(RULES, "        r->failed_arguments=n;", "        { activation none={.cells=r->failure}; for (j=n;j-->0;) (void)a1_release(r,&none,j,false); }\n        r->failed_arguments=n;")],
++     "twice", END, 2, FAULT("failure projection ticket"), HEAD, None),
++    ("the arguments move before the line is sent", [LATE(16), (RULES, "        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for", "        r->failed_arguments=n; if (!a1_matched(r,f,i,k)) return -1;\n        for")], "twice", LINE, 2, None, HEAD, None),
++    # What ends, and what must not follow
++    ("open subjects get their cuts", [(RECORDS, "    if (r->stop==FAILED_CALL) {\n        for", "    for (size_t n=r->open;n--;) { line cut={0}; append(&cut,\"{}\",2); (void)finish_line(r,&cut,\"record storage\"); }\n    if (r->stop==FAILED_CALL) {\n        for")],
++     DEEP, END, 0, "", OTHER, {}),
++    ("the end is told as a stop", [(RULES, "r->stop=FAILED_CALL;", "r->stop=HOST;")], "twice", END, 3, "m1 child: memory guard\n", OTHER, {}),
++    ("the end is told as a refusal", [(RULES, "r->stop=FAILED_CALL;", "r->stop=WORK;")], "twice", END, 0, "", OTHER, {}),
++    ("the call is paid again", [(RULES, "        r->failed_arguments=n;", "        r->spent.w+=1; r->failed_arguments=n;")], UNSEEN, END, 0, "", OTHER, {}),
++    ("the call isn't paid", [(RULES, "        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for", "        r->spent.w-=1;\n        if (!a1_matched(r,f,i,s->alternative)) return -1;\n        for")], "twice", LINE, 0, "", OTHER, {}),
++    # What the line says
++    ("the failure names the caller", [(RULES, 'P("],\\"definition\\":"); S(s->definition); P(",\\"held\\":[]}");', 'P("],\\"definition\\":"); S(p->definition); P(",\\"held\\":[]}");')], "twice", LINE, 0, "", OTHER, {}),
++    ("the projection names the entry", [(RECORDS, "S(r->failed_definition)", "S(r->im->definition)")], HANDED, END, 0, "", OTHER, {}),
++    ("the arguments backwards in the line", [(RULES, "ref(l,f->cells[j].box); }\n        P(\"],\\\"definition", "ref(l,f->cells[s->choice-1-j].box); }\n        P(\"],\\\"definition")], MANY_, LINE, 0, "", OTHER, {}),
++    ("the arguments backwards in the projection", [(RECORDS, "const cell *c=r->failure+j;", "const cell *c=r->failure+(r->failed_arguments-1-j);")], MANY_, END, 0, "", OTHER, {}),
++    ("the last head is left out", [(RULES, "n<k && !l->failed", "n<k && n+1<s->alternative && !l->failed")], MANY_, LINE, 0, "", OTHER, {}),
++    ("the line says matched", [(RULES, '?"matched":"unmatched"', '?"matched":"matched"')], "twice", LINE, 0, "", OTHER, {}),
++    ("an equal argument is named once", [(RULES, "if (j) P(\",\"); ref(l,f->cells[j].box); }", "if (j && f->cells[j].box==f->cells[0].box) continue; if (j) P(\",\"); ref(l,f->cells[j].box); }")], "twice", LINE, 0, "", OTHER, {}),
++    ("no number of the argument at a number", [(RECORDS, 'P("{\\"access\\":\\"natural-payload\\"");\n    if (argument)', 'P("{\\"access\\":\\"natural-payload\\"");\n    if (argument && !argument)')], "twice", END, 0, "", OTHER, {}),
++    ("no number of the argument at a case", [(RECORDS, 'S(position?"construction-slot":"construction-header");\n    if (argument)', 'S(position?"construction-slot":"construction-header");\n    if (argument && !argument)')], "twice", END, 0, "", OTHER, {}),
++    ("a number in quotes", [(RECORDS, "c->box->kind==A1_NATURAL?\"\":\"\\\"\"", "\"\\\"\"")], SHIFTED, END, 0, "", OTHER, {}),
++    # The first line of every record
++    ("each definition is covered", [(HEADER, "    return false;\n}\n#endif\ntypedef enum { PAID", "    return rules!=NULL;\n}\n#endif\ntypedef enum { PAID"), (RULES, "!a1_covered(s) && ", "")], "a rule fits after all", ("entry", 0), 0, "", OTHER, {}),
++    ("no definition is covered", [(HEADER, "if (j==rules->choice) return true;", "if (j>rules->choice) return true;")], DEEP, ("entry", 0), 0, "", OTHER, {}),
++    ("one place without a tag covers", [(HEADER, "        if (j==rules->choice) return true;", "        if (j) return true;"), (RULES, "!a1_covered(s) && ", "")], MANY_, ("entry", 0), 0, "", OTHER, {}),
++    ("an effect for each definition", [(RECORDS, "possible|=!covered;", "possible=!covered;")], "covered last", ("entry", 0), 0, "", OTHER, {}),
++    ("only the last head is looked at", [(HEADER, "for (size_t k=0;k<rules->alternative;++k) {", "for (size_t k=rules->alternative-1;k<rules->alternative;++k) {")], "covered by a head that isn't the last", ("entry", 0), 0, "", OTHER, {}),
++    # The call that opened the frame and the one that failed
++    ("the origin that waits is lost", [(RUNTIME, "        if (r->handed) f->origin=r->waiting;\n", "")], "handed over twice, and a rule fits", ("rule-selection", 1), 2, None, None, None),
++    ("the payer is taken for the new activation", [(RULES, "t->payer!=payer ||", "payer!=f->number ||")], "twice", LINE, 2, FAULT("argument 1 failure producer"), HEAD, None),
++    ("a rule that is found second counts as none", [(RULES, "    if (k==s->alternative) {\n", "    if (k) {\n")], "a head without child, an empty payload", LINE, 0, "", OTHER, {}),
++    ("nothing stands between two arguments", [(RECORDS, "            if (j) put(&values,\",\");\n", "")], "twice", END, 0, "", OTHER, {}),
++    ("a release after a fault covers its name", [(RUNTIME, "if (r.failed_arguments && !r.fault) {", "if (r.failed_arguments) {"), (RULES, MOVE, MOVE.replace(".activation=0", ".activation=f->number"))], "twice", END, 2, FAULT("holder pair"), HEAD, None),
++]
++KEPT = json.loads((HERE / "a1_unmatched.json").read_text(encoding="utf-8")) if (HERE / "a1_unmatched.json").exists() else {}
++
++
++def digest(text):
++    return [text.count("\n"), hashlib.sha256(text.encode("utf-8")).hexdigest()]
++
++
++def reference(evaluator, make=False):
++    rows = {}
++    for name, document in STARTS.items():
++        wire = a1_offer.raw(document)
++        for observer in OBSERVERS:
++            run = subprocess.run([str(evaluator), "UM/" + name, observer, "program-stdin", str(len(wire))], input=wire, capture_output=True, timeout=60)
++            rows.setdefault(name, {})[observer] = digest(run.stdout.decode("utf-8")) if run.returncode == 0 else [run.returncode, run.stderr.decode("utf-8")]
++    if make:
++        (HERE / "a1_unmatched.json").write_text("{\n" + ",\n".join(json.dumps(k) + ":" + json.dumps(v) for k, v in rows.items()) + "\n}\n", encoding="utf-8", newline="\n")
++    failed = [[name, rows.get(name), KEPT.get(name)] for name in sorted({*rows, *KEPT}) if rows.get(name) != KEPT.get(name)]
++    print(json.dumps(dict(starts=len(STARTS), runs=len(STARTS) * 2, failed=failed)))
++    return 1 if failed else 0
++
++
++def closed(live, text):
++    """What isn't right in the live record of a run that has given everything back."""
++    same = (("blocks_allocated", "blocks_freed"), ("owners_acquired", "owners_released"), ("pool_acquired", "pool_released_at_close"), ("final_acquired", "final_released"))
++    want = dict(evidence="ok", held_before_close=0, held_by_walk=0, backstop_releases=0, stdout_transport="ok", records_published=text.count("\n"), stdout_bytes=len(text.encode("utf-8")))
++    return {k: live.get(k) for k in (*want, *(x for pair in same for x in pair)) if live.get(k, -1) != want.get(k, live.get(k, -2))} | {a: [live.get(a), live.get(b)] for a, b in same if live.get(a, -1) != live.get(b)}
++
++
++def looked(build, name, mode):
++    program, bad, texts = build(f"{name}, {mode}", STARTS[name], mode, []), [], {}
++    for observer in OBSERVERS:
++        code, text, err, live = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(STARTS[name]), observer)[1])
++        texts[observer] = text
++        if [code, err, digest(text), closed(live, text)] != [0, "", KEPT[name][observer], {}]:
++            bad.append([name, mode, observer, code, err[-200:], digest(text), closed(live, text), text[-300:]])
++    return program, bad, texts
++
++
++def starved(build, name):
++    """Each request for storage is refused, alone and with all later ones."""
++    document, bad, ends = STARTS[name], [], Counter()
++    program = build("storage: " + name, document, "production", a4_storage.COUNTING)
++    wire = lambda blanks: a4_storage.offer(document, "ordinary", blanks)
++    code, whole, err, last, _, kept = a4_storage.run(program, wire(""))
++    if [code, err, digest(whole), kept] != [0, "", KEPT[name]["ordinary"], ""]:
++        return [[name, "nothing refused", code, err, kept]], ends
++    for later in ("", "\t"):
++        for n in range(1, last + 1):
++            code, text, err, _, who, kept = a4_storage.run(program, wire(" " * n + later))
++            guard = not whole.startswith(text)  # a stop of its own, at an event that has its FullHold
++            if code != 3 or kept or who == "none" or text == whole or guard and '"cause":"memory guard"' not in text:
++                bad.append([name, "request %d%s" % (n, " and all later" if later else ""), who, code, kept, err[-200:], text[-200:]])
++            ends["a stop at an event" if guard else "%d of %d lines" % (text.count("\n"), whole.count("\n"))] += 1
++            ends["refused in " + who] += 1
++    if any("a1_match" in who for who in ends) or "refused in reserve_failure" not in ends:
++        bad.append([name, "room for the arguments is asked for in another place", dict(ends)])
++    return bad, ends
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    parser.add_argument("folder", type=Path, nargs="?", help="new folder for the builds and report.json, outside the repository")
++    parser.add_argument("--reference", type=Path, metavar="EVALUATOR")
++    parser.add_argument("--make", action="store_true", help="with --reference: write a1_unmatched.json anew")
++    for part in ("starts", "twins", "storage"):
++        parser.add_argument("--" + part, action="store_true", help="only this part")
++    args = parser.parse_args()
++    if (args.folder is None) == (args.reference is None):
++        parser.error("either a new folder or --reference")
++    if args.reference:
++        return reference(args.reference, args.make)
++    every = not (args.starts or args.twins or args.storage)
++    args.folder.mkdir()
++    build, _ = a1_offer.workshop(args.folder)
++    failed, ends, runs = [], Counter(), 0
++    if set(STARTS) != set(KEPT):
++        failed.append(["other starts than in a1_unmatched.json", sorted(set(STARTS) ^ set(KEPT))])
++    with ThreadPoolExecutor(3) as pool:
++        if args.starts or args.twins or every:
++            names = list(STARTS) if args.starts or every else sorted({t[2] for t in TWINS})
++            jobs = [(name, mode) for mode in (("production", "development") if args.starts or every else ("development",)) for name in names]
++            made = dict(zip(jobs, pool.map(lambda job: looked(build, *job), jobs)))
++            runs = 2 * len(jobs)
++            failed += [x for _, bad, _ in made.values() for x in bad]
++        if (args.twins or every) and not failed:  # the twins edit the text that is judged above, so they come only after a clean run
++            def twin(row):
++                program, _, texts = made[row[2], "development"]
++                observer = OBSERVERS[row[0] in LINKED]
++                return a1_analysis.judged(build, row, texts[observer], STARTS[row[2]], program, observer)
++            failed += [x for x in pool.map(twin, TWINS) if x["differ"]]
++        if args.storage or every:
++            for bad, seen in pool.map(lambda name: starved(build, name), ("twice", "three arguments, five heads", "handed over twice")):
++                failed += bad
++                ends += seen
++    report = dict(starts=len(STARTS), runs=runs, twins=len(TWINS) if args.twins or every else 0, refused_requests=sum(v for k, v in ends.items() if k.startswith("refused in")), failed=[ascii(x)[:600] for x in failed[:20]])
++    (args.folder / "report.json").write_text(json.dumps(dict(report, failed=failed, ends=ends), indent=1), encoding="utf-8")
++    print(json.dumps(report))
++    return 1 if failed or not (runs or ends) else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/compiler/m2/development/a4_set.json b/compiler/m2/development/a4_set.json
+index 0a12f7f..2994741 100644
+--- a/compiler/m2/development/a4_set.json
++++ b/compiler/m2/development/a4_set.json
+@@ -15,7 +15,6 @@
+ "screen-and-r":[["refused", "refused: analysis as a live primitive operand at d.n2\nm1 child: analysis as a live primitive operand at d.n2"]],
+ "screen-let-and":[["refused", "refused: analysis as a live primitive operand at d.n5\nm1 child: analysis as a live primitive operand at d.n5"]],
+ "old-a3a-and":[["refused", "Subject primitive"]],
+-"unmatched-or-l":[["no image", "a definition by rules that may not match not supported yet"]],
+ "screen-or-r":[["refused", "refused: analysis as a live primitive operand at d.n2\nm1 child: analysis as a live primitive operand at d.n2"]],
+ "screen-let-or":[["refused", "refused: analysis as a live primitive operand at d.n5\nm1 child: analysis as a live primitive operand at d.n5"]],
+ "old-a3a-or":[["refused", "Subject primitive"]],
+@@ -55,7 +54,6 @@
+ "two-arms":[["match", ""], ["only reported", ""]],
+ "far-shl-5-65b-64.5-0":[["incomplete", "loom limit: quote capacity at d.t visit 1\nm1 child: quote capacity"]],
+ "far-shl-A-65b-64.5-0":[["incomplete", "loom limit: quote capacity at d.t visit 1\nm1 child: quote capacity"]],
+-"unmatched-mul-l":[["no image", "a definition by rules that may not match not supported yet"]],
+ "screen-mul-l":[["refused", "refused: analysis as a live primitive operand at d.n1\nm1 child: analysis as a live primitive operand at d.n1"]],
+ "screen-divmod-l":[["refused", "refused: analysis as a live primitive operand at d.n1\nm1 child: analysis as a live primitive operand at d.n1"]],
+ "screen-shl-l":[["refused", "refused: analysis as a live primitive operand at d.n1\nm1 child: analysis as a live primitive operand at d.n1"]],
+@@ -63,7 +61,6 @@
+ "screen-or-l":[["refused", "refused: analysis as a live primitive operand at d.n1\nm1 child: analysis as a live primitive operand at d.n1"]],
+ "screen-xor-l":[["refused", "refused: analysis as a live primitive operand at d.n1\nm1 child: analysis as a live primitive operand at d.n1"]],
+ "report-structural":[["match", ""], ["only reported", ""]],
+-"12-none-unmatched":[["no image", "a definition by rules that may not match not supported yet"]],
+ "shows-screen-mul-left":[["refused", "refused: analysis as a live primitive operand at d.a\nm1 child: analysis as a live primitive operand at d.a"]],
+ "shows-screen-mul-right":[["refused", "refused: analysis as a live primitive operand at d.a\nm1 child: analysis as a live primitive operand at d.a"]],
+ "shows-screen-divmod-left":[["refused", "refused: analysis as a live primitive operand at d.a\nm1 child: analysis as a live primitive operand at d.a"]],
+diff --git a/compiler/m2/development/e3_offer.py b/compiler/m2/development/e3_offer.py
+index a71f129..9f4fb4e 100644
+--- a/compiler/m2/development/e3_offer.py
++++ b/compiler/m2/development/e3_offer.py
+@@ -191,13 +191,12 @@ case("a case", doc(fn("s", dict(s=["case", "a", 0, "u"], u=P))), ["enter", "a.0(
+ WIDE = lambda n: doc(fn("s", dict(s=["case", "a", n, "u"], u=P)), declare=[["a", 10**30]])
+ case("the largest number of a written case", WIDE(2**64 - 1), ["enter", "a.18446744073709551615(0)"])
+ case("a written case beyond a machine word", WIDE(2**64), ["later", "a case number beyond a machine word"])  # the evaluator runs it
+-MAY = "a definition by rules that may not match"
+ TAGGED = ([["con", "option", 1, [["var", "x"]]]], "t")
+ ALL = ([["var", "y"]], "u")
+ RULES = dict(t=["local", "f.r0.x"], u=["local", "f.r1.y"])
+ case("rules, a3b", doc(fn("s", dict(s=["call", "f", ["a"]], a=P)), f=rules([TAGGED, ALL], RULES), profile="a3b-pair"), ["enter", 0])
+-case("rules that may not match", doc(fn("s", dict(s=["call", "f", ["a"]], a=P)), f=rules([TAGGED], dict(t=RULES["t"])), profile="a3b-pair"), ["later", MAY])
+-case("unused rules that may not match", doc(READ0, f=rules([TAGGED], dict(t=RULES["t"])), profile="a3b-pair"), ["later", MAY])
++case("rules that may not match", doc(fn("s", dict(s=["call", "f", ["a"]], a=P)), f=rules([TAGGED], dict(t=RULES["t"])), profile="a3b-pair"), ["fails", dict(definition="f", arguments=[0])])
++case("unused rules that may not match", doc(READ0, f=rules([TAGGED], dict(t=RULES["t"])), profile="a3b-pair"), ["enter", 0])
+ case("one site for both operands", doc(fn("s", dict(s=["prim", "add", ["a", "a"]], a=P))), ["enter", 0])
+ ADD = fn("s", dict(s=["prim", "add", ["a", "b"]], a=P, b=L("v")))
+ both("a sum", doc(ADD, dict(z=0, v=9), offer="v"), ["enter", 18])
+@@ -404,9 +403,9 @@ def judge(name, answer, got):
+             live.get(a) != live.get(b) for a, b in (("blocks_allocated", "blocks_freed"), ("owners_acquired", "owners_released"), ("pool_acquired", "pool_released_at_close"))):
+         differ.append(["account", live])
+     kind = answer[0]
+-    if kind in ("line", "enter"):
++    if kind in ("line", "enter", "fails"):
+         last = json.loads(a1_offer.split(out)[-1]) if out.endswith("\n") else {}
+-        right = out == answer[1] if kind == "line" else last.get("kind") == "public-projection" and last["projection"].get("result") == answer[1]
++        right = out == answer[1] if kind == "line" else last.get("kind") == "public-projection" and last["projection"].get("result") == (answer[1] if kind == "enter" else None) and last["projection"].get("failure") == (dict(held=[], payload=answer[1]) if kind == "fails" else None)
+         if code or err or not right:
+             differ.append([code, err[-300:], out[-500:]])
+         return differ
+diff --git a/compiler/m2/development/e3_stops.py b/compiler/m2/development/e3_stops.py
+index 224e348..a358526 100644
+--- a/compiler/m2/development/e3_stops.py
++++ b/compiler/m2/development/e3_stops.py
+@@ -11,7 +11,7 @@ for each open subject follows it. The call of a jump is a paid event too. Its co
+ A stopped call by rules has no matcher line, at any of the three boundaries.
+ A start with `only` has just the stops that are listed: its 64th call is one that an image refuses at its depth limit. The stop before the quote or
+ under the hold comes first. After the hold, where the evaluator would commit, the limit ends the run and no schedule is asked.
+-Then come the stops of byte-cases.json, whose stop and projection the edition gives. Three of them run with one more rule (see `late`).
++Then come the stops of byte-cases.json, whose stop and projection the edition gives.
+ The live record must show what the paid events made, and no more: a stop under the hold leaves no block of a Stage behind.
+ The twins are images whose runtime has an edited text."""
+ import argparse
+@@ -31,7 +31,6 @@ import a1_jumps
+ import a1_offer
+ import a1_order
+ import a1_rules
+-import choices
+ 
+ E3 = HERE.parent / "editions/E3"
+ WANT = json.loads((HERE / "e3_stops.json").read_bytes())
+@@ -119,15 +118,6 @@ def main():
+     own.update({n: r["start"] for n, r in WANT.items() if "start" in r})
+     starts = {n: own[n] if n in own else json.loads((E3 / n).read_bytes()) for n in names}
+     cases = json.loads((E3 / "byte-cases.json").read_bytes())["interruptions"]
+-    # Three of them call a definition whose only head may fail, which no patch compiles yet. They stop before any head is tried, so one more rule at
+-    # the end changes nothing that they state. The patch that compiles such calls takes these lines away.
+-    late = [c for c in cases if choices.waiting(c["offer"]) == ["a definition by rules that may not match"]]
+-    assert len(late) == 3, "the cases of byte-cases.json that wait"
+-    for c in late:
+-        for d in c["offer"]["program"]["definitions"].values():
+-            if "rules" in d:
+-                d["rules"].append(dict(patterns=[["var", "last%d" % k] for k in range(len(d["parameters"]))], body="last"))
+-                d["sites"]["last"] = ["literal", next(iter(c["offer"]["pool"]))]
+     cases = cases if last else []
+     plans = {("", n, mode): (s, []) for n, s in starts.items() for mode in ("development", "production")}
+     plans.update({("case", str(i), "production"): (c["offer"], []) for i, c in enumerate(cases)})
+@@ -192,7 +182,7 @@ def main():
+             want = [0, "", [c["expected_projection_line"]], c["terminal_stop"], c["terminal_keys"], c["full_hold_released"], c["rule_selection_lines"]]
+             if seen != want:
+                 differ["case"] = [want, seen]
+-            report.append(dict(case="byte-cases " + c["offer"]["start"] + ", with one more rule" * (c in late), differ=differ))
++            report.append(dict(case="byte-cases " + c["offer"]["start"], differ=differ))
+         runs += len(cases)
+ 
+         def twin(row):
+diff --git a/compiler/m2/development/plan_runs.py b/compiler/m2/development/plan_runs.py
+index 9bce394..1b5adff 100644
+--- a/compiler/m2/development/plan_runs.py
++++ b/compiler/m2/development/plan_runs.py
+@@ -58,7 +58,7 @@ FREE = {"let", "case_of"}  # no payment and no place in a list of unfinished for
+ OPERATORS = ("add", "sub", "compare", "get", "length", *OF_E4)
+ SHARING = ("add", "sub", "compare", *OF_E4)  # from E3 on, one site can stand at both positions
+ 
+-GUARD = "stack guard"
++GUARD, UNMATCHED = "stack guard", "unmatched"
+ 
+ 
+ class Fault(Exception):
+@@ -113,6 +113,11 @@ def shown(v):
+     return f"⟨{parts}⟩" if is_tuple(v) else f"{v.head[0]}.{v.head[1]}({parts})"
+ 
+ 
++def ending(axis, result):
++    """How a run ended, for a comparison: the axis of a stop and the value as it is shown, or the arguments of a call that no rule matched."""
++    return axis, [result[0], *map(shown, result[1:])] if axis == UNMATCHED else None if axis else shown(result)
++
++
+ def price(op, v, tag):
+     """Work, construction and value of a paid form over the values of its operands. A case has its choice and its number as `tag`.
+     The value of a left shift is a function: only a run that has paid for it may form it, since its amount can be any number."""
+@@ -205,6 +210,12 @@ class Account:
+         """path: the number of the arm, "else" or "none". value: what the arm's variable gets, or none. The visit is that of the open subject."""
+         self.line("select", site, activation, self.subjects.pop()[2], path, value)
+ 
++    def unmatched(self, name, activation, arguments):
++        """No rule of this definition fits. That ends the run, and nothing is paid for it (S3 B06). The result is the definition and all arguments."""
++        self.line("rule", f"{name}.rules.", activation, UNMATCHED, *arguments)
++        self.axis, self.result = UNMATCHED, (name, *arguments)
++        raise Cut
++
+     def pay(self, op, site, activation, operands, value, guarded, pending, tag=None, counter=None):
+         """operands: pairs (value, payment). Returns the new pair, or raises Cut. `value` is that of a read. `counter`: as in `enter`."""
+         if len(self.events) >= self.limit:
+@@ -277,6 +288,8 @@ class Meaning(Account):
+             found = [opened(pattern, value) for pattern, (value, _) in zip(rule["patterns"], arguments)]
+             if None not in found:
+                 break
++        else:
++            self.unmatched(name, frame["activation"], [value for value, _ in arguments])
+         found = [(j, *x) for j, x in enumerate(found, 1) if x]
+         self.line("rule", f"{name}.rules.", frame["activation"], k, *(value for *_, value in found))
+         frame["names"].update((f"{name}.r{k}.{x}", (value, self.prefix + j * PLACE)) for j, x, value in found)
+@@ -624,7 +637,11 @@ class Plan(Account):
+             if len(found) == width:
+                 break
+         else:
+-            raise Fault("no rule")
++            taken = [self.take(frame, j, "match") for j in range(width)]
++            if len({x[1] for x in taken}) != width or any(x[1] >= self.prefix for x in taken):
++                raise Fault("arguments of another call")
++            self.holders -= width  # after the projection the run lets go of them
++            self.unmatched(form.site.removesuffix("." + arms.SEARCH), frame["activation"], arguments)
+         found = [x for x in found if x]
+         self.line("rule", form.site, frame["activation"], path, *(value for *_, value in found))
+         for j, cell, value in found:
+@@ -683,7 +700,10 @@ class Plan(Account):
+             elif kind == "select":
+                 path = self.choose(frame, i)
+             elif kind == "match":
+-                path = self.match(frame, i)
++                try:
++                    path = self.match(frame, i)
++                except Cut:
++                    at = code.index(("stop", ()))
+             elif kind == "path":
+                 while code[at - 1][0] != "paths end" and code[at - 1][1][0] != path:
+                     at = past(code, at) + 1
+@@ -830,8 +850,9 @@ def against_stream(meaning, stream):
+     if ours != theirs:
+         return f"analyses: here {ours}, stream {theirs}"
+     end = next(x["projection"] for x in stream if x["kind"] == "public-projection")
+-    theirs = (end["stop"]["axis"], None) if "stop" in end else (None, str(end["result"]))
+-    return None if (meaning.axis, None if meaning.axis else shown(meaning.result)) == theirs else f"end: here {meaning.axis} {meaning.result!r}, stream {theirs}"
++    failed = end.get("failure", {}).get("payload")
++    theirs = (UNMATCHED, [failed["definition"], *map(str, failed["arguments"])]) if failed else (end["stop"]["axis"], None) if "stop" in end else (None, str(end["result"]))
++    return None if ending(meaning.axis, meaning.result) == theirs else f"end: here {meaning.axis} {meaning.result!r}, stream {theirs}"
+ 
+ 
+ # What was reached.
+@@ -853,11 +874,12 @@ class Reached:
+         edition = c.a2_subject.edition_name(profile)
+         for e in meaning.events:
+             self.outcomes.add((edition, e["event"] + " of a wrong kind" * e["none"], e["stop"] or "paid"))
+-        self.lines.update("select " + (x[5] if type(x[5]) is str else "arm") if x[1] == "select" else "rule %s" % ("later" if x[4] else 0) if x[1] == "rule" else x[1] for x in meaning.lines)
++        self.lines.update("select " + (x[5] if type(x[5]) is str else "arm") if x[1] == "select" else "rule %s" % (x[4] if x[4] in (0, UNMATCHED) else "later") if x[1] == "rule" else x[1] for x in meaning.lines)
+         self.steps["jump out of an arm"] += meaning.from_arms
+         self.steps["jump out of a rule"] += meaning.from_rules
+         self.steps["handed over"] += meaning.handed
+-        self.lines["cut with %s open" % min(len(meaning.subjects), 2)] += bool(meaning.axis and meaning.subjects)
++        self.lines["cut with %s open" % min(len(meaning.subjects), 2)] += bool(meaning.axis and meaning.axis != UNMATCHED and meaning.subjects)
++        self.lines["a failure with a subject open"] += bool(meaning.axis == UNMATCHED and meaning.subjects)
+ 
+ 
+ def never(reached):
+@@ -877,7 +899,7 @@ def never(reached):
+     lines += [f"{child} as child {position} of {op}" for op, arity in every.items() for position in range(1, (3 if arity is None else arity) + 1)
+               for child in every if (op, position, child) not in reached.places]
+     lines += [f"{child} at both positions of {op}" for op in SHARING for child in (*LATER, *OF_E4) if (op, child) not in reached.shared]
+-    lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "rule 0", "rule later", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
++    lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "rule 0", "rule later", "rule unmatched", "a failure with a subject open", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
+     lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "jump out of a rule", "handed over", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
+     return lines
+ 
+@@ -961,8 +983,9 @@ def examples(reached):
+         found = judged(source, document, grant, meaning, reached.steps)
+         reached.run(row["profile"], meaning)
+         paid = [grant[0] - meaning.work, grant[1] - meaning.construction]
+-        want = (row["paid"], row["outcome"] == "return", predicted(row["result"]) if row["outcome"] == "return" else None)
+-        got = (paid, meaning.axis is None, None if meaning.axis else shown(meaning.result))
++        said = row["result"]
++        want = (row["paid"], row["outcome"] if row["outcome"] in ("return", "failure") else "cut", [said["definition"], *map(predicted, said["arguments"])] if row["outcome"] == "failure" else predicted(said) if row["outcome"] == "return" else None)
++        got = (paid, {None: "return", UNMATCHED: "failure"}.get(meaning.axis, "cut"), ending(meaning.axis, meaning.result)[1])
+         if found is None and want != got:
+             found = f"predicted {want}, here {got}"
+         count["equal" if found is None else "DIFFERENT"] += 1
+@@ -1049,8 +1072,9 @@ CHOICES = [(DECLARED, 3), ("option", 2), ("order", 3), ("truth", 2)]
+ WIDE = (45, 2 ** 32 - 1, 2 ** 64)  # in the pools of E4 alone. As the amount of a left shift the last two are never paid
+ 
+ 
+-def written(rng, profile, single):
+-    """A random program and its pool. `single`: one definition without a call, for the other printer of E1."""
++def written(rng, profile, single, uncovered=False):
++    """A random program and its pool. `single`: one definition without a call, for the other printer of E1. `uncovered`: no definition by rules
++    has a head of variables only, so that a call can meet no rule."""
+     forms, edition = FORMS[profile], c.a2_subject.edition_name(profile)
+     unary = profile in ("b13-pair", "a1-add-pair")
+     names = {"d": 1} if single else {"d": 1, "f": 1 if unary else rng.randint(1, 3), "g": 1 if unary else 2}
+@@ -1078,10 +1102,12 @@ def written(rng, profile, single):
+         choice, count = rng.choice(CHOICES)
+         return ["con", choice, rng.randrange(count), [pattern(x, depth - 1)] if rng.random() < .8 else []]
+ 
+-    heads = {}  # of the definitions by rules. The entry is none, and the last head of each has variables only
++    heads = {}  # of the definitions by rules. The entry is none, and the last head of each has variables only, unless they are to be uncovered
+     for name, arity in names.items():
+         if "case_of" in inner and name != entry and rng.random() < .5:
+             heads[name] = [[pattern(label(f"x{j}"), depth) for j in range(arity)] for depth in [2] * rng.randint(0, 3) + [0]]
++            if uncovered:
++                heads[name] = [head for head in heads[name] if any(x[0] == "con" for x in head)] or [[["con", *CHOICES[0][:1], 1, [["var", label(f"x{j}")]]] for j in range(arity)]]
+     for name, arity in names.items():
+         free = [label(f"n{k}") for k in range(400)]
+         rng.shuffle(free)
+@@ -1206,14 +1232,14 @@ def first_events(data, limit, budget=BUDGET):
+     return Short(data, budget, limit + 1)
+ 
+ 
+-def randoms(reached, profiles=BEFORE, seed=SEED, budget=BUDGET):
++def randoms(reached, profiles=BEFORE, seed=SEED, budget=BUDGET, uncovered=False):
+     count, wrong = Counter(), []
+     rng = random.Random(seed)
+     for profile in profiles:
+         alone = c.a2_subject.edition_name(profile) == "E1"
+         for single in ((False, True) if alone else (False,)):
+             for _ in range(10 * PROGRAMS if profile == "a4-pair" else PROGRAMS // 3 if FORMS[profile] is LEAVES else 2 * PROGRAMS if "case" in FORMS[profile] else PROGRAMS):
+-                data = document(profile, *written(rng, profile, single))
++                data = document(profile, *written(rng, profile, single, uncovered))
+                 source = read_plan(emitted(data))
+                 reached.document(data)
+                 for grant in grants(rng, first_events(data, 60, budget), budget):
+@@ -1244,6 +1270,11 @@ def randoms(reached, profiles=BEFORE, seed=SEED, budget=BUDGET):
+     return count, wrong
+ 
+ 
++def randoms_uncovered(reached):
++    """Programs in which a call can meet no rule. `profiles` have draws of their own, so that the counts above stay."""
++    return randoms(reached, ["a3b-pair", "a4-pair"], SEED + 40, SHORT, True)
++
++
+ def randoms_e4(reached):
+     return randoms(reached, ["a4-pair"], SEED + 16, SHORT)  # the first seed found whose programs reach all that E4 allows
+ 
+@@ -1450,12 +1481,12 @@ def texts(profiles=("b3-pair", "a1-add-pair", "a2-pair", "a3a-pair", "a3b-pair")
+ SEEN = {
+     "frozen": {"equal": 400, "left out: interrupted from outside": 1, "left out: longer than 20,000 bytes": 12,
+         "left out: more than 1,000 events": 1, "left out: no frozen run": 135},
+-    "examples": {"equal": 173, "only reports": 2, "refused by its image": 2,
+-        "refused: a definition by rules that may not match not supported yet": 3},
++    "examples": {"equal": 176, "only reports": 2, "refused by its image": 2},
+     "kept": {"equal": 60, "left out: interrupted from outside": 27, "prices equal": 82},
+     "random": {"ends: construction": 1698, "ends: result": 962, "ends: stack guard": 4, "ends: work": 5854,
+         "equal": 8518, "events": 153436},
+     "random-e4": {"ends: construction": 2070, "ends: result": 773, "ends: stack guard": 1, "ends: work": 4683, "equal": 7527, "events": 111613},
++    "random-uncovered": {"ends: construction": 2401, "ends: result": 888, "ends: stack guard": 2, "ends: unmatched": 29, "ends: work": 5639, "equal": 8959, "events": 133127},
+     "a step left out": {"cells": 16, "fault": 297, "nothing": 67, "record": 20},
+     "two steps exchanged": {"cells": 30, "fault": 149, "nothing": 194, "record": 11},
+     "a release one step late": {"cells": 35},
+@@ -1468,7 +1499,7 @@ SEEN = {
+     "arms in another order": {"nothing": 1, "record": 17},
+     "the arms' variables in another cell": {"fault": 15, "nothing": 7},
+     "heads in another order": {"cells": 4, "fault": 12, "record": 28},
+-    "a head's place asks for something else": {"cells": 4, "fault": 13, "nothing": 29, "record": 14},
++    "a head's place asks for something else": {"cells": 8, "nothing": 29, "record": 23},
+     "a head's variable in another cell": {"fault": 31, "nothing": 18},
+     "a counter of its own": {"record": 36},
+     "E4: a step left out": {"cells": 2, "fault": 329, "nothing": 54, "record": 15},
+@@ -1483,10 +1514,10 @@ SEEN = {
+     "E4: arms in another order": {"fault": 14, "nothing": 24, "record": 47},
+     "E4: the arms' variables in another cell": {"fault": 73, "nothing": 54},
+     "E4: heads in another order": {"fault": 4},
+-    "E4: a head's place asks for something else": {"cells": 2, "fault": 14, "nothing": 6, "record": 2},
++    "E4: a head's place asks for something else": {"cells": 2, "nothing": 6, "record": 16},
+     "E4: a head's variable in another cell": {"fault": 15, "nothing": 6},
+     "E4: a counter of its own": {"record": 236},
+-    "programs": 2612,
++    "programs": 3814,
+ }
+ # The edition refuses an analysis as an operand (S3 B14).
+ NEVER = [f"case_of as child {k} of {op}" for op, k in (("sub", 1), ("sub", 2), ("add", 1), ("add", 2), ("get", 1), ("get", 2), ("length", 1), ("compare", 1), ("compare", 2),
+@@ -1497,7 +1528,7 @@ def main(parts):
+     assert {profile: set(forms) for profile, forms in FORMS.items()} == {profile: set(rows) - {arms.RULES} for profile, rows in c.A1_ROWS.items()}, \
+         "the emitter has another table of forms: add the new ones here"
+     reached, failed = Reached(), False
+-    for name, part in {"frozen": frozen, "examples": examples, "kept": kept, "random": randoms, "random-e4": randoms_e4}.items():
++    for name, part in {"frozen": frozen, "examples": examples, "kept": kept, "random": randoms, "random-e4": randoms_e4, "random-uncovered": randoms_uncovered}.items():
+         if parts and name not in parts:
+             continue
+         began = time.perf_counter()
+diff --git a/compiler/m2/development/rule_shapes.py b/compiler/m2/development/rule_shapes.py
+index d99c765..abb950d 100644
+--- a/compiler/m2/development/rule_shapes.py
++++ b/compiler/m2/development/rule_shapes.py
+@@ -309,13 +309,14 @@ def text_cases(results):
+ 
+ 
+ def refusal_cases(results):
+-    """What no image takes yet, and what keeps its report."""
+-    may = "a definition by rules that may not match"
+-    for name, rules, wanted in (("no head of variables only", [dict(patterns=[con(1, X), Y], body="t")], may), ("a last head with a tag", [RULED["rules"][0], dict(patterns=[X, con(0)], body="g")], may)):
++    """What no image takes, and definitions without a head of variables only: their text is no other than that of any rules."""
++    for name, rules in (("no head of variables only", [dict(patterns=[con(1, X), Y], body="t")]), ("a last head with a tag", [RULED["rules"][0], dict(patterns=[X, con(0)], body="g")])):
+         sites = {k: v for k, v in RULED["sites"].items() if k in ("t", "l", "m") or len(rules) > 1 and k in ("g", "i", "j")}
+-        reject(results, "Refused: " + name, wanted, a1_emit.emit, raw(start(f=dict(parameters=["u", "v"], rules=rules, sites=sites))), "production")
++        text, _ = a1_emit.emit(raw(start(f=dict(parameters=["u", "v"], rules=rules, sites=sites))), "production")
++        c.require(text.count(b"b=a1_match(r,&f,") == 1 and text.count(b"\n} else if(b==") == len(rules) - 1 and b",ruled,1};" in text, name)
++        results[name] = "%d bodies and one search" % len(rules)
+     unused = start(f=RULED, g=dict(parameters=["u"], rules=[dict(patterns=[con(0)], body="o")], sites=dict(o=["literal", "v"])))
+-    reject(results, "Refused: an unused definition that may not match", may, a1_emit.emit, raw(unused), "production")
++    c.require(b",ruled,2};" in a1_emit.emit(raw(unused), "production")[0], "an unused definition that a call may not match")
+     entry = start(f=RULED)
+     entry["program"]["definitions"][entry["program"]["entry"]] = dict(parameters=["p"], rules=[dict(patterns=[X], body="o")], sites=dict(o=["literal", "v"]))
+     reject(results, "Refused: an entry by rules", "E3 entry with one body", a1_emit.emit, raw(entry), "production")
+diff --git a/compiler/m2/machine/choices.py b/compiler/m2/machine/choices.py
+index 8094c7f..cd951a3 100644
+--- a/compiler/m2/machine/choices.py
++++ b/compiler/m2/machine/choices.py
+@@ -188,13 +188,11 @@ def document(start):
+ def waiting(start):
+     """The forms of a sound program that no patch lowers yet, one text for each. Each patch takes away its own.
+ 
+-    A definition by rules needs a head of variables only, since no patch lowers the failure of a call that matches no head. The evaluator
+-    takes a case's number of any size, and an image holds it in a machine word: a limit of this tool, as for a case of the pool."""
++    The evaluator takes a case's number of any size, and an image holds it in a machine word: a limit of this tool, as for a case of the pool."""
+     definitions = start["program"]["definitions"].values()
+     items = [item for d in definitions for item in d["sites"].values()]
+     heads = [[patterns for _, patterns in rules_of(d)] for d in definitions if "rules" in d]
+     return [word for word, there in (
+-        ("a definition by rules that may not match", any(all(any(tags for tags, _ in head) for head in rules) for rules in heads)),
+         ("a case number beyond a machine word", any(j >= 1 << 64 for item in items for j in (
+             [item[2]] if item[0] == "case" else [j for j, _ in item[3]] if item[0] == "case_of" else []))
+             or any(j >= 1 << 64 for rules in heads for head in rules for tags, _ in head for _, j in tags)),
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index 962bed7..71a9b3c 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -210,7 +210,18 @@ typedef struct {
+ #endif
+ } image;
+ typedef struct { size_t w,c; } pair_t;
+-typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER } outcome;
++#ifdef LOOM_A3
++/* Has a head of these rules variables only? Then every call finds a rule, and otherwise one can end the run. */
++static inline bool a1_covered(const node *rules) {
++    for (size_t k=0;k<rules->alternative;++k) {
++        size_t j=0;
++        while (j<rules->choice && !rules->heads[k*rules->choice+j].depth) ++j;
++        if (j==rules->choice) return true;
++    }
++    return false;
++}
++#endif
++typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER,FAILED_CALL } outcome;
+ #ifdef LOOM_A4
+ typedef enum { A4_LIMIT_NONE,A4_LIMIT_QUOTE,A4_LIMIT_ACCOUNT,A4_LIMIT_WIDTH,A4_LIMIT_RECORD,A4_LIMIT_DIGITS } a4_limit_kind;
+ typedef struct { a4_limit_kind kind; const char *site; uint64_t visit; } a4_limit_note;
+@@ -271,6 +282,10 @@ typedef struct {
+     bool zero;          /* the catalogue has a natural zero */
+     size_t open;        /* how many subjects are running */
+     size_t called;      /* the site of the last paid call, for the search that follows it */
++    cell *failure;      /* room for the arguments of a call that no rule matches, from before the first event on. NULL if every call finds a rule */
++    size_t failure_room;
++    size_t failed_arguments; /* how many it holds: 0 until the line of such a call is sent */
++    const char *failed_definition;
+     size_t low;         /* every ticket below this one has a block, so a search for a free one begins here */
+ #endif
+ #ifdef LOOM_A4
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index 3183bb3..2e2cd76 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -615,15 +615,21 @@ static void context(line *l,run *r) {
+     P(",\"export\":"); S(o->export_name);
+     if (LOCATED(o)) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
+ #ifdef LOOM_A3
+-    /* Every definition by rules in an image has a head of variables only, so no call can be unmatched. */
+ #ifdef LOOM_A4
+     {
+ #else
+     if (!strcmp(o->profile,"a3b-pair")) {
+ #endif
+         P(",\"meaning_manifest\":{\"head_coverage\":{");
+-        for (size_t n=0;n<r->im->ruled_count;++n) { if (n) P(","); S(r->im->nodes[r->im->ruled[n]].definition); P(":\"all-variable-head\""); }
+-        P("},\"possible_effects\":[]}");
++        bool possible=false;
++        for (size_t n=0;n<r->im->ruled_count;++n) {
++            const node *s=r->im->nodes+r->im->ruled[n];
++            bool covered=a1_covered(s);
++            possible|=!covered;
++            if (n) P(",");
++            S(s->definition); P(":"); S(covered?"all-variable-head":"coverage-unestablished");
++        }
++        P("},\"possible_effects\":["); if (possible) S("unmatched-call"); P("]}");
+     }
+ #endif
+     P(",\"offered\":["); S(o->offered); P("],\"program\":"); S(o->program); reading(l,o);
+@@ -928,10 +934,13 @@ bool a1_report(run *r,const char *cause) {
+     }
+     P("},\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage");
+ }
+-static void access_value(line *l,run *r,block *b) {
+-    P("{\"access\":\"natural-payload\",\"observer\":"); S(r->o->observer);
++static void access_value_argument(line *l,run *r,block *b,size_t argument) {
++    P("{\"access\":\"natural-payload\"");
++    if (argument) { P(",\"failure_argument\":"); N(argument); }
++    P(",\"observer\":"); S(r->o->observer);
+     P(",\"phase\":\"Projection\",\"reference\":"); ref(l,b); P("}");
+ }
++static void access_value(line *l,run *r,block *b) { access_value_argument(l,r,b,0); }
+ static void cause_field(line *l,run *r) {
+     if (r->stop==HOST || r->stop==AFTER) { P("\"cause\":"); S(r->cause); }
+     else { P("\"axis\":"); S(axis(r,r->stop)); }
+@@ -960,8 +969,10 @@ static size_t walk_limit(void) {
+ static void stop_at(line *l,const char *limit) { l->at_limit=limit; l->over=l->failed=true; }
+ typedef struct { const block *tuple; size_t next; } cursor; /* an open tuple or case, and the slot to read next */
+ /* One access of a tuple or a case: its header, or one slot, counted from 1. */
+-static void access_tuple(line *l,run *r,const block *t,size_t position) {
+-    P("{\"access\":"); S(position?"construction-slot":"construction-header"); P(",\"observer\":"); S(r->o->observer);
++static void access_tuple(line *l,run *r,const block *t,size_t position,size_t argument) {
++    P("{\"access\":"); S(position?"construction-slot":"construction-header");
++    if (argument) { P(",\"failure_argument\":"); N(argument); }
++    P(",\"observer\":"); S(r->o->observer);
+     if (position) { P(",\"obtained_reference\":"); ref(l,t->slot[position-1]); }
+     P(",\"phase\":\"Projection\"");
+     if (position) { P(",\"position\":"); N(position); }
+@@ -969,10 +980,10 @@ static void access_tuple(line *l,run *r,const block *t,size_t position) {
+ }
+ /* Print the value from its root: each header, each slot in order, and after a slot all of its child. A child that two slots
+    share is printed at each. The accesses go to l and the value's text to `text`. The path lies in `open`, one cursor for each
+-   open tuple, so nothing recurses. */
+-static void walk_value(line *l,line *text,run *r,block *v) {
++   open tuple, so nothing recurses. `argument` is the place in a failed call, or 0. `accesses` stand in the line already, and the answer counts them too. */
++static size_t walk_value(line *l,line *text,run *r,block *v,size_t argument,size_t accesses) {
+     cursor *open=NULL;
+-    size_t depth=0,capacity=0,accesses=0,deepest=A1_PROJECTION_DEPTH,most=A1_PROJECTION_ACCESSES;
++    size_t depth=0,capacity=0,deepest=A1_PROJECTION_DEPTH,most=A1_PROJECTION_ACCESSES;
+     while (!l->failed && !text->failed && (v || depth)) {
+ #ifndef LOOM_A3
+         if (v && v->kind==A1_CASE && v->tag.choice>=BUILT_IN_CHOICES) { refuse(l,r,"a case of another choice is not in this image"); break; }
+@@ -986,17 +997,17 @@ static void walk_value(line *l,line *text,run *r,block *v) {
+         if (c) {
+             if (c->next) put(text,",");
+             v=c->tuple->slot[c->next++];
+-            access_tuple(l,r,c->tuple,c->next);
++            access_tuple(l,r,c->tuple,c->next,argument);
+             continue;
+         }
+-        if (v->kind==A1_NATURAL) { access_value(l,r,v); natural(text,&v->n); v=NULL; continue; }
++        if (v->kind==A1_NATURAL) { access_value_argument(l,r,v,argument); natural(text,&v->n); v=NULL; continue; }
+         if (depth==capacity) {
+             size_t more=capacity?2*capacity:16;
+             cursor *p=realloc(open,more*sizeof *open);
+             if (!p) { l->failed=true; break; }
+             open=p; capacity=more;
+         }
+-        access_tuple(l,r,v,0);
++        access_tuple(l,r,v,0,argument);
+ #ifdef LOOM_A3
+         if (v->kind==A1_CASE) { put(text,r->im->choices[v->tag.choice].name); put(text,"."); integer(text,v->tag.number); put(text,"("); }
+ #else
+@@ -1008,6 +1019,7 @@ static void walk_value(line *l,line *text,run *r,block *v) {
+     }
+     free(open);
+     if (text->failed && !l->failed) { l->failed=true; l->over=text->over; }
++    return accesses;
+ }
+ #endif
+ bool a1_project(run *r) {
+@@ -1017,6 +1029,10 @@ bool a1_project(run *r) {
+     if (b && !a1_live(r,b,"projection","project")) return false;
+ #ifdef LOOM_A2
+     line text={.limit=A1_PROJECTION_BYTES};
++#ifdef LOOM_A3
++    size_t accesses=0;
++    line values={.limit=A1_PROJECTION_BYTES};
++#endif
+     l->limit=text.limit; l->at_limit="projection bytes";
+ #endif
+     A1_WATCH(l,r,4);
+@@ -1024,12 +1040,38 @@ bool a1_project(run *r) {
+     P("{\"batch\":"); S(o->batch); P(",\"kind\":\"public-projection\",\"observer\":"); S(o->observer);
+     P(",\"private_projection_accesses\":[");
+ #ifdef LOOM_A2
+-    if (b) walk_value(l,&text,r,b);
++    if (b) (void)walk_value(l,&text,r,b,0,0);
++#ifdef LOOM_A3
++    if (r->stop==FAILED_CALL) {
++        for (size_t j=0;j<r->failed_arguments && !l->failed;++j) {
++            const cell *c=r->failure+j;
++            if (!c->box || c->index>=r->im->capacity) { refuse(l,r,"failure projection ticket"); break; }
++            const ticket *t=r->im->tickets+c->index;
++            if (t->box!=c->box || t->holder!=c || t->gen!=c->gen || t->activation || !a1_live(r,c->box,"failure","project")) {
++                refuse(l,r,"failure projection owner"); break;
++            }
++            line one={.limit=A1_PROJECTION_BYTES};
++            accesses=walk_value(l,&one,r,c->box,j+1,accesses);
++            if (j) put(&values,",");
++            const char *quote=c->box->kind==A1_NATURAL?"":"\"";
++            put(&values,quote); append(&values,one.data,one.length); put(&values,quote);
++            free(one.data);
++            if (values.failed) { l->failed=true; l->over=values.over; }
++        }
++    }
++#endif
+ #else
+     if (b) access_value(l,r,b);
+ #endif
+     P("],\"projection\":{");
+     if (linked) { P("\"available\":"); available(l,r,r->sampled?r->sample_spent:r->spent); P(","); }
++#ifdef LOOM_A3
++    if (r->stop==FAILED_CALL) {
++        P("\"failure\":{\"held\":[],\"payload\":{\"arguments\":[");
++        append(l,values.data,values.length); P("],\"definition\":"); S(r->failed_definition); P("}},");
++    }
++    free(values.data);
++#endif
+     P("\"later_readable_state\":{},\"public_actions\":[]");
+ #ifdef LOOM_A2
+     if (b) {
+@@ -1042,7 +1084,7 @@ bool a1_project(run *r) {
+     if (b) { P(",\"result\":"); natural(l,&b->n); }
+ #endif
+     if (linked) { P(",\"selected_debit\":"); amount(l,r->sample_cost,false); }
+-    if (!b) { P(",\"stop\":{"); cause_field(l,r); P("}"); }
++    if (!b && r->stop!=FAILED_CALL) { P(",\"stop\":{"); cause_field(l,r); P("}"); }
+     P("}"); reading(l,o); P(",\"start\":"); S(o->start); P("}");
+     if (!finish_line(r,l,"record storage")) return false;
+ #ifdef A1_PLANT_A8
+diff --git a/compiler/m2/runtime/a1_rules.h b/compiler/m2/runtime/a1_rules.h
+index 529707e..351d755 100644
+--- a/compiler/m2/runtime/a1_rules.h
++++ b/compiler/m2/runtime/a1_rules.h
+@@ -2,7 +2,7 @@
+    the third. All are in images of E3 only.
+    A paid call starts the search in the new activation, and so does every turn of a jump: the heads in written order, each from its first
+    parameter to its last. The search has no price and no event. It sends one line, or, if there was no work for the call, one after the stop
+-   line that says that no head was tried. */
++   line that says that no head was tried. If no head fits, the line says that, and the run ends there with a failure. */
+ #ifdef A1_RULE_PRINTER
+ /* One access, if there is a line for it. After the first in a list comes a comma. */
+ static void look(line *l,const run *r,const char *access,const block *b,const block *slot,size_t position,size_t depth) {
+@@ -80,7 +80,13 @@ static bool search_line(run *r,const activation *caller,const activation *f,size
+     A1_WATCH(l,r,kind);
+     P("{\"activation\":"); N(caller->number); P(",\"available\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
+     if (s) { P(",\"call_commit_ordinal\":"); N(f->bound); P(",\"callee_activation\":"); N(f->number); }
+-    P(",\"committed_prefix\":"); N(r->prefix); P(",\"definition\":"); S(p->definition); P(",\"kind\":\"private-structure\",\"observer\":"); S(o->observer);
++    P(",\"committed_prefix\":"); N(r->prefix); P(",\"definition\":"); S(p->definition);
++    if (s && k==s->alternative) {
++        P(",\"failure\":{\"argument_references\":[");
++        for (size_t j=0;j<s->choice;++j) { if (j) P(","); ref(l,f->cells[j].box); }
++        P("],\"definition\":"); S(s->definition); P(",\"held\":[]}");
++    }
++    P(",\"kind\":\"private-structure\",\"observer\":"); S(o->observer);
+     P(",\"occurrence\":"); S(p->occ); P(",\"phase\":"); S(s?"RuleSelection":"WorkCheck"); P(",\"ready_arguments\":[");
+     for (size_t j=0;j<p->arity;++j) {
+         if (j) P(",");
+@@ -90,9 +96,10 @@ static bool search_line(run *r,const activation *caller,const activation *f,size
+     if (s) {
+         P(",\"rejected\":[");
+         for (size_t n=0;n<k && !l->failed;++n) { if (n) P(","); tried(l,r,f,s,n); }
+-        P("],\"selected\":"); tried(l,r,f,s,k);
++        P("]");
++        if (k<s->alternative) { P(",\"selected\":"); tried(l,r,f,s,k); }
+     }
+-    P(",\"selection\":"); S(s?"matched":"unreached"); P(",\"site\":"); S(p->site); P(",\"start\":"); S(o->start);
++    P(",\"selection\":"); S(!s?"unreached":k<s->alternative?"matched":"unmatched"); P(",\"site\":"); S(p->site); P(",\"start\":"); S(o->start);
+     P(",\"start_context\":"); context(l,r); P(",\"target\":"); S(p->callee); P(",\"transition\":\"rule-selection\",\"visit\":"); N(r->im->visits[i]); P("}");
+     return finish_line(r,l,"record storage");
+ }
+@@ -134,9 +141,22 @@ static bool ruled(const run *r,const char *definition) {
+         if (!strcmp(r->im->nodes[r->im->ruled[n]].definition,definition)) return true;
+     return false;
+ }
+-/* Which rule does this activation take? The answer is its number, and -1 is a stop. Everything that can fail is tested before the line, and
+-   the line is sent before a count changes. Then every variable of the head becomes an owner of its own, in the order of the parameters, also
+-   if two of them name one block, or one a block inside the other's. The arguments keep their owners. */
++/* Room for the arguments of a call that no rule matches, for the widest one. It is there before the first event, so that such a call finds it. */
++static bool reserve_failure(run *r) {
++    size_t most=0;
++    for (size_t n=0;n<r->im->ruled_count;++n) {
++        const node *s=r->im->nodes+r->im->ruled[n];
++        if (!a1_covered(s) && s->choice>most) most=s->choice;
++    }
++    if (!most) return true;
++    r->failure=calloc(most,sizeof *r->failure);
++    if (!r->failure) { r->resource="memory guard"; return false; }
++    r->failure_room=most;
++    return true;
++}
++/* Which rule does this activation take? The answer is its number, and -1 is a stop, or the end of the run where no rule fits. Everything that
++   can fail is tested before the line, and the line is sent before a count changes. Then every variable of the head becomes an owner of its own,
++   in the order of the parameters, also if two of them name one block, or one a block inside the other's. The arguments keep their owners. */
+ int a1_match(run *r,activation *f,size_t i) {
+     const image *im=r->im;
+     const node *s=im->nodes+i;
+@@ -158,7 +178,33 @@ int a1_match(run *r,activation *f,size_t i) {
+         }
+         if (j==n) break;
+     }
+-    if (k==s->alternative) { fail(r,"a call that no rule matches"); return -1; }
++    if (k==s->alternative) {
++        /* The arguments leave this frame before it is unwound, and the projection reads them from the run (S3 B06). Every check comes before the
++           line, and the line before the first move. The call is the last one that was paid: a jump or a call handed over, or the one that opened this frame. */
++        if (!n || n>r->failure_room || r->failed_arguments || r->called>=im->count || f->number!=r->activation) {
++            fail(r,"failure call identity"); return -1;
++        }
++        const node *call=im->nodes+r->called;
++        if (call->op!=CALL || call->arity!=n || strcmp(call->callee,s->definition)) {
++            fail(r,"failure call target"); return -1;
++        }
++        uint64_t payer=im->tickets[f->cells[0].index].payer;
++        for (j=0;j<n;++j) {
++            ticket *t=im->tickets+f->cells[j].index;
++            if (t->payer!=payer || !t->ordinal || t->ordinal>=f->bound) {
++                argument_fault(r,j,"failure producer"); return -1;
++            }
++        }
++        if (!a1_matched(r,f,i,s->alternative)) return -1;
++        for (j=0;j<n;++j) {
++            cell *to=r->failure+j;
++            *to=f->cells[j]; f->cells[j]=(cell){0};
++            im->tickets[to->index].holder=to; im->tickets[to->index].activation=0;
++        }
++        r->failed_arguments=n; r->failed_definition=s->definition;
++        r->stop=FAILED_CALL;
++        return -1;
++    }
+     for (j=0;j<n;++j) wanted+=head[j].name!=NULL;
+     for (j=0;j<n;++j) {
+         if (!head[j].name) continue;
+@@ -186,29 +232,25 @@ int a1_match(run *r,activation *f,size_t i) {
+     return (int)k;
+ }
+ /* A definition by rules is the root of its definition: its number of parameters stands in `choice`, that of its rules in `alternative`. Each
+-   place of a head names rows of the image's table of choices, and has a cell of its own if it ends in a variable. One head has variables
+-   only, so that every call finds a rule. No other site has heads. */
++   place of a head names rows of the image's table of choices, and has a cell of its own if it ends in a variable. If no head has
++   variables only, a call can find no rule. No other site has heads. */
+ static bool valid_rules(const image *im,const node *p) {
+     char number[3*sizeof(size_t)+1];
+     if (p->op!=RULES) return !p->heads;
+     if (!p->heads || p->parent || !p->alternative || p->arity!=p->alternative) return false;
+     const pattern *q=p->heads;
+-    bool always=false;
+     for (size_t k=0;k<p->alternative;++k) {
+         size_t free=p->choice; /* the first cell after those of the parameters and of the variables so far */
+-        bool open=true;
+         for (size_t j=0;j<p->choice;++j,++q) {
+             if (!q->tags || (q->name?q->cell<free:q->cell || !q->depth)) return false;
+             if (q->name) free=q->cell+1;
+-            open&=!q->depth;
+             for (size_t d=0;d<q->depth;++d) {
+                 if (q->tags[d].choice>=im->choice_count) return false;
+                 snprintf(number,sizeof number,"%zu",q->tags[d].number);
+                 if (by_length(number,im->choices[q->tags[d].choice].count)>=0) return false;
+             }
+         }
+-        always|=open;
+     }
+-    return always && !q->depth && !q->cell && !q->name; /* the place after the last one */
++    return !q->depth && !q->cell && !q->name; /* the place after the last one */
+ }
+ #endif
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index b6c97bc..0d4d44d 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -778,6 +778,7 @@ static void close_run(run *r) {
+ #endif
+ #ifdef LOOM_A3
+     free(r->found.path);
++    free(r->failure);
+ #endif
+     free(r->fallback.data);
+     free(r->pool);
+@@ -2128,6 +2129,9 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+ #ifdef LOOM_A2
+     bool made=grounds || install(&r,&entries);
+     free_catalogue(&entries);
++#ifdef LOOM_A3
++    if (made && !grounds) made=reserve_failure(&r);
++#endif
+ #ifdef LOOM_A4
+     /* The reader has taken both as naturals without leading zeros, so only room can be missing. close_run gives them back. */
+     if (made && !grounds && (m1_nat_parse(&r.work,o->work)!=NAT_OK || m1_nat_parse(&r.construction,o->construction)!=NAT_OK)) {
+@@ -2143,6 +2147,14 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+     if (grounds) status=a1_report(&r,cause)?M1_REPORT:M1_INCOMPLETE;
+     else status=a1_root(&r);
+ done:
++#ifdef LOOM_A3
++    /* The arguments of a call that no rule matched, the last one first, also if the projection could not be stored or sent. After a fault nothing is
++       released any more, and close finds them (S3 B06). */
++    if (r.failed_arguments && !r.fault) {
++        activation none={.cells=r.failure};
++        for (size_t j=r.failed_arguments;j-->0;) if (!a1_release(&r,&none,j,false)) break;
++    }
++#endif
+     live_transport(r.published,r.transport_stop);
+     close_run(&r); /* before the status: close can meet the first fault */
+     if (r.fault) status=M1_INVALID;
