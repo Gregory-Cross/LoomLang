@@ -2,7 +2,7 @@
 
 PROPOSED. Nothing here is installed. This page takes the place of all earlier ones, INSTALL-CHANGES.md included.
 
-**Fourteen patches, fourteen commits, then one commit that only the PC can make.** They fit main at `4f07c55f64c65d85cfdf6802b48e21183f93eb77`. The patches and tools are those of commit `56d20416ec20bd7fec9676da743cc8fd67dc0533` on branch `claude/cloud-2026-12-23-edition-four-final`.
+**Fourteen patches, fourteen commits, then one commit that only the PC can make.** They fit main at `4f07c55f64c65d85cfdf6802b48e21183f93eb77`. The patches and tools are those of commit `0edd04acb88a9b68b94e89bab4a53e91dc3042f8` on branch `claude/cloud-2026-12-23-edition-four-final`.
 
 - Run every command in the root of the repository, in Git Bash. `P`, `W`, `N` and `M` are new folders outside it. Write them absolute, as `/c/...`, without spaces and without backslashes.
 - Behind `#` stands what must be seen. **If anything else is seen, stop** and go to "Back".
@@ -19,7 +19,7 @@ export PY="${PY:-python3}"                      # on Windows: export PY="py -3"
 $PY --version                                   # 3.10 or later
 git status --porcelain                          # nothing
 export BASE="$(git rev-parse HEAD)" && echo "$BASE"      # note it down: "Back" needs it
-export A=56d20416ec20bd7fec9676da743cc8fd67dc0533 DIR=cloud-deliveries/2026-12-23-edition-four-final
+export A=0edd04acb88a9b68b94e89bab4a53e91dc3042f8 DIR=cloud-deliveries/2026-12-23-edition-four-final
 export P="${P:-$(cd .. && pwd)/loom-four}" && mkdir -p "$P"
 git fetch origin claude/cloud-2026-12-23-edition-four-final
 git archive --format=tar -o "$P/d.tar" $A $DIR && tar -xf "$P/d.tar" -C "$P" --strip-components=2
