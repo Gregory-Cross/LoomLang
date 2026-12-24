@@ -1,0 +1,57 @@
+"""Plays an evaluator that has one mishap. argv: MODE then either (KEY OBSERVER program-stdin BYTES) or the old form."""
+import sys,os,time,json,signal,subprocess
+mode=os.environ['MODE']; ev=os.environ['EV']; folder=os.environ.get('F','')
+O=lambda b:(sys.stdout.buffer.write(b),sys.stdout.buffer.flush())
+def E(b): sys.stderr.buffer.write(b); sys.stderr.buffer.flush()
+if mode=='usage': E(b'program: usage: key observer mode\n'); sys.exit(2)
+if mode=='usage-refusal-words': E(b'program: refused at /key: no such key\n'); sys.exit(2)
+if mode=='reads-half': raw=os.read(0,100)
+else: raw=sys.stdin.buffer.read()
+a=[x for x in sys.argv[1:]]
+key,obs=a[-4],a[-3]
+if mode=='twin-start':   # answers for another input with the same labels
+    raw=raw.replace(b'"W": 40',b'"W": 99')
+if mode=='twin-program': raw=raw.replace(b'"five": 5',b'"five": 6')
+if mode=='other-start': raw=raw.replace(b'"start": "first"',b'"start": "other"'); key='mine/other'
+if mode=='other-observer': obs='linked-exact'
+p=subprocess.run([ev,key,obs,'program-stdin',str(len(raw))],input=raw,capture_output=True); b=p.stdout; L=b.splitlines(True)
+if mode=='reads-half': b=open(os.environ['GOOD'],'rb').read(); L=b.splitlines(True)
+if mode=='good' or mode=='reads-half' or mode.startswith(('twin','other')): O(b); sys.exit(p.returncode if mode!='reads-half' else 0)
+if mode=='orig-start-changed': open(os.environ['START'],'wb').write(raw.replace(b'40',b'41')); O(b)
+elif mode=='saved-start-changed': open(folder+'/start.json','r+b').write(b' '); O(b)
+elif mode=='saved-start-removed': os.remove(folder+'/start.json'); O(b)
+elif mode=='record-removed': O(b); os.remove(folder+'/record.jsonl')
+elif mode=='record-replaced': O(b); os.remove(folder+'/record.jsonl'); open(folder+'/record.jsonl','wb').write(b.replace(b'"result":7',b'"result":8'))
+elif mode=='program-replaced': me=os.environ['ME']; t=open(me,'rb').read(); open(me+'.new','wb').write(t+b'\n#new\n'); os.replace(me+'.new',me); O(b)
+elif mode=='program-removed': os.remove(os.environ['ME']); O(b)
+elif mode=='link-switched': me=os.environ['LINK']; os.remove(me); open(os.environ['ME']+'.b','wb').write(b'#other'); os.symlink(os.environ['ME']+'.b',me); O(b)
+elif mode=='exit3-after-all': O(b); sys.exit(3)
+elif mode=='killed-after-all': O(b); os.kill(os.getpid(),9)
+elif mode=='segfault-midway': O(L[0]+L[1]); os.kill(os.getpid(),11)
+elif mode=='ocaml-death': E(b'Fatal error: exception Out_of_memory\n'); sys.exit(2)
+elif mode=='python-death-2': E(b'Traceback (most recent call last):\nMemoryError\n'); sys.exit(2)
+elif mode=='exit2-after-lines': O(L[0]); E(b'program: malformed truth at /x\n'); sys.exit(2)
+elif mode=='exit2-silent': sys.exit(2)
+elif mode=='nothing': pass
+elif mode=='no-last-line': O(b''.join(L[:-1]))
+elif mode=='half-last-line': O(b[:-40])
+elif mode=='last-LF-missing': O(b[:-1])
+elif mode=='half-line-in-the-middle': O(L[0]+L[1][:50]+b'\n'+b''.join(L[2:]))
+elif mode=='line-lost-in-the-middle': O(L[0]+b''.join(L[2:]))
+elif mode=='two-records': O(b+b)
+elif mode=='crlf': O(b.replace(b'\n',b'\r\n'))
+elif mode=='chatter': O(b'loading...\n'+b)
+elif mode=='warning-on-stderr': O(b); E(b'warning: low storage\n')
+elif mode=='stack-guard': O(b''.join(L[:-1])+L[-1].replace(b'"result":7',b'"stop":{"cause":"stack guard"}'))
+elif mode=='flood-stdout':
+    while True: sys.stdout.buffer.write(L[0]*1000)
+elif mode=='flood-stderr':
+    while True: sys.stderr.buffer.write(b'x'*10**6)
+elif mode=='big-then-good': O(L[0]*9000+b''.join(L[1:]))
+elif mode=='hangs': O(b); time.sleep(100)
+elif mode=='stopped-SIGSTOP': O(L[0]); os.kill(os.getpid(),signal.SIGSTOP)
+elif mode=='child-holds-pipes': O(b); subprocess.Popen(['sleep','15'])
+elif mode=='child-writes-later': O(b); subprocess.Popen([sys.executable,'-c','import time,sys;time.sleep(1);sys.stdout.write("{}\\n")'])
+elif mode=='child-does-the-end': O(b''.join(L[:-1])); subprocess.Popen([sys.executable,'-c','import time,sys;time.sleep(.5);sys.stdout.write(%r)'%L[-1].decode()])
+elif mode=='child-own-session': O(b); subprocess.Popen([sys.executable,'-c','import time,sys;time.sleep(1);sys.stdout.write("{}\\n")'],start_new_session=True)
+else: raise SystemExit('no mode '+mode)

@@ -1,0 +1,61 @@
+diff --git a/docs/start/CHECK-A-RECORD.md b/docs/start/CHECK-A-RECORD.md
+index 74870a4..fa4a48e 100644
+--- a/docs/start/CHECK-A-RECORD.md
++++ b/docs/start/CHECK-A-RECORD.md
+@@ -4,7 +4,7 @@ A **start** describes a program, its input and the allowances for work and const
+ 
+ **Decide what you can claim.** Checking the shape of each line establishes only that shape. For exact agreement, predict each line from the start and what you have already verified. Get E3's own rule file (`descriptor.json`) and verify its digest independently, even if the producer supplies a matching copy. Keep separate evidence that output and cleanup succeeded. See E3-a, Domain and document, and E3-e, Observation and interruption.
+ 
+-**Check for a run first.** Follow E3-a's input rules for the reference evaluator or the compiled program. Validate the whole document, including unused definitions. Then count independent reasons for refusing entry under E3-d, Pre-entry decision and proposed located records. One reason gives one report and exit 0. Several give an exact count in a diagnostic, no record lines and exit 2. With none, apply E3-d's final check (B14) even at zero work. If it rejects, expect no lines and exit 2. Empty output alone proves nothing.
++**Check for a run first.** The lines don't name their start or their program. If a [run sheet](RUN-SHEET.md) came with them, check it: it ties the three together and says whether the run finished. Follow E3-a's input rules for the reference evaluator or the compiled program. Validate the whole document, including unused definitions. Then count independent reasons for refusing entry under E3-d, Pre-entry decision and proposed located records. One reason gives one report and exit 0. Several give an exact count in a diagnostic, no record lines and exit 2. With none, apply E3-d's final check (B14) even at zero work. If it rejects, expect no lines and exit 2. Empty output alone proves nothing.
+ 
+ **Reconstruct each step.** Use E3-b, Charges and timing, E3-c, Identity, continuations and calls, and E3-h, Members of the records. Follow only reached children, in written order. Track each visit, invocation, binding, waiting operation and open analysis. Derive reads, prices, reservations, results and balances. Refusal pays nothing. Number newly formed values from one, even when their contents repeat.
+ 
+diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
+index 8cf65be..d8a61af 100644
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -58,7 +58,7 @@ What agreement of the sums doesn't show:
+ 
+ - that each price is the right one, that no step is missing just before the end, or that 7 is the right answer; the script doesn't look;
+ - that the names of steps, sites and values are right, or anything in the lines that the table leaves out;
+-- which program ran: the record has the labels from the start, not the program, so keep the start with it;
++- which program ran: the record has the labels from the start, not the program, so keep the start with it, best with a [run sheet](RUN-SHEET.md);
+ - that the run took place at all: somebody could write a record by hand.
+ 
+ If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. That shows that nobody changed the record, but you still have to trust the evaluator. A program that checks a whole record against its start, without running it again, is not in this repository yet.
+diff --git a/docs/start/RUN.md b/docs/start/RUN.md
+index cbb7c2d..dccfda9 100644
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -43,7 +43,7 @@ Result: 7
+ Paid in all: 36 work and 3 construction.
+ ```
+ 
+-The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep. If your file breaks a rule, nothing is run. After `Refused:` the old record stays; after `Refused before the run:` a report of one line takes its place.
++The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep, or make a [run sheet](RUN-SHEET.md), which also says what ran. If your file breaks a rule, nothing is run. After `Refused:` the old record stays; after `Refused before the run:` a report of one line takes its place.
+ 
+ This isn't the authors' own build, which needs their exact Windows tools ([evaluator's README](../../reference/ocaml/README.md)). You can check that it writes the same records, byte for byte, on the 13 sets of test runs in this repository:
+ 
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 7236671..9595509 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -4,7 +4,7 @@ with what the pages print. The clone is made from this repository as it stands o
+ Not looked at: the browser, and the "Try" lines of the shelf. usage: python3 docs/start/check_pages.py"""
+ import json, pathlib, re, shutil, subprocess, sys, tempfile
+ REPO = pathlib.Path(__file__).resolve().parents[2]
+-PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
++PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "RECORD", "RUN-SHEET", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
+ PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
+ text = {p: (REPO / p).read_text(encoding="utf-8") for p in PAGES}
+ good, bad = 0, []
+@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
+             if kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
+             elif kind == "json" and '"batch"' in block:
+                 (here / "my.json").write_text(block, encoding="utf-8"); said("⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
+-            elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
++            elif re.match(r"(Result|Stopped|No rule fits|Ended|finished):|line  step|\d\d-|\{", block):
+                 if page.endswith("WRITE.md"): out = start("docs/start/first.json", x=12)
+                 check(block.strip() in out, page, block, out)
+             elif re.match(r" +\d+  add", block):
