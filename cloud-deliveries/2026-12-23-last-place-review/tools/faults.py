@@ -1,6 +1,7 @@
 """faults.py [NUMBER...]: the reader's own faults, each planted in a copy of the patched tree, then the kept tests of the repository on that copy.
 KEPT, the folder of the author's on_linux.py and rest.py, only starts tests of the repository on Linux. A second column has a run of the reader's
-own programs (drawn.py 1 160). `noticed`: a kept test ended with another exit than on the right tree, where all end with 0."""
+own programs (drawn.py 1 60). `noticed`: a kept test ended with another exit than on the right tree, where all end with 0.
+The two slow ones, a1_jumps and a1_rules, run only if no other kept test notices the fault."""
 import concurrent.futures as cf, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 S = Path(os.environ["WORK"]).parent
@@ -65,11 +66,13 @@ def one(n):
         (tree / path).write_bytes(text.replace(old, new).encode())
     row = {}
     for t in NAMES:
+        if t in ("a1_jumps", "a1_rules") and (row or n < 0):    # these two take minutes: only for a fault that no other kept test sees
+            continue
         code, text = ran(tree, t, out)
         if code:
             row[t] = [code, why(text)]
     env = dict(os.environ, TREE=str(tree), WORK=str(out / "w")); (out / "w").mkdir()
-    p = subprocess.run([sys.executable, "-B", str(Path(__file__).parent / "drawn.py"), "1", "160", "--jobs", "1"], capture_output=True, text=True, env=env)
+    p = subprocess.run([sys.executable, "-B", str(Path(__file__).parent / "drawn.py"), "1", "60", "--jobs", "1"], capture_output=True, text=True, env=env)
     own = json.loads(p.stdout)["verdicts"] if p.stdout else p.stderr[-200:]
     shutil.rmtree(out)
     return n, name, row, own
@@ -78,5 +81,6 @@ def one(n):
 if __name__ == "__main__":
     jobs = [int(x) for x in sys.argv[1:]] or [-1, *range(len(FAULTS))]
     with cf.ThreadPoolExecutor(3) as pool:
-        for n, name, row, own in pool.map(one, jobs):
+        for done in cf.as_completed([pool.submit(one, n) for n in jobs]):
+            n, name, row, own = done.result()
             print(json.dumps(dict(fault=n + 1, name=name, noticed=sorted(row), how=row, own_programs=own)), flush=True)

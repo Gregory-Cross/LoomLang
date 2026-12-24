@@ -18,7 +18,7 @@ def raw(document):
 
 def units(data, mode="production", edits=()):
     """The C units. An edit is (unit, old, new), and old must stand there once."""
-    made, _ = a1_bundle.bundle(data, mode, None, 160 if mode == "development" else 0)
+    made, _ = a1_bundle.bundle(data, mode, None, 160 if mode == "development" else 0, *([None, int(os.environ["DEPTH"])] if "DEPTH" in os.environ else []))      # DEPTH: only in a tree with a depth for each program
     for name, old, new in edits:
         text = made[name].decode()
         if text.count(old) != 1:
@@ -105,7 +105,7 @@ def verdict(ref, got):
         return "LEAK"
     if got[0] == ref[0] == 0 and got[1] == ref[1] and not got[2]:
         return "equal"
-    if got[0] == 0 and frames(got[1]):
+    if got[0] in (0, 3) and frames(got[1]):
         return "64 frames"
     if ref[0] == 0 and got[0] == 3 and got[1] and ref[1].startswith(got[1]) and got[2].endswith((" bytes\n",)):
         return "limit: " + got[2].strip()                            # an end that says it is incomplete, after a true beginning

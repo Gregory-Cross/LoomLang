@@ -1,6 +1,8 @@
 """gen.py: programs with groups of 2 to 6 definitions that call each other in last place. Written by the reader before opening the author's generator.
 make(seed) gives a start document of a3b-pair. facts(document) says what it has, by the text alone."""
-import random
+import os, random
+PROFILE = os.environ.get("PROFILE", "a3b-pair")
+PRIMS = ["add", "sub", "compare"] + ["mul", "divmod", "shl", "shr", "and", "or", "xor"] * (PROFILE == "a4-pair")
 
 
 class Def:
@@ -53,8 +55,8 @@ def make(seed, only=None):
         if x < .62:
             c = r.choice(list(CHOICES))
             return d.put(["case", c, r.randrange(CHOICES[c]), value(d, scope, depth - 1, count)])
-        if x < .74:
-            op = r.choice(["add", "sub", "compare"])
+        if x < (.74 if len(PRIMS) == 3 else .8):
+            op = r.choice(PRIMS)
             if r.random() < .25:                  # one child in both places
                 a = value(d, scope, depth - 1, count, True)
                 return d.put(["prim", op, [a, a]])
@@ -174,7 +176,7 @@ def make(seed, only=None):
     pool = dict(POOL) if offered != "in" else dict(POOL, **{"in": n})
     order = list(definitions); r.shuffle(order)
     return dict(admissions={"h": offered}, batch="R", builtin_pool=["e", "none"],
-                context=dict(admission="A0", admission_map="M0", build="B0", descriptors=dict(canonical="K0", hash="H0", profile="a3b-pair"),
+                context=dict(admission="A0", admission_map="M0", build="B0", descriptors=dict(canonical="K0", hash="H0", profile=PROFILE),
                              export="b", program="P%s" % seed, schedule=schedule, scope="serial-root"),
                 declarations=[["alt", 2], ["col", 3]], grant=grant, offered=["h"], pool=pool,
                 program=dict(definitions={x: definitions[x] for x in order}, entry=entry), selection=[f, s, r.choice([1, 1, 2, 3, 7])], start="r%s" % seed)

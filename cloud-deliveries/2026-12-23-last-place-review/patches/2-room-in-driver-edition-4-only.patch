@@ -1,0 +1,234 @@
+diff --git a/compiler/m2/development/plan_runs.py b/compiler/m2/development/plan_runs.py
+index b934ef6..e8250f5 100644
+--- a/compiler/m2/development/plan_runs.py
++++ b/compiler/m2/development/plan_runs.py
+@@ -400,7 +400,7 @@ LINES = [(kind, re.compile(pattern)) for kind, pattern in (
+ # The printer for a single tree of E1 has these two steps in one line.
+ JOINED = re.compile(r"if\(!a1_move\(r,&f,(\d+)\) \|\| !a1_release\(r,&f,(\d+),false\)\) return M1_INVALID;")
+ FUNCTION = re.compile(r"\nstatic __attribute__\(\((?:noinline\)\) m1_status (root)|noinline,unused\)\) bool definition_(\d+))\([^\n]*\) \{\n(.*?)\n\}(?=\n(?:static|m1_status|const) )", re.S)
+-DRIVER = re.compile(r"\nstatic __attribute__\(\(noinline,unused\)\) bool group_(\d+)\(run \*r,activation \*caller,size_t call,cell \*pass\) \{\ndo \{\n(.*?)\nelse return a1_lost\(r\);\n"
++DRIVER = re.compile(r"\nstatic __attribute__\(\(noinline,unused\)\) bool group_(\d+)\(run \*r,activation \*caller,size_t call,cell \*given\) \{\ncell pass\[(\d+)\]=\{((?:\{NULL,0,0\},?)+)\};\na1_carry\(r,call,given,pass\);\ndo \{\n(.*?)\nelse return a1_lost\(r\);\n"
+                     r"\} while\(\(call=r->handed\)\);\nreturn true; \}(?=\nstatic )", re.S)
+ WAY = re.compile(r"(?:else )?if\(call==(\d+)\) \{ if\(!definition_(\d+)\(r,caller,(\d+),pass\)\) return false; \}")
+ Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children tag arms heads first")
+@@ -473,9 +473,10 @@ def read_plan(source):
+         rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children, tag, branches, heads[columns[19]] if op == "rules" else (), first[len(rows)] if first else len(rows)))
+     bodies = {found[1] or int(found[2]): [step for line in found[3].split("\n") for step in read_line(line)] for found in FUNCTION.finditer(text)}
+     for found in DRIVER.finditer(text):  # by site: the definition that it calls, with the site's own number
+-        ways = [WAY.fullmatch(line) for line in found[2].split("\n")]
++        ways = [WAY.fullmatch(line) for line in found[4].split("\n")]
++        c.require(int(found[2]) == found[3].count("NULL"), "room of a driver")
+         c.require(all(way and way[1] == way[3] for way in ways) and len({way[1] for way in ways}) == len(ways), "unknown driver")
+-        bodies["group", int(found[1])] = {int(way[1]): int(way[2]) for way in ways}
++        bodies["group", int(found[1])] = {**{int(way[1]): int(way[2]) for way in ways}, "room": int(found[2])}
+     c.require(text.count("bool group_") == sum(type(name) is tuple for name in bodies), "unknown driver")
+     size = lambda name: int((re.search(rf"^{name} loom_a1_\w+\[(\d+)\]", text, re.M) or [0, 0])[1])
+     c.require("root" in bodies and sum(type(name) is int for name in bodies) == len(set(re.findall(r"definition_(\d+)\(run \*r", text))), "unknown function")
+@@ -631,8 +632,8 @@ class Plan(Account):
+                 raise Fault("no ticket for the variable of a head")
+         return path
+ 
+-    def driven(self, name, caller, site, given, room):
+-        """The calls of a driver. The value goes to the first site, as if that call had paid it, and the array has `room` places."""
++    def driven(self, name, caller, site, given):
++        """The calls of a driver. The value goes to the first site, as if that call had paid it. The driver's array has `room` places."""
+         first, setter = (site, self.prefix), caller["activation"]
+         while True:
+             if site not in self.bodies[name]:
+@@ -642,7 +643,7 @@ class Plan(Account):
+             if not self.over:
+                 return True
+             (site, given, setter), self.over = self.over, None
+-            if len(given) > room:
++            if len(given) > self.bodies[name]["room"]:
+                 raise Fault("more arguments than places")
+ 
+     def call(self, name, caller, site, given, first=None, setter=None):
+@@ -722,7 +723,6 @@ class Plan(Account):
+                 handed = [self.look(frame, k, "argument") for k in i]
+                 if numbers[1] != len(handed):
+                     raise Fault("width of the transfer")
+-                room = numbers[0]
+             elif kind == "clear by the spare":
+                 if i != len(handed):
+                     raise Fault("a cell is emptied by a full one")
+@@ -730,7 +730,7 @@ class Plan(Account):
+             elif kind == "clear":
+                 frame["cells"][i] = None
+             elif kind == "invoke":
+-                if self.rows[i].op != "call" or not (self.driven(numbers[:2], frame, i, handed, room) if numbers[0] == "group" else self.call(numbers[1], frame, i, handed)):
++                if self.rows[i].op != "call" or not (self.driven(numbers[:2], frame, i, handed) if numbers[0] == "group" else self.call(numbers[1], frame, i, handed)):
+                     at = code.index(("stop", ()))
+             elif kind == "goto":
+                 at = code.index(("body", ()))
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index 24856c5..c15142e 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -61,7 +61,7 @@ def generated(raw):
+     plan=handing(data,definitions,nodes)
+     def called(f,top):
+         gone=arms.tail_calls(f,definitions[f],nodes)|calls.handed_over(f,definitions[f],nodes,top,plan is not calls.NO_GROUPS)
+-        return [calls.called_through(nodes[i],plan)[0] for i in definitions[f].sites if nodes[i].op=="call" and i not in gone]
++        return [calls.called_through(nodes[i],plan) for i in definitions[f].sites if nodes[i].op=="call" and i not in gone]
+     drivers={"group_"+str(g.number):["definition_"+str(f) for _,f in g.ways] for g in plan[0].values()}
+     return {"root":called(0,True),**{"definition_"+str(f):called(f,False) for f in range(first,len(definitions))},**drivers}
+ 
+@@ -127,7 +127,7 @@ def call_sites(raw):
+                 left.extend((body,(*(p.cell for p in reversed(head) if p.variable is not None),*cells)) for head,body in zip(node.heads,node.args))
+         rows[name]=dict(parameters=len(d.parameters),jumps=sorted(jumps),hands=sorted(hands),releases=sorted([i,c] for i,c in held.items()),
+             match=d.root if nodes[d.root].op==arms.RULES else None,
+-            calls=sorted([i,calls.called_through(nodes[i],plan)[0]] for i in d.sites if nodes[i].op=="call" and i not in again))
++            calls=sorted([i,calls.called_through(nodes[i],plan)] for i in d.sites if nodes[i].op=="call" and i not in again))
+     for g in plan[0].values():
+         rows["group_"+str(g.number)]=dict(parameters=0,jumps=[],hands=[],releases=[],match=None,calls=[[i,"definition_"+str(f)] for i,f in g.ways])
+     return {name:rows[name] for name in generated(raw)}
+diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
+index e841ca2..6b68d9a 100644
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -1125,10 +1125,12 @@ def verify_drivers(nodes, plan, drivers, called):
+     require(drivers.keys() == {g.number for g in groups.values()}, "Print drivers")
+     for number, lines in drivers.items():
+         members = {f for f, g in groups.items() if g.number == number}
+-        opening, closing = DRIVER[0].format(number), DRIVER[2:]
+-        require(lines[:2] == [opening, DRIVER[1]] and tuple(lines[-len(closing):]) == closing, "Print driver")
++        closing = DRIVER[2:]
++        room = max(len(node.args) for i, node in enumerate(nodes) if node.op == "call" and node.callee in members and not self_tail(nodes, i)
++                   and (node.callee in handing or last_place(nodes, i) and (node.definition or called)))
++        require(lines[:4] == [*driver_opening(number, room), DRIVER[1]] and tuple(lines[-len(closing):]) == closing, "Print driver")
+         ways = {}
+-        for n, line in enumerate(lines[2:-len(closing)]):
++        for n, line in enumerate(lines[4:-len(closing)]):
+             way = _WAY.fullmatch(line)
+             require(way and bool(way[1]) == bool(n) and way[2] == way[4] and int(way[2]) not in ways, "Print way of a driver")
+             ways[int(way[2])] = int(way[3])
+@@ -1186,26 +1188,26 @@ def choice_faults(nodes):
+ DECIMAL = r"(0|[1-9][0-9]*)"
+ # The driver of a group (arms.Group). A member hands a call over by leaving its site in `handed`, its arguments in `pass`, and nothing in its own
+ # frame. The number that a definition gets is the one of the site, and it refuses another site's call (a1_receive).
+-DRIVER = ("static __attribute__((noinline,unused)) bool group_{0}(run *r,activation *caller,size_t call,cell *pass) {{", "do {",
++DRIVER = ("static __attribute__((noinline,unused)) bool group_{0}(run *r,activation *caller,size_t call,cell *given) {{\ncell pass[{1}]={{{2}}};\na1_carry(r,call,given,pass);", "do {",
+           "else return a1_lost(r);", "} while((call=r->handed));", "return true; }")
+ _WAY = re.compile(rf"(else )?if\(call=={DECIMAL}\) \{{ if\(!definition_{DECIMAL}\(r,caller,{DECIMAL},pass\)\) return false; \}}")
+ NO_GROUPS = {}, frozenset()
+ 
+ 
++def driver_opening(number, room):
++    """The array for the arguments lies here, with room for the widest call, so the caller that waits has only its own."""
++    return DRIVER[0].format(number, room, ",".join(["{NULL,0,0}"] * room)).split("\n")
++
++
+ def print_driver(group):
+     ways = (f"if(call=={i}) {{ if(!definition_{f}(r,caller,{i},pass)) return false; }}" for i, f in group.ways)
+-    return [DRIVER[0].format(group.number), DRIVER[1], *("else " * bool(n) + way for n, way in enumerate(ways)), *DRIVER[2:]]
++    return [*driver_opening(group.number, group.room), DRIVER[1], *("else " * bool(n) + way for n, way in enumerate(ways)), *DRIVER[2:]]
+ 
+ 
+ def called_through(node, plan):
+-    """The function that a waiting call calls, and how many places its array has at least: any call that is handed over on the way must fit."""
++    """The function that a waiting call calls."""
+     groups, handing = plan
+-    return (f"group_{groups[node.callee].number}", groups[node.callee].room) if node.callee in handing else (f"definition_{node.callee}", 0)
+-
+-
+-def empty_places(count, room, branch):
+-    """The empty places at the end of the array for `count` arguments."""
+-    return max(room - count, 1) if room else int(bool(branch))
++    return f"group_{groups[node.callee].number}" if node.callee in handing else f"definition_{node.callee}"
+ 
+ 
+ # Only E2 has a definition without parameters. Nothing can call it.
+@@ -1295,13 +1297,12 @@ def verify_body(f, definition, nodes, code, body, top, plan=NO_GROUPS):
+             if node.op != "call":
+                 continue
+             # Consume O5 as a contiguous sequence immediately after the send.
+-            through, room = called_through(node, plan)
+-            spare = empty_places(len(node.args), room, branch)
++            through, spare = called_through(node, plan), len(branch)
+             array = forms["copies with the spare" if spare else "copies"].fullmatch(next(lines, ""))
+             require(array and (not spare or array[3] == ",{NULL,0,0}" * spare), "Print O5 copy")
+             cells = array[2].split(",")
+             expected = [nodes[a].destination for a in node.args]
+-            require(int(array[1]) == len(cells) + spare >= room and cells == [f"frame[{j}]" for j in expected],
++            require(int(array[1]) == len(cells) + spare and cells == [f"frame[{j}]" for j in expected],
+                     "Print O5 positions")
+             for j in expected:
+                 empty = forms["clear by the spare" if spare else "clear"].fullmatch(next(lines, ""))
+@@ -1367,9 +1368,7 @@ def print_body(f, definition, nodes, code, top, plan=NO_GROUPS):
+             # frame for each `(cell){0}`, also in paths that exclude each other. It keeps one array for all calls, if each has two cells or more.
+             # The last cell is written in full. With a cell left out or `{0}` GCC clears the whole array first: from 7 cells on in a loop,
+             # from 11 on by a call of memset, and the check of the image refuses both.
+-            # The array for a group has room for every call that is handed over in it, and at least one empty place.
+-            through, room = called_through(node, plan)
+-            spare = empty_places(len(cells), room, arms.opening(definition, nodes))
++            through, spare = called_through(node, plan), len(arms.opening(definition, nodes))
+             lines.append(f"{{ cell pass[{len(cells) + spare}]={{{','.join(cells)}{',{NULL,0,0}' * spare}}};")
+             lines.extend(cell + (f"=pass[{len(cells)}];" if spare else "=(cell){0};") for cell in cells)
+             lines.append("A1_GUARD(stack_call,fill();)")
+diff --git a/compiler/m2/machine/check_image.py b/compiler/m2/machine/check_image.py
+index b1deaac..a3785b1 100644
+--- a/compiler/m2/machine/check_image.py
++++ b/compiler/m2/machine/check_image.py
+@@ -218,7 +218,7 @@ def checked_driver(name, body, planned):
+     where, code = body.where, body.code
+     fixed_stack(body)
+     # The state of a path: the next instruction, the number in r8, the last comparison with a number, and the comparison that this path has met.
+-    seen, left, called, after, asked = set(), [(0, None, None, None)], set(), {}, set()
++    seen, left, called, after, asked, carried = set(), [(0, None, None, None)], set(), {}, set(), set()
+     while left:
+         state = left.pop()
+         if state in seen:
+@@ -229,6 +229,12 @@ def checked_driver(name, body, planned):
+         word, rest = code[i]
+         following = []
+         if word == "call":
++            if rest == "a1_carry":  # the arguments of the first call come into the driver's array: once, and before any other call
++                require(not any(x[0] == "call" for x in code[:i]) and met is None, "carry of a driver", **where)
++                carried.add(i)
++                left.append((i + 1, None, None, None))
++                after.setdefault(i, set()).add(i + 1)
++                continue
+             require(rest == "a1_lost" or GENERATED.fullmatch(rest), "call in a driver", actual=rest, **where)
+             if rest != "a1_lost":
+                 require(site is not None, "site of a call", actual=rest, **where)
+@@ -257,6 +263,8 @@ def checked_driver(name, body, planned):
+             following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met))
+         left += following
+         after.setdefault(i, set()).update(at for at, *_ in following)
++    require(len(carried) == 1, "carry of a driver", actual=len(carried), **where)
++    require(not any(word.startswith("j") and body.target(i) <= min(carried) < i for i, (word, _) in enumerate(code)), "carry of a driver", **where)  # never again
+     require(len(asked) == 1, "variable of a driver", actual=sorted(asked), **where)
+     agree([list(x) for x in sorted(called)], sorted(planned["calls"]), "planned call sites", **where)
+     try:
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index bd81b01..f176509 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -392,6 +392,7 @@ bool a1_jump(run *,activation *,size_t);
+ #ifdef LOOM_A4
+ bool a1_hand(run *,activation *,size_t,cell *);
+ bool a1_lost(run *);
++void a1_carry(run *,size_t,cell *,cell *);
+ #endif
+ bool a1_release(run *,activation *,size_t,bool);
+ bool a1_live(run *,const block *,const char *,const char *);
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index 79db81b..26673f1 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1135,6 +1135,14 @@ bool a1_hand(run *r,activation *f,size_t i,cell *pass) {
+     r->handed=i;
+     return true;
+ }
++/* The arguments of the call that waits go into the driver's array, which has room for the widest call of the group. No check and no memory. */
++void a1_carry(run *r,size_t call,cell *given,cell *pass) {
++    for (size_t j=0;j<r->im->nodes[call].arity;++j) {
++        pass[j]=given[j];
++        r->im->tickets[given[j].index].holder=&pass[j];
++        given[j]=(cell){0};
++    }
++}
+ /* A driver that has no way for this site. The program's text can't reach it. */
+ bool a1_lost(run *r) { return fail(r,"a call without its way"); }
+ #endif
