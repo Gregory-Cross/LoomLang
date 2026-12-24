@@ -1,0 +1,205 @@
+{
+ "batch": "patterns",
+ "start": "c",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a3b-pair"
+  },
+  "export": "b",
+  "program": "P0",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "five": 5,
+  "eight": 8,
+  "two": 2,
+  "seven": 7,
+  "zero": 0,
+  "one": 1,
+  "list": [
+   "tuple",
+   [
+    "five",
+    "eight",
+    "two",
+    "seven"
+   ]
+  ],
+  "empty": [
+   "tuple",
+   []
+  ],
+  "no": [
+   "case",
+   "truth",
+   2,
+   0,
+   "empty"
+  ],
+  "yes": [
+   "case",
+   "truth",
+   2,
+   1,
+   "empty"
+  ],
+  "in": [
+   "tuple",
+   [
+    "list",
+    "two",
+    "one"
+   ]
+  ]
+ },
+ "admissions": {
+  "input": "in"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 10000,
+  "C": 1000
+ },
+ "declarations": [],
+ "builtin_pool": [],
+ "selection": [
+  "main",
+  "same",
+  1
+ ],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "p"
+    ],
+    "root": "go",
+    "sites": {
+     "go": [
+      "call",
+      "sure",
+      [
+       "same"
+      ]
+     ],
+     "same": [
+      "prim",
+      "compare",
+      [
+       "x",
+       "y"
+      ]
+     ],
+     "x": [
+      "get",
+      "l1",
+      "i"
+     ],
+     "y": [
+      "get",
+      "l2",
+      "j"
+     ],
+     "l1": [
+      "get",
+      "l1p",
+      "l1i"
+     ],
+     "l1p": [
+      "local",
+      "main.p"
+     ],
+     "l1i": [
+      "literal",
+      "zero"
+     ],
+     "l2": [
+      "get",
+      "l2p",
+      "l2i"
+     ],
+     "l2p": [
+      "local",
+      "main.p"
+     ],
+     "l2i": [
+      "literal",
+      "zero"
+     ],
+     "i": [
+      "get",
+      "ip",
+      "ii"
+     ],
+     "ip": [
+      "local",
+      "main.p"
+     ],
+     "ii": [
+      "literal",
+      "one"
+     ],
+     "j": [
+      "get",
+      "jp",
+      "ji"
+     ],
+     "jp": [
+      "local",
+      "main.p"
+     ],
+     "ji": [
+      "literal",
+      "two"
+     ]
+    }
+   },
+   "sure": {
+    "parameters": [
+     "answer"
+    ],
+    "rules": [
+     {
+      "patterns": [
+       [
+        "con",
+        "order",
+        0,
+        []
+       ]
+      ],
+      "body": "y"
+     },
+     {
+      "patterns": [
+       [
+        "var",
+        "other"
+       ]
+      ],
+      "body": "n"
+     }
+    ],
+    "sites": {
+     "y": [
+      "literal",
+      "yes"
+     ],
+     "n": [
+      "literal",
+      "no"
+     ]
+    }
+   }
+  }
+ }
+}

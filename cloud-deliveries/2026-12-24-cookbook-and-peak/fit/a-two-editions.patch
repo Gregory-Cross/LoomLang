@@ -1,0 +1,276 @@
+diff --git a/README.md b/README.md
+index 4badcd4fcb1094f2ef5ecd1e4b2a95c700d615bc..e879825334c528d75b879bc3f1e9c7d53859aaba 100644
+--- a/README.md
++++ b/README.md
+@@ -4,11 +4,11 @@ Loom is a small, unfinished language for exact computations. You give a run an a
+ 
+ Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.
+ 
+-It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. Edition 3, one fixed set of rules and prices, is [frozen](compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. Everything outside a frozen edition may still change.
++It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. An *edition* is one fixed set of rules and prices. [Edition 3](compiler/m2/editions/E3/FREEZE.md) and [edition 4](compiler/m2/editions/E4/FREEZE.md) are frozen: any change to their rules or prices makes a new edition. Edition 4 is edition 3 with seven more operations, among them a product and a division; what was there before keeps its price. Everything outside a frozen edition may still change.
+ 
+ ## Run something now
+ 
+-Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs **edition 3**, the newest set of rules. Choose the example "2. Adding two numbers" and press **Forward**.
++Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs **edition 3**. **Begin with that one:** the browser and the Linux evaluator both run it, and all its expressions and prices stay the same in edition 4. When a program of yours needs a product or a division, [one word in its file](docs/start/SHEET.md#edition-4-seven-more-operations) asks for edition 4, which needs the Linux evaluator. Choose the example "2. Adding two numbers" and press **Forward**.
+ 
+ You see this program compute x + 2, one priced step at a time. The example sets x to 5 and `two` to 2:
+ 
+@@ -29,12 +29,12 @@ A more useful program [checks a claim about equations](docs/start/RUN.md#a-progr
+ Eight short pages, in this order:
+ 
+ 1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a claim about equations.
+-2. [Write a program](docs/start/WRITE.md) of your own.
++2. [Write a program](docs/start/WRITE.md) of your own, and [a long loop](docs/start/LONG-LOOPS.md).
+ 3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
+ 4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
+ 5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
+-6. [Edition 3 on one page](docs/start/SHEET.md): all expressions and prices, to look things up in.
+-7. [A shelf of small programs](examples/README.md): 14 of them, from an addition to a certificate that a number is prime, each with its answers and prices.
++6. [Everything on one page](docs/start/SHEET.md): all expressions and prices of editions 3 and 4, to look things up in.
++7. [A shelf of small programs](examples/README.md), from an addition to a certificate that a number is prime, each with its answers and prices.
+ 8. [A page for a language model](docs/start/MODEL.md): give it to a model, and let it write the program.
+ 
+ ## Who made it
+@@ -47,12 +47,12 @@ Apart from the two folders named below, the folders [playground](playground/READ
+ 
+ | Part | State |
+ |---|---|
+-| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers from 0, groups of values (tuples), labelled values (cases), and functions that can call themselves. Edition 3 has no multiplication, no fractions and no text. An early version was reviewed by other AI agents of the team. That review doesn't cover what was added since, which has [its authors' tests](reference/ocaml/README.md#receipt-and-standing) and agrees with the playground on the runs that were compared. |
++| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers from 0, groups of values (tuples), labelled values (cases), and functions that can call themselves. Edition 4 adds products, divisions, shifts and operations on binary digits. There are no fractions and no text. An early version was reviewed by other AI agents of the team. That review doesn't cover what was added since, which has [its authors' tests](reference/ocaml/README.md#receipt-and-standing) and agrees with the playground on the runs that were compared. |
+ | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
+ | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+ | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+-| Specification ([docs/spec](docs/spec/README.md)) and [edition 3](compiler/m2/editions/E3/EDITION.md) | Edition 3 is [frozen](compiler/m2/editions/E3/FREEZE.md) since 2026-12-23. The rest are drafts. |
+-| Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of edition 3, written in Lean, comes with proofs about that text ([reference/lean/E3](reference/lean/E3/README.md)). For two example programs, a checker of shortest routes and a checker of least solutions of x² − d·y² = 1, it is proved that whenever a run on an input of the documented form ends in yes, the claim is true, by the rules as that Lean text states them ([reference/lean/E3-shelf](reference/lean/E3-shelf/README.md)). The proofs say nothing about the code of the evaluator or the compiler. |
++| Specification ([docs/spec](docs/spec/README.md)), [edition 3](compiler/m2/editions/E3/EDITION.md) and [edition 4](compiler/m2/editions/E4/EDITION.md) | The two editions are frozen ([3](compiler/m2/editions/E3/FREEZE.md), [4](compiler/m2/editions/E4/FREEZE.md)). The rest are drafts. |
++| Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). None of this says anything about the code of the evaluator or the compiler. |
+ 
+ **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.
+ 
+diff --git a/docs/spec/README.md b/docs/spec/README.md
+index 76c908dd8ed8cd56fb8d2a1ea70b75d4f55f1928..d7dbf8071e20d8b320c6adf30ed24b91af029549 100644
+--- a/docs/spec/README.md
++++ b/docs/spec/README.md
+@@ -2,6 +2,8 @@
+ 
+ **DRAFT.** The evaluator trial pages identify the standing of their rules and prices. The provenance table below identifies the historical draft files copied byte for byte from sealed review packages. The evaluator trial pages linked in the next paragraph carry their own source and edition information. Open owner choices stay open in the gap files; decided ones are listed in `docs/design/DECISIONS.md`. The historical evaluator and admission files listed below retain their original line endings.
+ 
++**The rules in force** are those of the frozen editions, [3](../../compiler/m2/editions/E3/EDITION.md) and [4](../../compiler/m2/editions/E4/EDITION.md). For products, divisions, shifts and operations on binary digits edition 4's own page counts, not the trial pages of this folder.
++
+ **Draft evaluator specification.** Under [DESIGN](../design/DESIGN.md), the [Add rule](evaluator/ADD.md) uses the current account wording. Its [outside-model run](evaluator/CASES-ADD.md) used the historical DESIGN edition identified in the import register. The [subtraction rule and cases](evaluator/SUB.md) have independent paper derivations and a finite outside-model receipt. The [multiplication](evaluator/MUL.md) and [wrong-kind arithmetic](evaluator/WRONG-KIND.md) rules have a [joint outside-model run](evaluator/CASES-MUL-KIND.md). The [top entry](evaluator/ENTRY.md), [literal read](evaluator/LITERAL.md) and [local read](evaluator/LOCAL.md) rules have their own [joint outside-model run](evaluator/CASES-ENTRY-READ.md). The [shift](evaluator/SHIFT.md) and [bitwise](evaluator/BITWISE.md) rules give the paired prices used in their [outside-model cases](evaluator/CASES-SHIFT-BITWISE.md). Project evaluator conformance remains NOT RUN for these draft rules. The [import register](evaluator/IMPORTS.md) fixes the two FORMAL clauses used in these trials. The [ordinary call](evaluator/CALL.md), [let forwarding](evaluator/LET.md) and [ordered arguments](evaluator/ARGS.md) rules have a [shared paper trial](evaluator/CASES-CALL-LET-ARGS.md). The [tuple formation](evaluator/TUPLE.md) and [case formation](evaluator/CASE.md) rules have [fixed Batch 4 trial inputs](evaluator/CASES-TUPLE-CASE.md). The [choice admission](evaluator/CHOICE.md) and [case analysis](evaluator/ANALYSIS.md) rules have [fixed Batch 6 trial inputs](evaluator/CASES-ANALYSIS-CHOICE.md). [Coverage and gaps](evaluator/COVERAGE-GAPS.md) describes each check. The [B21 coverage register](evaluator/B21-COVERAGE-REGISTER.md) binds the receipts and tracks open work.
+ 
+ **Additional draft evaluator trials.** Batch 16 covers [admission](evaluator/ADMISSION.md) and [evidence](evaluator/EVIDENCE.md) on [fixed inputs](evaluator/CASES-ADMISSION.md). Batch 14 covers [first match](evaluator/MATCH.md) and [unmatched calls](evaluator/UNMATCHED.md) on [fixed inputs](evaluator/CASES-MATCH.md). Batch 11 covers tuple [get](evaluator/GET.md) and [length](evaluator/LENGTH.md) on [fixed inputs](evaluator/CASES-GET-LENGTH.md). Scoped paper comparisons and PARTIAL outside evidence are recorded for [B16](evaluator/B21-COVERAGE-REGISTER.md#b16-row08), [B14](evaluator/B21-COVERAGE-REGISTER.md#b14-row08) and [B11](evaluator/B21-COVERAGE-REGISTER.md#b11-row08). Follow each row for its open controls. Project execution remains open.
+diff --git a/docs/start/CHECK-A-RECORD.md b/docs/start/CHECK-A-RECORD.md
+index 23c0e8cd794ec2a5e2545ad3ab13ebbe71e07bdc..d50b093f8cebad3b906cbca86492d0044217badd 100644
+--- a/docs/start/CHECK-A-RECORD.md
++++ b/docs/start/CHECK-A-RECORD.md
+@@ -1,5 +1,7 @@
+ # How to check an E3 record
+ 
++This page is about edition 3. A record of edition 4 (`a4-pair`) has other members in places: its rules are on [the edition's page](../../compiler/m2/editions/E4/EDITION.md) and in [its list of members](../../compiler/m2/editions/E4/MEMBERS.md).
++
+ A **start** describes a program, its input and the allowances for work and construction. A **record** is the sequence of JSON lines for one observer. A **Commit** pays for a step and publishes its effect. A **projection** is the last line of a run that reaches entry and finishes with a result, a cut, a failure or a stop of the schedule. A pre-entry report stands alone.
+ 
+ **Decide what you can claim.** Checking the shape of each line establishes only that shape. For exact agreement, predict each line from the start and what you have already verified. Get E3's own rule file (`descriptor.json`) and verify its digest independently, even if the producer supplies a matching copy. Keep separate evidence that output and cleanup succeeded. See E3-a, Domain and document, and E3-e, Observation and interruption.
+diff --git a/docs/start/LONG-LOOPS.md b/docs/start/LONG-LOOPS.md
+index 7cc83a9d7c147a0ea57378f668c8ec1c52917745..faccb2360ad772c10b868d3d74b69c32a5413735 100644
+--- a/docs/start/LONG-LOOPS.md
++++ b/docs/start/LONG-LOOPS.md
+@@ -100,7 +100,7 @@ So carry what you have so far as a parameter. Give each value a parameter of its
+ 
+ **What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. The sum of 4 entries costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. So try 10 entries, then 100, before you choose the grant for 10,000.
+ 
+-**The record** is often longer than the 64 million bytes that the `run` command allows. You then get `No answer`, however large the grant. This command counts the record in place of keeping it:
++**The record** is often longer than the 64 million bytes that the `run` command allows. You then get `No answer`, however large the grant. A line for one step takes some 2,500 bytes in loops like these, so that is after about 25,000 lines, and one round of the loops on this page writes 16 to 21. This command counts the record in place of keeping it:
+ 
+ ```sh
+ python3 docs/start/stream-loop.py ../loom-linux docs/start/loops/sum-2000.json
+diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
+index 76180000b36846ab9445f58909ed9dae8d4216d1..f6f1a22a5abc47af961db24acdf5de50c9cae46b 100644
+--- a/docs/start/MESSAGES.md
++++ b/docs/start/MESSAGES.md
+@@ -36,8 +36,8 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ |---|---|
+ | `unknown member grnat at …` | Correct the spelling. |
+ | `missing member grant at …` | Add it. [first.json](first.json) shows what it looks like. The next row is an exception. |
+-| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair`. |
+-| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing in `context`, or empty. Write `a3b-pair` there. |
++| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` first, under `descriptors` in `context`: it is `a3b-pair` for edition 3 and `a4-pair` for edition 4. (`a3a-pair` is edition 3 without `case_of` and rules.) |
++| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing under `descriptors` in `context`, or empty. Write `a3b-pair` there, or `a4-pair` for edition 4. |
+ | `this edition defines the label K0 only at …`, `… H0 only at …` | Put `"K0"` back at `canonical` and `"H0"` at `hash`, in `context`. |
+ | `expected a natural at …` | Write a whole number without quotes. |
+ | `expected a string at …` | A name in double quotes belongs here. An expression names a pool entry, never a number. |
+@@ -59,9 +59,9 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ | `unbound local x at main.left at …` | Write the definition too: `main.x`. Other names: [the sheet](SHEET.md#names-in-local). |
+ | `… a unary entry with one offered handle only at …` | The definition that `entry` names takes one input, and `offered` holds one name. Put several values into one tuple and read them with `get`. |
+ | `argument count at …` | The call has more or fewer arguments than the definition has parameters. |
+-| `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
++| `unknown site form at …` | The first word of the expression is unknown. Add, sub, compare and the seven operations of edition 4 go into `prim`: `["prim", "mul", ["a", "b"]]`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
+ | `unknown pattern form at …` | A pattern begins with `"var"` or `"con"`. |
+-| `unknown E3 primitive at …` | `prim` takes only `add`, `sub` and `compare`. To multiply, use a loop as in [times.json](times.json). |
++| `unknown E3 primitive at …` | You get this message, with E3 in it, under edition 4 too. If the word is `mul`, `divmod`, `shl`, `shr`, `and`, `or` or `xor`, write `a4-pair` as `profile`, under `descriptors` in `context`. If you stay with edition 3, use a loop as in [times.json](times.json). Any other word is misspelt: `prim` takes `add`, `sub`, `compare` and those seven. |
+ | `site main.left has two parents at …` | Two expressions use this site. Write a second one with the same content. |
+ | `parameter name "x" in main at …` | A site has the same name as this parameter. Rename one of them. |
+ | `analysis as a live primitive operand at …` | A `case_of` can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that. |
+@@ -76,7 +76,7 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ |---|---|
+ | `unadmitted-handle` | The name in `offered` isn't the one in `admissions`. |
+ | `missing-required-grant` | `grant` needs both `W` and `C`. |
+-| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair`. |
++| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair` or `a4-pair`. |
+ | `choice-descriptor-outside-program`, `undeclared-choice`, `undeclared-analysis-choice`, `undeclared-pattern-choice` | Check the spelling of the choice. If it is your own, declare it in `declarations`, with the same number of cases everywhere. |
+ | `case-number-out-of-range`, `branch-number-out-of-range`, `pattern-alternative-out-of-range` | The number of the case is too large. Cases count from 0. |
+ | `incomplete-case-coverage` | The last part of a `case_of` is `null`, but a case has no branch. |
+diff --git a/docs/start/MODEL.md b/docs/start/MODEL.md
+index 11ca525727f783bc3a8bdd13db658af7b072a868..98b26b60848ef9fc5dfa7c77d2ab1e9a440a0b4f 100644
+--- a/docs/start/MODEL.md
++++ b/docs/start/MODEL.md
+@@ -2,13 +2,13 @@
+ 
+ *How do I get a language model to write a Loom program for me?*
+ 
+-Give the model everything below the line, then your task. Save its answer as `my.json` in the folder `LoomLang`, and run it [as on page 1](RUN.md). This page says again what pages [2](WRITE.md) and [6](SHEET.md) say, because the model gets nothing else.
++Give the model everything below the line, then your task. Save its answer as `my.json` in the folder `LoomLang`, and run it [as on page 1](RUN.md). This page says again what pages [2](WRITE.md) and [6](SHEET.md) say, because the model gets nothing else. If the answer has `a4-pair` in it, it is a program for edition 4: run it on Linux, since the browser refuses it.
+ 
+ Test what you get with inputs whose answer you know. A model can get this wrong, and a program that runs isn't yet a right one.
+ 
+ ---
+ 
+-Write a program in Loom, edition 3. Answer with one complete JSON document like this one, and nothing else. It counts x down to 0 and gives the pair of 0 and the old x. For x = 3 the result is `⟨0,3⟩`.
++Write a program in Loom. Answer with one complete JSON document like this one, and nothing else. It counts x down to 0 and gives the pair of 0 and the old x. For x = 3 the result is `⟨0,3⟩`.
+ 
+ ```json
+ {
+@@ -56,7 +56,7 @@ Write a program in Loom, edition 3. Answer with one complete JSON document like
+ }
+ ```
+ 
+-**Change only** `pool`, `admissions`, `grant`, `declarations` and `program`. `main` takes one input; several values come as one tuple. `W` and `C` are allowances for work and for newly built values; those above are enough for most small tasks. Leave `selection` as it is, even if your program has no site `low`.
++**Change only** `pool`, `admissions`, `grant`, `declarations` and `program`, and `profile` in one case: it is `a4-pair` if your program uses `mul`, `divmod`, `shl`, `shr`, `and`, `or` or `xor`, otherwise `a3b-pair`. `main` takes one input; several values come as one tuple. `W` and `C` are allowances for work and for newly built values; those above are enough for most small tasks. Leave `selection` as it is, even if your program has no site `low`.
+ 
+ **Values.** Whole numbers from 0, of any size; tuples; cases of a choice. There are no negative numbers, fractions, texts or truth values. In the pool: `5`, `["tuple", ["five", "two"]]`, `["case", "option", 2, 1, "five"]` (choice, how many cases it has, which one, content). Tuples and cases name other pool entries. No two entries may have the same value. Built-in choices: `option` with 2 cases, `order` with 3, `truth` with 2. Declare your own: `"declarations": [["colour", 3]]`.
+ 
+@@ -69,6 +69,10 @@ Write a program in Loom, edition 3. Answer with one complete JSON document like
+ | `["prim", "add", ["a", "b"]]` | the sum |
+ | `["prim", "sub", ["a", "b"]]` | the difference, or 0 if b is larger |
+ | `["prim", "compare", ["a", "b"]]` | `order.0` less, `order.1` equal, `order.2` greater |
++| `["prim", "mul", ["a", "b"]]` | the product (`a4-pair` only, like the next three rows) |
++| `["prim", "divmod", ["a", "b"]]` | the tuple ⟨quotient, remainder⟩; for b = 0 it is ⟨0, a⟩ |
++| `["prim", "shl", ["a", "b"]]`, `["prim", "shr", ["a", "b"]]` | a · 2^b; a without its b lowest binary digits |
++| `["prim", "and", ["a", "b"]]`, also `"or"`, `"xor"` | digit by digit on the binary digits. Not for `truth` |
+ | `["tuple", ["a", "b"]]`, `["tuple", []]` | a tuple |
+ | `["length", "t"]` | how many fields, as a number |
+ | `["get", "t", "i"]` | field i, counted from 0 |
+@@ -83,6 +87,6 @@ Write a program in Loom, edition 3. Answer with one complete JSON document like
+ - Inside the first branch written in the `case_of` at site s, `["local", "main.s.b0"]` is the content of the case; `b1` in the second. The number is the place in the list, not the number of the case.
+ - *None* is also what you get from an operation on the wrong kind of value, and from `get` with a wrong position. So `length` tells a tuple from other values.
+ - A `case_of`, or a `let` that ends in one, can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that, or bind it with `let` first. A `call` may stand anywhere.
+-- There is no multiplication and no division, and no expression that repeats something. Let a definition call itself with something smaller, and stop at 0 or at the end of the tuple.
++- No expression repeats something. Let a definition call itself with something smaller, and stop at 0 or at the end of the tuple.
+ 
+ Before you answer, check: every site is used once; every literal is in the pool; every call has the right number of arguments; the smallest inputs, 0 and `⟨⟩`, end.
+diff --git a/docs/start/RUN.md b/docs/start/RUN.md
+index cbb7c2de187d6d29df86ed46b3f76d2a56524649..d6b024176f99919546f66fecdbd77a0cd061812a 100644
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -14,7 +14,7 @@ You see x + 2 computed for x = 5. Each step takes its price from two allowances:
+ 
+ To run a file of your own, open "Start document (JSON)" on the same page and choose your file beside **Open a file**. Take [first.json](first.json) as a trial: it is the same x + 2.
+ 
+-The playground is an outside contribution and a second evaluator, for looking and learning. It shows the steps but doesn't write [records](RECORD.md). If the two disagree, check the edition's rules and report the difference.
++The playground is an outside contribution and a second evaluator, for looking and learning. It runs edition 3 and refuses a file with the profile `a4-pair`, which is [edition 4](SHEET.md#edition-4-seven-more-operations): run that on Linux. It shows the steps but doesn't write [records](RECORD.md). If the two disagree, check the edition's rules and report the difference.
+ 
+ ## The reference evaluator, on Linux
+ 
+diff --git a/docs/start/SHEET.md b/docs/start/SHEET.md
+index 148431f7c2b1be8cd0d7e285d954f54d7a9595fb..737d9df084df85107f7f70057528320f61f7ecee 100644
+--- a/docs/start/SHEET.md
++++ b/docs/start/SHEET.md
+@@ -1,8 +1,8 @@
+-# 6. Edition 3 on one page
++# 6. Everything on one page
+ 
+ *Which expressions are there, and what do they cost?*
+ 
+-A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and it is [frozen](../../compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
++A sheet to look things up in. An **edition** is one fixed set of rules and prices. Editions 3 and 4 are frozen: any change to their rules or prices makes a new edition. All of this sheet holds for both, but for [one section on edition 4](#edition-4-seven-more-operations). The rules stand in full on the editions' own pages, [3](../../compiler/m2/editions/E3/EDITION.md) and [4](../../compiler/m2/editions/E4/EDITION.md), which are written for implementers. If this sheet differs from them, the sheet is wrong.
+ 
+ ## Values, and how the pool writes them
+ 
+@@ -45,6 +45,25 @@ Capitals stand for names of sites. A price is work / construction, on top of the
+ 
+ Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. The tuple `⟨3,2⟩`: s = 2 + 2 and j = 2, so 7 work and 3 construction. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
+ 
++## Edition 4: seven more operations
++
++Write `a4-pair` in place of `a3b-pair` as `profile`, under `descriptors` in `context`. Nothing else in the file changes, and nothing above gets another price. The browser doesn't run edition 4; [the evaluator on Linux](RUN.md#the-reference-evaluator-on-linux) does.
++
++| Expression | Gives | Price |
++|---|---|---|
++| `["prim", "mul", [A, B]]` | the product | ab + 5(a + b) + 8p / bits of the result |
++| `["prim", "divmod", [A, B]]` | the tuple ⟨quotient, remainder⟩ | 3a + 4b + 10 + (a − b + 1)(b + 3) + 8p / 3 + bits of the two results |
++| the same, if B has more bits than A | ⟨0, A⟩ | 3a + b + 8 + 8p / a + 4 |
++| the same, if B is 0 | ⟨0, A⟩ | a + b + 4 / 3 |
++| `["prim", "shl", [A, B]]` | A · 2^B: B zeros at the low end | a + 2b + 2r + 4·bits(2(r + 2)) / a + B, with r = a + 2^b − 1 |
++| the same, if A is 0 | 0 | b + 15 / 1 |
++| `["prim", "shr", [A, B]]` | A without its B lowest digits | a + 2b + 2r + 4·bits(2(a + 2)) / a − B, at least 1, with r = a − 2^(b−1), at least 1 (for B below 2: r = a) |
++| the same, if b is more than bits(a) | 0 | a + b + 2 + 4·bits(2(a + 2)) / 1 |
++| `["prim", "and", [A, B]]` | the digits that are 1 in both | a + b + 2k + 4p + 1 / bits of the result, k being the smaller of a and b |
++| `["prim", "or", [A, B]]`, `"xor"` | the digits that are 1 in at least one; in just one | a + b + 2m + 4p + 1 / bits of the result |
++
++a, b, m and p are those of the table before. Take the two results of `divmod` with `get`, at 0 and at 1; the `divmod` may stand in the `get` itself. A tuple or a case as operand gives none, for h + h + 1. Examples: 6 · 7 costs 79 / 6, and 17 by 5 gives `⟨3,2⟩` for 95 / 7. More of them: [what edition 4 adds](../../compiler/m2/editions/E4/WORDS.md).
++
+ ## Names in `local`
+ 
+ | Name | Stands for |
+@@ -89,7 +108,7 @@ A start that breaks a rule is refused before the run and pays nothing: [what the
+ | Member | What to write |
+ |---|---|
+ | `batch`, `start` | any two names; together they name the run |
+-| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. Leave `export`, `schedule` and `scope` as they are. |
++| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` chooses the edition: `a3b-pair` is edition 3, `a4-pair` is edition 4, and `a3a-pair` is edition 3 without `case_of` and rules. Leave `export`, `schedule` and `scope` as they are. |
+ | `offered` | the one name that `admissions` defines |
+ | `selection` | a definition, a site and a count: the one step on which the longer report `linked-exact` gives price and balance. The ordinary report ignores it. To get the longer one, add `linked-exact` at the end of the [`run` command](RUN.md#the-reference-evaluator-on-linux) and read the last line of the record. |
+ | `builtin_pool` | an empty list will do |
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index 447f6d6fcac1e97fffbc5f6b655d06137901893f..fcb08bda99ddbd7de0db6e31dc55173c1357b514 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -46,7 +46,7 @@ Stopped: work ran out at main.sum
+ 
+ ## A choice and a loop
+ 
+-Loom can add, subtract and compare, but not multiply. [times.json](times.json) multiplies by adding again and again. In words:
++The files of these pages are written for edition 3, which can add, subtract and compare, but not multiply. Edition 4 also has a product, a division with remainder, shifts and operations on binary digits. To use them, change `profile`, under `descriptors` in `context`, from `a3b-pair` to `a4-pair`, and run the file on Linux: [the seven operations](SHEET.md#edition-4-seven-more-operations). Loops are the same in both. [times.json](times.json) multiplies by adding again and again. In words:
+ 
+ ```text
+ times(a, n) = if n = 0 then 0 else a + times(a, n − 1)
+diff --git a/examples/15-divisible-by-three/README.md b/examples/15-divisible-by-three/README.md
+index 49b018f563cbba142f8e9ec7ca55dec9aaf187af..95ced764b55c2c4f87758421f3a8c19be003f740 100644
+--- a/examples/15-divisible-by-three/README.md
++++ b/examples/15-divisible-by-three/README.md
+@@ -8,7 +8,7 @@ Each state is one definition: `rest0`, `rest1` and `rest2`. A state gets the wor
+ 
+ Try `[1, 1, 0]`, which is 6: the answer is yes.
+ 
+-The states call each other for as long as the word goes on. The program asks for edition 4 (profile `a4-pair`). There a compiled program may let such a last call take the place of its caller, and then a long word needs no more places in memory for open calls than a short one. The record is the same either way.
++The states call each other for as long as the word goes on. The program asks for edition 4 (profile `a4-pair`), so it runs on Linux and not in the browser. There a compiled program may let such a last call take the place of its caller, and then a long word needs no more places in memory for open calls than a short one. The record is the same either way.
+ 
+ | Input | Ending | Paid |
+ |---|---|---|
+diff --git a/reference/ocaml/README.md b/reference/ocaml/README.md
+index 4a2d9c0ed335c8c80fff0f591207562538b00ca6..aca2172c04b39468aa681f70cfd2ae8c5e78d018 100644
+--- a/reference/ocaml/README.md
++++ b/reference/ocaml/README.md
+@@ -89,6 +89,10 @@ The least completion of a turn's price is searched for at most 4,004 events. The
+ 
+ The sources, the site tables and both images have new identities in `run.py`. The bound records and probe diagnostics of the 12 suites are unchanged, and both new images reproduce them. No committed start declares a name with such a mark.
+ 
++## Edition 4
++
++The profile `a4-pair` adds seven operations: `mul`, `divmod`, `shl`, `shr`, `and`, `or` and `xor` ([edition 4](../../compiler/m2/editions/E4/EDITION.md)). Its tests are in [the edition's folder](../../compiler/m2/editions/E4/tests/README.md). They are no suite of `run.py`.
++
+ ## Case analysis and rules on edition 3
+ 
+ **PARTIAL, author evidence only.** The profile `a3b-pair` runs case analysis and definitions by rules, and every start on it has `meaning_manifest`. `start_context` of the other profiles is unchanged. A matched head reads through the arguments that the parameters hold and gives each of its variables a holder of its own. [Program start format](PROGRAM-INPUT.md)

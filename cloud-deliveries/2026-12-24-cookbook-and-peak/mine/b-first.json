@@ -1,0 +1,286 @@
+{
+ "batch": "patterns",
+ "start": "b",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a3b-pair"
+  },
+  "export": "b",
+  "program": "P0",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "five": 5,
+  "eight": 8,
+  "two": 2,
+  "seven": 7,
+  "zero": 0,
+  "one": 1,
+  "list": [
+   "tuple",
+   [
+    "five",
+    "eight",
+    "two",
+    "seven"
+   ]
+  ],
+  "empty": [
+   "tuple",
+   []
+  ],
+  "no": [
+   "case",
+   "truth",
+   2,
+   0,
+   "empty"
+  ],
+  "yes": [
+   "case",
+   "truth",
+   2,
+   1,
+   "empty"
+  ],
+  "in": [
+   "tuple",
+   [
+    "two",
+    "five",
+    "seven",
+    "eight"
+   ]
+  ]
+ },
+ "admissions": {
+  "input": "in"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 10000,
+  "C": 1000
+ },
+ "declarations": [],
+ "builtin_pool": [],
+ "selection": [
+  "main",
+  "go",
+  1
+ ],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "t"
+    ],
+    "root": "go",
+    "sites": {
+     "go": [
+      "call",
+      "sure",
+      [
+       "ask"
+      ]
+     ],
+     "ask": [
+      "call",
+      "rising",
+      [
+       "t1",
+       "z",
+       "o"
+      ]
+     ],
+     "t1": [
+      "local",
+      "main.t"
+     ],
+     "z": [
+      "literal",
+      "zero"
+     ],
+     "o": [
+      "literal",
+      "one"
+     ]
+    }
+   },
+   "rising": {
+    "parameters": [
+     "t",
+     "i",
+     "j"
+    ],
+    "root": "look",
+    "sites": {
+     "look": [
+      "case_of",
+      "test",
+      "order",
+      [
+       [
+        0,
+        "read"
+       ]
+      ],
+      "y"
+     ],
+     "test": [
+      "prim",
+      "compare",
+      [
+       "j1",
+       "len"
+      ]
+     ],
+     "j1": [
+      "local",
+      "rising.j"
+     ],
+     "len": [
+      "length",
+      "t1"
+     ],
+     "t1": [
+      "local",
+      "rising.t"
+     ],
+     "y": [
+      "literal",
+      "yes"
+     ],
+     "read": [
+      "case_of",
+      "cmp",
+      "order",
+      [
+       [
+        0,
+        "again"
+       ]
+      ],
+      "n"
+     ],
+     "cmp": [
+      "prim",
+      "compare",
+      [
+       "e1",
+       "e2"
+      ]
+     ],
+     "e1": [
+      "get",
+      "t2",
+      "i2"
+     ],
+     "t2": [
+      "local",
+      "rising.t"
+     ],
+     "i2": [
+      "local",
+      "rising.i"
+     ],
+     "e2": [
+      "get",
+      "t3",
+      "j3"
+     ],
+     "t3": [
+      "local",
+      "rising.t"
+     ],
+     "j3": [
+      "local",
+      "rising.j"
+     ],
+     "n": [
+      "literal",
+      "no"
+     ],
+     "again": [
+      "call",
+      "rising",
+      [
+       "t4",
+       "j4",
+       "next"
+      ]
+     ],
+     "t4": [
+      "local",
+      "rising.t"
+     ],
+     "j4": [
+      "local",
+      "rising.j"
+     ],
+     "next": [
+      "prim",
+      "add",
+      [
+       "j5",
+       "o"
+      ]
+     ],
+     "j5": [
+      "local",
+      "rising.j"
+     ],
+     "o": [
+      "literal",
+      "one"
+     ]
+    }
+   },
+   "sure": {
+    "parameters": [
+     "answer"
+    ],
+    "rules": [
+     {
+      "patterns": [
+       [
+        "con",
+        "truth",
+        1,
+        []
+       ]
+      ],
+      "body": "y"
+     },
+     {
+      "patterns": [
+       [
+        "var",
+        "other"
+       ]
+      ],
+      "body": "n"
+     }
+    ],
+    "sites": {
+     "y": [
+      "literal",
+      "yes"
+     ],
+     "n": [
+      "literal",
+      "no"
+     ]
+    }
+   }
+  }
+ }
+}

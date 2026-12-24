@@ -1,0 +1,58 @@
+diff --git a/docs/start/alive.py b/docs/start/alive.py
+index 26017b9271769dfbf92ae0fd67cba39f37f887cd..884260e27b3bfa80fcb0fb7972ac39fb6b154ede 100644
+--- a/docs/start/alive.py
++++ b/docs/start/alive.py
+@@ -3,7 +3,10 @@
+ 
+ usage: python3 alive.py START.json RECORD.jsonl [options]
+ 
+-It reads a start and the record of its run (editions 3 and 4), follows the program along the record, and counts
++It needs both. A record doesn't say where a let ends, so two programs can write the same record, byte for byte, and have different peaks
++(alive/round.json and alive/waits.json: 3 and 99). It can't notice such a wrong start; keep the start with its record.
++
++It follows the program along the record (editions 3 and 4) and counts
+   values         digits and slots of the values that the run made and still holds
+   open calls     1 for each call that has not returned, the entry included
+   waiting names  1 for each name, operand and argument that a call keeps while it waits for another call
+@@ -159,9 +162,9 @@ class Walk:
+         for x in iter(self.line, None):
+             if x["kind"] == "public-projection":
+                 pr = x["projection"]; self.ending = "result" if "result" in pr else "no rule fits" if "failure" in pr else "stopped: " + (pr["stop"].get("axis") or pr["stop"].get("cause", ""))
+-                need(next(self.it, None) is None, "lines after the ending")
++                need(next(self.it, None) is None, "lines after the ending"); return self
+             else: need(self.ending and x.get("transition") in ("analysis-subject-cut", "rule-selection"), f"line {x['#']}: nothing more was expected")
+-        return self
++        self.ending = "broken off"; return self                 # every whole record has its line public-projection
+     def steps(self, site):
+         p, back = self.p, None                                   # site: go into it. back: it gave this value, held by `own`
+         while True:
+@@ -317,7 +320,8 @@ def main():
+     for o in ("--json", "--table", "--picture"): a.add_argument(o, action="store_true")
+     a.add_argument("--svg"); a.add_argument("--beside", action="store_true"); a.add_argument("--title", default=""); a.add_argument("--says", default=""); a.add_argument("--limit", type=int)
+     o = a.parse_args()
+-    if o.help or not o.record: print(__doc__); sys.exit(0 if o.help else 2)
++    if o.help or not o.start: print(__doc__); sys.exit(0 if o.help else 2)
++    if not o.record: sys.exit("It needs two files, the start and its record: START.json RECORD.jsonl. The one can't be worked out from the other; --help says why.")
+     try:
+         start = json.load(open(o.start, encoding="utf-8")); m, w = measure(start, o.record, last=o.last_call, unread=o.unread, waiting=o.waiting)
+     except Misfit as e: sys.exit(f"The record does not fit the start: {e}")
+@@ -331,6 +335,7 @@ def main():
+     for name, k, what in zip(PARTS, ("values", "calls", "waiting", "asked"), ("made at", "of", "", "")):
+         s = w.snapshot.get(k, []) if what or k == "waiting" else []
+         print(f"  {m[k]:>7}  {name:<14}" + ("; ".join(f"{t[2]}: {what + ' ' if what else ''}{t[0]}" + (f" ({t[1]}x)" if t[1] > 1 else "") for t in s[:4]) + ("; ..." if len(s) > 4 else "")))
++    print("This holds for this start: another program can write the same record and have another peak. No edition limits it yet.")
+     if o.limit is not None:
+         hit = next((i for i, r in enumerate(w.rows, 1) if r[6] and r[3] and sum(r[:4]) > o.limit), None)
+         print(f"A limit of {o.limit} would " + (f"stop it at step {hit} ({w.rows[hit - 1][4]}), which needs {sum(w.rows[hit - 1][:4])}." if hit else "not be noticed."))
+diff --git a/docs/start/alive_test.py b/docs/start/alive_test.py
+index f00d365d9bd22503023bf7d4792e74ab979b0ca8..15e19780abf1a03f4e91215d95f3a4561a041bb9 100644
+--- a/docs/start/alive_test.py
++++ b/docs/start/alive_test.py
+@@ -19,4 +19,7 @@ with tempfile.TemporaryDirectory() as tmp:
+     for a, b in (("inner", "outer"), ("round", "waits")): check(records[a] == records[b], f"{a} and {b} must have the same record")
+     lines = records["3-pass-on"].split(b"\n"); short = pathlib.Path(tmp) / "short"; short.write_bytes(b"\n".join(lines[:9] + lines[10:]))
+     code, _, said = tool(HERE / "alive/3-pass-on.json", short, "--json"); check(code == 1 and "does not fit" in said, "a record without its line 10 must be refused")
++    cut = pathlib.Path(tmp) / "cut"; cut.write_bytes(b"\n".join(lines[:-2]) + b"\n"); got = json.loads(tool(HERE / "alive/3-pass-on.json", cut, "--json")[1])["ending"]; check(got == "broken off", f"without its last line a record is broken off, not {got}")
++    for name, rec in (("round", 3), ("waits", 99)): got = tool(HERE / f"alive/{name}.json", pathlib.Path(tmp) / name)[1]; check(f"Peak: {rec}," in got and "holds for this start" in got, f"{name}: the answer must say that it holds for this start")
++    code, _, said = tool(HERE / "alive/round.json"); check(code == 1 and "two files" in said, "one file alone must be answered with what is missing")
+ print("\n".join(bad) or f"{len(HAND)} runs as by hand"); sys.exit(1 if bad else 0)

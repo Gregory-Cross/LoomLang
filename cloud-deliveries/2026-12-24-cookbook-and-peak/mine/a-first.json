@@ -1,0 +1,288 @@
+{
+ "batch": "patterns",
+ "start": "a",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a3b-pair"
+  },
+  "export": "b",
+  "program": "P0",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "five": 5,
+  "eight": 8,
+  "two": 2,
+  "seven": 7,
+  "zero": 0,
+  "one": 1,
+  "list": [
+   "tuple",
+   [
+    "five",
+    "eight",
+    "two",
+    "seven"
+   ]
+  ],
+  "in": [
+   "tuple",
+   [
+    "list",
+    "five"
+   ]
+  ]
+ },
+ "admissions": {
+  "input": "in"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 10000,
+  "C": 1000
+ },
+ "declarations": [],
+ "builtin_pool": [],
+ "selection": [
+  "main",
+  "go",
+  1
+ ],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "p"
+    ],
+    "root": "go",
+    "sites": {
+     "go": [
+      "call",
+      "count",
+      [
+       "t",
+       "m",
+       "z1",
+       "z2"
+      ]
+     ],
+     "t": [
+      "get",
+      "tp",
+      "ti"
+     ],
+     "tp": [
+      "local",
+      "main.p"
+     ],
+     "ti": [
+      "literal",
+      "zero"
+     ],
+     "m": [
+      "get",
+      "mp",
+      "mi"
+     ],
+     "mp": [
+      "local",
+      "main.p"
+     ],
+     "mi": [
+      "literal",
+      "one"
+     ],
+     "z1": [
+      "literal",
+      "zero"
+     ],
+     "z2": [
+      "literal",
+      "zero"
+     ]
+    }
+   },
+   "count": {
+    "parameters": [
+     "t",
+     "limit",
+     "i",
+     "n"
+    ],
+    "root": "look",
+    "sites": {
+     "look": [
+      "case_of",
+      "test",
+      "order",
+      [
+       [
+        0,
+        "read"
+       ]
+      ],
+      "done"
+     ],
+     "test": [
+      "prim",
+      "compare",
+      [
+       "i1",
+       "len"
+      ]
+     ],
+     "i1": [
+      "local",
+      "count.i"
+     ],
+     "len": [
+      "length",
+      "t1"
+     ],
+     "t1": [
+      "local",
+      "count.t"
+     ],
+     "done": [
+      "local",
+      "count.n"
+     ],
+     "read": [
+      "case_of",
+      "cmp",
+      "order",
+      [
+       [
+        2,
+        "hit"
+       ]
+      ],
+      "miss"
+     ],
+     "cmp": [
+      "prim",
+      "compare",
+      [
+       "entry1",
+       "l1"
+      ]
+     ],
+     "entry1": [
+      "get",
+      "t2",
+      "i2"
+     ],
+     "t2": [
+      "local",
+      "count.t"
+     ],
+     "i2": [
+      "local",
+      "count.i"
+     ],
+     "l1": [
+      "local",
+      "count.limit"
+     ],
+     "hit": [
+      "call",
+      "count",
+      [
+       "t3",
+       "l3",
+       "next3",
+       "n3"
+      ]
+     ],
+     "t3": [
+      "local",
+      "count.t"
+     ],
+     "l3": [
+      "local",
+      "count.limit"
+     ],
+     "next3": [
+      "prim",
+      "add",
+      [
+       "i3",
+       "o3"
+      ]
+     ],
+     "i3": [
+      "local",
+      "count.i"
+     ],
+     "o3": [
+      "literal",
+      "one"
+     ],
+     "n3": [
+      "prim",
+      "add",
+      [
+       "n3a",
+       "o3b"
+      ]
+     ],
+     "n3a": [
+      "local",
+      "count.n"
+     ],
+     "o3b": [
+      "literal",
+      "one"
+     ],
+     "miss": [
+      "call",
+      "count",
+      [
+       "t4",
+       "l4",
+       "next4",
+       "n4"
+      ]
+     ],
+     "t4": [
+      "local",
+      "count.t"
+     ],
+     "l4": [
+      "local",
+      "count.limit"
+     ],
+     "next4": [
+      "prim",
+      "add",
+      [
+       "i4",
+       "o4"
+      ]
+     ],
+     "i4": [
+      "local",
+      "count.i"
+     ],
+     "o4": [
+      "literal",
+      "one"
+     ],
+     "n4": [
+      "local",
+      "count.n"
+     ]
+    }
+   }
+  }
+ }
+}

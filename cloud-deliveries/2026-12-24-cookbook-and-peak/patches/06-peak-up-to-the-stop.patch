@@ -1,0 +1,116 @@
+diff --git a/README.md b/README.md
+index 8df61a99e7469dde3442c8a767edbda57d341a1a..9f32790c8532ba777b9b8347f8083275fbf14078 100644
+--- a/README.md
++++ b/README.md
+@@ -20,7 +20,7 @@ You see this program compute x + 2, one priced step at a time. The example sets
+ 
+ The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). Of the work, 33 is for the addition, by a rule about the number of binary digits, and 1 each for entering the program, reading x and reading the 2. With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
+ 
+-The browser shows the steps. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
++The browser shows the steps, and under **Alive** how much the run holds at each of them: a count that costs nothing and that no edition limits yet. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
+ 
+ A more useful program [checks a claim about equations](docs/start/RUN.md#a-program-worth-running). Somebody says that three equations have no solution and gives three numbers as evidence. The program checks the evidence, and you needn't trust whoever found it.
+ 
+diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
+index 36755f6f447ff2167a784e901d919078a41715e6..f0d9aefcfde13ed002be87d3f2beb58ec0913e6c 100644
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -52,7 +52,7 @@ Peak: 4, at step 4 of 4 (add at main.sum). The run ended: result.
+ 
+ Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. No edition limits it yet, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
+ 
+-Keep the start for this too. Two programs can write the same record, byte for byte, and hold different amounts, because no line says where a `let` ends: [round.json](alive/round.json) and [waits.json](alive/waits.json) need 3 and 99.
++Keep the start for this too. Two programs can write the same record, byte for byte, and hold different amounts, because no line says where a `let` ends: [round.json](alive/round.json) and [waits.json](alive/waits.json) reach 3 and 99. (Both would never end; their allowance of 100 work stops them. With more, the second reaches more.)
+ 
+ ## A run that stops
+ 
+diff --git a/docs/start/alive.py b/docs/start/alive.py
+index 884260e27b3bfa80fcb0fb7972ac39fb6b154ede..97dba8e0cc3b878391d301718c1428cdb07cdadc 100644
+--- a/docs/start/alive.py
++++ b/docs/start/alive.py
+@@ -331,7 +331,7 @@ def main():
+         print(f"{'step':>5}  {'site':<24} {'does':<8} {'values':>7} {'calls':>6} {'names':>6} {'asks':>5} {'sum':>7}")
+         for i, r in enumerate(w.rows, 1): print(f"{i:>5}  {r[4]:<24} {r[5]:<8} {r[0]:>7} {r[1]:>6} {r[2]:>6} {r[3]:>5} {sum(r[:4]):>7}{'  <- peak' if i == m['step'] else ''}{'' if r[6] else '  refused or stopped'}")
+     if not m["step"]: print(f"Nothing was alive: {m['ending']}."); return
+-    print(f"Peak: {m['peak']}, at step {m['step']} of {m['steps']} ({m['event']} at {m['site']}). The run ended: {m['ending']}.")
++    print(f"Peak: {m['peak']}, at step {m['step']} of {m['steps']} ({m['event']} at {m['site']}). The run ended: {m['ending']}." + ("" if m['ending'] == "result" else " So this is the peak up to where it ended; a run that goes on may need more."))
+     for name, k, what in zip(PARTS, ("values", "calls", "waiting", "asked"), ("made at", "of", "", "")):
+         s = w.snapshot.get(k, []) if what or k == "waiting" else []
+         print(f"  {m[k]:>7}  {name:<14}" + ("; ".join(f"{t[2]}: {what + ' ' if what else ''}{t[0]}" + (f" ({t[1]}x)" if t[1] > 1 else "") for t in s[:4]) + ("; ..." if len(s) > 4 else "")))
+diff --git a/docs/start/alive_test.py b/docs/start/alive_test.py
+index 15e19780abf1a03f4e91215d95f3a4561a041bb9..bc073a7675dc62db3bd9546bc6f1b0770048e6b6 100644
+--- a/docs/start/alive_test.py
++++ b/docs/start/alive_test.py
+@@ -20,6 +20,6 @@ with tempfile.TemporaryDirectory() as tmp:
+     lines = records["3-pass-on"].split(b"\n"); short = pathlib.Path(tmp) / "short"; short.write_bytes(b"\n".join(lines[:9] + lines[10:]))
+     code, _, said = tool(HERE / "alive/3-pass-on.json", short, "--json"); check(code == 1 and "does not fit" in said, "a record without its line 10 must be refused")
+     cut = pathlib.Path(tmp) / "cut"; cut.write_bytes(b"\n".join(lines[:-2]) + b"\n"); got = json.loads(tool(HERE / "alive/3-pass-on.json", cut, "--json")[1])["ending"]; check(got == "broken off", f"without its last line a record is broken off, not {got}")
+-    for name, rec in (("round", 3), ("waits", 99)): got = tool(HERE / f"alive/{name}.json", pathlib.Path(tmp) / name)[1]; check(f"Peak: {rec}," in got and "holds for this start" in got, f"{name}: the answer must say that it holds for this start")
++    for name, rec in (("round", 3), ("waits", 99)): got = tool(HERE / f"alive/{name}.json", pathlib.Path(tmp) / name)[1]; check(f"Peak: {rec}," in got and "up to where it ended" in got and "holds for this start" in got, f"{name}: the answer must say that it holds for this start")
+     code, _, said = tool(HERE / "alive/round.json"); check(code == 1 and "two files" in said, "one file alone must be answered with what is missing")
+ print("\n".join(bad) or f"{len(HAND)} runs as by hand"); sys.exit(1 if bad else 0)
+diff --git a/playground/alive.js b/playground/alive.js
+index 4df8620340f133dce854ce65a3e6d507ac6058ab..9b386d5e3f37971e269fed707648d21c292299bb 100644
+--- a/playground/alive.js
++++ b/playground/alive.js
+@@ -210,6 +210,12 @@
+       this.goes = new Way(run, true);
+     }
+ 
++    /** What the largest count so far may be called: only a run that gave its result, counted to the end, has a peak without an "until". */
++    heading(outcome) {
++      if (!outcome || this.full) return "Peak so far";
++      return outcome.kind === "result" ? "Peak" : "Peak up to where the run stopped";
++    }
++
+     /** To be told of every step, once and in order. */
+     take(event) {
+       if (this.steps >= this.limit) {
+diff --git a/playground/app.js b/playground/app.js
+index cb7f2c37b08c1bd317c9522822cd7420b18619f7..30c42bf4c675b98c1ecd9e9172b8a20b149cb081 100644
+--- a/playground/app.js
++++ b/playground/app.js
+@@ -307,9 +307,8 @@
+       return;
+     }
+     const other = shown === count.goes ? count.stays : count.goes;
+-    const whole = run.outcome && !count.full;
+     const consists = PARTS.map(([part]) => rows[part][peakAt - 1]).join(" + ");
+-    $("peak").replaceChildren(...(peak === 0 ? ["Nothing was alive in any step."] : [element("b", "", `${whole ? "Peak" : "Peak so far"}: ${peak}`), ` at step ${peakAt} (${consists}). With the box below ${other === count.goes ? "ticked" : "not ticked"}: ${other.peak}.`]), count.full && at <= steps ? ` ${cut}` : "");
++    $("peak").replaceChildren(...(peak === 0 ? ["Nothing was alive in any step."] : [element("b", "", `${count.heading(run.outcome)}: ${peak}`), ` at step ${peakAt} (${consists}). With the box below ${other === count.goes ? "ticked" : "not ticked"}: ${other.peak}.`]), count.full && at <= steps ? ` ${cut}` : "");
+     drawCurve(shown);
+     $("peak-mark").firstElementChild.style.left = `${((peakAt - 0.5) / steps) * 100}%`;
+     $("along").max = steps;
+diff --git a/playground/index.html b/playground/index.html
+index a9263a5abf809f4f8b6ce150e1c5296cd04a9075..c7410e69c4a3f315a680bd94dc43c73779326a0c 100644
+--- a/playground/index.html
++++ b/playground/index.html
+@@ -9,7 +9,7 @@
+ <body>
+   <header>
+     <h1>Loom playground</h1>
+-    <p>Loom is a small language for exact computation. Every step has a price, paid from two allowances: <b>work</b> (effort spent) and <b>construction</b> (room for new values). When an allowance cannot cover the next step, the run stops there. Pick an example and step through it.</p>
++    <p>Loom is a small language for exact computation. Every step has a price, paid from two allowances: <b>work</b> (effort spent) and <b>construction</b> (what is newly built, added up over the run). When an allowance cannot cover the next step, the run stops there. Pick an example and step through it.</p>
+   </header>
+ 
+   <main>
+diff --git a/playground/test/alive.mjs b/playground/test/alive.mjs
+index cbb7bc04814e5cf515e1ca3626a33e84a1b995f2..39ddc6fa15350edb0001d516a52f5575c560cef2 100644
+--- a/playground/test/alive.mjs
++++ b/playground/test/alive.mjs
+@@ -84,6 +84,7 @@ for (const [name, definitions, stays, goes] of HAND) {
+ {
+   // 14 needs 4 digits and only 3 are left: the request isn't counted.
+   const { run, counted } = count(document(HAND[0][1], { C: 3 }));
++  say("  what the page calls it: running, stopped", [counted.heading(null), counted.heading(run.outcome)], ["Peak so far", "Peak up to where the run stopped"]);
+   say("a step that is not covered", [run.outcome.axis, asking(counted.stays), counted.stays.peak], ["construction", [1], 1]);
+ }
+ {
+@@ -95,6 +96,7 @@ for (const [name, definitions, stays, goes] of HAND) {
+ }
+ {
+   const { run, counted } = count(document(HAND[1][1]), 7);
++  say("  what the page calls it: past the limit, and a whole run", [counted.heading(run.outcome), count(document(HAND[1][1])).counted.heading(run.outcome)], ["Peak so far", "Peak"]);
+   say("a limit of 7 steps", [run.events.length, counted.steps, counted.full, counted.stays.peak, counted.stays.peakAt], [14, 7, true, 6, 5]);
+ }
+ 

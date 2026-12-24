@@ -1,0 +1,284 @@
+diff --git a/playground/app.js b/playground/app.js
+index 00e3deb4b4ffdbbead56906a6de5fd76f42ef6bf..6c3d5c44c1f88eef853f380df39e065dcce53c0f 100644
+--- a/playground/app.js
++++ b/playground/app.js
+@@ -33,6 +33,7 @@
+   let source = null; // the text of the loaded document, or the error if a file has none
+   let start = null;
+   let run = null;
++  let count = null; // how much the run holds at once, for each step made (alive.js)
+   let at = 0; // steps shown; step `at` is the current one, 0 is before the first
+   let places = new Map(); // site -> its elements in the drawn program
+ 
+@@ -203,10 +204,24 @@
+     const waiting = [];
+     let count = 0;
+     for (let frame = event.waiting; frame; frame = frame.up) if (++count <= LISTED) waiting.push(frameNode(frame));
+-    row("Waiting for it", count > 0 ? list(capped(waiting, count)) : "nothing: its value is the result");
++    row("Waiting for it", ...[count > 0 ? list(capped(waiting, count)) : "nothing: its value is the result", callsNote(event)].filter(Boolean));
+     $("step").replaceChildren(rows);
+   }
+ 
++  /**
++   * loom.js keeps a call in last place as its edition does: edition 3 lists each,
++   * edition 4 hands most over. The count of what is alive may take it otherwise.
++   */
++  function callsNote(event) {
++    if (event.number > count.steps || event.number === 1) return "";
++    let listed = 0;
++    for (let frame = event.waiting; frame; frame = frame.up) if (frame.kind === "call") listed++;
++    const more = way().rows.calls[event.number - 1] - 1 - listed; // without the first call, which is never listed
++    if (more > 0) return element("p", "note", `Not listed: ${more} more call${more === 1 ? "" : "s"} with nothing left to do but hand the answer on. Under “Alive” ${more === 1 ? "it counts" : "they count"} as waiting; whether that is right is the open question there.`);
++    if (more < 0) return element("p", "note", `${-more} of the calls listed ${more === -1 ? "does" : "do"} not count under “Alive”: ${$("goes").checked ? "the last thing the caller did was this call" : "there a definition called itself last, and such a caller doesn't wait"}.`);
++    return "";
++  }
++
+   function drawPrice(event, row) {
+     if (!event.price) {
+       row("Price", event.status === "incomplete" ? "not worked out: the page gave up first" : "not worked out: the interruption came first");
+@@ -265,6 +280,74 @@
+     });
+   }
+ 
++  const way = () => ($("goes").checked ? count.goes : count.stays);
++  const PARTS = [
++    ["values", "values made and still held"], ["calls", "calls not finished"],
++    ["names", "names and parts kept by waiting calls"], ["asked", "added by this step"],
++  ];
++  const COLUMNS = 400; // at most this many columns in the curve
++
++  function drawAlive(event) {
++    const shown = way();
++    const { rows, peak, peakAt } = shown;
++    const { steps, limit } = count;
++    const i = at - 1;
++    const cut = `This page counts only the first ${limit} steps of a run, so that it doesn't come to a standstill.`;
++    if (!event) $("alive-now").textContent = "Nothing is alive before the first step.";
++    else if (at > steps) $("alive-now").textContent = `Step ${at} was not counted. ${cut}`;
++    else $("alive-now").replaceChildren(element("b", "", `Alive at step ${at}: ${shown.sum(i)}`), at === peakAt ? ", the peak" : peak > 0 && shown.sum(i) === peak ? `, as much as at the peak, step ${peakAt}` : "",
++      event.status !== "paid" && !rows.asked[i] ? ". This step was not covered, so what it would have added is not counted" : "", run.outcome?.kind === "result" && at === run.events.length ? ". With this step the result is out, and after it nothing is held" : "");
++    $("alive-parts").replaceChildren(...(event && at <= steps ? PARTS.map(([part, words]) => element("li", "", element("i", part), `${words}: ${rows[part][i]}${part === "asked" && event.site.op === "call" && rows.asked[i] > 1 ? ` (1 for the call, ${rows.asked[i] - 1} for what the caller keeps)` : ""}`)) : []));
++
++    $("course").hidden = $("to-peak").hidden = steps === 0;
++    $("to-peak").disabled = at === peakAt;
++    $("to-peak").textContent = at === peakAt ? "This is the peak" : "Go to the peak";
++    if (steps === 0) {
++      $("peak").textContent = "";
++      return;
++    }
++    const other = shown === count.goes ? count.stays : count.goes;
++    const whole = run.outcome && !count.full;
++    const consists = PARTS.map(([part]) => rows[part][peakAt - 1]).join(" + ");
++    $("peak").replaceChildren(...(peak === 0 ? ["Nothing was alive in any step."] : [element("b", "", `${whole ? "Peak" : "Peak so far"}: ${peak}`), ` at step ${peakAt} (${consists}). With the box below ${other === count.goes ? "ticked" : "not ticked"}: ${other.peak}.`]), count.full && at <= steps ? ` ${cut}` : "");
++    drawCurve(shown);
++    $("peak-mark").firstElementChild.style.left = `${((peakAt - 0.5) / steps) * 100}%`;
++    $("along").max = steps;
++    $("along").value = Math.min(Math.max(at, 1), steps);
++    $("along").setAttribute("aria-valuetext", at > 0 && at <= steps ? `step ${at}, ${shown.sum(i)} alive` : "before the first step");
++    $("axis-top").textContent = `▼ peak, ┆ this step; full height is ${peak}`;
++    $("axis-end").textContent = `step ${steps}`;
++    $("curve").setAttribute("aria-label", `Curve of what is alive over ${steps} steps. The largest is ${peak}, at step ${peakAt}. The numbers stand in the table of steps.`);
++  }
++
++  /** The four parts, one on the other. A column stands for one or more steps and shows the greatest of them. */
++  function drawCurve(shown) {
++    const { rows, peak } = shown;
++    const { steps } = count;
++    const columns = Math.min(steps, COLUMNS);
++    const greatest = Array.from({ length: columns }, (_, c) => {
++      let best = Math.floor((c * steps) / columns);
++      for (let i = best + 1; i < Math.floor(((c + 1) * steps) / columns); i++) if (shown.sum(i) > shown.sum(best)) best = i;
++      return best;
++    });
++    const svg = (tag, attributes) => {
++      const made = document.createElementNS("http://www.w3.org/2000/svg", tag);
++      for (const [name, value] of Object.entries(attributes)) made.setAttribute(name, value);
++      return made;
++    };
++    const x = (c) => ((c * 1000) / columns).toFixed(2);
++    const y = (amount) => (100 - (amount * 100) / (peak || 1)).toFixed(2);
++    const below = greatest.map(() => 0);
++    const bands = PARTS.map(([part]) => {
++      const low = greatest.map((_, c) => `H${x(c + 1)}V${y(below[c])}H${x(c)}`).reverse().join("");
++      greatest.forEach((i, c) => (below[c] += rows[part][i]));
++      const high = greatest.map((_, c) => `V${y(below[c])}H${x(c + 1)}`).join("");
++      return svg("path", { class: part, d: `M0 100${high}${low}Z` });
++    });
++    const here = at > 0 && at <= steps ? [(((at - 0.5) * 1000) / steps).toFixed(2)] : [];
++    $("curve").replaceChildren(...bands, ...here.map((x1) => svg("line", { x1, x2: x1, y1: 0, y2: 100 })));
++  }
++
+   function drawOutcome() {
+     const box = $("outcome");
+     const { outcome, sample, events, observer } = run;
+@@ -306,7 +389,7 @@
+       let gives = event.value ? short(event.value) : "";
+       if (event.status !== "paid") gives = event.status === "incomplete" ? "not finished" : event.status;
+       const [work, construction] = event.price ?? ["", ""];
+-      const numbers = [work ?? "too much", construction ?? "?", ...event.after].map((n) => element("td", "n", `${n}`));
++      const numbers = [work ?? "too much", construction ?? "?", ...event.after, event.number <= count.steps ? way().sum(event.number - 1) : "–"].map((n) => element("td", "n", `${n}`));
+       const line = element("tr", event.number === at ? "current" : "", element("td", "", jump), element("td", "", drawOne(event.site, event.operands)), element("td", "code", gives), ...numbers);
+       if (event.number === at) line.setAttribute("aria-current", "step");
+       return line;
+@@ -324,8 +407,15 @@
+     if (a.top < b.top + 40 || a.bottom > b.bottom) box.scrollTop += a.top - b.top - box.clientHeight / 2;
+   }
+ 
++  /** One step more, and counted; null after the last one. */
++  function advance() {
++    const event = run.next();
++    if (event) count.take(event);
++    return event;
++  }
++
+   function goTo(step) {
+-    while (run.events.length < step && run.next());
++    while (run.events.length < step && advance());
+     at = Math.min(step, run.events.length);
+     const event = run.events[at - 1];
+     const ended = run.outcome && at === run.events.length;
+@@ -334,6 +424,7 @@
+     $("first").disabled = $("back").disabled = at === 0;
+     $("forward").disabled = $("last").disabled = ended;
+     drawAllowances(event);
++    drawAlive(event);
+     if (event) drawStep(event);
+     else $("step").textContent = visible(`Press Forward to start ${start.program.entry.name} with the input ${short(start.input.value)}.`);
+     for (const marked of document.querySelectorAll("#program .current")) marked.classList.remove("current");
+@@ -347,7 +438,7 @@
+   function toTheEnd() {
+     const limit = at + JUMP;
+     const until = performance.now() + PAUSE;
+-    while (run.events.length < limit && performance.now() < until && run.next());
++    while (run.events.length < limit && performance.now() < until && advance());
+     goTo(run.outcome ? run.events.length : Math.min(limit, run.events.length));
+     if (!run.outcome) $("position").textContent += ". Still running: press again to go on.";
+   }
+@@ -380,6 +471,7 @@
+         return;
+       }
+       run = admitted.run;
++      count = new LoomAlive.Count(run);
+     } catch (error) {
+       if (!(error instanceof Loom.DocumentError)) throw error;
+       const shown = error.grounds?.list.map(factList) ?? [];
+@@ -427,6 +519,12 @@
+     load(`From the file ${file.name}.`, await textOf(file));
+     $("file").value = "";
+   });
++  $("goes").addEventListener("change", () => goTo(at));
++  $("along").addEventListener("input", () => goTo(Number($("along").value)));
++  $("to-peak").addEventListener("click", () => {
++    goTo(way().peakAt);
++    $("along").focus(); // the button is off now, and must not take the keyboard with it
++  });
+   $("first").addEventListener("click", () => goTo(0));
+   $("back").addEventListener("click", () => goTo(at - 1));
+   $("forward").addEventListener("click", () => goTo(at + 1));
+diff --git a/playground/index.html b/playground/index.html
+index 854f04e9345ad4bdad56197f152987fd38b122cb..a9263a5abf809f4f8b6ce150e1c5296cd04a9075 100644
+--- a/playground/index.html
++++ b/playground/index.html
+@@ -53,10 +53,33 @@
+ 
+       <div id="outcome" role="status" hidden></div>
+ 
+-      <section aria-labelledby="allowances-title">
+-        <h2 id="allowances-title">Allowances</h2>
+-        <div id="allowances"></div>
+-      </section>
++      <div class="columns">
++        <div>
++          <section aria-labelledby="allowances-title">
++            <h2 id="allowances-title">Allowances</h2>
++            <div id="allowances"></div>
++          </section>
++          <section id="alive-about" aria-labelledby="alive-words">
++            <h2 id="alive-words">What “alive” means</h2>
++            <p><b>Alive</b> is how much a run is holding at one moment: a count, not bytes, and what the input and the constants bring along is free. Four things are added up: the values that the run has made and still holds (1 for each binary digit of a number, 1 for a tuple and 1 for each of its fields, 2 for a labelled value), 1 for each call that has not finished, 1 for each name (read again or not) or finished part that a call keeps while it waits for another call, and what this step is about to add. The <b>peak</b> is the largest such count in the run. <b>No edition of Loom limits it yet</b>: the page only shows it, and all these rules of counting are a draft.</p>
++          </section>
++        </div>
++        <section aria-labelledby="alive-title">
++          <h2 id="alive-title">Alive</h2>
++          <p id="alive-now"></p>
++          <ul id="alive-parts"></ul>
++          <div id="course" hidden>
++            <div id="peak-mark" aria-hidden="true"><span>▼</span></div>
++            <svg id="curve" role="img" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg>
++            <input id="along" type="range" min="1" step="1" aria-label="Go to a step along the curve">
++            <p id="axis" class="note"><span>step 1</span><span id="axis-top"></span><span id="axis-end"></span></p>
++          </div>
++          <p id="peak"></p>
++          <p><button id="to-peak" type="button">Go to the peak</button></p>
++          <p><label><input id="goes" type="checkbox"> When the last thing a definition does is to call another one, count the caller as finished</label></p>
++          <p class="note"><b>An open question, not a rule.</b> Not ticked, such a caller still waits for the answer: it counts, and so do its names. Ticked, it is gone as soon as it has made that call. Nobody has decided which is right. The result and the prices are the same either way. This is about calls from one definition to another: one that calls <em>itself</em> last is gone in both.</p>
++        </section>
++      </div>
+ 
+       <div class="columns">
+         <section aria-labelledby="program-title">
+@@ -74,7 +97,7 @@
+         <h2 id="log-title">Steps so far</h2>
+         <div class="scroll">
+           <table id="log">
+-            <thead><tr><th>Step</th><th>Expression</th><th>Gives</th><th class="n">Work</th><th class="n">Construction</th><th class="n">Work left</th><th class="n">Construction left</th></tr></thead>
++            <thead><tr><th>Step</th><th>Expression</th><th>Gives</th><th class="n">Work</th><th class="n">Construction</th><th class="n">Work left</th><th class="n">Construction left</th><th class="n">Alive</th></tr></thead>
+             <tbody></tbody>
+           </table>
+         </div>
+@@ -84,6 +107,7 @@
+   </main>
+ 
+   <script src="loom.js"></script>
++  <script src="alive.js"></script>
+   <script src="examples.js"></script>
+   <script src="app.js"></script>
+ </body>
+diff --git a/playground/style.css b/playground/style.css
+index b6247e0752ef3a8947eca09446062daa0bdfd6c1..a63985a34d1acc665305e338405ebb50db2f5e86 100644
+--- a/playground/style.css
++++ b/playground/style.css
+@@ -2,11 +2,13 @@
+   color-scheme: light dark;
+   --text: #1d2129; --soft: #59616e; --page: #f7f7f5; --card: #fff; --line: #d9dce1;
+   --work: #1f6fb2; --construction: #a85a00; --mark: #ffe9a8; --good: #1c7a43; --bad: #b3261e;
++  --values: #00b894; --calls: #6a4ce2; --names: #f2a600; --asked: #ee7fac;
+ }
+ @media (prefers-color-scheme: dark) {
+   :root {
+     --text: #e6e8ec; --soft: #a3abb8; --page: #15171b; --card: #1e2126; --line: #3a3f48;
+     --work: #6db3ee; --construction: #eea252; --mark: #5a4a12; --good: #6fce97; --bad: #ff9a91;
++    --values: #00a888; --calls: #9887ef; --names: #d28e05; --asked: #e24d8b;
+   }
+ }
+ * { box-sizing: border-box; }
+@@ -19,7 +21,7 @@ header p { max-width: 48rem; }
+ section, #outcome, #problem { margin: 0 0 1rem; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: .5rem; }
+ section p { max-width: 48rem; margin: .5rem 0; }
+ .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1rem; align-items: start; }
+-.columns > section { min-width: 0; }
++.columns > * { min-width: 0; }
+ pre, code, textarea, .code { font-family: ui-monospace, Consolas, monospace; font-size: .92rem; }
+ pre { margin: 0; max-height: 26rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+ .code { overflow-wrap: anywhere; }
+@@ -41,6 +43,20 @@ nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap:
+ .construction .bar span { background: var(--construction); }
+ .allowance p { grid-column: 2; margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+ 
++#alive-parts { margin: .3rem 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
++#alive-parts i { display: inline-block; width: .7rem; height: .7rem; margin-right: .5rem; border-radius: .15rem; }
++.values { background: var(--values); fill: var(--values); } .calls { background: var(--calls); fill: var(--calls); }
++.names { background: var(--names); fill: var(--names); } .asked { background: var(--asked); fill: var(--asked); }
++#curve { display: block; width: 100%; height: 6rem; border-bottom: 1px solid var(--soft); }
++#curve line { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
++#peak-mark { position: relative; height: 1.2rem; font-size: .8rem; }
++#peak-mark span { position: absolute; transform: translateX(-50%); }
++#along { display: block; width: 100%; margin: .2rem 0 0; accent-color: var(--soft); }
++#axis { display: flex; justify-content: space-between; gap: .5rem; margin: 0; }
++#axis-top { text-align: center; }
++#axis span:not(#axis-top) { white-space: nowrap; }
++@media (max-width: 52rem) { .columns > div { display: contents; } #alive-about { order: 1; } #axis { flex-wrap: wrap; } #axis-top { order: 1; width: 100%; } }
++
+ dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem 1rem; margin: 0; }
+ dt { color: var(--soft); }
+ dd { margin: 0; overflow-wrap: anywhere; }

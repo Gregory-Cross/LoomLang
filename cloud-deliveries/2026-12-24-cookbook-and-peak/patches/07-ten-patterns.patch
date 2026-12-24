@@ -1,0 +1,499 @@
+diff --git a/README.md b/README.md
+index 9f32790c8532ba777b9b8347f8083275fbf14078..91a4da01b5ad1db315c9334e4d9b448bbc1d5be9 100644
+--- a/README.md
++++ b/README.md
+@@ -31,7 +31,7 @@ A more useful program [checks a claim about equations](docs/start/RUN.md#a-progr
+ Eight short pages, in this order:
+ 
+ 1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a claim about equations.
+-2. [Write a program](docs/start/WRITE.md) of your own, and [a long loop](docs/start/LONG-LOOPS.md).
++2. [Write a program](docs/start/WRITE.md) of your own, with [ten patterns to copy](docs/start/PATTERNS.md), from a choice to a search, and [a long loop](docs/start/LONG-LOOPS.md).
+ 3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
+ 4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
+ 5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
+diff --git a/docs/start/PATTERNS.md b/docs/start/PATTERNS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..239942295ac7561a87fc22fa2d37985726c1462e
+--- /dev/null
++++ b/docs/start/PATTERNS.md
+@@ -0,0 +1,168 @@
++# Ten patterns to copy
++
++*I know what I want to compute. How is that written in Loom?*
++
++Ten small shapes that programs are made of, in the order in which you will want them. Each is a whole file that runs. Open it in the [playground](../../playground/README.md) with **Open a file** and press **Forward**, or run it on Linux from the folder `LoomLang`; [Run it](RUN.md) says how to get there. You need [Write a program](WRITE.md) first: it explains the parts of a file.
++
++```sh
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/patterns/01-compute.json
++```
++
++```text
++Result: 13
++Paid in all: 78 work and 8 construction.
++```
++
++To make one your own, copy it and change the pool and the sites. **One value, one name:** if 0 is in the pool as `zero` and you want 0 as the input, write `{"input": "zero"}` in `admissions`. A second name for 0 is refused (`two pool references hold one natural`). The first line of each pattern says in words what it computes. These words are no Loom, only the JSON is. Of the JSON you see the lines that are new; look at the whole file before you copy. The files allow 10,000 work and 1,000 construction, far more than they need. They are written for edition 3, and give and cost the same in edition 4.
++
++## 1. Compute from the input
++
++`main(x) = x + x + 1`, [01-compute.json](patterns/01-compute.json)
++
++```json
++"more": ["prim", "add", ["twice", "o"]],
++"twice": ["prim", "add", ["x1", "x2"]]
++```
++
++An operation names two sites, and each of them may be an operation again. `x1` and `x2` both read x: each site is used in one place, so reading x twice takes two sites.
++
++## 2. Choose
++
++`main(x) = if x < 10 then 10 else x`, [02-choose.json](patterns/02-choose.json)
++
++```json
++"look": ["case_of", "test", "order", [[0, "t2"]], "x2"],
++"test": ["prim", "compare", ["x1", "t1"]]
++```
++
++There is no `if`. `compare` answers 0 for less, 1 for equal, 2 for greater, and `case_of` goes on by the answer: here with `t2` for 0, and with `x2` for every other. For "equal" write `[[1, …]]`, for "greater" `[[2, …]]`, for "at most" two pairs, `[[0, "a"], [1, "b"]]`. Only the chosen branch is run and paid. If x is no number at all, no branch is taken: see [the trap](#the-trap-none-is-silent).
++
++## 3. Take several inputs
++
++`main(p) = p[0] − p[1]`, [03-two-inputs.json](patterns/03-two-inputs.json)
++
++```json
++"both": ["tuple", ["a", "b"]]
++```
++
++```json
++"first": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"]
++```
++
++A program takes one input. Several go in as one tuple. It is made in the `pool` (first block, `a` and `b` are pool names) and taken apart in the sites (second block) with `get`, which counts from 0. A place that isn't there gives none, without a word: see [the trap](#the-trap-none-is-silent). Mind the subtraction, `["prim", "sub", …]`: it stops at 0. If the second number may be larger, compare first.
++
++## 4. Compute once, use twice
++
++`main(x) = let s = x + x in ⟨s, s + s⟩`, [04-once.json](patterns/04-once.json)
++
++```json
++"s": ["let", "twice", "pair"],
++"s1": ["local", "main.s"]
++```
++
++`let` computes `twice` and goes on with `pair`. In all of `pair` the value goes by the name of the `let`'s own site, `main.s`. The `let` is free, and the addition is paid once. The result shows how to give back two values: as a tuple.
++
++## 5. Write a definition of your own
++
++`main(x) = larger(x, 10) + 1`, [05-definition.json](patterns/05-definition.json)
++
++```json
++"big": ["call", "larger", ["x1", "t"]]
++```
++
++`larger` is pattern 2 with two parameters. It must be a definition here: a `case_of` can't stand inside an addition, a comparison, a `length` or a `get`, but a call can.
++
++## 6. Repeat, and carry the total
++
++`main(x) = sum(x, 0)` and `sum(n, total) = if n = 0 then total else sum(n − 1, total + n)`, [06-repeat.json](patterns/06-repeat.json)
++
++```json
++"look": ["case_of", "test", "order", [[1, "done"]], "again"],
++"again": ["call", "sum", ["less", "newtotal"]]
++```
++
++A loop is a definition that calls itself. What changes from round to round is a parameter. The call comes last, so nothing waits for it. `n + sum(n − 1)` gives the same, but there each round waits for all later ones: [what that does to a long loop](LONG-LOOPS.md#when-the-list-is-long).
++
++## 7. Walk through a list
++
++`walk(t, i, best) = if i < length(t) then walk(t, i + 1, larger(best, t[i])) else best`, [07-walk.json](patterns/07-walk.json)
++
++```json
++"look": ["case_of", "test", "order", [[0, "again"]], "done"],
++"test": ["prim", "compare", ["i1", "count"]],
++"count": ["length", "t1"]
++```
++
++The largest number of a list: patterns 3, 5 and 6 together. Ask first whether there is an entry at i, then read it. The empty list gives 0, the value that `best` begins with. To count entries instead, put a `case_of` where `newbest` stands that adds 1 or passes the old count on.
++
++## 8. Stop at the first hit
++
++`place(t, w, i)`: the first place, from i on, where w stands in the list t, [08-first-hit.json](patterns/08-first-hit.json)
++
++```json
++"look": ["case_of", "test", "order", [[0, "read"]], "none1"],
++"read": ["case_of", "same", "order", [[1, "found"]], "again"],
++"found": ["case", "option", 1, "i3"]
++```
++
++One choice inside another: is there an entry, and is it the one? The answer is `option.1(2)` for place 2 and `option.0(⟨⟩)` for nowhere. Don't answer 0 for nowhere, because 0 is a place.
++
++## 9. Take a labelled answer apart
++
++`main(p)`: the place counted from 1, and 0 for nowhere, [09-take-apart.json](patterns/09-take-apart.json)
++
++```json
++"look": ["case_of", "ask", "option", [[1, "count"]], "nowhere"],
++"count": ["prim", "add", ["found", "o"]], "found": ["local", "main.look.b0"]
++```
++
++`case_of` opens an answer of pattern 8. In the branch for case 1, `main.look.b0` is what the case holds: the site of the `case_of`, then `b0` for the first branch written.
++
++## 10. Check what somebody claims, and say yes or no
++
++"In this list, 2 stands at place 2": `main(c) = sure(compare(list[place], wanted))`, [10-check.json](patterns/10-check.json)
++
++```json
++"rules": [
++  {"patterns": [["con", "order", 1, []]], "body": "y"},
++  {"patterns": [["var", "other"]], "body": "n"}]
++```
++
++Checking one place costs 51 work. The search of pattern 8 costs 269 for the same list, and more the further back the number stands. That is what much of [the shelf](../../examples/README.md) does: somebody else searches, the program checks.
++
++`sure` is a definition with rules in place of a root; it has parameters and sites like any other. In a pattern, `con` takes one case of a choice, here `order.1`, and its last part `[]` says that the case holds nothing; `var` takes anything. So the first rule turns "equal" into yes, `truth.1`, and the second turns *everything* else into no, `truth.0`. You need that because of the trap below. Such a no also covers a claim of the wrong form.
++
++## The trap: none is silent
++
++Read past the end of a list, or add a tuple to a number, and nothing is reported. The run goes on with `option.0(⟨⟩)`, **none**. A comparison with it gives none again, and a `case_of` over `order` then takes no branch at all, not even the last one. So a mistake can look exactly like the honest "nowhere" of pattern 8. If you get `option.0(⟨⟩)` and didn't expect it, step through the run in the playground and look for the first step that gives it.
++
++## What each file answers
++
++The first input of each is the one in the file. The second is worth a try.
++
++| File | Input | Answer | Paid |
++|---|---|---|---|
++| `01-compute.json` | `6` | `13` | 78 work, 8 construction |
++| `01-compute.json` | `0` | `1` | 52 work, 2 construction |
++| `02-choose.json` | `6` | `10` | 35 work, 2 construction |
++| `02-choose.json` | `12` | `12` | 44 work, 2 construction |
++| `03-two-inputs.json` | `⟨17,5⟩` | `12` | 56 work, 4 construction |
++| `03-two-inputs.json` | `⟨5,17⟩` | `0` | 54 work, 1 construction |
++| `04-once.json` | `6` | `⟨12,24⟩` | 99 work, 12 construction |
++| `04-once.json` | `0` | `⟨0,0⟩` | 59 work, 5 construction |
++| `05-definition.json` | `6` | `11` | 75 work, 6 construction |
++| `05-definition.json` | `12` | `13` | 84 work, 6 construction |
++| `06-repeat.json` | `4` | `10` | 395 work, 30 construction |
++| `06-repeat.json` | `0` | `0` | 31 work, 2 construction |
++| `07-walk.json` | `⟨5,8,2,7⟩` | `8` | 448 work, 41 construction |
++| `07-walk.json` | `⟨⟩` | `0` | 34 work, 3 construction |
++| `08-first-hit.json` | `⟨⟨5,8,2,7⟩,2⟩` | `option.1(2)` | 269 work, 26 construction |
++| `08-first-hit.json` | `⟨⟨5,8,2,7⟩,9⟩` | `option.0(⟨⟩)` | 460 work, 41 construction |
++| `09-take-apart.json` | `⟨⟨5,8,2,7⟩,2⟩` | `3` | 299 work, 28 construction |
++| `09-take-apart.json` | `⟨⟨5,8,2,7⟩,9⟩` | `0` | 461 work, 41 construction |
++| `10-check.json` | `⟨⟨5,8,2,7⟩,2,2⟩` | `truth.1(⟨⟩)` | 51 work, 2 construction |
++| `10-check.json` | `⟨⟨5,8,2,7⟩,2,9⟩` | `truth.0(⟨⟩)` | 29 work, 0 construction |
++
++The run doesn't check that your input has the right form: give `06-repeat.json` a list, and it answers none.
++
++Next: [write a long loop](LONG-LOOPS.md), or [read the record](RECORD.md) of one of these runs.
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index 007ac831d694c942752285cb9c0eccefb2ba75e7..fbe9c46c9d254fa4dc3389b066cbcd8cbc40f887 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -107,6 +107,8 @@ By the last rule a comparison often needs a definition of its own. These two sta
+ 
+ ## Now your own
+ 
++[Ten patterns to copy](PATTERNS.md) show the shapes you will need: several inputs, a value used twice, a loop, a walk through a list, a clear yes or no.
++
+ Say the result before you run it. Some ideas, from easy to harder:
+ 
+ - the larger of x and 10;
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index bd6b863db5cf95ee3ffeb9d87e554730d241e324..961b0f9baf7800cca4af958ea63904d0e8dd84ba 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -5,7 +5,7 @@ Not looked at: the browser, and the "Try" lines of the shelf. usage: python3 doc
+ import json, pathlib, re, shutil, subprocess, sys, tempfile
+ REPO = pathlib.Path(__file__).resolve().parents[2]
+ PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "LONG-LOOPS", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
+-PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
++PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4", "PATTERNS") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
+ PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
+ text = {p: (REPO / p).read_text(encoding="utf-8") for p in PAGES}
+ good, bad = 0, []
+@@ -70,6 +70,23 @@ with tempfile.TemporaryDirectory() as tmp:
+             said("run it again: 14", start("docs/start/first.json", x=12, W=44), "Result: 14"); out = start("docs/start/times.json"); said("639 work and 55 construction", out); said("gives 42", out, "Result: 42")
+         for w, c, says, pw, pc in re.findall(r"^\| (\d+) \| (\d+) \| `(.*?)` \| (\d+) work, (\d+) construction", text[page], re.M):
+             out = start("docs/start/first.json", W=int(w), C=int(c)); check(f"{says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"W {w}, C {c}: {says}", out)
++        if page.endswith("/PATTERNS.md"):   # its table: each file with two inputs; the first must be the one in the file. And each line of JSON must stand in its file
++            seen, paid, folder = {}, {}, here / "docs/start/patterns"
++            def pooled(pool, v):   # the name of a value in the pool, put there if it is missing
++                entry = v if isinstance(v, int) else ["tuple", [pooled(pool, x) for x in v]]
++                name = next((k for k, x in pool.items() if x == entry), f"mine{len(pool)}"); pool[name] = entry; return name
++            for name, given, says, pw, pc in re.findall(r"^\| `(.*?)` \| `(.*?)` \| `(.*?)` \| (\d+) work, (\d+) construction \|$", text[page], re.M):
++                d = json.loads((folder / name).read_text(encoding="utf-8")); value = json.loads(given.replace("⟨", "[").replace("⟩", "]")); was = d["admissions"]["input"]
++                d["admissions"]["input"] = pooled(d["pool"], value); check(name in seen or d["admissions"]["input"] == was, page, f"{name}: the first input isn't the one in the file")
++                seen[name] = seen.get(name, 0) + 1; paid.setdefault(name, pw); (here / "my.json").write_text(json.dumps(d), encoding="utf-8")
++                out = type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"); check(f"Result: {says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"{name} with {given}: {says}, {pw}, {pc}", out)
++            files = sorted(f.name for f in folder.glob("*.json")); check(sorted(seen) == files and set(seen.values()) == {2}, page, f"two rows for each of {len(files)} files", str(seen))
++            for part in re.split(r"^## ", text[page], flags=re.M):
++                for name in re.findall(r"\(patterns/(.*?)\)", part):
++                    whole = re.sub(r"\s", "", (folder / name).read_text(encoding="utf-8"))
++                    for block in re.findall(r"^```json\n(.*?)^```$", part, re.S | re.M):
++                        for line in block.splitlines(): check(re.sub(r"\s", "", line).rstrip(",") in whole, page, f"{name} has no {line}")
++            for name, words in (("10-check.json", "Checking one place costs {} work"), ("08-first-hit.json", "pattern 8 costs {} for")): check(words.format(paid.get(name)) in text[page], page, f"{name}: {words.format(paid.get(name))}")
+         if page.endswith("03-recursive-sum/README.md"):   # a stop inside the subject of a case_of: a line without a price follows it
+             (here / "my-input.json").write_text('{"data":100,"grant":{"W":1000,"C":200}}', encoding="utf-8")
+             stop = type_in("python3 examples/run.py 03-recursive-sum --input my-input.json"); said("the run stops", stop, "Stopped: work ran out")
+diff --git a/docs/start/patterns/01-compute.json b/docs/start/patterns/01-compute.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fb8e928d1ab3a17e5767370c392c6a4f484c92e
+--- /dev/null
++++ b/docs/start/patterns/01-compute.json
+@@ -0,0 +1,15 @@
++{
++"batch": "patterns", "start": "compute",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"six": 6, "one": 1},
++"admissions": {"input": "six"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "more", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "more", "sites": {
++    "more": ["prim", "add", ["twice", "o"]],
++    "twice": ["prim", "add", ["x1", "x2"]], "x1": ["local", "main.x"], "x2": ["local", "main.x"],
++    "o": ["literal", "one"]}}}}
++}
+diff --git a/docs/start/patterns/02-choose.json b/docs/start/patterns/02-choose.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..904d5b32eccae5f9c4ede044bc20fe8fdf89df3d
+--- /dev/null
++++ b/docs/start/patterns/02-choose.json
+@@ -0,0 +1,15 @@
++{
++"batch": "patterns", "start": "choose",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"six": 6, "ten": 10},
++"admissions": {"input": "six"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "test", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "t2"]], "x2"],
++    "test": ["prim", "compare", ["x1", "t1"]], "x1": ["local", "main.x"], "t1": ["literal", "ten"],
++    "t2": ["literal", "ten"], "x2": ["local", "main.x"]}}}}
++}
+diff --git a/docs/start/patterns/03-two-inputs.json b/docs/start/patterns/03-two-inputs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cee3fb5288e2457f6cb93e0398cde84b98105a80
+--- /dev/null
++++ b/docs/start/patterns/03-two-inputs.json
+@@ -0,0 +1,15 @@
++{
++"batch": "patterns", "start": "two-inputs",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"a": 17, "b": 5, "both": ["tuple", ["a", "b"]], "zero": 0, "one": 1},
++"admissions": {"input": "both"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "minus", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["p"], "root": "minus", "sites": {
++    "minus": ["prim", "sub", ["first", "second"]],
++    "first": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
++    "second": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]}}}}
++}
+diff --git a/docs/start/patterns/04-once.json b/docs/start/patterns/04-once.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4b6a4695402e300556ae67005665275faaef682b
+--- /dev/null
++++ b/docs/start/patterns/04-once.json
+@@ -0,0 +1,16 @@
++{
++"batch": "patterns", "start": "once",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"six": 6},
++"admissions": {"input": "six"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "twice", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "s", "sites": {
++    "s": ["let", "twice", "pair"],
++    "twice": ["prim", "add", ["x1", "x2"]], "x1": ["local", "main.x"], "x2": ["local", "main.x"],
++    "pair": ["tuple", ["s1", "four"]], "s1": ["local", "main.s"],
++    "four": ["prim", "add", ["s2", "s3"]], "s2": ["local", "main.s"], "s3": ["local", "main.s"]}}}}
++}
+diff --git a/docs/start/patterns/05-definition.json b/docs/start/patterns/05-definition.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..25697595193813feddcdaf80478b090f18639e92
+--- /dev/null
++++ b/docs/start/patterns/05-definition.json
+@@ -0,0 +1,18 @@
++{
++"batch": "patterns", "start": "definition",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"six": 6, "ten": 10, "one": 1},
++"admissions": {"input": "six"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "more", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "more", "sites": {
++    "more": ["prim", "add", ["big", "o"]], "o": ["literal", "one"],
++    "big": ["call", "larger", ["x1", "t"]], "x1": ["local", "main.x"], "t": ["literal", "ten"]}},
++  "larger": {"parameters": ["a", "b"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "b2"]], "a2"],
++    "test": ["prim", "compare", ["a1", "b1"]], "a1": ["local", "larger.a"], "b1": ["local", "larger.b"],
++    "a2": ["local", "larger.a"], "b2": ["local", "larger.b"]}}}}
++}
+diff --git a/docs/start/patterns/06-repeat.json b/docs/start/patterns/06-repeat.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8028dd98cc02e5fb26d70bac26a94484b7c6fb48
+--- /dev/null
++++ b/docs/start/patterns/06-repeat.json
+@@ -0,0 +1,20 @@
++{
++"batch": "patterns", "start": "repeat",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"four": 4, "zero": 0, "one": 1},
++"admissions": {"input": "four"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "go", "sites": {
++    "go": ["call", "sum", ["x1", "z"]], "x1": ["local", "main.x"], "z": ["literal", "zero"]}},
++  "sum": {"parameters": ["n", "total"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[1, "done"]], "again"],
++    "test": ["prim", "compare", ["n1", "z"]], "n1": ["local", "sum.n"], "z": ["literal", "zero"],
++    "done": ["local", "sum.total"],
++    "again": ["call", "sum", ["less", "newtotal"]],
++    "less": ["prim", "sub", ["n2", "o"]], "n2": ["local", "sum.n"], "o": ["literal", "one"],
++    "newtotal": ["prim", "add", ["t1", "n3"]], "t1": ["local", "sum.total"], "n3": ["local", "sum.n"]}}}}
++}
+diff --git a/docs/start/patterns/07-walk.json b/docs/start/patterns/07-walk.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e48e1b6fb05aae2f59d927133fa8212afc911d4a
+--- /dev/null
++++ b/docs/start/patterns/07-walk.json
+@@ -0,0 +1,25 @@
++{
++"batch": "patterns", "start": "walk",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"five": 5, "eight": 8, "two": 2, "seven": 7, "list": ["tuple", ["five", "eight", "two", "seven"]], "zero": 0, "one": 1},
++"admissions": {"input": "list"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["t"], "root": "go", "sites": {
++    "go": ["call", "walk", ["t1", "z1", "z2"]], "t1": ["local", "main.t"], "z1": ["literal", "zero"], "z2": ["literal", "zero"]}},
++  "walk": {"parameters": ["t", "i", "best"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "again"]], "done"],
++    "test": ["prim", "compare", ["i1", "count"]], "i1": ["local", "walk.i"], "count": ["length", "t1"], "t1": ["local", "walk.t"],
++    "done": ["local", "walk.best"],
++    "again": ["call", "walk", ["t2", "next", "newbest"]], "t2": ["local", "walk.t"],
++    "next": ["prim", "add", ["i2", "o"]], "i2": ["local", "walk.i"], "o": ["literal", "one"],
++    "newbest": ["call", "larger", ["b1", "entry1"]], "b1": ["local", "walk.best"],
++    "entry1": ["get", "t3", "i3"], "t3": ["local", "walk.t"], "i3": ["local", "walk.i"]}},
++  "larger": {"parameters": ["a", "b"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "b2"]], "a2"],
++    "test": ["prim", "compare", ["a1", "b1"]], "a1": ["local", "larger.a"], "b1": ["local", "larger.b"],
++    "a2": ["local", "larger.a"], "b2": ["local", "larger.b"]}}}}
++}
+diff --git a/docs/start/patterns/08-first-hit.json b/docs/start/patterns/08-first-hit.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..66fcea86640d8bbeac330bbc937527efe2f8c169
+--- /dev/null
++++ b/docs/start/patterns/08-first-hit.json
+@@ -0,0 +1,26 @@
++{
++"batch": "patterns", "start": "first-hit",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"five": 5, "eight": 8, "two": 2, "seven": 7, "list": ["tuple", ["five", "eight", "two", "seven"]], "both": ["tuple", ["list", "two"]],
++  "zero": 0, "one": 1, "empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"]},
++"admissions": {"input": "both"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["p"], "root": "go", "sites": {
++    "go": ["call", "place", ["t", "w", "z"]], "z": ["literal", "zero"],
++    "t": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
++    "w": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]}},
++  "place": {"parameters": ["t", "w", "i"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "read"]], "none1"],
++    "test": ["prim", "compare", ["i1", "count"]], "i1": ["local", "place.i"], "count": ["length", "t1"], "t1": ["local", "place.t"],
++    "none1": ["literal", "none"],
++    "read": ["case_of", "same", "order", [[1, "found"]], "again"],
++    "same": ["prim", "compare", ["field", "w1"]], "w1": ["local", "place.w"],
++    "field": ["get", "t2", "i2"], "t2": ["local", "place.t"], "i2": ["local", "place.i"],
++    "found": ["case", "option", 1, "i3"], "i3": ["local", "place.i"],
++    "again": ["call", "place", ["t3", "w2", "next"]], "t3": ["local", "place.t"], "w2": ["local", "place.w"],
++    "next": ["prim", "add", ["i4", "o"]], "i4": ["local", "place.i"], "o": ["literal", "one"]}}}}
++}
+diff --git a/docs/start/patterns/09-take-apart.json b/docs/start/patterns/09-take-apart.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd6fc3eb1ae08249ea05577dc9fb9d6b70a11a3e
+--- /dev/null
++++ b/docs/start/patterns/09-take-apart.json
+@@ -0,0 +1,29 @@
++{
++"batch": "patterns", "start": "take-apart",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"five": 5, "eight": 8, "two": 2, "seven": 7, "list": ["tuple", ["five", "eight", "two", "seven"]], "both": ["tuple", ["list", "two"]],
++  "zero": 0, "one": 1, "empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"]},
++"admissions": {"input": "both"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "count", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["p"], "root": "look", "sites": {
++    "look": ["case_of", "ask", "option", [[1, "count"]], "nowhere"],
++    "count": ["prim", "add", ["found", "o"]], "found": ["local", "main.look.b0"], "o": ["literal", "one"],
++    "nowhere": ["literal", "zero"],
++    "ask": ["call", "place", ["t", "w", "z"]], "z": ["literal", "zero"],
++    "t": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
++    "w": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]}},
++  "place": {"parameters": ["t", "w", "i"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "read"]], "none1"],
++    "test": ["prim", "compare", ["i1", "count"]], "i1": ["local", "place.i"], "count": ["length", "t1"], "t1": ["local", "place.t"],
++    "none1": ["literal", "none"],
++    "read": ["case_of", "same", "order", [[1, "found"]], "again"],
++    "same": ["prim", "compare", ["field", "w1"]], "w1": ["local", "place.w"],
++    "field": ["get", "t2", "i2"], "t2": ["local", "place.t"], "i2": ["local", "place.i"],
++    "found": ["case", "option", 1, "i3"], "i3": ["local", "place.i"],
++    "again": ["call", "place", ["t3", "w2", "next"]], "t3": ["local", "place.t"], "w2": ["local", "place.w"],
++    "next": ["prim", "add", ["i4", "o"]], "i4": ["local", "place.i"], "o": ["literal", "one"]}}}}
++}
+diff --git a/docs/start/patterns/10-check.json b/docs/start/patterns/10-check.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c52c9dd401398f3dca81b242f3b143cbc3062219
+--- /dev/null
++++ b/docs/start/patterns/10-check.json
+@@ -0,0 +1,23 @@
++{
++"batch": "patterns", "start": "check",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"five": 5, "eight": 8, "two": 2, "seven": 7, "list": ["tuple", ["five", "eight", "two", "seven"]],
++  "claim": ["tuple", ["list", "two", "two"]],
++  "zero": 0, "one": 1, "empty": ["tuple", []], "no": ["case", "truth", 2, 0, "empty"], "yes": ["case", "truth", 2, 1, "empty"]},
++"admissions": {"input": "claim"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "same", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["c"], "root": "go", "sites": {
++    "go": ["call", "sure", ["same"]],
++    "same": ["prim", "compare", ["there", "wanted"]],
++    "there": ["get", "t", "place"], "t": ["get", "c1", "i0"], "c1": ["local", "main.c"], "i0": ["literal", "zero"],
++    "place": ["get", "c2", "i2"], "c2": ["local", "main.c"], "i2": ["literal", "two"],
++    "wanted": ["get", "c3", "i1"], "c3": ["local", "main.c"], "i1": ["literal", "one"]}},
++  "sure": {"parameters": ["answer"], "rules": [
++    {"patterns": [["con", "order", 1, []]], "body": "y"},
++    {"patterns": [["var", "other"]], "body": "n"}], "sites": {
++    "y": ["literal", "yes"], "n": ["literal", "no"]}}}}
++}
