@@ -1,9 +1,9 @@
 diff --git a/docs/start/RUN-SHEET.md b/docs/start/RUN-SHEET.md
 new file mode 100644
-index 0000000..259ff5b
+index 0000000..1815f72
 --- /dev/null
 +++ b/docs/start/RUN-SHEET.md
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,43 @@
 +# Keep a run: the run sheet
 +
 +*Which program and which input do these lines belong to, and did the run finish?*
@@ -22,7 +22,9 @@ index 0000000..259ff5b
 +finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
 +```
 +
-+Each run needs a new folder. Two fingerprints follow, that of the program and that of the sheet. Send somebody the folder one way and the sheet's fingerprint another way, and they can see that nothing was changed since. For the other observer, write `linked-exact` at the end. On Windows, write `py -3` for `python3`, and name your `evaluator.exe`.
++Two more lines give the fingerprints of the `program` and of the `sheet`. Each run needs a new folder. For the longer lines of the observer `linked-exact`, write that word at the end of the command. On Windows, write `py -3` for `python3`, and name your `evaluator.exe`.
++
++If you send somebody the folder, send the fingerprint of the sheet by another way. If a check there prints the same one, nothing was changed since.
 +
 +## Check one
 +
@@ -31,26 +33,26 @@ index 0000000..259ff5b
 +python3 docs/start/run_sheet.py check ../my-run ../loom-linux/evaluator
 +```
 +
-+The first only looks at the files. The second also runs the start again, with a program that you trust, and compares every byte.
++The first only compares what is in the folder. The second also runs the start again, with your own program, compares every byte, and says whether yours is the program that the sheet names. A run that didn't finish isn't run again.
 +
 +| It says | Exit | Meaning |
 +|---|---|---|
-+| `finished` | 0 | The program read the whole start, ended without a complaint, and its last line is an end: a result, a stop, or no rule that fits. |
-+| `refused` | 2 | The start wasn't run, for the reason shown. Read it: a program that ran out of memory can end like this too. |
-+| `unfinished` | 3 | It broke off, took more than 60 seconds, wrote more than 64 MB, or its lines aren't those of a whole run of this start. That says nothing about the result. |
-+| `No:` | 1 | There is no sheet, or something doesn't fit: a changed file, or a second run with other bytes. |
++| `finished` | 0 | The program read the whole start and ended without a complaint. Its last line is an end: a result, a stop, or no rule that fits. |
++| `refused` | 2 | The start wasn't run, for the reason shown. Read it: a program that ran out of memory or disk can end like this too. |
++| `unfinished` | 3 | It broke off, took more than 60 seconds, wrote more than 64 MB, or left lines that can't be a whole run of this start. That says nothing about the result. |
++| `No:` | 1 | No sheet could be made or found, or something doesn't fit: a changed file, or a second run with other bytes. |
 +
-+**A yes means** that the files are the ones the sheet names. After a second run it also means that your program gives these very lines for this start.
++**What a yes means.** The files are the ones the sheet names, and by the sheet the run ended as it says. After a second run: your program gives these very lines for this start.
 +
-+**It doesn't mean** that the result or any line is right, or that the run ever took place: anybody can write a sheet. It doesn't cover libraries, or programs that the program starts.
++**What it doesn't mean.** That the result or any line is right. Without a second run it also doesn't mean that no line is missing just before the end, that the lines come from this start, or that the run took place: anybody can write a sheet. It doesn't cover libraries, or other programs that the program starts.
 +
 +It works for the starts of every edition, and for any program that is called like the reference evaluator. Scripts and compiled Loom programs can't have a sheet yet.
 diff --git a/docs/start/run_sheet.py b/docs/start/run_sheet.py
 new file mode 100644
-index 0000000..37a83e9
+index 0000000..a6b2502
 --- /dev/null
 +++ b/docs/start/run_sheet.py
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,106 @@
 +#!/usr/bin/env python3
 +"""Run a start and keep the run record together: the start, the lines and the run sheet. Or check such a folder.
 +  python3 run_sheet.py run START.json NEW-FOLDER PROGRAM [ordinary|linked-exact]
@@ -74,7 +76,7 @@ index 0000000..37a83e9
 +    except (ValueError, KeyError, TypeError, AttributeError, RecursionError): return "start/unread"   # the evaluator names the fault
 +
 +def stop(p):
-+    """End the program and what it started. On Windows a child whose parent has already ended isn't found."""
++    """End the program and what it started. Not found: a child in a session of its own, and on Windows one whose parent has already ended."""
 +    try:
 +        if os.name != "nt": os.killpg(p.pid, signal.SIGKILL)
 +        elif p.poll() is None: subprocess.run([os.environ.get("SYSTEMROOT", r"C:\Windows") + r"\System32\taskkill.exe", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
@@ -85,9 +87,9 @@ index 0000000..37a83e9
 +    """Run the start. Gives what was seen: the sheet without its verdict, and the bytes of the three files."""
 +    program = P(os.path.abspath(program)); build = program.read_bytes()   # this very file is started: no search, and no .exe added
 +    need(LEAD or build[:2] != b"#!" and program.suffix.lower() not in (".bat", ".cmd"), "PROGRAM is a script: the sheet would not name what the script starts")
-+    with tempfile.TemporaryFile(buffering=0) as give, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:   # out of everybody's reach
++    with tempfile.TemporaryFile(buffering=0) as give, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:   # not in the folder, where somebody could change them
 +        give.write(raw); give.seek(0); stopped = None
-+        call = [*LEAD, str(program), key(raw), observer, "program-stdin", str(len(raw))]
++        k = key(raw); call = [*LEAD, str(program), k if os.name == "nt" else k.encode(), observer, "program-stdin", str(len(raw))]
 +        p = subprocess.Popen(call, executable=call[0], stdin=give, stdout=out, stderr=err, start_new_session=os.name != "nt")
 +        try:
 +            late = time.monotonic() + SECONDS; much = lambda: max(os.fstat(f.fileno()).st_size for f in (out, err)) > MOST
@@ -138,7 +140,8 @@ index 0000000..37a83e9
 +    for k, n in KEPT.items(): need(mark(files[k]) == s[k], f"{n} isn't the file that the sheet names")
 +    ended, why = verdict(s, files); need(ended == s["ended"], f"the sheet says {s['ended']}, but the files say {ended}: {why}")
 +    print("The files are those that the sheet names.")
-+    if program and ended != "unfinished":
++    if program and ended == "unfinished": print("It didn't finish, so it isn't run again.")
++    elif program:
 +        again, _ = ask(files["start"], s["observer"], program)
 +        print("Run again with", "the same program." if again["program"] == s["program"] else "ANOTHER program than the sheet names.")
 +        other = [k for k in ("exit", "record", "stderr", "stopped") if again[k] != s[k]]; need(not other, "the new run differs in: " + ", ".join(other)); print("It gives the same bytes.")
@@ -149,18 +152,19 @@ index 0000000..37a83e9
 +    s, why, sheet = (run if a[0] == "run" else check)(*a[1:])
 +    print(f"{s['ended']}: {why}\nprogram {s['program']['sha256']}\nsheet   {sheet}"); return {"finished": 0, "refused": 2, "unfinished": 3}[s["ended"]]
 +if __name__ == "__main__":
-+    for f in (sys.stdout, sys.stderr): f.reconfigure(errors="backslashreplace")   # a Windows console can't show every letter
-+    for name in ("SIGTERM", "SIGHUP"):                     # so that the program is ended too
-+        if hasattr(signal, name): signal.signal(getattr(signal, name), lambda *_: sys.exit("No sheet: ended from outside"))
++    for f in (sys.stdout, sys.stderr): f and f.reconfigure(errors="backslashreplace")   # not every output can take every letter
++    for name in ("SIGTERM", "SIGHUP", "SIGQUIT", "SIGBREAK"):   # so that the program is ended too. nohup stays as it is
++        if hasattr(signal, name) and signal.getsignal(getattr(signal, name)) != signal.SIG_IGN: signal.signal(getattr(signal, name), lambda *_: sys.exit("No sheet: ended from outside"))
++    if hasattr(signal, "SIGCHLD"): signal.signal(signal.SIGCHLD, signal.SIG_DFL)   # if the caller ignored it, every exit code would read 0
 +    try: sys.exit(main(sys.argv[1:]))
 +    except (OSError, ValueError, KeyError, TypeError, RecursionError) as why: sys.exit(f"No: {why}")
 +    except KeyboardInterrupt: sys.exit("No sheet: ended from outside")
 diff --git a/docs/start/test_run_sheet.py b/docs/start/test_run_sheet.py
 new file mode 100644
-index 0000000..583ee4b
+index 0000000..b7cb4a0
 --- /dev/null
 +++ b/docs/start/test_run_sheet.py
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,104 @@
 +#!/usr/bin/env python3
 +"""Tests of run_sheet.py, on Linux and Windows, without an evaluator: a small Python program plays one with a mishap.
 +usage: python3 docs/start/test_run_sheet.py          exit 0: all as expected"""
@@ -197,7 +201,7 @@ index 0000000..583ee4b
 +if mode == "exit 3 at the very end": sys.exit(3)
 +if mode == "a warning": err.write(b"warning: low storage\n")
 +if mode == "is killed": err.flush(); os.kill(os.getpid(), 9)
-+if mode == "hangs": time.sleep(30)
++if mode.startswith("hangs"): time.sleep(30 if mode == "hangs" else 1.5)
 +if mode == "leaves a child": subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1); print('late')"])
 +if mode == "its child hangs too": subprocess.run([sys.executable, "-c", "import os, sys, time; open(sys.argv[1], 'w').write(str(os.getpid())); time.sleep(30)", os.environ["PID"]])
 +if mode == "changes its file": open(sys.argv[0], "a").write("# another build\n")
@@ -247,13 +251,21 @@ index 0000000..583ee4b
 +        kept = (good / name).read_bytes(); other = (t / "b" / name).read_bytes() if name in ("record.jsonl", "run.json") else kept + b" "
 +        (good / name).write_bytes(other); got = attempt(r.check, good); test(name + " of another run", got.startswith("no: "), got); (good / name).write_bytes(kept)
 +    sheet = (good / "run.json").read_bytes(); (good / "run.json").write_bytes(sheet[:-5]); test("a sheet cut short", attempt(r.check, good) != F); (good / "run.json").write_bytes(sheet)
-+    make("nothing", "c"); s = (t / "c/run.json").read_bytes(); (t / "c/run.json").write_bytes(s.replace(b"unfinished", b"finished")); test("a better ending written into the sheet", "the files say unfinished" in attempt(r.check, t / "c"))
++    make("nothing", "c"); said.clear(); test("an unfinished run isn't run again, and the check says so", attempt(r.check, t / "c", player) == U and "It didn't finish, so it isn't run again." in said); s = (t / "c/run.json").read_bytes(); (t / "c/run.json").write_bytes(s.replace(b"unfinished", b"finished")); test("a better ending written into the sheet", "the files say unfinished" in attempt(r.check, t / "c"))
 +    test("a mistyped observer", make("good", "d", "ordinery")[2] == NO and not (t / "d").exists())
 +    r.LEAD[:] = []; script = t / "x.cmd"; script.write_bytes(b"#!/bin/sh\n"); script.chmod(0o755); test("a script is no program", attempt(r.run, start, t / "e", script) == NO and not (t / "e").exists())
 +    if os.name != "nt":            # the tool itself is ended from outside
-+        os.environ["MODE"] = "its child hangs too"; (t / "pid").unlink()
-+        p = subprocess.Popen([sys.executable, "-B", "-c", f"import runpy, sys; sys.argv = ['', 'run', {str(start)!r}, {str(t / 'f')!r}, {str(player)!r}]; s = open({r.__file__!r}).read().replace('LEAD = []', 'LEAD = [sys.executable]'); exec(compile(s, 'x', 'exec'))"], stderr=subprocess.PIPE)
-+        while not (t / "pid").exists() or not (t / "pid").read_text(): time.sleep(0.05)
-+        pid = (t / "pid").read_text(); p.send_signal(signal.SIGTERM); p.communicate(); time.sleep(0.3)
-+        test("ended from outside: no sheet, no folder", p.returncode == 1 and not (t / "f").exists()); test("ended from outside: nothing goes on", not P(f"/proc/{pid}").exists() or ") Z" in P(f"/proc/{pid}/stat").read_text())
++        def tool(mode, folder, **more):
++            os.environ["MODE"] = mode
++            return subprocess.Popen([sys.executable, "-B", "-c", f"import sys; sys.argv = ['', 'run', {str(start)!r}, {str(t / folder)!r}, {str(player)!r}]; s = open({r.__file__!r}, encoding='utf-8').read().replace('LEAD = []', 'LEAD = [sys.executable]'); exec(compile(s, 'x', 'exec'))"], stderr=subprocess.PIPE, **more)
++        for name in ("SIGTERM", "SIGQUIT", "SIGINT"):
++            (t / "pid").unlink(missing_ok=True); p = tool("its child hangs too", name)
++            for _ in range(200): time.sleep(0 if (t / "pid").exists() and (t / "pid").read_text() else 0.05)
++            pid = (t / "pid").read_text() if (t / "pid").exists() else "1"; p.send_signal(getattr(signal, name)); p.communicate(); time.sleep(0.3)
++            test(name + ": no sheet, no folder", p.returncode == 1 and not (t / name).exists()); test(name + ": nothing goes on", not P(f"/proc/{pid}").exists() or ") Z" in P(f"/proc/{pid}/stat").read_text())
++        p = tool("exit 3 at the very end", "g", stdout=subprocess.DEVNULL, preexec_fn=lambda: signal.signal(signal.SIGCHLD, signal.SIG_IGN)); p.communicate(); test("the caller ignores SIGCHLD", p.returncode == 3, p.returncode)
++        p = tool("good", "h", preexec_fn=lambda: os.close(1)); got = p.communicate()[1]; test("no standard output", p.returncode == 0, got)
++        p = tool("hangs a little", "i", stdout=subprocess.DEVNULL, preexec_fn=lambda: signal.signal(signal.SIGHUP, signal.SIG_IGN)); time.sleep(0.5); p.send_signal(signal.SIGHUP); p.communicate(); test("nohup", p.returncode == 0, p.returncode)
++        start.write_bytes(start.read_bytes().replace(b'"b"', '"ä"'.encode())); p = tool("good", "j", stdout=subprocess.DEVNULL, env={**os.environ, "MODE": "good", "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}); got = p.communicate()[1]
++        test("a letter in the key, whatever the locale", p.returncode == 3 and (t / "j/run.json").exists(), got)      # unfinished: the player always writes the label b
 +print("\n".join(bad)); print(f"{count - len(bad)} as expected, {len(bad)} not"); sys.exit(1 if bad else 0)

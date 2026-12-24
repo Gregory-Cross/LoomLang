@@ -37,7 +37,12 @@ FAULTS = {
  "the sheet names python and not the program": ('"program": mark(build)', '"program": mark(P(sys.executable).read_bytes())'),
  "any observer is taken": ('need(observer in ("ordinary", "linked-exact")', 'need(True'),
  "children live on": ('if os.name != "nt": os.killpg(p.pid, signal.SIGKILL)', 'if False: pass'),
- "the tool dies without ending the program": ('for name in ("SIGTERM", "SIGHUP"):', 'for name in ():'),
+ "the tool dies without ending the program": ('for name in ("SIGTERM", "SIGHUP", "SIGQUIT", "SIGBREAK"):', 'for name in ():'),
+ "a caller that ignores SIGCHLD": ('signal.signal(signal.SIGCHLD, signal.SIG_DFL)', 'pass'),
+ "nohup is undone": (' != signal.SIG_IGN:', ' != 0:'),
+ "the key in the letters of the locale": ('k if os.name == "nt" else k.encode()', 'k'),
+ "no standard output": ('f and f.reconfigure', 'f.reconfigure'),
+ "a second run is left out in silence": ('print("It didn\'t finish, so it isn\'t run again.")', 'pass'),
 }
 def run(item):
     name, (old, new) = item

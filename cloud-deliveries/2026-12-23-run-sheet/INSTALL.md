@@ -49,7 +49,7 @@ py -3 docs\start\test_run_sheet.py
 $LASTEXITCODE
 ```
 
-Expected: `WINLINE`, then `0`. Then the other nine checks of [WINDOWS.md](WINDOWS.md).
+Expected: `162 as expected, 0 not`, then `0`. Then the other nine checks of [WINDOWS.md](WINDOWS.md).
 
 **5. On a Linux machine** with OCaml, before the commit: `python3 docs/start/check_pages.py`, about 20 seconds. Expected: `89 as printed, 0 not`.
 

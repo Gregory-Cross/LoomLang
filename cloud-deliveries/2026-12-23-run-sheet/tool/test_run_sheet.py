@@ -34,7 +34,7 @@ if mode == "exit 2 without a word": sys.exit(2)
 if mode == "exit 3 at the very end": sys.exit(3)
 if mode == "a warning": err.write(b"warning: low storage\n")
 if mode == "is killed": err.flush(); os.kill(os.getpid(), 9)
-if mode == "hangs": time.sleep(30)
+if mode.startswith("hangs"): time.sleep(30 if mode == "hangs" else 1.5)
 if mode == "leaves a child": subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1); print('late')"])
 if mode == "its child hangs too": subprocess.run([sys.executable, "-c", "import os, sys, time; open(sys.argv[1], 'w').write(str(os.getpid())); time.sleep(30)", os.environ["PID"]])
 if mode == "changes its file": open(sys.argv[0], "a").write("# another build\n")
@@ -84,13 +84,21 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         kept = (good / name).read_bytes(); other = (t / "b" / name).read_bytes() if name in ("record.jsonl", "run.json") else kept + b" "
         (good / name).write_bytes(other); got = attempt(r.check, good); test(name + " of another run", got.startswith("no: "), got); (good / name).write_bytes(kept)
     sheet = (good / "run.json").read_bytes(); (good / "run.json").write_bytes(sheet[:-5]); test("a sheet cut short", attempt(r.check, good) != F); (good / "run.json").write_bytes(sheet)
-    make("nothing", "c"); s = (t / "c/run.json").read_bytes(); (t / "c/run.json").write_bytes(s.replace(b"unfinished", b"finished")); test("a better ending written into the sheet", "the files say unfinished" in attempt(r.check, t / "c"))
+    make("nothing", "c"); said.clear(); test("an unfinished run isn't run again, and the check says so", attempt(r.check, t / "c", player) == U and "It didn't finish, so it isn't run again." in said); s = (t / "c/run.json").read_bytes(); (t / "c/run.json").write_bytes(s.replace(b"unfinished", b"finished")); test("a better ending written into the sheet", "the files say unfinished" in attempt(r.check, t / "c"))
     test("a mistyped observer", make("good", "d", "ordinery")[2] == NO and not (t / "d").exists())
     r.LEAD[:] = []; script = t / "x.cmd"; script.write_bytes(b"#!/bin/sh\n"); script.chmod(0o755); test("a script is no program", attempt(r.run, start, t / "e", script) == NO and not (t / "e").exists())
     if os.name != "nt":            # the tool itself is ended from outside
-        os.environ["MODE"] = "its child hangs too"; (t / "pid").unlink()
-        p = subprocess.Popen([sys.executable, "-B", "-c", f"import runpy, sys; sys.argv = ['', 'run', {str(start)!r}, {str(t / 'f')!r}, {str(player)!r}]; s = open({r.__file__!r}).read().replace('LEAD = []', 'LEAD = [sys.executable]'); exec(compile(s, 'x', 'exec'))"], stderr=subprocess.PIPE)
-        while not (t / "pid").exists() or not (t / "pid").read_text(): time.sleep(0.05)
-        pid = (t / "pid").read_text(); p.send_signal(signal.SIGTERM); p.communicate(); time.sleep(0.3)
-        test("ended from outside: no sheet, no folder", p.returncode == 1 and not (t / "f").exists()); test("ended from outside: nothing goes on", not P(f"/proc/{pid}").exists() or ") Z" in P(f"/proc/{pid}/stat").read_text())
+        def tool(mode, folder, **more):
+            os.environ["MODE"] = mode
+            return subprocess.Popen([sys.executable, "-B", "-c", f"import sys; sys.argv = ['', 'run', {str(start)!r}, {str(t / folder)!r}, {str(player)!r}]; s = open({r.__file__!r}, encoding='utf-8').read().replace('LEAD = []', 'LEAD = [sys.executable]'); exec(compile(s, 'x', 'exec'))"], stderr=subprocess.PIPE, **more)
+        for name in ("SIGTERM", "SIGQUIT", "SIGINT"):
+            (t / "pid").unlink(missing_ok=True); p = tool("its child hangs too", name)
+            for _ in range(200): time.sleep(0 if (t / "pid").exists() and (t / "pid").read_text() else 0.05)
+            pid = (t / "pid").read_text() if (t / "pid").exists() else "1"; p.send_signal(getattr(signal, name)); p.communicate(); time.sleep(0.3)
+            test(name + ": no sheet, no folder", p.returncode == 1 and not (t / name).exists()); test(name + ": nothing goes on", not P(f"/proc/{pid}").exists() or ") Z" in P(f"/proc/{pid}/stat").read_text())
+        p = tool("exit 3 at the very end", "g", stdout=subprocess.DEVNULL, preexec_fn=lambda: signal.signal(signal.SIGCHLD, signal.SIG_IGN)); p.communicate(); test("the caller ignores SIGCHLD", p.returncode == 3, p.returncode)
+        p = tool("good", "h", preexec_fn=lambda: os.close(1)); got = p.communicate()[1]; test("no standard output", p.returncode == 0, got)
+        p = tool("hangs a little", "i", stdout=subprocess.DEVNULL, preexec_fn=lambda: signal.signal(signal.SIGHUP, signal.SIG_IGN)); time.sleep(0.5); p.send_signal(signal.SIGHUP); p.communicate(); test("nohup", p.returncode == 0, p.returncode)
+        start.write_bytes(start.read_bytes().replace(b'"b"', '"ä"'.encode())); p = tool("good", "j", stdout=subprocess.DEVNULL, env={**os.environ, "MODE": "good", "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}); got = p.communicate()[1]
+        test("a letter in the key, whatever the locale", p.returncode == 3 and (t / "j/run.json").exists(), got)      # unfinished: the player always writes the label b
 print("\n".join(bad)); print(f"{count - len(bad)} as expected, {len(bad)} not"); sys.exit(1 if bad else 0)

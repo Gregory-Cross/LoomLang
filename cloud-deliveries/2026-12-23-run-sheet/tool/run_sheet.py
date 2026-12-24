@@ -21,7 +21,7 @@ def key(raw):
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError): return "start/unread"   # the evaluator names the fault
 
 def stop(p):
-    """End the program and what it started. On Windows a child whose parent has already ended isn't found."""
+    """End the program and what it started. Not found: a child in a session of its own, and on Windows one whose parent has already ended."""
     try:
         if os.name != "nt": os.killpg(p.pid, signal.SIGKILL)
         elif p.poll() is None: subprocess.run([os.environ.get("SYSTEMROOT", r"C:\Windows") + r"\System32\taskkill.exe", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
@@ -32,9 +32,9 @@ def ask(raw, observer, program):
     """Run the start. Gives what was seen: the sheet without its verdict, and the bytes of the three files."""
     program = P(os.path.abspath(program)); build = program.read_bytes()   # this very file is started: no search, and no .exe added
     need(LEAD or build[:2] != b"#!" and program.suffix.lower() not in (".bat", ".cmd"), "PROGRAM is a script: the sheet would not name what the script starts")
-    with tempfile.TemporaryFile(buffering=0) as give, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:   # out of everybody's reach
+    with tempfile.TemporaryFile(buffering=0) as give, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:   # not in the folder, where somebody could change them
         give.write(raw); give.seek(0); stopped = None
-        call = [*LEAD, str(program), key(raw), observer, "program-stdin", str(len(raw))]
+        k = key(raw); call = [*LEAD, str(program), k if os.name == "nt" else k.encode(), observer, "program-stdin", str(len(raw))]
         p = subprocess.Popen(call, executable=call[0], stdin=give, stdout=out, stderr=err, start_new_session=os.name != "nt")
         try:
             late = time.monotonic() + SECONDS; much = lambda: max(os.fstat(f.fileno()).st_size for f in (out, err)) > MOST
@@ -85,7 +85,8 @@ def check(folder, program=None):
     for k, n in KEPT.items(): need(mark(files[k]) == s[k], f"{n} isn't the file that the sheet names")
     ended, why = verdict(s, files); need(ended == s["ended"], f"the sheet says {s['ended']}, but the files say {ended}: {why}")
     print("The files are those that the sheet names.")
-    if program and ended != "unfinished":
+    if program and ended == "unfinished": print("It didn't finish, so it isn't run again.")
+    elif program:
         again, _ = ask(files["start"], s["observer"], program)
         print("Run again with", "the same program." if again["program"] == s["program"] else "ANOTHER program than the sheet names.")
         other = [k for k in ("exit", "record", "stderr", "stopped") if again[k] != s[k]]; need(not other, "the new run differs in: " + ", ".join(other)); print("It gives the same bytes.")
@@ -96,9 +97,10 @@ def main(a):
     s, why, sheet = (run if a[0] == "run" else check)(*a[1:])
     print(f"{s['ended']}: {why}\nprogram {s['program']['sha256']}\nsheet   {sheet}"); return {"finished": 0, "refused": 2, "unfinished": 3}[s["ended"]]
 if __name__ == "__main__":
-    for f in (sys.stdout, sys.stderr): f.reconfigure(errors="backslashreplace")   # a Windows console can't show every letter
-    for name in ("SIGTERM", "SIGHUP"):                     # so that the program is ended too
-        if hasattr(signal, name): signal.signal(getattr(signal, name), lambda *_: sys.exit("No sheet: ended from outside"))
+    for f in (sys.stdout, sys.stderr): f and f.reconfigure(errors="backslashreplace")   # not every output can take every letter
+    for name in ("SIGTERM", "SIGHUP", "SIGQUIT", "SIGBREAK"):   # so that the program is ended too. nohup stays as it is
+        if hasattr(signal, name) and signal.getsignal(getattr(signal, name)) != signal.SIG_IGN: signal.signal(getattr(signal, name), lambda *_: sys.exit("No sheet: ended from outside"))
+    if hasattr(signal, "SIGCHLD"): signal.signal(signal.SIGCHLD, signal.SIG_DFL)   # if the caller ignored it, every exit code would read 0
     try: sys.exit(main(sys.argv[1:]))
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as why: sys.exit(f"No: {why}")
     except KeyboardInterrupt: sys.exit("No sheet: ended from outside")
