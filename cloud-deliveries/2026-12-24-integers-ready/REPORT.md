@@ -20,7 +20,7 @@ The one idea: turning over all digits of n gives −1−n, and a step can do tha
 | 1 | [BEFORE.md](BEFORE.md) | pushed before I opened the draft or its reading. The task's text had already told me four findings of that reading |
 | 2, 3 | CHOICES.md | each program and price in it was run |
 | 4 | PAGE.md, 1 | done |
-| 5 | PRICES.md, STEPS.md | the steps carried out for 137,840 pairs of numbers, both signs: result, count, digits read and room as priced, 0 wrong |
+| 5 | PRICES.md, STEPS.md | the steps carried out for 138,204 pairs of numbers, both signs: result, count, digits read and room as priced, 0 wrong |
 | 6 | [answers.tsv](questions/answers.tsv) | 180 questions: the draft's 120, the reader's 30, 30 of mine for what they don't ask. With other choices these change: two kinds 16, undefined 7, stop 7, `sub` below 0 3, sign and size 58, no digits below 0 44. A subagent that was told to read only the page answered 40, **40 right** (one, a refused document, in other words) |
 | 7 | [ops.py](model/ops.py), [run.py](model/run.py) | 12 changes planted one at a time, **each noticed** by 1 to 58 questions ([faults.txt](model/faults.txt)). Two of them, `sub` below 0 and `get` from the end, only by my own 30 |
 | 8 | OWNER.md | five choices |
