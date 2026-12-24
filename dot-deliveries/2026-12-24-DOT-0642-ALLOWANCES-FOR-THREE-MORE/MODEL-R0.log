@@ -1,0 +1,25 @@
+{"id": "08-2", "number": "08", "grant": [1011, 60], "paid": [189, 15], "return_model": ["case", "prime", 0, []], "tariffs": {"entry": [1, 0, 1], "local": [12, 0, 12], "length": [5, 3, 2], "literal": [15, 0, 15], "compare": [149, 12, 6], "get": [6, 0, 2], "call": [1, 0, 1]}, "ratio": [5.349206349206349, 4.0], "bounded": true}
+{"id": "08-3", "number": "08", "grant": [36441, 2723], "paid": [1927, 138], "return_model": ["case", "prime", 0, []], "tariffs": {"entry": [1, 0, 1], "local": [147, 0, 147], "length": [14, 9, 5], "literal": [111, 0, 111], "compare": [1384, 112, 56], "get": [35, 0, 11], "call": [14, 0, 14], "sub": [110, 5, 4], "add": [106, 9, 4], "tuple": [5, 3, 1]}, "ratio": [18.910742086144264, 19.731884057971016], "bounded": true}
+{"id": "08-5", "number": "08", "grant": [48849, 3694], "paid": [4111, 293], "return_model": ["case", "prime", 0, []], "tariffs": {"entry": [1, 0, 1], "local": [333, 0, 333], "length": [14, 9, 5], "literal": [177, 0, 177], "compare": [2498, 194, 97], "get": [71, 0, 23], "call": [33, 0, 33], "sub": [345, 14, 11], "add": [601, 58, 21], "tuple": [38, 18, 6]}, "ratio": [11.882510338117246, 12.607508532423209], "bounded": true}
+{"id": "08-7", "number": "08", "grant": [105996, 7996], "paid": [8626, 630], "return_model": ["case", "prime", 0, []], "tariffs": {"entry": [1, 0, 1], "local": [695, 0, 695], "length": [30, 20, 10], "literal": [379, 0, 379], "compare": [5252, 414, 207], "get": [159, 0, 51], "call": [68, 0, 68], "sub": [788, 34, 27], "add": [1144, 111, 41], "tuple": [110, 51, 17]}, "ratio": [12.28796661256666, 12.692063492063491], "bounded": true}
+{"id": "08-11", "number": "08", "grant": [154040, 12067], "paid": [12701, 911], "return_model": ["case", "prime", 0, []], "tariffs": {"entry": [1, 0, 1], "local": [1028, 0, 1028], "length": [30, 20, 10], "literal": [487, 0, 487], "compare": [7341, 556, 278], "get": [219, 0, 71], "call": [102, 0, 102], "sub": [1159, 51, 36], "add": [2175, 215, 71], "tuple": [159, 69, 23]}, "ratio": [12.128178883552476, 13.245883644346872], "bounded": true}
+Traceback (most recent call last):
+  File "model.py", line 34, in <module>
+    x=prediction(r);o.append(x);print(json.dumps(x),flush=True)
+      ^^^^^^^^^^^^^
+  File "model.py", line 25, in prediction
+    b={'08':prime,'10':pell,'12':eisen}[n](p,d)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "formulas.py", line 52, in pell
+    total=plus((1,0),f.cost('main',D,isnat=helper(D),eqtag=f.cost('eqtag',D),mul=mul(B+1,B+1)))
+                                           ^^^^^^^^^
+  File "formulas.py", line 49, in helper
+    return f.cost('isnat',D,orderNat=f.cost('orderNat',D))
+                                     ^^^^^^^^^^^^^^^^^^^^
+  File "formulas.py", line 35, in cost
+    def cost(self,n,D,**w):return self.local(n,D,tuple(sorted(w.items())))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "formulas.py", line 34, in local
+    return go(self.p[name]['root'])
+              ~~~~~~~~~~~~^^^^^^^^
+KeyError: 'root'

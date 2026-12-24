@@ -1,0 +1,4 @@
+# R2 shift-bound exploratory tightening
+R1 shift-1 missed utility (all five rows >30x). Before any R2 calculation, tighten structural overcounts rather than fitting to paid values. For each Horner stage j, bound polynomial lengths by j+1 and coefficient width by original B+j+3. Only two nonempty f_mul bodies (first factor x+1), one terminal; terminal has no scale/add recursive sub-bodies. f_scale and f_add charge their maximum local body on each list cell plus terminal; f_add at most j+2 cells. f_shift has one addition, one multiply, and one cons per nonempty input cell plus one terminal. Use actual known shift branch only. Other 08/10/12-shift0 formulas remain R1.
+Prediction: reduce shift-1 ratios; still no universal <=30 theorem. Retain any >30 and all earlier evidence; separate results. No source modification.
+Thu Dec 24 19:13:41 UTC 2026

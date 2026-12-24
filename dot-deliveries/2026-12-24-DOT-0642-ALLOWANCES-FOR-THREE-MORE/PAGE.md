@@ -1,0 +1,6 @@
+# Proposed visitor sentences (not adopted)
+**08, E3 prime proof tree:** A shaped tree admits a draft estimate using the local number widths, row counts, exponents and factor-subtrees; no proved number yet in this edition, use exact count if it finishes.
+**10, E3 Pell:** A shaped period admits a draft estimate using the row count, row widths, proposed answer widths and continuant growth; no proved number yet, use exact count if it finishes.
+**12, E3 polynomial:** The unshifted Eisenstein case admits a draft estimate from coefficient count and maximum width; shifted and modular cases have no useful size estimate here, and no proved number yet for any mode; use exact count if it finishes.
+
+Do not treat the estimate as a host resource promise. Work and construction are separate, and an unfunded run has no mathematical answer. formulas.py produces the author draft bounds for exactly the pinned source and stated shapes; it does not establish a theorem on actual Runs. The ordinary count model adds the tariff of each event with no grant and returns a pair only on completion within its own cap. A proposed entry should preserve no proved number unless the full source-to-price proof is checked. It may display a draft separately. Exact count is not a mathematical proof or a substitute for evaluator.
