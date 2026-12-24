@@ -1,0 +1,2057 @@
+diff --git a/examples/13-code-distance/README.md b/examples/13-code-distance/README.md
+index ae51119a54be034121464cc408903ba88140d6f2..72c91198575975ebb46a1f38e1dff1e81bd74714 100644
+--- a/examples/13-code-distance/README.md
++++ b/examples/13-code-distance/README.md
+@@ -11,6 +11,13 @@ The certificate has two parts:
+ 
+ The second input claims d = 4 and is rejected.
+ 
++**How much to allow.** For m rows of n places, take B, the number of binary digits of the largest of 6, n, m, 2^m and d; q, the number of binary digits of 4B + 4; and k = (n + 3) · (2^m + 3m + 4). This is always enough, right certificate or wrong, if all its rows have the right length and hold only 0 and 1 ([proved](../../reference/lean/E3-shelf/README.md)):
++
++- work: k · (25B + 20q + 62)
++- construction: k · (2B + 6)
++
++For the first input m = 1, n = 3 and d = 3, so B = 3, q = 5 and k = 54: 12798 and 648, about three times what the run pays.
++
+ Try 0 in place of the first 1 in G and leave the certificate as it is: not shown.
+ 
+ | Input | Ending | Paid |
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index e5e01071a4e24529773b379f57e0ea7f0014bc74..157238eeea87f903c1d01caa9f9a2e70a3340b25 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -23,6 +23,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 11, less than its page claims | `rotationRun` | [Shelf/Planar/Proved.lean](Shelf/Planar/Proved.lean) |
+ | 12 | `irreducibleRun` | [Shelf/Poly/Proved.lean](Shelf/Poly/Proved.lean) |
+ | 13 | `distanceRun` | [Shelf/Code/Proved.lean](Shelf/Code/Proved.lean) |
++| 13, how much to allow | `enough` | [Shelf/Code/Price/Allowance.lean](Shelf/Code/Price/Allowance.lean) |
+ | 14 | `typedReturns`, `typedAnyReturn` | [Shelf/Table/Typed.lean](Shelf/Table/Typed.lean) |
+ 
+ ## What is proved
+@@ -80,6 +81,7 @@ An allowance that covers the price gives this answer, exactly the price is paid,
+ **Program 13.** The input is ⟨n, G, d, 0, witness, lower⟩. The *words* of the code are the sums of all choices of rows of G, place by place, with 1 + 1 = 0.
+ 
+ - If a run returns `code.0(⟨⟩)`, then the input has this form, each row of G has n places with 0 or 1, some two different words differ in exactly d places, and any two different words differ in at least d (`distanceRun`). This holds for every input. Equal rows are allowed: the statement speaks of different words, not of different choices. Without rows, or with words of no place, there is only one word, and so there is no yes (`least_pos`).
++- How much is enough: let G have m rows of n places, all 0 or 1; let the witness be m and n numbers 0 or 1, and let `lower` hold 2^m rows of n of them. They may say anything, right or wrong. With B = bits(max(6, n, m, 2^m, d)) and k = (n + 3) · (2^m + 3m + 4), an allowance of k · (25B + 20 · bits(4B + 4) + 62) work and k · (2B + 6) construction is enough: a run that nobody interrupts returns an answer (`enough`). bits(x) is the number of binary digits of x.
+ 
+ **Program 14.** The input is ⟨d, changes, places⟩. A *way* is a list of digits below 4; a change is a way with a number, a place is a way. The table has d levels, so it has the 4^d ways of length d.
+ 
+@@ -113,7 +115,7 @@ The page of program 11 says that the graph can be drawn in the plane without cro
+ - That every irreducible polynomial has a certificate for program 12: x⁷ − x − 1 has none, since its degree is above 6 and Eisenstein's test fails for it and for its shift. The answer `answer.0(⟨⟩)` of that program, to questions of another kind (f is a product). And that a polynomial is a product if the program returns the number 0: that says only that the certificate was rejected.
+ - What the answers not named above mean. Program 08 has two more answers, `composite.0(⟨⟩)` and `unknown.0(⟨⟩)`, to questions of other kinds; nothing is proved about them. A rejected certificate says nothing about the claim, and the run need not end in `truth.0(⟨⟩)`: program 09 ends in `option.0(⟨⟩)` if the path is too long or names an edge that isn't there, and 13 with some wrong lists (`refusesTwice`).
+ - What program 09 does on inputs of another shape, and what the two other answers of program 10 mean, `pell.1(⟨⟩)` and `pell.2(⟨⟩)`, to questions with a fourth field other than 0 (the equation with −1).
+-- How dear a run is, but for programs 01 to 05, 06 (on two naturals), 07 and 14 (with ways of the table's length), and for single inputs of the shelf; that the certificate can be found; that every prime has a certificate for program 08, or for program 10 that right rows exist for every d.
++- How dear a run is, but for programs 01 to 05, 06 (on two naturals), 07, 14 (with ways of the table's length) and an upper bound for 13, and for single inputs of the shelf; that the certificate can be found; that every prime has a certificate for program 08, or for program 10 that right rows exist for every d.
+ 
+ `shelfShortestRun` leaves out two things that the program does check: that `path` has at most n − 1 edges, and that each of its numbers is one of an edge. (The theorem's `path` reads 0 as edge 1 and leaves out numbers that are too large.)
+ 
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index 657b84f08b992a161410c5097269fbef72083fd2..f3ce695e64365ce9d6d9751c243803c1c0743f4a 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -3,6 +3,7 @@ import Shelf.Pell.ShelfAudit
+ import Shelf.Double
+ import Shelf.Prime.Proved
+ import Shelf.Code.Proved
++import Shelf.Code.Price.Allowance
+ import Shelf.Planar.Proved
+ import Shelf.Difference
+ import Shelf.Poly.Proved
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Allowance.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Allowance.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3f3786fe25680d490774e337958e98dc8bc4842
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Allowance.lean
+@@ -0,0 +1,38 @@
++import Shelf.Code.Price.Sharp
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 100000
++set_option maxHeartbeats 4000000
++/-- The same in one line: with B = bits(max(6, n, m, 2^m, d)), (n + 3)(2^m + 3m + 4) times a number that depends on B alone. -/
++def allowance (n m d : Nat) : Pair :=
++  let B := width n m d
++  let k := (n + 3) * (2 ^ m + 3 * m + 4)
++  ⟨k * (25 * B + 20 * bits (4 * B + 4) + 62), k * (2 * B + 6)⟩
++
++theorem sharp_le (n m d : Nat) : sharp n m d ≤ allowance n m d := by
++  have hB : 3 ≤ width n m d := Nat.le_trans (by decide : 3 ≤ bits 6) (bits_mono (Nat.le_max_left _ _))
++  have hc : 5 ≤ bits (4 * width n m d + 4) := Nat.le_trans (by decide : 5 ≤ bits 16) (bits_mono (by omega))
++  unfold sharp allowance
++  dsimp only
++  generalize width n m d = B at *
++  simp only [mainBill, matrixBill, matrixScanBill, matrixScanOwn, vecBill, vecScanBill, vecScanOwn, wordProofBill, wordBill, wordOwn, colBill, colOwn,
++    plainBill, phasePow, phaseWeight, phaseWord, blocksBill, blocksUnit, loopSeg, pairBill, eqBill, cmpBill, xorBill, sumB, u, qB, aB, gB, lB, entryQuote, Quote.price,
++    Quote.known, Pair.le_def, Pair.add_W, Pair.add_C, Nat.sub_zero, Nat.pow_zero]
++  generalize bits (4 * B + 4) = c at *
++  obtain ⟨r, hr⟩ : ∃ r, 2 ^ m = m + 1 + r := ⟨2 ^ m - (m + 1), by have := @Nat.lt_two_pow_self m; omega⟩
++  obtain ⟨b, rfl⟩ : ∃ b, B = b + 3 := ⟨B - 3, by omega⟩
++  obtain ⟨e, rfl⟩ : ∃ e, c = e + 5 := ⟨c - 5, by omega⟩
++  rw [hr, show m + 1 + r - 1 + m = 2 * m + r by omega]
++  -- what the short form has over
++  constructor
++  · exact Nat.le.intro (k := 16*b*m*n + 91*b*m + 43*b*n + 17*b*r + 134*b + 12*e*m*n + 68*e*m + 32*e*n + 12*e*r + 104*e + 143*m*n + 815*m + 407*n + 137*r + 1122) (by grind)
++  · exact Nat.le.intro (k := 2*b*m*n + 4*b*m + 3*b*n + b*r + 5*b + 8*m*n + 30*m + 19*n + 5*r + 27) (by grind)
++
++/-- Whatever the evidence of the right form says: with this much, a run that nobody interrupts returns an answer. -/
++theorem enough {n m d : Nat} {G W : List (List Nat)} {c w : List Nat} (h : Formed n m G W c w) {k : Pair} (hk : allowance n m d ≤ k) :
++    ∃ o v, Runs program none (mainInput n d G c w W) k o ∧ (∀ o', Runs program none (mainInput n d G c w W) k o' → o' = o) ∧
++      o.result = .returned v ∧ total o.trace ≤ allowance n m d :=
++  let ⟨o, v, _, h1, h2, h3, h4, h5⟩ := sharp_enough n m d G W c w h k (leT (sharp_le n m d) hk)
++  ⟨o, v, h1, h2, h3, h4 ▸ leT h5 (sharp_le n m d)⟩
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Bit.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Bit.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..074033d03c9c3d31c7e7ac61444e9c7e3210050c
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Bit.lean
+@@ -0,0 +1,162 @@
++import Shelf.Code.Price.Bounds
++import LoomE3.Width
++import Shelf.Code.Program
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++
++def cmpBill (B:Nat):Pair := ⟨4*B+4+4*bits (4*B+4),2⟩
++def eqBill (B:Nat):Pair := ⟨5,0⟩ + cmpBill B
++def xorBill (B:Nat):Pair := ⟨5,0⟩ + eqBill B
++def unitBill : Pair := ⟨1,0⟩
++
++theorem cmpQuote_le {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++    (compareQuote x y).price≤cmpBill B := by
++  have hp : pw (bits x) (bits y) ≤ bits (4*B+4) := bits_mono (by omega)
++  have hm : max (bits x) (bits y) ≤ B := by omega
++  unfold compareQuote cmpBill Quote.price
++  dsimp only
++  split <;> simp only [Quote.known,Pair.le_def] <;> omega
++
++theorem loc_bound {P:Program}{env:List Value}{s:Site}{i:Nat}{v:Value}(h:env[i]?=some v):
++    BExpr P env (.loc s i) v unitBill :=
++  ⟨_,computes_loc h,leR _⟩
++
++theorem lit_bound {P:Program}{env:List Value}{s:Site}{v:Value}:
++    BExpr P env (.lit s v) v unitBill :=
++  ⟨_,computes_lit,leR _⟩
++
++theorem compare_bound {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B)(s l r:Site):
++    BExpr program [.nat x,.nat y] (.prim s .compare (.loc l 0) (.loc r 1))
++      (orderOf x y) (unitBill+unitBill+cmpBill B) := by
++  have hl : BExpr program [.nat x,.nat y] (.loc l 0) (.nat x) unitBill := loc_bound rfl
++  have hr : BExpr program [.nat x,.nat y] (.loc r 1) (.nat y) unitBill := loc_bound rfl
++  exact BExpr.prim (s:=s) (op:=.compare) hl hr (cmpQuote_le hx hy)
++
++theorem eq_branch_budget (B:Nat):
++    (unitBill+unitBill+cmpBill B)+unitBill≤eqBill B := by
++  simp [eqBill,unitBill,cmpBill,Pair.le_def]
++  omega
++
++theorem xor_branch_budget (B:Nat):
++    ((unitBill+(unitBill+⟨0,0⟩))+unitBill+eqBill B)+unitBill≤xorBill B := by
++  simp [xorBill,eqBill,unitBill,cmpBill,Pair.le_def]
++  omega
++
++theorem eq_call {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++    BCall program 0 [.nat x,.nat y] (.case truth (if x=y then 1 else 0) .empty) (eqBill B) := by
++  refine ⟨eqDef,eqBody,[.nat x,.nat y],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++  unfold eqBody
++  have h:=compare_bound hx hy ⟨"eq","s1"⟩ ⟨"eq","s2"⟩ ⟨"eq","s3"⟩
++  by_cases hlt:x<y
++  · have hne:x≠y:=by omega
++    rw [ite_eq_right hne]
++    apply BExpr.weaken _ (eq_branch_budget B)
++    apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++      (e':=.lit ⟨"eq","s4"⟩ (.case truth 0 .empty))
++    · simp [orderOf,analyse,findArm,order,Value.empty,hlt,truth]
++    · exact lit_bound
++  · by_cases heq:x=y
++    · rw [ite_eq_left heq]
++      apply BExpr.weaken _ (eq_branch_budget B)
++      apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++        (e':=.lit ⟨"eq","s5"⟩ (.case truth 1 .empty))
++      · simp [orderOf,analyse,findArm,order,Value.empty,hlt,heq,truth]
++      · exact lit_bound
++    · rw [ite_eq_right heq]
++      apply BExpr.weaken _ (eq_branch_budget B)
++      apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++        (e':=.lit ⟨"eq","s6"⟩ (.case truth 0 .empty))
++      · simp [orderOf,analyse,findArm,order,Value.empty,hlt,heq,truth]
++      · exact lit_bound
++
++theorem le_call {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++    BCall program 1 [.nat x,.nat y] (.case truth (if x≤y then 1 else 0) .empty) (eqBill B) := by
++  refine ⟨leDef,leBody,[.nat x,.nat y],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++  unfold leBody
++  have h:=compare_bound hx hy ⟨"le","s1"⟩ ⟨"le","s2"⟩ ⟨"le","s3"⟩
++  by_cases hlt:x<y
++  · have hh:x≤y:=by omega
++    rw [ite_eq_left hh]
++    apply BExpr.weaken _ (eq_branch_budget B)
++    apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++      (e':=.lit ⟨"le","s4"⟩ (.case truth 1 .empty))
++    · simp [orderOf,analyse,findArm,order,Value.empty,hlt,truth]
++    · exact lit_bound
++  · by_cases heq:x=y
++    · have hh:x≤y:=by omega
++      rw [ite_eq_left hh]
++      apply BExpr.weaken _ (eq_branch_budget B)
++      apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++        (e':=.lit ⟨"le","s5"⟩ (.case truth 1 .empty))
++      · simp [orderOf,analyse,findArm,order,Value.empty,hlt,heq,truth]
++      · exact lit_bound
++    · have hh:¬x≤y:=by omega
++      rw [ite_eq_right hh]
++      apply BExpr.weaken _ (eq_branch_budget B)
++      apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++        (e':=.lit ⟨"le","s6"⟩ (.case truth 0 .empty))
++      · simp [orderOf,analyse,findArm,order,Value.empty,hlt,heq,truth]
++      · exact lit_bound
++
++theorem lt_call {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++    BCall program 2 [.nat x,.nat y] (.case truth (if x<y then 1 else 0) .empty) (eqBill B) := by
++  refine ⟨ltDef,ltBody,[.nat x,.nat y],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++  unfold ltBody
++  have h:=compare_bound hx hy ⟨"lt","s1"⟩ ⟨"lt","s2"⟩ ⟨"lt","s3"⟩
++  by_cases hlt:x<y
++  · rw [ite_eq_left hlt]
++    apply BExpr.weaken _ (eq_branch_budget B)
++    apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++      (e':=.lit ⟨"lt","s4"⟩ (.case truth 1 .empty))
++    · simp [orderOf,analyse,findArm,order,Value.empty,hlt,truth]
++    · exact lit_bound
++  · rw [ite_eq_right hlt]
++    by_cases heq:x=y
++    · apply BExpr.weaken _ (eq_branch_budget B)
++      apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++        (e':=.lit ⟨"lt","s5"⟩ (.case truth 0 .empty))
++      · simp [orderOf,analyse,findArm,order,Value.empty,hlt,heq,truth]
++      · exact lit_bound
++    · apply BExpr.weaken _ (eq_branch_budget B)
++      apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++        (e':=.lit ⟨"lt","s6"⟩ (.case truth 0 .empty))
++      · simp [orderOf,analyse,findArm,order,Value.empty,hlt,heq,truth]
++      · exact lit_bound
++
++theorem xor_call {B x y:Nat}(hx:x<2)(hy:y<2)(hB:1≤B):
++    BCall program 3 [.nat x,.nat y] (.nat ((x+y)%2)) (xorBill B) := by
++  have hxB:bits x≤B:=by
++    have h:=bits_mono (show x≤1 by omega)
++    exact Nat.le_trans h (show bits 1≤B from hB)
++  have hyB:bits y≤B:=by
++    have h:=bits_mono (show y≤1 by omega)
++    exact Nat.le_trans h (show bits 1≤B from hB)
++  have a:BArgs program [.nat x,.nat y] [.loc ⟨"xor","s2"⟩ 0,.loc ⟨"xor","s3"⟩ 1]
++      [.nat x,.nat y] (unitBill+(unitBill+⟨0,0⟩)) :=
++    BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.nil _ _))
++  have h:BExpr program [.nat x,.nat y] (.call ⟨"xor","s1"⟩ 0 [.loc ⟨"xor","s2"⟩ 0,.loc ⟨"xor","s3"⟩ 1])
++      (.case truth (if x=y then 1 else 0) .empty) ((unitBill+(unitBill+⟨0,0⟩))+unitBill+eqBill B):=
++    BExpr.call a (leR _) (eq_call hxB hyB)
++  have hm:(x+y)%2=(if x=y then 0 else 1):=by
++    have h1:x=0∨x=1:=by omega
++    have h2:y=0∨y=1:=by omega
++    rcases h1 with rfl|rfl <;> rcases h2 with rfl|rfl <;> decide
++  refine ⟨xorDef,xorBody,[.nat x,.nat y],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++  unfold xorBody
++  rw [hm]
++  by_cases heq:x=y
++  · rw [ite_eq_left heq]
++    apply BExpr.weaken _ (xor_branch_budget B)
++    apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++      (e':=.lit ⟨"xor","s5"⟩ (.nat 0))
++    · simp [analyse,findArm,truth,Value.empty,heq]
++    · exact lit_bound
++  · rw [ite_eq_right heq]
++    apply BExpr.weaken _ (xor_branch_budget B)
++    apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
++      (e':=.lit ⟨"xor","s4"⟩ (.nat 1))
++    · simp [analyse,findArm,truth,Value.empty,heq]
++    · exact lit_bound
++
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Blocks.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Blocks.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..70723f8aaf77268e706c76d662052c8f44d8f3e6
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Blocks.lean
+@@ -0,0 +1,83 @@
++import Shelf.Code.Price.PairLoop
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++def blocksUnit (B:Nat):Pair:=sumB 26 u+qB B+sumB 2 (aB B)+gB B+lB B+eqBill B
++def blocksBill (B n m j:Nat):Pair:=sumB (m-j+1) (blocksUnit B)+sumB (2^m-2^j+(m-j)) (loopSeg B n)
++theorem sumB_add (a b:Nat)(p:Pair):sumB (a+b) p=sumB a p+sumB b p:=by apply Pair.ext' <;> simp [sumB,Nat.add_mul]
++theorem blocksBill_step (B n m j:Nat)(hj:j<m):
++ blocksBill B n m j=blocksUnit B+loopBill B n (2^j)+blocksBill B n m (j+1):=by
++ have hp:2^(j+1)≤2^m:=Nat.pow_le_pow_right (by decide) (by omega)
++ have he:2^m-2^j+(m-j)=(2^j+1)+(2^m-2^(j+1)+(m-(j+1))):=by
++   rw [Nat.pow_succ] at hp ⊢;omega
++ unfold blocksBill loopBill
++ rw [he,sumB_add (2^j+1),show m-j+1=(m-(j+1)+1)+1 by omega,sumB_succ]
++ apply Pair.ext' <;> simp <;> omega
++theorem blocks_call (B n d m j:Nat)(w G:List (List Nat))
++ (hw:∀ z∈w,z.length=n ∧ ∀ b∈z,b≤1)(hG:∀ z∈G,z.length=n ∧ ∀ b∈z,b≤1)
++ (hwl:w.length=2^m)(hGl:G.length=m)(hj:j≤m)
++ (hW:bits (2^m)≤B)(hm:bits m≤B)(hn:bits n≤B)(hd:bits d≤B)(hB:1≤B):
++ ∃ v,truthOut v ∧ BCall program 18 [rowsV w,rowsV G,.nat n,.nat m,.nat d,.nat j,.nat (2^j)] v (blocksBill B n m j):=by
++ induction hh:m-j generalizing j with
++ | zero=>
++   have hEq:j=m:=by omega
++   subst j
++   let o:Oracle:=fun f _=>if f=0 then some (yes,eqBill B) else none
++   have heq:=eq_call hW hW
++   refine ⟨yes,Or.inr (Or.inl rfl),blocksDef,blocksBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=70)
++   · simp [blocksBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,len_tariff,app,nil,o,rowsV,lengthEvent,hwl] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | exact cmpQ_bound hm hm | (simpa [yes,truth,Value.empty] using heq) | exact True.intro | apply And.intro
++     all_goals simp [Quote.price,Quote.known,lB,Pair.le_def] <;> omega
++   · rfl
++   · simp [blocksBill,blocksUnit,sumB,u,qB,aB,gB,lB,eqBill,cmpBill,Pair.le_def];omega
++ | succ k ih=>
++   have hlt:j<m:=by omega
++   have hj1:j+1≤m:=by omega
++   have hp:2^(j+1)≤2^m:=Nat.pow_le_pow_right (by decide) hj1
++   have hp':2^j+2^j≤w.length:=by rw [hwl, Nat.pow_succ] at *;omega
++   have hcur:bits j≤B:=Nat.le_trans (bits_mono hj) hm
++   have hnext:bits (j+1)≤B:=Nat.le_trans (bits_mono hj1) hm
++   have hpow:bits (2^j)≤B:=Nat.le_trans (bits_mono (Nat.pow_le_pow_right (by decide) hj)) hW
++   have hpow2:bits (2^j+2^j)≤B:=Nat.le_trans (bits_mono (by rw [←hwl];exact hp')) hW
++   have hGi:j<G.length:=hGl ▸ hlt
++   have hY:=hG _ (atRow_mem G j hGi)
++   obtain ⟨q,hq,hqc⟩:=pairLoop_call B n d (2^j) (2^j) 0 w (atRow G j) hw hY.1 hY.2 hp' (Nat.zero_le _) (by rwa [hwl]) hn hd hB
++   have hk:m-(j+1)=k:=by omega
++   obtain ⟨r,hr,hrc⟩:=ih (j+1) hj1 hk
++   let o:Oracle:=fun f _=>if f=17 then some (q,loopBill B n (2^j)) else if f=18 then some (r,blocksBill B n m (j+1)) else none
++   rcases hq with h|h|h
++   · subst q
++     refine ⟨no,Or.inl rfl,blocksDef,blocksBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++     · simp [blocksBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_rows G j hGi,app,nil,o,hlt] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmpQ_bound hcur hm | (simpa [no,yes,truth,Value.empty] using hqc) | exact True.intro | apply And.intro
++       all_goals simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega
++     · rfl
++     · rw [blocksBill_step B n m j hlt]
++       simp [seq,emit,cons,outArgs,fixed,app,nil,blocksUnit,sumB,u,qB,aB,gB,lB,eqBill,cmpBill,Pair.le_def];omega
++   · subst q
++     refine ⟨r,hr,blocksDef,blocksBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++     · simp [blocksBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_rows G j hGi,app,nil,o,hlt] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmpQ_bound hcur hm | exact add_bound hcur hB hnext | exact add_bound hpow hpow hpow2 | (simpa [no,yes,truth,Value.empty] using hqc) | (simpa [Nat.pow_succ,Nat.mul_two] using hrc) | exact True.intro | apply And.intro
++       all_goals simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega
++     · rfl
++     · rw [blocksBill_step B n m j hlt]
++       simp [seq,emit,cons,outArgs,fixed,app,nil,blocksUnit,sumB,u,qB,aB,gB,lB,eqBill,cmpBill,Pair.le_def];omega
++   · subst q
++     refine ⟨.none,Or.inr (Or.inr rfl),blocksDef,blocksBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++     · simp [blocksBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,Value.none,option,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_rows G j hGi,app,nil,o,hlt] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmpQ_bound hcur hm | (simpa [no,yes,truth,Value.empty,Value.none,option] using hqc) | exact True.intro | apply And.intro
++       all_goals simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega
++     · rfl
++     · rw [blocksBill_step B n m j hlt]
++       simp [seq,emit,cons,outArgs,fixed,app,nil,blocksUnit,sumB,u,qB,aB,gB,lB,eqBill,cmpBill,Pair.le_def];omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Bounds.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Bounds.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..85b3508fc1d2b8e7052175bc426c12392f833f1a
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Bounds.lean
+@@ -0,0 +1,286 @@
++import LoomE3.Rules
++/-
++From the text of a body to a bound for its price. `eval` reads a body with given values, a bound for each operation and, for each call, an answer and a bound
++that are claimed; it gives the value, the sum, and the list of what is still to prove. `eval_sound`: if all of that is proved, the body returns this value and
++costs at most the sum. Loops are not done by it: each needs its own induction.
++-/
++set_option linter.all false
++namespace LoomE3.Bounds
++set_option maxHeartbeats 12000000
++set_option maxRecDepth 20000
++
++def BExpr (P:Program) (env:List Value) (e:Expr) (v:Value) (b:Pair):Prop :=
++  ∃ p, Computes P env e v p ∧ p≤b
++def BArgs (P:Program) (env:List Value) (es:List Expr) (vs:List Value) (b:Pair):Prop :=
++  ∃ p, Obtains P env es vs p ∧ p≤b
++def BCall (P:Program) (f:Nat) (vs:List Value) (v:Value) (b:Pair):Prop :=
++  ∃ d e env, P.defs[f]? = some d ∧
++    ((d.body = .plain e ∧ env = vs) ∨ ∃ rs,d.body = .ruled rs ∧ firstMatch rs vs = some (env,e)) ∧
++    BExpr P env e v b
++theorem le0 (p:Pair):⟨0,0⟩≤p:=⟨Nat.zero_le _,Nat.zero_le _⟩
++theorem leR (p:Pair):p≤p:=⟨Nat.le_refl _,Nat.le_refl _⟩
++theorem leT {a b c:Pair}(h:a≤b)(j:b≤c):a≤c:=⟨Nat.le_trans h.1 j.1,Nat.le_trans h.2 j.2⟩
++theorem leA {a b c d:Pair}(h:a≤b)(j:c≤d):a+c≤b+d:=⟨Nat.add_le_add h.1 j.1,Nat.add_le_add h.2 j.2⟩
++@[simp] theorem zeroR (p:Pair):p+⟨0,0⟩=p:=by apply Pair.ext' <;> simp
++theorem BExpr.weaken {P env e v b c}(h:BExpr P env e v b)(hc:b≤c):BExpr P env e v c:=by
++ obtain ⟨p,hp,hb⟩:=h;exact ⟨p,hp,leT hb hc⟩
++theorem BArgs.nil (P:Program)(env:List Value):BArgs P env [] [] ⟨0,0⟩:=⟨_,obtains_nil,leR _⟩
++theorem BArgs.cons {P env e es v vs b c}(h:BExpr P env e v b)(j:BArgs P env es vs c):
++ BArgs P env (e::es) (v::vs) (b+c):=by
++ obtain ⟨p,hp,hb⟩:=h;obtain ⟨q,hq,hc⟩:=j
++ exact ⟨_,obtains_cons hp hq,leA hb hc⟩
++theorem BExpr.letIn {P env s a b v w p q}(h:BExpr P env a v p)(j:BExpr P (v::env) b w q):
++ BExpr P env (.letIn s a b) w (p+q):=by
++ obtain ⟨p',hp,hp'⟩:=h;obtain ⟨q',hq,hq'⟩:=j
++ exact ⟨_,computes_let hp hq,leA hp' hq'⟩
++theorem BExpr.caseOf {P env s e c arms els v env' e' w p q}(h:BExpr P env e v p)
++ (ha:analyse env c arms els v=some (.eval env' e'))(j:BExpr P env' e' w q):
++ BExpr P env (.caseOf s e c arms els) w (p+q):=by
++ obtain ⟨p',hp,hp'⟩:=h;obtain ⟨q',hq,hq'⟩:=j
++ exact ⟨_,computes_caseOf hp ha hq,leA hp' hq'⟩
++theorem BExpr.outside {P env s e c arms els v p}(h:BExpr P env e v p)
++ (ha:analyse env c arms els v=some (.ret .none)):BExpr P env (.caseOf s e c arms els) .none p :=by
++ obtain ⟨q,hq,hp⟩:=h;exact ⟨q,computes_caseOf_outside hq ha,hp⟩
++theorem BExpr.call {P env s f es vs v p q b}(h:BArgs P env es vs p)(hq:callQuote.price≤q)(j:BCall P f vs v b):
++ BExpr P env (.call s f es) v (p+q+b):=by
++ obtain ⟨p',hp,hp'⟩:=h;obtain ⟨d,e,env',hd,hb,u,hu,hb'⟩:=j
++ rcases hb with ⟨hb,rfl⟩|⟨rs,hb,hm⟩
++ · exact ⟨_,computes_call hp hd hb hu,leA (leA hp' hq) hb'⟩
++ · exact ⟨_,computes_call_ruled hp hd hb hm hu,leA (leA hp' hq) hb'⟩
++
++inductive Ask where
++ | charge (q:Quote)(b:Pair)
++ | invoke (f:Nat)(vs:List Value)(v:Value)(b:Pair)
++def Ask.ok (P:Program):Ask→Prop
++ | .charge q b=>q.price≤b
++ | .invoke f vs v b=>BCall P f vs v b
++def Checks (P:Program)(xs:List Ask):Prop:=∀ x∈xs,x.ok P
++@[simp] theorem checks_nil (P:Program):Checks P []:=by simp [Checks]
++@[simp] theorem checks_cons {P a bs}:Checks P (a::bs) ↔ a.ok P ∧ Checks P bs:=by simp [Checks]
++@[simp] theorem checks_append {P a b}:Checks P (a++b) ↔ Checks P a ∧ Checks P b:=by simp [Checks];grind
++structure Out where
++ v:Value
++ b:Pair
++ asks:List Ask
++structure Args where
++ vs:List Value
++ b:Pair
++ asks:List Ask
++abbrev Tariff:=Site→Quote→Pair
++abbrev Oracle:=Nat→List Value→Option (Value×Pair)
++def fixed (v:Value)(q:Quote)(b:Pair):Out:=⟨v,b,[.charge q b]⟩
++def seq (a b:Out):Out:=⟨b.v,a.b+b.b,a.asks++b.asks⟩
++def outArgs (a:Out):Args:=⟨[a.v],a.b,a.asks⟩
++def cons (a:Out)(b:Args):Args:=⟨a.v::b.vs,a.b+b.b,a.asks++b.asks⟩
++def nil : Args:=⟨[],⟨0,0⟩,[]⟩
++def emit (a:Args)(v:Value)(q:Quote)(p:Pair):Out:=⟨v,a.b+p,a.asks++[.charge q p]⟩
++def app (a:Args)(f:Nat)(v:Value)(q b:Pair):Out:=⟨v,a.b+q+b,a.asks++[.charge callQuote q,.invoke f a.vs v b]⟩
++def exactTariff : Tariff:=fun _ q=>q.price
++mutual
++def eval (t:Tariff)(o:Oracle)(env:List Value):Nat→Expr→Option Out
++ | 0,_=>none
++ | fuel+1,.loc s i=>env[i]?.map fun v=>fixed v localQuote (t s localQuote)
++ | fuel+1,.lit s v=>some (fixed v literalQuote (t s literalQuote))
++ | fuel+1,.letIn s e f=>do
++    let a←eval t o env fuel e
++    let b←eval t o (a.v::env) fuel f
++    pure (seq a b)
++ | fuel+1,.tup s es=>do
++    let a←args t o env fuel es
++    pure (emit a (.tuple a.vs) (tupleQuote a.vs) (t s (tupleQuote a.vs)))
++ | fuel+1,.cas s c j e=>do
++    let a←eval t o env fuel e
++    pure (emit (outArgs a) (.case c j a.v) (caseQuote a.v) (t s (caseQuote a.v)))
++ | fuel+1,.prim s op l r=>do
++    let a←eval t o env fuel l
++    let b←eval t o env fuel r
++    let (q,v):=primEvent op a.v b.v
++    pure (emit (cons a (outArgs b)) v q (t s q))
++ | fuel+1,.len s e=>do
++    let a←eval t o env fuel e
++    let (q,v):=lengthEvent a.v
++    pure (emit (outArgs a) v q (t s q))
++ | fuel+1,.get s e i=>do
++    let a←eval t o env fuel e
++    let b←eval t o env fuel i
++    let (q,v):=getEvent a.v b.v
++    pure (emit (cons a (outArgs b)) v q (t s q))
++ | fuel+1,.call s f es=>do
++    let a←args t o env fuel es
++    let (v,b)←o f a.vs
++    pure (app a f v (t s callQuote) b)
++ | fuel+1,.caseOf s e c as el=>do
++    let a←eval t o env fuel e
++    match analyse env c as el a.v with
++    | some (.eval env' e')=>(eval t o env' fuel e').map (seq a)
++    | some (.ret (.case c 0 (.tuple [])))=> if c=option then some ⟨Value.none,a.b,a.asks⟩ else none
++    | _=>none
++def args (t:Tariff)(o:Oracle)(env:List Value):Nat→List Expr→Option Args
++ | 0,_=>none
++ | fuel+1,[]=>some nil
++ | fuel+1,e::es=>do
++    let a←eval t o env fuel e
++    let b←args t o env fuel es
++    pure (cons a b)
++end
++theorem outArgs_sound {P env e} {a:Out}(h:BExpr P env e a.v a.b):BArgs P env [e] [a.v] a.b:=by
++ obtain ⟨p,hp,hb⟩:=h;exact ⟨p,obtains_one hp,hb⟩
++theorem BExpr.prim {P env s op l r v w p q b}(hl:BExpr P env l v p)(hr:BExpr P env r w q)(hb:(primEvent op v w).1.price≤b):
++ BExpr P env (.prim s op l r) (primEvent op v w).2 (p+q+b):=by
++ obtain ⟨a,ha,hle⟩:=hl;obtain ⟨c,hc,hle'⟩:=hr
++ exact ⟨_,computes_prim ha hc,leA (leA hle hle') hb⟩
++theorem BExpr.get {P env s e i v w p q b}(hl:BExpr P env e v p)(hr:BExpr P env i w q)(hb:(getEvent v w).1.price≤b):
++ BExpr P env (.get s e i) (getEvent v w).2 (p+q+b):=by
++ obtain ⟨a,ha,hle⟩:=hl;obtain ⟨c,hc,hle'⟩:=hr
++ exact ⟨_,computes_get ha hc,leA (leA hle hle') hb⟩
++theorem BExpr.len {P env s e v p b}(h:BExpr P env e v p)(hb:(lengthEvent v).1.price≤b):
++ BExpr P env (.len s e) (lengthEvent v).2 (p+b):=by
++ obtain ⟨a,ha,hle⟩:=h;exact ⟨_,computes_len ha,leA hle hb⟩
++theorem BExpr.tup {P env s es vs p b}(h:BArgs P env es vs p)(hb:(tupleQuote vs).price≤b):
++ BExpr P env (.tup s es) (.tuple vs) (p+b):=by
++ obtain ⟨a,ha,hle⟩:=h;exact ⟨_,computes_tup ha,leA hle hb⟩
++theorem BExpr.cas {P env s c j e v p b}(h:BExpr P env e v p)(hb:(caseQuote v).price≤b):
++ BExpr P env (.cas s c j e) (.case c j v) (p+b):=by
++ obtain ⟨a,ha,hle⟩:=h;exact ⟨_,computes_cas ha,leA hle hb⟩
++
++mutual
++theorem eval_sound (P:Program)(t:Tariff)(o:Oracle)(env:List Value)(fuel:Nat)(e:Expr)(a:Out)
++ (h:eval t o env fuel e=some a)(hc:Checks P a.asks):BExpr P env e a.v a.b:=by
++ cases fuel with
++ | zero=>simp [eval] at h
++ | succ fuel=>
++  cases e with
++  | loc s i=>
++    cases he:env[i]? with
++    | none=>simp [eval,he] at h
++    | some v=>
++      simp [eval,he] at h;subst a
++      exact ⟨_,computes_loc he,(checks_cons.1 hc).1⟩
++  | lit s v=>
++    simp [eval] at h;subst a
++    exact ⟨_,computes_lit,(checks_cons.1 hc).1⟩
++  | letIn s e f=>
++    cases he:eval t o env fuel e with
++    | none=>simp [eval,he] at h
++    | some x=>
++      cases hf:eval t o (x.v::env) fuel f with
++      | none=>simp [eval,he,hf] at h
++      | some y=>
++        simp [eval,he,hf] at h;subst a
++        have hh:Checks P x.asks ∧ Checks P y.asks:=checks_append.1 hc
++        exact BExpr.letIn (eval_sound P t o env fuel e x he hh.1)
++          (eval_sound P t o (x.v::env) fuel f y hf hh.2)
++  | tup s es=>
++    cases he:args t o env fuel es with
++    | none=>simp [eval,he] at h
++    | some x=>
++      simp [eval,he] at h;subst a
++      have hh:Checks P x.asks ∧ Checks P [.charge (tupleQuote x.vs) (t s (tupleQuote x.vs))]:=checks_append.1 hc
++      exact BExpr.tup (args_sound P t o env fuel es x he hh.1) (checks_cons.1 hh.2).1
++  | cas s c j e=>
++    cases he:eval t o env fuel e with
++    | none=>simp [eval,he] at h
++    | some x=>
++      simp [eval,he] at h;subst a
++      have hh:Checks P x.asks ∧ Checks P [.charge (caseQuote x.v) (t s (caseQuote x.v))]:=checks_append.1 hc
++      exact BExpr.cas (eval_sound P t o env fuel e x he hh.1) (checks_cons.1 hh.2).1
++  | prim s op l r=>
++    cases hl:eval t o env fuel l with
++    | none=>simp [eval,hl] at h
++    | some x=>
++      cases hr:eval t o env fuel r with
++      | none=>simp [eval,hl,hr] at h
++      | some y=>
++        simp [eval,hl,hr] at h;subst a
++        have hh:Checks P (x.asks++y.asks) ∧ Checks P [.charge (primEvent op x.v y.v).1 (t s (primEvent op x.v y.v).1)]:=checks_append.1 hc
++        have hh2:=checks_append.1 hh.1
++        exact BExpr.prim (eval_sound P t o env fuel l x hl hh2.1) (eval_sound P t o env fuel r y hr hh2.2) (checks_cons.1 hh.2).1
++  | len s e=>
++    cases he:eval t o env fuel e with
++    | none=>simp [eval,he] at h
++    | some x=>
++      simp [eval,he] at h;subst a
++      have hh:Checks P x.asks ∧ Checks P [.charge (lengthEvent x.v).1 (t s (lengthEvent x.v).1)]:=checks_append.1 hc
++      exact BExpr.len (eval_sound P t o env fuel e x he hh.1) (checks_cons.1 hh.2).1
++  | get s e i=>
++    cases he:eval t o env fuel e with
++    | none=>simp [eval,he] at h
++    | some x=>
++      cases hi:eval t o env fuel i with
++      | none=>simp [eval,he,hi] at h
++      | some y=>
++        simp [eval,he,hi] at h;subst a
++        have hh:Checks P (x.asks++y.asks) ∧ Checks P [.charge (getEvent x.v y.v).1 (t s (getEvent x.v y.v).1)]:=checks_append.1 hc
++        have hh2:=checks_append.1 hh.1
++        exact BExpr.get (eval_sound P t o env fuel e x he hh2.1) (eval_sound P t o env fuel i y hi hh2.2) (checks_cons.1 hh.2).1
++  | call s f es=>
++    cases he:args t o env fuel es with
++    | none=>simp [eval,he] at h
++    | some x=>
++      cases ho:o f x.vs with
++      | none=>simp [eval,he,ho] at h
++      | some vb=>
++        rcases vb with ⟨v,b⟩
++        simp [eval,he,ho] at h;subst a
++        have hh:Checks P x.asks ∧ Checks P [.charge callQuote (t s callQuote),.invoke f x.vs v b]:=checks_append.1 hc
++        exact BExpr.call (args_sound P t o env fuel es x he hh.1) (checks_cons.1 hh.2).1 (checks_cons.1 (checks_cons.1 hh.2).2).1
++  | caseOf s e c as el=>
++    cases he:eval t o env fuel e with
++    | none=>simp [eval,he] at h
++    | some x=>
++      cases ha:analyse env c as el x.v with
++      | none=>simp [eval,he,ha] at h
++      | some ctrl=>
++        cases ctrl with
++        | eval en ee=>
++          cases hj:eval t o en fuel ee with
++          | none=>simp [eval,he,ha,hj] at h
++          | some y=>
++            simp [eval,he,ha,hj] at h;subst a
++            have hh:Checks P x.asks ∧ Checks P y.asks:=checks_append.1 hc
++            exact BExpr.caseOf (eval_sound P t o env fuel e x he hh.1) ha (eval_sound P t o en fuel ee y hj hh.2)
++        | ret v=>
++          cases v with
++          | nat n=>simp [eval,he,ha] at h
++          | tuple vs=>simp [eval,he,ha] at h
++          | case ch j w=>
++            cases j with
++            | succ n=>simp [eval,he,ha] at h
++            | zero=>
++              cases w with
++              | nat n=>simp [eval,he,ha] at h
++              | case c' k w=>simp [eval,he,ha] at h
++              | tuple vs=>
++                cases vs with
++                | cons y ys=>simp [eval,he,ha] at h
++                | nil=>
++                  by_cases hc':ch=option
++                  · subst ch
++                    simp [eval,he,ha] at h;subst a
++                    exact BExpr.outside (eval_sound P t o env fuel e x he hc) ha
++                  · simp [eval,he,ha,hc'] at h
++        | _=>simp [eval,he,ha] at h
++theorem args_sound (P:Program)(t:Tariff)(o:Oracle)(env:List Value)(fuel:Nat)(es:List Expr)(a:Args)
++ (h:args t o env fuel es=some a)(hc:Checks P a.asks):BArgs P env es a.vs a.b:=by
++ cases fuel with
++ | zero=>simp [args] at h
++ | succ fuel=>
++  cases es with
++  | nil=>simp [args] at h;subst a;exact BArgs.nil P env
++  | cons e es=>
++    cases he:eval t o env fuel e with
++    | none=>simp [args,he] at h
++    | some x=>
++      cases hs:args t o env fuel es with
++      | none=>simp [args,he,hs] at h
++      | some y=>
++        simp [args,he,hs] at h;subst a
++        have hh:Checks P x.asks ∧ Checks P y.asks:=checks_append.1 hc
++        exact BArgs.cons (eval_sound P t o env fuel e x he hh.1) (args_sound P t o env fuel es y hs hh.2)
++end
++theorem entry_bound {P x d e t o fuel a}(hd:P.defs[P.entry]?=some d)(hb:d.body=.plain e)
++ (h:eval t o [x] fuel e=some a)(hc:Checks P a.asks):
++ ∃ p,Returns P x a.v p ∧ p≤entryQuote.price+a.b:=by
++ obtain ⟨p,hp,hp'⟩:=eval_sound P t o [x] fuel e a h hc
++ exact ⟨_,program_returns_whole hd hb hp,leA (leR _) hp'⟩
++end LoomE3.Bounds
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Main.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Main.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..323c86d343904d462282b8213d5eec331a098531
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Main.lean
+@@ -0,0 +1,147 @@
++import Shelf.Code.Price.Plain
++import Shelf.Code.Price.WordProof
++/- The whole body of program 13, with all its endings. -/
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 100000
++set_option maxHeartbeats 100000000
++
++def mainBill (B m n:Nat):Pair:=
++  sumB 104 u+sumB 6 (gB B)+sumB 5 (lB B)+sumB 2 ⟨3,2⟩+
++  sumB 16 (eqBill B)+matrixBill B m n+wordProofBill B m n+plainBill B n m
++
++def mainInput (n d:Nat)(G:List (List Nat))(coef wd:List Nat)(W:List (List Nat)):Value:=
++  .tuple [.nat n,rowsV G,.nat d,.nat 0,.tuple [rowV coef,rowV wd],rowsV W]
++
++theorem bad_lt_call (B:Nat)(hB:1≤B):
++    BCall program 2 [.nat 0,noV] Value.none (eqBill B):=by
++  have l:BExpr program [.nat 0,noV] (.loc ⟨"lt","s2"⟩ 0) (.nat 0) u:=loc_bound rfl
++  have r:BExpr program [.nat 0,noV] (.loc ⟨"lt","s3"⟩ 1) noV u:=loc_bound rfl
++  have hq:(primEvent .compare (.nat 0) noV).1.price≤qB B:=by
++    simp [primEvent,noV,wrongQuote,Quote.price,Quote.known,Value.h,qB,Pair.le_def,bits]
++    omega
++  have h:BExpr program [.nat 0,noV] (.prim ⟨"lt","s1"⟩ .compare (.loc ⟨"lt","s2"⟩ 0) (.loc ⟨"lt","s3"⟩ 1)) Value.none (u+u+qB B):=
++    BExpr.prim (s:=⟨"lt","s1"⟩) (op:=.compare) l r hq
++  refine ⟨ltDef,ltBody,[.nat 0,noV],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++  unfold ltBody
++  refine BExpr.weaken (BExpr.outside h (by rfl)) ?_
++  simp [u,qB,eqBill,cmpBill,Pair.le_def]
++
++def mainOracle (B m n:Nat)(w r:Value):Oracle:=fun f vs=>
++  if f=0 then match vs with
++  | [.nat a,.nat b]=>some (.case truth (if a=b then 1 else 0) .empty,eqBill B)
++  | _=>none
++  else if f=1 then match vs with
++  | [.nat a,.nat b]=>some (.case truth (if a≤b then 1 else 0) .empty,eqBill B)
++  | _=>none
++  else if f=2 then match vs with
++  | [.nat a,.nat b]=>some (.case truth (if a<b then 1 else 0) .empty,eqBill B)
++  | [.nat 0,_]=>some (Value.none,eqBill B)
++  | _=>none
++  else if f=8 then some (yes,matrixBill B m n)
++  else if f=13 then some (w,wordProofBill B m n)
++  else if f=19 then some (r,plainBill B n m)
++  else none
++
++-- The oracle is not an axiom: every reached invocation is discharged by the source BCall below.
++theorem main_call_bound (B m n d:Nat)(G W:List (List Nat))(coef wd:List Nat)
++ (hGl:G.length=m)(hG:∀ xs∈G,xs.length=n ∧ ∀ x∈xs,x<2)
++ (hc:coef.length=m)(hBits:∀ x∈coef,x<2)(hw:wd.length=n)(hwBits:∀ x∈wd,x<2)
++ (hwl:W.length=2^m)(hWrows:∀ xs∈W,xs.length=n ∧ ∀ x∈xs,x<2)
++ (hm:bits m≤B)(hn:bits n≤B)(hd:bits d≤B)(hW:bits (2^m)≤B)(h6:bits 6≤B):
++ ∃ v,BExpr program [mainInput n d G coef wd W] checkBody v (mainBill B m n):=by
++ have hB:1≤B:=by
++   have h:bits 6=3:=by decide
++   omega
++ have hB2:2≤B:=by
++   have h:bits 6=3:=by decide
++   omega
++ have h0:bits 0≤B:=hB
++ have h1:bits 1≤B:=hB
++ have h3:bits 3≤B:=hB2
++ have h2:bits 2≤B:=Nat.le_trans (bits_mono (by decide : 2≤6)) h6
++ have h4:bits 4≤B:=Nat.le_trans (bits_mono (by decide : 4≤6)) h6
++ have h5:bits 5≤B:=Nat.le_trans (bits_mono (by decide : 5≤6)) h6
++ have matH:=matrix_call G hGl hG hm hn hB
++ obtain ⟨w,hword,wordH⟩:=wordProof_call G coef wd hGl hG hc hBits hw hwBits hm hn hB2
++ obtain ⟨r,hr,plainH⟩:=plain_call B n d m W G
++   (fun x hx=>⟨(hWrows x hx).1,fun b hb=>by have h:=(hWrows x hx).2 b hb;omega⟩)
++   (fun x hx=>⟨(hG x hx).1,fun b hb=>by have h:=(hG x hx).2 b hb;omega⟩)
++   hwl hGl hW hm hn hd hB
++ have ee66:=eq_call h6 h6
++ have le0n:=le_call h0 hn
++ have le0m:=le_call h0 hm
++ have le0d:=le_call h0 hd
++ have le03:=le_call h0 h3
++ have ee03:=eq_call h0 h3
++ have lt0d:=lt_call h0 hd
++ have ee01:=eq_call h0 h1
++ have ee00:=eq_call h0 h0
++ have bad:=bad_lt_call B hB
++ let o:=mainOracle B m n w r
++ by_cases hd0:d=0
++ · refine ⟨no,?_⟩
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=160)
++   · simp [mainInput,checkBody,eval,args,analyse,findArm,order,truth,Value.empty,no,yes,yesV,
++       fixed,emit,cons,outArgs,seq,loc_tariff,lit_tariff,call_tariff,get_tariff,len_tariff,
++       getEvent,lengthEvent,rowsV,rowV,cRowsV,hGl,app,nil,o,mainOracle,hd0] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,yesV,no,yes,hd0] using matH) | (simpa [truth,Value.empty,hd0] using ee66) | (simpa [truth,Value.empty,hd0] using le0n) | (simpa [truth,Value.empty,hd0] using le0m) | (simpa [truth,Value.empty,hd0] using le0d) | (simpa [truth,Value.empty,hd0] using le03) | (simpa [truth,Value.empty,hd0] using ee03) | (simpa [truth,Value.empty,hd0] using lt0d) | exact True.intro | apply And.intro
++     all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,mainBill,sumB,u,Pair.le_def] <;> omega
++ · have hdp:0<d:=by omega
++   rcases hword with hno|⟨z,hz,hzv⟩
++   · subst w
++     refine ⟨Value.none,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=160)
++     · simp [mainInput,checkBody,eval,args,analyse,findArm,order,truth,Value.empty,Value.none,option,no,noV,yes,yesV,
++         fixed,emit,cons,outArgs,seq,loc_tariff,lit_tariff,call_tariff,get_tariff,len_tariff,
++         getEvent,lengthEvent,rowsV,rowV,cRowsV,hGl,app,nil,o,mainOracle,hdp] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,yesV,no,yes] using matH) | (simpa [truth,Value.empty] using ee66) | (simpa [truth,Value.empty] using le0n) | (simpa [truth,Value.empty] using le0m) | (simpa [truth,Value.empty] using le0d) | (simpa [truth,Value.empty] using le03) | (simpa [truth,Value.empty] using ee03) | (simpa [truth,Value.empty,hdp] using lt0d) | (simpa [truth,Value.empty,noV,cRowsV,rowsV,Value.none,option] using wordH) | (simpa [truth,Value.empty,noV,Value.none,option] using bad) | exact True.intro | apply And.intro
++       all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,mainBill,sumB,u,Pair.le_def] <;> omega
++   · subst w
++     have hzB:bits z≤B:=Nat.le_trans (bits_mono hz) hn
++     have lt0z:=lt_call h0 hzB
++     have eezd:=eq_call hzB hd
++     by_cases hz0:z=0
++     · rw [hz0] at wordH
++       refine ⟨no,?_⟩
++       apply from_eval (t:=tariff B) (o:=o) (fuel:=160)
++       · simp [mainInput,checkBody,eval,args,analyse,findArm,order,truth,Value.empty,no,yes,yesV,
++           fixed,emit,cons,outArgs,seq,loc_tariff,lit_tariff,call_tariff,get_tariff,len_tariff,
++           getEvent,lengthEvent,rowsV,rowV,cRowsV,hGl,app,nil,o,mainOracle,hdp,hz0] <;> rfl
++       · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++         repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,yesV,no,yes] using matH) | (simpa [truth,Value.empty] using ee66) | (simpa [truth,Value.empty] using le0n) | (simpa [truth,Value.empty] using le0m) | (simpa [truth,Value.empty] using le0d) | (simpa [truth,Value.empty] using le03) | (simpa [truth,Value.empty] using ee03) | (simpa [truth,Value.empty,hdp] using lt0d) | (simpa [truth,Value.empty,cRowsV,rowsV,rowV,hz0] using wordH) | (simpa [truth,Value.empty,hz0] using lt0z) | exact True.intro | apply And.intro
++         all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++       · rfl
++       · simp [seq,emit,cons,outArgs,fixed,app,nil,mainBill,sumB,u,Pair.le_def] <;> omega
++     · have hzp:0<z:=by omega
++       by_cases hzd:z=d
++       · rw [hzd] at wordH
++         refine ⟨r,?_⟩
++         apply from_eval (t:=tariff B) (o:=o) (fuel:=160)
++         · simp [mainInput,checkBody,eval,args,analyse,findArm,order,truth,Value.empty,no,yes,yesV,
++             fixed,emit,cons,outArgs,seq,loc_tariff,lit_tariff,call_tariff,get_tariff,len_tariff,
++             getEvent,lengthEvent,rowsV,rowV,cRowsV,hGl,app,nil,o,mainOracle,hdp,hzp,hzd] <;> rfl
++         · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++           repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,yesV,no,yes] using matH) | (simpa [truth,Value.empty] using ee66) | (simpa [truth,Value.empty] using le0n) | (simpa [truth,Value.empty] using le0m) | (simpa [truth,Value.empty] using le0d) | (simpa [truth,Value.empty] using le03) | (simpa [truth,Value.empty] using ee03) | (simpa [truth,Value.empty,hdp] using lt0d) | (simpa [truth,Value.empty,cRowsV,rowsV,rowV,hzd] using wordH) | (simpa [truth,Value.empty,hzp,hzd] using lt0z) | (simpa [truth,Value.empty] using ee01) | (simpa [truth,Value.empty,hzd] using eezd) | (simpa [truth,Value.empty] using ee00) | (simpa [rowsV,truth,Value.empty,hzd] using plainH) | exact True.intro | apply And.intro
++           all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++         · rfl
++         · simp [seq,emit,cons,outArgs,fixed,app,nil,mainBill,sumB,u,Pair.le_def] <;> omega
++       · refine ⟨no,?_⟩
++         apply from_eval (t:=tariff B) (o:=o) (fuel:=160)
++         · simp [mainInput,checkBody,eval,args,analyse,findArm,order,truth,Value.empty,no,yes,yesV,
++             fixed,emit,cons,outArgs,seq,loc_tariff,lit_tariff,call_tariff,get_tariff,len_tariff,
++             getEvent,lengthEvent,rowsV,rowV,cRowsV,hGl,app,nil,o,mainOracle,hdp,hzp,hzd] <;> rfl
++         · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++           repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,yesV,no,yes] using matH) | (simpa [truth,Value.empty] using ee66) | (simpa [truth,Value.empty] using le0n) | (simpa [truth,Value.empty] using le0m) | (simpa [truth,Value.empty] using le0d) | (simpa [truth,Value.empty] using le03) | (simpa [truth,Value.empty] using ee03) | (simpa [truth,Value.empty,hdp] using lt0d) | (simpa [truth,Value.empty,cRowsV,rowsV] using wordH) | (simpa [truth,Value.empty,hzp] using lt0z) | (simpa [truth,Value.empty] using ee01) | (simpa [truth,Value.empty,hzd] using eezd) | exact True.intro | apply And.intro
++           all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++         · rfl
++         · simp [seq,emit,cons,outArgs,fixed,app,nil,mainBill,sumB,u,Pair.le_def] <;> omega
++
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/PairLoop.lean b/reference/lean/E3-shelf/Shelf/Code/Price/PairLoop.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5240dd10ba8fe49c24686630a994beb8d7cc34d
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/PairLoop.lean
+@@ -0,0 +1,76 @@
++import Shelf.Code.Price.PlainPair
++import Shelf.Code.Price.Vec
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++def loopSeg (B n:Nat):Pair:=sumB 23 u+qB B+sumB 2 (aB B)+sumB 2 (gB B)+pairBill B n
++def loopBill (B n k:Nat):Pair:=sumB (k+1) (loopSeg B n)
++def atRow (w:List (List Nat))(i:Nat):List Nat:=w[i]?.getD []
++theorem get_rows (w:List (List Nat))(i:Nat)(hi:i<w.length):
++ getEvent (rowsV w) (.nat i) = (.known .getInside (2+bits i) 0,rowV (atRow w i)) :=by
++ simp [rowsV,getEvent,atRow,List.getElem?_eq_getElem hi,List.getElem?_eq_getElem (show i<(w.map rowV).length by simp;exact hi)]
++theorem atRow_mem (w:List (List Nat))(i:Nat)(hi:i<w.length):atRow w i∈w:=by
++ unfold atRow;rw [List.getElem?_eq_getElem hi];exact List.getElem_mem hi
++
++theorem pairLoop_call (B n d p q i:Nat)(w:List (List Nat))(y:List Nat)
++ (hw:∀ z∈w,z.length=n ∧ ∀ b∈z,b≤1)(hyl:y.length=n)(hy:∀ b∈y,b≤1)
++ (hpq:p+q≤w.length)(hi:i≤q)(hW:bits w.length≤B)(hn:bits n≤B)(hd:bits d≤B)(hB:1≤B):
++ ∃ v,truthOut v ∧ BCall program 17 [rowsV w,rowV y,.nat p,.nat q,.nat n,.nat d,.nat i] v (loopBill B n (q-i)):=by
++ have hq:bits q≤B:=Nat.le_trans (bits_mono (by omega : q≤w.length)) hW
++ induction hh:q-i generalizing i with
++ | zero=>
++   have heq:i=q:=by omega
++   subst i
++   refine ⟨yes,Or.inr (Or.inl rfl),pairLoopDef,pairLoopBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=60)
++   · simp [pairLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff] <;> rfl
++   · simp only [checks_cons,checks_nil,Ask.ok];exact ⟨leR _,leR _,cmpQ_bound hq hq,leR _,trivial⟩
++   · rfl
++   · simp [loopBill,loopSeg,pairBill,phaseWord,sumB,u,qB,aB,gB,lB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul];omega
++ | succ k ih=>
++   have hlt:i<q:=by omega
++   have hk:q-(i+1)=k:=by omega
++   have hwi:i<w.length:=by omega
++   have hwpi:p+i<w.length:=by omega
++   have hbPi:bits (p+i)≤B:=Nat.le_trans (bits_mono (by omega : p+i≤w.length)) hW
++   have hbP:bits p≤B:=Nat.le_trans (bits_mono (by omega : p≤w.length)) hW
++   have hcur:bits i≤B:=Nat.le_trans (bits_mono hi) hq
++   have hnext:bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤q)) hq
++   have hx:=hw _ (atRow_mem w i hwi)
++   have hz:=hw _ (atRow_mem w (p+i) hwpi)
++   obtain ⟨v,hv,hcall⟩:=pair_call B n d (atRow w i) y (atRow w (p+i)) hx.1 hyl hz.1 hx.2 hy hz.2 hn hd hB
++   obtain ⟨r,hr,hrcall⟩:=ih (i+1) (by omega) hk
++   let o:Oracle:=fun f _=>if f=16 then some (v,pairBill B n) else if f=17 then some (r,loopBill B n k) else none
++   rcases hv with h|h|h
++   · subst v
++     refine ⟨no,Or.inl rfl,pairLoopDef,pairLoopBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=90)
++     · simp [pairLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_rows w i hwi,get_rows w (p+i) hwpi,app,nil,o,hlt] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmpQ_bound hcur hq | exact add_bound hbP hcur hbPi | exact add_bound hcur hB hnext | exact hcall | exact True.intro | apply And.intro
++       all_goals simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,loopBill,loopSeg,pairBill,phaseWord,sumB,u,qB,aB,gB,lB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul];omega
++   · subst v
++     refine ⟨r,hr,pairLoopDef,pairLoopBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=90)
++     · simp [pairLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_rows w i hwi,get_rows w (p+i) hwpi,app,nil,o,hlt] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmpQ_bound hcur hq | exact add_bound hbP hcur hbPi | exact add_bound hcur hB hnext | exact hcall | exact hrcall | exact True.intro | apply And.intro
++       all_goals simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega
++     · rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,loopBill]
++       rw [sumB_succ (k+1)]
++       simp [loopSeg,pairBill,phaseWord,sumB,u,qB,aB,gB,lB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul];omega
++   · subst v
++     refine ⟨.none,Or.inr (Or.inr rfl),pairLoopDef,pairLoopBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=90)
++     · simp [pairLoopBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,Value.none,option,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_rows w i hwi,get_rows w (p+i) hwpi,app,nil,o,hlt] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmpQ_bound hcur hq | exact add_bound hbP hcur hbPi | exact add_bound hcur hB hnext | exact hcall | exact True.intro | apply And.intro
++       all_goals simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,loopBill,loopSeg,pairBill,phaseWord,sumB,u,qB,aB,gB,lB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul];omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Plain.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Plain.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4b05465571b71890555d6ba58dc57db8e0a60fd8
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Plain.lean
+@@ -0,0 +1,75 @@
++import Shelf.Code.Price.Blocks
++import Shelf.Code.Price.Pow
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 50000
++set_option maxHeartbeats 30000000
++
++def plainOut (v:Value):Prop:=v=no ∨ v=Value.none ∨ v=.case ⟨"code",4⟩ 0 .empty
++def plainBill (B n m:Nat):Pair:=
++ sumB 32 u+sumB 2 (gB B)+lB B+⟨3,2⟩+sumB 2 (eqBill B)+
++ sumB (m+1) (phasePow B)+vecBill B n+sumB (n+1) (phaseWeight B)+blocksBill B n m 0
++theorem plain_call (B n d m:Nat)(w G:List (List Nat))
++ (hw:∀ z∈w,z.length=n ∧ ∀ b∈z,b≤1)(hG:∀ z∈G,z.length=n ∧ ∀ b∈z,b≤1)
++ (hwl:w.length=2^m)(hGl:G.length=m)
++ (hW:bits (2^m)≤B)(hm:bits m≤B)(hn:bits n≤B)(hd:bits d≤B)(hB:1≤B):
++ ∃ v,plainOut v ∧ BCall program 19 [rowsV G,.nat n,.nat m,.nat d,rowsV w] v (plainBill B n m):=by
++ have hpositive:0<w.length:=by rw [hwl];exact Nat.pow_pos (by decide)
++ have hrow:=hw _ (atRow_mem w 0 hpositive)
++ have hget:getEvent (.tuple (w.map rowV)) (.nat 0)=(.known .getInside (2+bits 0) 0,rowV (atRow w 0)):=get_rows w 0 hpositive
++ have hpow:=pow_call B m 0 1 (Nat.zero_le _) hm (by simpa using hW) hB
++ have hvec:=vec_call (B:=B) (atRow w 0) hrow.1 (fun b hb=>Nat.lt_succ_of_le (hrow.2 b hb)) hn hB
++ obtain ⟨v,hv,hweight⟩:=weight_call B n 0 0 (atRow w 0) hrow.1 hrow.2 (Nat.zero_le _) (Nat.zero_le _) hn hB
++ have heq1:=eq_call hW hW
++ have hvb:bits v≤B:=Nat.le_trans (bits_mono hv) hn
++ have hp0:bits 0≤B:=hB
++ have heq2:=eq_call hvb hp0
++ obtain ⟨r,hr,hblocks⟩:=blocks_call B n d m 0 w G hw hG hwl hGl (Nat.zero_le _) hW hm hn hd hB
++ let o:Oracle:=fun f vs=>
++   if f=14 then some (.nat (2^m),sumB (m+1) (phasePow B))
++   else if f=6 then some (yes,vecBill B n)
++   else if f=9 then some (.nat v,sumB (n+1) (phaseWeight B))
++   else if f=18 then some (r,blocksBill B n m 0)
++   else if f=0 then match vs with
++    | [.nat a,.nat b]=>some (.case truth (if a=b then 1 else 0) .empty,eqBill B)
++    | _=>none
++   else none
++ by_cases hzero:v=0
++ · rcases hr with h|h|h
++   · subst r
++     refine ⟨no,Or.inl rfl,plainDef,plainBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=120)
++     · simp [plainBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,len_tariff,hget,rowsV,lengthEvent,hwl,app,nil,o,hzero] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hpow) | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hvec) | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hweight) | (simpa [truth,Value.empty,hzero] using heq1) | (simpa [truth,Value.empty,hzero] using heq2) | (simpa [rowsV,truth,Value.empty,no,yes] using hblocks) | exact True.intro | apply And.intro
++       all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,plainBill,sumB,u,qB,aB,gB,lB,eqBill,cmpBill,Pair.le_def];omega
++   · subst r
++     refine ⟨.case ⟨"code",4⟩ 0 .empty,Or.inr (Or.inr rfl),plainDef,plainBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=120)
++     · simp [plainBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,len_tariff,hget,rowsV,lengthEvent,hwl,app,nil,o,hzero,caseQuote,Value.h,tariff,Quote.known,localQuote,literalQuote,callQuote,u] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hpow) | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hvec) | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hweight) | (simpa [truth,Value.empty,hzero] using heq1) | (simpa [truth,Value.empty,hzero] using heq2) | (simpa [rowsV,truth,Value.empty,no,yes] using hblocks) | exact True.intro | apply And.intro
++       all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,plainBill,sumB,u,qB,aB,gB,lB,eqBill,cmpBill,Pair.le_def];omega
++   · subst r
++     refine ⟨.none,Or.inr (Or.inl rfl),plainDef,plainBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=120)
++     · simp [plainBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,Value.none,option,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,len_tariff,hget,rowsV,lengthEvent,hwl,app,nil,o,hzero] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hpow) | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hvec) | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hweight) | (simpa [truth,Value.empty,hzero] using heq1) | (simpa [truth,Value.empty,hzero] using heq2) | (simpa [rowsV,truth,Value.empty,no,yes,Value.none,option] using hblocks) | exact True.intro | apply And.intro
++       all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,plainBill,sumB,u,qB,aB,gB,lB,eqBill,cmpBill,Pair.le_def];omega
++ · refine ⟨no,Or.inl rfl,plainDef,plainBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=120)
++   · simp [plainBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,len_tariff,hget,rowsV,lengthEvent,hwl,app,nil,o,hzero] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++     repeat' first | exact leR _ | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hpow) | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hvec) | (simpa [rowsV,truth,Value.empty,no,yes,hzero] using hweight) | (simpa [truth,Value.empty,hzero] using heq1) | (simpa [truth,Value.empty,hzero] using heq2) | exact True.intro | apply And.intro
++     all_goals first | trivial | (simp [Quote.price,Quote.known,gB,lB,Pair.le_def] <;> omega) | (trace_state; omega)
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,plainBill,sumB,u,qB,aB,gB,lB,eqBill,cmpBill,Pair.le_def];omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/PlainPair.lean b/reference/lean/E3-shelf/Shelf/Code/Price/PlainPair.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b3cfa6c2783bbe313c126d06403a7762c4bf85c
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/PlainPair.lean
+@@ -0,0 +1,79 @@
++import Shelf.Code.Price.PlainWord
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 50000
++set_option maxHeartbeats 24000000
++def truthOut (v:Value):Prop:=v=no ∨ v=yes ∨ v=Value.none
++def pairBill (B n:Nat):Pair:=sumB 24 u+lB B+sumB 4 (eqBill B)+sumB (n+1) (phaseWord B)
++theorem len_tariff (B n:Nat)(s:Site):tariff B s (.known .lengthTuple (1+bits n) (bits n))=lB B:=rfl
++theorem wrongLe_call (B:Nat)(hB:1≤B):BCall program 1 [.nat 0,no] .none (eqBill B):=by
++ refine ⟨leDef,leBody,[.nat 0,no],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++ apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=20)
++ · simp [leBody,eval,primEvent,analyse,findArm,order,truth,Value.empty,Value.none,no,fixed,emit,cons,outArgs,seq,loc_tariff,wrongQuote,Value.h,tariff,Quote.known,u,localQuote] <;> rfl
++ · simp [emit,cons,outArgs,fixed,Ask.ok,Quote.price,Quote.known,wrongQuote,no,Value.h,Pair.le_def,qB,tariff,localQuote,u,bits] <;> omega
++ · rfl
++ · simp [eqBill,cmpBill,qB,u,Pair.le_def] <;> omega
++
++def pairOracle (B n d:Nat)(v:Value)(p:Pair):Oracle :=fun f vs=>
++ if f=15 then some (v,p)
++ else if f=0 then match vs with
++  | [.nat a,.nat b]=>some (.case truth (if a=b then 1 else 0) .empty,eqBill B)
++  | _=>some (Value.none,eqBill B)
++ else if f=1 then match vs with
++  | [.nat a,.nat b]=>some (.case truth (if a≤b then 1 else 0) .empty,eqBill B)
++  | _=>some (Value.none,eqBill B)
++ else none
++theorem pair_call (B n d:Nat)(x y z:List Nat)(hxl:x.length=n)(hyl:y.length=n)(hzl:z.length=n)
++ (hx:∀ b∈x,b≤1)(hy:∀ b∈y,b≤1)(hz:∀ b∈z,b≤1)(hn:bits n≤B)(hd:bits d≤B)(hB:1≤B):
++ ∃ v,truthOut v ∧ BCall program 16 [rowV x,rowV y,rowV z,.nat n,.nat d] v (pairBill B n):=by
++ obtain ⟨v,hv,hw⟩:=plainWord_call B n 0 0 x y z hxl hyl hzl hx hy hz (Nat.zero_le _) (Nat.zero_le _) hn hB
++ have hp:bits 0≤B:=hB
++ have heq:=eq_call hn hn
++ simp only [if_pos rfl] at heq
++ have hlen:(Quote.known .lengthTuple (1+bits n) (bits n)).price≤lB B:=by simp [Quote.price,Quote.known,lB,Pair.le_def,hn] <;> omega
++ let o:=pairOracle B n d v (sumB (n+1) (phaseWord B))
++ rcases hv with hno|⟨a,ha,hna⟩
++ · subst v
++   refine ⟨.none,Or.inr (Or.inr rfl),plainPairDef,plainPairBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++   · simp [plainPairBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,Value.none,no,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,app,nil,o,pairOracle,rowV,lengthEvent,hzl,len_tariff] <;> rfl
++   · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok,len_tariff]
++     repeat' first | exact leR _ | exact hlen | (simpa [rowV,truth,Value.empty] using heq) | (simpa [rowV,no,truth,Value.empty] using hw) | exact wrongLe_call B hB | exact True.intro | apply And.intro
++     all_goals try simp [Quote.price,Quote.known,lB,Pair.le_def] <;> omega
++   · rfl
++   · simp [seq,emit,cons,outArgs,fixed,app,nil,pairBill,phaseWord,sumB,u,qB,aB,gB,lB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul]
++     omega
++ · subst v
++   have hwa:bits a≤B:=Nat.le_trans (bits_mono ha) hn
++   have hle:=le_call hp hwa
++   have hzero:=eq_call hwa hp
++   have hdle:=le_call hd hwa
++   have hle0:0≤a:=Nat.zero_le _
++   by_cases hz0:a=0
++   · refine ⟨yes,Or.inr (Or.inl rfl),plainPairDef,plainPairBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++     · simp [plainPairBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,app,nil,o,pairOracle,rowV,lengthEvent,hzl,len_tariff,hle0,hz0] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok,len_tariff]
++       repeat' first | exact leR _ | exact hlen | (simpa [rowV,hz0,truth,Value.empty] using heq) | (simpa [rowV,hz0,no,truth,Value.empty] using hw) | (simpa [hle0,hz0,truth,Value.empty] using hle) | (simpa [hz0,truth,Value.empty] using hzero) | exact True.intro | apply And.intro
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,pairBill,phaseWord,sumB,u,qB,aB,gB,lB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul]
++       omega
++   · by_cases hda:d≤a
++     · refine ⟨yes,Or.inr (Or.inl rfl),plainPairDef,plainPairBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++       apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++       · simp [plainPairBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,app,nil,o,pairOracle,rowV,lengthEvent,hzl,len_tariff,hle0,hz0,hda] <;> rfl
++       · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok,len_tariff]
++         repeat' first | exact leR _ | exact hlen | (simpa [rowV,truth,Value.empty] using heq) | (simpa [rowV,no,truth,Value.empty] using hw) | (simpa [hle0,truth,Value.empty] using hle) | (simpa [hz0,truth,Value.empty] using hzero) | (simpa [hda,truth,Value.empty] using hdle) | exact True.intro | apply And.intro
++       · rfl
++       · simp [seq,emit,cons,outArgs,fixed,app,nil,pairBill,phaseWord,sumB,u,qB,aB,gB,lB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul]
++         omega
++     · refine ⟨no,Or.inl rfl,plainPairDef,plainPairBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++       apply from_eval (t:=tariff B) (o:=o) (fuel:=100)
++       · simp [plainPairBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,no,yes,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,app,nil,o,pairOracle,rowV,lengthEvent,hzl,len_tariff,hle0,hz0,hda] <;> rfl
++       · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok,len_tariff]
++         repeat' first | exact leR _ | exact hlen | (simpa [rowV,truth,Value.empty] using heq) | (simpa [rowV,no,truth,Value.empty] using hw) | (simpa [hle0,truth,Value.empty] using hle) | (simpa [hz0,truth,Value.empty] using hzero) | (simpa [hda,truth,Value.empty] using hdle) | exact True.intro | apply And.intro
++       · rfl
++       · simp [seq,emit,cons,outArgs,fixed,app,nil,pairBill,phaseWord,sumB,u,qB,aB,gB,lB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul]
++         omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/PlainWord.lean b/reference/lean/E3-shelf/Shelf/Code/Price/PlainWord.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6afe64dcacf112e4a9d6fd0326fe5b1c9a51f989
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/PlainWord.lean
+@@ -0,0 +1,83 @@
++import Shelf.Code.Price.Weight
++import Shelf.Code.Price.Bit
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 40000
++set_option maxHeartbeats 24000000
++
++def phaseWord (B:Nat):Pair:=sumB 23 u+qB B+sumB 2 (aB B)+sumB 3 (gB B)+eqBill B+xorBill B
++def no : Value:=.case truth 0 .empty
++def yes : Value:=.case truth 1 .empty
++def outcomeNat (n:Nat)(v:Value):Prop:=v=no ∨ ∃ a≤n,v=.nat a
++theorem from_eval {P:Program}{env:List Value}{e:Expr}{v:Value}{b:Pair}{t:Tariff}{o:Oracle}{fuel:Nat}
++ {a:Out}(h:eval t o env fuel e=some a)(hc:Checks P a.asks)(hv:a.v=v)(hb:a.b≤b):BExpr P env e v b:=by
++ subst v;exact (eval_sound P t o env fuel e a h hc).weaken hb
++
++theorem bitAt_bound (w:List Nat)(i:Nat)(hw:∀ b∈w,b≤1)(hi:i<w.length):atN w i≤1:=by
++ unfold atN;rw [List.getElem?_eq_getElem hi];exact hw _ (List.getElem_mem hi)
++theorem widthAt (B:Nat)(w:List Nat)(i:Nat)(hw:∀ b∈w,b≤1)(hi:i<w.length)(hB:1≤B):bits (atN w i)≤B:=
++ Nat.le_trans (bits_mono (bitAt_bound w i hw hi)) hB
++
++theorem plainWord_call (B n i a:Nat)(x y z:List Nat)
++ (hxl:x.length=n)(hyl:y.length=n)(hzl:z.length=n)
++ (hx:∀ b∈x,b≤1)(hy:∀ b∈y,b≤1)(hz:∀ b∈z,b≤1)
++ (hi:i≤n)(ha:a≤i)(hn:bits n≤B)(hB:1≤B):
++ ∃ v,outcomeNat n v ∧ BCall program 15 [rowV x,rowV y,rowV z,.nat n,.nat i,.nat a] v (sumB (n-i+1) (phaseWord B)):=by
++ induction hh:n-i generalizing i a with
++ | zero=>
++   have heq:i=n:=by omega
++   subst i
++   refine ⟨.nat a,Or.inr ⟨a,ha,rfl⟩,plainWordDef,plainWordBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   apply from_eval (t:=tariff B) (o:=fun _ _=>none) (fuel:=40)
++   · simp [plainWordBody,eval,args,primEvent,orderOf,analyse,findArm,order,Value.empty,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff] <;> rfl
++   · simp only [checks_cons,checks_nil,Ask.ok]; exact ⟨leR _,leR _,cmpQ_bound hn hn,leR _,trivial⟩
++   · rfl
++   · simp [phaseWord,sumB,u,qB,aB,gB,eqBill,xorBill,cmpBill,Pair.le_def]
++     omega
++ | succ k ih=>
++   have hlt:i<n:=by omega
++   have hk:n-(i+1)=k:=by omega
++   have hxi:i<x.length:=hxl ▸ hlt
++   have hyi:i<y.length:=hyl ▸ hlt
++   have hzi:i<z.length:=hzl ▸ hlt
++   have hxb:atN x i<2:=by have:=bitAt_bound x i hx hxi;omega
++   have hyb:atN y i<2:=by have:=bitAt_bound y i hy hyi;omega
++   have hzb:atN z i≤1:=bitAt_bound z i hz hzi
++   have hwX:bits (atN z i)≤B:=widthAt B z i hz hzi hB
++   have hwXor:bits ((atN x i+atN y i)%2)≤B:=Nat.le_trans (bits_mono (by omega : (atN x i+atN y i)%2≤1)) hB
++   have hnext:bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤n)) hn
++   have hcur:bits i≤B:=Nat.le_trans (bits_mono hi) hn
++   have hab:bits a≤B:=Nat.le_trans (bits_mono (by omega : a≤n)) hn
++   have hab2:bits (a+atN z i)≤B:=Nat.le_trans (bits_mono (by omega : a+atN z i≤n)) hn
++   have hxor:=xor_call hxb hyb hB
++   have heq:=eq_call hwX hwXor
++   obtain ⟨v,hv,hr⟩:=ih (i+1) (a+atN z i) (by omega) (by omega) hk
++   let r:=sumB (k+1) (phaseWord B)
++   let o:Oracle:=fun f _=>
++    if f=0 then some (.case truth (if atN z i=(atN x i+atN y i)%2 then 1 else 0) .empty,eqBill B)
++    else if f=3 then some (.nat ((atN x i+atN y i)%2),xorBill B)
++    else if f=15 then some (v,r)
++    else none
++   by_cases hmatch:atN z i=(atN x i+atN y i)%2
++   · refine ⟨v,hv,plainWordDef,plainWordBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=70)
++     · simp [plainWordBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_row x i hxi,get_row y i hyi,get_row z i hzi,o,app,nil,hlt,hmatch] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmpQ_bound hcur hn | exact add_bound hcur hB hnext | (simpa [hmatch] using add_bound hab hwX hab2) | exact hxor | (simpa [hmatch,truth,Value.empty] using heq) | (simpa [r,hk,hmatch] using hr) | exact True.intro | apply And.intro
++       all_goals first | trivial | (simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega) | (trace_state; omega)
++     · rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,r]
++       rw [sumB_succ (k+1)]
++       simp [phaseWord,sumB,u,qB,aB,gB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul]
++       omega
++   · refine ⟨no,Or.inl rfl,plainWordDef,plainWordBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++     apply from_eval (t:=tariff B) (o:=o) (fuel:=70)
++     · simp [plainWordBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_row x i hxi,get_row y i hyi,get_row z i hzi,o,app,nil,hlt,hmatch] <;> rfl
++     · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
++       repeat' first | exact leR _ | exact cmpQ_bound hcur hn | exact hxor | (simpa [hmatch,truth,Value.empty] using heq) | exact True.intro | apply And.intro
++       all_goals first | trivial | (simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega) | (trace_state; omega)
++     · rfl
++     · simp [seq,emit,cons,outArgs,fixed,app,nil,phaseWord,sumB,u,qB,aB,gB,eqBill,xorBill,cmpBill,Pair.le_def,Nat.add_mul]
++       omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Pow.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Pow.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..550a2ba6efe4dbcfa208ee1efb7d2e4c8b040e6f
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Pow.lean
+@@ -0,0 +1,61 @@
++import Shelf.Code.Price.Tariff
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++def powOracle (B m i a:Nat):Oracle := fun f vs=>
++ if f=14 then some (.nat (a*2^(m-i)),sumB (m-i+1) (phasePow B)) else none
++theorem pow_call (B m i a:Nat)(hi:i≤m)(hm:bits m≤B)(ha:bits (a*2^(m-i))≤B)(hB:1≤B):
++ BCall program 14 [.nat m,.nat i,.nat a] (.nat (a*2^(m-i))) (sumB (m-i+1) (phasePow B)):=by
++ induction hh:m-i generalizing i a with
++ | zero=>
++   have heq:i=m:=by omega
++   subst i
++   have hu:eval (tariff B) (fun _ _=>none) [.nat m,.nat m,.nat a] 40 pow2Body =
++      some (⟨.nat a,u+u+qB B+u,[.charge localQuote u,.charge localQuote u,.charge (compareQuote m m) (qB B),.charge localQuote u]⟩:Out):=by
++     simp [pow2Body,eval,args,primEvent,orderOf,analyse,findArm,order,Value.empty,fixed,emit,cons,outArgs,seq,cmp_tariff,u,show tariff B ⟨"pow2","s2"⟩ localQuote = u by rfl,show tariff B ⟨"pow2","s3"⟩ localQuote = u by rfl,show tariff B ⟨"pow2","s12"⟩ localQuote = u by rfl]
++   refine ⟨pow2Def,pow2Body,[.nat m,.nat m,.nat a],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   have hj:=eval_sound program _ _ _ _ _ _ hu (by simp only [checks_cons,checks_nil,Ask.ok]; exact ⟨leR _,leR _,cmpQ_bound hm hm,leR _,trivial⟩)
++   have hg:(u+u+qB B+u)≤sumB (m-m+1) (phasePow B):=by simp [u,sumB,phasePow,Pair.le_def];omega
++   simpa using hj.weaken hg
++ | succ k ih=>
++   have hlt:i<m:=by omega
++   have hk:m-(i+1)=k:=by omega
++   have he:a*2^(m-i)=(a+a)*2^(m-(i+1)):=by rw [hh,hk,Nat.pow_succ,Nat.add_mul,←Nat.mul_assoc]; omega
++   have hb:bits ((a+a)*2^(m-(i+1)))≤B:=by rw [←he];exact ha
++   have hnext:bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤m)) hm
++   have hcur:bits i≤B:=Nat.le_trans (bits_mono hi) hm
++   have hab:bits a≤B:=by
++     apply Nat.le_trans (bits_mono _) ha
++     have hp:0<2^(m-i):=Nat.pow_pos (by decide)
++     exact Nat.le_mul_of_pos_right _ hp
++   have hab2:bits (a+a)≤B:=by
++     apply Nat.le_trans (bits_mono _) hb
++     have hp:0<2^(m-(i+1)):=Nat.pow_pos (by decide)
++     exact Nat.le_mul_of_pos_right _ hp
++   have hr:=ih (i+1) (a+a) (by omega) hb hk
++   let r:Pair:=sumB (m-(i+1)+1) (phasePow B)
++   let o:=powOracle B m (i+1) (a+a)
++   let aout:Out:=⟨.nat ((a+a)*2^(m-(i+1))),
++     u+u+qB B+(u+(u+u+aB B)+(u+u+aB B)+u+r),
++     [.charge localQuote u,.charge localQuote u,.charge (compareQuote i m) (qB B),
++     .charge localQuote u,.charge localQuote u,.charge literalQuote u,.charge (addQuote i 1) (aB B),
++     .charge localQuote u,.charge localQuote u,.charge (addQuote a a) (aB B),
++     .charge callQuote u,.invoke 14 [.nat m,.nat (i+1),.nat (a+a)] (.nat ((a+a)*2^(m-(i+1)))) r]⟩
++   have hv:eval (tariff B) o [.nat m,.nat i,.nat a] 40 pow2Body=some aout:=by
++     simp [pow2Body,eval,args,primEvent,orderOf,analyse,findArm,order,Value.empty,fixed,emit,cons,outArgs,seq,cmp_tariff,powOracle,o,aout,r,app,nil,u,hlt,show ∀ s,tariff B s localQuote=u by intro; rfl,show ∀ s,tariff B s literalQuote=u by intro; rfl,show ∀ s,tariff B s callQuote=u by intro; rfl,show ∀ s x y,tariff B s (addQuote x y)=aB B by intros; rfl]
++     apply Pair.ext' <;> simp <;> omega
++   have hck:Checks program aout.asks:=by
++     simp only [aout,checks_cons,checks_nil,Ask.ok]
++     repeat' first | (simpa [r,hk] using hr) | exact cmpQ_bound hcur hm | exact add_bound hcur hB hnext | exact add_bound hab hab hab2 | exact leR _ | apply And.intro | exact True.intro
++   refine ⟨pow2Def,pow2Body,[.nat m,.nat i,.nat a],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   have h:=eval_sound program _ _ _ _ _ _ hv hck
++   change BExpr program [.nat m,.nat i,.nat a] pow2Body (.nat ((a+a)*2^(m-(i+1)))) aout.b at h
++   rw [←he,hh] at h
++   apply h.weaken
++   simp only [aout,r]
++   rw [hk,sumB_succ (k+1)]
++   simp [phasePow,sumB,u,qB,aB,Pair.le_def,Nat.add_mul]
++   omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Sharp.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Sharp.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a7f10c08213f8842606778e4b3dca4279a2ad6d
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Sharp.lean
+@@ -0,0 +1,43 @@
++import Shelf.Code.Price.Main
++/- The allowance as it comes out of the parts of the program. `Allowance.lean` has the short form. -/
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxHeartbeats 10000000
++set_option maxRecDepth 40000
++
++def width (n m d:Nat):Nat:=bits (max 6 (max n (max m (max (2^m) d))))
++def sharp (n m d:Nat):Pair:=entryQuote.price+mainBill (width n m d) m n
++
++/-- The exact domain checked by the proposed size-only command entry. It constrains
++the shape but *not* the truth of evidence submitted for a distance. -/
++def Formed (n m:Nat)(G W:List (List Nat))(coef wd:List Nat):Prop:=
++ G.length=m ∧ (∀ xs∈G,xs.length=n ∧ ∀ x∈xs,x<2) ∧
++ coef.length=m ∧ (∀ x∈coef,x<2) ∧ wd.length=n ∧ (∀ x∈wd,x<2) ∧
++ W.length=2^m ∧ (∀ xs∈W,xs.length=n ∧ ∀ x∈xs,x<2)
++
++/-- All canonical right-formed plain certificates, including false ones, finish
++under an adequate unmarked logical grant. No semantic validity assumption. -/
++theorem returns_within (n m d:Nat)(G W:List (List Nat))(coef wd:List Nat)
++ (h:Formed n m G W coef wd):
++ ∃ v p,Returns program (mainInput n d G coef wd W) v p ∧ p≤sharp n m d:=by
++ obtain ⟨hGl,hG,hc,hBits,hw,hwBits,hwl,hWrows⟩:=h
++ let B:=width n m d
++ have h6:bits 6≤B:=bits_mono (by show 6≤max 6 (max n (max m (max (2^m) d))); omega)
++ have hm:bits m≤B:=bits_mono (by show m≤max 6 (max n (max m (max (2^m) d))); omega)
++ have hn:bits n≤B:=bits_mono (by show n≤max 6 (max n (max m (max (2^m) d))); omega)
++ have hd:bits d≤B:=bits_mono (by show d≤max 6 (max n (max m (max (2^m) d))); omega)
++ have hW:bits (2^m)≤B:=bits_mono (by show (2^m)≤max 6 (max n (max m (max (2^m) d))); omega)
++ obtain ⟨v,p,hp,hb⟩:=main_call_bound B m n d G W coef wd hGl hG hc hBits hw hwBits hwl hWrows hm hn hd hW h6
++ exact ⟨v,entryQuote.price+p,program_returns_whole (d:=checkDef) (e:=checkBody) rfl rfl hp,leA (leR _) hb⟩
++
++theorem sharp_enough (n m d:Nat)(G W:List (List Nat))(coef wd:List Nat)
++ (h:Formed n m G W coef wd)(k:Pair)(hk:sharp n m d≤k):
++ ∃ o v p,Runs program none (mainInput n d G coef wd W) k o ∧
++ (∀ o',Runs program none (mainInput n d G coef wd W) k o'→o'=o) ∧
++ o.result=.returned v ∧ total o.trace=p ∧ p≤sharp n m d:=by
++ obtain ⟨v,p,hp,hb⟩:=returns_within n m d G W coef wd h
++ obtain ⟨o,ho,hu,hfinish,_⟩:=hp k
++ obtain ⟨hr,ht,_⟩:=hfinish (leT hb hk)
++ exact ⟨o,v,p,ho,hu,hr,ht,hb⟩
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Tariff.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Tariff.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..27432123ed74ad27e268dc31ea7411954016ce8f
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Tariff.lean
+@@ -0,0 +1,53 @@
++import Shelf.Code.Price.Bounds
++import Shelf.Code.Program
++import LoomE3.Width
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds
++open ShelfCode
++set_option maxRecDepth 30000
++set_option maxHeartbeats 16000000
++def u : Pair:=⟨1,0⟩
++def qB (B:Nat):Pair:=⟨4*B+4+4*bits (4*B+4),2⟩
++def aB (B:Nat):Pair:=⟨5*B+3+4*bits (4*B+4),B⟩
++def gB (B:Nat):Pair:=⟨B+2,0⟩
++def lB (B:Nat):Pair:=⟨B+1,B⟩
++def sumB (k:Nat)(p:Pair):Pair:=⟨k*p.W,k*p.C⟩
++def phaseWeight (B:Nat):Pair:=sumB 12 u+qB B+sumB 2 (aB B)+gB B
++def phasePow (B:Nat):Pair:=sumB 10 u+qB B+sumB 2 (aB B)
++def tariff (B:Nat):Tariff:=fun _ q=>match q.row with
++ | .compareDifferentWidth | .compareSameWidth | .compareWrongKind=>qB B
++ | .addNatural | .addWrongKind=>aB B
++ | .getInside | .getOutside | .getWrongKind=>gB B
++ | .lengthTuple | .lengthWrongKind=>lB B
++ | .caseForm=>⟨3,2⟩
++ | _=>u
++theorem cmpQ_bound {x y B:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ (compareQuote x y).price≤qB B:=by
++ have hp:pw (bits x) (bits y)≤bits (4*B+4):=bits_mono (by omega)
++ have hm:max (bits x) (bits y)≤B:=by omega
++ unfold compareQuote qB
++ dsimp only
++ split <;> simp only [Quote.price,Quote.known,Pair.le_def] <;> omega
++theorem add_bound {x y B:Nat}(hx:bits x≤B)(hy:bits y≤B)(hr:bits (x+y)≤B):
++ (addQuote x y).price≤aB B:=by
++ have hp:pw (bits x) (bits y)≤bits (4*B+4):=bits_mono (by omega)
++ have hm:max (bits x) (bits y)≤B:=by omega
++ simp [addQuote,Quote.price,aB,Pair.le_def]
++ omega
++theorem get_bound {xs:List Value}{i B:Nat}(hi:bits i≤B)(h:i<xs.length):
++ (getEvent (.tuple xs) (.nat i)).1.price≤gB B:=by
++ simp [getEvent,List.getElem?_eq_getElem h,Quote.price,Quote.known,gB,Pair.le_def]
++ omega
++theorem natcmp_tariff (B x y:Nat):tariff B ⟨"",""⟩ (compareQuote x y)=qB B:=by
++ unfold compareQuote;dsimp only;split <;> rfl
++theorem cmp_tariff (B x y:Nat)(s:Site):tariff B s (compareQuote x y)=qB B:=by
++ unfold compareQuote;dsimp only;split <;> rfl
++def rowV (xs:List Nat):Value:=.tuple (xs.map Value.nat)
++def atN (xs:List Nat)(i:Nat):Nat:=xs[i]?.getD 0
++theorem get_row (xs:List Nat)(i:Nat)(hi:i<xs.length):
++ getEvent (rowV xs) (.nat i) = (.known .getInside (2+bits i) 0,.nat (atN xs i)) :=by
++ simp [rowV,getEvent,atN,List.getElem?_eq_getElem hi,List.getElem?_eq_getElem (show i<(xs.map Value.nat).length by simp;exact hi)]
++theorem sumB_succ (k:Nat)(p:Pair):sumB (k+1) p=sumB k p+p:=by
++ apply Pair.ext' <;> simp [sumB,Nat.add_mul]
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Vec.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Vec.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..328fcc228fa4bef9fdfd36390ffb1f7616b37757
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Vec.lean
+@@ -0,0 +1,286 @@
++import Shelf.Code.Price.Tariff
++import Shelf.Code.Price.Bit
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 30000
++set_option maxHeartbeats 16000000
++
++def vecScanOwn (B:Nat):Pair:=sumB 14 u+qB B+aB B+gB B
++def vecScanBill (B r:Nat):Pair:=sumB (r+1) (vecScanOwn B)+sumB r (eqBill B)
++def vecBill (B n:Nat):Pair:=sumB 8 u+lB B+eqBill B+vecScanBill B n
++def matrixScanOwn (B:Nat):Pair:=sumB 15 u+qB B+aB B+gB B
++def matrixScanBill (B r n:Nat):Pair:=sumB (r+1) (matrixScanOwn B)+sumB r (vecBill B n)
++def matrixBill (B m n:Nat):Pair:=sumB 9 u+lB B+eqBill B+matrixScanBill B m n
++def rowsV (xs:List (List Nat)):Value:=.tuple (xs.map rowV)
++abbrev yesV := Value.case truth 1 .empty
++
++theorem vector_step_budget (B r:Nat):
++    (u+u+qB B)+((u+u+gB B+(u+⟨0,0⟩)+u+eqBill B)+
++      (u+(u+((u+u+aB B)+⟨0,0⟩))+u+vecScanBill B r))
++    ≤ vecScanBill B (r+1) := by
++  simp [vecScanBill,vecScanOwn,eqBill,cmpBill,sumB,u,Pair.le_def,Nat.add_mul]
++  omega
++
++theorem vector_base_budget (B:Nat):u+u+qB B+u≤vecScanBill B 0:=by
++  simp [vecScanBill,vecScanOwn,eqBill,cmpBill,sumB,u,Pair.le_def]
++  omega
++
++theorem vec_scan_call {B n i:Nat}(xs:List Nat)(hl:xs.length=n)
++    (hb:∀ x∈xs,x<2)(hi:i≤n)(hn:bits n≤B)(hB:1≤B):
++    BCall program 5 [rowV xs,.nat n,.nat i] yesV (vecScanBill B (n-i)) := by
++  induction hd:n-i generalizing i with
++  | zero=>
++    have he:i=n:=by omega
++    subst i
++    refine ⟨vecScanDef,vecScanBody,[rowV xs,.nat n,.nat n],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++    unfold vecScanBody
++    have l:BExpr program [rowV xs,.nat n,.nat n] (.loc ⟨"vecScan","s2"⟩ 2) (.nat n) u:=loc_bound rfl
++    have r:BExpr program [rowV xs,.nat n,.nat n] (.loc ⟨"vecScan","s3"⟩ 1) (.nat n) u:=loc_bound rfl
++    have h:BExpr program [rowV xs,.nat n,.nat n]
++      (.prim ⟨"vecScan","s1"⟩ .compare (.loc ⟨"vecScan","s2"⟩ 2) (.loc ⟨"vecScan","s3"⟩ 1))
++      (orderOf n n) (u+u+qB B):=BExpr.prim (op:=.compare) (s:=⟨"vecScan","s1"⟩) l r (cmpQ_bound hn hn)
++    apply BExpr.weaken _ (vector_base_budget B)
++    apply BExpr.caseOf h (env':=[.empty,rowV xs,.nat n,.nat n])
++      (e':=.lit ⟨"vecScan","s17"⟩ yesV)
++    · simp [orderOf,analyse,findArm,order,truth,Value.empty]
++    · exact lit_bound
++  | succ k ih=>
++    have hil:i<n:=by omega
++    have hiL:i<xs.length:=by omega
++    have hki:n-(i+1)=k:=by omega
++    have hin:bits i≤B:=Nat.le_trans (bits_mono hi) hn
++    have hin':bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤n)) hn
++    have h1:bits 1≤B:=hB
++    have hbit:atN xs i<2:=by
++      rw [atN,List.getElem?_eq_getElem hiL]
++      exact hb _ (List.getElem_mem hiL)
++    have hbitW:bits (atN xs i)≤B:=Nat.le_trans (bits_mono (by omega : atN xs i≤1)) h1
++    have hle:atN xs i≤1:=by omega
++    have leH:=le_call hbitW h1
++    rw [ite_eq_left hle] at leH
++    have recH:=ih (i:=i+1) (by omega) hki
++    let e0:List Value:=[rowV xs,.nat n,.nat i]
++    let e1:List Value:=.empty::e0
++    let e2:List Value:=.empty::e1
++    have c0:BExpr program e0 (.loc ⟨"vecScan","s2"⟩ 2) (.nat i) u:=loc_bound rfl
++    have c1:BExpr program e0 (.loc ⟨"vecScan","s3"⟩ 1) (.nat n) u:=loc_bound rfl
++    have hCmp:BExpr program e0
++      (.prim ⟨"vecScan","s1"⟩ .compare (.loc ⟨"vecScan","s2"⟩ 2) (.loc ⟨"vecScan","s3"⟩ 1))
++      (orderOf i n) (u+u+qB B):=BExpr.prim (op:=.compare) (s:=⟨"vecScan","s1"⟩) c0 c1 (cmpQ_bound hin hn)
++    have l0:BExpr program e1 (.loc ⟨"vecScan","s7"⟩ 1) (rowV xs) u:=loc_bound rfl
++    have l1:BExpr program e1 (.loc ⟨"vecScan","s8"⟩ 3) (.nat i) u:=loc_bound rfl
++    have hg:(getEvent (rowV xs) (.nat i)).1.price≤gB B:=get_bound hin (by simp;exact hiL)
++    have getH:BExpr program e1
++      (.get ⟨"vecScan","s6"⟩ (.loc ⟨"vecScan","s7"⟩ 1) (.loc ⟨"vecScan","s8"⟩ 3))
++      (.nat (atN xs i)) (u+u+gB B):=by
++      have h:=BExpr.get (s:=⟨"vecScan","s6"⟩) l0 l1 hg
++      rw [get_row xs i hiL] at h
++      exact h
++    have argsLe:BArgs program e1
++      [(.get ⟨"vecScan","s6"⟩ (.loc ⟨"vecScan","s7"⟩ 1) (.loc ⟨"vecScan","s8"⟩ 3)),.lit ⟨"vecScan","s9"⟩ (.nat 1)]
++      [.nat (atN xs i),.nat 1] (u+u+gB B+(u+⟨0,0⟩)):=
++      BArgs.cons getH (BArgs.cons lit_bound (BArgs.nil _ _))
++    have callLe:BExpr program e1
++      (.call ⟨"vecScan","s5"⟩ 1 [(.get ⟨"vecScan","s6"⟩ (.loc ⟨"vecScan","s7"⟩ 1) (.loc ⟨"vecScan","s8"⟩ 3)),.lit ⟨"vecScan","s9"⟩ (.nat 1)])
++      yesV (u+u+gB B+(u+⟨0,0⟩)+u+eqBill B):=BExpr.call argsLe (leR _) leH
++    have ri:BExpr program e2 (.loc ⟨"vecScan","s15"⟩ 4) (.nat i) u:=loc_bound rfl
++    have r1:BExpr program e2 (.lit ⟨"vecScan","s16"⟩ (.nat 1)) (.nat 1) u:=lit_bound
++    have plusH:BExpr program e2
++      (.prim ⟨"vecScan","s14"⟩ .add (.loc ⟨"vecScan","s15"⟩ 4) (.lit ⟨"vecScan","s16"⟩ (.nat 1))) (.nat (i+1)) (u+u+aB B):=
++      BExpr.prim (op:=.add) (s:=⟨"vecScan","s14"⟩) ri r1 (add_bound hin h1 hin')
++    have argsRec:BArgs program e2
++      [.loc ⟨"vecScan","s12"⟩ 2,.loc ⟨"vecScan","s13"⟩ 3,
++      .prim ⟨"vecScan","s14"⟩ .add (.loc ⟨"vecScan","s15"⟩ 4) (.lit ⟨"vecScan","s16"⟩ (.nat 1))]
++      [rowV xs,.nat n,.nat (i+1)] (u+(u+((u+u+aB B)+⟨0,0⟩))):=
++      BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons plusH (BArgs.nil _ _)))
++    have hrec:BExpr program e2
++      (.call ⟨"vecScan","s11"⟩ 5 [.loc ⟨"vecScan","s12"⟩ 2,.loc ⟨"vecScan","s13"⟩ 3,
++      .prim ⟨"vecScan","s14"⟩ .add (.loc ⟨"vecScan","s15"⟩ 4) (.lit ⟨"vecScan","s16"⟩ (.nat 1))])
++      yesV (u+(u+((u+u+aB B)+⟨0,0⟩))+u+vecScanBill B k):=BExpr.call argsRec (leR _) recH
++    refine ⟨vecScanDef,vecScanBody,e0,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++    unfold vecScanBody
++    apply BExpr.weaken _ (vector_step_budget B k)
++    apply BExpr.caseOf hCmp (env':=e1)
++    · simp [e1,e0,orderOf,analyse,findArm,order,truth,Value.empty,hil] <;> rfl
++    · apply BExpr.caseOf callLe (env':=e2)
++      · simp [e2,e1,analyse,findArm,truth,Value.empty] <;> rfl
++      · exact hrec
++
++theorem wrapper_vec_budget (B n:Nat):
++  ((u+lB B)+(u+⟨0,0⟩)+u+eqBill B)+(u+(u+(u+⟨0,0⟩))+u+vecScanBill B n)
++  ≤vecBill B n := by
++  simp [vecBill,sumB,u,Pair.le_def]
++  omega
++
++theorem vec_call {B n:Nat}(xs:List Nat)(hl:xs.length=n)(hb:∀ x∈xs,x<2)
++    (hn:bits n≤B)(hB:1≤B):
++    BCall program 6 [rowV xs,.nat n] yesV (vecBill B n):=by
++  let e0:List Value:=[rowV xs,.nat n]
++  let e1:List Value:=.empty::e0
++  have hlen:(lengthEvent (rowV xs)).1.price≤lB B:=by
++    simp [rowV,lengthEvent,Quote.price,Quote.known,lB,Pair.le_def,hl,hn] <;> omega
++  have hLoc:BExpr program e0 (.loc ⟨"vec","s3"⟩ 0) (rowV xs) u:=loc_bound rfl
++  have lenH:BExpr program e0 (.len ⟨"vec","s2"⟩ (.loc ⟨"vec","s3"⟩ 0)) (.nat n) (u+lB B):=by
++    have h:=BExpr.len (s:=⟨"vec","s2"⟩) hLoc hlen
++    simpa [rowV,lengthEvent,hl] using h
++  have eqH:=eq_call hn hn
++  rw [ite_eq_left rfl] at eqH
++  have argEq:BArgs program e0 [.len ⟨"vec","s2"⟩ (.loc ⟨"vec","s3"⟩ 0),.loc ⟨"vec","s4"⟩ 1]
++    [.nat n,.nat n] ((u+lB B)+(u+⟨0,0⟩)):=
++    BArgs.cons lenH (BArgs.cons (loc_bound rfl) (BArgs.nil _ _))
++  have callEq:BExpr program e0
++      (.call ⟨"vec","s1"⟩ 0 [.len ⟨"vec","s2"⟩ (.loc ⟨"vec","s3"⟩ 0),.loc ⟨"vec","s4"⟩ 1])
++      yesV ((u+lB B)+(u+⟨0,0⟩)+u+eqBill B):=BExpr.call argEq (leR _) eqH
++  have recH:=vec_scan_call (i:=0) xs hl hb (Nat.zero_le _) hn hB
++  simp only [Nat.sub_zero] at recH
++  have argsRec:BArgs program e1 [.loc ⟨"vec","s7"⟩ 1,.loc ⟨"vec","s8"⟩ 2,.lit ⟨"vec","s9"⟩ (.nat 0)]
++      [rowV xs,.nat n,.nat 0] (u+(u+(u+⟨0,0⟩))):=
++      BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons lit_bound (BArgs.nil _ _)))
++  have hrec:BExpr program e1
++      (.call ⟨"vec","s6"⟩ 5 [.loc ⟨"vec","s7"⟩ 1,.loc ⟨"vec","s8"⟩ 2,.lit ⟨"vec","s9"⟩ (.nat 0)])
++      yesV (u+(u+(u+⟨0,0⟩))+u+vecScanBill B n):=BExpr.call argsRec (leR _) recH
++  refine ⟨vecDef,vecBody,e0,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++  unfold vecBody
++  apply BExpr.weaken _ (wrapper_vec_budget B n)
++  apply BExpr.caseOf callEq (env':=e1)
++  · simp [e1,analyse,findArm,truth,Value.empty] <;> rfl
++  · exact hrec
++
++theorem matrix_step_budget (B r n:Nat):
++    (u+u+qB B)+((u+u+gB B+(u+⟨0,0⟩)+u+vecBill B n)+
++      (u+(u+(u+((u+u+aB B)+⟨0,0⟩)))+u+matrixScanBill B r n))
++    ≤ matrixScanBill B (r+1) n := by
++  simp [matrixScanBill,matrixScanOwn,sumB,u,Pair.le_def,Nat.add_mul]
++  omega
++
++theorem matrix_base_budget (B n:Nat):u+u+qB B+u≤matrixScanBill B 0 n:=by
++  simp [matrixScanBill,matrixScanOwn,sumB,u,Pair.le_def]
++  omega
++
++theorem get_rowsV (xs:List (List Nat))(i:Nat)(hi:i<xs.length):
++    getEvent (rowsV xs) (.nat i) =
++      (.known .getInside (2+bits i) 0,rowV (xs[i]?.getD [])) := by
++  simp [rowsV,getEvent,List.getElem?_eq_getElem hi,List.getElem?_eq_getElem (show i<(xs.map rowV).length by simp;exact hi)]
++
++theorem matrix_scan_call {B m n i:Nat}(xs:List (List Nat))(hl:xs.length=m)
++    (hb:∀ row∈xs,row.length=n ∧ ∀ x∈row,x<2)(hi:i≤m)
++    (hm:bits m≤B)(hn:bits n≤B)(hB:1≤B):
++    BCall program 7 [rowsV xs,.nat m,.nat n,.nat i] yesV (matrixScanBill B (m-i) n) := by
++  induction hd:m-i generalizing i with
++  | zero=>
++    have he:i=m:=by omega
++    subst i
++    refine ⟨matrixScanDef,matrixScanBody,[rowsV xs,.nat m,.nat n,.nat m],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++    unfold matrixScanBody
++    have l:BExpr program [rowsV xs,.nat m,.nat n,.nat m] (.loc ⟨"matrixScan","s2"⟩ 3) (.nat m) u:=loc_bound rfl
++    have r:BExpr program [rowsV xs,.nat m,.nat n,.nat m] (.loc ⟨"matrixScan","s3"⟩ 1) (.nat m) u:=loc_bound rfl
++    have h:BExpr program [rowsV xs,.nat m,.nat n,.nat m]
++      (.prim ⟨"matrixScan","s1"⟩ .compare (.loc ⟨"matrixScan","s2"⟩ 3) (.loc ⟨"matrixScan","s3"⟩ 1))
++      (orderOf m m) (u+u+qB B):=BExpr.prim (op:=.compare) (s:=⟨"matrixScan","s1"⟩) l r (cmpQ_bound hm hm)
++    apply BExpr.weaken _ (matrix_base_budget B n)
++    apply BExpr.caseOf h (env':=[.empty,rowsV xs,.nat m,.nat n,.nat m])
++      (e':=.lit ⟨"matrixScan","s18"⟩ yesV)
++    · simp [orderOf,analyse,findArm,order,truth,Value.empty]
++    · exact lit_bound
++  | succ k ih=>
++    have hil:i<m:=by omega
++    have hiL:i<xs.length:=by omega
++    have hki:m-(i+1)=k:=by omega
++    have hin:bits i≤B:=Nat.le_trans (bits_mono hi) hm
++    have hin':bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤m)) hm
++    have h1:bits 1≤B:=hB
++    let row:=xs[i]?.getD []
++    have hmem:row∈xs:=by
++      simp [row,List.getElem?_eq_getElem hiL,List.getElem_mem hiL]
++    have hrow:=hb row hmem
++    have vecH:=vec_call row hrow.1 hrow.2 hn hB
++    have recH:=ih (i:=i+1) (by omega) hki
++    let e0:List Value:=[rowsV xs,.nat m,.nat n,.nat i]
++    let e1:List Value:=.empty::e0
++    let e2:List Value:=.empty::e1
++    have c0:BExpr program e0 (.loc ⟨"matrixScan","s2"⟩ 3) (.nat i) u:=loc_bound rfl
++    have c1:BExpr program e0 (.loc ⟨"matrixScan","s3"⟩ 1) (.nat m) u:=loc_bound rfl
++    have hCmp:BExpr program e0
++      (.prim ⟨"matrixScan","s1"⟩ .compare (.loc ⟨"matrixScan","s2"⟩ 3) (.loc ⟨"matrixScan","s3"⟩ 1))
++      (orderOf i m) (u+u+qB B):=BExpr.prim (op:=.compare) (s:=⟨"matrixScan","s1"⟩) c0 c1 (cmpQ_bound hin hm)
++    have l0:BExpr program e1 (.loc ⟨"matrixScan","s7"⟩ 1) (rowsV xs) u:=loc_bound rfl
++    have l1:BExpr program e1 (.loc ⟨"matrixScan","s8"⟩ 4) (.nat i) u:=loc_bound rfl
++    have hg:(getEvent (rowsV xs) (.nat i)).1.price≤gB B:=get_bound hin (by simp;exact hiL)
++    have getH:BExpr program e1
++      (.get ⟨"matrixScan","s6"⟩ (.loc ⟨"matrixScan","s7"⟩ 1) (.loc ⟨"matrixScan","s8"⟩ 4))
++      (rowV row) (u+u+gB B):=by
++      have h:=BExpr.get (s:=⟨"matrixScan","s6"⟩) l0 l1 hg
++      rw [get_rowsV xs i hiL] at h
++      exact h
++    have argsVec:BArgs program e1
++      [(.get ⟨"matrixScan","s6"⟩ (.loc ⟨"matrixScan","s7"⟩ 1) (.loc ⟨"matrixScan","s8"⟩ 4)),.loc ⟨"matrixScan","s9"⟩ 3]
++      [rowV row,.nat n] (u+u+gB B+(u+⟨0,0⟩)):=
++      BArgs.cons getH (BArgs.cons (loc_bound rfl) (BArgs.nil _ _))
++    have callVec:BExpr program e1
++      (.call ⟨"matrixScan","s5"⟩ 6 [(.get ⟨"matrixScan","s6"⟩ (.loc ⟨"matrixScan","s7"⟩ 1) (.loc ⟨"matrixScan","s8"⟩ 4)),.loc ⟨"matrixScan","s9"⟩ 3])
++      yesV (u+u+gB B+(u+⟨0,0⟩)+u+vecBill B n):=BExpr.call argsVec (leR _) vecH
++    have ri:BExpr program e2 (.loc ⟨"matrixScan","s16"⟩ 5) (.nat i) u:=loc_bound rfl
++    have r1:BExpr program e2 (.lit ⟨"matrixScan","s17"⟩ (.nat 1)) (.nat 1) u:=lit_bound
++    have plusH:BExpr program e2
++      (.prim ⟨"matrixScan","s15"⟩ .add (.loc ⟨"matrixScan","s16"⟩ 5) (.lit ⟨"matrixScan","s17"⟩ (.nat 1))) (.nat (i+1)) (u+u+aB B):=
++      BExpr.prim (op:=.add) (s:=⟨"matrixScan","s15"⟩) ri r1 (add_bound hin h1 hin')
++    have argsRec:BArgs program e2
++      [.loc ⟨"matrixScan","s12"⟩ 2,.loc ⟨"matrixScan","s13"⟩ 3,.loc ⟨"matrixScan","s14"⟩ 4,
++      .prim ⟨"matrixScan","s15"⟩ .add (.loc ⟨"matrixScan","s16"⟩ 5) (.lit ⟨"matrixScan","s17"⟩ (.nat 1))]
++      [rowsV xs,.nat m,.nat n,.nat (i+1)] (u+(u+(u+((u+u+aB B)+⟨0,0⟩)))):=
++      BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons plusH (BArgs.nil _ _))))
++    have hrec:BExpr program e2
++      (.call ⟨"matrixScan","s11"⟩ 7 [.loc ⟨"matrixScan","s12"⟩ 2,.loc ⟨"matrixScan","s13"⟩ 3,.loc ⟨"matrixScan","s14"⟩ 4,
++      .prim ⟨"matrixScan","s15"⟩ .add (.loc ⟨"matrixScan","s16"⟩ 5) (.lit ⟨"matrixScan","s17"⟩ (.nat 1))])
++      yesV (u+(u+(u+((u+u+aB B)+⟨0,0⟩)))+u+matrixScanBill B k n):=BExpr.call argsRec (leR _) recH
++    refine ⟨matrixScanDef,matrixScanBody,e0,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++    unfold matrixScanBody
++    apply BExpr.weaken _ (matrix_step_budget B k n)
++    apply BExpr.caseOf hCmp (env':=e1)
++    · simp [e1,e0,orderOf,analyse,findArm,order,truth,Value.empty,hil] <;> rfl
++    · apply BExpr.caseOf callVec (env':=e2)
++      · simp [e2,e1,analyse,findArm,truth,Value.empty] <;> rfl
++      · exact hrec
++
++theorem wrapper_matrix_budget (B m n:Nat):
++  ((u+lB B)+(u+⟨0,0⟩)+u+eqBill B)+(u+(u+(u+(u+⟨0,0⟩)))+u+matrixScanBill B m n)
++  ≤matrixBill B m n := by
++  simp [matrixBill,sumB,u,Pair.le_def]
++  omega
++
++theorem matrix_call {B m n:Nat}(xs:List (List Nat))(hl:xs.length=m)
++    (hb:∀ row∈xs,row.length=n ∧ ∀ x∈row,x<2)(hm:bits m≤B)(hn:bits n≤B)(hB:1≤B):
++    BCall program 8 [rowsV xs,.nat m,.nat n] yesV (matrixBill B m n):=by
++  let e0:List Value:=[rowsV xs,.nat m,.nat n]
++  let e1:List Value:=.empty::e0
++  have hlen:(lengthEvent (rowsV xs)).1.price≤lB B:=by
++    simp [rowsV,lengthEvent,Quote.price,Quote.known,lB,Pair.le_def,hl,hm] <;> omega
++  have hLoc:BExpr program e0 (.loc ⟨"matrix","s3"⟩ 0) (rowsV xs) u:=loc_bound rfl
++  have lenH:BExpr program e0 (.len ⟨"matrix","s2"⟩ (.loc ⟨"matrix","s3"⟩ 0)) (.nat m) (u+lB B):=by
++    have h:=BExpr.len (s:=⟨"matrix","s2"⟩) hLoc hlen
++    simpa [rowsV,lengthEvent,hl] using h
++  have eqH:=eq_call hm hm
++  rw [ite_eq_left rfl] at eqH
++  have argEq:BArgs program e0 [.len ⟨"matrix","s2"⟩ (.loc ⟨"matrix","s3"⟩ 0),.loc ⟨"matrix","s4"⟩ 1]
++    [.nat m,.nat m] ((u+lB B)+(u+⟨0,0⟩)):=
++    BArgs.cons lenH (BArgs.cons (loc_bound rfl) (BArgs.nil _ _))
++  have callEq:BExpr program e0
++      (.call ⟨"matrix","s1"⟩ 0 [.len ⟨"matrix","s2"⟩ (.loc ⟨"matrix","s3"⟩ 0),.loc ⟨"matrix","s4"⟩ 1])
++      yesV ((u+lB B)+(u+⟨0,0⟩)+u+eqBill B):=BExpr.call argEq (leR _) eqH
++  have recH:=matrix_scan_call (i:=0) xs hl hb (Nat.zero_le _) hm hn hB
++  simp only [Nat.sub_zero] at recH
++  have argsRec:BArgs program e1 [.loc ⟨"matrix","s7"⟩ 1,.loc ⟨"matrix","s8"⟩ 2,.loc ⟨"matrix","s9"⟩ 3,.lit ⟨"matrix","s10"⟩ (.nat 0)]
++      [rowsV xs,.nat m,.nat n,.nat 0] (u+(u+(u+(u+⟨0,0⟩)))):=
++      BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons lit_bound (BArgs.nil _ _))))
++  have hrec:BExpr program e1
++      (.call ⟨"matrix","s6"⟩ 7 [.loc ⟨"matrix","s7"⟩ 1,.loc ⟨"matrix","s8"⟩ 2,.loc ⟨"matrix","s9"⟩ 3,.lit ⟨"matrix","s10"⟩ (.nat 0)])
++      yesV (u+(u+(u+(u+⟨0,0⟩)))+u+matrixScanBill B m n):=BExpr.call argsRec (leR _) recH
++  refine ⟨matrixDef,matrixBody,e0,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++  unfold matrixBody
++  apply BExpr.weaken _ (wrapper_matrix_budget B m n)
++  apply BExpr.caseOf callEq (env':=e1)
++  · simp [e1,analyse,findArm,truth,Value.empty] <;> rfl
++  · exact hrec
++
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Weight.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Weight.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..32ad69680a297082cbf2cb7cc693c33633dee794
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Weight.lean
+@@ -0,0 +1,63 @@
++import Shelf.Code.Price.Tariff
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++theorem loc_tariff (B:Nat)(s:Site):tariff B s localQuote=u:=rfl
++theorem lit_tariff (B:Nat)(s:Site):tariff B s literalQuote=u:=rfl
++theorem call_tariff (B:Nat)(s:Site):tariff B s callQuote=u:=rfl
++theorem add_tariff (B x y:Nat)(s:Site):tariff B s (addQuote x y)=aB B:=rfl
++theorem get_tariff (B i:Nat)(s:Site):tariff B s (.known .getInside (2+bits i) 0)=gB B:=rfl
++
++theorem weight_call (B n i a:Nat)(w:List Nat)(hw:w.length=n)(hbits:∀ b∈w,b≤1)
++ (hi:i≤n)(ha:a≤i)(hn:bits n≤B)(hB:1≤B):
++ ∃ v≤n,BCall program 9 [rowV w,.nat n,.nat i,.nat a] (.nat v) (sumB (n-i+1) (phaseWeight B)):=by
++ induction hh:n-i generalizing i a with
++ | zero=>
++   have heq:i=n:=by omega
++   subst i
++   have hu:eval (tariff B) (fun _ _=>none) [rowV w,.nat n,.nat n,.nat a] 40 weightBody =
++      some (⟨.nat a,u+u+qB B+u,[.charge localQuote u,.charge localQuote u,.charge (compareQuote n n) (qB B),.charge localQuote u]⟩:Out):=by
++     simp [weightBody,eval,args,primEvent,orderOf,analyse,findArm,order,Value.empty,fixed,emit,cons,outArgs,seq,cmp_tariff,loc_tariff]
++   refine ⟨a,ha,weightDef,weightBody,[rowV w,.nat n,.nat n,.nat a],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   have hj:=eval_sound program _ _ _ _ _ _ hu (by simp only [checks_cons,checks_nil,Ask.ok]; exact ⟨leR _,leR _,cmpQ_bound hn hn,leR _,trivial⟩)
++   have hg:(u+u+qB B+u)≤sumB (n-n+1) (phaseWeight B):=by simp [u,sumB,phaseWeight,Pair.le_def];omega
++   simpa using hj.weaken hg
++ | succ k ih=>
++   have hlt:i<n:=by omega
++   have hk:n-(i+1)=k:=by omega
++   have hwi:i<w.length:=hw ▸ hlt
++   have hb:atN w i≤1:=by
++     unfold atN
++     rw [List.getElem?_eq_getElem hwi]
++     exact hbits _ (List.getElem_mem hwi)
++   have hnext:bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤n)) hn
++   have hcur:bits i≤B:=Nat.le_trans (bits_mono hi) hn
++   have hab:bits a≤B:=Nat.le_trans (bits_mono (by omega : a≤n)) hn
++   have hab2:bits (a+atN w i)≤B:=Nat.le_trans (bits_mono (by omega : a+atN w i≤n)) hn
++   have hbW:bits (atN w i)≤B:=Nat.le_trans (bits_mono hb) hB
++   obtain ⟨v,hvn,hr⟩:=ih (i+1) (a+atN w i) (by omega) (by omega) hk
++   let r:Pair:=sumB (n-(i+1)+1) (phaseWeight B)
++   let o:Oracle:=fun _ _=>some (.nat v,r)
++   let aout:Out:=⟨.nat v,
++     u+u+qB B+(u+u+(u+u+aB B)+(u+(u+u+gB B)+aB B)+u+r),
++     [.charge localQuote u,.charge localQuote u,.charge (compareQuote i n) (qB B),
++     .charge localQuote u,.charge localQuote u,.charge localQuote u,.charge literalQuote u,.charge (addQuote i 1) (aB B),
++     .charge localQuote u,.charge localQuote u,.charge localQuote u,.charge (.known .getInside (2+bits i) 0) (gB B),.charge (addQuote a (atN w i)) (aB B),
++     .charge callQuote u,.invoke 9 [rowV w,.nat n,.nat (i+1),.nat (a+atN w i)] (.nat v) r]⟩
++   have hv:eval (tariff B) o [rowV w,.nat n,.nat i,.nat a] 40 weightBody=some aout:=by
++     simp [weightBody,eval,args,primEvent,orderOf,analyse,findArm,order,Value.empty,fixed,emit,cons,outArgs,seq,cmp_tariff,o,aout,r,app,nil,u,hlt,loc_tariff,lit_tariff,call_tariff,add_tariff,get_tariff,get_row w i hwi]
++     apply Pair.ext' <;> simp <;> omega
++   have hck:Checks program aout.asks:=by
++     simp only [aout,checks_cons,checks_nil,Ask.ok]
++     repeat' first | (simpa [r,hk] using hr) | exact cmpQ_bound hcur hn | exact add_bound hcur hB hnext | exact add_bound hab hbW hab2 | exact leR _ | apply And.intro | exact True.intro
++     all_goals simp [Quote.price,Quote.known,gB,Pair.le_def] <;> omega
++   refine ⟨v,hvn,weightDef,weightBody,[rowV w,.nat n,.nat i,.nat a],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   have h:=eval_sound program _ _ _ _ _ _ hv hck
++   apply h.weaken
++   simp only [aout,r]
++   rw [hk,sumB_succ (k+1)]
++   simp [phaseWeight,sumB,u,qB,aB,gB,Pair.le_def,Nat.add_mul]
++   omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/Word.lean b/reference/lean/E3-shelf/Shelf/Code/Price/Word.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc7c048235b7ef3775db67be6817456f946681c4
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/Word.lean
+@@ -0,0 +1,126 @@
++import Shelf.Code.Price.Tariff
++import Shelf.Code.Price.Bit
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 30000
++set_option maxHeartbeats 50000000
++
++def cRowsV (G:List (List Nat)):Value:=.tuple (G.map rowV)
++def atR (G:List (List Nat))(i:Nat):List Nat:=(G[i]?).getD []
++def colOwn (B:Nat):Pair:=sumB 21 u+qB B+aB B+sumB 3 (gB B)+eqBill B+xorBill B
++def colBill (B r:Nat):Pair:=sumB (r+1) (colOwn B)
++def noV := Value.case truth 0 .empty
++
++theorem cget {env:List Value}{s l r:Site}{xs:List Nat}{i B L R:Nat}
++ (hl:env[L]?=some (rowV xs))(hr:env[R]?=some (.nat i))(hi:i<xs.length)(hb:bits i≤B):
++ BExpr program env (.get s (.loc l L) (.loc r R)) (.nat (atN xs i)) (u+u+gB B):=by
++ have h:=BExpr.get (P:=program) (s:=s) (loc_bound (s:=l) hl) (loc_bound (s:=r) hr) (get_bound hb (by simp [rowV]; exact hi))
++ rw [get_row xs i hi] at h
++ exact h
++
++theorem cgetR {env:List Value}{s l r:Site}{G:List (List Nat)}{i B L R:Nat}
++ (hl:env[L]?=some (cRowsV G))(hr:env[R]?=some (.nat i))(hi:i<G.length)(hb:bits i≤B):
++ BExpr program env (.get s (.loc l L) (.loc r R)) (rowV (atR G i)) (u+u+gB B):=by
++ have h:=BExpr.get (P:=program) (s:=s) (loc_bound (s:=l) hl) (loc_bound (s:=r) hr) (get_bound hb (by simp [cRowsV]; exact hi))
++ have he:getEvent (cRowsV G) (.nat i)=(.known .getInside (2+bits i) 0,rowV (atR G i)):=by
++  simp [cRowsV,getEvent,atR,List.getElem?_eq_getElem hi,List.getElem?_eq_getElem (show i<(G.map rowV).length by simp;exact hi)]
++ rw [he] at h
++ exact h
++
++theorem ccmp {env:List Value}{s l r:Site}{x y B L R:Nat}
++ (hl:env[L]?=some (.nat x))(hr:env[R]?=some (.nat y))(hx:bits x≤B)(hy:bits y≤B):
++ BExpr program env (.prim s .compare (.loc l L) (.loc r R)) (orderOf x y) (u+u+qB B):=
++ BExpr.prim (s:=s) (op:=.compare) (loc_bound hl) (loc_bound hr) (cmpQ_bound hx hy)
++
++theorem cplus {env:List Value}{s l r:Site}{x B L:Nat}
++ (hl:env[L]?=some (.nat x))(hx:bits x≤B)(hB:1≤B)(hy:bits (x+1)≤B):
++ BExpr program env (.prim s .add (.loc l L) (.lit r (.nat 1))) (.nat (x+1)) (u+u+aB B):=
++ BExpr.prim (s:=s) (op:=.add) (loc_bound hl) lit_bound (add_bound hx hB hy)
++
++theorem colParity_call (G:List (List Nat))(coef:List Nat){B m n j i a:Nat}
++ (hG:G.length=m)(hRows:∀ xs∈G,xs.length=n ∧ ∀ x∈xs,x<2)
++ (hc:coef.length=m)(hBits:∀ x∈coef,x<2)(hj:j<n)(hi:i≤m)(ha:a<2)
++ (hm:bits m≤B)(hn:bits n≤B)(hB:1≤B):
++ ∃ v:Nat,v<2 ∧ BCall program 11 [cRowsV G,rowV coef,.nat m,.nat j,.nat i,.nat a] (.nat v) (colBill B (m-i)) := by
++ induction hd:m-i generalizing i a with
++ | zero=>
++   have he:i=m:=by omega
++   subst i
++   refine ⟨a,ha,colParityDef,colParityBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   unfold colParityBody
++   have cmp:BExpr program [cRowsV G,rowV coef,.nat m,.nat j,.nat m,.nat a]
++     (.prim ⟨"colParity","s1"⟩ .compare (.loc ⟨"colParity","s2"⟩ 4) (.loc ⟨"colParity","s3"⟩ 2))
++     (orderOf m m) (u+u+qB B):=ccmp rfl rfl hm hm
++   refine BExpr.weaken (b:=u+u+qB B+u) ?_ ?_
++   · apply BExpr.caseOf cmp (env':=[.empty,cRowsV G,rowV coef,.nat m,.nat j,.nat m,.nat a]) (e':=.loc ⟨"colParity","s26"⟩ 6)
++     · simp [orderOf,analyse,findArm,order,Value.empty]
++     · exact loc_bound rfl
++   · simp [colBill,colOwn,eqBill,xorBill,cmpBill,sumB,u,qB,aB,gB,Pair.le_def];omega
++ | succ k ih=>
++   have hil:i<m:=by omega
++   have hiG:i<G.length:=by omega
++   have hiC:i<coef.length:=by omega
++   have hki:m-(i+1)=k:=by omega
++   have hwi:bits i≤B:=Nat.le_trans (bits_mono hi) hm
++   have hwi':bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤m)) hm
++   have hwj:bits j≤B:=Nat.le_trans (bits_mono (by omega : j≤n)) hn
++   have hb:atN coef i<2:=by rw [atN,List.getElem?_eq_getElem hiC];exact hBits _ (List.getElem_mem hiC)
++   have hwc:bits (atN coef i)≤B:=Nat.le_trans (bits_mono (by omega : atN coef i≤1)) hB
++   have hRow:atR G i∈G:=by rw [atR,List.getElem?_eq_getElem hiG];exact List.getElem_mem hiG
++   have hRowLen:(atR G i).length=n:=(hRows _ hRow).1
++   have hjR:j<(atR G i).length:=by omega
++   have hbR:atN (atR G i) j<2:=by rw [atN,List.getElem?_eq_getElem hjR];exact (hRows _ hRow).2 _ (List.getElem_mem hjR)
++   let a' := if atN coef i=1 then (a+atN (atR G i) j)%2 else a
++   have ha':a'<2:=by dsimp [a'];split <;> omega
++   obtain ⟨v,hv,recH⟩:=ih (i:=i+1) (a:=a') (by omega) ha' hki
++   let e0:List Value:=[cRowsV G,rowV coef,.nat m,.nat j,.nat i,.nat a]
++   let e1:List Value:=.empty::e0
++   let e2:List Value:=.empty::e1
++   have cmp:BExpr program e0
++     (.prim ⟨"colParity","s1"⟩ .compare (.loc ⟨"colParity","s2"⟩ 4) (.loc ⟨"colParity","s3"⟩ 2))
++     (orderOf i m) (u+u+qB B):=ccmp rfl rfl hwi hm
++   have getC:BExpr program e1 (.get ⟨"colParity","s14"⟩ (.loc ⟨"colParity","s15"⟩ 2) (.loc ⟨"colParity","s16"⟩ 5)) (.nat (atN coef i)) (u+u+gB B):=cget rfl rfl hiC hwi
++   have eqC:BExpr program e1
++     (.call ⟨"colParity","s13"⟩ 0 [(.get ⟨"colParity","s14"⟩ (.loc ⟨"colParity","s15"⟩ 2) (.loc ⟨"colParity","s16"⟩ 5)),.lit ⟨"colParity","s17"⟩ (.nat 1)])
++     (.case truth (if atN coef i=1 then 1 else 0) .empty) (u+u+gB B+(u+⟨0,0⟩)+u+eqBill B):=
++     BExpr.call (BArgs.cons getC (BArgs.cons lit_bound (BArgs.nil _ _))) (leR _) (eq_call hwc hB)
++   let avB:Pair:=sumB 10 u+sumB 3 (gB B)+eqBill B+xorBill B
++   have arm:BExpr program e1
++     (.caseOf ⟨"colParity","s12"⟩
++       (.call ⟨"colParity","s13"⟩ 0 [(.get ⟨"colParity","s14"⟩ (.loc ⟨"colParity","s15"⟩ 2) (.loc ⟨"colParity","s16"⟩ 5)),.lit ⟨"colParity","s17"⟩ (.nat 1)])
++       ⟨"truth",2⟩ [(0,.loc ⟨"colParity","s18"⟩ 7),(1,.call ⟨"colParity","s19"⟩ 3 [.loc ⟨"colParity","s20"⟩ 7,.get ⟨"colParity","s21"⟩ (.get ⟨"colParity","s22"⟩ (.loc ⟨"colParity","s23"⟩ 2) (.loc ⟨"colParity","s24"⟩ 6)) (.loc ⟨"colParity","s25"⟩ 5)])] none)
++     (.nat a') avB:=by
++     by_cases he:atN coef i=1
++     · rw [if_pos he] at eqC
++       simp only [a',he,ite_true]
++       have gr:BExpr program e2 (.get ⟨"colParity","s22"⟩ (.loc ⟨"colParity","s23"⟩ 2) (.loc ⟨"colParity","s24"⟩ 6)) (rowV (atR G i)) (u+u+gB B):=cgetR rfl rfl hiG hwi
++       have gq:(getEvent (rowV (atR G i)) (.nat j)).1.price≤gB B:=get_bound hwj (by simp [rowV];exact hjR)
++       have gv:BExpr program e2
++         (.get ⟨"colParity","s21"⟩ (.get ⟨"colParity","s22"⟩ (.loc ⟨"colParity","s23"⟩ 2) (.loc ⟨"colParity","s24"⟩ 6)) (.loc ⟨"colParity","s25"⟩ 5))
++         (.nat (atN (atR G i) j)) (u+u+gB B+u+gB B):=by
++         have h:=BExpr.get (s:=⟨"colParity","s21"⟩) gr (loc_bound (s:=⟨"colParity","s25"⟩) (i:=5) rfl) gq
++         rw [get_row _ _ hjR] at h
++         exact h
++       refine BExpr.weaken (b:=(u+u+gB B+(u+⟨0,0⟩)+u+eqBill B)+((u+((u+u+gB B+u+gB B)+⟨0,0⟩))+u+xorBill B)) ?_ ?_
++       · apply BExpr.caseOf eqC (env':=e2) (e':=.call ⟨"colParity","s19"⟩ 3 [.loc ⟨"colParity","s20"⟩ 7,.get ⟨"colParity","s21"⟩ (.get ⟨"colParity","s22"⟩ (.loc ⟨"colParity","s23"⟩ 2) (.loc ⟨"colParity","s24"⟩ 6)) (.loc ⟨"colParity","s25"⟩ 5)])
++         · simp [analyse,findArm,truth,Value.empty,e2]
++         · exact BExpr.call (BArgs.cons (loc_bound rfl) (BArgs.cons gv (BArgs.nil _ _))) (leR _) (xor_call ha hbR hB)
++       · simp [avB,sumB,u,Pair.le_def];omega
++     · rw [if_neg he] at eqC
++       simp only [a',he,ite_false]
++       refine BExpr.weaken (b:=(u+u+gB B+(u+⟨0,0⟩)+u+eqBill B)+u) ?_ ?_
++       · apply BExpr.caseOf eqC (env':=e2) (e':=.loc ⟨"colParity","s18"⟩ 7)
++         · simp [analyse,findArm,truth,Value.empty,e2]
++         · exact loc_bound rfl
++       · simp [avB,sumB,u,Pair.le_def];omega
++   have stepH:BExpr program e1 (.prim ⟨"colParity","s9"⟩ .add (.loc ⟨"colParity","s10"⟩ 5) (.lit ⟨"colParity","s11"⟩ (.nat 1))) (.nat (i+1)) (u+u+aB B):=cplus rfl hwi hB hwi'
++   refine ⟨v,hv,colParityDef,colParityBody,e0,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   unfold colParityBody
++   refine BExpr.weaken (b:=(u+u+qB B)+(u+(u+(u+(u+((u+u+aB B)+(avB+⟨0,0⟩)))))+u+colBill B k)) ?_ ?_
++   · apply BExpr.caseOf cmp (env':=e1)
++       (e':=.call ⟨"colParity","s4"⟩ 11 [.loc ⟨"colParity","s5"⟩ 1,.loc ⟨"colParity","s6"⟩ 2,.loc ⟨"colParity","s7"⟩ 3,.loc ⟨"colParity","s8"⟩ 4,.prim ⟨"colParity","s9"⟩ .add (.loc ⟨"colParity","s10"⟩ 5) (.lit ⟨"colParity","s11"⟩ (.nat 1)), _])
++     · simp [orderOf,analyse,findArm,order,Value.empty,hil,e1] <;> rfl
++     · exact BExpr.call (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons stepH (BArgs.cons arm (BArgs.nil _ _))))))) (leR _) recH
++   · simp [avB,colBill,colOwn,eqBill,xorBill,cmpBill,sumB,u,qB,aB,gB,Pair.le_def,Nat.add_mul];omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/WordProof.lean b/reference/lean/E3-shelf/Shelf/Code/Price/WordProof.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..d4ab1d2b9717651cbb536fe8b70bcd20918a5870
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/WordProof.lean
+@@ -0,0 +1,69 @@
++import Shelf.Code.Price.WordScan
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 30000
++set_option maxHeartbeats 50000000
++
++def wordProofBill (B m n:Nat):Pair:=sumB 24 u+sumB 2 (gB B)+lB B+eqBill B+vecBill B m+vecBill B n+wordBill B m n
++theorem getConst {env:List Value}{s l r:Site}{vs:List Value}{j i B:Nat}{v:Value}
++ (h:env[j]?=some (.tuple vs))(hv:vs[i]?=some v)(hi:bits i≤B):
++ BExpr program env (.get s (.loc l j) (.lit r (.nat i))) v (u+u+gB B):=by
++ have hidx:i<vs.length:=(List.getElem?_eq_some_iff.mp hv).1
++ have hq:=get_bound hi hidx
++ have hh:=BExpr.get (P:=program) (s:=s) (loc_bound (s:=l) h) (lit_bound (s:=r) (v:=.nat i)) hq
++ simpa [getEvent,hv,u,unitBill] using hh
++
++theorem wordProof_call (G:List (List Nat))(coef wd:List Nat){B m n:Nat}
++ (hG:G.length=m)(hRows:∀ xs∈G,xs.length=n ∧ ∀ x∈xs,x<2)
++ (hc:coef.length=m)(hBits:∀ x∈coef,x<2)(hw:wd.length=n)(hwBits:∀ x∈wd,x<2)
++ (hm:bits m≤B)(hn:bits n≤B)(hB:2≤B):
++ ∃ out,WordOut out n ∧ BCall program 13 [cRowsV G,.nat m,.nat n,.tuple [rowV coef,rowV wd]] out (wordProofBill B m n):=by
++ have hB1:1≤B:=by omega
++ have hB2:bits 2≤B:=hB
++ let pair:=Value.tuple [rowV coef,rowV wd]
++ let e0:List Value:=[cRowsV G,.nat m,.nat n,pair]
++ let e1:List Value:=.empty::e0
++ let e2:List Value:=rowV coef::e1
++ let e3:List Value:=rowV wd::e2
++ let e4:List Value:=.empty::e3
++ let e5:List Value:=.empty::e4
++ have lenH:BExpr program e0 (.len ⟨"wordProof","s2"⟩ (.loc ⟨"wordProof","s3"⟩ 3)) (.nat 2) (u+lB B):=by
++   have hq:(lengthEvent pair).1.price≤lB B:=by simp [pair,lengthEvent,lB,Quote.price,Quote.known,Pair.le_def];omega
++   exact BExpr.len (s:=⟨"wordProof","s2"⟩) (loc_bound rfl) hq
++ have eqH:=eq_call hB2 hB2
++ rw [ite_eq_left rfl] at eqH
++ have hlenEq:BExpr program e0
++   (.call ⟨"wordProof","s1"⟩ 0 [.len ⟨"wordProof","s2"⟩ (.loc ⟨"wordProof","s3"⟩ 3),.lit ⟨"wordProof","s4"⟩ (.nat 2)])
++   (.case truth 1 .empty) (u+lB B+(u+⟨0,0⟩)+u+eqBill B):=
++   BExpr.call (BArgs.cons lenH (BArgs.cons lit_bound (BArgs.nil _ _))) (leR _) eqH
++ have getC:BExpr program e1 (.get ⟨"wordProof","s7"⟩ (.loc ⟨"wordProof","s8"⟩ 4) (.lit ⟨"wordProof","s9"⟩ (.nat 0))) (rowV coef) (u+u+gB B):=getConst rfl rfl hB1
++ have getW:BExpr program e2 (.get ⟨"wordProof","s11"⟩ (.loc ⟨"wordProof","s12"⟩ 5) (.lit ⟨"wordProof","s13"⟩ (.nat 1))) (rowV wd) (u+u+gB B):=getConst rfl rfl hB1
++ have vecC:BExpr program e3
++   (.call ⟨"wordProof","s15"⟩ 6 [.loc ⟨"wordProof","s16"⟩ 1,.loc ⟨"wordProof","s17"⟩ 4])
++   (.case truth 1 .empty) (u+(u+⟨0,0⟩)+u+vecBill B m):=
++   BExpr.call (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.nil _ _))) (leR _) (vec_call coef hc hBits hm hB1)
++ have vecW:BExpr program e4
++   (.call ⟨"wordProof","s20"⟩ 6 [.loc ⟨"wordProof","s21"⟩ 1,.loc ⟨"wordProof","s22"⟩ 6])
++   (.case truth 1 .empty) (u+(u+⟨0,0⟩)+u+vecBill B n):=
++   BExpr.call (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.nil _ _))) (leR _) (vec_call wd hw hwBits hn hB1)
++ obtain ⟨out,hout,hscan⟩:=wordScan_call G coef wd (i:=0) (a:=0) hG hRows hc hBits hw hwBits (Nat.zero_le _) (by simpa using hn) hm hn hB1
++ simp only [Nat.sub_zero,Nat.zero_add] at hout hscan
++ have scanH:BExpr program e5
++    (.call ⟨"wordProof","s24"⟩ 12 [.loc ⟨"wordProof","s25"⟩ 5,.loc ⟨"wordProof","s26"⟩ 3,.loc ⟨"wordProof","s27"⟩ 2,.loc ⟨"wordProof","s28"⟩ 6,.loc ⟨"wordProof","s29"⟩ 7,.lit ⟨"wordProof","s30"⟩ (.nat 0),.lit ⟨"wordProof","s31"⟩ (.nat 0)])
++    out (u+(u+(u+(u+(u+(u+(u+⟨0,0⟩))))))+u+wordBill B m n):=
++    BExpr.call (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons lit_bound (BArgs.cons lit_bound (BArgs.nil _ _)))))))) (leR _) hscan
++ refine ⟨out,hout,wordProofDef,wordProofBody,e0,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++ unfold wordProofBody
++ refine BExpr.weaken (b:=(u+lB B+(u+⟨0,0⟩)+u+eqBill B)+((u+u+gB B)+((u+u+gB B)+((u+(u+⟨0,0⟩)+u+vecBill B m)+((u+(u+⟨0,0⟩)+u+vecBill B n)+(u+(u+(u+(u+(u+(u+(u+⟨0,0⟩))))))+u+wordBill B m n)))))) ?_ ?_
++ · apply BExpr.caseOf hlenEq (env':=e1)
++   · simp [analyse,findArm,truth,Value.empty,e1] <;> rfl
++   · apply BExpr.letIn getC
++     apply BExpr.letIn getW
++     apply BExpr.caseOf vecC (env':=e4)
++     · simp [analyse,findArm,truth,Value.empty,e4] <;> rfl
++     · apply BExpr.caseOf vecW (env':=e5)
++       · simp [analyse,findArm,truth,Value.empty,e5] <;> rfl
++       · exact scanH
++ · simp [wordProofBill,sumB,u,Pair.le_def];omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/Shelf/Code/Price/WordScan.lean b/reference/lean/E3-shelf/Shelf/Code/Price/WordScan.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2e49965b4f4b4467532f5a4450c6ab69fb7aef6
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Code/Price/WordScan.lean
+@@ -0,0 +1,99 @@
++import Shelf.Code.Price.Word
++import Shelf.Code.Price.Vec
++set_option linter.all false
++namespace LoomE3.CodeAllowance
++open Bounds ShelfCode
++set_option maxRecDepth 30000
++set_option maxHeartbeats 50000000
++
++def wordOwn (B m:Nat):Pair:=sumB 26 u+qB B+sumB 2 (aB B)+gB B+eqBill B+colBill B m
++def wordBill (B m r:Nat):Pair:=sumB (r+1) (wordOwn B m)
++def WordOut (v:Value)(bound:Nat):Prop:=v=noV ∨ ∃ z:Nat,z≤bound ∧ v=.nat z
++
++theorem wordScan_call (G:List (List Nat))(coef wd:List Nat){B m n i a:Nat}
++ (hG:G.length=m)(hRows:∀ xs∈G,xs.length=n ∧ ∀ x∈xs,x<2)
++ (hc:coef.length=m)(hBits:∀ x∈coef,x<2)(hw:wd.length=n)(hwBits:∀ x∈wd,x<2)
++ (hi:i≤n)(ha:bits (a+(n-i))≤B)(hm:bits m≤B)(hn:bits n≤B)(hB:1≤B):
++ ∃ v,WordOut v (a+(n-i)) ∧ BCall program 12 [cRowsV G,rowV coef,rowV wd,.nat m,.nat n,.nat i,.nat a] v (wordBill B m (n-i)) :=by
++ induction hd:n-i generalizing i a with
++ | zero=>
++   have he:i=n:=by omega
++   subst i
++   refine ⟨.nat a,Or.inr ⟨a,by omega,rfl⟩,wordScanDef,wordScanBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   unfold wordScanBody
++   have cmp:BExpr program [cRowsV G,rowV coef,rowV wd,.nat m,.nat n,.nat n,.nat a]
++     (.prim ⟨"wordScan","s1"⟩ .compare (.loc ⟨"wordScan","s2"⟩ 5) (.loc ⟨"wordScan","s3"⟩ 4))
++     (orderOf n n) (u+u+qB B):=ccmp rfl rfl hn hn
++   refine BExpr.weaken (b:=u+u+qB B+u) ?_ ?_
++   · apply BExpr.caseOf cmp (env':=[.empty,cRowsV G,rowV coef,rowV wd,.nat m,.nat n,.nat n,.nat a]) (e':=.loc ⟨"wordScan","s31"⟩ 7)
++     · simp [orderOf,analyse,findArm,order,Value.empty]
++     · exact loc_bound rfl
++   · simp [wordBill,wordOwn,colBill,colOwn,eqBill,xorBill,cmpBill,sumB,u,qB,aB,gB,Pair.le_def];omega
++ | succ k ih=>
++   have hil:i<n:=by omega
++   have hiW:i<wd.length:=by omega
++   have hk:n-(i+1)=k:=by omega
++   have hwi:bits i≤B:=Nat.le_trans (bits_mono hi) hn
++   have hwi':bits (i+1)≤B:=Nat.le_trans (bits_mono (by omega : i+1≤n)) hn
++   have hb:atN wd i<2:=by rw [atN,List.getElem?_eq_getElem hiW];exact hwBits _ (List.getElem_mem hiW)
++   have hwb:bits (atN wd i)≤B:=Nat.le_trans (bits_mono (by omega : atN wd i≤1)) hB
++   obtain ⟨v,hv,colH⟩:=colParity_call G coef (j:=i) (i:=0) (a:=0) hG hRows hc hBits hil (Nat.zero_le _) (by decide) hm hn hB
++   simp only [Nat.sub_zero] at colH
++   have hwv:bits v≤B:=Nat.le_trans (bits_mono (by omega : v≤1)) hB
++   let e0:List Value:=[cRowsV G,rowV coef,rowV wd,.nat m,.nat n,.nat i,.nat a]
++   let e1:List Value:=.empty::e0
++   let e2:List Value:=.nat (atN wd i)::e1
++   let e3:List Value:=.empty::e2
++   have cmp:BExpr program e0
++     (.prim ⟨"wordScan","s1"⟩ .compare (.loc ⟨"wordScan","s2"⟩ 5) (.loc ⟨"wordScan","s3"⟩ 4))
++     (orderOf i n) (u+u+qB B):=ccmp rfl rfl hwi hn
++   have getW:BExpr program e1 (.get ⟨"wordScan","s5"⟩ (.loc ⟨"wordScan","s6"⟩ 3) (.loc ⟨"wordScan","s7"⟩ 6))
++     (.nat (atN wd i)) (u+u+gB B):=cget rfl rfl hiW hwi
++   have cols:BExpr program e2
++     (.call ⟨"wordScan","s11"⟩ 11 [.loc ⟨"wordScan","s12"⟩ 2,.loc ⟨"wordScan","s13"⟩ 3,.loc ⟨"wordScan","s14"⟩ 5,.loc ⟨"wordScan","s15"⟩ 7,.lit ⟨"wordScan","s16"⟩ (.nat 0),.lit ⟨"wordScan","s17"⟩ (.nat 0)])
++     (.nat v) (u+(u+(u+(u+(u+(u+⟨0,0⟩)))))+u+colBill B m):=
++     BExpr.call (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons lit_bound (BArgs.cons lit_bound (BArgs.nil _ _))))))) (leR _) colH
++   have eqH:BExpr program e2
++     (.call ⟨"wordScan","s9"⟩ 0 [.loc ⟨"wordScan","s10"⟩ 0,.call ⟨"wordScan","s11"⟩ 11 [.loc ⟨"wordScan","s12"⟩ 2,.loc ⟨"wordScan","s13"⟩ 3,.loc ⟨"wordScan","s14"⟩ 5,.loc ⟨"wordScan","s15"⟩ 7,.lit ⟨"wordScan","s16"⟩ (.nat 0),.lit ⟨"wordScan","s17"⟩ (.nat 0)]])
++     (.case truth (if atN wd i=v then 1 else 0) .empty)
++     (u+((u+(u+(u+(u+(u+(u+⟨0,0⟩)))))+u+colBill B m)+⟨0,0⟩)+u+eqBill B):=
++     BExpr.call (BArgs.cons (loc_bound rfl) (BArgs.cons cols (BArgs.nil _ _))) (leR _) (eq_call hwb hwv)
++   have hNext:bits (a+atN wd i+(n-(i+1)))≤B:=Nat.le_trans (bits_mono (by omega)) ha
++   have hwa:bits a≤B:=Nat.le_trans (bits_mono (by omega)) ha
++   have hwa':bits (a+atN wd i)≤B:=Nat.le_trans (bits_mono (by omega)) ha
++   have recurseOrNo:∃ out,WordOut out (a+(n-i)) ∧ BExpr program e2
++     (.caseOf ⟨"wordScan","s8"⟩
++       (.call ⟨"wordScan","s9"⟩ 0 [.loc ⟨"wordScan","s10"⟩ 0,.call ⟨"wordScan","s11"⟩ 11 [.loc ⟨"wordScan","s12"⟩ 2,.loc ⟨"wordScan","s13"⟩ 3,.loc ⟨"wordScan","s14"⟩ 5,.loc ⟨"wordScan","s15"⟩ 7,.lit ⟨"wordScan","s16"⟩ (.nat 0),.lit ⟨"wordScan","s17"⟩ (.nat 0)]])
++       ⟨"truth",2⟩ [(0,.lit ⟨"wordScan","s18"⟩ noV),(1,.call ⟨"wordScan","s19"⟩ 12 [.loc ⟨"wordScan","s20"⟩ 3,.loc ⟨"wordScan","s21"⟩ 4,.loc ⟨"wordScan","s22"⟩ 5,.loc ⟨"wordScan","s23"⟩ 6,.loc ⟨"wordScan","s24"⟩ 7,.prim ⟨"wordScan","s25"⟩ .add (.loc ⟨"wordScan","s26"⟩ 8) (.lit ⟨"wordScan","s27"⟩ (.nat 1)),.prim ⟨"wordScan","s28"⟩ .add (.loc ⟨"wordScan","s29"⟩ 9) (.loc ⟨"wordScan","s30"⟩ 1)])] none)
++       out (sumB 21 u+sumB 2 (aB B)+eqBill B+colBill B m+wordBill B m k):=by
++     by_cases he:atN wd i=v
++     · rw [if_pos he] at eqH
++       obtain ⟨out,hout,recH⟩:=ih (i:=i+1) (a:=a+atN wd i) (by omega) hNext hk
++       refine ⟨out,?_,?_⟩
++       · rcases hout with hn|⟨z,hz,hval⟩
++         · exact Or.inl hn
++         · exact Or.inr ⟨z,by omega,hval⟩
++       have addI:BExpr program e3 (.prim ⟨"wordScan","s25"⟩ .add (.loc ⟨"wordScan","s26"⟩ 8) (.lit ⟨"wordScan","s27"⟩ (.nat 1))) (.nat (i+1)) (u+u+aB B):=cplus rfl hwi hB hwi'
++       have addA:BExpr program e3 (.prim ⟨"wordScan","s28"⟩ .add (.loc ⟨"wordScan","s29"⟩ 9) (.loc ⟨"wordScan","s30"⟩ 1)) (.nat (a+atN wd i)) (u+u+aB B):=
++         BExpr.prim (s:=⟨"wordScan","s28"⟩) (op:=.add) (loc_bound (v:=.nat a) rfl) (loc_bound (v:=.nat (atN wd i)) rfl) (add_bound hwa hwb hwa')
++       refine BExpr.weaken (b:=(u+((u+(u+(u+(u+(u+(u+⟨0,0⟩)))))+u+colBill B m)+⟨0,0⟩)+u+eqBill B)+(u+(u+(u+(u+(u+((u+u+aB B)+((u+u+aB B)+⟨0,0⟩))))))+u+wordBill B m k)) ?_ ?_
++       · apply BExpr.caseOf eqH (env':=e3)
++         · simp [analyse,findArm,truth,Value.empty,e3] <;> rfl
++         · exact BExpr.call (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons (loc_bound rfl) (BArgs.cons addI (BArgs.cons addA (BArgs.nil _ _)))))))) (leR _) recH
++       · simp [sumB,u,Pair.le_def];omega
++     · rw [if_neg he] at eqH
++       refine ⟨noV,Or.inl rfl,?_⟩
++       refine BExpr.weaken (b:=(u+((u+(u+(u+(u+(u+(u+⟨0,0⟩)))))+u+colBill B m)+⟨0,0⟩)+u+eqBill B)+u) ?_ ?_
++       · apply BExpr.caseOf eqH (env':=e3) (e':=.lit ⟨"wordScan","s18"⟩ noV)
++         · simp [analyse,findArm,truth,Value.empty,e3] <;> rfl
++         · exact lit_bound
++       · simp [sumB,u,Pair.le_def];omega
++   obtain ⟨out,hout,hbody⟩:=recurseOrNo
++   refine ⟨out,by simpa [hd] using hout,wordScanDef,wordScanBody,e0,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
++   unfold wordScanBody
++   refine BExpr.weaken (b:=(u+u+qB B)+((u+u+gB B)+(sumB 21 u+sumB 2 (aB B)+eqBill B+colBill B m+wordBill B m k))) ?_ ?_
++   · apply BExpr.caseOf cmp (env':=e1)
++     · simp [analyse,findArm,order,orderOf,Value.empty,hil,e1] <;> rfl
++     · exact BExpr.letIn getW hbody
++   · simp [wordBill,wordOwn,colBill,colOwn,eqBill,xorBill,cmpBill,sumB,u,qB,aB,gB,Pair.le_def,Nat.add_mul];omega
++end LoomE3.CodeAllowance
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index bc122bb587c7b4cc2f4499d5f580611b5bccce4c..d77cef35c6bdc890e8ff363b508202aa0a3de0d6 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -24,7 +24,7 @@ def named : List Name := [
+   /- 11 -/ `LoomE3.ShelfPlanar.rotationRun, `LoomE3.ShelfPlanar.enters_planar, `LoomE3.ShelfPlanar.Rotation.one_step,
+   /- 12 -/ `LoomE3.ShelfPoly.irreducibleRun, `LoomE3.ShelfPoly.yes_iff_good, `LoomE3.ShelfPoly.accepts, `LoomE3.ShelfPoly.enters_poly,
+     `LoomE3.ShelfPoly.Irreducible.scaled,
+-  /- 13 -/ `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos,
++  /- 13 -/ `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos, `LoomE3.CodeAllowance.enough,
+   /- 14 -/ `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.whole_outside, `LoomE3.TableShelf.ordinaryReturned,
+     `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
+     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
+@@ -322,6 +322,22 @@ example (n : Nat) (G : List (List Nat)) (S : Nat → Bool) : word n G S = (List.
+ example (x y : List Nat) : distance x y = ((List.range x.length).filter fun i => (x[i]?).getD 0 ≠ (y[i]?).getD 0).length := rfl
+ example (n d : Nat) (G : List (List Nat)) (h : Least n G d) : 0 < d ∧ 0 < n ∧ G ≠ [] := least_pos h
+ example (x : Value) : ShelfCode.program.enters none x = x.ok ShelfCode.program := ShelfCode.enters_code x
++/-- How much is enough for 13: any numbers 0 and 1 in rows of the right lengths, right evidence or not. `digits` is the number of binary digits, at least 1. -/
++def digits (x : Nat) : Nat := if x < 2 then 1 else x.log2 + 1
++def rowOf (l : List Nat) : Value := .tuple (l.map .nat)
++example (n m d : Nat) (G lower : List (List Nat)) (choice word : List Nat) (B k : Nat) (hB : B = digits (max 6 (max n (max m (max (2 ^ m) d)))))
++    (hk : k = (n + 3) * (2 ^ m + 3 * m + 4)) (hG : G.length = m ∧ ∀ r ∈ G, r.length = n ∧ ∀ x ∈ r, x < 2) (hc : choice.length = m ∧ ∀ x ∈ choice, x < 2)
++    (hw : word.length = n ∧ ∀ x ∈ word, x < 2) (hl : lower.length = 2 ^ m ∧ ∀ r ∈ lower, r.length = n ∧ ∀ x ∈ r, x < 2)
++    (a : Pair) (hW : k * (25 * B + 20 * digits (4 * B + 4) + 62) ≤ a.W) (hC : k * (2 * B + 6) ≤ a.C) :
++    ∃ o v, Runs ShelfCode.program none (.tuple [.nat n, .tuple (G.map rowOf), .nat d, .nat 0, .tuple [rowOf choice, rowOf word], .tuple (lower.map rowOf)]) a o ∧
++      (∀ o', Runs ShelfCode.program none (.tuple [.nat n, .tuple (G.map rowOf), .nat d, .nat 0, .tuple [rowOf choice, rowOf word], .tuple (lower.map rowOf)]) a o' → o' = o) ∧
++      o.result = .returned v := by
++  have e : ∀ x, digits x = bits x := fun x => by unfold digits bits; match x with | 0 => rfl | 1 => rfl | x + 2 => simp [show ¬ x + 2 < 2 by omega]
++  subst hk hB; rw [e, e] at hW; rw [e] at hC
++  obtain ⟨o, v, h1, h2, h3, _⟩ := CodeAllowance.enough ⟨hG.1, hG.2, hc.1, hc.2, hw.1, hw.2, hl.1, hl.2⟩ (k := a) ⟨hW, hC⟩
++  exact ⟨o, v, h1, h2, h3⟩
++/-- The numbers on the page of 13. -/
++example : CodeAllowance.allowance 3 1 3 = ⟨12798, 648⟩ := by decide
+ end
+ 
+ /-! 14. First the whole program, then `read` and `change` in any program that has them. A way is a list of digits below 4, a change a way and a number. -/
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index ebd71621baf34371158131af6eb34e502497a97b..456631dac15ee596f2da712e47e86e40c0d9f2b5 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -261,6 +261,15 @@ theorem LoomE3.ShelfPoly.irreducibleRun (σ : LoomE3.Schedule) (x : LoomE3.Value
+   let ⟨as, c, e, h1, h2, h3⟩ := wholeRun σ x k o h hy; ⟨as, c, e, h1, h2, fun _ _ => h3 _ _⟩
+ """),
+     ("a certificate of kind 2 for 12 needs no rows", "Shelf/Poly/Certificates.lean", "as.getLastD 0=1 ∧ rs≠[] ∧ as.length<8", "as.getLastD 0=1 ∧ True ∧ as.length<8"),
++    ("the allowance of 13 is too small", "Shelf/Code/Price/Allowance.lean", "(2 ^ m + 3 * m + 4)", "(2 ^ m + m + 1)"),
++    ("one round too few is counted in 13", "Shelf/Code/Price/Weight.lean", "(sumB (n-i+1) (phaseWeight B)):=by\n induction", "(sumB (n-i) (phaseWeight B)):=by\n induction"),
++    ("the allowance of 13 is enough for a yes only, all proofs mended", "Shelf/Code/Price/Allowance.lean", "theorem enough", "theorem enough0", """
++theorem LoomE3.CodeAllowance.enough {n m d : Nat} {G W : List (List Nat)} {c w : List Nat} (h : LoomE3.CodeAllowance.Formed n m G W c w) {k : LoomE3.Pair}
++    (hk : LoomE3.CodeAllowance.allowance n m d ≤ k) (_ : ∃ p, LoomE3.Returns LoomE3.ShelfCode.program (LoomE3.CodeAllowance.mainInput n d G c w W) LoomE3.ShelfCode.yes p) :
++    ∃ o v, LoomE3.Runs LoomE3.ShelfCode.program none (LoomE3.CodeAllowance.mainInput n d G c w W) k o ∧
++      (∀ o', LoomE3.Runs LoomE3.ShelfCode.program none (LoomE3.CodeAllowance.mainInput n d G c w W) k o' → o' = o) ∧
++      o.result = .returned v ∧ LoomE3.total o.trace ≤ LoomE3.CodeAllowance.allowance n m d := LoomE3.CodeAllowance.enough0 h hk
++"""),
+     ("the program of 13 in Lean lets a row hold a 2", "Shelf/Code/Program.lean", """(.lit ⟨"vecScan","s9"⟩ (.nat 1))""", """(.lit ⟨"vecScan","s9"⟩ (.nat 2))"""),
+     ("two choices of rows count as two words", "Shelf/Code/Distance.lean", "∀ S T, word n G S ≠ word n G T → d ≤", "∀ S T, S ≠ T → d ≤"),
+     ("the theorem on 13 only says that no two words are nearer", "Shelf/Code/Distance.lean", "  (∃ S T, word n G S ≠ word n G T ∧ distance (word n G S) (word n G T) = d) ∧\n", ""),
+diff --git a/reference/lean/E3-shelf/checks/fingerprints.txt b/reference/lean/E3-shelf/checks/fingerprints.txt
+index a1469b11dda034d0b56135b752c293e871712999..aa20973002b8832409959981a0fa28dd34da4de8 100644
+--- a/reference/lean/E3-shelf/checks/fingerprints.txt
++++ b/reference/lean/E3-shelf/checks/fingerprints.txt
+@@ -1,5 +1,6 @@
+ leanprover/lean4:v4.34.0
+ LoomE3.Behaves.any_run e4ca197a422b900f3b3c914de392f2e529a8f6f0f32fe342b6c479c2c3b5f228
++LoomE3.CodeAllowance.enough 90cfbdfb664dae8a795b8363ee554baa836734625db0579b08b69b35cf47f7e3
+ LoomE3.First01.enters eb7554a86637dbc81cbccccf657c7e2ef92f589bae70087a629abe0c061bfce7
+ LoomE3.First01.whole a147b265bc3d6694b901b7eeb36767caaf9a11c273bc1270da109cf66f693936
+ LoomE3.First02.enters ac993d3fcb6e65828b91eb0c3c8f1c3088650363e891359fc5029ef0c0f0eff2

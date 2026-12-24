@@ -1,0 +1,833 @@
+diff --git a/README.md b/README.md
+index 0e4b7aea76776c894189451c98815e56824f81af..a4f4893ee2c201849f465818db9e9080f0033d31 100644
+--- a/README.md
++++ b/README.md
+@@ -31,7 +31,7 @@ A more useful program [checks a claim about equations](docs/start/RUN.md#a-progr
+ Eight short pages, in this order:
+ 
+ 1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a claim about equations.
+-2. [Write a program](docs/start/WRITE.md) of your own, and [a long loop](docs/start/LONG-LOOPS.md). It needs numbers below 0? [Ten definitions to copy](docs/start/NEGATIVE.md) compute with them.
++2. [Write a program](docs/start/WRITE.md) of your own, and [a long loop](docs/start/LONG-LOOPS.md). It needs numbers below 0? [Ten definitions to copy](docs/start/NEGATIVE.md) compute with them, and [nine more](docs/start/FRACTIONS.md) with fractions.
+ 3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
+ 4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
+ 5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
+diff --git a/docs/start/FRACTIONS.md b/docs/start/FRACTIONS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..de8ff3b16b7b99eacdd44d0f2339f87a9b72bab8
+--- /dev/null
++++ b/docs/start/FRACTIONS.md
+@@ -0,0 +1,74 @@
++# Fractions
++
++*My program needs 2/3. What do I do?*
++
++Loom has whole numbers from 0 up. But a program can carry a fraction as two of them. [fractions.json](fractions.json) holds nine small definitions that compute with fractions, after the [ten for negative numbers](NEGATIVE.md), which they use. You copy the file and change only its first definition, `main`. It needs [edition 4](SHEET.md#edition-4-seven-more-operations), and says so.
++
++Run it on Linux, in the folder `LoomLang` ([how](RUN.md#the-reference-evaluator-on-linux)):
++
++```sh
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/fractions.json
++```
++
++```text
++Result: ⟨signed.0(17),18⟩
++Paid in all: 1671 work and 145 construction.
++```
++
++This is x · x + 1/2 for x = 2/3, so 17/18. **`⟨signed.0(17),18⟩` is 17/18, `⟨signed.1(17),18⟩` is −17/18, 3 is `⟨signed.0(3),1⟩`, and zero is `⟨signed.0(0),1⟩`.** The first number carries the sign, the second is plain and never 0. Every answer is in lowest terms, so two answers are equal exactly if they look the same.
++
++## Your own
++
++Copy the file to `my.json`. A fraction that you write yourself takes four entries of the pool, here 2/3:
++
++```json
++"two": 2, "three": 3, "plus two": ["case", "signed", 2, 0, "two"], "two thirds": ["tuple", ["plus two", "three"]]
++```
++
++With 1 in place of 0 it is −2/3. In `main`, call the definitions by name, with sites as arguments:
++
++```json
++"main": {"parameters": ["x"], "root": "answer", "sites": {
++  "answer": ["call", "fracAdd", ["square", "half1"]], "half1": ["literal", "half"],
++  "square": ["call", "fracMul", ["x1", "x2"]], "x1": ["local", "main.x"], "x2": ["local", "main.x"]}}
++```
++
++Leave the other nineteen definitions, the line `declarations` and the pool entries `zero`, `one`, `empty`, `less`, `greater` and `no fraction` as they are.
++
++| Definition | Takes | Gives | Example |
++|---|---|---|---|
++| `fromTwo` | two signed whole numbers n, d | `option.1` of n/d, or `option.0` if d is 0 | `fromTwo(4, −6) = −2/3` |
++| `fracAdd` | two fractions | the sum | `fracAdd(1/2, 1/3) = 5/6` |
++| `fracSub` | two fractions | the difference | `fracSub(1/3, 1/2) = −1/6` |
++| `fracMul` | two fractions | the product | `fracMul(2/3, 3/4) = 1/2` |
++| `fracDiv` | two fractions | `option.1` of the quotient, or `option.0` if the second is 0 | `fracDiv(1/2, −1/3) = −3/2` |
++| `fracCmp` | two fractions | `order.0` less, `order.1` equal, `order.2` greater | `fracCmp(1/3, 1/2) = order.0` |
++| `wholeRest` | a fraction | the tuple ⟨whole part with a sign, rest⟩, the rest from 0 to below 1 | `wholeRest(−7/3) = ⟨−3, 2/3⟩` |
++
++Two more do the work behind them. In words:
++
++```text
++gcdNat(a, b)        = if b = 0 then a else gcdNat(b, remainder of a by b)
++normalizeFrac(n, d) = ⟨n / g, d / g⟩ with g = gcdNat(abs(n), d)
++fracAdd(n/d, m/e)   = normalizeFrac(n · e + m · d, d · e)
++fracSub(x, m/e)     = fracAdd(x, −m/e)
++fracMul(n/d, m/e)   = normalizeFrac(n · m, d · e)
++fracDiv(n/d, m/e)   = fromTwo(n · e, m · d)
++fracCmp(n/d, m/e)   = compare(n · e, m · d)
++```
++
++- **`fracDiv` and `fromTwo` give an option.** Look at it with `case_of` over `option`: branch 1 gets the fraction, the other case is a division by 0.
++- **A long sum** can be cheaper if you reduce only at the end: carry numerator and denominator along yourself, then call `fromTwo`.
++
++## Where it goes wrong
++
++- **`option.0(⟨⟩)` has a second meaning.** Loom gives it too when an operation gets the wrong kind of value. So `fracDiv(1/2, 3)` with a plain 3 looks like a division by 0. Write 3 as `⟨signed.0(3),1⟩`, or make it with `fromTwo(3, 1)`.
++- **Never write a denominator 0.** Nothing checks it, and the answers mean nothing. `fromTwo` does check.
++- `2/4` is taken for 1/2 everywhere, but isn't the same value as 1/2: compare with `fracCmp`.
++- Numerators and denominators grow quickly in a long computation, and the price with them.
++
++## Is it right?
++
++For each of the nine definitions it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean that it gives what the table says, for all fractions, in every program that has the nineteen definitions unchanged, wherever they stand in it. The theorems are about the written rules of edition 4; that the evaluator follows them is tested. What a call costs isn't proved.
++
++`python3 docs/start/fractions_check.py` compares the definitions with Python's fractions on drawn questions, and tries the examples of this page.
+diff --git a/docs/start/NEGATIVE.md b/docs/start/NEGATIVE.md
+index c179f3c5fb0fd28dea01245db879e6f944580f3f..ffaebac6bbde2ba0b423b77e039739b4622354b7 100644
+--- a/docs/start/NEGATIVE.md
++++ b/docs/start/NEGATIVE.md
+@@ -17,6 +17,8 @@ Paid in all: 375 work and 32 construction.
+ 
+ This is x² − 10x + 3 for x = 3, so −18. **`signed.0(18)` is 18, `signed.1(18)` is −18, and zero is `signed.0(0)`.**
+ 
++Do you need fractions too? [Fractions](FRACTIONS.md) has a file with these ten definitions and nine more.
++
+ ## Your own
+ 
+ Copy the file to `my.json`. In `main`, call the definitions by name, with sites as arguments:
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index 20bbed4629e08a549d7d57a4fd057a539447ac16..d5060b29e2627b9f3c53420529486e9ea183350a 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -116,7 +116,7 @@ Say the result before you run it. Some ideas, from easy to harder:
+ 
+ Programs to compare with, some of these among them, are on [the shelf](../../examples/README.md).
+ 
+-You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no fractions, texts, input during a run or imports. Negative numbers aren't built in, but [ten small definitions](NEGATIVE.md) that you copy compute with them.
++You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no texts, input during a run or imports. Negative numbers and fractions aren't built in, but small definitions that you copy compute with them: [ten](NEGATIVE.md), and [nine more](FRACTIONS.md) for fractions.
+ 
+ If your program checks something, mind values of the wrong kind: an operation on them gives none, `option.0(⟨⟩)`, which is no clear no. Hand the answer to a definition by [rules](SHEET.md#choosing) that passes on your yes and turns everything else into no.
+ 
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index a8b57fad1197be2dd3eac3de92f2d2732b65cc74..87105a9d77d7b3160779f84f818481d1e93a5061 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -5,7 +5,7 @@ Not looked at: the browser, and the "Try" lines of the shelf. usage: python3 doc
+ import json, pathlib, re, shutil, subprocess, sys, tempfile
+ REPO = pathlib.Path(__file__).resolve().parents[2]
+ PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "LONG-LOOPS", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
+-PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4", "NEGATIVE") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
++PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4", "NEGATIVE", "FRACTIONS") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
+ PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
+ text = {p: (REPO / p).read_text(encoding="utf-8") for p in PAGES}
+ good, bad = 0, []
+@@ -61,6 +61,10 @@ with tempfile.TemporaryDirectory() as tmp:
+             copied = json.loads((here / "docs/start/signed.json").read_text(encoding="utf-8"))["program"]["definitions"]["main"]["sites"]
+             shown = re.findall(r'"(\w+)": (\[.*?\])(?=, "\w+":|,?$)', next(b for k, b in blocks if k == "json").split("\n", 1)[1], re.M)
+             check(len(shown) == 4 and all(copied.get(k) == json.loads(v) for k, v in shown), page, "main as it is shown", str(shown))
++        if page.endswith("/FRACTIONS.md"):
++            out = type_in("python3 docs/start/fractions_check.py 60"); check(" as Python says, 0 not" in out, page, "the nine definitions against Python", out)
++            copied = json.loads((here / "docs/start/fractions.json").read_text(encoding="utf-8")); shown = [json.loads("{" + b.strip().rstrip(",") + "}") for k, b in blocks if k == "json"]
++            check(len(shown) == 2 and all(copied["pool"].get(k) == v for k, v in shown[0].items()) and shown[1] == {"main": copied["program"]["definitions"]["main"]}, page, "pool and main as they are shown", str(shown))
+         if page.endswith("/WRITE.md"):
+             copied = json.loads("{" + next(b for k, b in blocks if '"larger"' in b) + "}")   # the two definitions to copy, called on a pair
+             for name, x, y, says in (("larger", 5, 9, "9"), ("larger", 9, 5, "9"), ("larger", 7, 7, "7"), ("larger", "empty", 5, "option.0(⟨⟩)"), ("less", 5, 9, "truth.1(⟨⟩)"),
+diff --git a/docs/start/fractions.json b/docs/start/fractions.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc342eb231b78525f40474a16dcd5e7a10780c64
+--- /dev/null
++++ b/docs/start/fractions.json
+@@ -0,0 +1,120 @@
++{
++ "batch": "mine",
++ "start": "fractions",
++ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a4-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++ "pool": {
++  "two": 2,
++  "three": 3,
++  "plus two": ["case", "signed", 2, 0, "two"],
++  "two thirds": ["tuple", ["plus two", "three"]],
++  "plus one": ["case", "signed", 2, 0, "one"],
++  "half": ["tuple", ["plus one", "two"]],
++  "zero": 0,
++  "one": 1,
++  "empty": ["tuple", []],
++  "less": ["case", "order", 3, 0, "empty"],
++  "greater": ["case", "order", 3, 2, "empty"],
++  "no fraction": ["case", "option", 2, 0, "empty"]},
++ "admissions": {"input": "two thirds"},
++ "offered": ["input"],
++ "grant": {"W": 100000, "C": 10000},
++ "declarations": [["signed", 2]],
++ "program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "answer", "sites": {
++   "answer": ["call", "fracAdd", ["square", "half1"]], "square": ["call", "fracMul", ["x1", "x2"]], "half1": ["literal", "half"], "x1": ["local", "main.x"],
++   "x2": ["local", "main.x"]}},
++  "fromNat": {"parameters": ["n"], "root": "s0", "sites": {
++   "s0": ["case", "signed", 0, "s1"], "s1": ["local", "fromNat.n"]}},
++  "negative": {"parameters": ["n"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[1, "s4"]], "s6"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "negative.n"], "s3": ["literal", "zero"],
++   "s4": ["case", "signed", 0, "s5"], "s5": ["literal", "zero"], "s6": ["case", "signed", 1, "s7"], "s7": ["local", "negative.n"]}},
++  "negate": {"parameters": ["x"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s4"]], null], "s1": ["local", "negate.x"], "s2": ["call", "negative", ["s3"]], "s3": ["local", "negate.s0.b0"],
++   "s4": ["call", "fromNat", ["s5"]], "s5": ["local", "negate.s0.b1"]}},
++  "abs": {"parameters": ["x"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s3"]], null], "s1": ["local", "abs.x"], "s2": ["local", "abs.s0.b0"], "s3": ["local", "abs.s0.b1"]}},
++  "difference": {"parameters": ["a", "b"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[0, "s4"]], "s8"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "difference.a"], "s3": ["local", "difference.b"],
++   "s4": ["call", "negative", ["s5"]], "s5": ["prim", "sub", ["s6", "s7"]], "s6": ["local", "difference.b"], "s7": ["local", "difference.a"],
++   "s8": ["call", "fromNat", ["s9"]], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "difference.a"], "s11": ["local", "difference.b"]}},
++  "add": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s11"]], null], "s1": ["local", "add.x"], "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s8"]], null],
++   "s3": ["local", "add.y"], "s4": ["call", "fromNat", ["s5"]], "s5": ["prim", "add", ["s6", "s7"]], "s6": ["local", "add.s0.b0"], "s7": ["local", "add.s2.b0"],
++   "s8": ["call", "difference", ["s9", "s10"]], "s9": ["local", "add.s0.b0"], "s10": ["local", "add.s2.b1"],
++   "s11": ["case_of", "s12", "signed", [[0, "s13"], [1, "s16"]], null], "s12": ["local", "add.y"], "s13": ["call", "difference", ["s14", "s15"]],
++   "s14": ["local", "add.s11.b0"], "s15": ["local", "add.s0.b1"], "s16": ["call", "negative", ["s17"]], "s17": ["prim", "add", ["s18", "s19"]],
++   "s18": ["local", "add.s0.b1"], "s19": ["local", "add.s11.b1"]}},
++  "subtract": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "add", ["s1", "s2"]], "s1": ["local", "subtract.x"], "s2": ["call", "negate", ["s3"]], "s3": ["local", "subtract.y"]}},
++  "multiply": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s12"]], null], "s1": ["local", "multiply.x"], "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s8"]], null],
++   "s3": ["local", "multiply.y"], "s4": ["call", "fromNat", ["s5"]], "s5": ["prim", "mul", ["s6", "s7"]], "s6": ["local", "multiply.s0.b0"],
++   "s7": ["local", "multiply.s2.b0"], "s8": ["call", "negative", ["s9"]], "s9": ["prim", "mul", ["s10", "s11"]], "s10": ["local", "multiply.s0.b0"],
++   "s11": ["local", "multiply.s2.b1"], "s12": ["case_of", "s13", "signed", [[0, "s14"], [1, "s18"]], null], "s13": ["local", "multiply.y"],
++   "s14": ["call", "negative", ["s15"]], "s15": ["prim", "mul", ["s16", "s17"]], "s16": ["local", "multiply.s0.b1"], "s17": ["local", "multiply.s12.b0"],
++   "s18": ["call", "fromNat", ["s19"]], "s19": ["prim", "mul", ["s20", "s21"]], "s20": ["local", "multiply.s0.b1"], "s21": ["local", "multiply.s12.b1"]}},
++  "compare": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s8"]], null], "s1": ["local", "compare.x"], "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s7"]], null],
++   "s3": ["local", "compare.y"], "s4": ["prim", "compare", ["s5", "s6"]], "s5": ["local", "compare.s0.b0"], "s6": ["local", "compare.s2.b0"], "s7": ["literal", "greater"],
++   "s8": ["case_of", "s9", "signed", [[0, "s10"], [1, "s11"]], null], "s9": ["local", "compare.y"], "s10": ["literal", "less"], "s11": ["prim", "compare", ["s12", "s13"]],
++   "s12": ["local", "compare.s8.b1"], "s13": ["local", "compare.s0.b1"]}},
++  "dividePositive": {"parameters": ["x", "d"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s18"]], null], "s1": ["local", "dividePositive.x"], "s2": ["let", "s3", "s6"], "s3": ["prim", "divmod", ["s4", "s5"]],
++   "s4": ["local", "dividePositive.s0.b0"], "s5": ["local", "dividePositive.d"], "s6": ["let", "s7", "s10"], "s7": ["get", "s8", "s9"],
++   "s8": ["local", "dividePositive.s2"], "s9": ["literal", "zero"], "s10": ["let", "s11", "s14"], "s11": ["get", "s12", "s13"], "s12": ["local", "dividePositive.s2"],
++   "s13": ["literal", "one"], "s14": ["tuple", ["s15", "s17"]], "s15": ["call", "fromNat", ["s16"]], "s16": ["local", "dividePositive.s6"],
++   "s17": ["local", "dividePositive.s10"], "s18": ["let", "s19", "s22"], "s19": ["prim", "divmod", ["s20", "s21"]], "s20": ["local", "dividePositive.s0.b1"],
++   "s21": ["local", "dividePositive.d"], "s22": ["let", "s23", "s26"], "s23": ["get", "s24", "s25"], "s24": ["local", "dividePositive.s18"], "s25": ["literal", "zero"],
++   "s26": ["let", "s27", "s30"], "s27": ["get", "s28", "s29"], "s28": ["local", "dividePositive.s18"], "s29": ["literal", "one"],
++   "s30": ["case_of", "s31", "order", [[1, "s34"]], "s38"], "s31": ["prim", "compare", ["s32", "s33"]], "s32": ["local", "dividePositive.s26"], "s33": ["literal", "zero"],
++   "s34": ["tuple", ["s35", "s37"]], "s35": ["call", "negative", ["s36"]], "s36": ["local", "dividePositive.s22"], "s37": ["literal", "zero"],
++   "s38": ["tuple", ["s39", "s43"]], "s39": ["call", "negative", ["s40"]], "s40": ["prim", "add", ["s41", "s42"]], "s41": ["local", "dividePositive.s22"],
++   "s42": ["literal", "one"], "s43": ["prim", "sub", ["s44", "s45"]], "s44": ["local", "dividePositive.d"], "s45": ["local", "dividePositive.s26"]}},
++  "gcdNat": {"parameters": ["a", "b"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "gcdNat.b"], "s3": ["literal", "zero"],
++   "s4": ["local", "gcdNat.a"], "s5": ["call", "gcdNat", ["s6", "s7"]], "s6": ["local", "gcdNat.b"], "s7": ["get", "s8", "s11"], "s8": ["prim", "divmod", ["s9", "s10"]],
++   "s9": ["local", "gcdNat.a"], "s10": ["local", "gcdNat.b"], "s11": ["literal", "one"]}},
++  "normalizeFrac": {"parameters": ["n", "d"], "root": "s0", "sites": {
++   "s0": ["let", "s1", "s5"], "s1": ["call", "gcdNat", ["s2", "s4"]], "s2": ["call", "abs", ["s3"]], "s3": ["local", "normalizeFrac.n"], "s4": ["local", "normalizeFrac.d"],
++   "s5": ["tuple", ["s6", "s11"]], "s6": ["get", "s7", "s10"], "s7": ["call", "dividePositive", ["s8", "s9"]], "s8": ["local", "normalizeFrac.n"],
++   "s9": ["local", "normalizeFrac.s0"], "s10": ["literal", "zero"], "s11": ["get", "s12", "s15"], "s12": ["prim", "divmod", ["s13", "s14"]],
++   "s13": ["local", "normalizeFrac.d"], "s14": ["local", "normalizeFrac.s0"], "s15": ["literal", "zero"]}},
++  "fromTwo": {"parameters": ["n", "d"], "root": "s0", "sites": {
++   "s0": ["let", "s1", "s3"], "s1": ["call", "abs", ["s2"]], "s2": ["local", "fromTwo.d"], "s3": ["case_of", "s4", "order", [[1, "s7"]], "s8"],
++   "s4": ["prim", "compare", ["s5", "s6"]], "s5": ["local", "fromTwo.s0"], "s6": ["literal", "zero"], "s7": ["literal", "no fraction"], "s8": ["case", "option", 1, "s9"],
++   "s9": ["call", "normalizeFrac", ["s10", "s15"]], "s10": ["case_of", "s11", "signed", [[0, "s12"], [1, "s13"]], null], "s11": ["local", "fromTwo.d"],
++   "s12": ["local", "fromTwo.n"], "s13": ["call", "negate", ["s14"]], "s14": ["local", "fromTwo.n"], "s15": ["local", "fromTwo.s0"]}},
++  "fracAdd": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "normalizeFrac", ["s1", "s18"]], "s1": ["call", "add", ["s2", "s10"]], "s2": ["call", "multiply", ["s3", "s6"]], "s3": ["get", "s4", "s5"],
++   "s4": ["local", "fracAdd.x"], "s5": ["literal", "zero"], "s6": ["call", "fromNat", ["s7"]], "s7": ["get", "s8", "s9"], "s8": ["local", "fracAdd.y"],
++   "s9": ["literal", "one"], "s10": ["call", "multiply", ["s11", "s14"]], "s11": ["get", "s12", "s13"], "s12": ["local", "fracAdd.y"], "s13": ["literal", "zero"],
++   "s14": ["call", "fromNat", ["s15"]], "s15": ["get", "s16", "s17"], "s16": ["local", "fracAdd.x"], "s17": ["literal", "one"], "s18": ["prim", "mul", ["s19", "s22"]],
++   "s19": ["get", "s20", "s21"], "s20": ["local", "fracAdd.x"], "s21": ["literal", "one"], "s22": ["get", "s23", "s24"], "s23": ["local", "fracAdd.y"],
++   "s24": ["literal", "one"]}},
++  "fracSub": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "fracAdd", ["s1", "s2"]], "s1": ["local", "fracSub.x"], "s2": ["tuple", ["s3", "s7"]], "s3": ["call", "negate", ["s4"]], "s4": ["get", "s5", "s6"],
++   "s5": ["local", "fracSub.y"], "s6": ["literal", "zero"], "s7": ["get", "s8", "s9"], "s8": ["local", "fracSub.y"], "s9": ["literal", "one"]}},
++  "fracMul": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "normalizeFrac", ["s1", "s8"]], "s1": ["call", "multiply", ["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "fracMul.x"],
++   "s4": ["literal", "zero"], "s5": ["get", "s6", "s7"], "s6": ["local", "fracMul.y"], "s7": ["literal", "zero"], "s8": ["prim", "mul", ["s9", "s12"]],
++   "s9": ["get", "s10", "s11"], "s10": ["local", "fracMul.x"], "s11": ["literal", "one"], "s12": ["get", "s13", "s14"], "s13": ["local", "fracMul.y"],
++   "s14": ["literal", "one"]}},
++  "fracDiv": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "fromTwo", ["s1", "s9"]], "s1": ["call", "multiply", ["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "fracDiv.x"], "s4": ["literal", "zero"],
++   "s5": ["call", "fromNat", ["s6"]], "s6": ["get", "s7", "s8"], "s7": ["local", "fracDiv.y"], "s8": ["literal", "one"], "s9": ["call", "multiply", ["s10", "s13"]],
++   "s10": ["get", "s11", "s12"], "s11": ["local", "fracDiv.y"], "s12": ["literal", "zero"], "s13": ["call", "fromNat", ["s14"]], "s14": ["get", "s15", "s16"],
++   "s15": ["local", "fracDiv.x"], "s16": ["literal", "one"]}},
++  "fracCmp": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "compare", ["s1", "s9"]], "s1": ["call", "multiply", ["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "fracCmp.x"], "s4": ["literal", "zero"],
++   "s5": ["call", "fromNat", ["s6"]], "s6": ["get", "s7", "s8"], "s7": ["local", "fracCmp.y"], "s8": ["literal", "one"], "s9": ["call", "multiply", ["s10", "s13"]],
++   "s10": ["get", "s11", "s12"], "s11": ["local", "fracCmp.y"], "s12": ["literal", "zero"], "s13": ["call", "fromNat", ["s14"]], "s14": ["get", "s15", "s16"],
++   "s15": ["local", "fracCmp.x"], "s16": ["literal", "one"]}},
++  "wholeRest": {"parameters": ["x"], "root": "s0", "sites": {
++   "s0": ["let", "s1", "s8"], "s1": ["call", "dividePositive", ["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "wholeRest.x"], "s4": ["literal", "zero"],
++   "s5": ["get", "s6", "s7"], "s6": ["local", "wholeRest.x"], "s7": ["literal", "one"], "s8": ["tuple", ["s9", "s12"]], "s9": ["get", "s10", "s11"],
++   "s10": ["local", "wholeRest.s0"], "s11": ["literal", "zero"], "s12": ["call", "normalizeFrac", ["s13", "s17"]], "s13": ["call", "fromNat", ["s14"]],
++   "s14": ["get", "s15", "s16"], "s15": ["local", "wholeRest.s0"], "s16": ["literal", "one"], "s17": ["get", "s18", "s19"], "s18": ["local", "wholeRest.x"],
++   "s19": ["literal", "one"]}}}},
++ "selection": ["main", "answer", 1],
++ "builtin_pool": []
++}
+diff --git a/docs/start/fractions_check.py b/docs/start/fractions_check.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9c57b064fa1ae835ff0a7dfc244241f270f3882
+--- /dev/null
++++ b/docs/start/fractions_check.py
+@@ -0,0 +1,81 @@
++#!/usr/bin/env python3
++"""python3 docs/start/fractions_check.py [QUESTIONS]: do the definitions of fractions.json give what Python's fractions give?
++In the folder LoomLang, with the evaluator that RUN.md builds in ../loom-linux. Asks the seven of the page in each of 200 questions, zero, small
++and long numbers first, then drawn ones of up to 200 binary digits, half of them not in lowest terms; then the examples of FRACTIONS.md."""
++import collections, json, pathlib, random, re, subprocess, sys
++from concurrent.futures import ThreadPoolExecutor
++from fractions import Fraction as F
++HERE = pathlib.Path(__file__).resolve().parent; EV = HERE.parents[1].parent / "loom-linux/evaluator"
++SEVEN = {"fromTwo": "ss", "fracAdd": "ff", "fracSub": "ff", "fracMul": "ff", "fracDiv": "ff", "fracCmp": "ff", "wholeRest": "f"}
++
++
++def number(z): return ["case", "signed", 2, int(z < 0), abs(z)]
++def written(x, times=1): return ["tuple", [number(x.numerator * times), x.denominator * times]]
++def show(x): return f"signed.{int(x < 0)}({abs(x)})" if isinstance(x, int) else f"⟨{show(x.numerator)},{x.denominator}⟩"
++
++
++def python(name, x, y=None):
++    if name == "wholeRest": return f"⟨{show(x // 1)},{show(x % 1)}⟩"
++    if name == "fracCmp": return f"order.{(x > y) + (x >= y)}(⟨⟩)"
++    if name in ("fromTwo", "fracDiv"): return f"option.1({show(F(x) / y)})" if y else "option.0(⟨⟩)"
++    return show({"fracAdd": x + y, "fracSub": x - y, "fracMul": x * y}[name])
++
++
++def ask(calls):
++    """The answers of one run, whose main makes all these calls: [(name, value, ...)]."""
++    doc = json.loads((HERE / "fractions.json").read_text(encoding="utf-8")); pool, sites = doc["pool"], {}
++    def spelled(k): v = pool[k]; return v if isinstance(v, int) else ["tuple", [spelled(a) for a in v[1]]] if v[0] == "tuple" else [*v[:4], spelled(v[4])]
++    label = {json.dumps(spelled(k)): k for k in pool}
++    def put(v):
++        at = json.dumps(v)
++        if at not in label:
++            v = v if isinstance(v, int) else ["tuple", [put(a) for a in v[1]]] if v[0] == "tuple" else [*v[:4], put(v[4])]
++            label[at] = k = f"p{len(pool)}"; pool[k] = v
++        return label[at]
++    def site(e): sites[f"q{len(sites)}"] = e; return f"q{len(sites) - 1}"
++    root = [site(["call", name, [site(["literal", put(v)]) for v in values]]) for name, *values in calls]
++    doc["program"]["definitions"]["main"] = {"parameters": ["x"], "root": site(["tuple", root]), "sites": sites}
++    doc["selection"] = ["main", "entry", 1]; doc["grant"] = {"W": 10**9, "C": 10**8}
++    b = json.dumps(doc).encode()
++    p = subprocess.run([EV, "mine/fractions", "ordinary", "program-stdin", str(len(b))], input=b, capture_output=True, timeout=60)
++    if p.returncode: sys.exit(f"the evaluator refuses: {p.stderr.decode(errors='replace')}")
++    said, out, depth = json.loads(p.stdout.splitlines()[-1])["projection"]["result"], [""], 0
++    for c in said[1:-1]:                              # the fields of the tuple
++        depth += (c in "⟨(") - (c in "⟩)")
++        if c == "," and not depth: out.append("")
++        else: out[-1] += c
++    return out
++
++
++def main():
++    many = int(sys.argv[1]) if len(sys.argv) > 1 else 200
++    if not EV.is_file(): sys.exit(f"there is no evaluator at {EV}: build it first, see RUN.md")
++    draw = random.Random(20261224); small = [F(0), F(1), F(-1), F(1, 2), F(-2, 3), F(7, 3), F(-(10**40), 10**40 - 1)]
++    pairs = [(x, y) for x in small for y in small][:many]
++    def some(): b = draw.choice((1, 4, 17, 64, 200)); return F(draw.choice((1, -1)) * draw.getrandbits(b), draw.getrandbits(b) + 1)
++    while len(pairs) < many: x = some(); pairs.append((x, draw.choice((some(), some(), x, -x, F(0)))))
++    asked, good, bad = [], collections.Counter(), []
++    for x, y in pairs:
++        k = draw.choice((1, 1, 2, 6, 35)); n, d = x.numerator * k, y.numerator * k
++        asked.append([((name, number(n), number(d)), python(name, n, d)) if kinds == "ss" else ((name, *(written(v, k) for v in (x, y)[:len(kinds)])), python(name, x, y)) for name, kinds in SEVEN.items()])
++    minus = ["tuple", [["case", "signed", 2, 1, 0], 1]]; half = written(F(1, 2))      # a numerator 0 with a minus is 0 too
++    asked.append([(("fracAdd", half, minus), show(F(1, 2))), (("fracDiv", half, minus), "option.0(⟨⟩)"), (("fracCmp", minus, written(F(0))), "order.1(⟨⟩)"), (("fromTwo", number(1), minus[1][0]), "option.0(⟨⟩)")])
++    page = (HERE / "FRACTIONS.md").read_text(encoding="utf-8").replace("−", "-"); rows = re.findall(r"\| `(\w+)\((.*?)\) = (.*?)` \|", page)
++    for name, args, says in rows:
++        v = [int(a) if SEVEN[name] == "ss" else F(a) for a in args.split(",")]; plain = lambda t: re.sub(r"(-?\d+)/1\b", r"\1", re.sub(r"⟨(-?\d+),(\d+)⟩", r"\1/\2", re.sub(r"signed\.(\d)\((\d+)\)", lambda m: "-" * int(m[1]) + m[2], t)))
++        if re.sub(r"option\.1\((.*)\)", r"\1", plain(python(name, *v))).replace("(⟨⟩)", "").replace(",", ", ") != says: bad.append(f"FRACTIONS.md says {name}({args}) = {says}")
++        asked.append([((name, *(number(a) if SEVEN[name] == "ss" else written(a) for a in v)), python(name, *v))])
++    with ThreadPoolExecutor(4) as pool: answers = list(pool.map(lambda q: ask([c for c, _ in q]), asked))
++    for q, out in zip(asked, answers):
++        if len(q) != len(out): bad.append(f"{len(q)} calls, {len(out)} answers")
++        for (call, want), got in zip(q, out):
++            if got == want: good[call[0]] += 1
++            else: bad.append(f"{call}: {got}, and Python says {want}")
++    if [r[0] for r in rows] != list(SEVEN): bad.append("FRACTIONS.md hasn't got one example for each of the seven")
++    if ask([("fracDiv", half, 3)]) != ["option.0(⟨⟩)"]: bad.append("fracDiv by a plain 3 no longer looks like a division by 0, as FRACTIONS.md says")
++    print("\n".join(bad[:20])); print(", ".join(f"{n} {good[n]}" for n in SEVEN)); print(f"{sum(good.values())} as Python says, {len(bad)} not")
++    return 1 if bad else 0
++
++
++if __name__ == "__main__":
++    sys.stdout.reconfigure(encoding="utf-8"); sys.exit(main())
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 56825732f6cd77b371e5c7648e0a0442070a2bd0..e4cf84073bcfda047e37f340fb05935318d7b05b 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -18,7 +18,7 @@ Seven are written for edition 4 alone:
+ - 21, k colours are enough for a map, and fewer are not: `data/21-colours.json`
+ - 22, do two circuits agree on every input: `data/22-circuits.json`
+ 
+-And ten definitions that compute with negative numbers, from a page for visitors: [docs/start/signed.json](../../../docs/start/NEGATIVE.md).
++And ten definitions that compute with negative numbers, and nine more for fractions, from two pages for visitors: [docs/start/signed.json](../../../docs/start/NEGATIVE.md), [docs/start/fractions.json](../../../docs/start/FRACTIONS.md).
+ 
+ If the shelf has one of these seven programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
+ 
+@@ -40,6 +40,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 21 | `coloursRun`, `returns` | [Shelf4/Colours/Proved.lean](Shelf4/Colours/Proved.lean) |
+ | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
+ | negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
++| fractions | `add_value` and eight more, `mainRun` | [Shelf4/Fractions/Proved.lean](Shelf4/Fractions/Proved.lean) |
+ 
+ ## What is proved
+ 
+@@ -114,6 +115,12 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ - If a run of the file itself on a number x returns a value, it is x² − 10x + 3 (`mainRun`), and with enough allowance and no schedule it returns (`mainReturns`).
+ - Not proved: what a call costs, and what the ten return for inputs of another kind or for d = 0.
+ 
++**Fractions.** A fraction x, in lowest terms p/q with q > 0, is written ⟨p with its sign, q⟩. Let a program have the nineteen definitions of `docs/start/fractions.json`, at any places, each as it stands in the file (`Fractions.Has`).
++
++- Then `fracAdd`, `fracSub`, `fracMul`, `fracDiv`, `fracCmp` and `wholeRest` return the sum, the difference, the product, the quotient, the comparison, and ⟨the greatest whole number not above x, the rest⟩, the rest being from 0 to below 1. `fromTwo` makes a fraction of two whole numbers. For a divisor 0, `fracDiv` and `fromTwo` return `option.0(⟨⟩)`, else `option.1` of the fraction (`Fractions.add_value` and so on). The fractions are those of Lean, `Rat`.
++- What they return is in lowest terms, so two answers are the same fraction exactly if they are the same value (`fraction_inj`). They take fractions that aren't in lowest terms too, if the denominator isn't 0 (`Means`).
++- Not proved: what a call costs, and what the nine return for inputs of another kind, or with a denominator 0.
++
+ **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
+ 
+ Without a schedule, the edition lets 08 and 13 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares or that are built in, which are `option`, `order` and `truth` (`enters_prime`, `enters_code`), so 08 with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
+@@ -197,6 +204,7 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Colours` | program 21: `Meaning.lean` without Loom; `Scans.lean`, what each definition returns; `Proved.lean`, the whole |
+ | `Shelf4/Circuits` | program 22: `Columns.lean`, circuits as long numbers, without Loom; `Carried.lean` brings the proofs of 18 along; then the program and its proof |
+ | `Shelf4/Signed` | negative numbers: `Library.lean`, the ten definitions; `Proved.lean`, what each returns in every program that has them; `Example.lean`, a `main` that uses them |
++| `Shelf4/Fractions` | fractions: the same three files for nine more definitions |
+ | `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+ 
+ ## Check
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index a694f1c524e195ce6449abd7839dcaba76a744e5..bfe64513c510d6680a5f5aa2323a33690e828dc6 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -14,4 +14,5 @@ import Shelf4.First
+ import Shelf4.Colours.Proved
+ import Shelf4.Circuits.Answered
+ import Shelf4.Signed.Example
++import Shelf4.Fractions.Example
+ import Shelf4.Enters
+diff --git a/reference/lean/E4-shelf/Shelf4/Fractions/Example.lean b/reference/lean/E4-shelf/Shelf4/Fractions/Example.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa86d349999bf5911de17f6dc7bfe0b98d16614d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Fractions/Example.lean
+@@ -0,0 +1,38 @@
++import Shelf4.Fractions.Proved
++/-
++The program of `docs/start/fractions.json`, whole: `main` gives x · x + 1/2 for a fraction x, and the nineteen definitions stand after it.
++The same steps prove any other `main` that uses them: one theorem of `Proved.lean` for each call.
++-/
++namespace LoomE4.Fractions
++
++def body_main : Expr :=
++  .call ⟨"main", "answer"⟩ 14 [
++    .call ⟨"main", "square"⟩ 16 [.loc ⟨"main", "x1"⟩ 0, .loc ⟨"main", "x2"⟩ 0],
++    .lit ⟨"main", "half1"⟩ (.tuple [.case ⟨"signed", 2⟩ 0 (.nat 1), .nat 2])]
++def program : Program := ⟨[Signed.sign], ⟨"main", 1, .plain body_main⟩ :: Signed.library (· + 1) ++ library (· + 1), 0⟩
++
++theorem has : Has program (· + 1) := by
++  constructor
++  · intro i d h
++    have hi : i < 10 := (List.getElem?_eq_some_iff.1 h).1
++    simpa [program, List.getElem?_append_left (show i < (Signed.library (· + 1)).length from hi)] using h
++  · intro i d h
++    simpa [program, List.getElem?_append_right (show (Signed.library (· + 1)).length ≤ 10 + i from Nat.le_add_right 10 i),
++      show 10 + i - (Signed.library (· + 1)).length = i from Nat.add_sub_cancel_left 10 i] using h
++
++theorem main_value {v : Value} {x : Rat} (hv : Means v x) : program.value 0 [v] = some (fraction (x * x + 1 / 2)) := by
++  have half : Means (.tuple [.case ⟨"signed", 2⟩ 0 (.nat 1), .nat 2]) (1 / 2) :=
++    ⟨_, 1, 2, rfl, ⟨1, .inl ⟨rfl, rfl⟩⟩, by decide, by rw [Rat.mkRat_eq_div]; rfl⟩
++  rw [value_plain (P := program) (d := ⟨"main", 1, .plain body_main⟩) rfl rfl, body_main]
++  simp [ev, evs, multiply_value has hv hv, add_value has (fraction_means _) half]
++
++/-- Whatever is allowed, and also if somebody may break the run off: a returned answer to x is x · x + 1/2. -/
++theorem mainRun {σ : Schedule} {v : Value} {x : Rat} (hv : Means v x) {k : Pair} {o : Outcome} {w : Value} (h : Runs program σ v k o)
++    (hr : o.result = .returned w) : w = fraction (x * x + 1 / 2) := by
++  have := value_of_run h hr
++  rw [show program.entry = 0 from rfl, main_value hv] at this
++  exact (Option.some.inj this).symm
++
++theorem mainReturns {v : Value} {x : Rat} (hv : Means v x) : ∃ p, Returns program v (fraction (x * x + 1 / 2)) p := returns_of_value (main_value hv)
++
++end LoomE4.Fractions
+diff --git a/reference/lean/E4-shelf/Shelf4/Fractions/Library.lean b/reference/lean/E4-shelf/Shelf4/Fractions/Library.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..33ab81c42c1fa0d30aef5a4d85c0de3b5e78124c
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Fractions/Library.lean
+@@ -0,0 +1,73 @@
++import Shelf4.Signed.Proved
++/-
++The nine definitions for fractions of `docs/start/fractions.json`, as the audit compares them with that file. They stand on the ten for
++negative numbers. `at_ i` is the place of definition i in the program that uses them, and the ten come first:
++
++ 10 gcdNat    11 normalizeFrac   12 fromTwo   13 fracAdd     14 fracSub
++ 15 fracMul   16 fracDiv         17 fracCmp   18 wholeRest
++-/
++namespace LoomE4.Fractions
++
++def body_gcdNat (at_ : Nat → Nat) : Expr := (.caseOf ⟨"gcdNat", "s0"⟩ (.prim ⟨"gcdNat", "s1"⟩ .compare (.loc ⟨"gcdNat", "s2"⟩ 1) (.lit ⟨"gcdNat",
++  "s3"⟩ (.nat 0))) ⟨"order",3⟩ [(1,(.loc ⟨"gcdNat", "s4"⟩ 1))] (some (.call ⟨"gcdNat", "s5"⟩ (at_ 10) [(.loc ⟨"gcdNat", "s6"⟩ 1),(.get ⟨"gcdNat",
++  "s7"⟩ (.prim ⟨"gcdNat", "s8"⟩ .divmod (.loc ⟨"gcdNat", "s9"⟩ 0) (.loc ⟨"gcdNat", "s10"⟩ 1)) (.lit ⟨"gcdNat", "s11"⟩ (.nat 1)))])))
++def def_gcdNat (at_ : Nat → Nat) : Def := ⟨"gcdNat", 2, .plain (body_gcdNat at_)⟩
++
++def body_normalizeFrac (at_ : Nat → Nat) : Expr := (.letIn ⟨"normalizeFrac", "s0"⟩ (.call ⟨"normalizeFrac", "s1"⟩ (at_ 10) [(.call ⟨"normalizeFrac",
++  "s2"⟩ (at_ 3) [(.loc ⟨"normalizeFrac", "s3"⟩ 0)]),(.loc ⟨"normalizeFrac", "s4"⟩ 1)]) (.tup ⟨"normalizeFrac", "s5"⟩ [(.get ⟨"normalizeFrac", "s6"⟩
++  (.call ⟨"normalizeFrac", "s7"⟩ (at_ 9) [(.loc ⟨"normalizeFrac", "s8"⟩ 1),(.loc ⟨"normalizeFrac", "s9"⟩ 0)]) (.lit ⟨"normalizeFrac", "s10"⟩ (.nat
++  0))),(.get ⟨"normalizeFrac", "s11"⟩ (.prim ⟨"normalizeFrac", "s12"⟩ .divmod (.loc ⟨"normalizeFrac", "s13"⟩ 2) (.loc ⟨"normalizeFrac", "s14"⟩ 0))
++  (.lit ⟨"normalizeFrac", "s15"⟩ (.nat 0)))]))
++def def_normalizeFrac (at_ : Nat → Nat) : Def := ⟨"normalizeFrac", 2, .plain (body_normalizeFrac at_)⟩
++
++def body_fromTwo (at_ : Nat → Nat) : Expr := (.letIn ⟨"fromTwo", "s0"⟩ (.call ⟨"fromTwo", "s1"⟩ (at_ 3) [(.loc ⟨"fromTwo", "s2"⟩ 1)]) (.caseOf
++  ⟨"fromTwo", "s3"⟩ (.prim ⟨"fromTwo", "s4"⟩ .compare (.loc ⟨"fromTwo", "s5"⟩ 0) (.lit ⟨"fromTwo", "s6"⟩ (.nat 0))) ⟨"order",3⟩ [(1,(.lit ⟨"fromTwo",
++  "s7"⟩ (.case ⟨"option",2⟩ 0 (.tuple []))))] (some (.cas ⟨"fromTwo", "s8"⟩ ⟨"option",2⟩ 1 (.call ⟨"fromTwo", "s9"⟩ (at_ 11) [(.caseOf ⟨"fromTwo",
++  "s10"⟩ (.loc ⟨"fromTwo", "s11"⟩ 2) ⟨"signed",2⟩ [(0,(.loc ⟨"fromTwo", "s12"⟩ 2)),(1,(.call ⟨"fromTwo", "s13"⟩ (at_ 2) [(.loc ⟨"fromTwo", "s14"⟩
++  2)]))] none),(.loc ⟨"fromTwo", "s15"⟩ 0)])))))
++def def_fromTwo (at_ : Nat → Nat) : Def := ⟨"fromTwo", 2, .plain (body_fromTwo at_)⟩
++
++def body_fracAdd (at_ : Nat → Nat) : Expr := (.call ⟨"fracAdd", "s0"⟩ (at_ 11) [(.call ⟨"fracAdd", "s1"⟩ (at_ 5) [(.call ⟨"fracAdd", "s2"⟩ (at_ 7)
++  [(.get ⟨"fracAdd", "s3"⟩ (.loc ⟨"fracAdd", "s4"⟩ 0) (.lit ⟨"fracAdd", "s5"⟩ (.nat 0))),(.call ⟨"fracAdd", "s6"⟩ (at_ 0) [(.get ⟨"fracAdd", "s7"⟩
++  (.loc ⟨"fracAdd", "s8"⟩ 1) (.lit ⟨"fracAdd", "s9"⟩ (.nat 1)))])]),(.call ⟨"fracAdd", "s10"⟩ (at_ 7) [(.get ⟨"fracAdd", "s11"⟩ (.loc ⟨"fracAdd",
++  "s12"⟩ 1) (.lit ⟨"fracAdd", "s13"⟩ (.nat 0))),(.call ⟨"fracAdd", "s14"⟩ (at_ 0) [(.get ⟨"fracAdd", "s15"⟩ (.loc ⟨"fracAdd", "s16"⟩ 0) (.lit
++  ⟨"fracAdd", "s17"⟩ (.nat 1)))])])]),(.prim ⟨"fracAdd", "s18"⟩ .mul (.get ⟨"fracAdd", "s19"⟩ (.loc ⟨"fracAdd", "s20"⟩ 0) (.lit ⟨"fracAdd", "s21"⟩
++  (.nat 1))) (.get ⟨"fracAdd", "s22"⟩ (.loc ⟨"fracAdd", "s23"⟩ 1) (.lit ⟨"fracAdd", "s24"⟩ (.nat 1))))])
++def def_fracAdd (at_ : Nat → Nat) : Def := ⟨"fracAdd", 2, .plain (body_fracAdd at_)⟩
++
++def body_fracSub (at_ : Nat → Nat) : Expr := (.call ⟨"fracSub", "s0"⟩ (at_ 13) [(.loc ⟨"fracSub", "s1"⟩ 0),(.tup ⟨"fracSub", "s2"⟩ [(.call ⟨"fracSub",
++  "s3"⟩ (at_ 2) [(.get ⟨"fracSub", "s4"⟩ (.loc ⟨"fracSub", "s5"⟩ 1) (.lit ⟨"fracSub", "s6"⟩ (.nat 0)))]),(.get ⟨"fracSub", "s7"⟩ (.loc ⟨"fracSub",
++  "s8"⟩ 1) (.lit ⟨"fracSub", "s9"⟩ (.nat 1)))])])
++def def_fracSub (at_ : Nat → Nat) : Def := ⟨"fracSub", 2, .plain (body_fracSub at_)⟩
++
++def body_fracMul (at_ : Nat → Nat) : Expr := (.call ⟨"fracMul", "s0"⟩ (at_ 11) [(.call ⟨"fracMul", "s1"⟩ (at_ 7) [(.get ⟨"fracMul", "s2"⟩ (.loc
++  ⟨"fracMul", "s3"⟩ 0) (.lit ⟨"fracMul", "s4"⟩ (.nat 0))),(.get ⟨"fracMul", "s5"⟩ (.loc ⟨"fracMul", "s6"⟩ 1) (.lit ⟨"fracMul", "s7"⟩ (.nat
++  0)))]),(.prim ⟨"fracMul", "s8"⟩ .mul (.get ⟨"fracMul", "s9"⟩ (.loc ⟨"fracMul", "s10"⟩ 0) (.lit ⟨"fracMul", "s11"⟩ (.nat 1))) (.get ⟨"fracMul",
++  "s12"⟩ (.loc ⟨"fracMul", "s13"⟩ 1) (.lit ⟨"fracMul", "s14"⟩ (.nat 1))))])
++def def_fracMul (at_ : Nat → Nat) : Def := ⟨"fracMul", 2, .plain (body_fracMul at_)⟩
++
++def body_fracDiv (at_ : Nat → Nat) : Expr := (.call ⟨"fracDiv", "s0"⟩ (at_ 12) [(.call ⟨"fracDiv", "s1"⟩ (at_ 7) [(.get ⟨"fracDiv", "s2"⟩ (.loc
++  ⟨"fracDiv", "s3"⟩ 0) (.lit ⟨"fracDiv", "s4"⟩ (.nat 0))),(.call ⟨"fracDiv", "s5"⟩ (at_ 0) [(.get ⟨"fracDiv", "s6"⟩ (.loc ⟨"fracDiv", "s7"⟩ 1) (.lit
++  ⟨"fracDiv", "s8"⟩ (.nat 1)))])]),(.call ⟨"fracDiv", "s9"⟩ (at_ 7) [(.get ⟨"fracDiv", "s10"⟩ (.loc ⟨"fracDiv", "s11"⟩ 1) (.lit ⟨"fracDiv", "s12"⟩
++  (.nat 0))),(.call ⟨"fracDiv", "s13"⟩ (at_ 0) [(.get ⟨"fracDiv", "s14"⟩ (.loc ⟨"fracDiv", "s15"⟩ 0) (.lit ⟨"fracDiv", "s16"⟩ (.nat 1)))])])])
++def def_fracDiv (at_ : Nat → Nat) : Def := ⟨"fracDiv", 2, .plain (body_fracDiv at_)⟩
++
++def body_fracCmp (at_ : Nat → Nat) : Expr := (.call ⟨"fracCmp", "s0"⟩ (at_ 8) [(.call ⟨"fracCmp", "s1"⟩ (at_ 7) [(.get ⟨"fracCmp", "s2"⟩ (.loc
++  ⟨"fracCmp", "s3"⟩ 0) (.lit ⟨"fracCmp", "s4"⟩ (.nat 0))),(.call ⟨"fracCmp", "s5"⟩ (at_ 0) [(.get ⟨"fracCmp", "s6"⟩ (.loc ⟨"fracCmp", "s7"⟩ 1) (.lit
++  ⟨"fracCmp", "s8"⟩ (.nat 1)))])]),(.call ⟨"fracCmp", "s9"⟩ (at_ 7) [(.get ⟨"fracCmp", "s10"⟩ (.loc ⟨"fracCmp", "s11"⟩ 1) (.lit ⟨"fracCmp", "s12"⟩
++  (.nat 0))),(.call ⟨"fracCmp", "s13"⟩ (at_ 0) [(.get ⟨"fracCmp", "s14"⟩ (.loc ⟨"fracCmp", "s15"⟩ 0) (.lit ⟨"fracCmp", "s16"⟩ (.nat 1)))])])])
++def def_fracCmp (at_ : Nat → Nat) : Def := ⟨"fracCmp", 2, .plain (body_fracCmp at_)⟩
++
++def body_wholeRest (at_ : Nat → Nat) : Expr := (.letIn ⟨"wholeRest", "s0"⟩ (.call ⟨"wholeRest", "s1"⟩ (at_ 9) [(.get ⟨"wholeRest", "s2"⟩ (.loc
++  ⟨"wholeRest", "s3"⟩ 0) (.lit ⟨"wholeRest", "s4"⟩ (.nat 0))),(.get ⟨"wholeRest", "s5"⟩ (.loc ⟨"wholeRest", "s6"⟩ 0) (.lit ⟨"wholeRest", "s7"⟩ (.nat
++  1)))]) (.tup ⟨"wholeRest", "s8"⟩ [(.get ⟨"wholeRest", "s9"⟩ (.loc ⟨"wholeRest", "s10"⟩ 0) (.lit ⟨"wholeRest", "s11"⟩ (.nat 0))),(.call ⟨"wholeRest",
++  "s12"⟩ (at_ 11) [(.call ⟨"wholeRest", "s13"⟩ (at_ 0) [(.get ⟨"wholeRest", "s14"⟩ (.loc ⟨"wholeRest", "s15"⟩ 0) (.lit ⟨"wholeRest", "s16"⟩ (.nat
++  1)))]),(.get ⟨"wholeRest", "s17"⟩ (.loc ⟨"wholeRest", "s18"⟩ 1) (.lit ⟨"wholeRest", "s19"⟩ (.nat 1)))])]))
++def def_wholeRest (at_ : Nat → Nat) : Def := ⟨"wholeRest", 1, .plain (body_wholeRest at_)⟩
++
++/-- The nine in the order of the file. -/
++def library (at_ : Nat → Nat) : List Def :=
++  [def_gcdNat at_, def_normalizeFrac at_, def_fromTwo at_, def_fracAdd at_, def_fracSub at_, def_fracMul at_, def_fracDiv at_, def_fracCmp at_,
++  def_wholeRest at_]
++
++end LoomE4.Fractions
+diff --git a/reference/lean/E4-shelf/Shelf4/Fractions/Proved.lean b/reference/lean/E4-shelf/Shelf4/Fractions/Proved.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb12c270793e86b156e0f951c4d1fb9dd2ac5ae1
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Fractions/Proved.lean
+@@ -0,0 +1,148 @@
++import Shelf4.Fractions.Library
++/-
++What the nine definitions for fractions of `docs/start/fractions.json` return, in every program that has them and the ten for negative
++numbers, wherever they stand in it (`Has`). The fractions are Lean's own, `Rat`: a numerator, a denominator that isn't 0, in lowest terms.
++-/
++namespace LoomE4.Fractions
++open LoomE4.Signed (signed signed_stands Stands)
++
++/-- The program P has the nineteen definitions, number i of them at place `at_ i`: the ten for negative numbers, then the nine for fractions. -/
++def Has (P : Program) (at_ : Nat → Nat) : Prop :=
++  Signed.Has P at_ ∧ ∀ i d, (library at_)[i]? = some d → P.defs[at_ (10 + i)]? = some d
++
++/-- The one form of a fraction: ⟨numerator with its sign, denominator⟩, in lowest terms, the denominator above 0. -/
++def fraction (x : Rat) : Value := .tuple [signed x.num, .nat x.den]
++
++/-- v stands for x: it is ⟨numerator with its sign, denominator⟩ with a denominator above 0, in lowest terms or not, and a numerator 0 may
++have either sign. `mkRat n d` is Lean's n/d. -/
++def Means (v : Value) (x : Rat) : Prop := ∃ (s : Value) (n : Int) (d : Nat), v = .tuple [s, .nat d] ∧ Stands s n ∧ d ≠ 0 ∧ x = mkRat n d
++
++/-- An answer that may be missing. -/
++def answer : Option Value → Value
++  | none => .none
++  | some v => .case option 1 v
++
++theorem fraction_means (x : Rat) : Means (fraction x) x := ⟨_, x.num, x.den, rfl, signed_stands _, x.den_nz, (Rat.mkRat_self x).symm⟩
++
++/-- Two fractions are the same exactly if their forms are. -/
++theorem fraction_inj {x y : Rat} (h : fraction x = fraction y) : x = y := by
++  simp only [fraction, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq, and_true] at h
++  exact Rat.ext (Signed.signed_inj h.1) h.2
++
++section
++variable {P : Program} {at_ : Nat → Nat}
++
++theorem gcd_value (h : Has P at_) (a b : Nat) : P.value (at_ 10) [.nat a, .nat b] = some (.nat (Nat.gcd a b)) := by
++  induction b using Nat.strongRecOn generalizing a with
++  | _ b ih =>
++    rw [value_plain (h.2 0 _ rfl) rfl, body_gcdNat]
++    by_cases z : b = 0
++    · simp [ev, evArms, primEvent, orderOf, order, z]
++    · simp [ev, evs, evArms, evElse, primEvent, orderOf, order, divmodOf, getEvent, z, ih (a % b) (Nat.mod_lt a (Nat.pos_of_ne_zero z)) b]
++      rw [Nat.gcd_comm a b, Nat.gcd_rec b a, Nat.gcd_comm]
++
++/-- From any numerator and a denominator above 0 to lowest terms. -/
++theorem normalize_value (h : Has P at_) {v : Value} {n : Int} (hv : Stands v n) {d : Nat} (hd : d ≠ 0) :
++    P.value (at_ 11) [v, .nat d] = some (fraction (mkRat n d)) := by
++  have hg : 0 < Nat.gcd n.natAbs d := Nat.gcd_pos_of_pos_right _ (Nat.pos_of_ne_zero hd)
++  obtain ⟨q, r, hq, e, hr⟩ := Signed.divide_value h.1 hv hg
++  rw [value_plain (h.2 1 _ rfl) rfl, body_normalizeFrac, fraction, Rat.num_mkRat, Rat.den_mkRat, ite_eq_right hd, ite_eq_right hd, Nat.gcd_comm d]
++  have hq' : n / (Nat.gcd n.natAbs d : Int) = q := by
++    generalize Nat.gcd n.natAbs d = g at *
++    rw [e, Int.add_comm, Int.add_mul_ediv_right _ _ (by omega), Int.ediv_eq_zero_of_lt (by omega) (by omega), Int.zero_add]
++  simp [ev, evs, primEvent, divmodOf, getEvent, Signed.abs_value h.1 hv, gcd_value h, hq, hq']
++
++/-- From two whole numbers: their quotient, or no fraction if the second is 0. -/
++theorem fromTwo_value (h : Has P at_) {v w : Value} {n d : Int} (hv : Stands v n) (hw : Stands w d) :
++    P.value (at_ 12) [v, w] = some (answer (if d = 0 then none else some (fraction (n / d)))) := by
++  rw [value_plain (h.2 2 _ rfl) rfl, body_fromTwo]
++  have ha := Signed.abs_value h.1 hw
++  by_cases z : d = 0
++  · subst z; simp [ev, evs, evArms, primEvent, orderOf, order, ha, answer, option, Value.none, Value.empty]
++  · have hz : d.natAbs ≠ 0 := by omega
++    obtain ⟨k, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hw
++    · simp only [Signed.sign] at ha ⊢
++      rw [Int.natAbs_natCast] at ha hz
++      simp [ev, evs, evArms, evElse, primEvent, orderOf, order, ha, hz, answer, option, normalize_value h hv hz, Rat.mkRat_eq_div, Rat.intCast_natCast]
++    · have e : (n / (-(k : Int) : Int) : Rat) = mkRat (-n) k := by
++        rw [Rat.mkRat_eq_div, Rat.intCast_neg, Rat.intCast_neg, Rat.intCast_natCast]; grind
++      simp only [Signed.sign] at ha ⊢
++      rw [Int.natAbs_neg, Int.natAbs_natCast] at ha hz
++      simp [ev, evs, evArms, evElse, primEvent, orderOf, order, ha, hz, answer, option, Signed.negate_value h.1 hv,
++        normalize_value h (signed_stands (-n)) hz, ← e]
++
++theorem add_value (h : Has P at_) {v w : Value} {x y : Rat} (hv : Means v x) (hw : Means w y) :
++    P.value (at_ 13) [v, w] = some (fraction (x + y)) := by
++  obtain ⟨s, n, d, rfl, hs, hd, rfl⟩ := hv; obtain ⟨t, m, e, rfl, ht, he, rfl⟩ := hw
++  rw [value_plain (h.2 3 _ rfl) rfl, body_fracAdd, Rat.mkRat_add_mkRat _ _ hd he]
++  simp [ev, evs, primEvent, getEvent, Signed.fromNat_value h.1, Signed.multiply_value h.1 hs (signed_stands _), Signed.multiply_value h.1 ht (signed_stands _),
++    Signed.add_value h.1 (signed_stands _) (signed_stands _), normalize_value h (signed_stands _) (Nat.mul_ne_zero hd he)]
++
++theorem subtract_value (h : Has P at_) {v w : Value} {x y : Rat} (hv : Means v x) (hw : Means w y) :
++    P.value (at_ 14) [v, w] = some (fraction (x - y)) := by
++  obtain ⟨t, m, e, rfl, ht, he, rfl⟩ := hw
++  have hn : Means (.tuple [signed (-m), .nat e]) (-mkRat m e) := ⟨_, -m, e, rfl, signed_stands _, he, Rat.neg_mkRat m e⟩
++  rw [value_plain (h.2 4 _ rfl) rfl, body_fracSub, Rat.sub_eq_add_neg]
++  simp [ev, evs, getEvent, Signed.negate_value h.1 ht, add_value h hv hn]
++
++theorem multiply_value (h : Has P at_) {v w : Value} {x y : Rat} (hv : Means v x) (hw : Means w y) :
++    P.value (at_ 15) [v, w] = some (fraction (x * y)) := by
++  obtain ⟨s, n, d, rfl, hs, hd, rfl⟩ := hv; obtain ⟨t, m, e, rfl, ht, he, rfl⟩ := hw
++  rw [value_plain (h.2 5 _ rfl) rfl, body_fracMul, Rat.mkRat_mul_mkRat]
++  simp [ev, evs, primEvent, getEvent, Signed.multiply_value h.1 hs ht, normalize_value h (signed_stands _) (Nat.mul_ne_zero hd he)]
++
++/-- The quotient, or no fraction if the divisor is 0. -/
++theorem divide_value (h : Has P at_) {v w : Value} {x y : Rat} (hv : Means v x) (hw : Means w y) :
++    P.value (at_ 16) [v, w] = some (answer (if y = 0 then none else some (fraction (x / y)))) := by
++  obtain ⟨s, n, d, rfl, hs, hd, rfl⟩ := hv; obtain ⟨t, m, e, rfl, ht, he, rfl⟩ := hw
++  rw [value_plain (h.2 6 _ rfl) rfl, body_fracDiv]
++  simp [ev, evs, getEvent, Signed.fromNat_value h.1, Signed.multiply_value h.1 hs (signed_stands _), Signed.multiply_value h.1 ht (signed_stands _),
++    fromTwo_value h (signed_stands _) (signed_stands _)]
++  have key : (((n * e : Int) : Rat) / ((m * d : Int) : Rat)) = mkRat n d / mkRat m e := by
++    simp only [Rat.mkRat_eq_div, Rat.div_def, Rat.inv_mul_rev, Rat.inv_inv, Rat.intCast_mul, Rat.intCast_natCast]; grind
++  rw [← key]
++  by_cases z : m = 0
++  · simp [z]
++  · rw [ite_eq_right (Int.mul_ne_zero z (by omega)), ite_eq_right (by rwa [Rat.mkRat_eq_zero he]), Rat.intCast_mul, Rat.intCast_mul]
++
++private theorem mkRat_lt {n m : Int} {d e : Nat} (hd : d ≠ 0) (he : e ≠ 0) : mkRat n d < mkRat m e ↔ n * e < m * d := by
++  obtain ⟨k, hk, hn, hd'⟩ := Rat.mkRat_num_den hd (rfl : mkRat n d = ⟨_, _, (mkRat n d).den_nz, (mkRat n d).reduced⟩)
++  obtain ⟨l, hl, hm, he'⟩ := Rat.mkRat_num_den he (rfl : mkRat m e = ⟨_, _, (mkRat m e).den_nz, (mkRat m e).reduced⟩)
++  have a : n * e = (mkRat n d).num * (mkRat m e).den * (k * l : Nat) := by
++    conv => lhs; rw [hn, he']
++    simp only [Int.natCast_mul]; ac_rfl
++  have b : m * d = (mkRat m e).num * (mkRat n d).den * (k * l : Nat) := by
++    conv => lhs; rw [hm, hd']
++    simp only [Int.natCast_mul]; ac_rfl
++  rw [Rat.lt_iff, a, b]
++  exact (Int.mul_lt_mul_right (by have := Nat.mul_pos (Nat.pos_of_ne_zero hk) (Nat.pos_of_ne_zero hl); omega)).symm
++
++/-- order.0 for less, order.1 for equal, order.2 for greater. -/
++theorem compare_value (h : Has P at_) {v w : Value} {x y : Rat} (hv : Means v x) (hw : Means w y) :
++    P.value (at_ 17) [v, w] = some (.case order (if x < y then 0 else if x = y then 1 else 2) (.tuple [])) := by
++  obtain ⟨s, n, d, rfl, hs, hd, rfl⟩ := hv; obtain ⟨t, m, e, rfl, ht, he, rfl⟩ := hw
++  rw [value_plain (h.2 7 _ rfl) rfl, body_fracCmp]
++  simp [ev, evs, getEvent, Signed.fromNat_value h.1, Signed.multiply_value h.1 hs (signed_stands _), Signed.multiply_value h.1 ht (signed_stands _), Signed.compare_value h.1,
++    mkRat_lt hd he, Rat.mkRat_eq_iff hd he]
++
++/-- The whole part q, the greatest whole number that isn't above x, and the rest x − q, which is from 0 to below 1. -/
++theorem wholeRest_value (h : Has P at_) {v : Value} {x : Rat} (hv : Means v x) :
++    P.value (at_ 18) [v] = some (.tuple [signed x.floor, fraction (x - x.floor)]) ∧ 0 ≤ x - x.floor ∧ x - x.floor < 1 := by
++  obtain ⟨s, n, d, rfl, hs, hd, hx⟩ := hv
++  have hd' : (d : Rat) ≠ 0 := by exact_mod_cast hd
++  obtain ⟨q, r, hq, e, hr⟩ := Signed.divide_value h.1 hs (Nat.pos_of_ne_zero hd)
++  have rest : x - q = mkRat r d := by
++    rw [hx, Rat.mkRat_eq_div, Rat.mkRat_eq_div, e, Rat.intCast_add, Rat.intCast_mul, Rat.intCast_natCast]; grind
++  have low : 0 ≤ x - q := by rw [rest, ← Rat.divInt_ofNat]; exact Rat.divInt_nonneg (by omega) (by omega)
++  have high : x - q < 1 := by
++    rw [rest, show (1 : Rat) = mkRat 1 1 from rfl, mkRat_lt hd (by decide)]; omega
++  have hf : x.floor = q := by
++    have a : q ≤ x.floor := Rat.le_floor_iff.2 (by grind)
++    have b : x.floor < q + 1 := Rat.floor_lt_iff.2 (by rw [Rat.intCast_add]; grind)
++    omega
++  rw [hf]
++  refine ⟨?_, low, high⟩
++  rw [value_plain (h.2 8 _ rfl) rfl, body_wholeRest, rest]
++  simp [ev, evs, getEvent, hq, Signed.fromNat_value h.1, normalize_value h (signed_stands _) hd]
++end
++end LoomE4.Fractions
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 0df16365d7de798f2f5cb7f4f986c0f84eb1cc7e..6a7d1015dca4278b0d7db5bf83d20896bd36478f 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -38,6 +38,9 @@ def named : List Name := [
+   /- negative numbers -/ `LoomE4.Signed.fromNat_value, `LoomE4.Signed.negative_value, `LoomE4.Signed.negate_value, `LoomE4.Signed.abs_value, `LoomE4.Signed.difference_value,
+     `LoomE4.Signed.add_value, `LoomE4.Signed.subtract_value, `LoomE4.Signed.multiply_value, `LoomE4.Signed.compare_value, `LoomE4.Signed.divide_value,
+     `LoomE4.Signed.stands_iff, `LoomE4.Signed.compare_minusZero, `LoomE4.Signed.has, `LoomE4.Signed.mainRun, `LoomE4.Signed.mainReturns,
++  /- fractions -/ `LoomE4.Fractions.gcd_value, `LoomE4.Fractions.normalize_value, `LoomE4.Fractions.fromTwo_value, `LoomE4.Fractions.add_value, `LoomE4.Fractions.subtract_value,
++    `LoomE4.Fractions.multiply_value, `LoomE4.Fractions.divide_value, `LoomE4.Fractions.compare_value, `LoomE4.Fractions.wholeRest_value, `LoomE4.Fractions.fraction_means,
++    `LoomE4.Fractions.fraction_inj, `LoomE4.Fractions.has, `LoomE4.Fractions.mainRun, `LoomE4.Fractions.mainReturns,
+   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
+     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
+ 
+@@ -627,6 +630,40 @@ example : LoomE4.Signed.program.defs.drop 1 = library (· + 1) ∧ library (· +
+     def_add (· + 1), def_subtract (· + 1), def_multiply (· + 1), def_compare, def_dividePositive (· + 1)] := ⟨rfl, rfl⟩
+ end
+ 
++/-! Fractions, `docs/start/fractions.json`. A fraction x of Lean's is written ⟨numerator with its sign, denominator⟩; `writes` lets in other ways to write it. -/
++section
++open LoomE4.Fractions
++def ratio (x : Rat) : Value := .tuple [form x.num, .nat x.den]
++def writes (v : Value) (x : Rat) : Prop := ∃ (s : Value) (n : Int) (d : Nat), v = .tuple [s, .nat d] ∧ takes s n ∧ d ≠ 0 ∧ x = mkRat n d
++def nothing : Value := .case ⟨"option", 2⟩ 0 (.tuple [])
++def just (v : Value) : Value := .case ⟨"option", 2⟩ 1 v
++/-- In every program P that has the ten definitions at `at_ 0` to `at_ 9` and the nine at `at_ 10` to `at_ 18`, they give this. -/
++example (P : Program) (at_ : Nat → Nat) (h : ∀ i d, (LoomE4.Signed.library at_)[i]? = some d → P.defs[at_ i]? = some d)
++    (h' : ∀ i d, (library at_)[i]? = some d → P.defs[at_ (10 + i)]? = some d) :
++    (∀ a b : Nat, P.value (at_ 10) [.nat a, .nat b] = some (.nat (Nat.gcd a b))) ∧
++    (∀ s n (d : Nat), takes s n → d ≠ 0 → P.value (at_ 11) [s, .nat d] = some (ratio (n / d))) ∧
++    (∀ s t n d, takes s n → takes t d → P.value (at_ 12) [s, t] = some (if d = 0 then nothing else just (ratio (n / d)))) ∧
++    (∀ v w x y, writes v x → writes w y → P.value (at_ 13) [v, w] = some (ratio (x + y))) ∧
++    (∀ v w x y, writes v x → writes w y → P.value (at_ 14) [v, w] = some (ratio (x - y))) ∧
++    (∀ v w x y, writes v x → writes w y → P.value (at_ 15) [v, w] = some (ratio (x * y))) ∧
++    (∀ v w x y, writes v x → writes w y → P.value (at_ 16) [v, w] = some (if y = 0 then nothing else just (ratio (x / y)))) ∧
++    (∀ v w x y, writes v x → writes w y → P.value (at_ 17) [v, w] = some (.case ⟨"order", 3⟩ (if x < y then 0 else if x = y then 1 else 2) (.tuple []))) ∧
++    (∀ v x, writes v x → P.value (at_ 18) [v] = some (.tuple [form x.floor, ratio (x - x.floor)]) ∧ 0 ≤ x - x.floor ∧ x - x.floor < 1) := by
++  have k : Has P at_ := ⟨h, h'⟩
++  refine ⟨gcd_value k, fun _ _ _ hs hd => ?_, fun _ _ _ d hs ht => ?_, fun _ _ _ _ => add_value k, fun _ _ _ _ => subtract_value k, fun _ _ _ _ => multiply_value k,
++    fun _ _ _ y hv hw => ?_, fun _ _ _ _ => compare_value k, fun _ _ => wholeRest_value k⟩
++  · rw [normalize_value k hs hd, Rat.mkRat_eq_div]; rfl
++  · rw [fromTwo_value k hs ht]; by_cases z : d = 0 <;> simp only [z, ite_true, ite_false] <;> rfl
++  · rw [divide_value k hv hw]; by_cases z : y = 0 <;> simp only [z, ite_true, ite_false] <;> rfl
++example (x : Rat) : writes (ratio x) x := fraction_means x
++example (x y : Rat) (h : ratio x = ratio y) : x = y := fraction_inj h
++/-- The file itself, whose `main` stands before the nineteen. -/
++example (σ : Schedule) (v w : Value) (x : Rat) (hv : writes v x) (k : Pair) (o : Outcome) (h : Runs LoomE4.Fractions.program σ v k o) (hr : o.result = .returned w) :
++    w = ratio (x * x + 1 / 2) := mainRun hv h hr
++example (v : Value) (x : Rat) (hv : writes v x) : ∃ p, Returns LoomE4.Fractions.program v (ratio (x * x + 1 / 2)) p := mainReturns hv
++example : LoomE4.Fractions.program.defs.drop 1 = LoomE4.Signed.library (· + 1) ++ library (· + 1) ∧ (library (· + 1)).length = 9 := ⟨rfl, rfl⟩
++end
++
+ /-- Is the file in data the program of edition 4 that the theorems speak of? -/
+ def same4 (file : String) (wanted : LoomE4.Program) : CommandElabM Unit := do
+   let p ← match loadShelf (← IO.FS.readFile s!"data/{file}.json") with
+@@ -669,11 +706,12 @@ run_cmd do
+   same4 "20-ramsey-graph" LoomE4.ShelfGraph.program
+   same4 "21-colours" LoomE4.Colours.program
+   same4 "22-circuits" LoomE4.Circuits.program
+-  let p ← match loadShelf (← IO.FS.readFile "../../../docs/start/signed.json") with
+-    | .ok p => pure p
+-    | .error e => throwError "docs/start/signed.json can't be read: {e}"
+-  unless decide ((@repr _ LoomE4.instReprProgram p).pretty = (@repr _ LoomE4.instReprProgram LoomE4.Signed.program).pretty) do throwError "docs/start/signed.json is another program than that of the theorems"
+-  logInfo m!"program: docs/start/signed.json is that of the theorems, {p.defs.length} definitions"
++  for (file, wanted) in [("signed", LoomE4.Signed.program), ("fractions", LoomE4.Fractions.program)] do
++    let p ← match loadShelf (← IO.FS.readFile s!"../../../docs/start/{file}.json") with
++      | .ok p => pure p
++      | .error e => throwError "docs/start/{file}.json can't be read: {e}"
++    unless decide ((@repr _ LoomE4.instReprProgram p).pretty = (@repr _ LoomE4.instReprProgram wanted).pretty) do throwError "docs/start/{file}.json is another program than that of the theorems"
++    logInfo m!"program: docs/start/{file}.json is that of the theorems, {p.defs.length} definitions"
+   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
+   same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
+   same3 "13-code-distance" LoomE3.ShelfCode.program
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index c8e8dd1e66c5be233d26c8351d8182dc1bde00dc..21601a8399dc96b6d692727f8af10632b733af7b 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -23,8 +23,10 @@ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "tes
+          "05-first-rule": ("pick", None)}        # the same file for both editions; 05 has no such site: its two rules
+ DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
+ LIBRARY = "docs/start/signed.json"           # the ten definitions for negative numbers, and a main before them
++FRACTIONS = "docs/start/fractions.json"      # the same ten, nine more for fractions, and a main before them
+ SHELF = {f"examples/{n}/program.json": there for n, there in [*((n, there) for n, (_, there) in PROGRAMS.items()), *FIRST.items()]}
+ SHELF[LIBRARY] = ("difference", "s1")
++SHELF[FRACTIONS] = ("gcdNat", "s8")
+ 
+ 
+ def run(args, cwd):
+@@ -69,7 +71,7 @@ def check(place, say=print, write=()):
+     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
+     say(f"audit: {'failed' if code else 'passed'}")
+-    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or f"program: {LIBRARY} is that of the theorems" not in out or "one definition: " not in out:
++    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or any(f"program: {f} is that of the theorems" not in out for f in (LIBRARY, FRACTIONS)) or "one definition: " not in out:
+         return 1
+     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+     code, out = run(["lake", "env", "leanchecker", *modules], place)
+@@ -212,6 +214,13 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value}
+ theorem LoomE4.Signed.divide_value {P : LoomE4.Program} {at_ : Nat → Nat} (h : LoomE4.Signed.Has P at_) {v : LoomE4.Value} {x : Int} (hv : LoomE4.Signed.Stands v x) {d : Nat} (hd : 0 < d) :
+     ∃ (q : Int) (r : Nat), P.value (at_ 9) [v, .nat d] = some (.tuple [LoomE4.Signed.signed q, .nat r]) ∧ x = q * d + r ∧ r ≤ d :=
+   let ⟨q, r, a, b, c⟩ := LoomE4.Signed.divide_value0 h hv hd; ⟨q, r, a, b, Nat.le_of_lt c⟩
++"""),
++    ("the file for fractions exchanges two operands", FRACTIONS, None, None),
++    ("a sum of fractions adds the denominators", "Shelf4/Fractions/Library.lean", '⟨"fracAdd", "s18"⟩ .mul', '⟨"fracAdd", "s18"⟩ .add'),
++    ("the rest of a fraction may be 1, all proofs mended", "Shelf4/Fractions/Proved.lean", "theorem wholeRest_value", "theorem wholeRest_value0", """
++theorem LoomE4.Fractions.wholeRest_value {P : LoomE4.Program} {at_ : Nat → Nat} (h : LoomE4.Fractions.Has P at_) {v : LoomE4.Value} {x : Rat} (hv : LoomE4.Fractions.Means v x) :
++    P.value (at_ 18) [v] = some (.tuple [LoomE4.Signed.signed x.floor, LoomE4.Fractions.fraction (x - x.floor)]) ∧ 0 ≤ x - x.floor ∧ x - x.floor ≤ 1 :=
++  let ⟨a, b, c⟩ := LoomE4.Fractions.wholeRest_value0 h hv; ⟨a, b, Rat.le_of_lt c⟩
+ """),
+     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
+     ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index 9a6c566d345d0b2fe393a19617e82b1049a2dc0f..74413251b6e7a5afc1052e56a3542f16b0dc8c49 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -37,6 +37,20 @@ LoomE4.First04.otherwise 95047291c92ec556d101f66ecfe07d412038adb44b6f00a859992d7
+ LoomE4.First04.whole 4d2b3c1d866e5d1caf9703f3bd25cd29c3688950a6808179703f2aa5c343096f
+ LoomE4.First05.enters f9a05c01d155c9e5894aea4f96d0d8c1f2be4fdaa595c2dae96cfd68dc2cfad0
+ LoomE4.First05.whole ddfef45984ac1e050f440a858c10cacea542fd3db54d6aaa580905e0e082c86c
++LoomE4.Fractions.add_value ae45d3eb07da901a0ea96e8b0f8bd0c12a1393c768f07477182bdad27801f730
++LoomE4.Fractions.compare_value 52674a39df26d298d4437674fdbcf9fb2945fbb01a11893f2ef45d8389a2f0ad
++LoomE4.Fractions.divide_value 1d75052b8a2cad0eecf487e558de15983dcbee06ab5a0b412f5555f37ee383cb
++LoomE4.Fractions.fraction_inj 134e38c001b0b1bd820f5cad3d94f727f7578d4b29b82faa34e9a0c28487ec6f
++LoomE4.Fractions.fraction_means 969f5bb23f464f91321fcc5d11eb24830da6a945aadd938d8fec22a77f2f053d
++LoomE4.Fractions.fromTwo_value 9ea99be06c69e38f3d488e908675adf66a712a832319c31feaced7c33f3954ad
++LoomE4.Fractions.gcd_value c4769041b35c865d8df1d1a7ffa7f6e6ade64ebd712030dcbd9bbdbab6725b33
++LoomE4.Fractions.has 5f17c5603a277b0542b1e598ff3873bfa0cf2bd203a455640e32c14b05b3d6bc
++LoomE4.Fractions.mainReturns a0d61691691c2d71cfd9b1b9bbece6317d1086adbe5f057707f56dfcd9c9cf53
++LoomE4.Fractions.mainRun b3b216b8ebda01c4e0c443826a23bb11a84a39c03bd4dd758ab7525cd7895175
++LoomE4.Fractions.multiply_value 3a46814fdf8b437b73d87676cd00b7083f5f6443bdbb7949b9224cc10b03136a
++LoomE4.Fractions.normalize_value ad8b14cba230ffc5a60086e5aeffdca9f0c2ee45cb5799d7e985edccda3432a0
++LoomE4.Fractions.subtract_value b29f244d10963dbc375d14ac4429e7adc0b4bc6220c3568c949e717ecba60f0b
++LoomE4.Fractions.wholeRest_value 2a0994e37006f78f3afc1cb23d5cf6640aa77a057db02f91f5e61a050c3a625f
+ LoomE4.Network.Pins.no_iff a0e1bc4688aabb8b0494f0dba5b04f8c1b7beee06fb72ce58a94e17e1e8c69a3
+ LoomE4.Network.Pins.only_two 5058be3a335d5a3a6ce1154cd8779dd096cf2632aac0b979db910bc7a18436f1
+ LoomE4.Network.Pins.yes_iff 23602359fc75c97390fa238c50b78dfb71f042a770b5f34f542db6b0d3f7c22a
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index b8516627475bb57315eadfb3b377a027067bd4d3..fcd01401ae54ca169dff3a9a96089c83c130e9b0 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -127,6 +127,7 @@ Seven programs are written for edition 4 alone:
+ 48. **Negative numbers in ten definitions**, `docs/start/signed.json`. Let a program have these ten, each as it stands in that file, at any places.
+     - Then the calls of nine of them give the sum, the difference, the product, the comparison and so on of whole numbers of any size and sign, and the tenth, for a divisor d > 0, the q and r with x = q · d + r and 0 ≤ r < d (`Signed.add_value` and so on, `Signed.divide_value`). This speaks of what a call returns, if it returns; that it does with some allowance follows too.
+     - Minus zero, signed.1(0), is taken for 0 by all that take a signed number, but for `compare` (`Signed.compare_minusZero`). None of the ten returns it. **Not proved:** what a call costs.
++49. **Fractions in nine more definitions**, `docs/start/fractions.json`. Let a program have these nineteen, each as it stands in that file, at any places. Then the calls for fractions give the sum, the difference, the product, the quotient, the comparison, and the greatest whole number not above x with the rest, for all fractions, in lowest terms; a quotient by 0 gives `option.0(⟨⟩)` (`Fractions.add_value` and so on). This speaks of what a call returns, if it returns; that it does with some allowance follows too. **Not proved:** what a call costs.
+ 
+ ## What isn't proved
+ 
