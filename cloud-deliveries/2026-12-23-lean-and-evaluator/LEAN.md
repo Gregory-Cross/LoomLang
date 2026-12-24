@@ -40,7 +40,7 @@ On 4f07c55 with the nine patches (tree `5840335…`): build 189 s, all nine chec
 | 5. a proof by `decide +native`, a word that `build.py` doesn't search for | **3 alone**, its audit |
 | 6. a theorem of edition 3 is lost here, while a new one has its counterpart | **nobody.** Check 8 compared the *number* 484. Mended: it compares names, and sees it |
 | 7. **in a check:** `testset.py` no longer compares | none of the nine; `faults.py` does |
-| 8. **in a check:** the audit no longer looks at axioms | none of the nine, AUDITSENT |
+| 8. **in a check:** the audit no longer looks at axioms | none of the nine. `faults.py` neither: by reading, none of its 46 faults brought an axiom. **Mended:** with the new fault it says `BAD`. The audit looks twice, and with only one look blinded the other still sees the fault |
 
 Of 7 and 8 the first lesson is that the nine checks don't watch each other. `faults.py` has to be run after every change of a check.
 
