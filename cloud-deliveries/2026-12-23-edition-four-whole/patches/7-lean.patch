@@ -1,3 +1,16 @@
+diff --git a/compiler/check_pins.py b/compiler/check_pins.py
+index 3d09142044478ca76b9efd685846479f9ffab880..b20a0134524673507027d6efd1bd27485b2bab4c 100644
+--- a/compiler/check_pins.py
++++ b/compiler/check_pins.py
+@@ -485,6 +485,8 @@ def check(root, limit, selected):
+     if len(rows) != 24:
+         raise ValueError("review changed declaration-slice table")
+     classify(gate, "guard_tree", rows, "BLAKE2b-256 of declaration slices")
++    later = root / "reference/lean/E4/checks/later.py"
++    classify(later, "evaluator", HEX.findall(read(later).decode()), "SHA-256 of the evaluator source that gave the stored answers")
+     if set(selected) != supplied:
+         raise ValueError("unused selected input")
+     for path, counts in sorted(pending.items()):
 diff --git a/reference/lean/E4/.gitignore b/reference/lean/E4/.gitignore
 new file mode 100644
 index 0000000000000000000000000000000000000000..4e5c0e34c2424dbd571be9e58c31badec2b52340

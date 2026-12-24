@@ -2,7 +2,7 @@
 
 PROPOSED. Nothing here is installed. This page takes the place of the INSTALL.md of `edition-four-reader`, and what its parts said about installing the two prices, the calls in last place and the Lean text. For **Windows PowerShell 5.1**, one page, no Git Bash.
 
-**Seven patches, up to three more that the owner decides on, then one commit that only the PC can make.** They fit main at `875e89adacfd5bb1d9f25c46ac66f5e5d81348d2`, and any later main that doesn't change `compiler`, `reference`, `examples`, `docs/design` or `.gitattributes`. If the **faster evaluator** (`lean-and-evaluator`, part b) went in before, see section 6 first.
+**Seven patches, up to three more that the owner decides on, then the commit with the names of the owner's records, then the one with the two images, which only the PC can make.** They fit main at `875e89adacfd5bb1d9f25c46ac66f5e5d81348d2`, and any later main that doesn't change `compiler`, `reference`, `examples`, `docs/design` or `.gitattributes`. If the **faster evaluator** (`lean-and-evaluator`, part b) went in before, see section 6 first.
 
 **Before you begin**, the owner has said (OWNER.md): which of the four points are on the page, whether `L` goes, whether zero shifted left gets its own row. Each answer chooses patches in section 1.
 
@@ -23,7 +23,7 @@ $DIR = 'cloud-deliveries/2026-12-23-edition-four-whole'
 if (-not $WORK) { $WORK = 'C:\LoomBuild\four' }                      # a new folder outside the repository, without spaces
 if (-not $PYTHON) { $PYTHON = 'py.exe', '-3' }
 function Py { $global:LASTEXITCODE = 99; $X = @($PYTHON | Select-Object -Skip 1) + '-B' + $args; & @($PYTHON)[0] @X }      # 99 stays if Python isn't found: else an old 0 would count as passed
-Py --version                                                          # Python 3.10 or later
+Py --version                                                          # Python 3.12 or later: check_pins.py needs it
 git status --porcelain                                                # nothing
 $BASE = git rev-parse HEAD; $BASE                                     # 40 characters. Write them down: "Back" needs them
 New-Item -ItemType Directory $WORK | Out-Null
@@ -37,14 +37,14 @@ Sums "$P/patches"; Sums "$P/last"; Sums "$P/order"                      # 7 OK, 
 git diff --stat 875e89adacfd5bb1d9f25c46ac66f5e5d81348d2 HEAD -- compiler reference examples docs/design .gitattributes      # nothing
 ```
 
-If you open a new window later, run this block again without the lines `New-Item`, `git fetch`, `git archive` and `Expand-Archive`, and set `$BASE` to the name that you wrote down.
+If you open a new window later: run this block again without the lines `New-Item`, `git fetch`, `git archive`, `Expand-Archive` and the last one; set `$BASE` and `$A` to the names that you wrote down (after a later `git fetch`, `FETCH_HEAD` is another commit); then the first two lines of the next block without `New-Item`, and the first two blocks of section 1, without the calls of `Step`. For DAY set `$COMMIT` too.
 
 **If the last line prints something, main has moved under the patches.** Stop. If it is only the faster evaluator, go to section 6. Else the series has to be fitted: whoever does it runs the tests of each step on the fitted series, not only at the end. In the fit before this one a patch applied without a conflict, and its own test failed.
 
 **Before the first patch.** A second clone keeps the old main, since the tree can't make these things any more once patch 1 is in.
 
 ```powershell pc
-$TOOLS = $env:LOOM_OCAML_TOOLCHAIN; Test-Path $TOOLS                                          # True
+$TOOLS = $env:LOOM_OCAML_TOOLCHAIN; Test-Path $TOOLS                                          # True. The path must have no space
 $W = "$WORK/w"; $N = "$WORK/n"; $M = "$WORK/m"; New-Item -ItemType Directory $W, $N | Out-Null
 git clone -q . $M; git -C $M checkout -q $BASE; $LASTEXITCODE                                  # 0
 Py compiler/check_pins.py; $LASTEXITCODE                                                       # last line 0. If not, it isn't the patches: stop
@@ -91,8 +91,8 @@ function LastStep($Name, $Message) { $Q = $P; $script:P = "$WORK/last"; New-Item
 | The owner says | Lines, in this order |
 |---|---|
 | yes to all four points | `LastStep '1-points' 'Say the four points beyond the five rules on the page of edition 4'` |
-| yes to some of them | the same line, then the block "Some of the four" |
-| no to all four | nothing. See [POINTS.md](POINTS.md) for what the three judges then still have to learn |
+| yes to some of them | the same line, then the block "Some of the four". Then [POINTS.md](POINTS.md): the judges must learn each no by a reviewed patch before the freeze |
+| no to all four | no line here, but [POINTS.md](POINTS.md): the judges must learn it by a reviewed patch before the freeze |
 | `L` goes | `LastStep '2-without-L' 'Leave out a member that every reader can compute'`. Without `1-points`: `'2-without-L.no-1'` |
 | zero shifted left gets its own row | `LastStep '3-shift-zero' 'Give zero shifted left a row of its own'`. Without an earlier one: `'3-shift-zero.no-1'`, `'3-shift-zero.no-2'`, `'3-shift-zero.no-1-2'` |
 
@@ -103,31 +103,31 @@ Py "$P/tools/points.py" . 1 3; git add -A; Py "$E4/tests/run_test.py"; $LASTEXIT
 git commit -q -m 'Leave out the points that the owner refused'; $LASTEXITCODE                      # 0
 ```
 
-Each `Step` must print `committed`, its patch and the two names of this table, and no line `STOP`. The window doesn't stop by itself after a `STOP`. Patch 2 also prints a warning of `git apply` about lines with white space: that is the document that tests white space.
+Each `Step` must print `committed`, its patch and the two names of this table, and no line `STOP`. The window doesn't stop by itself after a `STOP`.
 
 | After patch | `compiler` | `reference/ocaml` |
 |---|---|---|
 | `1-evaluator` | `10fa456` | `713d14b` |
-| `2-edition` | `9b13a62` | `713d14b` |
-| `3-compiler` | `3e4694d` | `713d14b` |
-| `4-judges` | `efd0805` | `713d14b` |
-| `5-last-place` | `20472fb` | `713d14b` |
-| `6-design` | `20472fb` | `713d14b` |
-| `7-lean` | `20472fb` | `713d14b` |
-| `1-points`, and no other of `last` | `e1ca910` | `713d14b` |
-| `1-points`, `2-without-L`, and no other of `last` | `6426d2f` | `1186cfe` |
-| `1-points`, `2-without-L`, `3-shift-zero`, and no other of `last` | `064c720` | `07266c9` |
-| `1-points`, `3-shift-zero.no-2`, and no other of `last` | `9e225b0` | `4aa1a3e` |
-| `2-without-L.no-1`, and no other of `last` | `39d491d` | `1186cfe` |
-| `2-without-L.no-1`, `3-shift-zero.no-1`, and no other of `last` | `01b7a7e` | `07266c9` |
-| `3-shift-zero.no-1-2`, and no other of `last` | `684b329` | `4aa1a3e` |
+| `2-edition` | `787911a` | `713d14b` |
+| `3-compiler` | `8b7c22e` | `713d14b` |
+| `4-judges` | `4af6242` | `713d14b` |
+| `5-last-place` | `15bf689` | `713d14b` |
+| `6-design` | `15bf689` | `713d14b` |
+| `7-lean` | `f7ab5e4` | `713d14b` |
+| `1-points`, and no other of `last` | `8c72c60` | `713d14b` |
+| `1-points`, `2-without-L`, and no other of `last` | `8fe9427` | `1186cfe` |
+| `1-points`, `2-without-L`, `3-shift-zero`, and no other of `last` | `93aa5f4` | `07266c9` |
+| `1-points`, `3-shift-zero.no-2`, and no other of `last` | `78c4893` | `4aa1a3e` |
+| `2-without-L.no-1`, and no other of `last` | `c280837` | `1186cfe` |
+| `2-without-L.no-1`, `3-shift-zero.no-1`, and no other of `last` | `3fc85f9` | `07266c9` |
+| `3-shift-zero.no-1-2`, and no other of `last` | `f508c06` | `4aa1a3e` |
 
 These are the names that Git gives to the two folders. A commit elsewhere on main doesn't change them.
 
 ```powershell both
 git diff --stat $BASE -- compiler/m2/editions/E1 compiler/m2/editions/E2 compiler/m2/editions/E3      # nothing
 Select-String -Path "$E4/*.md" -Pattern PROPOSED -CaseSensitive                                        # nothing
-git rev-list --count "$BASE..HEAD"                                                                     # 7, and one for each patch of `last`
+git rev-list --count "$BASE..HEAD"                                                                     # 7, one for each patch of `last`, and one for "Some of the four"
 ```
 
 **The names of the owner's records.** In an editor that keeps UTF-8 and LF, put the name in place of each `RECORD NAME`: once in `docs/design/DESIGN.md`, nine times in `docs/design/DECISIONS.md`. **A row without a record goes out instead.**
@@ -156,7 +156,7 @@ Py compiler/check_pins.py; $LASTEXITCODE                                        
 
 ```powershell pc
 $U = "$W" -replace '\\', '/'; $BAD = 0; $E3 = 'compiler/m2/editions/E3/tests/run.py'
-foreach ($K in 'regular2', 'probe2') { $C = "$U/$K/evaluator.exe {key} {observer} program-stdin {bytes}"; Py "$E4/tests/run.py" --set large --cmd $C; $BAD += $LASTEXITCODE; Py "$E4/tests/run.py" --set large --renamed --cmd $C; $BAD += $LASTEXITCODE }      # four times: 552 documents, 1104 runs: 1104 match ... Every run is a match
+foreach ($K in 'regular2', 'probe2') { $C = "$U/$K/evaluator.exe {key} {observer} program-stdin {bytes}"; Py "$E4/tests/run.py" --set large --cmd $C; $BAD += $LASTEXITCODE; Py "$E4/tests/run.py" --set large --renamed --cmd $C; $BAD += $LASTEXITCODE }      # four times: 552 documents, 1104 runs: 1104 match ... Every run is a match (with 3-shift-zero 564 and 1128)
 $H = (Get-FileHash "$W/regular2/evaluator.exe" -Algorithm SHA256).Hash.ToLower(); $J = (Get-FileHash "$W/probe2/evaluator.exe" -Algorithm SHA256).Hash.ToLower()
 Py -I $E3 evaluator "$W/regular2/evaluator.exe" $H; $BAD += $LASTEXITCODE                      # PASS
 Py -I $E3 evaluator "$W/regular2/evaluator.exe" $H renamed; $BAD += $LASTEXITCODE              # PASS, renamed
@@ -166,7 +166,8 @@ Py "$D/a4_ends.py" --reference "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCOD
 Py "$D/a4_limit.py" "$W/regular2" "$N/limit"; $BAD += $LASTEXITCODE                            # {"cases": 23, "failed": [], "twins": 3, "unseen": []}
 $SUITES = (Py -c "import sys; sys.path.insert(0,'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13
 foreach ($S in $SUITES) { foreach ($K in 'regular2', 'probe2') { Py reference/ocaml/run.py run --build "$W/$K" --out "$W/$K-$S" --suite $S; if ($LASTEXITCODE) { "STOP $K $S"; $BAD += 1 } } }      # 26 runs, no STOP
-cmd /c "py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources $W/probe2 --base $W/main-probe --ocaml-root $TOOLS > $W/gate.json"; $BAD += $LASTEXITCODE      # no row in scope. Note the number of open rows
+cmd /c "py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources $W/probe2 --base $W/main-probe --ocaml-root $TOOLS > $W/gate.json"; $BAD += $LASTEXITCODE      # 0
+Py -c "import json,sys; r=json.load(open(sys.argv[1])); print([r.get(k) for k in ('exit','in_scope_count','open_item_count','error')])" "$W/gate.json"      # [0, 0, NUMBER, None]. NUMBER is the one for the owner
 $BAD                                                                                           # 0. Anything else: no commit
 ```
 
@@ -253,9 +254,9 @@ The times are those of this run on Linux, four processors, two to four tests sid
 | | What | Linux | At the same time as |
 |---|---|---:|---|
 | 1 | section 0: pins, the old probe build, the import test | NOT RUN | nothing: a failure here ends the day |
-| 2 | section 1: seven steps and those of `last` | 5 min | the old probe build |
+| 2 | section 1: seven steps and those of `last` | 5 min | nothing: it changes the tree that builds and tests read |
 | 3 | section 2: four builds, one after the other | NOT RUN with the pinned compiler | nothing: the tree isn't at rest |
-| 4 | section 3: runs of the evaluator (set, edition 3, 26 suites, source gate) | 1 min | all of them side by side, and beside rows 5 to 7: they compile nothing. Only `a4_ends` and `a4_limit` do |
+| 4 | section 3: runs of the evaluator (set, edition 3, 26 suites, source gate) | 1 min | all of them side by side, and beside rows 5 to 7: they compile nothing. Only `a4_limit` does |
 | 5 | section 4: the first five | 3 min | the runs of row 4 |
 | 6 | the seventeen, one after the other: each compiles, and only one build runs at a time | 8 min | the runs of row 4, and the two long rows |
 | 7 | the two long rows | 1.5 min | row 6 |
@@ -266,7 +267,7 @@ The times are those of this run on Linux, four processors, two to four tests sid
 
 ## Back
 
-- **A `Step` that stopped before its commit:** `git apply --index -R "$P/patches/NAME.patch"`, then `git status --porcelain` prints nothing.
+- **A `Step` that stopped before its commit:** if it said "doesn't apply", nothing has changed. Else `git apply --index -R "$P/patches/NAME.patch"`, for a `LastStep` `"$P/last/NAME.patch"`. For "Some of the four": `git checkout HEAD -- compiler/m2/editions/E4 reference/lean/E4`. Then `git status --porcelain` prints nothing.
 - **In section 3 before the commit:** `git checkout HEAD -- reference/ocaml/run.py compiler/m2/development/stream_reference.py`.
 - **Committed steps:** first take back what isn't committed. Then `git revert --no-edit "$BASE..HEAD"` takes back all of it, the last one first, and `git diff --stat $BASE` prints nothing. Never an earlier step alone. If a revert stops, `git revert --abort` and begin this line again.
 - `$WORK` can stay. Nothing in the repository points to it.

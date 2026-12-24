@@ -1,6 +1,6 @@
 # The freeze of edition 4
 
-**PROPOSED · Draft. Nothing is frozen by it.** `<<NAME>>` is a gap that a script fills (`tools/fill_freeze.py`), never a hand. On the day of the freeze this paragraph and the section "The day of the freeze" go, and the rest is put at `compiler/m2/editions/E4/FREEZE.md`.
+**PROPOSED · Draft. Nothing is frozen by it.** `<<NAME>>` is a gap that a script fills (`tools/fill_freeze.py`), never a hand, but for point 6 of "What it rests on". On the day of the freeze this paragraph and the section "The day of the freeze" go, and the rest is put at `compiler/m2/editions/E4/FREEZE.md`.
 
 Edition 4 is frozen since <<TIME>>, with the bytes of commit `<<COMMIT>>`.
 
@@ -59,7 +59,7 @@ In the root folder of a whole copy of the repository where `git status --porcela
 1. `git rev-parse <<COMMIT>>:compiler/m2/editions/E4/EDITION.md <<COMMIT>>:compiler/m2/editions/E4/tests` prints the two Git names of the table.
 2. `git diff --exit-code <<COMMIT>> HEAD -- compiler/m2/editions/E4/EDITION.md compiler/m2/editions/E4/MEMBERS.md compiler/m2/editions/E4/DIVISION-PRICE.md compiler/m2/editions/E4/descriptor.json compiler/m2/editions/E4/checks.json compiler/m2/editions/E4/tests` prints nothing.
 3. `Get-FileHash compiler/m2/editions/E4/MEMBERS.md, compiler/m2/editions/E4/DIVISION-PRICE.md, compiler/m2/editions/E4/descriptor.json, compiler/m2/editions/E3/EDITION.md | ForEach-Object Hash` prints the four digests that the page names, in capitals, and the digest in `compiler/m2/editions/E4/checks.json` is the third.
-4. `py -3 -B compiler/m2/editions/E4/tests/run.py --check` prints `whole: <<DOCUMENTS>> documents, 176 in the small set`.
+4. `py -3 -B compiler/m2/editions/E4/tests/run.py --check` prints `whole: <<DOCUMENTS>> documents, <<SMALL>> in the small set`.
 5. `py -3 -B compiler/m2/editions/E4/tests/run.py --set large --cmd "$IMAGES/regular/evaluator.exe {key} {observer} program-stdin {bytes}"` ends with `Every run is a match`. So does the same with `probe` for `regular`, and each of the two with `--renamed` after `large`.
 6. Step 7 of `compiler/m2/editions/E3/FREEZE.md`: its steps 4 and 5 with these two images and the two SHA-256 of the table above. After each later change of the evaluator: steps 5 and 6 with its images. If an end differs, that evaluator doesn't go in.
 

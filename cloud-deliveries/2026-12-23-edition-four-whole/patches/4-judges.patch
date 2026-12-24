@@ -1,3 +1,15 @@
+diff --git a/compiler/check_pins.py b/compiler/check_pins.py
+index 6c8ac2641b2c25eb104f3058f166ea1a31ad3f30..3d09142044478ca76b9efd685846479f9ffab880 100644
+--- a/compiler/check_pins.py
++++ b/compiler/check_pins.py
+@@ -471,6 +471,7 @@ def check(root, limit, selected):
+         (c / "m2/development/a1_offer.py", ("FROZEN_E3",), "SHA-256 of the sorted subject digests of the frozen E3 starts"),
+         (c / "m2/development/e3_offer.py", ("REFERENCE_STREAMS",), "SHA-256 over the evaluator's streams of the E3 cases that run"),
+         (c / "m2/integration/p2_verify_test.py", ("RECORD_DIGESTS",), "SHA-256 of three written subject records"),
++        (c / "m2/development/a4_ends.py", ("REFERENCE",), "SHA-256 of the evaluator's streams at its limits"),
+     ):
+         table = literals(file)
+         for key in keys:
 diff --git a/compiler/m2/a1_compare.py b/compiler/m2/a1_compare.py
 index aeed160e9a29851dc2e9c2885340b1ce6c41dcb7..2837e6bf60c11875569f36dd528e22fe19ab1a8f 100644
 --- a/compiler/m2/a1_compare.py
@@ -257,10 +269,10 @@ index 0000000000000000000000000000000000000000..54b3142bc36b1af1ade046f697535f07
 +    sys.exit(main())
 diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..a63ac623f7470c4eaef189599a1b4aba9a4ad976
+index 0000000000000000000000000000000000000000..9dc9e14ed56a5167ecd9cc1b472d034ebb531c15
 --- /dev/null
 +++ b/compiler/m2/development/broken_off_test.py
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,161 @@
 +"""One list of runs that broke off, given to the three judges of edition 4: the runner of its set, a1_compare.py and stream_compare.py. They must
 +say what the page says (E4-e and E4-f). No image, no evaluator, no launcher.
 +python -B broken_off_test.py
@@ -330,6 +342,7 @@ index 0000000000000000000000000000000000000000..a63ac623f7470c4eaef189599a1b4aba
 +    ("the program's own stop, cut in its line, crash", BEFORE + STOP[:-200], CRASH, b"", OPEN),
 +    ("the program's own stop, cut, its last byte wrong", BEFORE + STOP[:-200] + b"?", CRASH, b"", WRONG),
 +    ("the program's own stop and nothing after it, exit 0", BEFORE + STOP, 0, b"", OPEN),
++    ("a stop of its own with a cause that isn't one of the two", BEFORE + STOP.replace(b'"memory guard"', b'"tea"'), 0, b"", WRONG),
 +    ("the program's own stop after a wrong line", LINES[0] + wrong + BEFORE[len(LINES[0] + LINES[1]):] + STOP + END, 3, GUARD, WRONG),
 +    ("the program's own stop, then a result", BEFORE + STOP + LINES[-1], 3, GUARD, WRONG)]
 +AT_THE_BOUND = [

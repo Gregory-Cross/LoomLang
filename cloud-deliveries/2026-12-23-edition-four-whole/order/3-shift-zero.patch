@@ -255,7 +255,7 @@ index ab64cdcae3d270abcc1e7725b8f2eb0145dbf6e1..fd0b132b7ea9652bdc7fcb6a7ecfcd76
      "shr-617-33": (186, 32, "2147483648"), "shr-1-0": (28, 1, "1"), "shr-pair-5": (16, 0, "option.0(⟨⟩)"), "and-45-6": (47, 3, "4"), "and-45-6-w": (11, 0, "work"),
      "and-45-6-c": (11, 0, "construction"), "and-7-2": (37, 2, "2"), "and-pair-5": (16, 0, "option.0(⟨⟩)"), "or-45-6": (53, 6, "47"), "or-45-6-w": (11, 0, "work"),
 diff --git a/compiler/m2/editions/E4/EDITION.md b/compiler/m2/editions/E4/EDITION.md
-index 2766131420485ee0bda3349b6e9212cb2e78ace5..4848aea71d22f3a2832f0e3b05eeafda638d6461 100644
+index 2766131420485ee0bda3349b6e9212cb2e78ace5..5ae9cd3d6bbbb6313c4f4e9927581103c7fba984 100644
 --- a/compiler/m2/editions/E4/EDITION.md
 +++ b/compiler/m2/editions/E4/EDITION.md
 @@ -22,28 +22,28 @@
@@ -297,8 +297,8 @@ index 2766131420485ee0bda3349b6e9212cb2e78ace5..4848aea71d22f3a2832f0e3b05eeafda
  | `divmod.short` | y > 0, a < b | a+4 | bits(2(a+b+2)) | 8p | R | a+4 |
  | `divmod.funded` | y > 0, a ≥ b | a+4 | bits(2(a+b+2)) | B+K+8p | B + K(B+1) + b + R | 3+bits(q)+bits(r) |
 -| `shl.natural` | two numbers | a+u | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
-+| `shl.zero` | x = 0 | 1 | bits(2(R+2)) | 4p | 1 | 1 |
-+| `shl.natural` | x > 0 | a+u | bits(2(R+2)) | 4p | b+R | a+y |
++| `shl.zero` | two numbers, x = 0 | 1 | bits(2(R+2)) | 4p | 1 | 1 |
++| `shl.natural` | two numbers, x > 0 | a+u | bits(2(R+2)) | 4p | b+R | a+y |
  | `shr.natural`, near | b ≤ bits(a) | max(1, a−l) | bits(2(a+2)) | 4p | b+R | max(1, a−y) |
  | `shr.natural`, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1 |
  | `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | R+1 | bits of the result |
@@ -310,7 +310,7 @@ index 2766131420485ee0bda3349b6e9212cb2e78ace5..4848aea71d22f3a2832f0e3b05eeafda
 +INFERENCE · Why the price is so; this paragraph adds no rule. a+b pays for the two operands, also if no digit of them is read. R is never less than c. T holds fields of p digits. The size pass of a product and of a funded division keeps the digits that it finds, so T has room for them besides: R digits for a product, the buffer of B digits and K digits of the quotient for a division. The emission only writes them, in R steps. So no product and no division computes a digit twice. The ab+2R steps of a product are ab products of one digit of x and one of y, R steps that each close a column and keep its digit, and R steps of the emission. A product with a factor of width 1 costs 1 more than two passes would, one of two numbers of width 2 the same, any other less. For `and`, `or`, `xor` the size pass goes down from place R−1 to place c−1 and the emission up from 0 to c−1, together R+1 steps. A short division has one pass over its R cells: a digits of the remainder, one digit 0 and three cells for the tuple. For a shift there are at most b steps for the amount and at most R digits written. 0 shifted left is 0, whatever the amount, so `shl.zero` has one step for the one digit written. The work w depends on the headers alone, the construction c can depend on digits: 2·2 costs [56,3] and 3·3 costs [56,4]. 12·5 costs [87,6]. 1 ÷ 2 costs [45,5], and 13 `and` 6, which is 4, costs [34,3].
  
 -**What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. The divisor is classified so: b ≥ 2 means positive, and at b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`.
-+**What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. The divisor is classified so: b ≥ 2 means positive, and at b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`. With two numbers the left operand of `shl` is classified in the same way, before a certified stop is thought of: if it is 0, the row is `shl.zero`, whatever the amount and W are.
++**What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. The divisor is classified so: b ≥ 2 means positive, and at b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`. With two numbers the left operand of `shl` is classified by its own width, before a certified stop is thought of: a ≥ 2 means above 0, and at a = 1 the zero mark decides. If it is 0, the row is `shl.zero`, whatever the amount and W are.
  
  **Operands** are evaluated in written order. If one site is written in both places of a `prim`, it is evaluated and paid twice, and each time is a visit of its own. A read then gives the same name twice, a formation gives two names.
  
@@ -452,15 +452,15 @@ index 21c1b162f3b4818008c45523ea3cc22ffb3f446d..6df2e15d9dbb2a711246210a930dd5fb
  | Member | When | Form | Value |
  |---|---|---|---|
 diff --git a/compiler/m2/editions/E4/WORDS.md b/compiler/m2/editions/E4/WORDS.md
-index 20589f2596a6ab350df8695a848951a137717735..12e63fae7a6c6af06af7bae8fb5f7caa52f3816e 100644
+index a3b8536e38fd0d28afdff08ea020b83dc3fda2bb..b0268cc64bd0fa406753c17608c0b4669e3ad709 100644
 --- a/compiler/m2/editions/E4/WORDS.md
 +++ b/compiler/m2/editions/E4/WORDS.md
 @@ -13,7 +13,7 @@ A price is [work, construction], as before. Work depends only on how many binary
  - Division by 0 isn't an error: 7 by 0 gives ⟨0,7⟩ and costs [8,3].
  - Dividing by a longer number is cheap, since there is nothing to compute: 2 by 9 gives ⟨0,2⟩ and costs [58,6].
  
--**A shift.** `shl` puts zeros at the low end: 5 shifted left by 3 is 40, for [40,6]. `shr` drops low digits: 40 shifted right by 3 is 5 again, for [38,3]. Take care with long amounts to the left. The price is fixed before the amount is read, so it is that of the greatest amount with as many digits. If the amount is so long that the work left can't be enough, the run stops with a short proof in place of a price.
-+**A shift.** `shl` puts zeros at the low end: 5 shifted left by 3 is 40, for [39,6]. `shr` drops low digits: 40 shifted right by 3 is 5 again, for [38,3]. Take care with long amounts to the left. The price is fixed before the amount is read, so it is that of the greatest amount with as many digits. Only 0 is cheap to shift: 0 shifted left by 1000 is 0, for [25,1]. If the amount is so long that the work left can't be enough, the run stops with a short proof in place of a price.
+-**A shift.** `shl` puts zeros at the low end: 5 shifted left by 3 is 40, for [40,6]. `shr` drops low digits: 40 shifted right by 3 is 5 again, for [38,3]. Take care with long amounts to the left. The work is fixed before the amount is read, so it is that of the greatest amount with as many digits. If the amount is so long that the work left can't be enough, the run stops with a short proof in place of a price.
++**A shift.** `shl` puts zeros at the low end: 5 shifted left by 3 is 40, for [39,6]. `shr` drops low digits: 40 shifted right by 3 is 5 again, for [38,3]. Take care with long amounts to the left. The work is fixed before the amount is read, so it is that of the greatest amount with as many digits. Only 0 is cheap to shift: 0 shifted left by 1000 is 0, for [25,1]. If the amount is so long that the work left can't be enough, the run stops with a short proof in place of a price.
  
  **Digit by digit.** `and`, `or`, `xor` work on the binary digits, without a fixed length: 12 `xor` 5 is 9, for [36,4]. Their steps are the digits that the result can have, and one more.
  
@@ -9788,14 +9788,14 @@ index d2e0c6c39775100bdff0eefc09478a001faddc90..ce6c1c40a0aa856640d368ce06bf5b03
  NEED = ROWS + [f"{o} {k}" for o in OPS for k in
          ("cut work", "cut construction", "interruption before-quote", "interruption hold", "interruption commit")] + ["shl without a price"]
 diff --git a/reference/lean/E4/checks/pins.json b/reference/lean/E4/checks/pins.json
-index 9e9da0c5ddbb963dd3a6f6b3d4a37aa4605e9c89..26ed7ec15d25ab6f79b97abd8f864561ed92eb04 100644
+index 9e9da0c5ddbb963dd3a6f6b3d4a37aa4605e9c89..4a092bd090390c0ab4b57f76de8b447f58524b8e 100644
 --- a/reference/lean/E4/checks/pins.json
 +++ b/reference/lean/E4/checks/pins.json
 @@ -1,6 +1,6 @@
  {
 - "compiler/m2/editions/E4/EDITION.md": "aa0a75e84bd7f15d4c84a13fafee5c382a5791074d83d1ed5ce9f2295d4dd5ce",
 - "compiler/m2/editions/E4/MEMBERS.md": "2cdb7dc5ac3602e8f4ec2bf26420853b449055b1432e4ad9775dfddee107f582",
-+ "compiler/m2/editions/E4/EDITION.md": "d4d4cb53321b292dc7bfcb727401c9e5487396aa2f15777c9523bbe1d1b8dee6",
++ "compiler/m2/editions/E4/EDITION.md": "24f00a4b7389090a19731c0f4895f20d11f10e6bb414be6b13735f10212bdc04",
 + "compiler/m2/editions/E4/MEMBERS.md": "2f6dd0170c1b18486af608800b9b3f22d7995d44a7ccaacc0c956b9aa11c39e7",
   "compiler/m2/editions/E4/DIVISION-PRICE.md": "b037d68cc28232921b4eff1937ea87c1c7099efb8ccab8e71981be33b8570e46",
 - "compiler/m2/editions/E4/descriptor.json": "c012e2836977a7f7a22b4b73d3e9cc285a736f3198a83a4a62c8a863f26db486"

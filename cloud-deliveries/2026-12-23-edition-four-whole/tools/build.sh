@@ -1,0 +1,13 @@
+# build.sh OUT : from the tags P1.3, F1.3, PT.3, PZ: the series, the last patches for each choice, the order with the faster evaluator, the ways through them
+. ~/.s; F=$1; cd $S/t; d(){ git diff --binary --full-index $1 $2 > $3; }
+bash $S/tools/cut.sh $S/t P1.3 F1.3 $S/series3; cp $S/series3/*.patch $S/series3/SHA256SUMS $F/patches/; rm -f $F/last/* $F/order/2* $F/order/3*
+V(){ bash $S/tools/variant.sh $1 $2 $3 > $S/vl-$3.log 2>&1; grep "Every run\|failed\|FAILED\|Error" $S/vl-$3.log | sed "s/^/$3: /" | cut -c1-140; }
+V PT.3 L L & V F1.3 L L.no-1 & wait; V V-L Z Z & V V-L.no-1 Z Z.no-1 & wait; V PT.3 Z Z.no-2 & V F1.3 Z Z.no-1-2 & wait
+L=$F/last; d F1.3 PT.3 $L/1-points.patch; d PT.3 V-L $L/2-without-L.patch; d F1.3 V-L.no-1 $L/2-without-L.no-1.patch; d V-L V-Z $L/3-shift-zero.patch; d V-L.no-1 V-Z.no-1 $L/3-shift-zero.no-1.patch; d PT.3 V-Z.no-2 $L/3-shift-zero.no-2.patch; d F1.3 V-Z.no-1-2 $L/3-shift-zero.no-1-2.patch
+rm -rf $S/o3; git worktree prune; git worktree add -q --detach $S/o3 ordn; (cd $S/o3; for p in $F/patches/{2,3,4,5,6,7}-*.patch $L/1-points.patch; do git apply --index $p 2>/dev/null || echo FAILS $p; done; git commit -qm order7; git tag -f O7 >/dev/null)
+for a in "O7 L OL" "V-OL Z OZ"; do bash $S/tools/variant_o.sh $a > $S/vl-o.log 2>&1; grep "Every run\|failed" $S/vl-o.log | sed "s/^/order $a: /" | cut -c1-140; done; d O7 V-OL $F/order/2-without-L.patch; d V-OL V-OZ $F/order/3-shift-zero.patch
+way(){ w=$1; shift; rm -rf /tmp/way; git worktree prune; git worktree add -q --detach /tmp/way $w; (cd /tmp/way; for p in "$@"; do git apply --index $p 2>/tmp/e || echo "FAILS $p"; done; git commit -qm w; echo "$(git rev-parse --short HEAD^{tree}) $(git rev-parse --short=7 HEAD:compiler) $(git rev-parse --short=7 HEAD:reference/ocaml) $(sha256sum compiler/m2/editions/E4/EDITION.md | cut -c1-64) : $(for p in "$@"; do basename $p .patch; done | tr '\n' ' ')"); }
+B=$(git rev-parse series); (way $B $L/1-points.patch; way $B $L/1-points.patch $L/2-without-L.patch; way $B $L/1-points.patch $L/2-without-L.patch $L/3-shift-zero.patch; way $B $L/1-points.patch $L/3-shift-zero.no-2.patch; way $B $L/2-without-L.no-1.patch; way $B $L/2-without-L.no-1.patch $L/3-shift-zero.no-1.patch; way $B $L/3-shift-zero.no-1-2.patch) > $S/ways.txt; cat $S/ways.txt
+way fast $F/order/1-evaluator.patch $F/patches/{2,3,4,5,6,7}-*.patch $L/1-points.patch $F/order/2-without-L.patch $F/order/3-shift-zero.patch; git rev-parse --short V-OZ^{tree}
+(cd $L; sha256sum *.patch > SHA256SUMS); (cd $F/order; sha256sum *.patch > SHA256SUMS); for i in 6 5 4 3 2 1 0; do echo "$(git rev-parse --short=7 series~$i:compiler) $(git rev-parse --short=7 series~$i:reference/ocaml)"; done; git show F1.3:compiler/m2/editions/E4/EDITION.md | sha256sum
+echo DONE

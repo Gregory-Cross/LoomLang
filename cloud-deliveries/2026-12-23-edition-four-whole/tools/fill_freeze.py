@@ -21,12 +21,13 @@ for p in ("MEMBERS.md", "DIVISION-PRICE.md", "descriptor.json"):
     if sha(blob(E4 + p)) not in page: sys.exit("the page names another digest for " + p)
 if "PROPOSED" in page or json.loads(blob(E4 + "checks.json"))["descriptor_sha256"] != v["DESCRIPTOR_SHA"]: sys.exit("the page isn't decided, or checks.json names another descriptor")
 v["DOCUMENTS"] = str(blob(E4 + "tests/starts.jsonl").count(b"\n"))
+v["SMALL"] = str(sum(l.split("\t")[1] == "small" for l in blob(E4 + "tests/SET.tsv").decode().split("\n")[1:-1]))
 if not records: sys.exit("no record of the owner's answer")
 v["RECORDS"] = ", ".join("`%s` (SHA-256 `%s`)" % (Path(r).name, sha(Path(r).read_bytes())) for r in records)
 t = draft.read_text(encoding="utf-8"); t = re.sub(r"\*\*PROPOSED · Draft\..*?\n\n", "", t, flags=re.S); t = t[:t.index("\n## The day of the freeze")]
-code = lambda m: v[m[1]] if m[1] in ("TIME", "RECORDS", "DOCUMENTS") or m.string[m.start() - 1] in "` " and "`" in m.string[m.string.rfind("\n", 0, m.start()) + 1:m.start()].split("| ")[-1] else "`%s`" % v[m[1]]
+code = lambda m: v[m[1]] if m[1] in ("TIME", "RECORDS", "DOCUMENTS", "SMALL") or m.string[m.start() - 1] in "` " and "`" in m.string[m.string.rfind("\n", 0, m.start()) + 1:m.start()].split("| ")[-1] else "`%s`" % v[m[1]]
 t = re.sub(r"<<([A-Z_]+)>>", code, t)
-if "<<" in t or "PROPOSED" in t: sys.exit("a gap is open")
+if "<<" in t or "PROPOSED" in t or "whoever fills this page" in t: sys.exit("a gap is open")
 
 with open(sys.argv[5], "xb") as f: f.write(t.encode("utf-8"))
 print("written:", sys.argv[5])

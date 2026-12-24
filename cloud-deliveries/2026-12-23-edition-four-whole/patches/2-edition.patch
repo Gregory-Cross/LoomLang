@@ -1739,7 +1739,7 @@ index 0000000000000000000000000000000000000000..0b05492a615507133f4e4f4f1875c71e
 +| `subject` |  | map | `{"kind":"program","program":P}` with P the program's name |
 diff --git a/compiler/m2/editions/E4/WORDS.md b/compiler/m2/editions/E4/WORDS.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..634e793127161a2a9dcbbd961b47e455aed7f8dc
+index 0000000000000000000000000000000000000000..4a5bd3eb95a636daa86b689a2d03e7d3ff9b0a3d
 --- /dev/null
 +++ b/compiler/m2/editions/E4/WORDS.md
 @@ -0,0 +1,29 @@
@@ -1758,7 +1758,7 @@ index 0000000000000000000000000000000000000000..634e793127161a2a9dcbbd961b47e455
 +- Division by 0 isn't an error: 7 by 0 gives ⟨0,7⟩ and costs [8,3].
 +- Dividing by a longer number is cheap, since there is nothing to compute: 2 by 9 gives ⟨0,2⟩ and costs [58,6].
 +
-+**A shift.** `shl` puts zeros at the low end: 5 shifted left by 3 is 40, for [40,6]. `shr` drops low digits: 40 shifted right by 3 is 5 again, for [38,3]. Take care with long amounts to the left. The price is fixed before the amount is read, so it is that of the greatest amount with as many digits. If the amount is so long that the work left can't be enough, the run stops with a short proof in place of a price.
++**A shift.** `shl` puts zeros at the low end: 5 shifted left by 3 is 40, for [40,6]. `shr` drops low digits: 40 shifted right by 3 is 5 again, for [38,3]. Take care with long amounts to the left. The work is fixed before the amount is read, so it is that of the greatest amount with as many digits. If the amount is so long that the work left can't be enough, the run stops with a short proof in place of a price.
 +
 +**Digit by digit.** `and`, `or`, `xor` work on the binary digits, without a fixed length: 12 `xor` 5 is 9, for [36,4]. Their steps are the digits that the result can have, and one more.
 +
