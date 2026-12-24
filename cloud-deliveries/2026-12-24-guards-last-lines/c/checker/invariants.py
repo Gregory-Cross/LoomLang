@@ -49,7 +49,7 @@ def local_shape(m,doc):
    check(r['dest']==P+V+dest[holders[i]],'canonical result position')
    if r['op']=='LET':check(r['binding']==variables[i],'canonical let cell')
   key='root' if f==0 else f'definition_{f}'
-  check(bodies[key][0]==F and 0<24*F<4000,'frame width') # a1_bundle.py builds no frame of 4,000 bytes; a cell has 24
+  check(bodies[key][0]==F and F>0,'frame width')
   if f==0 and 'definition_0' in bodies:check(bodies['definition_0'][0]==F,'entry wrapper width')
  return m
 

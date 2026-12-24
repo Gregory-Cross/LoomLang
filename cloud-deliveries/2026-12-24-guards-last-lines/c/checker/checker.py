@@ -7,9 +7,8 @@ input, grant and schedule it gives exactly the record that follows. It holds for
 admitted (ask the evaluator: the program refuses or only reports on one that isn't), that the runtime (a1_runtime.c and its neighbours), the C
 compiler and the machine do their part, or that stack, memory and time suffice. A no means only that the checker did not get through; the
 reason names the part. Always no, although the text may be right: programs with a ground of their own, with a screened analysis or
-with a call that no rule fits; a depth limit other than 64; a frame of 167 cells or more; a
-case number of 2^64 or more in the pool; a line of more than 4,000,000 bytes; more than 400,000 steps; a shift
-that makes more than 100,000 digits."""
+with a call that no rule fits; a depth limit other than 64; a case number of 2^64 or more in the pool; a line of more than 4,000,000 bytes;
+more than 400,000 steps; a shift that makes more than 100,000 digits."""
 import sys,json
 from rule_reader import parse,bind_source,body_check,check
 from invariants import local_shape,plans,diagnostics,unscreened
@@ -34,6 +33,7 @@ def examine(text,start,observer='ordinary',steps=400_000):
   run=Machine(m,start,limit=steps)
   _,end,sample,_=run.run()
   return True,run.printer.render(observer,end,sample)
+ except (KeyError,TypeError) as e:return False,('no at abstract execution: the start lacks a member or has one of another kind, so it is not admitted: '+repr(e)[:100]).encode()
  except Exception as e:return False,('no at abstract execution: '+type(e).__name__+': '+str(e)[:150]).encode()
 if __name__=='__main__':
  from pathlib import Path
