@@ -60,6 +60,12 @@ def without(name, *gone):
 
 
 # what, the lines, the kept start, a part of the reason
+def for_case(case, line):
+    """Keep a borrowed record's order fault reachable under the receiving purchase."""
+    return a1_emit.encode(dict(json.loads(line), batch=case.start["batch"],
+                               start=case.start["start"], observer=case.observer))
+
+
 def faults():
     k = lambda name: KEPT[name].lines
     yield "a run goes on after its stop", [*k("after a commit")[:-1], k("after a commit")[-2], k("after a commit")[-1]], "after a commit", "event after a stop"
@@ -69,14 +75,14 @@ def faults():
         yield "a stop after a commit at another " + what, changed("after a commit", -2, (member,), new), "after a commit", "event without one commit or stop"
     for member, new in (("site", "d.n9"), ("occurrence", "n9"), ("definition", "f"), ("visit", 2), ("committed_prefix", 9)):
         yield "a stop that names another " + member, changed("after a commit", -2, ("terminal", "stop", member), new), "after a commit", "event without one commit or stop"
-    yield "a run that never stops", k("a result"), "after a commit", "a commit without the stop"
+    yield "a run that never stops", [for_case(KEPT["after a commit"], x) for x in k("a result")], "after a commit", "a commit without the stop"
     yield "a result after the stop", changed("after a commit", -1, ("projection",), {"result": 0}), "after a commit", "result after a stop"
     yield "no cut of the open subject", without("after a commit, in a subject", -2), "after a commit, in a subject", "an open subject before public-projection"
     yield "the cut of another account", changed("after a commit, in a subject", -2, ("committed_prefix",), 9), "after a commit, in a subject", "a cut that its analysis and the stop"
     yield "the value formed last has another number", changed("after a commit, in a subject", -3, ("fragments", -1, "publication", "reference", 1), 2), "after a commit, in a subject", "formation 1 gives the names"
     call = KEPT["after a ruled call"]
     unreached = dict(next(r for r in KEPT["no head fits"].records if r.get("transition") == "rule-selection"), selection="matched")
-    yield "a search after a stopped call", [*call.lines[:-1], a1_emit.encode(unreached), call.lines[-1]], "after a ruled call", "a selection of rules that doesn't follow its call"
+    yield "a search after a stopped call", [*call.lines[:-1], for_case(call, a1_emit.encode(unreached)), call.lines[-1]], "after a ruled call", "a selection of rules that doesn't follow its call"
     failed = KEPT["no head fits"].records
     search = next(i for i, r in enumerate(failed) if r.get("transition") == "rule-selection")
     yield "a failure where a head fits always", [a1_emit.encode({**r, "start_context": {**r["start_context"], "meaning_manifest": {"head_coverage": {"f": "all-variable-head"}}}}) if "start_context" in r else a1_emit.encode(r)
@@ -84,11 +90,11 @@ def faults():
     yield "a result after a failure", changed("no head fits", -1, ("projection",), {"result": 0}), "no head fits", "projection without one result or stop"
     yield "a failure without its search", changed("no head fits", search, ("selection",), "matched"), "no head fits", "projection without one result or stop"
     yield "an event after a failure", [*k("no head fits")[:search + 1], k("no head fits")[search - 1]], "no head fits", "event after a failure"
-    yield "an analysis after a failure", [*k("no head fits, in a subject")[:-1], next(x for x in k("no head fits, in a subject") if b"analysis-enter" in x)], "no head fits, in a subject", "a structure after the projection or a stop"
+    yield "an analysis after a failure", [*k("no head fits, in a subject")[:-1], for_case(KEPT["no head fits, in a subject"], next(x for x in k("no head fits, in a subject") if b"analysis-enter" in x))], "no head fits, in a subject", "a structure after the projection or a stop"
     yield "two reports", k("a report") * 2, "a report", "record after a report"
-    yield "an event after a report", [*k("a report"), k("after a commit")[0]], "a report", "event after a failure or a report"
+    yield "an event after a report", [*k("a report"), for_case(KEPT["a report"], k("after a commit")[0])], "a report", "event after a failure or a report"
     yield "the report of another start", changed("a report", 0, ("start",), "x"), "a report", "record of another purchase"
-    yield "a report after an event", [k("after a commit")[0], *changed("a report", 0, ("start",), KEPT["after a commit"].start["start"])], "after a commit", "pre-entry in place of public-projection"
+    yield "a report after an event", [k("after a commit")[0], for_case(KEPT["after a commit"], k("a report")[0])], "after a commit", "pre-entry in place of public-projection"
     yield "nothing", [], "a report", "no end"
 
 
@@ -159,6 +165,36 @@ class StreamCompareTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertIsNone(said(case, case.lines))
 
+    def test_shared_e3_record_faults(self):
+        case = KEPT["a result"]
+        self.assertIn(case.start["context"]["descriptors"]["profile"], S.E3_PROFILES)
+        lines = case.lines
+        self.assertEqual(case.records[0]["kind"], "private-event")
+        self.assertEqual(case.records[-1]["kind"], "public-projection")
+        wrong = changed("a result", 0, ("batch",), case.start["batch"] + "!")
+        crlf = [lines[0][:-1] + b"\r\n", *lines[1:]]
+        duplicate = [*lines[:-1], lines[-1][:-2] + b',"kind":"public-projection"}\n']
+        for rows, reason in ((wrong, "record of another purchase"),
+                             (crlf, "record with CR LF"),
+                             (duplicate, "unreadable record: ValueError")):
+            with self.subTest(reason):
+                self.assertEqual(said(case, rows), reason)
+                data = b"".join(rows)
+                got = verdict(case, data, data)
+                self.assertEqual(got["conclusion"], "incomplete")
+                self.assertEqual(got["malformed"]["reason"], reason)
+
+    def test_e3_labels_and_repeated_values(self):
+        case = KEPT["a result"]
+        batch = "123"
+        start = dict(case.start, batch=batch, start="\u03bb")
+        def check(value):
+            rows = [a1_emit.encode(dict(r, batch=value, start=start["start"])) for r in case.records]
+            return said(case, rows, start)
+        self.assertIsNone(check(batch))
+        self.assertEqual(check(123), "record of another purchase")
+        self.assertEqual(json.loads('["x","x"]', object_pairs_hook=S.unique_members), ["x", "x"])
+
     def test_planted_faults(self):
         seen = 0
         for what, lines, name, reason in faults():
@@ -174,7 +210,7 @@ class StreamCompareTests(unittest.TestCase):
             self.assertEqual(said(case, case.lines, start), "event without one commit or stop")
         for after in ("hold", "before-quote"):  # nor may a run commit the event before which its schedule stops it
             start = dict(case.start, context=dict(case.start["context"], schedule=dict(case.start["context"]["schedule"], after=after)))
-            self.assertEqual(said(case, KEPT["a result"].lines, start), "a commit without the stop that the schedule gives it")
+            self.assertEqual(said(case, [for_case(case, x) for x in KEPT["a result"].lines], start), "a commit without the stop that the schedule gives it")
         # The editions before have no such order.
         old = copy.deepcopy(case.start)
         old["context"]["descriptors"]["profile"] = "a2-pair"

@@ -1,7 +1,7 @@
 """Compare the reference and an A1 image while both run. Windows, development only, a fresh interpreter.
 
 Exit 0 is agreement, 2 is incomplete, 3 is an established mismatch. Python itself exits 1 when it fails,
-so 1 is no verdict.
+so 1 is no verdict. With --answer long-row exit 0 also says that the frozen row passed, and 4 is an agreement whose row did not pass.
 
 Agreement is never the absence of a complaint. Each item of evidence() must be seen, and one that was not
 seen is named in the receipt under "missing_evidence". A mismatch needs either two present bytes that
@@ -12,6 +12,9 @@ writes a stop record in place of the paid one, and the run is incomplete.
 
 A difference that doesn't count is still in the receipt under "first", with the reasons in "not_counted", and
 is printed. If the reference had no time to end, a run with more --seconds decides it.
+
+A long row (machine/a1_emit.py, LONG; development/long_rows.py) names its stream by digest. This is the only tool that passes one. The launcher
+asks the gate first, as for each frozen row. ROW_TESTS says what a pass needs beside the agreement.
 """
 import argparse, collections, contextlib, hashlib, json, math, queue, re, subprocess, sys, threading, time
 from pathlib import Path
@@ -28,7 +31,7 @@ PRICED = re.compile(rb'"latest_debit":\[\d+,[1-9]')
 
 def setup(m2):
     """Import a1_compare first. It takes m2/machine as a package, and the launcher takes m1's machine.py by that name."""
-    global stop_record, envelopes, subject_cut, DEPTH, E3_PROFILES
+    global stop_record, envelopes, subject_cut, DEPTH, E3_PROFILES, LONG, expectations
     m1 = m2.parent / "m1"
     sys.path.insert(0, str(m2))
     from a1_compare import stop_record, envelopes, subject_cut
@@ -36,7 +39,7 @@ def setup(m2):
         del sys.modules[name]
     sys.path[:0] = list(map(str, (m2/"machine", m1/"machine", m1/"integration")))
     import launcher, compare
-    from a1_emit import DEPTH, E3_PROFILES
+    from a1_emit import DEPTH, E3_PROFILES, LONG, expectations
     return launcher, compare
 
 
@@ -47,7 +50,7 @@ def before(now, deadline):
 # What a run without a frozen answer leaves out. Every other check is the same code in both modes.
 UNCHECKED = (
     "the frozen stream: no output fixed in advance; the reference's output of this run stands in its place",
-    "errors that both programs share: for example events that name another start, or lines that end in CR LF",
+    "errors that both programs share beyond the ending checks, for example the same wrong result",
     "the frozen row: start, variant, observer, terminal class and control are joined to no table",
     "the frozen floors: least numbers of pool entries, owners and blocks, at the end and at each record",
 )
@@ -58,6 +61,12 @@ UNCHECKED = (
 NOT_COMPARED = (
     "the frozen row's terminal class: not compared with the ending of this run",
     "the frozen floors: bound by the launcher, not compared with the counters of this run",
+)
+
+
+LONG_NOT_COMPARED = (
+    "the counters inside the run: an image gives them once, at its end",
+    "errors that the reference has itself: the row and this run have the same one",
 )
 
 
@@ -224,6 +233,19 @@ class Names:
         return "a member interned" if INTERNED.search(row) else None
 
 
+class RecordNumber(str):
+    """Keep decimal text for comparisons without accepting it as a purchase label."""
+
+
+def unique_members(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate member")
+        result[key] = value
+    return result
+
+
 class Ending:
     """The order that a stream must have: events, one projection, one reader line if the start has a reading,
     and nothing more. After a stop no event may follow. In E3 a paid event may have lines of lets and analyses after it, and
@@ -274,7 +296,16 @@ class Ending:
         if not row.endswith(b"\n"):
             return "record without LF"
         try:
-            item = json.loads(row, parse_int=str)
+            if self.lets:
+                if row.endswith(b"\r\n"):
+                    return "record with CR LF"
+                item = json.loads(row.decode("utf-8"), parse_int=RecordNumber,
+                                  object_pairs_hook=unique_members)
+                if (any(type(item.get(k)) is not str or item[k] != v for k, v in self.names.items())
+                        or ("reading" in item) != ("reading" in self.names)):
+                    return "record of another purchase"
+            else:
+                item = json.loads(row, parse_int=str)
             kind = item["kind"]
             called, self.called = self.called, self.analyses and kind == "private-event" and item["event"] == "call" and self.searches(item)
             if called and item.get("transition") != "rule-selection":
@@ -665,16 +696,37 @@ def follows_frozen(launcher, expected, first):
         return False
 
 
-def not_counted(first, checked, own_zero, right):
+def not_counted(first, checked, own_zero, right, other=False):
     """The reasons why this difference is no mismatch. Without any it is one."""
     short = first["kind"] == "bytes missing"
     reasons = (
         (not checked, "the image was not checked before its input was released"),
         (not own_zero, "the reference did not end by itself with exit 0"),
         (right, "the image follows the frozen stream here"),
+        (other, "the reference did not give the whole stream that the long row names"),
         (not short and first["image_guard"] is not None, "the image stopped at its own guard, or the reference's record is cut"),
         (short and first["short_side_ended"] is not True, "the short side did not end normally"))
     return [text for holds, text in reasons if holds]
+
+
+ROW_TESTS = {
+    "agreement of this run": lambda mod, row, r: r["conclusion"] == "agreement" and not r["missing_evidence"],
+    "both outputs are the row's stream": lambda mod, row, r: all({k: t[k] for k in ("bytes", "sha256", "records")} == row["stream"] and t["eof"] for t in r["streams"]) and len(r["streams"]) == 2,
+    "the row's evaluator": lambda mod, row, r: r["reference"]["executable"]["sha256"] == row["rests_on"]["evaluator"],
+    "released by the gate": lambda mod, row, r: r["image"]["gate"]["decision"] == "released" and r["image"]["gate"]["frame"] == {k: row["emitted_offer"][k] for k in ("bytes", "sha256")},
+    "the row's account exactly": lambda mod, row, r: all(live_object(mod, r["image"])[k] == n for k, n in {**row["account"], **row["account"]["raw_S2"]}.items() if k in mod.COUNTERS),
+}
+
+
+def row_tests(mod, row, receipt):
+    """What a pass of a long row needs, each test by its name. One that can't run is not passed."""
+    seen = {}
+    for name, test in ROW_TESTS.items():
+        try:
+            seen[name] = test(mod, row, receipt) is True
+        except Exception:
+            seen[name] = False
+    return seen
 
 
 def execute(launcher, mod, plan, static, raw, observer, root, argv, env, seconds, limit, record, online=False):
@@ -742,8 +794,10 @@ def execute(launcher, mod, plan, static, raw, observer, root, argv, env, seconds
         checked = image.get("input_released") is True and "verified-mapped-image" in image.get("events", ())
         # Our kill gives exit 1, so 0 is the reference's own.
         own_zero = child is not None and zero(child.returncode)
-        right = first["image_follows_frozen"] = expected is not None and follows_frozen(launcher, expected, first)
-        first["not_counted"] = not_counted(first, checked, own_zero, right)
+        # A long row has no bytes to look at. So a difference counts only if the reference gave the row's whole stream.
+        long = expected is not None and plan["a1"].get("answer") == LONG
+        right = first["image_follows_frozen"] = expected is not None and not long and follows_frozen(launcher, expected, first)
+        first["not_counted"] = not_counted(first, checked, own_zero, right, long and not (s.drains[0].eof and is_frozen(s.drains[0], expected)))
         if not first["not_counted"]:
             verdict = "established mismatch"
     elif not missing:
@@ -780,8 +834,8 @@ def main():
         parser.add_argument("--"+name, type=Path, required=True)
     for name in ("plan-sha256", "comparison-sha256"):
         parser.add_argument("--"+name, required=True)
-    parser.add_argument("--answer", choices=("frozen", "online-reference"), required=True,
-                        help="online-reference: a development plan for a start without a frozen answer")
+    parser.add_argument("--answer", choices=("frozen", "online-reference", "long-row"), required=True,
+                        help="online-reference: a development plan for a start without a frozen answer; long-row: a frozen row that names its stream by digest")
     parser.add_argument("--observer", choices=("ordinary", "linked-exact"), required=True)
     parser.add_argument("--seconds", type=float, required=True)
     parser.add_argument("--bytes", type=int, required=True)
@@ -795,15 +849,15 @@ def main():
                    plan_sha256=a.plan_sha256, comparison_sha256=a.comparison_sha256,
                    answer=a.answer, frozen_row_pass=False,
                    claim="development comparison of this one run; no frozen row passes by it")
-    online = a.answer == "online-reference"
-    receipt["unchecked"] = UNCHECKED if online else NOT_COMPARED
+    online, long = a.answer == "online-reference", a.answer == "long-row"
+    receipt["unchecked"] = UNCHECKED if online else LONG_NOT_COMPARED if long else NOT_COMPARED
     try:
         launcher, mod = setup(Path(__file__).resolve().parents[1])
         plan = launcher.read_plan(a.plan, a.plan_sha256)
         if plan["input_transport"] != "M2-offer-1" or plan["a1"]["plant"] is not None:
             raise ValueError("requires unplanted A1 plan")
         from production_profile import online as planned
-        if planned(plan) is not online:
+        if planned(plan) is not online or (plan["a1"].get("answer") == LONG) is not long:
             raise ValueError("the plan and --answer name different modes")
         if a.build.resolve(strict=True) != Path(plan["build"]["path"]).resolve(strict=True):
             raise ValueError("selected build")
@@ -821,17 +875,24 @@ def main():
             receipt["reference"] = bindings
             receipt.update(execute(launcher, mod, plan, static, raw, a.observer, root,
                                    argv, env, a.seconds, a.bytes, a.record_bytes, online))
+        if long:
+            receipt["row_tests"] = row_tests(mod, expectations(plan["a1"], launcher.checked_file)[0], receipt)
+            receipt.update(frozen_row_pass=all(receipt["row_tests"].values()), claim="one run of one long row; frozen_row_pass says whether the row passed")
     except Exception as e:
         # Also a failure on the way out, after a verdict. Agreement does not outlive it.
         receipt["failure"] = repr(e)
         if receipt["conclusion"] == "agreement":
             receipt.update(conclusion="incomplete", comparison="incomplete")
+        receipt["frozen_row_pass"] = False
     with (root/"receipt.json").open("x", encoding="utf8") as f:
         json.dump(receipt, f, indent=2)
     print(receipt["conclusion"])
     first = receipt.get("first")
     if first and first["not_counted"]:
         print(f"the outputs differ at record {first['index']}, byte {first['byte']}, not counted: "+"; ".join(first["not_counted"]))
+    if long and receipt["conclusion"] == "agreement" and not receipt["frozen_row_pass"]:
+        print("the row did not pass: "+"; ".join(name for name, ok in receipt["row_tests"].items() if not ok))
+        return 4
     return EXITS[receipt["conclusion"]]
 
 

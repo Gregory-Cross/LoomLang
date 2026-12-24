@@ -476,6 +476,11 @@ def later(row):
     """A row of E2 or of E3. Both have no planted row, and their tables leave out what follows from the stream and the floors."""
     return e2(row) or row.get("suite") in ("E3-A3A","E3-A3B")
 
+# A row whose stream is too long for a file. It names the stream by digest, bytes and records, and the holds at its end. A plan names
+# it with this answer, and only development/stream_compare.py can pass it. development/long_rows.py makes such a table.
+LONG="long-row-1"
+LONG_SUITES={"E3-A3A-LONG":"a3a-pair","E3-A3B-LONG":"a3b-pair"}
+
 
 def arm(row):
     if later(row):
@@ -540,15 +545,38 @@ def completed(row,ref,triples):
                 ("return","exact agreement") if "result" in last["projection"] else
                 ("allowance cut","fuel claim only, incomplete"))
         require(last["kind"]=="pre-entry" or ("result" in last["projection"])!=("axis" in last["projection"].get("stop",{})),"ending of a later edition")
-    pool,owners,blocks=triples[-1]
-    account=dict(minima=end,cleanup="PASS",evidence="ok",pool_acquired=pool,pool_released=0,pool_released_at_close=pool,owners_acquired=owners,
-                 owners_released=owners,held_before_close=0,held_by_walk=0,backstop_releases=0,abandoned_holders=0,residual_blocks=0,
-                 raw_S2=dict(blocks_allocated=blocks,blocks_freed=blocks,final_acquired=pool+owners,final_released=pool+owners))
-    return dict(row,account=account,cleanup="PASS",edition=edition(row["profile"]),terminal_class=ending[0],comparison=ending[1])
+    return dict(row,account=closed(triples[-1],end),cleanup="PASS",edition=edition(row["profile"]),terminal_class=ending[0],comparison=ending[1])
+
+
+def closed(triple,end):
+    """The whole account of a run that closes clean and has acquired these holds, owners and blocks."""
+    pool,owners,blocks=triple
+    return dict(minima=end,cleanup="PASS",evidence="ok",pool_acquired=pool,pool_released=0,pool_released_at_close=pool,owners_acquired=owners,
+                owners_released=owners,held_before_close=0,held_by_walk=0,backstop_releases=0,abandoned_holders=0,residual_blocks=0,
+                raw_S2=dict(blocks_allocated=blocks,blocks_freed=blocks,final_acquired=pool+owners,final_released=pool+owners))
+
+
+def long_row(spec,load):
+    """The one row of a long table that this plan names. It ends in a result: a run that stops shows no agreement, so it can't count."""
+    item=spec["controls"]
+    raw=load(item)
+    require(len(raw)==item["bytes"] and digest(raw)==item["sha256"],"controls")
+    found=[r for r in decode(raw)["rows"] if (r["variant"],r["observer"],r["build_mode"])==(spec["variant"],spec["observer"],spec["mode"])]
+    require(len(found)==1,"unique expectation")
+    row,=found
+    require(spec["plant"] is None and not {"minima","healthy_minima"}&set(spec) and LONG_SUITES.get(row["suite"])==row["profile"]==spec["profile"],"long row")
+    require(row["exit"]==0 and row["ends"]=="result" and "only_reports" not in row and row["purchases"]==2,"a long row without a result")
+    stream,last=row["stream"],row["end"]
+    require(set(stream)=={"bytes","sha256","records"} and type(last) is list and len(last)==3 and
+            all(type(n) is int and 0<n<2**63 for n in (stream["bytes"],stream["records"],*last)),"long row value")
+    require(spec["expected"]==stream and all(row["source"][k]==spec["source"][k] for k in ("bytes","sha256")),"long row binding")
+    return dict(row,account=closed(last,dict(zip(("pool_acquired","owners_acquired","blocks_allocated"),last))))
 
 
 def expectations(spec,load):
-    """Resolve the independent plan before spawn and again from bound replay bytes."""
+    """Resolve the independent plan before spawn and again from bound replay bytes. A long row has no stream and no floors to give."""
+    if spec.get("answer")==LONG:
+        return long_row(spec,load),None,None,None
     return resolved_expectations(spec,load)[:4]
 
 
