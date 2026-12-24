@@ -37,7 +37,7 @@ Then test, and in the repository `git fetch C:\LoomBuild\after after-the-freeze`
 | F | `compiler/m2/development/layout_writer_test.py`, then with `--faults` | `0 wrong`; `20 of 20` | yes |
 | G | `compiler/m2/development/a4_real.py NEW_FOLDER EV` | `PASS 12 runs of 12 due` | no, needs gcc on Linux |
 | H | `compiler/linux_compile_test.py EV` | `All passed.` | no |
-| I | `docs/start/check_pages.py` | `… as printed, 0 not`: 520 with all, 290 with none | no |
+| I | `docs/start/check_pages.py` | `… as printed, 0 not`: 520 with all, 291 with none | no |
 | J | with i: RUN.md's `build` into `../loom-linux`, then `docs/start/prove/check_page.py` | `as they say` | no |
 | K | with n: `node playground/test/edition4.mjs`; `node playground/test/compare.mjs --reference EV` | `all as worked out by hand`; nine parts, `0 differ` in each | yes |
 
