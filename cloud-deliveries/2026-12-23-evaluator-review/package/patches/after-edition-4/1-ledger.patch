@@ -1,0 +1,570 @@
+diff --git a/reference/ocaml/README.md b/reference/ocaml/README.md
+index ebf4e06f28f11f07cb9ba3dd49f31dda53121783..7b06ba8c4b6ff906ffbfb027d91f132a01cd53e4 100644
+--- a/reference/ocaml/README.md
++++ b/reference/ocaml/README.md
+@@ -98,3 +98,7 @@ The evaluator goes back to a caller through a continuation and gives each call a
+ The suite `a3b` holds 23 starts of edition 3 and one of edition 2. A reviewer wrote the first eight, for this profile: they wrote the expected steps, balances and evidence from the edition's pages before running them. Seven of them have a none that an analysis returned for a subject of another choice: as a tuple field, as a case payload, as an earlier argument, and under a head. It has `origin` alone as a field, as a payload and in pending work, and `origin` with `paid_event` at the quote of a call. Three starts have a jump: `the-caller-waits` and `the-caller-reads-on` need the caller's own holders after it, and `an-argument-that-calls` has a self call that is no jump. What a jump releases, and in which order, no record shows.
+ 
+ Thirteen more starts each see a fault that the suites passed before. `compare21-F` compares 2 with 1. In `Back-to-an-earlier-rule` a self call has to try the rules from the first again. In `Two-rules-fit` both rules fit and the first one counts. `Analysis-below-length` is refused before entry, in a definition that a call reaches. `Another-canonical` and `Another-hash` are refused for a label other than `K0` and `H0`, and so are the two with `-a3a` for the other profile. `Other-labels-before-E3` has the same labels under `a2-pair` and runs. `run.py` binds exit 2 and the message of the five refused starts in `REFUSALS`. `03-loop` and `08-constants` form equal values several times. The k-th value formed is value k, equal to an earlier one or not, and no line of edition 3 has `interned`. In `Value-outlives-its-holder` a field, a payload and a value that stands twice in one tuple are still read after the value that held them has gone, a get outside its tuple takes no number, and a length equals a number of the document. In `Self-call-in-a-let-then-one-value-twice` a let has a self call as its initializer, which is no jump, and the jump after it passes one value as both arguments.
++
++## The kept test
++
++`python -I -B reference/ocaml/tests/kept.py EVALUATOR` ends with `PASS` in a few seconds, on Windows and on Linux. EVALUATOR is the regular image. It asks for what the sealed set of edition 3 and the 13 suites let pass: a slot far into a tuple, names that are nearly equal, letters that a record has to escape, numbers around the ends of a limb, and a loop that may not need more memory when it runs ten times as long. Each program there names its own answer. Run it after every change of the evaluator.
+diff --git a/reference/ocaml/run.py b/reference/ocaml/run.py
+index 7a5c620e26bf77fcc653fd0868ba6d4851ed7fe3..b3de082b462dcfee3948ae2a018a01de5a4a506d 100644
+--- a/reference/ocaml/run.py
++++ b/reference/ocaml/run.py
+@@ -261,7 +261,7 @@ bdbb254f4d14c5e4faa48dcf2ef91f9ecc5c5e8d1cd24c24f13f3c6054881dc1 81526 admission
+ 2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037 759 admission.mli
+ fb984ec71fcbb9d862eb00535c9ff78fdf544c4db6c4ebaa762f02ed7910f245 15515 arithmetic.ml
+ f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
+-3f6364fc65f7b330bb372536b5b0fa445bd70d442e74e1ac0706ea379b542430 13294 core.ml
++ecc498dea64680739059b5a0ab555c7775bd1ed41268cbc32bd60db2eedfe5f0 13472 core.ml
+ 54baeb92ed3c59575658d87676def62dbb12ca356c618178ab64ec5302e517d7 2194 core.mli
+ ba71a50eb8f81ec0649331df419b4085bb2eae3567411e99a0a119a53bc1d483 31327 driver.ml
+ 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
+@@ -299,7 +299,7 @@ REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811
+  'admission.ml': (64896, '64e37d621fc55ecac49c916cfb5f70cc504b09d56e12af36504e461a2f86d99e'),
+  'arithmetic.ml': (12711, '44f3de685b4313948667c563a72091b2bd676df87f81cecc752e964e194506f7'),
+  'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
+- 'core.ml': (10847, '3c26eb68b5c7667dcdd7ed9ef6d739be0af41d76afaf5f70a70efc5f7ca8b2d1'),
++ 'core.ml': (11025, '7ffa2107a79e0d91af49352660a0d4e5d47647722400aae45ab351bdd642242a'),
+  'core.mli': (2011, '0c63e774c7c0bcaed068b15f0a946987f6954f32b34bb6f68e4ae630b7452282'),
+  'driver.ml': (19564, 'b8bfe80c13f78586f2d2d9ed303912eaf52dc31df6035abb7205ae6c99eac445'),
+  'json_in.ml': (5504, 'ee94f2e06f92b4e05f2292ee2b17c5cb6f7e75359fc8b73bac8395029320dae1'),
+@@ -645,7 +645,7 @@ SITE_TABLES = {'program': (224458, 'c2543c8a72112a4d1ce00d579bcf69afa2923669bacf
+ PROBE_SOURCES = {'admission.mli': (759, '2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037'),
+  'admission.ml': (91779, '3b14f3edd46b8c0ae6e4d6d5af19b7c505a7627e59cde6756883e2c29cebb5d3'),
+  'arithmetic.ml': (15559, '7d8a5963a3aaf5971602d3fba5afeaef671ef7711374868c527cdefe7b892abd'),
+- 'core.ml': (13512, '91ad426a0734e90d636cc0c004f7d1e98a91f22942b249414c122f4ce2813aff'),
++ 'core.ml': (13690, 'bf6536a91d7a6cb88f28074510c26c6644c5ad91a1550dfe50d8b5c39ac8ba1c'),
+  'driver.ml': (32621, '0429f722139605cc5b2e8f7f71428ba249c92e9518d0f2cbc477c86639c08176'),
+  'program.ml': (571937, '048d097aa5b2ddda114e979b744bc1f683786b3aa0ef8749689fba8a60c00bbb'),
+  'resolved_graph.ml': (8630, '89f594ae0f972b9e902c9e494820d8f0c0cd2002a3d6ad53a58b187b8e7c5178')}
+diff --git a/reference/ocaml/src/core.ml b/reference/ocaml/src/core.ml
+index 8c92cad2ecd3a13cb152ac62f7a7557350f014eb..70d9e48c9216c9abb74bb49ccc2ea97f4c09a9c1 100644
+--- a/reference/ocaml/src/core.ml
++++ b/reference/ocaml/src/core.ml
+@@ -207,7 +207,9 @@ let install v h site publication prepare =
+         remaining = (Nat.sub_trunc grant_w next_w, Nat.sub_trunc grant_c next_c);
+         total = (next_w, next_c);
+         latest = (w, c);
+-        reversed_entries = (site, record) :: before.ledger.reversed_entries
++        (* A strict account keeps its last entry alone, so a long run needs no
++           more room. Nobody asks it for [prefix] or [records]. *)
++        reversed_entries = (site, record) :: (if a.strict_stop then [] else before.ledger.reversed_entries)
+       } in
+       { ledger; publication; status = Idle }
+     with exn ->
+diff --git a/reference/ocaml/tests/kept.json b/reference/ocaml/tests/kept.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c6bbd786468b421c77f4acf0c2355d435da0994
+--- /dev/null
++++ b/reference/ocaml/tests/kept.json
+@@ -0,0 +1,290 @@
++{
++ "slots-formed-1": {
++  "ordinary": [
++   0,
++   17773,
++   "17098b187fe7c2ae0de4e40da8282856b93b2cb6b4f086904a1f7084347e1f09"
++  ],
++  "linked-exact": [
++   0,
++   17879,
++   "e8c5734f724a3708ffd94efd0bf6ae73864d9443915922d17ad73203b3f4758e"
++  ]
++ },
++ "slots-admitted-1": {
++  "ordinary": [
++   0,
++   12188,
++   "955a41aff30c395459e60b296ca7711a67804486f89d36137f6dd569f41fa2d3"
++  ],
++  "linked-exact": [
++   0,
++   12282,
++   "30ee6b66402dadc4164dfb9d654351f243184e14510c3f6259451ba058c54393"
++  ]
++ },
++ "slots-formed-2": {
++  "ordinary": [
++   0,
++   29586,
++   "51be03055daed3aa2c5d55c058479a00cc3a0a881905fd06b0d1d88b0156b5af"
++  ],
++  "linked-exact": [
++   0,
++   29716,
++   "4d75b6eee3e943e44ef12ae5d4320642ae25854fb582348816fc210b15bcc474"
++  ]
++ },
++ "slots-admitted-2": {
++  "ordinary": [
++   0,
++   21097,
++   "7bb789aaf8d26e6f5fb0d77db0203ac9e36b15525b177b0488fdff8785671138"
++  ],
++  "linked-exact": [
++   0,
++   21211,
++   "79641f1ba664e11873e76e3b8d1012d1817dd14caa1f270e00e77df03cff1d8c"
++  ]
++ },
++ "slots-formed-6": {
++  "ordinary": [
++   0,
++   89586,
++   "80beaf42b672b3f33e0a9eba0a0e5cc89954c2796842e22edf8d38dbdfdf5670"
++  ],
++  "linked-exact": [
++   0,
++   89812,
++   "43e39c1010a6829a38407c21653404e7a99e083c6da58cb2df9baf5d6eea8ae0"
++  ]
++ },
++ "slots-admitted-6": {
++  "ordinary": [
++   0,
++   66319,
++   "0beab38c38e353e20852ebb5007524bb5f05dddc176efa5be887b04b44213a33"
++  ],
++  "linked-exact": [
++   0,
++   66513,
++   "f6ccdabf0702de7e81c961a5c436bda095aaf592879ab0f345f8286144d7d59c"
++  ]
++ },
++ "slots-formed-7": {
++  "ordinary": [
++   0,
++   107777,
++   "9621d3f08450748a739193867e646fe332ad8a6595ffa7916bb0121e692d23c0"
++  ],
++  "linked-exact": [
++   0,
++   108027,
++   "e5034096835efda07248d5b2b91befee1b7d4ee95bb079379fc3273d40f4cb6d"
++  ]
++ },
++ "slots-admitted-7": {
++  "ordinary": [
++   0,
++   80020,
++   "e54f1a1a9ad0143269c5b644c3153d7d246b1b64c675801821d8568812781fb0"
++  ],
++  "linked-exact": [
++   0,
++   80234,
++   "ff08ea87fc60ce894ac351f23dd745f127540c6cca3fbd4275c81081539c423a"
++  ]
++ },
++ "slots-formed-8": {
++  "ordinary": [
++   0,
++   127262,
++   "4ecd1f3bf048a4dcdcfa3fb68be77fcd31c2437118450618246312fa44fea9ca"
++  ],
++  "linked-exact": [
++   0,
++   127536,
++   "05fa3dce6552e8e7ebd6911ce79aa636d39e4c10272e94f5e3b64a43fe45a01c"
++  ]
++ },
++ "slots-admitted-8": {
++  "ordinary": [
++   0,
++   94677,
++   "8ff254256299cf614c847b1c790a5d68edd125df2177326891ca5192060770f3"
++  ],
++  "linked-exact": [
++   0,
++   94911,
++   "af59d4208fc1c0b8be8d31bbcb5887b0f130656a44cb3895ce6dd3ead0d48d29"
++  ]
++ },
++ "slots-formed-9": {
++  "ordinary": [
++   0,
++   148055,
++   "33acbea0a97b57c328c03f8afb0648ad00f67f6c34f2daa86588c222fb3d6a00"
++  ],
++  "linked-exact": [
++   0,
++   148353,
++   "e5d28df43bf27ddb14b037763cfd757fcff8f089ad549f6f2cf69d24922a9899"
++  ]
++ },
++ "slots-admitted-9": {
++  "ordinary": [
++   0,
++   110301,
++   "72d040ed1de4516a4b6e3b2ea90e659119fa6332ccf54a5694e67a0a0dba5cfc"
++  ],
++  "linked-exact": [
++   0,
++   110555,
++   "b85ca701f993dbcb50c71ac7601e12a9e9061b854a82336e69bef8de98cdf374"
++  ]
++ },
++ "slots-formed-40": {
++  "ordinary": [
++   0,
++   1442079,
++   "6302f1ff5f6b2c3b8a9c9bf4c86f0d4324b466dcb1f889f220c5a340b695fb0c"
++  ],
++  "linked-exact": [
++   0,
++   1443121,
++   "8085975c9345316439ba127d1b7fa2cf50e8e9cc408f46d3823268cb964aceed"
++  ]
++ },
++ "slots-admitted-40": {
++  "ordinary": [
++   0,
++   1082127,
++   "079de6cda2504b734086d471c7ab8dbaa54bb12c25c72844661c325dfc463a89"
++  ],
++  "linked-exact": [
++   0,
++   1083001,
++   "0a8327030c8ffe566b13fde3942a495d882d8771fddc11690bf7ac03fb325725"
++  ]
++ },
++ "numbers": {
++  "ordinary": [
++   0,
++   2295213,
++   "45197e28ea3059e41df3995e547d93d6f09d32ac550f6cad522510f14832fe7f"
++  ],
++  "linked-exact": [
++   0,
++   2296435,
++   "b638cfaa72020fbdc7239f37a4d713004f2d75c30e20f42d4b54eaf78f8611bb"
++  ]
++ },
++ "names-of-one-hash": {
++  "ordinary": [
++   0,
++   9567,
++   "a82bd68a86f145d865147ff52a07b957d83772a516e21b0960cf46c6d4c32327"
++  ],
++  "linked-exact": [
++   0,
++   9665,
++   "d6b5bf27360c6060af4a35a79903fca738a5073b6189bf6cb0abe1da359d00ab"
++  ]
++ },
++ "names-of-one-hash-turned": {
++  "ordinary": [
++   0,
++   9567,
++   "a8cbc40a6d47e6447fca1d2aa70f8cf1cfa4b2486154f889bddda0c42caa38ab"
++  ],
++  "linked-exact": [
++   0,
++   9665,
++   "4b864975e3a72f629874fc9232d45451ae7d6024ef7f73e3003aef0daf0de31e"
++  ]
++ },
++ "names-alike-at-the-start": {
++  "ordinary": [
++   0,
++   52568,
++   "2a9ae28bf27a13319c2f307dea5ba31558e51281c7f901605bb7793e43fc1cd2"
++  ],
++  "linked-exact": [
++   0,
++   52750,
++   "d8fa9fbe012946fe64ce647d9384305cfaaacd24c5d253784b96ee2c47076a31"
++  ]
++ },
++ "names-in-capitals": {
++  "ordinary": [
++   0,
++   19823,
++   "6f68ad7c1e9a0b20adee8f376a44293d349ab8870340f2f87b4dec921e890b8c"
++  ],
++  "linked-exact": [
++   0,
++   19957,
++   "ab1a07e369479b7c535a41981e4870cfa8b2459f3beb1a9e0dca28e9c01f32d7"
++  ]
++ },
++ "names-with-other-letters": {
++  "ordinary": [
++   0,
++   67726,
++   "0eb7ab5603bc67e248cb31d85964e1d667c66f2358475a5dfa2bdc56609bf6ef"
++  ],
++  "linked-exact": [
++   0,
++   67968,
++   "9863a7c5b78c0d345c9b265ee2a7676e750c2c3ccad1cd4da01ade7a4423330a"
++  ]
++ },
++ "hash-two-definitions": {
++  "ordinary": [
++   0,
++   7992,
++   "7e6fb52dba73f6ac21926d2de90dd5fdceab1086bb9a2c2bbae88b682343e33f"
++  ],
++  "linked-exact": [
++   0,
++   8074,
++   "4b3f2d210a6835995eee1a121414a1a732e265e4bbc4b9716abbed41d701d9f8"
++  ]
++ },
++ "hash-parameters": {
++  "ordinary": [
++   0,
++   15657,
++   "309ccc24725bcd8236e18b1a3e571efe6e83e8dcc04e368c1aa744005b0ffa52"
++  ],
++  "linked-exact": [
++   0,
++   15751,
++   "41210fb4382d6a4c0ffdfbaf570c6e6c2ddb0d109c1d5e858328d74f48608af7"
++  ]
++ },
++ "names-alike-to-byte-9": {
++  "ordinary": [
++   0,
++   9908,
++   "ac00041d65154fd3b3205980d9b57fb824d247c2103e3becbd071564906074c9"
++  ],
++  "linked-exact": [
++   0,
++   9990,
++   "f870bb9b0b3bb94af224b15ea651ba2731cb6c345ad32a7ba42b62b716c101ef"
++  ]
++ },
++ "branches-022-with-else": {
++  "ordinary": [
++   0,
++   356,
++   "7876a8a77b4dce546464a35114f0307e2d38357e6a340f85d8a9f126eaa30f5e"
++  ],
++  "linked-exact": [
++   0,
++   360,
++   "d190a049031938ce6c98d68c85f1757bafa8de5f495ac7354ee3e1799a87ed2c"
++  ]
++ }
++}
+diff --git a/reference/ocaml/tests/kept.py b/reference/ocaml/tests/kept.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..61d044210bd6079ed53506a0bba164d26bb82f38
+--- /dev/null
++++ b/reference/ocaml/tests/kept.py
+@@ -0,0 +1,210 @@
++"""Tests of the reference evaluator for what the sealed set of edition 3 and the 13 suites let pass. Windows and Linux.
++
++    python -I -B kept.py EVALUATOR            exit 0 and PASS, or 1 and FAILED with a line for each fault
++    python -I -B kept.py EVALUATOR digests    prints the table of kept.json as this evaluator gives it
++
++EVALUATOR is the regular image. Each program names its own answer here, worked out from the rules of the edition; kept.json has the exit, the length and
++the SHA-256 of the whole record for both observers. A run's memory is measured too: a loop that takes ten times as long must not need more."""
++import concurrent.futures as cf, ctypes, hashlib, json, os, subprocess, sys, threading
++from pathlib import Path
++
++OBSERVERS = ("ordinary", "linked-exact")
++SHORT, LONG, MORE = 400, 4000, 2500             # turns, and the KB that the longer loop may need more; an evaluator that keeps its payments needs some 9,000 more
++
++
++def doc(definitions, pool, parameter="k0", declarations=(), grant=(10**9, 10**9), selection=("main", "entry", 1), builtin=(), profile="a3b-pair"):
++    return dict(batch="kept", start="K", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=profile), export="b", program="P",
++                schedule="no-external-interruption", scope="serial-root"), pool=dict({"k0": 0, "k1": 1}, **pool), admissions={"h": parameter}, offered=["h"], grant=dict(W=grant[0], C=grant[1]),
++                declarations=[list(d) for d in declarations], program=dict(entry="main", definitions=definitions), selection=list(selection), builtin_pool=list(builtin))
++
++
++def fn(root, sites, *parameters):
++    return dict(parameters=list(parameters or ("p",)), root=root, sites=sites)
++
++
++def lit(name="k1"):
++    return ["literal", name]
++
++
++def shown(values):
++    return "\u27e8%s\u27e9" % ",".join(map(str, values))
++
++
++def every_slot(n, formed):
++    """A tuple of n numbers, 100 on, is read at each place, and the answers make a tuple again. The tuple comes from the program or from the input."""
++    pool = {"v%d" % j: 100 + j for j in range(n)}; pool.update(("i%d" % j, j) for j in range(2, n)); pool["row"] = ["tuple", ["v%d" % j for j in range(n)]]
++    sites = dict(all=["tuple", ["g%d" % j for j in range(n)]])
++    for j in range(n):
++        sites.update({"g%d" % j: ["get", "t%d" % j, "i%d" % j], "t%d" % j: ["local", "main.r" if formed else "main.p"], "i%d" % j: lit("i%d" % j if j > 1 else "k%d" % j)})
++    if formed:
++        sites.update({"r": ["let", "made", "all"], "made": ["tuple", ["m%d" % j for j in range(n)]], **{"m%d" % j: lit("v%d" % j) for j in range(n)}})
++    return doc(dict(main=fn("r" if formed else "all", sites)), pool, "k0" if formed else "row"), shown(range(100, 100 + n))
++
++
++def sums(values):
++    """x + 1 for each x, as a tuple."""
++    sites = dict(all=["tuple", ["s%d" % j for j in range(len(values))]])
++    for j in range(len(values)):
++        sites.update({"s%d" % j: ["prim", "add", ["a%d" % j, "b%d" % j]], "a%d" % j: lit("v%d" % j), "b%d" % j: lit()})
++    return doc(dict(main=fn("all", sites)), {"v%d" % j: x for j, x in enumerate(values)}, grant=(2**62 - 1, 10**27 + 5)), shown(x + 1 for x in values)
++
++
++def names(sites):
++    """Each site has a number of its own. The answer says which site was found under which name."""
++    return doc(dict(main=fn("all", dict({s: lit("v%d" % j) for j, s in enumerate(sites)}, all=["tuple", list(sites)]))), {"v%d" % j: 100 + j for j in range(len(sites))}), shown(range(100, 100 + len(sites)))
++
++
++X, Y = "n014912", "n034610"                     # two names with one Hashtbl.hash
++call = lambda name, n=1: fn("r", dict({"r": ["call", name, ["a%d" % j for j in range(n)]]}, **{"a%d" % j: lit() for j in range(n)}))
++CHOICE = dict(pool={"e": ["tuple", []], "none": ["case", "option", 2, 0, "e"], "c2": ["case", "ch", 3, 2, "k0"]}, parameter="c2", declarations=[("ch", 3)], builtin=["e", "none"])
++
++
++def branches(numbers, other):
++    sites = {"r": ["case_of", "s", "ch", [[n, "b%d" % j] for j, n in enumerate(numbers)], "w" if other else None], "s": ["local", "main.p"], **{"b%d" % j: lit("k%d" % (j % 2)) for j in range(len(numbers))}}
++    return doc(dict(main=fn("r", dict(sites, w=lit()) if other else sites)), **CHOICE)
++
++
++def shared_out_of_scope():
++    """An older start: one written place stands under a let that binds its name, and beside it."""
++    d = doc(dict(main=fn("n0", dict(n0=["prim", "divmod", ["n1", "n3"]], n1=["let", "n2", "n3"], n2=lit("one"), n3=["local", "main.n1"]))), {}, "one", grant=(4096, 3), selection=("main", "n0", 1), builtin=["u0", "u1"], profile="b8-pair")
++    return dict(d, fixture_key="kept/K@B8", admission_mode="program-choice-roots", pool=dict(one=["natural", 1, "1"], u0=["tuple", []], u1=["case", "option", 2, 0, "u0"]))
++
++
++def reserved(faults):
++    """A reserved tree of pairs whose last entry breaks two rules: `faults` of them in all, in 18 levels."""
++    pool = {"bad": ["case", "nowhere", 1, 1, "k0"]}; roots = []
++    for j in range(17):
++        pool["t%d" % j] = ["tuple", ["t%d" % (j - 1)] * 2] if j else ["tuple", ["bad"]]
++        roots += ["t%d" % j] * (faults // 2 >> j & 1)
++    return doc(dict(main=fn("r", dict(r=lit()))), pool, builtin=roots)
++
++
++# name: (document, the answer) or (document, None, words that the refusal must have). The second kind ends with exit 2 and no record.
++PROGRAMS = {
++    **{"slots-%s-%d" % ("formed" if f else "admitted", n): every_slot(n, f) for n in (1, 2, 6, 7, 8, 9, 40) for f in (True, False)},
++    "numbers": sums([x + d for x in (2**29, 2**30, 2**59, 2**60, 2**61, 2**62, 2**63, 2**64, 2**90, 10**9, 10**18, 10**27, 7 * 10**27 + 10**9, 10**45) for d in (-2, -1, 0, 1)]),
++    "names-of-one-hash": names([X, Y]), "names-of-one-hash-turned": names([Y, X]),
++    "names-alike-at-the-start": names([w + e for w in ("abcdefg", "abcdefgh", "w" * 299) for e in ("1", "2", "12")]),
++    "names-in-capitals": names(["Site", "site", "SITE", "\u00e9", "\u00c9"]),
++    "names-with-other-letters": names(["a b", " a", "a", "a ", "~", "/", "~1", "\u007f", "\u00e9", "e\u0301", "\u6570", "\U0001d54a", "0", "00"]),
++    # The eleven corners of dot/0378, chosen by its reviewer
++    "hash-unknown-definition": (doc({"main": call(Y), X: fn("r", dict(r=["local", X + ".p"]))}, {}), None, "/program/definitions/" + Y),
++    "hash-two-definitions": (doc({"main": call(Y), X: fn("r", dict(r=lit("k0"))), Y: fn("r", dict(r=["local", Y + ".p"]))}, {}), "1"),
++    "hash-parameters": (doc(dict(main=call("f", 2), f=fn("r", dict(r=["prim", "sub", ["x", "y"]], x=["local", "f." + X], y=["local", "f." + Y]), X, Y)), {}), "0"),
++    "names-alike-to-byte-9": (doc(dict(main=fn("r", dict(r=["prim", "sub", ["abcdefgh1", "abcdefgh2"]], abcdefgh1=lit(), abcdefgh2=lit("k0")))), {}), "1"),
++    "one-spelling-two-binders": (doc(dict(main=call("f"), f=dict(parameters=["q"], rules=[dict(patterns=[["var", "b0"]], body="r0")], sites=dict(r0=["case_of", "s", "option", [[0, "x"], [1, "y"]], None], s=lit("none"),
++                                 x=["local", "f.r0.b0"], y=lit("k0")))), **CHOICE), None, "/program/definitions/f/sites/x/1"),
++    "scope-ends-before-the-next-let": (doc(dict(main=fn("r", dict(r=["tuple", ["l", "m"]], l=["let", "i", "b"], i=lit(), b=["local", "main.l"], m=["let", "j", "c"], j=lit(), c=["local", "main.l"]))), {}), None, "/program/definitions/main/sites/c/1"),
++    "repeated-parameters-pqp": (doc(dict(main=call("f", 3), f=fn("r", dict(r=lit()), "p", "q", "p")), {}), None, "/program/definitions/f/parameters/2"),
++    "branches-022-with-else": (branches([0, 2, 2], True), "duplicate-branch-number"),
++    "branches-01010": (branches([0, 1, 0, 1, 0], False), None, "4 pre-entry faults"),   # three numbers again, and case 2 has no branch
++    "place-out-of-scope": (shared_out_of_scope(), None, "/program/definitions/main/sites/n3/1"),
++    "two-faults-definition-and-site": (doc(dict(main=fn("r", dict(r=["tuple", ["m", "n"]], m=["call", "gone", []], n=["length", "gone"]))), {}), None, "/program/definitions/gone"),
++    # The place that a message names is a pointer into the file: ~ is written ~0, and / is ~1
++    "place-with-both-escapes": (doc({"main": call("a~/b~1"), "a~/b~1": fn("~/", {"~/": ["length", "/~"]})}, {}), None, "/program/definitions/a~0~1b~01/sites/~1~0"),
++    "reserved-faults-100000": (reserved(100000), None, "100000 pre-entry faults"),
++    "reserved-faults-100002": (reserved(100002), None, "100000"),
++}
++# A run's name of the older starts can have any letter, and stands in each of their lines.
++OLDER = ["ordinary", hashlib.sha256((Path(__file__).resolve().parents[1] / "add-descriptor.json").read_bytes()).hexdigest(), "1" * 64, "1" * 64, "obtained", "0", "32", "3", "normal", "add.site", "add.site", "Add", "5", "3", "none"]
++LETTERS = ['"', "\\", "\\\\", 'a"b\\c', '""x', "".join(map(chr, range(1, 32))), "\x1fa", "a\x7fb", "x\x01y\x02"]
++
++
++def ask(evaluator, d, observer):
++    raw = json.dumps(d, ensure_ascii=False).encode("utf-8")
++    p = subprocess.run([evaluator, d.get("fixture_key", d["batch"] + "/" + d["start"]), observer, "program-stdin", str(len(raw))], input=raw, capture_output=True, timeout=60)
++    return p.returncode, p.stdout, p.stderr.decode("utf-8", "replace").replace("\r\n", "\n")
++
++
++def answer(record):
++    """The value as the last line writes it, or what kind of report it is."""
++    last = json.loads(record.splitlines()[-1])
++    if last["kind"] == "pre-entry":
++        return last["report"]["detail"]
++    end = last["projection"]
++    return str(end["result"]) if "result" in end else "no value: %s" % sorted(end)
++
++
++def loop(turns):
++    walk = fn("look", {"look": ["case_of", "test", "order", [[1, "done"]], "again"], "test": ["prim", "compare", ["i1", "z"]], "i1": ["local", "walk.i"], "z": lit("k0"), "done": ["local", "walk.s"],
++                       "again": ["call", "walk", ["less", "more"]], "less": ["prim", "sub", ["i2", "o"]], "i2": ["local", "walk.i"], "o": lit(), "more": ["prim", "add", ["s1", "i3"]],
++                       "s1": ["local", "walk.s"], "i3": ["local", "walk.i"]}, "i", "s")
++    return doc(dict(main=fn("r", dict(r=["call", "walk", ["x", "z"]], x=["local", "main.p"], z=lit("k0"))), walk=walk), dict(n=turns), "n")
++
++
++def most_memory(p):
++    """KB, the most that the process has held so far."""
++    if os.name != "nt":
++        with open("/proc/%d/status" % p.pid) as f:
++            return next((int(l.split()[1]) for l in f if l.startswith("VmHWM")), 0)
++
++    class Counters(ctypes.Structure):
++        _fields_ = [("cb", ctypes.c_ulong), ("faults", ctypes.c_ulong), *((n, ctypes.c_size_t) for n in ("peak", "now", "a", "b", "c", "d", "pagefile", "peak_pagefile"))]
++    c = Counters(); c.cb = ctypes.sizeof(c); read = ctypes.WinDLL("kernel32").K32GetProcessMemoryInfo
++    read.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong]
++    if not read(int(p._handle), ctypes.byref(c), c.cb):
++        raise OSError("the memory of the evaluator can't be read")
++    return c.peak // 1024
++
++
++def memory(evaluator, turns):
++    """KB, exit, bytes of the record, its last line. Measured while the evaluator waits for us to take its record."""
++    raw = json.dumps(loop(turns)).encode()
++    p = subprocess.Popen([evaluator, "kept/K", "ordinary", "program-stdin", str(len(raw))], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
++    threading.Thread(target=lambda: (p.stdin.write(raw), p.stdin.close()), daemon=True).start()
++    most, size, tail = 0, 0, b""
++    while piece := p.stdout.read(1 << 16):
++        size += len(piece); tail = (tail + piece)[-4000:]
++        try:
++            most = max(most, most_memory(p))
++        except FileNotFoundError:               # it has ended since
++            pass
++    return most, p.wait(), size, tail.splitlines()[-1]
++
++
++def main(evaluator, mode):
++    evaluator, bad = str(Path(evaluator).resolve()), []
++    with cf.ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
++        got = dict(zip([(n, o) for n in PROGRAMS for o in OBSERVERS], pool.map(lambda x: ask(evaluator, PROGRAMS[x[0]][0], x[1]), [(n, o) for n in PROGRAMS for o in OBSERVERS])))
++    table = {n: {o: [got[n, o][0], len(got[n, o][1]), hashlib.sha256(got[n, o][1]).hexdigest()] for o in OBSERVERS} for n in PROGRAMS if PROGRAMS[n][1] is not None}
++    if mode == "digests":
++        print(json.dumps(table, indent=1)); return 0
++    stored = json.loads(Path(__file__).with_name("kept.json").read_bytes())
++    if set(stored) != set(table):
++        bad.append("kept.json has other programs: %s" % sorted(set(stored) ^ set(table)))
++    for (name, observer), (code, record, said) in got.items():
++        where = "%s %s: " % (name, observer); want = PROGRAMS[name][1]
++        if want is None:
++            if code != 2 or record or PROGRAMS[name][2] not in said:
++                bad.append(where + "exit %d, %d bytes of record, %r" % (code, len(record), said[-300:]))
++        elif code or said:
++            bad.append(where + "exit %d, %r" % (code, said[-300:]))
++        elif answer(record) != want:
++            bad.append(where + "%s, not %s" % (answer(record)[:200], want[:200]))
++        elif table[name][observer] != stored.get(name, {}).get(observer):
++            bad.append(where + "another record, %d bytes" % len(record))
++    plain = subprocess.run([evaluator, "plain", *OLDER], capture_output=True, timeout=60).stdout
++    escaped = lambda s: "".join("\\" + c if c in '"\\' else "\\u%04x" % ord(c) if c < " " else c for c in s).encode()
++    for s in LETTERS:
++        p = subprocess.run([evaluator, s, *OLDER], capture_output=True, timeout=60)
++        if p.returncode or b'"run":"plain/' not in plain or p.stdout != plain.replace(b'"run":"plain/', b'"run":"' + escaped(s) + b"/"):
++            bad.append("the run named %r writes its name in another way" % s)
++    runs = [memory(evaluator, n) for n in (SHORT, LONG)]
++    for n, (most, code, size, last) in zip((SHORT, LONG), runs):
++        if code or json.loads(last)["projection"].get("result") != n * (n + 1) // 2 or not most:
++            bad.append("loop of %d turns: exit %d, %d KB, %r" % (n, code, most, last[-200:]))
++    if runs[1][2] < 9 * runs[0][2] or runs[1][0] - runs[0][0] > MORE:
++        bad.append("a loop of %d turns needs %d KB and one of %d needs %d KB; %d more are allowed" % (SHORT, runs[0][0], LONG, runs[1][0], MORE))
++    for line in bad:
++        print("FAILED", line)
++    print("%d programs, %d names of older runs, memory %d and %d KB" % (len(PROGRAMS), len(LETTERS), runs[0][0], runs[1][0]))
++    print("FAILED" if bad else "PASS")
++    return int(bool(bad))
++
++
++if __name__ == "__main__":
++    if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["digests"]):
++        raise SystemExit(__doc__)
++    getattr(sys, "set_int_max_str_digits", int)(0)
++    getattr(sys.stdout, "reconfigure", int)(errors="backslashreplace")
++    raise SystemExit(main(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else ""))

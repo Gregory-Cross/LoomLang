@@ -1,0 +1,71 @@
+diff --git a/reference/ocaml/tests/kept.json b/reference/ocaml/tests/kept.json
+index f6a04f9..5e723ef 100644
+--- a/reference/ocaml/tests/kept.json
++++ b/reference/ocaml/tests/kept.json
+@@ -239,6 +239,30 @@
+    "9863a7c5b78c0d345c9b265ee2a7676e750c2c3ccad1cd4da01ade7a4423330a"
+   ]
+  },
++ "many-sites": {
++  "ordinary": [
++   0,
++   4308273,
++   "974f2a9e3d41d2366ebb6b761932354440023070b2b97e6b8076c8511cd40014"
++  ],
++  "linked-exact": [
++   0,
++   4320347,
++   "23d80a829dbd250d30cc403cf998c7d4f19e584edc9c5fc4a63fd9eca7d3d155"
++  ]
++ },
++ "choices-that-differ-by-capitals": {
++  "ordinary": [
++   0,
++   9655,
++   "cc2cc7e06dff3aec5228f5408d1e7c39b4a756f78fa42cbced481ebf2ad10f57"
++  ],
++  "linked-exact": [
++   0,
++   9753,
++   "b6a608d4b92df659deae5573b324735d70a5a6aff0e2cb7a4f64931cc97b1e5a"
++  ]
++ },
+  "hash-two-definitions": {
+   "ordinary": [
+    0,
+diff --git a/reference/ocaml/tests/kept.py b/reference/ocaml/tests/kept.py
+index 21f5239..2c34824 100644
+--- a/reference/ocaml/tests/kept.py
++++ b/reference/ocaml/tests/kept.py
+@@ -64,6 +64,12 @@ def branches(numbers, other):
+     return doc(dict(main=fn("r", dict(sites, w=lit()) if other else sites)), **CHOICE)
+ 
+ 
++def many_sites(n):
++    """n nested let, 2n + 1 sites in one definition. The place that is looked up last stands last."""
++    sites = {"s%d" % j: ["let", "i%d" % j, "s%d" % (j + 1)] for j in range(n)}; sites.update({"i%d" % j: lit("k0") for j in range(n)}); sites["s%d" % n] = lit()
++    return doc(dict(main=fn("s0", sites)), {}), "1"
++
++
+ def shared_out_of_scope():
+     """An older start: one written place stands under a let that binds its name, and beside it."""
+     d = doc(dict(main=fn("n0", dict(n0=["prim", "divmod", ["n1", "n3"]], n1=["let", "n2", "n3"], n2=lit("one"), n3=["local", "main.n1"]))), {}, "one", grant=(4096, 3), selection=("main", "n0", 1), builtin=["u0", "u1"], profile="b8-pair")
+@@ -87,6 +93,9 @@ PROGRAMS = {
+     "names-alike-at-the-start": names([w + e for w in ("abcdefg", "abcdefgh", "w" * 299) for e in ("1", "2", "12")]),
+     "names-in-capitals": names(["Site", "site", "SITE", "\u00e9", "\u00c9"]),
+     "names-with-other-letters": names(["a b", " a", "a", "a ", "~", "/", "~1", "\u007f", "\u00e9", "e\u0301", "\u6570", "\U0001d54a", "0", "00"]),
++    "many-sites": many_sites(1500),
++    # Every line lists the choices as members of one object
++    "choices-that-differ-by-capitals": (doc(dict(main=fn("r", dict(r=["case", "A", 1, "s"], s=["case", "a", 0, "t"], t=lit()))), {}, declarations=[("A", 2), ("a", 2)]), "A.1(a.0(1))"),
+     # The eleven corners of dot/0378, chosen by its reviewer
+     "hash-unknown-definition": (doc({"main": call(Y), X: fn("r", dict(r=["local", X + ".p"]))}, {}), None, "/program/definitions/" + Y),
+     "hash-two-definitions": (doc({"main": call(Y), X: fn("r", dict(r=lit("k0"))), Y: fn("r", dict(r=["local", Y + ".p"]))}, {}), "1"),
+@@ -98,7 +107,7 @@ PROGRAMS = {
+     "repeated-parameters-pqp": (doc(dict(main=call("f", 3), f=fn("r", dict(r=lit()), "p", "q", "p")), {}), None, "/program/definitions/f/parameters/2"),
+     "branches-022-with-else": (branches([0, 2, 2], True), "duplicate-branch-number"),
+     "branches-01010": (branches([0, 1, 0, 1, 0], False), None, "4 pre-entry faults"),   # three numbers again, and case 2 has no branch
+-    "place-out-of-scope": (shared_out_of_scope(), None, "/program/definitions/main/sites/n3/1"),
++    "place-out-of-scope": (shared_out_of_scope(), None, "/program/definitions/main/sites/n3/1\n"),    # and nothing about the profile, which is known
+     "two-faults-definition-and-site": (doc(dict(main=fn("r", dict(r=["tuple", ["m", "n"]], m=["call", "gone", []], n=["length", "gone"]))), {}), None, "/program/definitions/gone"),
+     # The place that a message names is a pointer into the file: ~ is written ~0, and / is ~1
+     "place-with-both-escapes": (doc({"main": call("a~/b~1"), "a~/b~1": fn("~/", {"~/": ["length", "/~"]})}, {}), None, "/program/definitions/a~0~1b~01/sites/~1~0"),

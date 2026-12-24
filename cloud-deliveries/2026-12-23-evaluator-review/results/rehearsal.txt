@@ -1,0 +1,92 @@
+$ step.py state
+next can be 1 (after-edition-4); last done none
+exit 0
+$ step.py try 1
+REHEARSAL: no check_pins, no source gate, images of another system. Never for main
+applied 1-ledger.patch
+pinned acc0ad30cd91f21a 4848d61d0e091f46
+  ok     kept test
+  ok     edition 3, PASS
+  ok     edition 3, PASS, renamed
+  ok     edition 3, PASS, probe
+  ok     edition 3, PASS, probe, renamed
+  ok     edition 4
+  ok     edition 4, renamed
+  ok     edition 4, probe
+  ok     13 suites, regular
+  ok     13 suites, probe
+PASSED step 1 in 35 s. Next: python step.py commit 1
+exit 0
+$ step.py state
+next can be 2 (after-edition-4); last done 1 (after-edition-4); NOT COMMITTED, see git status
+exit 0
+$ step.py undo 2
+STOP no try of step 2 was made on this commit. Nothing was taken back
+exit 1
+$ step.py commit 1
+committed step 1 83491085cb1d5e46c9feaf0496a396a5bc374377
+exit 0
+$ step.py try 2
+REHEARSAL: no check_pins, no source gate, images of another system. Never for main
+applied 2-text.patch
+pinned b56b9694a98ca71d de3c4f4128ff16cf
+  ok     kept test
+  ok     edition 3, PASS
+  ok     edition 3, PASS, renamed
+  ok     edition 3, PASS, probe
+  ok     edition 3, PASS, probe, renamed
+  ok     edition 4
+  ok     edition 4, renamed
+  ok     edition 4, probe
+  ok     13 suites, regular
+  ok     13 suites, probe
+PASSED step 2 in 34 s. Next: python step.py commit 2
+exit 0
+$ step.py commit 2
+committed step 2 d7d053f3ad5e7709e93ea498f4c22779af2122ba
+exit 0
+$ step.py try 3
+REHEARSAL: no check_pins, no source gate, images of another system. Never for main
+applied 3-sites.patch
+pinned 821b174d0beea9f7 ece81e081ee421f6
+  ok     kept test
+  ok     edition 3, PASS
+  ok     edition 3, PASS, renamed
+  ok     edition 3, PASS, probe
+  ok     edition 3, PASS, probe, renamed
+  ok     edition 4
+  ok     edition 4, renamed
+  ok     edition 4, probe
+  ok     13 suites, regular
+  ok     13 suites, probe
+PASSED step 3 in 28 s. Next: python step.py commit 3
+exit 0
+$ step.py commit 3
+committed step 3 9b2898076d4cfb07d497db09837909d283450e76
+exit 0
+$ step.py try 4
+REHEARSAL: no check_pins, no source gate, images of another system. Never for main
+applied 4-words.patch
+pinned 91bf781900361c1b 323b58775c3384f8
+  ok     kept test
+  ok     edition 3, PASS
+  ok     edition 3, PASS, renamed
+  ok     edition 3, PASS, probe
+  ok     edition 3, PASS, probe, renamed
+  ok     edition 4
+  ok     edition 4, renamed
+  ok     edition 4, probe
+  ok     13 suites, regular
+  ok     13 suites, probe
+PASSED step 4 in 30 s. Next: python step.py commit 4
+exit 0
+$ step.py commit 4
+committed step 4 0f5f73739948fc647639cf1b2f5b0fb89c2b24a6
+exit 0
+$ step.py undo 4
+STOP no try of step 4 was made on this commit. Nothing was taken back
+exit 1
+$ step.py state
+next can be none; last done 4 (after-edition-4)
+exit 0
+5aaac24790bbf2796f315d6e544fcbbb82ab409c

@@ -1,0 +1,33 @@
+01 the older accounts lose their list, edition 3 keeps it          kept SEEN E3 -    suites SEEN
+      FAILED a loop of 400 turns needs 8336 KB and one of 4000 needs 18292 KB; 2500 more are allowed
+02 no account keeps more than its last entry                       kept -    E3 -    suites SEEN
+      
+03 a slow leak: every tenth payment stays                          kept -    E3 -    suites -
+      
+04 the letter of an escape is written again                        kept SEEN E3 -    suites -
+      FAILED the run named '"' writes its name in another way
+05 the control character 31 goes in as it is                       kept SEEN E3 -    suites -
+      FAILED the run named '\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f' writes i
+06 escapes in capital letters                                      kept SEEN E3 -    suites -
+      FAILED the run named '\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f' writes i
+07 two names of one object that differ by capitals count as one    kept -    E3 -    suites -
+      
+08 a piece of a long number one digit short                        kept SEEN E3 SEEN suites -
+      FAILED numbers ordinary: ⟨536870911,536870912,536870913,536870914,1073741823,1073741824,1073741825,1073741826,576460752303423487,576460752303423488,57
+09 numbers of two limbs through floating point                     kept SEEN E3 SEEN suites SEEN
+      FAILED numbers ordinary: exit 2, 'program: two pool references hold one natural: the pool is interned by content at /pool/v9\n'
+10 one table for all definitions                                   kept SEEN E3 SEEN suites SEEN
+      FAILED hash-unknown-definition ordinary: exit 2, 0 bytes of record, 'program: unbound local n014912.p at main.r at /program/definitions/main/sites/r/1
+11 the table takes only the first 1,024 sites                      kept -    E3 -    suites -
+      
+12 a missing site is reported at its definition                    kept SEEN E3 -    suites -
+      FAILED place-with-both-escapes ordinary: exit 2, 0 bytes of record, 'program: unknown site a~/b~1./~ at /program/definitions/a~0~1b~01\n'
+13 every older profile is called unknown                           kept -    E3 -    suites -
+      
+14 100,000 reserved faults are already too many                    kept SEEN E3 -    suites -
+      FAILED reserved-faults-100000 ordinary: exit 2, 0 bytes of record, 'program: the reserved roots have more than 100000 faults, each counted as often as
+15 a shared reserved entry counts its faults once                  kept SEEN E3 SEEN suites -
+      FAILED reserved-faults-100000 ordinary: exit 2, 0 bytes of record, 'program: the start has 2 pre-entry faults; the pages fix no order among them, so n
+
+With 5-kept-more.patch:
+07, 11 and 13 SEEN by the kept test, 02 by the suites, 03 by nothing
