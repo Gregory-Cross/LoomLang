@@ -34,14 +34,14 @@ FAULTS = [
     ("the check of the frame for left values is gone", [(R, "        if (left!=s->arity) return fail(r,\"a frame handed over with a value\");)", "        (void)left;)")]),
     ("the hand over leaves the call's set of arguments closed", [(R, "    r->waiting=f->origin;\n", "    pop_set(r,false); r->waiting=f->origin;\n")]),
 ]
-NAMES = ("hand-starts", "hand-twins", "plan_runs", "call_shapes", "arm_shapes", "rule_shapes", "bundle_files", "a1_compared", "a1_jumps", "a1_rules")
+NAMES = ("hand-starts", "hand-twins", "plan_runs", "call_shapes", "arm_shapes", "rule_shapes", "bundle_files", "a1_frames", "a1_compared", "a1_jumps", "a1_rules")
 
 
 def ran(tree, name, out):
     d, py = tree / "compiler/m2/development", [sys.executable, "-B"]
     command = {"hand-starts": [KEPT / "on_linux.py", d / "a1_hand.py", out / name, "--starts"], "hand-twins": [KEPT / "rest.py", tree, out / name, "a1_hand", "1/1"],
                "a1_jumps": [KEPT / "on_linux.py", d / "a1_jumps.py", out / name, "--starts"], "a1_rules": [KEPT / "on_linux.py", d / "a1_rules.py", out / name, "--starts"],
-               "bundle_files": [KEPT / "on_linux.py", d / "bundle_files.py", out / name], "a1_compared": [KEPT / "on_linux.py", d / "a1_compared.py", out / name]}.get(name, [d / (name + ".py")])
+               "a1_frames": [d / "a1_frames.py", out / name], "bundle_files": [KEPT / "on_linux.py", d / "bundle_files.py", out / name], "a1_compared": [KEPT / "on_linux.py", d / "a1_compared.py", out / name]}.get(name, [d / (name + ".py")])
     env = dict(os.environ, LOOM_EVALUATOR=os.environ["EVAL"], LOOM_TREE=str(tree), TMPDIR=str(out))
     try:
         p = subprocess.run([*py, *map(str, command)], capture_output=True, text=True, env=env, cwd=out, timeout=400)

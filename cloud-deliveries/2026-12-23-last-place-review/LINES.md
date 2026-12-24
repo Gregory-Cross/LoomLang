@@ -50,13 +50,14 @@ Against my own list ([OWN-LIST.md](OWN-LIST.md), written before I opened the pat
 |---|---|
 | `a1_hand.py`, `a1_hand.json` | 99 starts, 22 twins: 0 failed here. See [FAULTS.md](FAULTS.md) for what they miss |
 | `a1_jumps.json`, `a1_rules.json`, `a1_compared.json` | only the counts of frames and four streams change. Their tests end with 0 |
-| `plan_runs.py` | ends with 0. It reads the room of the array and compares: the only kept test that does |
+| `plan_runs.py` | ends with 0. It compares the arguments with the room of the array, but none of its programs would show a wrong room ([FAULTS.md](FAULTS.md), 11) |
 | not in the patch: `development/stack_report.py` line 16 | **nit 3**: its pattern `root|definition_\d+|fill` leaves the drivers out, so GCC's own report of a driver's frame is never compared on the PC |
 
 ## The nits
 
-1. **The room of the array has no second check.** A wrong `room` passes every check of the build, and then a program writes over its caller's frame. PROPOSED: in `verify_drivers`, count the widest of the sites in `due` and compare it with the array of each caller. [patches/2-room-in-driver.patch](patches/2-room-in-driver.patch) does it, since it moves the array.
+1. **The room of the array has no second check.** A wrong `room` passes every check of the build, and then a program writes over its caller's frame. Two of my planted faults show it, and no kept test sees them. PROPOSED: [patches/4-room-check.patch](patches/4-room-check.patch), two lines, or patch 2, which moves the array. **I would not take the patch without one of the two.**
 2. The manifest should name the sites that are handed over.
 3. `stack_report.py`: `root|definition_\d+|group_\d+|fill`.
 4. REPORT.md names line 85 and DESIGN.md 10.5 as what speaks against the change, but not the frozen contract, line 102.
-5. The tools of the delivery need `lab.py` and `rig.py`, which aren't in it. So its counts can't be made again from the public files. Mine can.
+5. No kept test sees a table of tickets or a stack bound that is too small for a row of hand overs. [patches/5-kept-tests.patch](patches/5-kept-tests.patch).
+6. The tools of the delivery need `lab.py` and `rig.py`, which aren't in it. So its counts can't be made again from the public files. Mine can.

@@ -1,0 +1,13 @@
+diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
+index afd58c0..3e1ff0c 100644
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -1136,6 +1136,8 @@ def verify_drivers(nodes, plan, drivers, called):
+             if node.callee in handing or node.callee != node.definition and last_place(nodes, i) and (node.definition or called):
+                 due[i] = node.callee
+         require(ways == due, "Print ways of a driver")
++        # verify_body holds each caller's array against this number.
++        require(next(g.room for g in groups.values() if g.number == number) == max(len(nodes[i].args) for i in due), "Print room for a driver's calls")
+ 
+ 
+ def literal_roots(program, definitions, nodes):
