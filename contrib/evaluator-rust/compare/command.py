@@ -1,11 +1,13 @@
-"""How the command ends when not the start is at fault, but something around it.
+"""The argument FILE, and how the command ends when not the start is at fault, but something around it.
 
     python3 -B command.py
 
 Only this evaluator runs here. The other scripts test what it says about a start.
 """
 
+import os
 import resource
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -39,6 +41,26 @@ def cases(folder):
     """Gives each case with what is found and what is wanted."""
     small, endless = folder / "small.json", folder / "endless.json"
     small.write_bytes(canonical(start()))
+    # The start gives back its input, the natural 1, and has a grant of 1000 of each.
+    answer = {"end": "returned", "result": 1, "paid": {"work": 2, "construction": 0}}
+    sample = {"selected_debit": [1, 0], "available": [999, 1000]}
+    odd = os.fsencode(folder) + b"/\xff.json"
+    shutil.copy(small, odd)
+    for title, arguments, wanted in (
+        ("a file", [small], answer),
+        ("a file whose name is not UTF-8", [odd], answer),
+        ("an option and a file", ["--linked-exact", small], answer | sample),
+        ("a file and an option", [small, "--linked-exact"], answer | sample),
+    ):
+        yield title, call(arguments, "/dev/null"), (0, canonical(wanted) + b"\n", "")
+    for title, arguments in (
+        ("a file that is not there", [folder / "none.json"]),
+        ("a folder in place of a file", [folder]),
+        ("two files", [small, small]),
+    ):
+        code, output, message = call(arguments, small)
+        yield title, (code, output, message != ""), (1, b"", True)
+
     for what, arguments in ("an answer", []), ("a record", record(canonical(start()))):
         for where, target, mode in (("that is only open for reading", "/dev/null", "rb"), ("on a full disk", "/dev/full", "wb")):
             with open(target, mode) as file:

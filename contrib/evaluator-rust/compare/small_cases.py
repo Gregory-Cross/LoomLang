@@ -1,13 +1,15 @@
-"""Small documents for the bounds of the walks and for the rules that needed a reading.
+"""Small documents for the bounds of the walks, for the rules that needed a reading, and for what the
+random programs are too small for.
 
     LOOM_REFERENCE=PATH python3 -B small_cases.py
 
 The wanted answer of each case comes from the written rules, before either evaluator runs. Both
-evaluators have to give it.
+evaluators have to give it. This one gets each document twice, on standard input and as a file.
 """
 
 import re
 import sys
+import tempfile
 from multiprocessing import Pool
 
 from evaluators import canonical, reference, rust
@@ -42,6 +44,13 @@ def plain(parameters, root, **sites):
 def ruled(parameters, rules, **sites):
     rules = [{"patterns": patterns, "body": body} for patterns, body in rules]
     return {"parameters": parameters, "rules": rules, "sites": sites}
+
+
+def nested(constructors, inside, choice="a", number=0):
+    """A pattern of so many constructors around each other."""
+    for _ in range(constructors):
+        inside = [["con", choice, number, inside]]
+    return inside[0]
 
 
 def returned(result, work, construction=0, **more):
@@ -205,9 +214,7 @@ case("a grant of 1000 digits", start(grant=(10**1000, 10**1000)),
 # The reader: 64 arrays and objects may be open at once. Each constructor of a pattern opens two, and
 # seven are open around the pattern.
 for constructors, child, levels in ((28, [["var", "x"]], 64), (29, [], 65), (29, [["var", "x"]], 66)):
-    pattern = ["con", "a", 0, child]
-    for _ in range(constructors - 1):
-        pattern = ["con", "a", 0, [pattern]]
+    pattern = nested(constructors, child)
     case(f"an unused pattern that opens {levels} arrays and objects at once",
          start({"d": plain(["p"], "n", n=["local", "d.p"]),
                 "f": ruled(["q"], [([pattern], "m"), ([pattern], "o")], m=["literal", "v"], o=["literal", "v"])},
@@ -283,6 +290,50 @@ case("a tuple with a bare none in it, printed",
      start({"d": plain(["p"], "t", t=["tuple", ["a", "c"]], a=["local", "d.p"], c=["case_of", "s", "order", [], "a2"],
                        s=["local", "d.p"], a2=["literal", "v"])}), returned("⟨1,option.0(⟨⟩)⟩", 3 + 5, 3))
 
+# Fields far to the right. Entry and two reads cost 3. A field at i costs 2 + bits(i), and an index
+# outside costs h(t) + h(i) + 1, which is as much.
+for size, index in ((65, 63), (65, 64), (65, 65), (300, 64), (300, 299), (300, 300), (70_000, 65_536)):
+    fields = ["z"] * size
+    fields[index : index + 1] = ["hit"] * (index < size)
+    case(f"the field {index} of a tuple of {size}",
+         start({"d": plain(["p"], "n", n=["get", "t", "i"], t=["local", "d.p"], i=["literal", "i"])},
+               {"v": ["tuple", fields], "z": 7, "hit": 8, "i": index}),
+         returned(8 if index < size else "option.0(⟨⟩)", 3 + 2 + index.bit_length()))
+
+# Heads of many constructors, tried on a value. Entry, two reads and the call cost 4.
+for size in (7, 28):
+    for title, inside, bottom, times, result in (
+        ("a fitting value", [["var", "x"]], "five", size, 5),
+        ("a value with a natural in place of the last case", [["var", "x"]], "five", size - 1, 0),
+        ("a value whose last case has another number", [["var", "x"]], "none", size - 1, 0),
+        ("a fitting value that ends in an empty payload", [], "empty", size, 1),
+        ("a value whose last payload is not empty", [], "five", size, 0),
+    ):
+        pool = {"zero": 0, "one": 1, "five": 5, "empty": E, "none": ["case", "option", 2, 0, "empty"]}
+        for i in range(times):
+            pool[f"v{i}"] = ["case", "option", 2, 1, f"v{i - 1}" if i else bottom]
+        rules = [([nested(size, inside, "option", 1)], "fits"), ([["var", "y"]], "other")]
+        fits = ["local", "f.r0.x"] if inside else ["literal", "one"]
+        case(f"a head of {size} constructors and {title}",
+             start({"d": plain(["p"], "n", n=["call", "f", ["m"]], m=["local", "d.p"]),
+                    "f": ruled(["q"], rules, fits=fits, other=["literal", "zero"])}, pool, f"v{times - 1}"),
+             returned(result, 4))
+
+# Naturals of about 4,000 binary digits that differ only at the end. Both have the width m. Entry and
+# two reads cost 3, sub 3m + 4p + 2(m + 1), and a comparison of equal widths 2m + 3 + 4p + 1 + 2m.
+ODD, ROUND = 3**2523, 2**3999 + 2**64
+for x, y in ((ODD, ODD - 1), (ODD - 1, ODD), (ODD, ODD), (ROUND, ROUND - 1), (ROUND - 1, ROUND)):
+    m = x.bit_length()
+    p = (2 * (m + m + 2)).bit_length()
+    names = {ODD: "an odd one", ODD - 1: "the one before", ROUND: "2^3999 + 2^64", ROUND - 1: "that less one"}
+    order = f"order.{1 + (x > y) - (x < y)}(⟨⟩)"
+    for name, wanted in (("sub", returned(max(x - y, 0), 3 + 3 * m + 4 * p + 2 * (m + 1), 1)),
+                         ("compare", returned(order, 3 + 2 * m + 3 + 4 * p + 1 + 2 * m, 2))):
+        case(f"{name} on naturals of {m} binary digits: {names[x]}, {names[y]}",
+             start({"d": plain(["p"], "n", n=["prim", name, ["a", "b"]], a=["local", "d.p"],
+                               b=["literal", "w"] if x != y else ["local", "d.p"])},
+                   {"v": x, "w": y} if x != y else {"v": x}, grant=(10**5, 10**5)), wanted)
+
 # A name in a message must not be read as the message. Each of these stands in one of another kind.
 for name in ("walk", "the walk of the admitted roots", "the reserved roots have more than",
              "program: the reserved roots have more than 100000 faults, each counted as often as it is reached at /pool/v",
@@ -302,9 +353,19 @@ def fits(answer, wanted):
     return all(answer.get(name) == value for name, value in wanted.items())
 
 
+def here(document, linked):
+    """This evaluator's answer to a document on standard input, if a file with it gives the same."""
+    answer = rust(document, linked)
+    with tempfile.NamedTemporaryFile() as file:
+        file.write(document)
+        file.flush()
+        named = rust(b"", linked, [file.name])
+    return answer if named == answer else {"end": "two answers", "standard input": answer, "file": named}
+
+
 def both(number):
     _, document, linked, _ = CASES[number]
-    return rust(document, linked), reference(document, linked)[0]
+    return here(document, linked), reference(document, linked)[0]
 
 
 def main():
