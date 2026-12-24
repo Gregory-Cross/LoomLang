@@ -86,14 +86,14 @@ index 0000000..55bc750
 +end LoomE3.ShelfPlanar
 diff --git a/reference/lean/E3-shelf/Shelf/Planar/Proved.lean b/reference/lean/E3-shelf/Shelf/Planar/Proved.lean
 new file mode 100644
-index 0000000..0298947
+index 0000000..d9d414d
 --- /dev/null
 +++ b/reference/lean/E3-shelf/Shelf/Planar/Proved.lean
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,168 @@
 +import Shelf.Planar.Reads
 +/-
 +Program 11 of the shelf: a yes means a rotation system with Euler's count. The statement is `rotationRun`; the examples at the end show for
-+each definition in it a case where it holds and one where it doesn't. That such a graph can be drawn without crossings is NOT IN LEAN (see `Rotation.lean`).
++its main definitions a case where it holds and one where it doesn't. That such a graph can be drawn without crossings is NOT IN LEAN (see `Rotation.lean`).
 +-/
 +namespace LoomE3.ShelfPlanar
 +set_option maxRecDepth 100000
@@ -187,7 +187,7 @@ index 0000000..0298947
 +theorem enters_planar (x : Value) : program.enters none x = x.ok program := by
 +  simp [Program.enters, admitted11, screened11, Program.scheduleOk]
 +
-+/-! ## Each definition once true, once false -/
++/-! ## The main definitions once true, once false -/
 +
 +theorem graph_inj {E F : List (Nat × Nat)} (h : graph E = graph F) : E = F := by
 +  injection h with h
@@ -224,6 +224,9 @@ index 0000000..0298947
 +theorem refusesCrossed : ∃ p, Returns program (question 1 crossed [[0, 2, 1, 3]]
 +    (rows [[0, 0, 0, 0, 1], [0, 2, 0, 2, 0], [0, 1, 0, 3, 3], [0, 3, 0, 1, 2]]) (rows [[0, 3, 1, 2]]) (rows [[0, 0, 2]])) (.case truth 0 .empty) p :=
 +  ⟨_, returns_of_computed (n := 20000) (k := ⟨20000, 1000⟩) (by exact rfl)⟩
++/-- A row with a dart left out, or with one twice, is no rotation of a loop. -/
++example : ¬ Rotation 1 [(0, 0)] [[0]] ∧ ¬ Rotation 1 [(0, 0)] [[0, 1, 0]] :=
++  ⟨fun h => absurd (((h.each 0 _ rfl).2 1).2 (by decide)) (by decide), fun h => absurd (h.each 0 _ rfl).1 (by decide)⟩
 +theorem crossed_not : Rotation 1 crossed [[0, 2, 1, 3]] ∧ ¬ Spherical 1 crossed [[0, 2, 1, 3]] := by
 +  classical
 +  have all : ∀ d, tail crossed d = 0 := fun d => by
@@ -559,10 +562,10 @@ index 0000000..85c60a6
 +end LoomE3.ShelfPlanar
 diff --git a/reference/lean/E3-shelf/Shelf/Planar/Rotation.lean b/reference/lean/E3-shelf/Shelf/Planar/Rotation.lean
 new file mode 100644
-index 0000000..58cbd5a
+index 0000000..580b21b
 --- /dev/null
 +++ b/reference/lean/E3-shelf/Shelf/Planar/Rotation.lean
-@@ -0,0 +1,324 @@
+@@ -0,0 +1,302 @@
 +import Shelf.Loops
 +/-
 +Rotation systems of a graph, their faces, and Euler's count for each connected part; and how tables of the kind that program 11 reads
@@ -651,30 +654,8 @@ index 0000000..58cbd5a
 +  · rw [show opposite d % 2 = 1 by unfold opposite; split <;> omega]; simp [h, hm]
 +  · rw [show opposite d % 2 = 0 by unfold opposite; split <;> omega]; simp [h, hm]
 +
-+/-- A property that some number has, some least number has. -/
-+theorem exists_least {P : Nat → Prop} (d : Nat) (h : P d) : ∃ m, P m ∧ ∀ e, P e → m ≤ e := by
-+  induction d using Nat.strongRecOn with
-+  | ind d ih =>
-+    by_cases h' : ∃ e, e < d ∧ P e
-+    · obtain ⟨e, he, h'⟩ := h'; exact ih e he h'
-+    · exact ⟨d, h, fun e he => Nat.le_of_not_lt fun hl => h' ⟨e, hl, he⟩⟩
-+
-+/-- If f takes the numbers with p one by one to all numbers with q, there are equally many. -/
-+theorem count_map {p q : Nat → Prop} [DecidablePred p] [DecidablePred q] {m n : Nat} {f : Nat → Nat}
-+    (hf : ∀ i, i < m → p i → f i < n ∧ q (f i)) (inj : ∀ i j, i < m → j < m → p i → p j → f i = f j → i = j)
-+    (onto : ∀ d, d < n → q d → ∃ i, i < m ∧ p i ∧ f i = d) : count p m = count q n := by
-+  have hm : ∀ {i}, i ∈ (List.range m).filter p ↔ i < m ∧ p i := by simp
-+  have hn : ∀ {i}, i ∈ (List.range n).filter q ↔ i < n ∧ q i := by simp
-+  have hp : (((List.range m).filter p).map f).Perm ((List.range n).filter q) := by
-+    refine (List.perm_ext_iff_of_nodup ?_ (List.nodup_range.filter _)).2 fun d => ?_
-+    · exact List.pairwise_map.2 ((List.nodup_range.filter _).imp_of_mem fun ha hb hne h =>
-+        hne (inj _ _ (hm.1 ha).1 (hm.1 hb).1 (hm.1 ha).2 (hm.1 hb).2 h))
-+    · rw [List.mem_map, hn]
-+      exact ⟨fun ⟨i, hi, e⟩ => e ▸ hf i (hm.1 hi).1 (hm.1 hi).2, fun ⟨hd, hq⟩ => let ⟨i, hi, hp, e⟩ := onto d hd hq; ⟨i, hm.2 ⟨hi, hp⟩, e⟩⟩
-+  simpa [count] using hp.length_eq
-+
-+/-- In a rotation system each dart is followed along its face by exactly one dart, and follows exactly one. So the faces are circles, and
-+`SameFace`, which only goes forward, is the same in both directions (`Tables.same_face`). -/
++/-- In a rotation system each dart is followed along its face by exactly one dart, and follows exactly one. So the faces are circles.
++That `SameFace`, which only goes forward, is then the same in both directions is proved for accepted tables (`Tables.same_face`). -/
 +theorem Rotation.one_step {n E R} (h : Rotation n E R) (hE : ∀ e ∈ E, e.1 < n ∧ e.2 < n) {d : Nat} (hd : d < 2 * E.length) :
 +    (∃ d', d' < 2 * E.length ∧ ∀ e, Step E R d e ↔ e = d') ∧ ∃ d', d' < 2 * E.length ∧ ∀ e, e < 2 * E.length → (Step E R e d ↔ e = d') := by
 +  have place : ∀ e, e < 2 * E.length → ∃ r, ∃ i, R[tail E e]? = some r ∧ r[i]? = some e ∧ i < r.length := fun e he => by

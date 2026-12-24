@@ -1,9 +1,9 @@
 diff --git a/reference/lean/E3-shelf/Shelf/Loops.lean b/reference/lean/E3-shelf/Shelf/Loops.lean
 new file mode 100644
-index 0000000..5d5ce90
+index 0000000..15e783f
 --- /dev/null
 +++ b/reference/lean/E3-shelf/Shelf/Loops.lean
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,207 @@
 +import Shelf.Reading
 +/-
 +What programs 11 and 13 need beside `Reading.lean`, and any program that is written like them: comparisons that are calls (`eq`, `le`, `lt`
@@ -143,6 +143,34 @@ index 0000000..5d5ce90
 +    have := ih fun i hi => h i (by omega)
 +    have := h n (by omega)
 +    rw [count_succ, count_succ]; split <;> split <;> first | omega | (rename_i hp hq; exact absurd (this hp) hq)
++
++theorem sumTo_eq_zero {f n} : sumTo f n = 0 ↔ ∀ i, i < n → f i = 0 := by
++  induction n with
++  | zero => simp [sumTo_zero]
++  | succ n ih => rw [sumTo_succ, Nat.add_eq_zero_iff, ih]; exact ⟨fun ⟨h, h'⟩ i hi => if e : i = n then e ▸ h' else h i (by omega),
++      fun h => ⟨fun i hi => h i (by omega), h n (by omega)⟩⟩
++
++/-- A property that some number has, some least number has. -/
++theorem exists_least {P : Nat → Prop} (d : Nat) (h : P d) : ∃ m, P m ∧ ∀ e, P e → m ≤ e := by
++  induction d using Nat.strongRecOn with
++  | ind d ih =>
++    by_cases h' : ∃ e, e < d ∧ P e
++    · obtain ⟨e, he, h'⟩ := h'; exact ih e he h'
++    · exact ⟨d, h, fun e he => Nat.le_of_not_lt fun hl => h' ⟨e, hl, he⟩⟩
++
++/-- If f takes the numbers with p one by one to all numbers with q, there are equally many. -/
++theorem count_map {p q : Nat → Prop} [DecidablePred p] [DecidablePred q] {m n : Nat} {f : Nat → Nat}
++    (hf : ∀ i, i < m → p i → f i < n ∧ q (f i)) (inj : ∀ i j, i < m → j < m → p i → p j → f i = f j → i = j)
++    (onto : ∀ d, d < n → q d → ∃ i, i < m ∧ p i ∧ f i = d) : count p m = count q n := by
++  have hm : ∀ {i}, i ∈ (List.range m).filter p ↔ i < m ∧ p i := by simp
++  have hn : ∀ {i}, i ∈ (List.range n).filter q ↔ i < n ∧ q i := by simp
++  have hp : (((List.range m).filter p).map f).Perm ((List.range n).filter q) := by
++    refine (List.perm_ext_iff_of_nodup ?_ (List.nodup_range.filter _)).2 fun d => ?_
++    · exact List.pairwise_map.2 ((List.nodup_range.filter _).imp_of_mem fun ha hb hne h =>
++        hne (inj _ _ (hm.1 ha).1 (hm.1 hb).1 (hm.1 ha).2 (hm.1 hb).2 h))
++    · rw [List.mem_map, hn]
++      exact ⟨fun ⟨i, hi, e⟩ => e ▸ hf i (hm.1 hi).1 (hm.1 hi).2, fun ⟨hd, hq⟩ => let ⟨i, hi, hp, e⟩ := onto d hd hq; ⟨i, hm.2 ⟨hi, hp⟩, e⟩⟩
++  simpa [count] using hp.length_eq
 +
 +/-! ## Rows of numbers -/
 +

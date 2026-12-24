@@ -1,9 +1,9 @@
 diff --git a/reference/lean/E3-shelf/Shelf/Code/Distance.lean b/reference/lean/E3-shelf/Shelf/Code/Distance.lean
 new file mode 100644
-index 0000000..9231a4f
+index 0000000..11b881f
 --- /dev/null
 +++ b/reference/lean/E3-shelf/Shelf/Code/Distance.lean
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,73 @@
 +import Shelf.Loops
 +/-
 +A binary code and its least distance; and that the least number of ones in a word other than zero is the least distance.
@@ -54,12 +54,6 @@ index 0000000..9231a4f
 +  rw [at_word hi, at_word hi, part_xor]
 +  have := @part_lt G S i G.length; have := @part_lt G T i G.length
 +  split <;> omega
-+
-+theorem sumTo_eq_zero {f n} : sumTo f n = 0 ↔ ∀ i, i < n → f i = 0 := by
-+  induction n with
-+  | zero => simp [sumTo_zero]
-+  | succ n ih => rw [sumTo_succ, Nat.add_eq_zero_iff, ih]; exact ⟨fun ⟨h, h'⟩ i hi => if e : i = n then e ▸ h' else h i (by omega),
-+      fun h => ⟨fun i hi => h i (by omega), h n (by omega)⟩⟩
 +
 +theorem same_word {n G S T} : ones n G (fun r => S r != T r) = 0 ↔ word n G S = word n G T := by
 +  rw [ones, sumTo_eq_zero]
@@ -175,14 +169,14 @@ index 0000000..4b96e36
 +end LoomE3.ShelfCode
 diff --git a/reference/lean/E3-shelf/Shelf/Code/Proved.lean b/reference/lean/E3-shelf/Shelf/Code/Proved.lean
 new file mode 100644
-index 0000000..0568ca7
+index 0000000..37b78ea
 --- /dev/null
 +++ b/reference/lean/E3-shelf/Shelf/Code/Proved.lean
-@@ -0,0 +1,222 @@
+@@ -0,0 +1,223 @@
 +import Shelf.Code.Reads
 +/-
-+Program 13 of the shelf: a yes means the least distance. The statement is `distanceRun`; the examples at the end show for each definition in
-+it a case where it holds and one where it doesn't.
++Program 13 of the shelf: a yes means the least distance. The statement is `distanceRun`; the examples at the end show for its main definitions
++a case where it holds and one where it doesn't.
 +-/
 +namespace LoomE3.ShelfCode
 +set_option maxRecDepth 100000
@@ -355,7 +349,7 @@ index 0000000..0568ca7
 +theorem enters_code (x : Value) : program.enters none x = x.ok program := by
 +  simp [Program.enters, admitted13, screened13, Program.scheduleOk]
 +
-+/-! ## Each definition once true, once false -/
++/-! ## The main definitions once true, once false -/
 +
 +example : word 3 [[1, 1, 0], [0, 1, 1]] (fun _ => true) = [1, 0, 1] ∧ word 3 [[1, 1, 0], [0, 1, 1]] (fun _ => false) = [0, 0, 0] := by decide
 +example : distance [1, 0, 1] [1, 1, 0] = 2 ∧ distance [1, 0, 1] [1, 0, 1] = 0 := by decide
@@ -386,6 +380,7 @@ index 0000000..0568ca7
 +  obtain ⟨⟨S, T, hne, rfl⟩, h⟩ := h
 +  obtain ⟨⟨S', T', hne', rfl⟩, h'⟩ := h'
 +  exact Nat.le_antisymm (h _ _ hne') (h' _ _ hne)
++example : ¬ Least 3 [[1, 1, 1]] 2 := fun h => absurd (h.unique (least_of_returns returns3)) (by decide)
 +theorem least_pos {n G d} (h : Least n G d) : 0 < d ∧ 0 < n ∧ G ≠ [] := by
 +  obtain ⟨⟨S, T, hne, rfl⟩, _⟩ := h
 +  refine ⟨Nat.pos_of_ne_zero fun h => hne (same_word.1 (distance_ones ▸ h)), Nat.pos_of_ne_zero ?_, ?_⟩
