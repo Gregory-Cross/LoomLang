@@ -81,9 +81,19 @@
 >   if max(map(len,lines))>MAX_LINE:raise Unknown('a line near the runtime limit of 4,000,000 bytes')
 >   return b''.join(lines)
 > MAX=2**62-1;MAX_LINE=3_000_000
+577c584
+<  def __init__(self,m,d,limit=2000):
+---
+>  def __init__(self,m,d,limit):
 612c619
 <   if any(not 0<=a<=g<=MAX for a,g in zip(self.spent,self.grant)):raise Unknown('meter envelope')
 ---
 >   if any(not 0<=a<=min(g,MAX) for a,g in zip(self.spent,self.grant)):raise Unknown('meter envelope')
 753a761
 >      if len(self.accesses)>MAX_LINE//87:raise Unknown('a value beyond the runtime limit of one line')
+776c784
+< def examine(text,start,observer='ordinary',steps=2000):
+---
+> def examine(text,start,observer='ordinary',steps=400_000): # steps: about a minute
+788a797
+>  getattr(sys,'set_int_max_str_digits',int)(0) # numbers of any length

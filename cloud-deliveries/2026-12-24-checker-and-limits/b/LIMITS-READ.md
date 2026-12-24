@@ -1,6 +1,6 @@
 # The test of the limits, read by somebody else
 
-**PASS WITH NITS**, mended in [limits.patch](limits.patch). `width-on-edition-3.patch`: **PASS**, unchanged. My lines need a reader: they are in [limits-my-lines.diff](limits-my-lines.diff), 23 in `limits.py` and the paragraph in the README.
+**PASS WITH NITS**, mended in [limits.patch](limits.patch). `width-on-edition-3.patch`: **PASS**, unchanged. My lines need a reader: they are in [limits-my-lines.diff](limits-my-lines.diff), 22 in `limits.py` and the paragraph in the README.
 
 Edition 4 here is main with the patches of `three-installs` (`cdab5433`, without 04 and without its two `x-mend` files) and the series of `claude/cloud-2026-12-24-edition-four-final` at `408fa500`, whose REPORT.md is there. SOURCE: after the last patch the five folder names are those of its table (`237f7f9 a2db4bd a4531a7 d90c98a 69f7669`). Everything ran on Linux with OCaml 4.14.1. Windows: NOT RUN.
 

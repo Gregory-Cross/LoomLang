@@ -581,7 +581,7 @@ class Heap:
   for holder,t in holders.items():
    x=self.get(t);check(x['holder']==holder and x['block'] in self.blocks,'ticket holder or block invariant')
 class Machine:
- def __init__(self,m,d,limit=2000):
+ def __init__(self,m,d,limit):
   self.m=m;self.d=d;self.rows=m['rows'];self.heap=Heap(m['caps'][0]);self.grant=(d['grant']['W'],d['grant']['C']);self.spent=[0,0];self.last_paid=None;self.visits=collections.Counter();self.frames=[];self.transit={};self.proj=None;self.accesses=[];self.limit=limit;self.steps=0;self.axis=None;self.sample=None;self.activation=0;self.frameid=0;self.nextpass=0;self.sets=[];self.subjects=[];self.pool={};self.latest=(0,0);self.prefix=0
   self.schedule=d['context']['schedule'];self.host=None;self.pending_after=False
   if len(d['offered'])!=1:raise Unknown('unary offered')
@@ -781,7 +781,7 @@ class Machine:
   sample=self.sample or ((0,0),tuple(g-s for s,g in zip(self.spent,self.grant)))
   return end,sample,self.steps
 MAX_TEXT=4_000_000
-def examine(text,start,observer='ordinary',steps=2000):
+def examine(text,start,observer='ordinary',steps=400_000): # steps: about a minute
  try:
   phase='text';check(type(text) is bytes and 0<len(text)<=MAX_TEXT,'text byte limit or empty text')
   check(observer in ('ordinary','linked-exact'),'observer')
@@ -794,6 +794,7 @@ def examine(text,start,observer='ordinary',steps=2000):
   return False,('no at '+phase+': '+type(error).__name__+': '+str(error).replace('\n',' ')[:160]).encode('utf-8','replace')
 def main():
  import sys
+ getattr(sys,'set_int_max_str_digits',int)(0) # numbers of any length
  try:
   if len(sys.argv) not in (3,4):raise ValueError('usage: checker.py TEXT START [ordinary|linked-exact]')
   with open(sys.argv[1],'rb') as f:text=f.read(MAX_TEXT+1)
