@@ -1,0 +1,36 @@
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index a2388e5..b7978a0 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -2039,6 +2039,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+     const image *im=a1_image();
+     run r={.im=im,.o=o,.sink=sink};
+     m1_status status=M1_INVALID;
++    const char *cause=NULL; /* here, since a jump to `done` would pass its first value by, and the note is given it */
+     if (!valid(im)) { *why="Admission shape"; return M1_INVALID; }
+     r.result=im->projection;
+     r.watched=!strcmp(o->observer,"linked-exact");
+@@ -2080,7 +2081,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+     }
+ #endif
+     static char multiple[144]={1};
+-    unsigned grounds=0; const char *cause=NULL;
++    unsigned grounds=0;
+     if (!strcmp(o->observer,"linked-exact") && !strcmp(o->select_visit,"0")) {
+         ++grounds; cause="visit-zero";
+     }
+diff --git a/compiler/run-note.py b/compiler/run-note.py
+index 74668bc..4c0c48b 100644
+--- a/compiler/run-note.py
++++ b/compiler/run-note.py
+@@ -95,7 +95,9 @@ def build(raw, folder, note=True):
+     frame = {n: int(s) for n, s in re.findall(r"(?m)^\S+:(\w+)\t(\d+)\tstatic$", (folder / "program.su").read_text())}
+     if lost := sorted(set(a1_bundle.generated(raw)) - frame.keys()): raise ValueError("gcc gives no fixed stack size for " + ", ".join(lost))
+     units, meta = a1_bundle.finish(raw, "production", None, {f: frame[f] for f in a1_bundle.generated(raw)}, 0, note=note)
+-    gcc(units, *sorted(n for n in units if n.endswith(".c")), "-o", "program")
++    gcc(units, "-c", "program.c", "-o", "program.o")
++    # The runtime takes nearly all of the time. A note is no evidence, so its runtime may be optimised. The program's own text stays as it is: the bound on open calls rests on its frames.
++    gcc({}, "-O2", *sorted(n for n in units if n.endswith(".c") and n != "program.c"), "program.o", "-o", "program")
+     (folder / "manifest.json").write_bytes(a1_emit.encode(meta))
+ 
+ def child(command, given, env=None, fds=(), out=subprocess.DEVNULL):
