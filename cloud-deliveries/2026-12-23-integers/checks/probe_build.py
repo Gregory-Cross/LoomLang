@@ -1,3 +1,4 @@
+"""Build the probe image on Linux.   probe_build.py TREE OUT"""
 import runpy,sys,pathlib,subprocess
 tree,out=map(pathlib.Path,sys.argv[1:3]); r=runpy.run_path(str(tree/'reference/ocaml/run.py')); out.mkdir()
 locks=r['lock_entries'](r['SOURCE_LOCK']+r['SWITCH_LOCKS']['probe'],18); r['stage_sources'](out,True,locks)

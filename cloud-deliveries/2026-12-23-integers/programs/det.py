@@ -42,7 +42,7 @@ R = random.Random(2)
 def rnd(n, b): return tuple(tuple(R.randrange(-b, b+1) for _ in range(n)) for _ in range(n))
 INPUTS = {"3x3": ((2, -3, 1), (-4, 0, 5), (7, -1, -6)), "0x0": (), "1x1 (-5)": ((-5,),), "3x3 zeros": ((0,)*3,)*3,
           "3x3 singular": ((1, -2, 3), (-2, 4, -6), (5, 0, -1)), "3x3 swaps": ((0, 0, -2), (0, 3, 1), (-4, 1, 1)),
-          "2x2 swap": ((0, -3), (2, 5)),
+          "2x2 swap": ((0, -3), (2, 5)), "minus.0(0) inside": ((-2, 1, 3), (0, 0, 5), (4, 1, 1)),
           "4x4": rnd(4, 9), "6x6": rnd(6, 99), "4x4, 64 bits": rnd(4, 2**64)}
 FAULT = "a row swap doesn't flip the sign"
 def det(a):

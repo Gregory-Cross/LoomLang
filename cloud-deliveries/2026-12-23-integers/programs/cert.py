@@ -35,7 +35,7 @@ def OLDPAIRS(bad=False):
     if bad: d["ineq"] = f("b a w", d["ineq"][1])
     return d
 def WITH(bad=False):
-    """Seven definitions change and three small ones come in; the other nineteen stay."""
+    """Six definitions change and three small ones come in; the other nineteen stay."""
     one = lambda A, i: call("eq", point(get("c", A), i), 1)
     return {**decompile(),
     "ile": f("a b", of(P("icompare", "a", "b"), "order", {2: NO}, YES)),

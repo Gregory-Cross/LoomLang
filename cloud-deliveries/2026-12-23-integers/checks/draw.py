@@ -109,5 +109,20 @@ def draw(count, seed):
     r = random.Random(seed)
     for i in range(count): yield Draw(r).program(f"p{i}")
 
+def grid(top):
+    """Every integer operation on all operands of magnitude up to top, and up to 40 for a few, one document each."""
+    spell = lambda v: v if v >= 0 else ["negative", -v]
+    small = range(-top, top + 1); wide = (-40, -33, -32, -31, -17, -16, 15, 16, 24, 31, 32)
+    pairs = [(x, y) for x in small for y in small] + [p for x in wide for y in small for p in ((x, y), (y, x))]
+    jobs = [(op, x, y) for op in BIN for x, y in pairs] + [(op, x, None) for op in UN for x in (*small, *wide)]
+    for i, (op, x, y) in enumerate(jobs):
+        pool = {"x": spell(x)}; sites = {"n": ["prim", op, ["a"] if y is None else ["a", "b"]], "a": ["local", "main.p"]}
+        if y is not None: pool.setdefault("y" if y != x else "x", spell(y)); sites["b"] = ["literal", "y" if y != x else "x"]
+        yield {"batch": "G", "start": f"g{i}", "context": {"admission": "A", "admission_map": "M", "build": "B",
+               "descriptors": {"canonical": "K0", "hash": "H0", "profile": "trial-integers"}, "export": "b", "program": "P",
+               "schedule": "no-external-interruption", "scope": "serial-root"}, "pool": pool, "admissions": {"in": "x"}, "offered": ["in"],
+               "grant": {"W": 1000000, "C": 1000000}, "declarations": [], "program": {"entry": "main", "definitions": {"main": {"parameters": ["p"], "root": "n", "sites": sites}}},
+               "selection": ["main", "n", 1], "builtin_pool": []}
+
 if __name__ == "__main__":
     for d in draw(int(sys.argv[1]), int(sys.argv[2])): print(json.dumps(d, separators=(",", ":")))

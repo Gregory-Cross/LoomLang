@@ -18,7 +18,8 @@ def run(folder, doc):
     end = json.loads(rows[-1])
     if "projection" not in end: return "refused: " + json.dumps(end), [0, 0]
     paid = next((json.loads(r)["committed_pair"] for r in reversed(rows) if '"committed_pair"' in r), [0, 0])
-    return end["projection"].get("result") or "ended: " + json.dumps(end["projection"]), paid
+    end = end["projection"]     # a number as result is a JSON number, 0 included
+    return str(end["result"]) if "result" in end else "ended: " + json.dumps(end), paid
 
 def parse(s):
     """The text of a result to a Python value; minus.0(m) becomes -m."""
@@ -65,13 +66,13 @@ def main():
             elif not file.exists() or file.read_text() != text: bad.append(f"{file.name} isn't what the builder gives")
             note(f"{name} | {v} | shape", loom.shape(doc))
             if profile not in folders: notrun += len(mod.INPUTS); print("NOT RUN:", name, v); continue
-            seen = []      # the inputs at which the planted fault gives a wrong answer
+            seen = None      # the first input at which the planted fault gives a wrong answer
             for label, i in mod.INPUTS.items():
                 out, paid = run(folders[profile], make(i)); ran += 1
                 if not good(mod, i, out): bad.append(f"{name} | {v} | {label}: WRONG {out[:300]}")
                 note(f"{name} | {v} | {label}", [out, *paid])
-                if not good(mod, i, run(folders[profile], make(i, True))[0]): seen.append(label)
-            if not seen: bad.append(f"{name} | {v}: the fault wasn't seen")
+                if seen is None and not good(mod, i, run(folders[profile], make(i, True))[0]): seen = label
+            if seen is None: bad.append(f"{name} | {v}: the fault wasn't seen")
             note(f"{name} | {v} | fault seen at", seen)
     if write: store.write_text(json.dumps(new, indent=0, ensure_ascii=False)+"\n")
     print("\n".join(bad)); print(f"{ran} runs, {notrun} NOT RUN, {len(bad)} findings")

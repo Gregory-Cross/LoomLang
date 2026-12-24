@@ -15,6 +15,14 @@ def WITH(bad=False):
          call("loop", "r1", get("d", 1), "s1", P("isub", "s0", P("imul", get("d", 0), "s1"))))]),
     "quot": f("d", [([("undefined", 0, ())], 0), (["d"], get("d", 0))])}
 
+def COMPARE(bad=False):
+    """WITH, but the loop asks for r1 = 0 as the two programs without integers must."""
+    d = WITH(bad); del d["step"]
+    d["loop"] = f("r0 r1 s0 s1", of(P("icompare", "r1", 0), "order", {1: call("end", "r0", "s0")}, let("d", P("idivmod", "r0", "r1"),
+        call("loop", "r1", get("d", 1), "s1", P("isub", "s0", P("imul", get("d", 0), "s1"))))))
+    d["end"] = f("g s", of(P("icompare", "g", 0), "order", {0: T(P("ineg", "g"), P("ineg", "s"))}, T("g", "s")))
+    return d
+
 BY = f("z n", [([m("a"), "n"], call("neg", "n")), (["a", "n"], "n")])   # n with the sign of z
 def SIGNED(bad=False):
     return {
@@ -44,17 +52,18 @@ def PARITY(bad=False):
         let("r", call("even", "a", "b", 1, 0),
         call("end", get("r", 2), "x", "y", get("r", 0), get("r", 1), "a", "b"))))))),
     "even": loop("odd", 0), "odd": loop("even", 1),
-    "end": f("k x y g s a b", [end(0, "add" if bad else "sub", "by", "anti"), end(1, "add", "anti", "by")]),
+    "end": f("k x y g s a b", [end(0, "sub", "anti" if bad else "by", "anti"), end(1, "add", "anti", "by")]),
     "by": BY, "anti": f("z n", [([m("a"), "n"], "n"), (["a", "n"], call("neg", "n"))]), "mag": MAG,
     "neg": f("n", of(P("compare", "n", 0), "order", {1: 0}, neg("n")))}
 
-VARIANTS = {"with": ("trial-integers", WITH, {}, tuple), "without": ("a4-pair", SIGNED, MINUS, lambda i: tuple(map(enc, i))),
+VARIANTS = {"with": ("trial-integers", WITH, {}, tuple), "with-compare": ("trial-integers", COMPARE, {}, tuple),
+            "without": ("a4-pair", SIGNED, MINUS, lambda i: tuple(map(enc, i))),
             "without-parity": ("a4-pair", PARITY, MINUS, lambda i: tuple(map(enc, i)))}
 R = random.Random(1)
 def big(k): return R.getrandbits(k) | 1 << k-1
-INPUTS = {"240,-46": (240, -46), "0,0": (0, 0), "-12,0": (-12, 0), "0,-5": (0, -5), "-7,-7": (-7, -7), "3,100": (3, 100),
+INPUTS = {"240,-46": (240, -46), "0,0": (0, 0), "-12,0": (-12, 0), "0,-5": (0, -5), "-7,-7": (-7, -7), "3,100": (3, 100), "3,-5": (3, -5),
           "-89,55": (-89, 55), "32 bits": (-big(32), big(32)), "128 bits": (big(128), -big(128))}
-FAULT = "g + s*x in place of g - s*x at the end"
+FAULT = "g + s*x in place of g - s*x at the end; without-parity: wrong sign of s after an even number of steps"
 def right(i, out):
     g, s, t = out
     return g == gcd(*i) and s*i[0] + t*i[1] == g

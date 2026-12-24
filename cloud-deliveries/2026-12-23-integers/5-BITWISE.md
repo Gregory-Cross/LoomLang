@@ -14,10 +14,23 @@ SOURCE: the drafts leave them out too. `docs/spec/GAPS-EVALUATOR.md:102`: "No or
 | is x odd? | remainder by 2 |
 | −1−x, "all digits turned" | `isub` of −1 and x |
 
-2^k itself is `shl` of 1 and k. [programs](programs/README.md) has it as a program that ran: `bits`.
+2^k itself is `shl` of 1 and k. The program `bits` in [programs](programs/README.md) does the first, second and fourth of these.
 
-**The price.** A division costs about 6ab steps where a shift needs a. For 2^k that is dear if k is large. If a program ever does this in its inner loop, a shift of negatives rounding down is the one to add first: magnitude, shift, and one more if a digit 1 fell out. Its count would be that of `shr` plus one pass with a carry.
+**When the numbers are long** a division is dear, since its price goes with the product of the lengths. Then the program goes by u = −1 − z. For z < 0 this is a natural, and its digits are those of z turned round:
+
+- low k digits: `ones xor (u and ones)` with ones = 2^k − 1
+- shift right by k, rounding down: −1 − (u `shr` k)
+
+Both use only `isub` and operations of edition 4 on naturals.
+
+| Input, k | By division | By u | Without integers at all |
+|---|---|---|---|
+| −13, 2 | 351 work | 315 | 295 |
+| −3^40, 20 | 7,929 | 1,494 | 1,398 |
+| −3^160, 100 | 102,068 | 5,085 | 4,791 |
+
+SOURCE: measured, [programs/answers.json](programs/answers.json). So nobody needs a shift of negatives, neither for what it can do nor for its price.
 
 **Why not the usual meaning,** where a negative number has endless ones in front? `and` of two negatives would then be a negative whose digits are not the digits combined, but those of x−1 and y−1 combined, and one more. Each operation would split into four rows by the signs. That is a lot of rules for no program.
 
-NOT RUN: a price or a build for any of these.
+NOT RUN: `and`, `or`, `xor` of two negatives by way of u, and a build of any signed bitwise operation.

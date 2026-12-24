@@ -1,5 +1,7 @@
 """Two evaluators against each other, byte for byte, on drawn programs.
-   compare.py EVALUATOR SECOND.py COUNT SEED [--jobs N] [--out FILE]
+   compare.py EVALUATOR SECOND.py COUNT SEED [--jobs N] [--out FILE] [--grid]
+With --grid COUNT is no number of programs but the greatest magnitude: every operation on all such operands, one work below its
+price with C drawn, one construction below, and so on.
 Every program runs with an ample grant; at exactly its price; one work below; one construction below; both; at a grant cut in the
 middle; one below at one of its integer events; and with a stop from outside before the quote, at hold and at commit of a drawn
 event. The observer alternates. Counts by row, phase and ending are printed, since two sides that agree may both do nothing."""
@@ -71,12 +73,12 @@ def loaded(p):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("evaluator"); a.add_argument("second"); a.add_argument("count", type=int); a.add_argument("seed", type=int)
-    a.add_argument("--jobs", type=int, default=4); a.add_argument("--out"); a = a.parse_args()
-    jobs = [(a.evaluator, a.second, d, f"{a.seed}/{i}") for i, d in enumerate(draw.draw(a.count, a.seed))]
+    a.add_argument("--jobs", type=int, default=4); a.add_argument("--out"); a.add_argument("--grid", action="store_true"); a = a.parse_args()
+    jobs = [(a.evaluator, a.second, d, f"{a.seed}/{i}") for i, d in enumerate(draw.grid(a.count) if a.grid else draw.draw(a.count, a.seed))]
     seen, bad = collections.Counter(), []
     with mp.Pool(a.jobs) as pool:
         for s, b in pool.imap(work, jobs, 20): seen += s; bad += b
-    print(f"{a.count} programs, seed {a.seed}: {seen['runs']} runs, {len(bad)} different")
+    print(f"{len(jobs)} programs{f', the grid up to {a.count}' if a.grid else ''}, seed {a.seed}: {seen['runs']} runs, {len(bad)} different")
     for k in sorted(seen): print(f"  {seen[k]:8}  {k}")
     if a.out: Path(a.out).write_text("".join(json.dumps(b, ensure_ascii=False) + "\n" for b in bad[:200]))
     return 1 if bad or not seen["runs"] else 0
