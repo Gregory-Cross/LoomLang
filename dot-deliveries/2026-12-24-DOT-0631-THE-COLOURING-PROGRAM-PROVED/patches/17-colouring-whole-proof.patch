@@ -1,0 +1,453 @@
+diff --git a/reference/lean/E4-shelf/ColourMain631.lean b/reference/lean/E4-shelf/ColourMain631.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/ColourMain631.lean
+@@ -0,0 +1,54 @@
++import ColourPrefix631
++import ColourGraph631
++namespace LoomE4.Colour631
++open PackedColour Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 45000000
++set_option linter.unusedSimpArgs false
++def lenV (v:Value):Value := (lengthEvent v).2
++def tailCode (n k : Nat) (G C Q:Value):Nat :=
++ let a:=rowsCode G n n
++ if a≠1 then a else
++ let b:=graphCode G n
++ if b≠1 then b else
++ let c:=coloursCode C k n
++ if c≠1 then c else
++ let d:=colourGraphCode G C n
++ if d≠1 then d else
++ let e:=membersCode Q n k
++ if e≠1 then e else
++ cliqueGraphCode G Q k
++def mainCode (x:Value):Nat :=
++ if eq626 (lenV x) (.nat 5) then
++  match getV x 0,getV x 1 with
++  | .nat n,.nat k =>
++    let G:=getV x 2; let C:=getV x 3; let Q:=getV x 4
++    if eq626 (lenV G) (.nat n) && eq626 (lenV C) (.nat n) && eq626 (lenV Q) (.nat k) && !(decide (n<k))
++    then tailCode n k G C Q else 2
++  | _,_=>2
++ else 2
++theorem main_value (x:Value):program.value 12 [x]=some (.nat (mainCode x)) := by
++ read631 val_main body_main
++ simp only [guard_order631,flag_equal,flag_kind,ite_true]
++ unfold mainCode
++ simp only [lenV,getV]
++ by_cases hlen:eq626 (lengthEvent x).2 (.nat 5)=true
++ · simp only [hlen,ite_true]
++   cases hn:(getEvent x (.nat 0)).2 <;> cases hk:(getEvent x (.nat 1)).2 <;>
++     simp [eq626,lt626,flag626,hn,hk,eq626_nat,beq_iff_eq,guard_order631,flag_equal,flag_kind]
++   rename_i n k
++   by_cases hG:eq626 (lengthEvent (getEvent x (.nat 2)).2).2 (.nat n)=true <;>
++    by_cases hC:eq626 (lengthEvent (getEvent x (.nat 3)).2).2 (.nat n)=true <;>
++    by_cases hQ:eq626 (lengthEvent (getEvent x (.nat 4)).2).2 (.nat k)=true <;>
++    by_cases hNK:n<k <;>
++    simp [eq626] at hG hC hQ <;>
++    simp [hG,hC,hQ,hNK,Nat.not_lt,tailCode,rows_value,graph_value,colours_value,colourGraph_value,members_value,cliqueGraph_value,eq626,lt626,flag626,guard_order631,flag_equal,flag_kind]
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | rfl | (split <;> try simp_all)
++   all_goals first | omega | rfl | (split <;> try simp_all)
++ · simp [hlen]
++#print axioms main_value
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/ColourWhole631.lean b/reference/lean/E4-shelf/ColourWhole631.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/ColourWhole631.lean
+@@ -0,0 +1,92 @@
++import ColourMain631
++import ColourGraphFacts631
++namespace LoomE4.Colour631
++open PackedColour Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++theorem len_true (x:Value)(n:Nat):
++ eq626 (lenV x) (.nat n)=true ↔ ∃ xs, x=.tuple xs ∧ xs.length=n := by
++ cases x <;> simp [eq626,lenV,lengthEvent,Value.none,option]
++theorem five_shape (xs:List Value)(h:xs.length=5):∃ a b c d e,xs=[a,b,c,d,e] := by
++ cases xs with
++ | nil => simp at h
++ | cons a xs =>
++   cases xs with
++   | nil => simp at h
++   | cons b xs =>
++     cases xs with
++     | nil => simp at h
++     | cons c xs =>
++       cases xs with
++       | nil => simp at h
++       | cons d xs =>
++         cases xs with
++         | nil => simp at h
++         | cons e xs =>
++           cases xs with
++           | nil => exact ⟨a,b,c,d,e,rfl⟩
++           | cons f xs => simp at h
++theorem tail_yes (n k : Nat)(G C Q:Value):
++ tailCode n k G C Q=1 ↔ rowsCode G n n=1 ∧ graphCode G n=1 ∧ coloursCode C k n=1 ∧
++ colourGraphCode G C n=1 ∧ membersCode Q n k=1 ∧ cliqueGraphCode G Q k=1 := by
++ unfold tailCode
++ by_cases a:rowsCode G n n=1 <;> simp [a]
++ by_cases b:graphCode G n=1 <;> simp [b]
++ by_cases c:coloursCode C k n=1 <;> simp [c]
++ by_cases d:colourGraphCode G C n=1 <;> simp [d]
++ by_cases e:membersCode Q n k=1 <;> simp [e]
++def RawGood (x:Value):Prop :=
++ ∃ n k : Nat, ∃ gs cs qs : List Value,x=.tuple [.nat n,.nat k,.tuple gs,.tuple cs,.tuple qs] ∧
++ gs.length=n ∧ cs.length=n ∧ qs.length=k ∧ k≤n ∧
++ tailCode n k (.tuple gs) (.tuple cs) (.tuple qs)=1
++theorem main_yes_raw (x:Value):mainCode x=1 ↔ RawGood x := by
++ constructor
++ · intro h
++   unfold mainCode at h
++   split at h
++   · rename_i hlen
++     obtain ⟨xs,hx,hl⟩:=(len_true x 5).1 hlen
++     obtain ⟨a,b,c,d,e,hl⟩:=five_shape xs hl
++     subst x;subst xs
++     simp [getV,getEvent] at h
++     cases a <;> cases b <;> simp at h
++     rename_i n k
++     split at h
++     · rename_i hsh
++       try simp only [Bool.and_eq_true,Bool.not_eq_true',decide_eq_false_iff_not] at hsh
++       obtain ⟨⟨⟨hg,hc⟩,hq⟩,hnk⟩:=hsh
++       obtain ⟨gs,rfl,hlenG⟩:=(len_true c n).1 hg
++       obtain ⟨cs,rfl,hlenC⟩:=(len_true d n).1 hc
++       obtain ⟨qs,rfl,hlenQ⟩:=(len_true e k).1 hq
++       exact ⟨n,k,gs,cs,qs,rfl,hlenG,hlenC,hlenQ,by omega,h⟩
++     · contradiction
++   · simp at h
++ · rintro ⟨n,k,gs,cs,qs,rfl,hg,hc,hq,hk,ht⟩
++   simp [mainCode,lenV,getV,lengthEvent,getEvent,eq626,hg,hc,hq,Nat.not_lt.mpr hk,ht]
++theorem returning_exact (x:Value) : (∃ σ p o, Runs program σ x p o ∧ o.result=.returned (.nat (mainCode x))) := by
++ apply value_iff_run.mp
++ exact main_value x
++theorem every_return (x:Value) {σ p o v} (h:Runs program σ x p o)(hr:o.result=.returned v) :
++ v=.nat (mainCode x) := by
++ have hv:=value_of_run h hr
++ change program.value 12 [x]=some v at hv
++ rw [main_value] at hv
++ exact Option.some.inj hv.symm
++theorem adequate_exists (x:Value):∃ p, Returns program x (.nat (mainCode x)) p := by
++ apply returns_of_value
++ exact main_value x
++theorem yes_iff_actual (x:Value):
++ (∃ σ p o, Runs program σ x p o ∧ o.result=.returned (.nat 1)) ↔ RawGood x := by
++ rw [←main_yes_raw]
++ constructor
++ · rintro ⟨σ,p,o,h,hr⟩
++   have hv:=every_return x h hr
++   simpa using hv.symm
++ · intro h
++   simpa [h] using returning_exact x
++#print axioms main_yes_raw
++#print axioms every_return
++#print axioms adequate_exists
++#print axioms yes_iff_actual
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/ColourErrors631.lean b/reference/lean/E4-shelf/ColourErrors631.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/ColourErrors631.lean
+@@ -0,0 +1,118 @@
++import ColourWhole631
++import ColourGraphFacts631
++namespace LoomE4.Colour631
++open PackedColour Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++theorem cRange (C:Value)(K I:Nat):coloursCode C K I=1 ∨ coloursCode C K I=2 ∨ coloursCode C K I=4 := by
++ induction I with
++ | zero=>simp [coloursCode]
++ | succ i ih=>
++   cases he:getV C i <;> simp [coloursCode,he]
++   rename_i c
++   by_cases h:c<K <;> simp [h,ih]
++theorem mRange (Q:Value)(N I:Nat):membersCode Q N I=1 ∨ membersCode Q N I=2 ∨ membersCode Q N I=5 := by
++ induction I with
++ | zero=>simp [membersCode]
++ | succ i ih=>
++   cases he:getV Q i <;> simp [membersCode,he]
++   rename_i c
++   by_cases h:c<N <;> simp [h,ih]
++theorem eRange (G C:Value)(I J:Nat):edgesCode G C I J=1 ∨ edgesCode G C I J=4 := by
++ induction J with
++ | zero=>simp [edgesCode]
++ | succ j ih=>unfold edgesCode;split <;> simp_all
++theorem cgRange (G C:Value)(I:Nat):colourGraphCode G C I=1 ∨ colourGraphCode G C I=4 := by
++ induction I with
++ | zero=>simp [colourGraphCode]
++ | succ i ih=>
++   simp only [colourGraphCode]
++   by_cases h:edgesCode G C i i=1
++   · simp [h,ih]
++   · simp [h,(eRange G C i i).resolve_left h]
++theorem pRange (G Q:Value)(I J:Nat):pairsCode G Q I J=1 ∨ pairsCode G Q I J=5 := by
++ induction J with
++ | zero=>simp [pairsCode]
++ | succ j ih=>unfold pairsCode;split <;> simp_all
++theorem qgRange (G Q:Value)(I:Nat):cliqueGraphCode G Q I=1 ∨ cliqueGraphCode G Q I=5 := by
++ induction I with
++ | zero=>simp [cliqueGraphCode]
++ | succ i ih=>
++   simp only [cliqueGraphCode]
++   by_cases h:pairsCode G Q i i=1
++   · simp [h,ih]
++   · simp [h,(pRange G Q i i).resolve_left h]
++theorem tail_range (n k:Nat)(G C Q:Value):
++ tailCode n k G C Q=1 ∨ tailCode n k G C Q=2 ∨ tailCode n k G C Q=3 ∨ tailCode n k G C Q=4 ∨ tailCode n k G C Q=5 := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++ rcases qgRange G Q k with h|h <;> simp [h]
++theorem main_range (x:Value):mainCode x=1 ∨ mainCode x=2 ∨ mainCode x=3 ∨ mainCode x=4 ∨ mainCode x=5 := by
++ unfold mainCode
++ split
++ · split
++   · dsimp
++     split
++     · exact tail_range _ _ _ _ _
++     · simp
++   · simp
++ · simp
++theorem actual_code (x:Value)(e:Nat):
++ (∃ σ p o, Runs program σ x p o ∧ o.result=.returned (.nat e)) ↔ mainCode x=e := by
++ constructor
++ · rintro ⟨σ,p,o,h,hr⟩
++   have hv:=every_return x h hr
++   simpa using hv.symm
++ · intro he
++   simpa [he] using returning_exact x
++theorem tail_graph_error (n k:Nat)(G C Q:Value) :
++ tailCode n k G C Q=3 ↔ rowsCode G n n=3 ∨ rowsCode G n n=1 ∧ graphCode G n=3 := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++ rcases qgRange G Q k with h|h <;> simp [h]
++theorem tail_colour_error (n k:Nat)(G C Q:Value) :
++ tailCode n k G C Q=4 ↔ rowsCode G n n=1 ∧ graphCode G n=1 ∧
++ (coloursCode C k n=4 ∨ coloursCode C k n=1 ∧ colourGraphCode G C n=4) := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++ rcases qgRange G Q k with h|h <;> simp [h]
++theorem tail_clique_error (n k:Nat)(G C Q:Value):
++ tailCode n k G C Q=5 ↔ rowsCode G n n=1 ∧ graphCode G n=1 ∧
++ coloursCode C k n=1 ∧ colourGraphCode G C n=1 ∧
++ (membersCode Q n k=5 ∨ membersCode Q n k=1 ∧ cliqueGraphCode G Q k=5) := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++theorem tail_shape_error (n k:Nat)(G C Q:Value):
++ tailCode n k G C Q=2 ↔ rowsCode G n n=2 ∨ (rowsCode G n n=1 ∧ graphCode G n=1 ∧
++ (coloursCode C k n=2 ∨ coloursCode C k n=1 ∧ colourGraphCode G C n=1 ∧ membersCode Q n k=2)) := by
++ simp only [tailCode]
++ rcases rows_range G n n with h|h|h <;> simp [h]
++ rcases graph_range G n with h|h <;> simp [h]
++ rcases cRange C k n with h|h|h <;> simp [h]
++ rcases cgRange G C n with h|h <;> simp [h]
++ rcases mRange Q n k with h|h|h <;> simp [h]
++ rcases qgRange G Q k with h|h <;> simp [h]
++#print axioms main_range
++#print axioms actual_code
++#print axioms tail_graph_error
++#print axioms tail_colour_error
++#print axioms tail_clique_error
++#print axioms tail_shape_error
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/FirstError631.lean b/reference/lean/E4-shelf/FirstError631.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/FirstError631.lean
+@@ -0,0 +1,83 @@
++import ColourErrors631
++namespace LoomE4.Colour631
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++def colourAt (C:Value)(K i:Nat):Nat :=
++ match getV C i with | .nat c=>if c<K then 1 else 4 | _=>2
++def memberAt (Q:Value)(N i:Nat):Nat :=
++ match getV Q i with | .nat q=>if q<N then 1 else 5 | _=>2
++def scanCode (f:Nat→Nat):Nat→Nat
++ | 0=>1
++ | i+1=>if f i=1 then scanCode f i else f i
++theorem colour_scan (C:Value)(K I:Nat):coloursCode C K I=scanCode (colourAt C K) I := by
++ induction I with
++ | zero=>rfl
++ | succ i ih=>cases h:getV C i <;> simp [coloursCode,scanCode,colourAt,h,ih]
++              rename_i c
++              by_cases hc:c<K <;> simp [hc,ih]
++theorem member_scan (Q:Value)(N I:Nat):membersCode Q N I=scanCode (memberAt Q N) I := by
++ induction I with
++ | zero=>rfl
++ | succ i ih=>cases h:getV Q i <;> simp [membersCode,scanCode,memberAt,h,ih]
++              rename_i c
++              by_cases hc:c<N <;> simp [hc,ih]
++theorem scan_first (f:Nat→Nat)(I e:Nat)(he:e≠1):
++ scanCode f I=e ↔ ∃ j<I,f j=e ∧ ∀ k,k<I→j<k→f k=1 := by
++ induction I with
++ | zero=>simp [scanCode,Ne.symm he]
++ | succ i ih=>
++   unfold scanCode
++   by_cases h:f i=1
++   · simp only [h,ite_true]
++     rw [ih]
++     constructor
++     · rintro ⟨j,hj,hc,hall⟩
++       refine ⟨j,by omega,hc,?_⟩
++       intro k hk hjk
++       by_cases hk':k=i
++       · simpa [hk'] using h
++       · exact hall k (by omega) hjk
++     · rintro ⟨j,hj,hc,hall⟩
++       have hj':j<i:=by
++         by_cases hh:j=i
++         · subst j;exact (he (hc.symm.trans h)).elim
++         · omega
++       exact ⟨j,hj',hc,fun k hk hjk=>hall k (by omega) hjk⟩
++   · simp only [h,ite_false]
++     constructor
++     · intro hc;exact ⟨i,by omega,hc,by intro k hk hik;omega⟩
++     · rintro ⟨j,hj,hc,hall⟩
++       have hj':j=i:=by
++         by_cases hh:j=i
++         · exact hh
++         · exact (h (hall i (by omega) (by omega))).elim
++       simpa [hj'] using hc
++theorem colour_first (C:Value)(K I e:Nat)(he:e≠1):
++ coloursCode C K I=e ↔ ∃ j<I,colourAt C K j=e ∧ ∀ h,h<I→j<h→colourAt C K h=1 := by
++ rw [colour_scan,scan_first _ _ _ he]
++theorem member_first (Q:Value)(N I e:Nat)(he:e≠1):
++ membersCode Q N I=e ↔ ∃ j<I,memberAt Q N j=e ∧ ∀ h,h<I→j<h→memberAt Q N h=1 := by
++ rw [member_scan,scan_first _ _ _ he]
++theorem colour_kind (C:Value)(K i:Nat):
++ colourAt C K i=2 ↔ ¬∃ c:Nat,getV C i=.nat c := by
++ cases h:getV C i <;> simp [colourAt,h]
++ rename_i c
++ by_cases hc:c<K <;> simp [hc]
++theorem colour_bounds (C:Value)(K i:Nat):
++ colourAt C K i=4 ↔ ∃ c:Nat,getV C i=.nat c ∧ K≤c := by
++ cases h:getV C i <;> simp [colourAt,h]
++theorem member_kind (Q:Value)(N i:Nat):
++ memberAt Q N i=2 ↔ ¬∃ c:Nat,getV Q i=.nat c := by
++ cases h:getV Q i <;> simp [memberAt,h]
++ rename_i c
++ by_cases hc:c<N <;> simp [hc]
++theorem member_bounds (Q:Value)(N i:Nat):
++ memberAt Q N i=5 ↔ ∃ c:Nat,getV Q i=.nat c ∧ N≤c := by
++ cases h:getV Q i <;> simp [memberAt,h]
++#print axioms colour_first
++#print axioms member_first
++#print axioms colour_kind
++#print axioms colour_bounds
++#print axioms member_kind
++#print axioms member_bounds
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/ColourTheorem631.lean b/reference/lean/E4-shelf/ColourTheorem631.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/ColourTheorem631.lean
+@@ -0,0 +1,81 @@
++import ColourErrors631
++import ColourTyped631
++import ColourMath
++namespace LoomE4.Colour631
++open PackedColour Colour631Graph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++def enc (n k:Nat)(rs cs qs:List Nat):Value :=
++ .tuple [.nat n,.nat k,graphVal rs,graphVal cs,graphVal qs]
++def Evidence (n k:Nat)(rs cs qs:List Nat):Prop :=
++ rs.length=n ∧ cs.length=n ∧ qs.length=k ∧ k≤n ∧
++ (∀ r∈rs,r<2^n) ∧ (∀ i<n,bit rs i i=false) ∧
++ (∀ i j,i<n→j<n→bit rs i j=bit rs j i) ∧
++ (∀ c∈cs,c<k) ∧
++ (∀ i j,i<n→j<n→bit rs i j=true→cs.getD i 0≠cs.getD j 0) ∧
++ (∀ q∈qs,q<n) ∧ qs.Pairwise (fun i j=>i<j ∧ bit rs i j=true)
++def Good (x:Value):Prop := ∃ n k rs cs qs,x=enc n k rs cs qs ∧ Evidence n k rs cs qs
++theorem members_extract (xs:List Value)(N I:Nat)(hlen:xs.length=I)(h:membersCode (.tuple xs) N I=1):
++ ∃ rs:List Nat,.tuple xs=graphVal rs ∧ rs.length=I := by
++ have hh:∀ v∈xs,∃ r:Nat,v=.nat r:=by
++   intro v hv
++   obtain ⟨i,hi,he⟩:=List.mem_iff_getElem.mp hv
++   obtain ⟨r,hr,_⟩:=(members_success (.tuple xs) N I).mp h i (by omega)
++   simp [getV,getEvent,List.getElem?_eq_getElem hi,he] at hr
++   exact ⟨r,hr⟩
++ obtain ⟨rs,hrs⟩:=extract_nat_list xs hh
++ have he:rs.length=I:=by simpa [hrs] using hlen
++ exact ⟨rs,by simp [graphVal,hrs],he⟩
++theorem colours_extract (xs:List Value)(K I:Nat)(hlen:xs.length=I)(h:coloursCode (.tuple xs) K I=1):
++ ∃ rs:List Nat,.tuple xs=graphVal rs ∧ rs.length=I := by
++ have hh:∀ v∈xs,∃ r:Nat,v=.nat r:=by
++   intro v hv
++   obtain ⟨i,hi,he⟩:=List.mem_iff_getElem.mp hv
++   obtain ⟨r,hr,_⟩:=(colours_success (.tuple xs) K I).mp h i (by omega)
++   simp [getV,getEvent,List.getElem?_eq_getElem hi,he] at hr
++   exact ⟨r,hr⟩
++ obtain ⟨rs,hrs⟩:=extract_nat_list xs hh
++ have he:rs.length=I:=by simpa [hrs] using hlen
++ exact ⟨rs,by simp [graphVal,hrs],he⟩
++theorem rawGood_iff_good (x:Value):RawGood x ↔ Good x := by
++ constructor
++ · rintro ⟨n,k,gs,cs,qs,rfl,hgs,hcs,hqs,hkn,ht⟩
++   obtain ⟨hr,hg,hc,hcg,hm,hqg⟩:=(tail_yes n k (.tuple gs) (.tuple cs) (.tuple qs)).1 ht
++   obtain ⟨rs,hG,hlenr,hrange⟩:=rows_extract gs n hgs hr
++   obtain ⟨cv,hC,hlenc⟩:=colours_extract cs k n hcs hc
++   obtain ⟨qv,hQ,hlenq⟩:=members_extract qs n k hqs hm
++   rw [hG] at hg
++   rw [hC] at hc
++   rw [hG,hC] at hcg
++   rw [hQ] at hm
++   rw [hG,hQ] at hqg
++   obtain ⟨hd,hs⟩:=(graph_typed rs n hlenr).1 hg
++   have hcr:∀ c∈cv,c<k:=(colours_typed cv k n hlenc).1 hc
++   have hmr:∀ q∈qv,q<n:=(members_typed qv n k hlenq).1 hm
++   have hproper:=(colourGraph_typed rs cv n hlenr hlenc hd hs).1 hcg
++   have hclique:=(cliqueGraph_typed rs qv n k hlenr hlenq hmr).1 hqg
++   exact ⟨n,k,rs,cv,qv,by simp [enc,hG,hC,hQ],hlenr,hlenc,hlenq,hkn,hrange,hd,hs,hcr,hproper,hmr,hclique⟩
++ · rintro ⟨n,k,rs,cs,qs,rfl,hr,hc,hq,hkn,hrange,hd,hs,hcr,hproper,hmr,hclique⟩
++   refine ⟨n,k,rs.map Value.nat,cs.map Value.nat,qs.map Value.nat,rfl,by simp [hr],by simp [hc],by simp [hq],hkn,?_⟩
++   change tailCode n k (graphVal rs) (graphVal cs) (graphVal qs)=1
++   exact (tail_yes n k _ _ _).2 ⟨(rows_typed rs n hr).2 hrange,(graph_typed rs n hr).2 ⟨hd,hs⟩,
++   (colours_typed cs k n hc).2 hcr,(colourGraph_typed rs cs n hr hc hd hs).2 hproper,
++   (members_typed qs n k hq).2 hmr,(cliqueGraph_typed rs qs n k hr hq hmr).2 hclique⟩
++theorem actual_yes (x:Value):
++ (∃ σ p o,Runs program σ x p o ∧ o.result=.returned (.nat 1)) ↔ Good x :=
++ (yes_iff_actual x).trans (rawGood_iff_good x)
++theorem evidence_tight {n k:Nat}{rs cs qs:List Nat}(he:Evidence n k rs cs qs):
++ (∃ f,_root_.Colour626.Proper n k (bit rs) f) ∧
++ ∀ l<k, ¬∃ f,_root_.Colour626.Proper n l (bit rs) f := by
++ obtain ⟨hr,hc,hq,hkn,hrange,hd,hs,hcr,hproper,hmr,hclique⟩:=he
++ have hp : _root_.Colour626.Proper n k (bit rs) (fun i=>cs.getD i 0) := by
++   refine ⟨?_,hproper⟩
++   intro i hi
++   apply hcr
++   exact (mem_iff_getD cs (cs.getD i 0)).2 ⟨i,by omega,rfl⟩
++ exact _root_.Colour626.tight ⟨hp,hq,hmr,hclique⟩
++#print axioms rawGood_iff_good
++#print axioms actual_yes
++#print axioms evidence_tight
++end LoomE4.Colour631

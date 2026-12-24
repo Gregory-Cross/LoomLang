@@ -1,0 +1,121 @@
+ColourGraph631.lean:60:3: error: Tactic `generalize` failed: result is not type correct
+  ∀ (q : Bool),
+    ((if eq626 (flag626 q) (Value.nat 1) = true then
+            if
+                eq626
+                    (flag626
+                      (eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0)))
+                    (Value.nat 1) =
+                  true then
+              some (Value.nat 1)
+            else
+              if
+                  (match
+                      flag626
+                        (eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0)),
+                      Value.nat 1 with
+                    | Value.nat n, Value.nat n_1 => true
+                    | x, x_1 => false) =
+                    true then
+                some (Value.nat 3)
+              else some Value.none
+          else
+            if
+                (match flag626 q, Value.nat 1 with
+                  | Value.nat n, Value.nat n_1 => true
+                  | x, x_1 => false) =
+                  true then
+              some (Value.nat 2)
+            else some Value.none).bind
+        fun v =>
+        if eq626 (flag626 (eq626 v (Value.nat 1))) (Value.nat 1) = true then
+          program.value 3 [G, Value.nat N, Value.nat i]
+        else
+          if
+              (match flag626 (eq626 v (Value.nat 1)), Value.nat 1 with
+                | Value.nat n, Value.nat n_1 => true
+                | x, x_1 => false) =
+                true then
+            some v
+          else some Value.none) =
+      some
+        (Value.nat
+          (if
+              (if q = true then
+                  if
+                      eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0) =
+                        true then
+                    1
+                  else 3
+                else 2) =
+                1 then
+            rowsCode G N i
+          else
+            if q = true then
+              if eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0) = true then
+                1
+              else 3
+            else 2))
+
+case succ
+G : Value
+N i : Nat
+ih : program.value 3 [G, Value.nat N, Value.nat i] = some (Value.nat (rowsCode G N i))
+⊢ ((if eq626 (flag626 (eq626 (getEvent G (Value.nat i)).snd (getEvent G (Value.nat i)).snd)) (Value.nat 1) = true then
+          if
+              eq626
+                  (flag626
+                    (eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0)))
+                  (Value.nat 1) =
+                true then
+            some (Value.nat 1)
+          else
+            if
+                (match
+                    flag626
+                      (eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0)),
+                    Value.nat 1 with
+                  | Value.nat n, Value.nat n_1 => true
+                  | x, x_1 => false) =
+                  true then
+              some (Value.nat 3)
+            else some Value.none
+        else
+          if
+              (match flag626 (eq626 (getEvent G (Value.nat i)).snd (getEvent G (Value.nat i)).snd), Value.nat 1 with
+                | Value.nat n, Value.nat n_1 => true
+                | x, x_1 => false) =
+                true then
+            some (Value.nat 2)
+          else some Value.none).bind
+      fun v =>
+      if eq626 (flag626 (eq626 v (Value.nat 1))) (Value.nat 1) = true then program.value 3 [G, Value.nat N, Value.nat i]
+      else
+        if
+            (match flag626 (eq626 v (Value.nat 1)), Value.nat 1 with
+              | Value.nat n, Value.nat n_1 => true
+              | x, x_1 => false) =
+              true then
+          some v
+        else some Value.none) =
+    some
+      (Value.nat
+        (if
+            (if eq626 (getEvent G (Value.nat i)).snd (getEvent G (Value.nat i)).snd = true then
+                if
+                    eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0) =
+                      true then
+                  1
+                else 3
+              else 2) =
+              1 then
+          rowsCode G N i
+        else
+          if eq626 (getEvent G (Value.nat i)).snd (getEvent G (Value.nat i)).snd = true then
+            if eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0) = true then 1
+            else 3
+          else 2))
+
+real	0m1.765s
+user	0m1.343s
+sys	0m0.422s

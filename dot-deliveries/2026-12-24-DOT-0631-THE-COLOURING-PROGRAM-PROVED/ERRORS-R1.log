@@ -1,0 +1,99 @@
+ColourErrors631.lean:11:12: error: unsolved goals
+case succ.nat.isFalse
+C : Value
+K i : Nat
+ih : coloursCode C K i = 1 ∨ coloursCode C K i = 2 ∨ coloursCode C K i = 4
+n✝ : Nat
+he : getV C i = Value.nat n✝
+h✝ : K ≤ n✝
+⊢ n✝ < K → coloursCode C K i = 4
+ColourErrors631.lean:17:12: error: unsolved goals
+case succ.nat.isFalse
+Q : Value
+N i : Nat
+ih : membersCode Q N i = 1 ∨ membersCode Q N i = 2 ∨ membersCode Q N i = 5
+n✝ : Nat
+he : getV Q i = Value.nat n✝
+h✝ : N ≤ n✝
+⊢ n✝ < N → membersCode Q N i = 5
+ColourErrors631.lean:27:12: error: unsolved goals
+case neg
+G C : Value
+i : Nat
+ih : colourGraphCode G C i = 1 ∨ colourGraphCode G C i = 4
+h : ¬edgesCode G C i i = 1
+⊢ edgesCode G C i i = 4
+ColourErrors631.lean:37:12: error: unsolved goals
+case neg
+G Q : Value
+i : Nat
+ih : cliqueGraphCode G Q i = 1 ∨ cliqueGraphCode G Q i = 5
+h : ¬pairsCode G Q i i = 1
+⊢ pairsCode G Q i i = 5
+ColourErrors631.lean:53:5: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case h_1
+x : Value
+h✝ : eq626 (lenV x) (Value.nat 5) = true
+x✝¹ x✝ : Value
+n✝ k✝ : Nat
+heq✝¹ : getV x 0 = Value.nat n✝
+heq✝ : getV x 1 = Value.nat k✝
+⊢ (have G := getV x 2;
+      have C := getV x 3;
+      have Q := getV x 4;
+      if
+          (eq626 (lenV G) (Value.nat n✝) && eq626 (lenV C) (Value.nat n✝) && eq626 (lenV Q) (Value.nat k✝) &&
+              !decide (n✝ < k✝)) =
+            true then
+        tailCode n✝ k✝ G C Q
+      else 2) =
+      1 ∨
+    (have G := getV x 2;
+        have C := getV x 3;
+        have Q := getV x 4;
+        if
+            (eq626 (lenV G) (Value.nat n✝) && eq626 (lenV C) (Value.nat n✝) && eq626 (lenV Q) (Value.nat k✝) &&
+                !decide (n✝ < k✝)) =
+              true then
+          tailCode n✝ k✝ G C Q
+        else 2) =
+        2 ∨
+      (have G := getV x 2;
+          have C := getV x 3;
+          have Q := getV x 4;
+          if
+              (eq626 (lenV G) (Value.nat n✝) && eq626 (lenV C) (Value.nat n✝) && eq626 (lenV Q) (Value.nat k✝) &&
+                  !decide (n✝ < k✝)) =
+                true then
+            tailCode n✝ k✝ G C Q
+          else 2) =
+          3 ∨
+        (have G := getV x 2;
+            have C := getV x 3;
+            have Q := getV x 4;
+            if
+                (eq626 (lenV G) (Value.nat n✝) && eq626 (lenV C) (Value.nat n✝) && eq626 (lenV Q) (Value.nat k✝) &&
+                    !decide (n✝ < k✝)) =
+                  true then
+              tailCode n✝ k✝ G C Q
+            else 2) =
+            4 ∨
+          (have G := getV x 2;
+            have C := getV x 3;
+            have Q := getV x 4;
+            if
+                (eq626 (lenV G) (Value.nat n✝) && eq626 (lenV C) (Value.nat n✝) && eq626 (lenV Q) (Value.nat k✝) &&
+                    !decide (n✝ < k✝)) =
+                  true then
+              tailCode n✝ k✝ G C Q
+            else 2) =
+            5
+'LoomE4.Colour631.main_range' depends on axioms: [propext, sorryAx]
+'LoomE4.Colour631.actual_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Colour631.tail_graph_error' depends on axioms: [propext, sorryAx]
+'LoomE4.Colour631.tail_colour_error' depends on axioms: [propext, sorryAx]
+'LoomE4.Colour631.tail_clique_error' depends on axioms: [propext, sorryAx]
+'LoomE4.Colour631.tail_shape_error' depends on axioms: [propext, sorryAx]

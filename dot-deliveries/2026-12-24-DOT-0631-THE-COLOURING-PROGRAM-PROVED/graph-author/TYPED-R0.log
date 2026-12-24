@@ -1,0 +1,91 @@
+ColourTyped631.lean:50:13: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+rs cs : List Nat
+n : Nat
+hr : rs.length = n
+hc : cs.length = n
+hd : ∀ (i : Nat), i < n → bit rs i i = false
+hs : ∀ (i j : Nat), i < n → j < n → bit rs i j = bit rs j i
+i j : Nat
+⊢ i < n →
+      j < n →
+        eq626 (ed (graphVal rs) i j) (Value.nat 0) = true ∨
+          eq626 (getV (graphVal cs) i) (getV (graphVal cs) j) = false ↔
+    bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0
+ColourTyped631.lean:58:14: error: Function expected at
+  aux i j
+but this term has type
+  i < n →
+      j < n →
+        eq626 (ed (graphVal rs) i j) (Value.nat 0) = true ∨
+          eq626 (getV (graphVal cs) i) (getV (graphVal cs) j) = false ↔
+    bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0
+
+Note: Expected a function because this term is being applied to the argument
+  hi
+ColourTyped631.lean:60:23: error: Function expected at
+  aux j i
+but this term has type
+  j < n →
+      i < n →
+        eq626 (ed (graphVal rs) j i) (Value.nat 0) = true ∨
+          eq626 (getV (graphVal cs) j) (getV (graphVal cs) i) = false ↔
+    bit rs j i = true → cs.getD j 0 ≠ cs.getD i 0
+
+Note: Expected a function because this term is being applied to the argument
+  hj
+ColourTyped631.lean:62:10: error: Function expected at
+  aux i j
+but this term has type
+  i < n →
+      j < n →
+        eq626 (ed (graphVal rs) i j) (Value.nat 0) = true ∨
+          eq626 (getV (graphVal cs) i) (getV (graphVal cs) j) = false ↔
+    bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0
+
+Note: Expected a function because this term is being applied to the argument
+  hi
+ColourTyped631.lean:70:13: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+rs qs : List Nat
+n k : Nat
+hr : rs.length = n
+hq : qs.length = k
+hm : ∀ (q : Nat), q ∈ qs → q < n
+i j : Nat
+⊢ i < qs.length →
+      j < qs.length →
+        lt626 (getV (graphVal qs) j) (getV (graphVal qs) i) = true ∧
+          eq626 (rawEd (graphVal rs) (getV (graphVal qs) j) (getV (graphVal qs) i)) (Value.nat 1) = true ↔
+    qs.getD j 0 < qs.getD i 0 ∧ bit rs (qs.getD j 0) (qs.getD i 0) = true
+ColourTyped631.lean:76:12: error: Function expected at
+  aux i j
+but this term has type
+  i < qs.length →
+      j < qs.length →
+        lt626 (getV (graphVal qs) j) (getV (graphVal qs) i) = true ∧
+          eq626 (rawEd (graphVal rs) (getV (graphVal qs) j) (getV (graphVal qs) i)) (Value.nat 1) = true ↔
+    qs.getD j 0 < qs.getD i 0 ∧ bit rs (qs.getD j 0) (qs.getD i 0) = true
+
+Note: Expected a function because this term is being applied to the argument
+  hi
+ColourTyped631.lean:81:10: error: Function expected at
+  aux i j
+but this term has type
+  i < qs.length →
+      j < qs.length →
+        lt626 (getV (graphVal qs) j) (getV (graphVal qs) i) = true ∧
+          eq626 (rawEd (graphVal rs) (getV (graphVal qs) j) (getV (graphVal qs) i)) (Value.nat 1) = true ↔
+    qs.getD j 0 < qs.getD i 0 ∧ bit rs (qs.getD j 0) (qs.getD i 0) = true
+
+Note: Expected a function because this term is being applied to the argument
+  hi'
+ColourTyped631.lean:82:3: error: No goals to be solved
+'LoomE4.Colour631.colours_typed' depends on axioms: [propext, Quot.sound]
+'LoomE4.Colour631.members_typed' depends on axioms: [propext, Quot.sound]
+'LoomE4.Colour631.colourGraph_typed' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Colour631.cliqueGraph_typed' depends on axioms: [propext, sorryAx]
+
+real	0m1.219s
+user	0m0.909s
+sys	0m0.311s

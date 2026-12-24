@@ -1,0 +1,147 @@
+ColourGraph631.lean:54:44: error(lean.invalidDottedIdent): Invalid dotted identifier notation: The expected type of `.nat` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Value.nat`
+  [apply] `Lean.Json.Parser.nat`
+  [apply] `Lean.Compiler.LCNF.LitValue.nat`
+ColourGraph631.lean:54:70: error(lean.invalidDottedIdent): Invalid dotted identifier notation: The expected type of `.nat` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Value.nat`
+  [apply] `Lean.Json.Parser.nat`
+  [apply] `Lean.Compiler.LCNF.LitValue.nat`
+ColourGraph631.lean:58:12: error: unsolved goals
+case neg
+G : Value
+N i : Nat
+ih : program.value 3 [G, Value.nat N, Value.nat i] = some (Value.nat (rowsCode G N i))
+hq : eq626 (getEvent G (Value.nat i)).snd (getEvent G (Value.nat i)).snd = true
+hr : ¬eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0) = true
+⊢ ((if
+            (match flag626 false, Value.nat 1 with
+              | Value.nat n, Value.nat n_1 => true
+              | x, x_1 => false) =
+              true then
+          some (Value.nat 3)
+        else some Value.none).bind
+      fun v =>
+      if eq626 v (Value.nat 1) = true then some (Value.nat (rowsCode G N i))
+      else
+        if
+            (match flag626 (eq626 v (Value.nat 1)), Value.nat 1 with
+              | Value.nat n, Value.nat n_1 => true
+              | x, x_1 => false) =
+              true then
+          some v
+        else some Value.none) =
+    some (Value.nat 3)
+
+case pos
+G : Value
+N i : Nat
+ih : program.value 3 [G, Value.nat N, Value.nat i] = some (Value.nat (rowsCode G N i))
+hq : ¬eq626 (getEvent G (Value.nat i)).snd (getEvent G (Value.nat i)).snd = true
+hr : eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0) = true
+⊢ ((if
+            (match flag626 false, Value.nat 1 with
+              | Value.nat n, Value.nat n_1 => true
+              | x, x_1 => false) =
+              true then
+          some (Value.nat 2)
+        else some Value.none).bind
+      fun v =>
+      if eq626 v (Value.nat 1) = true then some (Value.nat (rowsCode G N i))
+      else
+        if
+            (match flag626 (eq626 v (Value.nat 1)), Value.nat 1 with
+              | Value.nat n, Value.nat n_1 => true
+              | x, x_1 => false) =
+              true then
+          some v
+        else some Value.none) =
+    some (Value.nat 2)
+
+case neg
+G : Value
+N i : Nat
+ih : program.value 3 [G, Value.nat N, Value.nat i] = some (Value.nat (rowsCode G N i))
+hq : ¬eq626 (getEvent G (Value.nat i)).snd (getEvent G (Value.nat i)).snd = true
+hr : ¬eq626 (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat N)).snd (Value.nat 0) = true
+⊢ ((if
+            (match flag626 false, Value.nat 1 with
+              | Value.nat n, Value.nat n_1 => true
+              | x, x_1 => false) =
+              true then
+          some (Value.nat 2)
+        else some Value.none).bind
+      fun v =>
+      if eq626 v (Value.nat 1) = true then some (Value.nat (rowsCode G N i))
+      else
+        if
+            (match flag626 (eq626 v (Value.nat 1)), Value.nat 1 with
+              | Value.nat n, Value.nat n_1 => true
+              | x, x_1 => false) =
+              true then
+          some v
+        else some Value.none) =
+    some (Value.nat 2)
+ColourGraph631.lean:68:12: error: unsolved goals
+case neg
+G : Value
+I j : Nat
+ih : program.value 4 [G, Value.nat I, Value.nat j] = some (Value.nat (symCode G I j))
+hq :
+  ¬eq626
+        (primEvent PrimOp.band (primEvent PrimOp.shr (getEvent G (Value.nat I)).snd (Value.nat j)).snd
+            (Value.nat 1)).snd
+        (primEvent PrimOp.band (primEvent PrimOp.shr (getEvent G (Value.nat j)).snd (Value.nat I)).snd
+            (Value.nat 1)).snd =
+      true
+⊢ (match flag626 false, Value.nat 1 with
+      | Value.nat n, Value.nat n_1 => true
+      | x, x_1 => false) =
+      false →
+    Value.none = Value.nat 3
+ColourGraph631.lean:77:12: error: unsolved goals
+case pos
+G : Value
+i : Nat
+ih : program.value 5 [G, Value.nat i] = some (Value.nat (graphCode G i))
+hq :
+  eq626
+      (primEvent PrimOp.band (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat i)).snd (Value.nat 1)).snd
+      (Value.nat 0) =
+    true
+⊢ (if symCode G i i = 1 then some (Value.nat (graphCode G i))
+    else
+      if
+          (match flag626 (symCode G i i == 1), Value.nat 1 with
+            | Value.nat n, Value.nat n_1 => true
+            | x, x_1 => false) =
+            true then
+        some (Value.nat (symCode G i i))
+      else some Value.none) =
+    some (Value.nat (if symCode G i i = 1 then graphCode G i else symCode G i i))
+
+case neg
+G : Value
+i : Nat
+ih : program.value 5 [G, Value.nat i] = some (Value.nat (graphCode G i))
+hq :
+  ¬eq626
+        (primEvent PrimOp.band (primEvent PrimOp.shr (getEvent G (Value.nat i)).snd (Value.nat i)).snd
+            (Value.nat 1)).snd
+        (Value.nat 0) =
+      true
+⊢ (match flag626 false, Value.nat 1 with
+      | Value.nat n, Value.nat n_1 => true
+      | x, x_1 => false) =
+      false →
+    Value.none = Value.nat 3
+'LoomE4.Colour631Graph.rows_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Colour631Graph.sym_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Colour631Graph.graph_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.505s
+user	0m2.108s
+sys	0m0.435s

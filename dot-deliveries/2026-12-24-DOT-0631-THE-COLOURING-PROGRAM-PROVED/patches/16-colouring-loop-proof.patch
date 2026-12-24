@@ -1,0 +1,288 @@
+diff --git a/reference/lean/E4-shelf/ColourLoops631.lean b/reference/lean/E4-shelf/ColourLoops631.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/ColourLoops631.lean
+@@ -0,0 +1,112 @@
++import ActualLeaves
++namespace LoomE4.Colour631
++open PackedColour
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++def getV (x : Value) (i : Nat) : Value := (getEvent x (.nat i)).2
++def ed (G : Value) (I J : Nat) : Value :=
++ (primEvent .band (primEvent .shr (getV G I) (.nat J)).2 (.nat 1)).2
++def coloursCode (C : Value) (K : Nat) : Nat → Nat
++ | 0=>1
++ | i+1=>match getV C i with
++       | .nat c => if c<K then coloursCode C K i else 4
++       | _ => 2
++def membersCode (Q : Value) (N : Nat) : Nat → Nat
++ | 0=>1
++ | i+1=>match getV Q i with
++       | .nat c => if c<N then membersCode Q N i else 5
++       | _ => 2
++def edgesCode (G C : Value) (I : Nat) : Nat → Nat
++ | 0=>1
++ | j+1=>if eq626 (ed G I j) (.nat 0) || !(eq626 (getV C I) (getV C j)) then edgesCode G C I j else 4
++def colourGraphCode (G C : Value) : Nat → Nat
++ | 0=>1
++ | i+1=>let r:=edgesCode G C i i; if r=1 then colourGraphCode G C i else r
++def rawEd (G a b : Value) : Value :=
++ (primEvent .band (primEvent .shr (getEvent G a).2 b).2 (.nat 1)).2
++def pairsCode (G Q : Value) (I : Nat) : Nat → Nat
++ | 0=>1
++ | j+1=>if lt626 (getV Q j) (getV Q I) && eq626 (rawEd G (getV Q j) (getV Q I)) (.nat 1)
++       then pairsCode G Q I j else 5
++def cliqueGraphCode (G Q : Value) : Nat → Nat
++ | 0=>1
++ | i+1=>let r:=pairsCode G Q i i; if r=1 then cliqueGraphCode G Q i else r
++theorem eq_nat (x y:Nat):eq626 (.nat x) (.nat y)=decide (x=y) := by
++ by_cases h:x=y <;> simp [eq626,h]
++theorem lt_nat (x y:Nat):lt626 (.nat x) (.nat y)=decide (x<y) := rfl
++theorem cmp_succ (x:Nat):(primEvent .compare (.nat (x+1)) (.nat 0)).2=.case order 2 .empty := by
++ simp [primEvent,orderOf,order,show ¬x+1<0 by omega,show x+1≠0 by omega]
++theorem sub_succ (x:Nat):(primEvent .sub (.nat (x+1)) (.nat 1)).2=.nat x := rfl
++theorem cmp_flag (b:Bool):(primEvent .compare (flag626 b) (.nat 1)).2=.case order (if b then 1 else 0) .empty := by cases b<;>rfl
++theorem raw_edge (G a b:Value):program.value 2 [G,a,b]=some (rawEd G a b) := by
++ rw [val_edge,body_edge];rfl
++theorem colours_value (C:Value)(K I:Nat) :
++ program.value 6 [C,.nat K,.nat I]=some (.nat (coloursCode C K I)) := by
++ induction I with
++ | zero => rw [val_colours,body_colours];rfl
++ | succ i ih =>
++   rw [val_colours,body_colours]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,packed_eq,packed_lt,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   change _ = some (Value.nat (coloursCode C K (i+1)))
++   simp only [coloursCode]
++   cases he:getV C i <;> simp [getV] at he
++   all_goals simp [he,eq626,lt626,flag626,primEvent,orderOf,order,ev,evs,evArms,evElse,ih]
++   split <;> rfl
++theorem members_value (Q:Value)(N I:Nat) :
++ program.value 9 [Q,.nat N,.nat I]=some (.nat (membersCode Q N I)) := by
++ induction I with
++ | zero => rw [val_cliqueMembers,body_cliqueMembers];rfl
++ | succ i ih =>
++   rw [val_cliqueMembers,body_cliqueMembers]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,packed_eq,packed_lt,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp only [membersCode]
++   cases he:getV Q i <;> simp [getV] at he
++   all_goals simp [he,eq626,lt626,flag626,primEvent,orderOf,order,ev,evs,evArms,evElse,ih]
++   split <;> rfl
++theorem eq_flag_zero (b:Bool):eq626 (flag626 b) (.nat 0)= !b := by cases b<;>rfl
++theorem edges_value (G C:Value)(I J:Nat) :
++ program.value 7 [G,C,.nat I,.nat J]=some (.nat (edgesCode G C I J)) := by
++ induction J with
++ | zero => rw [val_edges,body_edges];rfl
++ | succ j ih =>
++   rw [val_edges,body_edges]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,packed_edge,packed_eq,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp only [edgesCode,getV,ed] at *
++   by_cases ha:eq626 (ed G I j) (.nat 0)=true <;> by_cases hb:eq626 (getV C I) (getV C j)=true <;>
++     simp [ed,getV] at ha hb <;> simp [eq_flag_zero,ha,hb,ih]
++theorem colourGraph_value (G C:Value)(I:Nat) :
++ program.value 8 [G,C,.nat I]=some (.nat (colourGraphCode G C I)) := by
++ induction I with
++ | zero => rw [val_colourGraph,body_colourGraph];rfl
++ | succ i ih =>
++   rw [val_colourGraph,body_colourGraph]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,edges_value,packed_eq,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp [colourGraphCode,eq626,flag626,primEvent,orderOf,order,ev,evs,evArms,evElse,ih]
++   split <;> rfl
++theorem pairs_value (G Q:Value)(I J:Nat) :
++ program.value 10 [G,Q,.nat I,.nat J]=some (.nat (pairsCode G Q I J)) := by
++ induction J with
++ | zero => rw [val_cliquePairs,body_cliquePairs];rfl
++ | succ j ih =>
++   rw [val_cliquePairs,body_cliquePairs]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,raw_edge,packed_eq,packed_lt,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp only [pairsCode,getV]
++   by_cases ha:lt626 (getV Q j) (getV Q I)=true <;> by_cases hb:eq626 (rawEd G (getV Q j) (getV Q I)) (.nat 1)=true <;>
++     simp [getV] at ha hb <;> simp [ha,hb,ih]
++theorem cliqueGraph_value (G Q:Value)(I:Nat) :
++ program.value 11 [G,Q,.nat I]=some (.nat (cliqueGraphCode G Q I)) := by
++ induction I with
++ | zero => rw [val_cliqueGraph,body_cliqueGraph];rfl
++ | succ i ih =>
++   rw [val_cliqueGraph,body_cliqueGraph]
++   simp only [ev,evs,evArms,evElse,Option.bind_some,Option.bind_assoc,List.getElem?_cons_zero,List.getElem?_cons_succ,pairs_value,packed_eq,cmp_succ,sub_succ,cmp_flag,order,ite_true,Nat.reduceEqDiff]
++   simp [cliqueGraphCode,eq626,flag626,primEvent,orderOf,order,ev,evs,evArms,evElse,ih]
++   split <;> rfl
++#print axioms colours_value
++#print axioms members_value
++#print axioms edges_value
++#print axioms colourGraph_value
++#print axioms pairs_value
++#print axioms cliqueGraph_value
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/ColourPrefix631.lean b/reference/lean/E4-shelf/ColourPrefix631.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/ColourPrefix631.lean
+@@ -0,0 +1,74 @@
++import ColourLoops631
++namespace LoomE4.Colour631
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++theorem prefix_succ {P:Nat→Prop} (i:Nat) : (∀ j,j<i+1→P j) ↔ P i ∧ ∀ j,j<i→P j := by
++ constructor
++ · intro h; exact ⟨h i (by omega),fun j hj=>h j (by omega)⟩
++ · rintro ⟨ht,hp⟩ j hj
++   by_cases he:j=i
++   · simpa [he] using ht
++   · exact hp j (by omega)
++theorem colours_success (C:Value)(K I:Nat):
++ coloursCode C K I=1 ↔ ∀ i,i<I→∃ c,getV C i=.nat c ∧ c<K := by
++ induction I with
++ | zero=>simp [coloursCode]
++ | succ i ih=>
++   rw [prefix_succ]
++   simp only [coloursCode]
++   cases h:getV C i <;> simp [h,ih]
++   rename_i c
++   by_cases hc:c<K <;> simp [hc,ih]
++theorem members_success (Q:Value)(N I:Nat):
++ membersCode Q N I=1 ↔ ∀ i,i<I→∃ c,getV Q i=.nat c ∧ c<N := by
++ induction I with
++ | zero=>simp [membersCode]
++ | succ i ih=>
++   rw [prefix_succ]
++   simp only [membersCode]
++   cases h:getV Q i <;> simp [h,ih]
++   rename_i c
++   by_cases hc:c<N <;> simp [hc,ih]
++theorem edges_success (G C:Value)(I J:Nat):
++ edgesCode G C I J=1 ↔ ∀ j,j<J→ (eq626 (ed G I j) (.nat 0)=true ∨ eq626 (getV C I) (getV C j)=false) := by
++ induction J with
++ | zero=>simp [edgesCode]
++ | succ j ih=>
++   rw [prefix_succ]
++   simp only [edgesCode]
++   by_cases ha:eq626 (ed G I j) (.nat 0)=true <;> by_cases hb:eq626 (getV C I) (getV C j)=true <;> simp [ha,hb,ih]
++theorem colourGraph_success (G C:Value)(I:Nat):
++ colourGraphCode G C I=1 ↔ ∀ i,i<I→ ∀ j,j<i→ (eq626 (ed G i j) (.nat 0)=true ∨ eq626 (getV C i) (getV C j)=false) := by
++ induction I with
++ | zero=>simp [colourGraphCode]
++ | succ i ih=>
++   rw [prefix_succ]
++   simp only [colourGraphCode]
++   by_cases h:edgesCode G C i i=1
++   · simp [h,ih,← edges_success]
++   · simp [h,← edges_success]
++theorem pairs_success (G Q:Value)(I J:Nat):
++ pairsCode G Q I J=1 ↔ ∀ j,j<J→lt626 (getV Q j) (getV Q I)=true ∧ eq626 (rawEd G (getV Q j) (getV Q I)) (.nat 1)=true := by
++ induction J with
++ | zero=>simp [pairsCode]
++ | succ j ih=>
++   rw [prefix_succ]
++   simp only [pairsCode]
++   by_cases ha:lt626 (getV Q j) (getV Q I)=true <;> by_cases hb:eq626 (rawEd G (getV Q j) (getV Q I)) (.nat 1)=true <;> simp [ha,hb,ih]
++theorem cliqueGraph_success (G Q:Value)(I:Nat):
++ cliqueGraphCode G Q I=1 ↔ ∀ i,i<I→∀ j,j<i→lt626 (getV Q j) (getV Q i)=true ∧ eq626 (rawEd G (getV Q j) (getV Q i)) (.nat 1)=true := by
++ induction I with
++ | zero=>simp [cliqueGraphCode]
++ | succ i ih=>
++   rw [prefix_succ]
++   simp only [cliqueGraphCode]
++   by_cases h:pairsCode G Q i i=1
++   · simp [h,ih,← pairs_success]
++   · simp [h,← pairs_success]
++#print axioms colours_success
++#print axioms members_success
++#print axioms edges_success
++#print axioms colourGraph_success
++#print axioms pairs_success
++#print axioms cliqueGraph_success
++end LoomE4.Colour631
+diff --git a/reference/lean/E4-shelf/ColourTyped631.lean b/reference/lean/E4-shelf/ColourTyped631.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/ColourTyped631.lean
+@@ -0,0 +1,87 @@
++import ColourPrefix631
++import ColourGraphFacts631
++import ColourMath
++namespace LoomE4.Colour631
++open Colour631Graph (graphVal bit row_get edge_bit)
++set_option maxHeartbeats 30000000
++set_option linter.unusedSimpArgs false
++theorem get_nat (xs:List Nat)(i:Nat)(hi:i<xs.length):getV (graphVal xs) i=.nat (xs.getD i 0) := row_get xs i hi
++theorem ed_nat (rs:List Nat)(i j:Nat)(hi:i<rs.length):ed (graphVal rs) i j=.nat (if bit rs i j then 1 else 0) := edge_bit rs i j hi
++theorem rawEd_nat (rs:List Nat)(i j:Nat)(hi:i<rs.length):rawEd (graphVal rs) (.nat i) (.nat j)=.nat (if bit rs i j then 1 else 0) := edge_bit rs i j hi
++theorem mem_iff_getD (xs:List Nat)(x:Nat):x∈xs ↔ ∃ i<xs.length,xs.getD i 0=x := by
++ rw [List.mem_iff_getElem]
++ constructor
++ · rintro ⟨i,hi,he⟩
++   exact ⟨i,hi,by simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]⟩
++ · rintro ⟨i,hi,he⟩
++   exact ⟨i,hi,by simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi] using he⟩
++theorem colours_typed (cs:List Nat)(k n:Nat)(hc:cs.length=n):
++ coloursCode (graphVal cs) k n=1 ↔ ∀ c∈cs,c<k := by
++ rw [colours_success]
++ constructor
++ · intro hh c hm
++   obtain ⟨i,hi,he⟩:=(mem_iff_getD cs c).1 hm
++   obtain ⟨r,hr,hrk⟩:=hh i (by omega)
++   rw [get_nat cs i hi,he] at hr
++   cases hr;exact hrk
++ · intro hh i hi
++   have hi':i<cs.length:=by omega
++   exact ⟨cs.getD i 0,get_nat cs i hi',hh _ ((mem_iff_getD cs _).2 ⟨i,hi',rfl⟩)⟩
++theorem members_typed (qs:List Nat)(n k:Nat)(hq:qs.length=k):
++ membersCode (graphVal qs) n k=1 ↔ ∀ q∈qs,q<n := by
++ rw [members_success]
++ constructor
++ · intro hh q hm
++   obtain ⟨i,hi,he⟩:=(mem_iff_getD qs q).1 hm
++   obtain ⟨r,hr,hrn⟩:=hh i (by omega)
++   rw [get_nat qs i hi,he] at hr
++   cases hr;exact hrn
++ · intro hh i hi
++   have hi':i<qs.length:=by omega
++   exact ⟨qs.getD i 0,get_nat qs i hi',hh _ ((mem_iff_getD qs _).2 ⟨i,hi',rfl⟩)⟩
++theorem colourGraph_typed (rs cs:List Nat)(n:Nat)(hr:rs.length=n)(hc:cs.length=n)
++ (hd:∀ i<n,bit rs i i=false)(hs:∀ i j,i<n→j<n→bit rs i j=bit rs j i):
++ colourGraphCode (graphVal rs) (graphVal cs) n=1 ↔
++ ∀ i j,i<n→j<n→bit rs i j=true→cs.getD i 0≠cs.getD j 0 := by
++ rw [colourGraph_success]
++ have aux : ∀ i j, i<n→j<n→ (
++   (eq626 (ed (graphVal rs) i j) (.nat 0)=true ∨ eq626 (getV (graphVal cs) i) (getV (graphVal cs) j)=false) ↔
++    (bit rs i j=true→cs.getD i 0≠cs.getD j 0)) := by
++   intro i j hi hj
++   rw [ed_nat rs i j (by omega),get_nat cs i (by omega),get_nat cs j (by omega)]
++   cases he:bit rs i j <;> simp [he,eq_nat]
++ constructor
++ · intro hh i j hi hj he
++   by_cases h:i=j
++   · subst j;have :=hd i hi;rw [he] at this;contradiction
++   · by_cases hlt:j<i
++     · exact (aux i j hi hj).1 (hh i hi j hlt) he
++     · have hji:bit rs j i=true:=by rw [hs j i hj hi,he]
++       exact Ne.symm ((aux j i hj hi).1 (hh j hj i (by omega)) hji)
++ · intro hh i hi j hj
++   exact (aux i j hi (by omega)).2 (hh i j hi (by omega))
++theorem cliqueGraph_typed (rs qs:List Nat)(n k:Nat)(hr:rs.length=n)(hq:qs.length=k)(hm:∀ q∈qs,q<n):
++ cliqueGraphCode (graphVal rs) (graphVal qs) k=1 ↔ qs.Pairwise (fun i j=>i<j∧bit rs i j=true) := by
++ rw [cliqueGraph_success,List.pairwise_iff_getElem]
++ have aux : ∀ i j,i<qs.length→j<qs.length→ (
++   (lt626 (getV (graphVal qs) j) (getV (graphVal qs) i)=true ∧
++    eq626 (rawEd (graphVal rs) (getV (graphVal qs) j) (getV (graphVal qs) i)) (.nat 1)=true) ↔
++   (qs.getD j 0 < qs.getD i 0 ∧ bit rs (qs.getD j 0) (qs.getD i 0)=true)) := by
++   intro i j hi hj
++   have hrow:qs.getD j 0<rs.length:=by rw [hr];exact hm _ ((mem_iff_getD qs _).2 ⟨j,hj,rfl⟩)
++   rw [get_nat qs i hi,get_nat qs j hj,rawEd_nat rs _ _ hrow]
++   cases he:bit rs (qs.getD j 0) (qs.getD i 0) <;> simp [he,eq_nat,lt_nat]
++ constructor
++ · intro hh j i hj hi hji
++   have h:=(aux i j hi hj).1 (hh i (by omega) j hji)
++   simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi,List.getElem?_eq_getElem hj] using h
++ · intro hh i hi j hj
++   have hi':i<qs.length:=by omega
++   have hj':j<qs.length:=by omega
++   apply (aux i j hi' hj').2
++   simpa [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi',List.getElem?_eq_getElem hj'] using hh j i hj' hi' hj
++#print axioms colours_typed
++#print axioms members_typed
++#print axioms colourGraph_typed
++#print axioms cliqueGraph_typed
++end LoomE4.Colour631

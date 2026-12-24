@@ -1,0 +1,174 @@
+import Shelf4.Meaning
+import LoomE4.Width
+
+namespace LoomE4
+namespace ColourPrice631
+
+-- Explicitly index the bound Shelf4 value derivations by their compositional quote.
+inductive Priced (P : Program) : Control → Value → Pair → Prop where
+  | ret {v} : Priced P (.ret v) v ⟨0,0⟩
+  | enter {x v p} : Priced P (.transfer P.entry [x]) v p → Priced P (.enter x) v (entryQuote.price + p)
+  | loc {env s i v} : env[i]? = some v → Priced P (.eval env (.loc s i)) v localQuote.price
+  | lit {env s v} : Priced P (.eval env (.lit s v)) v literalQuote.price
+  | letIn {env s a b w v p q} : Priced P (.eval env a) w p → Priced P (.eval (w :: env) b) v q →
+      Priced P (.eval env (.letIn s a b)) v (p+q)
+  | call {env s f es v p} : Priced P (.obtain env s (.call f) [] es) v p → Priced P (.eval env (.call s f es)) v p
+  | tup {env s es v p} : Priced P (.obtain env s .tup [] es) v p → Priced P (.eval env (.tup s es)) v p
+  | cas {env s c j e v p} : Priced P (.obtain env s (.cas c j) [] [e]) v p → Priced P (.eval env (.cas s c j e)) v p
+  | prim {env s op l r v p} : Priced P (.obtain env s (.prim op) [] [l, r]) v p → Priced P (.eval env (.prim s op l r)) v p
+  | len {env s t v p} : Priced P (.obtain env s .len [] [t]) v p → Priced P (.eval env (.len s t)) v p
+  | get {env s t i v p} : Priced P (.obtain env s .get [] [t, i]) v p → Priced P (.eval env (.get s t i)) v p
+  | caseOf {env s e c arms els w next v p q} : Priced P (.eval env e) w p → analyse env c arms els w = some next →
+      Priced P next v q → Priced P (.eval env (.caseOf s e c arms els)) v (p+q)
+  | child {env s op done e es w v p q} : Priced P (.eval env e) w p → Priced P (.obtain env s op (done ++ [w]) es) v q →
+      Priced P (.obtain env s op done (e :: es)) v (p+q)
+  | event {env s op done q c v p} : op.event done = some (q, c) → Priced P c v p →
+      Priced P (.obtain env s op done []) v (q.price+p)
+  | plain {f vs d e v p} : P.defs[f]? = some d → d.body = .plain e → Priced P (.eval vs e) v p → Priced P (.transfer f vs) v p
+  | ruled {f vs d rs bs e v p} : P.defs[f]? = some d → d.body = .ruled rs → firstMatch rs vs = some (bs, e) →
+      Priced P (.eval bs e) v p → Priced P (.transfer f vs) v p
+
+theorem gives_to_priced {P c v} (h : Gives P c v) : ∃ p, Priced P c v p := by
+  induction h with
+  | ret => exact ⟨_, .ret⟩
+  | enter _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_, .enter hp⟩
+  | loc h => exact ⟨_, .loc h⟩
+  | lit => exact ⟨_,.lit⟩
+  | letIn _ _ ih₁ ih₂ =>
+    obtain ⟨_,h₁⟩ := ih₁
+    obtain ⟨_,h₂⟩ := ih₂
+    exact ⟨_,.letIn h₁ h₂⟩
+  | call _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.call hp⟩
+  | tup _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.tup hp⟩
+  | cas _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.cas hp⟩
+  | prim _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.prim hp⟩
+  | len _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.len hp⟩
+  | get _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.get hp⟩
+  | caseOf _ ha _ ih₁ ih₂ =>
+    obtain ⟨_,h₁⟩ := ih₁
+    obtain ⟨_,h₂⟩ := ih₂
+    exact ⟨_, .caseOf h₁ ha h₂⟩
+  | child _ _ ih₁ ih₂ =>
+    obtain ⟨_,h₁⟩ := ih₁
+    obtain ⟨_,h₂⟩ := ih₂
+    exact ⟨_, .child h₁ h₂⟩
+  | event h _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.event h hp⟩
+  | plain hd hb _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.plain hd hb hp⟩
+  | ruled hd hb hm _ ih => obtain ⟨_,hp⟩ := ih; exact ⟨_,.ruled hd hb hm hp⟩
+
+-- This is a strengthened Gives.reach with its price index retained.
+theorem priced_reach {P c v p} (h : Priced P c v p) :
+    ∀ k b t, ∃ t', Reach P none ⟨c,k,b+p,t⟩ ⟨.ret v,k,b,t'⟩ := by
+  have paid {c c' v s q p} (hp : ∀ k, plan P c k = .pay s q c' k)
+      (h : ∀ k b t, ∃ t', Reach P none ⟨c',k,b+p,t⟩ ⟨.ret v,k,b,t'⟩) :
+      ∀ k b t, ∃ t', Reach P none ⟨c,k,b+(q.price+p),t⟩ ⟨.ret v,k,b,t'⟩ := by
+    intro k b t
+    obtain ⟨t₁,h₁⟩ := reach_paid (b := b+p) (t := t) (hp k)
+    obtain ⟨t₂,h₂⟩ := h k b t₁
+    exact ⟨t₂, by rw [Pair.split]; exact h₁.trans h₂⟩
+  have moved {c c' v p} (hp : ∀ k, plan P c k = .move c' k)
+      (h : ∀ k b t, ∃ t', Reach P none ⟨c',k,b+p,t⟩ ⟨.ret v,k,b,t'⟩) :
+      ∀ k b t, ∃ t', Reach P none ⟨c,k,b+p,t⟩ ⟨.ret v,k,b,t'⟩ :=
+    fun k b t => (h k b t).imp fun _ h => reach_move (hp k) h
+  have two {c c₁ c₂ f w v p q} (hp : ∀ k, plan P c k = .move c₁ (f::k))
+      (hf : ∀ k, plan P (.ret w) (f::k) = .move c₂ k)
+      (h₁ : ∀ k b t, ∃ t', Reach P none ⟨c₁,k,b+p,t⟩ ⟨.ret w,k,b,t'⟩)
+      (h₂ : ∀ k b t, ∃ t', Reach P none ⟨c₂,k,b+q,t⟩ ⟨.ret v,k,b,t'⟩) :
+      ∀ k b t, ∃ t', Reach P none ⟨c,k,b+(p+q),t⟩ ⟨.ret v,k,b,t'⟩ := by
+    intro k b t
+    obtain ⟨t₁,r₁⟩ := h₁ (f::k) (b+q) t
+    obtain ⟨t₂,r₂⟩ := h₂ k b t₁
+    exact ⟨t₂, by rw [Pair.split]; exact reach_move (hp k) (r₁.trans (reach_move (hf k) r₂))⟩
+  have here {v} : ∀ k b t, ∃ t', Reach P none ⟨.ret v,k,b+⟨0,0⟩,t⟩ ⟨.ret v,k,b,t'⟩ :=
+    fun _ _ t => ⟨t,.refl _⟩
+  induction h with
+  | ret => exact here
+  | enter _ ih => exact paid (fun _ => rfl) ih
+  | loc h => exact paid (q := localQuote) (fun _ => by simp only [plan,h];rfl) here
+  | lit => exact paid (fun _ => rfl) here
+  | letIn _ _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => rfl) ih₁ ih₂
+  | caseOf _ ha _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => by simp only [plan,ha]) ih₁ ih₂
+  | child _ _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => rfl) ih₁ ih₂
+  | event h _ ih => exact paid (fun _ => by simp only [plan,h];rfl) ih
+  | plain hd hb _ ih => exact moved (fun _ => by simp only [plan,hd,hb]) ih
+  | ruled hd hb hm _ ih => exact moved (fun _ => by simp only [plan,hd,hb,hm]) ih
+  | _ => exact moved (fun _ => rfl) (by assumption)
+
+theorem priced_returns {P x v p} (h : Priced P (.enter x) v p) : Returns P x v p := by
+  obtain ⟨t,hr⟩ := priced_reach h [] ⟨0,0⟩ []
+  have hrun : Runs P none x (⟨0,0⟩ + p) ⟨.returned v,⟨0,0⟩,t⟩ := ⟨_,hr,rfl⟩
+  have eqp : total t = p := by
+    have h := account hrun
+    exact Pair.ext' (by simp at h; omega) (by simp at h; omega)
+  rw [←eqp]
+  exact behaves_of_finished hrun rfl
+
+theorem priced_amount_unique {P x v v' p p'}
+    (h : Priced P (.enter x) v p) (h' : Priced P (.enter x) v' p') : v = v' ∧ p=p' :=
+  Returns.unique (priced_returns h) (priced_returns h')
+
+-- Per-event envelopes of the actual E4 quotes under header width hypotheses.
+def cmpBound (l : Nat) : Nat := 4*l+4+4*bits (4*l+4)
+def subBound (l : Nat) : Nat := 5*l+4*bits (4*l+4)+2
+def shrBound (r l : Nat) : Nat := 3*r+2*l+4*bits (2*(r+2))
+def andBound (r : Nat) : Nat := r+4+4*bits (2*(r+3))
+
+theorem cmp_bound {x y l : Nat} (hx : bits x ≤ l) (hy : bits y ≤ l) :
+    (compareQuote x y).work ≤ cmpBound l ∧ (compareQuote x y).cons ≤ 2 := by
+  have hp : pw (bits x) (bits y) ≤ bits (4*l+4) := bits_mono (by omega)
+  have hm : max (bits x) (bits y) ≤ l := by omega
+  unfold compareQuote cmpBound
+  dsimp only
+  split <;> simp only [Quote.known] <;> omega
+
+theorem sub_bound {x y l : Nat} (hx : bits x ≤ l) (hy : bits y ≤ l) :
+    (subQuote x y).work ≤ subBound l ∧ (subQuote x y).cons ≤ l := by
+  have hp : pw (bits x) (bits y) ≤ bits (4*l+4) := bits_mono (by omega)
+  have hm : max (bits x) (bits y) ≤ l := by omega
+  have hc := bits_mono (Nat.sub_le x y)
+  unfold subQuote subBound
+  dsimp only
+  omega
+
+theorem shr_bound {x y r l : Nat} (hx : bits x ≤ r) (hy : bits y ≤ l) :
+    (shrQuote x y).work ≤ shrBound r l ∧ (shrQuote x y).cons ≤ r := by
+  have hr : 1≤r := Nat.le_trans (bits_pos x) hx
+  have hp : bits (2*(bits x+2)) ≤ bits (2*(r+2)) := bits_mono (by omega)
+  have hR : max 1 (bits x - leastOf (bits y)) ≤ r := by omega
+  unfold shrQuote shrBound
+  dsimp only
+  split <;> omega
+
+theorem and_one_bound {x r : Nat} (hx : bits x ≤ r) :
+    (andQuote x 1).work ≤ andBound r ∧ (andQuote x 1).cons ≤ 1 := by
+  have he : bits 1 = 1 := by decide
+  have hp : pw (bits x) (bits 1) ≤ bits (2*(r+3)) := bits_mono (by omega)
+  have hc := (and_range x 1).2
+  unfold andQuote andBound bitSteps
+  dsimp only
+  rw [he] at hp hc ⊢
+  omega
+
+theorem get_inside_bound {xs : List Value} {i l : Nat} (hi : bits i ≤ l) (h : i<xs.length) :
+    (getEvent (.tuple xs) (.nat i)).1.work ≤ 2+l ∧
+    (getEvent (.tuple xs) (.nat i)).1.cons = 0 := by
+  simp [getEvent, List.getElem?_eq_getElem h, Quote.known]
+  omega
+
+theorem tuple_len_bound {xs : List Value} {l : Nat} (h : bits xs.length ≤ l) :
+    (lengthEvent (.tuple xs)).1.work ≤ 1+l ∧ (lengthEvent (.tuple xs)).1.cons ≤ l := by
+  simp [lengthEvent, Quote.known,h]
+
+#print axioms gives_to_priced
+#print axioms priced_reach
+#print axioms priced_returns
+#print axioms priced_amount_unique
+#print axioms cmp_bound
+#print axioms sub_bound
+#print axioms shr_bound
+#print axioms and_one_bound
+#print axioms get_inside_bound
+#print axioms tuple_len_bound
+
+end ColourPrice631
+end LoomE4
