@@ -2,7 +2,7 @@
 
 use super::lines::Lines;
 use super::sizing::Sizing;
-use super::{missing, Missing, Observer};
+use super::{Missing, Observer};
 use crate::document::{After, Interruption, Start, Target};
 use crate::machine::Pair;
 use crate::nat::Nat;
@@ -221,9 +221,6 @@ impl<'a, 't> Ledger<'a, 't> {
         let mut phases = self.phases(&event, &price, &place, stop);
 
         let paid = phases.end == End::Commit;
-        if paid && stop.is_some() {
-            return missing("the schedule stops this run");
-        }
         // The Commit of the entry makes activation 1.
         let paid_event = Paid {
             event: site,
@@ -328,8 +325,9 @@ impl<'a, 't> Ledger<'a, 't> {
     /// What the stop of an event with this price says beside the name of the event.
     fn host_stop(&self, stop: &Interruption<'t>, price: &Pair) -> Members<'t> {
         let (stage, outstanding) = match stop.after {
+            After::BeforeQuote => (None, &NOTHING),
             After::Hold => (Some("after_full_hold"), price),
-            _ => (None, &NOTHING),
+            After::Commit => (Some("after_commit"), &NOTHING),
         };
         let mut members = vec![
             ("after", Out::Text(stop.after.name())),

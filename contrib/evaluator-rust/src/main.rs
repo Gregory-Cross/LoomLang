@@ -41,8 +41,8 @@ Runs the start document in FILE, or on standard input, and prints one line of JS
 The second form is that of the tests of edition 3. It prints the event record of the document on
 standard input, which has exactly BYTES bytes. OBSERVER is ordinary or linked-exact, and KEY is
 not used. So far it can write the report of a start that is not entered, and the record of a run
-that has no lines between its events and does not end with a stop after a Commit. For any other run
-it prints nothing and ends with exit code 3.
+without lines between its events. Those lines come from a let that has its value, an analysis or a
+call of a definition with rules. For any other run it prints nothing and ends with exit code 3.
 
 Exit codes: 0 the run ended or has a report before entry, 1 the command or a file failed,
 2 the document is refused or does not have BYTES bytes, 3 one of the two limits was reached or

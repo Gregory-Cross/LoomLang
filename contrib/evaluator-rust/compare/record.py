@@ -3,9 +3,8 @@
     LOOM_REFERENCE=PATH python3 -B record.py [PROGRAMS]
 
 A record is covered when it is the report of a start that is not entered, or when no line stands
-between its events and it ends with a result or in one of the ways in ENDS. The evaluator has to give
-a covered record byte for byte, under both observers. For a run with any other record it has to print
-nothing, give a reason and end with exit code 3.
+between its events. The evaluator has to give a covered record byte for byte, under both observers.
+For a run with any other record it has to print nothing, give a reason and end with exit code 3.
 
 The documents are those of compiler/m2/editions/E3/tests, whose right records are stored there, the
 start documents that the repository keeps elsewhere, and that many random programs for each profile,
@@ -40,8 +39,9 @@ from starts import elsewhere
 
 TESTS = EDITION / "tests"
 OBSERVERS = ("ordinary", "linked-exact")
-# How a run can end before it has a result, as far as the evaluator can write it.
-ENDS = ["cut work", "cut construction", "stop before-quote", "stop hold"]
+# The kinds of answers. The test needs some of each.
+KINDS = {"refused", "report", "result", "cut work", "cut construction", "stop before-quote", "stop hold",
+         "stop commit", "not covered"}
 # The most events of a document at which it ends in every way.
 EVENTS = 20
 WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
@@ -52,8 +52,8 @@ BUGS = [
     ("record/run.rs", "a run that needs more gives the lines so far",
      "Err(Halt::Missing(missing)) => return Err(missing),",
      'Err(Halt::Missing(_)) => return self.ledger.close(("result", Out::Null), Out::Null),'),
-    ("record/ledger.rs", "a stop of the schedule is passed over",
-     "if paid && stop.is_some() {", "if paid && stop.is_some() && false {"),
+    ("record/ledger.rs", "a stop of the schedule comes at the first visit already",
+     ".filter(|stop| reached(&stop.target));", ".filter(|stop| stop.target.event == site);"),
     ("record/ledger.rs", "a stop at the hold comes before a refusal",
      "if stops_at(After::BeforeQuote).is_some() {", "if stop.is_some() {"),
     ("record/ledger.rs", "a refusal comes before a stop before the quote",
@@ -84,6 +84,18 @@ BUGS = [
      "phases.end == End::HostStop && event.sizing.is_some();", "false;"),
     ("record/ledger.rs", "a stopped comparison has its route",
      "phases.end == End::HostStop && event.sizing.is_some();", "phases.end == End::HostStop;"),
+    ("record/ledger.rs", "a stop after the Commit does not count its own event",
+     '("committed_prefix", number(self.commits)),',
+     '("committed_prefix", number(self.commits - u64::from(stop.after == After::Commit))),'),
+    ("record/ledger.rs", "a stop after the Commit takes the place of the Commit",
+     "        if paid {\n            terminal.push(", "        if paid && stop.is_none() {\n            terminal.push("),
+    ("record/ledger.rs", "a stop after the Commit finds the pair outstanding",
+     '(Some("after_commit"), &NOTHING)', '(Some("after_commit"), price)'),
+    ("record/ledger.rs", "a stop after the Commit loses the sample",
+     "if self.selected.as_ref().is_some_and(reached) {",
+     "if stop.is_none() && self.selected.as_ref().is_some_and(reached) {"),
+    ("record/ledger.rs", "a stop after the Commit does not end the run",
+     "halt.map_or(Ok(paid_event), Err)", "halt.filter(|_| !paid).map_or(Ok(paid_event), Err)"),
     ("record/run.rs", "a call of a definition with rules can't be stopped",
      "Err(Halt::Interrupted(cause)) => Err(Halt::Interrupted(cause)),", ""),
     ("record/run.rs", "a let does not wait for its value",
@@ -221,8 +233,7 @@ def ending(record):
     if "result" in lines[-1]["projection"]:
         return "result"
     stop = lines[-2]["terminal"]["stop"]
-    end = f"cut {stop['axis']}" if "axis" in stop else f"stop {stop['after']}"
-    return end if end in ENDS else "not covered"
+    return f"cut {stop['axis']}" if "axis" in stop else f"stop {stop['after']}"
 
 
 def wanted(code, record):
@@ -443,7 +454,7 @@ def main():
         for case in [case for case, passed in zip(cases, good) if not passed][:5]:
             print(*(str(part)[:3000] for part in (case[:5], run(evaluators.RUST, *case[1:4]), case[5])), sep="\n  ")
         failed |= not all(good)
-        failed |= {kind for _, kind, _ in tally} != {"result", "report", "refused", "not covered", *ENDS}
+        failed |= {kind for _, kind, _ in tally} != KINDS
 
         broken = [error for error in pool.map(build, copies, chunksize=1) if error]
         if broken:
