@@ -1,0 +1,1 @@
+R0 ledger used sha256 for stream and then updated it with planned start SHA, so the final field is start SHA, not stream SHA. No result, price, ending or byte count changed; original data preserved. Separate R2 replays only 06/07 exact grants to retain both digests, not tune results. If not completed, report as NOT RUN and don't invent original stream hash.

@@ -1,0 +1,1 @@
+All scoped final eight E4 and proofs-joined e3/e4 patches applied, no FAILED/error lines. Existing whitespace-only test warning retained in private build log. Original staged log SHA256 1211e48c0f9e82ccb3324ac9dfa6a9a024c36967b54349584b02387374057e79

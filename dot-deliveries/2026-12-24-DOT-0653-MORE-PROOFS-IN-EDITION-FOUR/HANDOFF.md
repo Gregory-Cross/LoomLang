@@ -1,0 +1,4 @@
+PARTIAL. 06/07 actual fresh E4 proof+graph audit PASS; Same/Entry kernel and oldProgram audit six PASS; 18/18 normal offers and 2 exact reruns. 14 partial 10/12 modules built, WholeRaw2 exit1 with no theorem diagnostic, Typed/Audit14 not run. 09/11/12 direct port not started on coordinator capacity stop. 
+Lessons: Generic oldProgram identifies eligibility; direct re-elaboration and authentic graph check close source-specific meaning/price without a theorem-name assumption. Keep exact-grant test and logical price distinct from host record budget.
+New ideas: Extend Borrow to import E3-shelf proof namespaces as a source alias with explicitly checked module dependencies; avoid duplicate text while kernel rechecking every statement.
+Independent reader rows11/12 bounded interpretation PASS; no independent review of own proof author work.
