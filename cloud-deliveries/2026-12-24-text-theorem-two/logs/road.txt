@@ -1,0 +1,43 @@
+static const arm arms_8[]={{1,1,"main.a.b0"}};
+{"entry","main.entry",NULL,ENTRY,0,0,0,0,"main",NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL},
+{"t","main.t",NULL,LOCAL,0,0,3,1,"main",NULL,0,0,4,NULL,NULL,0,0,0,NULL,NULL},
+{"i","main.i","one",LITERAL,0,0,3,2,"main",NULL,0,0,5,NULL,NULL,0,0,0,NULL,NULL},
+{"s","main.s",NULL,GET,0,0,8,1,"main",NULL,2,0,6,args_3,NULL,0,0,0,NULL,NULL},
+{"q","main.q","one",LITERAL,0,0,6,1,"main",NULL,0,0,4,NULL,NULL,0,0,0,NULL,NULL},
+{"w","main.w",NULL,LOCAL,0,0,6,2,"main",NULL,0,1,7,NULL,NULL,8,0,0,NULL,NULL},
+{"p","main.p",NULL,LET,0,0,8,2,"main",NULL,2,2,7,args_6,NULL,0,0,0,NULL,NULL},
+{"e","main.e","one",LITERAL,0,0,8,3,"main",NULL,0,0,7,NULL,NULL,0,0,0,NULL,NULL},
+{"a","main.a",NULL,ANALYSIS,0,0,10,1,"main",NULL,3,0,7,args_8,NULL,0,0,1,arms_8,NULL},
+{"k","main.k",NULL,LOCAL,0,0,10,2,"main",NULL,0,3,8,NULL,NULL,10,0,0,NULL,NULL},
+{"m","main.m",NULL,LET,0,0,0,0,"main",NULL,2,3,8,args_10,NULL,0,0,0,NULL,NULL},
+cell frame[9]={0}; activation f={.cells=frame};
+int b;
+if(!a1_step(r,&f,0)) goto stop;
+if(!a1_enter(r,&f,8)) goto stop;
+if(!a1_step(r,&f,1)) goto stop;
+if(!a1_step(r,&f,2)) goto stop;
+if(!a1_step(r,&f,3)) goto stop;
+if(!a1_release(r,&f,5,false)) return M1_INVALID;
+if(!a1_release(r,&f,4,false)) return M1_INVALID;
+b=a1_select(r,&f,8); if(b<0) goto stop;
+if(b==0) {
+if(!a1_step(r,&f,4)) goto stop;
+if(!a1_bind(r,&f,6)) goto stop;
+if(!a1_step(r,&f,5)) goto stop;
+if(!a1_release(r,&f,2,false)) return M1_INVALID;
+if(!a1_release(r,&f,1,false)) return M1_INVALID;
+} else if(b==1) {
+if(!a1_step(r,&f,7)) goto stop;
+}
+if(!a1_bind(r,&f,10)) goto stop;
+if(!a1_step(r,&f,9)) goto stop;
+if(!a1_release(r,&f,3,false)) return M1_INVALID;
+if(!a1_move(r,&f,8)) goto stop;
+if(!a1_release(r,&f,0,false)) return M1_INVALID;
+if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }
+if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;
+
+endless calls that wait, allowance 10^5:
+the bench says: frames
+exit 0 lines 130 {'cause': 'stack guard'} 
+exit none lines 489 None more than 8000000 bytes came out
