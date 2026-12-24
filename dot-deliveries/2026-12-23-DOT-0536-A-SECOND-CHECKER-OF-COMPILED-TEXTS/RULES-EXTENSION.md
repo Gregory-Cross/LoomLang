@@ -1,0 +1,11 @@
+# What must be added for rules
+
+SOURCE E3 Edition §E3-a and E3-c/E3-h; runtime a1_rules.h, a1.h fields RULES, heads, ruled; author explicitly excludes ruled definitions. INFERENCE/PROPOSED:
+
+1. Add each definition's ordered heads/patterns, rule body identity and resolved variable-binder identities (rule index and path, not display name). Parameter cells are not in a ruled body's environment.
+2. Relate a paid call's argument owners before selection, the ordered argument references and supplier identities, each pattern cursor (position, payload depth), inspected header/payload, failed reason, and temporary tentative bindings which have not yet become entitled owners.
+3. Define first-fit rule selection and unmatched completion, with exact accepted pattern, rejected heads, discarded bindings, and no extra charge. Prove later rules never run after a fit, and no provisional binding survives rejection.
+4. Bind each variable's supplier to the argument payment (also bare-none analysis origin), payer's activation, original argument and payload path; bound prefix is the call ordinal. Adopt ownership of chosen payloads before releasing arguments; capacity includes temporary extra owner, all variables and partial pattern state.
+5. Add a1_match semantics plus common-no distinctions: unmatched call is a semantic terminal reached after call payment, not a fault, not a C stack guard. If work or scheduled interruption prevents the matcher, print unreached selection and close analyses at the right time.
+6. Validate RULES rows, heads, tags and ordered body mappings against the resolved source, image capacities, and actual branch code; analyze ordinary and tail re-entry, reused cells, disjoint pattern bindings, and joins. Prove no fallthrough continues after an unmatched call.
+7. Extend text-level semantics, replay all new events plus records, and separately prove names/suppliers/counters. In Lean extend expression/model and abstract checker and provide correspondence from concrete C; merely adding a new runtime step to abstract Trace does not prove byte equality. Independent falsification: swap two overlapping heads, alter one payload tag, bind wrong repeated-value argument, retain a failed candidate, omit an unreached line, and take a 65-frame guard around the match.
