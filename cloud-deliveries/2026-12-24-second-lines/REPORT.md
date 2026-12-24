@@ -21,7 +21,7 @@ Nothing got a no. No theorem and no definition is wrong. The function `check` of
 1. After the freeze: the series 01 to 12 of after-the-freeze and the owner's patches, as its INSTALL.md says. **B is in there already** (series 12 and `i`).
 2. `apply_more.py CLONE`: my folder [patches](patches), 01 to 11. Details and trees: [INSTALL.md](INSTALL.md).
 
-**Tree at the end,** with every patch of the owner's and 09: `c4590e5e3befe59ca23081c2f31b2b1241084188`. All 288 choices that the owner can make were tried: in each, what belongs there fits.
+**Tree at the end,** with every patch of the owner's and 09: `cf358a41a0621c3e652eacaf681e7123760dd5fe`, on after-the-freeze at `70ab9a5`. All 288 choices that the owner can make were tried: in each, what belongs there fits.
 
 ## Still open
 
@@ -47,7 +47,7 @@ SOURCE, all here, on Linux. Details: [01-PAGE.md](01-PAGE.md) for A, [02-PROOFS.
 | the checks of after-the-freeze on the whole tree | A to J, as it says: 46 `MATCH`; layout `0 wrong`, 20 of 20; `PASS` 12 of 12; `All passed.`; 162 as printed, 0 not; `as they say` |
 | fresh subagents | one for the page, two for PROVED.md |
 
-A (E3-shelf from nothing) ran before my patches, which don't touch that folder. E to I ran before I mended a pair of quotation marks in the page's `examples.js`, which none of them reads (INFERENCE).
+After-the-freeze got its last commit while I worked: one digest more in `reference/lean/E4/checks/edition3.txt`. My runs in the table are on the tree before it (`c4590e5e`), which differs in that one file. On the new tree I put all patches on again and ran the check that reads the file (`E4/checks/edition3.py`): it passes. A (E3-shelf from nothing) ran before my patches, which don't touch that folder. E to I ran before I mended a pair of quotation marks in the page's `examples.js`, which none of them reads (INFERENCE).
 
 **My own slips:** that pair of quotation marks stopped the whole page, and only the last run on the whole tree showed it. My first draw missed one planted fault. Two of my document tests in the browser were wrong, not the page.
 
