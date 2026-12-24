@@ -11,7 +11,7 @@ Before each payment the program prepares the line of a stop that hardly ever com
 
 **What the patch does.** The stop line is prepared as before, whole and before the hold. The line of the payment *copies* the parts that are the same, letter for letter, and formats only the rest. And a text without special characters is copied in one piece, not letter by letter. Editions 3 and 4 only; images of 1 and 2 stay the same byte for byte (seen for three starts, one of edition 1 and two of edition 2. My first form of the patch did change them; I had only inferred that it did not).
 
-**Same bytes?** 1,522 runs with a record (761 programs, both observers): bytes, exit and words on standard error all the same.
+**Same bytes?** 1,522 runs with a record (761 programs, both observers): bytes, exit and words on standard error all the same. The ten long programs too, both observers: 20 runs, 19.2 GB, no difference.
 
 **A full disk, or a write that is interrupted:** I let the output take only k bytes, for some 150 values of k in each of the eight programs. In all three forms the first k bytes of the record stood there, with exit 3. A write comes after the line is whole, so this idea doesn't touch it.
 
