@@ -24,8 +24,8 @@ and the same for j, k and l. 13 fits with and without the owner's patches. l fit
 
 | | Command | Must end with | Here |
 |---|---|---|---:|
-| A | in `reference/lean/E4-shelf`: `checks/check.py --fresh` | `kernel again: 117 files passed` | see REPORT.md |
-| B | there, after `lake build`: `checks/check.py --faults 21`, then `22` | `5 of 5 as they should be`, twice | see REPORT.md |
+| A | in `reference/lean/E4-shelf`: `checks/check.py --fresh` | `kernel again: 116 files passed` | 11 min 20 s, other work beside |
+| B | there, after `lake build`: `checks/check.py --faults 21`, then `22` | `5 of 5 as they should be`, twice | 5 min each |
 | C | `examples/run.py all --evaluator EV` | 50 `MATCH` | 25 s |
 | D | `docs/start/check_pages.py` | `168 as printed, 0 not` | 2 to 3 min |
 | E | `docs/start/stream-loop.py FOLDER examples/20-ramsey-graph/graph-42.start.json 900` | `Result: ramsey.0(⟨⟩)`, 23089655 work | 220 s |
