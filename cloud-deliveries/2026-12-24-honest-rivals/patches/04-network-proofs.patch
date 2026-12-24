@@ -1,0 +1,2098 @@
+diff --git a/reference/lean/E4-network/.gitignore b/reference/lean/E4-network/.gitignore
+new file mode 100644
+index 0000000..4080d07
+--- /dev/null
++++ b/reference/lean/E4-network/.gitignore
+@@ -0,0 +1 @@
++/.lake/
+diff --git a/reference/lean/E4-network/Check.lean b/reference/lean/E4-network/Check.lean
+new file mode 100644
+index 0000000..5cd11a3
+--- /dev/null
++++ b/reference/lean/E4-network/Check.lean
+@@ -0,0 +1,36 @@
++import Network.Program
++import LoomE4.Decode
++/-
++Is the program of the theorems the one of the shelf? This reads the shelf's file with edition 4's own reader and compares.
++
++    lake exe check [FILE]
++-/
++open LoomE4
++
++/-- The reader wants a whole start document; this is what the shelf's file leaves out. The input plays no part. -/
++def around : String := "{\"batch\":\"check\",\"start\":\"check\",\"context\":{\"admission\":\"a\",\"admission_map\":\"m\",\"build\":\"b\",\"export\":\"b\"," ++
++  "\"program\":\"p\",\"scope\":\"serial-root\",\"schedule\":\"no-external-interruption\"," ++
++  "\"descriptors\":{\"canonical\":\"K0\",\"hash\":\"H0\",\"profile\":\"a4-pair\"}},\"admissions\":{\"i\":\"empty\"},\"offered\":[\"i\"]," ++
++  "\"grant\":{\"W\":0,\"C\":0},\"selection\":[\"check\",\"entry\",1],"
++
++def text {α} [Repr α] (x : α) : String := (repr x).pretty
++
++def main (args : List String) : IO UInt32 := do
++  let file := args.headD "../../../examples/18-sorting-network/program.json"
++  let fail (why : String) : IO UInt32 := do IO.eprintln s!"{file}: {why}"; return 1
++  let written := (← IO.FS.readFile file).trimAscii.toString
++  unless written.startsWith "{" do return ← fail "no JSON object"
++  match Decode.documentOfBytes (around ++ (written.drop 1).toString).toUTF8 with
++  | .error e => fail s!"not read: {e}"
++  | .ok d =>
++    unless d.grounds.isEmpty do return ← fail s!"not admitted: {d.grounds}"
++    match d.start with
++    | .error e => fail s!"no start: {e}"
++    | .ok s =>
++      let shelf := s.program
++      let proved := Network.program
++      let other := (shelf.defs.zip proved.defs).filter fun (a, b) => text a != text b
++      unless other.isEmpty do return ← fail s!"these definitions differ from Network/Program.lean: {other.map (·.1.name)}"
++      unless text shelf == text proved do return ← fail "differs from Network/Program.lean in its choices, its entry or the number of definitions"
++      IO.println s!"{file}: the {shelf.defs.length} definitions are those of Network/Program.lean"
++      return 0
+diff --git a/reference/lean/E4-network/Network.lean b/reference/lean/E4-network/Network.lean
+new file mode 100644
+index 0000000..79f126d
+--- /dev/null
++++ b/reference/lean/E4-network/Network.lean
+@@ -0,0 +1 @@
++import Network.Pins
+diff --git a/reference/lean/E4-network/Network/Answered.lean b/reference/lean/E4-network/Network/Answered.lean
+new file mode 100644
+index 0000000..aaabfb1
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Answered.lean
+@@ -0,0 +1,61 @@
++import Network.Sound
++/-
++The other direction: every valid network gets an answer, and nothing else does.
++-/
++namespace LoomE4.Network
++
++theorem valid_from_true (n : Nat) (cs : List Cmp) (k : Nat) (hk : k ≤ cs.length) (hv : valid n cs) :
++ valueOf program 10 [.nat n, netVal cs, .nat cs.length, .nat k] = some (.nat 1) := by
++ body_raw val_valid body_valid
++ by_cases he : k = cs.length
++ · simp [ebit, he]
++ · have hkl : k < cs.length := by omega
++   simp only [ebit_nat, he, ite_false, Nat.reduceEqDiff, get_net cs k hkl]
++   obtain ⟨hi, hj⟩ := hv cs[k] (List.getElem_mem _)
++   change (if ebit (.nat 2) (.nat 2) = 1 then
++     if lbit (.nat cs[k].1) (.nat cs[k].2) = 1 then
++       if lbit (.nat cs[k].2) (.nat n) = 1 then
++          valueOf program 10 [.nat n, netVal cs, .nat cs.length, .nat (k+1)]
++       else some (.nat 0) else some (.nat 0) else some (.nat 0)) = some (.nat 1)
++   simp only [ebit_nat, lbit_nat, ite_true, hi, hj]
++   exact valid_from_true n cs (k+1) (by omega) hv
++termination_by cs.length-k
++decreasing_by omega
++
++theorem check_valid_eq (n : Nat) (cs : List Cmp) (hv : valid n cs) :
++ valueOf program 16 [question n cs] = valueOf program 15 [.nat n, netVal cs, .nat cs.length] := by
++ body_raw val_check body_check
++ have hl : (lengthEvent (netVal cs)).2 = .nat cs.length := by simp [netVal, lengthEvent]
++ have hg0 : (getEvent (question n cs) (.nat 0)).2 = .nat n := rfl
++ have hg1 : (getEvent (question n cs) (.nat 1)).2 = netVal cs := rfl
++ have hq : (lengthEvent (question n cs)).2 = .nat 2 := rfl
++ simp only [hq, hg0, hg1, hl]
++ change (if ebit (.nat 2) (.nat 2) = 1 then
++   if ebit (.nat n) (.nat n) = 1 then
++     if ebit (.nat cs.length) (.nat cs.length) = 1 then
++       (valueOf program 10 [.nat n, netVal cs, .nat cs.length, .nat 0]).bind fun w => onOrder (primEvent .compare w (.nat 1)).2
++        (fun _ => valueOf program 15 [.nat n, netVal cs, .nat cs.length]) (some invalid)
++     else some invalid else some invalid else some invalid) = _
++ simp only [ebit_nat, ite_true, valid_from_true n cs 0 (Nat.zero_le _) hv, Option.bind_some, guard_nat]
++
++/-- Every valid network has a price from which on an uninterrupted run returns the right one of the two answers. No formula for the price. -/
++theorem typed_returns (n : Nat) (cs : List Cmp) (hv : valid n cs) :
++ ∃ o p, Returns program (question n cs) o p ∧
++ ((o = yes ∧ (∀ xs : List Nat, xs.length = n → List.Perm (run cs xs) xs ∧ List.Pairwise (fun a b => a ≤ b) (run cs xs))) ∨
++  (∃ j, o = no j ∧ j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)))) := by
++ obtain ⟨o, ho, hs⟩ := result_sound n cs hv
++ have hvalue : valueOf program program.entry [question n cs] = some o := by
++   change valueOf program 16 [question n cs] = some o
++   rw [check_valid_eq n cs hv, ho]
++ obtain ⟨p, hp⟩ := returns_of_value hvalue
++ exact ⟨o, p, hp, hs⟩
++
++/-- Any other input gets neither yes nor no. -/
++theorem malformed_no_claim (σ : Schedule) (v : Value) (k : Pair) (out : Outcome)
++ (hr : Runs program σ v k out) (hbad : ∀ n cs, v = question n cs → ¬valid n cs) :
++ ¬∃ o, out.result = .returned o ∧ (o = yes ∨ ∃ j, o = no j) := by
++ rintro ⟨o, ho, ht⟩
++ obtain ⟨n, cs, hv, hvalid, _⟩ := check_run_sound σ v k out hr o ho ht
++ exact hbad n cs hv hvalid
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Columns.lean b/reference/lean/E4-network/Network/Columns.lean
+new file mode 100644
+index 0000000..aa58e77
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Columns.lean
+@@ -0,0 +1,90 @@
++import Init
++/-
++The first columns: digit j of column i is digit i of j. Each is made from a short pattern by doubling.
++-/
++namespace LoomE4.Network
++
++/-- v holds digit i of each j < a, at place j. -/
++def Column (i a v : Nat) : Prop := ∀ j, v.testBit j = (decide (j < a) && j.testBit i)
++
++theorem seed (i : Nat) : Column i (2^i+2^i) (((2^(2^i))-1) <<< (2^i)) := by
++  intro j
++  let h := 2^i
++  have hp : 0 < h := Nat.two_pow_pos i
++  change (((2^h)-1) <<< h).testBit j = (decide (j < h+h)&&j.testBit i)
++  rw [Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one]
++  by_cases hj : j < h
++  · have hh: j.testBit i = false := Nat.testBit_lt_two_pow hj
++    simp [Nat.not_le_of_gt hj, hh]
++  · have hge : h ≤ j := by omega
++    by_cases hj2 : j < h+h
++    · have hsub : j-h < h := by omega
++      have hEq : h+(j-h) = j := by omega
++      have hb : (j-h).testBit i = false := Nat.testBit_lt_two_pow hsub
++      have hc : j.testBit i = true := by
++        rw [← hEq]
++        exact (by simpa [h, hb] using Nat.testBit_two_pow_add_eq (j-h) i)
++      simp [hge, hsub, hj2, hc]
++    · have hsub : ¬j-h < h := by omega
++      simp [hj2, hsub]
++
++theorem period (i a j : Nat) (hd : i < a) : (2^a+j).testBit i = j.testBit i :=
++  Nat.testBit_two_pow_add_gt hd j
++
++theorem expand {i a v : Nat} (hi : i < a) (h : Column i (2^a) v) :
++    Column i (2^(a+1)) (v ||| (v <<< (2^a))) := by
++  intro j
++  rw [Nat.testBit_or, Nat.testBit_shiftLeft, h j, h (j-2^a), Nat.pow_succ]
++  by_cases hj : j < 2^a
++  · have h2 : j < 2^a*2 := by omega
++    simp [hj, h2, show ¬2^a ≤ j by omega]
++  · have hjge : 2^a ≤ j := by omega
++    by_cases hj2 : j < 2^a*2
++    · have hsub : j-2^a < 2^a := by omega
++      have he : 2^a+(j-2^a) = j := by omega
++      have hb : (j-2^a).testBit i = j.testBit i := by
++        have h0 := period i a (j-2^a) hi
++        rw [he] at h0
++        exact h0.symm
++      simp [hj, hjge, hsub, hj2, hb]
++    · have hsub : ¬j-2^a < 2^a := by omega
++      simp [hj, hjge, hsub, hj2]
++
++theorem column_bounded {i a v : Nat} (h : Column i a v) : v < 2^a := by
++  apply Nat.lt_pow_two_of_testBit
++  intro j hj
++  rw [h j]
++  simp [Nat.not_lt_of_ge hj]
++
++/-- The pattern of the first `span` places, repeated up to place n. For powers of two. -/
++def repeatMask (n span v : Nat) : Nat :=
++  if 0 < span ∧ span < n then repeatMask n (span+span) (v ||| (v <<< span)) else v
++termination_by n-span
++decreasing_by omega
++
++theorem repeat_correct (n i a v : Nat) (hi : i < a) (ha : a ≤ n) (h : Column i (2^a) v) :
++    Column i (2^n) (repeatMask (2^n) (2^a) v) := by
++  rw [repeatMask]
++  by_cases he : a = n
++  · subst a
++    simpa using h
++  · have hh : a < n := by omega
++    have hp : 2^a < 2^n := Nat.pow_lt_pow_right (by decide) hh
++    rw [ite_eq_left ⟨Nat.two_pow_pos _, hp⟩]
++    have hpow : 2^a+2^a = 2^(a+1) := by rw [Nat.pow_succ]; omega
++    rw [hpow]
++    exact repeat_correct n i (a+1) _ (by omega) (by omega) (expand hi h)
++termination_by n-a
++decreasing_by omega
++
++/-- Column i of n: 2^i zeros, 2^i ones, and so on. -/
++def makeColumn (n i : Nat) : Nat := repeatMask (2^n) (2^i+2^i) (((2^(2^i))-1) <<< (2^i))
++theorem makeColumn_correct (n i : Nat) (hi : i < n) : Column i (2^n) (makeColumn n i) := by
++  have hp : 2^i+2^i = 2^(i+1) := by rw [Nat.pow_succ]; omega
++  unfold makeColumn
++  rw [hp]
++  apply repeat_correct n i (i+1) _ (by omega) (by omega)
++  rw [← hp]
++  exact seed i
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Input.lean b/reference/lean/E4-network/Network/Input.lean
+new file mode 100644
+index 0000000..3747edc
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Input.lean
+@@ -0,0 +1,100 @@
++import Network.Steps
++/-
++The question as a value, the answers, and the check of the input: definition 10 says 1 only for a valid network.
++-/
++namespace LoomE4.Network
++
++/-- A comparator as a value. -/
++def cmpVal (c : Cmp) : Value := .tuple [.nat c.1, .nat c.2]
++
++/-- A network as a value. -/
++def netVal (cs : List Cmp) : Value := .tuple (cs.map cmpVal)
++
++/-- The input of the program: the pair of n and the network. -/
++def question (n : Nat) (cs : List Cmp) : Value := .tuple [.nat n, netVal cs]
++
++/-- sorting.0(⟨⟩): it sorts everything. -/
++def yes : Value:= .case ⟨"sorting", 2⟩ 0 (.tuple [])
++
++/-- sorting.1(j): input j comes out unsorted. -/
++def no (j : Nat) : Value:= .case ⟨"sorting", 2⟩ 1 (.nat j)
++
++/-- truth.0(⟨⟩): not a question. -/
++def invalid : Value:= .case ⟨"truth", 2⟩ 0 (.tuple [])
++
++theorem ebit_nat (a b : Nat) : ebit (.nat a) (.nat b) = (if a = b then 1 else 0) := rfl
++theorem lbit_nat (a b : Nat) : lbit (.nat a) (.nat b) = (if a < b then 1 else 0) := rfl
++theorem ebit_self_one (x : Value) : ebit x x = 1 ↔ ∃ a, x = .nat a := by cases x <;> simp [ebit]
++theorem ebit_one (x y : Value) : ebit x y = 1 ↔ ∃ a b, x = .nat a ∧ y = .nat b ∧ a = b := by
++  cases x <;> cases y <;> simp [ebit]
++
++theorem lbit_one (x y : Value) : lbit x y = 1 ↔ ∃ a b, x = .nat a ∧ y = .nat b ∧ a < b := by
++  cases x <;> cases y <;> simp [lbit]
++
++theorem get_inside_nat (vs : List Value) (i : Nat) (hi : i < vs.length) :
++    (getEvent (.tuple vs) (.nat i)).2 = vs[i] := by simp [get_nat, hi]
++
++theorem valid_row_from (n : Nat) (vs : List Value) (k j : Nat) (hk : k ≤ j) (hj : j < vs.length)
++    (h : valueOf program 10 [.nat n, .tuple vs, .nat vs.length, .nat k] = some (.nat 1)) :
++    ∃ c : Cmp, vs[j] = cmpVal c ∧ c.1 < c.2 ∧ c.2 < n := by
++  have hkl : k < vs.length := by omega
++  have he : k ≠ vs.length := by omega
++  revert h
++  body_raw val_valid body_valid
++  simp only [ebit_nat, he, ite_false, Nat.reduceEqDiff, get_inside_nat vs k hkl]
++  intro h
++  split at h
++  · rename_i hlen
++    have hrlen : ∃ a b, vs[k] = .tuple [a, b] := by
++      obtain ⟨m, p, hm, hp, hmp⟩ := (ebit_one _ _).1 hlen
++      simp only [Value.nat.injEq] at hp
++      subst p m
++      obtain ⟨zs, hr, hz⟩ := length_nat.1 hm
++      rcases zs with _|⟨a, _|⟨b, _|⟨c, tail⟩⟩⟩ <;> simp_all
++    obtain ⟨a, b, hab⟩ := hrlen
++    rw [hab] at h
++    change (if lbit a b = 1 then if lbit b (.nat n) = 1 then valueOf program 10 [.nat n, .tuple vs, .nat vs.length, .nat (k+1)]
++      else some (.nat 0) else some (.nat 0)) = some (.nat 1) at h
++    by_cases hablt : lbit a b = 1
++    · rw [ite_eq_left hablt] at h
++      by_cases hbn : lbit b (.nat n) = 1
++      · rw [ite_eq_left hbn] at h
++        obtain ⟨i, j', ha, hb, hij⟩ := (lbit_one a b).1 hablt
++        subst a b
++        have hjn : j' < n := by
++          obtain ⟨u, v, hu, hv, hlt⟩ := (lbit_one _ _).1 hbn
++          cases hu; cases hv; exact hlt
++        by_cases hkj : k = j
++        · subst j
++          exact ⟨(i, j'), hab, hij, hjn⟩
++        · exact valid_row_from n vs (k+1) j (by omega) hj h
++      · simp [hbn] at h
++    · simp [hablt] at h
++  · simp at h
++termination_by vs.length-k
++decreasing_by omega
++
++theorem list_cmps (n : Nat) (vs : List Value)
++ (h : ∀ i, (hi : i < vs.length) → ∃ c : Cmp, vs[i] = cmpVal c ∧ c.1 < c.2 ∧ c.2 < n) :
++ ∃ cs : List Cmp, vs = cs.map cmpVal ∧ valid n cs := by
++ induction vs with
++ | nil => exact ⟨[], rfl, by simp [valid]⟩
++ | cons a as ih =>
++   obtain ⟨c, hc, hci, hcj⟩ := h 0 (by simp)
++   change a = cmpVal c at hc
++   obtain ⟨cs, he, hv⟩ := ih (fun i hi => h (i+1) (by simp; omega))
++   refine ⟨c::cs, by simp [hc, he], ?_⟩
++   intro d hd
++   simp at hd
++   rcases hd with rfl|hd
++   · exact ⟨hci, hcj⟩
++   · exact hv d hd
++
++theorem valid_extract (n : Nat) (vs : List Value)
++ (h : valueOf program 10 [.nat n, .tuple vs, .nat vs.length, .nat 0] = some (.nat 1)) :
++ ∃ cs, .tuple vs = netVal cs ∧ cs.length = vs.length ∧ valid n cs := by
++ obtain ⟨cs, he, hv⟩ := list_cmps n vs (fun i hi => valid_row_from n vs 0 i (Nat.zero_le _) hi h)
++ refine ⟨cs, by rw [he]; rfl, ?_, hv⟩
++ rw [he, List.length_map]
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Meaning.lean b/reference/lean/E4-network/Network/Meaning.lean
+new file mode 100644
+index 0000000..9c6ad2d
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Meaning.lean
+@@ -0,0 +1,380 @@
++import LoomE4.Rules
++/-
++What a definition returns, without prices: from any run back to the runs of its parts.
++
++`valueOf P f vs` is what the call of definition f of P on the values vs returns, or `none` if it returns nothing.
++Three theorems, for every program P:
++
++* `value_plain`, `value_ruled`: `valueOf P` satisfies the equation that the body of the definition writes down. `ev` reads the body;
++  `simp` turns the equation into an ordinary one between functions on numbers and values.
++* `value_of_run`: if a run returned v, whatever its allowance and its schedule, then the entry's value on this input is v.
++* `returns_of_value`: if the entry's value is v, then the program returns v at some price.
++
++So a proof about answers can be done on `valueOf P` alone, and holds for all runs, right inputs or wrong ones. What is lost is the price
++(it exists, but no formula comes out) and every run that doesn't return: refused, interrupted, or stopped at a call that no rule matches.
++The equations alone don't fix `valueOf P` where a definition calls itself without end; a proof needs its own argument that the calls end.
++-/
++namespace LoomE4.Network
++
++/-! ## The value of an expression -/
++
++mutual
++/-- The value of e in env, if `call f vs` says what the call of f on vs returns. -/
++def ev (call : Nat → List Value → Option Value) (env : List Value) : Expr → Option Value
++  | .loc _ i => env[i]?
++  | .lit _ v => some v
++  | .letIn _ a b => (ev call env a).bind fun v => ev call (v :: env) b
++  | .call _ f es => (evs call env es).bind (call f)
++  | .tup _ es => (evs call env es).bind fun vs => some (.tuple vs)
++  | .cas _ c j e => (ev call env e).bind fun v => some (.case c j v)
++  | .prim _ op l r => (ev call env l).bind fun x => (ev call env r).bind fun y => some (primEvent op x y).2
++  | .len _ t => (ev call env t).bind fun v => some (lengthEvent v).2
++  | .get _ t i => (ev call env t).bind fun x => (ev call env i).bind fun y => some (getEvent x y).2
++  | .caseOf _ e c arms els => (ev call env e).bind fun
++    | .case c' j v => if c' = c then evArms call env v j (evElse call env els) arms else some .none
++    | _ => some .none
++/-- The values of several expressions, in order. -/
++def evs (call : Nat → List Value → Option Value) (env : List Value) : List Expr → Option (List Value)
++  | [] => some []
++  | e :: es => (ev call env e).bind fun v => (evs call env es).bind fun vs => some (v :: vs)
++/-- The branch with number j, its binder holding v, or `other`. -/
++def evArms (call : Nat → List Value → Option Value) (env : List Value) (v : Value) (j : Nat) (other : Option Value) :
++    List (Nat × Expr) → Option Value
++  | [] => other
++  | (i, e) :: rest => if i = j then ev call (v :: env) e else evArms call env v j other rest
++/-- The else, if there is one. -/
++def evElse (call : Nat → List Value → Option Value) (env : List Value) : Option Expr → Option Value
++  | none => none
++  | some e => ev call env e
++end
++
++/-! ## Derivations
++
++`Gives P c v`: the control c comes to the value v. One constructor for each way in which `plan` goes on; allowance and price are
++left out. -/
++
++inductive Gives (P : Program) : Control → Value → Prop where
++  | ret {v} : Gives P (.ret v) v
++  | enter {x v} : Gives P (.transfer P.entry [x]) v → Gives P (.enter x) v
++  | loc {env s i v} : env[i]? = some v → Gives P (.eval env (.loc s i)) v
++  | lit {env s v} : Gives P (.eval env (.lit s v)) v
++  | letIn {env s a b w v} : Gives P (.eval env a) w → Gives P (.eval (w :: env) b) v → Gives P (.eval env (.letIn s a b)) v
++  | call {env s f es v} : Gives P (.obtain env s (.call f) [] es) v → Gives P (.eval env (.call s f es)) v
++  | tup {env s es v} : Gives P (.obtain env s .tup [] es) v → Gives P (.eval env (.tup s es)) v
++  | cas {env s c j e v} : Gives P (.obtain env s (.cas c j) [] [e]) v → Gives P (.eval env (.cas s c j e)) v
++  | prim {env s op l r v} : Gives P (.obtain env s (.prim op) [] [l, r]) v → Gives P (.eval env (.prim s op l r)) v
++  | len {env s t v} : Gives P (.obtain env s .len [] [t]) v → Gives P (.eval env (.len s t)) v
++  | get {env s t i v} : Gives P (.obtain env s .get [] [t, i]) v → Gives P (.eval env (.get s t i)) v
++  | caseOf {env s e c arms els w next v} : Gives P (.eval env e) w → analyse env c arms els w = some next → Gives P next v →
++      Gives P (.eval env (.caseOf s e c arms els)) v
++  | child {env s op done e es w v} : Gives P (.eval env e) w → Gives P (.obtain env s op (done ++ [w]) es) v →
++      Gives P (.obtain env s op done (e :: es)) v
++  | event {env s op done q c v} : op.event done = some (q, c) → Gives P c v → Gives P (.obtain env s op done []) v
++  | plain {f vs d e v} : P.defs[f]? = some d → d.body = .plain e → Gives P (.eval vs e) v → Gives P (.transfer f vs) v
++  | ruled {f vs d rs bs e v} : P.defs[f]? = some d → d.body = .ruled rs → firstMatch rs vs = some (bs, e) →
++      Gives P (.eval bs e) v → Gives P (.transfer f vs) v
++
++theorem Gives.unique {P c v w} (h : Gives P c v) (h' : Gives P c w) : v = w := by
++  induction h generalizing w <;> cases h' <;> grind
++
++/-! ### From a run to a derivation -/
++
++/-- What the waiting frames make of the value x in the end. -/
++def Through (P : Program) : List Frame → Value → Value → Prop
++  | [], x, v => x = v
++  | f :: k, x, v => ∃ c w, plan P (.ret x) [f] = .move c [] ∧ Gives P c w ∧ Through P k w v
++
++def Answer (P : Program) (c : Control) (k : List Frame) (v : Value) : Prop := ∃ w, Gives P c w ∧ Through P k w v
++
++theorem back_move {P c k c' k' v} (h : plan P c k = .move c' k') (a : Answer P c' k' v) : Answer P c k v := by
++  obtain ⟨w, hw, hs⟩ := a
++  cases c with
++  | enter x => simp [plan] at h
++  | eval env e =>
++    cases e <;> simp only [plan] at h
++    case loc => split at h <;> contradiction
++    case lit => contradiction
++    case letIn => cases h; obtain ⟨_, z, hb, hz, hk⟩ := hs; cases hb; exact ⟨z, .letIn hw hz, hk⟩
++    case caseOf =>
++      cases h; obtain ⟨_, z, hb, hz, hk⟩ := hs
++      simp only [plan] at hb
++      split at hb
++      · rename_i ha; cases hb; exact ⟨z, .caseOf hw ha hz, hk⟩
++      · contradiction
++    all_goals cases h; exact ⟨w, by constructor; exact hw, hs⟩
++  | obtain env s op done todo =>
++    cases todo with
++    | nil => simp only [plan] at h; split at h <;> contradiction
++    | cons e es => cases h; obtain ⟨_, z, hb, hz, hk⟩ := hs; cases hb; exact ⟨z, .child hw hz, hk⟩
++  | transfer f vs =>
++    simp only [plan] at h
++    repeat' split at h
++    all_goals try contradiction
++    · cases h; exact ⟨w, .plain (by assumption) (by assumption) hw, hs⟩
++    · cases h; exact ⟨w, .ruled (by assumption) (by assumption) (by assumption) hw, hs⟩
++  | ret x =>
++    cases k with
++    | nil => contradiction
++    | cons f fs =>
++      refine ⟨x, .ret, c', w, ?_, ?_, ?_⟩ <;> cases f <;> simp only [plan] at h ⊢ <;> try split at h
++      all_goals first | contradiction | (cases h; first | rfl | assumption | simp_all)
++
++theorem back_pay {P c k s q c' k' v} (h : plan P c k = .pay s q c' k') (a : Answer P c' k' v) : Answer P c k v := by
++  obtain ⟨w, hw, hs⟩ := a
++  cases c with
++  | enter x => cases h; exact ⟨w, .enter hw, hs⟩
++  | eval env e =>
++    cases e <;> simp only [plan] at h
++    case loc =>
++      split at h
++      · cases h; cases hw; exact ⟨_, .loc (by assumption), hs⟩
++      · contradiction
++    case lit => cases h; cases hw; exact ⟨_, .lit, hs⟩
++    all_goals contradiction
++  | obtain env s op done todo =>
++    cases todo with
++    | nil =>
++      simp only [plan] at h
++      split at h
++      · cases h; exact ⟨w, .event (by assumption) hw, hs⟩
++      · contradiction
++    | cons => contradiction
++  | transfer f vs => simp only [plan] at h; repeat' split at h
++                     all_goals contradiction
++  | ret x =>
++    cases k with
++    | nil => contradiction
++    | cons f fs => cases f <;> simp only [plan] at h <;> first | contradiction | (split at h <;> contradiction)
++
++theorem back_halt {P c k v} (h : plan P c k = .halt (.returned v)) : Answer P c k v := by
++  unfold plan at h
++  split at h
++  all_goals repeat' split at h
++  all_goals first | contradiction | (cases h; done) | (cases h; exact ⟨_, .ret, rfl⟩)
++
++theorem back_reach {P σ c c' v} (h : Reach P σ c c') (a : Answer P c'.control c'.stack v) : Answer P c.control c.stack v := by
++  induction h with
++  | refl => exact a
++  | step hs _ ih =>
++    have a := ih a
++    unfold step at hs
++    split at hs
++    · rename_i hp; cases hs; exact back_move hp a
++    · rename_i hp; obtain ⟨_, _, rfl⟩ := pay_go hs; exact back_pay hp a
++    · contradiction
++
++theorem gives_of_run {P σ x k o v} (h : Runs P σ x k o) (hv : o.result = .returned v) : Gives P (.enter x) v := by
++  obtain ⟨c, hr, hs⟩ := h
++  have a : Answer P c.control c.stack v := by
++    unfold step at hs
++    split at hs
++    · contradiction
++    · unfold pay at hs; simp only at hs; repeat' split at hs
++      all_goals cases hs <;> contradiction
++    · rename_i hp; cases hs; exact back_halt (hv ▸ hp)
++  obtain ⟨w, hw, rfl⟩ := back_reach hr a
++  exact hw
++
++/-! ### From a derivation to a run -/
++
++theorem Gives.reach {P c v} (h : Gives P c v) : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ := by
++  have paid {c c' v s q} (hp : ∀ k, plan P c k = .pay s q c' k)
++      (h : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c', k, b + p, t⟩ ⟨.ret v, k, b, t'⟩) :
++      ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ := by
++    obtain ⟨p, h⟩ := h
++    refine ⟨q.price + p, fun k b t => ?_⟩
++    obtain ⟨t₁, h₁⟩ := reach_paid (b := b + p) (t := t) (hp k)
++    obtain ⟨t₂, h₂⟩ := h k b t₁
++    exact ⟨t₂, by rw [Pair.split]; exact h₁.trans h₂⟩
++  have moved {c c' v} (hp : ∀ k, plan P c k = .move c' k)
++      (h : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c', k, b + p, t⟩ ⟨.ret v, k, b, t'⟩) :
++      ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ := by
++    obtain ⟨p, h⟩ := h
++    exact ⟨p, fun k b t => (h k b t).imp fun _ h => reach_move (hp k) h⟩
++  have two {c c₁ c₂ f w v} (hp : ∀ k, plan P c k = .move c₁ (f :: k)) (hf : ∀ k, plan P (.ret w) (f :: k) = .move c₂ k)
++      (h₁ : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c₁, k, b + p, t⟩ ⟨.ret w, k, b, t'⟩)
++      (h₂ : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c₂, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩) :
++      ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨c, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ := by
++    obtain ⟨p, h₁⟩ := h₁
++    obtain ⟨q, h₂⟩ := h₂
++    refine ⟨p + q, fun k b t => ?_⟩
++    obtain ⟨t₁, r₁⟩ := h₁ (f :: k) (b + q) t
++    obtain ⟨t₂, r₂⟩ := h₂ k b t₁
++    exact ⟨t₂, by rw [Pair.split]; exact reach_move (hp k) (r₁.trans (reach_move (hf k) r₂))⟩
++  have here {v} : ∃ p : Pair, ∀ k b t, ∃ t', Reach P none ⟨.ret v, k, b + p, t⟩ ⟨.ret v, k, b, t'⟩ :=
++    ⟨⟨0, 0⟩, fun _ _ t => ⟨t, .refl _⟩⟩
++  induction h with
++  | ret => exact here
++  | enter _ ih => exact paid (fun _ => rfl) ih
++  | loc h => exact paid (s := _) (q := localQuote) (fun _ => by simp only [plan, h]; rfl) here
++  | lit => exact paid (fun _ => rfl) here
++  | letIn _ _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => rfl) ih₁ ih₂
++  | caseOf _ ha _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => by simp only [plan, ha]) ih₁ ih₂
++  | child _ _ ih₁ ih₂ => exact two (fun _ => rfl) (fun _ => rfl) ih₁ ih₂
++  | @event _ _ _ _ q _ _ h _ ih => exact paid (q := q) (fun _ => by simp only [plan, h]; rfl) ih
++  | plain hd hb _ ih => exact moved (fun _ => by simp only [plan, hd, hb]) ih
++  | ruled hd hb hm _ ih => exact moved (fun _ => by simp only [plan, hd, hb, hm]) ih
++  | _ => exact moved (fun _ => rfl) (by assumption)
++
++/-! ### Derivations and `ev` are the same -/
++
++theorem gives_ret {P w v} : Gives P (.ret w) v ↔ w = v := ⟨fun h => by cases h; rfl, fun h => h ▸ .ret⟩
++
++theorem gives_event {P env s op vs v} : Gives P (.obtain env s op vs []) v ↔ ∃ r, op.priced vs = some r ∧ Gives P r.2 v := by
++  constructor
++  · intro h
++    cases h with
++    | event h h' =>
++      unfold Op.event at h
++      cases hp : op.priced vs with
++      | none => rw [hp] at h; cases h
++      | some r => rw [hp] at h; cases h; exact ⟨r, rfl, h'⟩
++  · rintro ⟨r, h, h'⟩
++    exact .event (by unfold Op.event; rw [h]; rfl) h'
++
++theorem gives_one {P env s op e v} : Gives P (.obtain env s op [] [e]) v ↔
++    ∃ x, Gives P (.eval env e) x ∧ ∃ r, op.priced [x] = some r ∧ Gives P r.2 v :=
++  ⟨fun h => by cases h with | child h h' => exact ⟨_, h, gives_event.1 h'⟩, fun ⟨_, h, h'⟩ => .child h (gives_event.2 h')⟩
++
++theorem gives_two {P env s op e e' v} : Gives P (.obtain env s op [] [e, e']) v ↔
++    ∃ x, Gives P (.eval env e) x ∧ ∃ y, Gives P (.eval env e') y ∧ ∃ r, op.priced [x, y] = some r ∧ Gives P r.2 v :=
++  ⟨fun h => by cases h with | child h h' => cases h' with | child h' h'' => exact ⟨_, h, _, h', gives_event.1 h''⟩,
++    fun ⟨_, h, _, h', h''⟩ => .child h (.child h' (gives_event.2 h''))⟩
++
++/-- `call` says rightly what the calls of P return. -/
++def Right (P : Program) (call : Nat → List Value → Option Value) : Prop :=
++  ∀ f vs v, call f vs = some v ↔ Gives P (.transfer f vs) v
++
++mutual
++theorem ev_gives {P call} (hc : Right P call) (env : List Value) : (e : Expr) → (v : Value) → (ev call env e = some v ↔ Gives P (.eval env e) v)
++  | .loc s i, v => by
++    simp only [ev]; exact ⟨.loc, fun h => by cases h; assumption⟩
++  | .lit s w, v => by
++    simp only [ev, Option.some.injEq]; exact ⟨fun h => h ▸ .lit, fun h => by cases h; rfl⟩
++  | .letIn s a b, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    exact ⟨fun ⟨w, h, h'⟩ => .letIn ((ev_gives hc env a w).1 h) ((ev_gives hc (w :: env) b v).1 h'),
++      fun h => by cases h with | letIn h h' => exact ⟨_, (ev_gives hc env a _).2 h, (ev_gives hc _ b v).2 h'⟩⟩
++  | .call s f es, v => by
++    simp only [ev, Option.bind_eq_some_iff, hc _ _ _]
++    refine .trans ?_ ⟨.call, fun h => by cases h; assumption⟩
++    simp [evs_gives hc env es, Op.priced]
++  | .tup s es, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.tup, fun h => by cases h; assumption⟩
++    simp [evs_gives hc env es, Op.priced, gives_ret]
++  | .cas s c j e, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.cas, fun h => by cases h; assumption⟩
++    simp [gives_one, ← ev_gives hc env e, Op.priced, gives_ret]
++  | .prim s op l r, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.prim, fun h => by cases h; assumption⟩
++    simp [gives_two, ← ev_gives hc env l, ← ev_gives hc env r, Op.priced, gives_ret]
++  | .len s t, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.len, fun h => by cases h; assumption⟩
++    simp [gives_one, ← ev_gives hc env t, Op.priced, gives_ret]
++  | .get s t i, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    refine .trans ?_ ⟨.get, fun h => by cases h; assumption⟩
++    simp [gives_two, ← ev_gives hc env t, ← ev_gives hc env i, Op.priced, gives_ret]
++  | .caseOf s e c arms els, v => by
++    simp only [ev, Option.bind_eq_some_iff]
++    have key : ∀ w, (match w with
++        | .case c' j v => if c' = c then evArms call env v j (evElse call env els) arms else some .none
++        | _ => some .none) = some v ↔ ∃ next, analyse env c arms els w = some next ∧ Gives P next v := by
++      intro w
++      cases w with
++      | «case» c' j x =>
++        simp only [analyse]
++        split
++        · rw [evArms_gives hc env x j _ arms v]
++          cases hf : findArm j arms with
++          | some b => simp
++          | none =>
++            cases els with
++            | none => simp [evElse]
++            | some e => simp [evElse, ev_gives hc env e v]
++        · simp [gives_ret]
++      | _ => simp [analyse, gives_ret]
++    simp only [key]
++    exact ⟨fun ⟨w, h, n, h₁, h₂⟩ => .caseOf ((ev_gives hc env e w).1 h) h₁ h₂,
++      fun h => by cases h with | caseOf h h₁ h₂ => exact ⟨_, (ev_gives hc env e _).2 h, _, h₁, h₂⟩⟩
++theorem evs_gives {P call} (hc : Right P call) (env : List Value) : (es : List Expr) → {s : Site} → {op : Op} → {done : List Value} → {v : Value} →
++    (Gives P (.obtain env s op done es) v ↔
++      ∃ vs, evs call env es = some vs ∧ ∃ r, op.priced (done ++ vs) = some r ∧ Gives P r.2 v)
++  | [], s, op, done, v => by
++    simp only [evs, Option.some.injEq, exists_eq_left', List.append_nil]
++    exact gives_event
++  | e :: es, s, op, done, v => by
++    simp only [evs, Option.bind_eq_some_iff]
++    constructor
++    · intro h
++      cases h with
++      | child h h' =>
++        obtain ⟨vs, hv, r⟩ := (evs_gives hc env es).1 h'
++        exact ⟨_, ⟨_, (ev_gives hc env e _).2 h, vs, hv, rfl⟩, by simpa using r⟩
++    · rintro ⟨_, ⟨w, h, vs, hv, ⟨⟩⟩, r⟩
++      exact .child ((ev_gives hc env e w).1 h) ((evs_gives hc env es).2 ⟨vs, hv, by simpa using r⟩)
++theorem evArms_gives {P call} (hc : Right P call) (env : List Value) (x : Value) (j : Nat) (other : Option Value) : (arms : List (Nat × Expr)) → (v : Value) →
++    (evArms call env x j other arms = some v ↔ match findArm j arms with
++      | some b => Gives P (.eval (x :: env) b) v
++      | none => other = some v)
++  | [], v => by simp [evArms, findArm]
++  | (i, b) :: rest, v => by
++    simp only [evArms, findArm]
++    split
++    · exact ev_gives hc (x :: env) b v
++    · exact evArms_gives hc env x j other rest v
++end
++
++/-! ## The value of a call, and the equations it satisfies -/
++
++open Classical in
++/-- What the call of definition f of P on the values vs returns. -/
++noncomputable def valueOf (P : Program) (f : Nat) (vs : List Value) : Option Value :=
++  if h : ∃ v, Gives P (.transfer f vs) v then some h.choose else none
++
++theorem value_iff {P : Program} {f vs v} : valueOf P f vs = some v ↔ Gives P (.transfer f vs) v := by
++  unfold valueOf
++  split
++  · rename_i h; rw [Option.some.injEq]; exact ⟨fun e => e ▸ h.choose_spec, fun h' => h.choose_spec.unique h'⟩
++  · rename_i h; exact ⟨nofun, fun h' => absurd ⟨v, h'⟩ h⟩
++
++/-- The equation of a definition with a root. -/
++theorem value_plain {P : Program} {f vs d e} (hd : P.defs[f]? = some d) (hb : d.body = .plain e) :
++    valueOf P f vs = ev (valueOf P) vs e := by
++  ext v
++  rw [value_iff, ev_gives (fun _ _ _ => value_iff) vs e v]
++  refine ⟨fun h => ?_, .plain hd hb⟩
++  cases h with
++  | plain hd' hb' h => rw [hd] at hd'; cases hd'; rw [hb] at hb'; cases hb'; exact h
++  | ruled hd' hb' => rw [hd] at hd'; cases hd'; rw [hb] at hb'; cases hb'
++
++/-- The equation of a definition by rules. -/
++theorem value_ruled {P : Program} {f vs d rs} (hd : P.defs[f]? = some d) (hb : d.body = .ruled rs) :
++    valueOf P f vs = (firstMatch rs vs).bind fun r => ev (valueOf P) r.1 r.2 := by
++  ext v
++  simp only [value_iff, Option.bind_eq_some_iff, ev_gives (fun _ _ _ => value_iff)]
++  constructor
++  · intro h
++    cases h with
++    | plain hd' hb' => rw [hd] at hd'; cases hd'; rw [hb] at hb'; cases hb'
++    | ruled hd' hb' hm h => rw [hd] at hd'; cases hd'; rw [hb] at hb'; cases hb'; exact ⟨_, hm, h⟩
++  · rintro ⟨⟨bs, e⟩, hm, h⟩; exact .ruled hd hb hm h
++
++/-! ## Runs and values -/
++
++/-- Any run that returned, whatever the input, the allowance and the schedule: the value is that of the entry. -/
++theorem value_of_run {P σ x k o v} (h : Runs P σ x k o) (hv : o.result = .returned v) : valueOf P P.entry [x] = some v :=
++  value_iff.2 (by cases gives_of_run h hv; assumption)
++
++/-- If the entry has a value, then the program returns it, at some price, whenever the allowance covers that price. -/
++theorem returns_of_value {P x v} (h : valueOf P P.entry [x] = some v) : ∃ p, Returns P x v p := by
++  obtain ⟨p, h⟩ := (Gives.enter (value_iff.1 h)).reach
++  obtain ⟨t, h⟩ := h [] ⟨0, 0⟩ []
++  have h : Runs P none x (⟨0, 0⟩ + p) ⟨.returned v, ⟨0, 0⟩, t⟩ := ⟨_, h, rfl⟩
++  exact ⟨_, behaves_of_finished h rfl⟩
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Pins.lean b/reference/lean/E4-network/Network/Pins.lean
+new file mode 100644
+index 0000000..f0c8463
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Pins.lean
+@@ -0,0 +1,186 @@
++import Network.Answered
++/-
++The theorems and every word in them, said once more in plain Lean, with a true and a false case for each word. The files before this one
++would still build if a definition or a statement were emptied; this one doesn't. `one` and `after` are its own copies of `step` and `run`.
++What the program is, `Check.lean` compares.
++-/
++namespace LoomE4.Network.Pins
++
++abbrev Net := List (Nat × Nat)
++abbrev Sorted (xs : List Nat) : Prop := List.Pairwise (fun a b => a ≤ b) xs
++
++/-! ## The words of the mathematics -/
++
++/-- Every comparator (i,j) has i < j < n. -/
++example (n : Nat) (cs : Net) : valid n cs ↔ ∀ c ∈ cs, c.1 < c.2 ∧ c.2 < n := Iff.rfl
++example : valid 3 [(0,2)] := by intro c h; simp at h; subst h; decide
++example : ¬ valid 3 [(2,0)] := fun h => absurd (h _ (List.mem_singleton.2 rfl)).1 (by decide)
++example : ¬ valid 2 [(0,2)] := fun h => absurd (h _ (List.mem_singleton.2 rfl)).2 (by decide)
++
++/-- One comparator: the smaller number to place i, the larger to place j, both read before. -/
++def one (c : Nat × Nat) (xs : List Nat) : List Nat :=
++  (xs.set c.1 (min (xs.getD c.1 0) (xs.getD c.2 0))).set c.2 (max (xs.getD c.1 0) (xs.getD c.2 0))
++
++/-- The comparators in written order. -/
++def after : Net → List Nat → List Nat
++  | [], xs => xs
++  | c :: cs, xs => after cs (one c xs)
++example (c : Nat × Nat) (xs : List Nat) : step c xs = one c xs := rfl
++theorem run_after (cs : Net) (xs : List Nat) : run cs xs = after cs xs := by
++  induction cs generalizing xs with | nil => rfl | cons c cs ih => exact ih _
++example : run [(0,1),(1,2)] [3,1,2] = [1,2,3] := by decide
++example : run [(0,1)] [3,1,2] ≠ [1,2,3] := by decide
++
++example (xs : List Nat) : SortedN xs ↔ ∀ i, i + 1 < xs.length → xs.getD i 0 ≤ xs.getD (i+1) 0 := Iff.rfl
++theorem sortedN (xs : List Nat) : SortedN xs ↔ Sorted xs := sorted_pairwise xs
++example : SortedN [1,1,2] := (sortedN _).2 (by decide)
++example : ¬ SortedN [1,0] := fun h => absurd ((sortedN _).1 h) (by decide)
++
++example (xs : List Nat) : binary xs ↔ ∀ x ∈ xs, x ≤ 1 := Iff.rfl
++example : binary [0,1] := by intro x h; simp at h; omega
++example : ¬ binary [2] := fun h => absurd (h 2 (List.mem_singleton.2 rfl)) (by decide)
++
++example (n : Nat) (cs : Net) : sorts n cs ↔
++    ∀ xs : List Nat, xs.length = n → SortedN (run cs xs) := Iff.rfl
++example : sorts 2 [(0,1)] := by
++  intro xs h
++  match xs, h with
++  | [a,b], _ => exact (sortedN _).2 (by simp [run, step, read]; omega)
++example : ¬ sorts 2 [] := fun h => absurd ((sortedN _).1 (h [1,0] rfl)) (by decide)
++
++/-- Wire i of question j holds binary place i of j. -/
++example (n j : Nat) : inputBits n j = (List.range n).map fun i => if j.testBit i then 1 else 0 := rfl
++example : inputBits 3 6 = [0,1,1] := by decide
++example : inputBits 3 6 ≠ [1,1,0] := by decide
++
++/-! ## The words of the program's side -/
++example (n : Nat) (cs : Net) : question n cs =
++    .tuple [.nat n, .tuple (cs.map fun c => .tuple [.nat c.1, .nat c.2])] := rfl
++example : yes = .case ⟨"sorting", 2⟩ 0 (.tuple []) := rfl
++example (j : Nat) : no j = .case ⟨"sorting", 2⟩ 1 (.nat j) := rfl
++example : yes ≠ no 0 := by simp [yes, no]
++example : program.entry = 16 ∧ program.defs.length = 17 ∧ program.declared = [⟨"sorting", 2⟩] := ⟨rfl, rfl, rfl⟩
++theorem net_inj {cs ds : Net} (h : cs.map cmpVal = ds.map cmpVal) : cs = ds := by
++  induction cs generalizing ds with
++  | nil => cases ds <;> simp_all
++  | cons c cs ih => cases ds with
++    | nil => simp at h
++    | cons d ds =>
++      simp only [List.map_cons, List.cons.injEq, cmpVal, Value.tuple.injEq, Value.nat.injEq, and_true] at h
++      rw [Prod.ext h.1.1 h.1.2, ih h.2]
++
++/-- A question has one reading. -/
++theorem question_inj {n m : Nat} {cs ds : Net} (h : question n cs = question m ds) : n = m ∧ cs = ds := by
++  simp only [question, netVal, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq, and_true] at h
++  exact ⟨h.1, net_inj h.2⟩
++
++/-! ## What a run is -/
++example (P : Program) (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) :
++    Runs P σ x k o ↔ ∃ c, Reach P σ ⟨.enter x, [], k, []⟩ c ∧ LoomE4.step P σ c = .stop o := Iff.rfl
++example (P : Program) (x v : Value) (p : Pair) : Returns P x v p ↔
++    ∀ k, ∃ o, Runs P none x k o ∧ (∀ o', Runs P none x k o' → o' = o) ∧
++      (p ≤ k → o.result = .returned v ∧ total o.trace = p ∧ k = p + o.bal) ∧
++      (¬ p ≤ k → ∃ r, o.result = .cut r ∧ ((r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C))) := Iff.rfl
++
++/-! ## The theorems -/
++
++example : program.admitted = true ∧ program.screened = true := ⟨admitted, screened⟩
++
++/-- Zeros and ones are enough. -/
++example (n : Nat) (cs : Net) : (∀ xs : List Nat, xs.length = n → Sorted (after cs xs)) ↔
++    ∀ xs : List Nat, xs.length = n → (∀ x ∈ xs, x ≤ 1) → Sorted (after cs xs) := by
++  have h := zeroOne n cs
++  simp only [sorts, binary, sortedN, run_after] at h
++  exact h
++
++/-- Any run whatever: input, allowance and interruption are arbitrary. -/
++theorem any_run (σ : Schedule) (v : Value) (k : Pair) (out : Outcome) (h : Runs program σ v k out) (o : Value)
++    (ho : out.result = .returned o) (ht : o = .case ⟨"sorting", 2⟩ 0 (.tuple []) ∨ ∃ j, o = .case ⟨"sorting", 2⟩ 1 (.nat j)) :
++    ∃ (n : Nat) (cs : Net), v = .tuple [.nat n, .tuple (cs.map fun c => .tuple [.nat c.1, .nat c.2])] ∧
++      (∀ c ∈ cs, c.1 < c.2 ∧ c.2 < n) ∧
++      ((o = .case ⟨"sorting", 2⟩ 0 (.tuple []) ∧
++          ∀ xs : List Nat, xs.length = n → (after cs xs).Perm xs ∧ Sorted (after cs xs)) ∨
++       ∃ j, o = .case ⟨"sorting", 2⟩ 1 (.nat j) ∧ j < 2 ^ n ∧
++          ¬ Sorted (after cs ((List.range n).map fun i => if j.testBit i then 1 else 0))) := by
++  obtain ⟨n, cs, hv, hc, h⟩ := check_run_sound σ v k out h o ho ht
++  refine ⟨n, cs, hv, hc, ?_⟩
++  simp only [run_after] at h
++  exact h.imp id fun ⟨j, hj, hl, _, _, hn⟩ => ⟨j, hj, hl, fun hs => hn ((sortedN _).2 hs)⟩
++
++/-- A well formed question has a price from which on every uninterrupted run returns one of the two right answers. -/
++theorem answered (n : Nat) (cs : Net) (hc : ∀ c ∈ cs, c.1 < c.2 ∧ c.2 < n) :
++    ∃ o p, Returns program (.tuple [.nat n, .tuple (cs.map fun c => .tuple [.nat c.1, .nat c.2])]) o p ∧
++      ((o = .case ⟨"sorting", 2⟩ 0 (.tuple []) ∧
++          ∀ xs : List Nat, xs.length = n → (after cs xs).Perm xs ∧ Sorted (after cs xs)) ∨
++       ∃ j, o = .case ⟨"sorting", 2⟩ 1 (.nat j) ∧ j < 2 ^ n ∧
++          ¬ Sorted (after cs ((List.range n).map fun i => if j.testBit i then 1 else 0))) := by
++  obtain ⟨o, p, hr, h⟩ := typed_returns n cs hc
++  refine ⟨o, p, hr, ?_⟩
++  simp only [run_after] at h
++  exact h.imp id fun ⟨j, hj, hl, _, _, hn⟩ => ⟨j, hj, hl, fun hs => hn ((sortedN _).2 hs)⟩
++
++/-- No answer about sorting for anything but a well formed question. -/
++example (σ : Schedule) (v : Value) (k : Pair) (out : Outcome) (h : Runs program σ v k out)
++    (hb : ∀ (n : Nat) (cs : Net), v = .tuple [.nat n, .tuple (cs.map fun c => .tuple [.nat c.1, .nat c.2])] →
++      ¬ ∀ c ∈ cs, c.1 < c.2 ∧ c.2 < n) :
++    ¬ ∃ o, out.result = .returned o ∧ (o = .case ⟨"sorting", 2⟩ 0 (.tuple []) ∨ ∃ j, o = .case ⟨"sorting", 2⟩ 1 (.nat j)) :=
++  malformed_no_claim σ v k out h hb
++
++/-! ## Both directions -/
++
++/-- A valid network gets its yes, from some price on, exactly if it sorts every input; otherwise it gets a no. -/
++theorem yes_iff (n : Nat) (cs : Net) (hc : ∀ c ∈ cs, c.1 < c.2 ∧ c.2 < n) :
++    (∃ p, Returns program (question n cs) yes p) ↔
++      ∀ xs : List Nat, xs.length = n → Sorted (after cs xs) := by
++  obtain ⟨o, p, hr, h⟩ := answered n cs hc
++  constructor
++  · rintro ⟨q, hq⟩
++    obtain ⟨rfl, _⟩ := Returns.unique hq hr
++    rcases h with h | ⟨j, h, _⟩
++    · exact fun xs hx => (h.2 xs hx).2
++    · simp [yes] at h
++  · intro hs
++    rcases h with h | ⟨j, _, _, hn⟩
++    · exact ⟨p, by have := h.1; subst this; exact hr⟩
++    · exact absurd (hs _ (by simp)) hn
++theorem no_iff (n : Nat) (cs : Net) (hc : ∀ c ∈ cs, c.1 < c.2 ∧ c.2 < n) :
++    (∃ j p, Returns program (question n cs) (no j) p) ↔
++      ¬ ∀ xs : List Nat, xs.length = n → Sorted (after cs xs) := by
++  obtain ⟨o, p, hr, h⟩ := answered n cs hc
++  constructor
++  · rintro ⟨j, q, hq⟩ hs
++    obtain ⟨p', hy⟩ := (yes_iff n cs hc).2 hs
++    have := (Returns.unique hq hy).1
++    simp [yes, no] at this
++  · intro hs
++    rcases h with h | ⟨j, h, _⟩
++    · exact absurd (fun xs hx => (h.2 xs hx).2) hs
++    · exact ⟨j, p, by subst h; exact hr⟩
++
++/-- On a well formed question any run that returns, interrupted plan or not, returns one of the two answers. -/
++theorem only_two (n : Nat) (cs : Net) (hc : ∀ c ∈ cs, c.1 < c.2 ∧ c.2 < n) (σ : Schedule) (k : Pair) (out : Outcome)
++    (h : Runs program σ (question n cs) k out) (o : Value) (ho : out.result = .returned o) :
++    o = yes ∨ ∃ j, o = no j := by
++  obtain ⟨o', p, hr, hs⟩ := answered n cs hc
++  obtain ⟨out', hq, _, hp, _⟩ := hr p
++  have he := (value_of_run h ho).symm.trans (value_of_run hq (hp ⟨Nat.le_refl _, Nat.le_refl _⟩).1)
++  rw [Option.some.inj he]
++  exact hs.imp And.left fun ⟨j, h, _⟩ => ⟨j, h⟩
++/-! ## No axiom beyond Lean's three -/
++
++/-- info: 'LoomE4.Network.Pins.any_run' depends on axioms: [propext, Classical.choice, Quot.sound] -/
++#guard_msgs in #print axioms any_run
++/-- info: 'LoomE4.Network.Pins.answered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
++#guard_msgs in #print axioms answered
++/-- info: 'LoomE4.Network.Pins.yes_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
++#guard_msgs in #print axioms yes_iff
++/-- info: 'LoomE4.Network.Pins.no_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
++#guard_msgs in #print axioms no_iff
++/-- info: 'LoomE4.Network.Pins.only_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
++#guard_msgs in #print axioms only_two
++/-- info: 'LoomE4.Network.malformed_no_claim' depends on axioms: [propext, Classical.choice, Quot.sound] -/
++#guard_msgs in #print axioms malformed_no_claim
++/-- info: 'LoomE4.Network.zeroOne' depends on axioms: [propext, Quot.sound] -/
++#guard_msgs in #print axioms zeroOne
++
++end LoomE4.Network.Pins
+diff --git a/reference/lean/E4-network/Network/Program.lean b/reference/lean/E4-network/Network/Program.lean
+new file mode 100644
+index 0000000..bff153e
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Program.lean
+@@ -0,0 +1,163 @@
++import Network.Meaning
++/-
++The program of `examples/18-sorting-network`, as `Check.lean` compares it with that file. Definitions are numbered by place, and a
++variable by its distance to the innermost binder. What each one returns, for a network of n wires, with N = 2^n:
++
++ 0 eqResult  1 if an order is "equal", else 0          9 step    one comparator: and, or of two columns
++ 1 ltResult  1 if an order is "less", else 0          10 valid   1 if all comparators from the k-th on are (i, j) with i < j < n
++ 2 eq        1 if two numbers are equal, else 0       11 apply   all comparators from the k-th on
++ 3 lt        1 if one is less than the other, else 0  12 bad     the mask of the inputs with a wrong neighbour pair
++ 4 repeat    a pattern of digits, repeated up to N    13 find    the place of a digit 1
++ 5 column    the N values of one wire as one number   14 answer  yes, or no with a place of the mask
++ 6 build     the columns of all wires                 15 run     the whole calculation for a valid network
++ 7 at        the i-th column                          16 check   the entry: looks at the shape, then valid, then run
++ 8 put       the columns with the i-th one replaced
++-/
++namespace LoomE4.Network
++
++def rules_eqResult : List Rule := [⟨[(.con0 ⟨"order", 3⟩ 1)], (.lit ⟨"eqResult", "yes"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"eqResult",
++  "no"⟩ (.nat 0))⟩]
++def def_eqResult : Def := ⟨"eqResult", 1, .ruled rules_eqResult⟩
++def rules_ltResult : List Rule := [⟨[(.con0 ⟨"order", 3⟩ 0)], (.lit ⟨"ltResult", "yes"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"ltResult",
++  "no"⟩ (.nat 0))⟩]
++def def_ltResult : Def := ⟨"ltResult", 1, .ruled rules_ltResult⟩
++def body_eq : Expr := (.call ⟨"eq", "s0"⟩ 0 [(.prim ⟨"eq", "s1"⟩ .compare (.loc ⟨"eq", "s2"⟩ 0) (.loc ⟨"eq", "s3"⟩ 1))])
++def def_eq : Def := ⟨"eq", 2, .plain body_eq⟩
++def body_lt : Expr := (.call ⟨"lt", "s0"⟩ 1 [(.prim ⟨"lt", "s1"⟩ .compare (.loc ⟨"lt", "s2"⟩ 0) (.loc ⟨"lt", "s3"⟩ 1))])
++def def_lt : Def := ⟨"lt", 2, .plain body_lt⟩
++def body_repeat : Expr := (.caseOf ⟨"repeat", "s0"⟩ (.prim ⟨"repeat", "s1"⟩ .compare (.call ⟨"repeat", "s2"⟩ 3 [(.loc ⟨"repeat",
++  "s3"⟩ 1), (.loc ⟨"repeat", "s4"⟩ 2)]) (.lit ⟨"repeat", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"repeat", "s6"⟩ 4 [(.prim
++  ⟨"repeat", "s7"⟩ .bor (.loc ⟨"repeat", "s8"⟩ 1) (.prim ⟨"repeat", "s9"⟩ .shl (.loc ⟨"repeat", "s10"⟩ 1) (.loc ⟨"repeat",
++  "s11"⟩ 2))), (.prim ⟨"repeat", "s12"⟩ .add (.loc ⟨"repeat", "s13"⟩ 2) (.loc ⟨"repeat", "s14"⟩ 2)), (.loc ⟨"repeat", "s15"⟩
++  3)]))] (some (.loc ⟨"repeat", "s16"⟩ 0)))
++def def_repeat : Def := ⟨"repeat", 3, .plain body_repeat⟩
++def body_column : Expr := (.call ⟨"column", "s0"⟩ 4 [(.prim ⟨"column", "s1"⟩ .shl (.prim ⟨"column", "s2"⟩ .sub (.prim ⟨"column",
++  "s3"⟩ .shl (.lit ⟨"column", "s4"⟩ (.nat 1)) (.loc ⟨"column", "s5"⟩ 0)) (.lit ⟨"column", "s6"⟩ (.nat 1))) (.loc ⟨"column",
++  "s7"⟩ 0)), (.prim ⟨"column", "s8"⟩ .add (.loc ⟨"column", "s9"⟩ 0) (.loc ⟨"column", "s10"⟩ 0)), (.loc ⟨"column", "s11"⟩ 1)])
++def def_column : Def := ⟨"column", 2, .plain body_column⟩
++def body_build : Expr := (.caseOf ⟨"build", "s0"⟩ (.prim ⟨"build", "s1"⟩ .compare (.call ⟨"build", "s2"⟩ 2 [(.loc ⟨"build",
++  "s3"⟩ 0), (.lit ⟨"build", "s4"⟩ (.nat 0))]) (.lit ⟨"build", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.loc ⟨"build", "s6"⟩ 3))]
++  (some (.letIn ⟨"build", "s7"⟩ (.prim ⟨"build", "s8"⟩ .sub (.loc ⟨"build", "s9"⟩ 0) (.lit ⟨"build", "s10"⟩ (.nat 1))) (.call
++  ⟨"build", "s11"⟩ 6 [(.loc ⟨"build", "s12"⟩ 0), (.loc ⟨"build", "s13"⟩ 2), (.tup ⟨"build", "s14"⟩ [(.call ⟨"build", "s15"⟩ 5
++  [(.prim ⟨"build", "s16"⟩ .shl (.lit ⟨"build", "s17"⟩ (.nat 1)) (.loc ⟨"build", "s18"⟩ 0)), (.loc ⟨"build", "s19"⟩ 2)]), (.loc
++  ⟨"build", "s20"⟩ 3)])]))))
++def def_build : Def := ⟨"build", 3, .plain body_build⟩
++def body_at : Expr := (.caseOf ⟨"at", "s0"⟩ (.prim ⟨"at", "s1"⟩ .compare (.call ⟨"at", "s2"⟩ 2 [(.loc ⟨"at", "s3"⟩ 1), (.lit
++  ⟨"at", "s4"⟩ (.nat 0))]) (.lit ⟨"at", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.get ⟨"at", "s6"⟩ (.loc ⟨"at", "s7"⟩ 1) (.lit ⟨"at",
++  "s8"⟩ (.nat 0))))] (some (.call ⟨"at", "s9"⟩ 7 [(.get ⟨"at", "s10"⟩ (.loc ⟨"at", "s11"⟩ 0) (.lit ⟨"at", "s12"⟩ (.nat 1))),
++  (.prim ⟨"at", "s13"⟩ .sub (.loc ⟨"at", "s14"⟩ 1) (.lit ⟨"at", "s15"⟩ (.nat 1)))])))
++def def_at : Def := ⟨"at", 2, .plain body_at⟩
++def body_put : Expr := (.caseOf ⟨"put", "s0"⟩ (.prim ⟨"put", "s1"⟩ .compare (.call ⟨"put", "s2"⟩ 2 [(.loc ⟨"put", "s3"⟩ 1),
++  (.lit ⟨"put", "s4"⟩ (.nat 0))]) (.lit ⟨"put", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.tup ⟨"put", "s6"⟩ [(.loc ⟨"put", "s7"⟩ 3),
++  (.get ⟨"put", "s8"⟩ (.loc ⟨"put", "s9"⟩ 1) (.lit ⟨"put", "s10"⟩ (.nat 1)))]))] (some (.tup ⟨"put", "s11"⟩ [(.get ⟨"put",
++  "s12"⟩ (.loc ⟨"put", "s13"⟩ 0) (.lit ⟨"put", "s14"⟩ (.nat 0))), (.call ⟨"put", "s15"⟩ 8 [(.get ⟨"put", "s16"⟩ (.loc ⟨"put",
++  "s17"⟩ 0) (.lit ⟨"put", "s18"⟩ (.nat 1))), (.prim ⟨"put", "s19"⟩ .sub (.loc ⟨"put", "s20"⟩ 1) (.lit ⟨"put", "s21"⟩ (.nat 1))),
++  (.loc ⟨"put", "s22"⟩ 2)])])))
++def def_put : Def := ⟨"put", 3, .plain body_put⟩
++def body_step : Expr := (.letIn ⟨"step", "s0"⟩ (.call ⟨"step", "s1"⟩ 7 [(.loc ⟨"step", "s2"⟩ 0), (.loc ⟨"step", "s3"⟩ 1)])
++  (.letIn ⟨"step", "s4"⟩ (.call ⟨"step", "s5"⟩ 7 [(.loc ⟨"step", "s6"⟩ 1), (.loc ⟨"step", "s7"⟩ 3)]) (.call ⟨"step", "s8"⟩ 8
++  [(.call ⟨"step", "s9"⟩ 8 [(.loc ⟨"step", "s10"⟩ 2), (.loc ⟨"step", "s11"⟩ 3), (.prim ⟨"step", "s12"⟩ .band (.loc ⟨"step",
++  "s13"⟩ 1) (.loc ⟨"step", "s14"⟩ 0))]), (.loc ⟨"step", "s15"⟩ 4), (.prim ⟨"step", "s16"⟩ .bor (.loc ⟨"step", "s17"⟩ 1) (.loc
++  ⟨"step", "s18"⟩ 0))])))
++def def_step : Def := ⟨"step", 3, .plain body_step⟩
++def body_valid : Expr := (.caseOf ⟨"valid", "s0"⟩ (.prim ⟨"valid", "s1"⟩ .compare (.call ⟨"valid", "s2"⟩ 2 [(.loc ⟨"valid",
++  "s3"⟩ 3), (.loc ⟨"valid", "s4"⟩ 2)]) (.lit ⟨"valid", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.lit ⟨"valid", "s6"⟩ (.nat 1)))]
++  (some (.letIn ⟨"valid", "s7"⟩ (.get ⟨"valid", "s8"⟩ (.loc ⟨"valid", "s9"⟩ 1) (.loc ⟨"valid", "s10"⟩ 3)) (.caseOf ⟨"valid",
++  "s11"⟩ (.prim ⟨"valid", "s12"⟩ .compare (.call ⟨"valid", "s13"⟩ 2 [(.len ⟨"valid", "s14"⟩ (.loc ⟨"valid", "s15"⟩ 0)), (.lit
++  ⟨"valid", "s16"⟩ (.nat 2))]) (.lit ⟨"valid", "s17"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.letIn ⟨"valid", "s18"⟩ (.get ⟨"valid",
++  "s19"⟩ (.loc ⟨"valid", "s20"⟩ 1) (.lit ⟨"valid", "s21"⟩ (.nat 0))) (.letIn ⟨"valid", "s22"⟩ (.get ⟨"valid", "s23"⟩ (.loc
++  ⟨"valid", "s24"⟩ 2) (.lit ⟨"valid", "s25"⟩ (.nat 1))) (.caseOf ⟨"valid", "s26"⟩ (.prim ⟨"valid", "s27"⟩ .compare (.call
++  ⟨"valid", "s28"⟩ 3 [(.loc ⟨"valid", "s29"⟩ 1), (.loc ⟨"valid", "s30"⟩ 0)]) (.lit ⟨"valid", "s31"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,
++  (.caseOf ⟨"valid", "s32"⟩ (.prim ⟨"valid", "s33"⟩ .compare (.call ⟨"valid", "s34"⟩ 3 [(.loc ⟨"valid", "s35"⟩ 1), (.loc
++  ⟨"valid", "s36"⟩ 5)]) (.lit ⟨"valid", "s37"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"valid", "s38"⟩ 10 [(.loc ⟨"valid", "s39"⟩
++  6), (.loc ⟨"valid", "s40"⟩ 7), (.loc ⟨"valid", "s41"⟩ 8), (.prim ⟨"valid", "s42"⟩ .add (.loc ⟨"valid", "s43"⟩ 9) (.lit
++  ⟨"valid", "s44"⟩ (.nat 1)))]))] (some (.lit ⟨"valid", "s45"⟩ (.nat 0)))))] (some (.lit ⟨"valid", "s46"⟩ (.nat 0)))))))] (some
++  (.lit ⟨"valid", "s47"⟩ (.nat 0)))))))
++def def_valid : Def := ⟨"valid", 4, .plain body_valid⟩
++def body_apply : Expr := (.caseOf ⟨"apply", "s0"⟩ (.prim ⟨"apply", "s1"⟩ .compare (.call ⟨"apply", "s2"⟩ 2 [(.loc ⟨"apply",
++  "s3"⟩ 3), (.loc ⟨"apply", "s4"⟩ 2)]) (.lit ⟨"apply", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.loc ⟨"apply", "s6"⟩ 1))] (some
++  (.letIn ⟨"apply", "s7"⟩ (.get ⟨"apply", "s8"⟩ (.loc ⟨"apply", "s9"⟩ 1) (.loc ⟨"apply", "s10"⟩ 3)) (.call ⟨"apply", "s11"⟩ 11
++  [(.call ⟨"apply", "s12"⟩ 9 [(.loc ⟨"apply", "s13"⟩ 1), (.get ⟨"apply", "s14"⟩ (.loc ⟨"apply", "s15"⟩ 0) (.lit ⟨"apply", "s16"⟩
++  (.nat 0))), (.get ⟨"apply", "s17"⟩ (.loc ⟨"apply", "s18"⟩ 0) (.lit ⟨"apply", "s19"⟩ (.nat 1)))]), (.loc ⟨"apply", "s20"⟩ 2),
++  (.loc ⟨"apply", "s21"⟩ 3), (.prim ⟨"apply", "s22"⟩ .add (.loc ⟨"apply", "s23"⟩ 4) (.lit ⟨"apply", "s24"⟩ (.nat 1)))]))))
++def def_apply : Def := ⟨"apply", 4, .plain body_apply⟩
++def body_bad : Expr := (.caseOf ⟨"bad", "s0"⟩ (.prim ⟨"bad", "s1"⟩ .compare (.call ⟨"bad", "s2"⟩ 3 [(.loc ⟨"bad", "s3"⟩ 1),
++  (.lit ⟨"bad", "s4"⟩ (.nat 2))]) (.lit ⟨"bad", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.loc ⟨"bad", "s6"⟩ 4))] (some (.letIn
++  ⟨"bad", "s7"⟩ (.get ⟨"bad", "s8"⟩ (.loc ⟨"bad", "s9"⟩ 0) (.lit ⟨"bad", "s10"⟩ (.nat 0))) (.letIn ⟨"bad", "s11"⟩ (.get ⟨"bad",
++  "s12"⟩ (.get ⟨"bad", "s13"⟩ (.loc ⟨"bad", "s14"⟩ 1) (.lit ⟨"bad", "s15"⟩ (.nat 1))) (.lit ⟨"bad", "s16"⟩ (.nat 0))) (.call
++  ⟨"bad", "s17"⟩ 12 [(.get ⟨"bad", "s18"⟩ (.loc ⟨"bad", "s19"⟩ 2) (.lit ⟨"bad", "s20"⟩ (.nat 1))), (.prim ⟨"bad", "s21"⟩ .sub
++  (.loc ⟨"bad", "s22"⟩ 3) (.lit ⟨"bad", "s23"⟩ (.nat 1))), (.loc ⟨"bad", "s24"⟩ 4), (.prim ⟨"bad", "s25"⟩ .bor (.loc ⟨"bad",
++  "s26"⟩ 5) (.prim ⟨"bad", "s27"⟩ .band (.loc ⟨"bad", "s28"⟩ 1) (.prim ⟨"bad", "s29"⟩ .bxor (.loc ⟨"bad", "s30"⟩ 4) (.loc
++  ⟨"bad", "s31"⟩ 0))))])))))
++def def_bad : Def := ⟨"bad", 4, .plain body_bad⟩
++def body_find : Expr := (.caseOf ⟨"find", "s0"⟩ (.prim ⟨"find", "s1"⟩ .compare (.call ⟨"find", "s2"⟩ 2 [(.loc ⟨"find", "s3"⟩ 1),
++  (.lit ⟨"find", "s4"⟩ (.nat 1))]) (.lit ⟨"find", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.loc ⟨"find", "s6"⟩ 3))] (some (.letIn
++  ⟨"find", "s7"⟩ (.prim ⟨"find", "s8"⟩ .shr (.loc ⟨"find", "s9"⟩ 1) (.lit ⟨"find", "s10"⟩ (.nat 1))) (.letIn ⟨"find", "s11"⟩
++  (.prim ⟨"find", "s12"⟩ .band (.loc ⟨"find", "s13"⟩ 1) (.prim ⟨"find", "s14"⟩ .sub (.prim ⟨"find", "s15"⟩ .shl (.lit ⟨"find",
++  "s16"⟩ (.nat 1)) (.loc ⟨"find", "s17"⟩ 0)) (.lit ⟨"find", "s18"⟩ (.nat 1)))) (.caseOf ⟨"find", "s19"⟩ (.prim ⟨"find", "s20"⟩
++  .compare (.call ⟨"find", "s21"⟩ 2 [(.loc ⟨"find", "s22"⟩ 0), (.lit ⟨"find", "s23"⟩ (.nat 0))]) (.lit ⟨"find", "s24"⟩ (.nat
++  1))) ⟨"order", 3⟩ [(1, (.call ⟨"find", "s25"⟩ 13 [(.prim ⟨"find", "s26"⟩ .shr (.loc ⟨"find", "s27"⟩ 3) (.loc ⟨"find", "s28"⟩
++  2)), (.loc ⟨"find", "s29"⟩ 2), (.prim ⟨"find", "s30"⟩ .add (.loc ⟨"find", "s31"⟩ 5) (.loc ⟨"find", "s32"⟩ 2))]))] (some (.call
++  ⟨"find", "s33"⟩ 13 [(.loc ⟨"find", "s34"⟩ 0), (.loc ⟨"find", "s35"⟩ 1), (.loc ⟨"find", "s36"⟩ 4)])))))))
++def def_find : Def := ⟨"find", 3, .plain body_find⟩
++def body_answer : Expr := (.caseOf ⟨"answer", "s0"⟩ (.prim ⟨"answer", "s1"⟩ .compare (.call ⟨"answer", "s2"⟩ 2 [(.loc ⟨"answer",
++  "s3"⟩ 0), (.lit ⟨"answer", "s4"⟩ (.nat 0))]) (.lit ⟨"answer", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.cas ⟨"answer", "s6"⟩
++  ⟨"sorting", 2⟩ 0 (.lit ⟨"answer", "s7"⟩ (.tuple []))))] (some (.cas ⟨"answer", "s8"⟩ ⟨"sorting", 2⟩ 1 (.call ⟨"answer", "s9"⟩
++  13 [(.loc ⟨"answer", "s10"⟩ 0), (.loc ⟨"answer", "s11"⟩ 1), (.lit ⟨"answer", "s12"⟩ (.nat 0))]))))
++def def_answer : Def := ⟨"answer", 2, .plain body_answer⟩
++def body_run : Expr := (.letIn ⟨"run", "s0"⟩ (.prim ⟨"run", "s1"⟩ .shl (.lit ⟨"run", "s2"⟩ (.nat 1)) (.loc ⟨"run", "s3"⟩ 0))
++  (.letIn ⟨"run", "s4"⟩ (.call ⟨"run", "s5"⟩ 11 [(.call ⟨"run", "s6"⟩ 6 [(.loc ⟨"run", "s7"⟩ 1), (.loc ⟨"run", "s8"⟩ 0), (.lit
++  ⟨"run", "s9"⟩ (.tuple []))]), (.loc ⟨"run", "s10"⟩ 2), (.loc ⟨"run", "s11"⟩ 3), (.lit ⟨"run", "s12"⟩ (.nat 0))]) (.call
++  ⟨"run", "s13"⟩ 14 [(.call ⟨"run", "s14"⟩ 12 [(.loc ⟨"run", "s15"⟩ 0), (.loc ⟨"run", "s16"⟩ 2), (.prim ⟨"run", "s17"⟩ .sub
++  (.prim ⟨"run", "s18"⟩ .shl (.lit ⟨"run", "s19"⟩ (.nat 1)) (.loc ⟨"run", "s20"⟩ 1)) (.lit ⟨"run", "s21"⟩ (.nat 1))), (.lit
++  ⟨"run", "s22"⟩ (.nat 0))]), (.loc ⟨"run", "s23"⟩ 1)])))
++def def_run : Def := ⟨"run", 3, .plain body_run⟩
++def body_check : Expr := (.caseOf ⟨"check", "s0"⟩ (.prim ⟨"check", "s1"⟩ .compare (.call ⟨"check", "s2"⟩ 2 [(.len ⟨"check",
++  "s3"⟩ (.loc ⟨"check", "s4"⟩ 0)), (.lit ⟨"check", "s5"⟩ (.nat 2))]) (.lit ⟨"check", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.letIn
++  ⟨"check", "s7"⟩ (.get ⟨"check", "s8"⟩ (.loc ⟨"check", "s9"⟩ 1) (.lit ⟨"check", "s10"⟩ (.nat 0))) (.letIn ⟨"check", "s11"⟩
++  (.get ⟨"check", "s12"⟩ (.loc ⟨"check", "s13"⟩ 2) (.lit ⟨"check", "s14"⟩ (.nat 1))) (.letIn ⟨"check", "s15"⟩ (.len ⟨"check",
++  "s16"⟩ (.loc ⟨"check", "s17"⟩ 0)) (.caseOf ⟨"check", "s18"⟩ (.prim ⟨"check", "s19"⟩ .compare (.call ⟨"check", "s20"⟩ 2 [(.loc
++  ⟨"check", "s21"⟩ 2), (.loc ⟨"check", "s22"⟩ 2)]) (.lit ⟨"check", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"check", "s24"⟩
++  (.prim ⟨"check", "s25"⟩ .compare (.call ⟨"check", "s26"⟩ 2 [(.loc ⟨"check", "s27"⟩ 1), (.loc ⟨"check", "s28"⟩ 1)]) (.lit
++  ⟨"check", "s29"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"check", "s30"⟩ (.prim ⟨"check", "s31"⟩ .compare (.call ⟨"check",
++  "s32"⟩ 10 [(.loc ⟨"check", "s33"⟩ 4), (.loc ⟨"check", "s34"⟩ 3), (.loc ⟨"check", "s35"⟩ 2), (.lit ⟨"check", "s36"⟩ (.nat 0))])
++  (.lit ⟨"check", "s37"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"check", "s38"⟩ 15 [(.loc ⟨"check", "s39"⟩ 5), (.loc ⟨"check",
++  "s40"⟩ 4), (.loc ⟨"check", "s41"⟩ 3)]))] (some (.lit ⟨"check", "s42"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit
++  ⟨"check", "s43"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit ⟨"check", "s44"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple
++  [])))))))))] (some (.lit ⟨"check", "s45"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))))
++def def_check : Def := ⟨"check", 1, .plain body_check⟩
++
++def program : Program :=
++  ⟨[⟨"sorting", 2⟩], [def_eqResult, def_ltResult, def_eq, def_lt, def_repeat, def_column, def_build, def_at, def_put, def_step,
++  def_valid, def_apply, def_bad, def_find, def_answer, def_run, def_check], 16⟩
++
++theorem val_eqResult (vs : List Value) : valueOf program 0 vs = (firstMatch rules_eqResult vs).bind fun r => ev (valueOf program) r.1 r.2 :=
++  value_ruled (d := def_eqResult) rfl rfl
++theorem val_ltResult (vs : List Value) : valueOf program 1 vs = (firstMatch rules_ltResult vs).bind fun r => ev (valueOf program) r.1 r.2 :=
++  value_ruled (d := def_ltResult) rfl rfl
++theorem val_eq (vs : List Value) : valueOf program 2 vs = ev (valueOf program) vs body_eq := value_plain (d := def_eq) rfl rfl
++theorem val_lt (vs : List Value) : valueOf program 3 vs = ev (valueOf program) vs body_lt := value_plain (d := def_lt) rfl rfl
++theorem val_repeat (vs : List Value) : valueOf program 4 vs = ev (valueOf program) vs body_repeat :=
++  value_plain (d := def_repeat) rfl rfl
++theorem val_column (vs : List Value) : valueOf program 5 vs = ev (valueOf program) vs body_column :=
++  value_plain (d := def_column) rfl rfl
++theorem val_build (vs : List Value) : valueOf program 6 vs = ev (valueOf program) vs body_build :=
++  value_plain (d := def_build) rfl rfl
++theorem val_at (vs : List Value) : valueOf program 7 vs = ev (valueOf program) vs body_at := value_plain (d := def_at) rfl rfl
++theorem val_put (vs : List Value) : valueOf program 8 vs = ev (valueOf program) vs body_put := value_plain (d := def_put) rfl rfl
++theorem val_step (vs : List Value) : valueOf program 9 vs = ev (valueOf program) vs body_step :=
++  value_plain (d := def_step) rfl rfl
++theorem val_valid (vs : List Value) : valueOf program 10 vs = ev (valueOf program) vs body_valid :=
++  value_plain (d := def_valid) rfl rfl
++theorem val_apply (vs : List Value) : valueOf program 11 vs = ev (valueOf program) vs body_apply :=
++  value_plain (d := def_apply) rfl rfl
++theorem val_bad (vs : List Value) : valueOf program 12 vs = ev (valueOf program) vs body_bad := value_plain (d := def_bad) rfl rfl
++theorem val_find (vs : List Value) : valueOf program 13 vs = ev (valueOf program) vs body_find :=
++  value_plain (d := def_find) rfl rfl
++theorem val_answer (vs : List Value) : valueOf program 14 vs = ev (valueOf program) vs body_answer :=
++  value_plain (d := def_answer) rfl rfl
++theorem val_run (vs : List Value) : valueOf program 15 vs = ev (valueOf program) vs body_run := value_plain (d := def_run) rfl rfl
++theorem val_check (vs : List Value) : valueOf program 16 vs = ev (valueOf program) vs body_check :=
++  value_plain (d := def_check) rfl rfl
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Rearranged.lean b/reference/lean/E4-network/Network/Rearranged.lean
+new file mode 100644
+index 0000000..59d59a6
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Rearranged.lean
+@@ -0,0 +1,65 @@
++import Network.Zeros
++import Init.Data.List.Nat.Perm
++/-
++A valid network only rearranges its input, and neighbours in order means all in order.
++-/
++namespace LoomE4.Network
++
++theorem read_eq_get (xs : List Nat) (i : Nat) (hi : i < xs.length) : read xs i = xs[i] :=
++  (List.getElem_eq_getD 0).symm
++
++theorem step_perm (c : Cmp) (xs : List Nat) (h : c.1 < c.2 ∧ c.2 < xs.length) :
++    List.Perm (step c xs) xs := by
++  have hi : c.1 < xs.length := Nat.lt_trans h.1 h.2
++  unfold step
++  rw [read_eq_get xs c.1 hi, read_eq_get xs c.2 h.2]
++  by_cases hle : xs[c.1] ≤ xs[c.2]
++  · simp [Nat.min_eq_left hle, Nat.max_eq_right hle]
++  · have hle' : xs[c.2] ≤ xs[c.1] := by omega
++    rw [Nat.min_eq_right hle', Nat.max_eq_left hle']
++    exact List.set_set_perm hi h.2
++
++theorem run_perm (n : Nat) (cs : List Cmp) (xs : List Nat) (hx : xs.length = n) (hv : valid n cs) :
++    List.Perm (run cs xs) xs := by
++  induction cs generalizing xs with
++  | nil => exact List.Perm.refl _
++  | cons c cs ih =>
++    have hc := hv c (List.mem_cons_self ..)
++    have hs : c.1 < c.2 ∧ c.2 < xs.length := by simpa [hx] using hc
++    have htail : valid n cs := fun d hd => hv d (List.mem_cons_of_mem _ hd)
++    exact (ih (step c xs) (by simpa using hx) htail).trans (step_perm c xs hs)
++
++theorem sorted_between (xs : List Nat) (hs : SortedN xs) (i d : Nat)
++    (h : i+d < xs.length) : read xs i ≤ read xs (i+d) := by
++  induction d with
++  | zero => simp
++  | succ d ih =>
++    have h' : i+d < xs.length := by omega
++    exact Nat.le_trans (ih h') (hs (i+d) h)
++
++theorem sorted_pairwise (xs : List Nat) : SortedN xs ↔ List.Pairwise (fun a b => a ≤ b) xs := by
++  rw [List.pairwise_iff_getElem]
++  constructor
++  · intro h i j hi hj hij
++    have h' : i+(j-i) = j := by omega
++    have hh := sorted_between xs h i (j-i) (by simpa [h'] using hj)
++    rw [h', read_eq_get xs i hi, read_eq_get xs j hj] at hh
++    exact hh
++  · intro h i hi
++    have hi' : i < xs.length := by omega
++    rw [read_eq_get xs i hi', read_eq_get xs (i+1) hi]
++    exact h i (i+1) hi' hi (by omega)
++
++/-- For a valid network the mask is 0 exactly if every list comes out rearranged and in order. -/
++theorem badAll_zero_iff_sorting (n : Nat) (cs : List Cmp) (columns : List Nat)
++    (hv : valid n cs) (hinit : initial n columns) (hb : bounded (2^n) columns) :
++    badAll (2^n) (runPacked cs columns) = 0 ↔
++      ∀ xs : List Nat, xs.length = n → List.Perm (run cs xs) xs ∧ List.Pairwise (fun a b => a ≤ b) (run cs xs) := by
++  rw [badAll_zero_iff_sorts n cs columns hinit hb]
++  constructor
++  · intro hs xs hx
++    exact ⟨run_perm n cs xs hx hv, (sorted_pairwise _).1 (hs xs hx)⟩
++  · intro hs xs hx
++    exact (sorted_pairwise _).2 (hs xs hx).2
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Run.lean b/reference/lean/E4-network/Network/Run.lean
+new file mode 100644
+index 0000000..3206c4c
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Run.lean
+@@ -0,0 +1,112 @@
++import Network.Input
++import Network.Search
++/-
++What the definitions 11, 12, 13 and 15 return for a valid network: the mathematics of `Zeros`, `Columns` and `Search`.
++-/
++namespace LoomE4.Network
++
++theorem get_net (cs : List Cmp) (i : Nat) (hi : i < cs.length) :
++    (getEvent (netVal cs) (.nat i)).2 = cmpVal cs[i] := by
++  simp [netVal, get_nat, hi]
++
++theorem apply_from (n : Nat) (cs : List Cmp) (k : Nat) (xs : List Nat)
++ (hv : valid n cs) (hx : xs.length = n) (hk : k ≤ cs.length) :
++  valueOf program 11 [linked xs, netVal cs, .nat cs.length, .nat k] = some (linked (runPacked (cs.drop k) xs)) := by
++  body val_apply body_apply
++  by_cases he : k = cs.length
++  · subst k
++    simp [runPacked]
++  · have hkl : k < cs.length := by omega
++    simp only [he, ite_false, Nat.reduceEqDiff, get_net cs k hkl]
++    have hmem : cs[k] ∈ cs := List.getElem_mem _
++    obtain ⟨hi, hj⟩ := hv _ hmem
++    have hi' : cs[k].1 < xs.length := by omega
++    have hj' : cs[k].2 < xs.length := by omega
++    simp only [cmpVal, getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ]
++    rw [step_sem xs _ _ hi' hj']
++    simp only [Option.bind_some]
++    rw [apply_from n cs (k+1) _ hv (by simp; exact hx) (by omega)]
++    rw [List.drop_eq_getElem_cons hkl]
++    rfl
++termination_by cs.length-k
++decreasing_by omega
++
++theorem bad_sem (xs : List Nat) (m a : Nat) :
++  valueOf program 12 [linked xs, .nat xs.length, .nat (2^m-1), .nat a] =
++    some (.nat (a ||| badAll m xs)) := by
++  induction xs generalizing a with
++  | nil => body val_bad body_bad; simp [badAll]
++  | cons x xs ih =>
++    cases xs with
++    | nil => body val_bad body_bad; simp [badAll]
++    | cons y ys =>
++      body val_bad body_bad
++      simp only [List.length_cons, show ¬ys.length+1+1 < 2 by omega, ite_false, Nat.reduceEqDiff,
++        linked_head, linked_tail, Nat.add_sub_cancel, bxor_nat, band_nat, bor_nat]
++      rw [← show (y::ys).length = ys.length+1 by rfl]
++      rw [ih]
++      simp [badAll, Nat.or_assoc]
++
++theorem div_half (k : Nat) : 2^(k+1) >>> 1 = 2^k := by
++ rw [Nat.pow_succ, Nat.shiftRight_eq_div_pow]
++ simp
++
++theorem find_value (k mask lo : Nat) :
++    valueOf program 13 [.nat mask, .nat (2^k), .nat lo] = some (.nat (findMask k mask lo)) := by
++  induction k generalizing mask lo with
++  | zero =>
++    body val_find body_find
++    rfl
++  | succ k ih =>
++    have hp : 2^(k+1) ≠ 1 := by have hh := Nat.two_pow_pos k; rw [Nat.pow_succ]; omega
++    body val_find body_find
++    simp only [hp, ite_false, Nat.reduceEqDiff, div_half,
++        Nat.and_two_pow_sub_one_eq_mod]
++    rw [findMask, Nat.and_two_pow_sub_one_eq_mod]
++    by_cases h : mask%2^(2^k) = 0 <;> simp [h, ih]
++
++theorem find_sem (k mask lo : Nat) (hn : 0 < mask) (hb : mask < 2^(2^k)) :
++ ∃ j, j < 2^k ∧ mask.testBit j = true ∧
++     valueOf program 13 [.nat mask, .nat (2^k), .nat lo] = some (.nat (lo+j)) := by
++ obtain ⟨j, hj, he, ht⟩ := findMask_correct k mask lo hn hb
++ exact ⟨j, hj, ht, by rw [find_value, he]⟩
++
++theorem starts_init (n : Nat) : initial n (starts n) := by
++ refine ⟨by simp [starts], fun j hj => ?_⟩
++ simp only [bitAt, inputBits, starts, List.map_map]
++ apply List.map_congr_left
++ intro i hi
++ have hin : i < n := by simpa using hi
++ simp [bit, Function.comp_apply, makeColumn_correct n i hin j, hj]
++
++theorem starts_bound (n : Nat) : bounded (2^n) (starts n) := by
++ intro i
++ by_cases hi : i < n
++ · have hh : (read (starts n) i) = makeColumn n i := by
++     rw [read, starts, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hi]
++     rfl
++   rw [hh]
++   exact column_bounded (makeColumn_correct n i hi)
++ · have hh : (read (starts n) i) = 0 := by
++     have hn : (List.range n)[i]? = none := List.getElem?_eq_none (by simpa using Nat.le_of_not_gt hi)
++     rw [read, starts, List.getD_eq_getElem?_getD, List.getElem?_map, hn]
++     rfl
++   rw [hh]; exact Nat.two_pow_pos _
++
++theorem run_sem (n : Nat) (cs : List Cmp) (hv : valid n cs) :
++ valueOf program 15 [.nat n, netVal cs, .nat cs.length] =
++   valueOf program 14 [.nat (badAll (2^n) (runPacked cs (starts n))), .nat (2^n)] := by
++ body val_run body_run
++ have hb := build_sem n n []
++ change valueOf program 6 [.nat n, .nat (2^n), .tuple []] = some (linked ((List.range n).map (makeColumn n) ++ [])) at hb
++ rw [hb]
++ simp only [List.append_nil, Option.bind_some, show (List.range n).map (makeColumn n) = starts n by rfl]
++ rw [apply_from n cs 0 (starts n) hv (by simp [starts]) (Nat.zero_le _)]
++ simp only [List.drop_zero, Option.bind_some]
++ have hlen : (runPacked cs (starts n)).length = n := by simp [starts]
++ have hbad := bad_sem (runPacked cs (starts n)) (2^n) 0
++ rw [hlen] at hbad
++ rw [hbad]
++ simp
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Search.lean b/reference/lean/E4-network/Network/Search.lean
+new file mode 100644
+index 0000000..4c40e9b
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Search.lean
+@@ -0,0 +1,60 @@
++import Init
++/-
++Finding a digit 1 in a number with 2^k digits, by halving.
++-/
++namespace LoomE4.Network
++
++/-- lo plus the place of a digit 1 of `mask`: in the lower half if there is one, else in the upper. -/
++def findMask : Nat → Nat → Nat → Nat
++  | 0, _, lo => lo
++  | k+1, mask, lo =>
++    let h := 2^k
++    let low := mask &&& (2^h-1)
++    if low = 0 then findMask k (mask >>> h) (lo+h)
++    else findMask k low lo
++
++theorem findMask_correct (k mask lo : Nat) (hn : 0 < mask) (hb : mask < 2^(2^k)) :
++    ∃ j, j < 2^k ∧ findMask k mask lo = lo+j ∧ mask.testBit j = true := by
++  induction k generalizing mask lo with
++  | zero =>
++    have hm : mask = 1 := by simp at hb; omega
++    subst mask
++    exact ⟨0, by decide, by simp [findMask], by decide⟩
++  | succ k ih =>
++    let h := 2^k
++    let low := mask &&& (2^h-1)
++    have hpos : 0 < h := Nat.two_pow_pos k
++    have hpow : 2^(2^(k+1)) = 2^h * 2^h := by
++      rw [←Nat.pow_add, Nat.pow_succ]
++      simp [h, Nat.mul_two]
++    have hb' : mask < 2^h*2^h := by simpa only [hpow] using hb
++    have hlo : low = mask%2^h := Nat.and_two_pow_sub_one_eq_mod _ _
++    have hlow : low < 2^h := hlo ▸ Nat.mod_lt _ (Nat.two_pow_pos h)
++    change ∃ j, j < 2^(k+1) ∧ (if low = 0 then findMask k (mask >>> h) (lo+h) else findMask k low lo) = lo+j ∧ mask.testBit j = true
++    by_cases hz : low = 0
++    · have hhi : mask >>> h < 2^h := by
++        rw [Nat.shiftRight_eq_div_pow]
++        exact (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos h)).2 (by simpa [Nat.mul_comm] using hb')
++      have hhigh : 0 < mask >>> h := by
++        rw [Nat.shiftRight_eq_div_pow]
++        by_cases hp : 0 < mask/2^h
++        · exact hp
++        · have hq : mask/2^h = 0 := Nat.eq_zero_of_not_pos hp
++          have hm : mask%2^h = 0 := hlo ▸ hz
++          have he := Nat.mod_add_div mask (2^h)
++          simp [hq, hm] at he
++          omega
++      obtain ⟨j, hj, hr, ht⟩ := ih (mask >>> h) (lo+h) hhigh hhi
++      refine ⟨h+j, ?_, ?_, ?_⟩
++      · rw [Nat.pow_succ]; change j < h at hj; dsimp [h] at *; omega
++      · simp [hz, hr, Nat.add_assoc]
++      · simpa [Nat.testBit_shiftRight] using ht
++    · obtain ⟨j, hj, hr, ht⟩ := ih low lo (Nat.pos_of_ne_zero hz) hlow
++      refine ⟨j, ?_, by simp [hz, hr], ?_⟩
++      · rw [Nat.pow_succ]; change j < h at hj; dsimp [h] at *; omega
++      · change j < h at hj
++        change (mask &&& (2^h-1)).testBit j = true at ht
++        simp [hj] at ht
++        exact ht
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Sound.lean b/reference/lean/E4-network/Network/Sound.lean
+new file mode 100644
+index 0000000..deb43ae
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Sound.lean
+@@ -0,0 +1,110 @@
++import Network.Run
++import Network.Rearranged
++/-
++The first theorem on runs: whoever gets a yes or a no can trust it.
++-/
++namespace LoomE4.Network
++
++theorem guard_accept (x a b : Option Value) (o : Value) (hn : Value.none ≠ o) (hb : b ≠ some o)
++ (h : (x.bind fun v => onOrder (primEvent .compare v (.nat 1)).2 (fun _ => a) b) = some o) :
++ x = some (.nat 1) ∧ a = some o := by
++ cases x with
++ | none => contradiction
++ | some v =>
++   cases v with
++   | nat m =>
++     simp only [Option.bind_some, guard_nat] at h
++     split at h
++     · rename_i hm; subst m; exact ⟨rfl, h⟩
++     · exact False.elim (hb h)
++   | tuple vs => simp [primEvent, onOrder, Value.none, option] at h; exact False.elim (hn (by simpa [Value.none, option] using h))
++   | case c j v => simp [primEvent, onOrder, Value.none, option] at h; exact False.elim (hn (by simpa [Value.none, option] using h))
++
++/-- If the program returned anything but `none` and `invalid`, the input was a question on a valid network. -/
++theorem check_extract (v o : Value) (hn : Value.none ≠ o) (hi : invalid ≠ o)
++ (h : valueOf program 16 [v] = some o) :
++ ∃ n cs, v = question n cs ∧ valid n cs ∧ valueOf program 15 [.nat n, netVal cs, .nat cs.length] = some o := by
++  revert h
++  body_raw val_check body_check
++  intro h
++  by_cases hl : ebit (lengthEvent v).2 (.nat 2) = 1
++  · rw [ite_eq_left hl] at h
++    obtain ⟨m, p, h1, h2, h3⟩ := (ebit_one _ _).1 hl
++    simp only [Value.nat.injEq] at h2
++    subst p m
++    obtain ⟨vs, hv, hlen⟩ := length_nat.1 h1
++    subst v
++    obtain ⟨a, b', hvs⟩ : ∃ a b, vs = [a, b] := by
++      rcases vs with _|⟨a, _|⟨b, _|⟨c, rest⟩⟩⟩ <;> simp at hlen ⊢
++    subst vs
++    change (if ebit a a = 1 then
++      if ebit (lengthEvent b').2 (lengthEvent b').2 = 1 then
++        (valueOf program 10 [a, b', (lengthEvent b').2, .nat 0]).bind fun w => onOrder (primEvent .compare w (.nat 1)).2
++          (fun _ => valueOf program 15 [a, b', (lengthEvent b').2]) (some invalid)
++      else some invalid else some invalid) = some o at h
++    by_cases hnat : ebit a a = 1
++    · rw [ite_eq_left hnat] at h
++      obtain ⟨n, rfl⟩ := (ebit_self_one a).1 hnat
++      by_cases hs : ebit (lengthEvent b').2 (lengthEvent b').2 = 1
++      · rw [ite_eq_left hs] at h
++        obtain ⟨s, hs⟩ := (ebit_self_one _).1 hs
++        obtain ⟨vs, hnet, hlen⟩ := length_nat.1 hs
++        subst b' s
++        change ((valueOf program 10 [.nat n, .tuple vs, .nat vs.length, .nat 0]).bind fun w => onOrder (primEvent .compare w (.nat 1)).2
++          (fun _ => valueOf program 15 [.nat n, .tuple vs, .nat vs.length]) (some invalid)) = some o at h
++        have h1 := guard_accept _ _ (some invalid) o hn (fun hh => hi (Option.some.inj hh)) h
++        obtain ⟨cs, hcs, hcl, hv⟩ := valid_extract n vs h1.1
++        refine ⟨n, cs, ?_, hv, ?_⟩
++        · simp [question, hcs]
++        · rw [hcs, ← hcl] at h1
++          exact h1.2
++      · rw [ite_eq_right hs] at h
++        exact False.elim (hi (Option.some.inj h))
++    · rw [ite_eq_right hnat] at h
++      exact False.elim (hi (Option.some.inj h))
++  · rw [ite_eq_right hl] at h
++    exact False.elim (hi (Option.some.inj h))
++
++/-- On a valid network the calculation returns the right answer. -/
++theorem result_sound (n : Nat) (cs : List Cmp) (hv : valid n cs) :
++ ∃ o, valueOf program 15 [.nat n, netVal cs, .nat cs.length] = some o ∧
++  ((o = yes ∧ (∀ xs : List Nat, xs.length = n → List.Perm (run cs xs) xs ∧ List.Pairwise (fun a b => a ≤ b) (run cs xs))) ∨
++   (∃ j, o = no j ∧ j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)))) := by
++  rw [run_sem n cs hv]
++  let mask := badAll (2^n) (runPacked cs (starts n))
++  change ∃ o, valueOf program 14 [.nat mask, .nat (2^n)] = some o ∧ _
++  by_cases hm : mask = 0
++  · refine ⟨yes, ?_, Or.inl ⟨rfl, ?_⟩⟩
++    · body val_answer body_answer
++      simp [hm, yes]
++    · exact (badAll_zero_iff_sorting n cs (starts n) hv (starts_init n) (starts_bound n)).1 hm
++  · have hmask : mask < 2^(2^n) := by
++      dsimp [mask]
++      rw [badAll_eq_bad _ _ (bounded_runPacked _ _ _ (starts_bound n))]
++      exact bad_bounded _ _ (bounded_runPacked _ _ _ (starts_bound n))
++    obtain ⟨j, hj, ht, hf⟩ := find_sem n mask 0 (Nat.pos_of_ne_zero hm) hmask
++    refine ⟨no j, ?_, Or.inr ⟨j, rfl, ?_⟩⟩
++    · body val_answer body_answer
++      simp [hm, hf, no]
++    · exact badAll_setbit_witness n cs (starts n) (starts_init n) (starts_bound n) j ht
++
++/-- Whatever the input, the allowance and the interruption: if a run returned yes or no, then the input was a question on a valid network,
++and a yes means that all lists of n naturals come out sorted, a no j that input j doesn't. -/
++theorem check_run_sound (σ : Schedule) (v : Value) (k : Pair) (out : Outcome)
++ (hr : Runs program σ v k out) (o : Value) (ho : out.result = .returned o) (ht : o = yes ∨ ∃ j, o = no j) :
++ ∃ n cs, v = question n cs ∧ valid n cs ∧
++  ((o = yes ∧ (∀ xs : List Nat, xs.length = n → List.Perm (run cs xs) xs ∧ List.Pairwise (fun a b => a ≤ b) (run cs xs))) ∨
++   (∃ j, o = no j ∧ j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)))) := by
++  have hn : Value.none ≠ o := by rcases ht with rfl|⟨j, rfl⟩ <;> simp [Value.none, option, yes, no]
++  have hi : invalid ≠ o := by rcases ht with rfl|⟨j, rfl⟩ <;> simp [invalid, yes, no]
++  obtain ⟨n, cs, hv, hvalid, hres⟩ := check_extract v o hn hi (value_of_run hr ho)
++  obtain ⟨o', hf, hs⟩ := result_sound n cs hvalid
++  rw [hres] at hf
++  have he : o = o' := Option.some.inj hf
++  exact ⟨n, cs, hv, hvalid, he.symm ▸ hs⟩
++
++/-- The program passes the checks before entry. -/
++theorem admitted : program.admitted = true := by decide +kernel
++theorem screened : program.screened = true := by decide +kernel
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Steps.lean b/reference/lean/E4-network/Network/Steps.lean
+new file mode 100644
+index 0000000..eb2b5f8
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Steps.lean
+@@ -0,0 +1,171 @@
++import Network.Program
++import Network.Columns
++import Network.Zeros
++/-
++What the definitions 2 to 9 of the program return.
++-/
++namespace LoomE4.Network
++
++/-- What a case analysis of an order returns that has a branch a for "equal" and b for the rest. -/
++def onOrder (w : Value) (a : Value → Option Value) (b : Option Value) : Option Value :=
++  match w with
++  | .case c j p => if c = ⟨"order", 3⟩ then if 1 = j then a p else b else some .none
++  | _ => some .none
++
++section
++variable {call : Nat → List Value → Option Value} {env : List Value} {s : Site}
++theorem ev_loc {i} : ev call env (.loc s i) = env[i]? := by rw [ev]
++theorem ev_lit {v} : ev call env (.lit s v) = some v := by rw [ev]
++theorem ev_let {a b} : ev call env (.letIn s a b) = (ev call env a).bind fun v => ev call (v :: env) b := by rw [ev]
++theorem ev_call {f es} : ev call env (.call s f es) = (evs call env es).bind (call f) := by rw [ev]
++theorem ev_tup {es} : ev call env (.tup s es) = (evs call env es).bind fun vs => some (.tuple vs) := by rw [ev]
++theorem ev_cas {c j e} : ev call env (.cas s c j e) = (ev call env e).bind fun v => some (.case c j v) := by rw [ev]
++theorem ev_prim {op l r} : ev call env (.prim s op l r) =
++    (ev call env l).bind fun x => (ev call env r).bind fun y => some (primEvent op x y).2 := by rw [ev]
++
++theorem ev_len {t} : ev call env (.len s t) = (ev call env t).bind fun v => some (lengthEvent v).2 := by rw [ev]
++theorem ev_get {t i} : ev call env (.get s t i) =
++    (ev call env t).bind fun x => (ev call env i).bind fun y => some (getEvent x y).2 := by rw [ev]
++
++theorem ev_order {e a b} : ev call env (.caseOf s e ⟨"order", 3⟩ [(1, a)] (some b)) =
++    (ev call env e).bind fun w => onOrder w (fun p => ev call (p :: env) a) (ev call env b) := by rw [ev]; rfl
++end
++
++/-- What definition 2 returns. -/
++def ebit (a b : Value) : Nat := match a, b with | .nat a, .nat b => if a = b then 1 else 0 | _, _ => 0
++
++/-- What definition 3 returns. -/
++def lbit (a b : Value) : Nat := match a, b with | .nat a, .nat b => if a < b then 1 else 0 | _, _ => 0
++theorem eq_sem (x y : Value) : valueOf program 2 [x, y] = some (.nat (ebit x y)) := by
++  rw [val_eq, body_eq]
++  simp only [ev_loc, ev_call, ev_prim, evs, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.bind_some,
++    val_eqResult, rules_eqResult, firstMatch, fitHead]
++  cases x <;> cases y <;> try rfl
++  rename_i a b
++  by_cases h : a < b
++  · simp [primEvent, orderOf, order, Value.empty, Pattern.fit, ev, ebit, h, Nat.ne_of_lt h]
++  · by_cases he : a = b <;> simp [primEvent, orderOf, order, Value.empty, Pattern.fit, ev, ebit, h, he]
++
++theorem lt_sem (x y : Value) : valueOf program 3 [x, y] = some (.nat (lbit x y)) := by
++  rw [val_lt, body_lt]
++  simp only [ev_loc, ev_call, ev_prim, evs, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.bind_some,
++    val_ltResult, rules_ltResult, firstMatch, fitHead]
++  cases x <;> cases y <;> try rfl
++  rename_i a b
++  by_cases h : a < b
++  · simp [primEvent, orderOf, order, Value.empty, Pattern.fit, ev, lbit, h]
++  · by_cases he : a = b <;> simp [primEvent, orderOf, order, Value.empty, Pattern.fit, ev, lbit, h, he]
++
++/-- The form of every branch in the program: a number is compared with 1. -/
++theorem guard_nat (a : Nat) (yes no : Option Value) :
++  onOrder (primEvent .compare (.nat a) (.nat 1)).2 (fun _ => yes) no = if a = 1 then yes else no := by
++  by_cases h : a < 1
++  · simp [primEvent, orderOf, order, onOrder, h, Nat.ne_of_lt h]
++  · by_cases he : a = 1 <;> simp [primEvent, orderOf, order, onOrder, h, he]
++
++theorem add_nat (a b : Nat) : (primEvent .add (.nat a) (.nat b)).2 = .nat (a+b) := rfl
++theorem sub_nat (a b : Nat) : (primEvent .sub (.nat a) (.nat b)).2 = .nat (a-b) := rfl
++theorem get_nat {vs i} : (getEvent (.tuple vs) (.nat i)).2 = (vs[i]?).getD .none := by
++  simp only [getEvent]; cases vs[i]? <;> rfl
++
++/-- A length is known only of a tuple. -/
++theorem length_nat {w m} : (lengthEvent w).2 = .nat m ↔ ∃ vs, w = .tuple vs ∧ vs.length = m := by
++  cases w <;> simp [lengthEvent, Value.none]
++
++theorem shl_nat (a b : Nat) : (primEvent .shl (.nat a) (.nat b)).2 = .nat (a <<< b) := rfl
++theorem shr_nat (a b : Nat) : (primEvent .shr (.nat a) (.nat b)).2 = .nat (a >>> b) := rfl
++theorem bor_nat (a b : Nat) : (primEvent .bor (.nat a) (.nat b)).2 = .nat (a ||| b) := rfl
++theorem band_nat (a b : Nat) : (primEvent .band (.nat a) (.nat b)).2 = .nat (a &&& b) := rfl
++theorem bxor_nat (a b : Nat) : (primEvent .bxor (.nat a) (.nat b)).2 = .nat (a ^^^ b) := rfl
++theorem one_shl (n : Nat) : 1 <<< n = 2^n := by rw [Nat.shiftLeft_eq]; simp
++
++/-- The value of a call becomes what the body writes down, in numbers and calls; `ebit` and `lbit` stay. -/
++macro "body_raw " value:ident text:ident : tactic => `(tactic|
++  (rw [$value:ident, $text:ident]
++   simp only [ev_loc, ev_lit, ev_let, ev_call, ev_tup, ev_cas, ev_prim, ev_len, ev_get, ev_order, evs, List.getElem?_cons_zero,
++     List.getElem?_cons_succ, Option.bind_some, Option.bind_assoc, eq_sem, lt_sem, guard_nat, add_nat, sub_nat, shl_nat, shr_nat, bor_nat,
++     band_nat, bxor_nat, one_shl]))
++
++/-- The same with `ebit` and `lbit` written out. -/
++macro "body " value:ident text:ident : tactic => `(tactic| (body_raw $value $text; try simp only [ebit, lbit]))
++
++theorem repeat_sem (N span v : Nat) (hs : 0 < span) :
++    valueOf program 4 [.nat v, .nat span, .nat N] = some (.nat (repeatMask N span v)) := by
++  body val_repeat body_repeat
++  rw [repeatMask]
++  by_cases h : span < N
++  · simp [h, hs]
++    exact repeat_sem N (span+span) (v ||| (v <<< span)) (by omega)
++  · simp [h]
++termination_by N-span
++decreasing_by omega
++
++theorem column_sem (n i : Nat) :
++    valueOf program 5 [.nat (2^i), .nat (2^n)] = some (.nat (makeColumn n i)) := by
++  body val_column body_column
++  exact repeat_sem _ _ _ (by have h := Nat.two_pow_pos i; omega)
++
++/-- A list as pairs in pairs. -/
++def linked : List Nat → Value
++ | [] => .tuple []
++ | x::xs => .tuple [.nat x, linked xs]
++
++/-- The columns before the first comparator. -/
++def starts (n : Nat) : List Nat := (List.range n).map (makeColumn n)
++
++theorem linked_head (x : Nat) (xs : List Nat) : (getEvent (linked (x::xs)) (.nat 0)).2 = .nat x := rfl
++theorem linked_tail (x : Nat) (xs : List Nat) : (getEvent (linked (x::xs)) (.nat 1)).2 = linked xs := rfl
++theorem build_sem (N n : Nat) (xs : List Nat) :
++    valueOf program 6 [.nat n, .nat (2^N), linked xs] =
++      some (linked ((List.range n).map (makeColumn N) ++ xs)) := by
++  induction n generalizing xs with
++  | zero =>
++    body val_build body_build
++    simp
++  | succ n ih =>
++    body val_build body_build
++    simp only [Nat.succ_ne_zero, ite_false, Nat.reduceEqDiff, Nat.add_sub_cancel]
++    rw [column_sem N n]
++    simp only [Option.bind_some]
++    rw [show Value.tuple [.nat (makeColumn N n), linked xs] = linked (makeColumn N n::xs) by rfl, ih]
++    simp [List.range_succ, List.map_append, List.append_assoc]
++
++theorem at_sem (xs : List Nat) (i : Nat) (hi : i < xs.length) :
++    valueOf program 7 [linked xs, .nat i] = some (.nat (read xs i)) := by
++  induction xs generalizing i with
++  | nil => simp at hi
++  | cons x xs ih =>
++    cases i with
++    | zero => body val_at body_at; simp [linked_head, read]
++    | succ i =>
++      body val_at body_at
++      simp only [Nat.succ_ne_zero, ite_false, Nat.reduceEqDiff, Nat.add_sub_cancel, linked_tail]
++      exact ih i (by simpa using hi)
++
++theorem put_sem (xs : List Nat) (i v : Nat) (hi : i < xs.length) :
++    valueOf program 8 [linked xs, .nat i, .nat v] = some (linked (xs.set i v)) := by
++  induction xs generalizing i with
++  | nil => simp at hi
++  | cons x xs ih =>
++    cases i with
++    | zero => body val_put body_put; simp only [ite_true, linked_tail]; rfl
++    | succ i =>
++      body val_put body_put
++      simp only [Nat.succ_ne_zero, ite_false, Nat.reduceEqDiff, Nat.add_sub_cancel, linked_tail, linked_head]
++      rw [ih i (by simpa using hi)]
++      rfl
++
++theorem step_sem (xs : List Nat) (i j : Nat) (hi : i < xs.length) (hj : j < xs.length) :
++    valueOf program 9 [linked xs, .nat i, .nat j] =
++      some (linked (stepPacked (i, j) xs)) := by
++  body val_step body_step
++  rw [at_sem xs i hi]
++  simp only [Option.bind_some]
++  rw [at_sem xs j hj]
++  simp only [Option.bind_some, band_nat, bor_nat]
++  rw [put_sem xs i _ hi]
++  simp only [Option.bind_some]
++  rw [put_sem _ j _ (by simpa using hj)]
++  rfl
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/Network/Zeros.lean b/reference/lean/E4-network/Network/Zeros.lean
+new file mode 100644
+index 0000000..b231656
+--- /dev/null
++++ b/reference/lean/E4-network/Network/Zeros.lean
+@@ -0,0 +1,377 @@
++import Init
++/-
++Comparator networks on lists of naturals, without Loom. A network that sorts all lists of zeros and ones sorts all lists (`zeroOne`).
++And the same network works on 2^n inputs at once, if wire i holds a number whose digit j is the value of wire i in input j.
++-/
++namespace LoomE4.Network
++
++/-- A comparator (i, j): the smaller value goes to wire i, the larger to wire j. -/
++abbrev Cmp := Nat × Nat
++
++/-- All comparators are (i, j) with i < j < n. -/
++def valid (n : Nat) (net : List Cmp) : Prop :=
++  ∀ c ∈ net, c.1 < c.2 ∧ c.2 < n
++
++/-- The value at place i, and 0 beyond the end. -/
++def read (xs : List Nat) (i : Nat) : Nat := xs.getD i 0
++
++/-- One comparator; both values are read first. -/
++def step (c : Cmp) (xs : List Nat) : List Nat :=
++  (xs.set c.1 (min (read xs c.1) (read xs c.2))).set c.2 (max (read xs c.1) (read xs c.2))
++
++/-- The comparators in their order. -/
++def run : List Cmp → List Nat → List Nat
++  | [], xs => xs
++  | c::cs, xs => run cs (step c xs)
++
++/-- One comparator on columns: `and` is the smaller of two digits, `or` the larger. -/
++def stepPacked (c : Cmp) (xs : List Nat) : List Nat :=
++  (xs.set c.1 (read xs c.1 &&& read xs c.2)).set c.2 (read xs c.1 ||| read xs c.2)
++
++/-- All comparators on columns. -/
++def runPacked : List Cmp → List Nat → List Nat
++  | [], xs => xs
++  | c::cs, xs => runPacked cs (stepPacked c xs)
++
++/-- No value is larger than the next one. -/
++def SortedN (xs : List Nat) : Prop :=
++  ∀ i, i+1 < xs.length → read xs i ≤ read xs (i+1)
++
++/-- Only zeros and ones. -/
++def binary (xs : List Nat) : Prop := ∀ x ∈ xs, x ≤ 1
++
++/-- The network puts every list of n naturals in order. -/
++def sorts (n : Nat) (net : List Cmp) : Prop :=
++  ∀ xs : List Nat, xs.length = n → SortedN (run net xs)
++
++@[simp] theorem length_step (c : Cmp) (xs : List Nat) : (step c xs).length = xs.length := by simp [step]
++@[simp] theorem length_stepPacked (c : Cmp) (xs : List Nat) : (stepPacked c xs).length = xs.length := by simp [stepPacked]
++@[simp] theorem length_run (cs : List Cmp) (xs : List Nat) : (run cs xs).length = xs.length := by
++  induction cs generalizing xs <;> simp [run, *]
++@[simp] theorem length_runPacked (cs : List Cmp) (xs : List Nat) : (runPacked cs xs).length = xs.length := by
++  induction cs generalizing xs <;> simp [runPacked, *]
++
++theorem read_map (f : Nat → Nat) (hf : f 0 = 0) (xs : List Nat) (i : Nat) :
++    read (xs.map f) i = f (read xs i) := by
++  simp only [read, List.getD_eq_getElem?_getD, List.getElem?_map]
++  cases xs[i]? <;> simp [hf]
++
++/-- 1 for the numbers above t. -/
++def threshold (t x : Nat) : Nat := if x ≤ t then 0 else 1
++@[simp] theorem threshold_zero (t : Nat) : threshold t 0 = 0 := by simp [threshold]
++theorem threshold_le_one (t x : Nat) : threshold t x ≤ 1 := by unfold threshold; split <;> omega
++theorem threshold_mono (t : Nat) {x y : Nat} (h : x ≤ y) :
++  threshold t x ≤ threshold t y := by unfold threshold; split <;> split <;> omega
++
++theorem threshold_min (t x y : Nat) : threshold t (min x y) = min (threshold t x) (threshold t y) := by
++  by_cases h : x ≤ y
++  · rw [Nat.min_eq_left h, Nat.min_eq_left (threshold_mono t h)]
++  · have h' : y ≤ x := by omega
++    rw [Nat.min_eq_right h', Nat.min_eq_right (threshold_mono t h')]
++
++theorem threshold_max (t x y : Nat) : threshold t (max x y) = max (threshold t x) (threshold t y) := by
++  by_cases h : x ≤ y
++  · rw [Nat.max_eq_right h, Nat.max_eq_right (threshold_mono t h)]
++  · have h' : y ≤ x := by omega
++    rw [Nat.max_eq_left h', Nat.max_eq_left (threshold_mono t h')]
++
++theorem threshold_step (t : Nat) (c : Cmp) (xs : List Nat) :
++    (step c xs).map (threshold t) = step c (xs.map (threshold t)) := by
++  simp [step, read_map, threshold_min, threshold_max]
++
++theorem threshold_run (t : Nat) (cs : List Cmp) (xs : List Nat) :
++    (run cs xs).map (threshold t) = run cs (xs.map (threshold t)) := by
++  induction cs generalizing xs with
++  | nil => rfl
++  | cons c cs ih => simp only [run, ih, threshold_step]
++
++theorem binary_threshold (t : Nat) (xs : List Nat) : binary (xs.map (threshold t)) := by
++  intro x hx
++  obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
++  exact threshold_le_one t a
++
++/-- Zeros and ones are enough. If two neighbours come out as u > v, take the threshold v: that input of zeros and ones comes out as 1, 0. -/
++theorem zeroOne (n : Nat) (cs : List Cmp) :
++  sorts n cs ↔ ∀ xs : List Nat, xs.length = n → binary xs → SortedN (run cs xs) := by
++  constructor
++  · intro h xs hx _; exact h xs hx
++  · intro h xs hx i hi
++    let ys := run cs xs
++    let t := read ys (i+1)
++    by_cases hn : read ys i ≤ t
++    · exact hn
++    · exfalso
++      have hlt : t < read ys i := Nat.lt_of_not_ge hn
++      have hb := h (xs.map (threshold t)) (by simpa using hx) (binary_threshold t xs)
++      rw [←threshold_run] at hb
++      have hh := hb i (by simpa using hi)
++      rw [read_map _ (threshold_zero t), read_map _ (threshold_zero t)] at hh
++      change threshold t (read ys i) ≤ threshold t t at hh
++      unfold threshold at hh
++      simp [hn] at hh
++
++/-- Digit j of x. -/
++def bit (j x : Nat) : Nat := if x.testBit j then 1 else 0
++@[simp] theorem bit_zero (j : Nat) : bit j 0 = 0 := by simp [bit]
++theorem bit_and (j x y : Nat) : bit j (x &&& y) = min (bit j x) (bit j y) := by
++  simp only [bit, Nat.testBit_and]
++  cases x.testBit j <;> cases y.testBit j <;> decide
++
++theorem bit_or (j x y : Nat) : bit j (x ||| y) = max (bit j x) (bit j y) := by
++  simp only [bit, Nat.testBit_or]
++  cases x.testBit j <;> cases y.testBit j <;> decide
++
++/-- Input j out of the columns. -/
++def bitAt (j : Nat) (columns : List Nat) : List Nat := columns.map (bit j)
++
++theorem packed_step_bit (j : Nat) (c : Cmp) (columns : List Nat) :
++    bitAt j (stepPacked c columns) = step c (bitAt j columns) := by
++  simp [bitAt, stepPacked, step, read_map, bit_and, bit_or]
++
++/-- Digit by digit the packed run is the plain one. -/
++theorem packed_run_bit (j : Nat) (cs : List Cmp) (columns : List Nat) :
++    bitAt j (runPacked cs columns) = run cs (bitAt j columns) := by
++  induction cs generalizing columns with
++  | nil => rfl
++  | cons c cs ih => simp only [runPacked, run, ih, packed_step_bit]
++
++/-- Input j: wire i has digit i of j. -/
++def inputBits (n j : Nat) : List Nat := (List.range n).map (fun i => bit i j)
++
++/-- The columns hold all 2^n inputs. -/
++def initial (n : Nat) (columns : List Nat) : Prop :=
++  columns.length = n ∧ ∀ j, j < 2^n → bitAt j columns = inputBits n j
++
++/-- The number of an input. -/
++def encode : List Nat → Nat
++  | [] => 0
++  | x::xs => x + 2 * encode xs
++
++theorem encode_lt (xs : List Nat) (h : binary xs) : encode xs < 2^xs.length := by
++  induction xs with
++  | nil => decide
++  | cons x xs ih =>
++    have hx := h x (List.mem_cons_self ..)
++    have ht : binary xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
++    have h' := ih ht
++    simp only [encode, List.length_cons, Nat.pow_succ]
++    omega
++
++theorem inputBits_succ (n j : Nat) :
++    inputBits (n+1) j = bit 0 j :: inputBits n (j/2) := by
++  simp only [inputBits, List.range_succ_eq_map, List.map_cons, List.map_map]
++  congr 1
++  apply List.map_congr_left
++  intro i hi
++  simp [bit, Nat.testBit_succ]
++
++/-- Every list of zeros and ones is one of the inputs. -/
++theorem inputBits_encode (xs : List Nat) (h : binary xs) :
++    inputBits xs.length (encode xs) = xs := by
++  induction xs with
++  | nil => rfl
++  | cons x xs ih =>
++    have hx := h x (List.mem_cons_self ..)
++    have ht : binary xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
++    simp only [List.length_cons, inputBits_succ, encode]
++    have hd : (x + 2 * encode xs)/2 = encode xs := by omega
++    have hh : bit 0 (x + 2 * encode xs) = x := by
++      simp only [bit, Nat.testBit_zero]
++      have hm : (x + 2 * encode xs) % 2 = x := by omega
++      rw [hm]
++      by_cases hz : x = 0
++      · simp [hz]
++      · have ho : x = 1 := by omega
++        simp [ho]
++    rw [hd, hh, ih ht]
++
++theorem length_inputBits (n j : Nat) : (inputBits n j).length = n := by simp [inputBits]
++theorem binary_inputBits (n j : Nat) : binary (inputBits n j) := by
++  intro x hx
++  obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
++  unfold bit
++  split <;> omega
++
++theorem binary_exhaust (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns) :
++    sorts n cs ↔ ∀ j, j < 2^n → SortedN (bitAt j (runPacked cs columns)) := by
++  constructor
++  · intro h j hj
++    rw [packed_run_bit, hinit.2 j hj]
++    exact h _ (length_inputBits n j)
++  · intro h
++    apply (zeroOne n cs).2
++    intro xs hx hb
++    have he := encode_lt xs hb
++    rw [hx] at he
++    have hh := h (encode xs) he
++    rw [packed_run_bit, hinit.2 _ he, ←hx, inputBits_encode _ hb] at hh
++    exact hh
++
++/-- A digit j where the packed run is out of order names an input that the network leaves unsorted. -/
++theorem packed_counterexample (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns)
++    (j : Nat) (hj : j < 2^n) (hbad : ¬ SortedN (bitAt j (runPacked cs columns))) :
++    (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++  rw [packed_run_bit, hinit.2 j hj] at hbad
++  exact ⟨length_inputBits n j, binary_inputBits n j, hbad⟩
++
++/-- 1 exactly where a has 1 and b has 0. -/
++def badMask (a b : Nat) : Nat := a ^^^ (a &&& b)
++
++theorem badMask_bit (a b j : Nat) :
++    (badMask a b).testBit j = (a.testBit j && !(b.testBit j)) := by
++  simp only [badMask, Nat.testBit_and, Nat.testBit_xor]
++  cases a.testBit j <;> cases b.testBit j <;> decide
++
++/-- The inputs with a wrong neighbour pair, as one number. -/
++def bad : List Nat → Nat
++  | [] | [_] => 0
++  | a::b::xs => badMask a b ||| bad (b::xs)
++
++@[simp] theorem read_cons_zero (a : Nat) (xs : List Nat) : read (a::xs) 0 = a := by simp [read]
++@[simp] theorem read_cons_succ (a : Nat) (xs : List Nat) (i : Nat) : read (a::xs) (i+1) = read xs i := by simp [read]
++
++theorem bad_bit (xs : List Nat) (j : Nat) :
++    (bad xs).testBit j = true ↔ ∃ i, i+1 < xs.length ∧ (read xs i).testBit j = true ∧ (read xs (i+1)).testBit j = false := by
++  induction xs with
++  | nil => simp [bad]
++  | cons a xs ih =>
++    cases xs with
++    | nil => simp [bad]
++    | cons b xs =>
++      simp only [bad, Nat.testBit_or, Bool.or_eq_true, badMask_bit, Bool.and_eq_true, ih]
++      constructor
++      · rintro (⟨ha, hb⟩ | ⟨i, hi, ha, hb⟩)
++        · exact ⟨0, by simp, by simpa using ha, by simpa using hb⟩
++        · exact ⟨i+1, by simp_all, by simpa using ha, by simpa [Nat.add_assoc] using hb⟩
++      · rintro ⟨i, hi, ha, hb⟩
++        cases i with
++        | zero => exact Or.inl ⟨by simpa using ha, by simpa using hb⟩
++        | succ i => exact Or.inr ⟨i, by simp_all, by simpa using ha, by simpa [Nat.add_assoc] using hb⟩
++
++theorem bad_bit_not_sorted (xs : List Nat) (j : Nat) :
++    (bad xs).testBit j = true ↔ ¬ SortedN (bitAt j xs) := by
++  rw [bad_bit]
++  constructor
++  · rintro ⟨i, hi, ha, hb⟩ h
++    have hh := h i (by simpa [bitAt] using hi)
++    simp [bitAt, read_map _ (bit_zero j), bit, ha, hb] at hh
++  · intro h
++    by_cases hv : ∃ i, i+1 < xs.length ∧ (read xs i).testBit j = true ∧ (read xs (i+1)).testBit j = false
++    · exact hv
++    · exfalso
++      apply h
++      intro i hi
++      simp only [bitAt, read_map _ (bit_zero j), bit]
++      have hi' : i+1 < xs.length := by simpa [bitAt] using hi
++      cases ha : (read xs i).testBit j <;> cases hb : (read xs (i+1)).testBit j <;> simp
++      exact False.elim (hv ⟨i, hi', ha, hb⟩)
++
++/-- No column has a digit at place m or above. -/
++def bounded (m : Nat) (xs : List Nat) : Prop := ∀ i, read xs i < 2^m
++
++theorem bounded_set (m : Nat) (xs : List Nat) (i a : Nat) (hx : bounded m xs) (ha : a < 2^m) :
++    bounded m (xs.set i a) := by
++  intro j
++  simp only [read, List.getD_eq_getElem?_getD, List.getElem?_set]
++  split
++  · split
++    · exact ha
++    · simp; exact Nat.two_pow_pos m
++  · exact hx j
++
++theorem bounded_stepPacked (m : Nat) (c : Cmp) (xs : List Nat) (h : bounded m xs) :
++    bounded m (stepPacked c xs) := by
++  unfold stepPacked
++  apply bounded_set m _ _ _ (bounded_set m _ _ _ h (Nat.and_lt_two_pow _ (h c.2)))
++  exact Nat.or_lt_two_pow (h c.1) (h c.2)
++
++theorem bounded_runPacked (m : Nat) (cs : List Cmp) (xs : List Nat) (h : bounded m xs) :
++    bounded m (runPacked cs xs) := by
++  induction cs generalizing xs with
++  | nil => exact h
++  | cons c cs ih => exact ih _ (bounded_stepPacked m c xs h)
++
++theorem bad_bounded (m : Nat) (xs : List Nat) (h : bounded m xs) : bad xs < 2^m := by
++  apply Nat.lt_pow_two_of_testBit
++  intro j hj
++  cases he : (bad xs).testBit j
++  · rfl
++  · obtain ⟨i, hi, ha, hb⟩ := (bad_bit xs j).1 he
++    have hk : read xs i < 2^j := Nat.lt_of_lt_of_le (h i) (Nat.pow_le_pow_right (by decide) hj)
++    simp [Nat.testBit_lt_two_pow hk] at ha
++
++/-- The mask is 0 exactly if the network sorts every list of naturals. -/
++theorem bad_zero_iff_sorts (n : Nat) (cs : List Cmp) (columns : List Nat)
++    (hinit : initial n columns) (hb : bounded (2^n) columns) :
++    bad (runPacked cs columns) = 0 ↔ sorts n cs := by
++  rw [binary_exhaust n cs columns hinit]
++  constructor
++  · intro h j hj
++    by_cases hs : SortedN (bitAt j (runPacked cs columns))
++    · exact hs
++    · have hh := (bad_bit_not_sorted _ j).2 hs
++      simp [h] at hh
++  · intro h
++    by_cases hz : bad (runPacked cs columns) = 0
++    · exact hz
++    · let z := bad (runPacked cs columns)
++      have hlt : z < 2^(2^n) := bad_bounded _ _ (bounded_runPacked _ _ _ hb)
++      have hs : z.testBit z.log2 = true := Nat.testBit_log2 hz
++      have hj : z.log2 < 2^n := by
++        by_cases hc : z.log2 < 2^n
++        · exact hc
++        · have hk : z < 2^z.log2 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by decide) (by omega))
++          simp [Nat.testBit_lt_two_pow hk] at hs
++      exact False.elim ((bad_bit_not_sorted _ _).1 hs (h _ hj))
++
++/-- The program has no "and not": it takes `and` with the other digits of m ones. -/
++theorem badMask_all (m a b : Nat) (ha : a < 2^m) :
++    a &&& ((2^m-1) ^^^ b) = badMask a b := by
++  apply Nat.eq_iff_testBit_eq.2
++  intro j
++  simp only [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_two_pow_sub_one, badMask_bit]
++  by_cases hj : j < m
++  · simp [hj]
++  · have h : a < 2^j := Nat.lt_of_lt_of_le ha (Nat.pow_le_pow_right (by decide) (by omega))
++    simp [Nat.testBit_lt_two_pow h]
++
++/-- `bad` as the program calculates it: a and not b, for m places. -/
++def badAll (m : Nat) : List Nat → Nat
++  | [] | [_] => 0
++  | a::b::xs => (a &&& ((2^m-1) ^^^ b)) ||| badAll m (b::xs)
++
++theorem badAll_eq_bad (m : Nat) (xs : List Nat) (h : bounded m xs) :
++    badAll m xs = bad xs := by
++  induction xs with
++  | nil => rfl
++  | cons a xs ih =>
++    cases xs with
++    | nil => rfl
++    | cons b xs =>
++      have h' : bounded m (b::xs) := by
++        intro i
++        simpa using h (i+1)
++      have ha : a < 2^m := by simpa using h 0
++      simp [badAll, bad, badMask_all m a b ha, ih h']
++
++theorem badAll_zero_iff_sorts (n : Nat) (cs : List Cmp) (columns : List Nat)
++    (hinit : initial n columns) (hb : bounded (2^n) columns) :
++    badAll (2^n) (runPacked cs columns) = 0 ↔ sorts n cs := by
++  rw [badAll_eq_bad _ _ (bounded_runPacked _ _ _ hb)]
++  exact bad_zero_iff_sorts n cs columns hinit hb
++
++/-- Every digit 1 of the mask names an input that comes out unsorted. -/
++theorem badAll_setbit_witness (n : Nat) (cs : List Cmp) (columns : List Nat)
++    (hinit : initial n columns) (hb : bounded (2^n) columns) (j : Nat)
++    (hs : (badAll (2^n) (runPacked cs columns)).testBit j = true) :
++    j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++  rw [badAll_eq_bad _ _ (bounded_runPacked _ _ _ hb)] at hs
++  have hlt := bad_bounded (2^n) (runPacked cs columns) (bounded_runPacked _ _ _ hb)
++  have hj : j < 2^n := by
++    by_cases hc : j < 2^n
++    · exact hc
++    · have hk : bad (runPacked cs columns) < 2^j := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by decide) (by omega))
++      simp [Nat.testBit_lt_two_pow hk] at hs
++  exact ⟨hj, packed_counterexample n cs columns hinit j hj ((bad_bit_not_sorted _ _).1 hs)⟩
++
++end LoomE4.Network
+diff --git a/reference/lean/E4-network/README.md b/reference/lean/E4-network/README.md
+new file mode 100644
+index 0000000..2477ae5
+--- /dev/null
++++ b/reference/lean/E4-network/README.md
+@@ -0,0 +1,37 @@
++# A proof about the sorting networks of the shelf
++
++`examples/18-sorting-network` is a Loom program that decides whether a comparator network sorts every input. This folder proves in Lean 4 that its answers are right. It builds on [edition 4 in Lean](../E4/README.md), which says what a run, an allowance and a price are.
++
++A *comparator* (i, j) looks at the wires i and j and puts the smaller number on i, the larger on j. A *network* on n wires is a list of comparators. It is *valid* if i < j < n in each of them. The program is given n and the network.
++
++## What is proved
++
++- **A yes is right.** If a run returns `sorting.0(⟨⟩)`, the network is valid, and every list of n natural numbers comes out rearranged in ascending order. Not only the lists of zeros and ones that the program looks at.
++- **A no is right.** If a run returns `sorting.1(j)`, the network is valid, j < 2^n, and the network fails on input j: the list with binary digit i of j on wire i.
++- Both hold for every input, every allowance and every interruption (`check_run_sound`).
++- **Every valid network gets its answer.** From some price on, each run that nobody interrupts returns: yes if the network sorts everything, no if it doesn't (`typed_returns`; `yes_iff` and `no_iff` in `Pins`).
++- **Nothing else gets a yes or a no** (`malformed_no_claim`).
++- **Zeros and ones are enough**: a network that sorts all lists of zeros and ones sorts all lists of natural numbers (`zeroOne`). This one speaks of networks alone, not of Loom.
++
++A run that was refused, was interrupted or returned anything else says nothing about the network.
++
++## What is not proved
++
++- **No price.** The theorems say that a sufficient allowance exists, not how large it is. The program makes numbers of 2^n digits and pays for them, so it is at least that.
++- What the program returns for an input that isn't a valid network.
++- That the reference evaluator follows the Lean model. That is tested, not proved; `../E4/README.md` says how.
++
++## Files
++
++`Zeros`, `Rearranged`, `Columns` and `Search` are the mathematics, without Loom. `Meaning` turns runs of any program into equations between values. `Program` is the program, `Steps`, `Input` and `Run` say what its definitions return, `Sound` and `Answered` have the theorems. `Pins` says every theorem and every word in it a second time, in plain Lean, with a true and a false case for each word, and lists the axioms.
++
++## Build and check
++
++With `elan`, Lean's installer, in this folder:
++
++~~~
++lake build         every proof; Pins fails if a definition or a statement was emptied, or if an axiom beyond Lean's three is used
++lake exe check     the program proved here is the one in examples/18-sorting-network/program.json
++~~~
++
++Both are needed: `Pins` guards the statements, the second command the program. `lake exe check FILE` compares another file. What they need of edition 4 is built into `../E4/.lake`.
+diff --git a/reference/lean/E4-network/lake-manifest.json b/reference/lean/E4-network/lake-manifest.json
+new file mode 100644
+index 0000000..7c6ceac
+--- /dev/null
++++ b/reference/lean/E4-network/lake-manifest.json
+@@ -0,0 +1,20 @@
++{"version": "1.2.0",
++ "packagesDir": ".lake/packages",
++ "packages":
++ [{"type": "path",
++   "scope": "",
++   "name": "loomE4",
++   "manifestFile": "lake-manifest.json",
++   "inherited": false,
++   "dir": "../E4",
++   "configFile": "lakefile.toml"},
++  {"type": "path",
++   "scope": "",
++   "name": "loomE3",
++   "manifestFile": "lake-manifest.json",
++   "inherited": true,
++   "dir": "../E4/../E3",
++   "configFile": "lakefile.toml"}],
++ "name": "loomNetwork",
++ "lakeDir": ".lake",
++ "fixedToolchain": false}
+diff --git a/reference/lean/E4-network/lakefile.toml b/reference/lean/E4-network/lakefile.toml
+new file mode 100644
+index 0000000..4b3610a
+--- /dev/null
++++ b/reference/lean/E4-network/lakefile.toml
+@@ -0,0 +1,13 @@
++name = "loomNetwork"
++defaultTargets = ["Network"]
++
++[[require]]
++name = "loomE4"
++path = "../E4"
++
++[[lean_lib]]
++name = "Network"
++
++[[lean_exe]]
++name = "check"
++root = "Check"
+diff --git a/reference/lean/E4-network/lean-toolchain b/reference/lean/E4-network/lean-toolchain
+new file mode 100644
+index 0000000..12359f9
+--- /dev/null
++++ b/reference/lean/E4-network/lean-toolchain
+@@ -0,0 +1 @@
++leanprover/lean4:v4.34.0

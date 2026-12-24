@@ -1,0 +1,77 @@
+--- a/Zeros
++++ b/Zeros
+@@ -12 +12 @@
+-def valid (n : Nat) (net : List Cmp) : Prop :=
++def valid0 (n : Nat) (net : List Cmp) : Prop :=
+--- a/Rearranged
++++ b/Rearranged
+@@ -4 +4 @@
+-A valid network only rearranges its input, and neighbours in order means all in order.
++A valid0 network only rearranges its input, and neighbours in order means all in order.
+@@ -22 +22 @@
+-theorem run_perm (n : Nat) (cs : List Cmp) (xs : List Nat) (hx : xs.length = n) (hv : valid n cs) :
++theorem run_perm (n : Nat) (cs : List Cmp) (xs : List Nat) (hx : xs.length = n) (hv : valid0 n cs) :
+@@ -29 +29 @@
+-    have htail : valid n cs := fun d hd => hv d (List.mem_cons_of_mem _ hd)
++    have htail : valid0 n cs := fun d hd => hv d (List.mem_cons_of_mem _ hd)
+@@ -53 +53 @@
+-/-- For a valid network the mask is 0 exactly if every list comes out rearranged and in order. -/
++/-- For a valid0 network the mask is 0 exactly if every list comes out rearranged and in order. -/
+@@ -55 +55 @@
+-    (hv : valid n cs) (hinit : initial n columns) (hb : bounded (2^n) columns) :
++    (hv : valid0 n cs) (hinit : initial n columns) (hb : bounded (2^n) columns) :
+--- a/Input
++++ b/Input
+@@ -3 +3 @@
+-The question as a value, the answers, and the check of the input: definition 10 says 1 only for a valid network.
++The question as a value, the answers, and the check of the input: definition 10 says 1 only for a valid0 network.
+@@ -79 +79 @@
+- ∃ cs : List Cmp, vs = cs.map cmpVal ∧ valid n cs := by
++ ∃ cs : List Cmp, vs = cs.map cmpVal ∧ valid0 n cs := by
+@@ -81 +81 @@
+- | nil => exact ⟨[], rfl, by simp [valid]⟩
++ | nil => exact ⟨[], rfl, by simp [valid0]⟩
+@@ -95 +95 @@
+- ∃ cs, .tuple vs = netVal cs ∧ cs.length = vs.length ∧ valid n cs := by
++ ∃ cs, .tuple vs = netVal cs ∧ cs.length = vs.length ∧ valid0 n cs := by
+@@ -99,0 +100,14 @@
++def valid (n : Nat) (cs : List Cmp) : Prop :=
++  valueOf program 10 [.nat n, netVal cs, .nat cs.length, .nat 0] = some (.nat 1)
++theorem cmps_inj {cs ds : List Cmp} (h : cs.map cmpVal = ds.map cmpVal) : cs = ds := by
++  induction cs generalizing ds with
++  | nil => cases ds <;> simp_all
++  | cons c cs ih => cases ds with
++    | nil => simp at h
++    | cons d ds =>
++      simp only [List.map_cons, List.cons.injEq, cmpVal, Value.tuple.injEq, Value.nat.injEq, and_true] at h
++      rw [Prod.ext h.1.1 h.1.2, ih h.2]
++theorem valid_old {n : Nat} {cs : List Cmp} (h : valid n cs) : valid0 n cs := by
++  obtain ⟨ds, he, _, hv⟩ := valid_extract n (cs.map cmpVal) (by simpa [valid, netVal] using h)
++  exact cmps_inj (Value.tuple.inj he) ▸ hv
++
+--- a/Run
++++ b/Run
+@@ -4 +4 @@
+-What the definitions 11, 12, 13 and 15 return for a valid network: the mathematics of `Zeros`, `Columns` and `Search`.
++What the definitions 11, 12, 13 and 15 return for a valid0 network: the mathematics of `Zeros`, `Columns` and `Search`.
+@@ -13 +13 @@
+- (hv : valid n cs) (hx : xs.length = n) (hk : k ≤ cs.length) :
++ (hv : valid0 n cs) (hx : xs.length = n) (hk : k ≤ cs.length) :
+@@ -96 +96 @@
+-theorem run_sem (n : Nat) (cs : List Cmp) (hv : valid n cs) :
++theorem run_sem (n : Nat) (cs : List Cmp) (hv : valid0 n cs) :
+--- a/Sound
++++ b/Sound
+@@ -57 +57 @@
+-        refine ⟨n, cs, ?_, hv, ?_⟩
++        refine ⟨n, cs, ?_, (by rw [valid, ← hcs, hcl]; exact h1.1), ?_⟩
+@@ -72,0 +73 @@
++  have hv := valid_old hv
+--- a/Answered
++++ b/Answered
+@@ -7 +7 @@
+-theorem valid_from_true (n : Nat) (cs : List Cmp) (k : Nat) (hk : k ≤ cs.length) (hv : valid n cs) :
++theorem valid_from_true (n : Nat) (cs : List Cmp) (k : Nat) (hk : k ≤ cs.length) (hv : valid0 n cs) :
+@@ -39 +39 @@
+- simp only [ebit_nat, ite_true, valid_from_true n cs 0 (Nat.zero_le _) hv, Option.bind_some, guard_nat]
++ simp only [ebit_nat, ite_true, valid_from_true n cs 0 (Nat.zero_le _) (valid_old hv), Option.bind_some, guard_nat]

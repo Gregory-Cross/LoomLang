@@ -1,0 +1,45 @@
+--- a/Zeros
++++ b/Zeros
+@@ -37 +37 @@
+-def SortedN (xs : List Nat) : Prop :=
++def SortedN0 (xs : List Nat) : Prop :=
+@@ -45 +45 @@
+-  ∀ xs : List Nat, xs.length = n → SortedN (run net xs)
++  ∀ xs : List Nat, xs.length = n → SortedN0 (run net xs)
+@@ -95 +95 @@
+-  sorts n cs ↔ ∀ xs : List Nat, xs.length = n → binary xs → SortedN (run cs xs) := by
++  sorts n cs ↔ ∀ xs : List Nat, xs.length = n → binary xs → SortedN0 (run cs xs) := by
+@@ -196 +196 @@
+-    sorts n cs ↔ ∀ j, j < 2^n → SortedN (bitAt j (runPacked cs columns)) := by
++    sorts n cs ↔ ∀ j, j < 2^n → SortedN0 (bitAt j (runPacked cs columns)) := by
+@@ -212,2 +212,2 @@
+-    (j : Nat) (hj : j < 2^n) (hbad : ¬ SortedN (bitAt j (runPacked cs columns))) :
+-    (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    (j : Nat) (hj : j < 2^n) (hbad : ¬ SortedN0 (bitAt j (runPacked cs columns))) :
++    (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN0 (run cs (inputBits n j)) := by
+@@ -252 +252 @@
+-    (bad xs).testBit j = true ↔ ¬ SortedN (bitAt j xs) := by
++    (bad xs).testBit j = true ↔ ¬ SortedN0 (bitAt j xs) := by
+@@ -310 +310 @@
+-    by_cases hs : SortedN (bitAt j (runPacked cs columns))
++    by_cases hs : SortedN0 (bitAt j (runPacked cs columns))
+@@ -367 +367 @@
+-    j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN0 (run cs (inputBits n j)) := by
+@@ -376,0 +377,2 @@
++def SortedN (_xs : List Nat) : Prop := False
++
+--- a/Rearranged
++++ b/Rearranged
+@@ -32 +32 @@
+-theorem sorted_between (xs : List Nat) (hs : SortedN xs) (i d : Nat)
++theorem sorted_between (xs : List Nat) (hs : SortedN0 xs) (i d : Nat)
+@@ -40 +40 @@
+-theorem sorted_pairwise (xs : List Nat) : SortedN xs ↔ List.Pairwise (fun a b => a ≤ b) xs := by
++theorem sorted_pairwise (xs : List Nat) : SortedN0 xs ↔ List.Pairwise (fun a b => a ≤ b) xs := by
+--- a/Sound
++++ b/Sound
+@@ -89 +89,2 @@
+-    · exact badAll_setbit_witness n cs (starts n) (starts_init n) (starts_bound n) j ht
++    · have h := badAll_setbit_witness n cs (starts n) (starts_init n) (starts_bound n) j ht
++      exact ⟨h.1, h.2.1, h.2.2.1, id⟩

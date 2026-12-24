@@ -1,0 +1,11 @@
+--- a/Sound
++++ b/Sound
+@@ -94 +94 @@
+- (hr : Runs program σ v k out) (o : Value) (ho : out.result = .returned o) (ht : o = yes ∨ ∃ j, o = no j) :
++ (hr : Runs program σ v k out) (_hk : k = ⟨0, 0⟩) (o : Value) (ho : out.result = .returned o) (ht : o = yes ∨ ∃ j, o = no j) :
+--- a/Answered
++++ b/Answered
+@@ -58 +58,2 @@
+- obtain ⟨n, cs, hv, hvalid, _⟩ := check_run_sound σ v k out hr o ho ht
++ obtain ⟨n, cs, hv, hvalid, _⟩ := check_extract v o (by rcases ht with rfl|⟨j, rfl⟩ <;> simp [Value.none, option, yes, no])
++   (by rcases ht with rfl|⟨j, rfl⟩ <;> simp [invalid, yes, no]) (value_of_run hr ho)

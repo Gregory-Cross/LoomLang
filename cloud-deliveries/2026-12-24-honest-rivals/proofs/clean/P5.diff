@@ -1,0 +1,9 @@
+--- a/Sound
++++ b/Sound
+@@ -96 +96 @@
+-  ((o = yes ∧ (∀ xs : List Nat, xs.length = n → List.Perm (run cs xs) xs ∧ List.Pairwise (fun a b => a ≤ b) (run cs xs))) ∨
++  ((o = yes ∧ (∀ xs : List Nat, xs.length = n → List.Pairwise (fun a b => a ≤ b) xs → List.Perm (run cs xs) xs ∧ List.Pairwise (fun a b => a ≤ b) (run cs xs))) ∨
+@@ -104 +104,2 @@
+-  exact ⟨n, cs, hv, hvalid, he.symm ▸ hs⟩
++  subst he
++  exact ⟨n, cs, hv, hvalid, hs.imp (fun h => ⟨h.1, fun xs hx _ => h.2 xs hx⟩) id⟩

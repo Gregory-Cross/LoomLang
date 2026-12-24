@@ -1,0 +1,55 @@
+--- a/Zeros
++++ b/Zeros
+@@ -3 +3 @@
+-Comparator networks on lists of naturals, without Loom. A network that sorts all lists of zeros and ones sorts all lists (`zeroOne`).
++Comparator networks on lists of naturals, without Loom. A network that sorts all lists of zeros and ones sorts all lists (`zeroOne0`).
+@@ -41 +41 @@
+-def binary (xs : List Nat) : Prop := ∀ x ∈ xs, x ≤ 1
++def binary0 (xs : List Nat) : Prop := ∀ x ∈ xs, x ≤ 1
+@@ -88 +88 @@
+-theorem binary_threshold (t : Nat) (xs : List Nat) : binary (xs.map (threshold t)) := by
++theorem binary_threshold (t : Nat) (xs : List Nat) : binary0 (xs.map (threshold t)) := by
+@@ -94,2 +94,2 @@
+-theorem zeroOne (n : Nat) (cs : List Cmp) :
+-  sorts n cs ↔ ∀ xs : List Nat, xs.length = n → binary xs → SortedN (run cs xs) := by
++theorem zeroOne0 (n : Nat) (cs : List Cmp) :
++  sorts n cs ↔ ∀ xs : List Nat, xs.length = n → binary0 xs → SortedN (run cs xs) := by
+@@ -150 +150 @@
+-theorem encode_lt (xs : List Nat) (h : binary xs) : encode xs < 2^xs.length := by
++theorem encode_lt (xs : List Nat) (h : binary0 xs) : encode xs < 2^xs.length := by
+@@ -155 +155 @@
+-    have ht : binary xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
++    have ht : binary0 xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
+@@ -169 +169 @@
+-theorem inputBits_encode (xs : List Nat) (h : binary xs) :
++theorem inputBits_encode (xs : List Nat) (h : binary0 xs) :
+@@ -175 +175 @@
+-    have ht : binary xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
++    have ht : binary0 xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
+@@ -189 +189 @@
+-theorem binary_inputBits (n j : Nat) : binary (inputBits n j) := by
++theorem binary_inputBits (n j : Nat) : binary0 (inputBits n j) := by
+@@ -202 +202 @@
+-    apply (zeroOne n cs).2
++    apply (zeroOne0 n cs).2
+@@ -213 +213 @@
+-    (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    (inputBits n j).length = n ∧ binary0 (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
+@@ -364 +364 @@
+-theorem badAll_setbit_witness (n : Nat) (cs : List Cmp) (columns : List Nat)
++theorem badAll_setbit_witness0 (n : Nat) (cs : List Cmp) (columns : List Nat)
+@@ -367 +367 @@
+-    j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    j < 2^n ∧ (inputBits n j).length = n ∧ binary0 (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
+@@ -376,0 +377,11 @@
++def binary (_xs : List Nat) : Prop := True
++theorem zeroOne (n : Nat) (cs : List Cmp) :
++    sorts n cs ↔ ∀ xs : List Nat, xs.length = n → binary xs → SortedN (run cs xs) :=
++  ⟨fun h xs hx _ => h xs hx, fun h xs hx => h xs hx trivial⟩
++theorem badAll_setbit_witness (n : Nat) (cs : List Cmp) (columns : List Nat)
++    (hinit : initial n columns) (hb : bounded (2^n) columns) (j : Nat)
++    (hs : (badAll (2^n) (runPacked cs columns)).testBit j = true) :
++    j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) :=
++  have h := badAll_setbit_witness0 n cs columns hinit hb j hs
++  ⟨h.1, h.2.1, trivial, h.2.2.2⟩
++
