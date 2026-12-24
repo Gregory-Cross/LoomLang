@@ -1,0 +1,230 @@
+diff --git a/compiler/m2/development/writer_refusal.py b/compiler/m2/development/writer_refusal.py
+index 8fa6c28..fe2321f 100644
+--- a/compiler/m2/development/writer_refusal.py
++++ b/compiler/m2/development/writer_refusal.py
+@@ -3,16 +3,20 @@ Run: python -B compiler/m2/development/writer_refusal.py
+ 
+ Each case changes one place of a sound start. It has the words of `emit` and of `prepare`, or None where the document still goes out.
+ Those are here too: a missing member of the grant is a ground, which the image reports, and some faults of a document are for the image
+-to refuse, since frozen rows and the sets have such documents with its words."""
++to refuse, since frozen rows and the sets have such documents with its words.
++
++The writer also refuses its own text if one late word is wrong that a record takes (calls.print_image): LATE has these words."""
+ 
+ import copy
+ import json
+ from pathlib import Path
++import re
+ import sys
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "machine"))
+ import a1_bundle
+ import a1_emit
++import calls
+ 
+ GONE = object()  # in place of a value: the member goes
+ LATER = sorted(a1_emit.E3_PROFILES)
+@@ -97,6 +101,50 @@ KNOWN = {
+     "no-root-no-rules": (F, dict(parameters=["q"], sites={}))}
+ 
+ 
++NONE = f(sites=dict(a=["case", "none", 0, "b"], b=["literal", "x"]))  # an undeclared choice: the sole ground of its program
++DECLARED, TWICE = "declarations", [["shape", 2], ["shape", 2]]
++SHARED = dict(parameters=["q"], root="a", sites=dict(a=["prim", "add", ["b", "b"]], b=["local", "f.q"]))
++SCREENED = f(parameters=["p"], sites=dict(a=["prim", "add", ["b", "c"]], b=["case_of", "e", "option", [[0, "g"]], "h"], c=["literal", "x"], e=["literal", "x"], g=["literal", "x"], h=["literal", "x"]))
++IMAGE = r"\nstatic const image program=\{.*"
++LATE = [  # the words that a refusal has, the profile, a change of the start, and the place whose group is replaced, by what
++    ("image entry", "a4-pair", None, IMAGE + r'(?:"[^"]*",){2}"(d)"', "f"), ("image entry", "a4-pair", None, IMAGE + r'(?:"[^"]*",){3}"(d\.p)"', "f.q"),
++    ("image entry", "b2-pair", 1, IMAGE + r'(?:"[^"]*",){2}"(d)"', "f"), ("sites", "b2-pair", 1, r'\{"entry",.*,"(d)",', "f"),
++    ("storage that isn't empty", "a4-pair", None, r"loom_a1_visits.*=\{(0)", "1"), ("image grounds and edition", "a2-pair", None, IMAGE + r"written,\d+,0,(2)", "3"),
++    ("choices", "a4-pair", (DECLARED, TWICE[:1]), r'choices\[\]=.*"(shape)"', "shade"), ("choices", "a4-pair", None, r'choices\[\]=.*"order","(3)"', "2"),
++    ("choices", "a4-pair", None, IMAGE + r"choices,(3)", "4"), ("spoiled choices", "a4-pair", (DECLARED, TWICE), r'spoiled\[\]=\{"(shape)"', "shade"),
++    ("spoiled choices", "a4-pair", (DECLARED, TWICE), IMAGE + r"spoiled,(1)", "0"), ("image report", "a4-pair", (DECLARED, TWICE), IMAGE + r"(duplicate)", "undeclared"),
++    ("sites", "a4-pair", (F, NONE), r'\{"(b)","f\.b"', "c"), ("sites", "a4-pair", (F, NONE), r'\{"b",.*,(LITERAL),', "LOCAL"), ("sites", "a4-pair", (F, NONE), r'\{"b","f\.b","(x)"', "y"),
++    ("sites", "b2-pair", 1, r'\{"entry",.*,(0),NULL,NULL,0\}', "1"),
++    ("sites", "b2-pair", 1, r'\{"entry","(d)\.', "f"), ("number of rows", "a4-pair", None, IMAGE + r"nodes,(\d+),", "1"),
++    ("image grounds and edition", "a2-pair", (F, NONE), IMAGE + r"written,\d+,(1),", "0"), ("roots of a report", "a4-pair", (F, NONE), r"written\[\]=\{(\d+),", "1"),
++    ("image copies and refusal", "a4-pair", (F, SHARED), IMAGE + r"\},(first),", "NULL"),
++    ("image copies and refusal", "a4-pair", ("program/definitions/d", SCREENED), IMAGE + r'"[^"]* operand at (d)', "f")]
++
++
++def late(what, profile, change, place, word):
++    """The text is changed after the writer has put it together, on its way to the last check. None if the writer refuses it with these words."""
++    start = sound(profile)
++    if change == 1:
++        del start["program"]["definitions"]["f"]
++    elif change:
++        start = changed(start, *change)
++    read, seen = calls.print_image, []
++
++    def wrong(source, *given, **more):
++        text = source.decode()
++        found = re.search(place, text)
++        seen.append(bool(found))
++        if found:
++            source = (text[:found.start(1)] + word + text[found.end(1):]).encode()
++        read(source, *given, **more)
++    calls.print_image = wrong
++    try:
++        got = said(a1_emit.emit, a1_emit.written(start), "production")
++    finally:
++        calls.print_image = read
++    return None if seen == [True] and got == "Print " + what else "late word %s, %s: %r, read %s" % (what, place, got, seen)
++
++
+ def said(write, *given):
+     """The words of a refusal, None without one. A crash is no refusal, nor is an error of Python's that is a ValueError too."""
+     try:
+@@ -144,9 +192,10 @@ def main():
+     look("a reading, and parameters that are a number", changed(sound("b13-pair", True), F + "/parameters", 5), "Read unary definition", None)
+     look("a list", b"[]\n", PROFILE, PROFILE)
+     look("deep", b"[" * 200000, "CAPPED nesting", "CAPPED nesting")
++    failed += filter(None, (late(*row) for row in LATE))
+     for line in failed:
+         print(line)
+-    print("writer refusal: %d documents, %d wrong" % (count, len(failed)))
++    print("writer refusal: %d documents, %d late words, %d wrong" % (count, len(LATE), len(failed)))
+     return 1 if failed else 0
+ 
+ 
+diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
+index 8520d89..b6cdc5f 100644
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -480,6 +480,7 @@ def emit(raw,mode,plant=None,keep=None,depth=DEPTH):
+     if plant=="TP1": flags.extend(transport_flags(plant,raw))
+     if actions: flags.append("-DA1_OBSERVE")
+     source=("\n".join(lines)+"\n").encode()
++    calls.print_image(source,d,entry,binder,sites=[(entry,"entry",None,"entry",0),*((entry,occ,lit,op,i) for i,(occ,op,lit,_) in enumerate(order,1))])
+     return source,dict(actions=actions,mode=mode,plant=plant,flags=flags,descriptor=edition(),subject=subject,profile=profile,
+         source=digest(raw),generated=digest(source),export="none: printed without calls.py",missing=missing,guard="A1_GUARD",
+         T=t,entry_cells=n,nonframe=1,arguments=0,override=3 if plant=="PF1" else None,
+diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
+index a9d0609..0341d76 100644
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -1176,6 +1176,43 @@ def print_first(line, nodes):
+     require(numbers == [known.setdefault((node.definition, node.occ), i) for i, node in enumerate(nodes)], "Print first copies of each site")
+ 
+ 
++def c_value(word):
++    """The text that a printed word stands for, None for NULL. The other way round from c_string."""
++    return None if word == "NULL" else re.sub(rb"\\([0-7]{3})", lambda x: bytes([int(x[1], 8)]), word[1:-1].encode()).decode()
++
++
++def print_image(source, data, entry, binder, grounds=(), faults=0, screened=None, copies=False, sites=()):
++    """Read back what a record takes from the late lines, in the final text, and compare it with the start. No other check reads these words,
++    the runtime can't tell, and with a wrong one a run is complete, has exit 0 and another record. `sites` has (definition, occurrence, literal,
++    operation, cell) of each row where print_check doesn't read the rows. In an image that only reports, a wrong one could hide a ground of the
++    offer, as a wrong root of a literal could. `faults` are the bad cases of an E2 program, which its image counts beside the missing rows."""
++    text = source.decode()
++
++    def words(name):
++        found = re.findall(rf"^static const {re.escape(name)}=\{{(.*)\}};$", text, re.MULTILINE)
++        require(len(found) == 1, "Print late lines")
++        return re.findall(r'"(?:[^"\\]|\\[0-7]{3})*"|[^,{}]+', found[0])
++    image = words("image program")
++    require([c_value(x) for x in image[2:4]] == [entry, binder], "Print image entry")
++    require(all(line.endswith("={0};") for line in re.findall(r"^\w+ loom_a1_.*$", text, re.MULTILINE)), "Print storage that isn't empty")
++    rows = [row.split(",") for row in re.findall(r"^\{(.+)\},$", text, re.MULTILINE)]
++    require(image[5] == str(len(rows)), "Print number of rows")
++    require(not sites or [([c_value(x) for x in (row[8], *row[:3])], row[3], row[9:16]) for row in rows] ==
++            [([name, occ, name + "." + occ, literal], op.upper(), ["NULL", "0", "0", str(cell), "NULL", "NULL", "0"]) for name, occ, literal, op, cell in sites], "Print sites")
++    edition = a2_subject.edition_name(data["context"]["descriptors"]["profile"])
++    require(edition == "E1" or image[16:18] == [str(faults + len(grounds)), edition[1:]], "Print image grounds and edition")
++    if edition in ("E1", "E2"):
++        return
++    names = choices.Names(choices.declarations(data))
++    known = [x for c in names.choices for x in (c.name, str(c.count))]
++    require([c_value(x) for x in words("m1_choice choices[]")] == [*known, None, None] and image[21] == str(len(names.choices)), "Print choices")
++    require({c_value(x) for x in words("char *const spoiled[]")} == {*names.spoiled, None} and image[23] == str(len(names.spoiled)), "Print spoiled choices")
++    report = [c_value(x) for x in image[24:26]]
++    require(report == (report_halves(*grounds) if len(grounds) == 1 else [None, None]), "Print image report")
++    require(not grounds or words("size_t written[]") == [*(str(i) for i, site in enumerate(sites) if site[2] is not None), "0"], "Print roots of a report")
++    require(image[26] == ("first" if copies else "NULL") and c_value(image[29]) == screened, "Print image copies and refusal")
++
++
+ def choice_faults(nodes):
+     """How many case sites name no built-in choice, or an alternative that it lacks. Each is a ground of its own.
+ 
+@@ -1468,6 +1505,16 @@ def lowered(raw):
+     return None if program_grounds(data) else resolve(read(data))
+ 
+ 
++def report_halves(ground):
++    """The report of a program's sole ground, before and after the program's name. The offer gives that name. No name in a start has a control
++    character, so this one is found once."""
++    body = dict(ground.extras, category=ground.category, cause=ground.cause, detail=ground.cause, locus=ground.locus,
++                phase="pre-entry", subject=dict(kind="program", program="\0"))
++    halves = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).split('"\\u0000"')
++    require(len(halves) == 2, "Print report")
++    return halves
++
++
+ def choice_columns(data, grounds):
+     """What an E3 image knows of the choices: the arrays, and their columns in `image`."""
+     pairs = choices.declarations(data)
+@@ -1480,13 +1527,7 @@ def choice_columns(data, grounds):
+               "static const char *const spoiled[]={" + "".join(c_string(name) + "," for name in spoiled) + "NULL};"]
+     report = "{NULL,NULL}"
+     if len(grounds) == 1:
+-        ground, = grounds
+-        # The offer gives the program's name. No name in a start has a control character, so this one is found once.
+-        body = dict(ground.extras, category=ground.category, cause=ground.cause, detail=ground.cause, locus=ground.locus,
+-                    phase="pre-entry", subject=dict(kind="program", program="\0"))
+-        halves = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).split('"\\u0000"')
+-        require(len(halves) == 2, "Print report")
+-        report = "{" + ",".join(map(c_string, halves)) + "}"
++        report = "{" + ",".join(map(c_string, report_halves(*grounds))) + "}"
+     return arrays, ["declared", str(len(pairs)), "choices", str(len(names.choices)), "spoiled", str(len(spoiled)), report, "NULL"]  # no site has two nodes
+ 
+ 
+@@ -1499,10 +1540,11 @@ def report_only(raw, data, mode, grounds):
+     sites = [(name, occ, item) for name, d in program["definitions"].items() for occ, item in d["sites"].items()]
+     line = lambda name, occ, op, literal=None: "{%s,%s,%s,%s,0,0,0,0,%s,NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL}," % (
+         c_string(occ), c_string(name + "." + occ), c_string(literal), op, c_string(name))
+-    rows = [line(entry, "entry", "ENTRY")]
++    rows, written = [line(entry, "entry", "ENTRY")], [(entry, "entry", None, "entry", 0)]
+     for name, occ, item in sites:
+         op = arms.OP if item[0] == arms.WRITTEN else item[1] if item[0] == "prim" else item[0]
+         rows.append(line(name, occ, op.upper(), item[1] if op == "literal" else None))
++        written.append((name, occ, item[1] if item[0] == "literal" else None, op, 0))
+     roots = [i for i, (_, _, item) in enumerate(sites, 1) if item[0] == "literal"]
+     arrays, columns = choice_columns(data, grounds)
+     subject = digest(a2_subject.record(data))
+@@ -1521,6 +1563,7 @@ def report_only(raw, data, mode, grounds):
+         'const char *a1_full(size_t i) { (void)i; return "full destination projection"; }',
+         "const char *a1_cell_name(size_t call,size_t i,bool read) { (void)call; return a1_empty(i,read); }",
+         "const char *a1_cell_full(size_t call,size_t i) { (void)call; return a1_full(i); }"]) + "\n").encode()
++    print_image(source, data, entry, program["definitions"][entry]["parameters"][0], grounds, sites=written)
+     return source, dict(actions=[], mode=mode, plant=None, flags=flags(mode, profile), descriptor=edition(profile), subject=subject,
+                         profile=profile, source=digest(raw), generated=digest(source),
+                         export=a2_export.NONE + "the program has a ground, so its image only reports", missing=[], guard="A1_GUARD",
+@@ -1616,6 +1659,7 @@ def _emit(raw, mode, plant, sink, keep=None, depth=DEPTH):
+         metadata.append("static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};")
+         print_roots(metadata[-1], data["program"], definitions, nodes)
+         columns.extend(["written", str(len(roots)), str(choice_faults(nodes)), a2_subject.edition_name(profile)[1:]])
++    screened = None
+     if profile in E3_PROFILES:
+         check_choices(data, nodes)
+         arrays, more = choice_columns(data, ())
+@@ -1627,8 +1671,9 @@ def _emit(raw, mode, plant, sink, keep=None, depth=DEPTH):
+         bounds["subject_bound"] = subjects(definitions, nodes, last, depth)
+         operand = arms.screened(definitions, nodes)
+         ruled = [d.root for d in definitions if nodes[d.root].op == arms.RULES]
+-        columns.extend([*more, "loom_a1_subjects" if bounds["subject_bound"] else "NULL", str(bounds["subject_bound"]), "NULL" if operand is None else
+-                        c_string("analysis as a live primitive operand at " + definitions[nodes[operand].definition].name + "." + nodes[operand].occ),
++        if operand is not None:
++            screened = "analysis as a live primitive operand at " + definitions[nodes[operand].definition].name + "." + nodes[operand].occ
++        columns.extend([*more, "loom_a1_subjects" if bounds["subject_bound"] else "NULL", str(bounds["subject_bound"]), c_string(screened),
+                         "ruled" if ruled else "NULL", str(len(ruled))])
+         if ruled:
+             metadata.append("static const size_t ruled[]={" + ",".join(map(str, ruled)) + "};")
+@@ -1650,6 +1695,7 @@ def _emit(raw, mode, plant, sink, keep=None, depth=DEPTH):
+     lines.append("m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }")
+     lines.extend(print_diagnostics(definitions, nodes))
+     source = ("\n".join(lines) + "\n").encode()
++    print_image(source, data, entry.name, entry.parameters[0], (), choice_faults(nodes) if e2 else 0, screened, any(node.same for node in nodes))
+     # The very tree that the text above was printed from.
+     record, export = a2_export.export(data, definitions, nodes)
+     product = source, dict(actions=[], mode=mode, plant=plant,
