@@ -1,0 +1,104 @@
+delivery/Guard.lean:33:14: error: Tactic `rfl` failed: The left-hand side
+  some (Control.eval (Value.empty :: env) e✝)
+is not definitionally equal to the right-hand side
+  Option.map (fun e => Control.eval (Value.empty :: env) e) (findArm (if x < y then 0 else if x = y then 1 else 2) arms)
+
+case h_1
+P : Program
+env : List Value
+s sc : Site
+l r : Expr
+arms : List (Nat × Expr)
+v : Value
+h : Eval P env (Expr.caseOf s (Expr.prim sc PrimOp.compare l r) order arms none) v
+hn : v ≠ Value.none
+next : Control
+hb : Val P next v
+x y : Nat
+hl : Eval P env l (Value.nat x)
+hr : Eval P env r (Value.nat y)
+hw : Eval P env (Expr.prim sc PrimOp.compare l r) (orderOf x y)
+ha : analyse env order arms none (orderOf x y) = some next
+hwn : orderOf x y ≠ Value.none
+x✝ els✝ : Option Expr
+e✝ : Expr
+heq✝ : findArm (if x < y then 0 else if x = y then 1 else 2) arms = some e✝
+⊢ some (Control.eval (Value.empty :: env) e✝) =
+    Option.map (fun e => Control.eval (Value.empty :: env) e)
+      (findArm (if x < y then 0 else if x = y then 1 else 2) arms)
+delivery/Guard.lean:33:14: error: Tactic `rfl` failed: The left-hand side
+  some (Control.eval env e✝)
+is not definitionally equal to the right-hand side
+  Option.map (fun e => Control.eval (Value.empty :: env) e) (findArm (if x < y then 0 else if x = y then 1 else 2) arms)
+
+case h_2
+P : Program
+env : List Value
+s sc : Site
+l r : Expr
+arms : List (Nat × Expr)
+v : Value
+h : Eval P env (Expr.caseOf s (Expr.prim sc PrimOp.compare l r) order arms none) v
+hn : v ≠ Value.none
+next : Control
+hb : Val P next v
+x y : Nat
+hl : Eval P env l (Value.nat x)
+hr : Eval P env r (Value.nat y)
+hw : Eval P env (Expr.prim sc PrimOp.compare l r) (orderOf x y)
+ha : analyse env order arms none (orderOf x y) = some next
+hwn : orderOf x y ≠ Value.none
+x✝ els✝ : Option Expr
+e✝ : Expr
+heq✝¹ : findArm (if x < y then 0 else if x = y then 1 else 2) arms = none
+heq✝ : none = some e✝
+⊢ some (Control.eval env e✝) =
+    Option.map (fun e => Control.eval (Value.empty :: env) e)
+      (findArm (if x < y then 0 else if x = y then 1 else 2) arms)
+delivery/Guard.lean:33:14: error: Tactic `rfl` failed: The left-hand side
+  none
+is not definitionally equal to the right-hand side
+  Option.map (fun e => Control.eval (Value.empty :: env) e) (findArm (if x < y then 0 else if x = y then 1 else 2) arms)
+
+case h_3
+P : Program
+env : List Value
+s sc : Site
+l r : Expr
+arms : List (Nat × Expr)
+v : Value
+h : Eval P env (Expr.caseOf s (Expr.prim sc PrimOp.compare l r) order arms none) v
+hn : v ≠ Value.none
+next : Control
+hb : Val P next v
+x y : Nat
+hl : Eval P env l (Value.nat x)
+hr : Eval P env r (Value.nat y)
+hw : Eval P env (Expr.prim sc PrimOp.compare l r) (orderOf x y)
+ha : analyse env order arms none (orderOf x y) = some next
+hwn : orderOf x y ≠ Value.none
+x✝ els✝ : Option Expr
+heq✝¹ : findArm (if x < y then 0 else if x = y then 1 else 2) arms = none
+heq✝ : none = none
+⊢ none =
+    Option.map (fun e => Control.eval (Value.empty :: env) e)
+      (findArm (if x < y then 0 else if x = y then 1 else 2) arms)
+delivery/Guard.lean:99:19: warning: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [kOrder, heq, findArm] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+delivery/Guard.lean:102:28: warning: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tv, heq] at h ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.Invert.compareNatural' depends on axioms: [propext]
+'LoomE3.Invert.compareCaseInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Invert.guardInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Invert.cmpGuardInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+elapsed=0.668s peakRSS_KiB=511540 exit=1

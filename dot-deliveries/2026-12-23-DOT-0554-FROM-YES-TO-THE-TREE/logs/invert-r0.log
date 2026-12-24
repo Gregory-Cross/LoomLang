@@ -1,0 +1,73 @@
+delivery/Invert.lean:155:31: error: Tactic `contradiction` failed
+
+case h_2
+P : Program
+k : List Frame
+v : Value
+env : List Value
+s✝ : Site
+i✝ : Nat
+x✝ : Option Value
+heq✝ : env[i✝]? = none
+h : Plan.halt End.malformed = Plan.halt (End.returned v)
+⊢ Answer P (Control.eval env (Expr.loc s✝ i✝)) k v
+delivery/Invert.lean:159:51: error: Tactic `contradiction` failed
+
+case h_2
+P : Program
+k : List Frame
+v : Value
+env : List Value
+s : Site
+op : Op
+done : List Value
+x✝ : Option (Quote × Control)
+heq✝ : op.event done = none
+h : Plan.halt End.malformed = Plan.halt (End.returned v)
+⊢ Answer P (Control.obtain env s op done []) k v
+delivery/Invert.lean:164:6: error: Tactic `contradiction` failed
+
+case h_1
+P : Program
+k : List Frame
+v : Value
+f : Nat
+args : List Value
+x✝ : Option Def
+heq✝ : P.defs[f]? = none
+h : Plan.halt End.malformed = Plan.halt (End.returned v)
+⊢ Answer P (Control.transfer f args) k v
+delivery/Invert.lean:167:23: error: Tactic `contradiction` failed
+
+case h_2
+P : Program
+k : List Frame
+v : Value
+f : Nat
+args : List Value
+x✝² : Option Def
+d✝ : Def
+heq✝² : P.defs[f]? = some d✝
+x✝¹ : Body
+rs✝ : List Rule
+heq✝¹ : d✝.body = Body.ruled rs✝
+x✝ : Option (List Value × Expr)
+heq✝ : firstMatch rs✝ args = none
+h : Plan.halt (End.failed f args) = Plan.halt (End.returned v)
+⊢ Answer P (Control.transfer f args) k v
+delivery/Invert.lean:174:21: error: Tactic `contradiction` failed
+
+case h_2
+P : Program
+v x : Value
+fs : List Frame
+env✝ : List Value
+c✝ : Choice
+arms✝ : List (Nat × Expr)
+els✝ : Option Expr
+x✝ : Option Control
+heq✝ : analyse env✝ c✝ arms✝ els✝ x = none
+h : Plan.halt End.malformed = Plan.halt (End.returned v)
+⊢ Answer P (Control.ret x) (Frame.arms env✝ c✝ arms✝ els✝ :: fs) v
+'LoomE3.Invert.runsVal' depends on axioms: [propext, sorryAx, Quot.sound]
+elapsed=4.731s peakRSS_KiB=526832 exit=1

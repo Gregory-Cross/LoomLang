@@ -1,0 +1,42 @@
+delivery/Guard.lean:34:2: error: unsolved goals
+case h_2.refl
+P : Program
+env : List Value
+s sc : Site
+l r : Expr
+arms : List (Nat × Expr)
+v : Value
+h : Eval P env (Expr.caseOf s (Expr.prim sc PrimOp.compare l r) order arms none) v
+hn : v ≠ Value.none
+x y : Nat
+hl : Eval P env l (Value.nat x)
+hr : Eval P env r (Value.nat y)
+hw : Eval P env (Expr.prim sc PrimOp.compare l r) (orderOf x y)
+hwn : orderOf x y ≠ Value.none
+x✝ els✝ : Option Expr
+e✝ : Expr
+heq✝¹ : findArm (if x < y then 0 else if x = y then 1 else 2) arms = none
+heq✝ : none = some e✝
+hb : Val P (Control.eval env e✝) v
+⊢ ∃ x y e,
+    Eval P env l (Value.nat x) ∧
+      Eval P env r (Value.nat y) ∧ findArm (kOrder x y) arms = some e ∧ Eval P (Value.empty :: env) e v
+delivery/Guard.lean:94:19: warning: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [kOrder, heq, findArm] at he
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+delivery/Guard.lean:97:28: warning: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [tv, heq] at h ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.Invert.compareNatural' depends on axioms: [propext]
+'LoomE3.Invert.compareCaseInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Invert.guardInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Invert.cmpGuardInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+elapsed=0.654s peakRSS_KiB=511540 exit=1

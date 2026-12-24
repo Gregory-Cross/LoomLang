@@ -1,0 +1,32 @@
+delivery/Finish.lean:23:70: error: unexpected token '|'; expected rcasesPat
+delivery/Finish.lean:23:6: error: Unexpected syntax
+  failed to pretty print term (use 'set_option pp.rawOnError true' for raw representation)
+delivery/Finish.lean:15:42: error: unsolved goals
+n lim g : Nat
+fs : List Value
+len : Nat
+hn : 1 < n
+hg : g < n
+hlen : len = fs.length
+child :
+  ∀ (q : Nat),
+    q < n → ∀ (cert p : Value), Eval program [Value.nat q, cert] primeBody (Value.case truth 1 p) → TreeGood q cert
+i prev acc : Nat
+ha : acc ≤ lim
+outPayload : Value
+h : Eval program (REnv n lim g fs i prev acc len) rowsBody (Value.case truth 1 outPayload)
+all :
+  ∀ (d i prev acc : Nat) (p : Value),
+    len - i = d →
+      acc ≤ lim →
+        Eval program (REnv n lim g fs i prev acc len) rowsBody (Value.case truth 1 p) →
+          TreeRows n lim g fs len i prev acc
+⊢ TreeRows n lim g fs len i prev acc
+delivery/Finish.lean:37:36: error: unexpected token '|'; expected rcasesPat
+delivery/Finish.lean:37:4: error: Unexpected syntax
+  failed to pretty print term (use 'set_option pp.rawOnError true' for raw representation)
+'LoomE3.ShelfPrime.rowsTreeInv' depends on axioms: [propext, sorryAx]
+'LoomE3.ShelfPrime.primeTreeInv' depends on axioms: [propext, sorryAx]
+'LoomE3.ShelfPrime.extractAll' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfPrime.ordinaryYesPrime' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+elapsed=1.223s peakRSS_KiB=1629432 exit=1
