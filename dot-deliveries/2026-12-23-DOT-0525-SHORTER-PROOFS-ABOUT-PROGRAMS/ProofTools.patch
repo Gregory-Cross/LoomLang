@@ -1,0 +1,260 @@
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/ProofTools.lean
+@@ -0,0 +1,75 @@
++import LoomE3.Programs.Loop
++namespace LoomE3
++namespace ProofTools
++/-- An exact price and selected branch for a ruled function. -/
++def RuleResult (P : Program) (rs : List Rule) (args : List Value) (v : Value) (p : Pair) : Prop :=
++  ∃ env e, firstMatch rs args = some (env,e) ∧ Computes P env e v p
++
++theorem ruled {P env s f es vs d rs v p q}
++    (hs : Obtains P env es vs p) (hd : P.defs[f]? = some d)
++    (hb : d.body = .ruled rs) (hr : RuleResult P rs vs v q) :
++    Computes P env (.call s f es) v (p + callQuote.price + q) := by
++  obtain ⟨_,_,hm,hc⟩ := hr
++  exact computes_call_ruled hs hd hb hm hc
++
++/-- A pair field on a local followed by further reasoning. -/
++def readField (s a i : Site) (j k : Nat) : Expr :=
++  .get s (.loc a j) (.lit i (.nat k))
++def fieldPrice (k : Nat) : Pair :=
++  localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits k) 0)
++theorem field {P env s a i j k vs v}
++    (h : env[j]? = some (.tuple vs)) (hv : vs[k]? = some v) :
++    Computes P env (readField s a i j k) v (fieldPrice k) :=
++  computes_get_inside (computes_loc h) computes_lit hv
++
++/-- A single successful comparison branch and its common else. Choice of branch is positional. -/
++theorem compareLT {P env s c l r yes no x y p q u v w z}
++    (hl : Computes P env l (.nat x) p) (hr : Computes P env r (.nat y) q)
++    (hy : x < y → Computes P (Value.empty :: env) yes v u)
++    (hn : ¬ x < y → Computes P env no z w) :
++    Computes P env (.caseOf s (.prim c .compare l r) order [(0,yes)] (some no))
++      (if x < y then v else z) (p + q + (compareQuote x y).price + if x < y then u else w) := by
++  have h := computes_compare (s := c) hl hr
++  by_cases hx : x < y
++  · rw [ite_eq_left hx, ite_eq_left hx]; rw [orderOf_lt hx] at h
++    exact computes_caseOf h rfl (hy hx)
++  · rw [ite_eq_right hx, ite_eq_right hx]
++    by_cases he : x = y
++    · subst y
++      rw [orderOf_eq] at h
++      exact computes_caseOf h rfl (hn hx)
++    · rw [orderOf_gt (show y < x by omega)] at h
++      exact computes_caseOf h rfl (hn hx)
++
++/-- A single successful comparison branch and its common else. Choice of branch is positional. -/
++theorem compareEQ {P env s c l r yes no x y p q u v w z}
++    (hl : Computes P env l (.nat x) p) (hr : Computes P env r (.nat y) q)
++    (hy : x = y → Computes P (Value.empty :: env) yes v u)
++    (hn : ¬ x = y → Computes P env no z w) :
++    Computes P env (.caseOf s (.prim c .compare l r) order [(1,yes)] (some no))
++      (if x = y then v else z) (p + q + (compareQuote x y).price + if x = y then u else w) := by
++  have h := computes_compare (s := c) hl hr
++  by_cases hx : x = y
++  · rw [ite_eq_left hx, ite_eq_left hx]; subst y; rw [orderOf_eq] at h
++    exact computes_caseOf h rfl (hy rfl)
++  · rw [ite_eq_right hx, ite_eq_right hx]
++    by_cases he : x < y
++    · rw [orderOf_lt he] at h
++      exact computes_caseOf h rfl (hn hx)
++    · rw [orderOf_gt (show y < x by omega)] at h
++      exact computes_caseOf h rfl (hn hx)
++
++/-- Guards paid in order, last stay returns the claimed value. -/
++theorem guards {P e v q} {env : Nat → List Value} {cost : Nat → Pair} {n}
++    (steps : ∀ j, j < n → Passes P (env j) e (env (j+1)) e (cost j))
++    (last : Computes P (env n) e v q) :
++    Computes P (env 0) e v (upTo cost n + q) := loop steps last
++
++/-- A verified helper may be used at any remaining balance and stack: the exact charge is retained. -/
++theorem helper {P env s f es vs d e v p q}
++    (args : Obtains P env es vs p) (hd : P.defs[f]? = some d)
++    (hb : d.body = .plain e) (h : Computes P vs e v q) :
++    Computes P env (.call s f es) v (p + callQuote.price + q) :=
++  computes_call args hd hb h
++end ProofTools
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/SearchShort.lean
+@@ -0,0 +1,28 @@
++import LoomE3.Programs.ProofTools
++import LoomE3.Programs.Search
++namespace LoomE3.SearchShort
++open ProofTools Search
++theorem computes (x : Nat) (l : List Nat) (i : Nat) :
++ RuleResult program rules [.nat x,encode l,.nat i] (answer (firstFrom x l i)) (price x l i) := by
++ induction l generalizing i with
++ | nil => exact ⟨_,_,rfl,computes_lit⟩
++ | cons n l ih =>
++   refine ⟨_,_,rfl,?_⟩
++   simp only [firstFrom,price]
++   have h := compareEQ (s := at_ "t") (c := at_ "cmp") (computes_loc (P := program) (env := [.nat x, .tuple [.nat n, encode l], .nat i]) (s := at_ "x1") (i := 0) rfl)
++     (field (s := at_ "head") (a := at_ "c1") (i := at_ "n0") (j := 1) (k := 0) (vs := [.nat n, encode l]) (v := .nat n) rfl rfl)
++     (yes := .cas (at_ "found") option 1 (.loc (at_ "i1") 3)) (no := next)
++     (fun _ => computes_cas (computes_loc rfl))
++     (fun _ => ruled (obtains_cons (computes_loc rfl)
++        (obtains_two (field (j := 1) (k := 1) (vs := [.nat n, encode l]) rfl rfl) (computes_add (computes_loc (i := 2) (v := .nat i) rfl) computes_lit))) rfl rfl (ih (i+1)))
++   by_cases hx : x = n <;> simpa [hx, Search.body, Search.answer, Search.read, Search.lit, Search.field, readField, fieldPrice, Pair.add_assoc'] using h
++theorem correct (x : Nat) (l : List Nat) :
++    Price program none (.tuple [.nat x, encode l]) (entryQuote.price + entryPrice x l) ∧
++    ∀ k o, Runs program none (.tuple [.nat x, encode l]) k o → entryQuote.price + entryPrice x l ≤ k →
++      o.result = .returned (answer (l.idxOf? x)) ∧ total o.trace = entryQuote.price + entryPrice x l := by
++  refine program_returns rfl rfl ?_
++  have hc := computes x l 0
++  rw [firstFrom_eq, show (l.idxOf? x).map (· + 0) = l.idxOf? x by simp] at hc
++  exact ruled (obtains_cons (field rfl rfl) (obtains_two (field rfl rfl) computes_lit)) rfl rfl hc
++#print axioms correct
++end LoomE3.SearchShort
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Increasing.lean
+@@ -0,0 +1,118 @@
++import LoomE3.Programs.ProofTools
++import LoomE3.Programs.Search
++namespace LoomE3.Increasing
++open ProofTools
++def r (s : String) : Site := ⟨"run",s⟩
++def f (s : String) : Site := ⟨"first",s⟩
++def yes : Value := .case truth 1 .empty
++def no : Value := .case truth 0 .empty
++def advance : Expr :=
++ .call (r "again") 2 [readField (r "next") (r "cell2") (r "zero2") 2 0,
++                     readField (r "tail") (r "cell3") (r "one") 2 1]
++def body : Expr :=
++ .caseOf (r "test") (.prim (r "cmp") .compare (.loc (r "prev") 0)
++  (readField (r "head") (r "cell") (r "zero") 1 0)) order [(0,advance)] (some (.lit (r "no") no))
++def rules : List Rule :=
++ [⟨[.var,.con0 Search.list 0], .lit (r "yes") yes⟩,⟨[.var,.con1 Search.list 1 .var],body⟩]
++def firstBody : Expr :=
++ .call (f "go") 2 [readField (f "head") (f "cell") (f "zero") 0 0,
++                  readField (f "tail") (f "cell2") (f "one") 0 1]
++def firstRules : List Rule :=
++ [⟨[.con0 Search.list 0],.lit (f "yes") yes⟩,⟨[.con1 Search.list 1 .var],firstBody⟩]
++def entry : Expr := .call ⟨"main","call"⟩ 1 [.loc ⟨"main","arg"⟩ 0]
++def program : Program :=
++ ⟨[Search.list],[⟨"main",1,.plain entry⟩,⟨"first",1,.ruled firstRules⟩,⟨"run",2,.ruled rules⟩],0⟩
++theorem admitted : program.admitted = true := by decide
++def answerFrom (x : Nat) : List Nat → Value
++ | [] => yes
++ | y::ys => if x < y then answerFrom y ys else no
++def answer : List Nat → Value
++ | [] => yes
++ | x::xs => answerFrom x xs
++def priceFrom (x : Nat) : List Nat → Pair
++ | [] => literalQuote.price
++ | y::ys => localQuote.price + fieldPrice 0 + (compareQuote x y).price +
++    if x < y then fieldPrice 0 + fieldPrice 1 + callQuote.price + priceFrom y ys else literalQuote.price
++def bodyPrice : List Nat → Pair
++ | [] => literalQuote.price
++ | x::xs => fieldPrice 0 + fieldPrice 1 + callQuote.price + priceFrom x xs
++def price (xs : List Nat) : Pair := entryQuote.price + (localQuote.price + callQuote.price + bodyPrice xs)
++theorem step (x : Nat) (xs : List Nat) :
++ RuleResult program rules [.nat x,Search.encode xs] (answerFrom x xs) (priceFrom x xs) := by
++ induction xs generalizing x with
++ | nil => exact ⟨_,_,rfl,computes_lit⟩
++ | cons y ys ih =>
++   refine ⟨_,_,rfl,?_⟩
++   exact compareLT (computes_loc rfl) (field rfl rfl)
++     (fun _ => ruled (obtains_two (field rfl rfl) (field rfl rfl)) rfl rfl (ih y))
++     (fun _ => computes_lit)
++theorem first (xs : List Nat) :
++ RuleResult program firstRules [Search.encode xs] (answer xs) (bodyPrice xs) := by
++ cases xs with
++ | nil => exact ⟨_,_,rfl,computes_lit⟩
++ | cons x xs =>
++   exact ⟨_,_,rfl,ruled (obtains_two (field rfl rfl) (field rfl rfl)) rfl rfl (step x xs)⟩
++theorem correct (xs : List Nat) :
++ Returns program (Search.encode xs) (answer xs) (price xs) :=
++ program_returns_whole rfl rfl (ruled (obtains_one (computes_loc rfl)) rfl rfl (first xs))
++/-- Adjacent strictness is the mathematical invariant, independent of price. -/
++def StrictFrom (a : Nat) : List Nat → Prop
++ | [] => True
++ | b::bs => a < b ∧ StrictFrom b bs
++def StrictList : List Nat → Prop
++ | [] => True
++ | a::as => StrictFrom a as
++theorem from_iff (x : Nat) (xs : List Nat) : answerFrom x xs = yes ↔ StrictFrom x xs := by
++ induction xs generalizing x with
++ | nil => simp [answerFrom,StrictFrom]
++ | cons y ys ih =>
++   simp only [answerFrom,StrictFrom]
++   by_cases h : x < y
++   · simp [h,ih]
++   · simp [h,no,yes]
++theorem answer_iff (xs : List Nat) : answer xs = yes ↔ StrictList xs := by
++ cases xs with
++ | nil => simp [answer,StrictList]
++ | cons x xs => exact from_iff x xs
++theorem from_all (x : Nat) (xs : List Nat) (h : StrictFrom x xs) :
++    ∀ y ∈ xs, x < y := by
++  induction xs generalizing x with
++  | nil => simp
++  | cons y ys ih =>
++    intro z hz
++    simp only [StrictFrom] at h
++    simp only [List.mem_cons] at hz
++    rcases hz with rfl | hz
++    · exact h.1
++    · exact Nat.lt_trans h.1 (ih y h.2 z hz)
++theorem pairwise_iff (xs : List Nat) :
++    StrictList xs ↔ xs.Pairwise (· < ·) := by
++  induction xs with
++  | nil => simp [StrictList]
++  | cons x xs ih =>
++    rw [List.pairwise_cons]
++    constructor
++    · intro h
++      refine ⟨from_all x xs h, ih.mp ?_⟩
++      cases xs with
++      | nil => trivial
++      | cons y ys => exact h.2
++    · rintro ⟨ha,hb⟩
++      cases xs with
++      | nil => trivial
++      | cons y ys =>
++        exact ⟨ha y (by simp),ih.mpr hb⟩
++theorem exact_spec (xs : List Nat) :
++    answer xs = yes ↔ xs.Pairwise (· < ·) :=
++    (answer_iff xs).trans (pairwise_iff xs)
++theorem encode_ok (xs : List Nat) : (Search.encode xs).ok program = true := by
++  induction xs with
++  | nil => rfl
++  | cons x xs ih => simp only [Search.encode, Value.ok, Value.allOk, ih]; rfl
++theorem enters (xs : List Nat) : program.enters none (Search.encode xs) = true := by
++  simp only [Program.enters, Bool.and_eq_true]
++  exact ⟨⟨⟨admitted, encode_ok xs⟩, by decide⟩, rfl⟩
++#print axioms correct
++#print axioms exact_spec
++#print axioms enters
++end LoomE3.Increasing
+--- a/reference/lean/E3/LoomE3.lean
++++ b/reference/lean/E3/LoomE3.lean
+@@ -13,3 +13,6 @@
+ import LoomE3.Names.Memory
+ import LoomE3.Names.Compare
+ import LoomE3.Decode
++import LoomE3.Programs.ProofTools
++import LoomE3.Programs.SearchShort
++import LoomE3.Programs.Increasing
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -62,3 +62,8 @@
+ Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
+ 
+ `compare.py --evaluator PROGRAM` also asks a built reference evaluator, and with `--starts checks/programs.jsonl` it does so for the six programs; `checks/build_reference.py FOLDER` builds one on Linux with OCaml 4.14 or later. An evaluator that still has the earlier rule for names is compared with `e3run --earlier`. When the pages change: read the change, bring text and quotations up to it, then pin the new digests in `checks/pins.json`.
++
++## Reusable priced proof examples (candidate)
++- Programs/ProofTools.lean: checked comparison, field and ruled-call combinators, with loop adapter.
++- Programs/SearchShort.lean: same search program and exact price, reduced proof plumbing.
++- Programs/Increasing.lean: a list is strictly increasing precisely when its program returns truth.1 at the derived exact price.
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -111,3 +111,7 @@
+ ## What the theorems do not say
+ 
+ They speak of the definitions in `LoomE3`. That these say what the pages say is not a theorem: it rests on the quotations beside the definitions, on CHOICES.md, and on the comparison with the reference evaluator. The rules are proved sound; that they suffice for every finished run is not proved.
++
++### Reusing exact proof steps
++SearchShort.correct proves the existing Search correctness statement (every natural and natural list; no schedule) with unchanged price and source program.
++Increasing.correct proves Returns on every encoded finite natural list, at the exact recursive price; Increasing.enters verifies admission and Increasing.exact_spec identifies truth.1 with pairwise strict increase. Other shaped inputs and scheduled interruption are outside these theorem claims. A too-small allowance is not claimed to return a value.
