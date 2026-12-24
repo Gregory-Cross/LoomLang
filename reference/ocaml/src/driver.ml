@@ -45,7 +45,8 @@ let standard_input k text =
     | _ -> argument_error k "byte count" in
   if ((* guard Int stdin-size-low *)size (* compare *)<(* with *) 0(* end guard *)) then argument_error k "byte count";
   if ((* guard Int stdin-size-high *)size (* compare *)>(* with *) input_bound(* end guard *)) then
-    argument_error k (Printf.sprintf "a start of more than %d bytes" input_bound);
+    (* The edition refuses such a document, so this is no wrong command: the words are those of every refusal. *)
+    (prerr_endline (Printf.sprintf "program: a start of more than %d bytes" input_bound); exit 2);
   set_binary_mode_in stdin true;
   match In_channel.really_input_string stdin size with
   | None -> argument_error k "standard input ends before the stated byte count"

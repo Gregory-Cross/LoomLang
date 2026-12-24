@@ -136,6 +136,16 @@ Each case contributes one, including option.0 of a nonempty payload. Case format
 
 Use `no-external-interruption` or a schedule object with `selection` naming a priced site and positive visit, `cause` a string and `after` one of `before-quote`, `hold` and `commit`. Stop before header reads or argument assignment, after full hold with release, or after publishing the debit and any selected sample, respectively. A stage never reached cannot fire.
 
+**`a4-pair`.** Read it as `a3b-pair` with these differences. `prim` also takes `mul`, `divmod`, `shl`, `shr`, `and`, `or` and `xor`. Their rows, prices, phases and refusals are those of the text of the edition with multiplication, table E4-b. A division by zero is known by the header's zero mark, not by a name, and puts the standing zero into its result also if the pool has none. A division with a ≥ b carries out the schedule of the page on its price. Under every other profile the names stay document errors, except the `divmod` of `b8-pair`.
+
+The digits that a pass read stand as `digit_ranges`, for `add`, `sub` and `compare` as well. Each range is made from the reads of that pass and not from a formula. `digit_reads`, and `accesses` in the Stage of `add` and `sub`, are not written.
+
+Names are those of `a3b-pair`: the k-th value formed is value k, a computed zero too, and no line has `interned`.
+
+The steps of `and`, `or` and `xor` are R+1, and those of a division of a shorter number by a longer one are R (owner, 2026-12-23).
+
+Under a4-pair an operation can be paid for and still form a number wider than 8,000,000 binary digits (`digits_bound` in `src/program.ml`): a left shift or a product, and also any other number that `add`, `sub`, `shr`, `and`, `or`, `xor` or a division forms, since an admitted number may be wider. A division by zero forms no number and never meets the limit. This build doesn't form such a number. A division is held to it for each of its two numbers. It stops when the full pair is held and before the Stage, writes no further line of the record, names site, visit and width on stderr, and ends with exit 4. That is a limit of the build and no refusal: the run is incomplete, and no comparison counts it. It bounds the store and not the time: the time of a run grows with the square of the width, about 13 seconds for a shift to 200,000 digits and half a minute for a product of 20,000 by 10,000, so a paid shift just below the limit takes hours.
+
 ## Case analysis and rules
 
 Neither has an event or a price; each leaves `private-structure` records.
