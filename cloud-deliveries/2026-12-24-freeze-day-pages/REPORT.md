@@ -40,7 +40,7 @@ After row 16 of DAY.md, since 01 links to edition 4's FREEZE.md: `first-hour` 01
 4. The 60 starts behind the sentence: I counted B's logs and didn't run them again. New here: 26 starts of the shelf, the three kept ones and a 200-digit prime of my own, all the same on both sides.
 5. If the frozen bytes differ from this series, run `a4_real.py` before 06 goes in.
 6. Left as they are: `playground/README.md`, `reference/lean/E4/README.md:131`, WHERE-TO-PICK-UP and DESIGN-EXPLAINED ([01-base-walk.md](01-base-walk.md), rows 16, 17, 24, 25, 30 to 32).
-7. I had opened A's patches before the walk through the base. A fresh reader who hadn't made that walk.
+7. I had opened A's patches before the walk through the base. So that walk was made by a fresh reader who had not seen them.
 
 **NOT RUN:** Windows and the pinned compiler; the playground in a browser (its code was asked in Node, by a visitor and by the reader of the base); `compiler/check_pins.py`; edition 4's set on the evaluator (its small half was run by the reader of the base); patches 03 and 04 of `first-hour`; people as visitors, all four readers were models.
 
