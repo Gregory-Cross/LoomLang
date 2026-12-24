@@ -1,39 +1,45 @@
 # Where a compiled program's time goes
 
-**For the owner. One page; nothing is decided. It is only about runs without their record.** With the record on, writing it takes 97 % of the time, and nothing on this page but the last line of the table is felt there.
+**For the owner. Nothing is decided.** Normally a compiled program writes its record, and that takes 97 % of its time. This page looks at the other 3 %: what a run costs if it writes **no** record.
 
-**In short:** the exact prices aren't what makes us slow. Computing a price and checking it costs next to nothing. What costs is the care around each step, and a compiler setting that forbids the C compiler to tidy up.
+**In short:** exact prices aren't what makes us slow. The formulas for them take 1 % of the time. What takes long is the care around each step, and that the C compiler is told not to optimise.
 
 ## Where the time goes
 
-Six programs, two inputs each, one to six seconds long:
+Six programs, two inputs each, most of them one to six seconds long. Average of the twelve runs:
 
 | | Share of the time |
 |---|---:|
-| computing with the numbers | 33 % (0 to 97 %, the longer the numbers the more) |
-| carrying out a payment: opening the step, booking it, closing it | 23 % |
-| keeping account of who still needs which value | 21 % |
-| asking "is there enough left?" | 8 % |
-| everything else, starting included | 15 % |
+| computing with the numbers (almost nothing with small numbers, almost everything with very long ones) | 33 % |
+| carrying out each payment | 23 % |
+| keeping account of which values are still needed | 21 % |
+| asking whether enough work and construction is left | 8 % |
+| everything else: calls, choices, memory, prices, the start | 15 % |
 
-Some of it buys nothing. The allowance is stored as text and read again, digit by digit, at every question. The length of a sum is found one binary digit at a time.
+Some of it buys nothing. The allowance is kept as text and read again, digit by digit, each time somebody asks what is left. The length of a sum is found one binary digit at a time.
 
-**How far could it go?** I wrote one program by hand in plain C, with exactly the same payments. It takes a hundredth of a second where ours takes three: about 300 times less.
+**How far could it go?** I wrote one of the programs by hand in C, with exactly the same payments. It takes a hundredth of a second where ours takes three seconds: some 300 times less.
 
 ## Three changes
 
-Time of a run, if today's is 100:
+How long a run takes, if today it takes 100:
 
-| | Without the record | With it | What it costs |
+| | Without the record | With the record | What it costs |
 |---|---:|---:|---|
-| 1. count in larger steps, read the allowance once, no needless clearing (patches 1, 2, 4) | about 70; from 33 (long numbers) to 90 | 100 | about 90 lines, a second reader, new fingerprints for every compiled program |
-| 2. let the C compiler optimise our library, for runs without a record only (patch 5, on top of 1) | about 42; from 20 (long numbers) to 51 | 100 | 5 lines. Such a run counts as a claim and not as evidence, so little rests on it |
-| 3. the same setting for runs with a record too | – | about 55 to 60 | nearly no lines, but all checks of the finished Windows program are made for today's setting and would have to be done again |
+| **1.** Count in larger steps, read the allowance once, stop clearing what is empty | about 70 | 100 | about 100 lines, and somebody else must read them |
+| **2.** On top of 1: let the C compiler optimise our library, only for runs without a record | about 42 | 100 | 5 lines |
+| **3.** The same setting also for runs with a record | – | about 57 | few lines. But the checks of the finished Windows program are made for today's setting and must be done again |
 
-Every record, answer, price and ending stayed the same in all comparisons, some 1,600 runs for each change. The proof about our C texts stays as it is. The trials that it leans on would have to be run again.
+With long numbers 1 and 2 bring more: down to 33 and 20. The setting helps with the record too, because writing the record is also work of our library.
+
+Records, answers, prices and endings stayed the same in every comparison, at least 1,600 runs for each change. The proof about our compiled programs needs no change, but the tests of what it takes for granted must be run again.
 
 ## Would I do them now?
 
-- **1 and 2: yes, but only if you say yes to runs without a record.** That question is on the page of `short-run`. Without it they bring nothing. And not before edition 4 is frozen, since its install page checks the folder that they change.
-- **3: no, not now.** With a record there is something better: write each line once instead of twice (`short-run`, second patch). It saves 36 % and leaves the setting alone.
-- **More than that: no.** Even with 1 and 2 we stay some 150 times away from the version by hand. The rest would need a compiler that writes different, cleverer programs, and a new proof for them. That is a project, not a patch, and speed isn't our first aim.
+- **1 and 2: only if you want runs without a record at all, and then yes, after edition 4 is frozen.** With the record nobody would notice them.
+- **3: not now.** There is a finished proposal that writes each line of the record once instead of twice. It brings 100 down to about 64: a little less than change 3, but without touching the setting. It should come first.
+- **More: no.** Even after 1 and 2 the program by hand is some 150 times faster. To come closer, the compiler would have to write different programs, and those would need a new proof. Speed isn't our first aim.
+
+**What you give up in a run without a record:** the list of steps. You get answer and price, but nobody can check them step by step; such a run is a claim and no evidence. It is good for trying many inputs quickly and then making the record of the few that matter. That question, yes or no, is on the owner's page of the branch `claude/cloud-2026-12-24-short-run`, and so is the proposal named under 3.
+
+*For the team: change 1 is patches 1, 2 and 4, change 2 is patch 5; patch 3 brought too little.*
