@@ -43,7 +43,8 @@ standard input, which has exactly BYTES bytes. OBSERVER is ordinary or linked-ex
 not used. A record that is longer than 1024 MiB is not printed, not even a part of it.
 
 Exit codes: 0 the run ended or has a report before entry, 1 the command or a file failed,
-2 the document is refused or does not have BYTES bytes, 3 one of the three limits was reached.";
+2 the document is refused or does not have BYTES bytes, 3 one of the three limits was reached,
+or the memory was too small for the record.";
 
 struct Options {
     linked_exact: bool,
@@ -111,6 +112,9 @@ fn record_options() -> Option<(Observer, String)> {
 
 /// Prints the event record of the document on standard input, all of it or nothing.
 fn record(observer: Observer, bytes: &str) -> Result<(), Failure> {
+    // First the buffer of the output, since the exit after a failed allocation asks for it too.
+    let mut out = io::stdout().lock();
+    memory::end_when_exhausted();
     let mut text = Vec::new();
     io::stdin().read_to_end(&mut text)?;
     if text.len().to_string() != bytes {
@@ -123,7 +127,6 @@ fn record(observer: Observer, bytes: &str) -> Result<(), Failure> {
         Decision::Report(report) => record::report(&start, observer, &report)?,
         Decision::Enter(choices) => record::run(&start, &choices, observer)?,
     };
-    let mut out = io::stdout().lock();
     out.write_all(&lines)?;
     Ok(out.flush()?)
 }
