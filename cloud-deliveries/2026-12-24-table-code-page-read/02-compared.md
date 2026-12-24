@@ -28,4 +28,4 @@ More than I expected: `rawMain`, what program 14 returns on any input whatever.
 | 5 "cheaper" as a measurement | yes. The formula 8·N work, N construction for N exclusive ors is marked as a count by hand; it agrees with my runs |
 | 6 a no proves nothing | said |
 
-One thing was in no text: 2 xor 0 is 1 in the old program and 2 in the new one, and the proof needs that only bits come so far. The report says it; the README does now.
+One thing to know: 2 xor 0 is 1 in the old program and 2 in the new one, and the proof needs that only bits come so far. The report says it; the README does now.
