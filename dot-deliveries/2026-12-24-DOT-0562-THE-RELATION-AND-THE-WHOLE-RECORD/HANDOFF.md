@@ -1,0 +1,4 @@
+Status: PARTIAL — 1266/1266 entire direct byte records + five synthetic whole references, 100k paid-tail both observers streaming hashes exact, 74 host schedule offers exact, six Lean natural-add projected lemmas. Two outside machine envelope, complete R+ and actual C/compiler proof remain open.
+Lessons: pages can suffice for independent byte printer; separate source/abstract-machine/printer mismatches, avoid hiding physical resource guards as reference results; verify exact wire bytes not only accounting.
+New ideas: use standalone wire prediction as bounded certificate and hash-stream for deep runs, formalize macro then cursor refinement while deleting derived ghost fields only with proofs.
+Subagents: max lead and independent max blind first-ten reader, five prefixes50/50 exact against printer/actual reference. No Git writes or user PC changes.
