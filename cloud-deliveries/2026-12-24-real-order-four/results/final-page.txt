@@ -1,0 +1,491 @@
+
+#### The window
+
+#### A. Clone and fetch
+>>> New-Item -ItemType Directory $ROOT, $PRE | Out-Null   [10:14:24]
+>>> git clone -q --branch main https://github.com/Gregory-Cross/LoomLang.git $REPO; Set-Location $REPO   [10:14:24]
+>>> git rev-parse HEAD                                                    # c6ef29ca759246421c4fe2946d47aae9620f1528. Another one: main has moved, stop   [10:14:25]
+c6ef29ca759246421c4fe2946d47aae9620f1528
+>>> git fetch -q origin $BRANCH; $A = git rev-parse FETCH_HEAD; $A        # 40 characters   [10:14:25]
+e65621480ec69d2b891c1029a6795f0852f71fd4
+>>> git archive --format=zip -o "$ROOT/d.zip" $A $DIR; $LASTEXITCODE      # 0   [10:14:25]
+0
+>>> Py -m zipfile -e "$ROOT/d.zip" "$ROOT/d"; $LASTEXITCODE               # 0   [10:14:25]
+0
+>>> Sums "$P/before"                                                      # 30 OK   [10:14:25]
+30 OK
+>>> Sums "$P/$FORM"                                                       # 8 OK   [10:14:26]
+8 OK
+>>> Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b   [10:14:26]
+8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
+
+#### B. Name and address for the commits
+>>> git log -5 --format='%an | %ae' | Sort-Object -Unique   [10:14:26]
+Claude A (Coordinator) | claude-a@loom.invalid
+Claude Eng (Installer) | claude-eng@loom.invalid
+>>> $WhoName = 'Claude A (Coordinator)'   [10:14:26]
+>>> $WhoMail = 'claude-a@loom.invalid'   [10:14:26]
+>>> foreach ($Who in 'user', 'author', 'committer') { git config "$Who.name" $WhoName; git config "$Who.email" $WhoMail }      # nothing   [10:14:26]
+>>> git config user.useConfigOnly true; git config commit.gpgsign false   # nothing   [10:14:26]
+>>> foreach ($V in 'GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT') { git var $V; @(git log $MAIN --format='%ae%n%ce') -ccontains ((git var $V) -replace '^.*<(.*)>.*$', '$1') }      # twice your name and address, each followed by True. With False don't go on: do B again   [10:14:26]
+Claude A (Coordinator) <claude-a@loom.invalid> 1798107266 +0000
+True
+Claude A (Coordinator) <claude-a@loom.invalid> 1798107266 +0000
+True
+
+#### C. The shelf
+>>> '01', '02', '03', '05' | ForEach-Object { Put $_ }; git write-tree    # 83b67c04b6603b5fa468591e1ad50a55d9e33654   [10:14:26]
+83b67c04b6603b5fa468591e1ad50a55d9e33654
+>>> Commit 'shelf'                                                        # committed shelf eea7147 a036be5 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b   [10:14:26]
+committed shelf eea7147 a036be5 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
+>>> Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0   [10:14:26]
+0
+
+#### D. The faster evaluator
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/0-probe" --probe; $LASTEXITCODE         # a path, then 0   [10:14:27]
+SCRATCH/final2/before/0-probe/build.json
+0
+>>> Put '06'; git write-tree                                              # 46fdce8ae1e690ff4e0a686bc5b618a5ee02adad   [10:14:30]
+46fdce8ae1e690ff4e0a686bc5b618a5ee02adad
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/1-regular"; $LASTEXITCODE               # built evaluator differs from the regular reference ..., then 1   [10:14:30]
+built evaluator differs from the regular reference. See SCRATCH/final2/before/1-regular/build.json
+1
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/1-probe" --probe; $LASTEXITCODE         # built evaluator differs from the probe reference ..., then 1   [10:14:32]
+built evaluator differs from the probe reference. See SCRATCH/final2/before/1-probe/build.json
+1
+>>> Py "$P/tools/pin.py" "$PRE/1-regular" "$PRE/1-probe"                  # four lines: regular, probe, run.py, written   [10:14:35]
+regular 2646768 14c3e159f536f3ede68db02604ac2d1ff91365a9678c268df3261bed4aff5d9b
+probe 3269264 3e0aebec5c474e25485a1df0d89073e23a091d9cfb07af9eccc68ff41f65d47b
+run.py 51cb55cdb40957b2ccecbc2e47aec767840688fbbb8021609626617b8e831fbc
+written
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/2-regular"; $LASTEXITCODE               # a path, then 0   [10:14:35]
+SCRATCH/final2/before/2-regular/build.json
+0
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/2-probe" --probe; $LASTEXITCODE         # a path, then 0   [10:14:37]
+SCRATCH/final2/before/2-probe/build.json
+0
+>>> Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0   [10:14:40]
+0
+>>> Py reference/ocaml/tools/source-gate/source_gate.py --sources "$PRE/2-probe" --base "$PRE/0-probe" --ocaml-root $TOOLS | Set-Content "$PRE/gate.json"; $LASTEXITCODE      # 0   [10:14:41]
+0
+>>> Py -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$PRE/gate.json"      # 0 2971   [10:14:54]
+0 2971
+>>> $ER = "$PRE/2-regular/evaluator.exe"; $EP = "$PRE/2-probe/evaluator.exe"; $T3 = 'compiler/m2/editions/E3/tests/run.py'   [10:14:54]
+>>> $HR = (Get-FileHash $ER).Hash.ToLower(); $HP = (Get-FileHash $EP).Hash.ToLower()   [10:14:54]
+>>> Py -I reference/ocaml/tests/kept.py $ER | Select-Object -Last 1       # PASS   [10:14:54]
+PASS
+>>> Py -I $T3 evaluator $ER $HR | Select-Object -Last 1                   # PASS   [10:15:08]
+PASS
+>>> Py -I $T3 evaluator $ER $HR renamed | Select-Object -Last 1           # PASS, renamed   [10:15:09]
+PASS, renamed
+>>> Py -I $T3 evaluator $EP $HP --probe | Select-Object -Last 1           # PASS, probe   [10:15:11]
+PASS, probe
+>>> Py -I $T3 evaluator $EP $HP --probe renamed | Select-Object -Last 1   # PASS, probe, renamed   [10:15:15]
+PASS, probe, renamed
+>>> $SUITES = (Py -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13   [10:15:20]
+13
+>>> foreach ($S in $SUITES) { foreach ($K in 'regular', 'probe') { Py reference/ocaml/run.py run --build "$PRE/2-$K" --out "$PRE/s-$K-$S" --suite $S | Out-Null; if ($LASTEXITCODE) { "FAILED $K $S" } } }      # nothing   [10:15:20]
+>>> Py contrib/second-set/run.py '--' $ER | Select-Object -Last 1         # PASS: 140 of 140 runs match, 140 in the set   [10:15:29]
+PASS: 140 of 140 runs match, 140 in the set
+>>> (Py examples/run.py all --evaluator $ER | Select-String '\| MATCH$' -CaseSensitive).Count      # a NOTE that this wasn't tried on Windows, then 28   [10:15:31]
+28
+>>> Push-Location contrib/second-set; Py test_runner.py; $LASTEXITCODE; Pop-Location               # Ran 15 tests, OK, 0   [10:15:36]
+test_a_damaged_set_runs_nothing (__main__.Tests.test_a_damaged_set_runs_nothing) ... ok
+test_a_renewed_digest_does_not_help (__main__.Tests.test_a_renewed_digest_does_not_help)
+Somebody empties the set, or adds, repeats or drops a line, and writes the new digest into run.py. ... ok
+test_bad_exit (__main__.Tests.test_bad_exit) ... ok
+test_cli_failure_codes (__main__.Tests.test_cli_failure_codes) ... ok
+test_crlf (__main__.Tests.test_crlf) ... ok
+test_early (__main__.Tests.test_early) ... ok
+test_only_the_whole_set_passes (__main__.Tests.test_only_the_whole_set_passes) ... ok
+test_public_is_never_a_pass (__main__.Tests.test_public_is_never_a_pass) ... ok
+test_public_line (__main__.Tests.test_public_line) ... ok
+test_size_limit (__main__.Tests.test_size_limit) ... ok
+test_space_and_quote (__main__.Tests.test_space_and_quote) ... ok
+test_stderr (__main__.Tests.test_stderr) ... ok
+test_time_limit (__main__.Tests.test_time_limit) ... ok
+test_unknown_case_refuses (__main__.Tests.test_unknown_case_refuses) ... ok
+test_unlaunchable (__main__.Tests.test_unlaunchable) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.581s
+
+OK
+0
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py; git status --short | Where-Object { $_ -cnotmatch '^[AM]  ' }      # nothing   [10:15:38]
+>>> Commit 'evaluator'                                                    # committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [10:15:38]
+committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+
+#### E. The proofs
+>>> '07', '08', '09', '10', '11', '12', '13', '14' | ForEach-Object { Put $_ }; Commit 'proofs'              # committed proofs b895186 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [10:15:38]
+committed proofs b895186 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+>>> Put 'more'; Commit 'more'                                             # committed more 8940013 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [10:15:38]
+committed more 8940013 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+>>> Set-Location "$REPO/reference/lean/E3"   [10:15:38]
+>>> foreach ($C in 'quotes', 'pins', 'build', 'compare') { Py "checks/$C.py" *> "$PRE/lean-$C.txt"; "$C exit $LASTEXITCODE" }      # four times exit 0   [10:15:38]
+quotes exit 0
+pins exit 0
+build exit 0
+compare exit 0
+>>> Set-Location "$REPO/reference/lean/E3-shelf"   [10:17:11]
+>>> Py checks/check.py; $LASTEXITCODE                                     # among others: build: passed; four lines "is that of the theorems"; kernel again: 40 files passed; at last 0   [10:17:11]
+build: passed in 43 s
+axioms: 965 theorems of this folder, with those that Lean generates; none rests on more than [propext,
+ Classical.choice,
+ Quot.sound]
+program: 10-pell-least-solution is that of the theorems, 9 definitions
+program: 09-shortest-walk is that of the theorems, 25 definitions
+program: 06-check-a-double is that of the theorems, 1 definitions
+program: 08-prime-proof-tree is that of the theorems, 12 definitions
+audit: passed
+kernel again: 40 files passed
+0
+>>> Py checks/check.py --faults | Select-Object -Last 1                   # 21 of 21 faults noticed   [10:18:30]
+21 of 21 faults noticed
+>>> Set-Location $REPO; git status --porcelain                            # nothing   [10:21:10]
+
+#### 0. Edition 4: check
+>>> Py --version                                                          # Python 3.12 or later: check_pins.py needs it   [10:21:10]
+Python 3.13.18
+>>> git status --porcelain                                                # nothing   [10:21:10]
+>>> $BASE = git rev-parse HEAD; $BASE                                     # 40 characters. "Back" needs them   [10:21:10]
+1776c2568447e09a4929277cc7dd335dbf580599
+>>> Set-Content "$ROOT/base.txt" $BASE                                    # so that a new window knows it   [10:21:10]
+>>> New-Item -ItemType Directory $WORK -Force | Out-Null   [10:21:10]
+>>> Sums "$P/$FORM"                                                       # 8 OK   [10:21:10]
+8 OK
+>>> Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [10:21:10]
+8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+>>> Test-Path $TOOLS                                          # True. The path must have no space   [10:21:10]
+True
+>>> New-Item -ItemType Directory $W, $N | Out-Null   [10:21:10]
+>>> git clone -q . $M; git -C $M checkout -q $BASE; $LASTEXITCODE                                  # 0   [10:21:10]
+0
+>>> Py compiler/check_pins.py; $LASTEXITCODE                                                       # last line 0. If not, it isn't the patches: stop   [10:21:12]
+repo {'outside, not judged': 250, 'equal': 210, 'inventory': 152} all inside pins equal, none unresolved
+0
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/main-probe" --probe; $LASTEXITCODE        # last line 0. The source gate compares with it   [10:21:12]
+SCRATCH/final2/four/w/main-probe/build.json
+0
+>>> Py compiler/m2/development/test_a1_import.py; $LASTEXITCODE                                    # last line 0   [10:21:15]
+F
+======================================================================
+FAIL: test_orders (__main__.Import.test_orders) [the comparer writes an E3 image, after the launcher]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "SCRATCH/final2/repo/compiler/m2/development/test_a1_import.py", line 82, in test_orders
+    self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '')
+
+First differing element 0:
+1
+0
+
+- (1, '')
+?  ^
+
++ (0, '')
+?  ^
+ : Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+    import launcher, machine
+  File "SCRATCH/final2/repo/compiler/m2/machine/launcher.py", line 3, in <module>
+    from live_channel import Channel
+  File "SCRATCH/final2/repo/compiler/m2/machine/live_channel.py", line 5, in <module>
+    import _winapi
+ModuleNotFoundError: No module named '_winapi'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.188s
+
+FAILED (failures=1)
+1
+
+#### 1. The patches
+>>> Step '1-evaluator' 'Teach the reference evaluator the seven operations of a4-pair, at the prices of edition 4' ($COMPARE + $PLAN)   [10:21:16]
+committed 1-evaluator 8be06e3 1dc8510 beb58f4 bb9c1c3 69f7669
+>>> Step '2-edition' 'Add edition 4: its page, members, division, descriptor and test set' ($SET + $PLAN + $SHAPES)   [10:21:18]
+committed 2-edition b0f96aa 1dc8510 beb58f4 bb9c1c3 69f7669
+>>> Step '3-compiler' 'Let compiled programs of a4-pair do the seven operations' ($WHOLE + $TABLES + $SHAPES + $COMPARE + $OLDGATE)   [10:21:59]
+committed 3-compiler b0f96aa 0691adc f44a889 2f95dd3 69f7669
+>>> Step '4-judges' 'Teach the comparers, the long rows and the gate to judge edition 4 as its page does' ($COMPARE + $GATE + "$D/broken_off_test.py")   [10:22:58]
+committed 4-judges b0f96aa fce6078 f44a889 d90c98a 69f7669
+>>> Step '5-last-place' 'Let a compiled program of a4-pair hand over a call of another definition in last place' ($SET + $WHOLE + $TABLES + $SHAPES + $COMPARE + $GATE + "$D/broken_off_test.py")   [10:23:09]
+committed 5-last-place 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> Step '6-design' 'Enter the decisions on edition 4 in the design and the register'   [10:24:46]
+committed 6-design 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> Step '7-lean' 'Add the Lean text of edition 4'   [10:24:46]
+committed 7-lean 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> Step '8-old-gaps' 'Add a kept test of edition 3 for what its frozen set cannot see'   [10:24:46]
+committed 8-old-gaps 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> git rev-parse "${BASE}^{commit}"; git diff --stat "$BASE" -- :/compiler/m2/editions/E1 :/compiler/m2/editions/E2 :/compiler/m2/editions/E3      # 40 characters, then nothing   [10:24:46]
+1776c2568447e09a4929277cc7dd335dbf580599
+>>> Select-String -Path "$E4/*.md" -Pattern PROPOSED -CaseSensitive                                        # nothing   [10:24:46]
+>>> git rev-list --count "$BASE..HEAD"                                                                     # 8   [10:24:46]
+8
+>>> Select-String -Path docs/design/*.md -Pattern 'RECORD NAME' -CaseSensitive                              # nothing   [10:24:46]
+
+#### 2. The evaluator's images
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/regular"; $LASTEXITCODE           # last line 1, before it "built evaluator differs from the regular reference". Expected this once   [10:24:46]
+built evaluator differs from the regular reference. See SCRATCH/final2/four/w/regular/build.json
+1
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/probe" --probe; $LASTEXITCODE     # last line 1, the same for the probe   [10:24:48]
+built evaluator differs from the probe reference. See SCRATCH/final2/four/w/probe/build.json
+1
+>>> Test-Path "$W/regular/evaluator.exe", "$W/regular/build.json", "$W/probe/evaluator.exe", "$W/probe/build.json"      # four times True. If not, the 1 had another cause: stop   [10:24:51]
+True
+True
+True
+True
+>>> Py "$P/tools/pin.py" "$W/regular" "$W/probe"                                                   # regular, probe, run.py, written   [10:24:51]
+regular 2734288 38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e
+probe 3350224 b97920ede848faa04be4bb3732350cf9541e7216665c6067cc1812fc00c99009
+run.py 3422f1ffaf6bd25d312c985dc18a1e49b4459f55c50e257729d54d433535bafc
+written
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/regular2"; $LASTEXITCODE          # last line 0   [10:24:51]
+SCRATCH/final2/four/w/regular2/build.json
+0
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/probe2" --probe; $LASTEXITCODE    # last line 0   [10:24:54]
+SCRATCH/final2/four/w/probe2/build.json
+0
+>>> Py compiler/check_pins.py; $LASTEXITCODE                                                       # last line 0   [10:24:57]
+repo {'outside, not judged': 250, 'equal': 211, 'inventory': 156} all inside pins equal, none unresolved
+0
+
+#### 3. The tests of the images, and the last commit
+>>> $U = "$W" -replace '\\', '/'; $BAD = 0; $E3 = 'compiler/m2/editions/E3/tests/run.py'   [10:24:58]
+>>> foreach ($K in 'regular2', 'probe2') { $C = "$U/$K/evaluator.exe {key} {observer} program-stdin {bytes}"; Py "$E4/tests/run.py" --set large --cmd $C; $BAD += $LASTEXITCODE; Py "$E4/tests/run.py" --set large --renamed --cmd $C; $BAD += $LASTEXITCODE }      # four times: 843 documents, 1686 runs: 1686 match ... Every run is a match   [10:24:58]
+843 documents, 1686 runs: 1686 match, 0 different, 0 incomplete. Every run is a match
+843 documents, 1686 runs: 1686 match, 0 different, 0 incomplete. 836 documents under other names. Every run is a match
+843 documents, 1686 runs: 1686 match, 0 different, 0 incomplete. Every run is a match
+843 documents, 1686 runs: 1686 match, 0 different, 0 incomplete. 836 documents under other names. Every run is a match
+>>> $H = (Get-FileHash "$W/regular2/evaluator.exe" -Algorithm SHA256).Hash.ToLower(); $J = (Get-FileHash "$W/probe2/evaluator.exe" -Algorithm SHA256).Hash.ToLower()   [10:25:31]
+>>> Py -I $E3 evaluator "$W/regular2/evaluator.exe" $H; $BAD += $LASTEXITCODE                      # last line PASS. "OTHER WORDS: 4 refusals of 2 documents" and a table before it are right, here and in the next three   [10:25:31]
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+    nothing here has judged their reasons: 2 different messages, and 0 refusals that don't show their kind
+ending                 expected   found
+100000 grounds                2       2
+2 grounds                    18      18
+3 grounds                     4       4
+4 grounds                     4       4
+5 grounds                     2       2
+7 grounds                     2       2
+analysis as operand          40      40
+cut construction             18      18
+cut work                     56      56
+document error              392     392
+failure                      12      12
+report                       64      64
+return                      180     180
+stop before-quote            24      24
+stop commit                  26      26
+stop hold                    24      24
+set ac52687f0596ff4e346a888ec97de81432be35d89b38496a5ad7ef25090803ee, program 38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e
+run.py dd8215b46fc66e2491468584ebca4f1b328b8178e80e81e421ec407ac44046ec, Python 3.13.18
+evaluator: 434 documents in the set, 434 ran under both observers, 0 failed, 0 not run; 1 s
+PASS
+>>> Py -I $E3 evaluator "$W/regular2/evaluator.exe" $H renamed; $BAD += $LASTEXITCODE              # PASS, renamed   [10:25:33]
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+    nothing here has judged their reasons: 2 different messages, and 0 refusals that don't show their kind
+ending                 expected   found
+100000 grounds                2       2
+2 grounds                    18      18
+3 grounds                     4       4
+4 grounds                     4       4
+5 grounds                     2       2
+7 grounds                     2       2
+analysis as operand          40      40
+cut construction             18      18
+cut work                     56      56
+document error              392     392
+failure                      12      12
+report                       64      64
+return                      180     180
+stop before-quote            24      24
+stop commit                  26      26
+stop hold                    24      24
+set ac52687f0596ff4e346a888ec97de81432be35d89b38496a5ad7ef25090803ee, program 38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e
+run.py dd8215b46fc66e2491468584ebca4f1b328b8178e80e81e421ec407ac44046ec, Python 3.13.18
+evaluator, renamed: 434 documents in the set, 434 ran under both observers, 0 failed, 0 not run; 1 s
+PASS, renamed
+>>> Py -I $E3 evaluator "$W/probe2/evaluator.exe" $J --probe; $BAD += $LASTEXITCODE                # PASS, probe   [10:25:34]
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+    nothing here has judged their reasons: 2 different messages, and 0 refusals that don't show their kind
+ending                 expected   found
+100000 grounds                2       2
+2 grounds                    18      18
+3 grounds                     4       4
+4 grounds                     4       4
+5 grounds                     2       2
+7 grounds                     2       2
+analysis as operand          40      40
+cut construction             18      18
+cut work                     56      56
+document error              392     392
+failure                      12      12
+report                       64      64
+return                      180     180
+stop before-quote            24      24
+stop commit                  26      26
+stop hold                    24      24
+set ac52687f0596ff4e346a888ec97de81432be35d89b38496a5ad7ef25090803ee, program b97920ede848faa04be4bb3732350cf9541e7216665c6067cc1812fc00c99009
+run.py dd8215b46fc66e2491468584ebca4f1b328b8178e80e81e421ec407ac44046ec, Python 3.13.18
+evaluator, probe: 434 documents in the set, 434 ran under both observers, 0 failed, 0 not run; 4 s
+PASS, probe
+>>> Py -I $E3 evaluator "$W/probe2/evaluator.exe" $J --probe renamed; $BAD += $LASTEXITCODE        # PASS, probe, renamed   [10:25:39]
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+    nothing here has judged their reasons: 2 different messages, and 0 refusals that don't show their kind
+ending                 expected   found
+100000 grounds                2       2
+2 grounds                    18      18
+3 grounds                     4       4
+4 grounds                     4       4
+5 grounds                     2       2
+7 grounds                     2       2
+analysis as operand          40      40
+cut construction             18      18
+cut work                     56      56
+document error              392     392
+failure                      12      12
+report                       64      64
+return                      180     180
+stop before-quote            24      24
+stop commit                  26      26
+stop hold                    24      24
+set ac52687f0596ff4e346a888ec97de81432be35d89b38496a5ad7ef25090803ee, program b97920ede848faa04be4bb3732350cf9541e7216665c6067cc1812fc00c99009
+run.py dd8215b46fc66e2491468584ebca4f1b328b8178e80e81e421ec407ac44046ec, Python 3.13.18
+evaluator, probe, renamed: 434 documents in the set, 434 ran under both observers, 0 failed, 0 not run; 4 s
+PASS, probe, renamed
+>>> Py "$D/a4_ends.py" --reference "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # "failed": []   [10:25:44]
+{"starts": 2, "runs": 12, "failed": []}
+>>> Py "$D/a4_storage.py" --reference "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE            # "failed": []   [10:25:44]
+{"starts": 7, "runs": 64, "failed": []}
+>>> Py "$D/e3_gaps.py" --evaluator "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # "cases": 470, "evaluator": true, "failed": []   [10:25:45]
+{"seconds": 1.8, "starts": 117, "of": 117, "cases": 470, "evaluator": true, "failed": []}
+>>> Py "$D/a4_texts.py" --cmd "$U/regular2/evaluator.exe {key} {observer} program-stdin {bytes}"; $BAD += $LASTEXITCODE      # 128 of 128 runs as they must be   [10:25:47]
+64 texts, 6 of them with white space that is allowed: 128 of 128 runs as they must be
+>>> Py "$D/a4_limit.py" "$W/regular2" "$N/limit"; $BAD += $LASTEXITCODE                            # {"cases": 23, "failed": [], "twins": 3, "unseen": []}   [10:25:48]
+{"cases": 23, "failed": [], "twins": 3, "unseen": []}
+>>> $SUITES = (Py -c "import sys; sys.path.insert(0,'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13   [10:25:57]
+13
+>>> foreach ($S in $SUITES) { foreach ($K in 'regular2', 'probe2') { Py reference/ocaml/run.py run --build "$W/$K" --out "$W/$K-$S" --suite $S; if ($LASTEXITCODE) { "STOP $K $S"; $BAD += 1 } } }      # 26 runs, no STOP   [10:25:57]
+b8 regular
+b8            102 runs, exits {0: 102}, records match, stderr match
+102 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b8 probe
+b8            102 runs, exits {0: 102}, records match, stderr match
+102 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b16 regular
+b16           132 runs, exits {0: 132}, records match, stderr match
+132 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b16 probe
+b16           132 runs, exits {0: 132}, records match, stderr match
+132 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+baseline regular
+baseline       94 runs, exits {0: 94}, records match, stderr match
+94 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+baseline probe
+baseline       94 runs, exits {0: 94}, records match, stderr match
+94 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+add-grid regular
+add-grid       36 runs, exits {0: 36}, records match, stderr match
+36 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+add-grid probe
+add-grid       36 runs, exits {0: 36}, records match, stderr match
+36 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b2 regular
+b2             36 runs, exits {0: 36}, records match, stderr match
+36 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b2 probe
+b2             36 runs, exits {0: 36}, records match, stderr match
+36 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b3 regular
+b3             56 runs, exits {0: 56}, records match, stderr match
+56 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b3 probe
+b3             56 runs, exits {0: 56}, records match, stderr match
+56 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b4 regular
+b4             82 runs, exits {0: 82}, records match, stderr match
+82 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b4 probe
+b4             82 runs, exits {0: 82}, records match, stderr match
+82 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b6 regular
+b6             76 runs, exits {0: 76}, records match, stderr match
+76 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b6 probe
+b6             76 runs, exits {0: 76}, records match, stderr match
+76 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b15 regular
+b15            84 runs, exits {0: 84}, records match, stderr match
+84 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b15 probe
+b15            84 runs, exits {0: 84}, records match, stderr match
+84 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b13 regular
+b13            72 runs, exits {0: 72}, records match, stderr match
+72 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b13 probe
+b13            72 runs, exits {0: 72}, records match, stderr match
+72 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b13-author regular
+b13-author     32 runs, exits {0: 32}, records match, stderr match
+32 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b13-author probe
+b13-author     32 runs, exits {0: 32}, records match, stderr match
+32 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b14 regular
+b14            86 runs, exits {0: 86}, records match, stderr match
+86 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b14 probe
+b14            86 runs, exits {0: 86}, records match, stderr match
+86 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+a3b regular
+a3b            48 runs, exits {0: 38, 'refused as bound': 10}, records match, stderr match
+48 runs in 1 suites, 0 suites with a difference
+5 of 5 starts that must be refused are refused
+a3b probe
+a3b            48 runs, exits {0: 38, 'refused as bound': 10}, records match, stderr match
+48 runs in 1 suites, 0 suites with a difference
+5 of 5 starts that must be refused are refused
+>>> cmd /c "py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources $W/probe2 --base $W/main-probe --ocaml-root $TOOLS > $W/gate.json"; $BAD += $LASTEXITCODE      # 0   [10:26:06]
+>>> Py -c "import json,sys; r=json.load(open(sys.argv[1])); print([r.get(k) for k in ('exit','in_scope_count','open_item_count','error')])" "$W/gate.json"      # [0, 0, NUMBER, None]. NUMBER is the one for the owner   [10:26:18]
+[0, 0, 2863, None]
+>>> $BAD                                                                                           # 0. Anything else: no commit   [10:26:18]
+0
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py   [10:26:18]
+>>> git commit -q -m 'Name the two images of the evaluator of edition 4'; $LASTEXITCODE            # 0   [10:26:18]
+0
+>>> git status --porcelain                                                                         # nothing   [10:26:18]
+>>> git diff --stat HEAD~1                                                                         # two files: stream_reference.py and run.py   [10:26:18]
+ compiler/m2/development/stream_reference.py | 2 +-
+ reference/ocaml/run.py                      | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+exit 0
