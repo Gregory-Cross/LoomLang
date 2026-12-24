@@ -1,0 +1,74 @@
+[
+  {
+    "id": "F1",
+    "why": "profile dispatch",
+    "before": "const PROFILES = [\"a3a-pair\", \"a3b-pair\", \"a4-pair\"];",
+    "after": "const PROFILES = [\"a3a-pair\", \"a3b-pair\"];",
+    "case": "all-mul-hold",
+    "field": "kind",
+    "sha256": "cf758e10a46c23aa997c6e29fd7f8ddb085429e8b878d3b740b795ae38bbdc16"
+  },
+  {
+    "id": "F2",
+    "why": "product reserve one too high",
+    "before": "R=a+b; T=R+8n*p; gamma=a*b+2n*R;",
+    "after": "R=a+b+1n; T=R+8n*p; gamma=a*b+2n*R;",
+    "case": "all-mul-hold",
+    "field": "paid",
+    "sha256": "b0fdcade900594c61664139783e2e4b2f3becfccd16bea60346017be0a55a769"
+  },
+  {
+    "id": "F3",
+    "why": "zero division fresh zero instead of standing",
+    "before": "this.form(tuple([this.zero,x]))",
+    "after": "this.form(tuple([this.form(natural(0n)).value,x]))",
+    "case": "divmod-0-0-F",
+    "field": "names",
+    "sha256": "16132ab0897697bb7442ecdab2e0594515cf4265b6416d04fa30cee70390ca63"
+  },
+  {
+    "id": "F4",
+    "why": "positive division names remainder before quotient",
+    "before": "const q=this.form(natural(x.value/y.value)).value;\n          const r=this.form(natural(x.value%y.value)).value;",
+    "after": "const r=this.form(natural(x.value%y.value)).value;\n          const q=this.form(natural(x.value/y.value)).value;",
+    "case": "all-short-before-quote",
+    "field": "names",
+    "sha256": "d3dd4859b27c7b1581711684564652970653bf8e85649943efbd39aaa84662b5"
+  },
+  {
+    "id": "F5",
+    "why": "zero shift pays an extra step",
+    "before": "R=1n;T=4n*bits(2n*(R+2n));gamma=1n;c=1n;",
+    "after": "R=1n;T=4n*bits(2n*(R+2n));gamma=2n;c=1n;",
+    "case": "all-shl-hold",
+    "field": "paid",
+    "sha256": "a10be705d0a60448ab0c5e1fcff80cc994919af838f5fa5610a41b0436757e11"
+  },
+  {
+    "id": "F6",
+    "why": "far right shift extra step",
+    "before": "gamma=near?b+R:1n;",
+    "after": "gamma=near?b+R:2n;",
+    "case": "all-far-hold",
+    "field": "paid",
+    "sha256": "03a52fb31b6711a464f1b0bed90cf2a1995902dd2e1849cad606b4315d7c1385"
+  },
+  {
+    "id": "F7",
+    "why": "xor yields or",
+    "before": "case \"xor\": return numbers ? this.form(natural(x.value^y.value))",
+    "after": "case \"xor\": return numbers ? this.form(natural(x.value|y.value))",
+    "case": "all-xor-before-quote",
+    "field": "outcome",
+    "sha256": "a7f76f05114d835a46674316ed7a6d1d878db26be3175e8323d447e730dccf12"
+  },
+  {
+    "id": "F8",
+    "why": "hold interruption consumes grant",
+    "before": "if (interrupt === \"hold\") return stop(\"interrupted hold\", { kind: \"stop\", cause: schedule.cause });",
+    "after": "if (interrupt === \"hold\") { this.work-=work; this.construction-=construction; return stop(\"interrupted hold\", { kind: \"stop\", cause: schedule.cause }); }",
+    "case": "all-mul-hold",
+    "field": "paid",
+    "sha256": "aabb9408075e81a6aa810686d99cd518c1fae9c14e2f996beec4d07acd9f4395"
+  }
+]

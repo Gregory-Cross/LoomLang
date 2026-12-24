@@ -1,0 +1,120 @@
+--- a/playground/app.js
++++ b/playground/app.js
+@@ -38,7 +38,7 @@
+ 
+   // ------------------------------------------------------------ expressions
+ 
+-  const OPERATOR = { add: " + ", sub: " − " };
++  const OPERATOR = { add: " + ", sub: " − ", mul: " × " };
+   const HOLE = Symbol("the value that is awaited");
+   const short = (value) => Loom.show(value, SHORT);
+ 
+@@ -83,7 +83,7 @@
+       case "tuple": add(box, "⟨", ...operands(), "⟩"); break;
+       case "case": add(box, `${site.choice}.${site.number}(`, operand(0), ")"); break;
+       case "call": add(box, `${site.target.name}(`, ...operands(), ")"); break;
+-      case "add": case "sub": add(box, operand(0), OPERATOR[site.op], operand(1)); break;
++      case "add": case "sub": case "mul": add(box, operand(0), OPERATOR[site.op], operand(1)); break;
+       case "let": case "case_of": {
+         const body = depth === 0 ? indent : inner;
+         const lines = block(site, drawn, body, depth);
+@@ -141,7 +141,7 @@
+ 
+   const BUILDS = {
+     tuple: "the tuple and one slot per field", case: "the label and its content", compare: "a new case of order",
+-    add: "the binary digits of the answer", sub: "the binary digits of the answer", length: "the binary digits of the answer",
++    mul: "the binary digits of the product", divmod: "the quotient, remainder and pair (zero division reuses its contents)", shl: "the binary digits of the shift", shr: "the binary digits of the shift", and: "the binary digits of the answer", or: "the binary digits of the answer", xor: "the binary digits of the answer", add: "the binary digits of the answer", sub: "the binary digits of the answer", length: "the binary digits of the answer",
+   };
+ 
+   const list = (items) => element("ul", "", ...items.map((item) => element("li", "", item)));
+@@ -182,13 +182,14 @@
+ 
+   function drawPrice(event, row) {
+     if (!event.price) {
+-      row("Price", "not worked out: the interruption came first");
++      row("Price", event.status === "incomplete" ? "not worked out: browser limit" : "not worked out: the interruption came first");
+       return;
+     }
+     const [work, construction] = event.price;
+-    const { parts } = Loom.quote(event.site.op, event.operands);
+-    row("Work", element("b", "", `${work}`), ` = ${parts.map(([label, amount]) => `${amount} (${label})`).join(" + ")}`);
+-    if (construction === null) row("Construction", `not measured, because work ran out first; between ${event.possible.low} and ${event.possible.high}`);
++    const { parts } = event.parts ? event : Loom.quote(event.site.op, event.operands, event.before[0]);
++    if (event.certified) row("Work", "too much work; a width certificate establishes it without computing the price");
++    else row("Work", element("b", "", `${work}`), ` = ${parts.map(([label, amount]) => `${amount} (${label})`).join(" + ")}`);
++    if (construction === null) row("Construction", event.possible?.members ? `not measured; possible sizes ${event.possible.members.join(", ")}` : event.possible ? `not measured; between ${event.possible.low} and ${event.possible.high}` : "not measured");
+     else if (construction === 0n) row("Construction", element("b", "", "0"), ", nothing new is built");
+     else row("Construction", element("b", "", `${construction}`), `, for ${BUILDS[event.site.op]}`);
+   }
+@@ -245,16 +246,19 @@
+       lines.push(element("b", "", "Result: "), element("span", "code", Loom.show(outcome.value, LONG)));
+     } else if (outcome.kind === "failure") {
+       lines.push(element("b", "", "Failed: "), `no rule of ${outcome.definition} fits (${outcome.arguments.map((v) => short(v)).join(", ")}).`);
++    } else if (outcome.kind === "incomplete") {
++      lines.push(element("b", "", "Incomplete browser run: "), outcome.cause, ". This is not a Loom allowance refusal.");
+     } else if (outcome.axis) {
+       const i = outcome.axis === "work" ? 0 : 1;
+-      lines.push(element("b", "", `Stopped: not enough ${outcome.axis}. `), `This step needs ${event.price[i]} and ${event.before[i]} is left. Nothing was taken for it.`);
++      lines.push(element("b", "", `Stopped: not enough ${outcome.axis}. `), event.certified ? "A width certificate shows the work cannot fit. Nothing was taken for it." : `This step needs ${event.price[i]} and ${event.before[i]} is left. Nothing was taken for it.`);
+     } else {
+       lines.push(element("b", "", "Interrupted: "), `${outcome.cause} (${event.status.replace("interrupted ", "at ")} of ${event.site.name}).`);
+     }
+     const paid = `Paid in all: ${start.grant.get("W") - run.work} work and ${start.grant.get("C") - run.construction} construction.`;
+     box.className = outcome.kind === "result" ? "good" : "bad";
+     box.replaceChildren(element("p", "", ...lines), element("p", "", paid));
+-    if (observer === "linked-exact") {
++    if (observer === "linked-exact" && outcome.kind === "incomplete") add(box, element("p", "", "Only a prefix ran; no completed linked-exact sample is claimed."));
++    else if (observer === "linked-exact") {
+       const { definition, occurrence, visit } = start.selection;
+       add(box, element("p", "", `Selected step ${definition}.${occurrence}, visit ${visit}: paid ${sample.debit[0]} work and ${sample.debit[1]} construction. Left right after it, or at the end if it was never paid: ${sample.available[0]} work and ${sample.available[1]} construction.`));
+     }
+@@ -272,7 +276,7 @@
+       let gives = event.value ? short(event.value) : "";
+       if (event.status !== "paid") gives = event.status;
+       const [work, construction] = event.price ?? ["", ""];
+-      const numbers = [work, construction ?? "?", ...event.after].map((n) => element("td", "n", `${n}`));
++      const numbers = [work ?? "proved too much", construction ?? "?", ...event.after].map((n) => element("td", "n", `${n}`));
+       const line = element("tr", event.number === at ? "current" : "", element("td", "", jump), element("td", "", drawOne(event.site, event.operands)), element("td", "code", gives), ...numbers);
+       if (event.number === at) line.setAttribute("aria-current", "step");
+       return line;
+@@ -335,9 +339,11 @@
+     at = step;
+     $("run").hidden = true;
+     $("problem").hidden = true;
++    $("edition").textContent = "Edition: not yet read";
+     try {
+       if (typeof source !== "string") throw source;
+       start = Loom.readStart(source);
++      $("edition").textContent = start.profile === "a4-pair" ? "Edition 4 (a4-pair)" : `Edition 3 (${start.profile})`;
+       const admitted = Loom.admit(start, $("linked").checked ? "linked-exact" : "ordinary");
+       if (admitted.refused) {
+         problem("Refused before the start. Nothing ran and nothing was paid.", element("p", "", factList(admitted.refused)));
+--- a/playground/index.html
++++ b/playground/index.html
+@@ -17,6 +17,7 @@
+       <h2 id="choose">Start</h2>
+       <p><label for="example">Example</label> <select id="example"></select></p>
+       <p id="about"></p>
++      <p id="edition" role="status">Edition: not yet read</p>
+       <details id="editor">
+         <summary>Start document (JSON): view, edit or open your own</summary>
+         <p>It holds the program, its input and the two allowances (<code>grant</code>: W is work, C is construction).</p>
+--- a/playground/examples.js
++++ b/playground/examples.js
+@@ -306,5 +306,16 @@
+         selection: ["main", "use", 1],
+       }),
+     },
++    {
++      id: "edition4-divmod",
++      title: "18. Edition 4: quotient and remainder",
++      text: "Divide 17 by 5. Edition 4 returns both answers as a pair, ⟨3,2⟩. Work pays for the digit steps and construction for two new naturals and their pair. Change the number 17 to 23 and run again. The operand widths stay 5 and 3, so the division still costs 95 work; the pair needs one more construction cell.",
++      document: start("edition4-divmod", {
++        profile: "a4-pair", pool: { number: 17, divisor: 5 }, input: "number", grant: { W: 300, C: 40 },
++        definitions: { main: { parameters: ["x"], root: "answer",
++          sites: { answer: ["prim","divmod",["left","right"]], left: ["local","main.x"], right: ["literal","divisor"] } } },
++        selection:["main","answer",1],
++      }),
++    },
+   ];
+ });

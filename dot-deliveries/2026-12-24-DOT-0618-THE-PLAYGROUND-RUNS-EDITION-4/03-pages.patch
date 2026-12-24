@@ -1,0 +1,71 @@
+--- a/playground/README.md
++++ b/playground/README.md
+@@ -1,33 +1,36 @@
+ # Loom playground
+ 
+-A page for stepping through runs of Loom, edition 3. Open `index.html` in a browser. There is nothing to install or build, and the page makes no network requests.
++A page for stepping through runs of Loom, editions 3 and 4. Open `index.html` in a browser. There is nothing to install or build, and the page makes no network requests.
+ 
+ Pick an example or open your own start document. The page shows the program in readable form (its own notation, since Loom has no written syntax yet) and goes forward and back one priced step at a time. For each step it shows the expression, its values, the names in scope, what waits for the answer, the price with its parts, and both allowances before and after. It ends with the result, or with the reason the run stopped. The left and right arrow keys step too, except in the document and in the list of examples.
+ 
+-This is a second evaluator, for looking and learning. It follows edition 3 as of commit `724fd4f`, with the decided rule for names. A formation gets the next number in its run, even when its contents are equal to an earlier value or one supplied by the document. Reading or selecting an existing value keeps its name. The price is unchanged. The labels `canonical` and `hash` of a start must be `K0` and `H0`. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
++This is a second evaluator, for looking and learning. The original edition 3 evaluator follows the frozen rules as of commit `724fd4f`, with the decided rule for names. A formation gets the next number in its run, even when its contents are equal to an earlier value or one supplied by the document. Reading or selecting an existing value keeps its name. The price is unchanged for edition 3. Edition 4 adds mul, divmod, shl, shr, and, or and xor under a4-pair, with the exact new work and construction rows. The page indicates the edition of each admitted start. The labels `canonical` and `hash` of a start must be `K0` and `H0`. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
+ 
+ | File | Content |
+ |---|---|
+ | `loom.js` | The evaluator: document checks, admission, prices, run. Written from the rules, not ported from the OCaml code. All numbers of the language are BigInt. |
+ | `app.js`, `index.html`, `style.css` | The page. |
+-| `examples.js` | 17 examples with explanations: 14 on `a3a-pair`, 3 on `a3b-pair`. |
++| `examples.js` | 18 examples with explanations: 14 on `a3a-pair`, 3 on `a3b-pair`, one on `a4-pair`. |
+ | [RULE-NOTES.md](RULE-NOTES.md) | Where the rules were unclear, and where the two evaluators disagreed. |
+ | `test/` | The comparison with the reference evaluator, and its output. |
+ 
+-## What worked before the naming change
++## What the page models
+ 
+-- Both edition 3 profiles, `a3a-pair` and `a3b-pair` (which adds case analysis and rules), both observers, scheduled interruptions, and the reports for a start that is refused before it runs.
+-- The playground agrees with the reference evaluator on all 200 files of `compiler/m2/editions/E3` (172 on `a3a-pair`, 28 on `a3b-pair`) and on the 38 starts inside `byte-cases.json`.
++- Edition 4 (a4-pair) and both edition 3 profiles, `a3a-pair` and `a3b-pair` (which adds case analysis and rules), both observers, scheduled interruptions, and the reports for a start that is refused before it runs.
++- The original edition 3 test history reported agreement on all 200 files of `compiler/m2/editions/E3` (172 on `a3a-pair`, 28 on `a3b-pair`) and on the 38 starts inside `byte-cases.json`.
+ 
+ ## What does not
+ 
+ - Only the public outcome and the priced steps are modelled. The private records (single reads, holds, evidence, `start_context`) are not, and the output is not byte for byte that of the reference.
+-- Profiles of earlier editions are refused.
++- Profiles other than a3a-pair, a3b-pair and a4-pair are refused.
+ - Very long values, programs and step lists are shown shortened. Allowances, and names outside a value, are not.
+-- "To the end" pauses after 100,000 steps or about two seconds. There is no limit on memory: a program that never ends takes more with each press.
++- "To the end" pauses after 100,000 steps or about two seconds. E4 also stops incomplete at the browser event or expensive-arithmetic limit described below. E3 retains its historical stepping behavior. Event history remains in memory to support stepping backward; the page makes no total-memory guarantee.
+ - Invisible characters, blanks other than the space, and characters that turn the writing direction are written out, such as `\u{202e}`. Right-to-left letters are drawn from left to right, so that they cannot move a number.
+ 
+ ## Tests
++
++The original edition 3 tables below are historical, not evidence of a new full replay. For the edition 4 extension see the separately bound Dot 0618 author report: the playground makes a reduced display record, not canonical event bytes. Browser limits or elapsed host time are not Loom allowance refusals. The new E4 page uses a 100,000 event and 1,000,000 bit/cell implementation limit for expensive arithmetic, and does not allocate the enormous result of a certified left-shift work refusal. Actual browser measurements must be distinguished from Node measurements.
++
+ 
+ ~~~
+ python3 test/build_reference.py --ocamlopt PATH --out NEW_FOLDER > test/build-results.txt
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -10,7 +10,9 @@
+ 2. Open the file `playground/index.html` in a browser. It works from your disk and asks nothing of the network.
+ 3. Under *Example*, choose "2. Adding two numbers". Press **Forward** until the end.
+ 
+-You see x + 2 computed for x = 5. Each step takes its price from two allowances: **work** pays for effort, **construction** pays for new values. Then choose example 3, the same program with less work. It stops before the addition, and says so.
++The page shows the edition of the start. You see x + 2 computed for x = 5. To edit the input, change the number in "five": 5 to 6, not the name five. Both operand widths stay the same, so work stays the same but construction increases. Each step takes its price from two allowances: **work** pays for effort, **construction** pays for new values. Then choose example 3, the same program with less work. It stops before the addition, and says so.
++
++For edition 4, choose example 18, "Edition 4: quotient and remainder". It uses a4-pair and divides 17 by 5, returning ⟨3,2⟩. Change 17 to 23 in the document and run again. Older E3 examples retain their profile and prices. A browser capacity stop is incomplete, not a program work or construction refusal.
+ 
+ To run a file of your own, open "Start document (JSON)" on the same page and choose your file beside **Open a file**. Take [first.json](first.json) as a trial: it is the same x + 2.
+ 
+--- a/docs/start/SHEET.md
++++ b/docs/start/SHEET.md
+@@ -2,7 +2,7 @@
+ 
+ *Which expressions are there, and what do they cost?*
+ 
+-A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and it is [frozen](../../compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
++A sheet to look things up in. An **edition** is one fixed set of rules and prices. This sheet is for edition 3, which is [frozen](../../compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong. For the additional operations in edition 4, use [its own page](../../compiler/m2/editions/E4/EDITION.md); the two editions have distinct profiles. The E3 examples on this sheet do not change.
+ 
+ ## Values, and how the pool writes them
+ 
