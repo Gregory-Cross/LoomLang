@@ -1,0 +1,82 @@
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index 165d29c..4be13a4 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -32,7 +32,7 @@ run_cmd do
+       if root == `Shelf && (info matches .thmInfo _) then count := count + 1
+   logInfo m!"axioms: {count} theorems of this folder, with those that Lean generates; none rests on more than {allowed}"
+ 
+-/-! The statements once more, so that none can be weakened unseen. A definition that one of them names isn't unfolded here, but for those of 08. -/
++/-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E3. -/
+ 
+ /-! 06 -/
+ example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (v : Value) (h : Runs ShelfDouble.program σ x k o) (hv : o.result = .returned v) :
+@@ -44,6 +44,11 @@ example (n q : Nat) (more : List Value) : Returns ShelfDouble.program (.tuple (.
+ example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs ShelfDouble.program σ x k o)
+     (hy : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) :
+     ∃ (n q : Nat) (more : List Value), x = .tuple (.nat n :: .nat q :: more) ∧ n = q + q := ShelfDouble.doubleRun h hy
++example (x : Value) (h : ∀ (n q : Nat) (more : List Value), x ≠ .tuple (.nat n :: .nat q :: more)) : ShelfDouble.answer x = .case ⟨"option", 2⟩ 0 (.tuple []) := by
++  unfold ShelfDouble.answer; split
++  · exact absurd rfl (h _ _ _)
++  · rfl
++example (x : Value) : ShelfDouble.program.enters none x = x.ok ShelfDouble.program := ShelfDouble.enters_double x
+ /-! 08 -/
+ example (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (h : Runs ShelfPrime.program σ v k o)
+     (hy : o.result = .returned (.case ⟨"prime", 1⟩ 0 (.tuple []))) :
+@@ -53,6 +58,7 @@ example (v : Value) : (∃ σ k o, Runs ShelfPrime.program σ v k o ∧ o.result
+     ∃ n c, v = ShelfPrime.question n c ∧ ShelfPrime.Good n c := ShelfPrime.yes_iff_good v
+ example (n : Nat) (c : Value) (h : ShelfPrime.Good n c) : ∃ p : Pair, Returns ShelfPrime.program (ShelfPrime.question n c) ShelfPrime.yes p := ShelfPrime.accepts h
+ example (n : Nat) (c : Value) (h : ShelfPrime.Good n c) : ShelfPrime.program.enters none (ShelfPrime.question n c) = true := ShelfPrime.enters_good h
++example (x : Value) : ShelfPrime.program.enters none x = x.ok ShelfPrime.program := ShelfPrime.enters_prime x
+ /-- What a right certificate is: these two forms, whose conditions are here, and no third. -/
+ example (n : Nat) (c : Value) : ShelfPrime.Good n c ↔ n = 2 ∧ c = .case ⟨"pcert", 2⟩ 0 (.tuple []) ∨
+     ∃ (g : Nat) (fs : List Value), c = .case ⟨"pcert", 2⟩ 1 (.tuple [.nat g, .tuple fs]) ∧ 2 < n ∧ 1 < g ∧ g < n ∧ 0 < fs.length ∧
+@@ -80,6 +86,34 @@ example (G : List Edges.Edge) (n s t : Nat) (hs : 1 ≤ s ∧ s ≤ n) (ht : 1 
+     (finiteAnswer G n s t ∧ ¬ noPathAnswer G n s t ∧ ¬ negativeAnswer G n s t) ∨
+     (noPathAnswer G n s t ∧ ¬ finiteAnswer G n s t ∧ ¬ negativeAnswer G n s t) ∨
+     (negativeAnswer G n s t ∧ ¬ finiteAnswer G n s t ∧ ¬ noPathAnswer G n s t) := graphTrichotomy G n s t hs ht hg
++example (q : Input) : program.enters none q.encode = true := ShelfProved.enters_finite q
++example (q : Input) : program.enters none (encodeCert q (noPathCert q)) = true := ShelfProved.enters_noPath q
++example (q : Input) (v : Nat) (pre cyc post : List Nat) : program.enters none (encodeCert q (negativeCert v pre cyc post)) = true :=
++  ShelfProved.enters_negative q v pre cyc post
++/-- The inputs: ⟨n, s, t, edges, certificate⟩ with a certificate of each kind. -/
++example (n s t : Nat) (G : List Edges.Edge) (S T : List Nat) (P : List (Nat × Nat)) (ids : List Nat) : Input.encode ⟨n, s, t, G, S, T, P, ids⟩ =
++    .tuple [.nat n, .nat s, .nat t, .tuple (G.map fun e => .tuple [.nat e.u, .nat e.v, .tuple [.nat e.a, .nat e.b]]),
++      .tuple [.nat 0, .tuple (S.map .nat), .tuple (T.map .nat), .tuple (P.map fun x => .tuple [.nat x.1, .nat x.2]), .tuple (ids.map .nat)]] := rfl
++example (q : Input) (c : Value) : encodeCert q c =
++    .tuple [.nat q.n, .nat q.s, .nat q.t, .tuple (q.G.map fun e => .tuple [.nat e.u, .nat e.v, .tuple [.nat e.a, .nat e.b]]), c] := rfl
++example (q : Input) : noPathCert q = .tuple [.nat 1, .tuple (q.S.map .nat)] := rfl
++example (v : Nat) (pre cyc post : List Nat) : negativeCert v pre cyc post =
++    .tuple [.nat 2, .nat v, .tuple (pre.map .nat), .tuple (cyc.map .nat), .tuple (post.map .nat)] := rfl
++example (a b : Nat) : finiteResult a b = .case ⟨"shortest", 1⟩ 0 (.tuple [.nat a, .nat b]) ∧ noPathResult = .case ⟨"no-path", 1⟩ 0 (.tuple []) ∧
++    unboundedResult = .case ⟨"unbounded", 1⟩ 0 (.tuple []) := ⟨rfl, rfl, rfl⟩
++/-- The graph and the path that the statements speak of, a walk, and its cost. -/
++example (q : Input) : q.edges = q.G.map (fun e => ⟨e.u, e.v, (e.a : Int) - (e.b : Int)⟩) ∧ q.path = q.ids.filterMap (fun i => q.edges[i - 1]?) := ⟨rfl, rfl⟩
++example (G : List CertifiedWalk.Edge) (s t : Nat) (es : List CertifiedWalk.Edge) : Walk G s t es ↔
++    s = t ∧ es = [] ∨ ∃ e rest, es = e :: rest ∧ e ∈ G ∧ s = e.u ∧ Walk G e.v t rest :=
++  ⟨fun h => by cases h with | nil => exact .inl ⟨rfl, rfl⟩ | cons h1 h2 => exact .inr ⟨_, _, rfl, h1, rfl, h2⟩,
++    fun h => by rcases h with ⟨rfl, rfl⟩ | ⟨e, rest, rfl, h1, rfl, h2⟩; exact .nil _; exact .cons h1 h2⟩
++example (e : CertifiedWalk.Edge) (es : List CertifiedWalk.Edge) : cost [] = 0 ∧ cost (e :: es) = e.w + cost es := ⟨rfl, rfl⟩
++/-- An answer of each kind: some certificate, on this graph, gets it from the program. -/
++example (G : List Edges.Edge) (n s t : Nat) : (finiteAnswer G n s t ↔ ∃ (q : Input) (a b : Nat), (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧
++      ∃ p, Returns program q.encode (finiteResult a b) p) ∧
++    (noPathAnswer G n s t ↔ ∃ q : Input, (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧ ∃ p, Returns program (encodeCert q (noPathCert q)) noPathResult p) ∧
++    (negativeAnswer G n s t ↔ ∃ (q : Input) (v : Nat) (pre cyc post : List Nat), (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧
++      ∃ p, Returns program (encodeCert q (negativeCert v pre cyc post)) unboundedResult p) := ⟨.rfl, .rfl, .rfl⟩
+ end
+ 
+ /-! 10. The second is the statement of the first proof of this program, which spoke of a run with the exact price. -/
+@@ -95,6 +129,13 @@ example (d a0 x y : Nat) (rs : List Pell501.Row) (h : floorBound d a0) (hc : che
+     (hy : 0 < y) (hs : x * x = d * y * y + 1) (hl : ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X) :
+     ∃ p, Returns shelf (inputV d a0 x y rs) (.case ⟨"pell", 3⟩ 0 .empty) p := ShelfPell.acceptsLeast d a0 x y rs h hc hy hs hl
+ example (d a0 : Nat) : floorBound d a0 ↔ a0 * a0 < d ∧ d < (a0 + 1) * (a0 + 1) := .rfl
++example (d a0 x y : Nat) (rs : List Pell501.Row) : shelf.enters none (inputV d a0 x y rs) = true := ShelfProved.enters_pell d a0 x y rs
++/-- The right first period: each row is right, none but the last has 1 in the middle, and the last is ⟨a0, 1, 2·a0⟩. -/
++example (d a0 : Nat) (u : Pell.State) (r r' : Pell501.Row) (rs : List Pell501.Row) : (checkedRows d a0 u [] ↔ False) ∧
++    (checkedRows d a0 u [r] ↔ rowOK d a0 u r ∧ r = (a0, 1, 2 * a0)) ∧
++    (checkedRows d a0 u (r :: r' :: rs) ↔ rowOK d a0 u r ∧ 1 < r.2.1 ∧ checkedRows d a0 (next d a0 u) (r' :: rs)) := ⟨.rfl, .rfl, .rfl⟩
++example (d a0 m z a : Nat) (u : Pell.State) : rowOK d a0 u (m, z, a) ↔ m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m + u.m = u.a * u.z ∧ d = m * m + u.z * z ∧
++    a * z ≤ a0 + m ∧ a0 + m < (a + 1) * z := .rfl
+ example (d a0 x y : Nat) (rs : List Pell501.Row) : inputV d a0 x y rs =
+     .tuple [.nat d, .nat x, .nat y, .nat 0, .nat a0, .tuple (rs.map fun r => .tuple [.nat r.1, .nat r.2.1, .nat r.2.2])] := rfl
+ end
