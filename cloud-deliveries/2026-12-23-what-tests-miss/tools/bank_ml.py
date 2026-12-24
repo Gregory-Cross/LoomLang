@@ -1,4 +1,4 @@
-"""Plants the drawn faults in the evaluator and asks the two sets.   python3 bank_ml.py FIRST LAST PART PARTS >> rows.jsonl
+"""Plants the drawn faults in the evaluator and asks the two sets.   python3 bank_ml.py FIRST LAST PART PARTS [CLASS ...] >> rows.jsonl
 FIRST..LAST: places in the draw of each class. Edition 3's documents are also asked as they are, and again under the profile a4-pair."""
 import json, sys
 from pathlib import Path
@@ -28,7 +28,7 @@ def hit(at, r):
 
 def main():
     first, last, part, parts = map(int, sys.argv[1:5]); rows = []
-    for c, r in draw.draw({f: (lab.EV / f).read_text(encoding="utf-8") for f in FILES}, "ocaml").items(): rows += [dict(x, n=i) for i, x in enumerate(r[first:last], first)]
+    for c, r in draw.draw({f: (lab.EV / f).read_text(encoding="utf-8") for f in FILES}, "ocaml").items(): rows += [] if sys.argv[5:] and c not in sys.argv[5:] else [dict(x, n=i) for i, x in enumerate(r[first:last], first)]
     rows.sort(key=lambda r: (r["n"], r["cls"])); at = lab.WORK / f"ml{part}"
     for k, r in enumerate(rows):
         if k % parts != part: continue

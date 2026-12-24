@@ -1,0 +1,18 @@
+# What the faults drawn for the evaluator (../RULE.md) went by unseen, and what they led to.
+P = ["local", "d.p"]
+doc("stored-case-number-equals-its-count", "a pool case whose alternative is just its count, below a used tuple: one ground, with its path (E3-d)",
+    {"r": P}, {"x": ["tuple", ["c"]], "c": ["case", "option", 2, 2, "y"], "y": 7})
+
+# U+0080 U+07FF U+0800 U+D7FF U+E000 U+FFFF U+10000 U+3FFFF U+40000 U+10FFFF: the first and last text of each length in bytes, and of each rule on the second byte
+EDGES = "".join(map(chr, (0x7f, 0x80, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xffff, 0x10000, 0x3ffff, 0x40000, 0x10ffff)))
+def edges(d): d["batch"] = "E4" + EDGES; d["context"]["program"] = EDGES
+doc("utf8-edges", "strings with the first and the last character of each length in UTF-8 are taken and written as they are (E4-a, Text)", {"r": P}, {EDGES: 5}, paid(), change=edges)
+
+LOOP = {"parameters": ["left", "so"], "root": "r", "sites": {
+    "r": ["case_of", "c", "order", [[2, "go"]], "end"], "c": ["prim", "compare", ["n", "z"]], "n": ["local", "f.left"], "z": ["literal", "z"], "end": ["local", "f.so"],
+    "go": ["call", "f", ["m", "t"]], "m": ["prim", "sub", ["n2", "o"]], "n2": ["local", "f.left"], "o": ["literal", "o"], "t": ["prim", "mul", ["s", "n3"]], "s": ["local", "f.so"], "n3": ["local", "f.left"]}}
+POOL = {"x": 3, "z": 0, "o": 1}
+MAIN = {"parameters": ["p"], "root": "r", "sites": {"r": ["call", "f", ["a", "b"]], "a": P, "b": ["literal", "o"]}}
+doc("jump-keeps-its-payments", "a loop by a call of itself in last place: each round reads arguments that the round before paid for (E3-c)", pool=POOL, want=paid(), definitions={"d": MAIN, "f": LOOP})
+NOT = {**LOOP, "sites": {**LOOP["sites"], "go": ["prim", "mul", ["k", "n4"]], "k": ["call", "f", ["m", "t"]], "n4": ["local", "f.left"]}}
+doc("self-call-not-in-last-place", "a call of itself whose answer is still multiplied: no jump, its parameters are read again afterwards (E3-c)", pool=POOL, want=paid(), definitions={"d": MAIN, "f": NOT})
