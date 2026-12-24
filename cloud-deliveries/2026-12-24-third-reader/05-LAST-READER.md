@@ -22,7 +22,7 @@ Two theorems, a and b, each false, stand in two files each: once with a hole (`s
 
 | Planted, whole check 3 | as delivered by last-reader | with `series/17` |
 |---|---|---|
-| in `E3` | @OLD3@ | @NEW3@ |
-| in `E4` | @OLD4@ | @NEW4@ |
+| in `E3` | **passes**, 0 noticed of 1 | stopped, 1 noticed of 1 |
+| in `E4` | **passes**, 0 noticed of 1 | stopped, 1 noticed of 1 |
 
 **Is a published theorem in doubt? No.** The mended search reads every file of all four folders and finds nothing: all of them pass from nothing. **Why it is enough now** (INFERENCE): if no file has an axiom of its own, no proof in any file names one beyond Lean's three, and the kernel has read each file on top of those before it, then each theorem rests on theorems of earlier files, and at the bottom on Lean. What stays open is what last-reader's page says: a proof file can run any code while it is built.
