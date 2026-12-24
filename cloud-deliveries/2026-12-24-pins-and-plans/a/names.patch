@@ -12,7 +12,7 @@ index 169fa67..f1aefaf 100644
  
  Run it after a change of the seven programs or of `../E3`: a change of any of the seven breaks the check.
 diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
-index fc92929..bbff104 100644
+index fc92929..57dd008 100644
 --- a/reference/lean/E3-shelf/checks/Audit.lean
 +++ b/reference/lean/E3-shelf/checks/Audit.lean
 @@ -8,7 +8,7 @@ rests on more than Lean's own three axioms; and the seven programs of the theore
@@ -39,7 +39,7 @@ index fc92929..bbff104 100644
 +        if before.contains name then throwError "{name}: a proof file takes a name that Lean or this file has"
 +        if !name.isAtomic && !name.isInternal && name.getRoot != `LoomE3 then if let some n := ours.find? name.isSuffixOf then throwError "{name}: a proof file takes the short name of {n}"
 +        if let .str d f := name then if let some (.defnInfo i) := proofs.find? d then if let some t := i.type.getForallBody.getAppFn.constName? then
-+          if proofs.contains (.str t f) then throwError "{name}: a proof file takes a name that reads as {Name.str t f} of {d}"
++          if t.getRoot == `LoomE3 && proofs.contains (.str t f) then throwError "{name}: a proof file takes a name that reads as {Name.str t f} of {d}"
        seen := (reach proofs.constants name |>.run seen).2
        if root == `Shelf && (info matches .thmInfo _) then count := count + 1
        unless info.isUnsafe || info.isPartial || isPrivateName name do liftCoreM <| bring proofs.constants name

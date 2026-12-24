@@ -26,7 +26,7 @@ A = {
  "h-fast": [(DIFF, None, "\nunsafe def fastImpl (n : Nat) : Nat := n + n\n@[implemented_by fastImpl] def slowDouble (n : Nat) : Nat := 2 * n\nopaque secret : Nat\ntheorem secret_same : secret = secret := rfl\n")],
  "h-private": [(DIFF, None, "\nprivate def hidden (n : Nat) : Nat := n + 1\nprivate theorem hidden_pos (n : Nat) : 0 < hidden n := Nat.succ_pos n\ndef shownOne (n : Nat) : Nat := hidden n\ntheorem shown_pos (n : Nat) : 0 < shownOne n := hidden_pos n\n")],
  "h-autoparam": [(DIFF, None, "\ndef half (n : Nat) (_ : n % 2 = 0 := by decide) (more : Nat := 0) : Nat := n / 2 + more\ntheorem half_six : half 6 = 3 := rfl\n")],
- "h-equations": [(DIFF, None, "\ntheorem uses_equations (l : List Nat) (n : Nat) : (0 :: l).foldl (· + ·) n = l.foldl (· + ·) n := by simp only [List.foldl_cons]; rfl\ntheorem insertion (a : Nat) : [a].mergeSort = [a] := by simp [List.mergeSort]\ntheorem digits_zero : Nat.toDigits 10 0 = ['0'] := by simp [Nat.toDigits, Nat.toDigitsCore]\n")],
+ "h-equations": [(DIFF, None, "\ntheorem uses_equations (l : List Nat) (n : Nat) : (0 :: l).foldl (· + ·) n = l.foldl (· + ·) n := by simp only [List.foldl_cons]; rfl\ntheorem insertion (a : Nat) : [a].mergeSort = [a] := by unfold List.mergeSort; rfl\ntheorem digits_zero : Nat.toDigits 10 0 = ['0'] := by simp [Nat.toDigits, Nat.toDigitsCore]\n")],
  "h-toexpr": [(NEW, "", "import LoomE3.Rules\nimport Lean.Elab.Deriving.ToExpr\nopen Lean\n-- so that a tactic can write a value as a term\nderiving instance ToExpr for LoomE3.Choice\n"), USE],
  "h-derive-e3": [(DIFF, None, "\nderiving instance Hashable, Ord for LoomE3.Pair\n")],
  "h-module": [(NEW, "", "module\npublic theorem two_twos : 2 + 2 = 4 := rfl\ntheorem inner : 1 + 1 = 2 := rfl\npublic def three : Nat := 3\n"), USE],
@@ -49,7 +49,7 @@ theorem LoomE3.ShelfPell.acceptsLeast (d a0 x y : Nat) (rs : List Pell501.Row) (
     · obtain ⟨m, z, a⟩ := r; have h1 := hc.1; simp only [rowOK, _root_.Pell.start] at h1; obtain ⟨_, _, _, h4, h5, _⟩ := h1; simp at h4 h5; subst h4; simpa using h5
   have := h.1; omega
 """)],
- "w-inputname": [("Shelf/Walk/ShortestShelf.lean", None, "\ndef Input.encode (_ : Nat) : Nat := 0\n")],
+ "w-inputname": [(HEAD, None, "\ndef Input.encode (_ : Nat) : Nat := 0\n")],
  "h-range": [(DIFF, None, "\n/-- Lean's own name wins over this one, so the pins keep their meaning. -/\ndef LoomE3.List.range (_ : Nat) : List Nat := []\n")],
  "w-attribute": [(P08, "primeRun", "wholeRun"), (P08, None, "\ndef otherDvd : Dvd Nat := ⟨fun d n => d = 1 ∨ d = n⟩\nattribute [instance] otherDvd\n" + PRIME)],
  "w-quiet-sorry": [(DIFF, None, "\nset_option warn.sorry false in\ntheorem LoomE3.ShelfDifference.later : 1 = 2 := sorry\n")],
