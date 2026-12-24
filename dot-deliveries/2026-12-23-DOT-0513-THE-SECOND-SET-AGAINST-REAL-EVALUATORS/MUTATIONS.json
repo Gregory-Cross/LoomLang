@@ -1,0 +1,87 @@
+[
+  {
+    "fault": 1,
+    "old": "let n = Option.get index in",
+    "new": "let n = Option.get index in\n            let n = if Fault.which=1 && arity>6 && n>0 then n-1 else n in"
+  },
+  {
+    "fault": 7,
+    "old": "let n = if Fault.which=1 && arity>6 && n>0 then n-1 else n in",
+    "new": "let n = if Fault.which=1 && arity>6 && n>0 then n-1 else if Fault.which=7 && arity>32 && n>=arity/2 then arity/2-1 else n in"
+  },
+  {
+    "fault": 2,
+    "old": "n := (!n lsl 1) lor (if digit then 1 else 0)",
+    "new": "n := ((!n lsl 1) lor (if digit then 1 else 0)); if Fault.which=2 then n := !n land 255"
+  },
+  {
+    "fault": 3,
+    "old": "if Fault.which=2 then n := !n land 255",
+    "new": "if Fault.which=2 then n := !n land 255 else if Fault.which=3 then n := !n land 65535"
+  },
+  {
+    "fault": 4,
+    "old": "| Tuple_node j -> j | _ -> assert false in\n          let index, reads",
+    "new": "| Tuple_node j -> if Fault.which=4 && j>16 then 16 else j | _ -> assert false in\n          let index, reads"
+  },
+  {
+    "fault": 5,
+    "old": "w.number <- w.number+1; Formed w.number",
+    "new": "w.number <- w.number+1; if Fault.which=5 && w.number>=1000 then w.number <- w.number mod 1000; Formed w.number"
+  },
+  {
+    "fault": 6,
+    "old": "if Fault.which=5 && w.number>=1000 then w.number <- w.number mod 1000;",
+    "new": "if Fault.which=5 && w.number>=1000 then w.number <- w.number mod 1000; if Fault.which=6 && w.number>=100000 then w.number <- w.number mod 100000;"
+  },
+  {
+    "fault": 8,
+    "old": "if (((j) < (0))) then 1,Json.Null",
+    "new": "if j<0 || (Fault.which=8 && a>6 && j=0) then 1,Json.Null"
+  },
+  {
+    "fault": 9,
+    "old": "carry := cell lsr 1;",
+    "new": "carry := if Fault.which=9 && m>66 && index=m-1 then 0 else cell lsr 1;"
+  },
+  {
+    "fault": 10,
+    "old": "let target = scheduled definition occurrence visit false in",
+    "new": "let target = if Fault.which=10 then None else scheduled definition occurrence visit false in"
+  },
+  {
+    "fault": 11,
+    "old": "match List.assoc binder env.bindings with",
+    "new": "match (if Fault.which=11 && List.length env.bindings>11 then snd (List.hd env.bindings) else List.assoc binder env.bindings) with"
+  },
+  {
+    "fault": 12,
+    "old": "w.activation_id <- w.activation_id+1;",
+    "new": "w.activation_id <- w.activation_id+1; if Fault.which=12 && w.activation_id>1000 then w.activation_id <- w.activation_id mod 1000;"
+  },
+  {
+    "fault": 106,
+    "old": "else Nat.add total (Nat.of_int 2), Nat.of_int 2",
+    "new": "else Nat.add total (Nat.of_int (if Fault.which=106 && Nat.compare total (Nat.of_int 66)>0 then 3 else 2)), Nat.of_int 2"
+  },
+  {
+    "fault": 107,
+    "old": "perform [] (Nat.add (Nat.of_int amount) Nat.one, Nat.zero) false [obj header] wrong",
+    "new": "perform [] (Nat.add (Nat.of_int amount) (if Fault.which=107 && amount>66 then Nat.of_int 2 else Nat.one), Nat.zero) false [obj header] wrong"
+  },
+  {
+    "fault": 110,
+    "old": "if (((!borrow) = (1))) then 1, true",
+    "new": "if !borrow=1 && not (Fault.which=110 && max a b>66) then 1,true"
+  },
+  {
+    "fault": 111,
+    "old": "if (((a) < (b))) then 0 else 2",
+    "new": "if a<b then (if Fault.which=111 && max a b>66 then 2 else 0) else 2"
+  },
+  {
+    "fault": 115,
+    "old": "then Either (m + 1, m + 1) else Either (m, m + 1)",
+    "new": "then Either (m + 1, m + 1) else Either (m, if Fault.which=115 && m>66 then m else m+1)"
+  }
+]

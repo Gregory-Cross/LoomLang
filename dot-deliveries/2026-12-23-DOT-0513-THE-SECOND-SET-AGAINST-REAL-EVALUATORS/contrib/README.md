@@ -1,0 +1,6 @@
+# E3 supplemental set — exact-wire comparison
+Independent of the frozen E3 set; no claim of qualification. Run:
+python -B run.py -- EVALUATOR [fixed arguments ...]
+Works with the program-stdin request convention on Linux and Windows using Python alone; Windows itself NOT RUN here. Sends document bytes without the stored final LF; both observers. For large files, plain parts reassemble in lexical order and are verified against original SHA. Exact exit, bytes and output digest are checked; no private records saved. answer rows explain retention. Limits and nonmatches distinct. Prior 58 exact witnesses carried forward; new selected witnesses are minimum-by-measured-cover relative to them. Eleven of twelve main variants and five old survivor selectors now differ on selected measured cases; F6 (formation counter 100,000) passed original small panels, but the threshold test was incomplete at 35s, so this is missing evidence, not equivalence. Old unreplayed families likewise remain NOT RUN. Untested or timeout never counts as equivalence. See REPORT for exact statuses, source pins, every measured fault and limitation.
+Optional smoke selection: python -B run.py --case get-33-16 -- EVALUATOR [fixed args]
+Linux smoke tested three healthy docs (6/6 exact-wire matches) and one real mutant (2/2 differences); full 72-case runner and Windows NOT RUN.
