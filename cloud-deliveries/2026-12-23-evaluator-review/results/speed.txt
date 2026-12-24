@@ -1,0 +1,11 @@
+SOURCE. OCaml 5.5.2 on Linux, processor seconds, best of 1 to 3, one run at a time; t0 = main, t1..t4 = after each step. Chains of let, so that the record grows no faster than the sites.
+1000 sites                           1420246 B same record | t0-55   0.05 s   19 MB | t2-55   0.05 s   19 MB | t3-55   0.04 s   19 MB | t4-55   0.04 s   19 MB
+4000 sites                           5679266 B same record | t0-55   0.32 s   20 MB | t2-55   0.30 s   20 MB | t3-55   0.14 s   20 MB | t4-55   0.15 s   20 MB
+16000 sites                         22731266 B same record | t0-55   3.09 s   20 MB | t2-55   3.02 s   20 MB | t3-55   0.58 s   21 MB | t4-55   0.58 s   21 MB
+two definitions, 4000 equal names   11735276 B same record | t0-55   0.70 s   18 MB | t2-55   0.65 s   20 MB | t3-55   0.29 s   20 MB | t4-55   0.29 s   20 MB
+chain of 4000 let (8001 sites)      11296830 B same record | t0-55   0.93 s   20 MB | t2-55   0.88 s   20 MB | t3-55   0.29 s   20 MB | t4-55   0.29 s   20 MB
+3998 sites in one bucket             5754403 B same record | t0-55   0.53 s   18 MB | t2-55   0.50 s   20 MB | t3-55   0.68 s   20 MB | t4-55   0.68 s   20 MB
+15998 sites in one bucket           23040403 B same record | t0-55   6.57 s   21 MB | t2-55   6.50 s   21 MB | t3-55   9.26 s   21 MB | t4-55   9.74 s   21 MB
+loop 2000 turns                     40992281 B same record | t0-55   1.21 s   14 MB | t1-55   1.14 s   16 MB | t4-55   0.92 s   17 MB
+loop 20000 turns                   417699301 B same record | t0-55  14.31 s   46 MB | t1-55  11.55 s   17 MB | t4-55   9.24 s   17 MB
+OCaml 4.14.1, a name of 262144 letters: t0 exit 2, stack overflow; t4 exit 0. Of 200000 letters: the same record.
