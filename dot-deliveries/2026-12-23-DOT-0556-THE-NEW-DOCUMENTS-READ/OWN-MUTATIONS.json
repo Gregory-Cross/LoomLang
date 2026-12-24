@@ -1,0 +1,362 @@
+[
+  {
+    "index": 1,
+    "name": "reader-leading-zero",
+    "file": "blind.mjs",
+    "old": "if(i-p>1&&s[p]==='0')fail('leading zero');",
+    "new": "if(false)fail('leading zero');",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "f8b6f04570a08ff2390a0803fa8fd47b615bff78260704d91bcfdbddecaa2bbb"
+  },
+  {
+    "index": 2,
+    "name": "reader-negative-zero",
+    "file": "blind.mjs",
+    "old": "if(ch>='0'&&ch<='9'){",
+    "new": "if(ch==='-'&&s[i+1]==='0'){i+=2;return 0n}if(ch>='0'&&ch<='9'){",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "e615b23986b7b02707a26c5b6bd6af95e7842fd952896042fe3a617730172036"
+  },
+  {
+    "index": 3,
+    "name": "reader-boolean",
+    "file": "blind.mjs",
+    "old": "if(s.slice(i,i+4)==='null')",
+    "new": "if(s.slice(i,i+4)==='true'){i+=4;return 1n}if(s.slice(i,i+4)==='null')",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "ac569c5eddc411e2ac457d98b83b4a0e6ffd687a5fe89269e5b0051da6d6ae93"
+  },
+  {
+    "index": 4,
+    "name": "reader-backslash",
+    "file": "blind.mjs",
+    "old": "if(s[i]==='\\\\'||s.charCodeAt(i)<32)",
+    "new": "if(s.charCodeAt(i)<32)",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "100507663c44a4b5065c67d0a401ace98317a7ce344d48ffcadb19f9bf418593"
+  },
+  {
+    "index": 5,
+    "name": "reader-duplicate-key",
+    "file": "blind.mjs",
+    "old": "if(Object.hasOwn(out,k))fail('duplicate key');ordered.push(k);",
+    "new": "if(!Object.hasOwn(out,k))ordered.push(k);",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "a7d042c1e80f029c9658465990a4c86507eeacaee59a13eadb3f411fcd5f0d1e"
+  },
+  {
+    "index": 6,
+    "name": "reader-depth65",
+    "file": "blind.mjs",
+    "old": "if(depth>=64)fail('depth');",
+    "new": "if(depth>=65)fail('depth');",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "acb09f1dc9716168257c2014c81cd339218fa8890aa6176ad98b81f955c2dc63"
+  },
+  {
+    "index": 7,
+    "name": "reader-extra-members",
+    "file": "admission.mjs",
+    "old": "required.every(k=>own(o,k))&&Object.keys(o).every(k=>required.includes(k)||optional.includes(k))",
+    "new": "required.every(k=>own(o,k))",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "0917a2423206ec8d4fe0211a419eab71ddffdaa4fa94cd30d99138fe8098fb33"
+  },
+  {
+    "index": 8,
+    "name": "reader-bom-whitespace",
+    "file": "blind.mjs",
+    "old": "/[ \\t\\n\\r]/.test(s[i]||'')",
+    "new": "/[ \\t\\n\\r\\uFEFF]/.test(s[i]||'')",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "57ab7b1afb6ecd9fa361f7939c32e0052ce4b0d97b32cdb445d1c95667ec6135"
+  },
+  {
+    "index": 9,
+    "name": "reader-choice-angle",
+    "file": "admission.mjs",
+    "old": "[...'.(),\u27e8\u27e9'].some(c=>x.includes(c))",
+    "new": "[...'.(),'].some(c=>x.includes(c))",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "d38d73549fbb8064cbe9ca123ab903f25fe141f353e74ab0b5fb38b604a58629"
+  },
+  {
+    "index": 10,
+    "name": "reader-empty-name",
+    "file": "admission.mjs",
+    "old": "txt(x)&&x.length>0&&!x.includes('.')",
+    "new": "txt(x)&&!x.includes('.')",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "96f8e3371567d59aff36909a78b881f5eef959e8fbabb89e90c361f7e7ebae6a"
+  },
+  {
+    "index": 11,
+    "name": "reader-duplicate-scope",
+    "file": "admission.mjs",
+    "old": "scope.filter(b=>b===s[1]).length===1",
+    "new": "scope.filter(b=>b===s[1]).length>=1",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "4b57374fc1685160fbc8781bd6d86ffed93cb45556cd682725697423c7251ebf"
+  },
+  {
+    "index": 12,
+    "name": "reader-nullary-call",
+    "file": "admission.mjs",
+    "old": "&&s[2].length>0&&arr(defs[s[1]].parameters)",
+    "new": "&&arr(defs[s[1]].parameters)",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "07c1ed44811bcc211bb2778cd7e572f4a74211c9642ad5fc87388bb8531d2ef0"
+  },
+  {
+    "index": 13,
+    "name": "reader-unknown-definition",
+    "file": "admission.mjs",
+    "old": "need(name(D)&&obj(defs)&&own(defs,D),'entry')",
+    "new": "need(name(D)&&obj(defs),'entry')",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "05d603be158c6ae0e0357e7af31b70c21df19ce056c8bcafc0f9f70365a8c207"
+  },
+  {
+    "index": 14,
+    "name": "admission-duplicate-choice",
+    "file": "admission.mjs",
+    "old": "g('admission','duplicate-choice-declaration','declaration',{declaration_position:i},{choice:k});amb.add(k)",
+    "new": "amb.add(k)",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "ce428ad647a6825b303daa301889aa316e3a26ea8a41388078476bfeb0890ee0"
+  },
+  {
+    "index": 15,
+    "name": "admission-choice-range",
+    "file": "admission.mjs",
+    "old": "else if(j>=choices.get(k))",
+    "new": "else if(j>choices.get(k))",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "495e881c59518112ad2114523233636408db766a70016300a6b491a8a04d5502"
+  },
+  {
+    "index": 16,
+    "name": "admission-duplicate-branch",
+    "file": "admission.mjs",
+    "old": "if(nums.has(b[0]))g('admission','duplicate-branch-number','occurrence',loc,ex);",
+    "new": "if(false)g('admission','duplicate-branch-number','occurrence',loc,ex);",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "1998b824afc021a75b1b9644619085a62521dc9be104266d7fe4fef4ea6e289f"
+  },
+  {
+    "index": 17,
+    "name": "admission-B14-screen",
+    "file": "admission.mjs",
+    "old": "need(def.sites[k][0]!=='case_of','B14 screen')",
+    "new": "need(true,'B14 screen')",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "f216b46f1b1cfd593c0eeb81695175533baa99f9063e94057f148ebd9c5ff74f"
+  },
+  {
+    "index": 18,
+    "name": "admission-selection-structural",
+    "file": "admission.mjs",
+    "old": "if(st==='structural')g('admission','structural-selection','selection',locus)",
+    "new": "if(false)g('admission','structural-selection','selection',locus)",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "6ba50e7d2cadc3f20a556520296526d35145f662bf5716e126ba7c7518f81345"
+  },
+  {
+    "index": 19,
+    "name": "admission-rule-arity",
+    "file": "admission.mjs",
+    "old": "if(rule.patterns.length!==def.parameters.length)g(",
+    "new": "if(false)g(",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "7163adc8c2b6feef1acf1a2a1b27ab81145ad171d48376683a0613120cbaffb7"
+  },
+  {
+    "index": 20,
+    "name": "admission-extra-ground-missing-W",
+    "file": "admission.mjs",
+    "old": "if(!own(doc.grant,'W')||!own(doc.grant,'C'))g(",
+    "new": "if(!own(doc.grant,'W')&&!own(doc.grant,'C'))g(",
+    "source_sha": "e1e674c61390066488d420eae6677194e53b6b8025dd6b68014038c4c1b91774",
+    "mutant_sha": "ccf75b9421040956768d75d832244a55085c2da953d815f5e7cbec015030b38a"
+  },
+  {
+    "index": 21,
+    "name": "priority-pair-construction",
+    "file": "blind.mjs",
+    "old": "refuse(w>before[0]?'work':'construction','PairCheck')",
+    "new": "refuse(c>before[1]?'construction':'work','PairCheck')",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "5c2c9799e935403cac75b437085751a3d7fd8dca1244ed8b8e8cade09a2c68bc"
+  },
+  {
+    "index": 22,
+    "name": "shl-zero-price-plus1",
+    "file": "blind.mjs",
+    "old": "T=4n*bi(p);g=1n;c=1n;mode='pair';break;",
+    "new": "T=4n*bi(p);g=2n;c=1n;mode='pair';break;",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "d2b84dcbbe8da274ec28508ff3cbd605869b60d5acaed3bd0316e5d9162ed209"
+  },
+  {
+    "index": 23,
+    "name": "shl-positive-old-gamma",
+    "file": "blind.mjs",
+    "old": "T=4n*bi(p);g=B+R;S=interval(A+l,A+u)",
+    "new": "T=4n*bi(p);g=B+1n+R;S=interval(A+l,A+u)",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "3ca71a9826199eba74aa5b74f06e8d92cb284a12414fc9355e5f74e1cddc7d25"
+  },
+  {
+    "index": 24,
+    "name": "mul-workspace-drop-R",
+    "file": "blind.mjs",
+    "old": "T=R+8n*bi(p);g=A*B+2n*R",
+    "new": "T=8n*bi(p);g=A*B+2n*R",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "2bbef15946131665c5925a2375663486d23f0810760d604d5a24bb0a25bba1b9"
+  },
+  {
+    "index": 25,
+    "name": "division-fund-gamma-plus1",
+    "file": "blind.mjs",
+    "old": "g=F+K*(F+1n)+B+R;",
+    "new": "g=F+K*(F+1n)+B+R+1n;",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "e9ab8bab7b0eb32bb689ef519997ebc1f0ecafff0eb7a0f191368087916108ab"
+  },
+  {
+    "index": 26,
+    "name": "compare-read-all",
+    "file": "blind.mjs",
+    "old": "last:fd??0,sweep:'compare'",
+    "new": "last:0,sweep:'compare'",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "b3dfaf6860716a2d0ebd3244c1c92f9fd3c01169607615f1854dc21010f6cefd"
+  },
+  {
+    "index": 27,
+    "name": "length-cost-plus1",
+    "file": "blind.mjs",
+    "old": "valid?bi(1+bits(j)):bi(h(x)+1)",
+    "new": "valid?bi(2+bits(j)):bi(h(x)+1)",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "f90e5c5e1f73ef1e4f1a09d90f12204500774296e241b23b84de563c094fad94"
+  },
+  {
+    "index": 28,
+    "name": "local-cost-plus1",
+    "file": "blind.mjs",
+    "old": "return event(d,o,act,kind,kind==='local'?b.source:{literal:st[1],reference:v.ref},pending,simple(()=>[{reference:v.ref},v]))",
+    "new": "return event(d,o,act,kind,kind==='local'?b.source:{literal:st[1],reference:v.ref},pending,()=>({...simple(()=>[{reference:v.ref},v])(),w:kind==='local'?2n:1n}))",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "3ba1d9382a911afa34dea302c53087dbd6206f3bbf3b3e69aeb4ba6927ae55bd"
+  },
+  {
+    "index": 29,
+    "name": "ignore-before-quote",
+    "file": "blind.mjs",
+    "old": "if(cut==='before-quote')interrupt(cut,[0n,0n]);else{",
+    "new": "if(false)interrupt(cut,[0n,0n]);else{",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "ad81e07b60b29345bd77cbaa9b61acb3dcb0211e3aca7551b8df77310429eb67"
+  },
+  {
+    "index": 30,
+    "name": "ignore-hold-schedule",
+    "file": "blind.mjs",
+    "old": "if(cut==='hold'){if(primitive",
+    "new": "if(false){if(primitive",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "736aff2ffd6eaf567939772ee86bf69ee8b57b807db33869dab688434a4d8b7e"
+  },
+  {
+    "index": 31,
+    "name": "ignore-commit-schedule",
+    "file": "blind.mjs",
+    "old": "if(cut==='commit')interrupt(cut,[0n,0n]);",
+    "new": "if(false)interrupt(cut,[0n,0n]);",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "5978d4683ebb32d8adbf721b0b5039508e926ddd807fb65906254447a86584cd"
+  },
+  {
+    "index": 32,
+    "name": "omit-let-extension",
+    "file": "blind.mjs",
+    "old": "struct(d,o,act,'let-extension',source);",
+    "new": "void source;",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "5f8f653edc4d72e475e639db1ed24bd0a02a45faadb28edeea6e040fd5afc31f"
+  },
+  {
+    "index": 33,
+    "name": "omit-analysis-cut",
+    "file": "blind.mjs",
+    "old": "if(stopRecord)struct(d,o,act,'analysis-subject-cut',{...common,stop:stopRecord});",
+    "new": "if(false)struct(d,o,act,'analysis-subject-cut',{...common,stop:stopRecord});",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "f340fadf750f3869cb0c7acdddd8eba5391d33da4bb81d3cfa1b8993c349d4df"
+  },
+  {
+    "index": 34,
+    "name": "omit-ruled-work-selection",
+    "file": "blind.mjs",
+    "old": "if(callee.rules&&stopRecord?.axis==='work')struct",
+    "new": "if(false)struct",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "32ceb47e58ba2e61bc15a37a964fa384419e4676b9ccd870d6945faad6223129"
+  },
+  {
+    "index": 35,
+    "name": "reverse-rule-order",
+    "file": "blind.mjs",
+    "old": "for(let ix=0;ix<callee.rules.length;ix++)",
+    "new": "for(let ix=callee.rules.length-1;ix>=0;ix--)",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "058be7128d17418210ff98c628bd592d7ca30a2d0f7d88a88992b116c6e7cfd5"
+  },
+  {
+    "index": 36,
+    "name": "formed-name-reuse",
+    "file": "blind.mjs",
+    "old": "const fresh=()=>['formed',++counter];",
+    "new": "const fresh=()=>['formed',1];",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "679dfef63c664e2d559d9907585be211b07046a71880863fc123b54e7187a78e"
+  },
+  {
+    "index": 37,
+    "name": "divzero-formed-zero",
+    "file": "blind.mjs",
+    "old": "let z=nat(0n,Z),t=tuple([z,x],fresh());",
+    "new": "let z=nat(0n,fresh()),t=tuple([z,x],fresh());",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "1aa44ad08a4f61f9d600de02a15a5647f34f6db6dac4e7873a8e20dca5f38d08"
+  },
+  {
+    "index": 38,
+    "name": "sample-first-visit",
+    "file": "blind.mjs",
+    "old": "if(same(doc.selection,[d,o,bi(visit)]))selected=",
+    "new": "if(same(doc.selection,[d,o,1n]))selected=",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "359063df96d81cac635b1f2ab4942b388fa940b71f2c20066419efe3db94a094"
+  },
+  {
+    "index": 39,
+    "name": "wrong-kind-tariff-plus1",
+    "file": "blind.mjs",
+    "old": "w:A+B+1n,c:0n,p:{R:0",
+    "new": "w:A+B+2n,c:0n,p:{R:0",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "adcf026738421487b6e5621621c42f6322a97509c27a1d49a1e5bbfd178c5275"
+  },
+  {
+    "index": 40,
+    "name": "missing-linked-available",
+    "file": "blind.mjs",
+    "old": "if(observer==='linked-exact')Object.assign(projection,selected||{available:bal,selected_debit:[0n,0n]});",
+    "new": "if(observer==='linked-exact')Object.assign(projection,{selected_debit:(selected||{selected_debit:[0n,0n]}).selected_debit});",
+    "source_sha": "74eba2883b458a4219f5a4b6bc1b9a0594e6e3094330881bb322a51f5fd0978a",
+    "mutant_sha": "bd7060e5cb6a60d15d44593558042dd13ad213f0bdd58d1b49755c45c57439a4"
+  }
+]
