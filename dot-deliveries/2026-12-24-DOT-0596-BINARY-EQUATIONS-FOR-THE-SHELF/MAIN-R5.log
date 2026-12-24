@@ -1,0 +1,128 @@
+q0596/delivery/FoldMain.lean:68:4: error: Tactic `subst` failed: did not find equation for eliminating 'mode'
+
+case inl
+o : Value
+ho : o = yesSat ∨ o = yesUnsat
+hNone : ¬Value.none = o
+hNo : ∀ (p : Value), ¬Value.case { name := "truth", count := 2 } 0 p = o
+w✝² n : Nat
+left✝³ : 0 = w✝²
+right✝² : w✝² ≤ n
+w✝¹ : Nat
+left✝² : 0 = w✝¹
+Gvs : List Value
+w✝ w : Nat
+left✝¹ : 0 = w✝
+right✝¹ : w✝ ≤ w
+c : Value
+h : program.value 7 [Value.tuple [Value.nat n, Value.tuple Gvs, c, Value.nat w]] = some o
+hh4 : [Value.nat n, Value.tuple Gvs, c, Value.nat w].length = 4
+right✝ : w✝¹ ≤ Gvs.length
+hrows : Is Yes (program.value 3 [Value.tuple Gvs, Value.nat Gvs.length, Value.nat 0, Value.nat (2 ^ (n + 1))])
+rs : List Nat
+hGr : Value.tuple Gvs = nrows rs
+hm : rs.length = Gvs.length
+hvr : ∀ (r : Nat), r ∈ rs → r < 2 ^ (n + 1)
+left✝ : ∃ m n, c = Value.nat m ∧ 0 = n ∧ m ≠ n
+mode hmode : Nat
+hm1 : c = Value.nat mode ∧ 1 = hmode ∧ mode = hmode
+w' lim : Nat
+hw' : w = w'
+hl : 2 ^ rs.length = lim
+hlt : w' < lim
+hres :
+  program.value 6
+      [Value.tuple (List.map Value.nat rs), Value.nat rs.length, Value.nat n, Value.nat w, Value.nat 0, Value.nat 0] =
+    some o
+⊢ ∃ n_1 rs_1 mode w_1,
+    Value.tuple [Value.nat n, nrows rs, c, Value.nat w] = question n_1 rs_1 mode w_1 ∧
+      Valid n_1 rs_1 ∧
+        (mode = 0 ∧ o = yesSat ∧ RowsMath.Solves n_1 rs_1 w_1 ∨
+          mode = 1 ∧ o = yesUnsat ∧ w_1 < 2 ^ rs_1.length ∧ Inconsistent n_1 rs_1)
+q0596/delivery/FoldMain.lean:77:4: error: Tactic `subst` failed: did not find equation for eliminating 'mode'
+
+case inr
+o : Value
+ho : o = yesSat ∨ o = yesUnsat
+hNone : ¬Value.none = o
+hNo : ∀ (p : Value), ¬Value.case { name := "truth", count := 2 } 0 p = o
+w✝² n : Nat
+left✝² : 0 = w✝²
+right✝² : w✝² ≤ n
+w✝¹ : Nat
+left✝¹ : 0 = w✝¹
+Gvs : List Value
+w✝ w : Nat
+left✝ : 0 = w✝
+right✝¹ : w✝ ≤ w
+c : Value
+h : program.value 7 [Value.tuple [Value.nat n, Value.tuple Gvs, c, Value.nat w]] = some o
+hh4 : [Value.nat n, Value.tuple Gvs, c, Value.nat w].length = 4
+right✝ : w✝¹ ≤ Gvs.length
+hrows : Is Yes (program.value 3 [Value.tuple Gvs, Value.nat Gvs.length, Value.nat 0, Value.nat (2 ^ (n + 1))])
+rs : List Nat
+hGr : Value.tuple Gvs = nrows rs
+hm : rs.length = Gvs.length
+hvr : ∀ (r : Nat), r ∈ rs → r < 2 ^ (n + 1)
+mode hmode : Nat
+hm0 : c = Value.nat mode ∧ 0 = hmode ∧ mode = hmode
+w' lim : Nat
+hw' : w = w'
+hl : 2 ^ n = lim
+hlt : w' < lim
+hres :
+  program.value 5 [Value.tuple (List.map Value.nat rs), Value.nat rs.length, Value.nat n, Value.nat w, Value.nat 0] =
+    some o
+⊢ ∃ n_1 rs_1 mode w_1,
+    Value.tuple [Value.nat n, nrows rs, c, Value.nat w] = question n_1 rs_1 mode w_1 ∧
+      Valid n_1 rs_1 ∧
+        (mode = 0 ∧ o = yesSat ∧ RowsMath.Solves n_1 rs_1 w_1 ∨
+          mode = 1 ∧ o = yesUnsat ∧ w_1 < 2 ^ rs_1.length ∧ Inconsistent n_1 rs_1)
+q0596/delivery/FoldMain.lean:51:70: warning: This simp argument is unused:
+  is_bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp (config := { maxSteps := 1000000 }) only [is_if (S := (· = o)) hNone, is_some, hNo, and_false, false_or,
+    or_false, eq_yes, le_yes, lt_yes, eq_no, length_nat, Value.nat.injEq, Option.bind_some, Nat.zero_le, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldMain.lean:51:109: warning: This simp argument is unused:
+  or_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp (config := { maxSteps := 1000000 }) only [is_if (S := (· = o)) hNone, is_bind, is_some, hNo, and_false,
+    false_or, eq_yes, le_yes, lt_yes, eq_no, length_nat, Value.nat.injEq, Option.bind_some, Nat.zero_le, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldMain.lean:52:31: warning: This simp argument is unused:
+  Option.bind_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp (config := { maxSteps := 1000000 }) only [is_if (S := (· = o)) hNone, is_bind, is_some, hNo, and_false,
+    false_or, or_false, eq_yes, le_yes, lt_yes, eq_no, length_nat, Value.nat.injEq, Nat.zero_le, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldMain.lean:52:48: warning: This simp argument is unused:
+  Nat.zero_le
+
+Hint: Omit it from the simp argument list.
+  [apply] simp (config := { maxSteps := 1000000 }) only [is_if (S := (· = o)) hNone, is_bind, is_some, hNo, and_false,
+    false_or, or_false, eq_yes, le_yes, lt_yes, eq_no, length_nat, Value.nat.injEq, Option.bind_some, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldMain.lean:52:60: warning: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp (config := { maxSteps := 1000000 }) only [is_if (S := (· = o)) hNone, is_bind, is_some, hNo, and_false,
+    false_or, or_false, eq_yes, le_yes, lt_yes, eq_no, length_nat, Value.nat.injEq, Option.bind_some, Nat.zero_le]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Rows596.main_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Rows596.packed_run_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Rows596.admitted596' depends on axioms: [propext]
+'LoomE4.Rows596.screened596' depends on axioms: [propext]
+
+real	0m2.569s
+user	0m2.154s
+sys	0m0.418s

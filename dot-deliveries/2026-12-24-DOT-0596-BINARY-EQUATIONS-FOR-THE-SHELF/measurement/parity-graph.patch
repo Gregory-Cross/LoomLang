@@ -1,0 +1,197 @@
+--- a/packed-e4.json
++++ b/fold-e4.json
+@@ -352,8 +352,8 @@
+       "parityLoop": {
+         "parameters": [
+           "n",
+-          "v",
+-          "a"
++          "s",
++          "v"
+         ],
+         "root": "s0",
+         "sites": {
+@@ -368,14 +368,14 @@
+               ],
+               [
+                 1,
+-                "s16"
++                "s7"
+               ]
+             ],
+             null
+           ],
+           "s1": [
+             "call",
+-            "eq",
++            "lt",
+             [
+               "s2",
+               "s3"
+@@ -383,84 +383,84 @@
+           ],
+           "s2": [
+             "local",
+-            "parityLoop.n"
++            "parityLoop.s"
+           ],
+           "s3": [
+-            "literal",
+-            "zero"
++            "local",
++            "parityLoop.n"
+           ],
+           "s4": [
+-            "call",
+-            "parityLoop",
++            "prim",
++            "and",
+             [
+               "s5",
+-              "s8",
+-              "s11"
++              "s6"
+             ]
+           ],
+           "s5": [
+-            "prim",
+-            "sub",
+-            [
+-              "s6",
+-              "s7"
+-            ]
+-          ],
+-          "s6": [
+             "local",
+-            "parityLoop.n"
++            "parityLoop.v"
+           ],
+-          "s7": [
++          "s6": [
+             "literal",
+             "one"
+           ],
+-          "s8": [
+-            "prim",
+-            "shr",
++          "s7": [
++            "call",
++            "parityLoop",
+             [
++              "s8",
+               "s9",
+-              "s10"
++              "s12"
+             ]
+           ],
+-          "s9": [
++          "s8": [
+             "local",
+-            "parityLoop.v"
++            "parityLoop.n"
++          ],
++          "s9": [
++            "prim",
++            "add",
++            [
++              "s10",
++              "s11"
++            ]
+           ],
+           "s10": [
+-            "literal",
+-            "one"
++            "local",
++            "parityLoop.s"
+           ],
+           "s11": [
++            "local",
++            "parityLoop.s"
++          ],
++          "s12": [
+             "prim",
+             "xor",
+             [
+-              "s12",
+-              "s13"
++              "s13",
++              "s14"
+             ]
+           ],
+-          "s12": [
++          "s13": [
+             "local",
+-            "parityLoop.a"
++            "parityLoop.v"
+           ],
+-          "s13": [
++          "s14": [
+             "prim",
+-            "and",
++            "shr",
+             [
+-              "s14",
+-              "s15"
++              "s15",
++              "s16"
+             ]
+           ],
+-          "s14": [
++          "s15": [
+             "local",
+             "parityLoop.v"
+           ],
+-          "s15": [
+-            "literal",
+-            "one"
+-          ],
+           "s16": [
+             "local",
+-            "parityLoop.a"
++            "parityLoop.s"
+           ]
+         }
+       },
+@@ -558,7 +558,7 @@
+             [
+               "s12",
+               "s13",
+-              "s16"
++              "s14"
+             ]
+           ],
+           "s12": [
+@@ -566,25 +566,25 @@
+             "sat.n"
+           ],
+           "s13": [
++            "literal",
++            "one"
++          ],
++          "s14": [
+             "prim",
+             "and",
+             [
+-              "s14",
+-              "s15"
++              "s15",
++              "s16"
+             ]
+           ],
+-          "s14": [
++          "s15": [
+             "local",
+             "sat.s5"
+           ],
+-          "s15": [
++          "s16": [
+             "local",
+             "sat.w"
+           ],
+-          "s16": [
+-            "literal",
+-            "zero"
+-          ],
+           "s17": [
+             "prim",
+             "and",

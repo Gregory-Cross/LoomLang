@@ -1,0 +1,1 @@
+Frozen page actual controls: finder outputs two honest certificates (expected witness6 and selection7), edits flip solution low bit 6→7 and selection7→0, wide row13→29. Expected yes1/yes2 then truth.0 for all invalid. Same actual E4 evaluator, ordinary stream cap, no raw outputs; separate page proof not independent novice reading.

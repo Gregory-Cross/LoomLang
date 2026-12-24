@@ -1,0 +1,20 @@
+# 0596 novice page learner, bounded actual status
+
+Page-only frozen forecast SHA256 2b2910282daac8fdfcaf037b0031958dcdb20fbdb8763b5f5b7f1df832ab9a32 precedes finder/run. Page SHA256 53fad5b264a596a21fa9755ab3e0750db9a1a8ccb7de003f3f36f23d2b9b16cd. Own satisfiable/inconsistent systems and exact packed proof predictions as in novice-freeze. Both page finder calls exit0: SAT cert `[4,[19,6,28,9],0,6]` hash81af7f089d4b0e7771e4c362f53d37c255a0005b9fd41e657645fd819e761ba1, UNSAT `[4,[19,6,28,25],1,15]` hash34e055ad92aac58bc690e352e233518f73739a10398000f73cd1e5bd08611c94. SAT w6 bits (0,1,1,0) satisfies all original equations; UNSAT selection15 all four rows XOR16 = 0 coefficients, RHS1. So actual mathematical certs verified by hand independent of finder, converter produces exact own starts. Edited controls SAT w7 / UNSAT w0 predetermined nonyes, converted. No author outcomes inspected.
+
+Lead authorized exact bound E4 evaluator and existing `measure.run('fold-e4',doc,expected)` ordinary observer for stream/hash accounting with built-in shared lock wait180s, 4GiB child, 60s timeout, 512MiB stream and1MiB line cap; no raw records retained. First SAT acquired lock, complete true, exact expected `linear.0(⟨⟩)`, exit0, result/paid check good, paid2793/177, 651 lines 495 commits, 1497003B, record SHA256 7026225d612d2fe790ac48f503f7390e4fb139014f13d9c4a8a318a2b685c547, encoded start7914B SHA256 a3a2cbe25171f2d050386f24abd5b70c3c0383136544dc055eeb34688a3b6c4d, child0.1042s, RSS8776KiB, stderr0. Runner reserializes start JSON so own file hashes differ from actual sent bytes; actual digest above. Second UNSAT offer attempted but shared-lock wait reached180s before launching evaluator; runner raised TimeoutError, two edited controls also stayed NOT RUN in this batch. Not failure of checker or certificate and not a pass for UNSAT; no aggregate results file written because batch exception before final save, SAT summary preserved here from tool output. Reattempt only if shared slot available.
+
+**PARTIAL actual page test**, both mathematical systems found/converted correctly; one completed evaluator result so far. Page is sufficient for format and semantic meanings, explicitly generator untrusted and finite caps incomplete. SAT yes certifies submitted solution, UNSAT yes selected contradictory sum and real no-solution conclusion per proof, not every failed certificate or a proof from running one example. No theorem audit or numeric price formula claim.
+
+## Retry after natural shared-slot release (final)
+
+Retried only remaining three own frozen cases, no code or certificate edits beyond already frozen edited witnesses. All three acquired shared slot and completed exact results; each safe summary separately saved (no event bodies). Thus **final novice PASS 4/4 actual completed expected results**. Initial failed lock acquisition preserved above, not counted as evaluator launch. All ordinary, exit0, stderr0, paid accounting checks good.
+
+|own case|result|W/C|lines / bytes|record SHA256|
+|---|---|---:|---|---|
+|SAT|linear.0(empty)|2793/177|651 /1497003|7026225d612d2fe790ac48f503f7390e4fb139014f13d9c4a8a318a2b685c547|
+|UNSAT|linear.1(empty)|1764/123|444 /977062|f088c82f8626d409fd238388aa6f93094484ba8c561131fcfffd3aab665e707d|
+|SAT w7 bad|truth.0(empty)|1283/84|335 /736942|1866d0f7d32bc401c743bb69d970a002d858168eb23e13d74f5895ba91052e6a|
+|UNSAT w0 bad|truth.0(empty)|1531/101|428 /930062|9335e0825533b0595703773056c5362573dff0af23195838488f060d10947e1a|
+
+Actual sent start digests for retry: UNSAT 6d78f44e8309a1be54b617543d1a1abedcd063276218a719e1ec51d31a5ee4bd (7927B), SAT-bad e21d8ad6d6a78fc524d2e458b50ed347e94f14caf6ab36dbfcad48500945c0be (7926B), UNSAT-bad b0c6cb06eb8033718c64db18b256f59889e72145c055c13b94ac4d33e45a7a2d (7911B). Child times0.0565,0.0328,0.0444s, not performance ranking. This realizes both page positive meanings and edited false controls; rejection of bad SAT cert despite known satisfiable system and bad UNSAT cert despite genuine inconsistency makes clear truth.0 is a statement of failed submitted certificate only. No theorem or arbitrary input claim based on samples.

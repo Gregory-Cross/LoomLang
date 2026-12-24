@@ -1,0 +1,160 @@
+q0596/delivery/FoldProof.lean:6:5: error: unknown namespace `LoomE3`
+q0596/delivery/FoldProof.lean:18:91: error: Type mismatch
+  ev_ask
+has type
+  cmp ?m.20 ?m.21 (some (tr ?m.17)) (some (tr ?m.18)) (some (tr ?m.19)) = ask ?m.17 ?m.18 ?m.19 ?m.20 ?m.21
+but is expected to have type
+  ev program.value [x, y]
+      (Expr.caseOf { definition := "eq", occurrence := "s0" }
+        (Expr.prim { definition := "eq", occurrence := "s1" } PrimOp.compare
+          (Expr.loc { definition := "eq", occurrence := "s2" } 0)
+          (Expr.loc { definition := "eq", occurrence := "s3" } 1))
+        { name := "order", count := 3 }
+        [(0,
+            Expr.lit { definition := "eq", occurrence := "s4" }
+              (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+          (1,
+            Expr.lit { definition := "eq", occurrence := "s5" }
+              (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+          (2,
+            Expr.lit { definition := "eq", occurrence := "s6" }
+              (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+        none) =
+    ask 0 1 0 x y
+q0596/delivery/FoldProof.lean:19:91: error: Type mismatch
+  ev_ask
+has type
+  cmp ?m.20 ?m.21 (some (tr ?m.17)) (some (tr ?m.18)) (some (tr ?m.19)) = ask ?m.17 ?m.18 ?m.19 ?m.20 ?m.21
+but is expected to have type
+  ev program.value [x, y]
+      (Expr.caseOf { definition := "le", occurrence := "s0" }
+        (Expr.prim { definition := "le", occurrence := "s1" } PrimOp.compare
+          (Expr.loc { definition := "le", occurrence := "s2" } 0)
+          (Expr.loc { definition := "le", occurrence := "s3" } 1))
+        { name := "order", count := 3 }
+        [(0,
+            Expr.lit { definition := "le", occurrence := "s4" }
+              (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+          (1,
+            Expr.lit { definition := "le", occurrence := "s5" }
+              (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+          (2,
+            Expr.lit { definition := "le", occurrence := "s6" }
+              (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+        none) =
+    ask 1 1 0 x y
+q0596/delivery/FoldProof.lean:20:91: error: Type mismatch
+  ev_ask
+has type
+  cmp ?m.20 ?m.21 (some (tr ?m.17)) (some (tr ?m.18)) (some (tr ?m.19)) = ask ?m.17 ?m.18 ?m.19 ?m.20 ?m.21
+but is expected to have type
+  ev program.value [x, y]
+      (Expr.caseOf { definition := "lt", occurrence := "s0" }
+        (Expr.prim { definition := "lt", occurrence := "s1" } PrimOp.compare
+          (Expr.loc { definition := "lt", occurrence := "s2" } 0)
+          (Expr.loc { definition := "lt", occurrence := "s3" } 1))
+        { name := "order", count := 3 }
+        [(0,
+            Expr.lit { definition := "lt", occurrence := "s4" }
+              (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+          (1,
+            Expr.lit { definition := "lt", occurrence := "s5" }
+              (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+          (2,
+            Expr.lit { definition := "lt", occurrence := "s6" }
+              (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+        none) =
+    ask 1 0 0 x y
+q0596/delivery/FoldProof.lean:38:8: warning: This simp argument is unused:
+  nrows
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:72:40: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  a ≥ 0
+  a - c ≤ 0
+where
+ a := ↑m
+ b := ↑(List.length ?m.56)
+ c := ↑i
+q0596/delivery/FoldProof.lean:101:13: warning: This simp argument is unused:
+  Bool.false_xor
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eq_sem, Option.bind_some, eq_ask, ← bitNat_rhs, ← dot_parity]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:103:13: warning: This simp argument is unused:
+  onCase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, tr, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:103:23: warning: This simp argument is unused:
+  no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, onCase, tr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:105:17: warning: This simp argument is unused:
+  onCase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, hne, tr, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:136:138: warning: This simp argument is unused:
+  eq_sem
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [lt_ask, hi, ite_true, Option.bind_some, onCase, tr, Nat.reduceEqDiff, ite_false, get_nrows rs i hi,
+    band_nat, shr_nat, bxor_nat, add_nat, eq_ask, ← bitNat_low]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:137:33: warning: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bitNat, onCase, tr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:137:43: warning: This simp argument is unused:
+  onCase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hb, bitNat, tr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:137:50: warning: This simp argument is unused:
+  tr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hb, bitNat, onCase]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:143:96: warning: This simp argument is unused:
+  eq_sem
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [lt_ask, Nat.lt_irrefl, ite_false, Option.bind_some, onCase, tr, ite_true, shl_nat, shl_one, eq_ask]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldProof.lean:144:33: warning: This simp argument is unused:
+  onCase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, tr, yesUnsat, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m4.953s
+user	0m4.436s
+sys	0m0.548s

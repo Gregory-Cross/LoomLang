@@ -1,0 +1,1 @@
+Supplement pure math experiment (not evaluator/proof): all v below 2^n for n=0..12, test exact width-directed fold parity and SWAR mask/lane fold against Python int.bit_count. This checks nonpower-of-two widths, zero, all ones, highest bit, but is finite arithmetic only. No source edits or extra actual evaluator runs from this extension.

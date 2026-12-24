@@ -1,0 +1,7 @@
+Status: SEALED author evidence; exact folded checker soundness established, native panel and learner complete, no installation claim.
+
+Lessons: A fixed-fold parity needs no mask or host popcount. Its block invariant proves width handling for every n, including zero and non-powers of two. Separating actual source derivation from price proof means a certificate remains correct regardless of budget, while a conservative grant only licenses scheduled-none completion on the stated width domain. Exact replay needs admitted source, no hidden paid steps, and independently bound input graph.
+
+New ideas: Use the packed contradiction certificate as a small shelf item now; for the SAT side compare width-adaptive folds that avoid work on short words and precomputed read-only masks or chunk tables for popcount, with explicit mask-setup costs. A tighter allowance can exploit each row's actual width and compare gate work without increasing the trusted answer checker. Treat target memory/record lengths as separate evidence, not inferred from logical construction totals.
+
+Subagents: lead max requested by root (mathematical and source proof, allowance); walk523reader high-reasoning measurement/finder/page, actual native comparisons, frozen definition faults; separate reader blinded to predictions/results for page and proof/header review. See separate reports. Start/end timestamps in START.utc and END.utc; all scratch builds shared one slot, bounded memory/time.

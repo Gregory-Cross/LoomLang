@@ -1,0 +1,32 @@
+q0596/delivery/FoldMath.lean:13:8: error: unsolved goals
+case zero
+n z : Nat
+hz : z < 2 ^ n
+hn : n ≤ 0
+hh : n = 0
+⊢ parity 0 z = parity n z
+q0596/delivery/FoldMath.lean:12:2: error: Alternative `succ` has not been provided
+q0596/delivery/FoldMath.lean:14:4: error: unexpected identifier; expected command
+q0596/delivery/FoldMath.lean:30:15: warning: This simp argument is unused:
+  Nat.testBit_shiftRight
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [parity]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0596/delivery/FoldMath.lean:35:27: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?m >>> ?n >>> ?k
+in the target expression
+  (parity s (z >>> i) ^^ parity s (z >>> (s + i))) = (parity s (z >>> i) ^^ parity s (z >>> (i + s)))
+
+s z v : Nat
+h : Blocks s z v
+i : Nat
+⊢ (parity s (z >>> i) ^^ parity s (z >>> (s + i))) = (parity s (z >>> i) ^^ parity s (z >>> (i + s)))
+'RowsMath.blocks_initial' depends on axioms: [propext, Quot.sound]
+'RowsMath.blocks_step' depends on axioms: [propext, sorryAx]
+'RowsMath.blocks_final' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m0.420s
+user	0m0.271s
+sys	0m0.152s
