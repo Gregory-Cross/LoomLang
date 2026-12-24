@@ -57,7 +57,7 @@ def give(op, x, y):
 
 def fits(p, v, at):
     if p[0] == "var": at[p[1]] = v; return True
-    return not isinstance(v, int) and v[0] == "case" and v[1:3] == (p[1], p[2]) and (not p[3] or fits(p[3][0], v[3], at))
+    return not isinstance(v, int) and v[0] == "case" and v[1:3] == (p[1], p[2]) and (fits(p[3][0], v[3], at) if p[3] else v[3] == ("tuple", ()))      # without a child: the empty payload (E3-c)
 
 
 def walk(d, variant):

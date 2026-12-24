@@ -15,6 +15,7 @@ A document is made by `doc` in a file of ../docs:
     left(AT, W, C)                when AT is reached just W and C are left, whatever AT costs. None: plenty
     beside(AT, dW, dC)            when AT is reached its own price and dW, dC more are left (may be negative). None: plenty
   stop         (AT, "before-quote" | "hold" | "commit", cause): the schedule of the start
+  select       the selection, which linked-exact samples: a priced site, not an analysis or a let (default: d, r, 1)
 AT = (definition, occurrence, visit). The members of the document that a document wants otherwise can be given in `more`, as change=lambda d: ...
 """
 import json, os, runpy, subprocess, sys
@@ -33,12 +34,12 @@ def short_construction(at): return beside(at, 0, -1)
 def short_both(at): return beside(at, -1, -1)
 
 
-def doc(name, why, sites=None, pool=None, want=("plenty",), stop=None, definitions=None, offered=None, builtin=(), declarations=(), profile="a4-pair", change=None, exit=0, text=None, seen=()):
+def doc(name, why, sites=None, pool=None, want=("plenty",), stop=None, definitions=None, offered=None, builtin=(), declarations=(), profile="a4-pair", change=None, exit=0, text=None, seen=(), select=("d", "r", 1)):
     if any(d["start"] == name for d, *_ in DOCS): raise SystemExit(f"{name} stands twice")
     definitions = definitions or {"d": {"parameters": ["p"], "root": "r", "sites": sites}}
     d = {"batch": "E4", "start": name, "context": {"admission": "A", "admission_map": "M", "build": "B", "descriptors": {"canonical": "K0", "hash": "H0", "profile": profile}, "export": "b", "program": "P", "schedule": "no-external-interruption", "scope": "serial-root"},
          "pool": dict(pool), "admissions": {"h": offered or next(iter(pool))}, "offered": ["h"], "builtin_pool": list(builtin), "grant": {"W": PLENTY, "C": PLENTY}, "declarations": [list(x) for x in declarations],
-         "program": {"entry": "d", "definitions": definitions}, "selection": ["d", "r", 1]}
+         "program": {"entry": "d", "definitions": definitions}, "selection": list(select)}
     if stop: at, after, cause = stop; d["context"]["schedule"] = {"selection": list(at), "after": after, "cause": cause}
     if change: change(d)
     DOCS.append((d, why, want, exit, text, tuple(seen)))
@@ -72,7 +73,7 @@ def make(evaluator, only=""):
         if only not in d["start"]: continue
         if exit == 0 and d.get("grant") == {"W": PLENTY, "C": PLENTY}: d["grant"] = allowance(evaluator, d, want)
         line = (text(dump(d)) if text else dump(d)).encode() + b"\n"; got = {o: run(evaluator, d, o, line) for o in OBS}
-        if any(g[0] != exit for g in got.values()): raise SystemExit(f"{d['start']}: exit {got['ordinary'][0]} where {exit} is wanted: {got['ordinary'][2][:300]}")
+        if any(g[0] != exit for g in got.values()): raise SystemExit(f"{d['start']}: exits {[g[0] for g in got.values()]} where {exit} is wanted: {[g[2][:200] for g in got.values()]}")
         if exit == 2 and any(g[1] or not g[2] for g in got.values()): raise SystemExit(f"{d['start']}: no proper refusal")
         out.append((d["start"], why, want, line, {o: g[:2] for o, g in got.items()}, seen))
     return out

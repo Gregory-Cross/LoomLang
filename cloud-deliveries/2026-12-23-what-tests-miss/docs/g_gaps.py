@@ -16,3 +16,12 @@ MAIN = {"parameters": ["p"], "root": "r", "sites": {"r": ["call", "f", ["a", "b"
 doc("jump-keeps-its-payments", "a loop by a call of itself in last place: each round reads arguments that the round before paid for (E3-c)", pool=POOL, want=paid(), definitions={"d": MAIN, "f": LOOP})
 NOT = {**LOOP, "sites": {**LOOP["sites"], "go": ["prim", "mul", ["k", "n4"]], "k": ["call", "f", ["m", "t"]], "n4": ["local", "f.left"]}}
 doc("self-call-not-in-last-place", "a call of itself whose answer is still multiplied: no jump, its parameters are read again afterwards (E3-c)", pool=POOL, want=paid(), definitions={"d": MAIN, "f": NOT})
+
+# A number that is just its count is the first one out of range, wherever a number of a choice can stand (E3-d).
+doc("written-case-number-equals-its-count", "a written case whose alternative is just the count of its choice: one ground (E3-d)", {"r": ["case", "option", 2, "a"], "a": P}, {"x": 5})
+doc("branch-number-equals-its-count", "a branch whose number is just the count of its choice, beside an else: one ground (E3-d)", {"r": ["case_of", "a", "option", [[2, "b"]], "c"], "a": P, "b": P, "c": P}, {"x": 5}, select=("d", "a", 1))
+doc("pattern-number-equals-its-count", "a pattern whose alternative is just the count of its choice: one ground (E3-d)", pool={"x": 5},
+    definitions={"d": {"parameters": ["p"], "root": "r", "sites": {"r": ["call", "f", ["a"]], "a": P}},
+                 "f": {"parameters": ["q"], "rules": [{"patterns": [["con", "option", 2, []]], "body": "s"}, {"patterns": [["var", "w"]], "body": "t"}], "sites": {"s": ["literal", "x"], "t": ["literal", "x"]}}})
+for op in ("add", "mul"):
+    doc(f"{op}-not-under-prim-is-refused", f'the form ["{op}",left,right] of an older profile: an operation of a4-pair stands under `prim` (E4-a, How E3 is read)', {"r": [op, "a", "b"], "a": P, "b": P}, {"x": 5}, exit=2)
