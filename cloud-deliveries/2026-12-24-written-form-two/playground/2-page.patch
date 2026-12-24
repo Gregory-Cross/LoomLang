@@ -1,0 +1,191 @@
+diff --git a/playground/README.md b/playground/README.md
+index 40be0db..bb85f99 100644
+--- a/playground/README.md
++++ b/playground/README.md
+@@ -2,7 +2,7 @@
+ 
+ A page for stepping through runs of Loom, editions 3 and 4. Open `index.html` in a browser. There is nothing to install or build, and the page makes no network requests.
+ 
+-Pick an example or open your own start document. The page shows the program in readable form (its own notation, since Loom has no written syntax yet) and goes forward and back one priced step at a time. For each step it shows the expression, its values, the names in scope, what waits for the answer, the price with its parts, and both allowances before and after. It ends with the result, or with the reason the run stopped. The left and right arrow keys step too, except in the document and in the list of examples.
++Pick an example, open your own start document, or write a program as text (a provisional form); then the page also shows what each line of your text has cost. The page shows the program in readable form (its own notation) and goes forward and back one priced step at a time. For each step it shows the expression, its values, the names in scope, what waits for the answer, the price with its parts, and both allowances before and after. It ends with the result, or with the reason the run stopped. The left and right arrow keys step too, except in the document and in the list of examples.
+ 
+ This is a second evaluator, for looking and learning. Edition 3 is followed as of commit `724fd4f`, with the decided rule for names. A formation gets the next number in its run, even when its contents are equal to an earlier value or one supplied by the document. Reading or selecting an existing value keeps its name. The price is unchanged. Edition 4 (`compiler/m2/editions/E4/EDITION.md`) adds `mul`, `divmod`, `shl`, `shr`, `and`, `or` and `xor` on the profile `a4-pair`. The page shows the edition of each document. The labels `canonical` and `hash` of a start must be `K0` and `H0`. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
+ 
+@@ -11,6 +11,7 @@ This is a second evaluator, for looking and learning. Edition 3 is followed as o
+ | `loom.js` | The evaluator: document checks, admission, prices, run. Written from the rules, not ported from the OCaml code. All numbers of the language are BigInt. |
+ | `app.js`, `index.html`, `style.css` | The page. |
+ | `examples.js` | 19 examples with explanations: 14 on `a3a-pair`, 3 on `a3b-pair`, 2 on `a4-pair`. |
++| `loomtext.js` | Provisional: turns a program written as text into a start document. |
+ | [RULE-NOTES.md](RULE-NOTES.md) | Where the rules were unclear, and where the two evaluators disagreed. |
+ | `test/` | The comparison with the reference evaluator, and its output. |
+ 
+diff --git a/playground/app.js b/playground/app.js
+index 5daabbe..d986f21 100644
+--- a/playground/app.js
++++ b/playground/app.js
+@@ -34,6 +34,7 @@
+   let start = null;
+   let run = null;
+   let at = 0; // steps shown; step `at` is the current one, 0 is before the first
++  let written = null; // { text, lines, paid, upTo } if the start was written as text
+   let places = new Map(); // site -> its elements in the drawn program
+ 
+   // ------------------------------------------------------------ expressions
+@@ -311,6 +312,28 @@
+     if (a.top < b.top + 40 || a.bottom > b.bottom) box.scrollTop += a.top - b.top - box.clientHeight / 2;
+   }
+ 
++  /** The text of the writer with what each line has paid up to the current step. */
++  function drawLines(event) {
++    $("lines-box").hidden = !written;
++    if (!written) return;
++    if (written.upTo > at) Object.assign(written, { paid: new Map(), upTo: 0 });
++    const lineOf = (e) => written.lines[e.site.name] ?? 0;
++    for (; written.upTo < at; written.upTo += 1) {
++      const e = run.events[written.upTo];
++      const sum = written.paid.get(lineOf(e)) ?? [0n, 0n, 0];
++      written.paid.set(lineOf(e), [sum[0] + e.before[0] - e.after[0], sum[1] + e.before[1] - e.after[1], sum[2] + 1]);
++    }
++    const now = event && lineOf(event);
++    const rows = written.text.split(/\r?\n/).map((line, i) => {
++      const sums = written.paid.get(i + 1) ?? ["", "", ""];
++      const row = element("tr", now === i + 1 ? "current" : "", ...sums.map((x) => element("td", "n", `${x}`)), element("td", "n soft", `${i + 1}`), element("td", "", line));
++      return row;
++    });
++    $("lines").tBodies[0].replaceChildren(...rows);
++    const current = $("lines").querySelector(".current");
++    if (current) reveal(current, current.closest(".scroll"));
++  }
++
+   function goTo(step) {
+     while (run.events.length < step && run.next());
+     at = Math.min(step, run.events.length);
+@@ -327,6 +350,7 @@
+     const here = event ? places.get(event.site) ?? [] : [];
+     for (const place of here) place.classList.add("current");
+     if (here.length > 0) reveal(here[0], $("program"));
++    drawLines(event);
+     drawLog();
+     drawOutcome();
+   }
+@@ -379,7 +403,8 @@
+   }
+ 
+   /** `given` is the text of a document, or the error if a file has none. */
+-  function load(about, given) {
++  function load(about, given, text = null) {
++    written = text && { ...text, paid: new Map(), upTo: 0 };
+     source = given;
+     $("about").textContent = visible(about);
+     $("document").value = typeof given === "string" ? given : "";
+@@ -395,6 +420,22 @@
+     }
+   }
+ 
++  /** Turns a text into its document and runs that. A refusal names the line. */
++  function loadText(about, text) {
++    $("example").selectedIndex = -1;
++    try {
++      if (typeof text !== "string") throw text;
++      const { doc, lines } = LoomText.read(text);
++      if (!doc.start) throw new LoomText.Refused(0, "to run, a text needs a line input and a line grant");
++      load(about, LoomText.raw(doc), { text, lines });
++    } catch (error) {
++      if (!(error instanceof LoomText.Refused || error instanceof Loom.DocumentError)) throw error;
++      load(about, "");
++      $("edition").textContent = "";
++      problem("This text cannot be run.", element("p", "", error.line ? `Line ${error.line}: ${error.message}` : error.message));
++    }
++  }
++
+   function chooseExample() {
+     const example = LoomExamples[$("example").selectedIndex];
+     load(example.text, example.document);
+@@ -406,6 +447,15 @@
+     $("example").selectedIndex = -1;
+     load("Your own document.", $("document").value);
+   });
++  $("run-text").addEventListener("click", () => loadText("Your own text.", $("text").value));
++  $("text-file").addEventListener("change", async () => {
++    const [file] = $("text-file").files;
++    if (!file) return;
++    const text = await textOf(file);
++    $("text").value = typeof text === "string" ? text : "";
++    loadText(`From the file ${file.name}.`, text);
++    $("text-file").value = "";
++  });
+   $("linked").addEventListener("change", () => begin(at));
+   $("file").addEventListener("change", async () => {
+     const [file] = $("file").files;
+diff --git a/playground/index.html b/playground/index.html
+index 6a6550b..760bd2d 100644
+--- a/playground/index.html
++++ b/playground/index.html
+@@ -28,6 +28,25 @@
+         </ul>
+         <p>Tuples have forms of their own in both: <code>["tuple",[…]]</code>, <code>["get",tuple,position]</code> <code>["length",tuple]</code>. Here too <code>tuple</code> and <code>position</code> are names of other expressions, not numbers; the first position is 0. A constant stands in the <code>pool</code> under a name, and an expression <code>["literal",name]</code> reads it. Examples 18 and 19 are of edition 4.</p>
+       </details>
++      <details id="writer">
++        <summary>Write a program as text (provisional)</summary>
++        <p>The program begins with <code>main</code>, which takes one input. The lines <code>input</code> and <code>grant</code> (work, then construction) stand at the end. Press the button, then "To the end": beside each line stands what it has cost.</p>
++        <textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Program as text">edition 4
++
++main(n) = sum(n, 0)
++
++sum(n, so_far) =
++  if n = 0 then so_far
++  else sum(n - 1, so_far + n)
++
++input 10
++grant 5000 500
++</textarea>
++        <p>
++          <button id="run-text" type="button">Run this text</button>
++          <label class="file">Open a text <input id="text-file" type="file" accept=".loom,.txt,text/plain"></label>
++        </p>
++      </details>
+       <details id="editor">
+         <summary>Start document (JSON): view, edit or open your own</summary>
+         <p>It holds the program, its input and the two allowances (<code>grant</code>: W is work, C is construction).</p>
+@@ -58,11 +77,19 @@
+         <div id="allowances"></div>
+       </section>
+ 
++      <section id="lines-box" aria-labelledby="lines-title" hidden>
++        <h2 id="lines-title">Your text, and what each line has cost so far</h2>
++        <div class="scroll"><table id="lines">
++          <thead><tr><th class="n">Work</th><th class="n">Construction</th><th class="n">Steps</th><th class="n">Line</th><th>Text</th></tr></thead>
++          <tbody></tbody>
++        </table></div>
++      </section>
++
+       <div class="columns">
+         <section aria-labelledby="program-title">
+           <h2 id="program-title">Program</h2>
+           <pre id="program" tabindex="0"></pre>
+-          <p class="note">Loom has no written syntax yet. This notation is the playground's own.</p>
++          <p class="note">This notation is the playground's own.</p>
+         </section>
+         <section aria-labelledby="step-title">
+           <h2 id="step-title">This step</h2>
+@@ -84,6 +111,7 @@
+   </main>
+ 
+   <script src="loom.js"></script>
++  <script src="loomtext.js"></script>
+   <script src="examples.js"></script>
+   <script src="app.js"></script>
+ </body>
+diff --git a/playground/style.css b/playground/style.css
+index b6247e0..a3ee87c 100644
+--- a/playground/style.css
++++ b/playground/style.css
+@@ -56,5 +56,8 @@ table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+ th, td { padding: .25rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+ thead th { position: sticky; top: 0; background: var(--card); }
+ .n { text-align: right; font-variant-numeric: tabular-nums; }
++#lines td { border: 0; padding: 0 .6rem; }
++#lines td:last-child { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; }
++#text { height: 16rem; }
+ td button { padding: 0 .5rem; }
+ tr.current { outline: none; }

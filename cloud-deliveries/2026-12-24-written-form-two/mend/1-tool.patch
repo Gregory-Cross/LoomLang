@@ -1,12 +1,13 @@
 diff --git a/cloud-deliveries/2026-12-24-written-form/tool/loomtext.py b/cloud-deliveries/2026-12-24-written-form/tool/loomtext.py
-index 4e4476f..792619c 100644
+index 4e4476f..5832351 100644
 --- a/cloud-deliveries/2026-12-24-written-form/tool/loomtext.py
 +++ b/cloud-deliveries/2026-12-24-written-form/tool/loomtext.py
-@@ -20,12 +20,14 @@ FUNS = {'compare': 2, 'length': 1, 'divmod': 2, 'shl': 2, 'shr': 2, 'and': 2, 'o
+@@ -20,12 +20,15 @@ FUNS = {'compare': 2, 'length': 1, 'divmod': 2, 'shl': 2, 'shr': 2, 'and': 2, 'o
  SIGNS = {'+': 'add', '-': 'sub', '*': 'mul'}
  OLD = {'add', 'sub', 'compare'}
  TESTS = {'<': (0, True), '>=': (0, False), '=': (1, True), '!=': (1, False), '>': (2, True), '<=': (2, False)}
 +LINES = {'choice', 'edition', 'rules', 'entry', 'input', 'grant', 'start', 'select', 'builtin', 'order'}   # words that begin a line
++DEEPEST = 250                                  # parts inside each other
  LONGEST = 400                                  # signs in the name of a site; each step inward adds some
  BUILTIN = {'option': 2, 'order': 3, 'truth': 2}
  PLAIN = re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
@@ -17,7 +18,7 @@ index 4e4476f..792619c 100644
  HINTS = {'−': '-', '⟨': '<', '⟩': '>', '→': '->', '≤': '<=', '≥': '>=', '≠': '!=', '·': '*', '×': '*',
           '"': "'", '/': 'divmod(a, b)[0]', '%': 'divmod(a, b)[1]', '{': '(', '}': ')'}
  
-@@ -39,7 +41,7 @@ def tokens(text):
+@@ -39,7 +42,7 @@ def tokens(text):
      lines = text.replace('\r\n', '\n').split('\n')
      for n, line in enumerate(lines, 1):
          for c in line:                         # also in comments: nothing may look other than it is
@@ -26,49 +27,89 @@ index 4e4476f..792619c 100644
                  refuse(n, 'there is a tab; use blanks, because columns count' if c == '\t' else
                         f'there is a character that one cannot see, U+{ord(c):04X}; take it out')
          at, first, end = 0, True, -1
-@@ -55,6 +57,7 @@ def tokens(text):
+@@ -55,10 +58,12 @@ def tokens(text):
              kind = m.lastgroup if m.lastgroup != 'tag' else 'name'
              word, tag = m[kind], m['tag']
              if kind == 'num' and len(word) > 1 and word[0] == '0': refuse(n, f'{word} has a zero in front; write {int(word)}')
 +            if kind == 'bin' and len(word) > 3 and word[2] == '0': refuse(n, f'{word} has a zero in front; write 0b{word[2:].lstrip("0") or 0}')
++            if tag and (word in KEYS or word in FUNS): refuse(n, f'{word} is a word of Loom; a choice of this name needs quotes')
              if tag and len(tag) > 1 and tag[0] == '0': refuse(n, f'.{tag} has a zero in front')
              if kind == 'name' and word[0] == "'":
                  kind, word = 'quoted', word[1:-1].replace("''", "'")
-@@ -77,7 +80,9 @@ def ends_in_choice(n):
+-                if '\\' in word: refuse(n, 'a name cannot have a backslash')
++                if '\\' in word or '"' in word: refuse(n, 'a name cannot have a backslash or a "')
+             out.append(Tok(kind, word, None if tag is None else int(tag), n, m.start() + 1, first, m.start() == end))
+             first, end = False, m.end()
+     out.append(Tok('end', '', None, len(lines), 1, True, False))
+@@ -70,22 +75,25 @@ class Node:
+         self.op, self.line, self.parts, self.label = op, line, list(parts), None
+         self.__dict__.update(more)
+ def same(a, b):
+-    keys = [{k: v for k, v in x.__dict__.items() if k not in ('line', 'parts')} for x in (a, b)]
++    keys = [{k: v for k, v in x.__dict__.items() if k not in ('line', 'parts', 'where')} for x in (a, b)]
+     return keys[0] == keys[1] and len(a.parts) == len(b.parts) and all(map(same, a.parts, b.parts))
+ def ends_in_choice(n):
+     while n.op == 'let': n = n.parts[1]
      return n.op == 'look'
  
  class Reader:
 -    def __init__(self, toks): self.t, self.i = toks, 0
 +    def __init__(self, toks):
-+        self.t, self.i, self.semis = toks, 0, 0
++        self.t, self.i, self.closed, self.depth, self.boxes = toks, 0, False, 0, 0
 +        self.indent = {t.line: t.col for t in toks if t.first}
      @property
      def now(self): return self.t[self.i]
      def take(self): self.i += 1; return self.t[self.i - 1]
-@@ -100,10 +105,21 @@ class Reader:
+-    def at(self, *words): return self.now.kind in ('sym', 'name') and self.now.tag is None and self.now.text in words
++    def at(self, *words): return not self.top() and self.now.kind in ('sym', 'name') and self.now.tag is None and self.now.text in words
+     def top(self): return self.now.kind == 'end' or self.now.first and self.now.col == 1
+     def said(self, t=None):
+         t = t or self.now
+         return 'the end of the text' if t.kind == 'end' else t.text + ('' if t.tag is None else f'.{t.tag}')
++    def here(self): return self.t[max(self.i - 1, 0)].line if self.top() else self.now.line
+     def want(self, word, why):
+         if not self.at(word) or self.top():
+             t = self.now if not self.top() else self.t[max(self.i - 1, 0)]
+@@ -93,62 +101,80 @@ class Reader:
+         return self.take()
+     def named(self, what):
+         t = self.now
+-        if t.kind not in ('name', 'quoted') or t.tag is not None or self.top(): refuse(t.line, f'expected {what}, found {self.said()}')
++        if t.kind not in ('name', 'quoted') or t.tag is not None or self.top(): refuse(self.here(), f'expected {what}, ' + ('but the line ends' if self.top() else f'found {self.said()}'))
+         if t.kind == 'name' and (t.text in KEYS or t.text in FUNS): refuse(t.line, f"{t.text} is a word of Loom; choose another name for {what}")
+         return self.take()
+ 
      # ---- what stands in several lines: let, if, case
      def below(self, s, what):
          """The next part has to begin a line in the column of s, or follow a semicolon."""
 -        if self.at(';'): self.take(); return
-+        if self.at(';'): self.take(); self.semis += 1; return
++        if self.at(';'): self.semicolon(); return
          t = self.now
          if self.top() or self.at(')', ',', '>', ']') or not t.first: refuse(s.line, what)
          if t.col != s.col: refuse(t.line, f'this line belongs to the {s.text} of line {s.line}, so it has to begin in the same column ({s.col}, not {t.col})')
 +    def inner(self, owner, what, *more):
 +        """A part that belongs to what stands in the line of owner: on a new line it stands further right; behind it in
 +        the same line it has no bare semicolon, since one could not see whose it is."""
-+        t, before = self.now, self.semis
++        t, closed = self.now, self.closed
 +        if t.first and not self.top() and t.col <= self.indent[owner.line]:
 +            refuse(t.line, f'this line belongs to {what} of line {owner.line}, so it has to begin further right than that line')
-+        n = self.block(*more)
-+        if self.semis > before and not t.first: refuse(t.line, f'a ; behind {what}: one cannot see what it ends; use parentheses, or lines')
++        self.closed = closed or not t.first; n = self.deeper(*more); self.closed = closed
 +        return n
-+    def boxed(self, read, *a):
-+        before = self.semis; n = read(*a); self.semis = before; return n
++    def deeper(self, *more):
++        self.depth += 1
++        if self.depth > DEEPEST: refuse(self.now.line, 'too many brackets or lines inside each other; give a part a name with let')
++        n = self.block(*more); self.depth -= 1; return n
++    def semicolon(self):
++        t = self.take()
++        if self.closed: refuse(t.line, 'one cannot see what this ; ends, since it stands in a part that began behind a let, then, else or -> in the same line; use parentheses, or lines')
++    def boxed(self):
++        closed, self.closed = self.closed, False; self.boxes += 1; n = self.deeper(); self.closed = closed; self.boxes -= 1; return n
      def block(self, after_else=None):
          s = self.now
          nxt = self.t[self.i + 1] if s.kind != 'end' else s
-@@ -112,7 +128,7 @@ class Reader:
+-        if s.kind in ('name', 'quoted') and nxt.kind == 'sym' and nxt.text == ':' and self.t[self.i + 2].text in ('if', 'case') and self.t[self.i + 2].kind == 'name':
++        if s.kind in ('name', 'quoted') and nxt.kind == 'sym' and nxt.text == ':' and nxt.col > 1 and self.t[self.i + 2].text in ('if', 'case') and self.t[self.i + 2].kind == 'name':
+             label = self.named('a site'); self.take()
              n = self.choose(label, None); n.label = label.text; return n
          if self.at('let'):
              self.take(); name = self.named('the value'); self.want('=', f'after let {name.text}')
@@ -77,7 +118,16 @@ index 4e4476f..792619c 100644
              self.below(s, f'the let of {name.text} has no line below it that uses it')
              return Node('let', s.line, [value, self.block()], name=name.text, quoted=name.kind == 'quoted')
          if self.at('if', 'case'): return self.choose(s, after_else)
-@@ -127,19 +143,20 @@ class Reader:
+         return self.sum()
+     def choose(self, s, after_else):
+         if self.take().text == 'case': return self.cases(s)
+-        subject = self.sum(); t = self.now; arm = None
+-        if self.at(*TESTS) and not t.first:
++        subject = self.sum(); t = self.now; arm = None; where = s.line
++        if self.at(*TESTS):
+             self.take(); number, yes = TESTS[t.text]
+             if self.at('='): refuse(t.line, 'write = once')
+             subject = Node('prim', t.line, [subject, self.sum()], name='compare'); choice = 'order'
          elif self.at('is'):
              self.take(); yes = not self.at('not')
              if not yes: self.take()
@@ -85,10 +135,11 @@ index 4e4476f..792619c 100644
 -            if c.tag is None: refuse(c.line, 'after is stands one case of a choice, such as truth.1')
 -            choice, number = c.text, c.tag
 +            c = self.now
-+            if self.top() or c.tag is None: refuse(c.line, 'after is stands one case of a choice, such as truth.1')
-+            self.take(); choice, number = c.text, c.tag
++            if self.top() or c.tag is None: refuse(self.here(), 'after is stands one case of a choice, such as truth.1')
++            self.take(); choice, number, where = c.text, c.tag, c.line
              if yes and self.at('(') and self.now.glued: self.take(); arm = self.named('the content'); self.want(')', 'after the name of the content')
-         else: refuse(s.line, 'after if stands a comparison (= != < <= > >=) or `is` with a case, found ' + self.said())
+-        else: refuse(s.line, 'after if stands a comparison (= != < <= > >=) or `is` with a case, found ' + self.said())
++        else: refuse(self.here(), 'after if stands a comparison (= != < <= > >=) or `is` with a case, found ' + self.said())
          if self.at('and', 'or') or self.at(*TESTS): refuse(t.line, f'an if asks one question, and here a second begins with {self.now.text}; write a second if')
          self.want('then', 'after the question of the if')
          if self.at('if') and not self.now.first: refuse(self.now.line, 'an if right after then: put it on a line of its own or in parentheses, so that one sees whose the else is')
@@ -103,24 +154,39 @@ index 4e4476f..792619c 100644
          else:
              self.below(s, 'this if has no else, and no line below it says what holds otherwise')
              rest = self.block(); style = 'guard'
-@@ -156,8 +173,10 @@ class Reader:
+-        return Node('look', s.line, [subject, *([then, rest] if yes else [rest, then])], choice=choice, arms=[(number, arm and arm.text)], other=True,
++        return Node('look', s.line, [subject, *([then, rest] if yes else [rest, then])], choice=choice, arms=[(number, arm and arm.text)], where=[(where, arm and arm.line)], other=True,
+                     style=style, steps=['then', 'else'] if yes else ['else', 'then'], rest=1 if yes else 0)
+     def cases(self, s):
+         subject = self.sum(); choice = None
+         if self.at('of'): self.take(); choice = self.named('a choice').text
+-        n = Node('look', s.line, [subject], arms=[], other=False, style='case', steps=[])
++        n = Node('look', s.line, [subject], arms=[], where=[], other=False, style='case', steps=[])
+         col = None
+         while not self.top():
+             t = self.now
+@@ -156,47 +182,53 @@ class Reader:
              elif not t.first or (col or t.col) != t.col: break
              if not (t.kind in ('name', 'quoted') and (t.tag is not None or t.text == 'else')): break
              if n.other: refuse(t.line, 'nothing can follow the else of a case')
 -            if self.at(';'): self.take()
 -            elif col is None: col = t.col
-+            if self.at(';'): self.take(); self.semis += 1
+-            self.take(); binder = None
++            if self.at(';'): self.semicolon()
 +            elif col is None:
 +                col = t.col
 +                if col <= self.indent[s.line]: refuse(t.line, f'this line belongs to the case of line {s.line}, so it has to begin further right than that line')
-             self.take(); binder = None
++            self.take(); binder = None; bound = t.line
              if t.tag is None: n.other = True; n.steps.append('else')
              else:
-@@ -166,21 +185,25 @@ class Reader:
+                 if choice not in (None, t.text): refuse(t.line, f'all cases here are of the choice {choice}, not {t.text}')
+                 choice = t.text; n.steps.append(str(t.tag))
                  if t.tag in [a[0] for a in n.arms]: refuse(t.line, f'{choice}.{t.tag} stands twice in this case')
-                 if self.at('('): self.take(); binder = self.named('the content').text; self.want(')', 'after the name of the content')
-                 n.arms.append((t.tag, binder))
+-                if self.at('('): self.take(); binder = self.named('the content').text; self.want(')', 'after the name of the content')
+-                n.arms.append((t.tag, binder))
 -            self.want('->', 'after ' + self.said(t)); n.parts.append(self.block())
++                if self.at('('): self.take(); bound = self.now.line; binder = self.named('the content').text; self.want(')', 'after the name of the content')
++                n.arms.append((t.tag, binder)); n.where.append((t.line, bound))
 +            self.want('->', 'after ' + self.said(t)); n.parts.append(self.inner(t, f'the -> of {self.said(t)}'))
          if choice is None or not n.steps: refuse(s.line, 'below a case stand lines such as  truth.1 -> ...  or  else -> ...')
          n.choice = choice; return n
@@ -137,7 +203,7 @@ index 4e4476f..792619c 100644
          return n
 +    def sign(self, start):
 +        t = self.take()
-+        if t.first and t.col <= self.indent[start.line]: refuse(t.line, f'a line that begins with {t.text} goes on with line {start.line}, so it has to begin further right than that line')
++        if t.first and not self.boxes and t.col <= self.indent[start.line]: refuse(t.line, f'a line that begins with {t.text} goes on with line {start.line}, so it has to begin further right than that line')
 +        return t
      def product(self):
 -        n = self.item()
@@ -147,29 +213,32 @@ index 4e4476f..792619c 100644
          return n
      def item(self):
          t = self.now
-@@ -190,13 +213,13 @@ class Reader:
+-        if t.kind in ('name', 'quoted') and t.tag is None and self.t[self.i + 1].kind == 'sym' and self.t[self.i + 1].text == ':' and not self.top():
++        if t.kind in ('name', 'quoted') and t.tag is None and self.t[self.i + 1].kind == 'sym' and self.t[self.i + 1].text == ':' and self.t[self.i + 1].col > 1 and not self.top():
+             label = self.named('a site'); self.take(); n = self.item()
+             if n.label is not None or n.op == 'let': refuse(t.line, f'{t.text}: names an expression that has a name already')
              n.label = label.text; return n
          n = self.atom()
          while self.at('[') and not self.now.first:
 -            t = self.take(); n = Node('get', t.line, [n, self.block()]); self.want(']', 'after the position')
-+            t = self.take(); n = Node('get', t.line, [n, self.boxed(self.block)]); self.want(']', 'after the position')
++            t = self.take(); n = Node('get', t.line, [n, self.boxed()]); self.want(']', 'after the position')
          return n
      def several(self, close):
          out = []
          while not self.at(close) or self.top():
              if out: self.want(',', f'or {close}')
 -            out.append(self.block())
-+            out.append(self.boxed(self.block))
++            out.append(self.boxed())
          self.take(); return out
      def atom(self):
          if self.top(): t = self.t[max(0, self.i - 1)]; refuse(t.line, f'an expression is missing after {self.said(t)}')
-@@ -204,13 +227,16 @@ class Reader:
+@@ -204,13 +236,16 @@ class Reader:
          if t.kind == 'bin': refuse(t.line, 'binary digits stand only in a constant, such as  mask = 0b1100')
          if t.kind == 'num': return Node('value', t.line, value=int(t.text))
          if t.kind == 'sym':
 -            if t.text == '(': n = self.block(); self.want(')', f'for the ( of line {t.line}'); return n
 +            if t.text == '(':
-+                n = self.boxed(self.block)
++                n = self.boxed()
 +                if self.at(','): refuse(t.line, 'a tuple is written <a, b>')
 +                self.want(')', f'for the ( of line {t.line}'); return n
              if t.text == '<': return Node('tuple', t.line, self.several('>'))
@@ -178,30 +247,79 @@ index 4e4476f..792619c 100644
          if t.tag is not None:
              if not opens: return Node('value', t.line, value=('case', t.text, t.tag, ()))
 -            self.take(); n = Node('case', t.line, [self.block()], choice=t.text, number=t.tag); self.want(')', f'after the content of {t.text}.{t.tag}'); return n
-+            self.take(); n = Node('case', t.line, [self.boxed(self.block)], choice=t.text, number=t.tag); self.want(')', f'after the content of {t.text}.{t.tag}'); return n
++            self.take(); n = Node('case', t.line, [self.boxed()], choice=t.text, number=t.tag); self.want(')', f'after the content of {t.text}.{t.tag}'); return n
          if t.kind == 'name' and t.text == 'const': return Node('const', t.line, name=self.named('a constant').text)
          if t.kind == 'name' and t.text in KEYS: refuse(t.line, f'{t.text} cannot stand here' + ('; put it in parentheses' if t.text in ('if', 'let', 'case') else ''))
          own = t.kind == 'name' and t.text in FUNS
-@@ -229,7 +255,9 @@ class Reader:
+@@ -223,13 +258,16 @@ class Reader:
+         return Node('length', t.line, parts) if t.text == 'length' else Node('prim', t.line, parts, name=t.text)
+     def pattern(self):
+         t = self.now
+-        if t.kind in ('name', 'quoted') and t.tag is not None:
++        if t.kind in ('name', 'quoted') and t.tag is not None and not self.top():
+             self.take(); inner = []
+             if self.at('('): self.take(); inner = [self.pattern()]; self.want(')', 'after the content of the case')
              return ['con', t.text, t.tag, inner]
          return ['var', self.named('a name or a case').text]
-     def constant(self):
+-    def constant(self):
 -        t = self.take()
++    def constant(self, whole=False):
 +        t = self.now
 +        if self.top(): t = self.t[self.i - 1]; refuse(t.line, f'a value that is written out is missing after {self.said(t)}')
 +        self.take()
++        if t.kind == 'bin' and not whole: refuse(t.line, 'binary digits stand only right after the = of a constant, such as  mask = 0b1100')
          if t.kind in ('num', 'bin'): return int(t.text, 0 if t.kind == 'bin' else 10)
          if t.kind == 'sym' and t.text == '<':
              out = []
-@@ -273,6 +301,7 @@ class Program:
+@@ -263,8 +301,10 @@ class Program:
+         if t.text in self.one: refuse(t.line, f'{t.text} stands twice; the first is in line {self.one[t.text][0]}')
+         self.one[t.text] = (t.line, value)
+     def number(self, what):
+-        t = self.r.take()
+-        if t.kind != 'num' or t.first: refuse(t.line, f'expected {what}, a number')
++        t = self.r.now
++        if self.r.top(): refuse(self.r.t[self.r.i - 1].line, f'expected {what}, a number, but the line ends')
++        if t.kind != 'num': refuse(t.line, f'expected {what}, a number')
++        self.r.take()
+         return int(t.text)
+     def item(self):
+         r = self.r; t = r.now
+@@ -273,9 +313,11 @@ class Program:
          r.take()
          if r.at('('): self.definition(t)
          elif r.at('='):
 +            if t.kind == 'name' and t.text in LINES: refuse(t.line, f"{t.text} = ... would be a constant of this name; the line is written without =, and a constant with this name as '{t.text}'")
++            if t.kind == 'name' and (t.text in KEYS or t.text in FUNS): refuse(t.line, f'{t.text} is a word of Loom; choose another name for the constant')
              r.take()
              if r.now.kind == 'bin': self.binary[t.text] = r.now.text[2:][::-1]
-             v = r.constant()
-@@ -315,8 +344,11 @@ class Program:
+-            v = r.constant()
++            v = r.constant(True)
+             if t.text in self.consts: refuse(t.line, f'the constant {t.text} stands twice')
+             self.consts[t.text] = (v, t.line)
+         elif t.kind == 'quoted': refuse(t.line, 'after a name in column 1 stands ( or =')
+@@ -294,16 +336,19 @@ class Program:
+         elif t.text == 'start': self.once(t, [r.named('the batch').text, r.named('the start').text])
+         elif t.text == 'select':
+             self.once(t, [r.named('a definition').text, r.named('a site').text if not r.at('entry') else r.take().text, self.number('the visit')])
+-        elif t.text == 'builtin': self.old = self.listed()
++        elif t.text == 'builtin': self.once(t, None); self.old = self.listed()
+         elif t.text == 'order':
+             r.want('of', 'after order'); f = r.named('what is ordered').text
+             if r.at('('): r.take(); r.want(')', 'after ('); f += '()'
++            if f in self.orders: refuse(t.line, f'order of {f} stands twice')
+             r.want(':', 'before the names'); self.orders[f] = (self.listed(), t.line)
+         else: refuse(t.line, f'{t.text} in column 1 begins nothing that I know; a definition is written {t.text}(x) = ..., a constant {t.text} = ...')
+         if not r.top(): refuse(r.now.line, f'{r.said()} does not fit to what stands before it')
+     def listed(self):
+         out = []
+-        while not self.r.top(): out.append(self.r.take().text)
++        while not self.r.top():
++            if self.r.now.kind not in ('name', 'quoted') or self.r.now.tag is not None: refuse(self.r.now.line, f'expected a name, found {self.r.said()}')
++            out.append(self.r.take().text)
+         return out
+     def names(self):
+         out = []
+@@ -315,8 +360,11 @@ class Program:
          if f.kind == 'name' and f.text in FUNS | dict.fromkeys(KEYS): refuse(line, f'{f.text} is a word of Loom; choose another name for the definition')
          if f.text in self.defs: refuse(line, f'the definition {f.text} stands already in line {self.defs[f.text]["line"]}')
          if not params: refuse(line, f'{f.text} has no parameter, and a call has at least one operand; for a constant write {f.text} = ...')
@@ -213,7 +331,7 @@ index 4e4476f..792619c 100644
      def definition(self, f):
          r = self.r; r.take(); heads = []
          while not r.at(')'):
-@@ -337,6 +369,7 @@ class Program:
+@@ -337,6 +385,7 @@ class Program:
              if p[0] == 'con': self.choice(p[1], p[2], f.line)
          d.setdefault('late', []).append(lambda: [names(p) for p in heads])
          for p in heads: self.vars(p, seen)
@@ -221,7 +339,39 @@ index 4e4476f..792619c 100644
          twice = {x for x in seen if seen.count(x) > 1}
          if twice: refuse(f.line, f'{min(twice)} stands twice on the left; a rule cannot ask whether two values are equal')
          d['rules'].append((heads, body, seen[:], f.line)); seen.clear()
-@@ -449,7 +482,9 @@ class Program:
+@@ -397,6 +446,7 @@ class Program:
+             doc = {'batch': batch, 'start': start, 'context': context('a4-pair' if self.edition == 4 else 'a3b-pair'),
+                    'pool': self.pool, 'admissions': {'input': k}, 'offered': ['input'], 'grant': self.one['grant'][1],
+                    'declarations': doc['declarations'], 'program': doc['program'], 'selection': self.one.get('select', (0, [entry, 'entry', 1]))[1], 'builtin_pool': self.old}
++        for f in out: out[f]['sites'] = self.ordered(f + '()', out[f]['sites'])
+         self.doc = self.ordered('document', doc)
+         if self.orders: k, (_, line) = self.orders.popitem(); refuse(line, f'order of {k}: there is nothing of this name')
+     def ordered(self, what, d):
+@@ -415,7 +465,7 @@ class Program:
+             self.binders |= {x for r in d['rules'] for x in r[2]}
+             out = {'parameters': d['params'], 'rules': [{'patterns': heads, 'body': self.place(body, f'rule-{i}', {k: [f'r{i}.{x}'] for x in seen for k in (x, f'r{i}.{x}')}, sites, [0], f)}
+                    for i, (heads, body, seen, _) in enumerate(d['rules'])]}
+-        out['sites'] = self.ordered(f + '()', sites)
++        out['sites'] = sites
+         return {k: out[k] for slot in self.slots[0] for k in ((slot, 'rules') if slot == 'root' else (slot,)) if k in out}
+     def place(self, n, pos, env, sites, guards, f):
+         """Writes the sites of n. pos is its place by rule; a name given by the writer replaces it for all that is inside."""
+@@ -437,19 +487,21 @@ class Program:
+             if name in env and not n.quoted: refuse(n.line, f'{name} means something else already here')
+             site = ['let', first, self.place(n.parts[1], pos, {**env, name: [name]}, sites, guards, f)]
+         elif n.op == 'look':
+-            self.choice(n.choice, 0, n.line)
+-            for k, _ in n.arms: count = self.choice(n.choice, k, n.line)
++            count = self.choice(n.choice, -1, n.where[0][0] if n.where else n.line)
++            for (k, _), (line, _) in zip(n.arms, n.where): self.choice(n.choice, k, line)
+             subject = sub(n.parts[0], '-look'); done = []
+             for i, (m, step) in enumerate(zip(n.parts[1:], n.steps)):
+                 e = env
+                 if i < len(n.arms) and n.arms[i][1]:
+                     b = n.arms[i][1]
+-                    if b in env or b in self.binders: refuse(m.line, f'{b} means something else already here; choose another name for the content')
++                    if b in env or b in self.binders: refuse(n.where[i][1], f'{b} means something else already here; choose another name for the content')
+                     e = {**env, b: [f'{name}.b{i}']}
                  done.append(self.place(m, pos, e, sites, guards, f) if n.style == 'guard' and i == n.rest else sub(m, '-' + step, e))
              if not n.other and len(n.arms) < count: refuse(n.line, f'{n.choice} has {count} cases, but only {len(n.arms)} stand here; add the others, or a line  else -> ...')
              site = ['case_of', subject, n.choice, [[k, b] for (k, _), b in zip(n.arms, done)], done[-1] if n.other else None]
@@ -232,7 +382,7 @@ index 4e4476f..792619c 100644
          elif n.op == 'const':
              if n.name not in self.consts and n.name not in self.pool: refuse(n.line, f'there is no constant {n.name}')
              site = ['literal', n.name]
-@@ -508,7 +543,7 @@ class Writer:
+@@ -508,7 +560,7 @@ class Writer:
          if tail and doc['selection'] != [pr['entry'], 'entry', 1]: tail.append('select {} {} {}'.format(*map(quoted, doc['selection'][:2]), doc['selection'][2]))
          defs = [self.define(f, d) for f, d in pr['definitions'].items()]
          for every in (False, True):              # constants that the tool would name so by itself are left out, if the pool keeps its order

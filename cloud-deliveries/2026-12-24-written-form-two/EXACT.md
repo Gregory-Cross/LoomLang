@@ -28,7 +28,7 @@ Each guard of one run of lines counts, also one with a name of its own; every ne
 - `= < >` give one arm with number 1, 0, 2 and "then" in it, the else-part as the rest. `!= >= <=` give one arm with number 1, 0, 2, with the **else-part in the arm** and the then-part as the rest. `is c.k` is like `=`, `is not c.k` like `!=`.
 - A case without brackets, `truth.1`, is a value of the pool with the content ⟨⟩. `<>`, `<a, b>` and `c.1(…)` in an expression are built. In the arms of `case` and after `is`, `c.1` fits any content; **on the left of a rule it fits only ⟨⟩**.
 - A word is, in this order: a name of the definition (parameter or rule's variable, let above, content of an arm); else a constant. If it is both, it is refused. `const x` is always the constant or a label of the pool made so far. `'x'` is never a constant; it is a name of the definition. It may also be the written name in full, such as `'r0.v'` for a rule's variable.
-- A let may have the name of a parameter or variable only if written with quotes; so for `'v'`, also if the name means something already. A content may have no name that means something at this place or stands on the left of the definition.
+- A let may have the name of a variable of its rule, or of a content that holds here, only if written with quotes; then the plain name means the let. The name of a parameter it can never have, for that is taken. A content may not have the name of a let, content, parameter or variable that holds here. A constant may have the name of any of them; only a word that could mean both is refused.
 - An `if` or `case`, also at the end of a let, can't be an operand of `prim`, `length` or `[ ]`.
 - Operations: `compare` and `length` always; `* divmod shl shr and or xor` need `edition 4`. All these words, and `let if then else case of is not const`, are reserved as names, unless quoted.
 
@@ -38,13 +38,14 @@ Each guard of one run of lines counts, also one with a name of its own; every ne
 - A block's next part (after a let or a guard) follows `;`, or begins a line in the column where this let or if (or its `name:`) began.
 - A part inside another (after `let x =`, `then`, `else`, `->`) that begins a line stands further right than the *indentation* of the line that holds the `let`, the `if` (for `then`), the `else` or the arm. If it begins in the same line, no `;` may end anything in it outside brackets.
 - The first arm of a `case` begins a line, further right than the indentation of the line of `case`, or follows `;`. Further arms begin lines in the same column, or follow `;`.
-- `else` stands in the line, or begins a line in the column of its `if` (or its `name:`), or, if this `if` came right after an `else`, in the column of that `else`. `if` right after `then` in the same line is refused, also with a `name:`.
-- `+ - *` may begin a line, if it stands further right than the indentation of the line where this sum or product began. `(` of a call or a case, and `[`, never begin a line. Inside brackets lines may begin anywhere but in column 1.
+- `else` stands behind something in a line, or begins a line in the column of its `if` (or its `name:`), or, if this `if` came right after an `else` in the same line and without a `name:`, in the column of that `else`. It belongs to the nearest `if` that still waits for one; if the column doesn't fit, it is refused and not given to an outer `if`. `if` right after `then` in the same line is refused, also with a `name:`.
+- `+ - *` may begin a line, if it stands further right than the indentation of the line where this sum or product began. `(` of a call or a case, and `[`, never begin a line. Inside brackets such a line may begin anywhere but in column 1; the rules for blocks, arms and `else` hold there too.
+- Parts may stand inside each other 250 deep at most.
 - Blanks between a name and `(` don't matter, but for `is c.1(v)`: there they must touch.
 
 ## 4. Characters
 
-First all signs are read, from top to bottom: in each line first the hidden characters (Unicode C and Z but the blank; U+034F, U+115F, U+1160, U+17B4, U+17B5, U+180B–180F, U+2800, U+3164, U+FE00–FE0F, U+FFA0, U+E0100–E01EF), then the signs from left to right. CR LF counts as a new line. A byte order mark is refused in line 1. Bare names are `[A-Za-z_][A-Za-z0-9_]*`. A case is a name, `.`, digits without a blank between. Numbers, and the digits of a case, have no zero in front, binary digits neither. `0b110` stands only right after `=` of a constant, the highest digit first. A quoted name has no backslash.
+First all signs are read, from top to bottom: in each line first the hidden characters (Unicode C and Z but the blank; U+034F, U+115F, U+1160, U+17B4, U+17B5, U+180B–180F, U+2800, U+3164, U+FE00–FE0F, U+FFA0, U+E0100–E01EF), then the signs from left to right. CR LF counts as a new line. A byte order mark is refused in line 1. Bare names are `[A-Za-z_][A-Za-z0-9_]*`. A case is a name, `.`, digits without a blank between. Numbers, and the digits of a case, have no zero in front, binary digits neither, and no letter, digit or `_` right behind. A reserved word before `.1` needs quotes. `0b110` stands only right after `=` of a constant, not inside a tuple or a case, the highest digit first. A quoted name has no backslash and no `"`.
 
 ## 5. The lines around the definitions
 
@@ -61,7 +62,7 @@ First all signs are read, from top to bottom: in each line first the hidden char
 | `order of f(): s1 s2 …` | the order of the sites of f; all of them, no commas | |
 | `order of definitions: …`, `order of program: …`, `order of document: …` | the order of the members in each definition (`parameters root sites`), of `entry definitions`, of the top | |
 
-They may stand anywhere, each of `edition entry input grant start select` once. Without `=`, as here; `input = 5` is refused, `'input' = 5` is a constant.
+They may stand anywhere, each of `edition entry input grant start select builtin`, and each `order of`, once. Without `=`, as here; `input = 5` is refused, `'input' = 5` is a constant.
 
 A definition is by rules if its first line has a case on the left, or after a line `rules`. Then its parameters are `p1`, `p2`, …, or those of that line, and further lines may stand anywhere in the text. Otherwise a second line with this name is refused. Variables are read as `f.r0.v`, contents of arms as `f.SITE.b0` (the number of the arm as written), lets as `f.SITE`, parameters as `f.x`.
 
@@ -76,9 +77,9 @@ Without `input`, `grant` and `start` it is only `{"program","declarations","buil
 ## 7. Which fault is named
 
 1. A sign that can't be read (section 4): the first in the text.
-2. Form: the first place, reading from the top, where the text can't go on. The line is that of the sign found there, or, if the item ends there, that of its last sign. A missing `else` or a missing line below names the line of the `if` or the `let`. In this pass fall also: a name used twice at the head, a rule for a definition that has none, a line that stands twice, a reserved word as a name, the number of operands of an *operation*, two contents on the left with one name, the number of parameters of a rule, a comparison with a second one behind it, an unbracketed `;`.
+2. Form: the first place, reading from the top, where the text can't go on. The line is that of the sign found there, or, if the item ends there, that of its last sign. If after a guard or a let the item ends, or `)`, `]`, `>`, `,` follows, or anything that begins no line, the line of that `if` or `let` is named; a new line in a wrong column is named itself. A `case` without an arm in the right place: the line of the `case`, or of the arm if it only stands too far left. A word alone in column 1: its line. In this pass fall also: a name used twice at the head, a rule for a definition that has none, a line that stands twice, a reserved word as a name, the number of operands of an *operation*, two contents on the left with one name, the number of parameters of a rule, a comparison with a second one behind it, an unbracketed `;`, two arms with one number, arms of two choices or behind an `else`, a second name for one expression (line of the outer name), a depth over 250.
 3. Constants: two with one value, unknown ones, choices in them.
-4. The definitions in their order, in each first the choices on the left of the rules, then each expression before its parts: what a name means, taken names, declared choices, number of values of a call, operations of edition 4, an if as an operand. A let: a taken name, then its value, then "means something already".
+4. The definitions in their order, in each first the choices on the left of the rules, then each expression before its parts: what a name means, taken names, declared choices, number of values of a call, operations of edition 4, an if as an operand (line of the operation). "Its parts" go in the order of the sites (section 6), so an else-part can come before the then-part. A let: a taken name, then its value, then "means something already". A `case` that leaves out a case and has no `else`: after its parts, at its line. A definition with a line `rules` and no other: at that line.
 5. The entry (line of `entry`, or 1; if it has rules or not one parameter, its own line), `builtin` (line 1), a missing `input` or `grant` (line 1), choices in `input`, then `order of`.
 
 The line of a part is that of its first sign, but for `+ - *`, a comparison and `[`: there that of the sign itself.

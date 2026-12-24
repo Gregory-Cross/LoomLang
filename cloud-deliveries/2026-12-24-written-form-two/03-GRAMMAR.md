@@ -31,7 +31,7 @@ NUMBER    = digits, no 0 in front       BINARY = "0b" digits 0 1      remark = "
 reserved  = let if then else case of is not const · compare length divmod shl shr and or xor
 ```
 
-All signs that go on (`+ - *`) associate to the left. `(` after a name and `[` stand in the same line as what they belong to. An `else` stands in the line of its `if`, in its column, or in the column of the `else` before that `if`.
+All signs that go on (`+ - *`) associate to the left. `(` after a name and `[` stand in the same line as what they belong to. An `else` stands behind something in a line; or it begins a line, in the column of its `if` or in the column of the `else` before that `if`.
 
 ## Can a text be read two ways?
 
