@@ -1,0 +1,184 @@
+SOSCover662.lean:27:53: error: unsolved goals
+n : Nat
+K : List Exp
+e : Exp
+hK : ∀ (k : Exp), k ∈ K → List.length k = n
+he : List.length e = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ K.length →
+      K.length - i = k →
+        program.value 9 [Value.nat n, keysV K, xv e, Value.nat i] = some (tv (decide (e ∈ List.drop i K)))
+i : Nat
+hi : i ≤ K.length
+hh : K.length - i = k + 1
+hl : i < K.length
+hn : i ≠ K.length
+u : Exp := K[i]
+hu : List.length u = n
+hg : (List.map xv K)[i]? = some (xv K[i])
+hd : List.drop i K = K[i] :: List.drop (i + 1) K
+hv : program.value 2 [Value.nat n, xv u, xv e, Value.nat 0] = some (tv (decide (List.drop 0 u = List.drop 0 e)))
+hv' : program.value 2 [Value.nat n, xv u, xv e, Value.nat 0] = some (tv (decide (u = e)))
+hr :
+  program.value 9 [Value.nat n, Value.tuple (List.map xv K), xv e, Value.nat (i + 1)] =
+    some (tv (decide (e ∈ List.drop (i + 1) K)))
+⊢ e = K[i] ∨ e ∈ List.drop (i + 1) K ↔ e = u ∨ e ∈ List.drop (i + 1) K
+SOSCover662.lean:32:19: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+SOSCover662.lean:55:80: error: unsolved goals
+n : Nat
+K : List Exp
+a b : Exp
+hK : ∀ (k : Exp), k ∈ K → List.length k = n
+ha : List.length a = n
+hb : List.length b = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ K.length →
+      K.length - i = k →
+        program.value 12 [Value.nat n, keysV K, xv a, xv b, Value.nat i] =
+          some (tv (decide (expAdd a b ∈ List.drop i K)))
+i : Nat
+hi : i ≤ K.length
+hh : K.length - i = k + 1
+hl : i < K.length
+hn : i ≠ K.length
+u : Exp := K[i]
+hu : List.length u = n
+hg : (List.map xv K)[i]? = some (xv K[i])
+hd : List.drop i K = K[i] :: List.drop (i + 1) K
+hv :
+  program.value 11 [Value.nat n, xv a, xv b, xv u, Value.nat 0] =
+    some (tv (decide (expAdd (List.drop 0 a) (List.drop 0 b) = List.drop 0 u)))
+hv' : program.value 11 [Value.nat n, xv a, xv b, xv u, Value.nat 0] = some (tv (decide (expAdd a b = u)))
+hr :
+  program.value 12 [Value.nat n, Value.tuple (List.map xv K), xv a, xv b, Value.nat (i + 1)] =
+    some (tv (decide (expAdd a b ∈ List.drop (i + 1) K)))
+⊢ expAdd a b = K[i] ∨ expAdd a b ∈ List.drop (i + 1) K ↔ expAdd a b = u ∨ expAdd a b ∈ List.drop (i + 1) K
+SOSCover662.lean:59:148: error(lean.unknownIdentifier): Unknown identifier `hsym`
+SOSCover662.lean:136:92: error: unsolved goals
+n : Nat
+q : Poly
+K : List Exp
+hq : allShape n q
+hK : ∀ (k : Exp), k ∈ K → List.length k = n
+k : Nat
+ih :
+  ∀ (i j : Nat),
+    i ≤ List.length q →
+      j ≤ List.length q →
+        List.length q - i = k →
+          program.value 13 [Value.nat n, polyV q, keysV K, Value.nat i, Value.nat j] = some (tv (pairTail q K i j))
+i : Nat
+hi : i ≤ List.length q
+hh : List.length q - i = k + 1
+hli : i < List.length q
+hnei : i ≠ List.length q
+a : Term := q[i]
+ha : List.length a.fst = n
+gi : (List.map termV q)[i]? = some (termV q[i])
+di : List.drop i q = q[i] :: List.drop (i + 1) q
+l : Nat
+ihj :
+  ∀ (j : Nat),
+    j ≤ List.length q →
+      List.length q - j = l →
+        program.value 13 [Value.nat n, polyV q, keysV K, Value.nat i, Value.nat j] = some (tv (pairTail q K i j))
+j : Nat
+hj : j ≤ List.length q
+hjj : List.length q - j = l + 1
+hlj : j < List.length q
+hnej : j ≠ List.length q
+b : Term := q[j]
+hb : List.length b.fst = n
+gj : (List.map termV q)[j]? = some (termV q[j])
+dj : List.drop j q = q[j] :: List.drop (j + 1) q
+hv :
+  program.value 12 [Value.nat n, keysV K, xv a.fst, xv b.fst, Value.nat 0] =
+    some (tv (decide (expAdd a.fst b.fst ∈ List.drop 0 K)))
+hv' :
+  program.value 12 [Value.nat n, keysV K, xv a.fst, xv b.fst, Value.nat 0] = some (tv (decide (expAdd a.fst b.fst ∈ K)))
+hr :
+  program.value 13 [Value.nat n, Value.tuple (List.map termV q), keysV K, Value.nat i, Value.nat (j + 1)] =
+    some (tv (pairTail q K i (j + 1)))
+⊢ (decide (expAdd q[i].fst q[j].fst ∈ K) &&
+      (((List.drop (j + 1) q).all fun b => decide (expAdd q[i].fst b.fst ∈ K)) &&
+        outerCover q (List.drop (i + 1) q) K)) =
+    (decide (expAdd a.fst b.fst ∈ K) &&
+      (((List.drop (j + 1) q).all fun b => decide (expAdd q[i].fst b.fst ∈ K)) && outerCover q (List.drop (i + 1) q) K))
+SOSCover662.lean:166:14: error: Tactic `rfl` failed: The left-hand side
+  decide (coversWBool (W[i] :: List.drop (i + 1) W) K = outerCover r.snd r.snd K) && coversWBool (List.drop (i + 1) W) K
+is not definitionally equal to the right-hand side
+  true
+
+n : Nat
+W : Squares
+K : List Exp
+hW : weightsShape n W
+hK : ∀ (k : Exp), k ∈ K → List.length k = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ List.length W →
+      List.length W - i = k →
+        program.value 14 [Value.nat n, weightsV W, keysV K, Value.nat i] = some (tv (coversWBool (List.drop i W) K))
+i : Nat
+hi : i ≤ List.length W
+hh : List.length W - i = k + 1
+hl : i < List.length W
+hn : i ≠ List.length W
+r : Nat × Poly := W[i]
+hq : allShape n r.snd
+hg : (List.map rowV W)[i]? = some (rowV W[i])
+hd : List.drop i W = W[i] :: List.drop (i + 1) W
+hv : program.value 13 [Value.nat n, polyV r.snd, keysV K, Value.nat 0, Value.nat 0] = some (tv (pairTail r.snd K 0 0))
+hv' :
+  program.value 13 [Value.nat n, polyV r.snd, keysV K, Value.nat 0, Value.nat 0] = some (tv (outerCover r.snd r.snd K))
+hr :
+  program.value 14 [Value.nat n, Value.tuple (List.map rowV W), keysV K, Value.nat (i + 1)] =
+    some (tv (coversWBool (List.drop (i + 1) W) K))
+⊢ (decide (coversWBool (W[i] :: List.drop (i + 1) W) K = outerCover r.snd r.snd K) &&
+      coversWBool (List.drop (i + 1) W) K) =
+    true
+SOSCover662.lean:167:7: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  decide (coversWBool (List.drop i W) K = outerCover r.snd r.snd K) && coversWBool (List.drop (i + 1) W) K
+in the target expression
+  program.value 14 [Value.nat n, weightsV W, keysV K, Value.nat i] = some (tv (coversWBool (List.drop i W) K))
+
+case succ
+n : Nat
+W : Squares
+K : List Exp
+hW : weightsShape n W
+hK : ∀ (k : Exp), k ∈ K → List.length k = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ List.length W →
+      List.length W - i = k →
+        program.value 14 [Value.nat n, weightsV W, keysV K, Value.nat i] = some (tv (coversWBool (List.drop i W) K))
+i : Nat
+hi : i ≤ List.length W
+hh : List.length W - i = k + 1
+hl : i < List.length W
+hn : i ≠ List.length W
+r : Nat × Poly := W[i]
+hq : allShape n r.snd
+hg : (List.map rowV W)[i]? = some (rowV W[i])
+hd : List.drop i W = W[i] :: List.drop (i + 1) W
+hv : program.value 13 [Value.nat n, polyV r.snd, keysV K, Value.nat 0, Value.nat 0] = some (tv (pairTail r.snd K 0 0))
+hv' :
+  program.value 13 [Value.nat n, polyV r.snd, keysV K, Value.nat 0, Value.nat 0] = some (tv (outerCover r.snd r.snd K))
+hr :
+  program.value 14 [Value.nat n, Value.tuple (List.map rowV W), keysV K, Value.nat (i + 1)] =
+    some (tv (coversWBool (List.drop (i + 1) W) K))
+hfull :
+  (decide (coversWBool (List.drop i W) K = outerCover r.snd r.snd K) && coversWBool (List.drop (i + 1) W) K) = true
+⊢ program.value 14 [Value.nat n, weightsV W, keysV K, Value.nat i] = some (tv (coversWBool (List.drop i W) K))
+'LoomE4.SOS662.coversP_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.SOS662.coversW_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,78 @@
+<build>/SOSCoeffs662.lean:97:12: error: unsolved goals
+case succ
+n : Nat
+W : Squares
+e : Exp
+hW : weightsShape n W
+he : List.length e = n
+k : Nat
+ih :
+  ∀ (i : Nat) (s : NP),
+    i ≤ List.length W →
+      List.length W - i = k →
+        program.value 20 [Value.nat n, weightsV W, xv e, Value.nat i, pv s] =
+          some (pv (weightedPair (List.drop i W) e s))
+i : Nat
+s : NP
+hi : i ≤ List.length W
+hh : List.length W - i = k + 1
+hl : i < List.length W
+hne : i ≠ List.length W
+r : Nat × Poly := W[i]
+hm : r ∈ W
+hq : allShape n r.snd
+hget : (List.map rowV W)[i]? = some (rowV W[i])
+hdrop : List.drop i W = W[i] :: List.drop (i + 1) W
+z : NP := outerPair r.snd r.snd e zeroP
+u : NP := plusP s (scaleP r.fst z)
+hqv :
+  program.value 19 [Value.nat n, polyV r.snd, xv e, Value.nat 0, Value.nat 0, pv zeroP] =
+    some (pv (qTail r.snd e 0 0 zeroP))
+hqv' :
+  program.value 19
+      [Value.nat n, Value.tuple (List.map termV W[i].snd), Value.tuple (List.map Value.nat e), Value.nat 0, Value.nat 0,
+        Value.tuple [Value.nat 0, Value.nat 0]] =
+    some
+      (Value.tuple
+        [Value.nat (outerPair W[i].snd W[i].snd e (0, 0)).fst, Value.nat (outerPair W[i].snd W[i].snd e (0, 0)).snd])
+hs :
+  program.value 17
+      [Value.tuple
+          [Value.nat (outerPair W[i].snd W[i].snd e (0, 0)).fst, Value.nat (outerPair W[i].snd W[i].snd e (0, 0)).snd],
+        Value.nat W[i].fst] =
+    some
+      (Value.tuple
+        [Value.nat (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0))).fst,
+          Value.nat (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0))).snd])
+ha :
+  program.value 15
+      [Value.tuple [Value.nat s.fst, Value.nat s.snd],
+        Value.tuple
+          [Value.nat (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0))).fst,
+            Value.nat (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0))).snd]] =
+    some
+      (Value.tuple
+        [Value.nat (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0)))).fst,
+          Value.nat (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0)))).snd])
+hre :
+  program.value 20
+      [Value.nat n, Value.tuple (List.map rowV W), Value.tuple (List.map Value.nat e), Value.nat (i + 1),
+        Value.tuple
+          [Value.nat (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0)))).fst,
+            Value.nat (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0)))).snd]] =
+    some
+      (Value.tuple
+        [Value.nat
+            (weightedPair (List.drop (i + 1) W) e
+                (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0))))).fst,
+          Value.nat
+            (weightedPair (List.drop (i + 1) W) e
+                (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0))))).snd])
+hstep : weightedPair (List.drop i W) e s = weightedPair (List.drop (i + 1) W) e u
+⊢ (weightedPair (List.drop (i + 1) W) e (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0))))).fst =
+      (weightedPair (List.drop (i + 1) W) e (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e zeroP)))).fst ∧
+    (weightedPair (List.drop (i + 1) W) e (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e (0, 0))))).snd =
+      (weightedPair (List.drop (i + 1) W) e (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e zeroP)))).snd
+'LoomE4.SOS662.coeffP_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.SOS662.coeffQ_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.SOS662.coeffW_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

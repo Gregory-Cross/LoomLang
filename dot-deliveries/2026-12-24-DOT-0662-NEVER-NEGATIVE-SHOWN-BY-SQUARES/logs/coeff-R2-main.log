@@ -1,0 +1,160 @@
+'LoomE4.SOS662.coeffP_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.SOS662.coeffQ_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.SOS662.coeffW_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+<build>/SOSMain662.lean:42:3: error: unsolved goals
+case pos
+n : Nat
+P : Poly
+W : Squares
+K : List Exp
+hP : allShape n P
+hW : weightsShape n W
+hK : ∀ (e : Exp), e ∈ K → List.length e = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ K.length →
+      K.length - i = k →
+        program.value 22 [Value.nat n, polyV P, weightsV W, keysV K, Value.nat i] =
+          some (tv (allPairs P W (List.drop i K)))
+i : Nat
+hi : i ≤ K.length
+hh : K.length - i = k + 1
+hl : i < K.length
+hne : i ≠ K.length
+e : Exp := K[i]
+hmem : e ∈ K
+he : List.length e = n
+a : NP := coeffFirst P e
+b : NP := weightedPair W e zeroP
+hp : program.value 18 [Value.nat n, polyV P, xv e, Value.nat 0] = some (pv (coeffFirst (List.drop 0 P) e))
+hw :
+  program.value 20 [Value.nat n, weightsV W, xv e, Value.nat 0, pv zeroP] =
+    some (pv (weightedPair (List.drop 0 W) e zeroP))
+hp' :
+  program.value 18 [Value.nat n, Value.tuple (List.map termV P), xv K[i], Value.nat 0] =
+    some (Value.tuple [Value.nat (coeffFirst P K[i]).fst, Value.nat (coeffFirst P K[i]).snd])
+hw' :
+  program.value 20
+      [Value.nat n, Value.tuple (List.map rowV W), xv K[i], Value.nat 0, Value.tuple [Value.nat 0, Value.nat 0]] =
+    some (Value.tuple [Value.nat (weightedPair W K[i] (0, 0)).fst, Value.nat (weightedPair W K[i] (0, 0)).snd])
+hs :
+  program.value 21
+      [Value.tuple [Value.nat (coeffFirst P K[i]).fst, Value.nat (coeffFirst P K[i]).snd],
+        Value.tuple [Value.nat (weightedPair W K[i] (0, 0)).fst, Value.nat (weightedPair W K[i] (0, 0)).snd]] =
+    some
+      (tv
+        (decide
+          ((coeffFirst P K[i]).fst + (weightedPair W K[i] (0, 0)).snd =
+            (coeffFirst P K[i]).snd + (weightedPair W K[i] (0, 0)).fst)))
+hget : (List.map xv K)[i]? = some (xv K[i])
+hdrop : List.drop i K = K[i] :: List.drop (i + 1) K
+hre :
+  program.value 22
+      [Value.nat n, Value.tuple (List.map termV P), Value.tuple (List.map rowV W), Value.tuple (List.map xv K),
+        Value.nat (i + 1)] =
+    some (tv (allPairs P W (List.drop (i + 1) K)))
+hstep : allPairs P W (List.drop i K) = (decide (a.fst + b.snd = a.snd + b.fst) && allPairs P W (List.drop (i + 1) K))
+hEq : a.fst + b.snd = a.snd + b.fst
+hr : allPairs P W (List.drop (i + 1) K) = true
+⊢ (if
+        decide
+            ((coeffFirst P K[i]).fst + (weightedPair W K[i] (0, 0)).snd =
+              (coeffFirst P K[i]).snd + (weightedPair W K[i] (0, 0)).fst) =
+          true then
+      some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+    else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    some
+      (Value.case { name := "truth", count := 2 }
+        (if
+            decide
+                ((coeffFirst P K[i]).fst + (weightedPair W K[i] (0, 0)).snd =
+                  (coeffFirst P K[i]).snd + (weightedPair W K[i] (0, 0)).fst) =
+              true then
+          1
+        else 0)
+        (Value.tuple []))
+<build>/SOSMain662.lean:44:3: error: unsolved goals
+case neg
+n : Nat
+P : Poly
+W : Squares
+K : List Exp
+hP : allShape n P
+hW : weightsShape n W
+hK : ∀ (e : Exp), e ∈ K → List.length e = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ K.length →
+      K.length - i = k →
+        program.value 22 [Value.nat n, polyV P, weightsV W, keysV K, Value.nat i] =
+          some (tv (allPairs P W (List.drop i K)))
+i : Nat
+hi : i ≤ K.length
+hh : K.length - i = k + 1
+hl : i < K.length
+hne : i ≠ K.length
+e : Exp := K[i]
+hmem : e ∈ K
+he : List.length e = n
+a : NP := coeffFirst P e
+b : NP := weightedPair W e zeroP
+hp : program.value 18 [Value.nat n, polyV P, xv e, Value.nat 0] = some (pv (coeffFirst (List.drop 0 P) e))
+hw :
+  program.value 20 [Value.nat n, weightsV W, xv e, Value.nat 0, pv zeroP] =
+    some (pv (weightedPair (List.drop 0 W) e zeroP))
+hp' :
+  program.value 18 [Value.nat n, Value.tuple (List.map termV P), xv K[i], Value.nat 0] =
+    some (Value.tuple [Value.nat (coeffFirst P K[i]).fst, Value.nat (coeffFirst P K[i]).snd])
+hw' :
+  program.value 20
+      [Value.nat n, Value.tuple (List.map rowV W), xv K[i], Value.nat 0, Value.tuple [Value.nat 0, Value.nat 0]] =
+    some (Value.tuple [Value.nat (weightedPair W K[i] (0, 0)).fst, Value.nat (weightedPair W K[i] (0, 0)).snd])
+hs :
+  program.value 21
+      [Value.tuple [Value.nat (coeffFirst P K[i]).fst, Value.nat (coeffFirst P K[i]).snd],
+        Value.tuple [Value.nat (weightedPair W K[i] (0, 0)).fst, Value.nat (weightedPair W K[i] (0, 0)).snd]] =
+    some
+      (tv
+        (decide
+          ((coeffFirst P K[i]).fst + (weightedPair W K[i] (0, 0)).snd =
+            (coeffFirst P K[i]).snd + (weightedPair W K[i] (0, 0)).fst)))
+hget : (List.map xv K)[i]? = some (xv K[i])
+hdrop : List.drop i K = K[i] :: List.drop (i + 1) K
+hre :
+  program.value 22
+      [Value.nat n, Value.tuple (List.map termV P), Value.tuple (List.map rowV W), Value.tuple (List.map xv K),
+        Value.nat (i + 1)] =
+    some (tv (allPairs P W (List.drop (i + 1) K)))
+hstep : allPairs P W (List.drop i K) = (decide (a.fst + b.snd = a.snd + b.fst) && allPairs P W (List.drop (i + 1) K))
+hEq : ¬a.fst + b.snd = a.snd + b.fst
+⊢ (if
+        decide
+            ((coeffFirst P K[i]).fst + (weightedPair W K[i] (0, 0)).snd =
+              (coeffFirst P K[i]).snd + (weightedPair W K[i] (0, 0)).fst) =
+          true then
+      (program.value 22
+            [Value.nat n, Value.tuple (List.map termV P), Value.tuple (List.map rowV W), Value.tuple (List.map xv K),
+              Value.nat (i + 1)]).bind
+        fun x =>
+        match x with
+        | Value.case c' j v =>
+          if c' = { name := "truth", count := 2 } then
+            if 1 = j then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+            else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+          else some Value.none
+        | x => some Value.none
+    else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    some
+      (Value.case { name := "truth", count := 2 }
+        (if
+            decide
+                  ((coeffFirst P K[i]).fst + (weightedPair W K[i] (0, 0)).snd =
+                    (coeffFirst P K[i]).snd + (weightedPair W K[i] (0, 0)).fst) =
+                true ∧
+              allPairs P W (List.drop (i + 1) K) = true then
+          1
+        else 0)
+        (Value.tuple []))
+'LoomE4.SOS662.allEqual_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

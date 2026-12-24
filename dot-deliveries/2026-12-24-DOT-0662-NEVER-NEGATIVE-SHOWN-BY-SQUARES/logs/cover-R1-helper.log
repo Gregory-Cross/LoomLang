@@ -1,0 +1,49 @@
+SOSCover662.lean:31:3: error: unsolved goals
+case pos
+n : Nat
+K : List Exp
+e : Exp
+hK : ∀ (k : Exp), k ∈ K → List.length k = n
+he : List.length e = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ K.length →
+      K.length - i = k →
+        program.value 9 [Value.nat n, keysV K, xv e, Value.nat i] = some (tv (decide (e ∈ List.drop i K)))
+i : Nat
+hi : i ≤ K.length
+hh : K.length - i = k + 1
+hl : i < K.length
+hn : i ≠ K.length
+u : Exp := K[i]
+hu : List.length u = n
+hg : (List.map xv K)[i]? = some (xv K[i])
+hd : List.drop i K = K[i] :: List.drop (i + 1) K
+hv : program.value 2 [Value.nat n, xv u, xv e, Value.nat 0] = some (tv (decide (List.drop 0 u = List.drop 0 e)))
+hv' : program.value 2 [Value.nat n, xv u, xv e, Value.nat 0] = some (tv (decide (u = e)))
+hr :
+  program.value 9 [Value.nat n, Value.tuple (List.map xv K), xv e, Value.nat (i + 1)] =
+    some (tv (decide (e ∈ List.drop (i + 1) K)))
+hfull : e ∈ List.drop i K ↔ e = u ∨ e ∈ List.drop (i + 1) K
+heq : u = e
+hsym : e = u
+⊢ ((program.value 2 [Value.nat n, xv e, xv e, Value.nat 0]).bind fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if 1 = j then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+          else
+            (program.value 9 [Value.nat n, Value.tuple (List.map xv K), xv e, Value.nat (i + 1)]).bind fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "truth", count := 2 } then
+                  if 1 = j then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+                  else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                else some Value.none
+              | x => some Value.none
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+'LoomE4.SOS662.coversP_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.SOS662.coversW_value' depends on axioms: [propext, Classical.choice, Quot.sound]

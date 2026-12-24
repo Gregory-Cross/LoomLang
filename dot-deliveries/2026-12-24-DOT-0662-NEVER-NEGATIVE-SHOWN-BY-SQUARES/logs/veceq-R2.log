@@ -1,0 +1,70 @@
+'LoomE4.SOS662.pair_same_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+<build>/SOSVecEq662.lean:36:39: error: unsolved goals
+n : Nat
+xs ys : Exp
+hx : List.length xs = n
+hy : List.length ys = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ n →
+      n - i = k →
+        program.value 2 [Value.nat n, xv xs, xv ys, Value.nat i] = some (tv (decide (List.drop i xs = List.drop i ys)))
+i : Nat
+hi : i ≤ n
+hh : n - i = k + 1
+hlt : i < n
+hin : i ≠ n
+hx' : i < List.length xs
+hy' : i < List.length ys
+hi' : i + 1 ≤ n
+hk : n - (i + 1) = k
+hrec :
+  program.value 2 [Value.nat n, xv xs, xv ys, Value.nat (i + 1)] =
+    some (tv (decide (List.drop (i + 1) xs = List.drop (i + 1) ys)))
+hrec' :
+  program.value 2
+      [Value.nat n, Value.tuple (List.map Value.nat xs), Value.tuple (List.map Value.nat ys), Value.nat (i + 1)] =
+    some (tv (decide (List.drop (i + 1) xs = List.drop (i + 1) ys)))
+gx : (List.map Value.nat xs)[i]? = some (Value.nat xs[i])
+gy : (List.map Value.nat ys)[i]? = some (Value.nat ys[i])
+dx : List.drop i xs = xs[i] :: List.drop (i + 1) xs
+dy : List.drop i ys = ys[i] :: List.drop (i + 1) ys
+he : xs[i] = ys[i]
+hne : ¬xs[i] < ys[i]
+hnext : ¬List.drop (i + 1) xs = List.drop (i + 1) ys
+⊢ ¬ys[i] :: List.drop (i + 1) xs = List.drop i ys
+<build>/SOSVecEq662.lean:38:37: error: unsolved goals
+n : Nat
+xs ys : Exp
+hx : List.length xs = n
+hy : List.length ys = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ n →
+      n - i = k →
+        program.value 2 [Value.nat n, xv xs, xv ys, Value.nat i] = some (tv (decide (List.drop i xs = List.drop i ys)))
+i : Nat
+hi : i ≤ n
+hh : n - i = k + 1
+hlt : i < n
+hin : i ≠ n
+hx' : i < List.length xs
+hy' : i < List.length ys
+hi' : i + 1 ≤ n
+hk : n - (i + 1) = k
+hrec :
+  program.value 2 [Value.nat n, xv xs, xv ys, Value.nat (i + 1)] =
+    some (tv (decide (List.drop (i + 1) xs = List.drop (i + 1) ys)))
+hrec' :
+  program.value 2
+      [Value.nat n, Value.tuple (List.map Value.nat xs), Value.tuple (List.map Value.nat ys), Value.nat (i + 1)] =
+    some (tv (decide (List.drop (i + 1) xs = List.drop (i + 1) ys)))
+gx : (List.map Value.nat xs)[i]? = some (Value.nat xs[i])
+gy : (List.map Value.nat ys)[i]? = some (Value.nat ys[i])
+dx : List.drop i xs = xs[i] :: List.drop (i + 1) xs
+dy : List.drop i ys = ys[i] :: List.drop (i + 1) ys
+he : ¬xs[i] = ys[i]
+⊢ ¬List.drop i xs = List.drop i ys
+'LoomE4.SOS662.vecEQ_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

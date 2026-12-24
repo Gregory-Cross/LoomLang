@@ -1,0 +1,9 @@
+# How squares can prove an inequality
+
+A square of a rational number is never negative. To prove a polynomial p(x)≥0 for *every rational assignment* of its variables, give exact positive integer weights w_i, integer-coefficient polynomials q_i, and a positive common denominator D such that the numerator P of p satisfies P=Σ w_i q_i². Then p=P/D is a sum of nonnegative terms. This is evidence for this identity, not a search for all identities.
+
+Write every polynomial as rows `[exponents,[a,b]]` for coefficient a−b (a,b natural, exactly one positive; omit zero), exponent vector of length n in a fixed variable order. Rows strictly increasing lexicographically. Use one input `[n,D,P,W,K]`, with W rows `[weight,q]`, and K the sorted distinct exponent vectors covering all P rows and all pairwise exponent sums within each q. Extra K entries are fine. The checker checks these shapes, positive denominator/weights, coverage, and each coefficient equality using exact signed sums of ordered products. A missing/cancelled term must not escape the comparison. Same rational polynomial may be scaled by a different denominator; minimal common denominator is not required for soundness.
+
+Example: show `(x+y)^2+(x−y)^2=2x²+2y²`. Take n=2,D=1, P rows `[[[0,2],[2,0]], [[2,0],[2,0]]]`. W has two weight-1 polynomials: q1 rows `[[[0,1],[1,0]], [[1,0],[1,0]]]`; q2 rows `[[[0,1],[0,1]], [[1,0],[1,0]]]`. K = `[[0,2],[1,1],[2,0]]`: the mixed x*y coefficient is checked even though zero in P. The two squares prove the target nonnegative for all rational x,y.
+
+A positive logical answer, once the exact source theorem is established, certifies the provided identity and hence nonnegativity. Rejected evidence proves neither negativity nor nonexistence of a different certificate; an incomplete resource-limited run is no verdict. No fixed numerical grant or host-time promise on this page. Try your own identity: why is x²+y²+z² ≥ xy+yz+zx for all rationals?

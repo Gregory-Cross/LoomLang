@@ -1,0 +1,184 @@
+SOSGate662.lean:27:5: error: unsolved goals
+case neg
+b : Option Value
+c : Choice
+j : Nat
+v : Value
+hc : ¬c = truth
+h :
+  (if c = { name := "truth", count := 2 } then if 1 = j then b else some no
+    else some (Value.case { name := "option", count := 2 } 0 Value.empty)) =
+    some (Value.case { name := "truth", count := 2 } 1 Value.empty)
+⊢ b = some yes
+SOSGate662.lean:46:5: error: unsolved goals
+case neg
+b : Option Value
+c : Choice
+j : Nat
+v : Value
+hc : ¬c = truth
+⊢ ((if c = { name := "truth", count := 2 } then if 1 = j then b else some no
+        else some (Value.case { name := "option", count := 2 } 0 Value.empty)).bind
+      fun v =>
+      match v with
+      | Value.case c j payload =>
+        if c = { name := "truth", count := 2 } then if 1 = j then some yes else some no
+        else some (Value.case { name := "option", count := 2 } 0 Value.empty)
+      | x => some (Value.case { name := "option", count := 2 } 0 Value.empty)) =
+    if c = { name := "truth", count := 2 } then
+      if 1 = j then
+        b.bind fun v =>
+          match v with
+          | Value.case c j payload =>
+            if c = { name := "truth", count := 2 } then if 1 = j then some yes else some no
+            else some (Value.case { name := "option", count := 2 } 0 Value.empty)
+          | x => some (Value.case { name := "option", count := 2 } 0 Value.empty)
+      else some no
+    else some (Value.case { name := "option", count := 2 } 0 Value.empty)
+SOSGate662.lean:65:72: error: unsolved goals
+n D : Nat
+P : Poly
+W : Squares
+K : List Exp
+hD : 0 < D
+t : Option Value :=
+  gate (program.value 6 [Value.nat n, polyV P, Value.nat 0])
+    (gate (program.value 7 [Value.nat n, weightsV W, Value.nat 0])
+      (gate (program.value 8 [Value.nat n, keysV K, Value.nat 0])
+        (gate (program.value 10 [Value.nat n, polyV P, keysV K, Value.nat 0])
+          (gate (program.value 14 [Value.nat n, weightsV W, keysV K, Value.nat 0])
+            (gate (program.value 22 [Value.nat n, polyV P, weightsV W, keysV K, Value.nat 0]) (some yes))))))
+⊢ (((program.value 6 [Value.nat n, polyV P, Value.nat 0]).bind fun x =>
+          match x with
+          | Value.case c' j v =>
+            if c' = { name := "truth", count := 2 } then
+              if 1 = j then
+                (program.value 7 [Value.nat n, weightsV W, Value.nat 0]).bind fun x =>
+                  match x with
+                  | Value.case c' j v =>
+                    if c' = { name := "truth", count := 2 } then
+                      if 1 = j then
+                        (program.value 8 [Value.nat n, keysV K, Value.nat 0]).bind fun x =>
+                          match x with
+                          | Value.case c' j v =>
+                            if c' = { name := "truth", count := 2 } then
+                              if 1 = j then
+                                (program.value 10 [Value.nat n, polyV P, keysV K, Value.nat 0]).bind fun x =>
+                                  match x with
+                                  | Value.case c' j v =>
+                                    if c' = { name := "truth", count := 2 } then
+                                      if 1 = j then
+                                        (program.value 14 [Value.nat n, weightsV W, keysV K, Value.nat 0]).bind fun x =>
+                                          match x with
+                                          | Value.case c' j v =>
+                                            if c' = { name := "truth", count := 2 } then
+                                              if 1 = j then
+                                                (program.value 22
+                                                      [Value.nat n, polyV P, weightsV W, keysV K, Value.nat 0]).bind
+                                                  fun x =>
+                                                  match x with
+                                                  | Value.case c' j v =>
+                                                    if c' = { name := "truth", count := 2 } then
+                                                      if 1 = j then
+                                                        some
+                                                          (Value.case { name := "truth", count := 2 } 1
+                                                            (Value.tuple []))
+                                                      else
+                                                        some
+                                                          (Value.case { name := "truth", count := 2 } 0
+                                                            (Value.tuple []))
+                                                    else some Value.none
+                                                  | x => some Value.none
+                                              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                                            else some Value.none
+                                          | x => some Value.none
+                                      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                                    else some Value.none
+                                  | x => some Value.none
+                              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                            else some Value.none
+                          | x => some Value.none
+                      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                    else some Value.none
+                  | x => some Value.none
+              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+            else some Value.none
+          | x => some Value.none).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if 1 = j then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+          else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else some Value.none
+      | x => some Value.none) =
+    ((program.value 6 [Value.nat n, polyV P, Value.nat 0]).bind fun v =>
+          match v with
+          | Value.case c j payload =>
+            if c = { name := "truth", count := 2 } then
+              if 1 = j then
+                (program.value 7 [Value.nat n, weightsV W, Value.nat 0]).bind fun v =>
+                  match v with
+                  | Value.case c j payload =>
+                    if c = { name := "truth", count := 2 } then
+                      if 1 = j then
+                        (program.value 8 [Value.nat n, keysV K, Value.nat 0]).bind fun v =>
+                          match v with
+                          | Value.case c j payload =>
+                            if c = { name := "truth", count := 2 } then
+                              if 1 = j then
+                                (program.value 10 [Value.nat n, polyV P, keysV K, Value.nat 0]).bind fun v =>
+                                  match v with
+                                  | Value.case c j payload =>
+                                    if c = { name := "truth", count := 2 } then
+                                      if 1 = j then
+                                        (program.value 14 [Value.nat n, weightsV W, keysV K, Value.nat 0]).bind fun v =>
+                                          match v with
+                                          | Value.case c j payload =>
+                                            if c = { name := "truth", count := 2 } then
+                                              if 1 = j then
+                                                (program.value 22
+                                                      [Value.nat n, polyV P, weightsV W, keysV K, Value.nat 0]).bind
+                                                  fun v =>
+                                                  match v with
+                                                  | Value.case c' j v =>
+                                                    if c' = { name := "truth", count := 2 } then
+                                                      if 1 = j then
+                                                        some
+                                                          (Value.case { name := "truth", count := 2 } 1
+                                                            (Value.tuple []))
+                                                      else
+                                                        some
+                                                          (Value.case { name := "truth", count := 2 } 0
+                                                            (Value.tuple []))
+                                                    else some Value.none
+                                                  | x => some Value.none
+                                              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                                            else some Value.none
+                                          | x => some Value.none
+                                      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                                    else some Value.none
+                                  | x => some Value.none
+                              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                            else some Value.none
+                          | x => some Value.none
+                      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                    else some Value.none
+                  | x => some Value.none
+              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+            else some Value.none
+          | x => some Value.none).bind
+      fun v =>
+      match v with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if 1 = j then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+          else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else some Value.none
+      | x => some Value.none
+'LoomE4.SOS662.gate_tail' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.SOS662.gate_tv_yes' depends on axioms: [propext, Quot.sound]
+'LoomE4.SOS662.gate_finish' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.SOS662.main_gate' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.SOS662.main_zero_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.SOS662.main_positive' depends on axioms: [propext, Classical.choice, Quot.sound]

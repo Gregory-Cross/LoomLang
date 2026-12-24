@@ -1,0 +1,179 @@
+<build>/SOSVectors662.lean:37:130: error: unexpected token ':'; expected ']'
+<build>/SOSVectors662.lean:36:3: error: unsolved goals
+case pos
+n : Nat
+xs ys : Exp
+hx : List.length xs = n
+hy : List.length ys = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ n →
+      n - i = k →
+        program.value 2 [Value.nat n, xv xs, xv ys, Value.nat i] = some (tv (decide (List.drop i xs = List.drop i ys)))
+i : Nat
+hi : i ≤ n
+hh : n - i = k + 1
+hlt : i < n
+hx' : i < List.length xs
+hy' : i < List.length ys
+hi' : i + 1 ≤ n
+hk : n - (i + 1) = k
+hrec :
+  program.value 2 [Value.nat n, xv xs, xv ys, Value.nat (i + 1)] =
+    some (tv (decide (List.drop (i + 1) xs = List.drop (i + 1) ys)))
+gx : (List.map Value.nat xs)[i]? = some (Value.nat xs[i])
+gy : (List.map Value.nat ys)[i]? = some (Value.nat ys[i])
+dx : List.drop i xs = xs[i] :: List.drop (i + 1) xs
+dy : List.drop i ys = ys[i] :: List.drop (i + 1) ys
+he : xs[i] = ys[i]
+hne : ¬xs[i] < ys[i]
+⊢ ((if xs[i] = ys[i] then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+        else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if 1 = j then
+            (program.value 2
+                  [Value.nat n, Value.tuple (List.map Value.nat xs), Value.tuple (List.map Value.nat ys),
+                    Value.nat (i + 1)]).bind
+              fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "truth", count := 2 } then
+                  if 1 = j then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+                  else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                else some Value.none
+              | x => some Value.none
+          else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else some Value.none
+      | x => some Value.none) =
+    some
+      (Value.case { name := "truth", count := 2 } (if List.drop i xs = List.drop i ys then 1 else 0) (Value.tuple []))
+<build>/SOSVectors662.lean:24:12: error: unsolved goals
+case neg
+n : Nat
+xs ys : Exp
+hx : List.length xs = n
+hy : List.length ys = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ n →
+      n - i = k →
+        program.value 2 [Value.nat n, xv xs, xv ys, Value.nat i] = some (tv (decide (List.drop i xs = List.drop i ys)))
+i : Nat
+hi : i ≤ n
+hh : n - i = k + 1
+hlt : i < n
+hx' : i < List.length xs
+hy' : i < List.length ys
+hi' : i + 1 ≤ n
+hk : n - (i + 1) = k
+hrec :
+  program.value 2 [Value.nat n, xv xs, xv ys, Value.nat (i + 1)] =
+    some (tv (decide (List.drop (i + 1) xs = List.drop (i + 1) ys)))
+gx : (List.map Value.nat xs)[i]? = some (Value.nat xs[i])
+gy : (List.map Value.nat ys)[i]? = some (Value.nat ys[i])
+dx : List.drop i xs = xs[i] :: List.drop (i + 1) xs
+dy : List.drop i ys = ys[i] :: List.drop (i + 1) ys
+he : ¬xs[i] = ys[i]
+⊢ program.value 2 [Value.nat n, xv xs, xv ys, Value.nat i] = some (tv (decide (List.drop i xs = List.drop i ys)))
+<build>/SOSVectors662.lean:67:133: error: unexpected token ':'; expected ']'
+<build>/SOSVectors662.lean:66:3: error: unsolved goals
+case pos
+n : Nat
+xs ys es : Exp
+hx : List.length xs = n
+hy : List.length ys = n
+he : List.length es = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ n →
+      n - i = k →
+        program.value 11 [Value.nat n, xv xs, xv ys, xv es, Value.nat i] =
+          some (tv (decide (expAdd (List.drop i xs) (List.drop i ys) = List.drop i es)))
+i : Nat
+hi : i ≤ n
+hh : n - i = k + 1
+hlt : i < n
+hx' : i < List.length xs
+hy' : i < List.length ys
+he' : i < List.length es
+hi' : i + 1 ≤ n
+hk : n - (i + 1) = k
+hrec :
+  program.value 11 [Value.nat n, xv xs, xv ys, xv es, Value.nat (i + 1)] =
+    some (tv (decide (expAdd (List.drop (i + 1) xs) (List.drop (i + 1) ys) = List.drop (i + 1) es)))
+gx : (List.map Value.nat xs)[i]? = some (Value.nat xs[i])
+gy : (List.map Value.nat ys)[i]? = some (Value.nat ys[i])
+ge : (List.map Value.nat es)[i]? = some (Value.nat es[i])
+dx : List.drop i xs = xs[i] :: List.drop (i + 1) xs
+dy : List.drop i ys = ys[i] :: List.drop (i + 1) ys
+de : List.drop i es = es[i] :: List.drop (i + 1) es
+heq : xs[i] + ys[i] = es[i]
+hne : ¬xs[i] + ys[i] < es[i]
+⊢ ((if xs[i] + ys[i] = es[i] then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+        else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if 1 = j then
+            (program.value 11
+                  [Value.nat n, Value.tuple (List.map Value.nat xs), Value.tuple (List.map Value.nat ys),
+                    Value.tuple (List.map Value.nat es), Value.nat (i + 1)]).bind
+              fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "truth", count := 2 } then
+                  if 1 = j then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+                  else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                else some Value.none
+              | x => some Value.none
+          else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else some Value.none
+      | x => some Value.none) =
+    some
+      (Value.case { name := "truth", count := 2 }
+        (if expAdd (List.drop i xs) (List.drop i ys) = List.drop i es then 1 else 0) (Value.tuple []))
+<build>/SOSVectors662.lean:51:12: error: unsolved goals
+case neg
+n : Nat
+xs ys es : Exp
+hx : List.length xs = n
+hy : List.length ys = n
+he : List.length es = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ n →
+      n - i = k →
+        program.value 11 [Value.nat n, xv xs, xv ys, xv es, Value.nat i] =
+          some (tv (decide (expAdd (List.drop i xs) (List.drop i ys) = List.drop i es)))
+i : Nat
+hi : i ≤ n
+hh : n - i = k + 1
+hlt : i < n
+hx' : i < List.length xs
+hy' : i < List.length ys
+he' : i < List.length es
+hi' : i + 1 ≤ n
+hk : n - (i + 1) = k
+hrec :
+  program.value 11 [Value.nat n, xv xs, xv ys, xv es, Value.nat (i + 1)] =
+    some (tv (decide (expAdd (List.drop (i + 1) xs) (List.drop (i + 1) ys) = List.drop (i + 1) es)))
+gx : (List.map Value.nat xs)[i]? = some (Value.nat xs[i])
+gy : (List.map Value.nat ys)[i]? = some (Value.nat ys[i])
+ge : (List.map Value.nat es)[i]? = some (Value.nat es[i])
+dx : List.drop i xs = xs[i] :: List.drop (i + 1) xs
+dy : List.drop i ys = ys[i] :: List.drop (i + 1) ys
+de : List.drop i es = es[i] :: List.drop (i + 1) es
+heq : ¬xs[i] + ys[i] = es[i]
+⊢ program.value 11 [Value.nat n, xv xs, xv ys, xv es, Value.nat i] =
+    some (tv (decide (expAdd (List.drop i xs) (List.drop i ys) = List.drop i es)))
+'LoomE4.SOS662.vecEQ_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.SOS662.sumEQ_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.SOS662.pair_same_value' depends on axioms: [propext, Classical.choice, Quot.sound]

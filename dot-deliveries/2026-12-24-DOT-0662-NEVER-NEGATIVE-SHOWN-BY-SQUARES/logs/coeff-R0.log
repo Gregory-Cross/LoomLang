@@ -1,0 +1,285 @@
+<build>/SOSCoeffs662.lean:30:3: error: unsolved goals
+case pos
+n : Nat
+p : Poly
+e : Exp
+hp : allShape n p
+he : List.length e = n
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ List.length p →
+      List.length p - i = k →
+        program.value 18 [Value.nat n, polyV p, xv e, Value.nat i] = some (pv (coeffFirst (List.drop i p) e))
+i : Nat
+hi : i ≤ List.length p
+hh : List.length p - i = k + 1
+hl : i < List.length p
+hne : i ≠ List.length p
+a : Term := p[i]
+hmem : a ∈ p
+ha : List.length a.fst = n
+hget : (List.map termV p)[i]? = some (termV p[i])
+hdrop : List.drop i p = p[i] :: List.drop (i + 1) p
+hre : program.value 18 [Value.nat n, polyV p, xv e, Value.nat (i + 1)] = some (pv (coeffFirst (List.drop (i + 1) p) e))
+heq :
+  program.value 2 [Value.nat n, xv a.fst, xv e, Value.nat 0] = some (tv (decide (List.drop 0 a.fst = List.drop 0 e)))
+heq' :
+  program.value 2
+      [Value.nat n, Value.tuple (List.map Value.nat a.fst), Value.tuple (List.map Value.nat e), Value.nat 0] =
+    some (tv (decide (a.fst = e)))
+hstep : coeffFirst (List.drop i p) e = if a.fst = e then a.snd else coeffFirst (List.drop (i + 1) p) e
+h : a.fst = e
+⊢ ((program.value 2
+          [Value.nat n, Value.tuple (List.map Value.nat e), Value.tuple (List.map Value.nat e), Value.nat 0]).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if 1 = j then some (Value.tuple [Value.nat p[i].snd.fst, Value.nat p[i].snd.snd])
+          else
+            program.value 18
+              [Value.nat n, Value.tuple (List.map termV p), Value.tuple (List.map Value.nat e), Value.nat (i + 1)]
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.tuple [Value.nat p[i].snd.fst, Value.nat p[i].snd.snd])
+<build>/SOSCoeffs662.lean:57:9: error: unsolved goals
+case succ.zero
+n : Nat
+q : Poly
+e : Exp
+hq : allShape n q
+he : List.length e = n
+k : Nat
+ih :
+  ∀ (i j : Nat) (s : NP),
+    i ≤ List.length q →
+      j ≤ List.length q →
+        List.length q - i = k →
+          program.value 19 [Value.nat n, polyV q, xv e, Value.nat i, Value.nat j, pv s] = some (pv (qTail q e i j s))
+i : Nat
+hi : i ≤ List.length q
+hh : List.length q - i = k + 1
+hli : i < List.length q
+hnei : i ≠ List.length q
+hk : List.length q - (i + 1) = k
+a : Term := q[i]
+hma : a ∈ q
+hla : List.length a.fst = n
+gi : (List.map termV q)[i]? = some (termV q[i])
+di : List.drop i q = q[i] :: List.drop (i + 1) q
+s : NP
+hj : List.length q ≤ List.length q
+hjj : List.length q - List.length q = 0
+hre :
+  program.value 19 [Value.nat n, polyV q, xv e, Value.nat (i + 1), Value.nat 0, pv s] =
+    some (pv (qTail q e (i + 1) 0 s))
+hre' :
+  program.value 19
+      [Value.nat n, Value.tuple (List.map termV q), Value.tuple (List.map Value.nat e), Value.nat (i + 1), Value.nat 0,
+        pv s] =
+    some (pv (qTail q e (i + 1) 0 s))
+hstep : qTail q e i (List.length q) s = qTail q e (i + 1) 0 s
+⊢ program.value 19
+      [Value.nat n, Value.tuple (List.map termV q), Value.tuple (List.map Value.nat e), Value.nat (i + 1), Value.nat 0,
+        Value.tuple [Value.nat s.fst, Value.nat s.snd]] =
+    some (Value.tuple [Value.nat (qTail q e (i + 1) 0 s).fst, Value.nat (qTail q e (i + 1) 0 s).snd])
+<build>/SOSCoeffs662.lean:75:5: error: unsolved goals
+case pos
+n : Nat
+q : Poly
+e : Exp
+hq : allShape n q
+he : List.length e = n
+k : Nat
+ih :
+  ∀ (i j : Nat) (s : NP),
+    i ≤ List.length q →
+      j ≤ List.length q →
+        List.length q - i = k →
+          program.value 19 [Value.nat n, polyV q, xv e, Value.nat i, Value.nat j, pv s] = some (pv (qTail q e i j s))
+i : Nat
+hi : i ≤ List.length q
+hh : List.length q - i = k + 1
+hli : i < List.length q
+hnei : i ≠ List.length q
+hk : List.length q - (i + 1) = k
+a : Term := q[i]
+hma : a ∈ q
+hla : List.length a.fst = n
+gi : (List.map termV q)[i]? = some (termV q[i])
+di : List.drop i q = q[i] :: List.drop (i + 1) q
+l : Nat
+ihj :
+  ∀ (j : Nat) (s : NP),
+    j ≤ List.length q →
+      List.length q - j = l →
+        program.value 19 [Value.nat n, polyV q, xv e, Value.nat i, Value.nat j, pv s] = some (pv (qTail q e i j s))
+j : Nat
+s : NP
+hj : j ≤ List.length q
+hjj : List.length q - j = l + 1
+hlj : j < List.length q
+hnej : j ≠ List.length q
+b : Term := q[j]
+hmb : b ∈ q
+hlb : List.length b.fst = n
+gj : (List.map termV q)[j]? = some (termV q[j])
+dj : List.drop j q = q[j] :: List.drop (j + 1) q
+hSum :
+  program.value 11 [Value.nat n, xv a.fst, xv b.fst, xv e, Value.nat 0] =
+    some (tv (decide (expAdd (List.drop 0 a.fst) (List.drop 0 b.fst) = List.drop 0 e)))
+hSum' :
+  program.value 11
+      [Value.nat n, Value.tuple (List.map Value.nat a.fst), Value.tuple (List.map Value.nat b.fst),
+        Value.tuple (List.map Value.nat e), Value.nat 0] =
+    some (tv (decide (expAdd a.fst b.fst = e)))
+hEq : expAdd a.fst b.fst = e
+u : NP := plusP s (timesP a.snd b.snd)
+hre :
+  program.value 19 [Value.nat n, polyV q, xv e, Value.nat i, Value.nat (j + 1), pv u] =
+    some (pv (qTail q e i (j + 1) u))
+hmul : program.value 16 [pv a.snd, pv b.snd] = some (pv (timesP a.snd b.snd))
+hadd : program.value 15 [pv s, pv (timesP a.snd b.snd)] = some (pv (plusP s (timesP a.snd b.snd)))
+hre' :
+  program.value 19
+      [Value.nat n, Value.tuple (List.map termV q), Value.tuple (List.map Value.nat e), Value.nat i, Value.nat (j + 1),
+        pv u] =
+    some (pv (qTail q e i (j + 1) u))
+hstep : qTail q e i j s = qTail q e i (j + 1) u
+⊢ (((((program.value 16
+                      [Value.tuple [Value.nat q[i].snd.fst, Value.nat q[i].snd.snd],
+                        Value.tuple [Value.nat q[j].snd.fst, Value.nat q[j].snd.snd]]).bind
+                  fun v => some [v]).bind
+              fun vs => some (Value.tuple [Value.nat s.fst, Value.nat s.snd] :: vs)).bind
+          (program.value 15)).bind
+      fun v =>
+      program.value 19
+        [Value.nat n, Value.tuple (List.map termV q), Value.tuple (List.map Value.nat e), Value.nat i,
+          Value.nat (j + 1), v]) =
+    some
+      (Value.tuple
+        [Value.nat (qTail q e i (j + 1) (plusP s (timesP q[i].snd q[j].snd))).fst,
+          Value.nat (qTail q e i (j + 1) (plusP s (timesP q[i].snd q[j].snd))).snd])
+<build>/SOSCoeffs662.lean:82:5: error: unsolved goals
+case neg
+n : Nat
+q : Poly
+e : Exp
+hq : allShape n q
+he : List.length e = n
+k : Nat
+ih :
+  ∀ (i j : Nat) (s : NP),
+    i ≤ List.length q →
+      j ≤ List.length q →
+        List.length q - i = k →
+          program.value 19 [Value.nat n, polyV q, xv e, Value.nat i, Value.nat j, pv s] = some (pv (qTail q e i j s))
+i : Nat
+hi : i ≤ List.length q
+hh : List.length q - i = k + 1
+hli : i < List.length q
+hnei : i ≠ List.length q
+hk : List.length q - (i + 1) = k
+a : Term := q[i]
+hma : a ∈ q
+hla : List.length a.fst = n
+gi : (List.map termV q)[i]? = some (termV q[i])
+di : List.drop i q = q[i] :: List.drop (i + 1) q
+l : Nat
+ihj :
+  ∀ (j : Nat) (s : NP),
+    j ≤ List.length q →
+      List.length q - j = l →
+        program.value 19 [Value.nat n, polyV q, xv e, Value.nat i, Value.nat j, pv s] = some (pv (qTail q e i j s))
+j : Nat
+s : NP
+hj : j ≤ List.length q
+hjj : List.length q - j = l + 1
+hlj : j < List.length q
+hnej : j ≠ List.length q
+b : Term := q[j]
+hmb : b ∈ q
+hlb : List.length b.fst = n
+gj : (List.map termV q)[j]? = some (termV q[j])
+dj : List.drop j q = q[j] :: List.drop (j + 1) q
+hSum :
+  program.value 11 [Value.nat n, xv a.fst, xv b.fst, xv e, Value.nat 0] =
+    some (tv (decide (expAdd (List.drop 0 a.fst) (List.drop 0 b.fst) = List.drop 0 e)))
+hSum' :
+  program.value 11
+      [Value.nat n, Value.tuple (List.map Value.nat a.fst), Value.tuple (List.map Value.nat b.fst),
+        Value.tuple (List.map Value.nat e), Value.nat 0] =
+    some (tv (decide (expAdd a.fst b.fst = e)))
+hEq : ¬expAdd a.fst b.fst = e
+hre :
+  program.value 19 [Value.nat n, polyV q, xv e, Value.nat i, Value.nat (j + 1), pv s] =
+    some (pv (qTail q e i (j + 1) s))
+hre' :
+  program.value 19
+      [Value.nat n, Value.tuple (List.map termV q), Value.tuple (List.map Value.nat e), Value.nat i, Value.nat (j + 1),
+        pv s] =
+    some (pv (qTail q e i (j + 1) s))
+hstep : qTail q e i j s = qTail q e i (j + 1) s
+⊢ program.value 19
+      [Value.nat n, Value.tuple (List.map termV q), Value.tuple (List.map Value.nat e), Value.nat i, Value.nat (j + 1),
+        Value.tuple [Value.nat s.fst, Value.nat s.snd]] =
+    some (Value.tuple [Value.nat (qTail q e i (j + 1) s).fst, Value.nat (qTail q e i (j + 1) s).snd])
+<build>/SOSCoeffs662.lean:93:12: error: unsolved goals
+case succ
+n : Nat
+W : Squares
+e : Exp
+hW : weightsShape n W
+he : List.length e = n
+k : Nat
+ih :
+  ∀ (i : Nat) (s : NP),
+    i ≤ List.length W →
+      List.length W - i = k →
+        program.value 20 [Value.nat n, weightsV W, xv e, Value.nat i, pv s] =
+          some (pv (weightedPair (List.drop i W) e s))
+i : Nat
+s : NP
+hi : i ≤ List.length W
+hh : List.length W - i = k + 1
+hl : i < List.length W
+hne : i ≠ List.length W
+r : Nat × Poly := W[i]
+hm : r ∈ W
+hq : allShape n r.snd
+hget : (List.map rowV W)[i]? = some (rowV W[i])
+hdrop : List.drop i W = W[i] :: List.drop (i + 1) W
+z : NP := outerPair r.snd r.snd e zeroP
+u : NP := plusP s (scaleP r.fst z)
+hqv :
+  program.value 19 [Value.nat n, polyV r.snd, xv e, Value.nat 0, Value.nat 0, pv zeroP] =
+    some (pv (qTail r.snd e 0 0 zeroP))
+hqv' : program.value 19 [Value.nat n, polyV r.snd, xv e, Value.nat 0, Value.nat 0, pv zeroP] = some (pv z)
+hs : program.value 17 [pv z, Value.nat r.fst] = some (pv (scaleP r.fst z))
+ha : program.value 15 [pv s, pv (scaleP r.fst z)] = some (pv (plusP s (scaleP r.fst z)))
+hre :
+  program.value 20 [Value.nat n, weightsV W, xv e, Value.nat (i + 1), pv u] =
+    some (pv (weightedPair (List.drop (i + 1) W) e u))
+hstep : weightedPair (List.drop i W) e s = weightedPair (List.drop (i + 1) W) e u
+⊢ ((program.value 19
+          [Value.nat n, Value.tuple (List.map termV W[i].snd), Value.tuple (List.map Value.nat e), Value.nat 0,
+            Value.nat 0, Value.tuple [Value.nat 0, Value.nat 0]]).bind
+      fun v =>
+      ((((program.value 17 [v, Value.nat W[i].fst]).bind fun v => some [v]).bind fun vs =>
+                some (Value.tuple [Value.nat s.fst, Value.nat s.snd] :: vs)).bind
+            (program.value 15)).bind
+        fun v =>
+        program.value 20
+          [Value.nat n, Value.tuple (List.map rowV W), Value.tuple (List.map Value.nat e), Value.nat (i + 1), v]) =
+    some
+      (Value.tuple
+        [Value.nat
+            (weightedPair (List.drop (i + 1) W) e
+                (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e zeroP)))).fst,
+          Value.nat
+            (weightedPair (List.drop (i + 1) W) e
+                (plusP s (scaleP W[i].fst (outerPair W[i].snd W[i].snd e zeroP)))).snd])
+'LoomE4.SOS662.coeffP_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.SOS662.coeffQ_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.SOS662.coeffW_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
