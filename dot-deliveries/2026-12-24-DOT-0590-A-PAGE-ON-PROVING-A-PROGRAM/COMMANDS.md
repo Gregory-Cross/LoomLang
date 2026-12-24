@@ -1,0 +1,9 @@
+# Reproducing the tutorial
+
+No Git writes. All work on Linux by Dot; official Lean 4.34.0 core, OCaml 4.14.1, gcc system executable. One shared lock per heavy build/run, 8GiB virtual cap and 120s per Lean command, 4GiB outer cap (quickstart itself 1GiB/64MB file) for E3. Page replay 220s outer /180s script cap. Full page dependency closure from empty .check (16 modules) built fresh; exact prior immutable cache closure used only for early individual proof drafting, listed in CACHE-BINDINGS.tsv. 
+
+Use the exact card base with Way A proof source patches as listed in the bound INSTALL. Apply tutorial.patch without fuzz. This introduces docs/start/PROVE.md, related files and one link from WRITE.md. Follow RUN.md's Linux evaluator build, then type the four shell blocks or run python3 docs/start/prove/check_page.py from repository root. The script executes those literal blocks together so cwd/export persist and verifies printed values, source identity, theorem logs and generated-file equality. Author page-check-r0/r1 had actual path/thread errors; final r2 passed after changes. No network/installation, no prior full shelf check.
+
+Actual E3 reference controls: run each start-0/1/4/7/bad and start-4-exact/W-short/C-short through the bound linux-quickstart.py run. Safe ledger e3-panel.jsonl records start and raw record SHA256, bytes, line count, terminal result and paid pair; no raw private records included. The price theorem predicts naturals exactly; the wrong-kind control returns builtin none. The two one-axis-short controls cut at square.sum. All direct runs are ordinary observer.
+
+Actual proof mistake files intended to fail: in docs/start/prove after setup, lean -j1 mistakes/01.lean, 02.lean, 03.lean separately. Exit1 and messages as shown in MISTAKES.md. Never import these files in proof.

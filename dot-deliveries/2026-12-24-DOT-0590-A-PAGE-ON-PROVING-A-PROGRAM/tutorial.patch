@@ -1,0 +1,1941 @@
+diff --git a/docs/start/PROVE.md b/docs/start/PROVE.md
+--- /dev/null
++++ b/docs/start/PROVE.md
+@@ -0,0 +1,56 @@
++# Prove your program
++
++We have a program that adds the first n odd numbers. Try n = 4: 1 + 3 + 5 + 7 = 16. We want to know that **every run that returns a number returns the square of its natural input**.
++
++## Run, then read
++
++From the repository root, with the Linux evaluator built as in [Run it](RUN.md):
++
++```sh
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/prove/start-4.json
++```
++
++Expect `Result: 16` and 638 work, 50 construction. This is one example, not a proof.
++
++Use Lean 4.34.0 with the E3-shelf proof files installed. Stay at the repository root:
++
++```sh
++cd docs/start/prove
++python3 prepare.py
++export LEAN_PATH="$PWD/.check"
++python3 generate.py square.json SquareGenerated.lean
++lean -j1 -o .check/SquareGenerated.olean SquareGenerated.lean
++lean -j1 CheckSource.lean
++```
++
++The last line says `Same program: 1 definition.` The generator gives a Lean expression and an equation called `square_value`. The check compares the whole resolved program with a separate reader. Neither has proved a square yet.
++
++## Give a meaning
++
++Open [SquareProof.lean](prove/SquareProof.lean). A *value* is a natural, a tuple, or a case. `answer` says what we expect: n*n for a natural, the built-in none for anything else.
++
++- `atZero` unfolds the generated equation. The comparison chooses the zero arm.
++- `atSucc` unfolds the same equation for n+1. The call obtains square(n), and the other operand is 2n+1. It is an equation, not an assumption.
++- `valueNat` is the induction. The smaller answer is n*n; adding 2n+1 gives (n+1)*(n+1). `valueAll` deals with the other kinds.
++
++```sh
++lean -j1 -o .check/SquareProof.olean SquareProof.lean
++```
++
++Look for `Square.everyReturn` and `Square.squareReturnsNat`, with only Lean's usual axioms (propext, Classical.choice, Quot.sound). The latter concludes `∃ n, x = .nat n ∧ r = n*n` from the run and a returned natural r. A `Runs` hypothesis is one complete run, with input, schedule, grant and outcome. `value_of_run` connects a run that returned to the generated value. No adequate-grant assumption was needed. `enough` also proves that a return is possible with finite allowance and no interruption.
++
++Read `emptyClaim`: it takes the very thing it promises as its last argument. That proof says nothing new. Check the statement, not just the green checkmark.
++
++## What does it cost?
++
++```sh
++lean -j1 SquarePrice.lean
++```
++
++`Returns` means: without interruption, the exact pair is enough, any larger pair is enough, and if either coordinate is below the price it cuts. The file adds the prices of the written operations by induction. The four examples end at 28/2, 158/9, 638/50 and 1191/106.
++
++See [three mistakes](prove/MISTAKES.md) if Lean stops. Your turn: [evens.json](prove/evens.json) adds 2n instead of 2n-1. Generate `EvenGenerated.lean` and compile it to `.check/EvenGenerated.olean`. Copy CheckSource.lean to CheckEvenSource.lean: change the import to EvenGenerated and the filename to evens.json; run the check. Copy SquareProof.lean to EvenProof.lean, change its import to EvenGenerated and its namespace (and final end) from Square to Even. Now prove n*(n+1). Check each meaning equation before changing the induction.
++
++None of this proves a compiler, hardware speed, or that a malformed document enters. An interruption need not return. A different raw value may return the built-in none; do not call that a natural.
++
++The page check is `python3 docs/start/prove/check_page.py`, from the root with the evaluator built as above.
+diff --git a/docs/start/prove/SquareProof.lean b/docs/start/prove/SquareProof.lean
+--- /dev/null
++++ b/docs/start/prove/SquareProof.lean
+@@ -0,0 +1,67 @@
++import SquareGenerated
++import Shelf.Reading
++open LoomE3 Generated
++namespace Square
++set_option linter.unusedSimpArgs false
++
++def answer : Value → Value
++  | .nat n => .nat (n*n)
++  | _ => .none
++
++-- First turn the written definition into an ordinary equation on values.
++theorem atZero : program.value 0 [.nat 0] = some (.nat 0) := by
++  rw [square_value,body_square]
++  rfl
++
++theorem atSucc (n : Nat) :
++    program.value 0 [.nat (n+1)] =
++      (program.value 0 [.nat n]).map (fun v => (primEvent .add v (.nat (2*n+1))).2) := by
++  rw [square_value,body_square]
++  simp [ev,evs,evArms,evElse,primEvent,orderOf,order,show ¬ n+1<0 by omega,show n+1≠0 by omega]
++  have h : n+1+n=2*n+1 := by omega
++  rw [h]
++  cases program.value 0 [.nat n] <;> rfl
++
++-- The induction is the mathematics: (n+1)^2 = n^2 + (2*n+1).
++theorem valueNat (n : Nat) : program.value 0 [.nat n] = some (.nat (n*n)) := by
++  induction n with
++  | zero => exact atZero
++  | succ n ih =>
++    rw [atSucc,ih]
++    simp [primEvent,Nat.add_mul,Nat.mul_add]
++    omega
++
++-- The other two kinds of input do not enter the recursion.
++theorem valueAll (x : Value) : program.value 0 [x] = some (answer x) := by
++  cases x with
++  | nat n => exact valueNat n
++  | tuple vs => rw [square_value,body_square];rfl
++  | case c j v => rw [square_value,body_square];rfl
++
++-- Now use the existing theorem connecting a returned execution to its value.
++theorem everyReturn {x v σ k o} (h : Runs program σ x k o)
++    (hr : o.result=.returned v) : v = answer x := by
++  have hv := value_of_run h hr
++  rw [show program.entry=0 from rfl,valueAll] at hv
++  exact (Option.some.inj hv).symm
++
++theorem squareReturnsNat {x r σ k o} (h : Runs program σ x k o)
++    (hr : o.result=.returned (.nat r)) : ∃ n,x=.nat n ∧ r=n*n := by
++  have hv := everyReturn h hr
++  cases x with
++  | nat n => exact ⟨n,rfl,Value.nat.inj hv⟩
++  | tuple vs => cases hv
++  | case c j v => cases hv
++
++-- A return is genuinely possible: there is enough allowance without interruption.
++theorem enough (x : Value) : ∃ p, Returns program x (answer x) p :=
++  returns_of_value (P:=program) (valueAll x)
++
++-- This looks similar but requires the conclusion as an assumption.
++theorem emptyClaim {x v σ k o} (_ : Runs program σ x k o)
++    (_ : o.result=.returned v) (already : v=answer x) : v=answer x := already
++
++#print axioms everyReturn
++#print axioms squareReturnsNat
++#print axioms enough
++end Square
+diff --git a/docs/start/prove/SquareGenerated.lean b/docs/start/prove/SquareGenerated.lean
+--- /dev/null
++++ b/docs/start/prove/SquareGenerated.lean
+@@ -0,0 +1,65 @@
++import Shelf.Meaning
++
++open LoomE3
++
++set_option maxRecDepth 100000
++
++set_option maxHeartbeats 20000000
++
++namespace Generated
++
++-- square(n)
++
++def «body_square» : Expr :=
++  (.caseOf ⟨"square", "look"⟩ (.prim ⟨"square", "test"⟩ .compare (.loc ⟨"square", "n1"⟩ 0) (.lit ⟨"square", "z0"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"square", "zero"⟩ (.nat 0)))] (some (.prim ⟨"square", "sum"⟩ .add (.call ⟨"square", "previous"⟩ 0 [(.prim ⟨"square", "smaller"⟩ .sub (.loc ⟨"square", "n2"⟩ 0) (.lit ⟨"square", "one1"⟩ (.nat 1)))]) (.prim ⟨"square", "odd"⟩ .sub (.prim ⟨"square", "twice"⟩ .add (.loc ⟨"square", "n3"⟩ 0) (.loc ⟨"square", "n4"⟩ 0)) (.lit ⟨"square", "one2"⟩ (.nat 1))))))
++
++def «definition_square» : Def := ⟨"square", 1, .plain «body_square»⟩
++
++def program : Program := ⟨[], [«definition_square»], 0⟩
++
++theorem «square_value» (vs : List Value) : program.value 0 vs = (ev program.value vs «body_square») :=
++  value_plain (d := «definition_square») rfl rfl
++
++#print axioms «square_value»
++
++end Generated
++
++namespace Dump
++def atom (s : String) : String := toString s.utf8ByteSize ++ ":" ++ s
++def row (xs : List String) : String := String.join (xs.map atom) ++ "\n"
++def c (x : Choice) : List String := [x.name,toString x.count]
++partial def value : Value → String
++  | .nat n => row ["nat",toString n]
++  | .tuple vs => row ["tuple",toString vs.length] ++ String.join (vs.map value)
++  | .case ch j v => row (["case"] ++ c ch ++ [toString j]) ++ value v
++def at_ (s : Site) := [s.definition,s.occurrence]
++def op : PrimOp → String | .add => "add" | .sub => "sub" | .compare => "compare"
++partial def walk : Expr → String
++  | .loc s i => row (at_ s ++ ["local",toString i])
++  | .lit s v => row (at_ s ++ ["literal"]) ++ value v
++  | .letIn s x y => row (at_ s ++ ["let"]) ++ walk x ++ walk y
++  | .call s f es => row (at_ s ++ ["call",toString f,toString es.length]) ++ String.join (es.map walk)
++  | .tup s es => row (at_ s ++ ["tuple",toString es.length]) ++ String.join (es.map walk)
++  | .cas s ch j e => row (at_ s ++ ["case"] ++ c ch ++ [toString j]) ++ walk e
++  | .caseOf s e ch arms els =>
++    row (at_ s ++ ["case_of"] ++ c ch ++ [toString arms.length,if els.isSome then "1" else "0"])
++    ++ walk e ++ String.join (arms.map fun (j,b) => row ["arm",toString j] ++ walk b)
++    ++ (match els with | some b => walk b | none => "")
++  | .prim s o l r => row (at_ s ++ ["prim",op o]) ++ walk l ++ walk r
++  | .len s t => row (at_ s ++ ["length"]) ++ walk t
++  | .get s t i => row (at_ s ++ ["get"]) ++ walk t ++ walk i
++def pattern : Pattern → String
++  | .var => row ["var"]
++  | .con0 ch j => row (["con0"] ++ c ch ++ [toString j])
++  | .con1 ch j p => row (["con1"] ++ c ch ++ [toString j]) ++ pattern p
++def rule (r : Rule) : String := row ["rule",toString r.patterns.length] ++ String.join (r.patterns.map pattern) ++ walk r.body
++def defn (d : Def) : String := row ["definition",d.name,toString d.arity] ++ match d.body with
++  | .plain e => row ["plain"] ++ walk e
++  | .ruled rs => row ["ruled",toString rs.length] ++ String.join (rs.map rule)
++def program (p : Program) : String :=
++  row ["entry",toString p.entry,toString p.declared.length,toString p.defs.length] ++
++  String.join (p.declared.map fun x => row ("declared" :: c x)) ++ String.join (p.defs.map defn)
++end Dump
++
++
++def main : IO Unit := IO.print (Dump.program Generated.program)
+diff --git a/docs/start/prove/start-7.json b/docs/start/prove/start-7.json
+--- /dev/null
++++ b/docs/start/prove/start-7.json
+@@ -0,0 +1,144 @@
++{
++  "batch": "proof",
++  "start": "square-7",
++  "context": {
++    "admission": "A0",
++    "admission_map": "M0",
++    "build": "B0",
++    "descriptors": {
++      "canonical": "K0",
++      "hash": "H0",
++      "profile": "a3b-pair"
++    },
++    "export": "b",
++    "program": "P0",
++    "schedule": "no-external-interruption",
++    "scope": "serial-root"
++  },
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "arg": 7
++  },
++  "admissions": {
++    "input": "arg"
++  },
++  "offered": [
++    "input"
++  ],
++  "grant": {
++    "W": 100000,
++    "C": 100000
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "selection": [
++    "square",
++    "look",
++    1
++  ],
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/start-1.json b/docs/start/prove/start-1.json
+--- /dev/null
++++ b/docs/start/prove/start-1.json
+@@ -0,0 +1,143 @@
++{
++  "batch": "proof",
++  "start": "square-1",
++  "context": {
++    "admission": "A0",
++    "admission_map": "M0",
++    "build": "B0",
++    "descriptors": {
++      "canonical": "K0",
++      "hash": "H0",
++      "profile": "a3b-pair"
++    },
++    "export": "b",
++    "program": "P0",
++    "schedule": "no-external-interruption",
++    "scope": "serial-root"
++  },
++  "pool": {
++    "zero": 0,
++    "one": 1
++  },
++  "admissions": {
++    "input": "one"
++  },
++  "offered": [
++    "input"
++  ],
++  "grant": {
++    "W": 100000,
++    "C": 100000
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "selection": [
++    "square",
++    "look",
++    1
++  ],
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/Printer.inc b/docs/start/prove/Printer.inc
+--- /dev/null
++++ b/docs/start/prove/Printer.inc
+@@ -0,0 +1,36 @@
++namespace Dump
++def atom (s : String) : String := toString s.utf8ByteSize ++ ":" ++ s
++def row (xs : List String) : String := String.join (xs.map atom) ++ "\n"
++def c (x : Choice) : List String := [x.name,toString x.count]
++partial def value : Value → String
++  | .nat n => row ["nat",toString n]
++  | .tuple vs => row ["tuple",toString vs.length] ++ String.join (vs.map value)
++  | .case ch j v => row (["case"] ++ c ch ++ [toString j]) ++ value v
++def at_ (s : Site) := [s.definition,s.occurrence]
++def op : PrimOp → String | .add => "add" | .sub => "sub" | .compare => "compare"
++partial def walk : Expr → String
++  | .loc s i => row (at_ s ++ ["local",toString i])
++  | .lit s v => row (at_ s ++ ["literal"]) ++ value v
++  | .letIn s x y => row (at_ s ++ ["let"]) ++ walk x ++ walk y
++  | .call s f es => row (at_ s ++ ["call",toString f,toString es.length]) ++ String.join (es.map walk)
++  | .tup s es => row (at_ s ++ ["tuple",toString es.length]) ++ String.join (es.map walk)
++  | .cas s ch j e => row (at_ s ++ ["case"] ++ c ch ++ [toString j]) ++ walk e
++  | .caseOf s e ch arms els =>
++    row (at_ s ++ ["case_of"] ++ c ch ++ [toString arms.length,if els.isSome then "1" else "0"])
++    ++ walk e ++ String.join (arms.map fun (j,b) => row ["arm",toString j] ++ walk b)
++    ++ (match els with | some b => walk b | none => "")
++  | .prim s o l r => row (at_ s ++ ["prim",op o]) ++ walk l ++ walk r
++  | .len s t => row (at_ s ++ ["length"]) ++ walk t
++  | .get s t i => row (at_ s ++ ["get"]) ++ walk t ++ walk i
++def pattern : Pattern → String
++  | .var => row ["var"]
++  | .con0 ch j => row (["con0"] ++ c ch ++ [toString j])
++  | .con1 ch j p => row (["con1"] ++ c ch ++ [toString j]) ++ pattern p
++def rule (r : Rule) : String := row ["rule",toString r.patterns.length] ++ String.join (r.patterns.map pattern) ++ walk r.body
++def defn (d : Def) : String := row ["definition",d.name,toString d.arity] ++ match d.body with
++  | .plain e => row ["plain"] ++ walk e
++  | .ruled rs => row ["ruled",toString rs.length] ++ String.join (rs.map rule)
++def program (p : Program) : String :=
++  row ["entry",toString p.entry,toString p.declared.length,toString p.defs.length] ++
++  String.join (p.declared.map fun x => row ("declared" :: c x)) ++ String.join (p.defs.map defn)
++end Dump
+diff --git a/docs/start/prove/prepare.py b/docs/start/prove/prepare.py
+--- /dev/null
++++ b/docs/start/prove/prepare.py
+@@ -0,0 +1,28 @@
++"""Build only the Lean source closure that the example uses, in .check.
++Run in docs/start/prove after the E3-shelf proofs have been installed.
++No package installation or network work.
++"""
++import os, re, subprocess, sys
++from pathlib import Path
++HERE=Path(__file__).resolve().parent
++ROOT=HERE.parents[2]
++BASE=Path(os.environ.get("LOOM_PROOF_ROOT", ROOT/"reference/lean")).resolve()
++OUT=HERE/".check"
++OUT.mkdir(exist_ok=True)
++env={**os.environ,"LEAN_PATH":str(OUT),"LEAN_NUM_THREADS":"1"}
++seen=set()
++def build(n):
++    if n in seen: return
++    seen.add(n)
++    rel=Path(*n.split(".")).with_suffix(".lean")
++    src=next((p/rel for p in (BASE/"E3",BASE/"E3-shelf") if (p/rel).is_file()),None)
++    if src is None:
++        if n.startswith(("Lean.","Init.","Std.")) or n in ("Lean","Init","Std"): return
++        raise SystemExit("Missing proof source: "+n)
++    for i in re.findall(r"^import ([\w.]+)",src.read_text(),re.M):build(i)
++    dst=OUT/rel.with_suffix(".olean");dst.parent.mkdir(parents=True,exist_ok=True)
++    r=subprocess.run(["lean","-j1","-s65536","-o",str(dst),str(src)],cwd=src.parents[len(n.split("."))-1],env=env,check=True,timeout=120)
++    print("Built "+n,flush=True)
++build("Shelf.Reading")
++build("Shelf.Pell.ShelfAudit")
++print("Proof tool ready.")
+diff --git a/docs/start/prove/MISTAKES.md b/docs/start/prove/MISTAKES.md
+--- /dev/null
++++ b/docs/start/prove/MISTAKES.md
+@@ -0,0 +1,9 @@
++# Three mistakes, with real Lean messages
++
++Run the commands from prove/, after the setup in the page. These files are intentionally wrong and are not proof imports.
++
++1. `lean -j1 mistakes/01.lean` gives “Application type mismatch”: Value.nat n has type Value, but valueNat expects Nat. The mathematical natural n is not the Loom value wrapping n. Use `exact valueNat n`.
++2. `lean -j1 mistakes/02.lean` gives “Tactic rfl failed: ... is not definitionally equal ...”. Unfolding the outer recursive call has not established the smaller answer. Change `rw [atSucc]` to `rw [atSucc,ih]`; then `simp [primEvent,Nat.add_mul,Nat.mul_add]; omega`. Look at the goal as well as the hypotheses.
++3. `lean -j1 mistakes/03.lean` gives “Type mismatch”: h has type Runs program σ x k o, not the value equation. Replace `exact h` by `exact value_of_run h hr`. A run is more data than a value, and a return must be shown.
++
++None of these error messages proves that the program is wrong. Each diagnoses a gap or wrong type in the attempted proof.
+diff --git a/docs/start/prove/start-4-C-short.json b/docs/start/prove/start-4-C-short.json
+--- /dev/null
++++ b/docs/start/prove/start-4-C-short.json
+@@ -0,0 +1,144 @@
++{
++  "batch": "proof",
++  "start": "square-4-C-short",
++  "context": {
++    "admission": "A0",
++    "admission_map": "M0",
++    "build": "B0",
++    "descriptors": {
++      "canonical": "K0",
++      "hash": "H0",
++      "profile": "a3b-pair"
++    },
++    "export": "b",
++    "program": "P0",
++    "schedule": "no-external-interruption",
++    "scope": "serial-root"
++  },
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "arg": 4
++  },
++  "admissions": {
++    "input": "arg"
++  },
++  "offered": [
++    "input"
++  ],
++  "grant": {
++    "W": 638,
++    "C": 49
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "selection": [
++    "square",
++    "look",
++    1
++  ],
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/SquarePrice.lean b/docs/start/prove/SquarePrice.lean
+--- /dev/null
++++ b/docs/start/prove/SquarePrice.lean
+@@ -0,0 +1,51 @@
++import SquareProof
++open LoomE3 Generated
++namespace Square
++set_option linter.unusedSimpArgs false
++
++-- One price for each written event. The recursion is in the argument n.
++def bodyPrice : Nat → Pair
++  | 0 => ⟨3,0⟩ + (compareQuote 0 0).price
++  | n+1 => ⟨8,0⟩ + (compareQuote (n+1) 0).price +
++      (subQuote (n+1) 1).price + bodyPrice n +
++      (addQuote (n+1) (n+1)).price + (subQuote ((n+1)+(n+1)) 1).price +
++      (addQuote (n*n) (2*n+1)).price
++
++def price (n : Nat) : Pair := entryQuote.price + bodyPrice n
++
++-- Computes: the body produces the value with exactly this spent pair.
++theorem computesSquare (n : Nat) : Computes program [.nat n] body_square (.nat (n*n)) (bodyPrice n) := by
++  induction n with
++  | zero =>
++    rw [body_square,bodyPrice]
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=0) rfl) computes_lit) rfl computes_lit)
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega
++  | succ n ih =>
++    rw [body_square,bodyPrice]
++    have hsub := computes_sub (P:=program) (env:=[.nat (n+1)]) (s:=⟨"square","smaller"⟩)
++      (computes_loc (s:=⟨"square","n2"⟩) (i:=0) rfl)
++      (computes_lit (s:=⟨"square","one1"⟩) (v:=.nat 1))
++    rw [show n+1-1=n by omega] at hsub
++    have hprev := computes_call (f:=0) (s:=⟨"square","previous"⟩)
++      (obtains_cons hsub obtains_nil) (d:=definition_square) rfl rfl ih
++    have htwice := computes_add (P:=program) (env:=[.nat (n+1)]) (s:=⟨"square","twice"⟩)
++      (computes_loc (s:=⟨"square","n3"⟩) (i:=0) rfl)
++      (computes_loc (s:=⟨"square","n4"⟩) (i:=0) rfl)
++    have hodd := computes_sub (s:=⟨"square","odd"⟩) htwice (computes_lit (s:=⟨"square","one2"⟩) (v:=.nat 1))
++    have hh : (n+1)+(n+1)-1=2*n+1 := by omega
++    rw [hh] at hodd
++    have hsum := computes_add (s:=⟨"square","sum"⟩) hprev hodd
++    rw [show n*n+(2*n+1)=(n+1)*(n+1) by simp [Nat.add_mul,Nat.mul_add];omega] at hsum
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=0) rfl) computes_lit)
++      (by simp [analyse,findArm,order,orderOf,show ¬ n+1<0 by omega,show n+1≠0 by omega]) hsum)
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++
++theorem exactPrice (n : Nat) : Returns program (.nat n) (.nat (n*n)) (price n) :=
++  program_returns_whole (d:=definition_square) rfl rfl (computesSquare n)
++
++#print axioms exactPrice
++#eval price 0
++#eval price 1
++#eval price 4
++#eval price 7
++end Square
+diff --git a/docs/start/prove/start-4-exact.json b/docs/start/prove/start-4-exact.json
+--- /dev/null
++++ b/docs/start/prove/start-4-exact.json
+@@ -0,0 +1,144 @@
++{
++  "batch": "proof",
++  "start": "square-4-exact",
++  "context": {
++    "admission": "A0",
++    "admission_map": "M0",
++    "build": "B0",
++    "descriptors": {
++      "canonical": "K0",
++      "hash": "H0",
++      "profile": "a3b-pair"
++    },
++    "export": "b",
++    "program": "P0",
++    "schedule": "no-external-interruption",
++    "scope": "serial-root"
++  },
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "arg": 4
++  },
++  "admissions": {
++    "input": "arg"
++  },
++  "offered": [
++    "input"
++  ],
++  "grant": {
++    "W": 638,
++    "C": 50
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "selection": [
++    "square",
++    "look",
++    1
++  ],
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/CheckSource.lean b/docs/start/prove/CheckSource.lean
+--- /dev/null
++++ b/docs/start/prove/CheckSource.lean
+@@ -0,0 +1,12 @@
++import Lean.Elab.Command
++import SquareGenerated
++import Shelf.Pell.ShelfAudit
++open Lean Elab Command LoomE3
++run_cmd do
++  let p ← match Shelf10.loadShelf (← IO.FS.readFile "square.json") with
++    | .ok p => pure p
++    | .error e => throwError "source read failed: {e}"
++  unless decide ((@repr _ LoomE3.instReprProgram p).pretty =
++      (@repr _ LoomE3.instReprProgram Generated.program).pretty) do
++    throwError "generated Lean graph is not the same program"
++  logInfo m!"Same program: {p.defs.length} definition."
+diff --git a/docs/start/prove/evens.json b/docs/start/prove/evens.json
+--- /dev/null
++++ b/docs/start/prove/evens.json
+@@ -0,0 +1,100 @@
++{
++  "declarations": [],
++  "builtin_pool": [],
++  "pool": {
++    "zero": 0,
++    "one": 1
++  },
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "twice"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/start-4-W-short.json b/docs/start/prove/start-4-W-short.json
+--- /dev/null
++++ b/docs/start/prove/start-4-W-short.json
+@@ -0,0 +1,144 @@
++{
++  "batch": "proof",
++  "start": "square-4-W-short",
++  "context": {
++    "admission": "A0",
++    "admission_map": "M0",
++    "build": "B0",
++    "descriptors": {
++      "canonical": "K0",
++      "hash": "H0",
++      "profile": "a3b-pair"
++    },
++    "export": "b",
++    "program": "P0",
++    "schedule": "no-external-interruption",
++    "scope": "serial-root"
++  },
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "arg": 4
++  },
++  "admissions": {
++    "input": "arg"
++  },
++  "offered": [
++    "input"
++  ],
++  "grant": {
++    "W": 637,
++    "C": 50
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "selection": [
++    "square",
++    "look",
++    1
++  ],
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/square.json b/docs/start/prove/square.json
+--- /dev/null
++++ b/docs/start/prove/square.json
+@@ -0,0 +1,112 @@
++{
++  "declarations": [],
++  "builtin_pool": [],
++  "pool": {
++    "zero": 0,
++    "one": 1
++  },
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/generate.py b/docs/start/prove/generate.py
+--- /dev/null
++++ b/docs/start/prove/generate.py
+@@ -0,0 +1,102 @@
++"""Generate one Lean file for a resolved E3 program; no theorem of its totality.
++Usage python generate.py program.json output.lean.  Run with project LEAN_PATH.
++Comparison is separate read_json.py vs the Lean Dump program printed by --run.
++"""
++import json,sys,pathlib,re
++def once(ps):
++ d={}
++ for k,v in ps:
++  if k in d:raise ValueError('duplicate member')
++  d[k]=v
++ return d
++def nat(x):return type(x)==int and x>=0
++def need(b,msg):
++ if not b:raise ValueError(msg)
++def s(x):
++ need(type(x)==str and all(ord(c)>=32 for c in x),'string/control unsupported')
++ return json.dumps(x,ensure_ascii=False)
++def arr(xs):return '['+', '.join(xs)+']'
++def ch(n,k):return '⟨'+s(n)+', '+str(k)+'⟩'
++def ident(n):return '«'+n.replace('»','_')+'»'
++def name(n):return 'body_'+n
++class Generate:
++ def __init__(self,d):
++  need(set(d)=={'program','pool','declarations','builtin_pool'},'document keys')
++  self.p=d['program'];need(set(self.p)=={'entry','definitions'},'program keys')
++  self.defs=self.p['definitions'];self.names=list(self.defs);self.pool=d['pool'];self.decl=d['declarations'];self.c={'option':2,'order':3,'truth':2}
++  for n,k in self.decl:need(n not in self.c and nat(k) and k>0,'choice');self.c[n]=k
++  need(self.p['entry'] in self.defs and len(self.defs[self.p['entry']]['parameters'])==1,'entry')
++  need(len({ident(name(n)) for n in self.names})==len(self.names),'name encoding collision')
++  for n in self.names:need(re.fullmatch(r'[A-Za-z_][A-Za-z0-9_-]*',n)!=None,'Lean identifier subset')
++  for r in d['builtin_pool']:self.value(r,())
++  vals=[self.value(r,()) for r in self.pool]
++  need(len(set(vals))==len(vals),'duplicate pool content')
++ def choice(self,n,j=None):
++  k=self.c[n];need(j is None or nat(j) and j<k,'range');return ch(n,k)
++ def value(self,r,path):
++  need(r not in path,'pool cycle')
++  v=self.pool[r];path=path+(r,)
++  if nat(v):return f'(.nat {v})'
++  need(type(v)==list,'pool form')
++  if v[0]=='natural':
++   need(len(v)==3 and nat(v[1]) and isinstance(v[2],str) and len(v[2])==v[1] and v[1]>0 and all(c in '01' for c in v[2]) and (v[1]==1 or v[2][-1]=='1'),'binary natural')
++   return f'(.nat {int(v[2][::-1],2)})'
++  if v[0]=='tuple':need(len(v)==2,'tuple');return '(.tuple '+arr(self.value(x,path) for x in v[1])+')'
++  need(v[0]=='case' and len(v)==5 and self.c[v[1]]==v[2],'case literal')
++  return '(.case '+self.choice(v[1],v[3])+' '+str(v[3])+' '+self.value(v[4],path)+')'
++ def pat(self,p):
++  if p[0]=='var':
++   need(len(p)==2 and type(p[1])==str,'pattern');return '.var',[p[1]]
++  need(p[0]=='con' and len(p)==4 and len(p[3])<=1,'pattern')
++  h=self.choice(p[1],p[2])+' '+str(p[2])
++  if not p[3]:return '(.con0 '+h+')',[]
++  x,vs=self.pat(p[3][0]);return '(.con1 '+h+' '+x+')',vs
++ def expr(self,n,t,env):
++  need(t not in self.seen,'cycle/shared site not permitted');self.seen.add(t)
++  x=self.defs[n]['sites'][t];k=x[0];at='⟨'+s(n)+', '+s(t)+'⟩'
++  def f(z,e=env):return self.expr(n,z,e)
++  if k=='local':need(len(x)==2 and env.count(x[1])==1,'local');body='loc '+at+' '+str(env.index(x[1]))
++  elif k=='literal':need(len(x)==2,'lit');body='lit '+at+' '+self.value(x[1],())
++  elif k=='let':need(len(x)==3,'let');body='letIn '+at+' '+f(x[1])+' '+f(x[2],[n+'.'+t]+env)
++  elif k=='call':
++   need(len(x)==3 and len(x[2])>0 and len(x[2])==len(self.defs[x[1]]['parameters']),'call arity');body='call '+at+' '+str(self.names.index(x[1]))+' '+arr(f(z) for z in x[2])
++  elif k=='tuple':need(len(x)==2,'tuple');body='tup '+at+' '+arr(f(z) for z in x[1])
++  elif k=='case':need(len(x)==4,'case');body='cas '+at+' '+self.choice(x[1],x[2])+' '+str(x[2])+' '+f(x[3])
++  elif k=='case_of':
++   need(len(x)==5,'analysis');c=self.choice(x[2]);js=[a[0] for a in x[3]]
++   need(len(set(js))==len(js) and all(nat(j) and j<self.c[x[2]] for j in js) and (x[4] is not None or len(js)==self.c[x[2]]),'analysis coverage')
++   subject=f(x[1]);branches=arr('('+str(j)+', '+f(b,[n+'.'+t+'.b'+str(i)]+env)+')' for i,(j,b) in enumerate(x[3]));els='none' if x[4] is None else '(some '+f(x[4])+')';body='caseOf '+at+' '+subject+' '+c+' '+branches+' '+els
++  elif k=='prim':
++   need(len(x)==3 and x[1] in ('add','sub','compare') and len(x[2])==2,'prim');a,b=x[2];l=f(a);r=l if a==b else f(b);body='prim '+at+' .'+x[1]+' '+l+' '+r
++  elif k=='length':need(len(x)==2,'length');body='len '+at+' '+f(x[1])
++  elif k=='get':need(len(x)==3,'get');body='get '+at+' '+f(x[1])+' '+f(x[2])
++  else:raise ValueError('unsupported operation '+k)
++  return '(.'+body+')'
++ def build(self):
++  out=['import Shelf.Meaning','open LoomE3','set_option maxRecDepth 100000','set_option maxHeartbeats 20000000','namespace Generated']
++  rows=[]
++  for n,d in self.defs.items():
++   self.seen=set();ps=d['parameters'];need(len(ps)>0 and len(set(ps))==len(ps),'parameters')
++   if 'root' in d:
++    need(set(d)=={'parameters','root','sites'},'plain keys');b=self.expr(n,d['root'],[n+'.'+p for p in ps]);ty='Expr';wrap='.plain'
++   else:
++    need(set(d)=={'parameters','rules','sites'} and d['rules'],'rules keys');rs=[]
++    for i,r in enumerate(d['rules']):
++     need(set(r)=={'patterns','body'} and len(r['patterns'])==len(ps),'rule arity')
++     pats=[];vs=[]
++     for p in r['patterns']:a,b=self.pat(p);pats.append(a);vs+=b
++     need(len(vs)==len(set(vs)),'rule repeated binder')
++     body=self.expr(n,r['body'],[n+'.r'+str(i)+'.'+v for v in vs]);rs.append('⟨'+arr(pats)+', '+body+'⟩')
++    b=arr(rs);ty='List Rule';wrap='.ruled'
++   need(self.seen==set(d['sites']),'unreachable site')
++   bn=ident(name(n));dn=ident('definition_'+n);out += [f'-- {n}({", ".join(ps)})',f'def {bn} : {ty} :=\n  {b}',f'def {dn} : Def := ⟨{s(n)}, {len(ps)}, {wrap} {bn}⟩'];rows.append((n,bn,dn,ty))
++  out.append('def program : Program := ⟨'+arr(ch(n,k) for n,k in self.decl)+', '+arr(dn for _,_,dn,_ in rows)+', '+str(self.names.index(self.p['entry']))+'⟩')
++  for i,(n,bn,dn,ty) in enumerate(rows):
++   en=ident(n+'_value')
++   rhs=f'ev program.value vs {bn}' if ty=='Expr' else f'(firstMatch {bn} vs).bind fun r => ev program.value r.1 r.2'
++   lemma='value_plain' if ty=='Expr' else 'value_ruled'
++   out += [f'theorem {en} (vs : List Value) : program.value {i} vs = ({rhs}) :=\n  {lemma} (d := {dn}) rfl rfl',f'#print axioms {en}']
++  out += ['end Generated',pathlib.Path(__file__).with_name('Printer.inc').read_text(),'def main : IO Unit := IO.print (Dump.program Generated.program)']
++  return '\n\n'.join(out)+'\n'
++if __name__=='__main__':
++ d=json.loads(pathlib.Path(sys.argv[1]).read_text(),object_pairs_hook=once);pathlib.Path(sys.argv[2]).write_text(Generate(d).build())
+diff --git a/docs/start/prove/check_page.py b/docs/start/prove/check_page.py
+--- /dev/null
++++ b/docs/start/prove/check_page.py
+@@ -0,0 +1,26 @@
++"""Execute the actual shell blocks in PROVE.md in order.
++Run from anywhere in an installed source tree with the E3 Linux evaluator built
++as in RUN.md. This check never emails, installs, or accesses the network.
++"""
++from pathlib import Path
++import hashlib, os, re, subprocess
++HERE=Path(__file__).resolve().parent
++PAGE=HERE.parent/"PROVE.md"
++ROOT=HERE.parents[2]
++old=hashlib.sha256((HERE/"SquareGenerated.lean").read_bytes()).hexdigest()
++blocks=re.findall(r"(?m)^\x60\x60\x60sh\n(.*?)^\x60\x60\x60\s*$", PAGE.read_text(),flags=re.S)
++if len(blocks)!=4:raise SystemExit("Expected four page command blocks")
++cmd="set -eu\n"+"\n".join(blocks)
++proc=subprocess.run(["sh","-c",cmd],cwd=ROOT,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=180)
++print(proc.stdout, end="")
++if proc.returncode:raise SystemExit(proc.returncode)
++now=hashlib.sha256((HERE/"SquareGenerated.lean").read_bytes()).hexdigest()
++if old!=now:raise SystemExit("Generated Lean file changed")
++need=["Result: 16","638 work and 50 construction.","Proof tool ready.",
++      "Same program: 1 definition.","Square.everyReturn","Square.squareReturnsNat","Square.enough",
++      "Square.exactPrice","{ W := 28, C := 2 }","{ W := 158, C := 9 }",
++      "{ W := 638, C := 50 }","{ W := 1191, C := 106 }"]
++for x in need:
++    if x not in proc.stdout:raise SystemExit("Missing expected page output: "+x)
++if "sorryAx" in proc.stdout or "error:" in proc.stdout:raise SystemExit("Unaccepted proof")
++print("PROVE page blocks: passed")
+diff --git a/docs/start/prove/start-4.json b/docs/start/prove/start-4.json
+--- /dev/null
++++ b/docs/start/prove/start-4.json
+@@ -0,0 +1,144 @@
++{
++  "batch": "proof",
++  "start": "square-4",
++  "context": {
++    "admission": "A0",
++    "admission_map": "M0",
++    "build": "B0",
++    "descriptors": {
++      "canonical": "K0",
++      "hash": "H0",
++      "profile": "a3b-pair"
++    },
++    "export": "b",
++    "program": "P0",
++    "schedule": "no-external-interruption",
++    "scope": "serial-root"
++  },
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "arg": 4
++  },
++  "admissions": {
++    "input": "arg"
++  },
++  "offered": [
++    "input"
++  ],
++  "grant": {
++    "W": 100000,
++    "C": 100000
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "selection": [
++    "square",
++    "look",
++    1
++  ],
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/start-0.json b/docs/start/prove/start-0.json
+--- /dev/null
++++ b/docs/start/prove/start-0.json
+@@ -0,0 +1,143 @@
++{
++  "batch": "proof",
++  "start": "square-0",
++  "context": {
++    "admission": "A0",
++    "admission_map": "M0",
++    "build": "B0",
++    "descriptors": {
++      "canonical": "K0",
++      "hash": "H0",
++      "profile": "a3b-pair"
++    },
++    "export": "b",
++    "program": "P0",
++    "schedule": "no-external-interruption",
++    "scope": "serial-root"
++  },
++  "pool": {
++    "zero": 0,
++    "one": 1
++  },
++  "admissions": {
++    "input": "zero"
++  },
++  "offered": [
++    "input"
++  ],
++  "grant": {
++    "W": 100000,
++    "C": 100000
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "selection": [
++    "square",
++    "look",
++    1
++  ],
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/start-bad.json b/docs/start/prove/start-bad.json
+--- /dev/null
++++ b/docs/start/prove/start-bad.json
+@@ -0,0 +1,147 @@
++{
++  "batch": "proof",
++  "start": "square-bad",
++  "context": {
++    "admission": "A0",
++    "admission_map": "M0",
++    "build": "B0",
++    "descriptors": {
++      "canonical": "K0",
++      "hash": "H0",
++      "profile": "a3b-pair"
++    },
++    "export": "b",
++    "program": "P0",
++    "schedule": "no-external-interruption",
++    "scope": "serial-root"
++  },
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "arg": [
++      "tuple",
++      []
++    ]
++  },
++  "admissions": {
++    "input": "arg"
++  },
++  "offered": [
++    "input"
++  ],
++  "grant": {
++    "W": 100000,
++    "C": 100000
++  },
++  "declarations": [],
++  "builtin_pool": [],
++  "selection": [
++    "square",
++    "look",
++    1
++  ],
++  "program": {
++    "entry": "square",
++    "definitions": {
++      "square": {
++        "parameters": [
++          "n"
++        ],
++        "root": "look",
++        "sites": {
++          "look": [
++            "case_of",
++            "test",
++            "order",
++            [
++              [
++                1,
++                "zero"
++              ]
++            ],
++            "sum"
++          ],
++          "test": [
++            "prim",
++            "compare",
++            [
++              "n1",
++              "z0"
++            ]
++          ],
++          "n1": [
++            "local",
++            "square.n"
++          ],
++          "z0": [
++            "literal",
++            "zero"
++          ],
++          "zero": [
++            "literal",
++            "zero"
++          ],
++          "sum": [
++            "prim",
++            "add",
++            [
++              "previous",
++              "odd"
++            ]
++          ],
++          "previous": [
++            "call",
++            "square",
++            [
++              "smaller"
++            ]
++          ],
++          "smaller": [
++            "prim",
++            "sub",
++            [
++              "n2",
++              "one1"
++            ]
++          ],
++          "n2": [
++            "local",
++            "square.n"
++          ],
++          "one1": [
++            "literal",
++            "one"
++          ],
++          "odd": [
++            "prim",
++            "sub",
++            [
++              "twice",
++              "one2"
++            ]
++          ],
++          "twice": [
++            "prim",
++            "add",
++            [
++              "n3",
++              "n4"
++            ]
++          ],
++          "n3": [
++            "local",
++            "square.n"
++          ],
++          "n4": [
++            "local",
++            "square.n"
++          ],
++          "one2": [
++            "literal",
++            "one"
++          ]
++        }
++      }
++    }
++  }
++}
+diff --git a/docs/start/prove/mistakes/02.lean b/docs/start/prove/mistakes/02.lean
+--- /dev/null
++++ b/docs/start/prove/mistakes/02.lean
+@@ -0,0 +1,6 @@
++import SquareProof
++open LoomE3 Generated Square
++example (n : Nat) (ih : program.value 0 [.nat n] = some (.nat (n*n))) :
++    program.value 0 [.nat (n+1)] = some (.nat ((n+1)*(n+1))) := by
++  rw [atSucc]
++  rfl
+diff --git a/docs/start/prove/mistakes/03.lean b/docs/start/prove/mistakes/03.lean
+--- /dev/null
++++ b/docs/start/prove/mistakes/03.lean
+@@ -0,0 +1,5 @@
++import SquareProof
++open LoomE3 Generated Square
++example {x v σ k o} (h : Runs program σ x k o) (hr:o.result=.returned v) :
++    program.value program.entry [x]=some v := by
++  exact h
+diff --git a/docs/start/prove/mistakes/01.lean b/docs/start/prove/mistakes/01.lean
+--- /dev/null
++++ b/docs/start/prove/mistakes/01.lean
+@@ -0,0 +1,4 @@
++import SquareProof
++open LoomE3 Generated Square
++example (n : Nat) : program.value 0 [.nat n] = some (.nat (n*n)) := by
++  exact valueNat (Value.nat n)
+diff --git a/docs/start/prove/.gitignore b/docs/start/prove/.gitignore
+--- /dev/null
++++ b/docs/start/prove/.gitignore
+@@ -0,0 +1,4 @@
++.check/
++EvenGenerated.lean
++EvenProof.lean
++__pycache__/
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -87,3 +87,5 @@
+ You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no negative numbers, fractions, texts, input during a run or imports.
+ 
+ If a start is refused, see [what the messages say](MESSAGES.md). [How a run can end](ENDINGS.md) shows each ending with an example. To see each step that was paid, [read the record](RECORD.md). All forms and prices are on the [sheet](SHEET.md).
++
++When you want to know that every returned answer is right, [prove your program](PROVE.md).

@@ -1,0 +1,10 @@
+mistakes/02.lean:6:2: error: Tactic `rfl` failed: The left-hand side
+  Option.map (fun v => (primEvent PrimOp.add v (Value.nat (2 * n + 1))).snd) (program.value 0 [Value.nat n])
+is not definitionally equal to the right-hand side
+  some (Value.nat ((n + 1) * (n + 1)))
+
+n : Nat
+ih : program.value 0 [Value.nat n] = some (Value.nat (n * n))
+⊢ Option.map (fun v => (primEvent PrimOp.add v (Value.nat (2 * n + 1))).snd) (program.value 0 [Value.nat n]) =
+    some (Value.nat ((n + 1) * (n + 1)))
+exit=1

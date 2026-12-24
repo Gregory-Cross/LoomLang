@@ -1,0 +1,112 @@
+{
+  "declarations": [],
+  "builtin_pool": [],
+  "pool": {
+    "zero": 0,
+    "one": 1
+  },
+  "program": {
+    "entry": "square",
+    "definitions": {
+      "square": {
+        "parameters": [
+          "n"
+        ],
+        "root": "look",
+        "sites": {
+          "look": [
+            "case_of",
+            "test",
+            "order",
+            [
+              [
+                1,
+                "zero"
+              ]
+            ],
+            "sum"
+          ],
+          "test": [
+            "prim",
+            "compare",
+            [
+              "n1",
+              "z0"
+            ]
+          ],
+          "n1": [
+            "local",
+            "square.n"
+          ],
+          "z0": [
+            "literal",
+            "zero"
+          ],
+          "zero": [
+            "literal",
+            "zero"
+          ],
+          "sum": [
+            "prim",
+            "add",
+            [
+              "previous",
+              "odd"
+            ]
+          ],
+          "previous": [
+            "call",
+            "square",
+            [
+              "smaller"
+            ]
+          ],
+          "smaller": [
+            "prim",
+            "sub",
+            [
+              "n2",
+              "one1"
+            ]
+          ],
+          "n2": [
+            "local",
+            "square.n"
+          ],
+          "one1": [
+            "literal",
+            "one"
+          ],
+          "odd": [
+            "prim",
+            "sub",
+            [
+              "twice",
+              "one2"
+            ]
+          ],
+          "twice": [
+            "prim",
+            "add",
+            [
+              "n3",
+              "n4"
+            ]
+          ],
+          "n3": [
+            "local",
+            "square.n"
+          ],
+          "n4": [
+            "local",
+            "square.n"
+          ],
+          "one2": [
+            "literal",
+            "one"
+          ]
+        }
+      }
+    }
+  }
+}
