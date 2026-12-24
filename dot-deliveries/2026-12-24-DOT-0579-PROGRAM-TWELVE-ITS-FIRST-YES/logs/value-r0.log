@@ -1,0 +1,112 @@
+q0579/work/Shelf/Poly/EisenValue.lean:23:4: error: unsolved goals
+case pos.false
+p : Nat
+hp : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7
+a : Int
+as' : List Int
+hne : ¬a :: as' = []
+hpos : 0 < p
+h : lowerOK p (a :: as') = false
+⊢ ((program.value 24 [Value.tuple [z a, pl as'], Value.nat p]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((((if intRes a (p * p) = 0 then some (Value.nat 1) else some (Value.nat 0)).bind fun v => some [v]).bind
+                          (program.value 50)).bind
+                      fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x => cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 0)
+
+case pos.true
+p : Nat
+hp : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7
+a : Int
+as' : List Int
+hne : ¬a :: as' = []
+hpos : 0 < p
+h : lowerOK p (a :: as') = true
+⊢ ((program.value 24 [Value.tuple [z a, pl as'], Value.nat p]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((((if intRes a (p * p) = 0 then some (Value.nat 1) else some (Value.nat 0)).bind fun v => some [v]).bind
+                          (program.value 50)).bind
+                      fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x => cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat (if intRes a (p * p) = 0 then 0 else 1))
+q0579/work/Shelf/Poly/EisenValue.lean:30:6: error: unsolved goals
+case pos.false
+as : List Int
+p : Nat
+hp : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7
+hne : shifted as 1 ≠ []
+hs0 : ¬1 = 0
+hpos : 0 < p
+hn : shiftP as ≠ []
+a : Int
+as' : List Int
+ha : shiftP as = a :: as'
+h : lowerOK p (a :: as') = false
+⊢ ((program.value 24 [Value.tuple [z a, pl as'], Value.nat p]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((((if intRes a (p * p) = 0 then some (Value.nat 1) else some (Value.nat 0)).bind fun v => some [v]).bind
+                          (program.value 50)).bind
+                      fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x => cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 0)
+
+case pos.true
+as : List Int
+p : Nat
+hp : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7
+hne : shifted as 1 ≠ []
+hs0 : ¬1 = 0
+hpos : 0 < p
+hn : shiftP as ≠ []
+a : Int
+as' : List Int
+ha : shiftP as = a :: as'
+h : lowerOK p (a :: as') = true
+⊢ ((program.value 24 [Value.tuple [z a, pl as'], Value.nat p]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (((((((if intRes a (p * p) = 0 then some (Value.nat 1) else some (Value.nat 0)).bind fun v => some [v]).bind
+                          (program.value 50)).bind
+                      fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))).bind
+                  fun v => some [v]).bind
+              (program.value 50)).bind
+          fun x => cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat (if intRes a (p * p) = 0 then 0 else 1))
+q0579/work/Shelf/Poly/EisenValue.lean:58:15: error: unsolved goals
+case nat.tuple
+f : Value
+pn : Nat
+vs : List Value
+h :
+  (if ¬pn = 2 ∧ ¬pn = 3 ∧ ¬pn = 5 ∧ ¬pn = 7 then some (Value.nat 0)
+    else if ¬pn = 2 → ¬pn = 3 → ¬pn = 5 → pn = 7 then some (Value.case option 0 Value.empty) else some (Value.nat 0)) =
+    some (Value.nat 1)
+⊢ ∃ sn, Value.nat pn = Value.nat pn ∧ Value.tuple vs = Value.nat sn
+q0579/work/Shelf/Poly/EisenValue.lean:59:17: error: unsolved goals
+case nat.case
+f : Value
+pn : Nat
+c : Choice
+j : Nat
+w : Value
+h :
+  (if ¬pn = 2 ∧ ¬pn = 3 ∧ ¬pn = 5 ∧ ¬pn = 7 then some (Value.nat 0)
+    else if ¬pn = 2 → ¬pn = 3 → ¬pn = 5 → pn = 7 then some (Value.case option 0 Value.empty) else some (Value.nat 0)) =
+    some (Value.nat 1)
+⊢ ∃ sn, Value.nat pn = Value.nat pn ∧ Value.case c j w = Value.nat sn
+'LoomE3.Poly12.IntList.eisenVal' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Poly12.IntList.eisenArgs' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.913s
+user	0m2.790s
+sys	0m0.151s

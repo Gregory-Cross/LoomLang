@@ -1,0 +1,92 @@
+q0579/work/Shelf/Poly/EisenClaim.lean:14:2: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case nat.nat.isTrue
+a b c : Option Value
+n✝¹ n✝ : Nat
+ha : ¬a = some (ans 1)
+hb : ¬b = some (ans 1)
+hc : ¬c = some (ans 1)
+h✝ : n✝¹ < n✝
+⊢ ¬a = some (Value.case { name := "answer", count := 3 } 1 Value.empty)
+q0579/work/Shelf/Poly/EisenClaim.lean:40:12: error: unexpected identifier; expected '=>'
+q0579/work/Shelf/Poly/EisenClaim.lean:33:59: error(lean.unknownIdentifier): Unknown constant `Nat.reduceEq`
+q0579/work/Shelf/Poly/EisenClaim.lean:32:13: error: unsolved goals
+case pos.zero
+f w : Value
+⊢ ¬((program.value 8 [(lengthEvent w).snd, Value.nat 2]).bind fun x =>
+        cmp x (Value.nat 1) (some (Value.nat 0))
+          (((((program.value 15 [(getEvent w (Value.nat 0)).snd]).bind fun x =>
+                        cmp x (Value.nat 1) (some (Value.nat 0))
+                          ((program.value 15 [(getEvent w (Value.nat 1)).snd]).bind fun x =>
+                            cmp x (Value.nat 1) (some (Value.nat 0))
+                              (((((program.value 19
+                                                [(getEvent w (Value.nat 0)).snd, (getEvent w (Value.nat 1)).snd]).bind
+                                            fun v => some [v]).bind
+                                        fun vs => some (f :: vs)).bind
+                                    (program.value 20)).bind
+                                fun x =>
+                                cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0)))
+                              (some (Value.nat 0)))
+                          (some (Value.nat 0))).bind
+                    fun v => some [v]).bind
+                (program.value 50)).bind
+            fun x =>
+            cmp x (Value.nat 1) (some (Value.nat 0))
+              (some (Value.case { name := "answer", count := 3 } 0 (Value.tuple []))) (some (Value.nat 0)))
+          (some (Value.nat 0))) =
+      some (Value.case { name := "answer", count := 3 } 1 Value.empty)
+q0579/work/Shelf/Poly/EisenClaim.lean:31:6: error: Alternative `succ` has not been provided
+q0579/work/Shelf/Poly/EisenClaim.lean:28:15: error: unsolved goals
+case neg
+f : Value
+c : Choice
+j : Nat
+w : Value
+h :
+  (onCase { name := "claim", count := 3 } (Value.case c j w) fun v j =>
+      if 0 = j then
+        (program.value 8 [(lengthEvent v).snd, Value.nat 2]).bind fun x =>
+          cmp x (Value.nat 1) (some (Value.nat 0))
+            (((((program.value 15 [(getEvent v (Value.nat 0)).snd]).bind fun x =>
+                          cmp x (Value.nat 1) (some (Value.nat 0))
+                            ((program.value 15 [(getEvent v (Value.nat 1)).snd]).bind fun x =>
+                              cmp x (Value.nat 1) (some (Value.nat 0))
+                                (((((program.value 19
+                                                  [(getEvent v (Value.nat 0)).snd, (getEvent v (Value.nat 1)).snd]).bind
+                                              fun v => some [v]).bind
+                                          fun vs => some (f :: vs)).bind
+                                      (program.value 20)).bind
+                                  fun x =>
+                                  cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0)))
+                                (some (Value.nat 0)))
+                            (some (Value.nat 0))).bind
+                      fun v => some [v]).bind
+                  (program.value 50)).bind
+              fun x =>
+              cmp x (Value.nat 1) (some (Value.nat 0))
+                (some (Value.case { name := "answer", count := 3 } 0 (Value.tuple []))) (some (Value.nat 0)))
+            (some (Value.nat 0))
+      else
+        if 1 = j then
+          (program.value 8 [(lengthEvent v).snd, Value.nat 2]).bind fun x =>
+            cmp x (Value.nat 1) (some (Value.nat 0))
+              ((program.value 25 [f, (getEvent v (Value.nat 0)).snd, (getEvent v (Value.nat 1)).snd]).bind fun x =>
+                cmp x (Value.nat 1) (some (Value.nat 0))
+                  (some (Value.case { name := "answer", count := 3 } 1 (Value.tuple []))) (some (Value.nat 0)))
+              (some (Value.nat 0))
+        else
+          if 2 = j then
+            (program.value 48 [f, v]).bind fun x =>
+              cmp x (Value.nat 1) (some (Value.nat 0))
+                (some (Value.case { name := "answer", count := 3 } 2 (Value.tuple []))) (some (Value.nat 0))
+          else none) =
+    some (ans 1)
+hc : ¬c = { name := "claim", count := 3 }
+⊢ ∃ p s, Value.case c j w = eisCert p s ∧ program.value 25 [f, Value.nat p, Value.nat s] = some (Value.nat 1)
+'LoomE3.Poly12.IntList.claimExtract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m0.646s
+user	0m0.493s
+sys	0m0.154s

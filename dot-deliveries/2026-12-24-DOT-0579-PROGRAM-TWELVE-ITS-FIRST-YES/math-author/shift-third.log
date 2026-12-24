@@ -1,0 +1,111 @@
+q0579/math-author/Shift.lean:48:2: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+q0579/math-author/Shift.lean:64:31: warning: This simp argument is unused:
+  Int.mul_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [conv, coeff, Int.add_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0579/math-author/Shift.lean:319:2: error: No goals to be solved
+q0579/math-author/Shift.lean:356:6: error: Type mismatch: After simplification, term
+  hrec
+ has type
+  coeff (y :: ys) ys.length = (y :: ys).getLast?.getD 0
+but is expected to have type
+  coeff (y :: ys) ys.length = ys.getLast?.getD y
+q0579/math-author/Shift.lean:361:26: error(lean.unknownIdentifier): Unknown constant `List.length_pos.mpr`
+q0579/math-author/Shift.lean:368:67: error: unsolved goals
+case inl
+d : Nat
+hd : d ∣ 2
+hdle : d ≤ 2
+hcases : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7
+⊢ d = 1 ∨ d = 2
+
+case inr.inl
+d : Nat
+hd : d ∣ 3
+hdle : d ≤ 3
+hcases : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7
+⊢ d = 1 ∨ d = 3
+
+case inr.inr.inl
+d : Nat
+hd : d ∣ 5
+hdle : d ≤ 5
+hcases : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7
+⊢ d = 1 ∨ d = 5
+
+case inr.inr.inr
+d : Nat
+hd : d ∣ 7
+hdle : d ≤ 7
+hcases : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7
+⊢ d = 1 ∨ d = 7
+q0579/math-author/Shift.lean:374:66: error: unexpected token 'at'; expected command
+q0579/math-author/Shift.lean:394:19: error(lean.unknownIdentifier): Unknown constant `Nat.reduceEq`
+q0579/math-author/Shift.lean:394:32: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0579/math-author/Shift.lean:395:13: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  coeff (shiftP as) i
+in the target expression
+  Int.ofNat p ∣ coeff (if 1 = 0 then as else shiftP as) i
+
+case hlow
+as : List Int
+p : Nat
+hmono : as.getLastD 0 = 1
+_hdeg : 2 ≤ as.length
+hp : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7
+hm : Degree as (as.length - 1)
+hmc : coeff as (as.length - 1) = 1
+hp' : Prime p
+hlower : ∀ (i : Nat), i + 1 < as.length → Int.ofNat p ∣ coeffZ (if 1 = 0 then as else shiftP as) i
+hconst : ¬Int.ofNat (p * p) ∣ coeffZ (if 1 = 0 then as else shiftP as) 0
+hd : Degree (translate 1 as) (as.length - 1)
+ht : coeff (translate 1 as) (as.length - 1) = coeff as (as.length - 1)
+i : Nat
+hi : i < as.length - 1
+h : Int.ofNat p ∣ coeff (if 1 = 0 then as else shiftP as) i
+⊢ ↑p ∣ coeff (translate 1 as) i
+q0579/math-author/Shift.lean:396:19: error(lean.unknownIdentifier): Unknown constant `Nat.reduceEq`
+q0579/math-author/Shift.lean:396:32: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0579/math-author/Shift.lean:397:13: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  coeff (shiftP as) 0
+in the target expression
+  ¬Int.ofNat (p * p) ∣ coeff (if 1 = 0 then as else shiftP as) 0
+
+case hc
+as : List Int
+p : Nat
+hmono : as.getLastD 0 = 1
+_hdeg : 2 ≤ as.length
+hp : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7
+hm : Degree as (as.length - 1)
+hmc : coeff as (as.length - 1) = 1
+hp' : Prime p
+hlower : ∀ (i : Nat), i + 1 < as.length → Int.ofNat p ∣ coeffZ (if 1 = 0 then as else shiftP as) i
+hd : Degree (translate 1 as) (as.length - 1)
+ht : coeff (translate 1 as) (as.length - 1) = coeff as (as.length - 1)
+hconst : ¬Int.ofNat (p * p) ∣ coeff (if 1 = 0 then as else shiftP as) 0
+⊢ ¬↑(p * p) ∣ coeff (translate 1 as) 0
+q0579/math-author/Shift.lean:394:32: warning: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.reduceEq, coeffZ_eq] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0579/math-author/Shift.lean:396:32: warning: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.reduceEq, coeffZ_eq] at hconst
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.Poly12.MathGauss.translate_mul' depends on axioms: [propext, Quot.sound]
+'LoomE3.Poly12.MathGauss.translate_comp' depends on axioms: [propext, Quot.sound]
+'LoomE3.Poly12.MathGauss.translate_inverse' depends on axioms: [propext, Quot.sound]
+'LoomE3.Poly12.MathGauss.rational_translate_iff' depends on axioms: [propext, Quot.sound]
+'LoomE3.Poly12.MathGauss.eisen_shift_irreducible' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

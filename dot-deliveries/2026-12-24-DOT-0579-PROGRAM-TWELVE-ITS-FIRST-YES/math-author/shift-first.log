@@ -1,0 +1,115 @@
+q0579/math-author/Shift.lean:43:45: error: Type mismatch: After simplification, term
+  h
+ has type
+  EqP a b
+but is expected to have type
+  ∀ (i : Nat), coeff a i = coeff b i
+q0579/math-author/Shift.lean:44:45: error: Type mismatch: After simplification, term
+  k
+ has type
+  EqP c d
+but is expected to have type
+  ∀ (i : Nat), coeff c i = coeff d i
+q0579/math-author/Shift.lean:48:2: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+q0579/math-author/Shift.lean:64:11: error: unsolved goals
+case cons.zero
+b : Int
+bs : List Int
+a : Int
+as : List Int
+ih : ∀ (i : Nat), conv as (b :: bs) (i + 1) = b * coeff as (i + 1) + conv as bs i
+⊢ conv as (b :: bs) 0 = b * coeff as 0
+q0579/math-author/Shift.lean:64:31: warning: This simp argument is unused:
+  Int.mul_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [conv, coeff, Int.add_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0579/math-author/Shift.lean:115:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  coeff (mulS (mulS xs b) c) i
+in the target expression
+  x * coeff (mulS b c) (i + 1) + conv (mulS xs b) c i = x * coeff (mulS b c) (i + 1) + conv xs (mulS b c) i
+
+case cons.succ
+b c : List Int
+x : Int
+xs : List Int
+ih : EqP (mulS (mulS xs b) c) (mulS xs (mulS b c))
+i : Nat
+⊢ x * coeff (mulS b c) (i + 1) + conv (mulS xs b) c i = x * coeff (mulS b c) (i + 1) + conv xs (mulS b c) i
+q0579/math-author/Shift.lean:118:75: error: unsolved goals
+case succ
+a b : List Int
+h : EqP a b
+n✝ : Nat
+⊢ coeff a n✝ = coeff b n✝
+q0579/math-author/Shift.lean:119:35: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [coeff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0579/math-author/Shift.lean:147:6: error: Tactic `assumption` failed
+
+case nil.cons
+s x : Int
+xs : List Int
+ih : EqP [] xs → EqP (translate s []) (translate s xs)
+h : EqP [] (x :: xs)
+hx : x = 0
+ht : EqP [] xs
+i : Nat
+ht' : coeff (mulS [s, 1] (translate s xs)) i = coeff (mulS [s, 1] []) i
+⊢ 0 = coeff [0] i
+q0579/math-author/Shift.lean:156:6: error: Tactic `assumption` failed
+
+case cons.nil
+s x : Int
+xs : List Int
+ih : ∀ {b : List Int}, EqP xs b → EqP (translate s xs) (translate s b)
+h : EqP (x :: xs) []
+hx : x = 0
+ht : EqP xs []
+i : Nat
+ht' : coeff (mulS [s, 1] (translate s xs)) i = coeff (mulS [s, 1] []) i
+⊢ coeff [0] i = 0
+q0579/math-author/Shift.lean:205:11: error: Failed to rewrite using equation theorems for `conv`
+
+Hint: Try rewriting with `LoomE3.Poly12.MathGauss.conv.eq_def`
+q0579/math-author/Shift.lean:220:17: error: unsolved goals
+case cons.succ
+x : Int
+xs : List Int
+ih : EqP (translate 0 xs) xs
+n✝ : Nat
+⊢ conv [1] xs n✝ = coeff xs n✝
+q0579/math-author/Shift.lean:237:2: error: `simp` made no progress
+q0579/math-author/Shift.lean:247:36: error: Type mismatch
+  ha.right ?m.48 ?m.49
+has type
+  coeff (x :: xs) ?m.48 = 0
+but is expected to have type
+  coeff xs i = coeff [] i
+q0579/math-author/Shift.lean:247:47: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
+q0579/math-author/Shift.lean:260:19: error: Expected type must not contain free variables
+  coeff [s, 1] 1 ≠ 0
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+q0579/math-author/Shift.lean:266:75: error: unsolved goals
+s x : Int
+xs : List Int
+ih : ∀ (m : Nat), Degree xs m → Degree (translate s xs) m ∧ coeff (translate s xs) m = coeff xs m
+m : Nat
+ha : Degree (x :: xs) (m + 1)
+ht : Degree xs m
+hd : Degree (translate s xs) m
+hl : coeff (translate s xs) m = coeff xs m
+hlin : Degree [s, 1] 1
+hh : ∀ (i : Nat), 1 + m < i → conv [s, 1] (translate s xs) i = 0
+he : conv [s, 1] (translate s xs) (1 + m) = coeff [s, 1] 1 * coeff (translate s xs) m
+⊢ coeff [x] (1 + m) + coeff xs m = coeff (x :: xs) (1 + m)

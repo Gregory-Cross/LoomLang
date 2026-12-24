@@ -1,0 +1,125 @@
+q0579/math-author/MathGauss.lean:11:7: warning: Variable name `as` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _as
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0579/math-author/MathGauss.lean:38:9: error: unknown tactic
+q0579/math-author/MathGauss.lean:36:52: error: unsolved goals
+n : Nat
+ih : ∀ (m : Nat), m < n → 2 ≤ m → ∃ p, Prime p ∧ p ∣ m
+hn : 2 ≤ n
+hp : ¬Prime n
+⊢ ∃ d, d ∣ n ∧ d ≠ 1 ∧ d ≠ n
+q0579/math-author/MathGauss.lean:36:4: error: unsolved goals
+case neg
+n : Nat
+ih : ∀ (m : Nat), m < n → 2 ≤ m → ∃ p, Prime p ∧ p ∣ m
+hn : 2 ≤ n
+hp : ¬Prime n
+ht : ∃ d, d ∣ n ∧ d ≠ 1 ∧ d ≠ n
+⊢ ∃ p, Prime p ∧ p ∣ n
+q0579/math-author/MathGauss.lean:62:20: error: Function expected at
+  Int.dvd_mul_of_dvd_right (hb 0 ?m.50)
+but this term has type
+  p ∣ ?m.46 * coeff b 0
+
+Note: Expected a function because this term is being applied to the argument
+  a
+q0579/math-author/MathGauss.lean:64:25: error: Function expected at
+  Int.dvd_mul_of_dvd_right (hb ?m.76 ?m.77)
+but this term has type
+  p ∣ ?m.74 * coeff b ?m.76
+
+Note: Expected a function because this term is being applied to the argument
+  a
+q0579/math-author/MathGauss.lean:64:60: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 2
+where
+ c := ↑?m.76
+ d := ↑i
+q0579/math-author/MathGauss.lean:78:19: error: Function expected at
+  Int.dvd_mul_of_dvd_left ha
+but this term has type
+  ↑p ∣ a * ?m.82
+
+Note: Expected a function because this term is being applied to the argument
+  (coeff b (i + 1))
+q0579/math-author/MathGauss.lean:217:15: error: unknown tactic
+q0579/math-author/MathGauss.lean:215:50: error: unsolved goals
+p : Int
+a : List Int
+m : Nat
+ih : ¬p ∣ coeff a m → ∃ i, i ≤ m ∧ ¬p ∣ coeff a i ∧ ∀ (j : Nat), j < i → p ∣ coeff a j
+h : ¬p ∣ coeff a (m + 1)
+i : Nat
+hi : i ≤ m
+hni : ¬p ∣ coeff a i
+k : Nat
+ik : (∃ j, j ≤ k ∧ ¬p ∣ coeff a j) → ∃ j, j ≤ k ∧ ¬p ∣ coeff a j ∧ ∀ (l : Nat), l < j → p ∣ coeff a l
+hk : ∃ j, j ≤ k + 1 ∧ ¬p ∣ coeff a j
+hz : ¬∃ j, j ≤ k ∧ ¬p ∣ coeff a j
+j : Nat
+hj : j ≤ k
+⊢ p ∣ coeff a j
+q0579/math-author/MathGauss.lean:215:10: error: unsolved goals
+case neg
+p : Int
+a : List Int
+m : Nat
+ih : ¬p ∣ coeff a m → ∃ i, i ≤ m ∧ ¬p ∣ coeff a i ∧ ∀ (j : Nat), j < i → p ∣ coeff a j
+h : ¬p ∣ coeff a (m + 1)
+i : Nat
+hi : i ≤ m
+hni : ¬p ∣ coeff a i
+k : Nat
+ik : (∃ j, j ≤ k ∧ ¬p ∣ coeff a j) → ∃ j, j ≤ k ∧ ¬p ∣ coeff a j ∧ ∀ (l : Nat), l < j → p ∣ coeff a l
+hk : ∃ j, j ≤ k + 1 ∧ ¬p ∣ coeff a j
+hz : ¬∃ j, j ≤ k ∧ ¬p ∣ coeff a j
+hlow : ∀ (j : Nat), j ≤ k → p ∣ coeff a j
+⊢ ∃ j, j ≤ k + 1 ∧ ¬p ∣ coeff a j ∧ ∀ (l : Nat), l < j → p ∣ coeff a l
+q0579/math-author/MathGauss.lean:200:4: error: unsolved goals
+case pos
+p : Int
+a : List Int
+m : Nat
+ih : ¬p ∣ coeff a m → ∃ i, i ≤ m ∧ ¬p ∣ coeff a i ∧ ∀ (j : Nat), j < i → p ∣ coeff a j
+h : ¬p ∣ coeff a (m + 1)
+i : Nat
+hi : i ≤ m
+hni : ¬p ∣ coeff a i
+aux : ∀ (k : Nat), (∃ j, j ≤ k ∧ ¬p ∣ coeff a j) → ∃ j, j ≤ k ∧ ¬p ∣ coeff a j ∧ ∀ (l : Nat), l < j → p ∣ coeff a l
+⊢ ∃ i, i ≤ m + 1 ∧ ¬p ∣ coeff a i ∧ ∀ (j : Nat), j < i → p ∣ coeff a j
+q0579/math-author/MathGauss.lean:197:14: error: unsolved goals
+case neg
+p : Int
+a : List Int
+m : Nat
+ih : ¬p ∣ coeff a m → ∃ i, i ≤ m ∧ ¬p ∣ coeff a i ∧ ∀ (j : Nat), j < i → p ∣ coeff a j
+h : ¬p ∣ coeff a (m + 1)
+hh : ¬∃ i, i ≤ m ∧ ¬p ∣ coeff a i
+⊢ ∃ i, i ≤ m + 1 ∧ ¬p ∣ coeff a i ∧ ∀ (j : Nat), j < i → p ∣ coeff a j
+q0579/math-author/MathGauss.lean:243:43: error(lean.unknownIdentifier): Unknown constant `Int.add_sub_cancel_left`
+q0579/math-author/MathGauss.lean:244:8: error: Type mismatch
+  dvd_conv_low as b j fun k hk => hb k (Decidable.byContradiction fun a => first_conv._proof_1_9 j k hk a)
+has type
+  p ∣ conv as b j
+but is expected to have type
+  p ∣ a * coeff b (Nat.add 0 j + 1) + conv as b (Nat.add 0 j) - a * coeff b (j + 1)
+q0579/math-author/MathGauss.lean:249:25: error: Function expected at
+  Int.dvd_mul_of_dvd_left h0
+but this term has type
+  p ∣ a * ?m.201
+
+Note: Expected a function because this term is being applied to the argument
+  _
+q0579/math-author/MathGauss.lean:243:19: warning: This simp argument is unused:
+  Nat.zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [conv, coeff, Int.add_sub_cancel_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
