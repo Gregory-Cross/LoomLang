@@ -1,0 +1,53 @@
+'Generated.main_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+q0567/work/generated/LoopProof.lean:76:17: error: Type mismatch: After simplification, term
+  ih
+ has type
+  ¬match Control.obtain env✝ { definition := definition✝, occurrence := occurrence✝ } op✝ (done✝ ++ [w✝]) es✝ with
+    | Control.transfer f args => True
+    | Control.eval env (Expr.call s f args) => True
+    | Control.obtain env s (Op.call f) done todo => True
+    | x => False
+but is expected to have type
+  ¬match Control.obtain env✝ { definition := definition✝, occurrence := occurrence✝ } op✝ done✝ (e✝ :: es✝) with
+    | Control.transfer f args => True
+    | Control.eval env (Expr.call s f args) => True
+    | Control.obtain env s (Op.call f) done todo => True
+    | x => False
+q0567/work/generated/LoopProof.lean:77:2: error: too many variable names provided
+q0567/work/generated/LoopProof.lean:78:10: error(lean.unknownIdentifier): Unknown identifier `op`
+q0567/work/generated/LoopProof.lean:78:4: error: Tactic `cases` failed: major premise type is not an inductive type
+  ?m.124
+
+Explanation: the `cases` tactic is for constructor-based reasoning as well as for applying custom cases principles with a 'using' clause or a registered '@[cases_eliminator]' theorem. The above type neither is an inductive type nor has a registered theorem.
+
+c✝¹ : Control
+v : Value
+done : List Value
+q : Site
+c : Op
+done✝ : List Value
+q✝ : Quote
+c✝ : Control
+v✝ : Value
+h : c.event done✝ = some (q✝, c✝)
+a✝ : Gives program c✝ v✝
+ih :
+  ¬match c✝ with
+    | Control.transfer f args => True
+    | Control.eval env (Expr.call s f args) => True
+    | Control.obtain env s (Op.call f) done todo => True
+    | x => False
+x✝ : ?m.124
+⊢ ¬match Control.obtain done q c done✝ [] with
+    | Control.transfer f args => True
+    | Control.eval env (Expr.call s f args) => True
+    | Control.obtain env s (Op.call f) done todo => True
+    | x => False
+q0567/work/generated/LoopProof.lean:90:22: warning: This simp argument is unused:
+  bad
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [body_main] at ih
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Generated.loop_none' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
