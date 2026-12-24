@@ -1,0 +1,157 @@
+Shelf/Poly/Shape.lean:25:23: error: Tactic `subst` failed: did not find equation for eliminating 'c'
+
+case isTrue
+i : Int
+c : Choice
+j n : Nat
+hc : j = 0
+h : c = { name := "zrow", count := 2 } ∧ some ↑n = some i
+⊢ Value.case c j (Value.nat n) = z i
+Shelf/Poly/Shape.lean:31:10: error: Tactic `contradiction` failed
+
+case isFalse
+i : Int
+c : Choice
+j n : Nat
+h✝ : ¬j = 0
+h : c = { name := "zrow", count := 2 } ∧ (if j = 1 then some (Int.negSucc n) else none) = some i
+⊢ Value.case c j (Value.nat n) = z i
+Shelf/Poly/Shape.lean:51:8: error: unsolved goals
+case neg.nat
+j : Nat
+h0 : ¬j = 0
+h1 : ¬j = 1
+n✝ : Nat
+⊢ ((match
+          match if 0 = j then some [Value.nat n✝] else none, some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs =>
+          some
+            (bs,
+              Expr.call { definition := "q_isint", occurrence := "s0" } 9
+                [Expr.loc { definition := "q_isint", occurrence := "s1" } 0])
+        | none =>
+          match
+            match if 1 = j then some [Value.nat n✝] else none, some [] with
+            | some bs, some cs => some (bs ++ cs)
+            | x, x_1 => none with
+          | some bs =>
+            some
+              (bs,
+                Expr.call { definition := "q_isint", occurrence := "s2" } 9
+                  [Expr.loc { definition := "q_isint", occurrence := "s3" } 0])
+          | none =>
+            some
+              ([Value.case { name := "zrow", count := 2 } j (Value.nat n✝)],
+                Expr.lit { definition := "q_isint", occurrence := "s4" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 0)
+
+case neg.tuple
+j : Nat
+h0 : ¬j = 0
+h1 : ¬j = 1
+fields✝ : List Value
+⊢ ((match
+          match if 0 = j then some [Value.tuple fields✝] else none, some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs =>
+          some
+            (bs,
+              Expr.call { definition := "q_isint", occurrence := "s0" } 9
+                [Expr.loc { definition := "q_isint", occurrence := "s1" } 0])
+        | none =>
+          match
+            match if 1 = j then some [Value.tuple fields✝] else none, some [] with
+            | some bs, some cs => some (bs ++ cs)
+            | x, x_1 => none with
+          | some bs =>
+            some
+              (bs,
+                Expr.call { definition := "q_isint", occurrence := "s2" } 9
+                  [Expr.loc { definition := "q_isint", occurrence := "s3" } 0])
+          | none =>
+            some
+              ([Value.case { name := "zrow", count := 2 } j (Value.tuple fields✝)],
+                Expr.lit { definition := "q_isint", occurrence := "s4" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 0)
+
+case neg.case
+j : Nat
+h0 : ¬j = 0
+h1 : ¬j = 1
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ ((match
+          match if 0 = j then some [Value.case choice✝ number✝ payload✝] else none, some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs =>
+          some
+            (bs,
+              Expr.call { definition := "q_isint", occurrence := "s0" } 9
+                [Expr.loc { definition := "q_isint", occurrence := "s1" } 0])
+        | none =>
+          match
+            match if 1 = j then some [Value.case choice✝ number✝ payload✝] else none, some [] with
+            | some bs, some cs => some (bs ++ cs)
+            | x, x_1 => none with
+          | some bs =>
+            some
+              (bs,
+                Expr.call { definition := "q_isint", occurrence := "s2" } 9
+                  [Expr.loc { definition := "q_isint", occurrence := "s3" } 0])
+          | none =>
+            some
+              ([Value.case { name := "zrow", count := 2 } j (Value.case choice✝ number✝ payload✝)],
+                Expr.lit { definition := "q_isint", occurrence := "s4" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 0)
+Shelf/Poly/Shape.lean:64:43: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (Canon as)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Shelf/Poly/Shape.lean:67:8: error: unsolved goals
+case nil
+⊢ 1 = sorry ()
+Shelf/Poly/Shape.lean:71:65: error: unsolved goals
+case ofNat
+as : List Int
+ih : program.value 12 [pl as] = some (Value.nat sorry)
+a✝ : Nat
+⊢ program.value 0 [Value.case { name := "zrow", count := 2 } 0 (Value.nat a✝)] = some (Value.nat a✝)
+
+case negSucc
+as : List Int
+ih : program.value 12 [pl as] = some (Value.nat sorry)
+a✝ : Nat
+⊢ program.value 0 [Value.case { name := "zrow", count := 2 } 1 (Value.nat a✝)] = some (Value.nat (a✝ + 1))
+Shelf/Poly/Shape.lean:79:6: error: unsolved goals
+case pos
+a : Int
+hSize : program.value 0 [z a] = some (Value.nat a.natAbs)
+q22 : program.value 8 [Value.nat 2, Value.nat 2] = some (Value.nat 1)
+ih : program.value 12 [pl []] = some (Value.nat sorry)
+h : a = 0
+⊢ ((program.value 12 [Value.tuple []]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 0)) (some (Value.nat 0))) =
+    some (Value.nat (sorry ()))
+Shelf/Poly/Shape.lean:80:6: error: unsolved goals
+case neg
+a : Int
+hSize : program.value 0 [z a] = some (Value.nat a.natAbs)
+q22 : program.value 8 [Value.nat 2, Value.nat 2] = some (Value.nat 1)
+ih : program.value 12 [pl []] = some (Value.nat sorry)
+h : ¬a = 0
+hn : a.natAbs ≠ 0
+⊢ ((program.value 12 [Value.tuple []]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))) =
+    some (Value.nat (sorry ()))
+
+real	0m1.599s
+user	0m1.475s
+sys	0m0.160s

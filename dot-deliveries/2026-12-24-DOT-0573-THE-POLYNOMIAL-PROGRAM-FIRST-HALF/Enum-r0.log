@@ -1,0 +1,127 @@
+Shelf/Poly/Enum.lean:36:9: error: unsolved goals
+case zero
+p : Nat
+hp : 0 < p
+f : List Nat
+hf : PolyMath.Reduced p f
+d : List Nat
+hpos : 0 < 0 + d.length
+hd : d ≠ []
+⊢ (if ∀ (x : Nat), x ∈ remN p d f → x = 0 then 0 else 1) = if ∃ x, x ∈ remN p d f ∧ ¬x = 0 then 1 else 0
+Shelf/Poly/Enum.lean:53:39: error: unsolved goals
+p : Nat
+hp : 0 < p
+f : List Nat
+hf : PolyMath.Reduced p f
+m : Nat
+ih :
+  ∀ (d : List Nat),
+    0 < m + d.length →
+      program.value 37 [nl f, Value.nat p, Value.nat (m + d.length), Value.nat d.length, nl d] =
+        some (natBool (enumN p f m d))
+d : List Nat
+hpos : 0 < m + 1 + d.length
+k : Nat := m + 1 + d.length
+r : Nat
+hr :
+  ∀ (i : Nat),
+    i ≤ p →
+      p - i = r →
+        program.value 38 [nl f, Value.nat p, Value.nat k, Value.nat d.length, nl d, Value.nat i] =
+          some (natBool (digitsN p f m d i))
+i : Nat
+hi : i ≤ p
+h : p - i = r + 1
+hlt : i < p
+⊢ 0 < m + (d.length + 1)
+Shelf/Poly/Enum.lean:60:35: error: Invalid `←` modifier: `nl` is a declaration name to be unfolded
+
+Hint: The simplifier cannot "refold" definitions by name. Use `rw` for this instead,
+                      or use the `←` simp modifier with an equational lemma for `nl`.
+Shelf/Poly/Enum.lean:51:18: error: unsolved goals
+case succ.false
+p : Nat
+hp : 0 < p
+f : List Nat
+hf : PolyMath.Reduced p f
+m : Nat
+ih :
+  ∀ (d : List Nat),
+    0 < m + d.length →
+      program.value 37 [nl f, Value.nat p, Value.nat (m + d.length), Value.nat d.length, nl d] =
+        some (natBool (enumN p f m d))
+d : List Nat
+hpos : 0 < m + 1 + d.length
+k : Nat := m + 1 + d.length
+r : Nat
+hr :
+  ∀ (i : Nat),
+    i ≤ p →
+      p - i = r →
+        program.value 38 [nl f, Value.nat p, Value.nat k, Value.nat d.length, nl d, Value.nat i] =
+          some (natBool (digitsN p f m d i))
+i : Nat
+hi : i ≤ p
+h : p - i = r + 1
+hlt : i < p
+hs : 0 < m + (i :: d).length
+he :
+  program.value 37 [nl f, Value.nat p, Value.nat k, Value.nat (d.length + 1), nl (i :: d)] =
+    some (natBool (enumN p f m (i :: d)))
+hk : m + (i :: d).length = k
+hn : (i :: d).length = d.length + 1
+hstep :
+  program.value 38 [nl f, Value.nat p, Value.nat k, Value.nat d.length, nl d, Value.nat (i + 1)] =
+    some (natBool (digitsN p f m d (i + 1)))
+h' : enumN p f m (i :: d) = false
+⊢ ((program.value 37 [nl f, Value.nat p, Value.nat k, Value.nat (d.length + 1), Value.tuple [Value.nat i, nl d]]).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat (if digitsN p f m d (i + 1) = true then 1 else 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat 0)
+
+case succ.true
+p : Nat
+hp : 0 < p
+f : List Nat
+hf : PolyMath.Reduced p f
+m : Nat
+ih :
+  ∀ (d : List Nat),
+    0 < m + d.length →
+      program.value 37 [nl f, Value.nat p, Value.nat (m + d.length), Value.nat d.length, nl d] =
+        some (natBool (enumN p f m d))
+d : List Nat
+hpos : 0 < m + 1 + d.length
+k : Nat := m + 1 + d.length
+r : Nat
+hr :
+  ∀ (i : Nat),
+    i ≤ p →
+      p - i = r →
+        program.value 38 [nl f, Value.nat p, Value.nat k, Value.nat d.length, nl d, Value.nat i] =
+          some (natBool (digitsN p f m d i))
+i : Nat
+hi : i ≤ p
+h : p - i = r + 1
+hlt : i < p
+hs : 0 < m + (i :: d).length
+he :
+  program.value 37 [nl f, Value.nat p, Value.nat k, Value.nat (d.length + 1), nl (i :: d)] =
+    some (natBool (enumN p f m (i :: d)))
+hk : m + (i :: d).length = k
+hn : (i :: d).length = d.length + 1
+hstep :
+  program.value 38 [nl f, Value.nat p, Value.nat k, Value.nat d.length, nl d, Value.nat (i + 1)] =
+    some (natBool (digitsN p f m d (i + 1)))
+h' : enumN p f m (i :: d) = true
+⊢ ((program.value 37 [nl f, Value.nat p, Value.nat k, Value.nat (d.length + 1), Value.tuple [Value.nat i, nl d]]).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat (if digitsN p f m d (i + 1) = true then 1 else 0)))
+        (some (Value.nat 0))) =
+    some (Value.nat (if digitsN p f m d (i + 1) = true then 1 else 0))
+Shelf/Poly/Enum.lean:64:42: error: No goals to be solved
+
+real	0m1.117s
+user	0m0.951s
+sys	0m0.165s

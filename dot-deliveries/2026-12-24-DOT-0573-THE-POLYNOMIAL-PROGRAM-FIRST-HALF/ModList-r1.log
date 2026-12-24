@@ -1,0 +1,90 @@
+Shelf/Poly/ModList.lean:19:20: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [orderOf, h', firstMatch, fitHead, Pattern.fit, Value.empty, ev, order]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Shelf/Poly/ModList.lean:53:30: warning: This simp argument is unused:
+  qNE20
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [getEvent, cmp_nat, ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Shelf/Poly/ModList.lean:95:16: error: unsolved goals
+case cons.cons
+p t : Nat
+ht : t < p
+b : Nat
+ds : List Nat
+ih :
+  ∀ (c : Nat),
+    c < p →
+      ∀ (r : List Nat),
+        r.length = ds.length →
+          (∀ (x : Nat), x ∈ r → x < p) →
+            program.value 35 [nl r, nl ds, Value.nat t, Value.nat c, Value.nat p] = some (nl (stepN p t c r ds))
+c : Nat
+hc : c < p
+a : Nat
+rs : List Nat
+hl : (a :: rs).length = (b :: ds).length
+hr : ∀ (x : Nat), x ∈ a :: rs → x < p
+ha : a < p
+hrs : ∀ (x : Nat), x ∈ rs → x < p
+hl' : rs.length = ds.length
+⊢ (if 0 < 1 then some (Value.tuple [Value.nat ((c + p - t * b % p) % p), nl (stepN p t a rs ds)])
+    else
+      if 0 = 1 then some (Value.tuple [])
+      else some (Value.tuple [Value.nat ((c + p - t * b % p) % p), nl (stepN p t a rs ds)])) =
+    some (Value.tuple [Value.nat ((c + p - t * b % p) % p), nl (stepN p t a rs ds)])
+Shelf/Poly/ModList.lean:101:77: warning: This simp argument is unused:
+  Option.getD_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.bind_some, modMul _ _ _ ht,
+    modSub _ _ _ hc (Nat.mod_lt _ (by omega)), ih a ha rs hl' hrs, stepN, nl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Shelf/Poly/ModList.lean:140:16: error: unsolved goals
+case cons.cons
+p : Nat
+hp : 0 < p
+d : List Nat
+hd : d ≠ []
+c : Nat
+cs : List Nat
+hf : ∀ (x : Nat), x ∈ c :: cs → x < p
+hc : c < p
+hcs : ∀ (x : Nat), x ∈ cs → x < p
+a : Nat
+rs : List Nat
+hR : remN p d cs = a :: rs
+ih :
+  (∀ (x : Nat), x ∈ cs → x < p) → program.value 36 [nl cs, nl d, Value.nat p, Value.nat d.length] = some (nl (a :: rs))
+hl : (a :: rs).length = d.length
+hr : ∀ (x : Nat), x ∈ a :: rs → x < p
+ht : (a :: rs).getLastD 0 < p
+htval : program.value 14 [Value.tuple [Value.nat a, nl rs]] = some (Value.nat ((a :: rs).getLastD 0))
+hsval :
+  program.value 35
+      [Value.tuple [Value.nat a, nl rs], nl d, Value.nat ((a :: rs).getLastD 0), Value.nat c, Value.nat p] =
+    some (nl (stepN p ((a :: rs).getLastD 0) c (a :: rs) d))
+⊢ (if 0 < 1 then some (nl (stepN p ((a :: rs).getLastD 0) c (a :: rs) d))
+    else
+      if 0 = 1 then program.value 30 [Value.nat d.length]
+      else some (nl (stepN p ((a :: rs).getLastD 0) c (a :: rs) d))) =
+    some (nl (stepN p ((a :: rs).getLastD 0) c (a :: rs) d))
+Shelf/Poly/ModList.lean:148:74: warning: This simp argument is unused:
+  Option.getD_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.bind_some, ih hcs, htval, hsval,
+    remN, hR, nl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m1.906s
+user	0m1.781s
+sys	0m0.133s

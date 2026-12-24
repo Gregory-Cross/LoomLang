@@ -1,0 +1,28 @@
+Shelf/Poly/IntListMath.lean:38:7: warning: Variable name `as` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _as
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Shelf/Poly/IntListMath.lean:101:6: error: Tactic `rfl` failed: equality lhs
+  x * (c * evalZ x ds) + (x * (evalZ x cs * (d + x * evalZ x ds)) + c * d)
+is not definitionally equal to rhs
+  x * (evalZ x cs * (d + x * evalZ x ds)) + c * (d + x * evalZ x ds)
+
+case cons.cons
+x c : Int
+cs : List Int
+ih : ∀ (b : List Int), evalZ x (mulP cs b) = evalZ x cs * evalZ x b
+d : Int
+ds : List Int
+⊢ x * (c * evalZ x ds) + (x * (evalZ x cs * (d + x * evalZ x ds)) + c * d) =
+    x * (evalZ x cs * (d + x * evalZ x ds)) + c * (d + x * evalZ x ds)
+'LoomE3.Poly12.IntList.coeff_mulP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.IntList.coeff_addP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.Poly12.IntList.coeff_scaleP' depends on axioms: [propext]
+'LoomE3.Poly12.IntList.eval_mulP' depends on axioms: [propext, sorryAx]
+'LoomE3.Poly12.IntList.eval_shiftP' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m0.719s
+user	0m0.579s
+sys	0m0.142s

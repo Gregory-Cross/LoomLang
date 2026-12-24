@@ -1,0 +1,73 @@
+<cloud-scratch>/q0573/arithmetic-author/PolyConverse.lean:29:26: error: Function expected at
+  ih ht ?m.216
+but this term has type
+  coeff (mul as d) ?m.216 % p = coeff (mul [] d) ?m.216 % p
+
+Note: Expected a function because this term is being applied to the argument
+  i
+<cloud-scratch>/q0573/arithmetic-author/PolyConverse.lean:40:26: error: Function expected at
+  ih ht ?m.304
+but this term has type
+  coeff (mul as d) ?m.304 % p = coeff (mul bs d) ?m.304 % p
+
+Note: Expected a function because this term is being applied to the argument
+  i
+<cloud-scratch>/q0573/arithmetic-author/PolyConverse.lean:50:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (c % p % ?n + t % ?n) % ?n
+in the target expression
+  (c % p + t % p) % p = 0
+
+p a b c : Nat
+hp : 0 < p
+h : (c + a) % p = (c + b) % p
+t : Nat := p - c % p
+hle : c % p ≤ p
+hsum : c % p + t = p
+⊢ (c % p + t % p) % p = 0
+<cloud-scratch>/q0573/arithmetic-author/PolyConverse.lean:75:18: error: Type mismatch: After simplification, term
+  congruent_mul ht (d ++ [1]) k
+ has type
+  @Eq Nat (coeff (mul as (d ++ [1])) k % p) (coeff (mul [] (d ++ [1])) k % p)
+but is expected to have type
+  @Eq Nat (coeff (mul as (d ++ [1])) k % p) 0
+<cloud-scratch>/q0573/arithmetic-author/PolyConverse.lean:126:42: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (remN ?p ?d ?f).length
+in the target expression
+  (mul s (d ++ [1])).length ≤ i
+
+p : Nat
+hp : 0 < p
+d f : List Nat
+hd : d ≠ []
+hf : Reduced p f
+q : List Nat
+hq : Congruent p f (mul q (d ++ [1]))
+s : List Nat
+hs : Congruent p f (add (mul s (d ++ [1])) (remN p d f))
+i : Nat
+hi : d.length ≤ i
+hh : (coeff (mul s (d ++ [1])) i + coeff (remN p d f) i) % p = coeff (mul q (d ++ [1])) i % p
+⊢ (mul s (d ++ [1])).length ≤ i
+<cloud-scratch>/q0573/arithmetic-author/PolyConverse.lean:126:65: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?n + 0
+in the target expression
+  (0 + coeff (remN p d f) i) % p = coeff (mul q (d ++ [1])) i % p
+
+p : Nat
+hp : 0 < p
+d f : List Nat
+hd : d ≠ []
+hf : Reduced p f
+q : List Nat
+hq : Congruent p f (mul q (d ++ [1]))
+s : List Nat
+hs : Congruent p f (add (mul s (d ++ [1])) (remN p d f))
+i : Nat
+hi : d.length ≤ i
+hh : (0 + coeff (remN p d f) i) % p = coeff (mul q (d ++ [1])) i % p
+⊢ coeff (mul s (d ++ [1])) i % p = coeff (mul q (d ++ [1])) i % p
+'PolyMath.horner_factor_converse' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m0.739s
+user	0m0.631s
+sys	0m0.125s

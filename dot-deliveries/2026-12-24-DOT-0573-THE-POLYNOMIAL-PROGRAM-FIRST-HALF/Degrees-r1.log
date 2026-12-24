@@ -1,0 +1,30 @@
+Shelf/Poly/Degrees.lean:37:4: error: unsolved goals
+case neg
+f : List Nat
+fs : List (List Nat)
+ih : ∀ (k : Nat), program.value 45 [fl fs, Value.nat k] = some (natBool (allowDegree fs k))
+k : Nat
+ht : ∀ (j : Nat), program.value 45 [vl (List.map nl fs), Value.nat j] = some (natBool (allowDegree fs j))
+hk : ¬k = 0
+h1 : allowDegree fs k = false
+h2 : allowDegree fs (k - (f.length - 1)) = true
+h3 : k + 1 < f.length
+⊢ (if f.length - 1 < k then some (Value.nat 1)
+    else if f.length - 1 = k then some (Value.nat 1) else some (Value.nat 0)) =
+    some (Value.nat (if f.length ≤ k + 1 then 1 else 0))
+Shelf/Poly/Degrees.lean:60:66: error: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    instDecidableEqBool (allDegree rs k) true
+  has type
+    Decidable (allDegree rs k = true)
+  but is expected to have type
+    Decidable ((rs.all fun r => allowDegree r.snd k) = true)
+  in the application
+    @ite Nat ((rs.all fun r => allowDegree r.snd k) = true) (instDecidableEqBool (allDegree rs k) true)
+
+real	0m2.054s
+user	0m1.893s
+sys	0m0.176s

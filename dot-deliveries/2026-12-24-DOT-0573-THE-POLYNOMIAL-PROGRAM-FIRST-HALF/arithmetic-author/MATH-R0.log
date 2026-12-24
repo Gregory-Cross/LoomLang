@@ -1,0 +1,27 @@
+q0573/arithmetic-author/PolyMath.lean:132:27: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ((c + p - t * b % p) % ?n + t * b % p % ?n) % ?n
+in the target expression
+  ((c + p - t * b % p) % p + t * b % p) % p = (c + p - t * b % p + t * b % p) % p
+
+p c t b : Nat
+hp : 0 < p
+hc : c < p
+hm : t * b % p < p
+hle : t * b % p ≤ c + p
+⊢ ((c + p - t * b % p) % p + t * b % p) % p = (c + p - t * b % p + t * b % p) % p
+q0573/arithmetic-author/PolyMath.lean:135:22: warning: This simp argument is unused:
+  Nat.add_mod
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Nat.mod_eq_of_lt hc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0573/arithmetic-author/PolyMath.lean:221:23: error: Invalid `←` modifier: `r` is a let-declaration name to be unfolded
+
+Note: The simplifier cannot "refold" local declarations by name
+q0573/arithmetic-author/PolyMath.lean:221:28: error: Invalid `←` modifier: `t` is a let-declaration name to be unfolded
+
+Note: The simplifier cannot "refold" local declarations by name
+'PolyMath.horner_decomp' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PolyMath.horner_factor' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PolyMath.degree_monic' depends on axioms: [propext, Quot.sound]

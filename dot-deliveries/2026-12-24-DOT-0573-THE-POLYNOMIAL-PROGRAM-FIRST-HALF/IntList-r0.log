@@ -1,0 +1,113 @@
+Shelf/Poly/IntList.lean:30:68: error: unexpected token 'variable'; expected '#guard_msgs', 'abbrev', 'add_decl_doc', 'axiom', 'binder_predicate', 'builtin_cbv_simproc', 'builtin_cbv_simproc_decl', 'builtin_dsimproc', 'builtin_dsimproc_decl', 'builtin_grind_propagator', 'builtin_initialize', 'builtin_simproc', 'builtin_simproc_decl', 'cbv_simproc', 'cbv_simproc_decl', 'class', 'coinductive', 'declare_simp_like_tactic', 'declare_syntax_cat', 'def', 'dsimproc', 'dsimproc_decl', 'elab', 'elab_rules', 'example', 'grind_propagator', 'inductive', 'infix', 'infixl', 'infixr', 'initialize', 'instance', 'macro', 'macro_rules', 'notation', 'opaque', 'postfix', 'prefix', 'recommended_spelling', 'register_error_explanation', 'register_tactic_tag', 'register_try?_tactic', 'simproc', 'simproc_decl', 'structure', 'syntax', 'tactic_extension', 'theorem' or 'unif_hint'
+Shelf/Poly/IntList.lean:42:61: error(lean.unknownIdentifier): Unknown identifier `hSize`
+Shelf/Poly/IntList.lean:44:4: error: unsolved goals
+case pos
+a : Int
+h : a = 0
+⊢ ((((((((program.value 0 [z 0]).bind fun x =>
+                              cmp x (Value.nat 0) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+                          fun v => some [v]).bind
+                      (program.value 50)).bind
+                  fun x => cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.tuple [z 0, Value.tuple []])) (some (Value.tuple []))
+        (some (Value.tuple [z 0, Value.tuple []]))) =
+    some (vl [])
+Shelf/Poly/IntList.lean:45:4: error: unsolved goals
+case neg
+a : Int
+h : ¬a = 0
+hn : a.natAbs ≠ 0
+⊢ ((((((((program.value 0 [z a]).bind fun x =>
+                              cmp x (Value.nat 0) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+                          fun v => some [v]).bind
+                      (program.value 50)).bind
+                  fun x => cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.tuple [z a, Value.tuple []])) (some (Value.tuple []))
+        (some (Value.tuple [z a, Value.tuple []]))) =
+    some (vl [z a])
+Shelf/Poly/IntList.lean:64:189: error(lean.unknownIdentifier): Unknown identifier `hAdd`
+Shelf/Poly/IntList.lean:65:23: error(lean.unknownIdentifier): Unknown identifier `hSize`
+Shelf/Poly/IntList.lean:62:16: error: unsolved goals
+case cons.cons
+a : Int
+as : List Int
+ih : ∀ (bs : List Int), program.value 17 [pl as, pl bs] = some (pl (addP as bs))
+b : Int
+bs : List Int
+⊢ ((program.value 2 [z a, z b]).bind fun v => some [v, pl (addP as bs)]).bind (program.value 16) =
+    some (pl (consP (a + b) (addP as bs)))
+Shelf/Poly/IntList.lean:75:187: error(lean.unknownIdentifier): Unknown identifier `hSize`
+Shelf/Poly/IntList.lean:75:193: error(lean.unknownIdentifier): Unknown identifier `hMul`
+Shelf/Poly/IntList.lean:77:4: error: unsolved goals
+case pos
+b a : Int
+as : List Int
+ih : program.value 18 [pl as, z b] = some (pl (scaleP b as))
+h : b = 0
+⊢ (((((program.value 0 [z 0]).bind fun x =>
+                  cmp x (Value.nat 0) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1)
+        (((program.value 7 [z a, z 0]).bind fun v => some [v, vl (List.map z (scaleP 0 as))]).bind fun vs =>
+          some (Value.tuple vs))
+        (some (Value.tuple []))
+        (((program.value 7 [z a, z 0]).bind fun v => some [v, vl (List.map z (scaleP 0 as))]).bind fun vs =>
+          some (Value.tuple vs))) =
+    some (Value.tuple [])
+Shelf/Poly/IntList.lean:78:4: error: unsolved goals
+case neg
+b a : Int
+as : List Int
+ih : program.value 18 [pl as, z b] = some (pl (scaleP b as))
+h : ¬b = 0
+hn : b.natAbs ≠ 0
+⊢ (((((program.value 0 [z b]).bind fun x =>
+                  cmp x (Value.nat 0) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1)
+        (((program.value 7 [z a, z b]).bind fun v => some [v, pl (scaleP b as)]).bind fun vs => some (Value.tuple vs))
+        (some (Value.tuple []))
+        (((program.value 7 [z a, z b]).bind fun v => some [v, pl (scaleP b as)]).bind fun vs =>
+          some (Value.tuple vs))) =
+    some (Value.tuple [z (a * b), pl (scaleP b as)])
+Shelf/Poly/IntList.lean:96:26: error(lean.unknownIdentifier): Unknown identifier `hSize`
+Shelf/Poly/IntList.lean:96:32: error(lean.unknownIdentifier): Unknown identifier `hMul`
+Shelf/Poly/IntList.lean:115:18: error(lean.unknownIdentifier): Unknown identifier `hSize`
+Shelf/Poly/IntList.lean:115:31: error(lean.unknownIdentifier): Unknown identifier `hSize`
+Shelf/Poly/IntList.lean:115:37: error(lean.unknownIdentifier): Unknown identifier `hAdd`
+Shelf/Poly/IntList.lean:115:54: error(lean.unknownIdentifier): Unknown identifier `hSize`
+Shelf/Poly/IntList.lean:115:60: error(lean.unknownIdentifier): Unknown identifier `hAdd`
+Shelf/Poly/IntList.lean:107:17: error: unsolved goals
+case cons
+a : Int
+as : List Int
+ih : program.value 21 [pl as] = some (pl (shiftP as))
+h1 :
+  Value.tuple
+      [Value.case { name := "zrow", count := 2 } 0 (Value.nat 1),
+        Value.tuple [Value.case { name := "zrow", count := 2 } 0 (Value.nat 1), Value.tuple []]] =
+    pl [1, 1]
+he : Value.tuple [] = pl []
+⊢ ((program.value 16 [z a, pl []]).bind fun v =>
+          ((program.value 19 [pl [1, 1], pl (shiftP as)]).bind fun v => some [v]).bind fun vs => some (v :: vs)).bind
+      (program.value 17) =
+    some (pl (addP (consP a []) (mulP [1, 1] (shiftP as))))
+Shelf/Poly/IntList.lean:137:6: error(lean.unknownIdentifier): Unknown identifier `hCmp`
+Shelf/Poly/IntList.lean:136:44: error: unsolved goals
+a b : Int
+⊢ ((program.value 3 [z a, z b]).bind fun w => program.value 51 [w]) = some (Value.nat (if a = b then 1 else 0))
+Shelf/Poly/IntList.lean:157:10: error(lean.unknownIdentifier): Unknown identifier `hCmp`
+
+real	0m3.110s
+user	0m3.044s
+sys	0m0.122s

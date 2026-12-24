@@ -1,0 +1,34 @@
+Shelf/Poly/ModRaw.lean:22:44: error: unsolved goals
+a b p : Value
+⊢ cmp b (Value.nat 0)
+      ((((program.value 34 [a, (primEvent PrimOp.sub b (Value.nat 1)).snd, p]).bind fun v => some [v, p]).bind fun vs =>
+            some (a :: vs)).bind
+        (program.value 32))
+      (some (Value.nat 0))
+      ((((program.value 34 [a, (primEvent PrimOp.sub b (Value.nat 1)).snd, p]).bind fun v => some [v, p]).bind fun vs =>
+            some (a :: vs)).bind
+        (program.value 32)) =
+    cmp b (Value.nat 0)
+      ((program.value 34 [a, (primEvent PrimOp.sub b (Value.nat 1)).snd, p]).bind fun w => program.value 32 [a, w, p])
+      (some (Value.nat 0))
+      ((program.value 34 [a, (primEvent PrimOp.sub b (Value.nat 1)).snd, p]).bind fun w => program.value 32 [a, w, p])
+Shelf/Poly/ModRaw.lean:28:42: error: unsolved goals
+k : Value
+⊢ cmp k (Value.nat 0)
+      ((((program.value 30 [(primEvent PrimOp.sub k (Value.nat 1)).snd]).bind fun v => some [v]).bind fun vs =>
+            some (Value.nat 0 :: vs)).bind
+        fun vs => some (Value.tuple vs))
+      (some (Value.tuple []))
+      ((((program.value 30 [(primEvent PrimOp.sub k (Value.nat 1)).snd]).bind fun v => some [v]).bind fun vs =>
+            some (Value.nat 0 :: vs)).bind
+        fun vs => some (Value.tuple vs)) =
+    cmp k (Value.nat 0)
+      ((program.value 30 [(primEvent PrimOp.sub k (Value.nat 1)).snd]).bind fun w =>
+        some (Value.tuple [Value.nat 0, w]))
+      (some Value.empty)
+      ((program.value 30 [(primEvent PrimOp.sub k (Value.nat 1)).snd]).bind fun w =>
+        some (Value.tuple [Value.nat 0, w]))
+
+real	0m0.601s
+user	0m0.493s
+sys	0m0.111s

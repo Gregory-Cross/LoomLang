@@ -1,0 +1,117 @@
+Shelf/Poly/Shape.lean:92:10: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a =>
+    (if 0 < 1 then
+        if 1 < 1 then some (Value.nat 0)
+        else
+          if True then
+            if 1 < 1 then some (Value.nat 0)
+            else
+              if True then
+                (program.value 12 [Value.tuple [z b, pl bs]]).bind fun x =>
+                  cmp x (Value.nat 1) (some (Value.nat 0))
+                    (if 0 < 1 then some (Value.nat 1)
+                    else
+                      if 0 = 1 then
+                        (((if a.natAbs < 0 then some (Value.nat 0)
+                                    else if a.natAbs = 0 then some (Value.nat 1) else some (Value.nat 0)).bind
+                                  fun v => some [v]).bind
+                              (program.value 50)).bind
+                          fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))
+                      else some (Value.nat 1))
+                    (some (Value.nat 0))
+              else some (Value.nat 0)
+          else some (Value.nat 0)
+      else
+        if 0 = 1 then some (Value.nat 1)
+        else
+          if 1 < 1 then some (Value.nat 0)
+          else
+            if True then
+              if 1 < 1 then some (Value.nat 0)
+              else
+                if True then
+                  (program.value 12 [Value.tuple [z b, pl bs]]).bind fun x =>
+                    cmp x (Value.nat 1) (some (Value.nat 0))
+                      (if 0 < 1 then some (Value.nat 1)
+                      else
+                        if 0 = 1 then
+                          (((if a.natAbs < 0 then some (Value.nat 0)
+                                      else if a.natAbs = 0 then some (Value.nat 1) else some (Value.nat 0)).bind
+                                    fun v => some [v]).bind
+                                (program.value 50)).bind
+                            fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))
+                        else some (Value.nat 1))
+                      (some (Value.nat 0))
+                else some (Value.nat 0)
+            else some (Value.nat 0)) =
+      some (Value.nat (if _a then 1 else 0))
+Error: Application type mismatch: The argument
+  instDecidableCanon (a :: b :: bs)
+has type
+  Decidable (Canon (a :: b :: bs))
+but is expected to have type
+  Decidable _a
+in the application
+  @ite Nat _a (instDecidableCanon (a :: b :: bs))
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+case cons.cons
+a : Int
+hSize : program.value 0 [z a] = some (Value.nat a.natAbs)
+q22 : program.value 8 [Value.nat 2, Value.nat 2] = some (Value.nat 1)
+b : Int
+bs : List Int
+ih : program.value 12 [pl (b :: bs)] = some (Value.nat (if Canon (b :: bs) then 1 else 0))
+hih : program.value 12 [Value.tuple [z b, pl bs]] = some (Value.nat (if Canon (b :: bs) then 1 else 0))
+⊢ (if 0 < 1 then
+      if 1 < 1 then some (Value.nat 0)
+      else
+        if True then
+          if 1 < 1 then some (Value.nat 0)
+          else
+            if True then
+              (program.value 12 [Value.tuple [z b, pl bs]]).bind fun x =>
+                cmp x (Value.nat 1) (some (Value.nat 0))
+                  (if 0 < 1 then some (Value.nat 1)
+                  else
+                    if 0 = 1 then
+                      (((if a.natAbs < 0 then some (Value.nat 0)
+                                  else if a.natAbs = 0 then some (Value.nat 1) else some (Value.nat 0)).bind
+                                fun v => some [v]).bind
+                            (program.value 50)).bind
+                        fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))
+                    else some (Value.nat 1))
+                  (some (Value.nat 0))
+            else some (Value.nat 0)
+        else some (Value.nat 0)
+    else
+      if 0 = 1 then some (Value.nat 1)
+      else
+        if 1 < 1 then some (Value.nat 0)
+        else
+          if True then
+            if 1 < 1 then some (Value.nat 0)
+            else
+              if True then
+                (program.value 12 [Value.tuple [z b, pl bs]]).bind fun x =>
+                  cmp x (Value.nat 1) (some (Value.nat 0))
+                    (if 0 < 1 then some (Value.nat 1)
+                    else
+                      if 0 = 1 then
+                        (((if a.natAbs < 0 then some (Value.nat 0)
+                                    else if a.natAbs = 0 then some (Value.nat 1) else some (Value.nat 0)).bind
+                                  fun v => some [v]).bind
+                              (program.value 50)).bind
+                          fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))
+                      else some (Value.nat 1))
+                    (some (Value.nat 0))
+              else some (Value.nat 0)
+          else some (Value.nat 0)) =
+    some (Value.nat (if Canon (a :: b :: bs) then 1 else 0))
+
+real	0m1.806s
+user	0m1.639s
+sys	0m0.162s

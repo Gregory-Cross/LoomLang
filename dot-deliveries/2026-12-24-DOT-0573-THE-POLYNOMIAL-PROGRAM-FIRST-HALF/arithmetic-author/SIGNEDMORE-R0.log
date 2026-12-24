@@ -1,0 +1,149 @@
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:13:4: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: If you meant to destruct this conjunction, use the `cases` tactic instead
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case pos.neg
+a✝¹ a✝ : Nat
+⊢ (2 = if ↑a✝¹ < -(↑a✝ + 1) then 0 else if ↑a✝¹ = -(↑a✝ + 1) then 1 else 2) ∧ Value.tuple [] = Value.empty
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:13:4: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: If you meant to destruct this conjunction, use the `cases` tactic instead
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case neg.pos
+a✝¹ a✝ : Nat
+⊢ (0 = if -(↑a✝¹ + 1) < ↑a✝ then 0 else if -(↑a✝¹ + 1) = ↑a✝ then 1 else 2) ∧ Value.tuple [] = Value.empty
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:10:99: error: unsolved goals
+case neg.neg.isTrue
+a✝¹ a✝ : Nat
+h✝ : a✝ < a✝¹
+⊢ (primEvent PrimOp.compare (Value.nat a✝) (Value.nat a✝¹)).snd =
+    Value.case { name := "order", count := 3 } 0 Value.empty
+
+case neg.neg.isFalse
+a✝¹ a✝ : Nat
+h✝ : ¬a✝ < a✝¹
+⊢ (primEvent PrimOp.compare (Value.nat a✝) (Value.nat a✝¹)).snd =
+    Value.case { name := "order", count := 3 } (if ↑a✝¹ = ↑a✝ then 1 else 2) Value.empty
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:10:8: error: (kernel) declaration has metavariables 'LoomE3.Poly12.cmpVal'
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:12:44: warning: This simp argument is unused:
+  evs
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zval, zint, zorder, ev, evArms, evElse, cmp_nat, orderOf, order]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:12:48: warning: This simp argument is unused:
+  cmp_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zval, zint, zorder, ev, evArms, evElse, evs, orderOf, order]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:12:56: warning: This simp argument is unused:
+  orderOf
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zval, zint, zorder, ev, evArms, evElse, evs, cmp_nat, order]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:29:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 1
+  b - c ≤ 0
+  a ≥ 1
+where
+ a := ↑x * ↑(y + 1)
+ b := Int.ofNat x * (Int.ofNat y + 1)
+ c := Int.ofNat (x * (y + 1) - 1)
+ d := ↑x
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:28:20: warning: This simp argument is unused:
+  Int.ofNat_sub h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zint, Int.natCast_mul, Int.natCast_add, Int.natCast_one, Int.mul_neg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:28:36: warning: This simp argument is unused:
+  Int.natCast_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zint, Int.ofNat_sub h, Int.natCast_add, Int.natCast_one, Int.mul_neg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:28:52: warning: This simp argument is unused:
+  Int.natCast_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zint, Int.ofNat_sub h, Int.natCast_mul, Int.natCast_one, Int.mul_neg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:28:68: warning: This simp argument is unused:
+  Int.natCast_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zint, Int.ofNat_sub h, Int.natCast_mul, Int.natCast_add, Int.mul_neg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:30:70: error: unsolved goals
+case pos.neg
+a✝¹ a✝ : Nat
+⊢ (match zmulmix a✝¹ a✝ with
+    | ZRow.pos n => ↑n
+    | ZRow.neg n => -(↑n + 1)) =
+    ↑a✝¹ * -(↑a✝ + 1)
+
+case neg.pos
+a✝¹ a✝ : Nat
+⊢ (match zmulmix a✝ a✝¹ with
+    | ZRow.pos n => ↑n
+    | ZRow.neg n => -(↑n + 1)) =
+    ↑a✝ * -(↑a✝¹ + 1)
+
+case neg.neg
+a✝¹ a✝ : Nat
+⊢ (↑a✝¹ + 1) * (↑a✝ + 1) = -(↑a✝¹ + 1) * -(↑a✝ + 1)
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:31:37: warning: This simp argument is unused:
+  zmulmix_math
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [zmul, zint, Int.mul_comm, Int.natCast_mul, Int.natCast_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:35:21: warning: This simp argument is unused:
+  nmulVal
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cmp_nat, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:35:29: warning: This simp argument is unused:
+  add_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cmp_nat, nmulVal, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:35:37: warning: This simp argument is unused:
+  sub_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [cmp_nat, nmulVal, add_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/SignedMore.lean:36:45: warning: This simp argument is unused:
+  evArms
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, zmulmix, zval, ev, evs, nmulVal, add_nat, sub_nat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.Poly12.cmpIntVal' depends on axioms: [propext, Classical.choice, Quot.sound, cmpVal]
+'LoomE3.Poly12.mulIntVal' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.997s
+user	0m1.871s
+sys	0m0.140s

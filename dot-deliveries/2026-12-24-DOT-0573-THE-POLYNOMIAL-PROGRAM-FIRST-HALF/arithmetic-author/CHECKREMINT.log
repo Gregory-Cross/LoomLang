@@ -1,0 +1,17 @@
+Int.neg_emod {a b : Int} : -a % b = if b ∣ a then 0 else ↑b.natAbs - a % b
+Int.emod_neg (a b : Int) : a % -b = a % b
+Int.emod_def (a b : Int) : a % b = a - b * (a / b)
+<cloud-scratch>/q0573/arithmetic-author/CheckRemInt.lean:5:7: error(lean.unknownIdentifier): Unknown constant `Int.ofNat_emod`
+<cloud-scratch>/q0573/arithmetic-author/CheckRemInt.lean:6:7: error(lean.unknownIdentifier): Unknown constant `Int.natCast_mod`
+Int.toNat_of_nonneg {a : Int} (h : 0 ≤ a) : ↑a.toNat = a
+Int.emod_nonneg (a : Int) {b : Int} : b ≠ 0 → 0 ≤ a % b
+Int.emod_eq_of_lt {a b : Int} (H1 : 0 ≤ a) (H2 : a < b) : a % b = a
+Int.emod_eq_emod_iff_emod_sub_eq_zero {m n k : Int} : m % n = k % n ↔ (m - k) % n = 0
+Int.emod_add_emod (m n k : Int) : (m % n + k) % n = (m + k) % n
+Int.sub_emod (a b n : Int) : (a - b) % n = (a % n - b % n) % n
+Int.emod_eq_zero_of_dvd {a b : Int} : a ∣ b → b % a = 0
+Int.negSucc_eq (n : Nat) : Int.negSucc n = -(↑n + 1)
+
+real	0m0.441s
+user	0m0.270s
+sys	0m0.153s

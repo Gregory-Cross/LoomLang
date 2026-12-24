@@ -1,0 +1,73 @@
+Shelf/Poly/IntList.lean:45:4: error: unsolved goals
+case pos
+hSize : ∀ (a : Int), program.value 0 [z a] = some (Value.nat a.natAbs)
+a : Int
+h : a = 0
+⊢ (((((program.value 50 [Value.nat 1]).bind fun x =>
+                  cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.tuple [z 0, Value.tuple []])) (some (Value.tuple []))
+        (some (Value.tuple [z 0, Value.tuple []]))) =
+    some (vl [])
+Shelf/Poly/IntList.lean:46:4: error: unsolved goals
+case neg
+hSize : ∀ (a : Int), program.value 0 [z a] = some (Value.nat a.natAbs)
+a : Int
+h : ¬a = 0
+hn : a.natAbs ≠ 0
+⊢ (((((program.value 50 [Value.nat 0]).bind fun x =>
+                  cmp x (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+              fun v => some [v]).bind
+          (program.value 50)).bind
+      fun x =>
+      cmp x (Value.nat 1) (some (Value.tuple [z a, Value.tuple []])) (some (Value.tuple []))
+        (some (Value.tuple [z a, Value.tuple []]))) =
+    some (vl [z a])
+Shelf/Poly/IntList.lean:80:4: error: unsolved goals
+case pos
+hSize : ∀ (a : Int), program.value 0 [z a] = some (Value.nat a.natAbs)
+hMul : ∀ (a b : Int), program.value 7 [z a, z b] = some (z (a * b))
+b a : Int
+as : List Int
+ih : program.value 18 [pl as, z b] = some (pl (scaleP b as))
+h : b = 0
+⊢ ((program.value 50 [Value.nat 1]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.tuple [z 0, vl (List.map z (scaleP 0 as))])) (some (Value.tuple []))
+        (some (Value.tuple [z 0, vl (List.map z (scaleP 0 as))]))) =
+    some (Value.tuple [])
+Shelf/Poly/IntList.lean:81:4: error: unsolved goals
+case neg
+hSize : ∀ (a : Int), program.value 0 [z a] = some (Value.nat a.natAbs)
+hMul : ∀ (a b : Int), program.value 7 [z a, z b] = some (z (a * b))
+b a : Int
+as : List Int
+ih : program.value 18 [pl as, z b] = some (pl (scaleP b as))
+h : ¬b = 0
+hn : b.natAbs ≠ 0
+⊢ ((program.value 50 [Value.nat 0]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.tuple [z (a * b), pl (scaleP b as)])) (some (Value.tuple []))
+        (some (Value.tuple [z (a * b), pl (scaleP b as)]))) =
+    some (Value.tuple [z (a * b), pl (scaleP b as)])
+Shelf/Poly/IntList.lean:96:16: error: unsolved goals
+case cons.cons
+hSize : ∀ (a : Int), program.value 0 [z a] = some (Value.nat a.natAbs)
+hAdd : ∀ (a b : Int), program.value 2 [z a, z b] = some (z (a + b))
+hMul : ∀ (a b : Int), program.value 7 [z a, z b] = some (z (a * b))
+a : Int
+as : List Int
+ih : ∀ (bs : List Int), program.value 19 [pl as, pl bs] = some (pl (mulP as bs))
+b : Int
+bs : List Int
+hm : program.value 19 [pl as, Value.tuple [z b, pl bs]] = some (pl (mulP as (b :: bs)))
+hs : program.value 18 [Value.tuple [z b, pl bs], z a] = some (pl (scaleP a (b :: bs)))
+⊢ (((program.value 16 [Value.case { name := "zrow", count := 2 } 0 (Value.nat 0), pl (mulP as (b :: bs))]).bind fun v =>
+              some [v]).bind
+          fun vs => some (pl (scaleP a (b :: bs)) :: vs)).bind
+      (program.value 17) =
+    some (pl (addP (scaleP a (b :: bs)) (consP 0 (mulP as (b :: bs)))))
+
+real	0m3.722s
+user	0m3.637s
+sys	0m0.141s

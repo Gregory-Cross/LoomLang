@@ -1,0 +1,105 @@
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:10:5: warning: Variable name `h0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:11:10: warning: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:55:24: warning: This simp argument is unused:
+  Nat.mul_mod
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Nat.add_mod]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:79:89: warning: `if_true` has been deprecated: Use `ite_true` instead
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:81:21: warning: `if_true` has been deprecated: Use `ite_true` instead
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:84:8: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:87:62: warning: `if_false` has been deprecated: Use `ite_false` instead
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:87:71: warning: `if_true` has been deprecated: Use `ite_true` instead
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:87:4: error: unsolved goals
+case pos.inr.inl.isFalse.isTrue
+n step w : Nat
+hs : 0 < step
+unfold :
+  ladderN n step w =
+    if step ≤ n then
+      let v := ladderN n (step + step) (w + w);
+      if step ≤ v.snd then (v.fst + w, v.snd - step) else v
+    else (0, n)
+h : step ≤ n
+r :
+  program.value 4 [Value.nat n, Value.nat (step + step), Value.nat (w + w)] =
+    some (pairVal (ladderN n (step + step) (w + w)))
+heq : step = n
+h✝¹ : ¬n < n
+h✝ : n < (ladderN n (n + n) (w + w)).snd
+⊢ some
+      (Value.tuple [Value.nat ((ladderN n (n + n) (w + w)).fst + w), Value.nat ((ladderN n (n + n) (w + w)).snd - n)]) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if n ≤ (ladderN n (n + n) (w + w)).snd then
+                ((ladderN n (n + n) (w + w)).fst + w, (ladderN n (n + n) (w + w)).snd - n)
+              else ladderN n (n + n) (w + w)).fst,
+          Value.nat
+            (if n ≤ (ladderN n (n + n) (w + w)).snd then
+                ((ladderN n (n + n) (w + w)).fst + w, (ladderN n (n + n) (w + w)).snd - n)
+              else ladderN n (n + n) (w + w)).snd])
+
+case pos.inr.inl.isFalse.isFalse
+n step w : Nat
+hs : 0 < step
+unfold :
+  ladderN n step w =
+    if step ≤ n then
+      let v := ladderN n (step + step) (w + w);
+      if step ≤ v.snd then (v.fst + w, v.snd - step) else v
+    else (0, n)
+h : step ≤ n
+r :
+  program.value 4 [Value.nat n, Value.nat (step + step), Value.nat (w + w)] =
+    some (pairVal (ladderN n (step + step) (w + w)))
+heq : step = n
+h✝¹ : ¬n < n
+h✝ : ¬n < (ladderN n (n + n) (w + w)).snd
+⊢ (if n = (ladderN n (n + n) (w + w)).snd then
+      some
+        (Value.tuple [Value.nat ((ladderN n (n + n) (w + w)).fst + w), Value.nat ((ladderN n (n + n) (w + w)).snd - n)])
+    else some (Value.tuple [Value.nat (ladderN n (n + n) (w + w)).fst, Value.nat (ladderN n (n + n) (w + w)).snd])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if n ≤ (ladderN n (n + n) (w + w)).snd then
+                ((ladderN n (n + n) (w + w)).fst + w, (ladderN n (n + n) (w + w)).snd - n)
+              else ladderN n (n + n) (w + w)).fst,
+          Value.nat
+            (if n ≤ (ladderN n (n + n) (w + w)).snd then
+                ((ladderN n (n + n) (w + w)).fst + w, (ladderN n (n + n) (w + w)).snd - n)
+              else ladderN n (n + n) (w + w)).snd])
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:87:17: warning: This simp argument is unused:
+  Nat.not_lt_of_ge (Nat.le_of_eq heq.symm)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [heq, if_false, if_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:87:62: warning: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.not_lt_of_ge (Nat.le_of_eq heq.symm), heq, if_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m1.499s
+user	0m1.362s
+sys	0m0.148s

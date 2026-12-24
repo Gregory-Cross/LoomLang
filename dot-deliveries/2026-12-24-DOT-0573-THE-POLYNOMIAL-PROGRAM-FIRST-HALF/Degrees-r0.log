@@ -1,0 +1,25 @@
+Shelf/Poly/Degrees.lean:40:52: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 1
+  a ≥ 0
+  a - b ≥ 2
+where
+ a := ↑f.length
+ b := ↑k
+Shelf/Poly/Degrees.lean:54:17: error: unsolved goals
+case cons.true
+k : Nat
+rs : List (Nat × List (List Nat))
+ih : program.value 46 [rl rs, Value.nat k] = some (natBool (allDegree rs k))
+p : Nat
+fs : List (List Nat)
+ht :
+  program.value 46 [vl (List.map (fun r => Value.tuple [Value.nat r.fst, fl r.snd]) rs), Value.nat k] =
+    some (natBool (allDegree rs k))
+h : allowDegree fs k = true
+⊢ (if (rs.all fun r => allowDegree r.snd k) = true then 1 else 0) =
+    if (allowDegree fs k && rs.all fun r => allowDegree r.snd k) = true then 1 else 0
+
+real	0m2.209s
+user	0m2.070s
+sys	0m0.141s

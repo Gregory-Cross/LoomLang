@@ -1,0 +1,34 @@
+Shelf/Poly/Monic.lean:45:18: error: Type mismatch: After simplification, term
+  hq
+ has type
+  ((program.value 3 [z ((b :: bs).getLast?.getD 0), z 1]).bind fun w => program.value 51 [w]) =
+    some (Value.nat (if (b :: bs).getLast?.getD 0 = 1 then 1 else 0))
+but is expected to have type
+  ((program.value 3 [z ((b :: bs).getLast?.getD 0), z 1]).bind fun v => some [v]).bind (program.value 51) =
+    some (Value.nat (if (b :: bs).getLast?.getD 0 = 1 then 1 else 0))
+Shelf/Poly/Monic.lean:45:18: error: Type mismatch: After simplification, term
+  hq
+ has type
+  ((program.value 3 [z ((b :: bs).getLast?.getD 0), z 1]).bind fun w => program.value 51 [w]) =
+    some (Value.nat (if (b :: bs).getLast?.getD 0 = 1 then 1 else 0))
+but is expected to have type
+  ((program.value 3 [z ((b :: bs).getLast?.getD 0), z 1]).bind fun v => some [v]).bind (program.value 51) =
+    some (Value.nat (if (b :: bs).getLast?.getD 0 = 1 then 1 else 0))
+Shelf/Poly/Monic.lean:46:6: error: unsolved goals
+case neg
+h1 : Value.case { name := "zrow", count := 2 } 0 (Value.nat 1) = z 1
+a b : Int
+bs : List Int
+ht✝ : program.value 12 [pl (a :: b :: bs)] = some (Value.nat 0)
+ht : program.value 14 [Value.tuple [z a, Value.tuple [z b, pl bs]]] = some (z ((b :: bs).getLast?.getD 0))
+hq :
+  ((program.value 3 [z ((b :: bs).getLast?.getD 0), z 1]).bind fun w => program.value 51 [w]) =
+    some (Value.nat (if (b :: bs).getLast?.getD 0 = 1 then 1 else 0))
+hc : True
+hne : ¬(b :: bs).getLast?.getD 0 = 1
+⊢ ¬(b :: bs).getLast?.getD 0 = 1
+'LoomE3.Poly12.IntList.monic_extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.161s
+user	0m0.982s
+sys	0m0.176s

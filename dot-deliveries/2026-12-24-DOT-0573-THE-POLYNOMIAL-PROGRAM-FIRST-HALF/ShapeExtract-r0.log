@@ -1,0 +1,132 @@
+Shelf/Poly/ShapeExtract.lean:23:10: error: unsolved goals
+case some.nat
+a : Value
+val✝ : Int
+h : decZ a = some val✝
+n : Nat
+⊢ ((program.value 12 [Value.nat n]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat m, Value.nat n => if m = n then 1 else 0
+              | x, x_1 => 0) =
+              0 then
+          some (Value.nat 1)
+        else
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat m, Value.nat n => if m = n then 1 else 0
+                | x, x_1 => 0) =
+                1 then
+            ((((program.value 0 [a]).bind fun x =>
+                          cmp x (Value.nat 0) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+                      fun v => some [v]).bind
+                  (program.value 50)).bind
+              fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))
+          else some (Value.nat 1))
+        (some (Value.nat 0))) =
+    (program.value 12 [Value.nat n]).bind fun w =>
+      cmp w (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))
+Shelf/Poly/ShapeExtract.lean:24:15: error: unsolved goals
+case some.case
+a : Value
+val✝ : Int
+h : decZ a = some val✝
+c : Choice
+j : Nat
+w : Value
+⊢ ((program.value 12 [Value.case c j w]).bind fun x =>
+      cmp x (Value.nat 1) (some (Value.nat 0))
+        (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat m, Value.nat n => if m = n then 1 else 0
+              | x, x_1 => 0) =
+              0 then
+          some (Value.nat 1)
+        else
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat m, Value.nat n => if m = n then 1 else 0
+                | x, x_1 => 0) =
+                1 then
+            ((((program.value 0 [a]).bind fun x =>
+                          cmp x (Value.nat 0) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))).bind
+                      fun v => some [v]).bind
+                  (program.value 50)).bind
+              fun x => cmp x (Value.nat 1) (some (Value.nat 1)) (some (Value.nat 0)) (some (Value.nat 1))
+          else some (Value.nat 1))
+        (some (Value.nat 0))) =
+    (program.value 12 [Value.case c j w]).bind fun w =>
+      cmp w (Value.nat 1) (some (Value.nat 0)) (some (Value.nat 1)) (some (Value.nat 0))
+Shelf/Poly/ShapeExtract.lean:27:10: error: unsolved goals
+case pos
+a : Value
+val✝ : Int
+h : decZ a = some val✝
+n : Nat
+hn : n = 0
+⊢ ((program.value 12 [Value.tuple []]).bind fun x =>
+      match x, Value.nat 1 with
+      | Value.nat x, Value.nat y =>
+        if x < y then some (Value.nat 0)
+        else
+          if x = y then
+            (program.value 50 [Value.nat 1]).bind fun x =>
+              match x, Value.nat 1 with
+              | Value.nat x, Value.nat y =>
+                if x < y then some (Value.nat 1) else if x = y then some (Value.nat 0) else some (Value.nat 1)
+              | x, x_1 => some (Value.case { name := "option", count := 2 } 0 Value.empty)
+          else some (Value.nat 0)
+      | x, x_1 => some (Value.case { name := "option", count := 2 } 0 Value.empty)) =
+    (program.value 12 [Value.tuple []]).bind fun w =>
+      match w, Value.nat 1 with
+      | Value.nat x, Value.nat y => some (Value.nat 0)
+      | x, x_1 => some (Value.case { name := "option", count := 2 } 0 Value.empty)
+
+case neg
+a : Value
+val✝ : Int
+h : decZ a = some val✝
+n : Nat
+hn : ¬n = 0
+⊢ ((program.value 12 [Value.tuple []]).bind fun x =>
+      match x, Value.nat 1 with
+      | Value.nat x, Value.nat y =>
+        if x < y then some (Value.nat 0)
+        else
+          if x = y then
+            (program.value 50 [Value.nat 0]).bind fun x =>
+              match x, Value.nat 1 with
+              | Value.nat x, Value.nat y =>
+                if x < y then some (Value.nat 1) else if x = y then some (Value.nat 0) else some (Value.nat 1)
+              | x, x_1 => some (Value.case { name := "option", count := 2 } 0 Value.empty)
+          else some (Value.nat 0)
+      | x, x_1 => some (Value.case { name := "option", count := 2 } 0 Value.empty)) =
+    (program.value 12 [Value.tuple []]).bind fun w =>
+      match w, Value.nat 1 with
+      | Value.nat x, Value.nat y =>
+        if x < y then some (Value.nat 0) else if x = y then some (Value.nat 1) else some (Value.nat 0)
+      | x, x_1 => some (Value.case { name := "option", count := 2 } 0 Value.empty)
+Shelf/Poly/ShapeExtract.lean:87:5: error: unknown tactic
+Shelf/Poly/ShapeExtract.lean:80:2: error: unsolved goals
+case pos
+i : Int
+as : List Int
+right✝ : Canon as
+ht : program.value 12 [pl as] = some (Value.nat 1)
+h : program.value 12 [Value.tuple [z i, pl as]] = some (Value.nat 1)
+h0 : ¬Value.tuple [z i, pl as] = Value.tuple []
+hv : some (Value.nat 1) = some (Value.nat (if Canon (i :: as) then 1 else 0))
+⊢ Canon (i :: as)
+Shelf/Poly/ShapeExtract.lean:76:43: error: unsolved goals
+case neg
+v : Value
+h : program.value 12 [v] = some (Value.nat 1)
+h0 : ¬v = Value.tuple []
+h2 : ¬∃ a t, v = Value.tuple [a, t]
+⊢ ∃ as, v = pl as ∧ Canon as
+'LoomE3.Poly12.IntList.valid_extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.974s
+user	0m1.874s
+sys	0m0.150s

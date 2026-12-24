@@ -1,0 +1,38 @@
+Shelf/Poly/Monic.lean:37:6: error: No goals to be solved
+Shelf/Poly/Monic.lean:44:6: error: unsolved goals
+case pos
+h1 : Value.case { name := "zrow", count := 2 } 0 (Value.nat 1) = z 1
+a b : Int
+bs : List Int
+ht✝ : program.value 12 [pl (a :: b :: bs)] = some (Value.nat (if Canon (a :: b :: bs) then 1 else 0))
+ht : program.value 14 [Value.tuple [z a, pl (b :: bs)]] = some (z ((a :: b :: bs).getLastD 0))
+hq :
+  ((program.value 3 [z ((a :: b :: bs).getLastD 0), z 1]).bind fun w => program.value 51 [w]) =
+    some (Value.nat (if (a :: b :: bs).getLastD 0 = 1 then 1 else 0))
+h : (a :: b :: bs).getLastD 0 = 1
+hc : Canon (a :: b :: bs)
+⊢ ((((program.value 14 [Value.tuple [z a, Value.tuple [z b, pl bs]]]).bind fun v => some [v, z 1]).bind
+              (program.value 3)).bind
+          fun v => some [v]).bind
+      (program.value 51) =
+    some (Value.nat (if (b :: bs).getLast?.getD 0 = 1 then 1 else 0))
+Shelf/Poly/Monic.lean:48:20: error: `simp` made no progress
+Shelf/Poly/Monic.lean:48:20: error: `simp` made no progress
+Shelf/Poly/Monic.lean:49:8: error: unsolved goals
+case neg
+h1 : Value.case { name := "zrow", count := 2 } 0 (Value.nat 1) = z 1
+a b : Int
+bs : List Int
+ht✝ : program.value 12 [pl (a :: b :: bs)] = some (Value.nat (if Canon (a :: b :: bs) then 1 else 0))
+ht : program.value 14 [Value.tuple [z a, pl (b :: bs)]] = some (z ((a :: b :: bs).getLastD 0))
+hq :
+  ((program.value 3 [z ((a :: b :: bs).getLastD 0), z 1]).bind fun w => program.value 51 [w]) =
+    some (Value.nat (if (a :: b :: bs).getLastD 0 = 1 then 1 else 0))
+h : ¬(a :: b :: bs).getLastD 0 = 1
+hc : ¬Canon (a :: b :: bs)
+⊢ ¬(b :: bs).getLast?.getD 0 = 1
+'LoomE3.Poly12.IntList.monic_extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.116s
+user	0m1.024s
+sys	0m0.088s

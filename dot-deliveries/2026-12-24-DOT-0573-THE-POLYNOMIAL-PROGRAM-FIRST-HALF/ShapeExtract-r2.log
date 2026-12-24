@@ -1,0 +1,34 @@
+Shelf/Poly/ShapeExtract.lean:95:36: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 0
+where
+ b := ↑(sizeOf t)
+ c := ↑(sizeOf v)
+v : Value
+h✝⁴ : program.value 12 [v] = some (Value.nat 1)
+a✝ :
+  ∀ (y : (v : Value) ×' program.value 12 [v] = some (Value.nat 1)),
+    InvImage (fun x1 x2 => x1 < x2) (fun x => PSigma.casesOn x fun v h => sizeOf v) y ⟨v, h✝⁴⟩ →
+      ∃ as, y.1 = pl as ∧ Canon as
+h0✝¹ : ¬v = Value.tuple []
+h2 : ∃ a t, v = Value.tuple [a, t]
+a : Value
+h✝³ : ∃ t, v = Value.tuple [a, t]
+t : Value
+h✝² : v = Value.tuple [a, t]
+h✝¹ : program.value 12 [Value.tuple [a, t]] = some (Value.nat 1)
+h0✝ : ¬Value.tuple [a, t] = Value.tuple []
+left✝ : ∃ i, a = z i
+ht : program.value 12 [t] = some (Value.nat 1)
+i : Int
+h✝ : a = z i
+h : program.value 12 [Value.tuple [z i, t]] = some (Value.nat 1)
+h0 : ¬Value.tuple [z i, t] = Value.tuple []
+⊢ sizeOf t < sizeOf v
+'LoomE3.Poly12.IntList.valid_extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.031s
+user	0m1.865s
+sys	0m0.151s

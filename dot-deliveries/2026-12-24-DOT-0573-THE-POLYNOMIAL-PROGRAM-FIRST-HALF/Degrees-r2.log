@@ -1,0 +1,18 @@
+Shelf/Poly/Degrees.lean:37:4: error: unsolved goals
+case neg
+f : List Nat
+fs : List (List Nat)
+ih : ∀ (k : Nat), program.value 45 [fl fs, Value.nat k] = some (natBool (allowDegree fs k))
+k : Nat
+ht : ∀ (j : Nat), program.value 45 [vl (List.map nl fs), Value.nat j] = some (natBool (allowDegree fs j))
+hk : ¬k = 0
+h1 : allowDegree fs k = false
+h2 : allowDegree fs (k - (f.length - 1)) = true
+h3 : k + 1 < f.length
+⊢ (if f.length - 1 < k then some (Value.nat 1)
+    else if f.length - 1 = k then some (Value.nat 1) else some (Value.nat 0)) =
+    some (Value.nat (if f.length ≤ k + 1 then 1 else 0))
+
+real	0m2.088s
+user	0m1.868s
+sys	0m0.229s

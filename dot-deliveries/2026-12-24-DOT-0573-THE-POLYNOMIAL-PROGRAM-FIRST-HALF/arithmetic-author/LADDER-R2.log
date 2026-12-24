@@ -1,0 +1,107 @@
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:10:5: warning: Variable name `h0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:11:10: warning: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:55:24: warning: This simp argument is unused:
+  Nat.mul_mod
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Nat.add_mod]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:79:89: warning: `if_true` has been deprecated: Use `ite_true` instead
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:82:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:82:4: error: unsolved goals
+case pos.inl
+n step w : Nat
+hs : 0 < step
+unfold :
+  ladderN n step w =
+    if step ≤ n then
+      let v := ladderN n (step + step) (w + w);
+      if step ≤ v.snd then (v.fst + w, v.snd - step) else v
+    else (0, n)
+h : step ≤ n
+r :
+  program.value 4 [Value.nat n, Value.nat (step + step), Value.nat (w + w)] =
+    some (pairVal (ladderN n (step + step) (w + w)))
+hlt : step < n
+⊢ (if step < (ladderN n (step + step) (w + w)).snd then
+      some
+        (Value.tuple
+          [Value.nat ((ladderN n (step + step) (w + w)).fst + w),
+            Value.nat ((ladderN n (step + step) (w + w)).snd - step)])
+    else
+      if step = (ladderN n (step + step) (w + w)).snd then
+        some
+          (Value.tuple
+            [Value.nat ((ladderN n (step + step) (w + w)).fst + w),
+              Value.nat ((ladderN n (step + step) (w + w)).snd - step)])
+      else
+        some
+          (Value.tuple
+            [Value.nat (ladderN n (step + step) (w + w)).fst, Value.nat (ladderN n (step + step) (w + w)).snd])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if step ≤ (ladderN n (step + step) (w + w)).snd then
+                ((ladderN n (step + step) (w + w)).fst + w, (ladderN n (step + step) (w + w)).snd - step)
+              else ladderN n (step + step) (w + w)).fst,
+          Value.nat
+            (if step ≤ (ladderN n (step + step) (w + w)).snd then
+                ((ladderN n (step + step) (w + w)).fst + w, (ladderN n (step + step) (w + w)).snd - step)
+              else ladderN n (step + step) (w + w)).snd])
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:83:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:83:41: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+<cloud-scratch>/q0573/arithmetic-author/Ladder.lean:83:4: error: unsolved goals
+case pos.inr
+n step w : Nat
+hs : 0 < step
+unfold :
+  ladderN n step w =
+    if step ≤ n then
+      let v := ladderN n (step + step) (w + w);
+      if step ≤ v.snd then (v.fst + w, v.snd - step) else v
+    else (0, n)
+h : step ≤ n
+r :
+  program.value 4 [Value.nat n, Value.nat (step + step), Value.nat (w + w)] =
+    some (pairVal (ladderN n (step + step) (w + w)))
+heq : step = n
+⊢ (if step < (ladderN n (step + step) (w + w)).snd then
+      some
+        (Value.tuple
+          [Value.nat ((ladderN n (step + step) (w + w)).fst + w),
+            Value.nat ((ladderN n (step + step) (w + w)).snd - step)])
+    else
+      if step = (ladderN n (step + step) (w + w)).snd then
+        some
+          (Value.tuple
+            [Value.nat ((ladderN n (step + step) (w + w)).fst + w),
+              Value.nat ((ladderN n (step + step) (w + w)).snd - step)])
+      else
+        some
+          (Value.tuple
+            [Value.nat (ladderN n (step + step) (w + w)).fst, Value.nat (ladderN n (step + step) (w + w)).snd])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if step ≤ (ladderN n (step + step) (w + w)).snd then
+                ((ladderN n (step + step) (w + w)).fst + w, (ladderN n (step + step) (w + w)).snd - step)
+              else ladderN n (step + step) (w + w)).fst,
+          Value.nat
+            (if step ≤ (ladderN n (step + step) (w + w)).snd then
+                ((ladderN n (step + step) (w + w)).fst + w, (ladderN n (step + step) (w + w)).snd - step)
+              else ladderN n (step + step) (w + w)).snd])
+
+real	0m1.184s
+user	0m1.081s
+sys	0m0.112s
