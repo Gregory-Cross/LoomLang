@@ -1,12 +1,12 @@
 diff --git a/contrib/second-set/README.md b/contrib/second-set/README.md
 new file mode 100644
-index 0000000..62e6c42
+index 0000000..77c360a
 --- /dev/null
 +++ b/contrib/second-set/README.md
 @@ -0,0 +1,65 @@
 +# A second set of tests for evaluators of edition 3
 +
-+**The [frozen set](../../compiler/m2/editions/E3/tests/README.md) decides whether an evaluator follows edition 3. This set only helps.** It has 69 programs for places where the frozen set is thin: tuples of more than 7 fields, numbers of more than 66 binary digits, loops of more than 500 turns, long names. Run the frozen set first. If this set fails and the frozen one passes, the [page of the edition](../../compiler/m2/editions/E3/EDITION.md) says who is right.
++**The [frozen set](../../compiler/m2/editions/E3/tests/README.md) decides whether an evaluator follows edition 3. This set only helps.** It has 69 programs for places where the frozen set is thin: tuples of more than 7 fields, numbers of more than 66 binary digits, loops of more than 500 turns, long names. Run the frozen set first; its README has the commands. If only this set fails, look the place up on the [page of the edition](../../compiler/m2/editions/E3/EDITION.md): your evaluator may have a fault that the frozen set doesn't reach, or an answer here may be wrong.
 +
 +## Run it
 +
@@ -35,7 +35,7 @@ index 0000000..62e6c42
 +
 +## If a run differs
 +
-+`python3 -B run.py --case let-11 -- PROGRAM` runs one program. `answers.jsonl` has a line for each, with what it tests, and for each observer the length and SHA-256 of the record and the `answer`: result or stop, and the `[work, construction]` paid in all. If your evaluator writes no records, as [the one in Rust](../evaluator-rust/REPORT.md), it can't pass here, but you can compare its results and prices with these answers.
++`python3 -B run.py --case let-11 -- PROGRAM` runs the case `let-11` alone. This set stores no whole records. To see where yours differs, run the same document on the reference evaluator and compare the two outputs. `answers.jsonl` has a line for each, with what it tests, and for each observer the length and SHA-256 of the record and the `answer`: result or stop, and the `[work, construction]` paid in all. If your evaluator writes no records, as [the one in Rust](../evaluator-rust/REPORT.md), it can't pass here, but you can compare its results and prices with these answers.
 +
 +More options: `--observer ordinary`, `--timeout SECONDS` (else 20 for a run, 60 for the two loops), `--max-bytes N`, `--jsonl`. The runner doesn't limit memory. `python3 -B test_runner.py` tests the runner itself. The runner was used on Linux only.
 +
