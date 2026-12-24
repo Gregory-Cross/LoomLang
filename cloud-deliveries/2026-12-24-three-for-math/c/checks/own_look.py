@@ -35,4 +35,4 @@ for t in range(60):
     if t%2:W=[bit(n) for _ in W]
     w=bit(m);x=(n,G,d,0,(w,bit(n)),tuple(W));g=f13(n,m,d);a,paid,_=run3(x,P13,g);n13+=1
     if type(a) is tuple:bad.append((x,a))
-print(n9,'runs of 09 and',n13,'of 13 with exactly the formula:',len(bad),'without an answer');print(bad[:2])
+print('150 runs of 09 (paid pair read in',n9,') and',n13,'of 13 with exactly the formula:',len(bad),'without an answer');print(bad[:2])
