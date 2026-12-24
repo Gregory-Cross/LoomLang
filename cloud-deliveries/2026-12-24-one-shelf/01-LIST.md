@@ -12,7 +12,7 @@ PROPOSED, and written before anything was joined. Facts are SOURCE, from the rep
 | `19-primes-below` | count-flow-shelf (18 there) | An answer computed, not checked: the sieve that everybody learned at school |
 | `10-pell-least-solution/edition-4` | count-flow-shelf | No new entry in the table: the same question on the same page, once for each edition |
 
-**Numbers.** 17 numbers were given twice or three times. 16, 17 and 18 stay with the branch whose proofs name them, and the sieve, which came last, becomes 19.
+**Numbers.** 16, 17 and 18 were each given to more than one program. 16, 17 and 18 stay with the branch whose proofs name them, and the sieve, which came last, becomes 19.
 
 ## What stays out, and why
 
