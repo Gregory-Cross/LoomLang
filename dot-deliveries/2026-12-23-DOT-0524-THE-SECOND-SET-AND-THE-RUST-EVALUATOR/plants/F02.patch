@@ -1,0 +1,11 @@
+--- a/src/machine.rs
++++ b/src/machine.rs
+@@ -342,7 +342,7 @@
+                 Ok(code.orders[prices::order(x.cmp(y))].clone())
+             }
+             (Primitive::Get, Value::Tuple(tuple), Value::Natural(i)) => {
+-                let field = i.as_u64().and_then(|i| tuple.fields.get(usize::try_from(i).ok()?));
++                let field = i.as_u64().and_then(|i| tuple.fields.get(usize::from(i as u16)));
+                 let work = match field {
+                     Some(_) => prices::get_inside(i.bits()),
+                     None => prices::wrong_kind(left.contribution(), right.contribution()),

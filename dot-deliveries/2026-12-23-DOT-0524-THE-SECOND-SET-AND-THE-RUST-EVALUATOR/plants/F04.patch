@@ -1,0 +1,11 @@
+--- a/src/nat.rs
++++ b/src/nat.rs
+@@ -194,7 +194,7 @@
+             return x.cmp(y);
+         }
+         let (a, b) = (self.limbs(), other.limbs());
+-        a.len().cmp(&b.len()).then_with(|| a.iter().rev().cmp(b.iter().rev()))
++        a.len().cmp(&b.len()).then_with(|| a.iter().rev().take(a.len().saturating_sub(1)).cmp(b.iter().rev().take(b.len().saturating_sub(1))))
+     }
+ }
+ 

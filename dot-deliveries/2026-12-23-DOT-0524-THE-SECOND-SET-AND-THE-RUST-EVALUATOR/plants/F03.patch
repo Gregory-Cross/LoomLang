@@ -1,0 +1,11 @@
+--- a/src/nat.rs
++++ b/src/nat.rs
+@@ -58,7 +58,7 @@
+         if let (Nat::Small(x), Nat::Small(y)) = (self, other) {
+             return match x.checked_add(*y) {
+                 Some(sum) => Nat::Small(sum),
+-                None => Nat::from_limbs(vec![x.wrapping_add(*y), 1]),
++                None => Nat::Small(x.wrapping_add(*y)),
+             };
+         }
+         let (mut long, mut short) = (self.limbs(), other.limbs());

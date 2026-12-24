@@ -1,0 +1,13 @@
+--- a/src/output.rs
++++ b/src/output.rs
+@@ -37,8 +37,8 @@
+                 out.write_all(b"]")
+             }
+             Out::Object(members) => {
+-                let mut members: Vec<_> = members.iter().collect();
+-                members.sort_by_key(|(name, _)| *name);
++                let unordered: std::collections::HashMap<_, _> = members.iter().map(|(k,v)| (*k,v)).collect();
++                let members: Vec<_> = unordered.into_iter().collect();
+                 out.write_all(b"{")?;
+                 for (i, (name, value)) in members.into_iter().enumerate() {
+                     if i > 0 {

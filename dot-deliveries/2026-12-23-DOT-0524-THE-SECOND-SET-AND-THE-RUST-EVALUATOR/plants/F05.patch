@@ -1,0 +1,11 @@
+--- a/src/machine.rs
++++ b/src/machine.rs
+@@ -301,7 +301,7 @@
+                 let sum = self.operands[first..].iter().map(|v| u128::from(v.contribution())).sum();
+                 let (work, construction) = prices::tuple(sum, sites.len() as u64);
+                 self.pay(site, work, construction)?;
+-                Ok(Value::tuple(self.operands.drain(first..).collect()))
++                Ok(Value::tuple(self.operands.drain(first..).take(sites.len().saturating_sub(1)).collect()))
+             }
+             Operation::Local(_)
+             | Operation::Literal(_)
