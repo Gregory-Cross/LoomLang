@@ -23,6 +23,7 @@ use machine::{Axis, End, Machine, Outcome, Watch};
 use nat::Nat;
 use output::{pair, Members, Out};
 use record::{Observer, TooLong};
+use std::cmp::Ordering;
 use std::ffi::OsString;
 use std::io::{self, BufWriter, Read, Write};
 use std::process::ExitCode;
@@ -46,8 +47,8 @@ Standard output has to be open for writing. If a write to it fails midway, a par
 of the record can be left there, with exit code 1.
 
 Exit codes: 0 the run ended or has a report before entry, 1 the command, a file or a write failed,
-2 the document is refused or does not have BYTES bytes, 3 one of the three limits was reached,
-or the memory was too small for the record.";
+2 the document is refused, or BYTES is not its number of bytes in plain digits, 3 one of the three
+limits was reached, or the memory was too small for the record.";
 
 struct Options {
     linked_exact: bool,
@@ -126,18 +127,34 @@ fn output() -> io::Result<impl Write> {
     Ok(io::stdout().lock())
 }
 
+/// The bytes of standard input, if there are as many as BYTES says.
+fn exactly(bytes: &str) -> Result<Vec<u8>, Failure> {
+    // Rust also reads a number with a plus or with zeros in front, but it does not write one so.
+    let Some(wanted) = bytes.parse().ok().filter(|wanted: &u64| wanted.to_string() == bytes) else {
+        let message = format!("BYTES has to be a plain number below 2^64, not \"{bytes}\"");
+        return Err(Failure::Refused(message));
+    };
+    let mut text = Vec::new();
+    // One more shows that there are too many. The input may be endless.
+    let found = io::stdin().take(wanted.saturating_add(1)).read_to_end(&mut text)? as u64;
+    match found.cmp(&wanted) {
+        Ordering::Equal => Ok(text),
+        Ordering::Less => {
+            Err(Failure::Refused(format!("{found} bytes on standard input, not {wanted}")))
+        }
+        Ordering::Greater => {
+            Err(Failure::Refused(format!("more than {wanted} bytes on standard input")))
+        }
+    }
+}
+
 /// Prints the event record of the document on standard input. It begins only when the record is whole,
 /// but a write that fails midway leaves a part.
 fn record(observer: Observer, bytes: &str) -> Result<(), Failure> {
     // First the output, since the exit after a failed allocation asks for the buffer of Rust's own.
     let mut out = output()?;
     memory::end_when_exhausted();
-    let mut text = Vec::new();
-    io::stdin().read_to_end(&mut text)?;
-    if text.len().to_string() != bytes {
-        let found = text.len();
-        return Err(Failure::Refused(format!("{found} bytes on standard input, not {bytes}")));
-    }
+    let text = exactly(bytes)?;
     let document = Document::read(&text).map_err(Refusal::Reader)?;
     let start = Start::read(document.root())?;
     let parts = match admission::decide(&start, observer == Observer::LinkedExact)? {

@@ -298,7 +298,11 @@ BUGS = [
      "members.sort_by_key(|(name, _)| *name);",
      "members.sort_by_key(|(name, _)| name.encode_utf16().collect::<Vec<_>>());"),
     ("main.rs", "the number of bytes is not checked",
-     "if text.len().to_string() != bytes {", "if bytes.is_empty() {"),
+     "match found.cmp(&wanted) {", "match found.cmp(&found) {"),
+    ("main.rs", "nobody looks for more bytes than the stated number",
+     "wanted.saturating_add(1)", "wanted"),
+    ("main.rs", "the number of bytes may have a sign, or zeros in front",
+     "wanted.to_string() == bytes", "true"),
 ]
 
 
@@ -461,6 +465,7 @@ def special():
     n = len(document)
     for size in (n, n - 1, n + 1, f"0{n}", f"+{n}", f"{n} ", f"{n}.0", "", "x", -n, 0, n + 2**64):
         yield "number of bytes", document, "ordinary", str(size)
+    yield "number of bytes", document + b"\n", "ordinary", str(n)
     start = json.loads(document)
     start["admissions"] = {"h": "v99998"}
     for wrap in (lambda inner: ["tuple", [inner]], lambda inner: ["case", "option", 2, 1, inner]):

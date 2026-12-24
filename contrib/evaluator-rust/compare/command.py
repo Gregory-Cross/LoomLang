@@ -45,6 +45,18 @@ def cases(folder):
                 code, _, message = call(arguments, small, file)
             yield f"{what} for an output {where}", (code, message != ""), (1, True)
 
+    count = len(canonical(start()))
+    form = ["any/key", "ordinary", "program-stdin"]
+    for bytes, words in (
+        (count - 1, f"more than {count - 1} bytes on standard input"),
+        (count + 1, f"{count} bytes on standard input, not {count + 1}"),
+        *((other, f'BYTES has to be a plain number below 2^64, not "{other}"')
+          for other in (f"0{count}", f"+{count}", f"-{count}", f"{count}.0", "abc", "", 2**64)),
+    ):
+        yield f"{count} bytes, and BYTES is {bytes}", call([*form, str(bytes)], small), (2, b"", words + "\n")
+    yield "an input without end, and BYTES is 100", call([*form, "100"], "/dev/zero", memory=50), (
+        2, b"", "more than 100 bytes on standard input\n")
+
     endless.write_bytes(canonical(ENDLESS))
     form = record(canonical(ENDLESS))
     code, whole, message = call(form, endless)
