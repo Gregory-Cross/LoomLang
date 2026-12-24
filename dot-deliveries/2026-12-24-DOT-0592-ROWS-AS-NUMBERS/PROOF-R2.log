@@ -1,0 +1,131 @@
+<scratch>/q0592/delivery/PackedProof.lean:37:8: warning: This simp argument is unused:
+  nrows
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:83:39: warning: `if_false` has been deprecated: Use `ite_false` instead
+<scratch>/q0592/delivery/PackedProof.lean:80:17: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eq_ask, tr, parity, onCase]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:83:84: warning: This simp argument is unused:
+  ite_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eq_ask, Nat.succ_ne_zero, if_false, Option.bind_some, onCase, tr, ite_true, Nat.reduceEqDiff,
+    sub_nat, shr_nat, band_nat, bxor_nat, Nat.add_sub_cancel]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:83:94: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eq_ask, Nat.succ_ne_zero, if_false, Option.bind_some, onCase, tr, ite_true, ite_false, sub_nat,
+    shr_nat, band_nat, bxor_nat, Nat.add_sub_cancel]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:97:2: error: unsolved goals
+case pos
+rs : List Nat
+n x i : Nat
+hi : i < rs.length
+he : dot n rs[i] x = rs[i].testBit n
+⊢ ((program.value (bitNat false) [Value.nat (bitNat (rs[i].testBit n)), Value.nat (bitNat (rs[i].testBit n))]).bind
+      fun w =>
+      match w with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if bitNat false = j then some (Value.case { name := "truth", count := 2 } (bitNat false) (Value.tuple []))
+          else
+            if 1 = j then program.value 5 [nrows rs, Value.nat rs.length, Value.nat n, Value.nat x, Value.nat (i + 1)]
+            else none
+        else some Value.none
+      | x => some Value.none) =
+    program.value 5 [nrows rs, Value.nat rs.length, Value.nat n, Value.nat x, Value.nat (i + 1)]
+<scratch>/q0592/delivery/PackedProof.lean:98:2: error: unsolved goals
+case neg
+rs : List Nat
+n x i : Nat
+hi : i < rs.length
+he : ¬dot n rs[i] x = rs[i].testBit n
+hne : bitNat (dot n rs[i] x) ≠ bitNat (rs[i].testBit n)
+⊢ ((program.value (bitNat false) [Value.nat (bitNat (dot n rs[i] x)), Value.nat (bitNat (rs[i].testBit n))]).bind
+      fun w =>
+      match w with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if bitNat false = j then some (Value.case { name := "truth", count := 2 } (bitNat false) (Value.tuple []))
+          else
+            if 1 = j then program.value 5 [nrows rs, Value.nat rs.length, Value.nat n, Value.nat x, Value.nat (i + 1)]
+            else none
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+<scratch>/q0592/delivery/PackedProof.lean:95:28: warning: This simp argument is unused:
+  eq_sem
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.false_xor, Option.bind_some, eq_ask, ← bitNat_rhs, ← dot_parity]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:95:52: warning: This simp argument is unused:
+  eq_ask
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.false_xor, eq_sem, Option.bind_some, ← bitNat_rhs, ← dot_parity]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:97:13: warning: This simp argument is unused:
+  onCase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, tr, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:97:20: warning: This simp argument is unused:
+  tr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, onCase, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:97:23: warning: This simp argument is unused:
+  no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, onCase, tr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:99:13: warning: This simp argument is unused:
+  hne
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, onCase, tr, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:99:17: warning: This simp argument is unused:
+  onCase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, hne, tr, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:112:4: error: Dependent elimination failed: Failed to solve equation
+  "linear" = "truth"
+<scratch>/q0592/delivery/PackedProof.lean:118:11: error: Application type mismatch: The argument
+  n
+has type
+  Nat
+but is expected to have type
+  Program
+in the application
+  Solves n
+
+real	0m2.353s
+user	0m1.871s
+sys	0m0.480s

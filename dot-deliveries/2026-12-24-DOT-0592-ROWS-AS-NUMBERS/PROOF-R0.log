@@ -1,0 +1,68 @@
+<scratch>/q0592/delivery/PackedProof.lean:23:44: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 0
+where
+ a := ↑m
+ b := ↑n
+<scratch>/q0592/delivery/PackedProof.lean:32:8: warning: This simp argument is unused:
+  nrows
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:43:66: error: unsolved goals
+G : Value
+m lim : Nat
+h : Is Yes (program.value 3 [G, Value.nat m, Value.nat 0, Value.nat lim])
+i : Nat
+⊢ m ≤ i ∨
+      i < m ∧
+        (∃ m, G⟦i⟧ = Value.nat m ∧ m < lim) ∧
+          Is Yes (program.value 3 [G, Value.nat m, Value.nat (i + 1), Value.nat lim]) ↔
+    i < m ∧
+        (∃ m, G⟦i⟧ = Value.nat m ∧ m < lim) ∧
+          Is Yes (program.value 3 [G, Value.nat m, Value.nat (i + 1), Value.nat lim]) ∨
+      i = m
+<scratch>/q0592/delivery/PackedProof.lean:61:8: error: unsolved goals
+case zero
+v : Nat
+a : Bool
+⊢ (onCase { name := "truth", count := 2 } (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) fun v_1 j =>
+      if 0 = j then
+        program.value 4
+          [(primEvent PrimOp.sub (Value.nat 0) (Value.nat 1)).snd,
+            (primEvent PrimOp.shr (Value.nat v) (Value.nat 1)).snd,
+            (primEvent PrimOp.bxor (Value.nat (bitNat a)) (primEvent PrimOp.band (Value.nat v) (Value.nat 1)).snd).snd]
+      else if 1 = j then some (Value.nat (bitNat a)) else none) =
+    some (Value.nat (bitNat a))
+<scratch>/q0592/delivery/PackedProof.lean:66:39: warning: `if_false` has been deprecated: Use `ite_false` instead
+<scratch>/q0592/delivery/PackedProof.lean:63:17: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eq_ask, tr, parity]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:66:84: warning: This simp argument is unused:
+  ite_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eq_ask, Nat.succ_ne_zero, if_false, Option.bind_some, onCase, tr, ite_true, Nat.reduceEqDiff,
+    sub_nat, shr_nat, band_nat, bxor_nat, Nat.add_sub_cancel]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<scratch>/q0592/delivery/PackedProof.lean:66:94: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eq_ask, Nat.succ_ne_zero, if_false, Option.bind_some, onCase, tr, ite_true, ite_false, sub_nat,
+    shr_nat, band_nat, bxor_nat, Nat.add_sub_cancel]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m1.642s
+user	0m1.286s
+sys	0m0.362s
