@@ -1,0 +1,21 @@
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -48,7 +48,7 @@
+ 
+ ## A choice and a loop
+ 
+-Edition 3 can add, subtract and compare, but has no multiplication primitive. Edition 4 adds multiplication, division, shifts and bitwise operations. [times.json](times.json) multiplies by adding again and again. In words:
++Edition 3 can add, subtract and compare, but has no multiplication primitive. Proposed Edition 4 adds multiplication, division, shifts and bitwise operations. [times.json](times.json) multiplies by adding again and again. In words:
+ 
+ ```text
+ times(a, n) = if n = 0 then 0 else a + times(a, n − 1)
+@@ -73,7 +73,7 @@
+ - Each site is used in one place. To read `n` twice, write two sites, like `n1` and `n2`; they may name the same parameter or pool entry. (Only the two operands of one `prim` may be the same site.)
+ - Every site must be used.
+ - A site and a parameter of the same definition can't have the same name.
+-- A `case_of` can't be an operand of `prim`, `length` or `get`, and neither can a `let` that ends in one. Put it into a definition of its own and call that. It may be an argument of a `call`, or a part of a `tuple` or a `case`.
++- A `case_of` can't be an operand of `prim`, `length` or `get`, and neither can a `let` that ends in one. Put it into a definition of its own and call that. It may be an argument of a `call`, or a part of a `tuple` or a `case`. You may also bind its result with a `let` and read the bound local as an operand. For E4, `get` can take the tuple returned by a `divmod` primitive directly; the restriction is on analysis, not every composed expression.
+ 
+ ## Now your own
+ 

@@ -1,0 +1,21 @@
+diff --git a/docs/start/SHEET.md b/docs/start/SHEET.md
+--- a/docs/start/SHEET.md
++++ b/docs/start/SHEET.md
+@@ -2,7 +2,7 @@
+ 
+ *Which expressions are there, and what do they cost?*
+ 
+-A sheet to look things up in. An **edition** is one fixed set of rules and prices. This sheet describes Edition 3, which is [frozen](../../compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong. For proposed Edition 4 use profile `a4-pair` and the [Edition 4 words](../../compiler/m2/editions/E4/WORDS.md); it adds seven primitives and their prices without changing Edition 3.
++A sheet to look things up in. An **edition** is one fixed set of rules and prices. This sheet describes Edition 3, which is [frozen](../../compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong. For proposed Edition 4 use profile `a4-pair` and the [Edition 4 words](../../compiler/m2/editions/E4/WORDS.md) and [rules](../../compiler/m2/editions/E4/EDITION.md); those E4 rules govern E4, and the proposed edition adds seven primitives and their prices without changing Edition 3.
+ 
+ ## Values, and how the pool writes them
+ 
+@@ -89,7 +89,7 @@
+ | Member | What to write |
+ |---|---|
+ | `batch`, `start` | any two names; together they name the run |
+-| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules; `a4-pair` adds the seven E4 primitives. Leave `export`, `schedule` and `scope` as they are. |
++| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` selects the available operations and their edition-specific rules and prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules; `a4-pair` adds the seven E4 primitives. Leave `export`, `schedule` and `scope` as they are. |
+ | `offered` | the one name that `admissions` defines |
+ | `selection` | a definition, a site and a count: the one step on which the longer report `linked-exact` gives price and balance. The ordinary report ignores it. To get the longer one, add `linked-exact` at the end of the [`run` command](RUN.md#the-reference-evaluator-on-linux) and read the last line of the record. |
+ | `builtin_pool` | an empty list will do |

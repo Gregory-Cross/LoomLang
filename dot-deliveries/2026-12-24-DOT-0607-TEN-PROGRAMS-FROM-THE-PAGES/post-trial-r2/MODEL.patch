@@ -1,0 +1,20 @@
+diff --git a/docs/start/MODEL.md b/docs/start/MODEL.md
+--- a/docs/start/MODEL.md
++++ b/docs/start/MODEL.md
+@@ -4,7 +4,7 @@
+ 
+ Give the model everything below the line, then your task. Save its answer as `my.json` in the folder `LoomLang`, and run it [as on page 1](RUN.md). This page says again what pages [2](WRITE.md) and [6](SHEET.md) say, because the model gets nothing else.
+ 
+-The template below describes Edition 3. If you want proposed Edition 4, give the model the [Edition 4 words](../../compiler/m2/editions/E4/WORDS.md) and the [Edition 4 rules](../../compiler/m2/editions/E4/EDITION.md) as well, and ask for `a4-pair` instead of `a3b-pair` in the template.
++The template below describes Edition 3. If you want proposed Edition 4, give the model the [Edition 4 words](../../compiler/m2/editions/E4/WORDS.md) and the [Edition 4 rules](../../compiler/m2/editions/E4/EDITION.md) as well, and ask for `a4-pair` instead of `a3b-pair` in the template. For E4, the supplied E4 rules take precedence over conflicting E3 examples or restrictions below; only run on a build that supports that profile.
+ 
+ Test what you get with inputs whose answer you know. A model can get this wrong, and a program that runs isn't yet a right one.
+ 
+@@ -85,6 +85,6 @@
+ - Inside the first branch written in the `case_of` at site s, `["local", "main.s.b0"]` is the content of the case; `b1` in the second. The number is the place in the list, not the number of the case.
+ - *None* is also what you get from an operation on the wrong kind of value, and from `get` with a wrong position. So `length` tells a tuple from other values.
+ - A `case_of`, or a `let` that ends in one, can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that, or bind it with `let` first. A `call` may stand anywhere.
+-- There is no multiplication and no division, and no expression that repeats something. Let a definition call itself with something smaller, and stop at 0 or at the end of the tuple.
++- In Edition 3 there is no multiplication or division primitive; in proposed Edition 4, use its stated primitives. Neither edition has an expression that repeats something. Let a definition call itself with something smaller, and stop at 0 or at the end of the tuple.
+ 
+ Before you answer, check: every site is used once; every literal is in the pool; every call has the right number of arguments; the smallest inputs, 0 and `⟨⟩`, end.

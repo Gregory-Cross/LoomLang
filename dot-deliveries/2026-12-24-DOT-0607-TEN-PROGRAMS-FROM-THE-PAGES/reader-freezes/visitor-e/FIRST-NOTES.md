@@ -1,0 +1,14 @@
+# Frozen first predictions and reasoning
+All starts derived from the supplied revised visitor pages only; compose.py is my own convenience script for converting trees into separate named sites. It does not invoke the evaluator. A Python delimiter error was corrected before generating any start. No Loom program has yet run.
+
+Common: WRITE says “each site is used in one place” and “A value never stands in a site, only its name in the pool.” SHEET's table has exact prim/get/local/let forms. MODEL gives full envelope template and says use a4-pair with E4 pages. LONG-LOOPS says “Trying one input after another. Put them all into the pool ... Then change only the name in admissions between runs.” I used both inputs' pool values and unique natural names; empty is one shared tuple. No arbitrary external input assumptions beyond promised naturals and shapes. Grant 100000/10000, presumed enough for these small examples; exact price not predicted. E4 pages say proposed final but not frozen/installed; these are bounded proposed-edition transport trials.
+- T01 compare two fields using SHEET compare “order.0 less, order.1 equal, order.2 greater” and branch for less; otherwise first. Equality returns either. Predictions 11,13.
+- T02 WORDS product example uses prim mul, SHEET add; expression 3*4+2*7=26 and 3*0+2*9=18.
+- T03 WORDS says divmod gives pair, get 0/1. Compare divisor with zero first, then bind quotient/remainder pair and check remainder: nonzero adds 1 to quotient. 17=5*3+2, returns 4; divisor 0 returns 0. Uncertainty: nested let under case branch should be allowed; SHEET and MODEL describe let and case without analogous prohibition on this nesting.
+- T04 WORDS shift “shr drops low digits,” and digit-by-digit and; shift 90 by 2 gives 22; mask 7 gives 6. Shift 1 by 5 gives 0 then mask 0.
+- T05 SHEET case form and pool empty, sub truncates; guard zero. Results option.0(empty), option.1(8).
+- T06 LONG-LOOPS walk i,sum,list,n with compare less; replace each contribution with bitwise and 1 (WORDS). Count of 1,3,9 gives 3, empty gives 0.
+- T07 LONG-LOOPS “Let nothing wait” and WORDS shr, and; use tail recursion with accumulator and low bit until zero. 45=32+8+4+1 gives 4, zero gives 0.
+- T08 WORDS divmod pair, recurse with b and second field; guard b=0. (48,18)->(18,12)->(12,6)->(6,0). (0,0) returns 0. Uncertainty: nesting a prim as get operand should be allowed (specific restriction only case_of/let ending in one).
+- T09 LONG-LOOPS “Leave early. A branch may be another case_of.” Use i=0, j=length−1 (truncates at 0); while i<j compare endpoints, advance if equal or return 0. Empty and singleton return 1 without get. [1,2,3,2,1] matches both pairs, returns 1; [1,2] mismatches, returns 0.
+- T10 WORDS mul and SHEET compare; branch zero divisor first, then equality of product+remainder and a, then r<b. First 5*3+2=17/2<5 ->1; second 5*2+7=17 but 7>=5 ->0. Explicitly checks, not computes division.

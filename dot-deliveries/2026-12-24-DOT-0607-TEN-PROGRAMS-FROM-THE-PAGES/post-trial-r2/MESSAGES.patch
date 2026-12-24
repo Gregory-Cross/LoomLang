@@ -1,0 +1,23 @@
+diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
+--- a/docs/start/MESSAGES.md
++++ b/docs/start/MESSAGES.md
+@@ -38,8 +38,8 @@
+ |---|---|
+ | `unknown member grnat at …` | Correct the spelling. |
+ | `missing member grant at …` | Add it. [first.json](first.json) shows what it looks like. The next row is an exception. |
+-| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair` for E3, or `a4-pair` for E4. |
+-| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing in `context`, or empty. Write `a3b-pair` there. |
++| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `context.descriptors.profile` first: it is `a3b-pair` or `a3a-pair` for E3, or `a4-pair` for E4. |
++| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `context.descriptors.profile` is missing or empty. Write `a3b-pair` for an E3 start or `a4-pair` for an intended E4 start. |
+ | `this edition defines the label K0 only at …`, `… H0 only at …` | Put `"K0"` back at `canonical` and `"H0"` at `hash`, in `context`. |
+ | `expected a natural at …` | Write a whole number without quotes. |
+ | `expected a string at …` | A name in double quotes belongs here. An expression names a pool entry, never a number. |
+@@ -78,7 +78,7 @@
+ |---|---|
+ | `unadmitted-handle` | The name in `offered` isn't the one in `admissions`. |
+ | `missing-required-grant` | `grant` needs both `W` and `C`. |
+-| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair`. |
++| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair` or `a4-pair`. E4-only primitives need `a4-pair`. |
+ | `choice-descriptor-outside-program`, `undeclared-choice`, `undeclared-analysis-choice`, `undeclared-pattern-choice` | Check the spelling of the choice. If it is your own, declare it in `declarations`, with the same number of cases everywhere. |
+ | `case-number-out-of-range`, `branch-number-out-of-range`, `pattern-alternative-out-of-range` | The number of the case is too large. Cases count from 0. |
+ | `incomplete-case-coverage` | The last part of a `case_of` is `null`, but a case has no branch. |

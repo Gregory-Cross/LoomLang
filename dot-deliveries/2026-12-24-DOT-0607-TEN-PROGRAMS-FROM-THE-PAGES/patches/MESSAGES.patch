@@ -1,0 +1,30 @@
+diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
+--- a/docs/start/MESSAGES.md
++++ b/docs/start/MESSAGES.md
+@@ -3,6 +3,8 @@
+ *My start was refused, or it stopped. What do I change?*
+ 
+ The messages here are those of the reference evaluator on Linux. The playground checks the same rules in words of its own. This page has the slips that a beginner is likely to make, not every message.
++
++These tables include Edition 3 messages. For a start that uses proposed Edition 4 operations, check `context.descriptors.profile` is `a4-pair` and consult the [Edition 4 rules](../../compiler/m2/editions/E4/EDITION.md). Do not change an E4 start back to E3 just to remove an unknown-primitive error.
+ 
+ ## Which ending is it?
+ 
+@@ -36,7 +38,7 @@
+ |---|---|
+ | `unknown member grnat at …` | Correct the spelling. |
+ | `missing member grant at …` | Add it. [first.json](first.json) shows what it looks like. The next row is an exception. |
+-| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair`. |
++| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair` for E3, or `a4-pair` for E4. |
+ | `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing in `context`, or empty. Write `a3b-pair` there. |
+ | `this edition defines the label K0 only at …`, `… H0 only at …` | Put `"K0"` back at `canonical` and `"H0"` at `hash`, in `context`. |
+ | `expected a natural at …` | Write a whole number without quotes. |
+@@ -61,7 +63,7 @@
+ | `argument count at …` | The call has more or fewer arguments than the definition has parameters. |
+ | `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
+ | `unknown pattern form at …` | A pattern begins with `"var"` or `"con"`. |
+-| `unknown E3 primitive at …` | `prim` takes only `add`, `sub` and `compare`. To multiply, use a loop as in [times.json](times.json). |
++| `unknown E3 primitive at …` | `prim` takes only `add`, `sub` and `compare` in E3. To multiply in E3, use a loop as in [times.json](times.json). |
+ | `site main.left has two parents at …` | Two expressions use this site. Write a second one with the same content. |
+ | `parameter name "x" in main at …` | A site has the same name as this parameter. Rename one of them. |
+ | `analysis as a live primitive operand at …` | A `case_of` can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that. |

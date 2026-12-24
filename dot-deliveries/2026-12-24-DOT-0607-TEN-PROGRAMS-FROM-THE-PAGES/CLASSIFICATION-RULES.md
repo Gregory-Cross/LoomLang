@@ -1,0 +1,9 @@
+# Analysis coding (freeze before seeing readers' outcomes)
+Unit = one submitted start execution, including first primary/edge input and later corrected execution. A *try* is one such execution; separately count a task in first-write success only if both specified inputs succeed using identical program definitions (grant/input pool/admission may differ). Expected outputs hidden from participants derive independently from task math. Do not count host transport smoke, lock wait with no evaluator child, or planned unrun starts as tries. Report those separately.
+Categories (first applicable): 
+A. Document/pre-entry refusal with diagnostic, zero event record; distinguish lexical JSON, pool/case/shape/admission, site/tree/scope, operation/profile, analysis placement. 
+B. Admitted run ends outside/no projection, or cap; NOT ANSWER, not programmer error unless explicit evidence. 
+C. Funded stop / unmatched / incorrect type or none, distinguish missing grant from incorrect expression. 
+D. Whole returned wrong expected value, including semantic bug or accidentally constant/hardcoded programme detected by different input; not an evaluator refusal. 
+E. Whole returned expected value with correct accounting and no stop.
+Fewer tries outcome: report first-write passes (# tasks with both first inputs correct and same programme); total actual tries; retries beyond 20 expected primary+edge starts per reader if all attempted. If tasks could not be completed, report denominator and not count unattempted as first-write passes. Compare reader group small absolute results, no statistical significance claimed. Count independently repeated errors by kind and reader-task/attempt, and quote each reader's attribution when available; don't invent a causal attribution from diagnosis alone. Proposed one-sentence repairs based on observed blocker counts; if no observed obstacle, label page contradiction as desk observation, not measured prevention.
