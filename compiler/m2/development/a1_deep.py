@@ -33,7 +33,7 @@ TWINS = [
     ("a selection begins above a free ticket", (ANALYSIS, "to=s->dest,at=r->low;", "to=s->dest,at=im->capacity;"), "arms"),
     ("the way down leaves the innermost frame out", (RECORDS, "        if (frame==f) break;\n", "        if (frame==f || frame->inner==f) break;\n"), "everything waits"),
     ("the way down leaves the entry out", (RECORDS, "    for (;;frame=frame->inner) {\n", "    if (frame!=f) frame=frame->inner;\n    for (;;frame=frame->inner) {\n"), "the entry waits too"),
-    ("a frame keeps its first link", (RECORDS, "frame->caller->inner=(activation *)frame;", "if (!frame->caller->inner) frame->caller->inner=(activation *)frame;"), "the entry waits too"),
+    ("a frame keeps its first link", (RECORDS, "frame->caller->inner=(activation *)frame;", "if (!frame->caller->inner) frame->caller->inner=(activation *)frame;"), "everything waits"),
     ("a form that waits hides the next one below it", (RECORDS, "nodes+q->parent!=above", "!above"), "everything waits"),
     ("a frame waits at the last call, not at its own", (RECORDS, "A1_WAITING(frame->inner))", "f->call)"), "everything waits"),
 ]
