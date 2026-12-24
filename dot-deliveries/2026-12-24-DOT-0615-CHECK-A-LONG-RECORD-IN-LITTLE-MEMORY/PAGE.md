@@ -1,0 +1,7 @@
+# Check a long record: a small accounting check
+
+For a trusted mathematical demonstration, check the paid-event sums while reading one JSON line at a time. `check_accounting.check(file, [work, construction], expected=...)` reads an ordinary, fully committed stream only. Give the allowances and expected arithmetic answer independently; the function returns counts, SHA and totals, never the record. A returned `ACCOUNTING CONSISTENT ONLY` is not a certificate of correct execution. Refused, interrupted, pre-entry or nonordinary runs are outside this trial.
+
+The checker keeps the current available pair, sum paid, count of commits, a hash state and one line (up to 8 MiB). It does not keep or inspect value histories, bindings, derived arithmetic invoices or structural choices. Those are necessary for the full E4 judgement in MEMBERS; they cannot be forgotten merely because the lines are large. A separately verified result helps a trusted demonstration but does not establish which program ran or all its steps. Do not use this as admission, authorization, integrity authentication, or equivalence evidence.
+
+Run `python -B tests.py` beside the checker for a small **synthetic, accounting-only** data exercise. There are no real evaluator captures in the tests. The program producing genuine records must separately finish with exit0; a truncated output is incomplete. No private event data is included in the delivery.

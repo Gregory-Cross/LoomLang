@@ -1,0 +1,4 @@
+PARTIAL. Nine legitimate ordinary accounting-only streams complete including 982667236 bytes; checker RSS11776KiB. No full semantic verifier, no authorization/authentication use, no claim about exact history memory. Six benign graph starts plus scale; twenty synthetic accidental corruption controls reported incomplete. Exact new-file patch only, no base edits. No raw private record data.
+Lessons: Streaming aggregate evidence is cheap; it must not be confused with retaining the semantic state needed to derive every reached line. A clean exit is separate from accounting consistency.
+New ideas: A later edition may offer independently justified retirement summaries tied to live semantic roots, not blindly trusted producer claims; no change to E4 or tariff assumed.
+Independent reader PASS within stated accounting-only scope, own healthy example and three accidental damage controls. Do not promote to full record acceptance.

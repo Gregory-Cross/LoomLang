@@ -1,0 +1,140 @@
+diff --git a/contrib/record-accounting/check_accounting.py b/contrib/record-accounting/check_accounting.py
+new file mode 100644
+--- /dev/null
++++ b/contrib/record-accounting/check_accounting.py
+@@ -0,0 +1,85 @@
++"""Non-adversarial accounting consistency on fully paid ordinary records only.
++Not a semantic verifier or a source identity/authentication test.
++"""
++import hashlib
++import json
++
++MAX_LINE = 8 * 1024 * 1024
++
++class Incomplete(ValueError):
++    pass
++
++def pair(x):
++    if type(x) is not list or len(x) != 2 or any(type(z) is not int or z < 0 for z in x):
++        raise Incomplete('pair is not two nonnegative integers')
++    return tuple(x)
++
++def number(x):
++    if type(x) is not int or x < 0:
++        raise Incomplete('invalid counter')
++    return x
++
++def unique(items):
++    result = {}
++    for key, val in items:
++        if key in result:
++            raise Incomplete('duplicate field')
++        result[key] = val
++    return result
++
++def check(stream, grant, expected=None):
++    """`stream` is a binary file. Returns aggregate consistency statistics only."""
++    left = pair(grant)
++    initial = left
++    count = total = event_count = structure_count = 0
++    paid = (0, 0)
++    final = False
++    digest = hashlib.sha256()
++    max_line = 0
++    while True:
++        raw = stream.readline(MAX_LINE+1)
++        if not raw:
++            break
++        if len(raw)> MAX_LINE or not raw.endswith(b'\n'):
++            raise Incomplete('line cap or incomplete line')
++        if final:
++            raise Incomplete('data after projection')
++        digest.update(raw)
++        count += 1
++        total += len(raw)
++        max_line=max(max_line,len(raw))
++        try:
++            row=json.loads(raw, object_pairs_hook=unique)
++            if type(row) is not dict or row.get('observer') != 'ordinary':
++                raise Incomplete('unsupported observer or shape')
++            kind=row['kind']
++            if kind=='private-event':
++                if row.get('phase') != 'Commit' or 'commit' not in row.get('terminal',{}) or 'stop' in row.get('terminal',{}):
++                    raise Incomplete('only fully committed unstopped events supported')
++                q=pair(row['requested'])
++                d=pair(row['event_debit'])
++                if d!=q or d[0]==0 or pair(row['initial'])!=initial or pair(row['balances_before'])!=left:
++                    raise Incomplete('inconsistent paid event')
++                if number(row['committed_prefix_before'])!=event_count or number(row['committed_prefix_after'])!=event_count+1:
++                    raise Incomplete('inconsistent event counter')
++                left=tuple(x-y for x,y in zip(left,d))
++                paid=tuple(x+y for x,y in zip(paid,d))
++                if min(left)<0 or pair(row['settled'])!=left or pair(row['committed_pair'])!=paid:
++                    raise Incomplete('inconsistent balances')
++                event_count+=1
++            elif kind=='private-structure':
++                structure_count+=1 # unpriced control only, semantics not checked
++            elif kind=='public-projection':
++                p=row['projection']
++                if event_count==0 or type(p) is not dict or 'result' not in p or 'stop' in p or 'failure' in p:
++                    raise Incomplete('unsupported ending')
++                if expected is not None and (type(expected) is not type(p['result']) or expected!=p['result']):
++                    raise Incomplete('result differs from provided expected value')
++                final=True
++            else:
++                raise Incomplete('unsupported line kind')
++        except (KeyError,TypeError,ValueError,UnicodeError) as exc:
++            raise Incomplete(f'line {count}: {type(exc).__name__}: {exc}') from exc
++    if not final:
++        raise Incomplete('missing final projection')
++    return {'status':'ACCOUNTING CONSISTENT ONLY','lines':count,'bytes':total,'events':event_count,'structure':structure_count,'paid':paid,'remaining':left,'max_line_bytes':max_line,'sha256':digest.hexdigest()}
+diff --git a/contrib/record-accounting/tests.py b/contrib/record-accounting/tests.py
+new file mode 100644
+--- /dev/null
++++ b/contrib/record-accounting/tests.py
+@@ -0,0 +1,33 @@
++"""Synthetic ordinary arithmetic accounting exercises, not actual records."""
++import io,json,copy
++from check_accounting import check,Incomplete
++
++def encode(xs):
++    return io.BytesIO(b''.join(json.dumps(x).encode()+b'\n' for x in xs))
++
++def healthy():
++    left=[40,5]; acc=[0,0]; rows=[]
++    for i,(w,c) in enumerate([(1,0),(1,0),(1,0),(33,3)]):
++        after=[left[0]-w,left[1]-c]; acc=[acc[0]+w,acc[1]+c]
++        rows.append(dict(kind='private-event',observer='ordinary',phase='Commit',terminal={'commit':{}},initial=[40,5],balances_before=left,requested=[w,c],event_debit=[w,c],settled=after,committed_pair=acc,committed_prefix_before=i,committed_prefix_after=i+1))
++        left=after
++    rows.append(dict(kind='public-projection',observer='ordinary',projection={'result':7}))
++    return rows
++
++def run():
++    good=healthy(); out=check(encode(good),[40,5],7)
++    assert out['paid']==(36,3)
++    print('healthy arithmetic exercise: consistent')
++    # Each omission/type/value error models ordinary accidental damage to a data field.
++    cases=[]
++    for name in ['requested','event_debit','settled','balances_before','initial','committed_pair','committed_prefix_before','committed_prefix_after']:
++        x=copy.deepcopy(good);del x[0][name];cases.append(('missing '+name,encode(x)))
++    for name,val in [('requested',None),('event_debit',[1]),('settled',[40,5]),('balances_before',[39,5]),('initial',[-1,5]),('committed_pair',[0,0]),('committed_prefix_before',-1),('committed_prefix_after','1')]:
++        x=copy.deepcopy(good);x[0][name]=val;cases.append(('bad data '+name,encode(x)))
++    cases.extend([('duplicate event',encode(good[:1]+good)),('missing ending',encode(good[:-1])),('short last line',io.BytesIO(encode(good).getvalue()[:-1])),('unexpected trailing line',encode(good+[good[-1]]))])
++    assert len(cases)==20
++    for name,stream in cases:
++        try: check(stream,[40,5],7)
++        except Incomplete: print(name+': incomplete')
++        else: raise AssertionError(name)
++if __name__=='__main__':run()
+diff --git a/contrib/record-accounting/README.md b/contrib/record-accounting/README.md
+new file mode 100644
+--- /dev/null
++++ b/contrib/record-accounting/README.md
+@@ -0,0 +1,7 @@
++# Check a long record: a small accounting check
++
++For a trusted mathematical demonstration, check the paid-event sums while reading one JSON line at a time. `check_accounting.check(file, [work, construction], expected=...)` reads an ordinary, fully committed stream only. Give the allowances and expected arithmetic answer independently; the function returns counts, SHA and totals, never the record. A returned `ACCOUNTING CONSISTENT ONLY` is not a certificate of correct execution. Refused, interrupted, pre-entry or nonordinary runs are outside this trial.
++
++The checker keeps the current available pair, sum paid, count of commits, a hash state and one line (up to 8 MiB). It does not keep or inspect value histories, bindings, derived arithmetic invoices or structural choices. Those are necessary for the full E4 judgement in MEMBERS; they cannot be forgotten merely because the lines are large. A separately verified result helps a trusted demonstration but does not establish which program ran or all its steps. Do not use this as admission, authorization, integrity authentication, or equivalence evidence.
++
++Run `python -B tests.py` beside the checker for a small **synthetic, accounting-only** data exercise. There are no real evaluator captures in the tests. The program producing genuine records must separately finish with exit0; a truncated output is incomplete. No private event data is included in the delivery.
