@@ -32,7 +32,7 @@
 
 ## 2. x divided by 0
 
-Today, for numbers ≥ 0, it is ⟨0, x⟩ (decided for edition 4). With *one* kind of number 7 has only one division, so an answer other than ⟨0, x⟩ changes it for 7 too under the new profile: **18 of the 630 runs of edition 4's test set would end otherwise or pay otherwise** ([replay.txt](model/replay.txt)). "⟨0, x⟩ for x ≥ 0 and something else below 0" would be a third rule that nobody can remember. With two kinds the integers can have their own rule.
+Today, for numbers ≥ 0, it is ⟨0, x⟩ (decided for edition 4). With *one* kind of number 7 has only one division, so an answer other than ⟨0, x⟩ changes it for 7 too under the new profile: **18 of the 631 runs of edition 4's test set would end otherwise or pay otherwise** ([replay.txt](model/replay.txt)). "⟨0, x⟩ for x ≥ 0 and something else below 0" would be a third rule that nobody can remember. With two kinds the integers can have their own rule.
 
 | | **⟨0, x⟩** | **"undefined"** | **A stop** |
 |---|---|---|---|
@@ -72,7 +72,7 @@ In short: questions about *divisibility and remainders* want ⟨0, x⟩, questio
 ## 3. `sub`
 
 - **It stays:** sub(3, 5) = 0, and `minus(3, 5)` = −2. No old program changes. Who writes `sub` and means the difference gets 0 without a warning.
-- **It becomes the difference:** one name less. But results can now be as long as y, so `sub` needs more room: its price and its possible constructions change also for 5 − 3. In edition 4's set one of 630 runs gets another result, and each run with a `sub` pays 1 more or, where y is longer than x, more than that. A program copied from an older edition can change its result silently.
+- **It becomes the difference:** one name less. But results can now be as long as y, so `sub` needs more room: its price and its possible constructions change also for 5 − 3. In edition 4's set one of 631 runs gets another result, and each run with a `sub` pays 1 more or, where y is longer than x, more than that. A program copied from an older edition can change its result silently.
 
 **Lean: it stays.**
 

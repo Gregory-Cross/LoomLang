@@ -1,6 +1,6 @@
 # Prices beside those of edition 4
 
-**PROPOSED.** Work of one operation, without reading its operands. "Digits" are binary, the width of the place. Made by [prices.py](model/prices.py) from the model, whose old rows agree with every payment in the 630 runs of edition 4's set. Construction is in every row the digits of the result, 2 for a comparison, 3 more for a division. The last column has the prices of the draft, SOURCE `dot/0632`, its `model.py`.
+**PROPOSED.** Work of one operation, without reading its operands. "Digits" are binary, the width of the place. Made by [prices.py](model/prices.py) from the model, whose old rows agree with every payment in the 631 runs of edition 4's set. Construction is in every row the digits of the result, 2 for a comparison, 3 more for a division. The last column has the prices of the draft, SOURCE `dot/0632`, its `model.py`.
 
 | Operation | digits | edition 4 | 0 or more, both | left negative | right negative | both negative | the draft, both 0 or more |
 |---|---:|---:|---:|---:|---:|---:|---:|

@@ -158,4 +158,4 @@ A decimal is a JSON number with `-` directly before its digits.
 
 **Theorem (INFERENCE, proof in one line).** If every number of a start is 0 or more and no site is a `minus`, then every number of its run is 0 or more: each old operation gives numbers ≥ 0 from numbers ≥ 0. So each event has its old row, and the run has the same results, prices, stops and lines as under `a4-pair`, but for the profile's name.
 
-SOURCE, what was run: the model of this page replays 630 of 630 runs of edition 4's test set: 5,736 events, with payment, refusal, lack, digits read and possible widths ([replay.txt](model/replay.txt)).
+SOURCE, what was run: the model of this page replays 631 of 631 runs of edition 4's test set: 5,740 events, with payment, refusal, lack, digits read and possible widths ([replay.txt](model/replay.txt)).

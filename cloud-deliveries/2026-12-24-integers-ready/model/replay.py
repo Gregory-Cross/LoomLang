@@ -5,6 +5,10 @@ import collections, json, lzma, sys
 import ops
 from run import Run, deep
 
+def start_of(l):
+    try: d = json.loads(l); return d.get('start') if isinstance(d, dict) and isinstance(d.get('start'), str) else None
+    except ValueError: return None
+
 def ranges(q): return [[q_[0], q_[1], q_[2], q_[3]] for q_ in q]
 def of(line): return [[r['position'], r['first'], r['last'], r['sweep']] for r in line]
 
@@ -43,8 +47,8 @@ seen = collections.Counter()
 if __name__ == '__main__':
     folder, zero = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'pair'
     part, parts = map(int, sys.argv[3:5]) if len(sys.argv) > 4 else (0, 1)
-    starts = open(folder + '/starts.jsonl', encoding='utf-8').readlines()[part::parts]
-    names = {json.loads(l).get('start') for l in starts if l.startswith('{"')}
+    starts = open(folder + '/starts.jsonl', encoding='utf-8', newline='\n').readlines()[part::parts]
+    names = {start_of(l) for l in starts}
     recs = {}
     for l in lzma.open(folder + '/records.jsonl.xz', 'rt', encoding='utf-8'):
         if ', "ordinary", ' not in l and '"ordinary",' not in l[:200]: continue
@@ -62,6 +66,6 @@ if __name__ == '__main__':
             else: ok += 1
         return ok, skipped, bad
     ok, skipped, bad = deep(work)
-    print(f'{ok} runs agree, {len(bad)} differ, {skipped} documents that never reach their entry were not run')
+    print(f'{ok} runs agree, {len(bad)} differ, {skipped} documents that are refused or end in a report before the entry were not run')
     for b in bad[:6]: print('DIFFERS', b[0], str(b[1])[:600])
     if zero == 'pair': print(dict(sorted(seen.items())))
