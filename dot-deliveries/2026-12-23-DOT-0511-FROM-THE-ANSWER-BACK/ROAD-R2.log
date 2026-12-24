@@ -1,0 +1,50 @@
+q0511/delivery/LoomE3/Programs/RoadComparison.lean:46:4: error: Tactic `contradiction` failed
+
+case inr
+d a0 x y i mp dp ap p2 p1 q2 q1 odd M Z A : Nat
+rs : List Value
+hrow : rs[i]? = some (Value.tuple [Value.nat M, Value.nat Z, Value.nat A])
+v : Value
+p : Pair
+h :
+  Computes shelf
+    [Value.nat d, Value.nat a0, Value.tuple rs, Value.nat rs.length, Value.nat i, Value.nat mp, Value.nat dp,
+      Value.nat ap, Value.nat p2, Value.nat p1, Value.nat q2, Value.nat q1, Value.nat odd, Value.nat 0, Value.nat x,
+      Value.nat y]
+    (root loopDef) v p
+η : List Value :=
+  [Value.nat d, Value.nat a0, Value.tuple rs, Value.nat rs.length, Value.nat i, Value.nat mp, Value.nat dp,
+    Value.nat ap, Value.nat p2, Value.nat p1, Value.nat q2, Value.nat q1, Value.nat odd, Value.nat 0, Value.nat x,
+    Value.nat y]
+r : Value := Value.tuple [Value.nat M, Value.nat Z, Value.nat A]
+hh : Computes shelf η (Expr.letIn { definition := "loop", occurrence := "s0" } at_loop_s1 at_loop_s4) v p
+pa pb : Pair
+right✝¹ : p = pa + pb
+hg :
+  Computes shelf η at_loop_s1 r (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price)
+ha : Computes shelf η at_loop_s1 r pa
+hb : Computes shelf (r :: η) at_loop_s4 v pb
+hx :
+  Computes shelf (r :: η)
+    (Expr.caseOf { definition := "loop", occurrence := "s4" } at_loop_s5 order
+      [(0, at_loop_s12), (1, at_loop_s14), (2, at_loop_s655)] none)
+    v pb
+ps : Pair
+hlocal : eval oracle 20 (r :: η) at_loop_s5 = some (Answer.value (Value.case order 1 Value.empty))
+q : Pair
+hq : Computes shelf (r :: η) at_loop_s5 (Value.case order 1 Value.empty) q
+hs : Computes shelf (r :: η) at_loop_s5 (Value.case order 1 Value.empty) ps
+hn : some (Control.eval (Value.empty :: r :: η) at_loop_s14) = some (Control.ret Value.none)
+left✝ : v = Value.none
+right✝ : pb = ps
+hh' :
+  analyse (r :: η) order [(0, at_loop_s12), (1, at_loop_s14), (2, at_loop_s655)] none (Value.case order 1 Value.empty) =
+    some (Control.eval (Value.empty :: r :: η) at_loop_s14)
+⊢ ∃ price,
+    Computes shelf
+      [Value.empty, Value.tuple [Value.nat M, Value.nat Z, Value.nat A], Value.nat d, Value.nat a0, Value.tuple rs,
+        Value.nat rs.length, Value.nat i, Value.nat mp, Value.nat dp, Value.nat ap, Value.nat p2, Value.nat p1,
+        Value.nat q2, Value.nat q1, Value.nat odd, Value.nat 0, Value.nat x, Value.nat y]
+      at_loop_s14 v price
+'RoadComparison511.firstRowAndArm' depends on axioms: [propext, sorryAx, Quot.sound]
+1

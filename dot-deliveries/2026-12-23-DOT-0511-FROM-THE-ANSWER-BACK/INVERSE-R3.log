@@ -1,0 +1,370 @@
+q0511/delivery/LoomE3/Programs/Inverse.lean:69:32: error: unsolved goals
+case operands.mk.loc
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+i✝ : Nat
+he : (Expr.loc s✝ i✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ (match env[i✝]? with
+    | some v => Plan.pay s✝ localQuote (Control.ret v) k
+    | none => Plan.halt End.malformed) =
+    Plan.move (Control.obtain env (?m.496 he) op✝ [] es✝) k
+
+case operands.mk.lit
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+v✝ : Value
+he : (Expr.lit s✝ v✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ False
+
+case operands.mk.letIn
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+init✝ body✝ : Expr
+he : (Expr.letIn s✝ init✝ body✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ False
+
+case operands.mk.call
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+f✝ : Nat
+args✝ : List Expr
+he : (Expr.call s✝ f✝ args✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ s✝ = ?m.496 he ∧ Op.call f✝ = op✝ ∧ args✝ = es✝
+
+case operands.mk.tup
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+fields✝ : List Expr
+he : (Expr.tup s✝ fields✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ s✝ = ?m.496 he ∧ Op.tup = op✝ ∧ fields✝ = es✝
+
+case operands.mk.cas
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+c✝ : Choice
+j✝ : Nat
+payload✝ : Expr
+he : (Expr.cas s✝ c✝ j✝ payload✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ s✝ = ?m.496 he ∧ Op.cas c✝ j✝ = op✝ ∧ [payload✝] = es✝
+
+case operands.mk.caseOf
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+subject✝ : Expr
+c✝ : Choice
+arms✝ : List (Nat × Expr)
+els✝ : Option Expr
+he : (Expr.caseOf s✝ subject✝ c✝ arms✝ els✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ False
+
+case operands.mk.prim
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝¹ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝¹.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+op✝ : PrimOp
+left✝ right✝ : Expr
+he : (Expr.prim s✝ op✝ left✝ right✝).children = some (s✝¹, op✝¹, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝¹ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ s✝ = ?m.496 he ∧ Op.prim op✝ = op✝¹ ∧ [left✝, right✝] = es✝
+
+case operands.mk.len
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+t✝ : Expr
+he : (Expr.len s✝ t✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ s✝ = ?m.496 he ∧ Op.len = op✝ ∧ [t✝] = es✝
+
+case operands.mk.get
+P : Program
+env : List Value
+v : Value
+s✝¹ : Site
+op✝ : Op
+es✝ : List Expr
+vs : List Value
+qt : Quote
+ct : Control
+hq : op✝.event vs = some (qt, ct)
+htail : Tail P ct v
+p : Pair
+hp : Obtains P env es✝ vs p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := ct, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+k : List Frame
+b : Pair
+t t₁ t₂ : List Event
+h₂ :
+  Reach P none { control := ct, stack := k, bal := b + r, trace := t₁ }
+    { control := Control.ret v, stack := k, bal := b, trace := t₂ }
+s✝ : Site
+t✝ i✝ : Expr
+he : (Expr.get s✝ t✝ i✝).children = some (s✝¹, op✝, es✝)
+h₁ :
+  Reach P none
+    { control := Control.obtain env (?m.496 he) op✝ [] es✝, stack := k, bal := b + r + (p + qt.price), trace := t }
+    { control := ct, stack := k, bal := b + r, trace := t₁ }
+⊢ s✝ = ?m.496 he ∧ Op.get = op✝ ∧ [t✝, i✝] = es✝
+q0511/delivery/LoomE3/Programs/Inverse.lean:79:28: warning: This simp argument is unused:
+  Expr.children
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [plan]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0511/delivery/LoomE3/Programs/Inverse.lean:106:52: error: simp_all made no progress
+'LoomE3.Inverse.invert' depends on axioms: [propext, sorryAx, Quot.sound]
+1

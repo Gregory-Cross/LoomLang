@@ -1,0 +1,380 @@
+q0511/delivery/LoomE3/Programs/Inverse.lean:59:3: error: unexpected token 'local'; expected '_' or identifier
+q0511/delivery/LoomE3/Programs/Inverse.lean:59:2: error: Missing alternative name: Expected `local`, `lit`, `letIn`, `analysis`, or `operands`
+q0511/delivery/LoomE3/Programs/Inverse.lean:58:2: error: Alternative `local` has not been provided
+q0511/delivery/LoomE3/Programs/Inverse.lean:58:2: error: Alternative `lit` has not been provided
+q0511/delivery/LoomE3/Programs/Inverse.lean:58:2: error: Alternative `letIn` has not been provided
+q0511/delivery/LoomE3/Programs/Inverse.lean:58:2: error: Alternative `analysis` has not been provided
+q0511/delivery/LoomE3/Programs/Inverse.lean:58:2: error: Alternative `operands` has not been provided
+q0511/delivery/LoomE3/Programs/Inverse.lean:59:9: error: unexpected identifier; expected 'binder_predicate', 'builtin_cbv_simproc', 'builtin_dsimproc', 'builtin_simproc', 'cbv_simproc', 'dsimproc', 'elab', 'elab_rules', 'grind_pattern', 'infix', 'infixl', 'infixr', 'instance', 'macro', 'macro_rules', 'notation', 'postfix', 'prefix', 'simproc', 'syntax' or 'unif_hint'
+q0511/delivery/LoomE3/Programs/Inverse.lean:106:52: error: simp_all made no progress
+q0511/delivery/LoomE3/Programs/Inverse.lean:165:33: error: don't know how to synthesize implicit argument `q`
+  @Children.mk P env op done (a :: es) w✝ (u :: vs✝) ?m.2519 c✝ (Exists.intro (p + q) (obtains_cons hp hq)) ?m.2532 ht
+context:
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+op : Op
+done : List Value
+a : Expr
+es : List Expr
+hp✝ : Parts P env a u
+w✝ : Value
+hk : StackParts P k w✝ v
+vs✝ : List Value
+q✝ : Quote
+c✝ : Control
+he : op.event (done ++ [u] ++ vs✝) = some (q✝, c✝)
+ht : Tail P c✝ w✝
+p : Pair
+hp : Computes P env a u p
+q : Pair
+hq : Obtains P env es vs✝ q
+⊢ Quote
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+done : List Value
+x✝ : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+f✝ : Nat
+env✝ : List Value
+e✝ : Expr
+hh :
+  { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo, hi := callQuote.hi,
+        operands := done } =
+      q ∧
+    Control.transfer f✝ done = Control.eval env✝ e✝
+a✝ : Parts P env✝ e✝ u
+⊢ BodyResult ?m.3897 ?m.3898 ?m.3899 ?m.3900
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+done : List Value
+x✝ : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+f✝ : Nat
+env✝ : List Value
+s✝ : Site
+op✝ : Op
+done✝ : List Value
+es✝ : List Expr
+hh :
+  { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo, hi := callQuote.hi,
+        operands := done } =
+      q ∧
+    Control.transfer f✝ done = Control.obtain env✝ s✝ op✝ done✝ es✝
+a✝ : Children P env✝ op✝ done✝ es✝ u
+⊢ BodyResult ?m.3899 ?m.3900 ?m.3901 ?m.3902
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:56: error: Type mismatch
+  Tail.transfer a✝
+has type
+  Tail P (Control.transfer P.entry [x✝]) u
+but is expected to have type
+  Tail P (Control.enter x✝) u
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+done : List Value
+x✝ : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+env✝ : List Value
+e✝ : Expr
+hh :
+  { row := (tupleQuote done).row, work := (tupleQuote done).work, cons := (tupleQuote done).cons,
+        lo := (tupleQuote done).lo, hi := (tupleQuote done).hi, operands := done } =
+      q ∧
+    Control.ret (Value.tuple done) = Control.eval env✝ e✝
+a✝ : Parts P env✝ e✝ u
+⊢ BodyResult ?m.3897 ?m.3898 ?m.3899 ?m.3900
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+done : List Value
+x✝ : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+env✝ : List Value
+s✝ : Site
+op✝ : Op
+done✝ : List Value
+es✝ : List Expr
+hh :
+  { row := (tupleQuote done).row, work := (tupleQuote done).work, cons := (tupleQuote done).cons,
+        lo := (tupleQuote done).lo, hi := (tupleQuote done).hi, operands := done } =
+      q ∧
+    Control.ret (Value.tuple done) = Control.obtain env✝ s✝ op✝ done✝ es✝
+a✝ : Children P env✝ op✝ done✝ es✝ u
+⊢ BodyResult ?m.3899 ?m.3900 ?m.3901 ?m.3902
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:56: error: Type mismatch
+  Tail.transfer a✝
+has type
+  Tail P (Control.transfer P.entry [x✝]) u
+but is expected to have type
+  Tail P (Control.enter x✝) u
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+x✝² : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+c✝¹ : Choice
+j✝¹ : Nat
+x✝¹ : Op
+x✝ : List Value
+c✝ : Choice
+j✝ : Nat
+v✝ : Value
+heq✝ : c✝¹ = c✝ ∧ j✝¹ = j✝
+env✝ : List Value
+e✝ : Expr
+hh :
+  ∃ a,
+    (caseQuote v✝ = a ∧ Control.ret (Value.case c✝ j✝ v✝) = Control.eval env✝ e✝) ∧
+      { row := a.row, work := a.work, cons := a.cons, lo := a.lo, hi := a.hi, operands := [v✝] } = q
+a✝ : Parts P env✝ e✝ u
+⊢ BodyResult ?m.3897 ?m.3898 ?m.3899 ?m.3900
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+x✝² : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+c✝¹ : Choice
+j✝¹ : Nat
+x✝¹ : Op
+x✝ : List Value
+c✝ : Choice
+j✝ : Nat
+v✝ : Value
+heq✝ : c✝¹ = c✝ ∧ j✝¹ = j✝
+env✝ : List Value
+s✝ : Site
+op✝ : Op
+done✝ : List Value
+es✝ : List Expr
+hh :
+  ∃ a,
+    (caseQuote v✝ = a ∧ Control.ret (Value.case c✝ j✝ v✝) = Control.obtain env✝ s✝ op✝ done✝ es✝) ∧
+      { row := a.row, work := a.work, cons := a.cons, lo := a.lo, hi := a.hi, operands := [v✝] } = q
+a✝ : Children P env✝ op✝ done✝ es✝ u
+⊢ BodyResult ?m.3899 ?m.3900 ?m.3901 ?m.3902
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:56: error: Type mismatch
+  Tail.transfer a✝
+has type
+  Tail P (Control.transfer P.entry [x✝]) u
+but is expected to have type
+  Tail P (Control.enter x✝) u
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+x✝³ : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+op✝¹ : PrimOp
+x✝² : Op
+x✝¹ : List Value
+op✝ : PrimOp
+x✝ y✝ : Value
+heq✝ : op✝¹ = op✝
+env✝ : List Value
+e✝ : Expr
+hh :
+  ∃ a,
+    ((primEvent op✝ x✝ y✝).fst = a ∧ Control.ret (primEvent op✝ x✝ y✝).snd = Control.eval env✝ e✝) ∧
+      { row := a.row, work := a.work, cons := a.cons, lo := a.lo, hi := a.hi, operands := [x✝, y✝] } = q
+a✝ : Parts P env✝ e✝ u
+⊢ BodyResult ?m.3897 ?m.3898 ?m.3899 ?m.3900
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+x✝³ : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+op✝² : PrimOp
+x✝² : Op
+x✝¹ : List Value
+op✝¹ : PrimOp
+x✝ y✝ : Value
+heq✝ : op✝² = op✝¹
+env✝ : List Value
+s✝ : Site
+op✝ : Op
+done✝ : List Value
+es✝ : List Expr
+hh :
+  ∃ a,
+    ((primEvent op✝¹ x✝ y✝).fst = a ∧ Control.ret (primEvent op✝¹ x✝ y✝).snd = Control.obtain env✝ s✝ op✝ done✝ es✝) ∧
+      { row := a.row, work := a.work, cons := a.cons, lo := a.lo, hi := a.hi, operands := [x✝, y✝] } = q
+a✝ : Children P env✝ op✝ done✝ es✝ u
+⊢ BodyResult ?m.3899 ?m.3900 ?m.3901 ?m.3902
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:56: error: Type mismatch
+  Tail.transfer a✝
+has type
+  Tail P (Control.transfer P.entry [x✝]) u
+but is expected to have type
+  Tail P (Control.enter x✝) u
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+x✝² : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+x✝¹ : Op
+x✝ : List Value
+t✝ : Value
+env✝ : List Value
+e✝ : Expr
+hh :
+  ∃ a,
+    ((lengthEvent t✝).fst = a ∧ Control.ret (lengthEvent t✝).snd = Control.eval env✝ e✝) ∧
+      { row := a.row, work := a.work, cons := a.cons, lo := a.lo, hi := a.hi, operands := [t✝] } = q
+a✝ : Parts P env✝ e✝ u
+⊢ BodyResult ?m.3897 ?m.3898 ?m.3899 ?m.3900
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+x✝² : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+x✝¹ : Op
+x✝ : List Value
+t✝ : Value
+env✝ : List Value
+s✝ : Site
+op✝ : Op
+done✝ : List Value
+es✝ : List Expr
+hh :
+  ∃ a,
+    ((lengthEvent t✝).fst = a ∧ Control.ret (lengthEvent t✝).snd = Control.obtain env✝ s✝ op✝ done✝ es✝) ∧
+      { row := a.row, work := a.work, cons := a.cons, lo := a.lo, hi := a.hi, operands := [t✝] } = q
+a✝ : Children P env✝ op✝ done✝ es✝ u
+⊢ BodyResult ?m.3899 ?m.3900 ?m.3901 ?m.3902
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:56: error: Type mismatch
+  Tail.transfer a✝
+has type
+  Tail P (Control.transfer P.entry [x✝]) u
+but is expected to have type
+  Tail P (Control.enter x✝) u
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+x✝² : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+x✝¹ : Op
+x✝ : List Value
+t✝ i✝ : Value
+env✝ : List Value
+e✝ : Expr
+hh :
+  ∃ a,
+    ((getEvent t✝ i✝).fst = a ∧ Control.ret (getEvent t✝ i✝).snd = Control.eval env✝ e✝) ∧
+      { row := a.row, work := a.work, cons := a.cons, lo := a.lo, hi := a.hi, operands := [t✝, i✝] } = q
+a✝ : Parts P env✝ e✝ u
+⊢ BodyResult ?m.3897 ?m.3898 ?m.3899 ?m.3900
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:76: error: Tactic `assumption` failed
+
+P : Program
+k : List Frame
+v u : Value
+env : List Value
+s : Site
+x✝² : Option (Quote × Control)
+q : Quote
+hk : StackParts P k u v
+x✝¹ : Op
+x✝ : List Value
+t✝ i✝ : Value
+env✝ : List Value
+s✝ : Site
+op✝ : Op
+done✝ : List Value
+es✝ : List Expr
+hh :
+  ∃ a,
+    ((getEvent t✝ i✝).fst = a ∧ Control.ret (getEvent t✝ i✝).snd = Control.obtain env✝ s✝ op✝ done✝ es✝) ∧
+      { row := a.row, work := a.work, cons := a.cons, lo := a.lo, hi := a.hi, operands := [t✝, i✝] } = q
+a✝ : Children P env✝ op✝ done✝ es✝ u
+⊢ BodyResult ?m.3899 ?m.3900 ?m.3901 ?m.3902
+q0511/delivery/LoomE3/Programs/Inverse.lean:174:56: error: Type mismatch
+  Tail.transfer a✝
+has type
+  Tail P (Control.transfer P.entry [x✝]) u
+but is expected to have type
+  Tail P (Control.enter x✝) u
+q0511/delivery/LoomE3/Programs/Inverse.lean:218:31: error: Tactic `rfl` failed: The left-hand side
+  match plan P c.control c.stack with
+  | Plan.move c k => some (c, k)
+  | Plan.pay s q c k => some (c, k)
+  | Plan.halt e => none
+is not definitionally equal to the right-hand side
+  some
+    ({ control := a✝¹, stack := a✝, bal := c.bal, trace := c.trace }.control,
+      { control := a✝¹, stack := a✝, bal := c.bal, trace := c.trace }.stack)
+
+case h_1.refl
+P : Program
+c : Config
+x✝ : Plan
+a✝¹ : Control
+a✝ : List Frame
+heq✝ : plan P c.control c.stack = Plan.move a✝¹ a✝
+⊢ (match plan P c.control c.stack with
+    | Plan.move c k => some (c, k)
+    | Plan.pay s q c k => some (c, k)
+    | Plan.halt e => none) =
+    some
+      ({ control := a✝¹, stack := a✝, bal := c.bal, trace := c.trace }.control,
+        { control := a✝¹, stack := a✝, bal := c.bal, trace := c.trace }.stack)
+'LoomE3.Inverse.invert' depends on axioms: [propext, sorryAx]
+1

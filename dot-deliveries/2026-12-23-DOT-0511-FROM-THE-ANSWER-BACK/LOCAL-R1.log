@@ -1,0 +1,32 @@
+q0511/delivery/LoomE3/Programs/LocalEval.lean:137:39: error: unsolved goals
+case case.isTrue
+P : Program
+oracle : Oracle
+ho : OracleSound P oracle
+n : Nat
+ih : ∀ (env : List Value) (e : Expr) (a : Answer), eval oracle n env e = some a → Cert P env e a
+env : List Value
+s : Site
+x : Expr
+c : Choice
+arms : List (Nat × Expr)
+els : Option Expr
+x✝¹ : Option Answer
+p : Pair
+x✝ : Option Control
+v' : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hx : eval oracle n env x = some (Answer.value (Value.case c number✝ payload✝))
+hp : Computes P env x (Value.case c number✝ payload✝) p
+h✝ : choice✝ = c
+hv' :
+  (match findArm number✝ arms, els with
+    | some e, x => some (Control.eval (payload✝ :: env) e)
+    | none, some e => some (Control.eval env e)
+    | none, none => none) =
+    some (Control.ret v')
+⊢ v' = Value.none
+'LoomE3.LocalEval.sound' depends on axioms: [propext, sorryAx, Quot.sound]
+1

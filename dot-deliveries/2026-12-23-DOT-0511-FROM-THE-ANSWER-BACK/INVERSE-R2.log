@@ -1,0 +1,63 @@
+q0511/delivery/LoomE3/Programs/Inverse.lean:73:17: error: don't know how to synthesize placeholder
+context:
+P : Program
+env : List Value
+e : Expr
+v : Value
+s✝ : Site
+op✝ : Op
+es✝ : List Expr
+he : e.children = some (s✝, op✝, es✝)
+vs✝ : List Value
+q✝ : Quote
+c✝ : Control
+hq : op✝.event vs✝ = some (q✝, c✝)
+htail : Tail P c✝ v
+p : Pair
+hp : Obtains P env es✝ vs✝ p
+r : Pair
+hr :
+  ∀ (k : List Frame) (b : Pair) (t : List Event),
+    ∃ t',
+      Reach P none { control := c✝, stack := k, bal := b + r, trace := t }
+        { control := Control.ret v, stack := k, bal := b, trace := t' }
+⊢ Pair
+q0511/delivery/LoomE3/Programs/Inverse.lean:105:104: error: unsolved goals
+case case.isTrue
+env : List Value
+c : Choice
+arms : List (Nat × Expr)
+els : Option Expr
+w : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h✝ : choice✝ = c
+h :
+  (match findArm number✝ arms, els with
+    | some e, x => some (Control.eval (payload✝ :: env) e)
+    | none, some e => some (Control.eval env e)
+    | none, none => none) =
+    some (Control.ret w)
+⊢ w = Value.none
+q0511/delivery/LoomE3/Programs/Inverse.lean:109:36: error(lean.invalidField): Invalid field notation: Type of
+  op
+is not known; cannot resolve field `event`
+
+Hint: Consider replacing the field projection `.event` with a call to the function `Op.event`.
+q0511/delivery/LoomE3/Programs/Inverse.lean:110:12: error(lean.invalidDottedIdent): Invalid dotted identifier notation: The expected type of `.ret` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Control.ret`
+  [apply] `ControlParts.ret`
+  [apply] `Tail.ret`
+q0511/delivery/LoomE3/Programs/Inverse.lean:110:35: error(lean.invalidDottedIdent): Invalid dotted identifier notation: The expected type of `.transfer` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Control.transfer`
+  [apply] `ControlParts.transfer`
+  [apply] `Tail.transfer`
+q0511/delivery/LoomE3/Programs/Inverse.lean:186:17: error(lean.unknownIdentifier): Unknown identifier `event_kind`
+q0511/delivery/LoomE3/Programs/Inverse.lean:186:36: error: Tactic `rcases` failed: `x✝ : ?m.2654` is not an inductive datatype
+'LoomE3.Inverse.invert' depends on axioms: [propext, sorryAx, Quot.sound]
+1
