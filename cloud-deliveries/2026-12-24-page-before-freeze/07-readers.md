@@ -1,6 +1,6 @@
 # 7 · Two readers with the three files alone
 
-Questions and expected answers were pushed before they started ([readers/](readers/)). The page was the one with eleven patches and the first form of patch 12. The evaluator had given the expected answers to thirteen of A's questions before.
+Questions and expected answers were pushed before they started ([readers/](readers/)). The page was the one with eleven patches and the first form of patch 12. The evaluator had given the expected answers to fourteen of A's questions (for 14 with 2 and 3, which have the same widths) before.
 
 | Reader | Questions | As expected | Undecided |
 |---|---|---|---|
