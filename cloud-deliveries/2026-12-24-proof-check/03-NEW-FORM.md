@@ -48,7 +48,7 @@ compared are one object.** The text enters nowhere else, so whatever it says, a 
 to a true theorem with another fingerprint.
 
 It rests on: Lean's kernel (with its fast arithmetic, and no error in it); the downloaded Lean, whose library also gives the
-three axioms their words; `put`, `fetch`, `record` and the comparison, some hundred lines; SHA-256; the machine; and the list of
+three axioms their words; `put`, `fetch`, `record` and the comparison, a few hundred lines in all; SHA-256; the machine; and the list of
 fingerprints, which means what the person who read the statements knew. It does **not** rest on: compiled files, lake,
 the paths, `lakefile.toml`, Export, the order of the files, anything a proof file did to another, the words of the text search, the audit.
 
