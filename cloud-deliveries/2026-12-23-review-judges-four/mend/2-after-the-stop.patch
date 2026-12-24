@@ -1,0 +1,302 @@
+diff --git a/compiler/m2/a1_compare.py b/compiler/m2/a1_compare.py
+index 2837e6bf60c11875569f36dd528e22fe19ab1a8f..89c69ccaf8bf0b0d3ace8a3f93c56d393e60a01f 100644
+--- a/compiler/m2/a1_compare.py
++++ b/compiler/m2/a1_compare.py
+@@ -332,6 +332,24 @@ def refused(row,mode,image,v,out,err,code,triples,actions,valid_live,*,before,ro
+             result.update(conclusion="incomplete",comparison="incomplete",invalid_capture=True,reason=str(exc) or "malformed capture")
+     return finish(row,mode,image,v,out,code,triples,0,reason is None,result,valid_live,before=before)
+ 
++def own_causes(paid):
++    """The two words with which an image of E4 may stop on its own at this event (E4-e). Its bound on open calls can only be met at a call."""
++    return ("memory guard",*(("stack guard",) if paid["event"]=="call" else ()))
++
++def own_end(before,stopped):
++    """E4 only: every byte that may follow the line of an image's own stop, `stopped`. before: the lines before it. E4-e lets nothing else follow."""
++    names={x:stopped[x] for x in ("batch","start","observer")}
++    said=dict(later_readable_state={},public_actions=[],stop=dict(cause=stopped["terminal"]["stop"]["cause"]))
++    if stopped["observer"]=="linked-exact":
++        said.update(available=stopped["settled"],selected_debit=[0,0])
++        chosen=stopped["start_context"]["selection"]
++        for line in before.splitlines() if b'"visit"' in before else ():
++            item=decode(line)
++            if item["kind"]=="private-event" and "commit" in item["terminal"] and [item[x] for x in ("definition","occurrence","visit")]==chosen:
++                said.update(available=item["settled"],selected_debit=item["event_debit"])
++    end=dict(names,kind="public-projection",private_projection_accesses=[],projection=said)
++    return b"".join(encode(x) for x in (*(subject_cut(enter,stopped) for enter in open_subjects(before)),end))
++
+ def broke_off(row,k,out,err,code,reference):
+     """E4 only: a run that gave no answer although its exit is 2 or 0 (E4-e). Exit 2 refuses the document only without a record and with words on
+     the error stream. And with exit 0 an image can tell in the record that it met its bound on open calls, or had no room for a line."""
+@@ -341,11 +359,12 @@ def broke_off(row,k,out,err,code,reference):
+         return bool(out) or not err.strip()
+     end=prefix(out,reference)[1]
+     line,lf,_=out[end:].partition(b"\n")
+-    if code or not lf:
++    due=reference[end:reference.find(b"\n",end)+1]
++    if code or not line or due.startswith(line+lf):
+         return False
+     try:
+-        paid=decode(reference[end:reference.find(b"\n",end)+1])
+-        return any(line+lf==stop_record(paid,last_debit(out,end),cause) for cause in ("memory guard",*(("stack guard",) if paid["event"]=="call" else ())))
++        paid=decode(due)
++        return any(stop_record(paid,last_debit(out,end),cause).startswith(line+lf) for cause in own_causes(paid))
+     except INVALID:
+         return False
+ 
+@@ -506,12 +525,13 @@ def violation(out,end,frozen):
+                     return stop_record(ran,latest,stop["cause"])!=target
+                 return any(encode(ran.get(x))!=encode(paid.get(x))
+                            for x in ("kind","site","visit","observer","batch","start","reading"))
+-        if not any(stop_record(paid,latest,cause).startswith(line) for cause in ("memory guard","stack guard")):
++        e4=paid["start_context"]["descriptors"]["profile"] in E4_PROFILES
++        if not any(stop_record(paid,latest,cause).startswith(line) for cause in (own_causes(paid) if e4 else ("memory guard","stack guard"))):
+             return True
+-        after=envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
+-        # E4 only: no result may follow a stop (E4-e).
+-        return (paid["start_context"]["descriptors"]["profile"] in E4_PROFILES and after["projection"] is not None and
+-                ("stop" not in after["projection"] or "result" in after["projection"]))
++        if e4:
++            return bool(lf) and not own_end(out[:end],decode(line)).startswith(rest)
++        envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
++        return False
+     except INVALID:
+         return True
+ 
+diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
+index 9dc9e14ed56a5167ecd9cc1b472d034ebb531c15..f38aca6fef1f94abd4ff3c4485a05a30c40e0417 100644
+--- a/compiler/m2/development/broken_off_test.py
++++ b/compiler/m2/development/broken_off_test.py
+@@ -38,7 +38,7 @@ def own_stop(name, event, cause):
+     """What comes before a program's own stop at this event, the line of the stop, and the projection after it."""
+     lines = RECORDS[name].splitlines(True)
+     at = next(i for i, x in enumerate(lines) if json.loads(x).get("event") == event)
+-    end = dict(json.loads(lines[-1]), projection=dict(stop=dict(cause=cause)), private_projection_accesses=[])
++    end = dict(json.loads(lines[-1]), projection=dict(later_readable_state={}, public_actions=[], stop=dict(cause=cause)), private_projection_accesses=[])
+     return b"".join(lines[:at]), A.stop_record(json.loads(lines[at]), json.loads(lines[at - 1])["latest_debit"], cause), M.encode(end)
+ 
+ 
+@@ -69,7 +69,15 @@ RUNS = [
+     ("the program's own stop and nothing after it, exit 0", BEFORE + STOP, 0, b"", OPEN),
+     ("a stop of its own with a cause that isn't one of the two", BEFORE + STOP.replace(b'"memory guard"', b'"tea"'), 0, b"", WRONG),
+     ("the program's own stop after a wrong line", LINES[0] + wrong + BEFORE[len(LINES[0] + LINES[1]):] + STOP + END, 3, GUARD, WRONG),
+-    ("the program's own stop, then a result", BEFORE + STOP + LINES[-1], 3, GUARD, WRONG)]
++    ("the program's own stop, then a result", BEFORE + STOP + LINES[-1], 3, GUARD, WRONG),
++    ("the program's own stop, cut in its line, exit 0", BEFORE + STOP[:-200], 0, b"", OPEN),
++    ("the program's own stop, its end cut off", BEFORE + STOP + END[:-20], CRASH, b"", OPEN),
++    ("the program's own stop, then other bytes without a line feed", BEFORE + STOP + b"rubbish", CRASH, b"", WRONG),
++    ("the program's own stop, its end with another cause", BEFORE + STOP + END.replace(b'"memory guard"', b'"tea"'), 3, GUARD, WRONG),
++    ("the program's own stop, its end with a member too many", BEFORE + STOP + END.replace(b'"public_actions":[]', b'"public_actions":[],"result":1'), 3, GUARD, WRONG),
++    ("the program's own stop, its end twice", BEFORE + STOP + END + END, 3, GUARD, WRONG),
++    ("a stop at the bound on open calls, at a division", BEFORE + STOP.replace(b'"memory guard"', b'"stack guard"') + END.replace(b'"memory guard"', b'"stack guard"'), 3, b"m1 child: stack guard\r\n", WRONG),
++    ("nothing, exit 2, a line feed as its only word", b"", 2, b"\n", OPEN)]
+ AT_THE_BOUND = [
+     ("one open call too many, exit 0", FULL, 0, b"", OPEN),
+     ("one open call too many, exit 3", FULL, 3, b"m1 child: stack guard\r\n", OPEN),
+diff --git a/compiler/m2/development/stream_compare.py b/compiler/m2/development/stream_compare.py
+index 288ffbb99e8757a904b848911fda8714de8cb2c0..7ccba4f48ae4fceeee8322f81f6531153ecbef5f 100644
+--- a/compiler/m2/development/stream_compare.py
++++ b/compiler/m2/development/stream_compare.py
+@@ -35,10 +35,10 @@ PAIR = 3                                # the price of a tuple with two slots, i
+ 
+ def setup(m2):
+     """Import a1_compare first. It takes m2/machine as a package, and the launcher takes m1's machine.py by that name."""
+-    global stop_record, envelopes, subject_cut, DEPTH, E3_PROFILES, LONG, expectations
++    global stop_record, envelopes, subject_cut, own_end, DEPTH, E3_PROFILES, LONG, expectations
+     m1 = m2.parent / "m1"
+     sys.path.insert(0, str(m2))
+-    from a1_compare import stop_record, envelopes, subject_cut
++    from a1_compare import stop_record, envelopes, subject_cut, own_end
+     for name in [n for n in sys.modules if n == "machine" or n.startswith("machine.")]:
+         del sys.modules[name]
+     sys.path[:0] = list(map(str, (m2/"machine", m1/"machine", m1/"integration")))
+@@ -296,6 +296,8 @@ class Ending:
+         self.schedule = start["context"].get("schedule")
+         self.open = []
+         self.last = None
++        self.selection = [str(x) for x in start.get("selection", ())]
++        self.picked = b""    # the paid event that the start selects, once it has come. The end of a linked-exact run names what it cost
+         self.called = False  # must the next record be the search of the rules that the last one has called?
+         self.formed = Names(start["context"]["descriptors"]["profile"] in DIVISIONS) if self.lets else None
+ 
+@@ -353,6 +355,8 @@ class Ending:
+                 self.stop = "stop" in item["terminal"]
+                 self.events += 1
+                 self.last = row
++                if "commit" in item["terminal"] and [item[k] for k in ("definition", "occurrence", "visit")] == self.selection:
++                    self.picked = row
+                 return None
+             if kind == "private-structure" and self.lets and self.events:
+                 step = item["transition"]
+@@ -454,9 +458,13 @@ def guard_stop(previous, paid, row):
+     return None
+ 
+ 
+-def after_guard(paid, stopped, opened, rows):
+-    """May these whole image rows follow a guard's stop record? Only the cuts of the open subjects, a stopped projection and the reader line may."""
++def after_guard(paid, stopped, opened, rows, picked=b""):
++    """May these image rows follow a guard's stop record? Only the cuts of the open subjects, a stopped projection and the reader line may. In E4
++    these bytes are fixed, and the last row may be cut off (E4-e)."""
+     try:
++        if json.loads(paid)["start_context"]["descriptors"]["profile"] in DIVISIONS:
++            return not rows or own_end(b"".join([*opened, picked]), json.loads(stopped)).startswith(b"".join(rows))
++        rows = [row for row in rows if row.endswith(b"\n")]
+         end = envelopes([row[:-1] for row in rows], json.loads(paid), [subject_cut(json.loads(enter), json.loads(stopped)) for enter in reversed(opened)] if rows else ())
+         return end["projection"] is None or "stop" in end["projection"] and "result" not in end["projection"]
+     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+@@ -523,8 +531,8 @@ def compare_rows(s, result, ending, ended):
+                             w.append(next(it, None))
+             finally:
+                 keep(windows)
+-                late = [row for row in windows[1][len(previous)+1:] if row and row.endswith(b"\n")]
+-                if result["first"]["image_guard"] in ("stack guard", "memory guard") and not after_guard(left, windows[1][len(previous)], ending.open, late):
++                late = [row for row in windows[1][len(previous)+1:] if row]
++                if result["first"]["image_guard"] in ("stack guard", "memory guard") and not after_guard(left, windows[1][len(previous)], ending.open, late, ending.picked):
+                     result["first"]["image_guard"] = None
+             return False
+         if left is None:
+@@ -729,7 +737,7 @@ def refused(mod, start, first, image, drain):
+     """Has an image of E4 refused the document? It says so with exit 2, no output and a word on its error stream. Without a word it has only broken off (E4-e)."""
+     try:
+         return (start["context"]["descriptors"]["profile"] in DIVISIONS and first["short_side"] == "image" and drain.eof and drain.n == 0
+-                and image["exit"] == image["terminal_exit"] == image["capture"]["exit"] == 2 and image["stderr"]["final"] is True and image["stderr"]["bytes"] > 0
++                and image["exit"] == image["terminal_exit"] == image["capture"]["exit"] == 2 and image["stderr"]["final"] is True and bytes.fromhex(image["stderr"]["hex"]).strip() != b""
+                 and mod._unchecked(image["capture"]) is None)
+     except (KeyError, TypeError, AttributeError):
+         return False
+diff --git a/compiler/m2/development/stream_compare_test.py b/compiler/m2/development/stream_compare_test.py
+index cba50dff7c156634cf62b787fcc375530b296f79..eac2839569349ae3a2583ad056f73918a7225220 100644
+--- a/compiler/m2/development/stream_compare_test.py
++++ b/compiler/m2/development/stream_compare_test.py
+@@ -26,7 +26,7 @@ import compare
+ import stream_compare as S
+ 
+ sys.path.append(str(HERE.parents[1] / "m1/machine"))  # image.py, for a reader that is told to stop
+-for name, value in dict(stop_record=a1_compare.stop_record, envelopes=a1_compare.envelopes, subject_cut=a1_compare.subject_cut, DEPTH=a1_emit.DEPTH, E3_PROFILES=a1_emit.E3_PROFILES, LONG=a1_emit.LONG).items():
++for name, value in dict(stop_record=a1_compare.stop_record, envelopes=a1_compare.envelopes, subject_cut=a1_compare.subject_cut, own_end=a1_compare.own_end, DEPTH=a1_emit.DEPTH, E3_PROFILES=a1_emit.E3_PROFILES, LONG=a1_emit.LONG).items():
+     setattr(S, name, value)
+ 
+ 
+@@ -170,7 +170,7 @@ class Launcher:
+         line = json.dumps(live, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+         bound = lambda data: dict(bytes=len(data), sha256=sha256(data).hexdigest())
+         return dict(status="ATTESTED", input_released=True, events=["verified-mapped-image"], process=process, loaded=dict(process=process), completed_process=process, offered_wire=bound(raw),
+-                    actual_child_stdin=dict(bound(raw), EOF=True, final=True), stdout=dict(out, final=True), stderr=dict(bytes=len(self.words), final=True), exit=code, terminal_exit=code,
++                    actual_child_stdin=dict(bound(raw), EOF=True, final=True), stdout=dict(out, final=True), stderr=dict(bytes=len(self.words), hex=self.words.hex(), final=True), exit=code, terminal_exit=code,
+                     capture=dict(launched=True, drainer_ran=True, early_close=False, digests_ok=True, exited_before_deadline=True, killed=False, exit=code, eof_before_deadline=True, eof=True,
+                                  overflow=False, live_bytes=len(line), challenge="0" * 32),
+                     live=dict(bound(line), hex=line.hex(), error=None), environment=dict(LOOM_M2_CHALLENGE="0" * 32), worker_stopped=dict.fromkeys(("ready", "stdin", "stdout", "stderr"), True))
+diff --git a/compiler/m2/editions/E4/tests/SHA256SUMS b/compiler/m2/editions/E4/tests/SHA256SUMS
+index ced424e2fdc35a89091f571b7c5b39cdb3985ab2..268fc886970944f5b848cd2027d1cb9ca71ef623 100644
+--- a/compiler/m2/editions/E4/tests/SHA256SUMS
++++ b/compiler/m2/editions/E4/tests/SHA256SUMS
+@@ -3,6 +3,6 @@ beb68a589e6cf25c80146899defcc3e73ef4becad0b87e1dd3bb9e8a502a6ae0  README.md
+ e0db1d9c394a1583ecfa2c15d9885fb07cb15f8eca124974c3d3fe7d224fe118  SET.tsv
+ 6fd5799a0c48f7d32b01f530da6d815e4c2f7cd33af89f104f423280c4197d67  expected.tsv
+ 3e9249ed448c4188daaecdd74a2975bb75a3a9713e6159d42e509bcf4a169374  records.jsonl.xz
+-bbd7e8d778097212f1214b0bab0d3bf5b410bbd24d44817e6029bd7aa3d548e6  run.py
+-ca4308d99ee6f3c5b3a1a5b9ddf40213b3b74c2376eec23952615fe5455e0d23  run_test.py
++a4862e6bfd15eb4148ed0c0c6546043048d5df236b125562d2c62ff86be55c55  run.py
++a4fbad489279b20362fce3cad74a9c18b6a4083203c916deb7b3a137ab2c3c31  run_test.py
+ 4f9b3f2a250b09ce86dd454b3140b1ace75aa9ebef8d65bab1fd787bcaee19bc  starts.jsonl
+diff --git a/compiler/m2/editions/E4/tests/run.py b/compiler/m2/editions/E4/tests/run.py
+index d8656adc2be85748438d7244bab7c61e963e79e8..bfd88c092969497d59503c7c440aa5197e9d65fd 100644
+--- a/compiler/m2/editions/E4/tests/run.py
++++ b/compiler/m2/editions/E4/tests/run.py
+@@ -15,7 +15,7 @@ A run is one of
+   different   the program came to an end of its own and says something else, or what it wrote before it broke off isn't the beginning of the record (E4-e)
+   incomplete  it stopped at a limit, crashed, was too slow, was withheld, or ended with exit 2 without a word. This is a failed run. It is never a match
+ What stands on standard error is shown and not judged, but an exit 2 without a word there is no refusal: it is incomplete. The exit of this script is 0 only if every run is a match."""
+-import argparse, csv, hashlib, json, lzma, os, secrets, shlex, subprocess, sys, tempfile
++import argparse, csv, hashlib, json, lzma, os, re, secrets, shlex, subprocess, sys, tempfile
+ from collections import Counter
+ from concurrent.futures import ThreadPoolExecutor
+ HERE = os.path.dirname(os.path.abspath(__file__))
+@@ -75,11 +75,15 @@ def load(folder, which):
+             n, o, x, b, h = l.rstrip("\n").split("\t"); want[n, o] = (int(x), int(b), h)
+     return docs, [r for r in rows if which == "large" or r["set"] == "small"], want
+ 
++# What the run-time systems of OCaml, Go and C++ say of a program that broke down, with exit 2 or another. It speaks of no document
++BROKE = re.compile(rb"(?m)^Fatal error: exception |^panic: |^goroutine [0-9]+ \[|^fatal error: |(?i:out.?of.?memory|stack.?overflow|cannot allocate memory|bad_alloc)")
++
+ def judge(want, code, out, err):
+     """want = (exit, bytes, sha256); code = the exit, None if there was none in time, negative for a signal; err = standard error"""
+     if code is None: return "incomplete", "no end in time"
+     if code < 0: return "incomplete", f"ended by signal {-code}"
+     if code == 2 and not out and not err.strip(): return "incomplete", "exit 2 without a word on standard error: a program that refuses a document says so (E4-e)"
++    if code == 2 and not out and BROKE.search(err): return "incomplete", "exit 2, and standard error tells of a breakdown, not of the document (E4-f)"
+     if want[0] == 2:
+         if code == 2 and not out: return "match", ""
+         if code == 2: return "different", "the document is refused, but standard output isn't empty"
+@@ -100,9 +104,22 @@ def stopped(due, latest, cause):
+     if "primitive" in due: line["primitive"] = dict.fromkeys(("position_check", "result_source", "route"), "unreached")
+     return line
+ 
++def rest_of(before, stop):
++    """all that may follow the program's own stop, `stop`, after the lines `before`: the cuts of the open analyses, the innermost first, and the end"""
++    opened, settled, debit = [], stop["settled"], [0, 0]
++    for x in before:
++        step = x.get("transition")
++        if step == "analysis-enter": opened.append(x)
++        elif step == "analysis-select": opened.pop()
++        elif x["kind"] == "private-event" and "commit" in x["terminal"] and [x[m] for m in ("definition", "occurrence", "visit")] == stop["start_context"]["selection"]: settled, debit = x["settled"], x["event_debit"]
++    said = dict(later_readable_state={}, public_actions=[], stop=dict(cause=stop["terminal"]["stop"]["cause"]))
++    if stop["observer"] == "linked-exact": said.update(available=settled, selected_debit=debit)
++    cuts = [dict(x, transition="analysis-subject-cut", committed_prefix=stop["committed_prefix_after"], available=stop["settled"], stop=stop["terminal"]["stop"]) for x in reversed(opened)]
++    return "".join(dump(x) + "\n" for x in (*cuts, dict({m: stop[m] for m in ("batch", "start", "observer")}, kind="public-projection", private_projection_accesses=[], projection=said))).encode()
++
+ def own_stop(want, got):
+     """the cause, if a compiled program tells in the record that it had no room for one more call or line (E4-e). The lines before are right, and after the stop come
+-    only the cuts of open analyses and a projection with the same cause. The line of the stop may be cut off, and what follows it may be missing"""
++    only the cuts of open analyses and the end of a stopped run, byte for byte. The line of the stop may be cut off, and what follows it may be missing, or end anywhere"""
+     a, b = want.split(b"\n"), got.split(b"\n"); tail = b.pop()
+     try:
+         i = next(i for i, x in enumerate([*b, tail]) if x != a[i]); due = json.loads(a[i]); latest = next((x["latest_debit"] for x in map(json.loads, reversed(a[:i])) if x["kind"] == "private-event"), [0, 0])
+@@ -110,9 +127,7 @@ def own_stop(want, got):
+             stop = stopped(due, latest, cause); line = dump(stop).encode(); told = f"{cause} at {stop['site']}, visit {stop['visit']}"
+             if i == len(b) and line.startswith(tail): return told + ", cut off"
+             if i == len(b) or b[i] != line: continue
+-            rest = [json.loads(x) for x in b[i + 1:]]
+-            if rest and rest[-1]["kind"] == "public-projection" and rest.pop()["projection"].get("stop") != {"cause": cause}: return None
+-            return None if any(x.get("transition") != "analysis-subject-cut" or x["stop"] != stop["terminal"]["stop"] for x in rest) else told
++            return told if rest_of([json.loads(x) for x in a[:i]], stop).startswith(b"\n".join([*b[i + 1:], tail])) else None
+         return None
+     except (StopIteration, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError): return None
+ 
+diff --git a/compiler/m2/editions/E4/tests/run_test.py b/compiler/m2/editions/E4/tests/run_test.py
+index 1acb9effd432d7d6c7c4f5ed0970adc1ece45a7e..198d7055abd2c63440ecf21edbd0c31f43da6d80 100644
+--- a/compiler/m2/editions/E4/tests/run_test.py
++++ b/compiler/m2/editions/E4/tests/run_test.py
+@@ -15,16 +15,24 @@ elif how == "a line, then a limit, where a refusal is due" and code == 2: code,
+ elif code == 0:
+     if how == "refuses": code, out = 2, b""; sys.stderr.write("refused")
+     if how == "silent": code, out = 2, b""
++    if how.startswith("breaks down"): code, out = 2, b""; sys.stderr.write("Fatal error: exception Out_of_memory")
+     if how.startswith("own stop"):       # the last paid event has no room for its line
+         lines = [json.loads(l) for l in out.splitlines()]; k = max(i for i, l in enumerate(lines) if l["kind"] == "private-event" and l["debit_attempted"]); cause = "stack guard" if "stack" in how else "memory guard"
+-        sys.path.insert(0, w["here"]); sys.dont_write_bytecode = True; import run; p = lines[-1]; p["projection"] = dict(stop=dict(cause=cause))
++        sys.path.insert(0, w["here"]); sys.dont_write_bytecode = True; import run; p = lines[-1]; old = p["projection"]; p["private_projection_accesses"] = []
+         e = lines[k] = run.stopped(lines[k], next((l["latest_debit"] for l in reversed(lines[:k]) if l["kind"] == "private-event"), [0, 0]), cause)
++        p["projection"] = dict(later_readable_state={}, public_actions=[], stop=dict(cause=cause))
++        if "available" in old:      # linked-exact: the selected event keeps its debit if it was paid before
++            paid = any("commit" in l["terminal"] and [l[m] for m in ("definition", "occurrence", "visit")] == e["start_context"]["selection"] for l in lines[:k] if l["kind"] == "private-event")
++            p["projection"].update(available=old["available"] if paid else e["settled"], selected_debit=old["selected_debit"] if paid else [0, 0])
++        if "another cause" in how: p["projection"]["stop"]["cause"] = "tea"
++        if "a member too many" in how: p["projection"]["more"] = 1
+         if "wrong site" in how: e["site"] = "d.none"
+         if "wrong balance" in how: e["settled"] = [0, 0]
+         if "a result" in how: p["projection"] = dict(result=0)
+         if "wrong line" in how: lines[0]["batch"] = "x"
+         code, out = 3, "".join(json.dumps(l, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n" for l in [*lines[:k + 1], p]).encode()
+         if "exit 0" in how: code, out = 0, b"".join(out.splitlines(True)[:-1])
++        if "rubbish" in how: out = b"".join(out.splitlines(True)[:-1]) + b"rubbish"
+         if "cut" in how: out = b"".join(out.splitlines(True)[:-1])[:-99] + (b"?" if "other bytes" in how else b"")
+     if how == "limit": code, out = 3, b"".join(out.splitlines(True)[:1])
+     if how == "limit, wrong line": code, out = 3, b"".join(out.splitlines(True)[:1]).replace(b'"W":', b'"W":1', 1)
+@@ -85,6 +93,7 @@ def main():
+         json.dump(some, open(os.path.join(t, "some.json"), "w")); open(os.path.join(t, "stand_in.py"), "w").write(STAND_IN)
+         for how, m, d, i in (("right", 8, 0, 0), ("other words", 8, 0, 0), ("admits", 6, 2, 0), ("speaks", 6, 2, 0), ("refuses", 2, 6, 0), ("silent", 0, 0, 8), ("limit", 2, 0, 6),
+                 ("own stop", 2, 0, 6), ("own stop, stack, at no call", 2, 6, 0), ("own stop, wrong site", 2, 6, 0), ("own stop, wrong balance", 2, 6, 0), ("own stop, exit 0, nothing after it", 2, 0, 6), ("own stop, cut in its line", 2, 0, 6), ("own stop, cut, other bytes", 2, 6, 0), ("own stop, then a result", 2, 6, 0), ("own stop, after a wrong line", 2, 6, 0),
++                ("own stop, then rubbish without a line feed", 2, 6, 0), ("own stop, its end with another cause", 2, 6, 0), ("own stop, its end with a member too many", 2, 6, 0), ("breaks down, exit 2", 2, 0, 6),
+                 ("limit, wrong line", 2, 6, 0), ("limit, cut line", 2, 0, 6), ("limit, cut line of other bytes", 2, 6, 0), ("limit where a refusal is due", 6, 0, 2), ("a line, then a limit, where a refusal is due", 6, 2, 0),
+                 ("limit 0", 2, 6, 0), ("one digit", 2, 6, 0), ("spaces", 2, 6, 0), ("no line feed", 2, 6, 0)):
+             q = lambda s: '"' + s.replace("\\", "/") + '"'
