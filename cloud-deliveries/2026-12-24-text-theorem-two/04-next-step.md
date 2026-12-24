@@ -29,7 +29,7 @@ An induction over the body, with a list of operands beside it. Two sentences car
 | Lines in `Text/` | 1,252 | 1,997 |
 | of them the proof (`Tree`, `Right`) | 440 | 801 |
 | Suppositions | 22 | 13, and a definition of 12 cases |
-| Build and audit from nothing | 44 s here | 78 s with `leanchecker` ([log](logs/fresh.txt)) |
+| Build and audit from nothing | 44 s here | 70 s with `leanchecker` ([log](logs/fresh.txt)) |
 | Axioms | Lean's three | Lean's three, 337 theorems |
 
 ## Four real texts
