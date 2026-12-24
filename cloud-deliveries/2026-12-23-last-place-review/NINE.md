@@ -44,6 +44,7 @@ What it changes against the patch above, 11 files:
 | Drawn programs of edition 3 | 300: 548 runs equal, 52 stop at 64 frames, as they do today |
 | Stops at every boundary, 4 programs | 2,072 runs equal |
 | Memory refused, 10 programs | 589 runs, all exit 3 and clean |
-| All other tests of the repository on this variant | **NOT RUN** |
+| The repository's tests, the same 49 runs ([results/tests-edition-4-only.txt](results/tests-edition-4-only.txt)) | the same as above: exit 0 but for the same five. With mingw the twins of `a1_jumps` and `a1_rules`: 0 failed. `a4_set`: failed none |
+| The set of edition 3, compiled | 421 ran, 0 differ, 13 not run |
 
 `patches/2-room-in-driver.patch` goes on the first variant. For the second there is `patches/2-room-in-driver-edition-4-only.patch`: 100 drawn programs under a4-pair equal, and the image check takes 40 of them. Nothing else was run on it.
