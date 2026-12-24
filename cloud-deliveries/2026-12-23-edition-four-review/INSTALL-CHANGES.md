@@ -34,7 +34,7 @@ git diff --stat 4f07c55f64c65d85cfdf6802b48e21183f93eb77 HEAD -- compiler refere
 |---|---|
 | `reference/lean`, `contrib`, `docs`, `examples` | nothing. The table below still holds. A tool under `contrib` with digests in its code is one more file for `compiler/check_pins.py`: run that before step 1, as INSTALL says |
 | the comparer for long runs, `compiler/m2/development/stream_compare*.py` | **patches 4, 5 and 9 change the same files.** The guard prints them: stop. Put that commit after edition 4, or have the patches made again |
-| `reference/ocaml/src` or `run.py` (such as the three patches for long runs) | patches 1 and 9 move pins there: stop, for the same reason. These three apply on top of edition 4 without a conflict, but then the pins and both images are due again |
+| `reference/ocaml/src` or `run.py` (such as the three patches for long runs) | patches 1 and 9 move pins there: stop, for the same reason. Each of the three applies on top of edition 4 without a conflict, but then the pins and both images are due again |
 
 ## 3. The steps
 
@@ -81,7 +81,7 @@ If the owner wants the two others: `should-11-limit-test.patch` gives `compiler`
 | Before step 1, "Also build one image of each older profile and mode from main and keep the objects" | the command, the names of the folders, and how the objects are compared in step 11. Once patch 1 is in, main's images can be made only from another clone. A second clone at `$BASE` that stays until the end removes the trap |
 | Step 11, the first four tests | the expected answer. It has to be exit 0 for each; anything else stops the push. "Without it if it complains" leaves open what a complaint is |
 | Step 11, the last seven rows | commands. They are left "by hand". Whoever runs them writes the command and its last line into the note, or the point counts as open |
-| Step 11, the page fault under wine, 1 of 18 | what to do if it comes on Windows. PROPOSED: one page fault in the 60 runs stops the push |
+| Step 11, the page fault under wine, 1 of 18 | what to do if it comes on Windows. PROPOSED: one page fault in these runs stops the push |
 | Step 10, the source gate | a number to compare with. "Grow by 561 at the last count" is older than patch 9. The number is written down and the owner says yes or no to it |
 | "Hold the build slot and the run slot", "under the memory cap" | the two commands of the PC, once |
 | `step` commits by itself | but commits are made by the team's own commit tool with a manifest. Decide which one beforehand |
@@ -89,7 +89,7 @@ If the owner wants the two others: `should-11-limit-test.patch` gives `compiler`
 ## 5. FREEZE.md
 
 - Row 1 and "All ten commits": now eleven.
-- Row 4 is met by this review for the bytes of patches 8 and 9 and for patch 10 with an eye on it: **patch 10 is mine, so somebody else has to read it** (two sentences of the page, eight lines of the runner and its tests).
+- Row 4 is met by this review for the bytes of patches 8 and 9. **Patch 10 is mine, so somebody else has to read it** (two sentences of the page, eight lines of the runner and its tests).
 - Row 5: `reference/ocaml/src` and `compiler/m2/editions/E4` hold no pin of the images. So the command must print nothing at all; the words "but for the pins of step 10" are wrong. REVIEWED is the commit of patch 10, or of 12 if it goes in.
 - The table "What is frozen" leaves out `checks.json`. Step 3 reads it, but step 2 doesn't notice a change. Add it to the paths of step 2, or say that it goes on changing.
 - "The pages in `docs/spec/evaluator` that the page names as the source of a rule": E4-h says that these hold for a4-pair in nothing. Better "as the origin".
