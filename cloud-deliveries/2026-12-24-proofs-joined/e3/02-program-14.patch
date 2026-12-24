@@ -1,0 +1,1526 @@
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index e60eb37defa9bf1e56031fce1fdd92f07eb0b9a8..fe81aeb97e18af1d5b2fd70c43947f24c3a4fa45 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -6,3 +6,4 @@ import Shelf.Code.Proved
+ import Shelf.Planar.Proved
+ import Shelf.Difference
+ import Shelf.Poly.Proved
++import Shelf.Table.Typed
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Copy.lean b/reference/lean/E3-shelf/Shelf/Table/Copy.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f58db9ba3386d9a270c4cbcdbbd8609ad0438506
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Copy.lean
+@@ -0,0 +1,41 @@
++import Shelf.Reading
++import Shelf.Table.TableMath
++/-
++The two definitions `read` and `change` of program 14, as they stand in any program that has them. A definition
++calls itself by its place in the list of definitions, and each site carries the definition's name; so both are
++arguments here. Whoever copies the two into a program of their own shows `P.defs[f]? = some (readDef n f)` by `rfl`.
++-/
++namespace LoomE3.TableShelf
++
++/-- A tree as the program writes it: a leaf is `leaf.0(v)`, a fork a tuple of four. -/
++def encTree : Table14.Tree Value → Value
++  | .leaf v => .case ⟨"leaf",1⟩ 0 v
++  | .fork a b c e => .tuple [encTree a,encTree b,encTree c,encTree e]
++/-- A way: `way.1` to `way.4` for the branches 0 to 3, then `way.0(⟨⟩)`. -/
++def encWay : Table14.Key → Value
++  | [] => .case ⟨"way",5⟩ 0 (.tuple [])
++  | i::is => .case ⟨"way",5⟩ (i.val+1) (encWay is)
++
++/-- `read`, called n, as definition number f. -/
++def readBody (n : String) (f : Nat) : List Rule :=
++  [⟨[(.con1 ⟨"leaf", 1⟩ 0 .var), (.con0 ⟨"way", 5⟩ 0)], (.loc ⟨n, "found"⟩ 0)⟩,
++   ⟨[.var, (.con1 ⟨"way", 5⟩ 1 .var)], (.call ⟨n, "go0"⟩ f [(.get ⟨n, "branch0"⟩ (.loc ⟨n, "branch0_of"⟩ 0) (.lit ⟨n, "branch0_at"⟩ (.nat 0))), (.loc ⟨n, "rest0"⟩ 1)])⟩,
++   ⟨[.var, (.con1 ⟨"way", 5⟩ 2 .var)], (.call ⟨n, "go1"⟩ f [(.get ⟨n, "branch1"⟩ (.loc ⟨n, "branch1_of"⟩ 0) (.lit ⟨n, "branch1_at"⟩ (.nat 1))), (.loc ⟨n, "rest1"⟩ 1)])⟩,
++   ⟨[.var, (.con1 ⟨"way", 5⟩ 3 .var)], (.call ⟨n, "go2"⟩ f [(.get ⟨n, "branch2"⟩ (.loc ⟨n, "branch2_of"⟩ 0) (.lit ⟨n, "branch2_at"⟩ (.nat 2))), (.loc ⟨n, "rest2"⟩ 1)])⟩,
++   ⟨[.var, (.con1 ⟨"way", 5⟩ 4 .var)], (.call ⟨n, "go3"⟩ f [(.get ⟨n, "branch3"⟩ (.loc ⟨n, "branch3_of"⟩ 0) (.lit ⟨n, "branch3_at"⟩ (.nat 3))), (.loc ⟨n, "rest3"⟩ 1)])⟩]
++def readDef (n : String) (f : Nat) : Def := ⟨n, 2, .ruled (readBody n f)⟩
++
++/-- `change`, called m, as definition number g. -/
++def changeBody (m : String) (g : Nat) : List Rule :=
++  [⟨[(.con1 ⟨"leaf", 1⟩ 0 .var), (.con0 ⟨"way", 5⟩ 0), .var], (.cas ⟨m, "leaf"⟩ ⟨"leaf", 1⟩ 0 (.loc ⟨m, "new_number"⟩ 1))⟩,
++   ⟨[.var, (.con1 ⟨"way", 5⟩ 1 .var), .var], (.tup ⟨m, "fork0"⟩ [(.call ⟨m, "new0"⟩ g [(.get ⟨m, "old0"⟩ (.loc ⟨m, "old0_of"⟩ 0) (.lit ⟨m, "old0_at"⟩ (.nat 0))), (.loc ⟨m, "rest0"⟩ 1), (.loc ⟨m, "number0"⟩ 2)]), (.get ⟨m, "keep0_1"⟩ (.loc ⟨m, "keep0_1_of"⟩ 0) (.lit ⟨m, "keep0_1_at"⟩ (.nat 1))), (.get ⟨m, "keep0_2"⟩ (.loc ⟨m, "keep0_2_of"⟩ 0) (.lit ⟨m, "keep0_2_at"⟩ (.nat 2))), (.get ⟨m, "keep0_3"⟩ (.loc ⟨m, "keep0_3_of"⟩ 0) (.lit ⟨m, "keep0_3_at"⟩ (.nat 3)))])⟩,
++   ⟨[.var, (.con1 ⟨"way", 5⟩ 2 .var), .var], (.tup ⟨m, "fork1"⟩ [(.get ⟨m, "keep1_0"⟩ (.loc ⟨m, "keep1_0_of"⟩ 0) (.lit ⟨m, "keep1_0_at"⟩ (.nat 0))), (.call ⟨m, "new1"⟩ g [(.get ⟨m, "old1"⟩ (.loc ⟨m, "old1_of"⟩ 0) (.lit ⟨m, "old1_at"⟩ (.nat 1))), (.loc ⟨m, "rest1"⟩ 1), (.loc ⟨m, "number1"⟩ 2)]), (.get ⟨m, "keep1_2"⟩ (.loc ⟨m, "keep1_2_of"⟩ 0) (.lit ⟨m, "keep1_2_at"⟩ (.nat 2))), (.get ⟨m, "keep1_3"⟩ (.loc ⟨m, "keep1_3_of"⟩ 0) (.lit ⟨m, "keep1_3_at"⟩ (.nat 3)))])⟩,
++   ⟨[.var, (.con1 ⟨"way", 5⟩ 3 .var), .var], (.tup ⟨m, "fork2"⟩ [(.get ⟨m, "keep2_0"⟩ (.loc ⟨m, "keep2_0_of"⟩ 0) (.lit ⟨m, "keep2_0_at"⟩ (.nat 0))), (.get ⟨m, "keep2_1"⟩ (.loc ⟨m, "keep2_1_of"⟩ 0) (.lit ⟨m, "keep2_1_at"⟩ (.nat 1))), (.call ⟨m, "new2"⟩ g [(.get ⟨m, "old2"⟩ (.loc ⟨m, "old2_of"⟩ 0) (.lit ⟨m, "old2_at"⟩ (.nat 2))), (.loc ⟨m, "rest2"⟩ 1), (.loc ⟨m, "number2"⟩ 2)]), (.get ⟨m, "keep2_3"⟩ (.loc ⟨m, "keep2_3_of"⟩ 0) (.lit ⟨m, "keep2_3_at"⟩ (.nat 3)))])⟩,
++   ⟨[.var, (.con1 ⟨"way", 5⟩ 4 .var), .var], (.tup ⟨m, "fork3"⟩ [(.get ⟨m, "keep3_0"⟩ (.loc ⟨m, "keep3_0_of"⟩ 0) (.lit ⟨m, "keep3_0_at"⟩ (.nat 0))), (.get ⟨m, "keep3_1"⟩ (.loc ⟨m, "keep3_1_of"⟩ 0) (.lit ⟨m, "keep3_1_at"⟩ (.nat 1))), (.get ⟨m, "keep3_2"⟩ (.loc ⟨m, "keep3_2_of"⟩ 0) (.lit ⟨m, "keep3_2_at"⟩ (.nat 2))), (.call ⟨m, "new3"⟩ g [(.get ⟨m, "old3"⟩ (.loc ⟨m, "old3_of"⟩ 0) (.lit ⟨m, "old3_at"⟩ (.nat 3))), (.loc ⟨m, "rest3"⟩ 1), (.loc ⟨m, "number3"⟩ 2)])])⟩]
++def changeDef (m : String) (g : Nat) : Def := ⟨m, 3, .ruled (changeBody m g)⟩
++
++theorem readDef_value {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (vs : List Value) :
++    P.value f vs = (firstMatch (readBody n f) vs).bind fun r => ev P.value r.1 r.2 := value_ruled hP rfl
++theorem changeDef_value {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (vs : List Value) :
++    P.value g vs = (firstMatch (changeBody m g) vs).bind fun r => ev P.value r.1 r.2 := value_ruled hP rfl
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/General.lean b/reference/lean/E3-shelf/Shelf/Table/General.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..69a2f4a7da10707430165b1963e4c070eeb9d125
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/General.lean
+@@ -0,0 +1,143 @@
++import Shelf.Table.Raw
++import Shelf.Table.Price
++/-
++For whoever copies `read` and `change` of program 14 into a program P of their own. Two facts must be shown about P,
++both by `rfl`: `P.defs[f]? = some (readDef n f)` and `P.defs[g]? = some (changeDef m g)`; n and m are the names of the
++two definitions in P, and f and g their places in its list, from 0. The declarations `leaf` (one case) and `way` (five)
++must be those of program 14. What is stored may be any value, not only a number.
++
++All this is about tables: values `encTree t` with `Full d t`, that is, d levels everywhere. On other values the two
++definitions check only what lies on the way: see the last examples here.
++-/
++namespace LoomE3.TableShelf
++open Table14
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++
++theorem rawRead_none (k : Key) : rawRead .none (encWay k)=none := by
++  induction k with
++  | nil=>rfl
++  | cons i ks ih=>
++    simp [Value.none,option] at ih
++    rcases digits i with rfl|rfl|rfl|rfl <;> simp (disch:=decide) [encWay,rawRead,get,getEvent,Value.none,option,show (3:Fin 4).val=3 by decide,ih]
++
++theorem rawChange_none (k : Key) (v : Value) : rawChange .none (encWay k) v=none := by
++  induction k with
++  | nil=>rfl
++  | cons i ks ih=>
++    simp [Value.none,option] at ih
++    rcases digits i with rfl|rfl|rfl|rfl <;> simp (disch:=decide) [encWay,rawChange,get,getEvent,Value.none,option,show (3:Fin 4).val=3 by decide,ih]
++
++/-- On any tree, right for the way or not, a lookup returns what `Table14.read` says, and nothing where that is `none`. -/
++theorem read_typed_any {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (t : Tree Value) (k : Key) :
++    P.value f [encTree t,encWay k] = Table14.read t k := by
++  rw [read_raw_any hP]
++  induction k generalizing t with
++  | nil=>cases t <;> simp [encTree,encWay,rawRead,rawChange,isEmpty,Value.empty,Table14.read,Table14.change,leaf]
++  | cons i ks ih=>
++    rcases digits i with rfl|rfl|rfl|rfl <;> cases t <;>
++      simp (disch:=decide) [encTree,encWay,Table14.read,select,rawRead,get,getEvent,Value.none,option,List.getElem?_cons_zero,List.getElem?_cons_succ,show (3:Fin 4).val=3 by decide,ih] <;>
++      first | exact rawRead_none ks | rw [Table14.read];exact rawRead_none ks
++    all_goals simp
++
++/-- The same for a store. -/
++theorem change_typed_any {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (t : Tree Value) (k : Key) (v : Value) :
++    P.value g [encTree t,encWay k,v] = (Table14.change t k v).map encTree := by
++  rw [change_raw_any hP]
++  induction k generalizing t with
++  | nil=>cases t <;> simp [encTree,encWay,rawRead,rawChange,isEmpty,Value.empty,Table14.read,Table14.change,leaf]
++  | cons i ks ih=>
++    rcases digits i with rfl|rfl|rfl|rfl <;> cases t <;>
++      simp (disch:=decide) [encTree,encWay,Table14.change,select,replace,rawChange,get,getEvent,rawChange_none,Value.none,option,List.getElem?_cons_zero,List.getElem?_cons_succ,show (3:Fin 4).val=3 by decide,ih] <;>
++      first | rfl | rw [show rawChange (Value.case ⟨"option",2⟩ 0 .empty) (encWay ks) v=none from rawChange_none ks v,Table14.change] <;> simp
++
++/-! ## Outside the table -/
++
++theorem read_outside {α : Type u} {t : Tree α} {d : Nat} {k : Key} (hf : Full d t) (hk : k.length ≠ d) : Table14.read t k = none := by
++  induction hf generalizing k with
++  | leaf v => cases k with
++    | nil => simp at hk
++    | cons i is => rw [Table14.read] <;> simp
++  | fork ha hb hc he ia ib ic ie => cases k with
++    | nil => rw [Table14.read] <;> simp
++    | cons i is =>
++      have hh : is.length ≠ _ := fun h => hk (by rw [List.length_cons, h])
++      rw [Table14.read]
++      rcases digits i with rfl|rfl|rfl|rfl
++      · exact ia hh
++      · exact ib hh
++      · exact ic hh
++      · exact ie hh
++
++theorem change_outside {α : Type u} {t : Tree α} {d : Nat} {k : Key} (hf : Full d t) (hk : k.length ≠ d) (v : α) : Table14.change t k v = none := by
++  induction hf generalizing k with
++  | leaf v => cases k with
++    | nil => simp at hk
++    | cons i is => rw [Table14.change] <;> simp
++  | fork ha hb hc he ia ib ic ie => cases k with
++    | nil => rw [Table14.change] <;> simp
++    | cons i is =>
++      have hh : is.length ≠ _ := fun h => hk (by rw [List.length_cons, h])
++      rw [Table14.change]
++      rcases digits i with rfl|rfl|rfl|rfl
++      · simp [select, ia hh]
++      · simp [select, ib hh]
++      · simp [select, ic hh]
++      · simp [select, ie hh]
++
++/-! ## The three statements to use -/
++
++section
++variable {P : Program} {n m : String} {f g : Nat} (hr : P.defs[f]? = some (readDef n f)) (hc : P.defs[g]? = some (changeDef m g))
++include hr hc
++
++/-- **Store, then look up.** A store at a way of the table's depth returns a table of the same depth. In it a lookup at
++that way returns the value stored, and a lookup at any other way does what it did before. -/
++theorem store_then_look {t : Tree Value} {d : Nat} {k : Key} (hf : Full d t) (hk : k.length = d) (v : Value) :
++    ∃ u, Full d u ∧ P.value g [encTree t, encWay k, v] = some (encTree u) ∧
++      ∀ j, P.value f [encTree u, encWay j] = if j = k then some v else P.value f [encTree t, encWay j] := by
++  obtain ⟨u, hu, hfu⟩ := change_full hf hk v
++  refine ⟨u, hfu, by rw [change_typed_any hc, hu]; rfl, fun j => ?_⟩
++  rw [read_typed_any hr, read_typed_any hr]
++  by_cases hj : j.length = d
++  · exact change_read hf hk hj hu
++  · rw [read_outside hfu hj, read_outside hf hj, ite_eq_right (fun h : j = k => hj (by rw [h, hk]))]
++
++/-- **Outside the table.** A way that is too short or too long gives nothing, neither at a lookup nor at a store. -/
++theorem outside {t : Tree Value} {d : Nat} {k : Key} (hf : Full d t) (hk : k.length ≠ d) (v : Value) :
++    P.value f [encTree t, encWay k] = none ∧ P.value g [encTree t, encWay k, v] = none := by
++  rw [read_typed_any hr, change_typed_any hc, read_outside hf hk, change_outside hf hk]; exact ⟨rfl, rfl⟩
++
++/-- **The price of a call** of each, on a table of d levels, on top of p, the price of its arguments. -/
++theorem prices {t : Tree Value} {d : Nat} {k : Key} (hf : Full d t) (hk : k.length = d) (v : Value) {env : List Value} {es es' : List Expr}
++    {s s' : Site} {p p' : Pair} (ha : Obtains P env es [encTree t, encWay k] p) (ha' : Obtains P env es' [encTree t, encWay k, v] p') :
++    (∃ w, Computes P env (.call s f es) w (p + ⟨2 + 6 * d + (k.map fun i => bits i.val).sum, 0⟩)) ∧
++    ∃ u, Full d u ∧ Computes P env (.call s' g es') (encTree u) (p' + ⟨34 * d + v.h + 4, 5 * d + 2⟩) := by
++  subst hk
++  obtain ⟨w, hw⟩ := read_full hf rfl
++  obtain ⟨u, hu, hfu⟩ := change_full hf rfl v
++  refine ⟨⟨w, (invoke_read_any hr ha (read_rule_any hr t k w hw)).cast ?_⟩, u, hfu, (invoke_change_any hc ha' (change_rule_any hc t k v u hu)).cast ?_⟩
++  · apply Pair.ext' <;> simp [readPrice, callQuote, Quote.price, Quote.known, Pair.add_W, Pair.add_C] <;> omega
++  · apply Pair.ext' <;> simp [changePrice, callQuote, Quote.price, Quote.known, Pair.add_W, Pair.add_C] <;> omega
++end
++
++/-- With d levels a lookup costs at most 8d + 2 with its call, whatever the way. -/
++theorem read_price_bound (k:Key) : (readPrice k).W ≤ 1+8*k.length := by
++  induction k with
++  | nil=>decide
++  | cons i ks ih =>
++    have hh:bits i.val≤2 := by
++      rcases digits i with rfl|rfl|rfl|rfl <;> decide
++    simp [readPrice] at ih ⊢
++    omega
++
++/-! ## What the two definitions do not check
++
++A value that is no table can be read without a failure, if the way through it is good. So a wrong shape shows late or never. -/
++
++/-- A fork of five: the fifth field is never read, and a store drops it without a word. -/
++example (a b c e x : Value) : rawRead (.tuple [leaf a, b, c, e, x]) (encWay [0]) = some a ∧
++    rawChange (.tuple [leaf a, b, c, e, x]) (encWay [0]) a = some (.tuple [leaf a, b, c, e]) := ⟨rfl, rfl⟩
++/-- A fork of one: the branches that aren't there become none at the first store. -/
++example (a : Value) : rawChange (.tuple [leaf a]) (encWay [0]) a = some (.tuple [leaf a, .none, .none, .none]) := rfl
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Price.lean b/reference/lean/E3-shelf/Shelf/Table/Price.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5d265ef642587a9726874e4208a1c8b64afd0a7
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Price.lean
+@@ -0,0 +1,110 @@
++import Shelf.Table.Copy
++namespace LoomE3.TableShelf
++open LoomE3 Table14
++set_option maxRecDepth 10000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++
++def readPrice (k:Table14.Key) : Pair :=
++  ⟨1+6*k.length+(k.map fun i=>bits i.val).sum,0⟩
++def changePrice (k:Table14.Key) (v:Value) : Pair := ⟨34*k.length+v.h+3,5*k.length+2⟩
++theorem encTree_h (t:Table14.Tree Value) : (encTree t).h=1 := by cases t <;> rfl
++
++/-- The rules rs, called with args, compute v at the price p. The call itself and its arguments are not in p. -/
++def Ruled (P:Program) (rs:List Rule) (args:List Value) (v:Value) (p:Pair) : Prop :=
++  ∃ bs e, firstMatch rs args=some (bs,e) ∧ Computes P bs e v p
++theorem invoke_read_any {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains P env es args p) (h:Ruled P (readBody n f) args v q) :
++    Computes P env (.call s f es) v (p+callQuote.price+q) := by
++  obtain ⟨bs,e,hm,hc⟩:=h
++  exact computes_call_ruled ha (d:=readDef n f) hP rfl hm hc
++theorem invoke_change_any {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains P env es args p) (h:Ruled P (changeBody m g) args v q) :
++    Computes P env (.call s g es) v (p+callQuote.price+q) := by
++  obtain ⟨bs,e,hm,hc⟩:=h
++  exact computes_call_ruled ha (d:=changeDef m g) hP rfl hm hc
++
++theorem get_child {P:Program} {env:List Value} {s s' s'':Site} {a b c e:Table14.Tree Value}
++    {i j:Nat} {v:Value}
++    (henv:env[j]?=some (.tuple [encTree a,encTree b,encTree c,encTree e]))
++    (hi:[encTree a,encTree b,encTree c,encTree e][i]?=some v) :
++    Computes P env (.get s (.loc s' j) (.lit s'' (.nat i))) v ⟨4+bits i,0⟩ :=
++  (computes_get_inside (computes_loc henv) computes_lit hi).cast (by apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega)
++
++theorem read_rule_any {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (t:Table14.Tree Value) (k:Table14.Key) (v:Value)
++    (hr:Table14.read t k=some v) :
++    Ruled P (readBody n f) [encTree t,encWay k] v (readPrice k) := by
++  induction k generalizing t with
++  | nil=>
++    cases t with
++    | leaf x=>
++      rw [Table14.read] at hr;cases hr
++      refine ⟨[v],_,rfl,?_⟩
++      exact computes_loc rfl
++    | fork a b c e=>simp [Table14.read] at hr
++  | cons i is ih=>
++    cases t with
++    | leaf x=>simp [Table14.read] at hr
++    | fork a b c e=>
++      rw [Table14.read] at hr
++      rcases Table14.digits i with rfl|rfl|rfl|rfl
++      · have h:=ih a (by simpa [Table14.select] using hr)
++        refine ⟨[encTree (.fork a b c e),encWay is],_,rfl,?_⟩
++        apply Computes.cast (invoke_read_any hP (obtains_two (get_child (i:=0) (j:=0) rfl rfl) (computes_loc (i:=1) rfl)) h)
++        apply Pair.ext' <;> simp [readPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++      · have h:=ih b (by simpa [Table14.select] using hr)
++        refine ⟨[encTree (.fork a b c e),encWay is],_,rfl,?_⟩
++        apply Computes.cast (invoke_read_any hP (obtains_two (get_child (i:=1) (j:=0) rfl rfl) (computes_loc (i:=1) rfl)) h)
++        apply Pair.ext' <;> simp [readPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++      · have h:=ih c (by simpa [Table14.select] using hr)
++        refine ⟨[encTree (.fork a b c e),encWay is],_,rfl,?_⟩
++        apply Computes.cast (invoke_read_any hP (obtains_two (get_child (i:=2) (j:=0) rfl rfl) (computes_loc (i:=1) rfl)) h)
++        apply Pair.ext' <;> simp [readPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++      · have h:=ih e (by simpa [Table14.select] using hr)
++        refine ⟨[encTree (.fork a b c e),encWay is],_,rfl,?_⟩
++        apply Computes.cast (invoke_read_any hP (obtains_two (get_child (i:=3) (j:=0) rfl rfl) (computes_loc (i:=1) rfl)) h)
++        apply Pair.ext' <;> simp [readPrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++theorem change_rule_any {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (t:Table14.Tree Value) (k:Table14.Key) (v:Value) (u:Table14.Tree Value)
++    (hr:Table14.change t k v=some u) :
++    Ruled P (changeBody m g) [encTree t,encWay k,v] (encTree u) (changePrice k v) := by
++  induction k generalizing t u with
++  | nil=>
++    cases t with
++    | leaf x=>
++      rw [Table14.change] at hr;cases hr
++      refine ⟨[x,v],_,rfl,?_⟩
++      apply Computes.cast (computes_cas (computes_loc (i:=1) rfl))
++      apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,caseQuote,localQuote] <;> omega
++    | fork a b c e=>simp [Table14.change] at hr
++  | cons i is ih=>
++    cases t with
++    | leaf x=>simp [Table14.change] at hr
++    | fork a b c e=>
++      rw [Table14.change] at hr
++      cases hchild:Table14.change (Table14.select i a b c e) is v with
++      | none=>simp [hchild] at hr
++      | some w=>
++        simp only [hchild,Option.map_some,Option.some.injEq] at hr
++        subst u
++        rcases Table14.digits i with rfl|rfl|rfl|rfl
++        · have h:=ih a w (by simpa [Table14.select] using hchild)
++          refine ⟨[encTree (.fork a b c e),encWay is,v],_,rfl,?_⟩
++          simp only [Table14.replace,show (0:Fin 4)=(0:Fin 4) by rfl,ite_true,show (1:Fin 4)≠0 by decide,show (2:Fin 4)≠0 by decide,show (2:Fin 4)≠1 by decide,show (3:Fin 4)≠0 by decide,show (3:Fin 4)≠1 by decide,show (3:Fin 4)≠2 by decide,ite_false,encTree]
++          apply Computes.cast (computes_tup (obtains_cons (invoke_change_any hP (obtains_cons (get_child (i:=0) (j:=0) rfl rfl) (obtains_two (computes_loc (i:=1) rfl) (computes_loc (i:=2) rfl))) h) (obtains_cons (get_child (i:=1) (j:=0) rfl rfl) (obtains_two (get_child (i:=2) (j:=0) rfl rfl) (get_child (i:=3) (j:=0) rfl rfl)))))
++          apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,tupleQuote,encTree_h,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide,show bits 3=2 by decide] <;> omega
++        · have h:=ih b w (by simpa [Table14.select] using hchild)
++          refine ⟨[encTree (.fork a b c e),encWay is,v],_,rfl,?_⟩
++          simp only [Table14.replace,show (1:Fin 4)=(1:Fin 4) by rfl,ite_true,show (1:Fin 4)≠0 by decide,show (2:Fin 4)≠0 by decide,show (2:Fin 4)≠1 by decide,show (3:Fin 4)≠0 by decide,show (3:Fin 4)≠1 by decide,show (3:Fin 4)≠2 by decide,ite_false,encTree]
++          apply Computes.cast (computes_tup (obtains_cons (get_child (i:=0) (j:=0) rfl rfl) (obtains_cons (invoke_change_any hP (obtains_cons (get_child (i:=1) (j:=0) rfl rfl) (obtains_two (computes_loc (i:=1) rfl) (computes_loc (i:=2) rfl))) h) (obtains_two (get_child (i:=2) (j:=0) rfl rfl) (get_child (i:=3) (j:=0) rfl rfl)))))
++          apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,tupleQuote,encTree_h,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide,show bits 3=2 by decide] <;> omega
++        · have h:=ih c w (by simpa [Table14.select] using hchild)
++          refine ⟨[encTree (.fork a b c e),encWay is,v],_,rfl,?_⟩
++          simp only [Table14.replace,show (2:Fin 4)=(2:Fin 4) by rfl,ite_true,show (1:Fin 4)≠0 by decide,show (2:Fin 4)≠0 by decide,show (2:Fin 4)≠1 by decide,show (3:Fin 4)≠0 by decide,show (3:Fin 4)≠1 by decide,show (3:Fin 4)≠2 by decide,ite_false,encTree]
++          apply Computes.cast (computes_tup (obtains_cons (get_child (i:=0) (j:=0) rfl rfl) (obtains_cons (get_child (i:=1) (j:=0) rfl rfl) (obtains_two (invoke_change_any hP (obtains_cons (get_child (i:=2) (j:=0) rfl rfl) (obtains_two (computes_loc (i:=1) rfl) (computes_loc (i:=2) rfl))) h) (get_child (i:=3) (j:=0) rfl rfl)))))
++          apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,tupleQuote,encTree_h,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide,show bits 3=2 by decide] <;> omega
++        · have h:=ih e w (by simpa [Table14.select] using hchild)
++          refine ⟨[encTree (.fork a b c e),encWay is,v],_,rfl,?_⟩
++          simp only [Table14.replace,show (3:Fin 4)=(3:Fin 4) by rfl,ite_true,show (1:Fin 4)≠0 by decide,show (2:Fin 4)≠0 by decide,show (2:Fin 4)≠1 by decide,show (3:Fin 4)≠0 by decide,show (3:Fin 4)≠1 by decide,show (3:Fin 4)≠2 by decide,ite_false,encTree]
++          apply Computes.cast (computes_tup (obtains_cons (get_child (i:=0) (j:=0) rfl rfl) (obtains_cons (get_child (i:=1) (j:=0) rfl rfl) (obtains_two (get_child (i:=2) (j:=0) rfl rfl) (invoke_change_any hP (obtains_cons (get_child (i:=3) (j:=0) rfl rfl) (obtains_two (computes_loc (i:=1) rfl) (computes_loc (i:=2) rfl))) h)))))
++          apply Pair.ext' <;> simp [changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,tupleQuote,encTree_h,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide,show bits 3=2 by decide] <;> omega
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Program.lean b/reference/lean/E3-shelf/Shelf/Table/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad8088a3d02d6433e026398be77ede283bc18cb8
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Program.lean
+@@ -0,0 +1,47 @@
++import Shelf.Reading
++namespace LoomE3.TableShelf
++open LoomE3
++set_option maxRecDepth 10000
++def body_main : Expr :=
++  (.call ⟨"main", "go"⟩ 3 [(.call ⟨"main", "changed"⟩ 2 [(.call ⟨"main", "new"⟩ 1 [(.get ⟨"main", "levels"⟩ (.loc ⟨"main", "levels_of"⟩ 0) (.lit ⟨"main", "levels_at"⟩ (.nat 0))), (.lit ⟨"main", "blank"⟩ (.case ⟨"leaf", 1⟩ 0 (.nat 0)))]), (.get ⟨"main", "changes"⟩ (.loc ⟨"main", "changes_of"⟩ 0) (.lit ⟨"main", "changes_at"⟩ (.nat 1)))]), (.get ⟨"main", "places"⟩ (.loc ⟨"main", "places_of"⟩ 0) (.lit ⟨"main", "places_at"⟩ (.nat 2))), (.lit ⟨"main", "start"⟩ (.nat 0))])
++def def_main : Def := ⟨"main", 1, .plain body_main⟩
++
++def body_zeros : Expr :=
++  (.caseOf ⟨"zeros", "look"⟩ (.prim ⟨"zeros", "test"⟩ .compare (.loc ⟨"zeros", "levels1"⟩ 0) (.lit ⟨"zeros", "none_left"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.loc ⟨"zeros", "done"⟩ 2))] (some (.call ⟨"zeros", "again"⟩ 1 [(.prim ⟨"zeros", "fewer"⟩ .sub (.loc ⟨"zeros", "levels2"⟩ 0) (.lit ⟨"zeros", "by_one"⟩ (.nat 1))), (.tup ⟨"zeros", "fork"⟩ [(.loc ⟨"zeros", "tree0"⟩ 1), (.loc ⟨"zeros", "tree1"⟩ 1), (.loc ⟨"zeros", "tree2"⟩ 1), (.loc ⟨"zeros", "tree3"⟩ 1)])])))
++def def_zeros : Def := ⟨"zeros", 2, .plain body_zeros⟩
++
++def body_writes : List Rule :=
++  [⟨[.var, (.con0 ⟨"list", 2⟩ 0)], (.loc ⟨"writes", "done"⟩ 0)⟩, ⟨[.var, (.con1 ⟨"list", 2⟩ 1 .var)], (.call ⟨"writes", "again"⟩ 2 [(.call ⟨"writes", "next"⟩ 5 [(.loc ⟨"writes", "tree1"⟩ 0), (.get ⟨"writes", "way"⟩ (.loc ⟨"writes", "way_of"⟩ 1) (.lit ⟨"writes", "way_at"⟩ (.nat 0))), (.get ⟨"writes", "number"⟩ (.loc ⟨"writes", "number_of"⟩ 1) (.lit ⟨"writes", "number_at"⟩ (.nat 1)))]), (.get ⟨"writes", "rest"⟩ (.loc ⟨"writes", "rest_of"⟩ 1) (.lit ⟨"writes", "rest_at"⟩ (.nat 2)))])⟩]
++def def_writes : Def := ⟨"writes", 2, .ruled body_writes⟩
++
++def body_reads : List Rule :=
++  [⟨[.var, (.con0 ⟨"list", 2⟩ 0), .var], (.loc ⟨"reads", "done"⟩ 1)⟩, ⟨[.var, (.con1 ⟨"list", 2⟩ 1 .var), .var], (.call ⟨"reads", "again"⟩ 3 [(.loc ⟨"reads", "tree1"⟩ 0), (.get ⟨"reads", "rest"⟩ (.loc ⟨"reads", "rest_of"⟩ 1) (.lit ⟨"reads", "rest_at"⟩ (.nat 1))), (.prim ⟨"reads", "more"⟩ .add (.loc ⟨"reads", "sum1"⟩ 2) (.call ⟨"reads", "found"⟩ 4 [(.loc ⟨"reads", "tree2"⟩ 0), (.get ⟨"reads", "way"⟩ (.loc ⟨"reads", "way_of"⟩ 1) (.lit ⟨"reads", "way_at"⟩ (.nat 0)))]))])⟩]
++def def_reads : Def := ⟨"reads", 3, .ruled body_reads⟩
++
++def body_read : List Rule :=
++  [⟨[(.con1 ⟨"leaf", 1⟩ 0 .var), (.con0 ⟨"way", 5⟩ 0)], (.loc ⟨"read", "found"⟩ 0)⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 1 .var)], (.call ⟨"read", "go0"⟩ 4 [(.get ⟨"read", "branch0"⟩ (.loc ⟨"read", "branch0_of"⟩ 0) (.lit ⟨"read", "branch0_at"⟩ (.nat 0))), (.loc ⟨"read", "rest0"⟩ 1)])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 2 .var)], (.call ⟨"read", "go1"⟩ 4 [(.get ⟨"read", "branch1"⟩ (.loc ⟨"read", "branch1_of"⟩ 0) (.lit ⟨"read", "branch1_at"⟩ (.nat 1))), (.loc ⟨"read", "rest1"⟩ 1)])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 3 .var)], (.call ⟨"read", "go2"⟩ 4 [(.get ⟨"read", "branch2"⟩ (.loc ⟨"read", "branch2_of"⟩ 0) (.lit ⟨"read", "branch2_at"⟩ (.nat 2))), (.loc ⟨"read", "rest2"⟩ 1)])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 4 .var)], (.call ⟨"read", "go3"⟩ 4 [(.get ⟨"read", "branch3"⟩ (.loc ⟨"read", "branch3_of"⟩ 0) (.lit ⟨"read", "branch3_at"⟩ (.nat 3))), (.loc ⟨"read", "rest3"⟩ 1)])⟩]
++def def_read : Def := ⟨"read", 2, .ruled body_read⟩
++
++def body_change : List Rule :=
++  [⟨[(.con1 ⟨"leaf", 1⟩ 0 .var), (.con0 ⟨"way", 5⟩ 0), .var], (.cas ⟨"change", "leaf"⟩ ⟨"leaf", 1⟩ 0 (.loc ⟨"change", "new_number"⟩ 1))⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 1 .var), .var], (.tup ⟨"change", "fork0"⟩ [(.call ⟨"change", "new0"⟩ 5 [(.get ⟨"change", "old0"⟩ (.loc ⟨"change", "old0_of"⟩ 0) (.lit ⟨"change", "old0_at"⟩ (.nat 0))), (.loc ⟨"change", "rest0"⟩ 1), (.loc ⟨"change", "number0"⟩ 2)]), (.get ⟨"change", "keep0_1"⟩ (.loc ⟨"change", "keep0_1_of"⟩ 0) (.lit ⟨"change", "keep0_1_at"⟩ (.nat 1))), (.get ⟨"change", "keep0_2"⟩ (.loc ⟨"change", "keep0_2_of"⟩ 0) (.lit ⟨"change", "keep0_2_at"⟩ (.nat 2))), (.get ⟨"change", "keep0_3"⟩ (.loc ⟨"change", "keep0_3_of"⟩ 0) (.lit ⟨"change", "keep0_3_at"⟩ (.nat 3)))])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 2 .var), .var], (.tup ⟨"change", "fork1"⟩ [(.get ⟨"change", "keep1_0"⟩ (.loc ⟨"change", "keep1_0_of"⟩ 0) (.lit ⟨"change", "keep1_0_at"⟩ (.nat 0))), (.call ⟨"change", "new1"⟩ 5 [(.get ⟨"change", "old1"⟩ (.loc ⟨"change", "old1_of"⟩ 0) (.lit ⟨"change", "old1_at"⟩ (.nat 1))), (.loc ⟨"change", "rest1"⟩ 1), (.loc ⟨"change", "number1"⟩ 2)]), (.get ⟨"change", "keep1_2"⟩ (.loc ⟨"change", "keep1_2_of"⟩ 0) (.lit ⟨"change", "keep1_2_at"⟩ (.nat 2))), (.get ⟨"change", "keep1_3"⟩ (.loc ⟨"change", "keep1_3_of"⟩ 0) (.lit ⟨"change", "keep1_3_at"⟩ (.nat 3)))])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 3 .var), .var], (.tup ⟨"change", "fork2"⟩ [(.get ⟨"change", "keep2_0"⟩ (.loc ⟨"change", "keep2_0_of"⟩ 0) (.lit ⟨"change", "keep2_0_at"⟩ (.nat 0))), (.get ⟨"change", "keep2_1"⟩ (.loc ⟨"change", "keep2_1_of"⟩ 0) (.lit ⟨"change", "keep2_1_at"⟩ (.nat 1))), (.call ⟨"change", "new2"⟩ 5 [(.get ⟨"change", "old2"⟩ (.loc ⟨"change", "old2_of"⟩ 0) (.lit ⟨"change", "old2_at"⟩ (.nat 2))), (.loc ⟨"change", "rest2"⟩ 1), (.loc ⟨"change", "number2"⟩ 2)]), (.get ⟨"change", "keep2_3"⟩ (.loc ⟨"change", "keep2_3_of"⟩ 0) (.lit ⟨"change", "keep2_3_at"⟩ (.nat 3)))])⟩, ⟨[.var, (.con1 ⟨"way", 5⟩ 4 .var), .var], (.tup ⟨"change", "fork3"⟩ [(.get ⟨"change", "keep3_0"⟩ (.loc ⟨"change", "keep3_0_of"⟩ 0) (.lit ⟨"change", "keep3_0_at"⟩ (.nat 0))), (.get ⟨"change", "keep3_1"⟩ (.loc ⟨"change", "keep3_1_of"⟩ 0) (.lit ⟨"change", "keep3_1_at"⟩ (.nat 1))), (.get ⟨"change", "keep3_2"⟩ (.loc ⟨"change", "keep3_2_of"⟩ 0) (.lit ⟨"change", "keep3_2_at"⟩ (.nat 2))), (.call ⟨"change", "new3"⟩ 5 [(.get ⟨"change", "old3"⟩ (.loc ⟨"change", "old3_of"⟩ 0) (.lit ⟨"change", "old3_at"⟩ (.nat 3))), (.loc ⟨"change", "rest3"⟩ 1), (.loc ⟨"change", "number3"⟩ 2)])])⟩]
++def def_change : Def := ⟨"change", 3, .ruled body_change⟩
++
++def program : Program := ⟨[⟨"leaf", 1⟩, ⟨"way", 5⟩, ⟨"list", 2⟩], [def_main, def_zeros, def_writes, def_reads, def_read, def_change], 0⟩
++theorem main_value (vs : List Value) : program.value 0 vs = ev program.value vs body_main :=
++  value_plain (d := def_main) rfl rfl
++
++theorem zeros_value (vs : List Value) : program.value 1 vs = ev program.value vs body_zeros :=
++  value_plain (d := def_zeros) rfl rfl
++
++theorem writes_value (vs : List Value) : program.value 2 vs = ((firstMatch body_writes vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := def_writes) rfl rfl
++
++theorem reads_value (vs : List Value) : program.value 3 vs = ((firstMatch body_reads vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := def_reads) rfl rfl
++
++theorem read_value (vs : List Value) : program.value 4 vs = ((firstMatch body_read vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := def_read) rfl rfl
++
++theorem change_value (vs : List Value) : program.value 5 vs = ((firstMatch body_change vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := def_change) rfl rfl
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Raw.lean b/reference/lean/E3-shelf/Shelf/Table/Raw.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee63a127c6c8e7f5fc1ec189423b58b879ed9605
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Raw.lean
+@@ -0,0 +1,230 @@
++import Shelf.Table.Copy
++namespace LoomE3.TableShelf
++open LoomE3
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++set_option maxHeartbeats 1000000
++def leaf (v : Value) : Value := .case ⟨"leaf",1⟩ 0 v
++def way (j : Nat) (v : Value) : Value := .case ⟨"way",5⟩ j v
++def cell (j : Nat) (v : Value) : Value := .case ⟨"list",2⟩ j v
++def get (t : Value) (i : Nat) := (getEvent t (.nat i)).2
++
++def isEmpty : Value → Bool
++  | .tuple [] => true
++  | _ => false
++
++def rawRead (t : Value) : Value → Option Value
++  | .case c j payload =>
++    if c = ⟨"way",5⟩ then
++      if j=0 then
++        if isEmpty payload then
++          match t with
++          | .case c' 0 v => if c'=⟨"leaf",1⟩ then some v else none
++          | _ => none
++        else none
++      else if j≤4 then rawRead (get t (j-1)) payload else none
++    else none
++  | _ => none
++def rawChange (t : Value) (k : Value) (v : Value) : Option Value :=
++  match k with
++  | .case c j payload =>
++    if c = ⟨"way",5⟩ then
++      if j=0 then
++        if isEmpty payload then
++          match t with
++          | .case c' 0 _ => if c'=⟨"leaf",1⟩ then some (leaf v) else none
++          | _ => none
++        else none
++      else if j≤4 then
++        (rawChange (get t (j-1)) payload v).map fun t' =>
++          .tuple (([0,1,2,3] : List Nat).map fun i=>if i=j-1 then t' else get t i)
++      else none
++    else none
++  | _ => none
++
++theorem read_end {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (t : Value) : P.value f [t, way 0 .empty] = rawRead t (way 0 .empty) := by
++  rw [readDef_value hP,readBody]
++  cases t with
++  | nat n => simp [way,rawRead,isEmpty,firstMatch,fitHead,Pattern.fit,Value.empty]
++  | tuple vs => simp [way,rawRead,isEmpty,firstMatch,fitHead,Pattern.fit,Value.empty]
++  | case c j v =>
++    by_cases hc:c=⟨"leaf",1⟩
++    · subst c; cases j <;> simp [way,rawRead,isEmpty,firstMatch,fitHead,Pattern.fit,ev,Value.empty]
++    · cases j <;> simp [way,rawRead,isEmpty,Pattern.fit,fitHead,firstMatch,hc,Ne.symm hc,Value.empty]
++
++theorem noCon0 {c c' : Choice} {j j' : Nat} (hne : j ≠ j') (v : Value) :
++    Pattern.fit (.con0 c j) (.case c' j' v) = none := by
++  cases v with
++  | nat n => rfl
++  | case c j v => rfl
++  | tuple vs => cases vs <;> simp [Pattern.fit,hne]
++
++theorem fitHead_badSecond (p q : Pattern) (ps : List Pattern) (x y : Value) (vs : List Value)
++    (h : q.fit y = none) : fitHead (p::q::ps) (x::y::vs) = none := by
++  simp [fitHead,h]
++
++theorem read0 {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (t k : Value) : P.value f [t,way 1 k] = P.value f [get t 0,k] := by
++  rw [readDef_value hP,readBody]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 1 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++theorem read1 {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (t k : Value) : P.value f [t,way 2 k] = P.value f [get t 1,k] := by
++  rw [readDef_value hP,readBody]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 2 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++theorem read2 {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (t k : Value) : P.value f [t,way 3 k] = P.value f [get t 2,k] := by
++  rw [readDef_value hP,readBody]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 3 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++theorem read3 {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (t k : Value) : P.value f [t,way 4 k] = P.value f [get t 3,k] := by
++  rw [readDef_value hP,readBody]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 4 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++
++theorem change_end {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (t v : Value) : P.value g [t, way 0 .empty,v] = rawChange t (way 0 .empty) v := by
++  rw [changeDef_value hP,changeBody]
++  cases t with
++  | nat n => simp [way,rawChange,isEmpty,firstMatch,fitHead,Pattern.fit,Value.empty]
++  | tuple vs => simp [way,rawChange,isEmpty,firstMatch,fitHead,Pattern.fit,Value.empty]
++  | case c j w =>
++    by_cases hc:c=⟨"leaf",1⟩
++    · subst c; cases j <;> simp [way,rawChange,isEmpty,firstMatch,fitHead,Pattern.fit,ev,Value.empty,leaf]
++    · cases j <;> simp [way,rawChange,isEmpty,Pattern.fit,fitHead,firstMatch,hc,Ne.symm hc,Value.empty]
++
++theorem change0 {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (t k v : Value) :
++    P.value g [t,way 1 k,v] = (P.value g [get t 0,k,v]).map (fun w => .tuple [w, get t 1, get t 2, get t 3]) := by
++  rw [changeDef_value hP,changeBody]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 1 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++  cases P.value g [(getEvent t (.nat 0)).2,k,v] <;> rfl
++
++theorem change1 {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (t k v : Value) :
++    P.value g [t,way 2 k,v] = (P.value g [get t 1,k,v]).map (fun w => .tuple [get t 0, w, get t 2, get t 3]) := by
++  rw [changeDef_value hP,changeBody]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 2 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++  cases P.value g [(getEvent t (.nat 1)).2,k,v] <;> rfl
++
++theorem change2 {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (t k v : Value) :
++    P.value g [t,way 3 k,v] = (P.value g [get t 2,k,v]).map (fun w => .tuple [get t 0, get t 1, w, get t 3]) := by
++  rw [changeDef_value hP,changeBody]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 3 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++  cases P.value g [(getEvent t (.nat 2)).2,k,v] <;> rfl
++
++theorem change3 {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (t k v : Value) :
++    P.value g [t,way 4 k,v] = (P.value g [get t 3,k,v]).map (fun w => .tuple [get t 0, get t 1, get t 2, w]) := by
++  rw [changeDef_value hP,changeBody]
++  have h : Pattern.fit (.con0 ⟨"way",5⟩ 0) (way 4 k) = none := noCon0 (by decide) k
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [way,firstMatch,fitHead,Pattern.fit,ev,evs,get]
++  cases P.value g [(getEvent t (.nat 3)).2,k,v] <;> rfl
++
++
++theorem noCon0_other {c c' : Choice} {j j' : Nat} (hne : c ≠ c') (v : Value) :
++    Pattern.fit (.con0 c j) (.case c' j' v) = none := by
++  cases v with
++  | nat n => rfl
++  | case c j v => rfl
++  | tuple vs => cases vs <;> simp [Pattern.fit,hne]
++theorem noCon0_nonempty {c c' : Choice} {j j' : Nat} {v : Value} (h : isEmpty v = false) :
++    Pattern.fit (.con0 c j) (.case c' j' v) = none := by
++  cases v with
++  | nat n => rfl
++  | case c j v => rfl
++  | tuple vs => cases vs <;> simp [isEmpty,Pattern.fit] at h ⊢
++
++theorem noKeyFit {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (k : Value)
++    (h0 : Pattern.fit (.con0 ⟨"way",5⟩ 0) k = none)
++    (h1 : ∀ j, 1≤j → j≤4 → Pattern.fit (.con1 ⟨"way",5⟩ j .var) k=none) (t : Value) :
++    P.value f [t,k] = none := by
++  rw [readDef_value hP,readBody]
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h0,fitHead_badSecond _ _ _ _ _ _ (h1 1 (by decide) (by decide)),
++    fitHead_badSecond _ _ _ _ _ _ (h1 2 (by decide) (by decide)),fitHead_badSecond _ _ _ _ _ _ (h1 3 (by decide) (by decide)),
++    fitHead_badSecond _ _ _ _ _ _ (h1 4 (by decide) (by decide)),Option.bind_none]
++theorem noKeyFit' {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (k : Value)
++    (h0 : Pattern.fit (.con0 ⟨"way",5⟩ 0) k = none)
++    (h1 : ∀ j, 1≤j → j≤4 → Pattern.fit (.con1 ⟨"way",5⟩ j .var) k=none) (t v : Value) :
++    P.value g [t,k,v] = none := by
++  rw [changeDef_value hP,changeBody]
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h0,fitHead_badSecond _ _ _ _ _ _ (h1 1 (by decide) (by decide)),
++    fitHead_badSecond _ _ _ _ _ _ (h1 2 (by decide) (by decide)),fitHead_badSecond _ _ _ _ _ _ (h1 3 (by decide) (by decide)),
++    fitHead_badSecond _ _ _ _ _ _ (h1 4 (by decide) (by decide)),Option.bind_none]
++
++theorem read_raw_any {P : Program} {n : String} {f : Nat} (hP : P.defs[f]? = some (readDef n f)) (t k : Value) : P.value f [t,k] = rawRead t k := by
++  cases k with
++  | nat x => simpa [rawRead] using noKeyFit hP (.nat x) rfl (fun _ _ _ => rfl) t
++  | tuple xs => simpa [rawRead] using noKeyFit hP (.tuple xs) rfl (fun _ _ _ => rfl) t
++  | case c j r =>
++    by_cases hc:c=⟨"way",5⟩
++    · subst c
++      by_cases hz:j=0
++      · subst j
++        cases h:isEmpty r with
++        | true =>
++          have hr:r=.empty := by cases r with
++            | nat n => simp [isEmpty] at h
++            | case c j v => simp [isEmpty] at h
++            | tuple vs => cases vs <;> simp_all [isEmpty,Value.empty]
++          rw [hr];exact read_end hP t
++        | false =>
++          have hh := noKeyFit hP (.case ⟨"way",5⟩ 0 r) (noCon0_nonempty h)
++            (by intro j hj hle; simp [Pattern.fit,show j≠0 by omega]) t
++          simpa [rawRead,h] using hh
++      · by_cases hl:j≤4
++        · have hn:j=1∨j=2∨j=3∨j=4 := by omega
++          rcases hn with rfl|rfl|rfl|rfl
++          · rw [show Value.case ⟨"way",5⟩ 1 r = way 1 r from rfl,read0 hP,read_raw_any hP (get t 0) r];rfl
++          · rw [show Value.case ⟨"way",5⟩ 2 r = way 2 r from rfl,read1 hP,read_raw_any hP (get t 1) r];rfl
++          · rw [show Value.case ⟨"way",5⟩ 3 r = way 3 r from rfl,read2 hP,read_raw_any hP (get t 2) r];rfl
++          · rw [show Value.case ⟨"way",5⟩ 4 r = way 4 r from rfl,read3 hP,read_raw_any hP (get t 3) r];rfl
++        · have hh := noKeyFit hP (.case ⟨"way",5⟩ j r) (noCon0 (by omega) r)
++            (by intro i hi hle; simp [Pattern.fit,show i≠j by omega]) t
++          simpa [rawRead,hz,hl] using hh
++    · have hh := noKeyFit hP (.case c j r) (noCon0_other (Ne.symm hc) r)
++        (by intro i hi hle; simp [Pattern.fit,Ne.symm hc]) t
++      simpa [rawRead,hc] using hh
++termination_by sizeOf k
++
++theorem change_raw_any {P : Program} {m : String} {g : Nat} (hP : P.defs[g]? = some (changeDef m g)) (t k v : Value) : P.value g [t,k,v] = rawChange t k v := by
++  cases k with
++  | nat n => simpa [rawChange] using noKeyFit' hP (.nat n) rfl (fun _ _ _ => rfl) t v
++  | tuple xs => simpa [rawChange] using noKeyFit' hP (.tuple xs) rfl (fun _ _ _ => rfl) t v
++  | case c j r =>
++    by_cases hc:c=⟨"way",5⟩
++    · subst c
++      by_cases hz:j=0
++      · subst j
++        cases h:isEmpty r with
++        | true =>
++          have hr:r=.empty := by cases r with
++            | nat n => simp [isEmpty] at h
++            | case c j v => simp [isEmpty] at h
++            | tuple vs => cases vs <;> simp_all [isEmpty,Value.empty]
++          rw [hr];exact change_end hP t v
++        | false =>
++          have hh := noKeyFit' hP (.case ⟨"way",5⟩ 0 r) (noCon0_nonempty h)
++            (by intro j hj hle; simp [Pattern.fit,show j≠0 by omega]) t v
++          simpa [rawChange,h] using hh
++      · by_cases hl:j≤4
++        · have hn:j=1∨j=2∨j=3∨j=4 := by omega
++          rcases hn with rfl|rfl|rfl|rfl
++          · rw [show Value.case ⟨"way",5⟩ 1 r = way 1 r from rfl,change0 hP,change_raw_any hP (get t 0) r v];rfl
++          · rw [show Value.case ⟨"way",5⟩ 2 r = way 2 r from rfl,change1 hP,change_raw_any hP (get t 1) r v];rfl
++          · rw [show Value.case ⟨"way",5⟩ 3 r = way 3 r from rfl,change2 hP,change_raw_any hP (get t 2) r v];rfl
++          · rw [show Value.case ⟨"way",5⟩ 4 r = way 4 r from rfl,change3 hP,change_raw_any hP (get t 3) r v];rfl
++        · have hh := noKeyFit' hP (.case ⟨"way",5⟩ j r) (noCon0 (by omega) r)
++            (by intro i hi hle; simp [Pattern.fit,show i≠j by omega]) t v
++          simpa [rawChange,hz,hl] using hh
++    · have hh := noKeyFit' hP (.case c j r) (noCon0_other (Ne.symm hc) r)
++        (by intro i hi hle; simp [Pattern.fit,Ne.symm hc]) t v
++      simpa [rawChange,hc] using hh
++termination_by sizeOf k
++
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/TableBulk.lean b/reference/lean/E3-shelf/Shelf/Table/TableBulk.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e4d075cffaa62288b6256cb72efa592c0aa4bf4
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/TableBulk.lean
+@@ -0,0 +1,85 @@
++import Shelf.Table.TablePrice
++namespace LoomE3.TableShelf
++open LoomE3 Table14
++set_option maxRecDepth 10000
++set_option maxHeartbeats 10000000
++
++def encPlaces : List Table14.Key → Value
++  | [] => .case ⟨"list",2⟩ 0 (.tuple [])
++  | k::ks => .case ⟨"list",2⟩ 1 (.tuple [encWay k,encPlaces ks])
++
++def readsPrice (f:Table14.Key→Nat) : List Table14.Key → Nat → Pair
++  | [],_=>⟨1,0⟩
++  | k::ks,acc=>⟨15,0⟩+(readPrice k)+(addQuote acc (f k)).price+readsPrice f ks (acc+f k)
++
++theorem invoke_reads {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:RuleBody body_reads args v q) :
++    Computes program env (.call s 3 es) v (p+callQuote.price+q) := by
++  obtain ⟨bs,e,hm,hc⟩:=h
++  exact computes_call_ruled ha (d:=def_reads) rfl rfl hm hc
++
++theorem reads_rule (t:Table14.Tree Value) (ks:List Table14.Key) (acc:Nat)
++    (f:Table14.Key→Nat) (hf:∀ k∈ks,Table14.read t k=some (.nat (f k))) :
++    RuleBody body_reads [encTree t,encPlaces ks,.nat acc] (.nat (acc+(ks.map f).sum)) (readsPrice f ks acc) := by
++  induction ks generalizing acc with
++  | nil=>
++    simp only [encPlaces,List.map_nil,List.sum_nil,Nat.add_zero,readsPrice]
++    exact ⟨[encTree t,.nat acc],_,rfl,computes_loc rfl⟩
++  | cons k ks ih=>
++    have hr:=read_rule t k (.nat (f k)) (hf k (by simp))
++    have hs:=ih (acc+f k) (fun j hm=>hf j (List.mem_cons_of_mem _ hm))
++    simp only [encPlaces,List.map_cons,List.sum_cons,←Nat.add_assoc]
++    refine ⟨[encTree t,.tuple [encWay k,encPlaces ks],.nat acc],_,rfl,?_⟩
++    apply Computes.cast (invoke_reads (obtains_cons (computes_loc (i:=0) rfl)
++      (obtains_two (get_field (n:=1) (i:=1) rfl rfl)
++        (computes_add (computes_loc (i:=2) rfl)
++          (invoke_read (obtains_two (computes_loc (i:=0) rfl) (get_field (n:=1) (i:=0) rfl rfl)) hr)))) hs)
++    rw [readsPrice]
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,callQuote,show bits 0=1 by decide,show bits 1=1 by decide] <;> omega
++
++def grow : Nat → Table14.Tree Value → Table14.Tree Value
++  | 0,t=>t
++  | n+1,t=>grow n (.fork t t t t)
++def zerosPrice : Nat → Pair
++  | 0 => ⟨3,0⟩+(compareQuote 0 0).price
++  | n+1 => ⟨18,5⟩+(compareQuote (n+1) 0).price+(subQuote (n+1) 1).price+zerosPrice n
++
++theorem invoke_zeros {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:Computes program args body_zeros v q) :
++    Computes program env (.call s 1 es) v (p+callQuote.price+q) :=
++  computes_call ha (d:=def_zeros) rfl rfl h
++
++theorem zeros_body (d:Nat) (t:Table14.Tree Value) :
++    Computes program [.nat d,encTree t] body_zeros (encTree (grow d t)) (zerosPrice d) := by
++  induction d generalizing t with
++  | zero=>
++    rw [body_zeros,grow,zerosPrice]
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=0) rfl) computes_lit) rfl (computes_loc (i:=2) rfl))
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega
++  | succ d ih=>
++    rw [body_zeros,grow,zerosPrice]
++    have h:=ih (.fork t t t t)
++    have hs:(d+1)-1=d:=by omega
++    have hsub:=computes_sub (P:=program) (env:=[.nat (d+1),encTree t]) (s:=⟨"zeros","fewer"⟩)
++      (computes_loc (s:=⟨"zeros","levels2"⟩) (i:=0) rfl)
++      (computes_lit (s:=⟨"zeros","by_one"⟩) (v:=.nat 1))
++    rw [hs] at hsub
++    have ht:=computes_tup (P:=program) (env:=[.nat (d+1),encTree t]) (s:=⟨"zeros","fork"⟩)
++      (obtains_cons (computes_loc (s:=⟨"zeros","tree0"⟩) (i:=1) rfl)
++        (obtains_cons (computes_loc (s:=⟨"zeros","tree1"⟩) (i:=1) rfl)
++          (obtains_two (computes_loc (s:=⟨"zeros","tree2"⟩) (i:=1) rfl) (computes_loc (s:=⟨"zeros","tree3"⟩) (i:=1) rfl))))
++    have hcall:=invoke_zeros (s:=⟨"zeros","again"⟩) (obtains_two hsub ht) h
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=0) rfl) computes_lit) (by simp [orderOf,analyse,order,findArm]) hcall)
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote,tupleQuote,encTree_h] <;> omega
++
++theorem grow_fork (d:Nat) (t:Table14.Tree Value) : grow d (.fork t t t t)=.fork (grow d t) (grow d t) (grow d t) (grow d t) := by
++  induction d generalizing t with
++  | zero=>rfl
++  | succ d ih=>simp only [grow];exact ih (.fork t t t t)
++
++theorem grow_leaf (d:Nat) (v:Value) : grow d (.leaf v)=Table14.zeros d v := by
++  induction d with
++  | zero=>rfl
++  | succ d ih=>rw [grow,grow_fork,ih,Table14.zeros]
++
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/TableHistory.lean b/reference/lean/E3-shelf/Shelf/Table/TableHistory.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..605aa3c3165ddec12a1a728790d682a94d3d40ed
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/TableHistory.lean
+@@ -0,0 +1,81 @@
++import Shelf.Table.TableMath
++namespace Table14
++
++def writeAll (t:Tree α) : List (Key × α) → Option (Tree α)
++  | [] => some t
++  | (k,v)::xs => (change t k v).bind fun u => writeAll u xs
++
++def lastValue (initial : Option α) (j:Key) : List (Key × α) → Option α
++  | [] => initial
++  | (k,v)::xs => lastValue (if j=k then some v else initial) j xs
++
++theorem written_history {t:Tree α} (hf:Full d t) (xs:List (Key×α))
++    (hx:∀ kv∈xs,kv.1.length=d) :
++    ∃ u,writeAll t xs=some u ∧ Full d u ∧
++      ∀ j:Key, j.length=d → read u j=lastValue (read t j) j xs := by
++  induction xs generalizing t with
++  | nil=>exact ⟨t,rfl,hf,fun _ _=>rfl⟩
++  | cons kv xs ih=>
++    rcases kv with ⟨k,v⟩
++    have hk:k.length=d:=hx (k,v) (by simp)
++    obtain ⟨w,hw,hfw⟩:=change_full hf hk v
++    obtain ⟨u,hu,hfu,hist⟩:=ih hfw (fun kv hm=>hx kv (List.mem_cons_of_mem _ hm))
++    refine ⟨u,?_,hfu,?_⟩
++    · simp [writeAll,hw,hu]
++    · intro j hj
++      rw [hist j hj,lastValue,change_read hf hk hj hw]
++theorem zero_history (d:Nat) (init:α) (xs:List (Key×α)) (hx:∀ kv∈xs,kv.1.length=d) :
++    ∃ u,writeAll (zeros d init) xs=some u ∧ Full d u ∧
++      ∀ j:Key,j.length=d → read u j=lastValue (some init) j xs := by
++  obtain ⟨u,hu,hf,hist⟩:=written_history (zeros_full d init) xs hx
++  exact ⟨u,hu,hf,fun j hj=>by rw [hist j hj,read_zeros d init j hj]⟩
++
++def readSum (t:Tree Nat) : List Key → Nat → Option Nat
++  | [], acc => some acc
++  | k::ks, acc => (read t k).bind fun v => readSum t ks (acc+v)
++
++theorem readSum_history (t:Tree Nat) (ks:List Key) (acc:Nat)
++    (f:Key→Nat) (hf:∀ j∈ks,read t j=some (f j)) :
++    readSum t ks acc=some (acc+(ks.map f).sum) := by
++  induction ks generalizing acc with
++  | nil=>simp [readSum]
++  | cons k ks ih=>
++    have hk:=hf k (by simp)
++    rw [readSum,hk]
++    simp only [Option.bind_some,List.map_cons,List.sum_cons]
++    rw [ih _ (fun j hm=>hf j (List.mem_cons_of_mem _ hm))]
++    simp [Nat.add_assoc]
++
++-- Numeric form of big-endian base-four addresses: leading zeroes matter only
++-- across different depths; at each fixed depth the rank map is injective.
++def rank : Key → Nat
++  | [] => 0
++  | i::is => i.val * 4^is.length + rank is
++
++theorem rank_lt (k:Key) : rank k < 4^k.length := by
++  induction k with
++  | nil=>decide
++  | cons i is ih=>
++    simp only [rank,List.length_cons,Nat.pow_succ]
++    rcases digits i with rfl|rfl|rfl|rfl <;>
++      simp only [Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] <;> omega
++
++theorem rank_injective_fixed (k j:Key) (hlen:k.length=j.length) (he:rank k=rank j) : k=j := by
++  induction k generalizing j with
++  | nil=>cases j <;> simp_all
++  | cons i is ih=>
++    cases j with
++    | nil=>simp at hlen
++    | cons n ns =>
++      have hh:is.length=ns.length:=by simpa using hlen
++      have h1:=rank_lt is
++      have h2:=rank_lt ns
++      rw [←hh] at h2
++      simp only [rank,←hh] at he
++      have hd:i=n ∧ rank is=rank ns := by
++        rcases digits i with rfl|rfl|rfl|rfl <;> rcases digits n with rfl|rfl|rfl|rfl <;>
++          simp only [Fin.val_zero,Fin.val_one,show (2:Fin 4).val=2 by decide,show (3:Fin 4).val=3 by decide] at he <;>
++          first | exact ⟨rfl,by omega⟩ | omega
++      rw [hd.1,ih ns hh hd.2]
++
++end Table14
+diff --git a/reference/lean/E3-shelf/Shelf/Table/TableMath.lean b/reference/lean/E3-shelf/Shelf/Table/TableMath.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c10f2da556f74cee2bd8f914ffa753e50e22484
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/TableMath.lean
+@@ -0,0 +1,162 @@
++import Lean
++namespace Table14
++
++inductive Tree (α : Type u) where
++  | leaf : α → Tree α
++  | fork : Tree α → Tree α → Tree α → Tree α → Tree α
++  deriving DecidableEq
++
++abbrev Key := List (Fin 4)
++
++inductive Full : Nat → Tree α → Prop where
++  | leaf (v : α) : Full 0 (.leaf v)
++  | fork : Full d a → Full d b → Full d c → Full d e → Full (d+1) (.fork a b c e)
++
++def select (i : Fin 4) (a b c e : Tree α) : Tree α :=
++  if i=0 then a else if i=1 then b else if i=2 then c else e
++
++def replace (i : Fin 4) (v a b c e : Tree α) : Tree α :=
++  if i=0 then .fork v b c e
++  else if i=1 then .fork a v c e
++  else if i=2 then .fork a b v e
++  else .fork a b c v
++
++def read : Tree α → Key → Option α
++  | .leaf v, [] => some v
++  | .fork a b c e, i::is => read (select i a b c e) is
++  | _, _ => none
++termination_by _ k => k.length
++
++def change : Tree α → Key → α → Option (Tree α)
++  | .leaf _, [], v => some (.leaf v)
++  | .fork a b c e, i::is, v => (change (select i a b c e) is v).map (fun w => replace i w a b c e)
++  | _, _, _ => none
++termination_by _ k _ => k.length
++
++def zeros (d : Nat) (v : α) : Tree α :=
++  match d with
++  | 0 => .leaf v
++  | n+1 => let t:=zeros n v; .fork t t t t
++
++theorem digits (i : Fin 4) : i=0 ∨ i=1 ∨ i=2 ∨ i=3 := by
++  have hh:i.val<4:=i.isLt
++  rcases i with ⟨n,hn⟩
++  have h:n=0∨n=1∨n=2∨n=3:=by omega
++  rcases h with rfl|rfl|rfl|rfl <;> first | exact .inl rfl | exact .inr (.inl rfl) | exact .inr (.inr (.inl rfl)) | exact .inr (.inr (.inr rfl))
++
++theorem full_select (ha:Full d a) (hb:Full d b) (hc:Full d c) (he:Full d e) (i:Fin 4) :
++    Full d (select i a b c e) := by
++  unfold select; split; exact ha
++  split; exact hb
++  split;exact hc;exact he
++
++theorem full_replace (hw:Full d w) (ha:Full d a) (hb:Full d b) (hc:Full d c) (he:Full d e) (i:Fin 4) :
++    Full (d+1) (replace i w a b c e) := by
++  unfold replace;split;exact .fork hw hb hc he
++  split;exact .fork ha hw hc he
++  split;exact .fork ha hb hw he
++  exact .fork ha hb hc hw
++
++theorem read_replace (i j:Fin 4) (w a b c e:Tree α) (ks:Key) :
++    read (replace i w a b c e) (j::ks) =
++      if j=i then read w ks else read (select j a b c e) ks := by
++  rcases digits i with rfl|rfl|rfl|rfl <;>
++    rcases digits j with rfl|rfl|rfl|rfl <;>
++    simp [replace,select,read]
++
++theorem zeros_full (d:Nat) (v:α) : Full d (zeros d v) := by
++  induction d with
++  | zero=>exact .leaf v
++  | succ d ih=>exact .fork ih ih ih ih
++
++theorem read_full (hf:Full d t) (hk:k.length=d) : ∃ x, read t k=some x := by
++  induction hf generalizing k with
++  | leaf v =>
++    have h:k=[]:=List.length_eq_zero_iff.1 hk
++    subst k
++    exact ⟨v,by rw [read]⟩
++  | @fork d a b c e ha hb hc he ia ib ic ie =>
++    cases k with
++    | nil=>simp at hk
++    | cons i ks =>
++      have hlen:ks.length=d:=by simp at hk;omega
++      rw [read]
++      rcases digits i with rfl|rfl|rfl|rfl <;> simp [select] <;>
++        first | exact ia hlen | exact ib hlen | exact ic hlen | exact ie hlen
++
++theorem change_full {t:Tree α} (hf:Full d t) (hk:k.length=d) (v:α) :
++    ∃ u, change t k v=some u ∧ Full d u := by
++  induction hf generalizing k with
++  | leaf x =>
++    have h:k=[]:=List.length_eq_zero_iff.1 hk
++    subst k
++    exact ⟨.leaf v,by rw [change],.leaf v⟩
++  | @fork d a b c e ha hb hc he ia ib ic ie =>
++    cases k with
++    | nil=>simp at hk
++    | cons i ks =>
++      have hlen:ks.length=d:=by simp at hk;omega
++      have hchild:∃ u,change (select i a b c e) ks v=some u ∧ Full d u := by
++        rcases digits i with rfl|rfl|rfl|rfl <;> simp [select] <;>
++          first | exact ia hlen | exact ib hlen | exact ic hlen | exact ie hlen
++      obtain ⟨u,h1,h2⟩:=hchild
++      exact ⟨replace i u a b c e,by rw [change,h1];rfl,full_replace h2 ha hb hc he i⟩
++
++theorem change_read (hf:Full d t) (hk:k.length=d) (hj:j.length=d)
++    (h:change t k v=some u) :
++    read u j = if j=k then some v else read t j := by
++  induction hf generalizing k j u with
++  | leaf x =>
++    have h1:k=[]:=List.length_eq_zero_iff.1 hk
++    have h2:j=[]:=List.length_eq_zero_iff.1 hj
++    subst k;subst j
++    rw [change] at h
++    cases h
++    simp [read]
++  | @fork d a b c e ha hb hc he ia ib ic ie =>
++    cases k with
++    | nil=>simp at hk
++    | cons i ks =>
++      cases j with
++      | nil=>simp at hj
++      | cons n ns =>
++        have hk1:ks.length=d:=by simp at hk;omega
++        have hj1:ns.length=d:=by simp at hj;omega
++        rw [change] at h
++        cases hchild:change (select i a b c e) ks v with
++        | none=>simp [hchild] at h
++        | some w=>
++          simp only [hchild,Option.map_some,Option.some.injEq] at h
++          subst u
++          rw [read_replace,read]
++          by_cases hi:n=i
++          · subst n
++            simp only [ite_true,List.cons.injEq,true_and]
++            rcases digits i with rfl|rfl|rfl|rfl <;> simp [select] at hchild ⊢ <;>
++              first | exact ia hk1 hj1 hchild | exact ib hk1 hj1 hchild | exact ic hk1 hj1 hchild | exact ie hk1 hj1 hchild
++          · simp [hi]
++
++theorem read_same (hf:Full d t) (hk:k.length=d) (h:change t k v=some u) :
++    read u k=some v := by simp [change_read hf hk hk h]
++
++theorem read_other (hf:Full d t) (hk:k.length=d) (hj:j.length=d)
++    (h:change t k v=some u) (hne:j≠k) : read u j=read t j := by simp [change_read hf hk hj h,hne]
++
++def update (f : Key → Option α) (k:Key) (v:α) : Key→Option α :=
++  fun j=>if j=k then some v else f j
++
++theorem functional_update (hf:Full d t) (hk:k.length=d) (h:change t k v=some u) :
++    ∀ j, j.length=d → read u j = update (read t) k v j := fun _ hj=>change_read hf hk hj h
++
++theorem read_zeros (d:Nat) (v:α) (k:Key) (hk:k.length=d) : read (zeros d v) k=some v := by
++  induction d generalizing k with
++  | zero=>have h:k=[]:=List.length_eq_zero_iff.1 hk;subst k;rw [zeros,read]
++  | succ d ih=>
++    cases k with
++    | nil=>simp at hk
++    | cons i is=>
++      have h:is.length=d:=by simp at hk;omega
++      rw [zeros,read]
++      rcases digits i with rfl|rfl|rfl|rfl <;> simp [select,ih _ h]
++
++end Table14
+diff --git a/reference/lean/E3-shelf/Shelf/Table/TablePrice.lean b/reference/lean/E3-shelf/Shelf/Table/TablePrice.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed2027db02f56b2b31b1033ab3979d15d8291032
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/TablePrice.lean
+@@ -0,0 +1,86 @@
++import Shelf.Table.Program
++import Shelf.Table.Raw
++import Shelf.Table.Price
++import Shelf.Table.TableHistory
++namespace LoomE3.TableShelf
++open LoomE3 Table14
++set_option maxRecDepth 10000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++
++/-! Program 14 has the two definitions, as number 4 and number 5. -/
++theorem has_read : program.defs[4]? = some (readDef "read" 4) := rfl
++theorem has_change : program.defs[5]? = some (changeDef "change" 5) := rfl
++
++theorem read_raw (t k : Value) : program.value 4 [t,k] = rawRead t k := read_raw_any has_read t k
++theorem change_raw (t k v : Value) : program.value 5 [t,k,v] = rawChange t k v := change_raw_any has_change t k v
++
++abbrev RuleBody := Ruled program
++theorem invoke_read {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:RuleBody body_read args v q) :
++    Computes program env (.call s 4 es) v (p+callQuote.price+q) := invoke_read_any has_read ha h
++theorem invoke_change {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:RuleBody body_change args v q) :
++    Computes program env (.call s 5 es) v (p+callQuote.price+q) := invoke_change_any has_change ha h
++theorem read_rule (t:Table14.Tree Value) (k:Table14.Key) (v:Value) (hr:Table14.read t k=some v) :
++    RuleBody body_read [encTree t,encWay k] v (readPrice k) := read_rule_any (n:="read") has_read t k v hr
++theorem change_rule (t:Table14.Tree Value) (k:Table14.Key) (v:Value) (u:Table14.Tree Value) (hr:Table14.change t k v=some u) :
++    RuleBody body_change [encTree t,encWay k,v] (encTree u) (changePrice k v) := change_rule_any (m:="change") has_change t k v u hr
++
++def encChanges : List (Table14.Key × Value) → Value
++  | [] => .case ⟨"list",2⟩ 0 (.tuple [])
++  | (k,v)::xs => .case ⟨"list",2⟩ 1 (.tuple [encWay k,v,encChanges xs])
++
++def writesPrice (xs:List (Table14.Key × Value)) : Pair :=
++  ⟨1+(xs.map fun kv=>34*kv.1.length+kv.2.h+22).sum,
++     (xs.map fun kv=>5*kv.1.length+2).sum⟩
++
++theorem invoke_writes {env:List Value} {es:List Expr} {args:List Value} {p q:Pair} {v:Value} {s:Site}
++    (ha:Obtains program env es args p) (h:RuleBody body_writes args v q) :
++    Computes program env (.call s 2 es) v (p+callQuote.price+q) := by
++  obtain ⟨bs,e,hm,hc⟩:=h
++  exact computes_call_ruled ha (d:=def_writes) rfl rfl hm hc
++
++theorem get_field {env:List Value} {s s' s'':Site} {vs:List Value} {i n:Nat} {v:Value}
++    (henv:env[n]?=some (.tuple vs))
++    (hi:vs[i]?=some v) :
++    Computes program env (.get s (.loc s' n) (.lit s'' (.nat i))) v ⟨4+bits i,0⟩ :=
++  (computes_get_inside (computes_loc henv) computes_lit hi).cast (by
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega)
++
++theorem writes_rule (t:Table14.Tree Value) (xs:List (Table14.Key × Value)) (u:Table14.Tree Value)
++    (hr:Table14.writeAll t xs=some u) :
++    RuleBody body_writes [encTree t,encChanges xs] (encTree u) (writesPrice xs) := by
++  induction xs generalizing t u with
++  | nil=>
++    simp [Table14.writeAll] at hr;subst u
++    exact ⟨[encTree t],_,rfl, computes_loc rfl⟩
++  | cons kv xs ih=>
++    rcases kv with ⟨k,v⟩
++    rw [Table14.writeAll] at hr
++    cases hw:Table14.change t k v with
++    | none=>simp [hw] at hr
++    | some w=>
++      simp only [hw,Option.bind_some] at hr
++      have hchange:=change_rule t k v w hw
++      have hwrites:=ih w u hr
++      refine ⟨[encTree t,.tuple [encWay k,v,encChanges xs]],_,rfl,?_⟩
++      apply Computes.cast (invoke_writes (obtains_two
++        (invoke_change (obtains_cons (computes_loc (i:=0) rfl)
++          (obtains_two (get_field (i:=0) (n:=1) rfl rfl) (get_field (i:=1) (n:=1) rfl rfl))) hchange)
++        (get_field (i:=2) (n:=1) rfl rfl)) hwrites)
++      apply Pair.ext' <;> simp [writesPrice,changePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,callQuote,localQuote,show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide] <;> omega
++
++theorem writes_price_fixed (d:Nat) (xs:List (Table14.Key×Value))
++    (hx:∀ kv∈xs,kv.1.length=d) :
++    writesPrice xs = ⟨xs.length*(34*d+22)+1+(xs.map fun kv=>kv.2.h).sum,xs.length*(5*d+2)⟩ := by
++  induction xs with
++  | nil=>simp [writesPrice]
++  | cons kv xs ih=>
++    have hk:=hx kv (by simp)
++    have hb:=ih (fun v hm=>hx v (List.mem_cons_of_mem _ hm))
++    have hw:=congrArg Pair.W hb
++    have hc:=congrArg Pair.C hb
++    simp [writesPrice,Nat.add_mul,Nat.mul_add] at hw hc
++    apply Pair.ext' <;> simp [writesPrice,hk,Nat.add_mul,Nat.mul_add] <;> omega
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/Typed.lean b/reference/lean/E3-shelf/Shelf/Table/Typed.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5555196000b09f814a8acba06524307c24a52c0a
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/Typed.lean
+@@ -0,0 +1,202 @@
++import Shelf.Table.TableBulk
++import Shelf.Table.General
++import Shelf.Table.WholeRaw2
++namespace LoomE3.TableShelf
++open LoomE3 Table14
++set_option maxRecDepth 10000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++
++def valChanges (xs : List (Key×Nat)) : List (Key×Value) :=
++  xs.map fun (k,v) => (k,.nat v)
++def input (d:Nat) (xs:List (Key×Nat)) (ks:List Key) : Value :=
++  .tuple [.nat d,encChanges (valChanges xs),encPlaces ks]
++def lastNat (init : Nat) (j : Key) : List (Key×Nat)→Nat
++  | [] => init
++  | (q,v)::xs => lastNat (if j=q then v else init) j xs
++
++theorem lastValue_nat (j:Key) (xs:List (Key×Nat)) (n:Nat) :
++    lastValue (some (.nat n)) j (valChanges xs) = some (.nat (lastNat n j xs)) := by
++  induction xs generalizing n with
++  | nil=>rfl
++  | cons kv xs ih=>
++    rcases kv with ⟨q,v⟩
++    change lastValue (some (.nat n)) j ((q,.nat v)::valChanges xs) = some (.nat (lastNat n j ((q,v)::xs)))
++    rw [lastValue,lastNat]
++    by_cases h:j=q
++    · subst q; simp only [ite_true];exact ih v
++    · simp only [h,ite_false];exact ih n
++
++def totalPrice (d:Nat) (xs:List (Key×Nat)) (ks:List Key) : Pair :=
++    ⟨22,0⟩+zerosPrice d+writesPrice (valChanges xs)+readsPrice (fun j=>lastNat 0 j xs) ks 0
++
++theorem typedReturns (d:Nat) (xs:List (Key×Nat)) (ks:List Key)
++    (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d) :
++    Returns program (input d xs ks) (.nat ((ks.map fun j=>lastNat 0 j xs).sum)) (totalPrice d xs ks) := by
++  have hxs : ∀ kv∈valChanges xs,kv.1.length=d := by
++    intro kv h
++    obtain ⟨x,hm,rfl⟩ := List.mem_map.1 h
++    exact hx x hm
++  obtain ⟨t,ht,hf,hist⟩ := zero_history d (Value.nat 0) (valChanges xs) hxs
++  have hread : ∀ j∈ks,Table14.read t j=some (.nat (lastNat 0 j xs)) := by
++    intro j hm
++    rw [hist j (hk j hm),lastValue_nat]
++  have hz := zeros_body d (.leaf (.nat 0))
++  rw [grow_leaf] at hz
++  have hw := writes_rule _ _ t ht
++  have hr := reads_rule t ks 0 (fun j=>lastNat 0 j xs) hread
++  simp only [Nat.zero_add] at hr
++  have hbody :
++      Computes program [input d xs ks] body_main (.nat ((ks.map fun j=>lastNat 0 j xs).sum))
++        (⟨21,0⟩+zerosPrice d+writesPrice (valChanges xs)+readsPrice (fun j=>lastNat 0 j xs) ks 0) := by
++    rw [body_main]
++    have hnew := invoke_zeros (s:=⟨"main","new"⟩)
++        (obtains_two (get_field (s:=⟨"main","levels"⟩) (s':=⟨"main","levels_of"⟩) (s'':=⟨"main","levels_at"⟩) (i:=0) (n:=0) (env:=[input d xs ks]) rfl rfl)
++          (computes_lit (s:=⟨"main","blank"⟩) (v:=encTree (.leaf (.nat 0))))) hz
++    have hc := invoke_writes (s:=⟨"main","changed"⟩)
++      (obtains_two hnew (get_field (s:=⟨"main","changes"⟩) (s':=⟨"main","changes_of"⟩) (s'':=⟨"main","changes_at"⟩) (i:=1) (n:=0) rfl rfl)) hw
++    have hh := invoke_reads (s:=⟨"main","go"⟩)
++      (obtains_cons hc (obtains_two (get_field (s:=⟨"main","places"⟩) (s':=⟨"main","places_of"⟩) (s'':=⟨"main","places_at"⟩) (i:=2) (n:=0) rfl rfl) (computes_lit (s:=⟨"main","start"⟩)))) hr
++    apply Computes.cast hh
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote,
++      show bits 0=1 by decide,show bits 1=1 by decide,show bits 2=2 by decide] <;> omega
++  have h := program_returns_whole (P:=program) (x:=input d xs ks) (d:=def_main) rfl rfl hbody
++  have hp : entryQuote.price + (⟨21,0⟩+zerosPrice d+writesPrice (valChanges xs)+readsPrice (fun j=>lastNat 0 j xs) ks 0) =
++      totalPrice d xs ks := by
++    apply Pair.ext' <;> simp [totalPrice,Pair.add_W,Pair.add_C,entryQuote,Quote.price,Quote.known] <;> omega
++  rwa [hp] at h
++
++theorem typedAnyReturn {d xs ks σ k o v}
++    (hx:∀ kv∈xs,kv.1.length=d) (hk:∀ j∈ks,j.length=d)
++    (h:Runs program σ (input d xs ks) k o) (hr:o.result=.returned v) :
++    v = .nat ((ks.map fun j=>lastNat 0 j xs).sum) ∧ totalPrice d xs ks ≤ k ∧ total o.trace=totalPrice d xs ks := by
++  have hp:=typedReturns d xs ks hx hk
++  rcases runs_without_schedule h with hi|hn
++  · obtain ⟨i,out,hh⟩:=hi
++    rw [hr] at hh;cases hh
++  obtain ⟨o',_,hu,h₁,h₂⟩:=hp k
++  obtain rfl:=hu o hn
++  by_cases hk':totalPrice d xs ks ≤ k
++  · obtain ⟨hres,ht,hbal⟩ := h₁ hk'
++    rw [hr] at hres
++    exact ⟨End.returned.inj hres,hk',ht⟩
++  · obtain ⟨r,hh,_⟩:=h₂ hk'
++    rw [hr] at hh;cases hh
++
++theorem writes_bound (d b : Nat) (xs : List (Key×Value))
++    (hd : ∀ kv∈xs,kv.1.length=d) (hv:∀ kv∈xs,kv.2.h≤b) :
++    (writesPrice xs).W≤xs.length*(34*d+22+b)+1 ∧ (writesPrice xs).C=xs.length*(5*d+2) := by
++  rw [writes_price_fixed d xs hd]
++  have hs : (xs.map fun kv=>kv.2.h).sum ≤ xs.length*b := by
++    induction xs with
++    | nil=>simp
++    | cons x xs ih=>
++      have hx:=hv x (by simp)
++      have hr:=ih (fun kv hm=>hd kv (List.mem_cons_of_mem _ hm)) (fun kv hm=>hv kv (List.mem_cons_of_mem _ hm))
++      simp [Nat.add_mul];omega
++  constructor
++  · simp [Nat.mul_add];omega
++  · rfl
++/-! ## The two definitions in this program -/
++
++theorem read_typed (t : Tree Value) (k : Key) : program.value 4 [encTree t,encWay k] = Table14.read t k := read_typed_any has_read t k
++theorem change_typed (t : Tree Value) (k : Key) (v : Value) :
++    program.value 5 [encTree t,encWay k,v] = (Table14.change t k v).map encTree := change_typed_any has_change t k v
++
++/-! ## Outside the table -/
++
++theorem writes_typed (t : Tree Value) (xs : List (Key×Value)) : program.value 2 [encTree t,encChanges xs] = (writeAll t xs).map encTree := by
++  induction xs generalizing t with
++  | nil => exact writes_end _
++  | cons kv xs ih =>
++    obtain ⟨k,v⟩ := kv
++    have h := writes_cell (encTree t) (.tuple [encWay k,v,encChanges xs])
++    rw [← change_raw] at h
++    refine h.trans ?_
++    rw [show get (.tuple [encWay k,v,encChanges xs]) 0 = encWay k from rfl,show get (.tuple [encWay k,v,encChanges xs]) 1 = v from rfl,
++      show get (.tuple [encWay k,v,encChanges xs]) 2 = encChanges xs from rfl,change_typed,writeAll]
++    cases Table14.change t k v with
++    | none => rfl
++    | some u => exact ih u
++
++theorem writeAll_outside {d : Nat} {t : Tree Value} (hf : Full d t) (xs : List (Key×Value)) (h : ∃ kv∈xs,kv.1.length≠d) : writeAll t xs = none := by
++  induction xs generalizing t with
++  | nil => obtain ⟨_,h,_⟩ := h; cases h
++  | cons kv xs ih =>
++    obtain ⟨k,v⟩ := kv
++    rw [writeAll]
++    by_cases hk : k.length = d
++    · obtain ⟨u,hu,hfu⟩ := change_full hf hk v
++      rw [hu]
++      obtain ⟨q,hq,hl⟩ := h
++      rcases List.mem_cons.1 hq with rfl|hq
++      · exact absurd hk hl
++      · exact ih hfu ⟨q,hq,hl⟩
++    · rw [change_outside hf hk]; rfl
++
++theorem reads_outside {d : Nat} {t : Tree Value} (hf : Full d t) (ks : List Key) (h : ∃ k∈ks,k.length≠d) (a : Value) :
++    program.value 3 [encTree t,encPlaces ks,a] = none := by
++  induction ks generalizing a with
++  | nil => obtain ⟨_,h,_⟩ := h; cases h
++  | cons k ks ih =>
++    have e := reads_cell (encTree t) (.tuple [encWay k,encPlaces ks]) a
++    rw [← read_raw] at e
++    refine e.trans ?_
++    rw [show get (.tuple [encWay k,encPlaces ks]) 0 = encWay k from rfl,show get (.tuple [encWay k,encPlaces ks]) 1 = encPlaces ks from rfl,read_typed]
++    by_cases hk : k.length = d
++    · obtain ⟨w,hw⟩ := read_full hf hk
++      rw [hw]
++      obtain ⟨q,hq,hl⟩ := h
++      rcases List.mem_cons.1 hq with rfl|hq
++      · exact absurd hk hl
++      · exact ih ⟨q,hq,hl⟩ _
++    · rw [read_outside hf hk]; rfl
++
++theorem rawZeros_tree (d:Nat) (t:Tree Value) : rawZeros d (encTree t) = encTree (grow d t) := by
++  induction d generalizing t with
++  | zero => rfl
++  | succ d ih => exact ih (.fork t t t t)
++
++/-- **If one way in the input is too short or too long, no run returns a value.** -/
++theorem whole_outside {d:Nat} {xs:List (Key×Nat)} {ks:List Key} (h:(∃ kv∈xs,kv.1.length≠d) ∨ ∃ k∈ks,k.length≠d)
++    {σ k o v} (hr:Runs program σ (input d xs ks) k o) : o.result≠.returned v := by
++  intro hv
++  have e := ordinaryReturned hr hv
++  have hz : initial (get (input d xs ks) 0) = encTree (zeros d (.nat 0)) := by
++    rw [← grow_leaf]; exact rawZeros_tree d (.leaf (.nat 0))
++  rw [rawMain,hz,show get (input d xs ks) 1 = encChanges (valChanges xs) from rfl,
++    show get (input d xs ks) 2 = encPlaces ks from rfl,← writes_raw,writes_typed] at e
++  have hf := zeros_full d (Value.nat 0)
++  by_cases hx : ∃ kv∈xs,kv.1.length≠d
++  · obtain ⟨⟨q,w⟩,hm,hl⟩ := hx
++    rw [writeAll_outside hf (valChanges xs) ⟨(q,.nat w),List.mem_map.2 ⟨(q,w),hm,rfl⟩,hl⟩] at e
++    cases e
++  · obtain ⟨u,hu,hfu,_⟩ := written_history hf (valChanges xs) (by
++      intro kv hm
++      obtain ⟨y,hy,rfl⟩ := List.mem_map.1 hm
++      exact Classical.byContradiction fun hn => hx ⟨y,hy,hn⟩)
++    rw [hu] at e
++    change rawReads (encTree u) (.nat 0) (encPlaces ks) = _ at e
++    rw [← reads_raw,reads_outside hfu ks (h.resolve_left hx)] at e
++    cases e
++
++/-! ## The edition lets the program in -/
++
++theorem admitted14 : program.admitted = true := by decide +kernel
++theorem screened14 : program.screened = true := by decide +kernel
++/-- With every input whose cases are those of the program. -/
++theorem enters_table (x : Value) : program.enters none x = x.ok program := by
++  simp [Program.enters,admitted14,screened14,Program.scheduleOk]
++
++/-! ## The two inputs of the shelf, as `run.py` writes the first, with answer and price -/
++
++example : input 1 [([1],7),([3],5),([1],9)] [[1],[3],[0]] = .tuple [.nat 1,
++    cell 1 (.tuple [way 2 (way 0 .empty),.nat 7,cell 1 (.tuple [way 4 (way 0 .empty),.nat 5,cell 1 (.tuple [way 2 (way 0 .empty),.nat 9,cell 0 .empty])])]),
++    cell 1 (.tuple [way 2 (way 0 .empty),cell 1 (.tuple [way 4 (way 0 .empty),cell 1 (.tuple [way 1 (way 0 .empty),cell 0 .empty])])])] := rfl
++example : Returns program (input 1 [([1],7),([3],5),([1],9)] [[1],[3],[0]]) (.nat 14) ⟨478,43⟩ :=
++  typedReturns 1 _ _ (by decide) (by decide)
++example : Returns program (input 2 [([0,3],78),([1,3],34),([2,0],37),([0,2],84),([3,2],38),([3,2],87),([3,0],50),([0,3],33),([1,3],40),([2,3],33),([2,3],80),([1,0],20),([2,0],21),([0,0],83),([0,2],15),([2,2],3)]
++    [[0,2],[2,0],[1,2],[3,0],[3,0],[3,2],[0,3],[0,3],[2,3],[1,1],[0,3],[3,3],[1,2],[2,0],[3,2],[1,2]]) (.nat 510) ⟨3174,339⟩ :=
++  typedReturns 2 _ _ (by decide) (by decide)
++example : lastNat 0 [1] [([1],7),([3],5),([1],9)] = 9 ∧ lastNat 0 [0] [([1],7),([3],5),([1],9)] = 0 := by decide
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/WholeRaw.lean b/reference/lean/E3-shelf/Shelf/Table/WholeRaw.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b4bca61def0e7c3d172f33e0e01afb105caf985
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/WholeRaw.lean
+@@ -0,0 +1,99 @@
++import Shelf.Table.TablePrice
++namespace LoomE3.TableShelf
++open LoomE3
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++def rawZeros : Nat → Value → Value
++  | 0,t => t
++  | n+1,t => rawZeros n (.tuple [t,t,t,t])
++
++theorem zeros_nat (n : Nat) (t : Value) : program.value 1 [.nat n,t]=some (rawZeros n t) := by
++  induction n generalizing t with
++  | zero =>
++    rw [zeros_value,body_zeros];rfl
++  | succ n ih =>
++    rw [zeros_value,body_zeros]
++    simp only [ev,evs,Option.bind_some,List.getElem?_cons_zero,List.getElem?_cons_succ,primEvent,orderOf,order,
++      show ¬ n+1 < 0 by omega,show n+1≠0 by omega,ite_false,ite_true,evArms,evElse]
++    simp [rawZeros,ih]
++
++theorem zeros_not_nat (n : Value) (t : Value) (h : ∀ m, n≠.nat m) :
++    program.value 1 [n,t] = some .none := by
++  rw [zeros_value,body_zeros]
++  cases n with
++  | nat m => exact (h m rfl).elim
++  | case c j v => rfl
++  | tuple vs => rfl
++
++theorem writes_end (t : Value) : program.value 2 [t,cell 0 .empty]=some t := by
++  rw [writes_value,body_writes];rfl
++theorem reads_end (t a : Value) : program.value 3 [t,cell 0 .empty,a]=some a := by
++  rw [reads_value,body_reads];rfl
++
++theorem writes_cell (t p : Value) :
++    program.value 2 [t,cell 1 p] = (rawChange t (get p 0) (get p 1)).bind (fun w=>program.value 2 [w,get p 2]) := by
++  rw [writes_value,body_writes]
++  have h : Pattern.fit (.con0 ⟨"list",2⟩ 0) (cell 1 p)=none := noCon0 (by decide) p
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [cell,fitHead,Pattern.fit,ev,evs,get,change_raw]
++  cases rawChange t ((getEvent p (.nat 0)).2) ((getEvent p (.nat 1)).2) <;> rfl
++
++theorem reads_cell (t p a : Value) :
++    program.value 3 [t,cell 1 p,a] = (rawRead t (get p 0)).bind (fun w=>program.value 3 [t,get p 1,(primEvent .add a w).2]) := by
++  rw [reads_value,body_reads]
++  have h : Pattern.fit (.con0 ⟨"list",2⟩ 0) (cell 1 p)=none := noCon0 (by decide) p
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h]
++  simp [cell,fitHead,Pattern.fit,ev,evs,get,read_raw]
++  cases rawRead t ((getEvent p (.nat 0)).2) <;> rfl
++
++theorem noListFit (ls t a : Value)
++    (h0 : Pattern.fit (.con0 ⟨"list",2⟩ 0) ls=none)
++    (h1 : Pattern.fit (.con1 ⟨"list",2⟩ 1 .var) ls=none) :
++    program.value 2 [t,ls]=none ∧ program.value 3 [t,ls,a]=none := by
++  rw [writes_value,body_writes,reads_value,body_reads]
++  simp only [firstMatch,fitHead_badSecond _ _ _ _ _ _ h0,fitHead_badSecond _ _ _ _ _ _ h1,Option.bind_none,and_self]
++theorem noList_none (t a : Value) :
++    program.value 2 [t,.none]=none ∧ program.value 3 [t,.none,a]=none := by
++  apply noListFit <;> rfl
++
++def rawWrites (t : Value) : Value → Option Value
++  | .case c 0 p => if c=⟨"list",2⟩ ∧ isEmpty p then some t else none
++  | .case c 1 (.tuple (k::v::rs::_more)) =>
++    if c=⟨"list",2⟩ then (rawChange t k v).bind fun w=>rawWrites w rs else none
++  | _ => none
++
++def rawReads (t a : Value) : Value → Option Value
++  | .case c 0 p => if c=⟨"list",2⟩ ∧ isEmpty p then some a else none
++  | .case c 1 (.tuple (k::rs::_more)) =>
++    if c=⟨"list",2⟩ then (rawRead t k).bind fun v=>rawReads t (primEvent .add a v).2 rs else none
++  | _=>none
++
++-- A malformed list payload may obtain .none; it cannot turn that into a successful list tail.
++theorem get_short (p : Value) (i : Nat) (h : ∀ xs, p = .tuple xs → xs.length≤i) : get p i = .none := by
++  cases p with
++  | nat n => rfl
++  | case c j v => rfl
++  | tuple xs =>
++    have hh : xs[i]?=none := List.getElem?_eq_none (h xs rfl)
++    simp [get,getEvent,hh]
++
++theorem writes_short (t p : Value) (h : get p 2=.none) : program.value 2 [t,cell 1 p] = none := by
++  rw [writes_cell,h]; cases rawChange t (get p 0) (get p 1) with
++  | none=>rfl
++  | some w=>exact (noList_none w .empty).1
++theorem reads_short (t p a : Value) (h : get p 1=.none) : program.value 3 [t,cell 1 p,a] = none := by
++  rw [reads_cell,h]; cases rawRead t (get p 0) with
++  | none=>rfl
++  | some w=>exact (noList_none t ((primEvent .add a w).2)).2
++
++theorem main_raw_step (x : Value) :
++  program.value 0 [x] =
++    (program.value 1 [get x 0,leaf (.nat 0)]).bind (fun t =>
++      (program.value 2 [t,get x 1]).bind (fun u => program.value 3 [u,get x 2,.nat 0])) := by
++  rw [main_value,body_main]
++  simp [ev,evs,get,leaf]
++  cases program.value 1 [(getEvent x (.nat 0)).2,.case ⟨"leaf",1⟩ 0 (.nat 0)] with
++  | none => rfl
++  | some t => simp only [Option.bind_some]; cases program.value 2 [t,(getEvent x (.nat 1)).2] <;> rfl
++
++end LoomE3.TableShelf
+diff --git a/reference/lean/E3-shelf/Shelf/Table/WholeRaw2.lean b/reference/lean/E3-shelf/Shelf/Table/WholeRaw2.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..023aaceca417060f05babd1b8384c17cee0cb9b8
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Table/WholeRaw2.lean
+@@ -0,0 +1,159 @@
++import Shelf.Table.WholeRaw
++namespace LoomE3.TableShelf
++set_option maxRecDepth 10000
++set_option linter.unusedSimpArgs false
++
++theorem noList_nat (n : Nat) (t a : Value) :
++    program.value 2 [t,.nat n]=none ∧ program.value 3 [t,.nat n,a]=none := by apply noListFit <;> rfl
++theorem noList_tuple (xs : List Value) (t a : Value) :
++    program.value 2 [t,.tuple xs]=none ∧ program.value 3 [t,.tuple xs,a]=none := by apply noListFit <;> rfl
++
++theorem empty_eq (r : Value) (h : isEmpty r=true) : r=.empty := by
++  cases r with
++  | nat n=>simp [isEmpty] at h
++  | case c j p=>simp [isEmpty] at h
++  | tuple xs=>cases xs <;> simp_all [isEmpty,Value.empty]
++
++theorem writes_raw (t ls : Value) : program.value 2 [t,ls]=rawWrites t ls := by
++  cases ls with
++  | nat n=>simpa [rawWrites] using (noList_nat n t .empty).1
++  | tuple xs=>simpa [rawWrites] using (noList_tuple xs t .empty).1
++  | case c j r =>
++    by_cases hc:c=⟨"list",2⟩
++    · subst c
++      cases j with
++      | zero =>
++        cases h:isEmpty r with
++        | true =>
++          rw [empty_eq r h];exact writes_end t
++        | false =>
++          have hh:program.value 2 [t,.case ⟨"list",2⟩ 0 r]=none :=
++            (noListFit _ t .empty (noCon0_nonempty h) (by simp [Pattern.fit])).1
++          simpa [rawWrites,h] using hh
++      | succ j =>
++        cases j with
++        | zero =>
++          cases r with
++          | nat n=>exact writes_short t (.nat n) rfl
++          | case c j r=>exact writes_short t (.case c j r) rfl
++          | tuple xs=>
++            cases xs with
++            | nil=>exact writes_short t (.tuple []) rfl
++            | cons k xs =>
++              cases xs with
++              | nil=>exact writes_short t (.tuple [k]) rfl
++              | cons v xs =>
++                cases xs with
++                | nil=>exact writes_short t (.tuple [k,v]) rfl
++                | cons tail rest=>
++                  rw [show Value.case ⟨"list",2⟩ 1 (.tuple (k::v::tail::rest)) =
++                    cell 1 (.tuple (k::v::tail::rest)) from rfl,writes_cell]
++                  simp only [get,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ,
++                    cell,rawWrites,ite_true]
++                  cases hh:rawChange t k v with
++                  | none=>rfl
++                  | some w=>exact writes_raw w tail
++        | succ j =>
++          have hh:= (noListFit (.case ⟨"list",2⟩ (j+2) r) t .empty
++            (noCon0 (by omega) r) (by simp [Pattern.fit])).1
++          simpa [rawWrites] using hh
++    · have hh:program.value 2 [t,.case c j r]=none :=
++        (noListFit _ t .empty (noCon0_other (Ne.symm hc) r) (by simp [Pattern.fit,Ne.symm hc])).1
++      cases j with
++      | zero=>simpa [rawWrites,hc] using hh
++      | succ j=>cases j with
++        | zero=>cases r with
++          | nat n=>simpa [rawWrites] using hh
++          | case c j r=>simpa [rawWrites] using hh
++          | tuple xs=>cases xs with
++            | nil=>simpa [rawWrites] using hh
++            | cons k xs=>cases xs with
++              | nil=>simpa [rawWrites] using hh
++              | cons v xs=>cases xs <;> simpa [rawWrites,hc] using hh
++        | succ j=>simpa [rawWrites] using hh
++termination_by sizeOf ls
++
++theorem reads_raw (t ls a : Value) : program.value 3 [t,ls,a]=rawReads t a ls := by
++  cases ls with
++  | nat n=>simpa [rawReads] using (noList_nat n t a).2
++  | tuple xs=>simpa [rawReads] using (noList_tuple xs t a).2
++  | case c j r =>
++    by_cases hc:c=⟨"list",2⟩
++    · subst c
++      cases j with
++      | zero =>
++        cases h:isEmpty r with
++        | true =>
++          rw [empty_eq r h];exact reads_end t a
++        | false =>
++          have hh:program.value 3 [t,.case ⟨"list",2⟩ 0 r,a]=none :=
++            (noListFit _ t a (noCon0_nonempty h) (by simp [Pattern.fit])).2
++          simpa [rawReads,h] using hh
++      | succ j =>
++        cases j with
++        | zero =>
++          cases r with
++          | nat n=>exact reads_short t (.nat n) a rfl
++          | case c j r=>exact reads_short t (.case c j r) a rfl
++          | tuple xs=>
++            cases xs with
++            | nil=>exact reads_short t (.tuple []) a rfl
++            | cons k xs =>
++              cases xs with
++              | nil=>exact reads_short t (.tuple [k]) a rfl
++              | cons tail rest =>
++                rw [show Value.case ⟨"list",2⟩ 1 (.tuple (k::tail::rest)) =
++                    cell 1 (.tuple (k::tail::rest)) from rfl,reads_cell]
++                simp only [get,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ,
++                    cell,rawReads,ite_true]
++                cases hh:rawRead t k with
++                | none=>rfl
++                | some v=>exact reads_raw t tail ((primEvent .add a v).2)
++        | succ j =>
++          have hh := (noListFit (.case ⟨"list",2⟩ (j+2) r) t a
++            (noCon0 (by omega) r) (by simp [Pattern.fit])).2
++          simpa [rawReads] using hh
++    · have hh : program.value 3 [t,.case c j r,a]=none :=
++        (noListFit _ t a (noCon0_other (Ne.symm hc) r) (by simp [Pattern.fit,Ne.symm hc])).2
++      cases j with
++      | zero=>simpa [rawReads,hc] using hh
++      | succ j=>cases j with
++        | zero=>cases r with
++          | nat n=>simpa [rawReads] using hh
++          | case c j r=>simpa [rawReads] using hh
++          | tuple xs=>cases xs with
++            | nil=>simpa [rawReads] using hh
++            | cons k xs=>cases xs <;> simpa [rawReads,hc] using hh
++        | succ j=>simpa [rawReads] using hh
++termination_by sizeOf ls
++
++def initial (n : Value) : Value :=
++  match n with
++  | .nat d => rawZeros d (leaf (.nat 0))
++  | _ => .none
++def rawMain (x : Value) : Option Value :=
++  (rawWrites (initial (get x 0)) (get x 1)).bind fun t => rawReads t (.nat 0) (get x 2)
++
++theorem main_raw (x : Value) : program.value 0 [x]=rawMain x := by
++  rw [main_raw_step,rawMain]
++  cases h:get x 0 with
++  | nat n => rw [zeros_nat];simp [initial,writes_raw,reads_raw]
++  | case c j p => rw [zeros_not_nat _ _ (by simp)];simp [initial,writes_raw,reads_raw]
++  | tuple xs => rw [zeros_not_nat _ _ (by simp)];simp [initial,writes_raw,reads_raw]
++
++theorem ordinaryReturned {x v σ k o} (h : Runs program σ x k o) (hr : o.result=.returned v) :
++    rawMain x=some v := by
++  rw [← main_raw];exact value_of_run h hr
++
++theorem returned_iff (x v : Value) :
++    rawMain x=some v ↔ ∃ p, Returns program x v p ∧ ∀ q,Returns program x v q → q=p := by
++  rw [← main_raw]
++  constructor
++  · intro h
++    obtain ⟨p,hp⟩:=returns_of_value (P:=program) h
++    exact ⟨p,hp,fun q hq=>(Returns.unique hq hp).2⟩
++  · rintro ⟨p,hp,_⟩
++    obtain ⟨o,ho,_,hr,_⟩ := hp p
++    exact value_of_run ho (hr ⟨Nat.le_refl _,Nat.le_refl _⟩).1
++
++end LoomE3.TableShelf

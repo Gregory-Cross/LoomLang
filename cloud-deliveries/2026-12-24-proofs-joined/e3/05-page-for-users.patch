@@ -1,0 +1,685 @@
+diff --git a/docs/start/PROVE.md b/docs/start/PROVE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..49318358c6485e74f73b43a2f0a0aa413799531c
+--- /dev/null
++++ b/docs/start/PROVE.md
+@@ -0,0 +1,108 @@
++# Prove a program
++
++*I tried my program on a few inputs. How do I know that every answer is right?*
++
++First do [Run it](RUN.md) on Linux: its `build` makes the evaluator, the program that runs Loom programs, in the folder `../loom-linux`. You also need a little Lean 4: you have seen `theorem`, `induction` and `simp`. If Lean isn't there, its installer `elan` ([how](https://lean-lang.org/install/)) fetches the right one, 4.34.0, by itself. This page takes one small program from a run to a theorem.
++
++## The program
++
++[square.json](prove/square.json) adds the first n odd numbers with one definition, `square`: it gives 0 for n = 0, else `square(n − 1) + (2n − 1)`. Run it with its input 4, in the folder `LoomLang`:
++
++```sh
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/prove/square.json
++```
++
++```text
++Result: 16
++Paid in all: 638 work and 50 construction.
++```
++
++1 + 3 + 5 + 7 = 16 = 4². *Work* and *construction* are the two currencies in which each step is paid, for effort and for new values. The *allowance* in the file says how much of each a run may spend.
++
++That was one input. We want: **whatever the input, if a run returns a number, the input was a number n and the result is n²**.
++
++## The program in Lean
++
++```sh
++cd docs/start/prove
++python3 prepare.py square
++```
++
++```text
++Same program: 1 definition(s).
++SquareGenerated.lean is ready.
++```
++
++The first time this takes about half a minute. It writes [SquareGenerated.lean](prove/SquareGenerated.lean): the program as a Lean term, `program`, and for each definition an equation, here `square_value`. Then it reads your file again with other code, and compares the two programs. Three words for what follows:
++
++- `Value` is what a program computes with: a number `.nat n`, a tuple `.tuple [v, w]`, or a labelled value (*case*). Loom's `none`, the answer of a comparison with something that isn't a number, is such a case, `Value.none`.
++- `program.value 0 [x]` is what definition number 0 returns on x: `some v`, or Lean's `none` if it returns nothing. Definitions are numbered from 0, in the order of the file.
++- `Runs program σ x k o` says: o is the outcome of a run with input x and allowance k (work and construction). σ is the *schedule*: it can say that somebody outside, for example a user who has waited long enough, breaks the run off at a certain step.
++
++## The proof
++
++[SquareProof.lean](prove/SquareProof.lean) has four steps. First, what the written body does for 0 and for n + 1. `rw` puts the body in place of the call, `simp` computes it:
++
++```lean
++theorem atSucc (n : Nat) :
++    program.value 0 [.nat (n+1)] =
++      (program.value 0 [.nat n]).map (fun v => (primEvent .add v (.nat (2*n+1))).2) := by
++```
++
++(`primEvent .add v w` is an addition as Loom does it, `.2` its result.) Then the mathematics, an induction in which (n+1)² = n² + 2n + 1:
++
++```lean
++theorem valueNat (n : Nat) : program.value 0 [.nat n] = some (.nat (n*n)) := by
++```
++
++Third, the other inputs: `valueAll` says that a tuple or a case gives `Value.none`. Last, from the equation to runs. This step is the same for every program; it is `value_of_run`, proved once for all in [Meaning.lean](../../reference/lean/E3-shelf/Shelf/Meaning.lean):
++
++```lean
++theorem squareReturnsNat {x r σ k o} (h : Runs program σ x k o)
++    (hr : o.result=.returned (.nat r)) : ∃ n,x=.nat n ∧ r=n*n := by
++```
++
++Read it as: for every input x, every allowance k and every schedule σ, if the run returned a number r, then x was a number n, and r is n·n. Let Lean check the file. This line must be among what it prints:
++
++```sh
++export LEAN_PATH="$PWD/.check"
++lean -o .check/SquareProof.olean SquareProof.lean
++```
++
++```text
++'Square.squareReturnsNat' depends on axioms: [propext, Classical.choice, Quot.sound]
++```
++
++These three are Lean's usual axioms. If `sorryAx` stands there, a proof is missing. If Lean stops at an error, see [three mistakes](prove/MISTAKES.md).
++
++**Read the statement, not only the check mark.** `emptyClaim` in the same file is accepted too, but it takes what it promises as an assumption: it says nothing. And "if a run returns" would hold for a program that never returns. So there is `enough`: on every input some allowance is enough for a run without interruption to return.
++
++## The price
++
++```sh
++lean SquarePrice.lean
++```
++
++It prints the prices for n = 0, 1, 4 and 7. The third is that of our run:
++
++```text
++{ W := 638, C := 50 }
++```
++
++[SquarePrice.lean](prove/SquarePrice.lean) adds up the prices of all steps: `price n`. `exactPrice` says that a run without interruption returns n² if the allowance is at least `price n` in work and in construction, and pays exactly that; with less of either it is stopped.
++
++## What this doesn't say
++
++- **Nothing about a compiled program or a machine.** The theorem is about the rules of edition 3, the present version of Loom, as [../../reference/lean/E3](../../reference/lean/E3/README.md) writes them in Lean. That this text says what the edition says is compared, not proved. Nor is anything proved about the evaluator, or about a machine that runs out of memory.
++- Nothing about a run that doesn't return: stopped because the allowance ran out, broken off from outside, or never begun because the file has an error ([how a run can end](ENDINGS.md)).
++
++## Your turn
++
++[evens.json](prove/evens.json) adds the first n even numbers, from 2 on: the result should be n(n+1). Nobody has proved it here. For it, or for a start of your own (`NAME.json` in this folder, `Name` with a capital below):
++
++1. `python3 prepare.py NAME` writes `NameGenerated.lean`. The equations are called after your definitions: `evens_value`, with the body `body_evens`.
++2. Copy `SquareProof.lean` to `NameProof.lean`. Change the import, and `Square` in `namespace` and `end`. You need the counterparts of `atZero`, `atSucc` and `valueNat`, and then `everyReturn`. If you speak only of inputs that are numbers, let its input be `.nat n` and use `valueNat` in place of `valueAll`; then `answer` and `valueAll` can go. With several definitions, begin with the one that calls no other. Check with `lean NameProof.lean`.
++3. For the body, `rw [f_value, body_f]`, then `simp` with `ev, evs, evArms, evElse, primEvent, orderOf, order`; add `getEvent` and `lengthEvent` for `get` and `length`, and `firstMatch, fitHead, Pattern.fit` for a definition by rules. Help it with facts such as `show ¬ n+1<0 by omega`.
++4. If a definition carries a sum along, prove more than you need: for every start value s the result is s plus the rest. Then `induction n generalizing s`. If n falls by more than 1, use `induction n using Nat.strongRecOn generalizing s with | ind n ih`.
++
++Larger proofs of this kind: [programs of the shelf](../../reference/lean/E3-shelf/README.md). `python3 docs/start/prove/check_page.py`, in the folder `LoomLang`, runs the commands of this page and compares what they print, the Lean lines, the names and the links; it can't check the sentences.
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index 17315a5f64c2e791286ee58cc9225d6cb8e1d3a2..447f6d6fcac1e97fffbc5f6b655d06137901893f 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -87,3 +87,5 @@ Programs to compare with, some of these among them, are on [the shelf](../../exa
+ You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no negative numbers, fractions, texts, input during a run or imports.
+ 
+ If a start is refused, see [what the messages say](MESSAGES.md). [How a run can end](ENDINGS.md) shows each ending with an example. To see each step that was paid, [read the record](RECORD.md). All forms and prices are on the [sheet](SHEET.md).
++
++When you want to know that every returned answer is right, [prove your program](PROVE.md).
+diff --git a/docs/start/prove/.gitignore b/docs/start/prove/.gitignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..e78894c170f338e5f9440033c4df05608902e47b
+--- /dev/null
++++ b/docs/start/prove/.gitignore
+@@ -0,0 +1,4 @@
++.check/
++__pycache__/
++*Generated.lean
++!SquareGenerated.lean
+diff --git a/docs/start/prove/MISTAKES.md b/docs/start/prove/MISTAKES.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c51ff95183bc15b90151ddb7458a17c5181bd2d
+--- /dev/null
++++ b/docs/start/prove/MISTAKES.md
+@@ -0,0 +1,7 @@
++# Three mistakes, and what Lean says
++
++Each file in [mistakes](mistakes) is wrong on purpose. After the steps of [the page](../PROVE.md) try one in this folder, for example `lean mistakes/01.lean`. That Lean refuses a proof doesn't mean that the program is wrong.
++
++1. [01.lean](mistakes/01.lean): "Application type mismatch". `Value.nat n` is a value of Loom, but `valueNat` wants the number n itself. For `exact valueNat (Value.nat n)` write `exact valueNat n`.
++2. [02.lean](mistakes/02.lean): "Tactic `rfl` failed". After `atSucc` the call for n is still there; computing doesn't remove it, only the induction hypothesis `ih` does. For `rfl` write `rw [ih]; simp [primEvent, Nat.add_mul, Nat.mul_add]; omega`.
++3. [03.lean](mistakes/03.lean): "Type mismatch". `h` is a run, but the goal is an equation. For `exact h` write `exact value_of_run h hr`: a run gives the equation only together with `hr`, that it returned.
+diff --git a/docs/start/prove/SquareGenerated.lean b/docs/start/prove/SquareGenerated.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..280e79c3674f2035834810c8fc736be5edfd2dfe
+--- /dev/null
++++ b/docs/start/prove/SquareGenerated.lean
+@@ -0,0 +1,23 @@
++import Shelf.Meaning
++
++open LoomE3
++
++set_option maxRecDepth 100000
++
++set_option maxHeartbeats 20000000
++
++namespace Generated
++
++-- square(n)
++
++def «body_square» : Expr :=
++  (.caseOf ⟨"square", "look"⟩ (.prim ⟨"square", "test"⟩ .compare (.loc ⟨"square", "n1"⟩ 0) (.lit ⟨"square", "z0"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"square", "zero"⟩ (.nat 0)))] (some (.prim ⟨"square", "sum"⟩ .add (.call ⟨"square", "previous"⟩ 0 [(.prim ⟨"square", "smaller"⟩ .sub (.loc ⟨"square", "n2"⟩ 0) (.lit ⟨"square", "one1"⟩ (.nat 1)))]) (.prim ⟨"square", "odd"⟩ .sub (.prim ⟨"square", "twice"⟩ .add (.loc ⟨"square", "n3"⟩ 0) (.loc ⟨"square", "n4"⟩ 0)) (.lit ⟨"square", "one2"⟩ (.nat 1))))))
++
++def «definition_square» : Def := ⟨"square", 1, .plain «body_square»⟩
++
++def program : Program := ⟨[], [«definition_square»], 0⟩
++
++theorem «square_value» (vs : List Value) : program.value 0 vs = (ev program.value vs «body_square») :=
++  value_plain (d := «definition_square») rfl rfl
++
++end Generated
+diff --git a/docs/start/prove/SquarePrice.lean b/docs/start/prove/SquarePrice.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..dbcd01e331217d59310934b2131128672b54a20a
+--- /dev/null
++++ b/docs/start/prove/SquarePrice.lean
+@@ -0,0 +1,51 @@
++import SquareProof
++open LoomE3 Generated
++namespace Square
++set_option linter.unusedSimpArgs false
++
++-- One price for each written event. The recursion is in the argument n.
++def bodyPrice : Nat → Pair
++  | 0 => ⟨3,0⟩ + (compareQuote 0 0).price
++  | n+1 => ⟨8,0⟩ + (compareQuote (n+1) 0).price +
++      (subQuote (n+1) 1).price + bodyPrice n +
++      (addQuote (n+1) (n+1)).price + (subQuote ((n+1)+(n+1)) 1).price +
++      (addQuote (n*n) (2*n+1)).price
++
++def price (n : Nat) : Pair := entryQuote.price + bodyPrice n
++
++-- Computes: the body produces the value with exactly this spent pair.
++theorem computesSquare (n : Nat) : Computes program [.nat n] body_square (.nat (n*n)) (bodyPrice n) := by
++  induction n with
++  | zero =>
++    rw [body_square,bodyPrice]
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=0) rfl) computes_lit) rfl computes_lit)
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> omega
++  | succ n ih =>
++    rw [body_square,bodyPrice]
++    have hsub := computes_sub (P:=program) (env:=[.nat (n+1)]) (s:=⟨"square","smaller"⟩)
++      (computes_loc (s:=⟨"square","n2"⟩) (i:=0) rfl)
++      (computes_lit (s:=⟨"square","one1"⟩) (v:=.nat 1))
++    rw [show n+1-1=n by omega] at hsub
++    have hprev := computes_call (f:=0) (s:=⟨"square","previous"⟩)
++      (obtains_cons hsub obtains_nil) (d:=definition_square) rfl rfl ih
++    have htwice := computes_add (P:=program) (env:=[.nat (n+1)]) (s:=⟨"square","twice"⟩)
++      (computes_loc (s:=⟨"square","n3"⟩) (i:=0) rfl)
++      (computes_loc (s:=⟨"square","n4"⟩) (i:=0) rfl)
++    have hodd := computes_sub (s:=⟨"square","odd"⟩) htwice (computes_lit (s:=⟨"square","one2"⟩) (v:=.nat 1))
++    have hh : (n+1)+(n+1)-1=2*n+1 := by omega
++    rw [hh] at hodd
++    have hsum := computes_add (s:=⟨"square","sum"⟩) hprev hodd
++    rw [show n*n+(2*n+1)=(n+1)*(n+1) by simp [Nat.add_mul,Nat.mul_add];omega] at hsum
++    apply Computes.cast (computes_caseOf (computes_compare (computes_loc (i:=0) rfl) computes_lit)
++      (by simp [analyse,findArm,order,orderOf,show ¬ n+1<0 by omega,show n+1≠0 by omega]) hsum)
++    apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++
++theorem exactPrice (n : Nat) : Returns program (.nat n) (.nat (n*n)) (price n) :=
++  program_returns_whole (d:=definition_square) rfl rfl (computesSquare n)
++
++#print axioms exactPrice
++#eval price 0
++#eval price 1
++#eval price 4
++#eval price 7
++end Square
+diff --git a/docs/start/prove/SquareProof.lean b/docs/start/prove/SquareProof.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a811396ac98322db879a83892119ef395835b23
+--- /dev/null
++++ b/docs/start/prove/SquareProof.lean
+@@ -0,0 +1,67 @@
++import SquareGenerated
++import Shelf.Reading
++open LoomE3 Generated
++namespace Square
++set_option linter.unusedSimpArgs false
++
++def answer : Value → Value
++  | .nat n => .nat (n*n)
++  | _ => .none
++
++-- First turn the written definition into an ordinary equation on values.
++theorem atZero : program.value 0 [.nat 0] = some (.nat 0) := by
++  rw [square_value,body_square]
++  rfl
++
++theorem atSucc (n : Nat) :
++    program.value 0 [.nat (n+1)] =
++      (program.value 0 [.nat n]).map (fun v => (primEvent .add v (.nat (2*n+1))).2) := by
++  rw [square_value,body_square]
++  simp [ev,evs,evArms,evElse,primEvent,orderOf,order,show ¬ n+1<0 by omega,show n+1≠0 by omega]
++  have h : n+1+n=2*n+1 := by omega
++  rw [h]
++  cases program.value 0 [.nat n] <;> rfl
++
++-- The induction is the mathematics: (n+1)^2 = n^2 + (2*n+1).
++theorem valueNat (n : Nat) : program.value 0 [.nat n] = some (.nat (n*n)) := by
++  induction n with
++  | zero => exact atZero
++  | succ n ih =>
++    rw [atSucc,ih]
++    simp [primEvent,Nat.add_mul,Nat.mul_add]
++    omega
++
++-- The other two kinds of input do not enter the recursion.
++theorem valueAll (x : Value) : program.value 0 [x] = some (answer x) := by
++  cases x with
++  | nat n => exact valueNat n
++  | tuple vs => rw [square_value,body_square];rfl
++  | case c j v => rw [square_value,body_square];rfl
++
++-- Now use the existing theorem connecting a returned execution to its value.
++theorem everyReturn {x v σ k o} (h : Runs program σ x k o)
++    (hr : o.result=.returned v) : v = answer x := by
++  have hv := value_of_run h hr
++  rw [show program.entry=0 from rfl,valueAll] at hv
++  exact (Option.some.inj hv).symm
++
++theorem squareReturnsNat {x r σ k o} (h : Runs program σ x k o)
++    (hr : o.result=.returned (.nat r)) : ∃ n,x=.nat n ∧ r=n*n := by
++  have hv := everyReturn h hr
++  cases x with
++  | nat n => exact ⟨n,rfl,Value.nat.inj hv⟩
++  | tuple vs => cases hv
++  | case c j v => cases hv
++
++-- A return is genuinely possible: there is enough allowance without interruption.
++theorem enough (x : Value) : ∃ p, Returns program x (answer x) p :=
++  returns_of_value (P:=program) (valueAll x)
++
++-- This looks similar but requires the conclusion as an assumption.
++theorem emptyClaim {x v σ k o} (_ : Runs program σ x k o)
++    (_ : o.result=.returned v) (already : v=answer x) : v=answer x := already
++
++#print axioms everyReturn
++#print axioms squareReturnsNat
++#print axioms enough
++end Square
+diff --git a/docs/start/prove/check_page.py b/docs/start/prove/check_page.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf7b1bc0a6e87a01e940af84693a78c6b5a0a896
+--- /dev/null
++++ b/docs/start/prove/check_page.py
+@@ -0,0 +1,73 @@
++"""python3 docs/start/prove/check_page.py: does ../PROVE.md still say what happens?
++
++Runs the commands of the page in its order, in the folder of the repository, with the evaluator that RUN.md builds in ../loom-linux. Then:
++  every block `text` must come out of the commands above it, every block `lean` must stand in a proof file;
++  every name in `code` must be one of the files here or of ../../../reference/lean, and every link must lead to a file;
++  the three mistakes must be refused with the words quoted, and pass once they are mended as written;
++  SquareGenerated.lean must stay as it is, evens.json must give n(n+1), and no proof may be missing."""
++import re, subprocess, sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parents[2]
++bad = []
++
++
++def check(ok, what, got=""):
++    if not ok: bad.append(what + (f"\n    came out: {got[-600:]}" if got else ""))
++
++
++def shell(lines, at):
++    p = subprocess.run(["bash", "-c", f"set -e\n{lines}\npwd > '{HERE}/.check/place'\nexport -p | grep LEAN_PATH > '{HERE}/.check/path' || true"],
++                       cwd=at, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
++    check(p.returncode == 0, f"the command fails: {lines.strip()}", p.stdout)
++    return p.stdout
++
++
++def main():
++    (HERE / ".check").mkdir(exist_ok=True); (HERE / ".check/path").write_text("")
++    page = (HERE.parent / "PROVE.md").read_text(encoding="utf-8"); mistakes = (HERE / "MISTAKES.md").read_text(encoding="utf-8")
++    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean"))
++    before = (HERE / "SquareGenerated.lean").read_bytes()
++    at, out, kinds, everything = ROOT, "", [], ""
++    for kind, block in re.findall(r"^```(\w*)\n(.*?)^```$", page, re.S | re.M):
++        kinds.append(kind)
++        if kind == "sh":
++            out = shell((HERE / ".check/path").read_text() + block, at); at = Path((HERE / ".check/place").read_text().strip()); everything += out
++        elif kind == "text": check(block in out, f"the page prints this, the command doesn't: {block.strip()}", out)
++        else: check(kind == "lean" and block in proofs, f"no such lines in a proof file: {block.strip()}")
++    check(min(kinds.count(k) for k in ("sh", "text", "lean")) >= 3, "the page has lost its blocks")
++    check("sorryAx" not in everything and "error" not in everything, "a proof is missing", everything)
++    check((HERE / "SquareGenerated.lean").read_bytes() == before, "SquareGenerated.lean isn't what generate.py writes from square.json")
++    setup = (HERE / ".check/path").read_text()      # what the page exported
++    # your turn
++    check("evens.lean is ready" in shell("python3 prepare.py evens", HERE).replace("EvensGenerated", "evens"), "evens.json isn't ready for a proof")
++    check("Result: 20\n" in shell("python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/prove/evens.json", ROOT), "evens.json with input 4 doesn't give 4·5")
++    # names and links
++    known = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for d in (HERE, ROOT / "reference/lean/E3/LoomE3", ROOT / "reference/lean/E3-shelf/Shelf")
++                      for f in d.rglob("*") if f.suffix in (".lean", ".json") or f.name == "prepare.py")
++    for name, text in (("PROVE.md", page), ("MISTAKES.md", mistakes)):
++        prose = re.sub(r"^```.*?^```$", "", text, flags=re.S | re.M)
++        for code in re.findall(r"`([^`]+)`", prose):
++            if "/" in code: continue                        # a command or a path
++            for word in re.findall(r"[A-Za-z_][\w]*", code):
++                if word not in ("NAME", "Name", "NameGenerated", "NameProof", "f_value", "body_f", "LoomLang", "sorryAx", "docs", "start", "prove", "check_page", "strongRecOn", "elan"):
++                    check(re.search(rf"\b{word}\b", known), f"{name}: {word} is in no file")
++        for link in re.findall(r"\]\((?!https?:)([^)#]+)", text):
++            check(((HERE.parent if name == "PROVE.md" else HERE) / link).exists(), f"{name}: no file {link}")
++    # the mistakes
++    rows = re.findall(r"^\d\. \[(\d\d\.lean)\].*?: \"(.*?)\"\..*For `(.*?)` write `(.*?)`", mistakes, re.M)
++    check(len(rows) == len(list((HERE / "mistakes").glob("*.lean"))) == 3, "MISTAKES.md and the folder mistakes don't fit")
++    for file, says, old, new in rows:
++        text = (HERE / "mistakes" / file).read_text(encoding="utf-8")
++        run = lambda f: subprocess.run(["bash", "-c", f"{setup}lean {f}"], cwd=HERE, capture_output=True, text=True, encoding="utf-8")
++        p = run(f"mistakes/{file}"); check(p.returncode and says in p.stdout, f"{file} isn't refused with: {says}", p.stdout)
++        head, _, tail = text.rpartition(old); check(bool(head), f"{file} hasn't got: {old}")
++        (HERE / ".check/mended.lean").write_text(head + new + tail, encoding="utf-8")
++        p = run(".check/mended.lean"); check(not p.returncode, f"{file} is wrong also when mended", p.stdout)
++    print("\n".join(bad)); print(f"PROVE.md: {'as it says' if not bad else f'{len(bad)} things are not as it says'}")
++    return 1 if bad else 0
++
++
++if __name__ == "__main__":
++    sys.stdout.reconfigure(encoding="utf-8"); sys.exit(main())
+diff --git a/docs/start/prove/evens.json b/docs/start/prove/evens.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2578580448f38dab6dd4b1e7fbedfccfe511d786
+--- /dev/null
++++ b/docs/start/prove/evens.json
+@@ -0,0 +1,29 @@
++{
++ "batch": "proof",
++ "start": "evens-4",
++ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++ "pool": {"zero": 0, "one": 1, "arg": 4},
++ "admissions": {"input": "arg"},
++ "offered": ["input"],
++ "grant": {"W": 100000, "C": 100000},
++ "declarations": [],
++ "builtin_pool": [],
++ "selection": ["evens", "look", 1],
++ "program": {"entry": "evens", "definitions": {
++  "evens": {"parameters": ["n"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[1, "zero"]], "sum"],
++    "test": ["prim", "compare", ["n1", "z0"]],
++    "n1": ["local", "evens.n"],
++    "z0": ["literal", "zero"],
++    "zero": ["literal", "zero"],
++    "sum": ["prim", "add", ["previous", "twice"]],
++    "previous": ["call", "evens", ["smaller"]],
++    "smaller": ["prim", "sub", ["n2", "one1"]],
++    "n2": ["local", "evens.n"],
++    "one1": ["literal", "one"],
++    "twice": ["prim", "add", ["n3", "n4"]],
++    "n3": ["local", "evens.n"],
++    "n4": ["local", "evens.n"]
++  }}
++ }}
++}
+diff --git a/docs/start/prove/generate.py b/docs/start/prove/generate.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..480d9e7db3756950a7a429c052ddc6d3405be788
+--- /dev/null
++++ b/docs/start/prove/generate.py
+@@ -0,0 +1,100 @@
++"""python3 generate.py START.json OUT.lean: the program of a start as a term of Lean, and for each definition the equation that its body writes down.
++prepare.py calls it. The equation is proved in the file it writes; that a call comes to an end is not."""
++import json,sys,pathlib,re
++def once(ps):
++ d={}
++ for k,v in ps:
++  if k in d:raise ValueError('duplicate member')
++  d[k]=v
++ return d
++def nat(x):return type(x)==int and x>=0
++def need(b,msg):
++ if not b:raise ValueError(msg)
++def s(x):
++ need(type(x)==str and all(ord(c)>=32 for c in x),'string/control unsupported')
++ return json.dumps(x,ensure_ascii=False)
++def arr(xs):return '['+', '.join(xs)+']'
++def ch(n,k):return '⟨'+s(n)+', '+str(k)+'⟩'
++def ident(n):return '«'+n.replace('»','_')+'»'
++def name(n):return 'body_'+n
++class Generate:
++ def __init__(self,d):
++  d.setdefault('builtin_pool',[]);need({'program','pool','declarations','builtin_pool'}<=set(d),'program, pool, declarations and builtin_pool are needed')
++  self.p=d['program'];need(set(self.p)=={'entry','definitions'},'program keys')
++  self.defs=self.p['definitions'];self.names=list(self.defs);self.pool=d['pool'];self.decl=d['declarations'];self.c={'option':2,'order':3,'truth':2}
++  for n,k in self.decl:need(n not in self.c and nat(k) and k>0,'choice');self.c[n]=k
++  need(self.p['entry'] in self.defs and len(self.defs[self.p['entry']]['parameters'])==1,'entry')
++  need(len({ident(name(n)) for n in self.names})==len(self.names),'name encoding collision')
++  for n in self.names:need(re.fullmatch(r'[A-Za-z_][A-Za-z0-9_-]*',n)!=None,'Lean identifier subset')
++  for r in d['builtin_pool']:self.value(r,())
++  vals=[self.value(r,()) for r in self.pool]
++  need(len(set(vals))==len(vals),'duplicate pool content')
++ def choice(self,n,j=None):
++  k=self.c[n];need(j is None or nat(j) and j<k,'range');return ch(n,k)
++ def value(self,r,path):
++  need(r not in path,'pool cycle')
++  v=self.pool[r];path=path+(r,)
++  if nat(v):return f'(.nat {v})'
++  need(type(v)==list,'pool form')
++  if v[0]=='natural':
++   need(len(v)==3 and nat(v[1]) and isinstance(v[2],str) and len(v[2])==v[1] and v[1]>0 and all(c in '01' for c in v[2]) and (v[1]==1 or v[2][-1]=='1'),'binary natural')
++   return f'(.nat {int(v[2][::-1],2)})'
++  if v[0]=='tuple':need(len(v)==2,'tuple');return '(.tuple '+arr(self.value(x,path) for x in v[1])+')'
++  need(v[0]=='case' and len(v)==5 and self.c[v[1]]==v[2],'case literal')
++  return '(.case '+self.choice(v[1],v[3])+' '+str(v[3])+' '+self.value(v[4],path)+')'
++ def pat(self,p):
++  if p[0]=='var':
++   need(len(p)==2 and type(p[1])==str,'pattern');return '.var',[p[1]]
++  need(p[0]=='con' and len(p)==4 and len(p[3])<=1,'pattern')
++  h=self.choice(p[1],p[2])+' '+str(p[2])
++  if not p[3]:return '(.con0 '+h+')',[]
++  x,vs=self.pat(p[3][0]);return '(.con1 '+h+' '+x+')',vs
++ def expr(self,n,t,env):
++  need(t not in self.seen,'cycle/shared site not permitted');self.seen.add(t)
++  x=self.defs[n]['sites'][t];k=x[0];at='⟨'+s(n)+', '+s(t)+'⟩'
++  def f(z,e=env):return self.expr(n,z,e)
++  if k=='local':need(len(x)==2 and env.count(x[1])==1,'local');body='loc '+at+' '+str(env.index(x[1]))
++  elif k=='literal':need(len(x)==2,'lit');body='lit '+at+' '+self.value(x[1],())
++  elif k=='let':need(len(x)==3,'let');body='letIn '+at+' '+f(x[1])+' '+f(x[2],[n+'.'+t]+env)
++  elif k=='call':
++   need(len(x)==3 and len(x[2])>0 and len(x[2])==len(self.defs[x[1]]['parameters']),'call arity');body='call '+at+' '+str(self.names.index(x[1]))+' '+arr(f(z) for z in x[2])
++  elif k=='tuple':need(len(x)==2,'tuple');body='tup '+at+' '+arr(f(z) for z in x[1])
++  elif k=='case':need(len(x)==4,'case');body='cas '+at+' '+self.choice(x[1],x[2])+' '+str(x[2])+' '+f(x[3])
++  elif k=='case_of':
++   need(len(x)==5,'analysis');c=self.choice(x[2]);js=[a[0] for a in x[3]]
++   need(len(set(js))==len(js) and all(nat(j) and j<self.c[x[2]] for j in js) and (x[4] is not None or len(js)==self.c[x[2]]),'analysis coverage')
++   subject=f(x[1]);branches=arr('('+str(j)+', '+f(b,[n+'.'+t+'.b'+str(i)]+env)+')' for i,(j,b) in enumerate(x[3]));els='none' if x[4] is None else '(some '+f(x[4])+')';body='caseOf '+at+' '+subject+' '+c+' '+branches+' '+els
++  elif k=='prim':
++   need(len(x)==3 and x[1] in ('add','sub','compare') and len(x[2])==2,'prim');a,b=x[2];l=f(a);r=l if a==b else f(b);body='prim '+at+' .'+x[1]+' '+l+' '+r
++  elif k=='length':need(len(x)==2,'length');body='len '+at+' '+f(x[1])
++  elif k=='get':need(len(x)==3,'get');body='get '+at+' '+f(x[1])+' '+f(x[2])
++  else:raise ValueError('unsupported operation '+k)
++  return '(.'+body+')'
++ def build(self):
++  out=['import Shelf.Meaning','open LoomE3','set_option maxRecDepth 100000','set_option maxHeartbeats 20000000','namespace Generated']
++  rows=[]
++  for n,d in self.defs.items():
++   self.seen=set();ps=d['parameters'];need(len(ps)>0 and len(set(ps))==len(ps),'parameters')
++   if 'root' in d:
++    need(set(d)=={'parameters','root','sites'},'plain keys');b=self.expr(n,d['root'],[n+'.'+p for p in ps]);ty='Expr';wrap='.plain'
++   else:
++    need(set(d)=={'parameters','rules','sites'} and d['rules'],'rules keys');rs=[]
++    for i,r in enumerate(d['rules']):
++     need(set(r)=={'patterns','body'} and len(r['patterns'])==len(ps),'rule arity')
++     pats=[];vs=[]
++     for p in r['patterns']:a,b=self.pat(p);pats.append(a);vs+=b
++     need(len(vs)==len(set(vs)),'rule repeated binder')
++     body=self.expr(n,r['body'],[n+'.r'+str(i)+'.'+v for v in vs]);rs.append('⟨'+arr(pats)+', '+body+'⟩')
++    b=arr(rs);ty='List Rule';wrap='.ruled'
++   need(self.seen==set(d['sites']),'unreachable site')
++   bn=ident(name(n));dn=ident('definition_'+n);out += [f'-- {n}({", ".join(ps)})',f'def {bn} : {ty} :=\n  {b}',f'def {dn} : Def := ⟨{s(n)}, {len(ps)}, {wrap} {bn}⟩'];rows.append((n,bn,dn,ty))
++  out.append('def program : Program := ⟨'+arr(ch(n,k) for n,k in self.decl)+', '+arr(dn for _,_,dn,_ in rows)+', '+str(self.names.index(self.p['entry']))+'⟩')
++  for i,(n,bn,dn,ty) in enumerate(rows):
++   en=ident(n+'_value')
++   rhs=f'ev program.value vs {bn}' if ty=='Expr' else f'(firstMatch {bn} vs).bind fun r => ev program.value r.1 r.2'
++   lemma='value_plain' if ty=='Expr' else 'value_ruled'
++   out += [f'theorem {en} (vs : List Value) : program.value {i} vs = ({rhs}) :=\n  {lemma} (d := {dn}) rfl rfl']
++  out += ['end Generated']
++  return '\n\n'.join(out)+'\n'
++if __name__=='__main__':
++ d=json.loads(pathlib.Path(sys.argv[1]).read_text(),object_pairs_hook=once);pathlib.Path(sys.argv[2]).write_text(Generate(d).build())
+diff --git a/docs/start/prove/lean-toolchain b/docs/start/prove/lean-toolchain
+new file mode 100644
+index 0000000000000000000000000000000000000000..12359f928f18e4a89ebd1444a0310b025931b17d
+--- /dev/null
++++ b/docs/start/prove/lean-toolchain
+@@ -0,0 +1 @@
++leanprover/lean4:v4.34.0
+diff --git a/docs/start/prove/mistakes/01.lean b/docs/start/prove/mistakes/01.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b00736e5ee564cebf2219f9eb9099506e7ccb8f9
+--- /dev/null
++++ b/docs/start/prove/mistakes/01.lean
+@@ -0,0 +1,4 @@
++import SquareProof
++open LoomE3 Generated Square
++example (n : Nat) : program.value 0 [.nat n] = some (.nat (n*n)) := by
++  exact valueNat (Value.nat n)
+diff --git a/docs/start/prove/mistakes/02.lean b/docs/start/prove/mistakes/02.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6529b418ce3b3e07cb8d63918aaa3b2cde4176bf
+--- /dev/null
++++ b/docs/start/prove/mistakes/02.lean
+@@ -0,0 +1,6 @@
++import SquareProof
++open LoomE3 Generated Square
++example (n : Nat) (ih : program.value 0 [.nat n] = some (.nat (n*n))) :
++    program.value 0 [.nat (n+1)] = some (.nat ((n+1)*(n+1))) := by
++  rw [atSucc]
++  rfl
+diff --git a/docs/start/prove/mistakes/03.lean b/docs/start/prove/mistakes/03.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b5e6c165e6309eab66ce4d32d222bda746e41ad
+--- /dev/null
++++ b/docs/start/prove/mistakes/03.lean
+@@ -0,0 +1,5 @@
++import SquareProof
++open LoomE3 Generated Square
++example {x v σ k o} (h : Runs program σ x k o) (hr:o.result=.returned v) :
++    program.value program.entry [x]=some v := by
++  exact h
+diff --git a/docs/start/prove/prepare.py b/docs/start/prove/prepare.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b9f97fcbe9c10524fa5a97249071637200e1671
+--- /dev/null
++++ b/docs/start/prove/prepare.py
+@@ -0,0 +1,76 @@
++"""python3 prepare.py NAME: make NAME.json ready for a proof, in this folder.
++
++1. Compiles the files of ../../../reference/lean that a proof needs into .check (only what changed since the last time).
++2. Writes NameGenerated.lean from NAME.json, with the program and one equation for each definition, and compiles it.
++3. Reads NAME.json with a second reader, one of ../../../reference/lean/E3-shelf, and compares the two programs whole.
++Nothing is installed or fetched."""
++import hashlib, os, re, subprocess, sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++LEAN = HERE.parents[2] / "reference/lean"
++OUT = HERE / ".check"
++seen = {}
++CHECK = """import Lean.Elab.Command
++import MODULE
++import Shelf.Pell.ShelfAudit
++open Lean Elab Command LoomE3
++run_cmd do
++  let p ← match Shelf10.loadShelf (← IO.FS.readFile "FILE") with
++    | .ok p => pure p
++    | .error e => throwError "the second reader refuses the file: {e}"
++  unless decide ((@repr _ LoomE3.instReprProgram p).pretty = (@repr _ LoomE3.instReprProgram Generated.program).pretty) do
++    throwError "the program in Lean is another one than that of the file"
++  logInfo m!"Same program: {p.defs.length} definition(s)."
++"""
++
++
++def lean(*args, cwd=HERE):
++    return subprocess.run(["lean", *map(str, args)], cwd=cwd, env={**os.environ, "LEAN_PATH": str(OUT)}, capture_output=True, text=True, encoding="utf-8")
++
++
++def compiled(module, source, root):
++    """Compiles a file unless that was done with the same text and the same imports. Gives a digest of both."""
++    text = source.read_text(encoding="utf-8")
++    below = [build(i) for i in re.findall(r"^import ([\w.]+)", text, re.M)]
++    digest = hashlib.sha256("\n".join([text, *below]).encode()).hexdigest()
++    target = OUT / Path(*module.split(".")).with_suffix(".olean"); note = target.with_suffix(".sha256")
++    if not (target.exists() and note.exists() and note.read_text() == digest):
++        target.parent.mkdir(parents=True, exist_ok=True); note.unlink(missing_ok=True)
++        r = lean("-o", target, source, cwd=root)
++        if r.returncode:
++            sys.exit(f"{source.name} doesn't compile:\n{r.stdout}{r.stderr}")
++        note.write_text(digest); print("compiled", module, flush=True)
++    return digest
++
++
++def build(module):
++    if module not in seen:
++        found = [(d, d / Path(*module.split(".")).with_suffix(".lean")) for d in (LEAN / "E3", LEAN / "E3-shelf")]
++        found = [(d, f) for d, f in found if f.is_file()]
++        if not found and module.split(".")[0] not in ("Lean", "Init", "Std"):
++            sys.exit(f"no file for {module}")
++        seen[module] = compiled(module, found[0][1], found[0][0]) if found else module
++    return seen[module]
++
++
++def main():
++    if len(sys.argv) != 2 or not re.fullmatch(r"[A-Za-z]\w*", sys.argv[1]) or not (HERE / f"{sys.argv[1]}.json").is_file():
++        sys.exit("usage: python3 prepare.py NAME, with NAME.json in docs/start/prove; NAME has letters, digits and _")
++    name = sys.argv[1]; module = name[0].upper() + name[1:] + "Generated"
++    if lean("--version").stdout.split("version ")[-1][:6] != "4.34.0":
++        sys.exit("Lean 4.34.0 is needed. In this folder `lean --version` says: " + lean("--version").stdout.strip())
++    r = subprocess.run([sys.executable, "-B", HERE / "generate.py", HERE / f"{name}.json", HERE / f"{module}.lean"], capture_output=True, text=True)
++    if r.returncode:
++        sys.exit(f"{name}.json: {r.stderr.strip().splitlines()[-1]}")
++    build("Shelf.Reading"); build("Shelf.Pell.ShelfAudit")
++    compiled(module, HERE / f"{module}.lean", HERE)
++    check = OUT / "Compare.lean"; check.write_text(CHECK.replace("MODULE", module).replace("FILE", f"{name}.json"), encoding="utf-8")
++    r = lean(check)
++    print(re.sub(r"(?m)^\S+: info: ", "", re.sub(r"(?m)^.*Compare\.lean:\d+:\d+: ", "", r.stdout)).replace("info: ", "").strip())
++    if r.returncode: sys.exit(1)
++    print(f"{module}.lean is ready.")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/docs/start/prove/square.json b/docs/start/prove/square.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8287649058b2fb43c88cc4cd84a08cdb78bc9108
+--- /dev/null
++++ b/docs/start/prove/square.json
+@@ -0,0 +1,31 @@
++{
++ "batch": "proof",
++ "start": "square-4",
++ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++ "pool": {"zero": 0, "one": 1, "arg": 4},
++ "admissions": {"input": "arg"},
++ "offered": ["input"],
++ "grant": {"W": 100000, "C": 100000},
++ "declarations": [],
++ "builtin_pool": [],
++ "selection": ["square", "look", 1],
++ "program": {"entry": "square", "definitions": {
++  "square": {"parameters": ["n"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[1, "zero"]], "sum"],
++    "test": ["prim", "compare", ["n1", "z0"]],
++    "n1": ["local", "square.n"],
++    "z0": ["literal", "zero"],
++    "zero": ["literal", "zero"],
++    "sum": ["prim", "add", ["previous", "odd"]],
++    "previous": ["call", "square", ["smaller"]],
++    "smaller": ["prim", "sub", ["n2", "one1"]],
++    "n2": ["local", "square.n"],
++    "one1": ["literal", "one"],
++    "odd": ["prim", "sub", ["twice", "one2"]],
++    "twice": ["prim", "add", ["n3", "n4"]],
++    "n3": ["local", "square.n"],
++    "n4": ["local", "square.n"],
++    "one2": ["literal", "one"]
++  }}
++ }}
++}
