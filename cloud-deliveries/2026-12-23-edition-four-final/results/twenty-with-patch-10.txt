@@ -1,0 +1,28 @@
+document stop-div0-unreached with 8 lines, the division is line 6 ; refused document screen-mul-r
+right run: agreement agreement ('agreement', '')
+1 nothing, a limit is named                                              page B   runner B   stream_compare B   a1_compare B
+2 nothing, no word, exit 1                                               page B   runner B   stream_compare B   a1_compare none
+3 nothing, no word, exit 2                                               page B   runner D   stream_compare B   a1_compare D     <-- (normal exit)
+4 nothing, exit 2, says that it refuses the document                     page D   runner D   stream_compare B   a1_compare D     <-- (before-decode)
+5 nothing, crash                                                         page B   runner B   stream_compare B   a1_compare none
+6 two right lines, a limit is named                                      page B   runner B   stream_compare B   a1_compare B
+7 two right lines, no word, exit 2                                       page B   runner B   stream_compare B   a1_compare D     <-- (normal exit)
+8 two right lines, crash                                                 page B   runner B   stream_compare B   a1_compare none
+9 the third line cut in the middle, output failed                        page B   runner B   stream_compare B   a1_compare B
+10 the first line cut in the middle, crash                               page B   runner B   stream_compare B   a1_compare none
+11 only the last line feed is missing, output failed                     page B   runner B   stream_compare B   a1_compare B
+12 the third line cut, its last byte wrong, output failed                page D   runner D   stream_compare D   a1_compare D
+13 a wrong whole line, a limit is named                                  page D   runner D   stream_compare D   a1_compare D
+14 a wrong whole line, crash                                             page D   runner D   stream_compare D   a1_compare D
+15 a wrong first bytes, crash                                            page D   runner D   stream_compare D   a1_compare D
+16 a line left out, a limit is named                                     page D   runner D   stream_compare D   a1_compare D
+17 a line twice, a limit is named                                        page D   runner D   stream_compare D   a1_compare D
+18 the whole record, then exit 3                                         page B   runner B   stream_compare B   a1_compare B
+19 the whole record and one line more, crash                             page D   runner D   stream_compare D   a1_compare D
+20 no room for a record: the stop of the memory guard                    page B   runner D   stream_compare B   a1_compare B     <-- (unplanted resource stop)
+R1 a refused document: nothing, a limit is named                         page B   runner B   stream_compare -   a1_compare B
+R2 a refused document: a line, then a limit                              page D   runner D   stream_compare -   a1_compare D
+R3 a refused document: a line, then a crash                              page D   runner D   stream_compare -   a1_compare D
+R4 a refused document: nothing, no word, exit 2                          page B   runner agreement stream_compare -   a1_compare D     <-- (refusal text)
+R5 a refused document: nothing, exit 2, says so                          page agreement runner agreement stream_compare -   a1_compare agreement
+not one answer: 5

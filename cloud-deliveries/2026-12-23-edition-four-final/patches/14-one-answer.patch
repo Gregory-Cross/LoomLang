@@ -1,0 +1,262 @@
+diff --git a/compiler/m2/development/a4_limit.py b/compiler/m2/development/a4_limit.py
+index 2af2182..cf694f5 100644
+--- a/compiler/m2/development/a4_limit.py
++++ b/compiler/m2/development/a4_limit.py
+@@ -1,12 +1,13 @@
+ """The evaluator's limit on the width of a number that a4-pair forms (8,000,000 digits, E4-e), tried with a small one.
+-python -B a4_limit.py BUILD NEW_FOLDER [--ocamlopt PATH]       hold the build and run slots; about ten seconds, nothing in the repository is written
++python -B a4_limit.py BUILD NEW_FOLDER       hold the build and run slots; about ten seconds, nothing in the repository is written
+ 
+ BUILD is the folder of an evaluator's build with its staged sources (reference/ocaml/run.py build --out, or linux-quickstart.py). They are copied, the one line
+-`let digits_bound = 8_000_000` becomes 8, and the copy is linked again. No start can reach the real limit in reasonable time: the remainder of a division above it
++`let digits_bound = 8_000_000` becomes 8, and the copy is linked again, by the compiler and with the environment that BUILD/build.json names. Without that file (Linux) it is ocamlopt. No start can reach the real limit in reasonable time: the remainder of a division above it
+ needs a document of millions of digits and hours. Everything but that number is the evaluator's own text. The real limit isn't touched, and BUILD isn't written.
+ The twins leave out one of the two checks of a division. Each must be noticed."""
+ import argparse
+ import json
++import os
+ from pathlib import Path
+ import shutil
+ import subprocess
+@@ -36,9 +37,19 @@ def start(op, x, y, more):
+                 program=dict(entry="d", definitions=dict(d=dict(parameters=["p"], root="n", sites=dict(n=["prim", op, ["a", "b"]], a=["local", "d.p"], b=["literal", "y" if x != y else "x"])))))
+ 
+ 
++def compiler_of(build):
++    """The compiler and its environment. run.py builds with neither from the shell, so a shell on Windows need not have them."""
++    if not (build / "build.json").exists():
++        return "ocamlopt", dict(os.environ)
++    kept = json.loads((build / "build.json").read_text(encoding="utf-8"))
++    return str(Path(kept["toolchain_root"]) / "ocaml/bin/ocamlopt.opt.exe"), kept["environment"]
++
++
+ def linked(build, folder, compiler, gone=None):
+     """The evaluator with the small limit, and without the text `gone`."""
+     folder.mkdir(parents=True)
++    command, env = compiler
++    env = dict(env, TEMP=str(folder.resolve()), TMP=str(folder.resolve()))
+     for file in build.iterdir():
+         if file.suffix in (".ml", ".mli"):
+             shutil.copy(file, folder)
+@@ -51,12 +62,12 @@ def linked(build, folder, compiler, gone=None):
+     program.write_bytes(text.encode("utf-8"))
+     compat = (folder / "compat.ml").exists()       # linux-quickstart.py puts it before the modules, for an older compiler
+     if compat:
+-        subprocess.run([compiler, "-w", "-a", "-c", "compat.ml"], cwd=folder, check=True)
++        subprocess.run([command, "-w", "-a", "-c", "compat.ml"], cwd=folder, env=env, check=True)
+     for name in MODULES:
+         for suffix in (".mli", ".ml"):
+             if (folder / (name + suffix)).exists():
+-                subprocess.run([compiler, "-w", "-a", *(["-open", "Compat"] if compat else []), "-c", name + suffix], cwd=folder, check=True)
+-    subprocess.run([compiler, "-o", "limited.exe", *(["compat.cmx"] if compat else []), *(n + ".cmx" for n in MODULES)], cwd=folder, check=True)
++                subprocess.run([command, "-w", "-a", *(["-open", "Compat"] if compat else []), "-c", name + suffix], cwd=folder, env=env, check=True)
++    subprocess.run([command, "-o", "limited.exe", *(["compat.cmx"] if compat else []), *(n + ".cmx" for n in MODULES)], cwd=folder, env=env, check=True)
+     return folder / "limited.exe"
+ 
+ 
+@@ -83,12 +94,12 @@ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument("build", type=Path)
+     parser.add_argument("folder", type=Path)
+-    parser.add_argument("--ocamlopt", default="ocamlopt")
+     args = parser.parse_args()
+     args.folder.mkdir()
+     real = next(p for p in (args.build / "evaluator.exe", args.build / "evaluator") if p.exists()).resolve()
+-    failed = wrong(linked(args.build, args.folder / "small", args.ocamlopt), real)
+-    unseen = [what for k, (what, text) in enumerate(TWINS.items()) if not wrong(linked(args.build, args.folder / ("twin%d" % k), args.ocamlopt, text), real)]
++    compiler = compiler_of(args.build)
++    failed = wrong(linked(args.build, args.folder / "small", compiler), real)
++    unseen = [what for k, (what, text) in enumerate(TWINS.items()) if not wrong(linked(args.build, args.folder / ("twin%d" % k), compiler, text), real)]
+     print(json.dumps(dict(cases=len(CASES), failed=failed, twins=len(TWINS), unseen=unseen)))
+     return 1 if failed or unseen else 0
+ 
+diff --git a/compiler/m2/editions/E4/EDITION.md b/compiler/m2/editions/E4/EDITION.md
+index 7382931..79e56cf 100644
+--- a/compiler/m2/editions/E4/EDITION.md
++++ b/compiler/m2/editions/E4/EDITION.md
+@@ -50,7 +50,7 @@ If two of them differ, this page holds before the others, and E4's files before
+ | E3-e | "The Quote fragment of add and sub on two naturals writes [w,null]." | so does that of every sized row, but for a certified stop (E4-b). The four sentences after it hold for every sized row too, again but for a certified stop |
+ | E3-e | "Members of the lines between the events." | MEMBERS stands in place of this paragraph with its table |
+ | E3-a | "If another page differs from this one for these two names in any other way, whether it names them or not, report it and rely on neither." | where a page of `docs/spec/evaluator/` differs from E4, E4 holds (E4-h) |
+-| E3-e | "Only proven output failure permits a strict prefix, always incomplete." | every incomplete run of E4-e leaves one |
++| E3-e | "Only proven output failure permits a strict prefix, always incomplete." | every incomplete run of E4-e leaves one, but for the exception named there |
+ | E3-h, E3-e | digits that are read, one by one, in `digit_reads` | ranges in `digit_ranges`, for all operations (E4-b). The Stage of `add` and `sub` has `digit_ranges` and no `accesses` |
+ 
+ Apart from this table, the names of E4-c and MEMBERS nothing changes for an old operation. All 25 old rows keep their price, which stands in table E3-b.
+@@ -221,13 +221,13 @@ If the event is refused before the chosen `hold` or `commit`, the refusal ends t
+ 
+ After the line of the stopped event come the `analysis-subject-cut` lines of the open analyses, then the projection. Only the `rule-selection` line of a call refused for work stands before them. In the projection the member `stop` has only the cause for an interruption and only the axis for a refusal. **Exit:** 0 for every run that has a projection, whether it ends with a result, an unmatched call, a refusal or an interruption.
+ 
+-**Limits of a build.** How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. How many events a run may have, how much time and how much storage are limits too, set by the build or by whoever runs it, and a build names only those that it sets itself. These limits are no rule of the edition. A run that meets one is *incomplete*: it writes neither the line that it can't make nor any later one, so there is no whole projection. Lines written before stay. It says outside the record which limit it met, and at which site and visit if it stands at an event. If it has no means left to say so, or breaks off without a word, it is incomplete all the same. Its exit isn't 0. A build that can still choose it takes neither 0 nor 2. If storage runs out before that, it can be any other than 0, also 2, so an exit 2 without a message about the document doesn't show that the document was refused. A build that refuses a document therefore says so outside the record. An incomplete run never counts as agreement. But what it has written must be the beginning of the expected record, byte for byte, also a last line that was cut off. If it isn't, that is a difference. A limit on the length of a result comes after every refusal and after a stop before the quote or at `hold` of the same event, and before a stop at its `commit`. A limit is never told as a refusal for work or construction. The bound of a compiled program on its open calls is judged by E3-g and not by this paragraph: such a run writes a stop of its own at the call that doesn't fit, and never counts as agreement. Its whole lines before that stop must be those of the expected record too.
++**Limits of a build.** How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. How many events a run may have, how much time and how much storage are limits too, set by the build or by whoever runs it, and a build names only those that it sets itself. These limits are no rule of the edition. A run that meets one is *incomplete*: it writes neither the line that it can't make nor any later one, so there is no whole projection. Lines written before stay. It says outside the record which limit it met, and at which site and visit if it stands at an event. If it has no means left to say so, or breaks off without a word, it is incomplete all the same. Its exit isn't 0. A build that can still choose it takes neither 0 nor 2. If storage runs out before that, it can be any other than 0, also 2, so an exit 2 without a message about the document doesn't show that the document was refused. A build that ends with exit 2 by a rule of this page therefore says on standard error that it refuses the document. An incomplete run never counts as agreement. But what it has written must be the beginning of the expected record, byte for byte, also a last line that was cut off. If it isn't, that is a difference. A limit on the length of a result comes after every refusal and after a stop before the quote or at `hold` of the same event, and before a stop at its `commit`. A limit is never told as a refusal for work or construction. There is one exception. Two limits of a compiled program can be told in the record itself: its bound on open calls (E3-g), and a lack of storage for the line of an event. Then it writes a stop of its own, one that the start didn't order, in place of the line of that call or event, in the form of a stop at `hold` with the cause `stack guard` or `memory guard`, and after it the lines that follow a stop. Such a run is incomplete too, whatever its exit. Of it only what stands before that stop must be the beginning of the expected record. If that isn't so, or if other lines follow the stop, it is a difference.
+ 
+ **No room for the buffer.** A funded division needs B digits beside its result. A build may ask for them after the WorkHold, when c isn't known yet. If there is no room, the hold is released and the run is incomplete, as at any lack of storage in E3-b. So this can come before a refusal for construction and before a stop at `hold` of the same event. The order given above is for the length of a result alone. For any other limit no order is fixed.
+ 
+ ## E4-f · How to judge the files
+ 
+-Expected records are made without the build that they judge, and frozen before it runs. Compare one fresh run for each observer: all bytes of the standard output, and the exit. For a refused document that is no byte and exit 2. A run that ends with exit 0 says by it that it is whole, so a record that is then too short is a difference. An incomplete run is judged by E4-e, also one that wrote no line and ended with exit 2 because its storage ran out. FREEZE.md beside this page names the frozen starts.
++Expected records are made without the build that they judge, and frozen before it runs. Compare one fresh run for each observer: all bytes of the standard output, and the exit. For a refused document that is no byte, exit 2, and words on standard error that say so (E4-e). If this page admits the document, such a refusal is a difference. A whole right record with another exit than 0 is incomplete. A run that ends with exit 0 says by it that it is whole, so a record that is then too short is a difference. An incomplete run is judged by E4-e, also one that wrote no line and ended with exit 2 because its storage ran out. FREEZE.md beside this page names the frozen starts.
+ 
+ ## E4-g · Boundary
+ 
+diff --git a/compiler/m2/editions/E4/tests/README.md b/compiler/m2/editions/E4/tests/README.md
+index 6c0a03f..b5f756a 100644
+--- a/compiler/m2/editions/E4/tests/README.md
++++ b/compiler/m2/editions/E4/tests/README.md
+@@ -16,9 +16,9 @@ On Windows write `py -3` for `python3`, and slashes in the paths of `--cmd`. The
+ | The document | Standard output | Exit |
+ |---|---|---|
+ | is right | the *record*, byte for byte: one line of JSON for each event and a last one with the answer. Members in the order of their bytes, no spaces, one line feed after each line | 0 |
+-| is refused by the page | nothing | 2 |
++| is refused by the page | nothing. Standard error says that it is refused, in words of your own | 2 |
+ 
+-The page is `EDITION.md`, one folder up, with `MEMBERS.md`, which lists every member of every line. It is read together with the page of edition 3. What you write to standard error is yours: the runner shows it and never judges it.
++The page is `EDITION.md`, one folder up, with `MEMBERS.md`, which lists every member of every line. It is read together with the page of edition 3. What you write to standard error is yours: the runner shows it and doesn't judge the words. But an exit 2 without any word there is no refusal, since a program that ran out of storage can end so too.
+ 
+ **What the runner says of a run**
+ 
+@@ -26,7 +26,7 @@ The page is `EDITION.md`, one folder up, with `MEMBERS.md`, which lists every me
+ |---|---|
+ | match | the same bytes and the same exit |
+ | different | your program came to an end of its own and says something else, or it broke off and what it wrote isn't the beginning of the record. The runner names the first line and the members that differ, the section of the page, and what the right run shows |
+-| incomplete | your program met a limit, crashed, or was too slow. **That is a failed run and never a match** |
++| incomplete | your program met a limit, crashed, was too slow, or ended with exit 2 without a word. Also a compiled program that stopped for lack of room and says so in the record, with the cause `stack guard` or `memory guard` (E4-e). **That is a failed run and never a match** |
+ 
+ | In `--cmd` | becomes |
+ |---|---|
+@@ -37,7 +37,7 @@ The page is `EDITION.md`, one folder up, with `MEMBERS.md`, which lists every me
+ 
+ The reference evaluator, for example: `--cmd "./evaluator {key} {observer} program-stdin {bytes}"`. Useful besides: `--only NAME,NAME`, `--jobs 4`, `--seconds 60`, `--show 50`, `--out FILE`. With `--renamed` every document gets a fresh batch and name, so a program can't know them.
+ 
+-**Without this runner:** take a line of `starts.jsonl` as it is, line feed included, run it for both observers, and compare exit, length and SHA-256 of the output with `expected.tsv`.
++**Without this runner:** take a line of `starts.jsonl` as it is, line feed included, run it for both observers, and compare exit, length and SHA-256 of the output with `expected.tsv`. With exit 2 there must be a word on standard error.
+ 
+ ## Is the set whole?
+ 
+@@ -80,7 +80,7 @@ To see one record: `python3 -c "import lzma,json;[print(t) for n,o,t in map(json
+ - It needs numbers of up to 300 binary digits, and prices above 2^64. No result in it is longer than 1,300 digits.
+ - It holds few starts for the operations of edition 3. Run the set in `compiler/m2/editions/E3/tests` for those.
+ - Some things no start can show: what happens when storage runs out, how long a run takes, which digits a program really reads, and which steps a division really makes.
+-- A program that runs out of storage before its first line can end with exit 2 and look like a refusal. The runner can't tell the two apart. If your program says that it ran out, the run is incomplete.
++- A program that runs out of storage before its first line can end with exit 2 and look like a refusal. The runner tells the two apart only if nothing stands on standard error. If your program says there that it ran out, the run is incomplete, whatever the runner says.
+ - A document whose text isn't JSON can't stand in `starts.jsonl`. Edition 3's set has such documents, and edition 4 reads text by the same rules.
+ 
+ **Where the answers come from.** The records were written by a program made from the page alone. It shares no code with the reference evaluator.
+diff --git a/compiler/m2/editions/E4/tests/SHA256SUMS b/compiler/m2/editions/E4/tests/SHA256SUMS
+index 13a8e6a..54f8d99 100644
+--- a/compiler/m2/editions/E4/tests/SHA256SUMS
++++ b/compiler/m2/editions/E4/tests/SHA256SUMS
+@@ -1,8 +1,8 @@
+ b404ec6d5bdb316743719d31397b2e0b55f108567fbbfb6c423d53c8ff1f9b5d  KEYS.tsv
+-a0be90c95599eea76fda2fb46826cc6f2dc6ac7504686562d5dbba30aa5d3e35  README.md
++bf2ea0fb7bc151ec21846f71f282fde0d66c5a50b6321765029036d8085011f8  README.md
+ d08dd7b8dc56d470838bd8c04d39cfdd9a930107a4f9d69529724a985de107b2  SET.tsv
+ 05c32275c87c2afedeb86f674416921af60aa136f1852a1a6c847ae0303a6fcf  expected.tsv
+ 1fea28beb9067a9ee4cd536d3512d3923a3476f7254494bc93cd4982a6dd4c3e  records.jsonl.xz
+-828077ca7750369dc6866060e20041a104d461085e1e64e4b90995ddf71f948d  run.py
+-bdf67f650f997a4c27914d5102a67d8a43c9b5eeda7412d19d60d90c95a7372e  run_test.py
++62f32bbf1dff5de19b26b27a8d3926edd2a2f55008607cd7f275e4ef129adb40  run.py
++2e2a9482d50e186a8eecc57cce52e1af8d8da09277720d811aa70d5bba2135d3  run_test.py
+ 2a791df6884790bd173fc61634a16639be8fb8151644b601d14bbe731e1a3b62  starts.jsonl
+diff --git a/compiler/m2/editions/E4/tests/run.py b/compiler/m2/editions/E4/tests/run.py
+index d5ea8b1..1ecbbeb 100644
+--- a/compiler/m2/editions/E4/tests/run.py
++++ b/compiler/m2/editions/E4/tests/run.py
+@@ -13,8 +13,8 @@ Before each run the script holds the folder against itself: a document that is m
+ A run is one of
+   match       the same bytes and the same exit
+   different   the program came to an end of its own and says something else, or what it wrote before it broke off isn't the beginning of the record (E4-e)
+-  incomplete  it stopped at a limit, crashed, was too slow, or was withheld. This is a failed run. It is never a match
+-What stands on standard error is shown and never judged. The exit of this script is 0 only if every run is a match."""
++  incomplete  it stopped at a limit, crashed, was too slow, was withheld, or ended with exit 2 without a word. This is a failed run. It is never a match
++What stands on standard error is shown and not judged, but an exit 2 without a word there is no refusal: it is incomplete. The exit of this script is 0 only if every run is a match."""
+ import argparse, csv, hashlib, json, lzma, os, secrets, shlex, subprocess, sys, tempfile
+ from collections import Counter
+ from concurrent.futures import ThreadPoolExecutor
+@@ -75,10 +75,11 @@ def load(folder, which):
+             n, o, x, b, h = l.rstrip("\n").split("\t"); want[n, o] = (int(x), int(b), h)
+     return docs, [r for r in rows if which == "large" or r["set"] == "small"], want
+ 
+-def judge(want, code, out):
+-    """want = (exit, bytes, sha256); code = the exit, None if there was none in time, negative for a signal"""
++def judge(want, code, out, err):
++    """want = (exit, bytes, sha256); code = the exit, None if there was none in time, negative for a signal; err = standard error"""
+     if code is None: return "incomplete", "no end in time"
+     if code < 0: return "incomplete", f"ended by signal {-code}"
++    if code == 2 and not out and not err.strip(): return "incomplete", "exit 2 without a word on standard error: a program that refuses a document says so (E4-e)"
+     if want[0] == 2:
+         if code == 2 and not out: return "match", ""
+         if code == 2: return "different", "the document is refused, but standard output isn't empty"
+@@ -90,6 +91,19 @@ def judge(want, code, out):
+     if code == 2 and not out: return "different", "the program refuses a document that the page admits"
+     return "incomplete", f"exit {code}" + (", which is no end of a run" if not out else " after some output")
+ 
++def own_stop(want, got, own):
++    """the cause, if a compiled program tells in the record that it had no room for one more call or line (E4-e). The lines before are right, and after the stop come
++    only the cuts of open analyses and a projection with the same cause. own = the schedule of the document: a stop that it orders isn't the program's own"""
++    a, b = want.split(b"\n"), got.split(b"\n")[:-1]
++    try:
++        i = next(i for i, x in enumerate(b) if x != a[i]); due, stop = json.loads(a[i]), json.loads(b[i]); cause = stop["terminal"]["stop"]["cause"]
++        if cause not in ("stack guard", "memory guard") or stop["phase"] != "HostStop" or isinstance(own, dict) and own["cause"] == cause: return None
++        if any(stop[k] != due[k] for k in ("kind", "event", "site", "visit", "activation")) or cause == "stack guard" and stop["event"] != "call": return None
++        rest = [json.loads(x) for x in b[i + 1:]]
++        if rest and rest[-1]["kind"] == "public-projection" and rest.pop()["projection"].get("stop") != {"cause": cause}: return None
++        return None if any(x.get("transition") != "analysis-subject-cut" or x["stop"] != stop["terminal"]["stop"] for x in rest) else f"{cause} at {stop['site']}, visit {stop['visit']}"
++    except (StopIteration, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError): return None
++
+ def where(a, b, path=""):
+     """the first places at which two values differ, as paths"""
+     if type(a) != type(b): return [f"{path}: expected {short(a)}, got {short(b)}"]
+@@ -160,10 +174,13 @@ def main(argv=None):
+             except subprocess.TimeoutExpired as e: code, out, err = None, e.stdout or b"", e.stderr or b""
+         finally:
+             if name: os.unlink(name)
+-        return (r, o, *judge(want[r["name"], o], code, out), out, err.decode("utf-8", "replace").strip())
++        return (r, o, *judge(want[r["name"], o], code, out, err), out, err.decode("utf-8", "replace").strip())
+     with ThreadPoolExecutor(a.jobs) as ex: done = list(ex.map(one, jobs))
+     for i, (r, o, v, why, out, err) in enumerate(done):      # E4-e: an incomplete run is no agreement, but what it wrote must be the beginning of the record
+-        if v == "incomplete" and out and not stored()[r["name"], o].encode().startswith(out):
++        if not (v == "incomplete" and out or why == "other bytes") or stored()[r["name"], o].encode().startswith(out): continue
++        own = own_stop(stored()[r["name"], o].encode(), out, json.loads(docs[r["name"]])["context"]["schedule"]) if want[r["name"], o][0] == 0 else None
++        if own: done[i] = (r, o, "incomplete", f"the program's own stop, {own}", out, err)
++        elif v == "incomplete":
+             done[i] = (r, o, "different", f"{why}, and what it wrote isn't the beginning of the record: {explain(stored()[r['name'], o].encode(), out)}", out, err)
+     count = Counter(d[2] for d in done); bad = [d for d in done if d[2] != "match"]
+     lines = []
+diff --git a/compiler/m2/editions/E4/tests/run_test.py b/compiler/m2/editions/E4/tests/run_test.py
+index a8adb5f..f3903f9 100644
+--- a/compiler/m2/editions/E4/tests/run_test.py
++++ b/compiler/m2/editions/E4/tests/run_test.py
+@@ -7,12 +7,21 @@ import run
+ NAMES = ("reads-white-space", "refuses-true", "gap03", "divmod-64-by-2-C60")
+ STAND_IN = '''import json, sys
+ how, folder, observer = sys.argv[1:4]; d = json.loads(sys.stdin.buffer.read()); w = json.load(open(folder + "/some.json")); code, text = w[d["start"] + " " + observer]; out = text.encode()
++if code == 2 and how != "silent": sys.stderr.write("refused")
+ if how == "admits" and code == 2: code = 0
+ if how == "speaks" and code == 2: out = b"no\\n"
+ if how == "limit where a refusal is due" and code == 2: code = 3
+ elif how == "a line, then a limit, where a refusal is due" and code == 2: code, out = 3, b"no\\n"
+ elif code == 0:
+-    if how == "refuses": code, out = 2, b""
++    if how == "refuses": code, out = 2, b""; sys.stderr.write("refused")
++    if how == "silent": code, out = 2, b""
++    if how.startswith("own stop"):       # the last paid event has no room for its line
++        lines = [json.loads(l) for l in out.splitlines()]; k = max(i for i, l in enumerate(lines) if l["kind"] == "private-event" and l["debit_attempted"]); cause = "stack guard" if "stack" in how else "memory guard"
++        e, p = lines[k], lines[-1]; stop = dict(cause=cause); e.update(phase="HostStop", terminal=dict(stop=stop)); p["projection"] = dict(stop=stop)
++        if "wrong site" in how: e["site"] = "d.none"
++        if "a result" in how: p["projection"] = dict(result=0)
++        if "wrong line" in how: lines[0]["batch"] = "x"
++        code, out = 3, "".join(json.dumps(l, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n" for l in [*lines[:k + 1], p]).encode()
+     if how == "limit": code, out = 3, b"".join(out.splitlines(True)[:1])
+     if how == "limit, wrong line": code, out = 3, b"".join(out.splitlines(True)[:1]).replace(b'"W":', b'"W":1', 1)
+     if how == "limit, cut line": code, out = 3, out[:len(out) // 2]
+@@ -69,7 +78,8 @@ def main():
+         want = {(l[0], l[1]): int(l[2]) for l in (l.split("\t") for l in open(os.path.join(HERE, "expected.tsv"), encoding="utf-8").read().splitlines()[1:])}
+         with lzma.open(os.path.join(HERE, "records.jsonl.xz"), "rt", encoding="utf-8", newline="\n") as f: some = {a + " " + o: (want[a, o], x) for a, o, x in map(json.loads, f) if a in NAMES}
+         json.dump(some, open(os.path.join(t, "some.json"), "w")); open(os.path.join(t, "stand_in.py"), "w").write(STAND_IN)
+-        for how, m, d, i in (("right", 8, 0, 0), ("other words", 8, 0, 0), ("admits", 6, 2, 0), ("speaks", 6, 2, 0), ("refuses", 2, 6, 0), ("limit", 2, 0, 6),
++        for how, m, d, i in (("right", 8, 0, 0), ("other words", 8, 0, 0), ("admits", 6, 2, 0), ("speaks", 6, 2, 0), ("refuses", 2, 6, 0), ("silent", 0, 0, 8), ("limit", 2, 0, 6),
++                ("own stop", 2, 0, 6), ("own stop, stack, at no call", 2, 6, 0), ("own stop, wrong site", 2, 6, 0), ("own stop, then a result", 2, 6, 0), ("own stop, after a wrong line", 2, 6, 0),
+                 ("limit, wrong line", 2, 6, 0), ("limit, cut line", 2, 0, 6), ("limit, cut line of other bytes", 2, 6, 0), ("limit where a refusal is due", 6, 0, 2), ("a line, then a limit, where a refusal is due", 6, 2, 0),
+                 ("limit 0", 2, 6, 0), ("one digit", 2, 6, 0), ("spaces", 2, 6, 0), ("no line feed", 2, 6, 0)):
+             q = lambda s: '"' + s.replace("\\", "/") + '"'
