@@ -1,0 +1,26 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index 26a3f72..dd5da87 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -11,7 +11,7 @@ Programs of [the shelf](../../../examples/README.md) that check a claim answer y
+ **Program 07.** On any input x at all, a and b being its first two fields, or none where there is none:
+ 
+ - The program ends in a − b if a and b are naturals and b isn't larger. Otherwise it ends in a failure: `minus` has no rule for what it was called with, namely the answer of the comparison (`order.0(⟨⟩)`, or none if a or b is no natural), a and b (`answer_numbers`, `otherwise`).
+-- The price has a formula, in the numbers of digits for two naturals, and for all else by what `get` and `compare` cost there (`price_numbers`, `otherwise`). An allowance that covers it is enough, and exactly it is paid; with any other the run is refused (`whole`). Under a schedule a run may also be interrupted; there is no fourth ending (`everyRun`).
++- The price has a formula, in the numbers of digits for two naturals, and for all else by what `get` and `compare` cost there (`price_numbers`, `otherwise`). An allowance that covers it is enough, and exactly it is paid; with any other the run is refused (`whole`). Under a schedule a run may also be interrupted; there is no other ending (`everyRun`).
+ 
+ **Program 08.** The input is ⟨n, `claim.0(c)`⟩ with a certificate c. *Prime* means: at least 2, and divided only by 1 and itself (`PrimeNat`).
+ 
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index d95d8aa..ad7ae2c 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -101,7 +101,7 @@ theorem LoomE3.ShelfCode.distanceRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (
+     ("a definition for 13 is written otherwise, though it means the same", "Shelf/Code/Distance.lean", "count (fun i => at_ x i ≠ at_ y i)", "count (fun i => at_ y i ≠ at_ x i)"),
+     ("the shelf's program 07 asks another question", SHELF[6], None, None),
+     ("the program of 07 in Lean gives 0 where b is larger", "Shelf/Difference.lean", "[⟨[.con0 order 1,.var,.var],equalBody⟩,", "[⟨[.con0 order 1,.var,.var],equalBody⟩,⟨[.con0 order 0,.var,.var],equalBody⟩,"),
+-    ("the price of 07 forgets the call where no rule fits", "Shelf/Difference.lean", "  | _,_ => ⟨0,0⟩", "  | _,_ => ⟨1,0⟩"),
++    ("the price of 07 is one too high where no rule fits", "Shelf/Difference.lean", "  | _,_ => ⟨0,0⟩", "  | _,_ => ⟨1,0⟩"),
+     ("the theorem on 07 no longer has the price, all proofs mended", "Shelf/Difference.lean", "everyRun", "wholeRun", """
+ theorem LoomE3.ShelfDifference.everyRun {x σ k o} (h : LoomE3.Runs program σ x k o) :
+     (price x ≤ k ∧ o.result = answer x) ∨ (¬ price x ≤ k ∧ ∃ r, o.result = .cut r) ∨ ∃ i out, o.result = .interrupted i out :=
