@@ -9,7 +9,7 @@ The trees: main `c6ef29ca`, the eleven commits of `three-installs`, then the sev
 | `compiler/m2/development/a1_frames.py` | 25 | 10 | read | right; mend 5 adds four cases |
 | `compiler/m2/development/a1_hand.py` | 4 | 1 | read | right |
 | `compiler/m2/development/a1_jumps.py` | 6 | 0 | read | right |
-| `compiler/m2/development/a4_ends.json` | 2 | 0 | made again | `--reference` and the images give them; the two of `spent-shl` came from the images alone, the evaluator NOT RUN (7 minutes each) |
+| `compiler/m2/development/a4_ends.json` | 2 | 0 | made again | `--reference` and the images give them; the two of `spent-shl` by the evaluator too, some minutes each |
 | `compiler/m2/development/a4_ends.py` | 51 | 9 | read | right |
 | `compiler/m2/development/a4_set.json` | 172 | 40 | made again | by `set/make.sh`, byte for byte; `a4_set.py` ends as INSTALL says |
 | `compiler/m2/development/a4_set.py` | 5 | 4 | read | right |
