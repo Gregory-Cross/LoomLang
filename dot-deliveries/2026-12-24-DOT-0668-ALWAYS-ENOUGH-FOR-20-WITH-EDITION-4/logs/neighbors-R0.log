@@ -1,0 +1,228 @@
+BUILD Neighbors20 2f95b9d95e7d144f663c7c043c4d03c055270bd68d9465b6453d8fae499b9c5a
+SCRATCH/code/Neighbors20.lean:29:1: error: unsolved goals
+case pos
+n r mode : Nat
+hz : mode = 0
+⊢ localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice 0 0 + literalQuote.price +
+        (compareQuote 1 1).price +
+      localQuote.price =
+    localQuote.price + literalQuote.price + { W := 0, C := 0 } + callQuote.price + eqPrice 0 0 + literalQuote.price +
+        (compareQuote 1 1).price +
+      localQuote.price
+SCRATCH/code/Neighbors20.lean:30:1: error: unsolved goals
+case neg
+n r mode : Nat
+hz : ¬mode = 0
+⊢ localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice mode 0 + literalQuote.price +
+        (compareQuote 0 1).price +
+      (literalQuote.price + localQuote.price + (shlQuote 1 n).price + literalQuote.price +
+            (subQuote (1 <<< n) 1).price +
+          localQuote.price +
+        (xorQuote (1 <<< n - 1) r).price) =
+    localQuote.price + literalQuote.price + { W := 0, C := 0 } + callQuote.price + eqPrice mode 0 + literalQuote.price +
+        (compareQuote 0 1).price +
+      (literalQuote.price + localQuote.price + (shlQuote 1 n).price + literalQuote.price +
+            (subQuote (1 <<< n) 1).price +
+          localQuote.price +
+        (xorQuote (1 <<< n - 1) r).price)
+SCRATCH/code/Neighbors20.lean:41:28: error: Type mismatch: After simplification, term
+  have this := Decidable.byContradiction fun a => neighbor_cap._proof_1_1 hB a;
+  this
+ has type
+  @LE.le Nat instLENat 1 B
+but is expected to have type
+  @LE.le Nat instLENat (bits 0) B
+SCRATCH/code/Neighbors20.lean:47:48: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 3
+  a - b ≥ 1
+  a - b - f ≤ -1
+  a - c ≥ 0
+  a - d ≥ 0
+  a - e ≥ 0
+  a - f ≥ 0
+  a - g ≥ 0
+where
+ a := ↑B
+ b := ↑n
+ c := ↑(bits r)
+ d := ↑(bits mode)
+ e := ↑(bits 0)
+ f := ↑(bits 1)
+ g := ↑(bits (if mode = 0 then 1 else 0))
+SCRATCH/code/Neighbors20.lean:52:97: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d_1 ≥ 0
+  c_1 ≥ 0
+  b_1 ≥ 0
+  b_1 - c_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  z - a_1 ≥ 0
+  y ≥ 0
+  x ≥ 0
+  x - y ≥ 0
+  w ≥ 0
+  v ≥ 0
+  v - w ≥ 0
+  u ≥ 0
+  t ≥ 0
+  t - u ≥ 0
+  s ≥ 0
+  q ≥ 0
+  q - s ≥ 0
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  l - m ≥ 0
+  l - p ≥ 0
+  k ≥ 0
+  j ≥ 0
+  j - k ≥ -3
+  j - o ≥ 0
+  2*j - k + q + v + z - d_1 ≤ -7
+  i ≥ 0
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 3
+  a - b ≥ 1
+  a - c ≥ 0
+  a - d ≥ 0
+  a - e ≥ 0
+  a - f ≥ 0
+  a - g ≥ 0
+  a - h ≥ 0
+  a - i ≥ 0
+where
+ a := ↑B
+ b := ↑n
+ c := ↑(bits r)
+ d := ↑(bits mode)
+ e := ↑(bits 0)
+ f := ↑(bits 1)
+ g := ↑(bits (if mode = 0 then 1 else 0))
+ h := ↑(bits (1 <<< n))
+ i := ↑(bits (1 <<< n - 1))
+ j := ↑(qCmp B).W
+ k := ↑(eqPrice mode 0).W
+ l := ↑(qCmp B).C
+ m := ↑(eqPrice mode 0).C
+ o := ↑(compareQuote (if mode = 0 then 1 else 0) 1).work
+ p := ↑(compareQuote (if mode = 0 then 1 else 0) 1).cons
+ q := ↑(qShl n).W
+ s := ↑(shlQuote 1 n).work
+ t := ↑(qShl n).C
+ u := ↑(shlQuote 1 n).cons
+ v := ↑(qAB B).W
+ w := ↑(subQuote (1 <<< n) 1).work
+ x := ↑(qAB B).C
+ y := ↑(subQuote (1 <<< n) 1).cons
+ z := ↑(qBit B).W
+ a_1 := ↑(xorQuote (1 <<< n - 1) r).work
+ b_1 := ↑(qBit B).C
+ c_1 := ↑(xorQuote (1 <<< n - 1) r).cons
+ d_1 := ↑(compareQuote 1 1).work
+SCRATCH/code/Neighbors20.lean:52:97: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e_1 ≥ 1
+  d_1 ≥ 0
+  c_1 ≥ 0
+  b_1 ≥ 0
+  b_1 - c_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  z - a_1 ≥ 0
+  y ≥ 0
+  x ≥ 0
+  x - y ≥ 0
+  w ≥ 0
+  v ≥ 0
+  v - w ≥ 0
+  u ≥ 0
+  t ≥ 0
+  t - u ≥ 0
+  s ≥ 0
+  q ≥ 0
+  q - s ≥ 0
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  l - m ≥ 0
+  l - p ≥ 0
+  k ≥ 0
+  j ≥ 0
+  j - k ≥ -3
+  j - o ≥ 0
+  2*j - k + q - s + v - w + z - a_1 - d_1 ≤ -4
+  i ≥ 0
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 3
+  a - b ≥ 1
+  a - c ≥ 0
+  a - d ≥ 0
+  a - e ≥ 0
+  a - f ≥ 0
+  a - g ≥ 0
+  a - h ≥ 0
+  a - i ≥ 0
+where
+ a := ↑B
+ b := ↑n
+ c := ↑(bits r)
+ d := ↑(bits mode)
+ e := ↑(bits 0)
+ f := ↑(bits 1)
+ g := ↑(bits (if mode = 0 then 1 else 0))
+ h := ↑(bits (1 <<< n))
+ i := ↑(bits (1 <<< n - 1))
+ j := ↑(qCmp B).W
+ k := ↑(eqPrice mode 0).W
+ l := ↑(qCmp B).C
+ m := ↑(eqPrice mode 0).C
+ o := ↑(compareQuote (if mode = 0 then 1 else 0) 1).work
+ p := ↑(compareQuote (if mode = 0 then 1 else 0) 1).cons
+ q := ↑(qShl n).W
+ s := ↑(shlQuote 1 n).work
+ t := ↑(qShl n).C
+ u := ↑(shlQuote 1 n).cons
+ v := ↑(qAB B).W
+ w := ↑(subQuote (1 <<< n) 1).work
+ x := ↑(qAB B).C
+ y := ↑(subQuote (1 <<< n) 1).cons
+ z := ↑(qBit B).W
+ a_1 := ↑(xorQuote (1 <<< n - 1) r).work
+ b_1 := ↑(qBit B).C
+ c_1 := ↑(xorQuote (1 <<< n - 1) r).cons
+ d_1 := ↑(compareQuote 0 1).work
+ e_1 := ↑mode
+'LoomE4.Ramsey668.neighbor_exact' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Ramsey668.neighbor_width' depends on axioms: [propext, Quot.sound]
+'LoomE4.Ramsey668.neighbor_cap' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "WORKSPACE/q0668/delivery/build.py", line 19, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "WORKSPACE/q0668/delivery/build.py", line 16, in build
+    subprocess.run(['flock','-w','600',str(lock),'bash','-c','ulimit -v 8388608;exec timeout 300 "$@"','_',str(lean),'-j1','-s65536','-o',str(f),str(p)],cwd=r,env=env,check=True)
+  File "PYTHON-STDLIB/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '600', 'WORKSPACE/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608;exec timeout 300 "$@"', '_', 'WORKSPACE/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', 'SCRATCH/olean/Neighbors20.olean', 'SCRATCH/code/Neighbors20.lean']' returned non-zero exit status 1.

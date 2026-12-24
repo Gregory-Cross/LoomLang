@@ -1,0 +1,77 @@
+BUILD Tariff20 898cab80238277fed442fb6dc71d9fa19b200a4bc898094874da0e51d38e688e
+SCRATCH/code/Tariff20.lean:69:17: warning: This simp argument is unused:
+  Quote.price
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Quote.known, Pair.le_def, qGet, Value.h] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SCRATCH/code/Tariff20.lean:69:29: warning: This simp argument is unused:
+  Quote.known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Quote.price, Pair.le_def, qGet, Value.h] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SCRATCH/code/Tariff20.lean:69:41: warning: This simp argument is unused:
+  Pair.le_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Quote.price, Quote.known, qGet, Value.h] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SCRATCH/code/Tariff20.lean:69:53: warning: This simp argument is unused:
+  qGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Quote.price, Quote.known, Pair.le_def, Value.h] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SCRATCH/code/Tariff20.lean:69:58: warning: This simp argument is unused:
+  Value.h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Quote.price, Quote.known, Pair.le_def, qGet] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Tariff668.add_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.sub_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.compare_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.and_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.or_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.xor_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.shift1_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.shr_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.get_cap' depends on axioms: [propext, Quot.sound]
+'LoomE4.Tariff668.len_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Tariff668.case_cap' depends on axioms: [propext, Quot.sound]
+PASS Tariff20 c2c8d239c8b50cc465c5f149457e57704aa09d3e205aee5677ef925d97595cd1
+BUILD ExactBody20 9c7efd54bc116ad0829b21aaa559e058e8024114d919ce10a300cb3173ab7209
+SCRATCH/code/ExactBody20.lean:42:3: error: Missing cases:
+(Control.enter _)
+(Control.obtain _ (Site.mk (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _)) (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _))) (Op.call _) _ _)
+(Control.obtain _ (Site.mk (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _)) (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _))) Op.tup _ _)
+(Control.obtain _ (Site.mk (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _)) (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _))) (Op.cas (Choice.mk (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _)) _) _) _ _)
+(Control.obtain _ (Site.mk (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _)) (String.ofByteArray (ByteArray.mk (Array.mk _)) (ByteArray.IsValidUTF8.intro _ _))) (Op.prim PrimOp.add) _ _)
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+SCRATCH/code/ExactBody20.lean:146:45: error: Application type mismatch: The argument
+  hb
+has type
+  analyse env c arms els x = some (Control.ret y)
+but is expected to have type
+  analyse env ?m.1212 ?m.1213 ?m.1214 x = some (Control.ret Value.none)
+in the application
+  computes_caseOf_outside hc hb
+SCRATCH/code/ExactBody20.lean:143:10: error: Alternative `enter` has not been provided
+SCRATCH/code/ExactBody20.lean:143:10: error: Alternative `obtain` has not been provided
+SCRATCH/code/ExactBody20.lean:143:10: error: Alternative `transfer` has not been provided
+'LoomE4.ExactBody668.close_sound' depends on axioms: [propext, sorryAx, Quot.sound]
+Traceback (most recent call last):
+  File "WORKSPACE/q0668/delivery/build.py", line 19, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "WORKSPACE/q0668/delivery/build.py", line 16, in build
+    subprocess.run(['flock','-w','600',str(lock),'bash','-c','ulimit -v 8388608;exec timeout 300 "$@"','_',str(lean),'-j1','-s65536','-o',str(f),str(p)],cwd=r,env=env,check=True)
+  File "PYTHON-STDLIB/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '600', 'WORKSPACE/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608;exec timeout 300 "$@"', '_', 'WORKSPACE/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', 'SCRATCH/olean/ExactBody20.olean', 'SCRATCH/code/ExactBody20.lean']' returned non-zero exit status 1.

@@ -1,0 +1,437 @@
+SymRows668.lean:71:2: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  (((match
+              if
+                  1 =
+                    if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then
+                      if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 2
+                    else 0 then
+                some
+                  (Expr.call { definition := "sym", occurrence := "s20" } 4
+                    [Expr.loc { definition := "sym", occurrence := "s21" } 2,
+                      Expr.loc { definition := "sym", occurrence := "s22" } 3,
+                      Expr.loc { definition := "sym", occurrence := "s23" } 4,
+                      Expr.prim { definition := "sym", occurrence := "s24" } PrimOp.add
+                        (Expr.loc { definition := "sym", occurrence := "s25" } 5)
+                        (Expr.lit { definition := "sym", occurrence := "s26" } (Value.nat 1))])
+              else none,
+              some (Expr.lit { definition := "sym", occurrence := "s27" } (Value.nat 0)) with
+            | some e, x =>
+              some (Control.eval [Value.empty, Value.empty, rowV rows, Value.nat n, Value.nat i, Value.nat j] e)
+            | none, some e => some (Control.eval [Value.empty, rowV rows, Value.nat n, Value.nat i, Value.nat j] e)
+            | none, none => none).bind
+          fun __do_lift =>
+          match __do_lift with
+          | Control.ret w =>
+            some
+              (w,
+                localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price +
+                                (localQuote.price + { W := 0, C := 0 }) +
+                              callQuote.price +
+                            bitPrice (rowAt668 rows i) j +
+                          (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits j) 0).price +
+                                  (localQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              bitPrice (rowAt668 rows j) i +
+                            { W := 0, C := 0 }) +
+                        callQuote.price +
+                      eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+                    literalQuote.price +
+                  (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price)
+          | Control.eval env' b =>
+            (eval baseOracle env' 254 b).bind fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price +
+                                    (localQuote.price + { W := 0, C := 0 }) +
+                                  callQuote.price +
+                                bitPrice (rowAt668 rows i) j +
+                              (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits j) 0).price +
+                                      (localQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  bitPrice (rowAt668 rows j) i +
+                                { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+                        literalQuote.price +
+                      (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price +
+                    __x.snd)
+          | x => none).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice j n +
+                literalQuote.price +
+              (compareQuote 1 1).price +
+            __x.snd)) =
+    some
+      (Value.nat 0,
+        { W := 4, C := 0 } + eqPrice j n + (compareQuote 1 1).price +
+            ({ W := 4, C := 0 } + rowPrice668 i + bitPrice (rowAt668 rows i) j +
+                    ({ W := 4, C := 0 } + rowPrice668 j + bitPrice (rowAt668 rows j) i) +
+                  { W := 2, C := 0 } +
+                eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+              (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price) +
+          { W := 1, C := 0 })
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+rows : List Nat
+n i j : Nat
+hi : i < rows.length
+hj : j < rows.length
+hjn : j < n
+h : rowAt668 rows i >>> j &&& 1 ≠ rowAt668 rows j >>> i &&& 1
+⊢ (((match
+              if
+                  1 =
+                    if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then
+                      if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 2
+                    else 0 then
+                some
+                  (Expr.call { definition := "sym", occurrence := "s20" } 4
+                    [Expr.loc { definition := "sym", occurrence := "s21" } 2,
+                      Expr.loc { definition := "sym", occurrence := "s22" } 3,
+                      Expr.loc { definition := "sym", occurrence := "s23" } 4,
+                      Expr.prim { definition := "sym", occurrence := "s24" } PrimOp.add
+                        (Expr.loc { definition := "sym", occurrence := "s25" } 5)
+                        (Expr.lit { definition := "sym", occurrence := "s26" } (Value.nat 1))])
+              else none,
+              some (Expr.lit { definition := "sym", occurrence := "s27" } (Value.nat 0)) with
+            | some e, x =>
+              some (Control.eval [Value.empty, Value.empty, rowV rows, Value.nat n, Value.nat i, Value.nat j] e)
+            | none, some e => some (Control.eval [Value.empty, rowV rows, Value.nat n, Value.nat i, Value.nat j] e)
+            | none, none => none).bind
+          fun __do_lift =>
+          match __do_lift with
+          | Control.ret w =>
+            some
+              (w,
+                localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price +
+                                (localQuote.price + { W := 0, C := 0 }) +
+                              callQuote.price +
+                            bitPrice (rowAt668 rows i) j +
+                          (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits j) 0).price +
+                                  (localQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              bitPrice (rowAt668 rows j) i +
+                            { W := 0, C := 0 }) +
+                        callQuote.price +
+                      eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+                    literalQuote.price +
+                  (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price)
+          | Control.eval env' b =>
+            (eval baseOracle env' 254 b).bind fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price +
+                                    (localQuote.price + { W := 0, C := 0 }) +
+                                  callQuote.price +
+                                bitPrice (rowAt668 rows i) j +
+                              (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits j) 0).price +
+                                      (localQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  bitPrice (rowAt668 rows j) i +
+                                { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+                        literalQuote.price +
+                      (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price +
+                    __x.snd)
+          | x => none).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice j n +
+                literalQuote.price +
+              (compareQuote 1 1).price +
+            __x.snd)) =
+    some
+      (Value.nat 0,
+        { W := 4, C := 0 } + eqPrice j n + (compareQuote 1 1).price +
+            ({ W := 4, C := 0 } + rowPrice668 i + bitPrice (rowAt668 rows i) j +
+                    ({ W := 4, C := 0 } + rowPrice668 j + bitPrice (rowAt668 rows j) i) +
+                  { W := 2, C := 0 } +
+                eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+              (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price) +
+          { W := 1, C := 0 })
+SymRows668.lean:70:188: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [symBody, symArgs668, eval, args, baseOracle, simPre668, simCheck668, testPrice668, bitRead668, flag668,
+    primEvent, analyse, findArm, orderOf, order, hjn, row_get668 rows i hi, row_get668 rows j hj]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SymRows668.lean:80:2: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  (((match
+              if
+                  1 =
+                    if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then
+                      if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 2
+                    else 0 then
+                some
+                  (Expr.call { definition := "sym", occurrence := "s20" } 4
+                    [Expr.loc { definition := "sym", occurrence := "s21" } 2,
+                      Expr.loc { definition := "sym", occurrence := "s22" } 3,
+                      Expr.loc { definition := "sym", occurrence := "s23" } 4,
+                      Expr.prim { definition := "sym", occurrence := "s24" } PrimOp.add
+                        (Expr.loc { definition := "sym", occurrence := "s25" } 5)
+                        (Expr.lit { definition := "sym", occurrence := "s26" } (Value.nat 1))])
+              else none,
+              some (Expr.lit { definition := "sym", occurrence := "s27" } (Value.nat 0)) with
+            | some e, x =>
+              some (Control.eval [Value.empty, Value.empty, rowV rows, Value.nat n, Value.nat i, Value.nat j] e)
+            | none, some e => some (Control.eval [Value.empty, rowV rows, Value.nat n, Value.nat i, Value.nat j] e)
+            | none, none => none).bind
+          fun __do_lift =>
+          match __do_lift with
+          | Control.ret w =>
+            some
+              (w,
+                localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price +
+                                (localQuote.price + { W := 0, C := 0 }) +
+                              callQuote.price +
+                            bitPrice (rowAt668 rows i) j +
+                          (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits j) 0).price +
+                                  (localQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              bitPrice (rowAt668 rows j) i +
+                            { W := 0, C := 0 }) +
+                        callQuote.price +
+                      eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+                    literalQuote.price +
+                  (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price)
+          | Control.eval env' b =>
+            (eval (extend668 baseOracle 4 [rowV rows, Value.nat n, Value.nat i, Value.nat (j + 1)] (Value.nat v) p) env'
+                  254 b).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price +
+                                    (localQuote.price + { W := 0, C := 0 }) +
+                                  callQuote.price +
+                                bitPrice (rowAt668 rows i) j +
+                              (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits j) 0).price +
+                                      (localQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  bitPrice (rowAt668 rows j) i +
+                                { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+                        literalQuote.price +
+                      (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price +
+                    __x.snd)
+          | x => none).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice j n +
+                literalQuote.price +
+              (compareQuote 1 1).price +
+            __x.snd)) =
+    some
+      (Value.nat v,
+        { W := 4, C := 0 } + eqPrice j n + (compareQuote 1 1).price +
+              ({ W := 4, C := 0 } + rowPrice668 i + bitPrice (rowAt668 rows i) j +
+                      ({ W := 4, C := 0 } + rowPrice668 j + bitPrice (rowAt668 rows j) i) +
+                    { W := 2, C := 0 } +
+                  eqPrice (rowAt668 rows j >>> i % 2) (rowAt668 rows j >>> i % 2) +
+                (compareQuote 1 1).price) +
+            ({ W := 6, C := 0 } + (addQuote j 1).price) +
+          p)
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+rows : List Nat
+n i j : Nat
+hi : i < rows.length
+hj : j < rows.length
+hjn : j < n
+h : rowAt668 rows i >>> j &&& 1 = rowAt668 rows j >>> i &&& 1
+v : Nat
+p : Pair
+rec : Call program 4 (symArgs668 rows n i (j + 1)) (Value.nat v) p
+⊢ (((match
+              if
+                  1 =
+                    if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then
+                      if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 2
+                    else 0 then
+                some
+                  (Expr.call { definition := "sym", occurrence := "s20" } 4
+                    [Expr.loc { definition := "sym", occurrence := "s21" } 2,
+                      Expr.loc { definition := "sym", occurrence := "s22" } 3,
+                      Expr.loc { definition := "sym", occurrence := "s23" } 4,
+                      Expr.prim { definition := "sym", occurrence := "s24" } PrimOp.add
+                        (Expr.loc { definition := "sym", occurrence := "s25" } 5)
+                        (Expr.lit { definition := "sym", occurrence := "s26" } (Value.nat 1))])
+              else none,
+              some (Expr.lit { definition := "sym", occurrence := "s27" } (Value.nat 0)) with
+            | some e, x =>
+              some (Control.eval [Value.empty, Value.empty, rowV rows, Value.nat n, Value.nat i, Value.nat j] e)
+            | none, some e => some (Control.eval [Value.empty, rowV rows, Value.nat n, Value.nat i, Value.nat j] e)
+            | none, none => none).bind
+          fun __do_lift =>
+          match __do_lift with
+          | Control.ret w =>
+            some
+              (w,
+                localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price +
+                                (localQuote.price + { W := 0, C := 0 }) +
+                              callQuote.price +
+                            bitPrice (rowAt668 rows i) j +
+                          (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits j) 0).price +
+                                  (localQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              bitPrice (rowAt668 rows j) i +
+                            { W := 0, C := 0 }) +
+                        callQuote.price +
+                      eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+                    literalQuote.price +
+                  (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price)
+          | Control.eval env' b =>
+            (eval (extend668 baseOracle 4 [rowV rows, Value.nat n, Value.nat i, Value.nat (j + 1)] (Value.nat v) p) env'
+                  254 b).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price +
+                                    (localQuote.price + { W := 0, C := 0 }) +
+                                  callQuote.price +
+                                bitPrice (rowAt668 rows i) j +
+                              (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits j) 0).price +
+                                      (localQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  bitPrice (rowAt668 rows j) i +
+                                { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (rowAt668 rows i >>> j % 2) (rowAt668 rows j >>> i % 2) +
+                        literalQuote.price +
+                      (compareQuote (if rowAt668 rows i >>> j % 2 = rowAt668 rows j >>> i % 2 then 1 else 0) 1).price +
+                    __x.snd)
+          | x => none).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice j n +
+                literalQuote.price +
+              (compareQuote 1 1).price +
+            __x.snd)) =
+    some
+      (Value.nat v,
+        { W := 4, C := 0 } + eqPrice j n + (compareQuote 1 1).price +
+              ({ W := 4, C := 0 } + rowPrice668 i + bitPrice (rowAt668 rows i) j +
+                      ({ W := 4, C := 0 } + rowPrice668 j + bitPrice (rowAt668 rows j) i) +
+                    { W := 2, C := 0 } +
+                  eqPrice (rowAt668 rows j >>> i % 2) (rowAt668 rows j >>> i % 2) +
+                (compareQuote 1 1).price) +
+            ({ W := 6, C := 0 } + (addQuote j 1).price) +
+          p)
+SymRows668.lean:126:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  t ≥ 0
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  l - m ≥ 0
+  l + r - s ≥ 0
+  k ≥ 0
+  g ≥ 0
+  g - k ≥ 0
+  g + o - q ≥ 0
+  2*g + o - t ≤ -1
+  0 ≤ f ≤ 1
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 3
+  a ≥ 0
+  a - b ≤ -1
+  a - c ≥ 1
+  a - d ≥ 1
+where
+ a := ↑n
+ b := ↑B
+ c := ↑i
+ d := ↑j
+ e := ↑(rowAt668 rows j >>> i &&& 1)
+ f := ↑v
+ g := ↑(symBill B n).W
+ k := ↑(simPre668 n j + simCheck668 rows i j + simRec668 j).W
+ l := ↑(symBill B n).C
+ m := ↑(simPre668 n j + simCheck668 rows i j + simRec668 j).C
+ o := ↑(n - (j + 1)) * ↑(symBill B n).W
+ q := ↑p.W
+ r := ↑(n - (j + 1)) * ↑(symBill B n).C
+ s := ↑p.C
+ t := ↑(simPre668 n j + simCheck668 rows i j + simRec668 j + p).W
+SymRows668.lean:130:33: error: unsolved goals
+rows : List Nat
+n B i j : Nat
+hlen : rows.length = n
+hwidth : ∀ (r : Nat), r ∈ rows → bits r ≤ B
+hn : n + 1 ≤ B
+hB : 3 ≤ B
+hi : i < n
+hj : j ≤ n
+hlt : j < n
+h : ¬rowAt668 rows i >>> j &&& 1 = rowAt668 rows j >>> i &&& 1
+hloc :
+  (simPre668 n j + simCheck668 rows i j + simRec668 j).W ≤ (symBill B n).W ∧
+    (simPre668 n j + simCheck668 rows i j + simRec668 j).C ≤ (symBill B n).C
+hm : True
+⊢ 1 ≤ 6 + (addQuote j 1).price.W
+SymRows668.lean:131:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  q ≥ 0
+  p ≥ 0
+  p - q ≥ 1
+  o ≥ 0
+  m ≥ 0
+  l ≥ 1
+  k ≥ 0
+  g ≥ 0
+  g - k ≥ 0
+  f ≥ 0
+  e ≥ 0
+  e - f ≥ 0
+  e - m + o ≤ -1
+  d ≥ 0
+  c ≥ 0
+  b ≥ 3
+  a ≥ 0
+  a - b ≤ -1
+  a - c ≥ 1
+  a - d ≥ 1
+where
+ a := ↑n
+ b := ↑B
+ c := ↑i
+ d := ↑j
+ e := ↑(symBill B n).W
+ f := ↑(simPre668 n j + simCheck668 rows i j + simRec668 j).W
+ g := ↑(symBill B n).C
+ k := ↑(simPre668 n j + simCheck668 rows i j + simRec668 j).C
+ l := ↑(simRec668 j).W
+ m := ↑(simPre668 n j + simCheck668 rows i j + { W := 1, C := 0 }).W
+ o := ↑(n - j) * ↑(symBill B n).W
+ p := ↑(rowAt668 rows j >>> i &&& 1)
+ q := ↑(rowAt668 rows i >>> j &&& 1)
+SymRows668.lean:135:0: warning: unused termination hints, function is not recursive
+SymRows668.lean:129:17: warning: This simp argument is unused:
+  hm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [scale668, Pair.le_def, Nat.add_mul] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Ramsey668.sym_budget_from668' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

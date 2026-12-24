@@ -1,0 +1,15 @@
+# PASS — actual typed search body and frozen tree allowance (author component)
+
+SOURCE/EXECUTED: LoomE4.Ramsey668.search_budget, actual search definition 6, Lean4.34 core kernel PASS R1. No sorry; standard axioms propext, Classical.choice, Quot.sound. Source proof through 4 modules, local exact eval_sound with justified selected callbacks; no source language change. The delivered theorem supplies the exact search callback for main's integration, not a stand-alone claimed whole-program theorem.
+
+For typed rows of length n with each row <2^n, mask,w<2^n and i≤n, mode≤1, bits k≤B, n+1≤B, 3≤B:
+- an actual Call program 6 returns a natural v≤2^n, with its exact paid pair p;
+- p≤searchTotal B n k i, the exact frozen Budget20 searchBill multiplied coordinatewise by Tree667.nodes(n−i,k);
+- no graph correctness (symmetric, zero diagonal) or mathematical yes premise is needed; arbitrary rows satisfying the stated numerical shape are covered, including no-witness searches.
+
+The proof has four actual leaves/prunes: k=0 returns w+1; i=n returns 0; too few remaining indices returns 0; zero mask suffix returns 0. Then the actual skip branch, include branch with nonzero result and include-result-zero followed by skip, each with exact body tariff sum and local cost ≤searchUnit plus both child prices. The two candidate child call arg lists differ because k≠k−1 for positive k; the appropriate exact callback is used. An unvisited child is not charged by the operational proof but permits the conservative larger tree envelope. In the main well-founded proof, both mathematically possible child calls exist by induction on n−i; updated masks and witness widths stay below 2^n, selected answer bound is inherited. Tree node identity 1+N(r−1,k−1)+N(r−1,k) and coordinatewise addition discharge the full allowance. search_unit_eq matches source component searchBill exactly, unchanged frozen formula.
+
+Proof modules import lead-created exact graph body/Helpers/Neighbors/Budget and Tree20. Actual 736 direct input rows rechecked SHA256+bytes; source and olean stage provided by lead from the same accepted card. Builds use one shared blocking slot, max180s wait, 150s runtime, 8GiB VAS, Lean -j1 -s65536. No native run or diagnostic probing. Failed stages included: initial unavailable arithmetic lemma renamed/replaced with explicit width premise; leaf exact cost counted one read too many in two guards, fixed only price expression (frozen bound unchanged); step exact source reduction needed proof of distinct child arg and bit guard simplification; initial whole proof left second decreasing goal, next pass handles both. Final logs standard axioms only. No weakened theorem.
+
+## Module order
+Search667, SearchLeaves667, SearchStep667, SearchWhole667. Existing lead modules include Neighbors20, Tree20, Budget20. Use fresh or exact checked stage, LEAN_PATH pointing at its olean directory, one shared slot per module: flock -w 180 on shared lock, ulimit -v 8388608, timeout 150, existing Lean4.34 binary -j1 -s65536 -o module object. No source outside the card and lead-created modules.

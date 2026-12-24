@@ -1,0 +1,196 @@
+SearchWhole667.lean:88:0: error: unsolved goals
+rs : List Nat
+n mode B : Nat
+hlen : rs.length = n
+hrows : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+hmode : mode ≤ 1
+hn : n + 1 ≤ B
+hB : 3 ≤ B
+_x :
+  (k : Nat) ×'
+    (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B
+a✝⁷ :
+  ∀
+    (y :
+      (k : Nat) ×'
+        (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x =>
+          PSigma.casesOn x fun k i =>
+            PSigma.casesOn i fun i mask =>
+              PSigma.casesOn mask fun mask w =>
+                PSigma.casesOn w fun w hi =>
+                  PSigma.casesOn hi fun hi hm => PSigma.casesOn hm fun hm hw => PSigma.casesOn hw fun hw hk => n - i)
+        y _x →
+      ∃ v p,
+        Call program 6 (argv rs n y.1 y.2.1 y.2.2.1 y.2.2.2.1 mode) (Value.nat v) p ∧
+          v ≤ 2 ^ n ∧ p ≤ smul (nodes (n - y.2.1) y.1) (searchUnit B n)
+k : Nat
+i✝ : (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B
+a✝⁶ :
+  ∀
+    (y :
+      (k : Nat) ×'
+        (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x =>
+          PSigma.casesOn x fun k i =>
+            PSigma.casesOn i fun i mask =>
+              PSigma.casesOn mask fun mask w =>
+                PSigma.casesOn w fun w hi =>
+                  PSigma.casesOn hi fun hi hm => PSigma.casesOn hm fun hm hw => PSigma.casesOn hw fun hw hk => n - i)
+        y ⟨k, i✝⟩ →
+      ∃ v p,
+        Call program 6 (argv rs n y.1 y.2.1 y.2.2.1 y.2.2.2.1 mode) (Value.nat v) p ∧
+          v ≤ 2 ^ n ∧ p ≤ smul (nodes (n - y.2.1) y.1) (searchUnit B n)
+i : Nat
+mask✝ : (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B
+a✝⁵ :
+  ∀
+    (y :
+      (k : Nat) ×'
+        (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x =>
+          PSigma.casesOn x fun k i =>
+            PSigma.casesOn i fun i mask =>
+              PSigma.casesOn mask fun mask w =>
+                PSigma.casesOn w fun w hi =>
+                  PSigma.casesOn hi fun hi hm => PSigma.casesOn hm fun hm hw => PSigma.casesOn hw fun hw hk => n - i)
+        y ⟨k, ⟨i, mask✝⟩⟩ →
+      ∃ v p,
+        Call program 6 (argv rs n y.1 y.2.1 y.2.2.1 y.2.2.2.1 mode) (Value.nat v) p ∧
+          v ≤ 2 ^ n ∧ p ≤ smul (nodes (n - y.2.1) y.1) (searchUnit B n)
+mask : Nat
+w✝ : (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B
+a✝⁴ :
+  ∀
+    (y :
+      (k : Nat) ×'
+        (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x =>
+          PSigma.casesOn x fun k i =>
+            PSigma.casesOn i fun i mask =>
+              PSigma.casesOn mask fun mask w =>
+                PSigma.casesOn w fun w hi =>
+                  PSigma.casesOn hi fun hi hm => PSigma.casesOn hm fun hm hw => PSigma.casesOn hw fun hw hk => n - i)
+        y ⟨k, ⟨i, ⟨mask, w✝⟩⟩⟩ →
+      ∃ v p,
+        Call program 6 (argv rs n y.1 y.2.1 y.2.2.1 y.2.2.2.1 mode) (Value.nat v) p ∧
+          v ≤ 2 ^ n ∧ p ≤ smul (nodes (n - y.2.1) y.1) (searchUnit B n)
+w : Nat
+hi✝ : (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B
+a✝³ :
+  ∀
+    (y :
+      (k : Nat) ×'
+        (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x =>
+          PSigma.casesOn x fun k i =>
+            PSigma.casesOn i fun i mask =>
+              PSigma.casesOn mask fun mask w =>
+                PSigma.casesOn w fun w hi =>
+                  PSigma.casesOn hi fun hi hm => PSigma.casesOn hm fun hm hw => PSigma.casesOn hw fun hw hk => n - i)
+        y ⟨k, ⟨i, ⟨mask, ⟨w, hi✝⟩⟩⟩⟩ →
+      ∃ v p,
+        Call program 6 (argv rs n y.1 y.2.1 y.2.2.1 y.2.2.2.1 mode) (Value.nat v) p ∧
+          v ≤ 2 ^ n ∧ p ≤ smul (nodes (n - y.2.1) y.1) (searchUnit B n)
+hi : i ≤ n
+hm✝ : (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B
+a✝² :
+  ∀
+    (y :
+      (k : Nat) ×'
+        (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x =>
+          PSigma.casesOn x fun k i =>
+            PSigma.casesOn i fun i mask =>
+              PSigma.casesOn mask fun mask w =>
+                PSigma.casesOn w fun w hi =>
+                  PSigma.casesOn hi fun hi hm => PSigma.casesOn hm fun hm hw => PSigma.casesOn hw fun hw hk => n - i)
+        y ⟨k, ⟨i, ⟨mask, ⟨w, ⟨hi, hm✝⟩⟩⟩⟩⟩ →
+      ∃ v p,
+        Call program 6 (argv rs n y.1 y.2.1 y.2.2.1 y.2.2.2.1 mode) (Value.nat v) p ∧
+          v ≤ 2 ^ n ∧ p ≤ smul (nodes (n - y.2.1) y.1) (searchUnit B n)
+hm : mask < 2 ^ n
+hw✝ : (_ : w < 2 ^ n) ×' bits k ≤ B
+a✝¹ :
+  ∀
+    (y :
+      (k : Nat) ×'
+        (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x =>
+          PSigma.casesOn x fun k i =>
+            PSigma.casesOn i fun i mask =>
+              PSigma.casesOn mask fun mask w =>
+                PSigma.casesOn w fun w hi =>
+                  PSigma.casesOn hi fun hi hm => PSigma.casesOn hm fun hm hw => PSigma.casesOn hw fun hw hk => n - i)
+        y ⟨k, ⟨i, ⟨mask, ⟨w, ⟨hi, ⟨hm, hw✝⟩⟩⟩⟩⟩⟩ →
+      ∃ v p,
+        Call program 6 (argv rs n y.1 y.2.1 y.2.2.1 y.2.2.2.1 mode) (Value.nat v) p ∧
+          v ≤ 2 ^ n ∧ p ≤ smul (nodes (n - y.2.1) y.1) (searchUnit B n)
+hw : w < 2 ^ n
+hk : bits k ≤ B
+a✝ :
+  ∀
+    (y :
+      (k : Nat) ×'
+        (i : Nat) ×' (mask : Nat) ×' (w : Nat) ×' (_ : i ≤ n) ×' (_ : mask < 2 ^ n) ×' (_ : w < 2 ^ n) ×' bits k ≤ B),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x =>
+          PSigma.casesOn x fun k i =>
+            PSigma.casesOn i fun i mask =>
+              PSigma.casesOn mask fun mask w =>
+                PSigma.casesOn w fun w hi =>
+                  PSigma.casesOn hi fun hi hm => PSigma.casesOn hm fun hm hw => PSigma.casesOn hw fun hw hk => n - i)
+        y ⟨k, ⟨i, ⟨mask, ⟨w, ⟨hi, ⟨hm, ⟨hw, hk⟩⟩⟩⟩⟩⟩⟩ →
+      ∃ v p,
+        Call program 6 (argv rs n y.1 y.2.1 y.2.2.1 y.2.2.2.1 mode) (Value.nat v) p ∧
+          v ≤ 2 ^ n ∧ p ≤ smul (nodes (n - y.2.1) y.1) (searchUnit B n)
+hnw : bits n ≤ B
+hmask : bits mask ≤ B
+hww : bits w ≤ B
+hmw : bits mode ≤ B
+hz : ¬k = 0
+hk0 : 0 < k
+hEnd : ¬i = n
+hlt : i < n
+hImp : ¬n - i < k
+hki : k ≤ n - i
+hEmpty : ¬mask >>> i = 0
+hrow : rowAt rs i < 2 ^ n
+hnew : neighborValue n (rowAt rs i) mode < 2 ^ n
+hn0 : 1 ≤ n
+hmW : bits mask ≤ n
+hnW : bits (neighborValue n (rowAt rs i) mode) ≤ n
+hmaskT : mask &&& neighborValue n (rowAt rs i) mode < 2 ^ n
+hshiftN : bits (1 <<< i) ≤ n
+hwtN : bits w ≤ n
+hwT : w ||| 1 <<< i < 2 ^ n
+hkT : bits (k - 1) ≤ B
+vT : Nat
+h✝¹ :
+  ∃ p,
+    Call program 6 (argv rs n (k - 1) (i + 1) (mask &&& neighborValue n (rowAt rs i) mode) (w ||| 1 <<< i) mode)
+        (Value.nat vT) p ∧
+      vT ≤ 2 ^ n ∧ p ≤ smul (nodes (n - (i + 1)) (k - 1)) (searchUnit B n)
+pT : Pair
+h✝ :
+  Call program 6 (argv rs n (k - 1) (i + 1) (mask &&& neighborValue n (rowAt rs i) mode) (w ||| 1 <<< i) mode)
+      (Value.nat vT) pT ∧
+    vT ≤ 2 ^ n ∧ pT ≤ smul (nodes (n - (i + 1)) (k - 1)) (searchUnit B n)
+ht :
+  Call program 6 (argv rs n (k - 1) (i + 1) (mask &&& neighborValue n (rowAt rs i) mode) (w ||| 1 <<< i) mode)
+    (Value.nat vT) pT
+right✝ : vT ≤ 2 ^ n ∧ pT ≤ smul (nodes (n - (i + 1)) (k - 1)) (searchUnit B n)
+hvt : vT ≤ 2 ^ n
+hpt : pT ≤ smul (nodes (n - (i + 1)) (k - 1)) (searchUnit B n)
+⊢ n - (i + 1) < n - i
+'LoomE4.Ramsey668.step_nodes' depends on axioms: [propext, Quot.sound]
+'LoomE4.Ramsey668.pairTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Ramsey668.search_full' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Ramsey668.search_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

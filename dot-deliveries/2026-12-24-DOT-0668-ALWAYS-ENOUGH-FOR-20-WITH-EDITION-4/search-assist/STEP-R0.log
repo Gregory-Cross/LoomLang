@@ -1,0 +1,949 @@
+SearchStep667.lean:78:11: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  (((((((((if k = k - 1 ∧ mask = mask &&& neighborValue n (rowAt rs i) mode ∧ w = w ||| 1 <<< i then
+                                      some (Value.nat 0, pT)
+                                    else some (Value.nat vS, pS)).bind
+                                  fun __x =>
+                                  some
+                                    (__x.fst,
+                                      localQuote.price +
+                                            (localQuote.price +
+                                              (localQuote.price +
+                                                (localQuote.price + literalQuote.price + (addQuote i 1).price +
+                                                  (localQuote.price +
+                                                    (localQuote.price + (localQuote.price + { W := 0, C := 0 })))))) +
+                                          callQuote.price +
+                                        __x.snd)).bind
+                              fun __x =>
+                              some
+                                (__x.fst,
+                                  localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                          eqPrice 0 0 +
+                                        literalQuote.price +
+                                      (compareQuote 1 1).price +
+                                    __x.snd)).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              localQuote.price +
+                                      (localQuote.price +
+                                        (localQuote.price + literalQuote.price + (subQuote k 1).price +
+                                          (localQuote.price + literalQuote.price + (addQuote i 1).price +
+                                            (localQuote.price +
+                                                  (localQuote.price +
+                                                        (localQuote.price + localQuote.price +
+                                                            (Quote.known Row.getInside (2 + bits i) 0).price +
+                                                          (localQuote.price + { W := 0, C := 0 })) +
+                                                      callQuote.price +
+                                                    neighborPrice n (rowAt rs i) mode) +
+                                                (andQuote mask (neighborValue n (rowAt rs i) mode)).price +
+                                              (localQuote.price +
+                                                    (literalQuote.price + localQuote.price + (shlQuote 1 i).price) +
+                                                  (orQuote w (1 <<< i)).price +
+                                                (localQuote.price + { W := 0, C := 0 })))))) +
+                                    callQuote.price +
+                                  pT +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        (__x.fst,
+                          localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                        bitPrice mask i +
+                                      (literalQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  eqPrice 1 1 +
+                                literalQuote.price +
+                              (compareQuote 1 1).price +
+                            __x.snd)).bind
+                  fun __x =>
+                  some
+                    (__x.fst,
+                      localQuote.price + localQuote.price + (shrQuote mask i).price +
+                                  (literalQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              eqPrice (mask >>> i) 0 +
+                            literalQuote.price +
+                          (compareQuote 0 1).price +
+                        __x.snd)).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (subQuote n i).price + (localQuote.price + { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (n - i) k +
+                        literalQuote.price +
+                      (compareQuote 0 1).price +
+                    __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice i n +
+                    literalQuote.price +
+                  (compareQuote 1 1).price +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice k 0 +
+                literalQuote.price +
+              (compareQuote 0 1).price +
+            __x.snd)) =
+    some (Value.nat vS, preCost n k i mask 1 + takeCost rs n k i mask w mode + pT + guardCost 0 0 1 + skipCost i + pS)
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+case pos.refine_1
+rs : List Nat
+n k i mask w mode B : Nat
+hB : 3 ≤ B
+hk : 0 < k
+hi : i < n
+hki : k ≤ n - i
+hm : mask >>> i ≠ 0
+hkw : bits k ≤ B
+hn : bits n ≤ B
+hinc : bits (i + 1) ≤ B
+hmask : bits mask ≤ B
+hw : bits w ≤ B
+hmode : bits mode ≤ B
+hshift : bits (1 <<< i) ≤ B
+hn1 : n + 1 ≤ B
+hl : rs.length = n
+hrow : rowAt rs i < 2 ^ n
+vT vS : Nat
+pT pS : Pair
+hvT : bits vT ≤ B
+ht : Call program 6 (takeArgs rs n k i mask w mode) (Value.nat vT) pT
+hs : Call program 6 (skipArgs rs n k i mask w mode) (Value.nat vS) pS
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+hiw : bits i ≤ B
+hsw : bits (n - i) ≤ B
+hsh : bits (mask >>> i) ≤ B
+hb : bits (bitAt mask i) ≤ B
+hrw : bits (rowAt rs i) ≤ B
+hneigh : neighborValue n (rowAt rs i) mode < 2 ^ n
+hneww : bits (neighborValue n (rowAt rs i) mode) ≤ B
+hq : eqPrice k 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hlt : eqPrice i n ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hlt2 : eqPrice (n - i) k ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he : eqPrice (mask >>> i) 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he2 : eqPrice (bitAt mask i) 1 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he3 : eqPrice vT 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hc0 : (compareQuote 0 1).price ≤ qCmp B
+hc1 : (compareQuote 1 1).price ≤ qCmp B
+hsub : (subQuote n i).price ≤ qAB B
+hsub2 : (subQuote k 1).price ≤ qAB B
+hr : (shrQuote mask i).price ≤ qShr B n
+hbq : bitPrice mask i ≤ { W := 3 + (qShr B n).W + (qBit B).W, C := (qShr B n).C + (qBit B).C }
+hnei :
+  neighborPrice n (rowAt rs i) mode ≤
+    { W := 11 + 2 * (qCmp B).W + (qShl n).W + (qAB B).W + (qBit B).W,
+      C := 2 * (qCmp B).C + (qShl n).C + (qAB B).C + (qBit B).C }
+hget : (Quote.known Row.getInside (2 + bits i) 0).price ≤ qGet B
+hAnd : (andQuote mask (neighborValue n (rowAt rs i) mode)).price ≤ qBit B
+hShl : (shlQuote 1 i).price ≤ qShl n
+hOr : (orQuote w (1 <<< i)).price ≤ qBit B
+hAdd : (addQuote i 1).price ≤ qAB B
+hne : k ≠ 0
+hnot : ¬n - i < k
+hArgs : skipArgs rs n k i mask w mode ≠ takeArgs rs n k i mask w mode
+o : Oracle :=
+  withSearch (takeArgs rs n k i mask w mode) (skipArgs rs n k i mask w mode) (some (Value.nat vT, pT))
+    (some (Value.nat vS, pS))
+hok : OracleOK program o
+hidx : i < rs.length
+hvz : vT = 0
+hb1 : mask >>> i % 2 = 1
+⊢ (((((((((if k = k - 1 ∧ mask = mask &&& neighborValue n (rowAt rs i) mode ∧ w = w ||| 1 <<< i then
+                                      some (Value.nat 0, pT)
+                                    else some (Value.nat vS, pS)).bind
+                                  fun __x =>
+                                  some
+                                    (__x.fst,
+                                      localQuote.price +
+                                            (localQuote.price +
+                                              (localQuote.price +
+                                                (localQuote.price + literalQuote.price + (addQuote i 1).price +
+                                                  (localQuote.price +
+                                                    (localQuote.price + (localQuote.price + { W := 0, C := 0 })))))) +
+                                          callQuote.price +
+                                        __x.snd)).bind
+                              fun __x =>
+                              some
+                                (__x.fst,
+                                  localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                          eqPrice 0 0 +
+                                        literalQuote.price +
+                                      (compareQuote 1 1).price +
+                                    __x.snd)).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              localQuote.price +
+                                      (localQuote.price +
+                                        (localQuote.price + literalQuote.price + (subQuote k 1).price +
+                                          (localQuote.price + literalQuote.price + (addQuote i 1).price +
+                                            (localQuote.price +
+                                                  (localQuote.price +
+                                                        (localQuote.price + localQuote.price +
+                                                            (Quote.known Row.getInside (2 + bits i) 0).price +
+                                                          (localQuote.price + { W := 0, C := 0 })) +
+                                                      callQuote.price +
+                                                    neighborPrice n (rowAt rs i) mode) +
+                                                (andQuote mask (neighborValue n (rowAt rs i) mode)).price +
+                                              (localQuote.price +
+                                                    (literalQuote.price + localQuote.price + (shlQuote 1 i).price) +
+                                                  (orQuote w (1 <<< i)).price +
+                                                (localQuote.price + { W := 0, C := 0 })))))) +
+                                    callQuote.price +
+                                  pT +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        (__x.fst,
+                          localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                        bitPrice mask i +
+                                      (literalQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  eqPrice 1 1 +
+                                literalQuote.price +
+                              (compareQuote 1 1).price +
+                            __x.snd)).bind
+                  fun __x =>
+                  some
+                    (__x.fst,
+                      localQuote.price + localQuote.price + (shrQuote mask i).price +
+                                  (literalQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              eqPrice (mask >>> i) 0 +
+                            literalQuote.price +
+                          (compareQuote 0 1).price +
+                        __x.snd)).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (subQuote n i).price + (localQuote.price + { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (n - i) k +
+                        literalQuote.price +
+                      (compareQuote 0 1).price +
+                    __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice i n +
+                    literalQuote.price +
+                  (compareQuote 1 1).price +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice k 0 +
+                literalQuote.price +
+              (compareQuote 0 1).price +
+            __x.snd)) =
+    some (Value.nat vS, preCost n k i mask 1 + takeCost rs n k i mask w mode + pT + guardCost 0 0 1 + skipCost i + pS)
+SearchStep667.lean:82:11: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  ((((((match
+                          if 1 = if mask >>> i % 2 = 0 then 0 else if mask >>> i % 2 = 1 then 1 else 2 then
+                            some
+                              (Expr.letIn { definition := "search", occurrence := "s41" }
+                                (Expr.call { definition := "search", occurrence := "s42" } 6
+                                  [Expr.loc { definition := "search", occurrence := "s43" } 2,
+                                    Expr.loc { definition := "search", occurrence := "s44" } 3,
+                                    Expr.prim { definition := "search", occurrence := "s45" } PrimOp.sub
+                                      (Expr.loc { definition := "search", occurrence := "s46" } 4)
+                                      (Expr.lit { definition := "search", occurrence := "s47" } (Value.nat 1)),
+                                    Expr.prim { definition := "search", occurrence := "s48" } PrimOp.add
+                                      (Expr.loc { definition := "search", occurrence := "s49" } 5)
+                                      (Expr.lit { definition := "search", occurrence := "s50" } (Value.nat 1)),
+                                    Expr.prim { definition := "search", occurrence := "s51" } PrimOp.band
+                                      (Expr.loc { definition := "search", occurrence := "s52" } 6)
+                                      (Expr.call { definition := "search", occurrence := "s53" } 3
+                                        [Expr.loc { definition := "search", occurrence := "s54" } 3,
+                                          Expr.get { definition := "search", occurrence := "s55" }
+                                            (Expr.loc { definition := "search", occurrence := "s56" } 2)
+                                            (Expr.loc { definition := "search", occurrence := "s57" } 5),
+                                          Expr.loc { definition := "search", occurrence := "s58" } 8]),
+                                    Expr.prim { definition := "search", occurrence := "s59" } PrimOp.bor
+                                      (Expr.loc { definition := "search", occurrence := "s60" } 7)
+                                      (Expr.prim { definition := "search", occurrence := "s61" } PrimOp.shl
+                                        (Expr.lit { definition := "search", occurrence := "s62" } (Value.nat 1))
+                                        (Expr.loc { definition := "search", occurrence := "s63" } 5)),
+                                    Expr.loc { definition := "search", occurrence := "s64" } 8])
+                                (Expr.caseOf { definition := "search", occurrence := "s65" }
+                                  (Expr.prim { definition := "search", occurrence := "s66" } PrimOp.compare
+                                    (Expr.call { definition := "search", occurrence := "s67" } 0
+                                      [Expr.loc { definition := "search", occurrence := "s68" } 0,
+                                        Expr.lit { definition := "search", occurrence := "s69" } (Value.nat 0)])
+                                    (Expr.lit { definition := "search", occurrence := "s70" } (Value.nat 1)))
+                                  { name := "order", count := 3 }
+                                  [(1,
+                                      Expr.call { definition := "search", occurrence := "s71" } 6
+                                        [Expr.loc { definition := "search", occurrence := "s72" } 4,
+                                          Expr.loc { definition := "search", occurrence := "s73" } 5,
+                                          Expr.loc { definition := "search", occurrence := "s74" } 6,
+                                          Expr.prim { definition := "search", occurrence := "s75" } PrimOp.add
+                                            (Expr.loc { definition := "search", occurrence := "s76" } 7)
+                                            (Expr.lit { definition := "search", occurrence := "s77" } (Value.nat 1)),
+                                          Expr.loc { definition := "search", occurrence := "s78" } 8,
+                                          Expr.loc { definition := "search", occurrence := "s79" } 9,
+                                          Expr.loc { definition := "search", occurrence := "s80" } 10])]
+                                  (some (Expr.loc { definition := "search", occurrence := "s81" } 0))))
+                          else none,
+                          some
+                            (Expr.call { definition := "search", occurrence := "s82" } 6
+                              [Expr.loc { definition := "search", occurrence := "s83" } 1,
+                                Expr.loc { definition := "search", occurrence := "s84" } 2,
+                                Expr.loc { definition := "search", occurrence := "s85" } 3,
+                                Expr.prim { definition := "search", occurrence := "s86" } PrimOp.add
+                                  (Expr.loc { definition := "search", occurrence := "s87" } 4)
+                                  (Expr.lit { definition := "search", occurrence := "s88" } (Value.nat 1)),
+                                Expr.loc { definition := "search", occurrence := "s89" } 5,
+                                Expr.loc { definition := "search", occurrence := "s90" } 6,
+                                Expr.loc { definition := "search", occurrence := "s91" } 7]) with
+                        | some e, x =>
+                          some
+                            (Control.eval
+                              [Value.empty, Value.empty, rowsV rs, Value.nat n, Value.nat k, Value.nat i,
+                                Value.nat mask, Value.nat w, Value.nat mode]
+                              e)
+                        | none, some e =>
+                          some
+                            (Control.eval
+                              [Value.empty, rowsV rs, Value.nat n, Value.nat k, Value.nat i, Value.nat mask,
+                                Value.nat w, Value.nat mode]
+                              e)
+                        | none, none => none).bind
+                      fun __do_lift =>
+                      match __do_lift with
+                      | Control.ret w =>
+                        some
+                          (w,
+                            localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                        bitPrice mask i +
+                                      (literalQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  eqPrice (mask >>> i % 2) 1 +
+                                literalQuote.price +
+                              (compareQuote (if mask >>> i % 2 = 1 then 1 else 0) 1).price)
+                      | Control.eval env' b =>
+                        (eval
+                              (withSearch
+                                [rowsV rs, Value.nat n, Value.nat (k - 1), Value.nat (i + 1),
+                                  Value.nat (mask &&& neighborValue n (rowAt rs i) mode), Value.nat (w ||| 1 <<< i),
+                                  Value.nat mode]
+                                [rowsV rs, Value.nat n, Value.nat k, Value.nat (i + 1), Value.nat mask, Value.nat w,
+                                  Value.nat mode]
+                                (some (Value.nat vT, pT)) (some (Value.nat vS, pS)))
+                              env' 251 b).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                            bitPrice mask i +
+                                          (literalQuote.price + { W := 0, C := 0 }) +
+                                        callQuote.price +
+                                      eqPrice (mask >>> i % 2) 1 +
+                                    literalQuote.price +
+                                  (compareQuote (if mask >>> i % 2 = 1 then 1 else 0) 1).price +
+                                __x.snd)
+                      | x => none).bind
+                  fun __x =>
+                  some
+                    (__x.fst,
+                      localQuote.price + localQuote.price + (shrQuote mask i).price +
+                                  (literalQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              eqPrice (mask >>> i) 0 +
+                            literalQuote.price +
+                          (compareQuote 0 1).price +
+                        __x.snd)).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (subQuote n i).price + (localQuote.price + { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (n - i) k +
+                        literalQuote.price +
+                      (compareQuote 0 1).price +
+                    __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice i n +
+                    literalQuote.price +
+                  (compareQuote 1 1).price +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice k 0 +
+                literalQuote.price +
+              (compareQuote 0 1).price +
+            __x.snd)) =
+    some
+      (Value.nat (if mask >>> i % 2 = 1 then vT else vS),
+        preCost n k i mask 1 + takeCost rs n k i mask w mode + pT + guardCost vT 0 0 + { W := 1, C := 0 })
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+case neg.refine_1
+rs : List Nat
+n k i mask w mode B : Nat
+hB : 3 ≤ B
+hk : 0 < k
+hi : i < n
+hki : k ≤ n - i
+hm : mask >>> i ≠ 0
+hkw : bits k ≤ B
+hn : bits n ≤ B
+hinc : bits (i + 1) ≤ B
+hmask : bits mask ≤ B
+hw : bits w ≤ B
+hmode : bits mode ≤ B
+hshift : bits (1 <<< i) ≤ B
+hn1 : n + 1 ≤ B
+hl : rs.length = n
+hrow : rowAt rs i < 2 ^ n
+vT vS : Nat
+pT pS : Pair
+hvT : bits vT ≤ B
+ht : Call program 6 (takeArgs rs n k i mask w mode) (Value.nat vT) pT
+hs : Call program 6 (skipArgs rs n k i mask w mode) (Value.nat vS) pS
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+hiw : bits i ≤ B
+hsw : bits (n - i) ≤ B
+hsh : bits (mask >>> i) ≤ B
+hb : bits (bitAt mask i) ≤ B
+hrw : bits (rowAt rs i) ≤ B
+hneigh : neighborValue n (rowAt rs i) mode < 2 ^ n
+hneww : bits (neighborValue n (rowAt rs i) mode) ≤ B
+hq : eqPrice k 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hlt : eqPrice i n ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hlt2 : eqPrice (n - i) k ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he : eqPrice (mask >>> i) 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he2 : eqPrice (bitAt mask i) 1 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he3 : eqPrice vT 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hc0 : (compareQuote 0 1).price ≤ qCmp B
+hc1 : (compareQuote 1 1).price ≤ qCmp B
+hsub : (subQuote n i).price ≤ qAB B
+hsub2 : (subQuote k 1).price ≤ qAB B
+hr : (shrQuote mask i).price ≤ qShr B n
+hbq : bitPrice mask i ≤ { W := 3 + (qShr B n).W + (qBit B).W, C := (qShr B n).C + (qBit B).C }
+hnei :
+  neighborPrice n (rowAt rs i) mode ≤
+    { W := 11 + 2 * (qCmp B).W + (qShl n).W + (qAB B).W + (qBit B).W,
+      C := 2 * (qCmp B).C + (qShl n).C + (qAB B).C + (qBit B).C }
+hget : (Quote.known Row.getInside (2 + bits i) 0).price ≤ qGet B
+hAnd : (andQuote mask (neighborValue n (rowAt rs i) mode)).price ≤ qBit B
+hShl : (shlQuote 1 i).price ≤ qShl n
+hOr : (orQuote w (1 <<< i)).price ≤ qBit B
+hAdd : (addQuote i 1).price ≤ qAB B
+hne : k ≠ 0
+hnot : ¬n - i < k
+hArgs : skipArgs rs n k i mask w mode ≠ takeArgs rs n k i mask w mode
+o : Oracle :=
+  withSearch (takeArgs rs n k i mask w mode) (skipArgs rs n k i mask w mode) (some (Value.nat vT, pT))
+    (some (Value.nat vS, pS))
+hok : OracleOK program o
+hidx : i < rs.length
+hb1 : bitAt mask i = 1
+hvz : ¬vT = 0
+⊢ ((((((match
+                          if 1 = if mask >>> i % 2 = 0 then 0 else if mask >>> i % 2 = 1 then 1 else 2 then
+                            some
+                              (Expr.letIn { definition := "search", occurrence := "s41" }
+                                (Expr.call { definition := "search", occurrence := "s42" } 6
+                                  [Expr.loc { definition := "search", occurrence := "s43" } 2,
+                                    Expr.loc { definition := "search", occurrence := "s44" } 3,
+                                    Expr.prim { definition := "search", occurrence := "s45" } PrimOp.sub
+                                      (Expr.loc { definition := "search", occurrence := "s46" } 4)
+                                      (Expr.lit { definition := "search", occurrence := "s47" } (Value.nat 1)),
+                                    Expr.prim { definition := "search", occurrence := "s48" } PrimOp.add
+                                      (Expr.loc { definition := "search", occurrence := "s49" } 5)
+                                      (Expr.lit { definition := "search", occurrence := "s50" } (Value.nat 1)),
+                                    Expr.prim { definition := "search", occurrence := "s51" } PrimOp.band
+                                      (Expr.loc { definition := "search", occurrence := "s52" } 6)
+                                      (Expr.call { definition := "search", occurrence := "s53" } 3
+                                        [Expr.loc { definition := "search", occurrence := "s54" } 3,
+                                          Expr.get { definition := "search", occurrence := "s55" }
+                                            (Expr.loc { definition := "search", occurrence := "s56" } 2)
+                                            (Expr.loc { definition := "search", occurrence := "s57" } 5),
+                                          Expr.loc { definition := "search", occurrence := "s58" } 8]),
+                                    Expr.prim { definition := "search", occurrence := "s59" } PrimOp.bor
+                                      (Expr.loc { definition := "search", occurrence := "s60" } 7)
+                                      (Expr.prim { definition := "search", occurrence := "s61" } PrimOp.shl
+                                        (Expr.lit { definition := "search", occurrence := "s62" } (Value.nat 1))
+                                        (Expr.loc { definition := "search", occurrence := "s63" } 5)),
+                                    Expr.loc { definition := "search", occurrence := "s64" } 8])
+                                (Expr.caseOf { definition := "search", occurrence := "s65" }
+                                  (Expr.prim { definition := "search", occurrence := "s66" } PrimOp.compare
+                                    (Expr.call { definition := "search", occurrence := "s67" } 0
+                                      [Expr.loc { definition := "search", occurrence := "s68" } 0,
+                                        Expr.lit { definition := "search", occurrence := "s69" } (Value.nat 0)])
+                                    (Expr.lit { definition := "search", occurrence := "s70" } (Value.nat 1)))
+                                  { name := "order", count := 3 }
+                                  [(1,
+                                      Expr.call { definition := "search", occurrence := "s71" } 6
+                                        [Expr.loc { definition := "search", occurrence := "s72" } 4,
+                                          Expr.loc { definition := "search", occurrence := "s73" } 5,
+                                          Expr.loc { definition := "search", occurrence := "s74" } 6,
+                                          Expr.prim { definition := "search", occurrence := "s75" } PrimOp.add
+                                            (Expr.loc { definition := "search", occurrence := "s76" } 7)
+                                            (Expr.lit { definition := "search", occurrence := "s77" } (Value.nat 1)),
+                                          Expr.loc { definition := "search", occurrence := "s78" } 8,
+                                          Expr.loc { definition := "search", occurrence := "s79" } 9,
+                                          Expr.loc { definition := "search", occurrence := "s80" } 10])]
+                                  (some (Expr.loc { definition := "search", occurrence := "s81" } 0))))
+                          else none,
+                          some
+                            (Expr.call { definition := "search", occurrence := "s82" } 6
+                              [Expr.loc { definition := "search", occurrence := "s83" } 1,
+                                Expr.loc { definition := "search", occurrence := "s84" } 2,
+                                Expr.loc { definition := "search", occurrence := "s85" } 3,
+                                Expr.prim { definition := "search", occurrence := "s86" } PrimOp.add
+                                  (Expr.loc { definition := "search", occurrence := "s87" } 4)
+                                  (Expr.lit { definition := "search", occurrence := "s88" } (Value.nat 1)),
+                                Expr.loc { definition := "search", occurrence := "s89" } 5,
+                                Expr.loc { definition := "search", occurrence := "s90" } 6,
+                                Expr.loc { definition := "search", occurrence := "s91" } 7]) with
+                        | some e, x =>
+                          some
+                            (Control.eval
+                              [Value.empty, Value.empty, rowsV rs, Value.nat n, Value.nat k, Value.nat i,
+                                Value.nat mask, Value.nat w, Value.nat mode]
+                              e)
+                        | none, some e =>
+                          some
+                            (Control.eval
+                              [Value.empty, rowsV rs, Value.nat n, Value.nat k, Value.nat i, Value.nat mask,
+                                Value.nat w, Value.nat mode]
+                              e)
+                        | none, none => none).bind
+                      fun __do_lift =>
+                      match __do_lift with
+                      | Control.ret w =>
+                        some
+                          (w,
+                            localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                        bitPrice mask i +
+                                      (literalQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  eqPrice (mask >>> i % 2) 1 +
+                                literalQuote.price +
+                              (compareQuote (if mask >>> i % 2 = 1 then 1 else 0) 1).price)
+                      | Control.eval env' b =>
+                        (eval
+                              (withSearch
+                                [rowsV rs, Value.nat n, Value.nat (k - 1), Value.nat (i + 1),
+                                  Value.nat (mask &&& neighborValue n (rowAt rs i) mode), Value.nat (w ||| 1 <<< i),
+                                  Value.nat mode]
+                                [rowsV rs, Value.nat n, Value.nat k, Value.nat (i + 1), Value.nat mask, Value.nat w,
+                                  Value.nat mode]
+                                (some (Value.nat vT, pT)) (some (Value.nat vS, pS)))
+                              env' 251 b).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                            bitPrice mask i +
+                                          (literalQuote.price + { W := 0, C := 0 }) +
+                                        callQuote.price +
+                                      eqPrice (mask >>> i % 2) 1 +
+                                    literalQuote.price +
+                                  (compareQuote (if mask >>> i % 2 = 1 then 1 else 0) 1).price +
+                                __x.snd)
+                      | x => none).bind
+                  fun __x =>
+                  some
+                    (__x.fst,
+                      localQuote.price + localQuote.price + (shrQuote mask i).price +
+                                  (literalQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              eqPrice (mask >>> i) 0 +
+                            literalQuote.price +
+                          (compareQuote 0 1).price +
+                        __x.snd)).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (subQuote n i).price + (localQuote.price + { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (n - i) k +
+                        literalQuote.price +
+                      (compareQuote 0 1).price +
+                    __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice i n +
+                    literalQuote.price +
+                  (compareQuote 1 1).price +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice k 0 +
+                literalQuote.price +
+              (compareQuote 0 1).price +
+            __x.snd)) =
+    some
+      (Value.nat (if mask >>> i % 2 = 1 then vT else vS),
+        preCost n k i mask 1 + takeCost rs n k i mask w mode + pT + guardCost vT 0 0 + { W := 1, C := 0 })
+SearchStep667.lean:86:7: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  ((((((match
+                          if 1 = if mask >>> i % 2 = 0 then 0 else if mask >>> i % 2 = 1 then 1 else 2 then
+                            some
+                              (Expr.letIn { definition := "search", occurrence := "s41" }
+                                (Expr.call { definition := "search", occurrence := "s42" } 6
+                                  [Expr.loc { definition := "search", occurrence := "s43" } 2,
+                                    Expr.loc { definition := "search", occurrence := "s44" } 3,
+                                    Expr.prim { definition := "search", occurrence := "s45" } PrimOp.sub
+                                      (Expr.loc { definition := "search", occurrence := "s46" } 4)
+                                      (Expr.lit { definition := "search", occurrence := "s47" } (Value.nat 1)),
+                                    Expr.prim { definition := "search", occurrence := "s48" } PrimOp.add
+                                      (Expr.loc { definition := "search", occurrence := "s49" } 5)
+                                      (Expr.lit { definition := "search", occurrence := "s50" } (Value.nat 1)),
+                                    Expr.prim { definition := "search", occurrence := "s51" } PrimOp.band
+                                      (Expr.loc { definition := "search", occurrence := "s52" } 6)
+                                      (Expr.call { definition := "search", occurrence := "s53" } 3
+                                        [Expr.loc { definition := "search", occurrence := "s54" } 3,
+                                          Expr.get { definition := "search", occurrence := "s55" }
+                                            (Expr.loc { definition := "search", occurrence := "s56" } 2)
+                                            (Expr.loc { definition := "search", occurrence := "s57" } 5),
+                                          Expr.loc { definition := "search", occurrence := "s58" } 8]),
+                                    Expr.prim { definition := "search", occurrence := "s59" } PrimOp.bor
+                                      (Expr.loc { definition := "search", occurrence := "s60" } 7)
+                                      (Expr.prim { definition := "search", occurrence := "s61" } PrimOp.shl
+                                        (Expr.lit { definition := "search", occurrence := "s62" } (Value.nat 1))
+                                        (Expr.loc { definition := "search", occurrence := "s63" } 5)),
+                                    Expr.loc { definition := "search", occurrence := "s64" } 8])
+                                (Expr.caseOf { definition := "search", occurrence := "s65" }
+                                  (Expr.prim { definition := "search", occurrence := "s66" } PrimOp.compare
+                                    (Expr.call { definition := "search", occurrence := "s67" } 0
+                                      [Expr.loc { definition := "search", occurrence := "s68" } 0,
+                                        Expr.lit { definition := "search", occurrence := "s69" } (Value.nat 0)])
+                                    (Expr.lit { definition := "search", occurrence := "s70" } (Value.nat 1)))
+                                  { name := "order", count := 3 }
+                                  [(1,
+                                      Expr.call { definition := "search", occurrence := "s71" } 6
+                                        [Expr.loc { definition := "search", occurrence := "s72" } 4,
+                                          Expr.loc { definition := "search", occurrence := "s73" } 5,
+                                          Expr.loc { definition := "search", occurrence := "s74" } 6,
+                                          Expr.prim { definition := "search", occurrence := "s75" } PrimOp.add
+                                            (Expr.loc { definition := "search", occurrence := "s76" } 7)
+                                            (Expr.lit { definition := "search", occurrence := "s77" } (Value.nat 1)),
+                                          Expr.loc { definition := "search", occurrence := "s78" } 8,
+                                          Expr.loc { definition := "search", occurrence := "s79" } 9,
+                                          Expr.loc { definition := "search", occurrence := "s80" } 10])]
+                                  (some (Expr.loc { definition := "search", occurrence := "s81" } 0))))
+                          else none,
+                          some
+                            (Expr.call { definition := "search", occurrence := "s82" } 6
+                              [Expr.loc { definition := "search", occurrence := "s83" } 1,
+                                Expr.loc { definition := "search", occurrence := "s84" } 2,
+                                Expr.loc { definition := "search", occurrence := "s85" } 3,
+                                Expr.prim { definition := "search", occurrence := "s86" } PrimOp.add
+                                  (Expr.loc { definition := "search", occurrence := "s87" } 4)
+                                  (Expr.lit { definition := "search", occurrence := "s88" } (Value.nat 1)),
+                                Expr.loc { definition := "search", occurrence := "s89" } 5,
+                                Expr.loc { definition := "search", occurrence := "s90" } 6,
+                                Expr.loc { definition := "search", occurrence := "s91" } 7]) with
+                        | some e, x =>
+                          some
+                            (Control.eval
+                              [Value.empty, Value.empty, rowsV rs, Value.nat n, Value.nat k, Value.nat i,
+                                Value.nat mask, Value.nat w, Value.nat mode]
+                              e)
+                        | none, some e =>
+                          some
+                            (Control.eval
+                              [Value.empty, rowsV rs, Value.nat n, Value.nat k, Value.nat i, Value.nat mask,
+                                Value.nat w, Value.nat mode]
+                              e)
+                        | none, none => none).bind
+                      fun __do_lift =>
+                      match __do_lift with
+                      | Control.ret w =>
+                        some
+                          (w,
+                            localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                        bitPrice mask i +
+                                      (literalQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  eqPrice (mask >>> i % 2) 1 +
+                                literalQuote.price +
+                              (compareQuote (if mask >>> i % 2 = 1 then 1 else 0) 1).price)
+                      | Control.eval env' b =>
+                        (eval
+                              (withSearch
+                                [rowsV rs, Value.nat n, Value.nat (k - 1), Value.nat (i + 1),
+                                  Value.nat (mask &&& neighborValue n (rowAt rs i) mode), Value.nat (w ||| 1 <<< i),
+                                  Value.nat mode]
+                                [rowsV rs, Value.nat n, Value.nat k, Value.nat (i + 1), Value.nat mask, Value.nat w,
+                                  Value.nat mode]
+                                (some (Value.nat vT, pT)) (some (Value.nat vS, pS)))
+                              env' 251 b).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                            bitPrice mask i +
+                                          (literalQuote.price + { W := 0, C := 0 }) +
+                                        callQuote.price +
+                                      eqPrice (mask >>> i % 2) 1 +
+                                    literalQuote.price +
+                                  (compareQuote (if mask >>> i % 2 = 1 then 1 else 0) 1).price +
+                                __x.snd)
+                      | x => none).bind
+                  fun __x =>
+                  some
+                    (__x.fst,
+                      localQuote.price + localQuote.price + (shrQuote mask i).price +
+                                  (literalQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              eqPrice (mask >>> i) 0 +
+                            literalQuote.price +
+                          (compareQuote 0 1).price +
+                        __x.snd)).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (subQuote n i).price + (localQuote.price + { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (n - i) k +
+                        literalQuote.price +
+                      (compareQuote 0 1).price +
+                    __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice i n +
+                    literalQuote.price +
+                  (compareQuote 1 1).price +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice k 0 +
+                literalQuote.price +
+              (compareQuote 0 1).price +
+            __x.snd)) =
+    some (Value.nat (if mask >>> i % 2 = 1 ∧ ¬vT = 0 then vT else vS), preCost n k i mask 0 + skipCost i + pS)
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+case neg.refine_1
+rs : List Nat
+n k i mask w mode B : Nat
+hB : 3 ≤ B
+hk : 0 < k
+hi : i < n
+hki : k ≤ n - i
+hm : mask >>> i ≠ 0
+hkw : bits k ≤ B
+hn : bits n ≤ B
+hinc : bits (i + 1) ≤ B
+hmask : bits mask ≤ B
+hw : bits w ≤ B
+hmode : bits mode ≤ B
+hshift : bits (1 <<< i) ≤ B
+hn1 : n + 1 ≤ B
+hl : rs.length = n
+hrow : rowAt rs i < 2 ^ n
+vT vS : Nat
+pT pS : Pair
+hvT : bits vT ≤ B
+ht : Call program 6 (takeArgs rs n k i mask w mode) (Value.nat vT) pT
+hs : Call program 6 (skipArgs rs n k i mask w mode) (Value.nat vS) pS
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+hiw : bits i ≤ B
+hsw : bits (n - i) ≤ B
+hsh : bits (mask >>> i) ≤ B
+hb : bits (bitAt mask i) ≤ B
+hrw : bits (rowAt rs i) ≤ B
+hneigh : neighborValue n (rowAt rs i) mode < 2 ^ n
+hneww : bits (neighborValue n (rowAt rs i) mode) ≤ B
+hq : eqPrice k 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hlt : eqPrice i n ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hlt2 : eqPrice (n - i) k ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he : eqPrice (mask >>> i) 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he2 : eqPrice (bitAt mask i) 1 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+he3 : eqPrice vT 0 ≤ { W := 3 + (qCmp B).W, C := (qCmp B).C }
+hc0 : (compareQuote 0 1).price ≤ qCmp B
+hc1 : (compareQuote 1 1).price ≤ qCmp B
+hsub : (subQuote n i).price ≤ qAB B
+hsub2 : (subQuote k 1).price ≤ qAB B
+hr : (shrQuote mask i).price ≤ qShr B n
+hbq : bitPrice mask i ≤ { W := 3 + (qShr B n).W + (qBit B).W, C := (qShr B n).C + (qBit B).C }
+hnei :
+  neighborPrice n (rowAt rs i) mode ≤
+    { W := 11 + 2 * (qCmp B).W + (qShl n).W + (qAB B).W + (qBit B).W,
+      C := 2 * (qCmp B).C + (qShl n).C + (qAB B).C + (qBit B).C }
+hget : (Quote.known Row.getInside (2 + bits i) 0).price ≤ qGet B
+hAnd : (andQuote mask (neighborValue n (rowAt rs i) mode)).price ≤ qBit B
+hShl : (shlQuote 1 i).price ≤ qShl n
+hOr : (orQuote w (1 <<< i)).price ≤ qBit B
+hAdd : (addQuote i 1).price ≤ qAB B
+hne : k ≠ 0
+hnot : ¬n - i < k
+hArgs : skipArgs rs n k i mask w mode ≠ takeArgs rs n k i mask w mode
+o : Oracle :=
+  withSearch (takeArgs rs n k i mask w mode) (skipArgs rs n k i mask w mode) (some (Value.nat vT, pT))
+    (some (Value.nat vS, pS))
+hok : OracleOK program o
+hidx : i < rs.length
+hb1 : ¬bitAt mask i = 1
+⊢ ((((((match
+                          if 1 = if mask >>> i % 2 = 0 then 0 else if mask >>> i % 2 = 1 then 1 else 2 then
+                            some
+                              (Expr.letIn { definition := "search", occurrence := "s41" }
+                                (Expr.call { definition := "search", occurrence := "s42" } 6
+                                  [Expr.loc { definition := "search", occurrence := "s43" } 2,
+                                    Expr.loc { definition := "search", occurrence := "s44" } 3,
+                                    Expr.prim { definition := "search", occurrence := "s45" } PrimOp.sub
+                                      (Expr.loc { definition := "search", occurrence := "s46" } 4)
+                                      (Expr.lit { definition := "search", occurrence := "s47" } (Value.nat 1)),
+                                    Expr.prim { definition := "search", occurrence := "s48" } PrimOp.add
+                                      (Expr.loc { definition := "search", occurrence := "s49" } 5)
+                                      (Expr.lit { definition := "search", occurrence := "s50" } (Value.nat 1)),
+                                    Expr.prim { definition := "search", occurrence := "s51" } PrimOp.band
+                                      (Expr.loc { definition := "search", occurrence := "s52" } 6)
+                                      (Expr.call { definition := "search", occurrence := "s53" } 3
+                                        [Expr.loc { definition := "search", occurrence := "s54" } 3,
+                                          Expr.get { definition := "search", occurrence := "s55" }
+                                            (Expr.loc { definition := "search", occurrence := "s56" } 2)
+                                            (Expr.loc { definition := "search", occurrence := "s57" } 5),
+                                          Expr.loc { definition := "search", occurrence := "s58" } 8]),
+                                    Expr.prim { definition := "search", occurrence := "s59" } PrimOp.bor
+                                      (Expr.loc { definition := "search", occurrence := "s60" } 7)
+                                      (Expr.prim { definition := "search", occurrence := "s61" } PrimOp.shl
+                                        (Expr.lit { definition := "search", occurrence := "s62" } (Value.nat 1))
+                                        (Expr.loc { definition := "search", occurrence := "s63" } 5)),
+                                    Expr.loc { definition := "search", occurrence := "s64" } 8])
+                                (Expr.caseOf { definition := "search", occurrence := "s65" }
+                                  (Expr.prim { definition := "search", occurrence := "s66" } PrimOp.compare
+                                    (Expr.call { definition := "search", occurrence := "s67" } 0
+                                      [Expr.loc { definition := "search", occurrence := "s68" } 0,
+                                        Expr.lit { definition := "search", occurrence := "s69" } (Value.nat 0)])
+                                    (Expr.lit { definition := "search", occurrence := "s70" } (Value.nat 1)))
+                                  { name := "order", count := 3 }
+                                  [(1,
+                                      Expr.call { definition := "search", occurrence := "s71" } 6
+                                        [Expr.loc { definition := "search", occurrence := "s72" } 4,
+                                          Expr.loc { definition := "search", occurrence := "s73" } 5,
+                                          Expr.loc { definition := "search", occurrence := "s74" } 6,
+                                          Expr.prim { definition := "search", occurrence := "s75" } PrimOp.add
+                                            (Expr.loc { definition := "search", occurrence := "s76" } 7)
+                                            (Expr.lit { definition := "search", occurrence := "s77" } (Value.nat 1)),
+                                          Expr.loc { definition := "search", occurrence := "s78" } 8,
+                                          Expr.loc { definition := "search", occurrence := "s79" } 9,
+                                          Expr.loc { definition := "search", occurrence := "s80" } 10])]
+                                  (some (Expr.loc { definition := "search", occurrence := "s81" } 0))))
+                          else none,
+                          some
+                            (Expr.call { definition := "search", occurrence := "s82" } 6
+                              [Expr.loc { definition := "search", occurrence := "s83" } 1,
+                                Expr.loc { definition := "search", occurrence := "s84" } 2,
+                                Expr.loc { definition := "search", occurrence := "s85" } 3,
+                                Expr.prim { definition := "search", occurrence := "s86" } PrimOp.add
+                                  (Expr.loc { definition := "search", occurrence := "s87" } 4)
+                                  (Expr.lit { definition := "search", occurrence := "s88" } (Value.nat 1)),
+                                Expr.loc { definition := "search", occurrence := "s89" } 5,
+                                Expr.loc { definition := "search", occurrence := "s90" } 6,
+                                Expr.loc { definition := "search", occurrence := "s91" } 7]) with
+                        | some e, x =>
+                          some
+                            (Control.eval
+                              [Value.empty, Value.empty, rowsV rs, Value.nat n, Value.nat k, Value.nat i,
+                                Value.nat mask, Value.nat w, Value.nat mode]
+                              e)
+                        | none, some e =>
+                          some
+                            (Control.eval
+                              [Value.empty, rowsV rs, Value.nat n, Value.nat k, Value.nat i, Value.nat mask,
+                                Value.nat w, Value.nat mode]
+                              e)
+                        | none, none => none).bind
+                      fun __do_lift =>
+                      match __do_lift with
+                      | Control.ret w =>
+                        some
+                          (w,
+                            localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                        bitPrice mask i +
+                                      (literalQuote.price + { W := 0, C := 0 }) +
+                                    callQuote.price +
+                                  eqPrice (mask >>> i % 2) 1 +
+                                literalQuote.price +
+                              (compareQuote (if mask >>> i % 2 = 1 then 1 else 0) 1).price)
+                      | Control.eval env' b =>
+                        (eval
+                              (withSearch
+                                [rowsV rs, Value.nat n, Value.nat (k - 1), Value.nat (i + 1),
+                                  Value.nat (mask &&& neighborValue n (rowAt rs i) mode), Value.nat (w ||| 1 <<< i),
+                                  Value.nat mode]
+                                [rowsV rs, Value.nat n, Value.nat k, Value.nat (i + 1), Value.nat mask, Value.nat w,
+                                  Value.nat mode]
+                                (some (Value.nat vT, pT)) (some (Value.nat vS, pS)))
+                              env' 251 b).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price +
+                                            bitPrice mask i +
+                                          (literalQuote.price + { W := 0, C := 0 }) +
+                                        callQuote.price +
+                                      eqPrice (mask >>> i % 2) 1 +
+                                    literalQuote.price +
+                                  (compareQuote (if mask >>> i % 2 = 1 then 1 else 0) 1).price +
+                                __x.snd)
+                      | x => none).bind
+                  fun __x =>
+                  some
+                    (__x.fst,
+                      localQuote.price + localQuote.price + (shrQuote mask i).price +
+                                  (literalQuote.price + { W := 0, C := 0 }) +
+                                callQuote.price +
+                              eqPrice (mask >>> i) 0 +
+                            literalQuote.price +
+                          (compareQuote 0 1).price +
+                        __x.snd)).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price + (subQuote n i).price + (localQuote.price + { W := 0, C := 0 }) +
+                            callQuote.price +
+                          eqPrice (n - i) k +
+                        literalQuote.price +
+                      (compareQuote 0 1).price +
+                    __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              localQuote.price + (localQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice i n +
+                    literalQuote.price +
+                  (compareQuote 1 1).price +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          localQuote.price + (literalQuote.price + { W := 0, C := 0 }) + callQuote.price + eqPrice k 0 +
+                literalQuote.price +
+              (compareQuote 0 1).price +
+            __x.snd)) =
+    some (Value.nat (if mask >>> i % 2 = 1 ∧ ¬vT = 0 then vT else vS), preCost n k i mask 0 + skipCost i + pS)
+'LoomE4.Ramsey668.args_ne' depends on axioms: [propext, Quot.sound]
+'LoomE4.Ramsey668.search_step' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

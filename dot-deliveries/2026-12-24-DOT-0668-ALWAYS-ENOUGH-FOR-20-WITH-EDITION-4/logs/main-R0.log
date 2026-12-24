@@ -1,0 +1,97 @@
+BUILD Main20 d4d8ebfdbe6f53e3bd9fa64ee7c650ea63a90bb99fc5373491f8f411b4405e11
+SCRATCH/code/Main20.lean:22:10: error: don't know how to synthesize implicit argument `p`
+  @Exists.intro Def
+    (fun d =>
+      ∃ e,
+        program.defs[7]? = some d ∧
+          d.body = Body.plain e ∧
+            Computes program [mainInput rows n 0 t] e (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+              ?m.62)
+    mainDef
+    (Exists.intro mainBody
+      ⟨rfl,
+        ⟨rfl,
+          eval_sound (mainOracle_ok ho) [mainInput rows n 0 t] 256 mainBody
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) ?m.62 ?m.63⟩⟩)
+context:
+rows : List Nat
+n t : Nat
+o : Oracle
+ho : OracleOK program o
+hlen : rows.length = n
+⊢ Def → Prop
+SCRATCH/code/Main20.lean:22:10: error: don't know how to synthesize implicit argument `p`
+  @Exists.intro Expr
+    (fun e =>
+      program.defs[7]? = some mainDef ∧
+        mainDef.body = Body.plain e ∧
+          Computes program [mainInput rows n 0 t] e (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+            ?m.62)
+    mainBody
+    ⟨rfl,
+      ⟨rfl,
+        eval_sound (mainOracle_ok ho) [mainInput rows n 0 t] 256 mainBody
+          (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) ?m.62 ?m.63⟩⟩
+context:
+rows : List Nat
+n t : Nat
+o : Oracle
+ho : OracleOK program o
+hlen : rows.length = n
+⊢ Expr → Prop
+SCRATCH/code/Main20.lean:22:10: error: don't know how to synthesize implicit argument `b`
+  @And.intro (program.defs[7]? = some mainDef)
+    (mainDef.body = Body.plain mainBody ∧
+      Computes program [mainInput rows n 0 t] mainBody (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        ?m.62)
+    rfl
+    ⟨rfl,
+      eval_sound (mainOracle_ok ho) [mainInput rows n 0 t] 256 mainBody
+        (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) ?m.62 ?m.63⟩
+context:
+rows : List Nat
+n t : Nat
+o : Oracle
+ho : OracleOK program o
+hlen : rows.length = n
+⊢ Prop
+SCRATCH/code/Main20.lean:22:10: error: don't know how to synthesize implicit argument `b`
+  @And.intro (mainDef.body = Body.plain mainBody)
+    (Computes program [mainInput rows n 0 t] mainBody (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      ?m.62)
+    rfl
+    (eval_sound (mainOracle_ok ho) [mainInput rows n 0 t] 256 mainBody
+      (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) ?m.62 ?m.63)
+context:
+rows : List Nat
+n t : Nat
+o : Oracle
+ho : OracleOK program o
+hlen : rows.length = n
+⊢ Prop
+SCRATCH/code/Main20.lean:22:79: error: don't know how to synthesize placeholder for argument `p`
+context:
+rows : List Nat
+n t : Nat
+o : Oracle
+ho : OracleOK program o
+hlen : rows.length = n
+⊢ Pair
+SCRATCH/code/Main20.lean:22:11: error: don't know how to synthesize placeholder for argument `w`
+context:
+rows : List Nat
+n t : Nat
+o : Oracle
+ho : OracleOK program o
+hlen : rows.length = n
+⊢ Pair
+'LoomE4.Ramsey668.main_early_bad' depends on axioms: [propext, sorryAx]
+Traceback (most recent call last):
+  File "WORKSPACE/q0668/delivery/build.py", line 19, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "WORKSPACE/q0668/delivery/build.py", line 16, in build
+    subprocess.run(['flock','-w','600',str(lock),'bash','-c','ulimit -v 8388608;exec timeout 300 "$@"','_',str(lean),'-j1','-s65536','-o',str(f),str(p)],cwd=r,env=env,check=True)
+  File "PYTHON-STDLIB/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '600', 'WORKSPACE/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608;exec timeout 300 "$@"', '_', 'WORKSPACE/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', 'SCRATCH/olean/Main20.olean', 'SCRATCH/code/Main20.lean']' returned non-zero exit status 1.
