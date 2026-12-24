@@ -1,0 +1,106 @@
+'LoomE4.Prefix635.plan_closed' depends on axioms: [propext, Quot.sound]
+Prefix4.lean:162:11: error: Dependent elimination failed: Failed to solve equation
+  Next.go d =
+    Decidable.rec
+      (fun h =>
+        (fun x =>
+            Next.stop
+              {
+                result :=
+                  End.cut
+                    { site := s, visit := visitOf s t, rows := q.row.ifRefused, axis := Axis.work, work := q.work,
+                      lo := q.lo, hi := q.hi, before := b, operands := q.operands },
+                bal := b, trace := t })
+          h)
+      (fun h =>
+        (fun x =>
+            (fun a out b t =>
+                Next.stop
+                  { result := End.interrupted { site := i✝.site, visit := i✝.visit, after := a, cause := i✝.cause } out,
+                    bal := b, trace := t })
+              After.beforeQuote { W := 0, C := 0 } b t)
+          h)
+      (instDecidableEqBool (Schedule.hits (some i✝) s (visitOf s t) After.beforeQuote) true)
+Prefix4.lean:162:11: error: Dependent elimination failed: Failed to solve equation
+  Next.go d =
+    Decidable.rec
+      (fun h =>
+        (fun x =>
+            Next.stop
+              {
+                result :=
+                  End.cut
+                    { site := s, visit := visitOf s t, rows := q.row.ifRefused, axis := Axis.construction,
+                      work := q.work, lo := q.cons, hi := q.cons, before := b, operands := q.operands },
+                bal := b, trace := t })
+          h)
+      (fun h =>
+        (fun x =>
+            (fun a out b t =>
+                Next.stop
+                  { result := End.interrupted { site := i✝.site, visit := i✝.visit, after := a, cause := i✝.cause } out,
+                    bal := b, trace := t })
+              After.beforeQuote { W := 0, C := 0 } b t)
+          h)
+      (instDecidableEqBool (Schedule.hits (some i✝) s (visitOf s t) After.beforeQuote) true)
+Prefix4.lean:162:11: error: Dependent elimination failed: Failed to solve equation
+  Next.go d =
+    Decidable.rec
+      (fun h =>
+        (fun x =>
+            if Schedule.hits (some i✝) s (visitOf s t) After.hold = true then
+              (fun a out b t =>
+                  Next.stop
+                    {
+                      result :=
+                        End.interrupted { site := i✝.site, visit := i✝.visit, after := a, cause := i✝.cause } out,
+                      bal := b, trace := t })
+                After.hold { W := q.work, C := q.cons } b t
+            else
+              if Schedule.hits (some i✝) s (visitOf s t) After.commit = true then
+                (fun a out b t =>
+                    Next.stop
+                      {
+                        result :=
+                          End.interrupted { site := i✝.site, visit := i✝.visit, after := a, cause := i✝.cause } out,
+                        bal := b, trace := t })
+                  After.commit { W := 0, C := 0 } { W := b.W - q.work, C := b.C - q.cons }
+                  ({ site := s, visit := visitOf s t, row := q.row, work := q.work, cons := q.cons } :: t)
+              else
+                Next.go
+                  { control := c, stack := k, bal := { W := b.W - q.work, C := b.C - q.cons },
+                    trace := { site := s, visit := visitOf s t, row := q.row, work := q.work, cons := q.cons } :: t })
+          h)
+      (fun h =>
+        (fun x =>
+            (fun a out b t =>
+                Next.stop
+                  { result := End.interrupted { site := i✝.site, visit := i✝.visit, after := a, cause := i✝.cause } out,
+                    bal := b, trace := t })
+              After.beforeQuote { W := 0, C := 0 } b t)
+          h)
+      (instDecidableEqBool (Schedule.hits (some i✝) s (visitOf s t) After.beforeQuote) true)
+Prefix4.lean:157:70: error: unsolved goals
+case h_2.isFalse.isFalse.refl
+n : Nat
+s : Site
+q : Quote
+c : Control
+k : List Frame
+b : Pair
+t : List Event
+hc : ctrClosed n c = true
+hk : stackClosed n k = true
+σ✝ : Schedule
+h✝¹ : ¬b.W < q.work
+h✝ : ¬b.C < q.cons
+⊢ configClosed n
+    { control := c, stack := k, bal := { W := b.W - q.work, C := b.C - q.cons },
+      trace := { site := s, visit := visitOf s t, row := q.row, work := q.work, cons := q.cons } :: t }
+'LoomE4.Prefix635.plan_prefix' depends on axioms: [propext]
+'LoomE4.Prefix635.step_prefix' depends on axioms: [propext]
+'LoomE4.Prefix635.prefix_runs' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m4.400s
+user	0m3.836s
+sys	0m0.570s

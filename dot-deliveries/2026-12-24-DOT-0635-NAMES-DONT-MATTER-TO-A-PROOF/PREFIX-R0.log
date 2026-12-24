@@ -1,0 +1,277 @@
+Prefix4.lean:67:78: error: unexpected token '('; expected ')'
+Prefix4.lean:76:113: error: unexpected token '('; expected ')'
+Prefix4.lean:89:13: error: unsolved goals
+case eval.loc.some
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s : Site
+i : Nat
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+val✝ : Value
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.lit
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+v✝ : Value
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.letIn
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+init✝ body✝ : Expr
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+hc : closed P.defs.length init✝ = true ∧ closed P.defs.length body✝ = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.call
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+f✝ : Nat
+args✝ : List Expr
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+hc : f✝ < P.defs.length ∧ closedList P.defs.length args✝ = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.tup
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+fields✝ : List Expr
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+hc : closedList P.defs.length fields✝ = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.cas
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+c✝ : Choice
+j✝ : Nat
+payload✝ : Expr
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+hc : closed P.defs.length payload✝ = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.caseOf
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+subject✝ : Expr
+c✝ : Choice
+arms✝ : List (Nat × Expr)
+els✝ : Option Expr
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+hc :
+  (closed P.defs.length subject✝ = true ∧ closedArms P.defs.length arms✝ = true) ∧ closedElse P.defs.length els✝ = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.prim
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+op✝ : PrimOp
+left✝ right✝ : Expr
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+hc : closed P.defs.length left✝ = true ∧ closed P.defs.length right✝ = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.len
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+t✝ : Expr
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+hc : closed P.defs.length t✝ = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+
+case eval.get
+P : Program
+hP : Closed P
+k : List Frame
+env : List Value
+s✝ : Site
+t✝ i✝ : Expr
+hk : ∀ (x : Frame), x ∈ k → frameClosed P.defs.length x = true
+hc : closed P.defs.length t✝ = true ∧ closed P.defs.length i✝ = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo =>
+          (match op with
+            | Op.call f => decide (f < P.defs.length)
+            | x => true) &&
+            closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+Prefix4.lean:96:14: error: unsolved goals
+case obtain.cons
+P : Program
+hP : Closed P
+k : List Frame
+hk : stackClosed P.defs.length k = true
+env : List Value
+s : Site
+op : Op
+done : List Value
+e : Expr
+es : List Expr
+hc : opClosed P.defs.length op = true ∧ closed P.defs.length e = true ∧ closedList P.defs.length es = true
+⊢ ∀ (x : Frame),
+    x ∈ k →
+      (match x with
+        | Frame.letBody env e => closed P.defs.length e
+        | Frame.child env s op done todo => opClosed P.defs.length op && closedList P.defs.length todo
+        | Frame.arms env c as el => closedArms P.defs.length as && closedElse P.defs.length el) =
+        true
+Prefix4.lean:97:8: error: unsolved goals
+case h_1
+P : Program
+hP : Closed P
+k : List Frame
+hk : stackClosed P.defs.length k = true
+env : List Value
+s : Site
+op : Op
+done : List Value
+hc : opClosed P.defs.length op = true ∧ closedList P.defs.length [] = true
+x✝ : Option (Quote × Control)
+q✝ : Quote
+c✝ : Control
+heq✝ : op.event done = some (q✝, c✝)
+⊢ planClosed P.defs.length (Plan.pay s q✝ c✝ k)
+
+case h_2
+P : Program
+hP : Closed P
+k : List Frame
+hk : stackClosed P.defs.length k = true
+env : List Value
+s : Site
+op : Op
+done : List Value
+hc : opClosed P.defs.length op = true ∧ closedList P.defs.length [] = true
+x✝ : Option (Quote × Control)
+heq✝ : op.event done = none
+⊢ planClosed P.defs.length (Plan.halt End.malformed)
+Prefix4.lean:87:1: error: Alternative `transfer` has not been provided
+Prefix4.lean:87:1: error: Alternative `ret` has not been provided
+Prefix4.lean:98:5: error: unexpected token '·'; expected command
+'LoomE4.Prefix635.plan_closed' depends on axioms: [propext, sorryAx]
+
+real	0m2.786s
+user	0m2.199s
+sys	0m0.591s

@@ -1,0 +1,103 @@
+'LoomE4.Prefix635.plan_closed' depends on axioms: [propext, Quot.sound]
+Prefix4.lean:161:11: error: Dependent elimination failed: Failed to solve equation
+  Next.go d =
+    Decidable.rec
+      (fun h =>
+        (fun x =>
+            if b.C < q.cons then
+              Next.stop
+                {
+                  result :=
+                    End.cut
+                      { site := s, visit := visitOf s t, rows := q.row.ifRefused, axis := Axis.construction,
+                        work := q.work, lo := q.cons, hi := q.cons, before := b, operands := q.operands },
+                  bal := b, trace := t }
+            else
+              if false = true then Next.stop { result := End.malformed, bal := b, trace := t }
+              else
+                if false = true then
+                  Next.stop
+                    { result := End.malformed, bal := { W := b.W - q.work, C := b.C - q.cons },
+                      trace := { site := s, visit := visitOf s t, row := q.row, work := q.work, cons := q.cons } :: t }
+                else
+                  Next.go
+                    { control := c, stack := k, bal := { W := b.W - q.work, C := b.C - q.cons },
+                      trace := { site := s, visit := visitOf s t, row := q.row, work := q.work, cons := q.cons } :: t })
+          h)
+      (fun h =>
+        (fun x =>
+            Next.stop
+              {
+                result :=
+                  End.cut
+                    { site := s, visit := visitOf s t, rows := q.row.ifRefused, axis := Axis.work, work := q.work,
+                      lo := q.lo, hi := q.hi, before := b, operands := q.operands },
+                bal := b, trace := t })
+          h)
+      (b.W.decLt q.work)
+Prefix4.lean:161:11: error: Dependent elimination failed: Failed to solve equation
+  Next.go d =
+    Decidable.rec
+      (fun h =>
+        (fun x =>
+            if b.W < q.work then
+              Next.stop
+                {
+                  result :=
+                    End.cut
+                      { site := s, visit := visitOf s t, rows := q.row.ifRefused, axis := Axis.work, work := q.work,
+                        lo := q.lo, hi := q.hi, before := b, operands := q.operands },
+                  bal := b, trace := t }
+            else
+              if b.C < q.cons then
+                Next.stop
+                  {
+                    result :=
+                      End.cut
+                        { site := s, visit := visitOf s t, rows := q.row.ifRefused, axis := Axis.construction,
+                          work := q.work, lo := q.cons, hi := q.cons, before := b, operands := q.operands },
+                    bal := b, trace := t }
+              else
+                if decide (val✝.site = s ∧ val✝.visit = visitOf s t ∧ val✝.after = After.hold) = true then
+                  Next.stop
+                    {
+                      result :=
+                        End.interrupted
+                          { site := val✝.site, visit := val✝.visit, after := After.hold, cause := val✝.cause }
+                          { W := q.work, C := q.cons },
+                      bal := b, trace := t }
+                else
+                  if decide (val✝.site = s ∧ val✝.visit = visitOf s t ∧ val✝.after = After.commit) = true then
+                    Next.stop
+                      {
+                        result :=
+                          End.interrupted
+                            { site := val✝.site, visit := val✝.visit, after := After.commit, cause := val✝.cause }
+                            { W := 0, C := 0 },
+                        bal := { W := b.W - q.work, C := b.C - q.cons },
+                        trace :=
+                          { site := s, visit := visitOf s t, row := q.row, work := q.work, cons := q.cons } :: t }
+                  else
+                    Next.go
+                      { control := c, stack := k, bal := { W := b.W - q.work, C := b.C - q.cons },
+                        trace :=
+                          { site := s, visit := visitOf s t, row := q.row, work := q.work, cons := q.cons } :: t })
+          h)
+      (fun h =>
+        (fun x =>
+            Next.stop
+              {
+                result :=
+                  End.interrupted
+                    { site := val✝.site, visit := val✝.visit, after := After.beforeQuote, cause := val✝.cause }
+                    { W := 0, C := 0 },
+                bal := b, trace := t })
+          h)
+      (instDecidableEqBool (Schedule.hits (some val✝) s (visitOf s t) After.beforeQuote) true)
+'LoomE4.Prefix635.plan_prefix' depends on axioms: [propext]
+'LoomE4.Prefix635.step_prefix' depends on axioms: [propext]
+'LoomE4.Prefix635.prefix_runs' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m3.789s
+user	0m3.276s
+sys	0m0.529s

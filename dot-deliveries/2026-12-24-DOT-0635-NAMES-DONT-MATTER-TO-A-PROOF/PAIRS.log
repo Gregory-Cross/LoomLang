@@ -1,0 +1,10 @@
+{"name": "arithmetic", "expected": true, "same": true, "map": {"definition": {"": "", "main": "other"}, "occurrence": {"entry": "entry", "sum": "total", "left": "a", "right": "b"}, "binder": {"main.x": "other.y"}}}
+{"name": "let", "expected": true, "same": true, "map": {"definition": {"": "", "m": "f"}, "occurrence": {"entry": "entry", "out": "p", "init": "q", "use": "r"}, "binder": {"m.x": "f.z", "m.out": "f.p"}}}
+{"name": "case", "expected": true, "same": true, "map": {"definition": {"": "", "m": "f"}, "occurrence": {"entry": "entry", "out": "p", "subject": "q", "a": "t", "b": "u", "arm": "r", "rest": "s"}, "binder": {"m.x": "f.z", "m.out.b0": "f.p.b0"}}}
+{"name": "call", "expected": true, "same": true, "map": {"definition": {"": "", "m": "f", "aux": "helper"}, "occurrence": {"entry": "entry", "out": "p", "a": "q", "v": "r"}, "binder": {"m.x": "f.w", "aux.z": "helper.v"}}}
+{"name": "shared occurrence", "expected": true, "same": true, "map": {"definition": {"": "", "m": "f"}, "occurrence": {"entry": "entry", "out": "p", "a": "q"}, "binder": {"m.x": "f.y"}}}
+{"name": "operation", "expected": false, "same": false, "reason": "primitive"}
+{"name": "capture", "expected": false, "same": false, "reason": "binder position mismatch"}
+{"name": "tag", "expected": false, "same": false, "reason": "arm order/tag"}
+{"name": "call", "expected": false, "same": false, "reason": "call target"}
+{"name": "value", "expected": false, "same": false, "reason": "literal label"}
