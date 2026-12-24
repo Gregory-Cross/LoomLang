@@ -1,0 +1,89 @@
+5,6c5,6
+< C compiler, platform limits, output transport and start admission remain
+< unproved. Refusals include scope and bounded resource failures.
+---
+> C compiler, stack and memory, output transport and start admission (by the
+> evaluator, for the same observer) remain unproved. Refusals include scope and bounded resource failures.
+11,12c11,12
+< # All bytes must be classified; comments and space are discarded.
+< TOKEN=re.compile(rb"""(?P<space>[ \t\v\f\r\n]+)|(?P<comment>//[^\r\n]*|/\*[\s\S]*?\*/)|(?P<word>(?:u8|u|U|L)?(?:"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')|(?:[0-9]|\.[0-9])(?:[eEpP][+-]|[A-Za-z_0-9.])*|[A-Za-z_][A-Za-z_0-9]*|%:%:|>>=|<<=|\.\.\.|##|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[+*/%&^|=-]=|<:|:>|<%|%>|%:|[\[\](){}.&*+~!/%<>^|?:;=,#-])""")
+---
+> # All bytes must be classified; space is discarded. No comment, slash or CR: the emitter writes none, and a compiler splices and ends lines in them differently.
+> TOKEN=re.compile(rb"""(?P<space>[ \t\v\f\n]+)|(?P<word>(?:u8|u|U|L)?(?:"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')|(?:[0-9]|\.[0-9])(?:[eEpP][+-]|[A-Za-z_0-9.])*|[A-Za-z_][A-Za-z_0-9]*|%:%:|>>=|<<=|\.\.\.|##|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[+*/%&^|=-]=|<:|:>|<%|%>|%:|[\[\](){}.&*+~!/%<>^|?:;=,#-])""")
+14c14
+<  if not isinstance(raw,bytes) or not raw.isascii() or b'\0' in raw or re.search(rb'\\(?:\r\n|\n|\r)|\?\?[=/(\)\x27<!>\-]',raw):raise Outside('line 1: outside unspliced ASCII dialect')
+---
+>  if not isinstance(raw,bytes) or not raw.isascii() or re.search(rb'[\0\r/]|\\\s|\?\?',raw):raise Outside('line 1: outside the ASCII dialect: comment, slash, CR, splice or trigraph')
+18c18
+<   if not m or (raw.startswith(b'/*',i) and m.lastgroup!='comment'):raise Outside(f'line {line}: unsupported token or unfinished comment')
+---
+>   if not m:raise Outside(f'line {line}: unsupported token')
+31a32
+> def whole(x):check(bool(re.fullmatch(D,x)),"choice count");return int(x)
+64c65
+<  ln=p.line();begin=p.i;p.expect('#include "a1.h"');p.need(p.line()>ln and all(w.line==ln for w in p.w[begin:p.i]),'include line')
+---
+>  ln=p.line();begin=p.i;p.expect('#include "a1.h"');p.need(p.line()>ln and all(w.line==ln for w in p.w[begin:p.i]) and len(defines) in (0,5),'include line or part of the prefix')
+71c72
+<   n=h[h.index('[')-1] if '[' in h else h[-1];p.need(n not in tab,'duplicate table');tab[n]=parts(data);header[n]=tuple(h)
+---
+>   n=h[h.index('[')-1] if '[' in h else h[-1];p.need(n not in tab and len(data)>2 and ('nodes' in tab)==(n=='program'),'table twice, empty or after nodes');tab[n]=parts(data);header[n]=tuple(h)
+91c92
+<   return [(string(atom(u)),nat(string(atom(v)))) for u,v in map(parts,a[:-1])]
+---
+>   return [(string(atom(u)),whole(string(atom(v)))) for u,v in map(parts,a[:-1])]
+97c98,99
+<   p.need(r['site']==r['definition']+'.'+r['occ'],'qualified site')
+---
+>   p.need(r['site']==r['definition']+'.'+r['occ'] and (i>0 or v[0]=='"entry"' and v[6:8]+v[10:12]==['0']*4),'qualified site or entry row')
+>   p.need((op=='LOCAL' or v[15]=='0') and (op in ('CASE','ANALYSIS') or v[16:18]==['0','0']) and (op in ('LOCAL','LET') or v[11]=='0'),'column without use')
+100c102
+<   p.need(len(r['children'])==r['arity'] and all(0<j<i for j in r['children']) and len(set(r['children']))==len(r['children']),'child arity/order')
+---
+>   p.need(len(r['children'])==r['arity'] and all(0<j<i for j in r['children']) and len(set(r['children']))==len(r['children']) and r['children'][-1:] in ([],[i-1]) and (v[13]=='NULL')==(r['arity']==0),'child arity/order')
+111c113,115
+<   if op=='ANALYSIS':p.need(len(r['arms'])+1<=r['arity']<=len(r['arms'])+2,'analysis arity')
+---
+>   if op in ('LET','ANALYSIS'):p.need(all(rows[j]['dest']==r['dest'] for j in r['children'][1:]),'result cell of a part in last place')
+>   if op=='LET':p.need(rows[r['children'][0]]['dest']!=r['binding'],'let binds its own operand')
+>   if op=='ANALYSIS':p.need(r['alt']==len(r['arms']) and len(r['arms'])+1<=r['arity']<=len(r['arms'])+2,'analysis arity')
+186c190
+<      cs={a:j for j,(a,b) in enumerate(m['choices'])};check(r['choice']==cs[x[2]] and [z[0] for z in r['arms']]==[a[0] for a in x[3]] and [z[2] for z in r['arms']]==[n+'.'+s+'.b'+str(j) for j in range(len(x[3]))],'analysis tags/binder labels')
+---
+>      cs={a:j for j,(a,b) in enumerate(m['choices'])};check(r['choice']==cs[x[2]] and [z[0] for z in r['arms']]==[a[0] for a in x[3]] and [z[2] for z in r['arms']]==[n+'.'+s+'.b'+str(j) for j in range(len(x[3]))] and all(z[1]>=len(d['parameters']) for z in r['arms']),'analysis tags/binder labels')
+277a282
+>     check('definition_'+str(int(r['formals'][8:])) in bodies,'called body')
+293c298
+<  def match_diag(x,kind):
+---
+>  def match_diag(x,kind,cell):
+308c313
+<   if x[p:p+5]==tokens('if(i==SIZE_MAX'):
+---
+>   if cell:
+317c322
+<  for x,k in zip(m['diagnostics'],('empty','full','empty','full')):match_diag(x,k)
+---
+>  for x,k,cell in zip(m['diagnostics'],('empty','full','empty','full'),(0,0,1,1)):match_diag(x,k,cell)
+329c334
+<   check(F==max(used)+1,'canonical frame length')
+---
+>   check(F==max(used)+1 and 24*F<4000,'canonical frame length')
+366c371
+<  if v[0]=='case':return 'c',v[1],v[3],resolve(pool,v[4],seen+(label,))
+---
+>  if v[0]=='case' and v[3]<2**64:return 'c',v[1],v[3],resolve(pool,v[4],seen+(label,))
+548,549c553,556
+<   return b''.join(canon(dict(x,observer=obs)) for x in self.lines)+canon(last)
+< MAX=2**62-1
+---
+>   lines=[canon(dict(x,observer=obs)) for x in self.lines]+[canon(last)]
+>   if max(map(len,lines))>MAX_LINE:raise Unknown('a line near the runtime limit of 4,000,000 bytes')
+>   return b''.join(lines)
+> MAX=2**62-1;MAX_LINE=3_000_000
+612c619
+<   if any(not 0<=a<=g<=MAX for a,g in zip(self.spent,self.grant)):raise Unknown('meter envelope')
+---
+>   if any(not 0<=a<=min(g,MAX) for a,g in zip(self.spent,self.grant)):raise Unknown('meter envelope')
+753a761
+>      if len(self.accesses)>MAX_LINE//87:raise Unknown('a value beyond the runtime limit of one line')
