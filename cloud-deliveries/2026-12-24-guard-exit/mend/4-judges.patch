@@ -1,0 +1,131 @@
+diff --git a/compiler/m2/a1_compare.py b/compiler/m2/a1_compare.py
+index cbacc33c360cddc1cdfc901030a6bc1df578c99b..ea3cfedacab41d20d8296c0b330bd2905c07f43f 100644
+--- a/compiler/m2/a1_compare.py
++++ b/compiler/m2/a1_compare.py
+@@ -361,9 +361,12 @@ def own_end(before,stopped):
+ # E4-e: with exit 2 a program refuses the document only if a line of its error stream begins so. Any other exit 2 is no answer, whatever its words.
+ REFUSES=re.compile(rb"(?m)^(?:refused|program|document|reader):")
+ 
++STACK_GUARD=b"m1 child: stack guard\r\n"
++
+ def broke_off(row,k,out,err,code,reference):
+     """E4 only: a run that gave no answer although its exit is 2 or 0 (E4-e). Exit 2 refuses the document only without a record and with the line of
+-    REFUSES on the error stream. And with exit 0 an image can tell in the record that it met its bound on open calls, or had no room for a line."""
++    REFUSES on the error stream. And with exit 0 an image can tell in the record that it met its bound on open calls, or had no room for a line.
++    Ours has exit 3 and STACK_GUARD at that bound. resource_stop judges the other endings with 3, the memory guard among them."""
+     if k is not None or row["profile"] not in E4_PROFILES:
+         return False
+     if code==2:
+@@ -371,7 +374,7 @@ def broke_off(row,k,out,err,code,reference):
+     end=prefix(out,reference)[1]
+     line,lf,_=out[end:].partition(b"\n")
+     due=reference[end:reference.find(b"\n",end)+1]
+-    if code or not line or due.startswith(line+lf):
++    if code and (code,err)!=(3,STACK_GUARD) or not line or due.startswith(line+lf):
+         return False
+     try:
+         paid=decode(due)
+diff --git a/compiler/m2/development/a4_ends.json b/compiler/m2/development/a4_ends.json
+index 554d9a7a3f1fb83cd895ffb10b103817d6e681f0..b2519d910302fd2f9e4ba7dada55f3c64d04302f 100644
+--- a/compiler/m2/development/a4_ends.json
++++ b/compiler/m2/development/a4_ends.json
+@@ -12,5 +12,8 @@
+ "account-divmod":{"ordinary":[3,203,"0cad7e0a57b0403ba8a46d445074709fee37b590ef83a496a6e1a44bfab1c7ec"],"linked-exact":[3,203,"d7ae1a16879ecf9c26a36611e0aff2fe5709796e1584fca116185511c539bda4"]},
+ "account-get":{"ordinary":[3,203,"51f9ca2d02ed22c2a58427c9f6115b72b54b2aa0fcbf0003ad6021b82fdde638"],"linked-exact":[3,203,"0ff23cdae1d1576fd857b1d4fbce5e6943f644d678140ed9bbaf819cec15161e"]},
+ "account-tuple":{"ordinary":[3,203,"5b1c1396ec0f0f2c3a6e35281180f783db09b96cdeea71902346a239f7bd22ad"],"linked-exact":[3,203,"9db5e5a7886103b9dfc18d722bf0e7a70ef0ab375f9c4bbb08cd783578407ef9"]},
++"calls":{"ordinary":[3,130,"b67314ec28180cc3efb1c91737e488ba7c9117fa5bd973ce08e2cce944cb839a"],"linked-exact":[3,130,"fe87a398eb285ec48472ecfceb4fec337093b50d768bec0c5ad25896ae0da3a6"]},
++"calls-ordered":{"ordinary":[0,130,"8452e0d94be0e37bb44f58897674d16143bbf7750bddbfed76d085b19ae8e114"],"linked-exact":[0,130,"bc41a8f70031014855a51315157a073ca397f55b8a77a4852843132434c9b0e0"]},
++"calls-late":{"ordinary":[3,130,"3e1febc9ab54d6ac6c7d8152fefaae783b956d5c6e93284a872be656999e2bb8"],"linked-exact":[3,130,"213f4d742baaee7ac9f2f2bcf916244e7ee39482e7002271b922ff94e91e7e6a"]},
+ "report":{"ordinary":[0,1,"405d6e2e1a368dde5fb55b8659171a4337db24a48ff48bea5b25040d7fbe1927"],"linked-exact":[0,1,"51ae83dfa30d02fe76a507f69764d67411508c08eefe8cc523b142417cdae81b"]}
+ }
+diff --git a/compiler/m2/development/a4_ends.py b/compiler/m2/development/a4_ends.py
+index 200f3f9b5ed48cc5e50e888cc99c001fc25f1146..44286d8c919d49a8185350c0957f3903a81c54e7 100644
+--- a/compiler/m2/development/a4_ends.py
++++ b/compiler/m2/development/a4_ends.py
+@@ -3,12 +3,15 @@ python -B a4_ends.py NEW_FOLDER               hold the build and run slots and t
+ python -B a4_ends.py --reference EVALUATOR    the evaluator's own limit of 8,000,000 digits, in a second. Nothing is built
+ 
+ A run that meets a limit of the build is incomplete, exit 3 (E4-e). Its stream is the evaluator's up to the last whole line, and stderr names the limit, the site and the visit.
+-Two starts, hold-shl and spent-shl, meet no limit: a limit or a count must not come into their record.
++Three starts, hold-shl, spent-shl and calls-ordered, meet no limit: a limit or a count must not come into their record.
+ a4_ends.json has the exit, the number of lines and their SHA-256 for each observer: the first lines of the evaluator's own stream, or all of them for exit 0.
+ Most starts first pay for 50 products, and the event `d.c` after them asks for more than their images can count (see SMALL).
+ hold-shl has the start of record-shl with a stop that is ordered at `hold`: it comes before the limit on the length, so the run is whole.
+ spent-shl pays for a product of two numbers of 66,000 digits, more than 2^32 units of work. What is left of W for the shift behind it needs both words of what is spent. Its streams
+ were made once by the evaluator (reference/ocaml, by linux-quickstart.py), which goes over all digits and needs about seven minutes for each observer. So --reference leaves it out.
++calls-... call themselves in a sum without end, and their images have room for 64 open calls. The limit writes a stop, and exit 3 and `stack guard` on stderr say that it is the build's.
++calls-ordered has a stop at `hold` with the same cause ordered at just that call, so exit 0. In calls-late the order is for its `commit`, which never comes. Their streams are the
++evaluator's for the stop ordered there, with the start's own schedule in the lines.
+ The two quote bounds of a comparison need operands of about 2^61 digits, so no start here can meet them.
+ a1_compare.py must know each of these messages as the end of an incomplete run.
+ The twins are images with a fault in the message, in the order of the two checks or in the count. Each must be seen."""
+@@ -62,6 +65,11 @@ def starts():
+         yield after_fifty("account-" + op, ["prim", op, ["u", "v"]]), "account capacity at d.c visit 1"
+     yield after_fifty("account-get", ["get", "u", "v"]), "account capacity at d.c visit 1"
+     yield after_fifty("account-tuple", ["tuple", ["u", "v"]]), "account capacity at d.c visit 1"
++    for name, after in (("calls", None), ("calls-ordered", "hold"), ("calls-late", "commit")):
++        document = start(name, dict(s=["prim", "add", ["c", "k"]], c=["call", "d", ["u"]], k=["literal", "one"], u=["local", "d.x"]), "s", dict(x=5, one=1))
++        if after:
++            document["context"]["schedule"] = dict(selection=["d", "c", 64], after=after, cause="stack guard")
++        yield document, "" if after == "hold" else "stack guard"
+     yield start("report", dict(r=["tuple", ["t", "n"]], n=["case", "a", 0, "o"], o=["literal", "one"], t=["prim", "divmod", ["p", "q"]], p=["literal", "x"], q=["literal", "one"]), "r", dict(x=13, one=1)), ""
+ 
+ 
+@@ -77,6 +85,10 @@ TWINS = [
+     ("a comparison names the other limit", (ORDER, ACCOUNT, ACCOUNT.replace("i,ACCOUNT,", "i,QUOTE,")), "account-compare"),
+     ("the limit on the length comes before the stop at hold", (EVENT, STOP, "    if (!a4_printable(e->request.c)) return A1_LIMITED(r,e->i,RECORD,\"record bytes\");\n" + STOP), "hold-shl"),
+     ("what is spent counts modulo 2^32", (EVENT, "(i<2?(uint32_t)(less>>(32*i)):0)", "(i<1?(uint32_t)(less>>(32*i)):0)"), "spent-shl"),
++    ("the limit on open calls ends like an answer", ("m1_runtime.c", "            if (deep) e.state=HOST; else\n", "            if (deep) { e.state=HOST; r->controlled=true; } else\n"), "calls"),
++    ("the limit on open calls has the other name", ("m1_runtime.c", "        if (r.cause==stack_guard) r.fault=stack_guard;\n", ""), "calls"),
++    ("a stop ordered at the limit counts as the limit", ("m1_runtime.c", "    if (here) { r->controlled=true; return true; }\n", "    if (here) return true;\n"), "calls-ordered"),
++    ("any schedule makes the limit an answer", ("m1_runtime.c", "            if (deep) e.state=HOST; else\n", "            if (deep) { e.state=HOST; r->controlled=!r->o->schedule; } else\n"), "calls-late"),
+     ("every message names visit 1", (HEADER, "*n=(a4_limit_note){k,site,visit};", "*n=(a4_limit_note){k,site,visit>0};"), "record-second-visit"),
+ ]
+ 
+@@ -151,10 +163,10 @@ def main():
+         program = build("%s, %s" % (name, observer), document, mode, [*edits, SMALL] if document["start"].startswith("account-") else edits)
+         code, text, err, live = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(document), observer)[1])
+         due = KEPT[document["start"]][observer]
+-        words = "loom limit: %s\nm1 child: %s\n" % (limit, limit.split(" at ")[0]) if limit else ""
++        words = "loom limit: %s\nm1 child: %s\n" % (limit, limit.split(" at ")[0]) if " at " in limit else "m1 child: %s\n" % limit if limit else ""
+         got = [code, text.count("\n"), hashlib.sha256(text.encode("utf-8")).hexdigest()]
+         same = got == due and err == words and live.get("blocks_allocated") == live.get("blocks_freed")
+-        if limit:
++        if " at " in limit:
+             same = same and all(a1_compare.diagnostic(err.replace("\n", "\r\n").encode("utf-8"), code, text.encode("utf-8"), {}).values())
+         return dict(case="%s, %s, %s" % (name, mode, observer), ok=same != bool(edits), seen=got + [err])
+     jobs = [(d["start"], (d, limit), m, o, []) for d, limit in STARTS for m in ("production", "development") for o in ("ordinary", "linked-exact")]
+diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
+index ddd2e46027b3da12daf33ef60b7d2b887774e118..7001427dcd104d253fb04661f8739713a1722225 100644
+--- a/compiler/m2/development/broken_off_test.py
++++ b/compiler/m2/development/broken_off_test.py
+@@ -128,7 +128,7 @@ def bound(raw):
+     return dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+ 
+ 
+-def compared(name, out, code, err, profile="a4-pair"):
++def compared(name, out, code, err, profile="a4-pair", part="conclusion"):
+     """a1_compare.py's word, from a receipt of a launch that went well but for what the program itself did."""
+     raw, stream, none = DOCUMENTS[name], RECORDS[name], "0" * 64
+     subject, wire, fields = M.prepare(raw, "ordinary")
+@@ -158,7 +158,7 @@ def compared(name, out, code, err, profile="a4-pair"):
+     with unittest.mock.patch.multiple(A, resolved_expectations=lambda spec, load: (row, stream, triples, None, dict(source_index=0)), completed=lambda row, *_: row,
+                                       matching=lambda *_: (A.ENVELOPE, "the evaluator's words"), prepare=prepared):
+         got = A.compare(row, selection, receipt, raw, manifest, stream)
+-    return got.get("conclusion") or "no verdict"
++    return got.get(part) or "no verdict"
+ 
+ 
+ class BrokenOffTests(unittest.TestCase):
+@@ -171,6 +171,11 @@ class BrokenOffTests(unittest.TestCase):
+                         got = judge(name, out, code, err)
+                         self.assertEqual(OPEN if judge is compared and got == "no verdict" else got, page)
+ 
++    def test_the_bound_is_no_invalid_capture(self):
++        """Our image ends with exit 3 there. a1_compare.py must know it, and not call the run it judged incomplete a mismatch in the row's comparison."""
++        self.assertEqual([[compared(CALLS, FULL, code, err, part=part) for part in ("conclusion", "comparison", "invalid_capture")] for code, err in ((0, b""), (3, A.STACK_GUARD))], [[OPEN, OPEN, "no verdict"]] * 2)
++        self.assertEqual(compared(CALLS, FULL, 3, b"m1 child: tea\r\n", part="comparison"), WRONG)
++
+     def test_a_refusal_for_another_reason(self):
+         """The page fixes no words behind the claim, so the runner says match. a1_compare.py asks our own images for the right reason, and may only claim less."""
+         other = A.in_e4(b"m1 child: catalogue: a label occurs twice\r\n")

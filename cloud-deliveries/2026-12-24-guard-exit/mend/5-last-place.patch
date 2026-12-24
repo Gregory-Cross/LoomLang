@@ -1,0 +1,13 @@
+diff --git a/compiler/m2/development/a1_hand.py b/compiler/m2/development/a1_hand.py
+index 962432c6cae6e131442adea3f1501cfd2280e514..b1168301f37d36d5968fb616de1fb08daae636aa 100644
+--- a/compiler/m2/development/a1_hand.py
++++ b/compiler/m2/development/a1_hand.py
+@@ -60,7 +60,7 @@ TWINS = [
+     ("the driver has no way for a site", [(PROGRAM, WAY1, "if(call==17) return a1_lost(r);")], "pass-on", NEXT, 2, FAULT("a call without its way"), HEAD, None),
+     ("the driver stops after one call", [(PROGRAM, "} while((call=r->handed));", "} while(0);")], "pass-on", NEXT, 2, FAULT("record cell"), HEAD, None),
+     ("the call that is handed over also closes the set of the caller", [(RUNTIME, "    r->waiting=f->origin;\n", "    pop_set(r,false);\n    r->waiting=f->origin;\n")], "waits", None, 2, FAULT("argument set closed"), None, None),
+-    ("the 64th frame hands over, but asks for a frame", [(PROGRAM, step(13, "tail"), step(13))], "at-the-limit", None, 0, "", OTHER, {}),
++    ("the 64th frame hands over, but asks for a frame", [(PROGRAM, step(13, "tail"), step(13))], "at-the-limit", None, 3, FAULT("stack guard"), OTHER, None),
+     ("the last argument is not carried", [(RUNTIME, "pass[j]=j<r->im->nodes[call].arity?", "pass[j]=j+1<r->im->nodes[call].arity?")], "pass-on", ("local", 2), 2, FAULT("empty read source f.s"), HEAD, None),
+     ("the first argument is carried to every place", [(RUNTIME, "?given[j]:(cell){0};", "?given[0]:(cell){0};")], "pass-on", ("local", 1), 2, FAULT("holder pair"), HEAD, None),
+     ("the call that is handed over asks for a frame", [(PROGRAM, END, END.replace("a1_tail", "a1_step"))], "pass-on", None, 0, "", SAME, {}),  # below the limit no record tells

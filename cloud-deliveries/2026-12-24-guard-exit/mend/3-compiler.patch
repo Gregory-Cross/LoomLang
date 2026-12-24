@@ -1,0 +1,40 @@
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index 962bed7e4e9df128a5c34e61acfcee3641822047..45ded4bd0d71d28f9f2118f6d7ee1544535794ad 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -289,7 +289,7 @@ typedef struct {
+     uint64_t prefix,activation,formed,published;
+     line pending, fallback;
+     bool transport_stop,planted_guard;
+-    bool controlled; /* the stop was predicted at the depth limit, or scheduled */
++    bool controlled; /* the stop was scheduled, or up to edition 3 predicted at the depth limit */
+     const char *resource,*cause;
+     uint64_t accepted;
+ #ifdef A1_OBSERVE
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index b6c97bcf9ce9d05abd50b3c6982aba4f51794fa4..b394ad531d4ddfe887d5b2ecd4d44cb20d6a2bb8 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1681,7 +1681,12 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+             bool deep=s->op==CALL && !tail && f->level==A1_DEPTH;
+             if (deep) e.cause=stack_guard;
+             if ((s->op==CALL || HOLDS(r,i)) && !prepare_stop(r,f,&e)) goto cancel;
++#ifdef LOOM_A4
++            /* A limit of the build, so it ends with exit 3 (E4-e). For a stop that the schedule orders here prepare_stop has set `controlled`. */
++            if (deep) e.state=HOST; else
++#else
+             if (deep) { e.state=HOST; r->controlled=true; } else
++#endif
+             if (STOPPED(&e)) {} else
+ #ifdef A1_PLANT_DC2_twin
+             if (s->op==CALL && f->level==50) {
+@@ -2155,6 +2160,9 @@ done:
+     } else if (status==M1_DONE && r.stop==HOST && !r.planted_guard && !r.controlled) {
+         status=M1_INCOMPLETE;
+         r.fault="memory guard";
++#ifdef LOOM_A4
++        if (r.cause==stack_guard) r.fault=stack_guard;
++#endif
+     }
+ #ifdef LOOM_A4
+     if (refused && status==M1_INVALID) fprintf(stderr,"refused: %s\n",r.fault); /* E4-e: exit 2 alone doesn't say so. The child's own line follows */
