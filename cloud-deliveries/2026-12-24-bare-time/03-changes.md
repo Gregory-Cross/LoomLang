@@ -63,7 +63,7 @@ Share of today's time, inputs whose record takes 0.2 to 2.8 s, thrown away.
 
 131 of the 941 starts aren't compiled, today as after; 172 of edition 3's 434.
 
-**Planted faults.** A sum's width one too small when it runs over a full word: 6 of 1,536 runs differ. A shortage of 1 overlooked: 364 differ. The first figure is small: **the sets hardly reach the edges of words**. [nat.c](checks/nat.c) does, and could become a kept test.
+**Planted faults.** A sum's width one too small when it runs over a full word: 6 of 1,536 runs differ. A shortage of 1 overlooked: 364 differ. An allocation counted twice in `live.c`: 82 of the shelf's 84, seen only by the live counts. The first figure is small: **the sets hardly reach the edges of words**. [nat.c](checks/nat.c) does, and could become a kept test.
 
 **Kept tests.** The 23 that build images, planted faults and all, on the tree with patches 1 to 4, through the stand-ins of `edition-four-final`: all exit 0 ([list](results/kept-tests.txt)). `a1_release` needs Windows; with a stand-in for that it passes too (54 cases, 23 planted faults). **It first failed, by my doing:** patch 3 changed a line in which that test plants a fault. Nothing would have said so on Linux. [anchors.py](checks/anchors.py) now looks for such lost places in all kept tests: none left in 1,092 texts, and it finds the one that I had made.
 
@@ -72,7 +72,7 @@ Share of today's time, inputs whose record takes 0.2 to 2.8 s, thrown away.
 - No kept test plants a fault in the new digit code. A wrong carry at the edge of a word is the one to keep.
 - `run-note.py` stops at any warning. With `-O2` another gcc may have a new one, and then there is no note. The runtime could be compiled without `-Werror` there.
 - "A free ticket is empty" holds during one run. Two runs in one process would break it; the comment could say so.
-- Not looked at: the planted builds A433 and A434, which may take an occupied ticket. Edition 1 has them, and patch 2 leaves edition 1's line as it was only if `LOOM_A3` is off, which it is there.
+- Not looked at by it: the planted builds A433 and A434, which may take an occupied ticket. The new lines of patch 2 are for editions 3 and 4 only (`LOOM_A3`). Whether those two faults are ever planted there I didn't check either.
 
 ## The proof about C texts
 
