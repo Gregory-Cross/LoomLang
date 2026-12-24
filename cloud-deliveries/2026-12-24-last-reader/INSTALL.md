@@ -37,7 +37,7 @@ Then test, and in the repository `git fetch C:\LoomBuild\after after-the-freeze`
 | F | `compiler/m2/development/layout_writer_test.py`, then with `--faults` | `0 wrong`; `20 of 20` | yes |
 | G | `compiler/m2/development/a4_real.py NEW_FOLDER EV` | `PASS 12 runs of 12 due` | no, needs gcc on Linux |
 | H | `compiler/linux_compile_test.py EV` | `All passed.` | no |
-| I | `docs/start/check_pages.py` | `… as printed, 0 not`: 452 with all, 273 with none of the owner's | no |
+| I | `docs/start/check_pages.py` | `… as printed, 0 not`: 455 with all, 273 with none of the owner's | no |
 | J | with i: first RUN.md's `build` into `../loom-linux`, then `docs/start/prove/check_page.py` | `as they say` | no |
 
 The least before a push: 0, A, B, D's build, E and F on the PC, G to I on any Linux. Times and what may run side by side: as in the older INSTALL.md; REPORT.md has those of this run.
