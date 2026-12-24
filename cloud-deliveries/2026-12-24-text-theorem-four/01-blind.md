@@ -1,4 +1,6 @@
-# Blind suppositions: C and the runtime (E3 build)
+# 1. Blind: what a reader of the runtime alone would suppose
+
+Written by a subagent that saw the C sources and one text, and no Lean file, no report and no other branch. I had already read `Assumed.lean` when I noticed that the card asks to write first, so I had it written by someone who had not. Comparison: [02-reading.md](02-reading.md).
 R=a1_runtime.c, A=a1_analysis.h, K=a1_records.c, H=a1.h, C=child.c, W=ways.c.txt. "fault"=r->fault set, "res"=r->resource set, "tr"=r->transport_stop set. Flags are write-once in effect: never cleared.
 Not seen (outside the files I may read): the value of A1_DEPTH, live.h, a1_rules.h, a1_order.h, and any emitted callee; W has no CALL. What I say of callee text is INFERENCE (marked I).
 Build: A1_GUARD(...) vanishes unless A1_DEVELOPMENT (H:7-11). A supposition must say which build; [DEV] = tested only there.
