@@ -38,6 +38,11 @@ def mask(t, lang):
 OPEN, CLOSE = "([{", ")]}"
 def atom(m, i, lang):
     """the end of the simple expression that begins at i, or None"""
+    try: return simple(m, i, lang)
+    except ValueError: return None          # a bracket of more than 4,000 characters is no simple expression
+
+
+def simple(m, i, lang):
     if i >= len(m): return None
     if m[i] in "!-" and lang != "ocaml" or m[i] == "!": return atom(m, i + 1, lang)
     if m[i] in OPEN: return past(m, i)

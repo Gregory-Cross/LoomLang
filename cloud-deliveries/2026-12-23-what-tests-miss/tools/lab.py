@@ -1,9 +1,8 @@
 """The lab: build the evaluator with a planted fault, and ask a test set about it.  Nothing in the repository's copy is changed.
 
-LOOM_TREE  a copy of the repository with the patches of edition 4      LOOM_EV  the folder that build_evaluator.py made from it      LOOM_WORK  scratch
+LOOM_TREE  a copy of the repository with the patches of edition 4      LOOM_EV  the folder that build_evaluator.py made from it      LOOM_WORK  scratch, with `ask`, made by gcc -O2 -o $LOOM_WORK/ask ask.c
 """
-import csv, hashlib, json, lzma, os, resource, runpy, shutil, subprocess, sys, tempfile
-from concurrent.futures import ThreadPoolExecutor
+import hashlib, json, os, re, runpy, shutil, subprocess, sys
 from functools import lru_cache
 from pathlib import Path
 sys.dont_write_bytecode = True; sys.set_int_max_str_digits(0)
@@ -42,13 +41,11 @@ def replaced(file, old, new, nth=None):
     return file, a, a + len(old), new
 
 
-def limits(): resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
-
-
 def run(evaluator, line, observer, seconds=10):
     """(exit or None, output, words on standard error)"""
-    d = json.loads(line)
-    try: p = subprocess.run([str(evaluator), d["batch"] + "/" + d["start"], observer, "program-stdin", str(len(line))], input=line, capture_output=True, timeout=seconds, preexec_fn=limits)
+    try: d = json.loads(line); key = d["batch"] + "/" + d["start"]
+    except (ValueError, KeyError, TypeError): key = "B/s"        # edition 3's set has documents that are no JSON
+    try: p = subprocess.run([str(evaluator), key, observer, "program-stdin", str(len(line))], input=line, capture_output=True, timeout=seconds)
     except subprocess.TimeoutExpired as e: return None, e.stdout or b"", ""
     return p.returncode, p.stdout, p.stderr.decode("utf-8", "replace").strip()
 
@@ -62,23 +59,37 @@ def the_set(folder=E4):
     return [(json.loads(l)["start"], l + b"\n", want[json.loads(l)["start"]]) for l in (folder / "starts.jsonl").read_bytes().split(b"\n")[:-1]]
 
 
-JUDGE = runpy.run_path(str(E4 / "run.py"))["judge"]
+ASK = WORK / "ask"
 
 
-def seen_by(evaluator, documents=None, jobs=2, enough=10**9):
-    """the documents that don't match, as {name: word}. After `enough` documents that failed the rest isn't asked"""
-    bad = {}
-
-    def one(doc):
-        if len(bad) >= enough: return
-        n, line, want = doc
+def laid(name, documents, evaluator=None):
+    """writes the documents and the records due as files, once, and gives the list for ask.c. The records are those of `evaluator` (default: the one without a fault)"""
+    at = WORK / ("laid-" + name); got = at / "list"
+    if got.exists(): return got
+    tmp = WORK / f"laid-{name}.{os.getpid()}"; tmp.mkdir(); rows = []
+    for i, (n, line, want) in enumerate(documents):
+        try: d = json.loads(line); key = d["batch"] + "/" + d["start"]
+        except (ValueError, KeyError, TypeError): key = "B/s"
+        if not re.fullmatch(r"[^\t\n\0]+", key): key = "B/s"
+        (tmp / f"{i}.json").write_bytes(line)
         for o in OBS:
-            code, out, err = run(evaluator, line, o)
-            v, why = JUDGE(want[o], code, out, err)
-            if v != "match": bad[n] = v; return
-    with ThreadPoolExecutor(jobs) as ex: list(ex.map(one, the_set() if documents is None else documents))
-    return bad
+            c, out, _ = run(evaluator or EV / "evaluator", line, o)
+            if want and (c, len(out), hashlib.sha256(out).hexdigest()) != tuple(want[o]): raise SystemExit(f"{n} {o}: not the record due")
+            (tmp / f"{i}.{o}").write_bytes(out); rows.append("\t".join((n, o, key, str(at / f"{i}.json"), str(at / f"{i}.{o}"), str(c))))
+    (tmp / "list").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    try: tmp.rename(at)
+    except OSError: shutil.rmtree(tmp)
+    return got
+
+
+def seen_by(evaluator, listed, enough=10**9, seconds=5):
+    """{document: [observer, exit, same output?]} for the documents that don't match; both observers are asked. After `enough` of them the rest isn't asked"""
+    with open(listed, "rb") as f: p = subprocess.run([str(ASK), str(evaluator), str(seconds), str(enough)], stdin=f, capture_output=True, text=True, check=True)
+    return {r[0]: r[1:4] for r in (l.split("\t") for l in p.stdout.splitlines())}
+
+
+def e4(): return laid("e4", the_set())
 
 
 if __name__ == "__main__":
-    print(len(the_set()), "documents,", len(seen_by(EV / "evaluator", jobs=4)), "don't match on the evaluator without a fault")
+    print(len(the_set()), "documents,", len(seen_by(EV / "evaluator", e4())), "don't match on the evaluator without a fault")
