@@ -60,6 +60,7 @@ Expected: the last column of the table.
 
 ~~~powershell
 $e = 'C:\PATH\evaluator.exe'
+$env:PYTHONUTF8 = '1'
 python -B contrib\second-set\run.py -- $e | Select-Object -Last 1
 ~~~
 
@@ -77,10 +78,10 @@ Expected:
 ~~~
 
 ~~~powershell
-python -B examples\run.py all --evaluator $e | Select-String 'MATCH$' -CaseSensitive | Measure-Object | ForEach-Object Count
+python -B examples\run.py all --evaluator $e | Select-String '\| MATCH$' -CaseSensitive | Measure-Object | ForEach-Object Count
 ~~~
 
-Expected: `28`. (A line with `MISMATCH` would be counted too; look for one with `Select-String MISMATCH`, expected nothing.)
+Expected: `28`.
 
 ~~~powershell
 Push-Location contrib\second-set; python -B test_runner.py; Pop-Location
