@@ -1,0 +1,15 @@
+= a loop of two turns, to count: result, 22 steps; read 3 ms, run 27 ms, slowest step 13 ms, 4 MB held
+= three turns: result, 29 steps; read 1 ms, run 18 ms, slowest step 0 ms, 4 MB held
+= exactly 1,000,000 steps: result, 1000000 steps; read 1 ms, run 12848 ms, slowest step 2725 ms, 1004 MB held
+= 1,000,001 steps: incomplete, 1000000 steps (this page makes at most 1,000,000 steps of a run); read 1 ms, run 9303 ms, slowest step 128 ms, 1004 MB held
+= an answer of 1,000,000 digits: result, 4 steps; read 0 ms, run 471 ms, slowest step 1 ms, 5 MB held
+= an answer of 1,000,001 digits: incomplete, 4 steps (the answer of this step has more than 1,000,000 binary digits); read 0 ms, run 34 ms, slowest step 0 ms, 5 MB held
+= the same with one construction too little: stop construction, 4 steps; read 0 ms, run 8 ms, slowest step 0 ms, 5 MB held
+x a shift whose price has more than a million digits, work too small: incomplete, 4 steps (the price of this shift has more than 1,000,000 binary digits), not stop work, 4 steps; read 437 ms, run 24 ms, slowest step 1 ms, 6 MB held
+x the same, construction too small: incomplete, 4 steps (the price of this shift has more than 1,000,000 binary digits), not stop construction, 4 steps; read 455 ms, run 11 ms, slowest step 1 ms, 6 MB held
+<--- Last few GCs --->
+[16235:0x2a2c9000]    31896 ms: Mark-Compact 3903.9 (4041.5) -> 3903.3 (4041.0) MB, pooled: 1 MB, 241.49 / 0.00 ms  (average mu = 0.761, current mu = 0.632) allocation failure; scavenge might not succeed
+[16235:0x2a2c9000]    32460 ms: Mark-Compact 3919.4 (4041.0) -> 3918.9 (4073.0) MB, pooled: 0 MB, 560.60 / 0.00 ms  (average mu = 0.465, current mu = 0.006) allocation failure; scavenge might not succeed
+<--- JS stacktrace --->
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
