@@ -22,12 +22,12 @@ pub fn site_object<'t>(start: &Start<'t>, event: usize) -> Members<'t> {
     ]
 }
 
-/// Why a run goes no further.
+/// Why a run goes no further, with the stop object of its last event.
 pub enum Halt<'t> {
     /// The grant has too little of this, which is work or construction.
-    Cut(&'static str),
+    Cut(&'static str, Out<'t>),
     /// The schedule stops it for this cause.
-    Interrupted(&'t str),
+    Interrupted(&'t str, Out<'t>),
     Missing(Missing),
 }
 
@@ -203,6 +203,12 @@ impl<'a, 't> Ledger<'a, 't> {
         self.commits + 1
     }
 
+    /// Counts a visit of a site or of the top entry, and gives its number.
+    pub fn visit(&mut self, site: usize) -> u64 {
+        self.visits[site] += 1;
+        self.visits[site]
+    }
+
     /// Writes a line that stands between two events. It belongs to this site, and its activation is
     /// one of the members.
     pub fn between(
@@ -233,8 +239,7 @@ impl<'a, 't> Ledger<'a, 't> {
         event: Event,
         pending: Pending,
     ) -> Result<Paid, Halt<'t>> {
-        self.visits[site] += 1;
-        let visit = self.visits[site];
+        let visit = self.visit(site);
         let reached = |target: &Target| target.event == site && target.visit == Nat::Small(visit);
         let stop = self.start.interruption.as_ref().filter(|stop| reached(&stop.target));
         let mut place = site_object(self.start, site);
@@ -270,21 +275,24 @@ impl<'a, 't> Ledger<'a, 't> {
         if paid {
             terminal.push(("commit", paid_event.to_out(self.start)));
         }
-        let reason = if let End::Refusal { axis, check } = phases.end {
-            let limit = vec![
+        let halt = if let End::Refusal { axis, check } = phases.end {
+            let mut limit = place.clone();
+            limit.extend([
                 ("axis", Out::Text(axis)),
                 ("phase", Out::Text(check)),
                 ("limiting_scope", Out::Text("serial-root")),
-            ];
-            Some((limit, Halt::Cut(axis)))
+            ]);
+            Some(Halt::Cut(axis, Out::Object(limit)))
         } else {
-            stop.map(|stop| (self.host_stop(stop, &price), Halt::Interrupted(stop.cause)))
+            stop.map(|stop| {
+                let mut members = place.clone();
+                members.extend(self.host_stop(stop, &price));
+                Halt::Interrupted(stop.cause, Out::Object(members))
+            })
         };
-        let halt = reason.map(|(mut stop, halt)| {
-            stop.extend(place.clone());
-            terminal.push(("stop", Out::Object(stop)));
-            halt
-        });
+        if let Some(Halt::Cut(_, stop) | Halt::Interrupted(_, stop)) = &halt {
+            terminal.push(("stop", stop.clone()));
+        }
 
         // Before its quote an event has no fragments, and the line has more lists of frames.
         let is_quoted = !phases.fragments.is_empty();

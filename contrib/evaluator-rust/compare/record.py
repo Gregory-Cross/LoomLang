@@ -3,9 +3,9 @@
     LOOM_REFERENCE=PATH python3 -B record.py [PROGRAMS]
 
 A record is covered when it is the report of a start that is not entered, or when all lines between
-its events are those of lets. The evaluator has to give a covered record byte for byte, under both
-observers. For a run with any other record it has to print nothing, give a reason and end with exit
-code 3.
+its events are those of lets and analyses. The evaluator has to give a covered record byte for byte,
+under both observers. For a run with any other record it has to print nothing, give a reason and end
+with exit code 3.
 
 The documents are those of compiler/m2/editions/E3/tests, whose right records are stored there, the
 start documents that the repository keeps elsewhere, and that many random programs for each profile,
@@ -45,7 +45,7 @@ OBSERVERS = ("ordinary", "linked-exact")
 KINDS = {"refused", "report", "result", "cut work", "cut construction", "stop before-quote", "stop hold",
          "stop commit", "not covered"}
 # The lines between events that the evaluator writes.
-WRITTEN = {b"let-extension"}
+WRITTEN = {b"let-extension", b"analysis-enter", b"analysis-select", b"analysis-subject-cut"}
 # The most events of a document at which it ends in every way.
 EVENTS = 20
 WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
@@ -102,13 +102,15 @@ BUGS = [
     ("record/ledger.rs", "a stop after the Commit does not end the run",
      "halt.map_or(Ok(paid_event), Err)", "halt.filter(|_| !paid).map_or(Ok(paid_event), Err)"),
     ("record/run.rs", "a call of a definition with rules can't be stopped",
-     "Err(Halt::Interrupted(cause)) => Err(Halt::Interrupted(cause)),", ""),
-    ("record/run.rs", "a let counts the next Commit too",
+     "Err(Halt::Interrupted(cause, stop)) => Err(Halt::Interrupted(cause, stop)),", ""),
+    ("record/run/between.rs", "a let counts the next Commit too",
      "prefix: self.ledger.commits(), initializer", "prefix: self.ledger.next_commit(), initializer"),
     ("record/run.rs", "a let does not take the place of one that is out of scope",
      "self.slots.truncate(slot);", "let _ = slot;"),
-    ("record/run.rs", "a let stands in the first activation",
-     '("activation", number(activation.number)),', '("activation", number(1)),'),
+    ("record/run/between.rs", "a let stands in the first activation",
+     '("activation", number(activation.number)),\n                ("bound_at_prefix", number(*prefix)),\n'
+     '                ("let_site"',
+     '("activation", number(1)),\n("bound_at_prefix", number(*prefix)),\n("let_site"'),
     ("record/ledger.rs", "a line between events has the whole grant as available",
      '("available", pair(&self.available)),', '("available", pair(&self.grant)),'),
     ("record/ledger.rs", "the latest debit is that of the event alone",
@@ -153,7 +155,40 @@ BUGS = [
     ("record.rs", "profile a3a-pair has a meaning_manifest too",
      "if start.profile == Profile::A3b {", "if start.profile != Profile::A3b || true {"),
     ("record/run.rs", "the value of a call names the event in the body that gave it",
-     "Next::Value(Supplied { paid, ..supplied })", "let _ = paid;\nNext::Value(supplied)"),
+     "Next::Value(Supplied { value: supplied.value, paid, origin: None })",
+     "let _ = paid;\nNext::Value(supplied)"),
+    ("record/run.rs", "a none without a payment has its origin after a call too",
+     "Next::Value(Supplied { value: supplied.value, paid, origin: None })",
+     "Next::Value(Supplied { paid, ..supplied })"),
+    ("record/run/between.rs", "an analysis does not count its visits",
+     "let visit = self.ledger.visit(site);", "let visit = self.ledger.visit(site).min(1);"),
+    ("record/run/between.rs", "the later lines of an analysis count the Commits of its subject too",
+     '("subject_prefix_before", number(analysis.prefix)),',
+     '("subject_prefix_before", number(self.ledger.commits())),'),
+    ("record/run/between.rs", "a cut subject belongs to the activation that runs now",
+     '("activation", number(analysis.activation)),\n            ("choice"',
+     '("activation", number(self.activation.number)),\n("choice"'),
+    ("record/run/between.rs", "a branch is found by its place and not by its number",
+     "branches.iter().position(|branch| branch.number == *number)?",
+     "number.as_u64().map(|i| i as usize).filter(|i| *i < branches.len())?"),
+    ("record/run/between.rs", "a case of another choice runs the else",
+     "if found == choice => {", "if found == choice || otherwise.is_some() => {"),
+    ("record/run/between.rs", "the binder of a branch has the number of the branch",
+     '"{definition}.{occurrence}.b{position}"',
+     '"{definition}.{occurrence}.b{}", branches[position].number.to_decimal()'),
+    ("record/run/between.rs", "a branch is bound when its analysis is entered",
+     "position, prefix: self.ledger.commits(), subject", "position, prefix: analysis.prefix, subject"),
+    ("record/run/between.rs", "a none that nothing pays for names the payment of the subject",
+     "Some(analysis) => (origin, self.origin(analysis)),",
+     "Some(_) => (paid_event, supplied.paid.to_out(self.start)),"),
+    ("record/run.rs", "a ready argument that nothing pays for names its origin alone",
+     '("prepayment", self.ready_arguments(&frame))', '("prepayment", self.completed(&frame))'),
+    ("record/run.rs", "the outermost subject is cut first",
+     "while let Some(waiting) = self.waiting.pop() {", "for waiting in std::mem::take(&mut self.waiting) {"),
+    ("record/run.rs", "a stop of the schedule cuts no subject",
+     'Err(Halt::Interrupted(cause, stop)) => return self.stopped(("cause", cause), stop),',
+     'Err(Halt::Interrupted(cause, stop)) => {\nself.waiting.clear();\n'
+     'return self.stopped(("cause", cause), stop);\n}'),
     ("record/run.rs", "the parameters are bound by the event before the call",
      "let bound_by_commit = self.ledger.next_commit();",
      "let bound_by_commit = self.ledger.next_commit().max(2) - 1;"),
@@ -237,12 +272,14 @@ def ending(record):
     # In a string these quotes would have backslashes. Some records are too long to read them all.
     if not {*re.findall(rb'"transition":"([^"]*)"', record)} <= WRITTEN:
         return "not covered"
-    lines = [json.loads(line) for line in record.splitlines()[-2:]]
-    if lines[-1]["kind"] == "pre-entry":
+    *lines, last = record.splitlines()
+    last = json.loads(last)
+    if last["kind"] == "pre-entry":
         return "report"
-    if "result" in lines[-1]["projection"]:
+    if "result" in last["projection"]:
         return "result"
-    stop = lines[-2]["terminal"]["stop"]
+    event = next(line for line in reversed(lines) if b'"kind":"private-event"' in line)
+    stop = json.loads(event)["terminal"]["stop"]
     return f"cut {stop['axis']}" if "axis" in stop else f"stop {stop['after']}"
 
 

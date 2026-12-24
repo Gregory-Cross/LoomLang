@@ -96,7 +96,7 @@ impl<'a, 't> Values<'a, 't> {
         ]
     }
 
-    fn header(&self, value: usize) -> Members<'t> {
+    pub fn header(&self, value: usize) -> Members<'t> {
         let mut header = self.tag(value);
         header.push(("kind", Out::Text(self.kind(value))));
         if let Content::Tuple(fields) = self.content(value) {

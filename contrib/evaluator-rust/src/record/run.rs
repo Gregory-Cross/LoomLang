@@ -4,6 +4,7 @@
 //! The run keeps its own list of what waits for a value, so neither the depth of the program nor the
 //! depth of its calls uses the process stack.
 
+mod between;
 mod primitives;
 
 use super::ledger::{number, site_object, Check, Event, Halt, Ledger, Paid, Pending};
@@ -13,6 +14,7 @@ use crate::admission::Choices;
 use crate::document::{Body, Content, Form, Primitive, Start};
 use crate::output::{list, Members, Out};
 use crate::prices;
+use between::{Binder, Binding, Entered};
 use std::io::Write;
 use std::rc::Rc;
 
@@ -47,25 +49,14 @@ impl Activation {
     }
 }
 
-struct Binding {
-    value: usize,
-    by: Binder,
-}
-
-/// What has bound a value.
-enum Binder {
-    /// The Commit that made the activation.
-    Parameter,
-    /// This let, after so many Commits.
-    Let { site: usize, prefix: u64, initializer: Supplied },
-}
-
 /// What a value is waited for.
 enum Waiting {
     /// It is the next operand of the innermost open frame.
     Operand,
     /// This let binds it.
     Initializer { site: usize },
+    /// It is the subject of this analysis.
+    Subject(Entered),
     /// It is the value of a call. The event of the call pays for it, and its caller goes on.
     Return { caller: Activation, paid: Paid },
 }
@@ -78,11 +69,15 @@ struct Frame {
     completed: Vec<Supplied>,
 }
 
-/// A value and the event that has paid for it.
+/// A value and where it comes from.
 #[derive(Clone, Copy)]
 struct Supplied {
     value: usize,
+    /// The event that has paid for it. A none without a payment of its own has the one that has
+    /// paid for the subject of its analysis.
     paid: Paid,
+    /// The analysis that gave a none without a payment. The pages call such a none bare.
+    origin: Option<Entered>,
 }
 
 /// What comes next.
@@ -139,8 +134,8 @@ impl<'a, 't> Run<'a, 't> {
     pub fn record(mut self, input: usize) -> Result<Vec<u8>, Missing> {
         let value = match self.entry(input).and_then(|root| self.evaluate(root)) {
             Ok(value) => value,
-            Err(Halt::Cut(axis)) => return self.stopped("axis", axis),
-            Err(Halt::Interrupted(cause)) => return self.stopped("cause", cause),
+            Err(Halt::Cut(axis, stop)) => return self.stopped(("axis", axis), stop),
+            Err(Halt::Interrupted(cause, stop)) => return self.stopped(("cause", cause), stop),
             Err(Halt::Missing(missing)) => return Err(missing),
         };
         let (values, observer) = (&self.values, self.ledger.observer());
@@ -149,8 +144,15 @@ impl<'a, 't> Run<'a, 't> {
         self.ledger.close(("result", Out::Lazy(Rc::new(shown))), Out::Lazy(Rc::new(reads)))
     }
 
-    /// The whole record of a run that has no value, for this reason.
-    fn stopped(self, name: &'static str, reason: &str) -> Result<Vec<u8>, Missing> {
+    /// The whole record of a run that has no value, for this reason and with this stop object of
+    /// its last event. Every analysis that waits for its subject has a line.
+    fn stopped(mut self, reason: (&str, &str), stop: Out<'t>) -> Result<Vec<u8>, Missing> {
+        while let Some(waiting) = self.waiting.pop() {
+            if let Waiting::Subject(analysis) = waiting {
+                self.cut_subject(&analysis, stop.clone())?;
+            }
+        }
+        let (name, reason) = reason;
         let stop = Out::Object(vec![(name, Out::Text(reason))]);
         self.ledger.close(("stop", stop), Out::List(vec![]))
     }
@@ -168,9 +170,10 @@ impl<'a, 't> Run<'a, 't> {
                         self.go_on(frame)?
                     }
                     Some(Waiting::Initializer { site }) => self.extend(site, supplied)?,
+                    Some(Waiting::Subject(analysis)) => self.select(analysis, supplied)?,
                     Some(Waiting::Return { caller, paid }) => {
                         self.activation = caller;
-                        Next::Value(Supplied { paid, ..supplied })
+                        Next::Value(Supplied { value: supplied.value, paid, origin: None })
                     }
                 },
             };
@@ -184,9 +187,10 @@ impl<'a, 't> Run<'a, 't> {
                 self.waiting.push(Waiting::Initializer { site });
                 Ok(Next::Site(*initializer))
             }
-            Form::Analysis { .. } => {
-                let (definition, occurrence) = self.start.names(site);
-                missing(format!("a line for the site {definition}.{occurrence}"))
+            Form::Analysis { subject, .. } => {
+                let analysis = self.enter(site)?;
+                self.waiting.push(Waiting::Subject(analysis));
+                Ok(Next::Site(*subject))
             }
             _ => self.go_on(Frame { site, activation: self.activation.number, completed: vec![] }),
         }
@@ -201,38 +205,6 @@ impl<'a, 't> Run<'a, 't> {
         self.frames.push(frame);
         self.waiting.push(Waiting::Operand);
         Ok(Next::Site(*operand))
-    }
-
-    /// Binds the value of the initializer of a let. The body comes next.
-    fn extend(&mut self, site: usize, initializer: Supplied) -> Result<Next, Halt<'t>> {
-        let Form::Let { body, slot, .. } = self.start.sites[site].form else {
-            unreachable!("only a let has an initializer")
-        };
-        let (definition, occurrence) = self.start.names(site);
-        let binder = Out::Name(format!("{definition}.{occurrence}"));
-        let by = Binder::Let { site, prefix: self.ledger.commits(), initializer };
-        let binding = Binding { value: initializer.value, by };
-        let members = self.bound(binder, &binding, &self.activation);
-        self.ledger.between("let-extension", site, members)?;
-        self.activation.bind(slot, binding);
-        Ok(Next::Site(body))
-    }
-
-    /// What the lines say of a binding in this activation.
-    fn bound(&self, binder: Out<'t>, binding: &Binding, activation: &Activation) -> Members<'t> {
-        let mut members = vec![("binder", binder), ("reference", self.values.name(binding.value))];
-        match &binding.by {
-            Binder::Parameter => {
-                members.push(("bound_by_commit", number(activation.bound_by_commit)));
-            }
-            Binder::Let { site, prefix, initializer } => members.extend([
-                ("activation", number(activation.number)),
-                ("bound_at_prefix", number(*prefix)),
-                ("let_site", Out::Object(site_object(self.start, *site))),
-                ("initializer_paid_event", initializer.paid.to_out(self.start)),
-            ]),
-        }
-        members
     }
 
     /// The event of a site whose operands are all there.
@@ -269,7 +241,7 @@ impl<'a, 't> Run<'a, 't> {
             Form::Let { .. } | Form::Analysis { .. } => unreachable!("they have no event"),
         };
         let paid = self.pay(&frame, event)?;
-        Ok(Next::Value(Supplied { value, paid }))
+        Ok(Next::Value(Supplied { value, paid, origin: None }))
     }
 
     fn pay(&mut self, frame: &Frame, event: Event) -> Result<Paid, Halt<'t>> {
@@ -335,14 +307,14 @@ impl<'a, 't> Run<'a, 't> {
             ("child_sites", Out::List(sites.collect())),
             ("formals", Out::List(self.binders(target).map(Out::Name).collect())),
         ];
-        let quote = vec![("prepayment", self.completed(&frame))];
+        let quote = vec![("prepayment", self.ready_arguments(&frame))];
         let parameters = frame.completed.iter().map(|argument| argument.value).collect();
         let (activation, stage) = self.activate(target, parameters);
         let paid = self.pay(&frame, Event { source, quote, stage, ..Event::default() });
         let Body::Root(root) = definition.body else {
             // After a stop by the schedule no line about the rules follows.
             return match paid {
-                Err(Halt::Interrupted(cause)) => Err(Halt::Interrupted(cause)),
+                Err(Halt::Interrupted(cause, stop)) => Err(Halt::Interrupted(cause, stop)),
                 _ => missing(format!("a call of {}, which has rules", definition.name)),
             };
         };
@@ -379,6 +351,21 @@ impl<'a, 't> Run<'a, 't> {
         (Activation { number: self.activations, bound_by_commit, slots }, stage)
     }
 
+    /// The arguments of a call when all have returned. A bare none names its origin beside the
+    /// event that stands for its payment.
+    fn ready_arguments(&self, frame: &Frame) -> Out<'t> {
+        let arguments = frame.completed.iter().enumerate().map(|(i, argument)| {
+            let mut members = vec![
+                position(i),
+                ("reference", self.values.name(argument.value)),
+                ("paid_event", argument.paid.to_out(self.start)),
+            ];
+            members.extend(argument.origin.map(|analysis| ("origin", self.origin(&analysis))));
+            Out::Object(members)
+        });
+        Out::List(arguments.collect())
+    }
+
     /// The operands of a site that have returned. Those of a call stand without their sites.
     fn completed(&self, frame: &Frame) -> Out<'t> {
         let form = &self.start.sites[frame.site].form;
@@ -387,7 +374,7 @@ impl<'a, 't> Run<'a, 't> {
             let mut members = vec![
                 position(i),
                 ("reference", self.values.name(operand.value)),
-                ("paid_event", operand.paid.to_out(self.start)),
+                self.supplier(operand, "paid_event", "origin"),
             ];
             if !matches!(form, Form::Call { .. }) {
                 members.push(("site", Out::Object(site_object(self.start, *site))));
