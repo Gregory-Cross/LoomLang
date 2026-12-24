@@ -20,7 +20,7 @@ class Launcher(K.Launcher):
         rr,rw=os.pipe(); lr,lw=os.pipe()
         p=subprocess.Popen([str(self.image)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,pass_fds=(rw,lw),env={"PATH":"/usr/bin","LOOM_M1_READY":str(rw),"LOOM_M2_LIVE":str(lw),"LOOM_M2_CHALLENGE":"0"*32})
         os.close(rw); os.close(lw); err=[]; t=threading.Thread(target=lambda:err.append(p.stderr.read())); t.start()
-        drain=stream.reader(p.stdout); drain.start(); p.stdin.write(self.offer); p.stdin.close(); drain.join(); code=p.wait(); t.join(); live=os.read(lr,8192); os.close(rr); os.close(lr)
+        drain=stream.reader(p.stdout); drain.start(); p.stdin.write(self.offer); p.stdin.close(); drain.join(); p.stdout.close(); code=p.wait(); t.join(); live=os.read(lr,8192); os.close(rr); os.close(lr)
         b=L.bind; proc=dict(pid=p.pid); w=b(self.offer)
         return dict(status="ATTESTED",input_released=True,events=["verified-mapped-image"],process=proc,loaded=dict(process=proc),completed_process=proc,offered_wire=w,actual_child_stdin=dict(w,EOF=True,final=True),
             stdout=dict(drain.binding,final=True),stderr=dict(b(err[0]),final=True,text=err[0].decode()[:200]),exit=code,terminal_exit=code,gate=dict(decision="released",frame=w),
