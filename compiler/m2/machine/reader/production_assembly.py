@@ -237,7 +237,7 @@ def collect(data, coff, parts, rows, pe, owner, linked_text, link_symbols=None, 
 # The two syntax readers produce the same operand tuples. Addresses use VAs.
 _WIDTH = {"byte":8,"word":16,"dword":32,"qword":64,"mmword":64,"xmmword":128}
 _SUFFIX = {"b":8,"w":16,"l":32,"q":64}
-_ALIASES = {"cltq":"cdqe","movzbl":"movzx","movsbl":"movsx","movabsq":"mov","movslq":"movsxd"}
+_ALIASES = {"cltq":"cdqe","movzbl":"movzx","movsbl":"movsx","movabsq":"mov","movslq":"movsxd","divq":"div"}
 _BASE_OPS = {"mov","lea","cmp","test","add","sub","and","or","xor","imul","mul","not","push","pop","shr","sal","shl"}
 _PLAIN = {"ret","nop","call","jmp","pxor","movups"}
 _REGISTER = re.compile(r"(?:[re](?:ax|bx|cx|dx|si|di|bp|sp)|[abcd][lh]|[sd]il|[bs]pl|[abcd]x|r(?:[89]|1[0-5])(?:d|w|b)?|xmm[0-9]+)")
@@ -407,7 +407,8 @@ def instruction(op,arg,ins,symbols,defer_symbols=False):
             require(register_width(operand[1])==w,"source register width",opcode=op,register=operand[1])
     if name in ("shl","shr") and len(expect)==1:
         expect.insert(0,("imm",1))
-    if name=="mul":expect.append(("reg","rax"))
+    # M2, E4. Named rule: AT&T divq is decoded div with rax written out, as mul is. No other width of div is admitted.
+    if name in ("mul","div"):expect.append(("reg","rax"))
     if op=="movq":
         for operand in expect:
             if operand[0]=="reg":require(register_width(operand[1]) in (64,128),"source move width")
