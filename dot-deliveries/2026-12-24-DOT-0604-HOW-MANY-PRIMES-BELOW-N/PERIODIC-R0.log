@@ -1,0 +1,45 @@
+q0604/delivery/Periodic604.lean:36:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0604/delivery/Periodic604.lean:51:2: error: unsolved goals
+case pos
+p : Nat
+hp : 0 < p
+j : Nat
+hj : j < p
+⊢ Nat.testBit 1 j = decide (j = 0)
+q0604/delivery/Periodic604.lean:52:2: error: unsolved goals
+case neg
+p : Nat
+hp : 0 < p
+j : Nat
+hj : ¬j < p
+hz : j ≠ 0
+⊢ Nat.testBit 1 j = false
+q0604/delivery/Periodic604.lean:51:33: warning: This simp argument is unused:
+  Nat.testBit_one_eq_true_iff_self_eq_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hj, Nat.mod_eq_of_lt hj]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0604/delivery/Periodic604.lean:53:13: warning: This simp argument is unused:
+  Nat.testBit_one_eq_true_iff_self_eq_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hj, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0604/delivery/Periodic604.lean:53:54: warning: This simp argument is unused:
+  hz
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hj, Nat.testBit_one_eq_true_iff_self_eq_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Periodic604.repeated_bits' depends on axioms: [propext, Quot.sound]
+'Periodic604.multiple_bits' depends on axioms: [propext, sorryAx, Quot.sound]
+'Periodic604.low_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periodic604.strike_bit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m0.825s
+user	0m0.696s
+sys	0m0.124s

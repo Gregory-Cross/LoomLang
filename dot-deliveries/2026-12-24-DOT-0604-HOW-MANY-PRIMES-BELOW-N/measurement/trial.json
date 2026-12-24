@@ -1,0 +1,516 @@
+{
+  "program": {
+    "entry": "check",
+    "definitions": {
+      "eqResult": {
+        "parameters": [
+          "x"
+        ],
+        "rules": [
+          {
+            "patterns": [
+              [
+                "con",
+                "order",
+                1,
+                []
+              ]
+            ],
+            "body": "yes"
+          },
+          {
+            "patterns": [
+              [
+                "var",
+                "z"
+              ]
+            ],
+            "body": "no"
+          }
+        ],
+        "sites": {
+          "yes": [
+            "literal",
+            "one"
+          ],
+          "no": [
+            "literal",
+            "zero"
+          ]
+        }
+      },
+      "ltResult": {
+        "parameters": [
+          "x"
+        ],
+        "rules": [
+          {
+            "patterns": [
+              [
+                "con",
+                "order",
+                0,
+                []
+              ]
+            ],
+            "body": "yes"
+          },
+          {
+            "patterns": [
+              [
+                "var",
+                "z"
+              ]
+            ],
+            "body": "no"
+          }
+        ],
+        "sites": {
+          "yes": [
+            "literal",
+            "one"
+          ],
+          "no": [
+            "literal",
+            "zero"
+          ]
+        }
+      },
+      "eq": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "call",
+            "eqResult",
+            [
+              "s1"
+            ]
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "eq.a"
+          ],
+          "s3": [
+            "local",
+            "eq.b"
+          ]
+        }
+      },
+      "lt": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "call",
+            "ltResult",
+            [
+              "s1"
+            ]
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "lt.a"
+          ],
+          "s3": [
+            "local",
+            "lt.b"
+          ]
+        }
+      },
+      "prime": {
+        "parameters": [
+          "k",
+          "p"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s8"
+              ]
+            ],
+            "s9"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s7"
+            ]
+          ],
+          "s2": [
+            "call",
+            "lt",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "prime.k"
+          ],
+          "s4": [
+            "prim",
+            "mul",
+            [
+              "s5",
+              "s6"
+            ]
+          ],
+          "s5": [
+            "local",
+            "prime.p"
+          ],
+          "s6": [
+            "local",
+            "prime.p"
+          ],
+          "s7": [
+            "literal",
+            "one"
+          ],
+          "s8": [
+            "literal",
+            "one"
+          ],
+          "s9": [
+            "case_of",
+            "s10",
+            "order",
+            [
+              [
+                1,
+                "s19"
+              ]
+            ],
+            "s20"
+          ],
+          "s10": [
+            "prim",
+            "compare",
+            [
+              "s11",
+              "s18"
+            ]
+          ],
+          "s11": [
+            "call",
+            "eq",
+            [
+              "s12",
+              "s17"
+            ]
+          ],
+          "s12": [
+            "get",
+            "s13",
+            "s16"
+          ],
+          "s13": [
+            "prim",
+            "divmod",
+            [
+              "s14",
+              "s15"
+            ]
+          ],
+          "s14": [
+            "local",
+            "prime.k"
+          ],
+          "s15": [
+            "local",
+            "prime.p"
+          ],
+          "s16": [
+            "literal",
+            "one"
+          ],
+          "s17": [
+            "literal",
+            "zero"
+          ],
+          "s18": [
+            "literal",
+            "one"
+          ],
+          "s19": [
+            "literal",
+            "zero"
+          ],
+          "s20": [
+            "call",
+            "prime",
+            [
+              "s21",
+              "s22"
+            ]
+          ],
+          "s21": [
+            "local",
+            "prime.k"
+          ],
+          "s22": [
+            "prim",
+            "add",
+            [
+              "s23",
+              "s24"
+            ]
+          ],
+          "s23": [
+            "local",
+            "prime.p"
+          ],
+          "s24": [
+            "literal",
+            "one"
+          ]
+        }
+      },
+      "count": {
+        "parameters": [
+          "n",
+          "k",
+          "c"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s6"
+              ]
+            ],
+            "s16"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s5"
+            ]
+          ],
+          "s2": [
+            "call",
+            "lt",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "count.k"
+          ],
+          "s4": [
+            "local",
+            "count.n"
+          ],
+          "s5": [
+            "literal",
+            "one"
+          ],
+          "s6": [
+            "call",
+            "count",
+            [
+              "s7",
+              "s8",
+              "s11"
+            ]
+          ],
+          "s7": [
+            "local",
+            "count.n"
+          ],
+          "s8": [
+            "prim",
+            "add",
+            [
+              "s9",
+              "s10"
+            ]
+          ],
+          "s9": [
+            "local",
+            "count.k"
+          ],
+          "s10": [
+            "literal",
+            "one"
+          ],
+          "s11": [
+            "prim",
+            "add",
+            [
+              "s12",
+              "s13"
+            ]
+          ],
+          "s12": [
+            "local",
+            "count.c"
+          ],
+          "s13": [
+            "call",
+            "prime",
+            [
+              "s14",
+              "s15"
+            ]
+          ],
+          "s14": [
+            "local",
+            "count.k"
+          ],
+          "s15": [
+            "literal",
+            "two"
+          ],
+          "s16": [
+            "local",
+            "count.c"
+          ]
+        }
+      },
+      "check": {
+        "parameters": [
+          "n"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "case_of",
+            "s1",
+            "order",
+            [
+              [
+                1,
+                "s6"
+              ]
+            ],
+            "s10"
+          ],
+          "s1": [
+            "prim",
+            "compare",
+            [
+              "s2",
+              "s5"
+            ]
+          ],
+          "s2": [
+            "call",
+            "eq",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "check.n"
+          ],
+          "s4": [
+            "local",
+            "check.n"
+          ],
+          "s5": [
+            "literal",
+            "one"
+          ],
+          "s6": [
+            "call",
+            "count",
+            [
+              "s7",
+              "s8",
+              "s9"
+            ]
+          ],
+          "s7": [
+            "local",
+            "check.n"
+          ],
+          "s8": [
+            "literal",
+            "two"
+          ],
+          "s9": [
+            "literal",
+            "zero"
+          ],
+          "s10": [
+            "literal",
+            "false"
+          ]
+        }
+      }
+    }
+  },
+  "declarations": [],
+  "builtin_pool": [
+    "empty",
+    "none"
+  ],
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "empty": [
+      "tuple",
+      []
+    ],
+    "none": [
+      "case",
+      "option",
+      2,
+      0,
+      "empty"
+    ],
+    "false": [
+      "case",
+      "truth",
+      2,
+      0,
+      "empty"
+    ]
+  }
+}

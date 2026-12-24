@@ -1,0 +1,903 @@
+diff --git a/examples/prime-count-packed/program.json b/examples/prime-count-packed/program.json
+new file mode 100644
+--- /dev/null
++++ b/examples/prime-count-packed/program.json
+@@ -0,0 +1,898 @@
++{
++  "program": {
++    "entry": "check",
++    "definitions": {
++      "eqResult": {
++        "parameters": [
++          "x"
++        ],
++        "rules": [
++          {
++            "patterns": [
++              [
++                "con",
++                "order",
++                1,
++                []
++              ]
++            ],
++            "body": "yes"
++          },
++          {
++            "patterns": [
++              [
++                "var",
++                "z"
++              ]
++            ],
++            "body": "no"
++          }
++        ],
++        "sites": {
++          "yes": [
++            "literal",
++            "one"
++          ],
++          "no": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "ltResult": {
++        "parameters": [
++          "x"
++        ],
++        "rules": [
++          {
++            "patterns": [
++              [
++                "con",
++                "order",
++                0,
++                []
++              ]
++            ],
++            "body": "yes"
++          },
++          {
++            "patterns": [
++              [
++                "var",
++                "z"
++              ]
++            ],
++            "body": "no"
++          }
++        ],
++        "sites": {
++          "yes": [
++            "literal",
++            "one"
++          ],
++          "no": [
++            "literal",
++            "zero"
++          ]
++        }
++      },
++      "eq": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "eqResult",
++            [
++              "s1"
++            ]
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "eq.a"
++          ],
++          "s3": [
++            "local",
++            "eq.b"
++          ]
++        }
++      },
++      "lt": {
++        "parameters": [
++          "a",
++          "b"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "call",
++            "ltResult",
++            [
++              "s1"
++            ]
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s3"
++            ]
++          ],
++          "s2": [
++            "local",
++            "lt.a"
++          ],
++          "s3": [
++            "local",
++            "lt.b"
++          ]
++        }
++      },
++      "repeat": {
++        "parameters": [
++          "v",
++          "span",
++          "n"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s6"
++              ]
++            ],
++            "s16"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s5"
++            ]
++          ],
++          "s2": [
++            "call",
++            "lt",
++            [
++              "s3",
++              "s4"
++            ]
++          ],
++          "s3": [
++            "local",
++            "repeat.span"
++          ],
++          "s4": [
++            "local",
++            "repeat.n"
++          ],
++          "s5": [
++            "literal",
++            "one"
++          ],
++          "s6": [
++            "call",
++            "repeat",
++            [
++              "s7",
++              "s12",
++              "s15"
++            ]
++          ],
++          "s7": [
++            "prim",
++            "or",
++            [
++              "s8",
++              "s9"
++            ]
++          ],
++          "s8": [
++            "local",
++            "repeat.v"
++          ],
++          "s9": [
++            "prim",
++            "shl",
++            [
++              "s10",
++              "s11"
++            ]
++          ],
++          "s10": [
++            "local",
++            "repeat.v"
++          ],
++          "s11": [
++            "local",
++            "repeat.span"
++          ],
++          "s12": [
++            "prim",
++            "add",
++            [
++              "s13",
++              "s14"
++            ]
++          ],
++          "s13": [
++            "local",
++            "repeat.span"
++          ],
++          "s14": [
++            "local",
++            "repeat.span"
++          ],
++          "s15": [
++            "local",
++            "repeat.n"
++          ],
++          "s16": [
++            "local",
++            "repeat.v"
++          ]
++        }
++      },
++      "strike": {
++        "parameters": [
++          "p",
++          "n",
++          "all"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "prim",
++            "and",
++            [
++              "s1",
++              "s9"
++            ]
++          ],
++          "s1": [
++            "prim",
++            "shl",
++            [
++              "s2",
++              "s6"
++            ]
++          ],
++          "s2": [
++            "call",
++            "repeat",
++            [
++              "s3",
++              "s4",
++              "s5"
++            ]
++          ],
++          "s3": [
++            "literal",
++            "one"
++          ],
++          "s4": [
++            "local",
++            "strike.p"
++          ],
++          "s5": [
++            "local",
++            "strike.n"
++          ],
++          "s6": [
++            "prim",
++            "add",
++            [
++              "s7",
++              "s8"
++            ]
++          ],
++          "s7": [
++            "local",
++            "strike.p"
++          ],
++          "s8": [
++            "local",
++            "strike.p"
++          ],
++          "s9": [
++            "local",
++            "strike.all"
++          ]
++        }
++      },
++      "sieve": {
++        "parameters": [
++          "p",
++          "n",
++          "all",
++          "alive"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s8"
++              ]
++            ],
++            "s22"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s7"
++            ]
++          ],
++          "s2": [
++            "call",
++            "lt",
++            [
++              "s3",
++              "s6"
++            ]
++          ],
++          "s3": [
++            "prim",
++            "mul",
++            [
++              "s4",
++              "s5"
++            ]
++          ],
++          "s4": [
++            "local",
++            "sieve.p"
++          ],
++          "s5": [
++            "local",
++            "sieve.p"
++          ],
++          "s6": [
++            "local",
++            "sieve.n"
++          ],
++          "s7": [
++            "literal",
++            "one"
++          ],
++          "s8": [
++            "call",
++            "sieve",
++            [
++              "s9",
++              "s12",
++              "s13",
++              "s14"
++            ]
++          ],
++          "s9": [
++            "prim",
++            "add",
++            [
++              "s10",
++              "s11"
++            ]
++          ],
++          "s10": [
++            "local",
++            "sieve.p"
++          ],
++          "s11": [
++            "literal",
++            "one"
++          ],
++          "s12": [
++            "local",
++            "sieve.n"
++          ],
++          "s13": [
++            "local",
++            "sieve.all"
++          ],
++          "s14": [
++            "prim",
++            "and",
++            [
++              "s15",
++              "s16"
++            ]
++          ],
++          "s15": [
++            "local",
++            "sieve.alive"
++          ],
++          "s16": [
++            "prim",
++            "xor",
++            [
++              "s17",
++              "s18"
++            ]
++          ],
++          "s17": [
++            "local",
++            "sieve.all"
++          ],
++          "s18": [
++            "call",
++            "strike",
++            [
++              "s19",
++              "s20",
++              "s21"
++            ]
++          ],
++          "s19": [
++            "local",
++            "sieve.p"
++          ],
++          "s20": [
++            "local",
++            "sieve.n"
++          ],
++          "s21": [
++            "local",
++            "sieve.all"
++          ],
++          "s22": [
++            "local",
++            "sieve.alive"
++          ]
++        }
++      },
++      "fold": {
++        "parameters": [
++          "alive",
++          "h",
++          "n"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s6"
++              ]
++            ],
++            "s31"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s5"
++            ]
++          ],
++          "s2": [
++            "call",
++            "lt",
++            [
++              "s3",
++              "s4"
++            ]
++          ],
++          "s3": [
++            "local",
++            "fold.h"
++          ],
++          "s4": [
++            "local",
++            "fold.n"
++          ],
++          "s5": [
++            "literal",
++            "one"
++          ],
++          "s6": [
++            "let",
++            "s7",
++            "s17"
++          ],
++          "s7": [
++            "call",
++            "repeat",
++            [
++              "s8",
++              "s13",
++              "s16"
++            ]
++          ],
++          "s8": [
++            "prim",
++            "sub",
++            [
++              "s9",
++              "s12"
++            ]
++          ],
++          "s9": [
++            "prim",
++            "shl",
++            [
++              "s10",
++              "s11"
++            ]
++          ],
++          "s10": [
++            "literal",
++            "one"
++          ],
++          "s11": [
++            "local",
++            "fold.h"
++          ],
++          "s12": [
++            "literal",
++            "one"
++          ],
++          "s13": [
++            "prim",
++            "add",
++            [
++              "s14",
++              "s15"
++            ]
++          ],
++          "s14": [
++            "local",
++            "fold.h"
++          ],
++          "s15": [
++            "local",
++            "fold.h"
++          ],
++          "s16": [
++            "local",
++            "fold.n"
++          ],
++          "s17": [
++            "call",
++            "fold",
++            [
++              "s18",
++              "s27",
++              "s30"
++            ]
++          ],
++          "s18": [
++            "prim",
++            "add",
++            [
++              "s19",
++              "s22"
++            ]
++          ],
++          "s19": [
++            "prim",
++            "and",
++            [
++              "s20",
++              "s21"
++            ]
++          ],
++          "s20": [
++            "local",
++            "fold.alive"
++          ],
++          "s21": [
++            "local",
++            "fold.s6"
++          ],
++          "s22": [
++            "prim",
++            "and",
++            [
++              "s23",
++              "s26"
++            ]
++          ],
++          "s23": [
++            "prim",
++            "shr",
++            [
++              "s24",
++              "s25"
++            ]
++          ],
++          "s24": [
++            "local",
++            "fold.alive"
++          ],
++          "s25": [
++            "local",
++            "fold.h"
++          ],
++          "s26": [
++            "local",
++            "fold.s6"
++          ],
++          "s27": [
++            "prim",
++            "add",
++            [
++              "s28",
++              "s29"
++            ]
++          ],
++          "s28": [
++            "local",
++            "fold.h"
++          ],
++          "s29": [
++            "local",
++            "fold.h"
++          ],
++          "s30": [
++            "local",
++            "fold.n"
++          ],
++          "s31": [
++            "local",
++            "fold.alive"
++          ]
++        }
++      },
++      "pack": {
++        "parameters": [
++          "n"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s6"
++              ]
++            ],
++            "s7"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s5"
++            ]
++          ],
++          "s2": [
++            "call",
++            "lt",
++            [
++              "s3",
++              "s4"
++            ]
++          ],
++          "s3": [
++            "local",
++            "pack.n"
++          ],
++          "s4": [
++            "literal",
++            "two"
++          ],
++          "s5": [
++            "literal",
++            "one"
++          ],
++          "s6": [
++            "literal",
++            "zero"
++          ],
++          "s7": [
++            "let",
++            "s8",
++            "s13"
++          ],
++          "s8": [
++            "prim",
++            "sub",
++            [
++              "s9",
++              "s12"
++            ]
++          ],
++          "s9": [
++            "prim",
++            "shl",
++            [
++              "s10",
++              "s11"
++            ]
++          ],
++          "s10": [
++            "literal",
++            "one"
++          ],
++          "s11": [
++            "local",
++            "pack.n"
++          ],
++          "s12": [
++            "literal",
++            "one"
++          ],
++          "s13": [
++            "call",
++            "fold",
++            [
++              "s14",
++              "s21",
++              "s22"
++            ]
++          ],
++          "s14": [
++            "call",
++            "sieve",
++            [
++              "s15",
++              "s16",
++              "s17",
++              "s18"
++            ]
++          ],
++          "s15": [
++            "literal",
++            "two"
++          ],
++          "s16": [
++            "local",
++            "pack.n"
++          ],
++          "s17": [
++            "local",
++            "pack.s7"
++          ],
++          "s18": [
++            "prim",
++            "sub",
++            [
++              "s19",
++              "s20"
++            ]
++          ],
++          "s19": [
++            "local",
++            "pack.s7"
++          ],
++          "s20": [
++            "literal",
++            "three"
++          ],
++          "s21": [
++            "literal",
++            "one"
++          ],
++          "s22": [
++            "local",
++            "pack.n"
++          ]
++        }
++      },
++      "check": {
++        "parameters": [
++          "n"
++        ],
++        "root": "s0",
++        "sites": {
++          "s0": [
++            "case_of",
++            "s1",
++            "order",
++            [
++              [
++                1,
++                "s6"
++              ]
++            ],
++            "s8"
++          ],
++          "s1": [
++            "prim",
++            "compare",
++            [
++              "s2",
++              "s5"
++            ]
++          ],
++          "s2": [
++            "call",
++            "eq",
++            [
++              "s3",
++              "s4"
++            ]
++          ],
++          "s3": [
++            "local",
++            "check.n"
++          ],
++          "s4": [
++            "local",
++            "check.n"
++          ],
++          "s5": [
++            "literal",
++            "one"
++          ],
++          "s6": [
++            "call",
++            "pack",
++            [
++              "s7"
++            ]
++          ],
++          "s7": [
++            "local",
++            "check.n"
++          ],
++          "s8": [
++            "literal",
++            "false"
++          ]
++        }
++      }
++    }
++  },
++  "declarations": [],
++  "builtin_pool": [
++    "empty",
++    "none"
++  ],
++  "pool": {
++    "zero": 0,
++    "one": 1,
++    "two": 2,
++    "three": 3,
++    "empty": [
++      "tuple",
++      []
++    ],
++    "none": [
++      "case",
++      "option",
++      2,
++      0,
++      "empty"
++    ],
++    "false": [
++      "case",
++      "truth",
++      2,
++      0,
++      "empty"
++    ]
++  }
++}

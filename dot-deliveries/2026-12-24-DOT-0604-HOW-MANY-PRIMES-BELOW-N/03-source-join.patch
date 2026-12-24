@@ -1,0 +1,353 @@
+diff --git a/reference/lean/E4-shelf/PrimeCount/PackedSem604.lean b/reference/lean/E4-shelf/PrimeCount/PackedSem604.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/PrimeCount/PackedSem604.lean
+@@ -0,0 +1,82 @@
++import PackedProgram604
++import FoldSpec604
++namespace LoomE4.Packed604
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++
++def ebit (a b:Value):Nat := match a,b with | .nat a,.nat b=>if a=b then 1 else 0 | _,_=>0
++def lbit (a b:Value):Nat := match a,b with | .nat a,.nat b=>if a<b then 1 else 0 | _,_=>0
++theorem eq_sem (x y:Value):program.value 2 [x,y]=some (.nat (ebit x y)) := by
++  rw [sem_eq,frame_eq]
++  simp only [Option.bind_some,val_eqResult,rules_eqResult,firstMatch,fitHead]
++  cases x <;> cases y <;> try rfl
++  rename_i a b
++  by_cases h:a<b
++  · simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,ebit,h,Nat.ne_of_lt h]
++  · by_cases he:a=b <;> simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,ebit,h,he]
++theorem lt_sem (x y:Value):program.value 3 [x,y]=some (.nat (lbit x y)) := by
++  rw [sem_lt,frame_lt]
++  simp only [Option.bind_some,val_ltResult,rules_ltResult,firstMatch,fitHead]
++  cases x <;> cases y <;> try rfl
++  rename_i a b
++  by_cases h:a<b
++  · simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,lbit,h]
++  · by_cases he:a=b <;> simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,lbit,h,he]
++theorem guard_nat (a:Nat) (yes no:Option Value):
++  onOrder (primEvent .compare (.nat a) (.nat 1)).2 (fun _=>yes) no = if a=1 then yes else no := by
++  by_cases h:a<1
++  · simp [primEvent,orderOf,order,onOrder,h,Nat.ne_of_lt h]
++  · by_cases he:a=1 <;> simp [primEvent,orderOf,order,onOrder,h,he]
++
++theorem shl_nat (a b:Nat):(primEvent .shl (.nat a) (.nat b)).2=.nat (a<<<b):=rfl
++theorem shr_nat (a b:Nat):(primEvent .shr (.nat a) (.nat b)).2=.nat (a>>>b):=rfl
++theorem bor_nat (a b:Nat):(primEvent .bor (.nat a) (.nat b)).2=.nat (a|||b):=rfl
++theorem band_nat (a b:Nat):(primEvent .band (.nat a) (.nat b)).2=.nat (a&&&b):=rfl
++theorem bxor_nat (a b:Nat):(primEvent .bxor (.nat a) (.nat b)).2=.nat (a^^^b):=rfl
++theorem mul_nat (a b:Nat):(primEvent .mul (.nat a) (.nat b)).2=.nat (a*b):=rfl
++theorem one_shl (n:Nat):1<<<n=2^n:=by rw [Nat.shiftLeft_eq];simp
++macro "body604" sem:ident fr:ident : tactic => `(tactic|
++ (rw [$sem:ident,$fr:ident]; simp only [Option.bind_some,Option.bind_assoc,eq_sem,lt_sem,guard_nat,ebit,lbit,add_nat,sub_nat,shl_nat,shr_nat,bor_nat,band_nat,bxor_nat,mul_nat,one_shl]))
++
++theorem repeat_sem (N span v:Nat) (hs:0<span):
++    program.value 4 [.nat v,.nat span,.nat N] = some (.nat (Periodic604.repeatMask v span N)) := by
++  body604 sem_repeat frame_repeat
++  rw [Periodic604.repeatMask]
++  by_cases h:span<N
++  · simp [h,hs]
++    exact repeat_sem N (span+span) (v|||(v<<<span)) (by omega)
++  · simp [h]
++termination_by N-span
++decreasing_by omega
++
++theorem strike_sem (N p:Nat) (hp:0<p):
++    program.value 5 [.nat p,.nat N,.nat (2^N-1)] = some (.nat (Periodic604.strike p N)) := by
++  body604 sem_strike frame_strike
++  rw [repeat_sem N p 1 hp]
++  rfl
++
++theorem fold_sem (N h z:Nat) (hh:0<h):
++    program.value 7 [.nat z,.nat h,.nat N]=some (.nat (Fold604.fold z h N)) := by
++  body604 sem_fold frame_fold
++  rw [Fold604.fold]
++  by_cases hc:h<N
++  · simp only [hc,if_true,Nat.reduceEqDiff,Option.bind_some,and_true,hh,ite_true]
++    rw [repeat_sem N (h+h) (2^h-1) (by omega)]
++    simp only [Option.bind_some,band_nat,shr_nat,add_nat]
++    exact fold_sem N (h+h) _ (by omega)
++  · simp [hc]
++termination_by N-h
++decreasing_by omega
++
++theorem check_nat (N:Nat):program.value 9 [.nat N]=program.value 8 [.nat N] := by
++  body604 sem_check frame_check
++  simp
++
++theorem admitted604:program.admitted=true:=by decide +kernel
++theorem screened604:program.screened=true:=by decide +kernel
++#print axioms repeat_sem
++#print axioms strike_sem
++#print axioms fold_sem
++#print axioms admitted604
++#print axioms screened604
++end LoomE4.Packed604
+diff --git a/reference/lean/E4-shelf/PrimeCount/PackedMain604.lean b/reference/lean/E4-shelf/PrimeCount/PackedMain604.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/PrimeCount/PackedMain604.lean
+@@ -0,0 +1,75 @@
++import PackedSem604
++import SieveJoin604
++namespace LoomE4.Packed604
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++
++theorem sieve_sem (N p z:Nat) (hp:2≤p):
++    program.value 6 [.nat p,.nat N,.nat (2^N-1),.nat z]=some (.nat (Sieve604.sourceLoop N p z)) := by
++  body604 sem_sieve frame_sieve
++  rw [Sieve604.sourceLoop]
++  by_cases hc:p*p<N
++  · simp only [hc,if_true,Nat.reduceEqDiff,Option.bind_some]
++    rw [strike_sem N p (by omega)]
++    simp only [Option.bind_some,bxor_nat,band_nat]
++    change program.value 6 [.nat (p+1),.nat N,.nat (2^N-1),.nat (Sieve604.strike N z (Periodic604.strike p N))]=_
++    exact sieve_sem N (p+1) _ (by omega)
++  · simp [hc]
++termination_by N-p
++decreasing_by
++  have hm:=Nat.mul_le_mul_left p (show 1≤p by omega)
++  rw [Nat.mul_one] at hm
++  omega
++
++theorem sourceSieve_bounded (N:Nat):Sieve604.sourceSieve N<2^N := by
++  apply Nat.lt_pow_two_of_testBit
++  intro k hk
++  cases h:Sieve604.sourceSieve N |>.testBit k
++  · rfl
++  · have hh:=(Sieve604.sourceSieve_prime_bits N k).1 h
++    omega
++
++theorem pack_sem (N:Nat):
++    program.value 8 [.nat N]=some (.nat (Fold604.fold (Sieve604.sourceSieve N) 1 N)) := by
++  body604 sem_pack frame_pack
++  by_cases hn:N<2
++  · simp [hn,Sieve604.sourceSieve]
++    rw [Fold604.fold]
++    simp [show ¬1<N by omega]
++  · simp only [hn,if_false,Nat.reduceEqDiff,Option.bind_some,sub_nat,shl_nat,one_shl]
++    rw [sieve_sem N 2 (2^N-1-3) (by decide)]
++    simp only [Option.bind_some]
++    rw [fold_sem N 1 _ (by decide)]
++    simp [Sieve604.sourceSieve, Sieve604.all,hn]
++
++theorem source_value (N:Nat):
++    program.value program.entry [.nat N]=some (.nat (Fold604.fold (Sieve604.sourceSieve N) 1 N)) := by
++  change program.value 9 [.nat N]=_
++  rw [check_nat,pack_sem]
++
++theorem source_returns (N:Nat):∃ p,Returns program (.nat N) (.nat (Fold604.fold (Sieve604.sourceSieve N) 1 N)) p :=
++  returns_of_value (source_value N)
++
++-- This named premise is discharged only by a separate pure SWAR theorem.
++def FoldCorrect : Prop := ∀ N z, z<2^N → Fold604.fold z 1 N=Sieve604.bitCount N z
++
++theorem count_value_of_fold (hFold:FoldCorrect) (N:Nat):
++    program.value program.entry [.nat N]=some (.nat (Sieve604.primeCount N)) := by
++  rw [source_value,hFold N _ (sourceSieve_bounded N),Sieve604.sourceAnswer_correct]
++
++theorem count_running_of_fold (hFold:FoldCorrect) (N:Nat) (σ:Schedule) (k:Pair) (o:Outcome)
++    (hr:Runs program σ (.nat N) k o) (v:Value) (hv:o.result=.returned v):
++    v=.nat (Sieve604.primeCount N) := by
++  have hh:=value_of_run hr hv
++  rw [count_value_of_fold hFold] at hh
++  exact (Option.some.inj hh).symm
++
++theorem count_returns_of_fold (hFold:FoldCorrect) (N:Nat):
++    ∃ p,Returns program (.nat N) (.nat (Sieve604.primeCount N)) p :=
++  returns_of_value (count_value_of_fold hFold N)
++#print axioms source_value
++#print axioms source_returns
++#print axioms sourceSieve_bounded
++#print axioms count_running_of_fold
++#print axioms count_returns_of_fold
++end LoomE4.Packed604
+diff --git a/reference/lean/E4-shelf/PrimeCount/PackedFinal604.lean b/reference/lean/E4-shelf/PrimeCount/PackedFinal604.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/PrimeCount/PackedFinal604.lean
+@@ -0,0 +1,33 @@
++import PackedMain604
++import SieveFold604
++namespace LoomE4.Packed604
++
++theorem foldCorrect604 : FoldCorrect := Sieve604.SWAR.fold_correct
++
++theorem prime_count_value (N:Nat):
++    program.value program.entry [.nat N]=some (.nat (Sieve604.primeCount N)) :=
++  count_value_of_fold foldCorrect604 N
++
++theorem prime_count_run (N:Nat) (σ:Schedule) (k:Pair) (o:Outcome)
++    (hr:Runs program σ (.nat N) k o) (v:Value) (hv:o.result=.returned v):
++    v=.nat (Sieve604.primeCount N) :=
++  count_running_of_fold foldCorrect604 N σ k o hr v hv
++
++theorem prime_count_returns (N:Nat):
++    ∃ p,Returns program (.nat N) (.nat (Sieve604.primeCount N)) p :=
++  count_returns_of_fold foldCorrect604 N
++
++theorem malformed (v:Value) (hn:∀ n,v≠.nat n):
++    program.value program.entry [v]=some (.case ⟨"truth",2⟩ 0 (.tuple [])) := by
++  change program.value 9 [v]=_
++  body604 sem_check frame_check
++  cases v with
++  | nat n=>exact False.elim (hn n rfl)
++  | tuple vs=>rfl
++  | case c i p=>rfl
++#print axioms foldCorrect604
++#print axioms prime_count_value
++#print axioms prime_count_run
++#print axioms prime_count_returns
++#print axioms malformed
++end LoomE4.Packed604
+diff --git a/reference/lean/E4-shelf/PrimeCount/TrialSem604.lean b/reference/lean/E4-shelf/PrimeCount/TrialSem604.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E4-shelf/PrimeCount/TrialSem604.lean
+@@ -0,0 +1,143 @@
++import TrialProgram604
++import Sieve604
++namespace LoomE4.Trial604
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++
++def ebit (a b:Value):Nat := match a,b with | .nat a,.nat b=>if a=b then 1 else 0 | _,_=>0
++def lbit (a b:Value):Nat := match a,b with | .nat a,.nat b=>if a<b then 1 else 0 | _,_=>0
++theorem eq_sem (x y:Value):program.value 2 [x,y]=some (.nat (ebit x y)) := by
++  rw [sem_eq,frame_eq]
++  simp only [Option.bind_some,val_eqResult,rules_eqResult,firstMatch,fitHead]
++  cases x <;> cases y <;> try rfl
++  rename_i a b
++  by_cases h:a<b
++  · simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,ebit,h,Nat.ne_of_lt h]
++  · by_cases he:a=b <;> simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,ebit,h,he]
++theorem lt_sem (x y:Value):program.value 3 [x,y]=some (.nat (lbit x y)) := by
++  rw [sem_lt,frame_lt]
++  simp only [Option.bind_some,val_ltResult,rules_ltResult,firstMatch,fitHead]
++  cases x <;> cases y <;> try rfl
++  rename_i a b
++  by_cases h:a<b
++  · simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,lbit,h]
++  · by_cases he:a=b <;> simp [primEvent,orderOf,order,Value.empty,Pattern.fit,fitHead,firstMatch,ev,lbit,h,he]
++theorem guard_nat (a:Nat) (yes no:Option Value):
++  onOrder (primEvent .compare (.nat a) (.nat 1)).2 (fun _=>yes) no = if a=1 then yes else no := by
++  by_cases h:a<1
++  · simp [primEvent,orderOf,order,onOrder,h,Nat.ne_of_lt h]
++  · by_cases he:a=1 <;> simp [primEvent,orderOf,order,onOrder,h,he]
++
++theorem shl_nat (a b:Nat):(primEvent .shl (.nat a) (.nat b)).2=.nat (a<<<b):=rfl
++theorem shr_nat (a b:Nat):(primEvent .shr (.nat a) (.nat b)).2=.nat (a>>>b):=rfl
++theorem bor_nat (a b:Nat):(primEvent .bor (.nat a) (.nat b)).2=.nat (a|||b):=rfl
++theorem band_nat (a b:Nat):(primEvent .band (.nat a) (.nat b)).2=.nat (a&&&b):=rfl
++theorem bxor_nat (a b:Nat):(primEvent .bxor (.nat a) (.nat b)).2=.nat (a^^^b):=rfl
++theorem mul_nat (a b:Nat):(primEvent .mul (.nat a) (.nat b)).2=.nat (a*b):=rfl
++theorem one_shl (n:Nat):1<<<n=2^n:=by rw [Nat.shiftLeft_eq];simp
++macro "body604" sem:ident fr:ident : tactic => `(tactic|
++ (rw [$sem:ident,$fr:ident]; simp only [Option.bind_some,Option.bind_assoc,eq_sem,lt_sem,guard_nat,ebit,lbit,add_nat,sub_nat,shl_nat,shr_nat,bor_nat,band_nat,bxor_nat,mul_nat,one_shl]))
++
++theorem divmod_nat (k p:Nat):(primEvent .divmod (.nat k) (.nat p)).2=.tuple [.nat (k/p),.nat (k%p)]:=rfl
++theorem rem_get (k p:Nat):(getEvent (.tuple [.nat (k/p),.nat (k%p)]) (.nat 1)).2=.nat (k%p):=rfl
++
++theorem prime_sem (k p:Nat) (hp:2≤p) (hAlive:Sieve604.Alive (k+1) p k):
++    program.value 4 [.nat k,.nat p]=some (.nat (@ite Nat (Sieve604.PrimeNat k) (Classical.propDecidable _) 1 0)) := by
++  classical
++  body604 sem_prime frame_prime
++  by_cases hlt:k<p*p
++  · have hprime: Sieve604.PrimeNat k:=(Sieve604.stop_correct (show k+1≤p*p by omega)).1 hAlive |>.2
++    simp [hlt,hprime]
++  · have hsmall:p<k:=by
++      have hmul:=Nat.mul_le_mul_left p (show 2≤p by exact hp)
++      rw [Nat.mul_two] at hmul
++      omega
++    simp only [hlt,if_false,Nat.reduceEqDiff,Option.bind_some,divmod_nat,rem_get]
++    by_cases hrem:k%p=0
++    · have hnp:¬Sieve604.PrimeNat k:=fun h => Sieve604.prime_no_proper h p hp hsmall (Nat.dvd_iff_mod_eq_zero.mpr hrem)
++      simp [ebit,hrem,hnp]
++    · have hnext:Sieve604.Alive (k+1) (p+1) k:=(Sieve604.advance hp).2 ⟨hAlive,fun h=>hrem (Nat.dvd_iff_mod_eq_zero.mp h.2)⟩
++      simp only [ebit,hrem,if_false,Nat.reduceEqDiff,Option.bind_some,add_nat]
++      exact prime_sem k (p+1) (by omega) hnext
++termination_by k-p
++decreasing_by omega
++
++theorem prime_value (k:Nat) (hk:2≤k):
++    program.value 4 [.nat k,.nat 2]=some (.nat (@ite Nat (Sieve604.PrimeNat k) (Classical.propDecidable _) 1 0)) :=
++  prime_sem k 2 (by decide) ⟨by omega,hk,fun d hd hlt _=>False.elim (by omega)⟩
++
++theorem count_succ (k:Nat) : Sieve604.primeCount (k+1)=Sieve604.primeCount k+@ite Nat (Sieve604.PrimeNat k) (Classical.propDecidable _) 1 0 := rfl
++theorem count_mono {a b:Nat} (h:a≤b):Sieve604.primeCount a≤Sieve604.primeCount b:=by
++  induction b with
++  | zero=>
++    have he:a=0:=by omega
++    subst a
++    exact Nat.le_refl _
++  | succ b ih=>
++    by_cases he:a=b+1
++    · subst a; exact Nat.le_refl _
++    · have hb:a≤b:=by omega
++      have hh:=ih hb
++      rw [count_succ]
++      omega
++
++theorem count_sem (N k c:Nat) (hk:2≤k) (hkn:k≤N):
++    program.value 5 [.nat N,.nat k,.nat c]=some (.nat (c+(Sieve604.primeCount N-Sieve604.primeCount k))) := by
++  classical
++  body604 sem_count frame_count
++  by_cases h:k<N
++  · simp only [h,if_true,Nat.reduceEqDiff,Option.bind_some]
++    rw [prime_value k hk]
++    simp only [Option.bind_some,add_nat]
++    rw [count_sem N (k+1) _ (by omega) (by omega)]
++    have hm:=count_mono (show k+1≤N by omega)
++    rw [count_succ] at hm
++    rw [count_succ]
++    congr 2
++    omega
++  · have he:k=N:=by omega
++    subst k
++    simp [Nat.lt_irrefl]
++termination_by N-k
++decreasing_by omega
++
++theorem count_zero:N=0→Sieve604.primeCount N=0:=by intro h;subst N;rfl
++theorem count_two:Sieve604.primeCount 2=0 := by
++  classical
++  have h0:¬Sieve604.PrimeNat 0:=by simp [Sieve604.PrimeNat]
++  have h1:¬Sieve604.PrimeNat 1:=by simp [Sieve604.PrimeNat]
++  rw [show (2:Nat)=1+1 by decide,count_succ,show (1:Nat)=0+1 by decide,count_succ]
++  simp [h0,h1,Sieve604.primeCount,Sieve604.countWhere]
++
++theorem trial_value (N:Nat):program.value program.entry [.nat N]=some (.nat (Sieve604.primeCount N)) := by
++  change program.value 6 [.nat N]=_
++  body604 sem_check frame_check
++  simp only [if_true,Nat.reduceEqDiff]
++  by_cases h:2≤N
++  · rw [count_sem N 2 0 (by decide) h,count_two]
++    simp
++  · have hle:N<2:=by omega
++    body604 sem_count frame_count
++    simp only [show ¬2<N by omega,if_false,Nat.reduceEqDiff,Option.bind_some]
++    have hm:=count_mono (show N≤2 by omega)
++    rw [count_two] at hm
++    have hz:Sieve604.primeCount N=0:=by omega
++    rw [hz]
++
++theorem trial_run_sound (N:Nat) (σ:Schedule) (k:Pair) (o:Outcome)
++    (hr:Runs program σ (.nat N) k o) (v:Value) (hv:o.result=.returned v):
++    v=.nat (Sieve604.primeCount N) := by
++  have hh:=value_of_run hr hv
++  rw [trial_value N] at hh
++  exact (Option.some.inj hh).symm
++
++theorem trial_returns (N:Nat):∃ p,Returns program (.nat N) (.nat (Sieve604.primeCount N)) p :=
++  returns_of_value (trial_value N)
++theorem admitted604:program.admitted=true:=by decide +kernel
++theorem screened604:program.screened=true:=by decide +kernel
++#print axioms trial_value
++#print axioms trial_run_sound
++#print axioms trial_returns
++#print axioms admitted604
++#print axioms screened604
++end LoomE4.Trial604

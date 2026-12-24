@@ -1,0 +1,6 @@
+Status: SEALED exact pure and actual source theorems both packed/trial; native finite panel, cap records and hand learner complete. No installation.
+
+Lessons: A packed mask is only exact when the strike starts at proper multiples and is clipped to the intended universe. Arithmetic carries are the crucial SWAR proof obligation: use explicit bounded lanes and their sums rather than testing popcount examples. Proof-equivalent trial comparison removes an ambiguity about task fairness. Full native recording/time may bind before logical fuel and tariffs can improve while construction rises.
+New ideas: Odd-only packing and skipping known composites can halve work, but keep source-transparent variant as baseline. Reuse the periodic-mask and lane-adjacent-sum mathematics for other finite count checkers. Compare division vs doubling where p is small and actual record/conditional cost matters, without tuning on measured frontier.
+
+Subagents: lead max requested (periodic math and both exact source wrappers); e4prep521 high-reasoning pure sieve and SWAR induction; walk523 actual source generator/native measurement/frozen models/patches/page; independent hand page reader via root. Exact clock START.utc/END.utc. Serialized heavy jobs, virtual memory/time/output caps; no raw records. Pure and source proof standard axioms only, no installed claims.

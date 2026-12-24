@@ -1,0 +1,43 @@
+q0604/math-author/SwarJoin604.lean:27:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?n * ?m * ?k
+in the target expression
+  h * (2 * (pairSums xs).length) = (h + h) * (pairSums xs).length
+
+h n : Nat
+xs : List Nat
+he : ExactLen h n xs.length
+hx : 2 * (pairSums xs).length = xs.length ∨ 2 * (pairSums xs).length = xs.length + 1
+hle : xs.length ≤ 2 * (pairSums xs).length
+hm : h * xs.length ≤ h * (2 * (pairSums xs).length)
+⊢ h * (2 * (pairSums xs).length) = (h + h) * (pairSums xs).length
+q0604/math-author/SwarJoin604.lean:91:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0604/math-author/SwarJoin604.lean:93:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (pack h xs &&& Periodic604.repeatMask (2 ^ h - 1) (h + h) n) +
+    (pack h xs >>> h &&& Periodic604.repeatMask (2 ^ h - 1) (h + h) n)
+in the target expression
+  (have low := Periodic604.repeatMask (2 ^ h - 1) (h + h) n;
+    Fold604.fold ((pack h xs &&& low) + (pack h xs >>> h &&& low)) (h + h) n) =
+    xs.sum
+
+case pos
+n h : Nat
+xs : List Nat
+hh : 0 < h
+hc : Counts h xs
+he : ExactLen h n xs.length
+hhn : h < n
+hp : MaskPrefix h (Periodic604.repeatMask (2 ^ h - 1) (h + h) n) xs.length
+⊢ (have low := Periodic604.repeatMask (2 ^ h - 1) (h + h) n;
+    Fold604.fold ((pack h xs &&& low) + (pack h xs >>> h &&& low)) (h + h) n) =
+    xs.sum
+q0604/math-author/SwarJoin604.lean:96:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+q0604/math-author/SwarJoin604.lean:109:0: warning: unused termination hints, function is not recursive
+q0604/math-author/SwarJoin604.lean:162:6: error: 'change' tactic failed, pattern
+  z % 2 + bitCount n (z / 2) = (if z % 2 = 1 then 1 else 0) + bitCount n (z / 2)
+is not definitionally equal to target
+  z % 2 + bitCount n (z / 2) = (if decide (z % 2 = 1) = true then 1 else 0) + bitCount n (z / 2 ^ 1)
+'Sieve604.SWAR.fold_correct' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m1.165s
+user	0m1.057s
+sys	0m0.134s
