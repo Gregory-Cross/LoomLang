@@ -1,0 +1,13 @@
+edition 4
+main(t) = seek(t, length(t))
+
+seek(t, left) =
+  if left = 0 then option.0
+  let i = left - 1
+  let n = t[i]
+  let qr = divmod(n, 3)
+  if qr[1] = 0 then option.1(n)
+  seek(t, i)
+
+input <8, 10, 12, 15>
+grant 10000 1000

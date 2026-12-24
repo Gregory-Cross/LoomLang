@@ -1,0 +1,47 @@
+{
+  "batch": "mine", "start": "distance-hand",
+  "context": {
+    "admission": "A0", "admission_map": "M0", "build": "B0",
+    "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
+    "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0, "one": 1, "three": 3, "eleven": 11,
+    "pair": ["tuple", ["three", "eleven"]]
+  },
+  "admissions": {"input": "pair"},
+  "offered": ["input"],
+  "grant": {"W": 10000, "C": 1000},
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": ["p"],
+        "root": "a",
+        "sites": {
+          "a": ["let", "a-get", "b"],
+          "a-get": ["get", "p0", "i0"],
+          "p0": ["local", "main.p"],
+          "i0": ["literal", "zero"],
+          "b": ["let", "b-get", "choose"],
+          "b-get": ["get", "p1", "i1"],
+          "p1": ["local", "main.p"],
+          "i1": ["literal", "one"],
+          "choose": ["case_of", "test", "order", [[0, "backward"]], "forward"],
+          "test": ["prim", "compare", ["a1", "b1"]],
+          "a1": ["local", "main.a"],
+          "b1": ["local", "main.b"],
+          "backward": ["prim", "sub", ["b2", "a2"]],
+          "b2": ["local", "main.b"],
+          "a2": ["local", "main.a"],
+          "forward": ["prim", "sub", ["a3", "b3"]],
+          "a3": ["local", "main.a"],
+          "b3": ["local", "main.b"]
+        }
+      }
+    }
+  },
+  "selection": ["main", "entry", 1],
+  "builtin_pool": []
+}

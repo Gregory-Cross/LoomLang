@@ -1,0 +1,14 @@
+     work  constr.  |
+                    | edition 4
+        4        0  | main(t) = seek(t, 0)
+                    | 
+                    | seek(t, i) =
+       72       10  |   if i >= length(t) then option.0
+       12        0  |   let n = t[i]
+      119       12  |   let qr = divmod(n, 3)
+       50        4  |   if qr[1] = 0 then option.1(n)
+       60        9  |   seek(t, i + 1)
+                    | 
+                    | input <8, 10, 12, 15>
+                    | grant 10000 1000
+      317       35  | every line run through once

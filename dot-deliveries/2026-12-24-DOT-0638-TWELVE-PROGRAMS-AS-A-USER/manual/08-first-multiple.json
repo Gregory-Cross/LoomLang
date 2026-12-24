@@ -1,0 +1,68 @@
+{
+  "batch": "mine", "start": "multiple-hand",
+  "context": {
+    "admission": "A0", "admission_map": "M0", "build": "B0",
+    "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a4-pair"},
+    "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0, "one": 1, "three": 3,
+    "eight": 8, "ten": 10, "twelve": 12, "fifteen": 15,
+    "input-tuple": ["tuple", ["eight", "ten", "twelve", "fifteen"]],
+    "empty": ["tuple", []],
+    "absent": ["case", "option", 2, 0, "empty"]
+  },
+  "admissions": {"input": "input-tuple"},
+  "offered": ["input"],
+  "grant": {"W": 10000, "C": 1000},
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": ["t"],
+        "root": "go",
+        "sites": {
+          "go": ["call", "seek", ["main-t", "main-zero"]],
+          "main-t": ["local", "main.t"],
+          "main-zero": ["literal", "zero"]
+        }
+      },
+      "seek": {
+        "parameters": ["t", "i"],
+        "root": "guard",
+        "sites": {
+          "guard": ["case_of", "end-test", "order", [[0, "n"]], "none"],
+          "end-test": ["prim", "compare", ["i0", "len"]],
+          "i0": ["local", "seek.i"],
+          "len": ["length", "t0"],
+          "t0": ["local", "seek.t"],
+          "none": ["literal", "absent"],
+          "n": ["let", "field", "qr"],
+          "field": ["get", "t1", "i1"],
+          "t1": ["local", "seek.t"],
+          "i1": ["local", "seek.i"],
+          "qr": ["let", "division", "choose"],
+          "division": ["prim", "divmod", ["n0", "three0"]],
+          "n0": ["local", "seek.n"],
+          "three0": ["literal", "three"],
+          "choose": ["case_of", "remainder-test", "order", [[1, "found"]], "continue"],
+          "remainder-test": ["prim", "compare", ["remainder", "zero0"]],
+          "remainder": ["get", "qr0", "one0"],
+          "qr0": ["local", "seek.qr"],
+          "one0": ["literal", "one"],
+          "zero0": ["literal", "zero"],
+          "found": ["case", "option", 1, "n1"],
+          "n1": ["local", "seek.n"],
+          "continue": ["call", "seek", ["t2", "next"]],
+          "t2": ["local", "seek.t"],
+          "next": ["prim", "add", ["i2", "one1"]],
+          "i2": ["local", "seek.i"],
+          "one1": ["literal", "one"]
+        }
+      }
+    }
+  },
+  "selection": ["main", "entry", 1],
+  "builtin_pool": []
+}

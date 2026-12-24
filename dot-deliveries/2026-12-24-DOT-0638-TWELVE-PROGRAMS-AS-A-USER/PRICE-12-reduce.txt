@@ -1,0 +1,31 @@
+     work  constr.  |
+                    | edition 4
+        1        0  | main(pair) =
+        5        0  |   let a = pair[0]
+        5        0  |   let b = pair[1]
+       36        2  |   if b = 0 then option.0
+       13        2  |   option.1(reduce(a, b))
+                    | 
+                    | remainder(a, b) =
+      127       12  |   let qr = divmod(a, b)
+        5        0  |   qr[1]
+                    | 
+                    | quotient(a, b) =
+      127       12  |   let qr = divmod(a, b)
+        5        0  |   qr[0]
+                    | 
+                    | gcd(a, b) =
+       36        2  |   if b = 0 then a
+        5        0  |   gcd(b, remainder(a, b))
+                    | 
+       64        2  | proper(a, b) = if a < b then truth.1 else truth.0
+                    | 
+                    | reduce(a, b) =
+        3        0  |   let g = gcd(a, b)
+        3        0  |   let p = quotient(a, g)
+        3        0  |   let q = quotient(b, g)
+       33        4  |   <p, q, proper(p, q)>
+                    | 
+                    | input <18, 24>
+                    | grant 50000 5000
+      471       36  | every line run through once
