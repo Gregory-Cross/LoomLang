@@ -1,0 +1,326 @@
+entry main; choices [['pell', 3]]; 1397 sites
+
+isnat(x) =
+  orderNat((x <=> 0))
+
+ladder(n, s, w) =
+  case s0 (s <=> n) of order
+    0 => let s4 = ladder(n, (s + s), (w + w)) in
+      let s13 = s4[1] in
+      case s17 (s <=> s13) of order
+        0 => ⟨(s4[0] + w), (s13 - s)⟩
+        1 => ⟨(s4[0] + w), (s13 - s)⟩
+        2 => s4
+    1 => let s40 = ladder(n, (s + s), (w + w)) in
+      let s49 = s40[1] in
+      case s53 (s <=> s49) of order
+        0 => ⟨(s40[0] + w), (s49 - s)⟩
+        1 => ⟨(s40[0] + w), (s49 - s)⟩
+        2 => s40
+    2 => ⟨0, n⟩
+
+mul(a, b) =
+  case s0 (a <=> 0) of order
+    0 => case s4 (b <=> 0) of order
+        0 => case s8 (a <=> b) of order
+            0 => ladder(a, 1, b)[0]
+            1 => ladder(b, 1, a)[0]
+            2 => ladder(b, 1, a)[0]
+        1 => 0
+        2 => case s31 (a <=> b) of order
+            0 => ladder(a, 1, b)[0]
+            1 => ladder(b, 1, a)[0]
+            2 => ladder(b, 1, a)[0]
+    1 => 0
+    2 => case s54 (b <=> 0) of order
+        0 => case s58 (a <=> b) of order
+            0 => ladder(a, 1, b)[0]
+            1 => ladder(b, 1, a)[0]
+            2 => ladder(b, 1, a)[0]
+        1 => 0
+        2 => case s81 (a <=> b) of order
+            0 => ladder(a, 1, b)[0]
+            1 => ladder(b, 1, a)[0]
+            2 => ladder(b, 1, a)[0]
+
+pair(x, y, p, q, mode) =
+  case s0 (x <=> p) of order
+    0 => truth.0(⟨⟩)
+    1 => case s6 (y <=> q) of order
+        0 => truth.0(⟨⟩)
+        1 => case s12 (mode <=> 0) of order
+            0 => pell.1(⟨⟩)
+            1 => pell.0(⟨⟩)
+            2 => pell.1(⟨⟩)
+        2 => truth.0(⟨⟩)
+    2 => truth.0(⟨⟩)
+
+finish(x, y, p, q, odd, mode) =
+  case s0 (mode <=> 2) of order
+    0 => case s4 (mode <=> 1) of order
+        0 => case s8 (mode <=> 0) of order
+            0 => truth.0(⟨⟩)
+            1 => case s14 (odd <=> 0) of order
+                0 => pair(x, y, ((mul(p, p) + mul(p, p)) + 1), (mul(p, q) + mul(p, q)), mode)
+                1 => pair(x, y, p, q, mode)
+                2 => pair(x, y, ((mul(p, p) + mul(p, p)) + 1), (mul(p, q) + mul(p, q)), mode)
+            2 => truth.0(⟨⟩)
+        1 => case s66 (odd <=> 1) of order
+            0 => truth.0(⟨⟩)
+            1 => pair(x, y, p, q, mode)
+            2 => truth.0(⟨⟩)
+        2 => case s80 (mode <=> 0) of order
+            0 => truth.0(⟨⟩)
+            1 => case s86 (odd <=> 0) of order
+                0 => pair(x, y, ((mul(p, p) + mul(p, p)) + 1), (mul(p, q) + mul(p, q)), mode)
+                1 => pair(x, y, p, q, mode)
+                2 => pair(x, y, ((mul(p, p) + mul(p, p)) + 1), (mul(p, q) + mul(p, q)), mode)
+            2 => truth.0(⟨⟩)
+    1 => case s138 (odd <=> 0) of order
+        0 => truth.0(⟨⟩)
+        1 => case s144 (x <=> 0) of order
+            0 => truth.0(⟨⟩)
+            1 => case s150 (y <=> 0) of order
+                0 => truth.0(⟨⟩)
+                1 => pell.2(⟨⟩)
+                2 => truth.0(⟨⟩)
+            2 => truth.0(⟨⟩)
+        2 => truth.0(⟨⟩)
+    2 => case s164 (mode <=> 1) of order
+        0 => case s168 (mode <=> 0) of order
+            0 => truth.0(⟨⟩)
+            1 => case s174 (odd <=> 0) of order
+                0 => pair(x, y, ((mul(p, p) + mul(p, p)) + 1), (mul(p, q) + mul(p, q)), mode)
+                1 => pair(x, y, p, q, mode)
+                2 => pair(x, y, ((mul(p, p) + mul(p, p)) + 1), (mul(p, q) + mul(p, q)), mode)
+            2 => truth.0(⟨⟩)
+        1 => case s226 (odd <=> 1) of order
+            0 => truth.0(⟨⟩)
+            1 => pair(x, y, p, q, mode)
+            2 => truth.0(⟨⟩)
+        2 => case s240 (mode <=> 0) of order
+            0 => truth.0(⟨⟩)
+            1 => case s246 (odd <=> 0) of order
+                0 => pair(x, y, ((mul(p, p) + mul(p, p)) + 1), (mul(p, q) + mul(p, q)), mode)
+                1 => pair(x, y, p, q, mode)
+                2 => pair(x, y, ((mul(p, p) + mul(p, p)) + 1), (mul(p, q) + mul(p, q)), mode)
+            2 => truth.0(⟨⟩)
+
+loop(d, a0, per, n, i, mp, dp, ap, p2, p1, q2, q1, odd, mode, x, y) =
+  let s0 = per[i] in
+  case s4 (eqtag((len(s0) <=> 3)) <=> 1) of order
+    0 => truth.0(⟨⟩)
+    1 => let s14 = s0[0] in
+      let s18 = s0[1] in
+      let s22 = s0[2] in
+      case s26 (isnat(s14) <=> 1) of order
+        0 => truth.0(⟨⟩)
+        1 => case s33 (isnat(s18) <=> 1) of order
+            0 => truth.0(⟨⟩)
+            1 => case s40 (isnat(s22) <=> 1) of order
+                0 => truth.0(⟨⟩)
+                1 => case s47 (s14 <=> a0) of order
+                    0 => case s51 (s18 <=> 0) of order
+                        0 => truth.0(⟨⟩)
+                        1 => truth.0(⟨⟩)
+                        2 => case s59 (s22 <=> 0) of order
+                            0 => truth.0(⟨⟩)
+                            1 => truth.0(⟨⟩)
+                            2 => case s67 ((s14 + mp) <=> mul(ap, dp)) of order
+                                0 => truth.0(⟨⟩)
+                                1 => case s77 (d <=> (mul(s14, s14) + mul(dp, s18))) of order
+                                    0 => truth.0(⟨⟩)
+                                    1 => case s89 (mul(s22, s18) <=> (a0 + s14)) of order
+                                        0 => case s97 ((a0 + s14) <=> mul((s22 + 1), s18)) of order
+                                            0 => let s107 = (mul(ap, p1) + p2) in
+                                              let s113 = (mul(ap, q1) + q2) in
+                                              let s119 = (1 - odd) in
+                                              case s123 ((i + 1) <=> n) of order
+                                                0 => case s129 (s18 <=> 1) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => truth.0(⟨⟩)
+                                                    2 => loop(d, a0, per, n, (i + 1), s14, s18, s22, p1, s107, q1, s113, s119, mode, x, y)
+                                                1 => case s156 (s14 <=> a0) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => case s162 (s18 <=> 1) of order
+                                                        0 => truth.0(⟨⟩)
+                                                        1 => case s168 (s22 <=> (a0 + a0)) of order
+                                                            0 => truth.0(⟨⟩)
+                                                            1 => finish(x, y, s107, s113, s119, mode)
+                                                            2 => truth.0(⟨⟩)
+                                                        2 => truth.0(⟨⟩)
+                                                    2 => truth.0(⟨⟩)
+                                                2 => case s189 (s18 <=> 1) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => truth.0(⟨⟩)
+                                                    2 => loop(d, a0, per, n, (i + 1), s14, s18, s22, p1, s107, q1, s113, s119, mode, x, y)
+                                            1 => truth.0(⟨⟩)
+                                            2 => truth.0(⟨⟩)
+                                        1 => case s220 ((a0 + s14) <=> mul((s22 + 1), s18)) of order
+                                            0 => let s230 = (mul(ap, p1) + p2) in
+                                              let s236 = (mul(ap, q1) + q2) in
+                                              let s242 = (1 - odd) in
+                                              case s246 ((i + 1) <=> n) of order
+                                                0 => case s252 (s18 <=> 1) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => truth.0(⟨⟩)
+                                                    2 => loop(d, a0, per, n, (i + 1), s14, s18, s22, p1, s230, q1, s236, s242, mode, x, y)
+                                                1 => case s279 (s14 <=> a0) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => case s285 (s18 <=> 1) of order
+                                                        0 => truth.0(⟨⟩)
+                                                        1 => case s291 (s22 <=> (a0 + a0)) of order
+                                                            0 => truth.0(⟨⟩)
+                                                            1 => finish(x, y, s230, s236, s242, mode)
+                                                            2 => truth.0(⟨⟩)
+                                                        2 => truth.0(⟨⟩)
+                                                    2 => truth.0(⟨⟩)
+                                                2 => case s312 (s18 <=> 1) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => truth.0(⟨⟩)
+                                                    2 => loop(d, a0, per, n, (i + 1), s14, s18, s22, p1, s230, q1, s236, s242, mode, x, y)
+                                            1 => truth.0(⟨⟩)
+                                            2 => truth.0(⟨⟩)
+                                        2 => truth.0(⟨⟩)
+                                    2 => truth.0(⟨⟩)
+                                2 => truth.0(⟨⟩)
+                    1 => case s349 (s18 <=> 0) of order
+                        0 => truth.0(⟨⟩)
+                        1 => truth.0(⟨⟩)
+                        2 => case s357 (s22 <=> 0) of order
+                            0 => truth.0(⟨⟩)
+                            1 => truth.0(⟨⟩)
+                            2 => case s365 ((s14 + mp) <=> mul(ap, dp)) of order
+                                0 => truth.0(⟨⟩)
+                                1 => case s375 (d <=> (mul(s14, s14) + mul(dp, s18))) of order
+                                    0 => truth.0(⟨⟩)
+                                    1 => case s387 (mul(s22, s18) <=> (a0 + s14)) of order
+                                        0 => case s395 ((a0 + s14) <=> mul((s22 + 1), s18)) of order
+                                            0 => let s405 = (mul(ap, p1) + p2) in
+                                              let s411 = (mul(ap, q1) + q2) in
+                                              let s417 = (1 - odd) in
+                                              case s421 ((i + 1) <=> n) of order
+                                                0 => case s427 (s18 <=> 1) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => truth.0(⟨⟩)
+                                                    2 => loop(d, a0, per, n, (i + 1), s14, s18, s22, p1, s405, q1, s411, s417, mode, x, y)
+                                                1 => case s454 (s14 <=> a0) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => case s460 (s18 <=> 1) of order
+                                                        0 => truth.0(⟨⟩)
+                                                        1 => case s466 (s22 <=> (a0 + a0)) of order
+                                                            0 => truth.0(⟨⟩)
+                                                            1 => finish(x, y, s405, s411, s417, mode)
+                                                            2 => truth.0(⟨⟩)
+                                                        2 => truth.0(⟨⟩)
+                                                    2 => truth.0(⟨⟩)
+                                                2 => case s487 (s18 <=> 1) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => truth.0(⟨⟩)
+                                                    2 => loop(d, a0, per, n, (i + 1), s14, s18, s22, p1, s405, q1, s411, s417, mode, x, y)
+                                            1 => truth.0(⟨⟩)
+                                            2 => truth.0(⟨⟩)
+                                        1 => case s518 ((a0 + s14) <=> mul((s22 + 1), s18)) of order
+                                            0 => let s528 = (mul(ap, p1) + p2) in
+                                              let s534 = (mul(ap, q1) + q2) in
+                                              let s540 = (1 - odd) in
+                                              case s544 ((i + 1) <=> n) of order
+                                                0 => case s550 (s18 <=> 1) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => truth.0(⟨⟩)
+                                                    2 => loop(d, a0, per, n, (i + 1), s14, s18, s22, p1, s528, q1, s534, s540, mode, x, y)
+                                                1 => case s577 (s14 <=> a0) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => case s583 (s18 <=> 1) of order
+                                                        0 => truth.0(⟨⟩)
+                                                        1 => case s589 (s22 <=> (a0 + a0)) of order
+                                                            0 => truth.0(⟨⟩)
+                                                            1 => finish(x, y, s528, s534, s540, mode)
+                                                            2 => truth.0(⟨⟩)
+                                                        2 => truth.0(⟨⟩)
+                                                    2 => truth.0(⟨⟩)
+                                                2 => case s610 (s18 <=> 1) of order
+                                                    0 => truth.0(⟨⟩)
+                                                    1 => truth.0(⟨⟩)
+                                                    2 => loop(d, a0, per, n, (i + 1), s14, s18, s22, p1, s528, q1, s534, s540, mode, x, y)
+                                            1 => truth.0(⟨⟩)
+                                            2 => truth.0(⟨⟩)
+                                        2 => truth.0(⟨⟩)
+                                    2 => truth.0(⟨⟩)
+                                2 => truth.0(⟨⟩)
+                    2 => truth.0(⟨⟩)
+                2 => truth.0(⟨⟩)
+            2 => truth.0(⟨⟩)
+        2 => truth.0(⟨⟩)
+    2 => truth.0(⟨⟩)
+
+main(arg) =
+  case s0 (eqtag((len(arg) <=> 6)) <=> 1) of order
+    0 => truth.0(⟨⟩)
+    1 => let s10 = arg[0] in
+      let s14 = arg[1] in
+      let s18 = arg[2] in
+      let s22 = arg[3] in
+      let s26 = arg[4] in
+      let s30 = arg[5] in
+      case s34 (isnat(s10) <=> 1) of order
+        0 => truth.0(⟨⟩)
+        1 => case s41 (isnat(s14) <=> 1) of order
+            0 => truth.0(⟨⟩)
+            1 => case s48 (isnat(s18) <=> 1) of order
+                0 => truth.0(⟨⟩)
+                1 => case s55 (isnat(s22) <=> 1) of order
+                    0 => truth.0(⟨⟩)
+                    1 => case s62 (isnat(s26) <=> 1) of order
+                        0 => truth.0(⟨⟩)
+                        1 => case s69 (s22 <=> 2) of order
+                            0 => case s73 (s26 <=> 0) of order
+                                0 => truth.0(⟨⟩)
+                                1 => truth.0(⟨⟩)
+                                2 => case s81 (mul(s26, s26) <=> s10) of order
+                                    0 => case s87 (s10 <=> mul((s26 + 1), (s26 + 1))) of order
+                                        0 => let s97 = len(s30) in
+                                          case s100 (isnat(s97) <=> 1) of order
+                                            0 => truth.0(⟨⟩)
+                                            1 => case s107 (s97 <=> 0) of order
+                                                0 => truth.0(⟨⟩)
+                                                1 => truth.0(⟨⟩)
+                                                2 => loop(s10, s26, s30, s97, 0, 0, 1, s26, 0, 1, 1, 0, 0, s22, s14, s18)
+                                            2 => truth.0(⟨⟩)
+                                        1 => truth.0(⟨⟩)
+                                        2 => truth.0(⟨⟩)
+                                    1 => truth.0(⟨⟩)
+                                    2 => truth.0(⟨⟩)
+                            1 => case s142 (s26 <=> 0) of order
+                                0 => truth.0(⟨⟩)
+                                1 => truth.0(⟨⟩)
+                                2 => case s150 (mul(s26, s26) <=> s10) of order
+                                    0 => case s156 (s10 <=> mul((s26 + 1), (s26 + 1))) of order
+                                        0 => let s166 = len(s30) in
+                                          case s169 (isnat(s166) <=> 1) of order
+                                            0 => truth.0(⟨⟩)
+                                            1 => case s176 (s166 <=> 0) of order
+                                                0 => truth.0(⟨⟩)
+                                                1 => truth.0(⟨⟩)
+                                                2 => loop(s10, s26, s30, s166, 0, 0, 1, s26, 0, 1, 1, 0, 0, s22, s14, s18)
+                                            2 => truth.0(⟨⟩)
+                                        1 => truth.0(⟨⟩)
+                                        2 => truth.0(⟨⟩)
+                                    1 => truth.0(⟨⟩)
+                                    2 => truth.0(⟨⟩)
+                            2 => truth.0(⟨⟩)
+                        2 => truth.0(⟨⟩)
+                    2 => truth.0(⟨⟩)
+                2 => truth.0(⟨⟩)
+            2 => truth.0(⟨⟩)
+        2 => truth.0(⟨⟩)
+    2 => truth.0(⟨⟩)
+
+orderNat(x) =
+  | order.1 => 1
+  | order.2 => 1
+  | x => 0
+
+eqtag(x) =
+  | order.1 => 1
+  | x => 0

@@ -1,0 +1,269 @@
+entry check; choices [['shortest', 1], ['no-path', 1], ['unbounded', 1]]; 823 sites
+
+backward(T, u, v) =
+  case s000 eq(T[(v - 1)], 1) of truth
+    0 => truth.1
+    1 => eq(T[(u - 1)], 1)
+
+boundedWalk(G, m, ids, limit, start) =
+  let s000 = len(ids) in
+  case s003 le(s000, limit) of truth
+    0 => truth.0
+    1 => walk(G, m, ids, s000, 0, start, 0, 0)
+
+check(input) =
+  case s000 eq(len(input), 5) of truth
+    0 => truth.0
+    1 => let s006 = input[0] in
+      let s010 = input[1] in
+      let s014 = input[2] in
+      let s018 = input[3] in
+      let s022 = input[4] in
+      let s026 = len(s018) in
+      case s029 le(1, s006) of truth
+        0 => truth.0
+        1 => case s034 vertex(s010, s006) of truth
+            0 => truth.0
+            1 => case s039 vertex(s014, s006) of truth
+                0 => truth.0
+                1 => case s044 natok(s026) of truth
+                    0 => truth.0
+                    1 => case s048 edgesValid(s018, s006, s026, 0) of truth
+                        0 => truth.0
+                        1 => dispatch(s018, s006, s026, s010, s014, s022)
+
+dispatch(G, n, m, s, t, c) =
+  let s000 = c[0] in
+  case s004 le(s000, 2) of truth
+    0 => truth.0
+    1 => case s009 eq(s000, 0) of truth
+        0 => case s013 eq(s000, 1) of truth
+            0 => negative(G, n, m, s, t, c)
+            1 => noPath(G, n, m, s, t, c)
+        1 => finite(G, n, m, s, t, c)
+
+edgeValid(e, n) =
+  case s000 eq(len(e), 3) of truth
+    0 => truth.0
+    1 => case s006 vertex(e[0], n) of truth
+        0 => truth.0
+        1 => case s013 vertex(e[1], n) of truth
+            0 => truth.0
+            1 => case s020 signed(e[2]) of truth
+                0 => truth.0
+                1 => truth.1
+
+edgesFinite(G, m, i, S, T, P) =
+  case s000 (i <=> m) of order
+    0 => case s004 finiteEdge(G[i], S, T, P) of truth
+        0 => truth.0
+        1 => edgesFinite(G, m, (i + 1), S, T, P)
+    1 => truth.1
+    2 => truth.0
+
+edgesForward(G, m, i, S) =
+  case s000 (i <=> m) of order
+    0 => let s004 = G[i] in
+      case s008 forward(S, s004[0], s004[1]) of truth
+        0 => truth.0
+        1 => edgesForward(G, m, (i + 1), S)
+    1 => truth.1
+    2 => truth.0
+
+edgesValid(G, n, m, i) =
+  case s000 (i <=> m) of order
+    0 => case s004 edgeValid(G[i], n) of truth
+        0 => truth.0
+        1 => edgesValid(G, n, m, (i + 1))
+    1 => truth.1
+    2 => truth.0
+
+eq(a, b) =
+  case s000 (a <=> b) of order
+    0 => truth.0
+    1 => truth.1
+    2 => truth.0
+
+finite(G, n, m, s, t, c) =
+  case s000 eq(len(c), 5) of truth
+    0 => truth.0
+    1 => let s006 = c[1] in
+      let s010 = c[2] in
+      let s014 = c[3] in
+      case s018 mask(s006, n) of truth
+        0 => truth.0
+        1 => case s023 mask(s010, n) of truth
+            0 => truth.0
+            1 => case s028 pot(s014, n) of truth
+                0 => truth.0
+                1 => case s033 eq(s006[(s - 1)], 1) of truth
+                    0 => truth.0
+                    1 => case s042 eq(s006[(t - 1)], 1) of truth
+                        0 => truth.0
+                        1 => case s051 eq(s010[(s - 1)], 1) of truth
+                            0 => truth.0
+                            1 => case s060 eq(s010[(t - 1)], 1) of truth
+                                0 => truth.0
+                                1 => case s069 eq(s014[(s - 1)][0], 0) of truth
+                                    0 => truth.0
+                                    1 => case s080 eq(s014[(s - 1)][1], 0) of truth
+                                        0 => truth.0
+                                        1 => case s091 edgesFinite(G, m, 0, s006, s010, s014) of truth
+                                            0 => truth.0
+                                            1 => let s100 = s014[(t - 1)] in
+                                              let s106 = boundedWalk(G, m, c[4], (n - 1), s) in
+                                              case s117 case s118 eq(len(s106), 3) of truth
+                                                0 => truth.0
+                                                1 => case s124 eq(s106[0], t) of truth
+                                                    0 => truth.0
+                                                    1 => truth.1 of truth
+                                                0 => truth.0
+                                                1 => case s133 eq((s106[1] + s100[1]), (s106[2] + s100[0])) of truth
+                                                    0 => truth.0
+                                                    1 => shortest.0(s100)
+
+finiteEdge(e, S, T, P) =
+  let s000 = e[0] in
+  let s004 = e[1] in
+  case s008 forward(S, s000, s004) of truth
+    0 => truth.0
+    1 => case s014 backward(T, s000, s004) of truth
+        0 => truth.0
+        1 => case s020 eq(S[(s000 - 1)], 1) of truth
+            0 => truth.1
+            1 => case s029 eq(T[(s000 - 1)], 1) of truth
+                0 => truth.1
+                1 => case s038 eq(S[(s004 - 1)], 1) of truth
+                    0 => truth.1
+                    1 => case s047 eq(T[(s004 - 1)], 1) of truth
+                        0 => truth.1
+                        1 => ineq(P[(s000 - 1)], P[(s004 - 1)], e[2])
+
+forward(S, u, v) =
+  case s000 eq(S[(u - 1)], 1) of truth
+    0 => truth.1
+    1 => eq(S[(v - 1)], 1)
+
+ineq(a, b, w) =
+  le(((b[0] + a[1]) + w[1]), ((a[0] + w[0]) + b[1]))
+
+le(a, b) =
+  case s000 (a <=> b) of order
+    0 => truth.1
+    1 => truth.1
+    2 => truth.0
+
+lt(a, b) =
+  case s000 (a <=> b) of order
+    0 => truth.1
+    1 => truth.0
+    2 => truth.0
+
+mask(A, n) =
+  case s000 eq(len(A), n) of truth
+    0 => truth.0
+    1 => maskLoop(A, n, 0)
+
+maskLoop(A, n, i) =
+  case s000 (i <=> n) of order
+    0 => case s004 le(A[i], 1) of truth
+        0 => truth.0
+        1 => maskLoop(A, n, (i + 1))
+    1 => truth.1
+    2 => truth.0
+
+natok(a) =
+  le(0, a)
+
+negative(G, n, m, s, t, c) =
+  case s000 eq(len(c), 5) of truth
+    0 => truth.0
+    1 => let s006 = c[1] in
+      case s010 vertex(s006, n) of truth
+        0 => truth.0
+        1 => case s015 lt(0, len(c[3])) of truth
+            0 => truth.0
+            1 => let s023 = boundedWalk(G, m, c[2], (n - 1), s) in
+              case s034 case s035 eq(len(s023), 3) of truth
+                0 => truth.0
+                1 => case s041 eq(s023[0], s006) of truth
+                    0 => truth.0
+                    1 => truth.1 of truth
+                0 => truth.0
+                1 => let s050 = boundedWalk(G, m, c[3], n, s006) in
+                  case s059 case s060 eq(len(s050), 3) of truth
+                    0 => truth.0
+                    1 => case s066 eq(s050[0], s006) of truth
+                        0 => truth.0
+                        1 => truth.1 of truth
+                    0 => truth.0
+                    1 => case s075 lt(s050[1], s050[2]) of truth
+                        0 => truth.0
+                        1 => let s084 = boundedWalk(G, m, c[4], (n - 1), s006) in
+                          case s095 case s096 eq(len(s084), 3) of truth
+                            0 => truth.0
+                            1 => case s102 eq(s084[0], t) of truth
+                                0 => truth.0
+                                1 => truth.1 of truth
+                            0 => truth.0
+                            1 => unbounded.0
+
+noPath(G, n, m, s, t, c) =
+  case s000 eq(len(c), 2) of truth
+    0 => truth.0
+    1 => let s006 = c[1] in
+      case s010 mask(s006, n) of truth
+        0 => truth.0
+        1 => case s015 eq(s006[(s - 1)], 1) of truth
+            0 => truth.0
+            1 => case s024 eq(s006[(t - 1)], 0) of truth
+                0 => truth.0
+                1 => case s033 edgesForward(G, m, 0, s006) of truth
+                    0 => truth.0
+                    1 => no-path.0
+
+pot(A, n) =
+  case s000 eq(len(A), n) of truth
+    0 => truth.0
+    1 => potLoop(A, n, 0)
+
+potLoop(A, n, i) =
+  case s000 (i <=> n) of order
+    0 => case s004 signed(A[i]) of truth
+        0 => truth.0
+        1 => potLoop(A, n, (i + 1))
+    1 => truth.1
+    2 => truth.0
+
+signed(x) =
+  case s000 eq(len(x), 2) of truth
+    0 => truth.0
+    1 => let s006 = x[0] in
+      let s010 = x[1] in
+      case s014 natok(s006) of truth
+        0 => truth.0
+        1 => case s018 natok(s010) of truth
+            0 => truth.0
+            1 => case s022 eq(s006, 0) of truth
+                0 => eq(s010, 0)
+                1 => truth.1
+
+vertex(x, n) =
+  case s000 le(1, x) of truth
+    0 => truth.0
+    1 => case s005 le(x, n) of truth
+        0 => truth.0
+        1 => truth.1
+
+walk(G, m, ids, len, i, cur, a, b) =
+  case s000 (i <=> len) of order
+    0 => let s004 = ids[i] in
+      case s008 vertex(s004, m) of truth
+        0 => truth.0
+        1 => let s013 = G[(s004 - 1)] in
+          case s019 eq(s013[0], cur) of truth
+            0 => truth.0
+            1 => let s026 = s013[2] in
+              walk(G, m, ids, len, (i + 1), s013[1], (a + s026[0]), (b + s026[1]))
+    1 => ⟨cur, a, b⟩
+    2 => truth.0
