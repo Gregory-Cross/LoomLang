@@ -1,0 +1,709 @@
+LinearMain651.lean:48:41: error: unsolved goals
+rs : List (List S)
+n : Nat
+h : RowShape rs n
+i : Nat
+ih : i ≤ rs.length → program.value 23 [matV rs, Value.nat n, Value.nat i] = some (Value.nat 1)
+hi : i + 1 ≤ rs.length
+gm : (getEvent (matV rs) (Value.nat i)).snd = rowV (nthR rs i)
+hl : (nthR rs i).length = n + 1
+⊢ n + 1 ≤ n + 1
+LinearMain651.lean:44:12: error: unsolved goals
+case succ
+rs : List (List S)
+n : Nat
+h : RowShape rs n
+i : Nat
+ih : i ≤ rs.length → program.value 23 [matV rs, Value.nat n, Value.nat i] = some (Value.nat 1)
+hi : i + 1 ≤ rs.length
+gm : (getEvent (matV rs) (Value.nat i)).snd = rowV (nthR rs i)
+hl : (nthR rs i).length = n + 1
+gv : program.value 22 [rowV (nthR rs i), Value.nat (n + 1)] = some (Value.nat 1)
+hv : program.value 23 [matV rs, Value.nat n, Value.nat i] = some (Value.nat 1)
+⊢ (((program.value 22 [Value.tuple (List.map enc (nthR rs i)), Value.nat (n + 1)]).bind fun x =>
+          some
+            (match PrimOp.compare, x, Value.nat 1 with
+              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+              | PrimOp.compare, Value.nat x, Value.nat y =>
+                (compareQuote x y,
+                  Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                    (Value.tuple []))
+              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.nat 1)
+LinearMain651.lean:54:84: error: unsolved goals
+n : Nat
+rs : List (List S)
+D d : Nat
+w : List S
+hD : D > 0
+hd : d > 0
+hr : RowShape rs n
+hw : w.length = n
+hg : VecGood w
+vr : program.value 23 [matV rs, Value.nat n, Value.nat rs.length] = some (Value.nat 1)
+vw : program.value 22 [rowV w, Value.nat n] = some (Value.nat 1)
+vy :
+  program.value 26 [matV rs, rowV w, Value.nat n, Value.nat d, Value.nat rs.length] =
+    some (Value.nat (yesCode rs w n d rs.length))
+hD0 : D ≠ 0
+hd0 : d ≠ 0
+⊢ (((program.value 23 [Value.tuple (List.map rowV rs), Value.nat n, Value.nat rs.length]).bind fun x =>
+          some
+            (match PrimOp.compare, x, Value.nat 1 with
+              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+              | PrimOp.compare, Value.nat x, Value.nat y =>
+                (compareQuote x y,
+                  Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                    (Value.tuple []))
+              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "order", count := 3 } then
+          if 1 = j then
+            ((program.value 22 [Value.tuple (List.map enc w), Value.nat n]).bind fun x =>
+                  some
+                    (match PrimOp.compare, x, Value.nat 1 with
+                      | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                      | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                      | PrimOp.compare, Value.nat x, Value.nat y =>
+                        (compareQuote x y,
+                          Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                            (Value.tuple []))
+                      | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                      | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                      | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                      | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                      | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                      | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                      | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                      | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                      | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                      | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                      | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                      | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                      | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                      | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                      | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                      | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                      | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+              fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "order", count := 3 } then
+                  if 1 = j then
+                    program.value 26
+                      [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat n, Value.nat d,
+                        Value.nat rs.length]
+                  else some (Value.nat 0)
+                else some Value.none
+              | x => some Value.none
+          else some (Value.nat 0)
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.nat (yesCode rs w n d rs.length))
+LinearMain651.lean:70:73: error: unsolved goals
+case pos
+n : Nat
+rs : List (List S)
+D d : Nat
+w : List S
+hD : D > 0
+hd : d > 0
+hr : RowShape rs n
+hw : w.length = rs.length
+hg : VecGood w
+vr : program.value 23 [matV rs, Value.nat n, Value.nat rs.length] = some (Value.nat 1)
+vw : program.value 22 [rowV w, Value.nat rs.length] = some (Value.nat 1)
+vn : program.value 27 [matV rs, rowV w, Value.nat rs.length, Value.nat n] = some (Value.nat (noCode rs w rs.length n))
+vc :
+  program.value 25 [matV rs, rowV w, Value.nat n, Value.nat rs.length, enc zeroS] =
+    some (enc (colAcc rs w n rs.length zeroS))
+hD0 : D ≠ 0
+hd0 : d ≠ 0
+h : noCode rs w rs.length n = 1
+h2 : Signed641.compare (colAcc rs w n rs.length zeroS) zeroS = 1
+⊢ (((program.value 23 [Value.tuple (List.map rowV rs), Value.nat n, Value.nat rs.length]).bind fun x =>
+          some
+            (match PrimOp.compare, x, Value.nat 1 with
+              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+              | PrimOp.compare, Value.nat x, Value.nat y =>
+                (compareQuote x y,
+                  Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                    (Value.tuple []))
+              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "order", count := 3 } then
+          if 1 = j then
+            ((program.value 22 [Value.tuple (List.map enc w), Value.nat rs.length]).bind fun x =>
+                  some
+                    (match PrimOp.compare, x, Value.nat 1 with
+                      | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                      | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                      | PrimOp.compare, Value.nat x, Value.nat y =>
+                        (compareQuote x y,
+                          Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                            (Value.tuple []))
+                      | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                      | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                      | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                      | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                      | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                      | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                      | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                      | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                      | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                      | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                      | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                      | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                      | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                      | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                      | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                      | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                      | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+              fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "order", count := 3 } then
+                  if 1 = j then
+                    ((program.value 27
+                              [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat rs.length,
+                                Value.nat n]).bind
+                          fun x =>
+                          some
+                            (match PrimOp.compare, x, Value.nat 1 with
+                              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                              | PrimOp.compare, Value.nat x, Value.nat y =>
+                                (compareQuote x y,
+                                  Value.case { name := "order", count := 3 }
+                                    (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+                      fun x =>
+                      match x with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          if 1 = j then
+                            (((program.value 25
+                                          [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat n,
+                                            Value.nat rs.length, enc (S.pos 0)]).bind
+                                      fun v => some [v, enc (S.pos 0)]).bind
+                                  (program.value 8)).bind
+                              fun x =>
+                              match x with
+                              | Value.case c' j v =>
+                                if c' = { name := "order", count := 3 } then
+                                  if 1 = j then some (Value.nat 0) else some (Value.nat 2)
+                                else some Value.none
+                              | x => some Value.none
+                          else some (Value.nat 0)
+                        else some Value.none
+                      | x => some Value.none
+                  else some (Value.nat 0)
+                else some Value.none
+              | x => some Value.none
+          else some (Value.nat 0)
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.nat (if Signed641.compare (colAcc rs w n rs.length (S.pos 0)) (S.pos 0) = 1 then 0 else 2))
+
+case neg
+n : Nat
+rs : List (List S)
+D d : Nat
+w : List S
+hD : D > 0
+hd : d > 0
+hr : RowShape rs n
+hw : w.length = rs.length
+hg : VecGood w
+vr : program.value 23 [matV rs, Value.nat n, Value.nat rs.length] = some (Value.nat 1)
+vw : program.value 22 [rowV w, Value.nat rs.length] = some (Value.nat 1)
+vn : program.value 27 [matV rs, rowV w, Value.nat rs.length, Value.nat n] = some (Value.nat (noCode rs w rs.length n))
+vc :
+  program.value 25 [matV rs, rowV w, Value.nat n, Value.nat rs.length, enc zeroS] =
+    some (enc (colAcc rs w n rs.length zeroS))
+hD0 : D ≠ 0
+hd0 : d ≠ 0
+h : noCode rs w rs.length n = 1
+h2 : ¬Signed641.compare (colAcc rs w n rs.length zeroS) zeroS = 1
+⊢ (((program.value 23 [Value.tuple (List.map rowV rs), Value.nat n, Value.nat rs.length]).bind fun x =>
+          some
+            (match PrimOp.compare, x, Value.nat 1 with
+              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+              | PrimOp.compare, Value.nat x, Value.nat y =>
+                (compareQuote x y,
+                  Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                    (Value.tuple []))
+              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "order", count := 3 } then
+          if 1 = j then
+            ((program.value 22 [Value.tuple (List.map enc w), Value.nat rs.length]).bind fun x =>
+                  some
+                    (match PrimOp.compare, x, Value.nat 1 with
+                      | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                      | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                      | PrimOp.compare, Value.nat x, Value.nat y =>
+                        (compareQuote x y,
+                          Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                            (Value.tuple []))
+                      | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                      | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                      | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                      | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                      | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                      | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                      | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                      | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                      | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                      | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                      | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                      | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                      | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                      | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                      | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                      | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                      | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+              fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "order", count := 3 } then
+                  if 1 = j then
+                    ((program.value 27
+                              [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat rs.length,
+                                Value.nat n]).bind
+                          fun x =>
+                          some
+                            (match PrimOp.compare, x, Value.nat 1 with
+                              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                              | PrimOp.compare, Value.nat x, Value.nat y =>
+                                (compareQuote x y,
+                                  Value.case { name := "order", count := 3 }
+                                    (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+                      fun x =>
+                      match x with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          if 1 = j then
+                            (((program.value 25
+                                          [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat n,
+                                            Value.nat rs.length, enc (S.pos 0)]).bind
+                                      fun v => some [v, enc (S.pos 0)]).bind
+                                  (program.value 8)).bind
+                              fun x =>
+                              match x with
+                              | Value.case c' j v =>
+                                if c' = { name := "order", count := 3 } then
+                                  if 1 = j then some (Value.nat 0) else some (Value.nat 2)
+                                else some Value.none
+                              | x => some Value.none
+                          else some (Value.nat 0)
+                        else some Value.none
+                      | x => some Value.none
+                  else some (Value.nat 0)
+                else some Value.none
+              | x => some Value.none
+          else some (Value.nat 0)
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.nat (if Signed641.compare (colAcc rs w n rs.length (S.pos 0)) (S.pos 0) = 1 then 0 else 2))
+
+case pos
+n : Nat
+rs : List (List S)
+D d : Nat
+w : List S
+hD : D > 0
+hd : d > 0
+hr : RowShape rs n
+hw : w.length = rs.length
+hg : VecGood w
+vr : program.value 23 [matV rs, Value.nat n, Value.nat rs.length] = some (Value.nat 1)
+vw : program.value 22 [rowV w, Value.nat rs.length] = some (Value.nat 1)
+vn : program.value 27 [matV rs, rowV w, Value.nat rs.length, Value.nat n] = some (Value.nat (noCode rs w rs.length n))
+vc :
+  program.value 25 [matV rs, rowV w, Value.nat n, Value.nat rs.length, enc zeroS] =
+    some (enc (colAcc rs w n rs.length zeroS))
+hD0 : D ≠ 0
+hd0 : d ≠ 0
+h : ¬noCode rs w rs.length n = 1
+h2 : Signed641.compare (colAcc rs w n rs.length zeroS) zeroS = 1
+⊢ (((program.value 23 [Value.tuple (List.map rowV rs), Value.nat n, Value.nat rs.length]).bind fun x =>
+          some
+            (match PrimOp.compare, x, Value.nat 1 with
+              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+              | PrimOp.compare, Value.nat x, Value.nat y =>
+                (compareQuote x y,
+                  Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                    (Value.tuple []))
+              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "order", count := 3 } then
+          if 1 = j then
+            ((program.value 22 [Value.tuple (List.map enc w), Value.nat rs.length]).bind fun x =>
+                  some
+                    (match PrimOp.compare, x, Value.nat 1 with
+                      | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                      | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                      | PrimOp.compare, Value.nat x, Value.nat y =>
+                        (compareQuote x y,
+                          Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                            (Value.tuple []))
+                      | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                      | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                      | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                      | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                      | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                      | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                      | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                      | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                      | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                      | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                      | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                      | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                      | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                      | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                      | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                      | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                      | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+              fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "order", count := 3 } then
+                  if 1 = j then
+                    ((program.value 27
+                              [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat rs.length,
+                                Value.nat n]).bind
+                          fun x =>
+                          some
+                            (match PrimOp.compare, x, Value.nat 1 with
+                              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                              | PrimOp.compare, Value.nat x, Value.nat y =>
+                                (compareQuote x y,
+                                  Value.case { name := "order", count := 3 }
+                                    (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+                      fun x =>
+                      match x with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          if 1 = j then
+                            (((program.value 25
+                                          [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat n,
+                                            Value.nat rs.length, enc (S.pos 0)]).bind
+                                      fun v => some [v, enc (S.pos 0)]).bind
+                                  (program.value 8)).bind
+                              fun x =>
+                              match x with
+                              | Value.case c' j v =>
+                                if c' = { name := "order", count := 3 } then
+                                  if 1 = j then some (Value.nat 0) else some (Value.nat 2)
+                                else some Value.none
+                              | x => some Value.none
+                          else some (Value.nat 0)
+                        else some Value.none
+                      | x => some Value.none
+                  else some (Value.nat 0)
+                else some Value.none
+              | x => some Value.none
+          else some (Value.nat 0)
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg
+n : Nat
+rs : List (List S)
+D d : Nat
+w : List S
+hD : D > 0
+hd : d > 0
+hr : RowShape rs n
+hw : w.length = rs.length
+hg : VecGood w
+vr : program.value 23 [matV rs, Value.nat n, Value.nat rs.length] = some (Value.nat 1)
+vw : program.value 22 [rowV w, Value.nat rs.length] = some (Value.nat 1)
+vn : program.value 27 [matV rs, rowV w, Value.nat rs.length, Value.nat n] = some (Value.nat (noCode rs w rs.length n))
+vc :
+  program.value 25 [matV rs, rowV w, Value.nat n, Value.nat rs.length, enc zeroS] =
+    some (enc (colAcc rs w n rs.length zeroS))
+hD0 : D ≠ 0
+hd0 : d ≠ 0
+h : ¬noCode rs w rs.length n = 1
+h2 : ¬Signed641.compare (colAcc rs w n rs.length zeroS) zeroS = 1
+⊢ (((program.value 23 [Value.tuple (List.map rowV rs), Value.nat n, Value.nat rs.length]).bind fun x =>
+          some
+            (match PrimOp.compare, x, Value.nat 1 with
+              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+              | PrimOp.compare, Value.nat x, Value.nat y =>
+                (compareQuote x y,
+                  Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                    (Value.tuple []))
+              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "order", count := 3 } then
+          if 1 = j then
+            ((program.value 22 [Value.tuple (List.map enc w), Value.nat rs.length]).bind fun x =>
+                  some
+                    (match PrimOp.compare, x, Value.nat 1 with
+                      | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                      | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                      | PrimOp.compare, Value.nat x, Value.nat y =>
+                        (compareQuote x y,
+                          Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                            (Value.tuple []))
+                      | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                      | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                      | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                      | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                      | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                      | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                      | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                      | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                      | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                      | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                      | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                      | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                      | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                      | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                      | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                      | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                      | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+              fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "order", count := 3 } then
+                  if 1 = j then
+                    ((program.value 27
+                              [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat rs.length,
+                                Value.nat n]).bind
+                          fun x =>
+                          some
+                            (match PrimOp.compare, x, Value.nat 1 with
+                              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                              | PrimOp.compare, Value.nat x, Value.nat y =>
+                                (compareQuote x y,
+                                  Value.case { name := "order", count := 3 }
+                                    (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+                      fun x =>
+                      match x with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          if 1 = j then
+                            (((program.value 25
+                                          [Value.tuple (List.map rowV rs), Value.tuple (List.map enc w), Value.nat n,
+                                            Value.nat rs.length, enc (S.pos 0)]).bind
+                                      fun v => some [v, enc (S.pos 0)]).bind
+                                  (program.value 8)).bind
+                              fun x =>
+                              match x with
+                              | Value.case c' j v =>
+                                if c' = { name := "order", count := 3 } then
+                                  if 1 = j then some (Value.nat 0) else some (Value.nat 2)
+                                else some Value.none
+                              | x => some Value.none
+                          else some (Value.nat 0)
+                        else some Value.none
+                      | x => some Value.none
+                  else some (Value.nat 0)
+                else some Value.none
+              | x => some Value.none
+          else some (Value.nat 0)
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.nat 0)
+'LoomE4.Linear651.sig_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Linear651.cell_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Linear651.vec_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Linear651.rows_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.main_yes_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.main_no_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.yes_run_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.no_run_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit status 1

@@ -1,0 +1,96 @@
+LinearCheck651.lean:23:12: error: unsolved goals
+case neg
+rs : List (List S)
+w : List S
+n d : Nat
+hw : n ≤ w.length
+i : Nat
+ih :
+  i ≤ rs.length →
+    (∀ (j : Nat), j < i → n < (nthR rs j).length) →
+      program.value 26 [matV rs, rowV w, Value.nat n, Value.nat d, Value.nat i] = some (Value.nat (yesCode rs w n d i))
+hr : i + 1 ≤ rs.length
+hc : ∀ (j : Nat), j < i + 1 → n < (nthR rs j).length
+gm : (getEvent (matV rs) (Value.nat i)).snd = rowV (nthR rs i)
+gr : (getEvent (rowV (nthR rs i)) (Value.nat n)).snd = enc (nthS (nthR rs i) n)
+hv :
+  program.value 24 [rowV (nthR rs i), rowV w, Value.nat n, enc (S.pos 0)] =
+    some (enc (rowAcc (nthR rs i) w n (S.pos 0)))
+hy : program.value 26 [matV rs, rowV w, Value.nat n, Value.nat d, Value.nat i] = some (Value.nat (yesCode rs w n d i))
+h : ¬Signed641.compare (rowAcc (nthR rs i) w n (S.pos 0)) (Signed641.multiply (nthS (nthR rs i) n) (S.pos d)) = 1
+⊢ 1 = Signed641.compare (rowAcc (nthR rs i) w n (S.pos 0)) (Signed641.multiply (nthS (nthR rs i) n) (S.pos d)) →
+    yesCode rs w n d i = 0
+LinearCheck651.lean:38:12: error: unsolved goals
+case neg
+rs : List (List S)
+w : List S
+m : Nat
+hr : m ≤ rs.length
+hw : m ≤ w.length
+i : Nat
+ih :
+  (∀ (k : Nat), k < m → ∀ (j : Nat), j < i → j < (nthR rs k).length) →
+    program.value 27 [matV rs, rowV w, Value.nat m, Value.nat i] = some (Value.nat (noCode rs w m i))
+hc : ∀ (k : Nat), k < m → ∀ (j : Nat), j < i + 1 → j < (nthR rs k).length
+hv :
+  program.value 25 [matV rs, rowV w, Value.nat i, Value.nat m, enc (S.pos 0)] = some (enc (colAcc rs w i m (S.pos 0)))
+hy : program.value 27 [matV rs, rowV w, Value.nat m, Value.nat i] = some (Value.nat (noCode rs w m i))
+h : ¬Signed641.compare (colAcc rs w i m (S.pos 0)) (S.pos 0) = 1
+⊢ 1 = Signed641.compare (colAcc rs w i m (S.pos 0)) (S.pos 0) → noCode rs w m i = 0
+LinearCheck651.lean:89:41: error: Application type mismatch: The argument
+  trivial
+has type
+  True
+but is expected to have type
+  Good ?m.105
+in the application
+  row_good ?m.102 ?m.103 ?m.104 ?m.105 trivial
+LinearCheck651.lean:90:5: error: Type mismatch: After simplification, term
+  heq
+ has type
+  (match rowAcc (nthR rs i) w n (S.pos 0) with
+    | S.pos n => ↑n
+    | S.neg n => -↑n) =
+    match Signed641.multiply (nthS (nthR rs i) n) (Signed641.fromNat d) with
+    | S.pos n => ↑n
+    | S.neg n => -↑n
+but is expected to have type
+  (LinearWitness.sumN n fun k =>
+      (match nthS w k with
+        | S.pos n => ↑n
+        | S.neg n => -↑n) *
+        match nthS (nthR rs i) k with
+        | S.pos n => ↑n
+        | S.neg n => -↑n) =
+    ↑d *
+      match nthS (nthR rs i) n with
+      | S.pos n => ↑n
+      | S.neg n => -↑n
+LinearCheck651.lean:107:43: error: Application type mismatch: The argument
+  trivial
+has type
+  True
+but is expected to have type
+  Good ?m.104
+in the application
+  col_good ?m.100 ?m.101 ?m.102 ?m.103 ?m.104 trivial
+LinearCheck651.lean:108:5: error: Type mismatch: After simplification, term
+  heq
+ has type
+  (match colAcc rs w i m (S.pos 0) with
+    | S.pos n => ↑n
+    | S.neg n => -↑n) =
+    0
+but is expected to have type
+  (LinearWitness.sumN m fun k =>
+      (match nthS (nthR rs k) i with
+        | S.pos n => ↑n
+        | S.neg n => -↑n) *
+        match nthS w k with
+        | S.pos n => ↑n
+        | S.neg n => -↑n) =
+    0
+'LoomE4.Linear651.yes_rows_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.no_cols_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Linear651.yes_code_sound' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Linear651.no_code_sound' depends on axioms: [propext, sorryAx, Quot.sound]

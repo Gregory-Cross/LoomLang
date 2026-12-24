@@ -1,0 +1,2 @@
+After comparator and before benchmark runs: preserve native 4GiB/60s per start, line8MiB, stderr1MiB, but stream hash cap512MiB (not stored; user authorized long hashed streams). Record every capped/failed/mismatching row distinctly, continue frozen panel, never count nonmatches as passes. Same envelope for solver and both verifier arms. Hand/wrong also same runner for comprehensive logging, no change on outputs. Bench and solver cases already independently frozen; no adaptive tuning.
+Thu Dec 24 20:41:45 UTC 2026
