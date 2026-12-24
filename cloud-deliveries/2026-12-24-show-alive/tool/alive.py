@@ -14,7 +14,7 @@ Nothing here limits a run. The rules are a draft (dot/0563); three of them are o
                                      never: only a name that nothing reads at all lets go)
   --waiting   count|free             do the places kept by waiting calls count?                       (draft: count)
 Output: --json one line; --table every step; --picture the course as text; --svg FILE the course as a drawing;
-  --title TEXT and --says TEXT for the drawing; --limit L the first step that a limit L would refuse."""
+  --title TEXT and --says TEXT for the drawing, --beside adds the course with --last-call go as a line; --limit L the first step that a limit L would refuse."""
 import argparse, json, sys
 if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)      # numbers of any size
 
@@ -281,27 +281,33 @@ def picture(rows, wide=64, high=12):
         t = "".join(next((l for l, e in zip("vcw+", (r[0], r[0] + r[1], sum(r[:3]), sum(r[:4]))) if e * high * 2 >= (2 * h - 1) * top), " ") for r in cols)
         out.append(f"{-(-top * h // high) if h in (high, 1 + high // 2) else '':>8} |{t}".rstrip())
     peak = next(i for i, r in enumerate(cols) if sum(r[:4]) == top)
-    return "\n".join(out + [f"{'0':>8} +{'-' * wide}", " " * 10 + " " * peak + "^ the peak", f"          step 1 to {n};  v values, c open calls, w waiting names, + asked by the step"])
+    return "\n".join(out + [f"{'0':>8} +{'-' * wide}", " " * 10 + " " * peak + "^ the peak", f"          step 1 to {n};  a count, not bytes: v values, c open calls, w waiting names, + asked by the step"])
 
-def drawing(m, rows, title, says):
+def drawing(m, rows, title, says, beside=None):
     """The course as an SVG: four bands, one on the other, the peak marked."""
     from html import escape
     from textwrap import wrap
-    n, top, x0, y0, wide, high = len(rows), m["peak"], 60, 92, 680, 260
+    n, top, x0, y0, wide, high = len(rows), m["peak"], 60, 112, 680, 260
     cols = [max(rows[c * n // k:(c + 1) * n // k], key=lambda r: sum(r[:4])) for k in [min(n, wide // 2)] for c in range(k)]; step = wide / len(cols)
     y = lambda v: y0 + high - v * high / top
     text = lambda x, h, s, size=13, ink="#666666", at="start", more="": f'<text x="{x:.1f}" y="{h:.1f}" font-size="{size}" fill="{ink}" text-anchor="{at}"{more}>{escape(s)}</text>'
-    says = wrap(says, 104); tall = y0 + high + 60 + 19 * len(says)
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 {tall}" font-family="system-ui,sans-serif" role="img"><title>{escape(title)}: peak {top} at step {m["step"]}</title>', f'<rect width="770" height="{tall}" fill="#ffffff"/>', text(20, 28, title, 17, "#191919", more=' font-weight="600"')]
+    says = wrap(says, 104); low = y0 + high + (24 if beside else 0); tall = low + 60 + 19 * len(says)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 {tall}" font-family="system-ui,sans-serif" role="img"><title>{escape(title)}: peak {top} at step {m["step"]}</title>', f'<rect width="770" height="{tall}" fill="#ffffff"/>', text(20, 28, title, 17, "#191919", more=' font-weight="600"'),
+           text(20, 48, "Height: how much is held at that step. A count of things, not bytes. Each picture has its own scale.", 12)]
     at = 20
-    for name, ink in zip(("digits and slots of values made", "calls not finished", "names kept by waiting calls", "asked for by the step"), COLOURS): out += [f'<rect x="{at}" y="44" width="11" height="11" rx="2" fill="{ink}"/>', text(at + 16, 54, name, 12)]; at += 38 + 6.1 * len(name)
+    for name, ink in zip(("digits and list places still held", "unfinished calls", "names kept by calls that wait", "extra for this step"), COLOURS): out += [f'<rect x="{at}" y="64" width="11" height="11" rx="2" fill="{ink}"/>', text(at + 16, 74, name, 12)]; at += 38 + 6.1 * len(name)
     for v in sorted({0, top // 2, top}): out += [f'<path d="M{x0} {y(v):.1f}H{x0 + wide}" stroke="{"#c2c2c2" if v == 0 else "#e7e7e7"}"/>', text(x0 - 8, y(v) + 4, str(v), 12, at="end")]
     for k, ink in enumerate(COLOURS):
         up = "".join(f"H{x0 + i * step:.1f}V{y(sum(r[:k + 1])):.1f}" for i, r in enumerate(cols)); down = "".join(f"H{x0 + (i + 1) * step:.1f}V{y(sum(r[:k])):.1f}" for i, r in reversed(list(enumerate(cols))))
         out.append(f'<path d="M{x0} {y(0):.1f}{up}H{x0 + wide}{down}Z" fill="{ink}"/>')
+    if beside:                                                   # the same run under the other rule for a call in last place, step for step
+        k = len(cols); other = [max(sum(r[:4]) for r in beside[c * n // k:(c + 1) * n // k]) for c in range(k)]
+        out += [f'<path d="M{x0} {y(0):.1f}' + "".join(f"H{x0 + i * step:.1f}V{y(v):.1f}" for i, v in enumerate(other)) + f'H{x0 + wide}" fill="none" stroke="#ffffff" stroke-width="4"/>',
+                f'<path d="M{x0} {y(0):.1f}' + "".join(f"H{x0 + i * step:.1f}V{y(v):.1f}" for i, v in enumerate(other)) + f'H{x0 + wide}" fill="none" stroke="#191919" stroke-width="1.5"/>',
+                f'<path d="M20 {y0 + high + 40}h22" stroke="#191919" stroke-width="1.5"/>', text(48, y0 + high + 44, f"the same run if a call that only hands over is let go: peak {max(other)}", 12)]
     i = next(i for i, r in enumerate(cols) if sum(r[:4]) == top); px = x0 + (i + .5) * step; side = "start" if px < 420 else "end"
     out += [f'<path d="M{px:.1f} {y0 - 5}l-5 -8h10z" fill="#191919"/>', text(px + (10 if side == "start" else -10), y0 - 7, f'peak {top}, at step {m["step"]}', 13, "#191919", side, ' font-weight="600"')]
-    out += [text(x0, y0 + high + 18, "step 1", 12), text(x0 + wide, y0 + high + 18, f"step {n}", 12, at="end")] + [text(20, y0 + high + 48 + 19 * i, s, 14, "#191919") for i, s in enumerate(says)]
+    out += [text(x0, y0 + high + 18, "step 1", 12), text(x0 + wide, y0 + high + 18, f"step {n}", 12, at="end")] + [text(20, low + 48 + 19 * i, s, 14, "#191919") for i, s in enumerate(says)]
     return "\n".join(out + ["</svg>", ""])
 
 def main():
@@ -309,7 +315,7 @@ def main():
     a.add_argument("start", nargs="?"); a.add_argument("record", nargs="?"); a.add_argument("-h", "--help", action="store_true")
     a.add_argument("--last-call", choices=("keep", "go", "go-not-first"), default="keep"); a.add_argument("--unread", choices=("keep", "drop", "never"), default="keep"); a.add_argument("--waiting", choices=("count", "free"), default="count")
     for o in ("--json", "--table", "--picture"): a.add_argument(o, action="store_true")
-    a.add_argument("--svg"); a.add_argument("--title", default=""); a.add_argument("--says", default=""); a.add_argument("--limit", type=int)
+    a.add_argument("--svg"); a.add_argument("--beside", action="store_true"); a.add_argument("--title", default=""); a.add_argument("--says", default=""); a.add_argument("--limit", type=int)
     o = a.parse_args()
     if o.help or not o.record: print(__doc__); sys.exit(0 if o.help else 2)
     try:
@@ -330,6 +336,6 @@ def main():
         print(f"A limit of {o.limit} would " + (f"stop it at step {hit} ({w.rows[hit - 1][4]}), which needs {sum(w.rows[hit - 1][:4])}." if hit else "not be noticed."))
     if o.picture: print(picture(w.rows))
     if o.svg:
-        with open(o.svg, "w", encoding="utf-8") as f: f.write(drawing(m, w.rows, o.title or start["start"], o.says))
+        with open(o.svg, "w", encoding="utf-8") as f: f.write(drawing(m, w.rows, o.title or start["start"], o.says, Walk(start, lines(o.record), last="go").run().rows if o.beside else None))
 
 if __name__ == "__main__": main()
