@@ -1,0 +1,137 @@
+Mutant-top-incoming-carry.lean:95:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑(sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).actions
+ b := ↑(sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+        (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).digits.length
+Mutant-top-incoming-carry.lean:117:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  q ≥ 0
+  o ≥ 0
+  n ≥ 0
+  m ≥ 0
+  k ≥ 0
+  j ≥ 0
+  i ≥ 0
+  2*i - j - k - m ≤ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  2*e + f ≥ 0
+  4*e + 2*f + 2*g + j + k + m - n - 2*o - 2*q ≥ 1
+  b ≥ 0
+  b - 2*e - f - g - i ≤ 0
+  a ≥ 0
+where
+ a := ↑ds.length
+ b := ↑(2 ^ xs.length) *
+  ↑(bit (sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).carry +
+      bit (sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).oldTop)
+ e := ↑(value xs)
+ f := ↑(bit x)
+ g := ↑(value (List.map (invert s) ds))
+ i := ↑(bit (column p (invert s d) c).snd)
+ j := ↑(bit p)
+ k := ↑(bit (invert s d))
+ m := ↑(bit c)
+ n := ↑(bit (column p (invert s d) (if xs.isEmpty = true then false else c)).fst)
+ o := ↑(value
+    (sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+        (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).digits)
+ q := ↑(2 ^ xs.length) *
+  ↑(bit
+        (sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+            (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).carry +
+      bit
+        (sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+            (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).oldTop)
+Mutant-top-incoming-carry.lean:134:6: error: Type mismatch
+  ih ds x (column p (invert s d) c).snd (column p (invert s d) c).fst h
+has type
+  (sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).sign =
+    lastBit (sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).digits
+      (column p (invert s d) c).fst
+but is expected to have type
+  (sweep s (x :: xs) (d :: ds) p c l).sign = lastBit (sweep s (x :: xs) (d :: ds) p c l).digits l
+Mutant-top-incoming-carry.lean:820:23: error: Application type mismatch: The argument
+  h.right.left
+has type
+  List.map ColumnEvent.written (sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).events =
+    (sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).digits
+but is expected to have type
+  List.map ColumnEvent.written
+      (sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+          (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).events =
+    (sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+        (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).digits
+in the application
+  And.intro h.right.left
+Mutant-top-incoming-carry.lean:820:17: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  b ≥ 0
+  b - e ≥ 1
+  a ≥ 0
+where
+ a := ↑(sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).actions
+ b := ↑(sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+      (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).actions
+ e := ↑(sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+        (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).events.length
+Mutant-top-incoming-carry.lean:824:17: error: Tactic `rfl` failed: Expected the goal to be a binary relation
+
+Hint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`
+
+case cons.cons.inl
+s x : Bool
+xs : List Bool
+ih :
+  ∀ (ds : List Bool) (p c l : Bool),
+    let r := sweep s xs ds p c l;
+    r.events.length = r.actions ∧
+      List.map ColumnEvent.written r.events = r.digits ∧ ∀ (e : ColumnEvent), e ∈ r.events → e.localOK
+p c l d : Bool
+ds : List Bool
+h :
+  let r := sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst;
+  r.events.length = r.actions ∧
+    List.map ColumnEvent.written r.events = r.digits ∧ ∀ (e : ColumnEvent), e ∈ r.events → e.localOK
+⊢ { old := x, shifted := p, divisor := d, incoming := c,
+      written := (column p (invert s d) (if xs.isEmpty = true then false else c)).fst,
+      outgoing := (column p (invert s d) (if xs.isEmpty = true then false else c)).snd, subMode := s }.localOK
+Mutant-top-incoming-carry.lean:825:22: error: Application type mismatch: The argument
+  he
+has type
+  e ∈
+    (sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+        (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).events
+but is expected to have type
+  e ∈ (sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).events
+in the application
+  h.right.right e he
+[(0, 1, 0, 0, 6), (1, 1, 0, 1, 6), (2, 1, 1, 1, 9), (3, 3, 0, 3, 9)]
+
+... final lines ...
+p c l d : Bool
+ds : List Bool
+h :
+  let r := sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst;
+  r.events.length = r.actions ∧
+    List.map ColumnEvent.written r.events = r.digits ∧ ∀ (e : ColumnEvent), e ∈ r.events → e.localOK
+⊢ { old := x, shifted := p, divisor := d, incoming := c,
+      written := (column p (invert s d) (if xs.isEmpty = true then false else c)).fst,
+      outgoing := (column p (invert s d) (if xs.isEmpty = true then false else c)).snd, subMode := s }.localOK
+Mutant-top-incoming-carry.lean:825:22: error: Application type mismatch: The argument
+  he
+has type
+  e ∈
+    (sweep s xs ds x (column p (invert s d) (if xs.isEmpty = true then false else c)).snd
+        (column p (invert s d) (if xs.isEmpty = true then false else c)).fst).events
+but is expected to have type
+  e ∈ (sweep s xs ds x (column p (invert s d) c).snd (column p (invert s d) c).fst).events
+in the application
+  h.right.right e he
+[(0, 1, 0, 0, 6), (1, 1, 0, 1, 6), (2, 1, 1, 1, 9), (3, 3, 0, 3, 9)]

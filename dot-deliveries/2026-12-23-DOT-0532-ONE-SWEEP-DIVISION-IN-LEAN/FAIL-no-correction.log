@@ -1,0 +1,87 @@
+Mutant-no-correction.lean:358:13: warning: Variable name `sgn` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _sgn
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Mutant-no-correction.lean:397:28: error: Application type mismatch: The argument
+  h.right.right.right
+has type
+  value (correct sgn old ds false).digits < value ds
+but is expected to have type
+  value (correct false old ds false).digits < value ds
+in the application
+  And.intro h.right.right.right
+Mutant-no-correction.lean:397:49: error: Application type mismatch: The argument
+  h.left
+has type
+  (correct sgn old ds false).digits.length = ds.length
+but is expected to have type
+  (correct false old ds false).digits.length = ds.length
+in the application
+  And.intro h.left
+Mutant-no-correction.lean:397:18: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑(value (correct sgn old ds false).digits)
+in the target expression
+  ↑(value ds) * ↑(value q) + ↑(value (correct false old ds false).digits) =
+    ↑(value ds) * ↑(value q) + (signed old sgn + if sgn = true then ↑(value ds) else 0)
+
+ds old q : List Bool
+sgn : Bool
+hlen : old.length = ds.length + 1
+hs : sgn = lastBit old false
+lo : -↑(value ds) ≤ signed old sgn
+hi : signed old sgn < ↑(value ds)
+h :
+  have r := correct sgn old ds false;
+  r.digits.length = ds.length ∧
+    r.actions = ds.length ∧
+      (↑(value r.digits) = signed old sgn + if sgn = true then ↑(value ds) else 0) ∧ value r.digits < value ds
+⊢ ↑(value ds) * ↑(value q) + ↑(value (correct false old ds false).digits) =
+    ↑(value ds) * ↑(value q) + (signed old sgn + if sgn = true then ↑(value ds) else 0)
+Mutant-no-correction.lean:756:20: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 1
+  a ≥ 0
+where
+ a := ↑(sigWidth q)
+ b := ↑(sigWidth (correct sgn old ds false).digits)
+Mutant-no-correction.lean:756:20: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+where
+ a := ↑(sigWidth q)
+Mutant-no-correction.lean:881:4: error: Type mismatch
+  (correction_trace sgn old ds false).left
+has type
+  (correct sgn old ds false).events.length = (correct sgn old ds false).actions
+but is expected to have type
+  (correct sgn old ds false).events.length = (correct false old ds false).actions
+Mutant-no-correction.lean:1030:8: error: unsolved goals
+case nil
+ds old q : List Bool
+sgn : Bool
+⊢ (correct false old ds false).digits = (correct sgn old ds false).digits
+[(0, 1, 0, 1, 6), (1, 1, 1, 0, 6), (2, 1, 2, 1, 9), (3, 3, 1, 0, 9)]
+
+... final lines ...
+where
+ a := ↑(sigWidth q)
+ b := ↑(sigWidth (correct sgn old ds false).digits)
+Mutant-no-correction.lean:756:20: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+where
+ a := ↑(sigWidth q)
+Mutant-no-correction.lean:881:4: error: Type mismatch
+  (correction_trace sgn old ds false).left
+has type
+  (correct sgn old ds false).events.length = (correct sgn old ds false).actions
+but is expected to have type
+  (correct sgn old ds false).events.length = (correct false old ds false).actions
+Mutant-no-correction.lean:1030:8: error: unsolved goals
+case nil
+ds old q : List Bool
+sgn : Bool
+⊢ (correct false old ds false).digits = (correct sgn old ds false).digits
+[(0, 1, 0, 1, 6), (1, 1, 1, 0, 6), (2, 1, 2, 1, 9), (3, 3, 1, 0, 9)]

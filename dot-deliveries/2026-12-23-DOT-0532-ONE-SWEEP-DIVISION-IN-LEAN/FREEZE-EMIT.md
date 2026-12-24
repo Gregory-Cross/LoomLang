@@ -1,0 +1,1 @@
+Before executing emission replay: retain the already-frozen same exact three panels and all original width/count/trace checks. Add comparison of direct-emission two-pass output to one-pass retained output (both normalized digit lists and their respective exact action counts). No new generated inputs or outcome-selected cases. Expected all pass.

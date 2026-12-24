@@ -1,0 +1,111 @@
+Mutant-wrong-quotient-sign.lean:406:4: error: 'change' tactic failed, pattern
+  ↑(value ds) * ↑(value r.q) + ↑(value r.r) =
+      foldDigits (2 * (↑(value ds) * ↑(value q) + residue ds old sgn) + ↑(bit x)) xs ∧
+    value r.r < value ds ∧
+      r.q.length = q.length + (x :: xs).length ∧
+        r.r.length = ds.length ∧ s.actions + 1 + r.actions = (x :: xs).length * (ds.length + 2) + ds.length
+is not definitionally equal to target
+  ↑(value ds) *
+          ↑(value
+              (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).q) +
+        ↑(value
+            (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).r) =
+      foldDigits (2 * (↑(value ds) * ↑(value q) + residue ds old sgn) + ↑(bit x)) xs ∧
+    value (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).r <
+        value ds ∧
+      (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).q.length =
+          q.length + (x :: xs).length ∧
+        (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).r.length =
+            ds.length ∧
+          (round ds old sgn x).actions + 1 +
+              (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign
+                  ((round ds old sgn x).sign :: q)).actions =
+            (x :: xs).length * (ds.length + 2) + ds.length
+Mutant-wrong-quotient-sign.lean:765:4: error: 'change' tactic failed, pattern
+  ((let __src := (roundsNote ds xs s.digits s.sign (z :: q) w).result;
+      { q := __src.q, r := __src.r,
+        actions := s.actions + 1 + (roundsNote ds xs s.digits s.sign (z :: q) w).result.actions }) =
+      let __src := rounds ds xs s.digits s.sign (z :: q);
+      { q := __src.q, r := __src.r, actions := s.actions + 1 + (rounds ds xs s.digits s.sign (z :: q)).actions }) ∧
+    ?m.127 ∧ ?m.128
+is not definitionally equal to target
+  {
+        q :=
+          (roundsNote ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((!(round ds old sgn x).sign) :: q)
+                (if qw > 0 then qw + 1 else bit !(round ds old sgn x).sign)).result.q,
+        r :=
+          (roundsNote ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((!(round ds old sgn x).sign) :: q)
+                (if qw > 0 then qw + 1 else bit !(round ds old sgn x).sign)).result.r,
+        actions :=
+          (round ds old sgn x).actions + 1 +
+            (roundsNote ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((!(round ds old sgn x).sign) :: q)
+                  (if qw > 0 then qw + 1 else bit !(round ds old sgn x).sign)).result.actions } =
+      { q := (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).q,
+        r := (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).r,
+        actions :=
+          (round ds old sgn x).actions + 1 +
+            (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign
+                ((round ds old sgn x).sign :: q)).actions } ∧
+    (roundsNote ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((!(round ds old sgn x).sign) :: q)
+            (if qw > 0 then qw + 1 else bit !(round ds old sgn x).sign)).qw =
+        sigWidth
+          (roundsNote ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((!(round ds old sgn x).sign) :: q)
+                (if qw > 0 then qw + 1 else bit !(round ds old sgn x).sign)).result.q ∧
+      (roundsNote ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((!(round ds old sgn x).sign) :: q)
+            (if qw > 0 then qw + 1 else bit !(round ds old sgn x).sign)).rwid =
+        sigWidth
+          (roundsNote ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((!(round ds old sgn x).sign) :: q)
+                (if qw > 0 then qw + 1 else bit !(round ds old sgn x).sign)).result.r
+Mutant-wrong-quotient-sign.lean:882:17: error: unsolved goals
+case cons
+ds : List Bool
+x : Bool
+xs : List Bool
+ih : ∀ (old q : List Bool) (sgn : Bool), (roundActions ds xs old sgn).length = (rounds ds xs old sgn q).actions
+old q : List Bool
+sgn : Bool
+s : Sweep := round ds old sgn x
+h :
+  have r := sweep (!sgn) old (ds ++ [false]) x (!sgn) false;
+  r.events.length = r.actions ∧
+    List.map ColumnEvent.written r.events = r.digits ∧ ∀ (e : ColumnEvent), e ∈ r.events → e.localOK
+z : (roundActions ds xs s.digits s.sign).length = (rounds ds xs s.digits s.sign ((!s.sign) :: q)).actions
+h1 : s.events.length = s.actions
+⊢ s.actions + 1 + (rounds ds xs s.digits s.sign ((!s.sign) :: q)).actions =
+    (round ds old sgn x).actions + 1 +
+      (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).actions
+Mutant-wrong-quotient-sign.lean:1037:4: error: Type mismatch
+  h
+has type
+  let trace := roundActions ds xs s.digits s.sign;
+  let out := rounds ds xs s.digits s.sign ((!s.sign) :: q);
+  out.q = (qTrace trace).reverse ++ (!s.sign) :: q ∧ out.r = rTrace trace
+but is expected to have type
+  (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).q =
+      (qTrace (roundActions ds xs (round ds old sgn x).digits (round ds old sgn x).sign)).reverse ++
+        (!(round ds old sgn x).sign) :: q ∧
+    (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).r =
+      rTrace (roundActions ds xs (round ds old sgn x).digits (round ds old sgn x).sign)
+[(0, 1, 1, 0, 6), (1, 1, 0, 0, 6), (2, 1, 1, 0, 9), (3, 3, 0, 0, 9)]
+
+... final lines ...
+  r.events.length = r.actions ∧
+    List.map ColumnEvent.written r.events = r.digits ∧ ∀ (e : ColumnEvent), e ∈ r.events → e.localOK
+z : (roundActions ds xs s.digits s.sign).length = (rounds ds xs s.digits s.sign ((!s.sign) :: q)).actions
+h1 : s.events.length = s.actions
+⊢ s.actions + 1 + (rounds ds xs s.digits s.sign ((!s.sign) :: q)).actions =
+    (round ds old sgn x).actions + 1 +
+      (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).actions
+Mutant-wrong-quotient-sign.lean:1037:4: error: Type mismatch
+  h
+has type
+  let trace := roundActions ds xs s.digits s.sign;
+  let out := rounds ds xs s.digits s.sign ((!s.sign) :: q);
+  out.q = (qTrace trace).reverse ++ (!s.sign) :: q ∧ out.r = rTrace trace
+but is expected to have type
+  (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).q =
+      (qTrace (roundActions ds xs (round ds old sgn x).digits (round ds old sgn x).sign)).reverse ++
+        (!(round ds old sgn x).sign) :: q ∧
+    (rounds ds xs (round ds old sgn x).digits (round ds old sgn x).sign ((round ds old sgn x).sign :: q)).r =
+      rTrace (roundActions ds xs (round ds old sgn x).digits (round ds old sgn x).sign)
+[(0, 1, 1, 0, 6), (1, 1, 0, 0, 6), (2, 1, 1, 0, 9), (3, 3, 0, 0, 9)]

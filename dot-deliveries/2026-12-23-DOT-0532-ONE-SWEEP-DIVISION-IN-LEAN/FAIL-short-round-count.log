@@ -1,0 +1,88 @@
+Mutant-short-round-count.lean:519:2: error: Type mismatch
+  h
+has type
+  have o := onePass (List.take (ds.length - 1) n) (List.drop (ds.length - 1) n) ds;
+  value n.reverse = value ds * value o.q + value o.r ∧
+    value o.r < value ds ∧
+      o.q.length = n.length - ds.length + 1 ∧
+        o.r.length = ds.length ∧ o.actions = ds.length + 1 + (n.length - ds.length + 1) * (ds.length + 2) + ds.length
+but is expected to have type
+  let o := divide n ds;
+  let K := n.length - ds.length + 1;
+  let B := ds.length + 1;
+  value n.reverse = value ds * value o.q + value o.r ∧
+    value o.r < value ds ∧ o.q.length = K ∧ o.r.length = ds.length ∧ o.actions = B + K * (B + 1) + ds.length
+Mutant-short-round-count.lean:785:9: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.40 = ?m.40
+but is expected to have type
+  { q := (rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false []).q,
+      r := (rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false []).r,
+      actions :=
+        (List.take (ds.length - 1) n).length + 2 +
+          (rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false
+              []).actions } =
+    {
+      q :=
+        (rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false
+            []).q,
+      r :=
+        (rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false
+            []).r,
+      actions :=
+        (List.take (ds.length - 1) n).length + 2 +
+          (rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false
+              []).actions }
+in the application
+  And.intro rfl
+Mutant-short-round-count.lean:899:2: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  a ≥ 0
+where
+ a := ↑(List.take (ds.length - 1) n).length
+ b := ↑(rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false
+      []).actions
+ c := ↑(rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false []).actions
+Mutant-short-round-count.lean:1054:2: error: Type mismatch: After simplification, term
+  roundActions_decode ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) [] false
+ has type
+  (rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false []).q =
+      (qTrace
+          (roundActions ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false])
+            false)).reverse ∧
+    (rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false []).r =
+      rTrace (roundActions ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false)
+but is expected to have type
+  (rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false []).q =
+      (qTrace
+          (roundActions ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false])
+            false)).reverse ∧
+    (rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false []).r =
+      rTrace (roundActions ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false)
+[(0, 1, 0, 0, 3), (1, 1, 0, 0, 3), (2, 1, 1, 0, 6), (3, 3, 0, 1, 5)]
+
+... final lines ...
+ b := ↑(rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false
+      []).actions
+ c := ↑(rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false []).actions
+Mutant-short-round-count.lean:1054:2: error: Type mismatch: After simplification, term
+  roundActions_decode ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) [] false
+ has type
+  (rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false []).q =
+      (qTrace
+          (roundActions ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false])
+            false)).reverse ∧
+    (rounds ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false []).r =
+      rTrace (roundActions ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false)
+but is expected to have type
+  (rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false []).q =
+      (qTrace
+          (roundActions ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false])
+            false)).reverse ∧
+    (rounds ds (List.drop (ds.length - 1) n).dropLast (load (List.take (ds.length - 1) n) [false, false]) false []).r =
+      rTrace (roundActions ds (List.drop (ds.length - 1) n) (load (List.take (ds.length - 1) n) [false, false]) false)
+[(0, 1, 0, 0, 3), (1, 1, 0, 0, 3), (2, 1, 1, 0, 6), (3, 3, 0, 1, 5)]
