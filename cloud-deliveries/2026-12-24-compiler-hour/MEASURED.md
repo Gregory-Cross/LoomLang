@@ -63,11 +63,11 @@ The twins are somewhat favoured: they neither count a price nor pay for reading 
 
 | | Time | Record |
 |---|---:|---:|
-| evaluator | about 150 s: from the program's page, NOT RUN to its end here | 6,460,543,317 bytes, the same |
+| evaluator | 166 s (one run, other jobs beside; the page says about 150) | 6,460,543,317 bytes, 2,617,678 lines |
 | compiled, with record, sent to a reader that counts | 47 s (one run, other jobs beside; the page says 35) | 6,460,543,317 bytes |
 | *trial:* compiled, answer and price only | **0.91 and 0.94 s** (two runs) | one line |
 
-Answer and price of the trial are those of the page.
+Answer and price are the same in all three. That the two long records are equal byte by byte stands on the program's page; here only their lengths were compared.
 
 **Packed, the record is small.** `gzip -1` makes 55.5 MB into 4.4 (program 12, 0.23 s), 308 into 26, 34 into 3.3, 35 into 3.0; `xz -1` makes the 55.5 into 1.2 in 0.75 s. So disk alone is no reason to give up the record; time is.
 
