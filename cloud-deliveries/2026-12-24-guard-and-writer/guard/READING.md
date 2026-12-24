@@ -28,7 +28,18 @@ So `E3-guard.patch` **takes the place of `e3/06`**; it goes on `e3/05`. The pins
 | the comparison with the files | another program on the shelf |
 | the pins | a theorem that says less, when somebody writes the numbers anew without reading. The check tries this for each fault with "mended" in its title |
 
-@@RUNS@@
+## The runs
+
+| | Edition 3 | Edition 4 |
+|---|---|---|
+| from nothing, one thread | [passed](logs/fresh-e3.txt), 9 min 39 s | [passed](logs/fresh-e4.txt), 8 min 22 s |
+| the folder's own planted files | [68 of 68](logs/faults-e3.txt): 67 noticed, the honest one passes | [36 of 36](logs/faults-e4.txt): 35 and one |
+| the pins, with the numbers written anew | object to every fault with "mended" in its title | the same |
+| faults of `E3`, 38 of them and the two new ones NOT RUN before | [45 of 45](logs/faults-E3-folder.txt), and the control passes | |
+
+Other work ran beside these, so the times are upper bounds.
+
+**Every file of the earlier sessions** ([everyfile.py](everyfile.py), [log](logs/every-file.txt)): 61 runs, 27 honest and 33 wrong, and one that is known to pass (below). 8 of them are mine. All honest ones pass, `h-same` too, which each guard before refused. All wrong ones are noticed. For the honest files the kernel read only the changed modules again.
 
 ## What no check in the folder notices
 
@@ -38,7 +49,7 @@ It stands in the README of `E3-shelf`:
 - **What a proof file does to compiled files or to Lean** while it is built.
 - **A changed file of the shelf together with a proof file that meddles with the reader.** I tried it: it passes (`o-json-and-reader`).
 
-The way round the fingerprints that guards-last-lines feared, a module named `Std`, doesn't work: @@STD@@
+The way round the fingerprints that guards-last-lines feared, a module named `Std`, doesn't work: Lean then looks for all of its `Std` there, and the build stops.
 
 ## Whoever adds a program
 
