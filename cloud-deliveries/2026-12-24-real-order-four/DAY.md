@@ -8,7 +8,7 @@ PROPOSED. Nobody goes on after a point that isn't met. Each row gets a note of w
 |---|---|---|---|---|---|
 | 1 | reader | reads what only its author has read: REPORT.md says what that is, and once the digests of the eight patches | a verdict with the digests | reading | nothing has happened yet |
 | 2 | coordinator | looks up the record of the decision that `L` goes | its file name, for row 8 and for FREEZE.md. The page of this series has the SHA-256 `a34917ad720f6a7dc2c28fc35ec180ebc576fbc53275b8f19bf990c962f4e02d` | reading | nothing has happened yet |
-| 3 | writer | INSTALL A to E, 0 and 1 | `30 OK`, `8 OK`; each step `committed`; no `RECORD NAME` | 5 min | "Back" in INSTALL. Nothing is pushed |
+| 3 | writer | INSTALL A to C, 0 and 1 | `14 OK`, `8 OK`; each step `committed`; no `RECORD NAME` | 5 min | "Back" in INSTALL. Nothing is pushed |
 | 4 | writer | INSTALL 2 and 3 | `$BAD` is 0; two files in the last commit | 1 min, without builds and source gate | the same |
 | 5 | owner | yes or no to the source gate's new number | the number stands in the answer | reading | the same |
 | 6 | writer | INSTALL 4, the five tests first | every exit 0; each row without a whole command has its command and its last line in the note | 13 min, without the rows with a plan | the same. Stop at the first page fault |
@@ -47,7 +47,7 @@ $SEEN = @(git -C "$WORK/seen" rev-list --reverse "$BASE..$COMMIT")[7]; $SEEN    
 git -C "$WORK/seen" diff --stat $SEEN $COMMIT      # compiler/m2/development/stream_reference.py and reference/ocaml/run.py; with the row on L also docs/design/DECISIONS.md; and seven files in docs/start
 git -C "$WORK/seen" diff $SEEN $COMMIT -- . ':!docs/start'      # only sizes, digests and that row
 git -C "$WORK/seen" rev-parse --short=7 "${COMMIT}:docs/start"      # 58fd292: the run sheet as it was read
-Whole $SEEN                                                           # C2880A603CB36F4200D414D32F986FDC44B198F8D4B1C947B7AB0494A77E551E: the bytes of all patches as they were read
+Whole $SEEN                                                           # C72478BFF9C883EFECED05410BF4B22A4A62ACEAFE86C87EFB9EEFEF70FBDE4D: the bytes of all patches as they were read
 ```
 
 Block 11:

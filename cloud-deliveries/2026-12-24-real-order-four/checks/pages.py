@@ -26,7 +26,7 @@ Paste this block first. **In every new window: paste it again**, with the same c
 
 ```powershell both
 if (-not $ROOT) { $ROOT = 'C:\LoomBuild\e4' }                        # a new folder outside the team's repository: no blank in its path, at most 60 characters
-$MAIN = 'c6ef29ca759246421c4fe2946d47aae9620f1528'
+$MAIN = '8ba9ad8342462a56fa6176ba742d27f7528db4ee'
 $BRANCH = 'claude/cloud-2026-12-24-real-order-four'
 $DIR = 'cloud-deliveries/2026-12-24-real-order-four'
 $FORM = 'series'
@@ -49,10 +49,9 @@ if (Test-Path $REPO) { Set-Location $REPO; git status --short; git log --oneline
 | Lost in | Do this, and go on |
 |---|---|
 | A, B | delete `$ROOT`; from the first line of A |
-| C, E, 1, 6 | the reset; with the first line whose commit isn't in |
-| D | the reset; `Again $PRE`; from the first line of D |
-| 0 | `Again $WORK`; from the first line of 0 |
-| 2, or 3 before its commit | the reset; `Again $W; Again $N; Copy-Item -Recurse "$PRE/2-probe" "$W/main-probe"` (the same image); from the first line of 2 |
+| C, 1, 6 | the reset; with the first line whose commit isn't in |
+| 0 | `Again $WORK; Again $PRE`; from the first line of 0 |
+| 2, or 3 before its commit | the reset; `Again $W; Again $N`; from the first line of 2 |
 | 3 after its commit, 4 | `Again $N`; from the first line of 4 |
 | 5, 7 | its first line |
 
@@ -63,13 +62,13 @@ if (Test-Path $REPO) { Set-Location $REPO; git status --short; git log --oneline
 ```powershell both
 New-Item -ItemType Directory $ROOT, $PRE | Out-Null
 git clone -q --branch main https://github.com/Gregory-Cross/LoomLang.git $REPO; Set-Location $REPO
-git rev-parse HEAD                                                    # c6ef29ca759246421c4fe2946d47aae9620f1528. Another one: main has moved, stop
+git rev-parse HEAD                                                    # 8ba9ad8342462a56fa6176ba742d27f7528db4ee. Another one: main has moved, stop
 git fetch -q origin $BRANCH; $A = git rev-parse FETCH_HEAD; $A        # 40 characters
 git archive --format=zip -o "$ROOT/d.zip" $A $DIR; $LASTEXITCODE      # 0
 Py -m zipfile -e "$ROOT/d.zip" "$ROOT/d"; $LASTEXITCODE               # 0
-Sums "$P/before"                                                      # 30 OK
+Sums "$P/before"                                                      # 14 OK
 Sums "$P/$FORM"                                                       # 8 OK
-Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
+Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
 ```
 
 ## B. Name and address for the commits
@@ -94,63 +93,7 @@ git config user.useConfigOnly true; git config commit.gpgsign false   # nothing
 foreach ($V in 'GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT') { git var $V; @(git log $MAIN --format='%ae%n%ce') -ccontains ((git var $V) -replace '^.*<(.*)>.*$', '$1') }      # twice your name and address, each followed by True. With False don't go on: do B again
 ```
 
-## C. The shelf
-
-```powershell both
-'01', '02', '03', '05' | ForEach-Object { Put $_ }; git write-tree    # 83b67c04b6603b5fa468591e1ad50a55d9e33654
-Commit 'shelf'                                                        # committed shelf eea7147 a036be5 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
-```
-
-```powershell pc
-Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0
-```
-
-## D. The faster evaluator
-
-Hold the build slot and the run slot. The old probe image comes first, since after the patches it can't be built any more.
-
-```powershell pc
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/0-probe" --probe; $LASTEXITCODE         # a path, then 0
-```
-
-```powershell both
-Put '06'; git write-tree                                              # 46fdce8ae1e690ff4e0a686bc5b618a5ee02adad
-```
-
-**The first two builds must end with 1 this once**, since nobody has written down their digests yet. The second pair shows that the digests are right: never skip it.
-
-```powershell pc
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/1-regular"; $LASTEXITCODE               # built evaluator differs from the regular reference ..., then 1
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/1-probe" --probe; $LASTEXITCODE         # built evaluator differs from the probe reference ..., then 1
-Py "$P/tools/pin.py" "$PRE/1-regular" "$PRE/1-probe"                  # four lines: regular, probe, run.py, written
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/2-regular"; $LASTEXITCODE               # a path, then 0
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/2-probe" --probe; $LASTEXITCODE         # a path, then 0
-Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0
-Py reference/ocaml/tools/source-gate/source_gate.py --sources "$PRE/2-probe" --base "$PRE/0-probe" --ocaml-root $TOOLS | Set-Content "$PRE/gate.json"; $LASTEXITCODE      # 0
-Py -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$PRE/gate.json"      # 0 2971
-```
-
-```powershell pc
-$ER = "$PRE/2-regular/evaluator.exe"; $EP = "$PRE/2-probe/evaluator.exe"; $T3 = 'compiler/m2/editions/E3/tests/run.py'
-$HR = (Get-FileHash $ER).Hash.ToLower(); $HP = (Get-FileHash $EP).Hash.ToLower()
-Py -I reference/ocaml/tests/kept.py $ER | Select-Object -Last 1       # PASS
-Py -I $T3 evaluator $ER $HR | Select-Object -Last 1                   # PASS
-Py -I $T3 evaluator $ER $HR renamed | Select-Object -Last 1           # PASS, renamed
-Py -I $T3 evaluator $EP $HP --probe | Select-Object -Last 1           # PASS, probe
-Py -I $T3 evaluator $EP $HP --probe renamed | Select-Object -Last 1   # PASS, probe, renamed
-$SUITES = (Py -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13
-foreach ($S in $SUITES) { foreach ($K in 'regular', 'probe') { Py reference/ocaml/run.py run --build "$PRE/2-$K" --out "$PRE/s-$K-$S" --suite $S | Out-Null; if ($LASTEXITCODE) { "FAILED $K $S" } } }      # nothing
-Py contrib/second-set/run.py '--' $ER | Select-Object -Last 1         # PASS: 140 of 140 runs match, 140 in the set
-(Py examples/run.py all --evaluator $ER | Select-String '\| MATCH$' -CaseSensitive).Count      # a NOTE that this wasn't tried on Windows, then 28
-Push-Location contrib/second-set; Py test_runner.py; $LASTEXITCODE; Pop-Location               # Ran 15 tests, OK, 0
-```
-
-```powershell both
-git add reference/ocaml/run.py compiler/m2/development/stream_reference.py; git status --short | Where-Object { $_ -cnotmatch '^[AM]  ' }      # nothing
-Commit 'evaluator'                                                    # committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
-```
-
-## E. The proofs
+## C. The proofs
 
 ```powershell both
 '07', '08', '09', '10', '11', '12', '13', '14' | ForEach-Object { Put $_ }; Commit 'proofs'              # committed proofs b895186 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
@@ -186,11 +129,11 @@ The rest of the eleven checks can wait until after the push: [WINDOWS.md](../202
 ## 7. The last look before all is public
 
 ```powershell both
-git status --porcelain; git rev-list --count "$MAIN..HEAD"            # 14
+git status --porcelain; git rev-list --count "$MAIN..HEAD"            # 12
 git log --format='%an | %ae | %cn | %ce' "$MAIN..HEAD" | Sort-Object -Unique                          # ONE line: your name and address from B, twice
 git log -p "$MAIN..HEAD" | Select-String '[\w.+-]+@[\w-]+\.[\w.-]+' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique      # two lines: your address, and noreply@anthropic.com. Another one: don't push
 git diff --stat $MAIN HEAD -- :/compiler/m2/editions/E1 :/compiler/m2/editions/E2 :/compiler/m2/editions/E3               # nothing
-Whole HEAD                                                            # CB4685E9A62CA926B4ECC05B1220E870BEB577A226608FB31BAB04F2E2F91858: each of the 10,161 other files is byte for byte the rehearsed one
+Whole HEAD                                                            # 14BA87CD6723A7D53F95E850CCAFDE4FF448604CF59ADE90FF920CDB1BA08BFC: each of the 10,162 other files is byte for byte the rehearsed one
 ```
 
 ```powershell pc
@@ -202,13 +145,14 @@ Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0
 '''
 put("INSTALL.md", t,
  ("This page takes the place of the INSTALL.md of `edition-four-final`.", "This page takes the place of the INSTALL.md of `last-lines-four`, and of the install pages of `three-installs`, `two-last-readings` (a and b): it has the whole way in its real order."),
- ("**Eight patches, then one commit with the two images, which only the PC can make.** They fit main at `c6ef29ca` with the eleven commits of `claude/cloud-2026-12-23-three-installs` (all but 04, which main has), so the faster evaluator is in already.", "**Fourteen commits:** the shelf; the faster evaluator; the proofs; their further pins (sections C to E); the eight patches of edition 4 and one commit with its two images (0 to 5); the run sheet (6). They fit main at `c6ef29ca` and no other. The two pairs of images only the PC can make."),
+ ("**Eight patches, then one commit with the two images, which only the PC can make.** They fit main at `c6ef29ca` with the eleven commits of `claude/cloud-2026-12-23-three-installs` (all but 04, which main has), so the faster evaluator is in already.", "**Twelve commits:** the proofs; their further pins (section C); the eight patches of edition 4 and one commit with its two images (0 to 5); the run sheet (6). They fit main at `8ba9ad83`, which has the shelf and the faster evaluator, and no other. The two images only the PC can make."),
  (" If it is on main already, take [3-after-e3-words.patch](3-after-e3-words.patch) in place of `3-compiler.patch`; the other seven stay, and the name of `machine` is `eeee351` until patch 3 is in.", ""),
- ("- Run every block in the root of the repository, in **one** PowerShell window, in this order.", "- **Before you begin the owner must have said yes** to the new folder `reference/lean/E3-shelf`, to the 2,971 rows of the source gate in D, and to sentence 3 of `EDITION.md` ([EXITS.md](EXITS.md); a no: [no-third](no-third/README.md)).\n- Everything happens in a clone of its own, `$REPO`. Nothing of yours changes and nothing is public before the push. Run every block there, in this order, in a PowerShell console (not the ISE)."),
+ ("- Run every block in the root of the repository, in **one** PowerShell window, in this order.", "- **Before you begin the owner must have said yes** to the new folder `reference/lean/E3-shelf` and to sentence 3 of `EDITION.md` ([EXITS.md](EXITS.md); a no: [no-third](no-third/README.md)).\n- Everything happens in a clone of its own, `$REPO`. Nothing of yours changes and nothing is public before the push. Run every block there, in this order, in a PowerShell console (not the ISE)."),
  ("- Blocks marked `both` were run from this page on Linux, with PowerShell 7.4 set to hand over arguments as 5.1 does. Blocks marked `pc` are **NOT RUN** by anybody. **No block has run on PowerShell 5.1.**", "- Blocks marked `both` were run from this page on Linux, with PowerShell 7.4 set to hand over arguments as 5.1 does. Blocks marked `pc` need the pinned compiler: they were run there with stand-ins ([REPORT.md](REPORT.md)). **No block has run on Windows or on PowerShell 5.1.**"),
  ("## 0. Fetch and check\n", WINDOW + "## 0. Edition 4: check\n"),
+ ("--out \"$W/main-probe\" --probe","--out \"$PRE/main-probe\" --probe"), ("--base $W/main-probe","--base $PRE/main-probe"),
  ("$BASE = git rev-parse HEAD; $BASE                                     # 40 characters. Write them down: \"Back\" needs them\n", "$BASE = git rev-parse HEAD; $BASE                                     # 40 characters. \"Back\" needs them\nSet-Content \"$ROOT/base.txt\" $BASE                                    # so that a new window knows it\n"),
- ("Stop. If the packages of `three-installs` aren't in yet, they come first. Else the series", "Stop. If sections C to E aren't in yet, they come first. Else the series"),
+ ("Stop. If the packages of `three-installs` aren't in yet, they come first. Else the series", "Stop. If section C isn't in yet, it comes first. Else the series"),
  ("$TOOLS = $env:LOOM_OCAML_TOOLCHAIN; Test-Path $TOOLS       ", "Test-Path $TOOLS       "),
  ("$W = \"$WORK/w\"; $N = \"$WORK/n\"; $M = \"$WORK/m\"; New-Item -ItemType Directory $W, $N |", "New-Item -ItemType Directory $W, $N |"),
  ("New-Item -ItemType Directory $WORK | Out-Null", "New-Item -ItemType Directory $WORK -Force | Out-Null"),
@@ -218,16 +162,16 @@ put("INSTALL.md", t,
  ("Set-Location ..\\..\\..\n", "Set-Location $REPO\n"),
  ("- **In section 3 before the commit:** `git checkout HEAD -- reference/ocaml/run.py compiler/m2/development/stream_reference.py`.\n", ""),
  ("**Then push all commits at once**, by row 9 of [DAY.md](DAY.md).\n\n", SHEET),
- ("| | What | Linux | At the same time as |\n|---|---|---:|---|\n", "| | What | Linux | At the same time as |\n|---|---|---:|---|\n| 0 | sections A to E | A to D 2 min, E 8 min | nothing, but for Lean of E beside the tests of D |\n"),
- ("## Back\n\n", "## Back\n\n- **Before the push everything can go:** close the window and delete `$ROOT`. The rows below save what is done already.\n- **`STOP` or a wrong line in A to E, 2, 3 or 6:** do once what the table under \"The window\" says for this section. If it stops again, stop.\n"),
+ ("| | What | Linux | At the same time as |\n|---|---|---:|---|\n", "| | What | Linux | At the same time as |\n|---|---|---:|---|\n| 0 | sections A to C | 8 min | nothing |\n"),
+ ("## Back\n\n", "## Back\n\n- **Before the push everything can go:** close the window and delete `$ROOT`. The rows below save what is done already.\n- **`STOP` or a wrong line in A to C, 2, 3 or 6:** do once what the table under \"The window\" says for this section. If it stops again, stop.\n"),
 )
 t = (A / "DAY.md").read_bytes().decode()
 put("DAY.md", t,
  ("in the root of the repository, with `Py`, `$A`,", "in the clone `$REPO`, with `Py`,"),
- ("| 3 | writer | INSTALL 0 and 1 | `8 OK`; each step `committed`;", "| 3 | writer | INSTALL A to E, 0 and 1 | `30 OK`, `8 OK`; each step `committed`;"),
+ ("| 3 | writer | INSTALL 0 and 1 | `8 OK`; each step `committed`;", "| 3 | writer | INSTALL A to C, 0 and 1 | `14 OK`, `8 OK`; each step `committed`;"),
  ("| 7 | writer | INSTALL 5 | ten times exit 0 |", "| 7 | writer | INSTALL 5 to 7 | ten times exit 0; `committed sheet`; the last look as printed |"),
  ("| two files, or three with the row on `L`, and in them only sizes, digests and that row. One other changed byte reopens the review |", "| two files, or three with the row on `L`, and in them only sizes, digests and that row; and the seven of the run sheet. One other changed byte reopens the review |"),
  ("with the row on L also docs/design/DECISIONS.md\n", "with the row on L also docs/design/DECISIONS.md; and seven files in docs/start\n"),
- ("git -C \"$WORK/seen\" diff $SEEN $COMMIT             # in them only sizes, digests and that row\n", "git -C \"$WORK/seen\" diff $SEEN $COMMIT -- . ':!docs/start'      # only sizes, digests and that row\ngit -C \"$WORK/seen\" rev-parse --short=7 \"${COMMIT}:docs/start\"      # 58fd292: the run sheet as it was read\nWhole $SEEN                                                           # C2880A603CB36F4200D414D32F986FDC44B198F8D4B1C947B7AB0494A77E551E: the bytes of all patches as they were read\n"),
+ ("git -C \"$WORK/seen\" diff $SEEN $COMMIT             # in them only sizes, digests and that row\n", "git -C \"$WORK/seen\" diff $SEEN $COMMIT -- . ':!docs/start'      # only sizes, digests and that row\ngit -C \"$WORK/seen\" rev-parse --short=7 \"${COMMIT}:docs/start\"      # 58fd292: the run sheet as it was read\nWhole $SEEN                                                           # C72478BFF9C883EFECED05410BF4B22A4A62ACEAFE86C87EFB9EEFEF70FBDE4D: the bytes of all patches as they were read\n"),
  ("On Linux row 3 was rehearsed", "**After the push**, in the team's own repository on main, where `git status --porcelain` prints nothing: `git pull --ff-only origin main`.\n\nOn Linux row 3 was rehearsed"),
 )

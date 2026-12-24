@@ -2,9 +2,9 @@
 
 PROPOSED. Nothing here is installed. This page takes the place of the INSTALL.md of `last-lines-four`, and of the install pages of `three-installs`, `two-last-readings` (a and b): it has the whole way in its real order. For **Windows PowerShell 5.1**, one page, no Git Bash.
 
-**Fourteen commits:** the shelf; the faster evaluator; the proofs; their further pins (sections C to E); the eight patches of edition 4 and one commit with its two images (0 to 5); the run sheet (6). They fit main at `c6ef29ca` and no other. The two pairs of images only the PC can make. There is one form only: the member `L` is gone. The patch [e3-words.patch](../2026-12-24-edition-four-final/e3-words.patch) isn't part of this page: patch 3 holds all of it. It is for main alone, if edition 4 waits.
+**Twelve commits:** the proofs; their further pins (section C); the eight patches of edition 4 and one commit with its two images (0 to 5); the run sheet (6). They fit main at `8ba9ad83`, which has the shelf and the faster evaluator, and no other. The two images only the PC can make. There is one form only: the member `L` is gone. The patch [e3-words.patch](../2026-12-24-edition-four-final/e3-words.patch) isn't part of this page: patch 3 holds all of it. It is for main alone, if edition 4 waits.
 
-- **Before you begin the owner must have said yes** to the new folder `reference/lean/E3-shelf`, to the 2,971 rows of the source gate in D, and to sentence 3 of `EDITION.md` ([EXITS.md](EXITS.md); a no: [no-third](no-third/README.md)).
+- **Before you begin the owner must have said yes** to the new folder `reference/lean/E3-shelf` and to sentence 3 of `EDITION.md` ([EXITS.md](EXITS.md); a no: [no-third](no-third/README.md)).
 - Everything happens in a clone of its own, `$REPO`. Nothing of yours changes and nothing is public before the push. Run every block there, in this order, in a PowerShell console (not the ISE). Paste one line, or one function, at a time.
 - Behind `#` stands what must be seen. **If anything else is seen, stop** and go to "Back".
 - Blocks marked `both` were run from this page on Linux, with PowerShell 7.4 set to hand over arguments as 5.1 does. Blocks marked `pc` need the pinned compiler: they were run there with stand-ins ([REPORT.md](REPORT.md)). **No block has run on Windows or on PowerShell 5.1.**
@@ -19,7 +19,7 @@ Paste this block first. **In every new window: paste it again**, with the same c
 
 ```powershell both
 if (-not $ROOT) { $ROOT = 'C:\LoomBuild\e4' }                        # a new folder outside the team's repository: no blank in its path, at most 60 characters
-$MAIN = 'c6ef29ca759246421c4fe2946d47aae9620f1528'
+$MAIN = '8ba9ad8342462a56fa6176ba742d27f7528db4ee'
 $BRANCH = 'claude/cloud-2026-12-24-real-order-four'
 $DIR = 'cloud-deliveries/2026-12-24-real-order-four'
 $FORM = 'series'
@@ -63,10 +63,9 @@ if (Test-Path $REPO) { Set-Location $REPO; git status --short; git log --oneline
 | Lost in | Do this, and go on |
 |---|---|
 | A, B | delete `$ROOT`; from the first line of A |
-| C, E, 1, 6 | the reset; with the first line whose commit isn't in |
-| D | the reset; `Again $PRE`; from the first line of D |
-| 0 | `Again $WORK`; from the first line of 0 |
-| 2, or 3 before its commit | the reset; `Again $W; Again $N; Copy-Item -Recurse "$PRE/2-probe" "$W/main-probe"` (the same image); from the first line of 2 |
+| C, 1, 6 | the reset; with the first line whose commit isn't in |
+| 0 | `Again $WORK; Again $PRE`; from the first line of 0 |
+| 2, or 3 before its commit | the reset; `Again $W; Again $N`; from the first line of 2 |
 | 3 after its commit, 4 | `Again $N`; from the first line of 4 |
 | 5, 7 | its first line |
 
@@ -77,13 +76,13 @@ if (Test-Path $REPO) { Set-Location $REPO; git status --short; git log --oneline
 ```powershell both
 New-Item -ItemType Directory $ROOT, $PRE | Out-Null
 git clone -q --branch main https://github.com/Gregory-Cross/LoomLang.git $REPO; Set-Location $REPO
-git rev-parse HEAD                                                    # c6ef29ca759246421c4fe2946d47aae9620f1528. Another one: main has moved, stop
+git rev-parse HEAD                                                    # 8ba9ad8342462a56fa6176ba742d27f7528db4ee. Another one: main has moved, stop
 git fetch -q origin $BRANCH; $A = git rev-parse FETCH_HEAD; $A        # 40 characters
 git archive --format=zip -o "$ROOT/d.zip" $A $DIR; $LASTEXITCODE      # 0
 Py -m zipfile -e "$ROOT/d.zip" "$ROOT/d"; $LASTEXITCODE               # 0
-Sums "$P/before"                                                      # 30 OK
+Sums "$P/before"                                                      # 14 OK
 Sums "$P/$FORM"                                                       # 8 OK
-Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
+Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
 ```
 
 ## B. Name and address for the commits
@@ -108,63 +107,7 @@ git config user.useConfigOnly true; git config commit.gpgsign false   # nothing
 foreach ($V in 'GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT') { git var $V; @(git log $MAIN --format='%ae%n%ce') -ccontains ((git var $V) -replace '^.*<(.*)>.*$', '$1') }      # twice your name and address, each followed by True. With False don't go on: do B again
 ```
 
-## C. The shelf
-
-```powershell both
-'01', '02', '03', '05' | ForEach-Object { Put $_ }; git write-tree    # 83b67c04b6603b5fa468591e1ad50a55d9e33654
-Commit 'shelf'                                                        # committed shelf eea7147 a036be5 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
-```
-
-```powershell pc
-Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0
-```
-
-## D. The faster evaluator
-
-Hold the build slot and the run slot. The old probe image comes first, since after the patches it can't be built any more.
-
-```powershell pc
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/0-probe" --probe; $LASTEXITCODE         # a path, then 0
-```
-
-```powershell both
-Put '06'; git write-tree                                              # 46fdce8ae1e690ff4e0a686bc5b618a5ee02adad
-```
-
-**The first two builds must end with 1 this once**, since nobody has written down their digests yet. The second pair shows that the digests are right: never skip it.
-
-```powershell pc
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/1-regular"; $LASTEXITCODE               # built evaluator differs from the regular reference ..., then 1
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/1-probe" --probe; $LASTEXITCODE         # built evaluator differs from the probe reference ..., then 1
-Py "$P/tools/pin.py" "$PRE/1-regular" "$PRE/1-probe"                  # four lines: regular, probe, run.py, written
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/2-regular"; $LASTEXITCODE               # a path, then 0
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/2-probe" --probe; $LASTEXITCODE         # a path, then 0
-Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0
-Py reference/ocaml/tools/source-gate/source_gate.py --sources "$PRE/2-probe" --base "$PRE/0-probe" --ocaml-root $TOOLS | Set-Content "$PRE/gate.json"; $LASTEXITCODE      # 0
-Py -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$PRE/gate.json"      # 0 2971
-```
-
-```powershell pc
-$ER = "$PRE/2-regular/evaluator.exe"; $EP = "$PRE/2-probe/evaluator.exe"; $T3 = 'compiler/m2/editions/E3/tests/run.py'
-$HR = (Get-FileHash $ER).Hash.ToLower(); $HP = (Get-FileHash $EP).Hash.ToLower()
-Py -I reference/ocaml/tests/kept.py $ER | Select-Object -Last 1       # PASS
-Py -I $T3 evaluator $ER $HR | Select-Object -Last 1                   # PASS
-Py -I $T3 evaluator $ER $HR renamed | Select-Object -Last 1           # PASS, renamed
-Py -I $T3 evaluator $EP $HP --probe | Select-Object -Last 1           # PASS, probe
-Py -I $T3 evaluator $EP $HP --probe renamed | Select-Object -Last 1   # PASS, probe, renamed
-$SUITES = (Py -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13
-foreach ($S in $SUITES) { foreach ($K in 'regular', 'probe') { Py reference/ocaml/run.py run --build "$PRE/2-$K" --out "$PRE/s-$K-$S" --suite $S | Out-Null; if ($LASTEXITCODE) { "FAILED $K $S" } } }      # nothing
-Py contrib/second-set/run.py '--' $ER | Select-Object -Last 1         # PASS: 140 of 140 runs match, 140 in the set
-(Py examples/run.py all --evaluator $ER | Select-String '\| MATCH$' -CaseSensitive).Count      # a NOTE that this wasn't tried on Windows, then 28
-Push-Location contrib/second-set; Py test_runner.py; $LASTEXITCODE; Pop-Location               # Ran 15 tests, OK, 0
-```
-
-```powershell both
-git add reference/ocaml/run.py compiler/m2/development/stream_reference.py; git status --short | Where-Object { $_ -cnotmatch '^[AM]  ' }      # nothing
-Commit 'evaluator'                                                    # committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
-```
-
-## E. The proofs
+## C. The proofs
 
 ```powershell both
 '07', '08', '09', '10', '11', '12', '13', '14' | ForEach-Object { Put $_ }; Commit 'proofs'              # committed proofs b895186 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
@@ -194,7 +137,7 @@ Sums "$P/$FORM"                                                       # 8 OK
 Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
 ```
 
-**If the last line prints other names, main isn't the one that the patches fit.** Stop. If sections C to E aren't in yet, they come first. Else the series has to be fitted: whoever does it runs the tests of each step on the fitted series, not only at the end. In the fit before this one a patch applied without a conflict, and its own test failed.
+**If the last line prints other names, main isn't the one that the patches fit.** Stop. If section C isn't in yet, it comes first. Else the series has to be fitted: whoever does it runs the tests of each step on the fitted series, not only at the end. In the fit before this one a patch applied without a conflict, and its own test failed.
 
 **Before the first patch.** A second clone keeps the old main, since the tree can't make these things any more once patch 1 is in.
 
@@ -203,7 +146,7 @@ Test-Path $TOOLS                                          # True. The path must 
 New-Item -ItemType Directory $W, $N | Out-Null
 git clone -q . $M; git -C $M checkout -q $BASE; $LASTEXITCODE                                  # 0
 Py compiler/check_pins.py; $LASTEXITCODE                                                       # last line 0. If not, it isn't the patches: stop
-Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/main-probe" --probe; $LASTEXITCODE        # last line 0. The source gate compares with it
+Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/main-probe" --probe; $LASTEXITCODE        # last line 0. The source gate compares with it
 Py compiler/m2/development/test_a1_import.py; $LASTEXITCODE                                    # last line 0
 ```
 
@@ -273,7 +216,7 @@ Py "$D/a4_texts.py" --cmd "$U/regular2/evaluator.exe {key} {observer} program-st
 Py "$D/a4_limit.py" "$W/regular2" "$N/limit"; $BAD += $LASTEXITCODE                            # {"cases": 23, "failed": [], "twins": 3, "unseen": []}
 $SUITES = (Py -c "import sys; sys.path.insert(0,'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13
 foreach ($S in $SUITES) { foreach ($K in 'regular2', 'probe2') { Py reference/ocaml/run.py run --build "$W/$K" --out "$W/$K-$S" --suite $S; if ($LASTEXITCODE) { "STOP $K $S"; $BAD += 1 } } }      # 26 runs, no STOP
-cmd /c "py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources $W/probe2 --base $W/main-probe --ocaml-root $TOOLS > $W/gate.json"; $BAD += $LASTEXITCODE      # 0
+cmd /c "py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources $W/probe2 --base $PRE/main-probe --ocaml-root $TOOLS > $W/gate.json"; $BAD += $LASTEXITCODE      # 0
 Py -c "import json,sys; r=json.load(open(sys.argv[1])); print([r.get(k) for k in ('exit','in_scope_count','open_item_count','error')])" "$W/gate.json"      # [0, 0, NUMBER, None]. NUMBER is the one for the owner
 $BAD                                                                                           # 0. Anything else: no commit
 ```
@@ -360,11 +303,11 @@ The rest of the eleven checks can wait until after the push: [WINDOWS.md](../202
 ## 7. The last look before all is public
 
 ```powershell both
-git status --porcelain; git rev-list --count "$MAIN..HEAD"            # 14
+git status --porcelain; git rev-list --count "$MAIN..HEAD"            # 12
 git log --format='%an | %ae | %cn | %ce' "$MAIN..HEAD" | Sort-Object -Unique                          # ONE line: your name and address from B, twice
 git log -p "$MAIN..HEAD" | Select-String '[\w.+-]+@[\w-]+\.[\w.-]+' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique      # two lines: your address, and noreply@anthropic.com. Another one: don't push
 git diff --stat $MAIN HEAD -- :/compiler/m2/editions/E1 :/compiler/m2/editions/E2 :/compiler/m2/editions/E3               # nothing
-Whole HEAD                                                            # CB4685E9A62CA926B4ECC05B1220E870BEB577A226608FB31BAB04F2E2F91858: each of the 10,161 other files is byte for byte the rehearsed one
+Whole HEAD                                                            # 14BA87CD6723A7D53F95E850CCAFDE4FF448604CF59ADE90FF920CDB1BA08BFC: each of the 10,162 other files is byte for byte the rehearsed one
 ```
 
 ```powershell pc
@@ -379,7 +322,7 @@ The times are those of this run on Linux, four processors, two to four tests sid
 
 | | What | Linux | At the same time as |
 |---|---|---:|---|
-| 0 | sections A to E | A to D 2 min, E 8 min | nothing, but for Lean of E beside the tests of D |
+| 0 | sections A to C | 8 min | nothing |
 | 1 | section 0: pins, the old probe build, the import test | NOT RUN | nothing: a failure here ends the day |
 | 2 | section 1: eight steps | 5 min | nothing: it changes the tree that builds and tests read |
 | 3 | section 2: four builds, one after the other | NOT RUN with the pinned compiler | nothing: the tree isn't at rest |
@@ -395,7 +338,7 @@ The times are those of this run on Linux, four processors, two to four tests sid
 ## Back
 
 - **Before the push everything can go:** close the window and delete `$ROOT`. The rows below save what is done already.
-- **`STOP` or a wrong line in A to E, 2, 3 or 6:** do once what the table under "The window" says for this section. If it stops again, stop.
+- **`STOP` or a wrong line in A to C, 2, 3 or 6:** do once what the table under "The window" says for this section. If it stops again, stop.
 - **A `Step` that stopped before its commit:** if it said "doesn't apply", nothing has changed. Else `git apply --index -R "$P/$FORM/NAME.patch"`. Then `git status --porcelain` prints nothing.
 - **Committed steps:** first take back what isn't committed. Then `git revert --no-edit "$BASE..HEAD"` takes back all of it, the last one first, and `git diff --stat $BASE` prints nothing. Never an earlier step alone. If a revert stops, `git revert --abort` and begin this line again.
 - **A second try of a line that makes a folder:** first give the old folder, and its `.txt`, another name, such as `Rename-Item "$N/a1_hand" a1_hand.old1`. No tool here writes into a folder that exists, and in section 2 that refusal looks like the 1 that is expected.

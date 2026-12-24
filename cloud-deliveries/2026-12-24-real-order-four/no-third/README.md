@@ -12,10 +12,10 @@ git apply --index "$P/no-third/no-third.patch"; git commit -q -m 'Leave out the 
 | name of `editions` after this step | `07edb0d` | `1f980bf` |
 | INSTALL 1, count of commits | 8 | 9 |
 | INSTALL 6, `committed sheet` | `cec79bb 58fd292 07edb0d` | `6dbbd85 58fd292 1f980bf` |
-| INSTALL 7, count of commits | 14 | 15 |
-| INSTALL 7, `Whole HEAD` | `CB4685E9...` | `174DB4A4CDDB1B02BBA031ADBB549B94250DE9346C94F122E631F6B648C7F39A` |
+| INSTALL 7, count of commits | 12 | 13 |
+| INSTALL 7, `Whole HEAD` | `14BA87CD...` | `BD74E65E05A40311EF3109EC86EDC2F0639B4EC18C0D42936D3321F235EE4ADD` |
 | DAY, block 10, `$SEEN` | `[7]`, the eighth commit | `[8]`, the ninth |
-| DAY, block 10, `Whole $SEEN` | `C2880A60...` | `E3D54C71EA51FF1190FCB606B515D99BADB3CDF6EE5C3AD11BBC957A1B219E5C` |
+| DAY, block 10, `Whole $SEEN` | `C72478BF...` | `B1627D5FB4DC5BECD3BC837586703AD3357DF97B226199D19E38523A18A8E924` |
 | FREEZE.md, point 6 | "; so has every run with an exit other than 0 and 2, also where a refusal is due (E4-f)" | nothing |
 | read/README, row E4-f | "Nor does any exit other than 0 and 2, also where a refusal is due." | nothing |
 

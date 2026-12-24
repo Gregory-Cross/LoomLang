@@ -21,7 +21,7 @@ if script.endswith("reference/ocaml/run.py") and "build" in a:
     subprocess.run(["strip", "-R", ".note.gnu.build-id", str(exe)], check=True)      # what the linker of Linux makes different each time
     names = sorted(x.name for x in out.iterdir() if x.suffix in (".ml", ".mli")); d = sha(exe); shutil.rmtree(work)
     (out / "build.json").write_text(json.dumps(dict(profile=kind, runner=dict(path="run.py", sha256=sha("reference/ocaml/run.py")), matches_reference_sources=True, executable=dict(sha256=d), toolchain_root=str(S / "gt"), environment=dict(os.environ), source_inputs=[dict(path=n, bytes=(out / n).stat().st_size, sha256=sha(out / n)) for n in names])))
-    if d not in Path("reference/ocaml/run.py").read_text() and out.name != "0-probe":      # main names the PC's image there
+    if d not in Path("reference/ocaml/run.py").read_text() and out.name != "main-probe":      # main names the PC's image there
         print("built evaluator differs from the %s reference. See %s" % (kind, out / "build.json"), file=sys.stderr); sys.exit(1)
     print(out / "build.json")
 elif script.endswith("reference/ocaml/run.py") and "run" in a:

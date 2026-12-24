@@ -1,17 +1,16 @@
-"""wrong_byte.py FOLDER CLONE : one wrong byte in each patch of FOLDER, one at a time. CLONE has the real order as commits, one for each step (order.sh of the report).
+"""wrong_byte.py FOLDER CLONE : one wrong byte in each patch of FOLDER, one at a time. CLONE has the real order as commits, one for each step (the branch that INSTALL.md makes, without the commit of the images).
 A: with SHA256SUMS as it is: does `Sums` see it? B: the list renewed too, as if the branch itself were wrong: which printed name of the page is the first to differ? The tests of a Step aren't run here,
 so they can only notice earlier. The byte is a letter in an added line, near the middle of the patch."""
 import hashlib, re, subprocess, sys, tempfile
 from pathlib import Path
 F, C = map(Path, sys.argv[1:]); git = lambda *a, at=C, ok=True, **k: subprocess.run(["git", "-C", str(at), *a], capture_output=True, check=ok, **k)
-shas = git("rev-list", "--reverse", "HEAD~13..HEAD").stdout.decode().split(); base = git("rev-parse", "HEAD~13").stdout.decode().strip()
+shas = git("rev-list", "--reverse", "HEAD~11..HEAD").stdout.decode().split(); base = git("rev-parse", "HEAD~11").stdout.decode().strip()
 before = lambda *k: [p for x in k for p in sorted((F / "before").glob(x + "-*.patch"))]
-steps = [("C", before("01", "02", "03", "05")), ("D", before("06")), ("E", before(*("%02d" % i for i in range(7, 15)))), ("E, more", before("more"))]
+steps = [("C", before(*("%02d" % i for i in range(7, 15)))), ("C, more", before("more"))]
 steps += [("1, step %d" % i, [p]) for i, p in enumerate(sorted((F / "series").glob("*.patch")), 1)] + [("6", before("sheet"))]
 FIVE = ["compiler/m2/editions", "compiler/m2/machine", "compiler/m2/runtime", "compiler/m2/integration", "reference/ocaml/src"]
 def shown(at, rev, name):      # what the page prints after this step
     n = lambda *p: tuple(git("rev-parse", rev + ":" + x, at=at).stdout.decode().strip()[:7] for x in p)
-    if name in ("C", "D"): return git("rev-parse", rev + "^{tree}", at=at).stdout.strip()
     return n(*FIVE) if name.startswith("1") else n("reference/lean", "docs/start", *FIVE)
 seen = {}
 with tempfile.TemporaryDirectory() as t:
