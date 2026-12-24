@@ -1,0 +1,3 @@
+PARTIAL (bounded author experiment complete): census 177155, 122885 irreducible certificates in the stated prime/shift scope, 40/40 certificate +8/8 rival +2/2 independent-reader offers correct, kernel mathematical lemmas checked. Full graph proof and degree4/5 native rival open.
+Lessons: a certified true statement may be slower to establish than brute force on tiny inputs; complete factorization multiplicities and empty degree intersection are decisive, and natural zero is not a negative answer.
+New ideas: choose prime rows by how much they eliminate possible factor degrees, not merely by single-prime irreducibility; measure certificate purchase against full monic-division search at degrees4/5.
