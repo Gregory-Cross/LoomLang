@@ -1,0 +1,2638 @@
+diff --git a/docs/start/RUN.md b/docs/start/RUN.md
+index 027fe5468bbfb3ccf968f42af24077131a83473f..dfc76f0370ec97719a278256d4ab08e30c13dfbb 100644
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -71,6 +71,8 @@ Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations b
+ 
+ Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`, which means *false*: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved.
+ 
++[Program 23 of the shelf](../../examples/23-linear-equations/README.md) answers the same question in edition 4, and there it is easier to ask about your own equations: you type them as rows of numbers, a script finds the certificate, and it is proved that the program's yes is right, by the written rules.
++
+ <details><summary>Your own equations</summary>
+ 
+ Change only the pool, and keep the numbers from `zero` to `five`, `empty`, `none`, `true`, `false`, `solution` and `contradiction`: the program itself uses them. Don't write a value twice; use the name it has.
+diff --git a/examples/23-linear-equations/README.md b/examples/23-linear-equations/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1704052b23c88627c6098e7143a52dbfec89f6c1
+--- /dev/null
++++ b/examples/23-linear-equations/README.md
+@@ -0,0 +1,70 @@
++# Linear equations: a solution, or a proof that there is none
++
++Is there a parabola y = a + bx + cx² through the points (0, 1), (1, 2), (2, 5) and (3, 11)? Each point gives an equation for a, b and c. An equation is written as its numbers, first those of the unknowns, last the right side:
++
++```text
++a           =  1      [1, 0, 0, 1]
++a +  b +  c =  2      [1, 1, 1, 2]
++a + 2b + 4c =  5      [1, 2, 4, 5]
++a + 3b + 9c = 11      [1, 3, 9, 11]
++```
++
++Take the equations −1, 3, −3 and 1 times and add them up. Then a, b and c disappear, and on the right −1 + 6 − 15 + 11 is 1. So 0 = 1, and no parabola goes through these points. The evidence is `"times": [-1, 3, -3, 1]`. That is the second input. In the first input the last point is (3, 10). Now there is a parabola, y = 1 + x², and the evidence is `"numbers": [1, 0, 1], "over": 1`: a = 1/1, b = 0/1, c = 1/1.
++
++So whoever doubts your computer can check the "no" with four products and a sum. That is the point of this program: it needn't trust whoever solved the equations.
++
++This is the whole second input:
++
++```json
++ {"data": {"question": {"unknowns": 3,
++                        "equations": [[1, 0, 0, 1], [1, 1, 1, 2], [1, 2, 4, 5], [1, 3, 9, 11]],
++                        "claim": "no solution"},
++           "evidence": {"times": [-1, 3, -3, 1]}},
++  "grant": {"W": 10000000, "C": 1000000}}
++```
++
++`times` may lead to any number but 0 on the right, not only to 1. `over` must be above 0. `W` and `C` say how much the run may pay.
++
++The question says which of the two is claimed: `"claim": "solution"` or `"claim": "no solution"`. There are two kinds of yes, and they say opposite things:
++
++- `linear.0(⟨⟩)`: there is a solution, and the evidence is one. (The 0 is only the number of the answer; it doesn't mean no.) There may be more, and the program doesn't look for one in whole numbers.
++- `linear.1(⟨⟩)`: there is no solution, not in fractions and not in real or complex numbers either, since the same sum gives 0 = 1 there. If you count modulo a prime, there may be one: this program doesn't look at that.
++- `truth.0(⟨⟩)`: this evidence shows nothing. There may be a solution or none.
++
++**Your own equations.** The program doesn't solve them. It checks what somebody found. `find.py` finds it, for any equations. For x + y = 3, x − y = 1/2 and 2x + y = 4:
++
++```sh
++python3 examples/23-linear-equations/find.py '1 1 = 3' '1 -1 = 1/2' '2 1 = 4' > my-input.json
++python3 examples/run.py 23-linear-equations --input my-input.json
++```
++
++In the input all numbers are whole. `find.py` multiplies an equation that has fractions by their common denominator, here x − y = 1/2 by 2. That changes no solution, but `times` speaks of the equations as they stand in the input.
++
++Try `[1, 3, -3, 1]` as the evidence of the second input: not shown, although there is no solution.
++
++**A larger one.** What is 1¹⁰ + 2¹⁰ + … + n¹⁰? If a polynomial S has S(0) = 0 and S(x) − S(x − 1) = x¹⁰, it gives this sum for every n. Comparing coefficients makes that 11 equations for the 11 numbers in S. [tenth-powers.json](tenth-powers.json) has them, with the solution S(x) = (5x − 33x³ + 66x⁵ − 66x⁷ + 55x⁹ + 33x¹⁰ + 6x¹¹)/66:
++
++```sh
++python3 examples/run.py 23-linear-equations --input examples/23-linear-equations/tenth-powers.json
++```
++
++It is shown, for 33592 work. That these equations say what the sentence before says is for you to check: the program sees only numbers.
++
++**How large.** `run.py` stops at a record of 64 MiB. That was enough for 28 equations with 28 unknowns, not for 30.
++
++The [page on running](../../docs/start/RUN.md#a-program-worth-running) has an older program for the same question, in edition 3 and without a proof. For the three equations on that page it pays 6682 work and this one 3015.
++
++**How it works.** Inside, a whole number is a sign and a size, `signed.0(3)` for 3 and `signed.1(3)` for −3; `run.py` writes them so. For a solution the program multiplies each equation out, with one sum for the products above 0 and one for those below, and compares. All stays whole: instead of the fractions it takes the numbers above the line, and the right side times `over`. For "no solution" it does the same down each column.
++
++**What is proved.** With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), for any number of equations and unknowns, if the program is run by the rules of edition 4 as they are written down there: both kinds of yes are right, whatever the input; right evidence gets its yes, if the allowance is large enough; and for every system there is evidence of one kind or the other. How large an allowance must be isn't proved. That the evaluator follows the rules and that `run.py` writes the numbers as described has been tested, not proved.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json) | `Result: linear.0(⟨⟩)` | 3213 work and 198 construction |
++| [input-2.json](input-2.json) | `Result: linear.1(⟨⟩)` | 3773 work and 238 construction |
++
++```sh
++python3 examples/run.py 23-linear-equations
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/23-linear-equations/answers.json b/examples/23-linear-equations/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a17602bcc2bb1ae9d11837f73a6855b42597f2
+--- /dev/null
++++ b/examples/23-linear-equations/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": "linear.0(⟨⟩)"
++    },
++    "paid": [
++      3213,
++      198
++    ],
++    "sha256": "5a0b575bec11353dc7b8fb9fe8290888b86e3b154ca45229d23e4d6892eb47d4"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": "linear.1(⟨⟩)"
++    },
++    "paid": [
++      3773,
++      238
++    ],
++    "sha256": "2a3d5a721e1da82a07204ac8b1fef02e6d7c806a927c9de9c36bb7fd5d1f063d"
++  }
++]
+diff --git a/examples/23-linear-equations/find.py b/examples/23-linear-equations/find.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb037c12288503864cf83debe8c6fb866726e24d
+--- /dev/null
++++ b/examples/23-linear-equations/find.py
+@@ -0,0 +1,42 @@
++"""Finds the evidence for program 23 by elimination: python3 find.py '1 1 = 3' '1 -1 = 1/2' > my-input.json
++An equation has one number for each unknown, = and a number; 1/2 and 0.5 are fine. An equation with fractions is multiplied by
++its common denominator first, which changes no solution. The claim is `solution` if there is one, else `no solution`."""
++import json, sys
++from fractions import Fraction
++from math import lcm
++rows = []
++for text in sys.argv[1:]:
++    try:
++        left, right = text.split("=")
++        r = [Fraction(a) for a in left.split()] + [Fraction(right.strip())]
++    except (ValueError, ZeroDivisionError):
++        sys.exit(f"not an equation: {text}\n{__doc__}")
++    rows.append([int(a * lcm(*(b.denominator for b in r))) for a in r])
++if not rows or len({len(r) for r in rows}) > 1:
++    sys.exit(__doc__)
++n, m = len(rows[0]) - 1, len(rows)
++# each row carries along how many times each equation was taken to make it
++work = [[Fraction(a) for a in r] + [Fraction(i == k) for k in range(m)] for i, r in enumerate(rows)]
++done = []                                      # the columns that have a row of their own, row by row
++for c in range(n):
++    k = len(done)
++    at = next((i for i in range(k, m) if work[i][c]), None)
++    if at is None:
++        continue
++    work[k], work[at] = work[at], work[k]
++    work[k] = [a / work[k][c] for a in work[k]]
++    for i in range(m):
++        if i != k and work[i][c]:
++            f = work[i][c]; work[i] = [a - f * b for a, b in zip(work[i], work[k])]
++    done.append(c)
++whole = lambda v: (lcm(*(a.denominator for a in v)), [int(a * lcm(*(b.denominator for b in v))) for a in v])
++bad = next((r for r in work[len(done):] if r[n]), None)     # nothing on the left, something on the right
++if bad:
++    claim, evidence = "no solution", {"times": whole(bad[n + 1:])[1]}
++else:
++    x = [Fraction(0)] * n                      # unknowns without a row of their own are 0
++    for r, c in zip(work, done):
++        x[c] = r[n]
++    d, w = whole(x)
++    claim, evidence = "solution", {"numbers": w, "over": d}
++print(json.dumps({"data": {"question": {"unknowns": n, "equations": rows, "claim": claim}, "evidence": evidence}, "grant": {"W": 10000000, "C": 10000000}}))
+diff --git a/examples/23-linear-equations/input-1.json b/examples/23-linear-equations/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e718c6189a57892c59dc356f0df503d191f72a59
+--- /dev/null
++++ b/examples/23-linear-equations/input-1.json
+@@ -0,0 +1,16 @@
++{
++ "data": {
++  "question": {
++   "unknowns": 3,
++   "equations": [
++    [1, 0, 0, 1],
++    [1, 1, 1, 2],
++    [1, 2, 4, 5],
++    [1, 3, 9, 10]
++   ],
++   "claim": "solution"
++  },
++  "evidence": {"numbers": [1, 0, 1], "over": 1}
++ },
++ "grant": {"W": 10000000, "C": 1000000}
++}
+diff --git a/examples/23-linear-equations/input-2.json b/examples/23-linear-equations/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b64d438ef585280750f30af24fc38d4f3779dcd8
+--- /dev/null
++++ b/examples/23-linear-equations/input-2.json
+@@ -0,0 +1,16 @@
++{
++ "data": {
++  "question": {
++   "unknowns": 3,
++   "equations": [
++    [1, 0, 0, 1],
++    [1, 1, 1, 2],
++    [1, 2, 4, 5],
++    [1, 3, 9, 11]
++   ],
++   "claim": "no solution"
++  },
++  "evidence": {"times": [-1, 3, -3, 1]}
++ },
++ "grant": {"W": 10000000, "C": 1000000}
++}
+diff --git a/examples/23-linear-equations/program.json b/examples/23-linear-equations/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f42960c0971b51063f8b08d2afa7d0404c69b97
+--- /dev/null
++++ b/examples/23-linear-equations/program.json
+@@ -0,0 +1,2304 @@
++{
++ "declarations": [
++  [
++   "signed",
++   2
++  ],
++  [
++   "evidence",
++   2
++  ],
++  [
++   "linear",
++   2
++  ]
++ ],
++ "builtin_pool": [],
++ "pool": {
++  "zero": 0,
++  "one": 1,
++  "two": 2,
++  "three": 3,
++  "empty": [
++   "tuple",
++   []
++  ],
++  "false": [
++   "case",
++   "truth",
++   2,
++   0,
++   "empty"
++  ],
++  "true": [
++   "case",
++   "truth",
++   2,
++   1,
++   "empty"
++  ],
++  "solution": [
++   "case",
++   "linear",
++   2,
++   0,
++   "empty"
++  ],
++  "none at all": [
++   "case",
++   "linear",
++   2,
++   1,
++   "empty"
++  ]
++ },
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "along": {
++    "parameters": [
++     "r",
++     "x",
++     "i",
++     "p",
++     "q"
++    ],
++    "root": "s0",
++    "sites": {
++     "s0": [
++      "case_of",
++      "s1",
++      "order",
++      [
++       [
++        0,
++        "s4"
++       ],
++       [
++        1,
++        "s5"
++       ],
++       [
++        2,
++        "s8"
++       ]
++      ],
++      null
++     ],
++     "s1": [
++      "prim",
++      "compare",
++      [
++       "s2",
++       "s3"
++      ]
++     ],
++     "s2": [
++      "local",
++      "along.i"
++     ],
++     "s3": [
++      "literal",
++      "zero"
++     ],
++     "s4": [
++      "literal",
++      "false"
++     ],
++     "s5": [
++      "tuple",
++      [
++       "s6",
++       "s7"
++      ]
++     ],
++     "s6": [
++      "local",
++      "along.p"
++     ],
++     "s7": [
++      "local",
++      "along.q"
++     ],
++     "s8": [
++      "let",
++      "s9",
++      "s12"
++     ],
++     "s9": [
++      "prim",
++      "sub",
++      [
++       "s10",
++       "s11"
++      ]
++     ],
++     "s10": [
++      "local",
++      "along.i"
++     ],
++     "s11": [
++      "literal",
++      "one"
++     ],
++     "s12": [
++      "case_of",
++      "s13",
++      "signed",
++      [
++       [
++        0,
++        "s16"
++       ],
++       [
++        1,
++        "s40"
++       ]
++      ],
++      null
++     ],
++     "s13": [
++      "get",
++      "s14",
++      "s15"
++     ],
++     "s14": [
++      "local",
++      "along.r"
++     ],
++     "s15": [
++      "local",
++      "along.s8"
++     ],
++     "s16": [
++      "case_of",
++      "s17",
++      "signed",
++      [
++       [
++        0,
++        "s20"
++       ],
++       [
++        1,
++        "s30"
++       ]
++      ],
++      null
++     ],
++     "s17": [
++      "get",
++      "s18",
++      "s19"
++     ],
++     "s18": [
++      "local",
++      "along.x"
++     ],
++     "s19": [
++      "local",
++      "along.s8"
++     ],
++     "s20": [
++      "call",
++      "along",
++      [
++       "s21",
++       "s22",
++       "s23",
++       "s24",
++       "s29"
++      ]
++     ],
++     "s21": [
++      "local",
++      "along.r"
++     ],
++     "s22": [
++      "local",
++      "along.x"
++     ],
++     "s23": [
++      "local",
++      "along.s8"
++     ],
++     "s24": [
++      "prim",
++      "add",
++      [
++       "s25",
++       "s26"
++      ]
++     ],
++     "s25": [
++      "local",
++      "along.p"
++     ],
++     "s26": [
++      "prim",
++      "mul",
++      [
++       "s27",
++       "s28"
++      ]
++     ],
++     "s27": [
++      "local",
++      "along.s12.b0"
++     ],
++     "s28": [
++      "local",
++      "along.s16.b0"
++     ],
++     "s29": [
++      "local",
++      "along.q"
++     ],
++     "s30": [
++      "call",
++      "along",
++      [
++       "s31",
++       "s32",
++       "s33",
++       "s34",
++       "s35"
++      ]
++     ],
++     "s31": [
++      "local",
++      "along.r"
++     ],
++     "s32": [
++      "local",
++      "along.x"
++     ],
++     "s33": [
++      "local",
++      "along.s8"
++     ],
++     "s34": [
++      "local",
++      "along.p"
++     ],
++     "s35": [
++      "prim",
++      "add",
++      [
++       "s36",
++       "s37"
++      ]
++     ],
++     "s36": [
++      "local",
++      "along.q"
++     ],
++     "s37": [
++      "prim",
++      "mul",
++      [
++       "s38",
++       "s39"
++      ]
++     ],
++     "s38": [
++      "local",
++      "along.s12.b0"
++     ],
++     "s39": [
++      "local",
++      "along.s16.b1"
++     ],
++     "s40": [
++      "case_of",
++      "s41",
++      "signed",
++      [
++       [
++        0,
++        "s44"
++       ],
++       [
++        1,
++        "s54"
++       ]
++      ],
++      null
++     ],
++     "s41": [
++      "get",
++      "s42",
++      "s43"
++     ],
++     "s42": [
++      "local",
++      "along.x"
++     ],
++     "s43": [
++      "local",
++      "along.s8"
++     ],
++     "s44": [
++      "call",
++      "along",
++      [
++       "s45",
++       "s46",
++       "s47",
++       "s48",
++       "s49"
++      ]
++     ],
++     "s45": [
++      "local",
++      "along.r"
++     ],
++     "s46": [
++      "local",
++      "along.x"
++     ],
++     "s47": [
++      "local",
++      "along.s8"
++     ],
++     "s48": [
++      "local",
++      "along.p"
++     ],
++     "s49": [
++      "prim",
++      "add",
++      [
++       "s50",
++       "s51"
++      ]
++     ],
++     "s50": [
++      "local",
++      "along.q"
++     ],
++     "s51": [
++      "prim",
++      "mul",
++      [
++       "s52",
++       "s53"
++      ]
++     ],
++     "s52": [
++      "local",
++      "along.s12.b1"
++     ],
++     "s53": [
++      "local",
++      "along.s40.b0"
++     ],
++     "s54": [
++      "call",
++      "along",
++      [
++       "s55",
++       "s56",
++       "s57",
++       "s58",
++       "s63"
++      ]
++     ],
++     "s55": [
++      "local",
++      "along.r"
++     ],
++     "s56": [
++      "local",
++      "along.x"
++     ],
++     "s57": [
++      "local",
++      "along.s8"
++     ],
++     "s58": [
++      "prim",
++      "add",
++      [
++       "s59",
++       "s60"
++      ]
++     ],
++     "s59": [
++      "local",
++      "along.p"
++     ],
++     "s60": [
++      "prim",
++      "mul",
++      [
++       "s61",
++       "s62"
++      ]
++     ],
++     "s61": [
++      "local",
++      "along.s12.b1"
++     ],
++     "s62": [
++      "local",
++      "along.s40.b1"
++     ],
++     "s63": [
++      "local",
++      "along.q"
++     ]
++    }
++   },
++   "down": {
++    "parameters": [
++     "A",
++     "y",
++     "k",
++     "i",
++     "p",
++     "q"
++    ],
++    "root": "s0",
++    "sites": {
++     "s0": [
++      "case_of",
++      "s1",
++      "order",
++      [
++       [
++        0,
++        "s4"
++       ],
++       [
++        1,
++        "s5"
++       ],
++       [
++        2,
++        "s8"
++       ]
++      ],
++      null
++     ],
++     "s1": [
++      "prim",
++      "compare",
++      [
++       "s2",
++       "s3"
++      ]
++     ],
++     "s2": [
++      "local",
++      "down.i"
++     ],
++     "s3": [
++      "literal",
++      "zero"
++     ],
++     "s4": [
++      "literal",
++      "false"
++     ],
++     "s5": [
++      "tuple",
++      [
++       "s6",
++       "s7"
++      ]
++     ],
++     "s6": [
++      "local",
++      "down.p"
++     ],
++     "s7": [
++      "local",
++      "down.q"
++     ],
++     "s8": [
++      "let",
++      "s9",
++      "s12"
++     ],
++     "s9": [
++      "prim",
++      "sub",
++      [
++       "s10",
++       "s11"
++      ]
++     ],
++     "s10": [
++      "local",
++      "down.i"
++     ],
++     "s11": [
++      "literal",
++      "one"
++     ],
++     "s12": [
++      "case_of",
++      "s13",
++      "signed",
++      [
++       [
++        0,
++        "s18"
++       ],
++       [
++        1,
++        "s44"
++       ]
++      ],
++      null
++     ],
++     "s13": [
++      "get",
++      "s14",
++      "s17"
++     ],
++     "s14": [
++      "get",
++      "s15",
++      "s16"
++     ],
++     "s15": [
++      "local",
++      "down.A"
++     ],
++     "s16": [
++      "local",
++      "down.s8"
++     ],
++     "s17": [
++      "local",
++      "down.k"
++     ],
++     "s18": [
++      "case_of",
++      "s19",
++      "signed",
++      [
++       [
++        0,
++        "s22"
++       ],
++       [
++        1,
++        "s33"
++       ]
++      ],
++      null
++     ],
++     "s19": [
++      "get",
++      "s20",
++      "s21"
++     ],
++     "s20": [
++      "local",
++      "down.y"
++     ],
++     "s21": [
++      "local",
++      "down.s8"
++     ],
++     "s22": [
++      "call",
++      "down",
++      [
++       "s23",
++       "s24",
++       "s25",
++       "s26",
++       "s27",
++       "s32"
++      ]
++     ],
++     "s23": [
++      "local",
++      "down.A"
++     ],
++     "s24": [
++      "local",
++      "down.y"
++     ],
++     "s25": [
++      "local",
++      "down.k"
++     ],
++     "s26": [
++      "local",
++      "down.s8"
++     ],
++     "s27": [
++      "prim",
++      "add",
++      [
++       "s28",
++       "s29"
++      ]
++     ],
++     "s28": [
++      "local",
++      "down.p"
++     ],
++     "s29": [
++      "prim",
++      "mul",
++      [
++       "s30",
++       "s31"
++      ]
++     ],
++     "s30": [
++      "local",
++      "down.s12.b0"
++     ],
++     "s31": [
++      "local",
++      "down.s18.b0"
++     ],
++     "s32": [
++      "local",
++      "down.q"
++     ],
++     "s33": [
++      "call",
++      "down",
++      [
++       "s34",
++       "s35",
++       "s36",
++       "s37",
++       "s38",
++       "s39"
++      ]
++     ],
++     "s34": [
++      "local",
++      "down.A"
++     ],
++     "s35": [
++      "local",
++      "down.y"
++     ],
++     "s36": [
++      "local",
++      "down.k"
++     ],
++     "s37": [
++      "local",
++      "down.s8"
++     ],
++     "s38": [
++      "local",
++      "down.p"
++     ],
++     "s39": [
++      "prim",
++      "add",
++      [
++       "s40",
++       "s41"
++      ]
++     ],
++     "s40": [
++      "local",
++      "down.q"
++     ],
++     "s41": [
++      "prim",
++      "mul",
++      [
++       "s42",
++       "s43"
++      ]
++     ],
++     "s42": [
++      "local",
++      "down.s12.b0"
++     ],
++     "s43": [
++      "local",
++      "down.s18.b1"
++     ],
++     "s44": [
++      "case_of",
++      "s45",
++      "signed",
++      [
++       [
++        0,
++        "s48"
++       ],
++       [
++        1,
++        "s59"
++       ]
++      ],
++      null
++     ],
++     "s45": [
++      "get",
++      "s46",
++      "s47"
++     ],
++     "s46": [
++      "local",
++      "down.y"
++     ],
++     "s47": [
++      "local",
++      "down.s8"
++     ],
++     "s48": [
++      "call",
++      "down",
++      [
++       "s49",
++       "s50",
++       "s51",
++       "s52",
++       "s53",
++       "s54"
++      ]
++     ],
++     "s49": [
++      "local",
++      "down.A"
++     ],
++     "s50": [
++      "local",
++      "down.y"
++     ],
++     "s51": [
++      "local",
++      "down.k"
++     ],
++     "s52": [
++      "local",
++      "down.s8"
++     ],
++     "s53": [
++      "local",
++      "down.p"
++     ],
++     "s54": [
++      "prim",
++      "add",
++      [
++       "s55",
++       "s56"
++      ]
++     ],
++     "s55": [
++      "local",
++      "down.q"
++     ],
++     "s56": [
++      "prim",
++      "mul",
++      [
++       "s57",
++       "s58"
++      ]
++     ],
++     "s57": [
++      "local",
++      "down.s12.b1"
++     ],
++     "s58": [
++      "local",
++      "down.s44.b0"
++     ],
++     "s59": [
++      "call",
++      "down",
++      [
++       "s60",
++       "s61",
++       "s62",
++       "s63",
++       "s64",
++       "s69"
++      ]
++     ],
++     "s60": [
++      "local",
++      "down.A"
++     ],
++     "s61": [
++      "local",
++      "down.y"
++     ],
++     "s62": [
++      "local",
++      "down.k"
++     ],
++     "s63": [
++      "local",
++      "down.s8"
++     ],
++     "s64": [
++      "prim",
++      "add",
++      [
++       "s65",
++       "s66"
++      ]
++     ],
++     "s65": [
++      "local",
++      "down.p"
++     ],
++     "s66": [
++      "prim",
++      "mul",
++      [
++       "s67",
++       "s68"
++      ]
++     ],
++     "s67": [
++      "local",
++      "down.s12.b1"
++     ],
++     "s68": [
++      "local",
++      "down.s44.b1"
++     ],
++     "s69": [
++      "local",
++      "down.q"
++     ]
++    }
++   },
++   "meets": {
++    "parameters": [
++     "s",
++     "b",
++     "d"
++    ],
++    "root": "s0",
++    "sites": {
++     "s0": [
++      "case_of",
++      "s1",
++      "signed",
++      [
++       [
++        0,
++        "s2"
++       ],
++       [
++        1,
++        "s17"
++       ]
++      ],
++      null
++     ],
++     "s1": [
++      "local",
++      "meets.b"
++     ],
++     "s2": [
++      "case_of",
++      "s3",
++      "order",
++      [
++       [
++        0,
++        "s14"
++       ],
++       [
++        1,
++        "s15"
++       ],
++       [
++        2,
++        "s16"
++       ]
++      ],
++      null
++     ],
++     "s3": [
++      "prim",
++      "compare",
++      [
++       "s4",
++       "s7"
++      ]
++     ],
++     "s4": [
++      "get",
++      "s5",
++      "s6"
++     ],
++     "s5": [
++      "local",
++      "meets.s"
++     ],
++     "s6": [
++      "literal",
++      "zero"
++     ],
++     "s7": [
++      "prim",
++      "add",
++      [
++       "s8",
++       "s11"
++      ]
++     ],
++     "s8": [
++      "get",
++      "s9",
++      "s10"
++     ],
++     "s9": [
++      "local",
++      "meets.s"
++     ],
++     "s10": [
++      "literal",
++      "one"
++     ],
++     "s11": [
++      "prim",
++      "mul",
++      [
++       "s12",
++       "s13"
++      ]
++     ],
++     "s12": [
++      "local",
++      "meets.s0.b0"
++     ],
++     "s13": [
++      "local",
++      "meets.d"
++     ],
++     "s14": [
++      "literal",
++      "false"
++     ],
++     "s15": [
++      "literal",
++      "true"
++     ],
++     "s16": [
++      "literal",
++      "false"
++     ],
++     "s17": [
++      "case_of",
++      "s18",
++      "order",
++      [
++       [
++        0,
++        "s29"
++       ],
++       [
++        1,
++        "s30"
++       ],
++       [
++        2,
++        "s31"
++       ]
++      ],
++      null
++     ],
++     "s18": [
++      "prim",
++      "compare",
++      [
++       "s19",
++       "s26"
++      ]
++     ],
++     "s19": [
++      "prim",
++      "add",
++      [
++       "s20",
++       "s23"
++      ]
++     ],
++     "s20": [
++      "get",
++      "s21",
++      "s22"
++     ],
++     "s21": [
++      "local",
++      "meets.s"
++     ],
++     "s22": [
++      "literal",
++      "zero"
++     ],
++     "s23": [
++      "prim",
++      "mul",
++      [
++       "s24",
++       "s25"
++      ]
++     ],
++     "s24": [
++      "local",
++      "meets.s0.b1"
++     ],
++     "s25": [
++      "local",
++      "meets.d"
++     ],
++     "s26": [
++      "get",
++      "s27",
++      "s28"
++     ],
++     "s27": [
++      "local",
++      "meets.s"
++     ],
++     "s28": [
++      "literal",
++      "one"
++     ],
++     "s29": [
++      "literal",
++      "false"
++     ],
++     "s30": [
++      "literal",
++      "true"
++     ],
++     "s31": [
++      "literal",
++      "false"
++     ]
++    }
++   },
++   "holds": {
++    "parameters": [
++     "A",
++     "x",
++     "n",
++     "d",
++     "i"
++    ],
++    "root": "s0",
++    "sites": {
++     "s0": [
++      "case_of",
++      "s1",
++      "order",
++      [
++       [
++        0,
++        "s4"
++       ],
++       [
++        1,
++        "s5"
++       ],
++       [
++        2,
++        "s6"
++       ]
++      ],
++      null
++     ],
++     "s1": [
++      "prim",
++      "compare",
++      [
++       "s2",
++       "s3"
++      ]
++     ],
++     "s2": [
++      "local",
++      "holds.i"
++     ],
++     "s3": [
++      "literal",
++      "zero"
++     ],
++     "s4": [
++      "literal",
++      "false"
++     ],
++     "s5": [
++      "literal",
++      "solution"
++     ],
++     "s6": [
++      "let",
++      "s7",
++      "s10"
++     ],
++     "s7": [
++      "prim",
++      "sub",
++      [
++       "s8",
++       "s9"
++      ]
++     ],
++     "s8": [
++      "local",
++      "holds.i"
++     ],
++     "s9": [
++      "literal",
++      "one"
++     ],
++     "s10": [
++      "let",
++      "s11",
++      "s14"
++     ],
++     "s11": [
++      "get",
++      "s12",
++      "s13"
++     ],
++     "s12": [
++      "local",
++      "holds.A"
++     ],
++     "s13": [
++      "local",
++      "holds.s6"
++     ],
++     "s14": [
++      "case_of",
++      "s15",
++      "order",
++      [
++       [
++        0,
++        "s21"
++       ],
++       [
++        1,
++        "s22"
++       ],
++       [
++        2,
++        "s41"
++       ]
++      ],
++      null
++     ],
++     "s15": [
++      "prim",
++      "compare",
++      [
++       "s16",
++       "s18"
++      ]
++     ],
++     "s16": [
++      "length",
++      "s17"
++     ],
++     "s17": [
++      "local",
++      "holds.s10"
++     ],
++     "s18": [
++      "prim",
++      "add",
++      [
++       "s19",
++       "s20"
++      ]
++     ],
++     "s19": [
++      "local",
++      "holds.n"
++     ],
++     "s20": [
++      "literal",
++      "one"
++     ],
++     "s21": [
++      "literal",
++      "false"
++     ],
++     "s22": [
++      "case_of",
++      "s23",
++      "truth",
++      [
++       [
++        0,
++        "s34"
++       ],
++       [
++        1,
++        "s35"
++       ]
++      ],
++      null
++     ],
++     "s23": [
++      "call",
++      "meets",
++      [
++       "s24",
++       "s30",
++       "s33"
++      ]
++     ],
++     "s24": [
++      "call",
++      "along",
++      [
++       "s25",
++       "s26",
++       "s27",
++       "s28",
++       "s29"
++      ]
++     ],
++     "s25": [
++      "local",
++      "holds.s10"
++     ],
++     "s26": [
++      "local",
++      "holds.x"
++     ],
++     "s27": [
++      "local",
++      "holds.n"
++     ],
++     "s28": [
++      "literal",
++      "zero"
++     ],
++     "s29": [
++      "literal",
++      "zero"
++     ],
++     "s30": [
++      "get",
++      "s31",
++      "s32"
++     ],
++     "s31": [
++      "local",
++      "holds.s10"
++     ],
++     "s32": [
++      "local",
++      "holds.n"
++     ],
++     "s33": [
++      "local",
++      "holds.d"
++     ],
++     "s34": [
++      "literal",
++      "false"
++     ],
++     "s35": [
++      "call",
++      "holds",
++      [
++       "s36",
++       "s37",
++       "s38",
++       "s39",
++       "s40"
++      ]
++     ],
++     "s36": [
++      "local",
++      "holds.A"
++     ],
++     "s37": [
++      "local",
++      "holds.x"
++     ],
++     "s38": [
++      "local",
++      "holds.n"
++     ],
++     "s39": [
++      "local",
++      "holds.d"
++     ],
++     "s40": [
++      "local",
++      "holds.s6"
++     ],
++     "s41": [
++      "literal",
++      "false"
++     ]
++    }
++   },
++   "cancels": {
++    "parameters": [
++     "A",
++     "y",
++     "m",
++     "i"
++    ],
++    "root": "s0",
++    "sites": {
++     "s0": [
++      "case_of",
++      "s1",
++      "order",
++      [
++       [
++        0,
++        "s4"
++       ],
++       [
++        1,
++        "s5"
++       ],
++       [
++        2,
++        "s6"
++       ]
++      ],
++      null
++     ],
++     "s1": [
++      "prim",
++      "compare",
++      [
++       "s2",
++       "s3"
++      ]
++     ],
++     "s2": [
++      "local",
++      "cancels.i"
++     ],
++     "s3": [
++      "literal",
++      "zero"
++     ],
++     "s4": [
++      "literal",
++      "false"
++     ],
++     "s5": [
++      "literal",
++      "none at all"
++     ],
++     "s6": [
++      "let",
++      "s7",
++      "s10"
++     ],
++     "s7": [
++      "prim",
++      "sub",
++      [
++       "s8",
++       "s9"
++      ]
++     ],
++     "s8": [
++      "local",
++      "cancels.i"
++     ],
++     "s9": [
++      "literal",
++      "one"
++     ],
++     "s10": [
++      "let",
++      "s11",
++      "s18"
++     ],
++     "s11": [
++      "call",
++      "down",
++      [
++       "s12",
++       "s13",
++       "s14",
++       "s15",
++       "s16",
++       "s17"
++      ]
++     ],
++     "s12": [
++      "local",
++      "cancels.A"
++     ],
++     "s13": [
++      "local",
++      "cancels.y"
++     ],
++     "s14": [
++      "local",
++      "cancels.s6"
++     ],
++     "s15": [
++      "local",
++      "cancels.m"
++     ],
++     "s16": [
++      "literal",
++      "zero"
++     ],
++     "s17": [
++      "literal",
++      "zero"
++     ],
++     "s18": [
++      "case_of",
++      "s19",
++      "order",
++      [
++       [
++        0,
++        "s26"
++       ],
++       [
++        1,
++        "s27"
++       ],
++       [
++        2,
++        "s32"
++       ]
++      ],
++      null
++     ],
++     "s19": [
++      "prim",
++      "compare",
++      [
++       "s20",
++       "s23"
++      ]
++     ],
++     "s20": [
++      "get",
++      "s21",
++      "s22"
++     ],
++     "s21": [
++      "local",
++      "cancels.s10"
++     ],
++     "s22": [
++      "literal",
++      "zero"
++     ],
++     "s23": [
++      "get",
++      "s24",
++      "s25"
++     ],
++     "s24": [
++      "local",
++      "cancels.s10"
++     ],
++     "s25": [
++      "literal",
++      "one"
++     ],
++     "s26": [
++      "literal",
++      "false"
++     ],
++     "s27": [
++      "call",
++      "cancels",
++      [
++       "s28",
++       "s29",
++       "s30",
++       "s31"
++      ]
++     ],
++     "s28": [
++      "local",
++      "cancels.A"
++     ],
++     "s29": [
++      "local",
++      "cancels.y"
++     ],
++     "s30": [
++      "local",
++      "cancels.m"
++     ],
++     "s31": [
++      "local",
++      "cancels.s6"
++     ],
++     "s32": [
++      "literal",
++      "false"
++     ]
++    }
++   },
++   "wide": {
++    "parameters": [
++     "A",
++     "w",
++     "i"
++    ],
++    "root": "s0",
++    "sites": {
++     "s0": [
++      "case_of",
++      "s1",
++      "order",
++      [
++       [
++        0,
++        "s4"
++       ],
++       [
++        1,
++        "s5"
++       ],
++       [
++        2,
++        "s6"
++       ]
++      ],
++      null
++     ],
++     "s1": [
++      "prim",
++      "compare",
++      [
++       "s2",
++       "s3"
++      ]
++     ],
++     "s2": [
++      "local",
++      "wide.i"
++     ],
++     "s3": [
++      "literal",
++      "zero"
++     ],
++     "s4": [
++      "literal",
++      "false"
++     ],
++     "s5": [
++      "literal",
++      "true"
++     ],
++     "s6": [
++      "let",
++      "s7",
++      "s10"
++     ],
++     "s7": [
++      "prim",
++      "sub",
++      [
++       "s8",
++       "s9"
++      ]
++     ],
++     "s8": [
++      "local",
++      "wide.i"
++     ],
++     "s9": [
++      "literal",
++      "one"
++     ],
++     "s10": [
++      "case_of",
++      "s11",
++      "order",
++      [
++       [
++        0,
++        "s17"
++       ],
++       [
++        1,
++        "s18"
++       ],
++       [
++        2,
++        "s22"
++       ]
++      ],
++      null
++     ],
++     "s11": [
++      "prim",
++      "compare",
++      [
++       "s12",
++       "s16"
++      ]
++     ],
++     "s12": [
++      "length",
++      "s13"
++     ],
++     "s13": [
++      "get",
++      "s14",
++      "s15"
++     ],
++     "s14": [
++      "local",
++      "wide.A"
++     ],
++     "s15": [
++      "local",
++      "wide.s6"
++     ],
++     "s16": [
++      "local",
++      "wide.w"
++     ],
++     "s17": [
++      "literal",
++      "false"
++     ],
++     "s18": [
++      "call",
++      "wide",
++      [
++       "s19",
++       "s20",
++       "s21"
++      ]
++     ],
++     "s19": [
++      "local",
++      "wide.A"
++     ],
++     "s20": [
++      "local",
++      "wide.w"
++     ],
++     "s21": [
++      "local",
++      "wide.s6"
++     ],
++     "s22": [
++      "literal",
++      "false"
++     ]
++    }
++   },
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "s0",
++    "sites": {
++     "s0": [
++      "case_of",
++      "s1",
++      "order",
++      [
++       [
++        0,
++        "s5"
++       ],
++       [
++        1,
++        "s6"
++       ],
++       [
++        2,
++        "s97"
++       ]
++      ],
++      null
++     ],
++     "s1": [
++      "prim",
++      "compare",
++      [
++       "s2",
++       "s4"
++      ]
++     ],
++     "s2": [
++      "length",
++      "s3"
++     ],
++     "s3": [
++      "local",
++      "main.x"
++     ],
++     "s4": [
++      "literal",
++      "three"
++     ],
++     "s5": [
++      "literal",
++      "false"
++     ],
++     "s6": [
++      "let",
++      "s7",
++      "s10"
++     ],
++     "s7": [
++      "get",
++      "s8",
++      "s9"
++     ],
++     "s8": [
++      "local",
++      "main.x"
++     ],
++     "s9": [
++      "literal",
++      "zero"
++     ],
++     "s10": [
++      "let",
++      "s11",
++      "s14"
++     ],
++     "s11": [
++      "get",
++      "s12",
++      "s13"
++     ],
++     "s12": [
++      "local",
++      "main.x"
++     ],
++     "s13": [
++      "literal",
++      "one"
++     ],
++     "s14": [
++      "let",
++      "s15",
++      "s17"
++     ],
++     "s15": [
++      "length",
++      "s16"
++     ],
++     "s16": [
++      "local",
++      "main.s10"
++     ],
++     "s17": [
++      "case_of",
++      "s18",
++      "evidence",
++      [
++       [
++        0,
++        "s21"
++       ],
++       [
++        1,
++        "s55"
++       ]
++      ],
++      null
++     ],
++     "s18": [
++      "get",
++      "s19",
++      "s20"
++     ],
++     "s19": [
++      "local",
++      "main.x"
++     ],
++     "s20": [
++      "literal",
++      "two"
++     ],
++     "s21": [
++      "case_of",
++      "s22",
++      "order",
++      [
++       [
++        0,
++        "s26"
++       ],
++       [
++        1,
++        "s27"
++       ],
++       [
++        2,
++        "s54"
++       ]
++      ],
++      null
++     ],
++     "s22": [
++      "prim",
++      "compare",
++      [
++       "s23",
++       "s25"
++      ]
++     ],
++     "s23": [
++      "length",
++      "s24"
++     ],
++     "s24": [
++      "local",
++      "main.s17.b0"
++     ],
++     "s25": [
++      "literal",
++      "two"
++     ],
++     "s26": [
++      "literal",
++      "false"
++     ],
++     "s27": [
++      "let",
++      "s28",
++      "s31"
++     ],
++     "s28": [
++      "get",
++      "s29",
++      "s30"
++     ],
++     "s29": [
++      "local",
++      "main.s17.b0"
++     ],
++     "s30": [
++      "literal",
++      "zero"
++     ],
++     "s31": [
++      "case_of",
++      "s32",
++      "order",
++      [
++       [
++        0,
++        "s36"
++       ],
++       [
++        1,
++        "s37"
++       ],
++       [
++        2,
++        "s53"
++       ]
++      ],
++      null
++     ],
++     "s32": [
++      "prim",
++      "compare",
++      [
++       "s33",
++       "s35"
++      ]
++     ],
++     "s33": [
++      "length",
++      "s34"
++     ],
++     "s34": [
++      "local",
++      "main.s27"
++     ],
++     "s35": [
++      "local",
++      "main.s6"
++     ],
++     "s36": [
++      "literal",
++      "false"
++     ],
++     "s37": [
++      "case_of",
++      "s38",
++      "order",
++      [
++       [
++        0,
++        "s43"
++       ],
++       [
++        1,
++        "s44"
++       ],
++       [
++        2,
++        "s45"
++       ]
++      ],
++      null
++     ],
++     "s38": [
++      "prim",
++      "compare",
++      [
++       "s39",
++       "s42"
++      ]
++     ],
++     "s39": [
++      "get",
++      "s40",
++      "s41"
++     ],
++     "s40": [
++      "local",
++      "main.s17.b0"
++     ],
++     "s41": [
++      "literal",
++      "one"
++     ],
++     "s42": [
++      "literal",
++      "zero"
++     ],
++     "s43": [
++      "literal",
++      "false"
++     ],
++     "s44": [
++      "literal",
++      "false"
++     ],
++     "s45": [
++      "call",
++      "holds",
++      [
++       "s46",
++       "s47",
++       "s48",
++       "s49",
++       "s52"
++      ]
++     ],
++     "s46": [
++      "local",
++      "main.s10"
++     ],
++     "s47": [
++      "local",
++      "main.s27"
++     ],
++     "s48": [
++      "local",
++      "main.s6"
++     ],
++     "s49": [
++      "get",
++      "s50",
++      "s51"
++     ],
++     "s50": [
++      "local",
++      "main.s17.b0"
++     ],
++     "s51": [
++      "literal",
++      "one"
++     ],
++     "s52": [
++      "local",
++      "main.s14"
++     ],
++     "s53": [
++      "literal",
++      "false"
++     ],
++     "s54": [
++      "literal",
++      "false"
++     ],
++     "s55": [
++      "case_of",
++      "s56",
++      "order",
++      [
++       [
++        0,
++        "s60"
++       ],
++       [
++        1,
++        "s61"
++       ],
++       [
++        2,
++        "s96"
++       ]
++      ],
++      null
++     ],
++     "s56": [
++      "prim",
++      "compare",
++      [
++       "s57",
++       "s59"
++      ]
++     ],
++     "s57": [
++      "length",
++      "s58"
++     ],
++     "s58": [
++      "local",
++      "main.s17.b1"
++     ],
++     "s59": [
++      "local",
++      "main.s14"
++     ],
++     "s60": [
++      "literal",
++      "false"
++     ],
++     "s61": [
++      "case_of",
++      "s62",
++      "truth",
++      [
++       [
++        0,
++        "s68"
++       ],
++       [
++        1,
++        "s69"
++       ]
++      ],
++      null
++     ],
++     "s62": [
++      "call",
++      "wide",
++      [
++       "s63",
++       "s64",
++       "s67"
++      ]
++     ],
++     "s63": [
++      "local",
++      "main.s10"
++     ],
++     "s64": [
++      "prim",
++      "add",
++      [
++       "s65",
++       "s66"
++      ]
++     ],
++     "s65": [
++      "local",
++      "main.s6"
++     ],
++     "s66": [
++      "literal",
++      "one"
++     ],
++     "s67": [
++      "local",
++      "main.s14"
++     ],
++     "s68": [
++      "literal",
++      "false"
++     ],
++     "s69": [
++      "let",
++      "s70",
++      "s77"
++     ],
++     "s70": [
++      "call",
++      "down",
++      [
++       "s71",
++       "s72",
++       "s73",
++       "s74",
++       "s75",
++       "s76"
++      ]
++     ],
++     "s71": [
++      "local",
++      "main.s10"
++     ],
++     "s72": [
++      "local",
++      "main.s17.b1"
++     ],
++     "s73": [
++      "local",
++      "main.s6"
++     ],
++     "s74": [
++      "local",
++      "main.s14"
++     ],
++     "s75": [
++      "literal",
++      "zero"
++     ],
++     "s76": [
++      "literal",
++      "zero"
++     ],
++     "s77": [
++      "case_of",
++      "s78",
++      "order",
++      [
++       [
++        0,
++        "s85"
++       ],
++       [
++        1,
++        "s90"
++       ],
++       [
++        2,
++        "s91"
++       ]
++      ],
++      null
++     ],
++     "s78": [
++      "prim",
++      "compare",
++      [
++       "s79",
++       "s82"
++      ]
++     ],
++     "s79": [
++      "get",
++      "s80",
++      "s81"
++     ],
++     "s80": [
++      "local",
++      "main.s69"
++     ],
++     "s81": [
++      "literal",
++      "zero"
++     ],
++     "s82": [
++      "get",
++      "s83",
++      "s84"
++     ],
++     "s83": [
++      "local",
++      "main.s69"
++     ],
++     "s84": [
++      "literal",
++      "one"
++     ],
++     "s85": [
++      "call",
++      "cancels",
++      [
++       "s86",
++       "s87",
++       "s88",
++       "s89"
++      ]
++     ],
++     "s86": [
++      "local",
++      "main.s10"
++     ],
++     "s87": [
++      "local",
++      "main.s17.b1"
++     ],
++     "s88": [
++      "local",
++      "main.s14"
++     ],
++     "s89": [
++      "local",
++      "main.s6"
++     ],
++     "s90": [
++      "literal",
++      "false"
++     ],
++     "s91": [
++      "call",
++      "cancels",
++      [
++       "s92",
++       "s93",
++       "s94",
++       "s95"
++      ]
++     ],
++     "s92": [
++      "local",
++      "main.s10"
++     ],
++     "s93": [
++      "local",
++      "main.s17.b1"
++     ],
++     "s94": [
++      "local",
++      "main.s14"
++     ],
++     "s95": [
++      "local",
++      "main.s6"
++     ],
++     "s96": [
++      "literal",
++      "false"
++     ],
++     "s97": [
++      "literal",
++      "false"
++     ]
++    }
++   }
++  }
++ }
++}
+diff --git a/examples/23-linear-equations/tenth-powers.json b/examples/23-linear-equations/tenth-powers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..10aa3c745807520abe33c0c667f5db3d427f3da8
+--- /dev/null
++++ b/examples/23-linear-equations/tenth-powers.json
+@@ -0,0 +1,23 @@
++{
++ "data": {
++  "question": {
++   "unknowns": 11,
++   "equations": [
++    [1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, 0],
++    [0, 2, -3, 4, -5, 6, -7, 8, -9, 10, -11, 0],
++    [0, 0, 3, -6, 10, -15, 21, -28, 36, -45, 55, 0],
++    [0, 0, 0, 4, -10, 20, -35, 56, -84, 120, -165, 0],
++    [0, 0, 0, 0, 5, -15, 35, -70, 126, -210, 330, 0],
++    [0, 0, 0, 0, 0, 6, -21, 56, -126, 252, -462, 0],
++    [0, 0, 0, 0, 0, 0, 7, -28, 84, -210, 462, 0],
++    [0, 0, 0, 0, 0, 0, 0, 8, -36, 120, -330, 0],
++    [0, 0, 0, 0, 0, 0, 0, 0, 9, -45, 165, 0],
++    [0, 0, 0, 0, 0, 0, 0, 0, 0, 10, -55, 0],
++    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 1]
++   ],
++   "claim": "solution"
++  },
++  "evidence": {"numbers": [5, 0, -33, 0, 66, 0, -66, 0, 55, 33, 6], "over": 66}
++ },
++ "grant": {"W": 10000000, "C": 1000000}
++}
+diff --git a/examples/README.md b/examples/README.md
+index 39e8faa0b7bf800bc277f716215fdeea30d622c9..2bfd62b8f47165632cecc55daa9476a72ac4959c 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -23,10 +23,10 @@ Every program has two inputs or more. A run pays *work* for effort and *construc
+ |---|---|
+ | **how the language works,** one thing in each | [01](01-add-and-budget/README.md) a price · [02](02-larger-number/README.md) a choice · [03](03-recursive-sum/README.md) a definition that calls itself · [15](15-divisible-by-three/README.md) three that call each other · [04](04-tuple-sum/README.md) a list of any length · [05](05-first-rule/README.md) a definition by rules, tried one after the other · [07](07-exact-difference/README.md) rules that leave an input out, so that the run fails · [06](06-check-a-double/README.md) a yes or no |
+ | **an answer computed** | [14](14-changing-table/README.md) a table with changes · [18](18-sorting-network/README.md) whether a sorting network sorts everything · [19](19-primes-below/README.md) the primes below N · [20](20-ramsey-graph/README.md) whether a graph has s points all joined, or t all apart |
+-| **a claim checked.** Somebody hands in the claim and a *certificate*, a few numbers from which it follows; the program checks them | [08](08-prime-proof-tree/README.md) a number is prime · [16](16-proth-prime/README.md) one of 50 digits is · [09](09-shortest-walk/README.md) no walk is shorter · [10](10-pell-least-solution/README.md) no solution of x² − d·y² = 1 is smaller · [11](11-planar-triangle/README.md) a graph can be drawn without crossings · [12](12-irreducible-polynomial/README.md) a polynomial has no factors · [13](13-code-distance/README.md) any two different words of a binary code differ in at least d places · [17](17-binary-equations/README.md) equations in 0 and 1 have a solution, or none |
++| **a claim checked.** Somebody hands in the claim and a *certificate*, a few numbers from which it follows; the program checks them | [08](08-prime-proof-tree/README.md) a number is prime · [16](16-proth-prime/README.md) one of 50 digits is · [09](09-shortest-walk/README.md) no walk is shorter · [10](10-pell-least-solution/README.md) no solution of x² − d·y² = 1 is smaller · [11](11-planar-triangle/README.md) a graph can be drawn without crossings · [12](12-irreducible-polynomial/README.md) a polynomial has no factors · [13](13-code-distance/README.md) any two different words of a binary code differ in at least d places · [17](17-binary-equations/README.md) equations in 0 and 1 have a solution, or none · [23](23-linear-equations/README.md) linear equations have a solution in fractions, or none |
+ | **what edition 4 changes:** one question, a program for each edition | [10](10-pell-least-solution/README.md) about half the work of a good program for edition 3, or less · [17](17-binary-equations/README.md), [18](18-sorting-network/README.md) and [19](19-primes-below/README.md) for larger inputs often a shorter record, but mostly more work |
+ 
+-An *edition* is one fixed set of operations and prices. 15 to 20 are written for edition 4, which can also multiply, divide and join numbers digit by digit; 01 to 14 for edition 3. Where a page has a second program for the other edition, it says so.
++An *edition* is one fixed set of operations and prices. 15 to 20 and 23 are written for edition 4, which can also multiply, divide and join numbers digit by digit; 01 to 14 for edition 3. Where a page has a second program for the other edition, it says so.
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+@@ -36,7 +36,7 @@ Each gets a question and a certificate, and only checks. None of them searches f
+ - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
+ - `nothing shown`: the run stopped, or it answered another question than the one you asked.
+ 
+-Program 17 works in the same way, but has two kinds of yes. Program 16 checks a certificate too: its yes is `1`. Programs 18, 19 and 20 get no certificate and answer the question themselves. Their pages say what each answer means, and that what a yes means there is proved, for the program and the written rules, not for the evaluator.
++Programs 17 and 23 work in the same way, but have two kinds of yes. Program 16 checks a certificate too: its yes is `1`. Programs 18, 19 and 20 get no certificate and answer the question themselves. Their pages say what each answer means, and that what a yes means there is proved, for the program and the written rules, not for the evaluator.
+ 
+ Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
+ 
+@@ -60,12 +60,12 @@ An input is a short form. `[5, 3]` is a tuple, and `{"case": "option", "number":
+ python3 examples/run.py 08-prime-proof-tree --records my-records
+ ```
+ 
+-With `--prepare` added and another new folder, it writes only the starts and needs no evaluator. Open one [in the browser](../docs/start/RUN.md#in-the-browser-on-any-system) with **Open a file** to step through it, but not one for edition 4 (15 to 20): the browser runs only edition 3. That way needs only Python. It was tried on Linux only.
++With `--prepare` added and another new folder, it writes only the starts and needs no evaluator. Open one [in the browser](../docs/start/RUN.md#in-the-browser-on-any-system) with **Open a file** to step through it, but not one for edition 4 (15 to 20 and 23): the browser runs only edition 3. That way needs only Python. It was tried on Linux only.
+ 
+ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record has about one line for each step, and long ones. In our trials program 08 finished for every prime below 300, but not for 1009, and the second input of program 12 wrote 53 MiB. Beyond the limit the line says `No answer:`, whatever the allowance.
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07, 14, 15 and 19. 19 is a shorter form that another AI session made of one of its programs. Other AI sessions wrote the second programs for comparison and read all of them. They tried programs 08 to 13, 16 and 17 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
++An outside AI model wrote the programs, except 07, 14, 15, 19 and 23. 19 and 23 are shorter forms that another AI session made of its programs. Other AI sessions wrote the second programs for comparison and read all of them. They tried programs 08 to 13, 16, 17 and 23 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+ 
+ Next: [what edition 4 is good for](../docs/start/EDITION-4.md), or [a page for a language model](../docs/start/MODEL.md).
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index b3ab40b04e2cdcc56089d4daff2cad396d422c14..b086360ab15624d1386bee1ae1ac02083a7d4575 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -143,5 +143,12 @@
+     "program_sha256": "45a392e9b16e82e0b455e7bdae610807a2298b845d6913373d5046e3e99e5e2c",
+     "answers_sha256": "301620f34a418193ee3fb726c55dba4bfe34a00e58b3d696a35b842668c3fd07",
+     "profile": "a4-pair"
++  },
++  {
++    "name": "23-linear-equations",
++    "kind": "equations",
++    "program_sha256": "562269f216be589e57497324dbd4f9e6838d1b4d85bd536c763e5371c90c9f27",
++    "answers_sha256": "078ca2b354ceba9fad17a8da9863de3f6578d9203c67f7d9c0db0e575a9638f0",
++    "profile": "a4-pair"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index 8e8aa5bc17be20f865691c7533f6dba208678b3c..bc085627020bd4e4f579da0cbce44c0922570d8a 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = 'dd085f992b7a36a3a49ee8122e47fa4620baa6ad70ccb30a50c0ff4df29a9519'
++CAT_SHA = '3e1287b8fdc21dee7105adabe676f3558f02818774f8a46cc6f494a0dd11cbef'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024
+@@ -204,6 +204,16 @@ def adapt(kind, data):
+         require(type(digits) is str and re.fullmatch('[01]{%d}' % (len(rows) if j else n), digits), 'one digit for each '+('equation' if j else 'unknown'))
+         number = lambda s: int('0'+s[::-1], 2)
+         return (n, tuple(number(r.replace('=', '')) for r in rows), j, number(digits)), f'linear.{j}(⟨⟩)'
++    if kind == 'equations':
++        # [2, 1, 7] is 2x + y = 7 for two unknowns. A number becomes signed.0 or signed.1 with its size.
++        obj(q, 'unknowns equations claim')
++        n, number = nat(q['unknowns']), lambda a: tag('signed', int(integer(a) < 0), abs(a))
++        rows = mat(q['equations'], number)
++        require(all(len(r) == n + 1 for r in rows), 'an equation has one number for each unknown and one for the right side')
++        require(q['claim'] in ('solution', 'no solution'), 'claim: solution or no solution')
++        j = int(q['claim'] == 'no solution')
++        obj(e, 'times' if j else 'numbers over')
++        return (n, rows, tag('evidence', j, vec(e['times'], number) if j else (vec(e['numbers'], number), nat(e['over'])))), f'linear.{j}(⟨⟩)'
+     raise ValueError('unknown example kind')
+ 
+ 
