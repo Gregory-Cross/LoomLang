@@ -7,7 +7,7 @@ PROPOSED. Nobody goes on after a point that isn't met. Each row gets a note of w
 | | Who | What | What must be seen | Linux | How to go back |
 |---|---|---|---|---|---|
 | 1 | reader | reads what only its author has read: REPORT.md says what that is, and once the digests of the eight patches | a verdict with the digests | reading | nothing has happened yet |
-| 2 | coordinator | looks up the record of the decision that `L` goes | its file name, for row 8 and for FREEZE.md. The page of this series has the SHA-256 `5211aac76a5f98c9a57d9ea6f34deec3c8fc77477807e42bbe7000e13441c8dd` | reading | nothing has happened yet |
+| 2 | coordinator | looks up the record of the decision that `L` goes | its file name, for row 8 and for FREEZE.md. The page of this series has the SHA-256 `a583288611b8ec70906c3166bd6a4a2fa5266d9be51dd8d8ce45f12b785c8131` | reading | nothing has happened yet |
 | 3 | writer | INSTALL 0 and 1 | `8 OK`; each step `committed`; no `RECORD NAME` | 5 min | "Back" in INSTALL. Nothing is pushed |
 | 4 | writer | INSTALL 2 and 3 | `$BAD` is 0; two files in the last commit | 1 min, without builds and source gate | the same |
 | 5 | owner | yes or no to the source gate's new number | the number stands in the answer | reading | the same |

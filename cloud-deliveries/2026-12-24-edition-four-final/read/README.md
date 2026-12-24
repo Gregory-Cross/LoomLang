@@ -4,7 +4,7 @@ Not frozen and not installed. These are the pages of edition 4 of Loom as they s
 
 | File | What | SHA-256 |
 |---|---|---|
-| [EDITION.md](EDITION.md) | the rules: the page itself | `5211aac76a5f98c9a57d9ea6f34deec3c8fc77477807e42bbe7000e13441c8dd` |
+| [EDITION.md](EDITION.md) | the rules: the page itself | `a583288611b8ec70906c3166bd6a4a2fa5266d9be51dd8d8ce45f12b785c8131` |
 | [MEMBERS.md](MEMBERS.md) | each member of a record, with its values | `39e18a14361c4aa9096349ac11d457a47d122ad76e9e2dc8590042eba00accc6` |
 | [DIVISION-PRICE.md](DIVISION-PRICE.md) | why a long division costs what it costs | `b037d68cc28232921b4eff1937ea87c1c7099efb8ccab8e71981be33b8570e46` |
 | [WORDS.md](WORDS.md) | words and worked prices | `23a7c28a3b6b97fcb685f1b6625559b1d08e1c0a61df063894ec5f4710e0145a` |
@@ -24,7 +24,7 @@ These sentences are other or new since then. **No price, no answer and no member
 | Where | Now | New here |
 |---|---|---|
 | E4-c, "The start *uses* ..." | "or is inside such a value, **at any depth**" | |
-| E4-e, "Limits of a build" | "so **exit 2 alone** doesn't show that the document was refused. **Exit 2 is a refusal only if a line on standard error begins with `refused:`, `program:`, `document:` or `reader:`.** A build that refuses a document by a rule of this page writes such a line, and with exit 2 it writes none for any other reason. What stands after the colon is its own." Before: any message about the document would do | yes |
+| E4-e, "Limits of a build" | "so **exit 2 alone** doesn't show that the document was refused. **Exit 2 is a refusal only if a line on standard error begins with `refused:`, `program:`, `document:` or `reader:`.** A build that refuses a document by a rule of this page writes such a line, and with exit 2 it writes none for any other reason. What stands after the colon is its own. A line begins at the start of the stream or after an LF." Before: any message about the document would do | yes |
 | E4-e, the stop of a program that has no room | "in place of the line of that call, **or of an event that has reached its FullHold**" | |
 | the same sentence | "**but with `"unreached"` as `route` also for `add` and `sub`**" | |
 | the same place | "A cut line counts here if its bytes are the beginning of such a line **and no longer that of the expected one**." | |

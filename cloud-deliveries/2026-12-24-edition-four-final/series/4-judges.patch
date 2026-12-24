@@ -11,7 +11,7 @@ index 09600ec0a064438e359cb81f25e4f4d31c17e568..a2a3909ed58660089344d437d83e2a68
          table = literals(file)
          for key in keys:
 diff --git a/compiler/m2/a1_compare.py b/compiler/m2/a1_compare.py
-index aeed160e9a29851dc2e9c2885340b1ce6c41dcb7..48f6e34a0020294c7c1b0d06951d333dfaad3bbc 100644
+index aeed160e9a29851dc2e9c2885340b1ce6c41dcb7..cbacc33c360cddc1cdfc901030a6bc1df578c99b 100644
 --- a/compiler/m2/a1_compare.py
 +++ b/compiler/m2/a1_compare.py
 @@ -3,7 +3,7 @@ import re
@@ -156,6 +156,18 @@ index aeed160e9a29851dc2e9c2885340b1ce6c41dcb7..48f6e34a0020294c7c1b0d06951d333d
      if row.get("terminal_class")=="refusal" and code not in (3,4):
          return verdict(refused(row,mode,fields["image"],v,out,err,code,triples,m["actions"],valid_live,before=before,root=root))
      if before:
+@@ -760,8 +824,9 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
+         transport(v,out)
+         require(v["stdout_transport"]=="ok","unexpected transport stop")
+     except INVALID as exc:
+-        # Transport evidence alone cannot establish a program violation.
+-        if ending and result["conclusion"]!="established mismatch":
++        # Transport evidence alone cannot establish a program violation. Nor can words beside a right record of E4 (E4-f): they are only no pass.
++        if (ending and result["conclusion"]!="established mismatch" or
++                row["profile"] in E4_PROFILES and k is None and code==0 and out==reference):
+             result.update(conclusion="incomplete",comparison="incomplete")
+         else:
+             result.update(comparison="established mismatch")
 diff --git a/compiler/m2/development/a4_ends.json b/compiler/m2/development/a4_ends.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..554d9a7a3f1fb83cd895ffb10b103817d6e681f0
@@ -180,10 +192,10 @@ index 0000000000000000000000000000000000000000..554d9a7a3f1fb83cd895ffb10b103817
 +}
 diff --git a/compiler/m2/development/a4_ends.py b/compiler/m2/development/a4_ends.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..673c7f9851642a9528f99b50a2d954b67cd59338
+index 0000000000000000000000000000000000000000..200f3f9b5ed48cc5e50e888cc99c001fc25f1146
 --- /dev/null
 +++ b/compiler/m2/development/a4_ends.py
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,180 @@
 +"""Compiled programs of a4-pair that meet a limit of the build, and one that only reports.
 +python -B a4_ends.py NEW_FOLDER               hold the build and run slots and the memory cap
 +python -B a4_ends.py --reference EVALUATOR    the evaluator's own limit of 8,000,000 digits, in a second. Nothing is built
@@ -310,7 +322,13 @@ index 0000000000000000000000000000000000000000..673c7f9851642a9528f99b50a2d954b6
 +                got = "no end within 60 seconds: it forms the number"
 +            if got != [code, due, words]:
 +                failed.append([name, observer, got])
-+    print(json.dumps(dict(starts=len(REFERENCE), runs=2 * len(REFERENCE) + 6, failed=failed)))
++    # A wrong command is no refusal of the document (E4-e): another exit than 2, and other words.
++    wire = a1_offer.raw(next(d for d, _ in STARTS if d["start"] == "hold-shl"))
++    for key, observer in (("ENDS/another", "ordinary"), ("ENDS/hold-shl", "tea")):
++        run = subprocess.run([str(evaluator), key, observer, "program-stdin", str(len(wire))], input=wire, capture_output=True, timeout=60)
++        if (run.returncode, run.stdout, run.stderr[:9]) != (1, b"", b"command: "):
++            failed.append(["a wrong command", key, observer, run.returncode, run.stderr.decode("utf-8", "replace")])
++    print(json.dumps(dict(starts=len(REFERENCE), runs=2 * len(REFERENCE) + 8, failed=failed)))
 +    return 1 if failed else 0
 +
 +
@@ -606,10 +624,10 @@ index 0000000000000000000000000000000000000000..bd88590f550383b3cbd4df6abfc876d8
 +    sys.exit(main())
 diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..5fde220e447cf28b09f361811bfba870a378321f
+index 0000000000000000000000000000000000000000..516bd0e47af51172bd3a9676209f0556dbec6779
 --- /dev/null
 +++ b/compiler/m2/development/broken_off_test.py
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,230 @@
 +"""One list of runs that broke off, given to the three judges of edition 4: the runner of its set, a1_compare.py and stream_compare.py. They must
 +say what the page says (E4-e and E4-f). No image, no evaluator, no launcher.
 +python -B broken_off_test.py
@@ -637,9 +655,9 @@ index 0000000000000000000000000000000000000000..5fde220e447cf28b09f361811bfba870
 +sys.path.insert(0, str(SET))
 +import run
 +
-+NAME, CALLS, REFUSED = "divmod-34", "reads-entry-as-variable", "screen-mul-r"
++NAME, CALLS, REFUSED, SELECTED = "divmod-34", "reads-entry-as-variable", "screen-mul-r", "03-div-computed-zero"
 +with open(SET / "starts.jsonl", "rb") as f:
-+    DOCUMENTS = {n: line + b"\n" for line in f.read().split(b"\n")[:-1] for n in (NAME, CALLS, REFUSED) if b'"start":"%s"' % n.encode() in line}
++    DOCUMENTS = {n: line + b"\n" for line in f.read().split(b"\n")[:-1] for n in (NAME, CALLS, REFUSED, SELECTED) if b'"start":"%s"' % n.encode() in line}
 +with lzma.open(SET / "records.jsonl.xz", "rt", encoding="utf-8", newline="\n") as f:
 +    RECORDS = {n: text.encode() for n, o, text in map(json.loads, f) if n in DOCUMENTS and o == "ordinary"}
 +WHOLE = RECORDS[NAME]
@@ -665,6 +683,7 @@ index 0000000000000000000000000000000000000000..5fde220e447cf28b09f361811bfba870
 +RUNS = [
 +    ("the right record", WHOLE, 0, b"", RIGHT),
 +    ("nothing, no word, exit 2", b"", 2, b"", OPEN),
++    ("nothing, exit 2, a word after CR alone", b"", 2, b"x\rrefused: y\n", OPEN),
 +    ("nothing, exit 2, says that it refuses the document", b"", 2, REFUSES, WRONG),
 +    ("two right lines, no word, exit 2", b"".join(LINES[:2]), 2, b"", OPEN),
 +    ("two right lines, exit 2, words", b"".join(LINES[:2]), 2, REFUSES, OPEN),
@@ -806,6 +825,27 @@ index 0000000000000000000000000000000000000000..5fde220e447cf28b09f361811bfba870
 +            seen["ordinary" if observer == "ordinary" else "linked-exact, paid before" if ending.picked else "linked-exact, not paid"] += 1
 +            seen["an open analysis"] += bool(ending.open)
 +        self.assertTrue(all(seen.values()), seen)
++
++    def test_words_beside_the_right_record(self):
++        """E4-f compares output and exit, so it is a match. The two comparers want an image without words, and may only claim less."""
++        self.assertEqual([judge(NAME, WHOLE, 0, b"note: x\r\n") for judge in (runner, compared, streamed)], [RIGHT, OPEN, OPEN])
++        self.assertEqual(compared(NAME, WHOLE, 0, b"note: x\r\n", "a3b-pair"), WRONG)
++
++    def test_an_own_stop_after_the_selected_event_was_paid(self):
++        """The whole judgement of stream_compare.py for the observer `linked-exact`: the last line names what the selected event cost."""
++        with lzma.open(SET / "records.jsonl.xz", "rt", encoding="utf-8", newline="\n") as f:
++            text = next(t for n, o, t in map(json.loads, f) if (n, o) == (SELECTED, "linked-exact"))
++        lines, start = text.encode().splitlines(True), json.loads(DOCUMENTS[SELECTED])
++        items = [json.loads(x) for x in lines]
++        chosen = next(x for x in items if x["kind"] == "private-event" and [x["definition"], x["occurrence"], x["visit"]] == start["selection"])
++        at = next(i for i in range(len(items) - 1, 0, -1) if items[i]["kind"] == "private-event")
++        self.assertGreater(at, items.index(chosen))
++        items = items[:at]
++        stop = A.stop_record(json.loads(lines[at]), items[-1]["latest_debit"], "memory guard")
++        for debit, page in ((chosen["event_debit"], OPEN), ([chosen["event_debit"][0] + 1, 0], WRONG)):
++            end = dict(json.loads(lines[-1]), private_projection_accesses=[], projection=dict(later_readable_state={}, public_actions=[], stop=dict(cause="memory guard"), available=chosen["settled"], selected_debit=debit))
++            case = types.SimpleNamespace(start=start, observer="linked-exact")
++            self.assertEqual(K.verdict(case, text.encode(), b"".join(lines[:at]) + stop + M.encode(end), (0, 3), GUARD)["conclusion"], page)
 +
 +    def test_the_editions_before_stay_as_they_are(self):
 +        self.assertEqual([compared(name, b"", 2, b"", "a3b-pair") for name in (NAME, REFUSED)], [WRONG, WRONG])

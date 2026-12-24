@@ -24,14 +24,15 @@ t = edit(t, ('git rev-list --count "$BASE..HEAD"                                
     ("565 documents, 1130 runs: 1130 match", "%d documents, %d runs: %d match" % (docs, 2*docs, 2*docs)),
     ('"match": 1908, "incomplete": 12, "refused": 252, "no image": 12, "only reported": 76', counts),
     ("""Py "$D/a4_limit.py" "$W/regular2" "$N/limit"; $BAD += $LASTEXITCODE """, """Py "$D/a4_storage.py" --reference "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE            # "failed": []
-Py "$D/e3_gaps.py" --evaluator "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # PASS
+Py "$D/e3_gaps.py" --evaluator "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # "cases": 470, "evaluator": true, "failed": []
+Py "$D/a4_texts.py" --cmd "$U/regular2/evaluator.exe {key} {observer} program-stdin {bytes}"; $BAD += $LASTEXITCODE      # 128 of 128 runs as they must be
 Py "$D/a4_limit.py" "$W/regular2" "$N/limit"; $BAD += $LASTEXITCODE """),
-    ("The last public count, 561 more, is of an older evaluator with other prices: NOT RUN for this one.", "Expect **near 2,800 against the faster evaluator, and 0 in scope**: 2,803 with a copy of the tool for OCaml 5.3 on Linux, on exactly these sources (`review-judges-four`). The 561 of an earlier page counts something else."),
+    ("The last public count, 561 more, is of an older evaluator with other prices: NOT RUN for this one.", "Expect **near 2,800 against the faster evaluator, and 0 in scope**: 2,803 with a copy of the tool for OCaml 5.3 on Linux, counted before two small repairs in the evaluator's words (`review-judges-four`), so the last digits can differ. The 561 of an earlier page counts something else."),
     ("Nobody has seen them end with the pinned compiler and these patches.", "Nobody has seen them end with the pinned compiler and these patches. The check of drivers and calls is stricter than on `edition-four-last`: it wants GCC's usual test after each helper that can say no."),
     ("**If `a1_hand` says that a right driver is refused, with `answer at the end` or `carry of a driver`,** the pinned compiler writes that end in another way than GCC 13 does, and the check in `check_image.py` (patch 5, [gate/GATE.md](gate/GATE.md)) is too strict for it, not the program wrong: stop, and send the text of that driver.", "**If `a1_hand` or `a1_jumps` says that a right text is refused,** the pinned compiler writes it in another way than GCC 13 does, and the check in `check_image.py` (patch 5, [DRIVERS.md](DRIVERS.md)) is too strict for it, not the program wrong: stop, and send that text."),
-    ("foreach ($T in 'a4_set', 'a4_compared', 'a4_ends',", "foreach ($T in 'a4_set', 'a4_compared', 'a4_ends', 'a4_storage',"), ("# seventeen times exit 0", "# eighteen times exit 0"),
+    ("foreach ($T in 'a4_set', 'a4_compared', 'a4_ends',", "foreach ($T in 'a4_set', 'a4_compared', 'a4_ends', 'a4_storage', 'e3_gaps',"), ("# seventeen times exit 0", "# nineteen times exit 0"),
     ("(with-L: 140934402 and 141142520)", ""), ("             # without-L\nif ($FORM -eq 'with-L') { $DIG = '6bfdbd829ee8f1aa', 'dc416ea181122ffc', 'f2b3de681de3a5cf', 'aa653389db2da2d6' }", ""),
-    ("section 1: seven steps", "section 1: eight steps"), ("| 6 | the seventeen,", "| 6 | the eighteen,"),
+    ("section 1: seven steps", "section 1: eight steps"), ("| 6 | the seventeen,", "| 6 | the nineteen,"),
     )
 assert "with-L" not in t and "without-L" not in t, re.findall(r".*with(?:out)?-L.*", t)
 (out/"INSTALL.md").write_bytes(t.encode())

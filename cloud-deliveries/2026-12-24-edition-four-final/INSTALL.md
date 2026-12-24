@@ -87,14 +87,14 @@ Each `Step` must print `committed`, its patch and the five names of its table, a
 
 | After patch | `editions` | `machine` | `runtime` | `integration` | `src` |
 |---|---|---|---|---|---|
-| `1-evaluator` | `8be06e3` | `1dc8510` | `beb58f4` | `bb9c1c3` | `69efae8` |
-| `2-edition` | `f7f5cdb` | `1dc8510` | `beb58f4` | `bb9c1c3` | `69efae8` |
-| `3-compiler` | `f7f5cdb` | `0691adc` | `f44a889` | `2f95dd3` | `69efae8` |
-| `4-judges` | `f7f5cdb` | `fce6078` | `f44a889` | `d90c98a` | `69efae8` |
-| `5-last-place` | `a79623d` | `a2db4bd` | `a4531a7` | `d90c98a` | `69efae8` |
-| `6-design` | `a79623d` | `a2db4bd` | `a4531a7` | `d90c98a` | `69efae8` |
-| `7-lean` | `a79623d` | `a2db4bd` | `a4531a7` | `d90c98a` | `69efae8` |
-| `8-old-gaps` | `a79623d` | `a2db4bd` | `a4531a7` | `d90c98a` | `69efae8` |
+| `1-evaluator` | `8be06e3` | `1dc8510` | `beb58f4` | `bb9c1c3` | `69f7669` |
+| `2-edition` | `f3135a7` | `1dc8510` | `beb58f4` | `bb9c1c3` | `69f7669` |
+| `3-compiler` | `f3135a7` | `0691adc` | `f44a889` | `2f95dd3` | `69f7669` |
+| `4-judges` | `f3135a7` | `fce6078` | `f44a889` | `d90c98a` | `69f7669` |
+| `5-last-place` | `237f7f9` | `a2db4bd` | `a4531a7` | `d90c98a` | `69f7669` |
+| `6-design` | `237f7f9` | `a2db4bd` | `a4531a7` | `d90c98a` | `69f7669` |
+| `7-lean` | `237f7f9` | `a2db4bd` | `a4531a7` | `d90c98a` | `69f7669` |
+| `8-old-gaps` | `237f7f9` | `a2db4bd` | `a4531a7` | `d90c98a` | `69f7669` |
 
 These are the names that Git gives to the folders `editions`, `machine`, `runtime` and `integration` of `compiler/m2` and to `reference/ocaml/src`. No digest of an image stands in them, so they are the same on every PC. A commit elsewhere on main doesn't change them.
 
@@ -131,7 +131,8 @@ Py -I $E3 evaluator "$W/probe2/evaluator.exe" $J --probe; $BAD += $LASTEXITCODE 
 Py -I $E3 evaluator "$W/probe2/evaluator.exe" $J --probe renamed; $BAD += $LASTEXITCODE        # PASS, probe, renamed
 Py "$D/a4_ends.py" --reference "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # "failed": []
 Py "$D/a4_storage.py" --reference "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE            # "failed": []
-Py "$D/e3_gaps.py" --evaluator "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # PASS
+Py "$D/e3_gaps.py" --evaluator "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # "cases": 470, "evaluator": true, "failed": []
+Py "$D/a4_texts.py" --cmd "$U/regular2/evaluator.exe {key} {observer} program-stdin {bytes}"; $BAD += $LASTEXITCODE      # 128 of 128 runs as they must be
 Py "$D/a4_limit.py" "$W/regular2" "$N/limit"; $BAD += $LASTEXITCODE                            # {"cases": 23, "failed": [], "twins": 3, "unseen": []}
 $SUITES = (Py -c "import sys; sys.path.insert(0,'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13
 foreach ($S in $SUITES) { foreach ($K in 'regular2', 'probe2') { Py reference/ocaml/run.py run --build "$W/$K" --out "$W/$K-$S" --suite $S; if ($LASTEXITCODE) { "STOP $K $S"; $BAD += 1 } } }      # 26 runs, no STOP
@@ -147,7 +148,7 @@ git status --porcelain                                                          
 git diff --stat HEAD~1                                                                         # two files: stream_reference.py and run.py
 ```
 
-The source gate carries more rows as an open item than before. Expect **near 2,800 against the faster evaluator, and 0 in scope**: 2,803 with a copy of the tool for OCaml 5.3 on Linux, on exactly these sources (`review-judges-four`). The 561 of an earlier page counts something else. **Write the new number down. The owner says yes or no to it.**
+The source gate carries more rows as an open item than before. Expect **near 2,800 against the faster evaluator, and 0 in scope**: 2,803 with a copy of the tool for OCaml 5.3 on Linux, counted before two small repairs in the evaluator's words (`review-judges-four`), so the last digits can differ. The 561 of an earlier page counts something else. **Write the new number down. The owner says yes or no to it.**
 
 ## 4. What the PC still has to run, before the push
 
@@ -159,7 +160,7 @@ Py "$D/test_a1_import.py"; $LASTEXITCODE                                        
 ```
 
 ```powershell pc
-foreach ($T in 'a4_set', 'a4_compared', 'a4_ends', 'a4_storage', 'a1_deep', 'a1_frames', 'profile_names', 'a1_case', 'a1_order', 'a1_form', 'a1_kinds', 'a1_log', 'a1_analysis', 'a1_compared', 'e3_offer', 'e3_shared', 'e3_stops', 'runtime_finds') { Py "$D/$T.py" "$N/$T" *> "$N/$T.txt"; "$T exit $LASTEXITCODE" }      # eighteen times exit 0
+foreach ($T in 'a4_set', 'a4_compared', 'a4_ends', 'a4_storage', 'e3_gaps', 'a1_deep', 'a1_frames', 'profile_names', 'a1_case', 'a1_order', 'a1_form', 'a1_kinds', 'a1_log', 'a1_analysis', 'a1_compared', 'e3_offer', 'e3_shared', 'e3_stops', 'runtime_finds') { Py "$D/$T.py" "$N/$T" *> "$N/$T.txt"; "$T exit $LASTEXITCODE" }      # nineteen times exit 0
 Get-Content "$N/a4_set.txt" -Tail 1                                                             # "match": 2492, "incomplete": 12, "refused": 730, "no image": 12, "only reported": 126, "failed": []
 Py "$P/tools/older.py" $M . "$N/older"; $LASTEXITCODE                                           # "as expected 12 profiles, both modes", then 0
 Py "$D/gate_trial.py" stand-in "$N/trial"; $LASTEXITCODE                                        # last line 0
@@ -218,7 +219,7 @@ The times are those of this run on Linux, four processors, two to four tests sid
 | 3 | section 2: four builds, one after the other | NOT RUN with the pinned compiler | nothing: the tree isn't at rest |
 | 4 | section 3: runs of the evaluator (set, edition 3, 26 suites, source gate) | 1 min | all of them side by side, and beside rows 5 to 7: they compile nothing. Only `a4_limit` does |
 | 5 | section 4: the first five | 3 min | the runs of row 4 |
-| 6 | the eighteen, one after the other: each compiles, and only one build runs at a time | 8 min | the runs of row 4, and the two long rows |
+| 6 | the nineteen, one after the other: each compiles, and only one build runs at a time | 8 min | the runs of row 4, and the two long rows |
 | 7 | the two long rows | 1.5 min | row 6 |
 | 8 | section 5: the Lean text | 5 min | row 4. Not beside a native build |
 | 9 | the rows with a plan, twenty launches each | NOT RUN | nothing: they measure the stack |
