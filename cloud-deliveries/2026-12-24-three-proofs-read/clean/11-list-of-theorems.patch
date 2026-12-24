@@ -1,0 +1,48 @@
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index fed0033..da03f63 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -40,6 +40,8 @@ For all programs of these definitions, admitted or not, unless it says otherwise
+ 
+ - If a first convergent of √d satisfying p² = d·q² + 1 exists, then p and q are each least among positive integer solutions (`Pell.firstHit_minimal`). This proves neither existence nor a program result.
+ 
++On these rules rest the proofs about the shelf's programs 06, 07, 08, 09, 10, 11 and 13, in a folder of their own, [../E3-shelf](../E3-shelf/README.md). The checks below don't build it.
++
+ ## What is only compared
+ 
+ That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the stored reference answers (`checks/expected.jsonl`), put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document and cuts files into lines in several ways. The reader, the cutting and the printing are not proved. Proved is only that the reader replaces no byte of the line it is given (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the six programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems; it also finds the seven definitions of `Programs/Edges.lean` in the shelf's own document (`examples/09-shortest-walk/program.json`). The layout of that file is free; the order of its definitions is not, since a definition is looked for at its place.
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 0d0a290..2774270 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -92,7 +92,7 @@ For the very event there is a theorem on all programs (`first_unpaid`). Let one
+ 
+ Each has a theorem `solves` of the form above.
+ 
+-**All edges** (`Edges.solves`, `LoomE3/Programs/Edges.lean`). This is a part of the shelf's program 09, a certificate for the shortest walk: the loop `edgesValid` and its helpers `edgeValid`, `vertex`, `signed`, `natok`, `le` and `eq`, sites included. An *edge* is ⟨u, v, ⟨a, b⟩⟩ with any four naturals. It is *good* for n if 1 ≤ u ≤ n, 1 ≤ v ≤ n, and a = 0 or b = 0 (`Edge.good_iff`). In every program that has the seven definitions, `edgesValid` started on a list of edges, n, the length of the list and 0 returns `truth.1` if all edges are good and `truth.0` if not, at an exact price: the turns of the good edges before the first bad one, then the last turn (`edgesValid_computes`). Answer and price of each helper are proved, not assumed. `refused_at_edge` and `refused_at_last` say at which edge, or that after all edges, too small an allowance is refused, if it is given at the start of the body of `edgesValid`. `solves` is about the small program that takes ⟨n, edges⟩ and calls `edgesValid`: its answer, its price, and that every smaller allowance is refused, but not where. Not proved: anything about the rest of program 09, and what happens on a list with an entry of another shape.
++**All edges** (`Edges.solves`, `LoomE3/Programs/Edges.lean`). This is a part of the shelf's program 09, a certificate for the shortest walk: the loop `edgesValid` and its helpers `edgeValid`, `vertex`, `signed`, `natok`, `le` and `eq`, sites included. An *edge* is ⟨u, v, ⟨a, b⟩⟩ with any four naturals. It is *good* for n if 1 ≤ u ≤ n, 1 ≤ v ≤ n, and a = 0 or b = 0 (`Edge.good_iff`). In every program that has the seven definitions, `edgesValid` started on a list of edges, n, the length of the list and 0 returns `truth.1` if all edges are good and `truth.0` if not, at an exact price: the turns of the good edges before the first bad one, then the last turn (`edgesValid_computes`). Answer and price of each helper are proved, not assumed. `refused_at_edge` and `refused_at_last` say at which edge, or that after all edges, too small an allowance is refused, if it is given at the start of the body of `edgesValid`. `solves` is about the small program that takes ⟨n, edges⟩ and calls `edgesValid`: its answer, its price, and that every smaller allowance is refused, but not where. Not proved here: anything about the rest of program 09 (that is in `../E3-shelf`), and what happens on a list with an entry of another shape.
+ 
+ **The remainder by two** (`Parity.solves`, `LoomE3/Programs/Parity.lean`). On every natural n the program that takes away 2 until less than 2 is left returns n mod 2. With m = ⌊n/2⌋ its work is 28 plus the sum over j = 1, …, m of 5a + 14 + 4(bits(2a+6) + bits(2a+8)), where a = bits(j) + 1 (`fullPrice_sum`), and its construction is m·bits(m) + 3m + 3 − 2^bits(m) for n ≥ 2 and 2 for n < 2 (`construction_closed`). On any other value the run returns none at the price (6,0) (`not_a_number`).
+ 
+@@ -110,7 +110,20 @@ Each has a theorem `solves` of the form above.
+ 
+ ## An arithmetic theorem
+ 
+-**The least positive Pell solution** (`Pell.firstHit_minimal`, `LoomE3/Programs/Pell.lean`). For nonsquare natural d > 1, choose a₀ with a₀² < d < (a₀+1)². Count the continued-fraction convergents from zero. If at n the numerator p and denominator q first satisfy p² = d·q² + 1, then for every natural pair X,Y with Y > 0 and X² = d·Y² + 1, q ≤ Y and p ≤ X. The arithmetic recurrence and all its guards are proved. From m, z, a put M = za − m. The division Z = (d − M²)/z is exact and Z is positive. The next digit is ⌊(a₀ + M)/Z⌋. No existence or correspondence to a Loom program is asserted.
++**The least positive Pell solution** (`Pell.firstHit_minimal`, `LoomE3/Programs/Pell.lean`). For nonsquare natural d > 1, choose a₀ with a₀² < d < (a₀+1)². Count the continued-fraction convergents from zero. If at n the numerator p and denominator q first satisfy p² = d·q² + 1, then for every natural pair X,Y with Y > 0 and X² = d·Y² + 1, q ≤ Y and p ≤ X. The arithmetic recurrence and all its guards are proved. From m, z, a put M = za − m. The division Z = (d − M²)/z is exact and Z is positive. The next digit is ⌊(a₀ + M)/Z⌋. No existence or correspondence to a Loom program is asserted; for program 10 of the shelf see `../E3-shelf`.
++
++## Programs of the shelf
++
++These are proved in a folder of their own, [../E3-shelf](../E3-shelf/README.md), which has the statements in full and its own check.
++
++- 06, a double: a run that returns `truth.1(⟨⟩)` had two naturals n, q with n = 2q at the head of its input (`ShelfDouble.doubleRun`).
++- 07, a difference that must exist: on every input, if the allowance covers the price and the run isn't interrupted, the ending, which is a − b or a failure, and the exact price; with any other allowance the run is refused (`ShelfDifference.everyRun`, `whole`).
++- 08, a certificate that a number is prime: if a run on any input returns `prime.0(⟨⟩)`, the input was a question about a number n, and n is prime (`ShelfPrime.primeRun`). A right certificate gets this answer from every allowance that covers the price of its run, which isn't named (`ShelfPrime.accepts`).
++- 09, the shortest walk: on an input of the documented form a yes means that no walk is cheaper than the submitted one, that there is no walk, or that there are walks cheaper than any bound (`ShortestShelf.shelfShortestRun`, `shelfNoPathRun`, `shelfNegativeRun`).
++- 10, the least Pell solution: on an input of the documented form a yes means that x and y are the least solution (`ShelfProved.smallestRun`).
++- 11, a rotation system: if a run on any input returns `planar.0(⟨⟩)`, the input was a question about a graph, together with an order of the edges around each point that fits the graph and in which points − edges + faces is 2 for each connected part that has an edge (`ShelfPlanar.rotationRun`). **Not proved:** that such a graph can be drawn in the plane without crossings. That is a classical theorem and isn't in Lean.
++- 13, the least distance of a binary code: if a run on any input returns `code.0(⟨⟩)`, the input was a question about a code and a number d, and d is the code's least distance (`ShelfCode.distanceRun`).
++- For every program: what a run returned is the value of the entry on its input (`value_of_run`), and the values of all calls satisfy the equations that the definitions write down (`value_plain`, `value_ruled`).
+ 
+ ## What the theorems do not say
+ 

@@ -1,0 +1,879 @@
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index 3ea0ae5..a175d42 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -3,3 +3,4 @@ import Shelf.Pell.ShelfAudit
+ import Shelf.Double
+ import Shelf.Prime.Proved
+ import Shelf.Code.Proved
++import Shelf.Planar.Proved
+diff --git a/reference/lean/E3-shelf/Shelf/Planar/Program.lean b/reference/lean/E3-shelf/Shelf/Planar/Program.lean
+new file mode 100644
+index 0000000..55bc750
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Planar/Program.lean
+@@ -0,0 +1,80 @@
++import LoomE3.Program
++/-
++Program 11 of the shelf, written by a script from examples/11-planar-triangle/program.json; `checks/Audit.lean` compares the two whole.
++-/
++namespace LoomE3.ShelfPlanar
++set_option maxRecDepth 20000
++def branchLoopBody : Expr := (.caseOf ⟨"branchLoop","s000"⟩ (.prim ⟨"branchLoop","s001"⟩ .compare (.loc ⟨"branchLoop","s002"⟩ 4) (.loc ⟨"branchLoop","s003"⟩ 3)) ⟨"order",3⟩ [(0,(.letIn ⟨"branchLoop","s004"⟩ (.get ⟨"branchLoop","s005"⟩ (.loc ⟨"branchLoop","s006"⟩ 1) (.loc ⟨"branchLoop","s007"⟩ 5)) (.caseOf ⟨"branchLoop","s008"⟩ (.call ⟨"branchLoop","s009"⟩ 21 [(.loc ⟨"branchLoop","s010"⟩ 0), (.loc ⟨"branchLoop","s011"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"branchLoop","s012"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"branchLoop","s013"⟩ (.get ⟨"branchLoop","s014"⟩ (.loc ⟨"branchLoop","s015"⟩ 4) (.loc ⟨"branchLoop","s016"⟩ 1)) (.caseOf ⟨"branchLoop","s017"⟩ (.call ⟨"branchLoop","s018"⟩ 9 [(.get ⟨"branchLoop","s019"⟩ (.loc ⟨"branchLoop","s020"⟩ 0) (.lit ⟨"branchLoop","s021"⟩ (.nat 0))), (.lit ⟨"branchLoop","s022"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.lit ⟨"branchLoop","s023"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"branchLoop","s024"⟩ (.call ⟨"branchLoop","s025"⟩ 9 [(.get ⟨"branchLoop","s026"⟩ (.loc ⟨"branchLoop","s027"⟩ 1) (.lit ⟨"branchLoop","s028"⟩ (.nat 1))), (.loc ⟨"branchLoop","s029"⟩ 9)]) ⟨"truth",2⟩ [(0,(.lit ⟨"branchLoop","s030"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"branchLoop","s031"⟩ 0 [(.loc ⟨"branchLoop","s032"⟩ 6), (.loc ⟨"branchLoop","s033"⟩ 7), (.loc ⟨"branchLoop","s034"⟩ 8), (.loc ⟨"branchLoop","s035"⟩ 9), (.prim ⟨"branchLoop","s036"⟩ .add (.loc ⟨"branchLoop","s037"⟩ 10) (.lit ⟨"branchLoop","s038"⟩ (.nat 1)))]))] none))] none)))] none))), (1,(.lit ⟨"branchLoop","s039"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"branchLoop","s040"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def branchLoopDef : Def := ⟨"branchLoop", 5, .plain branchLoopBody⟩
++def checkBody : Expr := (.caseOf ⟨"check","s000"⟩ (.call ⟨"check","s001"⟩ 9 [(.len ⟨"check","s002"⟩ (.loc ⟨"check","s003"⟩ 0)), (.lit ⟨"check","s004"⟩ (.nat 4))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s005"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"check","s006"⟩ (.get ⟨"check","s007"⟩ (.loc ⟨"check","s008"⟩ 1) (.lit ⟨"check","s009"⟩ (.nat 0))) (.letIn ⟨"check","s010"⟩ (.get ⟨"check","s011"⟩ (.loc ⟨"check","s012"⟩ 2) (.lit ⟨"check","s013"⟩ (.nat 1))) (.letIn ⟨"check","s014"⟩ (.get ⟨"check","s015"⟩ (.loc ⟨"check","s016"⟩ 3) (.lit ⟨"check","s017"⟩ (.nat 2))) (.letIn ⟨"check","s018"⟩ (.get ⟨"check","s019"⟩ (.loc ⟨"check","s020"⟩ 4) (.lit ⟨"check","s021"⟩ (.nat 3))) (.letIn ⟨"check","s022"⟩ (.len ⟨"check","s023"⟩ (.loc ⟨"check","s024"⟩ 2)) (.caseOf ⟨"check","s025"⟩ (.call ⟨"check","s026"⟩ 22 [(.loc ⟨"check","s027"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s028"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s029"⟩ (.call ⟨"check","s030"⟩ 22 [(.loc ⟨"check","s031"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s032"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s033"⟩ (.call ⟨"check","s034"⟩ 20 [(.loc ⟨"check","s035"⟩ 4), (.lit ⟨"check","s036"⟩ (.nat 2))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s037"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s038"⟩ (.call ⟨"check","s039"⟩ 8 [(.loc ⟨"check","s040"⟩ 6), (.loc ⟨"check","s041"⟩ 7), (.loc ⟨"check","s042"⟩ 3), (.lit ⟨"check","s043"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s044"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s045"⟩ (.call ⟨"check","s046"⟩ 9 [(.loc ⟨"check","s047"⟩ 6), (.lit ⟨"check","s048"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.call ⟨"check","s049"⟩ 24 [(.loc ⟨"check","s050"⟩ 8), (.loc ⟨"check","s051"⟩ 9), (.loc ⟨"check","s052"⟩ 5), (.loc ⟨"check","s053"⟩ 6), (.loc ⟨"check","s054"⟩ 7)])), (1,(.call ⟨"check","s055"⟩ 33 [(.loc ⟨"check","s056"⟩ 8), (.loc ⟨"check","s057"⟩ 9), (.loc ⟨"check","s058"⟩ 5), (.loc ⟨"check","s059"⟩ 6)]))] none))] none))] none))] none))] none)))))))] none)
++def checkDef : Def := ⟨"check", 1, .plain checkBody⟩
++def countEBody : Expr := (.caseOf ⟨"countE","s000"⟩ (.prim ⟨"countE","s001"⟩ .compare (.loc ⟨"countE","s002"⟩ 4) (.loc ⟨"countE","s003"⟩ 2)) ⟨"order",3⟩ [(0,(.call ⟨"countE","s004"⟩ 2 [(.loc ⟨"countE","s005"⟩ 1), (.loc ⟨"countE","s006"⟩ 2), (.loc ⟨"countE","s007"⟩ 3), (.loc ⟨"countE","s008"⟩ 4), (.prim ⟨"countE","s009"⟩ .add (.loc ⟨"countE","s010"⟩ 5) (.lit ⟨"countE","s011"⟩ (.nat 1))), (.caseOf ⟨"countE","s012"⟩ (.call ⟨"countE","s013"⟩ 9 [(.get ⟨"countE","s014"⟩ (.get ⟨"countE","s015"⟩ (.loc ⟨"countE","s016"⟩ 1) (.get ⟨"countE","s017"⟩ (.get ⟨"countE","s018"⟩ (.loc ⟨"countE","s019"⟩ 2) (.loc ⟨"countE","s020"⟩ 5)) (.lit ⟨"countE","s021"⟩ (.nat 0)))) (.lit ⟨"countE","s022"⟩ (.nat 0))), (.loc ⟨"countE","s023"⟩ 4)]) ⟨"truth",2⟩ [(0,(.loc ⟨"countE","s024"⟩ 7)), (1,(.prim ⟨"countE","s025"⟩ .add (.loc ⟨"countE","s026"⟩ 7) (.lit ⟨"countE","s027"⟩ (.nat 1))))] none)])), (1,(.loc ⟨"countE","s028"⟩ 6)), (2,(.lit ⟨"countE","s029"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def countEDef : Def := ⟨"countE", 6, .plain countEBody⟩
++def countFBody : Expr := (.caseOf ⟨"countF","s000"⟩ (.prim ⟨"countF","s001"⟩ .compare (.loc ⟨"countF","s002"⟩ 5) (.loc ⟨"countF","s003"⟩ 3)) ⟨"order",3⟩ [(0,(.call ⟨"countF","s004"⟩ 3 [(.loc ⟨"countF","s005"⟩ 1), (.loc ⟨"countF","s006"⟩ 2), (.loc ⟨"countF","s007"⟩ 3), (.loc ⟨"countF","s008"⟩ 4), (.loc ⟨"countF","s009"⟩ 5), (.prim ⟨"countF","s010"⟩ .add (.loc ⟨"countF","s011"⟩ 6) (.lit ⟨"countF","s012"⟩ (.nat 1))), (.caseOf ⟨"countF","s013"⟩ (.call ⟨"countF","s014"⟩ 9 [(.get ⟨"countF","s015"⟩ (.get ⟨"countF","s016"⟩ (.loc ⟨"countF","s017"⟩ 1) (.get ⟨"countF","s018"⟩ (.get ⟨"countF","s019"⟩ (.loc ⟨"countF","s020"⟩ 3) (.get ⟨"countF","s021"⟩ (.get ⟨"countF","s022"⟩ (.loc ⟨"countF","s023"⟩ 2) (.loc ⟨"countF","s024"⟩ 6)) (.lit ⟨"countF","s025"⟩ (.nat 0)))) (.lit ⟨"countF","s026"⟩ (.nat 0)))) (.lit ⟨"countF","s027"⟩ (.nat 0))), (.loc ⟨"countF","s028"⟩ 5)]) ⟨"truth",2⟩ [(0,(.loc ⟨"countF","s029"⟩ 8)), (1,(.prim ⟨"countF","s030"⟩ .add (.loc ⟨"countF","s031"⟩ 8) (.lit ⟨"countF","s032"⟩ (.nat 1))))] none)])), (1,(.loc ⟨"countF","s033"⟩ 7)), (2,(.lit ⟨"countF","s034"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def countFDef : Def := ⟨"countF", 7, .plain countFBody⟩
++def countVBody : Expr := (.caseOf ⟨"countV","s000"⟩ (.prim ⟨"countV","s001"⟩ .compare (.loc ⟨"countV","s002"⟩ 3) (.loc ⟨"countV","s003"⟩ 1)) ⟨"order",3⟩ [(0,(.call ⟨"countV","s004"⟩ 4 [(.loc ⟨"countV","s005"⟩ 1), (.loc ⟨"countV","s006"⟩ 2), (.loc ⟨"countV","s007"⟩ 3), (.prim ⟨"countV","s008"⟩ .add (.loc ⟨"countV","s009"⟩ 4) (.lit ⟨"countV","s010"⟩ (.nat 1))), (.caseOf ⟨"countV","s011"⟩ (.call ⟨"countV","s012"⟩ 9 [(.get ⟨"countV","s013"⟩ (.get ⟨"countV","s014"⟩ (.loc ⟨"countV","s015"⟩ 1) (.loc ⟨"countV","s016"⟩ 4)) (.lit ⟨"countV","s017"⟩ (.nat 0))), (.loc ⟨"countV","s018"⟩ 3)]) ⟨"truth",2⟩ [(0,(.loc ⟨"countV","s019"⟩ 6)), (1,(.prim ⟨"countV","s020"⟩ .add (.loc ⟨"countV","s021"⟩ 6) (.lit ⟨"countV","s022"⟩ (.nat 1))))] none)])), (1,(.loc ⟨"countV","s023"⟩ 5)), (2,(.lit ⟨"countV","s024"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def countVDef : Def := ⟨"countV", 5, .plain countVBody⟩
++def dartMetaBody : Expr := (.letIn ⟨"dartMeta","s000"⟩ (.get ⟨"dartMeta","s001"⟩ (.loc ⟨"dartMeta","s002"⟩ 0) (.loc ⟨"dartMeta","s003"⟩ 3)) (.caseOf ⟨"dartMeta","s004"⟩ (.call ⟨"dartMeta","s005"⟩ 9 [(.len ⟨"dartMeta","s006"⟩ (.loc ⟨"dartMeta","s007"⟩ 0)), (.lit ⟨"dartMeta","s008"⟩ (.nat 5))]) ⟨"truth",2⟩ [(0,(.lit ⟨"dartMeta","s009"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"dartMeta","s010"⟩ (.call ⟨"dartMeta","s011"⟩ 9 [(.get ⟨"dartMeta","s012"⟩ (.loc ⟨"dartMeta","s013"⟩ 1) (.lit ⟨"dartMeta","s014"⟩ (.nat 0))), (.loc ⟨"dartMeta","s015"⟩ 6)]) ⟨"truth",2⟩ [(0,(.lit ⟨"dartMeta","s016"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"dartMeta","s017"⟩ (.call ⟨"dartMeta","s018"⟩ 9 [(.get ⟨"dartMeta","s019"⟩ (.loc ⟨"dartMeta","s020"⟩ 2) (.lit ⟨"dartMeta","s021"⟩ (.nat 4))), (.loc ⟨"dartMeta","s022"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"dartMeta","s023"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"dartMeta","s024"⟩ (.get ⟨"dartMeta","s025"⟩ (.loc ⟨"dartMeta","s026"⟩ 3) (.lit ⟨"dartMeta","s027"⟩ (.nat 1))) (.letIn ⟨"dartMeta","s028"⟩ (.get ⟨"dartMeta","s029"⟩ (.loc ⟨"dartMeta","s030"⟩ 4) (.lit ⟨"dartMeta","s031"⟩ (.nat 2))) (.letIn ⟨"dartMeta","s032"⟩ (.get ⟨"dartMeta","s033"⟩ (.loc ⟨"dartMeta","s034"⟩ 5) (.lit ⟨"dartMeta","s035"⟩ (.nat 3))) (.letIn ⟨"dartMeta","s036"⟩ (.get ⟨"dartMeta","s037"⟩ (.loc ⟨"dartMeta","s038"⟩ 8) (.loc ⟨"dartMeta","s039"⟩ 11)) (.caseOf ⟨"dartMeta","s040"⟩ (.call ⟨"dartMeta","s041"⟩ 21 [(.loc ⟨"dartMeta","s042"⟩ 3), (.len ⟨"dartMeta","s043"⟩ (.loc ⟨"dartMeta","s044"⟩ 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"dartMeta","s045"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"dartMeta","s046"⟩ (.call ⟨"dartMeta","s047"⟩ 9 [(.get ⟨"dartMeta","s048"⟩ (.loc ⟨"dartMeta","s049"⟩ 1) (.loc ⟨"dartMeta","s050"⟩ 4)), (.loc ⟨"dartMeta","s051"⟩ 12)]) ⟨"truth",2⟩ [(0,(.lit ⟨"dartMeta","s052"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"dartMeta","s053"⟩ (.call ⟨"dartMeta","s054"⟩ 21 [(.loc ⟨"dartMeta","s055"⟩ 4), (.len ⟨"dartMeta","s056"⟩ (.loc ⟨"dartMeta","s057"⟩ 12))]) ⟨"truth",2⟩ [(0,(.lit ⟨"dartMeta","s058"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"dartMeta","s059"⟩ (.get ⟨"dartMeta","s060"⟩ (.loc ⟨"dartMeta","s061"⟩ 13) (.loc ⟨"dartMeta","s062"⟩ 5)) (.caseOf ⟨"dartMeta","s063"⟩ (.call ⟨"dartMeta","s064"⟩ 21 [(.loc ⟨"dartMeta","s065"⟩ 5), (.len ⟨"dartMeta","s066"⟩ (.loc ⟨"dartMeta","s067"⟩ 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"dartMeta","s068"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"dartMeta","s069"⟩ (.call ⟨"dartMeta","s070"⟩ 9 [(.get ⟨"dartMeta","s071"⟩ (.loc ⟨"dartMeta","s072"⟩ 1) (.loc ⟨"dartMeta","s073"⟩ 6)), (.loc ⟨"dartMeta","s074"⟩ 16)]) ⟨"truth",2⟩ [(0,(.lit ⟨"dartMeta","s075"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"dartMeta","s076"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none)))] none))] none))] none))))))] none))] none))] none))
++def dartMetaDef : Def := ⟨"dartMeta", 6, .plain dartMetaBody⟩
++def edgeDartsBody : Expr := (.caseOf ⟨"edgeDarts","s000"⟩ (.prim ⟨"edgeDarts","s001"⟩ .compare (.loc ⟨"edgeDarts","s002"⟩ 6) (.loc ⟨"edgeDarts","s003"⟩ 5)) ⟨"order",3⟩ [(0,(.letIn ⟨"edgeDarts","s004"⟩ (.get ⟨"edgeDarts","s005"⟩ (.loc ⟨"edgeDarts","s006"⟩ 1) (.loc ⟨"edgeDarts","s007"⟩ 7)) (.letIn ⟨"edgeDarts","s008"⟩ (.get ⟨"edgeDarts","s009"⟩ (.loc ⟨"edgeDarts","s010"⟩ 0) (.lit ⟨"edgeDarts","s011"⟩ (.nat 0))) (.letIn ⟨"edgeDarts","s012"⟩ (.get ⟨"edgeDarts","s013"⟩ (.loc ⟨"edgeDarts","s014"⟩ 1) (.lit ⟨"edgeDarts","s015"⟩ (.nat 1))) (.letIn ⟨"edgeDarts","s016"⟩ (.prim ⟨"edgeDarts","s017"⟩ .add (.loc ⟨"edgeDarts","s018"⟩ 10) (.loc ⟨"edgeDarts","s019"⟩ 10)) (.caseOf ⟨"edgeDarts","s020"⟩ (.call ⟨"edgeDarts","s021"⟩ 9 [(.get ⟨"edgeDarts","s022"⟩ (.get ⟨"edgeDarts","s023"⟩ (.loc ⟨"edgeDarts","s024"⟩ 6) (.loc ⟨"edgeDarts","s025"⟩ 2)) (.lit ⟨"edgeDarts","s026"⟩ (.nat 0))), (.get ⟨"edgeDarts","s027"⟩ (.get ⟨"edgeDarts","s028"⟩ (.loc ⟨"edgeDarts","s029"⟩ 6) (.loc ⟨"edgeDarts","s030"⟩ 1)) (.lit ⟨"edgeDarts","s031"⟩ (.nat 0)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"edgeDarts","s032"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"edgeDarts","s033"⟩ (.call ⟨"edgeDarts","s034"⟩ 5 [(.loc ⟨"edgeDarts","s035"⟩ 8), (.loc ⟨"edgeDarts","s036"⟩ 9), (.loc ⟨"edgeDarts","s037"⟩ 10), (.loc ⟨"edgeDarts","s038"⟩ 1), (.loc ⟨"edgeDarts","s039"⟩ 3), (.prim ⟨"edgeDarts","s040"⟩ .add (.loc ⟨"edgeDarts","s041"⟩ 1) (.lit ⟨"edgeDarts","s042"⟩ (.nat 1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"edgeDarts","s043"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"edgeDarts","s044"⟩ (.call ⟨"edgeDarts","s045"⟩ 5 [(.loc ⟨"edgeDarts","s046"⟩ 9), (.loc ⟨"edgeDarts","s047"⟩ 10), (.loc ⟨"edgeDarts","s048"⟩ 11), (.prim ⟨"edgeDarts","s049"⟩ .add (.loc ⟨"edgeDarts","s050"⟩ 2) (.lit ⟨"edgeDarts","s051"⟩ (.nat 1))), (.loc ⟨"edgeDarts","s052"⟩ 3), (.loc ⟨"edgeDarts","s053"⟩ 2)]) ⟨"truth",2⟩ [(0,(.lit ⟨"edgeDarts","s054"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"edgeDarts","s055"⟩ 6 [(.loc ⟨"edgeDarts","s056"⟩ 8), (.loc ⟨"edgeDarts","s057"⟩ 9), (.loc ⟨"edgeDarts","s058"⟩ 10), (.loc ⟨"edgeDarts","s059"⟩ 11), (.loc ⟨"edgeDarts","s060"⟩ 12), (.loc ⟨"edgeDarts","s061"⟩ 13), (.prim ⟨"edgeDarts","s062"⟩ .add (.loc ⟨"edgeDarts","s063"⟩ 14) (.lit ⟨"edgeDarts","s064"⟩ (.nat 1)))]))] none))] none))] none)))))), (1,(.lit ⟨"edgeDarts","s065"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"edgeDarts","s066"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def edgeDartsDef : Def := ⟨"edgeDarts", 7, .plain edgeDartsBody⟩
++def edgeValidBody : Expr := (.caseOf ⟨"edgeValid","s000"⟩ (.call ⟨"edgeValid","s001"⟩ 9 [(.len ⟨"edgeValid","s002"⟩ (.loc ⟨"edgeValid","s003"⟩ 0)), (.lit ⟨"edgeValid","s004"⟩ (.nat 2))]) ⟨"truth",2⟩ [(0,(.lit ⟨"edgeValid","s005"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"edgeValid","s006"⟩ (.call ⟨"edgeValid","s007"⟩ 21 [(.get ⟨"edgeValid","s008"⟩ (.loc ⟨"edgeValid","s009"⟩ 1) (.lit ⟨"edgeValid","s010"⟩ (.nat 0))), (.loc ⟨"edgeValid","s011"⟩ 2)]) ⟨"truth",2⟩ [(0,(.lit ⟨"edgeValid","s012"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"edgeValid","s013"⟩ (.call ⟨"edgeValid","s014"⟩ 21 [(.get ⟨"edgeValid","s015"⟩ (.loc ⟨"edgeValid","s016"⟩ 2) (.lit ⟨"edgeValid","s017"⟩ (.nat 1))), (.loc ⟨"edgeValid","s018"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"edgeValid","s019"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"edgeValid","s020"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))] none)
++def edgeValidDef : Def := ⟨"edgeValid", 2, .plain edgeValidBody⟩
++def edgesValidBody : Expr := (.caseOf ⟨"edgesValid","s000"⟩ (.prim ⟨"edgesValid","s001"⟩ .compare (.loc ⟨"edgesValid","s002"⟩ 3) (.loc ⟨"edgesValid","s003"⟩ 2)) ⟨"order",3⟩ [(0,(.caseOf ⟨"edgesValid","s004"⟩ (.call ⟨"edgesValid","s005"⟩ 7 [(.get ⟨"edgesValid","s006"⟩ (.loc ⟨"edgesValid","s007"⟩ 1) (.loc ⟨"edgesValid","s008"⟩ 4)), (.loc ⟨"edgesValid","s009"⟩ 2)]) ⟨"truth",2⟩ [(0,(.lit ⟨"edgesValid","s010"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"edgesValid","s011"⟩ 8 [(.loc ⟨"edgesValid","s012"⟩ 2), (.loc ⟨"edgesValid","s013"⟩ 3), (.loc ⟨"edgesValid","s014"⟩ 4), (.prim ⟨"edgesValid","s015"⟩ .add (.loc ⟨"edgesValid","s016"⟩ 5) (.lit ⟨"edgesValid","s017"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"edgesValid","s018"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"edgesValid","s019"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def edgesValidDef : Def := ⟨"edgesValid", 4, .plain edgesValidBody⟩
++def eqBody : Expr := (.caseOf ⟨"eq","s000"⟩ (.prim ⟨"eq","s001"⟩ .compare (.loc ⟨"eq","s002"⟩ 0) (.loc ⟨"eq","s003"⟩ 1)) ⟨"order",3⟩ [(0,(.lit ⟨"eq","s004"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"eq","s005"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"eq","s006"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def eqDef : Def := ⟨"eq", 2, .plain eqBody⟩
++def eulerBody : Expr := (.caseOf ⟨"euler","s000"⟩ (.prim ⟨"euler","s001"⟩ .compare (.loc ⟨"euler","s002"⟩ 7) (.loc ⟨"euler","s003"⟩ 4)) ⟨"order",3⟩ [(0,(.caseOf ⟨"euler","s004"⟩ (.caseOf ⟨"euler","s005"⟩ (.call ⟨"euler","s006"⟩ 9 [(.get ⟨"euler","s007"⟩ (.get ⟨"euler","s008"⟩ (.loc ⟨"euler","s009"⟩ 1) (.loc ⟨"euler","s010"⟩ 8)) (.lit ⟨"euler","s011"⟩ (.nat 0))), (.loc ⟨"euler","s012"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"euler","s013"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.call ⟨"euler","s014"⟩ 11 [(.loc ⟨"euler","s015"⟩ 2), (.loc ⟨"euler","s016"⟩ 3), (.loc ⟨"euler","s017"⟩ 4), (.loc ⟨"euler","s018"⟩ 5), (.loc ⟨"euler","s019"⟩ 6), (.loc ⟨"euler","s020"⟩ 7), (.loc ⟨"euler","s021"⟩ 8), (.loc ⟨"euler","s022"⟩ 9)]))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"euler","s023"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"euler","s024"⟩ 10 [(.loc ⟨"euler","s025"⟩ 2), (.loc ⟨"euler","s026"⟩ 3), (.loc ⟨"euler","s027"⟩ 4), (.loc ⟨"euler","s028"⟩ 5), (.loc ⟨"euler","s029"⟩ 6), (.loc ⟨"euler","s030"⟩ 7), (.loc ⟨"euler","s031"⟩ 8), (.prim ⟨"euler","s032"⟩ .add (.loc ⟨"euler","s033"⟩ 9) (.lit ⟨"euler","s034"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"euler","s035"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"euler","s036"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def eulerDef : Def := ⟨"euler", 8, .plain eulerBody⟩
++def eulerRootBody : Expr := (.letIn ⟨"eulerRoot","s000"⟩ (.call ⟨"eulerRoot","s001"⟩ 4 [(.loc ⟨"eulerRoot","s002"⟩ 0), (.loc ⟨"eulerRoot","s003"⟩ 4), (.loc ⟨"eulerRoot","s004"⟩ 7), (.lit ⟨"eulerRoot","s005"⟩ (.nat 0)), (.lit ⟨"eulerRoot","s006"⟩ (.nat 0))]) (.letIn ⟨"eulerRoot","s007"⟩ (.call ⟨"eulerRoot","s008"⟩ 2 [(.loc ⟨"eulerRoot","s009"⟩ 1), (.loc ⟨"eulerRoot","s010"⟩ 2), (.loc ⟨"eulerRoot","s011"⟩ 6), (.loc ⟨"eulerRoot","s012"⟩ 8), (.lit ⟨"eulerRoot","s013"⟩ (.nat 0)), (.lit ⟨"eulerRoot","s014"⟩ (.nat 0))]) (.letIn ⟨"eulerRoot","s015"⟩ (.call ⟨"eulerRoot","s016"⟩ 3 [(.loc ⟨"eulerRoot","s017"⟩ 2), (.loc ⟨"eulerRoot","s018"⟩ 4), (.loc ⟨"eulerRoot","s019"⟩ 5), (.loc ⟨"eulerRoot","s020"⟩ 8), (.loc ⟨"eulerRoot","s021"⟩ 9), (.lit ⟨"eulerRoot","s022"⟩ (.nat 0)), (.lit ⟨"eulerRoot","s023"⟩ (.nat 0))]) (.caseOf ⟨"eulerRoot","s024"⟩ (.call ⟨"eulerRoot","s025"⟩ 9 [(.loc ⟨"eulerRoot","s026"⟩ 1), (.lit ⟨"eulerRoot","s027"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.call ⟨"eulerRoot","s028"⟩ 9 [(.prim ⟨"eulerRoot","s029"⟩ .add (.loc ⟨"eulerRoot","s030"⟩ 3) (.loc ⟨"eulerRoot","s031"⟩ 1)), (.prim ⟨"eulerRoot","s032"⟩ .add (.loc ⟨"eulerRoot","s033"⟩ 2) (.lit ⟨"eulerRoot","s034"⟩ (.nat 2)))])), (1,(.caseOf ⟨"eulerRoot","s035"⟩ (.call ⟨"eulerRoot","s036"⟩ 9 [(.loc ⟨"eulerRoot","s037"⟩ 3), (.lit ⟨"eulerRoot","s038"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.lit ⟨"eulerRoot","s039"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"eulerRoot","s040"⟩ (.call ⟨"eulerRoot","s041"⟩ 9 [(.loc ⟨"eulerRoot","s042"⟩ 2), (.lit ⟨"eulerRoot","s043"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"eulerRoot","s044"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"eulerRoot","s045"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))] none))))
++def eulerRootDef : Def := ⟨"eulerRoot", 8, .plain eulerRootBody⟩
++def faceNextBody : Expr := (.letIn ⟨"faceNext","s000"⟩ (.get ⟨"faceNext","s001"⟩ (.get ⟨"faceNext","s002"⟩ (.loc ⟨"faceNext","s003"⟩ 1) (.loc ⟨"faceNext","s004"⟩ 2)) (.lit ⟨"faceNext","s005"⟩ (.nat 4))) (.letIn ⟨"faceNext","s006"⟩ (.get ⟨"faceNext","s007"⟩ (.loc ⟨"faceNext","s008"⟩ 2) (.loc ⟨"faceNext","s009"⟩ 0)) (.letIn ⟨"faceNext","s010"⟩ (.get ⟨"faceNext","s011"⟩ (.loc ⟨"faceNext","s012"⟩ 2) (.get ⟨"faceNext","s013"⟩ (.loc ⟨"faceNext","s014"⟩ 0) (.lit ⟨"faceNext","s015"⟩ (.nat 0)))) (.get ⟨"faceNext","s016"⟩ (.loc ⟨"faceNext","s017"⟩ 0) (.call ⟨"faceNext","s018"⟩ 23 [(.get ⟨"faceNext","s019"⟩ (.loc ⟨"faceNext","s020"⟩ 1) (.lit ⟨"faceNext","s021"⟩ (.nat 1))), (.len ⟨"faceNext","s022"⟩ (.loc ⟨"faceNext","s023"⟩ 0))])))))
++def faceNextDef : Def := ⟨"faceNext", 3, .plain faceNextBody⟩
++def facePositionsBody : Expr := (.caseOf ⟨"facePositions","s000"⟩ (.prim ⟨"facePositions","s001"⟩ .compare (.loc ⟨"facePositions","s002"⟩ 5) (.loc ⟨"facePositions","s003"⟩ 6)) ⟨"order",3⟩ [(0,(.letIn ⟨"facePositions","s004"⟩ (.get ⟨"facePositions","s005"⟩ (.loc ⟨"facePositions","s006"⟩ 1) (.loc ⟨"facePositions","s007"⟩ 6)) (.caseOf ⟨"facePositions","s008"⟩ (.call ⟨"facePositions","s009"⟩ 21 [(.loc ⟨"facePositions","s010"⟩ 0), (.loc ⟨"facePositions","s011"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"facePositions","s012"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"facePositions","s013"⟩ (.get ⟨"facePositions","s014"⟩ (.loc ⟨"facePositions","s015"⟩ 5) (.loc ⟨"facePositions","s016"⟩ 1)) (.caseOf ⟨"facePositions","s017"⟩ (.call ⟨"facePositions","s018"⟩ 9 [(.get ⟨"facePositions","s019"⟩ (.loc ⟨"facePositions","s020"⟩ 0) (.lit ⟨"facePositions","s021"⟩ (.nat 2))), (.loc ⟨"facePositions","s022"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"facePositions","s023"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"facePositions","s024"⟩ (.call ⟨"facePositions","s025"⟩ 9 [(.get ⟨"facePositions","s026"⟩ (.loc ⟨"facePositions","s027"⟩ 1) (.lit ⟨"facePositions","s028"⟩ (.nat 3))), (.loc ⟨"facePositions","s029"⟩ 10)]) ⟨"truth",2⟩ [(0,(.lit ⟨"facePositions","s030"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"facePositions","s031"⟩ (.call ⟨"facePositions","s032"⟩ 9 [(.call ⟨"facePositions","s033"⟩ 12 [(.loc ⟨"facePositions","s034"⟩ 7), (.loc ⟨"facePositions","s035"⟩ 8), (.loc ⟨"facePositions","s036"⟩ 4)]), (.get ⟨"facePositions","s037"⟩ (.loc ⟨"facePositions","s038"⟩ 6) (.call ⟨"facePositions","s039"⟩ 23 [(.loc ⟨"facePositions","s040"⟩ 11), (.loc ⟨"facePositions","s041"⟩ 12)]))]) ⟨"truth",2⟩ [(0,(.lit ⟨"facePositions","s042"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"facePositions","s043"⟩ 13 [(.loc ⟨"facePositions","s044"⟩ 7), (.loc ⟨"facePositions","s045"⟩ 8), (.loc ⟨"facePositions","s046"⟩ 9), (.loc ⟨"facePositions","s047"⟩ 10), (.loc ⟨"facePositions","s048"⟩ 11), (.prim ⟨"facePositions","s049"⟩ .add (.loc ⟨"facePositions","s050"⟩ 12) (.lit ⟨"facePositions","s051"⟩ (.nat 1))), (.loc ⟨"facePositions","s052"⟩ 13)]))] none))] none))] none)))] none))), (1,(.lit ⟨"facePositions","s053"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"facePositions","s054"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def facePositionsDef : Def := ⟨"facePositions", 7, .plain facePositionsBody⟩
++def facesBody : Expr := (.caseOf ⟨"faces","s000"⟩ (.prim ⟨"faces","s001"⟩ .compare (.loc ⟨"faces","s002"⟩ 5) (.loc ⟨"faces","s003"⟩ 4)) ⟨"order",3⟩ [(0,(.letIn ⟨"faces","s004"⟩ (.get ⟨"faces","s005"⟩ (.loc ⟨"faces","s006"⟩ 1) (.loc ⟨"faces","s007"⟩ 6)) (.letIn ⟨"faces","s008"⟩ (.len ⟨"faces","s009"⟩ (.loc ⟨"faces","s010"⟩ 0)) (.caseOf ⟨"faces","s011"⟩ (.call ⟨"faces","s012"⟩ 21 [(.lit ⟨"faces","s013"⟩ (.nat 0)), (.loc ⟨"faces","s014"⟩ 0)]) ⟨"truth",2⟩ [(0,(.lit ⟨"faces","s015"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"faces","s016"⟩ (.call ⟨"faces","s017"⟩ 13 [(.loc ⟨"faces","s018"⟩ 2), (.loc ⟨"faces","s019"⟩ 5), (.loc ⟨"faces","s020"⟩ 6), (.loc ⟨"faces","s021"⟩ 7), (.loc ⟨"faces","s022"⟩ 9), (.lit ⟨"faces","s023"⟩ (.nat 0)), (.loc ⟨"faces","s024"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"faces","s025"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"faces","s026"⟩ 14 [(.loc ⟨"faces","s027"⟩ 5), (.loc ⟨"faces","s028"⟩ 6), (.loc ⟨"faces","s029"⟩ 7), (.loc ⟨"faces","s030"⟩ 8), (.loc ⟨"faces","s031"⟩ 9), (.prim ⟨"faces","s032"⟩ .add (.loc ⟨"faces","s033"⟩ 10) (.lit ⟨"faces","s034"⟩ (.nat 1)))]))] none))] none)))), (1,(.lit ⟨"faces","s035"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"faces","s036"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def facesDef : Def := ⟨"faces", 6, .plain facesBody⟩
++def forestLinkBody : Expr := (.letIn ⟨"forestLink","s000"⟩ (.get ⟨"forestLink","s001"⟩ (.loc ⟨"forestLink","s002"⟩ 0) (.loc ⟨"forestLink","s003"⟩ 3)) (.letIn ⟨"forestLink","s004"⟩ (.get ⟨"forestLink","s005"⟩ (.loc ⟨"forestLink","s006"⟩ 0) (.lit ⟨"forestLink","s007"⟩ (.nat 0))) (.letIn ⟨"forestLink","s008"⟩ (.get ⟨"forestLink","s009"⟩ (.loc ⟨"forestLink","s010"⟩ 1) (.lit ⟨"forestLink","s011"⟩ (.nat 1))) (.letIn ⟨"forestLink","s012"⟩ (.get ⟨"forestLink","s013"⟩ (.loc ⟨"forestLink","s014"⟩ 2) (.lit ⟨"forestLink","s015"⟩ (.nat 2))) (.caseOf ⟨"forestLink","s016"⟩ (.call ⟨"forestLink","s017"⟩ 9 [(.loc ⟨"forestLink","s018"⟩ 1), (.lit ⟨"forestLink","s019"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"forestLink","s020"⟩ (.call ⟨"forestLink","s021"⟩ 21 [(.loc ⟨"forestLink","s022"⟩ 1), (.loc ⟨"forestLink","s023"⟩ 7)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestLink","s024"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"forestLink","s025"⟩ (.get ⟨"forestLink","s026"⟩ (.loc ⟨"forestLink","s027"⟩ 7) (.loc ⟨"forestLink","s028"⟩ 2)) (.caseOf ⟨"forestLink","s029"⟩ (.call ⟨"forestLink","s030"⟩ 9 [(.get ⟨"forestLink","s031"⟩ (.loc ⟨"forestLink","s032"⟩ 0) (.lit ⟨"forestLink","s033"⟩ (.nat 0))), (.loc ⟨"forestLink","s034"⟩ 10)]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"forestLink","s035"⟩ (.call ⟨"forestLink","s036"⟩ 9 [(.get ⟨"forestLink","s037"⟩ (.loc ⟨"forestLink","s038"⟩ 1) (.lit ⟨"forestLink","s039"⟩ (.nat 1))), (.loc ⟨"forestLink","s040"⟩ 11)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestLink","s041"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"forestLink","s042"⟩ 29 [(.loc ⟨"forestLink","s043"⟩ 9), (.loc ⟨"forestLink","s044"⟩ 12), (.loc ⟨"forestLink","s045"⟩ 7), (.loc ⟨"forestLink","s046"⟩ 6), (.get ⟨"forestLink","s047"⟩ (.loc ⟨"forestLink","s048"⟩ 2) (.lit ⟨"forestLink","s049"⟩ (.nat 0)))]))] none)), (1,(.call ⟨"forestLink","s050"⟩ 29 [(.loc ⟨"forestLink","s051"⟩ 8), (.loc ⟨"forestLink","s052"⟩ 11), (.loc ⟨"forestLink","s053"⟩ 6), (.loc ⟨"forestLink","s054"⟩ 5), (.get ⟨"forestLink","s055"⟩ (.loc ⟨"forestLink","s056"⟩ 1) (.lit ⟨"forestLink","s057"⟩ (.nat 1)))]))] none)))] none)), (1,(.caseOf ⟨"forestLink","s058"⟩ (.call ⟨"forestLink","s059"⟩ 9 [(.loc ⟨"forestLink","s060"⟩ 3), (.loc ⟨"forestLink","s061"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestLink","s062"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"forestLink","s063"⟩ (.call ⟨"forestLink","s064"⟩ 9 [(.loc ⟨"forestLink","s065"⟩ 2), (.loc ⟨"forestLink","s066"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestLink","s067"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"forestLink","s068"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))] none)))))
++def forestLinkDef : Def := ⟨"forestLink", 4, .plain forestLinkBody⟩
++def forestLinksBody : Expr := (.caseOf ⟨"forestLinks","s000"⟩ (.prim ⟨"forestLinks","s001"⟩ .compare (.loc ⟨"forestLinks","s002"⟩ 4) (.loc ⟨"forestLinks","s003"⟩ 2)) ⟨"order",3⟩ [(0,(.caseOf ⟨"forestLinks","s004"⟩ (.call ⟨"forestLinks","s005"⟩ 15 [(.loc ⟨"forestLinks","s006"⟩ 1), (.loc ⟨"forestLinks","s007"⟩ 2), (.loc ⟨"forestLinks","s008"⟩ 4), (.loc ⟨"forestLinks","s009"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestLinks","s010"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"forestLinks","s011"⟩ 16 [(.loc ⟨"forestLinks","s012"⟩ 2), (.loc ⟨"forestLinks","s013"⟩ 3), (.loc ⟨"forestLinks","s014"⟩ 4), (.loc ⟨"forestLinks","s015"⟩ 5), (.prim ⟨"forestLinks","s016"⟩ .add (.loc ⟨"forestLinks","s017"⟩ 6) (.lit ⟨"forestLinks","s018"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"forestLinks","s019"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"forestLinks","s020"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def forestLinksDef : Def := ⟨"forestLinks", 5, .plain forestLinksBody⟩
++def forestRowBody : Expr := (.caseOf ⟨"forestRow","s000"⟩ (.call ⟨"forestRow","s001"⟩ 9 [(.len ⟨"forestRow","s002"⟩ (.loc ⟨"forestRow","s003"⟩ 0)), (.lit ⟨"forestRow","s004"⟩ (.nat 3))]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestRow","s005"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"forestRow","s006"⟩ (.call ⟨"forestRow","s007"⟩ 21 [(.get ⟨"forestRow","s008"⟩ (.loc ⟨"forestRow","s009"⟩ 1) (.lit ⟨"forestRow","s010"⟩ (.nat 0))), (.loc ⟨"forestRow","s011"⟩ 2)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestRow","s012"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"forestRow","s013"⟩ (.call ⟨"forestRow","s014"⟩ 21 [(.get ⟨"forestRow","s015"⟩ (.loc ⟨"forestRow","s016"⟩ 2) (.lit ⟨"forestRow","s017"⟩ (.nat 1))), (.loc ⟨"forestRow","s018"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestRow","s019"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"forestRow","s020"⟩ (.call ⟨"forestRow","s021"⟩ 20 [(.get ⟨"forestRow","s022"⟩ (.loc ⟨"forestRow","s023"⟩ 3) (.lit ⟨"forestRow","s024"⟩ (.nat 2))), (.loc ⟨"forestRow","s025"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestRow","s026"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"forestRow","s027"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))] none))] none)
++def forestRowDef : Def := ⟨"forestRow", 3, .plain forestRowBody⟩
++def forestRowsBody : Expr := (.caseOf ⟨"forestRows","s000"⟩ (.prim ⟨"forestRows","s001"⟩ .compare (.loc ⟨"forestRows","s002"⟩ 3) (.loc ⟨"forestRows","s003"⟩ 1)) ⟨"order",3⟩ [(0,(.caseOf ⟨"forestRows","s004"⟩ (.call ⟨"forestRows","s005"⟩ 17 [(.get ⟨"forestRows","s006"⟩ (.loc ⟨"forestRows","s007"⟩ 1) (.loc ⟨"forestRows","s008"⟩ 4)), (.loc ⟨"forestRows","s009"⟩ 2), (.loc ⟨"forestRows","s010"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"forestRows","s011"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"forestRows","s012"⟩ 18 [(.loc ⟨"forestRows","s013"⟩ 2), (.loc ⟨"forestRows","s014"⟩ 3), (.loc ⟨"forestRows","s015"⟩ 4), (.prim ⟨"forestRows","s016"⟩ .add (.loc ⟨"forestRows","s017"⟩ 5) (.lit ⟨"forestRows","s018"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"forestRows","s019"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"forestRows","s020"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def forestRowsDef : Def := ⟨"forestRows", 4, .plain forestRowsBody⟩
++def incidentBody : Expr := (.caseOf ⟨"incident","s000"⟩ (.call ⟨"incident","s001"⟩ 9 [(.get ⟨"incident","s002"⟩ (.loc ⟨"incident","s003"⟩ 0) (.lit ⟨"incident","s004"⟩ (.nat 0))), (.loc ⟨"incident","s005"⟩ 1)]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"incident","s006"⟩ (.call ⟨"incident","s007"⟩ 9 [(.get ⟨"incident","s008"⟩ (.loc ⟨"incident","s009"⟩ 1) (.lit ⟨"incident","s010"⟩ (.nat 1))), (.loc ⟨"incident","s011"⟩ 2)]) ⟨"truth",2⟩ [(0,(.lit ⟨"incident","s012"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"incident","s013"⟩ (.call ⟨"incident","s014"⟩ 9 [(.get ⟨"incident","s015"⟩ (.loc ⟨"incident","s016"⟩ 2) (.lit ⟨"incident","s017"⟩ (.nat 0))), (.loc ⟨"incident","s018"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"incident","s019"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"incident","s020"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none)), (1,(.call ⟨"incident","s021"⟩ 9 [(.get ⟨"incident","s022"⟩ (.loc ⟨"incident","s023"⟩ 1) (.lit ⟨"incident","s024"⟩ (.nat 1))), (.loc ⟨"incident","s025"⟩ 3)]))] none)
++def incidentDef : Def := ⟨"incident", 3, .plain incidentBody⟩
++def leBody : Expr := (.caseOf ⟨"le","s000"⟩ (.prim ⟨"le","s001"⟩ .compare (.loc ⟨"le","s002"⟩ 0) (.loc ⟨"le","s003"⟩ 1)) ⟨"order",3⟩ [(0,(.lit ⟨"le","s004"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"le","s005"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"le","s006"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def leDef : Def := ⟨"le", 2, .plain leBody⟩
++def ltBody : Expr := (.caseOf ⟨"lt","s000"⟩ (.prim ⟨"lt","s001"⟩ .compare (.loc ⟨"lt","s002"⟩ 0) (.loc ⟨"lt","s003"⟩ 1)) ⟨"order",3⟩ [(0,(.lit ⟨"lt","s004"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"lt","s005"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"lt","s006"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def ltDef : Def := ⟨"lt", 2, .plain ltBody⟩
++def natokBody : Expr := (.call ⟨"natok","s000"⟩ 20 [(.lit ⟨"natok","s001"⟩ (.nat 0)), (.loc ⟨"natok","s002"⟩ 0)])
++def natokDef : Def := ⟨"natok", 1, .plain natokBody⟩
++def nextIndexBody : Expr := (.caseOf ⟨"nextIndex","s000"⟩ (.call ⟨"nextIndex","s001"⟩ 9 [(.prim ⟨"nextIndex","s002"⟩ .add (.loc ⟨"nextIndex","s003"⟩ 0) (.lit ⟨"nextIndex","s004"⟩ (.nat 1))), (.loc ⟨"nextIndex","s005"⟩ 1)]) ⟨"truth",2⟩ [(0,(.prim ⟨"nextIndex","s006"⟩ .add (.loc ⟨"nextIndex","s007"⟩ 1) (.lit ⟨"nextIndex","s008"⟩ (.nat 1)))), (1,(.lit ⟨"nextIndex","s009"⟩ (.nat 0)))] none)
++def nextIndexDef : Def := ⟨"nextIndex", 2, .plain nextIndexBody⟩
++def nonplanBody : Expr := (.caseOf ⟨"nonplan","s000"⟩ (.call ⟨"nonplan","s001"⟩ 9 [(.len ⟨"nonplan","s002"⟩ (.loc ⟨"nonplan","s003"⟩ 3)), (.lit ⟨"nonplan","s004"⟩ (.nat 3))]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s005"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"nonplan","s006"⟩ (.get ⟨"nonplan","s007"⟩ (.loc ⟨"nonplan","s008"⟩ 4) (.lit ⟨"nonplan","s009"⟩ (.nat 0))) (.letIn ⟨"nonplan","s010"⟩ (.get ⟨"nonplan","s011"⟩ (.loc ⟨"nonplan","s012"⟩ 5) (.lit ⟨"nonplan","s013"⟩ (.nat 1))) (.letIn ⟨"nonplan","s014"⟩ (.get ⟨"nonplan","s015"⟩ (.loc ⟨"nonplan","s016"⟩ 6) (.lit ⟨"nonplan","s017"⟩ (.nat 2))) (.letIn ⟨"nonplan","s018"⟩ (.caseOf ⟨"nonplan","s019"⟩ (.call ⟨"nonplan","s020"⟩ 9 [(.loc ⟨"nonplan","s021"⟩ 8), (.lit ⟨"nonplan","s022"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s023"⟩ (.tuple [(.tuple [(.nat 0), (.nat 3)]), (.tuple [(.nat 0), (.nat 4)]), (.tuple [(.nat 0), (.nat 5)]), (.tuple [(.nat 1), (.nat 3)]), (.tuple [(.nat 1), (.nat 4)]), (.tuple [(.nat 1), (.nat 5)]), (.tuple [(.nat 2), (.nat 3)]), (.tuple [(.nat 2), (.nat 4)]), (.tuple [(.nat 2), (.nat 5)])]))), (1,(.lit ⟨"nonplan","s024"⟩ (.tuple [(.tuple [(.nat 0), (.nat 1)]), (.tuple [(.nat 0), (.nat 2)]), (.tuple [(.nat 0), (.nat 3)]), (.tuple [(.nat 0), (.nat 4)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 1), (.nat 3)]), (.tuple [(.nat 1), (.nat 4)]), (.tuple [(.nat 2), (.nat 3)]), (.tuple [(.nat 2), (.nat 4)]), (.tuple [(.nat 3), (.nat 4)])])))] none) (.letIn ⟨"nonplan","s025"⟩ (.caseOf ⟨"nonplan","s026"⟩ (.call ⟨"nonplan","s027"⟩ 9 [(.loc ⟨"nonplan","s028"⟩ 9), (.lit ⟨"nonplan","s029"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s030"⟩ (.nat 6))), (1,(.lit ⟨"nonplan","s031"⟩ (.nat 5)))] none) (.letIn ⟨"nonplan","s032"⟩ (.len ⟨"nonplan","s033"⟩ (.loc ⟨"nonplan","s034"⟩ 1)) (.caseOf ⟨"nonplan","s035"⟩ (.call ⟨"nonplan","s036"⟩ 9 [(.len ⟨"nonplan","s037"⟩ (.loc ⟨"nonplan","s038"⟩ 5)), (.loc ⟨"nonplan","s039"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s040"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"nonplan","s041"⟩ (.call ⟨"nonplan","s042"⟩ 9 [(.len ⟨"nonplan","s043"⟩ (.loc ⟨"nonplan","s044"⟩ 5)), (.loc ⟨"nonplan","s045"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s046"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"nonplan","s047"⟩ (.call ⟨"nonplan","s048"⟩ 9 [(.len ⟨"nonplan","s049"⟩ (.loc ⟨"nonplan","s050"⟩ 5)), (.loc ⟨"nonplan","s051"⟩ 10)]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s052"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"nonplan","s053"⟩ (.call ⟨"nonplan","s054"⟩ 28 [(.loc ⟨"nonplan","s055"⟩ 6), (.loc ⟨"nonplan","s056"⟩ 11), (.loc ⟨"nonplan","s057"⟩ 3), (.lit ⟨"nonplan","s058"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s059"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"nonplan","s060"⟩ (.call ⟨"nonplan","s061"⟩ 0 [(.loc ⟨"nonplan","s062"⟩ 9), (.loc ⟨"nonplan","s063"⟩ 7), (.loc ⟨"nonplan","s064"⟩ 12), (.loc ⟨"nonplan","s065"⟩ 5), (.lit ⟨"nonplan","s066"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s067"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"nonplan","s068"⟩ (.call ⟨"nonplan","s069"⟩ 32 [(.loc ⟨"nonplan","s070"⟩ 12), (.loc ⟨"nonplan","s071"⟩ 13), (.loc ⟨"nonplan","s072"⟩ 14), (.loc ⟨"nonplan","s073"⟩ 8), (.loc ⟨"nonplan","s074"⟩ 10), (.loc ⟨"nonplan","s075"⟩ 9), (.loc ⟨"nonplan","s076"⟩ 7), (.loc ⟨"nonplan","s077"⟩ 5), (.lit ⟨"nonplan","s078"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s079"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"nonplan","s080"⟩ (.call ⟨"nonplan","s081"⟩ 26 [(.loc ⟨"nonplan","s082"⟩ 9), (.loc ⟨"nonplan","s083"⟩ 11), (.loc ⟨"nonplan","s084"⟩ 10), (.loc ⟨"nonplan","s085"⟩ 14), (.loc ⟨"nonplan","s086"⟩ 7), (.loc ⟨"nonplan","s087"⟩ 6), (.lit ⟨"nonplan","s088"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"nonplan","s089"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"nonplan","s090"⟩ (.call ⟨"nonplan","s091"⟩ 9 [(.loc ⟨"nonplan","s092"⟩ 18), (.lit ⟨"nonplan","s093"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.cas ⟨"nonplan","s094"⟩ ⟨"planar",3⟩ 2 (.lit ⟨"nonplan","s095"⟩ (.tuple [])))), (1,(.cas ⟨"nonplan","s096"⟩ ⟨"planar",3⟩ 1 (.lit ⟨"nonplan","s097"⟩ (.tuple []))))] none))] none))] none))] none))] none))] none))] none))] none))))))))] none)
++def nonplanDef : Def := ⟨"nonplan", 5, .plain nonplanBody⟩
++def ownerInverseBody : Expr := (.letIn ⟨"ownerInverse","s000"⟩ (.get ⟨"ownerInverse","s001"⟩ (.loc ⟨"ownerInverse","s002"⟩ 0) (.loc ⟨"ownerInverse","s003"⟩ 5)) (.letIn ⟨"ownerInverse","s004"⟩ (.get ⟨"ownerInverse","s005"⟩ (.loc ⟨"ownerInverse","s006"⟩ 0) (.lit ⟨"ownerInverse","s007"⟩ (.nat 0))) (.letIn ⟨"ownerInverse","s008"⟩ (.get ⟨"ownerInverse","s009"⟩ (.loc ⟨"ownerInverse","s010"⟩ 1) (.lit ⟨"ownerInverse","s011"⟩ (.nat 1))) (.caseOf ⟨"ownerInverse","s012"⟩ (.call ⟨"ownerInverse","s013"⟩ 9 [(.loc ⟨"ownerInverse","s014"⟩ 1), (.lit ⟨"ownerInverse","s015"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.caseOf ⟨"ownerInverse","s016"⟩ (.call ⟨"ownerInverse","s017"⟩ 9 [(.loc ⟨"ownerInverse","s018"⟩ 2), (.lit ⟨"ownerInverse","s019"⟩ (.nat 1))]) ⟨"truth",2⟩ [(0,(.letIn ⟨"ownerInverse","s020"⟩ (.prim ⟨"ownerInverse","s021"⟩ .sub (.loc ⟨"ownerInverse","s022"⟩ 3) (.lit ⟨"ownerInverse","s023"⟩ (.nat 2))) (.caseOf ⟨"ownerInverse","s024"⟩ (.call ⟨"ownerInverse","s025"⟩ 21 [(.loc ⟨"ownerInverse","s026"⟩ 0), (.loc ⟨"ownerInverse","s027"⟩ 10)]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerInverse","s028"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"ownerInverse","s029"⟩ (.get ⟨"ownerInverse","s030"⟩ (.get ⟨"ownerInverse","s031"⟩ (.loc ⟨"ownerInverse","s032"⟩ 9) (.loc ⟨"ownerInverse","s033"⟩ 1)) (.lit ⟨"ownerInverse","s034"⟩ (.nat 0))) (.caseOf ⟨"ownerInverse","s035"⟩ (.call ⟨"ownerInverse","s036"⟩ 21 [(.lit ⟨"ownerInverse","s037"⟩ (.nat 0)), (.loc ⟨"ownerInverse","s038"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerInverse","s039"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"ownerInverse","s040"⟩ (.call ⟨"ownerInverse","s041"⟩ 21 [(.prim ⟨"ownerInverse","s042"⟩ .add (.loc ⟨"ownerInverse","s043"⟩ 6) (.lit ⟨"ownerInverse","s044"⟩ (.nat 1))), (.len ⟨"ownerInverse","s045"⟩ (.loc ⟨"ownerInverse","s046"⟩ 1))]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerInverse","s047"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"ownerInverse","s048"⟩ (.call ⟨"ownerInverse","s049"⟩ 9 [(.get ⟨"ownerInverse","s050"⟩ (.loc ⟨"ownerInverse","s051"⟩ 2) (.loc ⟨"ownerInverse","s052"⟩ 7)), (.loc ⟨"ownerInverse","s053"⟩ 15)]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerInverse","s054"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"ownerInverse","s055"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))] none)))] none))), (1,(.caseOf ⟨"ownerInverse","s056"⟩ (.call ⟨"ownerInverse","s057"⟩ 21 [(.loc ⟨"ownerInverse","s058"⟩ 2), (.loc ⟨"ownerInverse","s059"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerInverse","s060"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"ownerInverse","s061"⟩ (.call ⟨"ownerInverse","s062"⟩ 9 [(.get ⟨"ownerInverse","s063"⟩ (.loc ⟨"ownerInverse","s064"⟩ 7) (.loc ⟨"ownerInverse","s065"⟩ 3)), (.loc ⟨"ownerInverse","s066"⟩ 11)]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerInverse","s067"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"ownerInverse","s068"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))] none)), (1,(.call ⟨"ownerInverse","s069"⟩ 9 [(.loc ⟨"ownerInverse","s070"⟩ 1), (.lit ⟨"ownerInverse","s071"⟩ (.nat 0))]))] none))))
++def ownerInverseDef : Def := ⟨"ownerInverse", 6, .plain ownerInverseBody⟩
++def ownerInversesBody : Expr := (.caseOf ⟨"ownerInverses","s000"⟩ (.prim ⟨"ownerInverses","s001"⟩ .compare (.loc ⟨"ownerInverses","s002"⟩ 6) (.loc ⟨"ownerInverses","s003"⟩ 3)) ⟨"order",3⟩ [(0,(.caseOf ⟨"ownerInverses","s004"⟩ (.call ⟨"ownerInverses","s005"⟩ 25 [(.loc ⟨"ownerInverses","s006"⟩ 1), (.loc ⟨"ownerInverses","s007"⟩ 2), (.loc ⟨"ownerInverses","s008"⟩ 3), (.loc ⟨"ownerInverses","s009"⟩ 5), (.loc ⟨"ownerInverses","s010"⟩ 6), (.loc ⟨"ownerInverses","s011"⟩ 7)]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerInverses","s012"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"ownerInverses","s013"⟩ 26 [(.loc ⟨"ownerInverses","s014"⟩ 2), (.loc ⟨"ownerInverses","s015"⟩ 3), (.loc ⟨"ownerInverses","s016"⟩ 4), (.loc ⟨"ownerInverses","s017"⟩ 5), (.loc ⟨"ownerInverses","s018"⟩ 6), (.loc ⟨"ownerInverses","s019"⟩ 7), (.prim ⟨"ownerInverses","s020"⟩ .add (.loc ⟨"ownerInverses","s021"⟩ 8) (.lit ⟨"ownerInverses","s022"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"ownerInverses","s023"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"ownerInverses","s024"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def ownerInversesDef : Def := ⟨"ownerInverses", 7, .plain ownerInversesBody⟩
++def ownerRowBody : Expr := (.caseOf ⟨"ownerRow","s000"⟩ (.call ⟨"ownerRow","s001"⟩ 9 [(.len ⟨"ownerRow","s002"⟩ (.loc ⟨"ownerRow","s003"⟩ 0)), (.lit ⟨"ownerRow","s004"⟩ (.nat 2))]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerRow","s005"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"ownerRow","s006"⟩ (.call ⟨"ownerRow","s007"⟩ 20 [(.get ⟨"ownerRow","s008"⟩ (.loc ⟨"ownerRow","s009"⟩ 1) (.lit ⟨"ownerRow","s010"⟩ (.nat 0))), (.prim ⟨"ownerRow","s011"⟩ .add (.loc ⟨"ownerRow","s012"⟩ 3) (.lit ⟨"ownerRow","s013"⟩ (.nat 1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerRow","s014"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"ownerRow","s015"⟩ (.call ⟨"ownerRow","s016"⟩ 21 [(.get ⟨"ownerRow","s017"⟩ (.loc ⟨"ownerRow","s018"⟩ 2) (.lit ⟨"ownerRow","s019"⟩ (.nat 1))), (.prim ⟨"ownerRow","s020"⟩ .add (.loc ⟨"ownerRow","s021"⟩ 3) (.lit ⟨"ownerRow","s022"⟩ (.nat 1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerRow","s023"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"ownerRow","s024"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))] none)
++def ownerRowDef : Def := ⟨"ownerRow", 3, .plain ownerRowBody⟩
++def ownerRowsBody : Expr := (.caseOf ⟨"ownerRows","s000"⟩ (.prim ⟨"ownerRows","s001"⟩ .compare (.loc ⟨"ownerRows","s002"⟩ 3) (.loc ⟨"ownerRows","s003"⟩ 1)) ⟨"order",3⟩ [(0,(.caseOf ⟨"ownerRows","s004"⟩ (.call ⟨"ownerRows","s005"⟩ 27 [(.get ⟨"ownerRows","s006"⟩ (.loc ⟨"ownerRows","s007"⟩ 1) (.loc ⟨"ownerRows","s008"⟩ 4)), (.loc ⟨"ownerRows","s009"⟩ 2), (.loc ⟨"ownerRows","s010"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"ownerRows","s011"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"ownerRows","s012"⟩ 28 [(.loc ⟨"ownerRows","s013"⟩ 2), (.loc ⟨"ownerRows","s014"⟩ 3), (.loc ⟨"ownerRows","s015"⟩ 4), (.prim ⟨"ownerRows","s016"⟩ .add (.loc ⟨"ownerRows","s017"⟩ 5) (.lit ⟨"ownerRows","s018"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"ownerRows","s019"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"ownerRows","s020"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def ownerRowsDef : Def := ⟨"ownerRows", 4, .plain ownerRowsBody⟩
++def parentBody : Expr := (.caseOf ⟨"parent","s000"⟩ (.caseOf ⟨"parent","s001"⟩ (.call ⟨"parent","s002"⟩ 9 [(.loc ⟨"parent","s003"⟩ 1), (.loc ⟨"parent","s004"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"parent","s005"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"parent","s006"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"parent","s007"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"parent","s008"⟩ (.call ⟨"parent","s009"⟩ 9 [(.get ⟨"parent","s010"⟩ (.get ⟨"parent","s011"⟩ (.loc ⟨"parent","s012"⟩ 1) (.loc ⟨"parent","s013"⟩ 5)) (.lit ⟨"parent","s014"⟩ (.nat 0))), (.loc ⟨"parent","s015"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"parent","s016"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"parent","s017"⟩ (.call ⟨"parent","s018"⟩ 9 [(.prim ⟨"parent","s019"⟩ .add (.get ⟨"parent","s020"⟩ (.get ⟨"parent","s021"⟩ (.loc ⟨"parent","s022"⟩ 2) (.loc ⟨"parent","s023"⟩ 6)) (.lit ⟨"parent","s024"⟩ (.nat 1))) (.lit ⟨"parent","s025"⟩ (.nat 1))), (.loc ⟨"parent","s026"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"parent","s027"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"parent","s028"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))] none)
++def parentDef : Def := ⟨"parent", 5, .plain parentBody⟩
++def pathCheckBody : Expr := (.caseOf ⟨"pathCheck","s000"⟩ (.call ⟨"pathCheck","s001"⟩ 9 [(.len ⟨"pathCheck","s002"⟩ (.loc ⟨"pathCheck","s003"⟩ 6)), (.lit ⟨"pathCheck","s004"⟩ (.nat 2))]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathCheck","s005"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"pathCheck","s006"⟩ (.get ⟨"pathCheck","s007"⟩ (.loc ⟨"pathCheck","s008"⟩ 7) (.lit ⟨"pathCheck","s009"⟩ (.nat 0))) (.letIn ⟨"pathCheck","s010"⟩ (.get ⟨"pathCheck","s011"⟩ (.loc ⟨"pathCheck","s012"⟩ 8) (.lit ⟨"pathCheck","s013"⟩ (.nat 1))) (.letIn ⟨"pathCheck","s014"⟩ (.len ⟨"pathCheck","s015"⟩ (.loc ⟨"pathCheck","s016"⟩ 0)) (.letIn ⟨"pathCheck","s017"⟩ (.len ⟨"pathCheck","s018"⟩ (.loc ⟨"pathCheck","s019"⟩ 2)) (.caseOf ⟨"pathCheck","s020"⟩ (.call ⟨"pathCheck","s021"⟩ 21 [(.lit ⟨"pathCheck","s022"⟩ (.nat 0)), (.loc ⟨"pathCheck","s023"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathCheck","s024"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathCheck","s025"⟩ (.call ⟨"pathCheck","s026"⟩ 9 [(.loc ⟨"pathCheck","s027"⟩ 1), (.prim ⟨"pathCheck","s028"⟩ .add (.loc ⟨"pathCheck","s029"⟩ 2) (.lit ⟨"pathCheck","s030"⟩ (.nat 1)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathCheck","s031"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathCheck","s032"⟩ (.call ⟨"pathCheck","s033"⟩ 20 [(.loc ⟨"pathCheck","s034"⟩ 2), (.loc ⟨"pathCheck","s035"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathCheck","s036"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathCheck","s037"⟩ (.call ⟨"pathCheck","s038"⟩ 9 [(.get ⟨"pathCheck","s039"⟩ (.loc ⟨"pathCheck","s040"⟩ 6) (.lit ⟨"pathCheck","s041"⟩ (.nat 0))), (.get ⟨"pathCheck","s042"⟩ (.loc ⟨"pathCheck","s043"⟩ 12) (.get ⟨"pathCheck","s044"⟩ (.loc ⟨"pathCheck","s045"⟩ 13) (.lit ⟨"pathCheck","s046"⟩ (.nat 0))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathCheck","s047"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathCheck","s048"⟩ (.call ⟨"pathCheck","s049"⟩ 9 [(.get ⟨"pathCheck","s050"⟩ (.loc ⟨"pathCheck","s051"⟩ 7) (.loc ⟨"pathCheck","s052"⟩ 5)), (.get ⟨"pathCheck","s053"⟩ (.loc ⟨"pathCheck","s054"⟩ 13) (.get ⟨"pathCheck","s055"⟩ (.loc ⟨"pathCheck","s056"⟩ 14) (.lit ⟨"pathCheck","s057"⟩ (.nat 1))))]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathCheck","s058"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"pathCheck","s059"⟩ 31 [(.loc ⟨"pathCheck","s060"⟩ 10), (.loc ⟨"pathCheck","s061"⟩ 11), (.loc ⟨"pathCheck","s062"⟩ 12), (.loc ⟨"pathCheck","s063"⟩ 13), (.loc ⟨"pathCheck","s064"⟩ 8), (.loc ⟨"pathCheck","s065"⟩ 7), (.loc ⟨"pathCheck","s066"⟩ 17), (.loc ⟨"pathCheck","s067"⟩ 6), (.lit ⟨"pathCheck","s068"⟩ (.nat 0))]))] none))] none))] none))] none))] none))))))] none)
++def pathCheckDef : Def := ⟨"pathCheck", 8, .plain pathCheckBody⟩
++def pathStepsBody : Expr := (.caseOf ⟨"pathSteps","s000"⟩ (.prim ⟨"pathSteps","s001"⟩ .compare (.loc ⟨"pathSteps","s002"⟩ 8) (.loc ⟨"pathSteps","s003"⟩ 7)) ⟨"order",3⟩ [(0,(.letIn ⟨"pathSteps","s004"⟩ (.get ⟨"pathSteps","s005"⟩ (.loc ⟨"pathSteps","s006"⟩ 5) (.loc ⟨"pathSteps","s007"⟩ 9)) (.letIn ⟨"pathSteps","s008"⟩ (.get ⟨"pathSteps","s009"⟩ (.loc ⟨"pathSteps","s010"⟩ 6) (.prim ⟨"pathSteps","s011"⟩ .add (.loc ⟨"pathSteps","s012"⟩ 10) (.lit ⟨"pathSteps","s013"⟩ (.nat 1)))) (.letIn ⟨"pathSteps","s014"⟩ (.get ⟨"pathSteps","s015"⟩ (.loc ⟨"pathSteps","s016"⟩ 8) (.loc ⟨"pathSteps","s017"⟩ 11)) (.caseOf ⟨"pathSteps","s018"⟩ (.call ⟨"pathSteps","s019"⟩ 21 [(.loc ⟨"pathSteps","s020"⟩ 2), (.loc ⟨"pathSteps","s021"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s022"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathSteps","s023"⟩ (.call ⟨"pathSteps","s024"⟩ 21 [(.loc ⟨"pathSteps","s025"⟩ 2), (.loc ⟨"pathSteps","s026"⟩ 6)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s027"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathSteps","s028"⟩ (.call ⟨"pathSteps","s029"⟩ 21 [(.loc ⟨"pathSteps","s030"⟩ 2), (.loc ⟨"pathSteps","s031"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s032"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathSteps","s033"⟩ (.caseOf ⟨"pathSteps","s034"⟩ (.call ⟨"pathSteps","s035"⟩ 9 [(.loc ⟨"pathSteps","s036"⟩ 5), (.loc ⟨"pathSteps","s037"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s038"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"pathSteps","s039"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s040"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathSteps","s041"⟩ (.call ⟨"pathSteps","s042"⟩ 19 [(.get ⟨"pathSteps","s043"⟩ (.loc ⟨"pathSteps","s044"⟩ 8) (.loc ⟨"pathSteps","s045"⟩ 4)), (.loc ⟨"pathSteps","s046"⟩ 6), (.loc ⟨"pathSteps","s047"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s048"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathSteps","s049"⟩ (.caseOf ⟨"pathSteps","s050"⟩ (.call ⟨"pathSteps","s051"⟩ 9 [(.loc ⟨"pathSteps","s052"⟩ 17), (.lit ⟨"pathSteps","s053"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.letIn ⟨"pathSteps","s054"⟩ (.get ⟨"pathSteps","s055"⟩ (.loc ⟨"pathSteps","s056"⟩ 13) (.loc ⟨"pathSteps","s057"⟩ 8)) (.caseOf ⟨"pathSteps","s058"⟩ (.call ⟨"pathSteps","s059"⟩ 9 [(.get ⟨"pathSteps","s060"⟩ (.loc ⟨"pathSteps","s061"⟩ 0) (.lit ⟨"pathSteps","s062"⟩ (.nat 0))), (.prim ⟨"pathSteps","s063"⟩ .add (.loc ⟨"pathSteps","s064"⟩ 17) (.lit ⟨"pathSteps","s065"⟩ (.nat 2)))]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s066"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"pathSteps","s067"⟩ (.call ⟨"pathSteps","s068"⟩ 9 [(.get ⟨"pathSteps","s069"⟩ (.loc ⟨"pathSteps","s070"⟩ 1) (.lit ⟨"pathSteps","s071"⟩ (.nat 1))), (.loc ⟨"pathSteps","s072"⟩ 20)]) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s073"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"pathSteps","s074"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none))] none))), (1,(.lit ⟨"pathSteps","s075"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"pathSteps","s076"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"pathSteps","s077"⟩ 31 [(.loc ⟨"pathSteps","s078"⟩ 10), (.loc ⟨"pathSteps","s079"⟩ 11), (.loc ⟨"pathSteps","s080"⟩ 12), (.loc ⟨"pathSteps","s081"⟩ 13), (.loc ⟨"pathSteps","s082"⟩ 14), (.loc ⟨"pathSteps","s083"⟩ 15), (.loc ⟨"pathSteps","s084"⟩ 16), (.loc ⟨"pathSteps","s085"⟩ 17), (.prim ⟨"pathSteps","s086"⟩ .add (.loc ⟨"pathSteps","s087"⟩ 18) (.lit ⟨"pathSteps","s088"⟩ (.nat 1)))]))] none))] none))] none))] none))] none))] none))))), (1,(.lit ⟨"pathSteps","s089"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"pathSteps","s090"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def pathStepsDef : Def := ⟨"pathSteps", 9, .plain pathStepsBody⟩
++def pathsBody : Expr := (.caseOf ⟨"paths","s000"⟩ (.prim ⟨"paths","s001"⟩ .compare (.loc ⟨"paths","s002"⟩ 8) (.loc ⟨"paths","s003"⟩ 7)) ⟨"order",3⟩ [(0,(.caseOf ⟨"paths","s004"⟩ (.call ⟨"paths","s005"⟩ 30 [(.loc ⟨"paths","s006"⟩ 1), (.loc ⟨"paths","s007"⟩ 2), (.loc ⟨"paths","s008"⟩ 3), (.loc ⟨"paths","s009"⟩ 4), (.loc ⟨"paths","s010"⟩ 5), (.get ⟨"paths","s011"⟩ (.loc ⟨"paths","s012"⟩ 7) (.loc ⟨"paths","s013"⟩ 9)), (.get ⟨"paths","s014"⟩ (.loc ⟨"paths","s015"⟩ 6) (.loc ⟨"paths","s016"⟩ 9)), (.loc ⟨"paths","s017"⟩ 9)]) ⟨"truth",2⟩ [(0,(.lit ⟨"paths","s018"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"paths","s019"⟩ 32 [(.loc ⟨"paths","s020"⟩ 2), (.loc ⟨"paths","s021"⟩ 3), (.loc ⟨"paths","s022"⟩ 4), (.loc ⟨"paths","s023"⟩ 5), (.loc ⟨"paths","s024"⟩ 6), (.loc ⟨"paths","s025"⟩ 7), (.loc ⟨"paths","s026"⟩ 8), (.loc ⟨"paths","s027"⟩ 9), (.prim ⟨"paths","s028"⟩ .add (.loc ⟨"paths","s029"⟩ 10) (.lit ⟨"paths","s030"⟩ (.nat 1)))]))] none)), (1,(.lit ⟨"paths","s031"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"paths","s032"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def pathsDef : Def := ⟨"paths", 9, .plain pathsBody⟩
++def planBody : Expr := (.caseOf ⟨"plan","s000"⟩ (.call ⟨"plan","s001"⟩ 9 [(.len ⟨"plan","s002"⟩ (.loc ⟨"plan","s003"⟩ 3)), (.lit ⟨"plan","s004"⟩ (.nat 4))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s005"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"plan","s006"⟩ (.get ⟨"plan","s007"⟩ (.loc ⟨"plan","s008"⟩ 4) (.lit ⟨"plan","s009"⟩ (.nat 0))) (.letIn ⟨"plan","s010"⟩ (.get ⟨"plan","s011"⟩ (.loc ⟨"plan","s012"⟩ 5) (.lit ⟨"plan","s013"⟩ (.nat 1))) (.letIn ⟨"plan","s014"⟩ (.get ⟨"plan","s015"⟩ (.loc ⟨"plan","s016"⟩ 6) (.lit ⟨"plan","s017"⟩ (.nat 2))) (.letIn ⟨"plan","s018"⟩ (.get ⟨"plan","s019"⟩ (.loc ⟨"plan","s020"⟩ 7) (.lit ⟨"plan","s021"⟩ (.nat 3))) (.letIn ⟨"plan","s022"⟩ (.prim ⟨"plan","s023"⟩ .add (.loc ⟨"plan","s024"⟩ 7) (.loc ⟨"plan","s025"⟩ 7)) (.letIn ⟨"plan","s026"⟩ (.len ⟨"plan","s027"⟩ (.loc ⟨"plan","s028"⟩ 2)) (.caseOf ⟨"plan","s029"⟩ (.call ⟨"plan","s030"⟩ 9 [(.len ⟨"plan","s031"⟩ (.loc ⟨"plan","s032"⟩ 5)), (.loc ⟨"plan","s033"⟩ 8)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s034"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s035"⟩ (.call ⟨"plan","s036"⟩ 9 [(.len ⟨"plan","s037"⟩ (.loc ⟨"plan","s038"⟩ 5)), (.loc ⟨"plan","s039"⟩ 2)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s040"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s041"⟩ (.call ⟨"plan","s042"⟩ 9 [(.len ⟨"plan","s043"⟩ (.loc ⟨"plan","s044"⟩ 4)), (.loc ⟨"plan","s045"⟩ 10)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s046"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s047"⟩ (.call ⟨"plan","s048"⟩ 22 [(.loc ⟨"plan","s049"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s050"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s051"⟩ (.call ⟨"plan","s052"⟩ 20 [(.loc ⟨"plan","s053"⟩ 4), (.loc ⟨"plan","s054"⟩ 5)]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s055"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s056"⟩ (.call ⟨"plan","s057"⟩ 18 [(.loc ⟨"plan","s058"⟩ 7), (.loc ⟨"plan","s059"⟩ 13), (.loc ⟨"plan","s060"⟩ 14), (.lit ⟨"plan","s061"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s062"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s063"⟩ (.call ⟨"plan","s064"⟩ 16 [(.loc ⟨"plan","s065"⟩ 8), (.loc ⟨"plan","s066"⟩ 13), (.loc ⟨"plan","s067"⟩ 14), (.loc ⟨"plan","s068"⟩ 15), (.lit ⟨"plan","s069"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s070"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s071"⟩ (.call ⟨"plan","s072"⟩ 6 [(.loc ⟨"plan","s073"⟩ 14), (.loc ⟨"plan","s074"⟩ 9), (.loc ⟨"plan","s075"⟩ 11), (.loc ⟨"plan","s076"⟩ 12), (.loc ⟨"plan","s077"⟩ 10), (.loc ⟨"plan","s078"⟩ 16), (.lit ⟨"plan","s079"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s080"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s081"⟩ (.call ⟨"plan","s082"⟩ 35 [(.loc ⟨"plan","s083"⟩ 13), (.loc ⟨"plan","s084"⟩ 12), (.loc ⟨"plan","s085"⟩ 9), (.loc ⟨"plan","s086"⟩ 16), (.lit ⟨"plan","s087"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s088"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s089"⟩ (.call ⟨"plan","s090"⟩ 14 [(.loc ⟨"plan","s091"⟩ 12), (.loc ⟨"plan","s092"⟩ 14), (.loc ⟨"plan","s093"⟩ 13), (.loc ⟨"plan","s094"⟩ 10), (.loc ⟨"plan","s095"⟩ 9), (.lit ⟨"plan","s096"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s097"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"plan","s098"⟩ (.call ⟨"plan","s099"⟩ 10 [(.loc ⟨"plan","s100"⟩ 12), (.loc ⟨"plan","s101"⟩ 17), (.loc ⟨"plan","s102"⟩ 13), (.loc ⟨"plan","s103"⟩ 14), (.loc ⟨"plan","s104"⟩ 18), (.loc ⟨"plan","s105"⟩ 19), (.loc ⟨"plan","s106"⟩ 10), (.lit ⟨"plan","s107"⟩ (.nat 0))]) ⟨"truth",2⟩ [(0,(.lit ⟨"plan","s108"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.cas ⟨"plan","s109"⟩ ⟨"planar",3⟩ 0 (.lit ⟨"plan","s110"⟩ (.tuple []))))] none))] none))] none))] none))] none))] none))] none))] none))] none))] none))] none))))))))] none)
++def planDef : Def := ⟨"plan", 4, .plain planBody⟩
++def rotationPositionsBody : Expr := (.caseOf ⟨"rotationPositions","s000"⟩ (.prim ⟨"rotationPositions","s001"⟩ .compare (.loc ⟨"rotationPositions","s002"⟩ 4) (.loc ⟨"rotationPositions","s003"⟩ 5)) ⟨"order",3⟩ [(0,(.letIn ⟨"rotationPositions","s004"⟩ (.get ⟨"rotationPositions","s005"⟩ (.loc ⟨"rotationPositions","s006"⟩ 1) (.loc ⟨"rotationPositions","s007"⟩ 5)) (.caseOf ⟨"rotationPositions","s008"⟩ (.call ⟨"rotationPositions","s009"⟩ 21 [(.loc ⟨"rotationPositions","s010"⟩ 0), (.loc ⟨"rotationPositions","s011"⟩ 4)]) ⟨"truth",2⟩ [(0,(.lit ⟨"rotationPositions","s012"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"rotationPositions","s013"⟩ (.get ⟨"rotationPositions","s014"⟩ (.loc ⟨"rotationPositions","s015"⟩ 4) (.loc ⟨"rotationPositions","s016"⟩ 1)) (.caseOf ⟨"rotationPositions","s017"⟩ (.call ⟨"rotationPositions","s018"⟩ 9 [(.get ⟨"rotationPositions","s019"⟩ (.loc ⟨"rotationPositions","s020"⟩ 0) (.lit ⟨"rotationPositions","s021"⟩ (.nat 0))), (.loc ⟨"rotationPositions","s022"⟩ 7)]) ⟨"truth",2⟩ [(0,(.lit ⟨"rotationPositions","s023"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rotationPositions","s024"⟩ (.call ⟨"rotationPositions","s025"⟩ 9 [(.get ⟨"rotationPositions","s026"⟩ (.loc ⟨"rotationPositions","s027"⟩ 1) (.lit ⟨"rotationPositions","s028"⟩ (.nat 1))), (.loc ⟨"rotationPositions","s029"⟩ 9)]) ⟨"truth",2⟩ [(0,(.lit ⟨"rotationPositions","s030"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"rotationPositions","s031"⟩ 34 [(.loc ⟨"rotationPositions","s032"⟩ 6), (.loc ⟨"rotationPositions","s033"⟩ 7), (.loc ⟨"rotationPositions","s034"⟩ 8), (.loc ⟨"rotationPositions","s035"⟩ 9), (.prim ⟨"rotationPositions","s036"⟩ .add (.loc ⟨"rotationPositions","s037"⟩ 10) (.lit ⟨"rotationPositions","s038"⟩ (.nat 1))), (.loc ⟨"rotationPositions","s039"⟩ 11)]))] none))] none)))] none))), (1,(.lit ⟨"rotationPositions","s040"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rotationPositions","s041"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def rotationPositionsDef : Def := ⟨"rotationPositions", 6, .plain rotationPositionsBody⟩
++def rotationsBody : Expr := (.caseOf ⟨"rotations","s000"⟩ (.prim ⟨"rotations","s001"⟩ .compare (.loc ⟨"rotations","s002"⟩ 4) (.loc ⟨"rotations","s003"⟩ 3)) ⟨"order",3⟩ [(0,(.letIn ⟨"rotations","s004"⟩ (.get ⟨"rotations","s005"⟩ (.loc ⟨"rotations","s006"⟩ 1) (.loc ⟨"rotations","s007"⟩ 5)) (.letIn ⟨"rotations","s008"⟩ (.len ⟨"rotations","s009"⟩ (.loc ⟨"rotations","s010"⟩ 0)) (.caseOf ⟨"rotations","s011"⟩ (.call ⟨"rotations","s012"⟩ 22 [(.loc ⟨"rotations","s013"⟩ 0)]) ⟨"truth",2⟩ [(0,(.lit ⟨"rotations","s014"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rotations","s015"⟩ (.call ⟨"rotations","s016"⟩ 34 [(.loc ⟨"rotations","s017"⟩ 2), (.loc ⟨"rotations","s018"⟩ 5), (.loc ⟨"rotations","s019"⟩ 6), (.loc ⟨"rotations","s020"⟩ 8), (.lit ⟨"rotations","s021"⟩ (.nat 0)), (.loc ⟨"rotations","s022"⟩ 1)]) ⟨"truth",2⟩ [(0,(.lit ⟨"rotations","s023"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"rotations","s024"⟩ 35 [(.loc ⟨"rotations","s025"⟩ 5), (.loc ⟨"rotations","s026"⟩ 6), (.loc ⟨"rotations","s027"⟩ 7), (.loc ⟨"rotations","s028"⟩ 8), (.prim ⟨"rotations","s029"⟩ .add (.loc ⟨"rotations","s030"⟩ 9) (.lit ⟨"rotations","s031"⟩ (.nat 1)))]))] none))] none)))), (1,(.lit ⟨"rotations","s032"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rotations","s033"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def rotationsDef : Def := ⟨"rotations", 5, .plain rotationsBody⟩
++def program : Program := ⟨[⟨"planar",3⟩], [branchLoopDef, checkDef, countEDef, countFDef, countVDef, dartMetaDef, edgeDartsDef, edgeValidDef, edgesValidDef, eqDef, eulerDef, eulerRootDef, faceNextDef, facePositionsDef, facesDef, forestLinkDef, forestLinksDef, forestRowDef, forestRowsDef, incidentDef, leDef, ltDef, natokDef, nextIndexDef, nonplanDef, ownerInverseDef, ownerInversesDef, ownerRowDef, ownerRowsDef, parentDef, pathCheckDef, pathStepsDef, pathsDef, planDef, rotationPositionsDef, rotationsDef], 1⟩
++end LoomE3.ShelfPlanar
+diff --git a/reference/lean/E3-shelf/Shelf/Planar/Proved.lean b/reference/lean/E3-shelf/Shelf/Planar/Proved.lean
+new file mode 100644
+index 0000000..c910b0c
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Planar/Proved.lean
+@@ -0,0 +1,168 @@
++import Shelf.Planar.Reads
++/-
++Program 11 of the shelf: a yes means a rotation system with Euler's count. The statement is `rotationRun`; the examples at the end show for
++its main definitions a case where it holds and one where it doesn't. That such a graph can be drawn without crossings is NOT IN LEAN (see `Rotation.lean`).
++-/
++namespace LoomE3.ShelfPlanar
++set_option maxRecDepth 100000
++
++/-! ## The program -/
++
++/-- The answer `planar.0(⟨⟩)`. What it is proved to mean stands in `rotationRun`; it isn't proved that the graph can be drawn without crossings. -/
++def yes : Value := .case ⟨"planar", 3⟩ 0 (.tuple [])
++/-- The input of the program: n points, the edges E, the kind 0 of question, and a certificate that begins with the rotations R. -/
++def question (n : Nat) (E : List (Nat × Nat)) (R : List (List Nat)) (darts faces forest : Value) : Value :=
++  .tuple [.nat n, graph E, .nat 0, .tuple [rows R, darts, faces, forest]]
++
++/-- The yes as a property of answers. -/
++def Shown (w : Value) : Prop := w = yes
++theorem shown {j p} : Shown (.case ⟨"planar", 3⟩ j p) ↔ j = 0 ∧ p = .tuple [] := by simp [Shown, yes]
++theorem not_shown_none : ¬ Shown .none := by simp [Shown, yes, Value.none, option]
++theorem not_shown_no {p} : ¬ Shown (.case ⟨"truth", 2⟩ 0 p) := by simp [Shown, yes]
++
++/-- The checks for the two other kinds of question never give this answer. -/
++theorem nonplan_not {a b c d e} : ¬ Is Shown (program.value 24 [a, b, c, d, e]) := by
++  open_body nonplanBody
++  simp only [is_if not_shown_none, is_bind, is_some, not_shown_no, shown, Nat.add_one_ne_zero, false_and, and_false, or_false, exists_false, not_false_eq_true]
++
++/-- The certificate for this kind: its four lists are tables of a rotation system. -/
++theorem plan_shown {n : Nat} {E : List (Nat × Nat)} {c : Value} (hE : ∀ e ∈ E, e.1 < n ∧ e.2 < n)
++    (h : Is Shown (program.value 33 [graph E, .nat n, .nat E.length, c])) :
++    ∃ R D F A, c = .tuple [rows R, D, F, A] ∧ EulerTwo n E R := by
++  revert h
++  open_body planBody
++  simp only [is_if not_shown_none, is_some, not_shown_no, shown, and_false, false_or, eq_yes, le_yes, length_nat, natok_yes, add_nat]
++  rintro ⟨⟨_, ⟨vs, rfl, hl⟩, h4⟩, hR, hD, hA, hn, -, hrows, hlinks, hdarts, hrot, hfaces, heuler, -⟩
++  cases h4
++  obtain ⟨R, D, H, A, rfl⟩ : ∃ R D H A, vs = [R, D, H, A] := by
++    rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨k, _ | ⟨e, vs⟩⟩⟩⟩⟩ <;> simp at hl ⊢
++  simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ] at hR hD hA hn hrows hlinks hdarts hrot hfaces heuler
++  obtain ⟨_, ⟨rs, rfl, hR⟩, hx⟩ := hR
++  cases hx
++  obtain ⟨nh, hs, rfl, hH⟩ := hn
++  simp only [length_tuple, ← Nat.two_mul] at hrot hfaces heuler
++  obtain ⟨hroot, hD⟩ := darts_yes hdarts
++  obtain ⟨R, hRr, hRl, hrot⟩ := rotations_yes hR hrot
++  rw [hRr] at hD hfaces ⊢
++  obtain ⟨H, hHr, hHl, hpos, hcircle⟩ := faces_yes rfl hD hfaces
++  rw [hHr] at hD heuler
++  rw [← hHl] at heuler
++  refine ⟨R, D, _, A, rfl, Tables.eulerTwo (H := H) (pos := pos D) (face := face D) (place := place D) (root := root A) (depth := depth A)
++    { inside := hE, rows := hRl, nonempty := hpos, circle := hcircle, edge_root := hroot
++      rot := fun u r i d hr hi => ?_
++      rot_all := fun d hd => entry (hD d hd).2.2.2.1
++      face_all := fun d hd => entry (hD d hd).2.2.2.2
++      root_lt := fun u hu => (forest_yes hrows hu).2.2
++      link := fun u hu => link_yes hE hlinks hu
++      euler := fun i hi hr => euler_yes (fun u hu => (forest_yes hrows hu).1) hE hD (fun h hh => ?_) heuler hi hr }⟩
++  · obtain ⟨hd, h0, h1⟩ := hrot u r i d hr hi
++    have := (hD d hd).1.symm.trans h0
++    injection this with this
++    exact ⟨hd, this, by simp [pos, h1, num]⟩
++  · have hp := hpos _ (List.getElem_mem hh)
++    simp only [List.getElem?_eq_getElem hh, Option.getD_some]
++    exact ⟨hp, (hcircle h _ 0 _ (List.getElem?_eq_getElem hh) (by simp [at_, hp])).1⟩
++
++theorem check_yes {v : Value} (hv : program.value 1 [v] = some yes) :
++    ∃ n E R D F A, v = question n E R D F A ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n) ∧ EulerTwo n E R := by
++  have h : Is Shown (program.value 1 [v]) := ⟨_, hv, rfl⟩
++  revert h
++  open_body checkBody
++  simp only [is_if not_shown_none, is_some, not_shown_no, nonplan_not, and_false, false_or, eq_yes, le_yes, length_nat, natok_yes]
++  rintro ⟨⟨_, ⟨vs, rfl, hl⟩, h4⟩, ⟨n, hn⟩, ⟨m, es, hG, hm⟩, -, hedges, ⟨_, hk, h0⟩, h⟩
++  cases h4; cases h0
++  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d, vs = [a, b, c, d] := by
++    rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨k, _ | ⟨e, vs⟩⟩⟩⟩⟩ <;> simp at hl ⊢
++  simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ] at hn hG hedges hk h
++  subst hn hG hk
++  rw [length_tuple, hm] at hedges h
++  obtain ⟨E, hE, rfl, hin⟩ := edges_yes hm hedges
++  rw [hE] at h ⊢
++  obtain ⟨R, D, F, A, rfl, hs⟩ := plan_shown hin h
++  exact ⟨n, E, R, D, F, A, rfl, hin, hs⟩
++
++/-- **A yes of program 11 means that the submitted rotations are a rotation system of the submitted graph in which points − edges + faces is 2
++for every connected part that has an edge.** That such a graph can be drawn without crossings is not proved here. -/
++theorem rotationRun (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (h : Runs program σ v k o) (hy : o.result = .returned yes) :
++    ∃ n E R D F A, v = question n E R D F A ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n) ∧ EulerTwo n E R :=
++  check_yes (value_of_run h hy)
++
++/-! ## The edition lets the program in -/
++
++theorem admitted11 : program.admitted = true := by decide +kernel
++theorem screened11 : program.screened = true := by decide +kernel
++/-- With every input whose cases are those of the program. -/
++theorem enters_planar (x : Value) : program.enters none x = x.ok program := by
++  simp [Program.enters, admitted11, screened11, Program.scheduleOk]
++
++/-! ## The main definitions once true, once false -/
++
++theorem graph_inj {E F : List (Nat × Nat)} (h : graph E = graph F) : E = F := by
++  injection h with h
++  refine (List.map_inj_right fun a b h => ?_).1 h
++  simp only [edge, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq, and_true] at h
++  exact Prod.ext h.1 h.2
++
++/-- What one run shows about its own question. -/
++theorem euler_of_returns {n E R D F A p} (h : Returns program (question n E R D F A) yes p) : EulerTwo n E R := by
++  obtain ⟨o, ho, _, h, _⟩ := h p
++  obtain ⟨_, _, _, _, _, _, e, _, hs⟩ := rotationRun _ _ _ _ ho (h ⟨Nat.le_refl _, Nat.le_refl _⟩).1
++  simp only [question, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq] at e
++  obtain ⟨rfl, hE, _, ⟨hR, _⟩, _⟩ := e
++  rwa [graph_inj hE, rows_inj hR]
++
++/-- The two inputs of the shelf, computed step by step by the kernel, with the shelf's answers and prices: a triangle, and the triangle with one
++dart missing in a face. -/
++def triangle (F : List (List Nat)) : Value := question 3 [(0, 1), (1, 2), (2, 0)] [[0, 5], [1, 2], [3, 4]]
++  (rows [[0, 0, 0, 0, 1], [1, 0, 1, 0, 0], [1, 1, 0, 1, 3], [2, 0, 1, 2, 2], [2, 1, 0, 2, 5], [0, 1, 1, 1, 4]]) (rows F) (rows [[0, 0, 3], [0, 1, 0], [0, 1, 2]])
++theorem returnsTriangle : Returns program (triangle [[0, 2, 4], [1, 5, 3]]) yes ⟨11210, 694⟩ :=
++  returns_of_computed (n := 20000) (k := ⟨20000, 1000⟩) (by exact rfl)
++theorem refusesTriangle : Returns program (triangle [[0, 2], [1, 5, 3]]) (.case truth 0 .empty) ⟨4815, 322⟩ :=
++  returns_of_computed (n := 10000) (k := ⟨20000, 1000⟩) (by exact rfl)
++example : EulerTwo 3 [(0, 1), (1, 2), (2, 0)] [[0, 5], [1, 2], [3, 4]] := euler_of_returns returnsTriangle
++
++/-- A graph in three parts: a loop at 0, two edges from 1 to 2, and the single point 3. -/
++theorem returnsParts : ∃ p, Returns program (question 4 [(0, 0), (1, 2), (1, 2)] [[0, 1], [2, 4], [3, 5], []]
++    (rows [[0, 0, 0, 0, 1], [0, 1, 1, 0, 0], [1, 0, 2, 0, 3], [2, 0, 3, 0, 2], [1, 1, 3, 1, 5], [2, 1, 2, 1, 4]]) (rows [[0], [1], [2, 5], [3, 4]])
++    (rows [[0, 0, 3], [1, 0, 3], [1, 1, 1], [3, 0, 3]])) yes p := ⟨_, returns_of_computed (n := 20000) (k := ⟨20000, 1000⟩) (by exact rfl)⟩
++example : EulerTwo 4 [(0, 0), (1, 2), (1, 2)] [[0, 1], [2, 4], [3, 5], []] := let ⟨_, h⟩ := returnsParts; euler_of_returns h
++
++/-- Two loops at one point that cross there: a drawing on a torus. All tables are right, only the count isn't: 1 − 2 + 1 = 0. -/
++def crossed : List (Nat × Nat) := [(0, 0), (0, 0)]
++theorem refusesCrossed : ∃ p, Returns program (question 1 crossed [[0, 2, 1, 3]]
++    (rows [[0, 0, 0, 0, 1], [0, 2, 0, 2, 0], [0, 1, 0, 3, 3], [0, 3, 0, 1, 2]]) (rows [[0, 3, 1, 2]]) (rows [[0, 0, 2]])) (.case truth 0 .empty) p :=
++  ⟨_, returns_of_computed (n := 20000) (k := ⟨20000, 1000⟩) (by exact rfl)⟩
++/-- A row with a dart left out, or with one twice, is no rotation of a loop. -/
++example : ¬ Rotation 1 [(0, 0)] [[0]] ∧ ¬ Rotation 1 [(0, 0)] [[0, 1, 0]] :=
++  ⟨fun h => absurd (((h.each 0 _ rfl).2 1).2 (by decide)) (by decide), fun h => absurd (h.each 0 _ rfl).1 (by decide)⟩
++theorem crossed_not : Rotation 1 crossed [[0, 2, 1, 3]] ∧ ¬ EulerTwo 1 crossed [[0, 2, 1, 3]] := by
++  classical
++  have all : ∀ d, tail crossed d = 0 := fun d => by
++    match h : d / 2 with
++    | 0 | 1 | k + 2 => simp [tail, crossed, h]
++  refine ⟨⟨rfl, fun u r hr => ?_⟩, fun ⟨_, h⟩ => ?_⟩
++  · match u with
++    | 0 => cases hr; refine ⟨by decide, fun d => ?_⟩; rw [all]; simp [crossed]; omega
++    | u + 1 => cases hr
++  · -- one face: 0, 3, 1, 2 and back to 0
++    have s {a b i} (hi : [0, 2, 1, 3][i]? = some (opposite a)) (hb : [0, 2, 1, 3][next i 4]? = some b) : Step crossed [[0, 2, 1, 3]] a b :=
++      ⟨_, i, by rw [all]; rfl, hi, hb⟩
++    have c2 : SameFace crossed [[0, 2, 1, 3]] 2 0 := Chain.refl.step (s (i := 3) rfl rfl)
++    have c1 : SameFace crossed [[0, 2, 1, 3]] 1 0 := (Chain.refl.step (s (i := 0) rfl rfl)).trans c2
++    have c3 : SameFace crossed [[0, 2, 1, 3]] 3 0 := (Chain.refl.step (s (i := 1) rfl rfl)).trans c1
++    have hf : faces crossed [[0, 2, 1, 3]] 0 ≤ count (fun d => d = 0) (2 * 2) := count_le fun d hd ⟨_, h⟩ => by
++      match d with
++      | 0 => rfl
++      | 1 => exact absurd (h 0 c1) (by omega)
++      | 2 => exact absurd (h 0 c2) (by omega)
++      | 3 => exact absurd (h 0 c3) (by omega)
++    have he : edges crossed 0 = count (fun _ => True) 2 := count_congr fun e _ => by rw [all]; exact ⟨fun _ => trivial, fun _ => .refl⟩
++    have hp : points 1 crossed 0 ≤ count (fun _ => True) 1 := count_le fun _ _ _ => trivial
++    have := h 0 (by omega) (by rw [he]; decide)
++    rw [he] at this
++    have e1 : count (fun d => d = 0) (2 * 2) = 1 := by decide
++    have e2 : count (fun _ => True) 2 = 2 := by decide
++    have e3 : count (fun _ => True) 1 = 1 := by decide
++    omega
++
++end LoomE3.ShelfPlanar
+diff --git a/reference/lean/E3-shelf/Shelf/Planar/Reads.lean b/reference/lean/E3-shelf/Shelf/Planar/Reads.lean
+new file mode 100644
+index 0000000..21a2292
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Planar/Reads.lean
+@@ -0,0 +1,296 @@
++import Shelf.Planar.Rotation
++import Shelf.Planar.Program
++/-
++What the helpers of program 11 accept, as statements about the numbers in the lists of the certificate.
++-/
++namespace LoomE3.ShelfPlanar
++
++theorem eq_value (x y) : program.value 9 [x, y] = ask 0 1 0 x y := by rw [value_plain rfl rfl]; exact ev_ask
++theorem le_value (x y) : program.value 20 [x, y] = ask 1 1 0 x y := by rw [value_plain rfl rfl]; exact ev_ask
++theorem lt_value (x y) : program.value 21 [x, y] = ask 1 0 0 x y := by rw [value_plain rfl rfl]; exact ev_ask
++
++/-- A body as comparisons and calls. -/
++macro "open_body" b:ident : tactic => `(tactic| (rw [value_plain (e := $b) rfl rfl, $b:ident]; reads; try simp only [eq_value, le_value, lt_value]))
++/-- Its yes as a statement. -/
++macro "judge" loc:(Lean.Parser.Tactic.location)? : tactic => `(tactic| simp only [is_cmp not_yes_none, is_if not_yes_none, is_some, not_yes_no, yes_yes,
++  eq_yes, lt_yes, le_yes, eq_no, lt_no, add_nat, Value.nat.injEq, exists_and_left, exists_eq_left', exists_eq_left, and_false, and_true, false_or, or_false,
++  Option.bind_some, length_nat, Nat.zero_le, true_and] $[$loc]?)
++
++/-! ## Entries -/
++
++/-- The number that v is, and 0 for other values. -/
++def num : Value → Nat
++  | .nat n => n
++  | _ => 0
++/-- Two values that are the same number. -/
++theorem num_eq {x y : Value} {n : Nat} (h : x = .nat n) (h' : y = .nat n) : num x = num y := by rw [h, h']
++
++/-- An edge and the list of edges, as the program gets them. -/
++def edge (e : Nat × Nat) : Value := .tuple [.nat e.1, .nat e.2]
++def graph (E : List (Nat × Nat)) : Value := .tuple (E.map edge)
++
++theorem get_graph {E : List (Nat × Nat)} {i : Nat} (h : i < E.length) : (graph E)⟦i⟧ = edge E[i] := get_inside (by simp [h])
++theorem edge_ends {E : List (Nat × Nat)} {i : Nat} (h : i < E.length) : tail E (2 * i) = E[i].1 ∧ tail E (2 * i + 1) = E[i].2 := by
++  simp [tail, h, show (2 * i + 1) / 2 = i by omega]
++theorem edge_first {e} : (edge e)⟦0⟧ = .nat e.1 := rfl
++theorem edge_second {e} : (edge e)⟦1⟧ = .nat e.2 := rfl
++
++/-- A field of a field of rows that is a number is an entry of one of the rows. -/
++theorem entry {L : List (List Nat)} {u p d : Nat} (h : (rows L)⟦u⟧⟦p⟧ = .nat d) : ∃ r, L[u]? = some r ∧ r[p]? = some d := by
++  rw [rows, get_nat, List.getElem?_map] at h
++  cases hr : L[u]? with
++  | none => rw [hr] at h; cases h
++  | some r =>
++    refine ⟨r, rfl, ?_⟩
++    rw [hr, Option.map_some, Option.getD_some, row, get_nat, List.getElem?_map] at h
++    cases hd : r[p]? with
++    | none => rw [hd] at h; cases h
++    | some e => rw [hd] at h; cases h; rfl
++
++theorem natok_yes {x} : Is Yes (program.value 22 [x]) ↔ ∃ n, x = .nat n := by open_body natokBody; judge
++theorem nextIndex_value (i n : Nat) : program.value 23 [.nat i, .nat n] = some (.nat (next i n)) := by
++  open_body nextIndexBody
++  simp only [add_nat, eq_ask, Option.bind_some, if_known, next]
++  split <;> first | rfl | (split <;> first | rfl | omega)
++
++/-! ## Edges and trees -/
++
++theorem edges_yes {vs : List Value} {n m : Nat} (hl : vs.length = m) (h : Is Yes (program.value 8 [.tuple vs, .nat n, .nat m, .nat 0])) :
++    ∃ E, Value.tuple vs = graph E ∧ E.length = m ∧ ∀ e ∈ E, e.1 < n ∧ e.2 < n := by
++  have key := (loop_all (n := m) (F := fun i => Is Yes (program.value 8 [.tuple vs, .nat n, .nat m, .nat i]))
++    (G := fun i => Is Yes (program.value 7 [(Value.tuple vs)⟦i⟧, .nat n])) fun i => by open_body edgesValidBody; judge).1 h
++  obtain ⟨E, rfl, hE⟩ := list_of (vs := vs) (f := edge) (Q := fun _ e => e.1 < n ∧ e.2 < n) fun i hi => by
++    have := key i (by omega)
++    revert this
++    generalize (Value.tuple vs)⟦i⟧ = x
++    open_body edgeValidBody; judge
++    rintro ⟨⟨_, ⟨ws, rfl, hw⟩, rfl⟩, ⟨a, ha, han⟩, b, hb, hbn⟩
++    obtain ⟨x, y, rfl⟩ : ∃ x y, ws = [x, y] := by rcases ws with _ | ⟨a, _ | ⟨b, _ | ⟨c, vs⟩⟩⟩ <;> simp at hw ⊢
++    rw [get_first] at ha; rw [get_second] at hb
++    exact ⟨(a, b), by rw [ha, hb]; rfl, han, hbn⟩
++  refine ⟨E, rfl, by simpa using hl, fun e he => ?_⟩
++  obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 he
++  exact hE i e hi
++
++/-- The list `forest`: for each point its root, the number of steps to it, and an edge. -/
++def root (A : Value) (u : Nat) : Nat := num A⟦u⟧⟦0⟧
++def depth (A : Value) (u : Nat) : Nat := num A⟦u⟧⟦1⟧
++
++theorem forest_yes {A : Value} {n m : Nat} (h : Is Yes (program.value 18 [A, .nat n, .nat m, .nat 0])) {u : Nat} (hu : u < n) :
++    A⟦u⟧⟦0⟧ = .nat (root A u) ∧ A⟦u⟧⟦1⟧ = .nat (depth A u) ∧ root A u < n := by
++  have key := (loop_all (n := n) (F := fun i => Is Yes (program.value 18 [A, .nat n, .nat m, .nat i]))
++    (G := fun i => Is Yes (program.value 17 [A⟦i⟧, .nat n, .nat m])) fun i => by open_body forestRowsBody; judge).1 h u hu
++  revert key
++  open_body forestRowBody; judge
++  rintro ⟨_, ⟨r, hr, hrn⟩, ⟨d, hd, _⟩, _⟩
++  simp only [root, depth, hr, hd, num, hrn, and_self]
++
++theorem parent_yes {A r d : Value} {u w : Nat} (h : Is Yes (program.value 29 [A, .nat u, r, d, .nat w])) : num A⟦w⟧⟦0⟧ = num r ∧ num A⟦w⟧⟦1⟧ + 1 = num d := by
++  revert h
++  open_body parentBody; judge
++  rintro ⟨_, ⟨x, hx, rfl⟩, y, hy, rfl⟩
++  refine ⟨by rw [hx], ?_⟩
++  cases hw : A⟦w⟧⟦1⟧ <;> rw [hw] at hy <;> simp [primEvent, Value.none] at hy
++  exact hy
++
++theorem link_yes {A : Value} {E n} (hE : ∀ e ∈ E, e.1 < n ∧ e.2 < n) (h : Is Yes (program.value 16 [A, graph E, .nat n, .nat E.length, .nat 0]))
++    {u : Nat} (hu : u < n) :
++    depth A u = 0 ∧ root A u = u ∨ ∃ w, w < n ∧ ((u, w) ∈ E ∨ (w, u) ∈ E) ∧ root A w = root A u ∧ depth A w + 1 = depth A u := by
++  have key := (loop_all (n := n) (F := fun i => Is Yes (program.value 16 [A, graph E, .nat n, .nat E.length, .nat i]))
++    (G := fun i => Is Yes (program.value 15 [A, graph E, .nat E.length, .nat i])) fun i => by open_body forestLinksBody; judge).1 h u hu
++  revert key
++  open_body forestLinkBody; judge
++  rintro (⟨_, ⟨p, hp, hpm⟩, h⟩ | ⟨⟨_, hd, rfl⟩, ⟨_, hr, rfl⟩, _⟩)
++  · have hm : E[p] ∈ E := List.getElem_mem hpm
++    simp only [hp, get_graph hpm, edge_first, edge_second, Value.nat.injEq, exists_eq_left'] at h
++    rcases h with ⟨_, rfl, h⟩ | ⟨rfl, h⟩
++    · exact .inr ⟨_, (hE _ hm).1, .inr hm, parent_yes h⟩
++    · exact .inr ⟨_, (hE _ hm).2, .inl hm, parent_yes h⟩
++  · exact .inl ⟨by simp [depth, hd, num], by simp [root, hr, num]⟩
++
++/-! ## Darts, rotations and faces -/
++
++/-- The list `darts`: dart d stands at place `pos` of its rotation, and at place `place` of face number `face`. -/
++def pos (D : Value) (d : Nat) : Nat := num D⟦d⟧⟦1⟧
++def face (D : Value) (d : Nat) : Nat := num D⟦d⟧⟦2⟧
++def place (D : Value) (d : Nat) : Nat := num D⟦d⟧⟦3⟧
++
++/-- Row d of `darts` is right: it gives the point u and the opposite dart t, and d stands where the row says. -/
++def Placed (D R H : Value) (d u t : Nat) : Prop :=
++  D⟦d⟧⟦0⟧ = .nat u ∧ D⟦d⟧⟦1⟧ = .nat (pos D d) ∧ D⟦d⟧⟦4⟧ = .nat t ∧ R⟦u⟧⟦pos D d⟧ = .nat d ∧ H⟦face D d⟧⟦place D d⟧ = .nat d
++
++theorem meta_yes {D R H : Value} {d u t : Nat} (h : Is Yes (program.value 5 [D, R, H, .nat d, .nat u, .nat t])) : Placed D R H d u t := by
++  revert h
++  open_body dartMetaBody; judge
++  rintro ⟨_, ⟨_, h0, rfl⟩, ⟨_, h4, rfl⟩, ⟨p, hp, _⟩, hr, ⟨h, hh, _⟩, ⟨q, hq, _⟩, hf⟩
++  simp only [hp, hh, hq] at hr hf
++  simp only [Placed, pos, face, place, hp, hh, hq, num]
++  exact ⟨h0, trivial, h4, by obtain ⟨_, h, rfl⟩ := hr; exact h, by obtain ⟨_, h, rfl⟩ := hf; exact h⟩
++
++theorem darts_yes {E : List (Nat × Nat)} {A D R H : Value} (h : Is Yes (program.value 6 [graph E, A, D, R, H, .nat E.length, .nat 0])) :
++    (∀ e ∈ E, root A e.1 = root A e.2) ∧ ∀ d, d < 2 * E.length → Placed D R H d (tail E d) (opposite d) := by
++  have key := (loop_all (n := E.length) (F := fun i => Is Yes (program.value 6 [graph E, A, D, R, H, .nat E.length, .nat i]))
++    (G := fun i => (∃ n, A⟦tail E (2 * i)⟧⟦0⟧ = .nat n ∧ A⟦tail E (2 * i + 1)⟧⟦0⟧ = .nat n) ∧
++      Is Yes (program.value 5 [D, R, H, .nat (2 * i), .nat (tail E (2 * i)), .nat (2 * i + 1)]) ∧
++      Is Yes (program.value 5 [D, R, H, .nat (2 * i + 1), .nat (tail E (2 * i + 1)), .nat (2 * i)])) fun i => by
++        open_body edgeDartsBody; judge
++        by_cases hi : i < E.length
++        · simp only [get_graph hi, edge_first, edge_second, edge_ends hi, ← Nat.two_mul, and_assoc]
++        · simp only [hi, false_and]).1 h
++  constructor
++  · intro e he
++    obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 he
++    obtain ⟨hl, rfl⟩ := List.getElem?_eq_some_iff.1 hi
++    obtain ⟨⟨_, h, h'⟩, _⟩ := key i hl
++    rw [← (edge_ends hl).1, ← (edge_ends hl).2]; exact num_eq h h'
++  · intro d hd
++    obtain ⟨_, h, h'⟩ := key (d / 2) (by omega)
++    by_cases hp : d % 2 = 0
++    · rw [show 2 * (d / 2) = d by omega] at h
++      rw [opposite, ite_eq_left hp]; exact meta_yes h
++    · rw [show 2 * (d / 2) = d - 1 by omega, show d - 1 + 1 = d by omega] at h'
++      rw [opposite, ite_eq_right hp]; exact meta_yes h'
++
++theorem rotations_yes {vs : List Value} {D : Value} {n nd : Nat} (hl : vs.length = n)
++    (h : Is Yes (program.value 35 [.tuple vs, D, .nat nd, .nat n, .nat 0])) :
++    ∃ R, Value.tuple vs = rows R ∧ R.length = n ∧ ∀ u r i d, R[u]? = some r → r[i]? = some d → d < nd ∧ D⟦d⟧⟦0⟧ = .nat u ∧ D⟦d⟧⟦1⟧ = .nat i := by
++  have key := (loop_all (n := n) (F := fun u => Is Yes (program.value 35 [.tuple vs, D, .nat nd, .nat n, .nat u]))
++    (G := fun u => (∃ l, (lengthEvent (Value.tuple vs)⟦u⟧).2 = .nat l) ∧
++      Is Yes (program.value 34 [(Value.tuple vs)⟦u⟧, D, .nat nd, .nat u, .nat 0, (lengthEvent (Value.tuple vs)⟦u⟧).2])) fun i => by
++        open_body rotationsBody; judge; simp only [natok_yes, length_nat, and_assoc]).1 h
++  obtain ⟨R, rfl, hR⟩ := list_of (vs := vs) (f := row) (Q := fun u r => ∀ i d : Nat, r[i]? = some d → d < nd ∧ D⟦d⟧⟦0⟧ = .nat u ∧ D⟦d⟧⟦1⟧ = .nat i)
++    fun u hu => by
++      obtain ⟨⟨l, hw⟩, h⟩ := key u (by omega)
++      rw [hw] at h
++      obtain ⟨ws, hw, hl⟩ := length_nat.1 hw
++      rw [hw] at h ⊢
++      have key := (loop_all (n := l) (F := fun i => Is Yes (program.value 34 [.tuple ws, D, .nat nd, .nat u, .nat i, .nat l]))
++        (G := fun i => (∃ m, (Value.tuple ws)⟦i⟧ = .nat m ∧ m < nd) ∧ (∃ n, (getEvent D (Value.tuple ws)⟦i⟧).2⟦0⟧ = .nat n ∧ u = n) ∧
++          (∃ n, (getEvent D (Value.tuple ws)⟦i⟧).2⟦1⟧ = .nat n ∧ i = n)) fun i => by
++            open_body rotationPositionsBody; judge; simp only [and_assoc]).1 h
++      obtain ⟨r, rfl, hr⟩ := list_of (vs := ws) (f := .nat) (Q := fun i d => d < nd ∧ D⟦d⟧⟦0⟧ = .nat u ∧ D⟦d⟧⟦1⟧ = .nat i) fun i hi => by
++        obtain ⟨⟨d, hd, hn⟩, ⟨_, h0, rfl⟩, _, h1, rfl⟩ := key i (by omega)
++        rw [hd] at h0 h1
++        exact ⟨d, hd, hn, h0, h1⟩
++      exact ⟨r, rfl, hr⟩
++  exact ⟨R, rfl, by simpa using hl, fun u r i d hr hd => hR u r hr i d hd⟩
++
++/-- The dart that the program finds after d on a face. -/
++theorem faceNext_value {E : List (Nat × Nat)} {R : List (List Nat)} {D H : Value} (hD : ∀ d, d < 2 * E.length → Placed D (rows R) H d (tail E d) (opposite d))
++    {d : Nat} (hd : d < 2 * E.length) :
++    ∃ r, R[tail E (opposite d)]? = some r ∧ program.value 12 [rows R, D, .nat d] = some (row r)⟦next (pos D (opposite d)) r.length⟧ := by
++  obtain ⟨h0, h1, _, hr, _⟩ := hD _ (opposite_lt hd)
++  obtain ⟨r, hr, _⟩ := entry hr
++  refine ⟨r, hr, ?_⟩
++  have hr' : (rows R)⟦tail E (opposite d)⟧ = row r := get_inside (by simp [hr])
++  open_body faceNextBody
++  simp only [(hD _ hd).2.2.1, h0, h1, hr', row, length_tuple, List.length_map, nextIndex_value, Option.bind_some]
++
++theorem faces_yes {E : List (Nat × Nat)} {R : List (List Nat)} {D : Value} {vs : List Value} {nh : Nat} (hl : vs.length = nh)
++    (hD : ∀ d, d < 2 * E.length → Placed D (rows R) (.tuple vs) d (tail E d) (opposite d))
++    (h : Is Yes (program.value 14 [.tuple vs, rows R, D, .nat (2 * E.length), .nat nh, .nat 0])) :
++    ∃ H, Value.tuple vs = rows H ∧ H.length = nh ∧ (∀ f ∈ H, 0 < f.length) ∧ ∀ h f i d, H[h]? = some f → f[i]? = some d →
++      d < 2 * E.length ∧ face D d = h ∧ place D d = i ∧
++        ∃ d' r, f[next i f.length]? = some d' ∧ R[tail E (opposite d)]? = some r ∧ r[next (pos D (opposite d)) r.length]? = some d' := by
++  have key := (loop_all (n := nh) (F := fun h => Is Yes (program.value 14 [.tuple vs, rows R, D, .nat (2 * E.length), .nat nh, .nat h]))
++    (G := fun h => (∃ l, (∃ ws, (Value.tuple vs)⟦h⟧ = .tuple ws ∧ ws.length = l) ∧ 0 < l) ∧
++      Is Yes (program.value 13 [(Value.tuple vs)⟦h⟧, rows R, D, .nat (2 * E.length), .nat h, .nat 0, (lengthEvent (Value.tuple vs)⟦h⟧).2])) fun i => by
++        open_body facesBody; judge; simp only [and_assoc]).1 h
++  obtain ⟨H, rfl, hH⟩ := list_of (vs := vs) (f := row) (Q := fun h f => 0 < f.length ∧ ∀ i d : Nat, f[i]? = some d →
++      d < 2 * E.length ∧ face D d = h ∧ place D d = i ∧
++        ∃ d' r, f[next i f.length]? = some d' ∧ R[tail E (opposite d)]? = some r ∧ r[next (pos D (opposite d)) r.length]? = some d') fun h hh => by
++      obtain ⟨⟨l, ⟨ws, hw, hl⟩, h0⟩, h'⟩ := key h (by omega)
++      rw [hw, length_tuple, hl] at h'
++      rw [hw]
++      have key := (loop_all (n := l) (F := fun i => Is Yes (program.value 13 [.tuple ws, rows R, D, .nat (2 * E.length), .nat h, .nat i, .nat l]))
++        (G := fun i => (∃ m, (Value.tuple ws)⟦i⟧ = .nat m ∧ m < 2 * E.length) ∧ (∃ n, (getEvent D (Value.tuple ws)⟦i⟧).2⟦2⟧ = .nat n ∧ h = n) ∧
++          (∃ n, (getEvent D (Value.tuple ws)⟦i⟧).2⟦3⟧ = .nat n ∧ i = n) ∧
++          ∃ x, program.value 12 [rows R, D, (Value.tuple ws)⟦i⟧] = some x ∧ ∃ n, x = .nat n ∧ (Value.tuple ws)⟦next i l⟧ = .nat n) fun i => by
++            open_body facePositionsBody; judge
++            simp only [nextIndex_value, Option.bind_some, and_assoc]
++            refine or_congr_left (and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => and_congr_left fun _ => ?_)
++            cases program.value 12 [rows R, D, (Value.tuple ws)⟦i⟧] with
++            | none => simp [is_none]
++            | some x => simp only [Option.bind_some, eq_value, eq_yes, Option.some.injEq, exists_eq_left']).1 h'
++      obtain ⟨f, rfl, hf⟩ := list_of (vs := ws) (f := .nat) (Q := fun i d => d < 2 * E.length ∧ D⟦d⟧⟦2⟧ = .nat h ∧ D⟦d⟧⟦3⟧ = .nat i ∧
++          ∃ n, program.value 12 [rows R, D, .nat d] = some (.nat n) ∧ (Value.tuple ws)⟦next i l⟧ = .nat n) fun i hi => by
++        obtain ⟨⟨d, hd, hn⟩, ⟨_, h2, rfl⟩, ⟨_, h3, rfl⟩, _, hx, n, rfl, he⟩ := key i (by omega)
++        rw [hd] at h2 h3 hx
++        exact ⟨d, hd, hn, h2, h3, n, hx, he⟩
++      simp only [List.length_map] at hl
++      refine ⟨f, rfl, by omega, fun i d hd => ?_⟩
++      obtain ⟨hn, h2, h3, n, hx, he⟩ := hf i d hd
++      refine ⟨hn, by simp [face, h2, num], by simp [place, h3, num], n, ?_⟩
++      obtain ⟨r, hr, hv⟩ := faceNext_value hD hn
++      rw [hv, Option.some.injEq] at hx
++      have one : ∀ (w : List Nat) (j : Nat), (row w)⟦j⟧ = .nat n → w[j]? = some n := fun w j h => by
++        obtain ⟨r, hr, h⟩ := entry (L := [w]) (u := 0) (p := j) (d := n) h
++        cases hr; exact h
++      exact ⟨r, one f _ (hl ▸ he), hr, one r _ hx⟩
++  exact ⟨H, rfl, by simpa using hl, fun f hf => let ⟨i, hi⟩ := List.mem_iff_getElem?.1 hf; (hH i f hi).1, fun h f i d hf hd => (hH h f hf).2 i d hd⟩
++
++/-! ## Euler's count -/
++
++section
++variable {A : Value} {n : Nat} (hA : ∀ u, u < n → A⟦u⟧⟦0⟧ = .nat (root A u)) {E : List (Nat × Nat)} (hE : ∀ e ∈ E, e.1 < n ∧ e.2 < n)
++include hA
++
++theorem countV_value (i : Nat) : program.value 4 [A, .nat n, .nat i, .nat 0, .nat 0] = some (.nat (count (fun v => root A v = i) n)) := by
++  have h := loop_run (n := n) (F := fun k c => program.value 4 [A, .nat n, .nat i, .nat k, .nat c]) (st := count fun v => root A v = i) fun k hk => by
++    open_body countVBody
++    simp only [cmp_nat, hk, ite_true, hA k hk, eq_ask, Option.bind_some, if_known, add_nat, count_succ]
++    split <;> rfl
++  refine h.trans ?_
++  open_body countVBody
++  simp only [cmp_nat, Nat.lt_irrefl, ite_true, ite_false]
++
++include hE
++theorem countE_value (i : Nat) :
++    program.value 2 [A, graph E, .nat E.length, .nat i, .nat 0, .nat 0] = some (.nat (count (fun e => root A (tail E (2 * e)) = i) E.length)) := by
++  have h := loop_run (n := E.length) (F := fun k c => program.value 2 [A, graph E, .nat E.length, .nat i, .nat k, .nat c])
++    (st := count fun e => root A (tail E (2 * e)) = i) fun k hk => by
++      open_body countEBody
++      simp only [cmp_nat, hk, ite_true, get_graph hk, edge_first, hA _ (hE _ (List.getElem_mem hk)).1, eq_ask, Option.bind_some, if_known, add_nat,
++        count_succ, (edge_ends hk).1]
++      split <;> rfl
++  refine h.trans ?_
++  open_body countEBody
++  simp only [cmp_nat, Nat.lt_irrefl, ite_true, ite_false]
++
++theorem countF_value {D R : Value} {H : List (List Nat)} (hD : ∀ d, d < 2 * E.length → Placed D R (rows H) d (tail E d) (opposite d))
++    (hH : ∀ h, h < H.length → 0 < (H[h]?.getD []).length ∧ at_ (H[h]?.getD []) 0 < 2 * E.length) (i : Nat) :
++    program.value 3 [A, rows H, D, .nat H.length, .nat i, .nat 0, .nat 0] =
++      some (.nat (count (fun h => root A (tail E (at_ (H[h]?.getD []) 0)) = i) H.length)) := by
++  have h := loop_run (n := H.length) (F := fun k c => program.value 3 [A, rows H, D, .nat H.length, .nat i, .nat k, .nat c])
++    (st := count fun h => root A (tail E (at_ (H[h]?.getD []) 0)) = i) fun k hk => by
++      obtain ⟨h0, h1⟩ := hH k hk
++      have ht : tail E (at_ (H[k]?.getD []) 0) < n := by rcases dart_edge h1 with h | h; exact (hE _ h).1; exact (hE _ h).2
++      open_body countFBody
++      simp only [cmp_nat, hk, ite_true, get_rows hk, get_row h0, (hD _ h1).1, hA _ ht, eq_ask, Option.bind_some, if_known, add_nat, count_succ]
++      split <;> rfl
++  refine h.trans ?_
++  open_body countFBody
++  simp only [cmp_nat, Nat.lt_irrefl, ite_true, ite_false]
++
++theorem euler_yes {D R : Value} {H : List (List Nat)} (hD : ∀ d, d < 2 * E.length → Placed D R (rows H) d (tail E d) (opposite d))
++    (hH : ∀ h, h < H.length → 0 < (H[h]?.getD []).length ∧ at_ (H[h]?.getD []) 0 < 2 * E.length)
++    (h : Is Yes (program.value 10 [A, graph E, rows H, D, .nat n, .nat E.length, .nat H.length, .nat 0])) {i : Nat} (hi : i < n) (hr : root A i = i) :
++    count (fun e => root A (tail E (2 * e)) = i) E.length = 0 ∨
++    count (fun v => root A v = i) n + count (fun h => root A (tail E (at_ (H[h]?.getD []) 0)) = i) H.length =
++      count (fun e => root A (tail E (2 * e)) = i) E.length + 2 := by
++  have key := (loop_all (n := n) (F := fun i => Is Yes (program.value 10 [A, graph E, rows H, D, .nat n, .nat E.length, .nat H.length, .nat i]))
++    (G := fun i => (∃ m, A⟦i⟧⟦0⟧ = .nat m ∧ m ≠ i) ∨ (∃ n, A⟦i⟧⟦0⟧ = .nat n ∧ i = n) ∧
++      Is Yes (program.value 11 [A, graph E, rows H, D, .nat n, .nat E.length, .nat H.length, .nat i])) fun i => by
++        open_body eulerBody; judge; try simp only [and_assoc]).1 h i hi
++  rcases key with ⟨m, hm, hne⟩ | ⟨_, key⟩
++  · rw [hA i hi] at hm; cases hm; exact absurd hr hne
++  · revert key
++    open_body eulerRootBody
++    simp only [countV_value hA, countE_value hA hE, countF_value hA hE hD hH, Option.bind_some]
++    judge
++    rintro (⟨_, h⟩ | ⟨h, _⟩)
++    · exact .inr h.symm
++    · exact .inl h.symm
++end
++
++end LoomE3.ShelfPlanar
+diff --git a/reference/lean/E3-shelf/Shelf/Planar/Rotation.lean b/reference/lean/E3-shelf/Shelf/Planar/Rotation.lean
+new file mode 100644
+index 0000000..cd1f5f7
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Planar/Rotation.lean
+@@ -0,0 +1,302 @@
++import Shelf.Loops
++/-
++Rotation systems of a graph, their faces, and Euler's count for each connected part; and how tables of the kind that program 11 reads
++prove them. No Loom in this file.
++
++NOT IN LEAN: that a graph with such a rotation system can be drawn in the plane without crossings. That is a classical theorem about surfaces
++(see the README). What is here is only about lists of numbers.
++-/
++namespace LoomE3.ShelfPlanar
++
++/-! ## What the theorem speaks of
++
++A graph has the points 0, …, n − 1 and a list E of edges, each a pair of points. Loops and repeated edges are allowed. Edge e has two *darts*:
++2e goes from its first point to its second, 2e + 1 goes back. -/
++
++/-- The point that dart d leaves. -/
++def tail (E : List (Nat × Nat)) (d : Nat) : Nat := let e := (E[d / 2]?).getD (0, 0); if d % 2 = 0 then e.1 else e.2
++/-- The other dart of the same edge. -/
++def opposite (d : Nat) : Nat := if d % 2 = 0 then d + 1 else d - 1
++
++/-- R gives each point u the darts that leave u, each once and no others: the order in which they stand around u. -/
++structure Rotation (n : Nat) (E : List (Nat × Nat)) (R : List (List Nat)) : Prop where
++  rows : R.length = n
++  each : ∀ u r, R[u]? = some r → r.Nodup ∧ ∀ d, d ∈ r ↔ d < 2 * E.length ∧ tail E d = u
++
++/-- The number after i among 0, …, n − 1 in a circle. -/
++def next (i n : Nat) : Nat := if i + 1 = n then 0 else i + 1
++/-- Along a face, dart d is followed by d': in the row where the opposite of d stands, d' comes after it, the first after the last. -/
++def Step (E : List (Nat × Nat)) (R : List (List Nat)) (d d' : Nat) : Prop :=
++  ∃ r i, R[tail E (opposite d)]? = some r ∧ r[i]? = some (opposite d) ∧ r[next i r.length]? = some d'
++
++/-- From a to b in any number of steps, zero included. -/
++inductive Chain (S : Nat → Nat → Prop) (a : Nat) : Nat → Prop where
++  | refl : Chain S a a
++  | step {b c} : Chain S a b → S b c → Chain S a c
++
++/-- u and v lie in one connected part: a walk along edges, in either direction, leads from u to v. -/
++def Joined (E : List (Nat × Nat)) : Nat → Nat → Prop := Chain fun a b => (a, b) ∈ E ∨ (b, a) ∈ E
++/-- d and e lie on one face. -/
++def SameFace (E : List (Nat × Nat)) (R : List (List Nat)) : Nat → Nat → Prop := Chain (Step E R)
++
++open Classical in
++/-- How many points the part of u has. -/
++noncomputable def points (n : Nat) (E : List (Nat × Nat)) (u : Nat) : Nat := count (Joined E u) n
++open Classical in
++/-- How many edges it has. -/
++noncomputable def edges (E : List (Nat × Nat)) (u : Nat) : Nat := count (fun e => Joined E u (tail E (2 * e))) E.length
++open Classical in
++/-- How many faces it has. Each face is counted once, at its least dart. -/
++noncomputable def faces (E : List (Nat × Nat)) (R : List (List Nat)) (u : Nat) : Nat :=
++  count (fun d => Joined E u (tail E d) ∧ ∀ e, SameFace E R d e → d ≤ e) (2 * E.length)
++
++/-- A rotation system in which points − edges + faces is 2 for every connected part that has an edge. -/
++def EulerTwo (n : Nat) (E : List (Nat × Nat)) (R : List (List Nat)) : Prop :=
++  Rotation n E R ∧ ∀ u, u < n → 0 < edges E u → points n E u + faces E R u = edges E u + 2
++
++/-! ## Chains -/
++
++theorem Chain.trans {S : Nat → Nat → Prop} {a b c} (h : Chain S a b) (h' : Chain S b c) : Chain S a c := by
++  induction h' with
++  | refl => exact h
++  | step _ hs ih => exact ih.step hs
++theorem Joined.symm {E a b} (h : Joined E a b) : Joined E b a := by
++  induction h with
++  | refl => exact .refl
++  | step _ hs ih => exact (Chain.refl.step hs.symm).trans ih
++/-- What each step keeps is the same at both ends. -/
++theorem Chain.keeps {α : Type} {S : Nat → Nat → Prop} {P : Nat → Prop} {f : Nat → α} (hS : ∀ a b, P a → S a b → P b ∧ f b = f a) {a b}
++    (h : Chain S a b) (ha : P a) : P b ∧ f b = f a := by
++  induction h with
++  | refl => exact ⟨ha, rfl⟩
++  | step _ hs ih => have := hS _ _ ih.1 hs; exact ⟨this.1, this.2.trans ih.2⟩
++
++theorem opposite_lt {d m} (h : d < 2 * m) : opposite d < 2 * m := by unfold opposite; split <;> omega
++theorem opposite_opposite {d} : opposite (opposite d) = d := by unfold opposite; split <;> split <;> omega
++theorem next_lt {i n} (h : i < n) : next i n < n := by unfold next; split <;> omega
++
++/-- The two ends of a dart. -/
++theorem dart_edge {E d} (h : d < 2 * E.length) : (tail E d, tail E (opposite d)) ∈ E ∨ (tail E (opposite d), tail E d) ∈ E := by
++  have hd : d / 2 < E.length := by omega
++  have he : opposite d / 2 = d / 2 := by unfold opposite; split <;> omega
++  have hm : E[d / 2] ∈ E := List.getElem_mem hd
++  unfold tail
++  rw [he, List.getElem?_eq_getElem hd]
++  by_cases h : d % 2 = 0
++  · rw [show opposite d % 2 = 1 by unfold opposite; split <;> omega]; simp [h, hm]
++  · rw [show opposite d % 2 = 0 by unfold opposite; split <;> omega]; simp [h, hm]
++
++/-- In a rotation system each dart is followed along its face by exactly one dart, and follows exactly one. So the faces are circles.
++That `SameFace`, which only goes forward, is then the same in both directions is proved for accepted tables (`Tables.same_face`). -/
++theorem Rotation.one_step {n E R} (h : Rotation n E R) (hE : ∀ e ∈ E, e.1 < n ∧ e.2 < n) {d : Nat} (hd : d < 2 * E.length) :
++    (∃ d', d' < 2 * E.length ∧ ∀ e, Step E R d e ↔ e = d') ∧ ∃ d', d' < 2 * E.length ∧ ∀ e, e < 2 * E.length → (Step E R e d ↔ e = d') := by
++  have place : ∀ e, e < 2 * E.length → ∃ r, ∃ i, R[tail E e]? = some r ∧ r[i]? = some e ∧ i < r.length := fun e he => by
++    have ht : tail E e < R.length := by
++      rw [h.rows]; rcases dart_edge he with h | h; exact (hE _ h).1; exact (hE _ h).2
++    have hr : R[tail E e]? = some R[tail E e] := List.getElem?_eq_getElem ht
++    obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 (((h.each _ _ hr).2 e).2 ⟨he, rfl⟩)
++    exact ⟨_, i, hr, hi, (List.getElem?_eq_some_iff.1 hi).1⟩
++  have once : ∀ {u r i j} {a : Nat}, R[u]? = some r → r[i]? = some a → r[j]? = some a → i = j := fun {u r i j a} hr hi hj => by
++    obtain ⟨hi', hi⟩ := List.getElem?_eq_some_iff.1 hi
++    obtain ⟨hj', hj⟩ := List.getElem?_eq_some_iff.1 hj
++    exact (h.each u r hr).1.getElem_inj.1 (hi.trans hj.symm)
++  constructor
++  · obtain ⟨r, i, hr, hi, hl⟩ := place _ (opposite_lt hd)
++    have hn : r[next i r.length]? = some (r[next i r.length]'(next_lt hl)) := List.getElem?_eq_getElem _
++    refine ⟨_, (((h.each _ _ hr).2 _).1 (List.mem_of_getElem? hn)).1, fun e => ⟨?_, ?_⟩⟩
++    · rintro ⟨r', j, hr', hj, he⟩
++      rw [hr] at hr'; cases hr'
++      rw [← once hr hi hj, hn] at he; exact (Option.some.inj he).symm
++    · rintro rfl; exact ⟨r, i, hr, hi, hn⟩
++  · obtain ⟨r, i, hr, hi, hl⟩ := place _ hd
++    -- the place before i
++    obtain ⟨j, hj, hji⟩ : ∃ j, j < r.length ∧ next j r.length = i := by
++      by_cases h0 : i = 0
++      · exact ⟨r.length - 1, by omega, by unfold next; split <;> omega⟩
++      · exact ⟨i - 1, by omega, by unfold next; split <;> omega⟩
++    have hj' : r[j]? = some r[j] := List.getElem?_eq_getElem hj
++    obtain ⟨ha, hu⟩ := ((h.each _ _ hr).2 _).1 (List.mem_of_getElem? hj')
++    refine ⟨opposite r[j], opposite_lt ha, fun e he => ⟨?_, ?_⟩⟩
++    · rintro ⟨r', k, hr', hk, hd'⟩
++      have hu' := (((h.each _ _ hr').2 _).1 (List.mem_of_getElem? hd')).2
++      rw [hu', hr'] at hr; cases hr
++      have hk' := (List.getElem?_eq_some_iff.1 hk).1
++      have : next k r.length = next j r.length := (once hr' hd' (by rw [hji]; exact hi))
++      have : k = j := by unfold next at this; split at this <;> split at this <;> omega
++      subst this
++      rw [hj'] at hk; rw [Option.some.inj hk, opposite_opposite]
++    · rintro rfl
++      exact ⟨r, j, by rw [opposite_opposite, hu]; exact hr, by rw [opposite_opposite]; exact hj', by rw [hji]; exact hi⟩
++
++/-! ## Tables -/
++
++/-- What the lists of a certificate say when program 11 accepts them. H are the faces; dart d stands at place `pos d` of its rotation and
++at place `place d` of face number `face d`; `root u` and `depth u` are the root of the tree in which u stands, and the way to it. -/
++structure Tables (n : Nat) (E : List (Nat × Nat)) (R H : List (List Nat)) (pos face place root depth : Nat → Nat) : Prop where
++  inside : ∀ e ∈ E, e.1 < n ∧ e.2 < n
++  rows : R.length = n
++  rot : ∀ u r i d, R[u]? = some r → r[i]? = some d → d < 2 * E.length ∧ tail E d = u ∧ pos d = i
++  rot_all : ∀ d, d < 2 * E.length → ∃ r, R[tail E d]? = some r ∧ r[pos d]? = some d
++  circle : ∀ h f i d, H[h]? = some f → f[i]? = some d → d < 2 * E.length ∧ face d = h ∧ place d = i ∧
++    ∃ d' r, f[next i f.length]? = some d' ∧ R[tail E (opposite d)]? = some r ∧ r[next (pos (opposite d)) r.length]? = some d'
++  face_all : ∀ d, d < 2 * E.length → ∃ f, H[face d]? = some f ∧ f[place d]? = some d
++  nonempty : ∀ f ∈ H, 0 < f.length
++  root_lt : ∀ u, u < n → root u < n
++  link : ∀ u, u < n → depth u = 0 ∧ root u = u ∨ ∃ w, w < n ∧ ((u, w) ∈ E ∨ (w, u) ∈ E) ∧ root w = root u ∧ depth w + 1 = depth u
++  edge_root : ∀ e ∈ E, root e.1 = root e.2
++  euler : ∀ i, i < n → root i = i → count (fun e => root (tail E (2 * e)) = i) E.length = 0 ∨
++    count (fun v => root v = i) n + count (fun h => root (tail E (at_ (H[h]?.getD []) 0)) = i) H.length =
++      count (fun e => root (tail E (2 * e)) = i) E.length + 2
++
++section
++variable {n : Nat} {E : List (Nat × Nat)} {R H : List (List Nat)} {pos face place root depth : Nat → Nat} (T : Tables n E R H pos face place root depth)
++include T
++
++theorem Tables.tail_lt {d} (h : d < 2 * E.length) : tail E d < n := by
++  rcases dart_edge h with h | h
++  · exact (T.inside _ h).1
++  · exact (T.inside _ h).2
++
++theorem Tables.rotation : Rotation n E R := by
++  refine ⟨T.rows, fun u r hr => ⟨?_, fun d => ⟨fun hd => ?_, fun ⟨hd, hu⟩ => ?_⟩⟩⟩
++  · refine List.pairwise_iff_getElem.2 fun i j hi hj hij he => ?_
++    have h1 := (T.rot u r i r[i] hr (List.getElem?_eq_getElem hi)).2.2
++    have h2 := (T.rot u r j r[j] hr (List.getElem?_eq_getElem hj)).2.2
++    rw [he] at h1; omega
++  · obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 hd
++    exact ⟨(T.rot u r i d hr hi).1, (T.rot u r i d hr hi).2.1⟩
++  · obtain ⟨r', hr', hp⟩ := T.rot_all d hd
++    rw [hu, hr] at hr'; cases hr'
++    exact List.mem_of_getElem? hp
++
++theorem Tables.to_root (k u : Nat) (hk : depth u = k) (hu : u < n) : Joined E u (root u) := by
++  induction k generalizing u with
++  | zero =>
++    rcases T.link u hu with ⟨_, h⟩ | ⟨w, _, _, _, h⟩
++    · rw [h]; exact .refl
++    · omega
++  | succ k ih =>
++    rcases T.link u hu with ⟨h, _⟩ | ⟨w, hw, he, hr, h⟩
++    · omega
++    · have := ih w (by omega) hw
++      rw [hr] at this
++      exact (Chain.refl.step he).trans this
++
++/-- The parts are the trees. -/
++theorem Tables.joined {u v} (hu : u < n) (hv : v < n) : Joined E u v ↔ root v = root u := by
++  constructor
++  · intro h
++    refine (h.keeps (P := fun _ => True) (fun a b _ hs => ⟨trivial, ?_⟩) trivial).2
++    rcases hs with h | h
++    · exact (T.edge_root _ h).symm
++    · exact T.edge_root _ h
++  · intro h
++    have := T.to_root _ v rfl hv
++    rw [h] at this
++    exact (T.to_root _ u rfl hu).trans this.symm
++
++/-- A step along a face goes to the next place of the face's row. -/
++theorem Tables.step {d d'} (hd : d < 2 * E.length) : Step E R d d' ↔ ∃ f, H[face d]? = some f ∧ f[next (place d) f.length]? = some d' := by
++  obtain ⟨f, hf, hp⟩ := T.face_all d hd
++  obtain ⟨_, _, _, e, r, he, hr, hn⟩ := T.circle _ f _ d hf hp
++  constructor
++  · rintro ⟨r', i, hr', hi, hn'⟩
++    rw [hr] at hr'; cases hr'
++    rw [← (T.rot _ r i _ hr hi).2.2, hn] at hn'
++    exact ⟨f, hf, he.trans hn'⟩
++  · rintro ⟨f', hf', he'⟩
++    rw [hf] at hf'; cases hf'
++    obtain ⟨r', hr', hp'⟩ := T.rot_all _ (opposite_lt hd)
++    rw [hr] at hr'; cases hr'
++    exact ⟨r, _, hr, hp', hn.trans (he.symm.trans he')⟩
++
++theorem Tables.row_chain {h i j d e : Nat} {f : List Nat} (hf : H[h]? = some f) (hi : f[i]? = some d) (hij : i ≤ j) (hj : f[j]? = some e) : SameFace E R d e := by
++  induction j generalizing e with
++  | zero => obtain rfl : i = 0 := by omega
++            rw [hi] at hj; cases hj; exact .refl
++  | succ j ih =>
++    by_cases hij' : i = j + 1
++    · subst hij'; rw [hi] at hj; cases hj; exact .refl
++    · have hl := (List.getElem?_eq_some_iff.1 hj).1
++      have hj' : f[j]? = some f[j] := List.getElem?_eq_getElem (by omega)
++      obtain ⟨hd, hh, hp, _⟩ := T.circle h f j _ hf hj'
++      refine (ih (by omega) hj').step ((T.step hd).2 ⟨f, hh ▸ hf, ?_⟩)
++      rw [hp, show next j f.length = j + 1 by unfold next; split <;> omega]; exact hj
++
++/-- The faces are the rows of H. -/
++theorem Tables.same_face {d e} (hd : d < 2 * E.length) : SameFace E R d e ↔ e < 2 * E.length ∧ face e = face d := by
++  constructor
++  · intro h
++    refine h.keeps (P := (· < 2 * E.length)) (fun a b ha hs => ?_) hd
++    obtain ⟨f, hf, hb⟩ := (T.step ha).1 hs
++    have := T.circle _ f _ b hf hb
++    exact ⟨this.1, this.2.1⟩
++  · rintro ⟨he, hh⟩
++    obtain ⟨f, hf, hp⟩ := T.face_all d hd
++    obtain ⟨f', hf', hq⟩ := T.face_all e he
++    rw [hh, hf] at hf'; cases hf'
++    have hl := (List.getElem?_eq_some_iff.1 hp).1
++    -- on to the last place, then to the first, then to e
++    have hlast : f[f.length - 1]? = some f[f.length - 1] := List.getElem?_eq_getElem (by omega)
++    have h0 : f[0]? = some f[0] := List.getElem?_eq_getElem (by omega)
++    obtain ⟨hz, hh', hp', _⟩ := T.circle _ f _ _ hf hlast
++    refine (T.row_chain hf hp (by omega) hlast).trans (.trans (Chain.refl.step ((T.step hz).2 ⟨f, hh' ▸ hf, ?_⟩)) (T.row_chain hf h0 (by omega) hq))
++    rw [hp', show next (f.length - 1) f.length = 0 by unfold next; split <;> omega]; exact h0
++
++theorem Tables.face_joined {d e} (hd : d < 2 * E.length) (h : SameFace E R d e) : root (tail E e) = root (tail E d) := by
++  refine (h.keeps (P := (· < 2 * E.length)) (f := fun d => root (tail E d)) (fun a b ha hs => ?_) hd).2
++  have hb := ((T.same_face ha).1 (Chain.refl.step hs)).1
++  obtain ⟨r, i, hr, _, hb'⟩ := hs
++  refine ⟨hb, ?_⟩
++  have := (T.rot _ r _ b hr hb').2.1
++  show root (tail E b) = root (tail E a)
++  rw [this]
++  rcases dart_edge ha with h | h
++  · exact (T.edge_root _ h).symm
++  · exact T.edge_root _ h
++
++/-- So counting faces is counting the rows of H. -/
++theorem Tables.faces_eq {u} (hu : u < n) : count (fun h => root (tail E (at_ (H[h]?.getD []) 0)) = root u) H.length = faces E R u := by
++  classical
++  -- the first dart of a row, and the least
++  have first : ∀ h, h < H.length → at_ (H[h]?.getD []) 0 < 2 * E.length ∧ face (at_ (H[h]?.getD []) 0) = h := by
++    intro h hh
++    have h0 : H[h][0]? = some (H[h][0]'(T.nonempty _ (List.getElem_mem hh))) := List.getElem?_eq_getElem _
++    obtain ⟨hd, hf, _⟩ := T.circle h _ 0 _ (List.getElem?_eq_getElem hh) h0
++    rw [List.getElem?_eq_getElem hh, Option.getD_some, at_, h0]
++    exact ⟨hd, hf⟩
++  have least : ∀ h, ∃ d, h < H.length → (d < 2 * E.length ∧ face d = h) ∧ ∀ e, e < 2 * E.length ∧ face e = h → d ≤ e := by
++    intro h
++    by_cases hh : h < H.length
++    · obtain ⟨d, hd⟩ := exists_least (P := fun d => d < 2 * E.length ∧ face d = h) _ (first h hh)
++      exact ⟨d, fun _ => hd⟩
++    · exact ⟨0, fun h => absurd h hh⟩
++  obtain ⟨f, hf⟩ := Classical.axiomOfChoice least
++  have same : ∀ h, h < H.length → root (tail E (f h)) = root (tail E (at_ (H[h]?.getD []) 0)) := fun h hh =>
++    T.face_joined (first h hh).1 ((T.same_face (first h hh).1).2 ⟨(hf h hh).1.1, (hf h hh).1.2.trans (first h hh).2.symm⟩)
++  refine count_map (f := f) (fun h hh hr => ⟨(hf h hh).1.1, ?_, fun e he => ?_⟩) (fun h h' hh hh' _ _ e => ?_) fun d hd ⟨hj, hm⟩ => ?_
++  · rw [T.joined hu (T.tail_lt (hf h hh).1.1), same h hh]; exact hr
++  · have := (T.same_face (hf h hh).1.1).1 he
++    exact (hf h hh).2 e ⟨this.1, this.2.trans (hf h hh).1.2⟩
++  · rw [← (hf h hh).1.2, e, (hf h' hh').1.2]
++  · obtain ⟨r, hr, _⟩ := T.face_all d hd
++    have hh := (List.getElem?_eq_some_iff.1 hr).1
++    have e : f (face d) = d := Nat.le_antisymm ((hf _ hh).2 d ⟨hd, rfl⟩) (hm _ ((T.same_face hd).2 (hf _ hh).1))
++    refine ⟨face d, hh, ?_, e⟩
++    rw [← same _ hh, e]; exact (T.joined hu (T.tail_lt hd)).1 hj
++
++/-- **Tables that program 11 accepts prove a rotation system in which each part has Euler's count.** -/
++theorem Tables.eulerTwo : EulerTwo n E R := by
++  classical
++  refine ⟨T.rotation, fun u hu he => ?_⟩
++  have hr := T.root_lt u hu
++  have hrr : root (root u) = root u := (T.joined hu hr).1 (T.to_root _ u rfl hu)
++  have hp : points n E u = count (fun v => root v = root u) n := count_congr fun v hv => T.joined hu hv
++  have hk : edges E u = count (fun e => root (tail E (2 * e)) = root u) E.length := count_congr fun e he => T.joined hu (T.tail_lt (by omega))
++  rw [hp, hk, ← T.faces_eq hu]
++  rcases T.euler _ hr hrr with h | h
++  · rw [hk] at he; omega
++  · exact h
++end
++
++end LoomE3.ShelfPlanar

@@ -1,0 +1,706 @@
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index f604415..c999595 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -1 +1,2 @@
+ import Shelf.Double
++import Shelf.Prime.Proved
+diff --git a/reference/lean/E3-shelf/Shelf/Prime/Arithmetic.lean b/reference/lean/E3-shelf/Shelf/Prime/Arithmetic.lean
+new file mode 100644
+index 0000000..d54b390
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Prime/Arithmetic.lean
+@@ -0,0 +1,153 @@
++import Shelf.Reading
++import Shelf.Prime.Program
++/-
++What the arithmetic helpers of program 08 return on naturals: products, products and powers modulo n, a product with a limit.
++The loops take y apart by doubling p until 2p > y: they return the rest of y by p, and x times (or g to the power of) the whole part.
++That needs 0 < p ≤ y at the start. Every call in the program sees to it by treating small numbers apart.
++-/
++namespace LoomE3.ShelfPrime
++
++theorem addmod_def (vs) : program.value 0 vs = ev program.value vs addmodBody := value_plain rfl rfl
++theorem mulstep_def (vs) : program.value 1 vs = ev program.value vs mulstepBody := value_plain rfl rfl
++theorem mul_def (vs) : program.value 2 vs = ev program.value vs mulBody := value_plain rfl rfl
++theorem mmstep_def (vs) : program.value 3 vs = ev program.value vs mmstepBody := value_plain rfl rfl
++theorem mmul_def (vs) : program.value 4 vs = ev program.value vs mmulBody := value_plain rfl rfl
++theorem powstep_def (vs) : program.value 5 vs = ev program.value vs powstepBody := value_plain rfl rfl
++theorem pow_def (vs) : program.value 6 vs = ev program.value vs powBody := value_plain rfl rfl
++theorem prod_def (vs) : program.value 7 vs = ev program.value vs prodBody := value_plain rfl rfl
++
++/-- The whole part of y/p and the rest, from those for 2p. -/
++theorem halve (y p : Nat) (hp : 0 < p) :
++    y % (p + p) < p ∧ y % p = y % (p + p) ∧ y / p = 2 * (y / (p + p)) ∨
++    p ≤ y % (p + p) ∧ y % p = y % (p + p) - p ∧ y / p = 2 * (y / (p + p)) + 1 := by
++  have h2 : p + p = p * 2 := by omega
++  have hr : y % (p * 2) = y % p + p * (y / p % 2) := Nat.mod_mul
++  have hq : y / (p * 2) = y / p / 2 := (Nat.div_div_eq_div_mul ..).symm
++  have hl := Nat.mod_lt y hp
++  rw [h2, hr, hq]
++  rcases Nat.mod_two_eq_zero_or_one (y / p) with h | h <;> rw [h] <;> omega
++
++theorem once {y p : Nat} (hp : p ≤ y) (h : y < p + p) : y / p = 1 ∧ y % p = y - p := by
++  have hq : y / p = 1 := Nat.div_eq_of_lt_le (by omega) (by omega)
++  have := Nat.div_add_mod y p
++  rw [hq] at this
++  omega
++
++theorem addmod_value {a b n : Nat} (ha : a < n) (hb : b < n) :
++    program.value 0 [.nat a, .nat b, .nat n] = some (.nat ((a + b) % n)) := by
++  rw [addmod_def, addmodBody]
++  read
++  simp only [add_nat, sub_nat, cmp_nat]
++  split
++  · rw [Nat.mod_eq_of_lt (by assumption)]
++  · split
++    · rename_i h; rw [h, Nat.mod_self]
++    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
++
++theorem mulstep_value (x y p : Nat) (hp : 0 < p) (h : p ≤ y) :
++    program.value 1 [.nat x, .nat y, .nat p] = some (.tuple [.nat (y % p), .nat (x * (y / p))]) := by
++  rw [mulstep_def, mulstepBody]
++  read
++  simp only [add_nat, sub_nat, test_nat, tag_gt]
++  split
++  · obtain ⟨hq, hr⟩ := once h (by omega)
++    rw [hq, hr, Nat.mul_one]
++  · rw [mulstep_value (x + x) y (p + p) (by omega) (by omega)]
++    simp only [Option.bind_some, get_first, get_second, test_nat, tag_lt, add_nat, sub_nat]
++    rcases halve y p hp with ⟨h, hr, hq⟩ | ⟨h, hr, hq⟩
++    · rw [ite_eq_left h, hr, hq]; congr 4; rw [← Nat.two_mul]; ac_rfl
++    · rw [ite_eq_right (by omega), hr, hq]; congr 5; rw [Nat.mul_add, ← Nat.two_mul]; rw [Nat.mul_one, Nat.mul_left_comm, Nat.mul_assoc]
++termination_by y - p
++
++theorem mul_value (a b : Nat) : program.value 2 [.nat a, .nat b] = some (.nat (a * b)) := by
++  rw [mul_def, mulBody]
++  read
++  simp only [test_nat, cmp_nat, tag_eq]
++  repeat' split
++  all_goals try subst_vars
++  all_goals try simp
++  all_goals
++    rw [mulstep_value _ _ 1 (by omega) (by omega)]
++    simp [get_second, Nat.mul_comm]
++
++theorem mmstep_value (x y p n : Nat) (hp : 0 < p) (h : p ≤ y) (hx : x < n) :
++    program.value 3 [.nat x, .nat y, .nat p, .nat n] = some (.tuple [.nat (y % p), .nat (x * (y / p) % n)]) := by
++  rw [mmstep_def, mmstepBody]
++  read
++  simp only [add_nat, sub_nat, test_nat, tag_gt]
++  split
++  · obtain ⟨hq, hr⟩ := once h (by omega)
++    rw [hq, hr, Nat.mul_one, Nat.mod_eq_of_lt hx]
++  · have hn : 0 < n := by omega
++    rw [addmod_value hx hx, Option.bind_some, Option.bind_some, mmstep_value _ y (p + p) n (by omega) (by omega) (Nat.mod_lt _ hn)]
++    simp only [Option.bind_some, get_first, get_second, test_nat, tag_lt, sub_nat]
++    have e : (x + x) % n * (y / (p + p)) % n = x * (2 * (y / (p + p))) % n := by
++      rw [Nat.mod_mul_mod, ← Nat.two_mul]; congr 1; ac_rfl
++    rcases halve y p hp with ⟨h, hr, hq⟩ | ⟨h, hr, hq⟩
++    · rw [ite_eq_left h, hr, hq, e]
++    · rw [ite_eq_right (by omega), addmod_value (Nat.mod_lt _ hn) hx, e, hr, hq, Nat.mul_add, Nat.mul_one, Nat.mod_add_mod]; rfl
++termination_by y - p
++
++theorem mmul_value {a b n : Nat} (ha : a < n) (hb : b < n) :
++    program.value 4 [.nat a, .nat b, .nat n] = some (.nat (a * b % n)) := by
++  rw [mmul_def, mmulBody]
++  read
++  simp only [test_nat, cmp_nat, tag_eq]
++  repeat' split
++  all_goals try subst_vars
++  all_goals try simp [Nat.mod_eq_of_lt, *]
++  all_goals
++    rw [mmstep_value _ _ 1 n (by omega) (by omega) (by omega)]
++    simp [get_second, Nat.mul_comm]
++
++theorem powstep_value (g e p n : Nat) (hp : 0 < p) (h : p ≤ e) (hg : g < n) :
++    program.value 5 [.nat g, .nat e, .nat p, .nat n] = some (.tuple [.nat (e % p), .nat (g ^ (e / p) % n)]) := by
++  rw [powstep_def, powstepBody]
++  read
++  simp only [add_nat, sub_nat, test_nat, tag_gt]
++  split
++  · obtain ⟨hq, hr⟩ := once h (by omega)
++    rw [hq, hr, Nat.pow_one, Nat.mod_eq_of_lt hg]
++  · have hn : 0 < n := by omega
++    rw [mmul_value hg hg, Option.bind_some, Option.bind_some, powstep_value _ e (p + p) n (by omega) (by omega) (Nat.mod_lt _ hn)]
++    simp only [Option.bind_some, get_first, get_second, test_nat, tag_lt, sub_nat]
++    have e' : (g * g % n) ^ (e / (p + p)) % n = g ^ (2 * (e / (p + p))) % n := by
++      rw [← Nat.pow_mod, ← Nat.pow_two, ← Nat.pow_mul]
++    rcases halve e p hp with ⟨h, hr, hq⟩ | ⟨h, hr, hq⟩
++    · rw [ite_eq_left h, hr, hq, e']
++    · rw [ite_eq_right (by omega), mmul_value (Nat.mod_lt _ hn) hg, e', hr, hq, Nat.pow_succ, Nat.mod_mul_mod]; rfl
++termination_by e - p
++
++theorem pow_value {g e n : Nat} (hg : g < n) (hn : 1 < n) :
++    program.value 6 [.nat g, .nat e, .nat n] = some (.nat (g ^ e % n)) := by
++  rw [pow_def, powBody]
++  read
++  simp only [test_nat, tag_eq]
++  repeat' split
++  all_goals try subst_vars
++  · simp [Nat.mod_eq_of_lt hn]
++  · simp [Nat.mod_eq_of_lt hg]
++  · rw [mmul_value hg hg, Nat.pow_two]
++  · rw [powstep_value _ _ 1 n (by omega) (by omega) hg]
++    simp [get_second]
++
++/-- acc·q^k if that is at most lim, and 0 if it is more. -/
++def capped (lim acc q k : Nat) : Nat := if acc * q ^ k ≤ lim then acc * q ^ k else 0
++
++theorem prod_value (lim acc q k : Nat) (ha : acc ≤ lim) (hq : 0 < q) :
++    program.value 7 [.nat lim, .nat acc, .nat q, .nat k] = some (.nat (capped lim acc q k)) := by
++  rw [prod_def, prodBody]
++  read
++  simp only [test_nat, tag_eq, tag_gt, sub_nat, mul_value, Option.bind_some]
++  split
++  · subst_vars; simp [capped, ha]
++  · obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
++    have e : acc * q ^ (k + 1) = acc * q * q ^ k := by rw [Nat.pow_succ]; ac_rfl
++    split
++    · have := Nat.le_mul_of_pos_right (acc * q) (Nat.pow_pos (n := k) hq)
++      simp only [capped, e]; rw [ite_eq_right (by omega)]
++    · rw [Nat.add_sub_cancel, prod_value lim (acc * q) q k (by omega) hq]
++      simp only [capped, e]
++termination_by k
++
++end LoomE3.ShelfPrime
+diff --git a/reference/lean/E3-shelf/Shelf/Prime/Lucas.lean b/reference/lean/E3-shelf/Shelf/Prime/Lucas.lean
+new file mode 100644
+index 0000000..34d370b
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Prime/Lucas.lean
+@@ -0,0 +1,166 @@
++/-
++Why the certificate of program 08 shows that n is prime. Nothing here speaks of programs.
++
++If g^(n−1) = 1 modulo n, and g^((n−1)/q) ≠ 1 for every prime factor q of n − 1, then the powers g^0, …, g^(n−2) leave n − 1
++different rests, none of them 0. A divisor d of n with 1 < d < n would have to be missing among them too: too many are missing.
++The criterion goes back to É. Lucas; that the prime factors alone are enough is in D. H. Lehmer's paper of 1927;
++the tree with a certificate for each q is V. R. Pratt's (1975). The proof below uses Lean's core library only.
++-/
++namespace LoomE3.ShelfPrime
++
++/-- n is prime: at least 2, and divided only by 1 and itself. -/
++def PrimeNat (n : Nat) : Prop := 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n
++
++theorem twoPrime : PrimeNat 2 := by
++  refine ⟨by omega, fun d hd => ?_⟩
++  have h := Nat.le_of_dvd (by omega) hd
++  have : d ≠ 0 := fun h0 => by subst h0; simp at hd
++  omega
++
++/-! ## Prime factors -/
++
++/-- If some number has the property P, there is a least one. -/
++theorem least (P : Nat → Prop) (m : Nat) (hm : P m) : ∃ d, P d ∧ ∀ i, i < d → ¬ P i := by
++  induction m using Nat.strongRecOn with
++  | ind m ih =>
++    by_cases h : ∃ i, i < m ∧ P i
++    · obtain ⟨i, hi, hp⟩ := h; exact ih i hi hp
++    · exact ⟨m, hm, fun i hi hp => h ⟨i, hi, hp⟩⟩
++
++theorem primeDivisor (m : Nat) (hm : 1 < m) : ∃ p, PrimeNat p ∧ p ∣ m := by
++  obtain ⟨p, ⟨hp, hpm⟩, hmin⟩ := least (fun p => 1 < p ∧ p ∣ m) m ⟨hm, Nat.dvd_refl m⟩
++  refine ⟨p, ⟨hp, fun d hd => ?_⟩, hpm⟩
++  have := Nat.le_of_dvd (by omega) hd
++  have := Nat.pos_of_dvd_of_pos hd (by omega)
++  have := hmin d
++  by_cases h : 1 < d ∧ d < p
++  · exact absurd ⟨h.1, Nat.dvd_trans hd hpm⟩ (hmin d h.2)
++  · omega
++
++theorem prime_dvd_mul {p a b : Nat} (hp : PrimeNat p) (h : p ∣ a * b) : p ∣ a ∨ p ∣ b := by
++  rcases hp.2 _ (Nat.gcd_dvd_left p a) with h1 | h1
++  · exact .inr (Nat.Coprime.dvd_of_dvd_mul_left h1 h)
++  · exact .inl (h1 ▸ Nat.gcd_dvd_right p a)
++
++theorem not_dvd_one {p : Nat} (hp : PrimeNat p) : ¬ p ∣ 1 := fun h => by
++  have := Nat.le_of_dvd (by omega) h; have := hp.1; omega
++
++theorem prime_dvd_pow {p q k : Nat} (hp : PrimeNat p) (h : p ∣ q ^ k) : p ∣ q := by
++  induction k with
++  | zero => exact absurd h (not_dvd_one hp)
++  | succ k ih => rw [Nat.pow_succ] at h; exact (prime_dvd_mul hp h).elim ih id
++
++/-- What the certificate says about one prime factor q of n − 1. -/
++structure Factor where
++  q : Nat
++  k : Nat
++  t : Nat
++
++/-- The product of all q^k. -/
++def product : List Factor → Nat
++  | [] => 1
++  | r :: rs => r.q ^ r.k * product rs
++
++/-- t is (n − 1)/q, and g^t isn't 1 modulo n. -/
++def FactorOK (n g : Nat) (r : Factor) : Prop := PrimeNat r.q ∧ r.q * r.t = n - 1 ∧ g ^ r.t % n ≠ 1
++
++theorem prime_dvd_product {p n g : Nat} (hp : PrimeNat p) (rs : List Factor) (hr : ∀ r ∈ rs, FactorOK n g r)
++    (h : p ∣ product rs) : ∃ r ∈ rs, p = r.q := by
++  induction rs with
++  | nil => exact absurd h (not_dvd_one hp)
++  | cons r rs ih =>
++    rcases prime_dvd_mul hp h with h | h
++    · rcases (hr r (by simp)).1.2 p (prime_dvd_pow hp h) with he | he
++      · have := hp.1; omega
++      · exact ⟨r, by simp, he⟩
++    · obtain ⟨s, hs, he⟩ := ih (fun r h => hr r (by simp [h])) h
++      exact ⟨s, by simp [hs], he⟩
++
++/-! ## The powers of g -/
++
++theorem power_multiple {n g d : Nat} (hn : 1 < n) (hd : g ^ d % n = 1) (k : Nat) : g ^ (d * k) % n = 1 := by
++  rw [Nat.pow_mul, Nat.pow_mod, hd, Nat.one_pow, Nat.mod_eq_of_lt hn]
++
++/-- The least exponent that gives 1 divides every exponent that gives 1. -/
++theorem least_dvd {n g d k : Nat} (hn : 1 < n) (hd : 0 < d) (h1 : g ^ d % n = 1)
++    (hmin : ∀ i, i < d → ¬ (0 < i ∧ g ^ i % n = 1)) (hk : g ^ k % n = 1) : d ∣ k := by
++  have h : g ^ (k % d) % n = 1 := by
++    rw [← Nat.div_add_mod k d, Nat.pow_add, Nat.mul_mod, power_multiple hn h1, Nat.one_mul, Nat.mod_mod] at hk
++    exact hk
++  have := hmin _ (Nat.mod_lt k hd)
++  exact Nat.dvd_of_mod_eq_zero (by omega)
++
++/-- With the certificate, no exponent below n − 1 gives 1, but for 0. -/
++theorem order_full {n g : Nat} (hn : 1 < n) (rs : List Factor) (hr : ∀ r ∈ rs, FactorOK n g r) (hp : product rs = n - 1)
++    (h1 : g ^ (n - 1) % n = 1) (i : Nat) (hi : 0 < i) (hin : i < n - 1) : g ^ i % n ≠ 1 := by
++  obtain ⟨d, ⟨hd, hd1⟩, hmin⟩ := least (fun d => 0 < d ∧ g ^ d % n = 1) (n - 1) ⟨by omega, h1⟩
++  obtain ⟨k, hk⟩ := least_dvd hn hd hd1 hmin h1
++  have hk0 : k ≠ 0 := fun h => by subst h; omega
++  have hk1 : k = 1 := by
++    apply Classical.byContradiction; intro h
++    obtain ⟨p, hpp, j, hj⟩ := primeDivisor k (by omega)
++    have e : n - 1 = p * (d * j) := by rw [hk, hj, Nat.mul_left_comm]
++    obtain ⟨r, hrs, rfl⟩ := prime_dvd_product hpp rs hr (hp ▸ e ▸ Nat.dvd_mul_right p _)
++    obtain ⟨_, ht, hne⟩ := hr r hrs
++    have : r.t = d * j := Nat.eq_of_mul_eq_mul_left (by have := hpp.1; omega) (ht.trans e)
++    exact hne (this ▸ power_multiple hn hd1 j)
++  subst hk1
++  exact fun h => hmin i (by omega) ⟨hi, h⟩
++
++theorem nodup_map {f : Nat → Nat} {xs : List Nat} (h : xs.Nodup) (inj : ∀ a ∈ xs, ∀ b ∈ xs, f a = f b → a = b) :
++    (xs.map f).Nodup := by
++  induction xs with
++  | nil => simp
++  | cons x xs ih =>
++    rw [List.nodup_cons] at h
++    rw [List.map_cons, List.nodup_cons]
++    refine ⟨fun hm => ?_, ih h.2 fun a ha b hb => inj a (by simp [ha]) b (by simp [hb])⟩
++    obtain ⟨a, ha, he⟩ := List.mem_map.1 hm
++    exact h.1 (inj a (by simp [ha]) x (by simp) he ▸ ha)
++
++/-- A g whose first power 1 comes at n − 1 exists only if n is prime. -/
++theorem prime_of_order {n g : Nat} (hn : 1 < n) (h1 : g ^ (n - 1) % n = 1) (ho : ∀ i, 0 < i → i < n - 1 → g ^ i % n ≠ 1) :
++    PrimeNat n := by
++  refine ⟨hn, fun d hd => ?_⟩
++  have hdn := Nat.le_of_dvd (by omega) hd
++  have hd0 := Nat.pos_of_dvd_of_pos hd (by omega)
++  apply Classical.byContradiction; intro hne
++  -- a common divisor of n and a power below divides 1
++  have away {a e} (ha : a < n - 1) (he : e ∣ n) (h : e ∣ g ^ a % n) : e ∣ 1 := by
++    have h2 : e ∣ g ^ (n - 1) := by
++      rw [← Nat.add_sub_cancel' (Nat.le_of_lt ha), Nat.pow_add]
++      exact Nat.dvd_mul_right_of_dvd ((Nat.dvd_mod_iff he).1 h) _
++    exact h1 ▸ (Nat.dvd_mod_iff he).2 h2
++  have differ : ∀ a b, a < b → b < n - 1 → g ^ a % n ≠ g ^ b % n := by
++    intro a b hab hb h
++    have h3 : g ^ (b + (n - 1 - b)) % n = g ^ (a + (n - 1 - b)) % n := by rw [Nat.pow_add, Nat.pow_add, Nat.mul_mod, ← h, ← Nat.mul_mod]
++    rw [Nat.add_sub_cancel' (Nat.le_of_lt hb), h1] at h3
++    exact ho _ (by omega) (by omega) h3.symm
++  let rests := (List.range (n - 1)).map fun a => g ^ a % n
++  let others := ((List.range n).erase 0).erase d
++  have hs : rests ⊆ others := by
++    intro x hx
++    obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hx
++    have ha := List.mem_range.1 ha
++    refine (List.mem_erase_of_ne fun h => ?_).2 ((List.mem_erase_of_ne fun h => ?_).2 (List.mem_range.2 (Nat.mod_lt _ (by omega))))
++    · have := Nat.le_of_dvd (by omega) (away ha hd (h ▸ Nat.dvd_refl d)); omega
++    · have := Nat.le_of_dvd (by omega) (away ha (Nat.dvd_refl n) (h ▸ Nat.dvd_zero n)); omega
++  have hu : rests.Nodup := nodup_map List.nodup_range fun a ha b hb h => by
++    have ha := List.mem_range.1 ha
++    have hb := List.mem_range.1 hb
++    rcases Nat.lt_trichotomy a b with h' | h' | h'
++    · exact absurd h (differ a b h' hb)
++    · exact h'
++    · exact absurd h.symm (differ b a h' ha)
++  have hl := hu.length_le_of_subset hs
++  have m0 : 0 ∈ List.range n := List.mem_range.2 (by omega)
++  have md : d ∈ (List.range n).erase 0 := (List.mem_erase_of_ne (by omega)).2 (List.mem_range.2 (by omega))
++  simp only [rests, others, List.length_map, List.length_range, List.length_erase_of_mem m0, List.length_erase_of_mem md] at hl
++  omega
++
++/-- The criterion. -/
++theorem lucas {n g : Nat} (hn : 1 < n) (rs : List Factor) (hr : ∀ r ∈ rs, FactorOK n g r) (hp : product rs = n - 1)
++    (h1 : g ^ (n - 1) % n = 1) : PrimeNat n :=
++  prime_of_order hn h1 (order_full hn rs hr hp h1)
++
++end LoomE3.ShelfPrime
+diff --git a/reference/lean/E3-shelf/Shelf/Prime/Program.lean b/reference/lean/E3-shelf/Shelf/Prime/Program.lean
+new file mode 100644
+index 0000000..122e740
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Prime/Program.lean
+@@ -0,0 +1,34 @@
++import LoomE3.Program
++/-
++Program 08 of the shelf, written by a script from examples/08-prime-proof-tree/program.json; `checks/Audit.lean` compares the two whole.
++Definitions 0 to 11: a + b modulo n; a·b, a·b modulo n and g^e modulo n, each after its loop; a product with a limit; `rows`, `prime`, the entry `check`, and
++`power_demo`, which `check` doesn't call.
++-/
++namespace LoomE3.ShelfPrime
++set_option maxRecDepth 20000
++def addmodBody : Expr := (.letIn ⟨"addmod","s0"⟩ (.prim ⟨"addmod","s1"⟩ .add (.loc ⟨"addmod","s2"⟩ 0) (.loc ⟨"addmod","s3"⟩ 1)) (.caseOf ⟨"addmod","s4"⟩ (.prim ⟨"addmod","s5"⟩ .compare (.loc ⟨"addmod","s6"⟩ 0) (.loc ⟨"addmod","s7"⟩ 3)) ⟨"order",3⟩ [(0,(.loc ⟨"addmod","s8"⟩ 1)), (1,(.lit ⟨"addmod","s9"⟩ (.nat 0))), (2,(.prim ⟨"addmod","s10"⟩ .sub (.loc ⟨"addmod","s11"⟩ 1) (.loc ⟨"addmod","s12"⟩ 4)))] none))
++def addmodDef : Def := ⟨"addmod", 3, .plain addmodBody⟩
++def mulstepBody : Expr := (.letIn ⟨"mulstep","s0"⟩ (.prim ⟨"mulstep","s1"⟩ .add (.loc ⟨"mulstep","s2"⟩ 2) (.loc ⟨"mulstep","s3"⟩ 2)) (.caseOf ⟨"mulstep","s4"⟩ (.caseOf ⟨"mulstep","s5"⟩ (.prim ⟨"mulstep","s6"⟩ .compare (.loc ⟨"mulstep","s7"⟩ 0) (.loc ⟨"mulstep","s8"⟩ 2)) ⟨"order",3⟩ [(0,(.lit ⟨"mulstep","s9"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mulstep","s10"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"mulstep","s11"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.letIn ⟨"mulstep","s12"⟩ (.call ⟨"mulstep","s13"⟩ 1 [(.prim ⟨"mulstep","s14"⟩ .add (.loc ⟨"mulstep","s15"⟩ 2) (.loc ⟨"mulstep","s16"⟩ 2)), (.loc ⟨"mulstep","s17"⟩ 3), (.loc ⟨"mulstep","s18"⟩ 1)]) (.letIn ⟨"mulstep","s19"⟩ (.get ⟨"mulstep","s20"⟩ (.loc ⟨"mulstep","s21"⟩ 0) (.lit ⟨"mulstep","s22"⟩ (.nat 0))) (.caseOf ⟨"mulstep","s23"⟩ (.caseOf ⟨"mulstep","s24"⟩ (.prim ⟨"mulstep","s25"⟩ .compare (.loc ⟨"mulstep","s26"⟩ 0) (.loc ⟨"mulstep","s27"⟩ 6)) ⟨"order",3⟩ [(0,(.lit ⟨"mulstep","s28"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"mulstep","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"mulstep","s30"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.tup ⟨"mulstep","s31"⟩ [(.prim ⟨"mulstep","s32"⟩ .sub (.loc ⟨"mulstep","s33"⟩ 1) (.loc ⟨"mulstep","s34"⟩ 7)), (.prim ⟨"mulstep","s35"⟩ .add (.get ⟨"mulstep","s36"⟩ (.loc ⟨"mulstep","s37"⟩ 2) (.lit ⟨"mulstep","s38"⟩ (.nat 1))) (.loc ⟨"mulstep","s39"⟩ 5))])), (1,(.loc ⟨"mulstep","s40"⟩ 2))] none)))), (1,(.tup ⟨"mulstep","s41"⟩ [(.prim ⟨"mulstep","s42"⟩ .sub (.loc ⟨"mulstep","s43"⟩ 3) (.loc ⟨"mulstep","s44"⟩ 4)), (.loc ⟨"mulstep","s45"⟩ 2)]))] none))
++def mulstepDef : Def := ⟨"mulstep", 3, .plain mulstepBody⟩
++def mulBody : Expr := (.caseOf ⟨"mul","s0"⟩ (.caseOf ⟨"mul","s1"⟩ (.prim ⟨"mul","s2"⟩ .compare (.loc ⟨"mul","s3"⟩ 0) (.lit ⟨"mul","s4"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"mul","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mul","s6"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"mul","s7"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"mul","s8"⟩ (.caseOf ⟨"mul","s9"⟩ (.prim ⟨"mul","s10"⟩ .compare (.loc ⟨"mul","s11"⟩ 2) (.lit ⟨"mul","s12"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"mul","s13"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mul","s14"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"mul","s15"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"mul","s16"⟩ (.caseOf ⟨"mul","s17"⟩ (.prim ⟨"mul","s18"⟩ .compare (.loc ⟨"mul","s19"⟩ 2) (.lit ⟨"mul","s20"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"mul","s21"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mul","s22"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"mul","s23"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"mul","s24"⟩ (.caseOf ⟨"mul","s25"⟩ (.prim ⟨"mul","s26"⟩ .compare (.loc ⟨"mul","s27"⟩ 4) (.lit ⟨"mul","s28"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"mul","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mul","s30"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"mul","s31"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"mul","s32"⟩ (.prim ⟨"mul","s33"⟩ .compare (.loc ⟨"mul","s34"⟩ 4) (.loc ⟨"mul","s35"⟩ 5)) ⟨"order",3⟩ [(0,(.get ⟨"mul","s36"⟩ (.call ⟨"mul","s37"⟩ 1 [(.loc ⟨"mul","s38"⟩ 6), (.loc ⟨"mul","s39"⟩ 5), (.lit ⟨"mul","s40"⟩ (.nat 1))]) (.lit ⟨"mul","s41"⟩ (.nat 1)))), (1,(.get ⟨"mul","s42"⟩ (.call ⟨"mul","s43"⟩ 1 [(.loc ⟨"mul","s44"⟩ 5), (.loc ⟨"mul","s45"⟩ 6), (.lit ⟨"mul","s46"⟩ (.nat 1))]) (.lit ⟨"mul","s47"⟩ (.nat 1)))), (2,(.get ⟨"mul","s48"⟩ (.call ⟨"mul","s49"⟩ 1 [(.loc ⟨"mul","s50"⟩ 5), (.loc ⟨"mul","s51"⟩ 6), (.lit ⟨"mul","s52"⟩ (.nat 1))]) (.lit ⟨"mul","s53"⟩ (.nat 1))))] none)), (1,(.loc ⟨"mul","s54"⟩ 4))] none)), (1,(.loc ⟨"mul","s55"⟩ 4))] none)), (1,(.lit ⟨"mul","s56"⟩ (.nat 0)))] none)), (1,(.lit ⟨"mul","s57"⟩ (.nat 0)))] none)
++def mulDef : Def := ⟨"mul", 2, .plain mulBody⟩
++def mmstepBody : Expr := (.letIn ⟨"mmstep","s0"⟩ (.prim ⟨"mmstep","s1"⟩ .add (.loc ⟨"mmstep","s2"⟩ 2) (.loc ⟨"mmstep","s3"⟩ 2)) (.caseOf ⟨"mmstep","s4"⟩ (.caseOf ⟨"mmstep","s5"⟩ (.prim ⟨"mmstep","s6"⟩ .compare (.loc ⟨"mmstep","s7"⟩ 0) (.loc ⟨"mmstep","s8"⟩ 2)) ⟨"order",3⟩ [(0,(.lit ⟨"mmstep","s9"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mmstep","s10"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"mmstep","s11"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.letIn ⟨"mmstep","s12"⟩ (.call ⟨"mmstep","s13"⟩ 3 [(.call ⟨"mmstep","s14"⟩ 0 [(.loc ⟨"mmstep","s15"⟩ 2), (.loc ⟨"mmstep","s16"⟩ 2), (.loc ⟨"mmstep","s17"⟩ 5)]), (.loc ⟨"mmstep","s18"⟩ 3), (.loc ⟨"mmstep","s19"⟩ 1), (.loc ⟨"mmstep","s20"⟩ 5)]) (.letIn ⟨"mmstep","s21"⟩ (.get ⟨"mmstep","s22"⟩ (.loc ⟨"mmstep","s23"⟩ 0) (.lit ⟨"mmstep","s24"⟩ (.nat 0))) (.caseOf ⟨"mmstep","s25"⟩ (.caseOf ⟨"mmstep","s26"⟩ (.prim ⟨"mmstep","s27"⟩ .compare (.loc ⟨"mmstep","s28"⟩ 0) (.loc ⟨"mmstep","s29"⟩ 6)) ⟨"order",3⟩ [(0,(.lit ⟨"mmstep","s30"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"mmstep","s31"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"mmstep","s32"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.tup ⟨"mmstep","s33"⟩ [(.prim ⟨"mmstep","s34"⟩ .sub (.loc ⟨"mmstep","s35"⟩ 1) (.loc ⟨"mmstep","s36"⟩ 7)), (.call ⟨"mmstep","s37"⟩ 0 [(.get ⟨"mmstep","s38"⟩ (.loc ⟨"mmstep","s39"⟩ 2) (.lit ⟨"mmstep","s40"⟩ (.nat 1))), (.loc ⟨"mmstep","s41"⟩ 5), (.loc ⟨"mmstep","s42"⟩ 8)])])), (1,(.loc ⟨"mmstep","s43"⟩ 2))] none)))), (1,(.tup ⟨"mmstep","s44"⟩ [(.prim ⟨"mmstep","s45"⟩ .sub (.loc ⟨"mmstep","s46"⟩ 3) (.loc ⟨"mmstep","s47"⟩ 4)), (.loc ⟨"mmstep","s48"⟩ 2)]))] none))
++def mmstepDef : Def := ⟨"mmstep", 4, .plain mmstepBody⟩
++def mmulBody : Expr := (.caseOf ⟨"mmul","s0"⟩ (.caseOf ⟨"mmul","s1"⟩ (.prim ⟨"mmul","s2"⟩ .compare (.loc ⟨"mmul","s3"⟩ 0) (.lit ⟨"mmul","s4"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"mmul","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mmul","s6"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"mmul","s7"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"mmul","s8"⟩ (.caseOf ⟨"mmul","s9"⟩ (.prim ⟨"mmul","s10"⟩ .compare (.loc ⟨"mmul","s11"⟩ 2) (.lit ⟨"mmul","s12"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"mmul","s13"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mmul","s14"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"mmul","s15"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"mmul","s16"⟩ (.caseOf ⟨"mmul","s17"⟩ (.prim ⟨"mmul","s18"⟩ .compare (.loc ⟨"mmul","s19"⟩ 2) (.lit ⟨"mmul","s20"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"mmul","s21"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mmul","s22"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"mmul","s23"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"mmul","s24"⟩ (.caseOf ⟨"mmul","s25"⟩ (.prim ⟨"mmul","s26"⟩ .compare (.loc ⟨"mmul","s27"⟩ 4) (.lit ⟨"mmul","s28"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"mmul","s29"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"mmul","s30"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"mmul","s31"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"mmul","s32"⟩ (.prim ⟨"mmul","s33"⟩ .compare (.loc ⟨"mmul","s34"⟩ 4) (.loc ⟨"mmul","s35"⟩ 5)) ⟨"order",3⟩ [(0,(.get ⟨"mmul","s36"⟩ (.call ⟨"mmul","s37"⟩ 3 [(.loc ⟨"mmul","s38"⟩ 6), (.loc ⟨"mmul","s39"⟩ 5), (.lit ⟨"mmul","s40"⟩ (.nat 1)), (.loc ⟨"mmul","s41"⟩ 7)]) (.lit ⟨"mmul","s42"⟩ (.nat 1)))), (1,(.get ⟨"mmul","s43"⟩ (.call ⟨"mmul","s44"⟩ 3 [(.loc ⟨"mmul","s45"⟩ 5), (.loc ⟨"mmul","s46"⟩ 6), (.lit ⟨"mmul","s47"⟩ (.nat 1)), (.loc ⟨"mmul","s48"⟩ 7)]) (.lit ⟨"mmul","s49"⟩ (.nat 1)))), (2,(.get ⟨"mmul","s50"⟩ (.call ⟨"mmul","s51"⟩ 3 [(.loc ⟨"mmul","s52"⟩ 5), (.loc ⟨"mmul","s53"⟩ 6), (.lit ⟨"mmul","s54"⟩ (.nat 1)), (.loc ⟨"mmul","s55"⟩ 7)]) (.lit ⟨"mmul","s56"⟩ (.nat 1))))] none)), (1,(.loc ⟨"mmul","s57"⟩ 4))] none)), (1,(.loc ⟨"mmul","s58"⟩ 4))] none)), (1,(.lit ⟨"mmul","s59"⟩ (.nat 0)))] none)), (1,(.lit ⟨"mmul","s60"⟩ (.nat 0)))] none)
++def mmulDef : Def := ⟨"mmul", 3, .plain mmulBody⟩
++def powstepBody : Expr := (.letIn ⟨"powstep","s0"⟩ (.prim ⟨"powstep","s1"⟩ .add (.loc ⟨"powstep","s2"⟩ 2) (.loc ⟨"powstep","s3"⟩ 2)) (.caseOf ⟨"powstep","s4"⟩ (.caseOf ⟨"powstep","s5"⟩ (.prim ⟨"powstep","s6"⟩ .compare (.loc ⟨"powstep","s7"⟩ 0) (.loc ⟨"powstep","s8"⟩ 2)) ⟨"order",3⟩ [(0,(.lit ⟨"powstep","s9"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"powstep","s10"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"powstep","s11"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.letIn ⟨"powstep","s12"⟩ (.call ⟨"powstep","s13"⟩ 5 [(.call ⟨"powstep","s14"⟩ 4 [(.loc ⟨"powstep","s15"⟩ 2), (.loc ⟨"powstep","s16"⟩ 2), (.loc ⟨"powstep","s17"⟩ 5)]), (.loc ⟨"powstep","s18"⟩ 3), (.loc ⟨"powstep","s19"⟩ 1), (.loc ⟨"powstep","s20"⟩ 5)]) (.letIn ⟨"powstep","s21"⟩ (.get ⟨"powstep","s22"⟩ (.loc ⟨"powstep","s23"⟩ 0) (.lit ⟨"powstep","s24"⟩ (.nat 0))) (.caseOf ⟨"powstep","s25"⟩ (.caseOf ⟨"powstep","s26"⟩ (.prim ⟨"powstep","s27"⟩ .compare (.loc ⟨"powstep","s28"⟩ 0) (.loc ⟨"powstep","s29"⟩ 6)) ⟨"order",3⟩ [(0,(.lit ⟨"powstep","s30"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"powstep","s31"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"powstep","s32"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.tup ⟨"powstep","s33"⟩ [(.prim ⟨"powstep","s34"⟩ .sub (.loc ⟨"powstep","s35"⟩ 1) (.loc ⟨"powstep","s36"⟩ 7)), (.call ⟨"powstep","s37"⟩ 4 [(.get ⟨"powstep","s38"⟩ (.loc ⟨"powstep","s39"⟩ 2) (.lit ⟨"powstep","s40"⟩ (.nat 1))), (.loc ⟨"powstep","s41"⟩ 5), (.loc ⟨"powstep","s42"⟩ 8)])])), (1,(.loc ⟨"powstep","s43"⟩ 2))] none)))), (1,(.tup ⟨"powstep","s44"⟩ [(.prim ⟨"powstep","s45"⟩ .sub (.loc ⟨"powstep","s46"⟩ 3) (.loc ⟨"powstep","s47"⟩ 4)), (.loc ⟨"powstep","s48"⟩ 2)]))] none))
++def powstepDef : Def := ⟨"powstep", 4, .plain powstepBody⟩
++def powBody : Expr := (.caseOf ⟨"pow","s0"⟩ (.caseOf ⟨"pow","s1"⟩ (.prim ⟨"pow","s2"⟩ .compare (.loc ⟨"pow","s3"⟩ 1) (.lit ⟨"pow","s4"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"pow","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"pow","s6"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"pow","s7"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"pow","s8"⟩ (.caseOf ⟨"pow","s9"⟩ (.prim ⟨"pow","s10"⟩ .compare (.loc ⟨"pow","s11"⟩ 2) (.lit ⟨"pow","s12"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"pow","s13"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"pow","s14"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"pow","s15"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.caseOf ⟨"pow","s16"⟩ (.caseOf ⟨"pow","s17"⟩ (.prim ⟨"pow","s18"⟩ .compare (.loc ⟨"pow","s19"⟩ 3) (.lit ⟨"pow","s20"⟩ (.nat 2))) ⟨"order",3⟩ [(0,(.lit ⟨"pow","s21"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"pow","s22"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"pow","s23"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.get ⟨"pow","s24"⟩ (.call ⟨"pow","s25"⟩ 5 [(.loc ⟨"pow","s26"⟩ 3), (.loc ⟨"pow","s27"⟩ 4), (.lit ⟨"pow","s28"⟩ (.nat 1)), (.loc ⟨"pow","s29"⟩ 5)]) (.lit ⟨"pow","s30"⟩ (.nat 1)))), (1,(.call ⟨"pow","s31"⟩ 4 [(.loc ⟨"pow","s32"⟩ 3), (.loc ⟨"pow","s33"⟩ 3), (.loc ⟨"pow","s34"⟩ 5)]))] none)), (1,(.loc ⟨"pow","s35"⟩ 2))] none)), (1,(.lit ⟨"pow","s36"⟩ (.nat 1)))] none)
++def powDef : Def := ⟨"pow", 3, .plain powBody⟩
++def prodBody : Expr := (.caseOf ⟨"prod","s0"⟩ (.caseOf ⟨"prod","s1"⟩ (.prim ⟨"prod","s2"⟩ .compare (.loc ⟨"prod","s3"⟩ 3) (.lit ⟨"prod","s4"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"prod","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prod","s6"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"prod","s7"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.letIn ⟨"prod","s8"⟩ (.call ⟨"prod","s9"⟩ 2 [(.loc ⟨"prod","s10"⟩ 2), (.loc ⟨"prod","s11"⟩ 3)]) (.caseOf ⟨"prod","s12"⟩ (.caseOf ⟨"prod","s13"⟩ (.prim ⟨"prod","s14"⟩ .compare (.loc ⟨"prod","s15"⟩ 0) (.loc ⟨"prod","s16"⟩ 2)) ⟨"order",3⟩ [(0,(.lit ⟨"prod","s17"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prod","s18"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"prod","s19"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.call ⟨"prod","s20"⟩ 7 [(.loc ⟨"prod","s21"⟩ 3), (.loc ⟨"prod","s22"⟩ 1), (.loc ⟨"prod","s23"⟩ 5), (.prim ⟨"prod","s24"⟩ .sub (.loc ⟨"prod","s25"⟩ 6) (.lit ⟨"prod","s26"⟩ (.nat 1)))])), (1,(.lit ⟨"prod","s27"⟩ (.nat 0)))] none))), (1,(.loc ⟨"prod","s28"⟩ 2))] none)
++def prodDef : Def := ⟨"prod", 4, .plain prodBody⟩
++def rowsBody : Expr := (.caseOf ⟨"rows","s0"⟩ (.prim ⟨"rows","s1"⟩ .compare (.loc ⟨"rows","s2"⟩ 4) (.loc ⟨"rows","s3"⟩ 7)) ⟨"order",3⟩ [(0,(.letIn ⟨"rows","s4"⟩ (.get ⟨"rows","s5"⟩ (.loc ⟨"rows","s6"⟩ 4) (.loc ⟨"rows","s7"⟩ 5)) (.caseOf ⟨"rows","s8"⟩ (.caseOf ⟨"rows","s9"⟩ (.prim ⟨"rows","s10"⟩ .compare (.len ⟨"rows","s11"⟩ (.loc ⟨"rows","s12"⟩ 0)) (.lit ⟨"rows","s13"⟩ (.nat 4))) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s14"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s15"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rows","s16"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s17"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"rows","s18"⟩ (.get ⟨"rows","s19"⟩ (.loc ⟨"rows","s20"⟩ 1) (.lit ⟨"rows","s21"⟩ (.nat 0))) (.letIn ⟨"rows","s22"⟩ (.get ⟨"rows","s23"⟩ (.loc ⟨"rows","s24"⟩ 2) (.lit ⟨"rows","s25"⟩ (.nat 1))) (.letIn ⟨"rows","s26"⟩ (.get ⟨"rows","s27"⟩ (.loc ⟨"rows","s28"⟩ 3) (.lit ⟨"rows","s29"⟩ (.nat 2))) (.letIn ⟨"rows","s30"⟩ (.get ⟨"rows","s31"⟩ (.loc ⟨"rows","s32"⟩ 4) (.lit ⟨"rows","s33"⟩ (.nat 3))) (.caseOf ⟨"rows","s34"⟩ (.caseOf ⟨"rows","s35"⟩ (.prim ⟨"rows","s36"⟩ .compare (.loc ⟨"rows","s37"⟩ 3) (.lit ⟨"rows","s38"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s39"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s40"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rows","s41"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s42"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s43"⟩ (.caseOf ⟨"rows","s44"⟩ (.prim ⟨"rows","s45"⟩ .compare (.loc ⟨"rows","s46"⟩ 3) (.lit ⟨"rows","s47"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s48"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s49"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rows","s50"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s51"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s52"⟩ (.caseOf ⟨"rows","s53"⟩ (.prim ⟨"rows","s54"⟩ .compare (.loc ⟨"rows","s55"⟩ 3) (.lit ⟨"rows","s56"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s57"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s58"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rows","s59"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s60"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s61"⟩ (.caseOf ⟨"rows","s62"⟩ (.prim ⟨"rows","s63"⟩ .compare (.loc ⟨"rows","s64"⟩ 6) (.loc ⟨"rows","s65"⟩ 15)) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s66"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s67"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"rows","s68"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s69"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s70"⟩ (.caseOf ⟨"rows","s71"⟩ (.prim ⟨"rows","s72"⟩ .compare (.loc ⟨"rows","s73"⟩ 7) (.loc ⟨"rows","s74"⟩ 11)) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s75"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"rows","s76"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"rows","s77"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s78"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s79"⟩ (.caseOf ⟨"rows","s80"⟩ (.prim ⟨"rows","s81"⟩ .compare (.loc ⟨"rows","s82"⟩ 7) (.lit ⟨"rows","s83"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s84"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s85"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"rows","s86"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s87"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s88"⟩ (.caseOf ⟨"rows","s89"⟩ (.prim ⟨"rows","s90"⟩ .compare (.loc ⟨"rows","s91"⟩ 8) (.loc ⟨"rows","s92"⟩ 14)) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s93"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"rows","s94"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rows","s95"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s96"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s97"⟩ (.caseOf ⟨"rows","s98"⟩ (.prim ⟨"rows","s99"⟩ .compare (.loc ⟨"rows","s100"⟩ 8) (.lit ⟨"rows","s101"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s102"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s103"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"rows","s104"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s105"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s106"⟩ (.caseOf ⟨"rows","s107"⟩ (.prim ⟨"rows","s108"⟩ .compare (.loc ⟨"rows","s109"⟩ 9) (.loc ⟨"rows","s110"⟩ 16)) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s111"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"rows","s112"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rows","s113"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s114"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s115"⟩ (.caseOf ⟨"rows","s116"⟩ (.prim ⟨"rows","s117"⟩ .compare (.call ⟨"rows","s118"⟩ 2 [(.loc ⟨"rows","s119"⟩ 12), (.loc ⟨"rows","s120"⟩ 10)]) (.loc ⟨"rows","s121"⟩ 17)) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s122"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s123"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rows","s124"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s125"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s126"⟩ (.call ⟨"rows","s127"⟩ 9 [(.loc ⟨"rows","s128"⟩ 13), (.loc ⟨"rows","s129"⟩ 10)]) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s130"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"rows","s131"⟩ (.caseOf ⟨"rows","s132"⟩ (.prim ⟨"rows","s133"⟩ .compare (.call ⟨"rows","s134"⟩ 6 [(.loc ⟨"rows","s135"⟩ 20), (.loc ⟨"rows","s136"⟩ 12), (.loc ⟨"rows","s137"⟩ 18)]) (.lit ⟨"rows","s138"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s139"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"rows","s140"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"rows","s141"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s142"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"rows","s143"⟩ (.call ⟨"rows","s144"⟩ 7 [(.loc ⟨"rows","s145"⟩ 20), (.loc ⟨"rows","s146"⟩ 25), (.loc ⟨"rows","s147"⟩ 15), (.loc ⟨"rows","s148"⟩ 14)]) (.caseOf ⟨"rows","s149"⟩ (.caseOf ⟨"rows","s150"⟩ (.prim ⟨"rows","s151"⟩ .compare (.loc ⟨"rows","s152"⟩ 0) (.lit ⟨"rows","s153"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s154"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s155"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"rows","s156"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"rows","s157"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.call ⟨"rows","s158"⟩ 8 [(.loc ⟨"rows","s159"⟩ 21), (.loc ⟨"rows","s160"⟩ 22), (.loc ⟨"rows","s161"⟩ 23), (.loc ⟨"rows","s162"⟩ 24), (.prim ⟨"rows","s163"⟩ .add (.loc ⟨"rows","s164"⟩ 25) (.lit ⟨"rows","s165"⟩ (.nat 1))), (.loc ⟨"rows","s166"⟩ 17), (.loc ⟨"rows","s167"⟩ 1), (.loc ⟨"rows","s168"⟩ 28)]))] none)))] none))] none))] none))] none))] none))] none))] none))] none))] none))] none))] none))] none))))))] none))), (1,(.caseOf ⟨"rows","s169"⟩ (.prim ⟨"rows","s170"⟩ .compare (.loc ⟨"rows","s171"⟩ 7) (.loc ⟨"rows","s172"⟩ 2)) ⟨"order",3⟩ [(0,(.lit ⟨"rows","s173"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"rows","s174"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"rows","s175"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)), (2,(.lit ⟨"rows","s176"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none)
++def rowsDef : Def := ⟨"rows", 8, .plain rowsBody⟩
++def primeBody : Expr := (.caseOf ⟨"prime","s0"⟩ (.caseOf ⟨"prime","s1"⟩ (.prim ⟨"prime","s2"⟩ .compare (.loc ⟨"prime","s3"⟩ 0) (.lit ⟨"prime","s4"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s5"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s6"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"prime","s7"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s8"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"prime","s9"⟩ (.caseOf ⟨"prime","s10"⟩ (.prim ⟨"prime","s11"⟩ .compare (.loc ⟨"prime","s12"⟩ 1) (.lit ⟨"prime","s13"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s14"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s15"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"prime","s16"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s17"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"prime","s18"⟩ (.loc ⟨"prime","s19"⟩ 3) ⟨"pcert",2⟩ [(0,(.caseOf ⟨"prime","s20"⟩ (.caseOf ⟨"prime","s21"⟩ (.prim ⟨"prime","s22"⟩ .compare (.loc ⟨"prime","s23"⟩ 3) (.lit ⟨"prime","s24"⟩ (.nat 2))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s25"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s26"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"prime","s27"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s28"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"prime","s29"⟩ (.prim ⟨"prime","s30"⟩ .compare (.len ⟨"prime","s31"⟩ (.loc ⟨"prime","s32"⟩ 1)) (.lit ⟨"prime","s33"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s34"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s35"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"prime","s36"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none))] none)), (1,(.caseOf ⟨"prime","s37"⟩ (.caseOf ⟨"prime","s38"⟩ (.prim ⟨"prime","s39"⟩ .compare (.loc ⟨"prime","s40"⟩ 3) (.lit ⟨"prime","s41"⟩ (.nat 2))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s42"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s43"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"prime","s44"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s45"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"prime","s46"⟩ (.caseOf ⟨"prime","s47"⟩ (.prim ⟨"prime","s48"⟩ .compare (.len ⟨"prime","s49"⟩ (.loc ⟨"prime","s50"⟩ 1)) (.lit ⟨"prime","s51"⟩ (.nat 2))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s52"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s53"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"prime","s54"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s55"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"prime","s56"⟩ (.get ⟨"prime","s57"⟩ (.loc ⟨"prime","s58"⟩ 2) (.lit ⟨"prime","s59"⟩ (.nat 0))) (.letIn ⟨"prime","s60"⟩ (.get ⟨"prime","s61"⟩ (.loc ⟨"prime","s62"⟩ 3) (.lit ⟨"prime","s63"⟩ (.nat 1))) (.caseOf ⟨"prime","s64"⟩ (.caseOf ⟨"prime","s65"⟩ (.prim ⟨"prime","s66"⟩ .compare (.loc ⟨"prime","s67"⟩ 1) (.lit ⟨"prime","s68"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s69"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s70"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"prime","s71"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s72"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"prime","s73"⟩ (.caseOf ⟨"prime","s74"⟩ (.prim ⟨"prime","s75"⟩ .compare (.loc ⟨"prime","s76"⟩ 2) (.lit ⟨"prime","s77"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s78"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s79"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"prime","s80"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s81"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"prime","s82"⟩ (.caseOf ⟨"prime","s83"⟩ (.prim ⟨"prime","s84"⟩ .compare (.loc ⟨"prime","s85"⟩ 3) (.loc ⟨"prime","s86"⟩ 9)) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s87"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"prime","s88"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"prime","s89"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s90"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"prime","s91"⟩ (.len ⟨"prime","s92"⟩ (.loc ⟨"prime","s93"⟩ 3)) (.caseOf ⟨"prime","s94"⟩ (.caseOf ⟨"prime","s95"⟩ (.prim ⟨"prime","s96"⟩ .compare (.loc ⟨"prime","s97"⟩ 0) (.lit ⟨"prime","s98"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s99"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s100"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"prime","s101"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s102"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"prime","s103"⟩ (.caseOf ⟨"prime","s104"⟩ (.prim ⟨"prime","s105"⟩ .compare (.loc ⟨"prime","s106"⟩ 1) (.lit ⟨"prime","s107"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s108"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s109"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"prime","s110"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s111"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"prime","s112"⟩ (.prim ⟨"prime","s113"⟩ .sub (.loc ⟨"prime","s114"⟩ 13) (.lit ⟨"prime","s115"⟩ (.nat 1))) (.caseOf ⟨"prime","s116"⟩ (.call ⟨"prime","s117"⟩ 8 [(.loc ⟨"prime","s118"⟩ 14), (.loc ⟨"prime","s119"⟩ 0), (.loc ⟨"prime","s120"⟩ 8), (.loc ⟨"prime","s121"⟩ 7), (.lit ⟨"prime","s122"⟩ (.nat 0)), (.lit ⟨"prime","s123"⟩ (.nat 1)), (.lit ⟨"prime","s124"⟩ (.nat 1)), (.loc ⟨"prime","s125"⟩ 3)]) ⟨"truth",2⟩ [(0,(.lit ⟨"prime","s126"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"prime","s127"⟩ (.prim ⟨"prime","s128"⟩ .compare (.call ⟨"prime","s129"⟩ 6 [(.loc ⟨"prime","s130"⟩ 9), (.loc ⟨"prime","s131"⟩ 1), (.loc ⟨"prime","s132"⟩ 15)]) (.lit ⟨"prime","s133"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"prime","s134"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"prime","s135"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"prime","s136"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none))] none)))] none))] none)))] none))] none))] none))))] none))] none))] none))] none))] none)
++def primeDef : Def := ⟨"prime", 2, .plain primeBody⟩
++def checkBody : Expr := (.caseOf ⟨"check","s0"⟩ (.caseOf ⟨"check","s1"⟩ (.prim ⟨"check","s2"⟩ .compare (.len ⟨"check","s3"⟩ (.loc ⟨"check","s4"⟩ 0)) (.lit ⟨"check","s5"⟩ (.nat 2))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s6"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s7"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"check","s8"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s9"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"check","s10"⟩ (.get ⟨"check","s11"⟩ (.loc ⟨"check","s12"⟩ 1) (.lit ⟨"check","s13"⟩ (.nat 0))) (.letIn ⟨"check","s14"⟩ (.get ⟨"check","s15"⟩ (.loc ⟨"check","s16"⟩ 2) (.lit ⟨"check","s17"⟩ (.nat 1))) (.caseOf ⟨"check","s18"⟩ (.caseOf ⟨"check","s19"⟩ (.prim ⟨"check","s20"⟩ .compare (.loc ⟨"check","s21"⟩ 1) (.lit ⟨"check","s22"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s23"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s24"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"check","s25"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s26"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s27"⟩ (.loc ⟨"check","s28"⟩ 1) ⟨"claim",3⟩ [(0,(.caseOf ⟨"check","s29"⟩ (.call ⟨"check","s30"⟩ 9 [(.loc ⟨"check","s31"⟩ 3), (.loc ⟨"check","s32"⟩ 0)]) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s33"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s34"⟩ (.case ⟨"prime",1⟩ 0 (.tuple []))))] none)), (1,(.caseOf ⟨"check","s35"⟩ (.caseOf ⟨"check","s36"⟩ (.prim ⟨"check","s37"⟩ .compare (.loc ⟨"check","s38"⟩ 3) (.lit ⟨"check","s39"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s40"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s41"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"check","s42"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s43"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s44"⟩ (.caseOf ⟨"check","s45"⟩ (.prim ⟨"check","s46"⟩ .compare (.len ⟨"check","s47"⟩ (.loc ⟨"check","s48"⟩ 1)) (.lit ⟨"check","s49"⟩ (.nat 2))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s50"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s51"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"check","s52"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s53"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.letIn ⟨"check","s54"⟩ (.get ⟨"check","s55"⟩ (.loc ⟨"check","s56"⟩ 2) (.lit ⟨"check","s57"⟩ (.nat 0))) (.letIn ⟨"check","s58"⟩ (.get ⟨"check","s59"⟩ (.loc ⟨"check","s60"⟩ 3) (.lit ⟨"check","s61"⟩ (.nat 1))) (.caseOf ⟨"check","s62"⟩ (.caseOf ⟨"check","s63"⟩ (.prim ⟨"check","s64"⟩ .compare (.loc ⟨"check","s65"⟩ 1) (.lit ⟨"check","s66"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s67"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s68"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"check","s69"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s70"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s71"⟩ (.caseOf ⟨"check","s72"⟩ (.prim ⟨"check","s73"⟩ .compare (.loc ⟨"check","s74"⟩ 1) (.lit ⟨"check","s75"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s76"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s77"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"check","s78"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s79"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s80"⟩ (.caseOf ⟨"check","s81"⟩ (.prim ⟨"check","s82"⟩ .compare (.loc ⟨"check","s83"⟩ 3) (.lit ⟨"check","s84"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s85"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s86"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"check","s87"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s88"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s89"⟩ (.caseOf ⟨"check","s90"⟩ (.prim ⟨"check","s91"⟩ .compare (.loc ⟨"check","s92"⟩ 3) (.lit ⟨"check","s93"⟩ (.nat 1))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s94"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s95"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"check","s96"⟩ (.case ⟨"truth",2⟩ 1 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s97"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s98"⟩ (.caseOf ⟨"check","s99"⟩ (.prim ⟨"check","s100"⟩ .compare (.loc ⟨"check","s101"⟩ 5) (.loc ⟨"check","s102"⟩ 11)) ⟨"order",3⟩ [(0,(.lit ⟨"check","s103"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"check","s104"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"check","s105"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s106"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s107"⟩ (.caseOf ⟨"check","s108"⟩ (.prim ⟨"check","s109"⟩ .compare (.loc ⟨"check","s110"⟩ 5) (.loc ⟨"check","s111"⟩ 12)) ⟨"order",3⟩ [(0,(.lit ⟨"check","s112"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (1,(.lit ⟨"check","s113"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (2,(.lit ⟨"check","s114"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s115"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.caseOf ⟨"check","s116"⟩ (.caseOf ⟨"check","s117"⟩ (.prim ⟨"check","s118"⟩ .compare (.call ⟨"check","s119"⟩ 2 [(.loc ⟨"check","s120"⟩ 7), (.loc ⟨"check","s121"⟩ 6)]) (.loc ⟨"check","s122"⟩ 13)) ⟨"order",3⟩ [(0,(.lit ⟨"check","s123"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s124"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"check","s125"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s126"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s127"⟩ (.case ⟨"composite",1⟩ 0 (.tuple []))))] none))] none))] none))] none))] none))] none))] none))))] none))] none)), (2,(.caseOf ⟨"check","s128"⟩ (.caseOf ⟨"check","s129"⟩ (.prim ⟨"check","s130"⟩ .compare (.len ⟨"check","s131"⟩ (.loc ⟨"check","s132"⟩ 0)) (.lit ⟨"check","s133"⟩ (.nat 0))) ⟨"order",3⟩ [(0,(.lit ⟨"check","s134"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s135"⟩ (.case ⟨"truth",2⟩ 1 (.tuple [])))), (2,(.lit ⟨"check","s136"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))] none) ⟨"truth",2⟩ [(0,(.lit ⟨"check","s137"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))), (1,(.lit ⟨"check","s138"⟩ (.case ⟨"unknown",1⟩ 0 (.tuple []))))] none))] none))] none))))] none)
++def checkDef : Def := ⟨"check", 1, .plain checkBody⟩
++def power_demoBody : Expr := (.letIn ⟨"power_demo","s0"⟩ (.get ⟨"power_demo","s1"⟩ (.loc ⟨"power_demo","s2"⟩ 0) (.lit ⟨"power_demo","s3"⟩ (.nat 0))) (.letIn ⟨"power_demo","s4"⟩ (.get ⟨"power_demo","s5"⟩ (.loc ⟨"power_demo","s6"⟩ 1) (.lit ⟨"power_demo","s7"⟩ (.nat 1))) (.letIn ⟨"power_demo","s8"⟩ (.get ⟨"power_demo","s9"⟩ (.loc ⟨"power_demo","s10"⟩ 2) (.lit ⟨"power_demo","s11"⟩ (.nat 2))) (.call ⟨"power_demo","s12"⟩ 6 [(.loc ⟨"power_demo","s13"⟩ 2), (.loc ⟨"power_demo","s14"⟩ 1), (.loc ⟨"power_demo","s15"⟩ 0)]))))
++def power_demoDef : Def := ⟨"power_demo", 1, .plain power_demoBody⟩
++def program : Program := ⟨[⟨"pcert",2⟩, ⟨"claim",3⟩, ⟨"prime",1⟩, ⟨"composite",1⟩, ⟨"unknown",1⟩], [addmodDef, mulstepDef, mulDef, mmstepDef, mmulDef, powstepDef, powDef, prodDef, rowsDef, primeDef, checkDef, power_demoDef], 10⟩
++end LoomE3.ShelfPrime
+diff --git a/reference/lean/E3-shelf/Shelf/Prime/Proved.lean b/reference/lean/E3-shelf/Shelf/Prime/Proved.lean
+new file mode 100644
+index 0000000..f541d84
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Prime/Proved.lean
+@@ -0,0 +1,145 @@
++import Shelf.Prime.Tree
++/-
++Program 08 of the shelf: a yes means prime. The statements are `primeRun`, `yes_iff_good` and `accepts`; the examples at the end show for
++each definition in them a case where it holds and one where it doesn't.
++-/
++namespace LoomE3.ShelfPrime
++set_option maxRecDepth 100000
++
++theorem check_def (vs) : program.value 10 vs = ev program.value vs checkBody := value_plain rfl rfl
++
++/-! ## The program -/
++
++/-- The answer that says: n is prime. -/
++def yes : Value := .case ⟨"prime", 1⟩ 0 (.tuple [])
++/-- The input of the program: a number, and a certificate c offered for "it is prime". -/
++def question (n : Nat) (c : Value) : Value := .tuple [.nat n, .case ⟨"claim", 3⟩ 0 c]
++
++/-- The yes as a property of answers. -/
++def Shown (w : Value) : Prop := w = yes
++
++/-- Whatever the input v is: the program's value is the yes exactly if v is a question whose certificate `prime` accepts. -/
++theorem check_iff (v : Value) : program.value 10 [v] = some yes ↔ ∃ n c, v = question n c ∧ Is Yes (program.value 9 [.nat n, c]) := by
++  have h0 : ¬ Shown .none := by simp [Shown, yes, Value.none, option]
++  have h1 {p} : ¬ Shown (.case ⟨"truth", 2⟩ 0 p) := by simp [Shown, yes]
++  have h2 : ¬ Shown (.case ⟨"composite", 1⟩ 0 (.tuple [])) := by simp [Shown, yes]
++  have h3 : ¬ Shown (.case ⟨"unknown", 1⟩ 0 (.tuple [])) := by simp [Shown, yes]
++  have h4 : Shown (.case ⟨"prime", 1⟩ 0 (.tuple [])) := rfl
++  rw [show program.value 10 [v] = some yes ↔ Is Shown (program.value 10 [v]) by simp [Is, Shown], check_def, checkBody]
++  read
++  simp only [is_test h0 (mt is_some.1 h1), is_onCase h0, tag_eq, length_nat, Value.nat.injEq]
++  constructor
++  · rintro ⟨_, _, ⟨vs, rfl, rfl⟩, rfl, hl, n, _, hn, _, _, j, c, hc, h⟩
++    obtain ⟨a, b, rfl⟩ : ∃ a b, vs = [a, b] := by
++      rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, vs⟩⟩⟩ <;> simp at hl ⊢
++    cases hn; cases hc
++    split at h
++    · subst_vars
++      exact ⟨n, c, rfl, ((is_guard h0 (mt is_some.1 h1)).1 h).1⟩
++    · repeat' split at h
++      · simp only [is_test h0 (mt is_some.1 h1), is_bind, is_some, h2, and_false, exists_false] at h
++      · simp only [is_test h0 (mt is_some.1 h1), is_some, h3, and_false, exists_false] at h
++      · exact absurd h is_none
++  · rintro ⟨n, c, rfl, h⟩
++    refine ⟨2, 2, ⟨_, rfl, rfl⟩, rfl, rfl, n, 0, rfl, rfl, by rw [tag_ge]; omega, 0, c, rfl, ?_⟩
++    simp only [ite_true]
++    exact (is_guard h0 (mt is_some.1 h1)).2 ⟨h, is_some.2 h4⟩
++
++/-- **A yes of program 08 means prime.** -/
++theorem primeRun (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (h : Runs program σ v k o) (hy : o.result = .returned yes) :
++    ∃ n c, v = question n c ∧ PrimeNat n := by
++  obtain ⟨n, c, hv, h⟩ := (check_iff v).1 (value_of_run h hy)
++  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩
++
++/-- Exactly the right certificates get the yes, from some allowance. Which allowances are enough is said by `accepts`; below its price even a right
++certificate gets none. -/
++theorem yes_iff_good (v : Value) : (∃ σ k o, Runs program σ v k o ∧ o.result = .returned yes) ↔ ∃ n c, v = question n c ∧ Good n c := by
++  rw [← value_iff_run]
++  exact (check_iff v).trans ⟨fun ⟨n, c, h, h'⟩ => ⟨n, c, h, good_of_yes n c h'⟩, fun ⟨n, c, h, h'⟩ => ⟨n, c, h, yes_of_good h'⟩⟩
++
++/-- With a right certificate the program returns the yes, at some price: every allowance that covers it is enough. -/
++theorem accepts {n : Nat} {c : Value} (h : Good n c) : ∃ p, Returns program (question n c) yes p :=
++  returns_of_value ((check_iff _).2 ⟨n, c, rfl, yes_of_good h⟩)
++
++/-! ## The edition lets the program in -/
++
++theorem admitted08 : program.admitted = true := by decide +kernel
++theorem screened08 : program.screened = true := by decide +kernel
++
++/-- With every input whose cases are those of the program. -/
++theorem enters_prime (x : Value) : program.enters none x = x.ok program := by
++  simp [Program.enters, admitted08, screened08, Program.scheduleOk]
++
++theorem all_ok {P : Program} {vs : List Value} (h : ∀ (i : Nat) (v : Value), vs[i]? = some v → v.ok P = true) : Value.allOk P vs = true := by
++  rw [Value.allOk_iff]; intro v hv
++  obtain ⟨i, h'⟩ := List.mem_iff_getElem?.1 hv
++  exact h i v h'
++
++/-- So with every question that has a right certificate. -/
++theorem enters_good {n c} (h : Good n c) : program.enters none (question n c) = true := by
++  have key : c.ok program = true := by
++    refine Good.rec (motive_1 := fun _ c _ => c.ok program = true)
++      (motive_2 := fun _ _ fs i _ _ _ => ∀ j v, i ≤ j → fs[j]? = some v → v.ok program = true) rfl ?_ ?_ ?_ h
++    · intro n g fs _ _ _ _ _ _ ih
++      have : Value.allOk program fs = true := all_ok fun i v => ih i v (Nat.zero_le i)
++      simp only [Value.ok, Value.allOk, this]; rfl
++    · intro n g fs prev j v hj hv
++      rw [List.getElem?_eq_none hj] at hv; cases hv
++    · intro n g fs i prev acc q k t c hr _ _ _ _ _ _ _ ihc ihr j v hj hv
++      by_cases h : j = i
++      · subst h; rw [hr] at hv; cases hv; simp [Value.ok, Value.allOk, ihc]
++      · exact ihr j v (by omega) hv
++  rw [enters_prime]; simp only [question, Value.ok, Value.allOk, key]; rfl
++
++/-! ## Each definition once true, once false -/
++
++example : PrimeNat 7 := by
++  refine ⟨by omega, fun d hd => ?_⟩
++  have := Nat.le_of_dvd (by omega) hd
++  have : ∀ d ≤ 7, d ∣ 7 → d = 1 ∨ d = 7 := by decide
++  exact this d (by omega) hd
++example : ¬ PrimeNat 0 ∧ ¬ PrimeNat 1 ∧ ¬ PrimeNat 9 :=
++  ⟨fun h => absurd h.1 (by omega), fun h => absurd h.1 (by omega), fun h => absurd (h.2 3 ⟨3, rfl⟩) (by omega)⟩
++
++/-- Certificates as the shelf writes them. -/
++def leaf : Value := .case ⟨"pcert", 2⟩ 0 .empty
++def node (g : Nat) (rows : List Value) : Value := .case ⟨"pcert", 2⟩ 1 (.tuple [.nat g, .tuple rows])
++def row (q k t : Nat) (c : Value) : Value := .tuple [.nat q, .nat k, .nat t, c]
++
++def cert3 : Value := node 2 [row 2 1 1 leaf]
++/-- The certificates of the shelf's input-1 and input-2. The second has a wrong t. -/
++def cert7 : Value := node 3 [row 2 1 3 leaf, row 3 1 2 cert3]
++def wrong7 : Value := node 3 [row 2 1 2 leaf, row 3 1 2 cert3]
++def cert1009 : Value := node 11 [row 2 4 504 leaf, row 3 2 336 cert3, row 7 1 144 cert7]
++
++theorem good3 : Good 3 cert3 :=
++  .node (by decide) (by decide) (by decide) (by decide) (.next rfl (by decide) (by decide) rfl (by decide) .leaf (by decide) .done) rfl
++theorem good7 : Good 7 cert7 :=
++  .node (by decide) (by decide) (by decide) (by decide) (.next rfl (by decide) (by decide) rfl (by decide) .leaf (by decide)
++    (.next rfl (by decide) (by decide) rfl (by decide) good3 (by decide) .done)) rfl
++theorem good1009 : Good 1009 cert1009 :=
++  .node (by decide) (by decide) (by decide) (by decide) (.next rfl (by decide) (by decide) rfl (by decide +kernel) .leaf (by decide)
++    (.next rfl (by decide) (by decide) rfl (by decide +kernel) good3 (by decide)
++      (.next rfl (by decide) (by decide) rfl (by decide +kernel) good7 (by decide) .done))) (by decide +kernel)
++
++/-- The two inputs of the shelf, computed step by step by the kernel, with the shelf's answers and prices. -/
++theorem returns7 : Returns program (question 7 cert7) yes ⟨8626, 630⟩ :=
++  returns_of_computed (n := 4900) (k := ⟨10000, 1000⟩) (by exact rfl)
++theorem refuses7 : Returns program (question 7 wrong7) (.case truth 0 .empty) ⟨1124, 86⟩ :=
++  returns_of_computed (n := 700) (k := ⟨10000, 1000⟩) (by exact rfl)
++example : ¬ Good 7 wrong7 := fun h => by
++  obtain ⟨_, h⟩ := accepts h
++  have := (Returns.unique h refuses7).1; simp [yes, truth] at this
++
++/-- For 1009 the run is too long for `examples/run.py`; the theorem answers without running. -/
++example : ∃ p, Returns program (question 1009 cert1009) yes p := accepts good1009
++example : PrimeNat 1009 := good_prime good1009
++/-- No certificate gets a yes for 8, with any allowance and any schedule. -/
++example (c : Value) : ¬ ∃ σ k o, Runs program σ (question 8 c) k o ∧ o.result = .returned yes := by
++  rintro ⟨σ, k, o, h, hy⟩
++  obtain ⟨n, c', e, hp⟩ := primeRun σ _ k o h hy
++  injection e with e; injection e with e; injection e with e
++  subst e
++  exact absurd (hp.2 2 ⟨4, rfl⟩) (by omega)
++
++end LoomE3.ShelfPrime
+diff --git a/reference/lean/E3-shelf/Shelf/Prime/Tree.lean b/reference/lean/E3-shelf/Shelf/Prime/Tree.lean
+new file mode 100644
+index 0000000..904f747
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Prime/Tree.lean
+@@ -0,0 +1,171 @@
++import Shelf.Prime.Arithmetic
++import Shelf.Prime.Lucas
++/-
++Which certificates `rows` and `prime` accept, first as equations of the program (`rows_iff`, `prime_iff`), then as `Good`: a certificate
++is accepted exactly if it is right, and a right one shows that its number is prime.
++-/
++namespace LoomE3.ShelfPrime
++
++theorem rows_def (vs) : program.value 8 vs = ev program.value vs rowsBody := value_plain rfl rfl
++theorem prime_def (vs) : program.value 9 vs = ev program.value vs primeBody := value_plain rfl rfl
++
++/-- The comparisons and guards of `rows` and `prime` as statements. -/
++macro "judge" loc:(Lean.Parser.Tactic.location)? : tactic => `(tactic| simp only [is_cmp not_yes_none,
++  is_test not_yes_none (mt is_some.1 not_yes_no), is_guard not_yes_none (mt is_some.1 not_yes_no), is_onCase not_yes_none,
++  is_some, not_yes_no, yes_yes, tag_lt, tag_eq, tag_gt, tag_le, tag_ne, tag_ge, length_nat, add_nat, sub_nat, Value.nat.injEq,
++  exists_and_left, exists_eq_left', exists_eq_left, and_false, and_true, false_or, or_false, Nat.zero_le, true_and,
++  Option.bind_some] $[$loc]?)
++
++/-- When `rows` accepts from row i on: at the end if the product is n − 1, and before it if row i is right and the rest is accepted. -/
++theorem rows_iff (n lim g : Nat) (fs : List Value) (i prev acc : Nat) (hn : 1 < n) (hg : g < n) (ha : acc ≤ lim) :
++    Is Yes (program.value 8 [.nat n, .nat lim, .nat g, .tuple fs, .nat i, .nat prev, .nat acc, .nat fs.length]) ↔
++      i = fs.length ∧ acc = lim ∨
++      ∃ q k t c, fs[i]? = some (.tuple [.nat q, .nat k, .nat t, c]) ∧ prev < q ∧ q < n ∧ 0 < k ∧ k ≤ lim ∧ 0 < t ∧ t ≤ lim ∧
++        q * t = lim ∧ Is Yes (program.value 9 [.nat q, c]) ∧ g ^ t % n ≠ 1 ∧ 0 < capped lim acc q k ∧
++        Is Yes (program.value 8 [.nat n, .nat lim, .nat g, .tuple fs, .nat (i + 1), .nat q, .nat (capped lim acc q k), .nat fs.length]) := by
++  rw [rows_def, rowsBody]
++  read
++  judge
++  by_cases hi : i < fs.length
++  · have hf : fs[i]? = some fs[i] := List.getElem?_eq_getElem hi
++    have hw : (getEvent (.tuple fs) (.nat i)).2 = fs[i] := by rw [get_nat, hf]; rfl
++    simp only [hw, hf, hi, Nat.ne_of_lt hi, false_and, or_false, false_or, true_and]
++    generalize fs[i] = w
++    constructor
++    · intro h
++      obtain ⟨_, ⟨vs, rfl, rfl⟩, h4, q, hq, k, hk, t, ht, h⟩ := h
++      obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d, vs = [a, b, c, d] := by
++        rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, vs⟩⟩⟩⟩⟩ <;> simp at h4 ⊢
++      cases hq; cases hk; cases ht
++      refine ⟨q, k, t, d, rfl, ?_⟩
++      simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ, mul_value] at h
++      judge at h
++      obtain ⟨hq, h⟩ := h
++      simp only [pow_value hg hn, prod_value lim acc q k ha (Nat.zero_lt_of_lt hq)] at h
++      judge at h
++      exact ⟨hq, h⟩
++    · rintro ⟨q, k, t, c, ⟨⟩, hq, h⟩
++      refine ⟨4, ⟨_, rfl, rfl⟩, rfl, ?_⟩
++      simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ, mul_value, pow_value hg hn,
++        prod_value lim acc q k ha (Nat.zero_lt_of_lt hq)]
++      judge
++      exact ⟨hq, h⟩
++  · simp [hi]
++
++/-- When `prime` accepts a certificate c for n. -/
++theorem prime_iff (n : Nat) (c : Value) : Is Yes (program.value 9 [.nat n, c]) ↔
++    n = 2 ∧ c = .case ⟨"pcert", 2⟩ 0 (.tuple []) ∨
++    ∃ g fs, c = .case ⟨"pcert", 2⟩ 1 (.tuple [.nat g, .tuple fs]) ∧ 2 < n ∧ 1 < g ∧ g < n ∧ 0 < fs.length ∧
++      Is Yes (program.value 8 [.nat n, .nat (n - 1), .nat g, .tuple fs, .nat 0, .nat 1, .nat 1, .nat fs.length]) ∧
++      g ^ (n - 1) % n = 1 := by
++  rw [prime_def, primeBody]
++  read
++  judge
++  constructor
++  · rintro ⟨h1, j, v, rfl, h⟩
++    split at h
++    · subst_vars
++      judge at h
++      obtain ⟨h2, _, ⟨vs, rfl, rfl⟩, h⟩ := h
++      exact .inl ⟨h2, by rw [List.length_eq_zero_iff.1 h]⟩
++    · split at h
++      · subst_vars
++        judge at h
++        obtain ⟨h2, _, ⟨vs, rfl, rfl⟩, hl, g, hg, h⟩ := h
++        obtain ⟨a, b, rfl⟩ : ∃ a b, vs = [a, b] := by
++          rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, vs⟩⟩⟩ <;> simp at hl ⊢
++        cases hg
++        simp only [get_first, get_second] at h
++        judge at h
++        obtain ⟨hg1, hgn, _, ⟨fs, rfl, rfl⟩, h⟩ := h
++        simp only [lengthEvent, pow_value hgn h1] at h
++        judge at h
++        obtain ⟨_, ⟨_, ⟨⟩, rfl⟩, h⟩ := h
++        exact .inr ⟨g, fs, rfl, h2, hg1, hgn, h⟩
++      · exact absurd h is_none
++  · rintro (⟨rfl, rfl⟩ | ⟨g, fs, rfl, h2, hg1, hgn, h⟩)
++    · refine ⟨by omega, 0, _, rfl, ?_⟩
++      simp only [ite_true]
++      judge
++      exact ⟨0, ⟨[], rfl, rfl⟩, rfl⟩
++    · refine ⟨by omega, 1, _, rfl, ?_⟩
++      simp only [Nat.reduceEqDiff, ite_true, ite_false, get_first, get_second, pow_value hgn (by omega : 1 < n)]
++      judge
++      exact ⟨h2, 2, ⟨_, rfl, rfl⟩, rfl, hg1, hgn, _, ⟨_, rfl, rfl⟩, _, ⟨_, rfl, rfl⟩, h⟩
++
++/-! ## Right certificates -/
++
++mutual
++/-- c is a right certificate for n. Either n = 2 and c is the leaf; or n > 2 and c holds a number g between 1 and n with
++g^(n−1) = 1 modulo n, and at least one row, all of them right. -/
++inductive Good : Nat → Value → Prop where
++  | leaf : Good 2 (.case ⟨"pcert", 2⟩ 0 (.tuple []))
++  | node {n g fs} : 2 < n → 1 < g → g < n → 0 < fs.length → GoodRows n g fs 0 1 1 → g ^ (n - 1) % n = 1 →
++      Good n (.case ⟨"pcert", 2⟩ 1 (.tuple [.nat g, .tuple fs]))
++/-- The rows fs from number i on are right, if `prev` was the last q and acc the product of the q^k before. A row is ⟨q, k, t, c⟩ with
++q·t = n − 1 and g^t ≠ 1 modulo n, and c is a right certificate for q. The q rise, and the product of all q^k is n − 1. -/
++inductive GoodRows : Nat → Nat → List Value → Nat → Nat → Nat → Prop where
++  | done {n g fs prev} : GoodRows n g fs fs.length prev (n - 1)
++  | next {n g fs i prev acc q k t c} : fs[i]? = some (.tuple [.nat q, .nat k, .nat t, c]) → prev < q → 0 < k → q * t = n - 1 →
++      g ^ t % n ≠ 1 → Good q c → acc * q ^ k ≤ n - 1 → GoodRows n g fs (i + 1) q (acc * q ^ k) → GoodRows n g fs i prev acc
++end
++
++/-- What the program tests beside this follows: q, k and t are less than n, and t and the product aren't 0. -/
++theorem row_bounds {n q k t acc : Nat} (hn : 1 < n) (hq : 1 < q) (ha : 0 < acc) (ht : q * t = n - 1) (hk : acc * q ^ k ≤ n - 1) :
++    q < n ∧ k ≤ n - 1 ∧ 0 < t ∧ t ≤ n - 1 ∧ 0 < acc * q ^ k := by
++  have h0 : 0 < t := Nat.pos_of_ne_zero fun h => by subst h; omega
++  have h1 : q * 1 ≤ q * t := Nat.mul_le_mul_left q h0
++  have h2 : 1 * t ≤ q * t := Nat.mul_le_mul_right t (by omega)
++  have h3 : k < q ^ k := Nat.lt_pow_self hq
++  have h4 : 1 * q ^ k ≤ acc * q ^ k := Nat.mul_le_mul_right _ ha
++  omega
++
++theorem rows_good {n g : Nat} {fs : List Value} (hn : 1 < n) (hg : g < n)
++    (child : ∀ q c, q < n → Is Yes (program.value 9 [.nat q, c]) → Good q c) (i prev acc : Nat) (hp : 0 < prev) (ha : acc ≤ n - 1)
++    (h : Is Yes (program.value 8 [.nat n, .nat (n - 1), .nat g, .tuple fs, .nat i, .nat prev, .nat acc, .nat fs.length])) :
++    GoodRows n g fs i prev acc := by
++  rcases (rows_iff n (n - 1) g fs i prev acc hn hg ha).1 h with ⟨rfl, rfl⟩ | ⟨q, k, t, c, hr, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
++  · exact .done
++  · have hi : i < fs.length := (List.getElem?_eq_some_iff.1 hr).1
++    have hc : acc * q ^ k ≤ n - 1 := by unfold capped at h10; split at h10 <;> omega
++    rw [show capped (n - 1) acc q k = acc * q ^ k from ite_eq_left hc] at h11
++    exact .next hr h1 h3 h7 h9 (child q c h2 h8) hc (rows_good hn hg child (i + 1) q _ (by omega) hc h11)
++termination_by fs.length - i
++
++theorem good_of_yes (n : Nat) (c : Value) (h : Is Yes (program.value 9 [.nat n, c])) : Good n c := by
++  rcases (prime_iff n c).1 h with ⟨rfl, rfl⟩ | ⟨g, fs, rfl, h1, h2, h3, h4, h5, h6⟩
++  · exact .leaf
++  · exact .node h1 h2 h3 h4 (rows_good (by omega) h3 (fun q c _ h => good_of_yes q c h) 0 1 1 (by omega) (by omega) h5) h6
++termination_by n
++
++/-- A right certificate shows that n is prime. -/
++theorem good_prime {n c} (h : Good n c) : PrimeNat n := by
++  refine Good.rec (motive_1 := fun n _ _ => PrimeNat n)
++    (motive_2 := fun n g _ _ _ acc _ => ∃ rs, (∀ r ∈ rs, FactorOK n g r) ∧ acc * product rs = n - 1) twoPrime ?_ ?_ ?_ h
++  · intro n g fs h1 _ _ _ _ h6 ⟨rs, hr, hp⟩
++    exact lucas (by omega) rs hr (by omega) h6
++  · intro n g fs prev; exact ⟨[], by simp, by simp [product]⟩
++  · intro n g fs i prev acc q k t c _ _ _ ht hu _ _ _ hq ⟨rs, hr, hp⟩
++    refine ⟨⟨q, k, t⟩ :: rs, fun r h => ?_, by rw [product, ← Nat.mul_assoc, hp]⟩
++    rcases List.mem_cons.1 h with rfl | h
++    · exact ⟨hq, ht, hu⟩
++    · exact hr r h
++
++/-- And `prime` accepts it. -/
++theorem yes_of_good {n c} (h : Good n c) : Is Yes (program.value 9 [.nat n, c]) := by
++  refine Good.rec (motive_1 := fun n c _ => Is Yes (program.value 9 [.nat n, c]))
++    (motive_2 := fun n g fs i prev acc _ => 1 < n → g < n → 0 < prev → 0 < acc → acc ≤ n - 1 →
++      Is Yes (program.value 8 [.nat n, .nat (n - 1), .nat g, .tuple fs, .nat i, .nat prev, .nat acc, .nat fs.length])) ?_ ?_ ?_ ?_ h
++  · exact (prime_iff _ _).2 (.inl ⟨rfl, rfl⟩)
++  · intro n g fs h1 h2 h3 h4 _ h6 ih
++    exact (prime_iff _ _).2 (.inr ⟨g, fs, rfl, h1, h2, h3, h4, ih (by omega) h3 (by omega) (by omega) (by omega), h6⟩)
++  · intro n g fs prev hn hg _ _ ha
++    exact (rows_iff _ _ _ _ _ _ _ hn hg ha).2 (.inl ⟨rfl, rfl⟩)
++  · intro n g fs i prev acc q k t c hr hp hk ht hu _ hc _ ihc ihr hn hg hp0 ha0 ha
++    obtain ⟨b1, b2, b3, b4, b5⟩ := row_bounds hn (by omega) ha0 ht hc
++    have e : capped (n - 1) acc q k = acc * q ^ k := ite_eq_left hc
++    refine (rows_iff _ _ _ _ _ _ _ hn hg ha).2 (.inr ⟨q, k, t, c, hr, hp, b1, hk, b2, b3, b4, ht, ihc, hu, ?_⟩)
++    rw [e]
++    exact ⟨b5, ihr hn hg (by omega) b5 hc⟩
++
++end LoomE3.ShelfPrime
