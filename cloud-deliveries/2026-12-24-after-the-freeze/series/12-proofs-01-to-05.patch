@@ -364,7 +364,7 @@ index cec8de109354b98756fce4b20e9c50f695b31068..d739e2f1baf74c0e910d7d7fa1b3e39c
  end ProofTools
  end LoomE3
 diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
-index 02864b3866a254fc264709307ae316ba7733b524..e26006cecdc7352a4c3784af052994f9c58a6a68 100644
+index edab00a236df45e864483dc43fd30af3e05fd7be..bc122bb587c7b4cc2f4499d5f580611b5bccce4c 100644
 --- a/reference/lean/E3-shelf/checks/Audit.lean
 +++ b/reference/lean/E3-shelf/checks/Audit.lean
 @@ -1,7 +1,7 @@
@@ -450,7 +450,7 @@ index 02864b3866a254fc264709307ae316ba7733b524..e26006cecdc7352a4c3784af052994f9
  /-! 06 -/
  example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (v : Value) (h : Runs ShelfDouble.program σ x k o) (hv : o.result = .returned v) :
      v = ShelfDouble.answer x := ShelfDouble.answerRun h hv
-@@ -338,7 +389,14 @@ example (t a k v rest : Value) (more : List Value) : rawWrites t (.case ⟨"list
+@@ -340,7 +391,14 @@ example (t a k v rest : Value) (more : List Value) : rawWrites t (.case ⟨"list
      rawReads t a (.case ⟨"list", 2⟩ 1 (.tuple (k :: rest :: more))) = (rawRead t k).bind (fun w => rawReads t (primEvent .add a w).2 rest) := ⟨rfl, rfl, rfl, rfl⟩
  end
  
@@ -466,7 +466,7 @@ index 02864b3866a254fc264709307ae316ba7733b524..e26006cecdc7352a4c3784af052994f9
  example (P : LoomE3.Program) (x v : Value) : P.value P.entry [x] = some v ↔ ∃ σ k o, Runs P σ x k o ∧ o.result = .returned v := value_iff_run
  example (P : LoomE3.Program) (σ : Schedule) (x v : Value) (k : Pair) (o : Outcome) (h : Runs P σ x k o) (hv : o.result = .returned v) :
      P.value P.entry [x] = some v := value_of_run h hv
-@@ -353,6 +411,11 @@ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+@@ -355,6 +413,11 @@ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
    logInfo m!"program: {file} is that of the theorems, {p.defs.length} definitions"
  
  run_cmd do
@@ -479,7 +479,7 @@ index 02864b3866a254fc264709307ae316ba7733b524..e26006cecdc7352a4c3784af052994f9
    same "07-exact-difference" ShelfDifference.program
    same "08-prime-proof-tree" ShelfPrime.program
 diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
-index 4b80574162720e8e434ecc5933422e6b9dc23b03..a4ccd990b7536558ce7b66746f4a2e96779f30da 100644
+index 7a86ed0ad28c8a602d03f39942d05553bada2882..ebd71621baf34371158131af6eb34e502497a97b 100644
 --- a/reference/lean/E3-shelf/checks/check.py
 +++ b/reference/lean/E3-shelf/checks/check.py
 @@ -12,6 +12,8 @@ from pathlib import Path
@@ -576,7 +576,7 @@ index 4b80574162720e8e434ecc5933422e6b9dc23b03..a4ccd990b7536558ce7b66746f4a2e96
      ("a proof is missing", "Shelf/Proved.lean", "  exact ShelfPell.smallest d a0 x y rs hr hy", "  sorry"),
      ("an axiom is added", "Shelf/Proved.lean", None, "\naxiom anything : False\n"),
      ("a false theorem goes in past the kernel", "Shelf/Walk/WalkMath.lean", "import Lean.Elab.Tactic.Omega\n",
-@@ -275,7 +348,8 @@ def faults(only=""):
+@@ -278,7 +351,8 @@ def faults(only=""):
                  f = Path(t) / file
                  doc = json.loads(f.read_text(encoding="utf-8"))
                  d, s = SHELF[file]
@@ -622,7 +622,7 @@ index c3afa847daf812e632d488dc2bc6bbb6170e29b2..b27c5dd2871b6f5192eacc42ec4a7c9e
  ## What is only compared
  
 diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
-index d294e89b061f410e2aa0bcd3a8329bb6dac0c6ef..02182b8cf8fb4734329df71f25d836a74ff3c0fc 100644
+index 33493b69df10912f476980eb65cdff6aa697b0fe..9b11379de3f1547ccdb38bb0de853977801759f2 100644
 --- a/reference/lean/E3/THEOREMS.md
 +++ b/reference/lean/E3/THEOREMS.md
 @@ -116,6 +116,7 @@ Each has a theorem `solves` of the form above.
@@ -1183,7 +1183,7 @@ index a9627bb702a03306c7fe64938581daa5e0e57ad8..b98e18d674febf2b500542f83665bc85
    same4 "10-pell-least-solution" LoomE4.ShelfPell.program
    same4 "13-code-distance" LoomE4.ShelfCode.program
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
-index bf5d8baf9daf262ae4740fb4f8fae77878459823..de3e39c64f2519bdcd17d17af389dd1079d44868 100644
+index 0c13a1c017b81fb6c98616034b5cffd4c792031b..468dd08b5d9b0ce8bf5ccf12725e2b3f87845da7 100644
 --- a/reference/lean/E4-shelf/checks/check.py
 +++ b/reference/lean/E4-shelf/checks/check.py
 @@ -17,8 +17,10 @@ PROGRAMS = {                                     # and in each one operation, as
@@ -1233,7 +1233,7 @@ index bf5d8baf9daf262ae4740fb4f8fae77878459823..de3e39c64f2519bdcd17d17af389dd10
      ("a yes of 16 no longer says prime, all proofs mended", "Shelf4/Proth/Proved.lean", "theorem prothRun", "theorem prothRunPrime", """
  theorem LoomE4.ProthShelf.prothRun {x : LoomE4.Value} {σ : LoomE4.Schedule} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs ProthGenerated.program σ x k o) (hr : o.result = .returned (.nat 1)) :
      ∃ n c e a : Nat, x = LoomE4.ProthShelf.input n c e a ∧ LoomE4.ProthShelf.Good n c e a :=
-@@ -303,7 +322,8 @@ def faults(only=""):
+@@ -306,7 +325,8 @@ def faults(only=""):
                  f = Path(t) / file
                  doc = json.loads(f.read_text(encoding="utf-8"))
                  d, s = {**DATA, **SHELF}[file]

@@ -25,7 +25,7 @@ index 0b2f1d426981500e0b79d053ac9219ef150482df..12657a0df630ba13314c9840c57fbf89
 +- What a proof file does to compiled files, or to Lean, while it is built: it can run any code. The check compares the sources before and after, no more. Whoever doesn't trust the author builds on a machine that is then thrown away.
 +- A changed file of the shelf together with a proof file that meddles with the audit: that comparison, unlike the fingerprints, runs beside the code of the proof files.
 diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
-index 5826f94c4ca70a3650a40b40ae71a6fcbac5345d..02864b3866a254fc264709307ae316ba7733b524 100644
+index 5826f94c4ca70a3650a40b40ae71a6fcbac5345d..edab00a236df45e864483dc43fd30af3e05fd7be 100644
 --- a/reference/lean/E3-shelf/checks/Audit.lean
 +++ b/reference/lean/E3-shelf/checks/Audit.lean
 @@ -1,11 +1,13 @@
@@ -75,8 +75,17 @@ index 5826f94c4ca70a3650a40b40ae71a6fcbac5345d..02864b3866a254fc264709307ae316ba
  
  /-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E3. -/
  
+@@ -164,6 +159,8 @@ example (v : Value) (σ : Schedule) (k : Pair) (o : Outcome) (hr : Runs shelf σ
+ example (d a0 x y : Nat) (rs : List Pell501.Row) (h : floorBound d a0) (hc : checkedRows d a0 (Pell.start a0) rs)
+     (hy : 0 < y) (hs : x * x = d * y * y + 1) (hl : ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X) :
+     ∃ p, Returns shelf (inputV d a0 x y rs) (.case ⟨"pell", 3⟩ 0 .empty) p := ShelfPell.acceptsLeast d a0 x y rs h hc hy hs hl
++example (v : Value) : shelf.value 6 [v] = some (.case ⟨"pell", 3⟩ 0 .empty) ↔
++    ∃ d a0 x y rs, v = inputV d a0 x y rs ∧ floorBound d a0 ∧ checkedRows d a0 (Pell.start a0) rs ∧ answer d a0 rs.length = (x, y) := ShelfPell.yes_iff v
+ example (d a0 : Nat) : floorBound d a0 ↔ a0 * a0 < d ∧ d < (a0 + 1) * (a0 + 1) := .rfl
+ example (d a0 x y : Nat) (rs : List Pell501.Row) : shelf.enters none (inputV d a0 x y rs) = true := ShelfProved.enters_pell d a0 x y rs
+ /-- The right first period: each row is right, none but the last has 1 in the middle, and the last is ⟨a0, 1, 2·a0⟩. -/
 diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
-index 737bf3a534165816429c43d64abbb7f63746de07..4b80574162720e8e434ecc5933422e6b9dc23b03 100644
+index 737bf3a534165816429c43d64abbb7f63746de07..7a86ed0ad28c8a602d03f39942d05553bada2882 100644
 --- a/reference/lean/E3-shelf/checks/check.py
 +++ b/reference/lean/E3-shelf/checks/check.py
 @@ -1,5 +1,5 @@
@@ -203,7 +212,17 @@ index 737bf3a534165816429c43d64abbb7f63746de07..4b80574162720e8e434ecc5933422e6b
      ("a value may come from a wrong branch", "Shelf/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
      ("the program of 06 in Lean calls every other pair a double", "Shelf/Double.lean", '(some (.lit (at_ "no") no))', '(some (.lit (at_ "no") yes))'),
      ("the theorem on 06 no longer says n = 2q", "Shelf/Double.lean", "∃ n q more, x = input n q more ∧ n = q + q :=\n  (yes_iff x).1 (answerRun h hy).symm",
-@@ -220,9 +285,14 @@ def faults(only=""):
+@@ -199,6 +264,9 @@ end LoomE3.TableShelf
+ def faults(only=""):
+     missed = 0
+     chosen = [f for f in FAULTS if only in f[0]]
++    if check(HERE, lambda x: None):              # else every fault would count as noticed
++        print("this folder fails as it is, so no fault was tried")
++        return 1
+     for title, file, old, new, *more in chosen:
+         with tempfile.TemporaryDirectory() as t:
+             place = copy(Path(t), True)
+@@ -220,9 +288,14 @@ def faults(only=""):
              said = []
              code = check(place, lambda x: said.extend(str(x).splitlines()))
              built = "mended" not in title or any(l.startswith("build: passed") for l in said)
@@ -303,7 +322,7 @@ index ec5d9fbdc40f8314a63d808c9e766297113babb1..c3afa847daf812e632d488dc2bc6bbb6
  
  `compare.py --evaluator PROGRAM` also asks a built reference evaluator, and with `--starts checks/programs.jsonl` it does so for the six programs; `checks/build_reference.py FOLDER` builds one on Linux with OCaml 4.14 or later. An evaluator that still has the earlier rule for names is compared with `e3run --earlier`. When the pages change: read the change, bring text and quotations up to it, then pin the new digests in `checks/pins.json`.
 diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
-index dd845f17cbf6fe3d07b0caa830bff460f19b0ced..d294e89b061f410e2aa0bcd3a8329bb6dac0c6ef 100644
+index dd845f17cbf6fe3d07b0caa830bff460f19b0ced..33493b69df10912f476980eb65cdff6aa697b0fe 100644
 --- a/reference/lean/E3/THEOREMS.md
 +++ b/reference/lean/E3/THEOREMS.md
 @@ -6,7 +6,7 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
@@ -315,6 +334,15 @@ index dd845f17cbf6fe3d07b0caa830bff460f19b0ced..d294e89b061f410e2aa0bcd3a8329bb6
  
  **2. The price does not depend on the allowance** (`price_independent`, `LoomE3/Allowance.lean`). If a program finishes on an input with one allowance and also with another, then both runs have the same result, the same events in the same order, and so the same price. This makes it possible to speak of *the* price of a program on an input.
  
+@@ -120,7 +120,7 @@ These are proved in a folder of their own, [../E3-shelf](../E3-shelf/README.md),
+ - 07, a difference that must exist: on every input, if the allowance covers the price and the run isn't interrupted, the ending, which is a − b or a failure, and the exact price; with any other allowance the run is refused (`ShelfDifference.everyRun`, `whole`).
+ - 08, a certificate that a number is prime: if a run on any input returns `prime.0(⟨⟩)`, the input was a question about a number n, and n is prime (`ShelfPrime.primeRun`). A right certificate gets this answer from every allowance that covers the price of its run, which isn't named (`ShelfPrime.accepts`).
+ - 09, the shortest walk: on an input of the documented form a yes means that no walk is cheaper than the submitted one, that there is no walk, or that there are walks cheaper than any bound (`ShortestShelf.shelfShortestRun`, `shelfNoPathRun`, `shelfNegativeRun`).
+-- 10, the least Pell solution: if a run on any input returns `pell.0(⟨⟩)`, the input was ⟨d, x, y, 0, a0, rows⟩, and x and y are the least solution (`ShelfPell.everyRun`).
++- 10, the least Pell solution: if a run on any input returns `pell.0(⟨⟩)`, the input was ⟨d, x, y, 0, a0, rows⟩, and x and y are the least solution of x² = d·y² + 1 in positive whole numbers (`ShelfPell.everyRun`).
+ - 11, a rotation system: if a run on any input returns `planar.0(⟨⟩)`, the input was a question about a graph, together with an order of the edges around each point that fits the graph and in which points − edges + faces is 2 for each connected part that has an edge (`ShelfPlanar.rotationRun`). **Not proved:** that such a graph can be drawn in the plane without crossings. That is a classical theorem and isn't in Lean.
+ - 12, a polynomial without factors: if a run on any input returns `answer.1(⟨⟩)` or `answer.2(⟨⟩)`, the input was a question about a polynomial with whole coefficients whose last one is 1, and it is irreducible over the rational numbers (`ShelfPoly.irreducibleRun`).
+ - 13, the least distance of a binary code: if a run on any input returns `code.0(⟨⟩)`, the input was a question about a code and a number d, and d is the code's least distance (`ShelfCode.distanceRun`).
 diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
 index dcc7739ccfbc314f2db21a0a7c15ff86900429f7..fc0960c712c0fa4585c093eb6ac45ab58e137087 100644
 --- a/reference/lean/E3/checks/Audit.lean

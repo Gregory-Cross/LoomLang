@@ -578,10 +578,10 @@ index 0000000000000000000000000000000000000000..a9627bb702a03306c7fe64938581daa5
 +  logInfo m!"one definition: 13 differs from the program of edition 3 in xor only"
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..bf5d8baf9daf262ae4740fb4f8fae77878459823
+index 0000000000000000000000000000000000000000..0c13a1c017b81fb6c98616034b5cffd4c792031b
 --- /dev/null
 +++ b/reference/lean/E4-shelf/checks/check.py
-@@ -0,0 +1,340 @@
+@@ -0,0 +1,343 @@
 +#!/usr/bin/env python3
 +"""The check of this folder: it builds without a warning, on Lean's three axioms, about the programs of its data folder, and nothing under its theorems moved.
 +
@@ -694,11 +694,11 @@ index 0000000000000000000000000000000000000000..bf5d8baf9daf262ae4740fb4f8fae778
 +        ("Shelf4/Rows/Existence.lean", "have hinc : Inconsistent n (ts", "have hinc : Inconsistent0 n (ts"),
 +        ("Shelf4/Rows/Whole.lean", "    RowsMath.Inconsistent n rs ↔ ∃ w", "    RowsMath.Inconsistent0 n rs ↔ ∃ w"),
 +        ("Shelf4/Rows/Whole.lean", "exact contradiction_sound n rs w", "exact contradiction_sound0 n rs w")], None),
-+    ("in 17 a system without a solution may lack a certificate, all proofs mended", "Shelf4/Rows/Existence.lean", [
++    ("in 17 the certificate of a system without a solution may be too long, all proofs mended", "Shelf4/Rows/Existence.lean", [
 +        ("Shelf4/Rows/Existence.lean", "theorem inconsistent_has_combination", "theorem has_combination"),
 +        ("Shelf4/Rows/Existence.lean", "end RowsMath", "theorem inconsistent_has_combination (n : Nat) (rs : List Nat) (hr : ∀ r ∈ rs, r < 2^(n+1)) (h : Inconsistent n rs) :\n    ∃ y, combine rs y = 2^n := let ⟨y, _, h⟩ := has_combination n rs hr h; ⟨y, h⟩\nend RowsMath"),
 +        ("Shelf4/Rows/Whole.lean", "RowsMath.inconsistent_has_combination", "RowsMath.has_combination")], None),
-+    ("the allowance of 17 is only said to exist, all proofs mended", "Shelf4/Rows/Allowance.lean", r"theorem enough_unsat", r"theorem enough_unsat_formula", """
++    ("the allowance of 17 is larger than the page says, and the run needn't be the only one, all proofs mended", "Shelf4/Rows/Allowance.lean", r"theorem enough_unsat", r"theorem enough_unsat_formula", """
 +open LoomE4 LoomE4.ShelfRows RowsMath Classical in
 +theorem LoomE4.ShelfRows.Price.enough_unsat (n:Nat) (rs:List Nat) (w b:Nat) (hv:Valid n rs) (hw:w<2^rs.length) (k:Pair) (hk:LoomE4.ShelfRows.Price.grant n rs.length (b+1)≤k):
 +    ∃ o, Runs program none (question n rs 1 w) k o ∧ o.result=.returned (if combine rs w=2^n then yesUnsat else no) :=
@@ -868,6 +868,9 @@ index 0000000000000000000000000000000000000000..bf5d8baf9daf262ae4740fb4f8fae778
 +def faults(only=""):
 +    missed = 0
 +    chosen = [f for f in FAULTS if only in f[0]]
++    if check(HERE, lambda x: None):              # else every fault would count as noticed
++        print("this folder fails as it is, so no fault was tried")
++        return 1
 +    for title, file, old, new, *more in chosen:
 +        with tempfile.TemporaryDirectory() as t:
 +            place = copy(Path(t), True)
@@ -990,7 +993,7 @@ index 0000000000000000000000000000000000000000..aca833b9ba6a9c5c6871a54de31133dc
 +PellBoth.same_yes dcd9c52024c6c0e34d374df57aa03a0fc4a0fef98c7ed0860959e69dbf6cfcea
 +RowsMath.inconsistent_has_combination 750dede8b6f841636c2300050207b47f52378730ccfad66219a7c69920f8ded2
 diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
-index fdb8ea5d7ed3827bc55085471247dd440bb29282..acf492c752fed9d35f07840a19fc5682ba11e4c8 100644
+index fdb8ea5d7ed3827bc55085471247dd440bb29282..aae2cb870afca8bd939a341f0a74ca032c2f9257 100644
 --- a/reference/lean/E4/THEOREMS.md
 +++ b/reference/lean/E4/THEOREMS.md
 @@ -6,7 +6,7 @@ All statements hold for all programs, inputs and allowances. They hold with an i
@@ -1011,7 +1014,7 @@ index fdb8ea5d7ed3827bc55085471247dd440bb29282..acf492c752fed9d35f07840a19fc5682
 +These are proved in a folder of their own, [../E4-shelf](../E4-shelf/README.md), which has the statements in full and its own check. The first three hold for a run on any input, with any allowance and any schedule.
 +
 +34. **A certificate that a number is prime**, program 08 (`ShelfPrime.primeRun`). If a run returns `prime.0(⟨⟩)`, the input was a question about a number n, and n is prime.
-+35. **The least Pell solution**, program 10 (`ShelfPell.smallestRun`). If a run returns `pell.0(⟨⟩)`, the input was ⟨d, x, y, 0, a0, rows⟩, and x and y are the least solution of x² = d·y² + 1.
++35. **The least Pell solution**, program 10 (`ShelfPell.smallestRun`). If a run returns `pell.0(⟨⟩)`, the input was ⟨d, x, y, 0, a0, rows⟩, and x and y are the least solution of x² = d·y² + 1 in positive whole numbers.
 +36. **The least distance of a binary code**, program 13 (`ShelfCode.distanceRun`). If a run returns `code.0(⟨⟩)`, the input was a question about a code and a number d, and d is the code's least distance.
 +37. **What program 08 may cost** (`Cost.enough`). An allowance that covers a formula in the size of the input is enough for every input that the edition lets in: without a schedule the run returns, and with the yes exactly if the certificate is right.
 +38. **The same inputs get a yes on both editions**, for each of the three programs (`BothEditions.same_yes`, `PellBoth.same_yes`, `CodeBoth.same_yes`), each with some allowance and some schedule.
