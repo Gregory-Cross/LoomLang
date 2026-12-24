@@ -1,0 +1,217 @@
+import Controls619
+namespace LoomE4.SmallText619
+set_option maxRecDepth 10000
+set_option maxHeartbeats 20000000
+def rootDebit (o : Outcome) : Pair := match o.trace.find? (fun e=>decide (e.site=s "r")) with | some e=>⟨e.work,e.cons⟩ | none=>⟨0,0⟩
+def cause (o : Outcome) : String := match o.result with | .interrupted i _=>i.cause | _=>""
+def p00:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r00:Outcome := p00.text.run (none) 5 ⟨100,20⟩
+theorem step_match00: runFor p00.program (none) 40 (start (.nat 5) ⟨100,20⟩)=some r00 := by rfl
+theorem forecast00: total r00.trace=⟨36,3⟩ ∧ r00.trace.length=4 ∧ r00.bal=⟨64,17⟩ ∧ rootDebit r00=⟨33,3⟩ ∧
+ code r00.result=8 := by decide +kernel
+def p01:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r01:Outcome := p01.text.run (none) 5 ⟨36,3⟩
+theorem step_match01: runFor p01.program (none) 40 (start (.nat 5) ⟨36,3⟩)=some r01 := by rfl
+theorem forecast01: total r01.trace=⟨36,3⟩ ∧ r01.trace.length=4 ∧ r01.bal=⟨0,0⟩ ∧ rootDebit r01=⟨33,3⟩ ∧
+ code r01.result=8 := by decide +kernel
+def p02:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r02:Outcome := p02.text.run (none) 5 ⟨35,3⟩
+theorem step_match02: runFor p02.program (none) 40 (start (.nat 5) ⟨35,3⟩)=some r02 := by rfl
+theorem forecast02: total r02.trace=⟨3,0⟩ ∧ r02.trace.length=3 ∧ r02.bal=⟨32,3⟩ ∧ rootDebit r02=⟨0,0⟩ ∧
+ cutCode r02.result=1 := by decide +kernel
+def p03:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r03:Outcome := p03.text.run (none) 5 ⟨36,2⟩
+theorem step_match03: runFor p03.program (none) 40 (start (.nat 5) ⟨36,2⟩)=some r03 := by rfl
+theorem forecast03: total r03.trace=⟨3,0⟩ ∧ r03.trace.length=3 ∧ r03.bal=⟨33,2⟩ ∧ rootDebit r03=⟨0,0⟩ ∧
+ cutCode r03.result=2 := by decide +kernel
+def p04:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r04:Outcome := p04.text.run (none) 5 ⟨35,2⟩
+theorem step_match04: runFor p04.program (none) 40 (start (.nat 5) ⟨35,2⟩)=some r04 := by rfl
+theorem forecast04: total r04.trace=⟨3,0⟩ ∧ r04.trace.length=3 ∧ r04.bal=⟨32,2⟩ ∧ rootDebit r04=⟨0,0⟩ ∧
+ cutCode r04.result=1 := by decide +kernel
+def p05:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r05:Outcome := p05.text.run (none) 5 ⟨0,20⟩
+theorem step_match05: runFor p05.program (none) 40 (start (.nat 5) ⟨0,20⟩)=some r05 := by rfl
+theorem forecast05: total r05.trace=⟨0,0⟩ ∧ r05.trace.length=0 ∧ r05.bal=⟨0,20⟩ ∧ rootDebit r05=⟨0,0⟩ ∧
+ cutCode r05.result=1 := by decide +kernel
+def p06:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r06:Outcome := p06.text.run (none) 5 ⟨1,20⟩
+theorem step_match06: runFor p06.program (none) 40 (start (.nat 5) ⟨1,20⟩)=some r06 := by rfl
+theorem forecast06: total r06.trace=⟨1,0⟩ ∧ r06.trace.length=1 ∧ r06.bal=⟨0,20⟩ ∧ rootDebit r06=⟨0,0⟩ ∧
+ cutCode r06.result=1 := by decide +kernel
+def p07:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r07:Outcome := p07.text.run (none) 5 ⟨2,20⟩
+theorem step_match07: runFor p07.program (none) 40 (start (.nat 5) ⟨2,20⟩)=some r07 := by rfl
+theorem forecast07: total r07.trace=⟨2,0⟩ ∧ r07.trace.length=2 ∧ r07.bal=⟨0,20⟩ ∧ rootDebit r07=⟨0,0⟩ ∧
+ cutCode r07.result=1 := by decide +kernel
+def p08:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r08:Outcome := p08.text.run (some ⟨s "r",1,.beforeQuote,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match08: runFor p08.program (some ⟨s "r",1,.beforeQuote,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r08 := by rfl
+theorem forecast08: total r08.trace=⟨3,0⟩ ∧ r08.trace.length=3 ∧ r08.bal=⟨97,20⟩ ∧ rootDebit r08=⟨0,0⟩ ∧
+ cause r08="test interruption" := by decide +kernel
+def p09:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r09:Outcome := p09.text.run (some ⟨s "r",1,.hold,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match09: runFor p09.program (some ⟨s "r",1,.hold,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r09 := by rfl
+theorem forecast09: total r09.trace=⟨3,0⟩ ∧ r09.trace.length=3 ∧ r09.bal=⟨97,20⟩ ∧ rootDebit r09=⟨0,0⟩ ∧
+ cause r09="test interruption" := by decide +kernel
+def p10:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r10:Outcome := p10.text.run (some ⟨s "r",1,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match10: runFor p10.program (some ⟨s "r",1,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r10 := by rfl
+theorem forecast10: total r10.trace=⟨36,3⟩ ∧ r10.trace.length=4 ∧ r10.bal=⟨64,17⟩ ∧ rootDebit r10=⟨33,3⟩ ∧
+ cause r10="test interruption" := by decide +kernel
+def p11:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r11:Outcome := p11.text.run (some ⟨s "a",1,.beforeQuote,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match11: runFor p11.program (some ⟨s "a",1,.beforeQuote,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r11 := by rfl
+theorem forecast11: total r11.trace=⟨1,0⟩ ∧ r11.trace.length=1 ∧ r11.bal=⟨99,20⟩ ∧ rootDebit r11=⟨0,0⟩ ∧
+ cause r11="test interruption" := by decide +kernel
+def p12:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r12:Outcome := p12.text.run (some ⟨s "entry",1,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match12: runFor p12.program (some ⟨s "entry",1,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r12 := by rfl
+theorem forecast12: total r12.trace=⟨1,0⟩ ∧ r12.trace.length=1 ∧ r12.bal=⟨99,20⟩ ∧ rootDebit r12=⟨0,0⟩ ∧
+ cause r12="test interruption" := by decide +kernel
+def p13:Source := ⟨"d",s "r",.input (s "a"),.literal (s "b") 2⟩
+def r13:Outcome := p13.text.run (some ⟨s "r",2,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match13: runFor p13.program (some ⟨s "r",2,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r13 := by rfl
+theorem forecast13: total r13.trace=⟨36,3⟩ ∧ r13.trace.length=4 ∧ r13.bal=⟨64,17⟩ ∧ rootDebit r13=⟨33,3⟩ ∧
+ code r13.result=8 := by decide +kernel
+def p14:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r14:Outcome := p14.text.run (none) 5 ⟨100,20⟩
+theorem step_match14: runFor p14.program (none) 40 (start (.nat 5) ⟨100,20⟩)=some r14 := by rfl
+theorem forecast14: total r14.trace=⟨36,3⟩ ∧ r14.trace.length=4 ∧ r14.bal=⟨64,17⟩ ∧ rootDebit r14=⟨33,3⟩ ∧
+ code r14.result=8 := by decide +kernel
+def p15:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r15:Outcome := p15.text.run (none) 5 ⟨36,3⟩
+theorem step_match15: runFor p15.program (none) 40 (start (.nat 5) ⟨36,3⟩)=some r15 := by rfl
+theorem forecast15: total r15.trace=⟨36,3⟩ ∧ r15.trace.length=4 ∧ r15.bal=⟨0,0⟩ ∧ rootDebit r15=⟨33,3⟩ ∧
+ code r15.result=8 := by decide +kernel
+def p16:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r16:Outcome := p16.text.run (none) 5 ⟨35,3⟩
+theorem step_match16: runFor p16.program (none) 40 (start (.nat 5) ⟨35,3⟩)=some r16 := by rfl
+theorem forecast16: total r16.trace=⟨3,0⟩ ∧ r16.trace.length=3 ∧ r16.bal=⟨32,3⟩ ∧ rootDebit r16=⟨0,0⟩ ∧
+ cutCode r16.result=1 := by decide +kernel
+def p17:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r17:Outcome := p17.text.run (none) 5 ⟨36,2⟩
+theorem step_match17: runFor p17.program (none) 40 (start (.nat 5) ⟨36,2⟩)=some r17 := by rfl
+theorem forecast17: total r17.trace=⟨3,0⟩ ∧ r17.trace.length=3 ∧ r17.bal=⟨33,2⟩ ∧ rootDebit r17=⟨0,0⟩ ∧
+ cutCode r17.result=2 := by decide +kernel
+def p18:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r18:Outcome := p18.text.run (none) 5 ⟨35,2⟩
+theorem step_match18: runFor p18.program (none) 40 (start (.nat 5) ⟨35,2⟩)=some r18 := by rfl
+theorem forecast18: total r18.trace=⟨3,0⟩ ∧ r18.trace.length=3 ∧ r18.bal=⟨32,2⟩ ∧ rootDebit r18=⟨0,0⟩ ∧
+ cutCode r18.result=1 := by decide +kernel
+def p19:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r19:Outcome := p19.text.run (none) 5 ⟨0,20⟩
+theorem step_match19: runFor p19.program (none) 40 (start (.nat 5) ⟨0,20⟩)=some r19 := by rfl
+theorem forecast19: total r19.trace=⟨0,0⟩ ∧ r19.trace.length=0 ∧ r19.bal=⟨0,20⟩ ∧ rootDebit r19=⟨0,0⟩ ∧
+ cutCode r19.result=1 := by decide +kernel
+def p20:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r20:Outcome := p20.text.run (none) 5 ⟨1,20⟩
+theorem step_match20: runFor p20.program (none) 40 (start (.nat 5) ⟨1,20⟩)=some r20 := by rfl
+theorem forecast20: total r20.trace=⟨1,0⟩ ∧ r20.trace.length=1 ∧ r20.bal=⟨0,20⟩ ∧ rootDebit r20=⟨0,0⟩ ∧
+ cutCode r20.result=1 := by decide +kernel
+def p21:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r21:Outcome := p21.text.run (none) 5 ⟨2,20⟩
+theorem step_match21: runFor p21.program (none) 40 (start (.nat 5) ⟨2,20⟩)=some r21 := by rfl
+theorem forecast21: total r21.trace=⟨2,0⟩ ∧ r21.trace.length=2 ∧ r21.bal=⟨0,20⟩ ∧ rootDebit r21=⟨0,0⟩ ∧
+ cutCode r21.result=1 := by decide +kernel
+def p22:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r22:Outcome := p22.text.run (some ⟨s "r",1,.beforeQuote,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match22: runFor p22.program (some ⟨s "r",1,.beforeQuote,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r22 := by rfl
+theorem forecast22: total r22.trace=⟨3,0⟩ ∧ r22.trace.length=3 ∧ r22.bal=⟨97,20⟩ ∧ rootDebit r22=⟨0,0⟩ ∧
+ cause r22="test interruption" := by decide +kernel
+def p23:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r23:Outcome := p23.text.run (some ⟨s "r",1,.hold,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match23: runFor p23.program (some ⟨s "r",1,.hold,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r23 := by rfl
+theorem forecast23: total r23.trace=⟨3,0⟩ ∧ r23.trace.length=3 ∧ r23.bal=⟨97,20⟩ ∧ rootDebit r23=⟨0,0⟩ ∧
+ cause r23="test interruption" := by decide +kernel
+def p24:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r24:Outcome := p24.text.run (some ⟨s "r",1,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match24: runFor p24.program (some ⟨s "r",1,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r24 := by rfl
+theorem forecast24: total r24.trace=⟨36,3⟩ ∧ r24.trace.length=4 ∧ r24.bal=⟨64,17⟩ ∧ rootDebit r24=⟨33,3⟩ ∧
+ cause r24="test interruption" := by decide +kernel
+def p25:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r25:Outcome := p25.text.run (some ⟨s "a",1,.beforeQuote,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match25: runFor p25.program (some ⟨s "a",1,.beforeQuote,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r25 := by rfl
+theorem forecast25: total r25.trace=⟨1,0⟩ ∧ r25.trace.length=1 ∧ r25.bal=⟨99,20⟩ ∧ rootDebit r25=⟨0,0⟩ ∧
+ cause r25="test interruption" := by decide +kernel
+def p26:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r26:Outcome := p26.text.run (some ⟨s "entry",1,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match26: runFor p26.program (some ⟨s "entry",1,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r26 := by rfl
+theorem forecast26: total r26.trace=⟨1,0⟩ ∧ r26.trace.length=1 ∧ r26.bal=⟨99,20⟩ ∧ rootDebit r26=⟨0,0⟩ ∧
+ cause r26="test interruption" := by decide +kernel
+def p27:Source := ⟨"d",s "r",.literal (s "a") 2,.input (s "b")⟩
+def r27:Outcome := p27.text.run (some ⟨s "r",2,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match27: runFor p27.program (some ⟨s "r",2,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r27 := by rfl
+theorem forecast27: total r27.trace=⟨36,3⟩ ∧ r27.trace.length=4 ∧ r27.bal=⟨64,17⟩ ∧ rootDebit r27=⟨33,3⟩ ∧
+ code r27.result=8 := by decide +kernel
+def p28:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r28:Outcome := p28.text.run (none) 5 ⟨100,20⟩
+theorem step_match28: runFor p28.program (none) 40 (start (.nat 5) ⟨100,20⟩)=some r28 := by rfl
+theorem forecast28: total r28.trace=⟨41,4⟩ ∧ r28.trace.length=4 ∧ r28.bal=⟨59,16⟩ ∧ rootDebit r28=⟨38,4⟩ ∧
+ code r28.result=11 := by decide +kernel
+def p29:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r29:Outcome := p29.text.run (none) 5 ⟨41,4⟩
+theorem step_match29: runFor p29.program (none) 40 (start (.nat 5) ⟨41,4⟩)=some r29 := by rfl
+theorem forecast29: total r29.trace=⟨41,4⟩ ∧ r29.trace.length=4 ∧ r29.bal=⟨0,0⟩ ∧ rootDebit r29=⟨38,4⟩ ∧
+ code r29.result=11 := by decide +kernel
+def p30:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r30:Outcome := p30.text.run (none) 5 ⟨40,4⟩
+theorem step_match30: runFor p30.program (none) 40 (start (.nat 5) ⟨40,4⟩)=some r30 := by rfl
+theorem forecast30: total r30.trace=⟨3,0⟩ ∧ r30.trace.length=3 ∧ r30.bal=⟨37,4⟩ ∧ rootDebit r30=⟨0,0⟩ ∧
+ cutCode r30.result=1 := by decide +kernel
+def p31:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r31:Outcome := p31.text.run (none) 5 ⟨41,3⟩
+theorem step_match31: runFor p31.program (none) 40 (start (.nat 5) ⟨41,3⟩)=some r31 := by rfl
+theorem forecast31: total r31.trace=⟨3,0⟩ ∧ r31.trace.length=3 ∧ r31.bal=⟨38,3⟩ ∧ rootDebit r31=⟨0,0⟩ ∧
+ cutCode r31.result=2 := by decide +kernel
+def p32:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r32:Outcome := p32.text.run (none) 5 ⟨40,3⟩
+theorem step_match32: runFor p32.program (none) 40 (start (.nat 5) ⟨40,3⟩)=some r32 := by rfl
+theorem forecast32: total r32.trace=⟨3,0⟩ ∧ r32.trace.length=3 ∧ r32.bal=⟨37,3⟩ ∧ rootDebit r32=⟨0,0⟩ ∧
+ cutCode r32.result=1 := by decide +kernel
+def p33:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r33:Outcome := p33.text.run (none) 5 ⟨0,20⟩
+theorem step_match33: runFor p33.program (none) 40 (start (.nat 5) ⟨0,20⟩)=some r33 := by rfl
+theorem forecast33: total r33.trace=⟨0,0⟩ ∧ r33.trace.length=0 ∧ r33.bal=⟨0,20⟩ ∧ rootDebit r33=⟨0,0⟩ ∧
+ cutCode r33.result=1 := by decide +kernel
+def p34:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r34:Outcome := p34.text.run (none) 5 ⟨1,20⟩
+theorem step_match34: runFor p34.program (none) 40 (start (.nat 5) ⟨1,20⟩)=some r34 := by rfl
+theorem forecast34: total r34.trace=⟨1,0⟩ ∧ r34.trace.length=1 ∧ r34.bal=⟨0,20⟩ ∧ rootDebit r34=⟨0,0⟩ ∧
+ cutCode r34.result=1 := by decide +kernel
+def p35:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r35:Outcome := p35.text.run (none) 5 ⟨2,20⟩
+theorem step_match35: runFor p35.program (none) 40 (start (.nat 5) ⟨2,20⟩)=some r35 := by rfl
+theorem forecast35: total r35.trace=⟨2,0⟩ ∧ r35.trace.length=2 ∧ r35.bal=⟨0,20⟩ ∧ rootDebit r35=⟨0,0⟩ ∧
+ cutCode r35.result=1 := by decide +kernel
+def p36:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r36:Outcome := p36.text.run (some ⟨s "r",1,.beforeQuote,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match36: runFor p36.program (some ⟨s "r",1,.beforeQuote,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r36 := by rfl
+theorem forecast36: total r36.trace=⟨3,0⟩ ∧ r36.trace.length=3 ∧ r36.bal=⟨97,20⟩ ∧ rootDebit r36=⟨0,0⟩ ∧
+ cause r36="test interruption" := by decide +kernel
+def p37:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r37:Outcome := p37.text.run (some ⟨s "r",1,.hold,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match37: runFor p37.program (some ⟨s "r",1,.hold,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r37 := by rfl
+theorem forecast37: total r37.trace=⟨3,0⟩ ∧ r37.trace.length=3 ∧ r37.bal=⟨97,20⟩ ∧ rootDebit r37=⟨0,0⟩ ∧
+ cause r37="test interruption" := by decide +kernel
+def p38:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r38:Outcome := p38.text.run (some ⟨s "r",1,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match38: runFor p38.program (some ⟨s "r",1,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r38 := by rfl
+theorem forecast38: total r38.trace=⟨41,4⟩ ∧ r38.trace.length=4 ∧ r38.bal=⟨59,16⟩ ∧ rootDebit r38=⟨38,4⟩ ∧
+ cause r38="test interruption" := by decide +kernel
+def p39:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r39:Outcome := p39.text.run (some ⟨s "a",1,.beforeQuote,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match39: runFor p39.program (some ⟨s "a",1,.beforeQuote,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r39 := by rfl
+theorem forecast39: total r39.trace=⟨1,0⟩ ∧ r39.trace.length=1 ∧ r39.bal=⟨99,20⟩ ∧ rootDebit r39=⟨0,0⟩ ∧
+ cause r39="test interruption" := by decide +kernel
+def p40:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r40:Outcome := p40.text.run (some ⟨s "entry",1,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match40: runFor p40.program (some ⟨s "entry",1,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r40 := by rfl
+theorem forecast40: total r40.trace=⟨1,0⟩ ∧ r40.trace.length=1 ∧ r40.bal=⟨99,20⟩ ∧ rootDebit r40=⟨0,0⟩ ∧
+ cause r40="test interruption" := by decide +kernel
+def p41:Source := ⟨"d",s "r",.input (s "a"),.input (s "b")⟩
+def r41:Outcome := p41.text.run (some ⟨s "r",2,.commit,"test interruption"⟩) 5 ⟨100,20⟩
+theorem step_match41: runFor p41.program (some ⟨s "r",2,.commit,"test interruption"⟩) 40 (start (.nat 5) ⟨100,20⟩)=some r41 := by rfl
+theorem forecast41: total r41.trace=⟨41,4⟩ ∧ r41.trace.length=4 ∧ r41.bal=⟨59,16⟩ ∧ rootDebit r41=⟨38,4⟩ ∧
+ code r41.result=11 := by decide +kernel
+end LoomE4.SmallText619
