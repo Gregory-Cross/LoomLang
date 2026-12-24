@@ -96,6 +96,6 @@ Set-Location ..\..\..
 git status --short
 ```
 
-Expected: `8 of 8 faults noticed` (FAULTTIME), then nothing.
+Expected: `8 of 8 faults noticed` (two minutes on Linux), then nothing.
 
 **11. Publish** only when all of this is so and the owner has said yes: `git push origin main`. Before the push, `git reset --keep 875e89adacfd5bb1d9f25c46ac66f5e5d81348d2` takes the six commits back.
