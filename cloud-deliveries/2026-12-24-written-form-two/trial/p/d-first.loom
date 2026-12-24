@@ -1,0 +1,14 @@
+edition 4
+
+# how many of 1, ..., n divide n; d counts down from n
+
+main(n) = count(n, n, 0)
+
+count(n, d, found) =
+  if d = 0 then found
+  let qr = divmod(n, d)
+  if qr[1] = 0 then count(n, d - 1, found + 1)
+  count(n, d - 1, found)
+
+input 12
+grant 20000 2000

@@ -1,0 +1,15 @@
+edition 4
+
+# number of divisors: add 1 for each i in 1, ..., n that divides n
+
+main(n) = divisors(n, n)
+
+# how many of 1, ..., i divide n
+divisors(n, i) =
+  if i = 0 then 0
+  let p = divmod(n, i)
+  let one = if p[1] = 0 then 1 else 0
+  divisors(n, i - 1) + one
+
+input 12
+grant 10000 2000

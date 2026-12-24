@@ -1,0 +1,60 @@
+inner case in outer column   ('3', [4, 0])
+arms left of case            ('2', [3, 0])
+let value in let column      ('2', [29, 2])
+nested let same col          ('2', [4, 0])
+then-part in if column       ('1', [40, 2])
+minus begins a line          ('4', [35, 3])
+plus after guard             ('8', [61, 6])
+semicolons let guard         ('11', [78, 6])
+dangling via let             ('3', [62, 4])
+dangling via label           ('3', [61, 4])
+close bracket col 1          refused: line 3: expected , or ), but the line ends
+is across to col1            ('1', [3, 0])
+constant across              ('5', [2, 0])
+input = 5                    ('3', [2, 0])
+edition = 4                  ('9', [41, 4])
+param called body            refused: line 1: body is a parameter already; each name stands for one thing in main, and body is my name for all that stands after the =
+let called body              refused: line 3: body is the site of line 2 already; each name stands for one thing in main, and body is my name for all that stands after the =
+x.0 for t[0]                 refused: line 1: the choice t is not declared; write  choice t 2  with the number of its cases
+(a, b)                       refused: line 1: expected ) for the ( of line 1, found ,
+case 0b0011                  EVALUATOR REFUSES program: noncanonical high zero at /pool/m/2/3
+
+case 0b0                     ('0', [2, 0])
+forward const                ('"⟨1⟩"', [2, 0])
+choice 0                     ('5', [2, 0])
+choice huge                  ('"leaf.99999999999999999999(⟨⟩)"', [2, 0])
+def with a dot               EVALUATOR REFUSES program: definition name "a.b" at /program/definitions/a.b
+
+param with a dot             EVALUATOR REFUSES program: parameter name "a.b" in main at /program/definitions/main/parameters/0
+
+const with a dot             ('3', [2, 0])
+rule after catch-all         ('"option.0(⟨⟩)"', [4, 0])
+let p1 in rules              refused: line 2: p1 is a parameter already; each name stands for one thing in f
+var p1 in rules              ('9', [5, 0])
+hangul filler name           ('6', [36, 3])
+variation selector           ('5', [2, 0])
+NFC NFD                      ('6', [36, 3])
+sum of 90                    refused: line 1: this stands too deep for a name by rule (404 signs); give a name to something around it, with let or with  name:( ... )
+sum of 78                    ('390', [4461, 601])
+deep brackets                BROKE RecursionError maximum recursion depth exceeded
+elif                         refused: line 3: x does not fit to what stands before it
+else if then rest            refused: line 4: this line belongs to the if of line 3, so it has to begin in the same column (8, not 3)
+let = if, else below let     refused: line 3: this else would belong to the if of line 2, but it does not stand in its column (11); move it, or use parentheses
+true                         refused: line 1: true has no meaning here; it is no parameter, no let above this line, and no constant
+<>                           refused: line 2: an expression is missing before >
+x(3)                         refused: line 1: there is no definition x
+2x                           refused: line 1: a name cannot begin with a digit
+tuple pattern                refused: line 1: expected a name or a case, found <
+number pattern               refused: line 1: expected a name or a case, found 0
+let tuple                    refused: line 2: expected the value, found <
+prefix in case inline        refused: line 1: below a case stand lines such as  truth.1 -> ...  or  else -> ...
+selection                    ('3', [2, 0])
+visit 0                      ('3', [2, 0])
+main twice                   refused: line 2: main stands already in line 1
+if a = b compare is | SAME document
+newline ; | SAME document
+default lines  | SAME document
+name written out  | SAME document
+case/if  | SAME document
+dangling: one line/two  | SAME document
+label  | different
