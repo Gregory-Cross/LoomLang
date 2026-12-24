@@ -1,0 +1,310 @@
+delivery/CheckEntry.lean:12:6: error: unsolved goals
+n : Nat
+c : Value
+p : Pair
+hn : 0 < n
+hp : Computes program [Value.nat n, c] primeBody (Value.case truth 1 Value.empty) p
+h_s4 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s4" } 0)
+    (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) localQuote.price
+h_s3 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.len { definition := "check", occurrence := "s3" } (Expr.loc { definition := "check", occurrence := "s4" } 0))
+    (Value.nat 2)
+    (localQuote.price +
+      (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price)
+h_s5 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)) (Value.nat 2) literalQuote.price
+h_s2 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.compare
+      (Expr.len { definition := "check", occurrence := "s3" }
+        (Expr.loc { definition := "check", occurrence := "s4" } 0))
+      (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)))
+    (orderOf 2 2)
+    (localQuote.price +
+          (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price +
+        literalQuote.price +
+      (compareQuote 2 2).price)
+⊢ Value.empty = Value.tuple []
+delivery/CheckEntry.lean:24:6: error: unsolved goals
+n : Nat
+c : Value
+p : Pair
+hn : 0 < n
+hp : Computes program [Value.nat n, c] primeBody (Value.case truth 1 Value.empty) p
+h_s4 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s4" } 0)
+    (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) localQuote.price
+h_s3 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.len { definition := "check", occurrence := "s3" } (Expr.loc { definition := "check", occurrence := "s4" } 0))
+    (Value.nat 2)
+    (localQuote.price +
+      (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price)
+h_s5 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)) (Value.nat 2) literalQuote.price
+h_s2 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.compare
+      (Expr.len { definition := "check", occurrence := "s3" }
+        (Expr.loc { definition := "check", occurrence := "s4" } 0))
+      (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)))
+    (Value.case { name := "order", count := 3 } 1 (Value.tuple []))
+    (localQuote.price +
+          (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price +
+        literalQuote.price +
+      (compareQuote 2 2).price)
+h_s7 :
+  Computes program [Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s7" }
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])))
+    (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) literalQuote.price
+h_s1 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.caseOf { definition := "check", occurrence := "s1" }
+      (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.compare
+        (Expr.len { definition := "check", occurrence := "s3" }
+          (Expr.loc { definition := "check", occurrence := "s4" } 0))
+        (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.lit { definition := "check", occurrence := "s6" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.lit { definition := "check", occurrence := "s7" }
+            (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+        (2,
+          Expr.lit { definition := "check", occurrence := "s8" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+      none)
+    (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+    (localQuote.price +
+            (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price +
+          literalQuote.price +
+        (compareQuote 2 2).price +
+      literalQuote.price)
+h_s12 :
+  Computes program [Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s12" } 1)
+    (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) localQuote.price
+h_s13 :
+  Computes program [Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s13" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s11 :
+  Computes program [Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.get { definition := "check", occurrence := "s11" } (Expr.loc { definition := "check", occurrence := "s12" } 1)
+      (Expr.lit { definition := "check", occurrence := "s13" } (Value.nat 0)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price +
+      (getEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) (Value.nat 0)).fst.price)
+h_s16 :
+  Computes program
+    [Value.nat n, Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s16" } 2)
+    (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) localQuote.price
+h_s17 :
+  Computes program
+    [Value.nat n, Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s17" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s15 :
+  Computes program
+    [Value.nat n, Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.get { definition := "check", occurrence := "s15" } (Expr.loc { definition := "check", occurrence := "s16" } 2)
+      (Expr.lit { definition := "check", occurrence := "s17" } (Value.nat 1)))
+    (Value.case { name := "claim", count := 3 } 0 c)
+    (localQuote.price + literalQuote.price +
+      (getEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) (Value.nat 1)).fst.price)
+h_s21 :
+  Computes program
+    [Value.case { name := "claim", count := 3 } 0 c, Value.nat n, Value.tuple [],
+      Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s21" } 1) (Value.nat n) localQuote.price
+h_s22 :
+  Computes program
+    [Value.case { name := "claim", count := 3 } 0 c, Value.nat n, Value.tuple [],
+      Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s20 :
+  Computes program
+    [Value.case { name := "claim", count := 3 } 0 c, Value.nat n, Value.tuple [],
+      Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.prim { definition := "check", occurrence := "s20" } PrimOp.compare
+      (Expr.loc { definition := "check", occurrence := "s21" } 1)
+      (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 0)))
+    (orderOf n 0) (localQuote.price + literalQuote.price + (compareQuote n 0).price)
+⊢ Value.empty = Value.tuple []
+delivery/CheckEntry.lean:12:83: warning: This simp argument is unused:
+  show ¬n < 0 by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [orderOf, order, show n ≠ 0 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+delivery/CheckEntry.lean:12:105: warning: This simp argument is unused:
+  show n ≠ 0 by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [orderOf, order, show ¬n < 0 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.ShelfPrime.checkFromPrime1' depends on axioms: [propext, sorryAx, Quot.sound]
+delivery/CheckEntry.lean:47:6: error: unsolved goals
+n : Nat
+c : Value
+p : Pair
+hn : 0 < n
+hp : Computes program [Value.nat n, c] primeBody (Value.case truth 0 Value.empty) p
+h_s4 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s4" } 0)
+    (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) localQuote.price
+h_s3 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.len { definition := "check", occurrence := "s3" } (Expr.loc { definition := "check", occurrence := "s4" } 0))
+    (Value.nat 2)
+    (localQuote.price +
+      (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price)
+h_s5 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)) (Value.nat 2) literalQuote.price
+h_s2 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.compare
+      (Expr.len { definition := "check", occurrence := "s3" }
+        (Expr.loc { definition := "check", occurrence := "s4" } 0))
+      (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)))
+    (orderOf 2 2)
+    (localQuote.price +
+          (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price +
+        literalQuote.price +
+      (compareQuote 2 2).price)
+⊢ Value.empty = Value.tuple []
+delivery/CheckEntry.lean:59:6: error: unsolved goals
+n : Nat
+c : Value
+p : Pair
+hn : 0 < n
+hp : Computes program [Value.nat n, c] primeBody (Value.case truth 0 Value.empty) p
+h_s4 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s4" } 0)
+    (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) localQuote.price
+h_s3 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.len { definition := "check", occurrence := "s3" } (Expr.loc { definition := "check", occurrence := "s4" } 0))
+    (Value.nat 2)
+    (localQuote.price +
+      (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price)
+h_s5 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)) (Value.nat 2) literalQuote.price
+h_s2 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.compare
+      (Expr.len { definition := "check", occurrence := "s3" }
+        (Expr.loc { definition := "check", occurrence := "s4" } 0))
+      (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)))
+    (Value.case { name := "order", count := 3 } 1 (Value.tuple []))
+    (localQuote.price +
+          (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price +
+        literalQuote.price +
+      (compareQuote 2 2).price)
+h_s7 :
+  Computes program [Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s7" }
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])))
+    (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) literalQuote.price
+h_s1 :
+  Computes program [Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.caseOf { definition := "check", occurrence := "s1" }
+      (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.compare
+        (Expr.len { definition := "check", occurrence := "s3" }
+          (Expr.loc { definition := "check", occurrence := "s4" } 0))
+        (Expr.lit { definition := "check", occurrence := "s5" } (Value.nat 2)))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.lit { definition := "check", occurrence := "s6" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.lit { definition := "check", occurrence := "s7" }
+            (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+        (2,
+          Expr.lit { definition := "check", occurrence := "s8" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+      none)
+    (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+    (localQuote.price +
+            (lengthEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c])).fst.price +
+          literalQuote.price +
+        (compareQuote 2 2).price +
+      literalQuote.price)
+h_s12 :
+  Computes program [Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s12" } 1)
+    (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) localQuote.price
+h_s13 :
+  Computes program [Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s13" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s11 :
+  Computes program [Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.get { definition := "check", occurrence := "s11" } (Expr.loc { definition := "check", occurrence := "s12" } 1)
+      (Expr.lit { definition := "check", occurrence := "s13" } (Value.nat 0)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price +
+      (getEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) (Value.nat 0)).fst.price)
+h_s16 :
+  Computes program
+    [Value.nat n, Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s16" } 2)
+    (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) localQuote.price
+h_s17 :
+  Computes program
+    [Value.nat n, Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s17" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s15 :
+  Computes program
+    [Value.nat n, Value.tuple [], Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.get { definition := "check", occurrence := "s15" } (Expr.loc { definition := "check", occurrence := "s16" } 2)
+      (Expr.lit { definition := "check", occurrence := "s17" } (Value.nat 1)))
+    (Value.case { name := "claim", count := 3 } 0 c)
+    (localQuote.price + literalQuote.price +
+      (getEvent (Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]) (Value.nat 1)).fst.price)
+h_s21 :
+  Computes program
+    [Value.case { name := "claim", count := 3 } 0 c, Value.nat n, Value.tuple [],
+      Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.loc { definition := "check", occurrence := "s21" } 1) (Value.nat n) localQuote.price
+h_s22 :
+  Computes program
+    [Value.case { name := "claim", count := 3 } 0 c, Value.nat n, Value.tuple [],
+      Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s20 :
+  Computes program
+    [Value.case { name := "claim", count := 3 } 0 c, Value.nat n, Value.tuple [],
+      Value.tuple [Value.nat n, Value.case { name := "claim", count := 3 } 0 c]]
+    (Expr.prim { definition := "check", occurrence := "s20" } PrimOp.compare
+      (Expr.loc { definition := "check", occurrence := "s21" } 1)
+      (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 0)))
+    (orderOf n 0) (localQuote.price + literalQuote.price + (compareQuote n 0).price)
+⊢ Value.empty = Value.tuple []
+delivery/CheckEntry.lean:47:83: warning: This simp argument is unused:
+  show ¬n < 0 by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [orderOf, order, show n ≠ 0 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+delivery/CheckEntry.lean:47:105: warning: This simp argument is unused:
+  show n ≠ 0 by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [orderOf, order, show ¬n < 0 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.ShelfPrime.checkFromPrime0' depends on axioms: [propext, sorryAx, Quot.sound]

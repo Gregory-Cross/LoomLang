@@ -1,0 +1,5 @@
+# What this proves
+A person hands the checker a tree saying a number is prime. Its leaves say two is prime. Each other node gives g and every prime factor of n−1, with its multiplicity and a smaller proof tree. It tests exact multiplication and powers modulo the same n.
+The mathematical proof now exists in Lean core: a tree passing all those arithmetic tests cannot claim a composite number. It does not require trusting that the children are prime; that follows inductively.
+The unresolved part is translating the actual shelf program's successful paid execution into those checked arithmetic facts for every input, including malformed inputs and interrupts. The proof packet separates that obligation, tests the exact syntax against independently computed expected results, and proves a conditional connection to the E3 model. Native executions are evidence, not a general theorem. E3 model mutation counterexamples are exact finite kernel executions; Linux native output confirms concrete examples.
+See REPORT.md for achieved theorem/check counts and limits; MISSING.md for the exact first unresolved source lemma.

@@ -1,0 +1,34 @@
+delivery/Addmod.lean:15:2: error: unsolved goals
+case pos
+a b n : Nat
+ha : a < n
+hb : b < n
+hinit :
+  Computes program [Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s1" } PrimOp.add
+      (Expr.loc { definition := "addmod", occurrence := "s2" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s3" } 1))
+    (Value.nat (a + b)) (localQuote.price + localQuote.price + (addQuote a b).price)
+hcmp :
+  Computes program [Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s5" } PrimOp.compare
+      (Expr.loc { definition := "addmod", occurrence := "s6" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s7" } 3))
+    (orderOf (a + b) n) (localQuote.price + localQuote.price + (compareQuote (a + b) n).price)
+hlt : a + b < n
+⊢ (match
+      findArm 0
+        [(0, Expr.loc { definition := "addmod", occurrence := "s8" } 1),
+          (1, Expr.lit { definition := "addmod", occurrence := "s9" } (Value.nat 0)),
+          (2,
+            Expr.prim { definition := "addmod", occurrence := "s10" } PrimOp.sub
+              (Expr.loc { definition := "addmod", occurrence := "s11" } 1)
+              (Expr.loc { definition := "addmod", occurrence := "s12" } 4))],
+      none with
+    | some e, x => some (Control.eval [Value.empty, Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n] e)
+    | none, some e => some (Control.eval [Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n] e)
+    | none, none => none) =
+    some
+      (Control.eval [Value.empty, Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+        (Expr.loc { definition := "addmod", occurrence := "s8" } 1))
+'LoomE3.ShelfPrime.addmodReturns' depends on axioms: [propext, sorryAx, Quot.sound]

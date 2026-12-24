@@ -1,0 +1,67 @@
+delivery/Addmod.lean:27:37: error: don't know how to synthesize implicit argument `e'`
+  @computes_caseOf program [Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+    { definition := "addmod", occurrence := "s4" }
+    (Expr.prim { definition := "addmod", occurrence := "s5" } PrimOp.compare
+      (Expr.loc { definition := "addmod", occurrence := "s6" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s7" } 3))
+    { name := "order", count := 3 }
+    [(0, Expr.loc { definition := "addmod", occurrence := "s8" } 1),
+      (1, Expr.lit { definition := "addmod", occurrence := "s9" } (Value.nat 0)),
+      (2,
+        Expr.prim { definition := "addmod", occurrence := "s10" } PrimOp.sub
+          (Expr.loc { definition := "addmod", occurrence := "s11" } 1)
+          (Expr.loc { definition := "addmod", occurrence := "s12" } 4))]
+    none (orderOf (a + b) n) [Value.empty, Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim ?m.314 PrimOp.sub (Expr.loc { definition := "addmod", occurrence := "s11" } 1)
+      (Expr.loc { definition := "addmod", occurrence := "s12" } 4))
+    (Value.nat (a + b - n)) (localQuote.price + localQuote.price + (compareQuote (a + b) n).price)
+    (localQuote.price + localQuote.price + (subQuote (a + b) n).price) hcmp ?m.311
+    (computes_sub (computes_loc rfl) (computes_loc rfl))
+context:
+a b n : Nat
+ha : a < n
+hb : b < n
+hinit :
+  Computes program [Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s1" } PrimOp.add
+      (Expr.loc { definition := "addmod", occurrence := "s2" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s3" } 1))
+    (Value.nat (a + b)) (localQuote.price + localQuote.price + (addQuote a b).price)
+hcmp :
+  Computes program [Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s5" } PrimOp.compare
+      (Expr.loc { definition := "addmod", occurrence := "s6" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s7" } 3))
+    (orderOf (a + b) n) (localQuote.price + localQuote.price + (compareQuote (a + b) n).price)
+hlt : ¬a + b < n
+heq : ¬a + b = n
+hge : n ≤ a + b
+hm : (a + b) % n = a + b - n
+⊢ Expr
+delivery/Addmod.lean:27:62: error: don't know how to synthesize implicit argument `s`
+  @computes_sub program [Value.empty, Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n] ?m.314
+    (Expr.loc { definition := "addmod", occurrence := "s11" } 1)
+    (Expr.loc { definition := "addmod", occurrence := "s12" } 4) (a + b) n localQuote.price localQuote.price
+    (computes_loc rfl) (computes_loc rfl)
+context:
+a b n : Nat
+ha : a < n
+hb : b < n
+hinit :
+  Computes program [Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s1" } PrimOp.add
+      (Expr.loc { definition := "addmod", occurrence := "s2" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s3" } 1))
+    (Value.nat (a + b)) (localQuote.price + localQuote.price + (addQuote a b).price)
+hcmp :
+  Computes program [Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s5" } PrimOp.compare
+      (Expr.loc { definition := "addmod", occurrence := "s6" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s7" } 3))
+    (orderOf (a + b) n) (localQuote.price + localQuote.price + (compareQuote (a + b) n).price)
+hlt : ¬a + b < n
+heq : ¬a + b = n
+hge : n ≤ a + b
+hm : (a + b) % n = a + b - n
+⊢ Site
+'LoomE3.ShelfPrime.addmodReturns' depends on axioms: [propext, sorryAx, Quot.sound]

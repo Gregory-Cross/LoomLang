@@ -1,0 +1,63 @@
+delivery/PrimeMath.lean:104:56: warning: Variable name `hpos` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hpos
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+delivery/PrimeMath.lean:141:37: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?n * ?m * ?k
+in the target expression
+  p * (d * j) = p * (d * j)
+
+n g : Nat
+hn : 1 < n
+rs : List Row
+hrs : ∀ (r : Row), r ∈ rs → RowOK n g r
+hprod : product rs = n - 1
+hf : g ^ (n - 1) % n = 1
+d : Nat
+hmin : ∀ (i : Nat), i < d → ¬(0 < i ∧ g ^ i % n = 1)
+hd : 0 < d
+hret : g ^ d % n = 1
+k : Nat
+hk : n - 1 = d * k
+hkpos : 0 < k
+h : ¬k = 1
+p : Nat
+hp : PrimeNat p
+j : Nat
+hj : k = p * j
+hpd : p ∣ product rs
+r : Row
+hr : r ∈ rs
+he : p = r.q
+left✝² : PrimeNat r.q
+left✝¹ : 0 < r.k
+left✝ : 0 < r.t
+ht : p * r.t = n - 1
+hneq : g ^ r.t % n ≠ 1
+hp0 : 2 ≤ p
+⊢ p * (d * j) = p * (d * j)
+delivery/PrimeMath.lean:213:110: error: No goals to be solved
+delivery/PrimeMath.lean:213:24: error: unsolved goals
+n g : Nat
+hn : 1 < n
+hf : g ^ (n - 1) % n = 1
+ho : ∀ (i : Nat), 0 < i → i < n - 1 → g ^ i % n ≠ 1
+d : Nat
+hdle : d ≤ n
+hd1 : ¬d = 1
+hdne : ¬d = n
+k : Nat
+hk : n = d * k
+h : ¬0 < d
+this : d = 0
+⊢ False
+delivery/PrimeMath.lean:232:16: warning: This simp argument is unused:
+  List.length_erase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [xs, ys, h0, hm] at hlen
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'ShelfPrime.lucas' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

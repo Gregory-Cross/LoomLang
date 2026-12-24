@@ -1,0 +1,77 @@
+delivery/Recurrences.lean:15:5: warning: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+delivery/Recurrences.lean:33:44: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  2 * (a * ?k)
+in the target expression
+  2 * a * (k / 2) = a * (2 * (k / 2))
+
+k : Nat
+ih : ∀ (m : Nat), m < k → ∀ (a : Nat), binaryMul a m = a * m
+a : Nat
+h : ¬k = 0
+e : k = 2 * (k / 2) + k % 2
+hmod : k % 2 = 0
+e' : k = 2 * (k / 2)
+⊢ 2 * a * (k / 2) = a * (2 * (k / 2))
+delivery/Recurrences.lean:37:48: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  2 * (a * ?k)
+in the target expression
+  2 * a * (k / 2) + a = a * (2 * (k / 2)) + a
+
+k : Nat
+ih : ∀ (m : Nat), m < k → ∀ (a : Nat), binaryMul a m = a * m
+a : Nat
+h : ¬k = 0
+e : k = 2 * (k / 2) + k % 2
+hmod : ¬k % 2 = 0
+e' : k = 2 * (k / 2) + 1
+⊢ 2 * a * (k / 2) + a = a * (2 * (k / 2)) + a
+delivery/Recurrences.lean:63:42: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  2 * (k / 2) + 1
+in the target expression
+  g ^ (2 * (k / 2)).succ % n = g ^ k % n
+
+case ind.isFalse.isFalse
+n k : Nat
+ih : ∀ (m : Nat), m < k → ∀ (g : Nat), binaryPow g m n = g ^ m % n
+g : Nat
+h : ¬k = 0
+e : 2 * (k / 2) + k % 2 = k
+hmod : ¬k % 2 = 0
+e' : 2 * (k / 2) + 1 = k
+⊢ g ^ (2 * (k / 2)).succ % n = g ^ k % n
+delivery/Recurrences.lean:81:9: error: unknown tactic
+delivery/Recurrences.lean:80:45: error: unsolved goals
+lim q : Nat
+hq : 0 < q
+k : Nat
+ih :
+  ∀ (m : Nat),
+    m < k → ∀ (acc : Nat), acc ≤ lim → cappedProduct lim acc q m = if acc * q ^ m ≤ lim then acc * q ^ m else 0
+acc : Nat
+ha : acc ≤ lim
+hn : ¬k = 0
+e : k = k - 1 + 1
+⊢ acc * q ^ k = acc * q * q ^ (k - 1)
+delivery/Recurrences.lean:78:4: error: unsolved goals
+case ind.isFalse
+lim q : Nat
+hq : 0 < q
+k : Nat
+ih :
+  ∀ (m : Nat),
+    m < k → ∀ (acc : Nat), acc ≤ lim → cappedProduct lim acc q m = if acc * q ^ m ≤ lim then acc * q ^ m else 0
+acc : Nat
+ha : acc ≤ lim
+hn : ¬k = 0
+e : k = k - 1 + 1
+he : acc * q ^ k = acc * q * q ^ (k - 1)
+⊢ (if acc * q > lim then 0 else cappedProduct lim (acc * q) q (k - 1)) = if acc * q ^ k ≤ lim then acc * q ^ k else 0
+'ShelfPrime.addMod_correct' depends on axioms: [propext, Quot.sound]
+'ShelfPrime.binaryMul_correct' depends on axioms: [propext, sorryAx, Quot.sound]
+'ShelfPrime.binaryPow_correct' depends on axioms: [propext, sorryAx, Quot.sound]
+'ShelfPrime.cappedProduct_correct' depends on axioms: [propext, sorryAx, Quot.sound]

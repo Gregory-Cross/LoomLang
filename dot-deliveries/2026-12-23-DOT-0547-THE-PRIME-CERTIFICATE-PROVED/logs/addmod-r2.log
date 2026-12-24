@@ -1,0 +1,59 @@
+delivery/Addmod.lean:21:37: error: don't know how to synthesize implicit argument `env'`
+  @computes_caseOf program [Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+    { definition := "addmod", occurrence := "s4" }
+    (Expr.prim { definition := "addmod", occurrence := "s5" } PrimOp.compare
+      (Expr.loc { definition := "addmod", occurrence := "s6" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s7" } 3))
+    { name := "order", count := 3 }
+    [(0, Expr.loc { definition := "addmod", occurrence := "s8" } 1),
+      (1, Expr.lit { definition := "addmod", occurrence := "s9" } (Value.nat 0)),
+      (2,
+        Expr.prim { definition := "addmod", occurrence := "s10" } PrimOp.sub
+          (Expr.loc { definition := "addmod", occurrence := "s11" } 1)
+          (Expr.loc { definition := "addmod", occurrence := "s12" } 4))]
+    none (orderOf (a + b) n) ?m.216 (Expr.lit { definition := "addmod", occurrence := "s9" } (Value.nat 0))
+    (Value.nat 0) (localQuote.price + localQuote.price + (compareQuote (a + b) n).price) literalQuote.price hcmp ?m.215
+    computes_lit
+context:
+a b n : Nat
+ha : a < n
+hb : b < n
+hinit :
+  Computes program [Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s1" } PrimOp.add
+      (Expr.loc { definition := "addmod", occurrence := "s2" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s3" } 1))
+    (Value.nat (a + b)) (localQuote.price + localQuote.price + (addQuote a b).price)
+hcmp :
+  Computes program [Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s5" } PrimOp.compare
+      (Expr.loc { definition := "addmod", occurrence := "s6" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s7" } 3))
+    (orderOf (a + b) n) (localQuote.price + localQuote.price + (compareQuote (a + b) n).price)
+hlt : ¬a + b < n
+heq : a + b = n
+hm : (a + b) % n = 0
+⊢ List Value
+delivery/Addmod.lean:21:62: error: don't know how to synthesize implicit argument `env`
+  @computes_lit program ?m.216 { definition := "addmod", occurrence := "s9" } (Value.nat 0)
+context:
+a b n : Nat
+ha : a < n
+hb : b < n
+hinit :
+  Computes program [Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s1" } PrimOp.add
+      (Expr.loc { definition := "addmod", occurrence := "s2" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s3" } 1))
+    (Value.nat (a + b)) (localQuote.price + localQuote.price + (addQuote a b).price)
+hcmp :
+  Computes program [Value.nat (a + b), Value.nat a, Value.nat b, Value.nat n]
+    (Expr.prim { definition := "addmod", occurrence := "s5" } PrimOp.compare
+      (Expr.loc { definition := "addmod", occurrence := "s6" } 0)
+      (Expr.loc { definition := "addmod", occurrence := "s7" } 3))
+    (orderOf (a + b) n) (localQuote.price + localQuote.price + (compareQuote (a + b) n).price)
+hlt : ¬a + b < n
+heq : a + b = n
+hm : (a + b) % n = 0
+⊢ List Value
+'LoomE3.ShelfPrime.addmodReturns' depends on axioms: [propext, sorryAx, Quot.sound]
