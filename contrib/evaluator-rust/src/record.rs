@@ -1,7 +1,7 @@
 //! The event record of a start (EDITION.md E3-d, E3-e and E3-h). It has a line of JSON for each event,
 //! one for each step of a let, of an analysis or into a definition with rules, which cost nothing,
-//! and a last one for the end of the run. A start that is not entered has a single line, for its
-//! report.
+//! and a last one for the end of the run. A start with exactly one ground against entry has a single
+//! line, for its report. A refused one has no record.
 //!
 //! A line names every value that it speaks of and says which event supplied it. The plain run in
 //! `machine.rs` keeps none of that, so the record has a run of its own here. A start whose record is
@@ -72,7 +72,7 @@ fn triple<'t>((definition, occurrence): (&'t str, &'t str), visit: &Nat) -> Out<
     Out::List(vec![Out::Text(definition), Out::Text(occurrence), Out::Number(visit.clone())])
 }
 
-/// What every event line repeats: the context of the document, and what E3-e puts beside it.
+/// What every line but the last repeats: the context of the document, and what E3-e puts beside it.
 fn start_context<'t>(
     start: &'t Start,
     choices: &Choices<'t>,

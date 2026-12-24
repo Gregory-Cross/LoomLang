@@ -158,7 +158,7 @@ impl<'a> Phases<'a> {
 
 pub struct Ledger<'a, 't> {
     start: &'a Start<'t>,
-    /// The start_context as JSON, the same in every line.
+    /// The start_context as JSON, the same in every line but the last, which has none.
     context: String,
     /// The event that linked-exact samples.
     selected: Option<Target>,
@@ -169,7 +169,7 @@ pub struct Ledger<'a, 't> {
     /// What the newest paid event has paid.
     latest: Pair,
     commits: u64,
-    /// How often each event was reached.
+    /// How often the entry, each priced site and each analysis was reached.
     visits: Vec<u64>,
     /// The debit of the selected event and what was left right after it.
     sample: Option<(Pair, Pair)>,
@@ -348,7 +348,8 @@ impl<'a, 't> Ledger<'a, 't> {
         }
         if let (true, Some((route, result_source))) = (is_quoted, event.primitive) {
             let unreached = || Out::Text("unreached");
-            // The size pass of a sum or a difference has settled its route before the full hold.
+            // Without a Commit only a sum or a difference that stops under the hold has a route (E3-h).
+            // One that is refused for its construction has none, though its size is measured too.
             let is_settled = paid || phases.end == End::HostStop && event.sizing.is_some();
             let mut primitive = vec![
                 ("route", if is_settled { Out::Text(route) } else { unreached() }),

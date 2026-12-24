@@ -15,7 +15,8 @@ pub struct Values<'a, 't> {
     more: Vec<Content<'t>>,
     /// The empty tuple that a comparison gives in its order case.
     pub empty: usize,
-    /// The none that a wrong kind gives.
+    /// The none that a wrong kind gives, an index outside its tuple, and an analysis without a case
+    /// of its choice.
     pub none: usize,
 }
 
