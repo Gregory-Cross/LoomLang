@@ -15,3 +15,4 @@ Q
 python3 -B $S/src/b/tools/repin.py $R.old $R | tail -1 | cut -c1-90; rm -rf $S/ev-$N; python3 reference/ocaml/linux-quickstart.py $S/ev-$N build 2>&1 | grep -v 4.14
 [ $K = Z ] && python3 $S/tools/zero_example.py . $S/ev-$N/evaluator; python3 -B $S/tools/remake.py . $SEC $S/ev-$N/evaluator > $S/v-$N.log 2>&1 || tail -3 $S/v-$N.log; python3 $S/tools/seal.py .
 git add -A; git commit -qm "$N"; git tag -f V-$N > /dev/null; git diff --shortstat $B V-$N; python3 -B $T/run.py --set large --cmd "$S/ev-$N/evaluator {key} {observer} program-stdin {bytes}" | tail -1; python3 -B $D/a4_page.py; python3 -B $D/a4_descriptor.py
+(cd reference/lean/E4; echo "quotes $(python3 -B checks/quotes.py | tail -1) failed: $?"; echo "pins failed: $(python3 -B checks/pins.py > /dev/null; echo $?)")
