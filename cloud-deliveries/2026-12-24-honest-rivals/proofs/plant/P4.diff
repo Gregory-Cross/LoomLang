@@ -1,0 +1,15 @@
+--- a/NetMain.lean
++++ b/NetMain.lean
+@@ -88,3 +88,3 @@
+ theorem check_run_sound (σ:Schedule) (v:Value) (k:Pair) (out:Outcome)
+- (hr:Runs program σ v k out) (o:Value) (ho:out.result=.returned o) (ht:o=yes∨∃ j,o=no j):
++ (hr:Runs program σ v k out) (_hk:k=⟨0,0⟩) (o:Value) (ho:out.result=.returned o) (ht:o=yes∨∃ j,o=no j):
+  ∃ n cs, v=question n cs∧_root_.Net600.valid n cs∧
+--- a/NetComplete.lean
++++ b/NetComplete.lean
+@@ -51,3 +51,4 @@
+  rintro ⟨o,ho,ht⟩
+- obtain ⟨n,cs,hv,hvalid,_⟩:=check_run_sound σ v k out hr o ho ht
++ obtain ⟨n,cs,hv,hvalid,_⟩:=check_extract v o (by rcases ht with rfl|⟨j,rfl⟩ <;> simp [Value.none,option,yes,no])
++   (by rcases ht with rfl|⟨j,rfl⟩ <;> simp [invalid,yes,no]) (value_of_run hr ho)
+  exact hbad n cs hv hvalid

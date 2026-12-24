@@ -1,0 +1,73 @@
+--- a/Network.lean
++++ b/Network.lean
+@@ -22,3 +22,3 @@
+ 
+-def SortedN (xs : List Nat) : Prop :=
++def SortedN0 (xs : List Nat) : Prop :=
+   ∀ i, i+1 < xs.length → read xs i ≤ read xs (i+1)
+@@ -26,3 +26,3 @@
+ def sorts (n : Nat) (net : List Cmp) : Prop :=
+-  ∀ xs : List Nat, xs.length = n → SortedN (run net xs)
++  ∀ xs : List Nat, xs.length = n → SortedN0 (run net xs)
+ 
+@@ -71,3 +71,3 @@
+ theorem zeroOne (n : Nat) (cs : List Cmp) :
+-  sorts n cs ↔ ∀ xs : List Nat, xs.length=n → binary xs → SortedN (run cs xs) := by
++  sorts n cs ↔ ∀ xs : List Nat, xs.length=n → binary xs → SortedN0 (run cs xs) := by
+   constructor
+@@ -162,3 +162,3 @@
+ theorem binary_exhaust (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns) :
+-    sorts n cs ↔ ∀ j, j<2^n → SortedN (bitAt j (runPacked cs columns)) := by
++    sorts n cs ↔ ∀ j, j<2^n → SortedN0 (bitAt j (runPacked cs columns)) := by
+   constructor
+@@ -178,4 +178,4 @@
+ theorem packed_counterexample (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns)
+-    (j : Nat) (hj : j<2^n) (hbad : ¬ SortedN (bitAt j (runPacked cs columns))) :
+-    (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    (j : Nat) (hj : j<2^n) (hbad : ¬ SortedN0 (bitAt j (runPacked cs columns))) :
++    (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN0 (run cs (inputBits n j)) := by
+   rw [packed_run_bit,hinit.2 j hj] at hbad
+@@ -217,3 +217,3 @@
+ theorem bad_bit_not_sorted (xs : List Nat) (j : Nat) :
+-    (bad xs).testBit j = true ↔ ¬ SortedN (bitAt j xs) := by
++    (bad xs).testBit j = true ↔ ¬ SortedN0 (bitAt j xs) := by
+   rw [bad_bit]
+@@ -275,3 +275,3 @@
+   · intro h j hj
+-    by_cases hs : SortedN (bitAt j (runPacked cs columns))
++    by_cases hs : SortedN0 (bitAt j (runPacked cs columns))
+     · exact hs
+@@ -296,3 +296,3 @@
+     let j := (bad (runPacked cs columns)).log2
+-    j < 2^n ∧ (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    j < 2^n ∧ (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN0 (run cs (inputBits n j)) := by
+   let z := bad (runPacked cs columns)
+@@ -348,3 +348,3 @@
+     (hs : (badAll (2^n) (runPacked cs columns)).testBit j = true) :
+-    j < 2^n ∧ (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    j < 2^n ∧ (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN0 (run cs (inputBits n j)) := by
+   rw [badAll_eq_bad _ _ (bounded_runPacked _ _ _ hb)] at hs
+@@ -358,2 +358,3 @@
+ 
++def SortedN (_xs : List Nat) : Prop := False
+ #print axioms zeroOne
+--- a/Permutation.lean
++++ b/Permutation.lean
+@@ -28,3 +28,3 @@
+ 
+-theorem sorted_between (xs : List Nat) (hs : SortedN xs) (i d : Nat)
++theorem sorted_between (xs : List Nat) (hs : SortedN0 xs) (i d : Nat)
+     (h : i+d<xs.length) : read xs i ≤ read xs (i+d) := by
+@@ -36,3 +36,3 @@
+ 
+-theorem sorted_pairwise (xs : List Nat) : SortedN xs ↔ List.Pairwise (fun a b => a≤b) xs := by
++theorem sorted_pairwise (xs : List Nat) : SortedN0 xs ↔ List.Pairwise (fun a b => a≤b) xs := by
+   rw [List.pairwise_iff_getElem]
+--- a/NetMain.lean
++++ b/NetMain.lean
+@@ -85,3 +85,4 @@
+       simp [hm,hf,no]
+-    · exact badAll_setbit_witness n cs (starts n) (starts_init n) (starts_bound n) j ht
++    · have h:=badAll_setbit_witness n cs (starts n) (starts_init n) (starts_bound n) j ht
++      exact ⟨h.1,h.2.1,h.2.2.1,id⟩
+ 

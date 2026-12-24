@@ -275,3 +275,15 @@ both("testset", ("from the bits, number out", P({"main": (["p"], ("let", "t", P0
 # NOT GENERAL: base 3 and modulus 17 written into the rules. One state for each of the 16 powers; the digits of e, highest first, are the input
 FSM = P({"main": (["p"], call("s1", "p")), **{f"s{x}": [([E], x), ([Z("e")], call(f"s{x*x%17}", "e")), ([O("e")], call(f"s{3*x*x%17}", "e"))] for x in sorted(pow(3, k, 17) for k in range(16))}})
 SPECIAL = {"powmod": [("sixteen states, for 3 and 17 only", FSM, "chain-e")]}
+
+# ---- added after A's programs were read: only converters, no new rival
+CONVERTERS["tuple to number"] = P({"main": (["p"], call("t", "p", ("sub", ("len", "p"), 1), get("p", ("sub", ("len", "p"), 1)))),
+ "t": (["p", "i", "s"], iszero("i", "s", ("let", "j", ("sub", "i", 1), call("t", "p", "j", hor("s", get("p", "j"))))))})
+CONVERTERS["tuple to number, highest first"] = P({"main": (["p"], call("t", "p", 1, get("p", 1), get("p", 0))),
+ "t": [(["p", "i", NONE, "s"], "s"), (["p", "i", "x", "s"], ("let", "j", ("add", "i", 1), call("t", "p", "j", get("p", "j"), hor("s", "x"))))]})
+CONVERTERS["tuple of members to number, edition 4"] = P({"main": (["p"], call("t", "p", 0, get("p", 0), 0)),
+ "t": [(["p", "i", NONE, "s"], "s"), (["p", "i", "x", "s"], ("let", "j", ("add", "i", 1), call("t", "p", "j", get("p", "j"), ("add", "s", ("shl", 1, "x")))))]})
+CONVERTERS["tuple to tree"] = P({"main": (["p"], call("h", "p", 1, ("len", "p"), lit(()))),                      # a power of two of entries
+ "h": (["t", "q", "n", "L"], less("q", "n", call("h", "t", ("add", "q", "q"), "n", ("tup", "q", "L")), call("b", "t", 0, get("L", 0), get("L", 1)))),
+ "b": [(["t", "i", NONE, "l"], get(lit((T0, T1)), get("t", "i"))), (["t", "i", "q", "l"], ("mk", "tree", 2, ("tup", call("b", "t", "i", get("l", 0), get("l", 1)), call("b", "t", ("add", "i", "q"), get("l", 0), get("l", 1)))))]})
+CONVERTERS["number to chain, highest first"] = P({"main": (["p"], call("tohi", "p")), **CONVHI})

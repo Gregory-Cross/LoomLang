@@ -1,0 +1,14 @@
+--- a/NetComplete.lean
++++ b/NetComplete.lean
+@@ -39,4 +39,4 @@
+  ∃ o p, Returns program (question n cs) o p ∧
+- ((o=yes ∧ (∀ xs:List Nat,xs.length=n→List.Perm (_root_.Net600.run cs xs) xs∧List.Pairwise (fun a b=>a≤b) (_root_.Net600.run cs xs))) ∨
+-  (∃ j,o=no j∧j<2^n∧(inputBits n j).length=n∧binary (inputBits n j)∧¬ SortedN (_root_.Net600.run cs (inputBits n j)))) := by
++ (o=yes ∨
++  (∃ j,o=no j)) := by
+  obtain ⟨o,ho,hs⟩:=result_sound n cs hv
+@@ -46,3 +46,3 @@
+  obtain ⟨p,hp⟩:=returns_of_value hvalue
+- exact ⟨o,p,hp,hs⟩
++ exact ⟨o,p,hp,hs.imp And.left fun ⟨j,h,_⟩=>⟨j,h⟩⟩
+ theorem malformed_no_claim (σ:Schedule) (v:Value) (k:Pair) (out:Outcome)

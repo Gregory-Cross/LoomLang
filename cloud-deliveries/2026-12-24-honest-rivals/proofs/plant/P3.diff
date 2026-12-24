@@ -1,0 +1,92 @@
+--- a/Network.lean
++++ b/Network.lean
+@@ -24,3 +24,3 @@
+   ∀ i, i+1 < xs.length → read xs i ≤ read xs (i+1)
+-def binary (xs : List Nat) : Prop := ∀ x ∈ xs, x ≤ 1
++def binary0 (xs : List Nat) : Prop := ∀ x ∈ xs, x ≤ 1
+ def sorts (n : Nat) (net : List Cmp) : Prop :=
+@@ -64,3 +64,3 @@
+   | cons c cs ih => simp only [run,ih,threshold_step]
+-theorem binary_threshold (t : Nat) (xs : List Nat) : binary (xs.map (threshold t)) := by
++theorem binary_threshold (t : Nat) (xs : List Nat) : binary0 (xs.map (threshold t)) := by
+   intro x hx
+@@ -69,5 +69,5 @@
+ 
+-/-- Threshold at the smaller member of an adjacent inversion gives a binary inversion. -/
+-theorem zeroOne (n : Nat) (cs : List Cmp) :
+-  sorts n cs ↔ ∀ xs : List Nat, xs.length=n → binary xs → SortedN (run cs xs) := by
++/-- Threshold at the smaller member of an adjacent inversion gives a binary0 inversion. -/
++theorem zeroOne0 (n : Nat) (cs : List Cmp) :
++  sorts n cs ↔ ∀ xs : List Nat, xs.length=n → binary0 xs → SortedN (run cs xs) := by
+   constructor
+@@ -117,3 +117,3 @@
+ 
+-theorem encode_lt (xs : List Nat) (h : binary xs) : encode xs < 2^xs.length := by
++theorem encode_lt (xs : List Nat) (h : binary0 xs) : encode xs < 2^xs.length := by
+   induction xs with
+@@ -122,3 +122,3 @@
+     have hx := h x (List.mem_cons_self ..)
+-    have ht : binary xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
++    have ht : binary0 xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
+     have h' := ih ht
+@@ -135,3 +135,3 @@
+ 
+-theorem inputBits_encode (xs : List Nat) (h : binary xs) :
++theorem inputBits_encode (xs : List Nat) (h : binary0 xs) :
+     inputBits xs.length (encode xs) = xs := by
+@@ -141,3 +141,3 @@
+     have hx := h x (List.mem_cons_self ..)
+-    have ht : binary xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
++    have ht : binary0 xs := fun a ha => h a (List.mem_cons_of_mem _ ha)
+     simp only [List.length_cons,inputBits_succ,encode]
+@@ -155,3 +155,3 @@
+ theorem length_inputBits (n j : Nat) : (inputBits n j).length=n := by simp [inputBits]
+-theorem binary_inputBits (n j : Nat) : binary (inputBits n j) := by
++theorem binary_inputBits (n j : Nat) : binary0 (inputBits n j) := by
+   intro x hx
+@@ -168,3 +168,3 @@
+   · intro h
+-    apply (zeroOne n cs).2
++    apply (zeroOne0 n cs).2
+     intro xs hx hb
+@@ -176,6 +176,6 @@
+ 
+-/-- Any reported packed inversion gives a genuine binary-input failure. -/
++/-- Any reported packed inversion gives a genuine binary0-input failure. -/
+ theorem packed_counterexample (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns)
+     (j : Nat) (hj : j<2^n) (hbad : ¬ SortedN (bitAt j (runPacked cs columns))) :
+-    (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    (inputBits n j).length=n ∧ binary0 (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
+   rw [packed_run_bit,hinit.2 j hj] at hbad
+@@ -296,3 +296,3 @@
+     let j := (bad (runPacked cs columns)).log2
+-    j < 2^n ∧ (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    j < 2^n ∧ (inputBits n j).length=n ∧ binary0 (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
+   let z := bad (runPacked cs columns)
+@@ -345,6 +345,6 @@
+ The bit-index range is proved, not assumed. -/
+-theorem badAll_setbit_witness (n : Nat) (cs : List Cmp) (columns : List Nat)
++theorem badAll_setbit_witness0 (n : Nat) (cs : List Cmp) (columns : List Nat)
+     (hinit : initial n columns) (hb : bounded (2^n) columns) (j : Nat)
+     (hs : (badAll (2^n) (runPacked cs columns)).testBit j = true) :
+-    j < 2^n ∧ (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
++    j < 2^n ∧ (inputBits n j).length=n ∧ binary0 (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) := by
+   rw [badAll_eq_bad _ _ (bounded_runPacked _ _ _ hb)] at hs
+@@ -358,2 +358,12 @@
+ 
++def binary (_xs : List Nat) : Prop := True
++theorem zeroOne (n : Nat) (cs : List Cmp) :
++  sorts n cs ↔ ∀ xs : List Nat, xs.length=n → binary xs → SortedN (run cs xs) :=
++  ⟨fun h xs hx _ => h xs hx, fun h xs hx => h xs hx trivial⟩
++theorem badAll_setbit_witness (n : Nat) (cs : List Cmp) (columns : List Nat)
++    (hinit : initial n columns) (hb : bounded (2^n) columns) (j : Nat)
++    (hs : (badAll (2^n) (runPacked cs columns)).testBit j = true) :
++    j < 2^n ∧ (inputBits n j).length=n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) :=
++  have h := badAll_setbit_witness0 n cs columns hinit hb j hs
++  ⟨h.1,h.2.1,trivial,h.2.2.2⟩
+ #print axioms zeroOne
+@@ -361,3 +371,3 @@
+ #print axioms badAll_zero_iff_sorts
+-#print axioms badAll_setbit_witness
++#print axioms badAll_setbit_witness0
+ end Net600

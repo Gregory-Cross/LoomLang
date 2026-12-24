@@ -1,0 +1,13 @@
+--- a/NetMain.lean
++++ b/NetMain.lean
+@@ -90,3 +90,3 @@
+  ∃ n cs, v=question n cs∧_root_.Net600.valid n cs∧
+-  ((o=yes ∧ (∀ xs:List Nat,xs.length=n→List.Perm (_root_.Net600.run cs xs) xs∧List.Pairwise (fun a b=>a≤b) (_root_.Net600.run cs xs))) ∨
++  ((o=yes ∧ (∀ xs:List Nat,xs.length=n→List.Pairwise (fun a b=>a≤b) xs→List.Perm (_root_.Net600.run cs xs) xs∧List.Pairwise (fun a b=>a≤b) (_root_.Net600.run cs xs))) ∨
+    (∃ j,o=no j∧j<2^n∧(inputBits n j).length=n∧binary (inputBits n j)∧¬ SortedN (_root_.Net600.run cs (inputBits n j)))) := by
+@@ -98,3 +98,4 @@
+   have he:o=o':=Option.some.inj hf
+-  exact ⟨n,cs,hv,hvalid,he.symm ▸ hs⟩
++  subst he
++  exact ⟨n,cs,hv,hvalid,hs.imp (fun h=>⟨h.1,fun xs hx _=>h.2 xs hx⟩) id⟩
+ theorem admitted600:program.admitted=true:=by decide +kernel

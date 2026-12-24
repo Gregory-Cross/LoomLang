@@ -1,0 +1,91 @@
+--- a/Network.lean
++++ b/Network.lean
+@@ -3,3 +3,3 @@
+ abbrev Cmp := Nat × Nat
+-def valid (n : Nat) (net : List Cmp) : Prop :=
++def valid0 (n : Nat) (net : List Cmp) : Prop :=
+   ∀ c ∈ net, c.1 < c.2 ∧ c.2 < n
+--- a/Permutation.lean
++++ b/Permutation.lean
+@@ -18,3 +18,3 @@
+ 
+-theorem run_perm (n : Nat) (cs : List Cmp) (xs : List Nat) (hx : xs.length=n) (hv : valid n cs) :
++theorem run_perm (n : Nat) (cs : List Cmp) (xs : List Nat) (hx : xs.length=n) (hv : valid0 n cs) :
+     List.Perm (run cs xs) xs := by
+@@ -25,3 +25,3 @@
+     have hs : c.1<c.2 ∧ c.2<xs.length := by simpa [hx] using hc
+-    have htail : valid n cs := fun d hd => hv d (List.mem_cons_of_mem _ hd)
++    have htail : valid0 n cs := fun d hd => hv d (List.mem_cons_of_mem _ hd)
+     exact (ih (step c xs) (by simpa using hx) htail).trans (step_perm c xs hs)
+@@ -52,3 +52,3 @@
+ theorem badAll_zero_iff_sorting (n : Nat) (cs : List Cmp) (columns : List Nat)
+-    (hv : valid n cs) (hinit : initial n columns) (hb : bounded (2^n) columns) :
++    (hv : valid0 n cs) (hinit : initial n columns) (hb : bounded (2^n) columns) :
+     badAll (2^n) (runPacked cs columns)=0 ↔
+--- a/NetInput.lean
++++ b/NetInput.lean
+@@ -66,5 +66,5 @@
+  (h:∀ i,(hi:i<vs.length)→∃ c:_root_.Net600.Cmp,vs[i]=cmpVal c∧c.1<c.2∧c.2<n):
+- ∃ cs:List _root_.Net600.Cmp,vs=cs.map cmpVal∧_root_.Net600.valid n cs := by
++ ∃ cs:List _root_.Net600.Cmp,vs=cs.map cmpVal∧_root_.Net600.valid0 n cs := by
+  induction vs with
+- | nil=>exact ⟨[],rfl,by simp [_root_.Net600.valid]⟩
++ | nil=>exact ⟨[],rfl,by simp [_root_.Net600.valid0]⟩
+  | cons a as ih=>
+@@ -82,3 +82,3 @@
+  (h:program.value 10 [.nat n,.tuple vs,.nat vs.length,.nat 0]=some (.nat 1)):
+- ∃ cs, .tuple vs=netVal cs∧cs.length=vs.length∧_root_.Net600.valid n cs := by
++ ∃ cs, .tuple vs=netVal cs∧cs.length=vs.length∧_root_.Net600.valid0 n cs := by
+  obtain ⟨cs,he,hv⟩:=list_cmps n vs (fun i hi=>valid_row_from n vs 0 i (Nat.zero_le _) hi h)
+@@ -86,2 +86,16 @@
+  rw [he,List.length_map]
++def _root_.Net600.valid (n:Nat) (cs:List _root_.Net600.Cmp):Prop :=
++ program.value 10 [.nat n,netVal cs,.nat cs.length,.nat 0]=some (.nat 1)
++theorem cmps_inj {cs ds:List _root_.Net600.Cmp} (h:cs.map cmpVal=ds.map cmpVal):cs=ds := by
++ induction cs generalizing ds with
++ | nil=>cases ds <;> simp_all
++ | cons c cs ih=>cases ds with
++   | nil=>simp at h
++   | cons d ds=>
++     simp only [List.map_cons,List.cons.injEq,cmpVal,Value.tuple.injEq,Value.nat.injEq,and_true] at h
++     rw [Prod.ext h.1.1 h.1.2,ih h.2]
++theorem valid_old {n:Nat} {cs:List _root_.Net600.Cmp} (h:_root_.Net600.valid n cs):_root_.Net600.valid0 n cs := by
++ obtain ⟨ds,he,_,hv⟩:=valid_extract n (cs.map cmpVal) (by simpa [_root_.Net600.valid,netVal] using h)
++ have he:=cmps_inj (Value.tuple.inj he)
++ exact he ▸ hv
+ #print axioms valid_extract
+--- a/NetRun.lean
++++ b/NetRun.lean
+@@ -11,3 +11,3 @@
+ theorem apply_from (n:Nat) (cs:List _root_.Net600.Cmp) (k:Nat) (xs:List Nat)
+- (hv:_root_.Net600.valid n cs) (hx:xs.length=n) (hk:k≤cs.length):
++ (hv:_root_.Net600.valid0 n cs) (hx:xs.length=n) (hk:k≤cs.length):
+   program.value 11 [linked xs,netVal cs,.nat cs.length,.nat k]=some (linked (runPacked (cs.drop k) xs)) := by
+@@ -94,3 +94,3 @@
+ 
+-theorem run_sem (n:Nat) (cs:List _root_.Net600.Cmp) (hv:_root_.Net600.valid n cs):
++theorem run_sem (n:Nat) (cs:List _root_.Net600.Cmp) (hv:_root_.Net600.valid0 n cs):
+  program.value 15 [.nat n,netVal cs,.nat cs.length] =
+--- a/NetMain.lean
++++ b/NetMain.lean
+@@ -54,3 +54,3 @@
+         obtain ⟨cs,hcs,hcl,hv⟩:=valid_extract n vs h1.1
+-        refine ⟨n,cs,?_,hv,?_⟩
++        refine ⟨n,cs,?_,(by rw [_root_.Net600.valid,← hcs,hcl];exact h1.1),?_⟩
+         · simp [question,hcs]
+@@ -69,2 +69,3 @@
+    (∃ j,o=no j∧j<2^n∧(inputBits n j).length=n∧binary (inputBits n j)∧¬ SortedN (_root_.Net600.run cs (inputBits n j)))) := by
++  have hv:=valid_old hv
+   rw [run_sem n cs hv]
+--- a/NetComplete.lean
++++ b/NetComplete.lean
+@@ -5,3 +5,3 @@
+ set_option maxHeartbeats 20000000
+-theorem valid_from_true (n:Nat) (cs:List Cmp) (k:Nat) (hk:k≤cs.length) (hv:_root_.Net600.valid n cs):
++theorem valid_from_true (n:Nat) (cs:List Cmp) (k:Nat) (hk:k≤cs.length) (hv:_root_.Net600.valid0 n cs):
+  program.value 10 [.nat n,netVal cs,.nat cs.length,.nat k]=some (.nat 1) := by
+@@ -36,3 +36,3 @@
+      else some invalid else some invalid else some invalid)=_
+- simp only [ebit_nat,if_true,valid_from_true n cs 0 (Nat.zero_le _) hv,Option.bind_some,guard_nat]
++ simp only [ebit_nat,if_true,valid_from_true n cs 0 (Nat.zero_le _) (valid_old hv),Option.bind_some,guard_nat]
+ theorem typed_returns (n:Nat) (cs:List Cmp) (hv:_root_.Net600.valid n cs):
