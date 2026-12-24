@@ -1,0 +1,72 @@
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -116,6 +116,10 @@
+ 
+     This is the envelope only. The program and the pool are for the reader."""
+     d=decode(raw)
++    require(type(d) is dict, "start object")
++    require(type(d.get("context")) is dict, "context object")
++    require(type(d["context"].get("descriptors")) is dict, "descriptors object")
++    require(type(d["context"]["descriptors"].get("profile")) is str, "profile text")
+     name=edition_name(d["context"]["descriptors"]["profile"])
+     require(b"\\" not in raw,name+" escaped string")
+     def canonical(digits):
+@@ -125,9 +129,23 @@
+         raise ValueError(name+" number "+text)
+     d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
+     if name=="E1":
++        require(type(d.get("program")) is dict and type(d["program"].get("definitions")) is dict, "program definitions")
++        require(type(d.get("pool")) is dict, "pool object")
+         return d
+     require(set(d)==(E3_MEMBERS if name in LATER else E2_MEMBERS),name+" members")
+-    c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
++    c=d["context"]
++    require(set(c)=={"admission","admission_map","build","descriptors","export","program","schedule","scope"}, name+" context members")
++    require(all(type(c[k]) is str for k in ("admission","admission_map","build","export","program","scope")), name+" context text")
++    descriptors=c["descriptors"]
++    require(set(descriptors)=={"canonical","hash","profile"} and all(type(v) is str for v in descriptors.values()), name+" descriptor members")
++    require(all(type(d[k]) is str for k in ("batch","start")), name+" start key text")
++    require(type(d["admissions"]) is dict and all(type(v) is str for v in d["admissions"].values()), name+" admission map")
++    require(type(d["grant"]) is dict and set(d["grant"])<={"W","C"} and all(type(v) is int and v>=0 for v in d["grant"].values()), name+" grant")
++    require(type(d["pool"]) is dict, name+" pool object")
++    def selection(x):
++        return type(x) is list and len(x)==3 and type(x[0]) is str and type(x[1]) is str and type(x[2]) is int and x[2]>=0
++    require(selection(d["selection"]), name+" selection")
++    c,declared,stop=c,d["declarations"],c["schedule"]
+     if name in LATER:
+         require(nesting(d)<=64,"E3 nesting beyond 64")
+         pairs=declared.items() if type(declared) is dict else declared
+@@ -139,7 +157,9 @@
+         require(type(declared) is dict and not declared,"E2 declarations")
+     require((c["export"],c["scope"])==("b","serial-root") and (stop=="no-external-interruption" or
+             name in LATER and type(stop) is dict and set(stop)=={"selection","after","cause"}),name+" context")
+-    require(type(d["offered"]) is list and len(d["offered"])==1,name+" one offered handle")
++    if type(stop) is dict:
++        require(selection(stop["selection"]) and stop["after"] in ("before-quote","hold","commit") and type(stop["cause"]) is str, name+" schedule parts")
++    require(type(d["offered"]) is list and len(d["offered"])==1 and type(d["offered"][0]) is str,name+" one offered handle")
+     return d
+ 
+ def prepare(raw,observer,mixed=False):
+@@ -150,6 +170,8 @@
+     require([d["context"]["descriptors"].get(k) for k in ("canonical","hash")]==["K0","H0"],"descriptor labels other than K0 and H0")
+     if edition_name(profile)!="E1":
+         # The members keep their order. The program goes out, and three members follow in this order.
++        if edition_name(profile) in LATER:
++            choices.document(d)
+         subject=a2_subject.record(d)
+         del d["program"]
+         pin=edition(profile)
+--- a/compiler/m2/machine/a2_subject.py
++++ b/compiler/m2/machine/a2_subject.py
+@@ -168,9 +168,9 @@
+         require(len(value) == 2 and isinstance(value[1], list) and all(isinstance(label, str) for label in value[1]), "pool value")
+         return ["tuple", list(value[1])], value[1]
+     if e3 and value[0] == "natural":  # keep the spelling, lowest bit first
+-        require(len(value) == 3 and isinstance(value[2], str) and value[1] == len(value[2]) > 0 and not value[2].strip("01"), "pool value")
++        require(len(value) == 3 and type(value[1]) is int and isinstance(value[2], str) and value[1] == len(value[2]) > 0 and not value[2].strip("01") and (value[1] == 1 or value[2][-1] == "1"), "pool binary value")
+         return ["binary", value[2]], []
+-    require(e3 and value[0] == "case" and len(value) == 5 and isinstance(value[4], str), "pool value")
++    require(e3 and value[0] == "case" and len(value) == 5 and isinstance(value[1], str) and type(value[2]) is int and type(value[3]) is int and isinstance(value[4], str), "pool case value")
+     return list(value), value[4:]
+ 
+ 
