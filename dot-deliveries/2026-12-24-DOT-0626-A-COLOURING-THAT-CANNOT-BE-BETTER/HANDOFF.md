@@ -1,0 +1,4 @@
+# Status: PARTIAL
+Start 2026-12-24T17:00:28Z; end 2026-12-24T17:08:41Z. Both actual program formats and endpoint/aggregate price tests completed; full recursive source/meter kernel join not completed, hand proof supplied. Source hashes, two independent frame bindings, finite model reader and actual reader panel complete. Independent statement-only Python reader PASS; effort not exposed to lead; separate root-assigned reader had no author involvement. No Git writes or private record disclosure.
+Lessons: A proper colouring + clique proves a tight bound only for some graphs; C5 separates a valid exact answer from availability of this certificate. Packed rows win here but work and construction depend on row widths and failure position.
+New ideas: A separate odd-cycle obstruction witness could extend lower bounds without search; a typed certificate diagnostic including the exact first violated obligation would make public failure more useful.
