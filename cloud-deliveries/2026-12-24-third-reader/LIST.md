@@ -56,30 +56,30 @@ It begins on main at `8ba9ad83` with the 25 patches that after-the-freeze names 
 | | Patch | SHA-256 | With | Without | Tree after it | Who has seen it |
 |---:|---|---|---|---|---|---|
 | 21 | `owner/a-two-editions` | `9fad41143de1e6d5f7bbe5e1b493b5c8383371b8345998b77733e71b487389d5` | a | – | `801b4dad77658b7cf6198fe7c0094d4cfaf1a32e` | read before; last-reader's words read here |
-| 22 | `owner/b-five-programs` | `d4f6216b348c1c6354419d160f51456ea3af9431bef6fc34b8c56ecc736c4f19` | b | – | `1893efab8b742a2362943873c0c94543833082cb` | read before; one mend by a reader, read here |
-| 23 | `owner/c-shelf-by-interest` | `1e81a74575231e2c6043a9eebe95f83e99a04930a939bf02a60d4d29e40b099b` | c | – | `c58554c907350cc0fd5d71ee75df46950d359203` | read before; last-reader's words read here |
-| 24 | `owner/d-your-own-solution` | `7027fbf0fb24302b0421c63f17507a5f3837cf19215712493a3b205cdff1ba71` | d | – | `73bbee0ac9fa68fa760e1fe4f246039dc1ab0be8` | read before; last-reader's words read here |
-| 25 | `owner/e-two-comparisons` | `58984299f706fd401ab17977c9992bad52de2cef0da3f3c62406cf2f6eea7213` | e | – | `2b1e13b5f955933e56be9811dba5d353fc5624a5` | read before; last-reader's words read here |
-| 26 | `owner/f-what-edition-4-is-for` | `e7463aefa6e21a82ddd2c1d1b73cf84bcfa374dc0222aae123d00b1d447f70b1` | f | – | `d28491178784889a67afb4df0139e8c4158e5484` | read before; last-reader's words read here |
-| 27 | `owner/g-compiling-for-visitors` | `9e2fb91213a308202749c54a4a2ceed34a7c35560b8c2af6bf03fde044907673` | g | – | `520efab281f0daea2450ef050803352129749828` | read before; last-reader's words read here |
-| 28 | `owner/h-larger-grants` | `a707d21915207064cfb35f1d6d3a9e9cd9edf5492999cefd521a804031eb4724` | h | – | `8b0cae773a4051366ad93b13cf9e0abbc8c3625f` | read before; last-reader's words read here |
-| 29 | `owner/i-what-a-proof-is` | `e56fcae76119e57b769784ea94dbb55449219b1a8b194f8db11c7cacff9515b6` | i | – | `40f531b116e2df70e73b02ea1c4240e69e78931c` | read before; last-reader's words read here |
-| 30 | `owner/i-2-proved-page` | `c7407f42a5ecf231366dbb5ab94d35741b26695a11b83b6095bcb3398984c0a4` | i | – | `3263e455623ceff9a117ffff7611d78b45669780` | read here; the fitting by a second reader |
-| 31 | `owner/j-way-to-the-proofs` | `93ce877a51793f440e839e1c1147424716f8308496b3b77b85ab139e836956ab` | j | – | `3175d3d70fda4bc7b9ff1c78caab5a2c268c79fb` | read before; one mend by a reader, read here |
-| 32 | `owner/n-1-page-engine-delivered` | `ff6e41489acb7c90b705a856928cfce016ee2a475c38e6fe4910deb7bd34ce05` | n | – | `76ee302ceb1722ee27276a6e7cfe3d0b4cfae9be` | read before (second-lines) |
-| 33 | `owner/n-2-page-delivered` | `da6c9fa82af8e18ff7a28054cd6a9e320581b5922e60b75c6d67b709945f3079` | n | – | `3b0f56ebf4393af0bf5f759849cf3590ea6aa5a2` | read before (second-lines) |
-| 34 | `owner/n-3-page-engine` | `503e6e26f93c09353bc2c34039ffd6d057d503e77b082663183d33a7a36582e3` | n | – | `1fca7a4e589cd9dc3aca0abfa0d12d0525c82dbd` | read before (second-lines) |
-| 35 | `owner/n-4-page-words` | `5cf0891d243e1f5bdc6b65d09efb650784f2627da0084db8becf23da39f06042` | n | – | `3efb1baa58774c29b688d28bb82fd566d4c5a8f3` | read before (second-lines) |
-| 36 | `owner/n-5-page-tests` | `fedd195326fda420098b821ec8966e885e4317ff0f6d8d63b166a3c13b1a393d` | n | – | `6dad7f51afe530b37fe13bf17acb555e4d486e0b` | read before (second-lines) |
-| 37 | `owner/n-6-page-mends` | `3ba9c67703bb05d76a52fe8c172aaea83a7098f0be4e8b73dda34c56a98d8a4a` | n | – | `10cc59a666e4a24e665fc3b6682cb0e9c41ba01f` | read here |
-| 38 | `owner/n-7-browser-runs-both` | `a7b92ce18be2acffbbf0671c173b0e41ef7d7bc133f4a5934ae744a4163e6786` | g, n | – | `d4dfe2c442e440766559330b321cba670427385d` | read here; the fitting by a second reader |
+| 22 | `owner/b-five-programs` | `dc36b401e12487ca8a9c86758d590068befc49fd016887141c3c903c231f9413` | b | – | `1674d2f28b442d535384f275429b6023f198a54b` | read before; one mend by a reader, read here |
+| 23 | `owner/c-shelf-by-interest` | `1e81a74575231e2c6043a9eebe95f83e99a04930a939bf02a60d4d29e40b099b` | c | – | `f6539ec7bf00c7a1c81b68dc8744149173c50980` | read before; last-reader's words read here |
+| 24 | `owner/d-your-own-solution` | `7027fbf0fb24302b0421c63f17507a5f3837cf19215712493a3b205cdff1ba71` | d | – | `af7baa7c50e8f013b3a1f1680732e5baa1caf0d0` | read before; last-reader's words read here |
+| 25 | `owner/e-two-comparisons` | `58984299f706fd401ab17977c9992bad52de2cef0da3f3c62406cf2f6eea7213` | e | – | `3c9763978ea4d29f931984b04116271432e44742` | read before; last-reader's words read here |
+| 26 | `owner/f-what-edition-4-is-for` | `e7463aefa6e21a82ddd2c1d1b73cf84bcfa374dc0222aae123d00b1d447f70b1` | f | – | `1d343f5fc84cda574fca6f74aa45494bf8b38cff` | read before; last-reader's words read here |
+| 27 | `owner/g-compiling-for-visitors` | `9e2fb91213a308202749c54a4a2ceed34a7c35560b8c2af6bf03fde044907673` | g | – | `5c1123b57b06ce02928d92095c3740ae26dbddd6` | read before; last-reader's words read here |
+| 28 | `owner/h-larger-grants` | `a707d21915207064cfb35f1d6d3a9e9cd9edf5492999cefd521a804031eb4724` | h | – | `13309b6194e99c35f581adcb15acbfe1c2331910` | read before; last-reader's words read here |
+| 29 | `owner/i-what-a-proof-is` | `e56fcae76119e57b769784ea94dbb55449219b1a8b194f8db11c7cacff9515b6` | i | – | `3d3689a821ff9963b462f495bf9bc9eea614f843` | read before; last-reader's words read here |
+| 30 | `owner/i-2-proved-page` | `c7407f42a5ecf231366dbb5ab94d35741b26695a11b83b6095bcb3398984c0a4` | i | – | `a969862da2e685a4793babc789d731e2e3c86ce6` | read here; the fitting by a second reader |
+| 31 | `owner/j-way-to-the-proofs` | `93ce877a51793f440e839e1c1147424716f8308496b3b77b85ab139e836956ab` | j | – | `a71ccada104cb7fd6ac6cc1eada363e86331363e` | read before; one mend by a reader, read here |
+| 32 | `owner/n-1-page-engine-delivered` | `ff6e41489acb7c90b705a856928cfce016ee2a475c38e6fe4910deb7bd34ce05` | n | – | `f7dd35e0e74beb43d376fa954a2f634bf8395b59` | read before (second-lines) |
+| 33 | `owner/n-2-page-delivered` | `da6c9fa82af8e18ff7a28054cd6a9e320581b5922e60b75c6d67b709945f3079` | n | – | `aa1037e9171d684129a9130b8b70ffe3a2b1ee9e` | read before (second-lines) |
+| 34 | `owner/n-3-page-engine` | `503e6e26f93c09353bc2c34039ffd6d057d503e77b082663183d33a7a36582e3` | n | – | `581f471f772c817aa928ad732685d7c3986aec91` | read before (second-lines) |
+| 35 | `owner/n-4-page-words` | `5cf0891d243e1f5bdc6b65d09efb650784f2627da0084db8becf23da39f06042` | n | – | `76798d743737f372a5f9aa416283a20879f7cffa` | read before (second-lines) |
+| 36 | `owner/n-5-page-tests` | `fedd195326fda420098b821ec8966e885e4317ff0f6d8d63b166a3c13b1a393d` | n | – | `efc487fc6483fbdce354f0e3f3c76938b8d0f543` | read before (second-lines) |
+| 37 | `owner/n-6-page-mends` | `3ba9c67703bb05d76a52fe8c172aaea83a7098f0be4e8b73dda34c56a98d8a4a` | n | – | `1cc8bb7c57c66bf111a3cca5dac004b4179defd2` | read here |
+| 38 | `owner/n-7-browser-runs-both` | `a7b92ce18be2acffbbf0671c173b0e41ef7d7bc133f4a5934ae744a4163e6786` | g, n | – | `3392825a16bb6e696673b1a0cd22d518fa573810` | read here; the fitting by a second reader |
 | 39 | `owner/n-7-browser-runs-both.without-g` | `d12c68a4506dc1a656ccd56d4acdf149618684f453479d07e49608226c43c03e` | n | g | not used when all are yes | read here; the fitting by a second reader |
-| 40 | `owner/n-8-browser-runs-both-shelf` | `d82ed2da657ca47be808482f9975d251e8431fca4a7ab10b36faedb569b55779` | b, n | – | `186d3195b6412e9ca531ed91cfddc697e6b6c4ed` | read here |
-| 41 | `owner/n-9-limits-tested` | `f8111291f617b57ebb8a71625a9cb9bfdb9703eff5c295f0f41c32acda4edb9c` | n | – | `1edb4822516904a1ecc2888bcf476865c20a4a10` | written by the reader of n-6, read here |
-| 42 | `owner/nf-edition-4-in-the-browser` | `7349af4f13c037e11e6f2f4809c01f7dcd38e3985d6034bc702223c4a8549016` | f, n | – | `794d37ce90231c6bea8f8a1f54a314b057e2546c` | written by the reader of n-6, read here |
-| 43 | `owner/o-begin-with-4` | `bd55400348e5be20aae46a61a996c6b49a832d16641ebe9865eab41596e0bd39` | o | – | `d799354a9e6d3aa64495ce036fb371e2f367c651` | read here |
-| 44 | `owner/k-1-colours` | `7ce421f596cc8a312aa324ee0270e1029cd5ed53b55ad2c28dbc149fca5d08c5` | k | – | `c1d3f22ced2b7210d9bb3488862224a4b33f1966` | read here; the fitting by a second reader |
-| 45 | `owner/l-1-circuits` | `3dfeaca460d9b6c193f5e0e9b0a1bc4941288f2adf65342ea524555ad5bfcd9b` | l | – | `2aaf01e399d7271dc51a80e81dd32a677f1bdf78` | read here; the fitting by a second reader |
+| 40 | `owner/n-8-browser-runs-both-shelf` | `d82ed2da657ca47be808482f9975d251e8431fca4a7ab10b36faedb569b55779` | b, n | – | `d8ba98c7330716756a0dbe013099b40bebdb20e0` | read here |
+| 41 | `owner/n-9-limits-tested` | `f8111291f617b57ebb8a71625a9cb9bfdb9703eff5c295f0f41c32acda4edb9c` | n | – | `35211b31633bee35cebc64da90d7bd2ac6cf9f33` | written by the reader of n-6, read here |
+| 42 | `owner/nf-edition-4-in-the-browser` | `7349af4f13c037e11e6f2f4809c01f7dcd38e3985d6034bc702223c4a8549016` | f, n | – | `d46bbc16e2c9b8928929d611ab48185840f09ab7` | written by the reader of n-6, read here |
+| 43 | `owner/o-begin-with-4` | `bd55400348e5be20aae46a61a996c6b49a832d16641ebe9865eab41596e0bd39` | o | – | `ef0575e2060a88ef9d5d31b215796de8c8792764` | read here |
+| 44 | `owner/k-1-colours` | `7ce421f596cc8a312aa324ee0270e1029cd5ed53b55ad2c28dbc149fca5d08c5` | k | – | `ad2c35a8a2194bf82534b065e2a6ec920ac90e62` | read here; the fitting by a second reader |
+| 45 | `owner/l-1-circuits` | `9ecdf1928575c568abca72cb8dbd53eddbc81c1587cf7c2c670ff0a2cb1e2d72` | l | – | `2f52e6f796134b8d10b814d66202a393ae1e2342` | read here; the fitting by a second reader |
 | 46 | `owner/kl-2-rows.k` | `63672561941e3e026e210a0fd551444d0f9d4e50a553c8f8f5da223f60400e5e` | k | l | not used when all are yes | read here; the fitting by a second reader |
 | 47 | `owner/kl-3-page.k.with-c` | `30a581d2af71ccee85f9aeab2425d1837150987027900d59eacf1cf4875eb88f` | k, c | l | not used when all are yes | read here; the fitting by a second reader |
 | 48 | `owner/kl-3-page.k.without-c` | `f84c6dff06b095a42e42b57a81bd2f0c2da5c2ab1384e30f213090911ee29c12` | k | l, c | not used when all are yes | read here; the fitting by a second reader |
@@ -88,10 +88,10 @@ It begins on main at `8ba9ad83` with the 25 patches that after-the-freeze names 
 | 51 | `owner/kl-3-page.l.with-c` | `580c792fe43cd116555bb56c35d70ba9a6775ef7152b7fdac805e80659f7f167` | l, c | k | not used when all are yes | read here; the fitting by a second reader |
 | 52 | `owner/kl-3-page.l.without-c` | `e3783e1ad761f2fea32becc97b8d8653e637399c9aae14f91e273237b8c9dd9c` | l | k, c | not used when all are yes | read here; the fitting by a second reader |
 | 53 | `owner/kl-4-browser.l.without-n` | `a21403cbb53fb9be383bf72448c71b5b82ca80985e3d621101d2e69ddf841e3a` | l | k, n | not used when all are yes | read here; the fitting by a second reader |
-| 54 | `owner/kl-2-rows.kl` | `5f0095945570c5ece9482a782a89c90cc2145c0ae47ea83de2530eeb0a97b360` | k, l | – | `af480ab9a8df2e0f15f290296ddf76c212b7268c` | read here; the fitting by a second reader |
-| 55 | `owner/kl-3-page.kl.with-c` | `5f1042373f52ca8142eeb03e6bba4aaafb562deae2a557caaa0f568feb1568f5` | k, l, c | – | `9a5a7b5ad59993023c52a0836ff9048162e8aaa3` | read here; the fitting by a second reader |
+| 54 | `owner/kl-2-rows.kl` | `5f0095945570c5ece9482a782a89c90cc2145c0ae47ea83de2530eeb0a97b360` | k, l | – | `de6ac166d50f4c45c6e659d664641a4a2c5615a1` | read here; the fitting by a second reader |
+| 55 | `owner/kl-3-page.kl.with-c` | `5f1042373f52ca8142eeb03e6bba4aaafb562deae2a557caaa0f568feb1568f5` | k, l, c | – | `55b6a421834e91a79dee410116e4e5d159592fb9` | read here; the fitting by a second reader |
 | 56 | `owner/kl-3-page.kl.without-c` | `36c834a613f322a8f3c27f1451ce3efc66e9444f871d2b7de996a2d03ba93c27` | k, l | c | not used when all are yes | read here; the fitting by a second reader |
 | 57 | `owner/kl-4-browser.kl.without-n` | `e2baebab5dd47f7062ddca1f521828ec8f429dfe08277b39f532c0271734ad5e` | k, l | n | not used when all are yes | read here; the fitting by a second reader |
-| 58 | `owner/m-repeat-42-points` | `12502f766e4b32f326d80e71b730ded0b0d6e934c81ae607a6ee96a65a58c78d` | m | – | `32d84f815dec12012b374abb9a4f9863ab7d112f` | read here; the fitting by a second reader |
+| 58 | `owner/m-repeat-42-points` | `12502f766e4b32f326d80e71b730ded0b0d6e934c81ae607a6ee96a65a58c78d` | m | – | `f978fc01dc946b303a99acef1c4c4e1ddb9e7c4f` | read here; the fitting by a second reader |
 
 All 8320 choices that the needs allow were applied; `plan.json` holds what the pages must be after each.

@@ -82,3 +82,70 @@ SOURCE is refused if it already stands on a branch after-the-freeze, as a clone 
 Lean builds and the planted faults of E4-shelf; docs/start/check_pages.py; the playground's tests; Windows; `--rehearse`; the 42-point run; the other 8000 and more choices (INFERENCE: right, because each file depends on few letters and plan2.py applied them all). I read the statements in Lean, not the proofs.
 
 Scripts: quick.py (links, counts), grid.py, faults.py with faults1.txt and faults2.txt, pd.py, fc.py, all in this folder.
+
+---
+
+# Second round
+
+# Second round: deliv5
+
+**Verdict: GO with small mends.** My mends H1, M1 to M3 and L1 to L3 are in, right and complete. No proof, price or answer is touched by what I found. Two sentences of INSTALL.md must be mended, and one page needs a sentence more.
+
+## Verdict per file
+
+| File | Verdict |
+|---|---|
+| series/17 one name in two files | GO (read, not built) |
+| series/18 links to headings | GO; N4 optional |
+| series/19, 20 | GO; the new examples in Audit.lean were read, not compiled |
+| owner/b | GO with N3 |
+| i-2, j, k-1, m, n-9, nf, o, the three kl-2 | GO |
+| l-1 | GO; N5 optional |
+| apply.py, plan.json, LIST.md | GO |
+| INSTALL.md | GO with N1, N2; the @…@ numbers are still to come |
+| all other patches | the same bytes as in deliv2 |
+
+## Findings
+
+**N1 (middle).** SOURCE. INSTALL.md, step 1. The series has 20 patches now.
+- old: `Without `--owner` it ends after 18.`
+- new: `Without `--owner` it ends after 20.`
+
+**N2 (low).** SOURCE. INSTALL.md, table "If the owner says no", row n. The letter o needs n, and the row doesn't say so.
+- old: `the page goes on refusing edition 4, and says so`
+- new: `o falls away. The page goes on refusing edition 4, and says so`
+
+**N3 (middle).** SOURCE. Page of program 18, in b. network.py now writes W = 10000000. For 13 and 14 wires that isn't enough: I followed the page's own way with `network.py 13` and `14`, and both runs ended in `Stopped: work ran out`. Before the change W was 100000000. The page says that network.py writes the network for any number of wires, and "For more wires run.py only writes the start". Without h, run.py takes no larger W, so there 13 wires can't be run this way at all. The change itself is needed for 12 wires without h.
+- old: `prints the last file. There are networks`
+- new: `prints the last file. The allowance that it writes is enough up to 12 wires. There are networks`
+This is true with h and without. It changes b, and so all marks with b.
+
+**N4 (low, optional).** SOURCE. The rule in check_pages.py takes any number behind a heading that exists: a planted `RUN.md#1-run-it-7` passes. The other four planted links were noticed. No link of today is of this kind. The rule also sees only the pages in PAGES: PROVED.md, PROVE.md and CHECK-A-RECORD.md aren't among them. My own checker looked at them: no broken link.
+
+**N5 (note).** SOURCE. Page 22: "two circuits of 15 gates each went through and two of 20 didn't" is told as a trial and stays true. It depends on the circuits: two others of 20 gates with 13 lines went through here, with a record of 58551699 bytes. If wanted, old: `two of 20 didn't`, new: `two of 20 didn't, though others of 20 may`.
+
+**N6 (note).** SOURCE. a+f+n, which you asked for, isn't allowed: f needs b. apply.py stops with those words. I took a+b+f+n.
+
+## The mends of the first round
+
+- **H1.** b alone: 48 of 48 MATCH, exit 0. b+l: 50 of 50, exit 0. The wires-12 command works without h: 4766301 work, 30963 lines, as on the page. The chain wires-5, answers.json, catalogue.json, CAT_SHA is right.
+- **M1 to M3.** The new sentences agree with `Right` (Meaning.lean) and `legal` (Columns.lean).
+- **L2.** A row taken out of the plan (series 10, the last series patch, kl-4), and a patch too many in the folder: all stopped.
+- **L3.** `--until 0` stops in words. `--until 5` ends with "In are the patches up to 05-proofs-18".
+
+## The mends of the others
+
+- **The guard in Fingerprint.lean.** It gathers every axiom but Lean's three from the data of all files, and then refuses each constant of our files whose type or proof names one. That is stronger than asking `env`, which holds only one of two things with the same name. In each file a false proof has to begin with an axiom somewhere, and that place is now looked at (INFERENCE). What rests on an axiom through Lean's own library is still caught by the older search below it. `Main.lean` has no theorem, as the README now says.
+- **edition3.txt.** All 58 rows agree with length and digest of the files.
+- **Page 09, 20, 21, 22; o; nf.** No false sentence found in an allowed choice. nf comes only with f and n, and n brings a. Its link has its heading.
+- **stream-loop.py.** The script with m, taken from the full tree: 0, -5, ²5 and 1000000 as seconds give the usage text, and 60 runs.
+- **The address in apply.py.** With another GIT_AUTHOR_EMAIL it names both identities, and they are those of the commit.
+- **n-9.** edition4.mjs: all as worked out by hand. I moved each of the three limits by one in a copy of loom.js: `1 wrong` each time.
+
+## What I ran
+
+apply.py on b, b+l, a+b+f+n (All in) and 14 planted cases: 11 wrong ones stopped, and three right ones did as they should. 8 choices in an index: marks, counts, 247 to 488 links each, none broken. The new rule itself, taken from the file, on b (233 checks), b+l (242), a+b+f+n (265): none bad. Its names of headings agree with mine on every page of the full tree. SHA256SUMS of both folders. The trees of $S/all5 and $S/none5 are the last ones that LIST.md names (32d84f81…, 06e4e184…).
+
+## NOT RUN
+
+Every Lean build, so the new examples in Audit.lean, the planted fault `one_name`, the new fingerprint and the counts of files; check_pages.py as a whole; compare.mjs; the 42-point run; Windows; `--rehearse`.
