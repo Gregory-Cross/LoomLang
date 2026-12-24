@@ -8,3 +8,7 @@ FAULTS['count']=('Shelf4/Count/Allowance.lean',[('  ⟨N * (r + 43 * q','  ⟨N 
  ('theorem enough {N r q : Nat} {k : Pair} (hr : N ≤ r * r) (hq','theorem enough {N r q : Nat} {k : Pair} (hr : N ≤ 2 * (r * r)) (hq','r smaller than the root')])
 FAULTS['price19']=('Shelf4/Count/Price.lean',[('fee 9 +','fee 8 +','one read of a turn not paid'),('fee 5+r.2','fee 4+r.2','the call of strike not paid'),
  ('(mulQuote p p).price','(mulQuote p n).price','the product of the wrong numbers')])
+FAULTS['0620sum']=('SumAllowance620.lean',[('14*D+15+12*P D','14*D+15+11*P D','eleven powers in place of twelve'),('⟨3+(n+1)*turnW','⟨3+n*turnW','one turn left out'),('bits (n*(n+1)+2)','bits (n+2)','the sum taken as no longer than n')])
+FAULTS['0620rem']=('PolyRem620.lean',[('(hd:0<d) :\n ∃','(hd:0≤d) :\n ∃','division by 0 admitted'),('(bits n+1)*turnC','(bits n)*turnC','one turn less'),('p ∧ r≤n','p ∧ r<n','a remainder smaller than n')])
+FAULTS['0623cost']=('CostRun623.lean',[('(acc+q.price)','(q.price)','the sum starts anew at each step'),('| .halt e=>some (e,acc)','| .halt e=>some (e,⟨0,0⟩)','the price dropped at the end'),('(hf:o.result.finished=true)','(_hf:True)','also for a run that was cut off')])
+FAULTS['0623net']=('NetPrice623.lean',[('(rawExact x).1=.returned v ∧','(rawExact x).1=.returned yes ∧','always yes'),('b≤1 ∧ program.value 10','b≤0 ∧ program.value 10','the check of the comparators always says no'),('∃ v,program.value 16 [x]=some v := by','program.value 16 [x]=some invalid := by','no input gets an answer')])

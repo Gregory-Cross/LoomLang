@@ -22,7 +22,7 @@ and so on. All three on top of all nine owner's patches give the tree `dbb81939a
 | Command | Must end with |
 |---|---|
 | in `reference/lean/E3-shelf` and in `E4-shelf`: `checks/check.py --fresh` | `kernel again: … passed` |
-| there, after a build: `checks/check.py --faults allowance` | all `as they should be` |
+| there, after a build: `checks/check.py --faults allowance` | all `as they should be` (with these patches the whole list has 87 and 71 faults, not 85 and 69) |
 | `python3 examples/allow.py all` | 24 lines with a proved number, 22 with `no proved number` |
 | `python3 docs/start/check_pages.py` | `0 not` |
 | `checks/allow_runs.py CLONE BUILD 1` (this folder) | no line with `WRONG` |
