@@ -1,0 +1,65 @@
+import Init
+namespace WeightedFinite
+abbrev State := List Nat
+abbrev Entry := State × Nat
+def bits (z : Nat) : Nat := z.log2 + 1
+def insertSorted (z : Nat) : State → State
+  | [] => [z]
+  | a::s => if z < a then z::a::s else a::insertSorted z s
+def next (s : State) : List Entry :=
+  (s.flatMap fun a => s.flatMap fun b => [a+b, a-b]).filterMap
+    fun z => if s.contains z then none else some (insertSorted z s,bits z)
+inductive Run : State → Nat → Prop where
+  | seed : Run [0,1] 0
+  | step {s t c w} : Run s c → (t,w) ∈ next s → Run t (c+w)
+def HasCost (n c : Nat) : Prop := ∃ s, n ∈ s ∧ Run s c
+def Optimal (n c : Nat) : Prop := HasCost n c ∧ ∀ d, HasCost n d → c ≤ d
+noncomputable def C (n : Nat) : Nat := open Classical in
+  if h : ∃ c, Optimal n c then Classical.choose h else 0
+theorem exact_of_opt {n c : Nat} (h : Optimal n c) : C n = c := by
+  classical
+  unfold C
+  split
+  · rename_i h'
+    have h2 := Classical.choose_spec h'
+    exact Nat.le_antisymm (h2.2 c h.1) (h.2 _ h2.1)
+  · rename_i h'
+    exact False.elim (h' ⟨c,h⟩)
+def closureOK (cert : List Entry) (K : Nat) : Bool :=
+  cert.all fun sc => (next sc.1).all fun tw =>
+    if sc.2+tw.2 ≤ K then cert.contains (tw.1,sc.2+tw.2) else true
+def lowerOK (cert : List Entry) (Ctab : Nat → Nat) (N : Nat) : Bool :=
+  cert.all fun sc => sc.1.all fun z => if z ≤ N then decide (Ctab z ≤ sc.2) else true
+theorem closure_sound {cert : List Entry} {K : Nat} (h : closureOK cert K = true)
+    {s t : State} {c w : Nat} (hs : (s,c)∈cert) (ht : (t,w)∈next s) (hK : c+w ≤ K) :
+    (t,c+w)∈cert := by
+  have h1 := List.all_eq_true.mp h (s,c) hs
+  have h2 := List.all_eq_true.mp h1 (t,w) ht
+  simpa [hK] using h2
+theorem reach_cert {cert : List Entry} {K : Nat} (hc : closureOK cert K = true)
+    (hseed : ([0,1],0)∈cert) {s : State} {c : Nat} (r : Run s c) (hK : c≤K) :
+    (s,c)∈cert := by
+  induction r with
+  | seed => exact hseed
+  | @step s t c w hr hn ih =>
+    exact closure_sound hc (ih (by omega)) hn hK
+theorem lower_sound {cert : List Entry} {Ct : Nat → Nat} {N : Nat}
+    (h : lowerOK cert Ct N = true) {s : State} {c n : Nat}
+    (hs : (s,c)∈cert) (hn : n∈s) (hN : n≤N) : Ct n≤c := by
+  have h1 := List.all_eq_true.mp h (s,c) hs
+  have h2 := List.all_eq_true.mp h1 n hn
+  simpa [hN] using h2
+def replay (s : State) (c : Nat) : List Entry → Option Entry
+  | [] => some (s,c)
+  | (t,w)::ws => if (next s).contains (t,w) then replay t (c+w) ws else none
+theorem replay_sound {s t : State} {c d : Nat} {ws : List Entry}
+    (r : Run s c) (h : replay s c ws = some (t,d)) : Run t d := by
+  induction ws generalizing s c with
+  | nil => simp [replay] at h; rcases h with ⟨rfl,rfl⟩; exact r
+  | cons tw rest ih =>
+    rcases tw with ⟨u,w⟩
+    simp only [replay] at h
+    split at h
+    · rename_i he
+      exact ih (Run.step r (by simpa using he)) h
+    · contradiction
