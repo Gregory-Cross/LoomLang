@@ -1,0 +1,1 @@
+Initial execute aborted on a malformed stored start with null batch; key construction was outside try. Preserve failed log and code. New fallback start/unread for malformed fixture key, as bound reference quickstart convention. No model, expense, comparison, or test-panel change. Repeat whole panel and measure all completed only.
