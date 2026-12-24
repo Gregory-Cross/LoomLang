@@ -1,0 +1,139 @@
+diff --git a/docs/start/YOUR-OWN.md b/docs/start/YOUR-OWN.md
+index 7f237aa..5997ff6 100644
+--- a/docs/start/YOUR-OWN.md
++++ b/docs/start/YOUR-OWN.md
+@@ -7,6 +7,7 @@ A *checker* is a Loom program that takes a problem, a claim about it, and a *cer
+ | Your question | Form | Checker |
+ |---|---|---|
+ | Is this the cheapest walk from one point to another? | [walk](#the-cheapest-walk) | [09-shortest-walk](../../examples/09-shortest-walk/README.md) |
++| Do these digits solve my equations in 0 and 1? Or: is there no solution? | [equations](#equations-in-0-and-1) | [17-rows-as-numbers](../../examples/17-rows-as-numbers/README.md) |
+ 
+ ## Three steps
+ 
+@@ -97,6 +98,34 @@ cat docs/start/own/walk.json
+ 
+ Try a wrong claim: write 5 for both sixes in a copy of `walk.json`. The line then ends with `not shown`.
+ 
++### Equations in 0 and 1
++
++Here 1 + 1 is 0. Each line has one digit for each unknown, then `=` and the right side, all with blanks between. `1 1 0 = 1` is x + y = 1.
++
++```sh
++cat docs/start/own/equations.txt docs/start/own/equations.json
++```
++
++```text
++c x + y = 1, y + z = 1, x + z = 1
++p equations 3 3
++1 1 0 = 1
++0 1 1 = 1
++1 0 1 = 1
++{"claim": "no solution", "digits": [1, 1, 1]}
++```
++
++`p equations 3 3`: 3 unknowns, 3 equations. For the claim `solution` the digits are the values of the unknowns. For `no solution` there is one digit for each equation. Give 1 to the equations which, added together, leave 0 = 1, and 0 to the others: here all three. The commands are the same with other names:
++
++```sh
++python3 examples/bring.py equations docs/start/own/equations.txt docs/start/own/equations.json my-equations.json
++python3 examples/run.py 17-rows-as-numbers --input my-equations.json
++```
++
++```text
++17-rows-as-numbers my-equations.json | Result: linear.1(⟨⟩) | 1379 work and 93 construction | shown
++```
++
+ ## Another question?
+ 
+ Each checker of the shelf also takes an input written by hand: [try your own input](../../examples/README.md#try-your-own-input). For a problem that has no checker yet, [write one](WRITE.md). A good checker says no to everything that isn't a right certificate, also to a list that is too short or names a place twice.
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 8a16256..30f335b 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
+             elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
+                 if page.endswith("WRITE.md"): out = start("docs/start/first.json", x=12)
+                 check(block.strip() in out, page, block, out)
+-            elif block.startswith(("Read as:", "c four")): check(block in out, page, block, out)
++            elif block.startswith(("Read as:", "c ")): check(block in out, page, block, out)
+             elif re.match(r" +\d+  add", block):
+                 start("docs/start/first.json", W=35); out = type_in("python3 docs/start/read_record.py ../loom-linux/record.jsonl"); check(block in out, page, block, out)
+         if page.endswith("/RUN.md"):
+diff --git a/docs/start/own/equations.json b/docs/start/own/equations.json
+new file mode 100644
+index 0000000..53ddfd9
+--- /dev/null
++++ b/docs/start/own/equations.json
+@@ -0,0 +1 @@
++{"claim": "no solution", "digits": [1, 1, 1]}
+diff --git a/docs/start/own/equations.txt b/docs/start/own/equations.txt
+new file mode 100644
+index 0000000..20c2fcf
+--- /dev/null
++++ b/docs/start/own/equations.txt
+@@ -0,0 +1,5 @@
++c x + y = 1, y + z = 1, x + z = 1
++p equations 3 3
++1 1 0 = 1
++0 1 1 = 1
++1 0 1 = 1
+diff --git a/examples/bring.py b/examples/bring.py
+index 74b3667..864e450 100644
+--- a/examples/bring.py
++++ b/examples/bring.py
+@@ -59,7 +59,20 @@ def walk(path, solution):
+     b = max([1] + [abs(x).bit_length() for x in [distance, *data["evidence"]["P"], *(e[2] for e in edges)]]) + n.bit_length() + m.bit_length()
+     return "09-shortest-walk", data, (n + 2 * m + len(steps) + 4) * (900 + 40 * b), said
+ 
+-FORMS = {"walk": walk}
++def equations(path, solution):
++    (n, m), rows = lines(path, "equations", 2); need(len(rows) == m, f"{m} equations announced, {len(rows)} found"); need(n >= 1, "no unknowns")
++    for r in rows: need(len(r) == n + 2 and r[-2] == "=" and set(r[:-2] + r[-1:]) <= {"0", "1"}, f"an equation is a line of {n} digits 0 or 1, then = and a digit, with blanks between")
++    claim, digits = members(solution, "claim digits"); need(claim in ("solution", "no solution"), "claim: solution or no solution")
++    digits = [whole(x) for x in listing(digits, "digits", n if claim == "solution" else m)]; need(set(digits) <= {0, 1}, "digits are 0 or 1")
++    data = {"question": {"unknowns": n, "equations": ["".join(r) for r in rows], "claim": claim}, "evidence": {"digits": "".join(map(str, digits))}}
++    ones = [i for i, x in enumerate(digits, 1) if x]; show = ", ".join(map(str, ones)) or "none"
++    last = [i for i, x in enumerate(rows[-1][:-2], 1) if x == "1"] if rows else []
++    said = [f"{m} equations in {n} unknowns, each 0 or 1, with 1 + 1 = 0. Unknowns in no equation: {untouched({i for r in rows for i, x in enumerate(r[:-2], 1) if x == '1'}, n)}."]
++    if rows: said.append(f"The last equation: the unknowns {', '.join(map(str, last)) or '(none)'} add up to {rows[-1][-1]}.")
++    said.append(f"Claim: these unknowns are 1 and the others 0, and that solves all: {show}." if claim == "solution" else f"Claim: there is no solution, since these equations add up to 0 = 1: {show}.")
++    return "17-rows-as-numbers", data, (m + 2) * (n + 4) * (300 + 14 * n), said
++
++FORMS = {"walk": walk, "equations": equations}
+ def convert(form, problem, solution):
+     def once(pairs):
+         d = dict(pairs); need(len(d) == len(pairs), "a member stands twice in the solution"); return d
+diff --git a/examples/test_bring.py b/examples/test_bring.py
+index 42f0015..4676a43 100644
+--- a/examples/test_bring.py
++++ b/examples/test_bring.py
+@@ -60,6 +60,30 @@ def walk_true(text, sol):
+     return P[s] == 0 and P[t] is not None and all(P[u] is None or P[v] is not None and P[v] <= P[u] + w for u, v, w in E) and path[-1] == t and len(path) <= n and cost == P[t] == sol["distance"]
+ CASES["walk"], BACK["walk"], DEFINITION["walk"] = walks, walk_back, lambda t, s: "yes" if walk_true(t, s) else "no"
+ # --- end of walk
++# --- equations
++Q, D = "p equations 3 3\n1 1 0 = 1\n0 1 1 = 1\n1 0 1 = 1\n", {"claim": "no solution", "digits": [1, 1, 1]}
++REFUSED += [("equations", *x) for x in (("no = sign", "an equation is", Q.replace("1 0 1 = 1", "1 0 1 1"), D), ("a row too short", "an equation is", Q.replace("1 0 1 =", "1 0 ="), D), ("a row missing", "announced", Q.replace("0 1 1 = 1\n", ""), D), ("a 2", "an equation is", Q.replace("1 1 0", "2 1 0"), D),
++    ("digits without blanks", "an equation is", Q.replace("1 1 0", "110"), D), ("another claim", "claim:", Q, {**D, "claim": "none"}), ("too many digits", "3 entries", Q, {**D, "digits": [1, 1, 1, 0]}), ("a digit 2", "0 or 1", Q, {**D, "digits": [1, 1, 2]}), ("cut off", "cut off", Q[:-1], D),
++    ("no unknowns", "no unknowns", "p equations 0 1\n = 1\n", {**D, "digits": [1]}))]
++def systems(r, count):
++    for _ in range(count):
++        n, m = r.randint(1, 4), r.randint(0, 5); x = [r.randrange(2) for _ in range(n)]; w = [r.randrange(2) for _ in range(m)]; A = [[r.randrange(2) for _ in range(n)] for _ in range(m)]; claim = r.choice(("solution", "no solution"))
++        b = [sum(p * q for p, q in zip(a, x)) % 2 for a in A]
++        if claim == "no solution" and any(w):                   # make the last chosen row fit, so that the rows add up to 0 = 1
++            k = max(i for i, y in enumerate(w) if y); rest = [i for i, y in enumerate(w) if y and i != k]; A[k] = [sum(A[i][j] for i in rest) % 2 for j in range(n)]; b[k] = (sum(b[i] for i in rest) + 1) % 2
++        d = x if claim == "solution" else w
++        if d and r.random() < .5: i = r.randrange(len(d)); d = d[:i] + [1 - d[i]] + d[i + 1:]
++        yield f"p equations {n} {m}\n" + "".join(" ".join(map(str, a)) + f" = {y}\n" for a, y in zip(A, b)), {"claim": claim, "digits": d}
++def rows_of(text): return [[int(y) for y in l.replace("=", " ").split()] for l in text.split("\n")[1:] if l]
++def equations_back(v, text, sol):
++    n, G, j, w = v; bits = lambda x, k: [x >> i & 1 for i in range(k)]; R = rows_of(text)
++    return n == int(text.split()[2]) and [bits(g, n + 1) for g in G] == R and j == (sol["claim"] == "no solution") and bits(w, len(sol["digits"])) == sol["digits"] and w >> len(sol["digits"]) == 0
++def equations_true(text, sol):
++    R, d = rows_of(text), sol["digits"]
++    if sol["claim"] == "solution": return all(sum(a * x for a, x in zip(r, d)) % 2 == r[-1] for r in R)
++    return bool(R) and [sum(r[j] * y for r, y in zip(R, d)) % 2 for j in range(len(R[0]))] == [0] * (len(R[0]) - 1) + [1]
++CASES["equations"], BACK["equations"], DEFINITION["equations"] = systems, equations_back, lambda t, s: "yes" if equations_true(t, s) else "no"
++# --- end of equations
+ 
+ def main():
+     bad = []; made("walk", G, W)                                # without its fault each file below is taken

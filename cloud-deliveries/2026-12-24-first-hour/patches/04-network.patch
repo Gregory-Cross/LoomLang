@@ -1,0 +1,126 @@
+diff --git a/docs/start/YOUR-OWN.md b/docs/start/YOUR-OWN.md
+index 5997ff6..cd6fd37 100644
+--- a/docs/start/YOUR-OWN.md
++++ b/docs/start/YOUR-OWN.md
+@@ -8,6 +8,7 @@ A *checker* is a Loom program that takes a problem, a claim about it, and a *cer
+ |---|---|---|
+ | Is this the cheapest walk from one point to another? | [walk](#the-cheapest-walk) | [09-shortest-walk](../../examples/09-shortest-walk/README.md) |
+ | Do these digits solve my equations in 0 and 1? Or: is there no solution? | [equations](#equations-in-0-and-1) | [17-rows-as-numbers](../../examples/17-rows-as-numbers/README.md) |
++| Does my sorting network sort every input? | [network](#a-sorting-network) | [18-sorting-network](../../examples/18-sorting-network/README.md) |
+ 
+ ## Three steps
+ 
+@@ -126,6 +127,35 @@ python3 examples/run.py 17-rows-as-numbers --input my-equations.json
+ 17-rows-as-numbers my-equations.json | Result: linear.1(⟨⟩) | 1379 work and 93 construction | shown
+ ```
+ 
++### A sorting network
++
++```sh
++cat docs/start/own/network.txt
++```
++
++```text
++c four wires
++p network 4 5
++pair 1 2
++pair 3 4
++pair 1 3
++pair 2 4
++pair 2 3
++```
++
++`p network 4 5`: 4 wires, 5 comparators, in the order of time. `pair 1 2` puts the smaller number on wire 1. This checker needs no certificate, so the solution file holds only `{}`:
++
++```sh
++python3 examples/bring.py network docs/start/own/network.txt docs/start/own/network.json my-network.json
++python3 examples/run.py 18-sorting-network --input my-network.json
++```
++
++```text
++18-sorting-network my-network.json | Result: sorting.0(⟨⟩) | 12110 work and 1050 construction
++```
++
++`sorting.0(⟨⟩)` is yes. `sorting.1(x)` is no: write x in binary and put its lowest digit on wire 1, the next on wire 2, and so on; this input comes out unsorted. `truth.0(⟨⟩)` means that this isn't a network, for example because a pair has the larger wire first.
++
+ ## Another question?
+ 
+ Each checker of the shelf also takes an input written by hand: [try your own input](../../examples/README.md#try-your-own-input). For a problem that has no checker yet, [write one](WRITE.md). A good checker says no to everything that isn't a right certificate, also to a list that is too short or names a place twice.
+diff --git a/docs/start/own/network.json b/docs/start/own/network.json
+new file mode 100644
+index 0000000..0967ef4
+--- /dev/null
++++ b/docs/start/own/network.json
+@@ -0,0 +1 @@
++{}
+diff --git a/docs/start/own/network.txt b/docs/start/own/network.txt
+new file mode 100644
+index 0000000..fd64d50
+--- /dev/null
++++ b/docs/start/own/network.txt
+@@ -0,0 +1,7 @@
++c four wires
++p network 4 5
++pair 1 2
++pair 3 4
++pair 1 3
++pair 2 4
++pair 2 3
+diff --git a/examples/bring.py b/examples/bring.py
+index 864e450..d29f142 100644
+--- a/examples/bring.py
++++ b/examples/bring.py
+@@ -72,7 +72,17 @@ def equations(path, solution):
+     said.append(f"Claim: these unknowns are 1 and the others 0, and that solves all: {show}." if claim == "solution" else f"Claim: there is no solution, since these equations add up to 0 = 1: {show}.")
+     return "17-rows-as-numbers", data, (m + 2) * (n + 4) * (300 + 14 * n), said
+ 
+-FORMS = {"walk": walk, "equations": equations}
++def network(path, solution):
++    (n, m), rows = lines(path, "network", 2); members(solution, ""); need(1 <= n <= 16, "1 to 16 wires"); need(len(rows) == m, f"{m} comparators announced, {len(rows)} found")
++    for r in rows: need(r[0] == "pair" and len(r) == 3, "a comparator is a line: pair I J")
++    pairs = [[number(x, 1) - 1 for x in r[1:]] for r in rows]
++    said = [f"{n} wires, counted from 1, and {m} comparators, done from the first line to the last. Wires without a comparator: {untouched({x + 1 for p in pairs for x in p}, n)}.",
++            "pair I J puts the SMALLER number on wire I and the larger on wire J. The program takes only I < J."]
++    if pairs: said.insert(1, "The first is {} {}, the last {} {}.".format(*[x + 1 for x in pairs[0] + pairs[-1]]))
++    said.append("Question: does the network sort every input? If not, the answer is sorting.1(x): the lowest binary digit of x goes on wire 1.")
++    return "18-sorting-network", [n, pairs], (m + 2 * n + 8) * (1500 + 200 * n + 20 * 2 ** n), said
++
++FORMS = {"walk": walk, "equations": equations, "network": network}
+ def convert(form, problem, solution):
+     def once(pairs):
+         d = dict(pairs); need(len(d) == len(pairs), "a member stands twice in the solution"); return d
+diff --git a/examples/test_bring.py b/examples/test_bring.py
+index 4676a43..8fd1673 100644
+--- a/examples/test_bring.py
++++ b/examples/test_bring.py
+@@ -84,6 +84,30 @@ def equations_true(text, sol):
+     return bool(R) and [sum(r[j] * y for r, y in zip(R, d)) % 2 for j in range(len(R[0]))] == [0] * (len(R[0]) - 1) + [1]
+ CASES["equations"], BACK["equations"], DEFINITION["equations"] = systems, equations_back, lambda t, s: "yes" if equations_true(t, s) else "no"
+ # --- end of equations
++# --- network
++N = "p network 3 3\npair 1 2\npair 2 3\npair 1 2\n"
++REFUSED += [("network", *x) for x in (("a wire 0", "too small", N.replace("pair 2 3", "pair 0 1"), {}), ("a pair missing", "announced", N.replace("pair 2 3\n", ""), {}), ("c for a pair", "announced", N.replace("pair 2 3", "c 2 3"), {}), ("three wires in a line", "a comparator is", N.replace("pair 2 3", "pair 1 2 3"), {}),
++    ("17 wires", "1 to 16", N.replace("k 3 3", "k 17 3"), {}), ("no wires", "1 to 16", "p network 0 0\n", {}), ("a solution where none is asked for", "exactly the members", N, {"sorts": 1}), ("cut off", "cut off", N[:-1], {}))]
++def networks(r, count):
++    for _ in range(count):
++        n = r.randint(1, 5); C = [(j, j + 1) for i in range(1, n) for j in range(i, 0, -1)]
++        if C and r.random() < .6: del C[r.randrange(len(C))]
++        if n > 1 and r.random() < .4: C.insert(r.randint(0, len(C)), (r.randint(1, n), r.randint(1, n + 1)))
++        yield f"c {n} {len(C)}\np network {n} {len(C)}\n" + "".join("pair %d %d\n" % c for c in C), {}
++def pairs_of(text): x = [l.split() for l in text.split("\n") if l and l[0] == "p"]; return int(x[0][2]), [(int(a), int(b)) for _, a, b in x[1:]]
++def network_back(v, text, sol): n, C = pairs_of(text); return v == [n, [[a - 1, b - 1] for a, b in C]]
++def network_true(text, sol):
++    n, C = pairs_of(text)
++    if any(not a < b <= n for a, b in C): return "truth.0(⟨⟩)"
++    def fails(x):
++        for a, b in C: x[a - 1], x[b - 1] = min(x[a - 1], x[b - 1]), max(x[a - 1], x[b - 1])
++        return x != sorted(x)
++    if not any(fails(list(x)) for x in itertools.product((0, 1), repeat=n)): return "sorting.0(⟨⟩)"
++    def right(got):                                             # any input that fails will do; the lowest digit goes on wire 1
++        x = got.removeprefix("sorting.1(").removesuffix(")"); return x.isdigit() and int(x) < 2**n and fails([int(x) >> i & 1 for i in range(n)])
++    return right
++CASES["network"], BACK["network"], DEFINITION["network"] = networks, network_back, network_true
++# --- end of network
+ 
+ def main():
+     bad = []; made("walk", G, W)                                # without its fault each file below is taken

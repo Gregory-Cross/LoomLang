@@ -1,0 +1,385 @@
+diff --git a/README.md b/README.md
+index 73cc0a1..2e55ce6 100644
+--- a/README.md
++++ b/README.md
+@@ -24,6 +24,8 @@ The browser shows the steps. The reference evaluator, which you can build on Lin
+ 
+ A more useful program [checks a claim about equations](docs/start/RUN.md#a-program-worth-running). Somebody says that three equations have no solution and gives three numbers as evidence. The program checks the evidence, and you needn't trust whoever found it.
+ 
++**You have a solution already?** [Check a solution of your own](docs/start/YOUR-OWN.md): two small files and two commands.
++
+ ## Read on
+ 
+ Eight short pages, in this order:
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index 3ce8498..28a0956 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -86,4 +86,6 @@ Programs to compare with, some of these among them, are on [the shelf](../../exa
+ 
+ You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no negative numbers, fractions, texts, input during a run or imports.
+ 
++If your program checks something, mind values of the wrong kind: an operation on them gives none, `option.0(⟨⟩)`, which is no clear no. Hand the answer to a definition by [rules](SHEET.md#choosing) that passes on your yes and turns everything else into no.
++
+ If a start is refused, see [what the messages say](MESSAGES.md). [How a run can end](ENDINGS.md) shows each ending with an example. To see each step that was paid, [read the record](RECORD.md). All forms and prices are on the [sheet](SHEET.md).
+diff --git a/docs/start/YOUR-OWN.md b/docs/start/YOUR-OWN.md
+new file mode 100644
+index 0000000..7f237aa
+--- /dev/null
++++ b/docs/start/YOUR-OWN.md
+@@ -0,0 +1,104 @@
++# Check a solution of your own
++
++*I have a problem and a solution, perhaps from another program. Is the solution right?*
++
++A *checker* is a Loom program that takes a problem, a claim about it, and a *certificate*: a few numbers from which the claim follows. It doesn't search. It says whether the numbers show the claim. `examples/bring.py` turns your files into an input for a checker of [the shelf](../../examples/README.md). You need the evaluator in the folder `loom-linux` beside `LoomLang`: [page 1](RUN.md#the-reference-evaluator-on-linux) builds it with one command, on Linux. Type everything in the folder `LoomLang`.
++
++| Your question | Form | Checker |
++|---|---|---|
++| Is this the cheapest walk from one point to another? | [walk](#the-cheapest-walk) | [09-shortest-walk](../../examples/09-shortest-walk/README.md) |
++
++## Three steps
++
++**1. Write two files,** the problem as text and the solution as JSON, in the form of your question below. Or take the example: [own/walk.txt](own/walk.txt) and [own/walk.json](own/walk.json).
++
++**2. Convert them.** The last name is a new file:
++
++```sh
++python3 examples/bring.py walk docs/start/own/walk.txt docs/start/own/walk.json my-walk.json
++```
++
++```text
++Read as:
++  4 points, counted from 1, and 5 edges. Start: 1 Harbour. End: 4 Castle. Points without an edge: none.
++  5 lead ONE way only: 1 Harbour > 2 costs 2, 1 Harbour > 3 costs 5, 2 > 3 costs 1, 2 > 4 Castle costs 7, 3 > 4 Castle costs 3.
++  0 roads lead both ways for the same cost: none.
++  Claim: no walk from 1 Harbour to 4 Castle costs less than 6, and the walk 1 Harbour, 2, 3, 4 Castle costs that.
++```
++
++**Read these lines.** The checker sees only the file. It can't know what you meant. A slip in the problem file, such as a road typed one way only, still gets its `shown`: for the wrong map. So compare the edges with your own list, and correct the file if one doesn't fit.
++
++**3. Run the checker.** `bring.py` prints this command too:
++
++```sh
++python3 examples/run.py 09-shortest-walk --input my-walk.json
++```
++
++```text
++09-shortest-walk my-walk.json | Result: shortest.0(⟨6,0⟩) | 10406 work and 638 construction | shown
++```
++
++## What the answer means
++
++| The line ends with | Meaning |
++|---|---|
++| `shown` | What stands after `Claim:` is true for the problem as it was read, if the checker is right and the evaluator ran it correctly. Both are tested, not proved. Nothing else in your solution is confirmed. |
++| `not shown` | These numbers don't show the claim, and the program doesn't say which of them is at fault. The claim may still be true. (`truth.0(⟨⟩)` before it means *no*.) |
++| `nothing shown` | The run gave no answer, or the numbers show something else than you claimed. |
++
++`Not converted:` comes from `bring.py`, which says what it can't read. It mends nothing: it never sorts, rounds, fills in or leaves out. A wrong solution goes to the checker as you wrote it.
++
++`No answer: stdout-cap` means that the record grew too long to keep, for a walk from about 60 edges on. Count it instead:
++
++```sh
++python3 examples/run.py 09-shortest-walk --input my-walk.json --prepare --records my-start
++python3 docs/start/stream-loop.py ../loom-linux my-start/09-shortest-walk-my-walk.start.json
++```
++
++This prints the result without `shown`: for a walk, compare it yourself. `shortest.0(⟨a,b⟩)` says that the cheapest walk costs a − b.
++
++`bring.py` also sets the allowance from the size of your problem. `Stopped` should not happen. If it does, it says nothing about your claim: raise `W` and `C`, the two allowances at the end of the new file.
++
++## The forms
++
++In every form a line that begins with `c` and a blank is a comment, places are counted from 1, and the first other line says how much follows. Numbers are whole, written in plain digits.
++
++### The cheapest walk
++
++```sh
++cat docs/start/own/walk.txt
++```
++
++```text
++c four towns
++p sp 4 5
++n 1 s
++n 4 t
++a 1 2 2
++a 1 3 5
++a 2 3 1
++a 2 4 7
++a 3 4 3
++name 1 Harbour
++name 4 Castle
++```
++
++`p sp 4 5`: 4 points, 5 edges. `n 1 s` is the start and `n 4 t` the end. `a 1 2 2` is an edge from 1 to 2 that costs 2; costs may be negative. **A road for both ways takes two lines, and both count.** `name` lines are for you alone and may be left out: `bring.py` puts the names where it says how it read the file. This is the DIMACS form for shortest paths, with the lines `n` and `name` added.
++
++```sh
++cat docs/start/own/walk.json
++```
++
++```json
++{"distance": 6, "from_start": [0, 2, 3, 6], "path": [1, 2, 3, 4]}
++```
++
++`path` has the points of the walk. `from_start` has the least cost from the start to each point, in order, and `null` for a point that can't be reached (the checker doesn't confirm that it can't: a large number in place of `null` is accepted too); most programs that find cheapest walks give you these numbers. They are the certificate: if along every edge the number grows by no more than the edge costs, no walk is cheaper. `bring.py` writes them, with marks for the points that can be reached, into the form that [the checker's page](../../examples/09-shortest-walk/README.md) describes. There is no form for the claim that the end can't be reached. If two edges lead from one point of your path to the next, `bring.py` refuses it, since it won't choose for you.
++
++Try a wrong claim: write 5 for both sixes in a copy of `walk.json`. The line then ends with `not shown`.
++
++## Another question?
++
++Each checker of the shelf also takes an input written by hand: [try your own input](../../examples/README.md#try-your-own-input). For a problem that has no checker yet, [write one](WRITE.md). A good checker says no to everything that isn't a right certificate, also to a list that is too short or names a place twice.
++
++`bring.py` was tested on small problems with right and wrong solutions, by `python3 -B examples/test_bring.py ../loom-linux/evaluator`: each start read back and compared with the files, each answer compared with the definition.
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 7069f0b..8a16256 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -12,6 +12,7 @@ def check(ok, page, what, got=""):
+     global good
+     if ok: good += 1
+     else: bad.append(f"{page}: {what}\n    came out: {got[-600:]}")
++PAGES.append("docs/start/YOUR-OWN.md"); text[PAGES[-1]] = (REPO / PAGES[-1]).read_text(encoding="utf-8")
+ with tempfile.TemporaryDirectory() as tmp:
+     top = pathlib.Path(tmp); at = top; here = top / "LoomLang"
+     def type_in(line):
+@@ -41,6 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
+             elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
+                 if page.endswith("WRITE.md"): out = start("docs/start/first.json", x=12)
+                 check(block.strip() in out, page, block, out)
++            elif block.startswith(("Read as:", "c four")): check(block in out, page, block, out)
+             elif re.match(r" +\d+  add", block):
+                 start("docs/start/first.json", W=35); out = type_in("python3 docs/start/read_record.py ../loom-linux/record.jsonl"); check(block in out, page, block, out)
+         if page.endswith("/RUN.md"):
+diff --git a/docs/start/own/walk.json b/docs/start/own/walk.json
+new file mode 100644
+index 0000000..88903f7
+--- /dev/null
++++ b/docs/start/own/walk.json
+@@ -0,0 +1 @@
++{"distance": 6, "from_start": [0, 2, 3, 6], "path": [1, 2, 3, 4]}
+diff --git a/docs/start/own/walk.txt b/docs/start/own/walk.txt
+new file mode 100644
+index 0000000..ac302c5
+--- /dev/null
++++ b/docs/start/own/walk.txt
+@@ -0,0 +1,11 @@
++c four towns
++p sp 4 5
++n 1 s
++n 4 t
++a 1 2 2
++a 1 3 5
++a 2 3 1
++a 2 4 7
++a 3 4 3
++name 1 Harbour
++name 4 Castle
+diff --git a/examples/README.md b/examples/README.md
+index 82e2e54..2647798 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -51,6 +51,8 @@ The prices of these programs can't be read off their pages. Run one on something
+ 
+ ## Try your own input
+ 
++For a cheapest walk there is an easier way: [check a solution of your own](../docs/start/YOUR-OWN.md) takes a plain text file.
++
+ Copy an input, for example `examples/01-add-and-budget/input-1.json`, to `my-input.json` in the folder `LoomLang`. Change `data`, or the allowances `W` and `C` under `grant`. Say the ending before you run it:
+ 
+ ```sh
+diff --git a/examples/bring.py b/examples/bring.py
+new file mode 100644
+index 0000000..74b3667
+--- /dev/null
++++ b/examples/bring.py
+@@ -0,0 +1,81 @@
++#!/usr/bin/env python3
++"""Turn your own problem and solution into an input for a program of the shelf, and say how the file was read.
++usage: python3 examples/bring.py FORM PROBLEM SOLUTION NEW-INPUT.json      See docs/start/YOUR-OWN.md.
++It solves nothing and mends nothing: what a program can judge goes to the program as you wrote it, everything else is refused."""
++import json, re, sys
++from pathlib import Path
++MOST, LONGEST = 5000, 10**300                                   # lines of a problem; the largest number that is taken
++def need(ok, why):
++    if not ok: raise ValueError(why)
++def number(word, least=None):
++    need(re.fullmatch("-?(0|[1-9][0-9]*)", word) and word != "-0", f"{word!r} is no whole number in plain digits")
++    n = int(word) if len(word) <= 302 else LONGEST + 1
++    need(abs(n) <= LONGEST, "a number has more than 300 digits"); need(least is None or n >= least, f"{word} is too small here (places are counted from 1)")
++    return n
++def whole(x, least=None):                                       # the same for a number of the solution
++    need(type(x) is int, f"{json.dumps(x)[:40]} is no whole number"); return number(str(x) if abs(x) <= LONGEST else "9" * 302, least)
++def lines(path, name, sizes):
++    data = Path(path).read_bytes(); need(data.endswith(b"\n"), "the last line has no end: is the file cut off?")
++    rows = [x.split() for x in data.decode("ascii").splitlines()]; rows = [x for x in rows if x and x[0] != "c"]   # c: a comment, as in DIMACS files
++    need(rows and rows[0][:2] == ["p", name] and len(rows[0]) == 2 + sizes, f"the first line must be: p {name} and {sizes} numbers")
++    need(len(rows) <= MOST, f"more than {MOST} lines"); return [number(x, 0) for x in rows[0][2:]], rows[1:]
++def members(solution, names):
++    need(type(solution) is dict and set(solution) == set(names.split()), "the solution must have exactly the members " + names); return [solution[n] for n in names.split()]
++def listing(x, what, count=None):
++    need(type(x) is list and (count is None or len(x) == count), f"{what} must be a list" + (f" with {count} entries" if count is not None else "")); return x
++def some(xs, most=40):
++    return (", ".join(map(str, xs[:most])) or "none") + (f" and {len(xs) - most} more" if len(xs) > most else "")
++def untouched(used, n):
++    return some([i for i in range(1, n + 1) if i not in used])
++
++def walk(path, solution):
++    (n, m), rows = lines(path, "sp", 2); ends, edges, names = {}, [], {}
++    for r in rows:
++        if r[0] == "n":
++            need(len(r) == 3 and r[2] in ("s", "t") and r[2] not in ends, "start and end: one line n 1 s and one line n 4 t"); ends[r[2]] = number(r[1], 1)
++        elif r[0] == "name":
++            need(len(r) == 3 and number(r[1], 1) not in names, "a name is one word: name 1 Harbour, one for each point"); names[number(r[1], 1)] = r[2]
++        else:
++            need(r[0] == "a" and len(r) == 4, "an edge is a line: a FROM TO COST"); edges.append([number(r[1], 1), number(r[2], 1), number(r[3])])
++    need(len(ends) == 2, "start and end: one line n 1 s and one line n 4 t"); need(len(edges) == m, f"{m} edges announced, {len(edges)} found")
++    need(max([x for e in edges for x in e[:2]] + [*ends.values(), *names]) <= n, f"a point is larger than {n}")
++    s, t = ends["s"], ends["t"]; distance, far, points = members(solution, "distance from_start path")
++    far = [None if x is None else whole(x) for x in listing(far, "from_start", n)]; points = [whole(x) for x in listing(points, "path")]
++    need(points and points[0] == s, "the path must begin with the start"); places = {}
++    for i, e in enumerate(edges, 1): places.setdefault((e[0], e[1]), []).append(i)
++    steps = [places.get(x, []) for x in zip(points, points[1:])]
++    for (u, v), found in zip(zip(points, points[1:]), steps): need(len(found) == 1, f"the path goes from {u} to {v}, but {len(found)} edges do")   # which one is not for us to choose
++    say = lambda i: f"{i} {names[i]}" if i in names else str(i)
++    one, both, open_ = [], [], {}                               # an edge and one back for the same cost are said as one road
++    for u, v, c in edges:
++        if u != v and open_.get((v, u, c)): open_[v, u, c] -= 1; both.append(f"{say(v)} = {say(u)} costs {c}")
++        else: open_[u, v, c] = open_.get((u, v, c), 0) + 1
++    for (u, v, c), k in open_.items(): one += [f"{say(u)} > {say(v)} costs {c}"] * k
++    data = {"question": {"n": n, "s": s, "t": t, "edges": edges, "claim": "distance", "distance": whole(distance)},
++            "evidence": {"S": [int(x is not None) for x in far], "T": [1] * n, "P": [x or 0 for x in far], "path": [x[0] for x in steps]}}
++    said = [f"{n} points, counted from 1, and {m} edges. Start: {say(s)}. End: {say(t)}. Points without an edge: {untouched({x for e in edges for x in e[:2]}, n)}.",
++            f"{len(one)} lead ONE way only: {some(one)}.", f"{len(both)} roads lead both ways for the same cost: {some(both)}.",
++            f"Claim: no walk from {say(s)} to {say(t)} costs less than {distance}, and the walk {', '.join(map(say, points))} costs that."]
++    b = max([1] + [abs(x).bit_length() for x in [distance, *data["evidence"]["P"], *(e[2] for e in edges)]]) + n.bit_length() + m.bit_length()
++    return "09-shortest-walk", data, (n + 2 * m + len(steps) + 4) * (900 + 40 * b), said
++
++FORMS = {"walk": walk}
++def convert(form, problem, solution):
++    def once(pairs):
++        d = dict(pairs); need(len(d) == len(pairs), "a member stands twice in the solution"); return d
++    try: s = json.loads(Path(solution).read_bytes(), object_pairs_hook=once)
++    except (json.JSONDecodeError, RecursionError) as e: raise ValueError(f"the solution is no JSON: {e}")
++    program, data, work, said = FORMS[form](problem, s); need(work <= limit(), "too large: its allowance would be above the limit of examples/run.py")
++    return program, {"data": data, "grant": {"W": work, "C": work // 4}}, said
++def main():
++    if len(sys.argv) != 5 or sys.argv[1] not in FORMS: raise SystemExit(__doc__ + "\nforms: " + ", ".join(FORMS))
++    out = Path(sys.argv[4])
++    try:
++        program, made, said = convert(*sys.argv[1:4])
++        with out.open("x", encoding="utf-8", newline="\n") as f: f.write(json.dumps(made) + "\n")
++    except FileExistsError: raise SystemExit(f"{out} is there already: name a new file")
++    except (ValueError, OSError) as e: raise SystemExit(f"Not converted: {e}")
++    print("Read as:\n  " + "\n  ".join(said) + f"\nIs this your problem? Then:\n  python3 examples/run.py {program} --input {out}")
++def limit():
++    return int(re.search(r"^MAX_GRANT = ([0-9_]+)", Path(__file__).with_name("run.py").read_text(encoding="utf-8"), re.M)[1])
++if __name__ == "__main__": main()
+diff --git a/examples/test_bring.py b/examples/test_bring.py
+new file mode 100644
+index 0000000..42f0015
+--- /dev/null
++++ b/examples/test_bring.py
+@@ -0,0 +1,101 @@
++"""Tests of bring.py, on Linux: python3 -B examples/test_bring.py [EVALUATOR]      Some 20 seconds; without an evaluator part 3 is left out.
++1. files that must be refused. 2. The way back: the start that run.py makes is read again, by code of its own, and compared with the file.
++3. The answer of the real program against the definition, worked out here, for small problems with right and wrong solutions."""
++import contextlib, io, itertools, json, random, subprocess, sys, tempfile
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
++import bring, run
++EVALUATOR = sys.argv[1] if len(sys.argv) > 1 else None
++ROWS = {r["name"]: r for r in json.loads((HERE / "catalogue.json").read_text(encoding="utf-8"))}
++def made(form, text, solution):                                 # through files, as a visitor does it
++    with tempfile.TemporaryDirectory() as t:
++        p, s = Path(t) / "p", Path(t) / "s"; p.write_bytes(text.encode()); s.write_text(solution if type(solution) is str else json.dumps(solution))
++        program, x, said = bring.convert(form, p, s)
++    row = ROWS[program]; doc, _, claim = run.make_start(json.loads((HERE / program / "program.json").read_text(encoding="utf-8")), row["kind"], x, row.get("profile", "a3b-pair"))
++    return doc, claim, said
++def value(doc):
++    def read(k):
++        v = doc["pool"][k]
++        return v if type(v) is int else [read(x) for x in v[1]] if v[0] == "tuple" else (v[1], v[3], read(v[4]))
++    return read(doc["admissions"]["input"])
++def ask(doc):
++    b = json.dumps(doc).encode(); p = subprocess.run([EVALUATOR, doc["batch"] + "/" + doc["start"], "ordinary", "program-stdin", str(len(b))], input=b, capture_output=True, timeout=60)
++    return json.loads(p.stdout.splitlines()[-1])["projection"]
++REFUSED, CASES, BACK, DEFINITION = [], {}, {}, {}
++
++# --- walk
++G, W = "p sp 3 2\nn 1 s\nn 3 t\na 1 2 2\na 2 3 1\n", {"distance": 3, "from_start": [0, 2, 3], "path": [1, 2, 3]}
++REFUSED += [("walk", *x) for x in (("cut off in the last number", "cut off", G[:-1], W), ("a point 0", "too small", G.replace("a 1 2", "a 0 1"), W), ("a point too large", "larger than 3", G.replace("a 2 3", "a 2 4"), W),
++    ("an edge missing", "announced", G.replace("a 1 2 2\n", ""), W), ("a cost of 2.5", "plain digits", G.replace("2 2\n", "2 2.5\n"), W), ("a cost of 1e3", "plain digits", G.replace("2 2\n", "2 1e3\n"), W), ("a leading zero", "plain digits", G.replace("2 2\n", "2 02\n"), W),
++    ("a name for two points", "one word", G + "name 1 A\nname 1 B\n", W), ("a name for no point", "larger than 3", G + "name 4 D\n", W), ("two starts", "start and end", G.replace("n 3 t", "n 3 s"), W), ("a fourth word", "start and end", G.replace("n 1 s", "n 1 s 5"), W), ("no end", "start and end", G.replace("n 3 t\n", ""), W), ("a header of another form", "first line", G.replace("p sp", "p max"), W), ("a second problem", "an edge is a line", G + G, W),
++    ("letters that look like digits", "ascii", G.replace("2 2\n", "2 ２\n"), W), ("two edges for one step of the path", "2 edges do", G.replace("3 2\n", "3 3\n", 1) + "a 1 2 9\n", W), ("a path along no edge", "0 edges do", G, {**W, "path": [1, 3]}),
++    ("a path from elsewhere", "begin with", G, {**W, "path": [2, 3]}), ("a distance missing", "3 entries", G, {**W, "from_start": [0, 2]}), ("true for a number", "whole number", G, {**W, "distance": True}), ("3.0 for a number", "whole number", G, {**W, "distance": 3.0}),
++    ("a member too many", "exactly the members", G, {**W, "note": 1}), ("a member twice", "twice", G, '{"distance":3,"distance":4,"from_start":[0,2,3],"path":[1,2,3]}'), ("a solution that is no JSON", "no JSON", G, "[1,"), ("a list for a number", "whole number", G, {**W, "distance": [3]}), ("too many lines", "more than", G + "a 1 1 1\n" * 5000, W), ("a number of 400 digits", "300 digits", G.replace("2 2\n", "2 " + "9" * 400 + "\n"), W))]
++def walks(r, count):
++    for _ in range(count):
++        n = r.randint(1, 5); E = [(r.randint(1, n), r.randint(1, n), r.randint(-1, 4)) for _ in range(r.randint(0, 7))]; s, t = r.randint(1, n), r.randint(1, n)
++        far, last = {s: 0}, {}
++        for _ in range(n):
++            for u, v, w in E:
++                if u in far and far[u] + w < far.get(v, 10**9): far[v] = far[u] + w; last[v] = u
++        path = [t]
++        while path[0] != s and path[0] in last and len(path) <= n: path.insert(0, last[path[0]])
++        sol = {"distance": far.get(t, 7), "from_start": [far.get(i) for i in range(1, n + 1)], "path": path}; kind = r.randrange(6)
++        if kind == 1: sol["distance"] += r.choice((-1, 1))
++        if kind == 2: i = r.randrange(n); sol["from_start"][i] = r.choice((None, 0, 1, 2))
++        if kind == 3: sol["path"] = [s] + [r.randint(1, n) for _ in range(r.randint(0, n))]
++        if kind == 4: sol = {**sol, "distance": sol["distance"] + 1, "from_start": [x if x is None or i == s else x + 1 for i, x in enumerate(sol["from_start"], 1)]}
++        yield f"c drawn\np sp {n} {len(E)}\nn {s} s\nn {t} t\n" + "".join("a %d %d %d\n" % e for e in E), sol
++def walk_file(text, sol):
++    x = [l.split() for l in text.split("\n") if l and not l.startswith("c")]; E = [tuple(map(int, l[1:])) for l in x if l[0] == "a"]; ends = {l[2]: int(l[1]) for l in x if l[0] == "n"}
++    return int(x[0][2]), ends["s"], ends["t"], E, [[u for u, *_ in E], [v for _, v, _ in E]]
++def walk_back(v, text, sol):
++    n, s, t, E, _ = walk_file(text, sol); a, b, c, edges, (kind, S, T, P, path) = v
++    return [a, b, c] == [n, s, t] and [(u, w, x[0] - x[1]) for u, w, x in edges] == E and kind == 0 and T == [1] * n and [p[0] - p[1] if m else None for m, p in zip(S, P)] == sol["from_start"] \
++        and [s] + [E[i - 1][1] for i in path] == sol["path"] and [E[i - 1][0] for i in path] == sol["path"][:-1]
++def walk_true(text, sol):
++    n, s, t, E, _ = walk_file(text, sol); P = dict(enumerate(sol["from_start"], 1)); path = sol["path"]
++    cost = sum(w for a, b in zip(path, path[1:]) for u, v, w in E if (u, v) == (a, b))
++    return P[s] == 0 and P[t] is not None and all(P[u] is None or P[v] is not None and P[v] <= P[u] + w for u, v, w in E) and path[-1] == t and len(path) <= n and cost == P[t] == sol["distance"]
++CASES["walk"], BACK["walk"], DEFINITION["walk"] = walks, walk_back, lambda t, s: "yes" if walk_true(t, s) else "no"
++# --- end of walk
++
++def main():
++    bad = []; made("walk", G, W)                                # without its fault each file below is taken
++    for form, name, why, text, sol in REFUSED:
++        try: made(form, text, sol); bad.append(f"{form}: {name} was taken")
++        except ValueError as e:
++            if why not in str(e): bad.append(f"{form}: {name} was refused for another reason: {e}")
++    keep, bring.limit = bring.limit, lambda: 1000
++    try: made("walk", G, W); bad.append("walk: an allowance above the limit was given")
++    except ValueError: pass
++    bring.limit = keep
++    said = " ".join(made("walk", G.replace("3 2\n", "3 4\n", 1) + "a 2 1 2\na 3 1 7\nname 1 A\n", W)[2])
++    if "2 lead ONE way only: 2 > 3 costs 1, 3 > 1 A costs 7." not in said or "1 roads lead both ways for the same cost: 1 A = 2 costs 2." not in said: bad.append("walk: the edges are read back wrongly: " + said)
++    print(f"1. {len(REFUSED)} files that must be refused: {len(REFUSED) - len(bad)} were")
++    jobs, r = [], random.Random(133)
++    for form in bring.FORMS:
++        taken = same = 0
++        for text, sol in CASES[form](r, 400):
++            try: doc, claim, _ = made(form, text, sol)
++            except ValueError: continue                         # a path along two edges, or along none
++            taken += 1; ok = BACK[form](value(doc), text, sol); same += ok; jobs.append((form, doc, claim, text, sol))
++            if not ok: bad.append(f"{form}: the way back differs for\n{text}{sol}")
++        print(f"2. {form}: {taken} of 400 taken, {same} the same on the way back")
++        if taken < 200: bad.append(f"{form}: too few taken")
++    if EVALUATOR:
++        def one(j):
++            form, doc, claim, text, sol = j; end = ask(doc)
++            if "result" not in end: return form, "stopped", text, sol
++            got = {"SHOWN": "yes", "NOT_SHOWN": "no"}.get(run.meaning(end, claim), "no") if claim else str(end["result"]); return form, got, text, sol
++        count = {}
++        with ThreadPoolExecutor(4) as pool:
++            for form, got, text, sol in pool.map(one, jobs):
++                want = DEFINITION[form](text, sol); word = got.split("(")[0]; count[form, word] = count.get((form, word), 0) + 1
++                if want != got and not (callable(want) and want(got)): bad.append(f"{form}: the program says {got}, the definition doesn't, for\n{text}{sol}")
++        for (form, word), n in sorted(count.items()): print(f"3. {form}: {word}, {n} times")
++        for form in bring.FORMS:
++            if min([n for (f, _), n in count.items() if f == form] + [0] * (len([1 for f, _ in count if f == form]) < 2)) < 20: bad.append(f"{form}: an answer that is too rare to test")
++    print("\n".join(bad[:5]) + ("\n" if bad else "") + ("FAILED" if bad else "PASS")); return 1 if bad else 0
++if __name__ == "__main__": sys.exit(main())
