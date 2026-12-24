@@ -1,0 +1,661 @@
+q0576/work/LoopDebug2.lean:21:2: error: inspect
+d a0 : Nat
+per : List Value
+i mp dp ap p2 p1 q2 q1 odd mode x y m z a : Nat
+hr : per[i]? = some (pv (m, z, a))
+hh : (getEvent (Value.tuple per) (Value.nat i)).snd = pv (m, z, a)
+hi : i < per.length
+⊢ (if
+        (match [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none with
+          | Value.nat n => 1
+          | x => 0) <
+          1 then
+      some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    else
+      if
+          (match [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none with
+            | Value.nat n => 1
+            | x => 0) =
+            1 then
+        if
+            (match [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none with
+              | Value.nat n => 1
+              | x => 0) <
+              1 then
+          some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else
+          if
+              (match [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none with
+                | Value.nat n => 1
+                | x => 0) =
+                1 then
+            if
+                (match [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none with
+                  | Value.nat n => 1
+                  | x => 0) <
+                  1 then
+              some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+            else
+              if
+                  (match [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none with
+                    | Value.nat n => 1
+                    | x => 0) =
+                    1 then
+                cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                  (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 0)
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none) (Value.nat 0)
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (cmp
+                        (primEvent PrimOp.add ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)
+                            (Value.nat mp)).snd
+                        (Value.nat (ap * dp)) (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                        (((PellGenerated.program.value 1
+                                  [[Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                    [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none]).bind
+                              fun x =>
+                              (PellGenerated.program.value 1
+                                    [Value.nat dp, [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                fun y => some (primEvent PrimOp.add x y).snd).bind
+                          fun y_1 =>
+                          cmp (Value.nat d) y_1 (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                            ((PellGenerated.program.value 1
+                                  [[Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none,
+                                    [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                              fun x_1 =>
+                              cmp x_1
+                                (primEvent PrimOp.add (Value.nat a0)
+                                    ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                ((PellGenerated.program.value 1
+                                      [(primEvent PrimOp.add
+                                            ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                            (Value.nat 1)).snd,
+                                        [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                  fun y_2 =>
+                                  cmp
+                                    (primEvent PrimOp.add (Value.nat a0)
+                                        ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                    y_2
+                                    (if i + 1 < per.length then
+                                      cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (PellGenerated.program.value 4
+                                          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                            Value.nat (i + 1),
+                                            [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                            Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y])
+                                    else
+                                      if i + 1 = per.length then
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none)
+                                            (Value.nat 1)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                              (Value.nat (2 * a0))
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                              (PellGenerated.program.value 3
+                                                [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2),
+                                                  Value.nat (ap * q1 + q2), Value.nat (1 - odd), Value.nat mode])
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                      else
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (PellGenerated.program.value 4
+                                            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                              Value.nat (i + 1),
+                                              [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                              Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                ((PellGenerated.program.value 1
+                                      [(primEvent PrimOp.add
+                                            ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                            (Value.nat 1)).snd,
+                                        [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                  fun y_2 =>
+                                  cmp
+                                    (primEvent PrimOp.add (Value.nat a0)
+                                        ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                    y_2
+                                    (if i + 1 < per.length then
+                                      cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (PellGenerated.program.value 4
+                                          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                            Value.nat (i + 1),
+                                            [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                            Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y])
+                                    else
+                                      if i + 1 = per.length then
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none)
+                                            (Value.nat 1)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                              (Value.nat (2 * a0))
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                              (PellGenerated.program.value 3
+                                                [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2),
+                                                  Value.nat (ap * q1 + q2), Value.nat (1 - odd), Value.nat mode])
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                      else
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (PellGenerated.program.value 4
+                                            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                              Value.nat (i + 1),
+                                              [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                              Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))))
+                  (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 0)
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none) (Value.nat 0)
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (cmp
+                        (primEvent PrimOp.add ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)
+                            (Value.nat mp)).snd
+                        (Value.nat (ap * dp)) (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                        (((PellGenerated.program.value 1
+                                  [[Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                    [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none]).bind
+                              fun x =>
+                              (PellGenerated.program.value 1
+                                    [Value.nat dp, [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                fun y => some (primEvent PrimOp.add x y).snd).bind
+                          fun y_1 =>
+                          cmp (Value.nat d) y_1 (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                            ((PellGenerated.program.value 1
+                                  [[Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none,
+                                    [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                              fun x_1 =>
+                              cmp x_1
+                                (primEvent PrimOp.add (Value.nat a0)
+                                    ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                ((PellGenerated.program.value 1
+                                      [(primEvent PrimOp.add
+                                            ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                            (Value.nat 1)).snd,
+                                        [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                  fun y_2 =>
+                                  cmp
+                                    (primEvent PrimOp.add (Value.nat a0)
+                                        ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                    y_2
+                                    (if i + 1 < per.length then
+                                      cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (PellGenerated.program.value 4
+                                          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                            Value.nat (i + 1),
+                                            [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                            Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y])
+                                    else
+                                      if i + 1 = per.length then
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none)
+                                            (Value.nat 1)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                              (Value.nat (2 * a0))
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                              (PellGenerated.program.value 3
+                                                [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2),
+                                                  Value.nat (ap * q1 + q2), Value.nat (1 - odd), Value.nat mode])
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                      else
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (PellGenerated.program.value 4
+                                            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                              Value.nat (i + 1),
+                                              [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                              Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                ((PellGenerated.program.value 1
+                                      [(primEvent PrimOp.add
+                                            ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                            (Value.nat 1)).snd,
+                                        [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                  fun y_2 =>
+                                  cmp
+                                    (primEvent PrimOp.add (Value.nat a0)
+                                        ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                    y_2
+                                    (if i + 1 < per.length then
+                                      cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (PellGenerated.program.value 4
+                                          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                            Value.nat (i + 1),
+                                            [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                            Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y])
+                                    else
+                                      if i + 1 = per.length then
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none)
+                                            (Value.nat 1)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                              (Value.nat (2 * a0))
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                              (PellGenerated.program.value 3
+                                                [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2),
+                                                  Value.nat (ap * q1 + q2), Value.nat (1 - odd), Value.nat mode])
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                      else
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (PellGenerated.program.value 4
+                                            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                              Value.nat (i + 1),
+                                              [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                              Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))))
+                  (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+          else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    if m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m + mp = ap * dp ∧ d = m * m + dp * z ∧ a * z ≤ a0 + m ∧ a0 + m < (a + 1) * z then
+      if i + 1 = per.length then
+        if m = a0 ∧ z = 1 ∧ a = 2 * a0 then
+          program.value 3
+            [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2), Value.nat (ap * q1 + q2), Value.nat (1 - odd),
+              Value.nat mode]
+        else some no
+      else
+        if 1 < z then
+          program.value 4
+            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length, Value.nat (i + 1), Value.nat m,
+              Value.nat z, Value.nat a, Value.nat p1, Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]
+        else some no
+    else some no
+d a0 : Nat
+per : List Value
+i mp dp ap p2 p1 q2 q1 odd mode x y m z a : Nat
+hr : per[i]? = some (pv (m, z, a))
+hh : (getEvent (Value.tuple per) (Value.nat i)).snd = pv (m, z, a)
+hi : i < per.length
+⊢ (if
+        (match [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none with
+          | Value.nat n => 1
+          | x => 0) <
+          1 then
+      some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    else
+      if
+          (match [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none with
+            | Value.nat n => 1
+            | x => 0) =
+            1 then
+        if
+            (match [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none with
+              | Value.nat n => 1
+              | x => 0) <
+              1 then
+          some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else
+          if
+              (match [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none with
+                | Value.nat n => 1
+                | x => 0) =
+                1 then
+            if
+                (match [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none with
+                  | Value.nat n => 1
+                  | x => 0) <
+                  1 then
+              some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+            else
+              if
+                  (match [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none with
+                    | Value.nat n => 1
+                    | x => 0) =
+                    1 then
+                cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                  (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 0)
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none) (Value.nat 0)
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (cmp
+                        (primEvent PrimOp.add ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)
+                            (Value.nat mp)).snd
+                        (Value.nat (ap * dp)) (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                        (((PellGenerated.program.value 1
+                                  [[Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                    [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none]).bind
+                              fun x =>
+                              (PellGenerated.program.value 1
+                                    [Value.nat dp, [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                fun y => some (primEvent PrimOp.add x y).snd).bind
+                          fun y_1 =>
+                          cmp (Value.nat d) y_1 (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                            ((PellGenerated.program.value 1
+                                  [[Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none,
+                                    [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                              fun x_1 =>
+                              cmp x_1
+                                (primEvent PrimOp.add (Value.nat a0)
+                                    ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                ((PellGenerated.program.value 1
+                                      [(primEvent PrimOp.add
+                                            ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                            (Value.nat 1)).snd,
+                                        [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                  fun y_2 =>
+                                  cmp
+                                    (primEvent PrimOp.add (Value.nat a0)
+                                        ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                    y_2
+                                    (if i + 1 < per.length then
+                                      cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (PellGenerated.program.value 4
+                                          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                            Value.nat (i + 1),
+                                            [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                            Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y])
+                                    else
+                                      if i + 1 = per.length then
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none)
+                                            (Value.nat 1)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                              (Value.nat (2 * a0))
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                              (PellGenerated.program.value 3
+                                                [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2),
+                                                  Value.nat (ap * q1 + q2), Value.nat (1 - odd), Value.nat mode])
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                      else
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (PellGenerated.program.value 4
+                                            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                              Value.nat (i + 1),
+                                              [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                              Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                ((PellGenerated.program.value 1
+                                      [(primEvent PrimOp.add
+                                            ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                            (Value.nat 1)).snd,
+                                        [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                  fun y_2 =>
+                                  cmp
+                                    (primEvent PrimOp.add (Value.nat a0)
+                                        ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                    y_2
+                                    (if i + 1 < per.length then
+                                      cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (PellGenerated.program.value 4
+                                          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                            Value.nat (i + 1),
+                                            [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                            Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y])
+                                    else
+                                      if i + 1 = per.length then
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none)
+                                            (Value.nat 1)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                              (Value.nat (2 * a0))
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                              (PellGenerated.program.value 3
+                                                [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2),
+                                                  Value.nat (ap * q1 + q2), Value.nat (1 - odd), Value.nat mode])
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                      else
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (PellGenerated.program.value 4
+                                            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                              Value.nat (i + 1),
+                                              [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                              Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))))
+                  (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 0)
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none) (Value.nat 0)
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                      (cmp
+                        (primEvent PrimOp.add ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)
+                            (Value.nat mp)).snd
+                        (Value.nat (ap * dp)) (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                        (((PellGenerated.program.value 1
+                                  [[Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                    [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none]).bind
+                              fun x =>
+                              (PellGenerated.program.value 1
+                                    [Value.nat dp, [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                fun y => some (primEvent PrimOp.add x y).snd).bind
+                          fun y_1 =>
+                          cmp (Value.nat d) y_1 (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                            ((PellGenerated.program.value 1
+                                  [[Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none,
+                                    [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                              fun x_1 =>
+                              cmp x_1
+                                (primEvent PrimOp.add (Value.nat a0)
+                                    ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                ((PellGenerated.program.value 1
+                                      [(primEvent PrimOp.add
+                                            ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                            (Value.nat 1)).snd,
+                                        [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                  fun y_2 =>
+                                  cmp
+                                    (primEvent PrimOp.add (Value.nat a0)
+                                        ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                    y_2
+                                    (if i + 1 < per.length then
+                                      cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (PellGenerated.program.value 4
+                                          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                            Value.nat (i + 1),
+                                            [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                            Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y])
+                                    else
+                                      if i + 1 = per.length then
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none)
+                                            (Value.nat 1)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                              (Value.nat (2 * a0))
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                              (PellGenerated.program.value 3
+                                                [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2),
+                                                  Value.nat (ap * q1 + q2), Value.nat (1 - odd), Value.nat mode])
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                      else
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (PellGenerated.program.value 4
+                                            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                              Value.nat (i + 1),
+                                              [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                              Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                ((PellGenerated.program.value 1
+                                      [(primEvent PrimOp.add
+                                            ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                            (Value.nat 1)).snd,
+                                        [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none]).bind
+                                  fun y_2 =>
+                                  cmp
+                                    (primEvent PrimOp.add (Value.nat a0)
+                                        ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none)).snd
+                                    y_2
+                                    (if i + 1 < per.length then
+                                      cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                        (PellGenerated.program.value 4
+                                          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                            Value.nat (i + 1),
+                                            [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                            [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                            Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y])
+                                    else
+                                      if i + 1 = per.length then
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none) (Value.nat a0)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none)
+                                            (Value.nat 1)
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                            (cmp ([Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none)
+                                              (Value.nat (2 * a0))
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                              (PellGenerated.program.value 3
+                                                [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2),
+                                                  Value.nat (ap * q1 + q2), Value.nat (1 - odd), Value.nat mode])
+                                              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                      else
+                                        cmp ([Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none) (Value.nat 1)
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                          (PellGenerated.program.value 4
+                                            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length,
+                                              Value.nat (i + 1),
+                                              [Value.nat m, Value.nat z, Value.nat a][0]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][1]?.getD Value.none,
+                                              [Value.nat m, Value.nat z, Value.nat a][2]?.getD Value.none, Value.nat p1,
+                                              Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+                                              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                                    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                                (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+                        (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))))
+                  (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+              else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+          else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    if m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m + mp = ap * dp ∧ d = m * m + dp * z ∧ a * z ≤ a0 + m ∧ a0 + m < (a + 1) * z then
+      if i + 1 = per.length then
+        if m = a0 ∧ z = 1 ∧ a = 2 * a0 then
+          program.value 3
+            [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2), Value.nat (ap * q1 + q2), Value.nat (1 - odd),
+              Value.nat mode]
+        else some no
+      else
+        if 1 < z then
+          program.value 4
+            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length, Value.nat (i + 1), Value.nat m,
+              Value.nat z, Value.nat a, Value.nat p1, Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]
+        else some no
+    else some no
+
+real	0m6.265s
+user	0m5.818s
+sys	0m0.435s

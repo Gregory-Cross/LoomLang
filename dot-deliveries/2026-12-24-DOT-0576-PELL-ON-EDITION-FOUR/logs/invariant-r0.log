@@ -1,0 +1,63 @@
+q0576/delivery/Shelf4/Pell/Invariant.lean:14:34: error: unsolved goals
+case zero
+d a0 : Nat
+⊢ (LoomE3.Pell.start a0).a = (LoomE3.Pell.start a0).p ∧ 1 = (LoomE3.Pell.start a0).q
+q0576/delivery/Shelf4/Pell/Invariant.lean:15:31: warning: This simp argument is unused:
+  start
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [state, next, before]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0576/delivery/Shelf4/Pell/Invariant.lean:26:96: error: unsolved goals
+case zero
+d a0 x y mode : Nat
+per : List Value
+m z a : Nat
+hf : floorBound d a0
+hr : rowOK d a0 (state d a0 0) (m, z, a)
+hrow : data (state d a0 (0 + 1)) = (m, z, a)
+⊢ 1 = (LoomE3.Pell.start a0).r ∧ 0 = (LoomE3.Pell.start a0).s
+q0576/delivery/Shelf4/Pell/Invariant.lean:35:31: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (state d a0 i).a * p1 + p2
+in the target expression
+  loopArgs d a0 per (i + 1) m z a (state d a0 i).r ((state d a0 i).a * (state d a0 i).r + p2) (state d a0 i).s
+      ((state d a0 i).a * (state d a0 i).s + q2) ((i + 1) % 2) mode x y =
+    loopArgs d a0 per (i + 1) m z a (state d a0 i).r (state d a0 i).p (state d a0 i).s (state d a0 i).q ((i + 1) % 2)
+      mode x y
+
+d a0 x y mode : Nat
+per : List Value
+i m z a : Nat
+hf : floorBound d a0
+hr : rowOK d a0 (state d a0 i) (m, z, a)
+hrow : ((state d a0 (i + 1)).m, (state d a0 (i + 1)).z, (state d a0 (i + 1)).a) = (m, z, a)
+p2 p1 q2 q1 : Nat
+hprev : p1 = (state d a0 i).r ∧ q1 = (state d a0 i).s
+hconv : (state d a0 i).a * p1 + p2 = (state d a0 i).p ∧ (state d a0 i).a * q1 + q2 = (state d a0 i).q
+hb : before d a0 i = (p2, p1, q2, q1)
+hm : (state d a0 (i + 1)).m = m
+hz : (state d a0 (i + 1)).z = z
+ha : (state d a0 (i + 1)).a = a
+⊢ loopArgs d a0 per (i + 1) m z a (state d a0 i).r ((state d a0 i).a * (state d a0 i).r + p2) (state d a0 i).s
+      ((state d a0 i).a * (state d a0 i).s + q2) ((i + 1) % 2) mode x y =
+    loopArgs d a0 per (i + 1) m z a (state d a0 i).r (state d a0 i).p (state d a0 i).s (state d a0 i).q ((i + 1) % 2)
+      mode x y
+q0576/delivery/Shelf4/Pell/Invariant.lean:27:40: warning: This simp argument is unused:
+  start
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [before, state, next]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0576/delivery/Shelf4/Pell/Invariant.lean:32:13: warning: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [stateArgs, before, parityNext]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+real	0m1.343s
+user	0m1.021s
+sys	0m0.316s

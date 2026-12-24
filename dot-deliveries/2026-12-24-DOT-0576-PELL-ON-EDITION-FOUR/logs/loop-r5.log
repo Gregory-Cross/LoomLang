@@ -1,0 +1,79 @@
+q0576/delivery/Shelf4/Pell/Loop.lean:46:2: error: Tactic `rfl` failed: The left-hand side
+  @ite (Option Value)
+    (m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m + mp = ap * dp ∧ d = m * m + dp * z ∧ a * z ≤ a0 + m ∧ a0 + m < (a + 1) * z)
+    instDecidableAnd
+    (if i + 1 = per.length then
+      if m = a0 ∧ z = 1 ∧ a = 2 * a0 then
+        PellGenerated.program.value 3
+          [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2), Value.nat (ap * q1 + q2), Value.nat (1 - odd),
+            Value.nat mode]
+      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    else
+      if 1 < z then
+        PellGenerated.program.value 4
+          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length, Value.nat (i + 1), Value.nat m,
+            Value.nat z, Value.nat a, Value.nat p1, Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]
+      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+    (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+is not definitionally equal to the right-hand side
+  @ite (Option Value)
+    (m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m + mp = ap * dp ∧ d = m * m + dp * z ∧ a * z ≤ a0 + m ∧ a0 + m < (a + 1) * z)
+    (Classical.propDecidable
+      (m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m + mp = ap * dp ∧ d = m * m + dp * z ∧ a * z ≤ a0 + m ∧ a0 + m < (a + 1) * z))
+    (if i + 1 = per.length then
+      if m = a0 ∧ z = 1 ∧ a = 2 * a0 then
+        program.value 3
+          [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2), Value.nat (ap * q1 + q2), Value.nat (1 - odd),
+            Value.nat mode]
+      else some no
+    else
+      if 1 < z then
+        program.value 4
+          [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length, Value.nat (i + 1), Value.nat m,
+            Value.nat z, Value.nat a, Value.nat p1, Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+            Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]
+      else some no)
+    (some no)
+
+d a0 : Nat
+per : List Value
+i mp dp ap p2 p1 q2 q1 odd mode x y m z a : Nat
+hr : per[i]? = some (pv (m, z, a))
+hh : (getEvent (Value.tuple per) (Value.nat i)).snd = pv (m, z, a)
+hi : i < per.length
+⊢ (if m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m + mp = ap * dp ∧ d = m * m + dp * z ∧ a * z ≤ a0 + m ∧ a0 + m < (a + 1) * z then
+      if i + 1 = per.length then
+        if m = a0 ∧ z = 1 ∧ a = 2 * a0 then
+          PellGenerated.program.value 3
+            [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2), Value.nat (ap * q1 + q2), Value.nat (1 - odd),
+              Value.nat mode]
+        else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      else
+        if 1 < z then
+          PellGenerated.program.value 4
+            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length, Value.nat (i + 1), Value.nat m,
+              Value.nat z, Value.nat a, Value.nat p1, Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]
+        else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    if m ≤ a0 ∧ 0 < z ∧ 0 < a ∧ m + mp = ap * dp ∧ d = m * m + dp * z ∧ a * z ≤ a0 + m ∧ a0 + m < (a + 1) * z then
+      if i + 1 = per.length then
+        if m = a0 ∧ z = 1 ∧ a = 2 * a0 then
+          program.value 3
+            [Value.nat x, Value.nat y, Value.nat (ap * p1 + p2), Value.nat (ap * q1 + q2), Value.nat (1 - odd),
+              Value.nat mode]
+        else some no
+      else
+        if 1 < z then
+          program.value 4
+            [Value.nat d, Value.nat a0, Value.tuple per, Value.nat per.length, Value.nat (i + 1), Value.nat m,
+              Value.nat z, Value.nat a, Value.nat p1, Value.nat (ap * p1 + p2), Value.nat q1, Value.nat (ap * q1 + q2),
+              Value.nat (1 - odd), Value.nat mode, Value.nat x, Value.nat y]
+        else some no
+    else some no
+'LoomE4.Pell576.loop_typed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m6.079s
+user	0m5.568s
+sys	0m0.506s

@@ -1,0 +1,48 @@
+q0576/delivery/Shelf/Pell/Adapters576.lean:14:4: error: unsolved goals
+case pos
+x y p q odd mode : Nat
+hm : ¬mode = 0
+h : mode = 1 ∧ odd = 1
+⊢ ¬(if x = p ∧ y = q then Value.case { name := "pell", count := 3 } 1 (Value.tuple [])
+      else Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) =
+      Value.case { name := "pell", count := 3 } 0 (Value.tuple [])
+q0576/delivery/Shelf/Pell/Adapters576.lean:15:4: error: unsolved goals
+case neg
+x y p q odd mode : Nat
+hm : ¬mode = 0
+h : ¬(mode = 1 ∧ odd = 1)
+⊢ ¬(if mode = 2 ∧ odd = 0 ∧ x = 0 ∧ y = 0 then Value.case { name := "pell", count := 3 } 2 (Value.tuple [])
+      else Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) =
+      Value.case { name := "pell", count := 3 } 0 (Value.tuple [])
+q0576/delivery/Shelf/Pell/Adapters576.lean:12:56: warning: This simp argument is unused:
+  no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ho, Trial.pair_value, yes, Trial.no, Value.empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0576/delivery/Shelf/Pell/Adapters576.lean:14:12: warning: This simp argument is unused:
+  hm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, Trial.pair_value, yes, Trial.no, Value.empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0576/delivery/Shelf/Pell/Adapters576.lean:19:3: error: unknown tactic
+q0576/delivery/Shelf/Pell/Adapters576.lean:17:89: error: unsolved goals
+v : Value
+h : program.value 6 [v] = some yes
+⊢ ∃ d x y mode a0 per,
+    v = Value.tuple [Value.nat d, Value.nat x, Value.nat y, Value.nat mode, Value.nat a0, Value.tuple per]
+q0576/delivery/Shelf/Pell/Adapters576.lean:28:3: error: unknown tactic
+q0576/delivery/Shelf/Pell/Adapters576.lean:26:51: error: unsolved goals
+d a0 : Nat
+per : List Value
+i mp dp ap p2 p1 q2 q1 odd mode x y : Nat
+hi : i < per.length
+h : program.value 5 (loopArgs d a0 per i mp dp ap p2 p1 q2 q1 odd mode x y) = some yes
+⊢ ∃ r, per[i]? = some (pv r)
+
+real	0m0.873s
+user	0m0.582s
+sys	0m0.287s

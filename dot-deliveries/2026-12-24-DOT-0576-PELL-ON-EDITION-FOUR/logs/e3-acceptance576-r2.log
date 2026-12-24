@@ -1,0 +1,73 @@
+q0576/delivery/Shelf/Pell/Acceptance576.lean:40:6: error: unsolved goals
+case isTrue.isTrue.isFalse
+d a0 x y mode : Nat
+per : List Value
+i : Nat
+hf : floorBound d a0
+hi : i < per.length
+p2 p1 q2 q1 : Nat
+hb : before d a0 i = (p2, p1, q2, q1)
+hconv : (state d a0 i).a * p1 + p2 = (state d a0 i).p ∧ (state d a0 i).a * q1 + q2 = (state d a0 i).q
+m z a : Nat
+hr : per[i]? = some (pv (m, z, a))
+hrow : rowCheck d a0 (state d a0 i).m (state d a0 i).z (state d a0 i).a m z a
+hrow' : rowOK d a0 (state d a0 i) (m, z, a)
+hhead : per[i] = pv (m, z, a)
+hlast : i + 1 = per.length
+h✝ : ¬(m = a0 ∧ z = 1 ∧ a = 2 * a0)
+h : Trial.no = Value.case { name := "pell", count := 3 } 0 (Value.tuple [])
+⊢ mode = 0 ∧
+    ∃ rs, List.drop i per = List.map pv rs ∧ checkedRows d a0 (state d a0 i) rs ∧ answer d a0 per.length = (x, y)
+q0576/delivery/Shelf/Pell/Acceptance576.lean:53:6: error: unsolved goals
+case isTrue.isFalse.isFalse
+d a0 x y mode : Nat
+per : List Value
+i : Nat
+hf : floorBound d a0
+hi : i < per.length
+p2 p1 q2 q1 : Nat
+hb : before d a0 i = (p2, p1, q2, q1)
+hconv : (state d a0 i).a * p1 + p2 = (state d a0 i).p ∧ (state d a0 i).a * q1 + q2 = (state d a0 i).q
+m z a : Nat
+hr : per[i]? = some (pv (m, z, a))
+hrow : rowCheck d a0 (state d a0 i).m (state d a0 i).z (state d a0 i).a m z a
+hrow' : rowOK d a0 (state d a0 i) (m, z, a)
+hhead : per[i] = pv (m, z, a)
+hlast : ¬i + 1 = per.length
+h✝ : ¬1 < z
+h : Trial.no = Value.case { name := "pell", count := 3 } 0 (Value.tuple [])
+⊢ mode = 0 ∧
+    ∃ rs, List.drop i per = List.map pv rs ∧ checkedRows d a0 (state d a0 i) rs ∧ answer d a0 per.length = (x, y)
+q0576/delivery/Shelf/Pell/Acceptance576.lean:54:2: error: unsolved goals
+case isFalse
+d a0 x y mode : Nat
+per : List Value
+i : Nat
+hf : floorBound d a0
+hi : i < per.length
+p2 p1 q2 q1 : Nat
+hb : before d a0 i = (p2, p1, q2, q1)
+hconv : (state d a0 i).a * p1 + p2 = (state d a0 i).p ∧ (state d a0 i).a * q1 + q2 = (state d a0 i).q
+m z a : Nat
+hr : per[i]? = some (pv (m, z, a))
+h✝ : ¬rowCheck d a0 (state d a0 i).m (state d a0 i).z (state d a0 i).a m z a
+h : Trial.no = Value.case { name := "pell", count := 3 } 0 (Value.tuple [])
+⊢ mode = 0 ∧
+    ∃ rs, List.drop i per = List.map pv rs ∧ checkedRows d a0 (state d a0 i) rs ∧ answer d a0 per.length = (x, y)
+q0576/delivery/Shelf/Pell/Acceptance576.lean:113:4: error: unsolved goals
+case mp.isFalse
+d x y mode a0 : Nat
+per : List Value
+h✝ : ¬(mode ≤ 2 ∧ 0 < a0 ∧ floorBound d a0 ∧ 0 < per.length)
+h : Trial.no = Value.case { name := "pell", count := 3 } 0 (Value.tuple [])
+⊢ ∃ d_1 a0_1 x_1 y_1 rs,
+    Value.tuple [Value.nat d, Value.nat x, Value.nat y, Value.nat mode, Value.nat a0, Value.tuple per] =
+        inputV d_1 a0_1 x_1 y_1 rs ∧
+      0 < a0_1 ∧
+        floorBound d_1 a0_1 ∧ checkedRows d_1 a0_1 (Pell.start a0_1) rs ∧ answer d_1 a0_1 rs.length = (x_1, y_1)
+'LoomE3.Pell576.smallestRun' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Pell576.acceptsAnswer' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.612s
+user	0m1.478s
+sys	0m0.168s
