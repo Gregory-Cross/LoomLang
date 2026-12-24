@@ -49,7 +49,7 @@ SOURCE, from a fresh clone of GitHub. The Lean check ran before my last mends on
 
 **Claims.** Each price that is compared stands beside a program of another author, or it went ([04-CLAIMS.md](04-CLAIMS.md)). A subagent wrote two such rivals without seeing the programs. One of them cuts the gain of edition 4 on page 10 from 78 to 70 %, and is on the shelf now.
 
-**Two fresh readers** (subagents, one after the other) understood every yes and every no, and predicted their own examples rightly. To believe a yes they would have to trust: Lean and its statements, that the evaluator follows the written rules, and `run.py`. Between them they found 22 sentences to mend. The worst: "several times shorter" at 5 wires, a record "shorter" for every N, and "exactly these inputs get 1" without a word on the allowance.
+**Two fresh readers** (subagents, one after the other) understood every yes and every no, and predicted their own examples rightly. To believe a yes they would have to trust: Lean and its statements, that the evaluator follows the written rules, and `run.py`. Between them they listed over twenty points; I mended those that I agreed with. The worst: "several times shorter" at 5 wires, a record "shorter" for every N, and "exactly these inputs get 1" without a word on the allowance.
 
 ## What changed when joining
 
@@ -65,5 +65,5 @@ SOURCE, from a fresh clone of GitHub. The Lean check ran before my last mends on
 - Page 17, its `find.py`, a check in `one-by-one.py`; the table on page 10; the new paragraphs of the other pages and of the folder's README.
 - `edition-3-faster` of program 10, by a subagent: tested by both of us, not proved.
 
-Lessons: a rival written blind by somebody else took an afternoon's gain down in half an hour; ask for it before the page is written, and ask a reader for the smallest case of each "shorter" and "cheaper".
+Lessons: a rival written blind by somebody else cut a gain that its author had believed; ask for it before the page is written, and ask a reader for the smallest case of each "shorter" and "cheaper".
 New ideas: PROPOSED · tell the size of the program beside every price, since rules and literals are free or nearly so (shelf pages, price list) · let the audit define the words of a theorem anew, from sums and remainders, and prove them equal, in place of unfolding the author's (reference/lean checks) · one `data` folder that the shelf's `run.py` reads directly, so that no file stands twice (examples, reference/lean)
