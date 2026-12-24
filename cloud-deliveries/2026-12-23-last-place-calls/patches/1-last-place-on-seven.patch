@@ -142,10 +142,10 @@ index 0000000..22660c2
 +]
 diff --git a/compiler/m2/development/a1_hand.py b/compiler/m2/development/a1_hand.py
 new file mode 100644
-index 0000000..19ba9ce
+index 0000000..e12568d
 --- /dev/null
 +++ b/compiler/m2/development/a1_hand.py
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,103 @@
 +"""Calls of another definition in last place under a3b-pair: such a call is handed over, so it needs no frame of its own.
 +python -B a1_hand.py NEW_FOLDER [--starts | --twins] [--only TEXT] [--part K/N]     hold the build and run slots and the memory cap
 +
@@ -220,6 +220,7 @@ index 0000000..19ba9ce
 +    ("a release is missing", [(gone(3), "")]),
 +    ("a release after the hand over", [(gone(0) + hand(17), hand(17).replace("return true;\n", gone(0) + "return true;\n"))]),
 +    ("the function goes on after the hand over", [(hand(17), hand(17).replace("return true;\n", "a1_close(r,&f);\nreturn true;\n"))]),
++    ("the definition says no after the hand over", [(hand(17), hand(17).replace("return true;", "return false;"))]),
 +    ("the definition calls its driver", [(hand(17), "{ cell more[4]={{0}};\nif(!group_1(r,&f,17,more)) goto stop; }\nreturn true;\n")]),
 +    ("the answer of the hand over is not read", [(hand(17), "a1_hand(r,&f,17,pass);\nreturn true;\n")]),
 +]
@@ -230,6 +231,10 @@ index 0000000..19ba9ce
 +    ("a way is missing", [(WAY1, "if(call==17) return a1_lost(r);")]),
 +    ("the driver goes on after a refusal", [(WAY1, WAY1.replace("return false;", "continue;"))]),
 +    ("the driver turns without a call", [("else return a1_lost(r);", "else continue;")]),
++    ("the driver stops after one call", [("} while((call=r->handed));", "} while(0);")]),
++    ("the driver doesn't look again", [("} while((call=r->handed));", "} while(r->handed);")]),
++    ("the driver says no at the end", [("return true; }", "return false; }")]),
++    ("the driver takes any other site for the end", [("else return a1_lost(r);", "else return true;")]),
 +]
 +RIGHT = ("pass-on", "waits", "by-rules", "bare-none", "entry-in-it", "at-the-limit")
 +
@@ -1422,7 +1427,7 @@ index 6b6b763..93a57e5 100644
          if f == 0 and wrapper:
              lines.extend(wrapper[1])
 diff --git a/compiler/m2/machine/check_image.py b/compiler/m2/machine/check_image.py
-index b92205e..312b25f 100644
+index b92205e..e437555 100644
 --- a/compiler/m2/machine/check_image.py
 +++ b/compiler/m2/machine/check_image.py
 @@ -33,9 +33,9 @@ def planned_labels(plan, record):
@@ -1447,13 +1452,16 @@ index b92205e..312b25f 100644
  STEPS = {"a1_receive", "a1_close", "a1_step", "a1_open", "a1_enter", "a1_select", "a1_match", "a1_bind", "a1_move", "a1_return"}
  RETURNS = {"ret", "ud2"}
  CLEARS = "memset"  # GCC clears the cells of a large frame with it. That is the first call of the function and never comes again
-@@ -182,11 +185,79 @@ def fixed_stack(body):
+@@ -182,11 +185,94 @@ def fixed_stack(body):
          require(i < inner or code[out][0] == "ret", "stack pointer inside the body", actual=" ".join(code[i]), **body.where)
  
  
-+def silent_end(body, i, where, check):
-+    """From instruction i on the function only ends: no call, and no way round."""
-+    met, left = set(), [i]
++ANSWER = re.compile(r"%(?:[re]ax|al|ax)$")
++
++
++def silent_end(body, i, where, check, answer=None):
++    """From instruction i on the function only ends: no call, and with this answer if one is given."""
++    met, left, said = set(), [i], set()
 +    while left:
 +        i = left.pop()
 +        if i in met:
@@ -1464,14 +1472,20 @@ index b92205e..312b25f 100644
 +        require(word != "call", check, actual=rest, **where)
 +        if word.startswith("j"):
 +            left.append(body.target(i))
++        elif ANSWER.search(rest) and not word.startswith(("cmp", "test")):
++            said.add((word, rest))
 +        if word not in RETURNS | {"jmp"}:
 +            left.append(i + 1)
 +    require(any(body.code[i][0] in RETURNS for i in met), "way without an end", **where)
++    if answer is not None:
++        agree(sorted(said), [("movl", "$%d, %%eax" % answer)], "answer at the end", **where)
 +
 +
 +def checked_driver(name, body, planned):
 +    """A driver calls the definitions of its group and nothing else, each with the site that it is for, and only after it has found that very site
-+    in its variable. It ends when one says no, and every way round goes through such a call."""
++    in its variable. It says no when one says no. It says yes only when it has found 0 there, so after a yes it has to look again. Every way round
++    goes through such a call. Which member of the run that variable is read from, and what the other arguments are, no check here says: a1_receive's test
++    of the site and the records do."""
 +    where, code = body.where, body.code
 +    fixed_stack(body)
 +    # The state of a path: the next instruction, the number in r8, the last comparison with a number, and the comparison that this path has met.
@@ -1493,17 +1507,23 @@ index b92205e..312b25f 100644
 +                asked.add(met[1])
 +                called.add((site, rest))
 +                yes, no = body.answers(i)
-+                silent_end(body, no, where, "call after a refusal")
++                silent_end(body, no, where, "call after a refusal", 0)
 +                left.append((yes, None, None, None))
 +                after[i] = set()
 +                continue
-+            silent_end(body, i + 1, where, "call after a refusal")
-+            following.append((i + 1, None, None, None))
++            silent_end(body, i + 1, where, "call after a refusal")  # its own answer is that of the helper
++            after[i] = set()
++            continue
 +        elif word.startswith("j"):
 +            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None))
 +            if word != "jmp":
 +                following.append((i + 1, site, compared, compared if word == "jne" else None))
-+        elif word not in RETURNS:
++            if word == "jne" and compared and compared[0] == 0:
++                silent_end(body, i + 1, where, "call after the last definition", 1)
++        elif word in RETURNS:
++            require(met is not None and met[0] == 0, "end of a driver", actual=met and met[0], expected=0, **where)
++            asked.add(met[1])
++        else:
 +            equal = re.fullmatch(r"\$(\d+), (\S+)", rest) if word == "cmpq" else None
 +            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met))
 +        left += following
@@ -1528,7 +1548,7 @@ index b92205e..312b25f 100644
      head = body.head(["a1_step"] if name == "root" else ["a1_receive"] * planned["parameters"] + ["a1_close"]) if jumps else None
      if jumps:
          first = code[body.next_call(head)][1]
-@@ -212,14 +283,23 @@ def checked_sites(name, body, planned):
+@@ -212,14 +298,23 @@ def checked_sites(name, body, planned):
          if word == "call":
              require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
              enters = rest == ("a1_step" if name == "root" else "a1_close")
@@ -1549,13 +1569,13 @@ index b92205e..312b25f 100644
 +                moved.add(site)
 +                freed.add((site, cells))
 +                yes, no = body.answers(i)
-+                silent_end(body, yes, where, "call after a call is handed over")
++                silent_end(body, yes, where, "call after a call is handed over", 1)
 +                left.append((no, None, None, None, None, False))
 +                continue
              if rest == "a1_jump":
                  agree(jumping, site, "paid site of a jump", **where)
                  moved.add(site)
-@@ -247,8 +327,8 @@ def checked_sites(name, body, planned):
+@@ -247,8 +342,8 @@ def checked_sites(name, body, planned):
          else:
              left.append((i + 1, number(word, rest, site), jumping, cells, step, enters))
      agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
