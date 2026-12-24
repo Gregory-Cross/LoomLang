@@ -26,7 +26,7 @@ def seen(folder, n):
     if n[:3] in ("n-6", "n-8") or n[0] == "o": return "read here"
     return "read here; the fitting by a second reader"
 out = ["# The one list", "", "Made from `plan.json` by a script; `apply.py` reads the same file. PROPOSED; nothing is installed.", "",
-  "It begins on main at `" + p["main"][:8] + "` with the 25 patches that after-the-freeze names and the freeze of edition 4. *Tree*: `git rev-parse HEAD^{tree}` after the patch, on the stand-in for the freeze, with a yes to all. After the real freeze the trees are others; `apply.py` then compares file by file.", "",
+  "It begins on main at `" + p["main"][:8] + "` with the eight patches of last-lines-four, `e3/01` to `e3/05` of proofs-joined and the freeze of edition 4. *Tree*: `git rev-parse HEAD^{tree}` after the patch, on the stand-in for the freeze, with a yes to all. After the real freeze the trees are others; `apply.py` then compares file by file.", "",
   "## The series: no question of the owner's", "", "| | Patch | SHA-256 | Needs | Tree after it | Who has seen it |", "|---:|---|---|---|---|---|"]
 need = {13: "12", 14: "07", 15: "12, 14", 16: "08, 10, 11", 17: "13", 18: "16", 19: "15", 20: "12, 19"}
 for i, r in enumerate(p["series"], 1):

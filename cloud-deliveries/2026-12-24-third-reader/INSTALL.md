@@ -2,7 +2,7 @@
 
 PROPOSED. Nothing is installed. **Windows is NOT RUN**, for all of it. This folder takes the place of `after-the-freeze`, `last-reader`, `second-lines` and `four-new-programs`: everything of theirs that goes in is in here. Don't install any of them beside it. The list with digests, needs and questions: [LIST.md](LIST.md).
 
-**Before.** Edition 4 is frozen, and the 25 patches are in that after-the-freeze names (`before` in [plan.json](plan.json)): the eight of last-lines-four, eleven of three-proofs-read, `words` of proofs-go, `e3/01` to `e3/05` of proofs-joined. **Not `e3/06`.**
+**Before.** The list is made for main at `9100b7f1`, where twelve of the older base patches are in already (three-proofs-read and `words`). Two groups must follow before it, from `before` in [plan.json](plan.json): the eight of last-lines-four with the freeze of edition 4, and `e3/01` to `e3/05` of proofs-joined. **Not `e3/06`.** All thirteen go onto main of today without a change: tried.
 
 **1. Rehearse, any day.** Python 3.9 or later and git:
 
