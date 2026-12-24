@@ -654,8 +654,9 @@ def main():
         broken = [error for error in pool.map(build, copies, chunksize=1) if error]
         if broken:
             sys.exit("\n".join(broken))
-        # Every kind of case comes early in this order.
+        # Every kind of case comes early in this order, and the few that alone show some bugs come first.
         random.Random(0).shuffle(cases)
+        cases.sort(key=lambda case: case[0] not in ("number of bytes", "long naturals", "long tuples", "deep heads"))
         print("How many of the runs so far notice a bug:", flush=True)
         for crate, (file, title, _, _) in zip(crates, BUGS):
             found = tried = 0
