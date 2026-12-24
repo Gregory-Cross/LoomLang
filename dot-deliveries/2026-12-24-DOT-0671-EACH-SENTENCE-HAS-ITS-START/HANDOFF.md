@@ -1,0 +1,3 @@
+Status PARTIAL — ordinary small arithmetic observations only. REPORT.md leads with the pre-freeze limitation. PAGE-BINDINGS.json identifies the reconstructed 11-patch draft, RUN-CONCEPTS.md is a high-level affirmative concept map, and FORECAST/OBSERVATIONS are matched positive public arithmetic samples. Sources and commands reproduce the bounded work. No complete freeze assurance, fault tests or raw internal records.
+Lessons: a page identity and positive result/price match are much weaker than a complete independently justified whole-record judgment.
+New ideas: keep a small explanatory positive-example map separate from the much stronger formal coverage and conformance obligation.
