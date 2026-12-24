@@ -1,0 +1,21 @@
+
+#### The window
+
+#### A. Clone and fetch
+>>> New-Item -ItemType Directory $ROOT, $PRE | Out-Null   [10:12:51]
+>>> git clone -q --branch main https://github.com/Gregory-Cross/LoomLang.git $REPO; Set-Location $REPO   [10:12:51]
+>>> git rev-parse HEAD                                                    # c6ef29ca759246421c4fe2946d47aae9620f1528. Another one: main has moved, stop   [10:12:52]
+9fa90df71a25a7a2020b6a27abfab56c78bd4ee0
+>>> git fetch -q origin $BRANCH; $A = git rev-parse FETCH_HEAD; $A        # 40 characters   [10:12:52]
+e65621480ec69d2b891c1029a6795f0852f71fd4
+>>> git archive --format=zip -o "$ROOT/d.zip" $A $DIR; $LASTEXITCODE      # 0   [10:12:52]
+0
+>>> Py -m zipfile -e "$ROOT/d.zip" "$ROOT/d"; $LASTEXITCODE               # 0   [10:12:52]
+0
+>>> Sums "$P/before"                                                      # 30 OK   [10:12:52]
+30 OK
+>>> Sums "$P/$FORM"                                                       # 8 OK   [10:12:52]
+8 OK
+>>> Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b   [10:12:52]
+07edb0d a2db4bd a4531a7 d90c98a 69f7669
+
