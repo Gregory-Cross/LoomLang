@@ -1,0 +1,149 @@
+SignedDivide644.lean:13:3: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 0
+  c - e - f - g ≥ -1
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(divmodQuote n d).work
+ b := ↑(caseQuote (Value.nat (n / d))).work
+ c := ↑(tupleQuote [enc (S.pos (n / d)), Value.nat (n % d)]).work
+ e := ↑(bits 0)
+ f := ↑(bits 1)
+ g := ↑(tupleQuote
+      [match Signed641.fromNat (n / d) with
+        | S.pos n => Value.case signedChoice 0 (Value.nat n)
+        | S.neg n => Value.case signedChoice 1 (Value.nat n),
+        Value.nat (n % d)]).work
+SignedDivide644.lean:13:3: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  c ≥ 0
+  c - e ≥ 1
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(divmodQuote n d).cons
+ b := ↑(caseQuote (Value.nat (n / d))).cons
+ c := ↑(tupleQuote [enc (S.pos (n / d)), Value.nat (n % d)]).cons
+ e := ↑(tupleQuote
+      [match Signed641.fromNat (n / d) with
+        | S.pos n => Value.case signedChoice 0 (Value.nat n)
+        | S.neg n => Value.case signedChoice 1 (Value.nat n),
+        Value.nat (n % d)]).cons
+SignedDivide644.lean:18:5: error: unsolved goals
+case pos.refine_1
+d n : Nat
+h : n % d = 0
+⊢ (getEvent (Value.tuple [Value.nat (n / d), Value.nat 0]) (Value.nat 1)).snd = Value.nat 0 ∧
+    (getEvent (Value.tuple [Value.nat (n / d), Value.nat 0]) (Value.nat 0)).snd = Value.nat (n / d)
+SignedDivide644.lean:19:41: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  j ≥ 0
+  i ≥ 0
+  g ≥ 0
+  f ≥ 0
+  f - g - i - j ≥ -1
+  e ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(divmodQuote n d).work
+ b := ↑(compareQuote 0 0).work
+ c := ↑(compareQuote (n / d) 0).work
+ e := ↑(caseQuote (Value.nat (n / d))).work
+ f := ↑(tupleQuote [enc (Signed641.negative (n / d)), Value.nat 0]).work
+ g := ↑(bits 0)
+ i := ↑(bits 1)
+ j := ↑(tupleQuote
+      [match Signed641.negative (n / d) with
+        | S.pos n => Value.case signedChoice 0 (Value.nat n)
+        | S.neg n => Value.case signedChoice 1 (Value.nat n),
+        Value.nat 0]).work
+SignedDivide644.lean:19:41: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  f - g ≥ 1
+  e ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(divmodQuote n d).cons
+ b := ↑(compareQuote 0 0).cons
+ c := ↑(compareQuote (n / d) 0).cons
+ e := ↑(caseQuote (Value.nat (n / d))).cons
+ f := ↑(tupleQuote [enc (Signed641.negative (n / d)), Value.nat 0]).cons
+ g := ↑(tupleQuote
+      [match Signed641.negative (n / d) with
+        | S.pos n => Value.case signedChoice 0 (Value.nat n)
+        | S.neg n => Value.case signedChoice 1 (Value.nat n),
+        Value.nat 0]).cons
+SignedDivide644.lean:22:5: error: unsolved goals
+case neg.refine_1
+d n : Nat
+h : ¬n % d = 0
+⊢ (getEvent (Value.tuple [Value.nat (n / d), Value.nat (n % d)]) (Value.nat 1)).snd = Value.nat (n % d) ∧
+    (getEvent (Value.tuple [Value.nat (n / d), Value.nat (n % d)]) (Value.nat 0)).snd = Value.nat (n / d)
+SignedDivide644.lean:23:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  m ≥ 1
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  i ≥ 0
+  i - j - k - l ≥ -1
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(divmodQuote n d).work
+ b := ↑(compareQuote (n % d) 0).work
+ c := ↑(addQuote (n / d) 1).work
+ e := ↑(subQuote d (n % d)).work
+ f := ↑(compareQuote (n / d + 1) 0).work
+ g := ↑(caseQuote (Value.nat (n / d + 1))).work
+ i := ↑(tupleQuote [enc (Signed641.negative (n / d + 1)), Value.nat (d - n % d)]).work
+ j := ↑(bits 0)
+ k := ↑(bits 1)
+ l := ↑(tupleQuote
+      [match Signed641.negative (n / d + 1) with
+        | S.pos n => Value.case signedChoice 0 (Value.nat n)
+        | S.neg n => Value.case signedChoice 1 (Value.nat n),
+        Value.nat (d - n % d)]).work
+ m := ↑n % ↑d
+SignedDivide644.lean:23:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  k ≥ 1
+  j ≥ 0
+  i ≥ 0
+  i - j ≥ 1
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(divmodQuote n d).cons
+ b := ↑(compareQuote (n % d) 0).cons
+ c := ↑(addQuote (n / d) 1).cons
+ e := ↑(subQuote d (n % d)).cons
+ f := ↑(compareQuote (n / d + 1) 0).cons
+ g := ↑(caseQuote (Value.nat (n / d + 1))).cons
+ i := ↑(tupleQuote [enc (Signed641.negative (n / d + 1)), Value.nat (d - n % d)]).cons
+ j := ↑(tupleQuote
+      [match Signed641.negative (n / d + 1) with
+        | S.pos n => Value.case signedChoice 0 (Value.nat n)
+        | S.neg n => Value.case signedChoice 1 (Value.nat n),
+        Value.nat (d - n % d)]).cons
+ k := ↑n % ↑d
+'LoomE4.Signed644.divide_body' depends on axioms: [propext, sorryAx, Quot.sound]

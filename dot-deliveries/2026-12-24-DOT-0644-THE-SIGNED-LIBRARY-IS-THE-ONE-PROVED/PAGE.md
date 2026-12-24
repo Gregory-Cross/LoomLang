@@ -1,0 +1,2 @@
+The ten resolved Edition4 signed-library definitions, on canonical signed.0(n) or signed.1(n>0) values and a positive divisor, compute the proved integer functions and charge their exact body prices; add the caller's obtained-argument and call/entry prices separately.
+The claim is a core Lean proof of the pinned ordinary reference semantics, not arbitrary raw inputs, interrupted execution, a native compiler, an installed library, or a host memory/time guarantee.
