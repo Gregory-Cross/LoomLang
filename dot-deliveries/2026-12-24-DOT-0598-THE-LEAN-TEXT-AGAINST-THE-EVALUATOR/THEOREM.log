@@ -1,0 +1,13 @@
+LoomE4.End.malformed
+{ W := 9, C := 10 }
+'LoomE4.run_exactly_one' depends on axioms: [propext, Quot.sound]
+'LoomE4.account' depends on axioms: [propext, Classical.choice, Quot.sound]
+LoomE4.run_exactly_one (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
+  ∃ o, Runs P σ x k o ∧ ∀ (o' : Outcome), Runs P σ x k o' → o' = o
+LoomE4.price_independent {P : Program} {σ : Schedule} {x : Value} {k k' : Pair} {o o' : Outcome} (h : Runs P σ x k o)
+  (h' : Runs P σ x k' o') (hf : o.result.finished = true) (hf' : o'.result.finished = true) :
+  o.result = o'.result ∧ o.trace = o'.trace ∧ total o.trace = total o'.trace
+LoomE4.larger_allowance {P : Program} {σ : Schedule} {x : Value} {k k' : Pair} {o : Outcome} (h : Runs P σ x k o)
+  (hc : o.result.isCut = false) (hk : k ≤ k') : ∃ o', Runs P σ x k' o' ∧ o'.result = o.result ∧ o'.trace = o.trace
+LoomE4.finishes_iff_covers {P : Program} {σ : Schedule} {x : Value} {p : Pair} (hp : Price P σ x p) (k : Pair) :
+  Finishes P σ x k ↔ p.W ≤ k.W ∧ p.C ≤ k.C
