@@ -1,0 +1,480 @@
++  (.caseOf (site "s000") (.call (site "s001") 8 [(.len (site "s002") (.loc (site "s003") 5)), (.lit (site "s004") (.nat 2))]) truth [(0, (.lit (site "s005") (.case truth 0 (.tuple [])))), (1, (.letIn (site "s006") (.get (site "s007") (.loc (site "s008") 6) (.lit (site "s009") (.nat 1))) (.caseOf (site "s010") (.call (site "s011") 15 [(.loc (site "s012") 0), (.loc (site "s013") 3)]) truth [(0, (.lit (site "s014") (.case truth 0 (.tuple [])))), (1, (.caseOf (site "s015") (.call (site "s016") 8 [(.get (site "s017") (.loc (site "s018") 1) (.prim (site "s019") .sub (.loc (site "s020") 6) (.lit (site "s021") (.nat 1)))), (.lit (site "s022") (.nat 1))]) truth [(0, (.lit (site "s023") (.case truth 0 (.tuple [])))), (1, (.caseOf (site "s024") (.call (site "s025") 8 [(.get (site "s026") (.loc (site "s027") 2) (.prim (site "s028") .sub (.loc (site "s029") 8) (.lit (site "s030") (.nat 1)))), (.lit (site "s031") (.nat 0))]) truth [(0, (.lit (site "s032") (.case truth 0 (.tuple [])))), (1, (.caseOf (site "s033") (.call (site "s034") 6 [(.loc (site "s035") 5), (.loc (site "s036") 7), (.lit (site "s037") (.nat 0)), (.loc (site "s038") 3)]) truth [(0, (.lit (site "s039") (.case truth 0 (.tuple [])))), (1, (.lit (site "s040") (.case ⟨"no-path", 1⟩ 0 (.tuple []))))] none))] none))] none))] none)))] none)
++
++def potBody : Expr :=
++  let site := Site.mk "pot"
++  (.caseOf (site "s000") (.call (site "s001") 8 [(.len (site "s002") (.loc (site "s003") 0)), (.loc (site "s004") 1)]) truth [(0, (.lit (site "s005") (.case truth 0 (.tuple [])))), (1, (.call (site "s006") 21 [(.loc (site "s007") 1), (.loc (site "s008") 2), (.lit (site "s009") (.nat 0))]))] none)
++
++def potLoopBody : Expr :=
++  let site := Site.mk "potLoop"
++  (.caseOf (site "s000") (.prim (site "s001") .compare (.loc (site "s002") 2) (.loc (site "s003") 1)) order [(0, (.caseOf (site "s004") (.call (site "s005") 22 [(.get (site "s006") (.loc (site "s007") 1) (.loc (site "s008") 3))]) truth [(0, (.lit (site "s009") (.case truth 0 (.tuple [])))), (1, (.call (site "s010") 21 [(.loc (site "s011") 2), (.loc (site "s012") 3), (.prim (site "s013") .add (.loc (site "s014") 4) (.lit (site "s015") (.nat 1)))]))] none)), (1, (.lit (site "s016") (.case truth 1 (.tuple [])))), (2, (.lit (site "s017") (.case truth 0 (.tuple []))))] none)
++
++def signedBody : Expr :=
++  let site := Site.mk "signed"
++  (.caseOf (site "s000") (.call (site "s001") 8 [(.len (site "s002") (.loc (site "s003") 0)), (.lit (site "s004") (.nat 2))]) truth [(0, (.lit (site "s005") (.case truth 0 (.tuple [])))), (1, (.letIn (site "s006") (.get (site "s007") (.loc (site "s008") 1) (.lit (site "s009") (.nat 0))) (.letIn (site "s010") (.get (site "s011") (.loc (site "s012") 2) (.lit (site "s013") (.nat 1))) (.caseOf (site "s014") (.call (site "s015") 17 [(.loc (site "s016") 1)]) truth [(0, (.lit (site "s017") (.case truth 0 (.tuple [])))), (1, (.caseOf (site "s018") (.call (site "s019") 17 [(.loc (site "s020") 1)]) truth [(0, (.lit (site "s021") (.case truth 0 (.tuple [])))), (1, (.caseOf (site "s022") (.call (site "s023") 8 [(.loc (site "s024") 3), (.lit (site "s025") (.nat 0))]) truth [(0, (.call (site "s026") 8 [(.loc (site "s027") 3), (.lit (site "s028") (.nat 0))])), (1, (.lit (site "s029") (.case truth 1 (.tuple []))))] none))] none))] none))))] none)
++
++def vertexBody : Expr :=
++  let site := Site.mk "vertex"
++  (.caseOf (site "s000") (.call (site "s001") 13 [(.lit (site "s002") (.nat 1)), (.loc (site "s003") 0)]) truth [(0, (.lit (site "s004") (.case truth 0 (.tuple [])))), (1, (.caseOf (site "s005") (.call (site "s006") 13 [(.loc (site "s007") 1), (.loc (site "s008") 2)]) truth [(0, (.lit (site "s009") (.case truth 0 (.tuple [])))), (1, (.lit (site "s010") (.case truth 1 (.tuple []))))] none))] none)
++
++def walkBody : Expr :=
++  let site := Site.mk "walk"
++  (.caseOf (site "s000") (.prim (site "s001") .compare (.loc (site "s002") 4) (.loc (site "s003") 3)) order [(0, (.letIn (site "s004") (.get (site "s005") (.loc (site "s006") 3) (.loc (site "s007") 5)) (.caseOf (site "s008") (.call (site "s009") 23 [(.loc (site "s010") 0), (.loc (site "s011") 3)]) truth [(0, (.lit (site "s012") (.case truth 0 (.tuple [])))), (1, (.letIn (site "s013") (.get (site "s014") (.loc (site "s015") 3) (.prim (site "s016") .sub (.loc (site "s017") 1) (.lit (site "s018") (.nat 1)))) (.caseOf (site "s019") (.call (site "s020") 8 [(.get (site "s021") (.loc (site "s022") 0) (.lit (site "s023") (.nat 0))), (.loc (site "s024") 9)]) truth [(0, (.lit (site "s025") (.case truth 0 (.tuple [])))), (1, (.letIn (site "s026") (.get (site "s027") (.loc (site "s028") 1) (.lit (site "s029") (.nat 2))) (.call (site "s030") 24 [(.loc (site "s031") 6), (.loc (site "s032") 7), (.loc (site "s033") 8), (.loc (site "s034") 9), (.prim (site "s035") .add (.loc (site "s036") 10) (.lit (site "s037") (.nat 1))), (.get (site "s038") (.loc (site "s039") 2) (.lit (site "s040") (.nat 1))), (.prim (site "s041") .add (.loc (site "s042") 12) (.get (site "s043") (.loc (site "s044") 0) (.lit (site "s045") (.nat 0)))), (.prim (site "s046") .add (.loc (site "s047") 13) (.get (site "s048") (.loc (site "s049") 0) (.lit (site "s050") (.nat 1))))])))] none)))] none))), (1, (.tup (site "s051") [(.loc (site "s052") 6), (.loc (site "s053") 7), (.loc (site "s054") 8)])), (2, (.lit (site "s055") (.case truth 0 (.tuple []))))] none)
++
++def program : Program := ⟨[⟨"shortest", 1⟩, ⟨"no-path", 1⟩, ⟨"unbounded", 1⟩], [
++  ⟨"backward", 3, .plain backwardBody⟩,
++  ⟨"boundedWalk", 5, .plain boundedWalkBody⟩,
++  ⟨"check", 1, .plain checkBody⟩,
++  ⟨"dispatch", 6, .plain dispatchBody⟩,
++  ⟨"edgeValid", 2, .plain edgeValidBody⟩,
++  ⟨"edgesFinite", 6, .plain edgesFiniteBody⟩,
++  ⟨"edgesForward", 4, .plain edgesForwardBody⟩,
++  ⟨"edgesValid", 4, .plain edgesValidBody⟩,
++  ⟨"eq", 2, .plain eqBody⟩,
++  ⟨"finite", 6, .plain finiteBody⟩,
++  ⟨"finiteEdge", 4, .plain finiteEdgeBody⟩,
++  ⟨"forward", 3, .plain forwardBody⟩,
++  ⟨"ineq", 3, .plain ineqBody⟩,
++  ⟨"le", 2, .plain leBody⟩,
++  ⟨"lt", 2, .plain ltBody⟩,
++  ⟨"mask", 2, .plain maskBody⟩,
++  ⟨"maskLoop", 3, .plain maskLoopBody⟩,
++  ⟨"natok", 1, .plain natokBody⟩,
++  ⟨"negative", 6, .plain negativeBody⟩,
++  ⟨"noPath", 6, .plain noPathBody⟩,
++  ⟨"pot", 2, .plain potBody⟩,
++  ⟨"potLoop", 3, .plain potLoopBody⟩,
++  ⟨"signed", 1, .plain signedBody⟩,
++  ⟨"vertex", 2, .plain vertexBody⟩,
++  ⟨"walk", 8, .plain walkBody⟩], 2⟩
++end LoomE3.ShortestShelf
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/WalkInvariant.lean
+@@ -0,0 +1,91 @@
++import LoomE3.Programs.ProofCompact
++import LoomE3.Programs.Shortest.LocalEdge
++namespace LoomE3.ShortestShelf
++open CertifiedWalk
++open Edges hiding cost
++
++def walkEnv (q : Input) (i c a b : Nat) : List Value :=
++  [q.graph,.nat q.G.length,maskVal q.ids,.nat q.ids.length,.nat i,.nat c,.nat a,.nat b]
++
++theorem boundedComputes (q : Input) (v : Value)
++    (h : q.ids.length ≤ q.n-1)
++    (hw : done walkBody (walkEnv q 0 q.s 0 0) v) :
++    done boundedWalkBody q.walkArgs v := by
++  obtain ⟨pw,hw⟩ := hw
++  unfold boundedWalkBody
++  apply doneLet (v := .nat q.ids.length)
++  · exact ⟨_, by simpa [Input.walkArgs,maskVal] using
++      (computes_len_tuple (P := program) (s := ⟨"boundedWalk","s001"⟩)
++        (computes_loc (env := q.walkArgs) (s := ⟨"boundedWalk","s002"⟩) (i := 2) (v := maskVal q.ids) rfl))⟩
++  have hc : Computes program (.nat q.ids.length :: q.walkArgs)
++      (.call ⟨"boundedWalk","s004"⟩ 13 [.loc ⟨"boundedWalk","s005"⟩ 0,.loc ⟨"boundedWalk","s006"⟩ 4])
++      (Edges.bool (decide (q.ids.length ≤ q.n-1))) _ :=
++    computes_call (got%[loc%, loc%]) rfl rfl (le_computes _ _)
++  rw [show decide (q.ids.length ≤ q.n-1) = true by simp [h]] at hc
++  exact ⟨_,computes_caseOf hc rfl (computes_call
++    (obtains_cons loc% (obtains_cons loc%
++      (obtains_cons loc% (obtains_cons loc%
++      (obtains_cons lit% (obtains_cons loc% (got%[lit%, lit%])))))))
++    rfl rfl hw)⟩
++
++theorem boundedTooLong (q : Input) (h : q.n-1 < q.ids.length) :
++    done boundedWalkBody q.walkArgs Edges.no := by
++  unfold boundedWalkBody
++  apply doneLet (v := .nat q.ids.length)
++  · exact ⟨_, by simpa [Input.walkArgs,maskVal] using
++      (computes_len_tuple (P := program) (s := ⟨"boundedWalk","s001"⟩)
++        (computes_loc (env := q.walkArgs) (s := ⟨"boundedWalk","s002"⟩) (i := 2) (v := maskVal q.ids) rfl))⟩
++  have hc : Computes program (.nat q.ids.length :: q.walkArgs)
++      (.call ⟨"boundedWalk","s004"⟩ 13 [.loc ⟨"boundedWalk","s005"⟩ 0,.loc ⟨"boundedWalk","s006"⟩ 4])
++      (Edges.bool (decide (q.ids.length ≤ q.n-1))) _ :=
++    computes_call (got%[loc%, loc%]) rfl rfl (le_computes _ _)
++  rw [show decide (q.ids.length ≤ q.n-1) = false by simp; omega] at hc
++  exact ⟨_, computes_caseOf hc rfl lit%⟩
++
++theorem boundedReturnedLength (q : Input) (x y z : Nat)
++    (h : done boundedWalkBody q.walkArgs (.tuple [.nat x,.nat y,.nat z])) :
++    q.ids.length ≤ q.n-1 := by
++  by_cases hlen : q.ids.length ≤ q.n-1
++  · exact hlen
++  · obtain ⟨p,hp⟩ := h
++    obtain ⟨r,hr⟩ := boundedTooLong q (by omega)
++    have hh := computesValueUnique hp hr
++    cases hh
++
++/-- Mathematical invariant for an indexed prefix: carry the current endpoint and two natural sums.
++It is intentionally separate from the operational walkBody theorem. -/
++def mathEdge (e : Edges.Edge) : CertifiedWalk.Edge := ⟨e.u,e.v,(↑e.a : Int)-(↑e.b : Int)⟩
++inductive Prefix (G : List Edges.Edge) : Nat → List Nat → Nat → Nat → Nat → List CertifiedWalk.Edge → Prop
++ | empty (s) : Prefix G s [] s 0 0 []
++ | next {s ids j c a b es e} :
++    Prefix G s ids c a b es → 1 ≤ j → G[j-1]? = some e → e.u = c →
++    Prefix G s (ids ++ [j]) e.v (a+e.a) (b+e.b) (es ++ [mathEdge e])
++
++theorem walkAppend {G : List CertifiedWalk.Edge} {s t u es fs} (h₁ : Walk G s t es) (h₂ : Walk G t u fs) :
++    Walk G s u (es ++ fs) := by
++  induction h₁ with
++  | nil => simpa using h₂
++  | cons he hw ih => exact .cons he (ih h₂)
++theorem costAppend (es fs : List CertifiedWalk.Edge) : cost (es ++ fs) = cost es + cost fs := by
++  induction es with
++  | nil => simp [cost]
++  | cons e es ih => simp [cost,ih,Int.add_assoc]
++theorem prefixSound {G : List Edges.Edge} {s ids t a b es}
++    (h : Prefix G s ids t a b es) :
++    Walk (G.map mathEdge) s t es ∧ cost es = (↑a : Int)-(↑b : Int) := by
++  induction h with
++  | empty => exact ⟨.nil s,by simp [cost]⟩
++  | @next ids j c a b es e hp hj he hu ih =>
++    have hm : e ∈ G := List.mem_of_getElem? he
++    have hx : Walk (G.map mathEdge) e.u e.v [mathEdge e] :=
++      .cons (List.mem_map.2 ⟨e,hm,rfl⟩) (.nil e.v)
++    rw [hu] at hx
++    refine ⟨walkAppend ih.1 hx,?_⟩
++    rw [costAppend,ih.2]
++    simp [cost,mathEdge]
++    omega
++#print axioms boundedComputes
++#print axioms boundedTooLong
++#print axioms boundedReturnedLength
++#print axioms prefixSound
++end LoomE3.ShortestShelf
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/WalkLoop.lean
+@@ -0,0 +1,209 @@
++import LoomE3.Programs.ProofCompact
++import LoomE3.Programs.Shortest.WalkInvariant
++namespace LoomE3.ShortestShelf
++open Edges
++
++theorem walkTurn (q : Input) (i c a b j : Nat) (edge : Edges.Edge)
++    (hi : i < q.ids.length) (hj : q.ids[i]? = some j)
++    (hlo : 1 ≤ j) (hhi : j ≤ q.G.length) (he : q.G[j-1]? = some edge)
++    (hu : edge.u = c) :
++    ∃ p, Passes program (walkEnv q i c a b) walkBody
++        (walkEnv q (i+1) edge.v (a+edge.a) (b+edge.b)) walkBody p := by
++  have hids : (q.ids.map Value.nat)[i]? = some (.nat j) := by simp [hj]
++  have hgraph : (q.G.map Edges.Edge.value)[j-1]? = some edge.value := by simp [he]
++  let env := walkEnv q i c a b
++  have h₀ : Computes program env
++      (ProofCompact.atPath walkBody [0] ⟨"walk","s001"⟩)
++      (orderOf i q.ids.length) _ := computes_compare loc% loc%
++  rw [orderOf_lt hi] at h₀
++  have h₁ : Computes program (.empty :: env)
++      (.get ⟨"walk","s005"⟩ (.loc ⟨"walk","s006"⟩ 3) (.loc ⟨"walk","s007"⟩ 5)) (.nat j) _ :=
++    computes_get_inside loc% loc% hids
++  have h₂ : Computes program (.nat j :: .empty :: env)
++      (.call ⟨"walk","s009"⟩ 23 [.loc ⟨"walk","s010"⟩ 0,.loc ⟨"walk","s011"⟩ 3])
++      (Edges.bool (isVertex q.G.length j)) _ :=
++    computes_call (got%[loc%, loc%]) rfl rfl (vertex_computes edges_has _ _)
++  rw [show isVertex q.G.length j = true by simp [isVertex,hlo,hhi]] at h₂
++  have h₃ : Computes program (.empty :: .nat j :: .empty :: env)
++      (ProofCompact.atPath walkBody [1, 1, 2, 0] ⟨"walk","s014"⟩)
++      edge.value _ :=
++    computes_get_inside loc% (computes_sub loc% lit%) hgraph
++  have h₄ : Computes program (edge.value :: .empty :: .nat j :: .empty :: env)
++      (.call ⟨"walk","s020"⟩ 8
++        [.get ⟨"walk","s021"⟩ (.loc ⟨"walk","s022"⟩ 0) (.lit ⟨"walk","s023"⟩ (.nat 0)),
++        .loc ⟨"walk","s024"⟩ 9]) (Edges.bool (edge.u == c)) _ :=
++    computes_call (got%[field%, loc%]) rfl rfl (eq_computes _ _)
++  rw [show (edge.u == c) = true by simp [hu]] at h₄
++  have h₅ : Computes program (.empty :: edge.value :: .empty :: .nat j :: .empty :: env)
++      (.get ⟨"walk","s027"⟩ (.loc ⟨"walk","s028"⟩ 1) (.lit ⟨"walk","s029"⟩ (.nat 2)))
++      (signedPair edge.a edge.b) _ :=
++    computes_get_inside loc% lit% rfl
++  exact ⟨_, ((passes_caseOf h₀ rfl).trans ((passes_let h₁).trans
++      ((passes_caseOf h₂ rfl).trans ((passes_let h₃).trans
++      ((passes_caseOf h₄ rfl).trans (passes_let h₅)))))).trans
++    (passes_call (obtains_cons loc% (obtains_cons loc%
++      (obtains_cons loc% (obtains_cons loc%
++      (obtains_cons (computes_add loc% lit%)
++      (obtains_cons field%
++      (got%[(computes_add loc% field%), (computes_add loc% field%)]))))))) rfl rfl)⟩
++
++theorem walkBadId (q : Input) (i c a b j : Nat)
++    (hi : i < q.ids.length) (hj : q.ids[i]? = some j)
++    (hb : ¬ (1 ≤ j ∧ j ≤ q.G.length)) :
++    done walkBody (walkEnv q i c a b) Edges.no := by
++  have hids : (q.ids.map Value.nat)[i]? = some (.nat j) := by simp [hj]
++  let env := walkEnv q i c a b
++  have h₀ : Computes program env
++      (ProofCompact.atPath walkBody [0] ⟨"walk","s001"⟩)
++      (orderOf i q.ids.length) _ := computes_compare loc% loc%
++  rw [orderOf_lt hi] at h₀
++  have h₁ : Computes program (.empty :: env)
++      (.get ⟨"walk","s005"⟩ (.loc ⟨"walk","s006"⟩ 3) (.loc ⟨"walk","s007"⟩ 5)) (.nat j) _ :=
++    computes_get_inside loc% loc% hids
++  have h₂ : Computes program (.nat j :: .empty :: env)
++      (.call ⟨"walk","s009"⟩ 23 [.loc ⟨"walk","s010"⟩ 0,.loc ⟨"walk","s011"⟩ 3])
++      (Edges.bool (isVertex q.G.length j)) _ :=
++    computes_call (got%[loc%, loc%]) rfl rfl (vertex_computes edges_has _ _)
++  rw [show isVertex q.G.length j = false by simp [isVertex]; omega] at h₂
++  exact ⟨_, computes_caseOf h₀ rfl (computes_let h₁ (computes_caseOf h₂ rfl lit%))⟩
++
++theorem walkBadAdj (q : Input) (i c a b j : Nat) (edge : Edges.Edge)
++    (hi : i < q.ids.length) (hj : q.ids[i]? = some j)
++    (hlo : 1 ≤ j) (hhi : j ≤ q.G.length) (he : q.G[j-1]? = some edge)
++    (hu : edge.u ≠ c) :
++    done walkBody (walkEnv q i c a b) Edges.no := by
++  have hids : (q.ids.map Value.nat)[i]? = some (.nat j) := by simp [hj]
++  have hgraph : (q.G.map Edges.Edge.value)[j-1]? = some edge.value := by simp [he]
++  let env := walkEnv q i c a b
++  have h₀ : Computes program env
++      (ProofCompact.atPath walkBody [0] ⟨"walk","s001"⟩)
++      (orderOf i q.ids.length) _ := computes_compare loc% loc%
++  rw [orderOf_lt hi] at h₀
++  have h₁ : Computes program (.empty :: env)
++      (.get ⟨"walk","s005"⟩ (.loc ⟨"walk","s006"⟩ 3) (.loc ⟨"walk","s007"⟩ 5)) (.nat j) _ :=
++    computes_get_inside loc% loc% hids
++  have h₂ : Computes program (.nat j :: .empty :: env)
++      (.call ⟨"walk","s009"⟩ 23 [.loc ⟨"walk","s010"⟩ 0,.loc ⟨"walk","s011"⟩ 3])
++      (Edges.bool (isVertex q.G.length j)) _ :=
++    computes_call (got%[loc%, loc%]) rfl rfl (vertex_computes edges_has _ _)
++  rw [show isVertex q.G.length j = true by simp [isVertex,hlo,hhi]] at h₂
++  have h₃ : Computes program (.empty :: .nat j :: .empty :: env)
++      (ProofCompact.atPath walkBody [1, 1, 2, 0] ⟨"walk","s014"⟩)
++      edge.value _ :=
++    computes_get_inside loc% (computes_sub loc% lit%) hgraph
++  have h₄ : Computes program (edge.value :: .empty :: .nat j :: .empty :: env)
++      (.call ⟨"walk","s020"⟩ 8
++        [.get ⟨"walk","s021"⟩ (.loc ⟨"walk","s022"⟩ 0) (.lit ⟨"walk","s023"⟩ (.nat 0)),
++        .loc ⟨"walk","s024"⟩ 9]) (Edges.bool (edge.u == c)) _ :=
++    computes_call (got%[field%, loc%]) rfl rfl (eq_computes _ _)
++  rw [show (edge.u == c) = false by simp [hu]] at h₄
++  exact ⟨_,computes_caseOf h₀ rfl (computes_let h₁ (computes_caseOf h₂ rfl
++    (computes_let h₃ (computes_caseOf h₄ rfl lit%))))⟩
++
++theorem walkEnd (q : Input) (c a b : Nat) :
++    done walkBody (walkEnv q q.ids.length c a b) (.tuple [.nat c,.nat a,.nat b]) := by
++  have h : Computes program (walkEnv q q.ids.length c a b)
++      (ProofCompact.atPath walkBody [0] ⟨"walk","s001"⟩)
++      (orderOf q.ids.length q.ids.length) _ := computes_compare loc% loc%
++  rw [orderOf_eq] at h
++  exact ⟨_, computes_caseOf h rfl (computes_tup (obtains_cons loc%
++    (got%[loc%, loc%])))⟩
++#print axioms walkTurn
++#print axioms walkBadId
++#print axioms walkBadAdj
++#print axioms walkEnd
++end LoomE3.ShortestShelf
++namespace LoomE3.ShortestShelf
++open CertifiedWalk
++def suffixPath (q : Input) (i : Nat) : List CertifiedWalk.Edge :=
++ (q.ids.drop i).filterMap fun j => q.edges[j-1]?
++/-- Complete operational result of typed scan: either rejects or returns a real suffix walk and exact
++positive-minus-negative accumulators, for every cursor within the actual ID-list length. -/
++theorem walkSuffix (q : Input) (n i c a b : Nat) (hlen : i+n = q.ids.length) :
++    done walkBody (walkEnv q i c a b) Edges.no ∨
++    ∃ t x y,
++      done walkBody (walkEnv q i c a b) (.tuple [.nat t,.nat x,.nat y]) ∧
++      Walk q.edges c t (suffixPath q i) ∧
++      cost (suffixPath q i) + ((↑a : Int) - (↑b : Int)) = (↑x : Int) - (↑y : Int) := by
++  induction n generalizing i c a b with
++  | zero =>
++    have hi : i = q.ids.length := by omega
++    subst i
++    exact .inr ⟨c,a,b,walkEnd q c a b, by simp [suffixPath]; exact Walk.nil c, by simp [suffixPath,cost]⟩
++  | succ n ih =>
++    have hi : i < q.ids.length := by omega
++    let j := q.ids[i]
++    have hj : q.ids[i]? = some j := List.getElem?_eq_getElem hi
++    by_cases hvalid : 1 ≤ j ∧ j ≤ q.G.length
++    · have hidx : j-1 < q.G.length := by omega
++      let edge := q.G[j-1]
++      have he : q.G[j-1]? = some edge := List.getElem?_eq_getElem hidx
++      by_cases hu : edge.u = c
++      · obtain ⟨p,hturn⟩ := walkTurn q i c a b j edge hi hj hvalid.1 hvalid.2 he hu
++        rcases ih (i+1) edge.v (a+edge.a) (b+edge.b) (by omega) with hbad | ⟨t,x,y,hret,hwalk,hcost⟩
++        · obtain ⟨r,hbad⟩ := hbad
++          exact .inl ⟨_,hturn.computes hbad⟩
++        · obtain ⟨r,hret⟩ := hret
++          have hlist : q.ids.drop i = j :: q.ids.drop (i+1) := by
++            exact List.drop_eq_getElem_cons hi
++          have hedge : q.edges[j-1]? = some (mathEdge edge) := by
++            simp [Input.edges,mathEdge,he]
++          have hsuf : suffixPath q i = mathEdge edge :: suffixPath q (i+1) := by
++            unfold suffixPath
++            rw [hlist]
++            simp [hedge]
++          have hmem : mathEdge edge ∈ q.edges := List.mem_of_getElem? hedge
++          have hwalk' : Walk q.edges edge.u t (mathEdge edge :: suffixPath q (i+1)) :=
++            .cons hmem hwalk
++          rw [hu] at hwalk'
++          refine .inr ⟨t,x,y,⟨_,hturn.computes hret⟩,hsuf ▸ ?_,?_⟩
++          · exact hwalk'
++          · rw [hsuf]
++            simp [cost,mathEdge] at *
++            omega
++      · exact .inl (walkBadAdj q i c a b j edge hi hj hvalid.1 hvalid.2 he hu)
++    · exact .inl (walkBadId q i c a b j hi hj hvalid)
++
++theorem boundedWalkSoundTyped (q : Input) (x y : Nat)
++    (accepts : done boundedWalkBody q.walkArgs (.tuple [.nat q.t,.nat x,.nat y])) :
++    Walk q.edges q.s q.t q.path ∧ cost q.path = (↑x : Int)-(↑y : Int) := by
++  have hl := boundedReturnedLength q q.t x y accepts
++  obtain ⟨p,hp⟩ := accepts
++  rcases walkSuffix q q.ids.length 0 q.s 0 0 (by simp) with hbad | ⟨t,u,v,hret,hwalk,hcost⟩
++  · obtain ⟨_,hb⟩ := boundedComputes q Edges.no hl hbad
++    have hh := computesValueUnique hp hb
++    cases hh
++  · obtain ⟨_,hr⟩ := boundedComputes q (.tuple [.nat t,.nat u,.nat v]) hl hret
++    have hh := computesValueUnique hp hr
++    have hvals : q.t = t ∧ x = u ∧ y = v := by simpa using hh
++    obtain ⟨ht,hx,hy⟩ := hvals
++    subst t; subst u; subst v
++    exact ⟨by simpa [suffixPath,Input.path] using hwalk, by simpa [suffixPath,Input.path] using hcost⟩
++
++#print axioms walkSuffix
++#print axioms boundedWalkSoundTyped
++end LoomE3.ShortestShelf
++namespace LoomE3.ShortestShelf
++/-- Same actual good-turn proof packaged through the existing Loop.loop theorem, when an indexed
++trajectory is supplied. This complements walkSuffix, which also covers early rejection.
++Prices are obtained from the witnessed good-turn computations. -/
++theorem walkAllTurnsViaLoop (q : Input) (c a b : Nat → Nat)
++    (h : ∀ i, i < q.ids.length → ∃ (j : Nat) (e : Edges.Edge), q.ids[i]? = some j ∧ 1 ≤ j ∧ j ≤ q.G.length ∧
++      q.G[j-1]? = some e ∧ e.u = c i ∧ c (i+1) = e.v ∧
++      a (i+1) = a i + e.a ∧ b (i+1) = b i + e.b) :
++    done walkBody (walkEnv q 0 (c 0) (a 0) (b 0))
++      (.tuple [.nat (c q.ids.length),.nat (a q.ids.length),.nat (b q.ids.length)]) := by
++  classical
++  have hturn (i : Nat) : ∃ p : Pair, i < q.ids.length →
++    Passes program (walkEnv q i (c i) (a i) (b i)) walkBody
++      (walkEnv q (i+1) (c (i+1)) (a (i+1)) (b (i+1))) walkBody p := by
++    by_cases hi : i < q.ids.length
++    · obtain ⟨j,e,hj,hlo,hhi,he,hu,hc,ha,hb⟩ := h i hi
++      obtain ⟨p,hp⟩ := walkTurn q i (c i) (a i) (b i) j e hi hj hlo hhi he hu
++      exact ⟨p,fun _ => by simpa [hc,ha,hb] using hp⟩
++    · exact ⟨⟨0,0⟩,fun hh => False.elim (hi hh)⟩
++  let pc := fun i => Classical.choose (hturn i)
++  obtain ⟨p,hp⟩ := walkEnd q (c q.ids.length) (a q.ids.length) (b q.ids.length)
++  exact ⟨_, loop (cost := pc) (fun j hj => Classical.choose_spec (hturn j) hj) hp⟩
++#print axioms walkAllTurnsViaLoop
++end LoomE3.ShortestShelf
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Shortest/WalkMath.lean
+@@ -0,0 +1,64 @@
++import Init
++import Lean.Elab.Tactic.Omega
++
++namespace LoomE3
++namespace CertifiedWalk
++structure Edge where
++  u : Nat
++  v : Nat
++  w : Int
++inductive Walk (G : List Edge) : Nat → Nat → List Edge → Prop
++  | nil (v : Nat) : Walk G v v []
++  | cons {e : Edge} {t : Nat} {es : List Edge} :
++      e ∈ G → Walk G e.v t es → Walk G e.u t (e :: es)
++def cost : List Edge → Int
++  | [] => 0
++  | e :: es => e.w + cost es
++theorem forward (S : Nat → Prop) {G : List Edge}
++    (cl : ∀ e ∈ G, S e.u → S e.v) {s t es}
++    (h : Walk G s t es) : S s → S t := by
++  induction h with
++  | nil => exact id
++  | cons he _ ih => exact fun hs => ih (cl _ he hs)
++theorem backward (T : Nat → Prop) {G : List Edge}
++    (cl : ∀ e ∈ G, T e.v → T e.u) {s t es}
++    (h : Walk G s t es) : T t → T s := by
++  induction h with
++  | nil => exact id
++  | cons he _ ih => exact fun ht => cl _ he (ih ht)
++theorem lower {G : List Edge} {S T : Nat → Prop} {P : Nat → Int}
++    (f : ∀ e ∈ G, S e.u → S e.v)
++    (b : ∀ e ∈ G, T e.v → T e.u)
++    (ine : ∀ e ∈ G, S e.u → T e.u → S e.v → T e.v → P e.v - P e.u ≤ e.w)
++    {s t es} (h : Walk G s t es) (hs : S s) (ht : T t) :
++    P t - P s ≤ cost es := by
++  induction h with
++  | nil => simp [cost]
++  | @cons e t es he hw ih =>
++    have hv := f e he hs
++    have tv := backward T b hw ht
++    have tu := b e he tv
++    have h1 := ine e he hs tu hv tv
++    have h2 := ih hv ht
++    simp only [cost]; omega
++theorem shortest {G : List Edge} {S T : Nat → Prop} {P : Nat → Int}
++    (f : ∀ e ∈ G, S e.u → S e.v)
++    (b : ∀ e ∈ G, T e.v → T e.u)
++    (ine : ∀ e ∈ G, S e.u → T e.u → S e.v → T e.v → P e.v - P e.u ≤ e.w)
++    {s t es} (_h : Walk G s t es) (hs : S s) (ht : T t)
++    (tight : cost es = P t - P s) :
++    ∀ other, Walk G s t other → cost es ≤ cost other := by
++  intro other hw
++  rw [tight]
++  exact lower f b ine hw hs ht
++theorem ineqEncoding (aa ab ba bb wa wb : Nat) :
++    ba + ab + wb ≤ aa + wa + bb ↔
++    ( (↑ba : Int) -  (↑bb : Int)) - ( (↑aa : Int) -  (↑ab : Int)) ≤  (↑wa : Int) -  (↑wb : Int) := by omega
++theorem eqEncoding (a b c d : Nat) :
++    a + d = b + c ↔ ( (↑a : Int) -  (↑b : Int)) = ( (↑c : Int) -  (↑d : Int)) := by omega
++#print axioms shortest
++#print axioms ineqEncoding
++#print axioms eqEncoding
++end CertifiedWalk
++
++end LoomE3
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -64,3 +64,5 @@
+ Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
+ 
+ `compare.py --evaluator PROGRAM` also asks a built reference evaluator, and with `--starts checks/programs.jsonl` it does so for the six programs; `checks/build_reference.py FOLDER` builds one on Linux with OCaml 4.14 or later. An evaluator that still has the earlier rule for names is compared with `e3run --earlier`. When the pages change: read the change, bring text and quotations up to it, then pin the new digests in `checks/pins.json`.
++
++Program 09 modules: complete decoded shelf equality and typed finite soundness; see final proof scope.
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -115,3 +115,5 @@
+ ## What the theorems do not say
+ 
+ They speak of the definitions in `LoomE3`. That these say what the pages say is not a theorem: it rests on the quotations beside the definitions, on CHOICES.md, and on the comparison with the reference evaluator. The rules are proved sound; that they suffice for every finished run is not proved.
++
++Program 09 modules: complete decoded shelf equality and typed finite soundness; see final proof scope.
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -9,7 +9,7 @@
+ -/
+ open Lean Elab Command LoomE3
+ 
+-def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
++def named : List Name := [`LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
+   `LoomE3.refused_agrees, `LoomE3.finishes_iff_covers, `LoomE3.finishes_iff, `LoomE3.account, `LoomE3.events_comparable,
+   `LoomE3.get_route_hidden, `LoomE3.add_range, `LoomE3.sub_range, `LoomE3.admitted_never_malformed,
+   `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_iff, `LoomE3.behaves_of_finished, `LoomE3.Parity.solves,
+@@ -34,7 +34,7 @@
+     unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
+   let mut count := 0
+   for (name, info) in env.constants.toList do
+-    if (`LoomE3).isPrefixOf name then
++    if (`LoomE3).isPrefixOf name || name.toString.startsWith "_private.LoomE3." then
+       if info matches .axiomInfo _ then throwError "added axiom {name}"
+       let bad := (← collectAxioms name).filter (!allowed.contains ·)
+       if !bad.isEmpty then throwError "{name} rests on {bad}"
+@@ -68,3 +68,21 @@
+     unless (s.program.defs[i]?.map fun x => (repr x).pretty) == some (repr wanted).pretty do
+       throwError "the shelf's program 09 has another definition {wanted.name}, or not at {i}"
+   logInfo m!"shelf: {(Edges.defs Edges.shelf).length} of the {s.program.defs.length} definitions of program 09 are those of Edges"
++
++-- Compare the complete decoder's resolved program (including all sites, entry and choice declarations).
++-- The original file bytes are sealed independently; layout is not part of the Lean Program.
++run_cmd do
++  let text ← IO.FS.readFile "../../../examples/09-shortest-walk/program.json"
++  let start := "{\"batch\":\"P\",\"start\":\"shelf\",\"context\":{\"admission\":\"A\",\"admission_map\":\"M\",\"build\":\"B\"," ++
++    "\"descriptors\":{\"canonical\":\"K0\",\"hash\":\"H0\",\"profile\":\"a3b-pair\"},\"export\":\"b\",\"program\":\"P\"," ++
++    "\"schedule\":\"no-external-interruption\",\"scope\":\"serial-root\"},\"admissions\":{\"h\":\"empty\"},\"offered\":[\"h\"]," ++
++    "\"grant\":{\"W\":1000,\"C\":100},\"selection\":[\"check\",\"entry\",1],"
++  let '{' :: members := text.toList.dropWhile Char.isWhitespace | throwError "shelf is no object"
++  let d ← match Decode.document (start ++ String.ofList members) with
++    | .ok d => pure d
++    | .error _ => throwError "shelf decode failed"
++  let .ok s := d.start | throwError "shelf has no start"
++  unless d.grounds.isEmpty && (repr s.program).pretty == (repr ShortestShelf.program).pretty do
++    throwError "full shelf program mismatch"
++  logInfo m!"complete shelf matches: {s.program.defs.length} definitions"
++#print axioms LoomE3.ShortestShelf.shelfShortestRun

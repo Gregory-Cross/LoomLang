@@ -1,0 +1,450 @@
++namespace InverseEntry506
++
++theorem positiveEntryNecessary (d a0 x y : Nat) (rs : List Pell501.Row) (actualPrice : Pair)
++    (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice) :
++    floorBound d a0 ∧ 0<a0 ∧ 0<rs.length := by
++  by_cases hbad : a0=0 ∨ d≤a0*a0 ∨ (a0+1)*(a0+1)≤d ∨ rs.length=0
++  · have hb : a0=0 ∨ d≤a0*a0 ∨ (a0+1)*(a0+1)≤d ∨ (rs.map pv).length=0 := by simpa using hbad
++    obtain ⟨p,hp⟩ := badEntry d x y a0 (rs.map pv) hb
++    have hret := program_returns_whole (d:=mainDef) rfl rfl hp
++    have hret' : Returns shelf (inputV d a0 x y rs) (.case truth 0 .empty) (entryQuote.price+p) := hret
++    have hv := (Returns.unique hret' observed).1
++    exact False.elim (by simp [truth] at hv)
++  · exact ⟨⟨by omega,by omega⟩,by omega,by omega⟩
++
++theorem smallestFromObservedRows (d a0 x y : Nat) (rs : List Pell501.Row) (actualPrice : Pair)
++    (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice)
++    (rowInversion : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice →
++      checkedRows d a0 (Pell.start a0) rs) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧
++      ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X := by
++  have h := positiveEntryNecessary d a0 x y rs actualPrice observed
++  exact smallestFromObserved d a0 x y rs actualPrice observed (fun ho=>⟨h.1,rowInversion ho⟩)
++
++#print axioms positiveEntryNecessary
++#print axioms smallestFromObservedRows
++end InverseEntry506
++
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Pell10/Join.lean
+@@ -0,0 +1,53 @@
++import LoomE3.Programs.Pell10.LoopBridge
++import LoomE3.Programs.Pell10.Entry
++
++namespace LoomE3
++open LoomE3 Shelf10 Pell Pell501 Entry506
++namespace Join506
++
++/-- The main-entry premise of 0501 is discharged for all well-formed natural-mode-zero inputs
++with strict floor bounds and checked nonempty rows. -/
++theorem entryFromChecks (d a0 x y : Nat) (rs : List Pell501.Row)
++    (h : floorBound d a0) (hc : checkedRows d a0 (Pell.start a0) rs) :
++    ∃ p, Passes shelf [inputV d a0 x y rs] mainRoot (env d a0 x y rs 0) loopRoot p := by
++  have ha0 : 0<a0 := by
++    by_cases hz : a0=0
++    · simp [floorBound,hz] at h; omega
++    · omega
++  have hlen : 0<rs.length := (checkedFinal d a0 0 rs h hc).1
++  obtain ⟨p,hp⟩ := positiveEntry d x y a0 (rs.map pv) ha0 h.1 h.2 (by simpa using hlen)
++  refine ⟨p,?_⟩
++  have hm : mainRoot=Proof506.root mainDef := rfl
++  have hl : loopRoot=Proof506.root loopDef := rfl
++  rw [hm,hl]
++  simpa [inputV,periodV,env,state,Pell.start,before,List.length_map] using hp
++
++/-- Residual inversion and joined turn/last premises are kept as hypotheses, not axioms. -/
++theorem smallestConditional (d a0 x y : Nat) (rs : List Pell501.Row) (actualPrice : Pair)
++    (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice)
++    (inversion : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice →
++      floorBound d a0 ∧ checkedRows d a0 (Pell.start a0) rs)
++    (turn : ∀ j, j+1<rs.length → ∃ p, Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j+1)) loopRoot p)
++    (last : ∀ j, j+1=rs.length → ∃ p, Computes shelf (env d a0 x y rs j) loopRoot (positiveReturn d a0 x y rs) p) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧
++      ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X := by
++  obtain ⟨h,hc⟩ := inversion observed
++  obtain ⟨pe,he⟩ := entryFromChecks d a0 x y rs h hc
++  have hlen : 0<rs.length := (checkedFinal d a0 0 rs h hc).1
++  let n := rs.length-1
++  have hn : n+1=rs.length := by omega
++  have turn' : ∀ j, j<n → ∃ p, Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j+1)) loopRoot p :=
++    fun j hj => turn j (by omega)
++  classical
++  let cost : Nat → Pair := fun j => if hj : j<n then Classical.choose (turn' j hj) else ⟨0,0⟩
++  have ht (j : Nat) (hj : j<n) : Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j+1)) loopRoot (cost j) := by
++    simp only [cost,dite_eq_left hj]
++    exact Classical.choose_spec (turn' j hj)
++  obtain ⟨pl,hl⟩ := last n hn
++  exact joinedSmallest d a0 x y rs n hn h hc pe pl cost actualPrice he ht hl observed
++
++#print axioms entryFromChecks
++#print axioms smallestConditional
++end Join506
++
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Pell10/JoinRows.lean
+@@ -0,0 +1,139 @@
++import LoomE3.Programs.Pell10.Join
++import LoomE3.Programs.Pell10.Turn
++import LoomE3.Programs.Pell10.Finish
++
++namespace LoomE3
++open LoomE3 Shelf10 Pell Pell501 Turn506 Finish506 Join506
++set_option maxRecDepth 100000
++set_option maxHeartbeats 8000000
++namespace JoinRows506
++
++theorem checkedAt (d a0 i : Nat) (rs : List Pell501.Row) (hc : checkedRows d a0 (state d a0 i) rs)
++    (j : Nat) (r : Pell501.Row) (hr : rs[j]? = some r) :
++    rowOK d a0 (state d a0 (i+j)) r ∧
++      (j+1<rs.length → 1<r.2.1) ∧ (j+1=rs.length → r=(a0,1,2*a0)) := by
++  induction rs generalizing i j with
++  | nil => exact False.elim hc
++  | cons a rs ih =>
++    cases rs with
++    | nil =>
++      change rowOK d a0 (state d a0 i) a ∧ a=(a0,1,2*a0) at hc
++      cases j with
++      | zero => simp at hr; subst r; exact ⟨by simpa using hc.1,by simp,fun _=>hc.2⟩
++      | succ j => simp at hr
++    | cons b bs =>
++      change rowOK d a0 (state d a0 i) a ∧ 1<a.2.1 ∧ checkedRows d a0 (state d a0 (i+1)) (b::bs) at hc
++      cases j with
++      | zero =>
++        simp at hr
++        subst r
++        refine ⟨by simpa using hc.1,fun _=>hc.2.1,?_⟩
++        intro h
++        simp at h
++      | succ j =>
++        have hae : i+(j+1)=i+1+j := by omega
++        have hnext := ih (i:=i+1) hc.2.2 j (by simpa using hr)
++        refine ⟨by simpa only [hae] using hnext.1,?_,?_⟩
++        · intro hh; exact hnext.2.1 (by simp at hh ⊢; omega)
++        · intro hh; exact hnext.2.2 (by simp at hh ⊢; omega)
++
++theorem lag (d a0 j : Nat) :
++    (state d a0 j).r=(before d a0 j).2.1 ∧
++    (state d a0 j).s=(before d a0 j).2.2.2 := by
++  cases j <;> simp [state,before,Pell.start,next]
++
++theorem mappedRow (rs : List Pell501.Row) (j : Nat) (hj : j<rs.length) :
++    ∃ r, rs[j]?=some r ∧ (rs.map pv)[j]?=some (pv r) := by
++  let r := rs[j]
++  have hr : rs[j]?=some r := by simp [r,hj]
++  exact ⟨r,hr,by simp [List.getElem?_map,hr]⟩
++
++theorem interiorFromChecks (d a0 x y : Nat) (rs : List Pell501.Row)
++    (h : floorBound d a0) (hc : checkedRows d a0 (Pell.start a0) rs)
++    (j : Nat) (hj : j+1<rs.length) :
++    ∃ p, Passes shelf (env d a0 x y rs j) loopRoot (env d a0 x y rs (j+1)) loopRoot p := by
++  obtain ⟨r,hr,hmap⟩ := mappedRow rs j (by omega)
++  have hcheck := checkedAt d a0 0 rs hc j r hr
++  have hok : rowOK d a0 (state d a0 j) r := by simpa using hcheck.1
++  have hstep := rowMatches d a0 j r h hok
++  rcases r with ⟨M,Z,A⟩
++  obtain ⟨hM,hZ,hA,hrel,hnorm,hlow,hhigh⟩ := hok
++  have hz1 := hcheck.2.1 hj
++  have hM' : (state d a0 (j+1)).m=M := congrArg Prod.fst hstep
++  have hZ' : (state d a0 (j+1)).z=Z := congrArg (fun a : Pell501.Row => a.2.1) hstep
++  have hA' : (state d a0 (j+1)).a=A := congrArg (fun a : Pell501.Row => a.2.2) hstep
++  generalize hb : before d a0 j = b
++  rcases b with ⟨p2,p1,q2,q1⟩
++  have hup := convergentUpdate d a0 j
++  rw [hb] at hup
++  simp only at hup
++  have hlag := lag d a0 j
++  rw [hb] at hlag
++  simp only at hlag
++  obtain ⟨p,ht⟩ := interior d a0 x y j (state d a0 j).m (state d a0 j).z (state d a0 j).a
++      p2 p1 q2 q1 (j%2) M Z A (rs.map pv) hmap hZ hA hM hrel hnorm hlow hhigh
++      (by simpa using hj) hz1
++  have hodd : 1-j%2=(j+1)%2 := by omega
++  refine ⟨p,?_⟩
++  simp only [env,hb,periodV] at ⊢
++  change Passes shelf _ loopRoot
++    ([.nat d,.nat a0,periodV rs,.nat rs.length,.nat (j+1),.nat (state d a0 (j+1)).m,
++      .nat (state d a0 (j+1)).z,.nat (state d a0 (j+1)).a,
++      .nat (state d a0 j).r,.nat (state d a0 j).p,.nat (state d a0 j).s,.nat (state d a0 j).q,
++      .nat ((j+1)%2),.nat 0,.nat x,.nat y]) loopRoot p
++  rw [hM',hZ',hA',hlag.1,hlag.2,←hup.1,←hup.2,←hodd]
++  have hroot : loopRoot=Proof506.root loopDef := rfl
++  rw [hroot]
++  simpa only [periodV,List.length_map] using ht
++
++theorem lastFromChecks (d a0 x y : Nat) (rs : List Pell501.Row)
++    (_h : floorBound d a0) (hc : checkedRows d a0 (Pell.start a0) rs)
++    (j : Nat) (hj : j+1=rs.length) :
++    ∃ p, Computes shelf (env d a0 x y rs j) loopRoot (positiveReturn d a0 x y rs) p := by
++  obtain ⟨r,hr,hmap⟩ := mappedRow rs j (by omega)
++  have hcheck := checkedAt d a0 0 rs hc j r hr
++  have hok : rowOK d a0 (state d a0 j) r := by simpa using hcheck.1
++  have hlast := hcheck.2.2 hj
++  subst r
++  obtain ⟨hM,hZ,hA,hrel,hnorm,hlow,hhigh⟩ := hok
++  generalize hb : before d a0 j = b
++  rcases b with ⟨p2,p1,q2,q1⟩
++  have hup := convergentUpdate d a0 j
++  rw [hb] at hup
++  simp only at hup
++  obtain ⟨p,ht⟩ := lastTransfer d a0 x y j (state d a0 j).m (state d a0 j).z (state d a0 j).a
++      p2 p1 q2 q1 (j%2) a0 1 (2*a0) (rs.map pv) hmap hZ hA hM hrel hnorm hlow hhigh
++      (by simpa using hj) rfl rfl (by omega)
++  obtain ⟨q,hq⟩ := finishPositive x y ((state d a0 j).p) ((state d a0 j).q) (1-j%2) (by omega)
++  rw [hup.1,hup.2] at ht
++  have hr := ht.computes hq
++  have hodd : 1-j%2=rs.length%2 := by omega
++  have hj' : rs.length-1=j := by omega
++  have he : Finish506.result x y (state d a0 j).p (state d a0 j).q (1-j%2) = positiveReturn d a0 x y rs := by
++    simp only [Finish506.result,Finish506.answer,positiveReturn,Pell501.answer,hodd,hj',Nat.two_mul,Nat.add_mul]
++    by_cases hz : rs.length%2=0 <;> simp [hz,eq_comm]
++  rw [he] at hr
++  refine ⟨p+q,?_⟩
++  have hroot : loopRoot=Proof506.root loopDef := rfl
++  rw [hroot]
++  simpa only [env,hb,periodV,List.length_map] using hr
++
++/-- Only the stated backward inversion remains. -/
++theorem smallestFromObserved (d a0 x y : Nat) (rs : List Pell501.Row) (actualPrice : Pair)
++    (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice)
++    (inversion : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) actualPrice →
++      floorBound d a0 ∧ checkedRows d a0 (Pell.start a0) rs) :
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧
++      ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X := by
++  obtain ⟨h,hc⟩ := inversion observed
++  exact smallestConditional d a0 x y rs actualPrice observed inversion
++    (fun j hj => interiorFromChecks d a0 x y rs h hc j hj)
++    (fun j hj => lastFromChecks d a0 x y rs h hc j hj)
++
++#print axioms checkedAt
++#print axioms interiorFromChecks
++#print axioms lastFromChecks
++#print axioms smallestFromObserved
++end JoinRows506
++
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Pell10/Ladder.lean
+@@ -0,0 +1,490 @@
++import LoomE3.Rules
++import LoomE3.Programs.Pell10.Shelf10
++
++namespace LoomE3
++open LoomE3 Shelf10
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++namespace Proof506
++def root (d : Def) : Expr := match d.body with | .plain e => e | .ruled _ => .lit ⟨"",""⟩ .empty
++theorem ladder (n s b : Nat) (hs : 0<s) : ∃ c r p, Computes shelf [.nat n,.nat s,.nat (b*s)] (root ladderDef) (.tuple [.nat c,.nat r]) p ∧ c+b*r=b*n ∧ r<s := by
++  by_cases hgt : n<s
++  ·
++    have hh1 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s2"⟩ 1) (.nat (s)) localQuote.price := computes_loc rfl
++    have hh2 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s3"⟩ 0) (.nat (n)) localQuote.price := computes_loc rfl
++    have hh3 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) (.case ⟨"order",3⟩ 2 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (n)).price) := by
++      have hh : n < s := by omega
++      have hc := computes_compare (s := ⟨"ladder","s1"⟩) hh1 hh2
++      simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (s < n) from by omega), ite_eq_right (show ¬ (s = n) from by omega)] using hc
++    have hh4 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s77"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++    have hh5 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s78"⟩ 1) (.nat (n)) localQuote.price := computes_loc rfl
++    have hh6 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.tup ⟨"ladder","s76"⟩ [(.lit ⟨"ladder","s77"⟩ (.nat (0))), (.loc ⟨"ladder","s78"⟩ 1)]) (.tuple [(.nat (0)), (.nat (n))]) ((literalQuote.price + localQuote.price) + (tupleQuote ([(.nat (0)), (.nat (n))])).price) := computes_tup (obtains_cons hh4 (obtains_one hh5))
++    have hh7 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s0"⟩ (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) ⟨"order",3⟩ [(0, (.letIn ⟨"ladder","s4"⟩ (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none)))), (1, (.letIn ⟨"ladder","s40"⟩ (.call ⟨"ladder","s41"⟩ 1 [(.loc ⟨"ladder","s42"⟩ 1), (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)), (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3))]) (.letIn ⟨"ladder","s49"⟩ (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s53"⟩ (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))])), (1, (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))])), (2, (.loc ⟨"ladder","s75"⟩ 2))] none)))), (2, (.tup ⟨"ladder","s76"⟩ [(.lit ⟨"ladder","s77"⟩ (.nat (0))), (.loc ⟨"ladder","s78"⟩ 1)]))] none) (.tuple [(.nat (0)), (.nat (n))]) ((localQuote.price + localQuote.price + (compareQuote (s) (n)).price) + ((literalQuote.price + localQuote.price) + (tupleQuote ([(.nat (0)), (.nat (n))])).price)) := computes_caseOf hh3 rfl hh6
++    exact ⟨0,n,_,hh7,by simp, hgt⟩
++  · have hle : s≤n := by omega
++    obtain ⟨c,r,p,hrec,hinv,hr⟩ := ladder n (s+s) b (by omega)
++    rw [Nat.mul_add] at hrec
++    by_cases hlt : s<n
++    · by_cases hlt2 : s<r
++      ·
++        have hh1 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s2"⟩ 1) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh2 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s3"⟩ 0) (.nat (n)) localQuote.price := computes_loc rfl
++        have hh3 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) (.case ⟨"order",3⟩ 0 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (n)).price) := by
++          have hh : s < n := by omega
++          have hc := computes_compare (s := ⟨"ladder","s1"⟩) hh1 hh2
++          simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_left hh] using hc
++        have hh4 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s6"⟩ 1) (.nat (n)) localQuote.price := computes_loc rfl
++        have hh5 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s8"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh6 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s9"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh7 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)) (.nat (((s) + (s)))) (localQuote.price + localQuote.price + (addQuote (s) (s)).price) := computes_add hh5 hh6
++        have hh8 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s11"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++        have hh9 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s12"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++        have hh10 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3)) (.nat (((b*s) + (b*s)))) (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price) := computes_add hh8 hh9
++        have hh11 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.tuple [(.nat (c)), (.nat (r))]) ((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) := computes_call (obtains_cons hh4 (obtains_cons hh7 (obtains_one hh10))) rfl rfl hrec
++        have hh12 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s15"⟩ 0) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++        have hh13 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s16"⟩ (.nat (1))) (.nat (1)) literalQuote.price := computes_lit
++        have hh14 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.nat (r)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) := computes_get_inside hh12 hh13 rfl
++        have hh15 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s19"⟩ 4) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh16 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s20"⟩ 0) (.nat (r)) localQuote.price := computes_loc rfl
++        have hh17 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) (.case ⟨"order",3⟩ 0 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (r)).price) := by
++          have hh : s < r := by omega
++          have hc := computes_compare (s := ⟨"ladder","s18"⟩) hh15 hh16
++          simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_left hh] using hc
++        have hh18 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s24"⟩ 2) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++        have hh19 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s25"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++        have hh20 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.nat (c)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) := computes_get_inside hh18 hh19 rfl
++        have hh21 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s26"⟩ 6) (.nat (b*s)) localQuote.price := computes_loc rfl
++        have hh22 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)) (.nat (((c) + (b*s)))) ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) := computes_add hh20 hh21
++        have hh23 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s28"⟩ 1) (.nat (r)) localQuote.price := computes_loc rfl
++        have hh24 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s29"⟩ 5) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh25 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5)) (.nat (((r) - (s)))) (localQuote.price + localQuote.price + (subQuote (r) (s)).price) := computes_sub hh23 hh24
++        have hh26 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))]) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price) := computes_tup (obtains_cons hh22 (obtains_one hh25))
++        have hh27 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price)) := computes_caseOf hh17 rfl hh26
++        have hh28 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none)) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price))) := computes_let hh14 hh27
++        have hh29 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.letIn ⟨"ladder","s4"⟩ (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none))) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) (((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) + ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price)))) := computes_let hh11 hh28
++        have hh30 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s0"⟩ (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) ⟨"order",3⟩ [(0, (.letIn ⟨"ladder","s4"⟩ (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none)))), (1, (.letIn ⟨"ladder","s40"⟩ (.call ⟨"ladder","s41"⟩ 1 [(.loc ⟨"ladder","s42"⟩ 1), (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)), (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3))]) (.letIn ⟨"ladder","s49"⟩ (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s53"⟩ (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))])), (1, (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))])), (2, (.loc ⟨"ladder","s75"⟩ 2))] none)))), (2, (.tup ⟨"ladder","s76"⟩ [(.lit ⟨"ladder","s77"⟩ (.nat (0))), (.loc ⟨"ladder","s78"⟩ 1)]))] none) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + localQuote.price + (compareQuote (s) (n)).price) + (((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) + ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price))))) := computes_caseOf hh3 rfl hh29
++        refine ⟨c+b*s,r-s,_,hh30,?_,by omega⟩
++        have hsum : (r-s)+s=r := Nat.sub_add_cancel (by omega)
++        have hmul := congrArg (fun t => b*t) hsum
++        simp only [Nat.mul_add] at hmul
++        omega
++      · by_cases heq2 : s=r
++        ·
++          have hh1 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s2"⟩ 1) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh2 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s3"⟩ 0) (.nat (n)) localQuote.price := computes_loc rfl
++          have hh3 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) (.case ⟨"order",3⟩ 0 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (n)).price) := by
++            have hh : s < n := by omega
++            have hc := computes_compare (s := ⟨"ladder","s1"⟩) hh1 hh2
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_left hh] using hc
++          have hh4 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s6"⟩ 1) (.nat (n)) localQuote.price := computes_loc rfl
++          have hh5 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s8"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh6 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s9"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh7 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)) (.nat (((s) + (s)))) (localQuote.price + localQuote.price + (addQuote (s) (s)).price) := computes_add hh5 hh6
++          have hh8 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s11"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++          have hh9 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s12"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++          have hh10 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3)) (.nat (((b*s) + (b*s)))) (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price) := computes_add hh8 hh9
++          have hh11 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.tuple [(.nat (c)), (.nat (r))]) ((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) := computes_call (obtains_cons hh4 (obtains_cons hh7 (obtains_one hh10))) rfl rfl hrec
++          have hh12 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s15"⟩ 0) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++          have hh13 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s16"⟩ (.nat (1))) (.nat (1)) literalQuote.price := computes_lit
++          have hh14 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.nat (r)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) := computes_get_inside hh12 hh13 rfl
++          have hh15 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s19"⟩ 4) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh16 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s20"⟩ 0) (.nat (r)) localQuote.price := computes_loc rfl
++          have hh17 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (r)).price) := by
++            have hh : s = r := by omega
++            have hc := computes_compare (s := ⟨"ladder","s18"⟩) hh15 hh16
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (s < r) from by omega), ite_eq_left hh] using hc
++          have hh18 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s33"⟩ 2) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++          have hh19 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s34"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++          have hh20 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.nat (c)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) := computes_get_inside hh18 hh19 rfl
++          have hh21 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s35"⟩ 6) (.nat (b*s)) localQuote.price := computes_loc rfl
++          have hh22 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)) (.nat (((c) + (b*s)))) ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) := computes_add hh20 hh21
++          have hh23 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s37"⟩ 1) (.nat (r)) localQuote.price := computes_loc rfl
++          have hh24 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s38"⟩ 5) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh25 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5)) (.nat (((r) - (s)))) (localQuote.price + localQuote.price + (subQuote (r) (s)).price) := computes_sub hh23 hh24
++          have hh26 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))]) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price) := computes_tup (obtains_cons hh22 (obtains_one hh25))
++          have hh27 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price)) := computes_caseOf hh17 rfl hh26
++          have hh28 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none)) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price))) := computes_let hh14 hh27
++          have hh29 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.letIn ⟨"ladder","s4"⟩ (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none))) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) (((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) + ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price)))) := computes_let hh11 hh28
++          have hh30 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s0"⟩ (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) ⟨"order",3⟩ [(0, (.letIn ⟨"ladder","s4"⟩ (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none)))), (1, (.letIn ⟨"ladder","s40"⟩ (.call ⟨"ladder","s41"⟩ 1 [(.loc ⟨"ladder","s42"⟩ 1), (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)), (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3))]) (.letIn ⟨"ladder","s49"⟩ (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s53"⟩ (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))])), (1, (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))])), (2, (.loc ⟨"ladder","s75"⟩ 2))] none)))), (2, (.tup ⟨"ladder","s76"⟩ [(.lit ⟨"ladder","s77"⟩ (.nat (0))), (.loc ⟨"ladder","s78"⟩ 1)]))] none) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + localQuote.price + (compareQuote (s) (n)).price) + (((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) + ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price))))) := computes_caseOf hh3 rfl hh29
++          refine ⟨c+b*s,r-s,_,hh30,?_,by omega⟩
++          have hsum : (r-s)+s=r := Nat.sub_add_cancel (by omega)
++          have hmul := congrArg (fun t => b*t) hsum
++          simp only [Nat.mul_add] at hmul
++          omega
++        ·
++          have hh1 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s2"⟩ 1) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh2 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s3"⟩ 0) (.nat (n)) localQuote.price := computes_loc rfl
++          have hh3 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) (.case ⟨"order",3⟩ 0 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (n)).price) := by
++            have hh : s < n := by omega
++            have hc := computes_compare (s := ⟨"ladder","s1"⟩) hh1 hh2
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_left hh] using hc
++          have hh4 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s6"⟩ 1) (.nat (n)) localQuote.price := computes_loc rfl
++          have hh5 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s8"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh6 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s9"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh7 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)) (.nat (((s) + (s)))) (localQuote.price + localQuote.price + (addQuote (s) (s)).price) := computes_add hh5 hh6
++          have hh8 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s11"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++          have hh9 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s12"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++          have hh10 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3)) (.nat (((b*s) + (b*s)))) (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price) := computes_add hh8 hh9
++          have hh11 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.tuple [(.nat (c)), (.nat (r))]) ((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) := computes_call (obtains_cons hh4 (obtains_cons hh7 (obtains_one hh10))) rfl rfl hrec
++          have hh12 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s15"⟩ 0) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++          have hh13 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s16"⟩ (.nat (1))) (.nat (1)) literalQuote.price := computes_lit
++          have hh14 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.nat (r)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) := computes_get_inside hh12 hh13 rfl
++          have hh15 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s19"⟩ 4) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh16 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s20"⟩ 0) (.nat (r)) localQuote.price := computes_loc rfl
++          have hh17 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) (.case ⟨"order",3⟩ 2 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (r)).price) := by
++            have hh : r < s := by omega
++            have hc := computes_compare (s := ⟨"ladder","s18"⟩) hh15 hh16
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (s < r) from by omega), ite_eq_right (show ¬ (s = r) from by omega)] using hc
++          have hh18 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s39"⟩ 2) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++          have hh19 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none) (.tuple [(.nat (c)), (.nat (r))]) ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + localQuote.price) := computes_caseOf hh17 rfl hh18
++          have hh20 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none)) (.tuple [(.nat (c)), (.nat (r))]) ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + localQuote.price)) := computes_let hh14 hh19
++          have hh21 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.letIn ⟨"ladder","s4"⟩ (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none))) (.tuple [(.nat (c)), (.nat (r))]) (((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) + ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + localQuote.price))) := computes_let hh11 hh20
++          have hh22 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s0"⟩ (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) ⟨"order",3⟩ [(0, (.letIn ⟨"ladder","s4"⟩ (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none)))), (1, (.letIn ⟨"ladder","s40"⟩ (.call ⟨"ladder","s41"⟩ 1 [(.loc ⟨"ladder","s42"⟩ 1), (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)), (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3))]) (.letIn ⟨"ladder","s49"⟩ (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s53"⟩ (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))])), (1, (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))])), (2, (.loc ⟨"ladder","s75"⟩ 2))] none)))), (2, (.tup ⟨"ladder","s76"⟩ [(.lit ⟨"ladder","s77"⟩ (.nat (0))), (.loc ⟨"ladder","s78"⟩ 1)]))] none) (.tuple [(.nat (c)), (.nat (r))]) ((localQuote.price + localQuote.price + (compareQuote (s) (n)).price) + (((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) + ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + localQuote.price)))) := computes_caseOf hh3 rfl hh21
++          exact ⟨c,r,_,hh22,hinv,by omega⟩
++    · have heq : s=n := by omega
++      by_cases hlt2 : s<r
++      ·
++        have hh1 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s2"⟩ 1) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh2 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s3"⟩ 0) (.nat (n)) localQuote.price := computes_loc rfl
++        have hh3 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (n)).price) := by
++          have hh : s = n := by omega
++          have hc := computes_compare (s := ⟨"ladder","s1"⟩) hh1 hh2
++          simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (s < n) from by omega), ite_eq_left hh] using hc
++        have hh4 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s42"⟩ 1) (.nat (n)) localQuote.price := computes_loc rfl
++        have hh5 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s44"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh6 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s45"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh7 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)) (.nat (((s) + (s)))) (localQuote.price + localQuote.price + (addQuote (s) (s)).price) := computes_add hh5 hh6
++        have hh8 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s47"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++        have hh9 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s48"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++        have hh10 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3)) (.nat (((b*s) + (b*s)))) (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price) := computes_add hh8 hh9
++        have hh11 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.call ⟨"ladder","s41"⟩ 1 [(.loc ⟨"ladder","s42"⟩ 1), (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)), (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3))]) (.tuple [(.nat (c)), (.nat (r))]) ((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) := computes_call (obtains_cons hh4 (obtains_cons hh7 (obtains_one hh10))) rfl rfl hrec
++        have hh12 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s51"⟩ 0) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++        have hh13 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s52"⟩ (.nat (1))) (.nat (1)) literalQuote.price := computes_lit
++        have hh14 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.nat (r)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) := computes_get_inside hh12 hh13 rfl
++        have hh15 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s55"⟩ 4) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh16 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s56"⟩ 0) (.nat (r)) localQuote.price := computes_loc rfl
++        have hh17 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) (.case ⟨"order",3⟩ 0 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (r)).price) := by
++          have hh : s < r := by omega
++          have hc := computes_compare (s := ⟨"ladder","s54"⟩) hh15 hh16
++          simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_left hh] using hc
++        have hh18 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s60"⟩ 2) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++        have hh19 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s61"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++        have hh20 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.nat (c)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) := computes_get_inside hh18 hh19 rfl
++        have hh21 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s62"⟩ 6) (.nat (b*s)) localQuote.price := computes_loc rfl
++        have hh22 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)) (.nat (((c) + (b*s)))) ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) := computes_add hh20 hh21
++        have hh23 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s64"⟩ 1) (.nat (r)) localQuote.price := computes_loc rfl
++        have hh24 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s65"⟩ 5) (.nat (s)) localQuote.price := computes_loc rfl
++        have hh25 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5)) (.nat (((r) - (s)))) (localQuote.price + localQuote.price + (subQuote (r) (s)).price) := computes_sub hh23 hh24
++        have hh26 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))]) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price) := computes_tup (obtains_cons hh22 (obtains_one hh25))
++        have hh27 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s53"⟩ (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))])), (1, (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))])), (2, (.loc ⟨"ladder","s75"⟩ 2))] none) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price)) := computes_caseOf hh17 rfl hh26
++        have hh28 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.letIn ⟨"ladder","s49"⟩ (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s53"⟩ (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))])), (1, (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))])), (2, (.loc ⟨"ladder","s75"⟩ 2))] none)) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price))) := computes_let hh14 hh27
++        have hh29 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.letIn ⟨"ladder","s40"⟩ (.call ⟨"ladder","s41"⟩ 1 [(.loc ⟨"ladder","s42"⟩ 1), (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)), (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3))]) (.letIn ⟨"ladder","s49"⟩ (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s53"⟩ (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))])), (1, (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))])), (2, (.loc ⟨"ladder","s75"⟩ 2))] none))) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) (((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) + ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price)))) := computes_let hh11 hh28
++        have hh30 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.caseOf ⟨"ladder","s0"⟩ (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) ⟨"order",3⟩ [(0, (.letIn ⟨"ladder","s4"⟩ (.call ⟨"ladder","s5"⟩ 1 [(.loc ⟨"ladder","s6"⟩ 1), (.prim ⟨"ladder","s7"⟩ .add (.loc ⟨"ladder","s8"⟩ 2) (.loc ⟨"ladder","s9"⟩ 2)), (.prim ⟨"ladder","s10"⟩ .add (.loc ⟨"ladder","s11"⟩ 3) (.loc ⟨"ladder","s12"⟩ 3))]) (.letIn ⟨"ladder","s13"⟩ (.get ⟨"ladder","s14"⟩ (.loc ⟨"ladder","s15"⟩ 0) (.lit ⟨"ladder","s16"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s17"⟩ (.prim ⟨"ladder","s18"⟩ .compare (.loc ⟨"ladder","s19"⟩ 4) (.loc ⟨"ladder","s20"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s21"⟩ [(.prim ⟨"ladder","s22"⟩ .add (.get ⟨"ladder","s23"⟩ (.loc ⟨"ladder","s24"⟩ 2) (.lit ⟨"ladder","s25"⟩ (.nat (0)))) (.loc ⟨"ladder","s26"⟩ 6)), (.prim ⟨"ladder","s27"⟩ .sub (.loc ⟨"ladder","s28"⟩ 1) (.loc ⟨"ladder","s29"⟩ 5))])), (1, (.tup ⟨"ladder","s30"⟩ [(.prim ⟨"ladder","s31"⟩ .add (.get ⟨"ladder","s32"⟩ (.loc ⟨"ladder","s33"⟩ 2) (.lit ⟨"ladder","s34"⟩ (.nat (0)))) (.loc ⟨"ladder","s35"⟩ 6)), (.prim ⟨"ladder","s36"⟩ .sub (.loc ⟨"ladder","s37"⟩ 1) (.loc ⟨"ladder","s38"⟩ 5))])), (2, (.loc ⟨"ladder","s39"⟩ 2))] none)))), (1, (.letIn ⟨"ladder","s40"⟩ (.call ⟨"ladder","s41"⟩ 1 [(.loc ⟨"ladder","s42"⟩ 1), (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)), (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3))]) (.letIn ⟨"ladder","s49"⟩ (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.caseOf ⟨"ladder","s53"⟩ (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) ⟨"order",3⟩ [(0, (.tup ⟨"ladder","s57"⟩ [(.prim ⟨"ladder","s58"⟩ .add (.get ⟨"ladder","s59"⟩ (.loc ⟨"ladder","s60"⟩ 2) (.lit ⟨"ladder","s61"⟩ (.nat (0)))) (.loc ⟨"ladder","s62"⟩ 6)), (.prim ⟨"ladder","s63"⟩ .sub (.loc ⟨"ladder","s64"⟩ 1) (.loc ⟨"ladder","s65"⟩ 5))])), (1, (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))])), (2, (.loc ⟨"ladder","s75"⟩ 2))] none)))), (2, (.tup ⟨"ladder","s76"⟩ [(.lit ⟨"ladder","s77"⟩ (.nat (0))), (.loc ⟨"ladder","s78"⟩ 1)]))] none) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((localQuote.price + localQuote.price + (compareQuote (s) (n)).price) + (((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) + ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) + ((localQuote.price + localQuote.price + (compareQuote (s) (r)).price) + ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price))))) := computes_caseOf hh3 rfl hh29
++        refine ⟨c+b*s,r-s,_,hh30,?_,by omega⟩
++        have hsum : (r-s)+s=r := Nat.sub_add_cancel (by omega)
++        have hmul := congrArg (fun t => b*t) hsum
++        simp only [Nat.mul_add] at hmul
++        omega
++      · by_cases heq2 : s=r
++        ·
++          have hh1 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s2"⟩ 1) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh2 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s3"⟩ 0) (.nat (n)) localQuote.price := computes_loc rfl
++          have hh3 : Computes shelf [(.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s1"⟩ .compare (.loc ⟨"ladder","s2"⟩ 1) (.loc ⟨"ladder","s3"⟩ 0)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (n)).price) := by
++            have hh : s = n := by omega
++            have hc := computes_compare (s := ⟨"ladder","s1"⟩) hh1 hh2
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (s < n) from by omega), ite_eq_left hh] using hc
++          have hh4 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s42"⟩ 1) (.nat (n)) localQuote.price := computes_loc rfl
++          have hh5 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s44"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh6 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s45"⟩ 2) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh7 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)) (.nat (((s) + (s)))) (localQuote.price + localQuote.price + (addQuote (s) (s)).price) := computes_add hh5 hh6
++          have hh8 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s47"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++          have hh9 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s48"⟩ 3) (.nat (b*s)) localQuote.price := computes_loc rfl
++          have hh10 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3)) (.nat (((b*s) + (b*s)))) (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price) := computes_add hh8 hh9
++          have hh11 : Computes shelf [(.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.call ⟨"ladder","s41"⟩ 1 [(.loc ⟨"ladder","s42"⟩ 1), (.prim ⟨"ladder","s43"⟩ .add (.loc ⟨"ladder","s44"⟩ 2) (.loc ⟨"ladder","s45"⟩ 2)), (.prim ⟨"ladder","s46"⟩ .add (.loc ⟨"ladder","s47"⟩ 3) (.loc ⟨"ladder","s48"⟩ 3))]) (.tuple [(.nat (c)), (.nat (r))]) ((localQuote.price + ((localQuote.price + localQuote.price + (addQuote (s) (s)).price) + (localQuote.price + localQuote.price + (addQuote (b*s) (b*s)).price))) + callQuote.price + p) := computes_call (obtains_cons hh4 (obtains_cons hh7 (obtains_one hh10))) rfl rfl hrec
++          have hh12 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s51"⟩ 0) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++          have hh13 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s52"⟩ (.nat (1))) (.nat (1)) literalQuote.price := computes_lit
++          have hh14 : Computes shelf [(.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s50"⟩ (.loc ⟨"ladder","s51"⟩ 0) (.lit ⟨"ladder","s52"⟩ (.nat (1)))) (.nat (r)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 1) 0)) := computes_get_inside hh12 hh13 rfl
++          have hh15 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s55"⟩ 4) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh16 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s56"⟩ 0) (.nat (r)) localQuote.price := computes_loc rfl
++          have hh17 : Computes shelf [(.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s54"⟩ .compare (.loc ⟨"ladder","s55"⟩ 4) (.loc ⟨"ladder","s56"⟩ 0)) (.case ⟨"order",3⟩ 1 (.tuple [])) (localQuote.price + localQuote.price + (compareQuote (s) (r)).price) := by
++            have hh : s = r := by omega
++            have hc := computes_compare (s := ⟨"ladder","s54"⟩) hh15 hh16
++            simpa only [orderOf, order, Value.empty, ite_true, ite_false, ite_eq_right (show ¬ (s < r) from by omega), ite_eq_left hh] using hc
++          have hh18 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s69"⟩ 2) (.tuple [(.nat (c)), (.nat (r))]) localQuote.price := computes_loc rfl
++          have hh19 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.lit ⟨"ladder","s70"⟩ (.nat (0))) (.nat (0)) literalQuote.price := computes_lit
++          have hh20 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.nat (c)) (localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) := computes_get_inside hh18 hh19 rfl
++          have hh21 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s71"⟩ 6) (.nat (b*s)) localQuote.price := computes_loc rfl
++          have hh22 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)) (.nat (((c) + (b*s)))) ((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) := computes_add hh20 hh21
++          have hh23 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s73"⟩ 1) (.nat (r)) localQuote.price := computes_loc rfl
++          have hh24 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.loc ⟨"ladder","s74"⟩ 5) (.nat (s)) localQuote.price := computes_loc rfl
++          have hh25 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5)) (.nat (((r) - (s)))) (localQuote.price + localQuote.price + (subQuote (r) (s)).price) := computes_sub hh23 hh24
++          have hh26 : Computes shelf [(.tuple []), (.nat (r)), (.tuple [(.nat (c)), (.nat (r))]), (.tuple []), (.nat (n)), (.nat (s)), (.nat (b*s))] (.tup ⟨"ladder","s66"⟩ [(.prim ⟨"ladder","s67"⟩ .add (.get ⟨"ladder","s68"⟩ (.loc ⟨"ladder","s69"⟩ 2) (.lit ⟨"ladder","s70"⟩ (.nat (0)))) (.loc ⟨"ladder","s71"⟩ 6)), (.prim ⟨"ladder","s72"⟩ .sub (.loc ⟨"ladder","s73"⟩ 1) (.loc ⟨"ladder","s74"⟩ 5))]) (.tuple [(.nat (((c) + (b*s)))), (.nat (((r) - (s))))]) ((((localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits 0) 0)) + localQuote.price + (addQuote (c) (b*s)).price) + (localQuote.price + localQuote.price + (subQuote (r) (s)).price)) + (tupleQuote ([(.nat (((c) + (b*s)))), (.nat (((r) - (s))))])).price) := computes_tup (obtains_cons hh22 (obtains_one hh25))

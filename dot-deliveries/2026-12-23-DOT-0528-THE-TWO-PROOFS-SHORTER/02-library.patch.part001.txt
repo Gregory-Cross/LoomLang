@@ -1,0 +1,145 @@
+--- a/reference/lean/E3/LoomE3.lean
++++ b/reference/lean/E3/LoomE3.lean
+@@ -14,3 +14,5 @@
+ import LoomE3.Names.Memory
+ import LoomE3.Names.Compare
+ import LoomE3.Decode
++import LoomE3.Programs.ProofTools
++import LoomE3.Programs.ProofCompact
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/ProofCompact.lean
+@@ -0,0 +1,56 @@
++import LoomE3.Programs.ProofTools
++namespace LoomE3
++namespace ProofCompact
++
++def siteOf : Expr → Site
++  | .loc s _ | .lit s _ | .letIn s _ _ | .call s _ _ | .tup s _ |
++    .cas s _ _ _ | .caseOf s _ _ _ _ | .prim s _ _ _ | .len s _ | .get s _ _ => s
++
++def children : Expr → List Expr
++  | .loc .. | .lit .. => []
++  | .letIn _ a b | .prim _ _ a b | .get _ a b => [a,b]
++  | .call _ _ xs | .tup _ xs => xs
++  | .cas _ _ _ x | .len _ x => [x]
++  | .caseOf _ x _ arms fallback => x :: (arms.map Prod.snd ++ fallback.toList)
++
++/-- Bounded occurrence search; no proof is manufactured when the occurrence is absent. -/
++def seek : Nat → Expr → Site → Option Expr
++  | 0, _, _ => none
++  | fuel+1, e, s =>
++    if siteOf e = s then some e else (children e).findSome? (fun child => seek fuel child s)
++
++/-- This is only a term abbreviation. Each use still checks against the actual program term
++by kernel reduction; missing sites resolve to a deliberately impossible-looking sentinel.
++No theorem says the sentinel computes what a missing site would have computed. -/
++def atSite (e : Expr) (s : Site) : Expr :=
++  (seek 128 e s).getD (.lit ⟨"missing","missing"⟩ .empty)
++
++def descend (e : Expr) : List Nat → Option Expr
++  | [] => some e
++  | j::js => (children e)[j]?.bind (fun x => descend x js)
++
++/-- Checked positional route to a named site; no reconstruction of syntax. -/
++def atPath (e : Expr) (path : List Nat) (s : Site) : Expr :=
++  match descend e path with
++  | some x => if siteOf x = s then x else .lit ⟨"missing","missing"⟩ .empty
++  | none => .lit ⟨"missing","missing"⟩ .empty
++
++/-- Price-preserving argument-list construction. Uses the same obtains_cons/one/two
++assembly as the expanded proof; the kernel checks the expansion. -/
++syntax "got%[" term,* "]" : term
++macro_rules
++ | `(got%[]) => `(obtains_nil)
++ | `(got%[$a]) => `(obtains_one $a)
++ | `(got%[$a,$b]) => `(obtains_two $a $b)
++ | `(got%[$a,$rest:term,*]) => `(obtains_cons $a (got%[$rest,*]))
++
++/-- Ordinary plain helper call, whose definition and body lookup reduce in the kernel. -/
++macro "call%[" args:term,* "]" "using" h:term : term =>
++  `(computes_call (got%[$args,*]) rfl rfl $h)
++
++macro "loc%" : term => `(computes_loc rfl)
++macro "lit%" : term => `(computes_lit)
++macro "field%" : term => `(computes_get_inside loc% lit% rfl)
++
++end ProofCompact
++end LoomE3
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/ProofTools.lean
+@@ -0,0 +1,75 @@
++import LoomE3.Programs.Loop
++namespace LoomE3
++namespace ProofTools
++/-- An exact price and selected branch for a ruled function. -/
++def RuleResult (P : Program) (rs : List Rule) (args : List Value) (v : Value) (p : Pair) : Prop :=
++  ∃ env e, firstMatch rs args = some (env,e) ∧ Computes P env e v p
++
++theorem ruled {P env s f es vs d rs v p q}
++    (hs : Obtains P env es vs p) (hd : P.defs[f]? = some d)
++    (hb : d.body = .ruled rs) (hr : RuleResult P rs vs v q) :
++    Computes P env (.call s f es) v (p + callQuote.price + q) := by
++  obtain ⟨_,_,hm,hc⟩ := hr
++  exact computes_call_ruled hs hd hb hm hc
++
++/-- A pair field on a local followed by further reasoning. -/
++def readField (s a i : Site) (j k : Nat) : Expr :=
++  .get s (.loc a j) (.lit i (.nat k))
++def fieldPrice (k : Nat) : Pair :=
++  localQuote.price + literalQuote.price + Quote.price (.known .getInside (2 + bits k) 0)
++theorem field {P env s a i j k vs v}
++    (h : env[j]? = some (.tuple vs)) (hv : vs[k]? = some v) :
++    Computes P env (readField s a i j k) v (fieldPrice k) :=
++  computes_get_inside (computes_loc h) computes_lit hv
++
++/-- A single successful comparison branch and its common else. Choice of branch is positional. -/
++theorem compareLT {P env s c l r yes no x y p q u v w z}
++    (hl : Computes P env l (.nat x) p) (hr : Computes P env r (.nat y) q)
++    (hy : x < y → Computes P (Value.empty :: env) yes v u)
++    (hn : ¬ x < y → Computes P env no z w) :
++    Computes P env (.caseOf s (.prim c .compare l r) order [(0,yes)] (some no))
++      (if x < y then v else z) (p + q + (compareQuote x y).price + if x < y then u else w) := by
++  have h := computes_compare (s := c) hl hr
++  by_cases hx : x < y
++  · rw [ite_eq_left hx, ite_eq_left hx]; rw [orderOf_lt hx] at h
++    exact computes_caseOf h rfl (hy hx)
++  · rw [ite_eq_right hx, ite_eq_right hx]
++    by_cases he : x = y
++    · subst y
++      rw [orderOf_eq] at h
++      exact computes_caseOf h rfl (hn hx)
++    · rw [orderOf_gt (show y < x by omega)] at h
++      exact computes_caseOf h rfl (hn hx)
++
++/-- A single successful comparison branch and its common else. Choice of branch is positional. -/
++theorem compareEQ {P env s c l r yes no x y p q u v w z}
++    (hl : Computes P env l (.nat x) p) (hr : Computes P env r (.nat y) q)
++    (hy : x = y → Computes P (Value.empty :: env) yes v u)
++    (hn : ¬ x = y → Computes P env no z w) :
++    Computes P env (.caseOf s (.prim c .compare l r) order [(1,yes)] (some no))
++      (if x = y then v else z) (p + q + (compareQuote x y).price + if x = y then u else w) := by
++  have h := computes_compare (s := c) hl hr
++  by_cases hx : x = y
++  · rw [ite_eq_left hx, ite_eq_left hx]; subst y; rw [orderOf_eq] at h
++    exact computes_caseOf h rfl (hy rfl)
++  · rw [ite_eq_right hx, ite_eq_right hx]
++    by_cases he : x < y
++    · rw [orderOf_lt he] at h
++      exact computes_caseOf h rfl (hn hx)
++    · rw [orderOf_gt (show y < x by omega)] at h
++      exact computes_caseOf h rfl (hn hx)
++
++/-- Guards paid in order, last stay returns the claimed value. -/
++theorem guards {P e v q} {env : Nat → List Value} {cost : Nat → Pair} {n}
++    (steps : ∀ j, j < n → Passes P (env j) e (env (j+1)) e (cost j))
++    (last : Computes P (env n) e v q) :
++    Computes P (env 0) e v (upTo cost n + q) := loop steps last
++
++/-- A verified helper may be used at any remaining balance and stack: the exact charge is retained. -/
++theorem helper {P env s f es vs d e v p q}
++    (args : Obtains P env es vs p) (hd : P.defs[f]? = some d)
++    (hb : d.body = .plain e) (h : Computes P vs e v q) :
++    Computes P env (.call s f es) v (p + callQuote.price + q) :=
++  computes_call args hd hb h
++end ProofTools
++end LoomE3

@@ -1,0 +1,14 @@
+import LoomE3.Programs.Shortest.WalkLoop
+import LoomE3.Programs.LocalEval
+namespace LoomE3.ShortestShelf
+open Edges
+def noOracle : LocalEval.Oracle := fun _ _ => none
+theorem noOracleSound : LocalEval.OracleSound program noOracle := by
+  intro env s f es vs p a h₁ h₂
+  simp [noOracle] at h₂
+theorem walkEndTrial (q : Input) (c a b : Nat) : 
+    done walkBody (walkEnv q q.ids.length c a b) (.tuple [.nat c,.nat a,.nat b]) := by
+  apply (LocalEval.sound noOracleSound 6 (walkEnv q q.ids.length c a b) walkBody (.value _))
+  simp [LocalEval.eval,LocalEval.values,walkBody,walkEnv,primEvent,orderOf,analyse]
+#print axioms walkEndTrial
+end LoomE3.ShortestShelf
