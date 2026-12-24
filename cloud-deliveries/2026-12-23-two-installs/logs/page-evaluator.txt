@@ -1,0 +1,147 @@
+>>> $W = 'SCRATCH/W-evaluator'; $R = (Get-Location).Path
+>>> $env:PYTHONUTF8 = '1'; $env:PYTHONDONTWRITEBYTECODE = '1'
+>>> Test-Path $W
+False
+>>> Test-Path "$env:LOOM_OCAML_TOOLCHAIN/ocaml/bin"
+True
+>>> py -3 -c "import sys; print(sys.version_info >= (3, 10))"
+True
+>>> git status --porcelain
+>>> git branch --show-current
+main
+>>> git merge-base --is-ancestor 875e89adacfd5bb1d9f25c46ac66f5e5d81348d2 HEAD; $LASTEXITCODE
+0
+>>> New-Item -ItemType Directory $W | Out-Null
+>>> git fetch -q origin claude/cloud-2026-12-23-two-installs
+>>> git archive --format=zip -o "$W/d.zip" FETCH_HEAD cloud-deliveries/2026-12-23-two-installs/evaluator
+>>> Expand-Archive "$W/d.zip" "$W/d"
+>>> $P = "$W/d/cloud-deliveries/2026-12-23-two-installs/evaluator"
+>>> (Get-FileHash "$P/SHA256SUMS").Hash
+6C021A715C4130948629C1B1BF6E3176A51223AD82DB46F9F4113E67C66F282D
+>>> Get-Content "$P/SHA256SUMS" | ForEach-Object { $h, $n = $_ -split '  ', 2; if ((Get-FileHash "$P/$n").Hash -eq $h) { 'OK' } else { "BAD $n" } } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" }
+9 OK
+>>> git clone -q --no-hardlinks --branch main $R "$W/repo"
+>>> Set-Location "$W/repo"
+>>> git config user.name (git log -1 --format=%an)
+>>> git config user.email (git log -1 --format=%ae)
+>>> git config user.email
+claude-a@loom.invalid
+>>> git diff --stat 4f07c55f64c65d85cfdf6802b48e21183f93eb77 HEAD -- reference/ocaml docs/start/MESSAGES.md compiler/m2/development/stream_reference.py
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/0-probe" --probe; $LASTEXITCODE
+SCRATCH/W-evaluator/0-probe/build.json
+0
+>>> foreach ($n in '1-ledger', '2-text', '3-sites', '4-words', '5-tree', '6-kept', '7-missing-site') { git apply --index "$P/$n.patch"; "$n $LASTEXITCODE" }
+1-ledger 0
+2-text 0
+3-sites 0
+4-words 0
+5-tree 0
+6-kept 0
+7-missing-site 0
+>>> git write-tree
+bd7f225706f16ed2b25038cfef0acb47db2afd71
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/1-regular"; $LASTEXITCODE
+built evaluator differs from the regular reference. See SCRATCH/W-evaluator/1-regular/build.json
+1
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/1-probe" --probe; $LASTEXITCODE
+built evaluator differs from the probe reference. See SCRATCH/W-evaluator/1-probe/build.json
+1
+>>> py -3 -B "$P/pin.py" "$W/1-regular" "$W/1-probe"
+regular 2683600 e494ac59fb7f3fff82efffedb1fc1d4eea93cd5e42eff8c908a5a8cca2107b78
+probe 3306096 04d5984a3fa12eb2f44c21c3487592548b8ee4c9e457c340fa88962979f43d96
+run.py 45f1621b8fff783763fa8a9a74c2639fcb5efd56b0712499a8f65b741a190a24
+written
+>>> git diff --stat | Select-Object -Last 1
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+>>> git --no-pager diff -U0
+diff --git a/compiler/m2/development/stream_reference.py b/compiler/m2/development/stream_reference.py
+index dae4a93..7dacfcb 100644
+--- a/compiler/m2/development/stream_reference.py
++++ b/compiler/m2/development/stream_reference.py
+@@ -10 +10 @@ from types import ModuleType
+-RUNNER_SHA256 = "049a92ecd73836f6cafdd600240576ce25d9030c6bc54b32466e711a6f892699"
++RUNNER_SHA256 = "45f1621b8fff783763fa8a9a74c2639fcb5efd56b0712499a8f65b741a190a24"
+diff --git a/reference/ocaml/run.py b/reference/ocaml/run.py
+index 160bfcc..1587a38 100644
+--- a/reference/ocaml/run.py
++++ b/reference/ocaml/run.py
+@@ -312,2 +312,2 @@ REFERENCE_IMAGES = {
+-    "regular": (5094794, "bcfb58de6c7338d66db1bb674c14ee5e1fdc573e4dc8a783ae693d4dddbb3f99"),
+-    "probe": (5669440, "4daeed72775d3b71e82d2ece3fc3b48835b784c90a10a90e67160e7143b2f663"),
++    "regular": (2683600, "e494ac59fb7f3fff82efffedb1fc1d4eea93cd5e42eff8c908a5a8cca2107b78"),
++    "probe": (3306096, "04d5984a3fa12eb2f44c21c3487592548b8ee4c9e457c340fa88962979f43d96"),
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/2-regular"; $LASTEXITCODE
+SCRATCH/W-evaluator/2-regular/build.json
+0
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/2-probe" --probe; $LASTEXITCODE
+SCRATCH/W-evaluator/2-probe/build.json
+0
+>>> foreach ($k in 'regular', 'probe') { $h = (Get-FileHash "$W/2-$k/evaluator.exe").Hash.ToLower(); $h; @(Select-String $h reference/ocaml/run.py -SimpleMatch).Count }
+e494ac59fb7f3fff82efffedb1fc1d4eea93cd5e42eff8c908a5a8cca2107b78
+1
+04d5984a3fa12eb2f44c21c3487592548b8ee4c9e457c340fa88962979f43d96
+1
+>>> (Get-FileHash reference/ocaml/run.py).Hash.ToLower()
+45f1621b8fff783763fa8a9a74c2639fcb5efd56b0712499a8f65b741a190a24
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py
+>>> $E = "$W/2-regular/evaluator.exe"; $B = "$W/2-probe/evaluator.exe"; $T = 'compiler/m2/editions/E3/tests/run.py'
+>>> $HE = (Get-FileHash $E).Hash.ToLower(); $HB = (Get-FileHash $B).Hash.ToLower()
+>>> py -3 -I -B reference/ocaml/tests/kept.py $E | Select-Object -Last 2
+42 programs, 9 names of older runs, memory 7740 and 7912 KB
+PASS
+>>> py -3 -I -B $T evaluator $E $HE | Select-Object -Last 1
+PASS
+>>> py -3 -I -B $T evaluator $E $HE renamed | Select-Object -Last 1
+PASS, renamed
+>>> py -3 -I -B $T evaluator $B $HB --probe | Select-Object -Last 1
+PASS, probe
+>>> py -3 -I -B $T evaluator $B $HB --probe renamed | Select-Object -Last 1
+PASS, probe, renamed
+>>> py -3 -I -B $T evaluator $E $HE --own-words | Where-Object { $_ -match 'OTHER WORDS' }
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+>>> $suites = (py -3 -B -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $suites.Count
+13
+>>> foreach ($kind in 'regular', 'probe') { foreach ($one in $suites) { py -3 -B reference/ocaml/run.py run --build "$W/2-$kind" --out "$W/s-$kind-$one" --suite $one | Out-Null; if ($LASTEXITCODE) { "FAILED $kind $one" } } }
+>>> (Get-ChildItem -Directory "$W/s-*").Count
+26
+>>> py -3 -B compiler/check_pins.py | Select-Object -Last 1; $LASTEXITCODE
+0
+>>> py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources "$W/2-probe" --base "$W/0-probe" --ocaml-root $env:LOOM_OCAML_TOOLCHAIN | Set-Content "$W/gate.json"; $LASTEXITCODE
+0
+>>> py -3 -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$W/gate.json"
+0 2971
+>>> git diff --stat
+>>> git commit -q -F "$P/message.txt"
+>>> git status --porcelain
+>>> git show --stat --format=%ae HEAD | Select-Object -First 1 -Last 1
+claude-a@loom.invalid
+ 14 files changed, 3886 insertions(+), 3292 deletions(-)
+>>> Set-Location $R
+>>> git status --porcelain
+>>> git fetch -q "$W/repo" main
+>>> git merge --ff-only FETCH_HEAD
+Updating 875e89a..c131c05
+Fast-forward
+ compiler/m2/development/stream_reference.py        |    2 +-
+ docs/start/MESSAGES.md                             |    5 +-
+ reference/ocaml/README.md                          |    4 +
+ reference/ocaml/run.py                             |   24 +-
+ reference/ocaml/src/core.ml                        |    4 +-
+ reference/ocaml/src/guard-sites.json               |  354 +-
+ reference/ocaml/src/json.ml                        |   19 +-
+ reference/ocaml/src/nat.ml                         |    7 +-
+ reference/ocaml/src/program-sites.json             | 6118 ++++++++++----------
+ reference/ocaml/src/program.ml                     |   49 +-
+ reference/ocaml/tests/kept.json                    |  326 ++
+ reference/ocaml/tests/kept.py                      |  228 +
+ reference/ocaml/tools/source-gate/guard_tree.ml    |    6 +-
+ reference/ocaml/tools/source-gate/scope-rules.json |   32 +-
+ 14 files changed, 3886 insertions(+), 3292 deletions(-)
+ create mode 100644 reference/ocaml/tests/kept.json
+ create mode 100644 reference/ocaml/tests/kept.py
+>>> git status --porcelain
+>>> py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE
+0
+DONE
+Claude A (Coordinator) claude-a@loom.invalid Claude A (Coordinator) claude-a@loom.invalid Make the reference evaluator faster and let it need less memory
+Claude A (Coordinator) claude-a@loom.invalid Claude A (Coordinator) claude-a@loom.invalid Say on the front pages that edition 3 is frozen

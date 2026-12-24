@@ -1,0 +1,6 @@
+import sys,shutil,subprocess,pathlib,concurrent.futures as cf
+S=pathlib.Path(sys.argv[1]); M=[("public.py",'3 if total != whole else 4','3 if total != whole else 0'),("public.py",'if d) != len(pairs)' if 0 else 'if len(d) != len(pairs): raise','if False: raise'),("public.py",'if got["exit"] or got["stderr_bytes"]','if got["exit"]'),("public.py",'text(x[k]) != text(want[k])','x[k] != want[k]'),("public.py",'line.count("\\n") > 1 or ',''),("run.py",'if len(lines) != COUNT','if False'),("run.py",'if r["name"] in out','if False'),("run.py",'elif total != whole: code, word = 3','elif False: code, word = 3'),("run.py",'if hashlib.sha256(data).hexdigest() != ANSWERS','if False'),("public.py",'"RECORD' if 0 else 'k not in x or k not in want or ','k in x and k in want and ')]
+def one(j):
+    f,a,b=M[j]; h=S/"mut"/str(j)/"contrib/second-set"; shutil.rmtree(S/"mut"/str(j),ignore_errors=True); shutil.copytree(S/"one/contrib/second-set",h,ignore=shutil.ignore_patterns("__pycache__")); t=(h/f).read_text(encoding="utf-8"); assert t.count(a)==1,(j,t.count(a)); (h/f).write_text(t.replace(a,b),encoding="utf-8")
+    p=subprocess.run([sys.executable,"-B","test_runner.py"],cwd=h,capture_output=True,text=True); return j,f,a[:50],"seen" if p.returncode else "NOT SEEN"
+with cf.ThreadPoolExecutor(3) as ex: [print(*r,sep=" | ") for r in ex.map(one,range(len(M)))]

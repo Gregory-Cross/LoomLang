@@ -1,0 +1,13 @@
+diff --git a/reference/ocaml/tests/kept.py b/reference/ocaml/tests/kept.py
+index b43010e..743a8fc 100644
+--- a/reference/ocaml/tests/kept.py
++++ b/reference/ocaml/tests/kept.py
+@@ -111,6 +111,8 @@ PROGRAMS = {
+     "two-faults-definition-and-site": (doc(dict(main=fn("r", dict(r=["tuple", ["m", "n"]], m=["call", "gone", []], n=["length", "gone"]))), {}), None, "/program/definitions/gone"),
+     # A name that isn't there must not be read as another site
+     "a-site-that-is-missing": (doc(dict(main=fn("r", dict(r=["length", "gone"], s=lit()))), {}), None, "unknown site main.gone at /program/definitions/main/sites/gone\n"),
++    # The same with a name that comes after both, so that the nearest name before it is one too
++    "a-site-that-is-missing-and-comes-last": (doc(dict(main=fn("r", dict(r=["length", "zone"], s=lit()))), {}), None, "unknown site main.zone at /program/definitions/main/sites/zone\n"),
+     # The place that a message names is a pointer into the file: ~ is written ~0, and / is ~1
+     "place-with-both-escapes": (doc({"main": call("a~/b~1"), "a~/b~1": fn("~/", {"~/": ["length", "/~"]})}, {}), None, "/program/definitions/a~0~1b~01/sites/~1~0"),
+     "reserved-faults-100000": (reserved(100000), None, "100000 pre-entry faults"),

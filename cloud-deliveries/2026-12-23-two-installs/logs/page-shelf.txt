@@ -1,0 +1,83 @@
+>>> $W = 'SCRATCH/W-shelf'; $R = (Get-Location).Path
+>>> $env:PYTHONUTF8 = '1'; $env:PYTHONDONTWRITEBYTECODE = '1'
+>>> Test-Path $W
+False
+>>> py -3 -c "import sys; print(sys.version_info >= (3, 10))"
+True
+>>> git status --porcelain
+>>> git branch --show-current
+main
+>>> git merge-base --is-ancestor 875e89adacfd5bb1d9f25c46ac66f5e5d81348d2 HEAD; $LASTEXITCODE
+0
+>>> New-Item -ItemType Directory $W | Out-Null
+>>> git fetch -q origin claude/cloud-2026-12-23-two-installs
+>>> git archive --format=zip -o "$W/d.zip" FETCH_HEAD cloud-deliveries/2026-12-23-two-installs/shelf
+>>> Expand-Archive "$W/d.zip" "$W/d"
+>>> $P = "$W/d/cloud-deliveries/2026-12-23-two-installs/shelf"
+>>> (Get-FileHash "$P/SHA256SUMS").Hash
+00F1CC1C7B7C4CA64131E638654C55D728D79C111641D4CFA65FBE74A27AFF6B
+>>> Get-Content "$P/SHA256SUMS" | ForEach-Object { $h, $n = $_ -split '  ', 2; if ((Get-FileHash "$P/$n").Hash -eq $h) { 'OK' } else { "BAD $n" } } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" }
+10 OK
+>>> git clone -q --no-hardlinks --branch main $R "$W/repo"
+>>> Set-Location "$W/repo"
+>>> git config user.name (git log -1 --format=%an)
+>>> git config user.email (git log -1 --format=%ae)
+>>> git config user.email
+claude-a@loom.invalid
+>>> foreach ($n in '1-loop-page', '2-second-set', '3-table', '4-front-pages', '5-limits') { git apply --index "$P/$n.patch"; if ($LASTEXITCODE) { "STOP $n"; break }; git commit -q -F "$P/$n.msg"; "$n $LASTEXITCODE" }
+1-loop-page 0
+2-second-set 0
+3-table 0
+4-front-pages 0
+5-limits 0
+>>> git rev-parse 'HEAD^{tree}'
+2c639294782fe4636b3af1c8cd4d8f9e542b436e
+>>> git diff --stat HEAD~5 HEAD -- compiler reference playground
+>>> git log -5 --format=%ae | Sort-Object -Unique
+claude-a@loom.invalid
+>>> git status --porcelain
+>>> $E = 'SCRATCH/img/base/evaluator'
+>>> Test-Path $E
+True
+>>> py -3 -B contrib/second-set/run.py -- $E | Select-Object -Last 1
+PASS: 140 of 140 runs match, 140 in the set
+>>> py -3 -B examples/run.py 14-changing-table --evaluator $E
+14-changing-table input-1.json | Result: 14 | 478 work and 43 construction | MATCH
+14-changing-table input-2.json | Result: 510 | 3174 work and 339 construction | MATCH
+>>> (py -3 -B examples/run.py all --evaluator $E | Select-String '\| MATCH$' -CaseSensitive).Count
+28
+>>> Push-Location contrib/second-set; py -3 -B test_runner.py; $LASTEXITCODE; Pop-Location
+test_a_damaged_set_runs_nothing (__main__.Tests.test_a_damaged_set_runs_nothing) ... ok
+test_a_renewed_digest_does_not_help (__main__.Tests.test_a_renewed_digest_does_not_help)
+Somebody empties the set, or adds, repeats or drops a line, and writes the new digest into run.py. ... ok
+test_bad_exit (__main__.Tests.test_bad_exit) ... ok
+test_cli_failure_codes (__main__.Tests.test_cli_failure_codes) ... ok
+test_crlf (__main__.Tests.test_crlf) ... ok
+test_early (__main__.Tests.test_early) ... ok
+test_only_the_whole_set_passes (__main__.Tests.test_only_the_whole_set_passes) ... ok
+test_public_is_never_a_pass (__main__.Tests.test_public_is_never_a_pass) ... ok
+test_public_line (__main__.Tests.test_public_line) ... ok
+test_size_limit (__main__.Tests.test_size_limit) ... ok
+test_space_and_quote (__main__.Tests.test_space_and_quote) ... ok
+test_stderr (__main__.Tests.test_stderr) ... ok
+test_time_limit (__main__.Tests.test_time_limit) ... ok
+test_unknown_case_refuses (__main__.Tests.test_unknown_case_refuses) ... ok
+test_unlaunchable (__main__.Tests.test_unlaunchable) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.655s
+
+OK
+0
+>>> git status --porcelain
+>>> Set-Location $R
+>>> git status --porcelain
+>>> git fetch -q "$W/repo" main
+>>> git merge --ff-only FETCH_HEAD
+Updating 875e89a..cb455db
+Fast-forward
+ 93 files changed, 1481 insertions(+), 9 deletions(-)
+>>> git status --porcelain
+DONE
+Claude A (Coordinator) claude-a@loom.invalid Claude A (Coordinator) claude-a@loom.invalid Say what the new pages left out: limits, silence, the empty list
+Claude A (Coordinator) claude-a@loom.invalid Claude A (Coordinator) claude-a@loom.invalid Name the section of edition 3 as the edition does

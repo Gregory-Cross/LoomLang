@@ -1,0 +1,33 @@
+{
+"batch": "long", "start": "find",
+"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
+  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
+  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
+"pool": {"zero": 0, "one": 1, "three": 3, "five": 5, "eight": 8, "nine": 9,
+  "empty": ["tuple", []],
+  "list": ["tuple", ["five", "three", "eight", "three", "nine"]],
+  "both": ["tuple", ["list", "three"]]},
+"admissions": {"input": "both"}, "offered": ["input"],
+"grant": {"W": 20000, "C": 2000},
+"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
+"program": {"entry": "main", "definitions": {
+  "main": {"parameters": ["both"], "root": "go", "sites": {
+    "go": ["call", "walk", ["i0", "list1", "x1", "count"]],
+    "i0": ["literal", "zero"],
+    "list1": ["get", "both1", "p0"], "both1": ["local", "main.both"], "p0": ["literal", "zero"],
+    "x1": ["get", "both2", "p1"], "both2": ["local", "main.both"], "p1": ["literal", "one"],
+    "count": ["length", "list2"],
+    "list2": ["get", "both3", "p2"], "both3": ["local", "main.both"], "p2": ["literal", "zero"]}},
+  "walk": {"parameters": ["i", "list", "x", "n"], "root": "look", "sites": {
+    "look": ["case_of", "test", "order", [[0, "inside"]], "done"],
+    "test": ["prim", "compare", ["i1", "n1"]], "i1": ["local", "walk.i"], "n1": ["local", "walk.n"],
+    "done": ["local", "walk.n"],
+    "inside": ["case_of", "same", "order", [[1, "found"]], "again"],
+    "same": ["prim", "compare", ["field", "x1"]],
+    "field": ["get", "list1", "i2"], "list1": ["local", "walk.list"], "i2": ["local", "walk.i"],
+    "x1": ["local", "walk.x"],
+    "found": ["local", "walk.i"],
+    "again": ["call", "walk", ["next", "list2", "x2", "n2"]],
+    "next": ["prim", "add", ["i3", "one"]], "i3": ["local", "walk.i"], "one": ["literal", "one"],
+    "list2": ["local", "walk.list"], "x2": ["local", "walk.x"], "n2": ["local", "walk.n"]}}}}
+}

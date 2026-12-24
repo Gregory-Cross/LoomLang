@@ -1,0 +1,35 @@
+{
+"batch": "long", "start": "sum-4",
+"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
+  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
+  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
+"pool": {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "nine": 9,
+  "empty": ["tuple", []],
+  "list": ["tuple", ["four", "nine", "two", "three"]]},
+"admissions": {"input": "list"}, "offered": ["input"],
+"grant": {"W": 20000, "C": 2000},
+"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
+"program": {"entry": "main", "definitions": {
+  "main": {"parameters": ["list"], "root": "go", "sites": {
+    "go": ["call", "walk", ["i0", "best0", "list1", "count"]],
+    "i0": ["literal", "one"], "best0": ["literal", "zero"], "list1": ["local", "main.list"],
+    "count": ["length", "list2"], "list2": ["local", "main.list"]}},
+  "walk": {"parameters": ["i", "best", "list", "n"], "root": "look", "sites": {
+    "look": ["case_of", "test", "order", [[0, "again"]], "done"],
+    "test": ["prim", "compare", ["i1", "n1"]], "i1": ["local", "walk.i"], "n1": ["local", "walk.n"],
+    "done": ["local", "walk.best"],
+    "again": ["call", "walk", ["next", "newbest", "list1", "n2"]],
+    "next": ["prim", "add", ["i2", "one1"]], "i2": ["local", "walk.i"], "one1": ["literal", "one"],
+    "newbest": ["prim", "add", ["best1", "excess"]], "best1": ["local", "walk.best"],
+    "excess": ["prim", "sub", ["diff", "best2"]], "best2": ["local", "walk.best"],
+    "diff": ["prim", "add", ["down", "up"]],
+    "down": ["prim", "sub", ["prev1", "cur1"]],
+    "up": ["prim", "sub", ["cur2", "prev2"]],
+    "cur1": ["get", "l1", "i3"], "l1": ["local", "walk.list"], "i3": ["local", "walk.i"],
+    "cur2": ["get", "l2", "i4"], "l2": ["local", "walk.list"], "i4": ["local", "walk.i"],
+    "prev1": ["get", "l3", "j1"], "l3": ["local", "walk.list"],
+    "j1": ["prim", "sub", ["i5", "one2"]], "i5": ["local", "walk.i"], "one2": ["literal", "one"],
+    "prev2": ["get", "l4", "j2"], "l4": ["local", "walk.list"],
+    "j2": ["prim", "sub", ["i6", "one3"]], "i6": ["local", "walk.i"], "one3": ["literal", "one"],
+    "list1": ["local", "walk.list"], "n2": ["local", "walk.n"]}}}}
+}
