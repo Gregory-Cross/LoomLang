@@ -1,0 +1,1867 @@
+diff --git a/reference/lean/E3-text/.gitignore b/reference/lean/E3-text/.gitignore
+new file mode 100644
+index 0000000..01f8cdb
+--- /dev/null
++++ b/reference/lean/E3-text/.gitignore
+@@ -0,0 +1 @@
++.lake/
+diff --git a/reference/lean/E3-text/Check.lean b/reference/lean/E3-text/Check.lean
+new file mode 100644
+index 0000000..caec87f
+--- /dev/null
++++ b/reference/lean/E3-text/Check.lean
+@@ -0,0 +1,74 @@
++import Text.Source
++import LoomE3.Decode
++/-
++`textcheck LIST`: each line of LIST names a start document and a C text. Says for each whether `accepts` takes the text for the
++document's program. `textcheck --changes DOC TEXT`: how many of all small changes of this text it still takes: each line left
++out, doubled, or exchanged with the next, and each character replaced by another.
++Compiled Lean, not the kernel: a tool for trials, no part of a proof. The way from the document to the `Source` isn't proved.
++-/
++open LoomE3 LoomE3.Decode LoomText
++
++partial def form (d : String) (parameter : String) (sites : List (String × J)) (occ : String) : Except String Form := do
++  match sites.lookup occ with
++  | some (.arr [.str "local", .str x]) => if x = d ++ "." ++ parameter then return .input occ else throw "another variable"
++  | some (.arr [.str "literal", .str l]) => return .lit occ l
++  | some (.arr [.str "prim", .str op, .arr [.str a, .str b]]) =>
++    let op ← match op with
++      | "add" => pure PrimOp.add | "sub" => pure PrimOp.sub | "compare" => pure PrimOp.compare
++      | _ => throw "another operation"
++    return .prim occ op (← form d parameter sites a) (← form d parameter sites b)
++  | _ => throw "a form that isn't of this kind"
++
++def sourceOf (doc : String) : Except String Source := do
++  let program ← (← get "the document" (← (← read doc).members "the document") "program").members "program"
++  let entry ← (← get "program" program "entry").string "entry"
++  match ← (← get "program" program "definitions").members "definitions" with
++  | [(_, d)] =>
++    let d ← d.members "definition"
++    let .arr [.str x] ← get "definition" d "parameters" | throw "not one parameter"
++    let sites ← (← get "definition" d "sites").members "sites"
++    return ⟨entry, x, ← form entry x sites (← (← get "definition" d "root").string "root")⟩
++  | _ => throw "more than one definition"
++
++def verdict (doc text : String) : String :=
++  match sourceOf doc with
++  | .error e => "not of this kind: " ++ e
++  | .ok p => if accepts text p then "accepted" else if (LoomText.read text).isNone then "not read" else "read, but another program's"
++
++def changes (l : List Char) : List (String × List Char) := Id.run do
++  let lines := (cut '\n' l []).toArray
++  let join (a : Array Chars) : List Char := (a.toList.intersperse ['\n']).flatten
++  let mut out := #[]
++  for i in [0:lines.size] do
++    out := out.push (s!"line {i + 1} left out", join (lines.extract 0 i ++ lines.extract (i + 1) lines.size))
++    out := out.push (s!"line {i + 1} doubled", join (lines.extract 0 i ++ #[lines[i]!] ++ lines.extract i lines.size))
++    if i + 1 < lines.size then
++      out := out.push (s!"line {i + 1} after the next", join (lines.extract 0 i ++ #[lines[i + 1]!, lines[i]!] ++ lines.extract (i + 2) lines.size))
++  let chars := l.toArray
++  for i in [0:chars.size] do
++    for c in ['0', '7', 'b'] do
++      if chars[i]! ≠ c then out := out.push (s!"character {i + 1}, {chars[i]!}, is {c}", (chars.set! i c).toList)
++  return out.toList
++
++partial def pieces {α} (n : Nat) (l : List α) : List (List α) := if l.isEmpty then [] else l.take n :: pieces n (l.drop n)
++
++def main : List String → IO UInt32
++  | ["--changes", doc, text] => do
++    let (doc, text) := (← IO.FS.readFile doc, ← IO.FS.readFile text)
++    let .ok p := sourceOf doc | IO.eprintln "not of this kind"; return 1
++    unless accepts text p do IO.eprintln "the text itself isn't accepted"; return 1
++    let tried := (changes text.toList).filter fun (_, l) => l ≠ text.toList
++    let tasks := (pieces 400 tried).map fun part => Task.spawn fun _ => part.filterMap fun (what, l) => if accepts (String.ofList l) p then some what else none
++    let taken := tasks.flatMap Task.get
++    IO.println s!"{tried.length} changed texts, {taken.length} still accepted"
++    for w in taken do IO.println ("  " ++ w)
++    return 0
++  | [list] => do
++    let mut all := 0
++    for line in ← IO.FS.lines list do
++      let [doc, text] := (line.splitOn " ") | IO.eprintln "two files in each line"; return 1
++      let v := verdict (← IO.FS.readFile doc) (← IO.FS.readFile text)
++      IO.println s!"{v} {text}"; if v = "accepted" then all := all + 1
++    IO.println s!"accepted: {all}"
++    return 0
++  | _ => do IO.eprintln "textcheck LIST | textcheck --changes DOC TEXT"; return 2
+diff --git a/reference/lean/E3-text/Text.lean b/reference/lean/E3-text/Text.lean
+new file mode 100644
+index 0000000..d776663
+--- /dev/null
++++ b/reference/lean/E3-text/Text.lean
+@@ -0,0 +1,7 @@
++import Text.Chars
++import Text.CText
++import Text.Assumed
++import Text.Source
++import Text.Right
++import Text.Model
++import Text.Real
+diff --git a/reference/lean/E3-text/Text/Assumed.lean b/reference/lean/E3-text/Text/Assumed.lean
+new file mode 100644
+index 0000000..f88599d
+--- /dev/null
++++ b/reference/lean/E3-text/Text/Assumed.lean
+@@ -0,0 +1,238 @@
++import Text.CText
++import LoomE3.Total
++/-
++What is taken for granted about a computer that runs a compiled program. Nothing here is proved about GCC or the runtime.
++
++`Machine` names the unknown things. `Assumed` says what is supposed of them, each supposition once, with its sentence. Those
++that begin with `c_` are C's meaning for the lines of `Stmt`; those that begin with `r_` are the tasks of the runtime's
++functions, each for ONE call. None speaks of a program or of a whole run.
++-/
++namespace LoomText
++open LoomE3
++
++/-! ## What an offer gives, and what one sees of the memory -/
++
++/-- The start document without the program: the values by their labels, the input, the allowance, the schedule. -/
++structure Offer where
++  pool : String → Option Value
++  input : Value
++  allowance : Pair
++  schedule : Schedule
++
++/-- What the theorem looks at in the memory of a run. -/
++structure Memory where
++  /-- the array `frame` -/
++  cells : Nat → Option Value
++  /-- `loom_a1_projection` -/
++  result : Option Value
++  /-- the balances left, as the member `settled` of the last line says them -/
++  bal : Pair
++  /-- the lines of paid events that are sent, the latest first -/
++  trace : List Event
++  /-- the end that the line of an unpaid event says -/
++  stop : Option End
++  /-- the whole record, once its last line is sent -/
++  record : Option Outcome
++  /-- `r->fault` is set -/
++  fault : Bool
++  /-- `r->transport_stop || r->resource` -/
++  short : Bool
++  /-- A limit of this computer or of this build was met: no storage, a line that isn't taken, a stop by a guard, a number or a
++  counter beyond the build's 64 bits. No variable of C; the last status is 0 only without it. -/
++  limit : Bool
++
++inductive Status where
++  | done | incomplete | invalid
++deriving DecidableEq, Repr
++
++/-- A computer with the compiler and the runtime. For the function `root` of a text, `rest text o l s` is what is there when it
++has returned, if it still has the lines l to do and the memory is s. -/
++structure Machine where
++  State : Type
++  view : State → Memory
++  taken : String → Offer → Prop
++  atRoot : String → Offer → State
++  call : String → Offer → Call → State → State × Bool
++  abandon : String → Offer → State → State
++  rest : String → Offer → List Stmt → State → State × Status
++  run : String → Offer → State × Status
++  exit : String → Offer → Nat
++
++/-! ## What the table of a text says of a call `a1_step(r,&f,i)` -/
++
++/-- The site of a row, if its three names agree. -/
++def Row.site (r : Row) : Option Site :=
++  if r.place = r.definition ++ '.' :: r.occ then some ⟨String.ofList r.definition, String.ofList r.occ⟩ else none
++
++/-- An event before it is paid: its site, its price, its value, and the cell for the value. -/
++structure Due where
++  site : Site
++  quote : Quote
++  value : Value
++  dest : Nat
++
++/-- The value in the cell that row a names as its own. -/
++def CText.operand (t : CText) (cells : Nat → Option Value) (a : Nat) : Option Value :=
++  (t.rows[a]?).bind fun r => cells r.dest
++
++def Op.prim : Op → Option PrimOp
++  | .add => some .add | .sub => some .sub | .compare => some .compare
++  | _ => none
++
++/-- The event of row i, from the row, the array `args_k` that it names, and the cells. -/
++def CText.due (t : CText) (o : Offer) (cells : Nat → Option Value) (i : Nat) : Option Due := do
++  let r ← t.rows[i]?
++  let s ← r.site
++  match r.op with
++  | .entry => return ⟨s, entryQuote, o.input, r.dest⟩
++  | .loc => return ⟨s, localQuote, ← cells r.binding, r.dest⟩
++  | .lit => return ⟨s, literalQuote, ← o.pool (String.ofList (← r.label)), r.dest⟩
++  | op =>
++    let p ← op.prim
++    match ← t.tables.lookup (← r.args) with
++    | [a, b] =>
++      let x ← t.operand cells a
++      let y ← t.operand cells b
++      return ⟨s, { (primEvent p x y).1 with operands := [x, y] }, (primEvent p x y).2, r.dest⟩
++    | _ => none
++
++/-! ## Texts for which something is supposed -/
++
++/-- The numbers of a text stay inside its arrays, there are tickets enough, all sites differ, and nothing behind the label `stop:`
++goes back to it. -/
++def Call.inside (t : CText) : Call → Bool
++  | .step i => i < t.rows.length
++  | .release i | .clean i | .move i => i < t.frame
++  | _ => true
++def Stmt.inside (t : CText) : Stmt → Bool
++  | .orStop c | .orInvalid c => c.inside t
++  | .sweep n => n ≤ t.frame
++  | _ => true
++def Stmt.jumps : Stmt → Bool
++  | .orStop _ | .projectOrStop => true
++  | _ => false
++/-- The lines behind the label. -/
++def behind : List Stmt → List Stmt
++  | [] => []
++  | .label :: l => l
++  | _ :: l => behind l
++def differ : List (Option Site) → Bool
++  | [] => true
++  | s :: l => s.isSome && !l.contains s && differ l
++def CText.sound (t : CText) : Bool :=
++  t.frame < t.tickets && t.rows.all (fun r => r.dest < t.frame && r.binding < t.frame) &&
++  t.tables.all (fun (_, l) => l.all (· < t.rows.length)) && t.body.all (·.inside t) &&
++  (behind t.body).all (!·.jumps) && differ (t.rows.map Row.site)
++
++/-- `t` is the tree of the text, its numbers are sound, and the runtime has taken this offer for it and called `a1_root`. -/
++structure Machine.Taken (M : Machine) (text : String) (o : Offer) (t : CText) : Prop where
++  tree : read text = some t
++  sound : t.sound = true
++  taken : M.taken text o
++
++/-! ## The suppositions -/
++
++/-- Cell i holds v, or nothing; the others stay. -/
++def put (cells : Nat → Option Value) (i : Nat) (v : Option Value) : Nat → Option Value :=
++  fun j => if j = i then v else cells j
++
++/-- No event was refused, the record isn't closed, and nothing is wrong. -/
++def Memory.Ready (m : Memory) : Prop :=
++  m.stop = none ∧ m.record = none ∧ m.fault = false ∧ m.short = false ∧ m.limit = false
++
++/-- Everything but the cells and the result. -/
++def Memory.said (m : Memory) := (m.bal, m.trace, m.stop, m.record, m.fault, m.short, m.limit)
++
++/-- A refused event has sent its line, which says this end. What the cells hold then isn't said. -/
++def Memory.Stopped (m : Memory) (o : Outcome) : Prop :=
++  m.stop = some o.result ∧ m.bal = o.bal ∧ m.trace = o.trace ∧
++  m.record = none ∧ m.fault = false ∧ m.short = false ∧ m.limit = false
++
++structure Assumed (M : Machine) : Prop where
++  -- C: what the lines mean
++  /-- Calling the function of a text means: do the lines of its body from the first, with an empty frame. -/
++  c_body : ∀ {text o t}, M.Taken text o t → M.run text o = M.rest text o t.body (M.atRoot text o)
++  /-- `if(!f(...)) goto stop;`: call f. If it gives true go to the next line, else to the line behind `stop:`. -/
++  c_orStop : ∀ {text o t}, M.Taken text o t → ∀ c l s, M.rest text o (.orStop c :: l) s =
++    if (M.call text o c s).2 then M.rest text o l (M.call text o c s).1 else M.rest text o (behind t.body) (M.call text o c s).1
++  /-- `if(!f(...)) return M1_INVALID;`: call f. If it gives true go to the next line, else return this status. -/
++  c_orInvalid : ∀ {text o t}, M.Taken text o t → ∀ c l s, M.rest text o (.orInvalid c :: l) s =
++    if (M.call text o c s).2 then M.rest text o l (M.call text o c s).1 else ((M.call text o c s).1, .invalid)
++  /-- `if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }`: the same with both ways out. -/
++  c_projectOrStop : ∀ {text o t}, M.Taken text o t → ∀ l s, M.rest text o (.projectOrStop :: l) s =
++    if (M.call text o .project s).2 then M.rest text o l (M.call text o .project s).1
++    else if (M.view (M.call text o .project s).1).short then M.rest text o (behind t.body) (M.call text o .project s).1
++    else ((M.call text o .project s).1, .invalid)
++  /-- `return M1_DONE;`: nothing more is done, and this is the status. -/
++  c_return : ∀ {text o t}, M.Taken text o t → ∀ l s, M.rest text o (.returnDone :: l) s = (s, .done)
++  /-- `if(r->fault) return M1_INVALID;` -/
++  c_ifFault : ∀ {text o t}, M.Taken text o t → ∀ l s, M.rest text o (.ifFault :: l) s =
++    if (M.view s).fault then (s, .invalid) else M.rest text o l s
++  /-- `for(size_t i=n;i-->0;) if(!a1_release(r,&f,i,true)) return M1_INVALID;`: with n = 0 nothing is done. -/
++  c_sweep_end : ∀ {text o t}, M.Taken text o t → ∀ l s, M.rest text o (.sweep 0 :: l) s = M.rest text o l s
++  /-- The same with n + 1: first the call for i = n, then the loop from n. -/
++  c_sweep : ∀ {text o t}, M.Taken text o t → ∀ n l s, M.rest text o (.sweep (n + 1) :: l) s =
++    if (M.call text o (.clean n) s).2 then M.rest text o (.sweep n :: l) (M.call text o (.clean n) s).1
++    else ((M.call text o (.clean n) s).1, .invalid)
++  /-- `a1_abandon(r,&f);`: the call, then the next line. -/
++  c_abandon : ∀ {text o t}, M.Taken text o t → ∀ l s, M.rest text o (.abandon :: l) s = M.rest text o l (M.abandon text o s)
++  /-- `if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }` -/
++  c_ifShort : ∀ {text o t}, M.Taken text o t → ∀ l s, M.rest text o (.ifShort :: l) s =
++    if (M.view s).short then
++      ((M.call text o .cleanResult s).1, if (M.call text o .cleanResult s).2 then .incomplete else .invalid)
++    else M.rest text o l s
++  /-- `return a1_project(r)?M1_DONE:M1_INCOMPLETE;` -/
++  c_returnProject : ∀ {text o t}, M.Taken text o t → ∀ l s, M.rest text o (.returnProject :: l) s =
++    ((M.call text o .project s).1, if (M.call text o .project s).2 then .done else .incomplete)
++  -- The runtime: what one call does
++  /-- When `a1_root` is called, the frame and the result are empty, no line is sent, and the balances are the allowance. -/
++  r_begin : ∀ {text o t}, M.Taken text o t →
++    M.view (M.atRoot text o) = ⟨fun _ => none, none, o.allowance, [], none, none, false, false, false⟩
++  /-- `a1_step(r,&f,i)`, if row i has all that its event needs and its cell is empty: it does this ONE event by the edition's
++  rule for a single payment (`LoomE3.pay`). Paid: the value goes into the cell, one line is sent, it gives true. Not paid: the
++  line that says so is sent, and it gives false. Or a limit is met: then it gives false. -/
++  r_step : ∀ {text o t}, M.Taken text o t → ∀ i s d, (M.view s).Ready → t.due o (M.view s).cells i = some d →
++    (M.view s).cells d.dest = none →
++    ((M.call text o (.step i) s).2 = false ∧ (M.view (M.call text o (.step i) s).1).limit = true) ∨
++    match pay o.schedule d.site d.quote (.ret d.value) [] (M.view s).bal (M.view s).trace with
++    | .go c => (M.call text o (.step i) s).2 = true ∧ M.view (M.call text o (.step i) s).1 =
++        { M.view s with cells := put (M.view s).cells d.dest (some d.value), bal := c.bal, trace := c.trace }
++    | .stop e => (M.call text o (.step i) s).2 = false ∧ (M.view (M.call text o (.step i) s).1).Stopped e
++  /-- `a1_release(r,&f,i,false)` on a full cell empties it and gives true. -/
++  r_release : ∀ {text o t}, M.Taken text o t → ∀ i s v, (M.view s).fault = false → (M.view s).cells i = some v →
++    (M.call text o (.release i) s).2 = true ∧
++    M.view (M.call text o (.release i) s).1 = { M.view s with cells := put (M.view s).cells i none }
++  /-- `a1_release(r,&f,SIZE_MAX,false)` does it with the result, if it is there. -/
++  r_releaseResult : ∀ {text o t}, M.Taken text o t → ∀ s v, (M.view s).fault = false → (M.view s).result = some v →
++    (M.call text o .releaseResult s).2 = true ∧
++    M.view (M.call text o .releaseResult s).1 = { M.view s with result := none }
++  /-- `a1_release(r,&f,i,true)` gives true on a full cell and on an empty one, and changes nothing but cells. -/
++  r_clean : ∀ {text o t}, M.Taken text o t → ∀ i s, (M.view s).fault = false →
++    (M.call text o (.clean i) s).2 = true ∧ (M.view (M.call text o (.clean i) s).1).said = (M.view s).said
++  /-- `a1_abandon(r,&f)` changes nothing that is looked at here. -/
++  r_abandon : ∀ {text o t}, M.Taken text o t → ∀ s, (M.view (M.abandon text o s)).said = (M.view s).said
++  /-- `a1_move(r,&f,i)` takes the value of a full cell into the empty result and gives true. -/
++  r_move : ∀ {text o t}, M.Taken text o t → ∀ i s v, (M.view s).fault = false → (M.view s).cells i = some v →
++    (M.view s).result = none → (M.call text o (.move i) s).2 = true ∧
++    M.view (M.call text o (.move i) s).1 = { M.view s with cells := put (M.view s).cells i none, result := some v }
++  /-- `a1_project(r)` after paid events only: the last line says the result, and it gives true. Or a limit is met. -/
++  r_project : ∀ {text o t}, M.Taken text o t → ∀ s v, (M.view s).Ready → (M.view s).result = some v →
++    (M.view (M.call text o .project s).1).limit = true ∨
++    (M.call text o .project s).2 = true ∧ M.view (M.call text o .project s).1 =
++      { M.view s with record := some ⟨.returned v, (M.view s).bal, (M.view s).trace⟩ }
++  /-- `a1_project(r)` after a refused event: the last line says the stop, and it gives true. Or a limit is met. -/
++  r_projectStop : ∀ {text o t}, M.Taken text o t → ∀ s e, (M.view s).Stopped e →
++    (M.view (M.call text o .project s).1).limit = true ∨
++    (M.call text o .project s).2 = true ∧ (M.view (M.call text o .project s).1).record = some e ∧
++      (M.view (M.call text o .project s).1).limit = false
++  /-- Once a limit was met this stays so, whatever is called. -/
++  r_limit : ∀ {text o t}, M.Taken text o t → ∀ s, (M.view s).limit = true →
++    (∀ c, (M.view (M.call text o c s).1).limit = true) ∧ (M.view (M.abandon text o s)).limit = true
++  /-- The image ends with exit 0 exactly if `root` gave M1_DONE and no limit was met. -/
++  r_exit : ∀ {text o t}, M.Taken text o t →
++    (M.exit text o = 0 ↔ (M.run text o).2 = .done ∧ (M.view (M.run text o).1).limit = false)
++
++/-- The record that a run of the text has written, if its last line is there. -/
++def Machine.record (M : Machine) (text : String) (o : Offer) : Option Outcome := (M.view (M.run text o).1).record
++
++end LoomText
+diff --git a/reference/lean/E3-text/Text/CText.lean b/reference/lean/E3-text/Text/CText.lean
+new file mode 100644
+index 0000000..b61beec
+--- /dev/null
++++ b/reference/lean/E3-text/Text/CText.lean
+@@ -0,0 +1,234 @@
++import Text.Chars
++/-
++The C texts that this folder can read: one function `root` that is a list of calls of the runtime, with its table of rows.
++
++`print` gives the characters of a tree, `read` gives the tree of some characters. `read` accepts nothing that `print` doesn't
++give back character for character (`read_exact`). So it overlooks nothing; and how it finds the tree doesn't matter.
++-/
++namespace LoomText
++
++/-! ## The trees -/
++
++/-- What a row does: the column `op`. -/
++inductive Op where
++  | entry | loc | lit | add | sub | compare
++deriving DecidableEq, Repr
++
++/-- One row of the table `nodes`. The columns that are 0 or NULL in every text of this kind stand only in `print`. -/
++structure Row where
++  occ : Chars
++  place : Chars
++  label : Option Chars
++  op : Op
++  parent : Nat
++  position : Nat
++  definition : Chars
++  arity : Nat
++  binding : Nat
++  dest : Nat
++  args : Option Nat
++deriving DecidableEq, Repr
++
++/-- A call of a function of the runtime. -/
++inductive Call where
++  | step (i : Nat)          -- a1_step(r,&f,i)
++  | release (i : Nat)       -- a1_release(r,&f,i,false)
++  | clean (i : Nat)         -- a1_release(r,&f,i,true)
++  | releaseResult           -- a1_release(r,&f,SIZE_MAX,false)
++  | cleanResult             -- a1_release(r,&f,SIZE_MAX,true)
++  | move (i : Nat)          -- a1_move(r,&f,i)
++  | project                 -- a1_project(r)
++deriving DecidableEq, Repr
++
++/-- One line of the body. `Stmt.print` says which. -/
++inductive Stmt where
++  | orStop (c : Call)
++  | orInvalid (c : Call)
++  | projectOrStop
++  | returnDone
++  | label
++  | ifFault
++  | sweep (n : Nat)
++  | abandon
++  | ifShort
++  | returnProject
++deriving DecidableEq, Repr
++
++structure CText where
++  tickets : Nat
++  tables : List (Nat × List Nat)
++  written : List Nat
++  rows : List Row
++  subject : Chars
++  entry : Chars
++  binder : Chars
++  frame : Nat
++  body : List Stmt
++deriving DecidableEq, Repr
++
++/-! ## Their characters -/
++
++def digits : Nat → Nat → Chars → Chars
++  | 0, _, l => l
++  | fuel + 1, n, l =>
++    let l := Char.ofNat (48 + n % 10) :: l
++    if n < 10 then l else digits fuel (n / 10) l
++
++def num (n : Nat) : Chars := digits (n + 1) n []
++
++def quoted (s : Chars) : Chars := c!"\"" ++ s ++ c!"\""
++
++def commas : List Chars → Chars
++  | [] => []
++  | [x] => x
++  | x :: xs => x ++ c!"," ++ commas xs
++
++def Op.print : Op → Chars
++  | .entry => c!"ENTRY" | .loc => c!"LOCAL" | .lit => c!"LITERAL" | .add => c!"ADD" | .sub => c!"SUB" | .compare => c!"COMPARE"
++
++def Row.print (r : Row) : Chars :=
++  c!"{" ++ commas [quoted r.occ, quoted r.place, (r.label.map quoted).getD c!"NULL", r.op.print, c!"0", c!"0",
++    num r.parent, num r.position, quoted r.definition, c!"NULL", num r.arity, num r.binding, num r.dest,
++    (r.args.map (c!"args_" ++ num ·)).getD c!"NULL", c!"NULL", c!"0", c!"0", c!"0", c!"NULL", c!"NULL"] ++ c!"},"
++
++def Call.print : Call → Chars
++  | .step i => c!"a1_step(r,&f," ++ num i ++ c!")"
++  | .release i => c!"a1_release(r,&f," ++ num i ++ c!",false)"
++  | .clean i => c!"a1_release(r,&f," ++ num i ++ c!",true)"
++  | .releaseResult => c!"a1_release(r,&f,SIZE_MAX,false)"
++  | .cleanResult => c!"a1_release(r,&f,SIZE_MAX,true)"
++  | .move i => c!"a1_move(r,&f," ++ num i ++ c!")"
++  | .project => c!"a1_project(r)"
++
++def Stmt.print : Stmt → Chars
++  | .orStop c => c!"if(!" ++ c.print ++ c!") goto stop;"
++  | .orInvalid c => c!"if(!" ++ c.print ++ c!") return M1_INVALID;"
++  | .projectOrStop => c!"if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }"
++  | .returnDone => c!"return M1_DONE;"
++  | .label => c!"stop:"
++  | .ifFault => c!"if(r->fault) return M1_INVALID;"
++  | .sweep n => c!"for(size_t i=" ++ num n ++ c!";i-->0;) if(!a1_release(r,&f,i,true)) return M1_INVALID;"
++  | .abandon => c!"a1_abandon(r,&f);"
++  | .ifShort => c!"if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }"
++  | .returnProject => c!"return a1_project(r)?M1_DONE:M1_INCOMPLETE;"
++
++/-- What the messages of a fault call cell i. -/
++def cellName (i : Nat) : Chars := if i = 0 then c!"root" else c!"t" ++ num i
++
++def CText.lines (t : CText) : List Chars :=
++  [c!"#include \"a1.h\"",
++   c!"ticket loom_a1_tickets[" ++ num t.tickets ++ c!"]={0};",
++   c!"uint64_t loom_a1_visits[" ++ num t.rows.length ++ c!"]={0};",
++   c!"cell loom_a1_projection={0};"] ++
++  t.tables.map (fun (k, l) => c!"static const size_t args_" ++ num k ++ c!"[]={" ++ commas (l.map num) ++ c!"};") ++
++  [c!"static const size_t written[]={" ++ commas ((t.written ++ [0]).map num) ++ c!"};",
++   c!"static const m1_choice declared[]={{NULL,NULL}};",
++   c!"static const m1_choice choices[]={{\"option\",\"2\"},{\"order\",\"3\"},{\"truth\",\"2\"},{NULL,NULL}};",
++   c!"static const char *const spoiled[]={NULL};",
++   c!"static const node nodes[]={"] ++
++  t.rows.map Row.print ++
++  [c!"};",
++   c!"static const image program={" ++ commas [quoted t.subject, c!"\"\\141\\063\\142\\055\\160\\141\\151\\162\"", quoted t.entry,
++     quoted t.binder, c!"nodes", num t.rows.length, num t.tickets, c!"loom_a1_tickets", c!"loom_a1_visits", c!"&loom_a1_projection",
++     c!"NULL", c!"NULL", c!"0", c!"0", c!"written", num t.written.length,
++     c!"0,3,declared,0,choices,3,spoiled,0,{NULL,NULL},NULL,NULL,0,NULL,NULL,0"] ++ c!"};",
++   c!"const image *a1_image(void) { return &program; }",
++   c!"A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {",
++   c!"volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })",
++   c!"static __attribute__((noinline)) m1_status root(run *r) {",
++   c!"cell frame[" ++ num t.frame ++ c!"]={0}; activation f={.cells=frame};"] ++
++  t.body.map Stmt.print ++
++  [c!"}",
++   c!"m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }",
++   c!"const char *a1_empty(size_t i,bool read) {"] ++
++  (List.range t.frame).map (fun i => c!"if(i==" ++ num i ++ c!") return read?\"empty read source " ++ cellName i ++
++    c!"\":\"empty " ++ cellName i ++ c!"\";") ++
++  [c!"return read?\"empty read source projection\":\"empty projection\"; }",
++   c!"const char *a1_full(size_t i) {"] ++
++  (List.range t.frame).map (fun i => c!"if(i==" ++ num i ++ c!") return \"full destination " ++ cellName i ++ c!"\";") ++
++  [c!"return \"full destination projection\"; }",
++   c!"const char *a1_cell_name(size_t call,size_t i,bool read) {",
++   c!"if(i==SIZE_MAX) return a1_empty(i,read);",
++   c!"switch(call) {",
++   c!"} return a1_empty(i,read); }",
++   c!"const char *a1_cell_full(size_t call,size_t i) {",
++   c!"if(i==SIZE_MAX) return a1_full(i);",
++   c!"switch(call) {",
++   c!"} return a1_full(i); }"]
++
++/-- The text, each line with its line break. -/
++def CText.print (t : CText) : Chars := t.lines.flatMap (· ++ ['\n'])
++
++/-- A name that C reads as it is written: no quotation mark, no backslash, no line break, no sign outside of ASCII. The emitter
++writes others in octal; `read` refuses them. -/
++def plain (s : Chars) : Bool := s.all fun c => c.isAlphanum || c == '_' || c == '.' || c == ' ' || c == '-'
++
++def CText.plain (t : CText) : Bool :=
++  LoomText.plain t.subject && LoomText.plain t.entry && LoomText.plain t.binder &&
++  t.rows.all fun r => LoomText.plain r.occ && LoomText.plain r.place && LoomText.plain r.definition && LoomText.plain (r.label.getD [])
++
++/-! ## From the characters to the tree: a guess, and then the comparison -/
++
++def cut (sep : Char) : Chars → Chars → List Chars
++  | [], cur => [cur.reverse]
++  | c :: cs, cur => if c = sep then cur.reverse :: cut sep cs [] else cut sep cs (c :: cur)
++
++/-- All numbers in a line. -/
++def nums : Chars → Option Nat → List Nat
++  | [], none => []
++  | [], some n => [n]
++  | c :: cs, cur =>
++    if 48 ≤ c.toNat ∧ c.toNat ≤ 57 then nums cs (some (10 * cur.getD 0 + (c.toNat - 48)))
++    else match cur with
++      | none => nums cs none
++      | some n => n :: nums cs none
++
++def unquoted (s : Chars) : Chars := (s.drop 1).dropLast
++
++def guessRow (l : Chars) : Option Row :=
++  match cut ',' (l.drop 1) [] with
++  | occ :: place :: label :: op :: _ :: _ :: parent :: position :: definition :: _ :: arity :: binding :: dest :: args :: _ => do
++    let first (s : Chars) := (nums s none).head?
++    let op ← [Op.entry, .loc, .lit, .add, .sub, .compare].find? (·.print = op)
++    return { occ := unquoted occ, place := unquoted place, label := if label = c!"NULL" then none else some (unquoted label), op
++             parent := ← first parent, position := ← first position, definition := unquoted definition
++             arity := ← first arity, binding := ← first binding, dest := ← first dest, args := first args }
++  | _ => none
++
++def guessStmt (l : Chars) : Option Stmt :=
++  let calls (n : Nat) : List Call := [.step n, .release n, .move n]
++  let plain : List Stmt := [.projectOrStop, .returnDone, .label, .ifFault, .abandon, .ifShort, .returnProject,
++    .orInvalid .releaseResult, .orStop .project]
++  let numbered := (nums l none).flatMap fun n => (calls n).map .orStop ++ (calls n).map .orInvalid ++ [.sweep n]
++  (plain ++ numbered).find? (·.print = l)
++
++def guess (s : Chars) : Option CText := do
++  let lines := cut '\n' s []
++  let having (p : Chars) := lines.filter (p.isPrefixOf ·)
++  let numbers (p : Chars) := (having p).map (nums · none)
++  let names := (having c!"static const image program=").flatMap (cut '"' · [])
++  let afterFrame := (lines.dropWhile fun l => !(c!"cell frame[".isPrefixOf l)).drop 1
++  return {
++    tickets := ← (← (numbers c!"ticket loom_a1_tickets[").head?)[1]?
++    tables := (numbers c!"static const size_t args_").filterMap fun l => l.head?.map (·, l.tail)
++    written := (← (numbers c!"static const size_t written").head?).dropLast
++    rows := ← (having c!"{\"").mapM guessRow
++    subject := ← names[1]?
++    entry := ← names[5]?
++    binder := ← names[7]?
++    frame := ← (← (numbers c!"cell frame[").head?).head?
++    body := ← (afterFrame.takeWhile (· ≠ c!"}")).mapM guessStmt }
++
++/-- The tree of a text. It has every character of the text, or there is none. -/
++def read (text : String) : Option CText :=
++  (guess text.toList).filter fun t => t.plain && t.print = text.toList
++
++theorem read_exact {text : String} {t : CText} (h : read text = some t) : text = String.ofList t.print := by
++  simp only [read, Option.filter_eq_some_iff, Bool.and_eq_true, decide_eq_true_eq] at h
++  rw [h.2.2, String.ofList_toList]
++
++theorem read_plain {text : String} {t : CText} (h : read text = some t) : t.plain = true := by
++  simp only [read, Option.filter_eq_some_iff, Bool.and_eq_true] at h
++  exact h.2.1
++
++end LoomText
+diff --git a/reference/lean/E3-text/Text/Chars.lean b/reference/lean/E3-text/Text/Chars.lean
+new file mode 100644
+index 0000000..522bd02
+--- /dev/null
++++ b/reference/lean/E3-text/Text/Chars.lean
+@@ -0,0 +1,37 @@
++import Lean
++/-
++Texts as lists of characters, so that the kernel can compute with them.
++
++`c!"ab"` is the list ['a','b'], written out. `text_file n "f"` reads the file f byte for byte and defines
++`n : String`, `n.chars : List Char`, and proves `n.toList = n.chars`. The kernel checks all three.
++-/
++namespace LoomText
++open Lean Elab Term Command
++
++abbrev Chars := List Char
++
++private def charsExpr (s : String) : Expr :=
++  s.toList.foldr (fun c r => mkApp3 (mkConst ``List.cons [.zero]) (mkConst ``Char)
++    (mkApp (mkConst ``Char.ofNat) (mkRawNatLit c.toNat)) r) (mkApp (mkConst ``List.nil [.zero]) (mkConst ``Char))
++
++elab:max "c!" s:str : term => return charsExpr s.getString
++
++elab "text_file " n:ident f:str : command => do
++  let here := System.FilePath.mk (← getFileName)
++  let some dir := here.parent | throwError "no folder"
++  let text ← IO.FS.readFile (dir / f.getString)
++  let name := (← getCurrNamespace) ++ n.getId
++  let chars := name ++ `chars
++  let listChar := mkApp (mkConst ``List [.zero]) (mkConst ``Char)
++  let define (n : Name) (type value : Expr) : CommandElabM Unit := liftCoreM <| addDecl <| .defnDecl
++    { name := n, levelParams := [], type, value, hints := .abbrev, safety := .safe }
++  define name (mkConst ``String) (mkStrLit text)
++  liftCoreM <| compileDecl (.defnDecl { name, levelParams := [], type := mkConst ``String, value := mkStrLit text, hints := .abbrev, safety := .safe })
++  define chars listChar (charsExpr text)
++  let toList := mkApp (mkConst ``String.toList) (mkConst name)
++  liftCoreM <| addDecl <| .thmDecl
++    { name := name ++ `toList_eq, levelParams := []
++      type := mkApp3 (mkConst ``Eq [.succ .zero]) listChar toList (mkConst chars)
++      value := mkApp (mkConst ``String.toList_ofList) (mkConst chars) }
++
++end LoomText
+diff --git a/reference/lean/E3-text/Text/Model.lean b/reference/lean/E3-text/Text/Model.lean
+new file mode 100644
+index 0000000..c7050a6
+--- /dev/null
++++ b/reference/lean/E3-text/Text/Model.lean
+@@ -0,0 +1,142 @@
++import Text.Right
++/-
++The suppositions don't contradict each other: here is a machine, made of nothing but `Memory`, for which all of them hold and which
++takes every offer. It is no model of GCC; it only shows that `text_right` isn't true for want of a machine.
++-/
++namespace LoomText
++open LoomE3
++
++def modelCall (text : String) (o : Offer) (c : Call) (m : Memory) : Memory × Bool :=
++  match c with
++  | .step i =>
++    match (read text).bind fun t => t.due o m.cells i with
++    | some d =>
++      match pay o.schedule d.site d.quote (.ret d.value) [] m.bal m.trace with
++      | .go c => ({ m with cells := put m.cells d.dest (some d.value), bal := c.bal, trace := c.trace }, true)
++      | .stop e => ({ m with stop := some e.result, bal := e.bal, trace := e.trace }, false)
++    | none => ({ m with fault := true }, false)
++  | .release i | .clean i => ({ m with cells := put m.cells i none }, true)
++  | .releaseResult | .cleanResult => ({ m with result := none }, true)
++  | .move i => ({ m with cells := put m.cells i none, result := m.cells i }, true)
++  | .project => ({ m with record := some ⟨m.stop.getD (.returned (m.result.getD .empty)), m.bal, m.trace⟩ }, true)
++
++def sweeping : Nat → Memory → Memory
++  | 0, m => m
++  | n + 1, m => sweeping n { m with cells := put m.cells n none }
++
++/-- The lines one after another; `jump` is what `goto stop` does. -/
++def exec (call : Call → Memory → Memory × Bool) (jump : Memory → Memory × Status) : List Stmt → Memory → Memory × Status
++  | [], m => (m, .invalid)
++  | .orStop c :: l, m => if (call c m).2 then exec call jump l (call c m).1 else jump (call c m).1
++  | .orInvalid c :: l, m => if (call c m).2 then exec call jump l (call c m).1 else ((call c m).1, .invalid)
++  | .projectOrStop :: l, m =>
++    if (call .project m).2 then exec call jump l (call .project m).1
++    else if (call .project m).1.short then jump (call .project m).1 else ((call .project m).1, .invalid)
++  | .returnDone :: _, m => (m, .done)
++  | .label :: l, m => exec call jump l m
++  | .ifFault :: l, m => if m.fault then (m, .invalid) else exec call jump l m
++  | .sweep n :: l, m => exec call jump l (sweeping n m)
++  | .abandon :: l, m => exec call jump l m
++  | .ifShort :: l, m => if m.short then ((call .cleanResult m).1, if (call .cleanResult m).2 then .incomplete else .invalid) else exec call jump l m
++  | .returnProject :: _, m => ((call .project m).1, if (call .project m).2 then .done else .incomplete)
++
++theorem exec_jump {call j j'} : ∀ (l : List Stmt) (m : Memory), l.all (!·.jumps) = true → exec call j l m = exec call j' l m
++  | [], _, _ => rfl
++  | x :: l, m, h => by
++    simp only [List.all_cons, Bool.and_eq_true] at h
++    have ih := fun m => exec_jump (call := call) (j := j) (j' := j') l m h.2
++    cases x <;> simp_all [exec, Stmt.jumps]
++
++def modelRest (text : String) (o : Offer) (l : List Stmt) (m : Memory) : Memory × Status :=
++  exec (modelCall text o) (exec (modelCall text o) (fun m => (m, .invalid)) (behind (((read text).map CText.body).getD []))) l m
++
++def modelStart (o : Offer) : Memory := ⟨fun _ => none, none, o.allowance, [], none, none, false, false, false⟩
++
++def modelRun (text : String) (o : Offer) : Memory × Status := modelRest text o (((read text).map CText.body).getD []) (modelStart o)
++
++def model : Machine where
++  State := Memory
++  view := id
++  taken := fun _ _ => True
++  atRoot := fun _ o => modelStart o
++  call := modelCall
++  abandon := fun _ _ m => m
++  rest := modelRest
++  run := modelRun
++  exit := fun text o => if (modelRun text o).2 = .done ∧ (modelRun text o).1.limit = false then 0 else 3
++
++/-- All suppositions hold for `model`. -/
++theorem model_assumed : Assumed model where
++  c_body T := by simp [model, modelRun, T.tree]
++  c_orStop {text o t} T c l s := by
++    have hb : (((read text).map CText.body).getD []) = t.body := by simp [T.tree]
++    have hj : (behind t.body).all (!·.jumps) = true := by
++      have := T.sound
++      simp only [CText.sound, Bool.and_eq_true] at this
++      exact this.1.2
++    simp only [model, modelRest, exec, hb]
++    split
++    · rfl
++    · exact exec_jump _ _ hj
++  c_orInvalid T c l s := rfl
++  c_projectOrStop {text o t} T l s := by
++    simp [model, modelRest, exec, modelCall]
++  c_return T l s := rfl
++  c_ifFault T l s := rfl
++  c_sweep_end T l s := rfl
++  c_sweep T n l s := rfl
++  c_abandon T l s := rfl
++  c_ifShort T l s := rfl
++  c_returnProject T l s := rfl
++  r_begin T := rfl
++  r_step {text o t} T i s d ready due empty := by
++    refine .inr ?_
++    have : ((read text).bind fun t => t.due o s.cells i) = some d := by rw [T.tree]; exact due
++    simp only [model, modelCall, id, this]
++    split
++    · next h => simp_all
++    · next h =>
++      obtain ⟨h1, h2, h3, h4, h5⟩ := ready
++      simp_all only [Memory.Stopped]
++      exact ⟨trivial, trivial, trivial, trivial, h2, h3, h4, h5⟩
++  r_release T i s v hf hc := ⟨rfl, rfl⟩
++  r_releaseResult T s v hf hr := ⟨rfl, rfl⟩
++  r_clean T i s hf := ⟨rfl, rfl⟩
++  r_abandon T s := rfl
++  r_move T i s v hf hc hr := ⟨rfl, by simp only [model, id] at hc ⊢; simp [modelCall, hc]⟩
++  r_project T s v ready hr := .inr ⟨rfl, by
++    simp only [model, id, Memory.Ready] at ready hr ⊢; simp [modelCall, hr, ready.1]⟩
++  r_projectStop T s e h := .inr ⟨rfl, by
++    simp only [model, id, Memory.Stopped] at h ⊢; simp [modelCall, h.1, h.2.1, h.2.2.1], by
++    simp only [model, id, Memory.Stopped] at h ⊢; exact h.2.2.2.2.2.2⟩
++  r_limit {text o t} T s h := by
++    refine ⟨fun c => ?_, h⟩
++    simp only [model, id] at h ⊢
++    unfold modelCall
++    repeat' split
++    all_goals simp_all
++  r_exit {text o t} T := by
++    simp only [model, id]
++    split <;> simp_all
++
++/-- `model` meets no limit. -/
++theorem model_limit (text : String) (o : Offer) : (model.view (model.run text o).1).limit = false := by
++  have call : ∀ c m, (modelCall text o c m).1.limit = m.limit := by
++    intro c m; unfold modelCall; repeat' split
++    all_goals rfl
++  have sweep : ∀ n m, (sweeping n m).limit = m.limit := by
++    intro n; induction n with
++    | zero => intro m; rfl
++    | succ n ih => intro m; exact ih _
++  have all : ∀ (j : Memory → Memory × Status) (l : List Stmt), (∀ m, (j m).1.limit = m.limit) →
++      ∀ m, (exec (modelCall text o) j l m).1.limit = m.limit := by
++    intro j l hj
++    induction l with
++    | nil => intro m; rfl
++    | cons x l ih =>
++      intro m
++      cases x <;> simp only [exec] <;> repeat' split
++      all_goals simp [ih, hj, call, sweep]
++  exact all _ _ (fun m => all _ _ (fun _ => rfl) m) (modelStart o)
++
++end LoomText
+diff --git a/reference/lean/E3-text/Text/Real.lean b/reference/lean/E3-text/Text/Real.lean
+new file mode 100644
+index 0000000..acd0e45
+--- /dev/null
++++ b/reference/lean/E3-text/Text/Real.lean
+@@ -0,0 +1,54 @@
++import Text.Model
++/-
++Three texts, as the emitter wrote them (texts/*.c.txt), and what the theorem says of each. `accepts` is computed by the kernel.
++-/
++namespace LoomText
++open LoomE3
++
++text_file Sum.text "../texts/sum.c.txt"
++text_file Nested.text "../texts/nested.c.txt"
++text_file Deep.text "../texts/deep.c.txt"
++
++/-- d(x) = x + 2 -/
++def Sum.source : Source := ⟨"d", "x", .prim "r" .add (.input "a") (.lit "b" "two")⟩
++
++/-- main(n) = (n + 2) - (3 - n) -/
++def Nested.source : Source := ⟨"main", "n",
++  .prim "root" .sub (.prim "left" .add (.input "a") (.lit "b" "two")) (.prim "right" .sub (.lit "c" "three") (.input "e"))⟩
++
++/-- f(x) = compare(((x + x) + 7) + x, 100 - (x + 1)) -/
++def Deep.source : Source := ⟨"f", "x",
++  .prim "s0" .compare
++    (.prim "s1" .add (.prim "s2" .add (.prim "s3" .add (.input "s31") (.input "s32")) (.lit "s4" "seven")) (.input "s5"))
++    (.prim "s6" .sub (.lit "s7" "hundred") (.prim "s8" .add (.input "s81") (.lit "s82" "one")))⟩
++
++/-- `accepts` on a list of characters. -/
++def acceptsChars (l : Chars) (p : Source) : Bool :=
++  match (guess l).filter fun t => t.plain && t.print = l with
++  | some t => t = p.tree t.subject t.written && t.sound && t.writtenRight
++  | none => false
++
++theorem accepts_chars {text : String} {l : Chars} (h : text.toList = l) (p : Source) : accepts text p = acceptsChars l p := by
++  unfold accepts acceptsChars read; rw [h]; rfl
++
++set_option maxRecDepth 100000
++
++theorem Sum.accepted : accepts Sum.text Sum.source = true := by
++  rw [accepts_chars Sum.text.toList_eq]; decide +kernel
++theorem Nested.accepted : accepts Nested.text Nested.source = true := by
++  rw [accepts_chars Nested.text.toList_eq]; decide +kernel
++theorem Deep.accepted : accepts Deep.text Deep.source = true := by
++  rw [accepts_chars Deep.text.toList_eq]; decide +kernel
++
++/-- What is said of a text and its program: whatever computer satisfies the suppositions, for every offer that it takes and that has the
++program's literals, exit 0 means that the record is the run's, and without a limit of the computer the exit is 0. -/
++def Right (text : String) (p : Source) : Prop :=
++  ∀ M : Machine, Assumed M → ∀ o : Offer, p.body.Has o.pool → M.taken text o →
++    (M.exit text o = 0 → M.record text o = some (outcome (p.program o.pool) o.schedule o.input o.allowance)) ∧
++    ((M.view (M.run text o).1).limit = false → M.exit text o = 0)
++
++theorem Sum.right : Right Sum.text Sum.source := fun M A o has taken => text_right M A _ _ Sum.accepted o has taken
++theorem Nested.right : Right Nested.text Nested.source := fun M A o has taken => text_right M A _ _ Nested.accepted o has taken
++theorem Deep.right : Right Deep.text Deep.source := fun M A o has taken => text_right M A _ _ Deep.accepted o has taken
++
++end LoomText
+diff --git a/reference/lean/E3-text/Text/Right.lean b/reference/lean/E3-text/Text/Right.lean
+new file mode 100644
+index 0000000..84cd729
+--- /dev/null
++++ b/reference/lean/E3-text/Text/Right.lean
+@@ -0,0 +1,440 @@
++import Text.Source
++/-
++The theorem: a text that `accepts` takes for a program writes the record of this program's run.
++-/
++namespace LoomText
++open LoomE3
++
++variable {M : Machine} {text : String} {o : Offer} {t : CText}
++
++/-! ## One payment, whatever comes after it -/
++
++/-- What a payment does to the balances and the trace doesn't depend on what is done next. -/
++theorem pay_any (σ : Schedule) (s : Site) (q : Quote) (c c' : Control) (k k' : List Frame) (b : Pair) (tr : List Event) :
++    match pay σ s q c k b tr with
++    | .go x => pay σ s q c' k' b tr = .go ⟨c', k', x.bal, x.trace⟩
++    | .stop e => pay σ s q c' k' b tr = .stop e := by
++  unfold pay
++  by_cases h1 : σ.hits s (visitOf s tr) .beforeQuote = true
++  · cases σ <;> simp only [h1, ite_true]
++  by_cases h2 : b.W < q.work
++  · simp only [h1, h2, ite_true, ite_false, Bool.false_eq_true]
++  by_cases h3 : b.C < q.cons
++  · simp only [h1, h2, h3, ite_true, ite_false, Bool.false_eq_true]
++  by_cases h4 : σ.hits s (visitOf s tr) .hold = true
++  · cases σ <;> simp only [h1, h2, h3, h4, ite_true, ite_false, Bool.false_eq_true]
++  by_cases h5 : σ.hits s (visitOf s tr) .commit = true
++  · cases σ <;> simp only [h1, h2, h3, h4, h5, ite_true, ite_false, Bool.false_eq_true]
++  · simp only [h1, h2, h3, h4, h5, ite_false, Bool.false_eq_true]
++
++/-- One call of `a1_step` beside one paid step of the run: both go on, or both end in the same way, or a limit is met. -/
++theorem step_beside (A : Assumed M) (T : M.Taken text o t) {i : Nat} {s : M.State} {d : Due} {l : List Stmt}
++    (ready : (M.view s).Ready) (due : t.due o (M.view s).cells i = some d) (empty : (M.view s).cells d.dest = none)
++    {P : Program} {c c' : Control} {k k' : List Frame} (hp : plan P c k = .pay d.site d.quote c' k') :
++    (∃ s' b tr, M.rest text o (.orStop (.step i) :: l) s = M.rest text o l s' ∧
++      M.view s' = { M.view s with cells := put (M.view s).cells d.dest (some d.value), bal := b, trace := tr } ∧
++      run P o.schedule ⟨c, k, (M.view s).bal, (M.view s).trace⟩ = run P o.schedule ⟨c', k', b, tr⟩) ∨
++    (∃ s', M.rest text o (.orStop (.step i) :: l) s = M.rest text o (behind t.body) s' ∧
++      ((M.view s').limit = true ∨ (M.view s').Stopped (run P o.schedule ⟨c, k, (M.view s).bal, (M.view s).trace⟩))) := by
++  have hs : step P o.schedule ⟨c, k, (M.view s).bal, (M.view s).trace⟩ =
++      pay o.schedule d.site d.quote c' k' (M.view s).bal (M.view s).trace := by simp [step, hp]
++  have any := pay_any o.schedule d.site d.quote (.ret d.value) c' [] k' (M.view s).bal (M.view s).trace
++  rw [A.c_orStop T]
++  rcases A.r_step T i s d ready due empty with ⟨h, hl⟩ | h
++  · exact .inr ⟨(M.call text o (.step i) s).1, by simp [h], .inl hl⟩
++  · split at h
++    · next x hx =>
++      rw [hx] at any
++      exact .inl ⟨(M.call text o (.step i) s).1, x.bal, x.trace, by simp [h.1], h.2, run_go (hs.trans any)⟩
++    · next e he =>
++      rw [he] at any
++      refine .inr ⟨(M.call text o (.step i) s).1, by simp [h.1], .inr ?_⟩
++      rw [run_stop (hs.trans any)]
++      exact h.2
++
++/-! ## The table of a program gives each event what it needs -/
++
++theorem site_mk (d s : String) (l op up k a b e x) :
++    Row.site ⟨s.toList, d.toList ++ '.' :: s.toList, l, op, up, k, d.toList, a, b, e, x⟩ = some ⟨d, s⟩ := by
++  simp [Row.site]
++
++/-- `part` stands in the list from place n on. -/
++def At {α} (whole part : List α) (n : Nat) : Prop := ∀ j r, part[j]? = some r → whole[n + j]? = some r
++
++theorem At.left {α} {w a b : List α} {n} (h : At w (a ++ b) n) : At w a n := by
++  intro j r hj
++  have : j < a.length := (List.getElem?_eq_some_iff.1 hj).1
++  exact h j r (by rw [List.getElem?_append_left this]; exact hj)
++
++theorem At.right {α} {w a b : List α} {n} (h : At w (a ++ b) n) : At w b (n + a.length) := by
++  intro j r hj
++  have := h (a.length + j) r (by rw [List.getElem?_append_right (by omega)]; simpa using hj)
++  rwa [← Nat.add_assoc] at this
++
++theorem rows_length (d : String) : ∀ (e : Form) (n up k : Nat), (e.rows d n up k).length = e.under + 1
++  | .input _, _, _, _ | .lit _ _, _, _, _ => rfl
++  | .prim _ _ a b, n, up, k => by simp [Form.rows, Form.under, rows_length d a, rows_length d b]; omega
++
++/-- The last row of a form is that of its root, and its cell has the row's number. -/
++theorem root_row (d : String) (e : Form) (n up k : Nat) :
++    ∃ r, (e.rows d n up k)[e.under]? = some r ∧ r.dest = n + e.under := by
++  cases e with
++  | input s => exact ⟨_, rfl, by simp [Form.under]⟩
++  | lit s l => exact ⟨_, rfl, by simp [Form.under]⟩
++  | prim s op a b =>
++    refine ⟨⟨s.toList, d.toList ++ '.' :: s.toList, none, opOf op, up, k, d.toList, 2, 0,
++      n + (a.under + 1) + (b.under + 1), some (n + (a.under + 1) + (b.under + 1))⟩, ?_, by simp [Form.under]; omega⟩
++    have h1 := rows_length d a n (n + (a.under + 1) + (b.under + 1)) 1
++    have h2 := rows_length d b (n + (a.under + 1)) (n + (a.under + 1) + (b.under + 1)) 2
++    simp only [Form.rows, Form.under]
++    rw [List.getElem?_append_right (by omega), List.getElem?_append_right (by omega)]
++    have : a.under + 1 + (b.under + 1) - (a.rows d n (n + (a.under + 1) + (b.under + 1)) 1).length -
++      (b.rows d (n + (a.under + 1)) (n + (a.under + 1) + (b.under + 1)) 2).length = 0 := by omega
++    rw [this]; rfl
++
++/-- The arrays of a form have numbers of its own rows. -/
++theorem tables_range : ∀ (e : Form) (n i : Nat) (l : List Nat), (e.tables n).lookup i = some l → n ≤ i ∧ i ≤ n + e.under
++  | .input _, _, _, _, h | .lit _ _, _, _, _, h => by simp [Form.tables] at h
++  | .prim _ _ a b, n, i, l, h => by
++    simp only [Form.tables, List.lookup_append, Option.or_eq_some_iff, Form.under] at h ⊢
++    rcases h with h | ⟨-, h | ⟨-, h⟩⟩
++    · have := tables_range a n i l h; omega
++    · have := tables_range b _ i l h; omega
++    · simp only [List.lookup_cons, List.lookup_nil] at h
++      split at h
++      · next he => simp only [beq_iff_eq] at he; omega
++      · contradiction
++
++/-- The arrays of the text give those of this form. -/
++def Finds (t : CText) (e : Form) (n : Nat) : Prop := ∀ i l, (e.tables n).lookup i = some l → t.tables.lookup i = some l
++
++theorem Finds.parts {t : CText} {s op a b n} (h : Finds t (.prim s op a b) n) :
++    Finds t a n ∧ Finds t b (n + (a.under + 1)) ∧
++    t.tables.lookup (n + (a.under + 1) + (b.under + 1)) = some [n + a.under, n + (a.under + 1) + b.under] := by
++  have none_a : ∀ i, n + a.under < i → (a.tables n).lookup i = none := fun i hi => by
++    cases h : (a.tables n).lookup i with
++    | none => rfl
++    | some l => have := tables_range a n i l h; omega
++  have none_b : (b.tables (n + (a.under + 1))).lookup (n + (a.under + 1) + (b.under + 1)) = none := by
++    cases h : (b.tables (n + (a.under + 1))).lookup (n + (a.under + 1) + (b.under + 1)) with
++    | none => rfl
++    | some l => have := tables_range b _ _ l h; omega
++  refine ⟨fun i l hi => h i l ?_, fun i l hi => h i l ?_, h _ _ ?_⟩
++  · simp [Form.tables, List.lookup_append, hi]
++  · have := tables_range b _ i l hi
++    simp [Form.tables, List.lookup_append, hi, none_a i (by omega)]
++  · simp only [Form.tables, List.lookup_append, none_a _ (show n + a.under < n + (a.under + 1) + (b.under + 1) by omega), none_b]
++    simp
++
++/-! ## The calls of a form beside its evaluation -/
++
++/-- The calls of a form, before whatever lines l, do what its evaluation does before whatever frames k: the value is in the
++cell of the root, the other cells are as before; or both end; or a limit is met. -/
++theorem code_beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : String) (x : Value) :
++    ∀ (e : Form) (n up pos : Nat) (l : List Stmt) (s : M.State) (k : List Frame), 1 ≤ n → e.Has o.pool →
++    At t.rows (e.rows d n up pos) n → Finds t e n → (M.view s).Ready → (M.view s).cells 0 = some x →
++    (∀ j, n ≤ j → (M.view s).cells j = none) →
++    (∃ s' v b tr, M.rest text o (e.code n ++ l) s = M.rest text o l s' ∧
++      M.view s' = { M.view s with cells := put (M.view s).cells (n + e.under) (some v), bal := b, trace := tr } ∧
++      run P o.schedule ⟨.eval [x] (e.expr d o.pool), k, (M.view s).bal, (M.view s).trace⟩ = run P o.schedule ⟨.ret v, k, b, tr⟩) ∨
++    (∃ s', M.rest text o (e.code n ++ l) s = M.rest text o (behind t.body) s' ∧ ((M.view s').limit = true ∨
++      (M.view s').Stopped (run P o.schedule ⟨.eval [x] (e.expr d o.pool), k, (M.view s).bal, (M.view s).trace⟩)))
++  | .input c, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free => by
++    have row := rows 0 _ rfl
++    have due : t.due o (M.view s).cells n = some ⟨⟨d, c⟩, localQuote, x, n⟩ := by
++      simp only [Nat.add_zero] at row
++      simp [CText.due, row, site_mk, inp]
++    rcases step_beside A T (l := l) ready due (free n (Nat.le_refl n)) (P := P) (c := .eval [x] (Form.expr d o.pool (.input c))) (k := k)
++      (c' := .ret x) (k' := k) rfl with ⟨s', b, tr, h1, h2, h3⟩ | h
++    · exact .inl ⟨s', x, b, tr, h1, h2, h3⟩
++    · exact .inr h
++  | .lit c lab, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free => by
++    obtain ⟨v, hv⟩ := has
++    have row := rows 0 _ rfl
++    have due : t.due o (M.view s).cells n = some ⟨⟨d, c⟩, literalQuote, v, n⟩ := by
++      simp only [Nat.add_zero] at row
++      simp [CText.due, row, site_mk, hv]
++    rcases step_beside A T (l := l) ready due (free n (Nat.le_refl n)) (P := P) (c := .eval [x] (Form.expr d o.pool (.lit c lab))) (k := k)
++      (c' := .ret v) (k' := k) (by simp [Form.expr, plan, hv]) with ⟨s', b, tr, h1, h2, h3⟩ | h
++    · exact .inl ⟨s', v, b, tr, h1, h2, h3⟩
++    · exact .inr h
++  | .prim c op a b, n, up, pos, l, s, k, hn, has, rows, tabs, ready, inp, free => by
++    -- the numbers: ra, rb the roots of the operands, i this row
++    have la := rows_length d a n (n + (a.under + 1) + (b.under + 1)) 1
++    have lb := rows_length d b (n + (a.under + 1)) (n + (a.under + 1) + (b.under + 1)) 2
++    have rowsA := At.left rows
++    have rowsB := At.left (At.right rows)
++    have rowI := At.right (At.right rows) 0 _ rfl
++    rw [la] at rowsB
++    rw [la, lb] at rowI
++    simp only [Nat.add_zero] at rowI
++    obtain ⟨tabA, tabB, tabI⟩ := tabs.parts
++    let ks (done : List Value) (todo : List Expr) : List Frame := .child [x] ⟨d, c⟩ (.prim op) done todo :: k
++    -- into the left operand
++    have go1 : run P o.schedule ⟨.eval [x] (Form.expr d o.pool (.prim c op a b)), k, (M.view s).bal, (M.view s).trace⟩ =
++        run P o.schedule ⟨.eval [x] (a.expr d o.pool), ks [] [b.expr d o.pool], (M.view s).bal, (M.view s).trace⟩ :=
++      (run_go rfl).trans (run_go rfl)
++    simp only [Form.code, List.append_assoc]
++    rcases code_beside A T P d x a n _ 1 _ s (ks [] [b.expr d o.pool]) hn has.1 rowsA tabA ready inp free with
++      ⟨s1, va, b1, tr1, e1, v1, r1⟩ | ⟨s1, e1, h1⟩
++    case inr => exact .inr ⟨s1, e1, by rwa [go1]⟩
++    rw [e1]
++    -- into the right operand
++    have go2 : run P o.schedule ⟨.ret va, ks [] [b.expr d o.pool], b1, tr1⟩ =
++        run P o.schedule ⟨.eval [x] (b.expr d o.pool), ks [va] [], b1, tr1⟩ := (run_go rfl).trans (run_go rfl)
++    have ready1 : (M.view s1).Ready := by rw [v1]; exact ready
++    have inp1 : (M.view s1).cells 0 = some x := by
++      rw [v1]; simp only [put]; rw [ite_eq_right (by omega)]; exact inp
++    have free1 : ∀ j, n + (a.under + 1) ≤ j → (M.view s1).cells j = none := fun j hj => by
++      rw [v1]; simp only [put]; rw [ite_eq_right (by omega)]; exact free j (by omega)
++    have bt1 : (M.view s1).bal = b1 ∧ (M.view s1).trace = tr1 := by rw [v1]; exact ⟨rfl, rfl⟩
++    rcases code_beside A T P d x b (n + (a.under + 1)) _ 2 ([.orStop (.step (n + (a.under + 1) + (b.under + 1))),
++        .orInvalid (.release (n + (a.under + 1) + b.under)), .orInvalid (.release (n + a.under))] ++ l) s1 (ks [va] []) (by omega) has.2
++        rowsB tabB ready1 inp1 free1 with ⟨s2, vb, b2, tr2, e2, v2, r2⟩ | ⟨s2, e2, h2⟩
++    case inr =>
++      refine .inr ⟨s2, e2, ?_⟩
++      rw [go1, r1, go2]; rw [bt1.1, bt1.2] at h2; exact h2
++    rw [e2]
++    rw [bt1.1, bt1.2] at r2
++    -- the event itself
++    have ready2 : (M.view s2).Ready := by rw [v2]; exact ready1
++    have cellA : (M.view s2).cells (n + a.under) = some va := by
++      rw [v2, v1]; simp only [put]; rw [ite_eq_right (by omega)]; simp
++    have cellB : (M.view s2).cells (n + (a.under + 1) + b.under) = some vb := by
++      rw [v2]; simp [put]
++    have free2 : ∀ j, n + (a.under + 1) + (b.under + 1) ≤ j → (M.view s2).cells j = none := fun j hj => by
++      rw [v2]; simp only [put]; rw [ite_eq_right (by omega)]; exact free1 j (by omega)
++    have bt2 : (M.view s2).bal = b2 ∧ (M.view s2).trace = tr2 := by rw [v2]; exact ⟨rfl, rfl⟩
++    have opA : t.operand (M.view s2).cells (n + a.under) = some va := by
++      obtain ⟨r, hr, hd⟩ := root_row d a n (n + (a.under + 1) + (b.under + 1)) 1
++      simp [CText.operand, rowsA _ _ hr, hd, cellA]
++    have opB : t.operand (M.view s2).cells (n + (a.under + 1) + b.under) = some vb := by
++      obtain ⟨r, hr, hd⟩ := root_row d b (n + (a.under + 1)) (n + (a.under + 1) + (b.under + 1)) 2
++      simp [CText.operand, rowsB _ _ hr, hd, cellB]
++    have due : t.due o (M.view s2).cells (n + (a.under + 1) + (b.under + 1)) =
++        some ⟨⟨d, c⟩, { (primEvent op va vb).1 with operands := [va, vb] }, (primEvent op va vb).2, n + (a.under + 1) + (b.under + 1)⟩ := by
++      cases op <;> simp [CText.due, rowI, site_mk, opOf, Op.prim, tabI, opA, opB]
++    have go3 : run P o.schedule ⟨.ret vb, ks [va] [], b2, tr2⟩ =
++        run P o.schedule ⟨.obtain [x] ⟨d, c⟩ (.prim op) [va, vb] [], k, b2, tr2⟩ := run_go rfl
++    rcases step_beside A T (l := [.orInvalid (.release (n + (a.under + 1) + b.under)), .orInvalid (.release (n + a.under))] ++ l)
++        ready2 due (free2 _ (Nat.le_refl _)) (P := P) (c := .obtain [x] ⟨d, c⟩ (.prim op) [va, vb] []) (k := k)
++        (c' := .ret (primEvent op va vb).2) (k' := k) rfl with ⟨s3, b3, tr3, e3, v3, r3⟩ | ⟨s3, e3, h3⟩
++    case inr =>
++      refine .inr ⟨s3, e3, ?_⟩
++      rw [bt2.1, bt2.2] at h3
++      rw [go1, r1, go2, r2, go3]; exact h3
++    simp only [List.cons_append, List.nil_append] at e3 ⊢
++    rw [e3]
++    rw [bt2.1, bt2.2] at r3
++    -- the two cells are emptied
++    have cellB3 : (M.view s3).cells (n + (a.under + 1) + b.under) = some vb := by
++      rw [v3]; simp only [put]; rw [ite_eq_right (by omega)]; exact cellB
++    have rel1 := A.r_release T _ s3 vb (by rw [v3]; exact ready2.2.2.1) cellB3
++    rw [A.c_orInvalid T, ite_eq_left rel1.1]
++    generalize (M.call text o (.release (n + (a.under + 1) + b.under)) s3).1 = s4 at rel1
++    have cellA4 : (M.view s4).cells (n + a.under) = some va := by
++      rw [rel1.2, v3]; simp only [put]; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; exact cellA
++    have rel2 := A.r_release T _ s4 va (by rw [rel1.2, v3]; exact ready2.2.2.1) cellA4
++    rw [A.c_orInvalid T, ite_eq_left rel2.1]
++    refine .inl ⟨_, (primEvent op va vb).2, b3, tr3, rfl, ?_, by rw [go1, r1, go2, r2, go3]; exact r3⟩
++    rw [rel2.2, rel1.2, v3, v2, v1]
++    simp only [Form.under, Memory.mk.injEq, and_true]
++    funext j
++    simp only [put]
++    by_cases h1 : j = n + a.under
++    · rw [ite_eq_left h1, ite_eq_right (by omega), h1]; exact (free _ (by omega)).symm
++    · by_cases h2 : j = n + (a.under + 1) + b.under
++      · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right (by omega), h2]; exact (free _ (by omega)).symm
++      · by_cases h3 : j = n + (a.under + 1) + (b.under + 1)
++        · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, ite_eq_left (by omega)]
++        · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h2, ite_eq_right h1, ite_eq_right (by omega)]
++
++/-! ## Behind the label -/
++
++/-- If a limit was met, the rest of the function changes nothing about that, whichever way it goes. -/
++theorem ending_limit (A : Assumed M) (T : M.Taken text o t) : ∀ (n : Nat) (s : M.State), (M.view s).limit = true →
++    (M.view (M.rest text o (ending n) s).1).limit = true := by
++  have sweep : ∀ (n : Nat) (s : M.State), (M.view s).limit = true →
++      (M.view (M.rest text o (.sweep n :: [.abandon, .ifShort, .returnProject]) s).1).limit = true := by
++    intro n
++    induction n with
++    | zero =>
++      intro s h
++      have ha := (A.r_limit T s h).2
++      rw [A.c_sweep_end T, A.c_abandon T, A.c_ifShort T]
++      split
++      · exact (A.r_limit T _ ha).1 _
++      · rw [A.c_returnProject T]; exact (A.r_limit T _ ha).1 _
++    | succ n ih =>
++      intro s h
++      rw [A.c_sweep T]
++      split
++      · exact ih _ ((A.r_limit T s h).1 _)
++      · exact (A.r_limit T s h).1 _
++  intro n s h
++  simp only [ending]
++  rw [A.c_ifFault T]
++  split
++  · exact h
++  · exact sweep n s h
++
++/-- After a refused event the record is closed with this end, and the status is M1_DONE. -/
++theorem ending_stopped (A : Assumed M) (T : M.Taken text o t) (n : Nat) (s : M.State) (e : Outcome) (h : (M.view s).Stopped e) :
++    (M.view (M.rest text o (ending n) s).1).limit = true ∨
++    ((M.rest text o (ending n) s).2 = .done ∧ (M.view (M.rest text o (ending n) s).1).record = some e ∧
++      (M.view (M.rest text o (ending n) s).1).limit = false) := by
++  have keep : ∀ s s' : M.State, (M.view s').said = (M.view s).said → (M.view s).Stopped e → (M.view s').Stopped e := by
++    intro s s' h hs
++    simp only [Memory.said, Prod.mk.injEq] at h
++    obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
++    simp only [Memory.Stopped] at hs ⊢
++    rw [h1, h2, h3, h4, h5, h6, h7]; exact hs
++  have sweep : ∀ (n : Nat) (s : M.State), (M.view s).Stopped e →
++      ∃ s', M.rest text o (.sweep n :: [.abandon, .ifShort, .returnProject]) s = M.rest text o [.returnProject] s' ∧ (M.view s').Stopped e := by
++    intro n
++    induction n with
++    | zero =>
++      intro s h
++      have ha := keep _ _ (A.r_abandon T s) h
++      exact ⟨_, by rw [A.c_sweep_end T, A.c_abandon T, A.c_ifShort T, ha.2.2.2.2.2.1]; rfl, ha⟩
++    | succ n ih =>
++      intro s h
++      have hc := A.r_clean T n s h.2.2.2.2.1
++      rw [A.c_sweep T, ite_eq_left hc.1]
++      exact ih _ (keep _ _ hc.2 h)
++  simp only [ending]
++  rw [A.c_ifFault T, h.2.2.2.2.1]
++  obtain ⟨s', hs, h'⟩ := sweep n s h
++  simp only [Bool.false_eq_true, ite_false]
++  rw [hs, A.c_returnProject T]
++  rcases A.r_projectStop T s' e h' with hl | ⟨h1, h2, h3⟩
++  · exact .inl hl
++  · exact .inr ⟨by simp [h1], h2, h3⟩
++
++/-! ## The theorem -/
++
++theorem behind_tree (l1 l2 : List Stmt) (h : ∀ x ∈ l1, x ≠ .label) : behind (l1 ++ .label :: l2) = l2 := by
++  induction l1 with
++  | nil => rfl
++  | cons x l ih =>
++    have hx := h x (by simp)
++    cases x <;> simp_all [behind]
++
++theorem code_no_label : ∀ (e : Form) (n : Nat), ∀ x ∈ e.code n, x ≠ .label
++  | .input _, _, x, h | .lit _ _, _, x, h => by simp [Form.code] at h; simp [h]
++  | .prim _ _ a b, n, x, h => by
++    simp only [Form.code, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h
++    rcases h with h | h | h | h | h
++    · exact code_no_label a _ x h
++    · exact code_no_label b _ x h
++    all_goals simp [h]
++
++/-- **A text that is accepted for a program writes the record of the program's run.** For every input, allowance and schedule:
++if the image ends with exit 0, the record is that of the run, in full; and unless a limit of the computer is met, it does end so. -/
++theorem text_right (M : Machine) (A : Assumed M) (text : String) (p : Source) (ok : accepts text p = true) (o : Offer)
++    (has : p.body.Has o.pool) (taken : M.taken text o) :
++    (M.exit text o = 0 → M.record text o = some (outcome (p.program o.pool) o.schedule o.input o.allowance)) ∧
++    ((M.view (M.run text o).1).limit = false → M.exit text o = 0) := by
++  obtain ⟨t, ht, tree, sound⟩ := accepts_iff ok
++  have T : M.Taken text o t := ⟨ht, sound, taken⟩
++  suffices key : (M.view (M.run text o).1).limit = true ∨ ((M.run text o).2 = .done ∧
++      (M.view (M.run text o).1).record = some (outcome (p.program o.pool) o.schedule o.input o.allowance)) by
++    rw [A.r_exit T]
++    unfold Machine.record
++    rcases key with h | ⟨h1, h2⟩
++    · simp [h]
++    · exact ⟨fun _ => h2, fun h => ⟨h1, h⟩⟩
++  -- the parts of the tree
++  let root := 1 + p.body.under
++  let last : List Stmt := [.orStop (.move root), .orInvalid (.release 0), .projectOrStop, .orInvalid .releaseResult, .returnDone, .label] ++
++    ending (root + 1)
++  have hbody : t.body = .orStop (.step 0) :: (p.body.code 1 ++ last) := by rw [tree]; rfl
++  have hbehind : behind t.body = ending (root + 1) := by
++    have := behind_tree (.orStop (.step 0) :: (p.body.code 1 ++
++      [.orStop (.move root), .orInvalid (.release 0), .projectOrStop, .orInvalid .releaseResult, .returnDone])) (ending (root + 1)) (by
++        intro x hx
++        simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hx
++        rcases hx with h | h | h | h | h | h | h
++        case inr.inl => exact code_no_label _ _ x h
++        all_goals simp [h])
++    rw [hbody]; simpa [last] using this
++  have row0 : t.rows[0]? = some ⟨c!"entry", p.name.toList ++ '.' :: c!"entry", none, .entry, 0, 0, p.name.toList, 0, 0, 0, none⟩ := by
++    rw [tree]; rfl
++  have rows : At t.rows (p.body.rows p.name 1 0 0) 1 := by
++    intro j r h
++    rw [tree, Nat.add_comm]; exact h
++  have tabs : Finds t p.body 1 := by intro i l h; rw [tree]; exact h
++  -- what a stop leads to
++  have stopped : ∀ s', ((M.view s').limit = true ∨ (M.view s').Stopped (outcome (p.program o.pool) o.schedule o.input o.allowance)) →
++      M.run text o = M.rest text o (behind t.body) s' →
++      (M.view (M.run text o).1).limit = true ∨ ((M.run text o).2 = .done ∧
++        (M.view (M.run text o).1).record = some (outcome (p.program o.pool) o.schedule o.input o.allowance)) := by
++    intro s' h e
++    rw [e, hbehind]
++    rcases h with h | h
++    · exact .inl (ending_limit A T _ _ h)
++    · rcases ending_stopped A T (root + 1) s' _ h with h | h
++      · exact .inl h
++      · exact .inr ⟨h.1, h.2.1⟩
++  -- the entry
++  have hb := A.r_begin T
++  have run0 : M.run text o = M.rest text o (.orStop (.step 0) :: (p.body.code 1 ++ last)) (M.atRoot text o) := by rw [A.c_body T, hbody]
++  have ready : (M.view (M.atRoot text o)).Ready := by rw [hb]; exact ⟨rfl, rfl, rfl, rfl, rfl⟩
++  have due : t.due o (M.view (M.atRoot text o)).cells 0 = some ⟨⟨p.name, "entry"⟩, entryQuote, o.input, 0⟩ := by
++    have : Row.site ⟨c!"entry", p.name.toList ++ '.' :: c!"entry", none, .entry, 0, 0, p.name.toList, 0, 0, 0, none⟩ = some ⟨p.name, "entry"⟩ :=
++      site_mk p.name "entry" none .entry 0 0 0 0 0 none
++    simp [CText.due, row0, this]
++  have start_eq : outcome (p.program o.pool) o.schedule o.input o.allowance =
++      run (p.program o.pool) o.schedule ⟨.enter o.input, [], (M.view (M.atRoot text o)).bal, (M.view (M.atRoot text o)).trace⟩ := by rw [hb]; rfl
++  rcases step_beside A T (l := p.body.code 1 ++ last) ready due (by rw [hb]) (P := p.program o.pool) (c := .enter o.input) (k := [])
++      (c' := .transfer 0 [o.input]) (k' := []) rfl with ⟨s1, b1, tr1, e1, v1, r1⟩ | ⟨s1, e1, h1⟩
++  case inr => exact stopped s1 (by rw [start_eq]; exact h1) (run0.trans e1)
++  -- the body
++  have go : run (p.program o.pool) o.schedule ⟨.transfer 0 [o.input], [], b1, tr1⟩ =
++      run (p.program o.pool) o.schedule ⟨.eval [o.input] (p.body.expr p.name o.pool), [], b1, tr1⟩ := run_go rfl
++  have ready1 : (M.view s1).Ready := by rw [v1]; exact ready
++  have bt1 : (M.view s1).bal = b1 ∧ (M.view s1).trace = tr1 := by rw [v1]; exact ⟨rfl, rfl⟩
++  have cells1 : ∀ j, (M.view s1).cells j = if j = 0 then some o.input else none := by intro j; rw [v1, hb]; rfl
++  rcases code_beside A T (p.program o.pool) p.name o.input p.body 1 0 0 last s1 [] (Nat.le_refl 1) has rows tabs ready1
++      (by rw [cells1]; rfl) (by intro j hj; rw [cells1, ite_eq_right (by omega)]) with ⟨s2, v, b2, tr2, e2, v2, r2⟩ | ⟨s2, e2, h2⟩
++  case inr => exact stopped s2 (by rw [start_eq, r1, go, ← bt1.1, ← bt1.2]; exact h2) (run0.trans (e1.trans e2))
++  rw [bt1.1, bt1.2] at r2
++  have final : outcome (p.program o.pool) o.schedule o.input o.allowance = ⟨.returned v, b2, tr2⟩ := by
++    rw [start_eq, r1, go, r2]; exact run_stop rfl
++  rw [run0, e1, e2, final]
++  -- the value goes out
++  have ready2 : (M.view s2).Ready := by rw [v2]; exact ready1
++  have res2 : (M.view s2).result = none := by rw [v2, v1, hb]
++  have mv := A.r_move T root s2 v ready2.2.2.1 (by rw [v2]; simp [put, root]) res2
++  have step1 : M.rest text o last s2 = M.rest text o (last.drop 1) (M.call text o (.move root) s2).1 := by
++    simp only [last, List.cons_append, List.drop_succ_cons, List.drop_zero]
++    rw [A.c_orStop T, ite_eq_left mv.1]
++  rw [step1]
++  generalize (M.call text o (.move root) s2).1 = s3 at mv ⊢
++  have rel := A.r_release T 0 s3 o.input (by rw [mv.2]; exact ready2.2.2.1) (by
++    rw [mv.2, v2]; simp only [put]; rw [ite_eq_right (by omega), ite_eq_right (by omega), cells1]; rfl)
++  simp only [last, List.cons_append, List.drop_succ_cons, List.drop_zero]
++  rw [A.c_orInvalid T, ite_eq_left rel.1]
++  generalize (M.call text o (.release 0) s3).1 = s4 at rel ⊢
++  have ready4 : (M.view s4).Ready := by rw [rel.2, mv.2]; exact ready2
++  have res4 : (M.view s4).result = some v := by rw [rel.2, mv.2]
++  have bt4 : (M.view s4).bal = b2 ∧ (M.view s4).trace = tr2 := by rw [rel.2, mv.2, v2]; exact ⟨rfl, rfl⟩
++  rw [A.c_projectOrStop T]
++  rcases A.r_project T s4 v ready4 res4 with hl | ⟨h1, h2⟩
++  · -- the last line isn't taken
++    refine .inl ?_
++    split
++    · rw [A.c_orInvalid T]
++      split
++      · rw [A.c_return T]; exact (A.r_limit T _ hl).1 _
++      · exact (A.r_limit T _ hl).1 _
++    · split
++      · rw [hbehind]; exact ending_limit A T _ _ hl
++      · exact hl
++  · rw [ite_eq_left h1]
++    have out := A.r_releaseResult T (M.call text o .project s4).1 v (by rw [h2]; exact ready4.2.2.1) (by rw [h2]; exact res4)
++    rw [A.c_orInvalid T, ite_eq_left out.1, A.c_return T]
++    refine .inr ⟨rfl, ?_⟩
++    rw [out.2, h2, bt4.1, bt4.2]
++
++end LoomText
+diff --git a/reference/lean/E3-text/Text/Source.lean b/reference/lean/E3-text/Text/Source.lean
+new file mode 100644
+index 0000000..73d694e
+--- /dev/null
++++ b/reference/lean/E3-text/Text/Source.lean
+@@ -0,0 +1,107 @@
++import Text.Assumed
++/-
++The programs of this kind: one definition with one parameter, whose body is made of the parameter, literals and the three
++operations of `prim`, one inside the other to any depth. And the tree that a text of such a program must have, by the rules
++L3, L8, L10, L13, L14 of the page on the layout (LAYOUT.md of the branch guard-and-writer), for this kind.
++-/
++namespace LoomText
++open LoomE3
++
++/-- A body as the document writes it: occurrences, and the labels of the literals. -/
++inductive Form where
++  | input (occ : String)
++  | lit (occ label : String)
++  | prim (occ : String) (op : PrimOp) (left right : Form)
++deriving Repr, DecidableEq
++
++structure Source where
++  name : String
++  parameter : String
++  body : Form
++deriving Repr, DecidableEq
++
++/-! ## Its meaning: the program of `LoomE3` -/
++
++def Form.expr (d : String) (pool : String → Option Value) : Form → Expr
++  | .input s => .loc ⟨d, s⟩ 0
++  | .lit s l => .lit ⟨d, s⟩ ((pool l).getD .empty)
++  | .prim s op a b => .prim ⟨d, s⟩ op (a.expr d pool) (b.expr d pool)
++
++def Source.program (p : Source) (pool : String → Option Value) : Program :=
++  ⟨[], [⟨p.name, 1, .plain (p.body.expr p.name pool)⟩], 0⟩
++
++/-- The offer has a value for each literal of the body. -/
++def Form.Has (pool : String → Option Value) : Form → Prop
++  | .input _ => True
++  | .lit _ l => ∃ v, pool l = some v
++  | .prim _ _ a b => a.Has pool ∧ b.Has pool
++
++/-! ## The tree of its text
++
++The sites are numbered operands first, from 1; row 0 is the entry. Row i has cell i, and cell 0 is the parameter's. -/
++
++/-- How many sites stand below the root. -/
++def Form.under : Form → Nat
++  | .input _ | .lit _ _ => 0
++  | .prim _ _ a b => (a.under + 1) + (b.under + 1)
++
++def opOf : PrimOp → Op
++  | .add => .add | .sub => .sub | .compare => .compare
++
++/-- The rows of a body whose first site has number n; its root is operand `position` of row `parent`. -/
++def Form.rows (d : String) : Form → (n parent position : Nat) → List Row
++  | .input s, n, up, k => [⟨s.toList, d.toList ++ '.' :: s.toList, none, .loc, up, k, d.toList, 0, 0, n, none⟩]
++  | .lit s l, n, up, k => [⟨s.toList, d.toList ++ '.' :: s.toList, some l.toList, .lit, up, k, d.toList, 0, 0, n, none⟩]
++  | .prim s op a b, n, up, k =>
++    let i := n + (a.under + 1) + (b.under + 1)
++    a.rows d n i 1 ++ (b.rows d (n + (a.under + 1)) i 2 ++
++      [⟨s.toList, d.toList ++ '.' :: s.toList, none, opOf op, up, k, d.toList, 2, 0, i, some i⟩])
++
++/-- The arrays `args_i`: the numbers of the two operands. -/
++def Form.tables : Form → Nat → List (Nat × List Nat)
++  | .input _, _ | .lit _ _, _ => []
++  | .prim _ _ a b, n =>
++    a.tables n ++ (b.tables (n + (a.under + 1)) ++
++      [(n + (a.under + 1) + (b.under + 1), [n + a.under, n + (a.under + 1) + b.under])])
++
++/-- The calls: the operands, the event, then the operands' cells are emptied, the last first. -/
++def Form.code : Form → Nat → List Stmt
++  | .input _, n | .lit _ _, n => [.orStop (.step n)]
++  | .prim _ _ a b, n =>
++    a.code n ++ (b.code (n + (a.under + 1)) ++
++      [.orStop (.step (n + (a.under + 1) + (b.under + 1))), .orInvalid (.release (n + (a.under + 1) + b.under)),
++       .orInvalid (.release (n + a.under))])
++
++/-- What stands behind the label. -/
++def ending (n : Nat) : List Stmt := [.ifFault, .sweep n, .abandon, .ifShort, .returnProject]
++
++/-- The tree, for the digest and the list of literals that the text has. -/
++def Source.tree (p : Source) (subject : Chars) (written : List Nat) : CText :=
++  let root := 1 + p.body.under
++  { tickets := root + 2, frame := root + 1, subject, written, tables := p.body.tables 1
++    entry := p.name.toList, binder := p.name.toList ++ '.' :: p.parameter.toList
++    rows := ⟨c!"entry", p.name.toList ++ '.' :: c!"entry", none, .entry, 0, 0, p.name.toList, 0, 0, 0, none⟩ :: p.body.rows p.name 1 0 0
++    body := .orStop (.step 0) :: (p.body.code 1 ++
++      ([.orStop (.move root), .orInvalid (.release 0), .projectOrStop, .orInvalid .releaseResult, .returnDone, .label] ++ ending (root + 1))) }
++
++/-- The list `written` has each literal's row once. -/
++def CText.writtenRight (t : CText) : Bool :=
++  let literals := (List.range t.rows.length).filter fun i => (t.rows[i]?.map Row.op) = some .lit
++  t.written.length = literals.length && literals.all (t.written.contains ·)
++
++/-- Is this the text of this program? A computation on the characters. -/
++def accepts (text : String) (p : Source) : Bool :=
++  match read text with
++  | some t => t = p.tree t.subject t.written && t.sound && t.writtenRight
++  | none => false
++
++theorem accepts_iff {text : String} {p : Source} (h : accepts text p = true) :
++    ∃ t, read text = some t ∧ t = p.tree t.subject t.written ∧ t.sound = true := by
++  unfold accepts at h
++  split at h
++  · next t ht =>
++    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
++    exact ⟨t, ht, h.1.1, h.1.2⟩
++  · contradiction
++
++end LoomText
+diff --git a/reference/lean/E3-text/checks/Audit.lean b/reference/lean/E3-text/checks/Audit.lean
+new file mode 100644
+index 0000000..022b554
+--- /dev/null
++++ b/reference/lean/E3-text/checks/Audit.lean
+@@ -0,0 +1,46 @@
++import Lean.Elab.Command
++import Text
++import LoomE3.Decode
++/-
++No `sorry`, no axiom beyond Lean's three. The three programs are those of their documents (texts/*.json), read by edition 3's reader;
++its answer for each document is the outcome that the theorem speaks of. And the statement once more, without the names of Real.lean.
++-/
++open Lean Elab Command LoomE3 LoomText
++
++example (M : Machine) (A : Assumed M) (o : Offer) (has : o.pool "two" = some (.nat 2)) (taken : M.taken Sum.text o)
++    (done : M.exit Sum.text o = 0) :
++    ∃ r, M.record Sum.text o = some r ∧
++      Runs ⟨[], [⟨"d", 1, .plain (.prim ⟨"d", "r"⟩ .add (.loc ⟨"d", "a"⟩ 0) (.lit ⟨"d", "b"⟩ (.nat 2)))⟩], 0⟩ o.schedule o.input o.allowance r := by
++  refine ⟨_, (Sum.right M A o ⟨trivial, _, has⟩ taken).1 done, runs_iff.2 ?_⟩
++  simp [Source.program, Sum.source, Form.expr, has]
++
++/-- Not for want of a machine: on `model` each of the three ends with exit 0, for every offer that has the literals. -/
++example (o : Offer) (has : Deep.source.body.Has o.pool) :
++    model.record Deep.text o = some (outcome (Deep.source.program o.pool) o.schedule o.input o.allowance) := by
++  by_cases h : (model.view (model.run Deep.text o).1).limit = false
++  · exact (Deep.right model model_assumed o has trivial).1 ((Deep.right model model_assumed o has trivial).2 h)
++  · exact absurd (model_limit Deep.text o) h
++
++run_cmd do
++  let env ← getEnv
++  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
++  let mut count := 0
++  for (name, info) in env.constants.toList do
++    if (`LoomText).isPrefixOf name then
++      if info matches .axiomInfo _ then throwError "added axiom {name}"
++      let bad := (← collectAxioms name).filter (!allowed.contains ·)
++      if !bad.isEmpty then throwError "{name} rests on {bad}"
++      if (info matches .thmInfo _) && !name.isInternal then count := count + 1
++  logInfo m!"axioms: {count} theorems, none on more than {allowed}"
++
++def poolOf (l : List (String × Nat)) (s : String) : Option Value := (l.lookup s).map .nat
++
++run_cmd do
++  for (name, p, pool) in [("sum", Sum.source, [("two", 2)]), ("nested", Nested.source, [("two", 2), ("three", 3)]),
++      ("deep", Deep.source, [("one", 1), ("seven", 7), ("hundred", 100)])] do
++    let bytes ← IO.FS.readBinFile s!"texts/{name}.json"
++    let .ok d := Decode.documentOfBytes bytes | throwError "{name}: the document can't be read"
++    let .ok s := d.start | throwError "{name}: no start"
++    unless d.grounds.isEmpty && (repr s.program).pretty == (repr (p.program (poolOf pool))).pretty do
++      throwError "{name}: another program"
++  logInfo "programs: the three are those of their documents"
+diff --git a/reference/lean/E3-text/checks/check.py b/reference/lean/E3-text/checks/check.py
+new file mode 100644
+index 0000000..41ba191
+--- /dev/null
++++ b/reference/lean/E3-text/checks/check.py
+@@ -0,0 +1,68 @@
++"""python3 -B checks/check.py            build without a warning, then the audit, then the kernel once more over the compiled files
++python3 -B checks/check.py --faults   six changes in copies, three in a text and three in the statement: which file stops the build?
++
++Works in this folder, needs Lean 4.34.0 in the path and ../E3 beside it. A fault counts only if it is noticed in the file that is due."""
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++import re, shutil, subprocess, sys, tempfile
++
++HERE = Path(__file__).resolve().parents[1]
++MODULES = "Chars CText Assumed Source Right Model Real".split()
++
++def run(folder, *command):
++    p = subprocess.run(command, cwd=folder, capture_output=True, text=True, timeout=600)
++    return p.returncode, p.stdout + p.stderr
++
++def whole(folder):
++    """None, or the first stage that stops and its first error."""
++    for stage, command in (("build", ["lake", "build", "Text", "LoomE3.Decode"]), ("audit", ["lake", "env", "lean", "checks/Audit.lean"])):
++        code, out = run(folder, *command)
++        if code or "warning" in out:
++            wrong = re.search(r"(?:error|warning): (\S+?\.lean):(\d+):\d+: (.*)", out) or re.search(r"(\S+?\.lean):(\d+):\d+: (?:error|warning)[^:]*: (.*)", out)
++            return (stage, *wrong.groups()) if wrong else (stage, "?", "0", out[-300:])
++    return None
++
++line = lambda i: f"if(!a1_step(r,&f,{i})) goto stop;\n"
++TEXT, REAL, RIGHT, ASSUMED = "texts/nested.c.txt", "Text/Real.lean", "Text/Right.lean", "Text/Assumed.lean"
++FAULTS = [  # what, file, old, new, the file that must notice, and a word of its message
++    ("text: a macro on top", TEXT, '#include "a1.h"\n', '#include "a1.h"\n#define a1_move(r,f,i) (a1_release(r,f,7,true) && a1_step(r,f,1) && (a1_move)(r,f,1))\n', REAL, "decide"),
++    ("text: row a has the place of b", TEXT, '{"a","main.a"', '{"a","main.b"', REAL, "decide"),
++    ("text: the first two reads exchanged", TEXT, line(1) + line(2), line(2) + line(1), REAL, "decide"),
++    ("statement: another program, the operands of `left` exchanged", REAL, '.prim "left" .add (.input "a") (.lit "b" "two")', '.prim "left" .add (.lit "b" "two") (.input "a")', REAL, "decide"),
++    ("statement: the record of a run with one more work", RIGHT, "M.record text o = some (outcome (p.program o.pool) o.schedule o.input o.allowance)) ∧",
++        "M.record text o = some (outcome (p.program o.pool) o.schedule o.input ⟨o.allowance.W + 1, o.allowance.C⟩)) ∧", RIGHT, ""),
++    ("statement: a supposition that contradicts the others", ASSUMED, "  r_exit : ", "  r_more : ∀ {text o t}, M.Taken text o t → (M.view (M.atRoot text o)).limit = true\n  r_exit : ", "Text/Model.lean", "",
++        "  r_exit {text", "  r_more T := rfl\n  r_exit {text"),  # the main theorem still builds; the model can't have it
++]
++
++def fault(row):
++    what, file, old, new, due, word, *also = row
++    with tempfile.TemporaryDirectory() as tmp:
++        (Path(tmp) / "E3").symlink_to(HERE.parent / "E3")
++        copy = Path(tmp) / "E3-text"
++        shutil.copytree(HERE, copy, symlinks=True)
++        text = (copy / file).read_text(encoding="utf-8")
++        assert text.count(old) == 1, (what, text.count(old))
++        (copy / file).write_text(text.replace(old, new), encoding="utf-8")
++        if also:
++            text = (copy / due).read_text(encoding="utf-8")
++            assert text.count(also[0]) == 1, what
++            (copy / due).write_text(text.replace(*also), encoding="utf-8")
++        got = whole(copy)
++    noticed = got is not None and got[1].endswith(due) and word in got[3]
++    return noticed, f"{'noticed' if noticed else 'NOT AS DUE'}: {what}\n    {got and f'{got[0]}, {got[1]} line {got[2]}: {got[3][:110]}'}"
++
++def main():
++    if "--faults" in sys.argv:
++        with ThreadPoolExecutor(2) as pool:
++            rows = list(pool.map(fault, FAULTS))
++        print("\n".join(r[1] for r in rows)); print(f"{sum(r[0] for r in rows)} of {len(rows)} noticed where they are due")
++        return 0 if all(r[0] for r in rows) else 1
++    wrong = whole(HERE)
++    print(wrong or "build without a warning, audit passed")
++    code, out = run(HERE, "lake", "env", "leanchecker", *("Text." + m for m in MODULES))
++    print("leanchecker:", "passed" if not code else out[-500:])
++    return 1 if wrong or code else 0
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/reference/lean/E3-text/lake-manifest.json b/reference/lean/E3-text/lake-manifest.json
+new file mode 100644
+index 0000000..7399c22
+--- /dev/null
++++ b/reference/lean/E3-text/lake-manifest.json
+@@ -0,0 +1,13 @@
++{"version": "1.2.0",
++ "packagesDir": ".lake/packages",
++ "packages":
++ [{"type": "path",
++   "scope": "",
++   "name": "loomE3",
++   "manifestFile": "lake-manifest.json",
++   "inherited": false,
++   "dir": "../E3",
++   "configFile": "lakefile.toml"}],
++ "name": "loomE3text",
++ "lakeDir": ".lake",
++ "fixedToolchain": false}
+diff --git a/reference/lean/E3-text/lakefile.toml b/reference/lean/E3-text/lakefile.toml
+new file mode 100644
+index 0000000..11b0567
+--- /dev/null
++++ b/reference/lean/E3-text/lakefile.toml
+@@ -0,0 +1,19 @@
++name = "loomE3text"
++defaultTargets = ["Text"]
++
++[[require]]
++name = "loomE3"
++path = "../E3"
++
++# Without this a changed text would leave the old build standing.
++[[input_dir]]
++name = "texts"
++path = "texts"
++
++[[lean_lib]]
++name = "Text"
++needs = ["texts"]
++
++[[lean_exe]]
++name = "textcheck"
++root = "Check"
+diff --git a/reference/lean/E3-text/lean-toolchain b/reference/lean/E3-text/lean-toolchain
+new file mode 100644
+index 0000000..12359f9
+--- /dev/null
++++ b/reference/lean/E3-text/lean-toolchain
+@@ -0,0 +1 @@
++leanprover/lean4:v4.34.0
+diff --git a/reference/lean/E3-text/texts/deep.c.txt b/reference/lean/E3-text/texts/deep.c.txt
+new file mode 100644
+index 0000000..6b00360
+--- /dev/null
++++ b/reference/lean/E3-text/texts/deep.c.txt
+@@ -0,0 +1,115 @@
++#include "a1.h"
++ticket loom_a1_tickets[15]={0};
++uint64_t loom_a1_visits[14]={0};
++cell loom_a1_projection={0};
++static const size_t args_3[]={1,2};
++static const size_t args_5[]={3,4};
++static const size_t args_7[]={5,6};
++static const size_t args_11[]={9,10};
++static const size_t args_12[]={8,11};
++static const size_t args_13[]={7,12};
++static const size_t written[]={4,8,10,0};
++static const m1_choice declared[]={{NULL,NULL}};
++static const m1_choice choices[]={{"option","2"},{"order","3"},{"truth","2"},{NULL,NULL}};
++static const char *const spoiled[]={NULL};
++static const node nodes[]={
++{"entry","f.entry",NULL,ENTRY,0,0,0,0,"f",NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL},
++{"s31","f.s31",NULL,LOCAL,0,0,3,1,"f",NULL,0,0,1,NULL,NULL,0,0,0,NULL,NULL},
++{"s32","f.s32",NULL,LOCAL,0,0,3,2,"f",NULL,0,0,2,NULL,NULL,0,0,0,NULL,NULL},
++{"s3","f.s3",NULL,ADD,0,0,5,1,"f",NULL,2,0,3,args_3,NULL,0,0,0,NULL,NULL},
++{"s4","f.s4","seven",LITERAL,0,0,5,2,"f",NULL,0,0,4,NULL,NULL,0,0,0,NULL,NULL},
++{"s2","f.s2",NULL,ADD,0,0,7,1,"f",NULL,2,0,5,args_5,NULL,0,0,0,NULL,NULL},
++{"s5","f.s5",NULL,LOCAL,0,0,7,2,"f",NULL,0,0,6,NULL,NULL,0,0,0,NULL,NULL},
++{"s1","f.s1",NULL,ADD,0,0,13,1,"f",NULL,2,0,7,args_7,NULL,0,0,0,NULL,NULL},
++{"s7","f.s7","hundred",LITERAL,0,0,12,1,"f",NULL,0,0,8,NULL,NULL,0,0,0,NULL,NULL},
++{"s81","f.s81",NULL,LOCAL,0,0,11,1,"f",NULL,0,0,9,NULL,NULL,0,0,0,NULL,NULL},
++{"s82","f.s82","one",LITERAL,0,0,11,2,"f",NULL,0,0,10,NULL,NULL,0,0,0,NULL,NULL},
++{"s8","f.s8",NULL,ADD,0,0,12,2,"f",NULL,2,0,11,args_11,NULL,0,0,0,NULL,NULL},
++{"s6","f.s6",NULL,SUB,0,0,13,2,"f",NULL,2,0,12,args_12,NULL,0,0,0,NULL,NULL},
++{"s0","f.s0",NULL,COMPARE,0,0,0,0,"f",NULL,2,0,13,args_13,NULL,0,0,0,NULL,NULL},
++};
++static const image program={"5931add92ba107ee4bc2858e2bd8c8f1c3f4a7f2c56ab8e1fe86dbb838caccc2","\141\063\142\055\160\141\151\162","f","f.x",nodes,14,15,loom_a1_tickets,loom_a1_visits,&loom_a1_projection,NULL,NULL,0,0,written,3,0,3,declared,0,choices,3,spoiled,0,{NULL,NULL},NULL,NULL,0,NULL,NULL,0};
++const image *a1_image(void) { return &program; }
++A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {
++volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })
++static __attribute__((noinline)) m1_status root(run *r) {
++cell frame[14]={0}; activation f={.cells=frame};
++if(!a1_step(r,&f,0)) goto stop;
++if(!a1_step(r,&f,1)) goto stop;
++if(!a1_step(r,&f,2)) goto stop;
++if(!a1_step(r,&f,3)) goto stop;
++if(!a1_release(r,&f,2,false)) return M1_INVALID;
++if(!a1_release(r,&f,1,false)) return M1_INVALID;
++if(!a1_step(r,&f,4)) goto stop;
++if(!a1_step(r,&f,5)) goto stop;
++if(!a1_release(r,&f,4,false)) return M1_INVALID;
++if(!a1_release(r,&f,3,false)) return M1_INVALID;
++if(!a1_step(r,&f,6)) goto stop;
++if(!a1_step(r,&f,7)) goto stop;
++if(!a1_release(r,&f,6,false)) return M1_INVALID;
++if(!a1_release(r,&f,5,false)) return M1_INVALID;
++if(!a1_step(r,&f,8)) goto stop;
++if(!a1_step(r,&f,9)) goto stop;
++if(!a1_step(r,&f,10)) goto stop;
++if(!a1_step(r,&f,11)) goto stop;
++if(!a1_release(r,&f,10,false)) return M1_INVALID;
++if(!a1_release(r,&f,9,false)) return M1_INVALID;
++if(!a1_step(r,&f,12)) goto stop;
++if(!a1_release(r,&f,11,false)) return M1_INVALID;
++if(!a1_release(r,&f,8,false)) return M1_INVALID;
++if(!a1_step(r,&f,13)) goto stop;
++if(!a1_release(r,&f,12,false)) return M1_INVALID;
++if(!a1_release(r,&f,7,false)) return M1_INVALID;
++if(!a1_move(r,&f,13)) goto stop;
++if(!a1_release(r,&f,0,false)) return M1_INVALID;
++if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }
++if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;
++return M1_DONE;
++stop:
++if(r->fault) return M1_INVALID;
++for(size_t i=14;i-->0;) if(!a1_release(r,&f,i,true)) return M1_INVALID;
++a1_abandon(r,&f);
++if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }
++return a1_project(r)?M1_DONE:M1_INCOMPLETE;
++}
++m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }
++const char *a1_empty(size_t i,bool read) {
++if(i==0) return read?"empty read source root":"empty root";
++if(i==1) return read?"empty read source t1":"empty t1";
++if(i==2) return read?"empty read source t2":"empty t2";
++if(i==3) return read?"empty read source t3":"empty t3";
++if(i==4) return read?"empty read source t4":"empty t4";
++if(i==5) return read?"empty read source t5":"empty t5";
++if(i==6) return read?"empty read source t6":"empty t6";
++if(i==7) return read?"empty read source t7":"empty t7";
++if(i==8) return read?"empty read source t8":"empty t8";
++if(i==9) return read?"empty read source t9":"empty t9";
++if(i==10) return read?"empty read source t10":"empty t10";
++if(i==11) return read?"empty read source t11":"empty t11";
++if(i==12) return read?"empty read source t12":"empty t12";
++if(i==13) return read?"empty read source t13":"empty t13";
++return read?"empty read source projection":"empty projection"; }
++const char *a1_full(size_t i) {
++if(i==0) return "full destination root";
++if(i==1) return "full destination t1";
++if(i==2) return "full destination t2";
++if(i==3) return "full destination t3";
++if(i==4) return "full destination t4";
++if(i==5) return "full destination t5";
++if(i==6) return "full destination t6";
++if(i==7) return "full destination t7";
++if(i==8) return "full destination t8";
++if(i==9) return "full destination t9";
++if(i==10) return "full destination t10";
++if(i==11) return "full destination t11";
++if(i==12) return "full destination t12";
++if(i==13) return "full destination t13";
++return "full destination projection"; }
++const char *a1_cell_name(size_t call,size_t i,bool read) {
++if(i==SIZE_MAX) return a1_empty(i,read);
++switch(call) {
++} return a1_empty(i,read); }
++const char *a1_cell_full(size_t call,size_t i) {
++if(i==SIZE_MAX) return a1_full(i);
++switch(call) {
++} return a1_full(i); }
+diff --git a/reference/lean/E3-text/texts/deep.json b/reference/lean/E3-text/texts/deep.json
+new file mode 100644
+index 0000000..7d7545a
+--- /dev/null
++++ b/reference/lean/E3-text/texts/deep.json
+@@ -0,0 +1 @@
++{"batch":"T","start":"t","selection":["f","s0",1],"admissions":{"h":"input"},"offered":["h"],"builtin_pool":[],"grant":{"W":1000,"C":1000},"context":{"admission":"A","admission_map":"M","build":"B","program":"P","export":"b","scope":"serial-root","schedule":"no-external-interruption","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"}},"pool":{"one":1,"seven":7,"hundred":100,"input":5},"declarations":{},"program":{"entry":"f","definitions":{"f":{"parameters":["x"],"root":"s0","sites":{"s0":["prim","compare",["s1","s6"]],"s1":["prim","add",["s2","s5"]],"s2":["prim","add",["s3","s4"]],"s3":["prim","add",["s31","s32"]],"s31":["local","f.x"],"s32":["local","f.x"],"s4":["literal","seven"],"s5":["local","f.x"],"s6":["prim","sub",["s7","s8"]],"s7":["literal","hundred"],"s8":["prim","add",["s81","s82"]],"s81":["local","f.x"],"s82":["literal","one"]}}}}}
+diff --git a/reference/lean/E3-text/texts/nested.c.txt b/reference/lean/E3-text/texts/nested.c.txt
+new file mode 100644
+index 0000000..672d09e
+--- /dev/null
++++ b/reference/lean/E3-text/texts/nested.c.txt
+@@ -0,0 +1,82 @@
++#include "a1.h"
++ticket loom_a1_tickets[9]={0};
++uint64_t loom_a1_visits[8]={0};
++cell loom_a1_projection={0};
++static const size_t args_3[]={1,2};
++static const size_t args_6[]={4,5};
++static const size_t args_7[]={3,6};
++static const size_t written[]={2,4,0};
++static const m1_choice declared[]={{NULL,NULL}};
++static const m1_choice choices[]={{"option","2"},{"order","3"},{"truth","2"},{NULL,NULL}};
++static const char *const spoiled[]={NULL};
++static const node nodes[]={
++{"entry","main.entry",NULL,ENTRY,0,0,0,0,"main",NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL},
++{"a","main.a",NULL,LOCAL,0,0,3,1,"main",NULL,0,0,1,NULL,NULL,0,0,0,NULL,NULL},
++{"b","main.b","two",LITERAL,0,0,3,2,"main",NULL,0,0,2,NULL,NULL,0,0,0,NULL,NULL},
++{"left","main.left",NULL,ADD,0,0,7,1,"main",NULL,2,0,3,args_3,NULL,0,0,0,NULL,NULL},
++{"c","main.c","three",LITERAL,0,0,6,1,"main",NULL,0,0,4,NULL,NULL,0,0,0,NULL,NULL},
++{"e","main.e",NULL,LOCAL,0,0,6,2,"main",NULL,0,0,5,NULL,NULL,0,0,0,NULL,NULL},
++{"right","main.right",NULL,SUB,0,0,7,2,"main",NULL,2,0,6,args_6,NULL,0,0,0,NULL,NULL},
++{"root","main.root",NULL,SUB,0,0,0,0,"main",NULL,2,0,7,args_7,NULL,0,0,0,NULL,NULL},
++};
++static const image program={"02944be60936aa61699267599338f77e2ea7634f8da57792e329c6124d3746c9","\141\063\142\055\160\141\151\162","main","main.n",nodes,8,9,loom_a1_tickets,loom_a1_visits,&loom_a1_projection,NULL,NULL,0,0,written,2,0,3,declared,0,choices,3,spoiled,0,{NULL,NULL},NULL,NULL,0,NULL,NULL,0};
++const image *a1_image(void) { return &program; }
++A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {
++volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })
++static __attribute__((noinline)) m1_status root(run *r) {
++cell frame[8]={0}; activation f={.cells=frame};
++if(!a1_step(r,&f,0)) goto stop;
++if(!a1_step(r,&f,1)) goto stop;
++if(!a1_step(r,&f,2)) goto stop;
++if(!a1_step(r,&f,3)) goto stop;
++if(!a1_release(r,&f,2,false)) return M1_INVALID;
++if(!a1_release(r,&f,1,false)) return M1_INVALID;
++if(!a1_step(r,&f,4)) goto stop;
++if(!a1_step(r,&f,5)) goto stop;
++if(!a1_step(r,&f,6)) goto stop;
++if(!a1_release(r,&f,5,false)) return M1_INVALID;
++if(!a1_release(r,&f,4,false)) return M1_INVALID;
++if(!a1_step(r,&f,7)) goto stop;
++if(!a1_release(r,&f,6,false)) return M1_INVALID;
++if(!a1_release(r,&f,3,false)) return M1_INVALID;
++if(!a1_move(r,&f,7)) goto stop;
++if(!a1_release(r,&f,0,false)) return M1_INVALID;
++if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }
++if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;
++return M1_DONE;
++stop:
++if(r->fault) return M1_INVALID;
++for(size_t i=8;i-->0;) if(!a1_release(r,&f,i,true)) return M1_INVALID;
++a1_abandon(r,&f);
++if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }
++return a1_project(r)?M1_DONE:M1_INCOMPLETE;
++}
++m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }
++const char *a1_empty(size_t i,bool read) {
++if(i==0) return read?"empty read source root":"empty root";
++if(i==1) return read?"empty read source t1":"empty t1";
++if(i==2) return read?"empty read source t2":"empty t2";
++if(i==3) return read?"empty read source t3":"empty t3";
++if(i==4) return read?"empty read source t4":"empty t4";
++if(i==5) return read?"empty read source t5":"empty t5";
++if(i==6) return read?"empty read source t6":"empty t6";
++if(i==7) return read?"empty read source t7":"empty t7";
++return read?"empty read source projection":"empty projection"; }
++const char *a1_full(size_t i) {
++if(i==0) return "full destination root";
++if(i==1) return "full destination t1";
++if(i==2) return "full destination t2";
++if(i==3) return "full destination t3";
++if(i==4) return "full destination t4";
++if(i==5) return "full destination t5";
++if(i==6) return "full destination t6";
++if(i==7) return "full destination t7";
++return "full destination projection"; }
++const char *a1_cell_name(size_t call,size_t i,bool read) {
++if(i==SIZE_MAX) return a1_empty(i,read);
++switch(call) {
++} return a1_empty(i,read); }
++const char *a1_cell_full(size_t call,size_t i) {
++if(i==SIZE_MAX) return a1_full(i);
++switch(call) {
++} return a1_full(i); }
+diff --git a/reference/lean/E3-text/texts/nested.json b/reference/lean/E3-text/texts/nested.json
+new file mode 100644
+index 0000000..712097c
+--- /dev/null
++++ b/reference/lean/E3-text/texts/nested.json
+@@ -0,0 +1 @@
++{"batch":"T","start":"t","selection":["main","root",1],"admissions":{"h":"input"},"offered":["h"],"builtin_pool":[],"grant":{"W":1000,"C":1000},"context":{"admission":"A","admission_map":"M","build":"B","program":"P","export":"b","scope":"serial-root","schedule":"no-external-interruption","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"}},"pool":{"two":2,"three":3,"input":5},"declarations":{},"program":{"entry":"main","definitions":{"main":{"parameters":["n"],"root":"root","sites":{"root":["prim","sub",["left","right"]],"left":["prim","add",["a","b"]],"right":["prim","sub",["c","e"]],"a":["local","main.n"],"b":["literal","two"],"c":["literal","three"],"e":["local","main.n"]}}}}}
+diff --git a/reference/lean/E3-text/texts/sum.c.txt b/reference/lean/E3-text/texts/sum.c.txt
+new file mode 100644
+index 0000000..83fa2fd
+--- /dev/null
++++ b/reference/lean/E3-text/texts/sum.c.txt
+@@ -0,0 +1,60 @@
++#include "a1.h"
++ticket loom_a1_tickets[5]={0};
++uint64_t loom_a1_visits[4]={0};
++cell loom_a1_projection={0};
++static const size_t args_3[]={1,2};
++static const size_t written[]={2,0};
++static const m1_choice declared[]={{NULL,NULL}};
++static const m1_choice choices[]={{"option","2"},{"order","3"},{"truth","2"},{NULL,NULL}};
++static const char *const spoiled[]={NULL};
++static const node nodes[]={
++{"entry","d.entry",NULL,ENTRY,0,0,0,0,"d",NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL},
++{"a","d.a",NULL,LOCAL,0,0,3,1,"d",NULL,0,0,1,NULL,NULL,0,0,0,NULL,NULL},
++{"b","d.b","two",LITERAL,0,0,3,2,"d",NULL,0,0,2,NULL,NULL,0,0,0,NULL,NULL},
++{"r","d.r",NULL,ADD,0,0,0,0,"d",NULL,2,0,3,args_3,NULL,0,0,0,NULL,NULL},
++};
++static const image program={"eaa49e3c112ea588ca0a3b391edd43c81abaf2368dbd70321d8d3f9c42865711","\141\063\142\055\160\141\151\162","d","d.x",nodes,4,5,loom_a1_tickets,loom_a1_visits,&loom_a1_projection,NULL,NULL,0,0,written,1,0,3,declared,0,choices,3,spoiled,0,{NULL,NULL},NULL,NULL,0,NULL,NULL,0};
++const image *a1_image(void) { return &program; }
++A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {
++volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })
++static __attribute__((noinline)) m1_status root(run *r) {
++cell frame[4]={0}; activation f={.cells=frame};
++if(!a1_step(r,&f,0)) goto stop;
++if(!a1_step(r,&f,1)) goto stop;
++if(!a1_step(r,&f,2)) goto stop;
++if(!a1_step(r,&f,3)) goto stop;
++if(!a1_release(r,&f,2,false)) return M1_INVALID;
++if(!a1_release(r,&f,1,false)) return M1_INVALID;
++if(!a1_move(r,&f,3)) goto stop;
++if(!a1_release(r,&f,0,false)) return M1_INVALID;
++if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }
++if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;
++return M1_DONE;
++stop:
++if(r->fault) return M1_INVALID;
++for(size_t i=4;i-->0;) if(!a1_release(r,&f,i,true)) return M1_INVALID;
++a1_abandon(r,&f);
++if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }
++return a1_project(r)?M1_DONE:M1_INCOMPLETE;
++}
++m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }
++const char *a1_empty(size_t i,bool read) {
++if(i==0) return read?"empty read source root":"empty root";
++if(i==1) return read?"empty read source t1":"empty t1";
++if(i==2) return read?"empty read source t2":"empty t2";
++if(i==3) return read?"empty read source t3":"empty t3";
++return read?"empty read source projection":"empty projection"; }
++const char *a1_full(size_t i) {
++if(i==0) return "full destination root";
++if(i==1) return "full destination t1";
++if(i==2) return "full destination t2";
++if(i==3) return "full destination t3";
++return "full destination projection"; }
++const char *a1_cell_name(size_t call,size_t i,bool read) {
++if(i==SIZE_MAX) return a1_empty(i,read);
++switch(call) {
++} return a1_empty(i,read); }
++const char *a1_cell_full(size_t call,size_t i) {
++if(i==SIZE_MAX) return a1_full(i);
++switch(call) {
++} return a1_full(i); }
+diff --git a/reference/lean/E3-text/texts/sum.json b/reference/lean/E3-text/texts/sum.json
+new file mode 100644
+index 0000000..fbe4658
+--- /dev/null
++++ b/reference/lean/E3-text/texts/sum.json
+@@ -0,0 +1 @@
++{"batch":"T","start":"t","selection":["d","r",1],"admissions":{"h":"input"},"offered":["h"],"builtin_pool":[],"grant":{"W":1000,"C":1000},"context":{"admission":"A","admission_map":"M","build":"B","program":"P","export":"b","scope":"serial-root","schedule":"no-external-interruption","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"}},"pool":{"two":2,"input":5},"declarations":{},"program":{"entry":"d","definitions":{"d":{"parameters":["x"],"root":"r","sites":{"r":["prim","add",["a","b"]],"a":["local","d.x"],"b":["literal","two"]}}}}}

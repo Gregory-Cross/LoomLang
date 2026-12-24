@@ -15,7 +15,7 @@ def run(folder, *command):
 
 def whole(folder):
     """None, or the first stage that stops and its first error."""
-    for stage, command in (("build", ["lake", "build"]), ("audit", ["lake", "env", "lean", "checks/Audit.lean"])):
+    for stage, command in (("build", ["lake", "build", "Text", "LoomE3.Decode"]), ("audit", ["lake", "env", "lean", "checks/Audit.lean"])):
         code, out = run(folder, *command)
         if code or "warning" in out:
             wrong = re.search(r"(?:error|warning): (\S+?\.lean):(\d+):\d+: (.*)", out) or re.search(r"(\S+?\.lean):(\d+):\d+: (?:error|warning)[^:]*: (.*)", out)
