@@ -18,7 +18,7 @@ finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
 
 Two more lines give the fingerprints of the `program` and of the `sheet`. Each run needs a new folder. For the longer lines of the observer `linked-exact`, write that word at the end of the command. On Windows, write `py -3` for `python3`, and name your `evaluator.exe`.
 
-If you send somebody the folder, send the fingerprint of the sheet by another way. If a check there prints the same one, nothing was changed since.
+If you send somebody the folder, send the fingerprint of the sheet by another way. If they check the folder and see the same one, nothing was changed since.
 
 ## Check one
 
@@ -31,13 +31,13 @@ The first only compares what is in the folder. The second also runs the start ag
 
 | It says | Exit | Meaning |
 |---|---|---|
-| `finished` | 0 | The program read the whole start and ended without a complaint. Its last line is an end: a result, a stop, or no rule that fits. |
-| `refused` | 2 | The start wasn't run, for the reason shown. Read it: a program that ran out of memory or disk can end like this too. |
+| `finished` | 0 | The program read the whole start and ended without a complaint. Its last line is an end: a `result`, a `stop`, or a `failure`: no rule fits. |
+| `refused` | 2 | The program gave no lines, or only a report, and says why. Usually the start breaks a rule. Read the reason: running out of memory or disk can look like this too. |
 | `unfinished` | 3 | It broke off, took more than 60 seconds, wrote more than 64 MB, or left lines that can't be a whole run of this start. That says nothing about the result. |
 | `No:` | 1 | No sheet could be made or found, or something doesn't fit: a changed file, or a second run with other bytes. |
 
 **What a yes means.** The files are the ones the sheet names, and by the sheet the run ended as it says. After a second run: your program gives these very lines for this start.
 
-**What it doesn't mean.** That the result or any line is right. Without a second run it also doesn't mean that no line is missing just before the end, that the lines come from this start, or that the run took place: anybody can write a sheet. It doesn't cover libraries, or other programs that the program starts.
+**What it doesn't mean.** That the result or any line is right. Without a second run, a line can also be missing just before the end, the lines can come from another start, or the run may never have taken place: anybody can write a sheet. It doesn't cover libraries, or other programs that the program starts.
 
 It works for the starts of every edition, and for any program that is called like the reference evaluator. Scripts and compiled Loom programs can't have a sheet yet.
