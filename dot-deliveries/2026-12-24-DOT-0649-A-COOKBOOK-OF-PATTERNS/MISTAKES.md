@@ -1,0 +1,12 @@
+# Actual benign beginner mistakes (run on Linux by Dot)
+Exact recognized document errors are quoted from stderr. The result/stop/pre-entry messages are rendered from public ending fields as in bound quickstart; paid prefix not a completed price. No raw event streams.
+- 01-read-mistake: program: unbound local main.missing at main.body at /program/definitions/main/sites/body/1 (W/C 0/0)
+- 02-arithmetic-mistake: Result: option.0(⟨⟩) (W/C 6/0)
+- 03-compare-mistake: Result: option.0(⟨⟩) (W/C 8/0)
+- 04-branch-mistake: Result: option.0(⟨⟩) (W/C 8/0)
+- 05-call-mistake: program: unknown definition missing at /program/definitions/missing (W/C 0/0)
+- 06-get-mistake: Result: option.0(⟨⟩) (W/C 7/0)
+- 07-length-mistake: Result: option.0(⟨⟩) (W/C 5/0)
+- 08-let-mistake: program: unbound local main.doubl at main.body-left at /program/definitions/main/sites/body-left/1 (W/C 0/0)
+- 09-case-mistake: Refused before the run: case-number-out-of-range (W/C 0/0)
+- 10-loop-mistake: Stopped: work ran out (W/C 1/0)
