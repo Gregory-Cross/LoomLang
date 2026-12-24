@@ -1,0 +1,638 @@
+--- a/E3-text/Check.lean	2026-12-24 21:23:32.316388314 +0000
++++ b/E3-text/Check.lean	2026-12-24 21:51:09.767126848 +0000
+@@ -97,7 +97,7 @@
+   let some g := t.root | return "no root"
+   let some pool := poolOf doc | return "no pool"
+   let mut (runs, wrong, ends) := (0, 0, "")
+-  let go (k : Pair) (σ : Schedule) : Option Outcome := (exec 64 {} text ⟨pool, st.input, k, σ⟩ t 1000000 [(g, g.body)] (modelStart ⟨pool, st.input, k, σ⟩)).bind (·.1.m.record)
++  let go (k : Pair) (σ : Schedule) : Option Outcome := (exec {} text ⟨pool, st.input, k, σ⟩ t 1000000 [(g, g.body)] (modelStart ⟨pool, st.input, k, σ⟩)).bind (·.1.m.record)
+   let all := outcome (p.program pool) st.schedule st.input st.allowance
+   let some last := all.trace.head? | return "nothing paid"
+   let used : Pair := ⟨st.allowance.W - all.bal.W, st.allowance.C - all.bal.C⟩
+--- a/E3-text/Text/Assumed.lean	2026-12-24 21:23:32.316421874 +0000
++++ b/E3-text/Text/Assumed.lean	2026-12-24 21:28:55.918740722 +0000
+@@ -40,7 +40,7 @@
+   /-- `r->transport_stop || r->resource` -/
+   short : Bool
+   /-- A limit of this computer or of this build was met: no storage, no more stack, a line that isn't taken or is longer than
+-  `A1_RECORD_BYTES`, a stop by a guard, a number or a counter beyond the build's 64 bits. No variable of C; the last status is 0 only
++  `A1_RECORD_BYTES`, a full table of the text, a fault that the runtime finds in itself, a stop by a guard, a number or a counter beyond the build's 64 bits. No variable of C; the last status is 0 only
+   without it. -/
+   limit : Bool
+   /-- The stop line names the build's own limit of nested calls: a call in the last of `A1_DEPTH` frames is refused. Its cause is "stack guard", and the offer's plan didn't order this stop (its
+@@ -57,8 +57,6 @@
+ structure Machine where
+   State : Type
+   view : State → Memory
+-  /-- `A1_DEPTH`, with which the build compiles every text and the runtime -/
+-  depth : Nat
+   /-- what the cells of the array `pass` were filled with in the block that called last -/
+   pass : State → Nat → Option Value
+   /-- the runtime takes this offer for the text's image, and `root` starts. (A start that is only reported ends with exit 0 too, but isn't taken; nor is an
+@@ -162,10 +160,10 @@
+ def CText.fn (t : CText) (F : Nat) : Option Fun := t.funs.find? (·.number = some F)
+ def CText.root (t : CText) : Option Fun := t.funs.find? (·.number = none)
+ 
+-/-- `t` is the tree of the text by the layout for some program, and the runtime has taken this offer for it. -/
++/-- `t` is the tree of the text by the layout for some program and some number of frames, whatever number the build has, and the runtime has taken this offer for it. -/
+ structure Machine.Taken (M : Machine) (text : String) (o : Offer) (t : CText) : Prop where
+   tree : read text = some t
+-  laid : ∃ p : Source, p.laid M.depth t = true
++  laid : ∃ (D : Nat) (p : Source), p.laid D t = true
+   taken : M.taken text o
+ 
+ /-- The functions that are open, the one that runs first: of each the lines that it has still to do. One that waits has the block that calls
+@@ -367,9 +365,11 @@
+     match pay o.schedule x q (.ret .empty) [] (M.view s).bal (M.view s).trace with
+     | .go y => (M.call text o c s).2 = true ∧ M.view (M.call text o c s).1 = { M.view s with bal := y.bal, trace := y.trace }
+     | .stop e => (M.call text o c s).2 = false ∧ (M.view (M.call text o c s).1).Stopped e
+-  /-- `a1_open(r,&f,i)` gives true and changes nothing that is looked at here. -/
++  /-- `a1_open(r,&f,i)` gives true and changes nothing that is looked at here. Or a limit is met: the text's table of sets or of their places is full, as it can be
++  if the build lets more frames stand than the text was made for. Then it gives false. -/
+   r_open : ∀ {text o t}, M.Taken text o t → ∀ {g i l S s}, M.At text o t ((g, .orStop (.opened i) :: l) :: S) s → (M.view s).Ready →
+-    (M.call text o (.opened i) s).2 = true ∧ M.view (M.call text o (.opened i) s).1 = M.view s
++    ((M.call text o (.opened i) s).2 = false ∧ (M.view (M.call text o (.opened i) s).1).limit = true) ∨
++    ((M.call text o (.opened i) s).2 = true ∧ M.view (M.call text o (.opened i) s).1 = M.view s)
+   /-- `a1_receive(r,&f,j,pass+j)`, if `pass` has a value there and the parameter is empty: the value goes into the parameter, and it gives true. -/
+   r_receive : ∀ {text o t}, M.Taken text o t → ∀ {g j l S s}, M.At text o t ((g, .orInvalid (.receive j) :: l) :: S) s → ∀ v, (M.view s).Ready →
+     M.pass s j = some v → (M.view s).cells j = none →
+@@ -378,17 +378,19 @@
+   /-- `a1_close(r,&f)` changes nothing that is looked at here. -/
+   r_close : ∀ {text o t}, M.Taken text o t → ∀ {g l S s}, M.At text o t ((g, .close :: l) :: S) s → M.view (M.close text o s) = M.view s
+   /-- `a1_return(r,&f,i)` takes the value of a full cell into the frame below, into the empty cell of the row of the call that waits there, and gives
+-  true. -/
++  true. Or the runtime finds its own account of owners broken and sets `r->fault`, which counts as a limit: then it gives false. -/
+   r_return : ∀ {text o t}, M.Taken text o t → ∀ {g i l S s}, M.At text o t ((g, .orStop (.ret i) :: l) :: S) s → ∀ v k c B r, (M.view s).Ready →
+     (M.view s).cells i = some v → (M.view s).below = (k, c) :: B → t.rows[k]? = some r → c r.dest = none →
+-    (M.call text o (.ret i) s).2 = true ∧
+-    M.view (M.call text o (.ret i) s).1 = { M.view s with cells := put (M.view s).cells i none, below := (k, put c r.dest (some v)) :: B }
++    ((M.call text o (.ret i) s).2 = false ∧ (M.view (M.call text o (.ret i) s).1).limit = true) ∨
++    ((M.call text o (.ret i) s).2 = true ∧
++    M.view (M.call text o (.ret i) s).1 = { M.view s with cells := put (M.view s).cells i none, below := (k, put c r.dest (some v)) :: B })
+   /-- `a1_jump(r,&f,i)` takes the values of the arguments of row i into the parameters, if these are empty and the arguments lie behind them, and
+-  gives true. -/
++  gives true. Or, as for `a1_return`, a fault: then it gives false. -/
+   r_jump : ∀ {text o t}, M.Taken text o t → ∀ {g i l S s}, M.At text o t ((g, .orStop (.jump i) :: l) :: S) s → ∀ cs, (M.view s).Ready →
+     t.arguments i = some cs → (∀ c ∈ cs, cs.length ≤ c ∧ ∃ v, (M.view s).cells c = some v) → (∀ j, j < cs.length → (M.view s).cells j = none) →
+-    (M.call text o (.jump i) s).2 = true ∧ M.view (M.call text o (.jump i) s).1 =
+-      { M.view s with cells := fun j => if j < cs.length then handed (M.view s).cells cs j else without (M.view s).cells cs j }
++    ((M.call text o (.jump i) s).2 = false ∧ (M.view (M.call text o (.jump i) s).1).limit = true) ∨
++    ((M.call text o (.jump i) s).2 = true ∧ M.view (M.call text o (.jump i) s).1 =
++      { M.view s with cells := fun j => if j < cs.length then handed (M.view s).cells cs j else without (M.view s).cells cs j })
+   /-- `a1_bind(r,&f,i)` takes the value of a full cell into the empty cell of the variable and gives true. It pays nothing. Or a
+   limit is met (its line isn't taken): then it gives false. -/
+   r_bind : ∀ {text o t}, M.Taken text o t → ∀ {g i l S s}, M.At text o t ((g, .orStop (.bind i) :: l) :: S) s → ∀ a b v, (M.view s).Ready →
+@@ -462,12 +464,12 @@
+ /-- The offer has a value for each literal of the program. -/
+ def Source.Has (pool : String → Option Value) (p : Source) : Prop := ∀ d ∈ p.defs, d.body.Has pool
+ 
+-/-- What is said of a text and its program, for a build in which D frames can stand under one another: whatever computer satisfies the
++/-- What is said of a text and its program, whatever number of frames the build lets stand under one another: whatever computer satisfies the
+ suppositions, for every start that edition 3 admits (`LoomE3.Program.enters`: the program, the input, the screen, the plan), that has the program's
+ literals and that the computer takes: if the run is whole, the record is the one that the language prescribes; and without a limit of the computer or
+ the build the run is whole. -/
+-def Right (D : Nat) (text : String) (p : Source) : Prop :=
+-  ∀ M : Machine, Assumed M → M.depth = D → ∀ o : Offer, p.Has o.pool → (p.program o.pool).enters o.schedule o.input = true → M.taken text o →
++def Right (text : String) (p : Source) : Prop :=
++  ∀ M : Machine, Assumed M → ∀ o : Offer, p.Has o.pool → (p.program o.pool).enters o.schedule o.input = true → M.taken text o →
+     (M.Whole text o → M.record text o = some (outcome (p.program o.pool) o.schedule o.input o.allowance)) ∧
+     ((M.view (M.run text o).1).limit = false → M.Whole text o)
+ 
+--- a/E3-text/Text/Beside.lean	2026-12-24 21:23:32.316449811 +0000
++++ b/E3-text/Text/Beside.lean	2026-12-24 21:28:55.919490267 +0000
+@@ -391,14 +391,15 @@
+ 
+ /-- What an operation that waits needs at its beginning: a call opens its set of arguments. -/
+ theorem opened_beside (A : Assumed M) (T : M.Taken text o t) (f : LoomE3.Op) {i : Nat} {l : List Stmt} {s : M.State} (ready : (M.view s).Ready)
+-    (here : M.At text o t ((g, opened f i ++ l) :: S) s) : ∃ s', M.At text o t ((g, l) :: S) s' ∧ M.view s' = M.view s := by
++    (here : M.At text o t ((g, opened f i ++ l) :: S) s) : (∃ s', M.At text o t ((g, l) :: S) s' ∧ M.view s' = M.view s) ∨ ∀ r, Halted M text o t g S r := by
+   cases f with
+   | call f =>
+-    have h := A.r_open T here ready
+     have on := at_orStop here
+-    rw [ite_eq_left h.1] at on
+-    exact ⟨_, on, h.2⟩
+-  | _ => exact ⟨s, here, rfl⟩
++    rcases A.r_open T here ready with ⟨h, hl⟩ | h
++    · exact .inr fun r => ⟨_, by simpa [h] using on, .inl hl⟩
++    · rw [ite_eq_left h.1] at on
++      exact .inl ⟨_, on, h.2⟩
++  | _ => exact .inl ⟨s, here, rfl⟩
+ 
+ /-- A call that waits: its payment, and then what the induction gives. -/
+ theorem wait_beside (A : Assumed M) (T : M.Taken text o t) {P : Program} {ar : List Nat} {W : Nat} (ih : Calls M text o t P ar W) {f i : Nat}
+@@ -480,6 +481,8 @@
+       rw [c2, ite_eq_left hc]; exact fill_full nodup len hc⟩) (fun j hj => by
+       rw [c2, ite_eq_right (fun h => by have := hcs j h; omega)])
+   have on := at_orStop h2
++  rcases jump with ⟨h, hl⟩ | jump
++  · exact .inr ⟨_, by simpa [h] using on, .inl hl⟩
+   rw [ite_eq_left jump.1] at on
+   refine .inl ⟨_, vs, b1, tr1, on.next rfl, ?_, alen, by omega, r1⟩
+   rw [jump.2, v2, v1, hv]
+@@ -653,7 +656,8 @@
+       rw [plan_op P ⟨d, c⟩ f _ env k (by rw [es.exprs_length]; exact fits.1.1)]
+     rw [go1]
+     -- a call opens its arguments
+-    obtain ⟨s0, on, v0⟩ := opened_beside A T f ready here
++    rcases opened_beside A T f ready here with ⟨s0, on, v0⟩ | h
++    case inr => exact .inr (.inl (h _))
+     unfold Went Did Again
+     rw [← v0] at ready holds free hW stay ⊢
+     have shut : Shut (finished sp z f (n + es.size) (es.dests b) ++ l) := by
+--- a/E3-text/Text/Called.lean	2026-12-24 21:23:32.316518137 +0000
++++ b/E3-text/Text/Called.lean	2026-12-24 21:28:55.920301303 +0000
+@@ -39,8 +39,8 @@
+ theorem Loop.accepted : accepts 64 Loop.text Loop.source = true := by
+   rw [accepts_chars Loop.text.toList_eq]; decide +kernel
+ 
+-theorem Sum.right : Right 64 Sum.text Sum.source := text_right _ _ _ Sum.accepted
+-theorem Walk.right : Right 64 Walk.text Walk.source := text_right _ _ _ Walk.accepted
+-theorem Loop.right : Right 64 Loop.text Loop.source := text_right _ _ _ Loop.accepted
++theorem Sum.right : Right Sum.text Sum.source := text_right _ _ _ Sum.accepted
++theorem Walk.right : Right Walk.text Walk.source := text_right _ _ _ Walk.accepted
++theorem Loop.right : Right Loop.text Loop.source := text_right _ _ _ Loop.accepted
+ 
+ end LoomText
+--- a/E3-text/Text/Choice.lean	2026-12-24 21:23:32.316537202 +0000
++++ b/E3-text/Text/Choice.lean	2026-12-24 21:28:55.920195241 +0000
+@@ -59,10 +59,10 @@
+ theorem Ways.accepted : accepts 64 Ways.text Ways.source = true := by
+   rw [accepts_chars Ways.text.toList_eq]; decide +kernel
+ 
+-theorem Larger.right : Right 64 Larger.text Larger.source := text_right _ _ _ Larger.accepted
+-theorem Double.right : Right 64 Double.text Double.source := text_right _ _ _ Double.accepted
+-theorem Pair.right : Right 64 Pair.text Pair.source := text_right _ _ _ Pair.accepted
+-theorem Branch.right : Right 64 Branch.text Branch.source := text_right _ _ _ Branch.accepted
+-theorem Ways.right : Right 64 Ways.text Ways.source := text_right _ _ _ Ways.accepted
++theorem Larger.right : Right Larger.text Larger.source := text_right _ _ _ Larger.accepted
++theorem Double.right : Right Double.text Double.source := text_right _ _ _ Double.accepted
++theorem Pair.right : Right Pair.text Pair.source := text_right _ _ _ Pair.accepted
++theorem Branch.right : Right Branch.text Branch.source := text_right _ _ _ Branch.accepted
++theorem Ways.right : Right Ways.text Ways.source := text_right _ _ _ Ways.accepted
+ 
+ end LoomText
+--- a/E3-text/Text/Model.lean	2026-12-24 21:23:32.316557600 +0000
++++ b/E3-text/Text/Model.lean	2026-12-24 21:29:55.488819137 +0000
+@@ -72,12 +72,14 @@
+ /-! ## The machines -/
+ 
+ /-- Where a machine meets a limit: before the event with this number, counted from 0; at `a1_enter` for this row; at `a1_select` for this
+-row; at a call that waits, in the frame with this number, counted from 1; or never. And which of the two variables of the runtime it sets then. -/
++row; at a call that waits, in the frame with this number, counted from 1; at this very call of
++`a1_open`, `a1_return` or `a1_jump`; or never. And which of the two variables of the runtime it sets then. -/
+ structure Weak where
+   before : Option Nat := none
+   enter : Option Nat := none
+   select : Option Nat := none
+   deep : Option Nat := none
++  own : Option Call := none
+   short : Bool := false
+   fault : Bool := false
+ 
+@@ -126,9 +128,10 @@
+   | .releaseResult | .cleanResult => ({ s.m with result := none }, true)
+   | .move i => ({ s.m with cells := put s.m.cells i none, result := s.m.cells i }, true)
+   | .project => ({ s.m with record := some ⟨s.m.stop.getD (.returned (s.m.result.getD .empty)), s.m.bal, s.m.trace⟩ }, true)
+-  | .opened _ => (s.m, true)
++  | .opened i => if w.own = some (.opened i) then (w.meets s.m, false) else (s.m, true)
+   | .receive j => ({ s.m with cells := put s.m.cells j (s.pass j) }, true)
+   | .ret i =>
++    if w.own = some (.ret i) then (w.meets s.m, false) else
+     match s.m.below, (read text) with
+     | (k, c) :: B, some t =>
+       match t.rows[k]? with
+@@ -136,6 +139,7 @@
+       | none => ({ s.m with fault := true }, false)
+     | _, _ => ({ s.m with fault := true }, false)
+   | .jump i =>
++    if w.own = some (.jump i) then (w.meets s.m, false) else
+     match (read text).bind fun t => t.arguments i with
+     | some cs => ({ s.m with cells := fun j => if j < cs.length then handed s.m.cells cs j else without s.m.cells cs j }, true)
+     | none => ({ s.m with fault := true }, false)
+@@ -153,10 +157,9 @@
+   | [] => m
+ 
+ /-- Everything but `run` and `exit`: what the lines need. -/
+-def modelParts (D : Nat) (w : Weak) : Machine where
++def modelParts (w : Weak) : Machine where
+   State := Toy
+   view := Toy.m
+-  depth := D
+   pass := Toy.pass
+   taken := fun _ _ => True
+   atRoot := fun _ o => modelStart o
+@@ -171,59 +174,59 @@
+ 
+ open Classical in
+ /-- What the lines return, if they do. -/
+-noncomputable def modelRun (D : Nat) (w : Weak) (text : String) (o : Offer) : Toy × Status :=
+-  if h : ∃ r t, read text = some t ∧ (modelParts D w).Returns text o t r then Classical.choose h else (modelStart o, .invalid)
++noncomputable def modelRun (w : Weak) (text : String) (o : Offer) : Toy × Status :=
++  if h : ∃ r t, read text = some t ∧ (modelParts w).Returns text o t r then Classical.choose h else (modelStart o, .invalid)
+ 
+-noncomputable def model (D : Nat) (w : Weak) : Machine :=
+-  { modelParts D w with
+-    run := modelRun D w
+-    exit := fun text o => if (modelRun D w text o).2 = .done ∧ ((modelRun D w text o).1.m.limit = false ∨ (modelRun D w text o).1.m.guard = true) then 0 else 3 }
++noncomputable def model (w : Weak) : Machine :=
++  { modelParts w with
++    run := modelRun w
++    exit := fun text o => if (modelRun w text o).2 = .done ∧ ((modelRun w text o).1.m.limit = false ∨ (modelRun w text o).1.m.guard = true) then 0 else 3 }
+ 
+-theorem line_parts (D w text o g l) (s : Toy) : (modelParts D w).line text o g l s = (model D w).line text o g l s := by
++theorem line_parts (w text o g l) (s : Toy) : (modelParts w).line text o g l s = (model w).line text o g l s := by
+   unfold Machine.line
+   split <;> rfl
+ 
+-theorem at_parts {D w text o t S} {s : (model D w).State} (h : (model D w).At text o t S s) : (modelParts D w).At text o t S s := by
++theorem at_parts {w text o t S} {s : (model w).State} (h : (model w).At text o t S s) : (modelParts w).At text o t S s := by
+   induction h with
+   | start h => exact .start h
+   | next _ e ih => exact ih.next ((line_parts ..).trans e)
+   | call _ e ih => exact ih.call e
+   | back _ e ih => exact ih.back ((line_parts ..).trans e)
+ 
+-theorem parts_at {D w text o t S} {s : (modelParts D w).State} (h : (modelParts D w).At text o t S s) : (model D w).At text o t S s := by
++theorem parts_at {w text o t S} {s : (modelParts w).State} (h : (modelParts w).At text o t S s) : (model w).At text o t S s := by
+   induction h with
+   | start h => exact .start h
+   | next _ e ih => exact ih.next ((line_parts ..).symm.trans e)
+   | call _ e ih => exact ih.call e
+   | back _ e ih => exact ih.back ((line_parts ..).symm.trans e)
+ 
+-theorem model_run {D w text o t r} (T : (model D w).Taken text o t) (h : (model D w).Returns text o t r) : modelRun D w text o = r := by
++theorem model_run {w text o t r} (T : (model w).Taken text o t) (h : (model w).Returns text o t r) : modelRun w text o = r := by
+   obtain ⟨g, l, s, h1, h2⟩ := h
+-  have h : (modelParts D w).Returns text o t r := ⟨g, l, s, at_parts h1, (line_parts ..).trans h2⟩
+-  have ex : ∃ r t, read text = some t ∧ (modelParts D w).Returns text o t r := ⟨r, t, T.tree, h⟩
+-  have hr : modelRun D w text o = Classical.choose ex := by unfold modelRun; exact dite_eq_left ex
++  have h : (modelParts w).Returns text o t r := ⟨g, l, s, at_parts h1, (line_parts ..).trans h2⟩
++  have ex : ∃ r t, read text = some t ∧ (modelParts w).Returns text o t r := ⟨r, t, T.tree, h⟩
++  have hr : modelRun w text o = Classical.choose ex := by unfold modelRun; exact dite_eq_left ex
+   obtain ⟨t', ht', h'⟩ := Classical.choose_spec ex
+   have := T.tree
+   rw [ht'] at this; cases this
+   rw [hr]; exact h'.one h
+ 
+ /-- The lines, one after another, by computation: what they return, if that needs no more than `fuel` steps. -/
+-def exec (D : Nat) (w : Weak) (text : String) (o : Offer) (t : CText) : (fuel : Nat) → Stack → Toy → Option (Toy × Status)
++def exec (w : Weak) (text : String) (o : Offer) (t : CText) : (fuel : Nat) → Stack → Toy → Option (Toy × Status)
+   | 0, _, _ => none
+   | _, [], _ => none
+   | fuel + 1, (g, .call F i cs sp :: l) :: S, s =>
+     match t.fn F with
+-    | some h => exec D w text o t fuel ((h, h.body) :: (g, .call F i cs sp :: l) :: S) ((modelParts D w).enter text o i cs s)
++    | some h => exec w text o t fuel ((h, h.body) :: (g, .call F i cs sp :: l) :: S) ((modelParts w).enter text o i cs s)
+     | none => none
+   | fuel + 1, (g, l) :: S, s =>
+-    match (modelParts D w).line text o g l s, S with
+-    | some (.on l' s'), S => exec D w text o t fuel ((g, l') :: S) s'
++    match (modelParts w).line text o g l s, S with
++    | some (.on l' s'), S => exec w text o t fuel ((g, l') :: S) s'
+     | some (.back s' st), [] => some (s', st)
+-    | some (.back s' st), (g', .call _ _ _ _ :: l') :: S' => exec D w text o t fuel ((g', if st = .done then l' else behind g'.body) :: S') ((modelParts D w).leave text o s')
++    | some (.back s' st), (g', .call _ _ _ _ :: l') :: S' => exec w text o t fuel ((g', if st = .done then l' else behind g'.body) :: S') ((modelParts w).leave text o s')
+     | _, _ => none
+ 
+-theorem exec_at {D w text o t} : ∀ (fuel : Nat) {S : Stack} {s : Toy} {r}, (modelParts D w).At text o t S s → exec D w text o t fuel S s = some r →
+-    (modelParts D w).Returns text o t r
++theorem exec_at {w text o t} : ∀ (fuel : Nat) {S : Stack} {s : Toy} {r}, (modelParts w).At text o t S s → exec w text o t fuel S s = some r →
++    (modelParts w).Returns text o t r
+   | 0, _, _, _, _, h => by simp [exec] at h
+   | fuel + 1, S, s, r, here, h => by
+     rw [exec.eq_def] at h
+@@ -240,11 +243,11 @@
+       · contradiction
+ 
+ /-- So this is what the machine does. -/
+-theorem exec_run {D w text o t g r} (ht : read text = some t) (hg : t.root = some g) (fuel : Nat)
+-    (h : exec D w text o t fuel [(g, g.body)] (modelStart o) = some r) : modelRun D w text o = r := by
++theorem exec_run {w text o t g r} (ht : read text = some t) (hg : t.root = some g) (fuel : Nat)
++    (h : exec w text o t fuel [(g, g.body)] (modelStart o) = some r) : modelRun w text o = r := by
+   have h := exec_at fuel (.start hg) h
+-  have ex : ∃ r t, read text = some t ∧ (modelParts D w).Returns text o t r := ⟨r, t, ht, h⟩
+-  have hr : modelRun D w text o = Classical.choose ex := by unfold modelRun; exact dite_eq_left ex
++  have ex : ∃ r t, read text = some t ∧ (modelParts w).Returns text o t r := ⟨r, t, ht, h⟩
++  have hr : modelRun w text o = Classical.choose ex := by unfold modelRun; exact dite_eq_left ex
+   obtain ⟨t', ht', h'⟩ := Classical.choose_spec ex
+   rw [ht'] at ht; cases ht
+   rw [hr]; exact h'.one h
+@@ -252,10 +255,10 @@
+ /-! ## What stays as it is -/
+ 
+ /-- What the start has, and every call of a function and every step from one frame to another keeps, the end of a run has too. -/
+-theorem run_keeps (D : Nat) (w : Weak) {text o} (Q : Memory → Prop) (start : Q (modelStart o).m)
++theorem run_keeps (w : Weak) {text o} (Q : Memory → Prop) (start : Q (modelStart o).m)
+     (call : ∀ c s, Q s.m → Q (modelCall w text o c s).1) (select : ∀ i m, Q m → Q (modelSelect w text i m).1)
+-    (enter : ∀ (m : Memory) c b, Q m → Q { m with cells := c, below := b }) : Q (modelRun D w text o).1.m := by
+-  have line : ∀ g l (s : Toy) x, (modelParts D w).line text o g l s = some x → Q s.m → (match x with | .on _ s' | .back s' _ => Q s'.m) := by
++    (enter : ∀ (m : Memory) c b, Q m → Q { m with cells := c, below := b }) : Q (modelRun w text o).1.m := by
++  have line : ∀ g l (s : Toy) x, (modelParts w).line text o g l s = some x → Q s.m → (match x with | .on _ s' | .back s' _ => Q s'.m) := by
+     intro g l s x h hq
+     unfold Machine.line at h
+     split at h
+@@ -273,7 +276,7 @@
+     split
+     · exact enter _ _ _ h
+     · exact h
+-  have reach : ∀ {t S} {s : (modelParts D w).State}, (modelParts D w).At text o t S s → Q (Toy.m s) := by
++  have reach : ∀ {t S} {s : (modelParts w).State}, (modelParts w).At text o t S s → Q (Toy.m s) := by
+     intro t S s h
+     induction h with
+     | start => exact start
+@@ -297,8 +300,8 @@
+   repeat' split
+   all_goals simp_all [Weak.meets]
+ 
+-theorem guard_limit (D : Nat) (w : Weak) {text o} : (modelRun D w text o).1.m.guard = true → (modelRun D w text o).1.m.limit = true := by
+-  refine run_keeps D w (fun m => m.guard = true → m.limit = true) (by simp [modelStart]) (fun c s h => ?_) (fun i m h => ?_) (fun m c b h => h)
++theorem guard_limit (w : Weak) {text o} : (modelRun w text o).1.m.guard = true → (modelRun w text o).1.m.limit = true := by
++  refine run_keeps w (fun m => m.guard = true → m.limit = true) (by simp [modelStart]) (fun c s h => ?_) (fun i m h => ?_) (fun m c b h => h)
+   · unfold modelCall modelFee
+     repeat' split
+     all_goals first | exact h | (intro _; rfl)
+@@ -320,7 +323,7 @@
+     · simp [hop]
+ 
+ /-- All suppositions hold for each of them. -/
+-theorem model_assumed (D : Nat) (w : Weak) : Assumed (model D w) where
++theorem model_assumed (w : Weak) : Assumed (model w) where
+   c_run := by intro text o t T r h; exact .inr (model_run T h)
+   c_enter := by intros; exact ⟨rfl, rfl⟩
+   c_leave := by
+@@ -380,7 +383,14 @@
+         · exact .inr paid
+     · simp only [modelCall, h1]
+       exact .inr paid
+-  r_open := by intros; exact ⟨rfl, rfl⟩
++  r_open := by
++    intro text o t T g i l S s _ ready
++    show ((modelCall w text o (.opened i) s).2 = false ∧ (modelCall w text o (.opened i) s).1.limit = true) ∨
++      ((modelCall w text o (.opened i) s).2 = true ∧ (modelCall w text o (.opened i) s).1 = s.m)
++    simp only [modelCall]
++    split
++    · exact .inl ⟨rfl, rfl⟩
++    · exact .inr ⟨rfl, rfl⟩
+   r_receive := by
+     intro text o t T g j l S s _ v ready hp he
+     replace hp : s.pass j = some v := hp
+@@ -392,15 +402,21 @@
+     intro text o t T g i l S s _ v k c B r ready hv hb hr he
+     replace hv : s.m.cells i = some v := hv
+     replace hb : s.m.below = (k, c) :: B := hb
+-    show (modelCall w text o (.ret i) s).2 = true ∧
+-      (modelCall w text o (.ret i) s).1 = { s.m with cells := put s.m.cells i none, below := (k, put c r.dest (some v)) :: B }
+-    simp [modelCall, hb, T.tree, hr, hv]
++    show ((modelCall w text o (.ret i) s).2 = false ∧ (modelCall w text o (.ret i) s).1.limit = true) ∨
++      ((modelCall w text o (.ret i) s).2 = true ∧
++      (modelCall w text o (.ret i) s).1 = { s.m with cells := put s.m.cells i none, below := (k, put c r.dest (some v)) :: B })
++    by_cases h : w.own = some (.ret i)
++    · exact .inl (by simp [modelCall, h, Weak.meets])
++    · exact .inr (by simp [modelCall, h, hb, T.tree, hr, hv])
+   r_jump := by
+     intro text o t T g i l S s _ cs ready args full empty
+     have : ((read text).bind fun t => t.arguments i) = some cs := by rw [T.tree]; exact args
+-    show (modelCall w text o (.jump i) s).2 = true ∧ (modelCall w text o (.jump i) s).1 =
+-      { s.m with cells := fun j => if j < cs.length then handed s.m.cells cs j else without s.m.cells cs j }
+-    simp [modelCall, this]
++    show ((modelCall w text o (.jump i) s).2 = false ∧ (modelCall w text o (.jump i) s).1.limit = true) ∨
++      ((modelCall w text o (.jump i) s).2 = true ∧ (modelCall w text o (.jump i) s).1 =
++      { s.m with cells := fun j => if j < cs.length then handed s.m.cells cs j else without s.m.cells cs j })
++    by_cases h : w.own = some (.jump i)
++    · exact .inl (by simp [modelCall, h, Weak.meets])
++    · exact .inr (by simp [modelCall, h, this])
+   r_bind := by
+     intro text o t T g i l S s _ a b v ready moves full empty
+     refine .inr ?_
+@@ -453,22 +469,22 @@
+   r_limit := by intro text o t T g l S s _ h; exact ⟨fun c _ => call_limit w text o c s h, fun _ => h, fun i _ => select_limit w text i s.m h⟩
+   r_exit := by
+     intro text o t T h
+-    replace h : (if (modelRun D w text o).2 = .done ∧ ((modelRun D w text o).1.m.limit = false ∨ (modelRun D w text o).1.m.guard = true) then 0 else 3) = 0 := h
+-    by_cases c : (modelRun D w text o).2 = .done ∧ ((modelRun D w text o).1.m.limit = false ∨ (modelRun D w text o).1.m.guard = true)
++    replace h : (if (modelRun w text o).2 = .done ∧ ((modelRun w text o).1.m.limit = false ∨ (modelRun w text o).1.m.guard = true) then 0 else 3) = 0 := h
++    by_cases c : (modelRun w text o).2 = .done ∧ ((modelRun w text o).1.m.limit = false ∨ (modelRun w text o).1.m.guard = true)
+     · exact c
+     · rw [ite_eq_right c] at h; cases h
+   r_done := by
+     intro text o t T h1 h2
+-    show (if (modelRun D w text o).2 = .done ∧ ((modelRun D w text o).1.m.limit = false ∨ (modelRun D w text o).1.m.guard = true) then 0 else 3) = 0
++    show (if (modelRun w text o).2 = .done ∧ ((modelRun w text o).1.m.limit = false ∨ (modelRun w text o).1.m.guard = true) then 0 else 3) = 0
+     exact ite_eq_left ⟨h1, .inl h2⟩
+-  r_guard _ := guard_limit D w
++  r_guard _ := guard_limit w
+ 
+ /-! ## One never meets a limit, the others do -/
+ 
+-noncomputable def strong (D : Nat) : Machine := model D {}
++noncomputable def strong : Machine := model {}
+ 
+-theorem strong_limit {D text o} : ((strong D).view ((strong D).run text o).1).limit = false := by
+-  refine run_keeps D {} (fun m => m.limit = false) rfl (fun c s h => ?_) (fun i m h => ?_) (fun _ _ _ h => h)
++theorem strong_limit {text o} : ((strong).view ((strong).run text o).1).limit = false := by
++  refine run_keeps {} (fun m => m.limit = false) rfl (fun c s h => ?_) (fun i m h => ?_) (fun _ _ _ h => h)
+   · unfold modelCall modelFee
+     repeat' split
+     all_goals first | exact h | simp_all
+--- a/E3-text/Text/Real.lean	2026-12-24 21:23:32.316571339 +0000
++++ b/E3-text/Text/Real.lean	2026-12-24 21:28:55.919970383 +0000
+@@ -42,9 +42,9 @@
+ theorem Whole.accepted : accepts 64 Whole.text Whole.source = true := by
+   rw [accepts_chars Whole.text.toList_eq]; decide +kernel
+ 
+-theorem Shelf.right : Right 64 Shelf.text Shelf.source := text_right _ _ _ Shelf.accepted
+-theorem Zero.right : Right 64 Zero.text Zero.source := text_right _ _ _ Zero.accepted
+-theorem Shared.right : Right 64 Shared.text Shared.source := text_right _ _ _ Shared.accepted
+-theorem Whole.right : Right 64 Whole.text Whole.source := text_right _ _ _ Whole.accepted
++theorem Shelf.right : Right Shelf.text Shelf.source := text_right _ _ _ Shelf.accepted
++theorem Zero.right : Right Zero.text Zero.source := text_right _ _ _ Zero.accepted
++theorem Shared.right : Right Shared.text Shared.source := text_right _ _ _ Shared.accepted
++theorem Whole.right : Right Whole.text Whole.source := text_right _ _ _ Whole.accepted
+ 
+ end LoomText
+--- a/E3-text/Text/Right.lean	2026-12-24 21:23:32.316578520 +0000
++++ b/E3-text/Text/Right.lean	2026-12-24 21:28:55.919846556 +0000
+@@ -376,6 +376,8 @@
+   have ret := A.r_return T h4 v i (without (M.view s).cells cs) (M.view s).below r ready4 (by rw [v4]; simp [put]) (by rw [v4, v3]) row
+     (by simp only [without]; split <;> first | rfl | exact empty)
+   have h5 := at_orStop h4
++  rcases ret with ⟨h, hl⟩ | ret
++  · refine .inr (.inl (Halted.up A T (D.behind_fun false F n) ⟨_, by simpa [h] using h5, .inl hl⟩))
+   rw [ite_eq_left ret.1] at h5
+   replace ret := ret.2
+   generalize (M.call text o (.ret D.root) s4).1 = s5 at h5 ret
+@@ -456,11 +458,10 @@
+ 
+ /-- **A text that is accepted for a program writes the record of the program's run.** For every start that the language admits: if the run is
+ whole, the record is the one that the language prescribes; and unless a limit of the computer or of the build is met, it is whole. -/
+-theorem text_right (D : Nat) (text : String) (p : Source) (ok : accepts D text p = true) : Right D text p := by
+-  intro M A depth o has enters taken
+-  subst depth
++theorem text_right (D : Nat) (text : String) (p : Source) (ok : accepts D text p = true) : Right text p := by
++  intro M A o has enters taken
+   obtain ⟨t, ht, laid⟩ := accepts_iff ok
+-  have T : M.Taken text o t := ⟨ht, ⟨p, laid⟩, taken⟩
++  have T : M.Taken text o t := ⟨ht, ⟨D, p, laid⟩, taken⟩
+   simp only [Source.laid, Bool.and_eq_true, decide_eq_true_eq] at laid
+   obtain ⟨⟨⟨⟨⟨⟨tree, fits⟩, ord⟩, -⟩, -⟩, -⟩, -⟩ := laid
+   have sane : (outcome (p.program o.pool) o.schedule o.input o.allowance).result ≠ .malformed := by
+--- a/E3-text/Text/Source.lean	2026-12-24 21:23:32.316632213 +0000
++++ b/E3-text/Text/Source.lean	2026-12-24 21:57:57.535135034 +0000
+@@ -606,6 +606,7 @@
+   | .call _ i l _ => l.all (· < g.frame) && (match t.rows[i]? with | some r => r.dest < g.frame | none => false)
+   | _ => true
+ def CText.sound (t : CText) : Bool :=
++  [t.tickets, t.sets, t.positions, t.subjects].all (· < 2 ^ 63) &&
+   t.rows.all (fun r => r.binder < t.rows.length && r.alternative < 2 ^ 63) &&
+   t.tables.all (fun (_, l) => l.all (· < t.rows.length)) && t.arms.all (fun (_, l) => l.all fun (j, _, _) => j < 2 ^ 63) &&
+   t.funs.all fun g => g.body.all (·.inside t g)
+--- a/E3-text/Text/Twice.lean	2026-12-24 21:23:32.316661940 +0000
++++ b/E3-text/Text/Twice.lean	2026-12-24 21:28:55.920352585 +0000
+@@ -35,7 +35,7 @@
+ theorem Turns.accepted : accepts 64 Turns.text Turns.source = true := by
+   rw [accepts_chars Turns.text.toList_eq]; decide +kernel
+ 
+-theorem Entry.right : Right 64 Entry.text Entry.source := text_right _ _ _ Entry.accepted
+-theorem Turns.right : Right 64 Turns.text Turns.source := text_right _ _ _ Turns.accepted
++theorem Entry.right : Right Entry.text Entry.source := text_right _ _ _ Entry.accepted
++theorem Turns.right : Right Turns.text Turns.source := text_right _ _ _ Turns.accepted
+ 
+ end LoomText
+--- a/E3-text/checks/Audit.lean	2026-12-24 21:23:32.316661940 +0000
++++ b/E3-text/checks/Audit.lean	2026-12-24 21:30:05.346694131 +0000
+@@ -4,25 +4,25 @@
+ /-
+ No `sorry`, no axiom beyond Lean's three. The fourteen programs are those of their documents (texts/*.json), read by edition 3's reader;
+ its answer for each document is the outcome that the theorem speaks of. The statement once more, without the names of Real.lean. A
+-machine that meets no limit and six that do. Names and numbers that C would read otherwise are refused, and so are tables that are too small.
++machine that meets no limit and nine that do. Names and numbers that C would read otherwise are refused, and so are tables that are too small.
+ -/
+ open Lean Elab Command LoomE3 LoomText
+ abbrev Repeated.text := LoomText.Loop.text
+ abbrev Repeated.source := LoomText.Loop.source
+ 
+-example (M : Machine) (A : Assumed M) (build : M.depth = 64) (o : Offer) (enters : (Shared.source.program o.pool).enters o.schedule o.input = true)
++example (M : Machine) (A : Assumed M) (o : Offer) (enters : (Shared.source.program o.pool).enters o.schedule o.input = true)
+     (taken : M.taken Shared.text o) (done : M.exit Shared.text o = 0) (last : (M.view (M.run Shared.text o).1).guard = false) :
+     ∃ r, M.record Shared.text o = some r ∧
+       Runs ⟨[], [⟨"d", 1, .plain (.prim ⟨"d", "x"⟩ .add
+         (.letIn ⟨"d", "y"⟩ (.loc ⟨"d", "a"⟩ 0) (.prim ⟨"d", "b"⟩ .add (.loc ⟨"d", "c"⟩ 0) (.loc ⟨"d", "c"⟩ 0)))
+         (.letIn ⟨"d", "y"⟩ (.loc ⟨"d", "a"⟩ 0) (.prim ⟨"d", "b"⟩ .add (.loc ⟨"d", "c"⟩ 0) (.loc ⟨"d", "c"⟩ 0))))⟩], 0⟩
+         o.schedule o.input o.allowance r :=
+-  ⟨_, (Shared.right M A build o (by
++  ⟨_, (Shared.right M A o (by
+     intro d h; cases List.mem_singleton.1 h
+     exact ⟨⟨trivial, ⟨trivial, trivial, trivial⟩⟩, ⟨trivial, ⟨trivial, trivial, trivial⟩⟩, trivial⟩) enters taken).1 ⟨done, last⟩, runs_iff.2 rfl⟩
+ 
+ /-- The same for a program of the shelf with a choice: the larger of x and `six`. -/
+-example (M : Machine) (A : Assumed M) (build : M.depth = 64) (o : Offer) (six : o.pool "six" = some (.nat 6)) (x : Nat) (input : o.input = .nat x) (plan : o.schedule = none)
++example (M : Machine) (A : Assumed M) (o : Offer) (six : o.pool "six" = some (.nat 6)) (x : Nat) (input : o.input = .nat x) (plan : o.schedule = none)
+     (taken : M.taken Larger.text o) (done : M.exit Larger.text o = 0) (last : (M.view (M.run Larger.text o).1).guard = false) :
+     ∃ r, M.record Larger.text o = some r ∧
+       Runs ⟨[], [⟨"main", 1, .plain (.caseOf ⟨"main", "look"⟩ (.prim ⟨"main", "test"⟩ .compare (.loc ⟨"main", "a"⟩ 0) (.lit ⟨"main", "b"⟩ (.nat 6)))
+@@ -35,11 +35,11 @@
+     intro d h; cases List.mem_singleton.1 h
+     exact ⟨⟨trivial, ⟨_, six⟩, trivial⟩, ⟨_, six⟩, trivial⟩
+   have enters : (Larger.source.program o.pool).enters o.schedule o.input = true := by rw [prog, plan, input]; rfl
+-  refine ⟨_, (Larger.right M A build o has enters taken).1 ⟨done, last⟩, ?_⟩
++  refine ⟨_, (Larger.right M A o has enters taken).1 ⟨done, last⟩, ?_⟩
+   rw [prog, plan, input]; exact runs_iff.2 rfl
+ 
+ /-- And for one with calls: the sum of the numbers up to x, by a definition that calls itself. -/
+-example (M : Machine) (A : Assumed M) (build : M.depth = 64) (o : Offer) (zero : o.pool "zero" = some (.nat 0)) (one : o.pool "one" = some (.nat 1)) (x : Nat)
++example (M : Machine) (A : Assumed M) (o : Offer) (zero : o.pool "zero" = some (.nat 0)) (one : o.pool "one" = some (.nat 1)) (x : Nat)
+     (input : o.input = .nat x) (plan : o.schedule = none)
+     (taken : M.taken Sum.text o) (done : M.exit Sum.text o = 0) (last : (M.view (M.run Sum.text o).1).guard = false) :
+     ∃ r, M.record Sum.text o = some r ∧
+@@ -60,14 +60,14 @@
+     · exact ⟨trivial, trivial⟩
+     · exact ⟨⟨trivial, ⟨_, zero⟩, trivial⟩, ⟨_, zero⟩, trivial, ⟨⟨trivial, ⟨_, one⟩, trivial⟩, trivial⟩, trivial⟩
+   have enters : (Sum.source.program o.pool).enters o.schedule o.input = true := by rw [prog, plan, input]; rfl
+-  refine ⟨_, (Sum.right M A build o has enters taken).1 ⟨done, last⟩, ?_⟩
++  refine ⟨_, (Sum.right M A o has enters taken).1 ⟨done, last⟩, ?_⟩
+   rw [prog, plan, input]; exact runs_iff.2 rfl
+ 
+ /-- Not for want of a machine: on `strong` each accepted text ends with exit 0, for every offer that has the literals. -/
+ example (D : Nat) (text : String) (p : Source) (ok : accepts D text p = true) (o : Offer) (has : p.Has o.pool)
+     (enters : (p.program o.pool).enters o.schedule o.input = true) :
+-    (strong D).exit text o = 0 ∧ (strong D).record text o = some (outcome (p.program o.pool) o.schedule o.input o.allowance) := by
+-  have r := text_right D text p ok (strong D) (model_assumed _ _) rfl o has enters trivial
++    strong.exit text o = 0 ∧ strong.record text o = some (outcome (p.program o.pool) o.schedule o.input o.allowance) := by
++  have r := text_right D text p ok strong (model_assumed _) o has enters trivial
+   exact ⟨(r.2 strong_limit).1, r.1 (r.2 strong_limit)⟩
+ 
+ run_cmd do
+@@ -99,7 +99,7 @@
+       throwError "{name}: another program"
+   logInfo "programs: the fourteen are those of their documents"
+ 
+-/- Limits do occur in machines that have all the properties, in six ways, and then the exit isn't 0, but for the last. In the third a whole record is
++/- Limits do occur in machines that have all the properties, in nine ways, and then the exit isn't 0, but for the last. In the third a whole record is
+ there, and it isn't the program's: so the theorem must ask for exit 0. Two meet theirs at a line of a choice. The last meets it at a call in a frame that is
+ too deep: a whole record, not the program's, and exit 0, and only `guard` tells it: so the theorem must ask for that too. What `exec` computes is what the
+ machine does (`exec_run`). -/
+@@ -110,7 +110,7 @@
+     let some t := LoomText.read text | throwError "no tree"
+     let some g := t.root | throwError "no root"
+     let run (w : Weak) : CommandElabM (Memory × Status × Nat) := do
+-      let some (s, st) := exec 64 w text o t 100000 [(g, g.body)] (modelStart o) | throwError "no end"
++      let some (s, st) := exec w text o t 100000 [(g, g.body)] (modelStart o) | throwError "no end"
+       return (s.m, st, if st = .done ∧ (s.m.limit = false ∨ s.m.guard = true) then 0 else 3)
+     unless (p.program o.pool).enters o.schedule o.input do throwError "a start that the language refuses"
+     let (m, _, e) ← run {}
+@@ -126,7 +126,9 @@
+   -- limits inside a called function go up to `root`
+   let calls := poolOf [("zero", .nat 0), ("one", .nat 1), ("five", .nat 5)]
+   trial Sum.text Sum.source ⟨calls, .nat 4, ⟨1000, 1000⟩, none⟩
+-    [({ before := some 20, short := true }, .incomplete, false), ({ before := some 20, fault := true }, .invalid, false), ({ deep := some 4 }, .done, true)]
++    [({ before := some 20, short := true }, .incomplete, false), ({ before := some 20, fault := true }, .invalid, false), ({ deep := some 4 }, .done, true),
++     ({ own := some (.opened 11), fault := true }, .invalid, false), ({ own := some (.ret 7), fault := true }, .invalid, false)]
++  trial Repeated.text Repeated.source ⟨calls, .case ⟨"a", 2⟩ 1 (.case ⟨"a", 2⟩ 0 .empty), ⟨1000, 1000⟩, none⟩ [({ own := some (.jump 8), fault := true }, .invalid, false)]
+   -- on the texts with calls: runs to the end, with less allowance, and with a plan. (`textcheck --machine` makes many more)
+   for (text, p, input) in [(Sum.text, Sum.source, Value.nat 3), (Walk.text, Walk.source, .tuple [.nat 3, .nat 4]), (Turns.text, Turns.source, .nat 3),
+       (Entry.text, Entry.source, .nat 2), (Repeated.text, Repeated.source, .case ⟨"a", 2⟩ 1 (.case ⟨"a", 2⟩ 1 (.case ⟨"a", 2⟩ 0 .empty)))] do
+@@ -136,7 +138,7 @@
+     unless all.result matches .returned _ do throwError "it doesn't end with a value"
+     for (e, a) in (all.trace.reverse.drop 4).zip [After.beforeQuote, .hold, .commit] do
+       trial text p ⟨pool, input, ⟨3000, 1000⟩, some ⟨e.site, e.visit, a, "stack guard"⟩⟩ []
+-  logInfo "limits: six machines with one; only the guard for deep calls ends with exit 0"
++  logInfo "limits: nine machines with one; only the guard for deep calls ends with exit 0"
+ 
+ /-- The layout's own text of a program, with tables for D frames. -/
+ def ownText (D : Nat) (p : Source) (profile : Profile := .a3b) (written : List Nat := []) : String :=
+--- a/E3-text/checks/check.py	2026-12-24 21:23:32.316728311 +0000
++++ b/E3-text/checks/check.py	2026-12-24 21:58:53.146750735 +0000
+@@ -13,9 +13,11 @@
+     p = subprocess.run(command, cwd=folder, capture_output=True, text=True, timeout=600)
+     return p.returncode, p.stdout + p.stderr
+ 
+-def whole(folder):
+-    """None, or the first stage that stops and its first error."""
+-    for stage, command in (("build", ["lake", "build", "Text", "LoomE3.Decode"]), ("audit", ["lake", "env", "lean", "checks/Audit.lean"])):
++def whole(folder, due=""):
++    """None, or the first stage that stops and its first error. `due`: of a planted fault the files that must notice. If they are parts of the library, only they
++    are built, with what they need; a fault that they let pass is then not as due."""
++    parts = ["Text." + f[5:-5] for f in due.split("|") if f.startswith("Text/")]
++    for stage, command in (("build", ["lake", "build", *(parts or ["Text", "LoomE3.Decode"])]), ("audit", ["lake", "env", "lean", "checks/Audit.lean"])):
+         code, out = run(folder, *command)
+         if code or "warning" in out:
+             wrong = re.search(r"(?:error|warning): (\S+?\.lean):(\d+):\d+: (.*)", out) or re.search(r"(\S+?\.lean):(\d+):\d+: (?:error|warning)[^:]*: (.*)", out)
+@@ -75,7 +77,7 @@
+     ("calls, layout: any order of the functions passes", SOURCE, "x.order.length = n && (List.range n).all (x.order.contains ·)", "x.order.length = x.order.length && n = n", RIGHT, ""),
+     ("calls, C's meaning: `goto body` leads behind `stop:`", ASSUMED, "some (.on (bodyOf g.body) s)", "some (.on (behind g.body) s)", BESIDE, ""),
+     ("calls, C's meaning: false from a called function goes on", ASSUMED, "((g, if st = .done then l else behind g.body) :: S)", "((g, l) :: S)", RIGHT, ""),
+-    ("calls, statement: whatever number of frames the build has", ASSUMED, "Assumed M → M.depth = D → ∀ o : Offer", "Assumed M → D = D → ∀ o : Offer", RIGHT, ""),
++    ("statement: without a limit the run is whole, though `a1_jump` may give up unsaid", ASSUMED, "((M.call text o (.jump i) s).2 = false ∧ (M.view (M.call text o (.jump i) s).1).limit = true) ∨", "(M.call text o (.jump i) s).2 = false ∨", BESIDE, ""),
+     ("calls, supposition: `a1_return` leaves the value where it was", ASSUMED, "cells := put (M.view s).cells i none, below := (k, put c r.dest (some v)) :: B }", "cells := put (M.view s).cells i none }", RIGHT, ""),
+     ("calls, supposition: the arguments stay in the caller's frame", ASSUMED, "below := (i, without (M.view s).cells cs) :: (M.view s).below }", "below := (i, (M.view s).cells) :: (M.view s).below }", RIGHT, ""),
+     ("calls, supposition: nested calls have no limit, which is false of every build", ASSUMED, "  r_exit : ", "  r_more : ∀ {text o t}, M.Taken text o t → (M.view (M.run text o).1).guard = false\n  r_exit : ", MODEL, "",
+@@ -98,7 +100,7 @@
+             text = (copy / also[0]).read_text(encoding="utf-8")
+             assert text.count(also[1]) == 1, what
+             (copy / also[0]).write_text(text.replace(*also[1:]), encoding="utf-8")
+-        got = whole(copy)
++        got = whole(copy, due)
+     noticed = got is not None and got[1].endswith(tuple(due.split("|"))) and word in got[3]
+     return noticed, f"{'noticed' if noticed else 'NOT AS DUE'}: {what}\n    {got and f'{got[0]}, {got[1]} line {got[2]}: {got[3][:110]}'}"
+ 
