@@ -58,6 +58,7 @@ Share of today's time, inputs whose record takes 0.2 to 2.8 s, thrown away.
 | edition 3's set (434 starts), patches 1 to 4 | 524 | **0** |
 | notes of all these starts: patches 1 to 4; 1 to 5; `-O2` with and without patches | 2,144 each | **0** |
 | patches 1 to 4 against edition 4's **frozen answers** (exit, length, SHA-256) | 1,530 of 1,536 | 6 end at a limit of the build with exit 3, as today |
+| the same runs with the line of the live counts read too: all four with gcc and clang, all five, all but patch 3 ([same-live](results/same-live.txt)) | 1,620 each | **0** |
 | the new width against the old one: 4 million random pairs, sum and difference, as in edition 4 with its ranges and as in a note of edition 3 | 16 million | **0** |
 
 131 of the 941 starts aren't compiled, today as after; 172 of edition 3's 434.
@@ -65,6 +66,13 @@ Share of today's time, inputs whose record takes 0.2 to 2.8 s, thrown away.
 **Planted faults.** A sum's width one too small when it runs over a full word: 6 of 1,536 runs differ. A shortage of 1 overlooked: 364 differ. The first figure is small: **the sets hardly reach the edges of words**. [nat.c](checks/nat.c) does, and could become a kept test.
 
 **Kept tests.** The 23 that build images, planted faults and all, on the tree with patches 1 to 4, through the stand-ins of `edition-four-final`: all exit 0 ([list](results/kept-tests.txt)). `a1_release` needs Windows; with a stand-in for that it passes too (54 cases, 23 planted faults). **It first failed, by my doing:** patch 3 changed a line in which that test plants a fault. Nothing would have said so on Linux. [anchors.py](checks/anchors.py) now looks for such lost places in all kept tests: none left in 1,092 texts, and it finds the one that I had made.
+
+**A second reader**, a subagent that had only the patches and the two trees, found all five sound. It read every place that writes a ticket, tried 1,062,882 pairs at the edges of words, and ran 35 starts of editions 1 to 4 with each of the first 45 requests for memory refused in turn, 3,555 runs: no difference. It also found that my comparison left out the live counts; the row above closes that. Its remarks, not acted on:
+
+- No kept test plants a fault in the new digit code. A wrong carry at the edge of a word is the one to keep.
+- `run-note.py` stops at any warning. With `-O2` another gcc may have a new one, and then there is no note. The runtime could be compiled without `-Werror` there.
+- "A free ticket is empty" holds during one run. Two runs in one process would break it; the comment could say so.
+- Not looked at: the planted builds A433 and A434, which may take an occupied ticket. Edition 1 has them, and patch 2 leaves edition 1's line as it was only if `LOOM_A3` is off, which it is there.
 
 ## The proof about C texts
 
