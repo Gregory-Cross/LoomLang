@@ -1,0 +1,3 @@
+# 0593 novice independent input before run
+
+Read only USER-PAGE.md SHA256 b2537f81fd3928a3db932ed25b0cd208877d3a15513a137cdae03721cdfa6bc7. Chose n=43 rather than page's 29; 43 has no divisor 2,3,5 and sqrt43<7, so mathematically prime independently. n−1=42=2*3*7. Candidate primitive witness g=3: 3^6≡−2,3^7≡−6,3^14≡36,3^21≡−1,3^42≡1 mod43, and exponents21,14,6 yield non1. Recursive q2,3,7 small certificates. Predict helper finds a certificate and page's checker returns positive prime.0 at computed sufficient logical allowance if no host limits. Not an assertion helper must find my g or exact minimum price. No author outcomes read. Run steps exactly as page, adapted path and independent n.
