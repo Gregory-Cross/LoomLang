@@ -3,7 +3,7 @@ Records come from the second writer, never from the evaluator; the evaluator is 
 import hashlib, importlib, json, os, re, subprocess, sys
 import os
 S = os.environ["LOOM_WORKDIR"]          # holds second/writer (the folder second/writer of this delivery)
-tree, variant, evaluator = sys.argv[1:4]; sys.path.insert(0, S+"/second/writer"); sys.path.insert(0, S+"/edit"); sys.dont_write_bytecode = True
+tree, variant, evaluator = sys.argv[1:4]; sys.path.insert(0, S+"/second/writer"); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import regrant
 from regrant import fit, write
 D = tree+"/compiler/m2/development/"; sys.path.insert(0, tree+"/compiler/m2/machine"); import a1_emit

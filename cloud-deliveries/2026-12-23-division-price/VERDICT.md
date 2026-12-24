@@ -34,6 +34,6 @@ Parts 1 to 6 are done. **The building (parts 7 and 8) goes on, and [REPORT.md](R
 4. **There will always be a better count.** I found two while checking one. If each opens the page, nothing is ever frozen.
 5. **Small programs don't notice.** The shelf gains 0 to 4 percent.
 
-**Why I still say change it.** To 3: a second price list for the same operations is a second profile that every build carries for ever; that is the dearest place to fix it. To 4: there is a natural end, and ours reaches it: a division costs what checking it costs, and no digit is computed twice. To 2: the void evidence is of two rows out of 41, and the freeze isn't due today anyway: its list still has open points, among them Windows. To 5: the seven operations were added for long numbers.
+**Why I still say change it.** To 3: a second price list for the same operations is a second profile that every build carries for ever; that is the dearest place to fix it. To 4: there is a natural end, and ours reaches it: a division costs what checking it costs, and no pass is made twice. To 2: the void evidence is of two rows out of 41, and the freeze isn't due today anyway: its list still has open points, among them Windows. To 5: the seven operations were added for long numbers.
 
 **If time decides:** change 1 alone brings most of it for division. It alters one term, "3B" to "B", removes the skipped steps, and adds no idea to the page.

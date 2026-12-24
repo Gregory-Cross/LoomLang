@@ -19,7 +19,7 @@
 
 **What a refused product may show.** Nothing new, and the page must say so: its line has the construction, the ranges and, for a division, the two widths, and **no digit of the result**. The patch adds that sentence. In the evaluator the digits go when the hold is released.
 
-**What gets simpler.** All seven operations would then follow one rule: *no digit is computed twice*. In the draft `and`, `or`, `xor`, `shl`, `shr` and the short division already follow it; `mul` and the long division are the only ones of edition 4 that don't. `add` and `sub` don't either, and are frozen. That is the price of change 2 in simplicity: two old rows pay twice, all new ones once.
+**What gets simpler.** All seven operations would then follow one rule: *no pass is made twice*. In the draft `and`, `or`, `xor`, `shl`, `shr` and the short division already follow it (`and`, `or`, `xor` work out just one digit twice, the highest); `mul` and the long division are the only ones of edition 4 that don't. `add` and `sub` don't either, and are frozen. That is the price of change 2 in simplicity: two old rows pay twice, all new ones once.
 
 **What DESIGN must change:** the row "Multiply" of the table in 15.12, and "Reuse that workspace between passes" gets an exception. Both are proposed text.
 

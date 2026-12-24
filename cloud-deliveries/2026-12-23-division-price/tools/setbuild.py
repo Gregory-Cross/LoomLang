@@ -5,7 +5,7 @@ from collections import Counter
 from multiprocessing import Pool
 import os
 S = os.environ["LOOM_WORKDIR"]          # holds second/writer (the folder second/writer of this delivery)
-sys.path[:0] = [S+"/second/writer", S+"/edit"]; sys.dont_write_bytecode = True; sys.set_int_max_str_digits(0)
+sys.path[:0] = [S+"/second/writer", os.path.dirname(os.path.abspath(__file__))]; sys.dont_write_bytecode = True; sys.set_int_max_str_digits(0)
 import facts, show, regrant; import writer as W
 from pathlib import Path
 tree, v = sys.argv[1:3]; T = Path(tree)/"compiler/m2/editions/E4/tests"; OBS = ("ordinary", "linked-exact"); CH = regrant.CH
