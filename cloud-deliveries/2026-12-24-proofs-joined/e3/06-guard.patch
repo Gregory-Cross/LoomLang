@@ -1,0 +1,99 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index 0b2f1d426981500e0b79d053ac9219ef150482df..15f6f90baace275c8fdf94459c5aaa1e96a13f9d 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -97,7 +97,7 @@ Lean and Python as for [../E3](../E3/README.md#build-and-check). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the shelf's programs; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants fifty-six faults in copies; each must be noticed
++python3 -B checks/check.py --faults    after a build: plants fifty-eight faults in copies; each must be noticed
+ ~~~
+ 
+ Run it after a change of the nine programs or of `../E3`: a change of any of the nine breaks the check.
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index 5826f94c4ca70a3650a40b40ae71a6fcbac5345d..97fb4d07e4e2df310a952f2b1f0c9d99d73bc9ac 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -1,8 +1,12 @@
+ import Lean.Elab.Command
++import Lean.Compiler.ImplementedByAttr
++import LoomE3.Decode
+ import Shelf
+ /-
+ Run by checks/check.py. The main theorems are there and say what is written here; no theorem of this folder or of ../E3, private ones included,
+-rests on more than Lean's own three axioms; and the nine programs of the theorems are those of the shelf's files, compared
++rests on more than Lean's own three axioms; no proof file has an instance for everybody, but for `Decidable` and `SizeOf`, a function that
++runs as another by `implemented_by`, or an elaborator for terms or commands (not looked for: notations, macros, scoped instances, `init`);
++and the nine programs of the theorems are those of the shelf's files, compared
+ whole: definitions, sites, literals, choices, entry. White space in those files doesn't matter.
+ -/
+ open Lean Elab Command LoomE3
+@@ -40,6 +44,11 @@ run_cmd do
+       let bad := (← collectAxioms name).filter (!allowed.contains ·)
+       if !bad.isEmpty then throwError "{name} rests on {bad}"
+       if root == `Shelf && (info matches .thmInfo _) then count := count + 1
++      if root == `Shelf then     -- nothing that would let the statements below mean something else than they say; two `Decidable` never differ
++        let kind := info.type.getForallBody
++        if (← liftCoreM <| Meta.isInstance name) && ![``SizeOf, ``Decidable, ``DecidableEq].any kind.isAppOf then throwError "{name} is an instance"
++        if (Lean.Compiler.getImplementedBy? env name).isSome then throwError "{name} runs as something else"
++        if info.type.getUsedConstants.any [``CommandElab, ``Term.TermElab].contains then throwError "{name} reads statements in its own way"
+   logInfo m!"axioms: {count} theorems of this folder, with those that Lean generates; none rests on more than {allowed}"
+ 
+ /-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E3. -/
+@@ -349,8 +358,26 @@ example (P : LoomE3.Program) (σ : Schedule) (x v : Value) (k : Pair) (o : Outco
+     P.value P.entry [x] = some v := value_of_run h hv
+ example (P : LoomE3.Program) (x v : Value) (h : P.value P.entry [x] = some v) : ∃ p, Returns P x v p := returns_of_value h
+ 
++namespace Reader
++open LoomE3.Decode
++/-- Reads a file of the shelf. It stands here once more, not only in Shelf/Pell/ShelfAudit.lean, where a proof file could be it. -/
++def loadShelf (text : String) : R Program := do
++  let top ← (← read text).members "shelf"
++  let program ← (← get "shelf" top "program").members "program"
++  let entryName ← (← get "program" program "entry").string "entry"
++  let defs ← (← (← get "program" program "definitions").members "definitions").mapM fun (n,d) => defDoc n d
++  let some idx := defs.findIdx? (·.name == entryName) | bad "entry"
++  let pool ← (← (← get "shelf" top "pool").members "pool").mapM fun (r,e) => do return (r,← entry e)
++  let (_,values) ← (pool.forM fun (r, _) => discard (build pool [] r)).run []
++  let decl ← declarations (← get "shelf" top "declarations")
++  let ctx : Ctx := ⟨[option,order,truth]++decl,pool,values,defs,true⟩
++  let (resolved, st) ← (defs.mapM (definition ctx)).run {}
++  if !st.grounds.isEmpty then bad s!"grounds: {st.grounds}"
++  pure ⟨decl, resolved, idx⟩
++end Reader
++
+ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+-  let p ← match Shelf10.loadShelf (← IO.FS.readFile s!"../../../examples/{file}/program.json") with
++  let p ← match Reader.loadShelf (← IO.FS.readFile s!"../../../examples/{file}/program.json") with
+     | .ok p => pure p
+     | .error e => throwError "{file} can't be read: {e}"
+   -- The instances are named, and `=` is no `==`, so that none of this folder can stand in for them.
+@@ -370,7 +397,7 @@ run_cmd do
+   -- `readDef` and `changeDef` under other names and at other places: the two in a copy of the file with one definition more, before all others.
+   let text := (← IO.FS.readFile "../../../examples/14-changing-table/program.json").replace "\"read" "\"look" |>.replace "\"change\"" "\"put\"" |>.replace "\"change.r" "\"put.r"
+     |>.replace "\"definitions\": {" "\"definitions\": {\"extra\": {\"parameters\": [\"x\"], \"root\": \"a\", \"sites\": {\"a\": [\"local\", \"extra.x\"]}},"
+-  let p ← match Shelf10.loadShelf text with
++  let p ← match Reader.loadShelf text with
+     | .ok p => pure p
+     | .error e => throwError "the copy of 14: {e}"
+   unless decide ((@repr _ (@instReprOption _ LoomE3.instReprDef) p.defs[5]?).pretty = (@repr _ (@instReprOption _ LoomE3.instReprDef) (some (TableShelf.readDef "look" 5))).pretty) &&
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index 737bf3a534165816429c43d64abbb7f63746de07..67c20bb0422a80c4e9246457027abcab28597e77 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -75,6 +75,14 @@ import Lean.Elab.Command
+ """),
+     ("another program, and a way of writing programs that hides it", "Shelf/Difference.lean", '(mt "same")', '(mt "sane")', "\ninstance : Repr LoomE3.Program := ⟨fun _ _ => \"a program\"⟩\n"),
+     ("another program is shown to the check than to the theorems", "Shelf/Prime/Program.lean", "def power_demoDef : Def", "@[implemented_by checkDef] def power_demoDef : Def"),
++    ("an instance gives a sign in the theorem on 08 another meaning", "Shelf/Prime/Proved.lean", "primeRun", "wholeRun", """
++instance otherDvd : Dvd Nat := ⟨fun d n => d = 1 ∨ d = n⟩
++theorem LoomE3.ShelfPrime.primeRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs program σ v k o)
++    (hy : o.result = .returned yes) : ∃ n c, v = question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
++  let ⟨n, c, e, hp⟩ := wholeRun σ v k o h hy; ⟨n, c, e, hp.1, fun _ hd => hd⟩
++"""),
++    ("another program is run than proved about, and a string hides the word", "Shelf/Difference.lean", 'def equalBody : Expr := .lit (mt "same") (.nat 0)',
++     'def opens := "/-"\ndef shown : Expr := .lit (mt "same") (.nat 0)\n@[implemented_by shown] def equalBody : Expr := .lit (mt "sane") (.nat 0)\ndef closes := "-/"'),
+     ("a value may come from a wrong branch", "Shelf/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
+     ("the program of 06 in Lean calls every other pair a double", "Shelf/Double.lean", '(some (.lit (at_ "no") no))', '(some (.lit (at_ "no") yes))'),
+     ("the theorem on 06 no longer says n = 2q", "Shelf/Double.lean", "∃ n q more, x = input n q more ∧ n = q + q :=\n  (yes_iff x).1 (answerRun h hy).symm",

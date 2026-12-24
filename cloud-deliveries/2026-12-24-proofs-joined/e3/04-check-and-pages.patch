@@ -17,7 +17,7 @@ index 74bda63f5403a4752779a136e84d65b701be3a3b..c6c6d7eb46d9f046ad060b716c6d917c
  **Why four branches.** An earlier version of this program compared positions, as in a search tree with two branches. For n places, n changes and n reads, in work:
  
 diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
-index dd5da87b81e935c39f69e1914f74985e18cba447..8e718fa56f2d93e17f97795e7fc34768409f1177 100644
+index dd5da87b81e935c39f69e1914f74985e18cba447..0b2f1d426981500e0b79d053ac9219ef150482df 100644
 --- a/reference/lean/E3-shelf/README.md
 +++ b/reference/lean/E3-shelf/README.md
 @@ -1,10 +1,10 @@
@@ -34,15 +34,17 @@ index dd5da87b81e935c39f69e1914f74985e18cba447..8e718fa56f2d93e17f97795e7fc34768
  
  **Program 06.** On any input at all: if a run returns a value, it is `truth.1(⟨⟩)` if the input is a tuple whose first two fields are naturals n and q with n = 2q, `truth.0(⟨⟩)` if they are naturals and n ≠ 2q, and none otherwise (`answerRun`, `doubleRun`). On two naturals the price is a formula in the numbers of digits, and exactly the allowances that cover it are enough (`whole`).
  
-@@ -27,7 +27,7 @@ Programs of [the shelf](../../../examples/README.md) that check a claim answer y
+@@ -27,8 +27,8 @@ Programs of [the shelf](../../../examples/README.md) that check a claim answer y
  
  **Program 10.** The input is ⟨d, x, y, 0, a0, rows⟩, a row being three naturals.
  
 -- If a run returns `pell.0(⟨⟩)`, then x and y are positive, x² = d·y² + 1, and every solution X, Y with Y > 0 has x ≤ X and y ≤ Y (`smallestRun`). That the rows are right is not assumed: with a wrong row the program doesn't give this answer.
+-- If a0² < d < (a0+1)², the rows are the right first period, and x, y are the least solution, the program returns `pell.0(⟨⟩)` (`acceptsLeast`).
 +- If a run returns `pell.0(⟨⟩)`, then the input has this form, a0² < d < (a0+1)², the rows are the first period of the continued fraction of √d (`checkedRows` in `Shelf/Pell/Period.lean`), x and y are positive, x² = d·y² + 1, and every solution in naturals X, Y with Y > 0 has x ≤ X and y ≤ Y (`everyRun`). This holds for every input; nothing about the rows is assumed. (`smallestRun` says the last part for inputs of this form.)
- - If a0² < d < (a0+1)², the rows are the right first period, and x, y are the least solution, the program returns `pell.0(⟨⟩)` (`acceptsLeast`).
++- If a0² < d < (a0+1)², the rows are the right first period, and x, y are the least solution, the program returns `pell.0(⟨⟩)` at some price, without a schedule (`acceptsLeast`).
  
  **Program 11.** The input is ⟨n, edges, 0, ⟨rotations, darts, faces, forest⟩⟩. The points are 0, …, n − 1. Loops, repeated edges, single points and several parts are allowed. Edge e has two *darts*: 2e leaves its first point, 2e + 1 its second.
+ 
 @@ -37,13 +37,32 @@ Programs of [the shelf](../../../examples/README.md) that check a claim answer y
    - After dart d comes, *along a face*, the dart that follows the opposite of d in its row, the first after the last. So each dart has one next and one previous dart (`Rotation.one_step`), and the faces are circles.
    - For every connected part that has an edge, points − edges + faces is 2. *Connected* is: by a walk along edges. The faces are those that the rotations make, each counted once. The statement says nothing about the lists `darts`, `faces` and `forest`: the program checks that they fit.
@@ -69,7 +71,7 @@ index dd5da87b81e935c39f69e1914f74985e18cba447..8e718fa56f2d93e17f97795e7fc34768
 +- A store at a way of length d gives a table with d levels again. In it a lookup at that way gives the value stored, and a lookup at any other way what it gave before (`store_then_look`).
 +- At a way of another length neither a lookup nor a store gives anything (`outside`).
 +- With its call, a lookup costs 2 + 6d work and the digits of the way, at most 8d + 2; a store of v costs 34d + 4 work and the header of v, and 5d + 2 construction (`prices`).
-+- **A wrong shape is not noticed.** The two look only at what lies on the way. A fork with five fields is read without a failure, and the next store through it drops the fifth. A fork with too few fields gets none in the empty places. So a program must build its tables with `zeros` and `change`, or check them (the last examples in `General.lean`; `rawRead`, `rawChange`).
++- **A wrong shape is not noticed.** The two look only at what lies on the way. A fork with five fields is read without a failure, and the next store through it drops the fifth. A fork with too few fields gets none in the empty places. So a program must build its tables with `zeros` and `change`, or check them (the last examples in `General.lean`; `rawRead` and `rawChange` in `Raw.lean`).
 +
 +The statements that begin with a run hold for every allowance and every schedule. "Accepts" means that there is an exact price, not named: without a schedule, every allowance that covers it gives this answer, and with any other the run is refused. Without a schedule, the edition lets 06 and 08 in with exactly the inputs whose cases the program knows (`enters_double`, `enters_prime`), so with every question that has a right certificate (`enters_good`); it lets 09 and 10 in with all the inputs named above (`enters_finite`, `enters_noPath`, `enters_negative`, `enters_pell`), and 07, 11, 12, 13 and 14 with exactly the inputs whose cases they know (`enters_difference`, `enters_planar`, `enters_poly`, `enters_code`, `enters_table`).
  
@@ -83,16 +85,17 @@ index dd5da87b81e935c39f69e1914f74985e18cba447..8e718fa56f2d93e17f97795e7fc34768
  
  - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say. The Lean text is only compared with them (see [there](../E3/README.md#what-is-only-compared)).
 -- Anything about `examples/run.py`, which turns your question into an input.
-+- Anything about `examples/run.py`, which turns your question into an input. For program 14 this includes the step from a position to its way. That two positions below 4^d have two ways is proved (`rank_injective_fixed`), not that `run.py` finds them.
++- Anything about `examples/run.py`, which turns your question into an input. For program 14 this includes the step from a position to its way. That two different ways of length d stand for two different positions is proved (`rank_injective_fixed`), not that `run.py` finds the way of a position.
  - That the graph of program 11 can be drawn without crossings (see above).
  - That every right certificate of program 11 or 13 gets a yes, or that there is one for every graph that can be drawn without crossings and for every code with two different words.
  - The other answers of programs 11 (`planar.1`, `planar.2`: the graph can't be drawn without crossings) and 13 (`code.1`, `code.2`, `code.3`), to questions of other kinds.
-+- That every irreducible polynomial has a certificate for program 12: x⁷ − x − 1 has none, since its degree is above 6 and Eisenstein's test fails for it and for its shift. The answer `answer.0(⟨⟩)` of that program, to questions of another kind (f is a product). And that a polynomial is a product if the program returns the number 0: that says only that the certificate was refused.
- - What an answer other than these means. Program 08 has two more answers, `composite.0(⟨⟩)` and `unknown.0(⟨⟩)`, to questions of other kinds; nothing is proved about them. A refused certificate says nothing about the claim, and it need not end in `truth.0(⟨⟩)`: program 09 ends in `option.0(⟨⟩)` if the path is too long or names an edge that isn't there.
+-- What an answer other than these means. Program 08 has two more answers, `composite.0(⟨⟩)` and `unknown.0(⟨⟩)`, to questions of other kinds; nothing is proved about them. A refused certificate says nothing about the claim, and it need not end in `truth.0(⟨⟩)`: program 09 ends in `option.0(⟨⟩)` if the path is too long or names an edge that isn't there.
 -- What programs 09 and 10 do on inputs of another shape, and program 10 with a fourth field other than 0 (the equation with −1).
 -- How dear a run is, but for programs 06 (on two naturals) and 07; that the certificate can be found; that every prime has a certificate for program 08, or for program 10 that right rows exist for every d.
++- That every irreducible polynomial has a certificate for program 12: x⁷ − x − 1 has none, since its degree is above 6 and Eisenstein's test fails for it and for its shift. The answer `answer.0(⟨⟩)` of that program, to questions of another kind (f is a product). And that a polynomial is a product if the program returns the number 0: that says only that the certificate was rejected.
++- What the answers not named above mean. Program 08 has two more answers, `composite.0(⟨⟩)` and `unknown.0(⟨⟩)`, to questions of other kinds; nothing is proved about them. A rejected certificate says nothing about the claim, and the run need not end in `truth.0(⟨⟩)`: program 09 ends in `option.0(⟨⟩)` if the path is too long or names an edge that isn't there, and 13 with some wrong lists (`refusesTwice`).
 +- What program 09 does on inputs of another shape, and what the two other answers of program 10 mean, `pell.1(⟨⟩)` and `pell.2(⟨⟩)`, to questions with a fourth field other than 0 (the equation with −1).
-+- How dear a run is, but for programs 06 (on two naturals), 07 and 14 (with ways of the table's length); that the certificate can be found; that every prime has a certificate for program 08, or for program 10 that right rows exist for every d.
++- How dear a run is, but for programs 06 (on two naturals), 07 and 14 (with ways of the table's length), and for single inputs of the shelf; that the certificate can be found; that every prime has a certificate for program 08, or for program 10 that right rows exist for every d.
  
  `shelfShortestRun` leaves out two things that the program does check: that `path` has at most n − 1 edges, and that each of its numbers is one of an edge. (The theorem's `path` reads 0 as edge 1 and leaves out numbers that are too large.)
  
@@ -337,7 +340,7 @@ index 11b76a839589b6531f794a4d211a90ef0d03e4e6..5826f94c4ca70a3650a40b40ae71a6fc
 +    throwError "readDef and changeDef aren't the two definitions of 14 in a copy"
 +  logInfo m!"copies: the two definitions of 14 in another program are those of the theorems"
 diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
-index ad7ae2cdd4451a0012c5531bb5eb337aee927389..c570d6bac44d18ec166c3d1a9efc31acd5192056 100644
+index ad7ae2cdd4451a0012c5531bb5eb337aee927389..737bf3a534165816429c43d64abbb7f63746de07 100644
 --- a/reference/lean/E3-shelf/checks/check.py
 +++ b/reference/lean/E3-shelf/checks/check.py
 @@ -3,7 +3,7 @@
@@ -464,7 +467,7 @@ index ad7ae2cdd4451a0012c5531bb5eb337aee927389..c570d6bac44d18ec166c3d1a9efc31ac
 +    (hy : o.result = .returned (yes 1) ∨ o.result = .returned (yes 2)) : ∃ as c, x = question as c ∧ as.getLastD 0 = 1 ∧ ¬ Constant (as.map fun a : Int => (a : Rat)) ∧
 +      ∀ g h : List Int, IsProduct (as.map fun a : Int => (a : Rat)) (g.map fun a : Int => (a : Rat)) (h.map fun a : Int => (a : Rat)) →
 +        Constant (g.map fun a : Int => (a : Rat)) ∨ Constant (h.map fun a : Int => (a : Rat)) :=
-+  let ⟨as, c, e, h1, h2, h3⟩ := wholeRun σ x k o h hy; ⟨as, c, e, h1, h2, fun g h => h3 _ _⟩
++  let ⟨as, c, e, h1, h2, h3⟩ := wholeRun σ x k o h hy; ⟨as, c, e, h1, h2, fun _ _ => h3 _ _⟩
 +"""),
 +    ("a certificate of kind 2 for 12 needs no rows", "Shelf/Poly/Certificates.lean", "as.getLastD 0=1 ∧ rs≠[] ∧ as.length<8", "as.getLastD 0=1 ∧ True ∧ as.length<8"),
 +    ("the program of 13 in Lean lets a row hold a 2", "Shelf/Code/Program.lean", """(.lit ⟨"vecScan","s9"⟩ (.nat 1))""", """(.lit ⟨"vecScan","s9"⟩ (.nat 2))"""),

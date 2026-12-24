@@ -1,6 +1,6 @@
 diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..0d494a338201e2ba60aa4ad904c42de4e1e05aa0
+index 0000000000000000000000000000000000000000..2a78c4c9eccb4fc4163203d225b3d99a6d1e2439
 --- /dev/null
 +++ b/reference/lean/E4-shelf/README.md
 @@ -0,0 +1,114 @@
@@ -26,7 +26,7 @@ index 0000000000000000000000000000000000000000..0d494a338201e2ba60aa4ad904c42de4
 +
 +**Program 10.** The input is ⟨d, x, y, 0, a0, rows⟩, a row being three naturals.
 +
-+- If a run returns `pell.0(⟨⟩)`, then the input has this form, a0² < d < (a0+1)², the rows are the first period of the continued fraction of √d (`checkedRows` in `../E3-shelf/Shelf/Pell/Period.lean`), x and y are positive, x² = d·y² + 1, and every solution in naturals X, Y with Y > 0 has x ≤ X and y ≤ Y (`ShelfPell.smallestRun`). This holds for every input, allowance and schedule. The statement is word for word that of edition 3.
++- If a run returns `pell.0(⟨⟩)`, then the input has this form, a0² < d < (a0+1)², the rows are the first period of the continued fraction of √d (`checkedRows` in `../E3-shelf/Shelf/Pell/Period.lean`), x and y are positive, x² = d·y² + 1, and every solution in naturals X, Y with Y > 0 has x ≤ X and y ≤ Y (`ShelfPell.smallestRun`). This holds for every input, allowance and schedule. The statement is word for word that of edition 3 (there `everyRun`).
 +- If a0² < d < (a0+1)², the rows are the right first period, and x, y are the least solution, the program returns `pell.0(⟨⟩)` at some price, without a schedule (`acceptsLeast`).
 +
 +**Program 13.** The input is ⟨n, G, d, 0, witness, lower⟩. The *words* of the code are the sums of all choices of rows of G, place by place, with 1 + 1 = 0.
@@ -36,7 +36,7 @@ index 0000000000000000000000000000000000000000..0d494a338201e2ba60aa4ad904c42de4
 +
 +**Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
 +
-+Without a schedule, the edition lets 08 and 13 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares (`enters_prime`, `enters_code`), so 08 with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
++Without a schedule, the edition lets 08 and 13 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares or that are built in, which are `option`, `order` and `truth` (`enters_prime`, `enters_code`), so 08 with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
 +
 +## What a check may cost
 +
@@ -73,7 +73,7 @@ index 0000000000000000000000000000000000000000..0d494a338201e2ba60aa4ad904c42de4
 +
 +*Example.* n = 7 with g = 3 and the rows (2, 1, 3, leaf) and (3, 1, 2, node), where that node has g = 2 and the row (2, 1, 1, leaf). The largest number, 7, has 3 digits, the longest tuple 4 fields, also 3 digits: D = 3. L = 2, I = 2, R = 3. Work 102 + 2·161 + 2·2272 + 3·3111 = 14301, construction 7 + 2·11 + 2·161 + 3·209 = 978.
 +
-+For larger D, and for inputs that aren't questions about a prime, the formula is `bound` in `Shelf4/Cost/Size.lean`, 60 lines without a proof in them. The table was compared with it by machine.
++For larger D, and for inputs that aren't questions about a prime, the formula is `bound` in `Shelf4/Cost/Size.lean`; only the definitions there matter for it, not the theorems between them. The table was compared with it by machine.
 +
 +A smaller allowance may be enough too. An allowance is no measure of seconds or memory, and an evaluator has limits of its own.
 +
@@ -93,8 +93,8 @@ index 0000000000000000000000000000000000000000..0d494a338201e2ba60aa4ad904c42de4
 +
 +- Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
 +- That the programs in `data` compute what those of the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
-+- What an answer other than these means: `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, and `truth.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
-+- How dear programs 10 and 13 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
++- What an answer other than these means: `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
++- How dear programs 10 and 13 are, but for the inputs in the table above; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
 +
 +## What to read
 +
@@ -416,10 +416,10 @@ index 0000000000000000000000000000000000000000..6070959545bc306b545c1587e4667cf7
 +  logInfo m!"one definition: 13 differs from the program of edition 3 in xor only"
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..3abe62897b9bb3f328954e6665fe7eb5d536d134
+index 0000000000000000000000000000000000000000..9c4a860065881dc70ff13fbb771e45447c5ae95f
 --- /dev/null
 +++ b/reference/lean/E4-shelf/checks/check.py
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,199 @@
 +#!/usr/bin/env python3
 +"""The check of this folder: it builds without a warning, on Lean's three axioms, about the programs of its data folder.
 +
@@ -511,7 +511,24 @@ index 0000000000000000000000000000000000000000..3abe62897b9bb3f328954e6665fe7eb5
 +  let ⟨_, _, _, hu, _, ht, _⟩ := whole4 x hx k hk; hu o h ▸ ht
 +theorem LoomE4.Cost.enough_good : True := trivial
 +"""),
-+    ("the formula is larger than the page says, all proofs mended", "Shelf4/Cost/Size.lean", "  b+times s.counts.leaves c.leaf", "  ⟨0,0⟩+b+times s.counts.leaves c.leaf"),
++    ("the formula is larger than the page says, all proofs mended", ["Shelf4/Cost/Checked.lean", "Shelf4/Cost/EntryPrimeBound.lean", "Shelf4/Cost/QuoteRead.lean", "Shelf4/Cost/RootNonprime.lean", "Shelf4/Cost/RootPrimeMalformed.lean", "Shelf4/Cost/Size.lean", "Shelf4/Cost/Whole.lean", "Shelf4/Cost/WholePrice.lean", "Shelf4/Cost/Answer.lean"],
++     r"\b(bound|bound7|enough|enough_good|whole_returns)\b", r"\g<1>0", """
++namespace LoomE4.Cost
++open LoomE4.ShelfPrime
++def bound (x : Value) : Pair := ⟨(bound0 x).W + 1, (bound0 x).C⟩
++theorem smaller {x : Value} {k : Pair} (h : bound x ≤ k) : bound0 x ≤ k := ⟨Nat.le_trans (Nat.le_succ _) h.1, h.2⟩
++theorem larger {x : Value} {p : Pair} (h : p ≤ bound0 x) : p ≤ bound x := ⟨Nat.le_trans h.1 (Nat.le_succ _), h.2⟩
++theorem enough (x : Value) (hx : x.ok program = true) (k : Pair) (hk : bound x ≤ k) :
++    ∃ v o, Runs program none x k o ∧ (∀ o', Runs program none x k o' → o' = o) ∧ o.result = .returned v ∧ total o.trace ≤ bound x ∧
++      k = total o.trace + o.bal ∧ (v = yes ↔ ∃ n c, x = question n c ∧ Good n c) :=
++  let ⟨v, o, h1, h2, h3, h4, h5⟩ := enough0 x hx k (smaller hk); ⟨v, o, h1, h2, h3, larger h4, h5⟩
++theorem enough_good {n : Nat} {c : Value} (h : Good n c) (k : Pair) (hk : bound (question n c) ≤ k) :
++    ∃ o, Runs program none (question n c) k o ∧ o.result = .returned yes := enough_good0 h k (smaller hk)
++theorem bound7 : bound (question 7 cert7) = ⟨14302, 978⟩ := by decide +kernel
++theorem whole_returns (x : Value) (hx : x.ok program = true) : ∃ v p, Returns program x v p ∧ p ≤ bound x :=
++  let ⟨v, p, h, hp⟩ := whole_returns0 x hx; ⟨v, p, h, larger hp⟩
++end LoomE4.Cost
++"""),
 +    ("the length of a list doesn't count", "Shelf4/Cost/Size.lean", "    | .tuple fs => max (bits fs.length) (widths fs)", "    | .tuple fs => max 1 (widths fs)"),
 +    ("the rows for 10 may go on after the period", "../E3-shelf/Shelf/Pell/Period.lean", "r::r'::rs => rowOK d a0 u r ∧ 1<r.2.1 ∧ checkedRows", "r::r'::rs => rowOK d a0 u r ∧ 1≤r.2.1 ∧ checkedRows"),
 +    ("the theorem on 10 forgets that the rows are right, all proofs mended", "Shelf4/Pell/Acceptance.lean", "smallestRun", "wholeRun", """
