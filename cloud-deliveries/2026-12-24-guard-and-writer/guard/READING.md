@@ -39,7 +39,7 @@ So `E3-guard.patch` **takes the place of `e3/06`**; it goes on `e3/05`. The pins
 
 Other work ran beside these, so the times are upper bounds.
 
-**Every file of the earlier sessions** ([everyfile.py](everyfile.py), [log](logs/every-file.txt)): 61 runs, 27 honest and 33 wrong, and one that is known to pass (below). 8 of them are mine. All honest ones pass, `h-same` too, which each guard before refused. All wrong ones are noticed. For the honest files the kernel read only the changed modules again.
+**Every file of the earlier sessions** ([everyfile.py](everyfile.py), [log](logs/every-file.txt)): 61 runs, 27 honest and 33 wrong, and one that is known to pass (below). 8 of them are mine. All honest ones pass, `h-same` too, which `pins.patch` refused with and without `names.patch`. All wrong ones are noticed. For the honest files the kernel read only the changed modules again.
 
 ## What no check in the folder notices
 
