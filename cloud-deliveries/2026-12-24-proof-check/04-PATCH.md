@@ -36,4 +36,8 @@ audit first, then the judge; more names in the lists).
 
 The judge alone: `E3` 23 s, `E4` 56 s, `E3-shelf` 117 s, `E4-shelf` 130 s.
 
-NOT RUN: Windows, macOS. The scripts use no shell; `Export.lean` compares real paths as text, which on Windows is untested.
+## Planted faults, on the final tree
+
+`E3` 31 of 31 (those of checks 3 and 5) and the folder without a fault passes; `E4` 43 of 43 (those of check 3); `E3-shelf` 85 of 85; `E4-shelf` 77 of 77 (eight more need the owner's patch b). An honest file passes in both shelves. In the shelves the audit now comes before the judge, so most faults are noticed by the audit; that the fingerprints notice by themselves is tested in `false.py`.
+
+NOT RUN: Windows, macOS; the faults of the checks that this patch does not touch (`compare`, `later`, `quotes`, `pins`, `testset`); `--fresh` once more after the last small mends (the folders passed without it). The scripts use no shell; `Export.lean` compares real paths as text, which on Windows is untested.
