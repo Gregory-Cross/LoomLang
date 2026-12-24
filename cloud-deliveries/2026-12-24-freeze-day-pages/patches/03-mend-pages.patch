@@ -1,0 +1,101 @@
+diff --git a/README.md b/README.md
+index 73cc0a18c47cbe3a01fc3e774ed1747a18f13e8f..dae059dd63407d612a7b2bfca69c467f031e30b8 100644
+--- a/README.md
++++ b/README.md
+@@ -51,7 +51,7 @@ Apart from the two folders named below, the folders [playground](playground/READ
+ | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
+ | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+ | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+-| Specification ([docs/spec](docs/spec/README.md)) , [edition 3](compiler/m2/editions/E3/EDITION.md) and [edition 4](compiler/m2/editions/E4/EDITION.md) | The two editions are frozen ([3](compiler/m2/editions/E3/FREEZE.md), [4](compiler/m2/editions/E4/FREEZE.md)). The rest are drafts. |
++| Specification ([docs/spec](docs/spec/README.md)), [edition 3](compiler/m2/editions/E3/EDITION.md) and [edition 4](compiler/m2/editions/E4/EDITION.md) | The two editions are frozen ([3](compiler/m2/editions/E3/FREEZE.md), [4](compiler/m2/editions/E4/FREEZE.md)). The rest are drafts. |
+ | Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). They say nothing about the code of the evaluator or the compiler. |
+ 
+ **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.
+diff --git a/docs/spec/README.md b/docs/spec/README.md
+index 76c908dd8ed8cd56fb8d2a1ea70b75d4f55f1928..d7dbf8071e20d8b320c6adf30ed24b91af029549 100644
+--- a/docs/spec/README.md
++++ b/docs/spec/README.md
+@@ -2,6 +2,8 @@
+ 
+ **DRAFT.** The evaluator trial pages identify the standing of their rules and prices. The provenance table below identifies the historical draft files copied byte for byte from sealed review packages. The evaluator trial pages linked in the next paragraph carry their own source and edition information. Open owner choices stay open in the gap files; decided ones are listed in `docs/design/DECISIONS.md`. The historical evaluator and admission files listed below retain their original line endings.
+ 
++**The rules in force** are those of the frozen editions, [3](../../compiler/m2/editions/E3/EDITION.md) and [4](../../compiler/m2/editions/E4/EDITION.md). For products, divisions, shifts and operations on binary digits edition 4's own page counts, not the trial pages of this folder.
++
+ **Draft evaluator specification.** Under [DESIGN](../design/DESIGN.md), the [Add rule](evaluator/ADD.md) uses the current account wording. Its [outside-model run](evaluator/CASES-ADD.md) used the historical DESIGN edition identified in the import register. The [subtraction rule and cases](evaluator/SUB.md) have independent paper derivations and a finite outside-model receipt. The [multiplication](evaluator/MUL.md) and [wrong-kind arithmetic](evaluator/WRONG-KIND.md) rules have a [joint outside-model run](evaluator/CASES-MUL-KIND.md). The [top entry](evaluator/ENTRY.md), [literal read](evaluator/LITERAL.md) and [local read](evaluator/LOCAL.md) rules have their own [joint outside-model run](evaluator/CASES-ENTRY-READ.md). The [shift](evaluator/SHIFT.md) and [bitwise](evaluator/BITWISE.md) rules give the paired prices used in their [outside-model cases](evaluator/CASES-SHIFT-BITWISE.md). Project evaluator conformance remains NOT RUN for these draft rules. The [import register](evaluator/IMPORTS.md) fixes the two FORMAL clauses used in these trials. The [ordinary call](evaluator/CALL.md), [let forwarding](evaluator/LET.md) and [ordered arguments](evaluator/ARGS.md) rules have a [shared paper trial](evaluator/CASES-CALL-LET-ARGS.md). The [tuple formation](evaluator/TUPLE.md) and [case formation](evaluator/CASE.md) rules have [fixed Batch 4 trial inputs](evaluator/CASES-TUPLE-CASE.md). The [choice admission](evaluator/CHOICE.md) and [case analysis](evaluator/ANALYSIS.md) rules have [fixed Batch 6 trial inputs](evaluator/CASES-ANALYSIS-CHOICE.md). [Coverage and gaps](evaluator/COVERAGE-GAPS.md) describes each check. The [B21 coverage register](evaluator/B21-COVERAGE-REGISTER.md) binds the receipts and tracks open work.
+ 
+ **Additional draft evaluator trials.** Batch 16 covers [admission](evaluator/ADMISSION.md) and [evidence](evaluator/EVIDENCE.md) on [fixed inputs](evaluator/CASES-ADMISSION.md). Batch 14 covers [first match](evaluator/MATCH.md) and [unmatched calls](evaluator/UNMATCHED.md) on [fixed inputs](evaluator/CASES-MATCH.md). Batch 11 covers tuple [get](evaluator/GET.md) and [length](evaluator/LENGTH.md) on [fixed inputs](evaluator/CASES-GET-LENGTH.md). Scoped paper comparisons and PARTIAL outside evidence are recorded for [B16](evaluator/B21-COVERAGE-REGISTER.md#b16-row08), [B14](evaluator/B21-COVERAGE-REGISTER.md#b14-row08) and [B11](evaluator/B21-COVERAGE-REGISTER.md#b11-row08). Follow each row for its open controls. Project execution remains open.
+diff --git a/docs/start/CHECK-A-RECORD.md b/docs/start/CHECK-A-RECORD.md
+index 23c0e8cd794ec2a5e2545ad3ab13ebbe71e07bdc..d50b093f8cebad3b906cbca86492d0044217badd 100644
+--- a/docs/start/CHECK-A-RECORD.md
++++ b/docs/start/CHECK-A-RECORD.md
+@@ -1,5 +1,7 @@
+ # How to check an E3 record
+ 
++This page is about edition 3. A record of edition 4 (`a4-pair`) has other members in places: its rules are on [the edition's page](../../compiler/m2/editions/E4/EDITION.md) and in [its list of members](../../compiler/m2/editions/E4/MEMBERS.md).
++
+ A **start** describes a program, its input and the allowances for work and construction. A **record** is the sequence of JSON lines for one observer. A **Commit** pays for a step and publishes its effect. A **projection** is the last line of a run that reaches entry and finishes with a result, a cut, a failure or a stop of the schedule. A pre-entry report stands alone.
+ 
+ **Decide what you can claim.** Checking the shape of each line establishes only that shape. For exact agreement, predict each line from the start and what you have already verified. Get E3's own rule file (`descriptor.json`) and verify its digest independently, even if the producer supplies a matching copy. Keep separate evidence that output and cleanup succeeded. See E3-a, Domain and document, and E3-e, Observation and interruption.
+diff --git a/docs/start/LONG-LOOPS.md b/docs/start/LONG-LOOPS.md
+index 0f158e3a5c20c1e57b1c2aeb0a138596d9cf6685..faccb2360ad772c10b868d3d74b69c32a5413735 100644
+--- a/docs/start/LONG-LOOPS.md
++++ b/docs/start/LONG-LOOPS.md
+@@ -100,7 +100,7 @@ So carry what you have so far as a parameter. Give each value a parameter of its
+ 
+ **What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. The sum of 4 entries costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. So try 10 entries, then 100, before you choose the grant for 10,000.
+ 
+-**The record** is often longer than the 64 million bytes that the `run` command allows. You then get `No answer`, however large the grant. A line for one step takes some 2,500 bytes or more, so that is after about 25,000 steps, and one round of a loop has 10 to 30. This command counts the record in place of keeping it:
++**The record** is often longer than the 64 million bytes that the `run` command allows. You then get `No answer`, however large the grant. A line for one step takes some 2,500 bytes in loops like these, so that is after about 25,000 lines, and one round of the loops on this page writes 16 to 21. This command counts the record in place of keeping it:
+ 
+ ```sh
+ python3 docs/start/stream-loop.py ../loom-linux docs/start/loops/sum-2000.json
+diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
+index 22b25b320596f2b9856acb9a6169e131821af46e..f6f1a22a5abc47af961db24acdf5de50c9cae46b 100644
+--- a/docs/start/MESSAGES.md
++++ b/docs/start/MESSAGES.md
+@@ -59,7 +59,7 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ | `unbound local x at main.left at …` | Write the definition too: `main.x`. Other names: [the sheet](SHEET.md#names-in-local). |
+ | `… a unary entry with one offered handle only at …` | The definition that `entry` names takes one input, and `offered` holds one name. Put several values into one tuple and read them with `get`. |
+ | `argument count at …` | The call has more or fewer arguments than the definition has parameters. |
+-| `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
++| `unknown site form at …` | The first word of the expression is unknown. Add, sub, compare and the seven operations of edition 4 go into `prim`: `["prim", "mul", ["a", "b"]]`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
+ | `unknown pattern form at …` | A pattern begins with `"var"` or `"con"`. |
+ | `unknown E3 primitive at …` | You get this message, with E3 in it, under edition 4 too. If the word is `mul`, `divmod`, `shl`, `shr`, `and`, `or` or `xor`, write `a4-pair` as `profile`, under `descriptors` in `context`. If you stay with edition 3, use a loop as in [times.json](times.json). Any other word is misspelt: `prim` takes `add`, `sub`, `compare` and those seven. |
+ | `site main.left has two parents at …` | Two expressions use this site. Write a second one with the same content. |
+diff --git a/examples/README.md b/examples/README.md
+index 82e2e548fad1bab4666e2d44c6e77be59166a2eb..ac4b9c9bfcbd02efe10be96f4a3646b79fa952d1 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -35,7 +35,7 @@ It runs 15 programs with two inputs each and prints 30 lines like these:
+ | [12-irreducible-polynomial](12-irreducible-polynomial/README.md) | two kinds of certificate that a polynomial has no factors |
+ | [13-code-distance](13-code-distance/README.md) | the least distance of a binary code, by going through all words |
+ | [14-changing-table](14-changing-table/README.md) | a table with changes and reads at any place, kept as a tree with four branches at each fork |
+-| [15-divisible-by-three](15-divisible-by-three/README.md) | a machine with three states that call each other, in edition 4 |
++| [15-divisible-by-three](15-divisible-by-three/README.md) | a machine with three states that call each other, in [edition 4](../docs/start/SHEET.md#edition-4-seven-more-operations) |
+ 
+ ## What an answer of programs 08 to 13 means
+ 
+@@ -65,7 +65,7 @@ An input is a short form. `[5, 3]` is a tuple, and `{"case": "option", "number":
+ python3 examples/run.py 08-prime-proof-tree --records my-records
+ ```
+ 
+-With `--prepare` added and another new folder, it writes only the starts and needs no evaluator. Open one [in the browser](../docs/start/RUN.md#in-the-browser-on-any-system) with **Open a file** to step through it. That way needs only Python. It was tried on Linux only.
++With `--prepare` added and another new folder, it writes only the starts and needs no evaluator. Open one [in the browser](../docs/start/RUN.md#in-the-browser-on-any-system) with **Open a file** to step through it, but not one of program 15: the browser runs only edition 3. That way needs only Python. It was tried on Linux only.
+ 
+ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record has about one line for each step, and long ones. In our trials program 08 finished for every prime below 300, but not for 1009, and the second input of program 12 wrote 53 MiB. Beyond the limit the line says `No answer:`, whatever the allowance.
+ 
+diff --git a/reference/ocaml/README.md b/reference/ocaml/README.md
+index 4a2d9c0ed335c8c80fff0f591207562538b00ca6..aca2172c04b39468aa681f70cfd2ae8c5e78d018 100644
+--- a/reference/ocaml/README.md
++++ b/reference/ocaml/README.md
+@@ -89,6 +89,10 @@ The least completion of a turn's price is searched for at most 4,004 events. The
+ 
+ The sources, the site tables and both images have new identities in `run.py`. The bound records and probe diagnostics of the 12 suites are unchanged, and both new images reproduce them. No committed start declares a name with such a mark.
+ 
++## Edition 4
++
++The profile `a4-pair` adds seven operations: `mul`, `divmod`, `shl`, `shr`, `and`, `or` and `xor` ([edition 4](../../compiler/m2/editions/E4/EDITION.md)). Its tests are in [the edition's folder](../../compiler/m2/editions/E4/tests/README.md). They are no suite of `run.py`.
++
+ ## Case analysis and rules on edition 3
+ 
+ **PARTIAL, author evidence only.** The profile `a3b-pair` runs case analysis and definitions by rules, and every start on it has `meaning_manifest`. `start_context` of the other profiles is unchanged. A matched head reads through the arguments that the parameters hold and gives each of its variables a holder of its own. [Program start format](PROGRAM-INPUT.md)

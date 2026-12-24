@@ -1,0 +1,25 @@
+diff --git a/examples/test_bring.py b/examples/test_bring.py
+index 42f00152f79e524546129673585ce63620295647..9c44f0885ab304e7464a288bcd183ceef6bf1847 100644
+--- a/examples/test_bring.py
++++ b/examples/test_bring.py
+@@ -31,7 +31,7 @@ REFUSED += [("walk", *x) for x in (("cut off in the last number", "cut off", G[:
+     ("a name for two points", "one word", G + "name 1 A\nname 1 B\n", W), ("a name for no point", "larger than 3", G + "name 4 D\n", W), ("two starts", "start and end", G.replace("n 3 t", "n 3 s"), W), ("a fourth word", "start and end", G.replace("n 1 s", "n 1 s 5"), W), ("no end", "start and end", G.replace("n 3 t\n", ""), W), ("a header of another form", "first line", G.replace("p sp", "p max"), W), ("a second problem", "an edge is a line", G + G, W),
+     ("letters that look like digits", "ascii", G.replace("2 2\n", "2 ２\n"), W), ("two edges for one step of the path", "2 edges do", G.replace("3 2\n", "3 3\n", 1) + "a 1 2 9\n", W), ("a path along no edge", "0 edges do", G, {**W, "path": [1, 3]}),
+     ("a path from elsewhere", "begin with", G, {**W, "path": [2, 3]}), ("a distance missing", "3 entries", G, {**W, "from_start": [0, 2]}), ("true for a number", "whole number", G, {**W, "distance": True}), ("3.0 for a number", "whole number", G, {**W, "distance": 3.0}),
+-    ("a member too many", "exactly the members", G, {**W, "note": 1}), ("a member twice", "twice", G, '{"distance":3,"distance":4,"from_start":[0,2,3],"path":[1,2,3]}'), ("a solution that is no JSON", "no JSON", G, "[1,"), ("a list for a number", "whole number", G, {**W, "distance": [3]}), ("too many lines", "more than", G + "a 1 1 1\n" * 5000, W), ("a number of 400 digits", "300 digits", G.replace("2 2\n", "2 " + "9" * 400 + "\n"), W))]
++    ("a member too many", "exactly the members", G, {**W, "note": 1}), ("a member twice", "twice", G, '{"distance":3,"distance":4,"from_start":[0,2,3],"path":[1,2,3]}'), ("a solution that is no JSON", "no JSON", G, "[1,"), ("a list for a number", "whole number", G, {**W, "distance": [3]}), ("2.0 for a point of the path", "whole number", G, {**W, "path": [1, 2.0, 3]}), ("too many lines", "more than", G + "a 1 1 1\n" * 5000, W), ("a number of 400 digits", "300 digits", G.replace("2 2\n", "2 " + "9" * 400 + "\n"), W))]
+ def walks(r, count):
+     for _ in range(count):
+         n = r.randint(1, 5); E = [(r.randint(1, n), r.randint(1, n), r.randint(-1, 4)) for _ in range(r.randint(0, 7))]; s, t = r.randint(1, n), r.randint(1, n)
+@@ -73,6 +73,11 @@ def main():
+     bring.limit = keep
+     said = " ".join(made("walk", G.replace("3 2\n", "3 4\n", 1) + "a 2 1 2\na 3 1 7\nname 1 A\n", W)[2])
+     if "2 lead ONE way only: 2 > 3 costs 1, 3 > 1 A costs 7." not in said or "1 roads lead both ways for the same cost: 1 A = 2 costs 2." not in said: bad.append("walk: the edges are read back wrongly: " + said)
++    with tempfile.TemporaryDirectory() as t:                    # the command itself: it writes the file, says how it read it, and never writes over one
++        p, s, m = (Path(t) / x for x in "psm"); p.write_text(G); s.write_text(json.dumps(W)); command = [sys.executable, "-B", str(HERE / "bring.py"), "walk", str(p), str(s), str(m)]
++        a, b = (subprocess.run(command, capture_output=True, text=True) for _ in range(2))
++        if a.returncode or "Read as:" not in a.stdout or str(m) not in a.stdout or json.loads(m.read_text()) != bring.convert("walk", p, s)[1]: bad.append("the command didn't write what convert made")
++        if not b.returncode or "is there already" not in b.stderr: bad.append("the command wrote over a file")
+     print(f"1. {len(REFUSED)} files that must be refused: {len(REFUSED) - len(bad)} were")
+     jobs, r = [], random.Random(133)
+     for form in bring.FORMS:

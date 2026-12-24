@@ -1,0 +1,72 @@
+== 1-one-way: roads for both ways; two of them typed one way only. Claimed 15, true for the owner 9
+Read as:
+  6 points, counted from 1, and 14 edges. Start: 1. End: 4. Points without an edge: none.
+  2 lead ONE way only: 5 > 2 costs 3, 4 > 5 costs 2.
+  6 roads lead both ways for the same cost: 1 = 2 costs 4, 2 = 3 costs 6, 3 = 4 costs 5, 1 = 5 costs 9, 3 = 6 costs 7, 6 = 4 costs 1.
+  Claim: no walk from 1 to 4 costs less than 15, and the walk 1, 2, 3, 4 costs that.
+Is this your problem? Then:
+  python3 examples/run.py 09-shortest-walk --input work/eight/1-one-way.made.json
+--> 09-shortest-walk 1-one-way.made.json | Result: shortest.0(⟨15,0⟩) | 24108 work and 1562 construction | shown
+== 2-missing: one road forgotten, and the count of edges taken from the file. Claimed 11, true for the owner 9
+Read as:
+  6 points, counted from 1, and 14 edges. Start: 1. End: 4. Points without an edge: none.
+  0 lead ONE way only: none.
+  7 roads lead both ways for the same cost: 1 = 2 costs 4, 2 = 3 costs 6, 3 = 4 costs 5, 1 = 5 costs 9, 5 = 4 costs 2, 3 = 6 costs 7, 6 = 4 costs 1.
+  Claim: no walk from 1 to 4 costs less than 11, and the walk 1, 5, 4 costs that.
+Is this your problem? Then:
+  python3 examples/run.py 09-shortest-walk --input work/eight/2-missing.made.json
+--> 09-shortest-walk 2-missing.made.json | Result: shortest.0(⟨11,0⟩) | 23828 work and 1546 construction | shown
+== 3-digits: a cost of 2 typed as 20. Claimed 15, true for the owner 9
+Read as:
+  6 points, counted from 1, and 16 edges. Start: 1. End: 4. Points without an edge: none.
+  0 lead ONE way only: none.
+  8 roads lead both ways for the same cost: 1 = 2 costs 4, 2 = 3 costs 6, 3 = 4 costs 5, 1 = 5 costs 9, 5 = 4 costs 20, 2 = 5 costs 3, 3 = 6 costs 7, 6 = 4 costs 1.
+  Claim: no walk from 1 to 4 costs less than 15, and the walk 1, 2, 3, 4 costs that.
+Is this your problem? Then:
+  python3 examples/run.py 09-shortest-walk --input work/eight/3-digits.made.json
+--> 09-shortest-walk 3-digits.made.json | Result: shortest.0(⟨15,0⟩) | 26858 work and 1746 construction | shown
+== 4-swapped: start and end exchanged on a map with one-way roads. Claimed 5, true for the owner 3
+Read as:
+  4 points, counted from 1, and 6 edges. Start: 4. End: 1. Points without an edge: none.
+  6 lead ONE way only: 1 > 2 costs 1, 2 > 3 costs 1, 3 > 4 costs 1, 4 > 1 costs 9, 4 > 3 costs 2, 3 > 1 costs 3.
+  0 roads lead both ways for the same cost: none.
+  Claim: no walk from 4 to 1 costs less than 5, and the walk 4, 3, 1 costs that.
+Is this your problem? Then:
+  python3 examples/run.py 09-shortest-walk --input work/eight/4-swapped.made.json
+--> 09-shortest-walk 4-swapped.made.json | Result: shortest.0(⟨5,0⟩) | 11480 work and 708 construction | shown
+== 5-units: minutes for all roads but one, which is in hours (2 for 120). Claimed 52, true for the owner 75
+Read as:
+  4 points, counted from 1, and 8 edges. Start: 1. End: 4. Points without an edge: none.
+  0 lead ONE way only: none.
+  4 roads lead both ways for the same cost: 1 = 2 costs 30, 2 = 4 costs 45, 1 = 3 costs 2, 3 = 4 costs 50.
+  Claim: no walk from 1 to 4 costs less than 52, and the walk 1, 3, 4 costs that.
+Is this your problem? Then:
+  python3 examples/run.py 09-shortest-walk --input work/eight/5-units.made.json
+--> 09-shortest-walk 5-units.made.json | Result: shortest.0(⟨52,0⟩) | 14604 work and 928 construction | shown
+== 6-names: names given to the wrong numbers: Castle is 3, not 4. Claimed 3, true for the owner 2
+Read as:
+  4 points, counted from 1, and 8 edges. Start: 1 Harbour. End: 4 Castle. Points without an edge: none.
+  0 lead ONE way only: none.
+  4 roads lead both ways for the same cost: 1 Harbour = 2 costs 1, 2 = 3 costs 1, 3 = 4 Castle costs 5, 1 Harbour = 4 Castle costs 3.
+  Claim: no walk from 1 Harbour to 4 Castle costs less than 3, and the walk 1 Harbour, 4 Castle costs that.
+Is this your problem? Then:
+  python3 examples/run.py 09-shortest-walk --input work/eight/6-names.made.json
+--> 09-shortest-walk 6-names.made.json | Result: shortest.0(⟨3,0⟩) | 13629 work and 819 construction | shown
+== 7-long: a list of 79 edges with one slip, 30 for 3, that stands after the first forty. Claimed 60, true for the owner 60
+Read as:
+  40 points, counted from 1, and 79 edges. Start: 1. End: 40. Points without an edge: none.
+  3 lead ONE way only: 21 > 20 costs 3, 1 > 40 costs 60, 20 > 21 costs 30.
+  38 roads lead both ways for the same cost: 1 = 2 costs 3, 2 = 3 costs 3, 3 = 4 costs 3, 4 = 5 costs 3, 5 = 6 costs 3, 6 = 7 costs 3, 7 = 8 costs 3, 8 = 9 costs 3, 9 = 10 costs 3, 10 = 11 costs 3, 11 = 12 costs 3, 12 = 13 costs 3, 13 = 14 costs 3, 14 = 15 costs 3, 15 = 16 costs 3, 16 = 17 costs 3, 17 = 18 costs 3, 18 = 19 costs 3, 19 = 20 costs 3, 21 = 22 costs 3, 22 = 23 costs 3, 23 = 24 costs 3, 24 = 25 costs 3, 25 = 26 costs 3, 26 = 27 costs 3, 27 = 28 costs 3, 28 = 29 costs 3, 29 = 30 costs 3, 30 = 31 costs 3, 31 = 32 costs 3, 32 = 33 costs 3, 33 = 34 costs 3, 34 = 35 costs 3, 35 = 36 costs 3, 36 = 37 costs 3, 37 = 38 costs 3, 38 = 39 costs 3, 39 = 40 costs 3.
+  Claim: no walk from 1 to 40 costs less than 60, and the walk 1, 40 costs that.
+Is this your problem? Then:
+  python3 examples/run.py 09-shortest-walk --input work/eight/7-long.made.json
+--> 09-shortest-walk 7-long.made.json | No answer: stdout-cap | nothing shown | NOT COMPARED
+== 8-loss: a gain on a road (cost -4) typed without its sign. Claimed 9, true for the owner 7
+Read as:
+  4 points, counted from 1, and 4 edges. Start: 1. End: 4. Points without an edge: none.
+  4 lead ONE way only: 1 > 2 costs 5, 2 > 3 costs 4, 3 > 4 costs 6, 1 > 4 costs 9.
+  0 roads lead both ways for the same cost: none.
+  Claim: no walk from 1 to 4 costs less than 9, and the walk 1, 4 costs that.
+Is this your problem? Then:
+  python3 examples/run.py 09-shortest-walk --input work/eight/8-loss.made.json
+--> 09-shortest-walk 8-loss.made.json | Result: shortest.0(⟨9,0⟩) | 8703 work and 551 construction | shown
