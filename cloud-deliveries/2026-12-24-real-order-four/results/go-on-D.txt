@@ -1,0 +1,100 @@
+
+#### The window
+ M compiler/m2/development/stream_reference.py
+M  contrib/evaluator-rust/compare/evaluators.py
+M  docs/start/MESSAGES.md
+M  reference/ocaml/README.md
+MM reference/ocaml/run.py
+M  reference/ocaml/src/core.ml
+M  reference/ocaml/src/guard-sites.json
+M  reference/ocaml/src/json.ml
+M  reference/ocaml/src/nat.ml
+M  reference/ocaml/src/program-sites.json
+M  reference/ocaml/src/program.ml
+A  reference/ocaml/tests/kept.json
+A  reference/ocaml/tests/kept.py
+M  reference/ocaml/tools/source-gate/guard_tree.ml
+M  reference/ocaml/tools/source-gate/scope-rules.json
+bf2467a Add a page on long loops, a second set of tests and program 14
+>>> (table) git reset -q --hard
+>>> (table) Again $PRE
+
+#### D. The faster evaluator
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/0-probe" --probe; $LASTEXITCODE         # a path, then 0   [10:07:03]
+SCRATCH/s1/before/0-probe/build.json
+0
+>>> Put '06'; git write-tree                                              # 46fdce8ae1e690ff4e0a686bc5b618a5ee02adad   [10:07:07]
+46fdce8ae1e690ff4e0a686bc5b618a5ee02adad
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/1-regular"; $LASTEXITCODE               # built evaluator differs from the regular reference ..., then 1   [10:07:07]
+built evaluator differs from the regular reference. See SCRATCH/s1/before/1-regular/build.json
+1
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/1-probe" --probe; $LASTEXITCODE         # built evaluator differs from the probe reference ..., then 1   [10:07:10]
+built evaluator differs from the probe reference. See SCRATCH/s1/before/1-probe/build.json
+1
+>>> Py "$P/tools/pin.py" "$PRE/1-regular" "$PRE/1-probe"                  # four lines: regular, probe, run.py, written   [10:07:13]
+regular 2646768 14c3e159f536f3ede68db02604ac2d1ff91365a9678c268df3261bed4aff5d9b
+probe 3269264 3e0aebec5c474e25485a1df0d89073e23a091d9cfb07af9eccc68ff41f65d47b
+run.py 51cb55cdb40957b2ccecbc2e47aec767840688fbbb8021609626617b8e831fbc
+written
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/2-regular"; $LASTEXITCODE               # a path, then 0   [10:07:13]
+SCRATCH/s1/before/2-regular/build.json
+0
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$PRE/2-probe" --probe; $LASTEXITCODE         # a path, then 0   [10:07:15]
+SCRATCH/s1/before/2-probe/build.json
+0
+>>> Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0   [10:07:19]
+0
+>>> Py reference/ocaml/tools/source-gate/source_gate.py --sources "$PRE/2-probe" --base "$PRE/0-probe" --ocaml-root $TOOLS | Set-Content "$PRE/gate.json"; $LASTEXITCODE      # 0   [10:07:20]
+0
+>>> Py -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$PRE/gate.json"      # 0 2971   [10:07:36]
+0 2971
+>>> $ER = "$PRE/2-regular/evaluator.exe"; $EP = "$PRE/2-probe/evaluator.exe"; $T3 = 'compiler/m2/editions/E3/tests/run.py'   [10:07:36]
+>>> $HR = (Get-FileHash $ER).Hash.ToLower(); $HP = (Get-FileHash $EP).Hash.ToLower()   [10:07:36]
+>>> Py -I reference/ocaml/tests/kept.py $ER | Select-Object -Last 1       # PASS   [10:07:36]
+PASS
+>>> Py -I $T3 evaluator $ER $HR | Select-Object -Last 1                   # PASS   [10:07:51]
+PASS
+>>> Py -I $T3 evaluator $ER $HR renamed | Select-Object -Last 1           # PASS, renamed   [10:07:53]
+PASS, renamed
+>>> Py -I $T3 evaluator $EP $HP --probe | Select-Object -Last 1           # PASS, probe   [10:07:56]
+PASS, probe
+>>> Py -I $T3 evaluator $EP $HP --probe renamed | Select-Object -Last 1   # PASS, probe, renamed   [10:08:01]
+PASS, probe, renamed
+>>> $SUITES = (Py -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13   [10:08:06]
+13
+>>> foreach ($S in $SUITES) { foreach ($K in 'regular', 'probe') { Py reference/ocaml/run.py run --build "$PRE/2-$K" --out "$PRE/s-$K-$S" --suite $S | Out-Null; if ($LASTEXITCODE) { "FAILED $K $S" } } }      # nothing   [10:08:06]
+>>> Py contrib/second-set/run.py '--' $ER | Select-Object -Last 1         # PASS: 140 of 140 runs match, 140 in the set   [10:08:18]
+PASS: 140 of 140 runs match, 140 in the set
+>>> (Py examples/run.py all --evaluator $ER | Select-String '\| MATCH$' -CaseSensitive).Count      # a NOTE that this wasn't tried on Windows, then 28   [10:08:22]
+28
+>>> Push-Location contrib/second-set; Py test_runner.py; $LASTEXITCODE; Pop-Location               # Ran 15 tests, OK, 0   [10:08:28]
+test_a_damaged_set_runs_nothing (__main__.Tests.test_a_damaged_set_runs_nothing) ... ok
+test_a_renewed_digest_does_not_help (__main__.Tests.test_a_renewed_digest_does_not_help)
+Somebody empties the set, or adds, repeats or drops a line, and writes the new digest into run.py. ... ok
+test_bad_exit (__main__.Tests.test_bad_exit) ... ok
+test_cli_failure_codes (__main__.Tests.test_cli_failure_codes) ... ok
+test_crlf (__main__.Tests.test_crlf) ... ok
+test_early (__main__.Tests.test_early) ... ok
+test_only_the_whole_set_passes (__main__.Tests.test_only_the_whole_set_passes) ... ok
+test_public_is_never_a_pass (__main__.Tests.test_public_is_never_a_pass) ... ok
+test_public_line (__main__.Tests.test_public_line) ... ok
+test_size_limit (__main__.Tests.test_size_limit) ... ok
+test_space_and_quote (__main__.Tests.test_space_and_quote) ... ok
+test_stderr (__main__.Tests.test_stderr) ... ok
+test_time_limit (__main__.Tests.test_time_limit) ... ok
+test_unknown_case_refuses (__main__.Tests.test_unknown_case_refuses) ... ok
+test_unlaunchable (__main__.Tests.test_unlaunchable) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.688s
+
+OK
+0
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py; git status --short | Where-Object { $_ -cnotmatch '^[AM]  ' }      # nothing   [10:08:29]
+>>> Commit 'evaluator'                                                    # committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [10:08:29]
+committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+>>> '07', '08', '09', '10', '11', '12', '13', '14' | ForEach-Object { Put $_ }; Commit 'proofs'              # committed proofs b895186 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [10:08:29]
+committed proofs b895186 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+>>> Put 'more'; Commit 'more'                                             # committed more 8940013 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [10:08:30]
+committed more 8940013 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+exit 0

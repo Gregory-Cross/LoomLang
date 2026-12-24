@@ -18,7 +18,7 @@ INFERENCE, all of it: nobody has seen these on Windows. In every other case: sto
 | 3, its number | another one than 2,863 | if in scope is 0, no fault by itself. The owner decides on the number |
 | 4, compiled tests | a test ends at once, and GCC says nothing | `cc1.exe` doesn't find its DLLs. `$env:PATH += ";$TOOLS\msys64\mingw64\bin"`, rename the folder and its `.txt`, the line again |
 | 4, `a1_hand`, `a1_jumps` | a right text is refused | the pinned GCC writes it in another way. Stop and send the text |
-| 4, `test_a1_import`, `gate_trial` | not 0 | they can't run on Linux at all, so nobody has seen them after these patches. Stop |
+| 4, `test_a1_import`, `gate_trial`, `long_rows` | not 0, or another count of bytes | they can't run on Linux at all, so nobody has seen them after these patches. Stop |
 | 4, rows with a plan | a page fault, or a stop below `D` | **stops the push**, whatever else passed |
 | E and 5, Lean | `lake` isn't found, or no toolchain | `elan toolchain install leanprover/lean4:v4.34.0`, a new window |
 | E and 5, Lean | it ends without a word, or `out of memory` | less than 2.5 GB free. Close programs, no native build beside it, again |

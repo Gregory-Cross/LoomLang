@@ -1,0 +1,67 @@
+
+#### The window
+0dbeec9 Pin the definitions under the theorems on programs 06, 08, 09 and 10 too
+86dd6df Prove what the yes of programs 06, 08, 09 and 10 of the shelf means
+0cdf422 Make the reference evaluator faster and let it need less memory
+bf2467a Add a page on long loops, a second set of tests and program 14
+>>> (table) Again $WORK
+
+#### 0. Edition 4: check
+>>> Py --version                                                          # Python 3.12 or later: check_pins.py needs it   [10:08:36]
+Python 3.13.18
+>>> git status --porcelain                                                # nothing   [10:08:36]
+>>> $BASE = git rev-parse HEAD; $BASE                                     # 40 characters. "Back" needs them   [10:08:36]
+0dbeec92db397799a9c909b7dae7b3394abe3197
+>>> Set-Content "$ROOT/base.txt" $BASE                                    # so that a new window knows it   [10:08:36]
+>>> New-Item -ItemType Directory $WORK -Force | Out-Null   [10:08:36]
+>>> Sums "$P/$FORM"                                                       # 8 OK   [10:08:36]
+8 OK
+>>> Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [10:08:36]
+8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+>>> Test-Path $TOOLS                                          # True. The path must have no space   [10:08:36]
+True
+>>> New-Item -ItemType Directory $W, $N | Out-Null   [10:08:36]
+>>> git clone -q . $M; git -C $M checkout -q $BASE; $LASTEXITCODE                                  # 0   [10:08:36]
+0
+>>> Py compiler/check_pins.py; $LASTEXITCODE                                                       # last line 0. If not, it isn't the patches: stop   [10:08:38]
+repo {'outside, not judged': 250, 'equal': 210, 'inventory': 152} all inside pins equal, none unresolved
+0
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/main-probe" --probe; $LASTEXITCODE        # last line 0. The source gate compares with it   [10:08:38]
+SCRATCH/s1/four/w/main-probe/build.json
+0
+>>> Py compiler/m2/development/test_a1_import.py; $LASTEXITCODE                                    # last line 0   [10:08:41]
+F
+======================================================================
+FAIL: test_orders (__main__.Import.test_orders) [the comparer writes an E3 image, after the launcher]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "SCRATCH/s1/repo/compiler/m2/development/test_a1_import.py", line 82, in test_orders
+    self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '')
+
+First differing element 0:
+1
+0
+
+- (1, '')
+?  ^
+
++ (0, '')
+?  ^
+ : Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+    import launcher, machine
+  File "SCRATCH/s1/repo/compiler/m2/machine/launcher.py", line 3, in <module>
+    from live_channel import Channel
+  File "SCRATCH/s1/repo/compiler/m2/machine/live_channel.py", line 5, in <module>
+    import _winapi
+ModuleNotFoundError: No module named '_winapi'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.666s
+
+FAILED (failures=1)
+1
+exit 0

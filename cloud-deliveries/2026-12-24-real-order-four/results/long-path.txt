@@ -1,0 +1,48 @@
+
+#### The window
+
+#### A. Clone and fetch
+>>> New-Item -ItemType Directory $ROOT, $PRE | Out-Null   [09:53:24]
+>>> git clone -q --branch main https://github.com/Gregory-Cross/LoomLang.git $REPO; Set-Location $REPO   [09:53:24]
+>>> git rev-parse HEAD                                                    # c6ef29ca759246421c4fe2946d47aae9620f1528. Another one: main has moved, stop   [09:53:25]
+c6ef29ca759246421c4fe2946d47aae9620f1528
+>>> git fetch -q origin $BRANCH; $A = git rev-parse FETCH_HEAD; $A        # 40 characters   [09:53:25]
+1410f31e3dc0a33d038330dbbaa87f491c721d62
+>>> git archive --format=zip -o "$ROOT/d.zip" $A $DIR; $LASTEXITCODE      # 0   [09:53:25]
+0
+>>> Py -m zipfile -e "$ROOT/d.zip" "$ROOT/d"; $LASTEXITCODE               # 0   [09:53:25]
+0
+>>> Sums "$P/before"                                                      # 30 OK   [09:53:25]
+30 OK
+>>> Sums "$P/$FORM"                                                       # 8 OK   [09:53:25]
+8 OK
+>>> Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b   [09:53:25]
+8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
+
+#### B. Name and address for the commits
+>>> git log -5 --format='%an | %ae' | Sort-Object -Unique   [09:53:25]
+Claude A (Coordinator) | claude-a@loom.invalid
+Claude Eng (Installer) | claude-eng@loom.invalid
+>>> $WhoName = 'Claude A (Coordinator)'   [09:53:25]
+>>> $WhoMail = 'claude-a@loom.invalid'   [09:53:25]
+>>> foreach ($Who in 'user', 'author', 'committer') { git config "$Who.name" $WhoName; git config "$Who.email" $WhoMail }      # nothing   [09:53:25]
+>>> git config user.useConfigOnly true; git config commit.gpgsign false   # nothing   [09:53:25]
+>>> foreach ($V in 'GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT') { git var $V; @(git log $MAIN --format='%ae%n%ce') -ccontains ((git var $V) -replace '^.*<(.*)>.*$', '$1') }      # twice your name and address, each followed by True. With False don't go on: do B again   [09:53:25]
+Claude A (Coordinator) <claude-a@loom.invalid> 1798106005 +0000
+True
+Claude A (Coordinator) <claude-a@loom.invalid> 1798106006 +0000
+True
+
+#### C. The shelf
+>>> '01', '02', '03', '05' | ForEach-Object { Put $_ }; git write-tree    # 83b67c04b6603b5fa468591e1ad50a55d9e33654   [09:53:26]
+83b67c04b6603b5fa468591e1ad50a55d9e33654
+>>> Commit 'shelf'                                                        # committed shelf eea7147 a036be5 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b   [09:53:26]
+committed shelf eea7147 a036be5 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
+
+#### D. The faster evaluator
+>>> Put '06'; git write-tree                                              # 46fdce8ae1e690ff4e0a686bc5b618a5ee02adad   [09:53:26]
+46fdce8ae1e690ff4e0a686bc5b618a5ee02adad
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py; git status --short | Where-Object { $_ -cnotmatch '^[AM]  ' }      # nothing   [09:53:26]
+>>> Commit 'evaluator'                                                    # committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [09:53:26]
+committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+exit 0

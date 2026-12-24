@@ -1,0 +1,113 @@
+
+#### The window
+
+#### A. Clone and fetch
+>>> New-Item -ItemType Directory $ROOT, $PRE | Out-Null   [09:45:07]
+>>> git clone -q --branch main https://github.com/Gregory-Cross/LoomLang.git $REPO; Set-Location $REPO   [09:45:07]
+>>> git rev-parse HEAD                                                    # c6ef29ca759246421c4fe2946d47aae9620f1528. Another one: main has moved, stop   [09:45:08]
+c6ef29ca759246421c4fe2946d47aae9620f1528
+>>> git fetch -q origin $BRANCH; $A = git rev-parse FETCH_HEAD; $A        # 40 characters   [09:45:08]
+5e05bf3c61c052eae0ce3f8292c9e6aff97d60db
+>>> git archive --format=zip -o "$ROOT/d.zip" $A $DIR; $LASTEXITCODE      # 0   [09:45:08]
+0
+>>> Py -m zipfile -e "$ROOT/d.zip" "$ROOT/d"; $LASTEXITCODE               # 0   [09:45:08]
+0
+>>> Sums "$P/before"                                                      # 30 OK   [09:45:08]
+30 OK
+>>> Sums "$P/$FORM"                                                       # 8 OK   [09:45:09]
+8 OK
+>>> Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b   [09:45:09]
+8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
+
+#### B. Name and address for the commits
+>>> git log -5 --format='%an | %ae' | Sort-Object -Unique   [09:45:09]
+Claude A (Coordinator) | claude-a@loom.invalid
+Claude Eng (Installer) | claude-eng@loom.invalid
+>>> $WhoName = 'Claude A (Coordinator)'   [09:45:09]
+>>> $WhoMail = 'claude-a@loom.invalid'   [09:45:09]
+>>> foreach ($Who in 'user', 'author', 'committer') { git config "$Who.name" $WhoName; git config "$Who.email" $WhoMail }      # nothing   [09:45:09]
+>>> git config user.useConfigOnly true; git config commit.gpgsign false   # nothing   [09:45:09]
+>>> foreach ($V in 'GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT') { git var $V; @(git log $MAIN --format='%ae%n%ce') -ccontains ((git var $V) -replace '^.*<(.*)>.*$', '$1') }      # twice your name and address, each followed by True. With False don't go on: do B again   [09:45:09]
+Claude A (Coordinator) <claude-a@loom.invalid> 1798105509 +0000
+True
+Claude A (Coordinator) <claude-a@loom.invalid> 1798105509 +0000
+True
+
+#### C. The shelf
+>>> '01', '02', '03', '05' | ForEach-Object { Put $_ }; git write-tree    # 83b67c04b6603b5fa468591e1ad50a55d9e33654   [09:45:09]
+83b67c04b6603b5fa468591e1ad50a55d9e33654
+>>> Commit 'shelf'                                                        # committed shelf eea7147 a036be5 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b   [09:45:09]
+committed shelf eea7147 a036be5 8be06e3 1dc8510 beb58f4 bb9c1c3 45e621b
+
+#### D. The faster evaluator
+>>> Put '06'; git write-tree                                              # 46fdce8ae1e690ff4e0a686bc5b618a5ee02adad   [09:45:09]
+46fdce8ae1e690ff4e0a686bc5b618a5ee02adad
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py; git status --short | Where-Object { $_ -cnotmatch '^[AM]  ' }      # nothing   [09:45:10]
+>>> Commit 'evaluator'                                                    # committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [09:45:10]
+committed evaluator eea7147 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+
+#### E. The proofs
+>>> '07', '08', '09', '10', '11', '12', '13', '14' | ForEach-Object { Put $_ }; Commit 'proofs'              # committed proofs b895186 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [09:45:10]
+committed proofs b895186 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+>>> Put 'more'; Commit 'more'                                             # committed more 8940013 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [09:45:10]
+committed more 8940013 6a8fb76 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+>>> Set-Location "$REPO/reference/lean/E3"   [09:45:10]
+>>> foreach ($C in 'quotes', 'pins', 'build', 'compare') { Py "checks/$C.py" *> "$PRE/lean-$C.txt"; "$C exit $LASTEXITCODE" }      # four times exit 0   [09:45:10]
+quotes exit 0
+pins exit 0
+build exit 0
+compare exit 0
+>>> Set-Location "$REPO/reference/lean/E3-shelf"   [09:46:51]
+>>> Py checks/check.py; $LASTEXITCODE                                     # among others: build: passed; four lines "is that of the theorems"; kernel again: 40 files passed; at last 0   [09:46:51]
+build: passed in 102 s
+axioms: 965 theorems of this folder, with those that Lean generates; none rests on more than [propext,
+ Classical.choice,
+ Quot.sound]
+program: 10-pell-least-solution is that of the theorems, 9 definitions
+program: 09-shortest-walk is that of the theorems, 25 definitions
+program: 06-check-a-double is that of the theorems, 1 definitions
+program: 08-prime-proof-tree is that of the theorems, 12 definitions
+audit: passed
+kernel again: 40 files passed
+0
+>>> Py checks/check.py --faults | Select-Object -Last 1                   # 21 of 21 faults noticed   [09:49:15]
+21 of 21 faults noticed
+>>> Set-Location $REPO; git status --porcelain                            # nothing   [09:53:04]
+
+#### 0. Edition 4: check
+>>> Py --version                                                          # Python 3.12 or later: check_pins.py needs it   [09:53:04]
+Python 3.13.18
+>>> git status --porcelain                                                # nothing   [09:53:04]
+>>> $BASE = git rev-parse HEAD; $BASE                                     # 40 characters. "Back" needs them   [09:53:04]
+444e2411bb6439485dbac038fd8054cafbd609ee
+>>> Set-Content "$ROOT/names.txt" $BASE, $A                               # so that a new window knows them   [09:53:04]
+>>> New-Item -ItemType Directory $WORK | Out-Null   [09:53:04]
+>>> Sums "$P/$FORM"                                                       # 8 OK   [09:53:04]
+8 OK
+>>> Names                                                                 # 8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c   [09:53:04]
+8be06e3 1dc8510 beb58f4 bb9c1c3 ef6cf1c
+
+#### 1. The patches
+>>> Step '1-evaluator' 'Teach the reference evaluator the seven operations of a4-pair, at the prices of edition 4' ($COMPARE + $PLAN)   [09:53:04]
+committed 1-evaluator 8be06e3 1dc8510 beb58f4 bb9c1c3 69f7669
+>>> Step '2-edition' 'Add edition 4: its page, members, division, descriptor and test set' ($SET + $PLAN + $SHAPES)   [09:53:06]
+committed 2-edition b0f96aa 1dc8510 beb58f4 bb9c1c3 69f7669
+>>> Step '3-compiler' 'Let compiled programs of a4-pair do the seven operations' ($WHOLE + $TABLES + $SHAPES + $COMPARE + $OLDGATE)   [09:53:55]
+committed 3-compiler b0f96aa 0691adc f44a889 2f95dd3 69f7669
+>>> Step '4-judges' 'Teach the comparers, the long rows and the gate to judge edition 4 as its page does' ($COMPARE + $GATE + "$D/broken_off_test.py")   [09:55:00]
+committed 4-judges b0f96aa fce6078 f44a889 d90c98a 69f7669
+>>> Step '5-last-place' 'Let a compiled program of a4-pair hand over a call of another definition in last place' ($SET + $WHOLE + $TABLES + $SHAPES + $COMPARE + $GATE + "$D/broken_off_test.py")   [09:55:18]
+committed 5-last-place 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> Step '6-design' 'Enter the decisions on edition 4 in the design and the register'   [09:57:10]
+committed 6-design 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> Step '7-lean' 'Add the Lean text of edition 4'   [09:57:10]
+committed 7-lean 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> Step '8-old-gaps' 'Add a kept test of edition 3 for what its frozen set cannot see'   [09:57:10]
+committed 8-old-gaps 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> git rev-parse "${BASE}^{commit}"; git diff --stat "$BASE" -- :/compiler/m2/editions/E1 :/compiler/m2/editions/E2 :/compiler/m2/editions/E3      # 40 characters, then nothing   [09:57:10]
+444e2411bb6439485dbac038fd8054cafbd609ee
+>>> Select-String -Path "$E4/*.md" -Pattern PROPOSED -CaseSensitive                                        # nothing   [09:57:10]
+>>> git rev-list --count "$BASE..HEAD"                                                                     # 8   [09:57:10]
+8
+>>> Select-String -Path docs/design/*.md -Pattern 'RECORD NAME' -CaseSensitive                              # nothing   [09:57:10]
+exit 0

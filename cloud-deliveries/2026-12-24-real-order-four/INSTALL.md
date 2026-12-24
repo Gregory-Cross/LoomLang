@@ -337,7 +337,7 @@ Needs `elan` and 2.5 GB of free memory. It shares no file with the rest, so it c
 Set-Location "$REPO/reference/lean/E4"
 foreach ($C in 'quotes', 'pins', 'build', 'compare', 'later', 'edition3', 'testset') { Py "checks/$C.py" *> "$N/lean-$C.txt"; "$C exit $LASTEXITCODE" }      # seven times exit 0. `build` takes some minutes
 lake env lean checks/Statements.lean; $LASTEXITCODE                                             # statements: 740, the pinned ones. 0
-lake build '@loomE3/LoomE3'; $LASTEXITCODE; lake env lean checks/Beside.lean; $LASTEXITCODE      # twice 0
+lake build '@loomE3/LoomE3'; $LASTEXITCODE; lake env lean checks/Beside.lean; $LASTEXITCODE      # twice 0. The second prints lists of names, and thirty of LoomE3.Pell as new: that is right
 Set-Location $REPO
 ```
 

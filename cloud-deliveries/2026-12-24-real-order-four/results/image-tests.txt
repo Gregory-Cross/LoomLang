@@ -1,0 +1,147 @@
+
+#### The window
+28257b1 Add the run sheet, which keeps a run together with its start
+4ac8635 Name the two images of the evaluator of edition 4
+3effdab Add a kept test of edition 3 for what its frozen set cannot see
+afb7a51 Add the Lean text of edition 4
+9118750 Enter the decisions on edition 4 in the design and the register
+4dbca03 Let a compiled program of a4-pair hand over a call of another definition in last place
+f7ca2d9 Teach the comparers, the long rows and the gate to judge edition 4 as its page does
+b33b02a Let compiled programs of a4-pair do the seven operations
+0965ce5 Add edition 4: its page, members, division, descriptor and test set
+b1213b4 Teach the reference evaluator the seven operations of a4-pair, at the prices of edition 4
+af6dca9 Pin the definitions under the theorems on programs 06, 08, 09 and 10 too
+b4d3120 Prove what the yes of programs 06, 08, 09 and 10 of the shelf means
+ee7a1f5 Make the reference evaluator faster and let it need less memory
+8614d8f Add a page on long loops, a second set of tests and program 14
+
+#### 4. What the PC still has to run, before the push
+>>> foreach ($T in 'a1_hand', 'a1_offer', 'a1_rules', 'a1_jumps') { Py "$D/$T.py" "$N/$T" *> "$N/$T.txt"; "$T exit $LASTEXITCODE" }      # four times exit 0   [10:04:01]
+a1_hand exit 0
+a1_offer exit 0
+a1_rules exit 0
+a1_jumps exit 0
+>>> Py "$D/test_a1_import.py"; $LASTEXITCODE                                                        # last line 0   [10:06:31]
+F
+======================================================================
+FAIL: test_orders (__main__.Import.test_orders) [the comparer writes an E3 image, after the launcher]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "SCRATCH/s2/repo/compiler/m2/development/test_a1_import.py", line 82, in test_orders
+    self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, '') != (0, '')
+
+First differing element 0:
+1
+0
+
+- (1, '')
+?  ^
+
++ (0, '')
+?  ^
+ : Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+    import launcher, machine
+  File "SCRATCH/s2/repo/compiler/m2/machine/launcher.py", line 3, in <module>
+    from live_channel import Channel
+  File "SCRATCH/s2/repo/compiler/m2/machine/live_channel.py", line 5, in <module>
+    import _winapi
+ModuleNotFoundError: No module named '_winapi'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.588s
+
+FAILED (failures=1)
+1
+>>> foreach ($T in 'a4_set', 'a4_compared', 'a4_ends', 'a4_storage', 'e3_gaps', 'a1_deep', 'a1_frames', 'profile_names', 'a1_case', 'a1_order', 'a1_form', 'a1_kinds', 'a1_log', 'a1_analysis', 'a1_compared', 'e3_offer', 'e3_shared', 'e3_stops', 'runtime_finds') { Py "$D/$T.py" "$N/$T" *> "$N/$T.txt"; "$T exit $LASTEXITCODE" }      # nineteen times exit 0   [10:06:33]
+a4_set exit 0
+a4_compared exit 0
+a4_ends exit 0
+a4_storage exit 0
+e3_gaps exit 0
+a1_deep exit 0
+a1_frames exit 0
+profile_names exit 0
+a1_case exit 0
+a1_order exit 0
+a1_form exit 0
+a1_kinds exit 0
+a1_log exit 0
+a1_analysis exit 0
+a1_compared exit 0
+e3_offer exit 0
+e3_shared exit 0
+e3_stops exit 0
+runtime_finds exit 0
+>>> Get-Content "$N/a4_set.txt" -Tail 1                                                             # "match": 2492, "incomplete": 12, "refused": 730, "no image": 12, "only reported": 126, "failed": []   [10:11:49]
+{"documents": 843, "runs": {"match": 2492, "incomplete": 12, "refused": 730, "no image": 12, "only reported": 126}, "failed": []}
+>>> Py "$P/tools/older.py" $M . "$N/older"; $LASTEXITCODE                                           # "as expected 12 profiles, both modes", then 0   [10:11:49]
+a1-add-pair the same 
+a2-pair the same 
+a2-tuple-pair the same 
+a3a-pair differs in m1_records.c, m1_runtime.c 
+a3b-pair differs in m1_records.c, m1_runtime.c, program.c 
+b13-pair the same 
+b2-pair the same 
+b3-pair the same 
+b4-pair the same 
+b8-pair the same 
+unknown-pair the same 
+unregistered the same 
+as expected 12 profiles, both modes
+0
+>>> Py "$D/gate_trial.py" stand-in "$N/trial"; $LASTEXITCODE                                        # last line 0   [10:12:34]
+Traceback (most recent call last):
+  File "SCRATCH/s2/repo/compiler/m2/development/gate_trial.py", line 328, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ~~~~^^^^^^^^^^^^^^
+  File "SCRATCH/s2/repo/compiler/m2/development/gate_trial.py", line 318, in main
+    rows = [dict(case=name, failed=[k for k, ok in seen.items() if ok is not True], seen=seen) for name, seen in modes[argv[0], len(argv)](root, *argv[2:])]
+                                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "SCRATCH/s2/repo/compiler/m2/development/gate_trial.py", line 93, in stand_in
+    import a1_e2_rows as E
+  File "SCRATCH/s2/repo/compiler/m2/development/a1_e2_rows.py", line 13, in <module>
+    import a1_sparse as S
+  File "SCRATCH/s2/repo/compiler/m2/development/a1_sparse.py", line 117, in <module>
+    import live_channel
+  File "SCRATCH/s2/repo/compiler/m2/machine/live_channel.py", line 5, in <module>
+    import _winapi
+ModuleNotFoundError: No module named '_winapi'
+1
+>>> Py "$D/long_rows.py" "$P/long/divides.json" "$N/divides" "$W/regular2"                          # 4 rows of divides: 140920402 and 141128520 bytes , 52013 records, end [10, 54013, 16010], ...   [10:12:34]
+Traceback (most recent call last):
+  File "SCRATCH/s2/repo/compiler/m2/development/long_rows.py", line 171, in <module>
+    main()
+    ~~~~^^
+  File "SCRATCH/s2/repo/compiler/m2/development/long_rows.py", line 157, in main
+    stream_compare.setup(HERE.parent)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "SCRATCH/s2/repo/compiler/m2/development/stream_compare.py", line 45, in setup
+    import launcher, compare
+  File "SCRATCH/s2/repo/compiler/m2/machine/launcher.py", line 3, in <module>
+    from live_channel import Channel
+  File "SCRATCH/s2/repo/compiler/m2/machine/live_channel.py", line 5, in <module>
+    import _winapi
+ModuleNotFoundError: No module named '_winapi'
+>>> Py "$D/long_rows.py" "$P/long/never-divides.json" "$N/never" "$W/regular2"                      # 4 rows of never-divides: 148112924 and 148329038 bytes, 54012 records, end [11, 48010, 18011], ...   [10:12:34]
+Traceback (most recent call last):
+  File "SCRATCH/s2/repo/compiler/m2/development/long_rows.py", line 171, in <module>
+    main()
+    ~~~~^^
+  File "SCRATCH/s2/repo/compiler/m2/development/long_rows.py", line 157, in main
+    stream_compare.setup(HERE.parent)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "SCRATCH/s2/repo/compiler/m2/development/stream_compare.py", line 45, in setup
+    import launcher, compare
+  File "SCRATCH/s2/repo/compiler/m2/machine/launcher.py", line 3, in <module>
+    from live_channel import Channel
+  File "SCRATCH/s2/repo/compiler/m2/machine/live_channel.py", line 5, in <module>
+    import _winapi
+ModuleNotFoundError: No module named '_winapi'
+>>> $DIG = 'f304b2ce1c0cff7a', 'df0fe549eafc3324', 'f2b3de681de3a5cf', 'aa653389db2da2d6'   [10:12:35]
+>>> Select-String -Path "$N/divides/CONTROLS.json", "$N/never/CONTROLS.json" -Pattern $DIG -SimpleMatch | Measure-Object | ForEach-Object Count      # 8   [10:12:35]
+THROWN: Cannot find path 'SCRATCH/s2/four/n/divides/CONTROLS.json' because it does not exist.
+exit 0

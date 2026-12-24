@@ -1,0 +1,315 @@
+
+#### The window
+ M compiler/m2/development/stream_reference.py
+ M reference/ocaml/run.py
+3effdab Add a kept test of edition 3 for what its frozen set cannot see
+afb7a51 Add the Lean text of edition 4
+9118750 Enter the decisions on edition 4 in the design and the register
+4dbca03 Let a compiled program of a4-pair hand over a call of another definition in last place
+f7ca2d9 Teach the comparers, the long rows and the gate to judge edition 4 as its page does
+b33b02a Let compiled programs of a4-pair do the seven operations
+0965ce5 Add edition 4: its page, members, division, descriptor and test set
+b1213b4 Teach the reference evaluator the seven operations of a4-pair, at the prices of edition 4
+af6dca9 Pin the definitions under the theorems on programs 06, 08, 09 and 10 too
+b4d3120 Prove what the yes of programs 06, 08, 09 and 10 of the shelf means
+ee7a1f5 Make the reference evaluator faster and let it need less memory
+8614d8f Add a page on long loops, a second set of tests and program 14
+>>> (table) git reset -q --hard
+>>> (table) Again $W; Again $N; Copy-Item -Recurse "$PRE/2-probe" "$W/main-probe"
+>>> (table) git status --porcelain
+
+#### 2. The evaluator's images
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/regular"; $LASTEXITCODE           # last line 1, before it "built evaluator differs from the regular reference". Expected this once   [10:01:25]
+built evaluator differs from the regular reference. See SCRATCH/s2/four/w/regular/build.json
+1
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/probe" --probe; $LASTEXITCODE     # last line 1, the same for the probe   [10:01:27]
+built evaluator differs from the probe reference. See SCRATCH/s2/four/w/probe/build.json
+1
+>>> Test-Path "$W/regular/evaluator.exe", "$W/regular/build.json", "$W/probe/evaluator.exe", "$W/probe/build.json"      # four times True. If not, the 1 had another cause: stop   [10:01:30]
+True
+True
+True
+True
+>>> Py "$P/tools/pin.py" "$W/regular" "$W/probe"                                                   # regular, probe, run.py, written   [10:01:30]
+regular 2734288 38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e
+probe 3350224 b97920ede848faa04be4bb3732350cf9541e7216665c6067cc1812fc00c99009
+run.py 3422f1ffaf6bd25d312c985dc18a1e49b4459f55c50e257729d54d433535bafc
+written
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/regular2"; $LASTEXITCODE          # last line 0   [10:01:30]
+SCRATCH/s2/four/w/regular2/build.json
+0
+>>> Py reference/ocaml/run.py build --toolchain $TOOLS --out "$W/probe2" --probe; $LASTEXITCODE    # last line 0   [10:01:32]
+SCRATCH/s2/four/w/probe2/build.json
+0
+>>> Py compiler/check_pins.py; $LASTEXITCODE                                                       # last line 0   [10:01:34]
+repo {'outside, not judged': 250, 'equal': 211, 'inventory': 156} all inside pins equal, none unresolved
+0
+
+#### 3. The tests of the images, and the last commit
+>>> $U = "$W" -replace '\\', '/'; $BAD = 0; $E3 = 'compiler/m2/editions/E3/tests/run.py'   [10:01:35]
+>>> foreach ($K in 'regular2', 'probe2') { $C = "$U/$K/evaluator.exe {key} {observer} program-stdin {bytes}"; Py "$E4/tests/run.py" --set large --cmd $C; $BAD += $LASTEXITCODE; Py "$E4/tests/run.py" --set large --renamed --cmd $C; $BAD += $LASTEXITCODE }      # four times: 843 documents, 1686 runs: 1686 match ... Every run is a match   [10:01:35]
+843 documents, 1686 runs: 1686 match, 0 different, 0 incomplete. Every run is a match
+843 documents, 1686 runs: 1686 match, 0 different, 0 incomplete. 836 documents under other names. Every run is a match
+843 documents, 1686 runs: 1686 match, 0 different, 0 incomplete. Every run is a match
+843 documents, 1686 runs: 1686 match, 0 different, 0 incomplete. 836 documents under other names. Every run is a match
+>>> $H = (Get-FileHash "$W/regular2/evaluator.exe" -Algorithm SHA256).Hash.ToLower(); $J = (Get-FileHash "$W/probe2/evaluator.exe" -Algorithm SHA256).Hash.ToLower()   [10:02:17]
+>>> Py -I $E3 evaluator "$W/regular2/evaluator.exe" $H; $BAD += $LASTEXITCODE                      # last line PASS. "OTHER WORDS: 4 refusals of 2 documents" and a table before it are right, here and in the next three   [10:02:17]
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+    nothing here has judged their reasons: 2 different messages, and 0 refusals that don't show their kind
+ending                 expected   found
+100000 grounds                2       2
+2 grounds                    18      18
+3 grounds                     4       4
+4 grounds                     4       4
+5 grounds                     2       2
+7 grounds                     2       2
+analysis as operand          40      40
+cut construction             18      18
+cut work                     56      56
+document error              392     392
+failure                      12      12
+report                       64      64
+return                      180     180
+stop before-quote            24      24
+stop commit                  26      26
+stop hold                    24      24
+set ac52687f0596ff4e346a888ec97de81432be35d89b38496a5ad7ef25090803ee, program 38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e
+run.py dd8215b46fc66e2491468584ebca4f1b328b8178e80e81e421ec407ac44046ec, Python 3.13.18
+evaluator: 434 documents in the set, 434 ran under both observers, 0 failed, 0 not run; 2 s
+PASS
+>>> Py -I $E3 evaluator "$W/regular2/evaluator.exe" $H renamed; $BAD += $LASTEXITCODE              # PASS, renamed   [10:02:19]
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+    nothing here has judged their reasons: 2 different messages, and 0 refusals that don't show their kind
+ending                 expected   found
+100000 grounds                2       2
+2 grounds                    18      18
+3 grounds                     4       4
+4 grounds                     4       4
+5 grounds                     2       2
+7 grounds                     2       2
+analysis as operand          40      40
+cut construction             18      18
+cut work                     56      56
+document error              392     392
+failure                      12      12
+report                       64      64
+return                      180     180
+stop before-quote            24      24
+stop commit                  26      26
+stop hold                    24      24
+set ac52687f0596ff4e346a888ec97de81432be35d89b38496a5ad7ef25090803ee, program 38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e
+run.py dd8215b46fc66e2491468584ebca4f1b328b8178e80e81e421ec407ac44046ec, Python 3.13.18
+evaluator, renamed: 434 documents in the set, 434 ran under both observers, 0 failed, 0 not run; 2 s
+PASS, renamed
+>>> Py -I $E3 evaluator "$W/probe2/evaluator.exe" $J --probe; $BAD += $LASTEXITCODE                # PASS, probe   [10:02:21]
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+    nothing here has judged their reasons: 2 different messages, and 0 refusals that don't show their kind
+ending                 expected   found
+100000 grounds                2       2
+2 grounds                    18      18
+3 grounds                     4       4
+4 grounds                     4       4
+5 grounds                     2       2
+7 grounds                     2       2
+analysis as operand          40      40
+cut construction             18      18
+cut work                     56      56
+document error              392     392
+failure                      12      12
+report                       64      64
+return                      180     180
+stop before-quote            24      24
+stop commit                  26      26
+stop hold                    24      24
+set ac52687f0596ff4e346a888ec97de81432be35d89b38496a5ad7ef25090803ee, program b97920ede848faa04be4bb3732350cf9541e7216665c6067cc1812fc00c99009
+run.py dd8215b46fc66e2491468584ebca4f1b328b8178e80e81e421ec407ac44046ec, Python 3.13.18
+evaluator, probe: 434 documents in the set, 434 ran under both observers, 0 failed, 0 not run; 4 s
+PASS, probe
+>>> Py -I $E3 evaluator "$W/probe2/evaluator.exe" $J --probe renamed; $BAD += $LASTEXITCODE        # PASS, probe, renamed   [10:02:26]
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+    nothing here has judged their reasons: 2 different messages, and 0 refusals that don't show their kind
+ending                 expected   found
+100000 grounds                2       2
+2 grounds                    18      18
+3 grounds                     4       4
+4 grounds                     4       4
+5 grounds                     2       2
+7 grounds                     2       2
+analysis as operand          40      40
+cut construction             18      18
+cut work                     56      56
+document error              392     392
+failure                      12      12
+report                       64      64
+return                      180     180
+stop before-quote            24      24
+stop commit                  26      26
+stop hold                    24      24
+set ac52687f0596ff4e346a888ec97de81432be35d89b38496a5ad7ef25090803ee, program b97920ede848faa04be4bb3732350cf9541e7216665c6067cc1812fc00c99009
+run.py dd8215b46fc66e2491468584ebca4f1b328b8178e80e81e421ec407ac44046ec, Python 3.13.18
+evaluator, probe, renamed: 434 documents in the set, 434 ran under both observers, 0 failed, 0 not run; 4 s
+PASS, probe, renamed
+>>> Py "$D/a4_ends.py" --reference "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # "failed": []   [10:02:31]
+{"starts": 2, "runs": 12, "failed": []}
+>>> Py "$D/a4_storage.py" --reference "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE            # "failed": []   [10:02:31]
+{"starts": 7, "runs": 64, "failed": []}
+>>> Py "$D/e3_gaps.py" --evaluator "$W/regular2/evaluator.exe"; $BAD += $LASTEXITCODE              # "cases": 470, "evaluator": true, "failed": []   [10:02:31]
+{"seconds": 1.8, "starts": 117, "of": 117, "cases": 470, "evaluator": true, "failed": []}
+>>> Py "$D/a4_texts.py" --cmd "$U/regular2/evaluator.exe {key} {observer} program-stdin {bytes}"; $BAD += $LASTEXITCODE      # 128 of 128 runs as they must be   [10:02:33]
+64 texts, 6 of them with white space that is allowed: 128 of 128 runs as they must be
+>>> Py "$D/a4_limit.py" "$W/regular2" "$N/limit"; $BAD += $LASTEXITCODE                            # {"cases": 23, "failed": [], "twins": 3, "unseen": []}   [10:02:34]
+{"cases": 23, "failed": [], "twins": 3, "unseen": []}
+>>> $SUITES = (Py -c "import sys; sys.path.insert(0,'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13   [10:02:44]
+13
+>>> foreach ($S in $SUITES) { foreach ($K in 'regular2', 'probe2') { Py reference/ocaml/run.py run --build "$W/$K" --out "$W/$K-$S" --suite $S; if ($LASTEXITCODE) { "STOP $K $S"; $BAD += 1 } } }      # 26 runs, no STOP   [10:02:44]
+b8 regular
+b8            102 runs, exits {0: 102}, records match, stderr match
+102 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b8 probe
+b8            102 runs, exits {0: 102}, records match, stderr match
+102 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b16 regular
+b16           132 runs, exits {0: 132}, records match, stderr match
+132 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b16 probe
+b16           132 runs, exits {0: 132}, records match, stderr match
+132 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+baseline regular
+baseline       94 runs, exits {0: 94}, records match, stderr match
+94 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+baseline probe
+baseline       94 runs, exits {0: 94}, records match, stderr match
+94 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+add-grid regular
+add-grid       36 runs, exits {0: 36}, records match, stderr match
+36 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+add-grid probe
+add-grid       36 runs, exits {0: 36}, records match, stderr match
+36 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b2 regular
+b2             36 runs, exits {0: 36}, records match, stderr match
+36 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b2 probe
+b2             36 runs, exits {0: 36}, records match, stderr match
+36 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b3 regular
+b3             56 runs, exits {0: 56}, records match, stderr match
+56 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b3 probe
+b3             56 runs, exits {0: 56}, records match, stderr match
+56 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b4 regular
+b4             82 runs, exits {0: 82}, records match, stderr match
+82 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b4 probe
+b4             82 runs, exits {0: 82}, records match, stderr match
+82 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b6 regular
+b6             76 runs, exits {0: 76}, records match, stderr match
+76 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b6 probe
+b6             76 runs, exits {0: 76}, records match, stderr match
+76 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b15 regular
+b15            84 runs, exits {0: 84}, records match, stderr match
+84 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b15 probe
+b15            84 runs, exits {0: 84}, records match, stderr match
+84 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b13 regular
+b13            72 runs, exits {0: 72}, records match, stderr match
+72 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b13 probe
+b13            72 runs, exits {0: 72}, records match, stderr match
+72 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b13-author regular
+b13-author     32 runs, exits {0: 32}, records match, stderr match
+32 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b13-author probe
+b13-author     32 runs, exits {0: 32}, records match, stderr match
+32 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b14 regular
+b14            86 runs, exits {0: 86}, records match, stderr match
+86 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+b14 probe
+b14            86 runs, exits {0: 86}, records match, stderr match
+86 runs in 1 suites, 0 suites with a difference
+0 of 5 starts that must be refused are refused
+a3b regular
+a3b            48 runs, exits {0: 38, 'refused as bound': 10}, records match, stderr match
+48 runs in 1 suites, 0 suites with a difference
+5 of 5 starts that must be refused are refused
+a3b probe
+a3b            48 runs, exits {0: 38, 'refused as bound': 10}, records match, stderr match
+48 runs in 1 suites, 0 suites with a difference
+5 of 5 starts that must be refused are refused
+>>> cmd /c "py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources $W/probe2 --base $W/main-probe --ocaml-root $TOOLS > $W/gate.json"; $BAD += $LASTEXITCODE      # 0   [10:02:56]
+>>> Py -c "import json,sys; r=json.load(open(sys.argv[1])); print([r.get(k) for k in ('exit','in_scope_count','open_item_count','error')])" "$W/gate.json"      # [0, 0, NUMBER, None]. NUMBER is the one for the owner   [10:03:12]
+[0, 0, 2863, None]
+>>> $BAD                                                                                           # 0. Anything else: no commit   [10:03:12]
+0
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py   [10:03:12]
+>>> git commit -q -m 'Name the two images of the evaluator of edition 4'; $LASTEXITCODE            # 0   [10:03:12]
+0
+>>> git status --porcelain                                                                         # nothing   [10:03:12]
+>>> git diff --stat HEAD~1                                                                         # two files: stream_reference.py and run.py   [10:03:12]
+ compiler/m2/development/stream_reference.py | 2 +-
+ reference/ocaml/run.py                      | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+#### 6. The run sheet
+>>> Put 'sheet'; Py docs/start/test_run_sheet.py | Select-Object -Last 1  # ... as expected, 0 not. 259 on Linux; on Windows about 243   [10:03:12]
+258 as expected, 1 not
+>>> Commit 'sheet'                                                        # committed sheet cec79bb 58fd292 07edb0d a2db4bd a4531a7 d90c98a 69f7669   [10:03:55]
+committed sheet cec79bb 58fd292 07edb0d a2db4bd a4531a7 d90c98a 69f7669
+>>> Py docs/start/run_sheet.py run docs/start/first.json "$WORK/sheet" "$W/regular2/evaluator.exe"; $LASTEXITCODE              # finished: ... "result": 7}, two fingerprints, 0   [10:03:55]
+finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+program 38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e
+sheet   842f62f9c3f75c6af7f869d844d4d89ca02829d41d4281da0ffe1071773f9622
+0
+>>> Py docs/start/run_sheet.py check "$WORK/sheet" "$W/regular2/evaluator.exe"; $LASTEXITCODE                                  # among others: It gives the same bytes. Then 0   [10:03:55]
+The files are those that the sheet names.
+Run again with the same program.
+It gives the same bytes.
+finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+program 38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e
+sheet   842f62f9c3f75c6af7f869d844d4d89ca02829d41d4281da0ffe1071773f9622
+0
+
+#### 7. The last look before all is public
+>>> git status --porcelain; git rev-list --count "$MAIN..HEAD"            # 14   [10:03:55]
+14
+>>> git log --format='%an | %ae | %cn | %ce' "$MAIN..HEAD" | Sort-Object -Unique                          # ONE line: your name and address from B, twice   [10:03:56]
+Claude A (Coordinator) | claude-a@loom.invalid | Claude A (Coordinator) | claude-a@loom.invalid
+>>> git log -p "$MAIN..HEAD" | Select-String '[\w.+-]+@[\w-]+\.[\w.-]+' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique      # two lines: your address, and noreply@anthropic.com. Another one: don't push   [10:03:56]
+claude-a@loom.invalid
+noreply@anthropic.com
+>>> git diff --stat $MAIN HEAD -- :/compiler/m2/editions/E1 :/compiler/m2/editions/E2 :/compiler/m2/editions/E3               # nothing   [10:03:56]
+>>> Whole HEAD                                                            # CB4685E9A62CA926B4ECC05B1220E870BEB577A226608FB31BAB04F2E2F91858: each of the 10,161 other files is byte for byte the rehearsed one   [10:03:56]
+CB4685E9A62CA926B4ECC05B1220E870BEB577A226608FB31BAB04F2E2F91858
+>>> Py compiler/check_pins.py | Out-Null; $LASTEXITCODE                   # 0   [10:03:56]
+0
+exit 0

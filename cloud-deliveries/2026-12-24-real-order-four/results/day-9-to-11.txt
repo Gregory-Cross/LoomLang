@@ -1,0 +1,77 @@
+
+#### The window
+9fa90df Add the run sheet, which keeps a run together with its start
+c6ccfb2 Name the two images of the evaluator of edition 4
+3e7a3ae Add a kept test of edition 3 for what its frozen set cannot see
+69aeff0 Add the Lean text of edition 4
+ec8c91e Enter the decisions on edition 4 in the design and the register
+77e1fbc Let a compiled program of a4-pair hand over a call of another definition in last place
+ddc7e46 Teach the comparers, the long rows and the gate to judge edition 4 as its page does
+33a561a Let compiled programs of a4-pair do the seven operations
+f3806e7 Add edition 4: its page, members, division, descriptor and test set
+0a69845 Teach the reference evaluator the seven operations of a4-pair, at the prices of edition 4
+af6dca9 Pin the definitions under the theorems on programs 06, 08, 09 and 10 too
+b4d3120 Prove what the yes of programs 06, 08, 09 and 10 of the shelf means
+ee7a1f5 Make the reference evaluator faster and let it need less memory
+8614d8f Add a page on long loops, a second set of tests and program 14
+>>> git fetch -q origin main; git merge-base --is-ancestor FETCH_HEAD HEAD; $LASTEXITCODE      # 0. If 1, main has moved: don't push
+0
+>>> git push origin HEAD:main; $LASTEXITCODE                              # last line 0. Never with --force
+To SCRATCH/hub/L.git
+   c6ef29c..9fa90df  HEAD -> main
+0
+>>> git fetch -q origin main; git diff --stat HEAD origin/main            # nothing
+>>> $COMMIT = git rev-parse HEAD; $COMMIT                                 # 40 characters: write them down, rows 10, 13 and 14 need them
+9fa90df71a25a7a2020b6a27abfab56c78bd4ee0
+>>> git clone -q https://github.com/Gregory-Cross/LoomLang.git "$WORK/seen"; $LASTEXITCODE                 # 0
+0
+>>> $SEEN = @(git -C "$WORK/seen" rev-list --reverse "$BASE..$COMMIT")[7]; $SEEN                        # 40 characters: patch 8 is the eighth commit
+3e7a3ae9c9534a62c64a29fec35a09b15314dba6
+>>> git -C "$WORK/seen" diff --stat $SEEN $COMMIT      # compiler/m2/development/stream_reference.py and reference/ocaml/run.py; with the row on L also docs/design/DECISIONS.md; and seven files in docs/start
+ compiler/m2/development/stream_reference.py |   2 +-
+ docs/start/CHECK-A-RECORD.md                |   2 +-
+ docs/start/RECORD.md                        |   2 +-
+ docs/start/RUN-SHEET.md                     |  47 ++++++++++
+ docs/start/RUN.md                           |   2 +-
+ docs/start/check_pages.py                   |   5 +
+ docs/start/run_sheet.py                     | 116 ++++++++++++++++++++++++
+ docs/start/test_run_sheet.py                | 136 ++++++++++++++++++++++++++++
+ reference/ocaml/run.py                      |   4 +-
+ 9 files changed, 310 insertions(+), 6 deletions(-)
+>>> git -C "$WORK/seen" diff $SEEN $COMMIT -- . ':!docs/start'      # only sizes, digests and that row
+diff --git a/compiler/m2/development/stream_reference.py b/compiler/m2/development/stream_reference.py
+index 7f92594..b365ac1 100644
+--- a/compiler/m2/development/stream_reference.py
++++ b/compiler/m2/development/stream_reference.py
+@@ -7,7 +7,7 @@ from pathlib import Path
+ from types import ModuleType
+ 
+ 
+-RUNNER_SHA256 = "51cb55cdb40957b2ccecbc2e47aec767840688fbbb8021609626617b8e831fbc"
++RUNNER_SHA256 = "3422f1ffaf6bd25d312c985dc18a1e49b4459f55c50e257729d54d433535bafc"
+ 
+ 
+ def _runner(path):
+diff --git a/reference/ocaml/run.py b/reference/ocaml/run.py
+index efa950a..8274070 100644
+--- a/reference/ocaml/run.py
++++ b/reference/ocaml/run.py
+@@ -309,8 +309,8 @@ REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811
+  'resolved_graph.ml': (5089, '46f32e3bf78a53ffaafa64c0c6ef814212f5564ce37698623ce7a87c8283c100'),
+  'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
+ REFERENCE_IMAGES = {
+-    "regular": (2646768, "14c3e159f536f3ede68db02604ac2d1ff91365a9678c268df3261bed4aff5d9b"),
+-    "probe": (3269264, "3e0aebec5c474e25485a1df0d89073e23a091d9cfb07af9eccc68ff41f65d47b"),
++    "regular": (2734288, "38b6f11052fa4765ae94c49f8190dbf20e70e5e5a9aa354c8330171df10d577e"),
++    "probe": (3350224, "b97920ede848faa04be4bb3732350cf9541e7216665c6067cc1812fc00c99009"),
+ }
+ REFERENCE_RECORDS = {
+     "a3b": {None: (941092, "816ec9b6a00079a81555eee991a2e881a783077ee1bd14ad384190eb5c9e7b79")},
+>>> git -C "$WORK/seen" rev-parse --short=7 "${COMMIT}:docs/start"      # 58fd292: the run sheet as it was read
+58fd292
+>>> Whole $SEEN                                                           # C2880A603CB36F4200D414D32F986FDC44B198F8D4B1C947B7AB0494A77E551E: the bytes of all patches as they were read
+C2880A603CB36F4200D414D32F986FDC44B198F8D4B1C947B7AB0494A77E551E
+>>> git rev-parse "${BASE}^{commit}" "${COMMIT}^{commit}"; git diff --stat "$BASE" "$COMMIT" -- :/compiler/m2/editions/E1 :/compiler/m2/editions/E2 :/compiler/m2/editions/E3      # twice 40 characters, then nothing
+af6dca9aafbf10d1350859a92356a5fc45c1001b
+9fa90df71a25a7a2020b6a27abfab56c78bd4ee0
+exit 0
