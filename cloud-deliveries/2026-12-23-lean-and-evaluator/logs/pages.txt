@@ -1,0 +1,225 @@
+===== b/INSTALL.md, $K = 'main', PowerShell 7 on Linux with stand-ins for run.py build, run.py run, check_pins.py; the source gate and all other commands are the real ones
+>>> $W = 'SCRATCH/rw-main'; $K = 'main'
+>>> $R = (Get-Location).Path; $env:PYTHONDONTWRITEBYTECODE = '1'; $env:PYTHONUTF8 = '1'
+>>> Test-Path $W
+False
+>>> Test-Path "$env:LOOM_OCAML_TOOLCHAIN/ocaml/bin"
+True
+>>> git status --porcelain
+>>> git branch --show-current
+main
+>>> New-Item -ItemType Directory $W | Out-Null
+>>> git fetch -q pkg claude/cloud-2026-12-23-lean-and-evaluator
+>>> git archive --format=zip -o "$W/d.zip" FETCH_HEAD cloud-deliveries/2026-12-23-lean-and-evaluator/b
+>>> Expand-Archive "$W/d.zip" "$W/d"
+>>> $P = "$W/d/cloud-deliveries/2026-12-23-lean-and-evaluator/b"
+>>> Get-Content "$P/SHA256SUMS" | ForEach-Object { $h, $n = $_ -split '  ', 2; if ((Get-FileHash "$P/$n").Hash -eq $h) { 'OK' } else { "BAD $n" } } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" }
+14 OK
+>>> git clone -q --no-hardlinks --branch main $R "$W/repo"
+>>> Set-Location "$W/repo"
+>>> git diff --stat 4f07c55f64c65d85cfdf6802b48e21183f93eb77 HEAD -- reference/ocaml docs/start/MESSAGES.md compiler/m2/development/stream_reference.py
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/0-probe" --probe; $LASTEXITCODE
+SCRATCH/rw-main/0-probe/build.json
+0
+>>> foreach ($n in '1-ledger', '2-text', '3-sites', '4-words', '5-tree', '6-kept') { git apply --index "$P/patches/$K/$n.patch"; "$n $LASTEXITCODE" }
+1-ledger 0
+2-text 0
+3-sites 0
+4-words 0
+5-tree 0
+6-kept 0
+>>> git write-tree
+ae72aaaeefc427600a8125770746f8e13d701883
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/1-regular"; $LASTEXITCODE
+built evaluator differs from the regular reference. See SCRATCH/rw-main/1-regular/build.json
+1
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/1-probe" --probe; $LASTEXITCODE
+built evaluator differs from the probe reference. See SCRATCH/rw-main/1-probe/build.json
+1
+>>> py -3 -B "$P/pin.py" "$W/1-regular" "$W/1-probe"
+regular 2683600 e494ac59fb7f3fff82efffedb1fc1d4eea93cd5e42eff8c908a5a8cca2107b78
+probe 3306096 04d5984a3fa12eb2f44c21c3487592548b8ee4c9e457c340fa88962979f43d96
+run.py 45f1621b8fff783763fa8a9a74c2639fcb5efd56b0712499a8f65b741a190a24
+written
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/2-regular"; $LASTEXITCODE
+SCRATCH/rw-main/2-regular/build.json
+0
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/2-probe" --probe; $LASTEXITCODE
+SCRATCH/rw-main/2-probe/build.json
+0
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py
+>>> $E = "$W/2-regular/evaluator.exe"; $B = "$W/2-probe/evaluator.exe"; $T = 'compiler/m2/editions/E3/tests/run.py'
+>>> $HE = (Get-FileHash $E).Hash.ToLower(); $HB = (Get-FileHash $B).Hash.ToLower()
+>>> py -3 -I -B reference/ocaml/tests/kept.py $E | Select-Object -Last 1
+PASS
+>>> py -3 -I -B $T evaluator $E $HE | Select-Object -Last 1
+PASS
+>>> py -3 -I -B $T evaluator $E $HE renamed | Select-Object -Last 1
+PASS, renamed
+>>> py -3 -I -B $T evaluator $B $HB --probe | Select-Object -Last 1
+PASS, probe
+>>> py -3 -I -B $T evaluator $B $HB --probe renamed | Select-Object -Last 1
+PASS, probe, renamed
+>>> py -3 -I -B $T evaluator $E $HE --own-words | Where-Object { $_ -match 'OTHER WORDS' }
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+>>> $suites = (py -3 -B -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $suites.Count
+13
+>>> foreach ($kind in 'regular', 'probe') { foreach ($one in $suites) { py -3 -B reference/ocaml/run.py run --build "$W/2-$kind" --out "$W/s-$kind-$one" --suite $one | Out-Null; if ($LASTEXITCODE) { "FAILED $kind $one" } } }
+>>> (Get-ChildItem -Directory "$W/s-*").Count
+26
+>>> py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE
+0
+>>> py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources "$W/2-probe" --base "$W/0-probe" --ocaml-root $env:LOOM_OCAML_TOOLCHAIN | Set-Content "$W/gate.json"; $LASTEXITCODE
+0
+>>> py -3 -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$W/gate.json"
+0 2971
+>>> git diff --stat
+>>> git commit -q -F "$P/message.txt"
+>>> git status --porcelain
+>>> git show --stat --format=%s HEAD | Select-Object -Last 1
+ 14 files changed, 3884 insertions(+), 3292 deletions(-)
+>>> Set-Location $R
+>>> git status --porcelain
+>>> git fetch -q "$W/repo" main
+>>> git merge --ff-only FETCH_HEAD
+Updating 4f07c55..81fdb1b
+Fast-forward
+ compiler/m2/development/stream_reference.py        |    2 +-
+ docs/start/MESSAGES.md                             |    5 +-
+ reference/ocaml/README.md                          |    4 +
+ reference/ocaml/run.py                             |   24 +-
+ reference/ocaml/src/core.ml                        |    4 +-
+ reference/ocaml/src/guard-sites.json               |  354 +-
+ reference/ocaml/src/json.ml                        |   19 +-
+ reference/ocaml/src/nat.ml                         |    7 +-
+ reference/ocaml/src/program-sites.json             | 6118 ++++++++++----------
+ reference/ocaml/src/program.ml                     |   49 +-
+ reference/ocaml/tests/kept.json                    |  326 ++
+ reference/ocaml/tests/kept.py                      |  226 +
+ reference/ocaml/tools/source-gate/guard_tree.ml    |    6 +-
+ reference/ocaml/tools/source-gate/scope-rules.json |   32 +-
+ 14 files changed, 3884 insertions(+), 3292 deletions(-)
+ create mode 100644 reference/ocaml/tests/kept.json
+ create mode 100644 reference/ocaml/tests/kept.py
+>>> git status --porcelain
+>>> py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE
+0
+DONE
+===== b/INSTALL.md, $K = 'four', PowerShell 7 on Linux with stand-ins for run.py build, run.py run, check_pins.py; the source gate and all other commands are the real ones
+>>> $W = 'SCRATCH/rw-four'; $K = 'four'
+>>> $R = (Get-Location).Path; $env:PYTHONDONTWRITEBYTECODE = '1'; $env:PYTHONUTF8 = '1'
+>>> Test-Path $W
+False
+>>> Test-Path "$env:LOOM_OCAML_TOOLCHAIN/ocaml/bin"
+True
+>>> git status --porcelain
+>>> git branch --show-current
+main
+>>> New-Item -ItemType Directory $W | Out-Null
+>>> git fetch -q pkg claude/cloud-2026-12-23-lean-and-evaluator
+>>> git archive --format=zip -o "$W/d.zip" FETCH_HEAD cloud-deliveries/2026-12-23-lean-and-evaluator/b
+>>> Expand-Archive "$W/d.zip" "$W/d"
+>>> $P = "$W/d/cloud-deliveries/2026-12-23-lean-and-evaluator/b"
+>>> Get-Content "$P/SHA256SUMS" | ForEach-Object { $h, $n = $_ -split '  ', 2; if ((Get-FileHash "$P/$n").Hash -eq $h) { 'OK' } else { "BAD $n" } } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" }
+14 OK
+>>> git clone -q --no-hardlinks --branch main $R "$W/repo"
+>>> Set-Location "$W/repo"
+>>> git diff --stat 4f07c55f64c65d85cfdf6802b48e21183f93eb77 HEAD -- reference/ocaml docs/start/MESSAGES.md compiler/m2/development/stream_reference.py
+ compiler/m2/development/stream_reference.py |    2 +-
+ reference/ocaml/PROGRAM-INPUT.md            |   10 +
+ reference/ocaml/run.py                      |   12 +-
+ reference/ocaml/src/guard-sites.json        |  354 +-
+ reference/ocaml/src/program-sites.json      | 6118 +++++++++++++--------------
+ reference/ocaml/src/program.ml              |  686 ++-
+ 6 files changed, 3796 insertions(+), 3386 deletions(-)
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/0-probe" --probe; $LASTEXITCODE
+SCRATCH/rw-four/0-probe/build.json
+0
+>>> foreach ($n in '1-ledger', '2-text', '3-sites', '4-words', '5-tree', '6-kept') { git apply --index "$P/patches/$K/$n.patch"; "$n $LASTEXITCODE" }
+1-ledger 0
+2-text 0
+3-sites 0
+4-words 0
+5-tree 0
+6-kept 0
+>>> git write-tree
+e935e3906cf76668316a89154ac0e43cdb255e6e
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/1-regular"; $LASTEXITCODE
+built evaluator differs from the regular reference. See SCRATCH/rw-four/1-regular/build.json
+1
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/1-probe" --probe; $LASTEXITCODE
+built evaluator differs from the probe reference. See SCRATCH/rw-four/1-probe/build.json
+1
+>>> py -3 -B "$P/pin.py" "$W/1-regular" "$W/1-probe"
+regular 2765680 defb0109e94947031708b078d0752b11b293c1c3963865ba286112ac55440c4e
+probe 3385648 1405a2659a3619007fbcfdf7a37fd2e633e3ba18a20c6cd88aaff2803e15c055
+run.py fa482a4ffb4c5103ec102e686d5c650338b06c65cfaf34c9cbd34e6cefe620e3
+written
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/2-regular"; $LASTEXITCODE
+SCRATCH/rw-four/2-regular/build.json
+0
+>>> py -3 -B reference/ocaml/run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out "$W/2-probe" --probe; $LASTEXITCODE
+SCRATCH/rw-four/2-probe/build.json
+0
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py
+>>> $E = "$W/2-regular/evaluator.exe"; $B = "$W/2-probe/evaluator.exe"; $T = 'compiler/m2/editions/E3/tests/run.py'
+>>> $HE = (Get-FileHash $E).Hash.ToLower(); $HB = (Get-FileHash $B).Hash.ToLower()
+>>> py -3 -I -B reference/ocaml/tests/kept.py $E | Select-Object -Last 1
+PASS
+>>> py -3 -I -B $T evaluator $E $HE | Select-Object -Last 1
+PASS
+>>> py -3 -I -B $T evaluator $E $HE renamed | Select-Object -Last 1
+PASS, renamed
+>>> py -3 -I -B $T evaluator $B $HB --probe | Select-Object -Last 1
+PASS, probe
+>>> py -3 -I -B $T evaluator $B $HB --probe renamed | Select-Object -Last 1
+PASS, probe, renamed
+>>> py -3 -I -B $T evaluator $E $HE --own-words | Where-Object { $_ -match 'OTHER WORDS' }
+OTHER WORDS: 4 refusals of 2 documents came in other words than the stored ones. The edition allows it; --own-words shows them
+>>> $suites = (py -3 -B -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $suites.Count
+13
+>>> foreach ($kind in 'regular', 'probe') { foreach ($one in $suites) { py -3 -B reference/ocaml/run.py run --build "$W/2-$kind" --out "$W/s-$kind-$one" --suite $one | Out-Null; if ($LASTEXITCODE) { "FAILED $kind $one" } } }
+>>> (Get-ChildItem -Directory "$W/s-*").Count
+26
+>>> py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE
+0
+>>> py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources "$W/2-probe" --base "$W/0-probe" --ocaml-root $env:LOOM_OCAML_TOOLCHAIN | Set-Content "$W/gate.json"; $LASTEXITCODE
+0
+>>> py -3 -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$W/gate.json"
+0 3002
+>>> foreach ($a in @($E), @($E, '--renamed'), @($B)) { $x = $a[0]; py -3 -B compiler/m2/editions/E4/tests/run.py --set large $a[1..9] --cmd "$x {key} {observer} program-stdin {bytes}" | Select-Object -Last 1 }
+552 documents, 1104 runs: 1104 match, 0 different, 0 incomplete. Every run is a match
+552 documents, 1104 runs: 1104 match, 0 different, 0 incomplete. 551 documents under other names. Every run is a match
+552 documents, 1104 runs: 1104 match, 0 different, 0 incomplete. Every run is a match
+>>> git diff --stat
+>>> git commit -q -F "$P/message.txt"
+>>> git status --porcelain
+>>> git show --stat --format=%s HEAD | Select-Object -Last 1
+ 14 files changed, 3884 insertions(+), 3292 deletions(-)
+>>> Set-Location $R
+>>> git status --porcelain
+>>> git fetch -q "$W/repo" main
+>>> git merge --ff-only FETCH_HEAD
+Updating 9431a4f..7f99454
+Fast-forward
+ compiler/m2/development/stream_reference.py        |    2 +-
+ docs/start/MESSAGES.md                             |    5 +-
+ reference/ocaml/README.md                          |    4 +
+ reference/ocaml/run.py                             |   24 +-
+ reference/ocaml/src/core.ml                        |    4 +-
+ reference/ocaml/src/guard-sites.json               |  354 +-
+ reference/ocaml/src/json.ml                        |   19 +-
+ reference/ocaml/src/nat.ml                         |    7 +-
+ reference/ocaml/src/program-sites.json             | 6118 ++++++++++----------
+ reference/ocaml/src/program.ml                     |   49 +-
+ reference/ocaml/tests/kept.json                    |  326 ++
+ reference/ocaml/tests/kept.py                      |  226 +
+ reference/ocaml/tools/source-gate/guard_tree.ml    |    6 +-
+ reference/ocaml/tools/source-gate/scope-rules.json |   32 +-
+ 14 files changed, 3884 insertions(+), 3292 deletions(-)
+ create mode 100644 reference/ocaml/tests/kept.json
+ create mode 100644 reference/ocaml/tests/kept.py
+>>> git status --porcelain
+>>> py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE
+0
+DONE

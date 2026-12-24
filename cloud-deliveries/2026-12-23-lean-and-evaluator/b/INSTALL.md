@@ -4,7 +4,7 @@ PROPOSED. **For Windows PowerShell 5.1.** Six patches, one commit. No script her
 
 **Everything happens in a clone of its own.** Your repository is touched by one command, the last but two, and that one only moves `main` forward. So until then nothing of anybody can be lost, whatever breaks off: delete the folder `$W` and begin again.
 
-SOURCE: every block was run from this page on Linux, in PowerShell 7 set to pass arguments as 5.1 does. There the four commands that need the pinned compiler (`run.py build`, `run.py run`, `check_pins.py`, `source_gate.py`) had stand-ins. **On Windows: NOT RUN.**
+SOURCE: every block was run from this page on Linux, in PowerShell 7 set to pass arguments as 5.1 does. There `run.py build`, `run.py run` and `check_pins.py`, which need the PC, had stand-ins; the source gate ran with OCaml 5.5.2 for Linux ([log](../logs/pages.txt)). **On Windows: NOT RUN.**
 
 **If you see something other than what stands here, stop.** Hold the build slot and the run slot for parts 2 and 3, as always.
 

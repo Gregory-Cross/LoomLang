@@ -22,6 +22,14 @@ The test now takes some 10 to 20 seconds. The patch is `b/patches/*/6-kept.patch
 
 **Mended**, in three lines of `program.ml`: the hash table is a balanced tree (`Map`), which compares names and has no buckets. Patch `5-tree`. Its times are in the table below.
 
-SPEEDTXT
+| Processor time, most memory | Before | After step 1 | After step 4 | After step 5 |
+|---|---:|---:|---:|---:|
+| **loop of 30,000 rounds**, 977 MB of record, on `main` | 46.4 s, **90 MB** | 37.9 s, 17 MB | 32.5 s, 17 MB | 31.9 s, **17 MB** |
+| the same, on edition 4 | 43.7 s, 90 MB | | 32.7 s, 17 MB | 33.5 s, 17 MB |
+| 16,001 sites | 4.60 s | | 0.84 s | 0.71 s |
+| 1,001 sites | 0.06 s | | 0.05 s | 0.05 s |
+| **one bucket**, 9,625 sites | 2.87 s | | 4.59 s | **2.55 s** |
 
-"One bucket": 9,625 sites whose names all have the same place in a hash table of 32,768. Records are the same bytes in every column.
+"One bucket": 9,625 sites whose names all have the same place in a hash table of 32,768. Records are the same bytes in every column. The loop was timed once for each image, the others twice, nothing else running; small differences mean nothing ([logs/speed.txt](logs/speed.txt)).
+
+With such names the evaluator is now no slower than on `main`. It is still slower than with plain names, INFERENCE because the checks before a run keep hash tables of their own, as they always did. Nobody writes such names by accident, so I left those.
