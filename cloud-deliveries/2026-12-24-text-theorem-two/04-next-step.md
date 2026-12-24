@@ -18,7 +18,7 @@ Files: [lean/](lean), the same as [E3-text.patch](E3-text.patch), which adds the
 | Nothing protects `plain` | The audit gives `accepts` the layout's own text for a program with a name that holds a quotation mark, a backslash, a line break, `/*`, `??/` and five more: refused each time |
 | `print`'s columns were believed | [panel2.py](tools/panel2.py) with [dump.c](tools/dump.c): GCC compiles the text and prints rows, arrays and image; equal to the characters' for 32 texts, and seen to differ with two columns exchanged |
 
-Of the 22 suppositions 12 were C's meaning. They are now a **definition**, `Machine.line`, 12 cases, each under the C line that it stands for, and one supposition. Still to be believed: that the definition says what C says. On the runtime there are 12, the old ones and `r_bind`: "`a1_bind(r,&f,i)` takes the value of a full cell into the empty cell of the variable, pays nothing, and gives true, or a limit is met". Price and value of one event come from the edition's table (`LoomE3.Op.event`) and are supposed of `a1_step`, not proved.
+Of the 22 suppositions 11 were C's meaning. They are now a **definition**, `Machine.line`, 11 cases, each under the C line that it stands for, and one supposition. Still to be believed: that the definition says what C says. On the runtime there are 12, the old ones and `r_bind`: "`a1_bind(r,&f,i)` takes the value of a full cell into the empty cell of the variable, pays nothing, and gives true, or a limit is met". Price and value of one event come from the edition's table (`LoomE3.Op.event`) and are supposed of `a1_step`, not proved.
 
 ## How the proof goes
 
@@ -28,7 +28,7 @@ An induction over the body, with a list of operands beside it. Two sentences car
 |---|---|---|
 | Lines in `Text/` | 1,252 | 1,997 |
 | of them the proof (`Tree`, `Right`) | 440 | 801 |
-| Suppositions | 22 | 13, and a definition of 12 cases |
+| Suppositions | 22 | 13, and a definition of 11 cases |
 | Build and audit from nothing | 44 s here | 70 s with `leanchecker` ([log](logs/fresh.txt)) |
 | Axioms | Lean's three | Lean's three, 337 theorems |
 

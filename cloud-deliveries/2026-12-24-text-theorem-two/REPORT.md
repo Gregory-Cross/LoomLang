@@ -31,7 +31,7 @@ What had to be supposed was written down and pushed first ([01](01-supposed.md))
 
 ## Part two, what is added
 
-- **Mended:** suppositions speak only of what a text's own lines lead to; C's meaning is a definition of 12 cases instead of 12 suppositions; limits may break a run off; machines with limits stand in the build.
+- **Mended:** suppositions speak only of what a text's own lines lead to; C's meaning is a definition of 11 cases instead of 11 suppositions; limits may break a run off; machines with limits stand in the build.
 - **Step (a), whole:** `let`, `tuple`, `get`, `length`, `case`, one site at both places of a `prim`, declared choices, both profiles. Statement pushed before the proof; one column of the text was added after that ([04](04-next-step.md)).
 - **Four real texts** through the kernel: shelf 01, a frozen program, a frozen test, and one with every form.
 - **Covered of the programs in our sets that the emitter takes: 156 of 305 (before: 28); of the documents 361 of 539 (before: 92).**
