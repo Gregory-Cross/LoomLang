@@ -43,7 +43,7 @@ One line for each reached event. An event *commits*, is *refused* by a check (E4
 | `observer` |  | text | `ordinary` or `linked-exact` |
 | `occurrence` |  | text | of the site; `entry` for the entry, whose `site` is then the entry definition, a dot and `entry` |
 | `outstanding` |  | pair | `[0,0]`: at the end of the event nothing is held |
-| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. A call leaves the list when its own event is reached, so it is not there while its body runs. But what was pending around the call stays there. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
+| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them, not even when it is stopped before its quote. A call leaves the list when its own event is reached, so it is not there while its body runs. But what was pending around the call stays there. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
 | `pending_construction` | there is at least one | list of [pending-construction](#t-pending-construction) | the tuples and cases whose children are being evaluated |
 | `pending_loops` | the run stops before the quote | `[]` |  |
 | `pending_primitives` | there is at least one, or the run stops before the quote | list of [pending-primitive](#t-pending-primitive) | the operations, `length` and `get` whose operands are being evaluated |
@@ -91,7 +91,7 @@ The eight members of the document's `context`, and beside them eight more: `admi
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `head_coverage` |  | map | for each definition with rules: `"all-variable-head"` if some head has only variables, else `"coverage-unestablished"`. `{}` if no definition has rules |
+| `head_coverage` |  | map | for each definition with rules: `"all-variable-head"` if some head has only variables, else `"coverage-unestablished"`. A head without patterns, which a definition without parameters has, counts as one that has only variables. `{}` if no definition has rules |
 | `possible_effects` |  | list of text | `["unmatched-call"]` if any coverage is unestablished, else `[]` |
 
 <a id="t-source"></a>
@@ -152,7 +152,7 @@ The eight members of the document's `context`, and beside them eight more: `admi
 | Member | When | Form | Value |
 |---|---|---|---|
 | `activation` |  | number | the callee's, also in `substitution` and `discarded_bindings` |
-| `argument_origin` | the argument is a bare none | [origin](#t-origin) |  |
+| `argument_origin` | the argument is a bare none, also if the variable stands for a value inside it, at any depth | [origin](#t-origin) |  |
 | `argument_paid_event` |  | [paid_event](#t-paid_event) | for a bare none as in `prepayment` |
 | `argument_reference` |  | reference |  |
 | `binder` |  | text | definition, `.r`, rule from 0, a dot, the variable |
@@ -516,7 +516,7 @@ The letters are those of table E4-b.
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `construction_affordable` |  | truth | c ≤ C, also if the work fails |
+| `construction_affordable` |  | truth | c ≤ C, tested by itself: it can be `true` when the work fails |
 | `phase` |  | `"PairCheck"` |  |
 | `work_affordable` |  | truth | w ≤ W |
 

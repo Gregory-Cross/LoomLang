@@ -3,8 +3,8 @@
 Does your program run Loom as edition 4 says? This folder decides it, for an evaluator in any language or a compiled program. You need Python 3.8 or newer and nothing else, neither the rest of the repository nor the network.
 
 ```sh
-python3 run.py --cmd "./my-evaluator --observer {observer}"                # the small set, 178 documents
-python3 run.py --cmd "./my-evaluator --observer {observer}" --set large    # all 564
+python3 run.py --cmd "./my-evaluator --observer {observer}"                # the small set, 179 documents
+python3 run.py --cmd "./my-evaluator --observer {observer}" --set large    # all 565
 ```
 
 On Windows write `py -3` for `python3`, and slashes in the paths of `--cmd`. The last line says `Every run is a match`, and the exit is 0, only if your program follows the page in all of them.
@@ -72,7 +72,7 @@ To see one record: `python3 -c "import lzma,json;[print(t) for n,o,t in map(json
 
 **The fact** beside a key was taken from the stored record by a script, so it is true of the run. The section is where the page gives the rule for it.
 
-**Small and large.** The small set shows all 722 keys, and no smaller choice of these documents does. It is for a yes or no: many of its documents hold dozens of operations. The large one is for finding a fault, since most of its documents hold one operation.
+**Small and large.** The small set shows all 723 keys, and no smaller choice of these documents does. It is for a yes or no: many of its documents hold dozens of operations. The large one is for finding a fault, since most of its documents hold one operation.
 
 ## Before you trust a pass
 

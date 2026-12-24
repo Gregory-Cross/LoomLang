@@ -22,7 +22,7 @@
 | Name here | File | SHA-256 | What it gives |
 |---|---|---|---|
 | E3 | [`compiler/m2/editions/E3/EDITION.md`](../E3/EDITION.md) | `08ea4aaf486853b8a4e36a6cd7ae3368d024aecf5dc5c1cbd48d43ba14ce98fc` | every rule that this page doesn't change. Frozen |
-| MEMBERS | [`compiler/m2/editions/E4/MEMBERS.md`](MEMBERS.md) | `2f6dd0170c1b18486af608800b9b3f22d7995d44a7ccaacc0c956b9aa11c39e7` | every member of every line of a record, with its value |
+| MEMBERS | [`compiler/m2/editions/E4/MEMBERS.md`](MEMBERS.md) | `2b7f5ba42f5ba560b42e8e51d2820ea9ed0ad030b004ab3c4b330517db9ecdc0` | every member of every line of a record, with its value |
 | DIVISION | [`compiler/m2/editions/E4/DIVISION-PRICE.md`](DIVISION-PRICE.md) | `b037d68cc28232921b4eff1937ea87c1c7099efb8ccab8e71981be33b8570e46` | the steps of a division, and the proof that its price covers them |
 | INPUT | [`reference/ocaml/PROGRAM-INPUT.md`](../../../../reference/ocaml/PROGRAM-INPUT.md) | `628b74ef5163017e1dfdd6280a6304c9cb4bbc42dadf46cc1159d7c34cf4e4d3` | only which byte a refusal of a wrong text names. The file goes on changing, so the link can lead to later bytes; these were frozen with E3. `git show c1f40aeb40467b6e77f950908966bce31647fa67` prints them: that is Git's name for these bytes, not for a commit |
 | descriptor | [`compiler/m2/editions/E4/descriptor.json`](descriptor.json) | `f710a34be9c0699142fc6ef76c5bbe5489d4e0761cda597ba5ef549be6b6fc59` | the seventeen new rows as data, and the digest of E3's descriptor, which has the other 25 |
@@ -188,7 +188,7 @@ A build may read whole words. It need not keep the digits of a product or a quot
 | the admitted none, if the start uses no option.0(⟨⟩) of the pool | `["builtin","none"]`. It is option.0, and its payload is the empty tuple by its name in this start |
 | the k-th value formed in the run, k from 1 | `["formed",k]` |
 
-The start *uses* a value of the pool if it is offered, stands in `builtin_pool`, is the literal of any site, also in a definition that nobody calls, or is inside such a value. Nothing else counts as a use, neither a pattern nor a written case. A value formed later changes none of these names. A comparison takes its payload from the same empty tuple.
+The start *uses* a value of the pool if it is offered, stands in `builtin_pool`, is the literal of any site, also in a definition that nobody calls, or is inside such a value, at any depth. Nothing else counts as a use, neither a pattern nor a written case. A value formed later changes none of these names. A comparison takes its payload from the same empty tuple.
 
 **Which events form values.** A committed natural row of `add`, `sub`, `mul`, `shl`, `shr`, `and`, `or`, `xor` forms one number, and so does `shl.zero`: its 0 is a formed one. `length.tuple` forms one number, a `compare` of two numbers one case, `tuple.form` one tuple, `case.form` one case, `divmod.zero` one tuple.
 
