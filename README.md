@@ -34,14 +34,14 @@ Eight short pages, in this order:
 4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
 5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
 6. [Edition 3 on one page](docs/start/SHEET.md): all expressions and prices, to look things up in.
-7. [A shelf of small programs](examples/README.md): 13 of them, from an addition to a certificate that a number is prime, each with its answers and prices.
+7. [A shelf of small programs](examples/README.md): 14 of them, from an addition to a certificate that a number is prime, each with its answers and prices.
 8. [A page for a language model](docs/start/MODEL.md): give it to a model, and let it write the program.
 
 ## Who made it
 
 Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
 
-The folders [playground](playground/README.md), [examples](examples/README.md) and [contrib](contrib/evaluator-rust/REPORT.md) are the exceptions: they are outside contributions, and the paragraph above does not speak for them. [contrib/record-diff](contrib/record-diff/README.md), a small tool that finds the first difference between two records, is not one of them.
+Apart from the two folders named below, the folders [playground](playground/README.md), [examples](examples/README.md) and [contrib](contrib/evaluator-rust/REPORT.md) are the exceptions: they are outside contributions, and the paragraph above does not speak for them. Two tools are described separately here. [contrib/record-diff](contrib/record-diff/README.md) finds the first difference between two records. [contrib/second-set](contrib/second-set/README.md) gives more tests for evaluators.
 
 ## What works today
 

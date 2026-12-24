@@ -62,7 +62,7 @@ The loop is a definition that calls itself. Its choice is this site:
 
 `compare` answers `order.0` for less, `order.1` for equal and `order.2` for greater. `case_of` looks at that answer: for number 1 it goes on with the site `done`, for every other with `step`. Only the chosen one is run and paid.
 
-Run it with its input 6. It gives 42 and costs 639 work and 55 construction.
+Run it with its input 6. It gives 42 and costs 639 work and 55 construction. For a loop through a list, or one of more than a few dozen rounds, see [write a long loop](LONG-LOOPS.md).
 
 To give back two values, end with a tuple: `["tuple", ["q1", "n2"]]`, where `q1` and `n2` are sites. The result is then written like `⟨3,2⟩`. To carry a second value through a loop, give the definition one more parameter, and pass the new value in each call.
 

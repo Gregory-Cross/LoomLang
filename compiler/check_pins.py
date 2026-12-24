@@ -277,6 +277,8 @@ def check(root, limit, selected):
 
     shelf = root / "examples/run.py"
     pin(shelf, "CAT_SHA", literals(shelf)["CAT_SHA"], root / "examples/catalogue.json")
+    second = root / "contrib/second-set/run.py"
+    pin(second, "ANSWERS", literals(second)["ANSWERS"], root / "contrib/second-set/answers.jsonl")
 
     data_py = c / "conformance_data.py"
     catalog = c / "fixtures/conformance/claims.json"
