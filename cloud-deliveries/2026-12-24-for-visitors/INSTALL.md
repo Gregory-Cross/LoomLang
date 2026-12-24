@@ -1,6 +1,6 @@
 # Install
 
-PROPOSED. **After the series of `claude/cloud-2026-12-24-third-reader` at `a6455a55`**, with all its owner's letters. That delivery wasn't finished when I took it. `guard-exit` changes no file that these touch; the two together were NOT RUN here.
+PROPOSED. **After the series of `claude/cloud-2026-12-24-third-reader` at `4577f843`**, with all its letters. I built and tested on `a6455a55`; since then only two of its page patches (b and l) changed, and mine go on there too. It had no report yet. The mends of `guard-exit` change no file that these touch; the two together were NOT RUN here.
 
 | Patch | Needs there | Who decides |
 |---|---|---|
