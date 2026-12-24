@@ -1,4 +1,4 @@
-"""Make the program of each start of a list. env S; CC, CCFLAGS. argv: tree, "note" or "record", out folder, list, part, parts.
+"""Make the program of each start of a list. env S; CC, CCFLAGS; FAST, units that get -O2. argv: tree, "note" or "record", out folder, list, part, parts.
 Objects are kept by the digest of all that goes into them, so equal texts are compiled once. Under every compiler the frames are those that gcc at -O0
 reports, so every build of one tree has the same number of open calls."""
 import hashlib, json, os, pathlib, re, subprocess, sys
@@ -6,8 +6,9 @@ sys.dont_write_bytecode = True
 S = pathlib.Path(os.environ["S"]); T, mode, out, lst, part, parts = S/sys.argv[1], sys.argv[2], S/"exe"/sys.argv[3], S/"lists"/sys.argv[4], int(sys.argv[5]), int(sys.argv[6])
 M2 = T/"compiler/m2"; sys.path.insert(0, str(M2/"machine")); import a1_bundle, a1_emit
 CC = os.environ.get("CC", "gcc"); USUAL = "-std=c11 -O0 -fno-inline -fno-lto -Wall -Wextra -Werror".split(); FLAGS = os.environ["CCFLAGS"].split() if os.environ.get("CCFLAGS") else USUAL
-INC = ["-isystem", str(M2/"editions/E3/tests/linux")]; CACHE = S/"objects"; CACHE.mkdir(exist_ok=True); FRAMES = os.environ.get("FRAMES")
+INC = ["-isystem", str(M2/"editions/E3/tests/linux")]; CACHE = S/"objects"; CACHE.mkdir(exist_ok=True)
 def obj(folder, units, name, cc, flags):
+    if name in os.environ.get("FAST", "").split(): flags = [("-O2" if x == "-O0" else x) for x in flags]     # these units alone with -O2
     heads = b"".join(n.encode() + units[n] for n in sorted(units) if n.endswith(".h")); key = hashlib.sha256(repr((cc, flags)).encode() + heads + units[name]).hexdigest(); o = CACHE/(key + ".o"); su = CACHE/(key + ".su")
     if not o.exists():
         t = CACHE/("%s.%d.o" % (key, os.getpid())); subprocess.run([cc, *flags, *INC, *(["-fstack-usage"] if cc == "gcc" else []), "-c", name, "-o", str(t)], cwd=folder, check=True, capture_output=True)

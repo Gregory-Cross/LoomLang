@@ -1,3 +1,18 @@
+diff --git a/compiler/m2/development/a1_release.py b/compiler/m2/development/a1_release.py
+index e157ad2..5c2149b 100644
+--- a/compiler/m2/development/a1_release.py
++++ b/compiler/m2/development/a1_release.py
+@@ -108,7 +108,9 @@ ARRAY = [("static block *meet(", "static block *waiting[64]; static size_t waits
+ SCOPED = [*ARRAY, (PUSH, "            ++n; if (!i || t->slot[i]!=t->slot[i-1]) top=meet(t->slot[i],top);\n")]
+ DISTINCT = [(PUSH, "            if (i && t->slot[i]==t->slot[i-1]) continue;\n" + PUSH)]
+ DIES = "        if (!--b->refs) died(r,b);\n"
+-CLEAR = "    *c=(cell){0};\n    *t=(ticket){.gen=t->gen+1u};\n    live_release();\n    return drop(r,b);\n"
++CLEAR = ("    *c=(cell){0};\n    uint32_t gen=t->gen+1u;\n"
++         "    memset(t,0,sizeof *t); /* GCC at -O0 writes the zeros of a compound literal with an instruction that takes ten times as long for so few bytes */\n"
++         "    t->gen=gen;\n    live_release();\n    return drop(r,b);\n")
+ PASSED = (LOOP, LOOP + "        if (i==1 && t->id.formed==2 && !r->closing) t->refs=2;\n")
+ LATE = want((11, 10, 1, 1, BAD, 0, 12, 11, 3, 3), SECOND.replace("cursor 1", "cursor 2"), own=(1, 0, 1, 2))
+ HELD5 = lambda walk, blocks, tallest: want((11, 6, 5, walk, BAD if walk != 5 else OK, 5, 12, 12, blocks, blocks), own=(0, 0, 1, tallest))
 diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
 index b7c52bf..2464600 100644
 --- a/compiler/m2/runtime/a1_runtime.c

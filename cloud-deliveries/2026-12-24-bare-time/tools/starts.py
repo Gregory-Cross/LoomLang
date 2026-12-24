@@ -1,8 +1,8 @@
 """Long starts of six programs, and the lists of all starts. env S: scratch folder with the tree `shelf` (base, ten patches, the five programs of
 after-the-freeze) and the prepared starts st-*. argv: nothing"""
 import itertools, json, math, os, pathlib, subprocess, sys, tempfile
-S = pathlib.Path(os.environ["S"]); T = S/"shelf"; OUT = S/"long"; PAID = {"08-a": (9, 8), "08-b": (9, 8), "10-a": (9, 8), "10-b": (10, 9), "13-a": (8, 7), "13-b": (8, 7), "16-a": (12, 9), "16-b": (13, 9), "19-a": (7, 7), "19-b": (8, 7), "20-a": (8, 7), "20-b": (9, 8), "20-42": (8, 7)}
-def G(name): return {k: 10**n for k, n in zip("WC", PAID[name])}     # the next power of ten above the price: the length of the allowance costs time
+S = pathlib.Path(os.environ["S"]); T = S/"shelf"; OUT = S/os.environ.get("OUT", "long"); PAID = {"08-a": (9, 8), "08-b": (9, 8), "10-a": (9, 8), "10-b": (10, 9), "13-a": (8, 7), "13-b": (8, 7), "16-a": (12, 9), "16-b": (13, 9), "19-a": (7, 7), "19-b": (8, 7), "20-a": (8, 7), "20-b": (9, 8), "20-42": (8, 7)}
+def G(name): return {k: 10**n for k, n in zip("WC", PAID[name] if "OUT" not in os.environ else (9, 9))}     # the next power of ten above the price: the length of the allowance costs time
 sys.set_int_max_str_digits(0)
 def factors(m):
     r = []; p = 2
@@ -66,7 +66,7 @@ def main():
     if not only or "20-42" in only:
         d = json.loads((T/"examples/20-ramsey-graph/graph-42.start.json").read_bytes()); d["grant"] = G("20-42"); (OUT/"20-42.json").write_text(json.dumps(d, separators=(",", ":")) + "\n")
     (S/"lists").mkdir(exist_ok=True)
-    (S/"lists/long.tsv").write_text("".join("%s\t%s\n" % (p.stem, p) for p in sorted(OUT.glob("*.json"))))
+    (S/"lists"/(OUT.name + ".tsv")).write_text("".join("%s\t%s\n" % (p.stem, p) for p in sorted(OUT.glob("*.json"))))
     shelf = sorted(S.glob("st-*/*.start.json")); (S/"lists/shelf.tsv").write_text("".join("%s\t%s\n" % (p.parent.name[3:] + "/" + p.name.split(".")[0], p) for p in shelf))
     e = S/"e4set"; e.mkdir(exist_ok=True); rows = []
     for i, l in enumerate(open(T/"compiler/m2/editions/E4/tests/starts.jsonl", "rb")):

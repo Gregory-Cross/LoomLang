@@ -15,12 +15,12 @@ PARTS = {
  "program text": "root", "start and end": "main"}
 OF = {f: k for k, v in PARTS.items() for f in v.split()}
 START = set("check_catalogue descend make_block enter_text find_text text_hash mixed content_hash enter_content walk_root choice_number valid valid_analysis valid_tag valid_copies valid_rules close_run walk meet stale install read_values read_natural "
-            "m1_nat_parse by_length same_content natural_name trim is_natural children free_catalogue table_size enter".split())
+            "m1_nat_parse by_length same_content natural_name trim is_natural children free_catalogue table_size enter peek read_frame string getc IO_getc _IO_getc fgetc@plt emit_utf8 blanks tuple take token compound catalogue".split())
 def part(dso, f):
     f = re.sub(r"\.(constprop|part|isra|cold)\S*", "", f.split("@")[0]); g = re.sub(r"^(__GI_+|__libc_|__)", "", f); g = re.sub(r"_(evex|avx\w+|sse\w+|unaligned\w*|erms).*", "", g)
     if "kernel" in dso: return "kernel"
     if re.match(r"(definition|group)_\d+$", g): return "program text"
-    return OF.get(f) or OF.get(g) or ("start and end" if f in START or g in START else None)
+    return OF.get(f) or OF.get(g) or ("start and end" if f in START or g in START or "ld-linux" in dso else None)
 def read(p):
     out = collections.Counter()
     for l in p.read_text().splitlines():
