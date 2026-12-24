@@ -1,7 +1,7 @@
 """The bound on open calls, at one frame less, at it and one more, on a stack of 2 MB: the stop must be, byte for byte, the ordered stop at `hold` with the cause `stack guard`. Also E3."""
 import json, re, resource, sys, rc
 from last import program, less
-resource.setrlimit(resource.RLIMIT_STACK, (2 << 20, 2 << 20))
+if __name__ == "__main__": resource.setrlimit(resource.RLIMIT_STACK, (2 << 20, 2 << 20))
 own = lambda e: ["let", e, lambda t: t]
 P = dict(direct=dict(d=(["p"], own(["call", "f", "p"])), f=(["n"], ["if0", "n", 0, own(["call", "f", less("n")])])),
          through=dict(d=(["p"], own(["call", "f", "p"])), f=(["n"], ["if0", "n", 0, own(["call", "g", less("n")])]), g=(["n"], ["call", "h", "n", "n"]), h=(["n", "m"], ["call", "f", "m"])),
@@ -12,7 +12,7 @@ def expected(raw, out, want, observer):
     d["context"]["schedule"] = dict(selection=[e["definition"], e["occurrence"], e["visit"]], after="hold", cause="stack guard")
     c, o, err = rc.evaluator(json.dumps(d, separators=(",", ":")).encode(), observer); assert not c, err
     return re.sub(rb'"schedule":\{[^{}]*\}', b'"schedule":"no-external-interruption"', o)
-for profile in sys.argv[1:2]:
+for profile in sys.argv[1:2] if __name__ == "__main__" else []:
     for mode in sys.argv[2:3]:
         for name, defs in list(P.items())[int(sys.argv[3])::2]:
             make = lambda n: program(defs, n=n).replace(b'"a4-pair"', f'"{profile}"'.encode())

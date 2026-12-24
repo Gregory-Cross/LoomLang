@@ -67,6 +67,7 @@ if __name__ == "__main__":
                     due = {"exact": "result", "commit": "interrupted", "more": "result", "work": "work", "both": "work", "work, C 0": "work", "hold, refused": "work", "construction": "construction", "C 0": "construction", "hold": "interrupted", "before": "interrupted",
                            "certified": "work", "price of nothing": "work"}.get(name)
                     if due and said.startswith("match") and said != "match, " + due: bad = [*bad, "the reviewer expected " + due]
+                    if said.startswith("incomplete") and not (said.endswith("quote capacity") and op == "shl" and bits(y) > 62): bad = [*bad, "the reviewer expected no such limit"]
                     count[op, said] += 1; ends[name.split(" ")[0], said] += 1
                     if bad: print("BAD", op, hex(x), hex(y), name, said, bad, flush=True)
     for key, v in sorted(count.items()): print("op", *key, v)

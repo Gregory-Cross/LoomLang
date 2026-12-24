@@ -1,7 +1,7 @@
 """Calls in last place, written by hand: long runs in one frame, the bound on open calls, permutations, repetitions, 1 to 14 arguments. A stack of 2 MB, as the image has on Windows."""
 import json, resource, sys, rc
 from progs import judge
-resource.setrlimit(resource.RLIMIT_STACK, (2 << 20, 2 << 20))
+if __name__ == "__main__": resource.setrlimit(resource.RLIMIT_STACK, (2 << 20, 2 << 20))
 def program(defs, pool=None, n=5, W=10**7, C=10**7, stop="no-external-interruption"):
     """defs: name -> (parameters, expression). An expression is a name with a dot, a number, or [op, ...]; let: ["let", e, lambda binder: e]."""
     pool = {"e": ["tuple", []], "none": ["case", "option", 2, 0, "e"], **(pool or {})}; out = {}

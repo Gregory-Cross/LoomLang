@@ -33,6 +33,7 @@ def main():
                     got, due = out.splitlines(True), want.splitlines(True); k = next(i for i, (a, b) in enumerate(zip(got, due)) if a != b); event = json.loads(due[k]); key = event["site"], event["visit"]
                     if key not in holds: holds[key] = as_hold(raw, event, observer)
                     if holds[key].startswith(out): said = "incomplete, memory guard"
+                    elif re.sub(rb'"route":"natural-(add|sub)"(\},"request_prefix":\[\],"requested":[^"]*"settled":[^"]*"site":"[^"]*","source":.{0,4000}?"terminal":\{"stop")', rb'"route":"unreached"\2', holds[key]).startswith(out): said = "incomplete, memory guard with another route (finding 2)"
                     else: said = "incomplete, WRONG " + event["event"]; f = rc.first_difference(out, holds[key]); bad.append(f) if count[said] < 2 else 0
                 else: said = f"exit {code}, WRONG"; bad.append(err[:200])
                 count[said] += 1

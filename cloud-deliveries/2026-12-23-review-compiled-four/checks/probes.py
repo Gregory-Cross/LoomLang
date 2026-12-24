@@ -11,7 +11,7 @@ def say(name, good, *more):
 big = 2**66000 - 1   # the evaluator needs minutes for this product, so the line of the shift is held against the reviewer's own prices; one whole record: probes.py whole
 def spent(W, y): return program(dict(d=(["p"], ["let", ["and", ["mul", "p", "p"], 1], lambda t: ["shl", t, y]])), n=big, W=W, C=10**6)
 if sys.argv[1:] == ["whole"]:
-    raw = spent(2**33, 2**31); image, _ = rc.build(raw, "production"); code, out, err, live, _ = rc.run(image, rc.offer(raw, "ordinary")); say("whole record", (0, out) == rc.evaluator(raw, "ordinary", 3000)[:2]); sys.exit(bad)
+    raw = open(rc.HERE.parent / "starts/spent.json", "rb").read().rstrip(b"\n"); image, _ = rc.build(raw, "production"); code, out, err, live, _ = rc.run(image, rc.offer(raw, "ordinary")); say("whole record", (0, out) == rc.evaluator(raw, "ordinary", 3000)[:2]); sys.exit(bad)
 before = 1 + 2 + price("mul", big, big)[1] + 1 + price("and", big * big, 1)[1] + 1 + 1; cbefore = bits(big * big) + 1
 for W in (before + 1, before + 2**20, before + 2**31, 2**33, 2**34 + 77):
     for y in (2**19, 2**20, 2**21, 2**30, 2**31, 2**32, 2**33, 2**40, 2**80):

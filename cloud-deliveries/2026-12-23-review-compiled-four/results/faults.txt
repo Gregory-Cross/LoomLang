@@ -1,0 +1,43 @@
+Kept tests of the tree against the reviewer's faults (checks/faults.py). First: starts of a4_compared and a1_hand, a1_deep, a4_ends, a4_set small.
+none | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends silent; a4_set silent
+1 no test of the estimated digit | a4_compared NOTICES; a1_hand silent; a1_deep silent; a4_ends silent; a4_set NOTICES
+2 a left shift by 63 digits is quoted | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends NOTICES; a4_set silent
+3 the buffer of a division is one word short | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends silent; a4_set NOTICES
+4 the buffer is not given back | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends silent; a4_set silent
+5 the parts of a division are not given back when there is no room | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends silent; a4_set silent
+6 the length limit comes before a stop at hold | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends silent; a4_set silent
+7 what is spent counts modulo 2^32 against the grant | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends silent; a4_set silent
+8 storage doesn't count the definitions that a frame goes on to | a4_compared silent; a1_hand NOTICES; a1_deep silent; a4_ends silent; a4_set silent
+9 the depth doesn't count the drivers' frames | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends silent; a4_set silent
+10 a list of open calls names the last call, not the one that waits | a4_compared silent; a1_hand NOTICES; a1_deep silent; a4_ends silent; a4_set silent
+11 no room for the buffer is told as a memory guard | a4_compared silent; a1_hand silent; a1_deep silent; a4_ends silent; a4_set silent
+12 a divisor is zero only if it is the standing zero | a4_compared NOTICES; a1_hand silent; a1_deep silent; a4_ends silent; a4_set NOTICES
+13 the slots of a division by zero get no hold | a4_compared NOTICES; a1_hand silent; a1_deep NOTICES; a4_ends silent; a4_set NOTICES
+14 the array of a driver has room for the narrowest call | a4_compared silent; a1_hand NOTICES; a1_deep silent; a4_ends silent; a4_set silent
+
+Second, for those that passed all of these: a4_set large, a1_frames, a1_compared, plan_runs trees, a4_compared twins, a1_hand whole.
+none | a4_set_large silent; a1_frames silent; a1_compared silent; plan_runs silent; a4_compared_twins silent; a1_hand_whole silent
+4 the buffer is not given back | a4_set_large silent; a1_frames silent; a1_compared silent; plan_runs silent; a4_compared_twins silent; a1_hand_whole silent
+5 the parts of a division are not given back when there is no room | a4_set_large silent; a1_frames silent; a1_compared silent; plan_runs silent; a4_compared_twins silent; a1_hand_whole silent
+6 the length limit comes before a stop at hold | a4_set_large silent; a1_frames silent; a1_compared silent; plan_runs silent; a4_compared_twins silent; a1_hand_whole silent
+7 what is spent counts modulo 2^32 against the grant | a4_set_large silent; a1_frames silent; a1_compared silent; plan_runs silent; a4_compared_twins silent; a1_hand_whole silent
+9 the depth doesn't count the drivers' frames | a4_set_large silent; a1_frames NOTICES; a1_compared silent; plan_runs silent; a4_compared_twins silent; a1_hand_whole silent
+11 no room for the buffer is told as a memory guard | a4_set_large silent; a1_frames silent; a1_compared silent; plan_runs silent; a4_compared_twins silent; a1_hand_whole silent
+
+The reviewer's own checks (checks/seen.sh; the grid is one pair in fifty).
+none | grid -; fuzz -; starve -; held -; progs -; probes -;
+1 | grid -; fuzz SEES; starve -; held -; progs -; probes -;
+2 | grid -; fuzz SEES; starve -; held -; progs -; probes -;
+3 | grid -; fuzz -; starve SEES; held -; progs -; probes -;
+4 | grid -; fuzz -; starve SEES; held SEES; progs -; probes -;
+5 | grid -; fuzz -; starve SEES; held SEES; progs -; probes -;
+6 | grid -; fuzz -; starve -; held -; progs -; probes -;
+7 | grid -; fuzz -; starve -; held -; progs -; probes SEES;
+8 | grid -; fuzz -; starve -; held -; progs -; probes -;
+9 | grid -; fuzz -; starve -; held -; progs -; probes SEES;
+10 | grid -; fuzz -; starve -; held -; progs SEES; probes -;
+11 | grid -; fuzz -; starve SEES; held SEES; progs -; probes -;
+12 | grid -; fuzz -; starve -; held -; progs -; probes -;
+13 | grid SEES; fuzz -; starve -; held -; progs -; probes -;
+14 | grid -; fuzz -; starve -; held -; progs -; probes SEES;
+6 | grid with one pair in 24 of shl SEES (18 runs); starts/hold-long.json SEES
