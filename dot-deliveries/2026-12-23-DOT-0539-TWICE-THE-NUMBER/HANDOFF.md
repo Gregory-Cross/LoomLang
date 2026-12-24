@@ -1,0 +1,7 @@
+Status: PARTIAL (universal law OPEN). Strong positive result: strict failure at width W requires excess≥ceil((W−4)/2), and all excess≤10 cases now pass globally by paper proof + exhaustive cutoff24 search (1901/1792 even). Independent weaker and stronger proofs both preserved; second C++ enumeration crosschecks lower caps. Exact least no-sub counterexample191, 51/59 vs60; original44/53. Combined original exact targets815, pairs416, zero differences; hard 14 targeted cases UNKNOWN, two retried but remain capped. Lean eight arithmetic lemmas pass, full theorem/semantic extraction not kernel proved.
+
+Lessons: A result-width charge localizes extra events, enabling a finite cutoff, but it does not alone rescue doubling: subtraction changes the classical 191 exception decisively.
+
+New ideas: Extend finite excess classifier to E11–12 with bounded memory and check its cutoff; look for a theorem that expensive extra events in a true +/− optimum can be moved early enough, rather than trying to round every odd node.
+
+Workers: lead library525 (Max), blind independent theorem/search reader library525reader (Max) (ten lines only; independently devised proof and exact classifier); cross-checked after lead proof freeze. Confirmed reader proof and implementation in CROSSCHECK. UTC start/end in companion files. Public-input SHA-256 bindings verified before and after. No repository writes by workers.
