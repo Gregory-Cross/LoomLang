@@ -1,10 +1,11 @@
 # Questions about the event record
 
 For Gregory. These are the places where the pages left me a choice while I wrote the event record.
-So far that is the report of a start that is not entered, and the record of a run that returns and
-meets no let, no analysis and no call of a definition with rules. `compare/record.py` compares it
-with the stored records and with the reference. New since the first part are question 5, the long
-lines in question 4, and the lines of PI in question 3.
+So far that is the report of a start that is not entered, and the record of a run without lines
+between its events. Those lines come from a let that has its value, an analysis or a call of a
+definition with rules. `compare/record.py` compares the records with the stored ones and with the
+reference. New since the first part are question 5, the long lines in question 4 and the lines of PI
+in question 3. New since the second part is question 6.
 
 A *record* is the lines of JSON that an evaluator writes for one start and one observer. A *root* is
 the offered value, a literal of the program or a label of `builtin_pool`. E3 is
@@ -85,6 +86,16 @@ It has the built-in name where no root reaches the entry (2).
 
 PROPOSED: "An entry of the pool is rooted if the offered value, a literal of any definition, called
 or not, or a label of builtin_pool is this entry or contains it."
+
+## 6. Which accesses the projection of a cut has (E3 130)
+
+The page has "The projection's accesses follow the text", and the projection of a run that is cut
+has no text. For a stop of the schedule E3 144 adds "no value accesses". No page says it for a cut.
+
+SOURCE: it has none. In all 74 stored records of a cut `private_projection_accesses` is there and is
+`[]`, as in all 74 of a stop.
+
+PROPOSED, after the sentence quoted first: "The projection of a cut or a stop has none."
 
 ## The guide beside E3
 
