@@ -1,0 +1,185 @@
+diff --git a/reference/ocaml/run.py b/reference/ocaml/run.py
+index 702dc51f8d5f2ede975cc9e60488ec20ced77990..524fd0a9109edca3141fd587a0d180352c3d1d82 100644
+--- a/reference/ocaml/run.py
++++ b/reference/ocaml/run.py
+@@ -264,11 +264,11 @@ f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.
+ ecc498dea64680739059b5a0ab555c7775bd1ed41268cbc32bd60db2eedfe5f0 13472 core.ml
+ 54baeb92ed3c59575658d87676def62dbb12ca356c618178ab64ec5302e517d7 2194 core.mli
+ ba71a50eb8f81ec0649331df419b4085bb2eae3567411e99a0a119a53bc1d483 31327 driver.ml
+-194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
++46be7fb5f063e9f09dc449ab4e609e23ebf2a43cd7fa78115b7f8314646f5f2d 2054 json.ml
+ caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
+ 9bc3e4e3a436ef28a2ccc9c713449d47187b4a3d3603bc1e5f9a24277591337d 5782 json_in.ml
+ 944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
+-aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
++9eec936a7c1ef8e353e988a9a0f22a60216e3c8d58f739495f3c7eca7b88b6d5 6385 nat.ml
+ 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
+ 7e34f2b1c919e56797321e5db61cd127d0884212000c9811990b117e6fa5c392 441914 program.ml
+ ad02bfdbc7bd2a6d66b55a5eef345a5f9fe84310b2b7998965eda7682b41e4cc 3475 program.mli
+diff --git a/reference/ocaml/src/json.ml b/reference/ocaml/src/json.ml
+index aa71d1505d5226dc6f90d4e73ffaf083219bbdd0..528ceeb36b66c8d511742494e2d689f521ed911e 100644
+--- a/reference/ocaml/src/json.ml
++++ b/reference/ocaml/src/json.ml
+@@ -12,20 +12,25 @@ type t =
+ exception Duplicate_name of string
+ 
+ let add_string b s =
++  (* What stands between two escapes goes in as one piece. *)
++  let from = ref 0 in
++  let piece upto = Buffer.add_substring b s !from (upto - !from); from := upto + 1 in
+   Buffer.add_char b '"';
+-  String.iter
+-    (fun c ->
++  String.iteri
++    (fun i c ->
+       match c with
+-      | '"' -> Buffer.add_string b "\\\""
+-      | '\\' -> Buffer.add_string b "\\\\"
+-      | c when Char.code c < 0x20 -> Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
+-      | c -> Buffer.add_char b c)
++      | '"' -> piece i; Buffer.add_string b "\\\""
++      | '\\' -> piece i; Buffer.add_string b "\\\\"
++      | c when Char.code c < 0x20 -> piece i; Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
++      | _ -> ())
+     s;
++  piece (String.length s);
+   Buffer.add_char b '"'
+ 
+ let rec check_names = function
+   | [] -> ()
+-  | (k, _) :: rest -> if List.mem_assoc k rest then raise (Duplicate_name k) else check_names rest
++  | (k, _) :: rest ->
++    if List.exists (fun (name, _) -> String.equal k name) rest then raise (Duplicate_name k) else check_names rest
+ 
+ let rec add_to_buffer b = function
+   | Null -> Buffer.add_string b "null"
+diff --git a/reference/ocaml/src/nat.ml b/reference/ocaml/src/nat.ml
+index 101b648e871a60c377fe15e18a12fb48f560d0a0..0ebfe318a9e9d609de08e3b3a0b6cfb982b925e1 100644
+--- a/reference/ocaml/src/nat.ml
++++ b/reference/ocaml/src/nat.ml
+@@ -169,8 +169,11 @@ let divmod_small (x : t) d =
+   (normalize q, !rem)
+ 
+ let to_decimal (x : t) =
+-  if Array.length x = 0 then "0"
+-  else begin
++  match x with
++  | [||] -> "0"
++  | [|low|] -> string_of_int low
++  | [|low; high|] -> string_of_int ((high lsl base_bits) lor low)  (* below 2^60 *)
++  | _ -> begin
+     let chunks = ref [] and cur = ref x in
+     while Array.length !cur > 0 do
+       let q, r = divmod_small !cur 1_000_000_000 in
+diff --git a/reference/ocaml/tools/source-gate/guard_tree.ml b/reference/ocaml/tools/source-gate/guard_tree.ml
+index 836c471d594ce6918b470fdcd75346cced2c4604..6917f7d22d72edb61bb6d04dbea4ccbae890f4c4 100644
+--- a/reference/ocaml/tools/source-gate/guard_tree.ml
++++ b/reference/ocaml/tools/source-gate/guard_tree.ml
+@@ -234,8 +234,8 @@ let sink_pins = [
+   (* probe_switch.ml current *) "c7f7c66e5af51d516e119eed34eeef65f5296c68aff79152f203deb6da7ddbc0";
+   (* probe_switch.ml write *) "b547c68c6aab7cb2f0824e77cdd898481f7c9990d79b79b48cf1c89f4449fd0e";
+   (* probe_switch.ml admission_step *) "fae1b6829e8e8d11473158e4e7f6668236807d3e40135b66b60922cf032d9094";
+-  (* json.ml add_string *) "3b42537c38eb9e8b264b58a27884d06546ecdc642a57fb3a337bd2826adceb41";
+-  (* json.ml check_names *) "525aacce8114fd8c4999425f43ebc4d14607fa09dcd72a62055e57c619abd56c";
++  (* json.ml add_string *) "d58e104fd185d62874ebd57ab6b6be41c82ff5a9bfb2c069d169cca1084e90e5";
++  (* json.ml check_names *) "3964338b748b4a83a54d9d411370bdedf0fc99eab049a0a65a5cf051e3cfb0a3";
+   (* json.ml add_to_buffer *) "c49b2d9a95c6f601d672c0ae3b2035b064b28404f0b8b27181fcef81819371fb";
+   (* nat.ml base_bits *) "83e2738217d37527e42fd2d08c8f1c7a340e53b0a715443d8f67f221e929c90a";
+   (* nat.ml base *) "716755a6911b980e99ef9536086eb7f0a3032f1c52e4b06bf251ea8c95532be0";
+@@ -249,7 +249,7 @@ let sink_pins = [
+   (* nat.ml decode_decimal *) "b528e2560700018bfccd90e6d086245110548fc92b820fe4690c201285bf3471";
+   (* nat.ml of_decimal *) "70484d04d3f66e07f24fdb3d80d4a31e64d37cf4afc6ff451c24e84256bc7cde";
+   (* nat.ml divmod_small *) "3d2c6884b4632d0c3a69424969dacfeacf535d0a87d947f349f7b5e375072ab2";
+-  (* nat.ml to_decimal *) "a305a5ec56ced17a01ffa61e7a39a9a45b14b64d0c71b56b26366a903c18e159"]
++  (* nat.ml to_decimal *) "9722357bae080c2b1fe220ec8ada0ec8e18d9493c778ca31cde2160d1bc2e1c8"]
+ let pinned text = List.mem text helper_pins ||
+   List.mem (Digest.BLAKE256.to_hex (Digest.BLAKE256.string text)) sink_pins
+ (* Called after every unit's declarations are collected, since the sink
+diff --git a/reference/ocaml/tools/source-gate/scope-rules.json b/reference/ocaml/tools/source-gate/scope-rules.json
+index f46e28b212278ca7883be12d3eb9132c20e014e7..d7e286c5eb435513703505be5faa26bed09977c0 100644
+--- a/reference/ocaml/tools/source-gate/scope-rules.json
++++ b/reference/ocaml/tools/source-gate/scope-rules.json
+@@ -14,7 +14,7 @@
+                       "first_line":  "let pow10 = [| 1; 10; 100; 1_000; 10_000; 100_000; 1_000_000; 10_000_000; 100_000_000; 1_000_000_000 |]",
+                       "witness_sha256":  "2fa85e44ba5082541ad99744a2183d1828286a287960ff61c2aa5cdf42528540",
+                       "whole_file_dependencies":  {
+-                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
++                                                      "nat.ml":  "9eec936a7c1ef8e353e988a9a0f22a60216e3c8d58f739495f3c7eca7b88b6d5",
+                                                       "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85"
+                                                   },
+                       "reason":  "of_decimal delegates to decode_decimal; digit scanning and conversion are decoder internals. The shared normalize body and caller-side use of the result are outside this interval.",
+@@ -82,33 +82,33 @@
+                       "file":  "json.ml",
+                       "baseline_witness_lines":  [
+                                                      14,
+-                                                     41
++                                                     46
+                                                  ],
+                       "baseline_selected_lines":  [
+                                                       14,
+-                                                      24
++                                                      28
+                                                   ],
+                       "first_line":  "let add_string b s =",
+-                      "witness_sha256":  "ee5c7255c79326aa965476be9c2f6715ae172df9b340992cb4accf6efa6c58bd",
++                      "witness_sha256":  "4687aef6c2d748fd6f2c7249c886438155949ac5123929acebfac3680f2a8965",
+                       "whole_file_dependencies":  {
+-                                                      "json.ml":  "194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051",
++                                                      "json.ml":  "46be7fb5f063e9f09dc449ab4e609e23ebf2a43cd7fa78115b7f8314646f5f2d",
+                                                       "json.mli":  "caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66"
+                                                   },
+                       "reason":  "add_string formats a scalar already handed to it. Dispatch on a generic tree and reporter paths entering that tree stay open until the supplied payload has a caller proof.",
+                       "source_anchors":  [
+                                              {
+                                                  "file":  "json.ml",
+-                                                 "line":  17,
+-                                                 "source":  "    (fun c -\u003e"
++                                                 "line":  20,
++                                                 "source":  "    (fun i c -\u003e"
+                                              },
+                                              {
+                                                  "file":  "json.ml",
+-                                                 "line":  33,
++                                                 "line":  38,
+                                                  "source":  "  | Str s -\u003e add_string b s"
+                                              },
+                                              {
+                                                  "file":  "json.ml",
+-                                                 "line":  44,
++                                                 "line":  49,
+                                                  "source":  "    Buffer.add_char b \u0027]\u0027"
+                                              },
+                                              {
+@@ -122,17 +122,17 @@
+                       "rule":  "wire-serializer-identity",
+                       "file":  "json.ml",
+                       "baseline_witness_lines":  [
+-                                                     26,
+-                                                     50
++                                                     30,
++                                                     55
+                                                  ],
+                       "baseline_selected_lines":  [
+-                                                      36,
+-                                                      40
++                                                      41,
++                                                      45
+                                                   ],
+                       "first_line":  "let rec check_names = function",
+-                      "witness_sha256":  "24e56663dedc260d8faff82216c0791282a8411eae39275cd15348b837818507",
++                      "witness_sha256":  "355c2545566d14959a58f013c2b22cfba310a6fd845a702508fb7a6044f84c0c",
+                       "whole_file_dependencies":  {
+-                                                      "json.ml":  "194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051",
++                                                      "json.ml":  "46be7fb5f063e9f09dc449ab4e609e23ebf2a43cd7fa78115b7f8314646f5f2d",
+                                                       "json.mli":  "caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66"
+                                                   },
+                       "reason":  "The Num_ref arm expands an immutable natural identity already bound as the arm argument. Transitive reporter paths and semantic Nat.to_decimal uses stay open.",
+@@ -144,7 +144,7 @@
+                                              },
+                                              {
+                                                  "file":  "json.ml",
+-                                                 "line":  35,
++                                                 "line":  40,
+                                                  "source":  "  | Num_ref id -\u003e"
+                                              },
+                                              {

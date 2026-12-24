@@ -1,0 +1,17 @@
+Keep only the last payment of a run of edition 3 in memory
+
+The evaluator kept the record of every payment until the run ended, so its
+memory grew with the run: 4,000 turns of a small loop took 17.7 MB where 400
+took 8.9. An account of edition 3 now keeps its last entry alone. Nobody reads
+the others: the older starts have accounts of another kind, which keep all.
+
+A new test, reference/ocaml/tests/kept.py, measures this. It also asks for
+things that the sealed set of edition 3 and the 13 suites let pass: a slot far
+into a tuple, names that are nearly equal, and letters that a record has to
+escape. It runs on Windows and on Linux.
+
+No record, price, name or exit changes. The two images and the digests that
+follow from them are new.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0152VVeU7Utfzq5jUkcMnPNM
