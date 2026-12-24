@@ -476,17 +476,22 @@ def Paths.waits (last : Option Nat) : Paths → List Nat
   | .arm _ e ps => e.waits last ++ ps.waits last
 end
 
-/-- For each definition the largest sum over a chain of at most k frames that begins with it (L15). -/
-def chains (own : List Nat) (behind : List (List Nat)) : Nat → List Nat
-  | 0 => own.map fun _ => 0
-  | k + 1 =>
-    let shorter := chains own behind k
-    (own.zip behind).map fun (x, l) => x + (l.map (shorter.getD · 0)).foldl max 0
+/-- f of these numbers, each computed first. For the kernel: it would else carry the sums along unevaluated. -/
+def forced {α : Type} : List Nat → (List Nat → α) → α
+  | [], f => f []
+  | 0 :: l, f => forced l fun l => f (0 :: l)
+  | (n + 1) :: l, f => forced l fun l => f ((n + 1) :: l)
+
+/-- For each definition the largest sum over a chain of at most k frames that begins with it (L15), if `best` are those for the frames already
+counted. -/
+def chains (own : List Nat) (behind : List (List Nat)) : (k : Nat) → (best : List Nat) → List Nat
+  | 0, best => best
+  | k + 1, best => forced ((own.zip behind).map fun (x, l) => x + (l.map (best.getD · 0)).foldl max 0) (chains own behind k)
 
 /-- The four numbers of L14 for the chains of at most D frames from the entry: cells, sets, positions, subjects. -/
 def Source.needs (p : Source) (D : Nat) : List Nat :=
   let behind := p.defs.zipIdx.map fun (d, f) => (d.body.waits (some f)).eraseDups
-  let most (g : Defn → Nat) := (chains (p.defs.map g) behind D).headD 0
+  let most (g : Defn → Nat) := (chains (p.defs.map g) behind D (p.defs.map fun _ => 0)).headD 0
   [most (·.root + 1), most (·.body.deep fun o _ => match o with | .call _ => 1 | _ => 0),
     most (·.body.deep fun o n => match o with | .call _ => n | _ => 0), most (·.body.subjects)]
 
