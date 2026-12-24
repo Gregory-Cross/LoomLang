@@ -31,7 +31,7 @@ Then test, and in the repository `git fetch C:\LoomBuild\after after-the-freeze`
 | 0 | in `reference/lean/E3` and `E4`: `checks/pins.py`, `checks/quotes.py`; in `E4`: `checks/edition3.py` | exit 0, a second each | yes |
 | A | in `reference/lean/E3-shelf`: `checks/check.py --fresh` | `kernel again: 69 files passed` | yes |
 | B | in `E4-shelf` the same | `kernel again: 131 files passed` | yes |
-| C | after `lake build` there: `checks/check.py --faults`, in both; start them apart | 85 of 85; @FAULTS@ `as they should be` | yes |
+| C | after `lake build` there: `checks/check.py --faults`, in both; start them apart | 85 of 85 in each; fewer in `E4-shelf` if the shelf lacks its programs `as they should be` | yes |
 | D | in `reference/lean/E3` and `E4`: `checks/build.py --fresh`, then `checks/faults.py build` | `kernel again: … passed`; all noticed | yes |
 | E | `examples/run.py all --evaluator EV` | 52 `MATCH`; 50 with one of k and l, 48 with neither, 30 without b | yes |
 | F | `compiler/m2/development/layout_writer_test.py`, then with `--faults` | `0 wrong`; `20 of 20` | yes |
