@@ -1,0 +1,1 @@
+Before any run or expected table read: arithmetic slip in GUESSES item 1, 1<<0 costs 23, not 22 (a=b=1,R=2,p=4,T=16,gamma=3). Zero shift remains16, so explanatory distinction stands. No model alteration.

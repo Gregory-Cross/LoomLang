@@ -1,0 +1,1 @@
+First regenerated shape retained the old 'subtract' sweep in handwritten overlay. Final E4-b table requires 'divisor' for funded division's second operand. Correct exactly this source-visible enum (not a data-dependent extra): replace subtract with divisor. Preserve initial schema/code and fault log; second freeze before rerun. No change to generic checker.
