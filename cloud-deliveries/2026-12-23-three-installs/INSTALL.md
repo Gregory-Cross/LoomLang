@@ -341,7 +341,7 @@ Measured on Linux with four cores while other work ran; the PC is INFERENCE, a g
 | 1 to 5 | under 10 s | 5 min | typing |
 | 6 | 40 s | 5 to 10 min | five images, the source gate |
 | 7 and 8 | 1 min | 5 min | tests, no build |
-| 9 | 7 min | 7 to 12 min | Lean: two builds, eight planted faults |
+| 9 | 5 to 7 min | 7 to 12 min | Lean: two builds, eight planted faults |
 | 10 and 11 | under 10 s | 5 min | reading |
 
 **Built twice:** the regular image and the probe image of the evaluator. Lean builds each folder once.

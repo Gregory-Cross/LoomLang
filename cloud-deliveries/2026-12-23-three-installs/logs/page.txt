@@ -1,0 +1,200 @@
+>>> Test-Path $W   [04:49:23]
+False
+>>> Test-Path "$Tool/ocaml/bin"   [04:49:23]
+True
+>>> py -3 -c "import sys; print(sys.version_info >= (3, 12))"   [04:49:23]
+True
+>>> (Get-Command lake).Name   [04:49:23]
+lake
+>>> New-Item -ItemType Directory $W | Out-Null   [04:49:23]
+>>> git clone -q --branch main https://github.com/Gregory-Cross/LoomLang.git "$W/repo"   [04:49:23]
+>>> Set-Location "$W/repo"   [04:49:24]
+>>> git rev-parse HEAD   [04:49:24]
+875e89adacfd5bb1d9f25c46ac66f5e5d81348d2
+>>> git archive --format=zip -o "$W/d.zip" origin/claude/cloud-2026-12-23-three-installs cloud-deliveries/2026-12-23-three-installs/p   [04:49:24]
+>>> Expand-Archive "$W/d.zip" "$W/d"   [04:49:24]
+>>> (Get-FileHash "$P/SHA256SUMS").Hash   [04:49:25]
+7E942DF8BCB2C6E020D93A176866C839F6B459EE24215CD8EB423C8B5DD238EB
+>>> Get-Content "$P/SHA256SUMS" | ForEach-Object { $h, $n = $_ -split '  ', 2; if ((Get-FileHash "$P/$n").Hash -eq $h) { 'OK' } else { "BAD $n" } } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" }   [04:49:25]
+34 OK
+>>> git log -5 --format='%an | %ae' | Sort-Object -Unique   [04:49:25]
+Claude A (Coordinator) | claude-a@loom.invalid
+Claude Eng (Installer) | claude-eng@loom.invalid
+>>> $Name = 'Claude A (Coordinator)'   [04:49:25]
+>>> $Mail = 'claude-a@loom.invalid'   [04:49:25]
+>>> foreach ($who in 'user', 'author', 'committer') { git config "$who.name" $Name; git config "$who.email" $Mail }   [04:49:25]
+>>> git config user.useConfigOnly true   [04:49:25]
+>>> git config commit.gpgsign false   [04:49:25]
+>>> git var GIT_AUTHOR_IDENT   [04:49:25]
+Claude A (Coordinator) <claude-a@loom.invalid> 1798087765 +0000
+>>> git var GIT_COMMITTER_IDENT   [04:49:25]
+Claude A (Coordinator) <claude-a@loom.invalid> 1798087765 +0000
+>>> foreach ($v in 'GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT') { @(git log $Base --format='%ae%n%ce') -ccontains ((git var $v) -replace '^.*<(.*)>.*$', '$1') }   [04:49:25]
+True
+True
+>>> foreach ($k in '01', '02', '03', '04', '05') { Put $k; Commit $k }   [04:49:25]
+01 522545150eb5c99ceba7f7c3f33bfc9110cf456c
+02 86a27cbc4c8524303d2d34c193064c464967ff97
+03 b3598b1618227e3ba6f905a1831a43b93abe30e5
+04 4f1d8b686ae0b29f511f557f64b8c7a9b5355052
+05 673ff5ada4323424b9adb7610b807832edfc6810
+>>> py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE   [04:49:26]
+0
+>>> py -3 -B reference/ocaml/run.py build --toolchain $Tool --out "$W/0-probe" --probe; $LASTEXITCODE   [04:49:27]
+SCRATCH/W-four/0-probe/build.json
+0
+>>> Put '06'   [04:49:31]
+>>> git write-tree   [04:49:32]
+6ac6fcc8c55f276d82aa39536ddc0d48d44f7cca
+>>> py -3 -B reference/ocaml/run.py build --toolchain $Tool --out "$W/1-regular"; $LASTEXITCODE   [04:49:32]
+built evaluator differs from the regular reference. See SCRATCH/W-four/1-regular/build.json
+1
+>>> py -3 -B reference/ocaml/run.py build --toolchain $Tool --out "$W/1-probe" --probe; $LASTEXITCODE   [04:49:34]
+built evaluator differs from the probe reference. See SCRATCH/W-four/1-probe/build.json
+1
+>>> py -3 -B "$P/pin.py" "$W/1-regular" "$W/1-probe"   [04:49:37]
+regular 2646768 14c3e159f536f3ede68db02604ac2d1ff91365a9678c268df3261bed4aff5d9b
+probe 3269264 3e0aebec5c474e25485a1df0d89073e23a091d9cfb07af9eccc68ff41f65d47b
+run.py 51cb55cdb40957b2ccecbc2e47aec767840688fbbb8021609626617b8e831fbc
+written
+>>> git diff --stat | Select-Object -Last 1   [04:49:37]
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+>>> py -3 -B reference/ocaml/run.py build --toolchain $Tool --out "$W/2-regular"; $LASTEXITCODE   [04:49:37]
+SCRATCH/W-four/2-regular/build.json
+0
+>>> py -3 -B reference/ocaml/run.py build --toolchain $Tool --out "$W/2-probe" --probe; $LASTEXITCODE   [04:49:39]
+SCRATCH/W-four/2-probe/build.json
+0
+>>> py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE   [04:49:43]
+0
+>>> py -3 -B reference/ocaml/tools/source-gate/source_gate.py --sources "$W/2-probe" --base "$W/0-probe" --ocaml-root $Tool | Set-Content "$W/gate.json"; $LASTEXITCODE   [04:49:43]
+0
+>>> py -3 -c "import json, sys; d = json.load(open(sys.argv[1])); print(d['in_scope_count'], d['open_item_count'])" "$W/gate.json"   [04:49:57]
+0 2971
+>>> $HE = (Get-FileHash $E).Hash.ToLower(); $HB = (Get-FileHash $B).Hash.ToLower()   [04:49:57]
+>>> py -3 -I -B reference/ocaml/tests/kept.py $E | Select-Object -Last 1   [04:49:57]
+PASS
+>>> py -3 -I -B $T evaluator $E $HE | Select-Object -Last 1   [04:50:11]
+PASS
+>>> py -3 -I -B $T evaluator $E $HE renamed | Select-Object -Last 1   [04:50:13]
+PASS, renamed
+>>> py -3 -I -B $T evaluator $B $HB --probe | Select-Object -Last 1   [04:50:15]
+PASS, probe
+>>> py -3 -I -B $T evaluator $B $HB --probe renamed | Select-Object -Last 1   [04:50:21]
+PASS, probe, renamed
+>>> $suites = (py -3 -B -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $suites.Count   [04:50:27]
+13
+>>> foreach ($kind in 'regular', 'probe') { foreach ($one in $suites) { py -3 -B reference/ocaml/run.py run --build "$W/2-$kind" --out "$W/s-$kind-$one" --suite $one | Out-Null; if ($LASTEXITCODE) { "FAILED $kind $one" } } }   [04:50:27]
+>>> (Get-ChildItem -Directory "$W/s-*").Count   [04:50:28]
+26
+>>> git add reference/ocaml/run.py compiler/m2/development/stream_reference.py   [04:50:28]
+>>> Commit '06'   [04:50:28]
+06 a6505bd3eb08b44b8c635131adbdb65847e6ad77
+>>> git show --stat --format= HEAD | Select-Object -Last 1   [04:50:28]
+ 15 files changed, 3889 insertions(+), 3293 deletions(-)
+>>> git status --porcelain   [04:50:28]
+>>> py -3 -B contrib/second-set/run.py -- $E | Select-Object -Last 1   [04:50:28]
+PASS: 140 of 140 runs match, 140 in the set
+>>> (py -3 -B examples/run.py all --evaluator $E | Select-String '\| MATCH$' -CaseSensitive).Count   [04:50:31]
+28
+>>> Push-Location contrib/second-set; py -3 -B test_runner.py; $LASTEXITCODE; Pop-Location   [04:50:36]
+test_a_damaged_set_runs_nothing (__main__.Tests.test_a_damaged_set_runs_nothing) ... ok
+test_a_renewed_digest_does_not_help (__main__.Tests.test_a_renewed_digest_does_not_help)
+Somebody empties the set, or adds, repeats or drops a line, and writes the new digest into run.py. ... ok
+test_bad_exit (__main__.Tests.test_bad_exit) ... ok
+test_cli_failure_codes (__main__.Tests.test_cli_failure_codes) ... ok
+test_crlf (__main__.Tests.test_crlf) ... ok
+test_early (__main__.Tests.test_early) ... ok
+test_only_the_whole_set_passes (__main__.Tests.test_only_the_whole_set_passes) ... ok
+test_public_is_never_a_pass (__main__.Tests.test_public_is_never_a_pass) ... ok
+test_public_line (__main__.Tests.test_public_line) ... ok
+test_size_limit (__main__.Tests.test_size_limit) ... ok
+test_space_and_quote (__main__.Tests.test_space_and_quote) ... ok
+test_stderr (__main__.Tests.test_stderr) ... ok
+test_time_limit (__main__.Tests.test_time_limit) ... ok
+test_unknown_case_refuses (__main__.Tests.test_unknown_case_refuses) ... ok
+test_unlaunchable (__main__.Tests.test_unlaunchable) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.879s
+
+OK
+0
+>>> git status --porcelain   [04:50:38]
+>>> foreach ($k in '07', '08', '09', '10', '11') { Put $k; Commit $k }   [04:50:38]
+07 ae774774b7c44854d2f47f7f811cdcd254c99dac
+08 c65790a3760900044cee4e8687b0e6b4755d61ff
+09 a0aff808607c1263de390b150d0b3bb77e4abff8
+10 d8771bc146c1cae15ea817fcb50d8d3bef895079
+11 acd305040ba160dd6651e14bb7799171c03c7b35
+>>> Put '12'; Commit '12'   [04:50:38]
+12 7bb4fbd0949ca9c95f5bf745f67b721d8d2d0dcb
+>>> Set-Location "$W/repo/reference/lean/E3"   [04:50:38]
+>>> py -3 -B checks/quotes.py; $LASTEXITCODE   [04:50:38]
+quotations: 152 found in 19 pages, 0 faults
+0
+>>> py -3 -B checks/pins.py; $LASTEXITCODE   [04:50:38]
+pins: EDITION.md and descriptor.json are the pinned ones
+0
+>>> py -3 -B checks/build.py; $LASTEXITCODE   [04:50:39]
+build: passed in 67 s, at most 1027 MB
+axioms: 1374 theorems, with those that Lean generates; none rests on more than [propext, Classical.choice, Quot.sound]
+programs: 6 are those of their documents
+shelf: 7 of the 25 definitions of program 09 are those of Edges
+audit: passed, at most 1199 MB
+kernel again: 34 files passed, at most 875 MB
+0
+>>> py -3 -B checks/compare.py; $LASTEXITCODE   [04:52:02]
+the expected answers: 132 documents, 360 events, 0 with a difference
+bytes in a text: 34 forms, 10 of them UTF-8, 0 wrong answers
+files cut into lines: 9, 0 wrong
+rows, ends and refusals that occur: 28 of 28
+0
+>>> Set-Location "$W/repo/reference/lean/E3-shelf"   [04:52:02]
+>>> py -3 -B checks/check.py; $LASTEXITCODE   [04:52:02]
+build: passed in 61 s
+axioms: 636 theorems of this folder, with those that Lean generates; none rests on more than [propext,
+ Classical.choice,
+ Quot.sound]
+program: 10-pell-least-solution is that of the theorems, 9 definitions
+program: 09-shortest-walk is that of the theorems, 25 definitions
+audit: passed
+kernel again: 46 files passed
+0
+>>> py -3 -B checks/check.py --faults | Select-Object -Last 1   [04:53:33]
+8 of 8 faults noticed
+>>> Set-Location "$W/repo"   [04:55:04]
+>>> git status --porcelain   [04:55:04]
+>>> (git log --format=%h $New).Count   [04:55:04]
+12
+>>> git log --format='%an | %ae | %cn | %ce' $New | Sort-Object -Unique   [04:55:04]
+Claude A (Coordinator) | claude-a@loom.invalid | Claude A (Coordinator) | claude-a@loom.invalid
+>>> $Known = git log $Base --format='%ae%n%ce'   [04:55:04]
+>>> git log --format='%ae%n%ce' $New | Where-Object { $Known -cnotcontains $_ }   [04:55:04]
+>>> git log -p $New | Select-String '[\w.+-]+@[\w-]+\.[\w.-]+' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique   [04:55:04]
+claude-a@loom.invalid
+noreply@anthropic.com
+>>> @(git log --format='%G?' $New | Where-Object { $_ -ne 'N' }).Count   [04:55:04]
+0
+>>> git rev-parse HEAD:examples HEAD:reference/lean HEAD:contrib HEAD:docs   [04:55:04]
+8708432b4ec2b7321b4b4baf079958b91bcd61f2
+dac16cb658e2a8758c109e952621647c2cd61ba0
+f8965e678dbe3fbb84527ef7450b0cf070895f8c
+c0b730af313c7a0e4af56622fdd3f306f708e6e3
+>>> py -3 -B compiler/check_pins.py | Out-Null; $LASTEXITCODE   [04:55:04]
+0
+>>> git status --porcelain   [04:55:05]
+>>> git push origin HEAD:main   [04:55:05]
+To SCRATCH/hub
+   875e89a..82b5d51  HEAD -> main
+>>> git fetch -q origin main   [04:55:05]
+>>> git diff --stat origin/main HEAD   [04:55:05]
+>>> Set-Location "$env:LOOM_SCRATCH/team"   [04:55:05]
+>>> git pull --ff-only origin main   [04:55:05]
+From SCRATCH/hub
+ * branch            main       -> FETCH_HEAD
+   875e89a..82b5d51  main       -> origin/main
+Updating 875e89a..82b5d51
+Fast-forward
+ 166 files changed, 14485 insertions(+), 3314 deletions(-)
+exit 0

@@ -1,0 +1,21 @@
+$ python3 -B checks/check.py
+build: passed in 83 s
+axioms: 636 theorems of this folder, with those that Lean generates; none rests on more than [propext,
+ Classical.choice,
+ Quot.sound]
+program: 10-pell-least-solution is that of the theorems, 9 definitions
+program: 09-shortest-walk is that of the theorems, 25 definitions
+audit: passed
+kernel again: 46 files passed
+exit 0, 116 s
+$ python3 -B checks/check.py --faults
+noticed: a proof is missing: the text has the word sorry outside a comment
+noticed: an axiom is added: the text has the word axiom outside a comment
+noticed: a false theorem goes in past the kernel:   Falsekernel again: 46 files failed
+noticed: the shelf's program 09 asks another question: audit: failed
+noticed: the shelf's program 10 asks another question: audit: failed
+noticed: a walk may use an edge against its direction: build: failed
+noticed: a definition's false example is called true: build: failed
+noticed: a price is off by one: build: failed
+8 of 8 faults noticed
+exit 0, 118 s
