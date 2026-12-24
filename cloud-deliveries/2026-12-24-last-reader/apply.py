@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Put the series on a new clone, patch by patch, and stop at the first difference. Nothing else is touched.
 
-    python -B apply.py SOURCE NEW_FOLDER                     the twelve patches of series, on the last commit of SOURCE
+    python -B apply.py SOURCE NEW_FOLDER                     the patches of series, on the last commit of SOURCE
     python -B apply.py SOURCE NEW_FOLDER --owner a,b,d       and those of owner that the owner said yes to ("all": every one)
     python -B apply.py SOURCE NEW_FOLDER --until 11          stop after that patch of series
     python -B apply.py SOURCE NEW_FOLDER --rehearse          begin at main of today instead: first the patches that must be in before, a stand-in for the freeze, then the series
@@ -153,10 +153,9 @@ def main():
             if y not in wanted:
                 stop(f"{owner[x]} needs {owner[y]}")
     series = [n for n in plan["series"] if int(n[:2]) <= o.until]
-    if wanted and len(series) < 11:
-        stop("the patches for the owner go on after patch 11")
-    if "i" in wanted and len(series) < len(plan["series"]):
-        stop(f"{owner['i']} needs {plan['series'][-1]}")
+    whole = len(series) == len(plan["series"])
+    if wanted and not whole:
+        stop("the patches for the owner go on after the whole series")
     if o.folder.exists():
         stop(f"{o.folder} exists already; give a new name")
     if subprocess.run(["git", *SETTINGS, "clone", "-q", "--", o.source, str(o.folder)], env=QUIET).returncode:
@@ -186,7 +185,7 @@ def main():
                 stop(f"after {name}: {path} came out differently ({ident[:12]}, here {files[path][1][:12]})")
         print(f"{clone.line('rev-parse', 'HEAD^{tree}')} {name}, {len(files)} files as here", flush=True)
     got, done = clone.mark(plan["marked"]), ""
-    if len(series) > 10 and got != plan["marks"]["base"]:
+    if whole and got != plan["marks"]["base"]:
         stop(f"all of series is in and right, but the visitors' pages aren't those that the owner's patches were made for ({got}, here {plan['marks']['base']}). See INSTALL.md, 'A difference'. Not as they were:\n" + others(clone, plan))
     for x in (x for x in owner if x in wanted):
         patch, message = read("owner", owner[x])

@@ -4385,7 +4385,7 @@ index 0000000000000000000000000000000000000000..cc720b67d0000e41e459321ba8cb3bdd
 +}
 diff --git a/examples/20-ramsey-graph/README.md b/examples/20-ramsey-graph/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..0aa4a811fc4c3ce3e497a6fe14fcab8bb062f477
+index 0000000000000000000000000000000000000000..03d7f9ec618cbf868fbb2ee8c35c6de1f5a1b012
 --- /dev/null
 +++ b/examples/20-ramsey-graph/README.md
 @@ -0,0 +1,32 @@
@@ -4416,7 +4416,7 @@ index 0000000000000000000000000000000000000000..0aa4a811fc4c3ce3e497a6fe14fcab8b
 +
 +[graph-42.start.json](graph-42.start.json) holds the graph. It comes from 43 points on a circle, joined if their distance along the circle is 1, 2, 7, 10, 12, 13, 14, 16, 18, 20 or 21. Point 0 is taken away, and so are 16 joins: 4–5, 5–6, 6–7, 7–8, 13–14, 14–15, 15–16, 16–17, 23–24, 24–25, 30–31, 33–34, 39–40, 40–41, 41–42 and 11–32. Then each number is lowered by 1. (Exoo, *Journal of Graph Theory* 13, 1989, 97–98, as given by Ge and others, arXiv 2212.12630.)
 +
-+The run pays 23,089,655 work and 2,194,134 construction, and its record has 6.5 GB, too much for `run.py`. We ran it twice on Linux: with the evaluator, and as a program that `compiler/linux-compile.py` made as a trial. Both wrote the same 6,460,543,317 bytes, with the answer `ramsey.0(⟨⟩)`. The evaluator needed about 150 seconds, the compiled program about 35.
++The run pays 23,089,655 work and 2,194,134 construction, and its record has 6.5 GB, too much for `run.py`. We ran it twice on Linux: with the evaluator, and as a program that `compiler/linux-compile.py` made as a trial. Both wrote the same 6,460,543,317 bytes, with the answer `ramsey.0(⟨⟩)`. The evaluator needed about 150 seconds, the compiled program about 35. `python3 compiler/linux-compile.py examples/20-ramsey-graph/graph-42.start.json ../graph-42 --evaluator ../loom-linux/evaluator` does both runs again and keeps no record.
 +
 +**What is proved, and what isn't.** The proof is about the program and a model of edition 4 in Lean. It covers every input. It stands in [Shelf4/Graph](../../reference/lean/E4-shelf/Shelf4/Graph/Answered.lean): `graphRun` says what the answers mean, `returns42` that this graph gets its yes, and `Textbook.graph42` that a graph on fewer than 43 points need not have five points all joined or all apart. For the last two Lean's kernel did the search a second time, without Loom. [What is proved](../../reference/lean/E4-shelf/README.md#what-is-proved) says it in words. That the evaluator, the compiler, gcc and the machine follow the model isn't proved; the equal records are evidence for it. That a number R(5, 5) exists at all is Ramsey's theorem of 1930 and isn't shown here.
 +
