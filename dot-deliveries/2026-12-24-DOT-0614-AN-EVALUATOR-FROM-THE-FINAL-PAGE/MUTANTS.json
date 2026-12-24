@@ -1,0 +1,92 @@
+[
+  {
+    "id": "F1",
+    "description": "reuse earlier formation identity",
+    "replace": "sub rr(){['formed',++$formed]}",
+    "by": "sub rr(){++$formed; ['formed',1]}",
+    "field": "public envelope",
+    "focus": "formation",
+    "sha256": "288f0664e5219bf54258deee26141910ebb22a799564a642dfd9271a40955f81"
+  },
+  {
+    "id": "F2",
+    "description": "zero division forms fresh quotient instead of standing",
+    "replace": "T([$zero,$X],rr())",
+    "by": "T([N(0,rr()),$X],rr())",
+    "field": "public envelope",
+    "focus": "divmod",
+    "sha256": "74279f7ce323729470e2d1630864e2e9cf70996c6ddd148c093450055e3576d9"
+  },
+  {
+    "id": "F3",
+    "description": "short division forwards old remainder instead of fresh",
+    "replace": "my $r=N($x,rr());T([$q,$r],rr())",
+    "by": "my $r=$X;T([$q,$r],rr())",
+    "field": "public envelope",
+    "focus": "divmod",
+    "sha256": "77b8f05f602f36d6690507426ccaf10ad970958bf26d1ee85dee26e7e9eeb54d"
+  },
+  {
+    "id": "F4",
+    "description": "zero shift one extra work step",
+    "replace": "1+4*bits(6)+1,1,sub{N(0,rr())}",
+    "by": "1+4*bits(6)+2,1,sub{N(0,rr())}",
+    "field": "price",
+    "focus": "shl",
+    "sha256": "a8df683daca677b65611233a6a9619ac6594ad0c3032fe7fd417c28eaf271ba7"
+  },
+  {
+    "id": "F5",
+    "description": "far right shift one extra step",
+    "replace": "($R,$T,$g)=(1,4*bits(2*($a+2)),1)",
+    "by": "($R,$T,$g)=(1,4*bits(2*($a+2)),2)",
+    "field": "price",
+    "focus": "shr",
+    "sha256": "531b56d622dfacddf1625c84d50fb4b737773238a2f999694aca7d00042b16f3"
+  },
+  {
+    "id": "F6",
+    "description": "xor confused with or",
+    "replace": "$n=$x->copy->bxor($y)",
+    "by": "$n=$x->copy->bior($y)",
+    "field": "answer",
+    "focus": "xor",
+    "sha256": "8ab5da0d1b0c5a4b7e33b8768b6efcddd52064a0b85513900f4e278a7c21f547"
+  },
+  {
+    "id": "F7",
+    "description": "wrong kind incorrectly charges one construction",
+    "replace": "$a+$b+1,0,sub{$none}",
+    "by": "$a+$b+1,1,sub{$none}",
+    "field": "price",
+    "focus": "wrong-kind",
+    "sha256": "f72a76f70c0c20853816949fe179e7e92c72e8b13648f4687903f6c961f44965"
+  },
+  {
+    "id": "F8",
+    "description": "construction refusal erroneously debits work",
+    "replace": "if($C<$c){$stop={axis=>'construction'}",
+    "by": "if($C<$c){$W=$W-$w;$stop={axis=>'construction'}",
+    "field": "price",
+    "focus": "construction",
+    "sha256": "80bb8e89ee027009509ed6d5b27efcf8b7e574861646e70522064cd0b17d224d"
+  },
+  {
+    "id": "F9",
+    "description": "selected availability sampled at end",
+    "replace": "@{$sample//[[0,0],[$W,$C]]}",
+    "by": "@{[$sample?$sample->[0]:[0,0],[$W,$C]]}",
+    "field": "projection",
+    "focus": "sample",
+    "sha256": "a8473381a7187b7385172889e1aa4bf9978f3076540d17321a8b6966b66e8b74"
+  },
+  {
+    "id": "F10",
+    "description": "paid ordinary call charges arity instead of one",
+    "replace": "pay($def,$occ,$act,$t,1,0,sub{$args[0]})",
+    "by": "pay($def,$occ,$act,$t,scalar(@args),0,sub{$args[0]})",
+    "field": "price",
+    "focus": "call",
+    "sha256": "cde50905b486a46d077ecaeb73cba8c545241830b18fb1817bb3c0c3dbb77269"
+  }
+]
