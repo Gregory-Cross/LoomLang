@@ -16,7 +16,7 @@ SOURCE unless marked: run here on Linux, GCC 13.3, OCaml 4.14.1, main with the e
 
 **Three that didn't do:** a printed number whose length is kept in one byte: the set sees it itself (`shl-90`), so the start isn't needed for it. The site of a position kept in one byte, and a wrong place for the parameters from the ninth on at a jump: neither the set nor a start sees them. Whether these two can change a record at all I didn't find out (open).
 
-**Where.** The set is closed: E4's folder must not change. So they belong beside `a4_set.py`: `compiler/m2/development/a4_real.py`, `a4_real.json` and the folder `real` (patch 05). `kept.py` leans on `tools/again.py` of its branch and couldn't go in as it was; mine stands alone, 110 lines, takes 6 s and can run the evaluator on the same starts too. `git` shows no changed byte under `compiler/m2/editions`.
+**Where.** The set is closed: E4's folder must not change. So they belong beside `a4_set.py`: `compiler/m2/development/a4_real.py`, `a4_real.json` and the folder `real` (patch 05). `kept.py` leans on `tools/again.py` of its branch and couldn't go in as it was; mine stands alone, 77 lines, takes 6 s and can run the evaluator on the same starts too. `git` shows no changed byte under `compiler/m2/editions`.
 
 **Who.** PROPOSED: whoever changes the runtime, the emitter or the evaluator runs it, on any Linux with GCC, beside the set. The pinned Windows build of the three is NOT RUN.
 

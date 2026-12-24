@@ -53,7 +53,7 @@ Eight careless files ([tools/eight.py](tools/eight.py), [results/eight.txt](resu
 
 INFERENCE: the reading back catches slips that break the symmetry of a road, two of eight here.
 
-**Allowances.** 34 problems at the edges of what is allowed: no edge, loops, 3,000 points, 2,000 edges, numbers of 300 digits, minus signs, certificates that fail only at the last edge ([results/allow.txt](results/allow.txt)). None needs more than 47 % of what it gets. So `Stopped` doesn't happen; it isn't proved. **What does stop is the record:** 30 points and 59 edges already write 68 MB, more than `run.py` keeps. So `bring.py` takes 5,000 lines, and the normal command ends at about 60.
+**Allowances.** 33 problems at the edges of what is allowed: no edge, loops, 3,000 points, 2,000 edges, numbers of 300 digits, minus signs, certificates that fail only at the last edge ([results/allow.txt](results/allow.txt)). None needs more than 47 % of what it gets. So `Stopped` doesn't happen; it isn't proved. **What does stop is the record:** 30 points and 59 edges already write 68 MB, more than `run.py` keeps. So `bring.py` takes 5,000 lines, and the normal command ends at about 60.
 
 **Tests.** I took out each of its 52 one-line statements, one at a time ([results/lines.txt](results/lines.txt)): 46 noticed. Unseen: that a point of `path` must be a whole number (`2.0` goes through, with no wrong answer), and the whole command itself (five statements; its test calls `convert` only). `check_pages.py` does run the command. My patch 02b tests both: 52 of 52.
 
@@ -61,7 +61,7 @@ INFERENCE: the reading back catches slips that break the symmetry of a road, two
 
 | | 02 | 04, my page alone |
 |---|---|---|
-| Lines | some 300, of them 81 script and 101 test | some 100, no code |
+| Lines | some 300, of them 81 script and 101 test | 89, no code |
 | The owner writes | two files | one file |
 | What it does for the owner | turns points into the places of edges, sets the marks and the allowance, reads the map back | nothing; the page says how |
 | False yes | 7 of 8 files | the same 7: neither knows the owner's map |
