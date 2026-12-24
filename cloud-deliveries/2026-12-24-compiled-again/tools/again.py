@@ -81,7 +81,7 @@ class Stream:
 def ending(tail):
     if not tail.endswith(b"\n"): return "BROKEN OFF"
     d = json.loads(tail[:-1].split(b"\n")[-1])
-    return json.dumps(d.get("projection", d).get("result", d.get("projection", d)), ensure_ascii=False)[:200]
+    return json.dumps(d.get("projection", d).get("result", d.get("projection", d)), ensure_ascii=False)[:20000]
 
 def compare(program, tree, evaluator, start, observer):
     a, b = Child("evaluator", evaluator, tree, start, observer), Child("compiled", program, tree, start, observer)

@@ -1,0 +1,25 @@
+| 03-small | right | 28,070 | 11 | c3b11fb60d6bcff2 |
+| 03-wide | right | 41,658 | 11 | 03fd6f8d1c7bb5b2 |
+| 08-1000000007 | right | 44,328,610 | 16,651 | 0393489a6eb8b7b7 |
+| 08-1009 | right | 10,012,529 | 3,977 | d63e71caead8cb65 |
+| 10-pell-109 | right | 8,303,157 | 3,027 | 6e9dc57b6949af8f |
+| 10-pell-13 | right | 3,161,781 | 1,167 | 7da6d8cfc303e598 |
+| 12-degree-30 | right | 18,501,137 | 4,940 | eeb033be4e4bb0e9 |
+| 12-degree-5 | right | 3,482,854 | 1,156 | 86cbca5ff7e386cb |
+| 16-prime-100 | right | 36,299,865 | 12,425 | 8f944f50a712d53a |
+| 16-prime-30 | right | 11,026,021 | 3,857 | fd3483049327f6f1 |
+| 16-prime-60 | right | 21,831,248 | 7,567 | 1fd493a2e2de8de6 |
+| 16-reject-60 | right | 21,787,767 | 7,557 | 8074e22e2fa957e1 |
+| 16-same-100 | right | 34,920,126 | 12,051 | 4fde58af4cac7cd2 |
+| 16-same-50 | right | 17,294,746 | 6,065 | 808c91672bfc9e74 |
+| 17-none-200 | right | 34,676,122 | 14,136 | 4f8ded5114e7635f |
+| 17-none-40 | right | 7,195,837 | 2,964 | 975c22615b2ace7d |
+| 17-solution-200 | right | 139,371,287 | 51,331 | d4814fe70a1ca58a |
+| 17-solution-40 | right | 22,936,933 | 8,691 | 25b4018c67fd963d |
+| sieve-500 | right | 20,734,467 | 5,406 | b1729cff9ede004c |
+| sieve-5000 | right | 85,987,692 | 18,876 | 002b4dcc261c0daf |
+| sort-5 | right | 12,083,448 | 4,058 | 7e479b15f62b4826 |
+| sort-5-short | right | 12,106,777 | 4,066 | b099b8c7301c702a |
+| sort-9 | right | 56,883,333 | 17,790 | 56c40728840e10cc |
+| sort-9-short | right | 57,441,039 | 17,982 | 809adc5e1f4063f1 |
+wrong answers or different streams, both observers: 0
