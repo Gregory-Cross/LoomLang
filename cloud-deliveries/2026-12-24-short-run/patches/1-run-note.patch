@@ -1,0 +1,499 @@
+diff --git a/compiler/m2/integration/child.c b/compiler/m2/integration/child.c
+index 78b6fd2..80ad500 100644
+--- a/compiler/m2/integration/child.c
++++ b/compiler/m2/integration/child.c
+@@ -575,6 +575,9 @@ static bool offer(wire *w)
+ static int finish(m1_status status, const char *why, const m1_offer *decoded)
+ {
+     live_send(status, decoded);
++#ifdef LOOM_NOTE
++    if (status == M1_DONE || status == M1_REPORT) return 5; /* a whole run without its record (a1_note.h) */
++#endif
+     if (status == M1_DONE || status == M1_REPORT) return 0;
+     fprintf(stderr, "m1 child: %s\n", why ? why : "unexpected program status");
+     if (status == M1_INCOMPLETE) return 3;
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index 70be89d..8efc82b 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -5,12 +5,16 @@ import argparse
+ 
+ UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
+        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
+-HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","a4_nat.h","a4_event.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+-LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3","a4_nat.h":"-DLOOM_A4","a4_event.h":"-DLOOM_A4"} # no image without this flag includes it, and the reader of the build refuses an unused file
++HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","a4_nat.h","a4_event.h","a1_note.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
++NOTE="-DLOOM_NOTE" # a program that keeps no record and says at its end what it claims (runtime/a1_note.h). Only the argument `note` gives this flag
++LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3","a4_nat.h":"-DLOOM_A4","a4_event.h":"-DLOOM_A4","a1_note.h":NOTE} # no image without this flag includes it, and the reader of the build refuses an unused file
+ # Text that goes behind a unit's own under a flag. So an image has the same seven units in every edition.
+ BEHIND={"m1_admission":("a4_nat.c","-DLOOM_A4")}
+-def bundle(raw,mode,plant,fill,keep=None,depth=DEPTH):
++def bundle(raw,mode,plant,fill,keep=None,depth=DEPTH,note=False):
+     generated,meta=emit(raw,mode,plant,keep,depth)
++    if note:
++        require(meta["profile"] in E3_PROFILES and mode=="production" and not plant,"a program without a record: editions 3 and 4, production")
++        meta["flags"].append(NOTE)
+     directory=ROOT/"runtime"
+     prefix=b"#define LOOM_A1 1\n"
+     for flag in meta["flags"][2:]:
+@@ -212,7 +216,7 @@ def stack_walk(frames,called,depth=DEPTH):
+ def stack_bound(frames,called,depth=DEPTH):
+     return stack_walk(frames,called,depth)[0]
+ 
+-def finish(raw,mode,plant,frames,fill_frame,keep=None):
++def finish(raw,mode,plant,frames,fill_frame,keep=None,note=False):
+     called=generated(raw)
+     require(type(frames) is dict and type(fill_frame) is int,"frame measurements")
+     for f in sorted(called.keys()|frames.keys()):
+@@ -224,7 +228,7 @@ def finish(raw,mode,plant,frames,fill_frame,keep=None):
+     fill=max(frames.values()) if mode=="development" else 0
+     require((fill_frame>=fill and fill_frame>0) if fill else fill_frame==0,"fill measurement")
+     depth=deepest(frames,called) if decode(raw)["context"]["descriptors"]["profile"] in E3_PROFILES else DEPTH
+-    units,meta=bundle(raw,mode,plant,fill,keep,depth)
++    units,meta=bundle(raw,mode,plant,fill,keep,depth,note)
+     bound,walk=stack_walk(frames,called,depth)
+     meta.update(B=bound,calls=called,frames=frames,S_fill=fill_frame,jumps=jumping(raw),
+                 stack=dict(D=depth,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index 45ded4b..d887ad5 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -13,6 +13,12 @@
+ #define A1_GUARD(site,...)
+ #endif
+ 
++/* A program made with LOOM_NOTE writes no record (a1_note.h). The functions that would make a line return here at once. */
++#ifdef LOOM_NOTE
++#define A1_NO_LINE(...) return __VA_ARGS__
++#else
++#define A1_NO_LINE(...) ((void)0)
++#endif
+ #ifdef LOOM_A2
+ /* The label of a pool entry, or the number of a formed content (in E3: of the formation). A constant of the edition has the address of its word in `pool`
+    and A1_BUILTIN in `formed`, so it equals no label, whatever the label's text is. */
+@@ -291,6 +297,10 @@ typedef struct {
+     bool transport_stop,planted_guard;
+     bool controlled; /* the stop was scheduled, or up to edition 3 predicted at the depth limit */
+     const char *resource,*cause;
++#ifdef LOOM_NOTE
++    line answer; /* its text, until the run has closed without a fault */
++    struct { size_t site,missing; uint64_t visit; bool before,certified,ordered; } end;
++#endif
+     uint64_t accepted;
+ #ifdef A1_OBSERVE
+     size_t current,observation;
+diff --git a/compiler/m2/runtime/a1_analysis.h b/compiler/m2/runtime/a1_analysis.h
+index d7bc819..bceec07 100644
+--- a/compiler/m2/runtime/a1_analysis.h
++++ b/compiler/m2/runtime/a1_analysis.h
+@@ -14,6 +14,7 @@ static void place(line *l,const node *p) { P("{"); loc(l,p); P("}"); }
+    and its member `stop` is written here again, byte for byte. */
+ static bool subject_line(run *r,const activation *f,const open_subject *q,const char *transition,const ticket *t,size_t k,const ticket *next,
+                          const line *stop,unsigned kind) {
++    A1_NO_LINE(true);
+     const m1_offer *o=r->o;
+     const node *s=r->im->nodes+q->site;
+     const m1_choice *c=r->im->choices+s->choice;
+diff --git a/compiler/m2/runtime/a1_case.h b/compiler/m2/runtime/a1_case.h
+index 4cfb356..4148567 100644
+--- a/compiler/m2/runtime/a1_case.h
++++ b/compiler/m2/runtime/a1_case.h
+@@ -6,6 +6,7 @@
+ /* The record of a let, between the return of its first part and the move of the value into the binder. It is no event: it has no visit and no
+    price. The whole line is ready before it is sent, and it is published then. Nothing here changes an owner. */
+ bool a1_extension(run *r,const activation *f,const node *s,const ticket *t) {
++    A1_NO_LINE(true);
+     const m1_offer *o=r->o;
+     line out={0},*l=&out;
+     out.limit=A1_RECORD_BYTES; out.at_limit="record bytes";
+diff --git a/compiler/m2/runtime/a1_note.h b/compiler/m2/runtime/a1_note.h
+new file mode 100644
+index 0000000..3ba2fc8
+--- /dev/null
++++ b/compiler/m2/runtime/a1_note.h
+@@ -0,0 +1,45 @@
++/* What a program made with LOOM_NOTE has in place of a record: no line on standard output, and at the end a few lines on standard error that say how
++   the run ended, with what answer and at what price. They are a claim and no record (DESIGN 4.1, 15.9). Exit 5 says that the run came to an end of
++   the edition and that nothing here shows its steps; 0 stays the exit of a whole record. Only a1_runtime.c includes this file, and only for such a
++   program. compiler/run-note.py reads the lines and adds what a program can't know about itself. */
++/* The event that ended the run, if it wasn't paid or the schedule stopped it after its payment. */
++static void a1_ended(run *r,const event *e) {
++    if (e->state==PAID) return;
++    r->end.site=e->i; r->end.visit=r->im->visits[e->i]; r->end.before=e->before;
++    r->end.ordered=e->cause==r->o->stop_cause; /* the text itself, not its letters. `controlled` also has the limit on open calls, up to edition 3 */
++    r->end.missing=e->state==WORK?e->deficit.w:e->deficit.c;
++#ifdef LOOM_A4
++    r->end.certified=e->certified;
++#endif
++}
++/* False if a line could not be written. The last line is there only if all are. */
++static bool a1_note(run *r,m1_status status,const char *cause) {
++    bool whole=status==M1_DONE || status==M1_REPORT;
++    const char *site=r->im->nodes[r->end.site].site;
++    unsigned long long visit=r->end.visit;
++    fputs("loom note: NOT A RECORD, a claim that nobody has checked\n",stderr);
++    if (!whole) {
++        if (r->stop==HOST && !r->end.ordered) fprintf(stderr,"loom note place %llu %s\n",visit,site);
++        fputs("loom note ending none\n",stderr);
++    } else if (status==M1_REPORT) {
++        /* The program's own ground stands in the text of its report. */
++        const char *own=r->im->choice_faults?strstr(r->im->report[0],"\"cause\":\""):NULL;
++        if (own) fprintf(stderr,"loom note ending not-entered %.*s\n",(int)strcspn(own+9,"\""),own+9);
++        else fprintf(stderr,"loom note ending not-entered %s\n",cause);
++    } else {
++        if (r->stop==PAID) {
++            fputs("loom note ending result\nloom note answer ",stderr);
++            fwrite(r->answer.data,1,r->answer.length,stderr); fputc('\n',stderr);
++        } else {
++            fprintf(stderr,"loom note ending %s\n",r->stop==WORK?"work":r->stop==CONSTRUCTION?"construction":r->stop==AFTER?"commit":r->end.before?"before-quote":"hold");
++            fprintf(stderr,"loom note place %llu %s\n",visit,site);
++            if (r->stop==WORK || r->stop==CONSTRUCTION) {
++                if (r->end.certified) fputs("loom note missing null\n",stderr); else fprintf(stderr,"loom note missing %zu\n",r->end.missing);
++            }
++        }
++        fprintf(stderr,"loom note paid %zu %zu %llu\n",r->spent.w,r->spent.c,(unsigned long long)r->prefix);
++    }
++    free(r->answer.data); r->answer=(line){0};
++    if (!ferror(stderr)) fputs("loom note end\n",stderr);
++    return !fflush(stderr) && !ferror(stderr);
++}
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index 3183bb3..1657fce 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -293,6 +293,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+ }
+ #ifndef LOOM_A4 /* E4 shows the digits as ranges */
+ void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
++    A1_NO_LINE();
+     event *e=data; line *l=&e->reads;
+ #ifdef LOOM_A2
+     l->limit=A1_RECORD_BYTES; /* the event's record holds this text whole, so a longer one ends the run at that record anyway */
+@@ -653,6 +654,7 @@ static const char *axis(run *r,outcome state) {
+ #define MARK(at) ((void)0)
+ #endif
+ void a1_record(run *r,activation *f,event *e,line *l) {
++    A1_NO_LINE();
+     const m1_offer *o=r->o;
+     const node *p=r->im->nodes+e->i;
+     bool ok=e->state==PAID || e->state==AFTER;
+@@ -869,6 +871,7 @@ static void root_report(line *l,run *r) {
+ }
+ #endif
+ bool a1_report(run *r,const char *cause) {
++    A1_NO_LINE(true);
+     line out={0},*l=&out;
+     const m1_offer *o=r->o;
+ #ifdef LOOM_A2
+@@ -1025,6 +1028,15 @@ bool a1_project(run *r) {
+     P(",\"private_projection_accesses\":[");
+ #ifdef LOOM_A2
+     if (b) walk_value(l,&text,r,b);
++#ifdef LOOM_NOTE
++    /* The same walk with the same limits, but only the answer is kept, in the spelling of the record. */
++    if (b && b->kind!=A1_NATURAL) { P("\""); append(&r->answer,"\"",1); }
++    append(&r->answer,text.data,text.length);
++    if (b && b->kind!=A1_NATURAL) append(&r->answer,"\"",1);
++    if (l->failed || r->answer.failed) r->resource=l->over?l->at_limit:"answer storage";
++    free(text.data); free(l->data);
++    return !r->resource;
++#endif
+ #else
+     if (b) access_value(l,r,b);
+ #endif
+diff --git a/compiler/m2/runtime/a1_rules.h b/compiler/m2/runtime/a1_rules.h
+index 529707e..c59c58f 100644
+--- a/compiler/m2/runtime/a1_rules.h
++++ b/compiler/m2/runtime/a1_rules.h
+@@ -71,6 +71,7 @@ static void tried(line *l,run *r,const activation *f,const node *s,size_t k) {
+ /* The line of call i, whose arguments `caller` paid. `s` is the node of the rules and k the one that was found, in the activation f. Without
+    `s` the call was refused: the arguments are still the caller's, and there is no activation. */
+ static bool search_line(run *r,const activation *caller,const activation *f,size_t i,const node *s,size_t k,unsigned kind) {
++    A1_NO_LINE(true);
+     const m1_offer *o=r->o;
+     const node *p=r->im->nodes+i;
+     line out={0},*l=&out;
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index b394ad5..b7c52bf 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1609,6 +1609,9 @@ static bool attempt(run *r,activation *f,event *e,key **reservation) {
+     return arith(r,f,e,reservation);
+ }
+ #endif
++#ifdef LOOM_NOTE
++#include "a1_note.h"
++#endif
+ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+     const node *s=r->im->nodes+i;
+ #ifdef LOOM_A3
+@@ -1798,6 +1801,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+ #endif
+     }
+     r->stop=e.state; r->cause=e.cause;
++#ifdef LOOM_NOTE
++    a1_ended(r,&e);
++#endif
+     if (!r->pending.data) ++r->published;
+     line *send=r->pending.data?&r->pending:e.state==HOST?&r->fallback:&record;
+ #ifdef LOOM_A3
+@@ -2148,6 +2154,9 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+     if (grounds) status=a1_report(&r,cause)?M1_REPORT:M1_INCOMPLETE;
+     else status=a1_root(&r);
+ done:
++#ifdef LOOM_NOTE
++    r.published=0; /* no line was made */
++#endif
+     live_transport(r.published,r.transport_stop);
+     close_run(&r); /* before the status: close can meet the first fault */
+     if (r.fault) status=M1_INVALID;
+@@ -2169,6 +2178,10 @@ done:
+     if (r.first_limit.kind) {
+         fprintf(stderr,"loom limit: %s at %s visit %llu\n",a4_limit_name(r.first_limit.kind),r.first_limit.site,(unsigned long long)r.first_limit.visit);
+     }
++#endif
++#ifdef LOOM_NOTE
++    if (status==M1_DONE && r.stop==HOST && !r.end.ordered) { status=M1_INCOMPLETE; r.fault=r.cause; } /* a limit of this program, in any edition */
++    if (!a1_note(&r,status,cause) && (status==M1_DONE || status==M1_REPORT)) { status=M1_INCOMPLETE; r.fault="note transport"; }
+ #endif
+     *why=r.fault;
+     return status;
+diff --git a/compiler/run-note.py b/compiler/run-note.py
+new file mode 100644
+index 0000000..74668bc
+--- /dev/null
++++ b/compiler/run-note.py
+@@ -0,0 +1,233 @@
++#!/usr/bin/env python3
++"""Run a start WITHOUT its record and write a note of it, or settle such a note by making the record.
++
++  python3 compiler/run-note.py run   START.json NEW_FOLDER NOTE
++  python3 compiler/run-note.py check NOTE START.json --evaluator ../loom-linux/evaluator [--folder FOLDER] [--record FILE]
++
++A note is no record and no evidence: it says what one program claims about one run, and nobody can see from it which steps were
++taken. The normal form of a run is the one with its record. `check` makes that record with the evaluator, for this one start, and
++says whether the note holds. Linux only, editions 3 and 4. It compiles and runs C: use it on starts that you trust.
++Exit of run: 0 the note claims an ending, 2 the document was refused, 3 there is no answer. Exit of check: 0 the note holds, 1 it doesn't, 3 not settled."""
++import argparse, hashlib, json, os, pathlib, re, resource, signal, subprocess, sys, tempfile, time
++sys.dont_write_bytecode = True
++if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)
++M2 = pathlib.Path(__file__).resolve().parent / "m2"
++sys.path.insert(0, str(M2 / "machine"))
++FLAGS = "-std=c11 -O0 -fno-inline -fno-lto -Wall -Wextra -Werror".split()
++STACK, BLOCK = 2 << 20, 1 << 20
++REFUSED = (b"refused:", b"program:", b"document:", b"reader:")
++HEAD = """NOT A RECORD. One program says how one run ended. Nobody has checked it.
++The program kept no list of its steps, so nothing here shows where the answer or the price comes from.
++This note is no evidence. The lines that begin with "claimed" can be wrong; the others only name what was used.
++Work and construction are the prices of Loom, no time. What an answer means stands on the page of its program.
++"""
++sha = lambda b: hashlib.sha256(b).hexdigest()
++
++def digest(path):
++    with open(path, "rb") as f: return hashlib.file_digest(f, "sha256").hexdigest()
++
++# --- the text of a note -------------------------------------------------------------------------------------------------------
++
++def claims(end, start):
++    """The claimed lines. `end`: kind, and what belongs to it: answer, site, visit, missing, cause, paid (work, construction, steps)."""
++    kind, grant = end["kind"], start.get("grant") or {}
++    place = "%s, visit %s" % (end.get("site"), end.get("visit"))
++    if kind == "result": words = "an answer"
++    elif kind == "unmatched": words = "no rule fits"
++    elif kind in ("work", "construction"):
++        n = end["missing"]
++        words = "stopped: %s ran out at %s; %s" % (kind, place, "how much was missing isn't known" if n is None else "%d missing" % n)
++    elif kind in ("before-quote", "hold", "commit"):
++        words = "cut off because the start says so: %s at %s" % ({"before-quote": "before the quote", "hold": "under the hold", "commit": "after the payment"}[kind], place)
++    elif kind == "not-entered": words = "not entered: " + end["cause"]
++    elif kind == "refused": words = "the document is refused, nothing was run"
++    else: words = "NONE. The run broke off, and this says nothing about the program: " + end["cause"]
++    rows = ["claimed ending  " + words]
++    if kind == "result": rows.append("claimed answer  " + end["answer"])
++    if "paid" in end:
++        w, c, steps = end["paid"]
++        rows.append("claimed price   %d work, %d construction, for %d paid steps%s" % (w, c, steps, "" if kind == "result" else ", up to there"))
++        rows.append("claimed rest    %d work, %d construction, of %d and %d allowed" % (grant["W"] - w, grant["C"] - c, grant["W"], grant["C"]))
++    return rows
++
++def about(raw, observer):
++    """The lines that name the start and the program, from the start document alone."""
++    d = json.loads(raw)
++    row = lambda name, text: "%-16s%s" % (name, text)
++    return d, [row("start", json.dumps(d["batch"] + "/" + d["start"], ensure_ascii=False)), row("start sha256", "%s, %d bytes" % (sha(raw), len(raw))),
++               row("program sha256", program_digest(d)), row("prices", d["context"]["descriptors"]["profile"]), row("observer", observer)]
++
++def program_digest(d): return sha(json.dumps(d["program"], ensure_ascii=False, separators=(",", ":")).encode())
++
++def text(rows_claimed, rows_about, rows_build):
++    body = HEAD + "\n" + "\n".join(rows_claimed) + "\n\n" + "\n".join([*rows_about, *rows_build]) + "\n\n" + \
++        "To make the record and compare: python3 compiler/run-note.py check THIS_NOTE START --evaluator EVALUATOR\n" + \
++        "The last line is the sha256 of all lines above it. It finds an accident, not a forger.\n"
++    return body + "end of note     " + sha(body.encode()) + "\n"
++
++def parts(note):
++    """The lines of a note, if it is whole. Its digest finds an accident, not a forger."""
++    try: s = note.decode()
++    except UnicodeDecodeError: return None, "it is no text"
++    m = re.fullmatch(r"(?s)(.*\n)end of note     ([0-9a-f]{64})\n", s)
++    if not m: return None, "it is cut off, or it is no note: its last line is missing"
++    if sha(m[1].encode()) != m[2]: return None, "its last line doesn't fit the lines above it: it was changed or damaged"
++    if not s.startswith(HEAD): return None, "it doesn't begin with the words of a note"
++    return m[1][len(HEAD):].split("\n"), None
++
++def write(path, content):
++    """All of it or nothing: a full disk leaves no half note under this name."""
++    with tempfile.NamedTemporaryFile("wb", dir=path.parent, prefix=path.name + ".", suffix=".part", delete=False) as f:
++        try: f.write(content); f.flush(); os.fchmod(f.fileno(), 0o644); os.fsync(f.fileno()); os.link(f.name, path)          # link: an existing note is never replaced
++        finally: os.unlink(f.name)
++
++# --- run ----------------------------------------------------------------------------------------------------------------------
++
++def build(raw, folder, note=True):
++    """The program without a record: gcc reports the frames of a first program, and from them the bundle works out how many calls may be open."""
++    import a1_bundle, a1_emit
++    a1_emit.prepare(raw, "ordinary")
++    def gcc(units, *more):
++        for name, unit in units.items(): (folder / name).write_bytes(unit)
++        subprocess.run(["gcc", *FLAGS, "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True)
++    units, _ = a1_bundle.bundle(raw, "production", None, 0, note=note); folder.mkdir()
++    gcc(units, "-fstack-usage", "-c", "program.c", "-o", "program.o")
++    frame = {n: int(s) for n, s in re.findall(r"(?m)^\S+:(\w+)\t(\d+)\tstatic$", (folder / "program.su").read_text())}
++    if lost := sorted(set(a1_bundle.generated(raw)) - frame.keys()): raise ValueError("gcc gives no fixed stack size for " + ", ".join(lost))
++    units, meta = a1_bundle.finish(raw, "production", None, {f: frame[f] for f in a1_bundle.generated(raw)}, 0, note=note)
++    gcc(units, *sorted(n for n in units if n.endswith(".c")), "-o", "program")
++    (folder / "manifest.json").write_bytes(a1_emit.encode(meta))
++
++def child(command, given, env=None, fds=(), out=subprocess.DEVNULL):
++    with tempfile.TemporaryFile() as f:
++        f.write(given); f.seek(0)
++        return subprocess.Popen(command, stdin=f, stdout=out, stderr=subprocess.PIPE, env=env, pass_fds=fds)
++
++def ending(said, exit):
++    """What the program's own lines say, taken only if they are whole and its exit fits them."""
++    lines = said.decode("utf-8", "replace").split("\n")
++    if exit < 0: return {"kind": "none", "cause": "it was ended from outside by signal %d" % -exit}
++    if exit == 2 and said.startswith(REFUSED): return {"kind": "refused"}
++    say = [l[10:].split(" ", 1) for l in lines if l.startswith("loom note ")]
++    got = {k[0]: k[1] if len(k) > 1 else "" for k in say}
++    place = dict(zip(("visit", "site"), got["place"].split(" ", 1))) if "place" in got else {}
++    if exit != 5:
++        why = next((l for l in lines if l.startswith("loom limit: ")), None) or next((l for l in reversed(lines) if l.startswith("m1 child: ")), "no word from it: ")
++        return {"kind": "none", "cause": why.split(": ", 1)[1] + (" at %(site)s, visit %(visit)s" % place if place and "loom limit" not in why else "") + " (exit %d)" % exit}
++    if len(got) != len(say) or say[-1:] != [["end"]] or not said.endswith(b"loom note end\n") or not said.startswith(b"loom note: NOT A RECORD"):
++        return {"kind": "none", "cause": "its last lines are cut off"}
++    kind, _, cause = got["ending"].partition(" "); end = {"kind": kind, **place}
++    if cause: end["cause"] = cause
++    if "answer" in got: end["answer"] = got["answer"]
++    if "missing" in got: end["missing"] = None if got["missing"] == "null" else int(got["missing"])
++    if "paid" in got: end["paid"] = tuple(map(int, got["paid"].split(" ")))
++    return end
++
++def run(o):
++    folder, raw = o.folder.resolve(), o.start.read_bytes()
++    if o.note.exists(): sys.exit("There is a file %s already. A note is never replaced." % o.note)
++    if folder.exists(): sys.exit("The folder exists already: choose another name.")
++    if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")
++    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
++    if 0 <= soft < STACK:
++        if 0 <= hard < STACK: sys.exit("The stack limit here is below 2 MiB (ulimit -Hs): the program could crash.")
++        resource.setrlimit(resource.RLIMIT_STACK, (STACK, hard))
++    import a1_emit
++    try: build(raw, folder)
++    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
++        print("NOT COMPILED, so there is no note: " + str(e), file=sys.stderr); return 3
++    return note_of(folder, raw, o.note, o.observer, o.seconds)
++
++def note_of(folder, raw, path, observer="ordinary", seconds=600):
++    import a1_emit
++    offer = a1_emit.prepare(raw, observer)[1]
++    ready, w = os.pipe()
++    p = child([str(folder / "program")], offer, {"LOOM_M1_READY": str(w)}, (w,)); os.close(w)
++    try: _, said = p.communicate(timeout=seconds)
++    except subprocess.TimeoutExpired: p.kill(); p.communicate(); said = b""; end = {"kind": "none", "cause": "it took more than %g s and was ended" % seconds}
++    else: end = ending(said, p.returncode)
++    os.close(ready)
++    d, rows = about(raw, observer); room = json.loads((folder / "manifest.json").read_bytes())["stack"]["D"]
++    made = ["%-16s%s" % ("made by sha256", digest(folder / "program")), "%-16s%d open calls at most" % ("its limits", room)]
++    note = text(claims(end, d), rows, made)
++    try: write(path, note.encode())
++    except OSError as e: print("NO NOTE: it could not be written: " + str(e), file=sys.stderr); return 3
++    print(note, end=""); return {"refused": 2, "none": 3}.get(end["kind"], 0)
++
++# --- check -------------------------------------------------------------------------------------------------------------------
++
++def record(evaluator, raw, observer, seconds, keep=None):
++    """Make the full record. Gives what its last lines say, its length, its digest and how many lines it has."""
++    d = json.loads(raw); size, h, count, event, last, left, stop = 0, hashlib.sha256(), 0, None, b"", b"", time.time() + seconds
++    p = child([str(evaluator), d["batch"] + "/" + d["start"], observer, "program-stdin", str(len(raw))], raw, out=subprocess.PIPE)
++    signal.signal(signal.SIGALRM, lambda *_: p.kill()); signal.setitimer(signal.ITIMER_REAL, seconds)
++    try:
++        while b := os.read(p.stdout.fileno(), BLOCK):
++            size += len(b); h.update(b); new = b
++            while keep and b: b = b[keep.write(b):]
++            left += new
++            if b"\n" not in new: continue
++            *lines, left = left.split(b"\n"); count += len(lines); last = lines[-1]
++            event = next((l for l in reversed(lines) if b'"kind":"private-event"' in l), event)       # a quote inside a name has a backslash
++        said = p.stderr.read()[:4000]; p.wait()
++    except BaseException: p.kill(); p.wait(); raise                       # a full disk, for example: then nothing is settled
++    finally: signal.setitimer(signal.ITIMER_REAL, 0)
++    whole = p.returncode == 0 and size and not left
++    end = {"kind": "refused"} if p.returncode == 2 and not size and said.startswith(REFUSED) else record_ending(event, last) if whole else \
++        {"kind": "none", "cause": "the evaluator broke off, exit %d %s" % (p.returncode, said.decode(errors="replace").strip()[:200])}
++    return end, size, h.hexdigest(), count
++
++def record_ending(event, last):
++    last = json.loads(last)
++    if last["kind"] == "pre-entry": return {"kind": "not-entered", "cause": last["report"]["cause"]}
++    e, out = json.loads(event), last["projection"]
++    end = {"paid": (*e["committed_pair"], e["committed_prefix_after"])}
++    if "result" in out: return {**end, "kind": "result", "answer": json.dumps(out["result"], ensure_ascii=False)}
++    if "stop" not in out: return {**end, "kind": "unmatched"}
++    end.update(site=e["site"], visit=str(e["visit"]))
++    if "axis" in out["stop"]: return {**end, "kind": out["stop"]["axis"], "missing": e["deficits"][out["stop"]["axis"] == "construction"]}
++    return {**end, "kind": e["terminal"]["stop"]["after"]}
++
++def check(o):
++    raw = o.start.read_bytes(); lines, wrong = parts(o.note.read_bytes())
++    say = lambda verdict, *more: print("\n".join([verdict, *more]))
++    if wrong: say("THIS IS NO WHOLE NOTE: " + wrong); return 1
++    seen = next((l[16:] for l in lines if l.startswith("observer")), "")
++    if seen not in ("ordinary", "linked-exact"): say("THIS IS NO WHOLE NOTE: it names no observer"); return 1
++    d, rows = about(raw, seen)
++    own = lambda l: re.fullmatch(r"made by sha256  [0-9a-f]{64}|its limits      \d+ open calls at most", l)      # no other words in these places
++    for name in ("start", "start sha256", "program sha256", "prices"):
++        want, got = (next((l for l in x if l[:16].rstrip() == name), "") for x in (rows, lines))
++        if want != got: say("ANOTHER %s: this note is not about %s" % ("PROGRAM" if name == "program sha256" else "START", o.start), "  the note:  " + got, "  the start: " + want); return 1
++    if o.folder:
++        want = "made by sha256  " + digest(o.folder / "program")
++        if want not in lines: say("ANOTHER BUILD: the program in %s didn't make this note" % o.folder); return 1
++    if any("claimed ending  NONE" in l for l in lines): say("NOTHING TO SETTLE: the note claims no ending"); return 3
++    keep = open(o.record, "xb", buffering=0) if o.record else None
++    try:
++        end, size, h, count = record(o.evaluator.resolve(), raw, seen, o.seconds, keep)
++        if keep: os.fsync(keep.fileno())
++    except OSError as e:
++        if keep: o.record.unlink()                                       # a part of a record must not stand under this name
++        say("NOT SETTLED: the record could not be made or kept: " + str(e)); return 3
++    finally: keep and keep.close()
++    if end["kind"] == "none":
++        if keep: o.record.unlink()
++        say("NOT SETTLED: " + end["cause"]); return 3
++    want = text(claims(end, d), rows, [l for l in lines if own(l)]).split("\n")[HEAD.count("\n"):-2]
++    if differ := [(a, b) for a, b in zip(lines + [""] * len(want), want + [""] * len(lines)) if a != b]:
++        say("THE NOTE IS WRONG for this start. The record holds.", *(x for a, b in differ[:4] for x in ("  the note:   " + a[:300], "  the record: " + b[:300]))); return 1
++    say("THE NOTE HOLDS: ending, answer, price and number of paid steps are those of the evaluator's record of this start.",
++        "The record: %d lines, %d bytes, sha256 %s%s" % (count, size, h, ", kept in %s" % o.record if o.record else ", not kept (--record FILE keeps it)"),
++        "From here on cite the record with its start, not the note. This says nothing about another start, nor about the steps that the program took" +
++        (" or which program made the note (--folder)." if not o.folder else "."))
++    return 0
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="what", required=True); P = pathlib.Path
++    a = s.add_parser("run"); a.add_argument("start", type=P); a.add_argument("folder", type=P, help="is made; holds the C text and the program"); a.add_argument("note", type=P)
++    a.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); a.add_argument("--seconds", type=float, default=600)
++    b = s.add_parser("check"); b.add_argument("note", type=P); b.add_argument("start", type=P); b.add_argument("--evaluator", type=P, required=True, help="made by reference/ocaml/linux-quickstart.py")
++    b.add_argument("--folder", type=P, help="also check that the program in this folder made the note"); b.add_argument("--record", type=P, help="keep the record here"); b.add_argument("--seconds", type=float, default=3600)
++    o = p.parse_args(); sys.exit(run(o) if o.what == "run" else check(o))
++if __name__ == "__main__": main()
