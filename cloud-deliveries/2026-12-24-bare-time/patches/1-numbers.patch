@@ -1,0 +1,136 @@
+diff --git a/compiler/m2/runtime/a1_nat.c b/compiler/m2/runtime/a1_nat.c
+index b53ee66..a052f9e 100644
+--- a/compiler/m2/runtime/a1_nat.c
++++ b/compiler/m2/runtime/a1_nat.c
+@@ -1,4 +1,7 @@
+ #include "a1_nat.h"
++#ifdef LOOM_A4
++#include "a4_nat.h"
++#endif
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -46,6 +49,33 @@ int nat_compare(const m1_nat *x, const m1_nat *y) {
+     }
+     return 0;
+ }
++static uint64_t limb(const m1_nat *x,size_t i) {
++    return i<x->count ? x->limbs[i] : 0;
++}
++#if defined LOOM_A4 || defined LOOM_NOTE
++/* The width of the sum or of the difference, word by word. E4 shows the digits that the pass goes over as ranges, and a program without a record
++   doesn't show them, so nothing asks for the single digits here. The words above the wider operand are 0, so a carry out of its last digit
++   stands in the sum itself, or, if that digit is the last one of its word, in `carry` after the loop. A borrow left over says that the difference is 0. */
++static size_t scan(bool add,const m1_nat *x,const m1_nat *y,const a1_quote *q,void *ctx) {
++    size_t n=(q->m-1)/32+1,top=0,width=1;
++    uint32_t high=0;
++    uint64_t carry=0;
++    for (size_t i=0;i<n;++i) {
++        uint64_t v=add ? limb(x,i)+limb(y,i)+carry : limb(x,i)-limb(y,i)-carry;
++        if ((uint32_t)v) { top=i; high=(uint32_t)v; }
++        carry=add ? v>>32 : v>>63;
++    }
++#ifdef LOOM_A4
++    a4_reads(ctx,1,0,q->a-1,A4_COLUMN);
++    a4_reads(ctx,2,0,q->b-1,A4_COLUMN);
++#else
++    (void)ctx;
++#endif
++    if (carry) return add ? 32*n+1 : 1;
++    while (high>>=1) ++width;
++    return 32*top+width;
++}
++#else
+ static unsigned bit(const m1_nat *n,size_t i,unsigned pos,void *ctx) {
+     unsigned v=(n->limbs[i/32]>>(i%32))&1u;
+     a1_bit(ctx,pos,i,v);
+@@ -66,15 +96,13 @@ static size_t scan(bool add,const m1_nat *x,const m1_nat *y,const a1_quote *q,
+     }
+     return add ? q->m+carry : (carry ? 1 : width);
+ }
++#endif
+ size_t nat_size_add(const m1_nat *x,const m1_nat *y,const a1_quote *q,void *ctx) {
+     return scan(true,x,y,q,ctx);
+ }
+ size_t nat_size_sub(const m1_nat *x,const m1_nat *y,const a1_quote *q,void *ctx) {
+     return scan(false,x,y,q,ctx);
+ }
+-static uint64_t limb(const m1_nat *x,size_t i) {
+-    return i<x->count ? x->limbs[i] : 0;
+-}
+ bool nat_add(m1_nat *z,const m1_nat *x,const m1_nat *y) {
+     if (!z->count || z->count<x->count || z->count<y->count) return false;
+     uint64_t carry=0;
+diff --git a/compiler/m2/runtime/a1_order.h b/compiler/m2/runtime/a1_order.h
+index 3a8660f..da9334b 100644
+--- a/compiler/m2/runtime/a1_order.h
++++ b/compiler/m2/runtime/a1_order.h
+@@ -47,6 +47,21 @@ static bool order_quote(size_t a,size_t b,a1_quote *q) {
+     *q=(a1_quote){.a=a,.b=b,.m=m,.p=p,.R=3,.T=4*p,.w=a+b+3+4*p+(a==b?1+2*m:1)};
+     return true;
+ }
++#if defined LOOM_A4 || defined LOOM_NOTE
++/* The highest digit in which two naturals of one width differ, found by words. The digits read are those from the top down to it, or all. E4 shows them
++   as ranges, and a program without a record doesn't show them. */
++static size_t order_digits(event *e,size_t number) {
++    const uint32_t *x=e->x->n.limbs,*y=e->y->n.limbs;
++    size_t i=e->x->n.count-1;
++    while (i && x[i]==y[i]) --i;
++    e->read=x[i]!=y[i];
++    if (e->read) { e->index=32*i+bits(x[i]^y[i])-1; number=x[i]<y[i]?A1_LESS:A1_GREATER; }
++#ifdef LOOM_A4
++    for (unsigned k=1;k<=2;++k) a4_reads(e,k,e->x->width-1,e->index,A4_COMPARE);
++#endif
++    return number;
++}
++#else
+ /* One digit, read and recorded. */
+ static unsigned order_digit(event *e,unsigned position,size_t i) {
+     const block *b=position==1?e->x:e->y;
+@@ -54,6 +69,7 @@ static unsigned order_digit(event *e,unsigned position,size_t i) {
+     a1_bit(e,position,i,v);
+     return v;
+ }
++#endif
+ /* The quote reads the two headers. Both parts of the price are checked at once and nothing is held before that. Then the line of a possible
+    stop, which says nothing about a digit, and the whole hold. Only now are digits read, and only if the widths are equal: from the highest
+    pair down, position 1 before position 2, up to the first difference. The result is a fresh block over the empty tuple that the profile
+@@ -79,6 +95,9 @@ static bool compare(run *r,activation *f,event *e) {
+     if (!prepare_stop(r,f,e)) return false;
+     if (STOPPED(e)) return true;
+     size_t number=x->width<y->width?A1_LESS:x->width>y->width?A1_GREATER:A1_EQUAL;
++#if defined LOOM_A4 || defined LOOM_NOTE
++    if (number==A1_EQUAL) number=order_digits(e,number);
++#else
+     for (size_t i=number==A1_EQUAL?x->width:0;i-->0;) {
+         unsigned v=order_digit(e,1,i);
+         unsigned w=order_digit(e,2,i);
+@@ -87,6 +106,7 @@ static bool compare(run *r,activation *f,event *e) {
+         number=v<w?A1_LESS:A1_GREATER;
+         break;
+     }
++#endif
+     /* Digits over the limit of a record are no stop after the hold: the event goes on, and ends at its paid record. */
+     if (e->reads.failed && !e->reads.over) { e->state=HOST; return true; }
+     block *b=e->box=allocate_block(1);
+diff --git a/compiler/m2/runtime/a4_nat.c b/compiler/m2/runtime/a4_nat.c
+index 912fb16..b37f260 100644
+--- a/compiler/m2/runtime/a4_nat.c
++++ b/compiler/m2/runtime/a4_nat.c
+@@ -11,12 +11,14 @@ void a4_watch(const m1_nat *,size_t);
+ 
+ /* Every digit that a pass uses comes through here. A check can watch it. The width and the zero mark belong to the number's header. An m1_nat
+    keeps no separate copy of them, so m1_nat_width and m1_nat_zero work them out from the count and one word. These are no reads of a pass. */
+-static uint32_t word(const m1_nat *x,size_t i) {
+ #ifdef A4_WATCH
++static uint32_t word(const m1_nat *x,size_t i) {
+     a4_watch(x,i);
+-#endif
+     return x->limbs[i];
+ }
++#else
++#define word(x,i) ((x)->limbs[i]) /* no call for each word: the images are made without inlining */
++#endif
+ static uint32_t padded(const m1_nat *x,size_t i) { return i<x->count ? word(x,i) : 0; }
+ /* The steps of AND, OR and XOR: the size pass goes down from column R-1 to column c-1 and the emission up from 0 to c-1, together R+1. R-1 is the
+    highest column at which the result can have a 1. */

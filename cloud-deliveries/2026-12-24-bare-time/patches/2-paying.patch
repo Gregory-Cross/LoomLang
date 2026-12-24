@@ -1,0 +1,90 @@
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index d887ad5..75a92f4 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -6,6 +6,9 @@
+ #include "a4_nat.h"
+ #endif
+ #include <stdint.h>
++#include <string.h>
++/* Empty a variable. GCC at -O0 writes the zeros of `={0}` with an instruction that takes ten times as long for so few bytes. */
++#define A1_CLEAR(x) memset(&(x),0,sizeof (x))
+ #define A1_LIMIT ((UINT64_C(1)<<62)-1)
+ #if A1_DEVELOPMENT
+ #define A1_GUARD(site,...) __VA_ARGS__
+@@ -295,6 +298,7 @@ typedef struct {
+     uint64_t prefix,activation,formed,published;
+     line pending, fallback;
+     bool transport_stop,planted_guard;
++    bool watched; /* linked-exact: the observer that shows the balance at one chosen event */
+     bool controlled; /* the stop was scheduled, or up to edition 3 predicted at the depth limit */
+     const char *resource,*cause;
+ #ifdef LOOM_NOTE
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index b7c52bf..5b0dcee 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1198,8 +1198,7 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line
+ #ifdef A1_PLANT_A429a
+     if (position) position[1]=*position;
+ #endif
+-    r->pending=*record;
+-    *record=(line){0};
++    if (record->data) { r->pending=*record; *record=(line){0}; } /* without a record both are empty already */
+     ++r->published;
+     if (dst) {
+         ticket *t=r->im->tickets+i;
+@@ -1208,7 +1207,9 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line
+         bool collision=t->box && t->ordinal==3 && t->holder==f->caller->cells+r->im->nodes[t->site].dest;
+ #endif
+ #ifdef LOOM_A3
+-        *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i,0,{0},{0},0}; /* a let sets `bound`, and the call of an argument `payer` */
++        /* A free ticket is empty but for `gen`: the image begins with empty ones and a1_release empties each. So the other members are 0 already.
++           A let sets `bound`, and the call of an argument `payer`. */
++        t->box=e->box; t->holder=dst; t->activation=f->number; t->ordinal=r->prefix; t->visit=r->im->visits[e->i]; t->site=e->i;
+ #else
+         *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i};
+ #endif
+@@ -1265,7 +1266,7 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line
+ #endif
+     r->spent.w+=e->request.w; r->spent.c+=e->request.c;
+     r->latest=e->request;
+-    if (!strcmp(r->o->select_definition,r->im->nodes[e->i].definition) &&
++    if (r->watched && !strcmp(r->o->select_definition,r->im->nodes[e->i].definition) &&
+         !strcmp(r->o->select_occurrence,r->im->nodes[e->i].occ) &&
+         clamped(r->o->select_visit)==r->im->visits[e->i]) {
+         r->sampled=true; r->sample_cost=r->latest; r->sample_spent=r->spent;
+@@ -1635,12 +1636,14 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+ #ifdef A1_OBSERVE
+     r->current=i;
+ #endif
+-    event e={.i=i,.request={1,0},.cause=memory_guard};
++    event e;
++    A1_CLEAR(e); e.i=i; e.request.w=1; e.cause=memory_guard;
+ #ifdef A1_PLANT_A17_PAD
+     e.trace=r;
+ #endif
+     key *k=NULL;
+-    line record={0};
++    line record;
++    A1_CLEAR(record);
+     bool primitive=s->op>=ADD;
+     if (!primitive) {
+         if (s->op==LITERAL) {
+@@ -1812,7 +1815,7 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+ #else
+     a1_transport(r,send);
+ #endif
+-    free(r->pending.data); r->pending=(line){0};
++    if (r->pending.data) { free(r->pending.data); r->pending=(line){0}; }
+ #ifdef A1_PLANT_CP3b
+         if (r->prefix==5) {
+             cell *saved=f->cells+1;
+@@ -2038,6 +2041,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+     m1_status status=M1_INVALID;
+     if (!valid(im)) { *why="Admission shape"; return M1_INVALID; }
+     r.result=im->projection;
++    r.watched=!strcmp(o->observer,"linked-exact");
+ #ifdef LOOM_A4
+     bool refused=false; /* the document, by a rule of the edition. A fault of the image has the same exit */
+ #define REFUSED(x) refused=(x)

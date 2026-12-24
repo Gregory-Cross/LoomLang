@@ -1,0 +1,235 @@
+diff --git a/compiler/m2/development/a1_case.py b/compiler/m2/development/a1_case.py
+index 718dc17..25d68eb 100644
+--- a/compiler/m2/development/a1_case.py
++++ b/compiler/m2/development/a1_case.py
+@@ -177,8 +177,8 @@ def unsent(number):
+ # and then the record finds an account that no wrong kind has.
+ WRONG = "    e->request=(pair_t){work,0};\n"
+ BUILT = [(RUNTIME, WRONG, "    e->request=(pair_t){work,1};\n"),
+-         (RUNTIME, "    e->deficit.w=a1_short(r->o->work,r->spent.w+work);\n    if (e->deficit.w) { e->state=WORK; return true; }\n    if (!prepare_stop",
+-          "    e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+work),a1_short(r->o->construction,r->spent.c+1)};\n"
++         (RUNTIME, "    e->deficit.w=a1_short(r->grant.w,r->spent.w+work);\n    if (e->deficit.w) { e->state=WORK; return true; }\n    if (!prepare_stop",
++          "    e->deficit=(pair_t){a1_short(r->grant.w,r->spent.w+work),a1_short(r->grant.c,r->spent.c+1)};\n"
+           "    if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }\n    if (!prepare_stop")]
+ FORMED, COMPARED = (RUNTIME, "    e->request=(pair_t){sum+n+1,n+1};\n"), ("a1_order.h", "    e->request=(pair_t){e->q.w,2};\n")
+ WIDTHS = ("12", "21", "22", "23", "32", "45", "47")
+diff --git a/compiler/m2/development/a1_order.py b/compiler/m2/development/a1_order.py
+index b62ead8..59732fa 100644
+--- a/compiler/m2/development/a1_order.py
++++ b/compiler/m2/development/a1_order.py
+@@ -111,7 +111,7 @@ TWINS = [
+     ("the two operands swapped", [(ORDER, "*x=e->x=t->box,*y=e->y=u->box;", "*x=e->x=u->box,*y=e->y=t->box;")], "cmp-4-7-F", 0, "", OTHER),
+     ("position 2 before position 1", [(ORDER, "        unsigned v=order_digit(e,1,i);\n        unsigned w=order_digit(e,2,i);\n",
+                                        "        unsigned w=order_digit(e,2,i);\n        unsigned v=order_digit(e,1,i);\n")], "cmp-4-7-F", 0, "", OTHER),
+-    ("the shortage of construction is not seen", [(ORDER, "a1_short(r->o->construction,r->spent.c+e->request.c)}", "0}")], "cmp-4-7-C", 2, "m1 child: record balance\n", None),
++    ("the shortage of construction is not seen", [(ORDER, "a1_short(r->grant.c,r->spent.c+e->request.c)}", "0}")], "cmp-4-7-C", 2, "m1 child: record balance\n", None),
+     ("the price has no gamma", [(ORDER, "+(a==b?1+2*m:1)", "+1")], "cmp-4-7-F", 0, "", OTHER),
+     ("counted behind the line that makes the block live", a1_form.FORMED_FAULTS["counted behind the line that makes the block live"], "again", 0, "", LATER),
+     ("every commit counts", a1_form.FORMED_FAULTS["every commit counts"], "again", 0, "", OTHER),
+diff --git a/compiler/m2/development/e3_gaps.py b/compiler/m2/development/e3_gaps.py
+index 8e79498..8700a2f 100644
+--- a/compiler/m2/development/e3_gaps.py
++++ b/compiler/m2/development/e3_gaps.py
+@@ -39,12 +39,12 @@ OTHER_FIRST = WORK_FIRST.replace("e->deficit.w?WORK:CONSTRUCTION", "e->deficit.c
+ AFTER = "\n    if (!prepare_stop(r,f,e)) return false;\n    if (STOPPED(e)) return true;\n    block *b=e->box=allocate_block(n);"
+ # name, edits, the starts that must see it
+ TWINS = [
+-    ("the check of work comes before the stop before the quote", [(RUNTIME, "    if (scheduled(r,i)) {\n        /* The visit counts.", "    if (scheduled(r,i) && a1_at_least(r->o->work,r->spent.w+1)) {\n        /* The visit counts.")],
++    ("the check of work comes before the stop before the quote", [(RUNTIME, "    if (scheduled(r,i)) {\n        /* The visit counts.", "    if (scheduled(r,i) && a1_at_least(r->grant.w,r->spent.w+1)) {\n        /* The visit counts.")],
+      ("before-lacks-work-local", "before-lacks-work-literal", "before-lacks-work-call")),
+     ("construction before work, tuple and case", [(RUNTIME, WORK_FIRST + AFTER, OTHER_FIRST + AFTER)], ("both-short-tuple", "both-short-case")),
+     ("construction before work, length", [(RUNTIME, WORK_FIRST + AFTER.replace("(n)", "(0)"), OTHER_FIRST + AFTER.replace("(n)", "(0)"))], ("both-short-length",)),
+     ("construction before work, comparison", [(ORDER, "e->state=e->deficit.w?WORK:CONSTRUCTION;", "e->state=e->deficit.c?CONSTRUCTION:WORK;")], ("both-short-compare", "both-short-compare-widths")),
+-    ("construction before work, sum and difference", [(RUNTIME, "    if (e->deficit.w) {\n        e->state=WORK;\n#ifdef A1_PLANT_A5", "    if (e->deficit.w && !a1_short(r->o->construction,r->spent.c+e->q.lo)) {\n        e->state=WORK;\n#ifdef A1_PLANT_A5")],
++    ("construction before work, sum and difference", [(RUNTIME, "    if (e->deficit.w) {\n        e->state=WORK;\n#ifdef A1_PLANT_A5", "    if (e->deficit.w && !a1_short(r->grant.c,r->spent.c+e->q.lo)) {\n        e->state=WORK;\n#ifdef A1_PLANT_A5")],
+      ("both-short-add", "both-short-sub")),
+     ("the stop under the hold comes before both checks, tuple and case", [(RUNTIME, WORK_FIRST + AFTER, WORK_FIRST.replace("(e->deficit.w || e->deficit.c)", "((e->deficit.w || e->deficit.c) && !HOLDS(r,e->i))") + AFTER)],
+      ("hold-lacks-work-tuple", "hold-lacks-construction-tuple", "hold-lacks-work-case", "hold-lacks-construction-case")),
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index d887ad5..53eae15 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -313,6 +313,7 @@ typedef struct {
+ #ifdef A1_PLANT_NM1X
+     uint64_t per_op[2];
+ #endif
++    pair_t grant; /* the allowances as numbers, SIZE_MAX if one is larger. The offer's text never changes, so it is read once */
+     pair_t spent,latest,sample_cost,sample_spent;
+     bool sampled;
+ #ifdef A1_PLANT_A5
+@@ -428,8 +429,8 @@ bool a1_unreached(run *,const activation *,size_t);
+ bool a1_transport(run *,line *);
+ const char *a1_full(size_t);
+ const char *a1_empty(size_t,bool);
+-bool a1_at_least(const char *,size_t);
+-size_t a1_short(const char *,size_t);
++bool a1_at_least(size_t,size_t);
++size_t a1_short(size_t,size_t);
+ #ifdef LOOM_A4
+ bool a4_printable(size_t);
+ #endif
+diff --git a/compiler/m2/runtime/a1_order.h b/compiler/m2/runtime/a1_order.h
+index 3a8660f..7d81b8f 100644
+--- a/compiler/m2/runtime/a1_order.h
++++ b/compiler/m2/runtime/a1_order.h
+@@ -74,7 +74,7 @@ static bool compare(run *r,activation *f,event *e) {
+     e->route=ORDERED;
+     e->request=(pair_t){e->q.w,2};
+     if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+-    e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
++    e->deficit=(pair_t){a1_short(r->grant.w,r->spent.w+e->request.w),a1_short(r->grant.c,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+     if (STOPPED(e)) return true;
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index 1657fce..862e27a 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -408,7 +408,7 @@ static void domain(line *l,bool interval,size_t lo,size_t hi) {
+     }
+ }
+ static void evidence(line *l,run *r,event *e,const node *p) {
+-    size_t lo=e->deficit.c,hi=a1_short(r->o->construction,r->spent.c+e->q.hi);
++    size_t lo=e->deficit.c,hi=a1_short(r->grant.c,r->spent.c+e->q.hi);
+     P(",\"size_pass\":\"unreached\",\"width_evidence\":{\"classification\":");
+     S(!hi?"sufficient":lo?"short":"undetermined");
+     P(",\"deficit_image\":"); domain(l,e->q.interval,lo,hi);
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index b7c52bf..f6eef1b 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -18,11 +18,9 @@ static size_t clamped(const char *s) {
+     }
+     return n;
+ }
+-bool a1_at_least(const char *s,size_t v) { return clamped(s)>=v; }
+-size_t a1_short(const char *s,size_t v) {
+-    size_t n=clamped(s);
+-    return v>n ? v-n : 0;
+-}
++/* Of an allowance as `clamped` gives it. */
++bool a1_at_least(size_t n,size_t v) { return n>=v; }
++size_t a1_short(size_t n,size_t v) { return v>n ? v-n : 0; }
+ static bool fail(run *r,const char *why) { r->fault=why; return false; }
+ static const char memory_guard[]="memory guard",stack_guard[]="stack guard";
+ /* Faults that name an activation. After a jump one cell can hold a ticket of
+@@ -1330,7 +1328,7 @@ static bool retain_none(run *r,activation *f,event *e,size_t work) {
+     e->route=WRONG_KIND;
+     e->request=(pair_t){work,0};
+     if (work>SIZE_MAX-r->spent.w) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+-    e->deficit.w=a1_short(r->o->work,r->spent.w+work);
++    e->deficit.w=a1_short(r->grant.w,r->spent.w+work);
+     if (e->deficit.w) { e->state=WORK; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+     if (STOPPED(e)) return true;
+@@ -1360,17 +1358,17 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
+     e->request.w=e->q.w;
+     if (e->q.w>SIZE_MAX-r->spent.w || e->q.hi>SIZE_MAX-r->spent.c)
+         return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+-    e->deficit.w=a1_short(r->o->work,r->spent.w+e->q.w);
++    e->deficit.w=a1_short(r->grant.w,r->spent.w+e->q.w);
+     if (e->deficit.w) {
+         e->state=WORK;
+ #ifdef A1_PLANT_A5
+         /* Wrong precedence when both shortfalls are proved from the headers. */
+-        if (a1_short(r->o->construction,r->spent.c+e->q.lo)) r->construction_first=true;
++        if (a1_short(r->grant.c,r->spent.c+e->q.lo)) r->construction_first=true;
+ #endif
+         e->request.c=e->q.lo;
+         e->unknown_c=e->q.lo!=e->q.hi;
+-        e->deficit.c=a1_short(r->o->construction,r->spent.c+e->q.lo);
+-        e->unknown_d=e->deficit.c!=a1_short(r->o->construction,r->spent.c+e->q.hi);
++        e->deficit.c=a1_short(r->grant.c,r->spent.c+e->q.lo);
++        e->unknown_d=e->deficit.c!=a1_short(r->grant.c,r->spent.c+e->q.hi);
+ 
+         return true;
+     }
+@@ -1378,7 +1376,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
+     /* The work hold is private. The settled pair changes only at commit. */
+ #ifdef A1_PLANT_A17_SKIP
+     size_t width=e->q.lo;
+-    if (a1_at_least(r->o->construction,r->spent.c+1))
++    if (a1_at_least(r->grant.c,r->spent.c+1))
+         width=add?nat_size_add(&x->n,&y->n,&e->q,e):nat_size_sub(&x->n,&y->n,&e->q,e);
+     else { A1_OBS(r,"skip-scan",!e->reads.length); }
+ #else
+@@ -1396,7 +1394,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
+ #ifdef A1_PLANT_A16_COUNT
+     e->request.c=(width-1)/32+1;
+ #endif
+-    e->deficit.c=a1_short(r->o->construction,r->spent.c+e->request.c);
++    e->deficit.c=a1_short(r->grant.c,r->spent.c+e->request.c);
+     if (e->deficit.c) { e->state=CONSTRUCTION; return true; }
+     size_t count;
+     if (!a1_space(width,&count) || count>(PTRDIFF_MAX-sizeof(block)-sizeof(key))/(2*sizeof(uint32_t)))
+@@ -1493,7 +1491,7 @@ static bool form(run *r,activation *f,event *e) {
+     if (n==SIZE_MAX || sum>SIZE_MAX-n-1) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     e->request=(pair_t){sum+n+1,n+1};
+     if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+-    e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
++    e->deficit=(pair_t){a1_short(r->grant.w,r->spent.w+e->request.w),a1_short(r->grant.c,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+     if (STOPPED(e)) return true;
+@@ -1549,7 +1547,7 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
+     e->route=MEASURED;
+     e->request=(pair_t){width+1,width};
+     if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+-    e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
++    e->deficit=(pair_t){a1_short(r->grant.w,r->spent.w+e->request.w),a1_short(r->grant.c,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+     if (STOPPED(e)) return true;
+@@ -1676,7 +1674,7 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+     } else {
+         if (s->op==CALL && !check_call(r,f,i)) goto cancel;
+         if (r->spent.w==SIZE_MAX) { A1_LIMITED(r,i,ACCOUNT,"account capacity"); goto cancel; }
+-        if (!a1_at_least(r->o->work,r->spent.w+1)) {
++        if (!a1_at_least(r->grant.w,r->spent.w+1)) {
+             e.deficit.w=1; e.state=WORK;
+         } else {
+             /* The level and the kind of edge fix the cause, so one line serves
+@@ -2152,7 +2150,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+         REFUSED(true); fail(&r,multiple); goto done;
+     }
+     if (grounds) status=a1_report(&r,cause)?M1_REPORT:M1_INCOMPLETE;
+-    else status=a1_root(&r);
++    else { r.grant=(pair_t){clamped(o->work),clamped(o->construction)}; status=a1_root(&r); }
+ done:
+ #ifdef LOOM_NOTE
+     r.published=0; /* no line was made */
+diff --git a/compiler/m2/runtime/a4_event.h b/compiler/m2/runtime/a4_event.h
+index 9b4e71c..013a525 100644
+--- a/compiler/m2/runtime/a4_event.h
++++ b/compiler/m2/runtime/a4_event.h
+@@ -170,7 +170,7 @@ static bool over(const run *r,size_t power,size_t a,size_t minus) { return width
+    request and the deficit say it. */
+ static void refuse_work(const run *r,event *e) {
+     const a4_quote *q=&e->u;
+-    const char *c=r->o->construction;
++    size_t c=r->grant.c;
+     e->state=WORK;
+     if (e->certified) { e->short_lo=over(r,q->b-1,q->a,0); e->short_hi=over(r,q->b,q->a,1); } /* only whether they are 0 */
+     else { e->short_lo=a1_short(c,r->spent.c+q->lo); e->short_hi=a1_short(c,r->spent.c+q->hi); }
+@@ -214,7 +214,7 @@ static bool stage(run *r,activation *f,event *e,a4_op op,uint32_t *scratch) {
+         else if (op==A4_DIVMOD) { nat_size_divmod(&x->n,&y->n,q,scratch,e,e->wide,e->wide+1); width=3+e->wide[0]+e->wide[1]; }
+         else width=nat_size_bits(op,&x->n,&y->n,q,e);
+         e->request.c=width;
+-        e->deficit.c=a1_short(r->o->construction,r->spent.c+width);
++        e->deficit.c=a1_short(r->grant.c,r->spent.c+width);
+         if (e->deficit.c) { e->state=CONSTRUCTION; return true; }
+     }
+     if (!prepare_stop(r,f,e)) return false;
+@@ -258,10 +258,10 @@ static bool reckon(run *r,activation *f,event *e) {
+     e->beyond=op==A4_SHR && y->width>bits(x->width);
+     if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+     e->request.w=q->w;
+-    e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);
++    e->deficit.w=a1_short(r->grant.w,r->spent.w+q->w);
+     if (q->c) {
+         e->request.c=q->c;
+-        e->deficit.c=a1_short(r->o->construction,r->spent.c+q->c);
++        e->deficit.c=a1_short(r->grant.c,r->spent.c+q->c);
+         if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     } else if (e->certified || e->deficit.w) { refuse_work(r,e); return true; }
+     if ((op!=A4_DIVMOD && op!=A4_MUL) || q->c) return stage(r,f,e,op,NULL);

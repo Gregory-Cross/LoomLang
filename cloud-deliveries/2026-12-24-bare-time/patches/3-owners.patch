@@ -1,0 +1,33 @@
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index b7c52bf..2464600 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -877,7 +877,9 @@ bool a1_release(run *r,activation *f,size_t i,bool cleanup) {
+     if (c->index<r->low) r->low=c->index;
+ #endif
+     *c=(cell){0};
+-    *t=(ticket){.gen=t->gen+1u};
++    uint32_t gen=t->gen+1u;
++    memset(t,0,sizeof *t); /* GCC at -O0 writes the zeros of a compound literal with an instruction that takes ten times as long for so few bytes */
++    t->gen=gen;
+     live_release();
+     return drop(r,b);
+ }
+diff --git a/compiler/m2/runtime/live.c b/compiler/m2/runtime/live.c
+index 86aab0b..5e3addf 100644
+--- a/compiler/m2/runtime/live.c
++++ b/compiler/m2/runtime/live.c
+@@ -34,7 +34,12 @@ static void add(uint64_t *p, uint64_t n)
+     }
+ }
+ 
+-static void inc(uint64_t *p) { add(p, 1); }
++/* As add(p, 1). It counts four times for each owner, so it makes no call of its own. */
++static void inc(uint64_t *p)
++{
++    if (*p == UINT64_MAX) c.fault = OVERFLOWED;
++    else ++*p;
++}
+ #ifdef LOOM_A1
+ void live_transport(uint64_t published, int failed)
+ {
