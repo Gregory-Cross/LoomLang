@@ -1882,7 +1882,7 @@ index 3050a56319e19992ddf93423cc5a11c5315b3feb..208c9195f01dc5e446d96f10efc0face
      ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
      ("the examples of the audit are skipped", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", """import Shelf4.Prime.Tree
 diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
-index d2bfab725e3d4d523d70ab6110c6a5a80537716a..ee13ae120d0fed72235d17300f7d4a2fce5e9de1 100644
+index d2bfab725e3d4d523d70ab6110c6a5a80537716a..0ecf1531d2aa8724c7c5e41ef9d117505e63af5c 100644
 --- a/reference/lean/E4-shelf/checks/fingerprints.txt
 +++ b/reference/lean/E4-shelf/checks/fingerprints.txt
 @@ -8,6 +8,18 @@ LoomE3.Returns.carry 173ed45695aa6eeb1d627a60f90ae8a71d09ccd894ac412711c01dc35a9
@@ -1893,7 +1893,7 @@ index d2bfab725e3d4d523d70ab6110c6a5a80537716a..ee13ae120d0fed72235d17300f7d4a2f
 +LoomE4.Circuits.circuitsRun 5cd81926613c48789ce4278934ee5c05d9de8883d73c0e1cf62fbfe9fbc3ce3b
 +LoomE4.Circuits.enters 086447319d795d0cb759ce080440e2a2c557aae20bf327ab49b6203c55c45e37
 +LoomE4.Circuits.invalid_iff bc1c1abe824b0f7f56320a16ad15d4078cd2bc13362f087e66c853570ba2b341
-+LoomE4.Circuits.raw_returns d9f67db37abdf988a486f3741e374824aa179ae52b8f6fd508541e726379cfa4
++LoomE4.Circuits.raw_returns 13a405f26d05b036738af54225bfed06863d621caca2dbbc4f675280af9b8539
 +LoomE4.Circuits.yes_iff 396a46a314085fb65f9495442e07b811961f9a6aab95aa09f14dbf9b0bfc4f23
 +LoomE4.Colours.coloursRun 3d30064f7892159af5b42756545425683cfdd1121e02d0f4508fe0650303f534
 +LoomE4.Colours.enters e0460584bb38c68c84e2a751fb1264934afd6c287293ddc6778f6e9456ffd383
@@ -2280,17 +2280,26 @@ index 0000000000000000000000000000000000000000..1a0339646eb1393ee3ebf2b6db704547
 +}}
 +}
 diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
-index 1344d601c74ae326ba3a85b29048105a6db1a8ec..009b7a68c2c252595db9a891738d8609d221c668 100644
+index 1344d601c74ae326ba3a85b29048105a6db1a8ec..37732dfb5a1b2ac2a5957b50e9a031ee054a322a 100644
 --- a/reference/lean/E4/THEOREMS.md
 +++ b/reference/lean/E4/THEOREMS.md
+@@ -101,7 +101,7 @@ Programs 01 to 14 are written for edition 3. For them edition 4 takes over what
+     - 04: the sum of a tuple of numbers, else none (`First04.answer_numbers`, `First04.otherwise`);
+     - 05: v for `option.1(v)`, whatever v is, else 0.
+ 
+-Five programs are written for edition 4 alone:
++Seven programs are written for edition 4 alone:
+ 
+ 41. **One power shows that a number is prime**, program 16. If a run on any input returns 1, with any allowance and any schedule, the input was ⟨n, k, e, a⟩ with n = k·2^e + 1, 0 < e, k odd, 0 < k < 2^e and 0 < a < n, the power a^((n−1)/2) leaves n − 1 when divided by n, and n is prime (`ProthShelf.prothRun`). Every input for which these conditions hold gets the 1 with some allowance, and no other input does (`ProthShelf.yes_iff_good`). Without a schedule, every input has an exact price, given by a formula (`Price.allowance_returns`, `Price.allowance_unique`). **Not proved:** that every such prime has a fitting a.
+ 42. **Equations in 0 and 1**, program 17. An input ⟨n, rows, kind, w⟩ is a *right question* if each row is a number below 2^(n+1), and either kind is 0 and w < 2^n, or kind is 1 and w < 2^m, with m the number of rows. Digit j of a row, for j < n, is the coefficient of the unknown x_j, and digit n is the right side; sums are taken modulo 2.
 @@ -118,6 +118,12 @@ Five programs are written for edition 4 alone:
      - If a run on any input, with any allowance and any schedule, returns `ramsey.0(⟨⟩)`, the input was such a graph, with s and t at least 1, no s points of which each two are joined, and no t points of which no two are. If it returns `ramsey.1(w)`, the digits of w name s points that are all joined; if `ramsey.2(w)`, t points of which no two are (`ShelfGraph.graphRun`).
      - Every such graph gets one of the three answers with some allowance, without a schedule, and it is `ramsey.0(⟨⟩)` exactly if there are no such points (`ShelfGraph.graphReturns`). There is no formula for this allowance.
      - A graph on 42 points gets `ramsey.0(⟨⟩)` for s = t = 5 (`ShelfGraph.returns42`). So if every graph on n points has five points all joined or five all apart, then n is at least 43 (`Textbook.graph42`). This speaks of graphs alone. **Not proved:** that there is such an n.
 +46. **k colours are enough for a map, and fewer are not**, program 21. The input is ⟨n, k, rows, colours, points⟩; the rows are read as in item 45.
 +    - If a run on any input, with any allowance and any schedule, returns 1, the rows were a graph on the points 0 to n − 1, and k is the least number of colours with which joined points can get different ones (`Colours.coloursRun`).
-+    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, its colours are right and below k, and its points are k points of the graph, in rising order, of which each two are joined (`Colours.returns`). There is no formula for this allowance. **Not proved:** which fault each of the numbers 2 to 5 stands for.
-+47. **Do two circuits say the same?**, program 22. The input is ⟨n, A, B⟩, with n at least 1 and two lists of gates *and*, *or*, *exclusive or* and *not*. A gate reads lines before its own; the first n lines are the input lines, and the last line is what the circuit says.
++    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). There is no formula for this allowance. **Not proved:** which fault each of the numbers 2 to 5 stands for.
++47. **Do two circuits say the same?**, program 22. The input is ⟨n, A, B⟩, with n at least 1 and two lists of gates ⟨kind, a, b⟩: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*. A gate reads the lines a and b, both before its own, and for a *not* a = b; the first n lines are the input lines, and the last line is what the circuit says.
 +    - If a run on any input, with any allowance and any schedule, returns `circuit.0(⟨⟩)`, the input was such a question, and A and B say the same whatever the input lines carry. If it returns `circuit.1(j)`, the input was such a question, j < 2^n, and they differ if input line i carries binary digit i of j (`Circuits.circuitsRun`).
 +    - Without a schedule every such question gets one of the two answers with some allowance (`Circuits.answered`), and every other input gets `truth.0(⟨⟩)` (`Circuits.raw_returns`, `Circuits.invalid_iff`). There is no formula for this allowance.
  

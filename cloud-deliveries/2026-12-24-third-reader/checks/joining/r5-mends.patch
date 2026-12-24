@@ -1,0 +1,132 @@
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 6c5e8fd2..bd6b863d 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -30,7 +30,13 @@ with tempfile.TemporaryDirectory() as tmp:
+     def said(quote, out, there=None):   # the page prints this, and the program says it
+         check(quote in text[page] and (there or quote) in out, page, there or quote, out)
+     for page in PAGES:
+-        for link in re.findall(r"\]\((?!https?:)([^)#]+)", text[page]): check((REPO / page).parent.joinpath(link).exists(), page, "no file " + link)
++        for link, at_head in re.findall(r"\]\((?!https?:)([^)#]*)#?([^)]*)\)", text[page]):
++            there = (REPO / page).parent.joinpath(link) if link else REPO / page
++            check(there.exists(), page, "no file " + link)
++            if at_head and there.suffix == ".md" and there.exists():   # GitHub's name of a heading
++                heads = re.findall(r"^#+ (.*)$", re.sub(r"^(```|~~~).*?^\1", "", there.read_text(encoding="utf-8"), flags=re.S | re.M), re.M)
++                names = {re.sub(r"[^\w\- ]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", h).strip().lower()).replace(" ", "-") for h in heads}
++                check(re.sub(r"-\d+$", "", at_head) in names or at_head in names, page, "no heading " + link + "#" + at_head)
+         if page.startswith("examples/") and not (here / "my-input.json").exists():
+             shutil.copy(here / "examples/01-add-and-budget/input-1.json", here / "my-input.json")
+         out = start("docs/start/first.json") if page.endswith("/RECORD.md") else ""   # "after you have run first.json"
+diff --git a/examples/09-shortest-walk/README.md b/examples/09-shortest-walk/README.md
+index d5c5c71e..cb91d0dc 100644
+--- a/examples/09-shortest-walk/README.md
++++ b/examples/09-shortest-walk/README.md
+@@ -21,6 +21,6 @@ Try the first input with the distance 3 in the question and the certificate as i
+ python3 examples/run.py 09-shortest-walk
+ ```
+ 
+-That each of the three yeses is right is proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
++That each of the three yeses is right is proved for every graph and every certificate of its form, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
+ 
+ Back to [the shelf](../README.md).
+diff --git a/reference/lean/E3/checks/Fingerprint.lean b/reference/lean/E3/checks/Fingerprint.lean
+index 028538fd..ae113a9f 100644
+--- a/reference/lean/E3/checks/Fingerprint.lean
++++ b/reference/lean/E3/checks/Fingerprint.lean
+@@ -108,6 +108,10 @@ def main (args : List String) : IO Unit := do
+       unless [`LoomE3, `LoomE4, `Borrow, `Shelf, `Shelf4].contains m.getRoot do throw (IO.userError s!"the file {m} belongs to no folder that is checked")
+       for i in d.constants do
+         if i matches .axiomInfo _ then throw (IO.userError s!"the file {m} has the axiom {i.name}")
++        -- And what each file's own proof names: of two theorems of one name in two files `env` holds only one.
++        for c in i.getUsedConstantsAsSet.toList do
++          if env.find? c matches some (.axiomInfo _) && ![``propext, ``Classical.choice, ``Quot.sound].contains c then
++            throw (IO.userError s!"the file {m}: {i.name} rests on the axiom {c}")
+   let mut count := 0
+   let mut clean : Std.HashSet Name := {}
+   for (n, i) in env.constants.toList do
+diff --git a/reference/lean/E3/checks/each_other.py b/reference/lean/E3/checks/each_other.py
+index 9d8add99..0796a39a 100644
+--- a/reference/lean/E3/checks/each_other.py
++++ b/reference/lean/E3/checks/each_other.py
+@@ -48,3 +48,18 @@ run_cmd liftCoreM do
+     addDecl (.thmDecl { name := `Elsewhere.no, levelParams := [], type := mkConst ``False, value := hole })
+ theorem Elsewhere.wrong : 1 = 2 := Elsewhere.no.elim
+ """]
++
++
++def one_name(library):
++    """Two theorems, a and b, each in two files: once on the axiom of a missing proof, once on the other. Of each, Lean keeps the one from the later file,
++    so in V each rests on the other and the axiom shows nowhere. No name is the library's own."""
++    head = "import Lean.Elab.Command\nopen Lean Elab Command\nrun_cmd liftCoreM do\n"
++    def hole(a):
++        return (f"  let hole := mkApp2 (mkConst (Name.mkSimple (\"sor\" ++ \"ryAx\")) [Level.zero]) (mkConst ``False) (mkConst ``true)\n"
++                f"  withOptions (fun o => o.set (Name.mkSimple \"warn\" ++ Name.mkSimple (\"sor\" ++ \"ry\")) false) <|\n"
++                f"    addDecl (.thmDecl {{ name := `Elsewhere.{a}, levelParams := [], type := mkConst ``False, value := hole }})\n")
++    def on(a, b):
++        return f"  addDecl (.thmDecl {{ name := `Elsewhere.{a}, levelParams := [], type := mkConst ``False, value := mkConst `Elsewhere.{b} }})\n"
++    return [f"{library}/W.lean", None, head + hole("a"), f"{library}/T.lean", None, head + hole("b") + on("a", "b"),
++            f"{library}/U.lean", None, f"import {library}.W\n" + head + on("b", "a"),
++            f"{library}/V.lean", None, f"import {library}.W\nimport {library}.T\nimport {library}.U\ntheorem Elsewhere.wrong : 1 = 2 := Elsewhere.a.elim\n"]
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index fc4f5077..dee3ec7b 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -11,7 +11,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ from queue import Queue
+-from each_other import each_other, elsewhere, past_the_kernel, quiet_audit
++from each_other import each_other, elsewhere, one_name, past_the_kernel, quiet_audit
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+@@ -30,6 +30,7 @@ FAULTS = [                                                     # check, title, f
+      "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.V\n"),
+     ("build", "a file makes the audit quiet, and has an axiom", HERE, *quiet_audit("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.Q\n"),
+     ("build", "a proof is missing under a name that the audit doesn't look at", HERE, *elsewhere("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.Q\n"),
++    ("build", "a missing proof hides behind a second theorem of its name", HERE, *one_name("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.V\n"),
+     ("build", "a proof trusts the compiler", HERE, "LoomE3/Names/Old.lean", "Name.formed 2 ∈ held (new 4 23) := by decide", "Name.formed 2 ∈ held (new 4 23) := by decide +native"),
+     ("build", "a false theorem goes in past the kernel", HERE, "LoomE3/Programs/Lemmas.lean", "import LoomE3.Rules\n", "import LoomE3.Rules\nimport Lean.Elab.Command\n",
+      "LoomE3/Programs/Lemmas.lean", "namespace LoomE3\n", "namespace LoomE3\nset_option debug.skipKernelTC true in\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.addDecl (.thmDecl { name := `LoomE3.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
+diff --git a/reference/lean/E4/checks/edition3.txt b/reference/lean/E4/checks/edition3.txt
+index 8a0c7842..ed170e50 100644
+--- a/reference/lean/E4/checks/edition3.txt
++++ b/reference/lean/E4/checks/edition3.txt
+@@ -39,13 +39,13 @@ a73992b76006c16f4caebcbe0d1089df569dbc4b03cf6f1483805e5db4355d05 11592 Main.lean
+ 0168f541be2a871eb1ead27a2f86902f7a97a8d4a2e4b2315623e1dc468209e9 11054 README.md
+ 9886435f54a2012e472bd55c788f499ad7c44d965050d8b53f2d3c9514ce152b 27708 THEOREMS.md
+ bfca9ece20590f15f959a0d25c96dbc2f8ea4f6ec498058982d106999357712f 5602 checks/Audit.lean
+-3f989b928cdfec7090fa39565b38fd79e70f5dd4fdf32b8c22aab3d8802e0254 7375 checks/Fingerprint.lean
++4b14d39c133601208a43eaac010a7ccd268f1c337f3ef202bbe42fb56b8a818f 7740 checks/Fingerprint.lean
+ 6365b815ee6da2d9381c0827fa9cd4cd81b37f1aab763827b381ff4f7bff1d97 5150 checks/build.py
+ a40abc8fcd99a13f3f0eb1517fe68744d5490b82b44d89affaf2c80aaf1834d9 1877 checks/build_reference.py
+ 7929b10a0b87d34b62a095b213469f63bb54785a9bcc5a5b5a145a0c0527cdd4 17370 checks/compare.py
+-0c3d389f1fd1349ef419ee6f9f5a1e4afe4588adadf3587f024d4ce3416dc658 3457 checks/each_other.py
++9f4358b40c7da86bf358583807674280d2399b09b2076e62caf2929a12a945fb 4757 checks/each_other.py
+ c81bac22bc36fa1fca824cb1e68e93296d903405d1086b6360af5c6560a83a0f 90969 checks/expected.jsonl
+-5b1104af0b18e0865ef6e87812fd73e05044dc62d350242958633b112ea64d1e 16024 checks/faults.py
++b63ad2bcbc25e3088864843d4200a4a3b54871630dba65117030b46284fcf310 16221 checks/faults.py
+ b618c3dc6ca94f012ec99113413894a2f8fd6805f390e379fd64edf1afb9781d 4422 checks/fingerprints.py
+ 550f35056ed4d36311c9fc8e3b8517fd0323fcc70886bb29f762df1a4338ed34 12737 checks/fingerprints.txt
+ ace242798454f13cd8c976e7dd7993c9c89dca4a45962e69355a3c758f2240e0 222 checks/pins.json
+diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
+index aec648c6..07532456 100644
+--- a/reference/lean/E4/checks/faults.py
++++ b/reference/lean/E4/checks/faults.py
+@@ -14,7 +14,7 @@ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE.parent / "E3/checks"))
+-from each_other import each_other, elsewhere, past_the_kernel, quiet_audit # that of E3
++from each_other import each_other, elsewhere, one_name, past_the_kernel, quiet_audit # that of E3
+ PAGE = "compiler/m2/editions/E4"
+ FAULTS = [                                                     # check, title, file, text, instead
+     # what borrowing could do wrong
+@@ -35,6 +35,7 @@ FAULTS = [                                                     # check, title, f
+     ("build", "two files prove each other's axiom, so that together they show none", *each_other("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.V\n" + t),
+     ("build", "a file makes the audit quiet, and has an axiom", *quiet_audit("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
+     ("build", "a proof is missing under a name that the audit doesn't look at", *elsewhere("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
++    ("build", "a missing proof hides behind a second theorem of its name", *one_name("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.V\n" + t),
+     ("pins", "a space is added to the page of edition 4", "../../../compiler/m2/editions/E4/EDITION.md", "# E4 ·", "# E4  ·"),
+     ("quotes", "the page gives the short division its steps twice again", "../../../compiler/m2/editions/E4/EDITION.md", "| 8p | R | a+4 |", "| 8p | 2R | a+4 |"),
+     ("build", "a borrowed file imports what this one doesn't", "LoomE4/Refused.lean", "import LoomE4.Allowance\n", ""),

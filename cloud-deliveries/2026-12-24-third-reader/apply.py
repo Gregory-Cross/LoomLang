@@ -158,6 +158,9 @@ def main():
     asked = o.owner if o.list is None else o.list
     wanted = list(plan["letters"]) if asked == "all" else sorted({x for x in asked.replace(" ", "").split(",") if x})
     rows = chosen(plan, wanted)
+    for folder in ("series", "owner"):
+        if {f.stem for f in (HERE / folder).glob("*.patch")} != {r["patch"] for r in plan[folder]}:
+            stop(f"plan.json doesn't name the same patches as the folder {folder}")
     if o.list is not None:
         print("\n".join(["series/" + r["patch"] for r in plan["series"]] + ["owner/" + r["patch"] for r in rows]))
         return
@@ -165,6 +168,8 @@ def main():
         p.error("SOURCE and NEW_FOLDER are missing")
     series = [r for r in plan["series"] if int(r["patch"][:2]) <= o.until]
     whole = len(series) == len(plan["series"])
+    if not series:
+        stop("--until needs a number from 1 on")
     if wanted and not whole:
         stop("the patches for the owner go on after the whole series")
     if o.folder.exists():
@@ -178,7 +183,8 @@ def main():
     who = [clone.git("config", x, may_fail=True) for x in ("user.name", "user.email")]
     if None in who:
         stop("git has no name for the commits yet: git config --global user.name and user.email")
-    print("The commits carry, and a push makes public: " + " ".join(x.decode("utf-8", "replace").strip() for x in who))
+    who = {clone.git("var", x).decode("utf-8", "replace").rsplit(" ", 2)[0] for x in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT")}      # GIT_AUTHOR_EMAIL and author.email go before user.email
+    print("The commits carry, and a push makes public: " + " and ".join(sorted(who)))
     clone.git("checkout", "-q", "-b", "after-the-freeze", *([plan["main"]] if o.rehearse else []))
     if o.rehearse:
         base(clone, plan)
@@ -208,7 +214,7 @@ def main():
     if clone.git("status", "--porcelain").strip():
         stop("the clone isn't clean at the end")
     look(clone, first)
-    print(f"All in, {time.time() - began:.0f} s. The clone is {clone.folder}, branch after-the-freeze.")
+    print(f"{'All in' if whole else 'In are the patches up to ' + series[-1]['patch']}, {time.time() - began:.0f} s. The clone is {clone.folder}, branch after-the-freeze.")
 
 
 if __name__ == "__main__":

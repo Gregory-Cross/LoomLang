@@ -1,0 +1,13 @@
+/-- For a graph there is right evidence exactly if k colours are enough and some k points are all joined. -/
+example (n k : Nat) (rows : List Nat)
+    (hg : rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) :
+    (∃ c q : List Nat, (rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) ∧
+      c.length = n ∧ ((∀ i, i < n → c[i]?.getD 0 < k) ∧ ∀ i j, joined rows i j → c[i]?.getD 0 ≠ c[j]?.getD 0) ∧
+      q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b) ↔
+    (∃ f : Nat → Nat, (∀ i, i < n → f i < k) ∧ ∀ i j, joined rows i j → f i ≠ f j) ∧
+      ∃ q : List Nat, q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b := evidence_iff hg
+/-- The rows of the shelf's second input: four colours are enough, fewer aren't, and no four points are all joined. -/
+example : (∃ f : Nat → Nat, (∀ i, i < 6 → f i < 4) ∧ ∀ i j, joined [62, 37, 11, 21, 41, 19] i j → f i ≠ f j) ∧
+    (∀ l, l < 4 → ¬ ∃ f : Nat → Nat, (∀ i, i < 6 → f i < l) ∧ ∀ i j, joined [62, 37, 11, 21, 41, 19] i j → f i ≠ f j) ∧
+    ¬ ∃ q : List Nat, q.length = 4 ∧ (∀ a, a ∈ q → a < 6) ∧ q.Pairwise fun a b => a < b ∧ joined [62, 37, 11, 21, 41, 19] a b :=
+  ⟨nevada_least.2.1.1, nevada_least.2.1.2, fun h => let ⟨c, q, h⟩ := (evidence_iff nevada_least.1).2 ⟨nevada_least.2.1.1, h⟩; nevada_least.2.2 c q h⟩

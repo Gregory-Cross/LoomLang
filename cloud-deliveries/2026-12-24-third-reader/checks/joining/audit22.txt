@@ -1,0 +1,28 @@
+/-- Exactly the right questions on two circuits that agree on every input can get the yes. -/
+example (n : Nat) (a b : List Gate) : (∃ σ k o, Runs LoomE4.Circuits.program σ (question n a b) k o ∧ o.result = .returned (.case ⟨"circuit", 2⟩ 0 (.tuple []))) ↔
+    0 < n ∧ validAt n a ∧ validAt n b ∧ ∀ v : Nat → Bool, says n v (a.map plain) = says n v (b.map plain) := by
+  constructor
+  · intro h
+    obtain ⟨m, c, d, hx, hn, hc, hd, h⟩ := (yes_iff _).1 h
+    have inj : ∀ {x y : List Gate}, gatesVal x = gatesVal y → x = y := by
+      intro x y hxy
+      have := congrArg (fun v => match v with | .tuple vs => vs | _ => []) hxy
+      exact List.map_inj_right (fun g g' e => by cases g; cases g'; simpa [gateVal] using e) |>.1 this
+    simp only [question, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq, and_true] at hx
+    obtain ⟨rfl, ha, hb⟩ := hx
+    obtain rfl := inj ha; obtain rfl := inj hb
+    exact ⟨hn, hc, hd, fun v => by rw [← says_plain n v a hc, ← says_plain n v b hd]; exact h v⟩
+  · rintro ⟨hn, ha, hb, h⟩
+    exact (yes_iff _).2 ⟨n, a, b, rfl, hn, ha, hb, fun v => by rw [says_plain n v a ha, says_plain n v b hb]; exact h v⟩
+/-- Whatever isn't a right question gets the third answer. -/
+example (x : Value) (h : ¬ ∃ n a b, x = circuitsInput n a b ∧ 0 < n ∧ right n a ∧ right n b) :
+    ∃ p, Returns LoomE4.Circuits.program x (.case ⟨"truth", 2⟩ 0 (.tuple [])) p := by
+  obtain ⟨w, p, hp⟩ := raw_returns x
+  obtain ⟨o, ho, _, hr, _⟩ := hp p
+  have hw := value_of_run ho (hr ⟨Nat.le_refl _, Nat.le_refl _⟩).1
+  have : w = invalid := (invalid_iff x w hw).2 fun ⟨n, a, b, hx, hn, ha, hb⟩ =>
+    h ⟨n, a.map plain, b.map plain, hx.trans (input_plain n a b), hn, right_plain n a ha, right_plain n b hb⟩
+  rw [this] at hp; exact ⟨p, hp⟩
+example (n : Nat) (a b : List Gate) : LoomE4.Circuits.program.enters none (question n a b) = true := enters n a b
+end
+

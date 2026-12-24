@@ -1,0 +1,73 @@
+--- /tmp/claude-0/-home-user-LoomLang/4aceded0-0ef4-5bb3-9ee8-2b5eea075d9c/scratchpad/treeA/playground/test/edition4.mjs	2026-12-24 19:22:41.604278050 +0000
++++ fault/playground/test/edition4.mjs	2026-12-24 19:48:45.378314286 +0000
+@@ -6,11 +6,13 @@
+  *
+  * Exit code 0: every line begins with "=".
+  */
++import { readFileSync } from "node:fs";
+ import { createRequire } from "node:module";
+ import { resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+-const Loom = createRequire(import.meta.url)(process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../loom.js", import.meta.url)));
++const engine = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../loom.js", import.meta.url));
++const Loom = createRequire(import.meta.url)(engine);
+ const SOME = 10n ** 12n;
+ 
+ function start({ op, x, y, pool = {}, sites = {}, definitions = {}, operands = ["left", "right"], W = SOME, C = SOME, schedule = "no-external-interruption", profile = "a4-pair" }) {
+@@ -23,14 +25,14 @@
+   };
+   return JSON.stringify(document, (_, v) => (typeof v === "bigint" ? JSON.rawJSON(v.toString()) : v));
+ }
+-function run(given) {
++function run(given, L = Loom) {
+   try {
+-    const { run: r, refused } = Loom.admit(Loom.readStart(start(given)));
++    const { run: r, refused } = L.admit(L.readStart(start(given)));
+     if (refused) return { refused };
+     while (r.next());
+     return { r, last: r.events.at(-1), result: r.outcome.kind === "result" ? Loom.show(r.outcome.value, 100) : null };
+   } catch (error) {
+-    if (error instanceof Loom.DocumentError) return { message: error.message };
++    if (error instanceof L.DocumentError) return { message: error.message };
+     throw error;
+   }
+ }
+@@ -69,6 +71,7 @@
+ check("possible sizes, mul 2 by 2", possible(run({ ...same("mul", 2, 2), W: 13 })), [[56, null], [3, 4], false]);
+ check("possible sizes, 13 divided by 3", possible(run({ op: "divmod", x: 13, y: 3, W: 13 })), [[85, null], [6, 8], false]);
+ check("possible sizes, 7 or 5: only one", possible(run({ op: "or", x: 7, y: 5, W: 13 })), [[33, 3], [3], false]);
++check("possible sizes, 5 xor 4: equal lengths", possible(run({ op: "xor", x: 5, y: 4, W: 13 })), [[33, null], [1, 2], false]);
+ check("1 shifted by 4 with 2 left: a price", possible(run({ op: "shl", x: 1, y: 4, W: 5 })), [[43, null], [5, 8], false]);
+ check("1 shifted by 4 with 1 left: none", possible(run({ op: "shl", x: 1, y: 4, W: 4 })), [[null, null], ["2^2 + 1", "2^3 + 1 − 1"], true]);
+ 
+@@ -125,6 +128,29 @@
+   check("names of the three values of a division", [...last.value.fields, last.value].map((v) => r.name(v)), [["formed", 1], ["formed", 2], ["formed", 3]]);
+ }
+ 
++{
++  // The borders of the three limits, on the engine read again with small ones. 1 shifted by 29 has 4 steps
++  // and 30 digits; what is left of W and C takes 20 digits a step, so 4 * 20 + 30 = 110 digits are kept.
++  const small = (limits) => {
++    let source = readFileSync(engine, "utf8");
++    for (const [name, value] of Object.entries(limits)) {
++      const cut = source.replace(new RegExp(`(const ${name} = )[0-9]+`), `$1${value}`);
++      if (cut === source) throw new Error(`no ${name} in loom.js`);
++      source = cut;
++    }
++    const module = { exports: {} };
++    new Function("module", source)(module);
++    const { r } = run({ op: "shl", x: 1, y: 29, W: 512, C: 512 }, module.exports);
++    return [r.outcome.kind, r.events.length];
++  };
++  check("30 digits, limit 30", small({ E4_BITS: 30 }), ["result", 4]);
++  check("30 digits, limit 29", small({ E4_BITS: 29 }), ["incomplete", 4]);
++  check("4 steps, limit 4", small({ E4_EVENTS: 4 }), ["result", 4]);
++  check("4 steps, limit 3", small({ E4_EVENTS: 3 }), ["incomplete", 3]);
++  check("110 digits kept, limit 110", small({ E4_KEPT: 110 }), ["result", 4]);
++  check("110 digits kept, limit 109", small({ E4_KEPT: 109 }), ["incomplete", 4]);
++}
++
+ // Messages name the edition of the document and lead from 3 to 4.
+ const says = (given, part) => { const { message = "" } = run(given); check(`message: ${part}`, message.includes(part) ? part : message, part); };
+ says({ op: "mul", x: 2, y: 3, profile: "a3b-pair" }, 'mul came with edition 4, which a start asks for with "profile": "a4-pair"');

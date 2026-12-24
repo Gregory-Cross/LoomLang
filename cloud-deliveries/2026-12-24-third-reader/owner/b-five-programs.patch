@@ -3719,7 +3719,7 @@ index 0000000000000000000000000000000000000000..022e14ebf344a4402b14e31f428e895c
 +Back to [the shelf](../README.md).
 diff --git a/examples/18-sorting-network/answers.json b/examples/18-sorting-network/answers.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..f783ba64f9e1d0086084e46bf645fc6db26acc6f
+index 0000000000000000000000000000000000000000..2935060d77b4b553650987586c3cd601c6dfd995
 --- /dev/null
 +++ b/examples/18-sorting-network/answers.json
 @@ -0,0 +1,46 @@
@@ -3755,7 +3755,7 @@ index 0000000000000000000000000000000000000000..f783ba64f9e1d0086084e46bf645fc6d
 +      25275,
 +      2422
 +    ],
-+    "sha256": "dd65bd4626c8b85c1b7505310807a41ad38f6ec9d4b70546138662d9b8ace5ca"
++    "sha256": "aed2e0af4f39ac9238e27e495aa04ab1dd534c4bb98b0472bc129a8d3dc599c4"
 +  },
 +  {
 +    "input": "wires-8.json",
@@ -3839,7 +3839,7 @@ index 0000000000000000000000000000000000000000..d1269c0dc22a0f89197f4dc26ec1a6e8
 + "grant": {"W": 100000, "C": 10000}}
 diff --git a/examples/18-sorting-network/network.py b/examples/18-sorting-network/network.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..2e882b01a1e2cdaf42dd2d0e6c3a26bf37f67077
+index 0000000000000000000000000000000000000000..0a8d9a14ca7fa5fd5f91678cb276004652460687
 --- /dev/null
 +++ b/examples/18-sorting-network/network.py
 @@ -0,0 +1,25 @@
@@ -3867,7 +3867,7 @@ index 0000000000000000000000000000000000000000..2e882b01a1e2cdaf42dd2d0e6c3a26bf
 +    n = int(sys.argv[1]); size = 2
 +    while size < n: size *= 2
 +    network = [c for c in sort(0, size) if c[1] < n]
-+    print('{"data": %s,\n "grant": {"W": 100000000, "C": 10000000}}' % json.dumps([n, network], separators=(",", ":")).replace(",[[", ", [[", 1))
++    print('{"data": %s,\n "grant": {"W": 10000000, "C": 10000000}}' % json.dumps([n, network], separators=(",", ":")).replace(",[[", ", [[", 1))
 diff --git a/examples/18-sorting-network/program.json b/examples/18-sorting-network/program.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..223df791629771a87f1ea46d02fee5b25285a90d
@@ -3898,20 +3898,20 @@ index 0000000000000000000000000000000000000000..223df791629771a87f1ea46d02fee5b2
 +}
 diff --git a/examples/18-sorting-network/wires-12.json b/examples/18-sorting-network/wires-12.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7ad5775c77812bee8b589113e9326c9df109cf16
+index 0000000000000000000000000000000000000000..8180e9dbfc7666c48683ebae110f99c85f9ff0a6
 --- /dev/null
 +++ b/examples/18-sorting-network/wires-12.json
 @@ -0,0 +1,2 @@
 +{"data": [12, [[0,1],[2,3],[0,2],[1,3],[1,2],[4,5],[6,7],[4,6],[5,7],[5,6],[0,4],[2,6],[2,4],[1,5],[3,7],[3,5],[1,2],[3,4],[5,6],[8,9],[10,11],[8,10],[9,11],[9,10],[9,10],[0,8],[4,8],[2,10],[6,10],[2,4],[6,8],[1,9],[5,9],[3,11],[7,11],[3,5],[7,9],[1,2],[3,4],[5,6],[7,8],[9,10]]],
-+ "grant": {"W": 100000000, "C": 10000000}}
++ "grant": {"W": 10000000, "C": 10000000}}
 diff --git a/examples/18-sorting-network/wires-5.json b/examples/18-sorting-network/wires-5.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..b546fe1d60f98e3c5b9a1b82f8cfaaade6436a35
+index 0000000000000000000000000000000000000000..f4a0f5a9089225127806954d8617ec26a051f6b3
 --- /dev/null
 +++ b/examples/18-sorting-network/wires-5.json
 @@ -0,0 +1,2 @@
 +{"data": [5, [[0,1],[2,3],[0,2],[1,3],[1,2],[0,4],[2,4],[1,2],[3,4]]],
-+ "grant": {"W": 100000000, "C": 10000000}}
++ "grant": {"W": 10000000, "C": 10000000}}
 diff --git a/examples/18-sorting-network/wires-8.json b/examples/18-sorting-network/wires-8.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..c357fdef66ee4a85792ca301f2e3ff4d2a386485
@@ -4568,7 +4568,7 @@ index 82e2e548fad1bab4666e2d44c6e77be59166a2eb..51787e14e2ec409ee266f59c1286f21a
  
  Next: [a page for a language model](../docs/start/MODEL.md).
 diff --git a/examples/catalogue.json b/examples/catalogue.json
-index 2835af1839cf03a1ee626570a62fd08fa3808404..b3ab40b04e2cdcc56089d4daff2cad396d422c14 100644
+index 2835af1839cf03a1ee626570a62fd08fa3808404..a604775bf38cb2ef98728d238c495b628ecd0ff7 100644
 --- a/examples/catalogue.json
 +++ b/examples/catalogue.json
 @@ -59,6 +59,19 @@
@@ -4614,7 +4614,7 @@ index 2835af1839cf03a1ee626570a62fd08fa3808404..b3ab40b04e2cdcc56089d4daff2cad39
 +    "name": "18-sorting-network",
 +    "kind": "value",
 +    "program_sha256": "08f0ec800b1f15e4b015904b4d6601fa9409142519fa766911cb70cfc4be79ba",
-+    "answers_sha256": "9d08125bfb3b367bd59e6c1bd1606a83c856acf078dd3d2d46413793195cbc9e",
++    "answers_sha256": "c8c0be0f2692ed410fffab3993ab8cf86afb99e128052c21eed8ea77b0f5c51d",
 +    "profile": "a4-pair"
 +  },
 +  {
@@ -4639,7 +4639,7 @@ index 2835af1839cf03a1ee626570a62fd08fa3808404..b3ab40b04e2cdcc56089d4daff2cad39
    }
  ]
 diff --git a/examples/run.py b/examples/run.py
-index 5067cdec35453b40e6de9dc6555fbf98fa30a436..0b282548f6faade0db31d369fc52b92d2cbac99d 100644
+index 5067cdec35453b40e6de9dc6555fbf98fa30a436..302501335d74c526f504674ae9998affd2b2b04f 100644
 --- a/examples/run.py
 +++ b/examples/run.py
 @@ -13,7 +13,7 @@ import threading
@@ -4647,7 +4647,7 @@ index 5067cdec35453b40e6de9dc6555fbf98fa30a436..0b282548f6faade0db31d369fc52b92d
  
  ROOT = Path(__file__).resolve().parent
 -CAT_SHA = '4bc99cd9fb4eac5ea995352e4bbc1feb59c3cc382821943e0d9bc1141b5ab785'
-+CAT_SHA = 'dd085f992b7a36a3a49ee8122e47fa4620baa6ad70ccb30a50c0ff4df29a9519'
++CAT_SHA = 'a88f903448d8163c76aa796efdbd6d2816ea476e6c4be548155c360b5e0f3a2a'
  MAX_INPUT = 8_000_000
  MAX_STDOUT = 64 * 1024 * 1024
  MAX_STDERR = 1 * 1024 * 1024
