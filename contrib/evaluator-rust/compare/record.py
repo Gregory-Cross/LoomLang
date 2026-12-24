@@ -47,6 +47,8 @@ EVENTS = 20
 WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
 # So many random definitions with rules.
 HEADS = 600
+# These groups have few cases, and some bugs show nowhere else.
+TELLING = ("number of bytes", "long naturals", "long tuples", "deep heads", "a head without patterns")
 # UTF-16 has the second and the third in the other order.
 ODD_NAMES = ["é⊕", "～", "𝄞\u2028", "x/y", "\x7f "]
 BUGS = [
@@ -195,6 +197,8 @@ BUGS = [
     ("record.rs", "a zero that no root reaches is not seeded",
      "(0..start.pool.len()).find(|value| values.is_zero(*value))",
      "(0..start.pool.len()).find(|value| values.is_zero(*value) && *value == input)"),
+    ("document.rs", "a head without patterns is no head of variables",
+     "self.head.iter().all(", "!self.head.is_empty() && self.head.iter().all("),
     ("record.rs", "only the first head counts for the coverage",
      "rules.iter().any(Rule::is_unconditional)", "rules.iter().take(1).any(Rule::is_unconditional)"),
     ("record.rs", "profile a3a-pair has a meaning_manifest too",
@@ -468,7 +472,7 @@ def special():
     time. Then sums and differences of naturals of many widths, without work for them and with
     enough, and with all sorts of construction, and of long naturals. Then the last field of long
     tuples and the one after it. In the end heads of rules of all sorts, tried on arguments of all
-    sorts, and deep heads that fit, or fail at the bottom for each of the reasons."""
+    sorts, deep heads that fit, or fail at the bottom for each of the reasons, and an empty head."""
     document = (TESTS / "documents/a-choice-name-may-be-empty.json").read_bytes()[:-1]
     n = len(document)
     for size in (n, n - 1, n + 1, f"0{n}", f"+{n}", f"{n} ", f"{n}.0", "", "x", -n, 0, n + 2**64):
@@ -584,6 +588,12 @@ def special():
                                            "g": {"parameters": ["s"], "rules": rules, "sites": sites}}
         yield "deep heads", canonical(start), "ordinary", None
 
+    # A definition without parameters has heads without patterns, and nothing can call it.
+    start["program"]["definitions"] = {
+        "d": {"parameters": ["p"], "root": "n0", "sites": {"n0": ["local", "d.p"]}},
+        "g": {"parameters": [], "rules": [{"patterns": [], "body": "b0"}], "sites": {"b0": ["tuple", []]}}}
+    yield "a head without patterns", canonical(start), "ordinary", None
+
 
 def answered(case):
     return *case, *wanted(*run(REFERENCE, *case[1:])[:2])
@@ -654,9 +664,9 @@ def main():
         broken = [error for error in pool.map(build, copies, chunksize=1) if error]
         if broken:
             sys.exit("\n".join(broken))
-        # Every kind of case comes early in this order, and the few that alone show some bugs come first.
+        # Every kind of case comes early in this order.
         random.Random(0).shuffle(cases)
-        cases.sort(key=lambda case: case[0] not in ("number of bytes", "long naturals", "long tuples", "deep heads"))
+        cases.sort(key=lambda case: case[0] not in TELLING)
         print("How many of the runs so far notice a bug:", flush=True)
         for crate, (file, title, _, _) in zip(crates, BUGS):
             found = tried = 0
