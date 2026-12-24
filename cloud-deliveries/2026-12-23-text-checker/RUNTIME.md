@@ -34,7 +34,7 @@ SOURCE: measured by a subagent with [tools/facts.py](tools/facts.py); I ran K6, 
 
 | Fact | The set sees a fault of it | What the set misses |
 |---|---|---|
-| K1, K2, K8, K9, K11, K12, K14, K17, K19, K20 | yes | none of the faults planted. Thin: `level` 2 at the entry (1 document) |
+| K1, K2, K8, K9, K11, K12, K14, K17, K19, K20 | yes | none of the faults planted. Thin: `level` 2 at the entry (1 document). The `payer` of K8 is seen only in programs with rules |
 | K3 | yes | the ordinal of an argument that comes **through a let** (drawn starts see it); the stop before the quote **before** the check of work (by hand only) |
 | K4 | yes | work before construction at `length`; the hold stop after the checks, at a tuple or case and at a sum or difference (all by hand only) |
 | K5 | yes, the test at 63 by one document | **no test of the depth at all** (by hand only) |
