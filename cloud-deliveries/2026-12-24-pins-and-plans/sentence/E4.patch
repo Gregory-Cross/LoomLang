@@ -1,0 +1,13 @@
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index fdb8ea5..93a635e 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -6,7 +6,7 @@ All statements hold for all programs, inputs and allowances. They hold with an i
+ 
+ ## 1. Runs and prices
+ 
+-1. **A run has exactly one end** (`run_exactly_one`, `Total`). For every program, input and allowance the run ends, and in one way only.
++1. **Every run ends, in one way only** (`run_exactly_one`, `Total`). Getting stuck counts too; it needs a program or input that isn't admitted.
+ 2. **The price doesn't depend on the allowance** (`price_independent`, `Allowance`). If a program finishes on an input with two allowances, both runs have the same events in the same order, the same result and the same price. *Finishes* means that it returns, or fails because no case fits.
+ 3. **A larger allowance** (`larger_allowance`, `Allowance`; `refused_agrees`, `Refused`). If a run finished, the run with a larger allowance is the same. If a run was refused, it is the beginning of the run with the larger allowance.
+ 4. **When a run finishes** (`finishes_iff_covers`, `Allowance`). If a program finishes on an input with some allowance, let p be the price of that run. Then with an allowance k it finishes if and only if k covers p. If there is no allowance with which it finishes, it has no price on this input.
