@@ -1,0 +1,502 @@
+--- a/docs/start/PROVE.md
++++ b/docs/start/PROVE.md
+@@ -106,3 +106,70 @@
+ 4. If a definition carries a sum along, prove more than you need: for every start value s the result is s plus the rest. Then `induction n generalizing s`. If n falls by more than 1, use `induction n using Nat.strongRecOn generalizing s with | ind n ih`.
+ 
+ Larger proofs of this kind: [programs of the shelf](../../reference/lean/E3-shelf/README.md). `python3 docs/start/prove/check_page.py`, in the folder `LoomLang`, runs the commands of this page and compares what they print, the Lean lines, the names and the links; it can't check the sentences.
++
++## Exercise · Greatest common divisor
++
++On two whole numbers a,b:
++
++    if a=0, return b
++    if b=0, return a
++    if a<b, go on with (a,b−a)
++    if a=b, return a
++    otherwise go on with (a−b,b)
++
++The answer g should divide both a and b, and every common divisor
++should divide g. What does that mean for (0,0)? Prove this
++algorithm ends and every answer is right.
++
++<details><summary>Hint 1</summary>Trace (15,6). Write the pairs and a natural number that strictly decreases on each call.</details>
++<details><summary>Hint 2</summary>For a≥b use a=(a−b)+b in both directions. Write one sentence that stays true about common divisors.</details>
++<details><summary>Hint 3</summary>State the induction hypothesis for all pairs with smaller sum; cover the three return lines and both recursive lines. Bound the number of visits.</details>
++
++<details><summary>Solution</summary>
++
++The pairs are (15,6), (9,6), (3,6), (3,3). The positive smaller
++number is subtracted at each round, so the sum decreases.
++Common divisors do not change, by the two directions in Hint 2.
++At a return, the common divisors are precisely the divisors
++of the returned value. For both zero, every natural divides zero:
++zero is greatest in this divisibility sense, not by ordinary size.
++
++[EuclidProof.lean](prove/EuclidProof.lean) uses induction on the
++decreasing sum. Its generated program is exactly the already
++proved E3 graph. The proof of the returned answer and its exact
++price reuses that graph's theorem.
++[A sufficient allowance, with proof](prove/euclid-allowance.md)
++covers the finite chain even if you do not know its exact price.
++
++After the page above (in the prove folder):
++
++```sh
++cd ../../..
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/prove/euclid.json
++```
++
++```text
++Result: 3
++Paid in all: 469 work and 32 construction.
++```
++
++```sh
++cd docs/start/prove
++python3 prepare.py euclid
++lean EuclidProof.lean
++```
++
++```text
++Same program: 2 definition(s).
++EuclidGenerated.lean is ready.
++{ W := 469, C := 32 }
++'Exercise.greatest' depends on axioms: [propext, Quot.sound]
++'Exercise.everyReturn' depends on axioms: [propext, Classical.choice, Quot.sound]
++'Exercise.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
++```
++
++E4 could replace subtraction rounds by division with remainder.
++That is a different program, proof and price. A cut or host
++interruption is still no answer.
++
++</details>
+--- a/docs/start/prove/check_page.py
++++ b/docs/start/prove/check_page.py
+@@ -27,8 +27,9 @@
+ def main():
+     (HERE / ".check").mkdir(exist_ok=True); (HERE / ".check/path").write_text("")
+     page = (HERE.parent / "PROVE.md").read_text(encoding="utf-8"); mistakes = (HERE / "MISTAKES.md").read_text(encoding="utf-8")
+-    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean"))
++    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean", HERE / "EuclidProof.lean"))
+     before = (HERE / "SquareGenerated.lean").read_bytes()
++    before_euclid = (HERE / "EuclidGenerated.lean").read_bytes()
+     at, out, kinds, everything = ROOT, "", [], ""
+     for kind, block in re.findall(r"^```(\w*)\n(.*?)^```$", page, re.S | re.M):
+         kinds.append(kind)
+@@ -39,6 +40,8 @@
+     check(min(kinds.count(k) for k in ("sh", "text", "lean")) >= 3, "the page has lost its blocks")
+     check("sorryAx" not in everything and "error" not in everything, "a proof is missing", everything)
+     check((HERE / "SquareGenerated.lean").read_bytes() == before, "SquareGenerated.lean isn't what generate.py writes from square.json")
++    check((HERE / "EuclidGenerated.lean").read_bytes() == before_euclid, "EuclidGenerated.lean is not what prepare.py writes from euclid.json")
++    check("Exercise.everyReturn" in everything and "Exercise.answer" in everything and "Same program: 2 definition(s)." in everything and "Result: 3\nPaid in all: 469 work and 32 construction." in everything, "Euclid exercise result, exact cost, graph or theorem line missing", everything)
+     setup = (HERE / ".check/path").read_text()      # what the page exported
+     # your turn
+     check("evens.lean is ready" in shell("python3 prepare.py evens", HERE).replace("EvensGenerated", "evens"), "evens.json isn't ready for a proof")
+--- a/docs/start/prove/prepare.py
++++ b/docs/start/prove/prepare.py
+@@ -64,6 +64,7 @@
+     if r.returncode:
+         sys.exit(f"{name}.json: {r.stderr.strip().splitlines()[-1]}")
+     build("Shelf.Reading"); build("Shelf.Pell.ShelfAudit")
++    if name == "euclid": build("LoomE3.Programs.Gcd")
+     compiled(module, HERE / f"{module}.lean", HERE)
+     check = OUT / "Compare.lean"; check.write_text(CHECK.replace("MODULE", module).replace("FILE", f"{name}.json"), encoding="utf-8")
+     r = lean(check)
+--- /dev/null
++++ b/docs/start/prove/euclid.json
+@@ -0,0 +1,260 @@
++{
++ "batch": "proof",
++ "start": "euclid",
++ "context": {
++  "admission": "A0",
++  "admission_map": "M0",
++  "build": "B0",
++  "descriptors": {
++   "canonical": "K0",
++   "hash": "H0",
++   "profile": "a3b-pair"
++  },
++  "export": "b",
++  "program": "P0",
++  "schedule": "no-external-interruption",
++  "scope": "serial-root"
++ },
++ "pool": {
++  "zero": 0,
++  "one": 1,
++  "n0": 15,
++  "n1": 6,
++  "arg": [
++   "tuple",
++   [
++    "n0",
++    "n1"
++   ]
++  ]
++ },
++ "admissions": {
++  "input": "arg"
++ },
++ "offered": [
++  "input"
++ ],
++ "grant": {
++  "W": 469,
++  "C": 32
++ },
++ "declarations": [],
++ "builtin_pool": [],
++ "selection": [
++  "gcd",
++  "call",
++  1
++ ],
++ "program": {
++  "entry": "gcd",
++  "definitions": {
++   "gcd": {
++    "parameters": [
++     "p"
++    ],
++    "root": "call",
++    "sites": {
++     "call": [
++      "call",
++      "g",
++      [
++       "g0",
++       "g1"
++      ]
++     ],
++     "g0": [
++      "get",
++      "p0",
++      "i0"
++     ],
++     "p0": [
++      "local",
++      "gcd.p"
++     ],
++     "i0": [
++      "literal",
++      "zero"
++     ],
++     "g1": [
++      "get",
++      "p1",
++      "i1"
++     ],
++     "p1": [
++      "local",
++      "gcd.p"
++     ],
++     "i1": [
++      "literal",
++      "one"
++     ]
++    }
++   },
++   "g": {
++    "parameters": [
++     "a",
++     "b"
++    ],
++    "root": "t1",
++    "sites": {
++     "t1": [
++      "case_of",
++      "c1",
++      "order",
++      [
++       [
++        1,
++        "b1"
++       ]
++      ],
++      "t2"
++     ],
++     "c1": [
++      "prim",
++      "compare",
++      [
++       "a1",
++       "z1"
++      ]
++     ],
++     "a1": [
++      "local",
++      "g.a"
++     ],
++     "z1": [
++      "literal",
++      "zero"
++     ],
++     "b1": [
++      "local",
++      "g.b"
++     ],
++     "t2": [
++      "case_of",
++      "c2",
++      "order",
++      [
++       [
++        1,
++        "a2"
++       ]
++      ],
++      "t3"
++     ],
++     "c2": [
++      "prim",
++      "compare",
++      [
++       "b2",
++       "z2"
++      ]
++     ],
++     "b2": [
++      "local",
++      "g.b"
++     ],
++     "z2": [
++      "literal",
++      "zero"
++     ],
++     "a2": [
++      "local",
++      "g.a"
++     ],
++     "t3": [
++      "case_of",
++      "c3",
++      "order",
++      [
++       [
++        0,
++        "r0"
++       ],
++       [
++        1,
++        "a6"
++       ]
++      ],
++      "r2"
++     ],
++     "c3": [
++      "prim",
++      "compare",
++      [
++       "a3",
++       "b3"
++      ]
++     ],
++     "a3": [
++      "local",
++      "g.a"
++     ],
++     "b3": [
++      "local",
++      "g.b"
++     ],
++     "r0": [
++      "call",
++      "g",
++      [
++       "a4",
++       "s0"
++      ]
++     ],
++     "a4": [
++      "local",
++      "g.a"
++     ],
++     "s0": [
++      "prim",
++      "sub",
++      [
++       "b4",
++       "a5"
++      ]
++     ],
++     "b4": [
++      "local",
++      "g.b"
++     ],
++     "a5": [
++      "local",
++      "g.a"
++     ],
++     "a6": [
++      "local",
++      "g.a"
++     ],
++     "r2": [
++      "call",
++      "g",
++      [
++       "s2",
++       "b8"
++      ]
++     ],
++     "s2": [
++      "prim",
++      "sub",
++      [
++       "a7",
++       "b7"
++      ]
++     ],
++     "a7": [
++      "local",
++      "g.a"
++     ],
++     "b7": [
++      "local",
++      "g.b"
++     ],
++     "b8": [
++      "local",
++      "g.b"
++     ]
++    }
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/docs/start/prove/EuclidGenerated.lean
+@@ -0,0 +1,33 @@
++import Shelf.Meaning
++
++open LoomE3
++
++set_option maxRecDepth 100000
++
++set_option maxHeartbeats 20000000
++
++namespace Generated
++
++-- gcd(p)
++
++def «body_gcd» : Expr :=
++  (.call ⟨"gcd", "call"⟩ 1 [(.get ⟨"gcd", "g0"⟩ (.loc ⟨"gcd", "p0"⟩ 0) (.lit ⟨"gcd", "i0"⟩ (.nat 0))), (.get ⟨"gcd", "g1"⟩ (.loc ⟨"gcd", "p1"⟩ 0) (.lit ⟨"gcd", "i1"⟩ (.nat 1)))])
++
++def «definition_gcd» : Def := ⟨"gcd", 1, .plain «body_gcd»⟩
++
++-- g(a, b)
++
++def «body_g» : Expr :=
++  (.caseOf ⟨"g", "t1"⟩ (.prim ⟨"g", "c1"⟩ .compare (.loc ⟨"g", "a1"⟩ 0) (.lit ⟨"g", "z1"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.loc ⟨"g", "b1"⟩ 2))] (some (.caseOf ⟨"g", "t2"⟩ (.prim ⟨"g", "c2"⟩ .compare (.loc ⟨"g", "b2"⟩ 1) (.lit ⟨"g", "z2"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.loc ⟨"g", "a2"⟩ 1))] (some (.caseOf ⟨"g", "t3"⟩ (.prim ⟨"g", "c3"⟩ .compare (.loc ⟨"g", "a3"⟩ 0) (.loc ⟨"g", "b3"⟩ 1)) ⟨"order", 3⟩ [(0, (.call ⟨"g", "r0"⟩ 1 [(.loc ⟨"g", "a4"⟩ 1), (.prim ⟨"g", "s0"⟩ .sub (.loc ⟨"g", "b4"⟩ 2) (.loc ⟨"g", "a5"⟩ 1))])), (1, (.loc ⟨"g", "a6"⟩ 1))] (some (.call ⟨"g", "r2"⟩ 1 [(.prim ⟨"g", "s2"⟩ .sub (.loc ⟨"g", "a7"⟩ 0) (.loc ⟨"g", "b7"⟩ 1)), (.loc ⟨"g", "b8"⟩ 1)])))))))
++
++def «definition_g» : Def := ⟨"g", 2, .plain «body_g»⟩
++
++def program : Program := ⟨[], [«definition_gcd», «definition_g»], 0⟩
++
++theorem «gcd_value» (vs : List Value) : program.value 0 vs = (ev program.value vs «body_gcd») :=
++  value_plain (d := «definition_gcd») rfl rfl
++
++theorem «g_value» (vs : List Value) : program.value 1 vs = (ev program.value vs «body_g») :=
++  value_plain (d := «definition_g») rfl rfl
++
++end Generated
+--- /dev/null
++++ b/docs/start/prove/EuclidProof.lean
+@@ -0,0 +1,71 @@
++import EuclidGenerated
++import LoomE3.Programs.Gcd
++open LoomE3
++namespace Exercise
++
++-- Greatest means common, and divisible by every common divisor.
++def Greatest (a b g : Nat) : Prop :=
++  g ∣ a ∧ g ∣ b ∧ ∀ d, d ∣ a → d ∣ b → d ∣ g
++
++-- The five lines of the exercise, with smaller sum on each call.
++def rounds (a b : Nat) : Nat :=
++  if a = 0 then b else if b = 0 then a else
++  if a < b then rounds a (b-a) else if a = b then a
++  else rounds (a-b) b
++termination_by a+b
++
++theorem roundsCorrect (a b : Nat) : rounds a b = Nat.gcd a b := by
++  rw [rounds]
++  -- Zero on either side leaves all divisors of the other side.
++  by_cases ha : a = 0
++  · simp [ha]
++  rw [ite_eq_right ha]
++  by_cases hb : b = 0
++  · simp [hb]
++  rw [ite_eq_right hb]
++  -- Subtract the smaller number; the common divisors are unchanged.
++  by_cases h : a < b
++  · rw [ite_eq_left h, roundsCorrect a (b-a), Nat.gcd_sub_self_right (Nat.le_of_lt h)]
++  rw [ite_eq_right h]
++  -- Equal numbers already give their common divisor.
++  by_cases e : a = b
++  · simp [e]
++  -- The other subtraction uses the same invariant.
++  rw [ite_eq_right e, roundsCorrect (a-b) b, Nat.gcd_sub_self_left (by omega)]
++termination_by a+b
++
++-- The core library spells out the definition of greatest.
++theorem greatest (a b : Nat) : Greatest a b (rounds a b) := by
++  rw [roundsCorrect]
++  exact ⟨Nat.gcd_dvd_left a b, Nat.gcd_dvd_right a b, fun _ ha hb => Nat.dvd_gcd ha hb⟩
++
++-- Zero, including 0|0, satisfies the divisibility definition.
++theorem zero : Greatest 0 0 0 := by simpa [rounds] using greatest 0 0
++
++-- The generated graph is precisely the already proved E3 graph, not merely similar.
++theorem sameProgram : Generated.program = Gcd.program := rfl
++
++-- The full E3 run proof and exact price come from that graph's existing theorem.
++def fullPrice (a b : Nat) : Pair := entryQuote.price + Gcd.entryPrice a b
++theorem answer (a b : Nat) :
++    Returns Generated.program (.tuple [.nat a, .nat b]) (.nat (rounds a b)) (fullPrice a b) := by
++  rw [sameProgram, roundsCorrect]
++  exact returns_of_price (Gcd.correct a b)
++
++-- A returned answer under any schedule is the same value as the unmarked funded run.
++theorem everyReturn {a b r : Nat} {σ k o}
++    (h : Runs Generated.program σ (.tuple [.nat a,.nat b]) k o)
++    (hr : o.result = .returned (.nat r)) : Greatest a b r := by
++  obtain ⟨o', run', _, end', _⟩ := answer a b (fullPrice a b)
++  have v' := value_of_run run' (end' ⟨Nat.le_refl _, Nat.le_refl _⟩).1
++  have v := value_of_run h hr
++  rw [v] at v'
++  have e : r = rounds a b := Value.nat.inj (Option.some.inj v')
++  rw [e]
++  exact greatest a b
++
++#eval fullPrice 15 6
++#print axioms greatest
++#print axioms everyReturn
++#print axioms answer
++end Exercise
+--- /dev/null
++++ b/docs/start/prove/euclid-allowance.md
+@@ -0,0 +1,21 @@
++# Allowance for Euclid
++
++Let n=a+b, m=bits(n), p=bits(2(2m+2)), with bits(0)=1.
++Grant W=12+(n+1)(17m+16p+25), C=(n+1)(m+6).
++
++The entry costs 12 work and 0 construction: one entry, two field
++reads (5 each), one call. Each recursive step reduces the positive
++sum by at least one, so at most n+1 visits including the last.
++Throughout, operands have at most m digits; p bounds the price's
++field width. Each visit has at most three comparisons, one
++subtraction and eleven unit-work reads/call. From E3's price table
++one comparison costs at most 4m+4p+4 work and 2 construction; a
++subtraction at most 5m+4p+2 work and m construction. The sum of
++these four maximum quotes and the unit events is
++17m+16p+25 work and m+6 construction. Multiply by the visit bound
++and add entry. All prefixes fit this grant on both axes.
++
++This is enough for admitted pairs of naturals without interruption,
++in the logical reference rules; it is not a host memory/time limit.
++Euclid's exact price on (15,6) is 469 work and 32 construction,
++whereas this deliberately loose bound gives 4192 and 242.

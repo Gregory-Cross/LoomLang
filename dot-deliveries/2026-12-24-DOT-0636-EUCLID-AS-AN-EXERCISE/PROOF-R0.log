@@ -1,0 +1,41 @@
+EuclidProof.lean:22:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+EuclidProof.lean:25:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+EuclidProof.lean:28:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+EuclidProof.lean:29:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+EuclidProof.lean:34:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+EuclidProof.lean:43:33: error: Type mismatch
+  greatest 0 0
+has type
+  Greatest 0 0 (rounds 0 0)
+but is expected to have type
+  Greatest 0 0 0
+EuclidProof.lean:63:29: error: unsolved goals
+a b r : Nat
+σ : Schedule
+k : Pair
+o : Outcome
+h : Runs Generated.program σ (Value.tuple [Value.nat a, Value.nat b]) k o
+hr : o.result = End.returned (Value.nat r)
+o' : Outcome
+run' : Runs Generated.program none (Value.tuple [Value.nat a, Value.nat b]) (fullPrice a b) o'
+left✝ :
+  ∀ (o'_1 : Outcome),
+    Runs Generated.program none (Value.tuple [Value.nat a, Value.nat b]) (fullPrice a b) o'_1 → o'_1 = o'
+end' :
+  fullPrice a b ≤ fullPrice a b →
+    o'.result = End.returned (Value.nat (rounds a b)) ∧
+      total o'.trace = fullPrice a b ∧ fullPrice a b = fullPrice a b + o'.bal
+right✝ :
+  ¬fullPrice a b ≤ fullPrice a b →
+    ∃ r,
+      o'.result = End.cut r ∧
+        (r.axis = Axis.work ∧ (fullPrice a b).W < (fullPrice a b).W ∨
+          r.axis = Axis.construction ∧ (fullPrice a b).C < (fullPrice a b).C)
+v : Generated.program.value Generated.program.entry [Value.tuple [Value.nat a, Value.nat b]] = some (Value.nat r)
+val_eq✝ : Value.nat r = Value.nat (rounds a b)
+⊢ r = rounds a b
+{ W := 469, C := 32 }
+'Exercise.greatest' depends on axioms: [propext, Quot.sound]
+'Exercise.everyReturn' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Exercise.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1
