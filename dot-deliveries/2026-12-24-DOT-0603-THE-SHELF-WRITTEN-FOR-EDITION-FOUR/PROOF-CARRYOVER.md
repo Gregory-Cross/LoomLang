@@ -1,0 +1,11 @@
+# What is reused, what must change (PROPOSED, no proofs produced by this card)
+
+03 recursive sum: old natural summation specification and triangular-number theorem remain. Old recursive execution and tariff proof do not. Need direct E4 add/mul/right-shift Computes composition and product-even/half identity, same resolved source and sufficient allowance. The old zero fast path explains the tiny-input loss.
+
+08 prime proof tree: mathematical Lucas/recursive prime-tree soundness, shape validations, factoring/product and full-prime criterion unchanged (NOT replace by a Proth-only certificate). Prior bound 0595 native helper source and mathematical modular-power arithmetic can be reused; actual definitions/IDs and new source-to-program bridge must be rechecked against this entry, including positive modulus and natural operand guards, zero/one cases, binary exponent halving and construction/price. Same general certificate, no completeness-of-finder claim; no old paid trace or old allowance theorem carries unchanged.
+
+10 Pell least solution: mathematical first period, convergents, Pell recurrence/minimality, odd/even period and submitted coordinates remain. Source main continues period validation, not only Pell equation. Replace old ladder/multiply operational theorem by exact native natural multiplication under reached guard; prove actual source identity and cost/allowance again. Independent reader notes malformed raw helper inputs may have different endings; this card's typed inputs are not a proof of arbitrary Value agreement.
+
+12 polynomial: Gauss, Eisenstein/shift and modular-factor-degree mathematical arguments stay; certificate list representation and enumeration untouched. Need exact new nmul (naturals), q_rem and field multiply-mod for positive divisor/prime, reached malformed operand guard equivalence, actual resolved entry, new prices and allowances. Low-width small-modulus validation/recursion dominates, so clean arithmetic simplification is not the same as whole-checker quarter gain.
+
+Ten kept programs: unchanged source migrated to E4 old numeric rows, observed exact 28 historical-answer comparisons across all fourteen, but no universal cross-edition record proof and no new price/soundness theorem from this card. Separate native compilation, installed Windows and kernel proof replay NOT RUN.
