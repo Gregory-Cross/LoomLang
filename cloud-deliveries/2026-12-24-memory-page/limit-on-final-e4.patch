@@ -375,7 +375,7 @@
        let final = ref None in
        let return o =
          if mixed then begin
-@@ -7317,7 +7395,55 @@
+@@ -7317,7 +7395,54 @@
            visit inner (`Tuple (reference,arity,pos+1,Some rest) :: stack)
      in visit root []
    in
@@ -384,13 +384,6 @@
 +     reachable, not by the paths to it, and equal results have equal lists. *)
 +  let listed = Hashtbl.create 16 and by_content = Hashtbl.create 16 and blocks = ref [] in
 +  let list_view extra root =
-+    let slots reference arity =
-+      let rec go position cursor acc = if position > arity then List.rev acc else begin
-+        let inner,rest = Values.next_slot (active_store reference) reference position cursor in
-+        access extra ["access", str "construction-slot"; "obtained_reference", reference_json inner;
-+                      "position", i position; "reference", reference_json reference];
-+        go (position+1) (Some rest) (inner::acc) end in
-+      go 1 None [] in
 +    let install reference key =
 +      let number = match Hashtbl.find_opt by_content key with
 +        | Some n -> n
@@ -420,9 +413,15 @@
 +           walk rest
 +         | (Tuple_node _ | Case_node _) as header ->
 +           access extra ["access", str "construction-header"; "reference", reference_json reference];
-+           let parts = slots reference (match header with Tuple_node arity -> arity | _ -> 1) in
-+           walk (List.fold_right (fun part more -> `Visit part :: more) parts
-+             (`Build (reference,header,parts) :: rest))) in
++           walk (`Slots (reference,header,(match header with Tuple_node arity -> arity | _ -> 1),1,None,[]) :: rest))
++      | `Slots (reference,header,arity,position,_,parts) :: rest when position > arity ->
++        walk (`Build (reference,header,List.rev parts) :: rest)
++      | `Slots (reference,header,arity,position,cursor,parts) :: rest ->
++        (* A slot, and at once all that is first reached through it. *)
++        let inner,next = Values.next_slot (active_store reference) reference position cursor in
++        access extra ["access", str "construction-slot"; "obtained_reference", reference_json inner;
++                      "position", i position; "reference", reference_json reference];
++        walk (`Visit inner :: `Slots (reference,header,arity,position+1,Some next,inner::parts) :: rest) in
 +    walk [`Visit root];
 +    i (number root)
 +  in
@@ -431,7 +430,7 @@
      if e3 s.profile || tuple_profile s.profile then tuple_view extra reference else
      match view extra reference with
      | `Natural id when not (e3 s.profile) && Option.is_some b8_pool -> str (String.sub id 4 (String.length id - 4))
-@@ -7346,8 +7472,10 @@
+@@ -7346,8 +7471,10 @@
    in
    let project () = emit out (obj ([
      "batch", str s.batch; "kind", str "public-projection"; "observer", str observer;

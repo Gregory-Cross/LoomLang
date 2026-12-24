@@ -1,44 +1,46 @@
-# The limit on what a program holds: three questions
+# How much may a program hold at once? Three questions
 
-**What it is for.** Loom already limits how much a program may do (work) and how much it may build (construction). Both only grow. The new limit is about one moment: how much of what the program built is it still holding?
+You decided that this limit comes after edition 4. Open is how it counts.
 
-**Think of a desk.** You may use a thousand sheets in a day, and yet never have more than ten on the desk, if you throw each away when you're done with it. The new limit is the size of the desk. A program that would put down one sheet too many stops there and says so. We count in cells: one digit of a number (written in 0s and 1s) is a cell, one entry of a list is a cell.
+**Think of a desk.** Loom already limits how long a program works and how much paper it uses in all. The new limit is the size of its desk: how much of what it made may lie there at the same time. What it is done with goes in the bin and is free again. A program that would put down more than fits stops there and says so, and can be started again with a larger desk. Whoever starts it chooses the size.
 
-**What it doesn't promise.** It is not a limit in megabytes. The papers you were handed at the start, and the diary of everything the program did, don't lie on the desk. A program that only hands back what it was given needs 1 cell, even if that was a million digits long.
+**We count in cells.** Each digit of a number, written in 0s and 1s, is one cell. A list has one cell for each entry, and the entries themselves count besides if the program made them.
 
-## 1. What does unfinished business cost?
+**What it doesn't promise.** It is no limit in megabytes. What the program was handed at the start isn't counted, however long, nor is the log of its steps.
 
-A program often stops in the middle of one job to do another first. The unfinished job waits, with some things in hand.
+The numbers below say how large the desk must be for the run to finish.
 
-*Example:* the program in our collection that checks a proof about a prime number has jobs waiting inside jobs.
+## 1. What does a waiting job cost?
 
-| Answer | It needs | For and against |
-|---|---:|---|
-| **A.** 1 for each waiting job, and 1 for each thing it really has in hand | 113 | says what happened in this run. **My lean** |
-| **B.** the most it could ever have in hand, going by its text (the design's first proposal) | 182 | can be read off the text beforehand, but charges for things that never happen |
-| **C.** 1 for each waiting job, nothing for what it has in hand | 39 | simplest, but someone waiting with a thousand things looks like someone waiting with none |
+A program often interrupts one job to do another first. The first one waits, with some things in hand. *Example:* our program that checks a proof about a prime number, with jobs inside jobs.
 
-## 2. When does the program put something down?
+| Answer | Desk | For | Against |
+|---|---:|---|---|
+| **A.** 1 for the job, and 1 for each thing it has in hand | 113 | it is what really happened | known only after a run |
+| **B.** 1 for the job, and the most it could ever have in hand | 182 | can be read off the program's text | charges for what never happens |
+| **C.** 1 for the job, no more | 39 | simplest | a job with a thousand things in hand looks like one with none |
 
-*Example:* two jobs take turns, each handing over to the other as the very last thing it does. Below, 100 turns and 400 turns.
+*My lean: A.* It is built and tested.
 
-| Answer | 100 turns | 400 turns | For and against |
-|---|---:|---:|---|
-| **A.** When the job that uses it is over. A job that has handed over still counts as waiting | 879 | 4,295 | simplest, built and tested. But the longer such a program runs, the more it needs, though nobody is really waiting |
-| **B.** As A, but handing over as the last act ends a job, and it puts everything down | 15 | 19 | such programs can run as long as they like. Not built yet. **My lean** |
-| **C.** As soon as it can't be needed any more | 105 | 405 | often needs least, but not here. Nobody can follow the count without studying the whole program |
+## 2. When is something put down?
 
-Going from A to B later stops no program that ran before, but it costs a new edition.
+*Example:* two jobs take turns. Each does a little, then hands over to the other as its very last act. No job has anything left to do, yet by answer A each is still counted as waiting.
+
+| Answer | Desk for 100 turns | for 400 | For | Against |
+|---|---:|---:|---|---|
+| **A.** When the whole job is over, with all that it handed over to | 879 | 4,295 | simplest, built and tested | such a program needs more the longer it runs |
+| **B.** As A, but a job that hands over as its last act is over, and clears its things | 15 | 19 | such a program can run on and on | **not built**, the numbers are worked out with a trial counter. More work on evaluator and compiler |
+| **C.** Each thing as soon as no later step can use it. The job itself still counts 1 | 105 | 405 | least for most other programs: 45 in place of 113 in question 1 | not built either. To check the count you must study the whole text |
+
+*My lean: B.* Going from A to B later stops no program that ran before, but means another edition with all its tests. So A now and B later is safe, only dearer.
 
 ## 3. How is an answer with repeated parts written down?
 
-*Example:* make a pair of 7 and 7, then a pair of that pair twice, and so on, 18 times. The program holds almost nothing.
+*Example:* take 7. Make a pair of it with itself, then a pair of that pair with itself, 18 times in all. The program needs a desk of 55 cells.
 
-| Answer | Length | For and against |
-|---|---:|---|
-| **A.** As a list of parts, each part once | 319 characters | a small program can't fill the disk with its answer. **My lean** |
-| **B.** In full, as you decided for edition 3 | 1,048,573 characters | easier to read when it is short |
+| Answer | Length of the answer | For | Against |
+|---|---:|---|---|
+| **A.** Each part once, numbered, and then only its number | 319 characters | a small program can't fill a disk with its answer | short answers are harder to read: "yes" takes 37 characters in place of 13 |
+| **B.** In full, as you decided for edition 3 | 1,048,573 characters | reads as usual | the answer can be far larger than the desk |
 
-A would hold for the new edition only. Edition 3 stays as it is.
-
-**If you have no strong view: 1 A, 2 B, 3 A.**
+*My lean: A,* for the new edition only. Edition 3 keeps your decision.
