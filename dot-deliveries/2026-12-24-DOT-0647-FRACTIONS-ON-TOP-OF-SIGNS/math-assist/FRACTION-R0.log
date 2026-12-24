@@ -1,0 +1,62 @@
+FractionMath647.lean:16:73: error: unsolved goals
+case neg
+g a✝ : Nat
+h : a✝ % g = 0
+⊢ (match negative (a✝ / g) with
+    | S.pos n => n
+    | S.neg n => n) =
+    a✝ / g
+FractionMath647.lean:17:51: warning: This simp argument is unused:
+  abs_negative
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [dividePositive, abs, fromNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FractionMath647.lean:163:57: error(lean.unknownIdentifier): Unknown constant `Int.ofNat_mul`
+FractionMath647.lean:163:4: error: Type mismatch: After simplification, term
+  hc
+ has type
+  (match f.fst with
+      | S.pos n => ↑n
+      | S.neg n => -↑n) *
+      ↑(a.snd * k) =
+    (match multiply a.fst (fromNat e) with
+      | S.pos n => ↑n
+      | S.neg n => -↑n) *
+      ↑f.snd
+but is expected to have type
+  (match f.fst with
+      | S.pos n => ↑n
+      | S.neg n => -↑n) *
+      (↑a.snd * ↑k) =
+    (match a.fst with
+        | S.pos n => ↑n
+        | S.neg n => -↑n) *
+        ↑e *
+      ↑f.snd
+FractionMath647.lean:165:69: error(lean.unknownIdentifier): Unknown constant `Int.ofNat_mul`
+FractionMath647.lean:168:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d + g ≥ 1
+  c ≥ 1
+  b ≥ 1
+where
+ b := ↑(abs (S.neg k, e).fst)
+ c := ↑a.snd * ↑(abs (S.neg k, e).fst)
+ d := value a.fst * ↑e * ↑f.snd
+ g := value f.fst * (↑a.snd * ↑k)
+'Fraction647.normalize_canonical' depends on axioms: [propext, sorryAx, Quot.sound]
+'Fraction647.normalize_cross' depends on axioms: [propext, sorryAx, Quot.sound]
+'Fraction647.canonical_unique' depends on axioms: [propext, Quot.sound]
+'Fraction647.ofTwo_nonzero' depends on axioms: [propext, sorryAx, Quot.sound]
+'Fraction647.plus_spec' depends on axioms: [propext, sorryAx, Quot.sound]
+'Fraction647.minus_spec' depends on axioms: [propext, sorryAx, Quot.sound]
+'Fraction647.times_spec' depends on axioms: [propext, sorryAx, Quot.sound]
+'Fraction647.over_spec' depends on axioms: [propext, sorryAx, Quot.sound]
+'Fraction647.compare_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fraction647.wholeRest_spec' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m0.847s
+user	0m0.727s
+sys	0m0.138s

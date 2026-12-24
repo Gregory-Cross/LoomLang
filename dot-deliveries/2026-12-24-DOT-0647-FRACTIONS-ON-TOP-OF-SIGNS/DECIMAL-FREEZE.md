@@ -1,0 +1,2 @@
+Supplementary coverage (separate from frozen binary-digit panel). User's word digits might mean decimal. Use three fixed same/differing-sign and cancellation patterns per operation for 1,10,100 decimal digits, from consecutive integers near 10^d−1 and one power of10; use exact Fraction results and frozen fraccost full grant. No effect on original binary extrema. Sample only, not theoretical best/worst. No adaptive removal; retain caps and stops.
+Thu Dec 24 20:05:48 UTC 2026

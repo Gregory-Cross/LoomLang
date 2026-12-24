@@ -1,0 +1,1 @@
+Using just the page, compute 1/2 + 1/3 − 5/6, showing the intermediate and canonical output; choose one extra problem yourself and give the expected encoded value. Please distinguish an option with no fraction from an unfunded run, and the theorem's ordinary/reference scope.

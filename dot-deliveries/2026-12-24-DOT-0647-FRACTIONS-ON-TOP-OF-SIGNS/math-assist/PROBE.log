@@ -1,0 +1,38 @@
+Nat.gcd_pos_of_pos_right (m : Nat) {n : Nat} (npos : 0 < n) : 0 < m.gcd n
+Nat.gcd_pos_of_pos_left {m : Nat} (n : Nat) (mpos : 0 < m) : 0 < m.gcd n
+Nat.gcd_dvd_left (m n : Nat) : m.gcd n ∣ m
+Nat.gcd_dvd_right (m n : Nat) : m.gcd n ∣ n
+Nat.div_pos {b a : Nat} (hba : b ≤ a) (hb : 0 < b) : 0 < a / b
+Nat.div_mul_cancel {n m : Nat} (H : n ∣ m) : m / n * n = m
+Probe.lean:8:7: error(lean.unknownIdentifier): Unknown constant `Nat.gcd_div_gcd_div_gcd`
+Nat.gcd_mul_right (m n k : Nat) : (m * n).gcd (k * n) = m.gcd k * n
+Nat.gcd_mul_left (m n k : Nat) : (m * n).gcd (m * k) = m * n.gcd k
+Nat.Coprime (m n : Nat) : Prop
+Nat.Coprime.dvd_of_dvd_mul_left {k m n : Nat} (H1 : k.Coprime m) (H2 : k ∣ m * n) : k ∣ n
+Nat.Coprime.dvd_of_dvd_mul_right {k n m : Nat} (H1 : k.Coprime n) (H2 : k ∣ m * n) : k ∣ m
+Nat.dvd_of_mod_eq_zero {m n : Nat} (H : n % m = 0) : m ∣ n
+Nat.mod_eq_zero_of_dvd {m n : Nat} (H : m ∣ n) : n % m = 0
+Nat.dvd_antisymm {m n : Nat} : m ∣ n → n ∣ m → m = n
+Nat.dvd_gcd {k m n : Nat} : k ∣ m → k ∣ n → k ∣ m.gcd n
+Probe.lean:18:7: error(lean.unknownIdentifier): Unknown constant `Nat.gcd_dvd_iff`
+Nat.gcd_eq_right_iff_dvd {n m : Nat} : n.gcd m = m ↔ m ∣ n
+Nat.gcd_eq_left_iff_dvd {m n : Nat} : m.gcd n = m ↔ m ∣ n
+Int.natAbs_mul (a b : Int) : (a * b).natAbs = a.natAbs * b.natAbs
+Probe.lean:22:7: error(lean.unknownIdentifier): Unknown constant `Int.natAbs_ofNat`
+Int.eq_ofNat_of_zero_le {a : Int} (h : 0 ≤ a) : ∃ n, a = ↑n
+Int.mul_ediv_cancel (a : Int) {b : Int} (H : b ≠ 0) : a * b / b = a
+Int.ediv_mul_cancel {a b : Int} (H : b ∣ a) : a / b * b = a
+Int.mul_eq_zero {a b : Int} : a * b = 0 ↔ a = 0 ∨ b = 0
+Probe.lean:27:7: error(lean.unknownIdentifier): Unknown constant `Int.mul_right_cancel`
+Probe.lean:28:7: error(lean.unknownIdentifier): Unknown constant `Int.mul_left_cancel`
+Int.mul_lt_mul_of_pos_right {a b c : Int} (h₁ : a < b) (h₂ : 0 < c) : a * c < b * c
+Int.mul_le_mul_of_nonneg_right {a b c : Int} (h₁ : a ≤ b) (h₂ : 0 ≤ c) : a * c ≤ b * c
+Int.ofNat_inj {m n : Nat} : ↑m = ↑n ↔ m = n
+Nat.mul_left_cancel {n m k : Nat} (np : 0 < n) (h : n * m = n * k) : m = k
+Nat.mul_right_cancel {n m k : Nat} (mp : 0 < m) (h : n * m = k * m) : n = k
+Nat.gcd_pos_of_pos_left {m : Nat} (n : Nat) (mpos : 0 < m) : 0 < m.gcd n
+Nat.gcd_eq_zero_iff {i j : Nat} : i.gcd j = 0 ↔ i = 0 ∧ j = 0
+
+real	0m0.341s
+user	0m0.198s
+sys	0m0.139s
