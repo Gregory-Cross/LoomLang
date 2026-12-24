@@ -4,7 +4,7 @@
 
 SOURCE, by reading `runner.py` and `linux-shim/`, and by building all 39 of its starts here.
 
-**Nothing in the runtime or the emitted text is changed.** 0606 logged a SHA-256 for each of the 19 files of each bundle. I made the 39 starts again (byte for byte its PLAN), emitted the C text from my own tree, and compared: 38 of 38 starts that I built are equal in every file (sieve-65536 differs from the others only in its input). [tools/panel.py](tools/panel.py), option `--logs`.
+**Nothing in the runtime or the emitted text is changed.** 0606 logged a SHA-256 for each of the 19 files of each bundle. I made the 39 starts again (byte for byte its PLAN), emitted the C text from my own tree, and compared: 39 of 39 are equal in every file, and so are the two that it added later. [tools/panel.py](tools/panel.py), option `--logs`.
 
 | It adds | What it does | Could it hide a difference? |
 |---|---|---|
