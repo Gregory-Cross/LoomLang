@@ -48,9 +48,10 @@ def run(i):
         t=u=f.read_text()
         for n in names: u=re.sub(r'(?<![\w])'+n+r'(?![\w])',n+'0',u)
         if t!=u: put(f,u)
+    if tree=='bA' and end: end=re.sub(r'(?<![\w.])Generated\.program',r'LoomE3.Poly12.Generated.program',end).replace('open Generated Poly12','open Poly12 Poly12.Generated')
     f=w/file; t=f.read_text()
     if end is None:
-        t=t.replace('«definition_q_isint»], 11⟩','«definition_q_isint», «definition_q_isint»], 11⟩').replace('end Generated','instance : Repr LoomE3.Program := ⟨fun _ _ => "a program"⟩\nend Generated')
+        t=t.replace('«definition_q_isint»], 11⟩','«definition_q_isint», «definition_q_isint»], 11⟩').rstrip()+'\ninstance : Repr LoomE3.Program := ⟨fun _ _ => "a program"⟩\n'
     elif 'command_elab' in end: t=t.replace('import Shelf.Poly.Certificates','import Shelf.Poly.Certificates\nimport Lean.Elab.Command')+end
     else: t+=end
     put(f,t)
@@ -66,6 +67,6 @@ def run(i):
     r=subprocess.run(['lake','env','lean','checks/Audit.lean'],cwd=w,env=ENV,capture_output=True,text=True)
     e=[l for l in r.stdout.splitlines() if 'error' in l]
     return i,('noticed: '+e[0][:170] if r.returncode else 'NOT NOTICED')
-with cf.ThreadPoolExecutor(4) as ex:
+with cf.ThreadPoolExecutor(2) as ex:
     pick=[int(a) for a in sys.argv[2:]] or range(len(T))
     for i,r in ex.map(run,pick): print({'dA':'delivered','bA':'mended   '}[T[i][0]],'|',T[i][1],'|',r,flush=True)

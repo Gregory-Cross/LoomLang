@@ -11,7 +11,7 @@ def swap(w,part,ns):          # the proofs speak of a program with one definitio
     d=re.findall(r'«definition_\w+»',line)[-1]; new=line.replace('def program :','def programX :').replace(d+']',d+', '+d+']')
     assert new!=line; t=t.replace(line.replace('def program :','def programX :'),new)
     put(f,t.rstrip()+'\n')
-    t=f.read_text(); i=t.rindex('end '+ns); put(f,t[:i]+line+'\n'+t[i:])
+    t=f.read_text(); i=t.rindex('\nend ')+1; put(f,t[:i]+line+'\n'+t[i:])
     for g in (w/'Shelf4').rglob('*.lean'):
         if g!=f:
             u=g.read_text(); v=re.sub(r'(?<![\w.])'+ns+r'\.program\b',ns+'.programX',u)
@@ -102,6 +102,6 @@ def run(i):
             a=subprocess.run(['lake','env','lean','--run',p.name],cwd=w,env=ENV,capture_output=True).stdout; b=subprocess.run([sys.executable,'checks/read_json.py',f'data/program-{n}.json'],cwd=w,capture_output=True).stdout
             if a!=b: return i,f'noticed: program {n} differs from its file'
     return i,'NOT NOTICED'
-with cf.ThreadPoolExecutor(4) as ex:
+with cf.ThreadPoolExecutor(2) as ex:
     pick=[int(a) for a in sys.argv[2:]] or range(len(T))
     for i,r in ex.map(run,pick): print({'raw':'delivered','new':'mended   '}[T[i][0]],'|',T[i][1],'|',r,flush=True)

@@ -20,7 +20,7 @@ Written 2026-12-24T11:25:49Z, after reading. SOURCE unless marked. "Expected" is
 | Expected | Delivered |
 |---|---|
 | run of edition 4, not of 3 | yes: `LoomE4.Runs` |
-| `primeRun` word for word that of edition 3 | yes. After `LoomE4` → `LoomE3` the texts of `Proved.lean` differ only in the numbers of three definitions, one comment and the two prices |
+| `primeRun` word for word that of edition 3 | yes. After `LoomE4` → `LoomE3` the statement is the same text. `Proved.lean` differs in an `open` line, the places of two definitions in the program, one comment and the two prices |
 | Pell in the same way | **stronger** than edition 3's: it holds for every input, that of edition 3 only for inputs of the documented form |
 | the programs, and where they come from | in `data/`; the same bytes as in the public delivery 0568. The shelf itself has no edition 4 programs |
 | accepting | yes, for both |
