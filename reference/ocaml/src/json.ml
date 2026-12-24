@@ -12,20 +12,25 @@ type t =
 exception Duplicate_name of string
 
 let add_string b s =
+  (* What stands between two escapes goes in as one piece. *)
+  let from = ref 0 in
+  let piece upto = Buffer.add_substring b s !from (upto - !from); from := upto + 1 in
   Buffer.add_char b '"';
-  String.iter
-    (fun c ->
+  String.iteri
+    (fun i c ->
       match c with
-      | '"' -> Buffer.add_string b "\\\""
-      | '\\' -> Buffer.add_string b "\\\\"
-      | c when Char.code c < 0x20 -> Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
-      | c -> Buffer.add_char b c)
+      | '"' -> piece i; Buffer.add_string b "\\\""
+      | '\\' -> piece i; Buffer.add_string b "\\\\"
+      | c when Char.code c < 0x20 -> piece i; Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
+      | _ -> ())
     s;
+  piece (String.length s);
   Buffer.add_char b '"'
 
 let rec check_names = function
   | [] -> ()
-  | (k, _) :: rest -> if List.mem_assoc k rest then raise (Duplicate_name k) else check_names rest
+  | (k, _) :: rest ->
+    if List.exists (fun (name, _) -> String.equal k name) rest then raise (Duplicate_name k) else check_names rest
 
 let rec add_to_buffer b = function
   | Null -> Buffer.add_string b "null"

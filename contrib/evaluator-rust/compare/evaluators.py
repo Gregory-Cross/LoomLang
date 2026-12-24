@@ -68,6 +68,25 @@ def key(document):
         return b"unreadable/document"
 
 
+# How the reference's messages begin, for each kind of refusal. The rest of a message can quote any
+# name of the document, so a phrase further on says nothing. Three bounds count as a walk: the one on
+# the input, the literals and the different reserved labels, the one on the faults in the reserved
+# roots, and the one on the sites of a definition, which edition 3 doesn't have.
+KINDS = (
+    ("grounds", r"the start has \d+ pre-entry faults; the pages fix no order among them, so no report is defined"),
+    ("operand", r"analysis as a live primitive operand at "),
+    ("reader", r"start document: "),
+    ("walk", r"the walk of the admitted roots reached its bound of 100000 entries at "),
+    ("walk", r"the reserved roots have more than 100000 faults, each counted as often as it is reached at "),
+    ("walk", r"occurrence walk bound at "),
+)
+
+
+def kind(text):
+    """The kind of a refusal by the reference. All that begins differently is a fault of the document."""
+    return next((name for name, begins in KINDS if re.match("program: " + begins, text)), "document")
+
+
 def reference(document, linked=False):
     """The reference's answer and its private records."""
     observer = "linked-exact" if linked else "ordinary"
@@ -75,14 +94,13 @@ def reference(document, linked=False):
     run = execute(command, document)
     text = run.stderr.decode()
     if run.returncode == 2 and not run.stdout:
-        if "pre-entry faults" in text:
-            return refused("grounds", text.split("the start has ")[1]), []
-        if "analysis as a live primitive operand" in text:
-            return refused("operand", text), []
-        if text.startswith("program: start document: "):
+        why = kind(text)
+        if why == "grounds":
+            return refused(why, text.split("the start has ", 1)[1]), []
+        if why == "reader":
             # It writes the empty pointer of the root as <document>.
-            return refused("reader", text.replace("(<document>)", "()"), r"at byte (\d+) \((.*)\)\n"), []
-        return refused("walk" if "walk" in text else "document", text), []
+            return refused(why, text.replace("(<document>)", "()"), r"at byte (\d+) \((.*)\)\n"), []
+        return refused(why, text), []
     if run.returncode != 0:
         why = f"exit {run.returncode}: {text[-300:]!r}"
         return {"end": "no answer", "why": why}, []
