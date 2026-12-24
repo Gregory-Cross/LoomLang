@@ -3,7 +3,7 @@
 page    the page's A+g
 digits  only the binary digits of formed numbers
 all     everything a person would call held: values of the start too, and the places of the running call"""
-import json, os, sys, resource, subprocess, tempfile
+import json, os, subprocess
 import alive
 from write import program
 
@@ -31,9 +31,9 @@ class Three(alive.Run):
         self.digits = max(self.digits, self.now["digits"] + num); self.whole = max(self.whole, self.now["whole"] + c + (kind in ("call", "entry")))
 
 def rss(doc):
-    b = json.dumps(doc, separators=(",", ":")).encode(); f = tempfile.TemporaryFile(); f.write(b); f.seek(0); out = tempfile.TemporaryFile()
-    p = subprocess.Popen([os.environ["LIVE_EXE"], doc["batch"] + "/" + doc["start"], "ordinary", "program-stdin", str(len(b))], stdin=f, stdout=out, stderr=subprocess.DEVNULL)
-    _, st, ru = os.wait4(p.pid, 0); return ru.ru_maxrss, os.waitstatus_to_exitcode(st), out.tell() or os.fstat(out.fileno()).st_size
+    b = json.dumps(doc, separators=(",", ":")).encode()
+    p = subprocess.run(["./rss", os.environ["LIVE_EXE"], doc["batch"] + "/" + doc["start"], "ordinary", "program-stdin", str(len(b))], input=b, capture_output=True)
+    return int(p.stderr.split()[-1]), p.returncode, len(p.stdout)
 
 if __name__ == "__main__":
     k = lambda e: e
@@ -46,7 +46,7 @@ if __name__ == "__main__":
          ("answers its input, 100,000 digits", {"main": (("x",), "x")}, 2 ** 100000 - 1),
          ("a loop that keeps nothing, 300 turns", {"main": (("x",), ("call", "f", "x", 0)), "f": down("n")}, 300),
          ("a list of 300 numbers, built and kept", {"main": (("x",), ("call", "f", "x", 0)), "f": down(("t", "n", "a"))}, 300),
-         ("a pair of itself, 300 times over", {"main": (("x",), ("call", "f", "x", 0)), "f": down(("t", "a", "a"))}, 300),
+         ("a pair of itself, 14 times over", {"main": (("x",), ("call", "f", "x", 0)), "f": down(("t", "a", "a"))}, 300),
          ("one number of 5,000 digits", {"main": (("x",), ("shl", 1, "x"))}, 4999),
          ("40 names for the input", {"main": (("x",), names)}, 2 ** 1000),
          ("200 calls that wait", {"main": (("x",), ("call", "s", "x")), "s": (("n",), ("of", ("compare", "n", 0), "order", {2: ("_", ("add", 1, ("call", "s", ("sub", "n", 1))))}, 0))}, 200),
