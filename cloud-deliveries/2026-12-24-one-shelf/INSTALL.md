@@ -34,7 +34,7 @@ In this order, for each: `git apply --index series/NAME.patch`, then `git commit
 | 01 to 06, proofs | each other, in order | `lake build Shelf4` in `reference/lean/E4-shelf`: no warning | 7 min for all, from nothing |
 | 07 to 11, programs | the one before. Not the proofs, but their pages say that there are some | `python3 examples/run.py all`: 34, 36, 38, 40, 44 lines, all `MATCH` | 12 s |
 | 12, check and README | all before it | in `reference/lean/E4-shelf`: `python3 -B checks/check.py --fresh` | about 12 min, one thread |
-| | | after a `lake build` there: `python3 -B checks/check.py --faults`, 51 of 51 noticed | about 15 min |
+| | | after a `lake build` there: `python3 -B checks/check.py --faults`, 51 of 51 noticed | about 10 min in two halves side by side |
 | at the end | the evaluator of `docs/start/RUN.md` | `python3 docs/start/check_pages.py`: 0 not | 2 min |
 
 `tools/rehearse.sh NEW_FOLDER [a-page] [b-front-page] [c-larger-grants]` makes a fresh clone from GitHub, applies everything and compares the trees. The tests come after it, by hand.
