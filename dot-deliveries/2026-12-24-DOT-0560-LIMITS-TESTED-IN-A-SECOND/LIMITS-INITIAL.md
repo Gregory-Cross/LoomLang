@@ -1,0 +1,16 @@
+# Limit inventory (source before runs)
+SOURCE paths refer to reference/ocaml/src, E3 base and E4 seven-patch scoped evaluator.
+
+| Limit | location and threshold | effect and boundary convention | kept evidence |
+|---|---|---|---|
+| Counted stdin bytes | driver.ml standard_input, input_bound=8,000,000 | size > bound, negative/noncanonical or wrong EOF are argument error exit2, no record; E4 page document byte max says 8,000,000; other route hex different transport | driver controls in run.py; exact eight-million-byte full start NOT established |
+| JSON containers | json_in.ml open_container, depth_bound=64 | depth>=bound before opening, outermost counts, 64 allowed, 65 error exit2 | E3 reader nesting controls, source page E3-a/E4-a |
+| Written occurrence traversal | program.ml structure, walk_bound=100,000 | checked length>=bound before next fresh site; 100000 accepted, next raises Malformed exit2 | no exact 100k site kept case identified |
+| Admission roots | program.ml grounds, same walk_bound=100,000 | offered+literal traversal count, then separate reserved traversal, >bound fails; memo retains reserved path-ground count, separately bound >; diagnostic exit2 before entry | E3 root-walk-of-exactly-100000-entries, root-walk-of-100001-entries, offered-and-literal-walks-share-one-bound, reserved-grounds-of-exactly-100000, reserved-grounds-of-100001 |
+| Alternative/legacy grounds walk | program.ml grounds, recursive inspect/check, >walk_bound | separate reader profiles; not same E3 loop | legacy route not proved by E3 panel |
+| Context form analysis | program.ml operand_forms enter, form_bound=100,000 | distinct nonmemoized context evaluations, >bound before further return; exit2 | legacy b13 controls; E3 unit_cases bypasses forms, see report |
+| Result width | E4 program.ml Bits.grown digits_bound=8,000,000 | actual newly formed natural width > bound after funded size + hold, before Stage, exit4 stderr and strict prior record prefix; division short remainder and funded quotient/remainder separate, zero divisor does not grow input; arithmetic Add/Sub/Mul/shift/bitwise shared grown call. E3 old arithmetic no this policy | full boundary untested by reason of cost, patch fault reports |
+| B13 completion search | program.ml Completion.least event_bound=4004 | count > limit ends bounded search CAPPED, not E3/E4 execution budget nor document rejection | legacy completion certificate controls; separate from normal event runs |
+| Machine int local position | admission.ml position conversion max_int (OCaml int width host); program.ml owner count, payment counter, formation counter, analysis visit, activation overflow | defensive limits; incorrect/overflow invalid_arg, strict route exit5 where applicable, not E3 semantic fuel | no feasible exact max_int normal program run; no artificial architecture substitution |
+| Workspace/host memory | driver.ml strict send catches Storage/Out_of_memory ->4; Delivery ->3; other exception ->5 | incomplete, no required complete record; no controlled arbitrary OOM; prefix contract E4-e/f | finite external resource test not equivalent to semantic cap |
+| General frames | E3-g reference has no prescribed frame limit, compiled bound64 (not evaluator) | compiled stack-guard incomplete, no reference model frame cap | E3 compiled stack controls, NOT RUN here |

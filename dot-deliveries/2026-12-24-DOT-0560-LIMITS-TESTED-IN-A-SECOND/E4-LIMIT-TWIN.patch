@@ -1,0 +1,353 @@
+diff --git a/reference/ocaml/tools/limit-twin/twin.py b/reference/ocaml/tools/limit-twin/twin.py
+new file mode 100644
+--- /dev/null
++++ b/reference/ocaml/tools/limit-twin/twin.py
+@@ -0,0 +1,49 @@
++"""Build isolated regular-source twins, no edits to source/official pins."""
++import pathlib,hashlib,runpy,subprocess,sys,shutil,json,os,time
++q=pathlib.Path(os.environ["LOOM_TWIN_WORK"])
++repo=pathlib.Path(os.environ["LOOM_TWIN_TREE"])
++mods=("nat","json","json_in","probe_switch","core","resolved_graph","arithmetic","program","admission","driver")
++def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++def stage(ed):
++ out=q/('reg-'+ed);out.mkdir(exist_ok=True)
++ r=runpy.run_path(str(repo/'reference/ocaml/run.py'))
++ locks=r['lock_entries'](r['SOURCE_LOCK']+r['SWITCH_LOCKS']['regular'],18)
++ for p,want in locks.items():
++  raw='probe_switch_regular.ml' if p.name=='probe_switch.ml' else p
++  assert r['binding'](repo/'reference/ocaml/src'/raw,p.as_posix())==want
++ names=r['stage_sources'](out,False,locks)
++ for n in names:
++  want=r['expected_binding'](n,r['REGULAR_SOURCES'][n]) if n in r['REGULAR_SOURCES'] else locks[pathlib.Path(n)]
++  assert r['binding'](out/n,n)==want,n
++ # exact Linux compatibility used by bound quickstart (read in full)
++ (out/'compat.ml').write_text('''module List = struct
++include Stdlib.List
++let find_index f l = let rec go i = function [] -> None | x::r -> if f x then Some i else go (i+1) r in go 0 l
++let filter_mapi f l = let rec go i a = function [] -> rev a | x::r -> go (i+1) (match f i x with None -> a | Some y -> y::a) r in go 0 [] l
++end
++''')
++ return out
++def replace_one(s,a,b):
++ assert s.count(a)==1,(a,s.count(a));return s.replace(a,b,1)
++def make(ed):
++ base=stage(ed);out=q/('twin-'+ed);out.mkdir(exist_ok=True)
++ for p in base.glob('*.ml*'):
++  s=p.read_text()
++  for key,value in {'input_bound':4096,'depth_bound':12,'walk_bound':24,'form_bound':8,'event_bound':8,'digits_bound':8}.items():
++   import re
++   s,n=re.subn(r'(?m)^(\s*let '+key+r' = )[0-9_]+$',lambda m:m[1]+str(value),s)
++   if n: print(ed,p.name,key,value,flush=True)
++  (out/p.name).write_text(s)
++ return out
++def build(out,changed=None):
++ def cc(*args):subprocess.run(['ocamlc',*args],cwd=out,check=True,timeout=60)
++ if changed is None:
++  cc('-c','compat.ml')
++  for m in mods:
++   if (out/(m+'.mli')).exists():cc('-open','Compat','-c',m+'.mli')
++   cc('-open','Compat','-c',m+'.ml')
++ else:
++  cc('-open','Compat','-c',changed+'.ml')
++ cc('-o','evaluator','compat.cmo',*(m+'.cmo' for m in mods))
++if __name__=='__main__':
++ ed=sys.argv[1];t=time.monotonic();p=make(ed);build(p);print('elapsed',time.monotonic()-t,flush=True)
+diff --git a/reference/ocaml/tools/limit-twin/panel.py b/reference/ocaml/tools/limit-twin/panel.py
+new file mode 100644
+--- /dev/null
++++ b/reference/ocaml/tools/limit-twin/panel.py
+@@ -0,0 +1,92 @@
++"""Frozen small boundary documents. Records kept only transiently for digests/prefix comparison."""
++import pathlib,sys,json,hashlib,subprocess,copy,time,os
++q=pathlib.Path(os.environ["LOOM_TWIN_WORK"])
++repo=pathlib.Path(os.environ["LOOM_TWIN_TREE"])
++def base(ed,name,sites=None,pool=None):
++ return {'batch':'dot560','start':name,'context':{'admission':'A','admission_map':'M','build':'B','descriptors':{'canonical':'K0','hash':'H0','profile':'a4-pair' if ed=='e4' else 'a3b-pair'},'export':'b','program':'P','schedule':'no-external-interruption','scope':'serial-root'},'pool':pool or {'x':1},'admissions':{'h':'x'},'offered':['h'],'builtin_pool':[],'grant':{'W':100000,'C':100000},'declarations':[],'program':{'entry':'d','definitions':{'d':{'parameters':['p'],'root':'r','sites':sites or {'r':['local','d.p']}}}},'selection':['d','r',1]}
++def raw(d):return json.dumps(d,separators=(',',':')).encode()+b'\n'
++def depth(x):
++ if isinstance(x,dict):return 1+max(map(depth,x.values()),default=0)
++ if isinstance(x,list):return 1+max(map(depth,x),default=0)
++ return 0
++def width_case(op,w,scenario='ample'):
++ y=0;x=2**(w-1)
++ if op in ('sub','mul'):y=1;x=2**w-1 if op=='sub' else x
++ if op=='and':y=x
++ if op=='shr':x=2**w;y=1
++ if op=='shl':x=1;y=w-1
++ if op=='div-short':y=2**w
++ if op=='div-quotient':y=1
++ if op=='div-remainder':y=2**(w-1)+1;x=2*y-1
++ if op=='div-zero':y=0
++ p={'x':x};label='x' if x==y else 'y'
++ if label=='y':p['y']=y
++ prim='divmod' if op.startswith('div-') else op
++ d=base('e4',f'{op}-{w}-{scenario}',{'r':['prim',prim,['a','b']],'a':['local','d.p'],'b':['literal',label]},p)
++ if scenario=='work-short':d['grant']['W']=5
++ if scenario=='construction-short':d['grant']['C']=0
++ if scenario in ('before-quote','hold','commit'):d['context']['schedule']={'after':scenario,'selection':['d','r',1],'cause':'planned'}
++ return d
++def common(ed):
++ for size in (4095,4096,4097):
++  d=base(ed,f'input-{size}');b=raw(d);yield d['start'],b+b' '*(size-len(b)),0 if size<=4096 else 2,'bytes'
++ for n in (11,12,13):
++  found=None
++  for k in range(6):
++   for end in (['var','v'],['con','option',0,[]]):
++    p=end
++    for _ in range(k):p=['con','option',1,[p]]
++    d=base(ed,f'depth-{n}')
++    d['program']['definitions']['f']={'parameters':['q'],'rules':[{'patterns':[p],'body':'a'}],'sites':{'a':['literal','x']}}
++    if depth(d)==n:found=d;break
++   if found:break
++  assert found and depth(found)==n,(n,depth(found) if found else None)
++  yield found['start'],raw(found),0 if n<=12 else 2,'depth'
++ for n in (23,24,25):
++  sites={'r':['local','d.p']}
++  for i in range(n-1):
++   a=f'v{i}';sites[a]=sites['r'];sites['r']=['length',a]
++  d=base(ed,f'occurrences-{n}',sites)
++  yield d['start'],raw(d),0 if n<=24 else 2,'occurrence'
++  d=base(ed,f'root-walk-{n}',pool={'x':['tuple',['y']*(n-1)],'y':1})
++  yield d['start'],raw(d),0 if n<=24 else 2,'root-walk'
++  d=base(ed,f'reserved-grounds-{n}',pool={'x':1,'b':['case','und',1,0,'x']})
++  d['builtin_pool']=['b']*n
++  yield d['start'],raw(d),2,'reserved-ground'
++ # reserved traversal distinct labels, each no ground (steps reset)
++ for n in (23,24,25):
++  pool={'x':0};pool.update({f'z{i}':i+1 for i in range(n)})
++  d=base(ed,f'reserved-visits-{n}',pool=pool);d['builtin_pool']=[f'z{i}' for i in range(n)]
++  yield d['start'],raw(d),0 if n<=24 else 2,'reserved-visits'
++def full(ed):
++ yield from common(ed)
++ if ed=='e4':
++  for op in ('add','sub','mul','div-short','div-quotient','div-remainder','shl','shr','and','or','xor'):
++   for w in (7,8,9):
++    d=width_case(op,w);yield d['start'],raw(d),0 if w<=8 else 4,'digits'
++  for sc in ('work-short','construction-short','before-quote','hold','commit'):
++   for op in ('mul','div-short','div-quotient','div-remainder'):
++    d=width_case(op,9,sc);yield d['start'],raw(d),4 if sc=='commit' else 0,'precedence'
++  d=width_case('div-zero',9);yield d['start'],raw(d),0,'zero-share'
++def capture(path,b,seconds=3):
++ d=json.loads(b);key=d.get('fixture_key',d['batch']+'/'+d['start'])
++ if 'reading' in d:key+='/'+d['reading']
++ t=time.monotonic();p=subprocess.run([str(path),key,'ordinary','program-stdin',str(len(b))],input=b,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=seconds)
++ return p.returncode,p.stdout,p.stderr.decode(errors='replace'),time.monotonic()-t
++def report(name,raw,want,group,path,official=None):
++ rc,out,err,secs=capture(path,raw);z={'case':name,'group':group,'sha256':hashlib.sha256(raw).hexdigest(),'expected':want,'exit':rc,'bytes':len(out),'stdout_sha256':hashlib.sha256(out).hexdigest(),'diagnostic':err[:400],'seconds':secs}
++ rows=[]
++ try:rows=[json.loads(x) for x in out.splitlines()]
++ except ValueError:pass
++ if rows:
++  z['lines']=len(rows);z['last_kind']=rows[-1].get('kind')
++  if z['last_kind']=='public-projection':
++   projection=rows[-1].get('projection',{});z['end']=list(projection);z['stop']=projection.get('stop',{}).get('axis',projection.get('stop',{}).get('cause'))
++ if official:
++  o,b,e,_=capture(official,raw)
++  z['official_exit']=o;z['prefix_exact']=b.startswith(out);z['same_bytes']=b==out;z['official_stdout_sha256']=hashlib.sha256(b).hexdigest()
++ return z
++if __name__=='__main__':
++ ed=sys.argv[1];tests=list(full(ed));print('PANEL',ed,len(tests),hashlib.sha256(b''.join(hashlib.sha256(z[1]).digest() for z in tests)).hexdigest(),file=sys.stderr)
++ for n,b,w,g in tests:
++  z=report(n,b,w,g,q/('twin-'+ed)/'evaluator',q/('official-'+ed));print(json.dumps(z,separators=(',',':')),flush=True)
+diff --git a/reference/ocaml/tools/limit-twin/legacy.py b/reference/ocaml/tools/limit-twin/legacy.py
+new file mode 100644
+--- /dev/null
++++ b/reference/ocaml/tools/limit-twin/legacy.py
+@@ -0,0 +1,27 @@
++import panel,sys,json,copy,hashlib
++q=panel.q
++def cases(ed):
++ # Old B8 route: root not checked until after its children. Wide tuple
++ # deliberately leaves root active. The 24th completed child is admitted;
++ # attempting next distinct child meets guard.
++ t=json.loads((panel.repo/'reference/ocaml/b8-program-starts.json').read_text())[0]
++ for n in (23,24,25):
++  d=copy.deepcopy(t);d['start']=f'legacy-occurrence-{n}';d['fixture_key']=d['batch']+'/'+d['start']+'@d991d7712ccf';d['grant']={'W':1000,'C':1000};d['program']={'entry':'d0','definitions':{'d0':{'parameters':['p0'],'root':'n0','sites':{'n0':['tuple',[f'v{i}' for i in range(n)]],**{f'v{i}':['local','d0.p0'] for i in range(n)}}}}}
++  yield d['start'],panel.raw(d),0 if n<=24 else 2,'legacy-occurrence'
++ # Legacy form walk counts distinct returned call contexts, unlike E3. Plain
++ # unary chain reaching tuple formation, all pool/definition starts explicit.
++ for n in (7,8,9):
++  d=copy.deepcopy(t);d['start']=f'legacy-forms-{n}';d['fixture_key']=d['batch']+'/'+d['start']+'@d991d7712ccf';d['grant']={'W':1000,'C':1000};ds={}
++  for i in range(n):
++   ds[f'd{i}']={'parameters':['p0'],'root':'n0','sites':{'n0':['call',f'd{i+1}',['n1']] if i+1<n else ['tuple',['n1']],'n1':['local',f'd{i}.p0']}}
++  d['program']={'entry':'d0','definitions':ds}
++  yield d['start'],panel.raw(d),0 if n<=8 else 2,'legacy-forms'
++ # Alternative B8 ground walk has shared steps rather than E3 iterative path.
++ for n in (23,24,25):
++  d=copy.deepcopy(t);d['start']=f'legacy-root-{n}';d['fixture_key']=d['batch']+'/'+d['start']+'@d991d7712ccf'
++  d['pool']={'v0':['natural',1,'0'],'v1':['natural',1,'1'],'u0':['tuple',[]],'u1':['case','option',2,0,'u0'],'x':['tuple',['v1']*(n-1)]};d['builtin_pool']=[];d['admissions']={'h0':'x'}
++  d['program']={'entry':'d0','definitions':{'d0':{'parameters':['p0'],'root':'n0','sites':{'n0':['local','d0.p0']}}}}
++  yield d['start'],panel.raw(d),0 if n<=24 else 2,'legacy-root'
++if __name__=='__main__':
++ ed=sys.argv[1]
++ for n,b,w,g in cases(ed):print(json.dumps(panel.report(n,b,w,g,q/('twin-'+ed)/'evaluator',q/('official-'+ed))),flush=True)
+diff --git a/reference/ocaml/tools/limit-twin/legacy2.py b/reference/ocaml/tools/limit-twin/legacy2.py
+new file mode 100644
+--- /dev/null
++++ b/reference/ocaml/tools/limit-twin/legacy2.py
+@@ -0,0 +1,35 @@
++import panel,sys,json,copy
++q=panel.q
++def cases(ed):
++ t=json.loads((panel.repo/'reference/ocaml/b4-program-starts.json').read_text())[0]
++ for n in (7,8,9):
++  d=copy.deepcopy(t);d['start']=f'B4-forms-{n}';d['grant']={'W':1000,'C':1000};ds={}
++  for i in range(n):
++   ds[f'd{i}']={'parameters':['p0'],'root':'n0','sites':{'n0':['call',f'd{i+1}',['n1']] if i+1<n else ['tuple',['n1']],'n1':['local',f'd{i}.p0']}}
++  d['program']={'entry':'d0','definitions':ds}
++  yield d['start'],panel.raw(d),0 if n<=8 else 2,'B4-forms'
++ t=json.loads((panel.repo/'reference/ocaml/b8-program-starts.json').read_text())[0]
++ for n in (23,24,25):
++  d=copy.deepcopy(t);d['start']=f'B8-roots-{n}';d['fixture_key']=d['batch']+'/'+d['start']+'@d991d7712ccf'
++  # reserved roots u0 + u1 visit three entries, including u0 twice
++  d['pool']={'v0':['natural',1,'0'],'v1':['natural',1,'1'],'u0':['tuple',[]],'u1':['case','option',2,0,'u0'],'x':['tuple',['v1']*(n-4)]};d['builtin_pool']=['u0','u1'];d['admissions']={'h0':'x'}
++  d['program']={'entry':'d0','definitions':{'d0':{'parameters':['p0'],'root':'n0','sites':{'n0':['local','d0.p0']}}}}
++  yield d['start'],panel.raw(d),0 if n<=24 else 2,'B8-roots'
++ t=next(x for x in json.loads((panel.repo/'reference/ocaml/b13-program-starts.json').read_text()) if x['start']=='G22' and x['reading']=='B')
++ for n in (7,8,9):
++  d=copy.deepcopy(t);d['start']=f'B13-completion-{n}';d['fixture_key']=d['batch']+'/'+d['start']+'@c73d41295dfc'
++  k=2 if n<=8 else 3
++  d['pool']={'v0':k};d['admissions']={'h0':'v0'};d['grant']={'W':1000,'C':1000}
++  sites={'n0':['for','n1','n2','n3'],'n1':['local','d0.p0'],'n2':['local','d0.p0'],'n3':['local','d0.n0.y']}
++  root='n0'
++  if n==8:sites.update({'nn':['let','extra','n0'],'extra':['local','d0.p0']});root='nn'
++  d['program']={'entry':'d0','definitions':{'d0':{'parameters':['p0'],'root':root,'sites':sites}}};d['selection']=['d0','n0.turn',1]
++  yield d['start'],panel.raw(d),0,'B13-completion'
++if __name__=='__main__':
++ ed=sys.argv[1]
++ for n,b,w,g in cases(ed):
++  if g=='B13-completion':
++   rc,out,err,secs=panel.capture(q/('twin-'+ed)/'evaluator',b);o,ob,oe,_=panel.capture(q/('official-'+ed),b)
++   z={'case':n,'group':g,'exit':rc,'official_exit':o,'expected_capped':n.endswith('-9'),'capped':b'"CAPPED"' in out,'official_capped':b'"CAPPED"' in ob,'diagnostic':err[:300],'sha256':panel.hashlib.sha256(b).hexdigest(),'stdout_sha256':panel.hashlib.sha256(out).hexdigest(),'bytes':len(out),'seconds':secs}
++  else:z=panel.report(n,b,w,g,q/('twin-'+ed)/'evaluator',q/('official-'+ed))
++  print(json.dumps(z),flush=True)
+diff --git a/reference/ocaml/tools/limit-twin/legacy3.py b/reference/ocaml/tools/limit-twin/legacy3.py
+new file mode 100644
+--- /dev/null
++++ b/reference/ocaml/tools/limit-twin/legacy3.py
+@@ -0,0 +1,35 @@
++import panel,sys,json,copy
++q=panel.q
++def cases(ed):
++ t=json.loads((panel.repo/'reference/ocaml/b4-program-starts.json').read_text())[0]
++ for n in (7,8,9):
++  d=copy.deepcopy(t);d['start']=f'B4-forms-{n}';d['grant']={'W':1000,'C':1000};ds={}
++  for i in range(n):
++   ds[f'd{i}']={'parameters':['p0'],'root':'n0','sites':{'n0':['call',f'd{i+1}',['n1']] if i+1<n else ['tuple',['n1']],'n1':['local',f'd{i}.p0']}}
++  d['program']={'entry':'d0','definitions':ds}
++  yield d['start'],panel.raw(d),0 if n<=8 else 2,'B4-forms'
++ t=json.loads((panel.repo/'reference/ocaml/b8-program-starts.json').read_text())[0]
++ for n in (23,24,25):
++  d=copy.deepcopy(t);d['start']=f'B8-roots-{n}';d['fixture_key']=d['batch']+'/'+d['start']+'@d991d7712ccf'
++  # reserved roots u0 + u1 visit three entries, including u0 twice
++  d['pool']={'v0':['natural',1,'0'],'v1':['natural',1,'1'],'u0':['tuple',[]],'u1':['case','option',2,0,'u0'],'x':['tuple',['v1']*(n-1)]};d['builtin_pool']=['u0','u1'];d['admissions']={'h0':'x'}
++  d['program']={'entry':'d0','definitions':{'d0':{'parameters':['p0'],'root':'n0','sites':{'n0':['local','d0.p0']}}}}
++  yield d['start'],panel.raw(d),0 if n<=24 else 2,'B8-roots'
++ t=next(x for x in json.loads((panel.repo/'reference/ocaml/b13-program-starts.json').read_text()) if x['start']=='G22' and x['reading']=='B')
++ for n in (7,8,9):
++  d=copy.deepcopy(t);d['start']=f'B13-completion-{n}';d['fixture_key']=d['batch']+'/'+d['start']+'@c73d41295dfc'
++  k=2 if n<=8 else 3
++  d['reading']='A';d['pool']={'v0':k};d['admissions']={'h0':'v0'};d['grant']={'W':1000,'C':1000}
++  sites={'n0':['for','n1','n2','n3'],'n1':['local','d0.p0'],'n2':['local','d0.p0'],'n3':['local','d0.n0.y']}
++  root='n0'
++  if n==8:sites.update({'nn':['let','extra','n0'],'extra':['local','d0.p0']});root='nn'
++  d['program']={'entry':'d0','definitions':{'d0':{'parameters':['p0'],'root':root,'sites':sites}}};d['selection']=['d0','n0.turn',1]
++  yield d['start'],panel.raw(d),0,'B13-completion'
++if __name__=='__main__':
++ ed=sys.argv[1]
++ for n,b,w,g in cases(ed):
++  if g=='B13-completion':
++   rc,out,err,secs=panel.capture(q/('twin-'+ed)/'evaluator',b);o,ob,oe,_=panel.capture(q/('official-'+ed),b)
++   z={'case':n,'group':g,'exit':rc,'official_exit':o,'expected_capped':n.endswith('-9'),'capped':b'"CAPPED"' in out,'official_capped':b'"CAPPED"' in ob,'diagnostic':err[:300],'sha256':panel.hashlib.sha256(b).hexdigest(),'stdout_sha256':panel.hashlib.sha256(out).hexdigest(),'bytes':len(out),'seconds':secs}
++  else:z=panel.report(n,b,w,g,q/('twin-'+ed)/'evaluator',q/('official-'+ed))
++  print(json.dumps(z),flush=True)
+diff --git a/reference/ocaml/tools/limit-twin/mutations.py b/reference/ocaml/tools/limit-twin/mutations.py
+new file mode 100644
+--- /dev/null
++++ b/reference/ocaml/tools/limit-twin/mutations.py
+@@ -0,0 +1,40 @@
++import panel,legacy,legacy2,legacy3,twin,os,sys,json,hashlib,subprocess,shutil,time,tempfile,pathlib
++q=panel.q
++faults=[
++ ('short','program','| B8.Short -> ignore (Bits.grown ~site ~visit (Nat.of_int x))','| B8.Short -> ()','div-short-9-ample'),
++ ('quotient','program','ignore (Bits.grown ~site ~visit (Nat.of_int qw));','();','div-quotient-9-ample'),
++ ('remainder','program','ignore (Bits.grown ~site ~visit (Nat.of_int rw))','()','div-remainder-9-ample'),
++ ('generic-grow','program','let width = if e4 s.profile then Bits.grown ~site ~visit construction else Bits.small construction in','let width = Bits.small construction in','mul-9-ample'),
++ ('digit-at','program','Nat.compare n (Nat.of_int digits_bound) <= 0','Nat.compare n (Nat.of_int digits_bound) < 0','mul-8-ample'),
++ ('input-at','driver','(((size) > (input_bound)))','(((size) >= (input_bound)))','input-4096'),
++ ('input-above','driver','(((size) > (input_bound)))','false','input-4097'),
++ ('depth-above','json_in','if depth >= depth_bound then','if depth > depth_bound then','depth-13'),
++ ('depth-removed','json_in','if depth >= depth_bound then','if false then','depth-13'),
++ ('occurrence-weak','program','Hashtbl.length checked >= walk_bound','Hashtbl.length checked > walk_bound','legacy-occurrence-25'),
++ ('root-strict','program','if !steps > walk_bound then begin','if !steps >= walk_bound then begin','root-walk-24'),
++ ('reserved-strict','program','if !reserved_total > walk_bound then excess r','if !reserved_total >= walk_bound then excess r','reserved-grounds-24'),
++ ('root-removed','program','if !steps > walk_bound then begin','if false then begin','root-walk-25'),
++ ('form-strict','program','(_loom_ord4_143290_0) > (_loom_ord4_143290_1)) then','(_loom_ord4_143290_0) >= (_loom_ord4_143290_1)) then','B4-forms-8'),
++ ('completion-strict','program','(((count) > (event_bound)))','(((count) >= (event_bound)))','B13-completion-8'),
++]
++def run(ed,lo,hi):
++ cases={n:b for n,b,_,_ in list(panel.full(ed))+list(legacy.cases(ed))+list(legacy3.cases(ed))}
++ src=q/('twin-'+ed);base=src/'evaluator';all_detected=True
++ for name,module,a,b,c in faults[lo:hi]:
++  if c not in cases:continue
++  t=time.monotonic();raw=cases[c];want=panel.capture(base,raw)
++  with tempfile.TemporaryDirectory(dir=q) as td:
++   dst=pathlib.Path(td)
++   for p in src.iterdir():
++    if p.suffix in ('.ml','.mli','.cmo','.cmi'):shutil.copy2(p,dst/p.name)
++   f=dst/(module+'.ml');txt=f.read_text();assert txt.count(a)==1,(name,txt.count(a));f.write_text(txt.replace(a,b,1))
++   srcsha=twin.digest(f)
++   try:twin.build(dst,module);got=panel.capture(dst/'evaluator',raw)
++   except Exception as e:
++    print(json.dumps(dict(fault=name,case=c,status='INCOMPLETE',error=type(e).__name__,detail=str(e)[:180])),flush=True);all_detected=False;continue
++   # stderr fatal text may mention program name only; exact record and intended diagnostics checked.
++   matched=want[:3]==got[:3];all_detected &= not matched
++   print(json.dumps(dict(fault=name,case=c,source_sha256=srcsha,expected_exit=want[0],mutant_exit=got[0],expected_bytes=len(want[1]),mutant_bytes=len(got[1]),expected_diag=want[2][:200],mutant_diag=got[2][:200],expected_sha=hashlib.sha256(want[1]).hexdigest(),mutant_sha=hashlib.sha256(got[1]).hexdigest(),detected=not matched,seconds=time.monotonic()-t)),flush=True)
++ return all_detected
++if __name__=='__main__':
++ ed=sys.argv[1];lo,hi=map(int,sys.argv[2:]);run(ed,lo,hi)
+diff --git a/reference/ocaml/tools/limit-twin/run.py b/reference/ocaml/tools/limit-twin/run.py
+new file mode 100644
+--- /dev/null
++++ b/reference/ocaml/tools/limit-twin/run.py
+@@ -0,0 +1,40 @@
++"""Run the small-limit tests against an isolated changed regular-source copy.
++Usage: python -B run.py E3|E4 [--mutations]  (requires OCaml 4.14.1 or suitable newer)
++Do not run this inside the official build. No source lock or official binary is altered.
++"""
++import os,pathlib,sys,tempfile,time,shutil,json,contextlib,resource
++repo=pathlib.Path(__file__).resolve().parents[4]
++ed=sys.argv[1].lower()
++assert ed in ("e3","e4")
++resource.setrlimit(resource.RLIMIT_AS,(4<<30,4<<30))
++start=time.monotonic()
++with tempfile.TemporaryDirectory(prefix="loom-limit-twin-") as t:
++ os.environ.update(LOOM_TWIN_WORK=t,LOOM_TWIN_TREE=str(repo))
++ import twin,panel,legacy,legacy3,mutations
++ regular=twin.stage(ed);twin.build(regular)
++ shutil.copy2(regular/"evaluator",panel.q/("official-"+ed))
++ out=twin.make(ed);twin.build(out)
++ cases=list(panel.full(ed))+list(legacy.cases(ed))+list(legacy3.cases(ed))
++ # Only final route controls, not exploratory incorrect forecasts.
++ cases=[x for x in cases if x[3] not in ("occurrence","legacy-forms","legacy-root")]
++ for n,b,w,g in cases:
++  z=panel.report(n,b,w,g,out/"evaluator",panel.q/("official-"+ed))
++  if g=="B13-completion":
++   e,payload,_,_=panel.capture(out/"evaluator",b)
++   assert e==0 and (b'"CAPPED"' in payload)==n.endswith("-9"),z
++  elif g=="reserved-ground":
++   assert z["exit"]==2 and z["bytes"]==0
++   assert ("reached its bound" in z["diagnostic"])==n.endswith("-25"),z
++  else:
++   assert z["exit"]==w,z
++   if w==0:assert z["same_bytes"],z
++   if g in ("digits","zero-share") and w==0:assert "result" in z.get("end",[]),z
++   if g=="precedence" and w==0:
++    stop="work" if n.endswith("-work-short") else "construction" if n.endswith("-construction-short") else "planned"
++    assert z.get("stop")==stop,z
++   if w==4:assert z["prefix_exact"] and "result at d.r, visit 1, has 9 binary digits" in z["diagnostic"],z
++  print(json.dumps(z,separators=(",",":")))
++ if "--mutations" in sys.argv:
++  assert ed=="e4", "the thirteen plants are E4 tests"
++  assert mutations.run(ed,0,len(mutations.faults))
++print("TOTAL_SECONDS",time.monotonic()-start)
