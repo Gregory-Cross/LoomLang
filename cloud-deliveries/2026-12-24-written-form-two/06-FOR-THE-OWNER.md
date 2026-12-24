@@ -8,7 +8,7 @@ I didn't write the tool. I read all of it, wrote my own rules for names before I
 |---|---|---|
 | **1.** Part of the edition, or a tool beside it? | tool | The same |
 | **2.** One official form? | one | The same |
-| **3.** Names that nobody writes | "the way from the nearest name you gave" | **The same rule.** I had come to it on my own. But decide on *all* names the tool makes, not only those of the parts: it also names numbers, inputs and runs, and these too stand in the files |
+| **3.** Names that nobody writes | "the way from the nearest name you gave" | **The same rule.** I had come to it on my own. But decide on *all* names the tool makes, not only those of the parts: it also names numbers, inputs and runs, and these too stand in the files. And the rule stood nowhere in full, only in the program; [now it does](EXACT.md) |
 | **4.** `-` never goes below 0 | yes | The same. It is the sign most likely to be regretted: a mathematician reads 3 − 5 as −2 |
 | **5.** The signs `<a, b>`, `t[i]`, `truth.1` | cheap to change | Take them, but **not quite cheap**: `<` and `>` serve twice, so a later "x > 1" as a value inside a tuple will need brackets |
 | **6.** Only Latin letters without quotes | yes | The same |

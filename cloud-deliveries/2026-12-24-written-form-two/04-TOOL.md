@@ -2,7 +2,7 @@
 
 SOURCE unless marked. Tool: `tool/loomtext.py` at `88662c21`, 764 lines, all read. Evaluator: built here from `8ba9ad83` with the eight patches, OCaml 4.14.1.
 
-**Verdict: sound where it takes a text that is laid out as the page shows; too kind to texts that aren't.** For a properly laid out text I found no wrong document. The way back, document to text, held for 3,000 drawn documents beyond the author's 1,000 on the mended tool. Its price tables agree with what the evaluator charges in 700 drawn operations, but for one case.
+**Verdict: sound where it takes a text that is laid out as the page shows; too kind to texts that aren't.** For a properly laid out text I found no wrong document. The way back, document to text, held on the mended tool for the author's 1,000 drawn documents and 2,000 others. Its price tables agree with what the evaluator charges in 700 drawn operations, but for one case.
 
 ## What I found
 
@@ -25,7 +25,7 @@ Not a fault, but to know: `f(x) = x` as a later rule takes everything, and rules
 
 ## The second reader
 
-`reader/loomtext.js`, 654 lines, JavaScript, nothing taken from the tool. Written by a subagent that had only the pages; I read all of it.
+`reader/loomtext.js`, 657 lines, JavaScript, nothing taken from the tool. Written by a subagent that had only the pages; I read all of it.
 
 | Stage | Same document, 2,000 drawn programs | 200 wrong texts: the same line |
 |---|---|---|
