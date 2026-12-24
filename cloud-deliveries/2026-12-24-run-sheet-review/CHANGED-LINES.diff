@@ -1,0 +1,64 @@
+--- delivered/run_sheet.py
++++ final/run_sheet.py
+@@ -11,12 +11,12 @@
+ LEAD = []                          # only the tests set this: what starts their players, which are Python programs
+ KEPT = {"start": "start.json", "record": "record.jsonl", "stderr": "stderr.txt"}
+ ENDS = ("public-projection", "check-reader", "pre-entry")   # the kinds of a last line. check-reader: only for a start with a `reading` (edition 1)
+-CRASH = re.compile(rb"(?m)^(Fatal error: exception |Traceback |panic: )")   # OCaml and Go end so with exit 2, like a refusal
++CRASH = re.compile(rb"(?m)^(Fatal error: exception |Traceback |panic: |fatal error: )")   # OCaml and Go end so with exit 2, like a refusal
+ 
+ def need(ok, why):
+     if not ok: raise ValueError(why)
+ def pairs(items): d = dict(items); need(len(d) == len(items), "repeated JSON member"); return d
+-def parse(raw): return json.loads(raw, object_pairs_hook=pairs, parse_constant=lambda _: need(False, "non-JSON number"))
++def parse(raw): return json.loads(raw.decode(), object_pairs_hook=pairs, parse_constant=lambda _: need(False, "non-JSON number"))
+ def mark(raw): return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+ def key(raw):
+     try: d = json.loads(raw); k = d.get("fixture_key") or d["batch"]+"/"+d["start"]; k += "/"+d["reading"] if "reading" in d else ""; k.encode(); need("\0" not in k, k); return k
+@@ -75,22 +75,10 @@
+     return ("refused", json.dumps(x["report"])) if last == "pre-entry" else ("finished", json.dumps(x.get("projection", x), ensure_ascii=False)[:600])
+ 
+ def publish(folder, files):
+-    """Exclusive publication: no replace, no following inserted file symlinks."""
+-    if os.name == "nt":
+-        with tempfile.TemporaryDirectory(dir=folder.parent) as stage:
+-            temp = P(stage) / "run"; temp.mkdir()
+-            for n, b in files.items():
+-                with (temp / n).open("xb") as f: f.write(b)
+-            temp.rename(folder)    # Windows refuses an existing destination
+-        return
+-    folder.mkdir(); fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+-    try:
+-        def same(): need(os.path.samestat(folder.lstat(), os.fstat(fd)), "run folder was exchanged")
+-        for n, b in files.items():
+-            same()
+-            with os.fdopen(os.open(n, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=fd), "wb") as f: f.write(b)
+-        same()
+-    finally: os.close(fd)
++    """Make the folder and put the files into it. Nothing that is there already is used, followed or replaced."""
++    folder.mkdir()
++    for n, b in files.items():
++        with (folder / n).open("xb") as f: f.write(b)
+ 
+ def run(start, folder, program, observer="ordinary"):
+     raw = P(start).read_bytes(); need(observer in ("ordinary", "linked-exact"), f"no observer {observer}")
+@@ -98,7 +86,7 @@
+     s, files = ask(raw, observer, program)
+     s["ended"], why = verdict(s, files)
+     sheet = (json.dumps(s, indent=1) + "\n").encode()
+-    publish(folder, {**{n: files[k] for k, n in KEPT.items()}, "run.json": sheet})   # last
++    publish(folder, {**{n: files[k] for k, n in KEPT.items()}, "run.json": sheet})   # the sheet last: without it the folder is no run record
+     return s, why, mark(sheet)["sha256"]
+ 
+ def check(folder, program=None):
+@@ -107,8 +95,8 @@
+     for k, n in KEPT.items(): need(mark(files[k]) == s[k], f"{n} isn't the file that the sheet names")
+     ended, why = verdict(s, files); need(ended == s["ended"], f"the sheet says {s['ended']}, but the files say {ended}: {why}")
+     print("The files are those that the sheet names.")
+-    if program and ended == "unfinished": print("It didn't finish, so it isn't run again.")
+-    elif program:
++    if program is not None and ended == "unfinished": print("It didn't finish, so it isn't run again.")
++    elif program is not None:
+         again, _ = ask(files["start"], s["observer"], program)
+         print("Run again with", "the same program." if again["program"] == s["program"] else "ANOTHER program than the sheet names.")
+         other = [k for k in ("exit", "record", "stderr", "stopped", "taken") if again[k] != s[k]]; need(not other, "the new run differs in: " + ", ".join(other)); print("It gives the same bytes.")

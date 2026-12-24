@@ -10,7 +10,7 @@ class Lab:
         L.t = P(tempfile.mkdtemp(prefix="lab ")); L.tool, L.ev, L.first = str(P(tool).resolve()), str(P(ev).resolve()), P(first).read_bytes()
         L.pl = L.t/"player"; subprocess.run(["gcc", "-O1", "-w", "-o", L.pl, HERE/"player.c"], check=True)
         L.start = L.t/"first.json"; L.start.write_bytes(L.first); k = json.loads(L.first); key = k["batch"]+"/"+k["start"]
-        L.rec = subprocess.run([L.ev, key, "ordinary", "program-stdin", str(len(L.first))], input=L.first, capture_output=True).stdout; L.lines = L.rec.splitlines(True); L.n = 0
+        L.rec = subprocess.run([L.ev, key, "ordinary", "program-stdin", str(len(L.first))], input=L.first, capture_output=True).stdout; L.lines = L.rec.splitlines(True); L.n = 0; L.kept = None
     def go(L, *a, **kw):
         kw = {"capture_output": True, **kw}; return subprocess.run([sys.executable, "-B", L.tool, *map(str, a)], **kw)
     def play(L, rec=None, mode="", start=None, prog=None, folder=None, again=None, env={}, **kw):
@@ -20,6 +20,9 @@ class Lab:
         c = L.go("check", f) if has else None; L.c = c; d = L.go("check", f, again or prog or L.pl, env=e) if has else None; L.d = d
         return f"{p.returncode} {'sheet' if has else 'none'} {c.returncode if c else '-'} {d.returncode if d else '-'}"
 free = lambda L: next(i for i, l in enumerate(L.lines[:-1]) if (d := json.loads(l)).get("committed_prefix_before") == d.get("committed_prefix_after"))
+def with_first(L): L.start, L.rec, L.lines = L.kept
+def with_free(L):   # corrected after the first run: first.json has no line that pays nothing, so these two cases take a start that has one
+    L.kept = L.kept or (L.start, L.rec, L.lines); L.start = P(L.tool).parents[2]/"compiler/m2/editions/E3/tests/documents/a-branch-variable-keeps-the-visit-of-its-own-analysis.json"; b = L.start.read_bytes(); d = json.loads(b); L.rec = subprocess.run([L.ev, d["batch"]+"/"+d["start"], "ordinary", "program-stdin", str(len(b))], input=b, capture_output=True).stdout; L.lines = L.rec.splitlines(True)
 real = lambda L, **k: L.play(prog=L.ev, **k)
 
 # the run
@@ -28,9 +31,9 @@ def _(L): return L.play(b"\xef\xbb\xbf" + L.rec)
 @case("3 sheet 3 3", "the lines come as UTF-16")
 def _(L): return L.play(L.rec.decode().encode("utf-16"))
 @case("0 sheet 0 1", "a line in the middle that pays nothing is lost: only the second run can tell")
-def _(L): i = free(L); return L.play(b"".join(L.lines[:i]+L.lines[i+1:]), again=L.ev)
+def _(L): with_free(L); i = free(L); return L.play(b"".join(L.lines[:i]+L.lines[i+1:]), again=L.ev)
 @case("0 sheet 0 1", "a line that pays nothing stands twice: only the second run can tell")
-def _(L): i = free(L); return L.play(b"".join(L.lines[:i+1]+L.lines[i:]), again=L.ev)
+def _(L): with_free(L); i = free(L); return L.play(b"".join(L.lines[:i+1]+L.lines[i:]), again=L.ev)
 @case("0 sheet 0 1", "one digit of the result is another (7 to 5): only the second run can tell")
 def _(L): return L.play(L.rec.replace(b'"result":7', b'"result":5'), again=L.ev)
 @case("3 sheet 3 3", "4096 zero bytes inside, as after a loss of power")
@@ -135,6 +138,7 @@ for i, (w, t, f) in enumerate(CASES, 1):
     L.p = L.seen = None
     try: got = f(L)
     except Exception as x: got = f"{type(x).__name__}: {x}"
+    if L.kept: with_first(L)
     words = "" if L.p is None or L.p.stdout is None and L.p.stderr is None else ((L.p.stdout or b"") + (L.p.stderr or b"")).decode(errors="replace").split("\n")[0][:110].replace(str(L.t), "T")
     ok += got == w; print(f"{i:2} {'as expected' if got == w else 'DIFFERENT  '} {got}{'' if got == w else '   (expected ' + w + ')'} | {t[:70]} | {L.seen or words}", flush=True)
 print(f"{ok} of {len(CASES)} as expected"); import shutil; shutil.rmtree(L.t, ignore_errors=True)

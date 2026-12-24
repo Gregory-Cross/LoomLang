@@ -46,3 +46,13 @@ Answer: exit of `run`; is there a folder with a sheet; exit of `check`; exit of 
 | 38 | the folder where the tool was started is deleted | `0 sheet 0 0` |
 | 39 | the tool can't print (its output is a full disk): it doesn't say yes, and the sheet is whole | `not 0, sheet, 0` |
 | 40 | the tool is killed (SIGKILL, SIGTERM) at 60 moments, 30 MB of lines: a sheet that checks as finished is whole, else No | `0 wrong of 60` |
+
+## What came out
+
+SOURCE: [the form as delivered](results/mishaps-delivered.txt), **38 of 40**; [the final form](results/mishaps-final.txt), **40 of 40**. No expected answer was changed.
+
+- **Case 1, a false `finished`:** Python takes a byte order mark away in silence when it is given bytes. Mended.
+- **Case 35, a second run left out:** `check FOLDER ""` ended with 0, though a second run was asked for. Mended.
+- **Cases 3 and 4 failed at first because of my script**, not the tool: `first.json` has no line that pays nothing. They now take a start of edition 3's set that has such lines. The script's hash above is that of the first version.
+- Case 40 was repeated with each form: 60 moments, no folder that checks as `finished` without being whole. It can happen that the tool is killed after the last file is written and says "No sheet", though the sheet is there and whole.
+- Case 28 has 3,000,000 letters; the limit on Windows is much lower (INFERENCE), with the same answer.

@@ -1,0 +1,254 @@
+diff --git a/docs/start/run_sheet.py b/docs/start/run_sheet.py
+new file mode 100644
+index 0000000..a773159
+--- /dev/null
++++ b/docs/start/run_sheet.py
+@@ -0,0 +1,116 @@
++#!/usr/bin/env python3
++"""Run a start and keep the run record together: the start, the lines and the run sheet. Or check such a folder.
++  python3 run_sheet.py run START.json NEW-FOLDER PROGRAM [ordinary|linked-exact]
++  python3 run_sheet.py check FOLDER [PROGRAM]          with PROGRAM the start is also run again
++PROGRAM is one program file that is called like the reference evaluator: PROGRAM KEY OBSERVER program-stdin BYTES.
++Exit 0: finished. 1: no sheet, or something doesn't fit. 2: the start was refused. 3: the run didn't finish. RUN-SHEET.md says what that means."""
++import hashlib, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
++P = pathlib.Path
++if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)   # numbers of any size
++SECONDS, MOST = 60, 64_000_000     # a run may take so long, and write so many bytes to each of its two outputs
++LEAD = []                          # only the tests set this: what starts their players, which are Python programs
++KEPT = {"start": "start.json", "record": "record.jsonl", "stderr": "stderr.txt"}
++ENDS = ("public-projection", "check-reader", "pre-entry")   # the kinds of a last line. check-reader: only for a start with a `reading` (edition 1)
++CRASH = re.compile(rb"(?m)^(Fatal error: exception |Traceback |panic: |fatal error: )")   # OCaml and Go end so with exit 2, like a refusal
++
++def need(ok, why):
++    if not ok: raise ValueError(why)
++def pairs(items): d = dict(items); need(len(d) == len(items), "repeated JSON member"); return d
++def parse(raw): return json.loads(raw.decode(), object_pairs_hook=pairs, parse_constant=lambda _: need(False, "non-JSON number"))
++def mark(raw): return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
++def key(raw):
++    try: d = json.loads(raw); k = d.get("fixture_key") or d["batch"]+"/"+d["start"]; k += "/"+d["reading"] if "reading" in d else ""; k.encode(); need("\0" not in k, k); return k
++    except (ValueError, KeyError, TypeError, AttributeError, RecursionError): return "start/unread"   # the evaluator names the fault
++
++def stop(p):
++    """End the program and what it started. Not found: a child in a session of its own, and on Windows one whose parent has already ended."""
++    try:
++        if os.name != "nt": os.killpg(p.pid, signal.SIGKILL)
++        elif p.poll() is None: subprocess.run([os.environ.get("SYSTEMROOT", r"C:\Windows") + r"\System32\taskkill.exe", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
++    except OSError: pass
++    p.kill(); p.wait()
++
++def ask(raw, observer, program):
++    """Run the start. Gives what was seen: the sheet without its verdict, and the bytes of the three files."""
++    program = P(os.path.abspath(program)); build = program.read_bytes()   # this very file is started: no search, and no .exe added
++    need(LEAD or build[:2] != b"#!" and program.suffix.lower() not in (".bat", ".cmd"), "PROGRAM is a script: the sheet would not name what the script starts")
++    with tempfile.TemporaryFile(buffering=0) as give, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:   # not in the folder, where somebody could change them
++        give.write(raw); give.seek(0); stopped = None
++        k = key(raw); call = [*LEAD, str(program), k if os.name == "nt" else k.encode(), observer, "program-stdin", str(len(raw))]
++        p = subprocess.Popen(call, executable=call[0], stdin=give, stdout=out, stderr=err, start_new_session=os.name != "nt")
++        try:
++            late = time.monotonic() + SECONDS; much = lambda: max(os.fstat(f.fileno()).st_size for f in (out, err)) > MOST
++            while p.poll() is None and not stopped:
++                try: p.wait(0.05)
++                except subprocess.TimeoutExpired: stopped = "time" if time.monotonic() > late else "size" if much() else None
++            if much(): stopped = "size"
++        finally: stop(p)
++        taken = give.tell()        # the program moved this place forward: how far it read the start
++        files = {"start": raw, "record": out.seek(0) or out.read(), "stderr": err.seek(0) or err.read()}
++    need(program.read_bytes() == build, "the program's file was changed during the run")
++    return {"format": "loom-run-3", "observer": observer, "program": mark(build), "exit": p.returncode, "stopped": stopped, "taken": taken, **{k: mark(b) for k, b in files.items()}}, files
++
++def verdict(s, files):
++    """How the run ended, and why it counts as that. Only from what is kept, so that a check comes to it again."""
++    lines, words = files["record"], files["stderr"]
++    if s["stopped"]: return "unfinished", f"stopped after {SECONDS} s" if s["stopped"] == "time" else f"stopped: it wrote more than {MOST} bytes"
++    if s["taken"] != s["start"]["bytes"]: return "unfinished", "the program didn't read the whole start"
++    said = words.decode(errors="replace").strip()
++    if s["exit"] == 2 and not lines and said and not CRASH.search(words): return "refused", said[-600:]
++    if s["exit"] != 0 or words: return "unfinished", f"exit {s['exit']}. {said[-600:]}"
++    n = paid = 0; last = None
++    try:
++        need(lines.endswith(b"\n"), "missing final LF")
++        d = json.loads(files["start"]); label = {"batch": d["batch"], "start": d["start"], "observer": s["observer"]}; plan = d["context"]["schedule"]
++        for n, line in enumerate(lines[:-1].split(b"\n"), 1):   # without its last line feed the last line is no JSON here
++            x = parse(line); need(b"\r" not in line and all(x[k] == v for k, v in label.items()), "it isn't a line of this start")
++            need(x.get("start_context", {}).get("grant", d["grant"]) == d["grant"], "it has another grant than the start")
++            before = x.get("committed_prefix_before", paid); need(type(before) is int and before == paid, "a paid step is missing before it"); after = x.get("committed_prefix_after", paid); need(type(after) is int and after >= paid, "paid prefix went backwards"); paid = after
++            if x["kind"] == "public-projection": need(type(x.get("projection")) is dict and len({"result", "stop", "failure"} & x["projection"].keys()) == 1, "missing or conflicting terminal outcome")
++            need(last not in ENDS or (last, x["kind"]) == ENDS[:2], "it stands after the end"); last = x["kind"]
++        need(last in (("check-reader" if "reading" in d else "public-projection"), "pre-entry"), "it is the last, but no end")
++        if last == "pre-entry": need(n == 1 and type(x.get("report")) is dict, "pre-entry must be one report")
++        cause = x.get("projection", {}).get("stop", {}).get("cause"); need(cause is None or type(plan) is dict and plan["cause"] == cause, f"a stop that the start didn't ask for: {cause}")
++    except (ValueError, KeyError, TypeError, AttributeError, RecursionError) as why: return "unfinished", f"line {n}: {why}"
++    return ("refused", json.dumps(x["report"])) if last == "pre-entry" else ("finished", json.dumps(x.get("projection", x), ensure_ascii=False)[:600])
++
++def publish(folder, files):
++    """Make the folder and put the files into it. Nothing that is there already is used, followed or replaced."""
++    folder.mkdir()
++    for n, b in files.items():
++        with (folder / n).open("xb") as f: f.write(b)
++
++def run(start, folder, program, observer="ordinary"):
++    raw = P(start).read_bytes(); need(observer in ("ordinary", "linked-exact"), f"no observer {observer}")
++    folder = P(folder); need(not os.path.lexists(folder), "run folder already exists")
++    s, files = ask(raw, observer, program)
++    s["ended"], why = verdict(s, files)
++    sheet = (json.dumps(s, indent=1) + "\n").encode()
++    publish(folder, {**{n: files[k] for k, n in KEPT.items()}, "run.json": sheet})   # the sheet last: without it the folder is no run record
++    return s, why, mark(sheet)["sha256"]
++
++def check(folder, program=None):
++    folder = P(folder); sheet = (folder / "run.json").read_bytes(); s = parse(sheet); need(s["format"] == "loom-run-3", "run.json is another kind of sheet")
++    files = {k: (folder / n).read_bytes() for k, n in KEPT.items()}
++    for k, n in KEPT.items(): need(mark(files[k]) == s[k], f"{n} isn't the file that the sheet names")
++    ended, why = verdict(s, files); need(ended == s["ended"], f"the sheet says {s['ended']}, but the files say {ended}: {why}")
++    print("The files are those that the sheet names.")
++    if program is not None and ended == "unfinished": print("It didn't finish, so it isn't run again.")
++    elif program is not None:
++        again, _ = ask(files["start"], s["observer"], program)
++        print("Run again with", "the same program." if again["program"] == s["program"] else "ANOTHER program than the sheet names.")
++        other = [k for k in ("exit", "record", "stderr", "stopped", "taken") if again[k] != s[k]]; need(not other, "the new run differs in: " + ", ".join(other)); print("It gives the same bytes.")
++    return s, why, mark(sheet)["sha256"]
++
++def main(a):
++    need(a[:1] == ["run"] and len(a) in (4, 5) or a[:1] == ["check"] and len(a) in (2, 3), __doc__)
++    s, why, sheet = (run if a[0] == "run" else check)(*a[1:])
++    print(f"{s['ended']}: {why}\nprogram {s['program']['sha256']}\nsheet   {sheet}"); return {"finished": 0, "refused": 2, "unfinished": 3}[s["ended"]]
++if __name__ == "__main__":
++    for f in (sys.stdout, sys.stderr): f and f.reconfigure(errors="backslashreplace")   # not every output can take every letter
++    for name in ("SIGTERM", "SIGHUP", "SIGQUIT", "SIGBREAK"):   # so that the program is ended too. nohup stays as it is
++        if hasattr(signal, name) and signal.getsignal(getattr(signal, name)) != signal.SIG_IGN: signal.signal(getattr(signal, name), lambda *_: sys.exit("No sheet: ended from outside"))
++    if hasattr(signal, "SIGCHLD"): signal.signal(signal.SIGCHLD, signal.SIG_DFL)   # if the caller ignored it, every exit code would read 0
++    try: sys.exit(main(sys.argv[1:]))
++    except (OSError, ValueError, KeyError, TypeError, RecursionError) as why: sys.exit(f"No: {why}")
++    except KeyboardInterrupt: sys.exit("No sheet: ended from outside")
+diff --git a/docs/start/test_run_sheet.py b/docs/start/test_run_sheet.py
+new file mode 100644
+index 0000000..970c6a6
+--- /dev/null
++++ b/docs/start/test_run_sheet.py
+@@ -0,0 +1,126 @@
++#!/usr/bin/env python3
++"""Tests of run_sheet.py, on Linux and Windows, without an evaluator: a small Python program plays one with a mishap.
++usage: python3 docs/start/test_run_sheet.py          exit 0: all as expected"""
++import json, os, pathlib, signal, subprocess, sys, tempfile, time
++sys.dont_write_bytecode = True
++import run_sheet as r
++P = pathlib.Path
++START = {"batch": "b", "start": "s", "context": {"schedule": "no-external-interruption"}, "grant": {"W": 9, "C": 1}}
++PLAYER = r'''
++import json, os, subprocess, sys, time
++mode = os.environ["MODE"]; out, err = sys.stdout.buffer, sys.stderr.buffer
++if sys.argv[1] != os.environ["KEY"] or sys.argv[3] != "program-stdin": err.write(b"called in another way\n"); sys.exit(9)
++if mode == "refuses unread": err.write(b"program: no such key\n"); sys.exit(2)
++if mode == "jumps to the end": os.lseek(0, 0, os.SEEK_END)
++raw = os.read(0, 9) if mode == "reads a part" else b"" if mode in ("reads nothing", "jumps to the end") else sys.stdin.buffer.read()
++if len(raw) > 9 and len(raw) != int(sys.argv[4]): sys.exit(9)
++label = {"batch": "b", "start": "s", "observer": sys.argv[2]}
++def line(**x): return (json.dumps({**label, **x}) + "\n").encode()
++def step(n, **x): return line(kind="private-event", committed_prefix_before=n-1, committed_prefix_after=n, **x)
++context = {"start_context": {"grant": {"W": 9, "C": 1}}}
++steps = [step(n, **context) for n in (1, 2, 3)]; end = line(kind="public-projection", projection={"result": 7})
++reader = line(kind="check-reader"); report = line(kind="pre-entry", report={"cause": "missing-required-grant"})
++def stopped(cause): return b"".join(steps) + line(kind="public-projection", projection={"stop": {"cause": cause}})
++whole = b"".join(steps) + end
++say = {"good": whole, "good, without start_context": step(1) + step(2) + end, "reads a part": whole, "check-reader": whole + reader, "reading without its reader": whole, "report": report,
++  "cut": b"".join(steps) + line(kind="public-projection", projection={"stop": {"axis": "work"}}), "stop that was asked for": stopped("on purpose"), "stack guard": stopped("stack guard"),
++  "nothing": b"", "no end": b"".join(steps), "half a line at the end": whole[:-30], "no last line feed": whole[:-1], "half a line inside": steps[0] + steps[1][:40] + b"\n" + steps[2] + end,
++  "a step is lost": steps[0] + steps[2] + end, "two records": whole + end, "a reader nobody asked for": whole + reader, "Windows line ends": whole.replace(b"\n", b"\r\n"), "chatter": b"loading\n" + whole,
++  "other label": whole.replace(b'"s"', b'"t"'), "other observer": whole.replace(b"ordinary", b"linked-exact"), "other grant": whole.replace(b"9", b"8"), "refuses after lines": steps[0],
++  "another last byte": whole[:-1] + b"X", "byte order mark": b"\xef\xbb\xbf" + whole, "NaN": whole.replace(b"7", b"NaN"), "a member twice": whole.replace(b'"kind"', b'"kind": "other", "kind"'), "no outcome": whole.replace(b'"result"', b'"answer"'),
++  "two outcomes": whole.replace(b'"result"', b'"stop": {}, "result"'), "paid work goes down": b"".join(steps) + line(kind="private-event", committed_prefix_before=3, committed_prefix_after=2) + end,
++  "report after a step": steps[0] + report, "report without a report": line(kind="pre-entry"), "a number of 5,000 digits": whole.replace(b"7", b"7" * 5000)}.get(mode, whole)
++if mode in ("refuses", "refuses unread", "dies like OCaml", "dies like Go", "stack overflow in Go", "exit 2 without a word", "refuses in letters"): say = b""
++if mode == "too much": say = b"".join(steps) + line(kind="public-projection", projection={"result": "7" * 10**6})
++out.write(say); out.flush()
++if mode in ("refuses", "refuses after lines"): err.write(b"program: unknown member grnat at /grnat\n"); sys.exit(2)
++if mode == "refuses in letters": err.write("nicht möglich: ⟨1⟩\n".encode()); sys.exit(2)
++if mode == "dies like OCaml": err.write(b"Fatal error: exception Out_of_memory\n"); sys.exit(2)
++if mode == "dies like Go": err.write(b"panic: out of range\n"); sys.exit(2)
++if mode == "stack overflow in Go": err.write(b"runtime: goroutine stack exceeds 1000000000-byte limit\nfatal error: stack overflow\n"); sys.exit(2)
++if mode == "exit 2 without a word": sys.exit(2)
++if mode == "exit 3 at the very end": sys.exit(3)
++if mode == "a warning": err.write(b"warning: low storage\n")
++if mode == "too much beside": err.write(b"x" * 10**6)
++if mode == "is killed": err.flush(); os.kill(os.getpid(), 9)
++if mode.startswith("hangs"): time.sleep(30 if mode == "hangs" else 1.5)
++if mode == "leaves a child": subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1); print('late')"])
++if mode == "its child hangs too": subprocess.run([sys.executable, "-c", "import os, sys, time; open(sys.argv[1], 'w').write(str(os.getpid())); time.sleep(30)", os.environ["PID"]])
++if mode == "changes its file": open(sys.argv[0], "a").write("# another build\n")
++if mode == "changes the start": open(os.environ["START"], "a").write(" ")
++if mode == "makes the folder": os.mkdir(os.environ["FOLDER"])
++if mode == "writes into the folder":
++    os.makedirs(os.environ["FOLDER"], exist_ok=True)
++    open(os.path.join(os.environ["FOLDER"], "record.jsonl"), "wb").write(b"{}\n")
++'''
++F, R, U, NO = "finished", "refused", "unfinished", "no sheet"
++WANT = {"good": F, "good, without start_context": F, "check-reader": F, "cut": F, "stop that was asked for": F, "leaves a child": F, "changes the start": F, "fixture key": F, "a number of 5,000 digits": F, "jumps to the end": F, "report": R, "refuses": R, "refuses in letters": R,
++  "reading without its reader": U, "a reader nobody asked for": U, "reads a part": U, "refuses unread": U, "refuses after lines": U, "stack guard": U, "nothing": U, "no end": U, "half a line at the end": U, "no last line feed": U,
++  "half a line inside": U, "a step is lost": U, "two records": U, "Windows line ends": U, "chatter": U, "other label": U, "other observer": U, "other grant": U, "dies like OCaml": U, "exit 2 without a word": U,
++  "exit 3 at the very end": U, "a warning": U, "is killed": U, "too much": U, "hangs": U, "its child hangs too": U, "another last byte": U, "byte order mark": U, "NaN": U, "a member twice": U, "no outcome": U, "two outcomes": U, "paid work goes down": U, "report after a step": U, "report without a report": U,
++  "dies like Go": U, "stack overflow in Go": U, "reads nothing": U, "too much beside": U, "changes its file": NO, "makes the folder": NO, "writes into the folder": NO}
++if os.name == "nt": del WANT["is killed"]      # os.kill there ends a program with exit 9, no signal
++count, bad = 0, []
++def test(name, ok, got=""):
++    global count; count += 1
++    if not ok: bad.append(f"{name}: {got}")
++def attempt(f, *a):
++    try: return f(*a)[0]["ended"]
++    except (OSError, ValueError, KeyError, TypeError) as why: return NO if f is r.run else f"no: {why}"
++r.LEAD[:] = [sys.executable, "-B"]; r.SECONDS = 20; r.print = lambda *a: said.append(" ".join(a)); said = []
++with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
++    t = P(t); player = t / "player.py"; start = t / "start.json"
++    def make(mode, folder="", observer="ordinary"):
++        d = dict(START)
++        if mode in ("check-reader", "reading without its reader"): d["reading"] = "A"
++        if mode == "fixture key": d["fixture_key"] = "own/key"
++        if mode == "stop that was asked for": d["context"] = {"schedule": {"cause": "on purpose"}}
++        player.write_text(PLAYER, encoding="utf-8"); start.write_bytes(json.dumps(d, indent=1).replace("\n", "\r\n").encode())   # its line ends must stay
++        folder = t / (folder or mode); os.environ.update(MODE=mode, KEY=d.get("fixture_key") or "b/s" + ("/A" if "reading" in d else ""), START=str(start), FOLDER=str(folder), PID=str(t / "pid")); raw = start.read_bytes()
++        r.MOST = 900_000 if "too much" in mode else 64_000_000; r.SECONDS = 3 if "hangs" in mode else 20
++        return folder, raw, attempt(r.run, start, folder, player, observer)
++    for mode, want in WANT.items():
++        folder, raw, got = make(mode); test(mode, got == want, got)
++        test(mode + ": the sheet stands only if there is one", (folder / "run.json").exists() == (got != NO))
++        if mode == "writes into the folder": test(mode + ": actor file untouched", (folder / "record.jsonl").read_bytes() == b"{}\n")
++        if got != NO: test(mode + ": check", attempt(r.check, folder) == want, attempt(r.check, folder)); test(mode + ": the start as given", (folder / "start.json").read_bytes() == raw)
++    pid = (t / "pid").read_text(); time.sleep(0.3)
++    if os.name == "nt": test("the hanging child was ended", pid not in subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout)
++    else: test("the hanging child was ended", not P(f"/proc/{pid}").exists() or ") Z" in P(f"/proc/{pid}/stat").read_text())
++    # the check, with and without a second run
++    good, raw, _ = make("good", "a"); test("run again", attempt(r.check, good, player) == F and "It gives the same bytes." in said)
++    s = json.loads((good / "run.json").read_bytes()); test("the sheet names the program's file", s["program"] == r.mark(player.read_bytes()) and s["exit"] == 0)
++    for mode, other in (("cut", "record"), ("a warning", "stderr"), ("exit 3 at the very end", "exit"), ("reads nothing", "taken")):
++        os.environ["MODE"] = mode; got = attempt(r.check, good, player); test("run again: " + mode, got == "no: the new run differs in: " + other, got)
++    got = attempt(r.check, good, ""); test("run again, PROGRAM is empty", got.startswith("no: "), got)
++    os.environ["MODE"] = "good"; player.write_text(PLAYER + "# another build\n", encoding="utf-8"); said.clear(); test("run again, another program", attempt(r.check, good, player) == F and any("ANOTHER" in x for x in said))
++    test("a folder is used once", attempt(r.run, start, good, player) == NO and attempt(r.check, good) == F)
++    make("cut", "b")
++    for name in ("start.json", "record.jsonl", "stderr.txt", "run.json"):
++        kept = (good / name).read_bytes(); other = (t / "b" / name).read_bytes() if name in ("record.jsonl", "run.json") else kept + b" "
++        (good / name).write_bytes(other); got = attempt(r.check, good); test(name + " of another run", got.startswith("no: "), got); (good / name).write_bytes(kept)
++    sheet = (good / "run.json").read_bytes(); (good / "run.json").write_bytes(sheet[:-5]); test("a sheet cut short", attempt(r.check, good) != F); (good / "run.json").write_bytes(sheet)
++    make("nothing", "c"); said.clear(); test("an unfinished run isn't run again, and the check says so", attempt(r.check, t / "c", player) == U and "It didn't finish, so it isn't run again." in said); s = (t / "c/run.json").read_bytes(); (t / "c/run.json").write_bytes(s.replace(b"unfinished", b"finished")); test("a better ending written into the sheet", "the files say unfinished" in attempt(r.check, t / "c"))
++    sheet = (good / "run.json").read_bytes(); (good / "run.json").write_bytes(sheet.replace(b"loom-run-3", b"loom-run-4")); got = attempt(r.check, good); test("another kind of sheet", "another kind" in got, got); (good / "run.json").write_bytes(sheet)
++    mkdir = P.mkdir; P.mkdir = lambda p, *a, **k: (mkdir(p, *a, **k), (p / "record.jsonl").write_bytes(b"theirs")); got = make("good", "k")[2]; P.mkdir = mkdir   # somebody is faster, or the disk is full: no sheet
++    test("a file is there first", got == NO and (t / "k/record.jsonl").read_bytes() == b"theirs" and not (t / "k/run.json").exists(), got); make("good", "l")
++    test("a mistyped observer", make("good", "d", "ordinery")[2] == NO and not (t / "d").exists())
++    r.LEAD[:] = []; script = t / "x.cmd"; script.write_bytes(b"#!/bin/sh\n"); script.chmod(0o755); test("a script is no program", attempt(r.run, start, t / "e", script) == NO and not (t / "e").exists())
++    def tool(mode, folder, **more):
++        os.environ["MODE"] = mode
++        return subprocess.Popen([sys.executable, "-B", "-c", f"import sys; sys.argv = ['', 'run', {str(start)!r}, {str(t / folder)!r}, {str(player)!r}]; s = open({r.__file__!r}, encoding='utf-8').read().replace('LEAD = []', 'LEAD = [sys.executable]'); exec(compile(s, 'x', 'exec'))"], stderr=subprocess.PIPE, **more)
++    p = tool("refuses", "m", stdout=subprocess.DEVNULL); p.communicate(); test("a refusal is exit 2", p.returncode == 2, p.returncode)
++    p = tool("refuses in letters", "n", stdout=subprocess.PIPE, env={**os.environ, "MODE": "refuses in letters", "PYTHONIOENCODING": "ascii"}); got = p.communicate(); test("a letter that the console can't show", p.returncode == 2 and b"\\u27e8" in got[0], got)
++    if os.name != "nt":            # the tool itself is ended from outside
++        signal.signal(signal.SIGINT, signal.default_int_handler); signal.signal(signal.SIGHUP, signal.SIG_DFL)   # a shell's & or nohup would hand them on ignored
++        for name in ("SIGTERM", "SIGHUP", "SIGQUIT", "SIGINT"):
++            (t / "pid").unlink(missing_ok=True); p = tool("its child hangs too", name)
++            for _ in range(200): time.sleep(0 if (t / "pid").exists() and (t / "pid").read_text() else 0.05)
++            pid = (t / "pid").read_text() if (t / "pid").exists() else "1"; p.send_signal(getattr(signal, name)); p.communicate(); time.sleep(0.3)
++            test(name + ": no sheet, no folder", p.returncode == 1 and not (t / name).exists()); test(name + ": nothing goes on", not P(f"/proc/{pid}").exists() or ") Z" in P(f"/proc/{pid}/stat").read_text())
++        p = tool("exit 3 at the very end", "g", stdout=subprocess.DEVNULL, preexec_fn=lambda: signal.signal(signal.SIGCHLD, signal.SIG_IGN)); p.communicate(); test("the caller ignores SIGCHLD", p.returncode == 3, p.returncode)
++        p = tool("good", "h", preexec_fn=lambda: os.close(1)); got = p.communicate()[1]; test("no standard output", p.returncode == 0, got)
++        p = tool("hangs a little", "i", stdout=subprocess.DEVNULL, preexec_fn=lambda: signal.signal(signal.SIGHUP, signal.SIG_IGN)); time.sleep(0.5); p.send_signal(signal.SIGHUP); p.communicate(); test("nohup", p.returncode == 0, p.returncode)
++        start.write_bytes(start.read_bytes().replace(b'"b"', '"ä"'.encode())); p = tool("good", "j", stdout=subprocess.DEVNULL, env={**os.environ, "MODE": "good", "KEY": "ä/s", "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}); got = p.communicate()[1]
++        test("a letter in the key, whatever the locale", p.returncode == 3 and (t / "j/run.json").exists(), got)      # unfinished: the player always writes the label b
++print("\n".join(bad)); print(f"{count - len(bad)} as expected, {len(bad)} not"); sys.exit(1 if bad else 0)

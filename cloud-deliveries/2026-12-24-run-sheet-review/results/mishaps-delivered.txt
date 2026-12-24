@@ -1,0 +1,41 @@
+ 1 DIFFERENT   0 sheet 0 0   (expected 3 sheet 3 3) | a byte order mark before the first line | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+ 2 as expected 3 sheet 3 3 | the lines come as UTF-16 | unfinished: line 0: missing final LF
+ 3 as expected 0 sheet 0 1 | a line in the middle that pays nothing is lost: only the second run ca | finished: {"later_readable_state": {}, "public_actions": [], "result": "a.0(1)"}
+ 4 as expected 0 sheet 0 1 | a line that pays nothing stands twice: only the second run can tell | finished: {"later_readable_state": {}, "public_actions": [], "result": "a.0(1)"}
+ 5 as expected 0 sheet 0 1 | one digit of the result is another (7 to 5): only the second run can t | finished: {"later_readable_state": {}, "public_actions": [], "result": 5}
+ 6 as expected 3 sheet 3 3 | 4096 zero bytes inside, as after a loss of power | unfinished: line 2: 'utf-32-be' codec can't decode bytes in position 4096-4099: code point not in range(0x1100
+ 7 as expected 3 sheet 3 3 | an empty line after the last | unfinished: line 6: Expecting value: line 1 column 1 (char 0)
+ 8 as expected 3 sheet 3 3 | an empty line before the first | unfinished: line 1: Expecting value: line 1 column 1 (char 0)
+ 9 as expected 3 sheet 3 3 | the lines go to the error output, nothing to the other | unfinished: exit 0. ad_coverage":{},"possible_effects":[]},"offered":["input"],"program":"P0","schedule":"no-e
+10 as expected 3 sheet 3 3 | exit 2 and the only words are blanks | unfinished: exit 2. 
+11 as expected 3 sheet 3 3 | exit 1 with words like a refusal | unfinished: exit 1. refused: no such member
+12 as expected 3 sheet 3 3 | a Rust program panics (exit 101) | unfinished: exit 101. thread 'main' panicked at src/main.rs:1
+13 as expected 0 sheet 0 1 | the program gives another number at each run | finished: {"x": 976751, "later_readable_state": {}, "public_actions": [], "result": 7}
+14 as expected 0 sheet 0 0 | the lines have exactly 64,000,000 bytes, the most allowed | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+15 as expected 3 sheet 3 3 | one byte more than that | unfinished: stopped: it wrote more than 64000000 bytes
+16 as expected 0 sheet 0 0 | a daemon in a session of its own writes a line a second later: not in  | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+17 as expected 0 sheet 0 0 | the program cuts its own input file to nothing after reading it: start | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+18 as expected 1 none - - | the program moves its own file away while it runs | No: [Errno 2] No such file or directory: 'S
+19 as expected 1 none - - | the program's file has no right to be run | No: [Errno 13] Permission denied: 'S
+20 as expected 1 none - - | the program is a folder | No: [Errno 21] Is a directory: 'S
+21 as expected 1 none - - | the program is for another processor | No: [Errno 8] Exec format error: 'S
+22 as expected 1 none - - | the program's file is empty | No: [Errno 8] Exec format error: 'S
+23 as expected 0 sheet 0 0 | the program is called `-ev äö ⟨1⟩`, given without a folder, and PATH h | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+24 as expected 0 sheet 0 0 | built anew before the second run: another fingerprint, the same bytes, | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+25 as expected 2 sheet 2 2 | the start is empty | refused: program: start document: unexpected byte at byte 0 (<document>)
+26 as expected 2 sheet 2 2 | the start has a byte order mark, as PowerShell 5.1 writes it | refused: program: start document: unexpected byte at byte 0 (<document>)
+27 as expected 2 sheet 2 2 | the start has a member twice | refused: program: start document: repeated member batch at byte 22 (/batch)
+28 as expected 1 none - - | a start whose key is too long for a command line (3,000,000 letters) | No: [Errno 7] Argument list too long: 'S
+29 as expected 0 sheet 0 0 | the start comes through a pipe, /dev/stdin | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+30 as expected 1 none - - | the folder's parent doesn't exist | No: [Errno 2] No such file or directory: 'S
+31 as expected 1 none - - | the folder's name is a link that leads nowhere: the link stays | No: run folder already exists
+32 as expected 1 none - - | no free entry on the disk after the folder itself (a disk with two ino | No: [Errno 28] No space left on device: 'record.jsonl'
+33 as expected 0 1 1 0 | sent through a mail program: stderr.txt, which is empty, is left out ( | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+34 as expected 0 0 other | an editor lays run.json out anew: same content, so finished, but the s | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+35 DIFFERENT   0   (expected 1) | check with an empty PROGRAM (a variable that isn't set): the second ru | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+36 as expected 0 sheet 0 0 | TMPDIR names a folder that doesn't exist | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+37 as expected 1 none - - | only four files may be open | No: [Errno 24] Too many open files: 'S
+38 as expected 0 sheet 0 0 | the folder where the tool was started is deleted | finished: {"later_readable_state": {}, "public_actions": [], "result": 7}
+39 as expected not 0, sheet, 0 | the tool can't print (its output is a full disk): it doesn't say yes,  | 
+40 as expected 0 wrong of 60 | the tool is killed (SIGKILL, SIGTERM) at 60 moments, 30 MB of lines: a | {('no folder', -15): 5, ('no folder', -9): 26, ('no folder', 1): 21, ('check 1', 1): 1, ('check 1', -9): 1, ('check 0', -15): 1, ('check 0', 0): 5}
+38 of 40 as expected
