@@ -2025,7 +2025,7 @@ index bc122bb587c7b4cc2f4499d5f580611b5bccce4c..d77cef35c6bdc890e8ff363b508202aa
  
  /-! 14. First the whole program, then `read` and `change` in any program that has them. A way is a list of digits below 4, a change a way and a number. -/
 diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
-index ebd71621baf34371158131af6eb34e502497a97b..456631dac15ee596f2da712e47e86e40c0d9f2b5 100644
+index ebd71621baf34371158131af6eb34e502497a97b..9d8637e842ce33033e8b2781c117b348115471bd 100644
 --- a/reference/lean/E3-shelf/checks/check.py
 +++ b/reference/lean/E3-shelf/checks/check.py
 @@ -261,6 +261,15 @@ theorem LoomE3.ShelfPoly.irreducibleRun (σ : LoomE3.Schedule) (x : LoomE3.Value
@@ -2036,7 +2036,7 @@ index ebd71621baf34371158131af6eb34e502497a97b..456631dac15ee596f2da712e47e86e40
 +    ("one round too few is counted in 13", "Shelf/Code/Price/Weight.lean", "(sumB (n-i+1) (phaseWeight B)):=by\n induction", "(sumB (n-i) (phaseWeight B)):=by\n induction"),
 +    ("the allowance of 13 is enough for a yes only, all proofs mended", "Shelf/Code/Price/Allowance.lean", "theorem enough", "theorem enough0", """
 +theorem LoomE3.CodeAllowance.enough {n m d : Nat} {G W : List (List Nat)} {c w : List Nat} (h : LoomE3.CodeAllowance.Formed n m G W c w) {k : LoomE3.Pair}
-+    (hk : LoomE3.CodeAllowance.allowance n m d ≤ k) (_ : ∃ p, LoomE3.Returns LoomE3.ShelfCode.program (LoomE3.CodeAllowance.mainInput n d G c w W) LoomE3.ShelfCode.yes p) :
++    (hk : LoomE3.CodeAllowance.allowance n m d ≤ k) (_ : ∃ p, LoomE3.Returns LoomE3.ShelfCode.program (LoomE3.CodeAllowance.mainInput n d G c w W) (.case ⟨"code", 4⟩ 0 .empty) p) :
 +    ∃ o v, LoomE3.Runs LoomE3.ShelfCode.program none (LoomE3.CodeAllowance.mainInput n d G c w W) k o ∧
 +      (∀ o', LoomE3.Runs LoomE3.ShelfCode.program none (LoomE3.CodeAllowance.mainInput n d G c w W) k o' → o' = o) ∧
 +      o.result = .returned v ∧ LoomE3.total o.trace ≤ LoomE3.CodeAllowance.allowance n m d := LoomE3.CodeAllowance.enough0 h hk
