@@ -1,0 +1,589 @@
+diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
+index 072d058c436168a79e91ec96d3368d71ece96930..271bc371b7acb0774a72c940153dd179088a1aae 100644
+--- a/reference/lean/E3-shelf/Shelf.lean
++++ b/reference/lean/E3-shelf/Shelf.lean
+@@ -7,3 +7,4 @@ import Shelf.Planar.Proved
+ import Shelf.Difference
+ import Shelf.Poly.MathMod
+ import Shelf.Poly.MathInt
++import Shelf.Poly.Program
+diff --git a/reference/lean/E3-shelf/Shelf/Poly/Program.lean b/reference/lean/E3-shelf/Shelf/Poly/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa9dac2abe41252da548911b4759ce75a54a9a5e
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Poly/Program.lean
+@@ -0,0 +1,170 @@
++import Shelf.Poly.ProgramBodies1
++import Shelf.Poly.ProgramBodies2
++/-
++Program 12 of the shelf: the list of its definitions, and the equation that each of them satisfies. Written by a script; `checks/Audit.lean` compares
++the program with the shelf's file.
++-/
++open LoomE3
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++namespace LoomE3.Poly12.Generated
++
++def program : Program := ⟨[⟨"zrow", 2⟩, ⟨"claim", 3⟩, ⟨"answer", 3⟩], [«definition_size», «definition_mixed», «definition_add», «definition_cmp», «definition_ladder», «definition_nmul», «definition_mulmix», «definition_mul», «definition_q_nat_eq», «definition_q_isnat», «definition_q_rem», «definition_main», «definition_f_valid», «definition_f_len», «definition_f_top», «definition_f_monic», «definition_f_cons», «definition_f_add», «definition_f_scale», «definition_f_mul», «definition_f_eq», «definition_f_shift», «definition_f_prime», «definition_f_remint», «definition_f_eisenlower», «definition_f_eisen», «definition_f_res», «definition_f_nlist_eq», «definition_f_resvalid», «definition_f_natpoly», «definition_f_zeros», «definition_f_nz», «definition_f_addmod», «definition_f_submod», «definition_f_mmul», «definition_f_step», «definition_f_fieldrem», «definition_f_enum», «definition_f_digits», «definition_f_irdegrees», «definition_f_irred», «definition_f_factorsok», «definition_f_factorprod», «definition_f_rowok», «definition_f_rowsok», «definition_f_subset», «definition_f_allallow», «definition_f_exclude», «definition_f_mod», «definition_f_claim», «definition_f_bridge», «definition_q_order_eq», «definition_q_isint»], 11⟩
++
++theorem «size_value» (vs : List Value) : program.value 0 vs = (ev program.value vs «body_size») :=
++  value_plain (d := «definition_size») rfl rfl
++
++theorem «mixed_value» (vs : List Value) : program.value 1 vs = (ev program.value vs «body_mixed») :=
++  value_plain (d := «definition_mixed») rfl rfl
++
++theorem «add_value» (vs : List Value) : program.value 2 vs = (ev program.value vs «body_add») :=
++  value_plain (d := «definition_add») rfl rfl
++
++theorem «cmp_value» (vs : List Value) : program.value 3 vs = (ev program.value vs «body_cmp») :=
++  value_plain (d := «definition_cmp») rfl rfl
++
++theorem «ladder_value» (vs : List Value) : program.value 4 vs = (ev program.value vs «body_ladder») :=
++  value_plain (d := «definition_ladder») rfl rfl
++
++theorem «nmul_value» (vs : List Value) : program.value 5 vs = (ev program.value vs «body_nmul») :=
++  value_plain (d := «definition_nmul») rfl rfl
++
++theorem «mulmix_value» (vs : List Value) : program.value 6 vs = (ev program.value vs «body_mulmix») :=
++  value_plain (d := «definition_mulmix») rfl rfl
++
++theorem «mul_value» (vs : List Value) : program.value 7 vs = (ev program.value vs «body_mul») :=
++  value_plain (d := «definition_mul») rfl rfl
++
++theorem «q_nat_eq_value» (vs : List Value) : program.value 8 vs = (ev program.value vs «body_q_nat_eq») :=
++  value_plain (d := «definition_q_nat_eq») rfl rfl
++
++theorem «q_isnat_value» (vs : List Value) : program.value 9 vs = (ev program.value vs «body_q_isnat») :=
++  value_plain (d := «definition_q_isnat») rfl rfl
++
++theorem «q_rem_value» (vs : List Value) : program.value 10 vs = (ev program.value vs «body_q_rem») :=
++  value_plain (d := «definition_q_rem») rfl rfl
++
++theorem «main_value» (vs : List Value) : program.value 11 vs = (ev program.value vs «body_main») :=
++  value_plain (d := «definition_main») rfl rfl
++
++theorem «f_valid_value» (vs : List Value) : program.value 12 vs = (ev program.value vs «body_f_valid») :=
++  value_plain (d := «definition_f_valid») rfl rfl
++
++theorem «f_len_value» (vs : List Value) : program.value 13 vs = (ev program.value vs «body_f_len») :=
++  value_plain (d := «definition_f_len») rfl rfl
++
++theorem «f_top_value» (vs : List Value) : program.value 14 vs = (ev program.value vs «body_f_top») :=
++  value_plain (d := «definition_f_top») rfl rfl
++
++theorem «f_monic_value» (vs : List Value) : program.value 15 vs = (ev program.value vs «body_f_monic») :=
++  value_plain (d := «definition_f_monic») rfl rfl
++
++theorem «f_cons_value» (vs : List Value) : program.value 16 vs = (ev program.value vs «body_f_cons») :=
++  value_plain (d := «definition_f_cons») rfl rfl
++
++theorem «f_add_value» (vs : List Value) : program.value 17 vs = (ev program.value vs «body_f_add») :=
++  value_plain (d := «definition_f_add») rfl rfl
++
++theorem «f_scale_value» (vs : List Value) : program.value 18 vs = (ev program.value vs «body_f_scale») :=
++  value_plain (d := «definition_f_scale») rfl rfl
++
++theorem «f_mul_value» (vs : List Value) : program.value 19 vs = (ev program.value vs «body_f_mul») :=
++  value_plain (d := «definition_f_mul») rfl rfl
++
++theorem «f_shift_value» (vs : List Value) : program.value 21 vs = (ev program.value vs «body_f_shift») :=
++  value_plain (d := «definition_f_shift») rfl rfl
++
++theorem «f_prime_value» (vs : List Value) : program.value 22 vs = (ev program.value vs «body_f_prime») :=
++  value_plain (d := «definition_f_prime») rfl rfl
++
++theorem «f_remint_value» (vs : List Value) : program.value 23 vs = (ev program.value vs «body_f_remint») :=
++  value_plain (d := «definition_f_remint») rfl rfl
++
++theorem «f_eisenlower_value» (vs : List Value) : program.value 24 vs = (ev program.value vs «body_f_eisenlower») :=
++  value_plain (d := «definition_f_eisenlower») rfl rfl
++
++theorem «f_eisen_value» (vs : List Value) : program.value 25 vs = (ev program.value vs «body_f_eisen») :=
++  value_plain (d := «definition_f_eisen») rfl rfl
++
++theorem «f_res_value» (vs : List Value) : program.value 26 vs = (ev program.value vs «body_f_res») :=
++  value_plain (d := «definition_f_res») rfl rfl
++
++theorem «f_nlist_eq_value» (vs : List Value) : program.value 27 vs = (ev program.value vs «body_f_nlist_eq») :=
++  value_plain (d := «definition_f_nlist_eq») rfl rfl
++
++theorem «f_resvalid_value» (vs : List Value) : program.value 28 vs = (ev program.value vs «body_f_resvalid») :=
++  value_plain (d := «definition_f_resvalid») rfl rfl
++
++theorem «f_natpoly_value» (vs : List Value) : program.value 29 vs = (ev program.value vs «body_f_natpoly») :=
++  value_plain (d := «definition_f_natpoly») rfl rfl
++
++theorem «f_zeros_value» (vs : List Value) : program.value 30 vs = (ev program.value vs «body_f_zeros») :=
++  value_plain (d := «definition_f_zeros») rfl rfl
++
++theorem «f_nz_value» (vs : List Value) : program.value 31 vs = (ev program.value vs «body_f_nz») :=
++  value_plain (d := «definition_f_nz») rfl rfl
++
++theorem «f_addmod_value» (vs : List Value) : program.value 32 vs = (ev program.value vs «body_f_addmod») :=
++  value_plain (d := «definition_f_addmod») rfl rfl
++
++theorem «f_submod_value» (vs : List Value) : program.value 33 vs = (ev program.value vs «body_f_submod») :=
++  value_plain (d := «definition_f_submod») rfl rfl
++
++theorem «f_mmul_value» (vs : List Value) : program.value 34 vs = (ev program.value vs «body_f_mmul») :=
++  value_plain (d := «definition_f_mmul») rfl rfl
++
++theorem «f_step_value» (vs : List Value) : program.value 35 vs = (ev program.value vs «body_f_step») :=
++  value_plain (d := «definition_f_step») rfl rfl
++
++theorem «f_fieldrem_value» (vs : List Value) : program.value 36 vs = (ev program.value vs «body_f_fieldrem») :=
++  value_plain (d := «definition_f_fieldrem») rfl rfl
++
++theorem «f_enum_value» (vs : List Value) : program.value 37 vs = (ev program.value vs «body_f_enum») :=
++  value_plain (d := «definition_f_enum») rfl rfl
++
++theorem «f_digits_value» (vs : List Value) : program.value 38 vs = (ev program.value vs «body_f_digits») :=
++  value_plain (d := «definition_f_digits») rfl rfl
++
++theorem «f_irdegrees_value» (vs : List Value) : program.value 39 vs = (ev program.value vs «body_f_irdegrees») :=
++  value_plain (d := «definition_f_irdegrees») rfl rfl
++
++theorem «f_irred_value» (vs : List Value) : program.value 40 vs = (ev program.value vs «body_f_irred») :=
++  value_plain (d := «definition_f_irred») rfl rfl
++
++theorem «f_factorsok_value» (vs : List Value) : program.value 41 vs = (ev program.value vs «body_f_factorsok») :=
++  value_plain (d := «definition_f_factorsok») rfl rfl
++
++theorem «f_factorprod_value» (vs : List Value) : program.value 42 vs = (ev program.value vs «body_f_factorprod») :=
++  value_plain (d := «definition_f_factorprod») rfl rfl
++
++theorem «f_rowok_value» (vs : List Value) : program.value 43 vs = (ev program.value vs «body_f_rowok») :=
++  value_plain (d := «definition_f_rowok») rfl rfl
++
++theorem «f_rowsok_value» (vs : List Value) : program.value 44 vs = (ev program.value vs «body_f_rowsok») :=
++  value_plain (d := «definition_f_rowsok») rfl rfl
++
++theorem «f_subset_value» (vs : List Value) : program.value 45 vs = (ev program.value vs «body_f_subset») :=
++  value_plain (d := «definition_f_subset») rfl rfl
++
++theorem «f_allallow_value» (vs : List Value) : program.value 46 vs = (ev program.value vs «body_f_allallow») :=
++  value_plain (d := «definition_f_allallow») rfl rfl
++
++theorem «f_exclude_value» (vs : List Value) : program.value 47 vs = (ev program.value vs «body_f_exclude») :=
++  value_plain (d := «definition_f_exclude») rfl rfl
++
++theorem «f_mod_value» (vs : List Value) : program.value 48 vs = (ev program.value vs «body_f_mod») :=
++  value_plain (d := «definition_f_mod») rfl rfl
++
++theorem «f_claim_value» (vs : List Value) : program.value 49 vs = (ev program.value vs «body_f_claim») :=
++  value_plain (d := «definition_f_claim») rfl rfl
++
++theorem «f_bridge_value» (vs : List Value) : program.value 50 vs = (ev program.value vs «body_f_bridge») :=
++  value_plain (d := «definition_f_bridge») rfl rfl
++
++theorem «q_order_eq_value» (vs : List Value) : program.value 51 vs = ((firstMatch «body_q_order_eq» vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := «definition_q_order_eq») rfl rfl
++
++theorem «q_isint_value» (vs : List Value) : program.value 52 vs = ((firstMatch «body_q_isint» vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := «definition_q_isint») rfl rfl
++
++end LoomE3.Poly12.Generated
+diff --git a/reference/lean/E3-shelf/Shelf/Poly/ProgramBodies1.lean b/reference/lean/E3-shelf/Shelf/Poly/ProgramBodies1.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..61832651d7c36e65a94e50f16d78ded9cda2bbb9
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Poly/ProgramBodies1.lean
+@@ -0,0 +1,186 @@
++import Shelf.Meaning
++/-
++Program 12 of the shelf, first part, written by a script from examples/12-irreducible-polynomial/program.json; `checks/Audit.lean` compares the
++two whole.
++-/
++open LoomE3
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++namespace LoomE3.Poly12.Generated
++
++-- size(a)
++
++def «body_size» : Expr :=
++  (.caseOf ⟨"size", "s0"⟩ (.loc ⟨"size", "s1"⟩ 0) ⟨"zrow", 2⟩ [(0, (.loc ⟨"size", "s2"⟩ 0)), (1, (.prim ⟨"size", "s3"⟩ .add (.loc ⟨"size", "s4"⟩ 0) (.lit ⟨"size", "s5"⟩ (.nat 1))))] none)
++
++def «definition_size» : Def := ⟨"size", 1, .plain «body_size»⟩
++
++-- mixed(x, y)
++
++def «body_mixed» : Expr :=
++  (.caseOf ⟨"mixed", "s0"⟩ (.prim ⟨"mixed", "s1"⟩ .compare (.loc ⟨"mixed", "s2"⟩ 0) (.loc ⟨"mixed", "s3"⟩ 1)) ⟨"order", 3⟩ [(0, (.cas ⟨"mixed", "s4"⟩ ⟨"zrow", 2⟩ 1 (.prim ⟨"mixed", "s5"⟩ .sub (.loc ⟨"mixed", "s6"⟩ 2) (.loc ⟨"mixed", "s7"⟩ 1)))), (1, (.cas ⟨"mixed", "s8"⟩ ⟨"zrow", 2⟩ 1 (.prim ⟨"mixed", "s9"⟩ .sub (.loc ⟨"mixed", "s10"⟩ 2) (.loc ⟨"mixed", "s11"⟩ 1)))), (2, (.cas ⟨"mixed", "s12"⟩ ⟨"zrow", 2⟩ 0 (.prim ⟨"mixed", "s13"⟩ .sub (.prim ⟨"mixed", "s14"⟩ .sub (.loc ⟨"mixed", "s15"⟩ 1) (.loc ⟨"mixed", "s16"⟩ 2)) (.lit ⟨"mixed", "s17"⟩ (.nat 1)))))] none)
++
++def «definition_mixed» : Def := ⟨"mixed", 2, .plain «body_mixed»⟩
++
++-- add(a, b)
++
++def «body_add» : Expr :=
++  (.caseOf ⟨"add", "s0"⟩ (.loc ⟨"add", "s1"⟩ 0) ⟨"zrow", 2⟩ [(0, (.caseOf ⟨"add", "s2"⟩ (.loc ⟨"add", "s3"⟩ 2) ⟨"zrow", 2⟩ [(0, (.cas ⟨"add", "s4"⟩ ⟨"zrow", 2⟩ 0 (.prim ⟨"add", "s5"⟩ .add (.loc ⟨"add", "s6"⟩ 1) (.loc ⟨"add", "s7"⟩ 0)))), (1, (.call ⟨"add", "s8"⟩ 1 [(.loc ⟨"add", "s9"⟩ 1), (.loc ⟨"add", "s10"⟩ 0)]))] none)), (1, (.caseOf ⟨"add", "s11"⟩ (.loc ⟨"add", "s12"⟩ 2) ⟨"zrow", 2⟩ [(0, (.call ⟨"add", "s13"⟩ 1 [(.loc ⟨"add", "s14"⟩ 0), (.loc ⟨"add", "s15"⟩ 1)])), (1, (.cas ⟨"add", "s16"⟩ ⟨"zrow", 2⟩ 1 (.prim ⟨"add", "s17"⟩ .add (.prim ⟨"add", "s18"⟩ .add (.loc ⟨"add", "s19"⟩ 1) (.loc ⟨"add", "s20"⟩ 0)) (.lit ⟨"add", "s21"⟩ (.nat 1)))))] none))] none)
++
++def «definition_add» : Def := ⟨"add", 2, .plain «body_add»⟩
++
++-- cmp(a, b)
++
++def «body_cmp» : Expr :=
++  (.caseOf ⟨"cmp", "s0"⟩ (.loc ⟨"cmp", "s1"⟩ 0) ⟨"zrow", 2⟩ [(0, (.caseOf ⟨"cmp", "s2"⟩ (.loc ⟨"cmp", "s3"⟩ 2) ⟨"zrow", 2⟩ [(0, (.prim ⟨"cmp", "s4"⟩ .compare (.loc ⟨"cmp", "s5"⟩ 1) (.loc ⟨"cmp", "s6"⟩ 0))), (1, (.cas ⟨"cmp", "s7"⟩ ⟨"order", 3⟩ 2 (.lit ⟨"cmp", "s8"⟩ (.tuple []))))] none)), (1, (.caseOf ⟨"cmp", "s9"⟩ (.loc ⟨"cmp", "s10"⟩ 2) ⟨"zrow", 2⟩ [(0, (.cas ⟨"cmp", "s11"⟩ ⟨"order", 3⟩ 0 (.lit ⟨"cmp", "s12"⟩ (.tuple [])))), (1, (.prim ⟨"cmp", "s13"⟩ .compare (.loc ⟨"cmp", "s14"⟩ 0) (.loc ⟨"cmp", "s15"⟩ 1)))] none))] none)
++
++def «definition_cmp» : Def := ⟨"cmp", 2, .plain «body_cmp»⟩
++
++-- ladder(n, step, w)
++
++def «body_ladder» : Expr :=
++  (.caseOf ⟨"ladder", "s0"⟩ (.prim ⟨"ladder", "s1"⟩ .compare (.loc ⟨"ladder", "s2"⟩ 1) (.loc ⟨"ladder", "s3"⟩ 0)) ⟨"order", 3⟩ [(0, (.letIn ⟨"ladder", "s4"⟩ (.call ⟨"ladder", "s5"⟩ 4 [(.loc ⟨"ladder", "s6"⟩ 1), (.prim ⟨"ladder", "s7"⟩ .add (.loc ⟨"ladder", "s8"⟩ 2) (.loc ⟨"ladder", "s9"⟩ 2)), (.prim ⟨"ladder", "s10"⟩ .add (.loc ⟨"ladder", "s11"⟩ 3) (.loc ⟨"ladder", "s12"⟩ 3))]) (.letIn ⟨"ladder", "s13"⟩ (.get ⟨"ladder", "s14"⟩ (.loc ⟨"ladder", "s15"⟩ 0) (.lit ⟨"ladder", "s16"⟩ (.nat 1))) (.caseOf ⟨"ladder", "s17"⟩ (.prim ⟨"ladder", "s18"⟩ .compare (.loc ⟨"ladder", "s19"⟩ 4) (.loc ⟨"ladder", "s20"⟩ 0)) ⟨"order", 3⟩ [(0, (.tup ⟨"ladder", "s21"⟩ [(.prim ⟨"ladder", "s22"⟩ .add (.get ⟨"ladder", "s23"⟩ (.loc ⟨"ladder", "s24"⟩ 2) (.lit ⟨"ladder", "s25"⟩ (.nat 0))) (.loc ⟨"ladder", "s26"⟩ 6)), (.prim ⟨"ladder", "s27"⟩ .sub (.loc ⟨"ladder", "s28"⟩ 1) (.loc ⟨"ladder", "s29"⟩ 5))])), (1, (.tup ⟨"ladder", "s30"⟩ [(.prim ⟨"ladder", "s31"⟩ .add (.get ⟨"ladder", "s32"⟩ (.loc ⟨"ladder", "s33"⟩ 2) (.lit ⟨"ladder", "s34"⟩ (.nat 0))) (.loc ⟨"ladder", "s35"⟩ 6)), (.prim ⟨"ladder", "s36"⟩ .sub (.loc ⟨"ladder", "s37"⟩ 1) (.loc ⟨"ladder", "s38"⟩ 5))])), (2, (.loc ⟨"ladder", "s39"⟩ 2))] none)))), (1, (.letIn ⟨"ladder", "s40"⟩ (.call ⟨"ladder", "s41"⟩ 4 [(.loc ⟨"ladder", "s42"⟩ 1), (.prim ⟨"ladder", "s43"⟩ .add (.loc ⟨"ladder", "s44"⟩ 2) (.loc ⟨"ladder", "s45"⟩ 2)), (.prim ⟨"ladder", "s46"⟩ .add (.loc ⟨"ladder", "s47"⟩ 3) (.loc ⟨"ladder", "s48"⟩ 3))]) (.letIn ⟨"ladder", "s49"⟩ (.get ⟨"ladder", "s50"⟩ (.loc ⟨"ladder", "s51"⟩ 0) (.lit ⟨"ladder", "s52"⟩ (.nat 1))) (.caseOf ⟨"ladder", "s53"⟩ (.prim ⟨"ladder", "s54"⟩ .compare (.loc ⟨"ladder", "s55"⟩ 4) (.loc ⟨"ladder", "s56"⟩ 0)) ⟨"order", 3⟩ [(0, (.tup ⟨"ladder", "s57"⟩ [(.prim ⟨"ladder", "s58"⟩ .add (.get ⟨"ladder", "s59"⟩ (.loc ⟨"ladder", "s60"⟩ 2) (.lit ⟨"ladder", "s61"⟩ (.nat 0))) (.loc ⟨"ladder", "s62"⟩ 6)), (.prim ⟨"ladder", "s63"⟩ .sub (.loc ⟨"ladder", "s64"⟩ 1) (.loc ⟨"ladder", "s65"⟩ 5))])), (1, (.tup ⟨"ladder", "s66"⟩ [(.prim ⟨"ladder", "s67"⟩ .add (.get ⟨"ladder", "s68"⟩ (.loc ⟨"ladder", "s69"⟩ 2) (.lit ⟨"ladder", "s70"⟩ (.nat 0))) (.loc ⟨"ladder", "s71"⟩ 6)), (.prim ⟨"ladder", "s72"⟩ .sub (.loc ⟨"ladder", "s73"⟩ 1) (.loc ⟨"ladder", "s74"⟩ 5))])), (2, (.loc ⟨"ladder", "s75"⟩ 2))] none)))), (2, (.tup ⟨"ladder", "s76"⟩ [(.lit ⟨"ladder", "s77"⟩ (.nat 0)), (.loc ⟨"ladder", "s78"⟩ 1)]))] none)
++
++def «definition_ladder» : Def := ⟨"ladder", 3, .plain «body_ladder»⟩
++
++-- nmul(a, b)
++
++def «body_nmul» : Expr :=
++  (.caseOf ⟨"nmul", "s0"⟩ (.prim ⟨"nmul", "s1"⟩ .compare (.loc ⟨"nmul", "s2"⟩ 0) (.lit ⟨"nmul", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"nmul", "s4"⟩ (.prim ⟨"nmul", "s5"⟩ .compare (.loc ⟨"nmul", "s6"⟩ 2) (.lit ⟨"nmul", "s7"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.get ⟨"nmul", "s8"⟩ (.call ⟨"nmul", "s9"⟩ 4 [(.loc ⟨"nmul", "s10"⟩ 3), (.lit ⟨"nmul", "s11"⟩ (.nat 1)), (.loc ⟨"nmul", "s12"⟩ 2)]) (.lit ⟨"nmul", "s13"⟩ (.nat 0)))), (1, (.lit ⟨"nmul", "s14"⟩ (.nat 0))), (2, (.get ⟨"nmul", "s15"⟩ (.call ⟨"nmul", "s16"⟩ 4 [(.loc ⟨"nmul", "s17"⟩ 3), (.lit ⟨"nmul", "s18"⟩ (.nat 1)), (.loc ⟨"nmul", "s19"⟩ 2)]) (.lit ⟨"nmul", "s20"⟩ (.nat 0))))] none)), (1, (.lit ⟨"nmul", "s21"⟩ (.nat 0))), (2, (.caseOf ⟨"nmul", "s22"⟩ (.prim ⟨"nmul", "s23"⟩ .compare (.loc ⟨"nmul", "s24"⟩ 2) (.lit ⟨"nmul", "s25"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.get ⟨"nmul", "s26"⟩ (.call ⟨"nmul", "s27"⟩ 4 [(.loc ⟨"nmul", "s28"⟩ 3), (.lit ⟨"nmul", "s29"⟩ (.nat 1)), (.loc ⟨"nmul", "s30"⟩ 2)]) (.lit ⟨"nmul", "s31"⟩ (.nat 0)))), (1, (.lit ⟨"nmul", "s32"⟩ (.nat 0))), (2, (.get ⟨"nmul", "s33"⟩ (.call ⟨"nmul", "s34"⟩ 4 [(.loc ⟨"nmul", "s35"⟩ 3), (.lit ⟨"nmul", "s36"⟩ (.nat 1)), (.loc ⟨"nmul", "s37"⟩ 2)]) (.lit ⟨"nmul", "s38"⟩ (.nat 0))))] none))] none)
++
++def «definition_nmul» : Def := ⟨"nmul", 2, .plain «body_nmul»⟩
++
++-- mulmix(x, y)
++
++def «body_mulmix» : Expr :=
++  (.caseOf ⟨"mulmix", "s0"⟩ (.prim ⟨"mulmix", "s1"⟩ .compare (.loc ⟨"mulmix", "s2"⟩ 0) (.lit ⟨"mulmix", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.cas ⟨"mulmix", "s4"⟩ ⟨"zrow", 2⟩ 1 (.prim ⟨"mulmix", "s5"⟩ .sub (.call ⟨"mulmix", "s6"⟩ 5 [(.loc ⟨"mulmix", "s7"⟩ 1), (.prim ⟨"mulmix", "s8"⟩ .add (.loc ⟨"mulmix", "s9"⟩ 2) (.lit ⟨"mulmix", "s10"⟩ (.nat 1)))]) (.lit ⟨"mulmix", "s11"⟩ (.nat 1))))), (1, (.cas ⟨"mulmix", "s12"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"mulmix", "s13"⟩ (.nat 0)))), (2, (.cas ⟨"mulmix", "s14"⟩ ⟨"zrow", 2⟩ 1 (.prim ⟨"mulmix", "s15"⟩ .sub (.call ⟨"mulmix", "s16"⟩ 5 [(.loc ⟨"mulmix", "s17"⟩ 1), (.prim ⟨"mulmix", "s18"⟩ .add (.loc ⟨"mulmix", "s19"⟩ 2) (.lit ⟨"mulmix", "s20"⟩ (.nat 1)))]) (.lit ⟨"mulmix", "s21"⟩ (.nat 1)))))] none)
++
++def «definition_mulmix» : Def := ⟨"mulmix", 2, .plain «body_mulmix»⟩
++
++-- mul(a, b)
++
++def «body_mul» : Expr :=
++  (.caseOf ⟨"mul", "s0"⟩ (.loc ⟨"mul", "s1"⟩ 0) ⟨"zrow", 2⟩ [(0, (.caseOf ⟨"mul", "s2"⟩ (.loc ⟨"mul", "s3"⟩ 2) ⟨"zrow", 2⟩ [(0, (.cas ⟨"mul", "s4"⟩ ⟨"zrow", 2⟩ 0 (.call ⟨"mul", "s5"⟩ 5 [(.loc ⟨"mul", "s6"⟩ 1), (.loc ⟨"mul", "s7"⟩ 0)]))), (1, (.call ⟨"mul", "s8"⟩ 6 [(.loc ⟨"mul", "s9"⟩ 1), (.loc ⟨"mul", "s10"⟩ 0)]))] none)), (1, (.caseOf ⟨"mul", "s11"⟩ (.loc ⟨"mul", "s12"⟩ 2) ⟨"zrow", 2⟩ [(0, (.call ⟨"mul", "s13"⟩ 6 [(.loc ⟨"mul", "s14"⟩ 0), (.loc ⟨"mul", "s15"⟩ 1)])), (1, (.cas ⟨"mul", "s16"⟩ ⟨"zrow", 2⟩ 0 (.call ⟨"mul", "s17"⟩ 5 [(.prim ⟨"mul", "s18"⟩ .add (.loc ⟨"mul", "s19"⟩ 1) (.lit ⟨"mul", "s20"⟩ (.nat 1))), (.prim ⟨"mul", "s21"⟩ .add (.loc ⟨"mul", "s22"⟩ 0) (.lit ⟨"mul", "s23"⟩ (.nat 1)))])))] none))] none)
++
++def «definition_mul» : Def := ⟨"mul", 2, .plain «body_mul»⟩
++
++-- q_nat_eq(a, b)
++
++def «body_q_nat_eq» : Expr :=
++  (.call ⟨"q_nat_eq", "s0"⟩ 51 [(.prim ⟨"q_nat_eq", "s1"⟩ .compare (.loc ⟨"q_nat_eq", "s2"⟩ 0) (.loc ⟨"q_nat_eq", "s3"⟩ 1))])
++
++def «definition_q_nat_eq» : Def := ⟨"q_nat_eq", 2, .plain «body_q_nat_eq»⟩
++
++-- q_isnat(a)
++
++def «body_q_isnat» : Expr :=
++  (.call ⟨"q_isnat", "s0"⟩ 8 [(.loc ⟨"q_isnat", "s1"⟩ 0), (.loc ⟨"q_isnat", "s2"⟩ 0)])
++
++def «definition_q_isnat» : Def := ⟨"q_isnat", 1, .plain «body_q_isnat»⟩
++
++-- q_rem(n, d)
++
++def «body_q_rem» : Expr :=
++  (.caseOf ⟨"q_rem", "s0"⟩ (.prim ⟨"q_rem", "s1"⟩ .compare (.loc ⟨"q_rem", "s2"⟩ 1) (.loc ⟨"q_rem", "s3"⟩ 0)) ⟨"order", 3⟩ [(0, (.letIn ⟨"q_rem", "s4"⟩ (.call ⟨"q_rem", "s5"⟩ 10 [(.loc ⟨"q_rem", "s6"⟩ 1), (.prim ⟨"q_rem", "s7"⟩ .add (.loc ⟨"q_rem", "s8"⟩ 2) (.loc ⟨"q_rem", "s9"⟩ 2))]) (.caseOf ⟨"q_rem", "s10"⟩ (.prim ⟨"q_rem", "s11"⟩ .compare (.loc ⟨"q_rem", "s12"⟩ 3) (.loc ⟨"q_rem", "s13"⟩ 0)) ⟨"order", 3⟩ [(0, (.prim ⟨"q_rem", "s14"⟩ .sub (.loc ⟨"q_rem", "s15"⟩ 1) (.loc ⟨"q_rem", "s16"⟩ 4))), (1, (.prim ⟨"q_rem", "s17"⟩ .sub (.loc ⟨"q_rem", "s18"⟩ 1) (.loc ⟨"q_rem", "s19"⟩ 4))), (2, (.loc ⟨"q_rem", "s20"⟩ 1))] none))), (1, (.letIn ⟨"q_rem", "s21"⟩ (.call ⟨"q_rem", "s22"⟩ 10 [(.loc ⟨"q_rem", "s23"⟩ 1), (.prim ⟨"q_rem", "s24"⟩ .add (.loc ⟨"q_rem", "s25"⟩ 2) (.loc ⟨"q_rem", "s26"⟩ 2))]) (.caseOf ⟨"q_rem", "s27"⟩ (.prim ⟨"q_rem", "s28"⟩ .compare (.loc ⟨"q_rem", "s29"⟩ 3) (.loc ⟨"q_rem", "s30"⟩ 0)) ⟨"order", 3⟩ [(0, (.prim ⟨"q_rem", "s31"⟩ .sub (.loc ⟨"q_rem", "s32"⟩ 1) (.loc ⟨"q_rem", "s33"⟩ 4))), (1, (.prim ⟨"q_rem", "s34"⟩ .sub (.loc ⟨"q_rem", "s35"⟩ 1) (.loc ⟨"q_rem", "s36"⟩ 4))), (2, (.loc ⟨"q_rem", "s37"⟩ 1))] none))), (2, (.loc ⟨"q_rem", "s38"⟩ 1))] none)
++
++def «definition_q_rem» : Def := ⟨"q_rem", 2, .plain «body_q_rem»⟩
++
++-- main(x)
++
++def «body_main» : Expr :=
++  (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.call ⟨"main", "s2"⟩ 8 [(.len ⟨"main", "s3"⟩ (.loc ⟨"main", "s4"⟩ 0)), (.lit ⟨"main", "s5"⟩ (.nat 2))]) (.lit ⟨"main", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s7"⟩ (.nat 0))), (1, (.letIn ⟨"main", "s8"⟩ (.get ⟨"main", "s9"⟩ (.loc ⟨"main", "s10"⟩ 1) (.lit ⟨"main", "s11"⟩ (.nat 0))) (.caseOf ⟨"main", "s12"⟩ (.prim ⟨"main", "s13"⟩ .compare (.call ⟨"main", "s14"⟩ 15 [(.loc ⟨"main", "s15"⟩ 0)]) (.lit ⟨"main", "s16"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"main", "s17"⟩ (.nat 0))), (1, (.call ⟨"main", "s18"⟩ 49 [(.loc ⟨"main", "s19"⟩ 1), (.get ⟨"main", "s20"⟩ (.loc ⟨"main", "s21"⟩ 3) (.lit ⟨"main", "s22"⟩ (.nat 1)))])), (2, (.lit ⟨"main", "s23"⟩ (.nat 0)))] none))), (2, (.lit ⟨"main", "s24"⟩ (.nat 0)))] none)
++
++def «definition_main» : Def := ⟨"main", 1, .plain «body_main»⟩
++
++-- f_valid(a)
++
++def «body_f_valid» : Expr :=
++  (.caseOf ⟨"f_valid", "s0"⟩ (.prim ⟨"f_valid", "s1"⟩ .compare (.call ⟨"f_valid", "s2"⟩ 8 [(.len ⟨"f_valid", "s3"⟩ (.loc ⟨"f_valid", "s4"⟩ 0)), (.lit ⟨"f_valid", "s5"⟩ (.nat 0))]) (.lit ⟨"f_valid", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_valid", "s7"⟩ (.prim ⟨"f_valid", "s8"⟩ .compare (.call ⟨"f_valid", "s9"⟩ 8 [(.len ⟨"f_valid", "s10"⟩ (.loc ⟨"f_valid", "s11"⟩ 1)), (.lit ⟨"f_valid", "s12"⟩ (.nat 2))]) (.lit ⟨"f_valid", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s14"⟩ (.nat 0))), (1, (.caseOf ⟨"f_valid", "s15"⟩ (.prim ⟨"f_valid", "s16"⟩ .compare (.call ⟨"f_valid", "s17"⟩ 52 [(.get ⟨"f_valid", "s18"⟩ (.loc ⟨"f_valid", "s19"⟩ 2) (.lit ⟨"f_valid", "s20"⟩ (.nat 0)))]) (.lit ⟨"f_valid", "s21"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s22"⟩ (.nat 0))), (1, (.caseOf ⟨"f_valid", "s23"⟩ (.prim ⟨"f_valid", "s24"⟩ .compare (.call ⟨"f_valid", "s25"⟩ 12 [(.get ⟨"f_valid", "s26"⟩ (.loc ⟨"f_valid", "s27"⟩ 3) (.lit ⟨"f_valid", "s28"⟩ (.nat 1)))]) (.lit ⟨"f_valid", "s29"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s30"⟩ (.nat 0))), (1, (.caseOf ⟨"f_valid", "s31"⟩ (.prim ⟨"f_valid", "s32"⟩ .compare (.call ⟨"f_valid", "s33"⟩ 8 [(.len ⟨"f_valid", "s34"⟩ (.get ⟨"f_valid", "s35"⟩ (.loc ⟨"f_valid", "s36"⟩ 4) (.lit ⟨"f_valid", "s37"⟩ (.nat 1)))), (.lit ⟨"f_valid", "s38"⟩ (.nat 0))]) (.lit ⟨"f_valid", "s39"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s40"⟩ (.nat 1))), (1, (.caseOf ⟨"f_valid", "s41"⟩ (.prim ⟨"f_valid", "s42"⟩ .compare (.call ⟨"f_valid", "s43"⟩ 50 [(.caseOf ⟨"f_valid", "s44"⟩ (.prim ⟨"f_valid", "s45"⟩ .compare (.call ⟨"f_valid", "s46"⟩ 0 [(.get ⟨"f_valid", "s47"⟩ (.loc ⟨"f_valid", "s48"⟩ 5) (.lit ⟨"f_valid", "s49"⟩ (.nat 0)))]) (.lit ⟨"f_valid", "s50"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s51"⟩ (.nat 0))), (1, (.lit ⟨"f_valid", "s52"⟩ (.nat 1))), (2, (.lit ⟨"f_valid", "s53"⟩ (.nat 0)))] none)]) (.lit ⟨"f_valid", "s54"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s55"⟩ (.nat 1))), (1, (.lit ⟨"f_valid", "s56"⟩ (.nat 0))), (2, (.lit ⟨"f_valid", "s57"⟩ (.nat 1)))] none)), (2, (.lit ⟨"f_valid", "s58"⟩ (.nat 1)))] none)), (2, (.lit ⟨"f_valid", "s59"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_valid", "s60"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_valid", "s61"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_valid", "s62"⟩ (.nat 1))), (2, (.caseOf ⟨"f_valid", "s63"⟩ (.prim ⟨"f_valid", "s64"⟩ .compare (.call ⟨"f_valid", "s65"⟩ 8 [(.len ⟨"f_valid", "s66"⟩ (.loc ⟨"f_valid", "s67"⟩ 1)), (.lit ⟨"f_valid", "s68"⟩ (.nat 2))]) (.lit ⟨"f_valid", "s69"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s70"⟩ (.nat 0))), (1, (.caseOf ⟨"f_valid", "s71"⟩ (.prim ⟨"f_valid", "s72"⟩ .compare (.call ⟨"f_valid", "s73"⟩ 52 [(.get ⟨"f_valid", "s74"⟩ (.loc ⟨"f_valid", "s75"⟩ 2) (.lit ⟨"f_valid", "s76"⟩ (.nat 0)))]) (.lit ⟨"f_valid", "s77"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s78"⟩ (.nat 0))), (1, (.caseOf ⟨"f_valid", "s79"⟩ (.prim ⟨"f_valid", "s80"⟩ .compare (.call ⟨"f_valid", "s81"⟩ 12 [(.get ⟨"f_valid", "s82"⟩ (.loc ⟨"f_valid", "s83"⟩ 3) (.lit ⟨"f_valid", "s84"⟩ (.nat 1)))]) (.lit ⟨"f_valid", "s85"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s86"⟩ (.nat 0))), (1, (.caseOf ⟨"f_valid", "s87"⟩ (.prim ⟨"f_valid", "s88"⟩ .compare (.call ⟨"f_valid", "s89"⟩ 8 [(.len ⟨"f_valid", "s90"⟩ (.get ⟨"f_valid", "s91"⟩ (.loc ⟨"f_valid", "s92"⟩ 4) (.lit ⟨"f_valid", "s93"⟩ (.nat 1)))), (.lit ⟨"f_valid", "s94"⟩ (.nat 0))]) (.lit ⟨"f_valid", "s95"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s96"⟩ (.nat 1))), (1, (.caseOf ⟨"f_valid", "s97"⟩ (.prim ⟨"f_valid", "s98"⟩ .compare (.call ⟨"f_valid", "s99"⟩ 50 [(.caseOf ⟨"f_valid", "s100"⟩ (.prim ⟨"f_valid", "s101"⟩ .compare (.call ⟨"f_valid", "s102"⟩ 0 [(.get ⟨"f_valid", "s103"⟩ (.loc ⟨"f_valid", "s104"⟩ 5) (.lit ⟨"f_valid", "s105"⟩ (.nat 0)))]) (.lit ⟨"f_valid", "s106"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s107"⟩ (.nat 0))), (1, (.lit ⟨"f_valid", "s108"⟩ (.nat 1))), (2, (.lit ⟨"f_valid", "s109"⟩ (.nat 0)))] none)]) (.lit ⟨"f_valid", "s110"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_valid", "s111"⟩ (.nat 1))), (1, (.lit ⟨"f_valid", "s112"⟩ (.nat 0))), (2, (.lit ⟨"f_valid", "s113"⟩ (.nat 1)))] none)), (2, (.lit ⟨"f_valid", "s114"⟩ (.nat 1)))] none)), (2, (.lit ⟨"f_valid", "s115"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_valid", "s116"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_valid", "s117"⟩ (.nat 0)))] none))] none)
++
++def «definition_f_valid» : Def := ⟨"f_valid", 1, .plain «body_f_valid»⟩
++
++-- f_len(a)
++
++def «body_f_len» : Expr :=
++  (.caseOf ⟨"f_len", "s0"⟩ (.prim ⟨"f_len", "s1"⟩ .compare (.call ⟨"f_len", "s2"⟩ 8 [(.len ⟨"f_len", "s3"⟩ (.loc ⟨"f_len", "s4"⟩ 0)), (.lit ⟨"f_len", "s5"⟩ (.nat 0))]) (.lit ⟨"f_len", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.prim ⟨"f_len", "s7"⟩ .add (.lit ⟨"f_len", "s8"⟩ (.nat 1)) (.call ⟨"f_len", "s9"⟩ 13 [(.get ⟨"f_len", "s10"⟩ (.loc ⟨"f_len", "s11"⟩ 1) (.lit ⟨"f_len", "s12"⟩ (.nat 1)))]))), (1, (.lit ⟨"f_len", "s13"⟩ (.nat 0))), (2, (.prim ⟨"f_len", "s14"⟩ .add (.lit ⟨"f_len", "s15"⟩ (.nat 1)) (.call ⟨"f_len", "s16"⟩ 13 [(.get ⟨"f_len", "s17"⟩ (.loc ⟨"f_len", "s18"⟩ 1) (.lit ⟨"f_len", "s19"⟩ (.nat 1)))])))] none)
++
++def «definition_f_len» : Def := ⟨"f_len", 1, .plain «body_f_len»⟩
++
++-- f_top(a)
++
++def «body_f_top» : Expr :=
++  (.caseOf ⟨"f_top", "s0"⟩ (.prim ⟨"f_top", "s1"⟩ .compare (.call ⟨"f_top", "s2"⟩ 8 [(.len ⟨"f_top", "s3"⟩ (.get ⟨"f_top", "s4"⟩ (.loc ⟨"f_top", "s5"⟩ 0) (.lit ⟨"f_top", "s6"⟩ (.nat 1)))), (.lit ⟨"f_top", "s7"⟩ (.nat 0))]) (.lit ⟨"f_top", "s8"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_top", "s9"⟩ 14 [(.get ⟨"f_top", "s10"⟩ (.loc ⟨"f_top", "s11"⟩ 1) (.lit ⟨"f_top", "s12"⟩ (.nat 1)))])), (1, (.get ⟨"f_top", "s13"⟩ (.loc ⟨"f_top", "s14"⟩ 1) (.lit ⟨"f_top", "s15"⟩ (.nat 0)))), (2, (.call ⟨"f_top", "s16"⟩ 14 [(.get ⟨"f_top", "s17"⟩ (.loc ⟨"f_top", "s18"⟩ 1) (.lit ⟨"f_top", "s19"⟩ (.nat 1)))]))] none)
++
++def «definition_f_top» : Def := ⟨"f_top", 1, .plain «body_f_top»⟩
++
++-- f_monic(a)
++
++def «body_f_monic» : Expr :=
++  (.caseOf ⟨"f_monic", "s0"⟩ (.prim ⟨"f_monic", "s1"⟩ .compare (.call ⟨"f_monic", "s2"⟩ 12 [(.loc ⟨"f_monic", "s3"⟩ 0)]) (.lit ⟨"f_monic", "s4"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_monic", "s5"⟩ (.nat 0))), (1, (.caseOf ⟨"f_monic", "s6"⟩ (.prim ⟨"f_monic", "s7"⟩ .compare (.call ⟨"f_monic", "s8"⟩ 50 [(.caseOf ⟨"f_monic", "s9"⟩ (.prim ⟨"f_monic", "s10"⟩ .compare (.call ⟨"f_monic", "s11"⟩ 8 [(.len ⟨"f_monic", "s12"⟩ (.loc ⟨"f_monic", "s13"⟩ 1)), (.lit ⟨"f_monic", "s14"⟩ (.nat 0))]) (.lit ⟨"f_monic", "s15"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_monic", "s16"⟩ (.nat 1))), (1, (.lit ⟨"f_monic", "s17"⟩ (.nat 0))), (2, (.lit ⟨"f_monic", "s18"⟩ (.nat 1)))] none)]) (.lit ⟨"f_monic", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_monic", "s20"⟩ (.nat 0))), (1, (.caseOf ⟨"f_monic", "s21"⟩ (.prim ⟨"f_monic", "s22"⟩ .compare (.call ⟨"f_monic", "s23"⟩ 50 [(.caseOf ⟨"f_monic", "s24"⟩ (.prim ⟨"f_monic", "s25"⟩ .compare (.call ⟨"f_monic", "s26"⟩ 8 [(.len ⟨"f_monic", "s27"⟩ (.get ⟨"f_monic", "s28"⟩ (.loc ⟨"f_monic", "s29"⟩ 2) (.lit ⟨"f_monic", "s30"⟩ (.nat 1)))), (.lit ⟨"f_monic", "s31"⟩ (.nat 0))]) (.lit ⟨"f_monic", "s32"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_monic", "s33"⟩ (.nat 1))), (1, (.lit ⟨"f_monic", "s34"⟩ (.nat 0))), (2, (.lit ⟨"f_monic", "s35"⟩ (.nat 1)))] none)]) (.lit ⟨"f_monic", "s36"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_monic", "s37"⟩ (.nat 0))), (1, (.call ⟨"f_monic", "s38"⟩ 51 [(.call ⟨"f_monic", "s39"⟩ 3 [(.call ⟨"f_monic", "s40"⟩ 14 [(.loc ⟨"f_monic", "s41"⟩ 3)]), (.cas ⟨"f_monic", "s42"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_monic", "s43"⟩ (.nat 1)))])])), (2, (.lit ⟨"f_monic", "s44"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_monic", "s45"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_monic", "s46"⟩ (.nat 0)))] none)
++
++def «definition_f_monic» : Def := ⟨"f_monic", 1, .plain «body_f_monic»⟩
++
++-- f_cons(a, b)
++
++def «body_f_cons» : Expr :=
++  (.caseOf ⟨"f_cons", "s0"⟩ (.prim ⟨"f_cons", "s1"⟩ .compare (.call ⟨"f_cons", "s2"⟩ 50 [(.caseOf ⟨"f_cons", "s3"⟩ (.prim ⟨"f_cons", "s4"⟩ .compare (.call ⟨"f_cons", "s5"⟩ 8 [(.len ⟨"f_cons", "s6"⟩ (.loc ⟨"f_cons", "s7"⟩ 1)), (.lit ⟨"f_cons", "s8"⟩ (.nat 0))]) (.lit ⟨"f_cons", "s9"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_cons", "s10"⟩ (.nat 0))), (1, (.caseOf ⟨"f_cons", "s11"⟩ (.prim ⟨"f_cons", "s12"⟩ .compare (.call ⟨"f_cons", "s13"⟩ 50 [(.caseOf ⟨"f_cons", "s14"⟩ (.prim ⟨"f_cons", "s15"⟩ .compare (.call ⟨"f_cons", "s16"⟩ 0 [(.loc ⟨"f_cons", "s17"⟩ 1)]) (.lit ⟨"f_cons", "s18"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_cons", "s19"⟩ (.nat 0))), (1, (.lit ⟨"f_cons", "s20"⟩ (.nat 1))), (2, (.lit ⟨"f_cons", "s21"⟩ (.nat 0)))] none)]) (.lit ⟨"f_cons", "s22"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_cons", "s23"⟩ (.nat 0))), (1, (.lit ⟨"f_cons", "s24"⟩ (.nat 1))), (2, (.lit ⟨"f_cons", "s25"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_cons", "s26"⟩ (.nat 0)))] none)]) (.lit ⟨"f_cons", "s27"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.tup ⟨"f_cons", "s28"⟩ [(.loc ⟨"f_cons", "s29"⟩ 1), (.loc ⟨"f_cons", "s30"⟩ 2)])), (1, (.lit ⟨"f_cons", "s31"⟩ (.tuple []))), (2, (.tup ⟨"f_cons", "s32"⟩ [(.loc ⟨"f_cons", "s33"⟩ 1), (.loc ⟨"f_cons", "s34"⟩ 2)]))] none)
++
++def «definition_f_cons» : Def := ⟨"f_cons", 2, .plain «body_f_cons»⟩
++
++-- f_add(a, b)
++
++def «body_f_add» : Expr :=
++  (.caseOf ⟨"f_add", "s0"⟩ (.prim ⟨"f_add", "s1"⟩ .compare (.call ⟨"f_add", "s2"⟩ 8 [(.len ⟨"f_add", "s3"⟩ (.loc ⟨"f_add", "s4"⟩ 0)), (.lit ⟨"f_add", "s5"⟩ (.nat 0))]) (.lit ⟨"f_add", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_add", "s7"⟩ (.prim ⟨"f_add", "s8"⟩ .compare (.call ⟨"f_add", "s9"⟩ 8 [(.len ⟨"f_add", "s10"⟩ (.loc ⟨"f_add", "s11"⟩ 2)), (.lit ⟨"f_add", "s12"⟩ (.nat 0))]) (.lit ⟨"f_add", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_add", "s14"⟩ 16 [(.call ⟨"f_add", "s15"⟩ 2 [(.get ⟨"f_add", "s16"⟩ (.loc ⟨"f_add", "s17"⟩ 2) (.lit ⟨"f_add", "s18"⟩ (.nat 0))), (.get ⟨"f_add", "s19"⟩ (.loc ⟨"f_add", "s20"⟩ 3) (.lit ⟨"f_add", "s21"⟩ (.nat 0)))]), (.call ⟨"f_add", "s22"⟩ 17 [(.get ⟨"f_add", "s23"⟩ (.loc ⟨"f_add", "s24"⟩ 2) (.lit ⟨"f_add", "s25"⟩ (.nat 1))), (.get ⟨"f_add", "s26"⟩ (.loc ⟨"f_add", "s27"⟩ 3) (.lit ⟨"f_add", "s28"⟩ (.nat 1)))])])), (1, (.loc ⟨"f_add", "s29"⟩ 2)), (2, (.call ⟨"f_add", "s30"⟩ 16 [(.call ⟨"f_add", "s31"⟩ 2 [(.get ⟨"f_add", "s32"⟩ (.loc ⟨"f_add", "s33"⟩ 2) (.lit ⟨"f_add", "s34"⟩ (.nat 0))), (.get ⟨"f_add", "s35"⟩ (.loc ⟨"f_add", "s36"⟩ 3) (.lit ⟨"f_add", "s37"⟩ (.nat 0)))]), (.call ⟨"f_add", "s38"⟩ 17 [(.get ⟨"f_add", "s39"⟩ (.loc ⟨"f_add", "s40"⟩ 2) (.lit ⟨"f_add", "s41"⟩ (.nat 1))), (.get ⟨"f_add", "s42"⟩ (.loc ⟨"f_add", "s43"⟩ 3) (.lit ⟨"f_add", "s44"⟩ (.nat 1)))])]))] none)), (1, (.loc ⟨"f_add", "s45"⟩ 2)), (2, (.caseOf ⟨"f_add", "s46"⟩ (.prim ⟨"f_add", "s47"⟩ .compare (.call ⟨"f_add", "s48"⟩ 8 [(.len ⟨"f_add", "s49"⟩ (.loc ⟨"f_add", "s50"⟩ 2)), (.lit ⟨"f_add", "s51"⟩ (.nat 0))]) (.lit ⟨"f_add", "s52"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_add", "s53"⟩ 16 [(.call ⟨"f_add", "s54"⟩ 2 [(.get ⟨"f_add", "s55"⟩ (.loc ⟨"f_add", "s56"⟩ 2) (.lit ⟨"f_add", "s57"⟩ (.nat 0))), (.get ⟨"f_add", "s58"⟩ (.loc ⟨"f_add", "s59"⟩ 3) (.lit ⟨"f_add", "s60"⟩ (.nat 0)))]), (.call ⟨"f_add", "s61"⟩ 17 [(.get ⟨"f_add", "s62"⟩ (.loc ⟨"f_add", "s63"⟩ 2) (.lit ⟨"f_add", "s64"⟩ (.nat 1))), (.get ⟨"f_add", "s65"⟩ (.loc ⟨"f_add", "s66"⟩ 3) (.lit ⟨"f_add", "s67"⟩ (.nat 1)))])])), (1, (.loc ⟨"f_add", "s68"⟩ 2)), (2, (.call ⟨"f_add", "s69"⟩ 16 [(.call ⟨"f_add", "s70"⟩ 2 [(.get ⟨"f_add", "s71"⟩ (.loc ⟨"f_add", "s72"⟩ 2) (.lit ⟨"f_add", "s73"⟩ (.nat 0))), (.get ⟨"f_add", "s74"⟩ (.loc ⟨"f_add", "s75"⟩ 3) (.lit ⟨"f_add", "s76"⟩ (.nat 0)))]), (.call ⟨"f_add", "s77"⟩ 17 [(.get ⟨"f_add", "s78"⟩ (.loc ⟨"f_add", "s79"⟩ 2) (.lit ⟨"f_add", "s80"⟩ (.nat 1))), (.get ⟨"f_add", "s81"⟩ (.loc ⟨"f_add", "s82"⟩ 3) (.lit ⟨"f_add", "s83"⟩ (.nat 1)))])]))] none))] none)
++
++def «definition_f_add» : Def := ⟨"f_add", 2, .plain «body_f_add»⟩
++
++-- f_scale(a, b)
++
++def «body_f_scale» : Expr :=
++  (.caseOf ⟨"f_scale", "s0"⟩ (.prim ⟨"f_scale", "s1"⟩ .compare (.call ⟨"f_scale", "s2"⟩ 8 [(.len ⟨"f_scale", "s3"⟩ (.loc ⟨"f_scale", "s4"⟩ 0)), (.lit ⟨"f_scale", "s5"⟩ (.nat 0))]) (.lit ⟨"f_scale", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_scale", "s7"⟩ (.prim ⟨"f_scale", "s8"⟩ .compare (.call ⟨"f_scale", "s9"⟩ 50 [(.caseOf ⟨"f_scale", "s10"⟩ (.prim ⟨"f_scale", "s11"⟩ .compare (.call ⟨"f_scale", "s12"⟩ 0 [(.loc ⟨"f_scale", "s13"⟩ 2)]) (.lit ⟨"f_scale", "s14"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_scale", "s15"⟩ (.nat 0))), (1, (.lit ⟨"f_scale", "s16"⟩ (.nat 1))), (2, (.lit ⟨"f_scale", "s17"⟩ (.nat 0)))] none)]) (.lit ⟨"f_scale", "s18"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.tup ⟨"f_scale", "s19"⟩ [(.call ⟨"f_scale", "s20"⟩ 7 [(.get ⟨"f_scale", "s21"⟩ (.loc ⟨"f_scale", "s22"⟩ 2) (.lit ⟨"f_scale", "s23"⟩ (.nat 0))), (.loc ⟨"f_scale", "s24"⟩ 3)]), (.call ⟨"f_scale", "s25"⟩ 18 [(.get ⟨"f_scale", "s26"⟩ (.loc ⟨"f_scale", "s27"⟩ 2) (.lit ⟨"f_scale", "s28"⟩ (.nat 1))), (.loc ⟨"f_scale", "s29"⟩ 3)])])), (1, (.lit ⟨"f_scale", "s30"⟩ (.tuple []))), (2, (.tup ⟨"f_scale", "s31"⟩ [(.call ⟨"f_scale", "s32"⟩ 7 [(.get ⟨"f_scale", "s33"⟩ (.loc ⟨"f_scale", "s34"⟩ 2) (.lit ⟨"f_scale", "s35"⟩ (.nat 0))), (.loc ⟨"f_scale", "s36"⟩ 3)]), (.call ⟨"f_scale", "s37"⟩ 18 [(.get ⟨"f_scale", "s38"⟩ (.loc ⟨"f_scale", "s39"⟩ 2) (.lit ⟨"f_scale", "s40"⟩ (.nat 1))), (.loc ⟨"f_scale", "s41"⟩ 3)])]))] none)), (1, (.lit ⟨"f_scale", "s42"⟩ (.tuple []))), (2, (.caseOf ⟨"f_scale", "s43"⟩ (.prim ⟨"f_scale", "s44"⟩ .compare (.call ⟨"f_scale", "s45"⟩ 50 [(.caseOf ⟨"f_scale", "s46"⟩ (.prim ⟨"f_scale", "s47"⟩ .compare (.call ⟨"f_scale", "s48"⟩ 0 [(.loc ⟨"f_scale", "s49"⟩ 2)]) (.lit ⟨"f_scale", "s50"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_scale", "s51"⟩ (.nat 0))), (1, (.lit ⟨"f_scale", "s52"⟩ (.nat 1))), (2, (.lit ⟨"f_scale", "s53"⟩ (.nat 0)))] none)]) (.lit ⟨"f_scale", "s54"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.tup ⟨"f_scale", "s55"⟩ [(.call ⟨"f_scale", "s56"⟩ 7 [(.get ⟨"f_scale", "s57"⟩ (.loc ⟨"f_scale", "s58"⟩ 2) (.lit ⟨"f_scale", "s59"⟩ (.nat 0))), (.loc ⟨"f_scale", "s60"⟩ 3)]), (.call ⟨"f_scale", "s61"⟩ 18 [(.get ⟨"f_scale", "s62"⟩ (.loc ⟨"f_scale", "s63"⟩ 2) (.lit ⟨"f_scale", "s64"⟩ (.nat 1))), (.loc ⟨"f_scale", "s65"⟩ 3)])])), (1, (.lit ⟨"f_scale", "s66"⟩ (.tuple []))), (2, (.tup ⟨"f_scale", "s67"⟩ [(.call ⟨"f_scale", "s68"⟩ 7 [(.get ⟨"f_scale", "s69"⟩ (.loc ⟨"f_scale", "s70"⟩ 2) (.lit ⟨"f_scale", "s71"⟩ (.nat 0))), (.loc ⟨"f_scale", "s72"⟩ 3)]), (.call ⟨"f_scale", "s73"⟩ 18 [(.get ⟨"f_scale", "s74"⟩ (.loc ⟨"f_scale", "s75"⟩ 2) (.lit ⟨"f_scale", "s76"⟩ (.nat 1))), (.loc ⟨"f_scale", "s77"⟩ 3)])]))] none))] none)
++
++def «definition_f_scale» : Def := ⟨"f_scale", 2, .plain «body_f_scale»⟩
++
++-- f_mul(a, b)
++
++def «body_f_mul» : Expr :=
++  (.caseOf ⟨"f_mul", "s0"⟩ (.prim ⟨"f_mul", "s1"⟩ .compare (.call ⟨"f_mul", "s2"⟩ 8 [(.len ⟨"f_mul", "s3"⟩ (.loc ⟨"f_mul", "s4"⟩ 0)), (.lit ⟨"f_mul", "s5"⟩ (.nat 0))]) (.lit ⟨"f_mul", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_mul", "s7"⟩ (.prim ⟨"f_mul", "s8"⟩ .compare (.call ⟨"f_mul", "s9"⟩ 8 [(.len ⟨"f_mul", "s10"⟩ (.loc ⟨"f_mul", "s11"⟩ 2)), (.lit ⟨"f_mul", "s12"⟩ (.nat 0))]) (.lit ⟨"f_mul", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_mul", "s14"⟩ 17 [(.call ⟨"f_mul", "s15"⟩ 18 [(.loc ⟨"f_mul", "s16"⟩ 3), (.get ⟨"f_mul", "s17"⟩ (.loc ⟨"f_mul", "s18"⟩ 2) (.lit ⟨"f_mul", "s19"⟩ (.nat 0)))]), (.call ⟨"f_mul", "s20"⟩ 16 [(.cas ⟨"f_mul", "s21"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_mul", "s22"⟩ (.nat 0))), (.call ⟨"f_mul", "s23"⟩ 19 [(.get ⟨"f_mul", "s24"⟩ (.loc ⟨"f_mul", "s25"⟩ 2) (.lit ⟨"f_mul", "s26"⟩ (.nat 1))), (.loc ⟨"f_mul", "s27"⟩ 3)])])])), (1, (.lit ⟨"f_mul", "s28"⟩ (.tuple []))), (2, (.call ⟨"f_mul", "s29"⟩ 17 [(.call ⟨"f_mul", "s30"⟩ 18 [(.loc ⟨"f_mul", "s31"⟩ 3), (.get ⟨"f_mul", "s32"⟩ (.loc ⟨"f_mul", "s33"⟩ 2) (.lit ⟨"f_mul", "s34"⟩ (.nat 0)))]), (.call ⟨"f_mul", "s35"⟩ 16 [(.cas ⟨"f_mul", "s36"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_mul", "s37"⟩ (.nat 0))), (.call ⟨"f_mul", "s38"⟩ 19 [(.get ⟨"f_mul", "s39"⟩ (.loc ⟨"f_mul", "s40"⟩ 2) (.lit ⟨"f_mul", "s41"⟩ (.nat 1))), (.loc ⟨"f_mul", "s42"⟩ 3)])])]))] none)), (1, (.lit ⟨"f_mul", "s43"⟩ (.tuple []))), (2, (.caseOf ⟨"f_mul", "s44"⟩ (.prim ⟨"f_mul", "s45"⟩ .compare (.call ⟨"f_mul", "s46"⟩ 8 [(.len ⟨"f_mul", "s47"⟩ (.loc ⟨"f_mul", "s48"⟩ 2)), (.lit ⟨"f_mul", "s49"⟩ (.nat 0))]) (.lit ⟨"f_mul", "s50"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_mul", "s51"⟩ 17 [(.call ⟨"f_mul", "s52"⟩ 18 [(.loc ⟨"f_mul", "s53"⟩ 3), (.get ⟨"f_mul", "s54"⟩ (.loc ⟨"f_mul", "s55"⟩ 2) (.lit ⟨"f_mul", "s56"⟩ (.nat 0)))]), (.call ⟨"f_mul", "s57"⟩ 16 [(.cas ⟨"f_mul", "s58"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_mul", "s59"⟩ (.nat 0))), (.call ⟨"f_mul", "s60"⟩ 19 [(.get ⟨"f_mul", "s61"⟩ (.loc ⟨"f_mul", "s62"⟩ 2) (.lit ⟨"f_mul", "s63"⟩ (.nat 1))), (.loc ⟨"f_mul", "s64"⟩ 3)])])])), (1, (.lit ⟨"f_mul", "s65"⟩ (.tuple []))), (2, (.call ⟨"f_mul", "s66"⟩ 17 [(.call ⟨"f_mul", "s67"⟩ 18 [(.loc ⟨"f_mul", "s68"⟩ 3), (.get ⟨"f_mul", "s69"⟩ (.loc ⟨"f_mul", "s70"⟩ 2) (.lit ⟨"f_mul", "s71"⟩ (.nat 0)))]), (.call ⟨"f_mul", "s72"⟩ 16 [(.cas ⟨"f_mul", "s73"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_mul", "s74"⟩ (.nat 0))), (.call ⟨"f_mul", "s75"⟩ 19 [(.get ⟨"f_mul", "s76"⟩ (.loc ⟨"f_mul", "s77"⟩ 2) (.lit ⟨"f_mul", "s78"⟩ (.nat 1))), (.loc ⟨"f_mul", "s79"⟩ 3)])])]))] none))] none)
++
++def «definition_f_mul» : Def := ⟨"f_mul", 2, .plain «body_f_mul»⟩
++
++-- f_eq(a, b)
++
++def «body_f_eq» : Expr :=
++  (.caseOf ⟨"f_eq", "s0"⟩ (.prim ⟨"f_eq", "s1"⟩ .compare (.call ⟨"f_eq", "s2"⟩ 8 [(.len ⟨"f_eq", "s3"⟩ (.loc ⟨"f_eq", "s4"⟩ 0)), (.lit ⟨"f_eq", "s5"⟩ (.nat 0))]) (.lit ⟨"f_eq", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_eq", "s7"⟩ (.prim ⟨"f_eq", "s8"⟩ .compare (.call ⟨"f_eq", "s9"⟩ 8 [(.len ⟨"f_eq", "s10"⟩ (.loc ⟨"f_eq", "s11"⟩ 2)), (.lit ⟨"f_eq", "s12"⟩ (.nat 0))]) (.lit ⟨"f_eq", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_eq", "s14"⟩ (.prim ⟨"f_eq", "s15"⟩ .compare (.call ⟨"f_eq", "s16"⟩ 51 [(.call ⟨"f_eq", "s17"⟩ 3 [(.get ⟨"f_eq", "s18"⟩ (.loc ⟨"f_eq", "s19"⟩ 2) (.lit ⟨"f_eq", "s20"⟩ (.nat 0))), (.get ⟨"f_eq", "s21"⟩ (.loc ⟨"f_eq", "s22"⟩ 3) (.lit ⟨"f_eq", "s23"⟩ (.nat 0)))])]) (.lit ⟨"f_eq", "s24"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eq", "s25"⟩ (.nat 0))), (1, (.call ⟨"f_eq", "s26"⟩ 20 [(.get ⟨"f_eq", "s27"⟩ (.loc ⟨"f_eq", "s28"⟩ 3) (.lit ⟨"f_eq", "s29"⟩ (.nat 1))), (.get ⟨"f_eq", "s30"⟩ (.loc ⟨"f_eq", "s31"⟩ 4) (.lit ⟨"f_eq", "s32"⟩ (.nat 1)))])), (2, (.lit ⟨"f_eq", "s33"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_eq", "s34"⟩ (.nat 0))), (2, (.caseOf ⟨"f_eq", "s35"⟩ (.prim ⟨"f_eq", "s36"⟩ .compare (.call ⟨"f_eq", "s37"⟩ 51 [(.call ⟨"f_eq", "s38"⟩ 3 [(.get ⟨"f_eq", "s39"⟩ (.loc ⟨"f_eq", "s40"⟩ 2) (.lit ⟨"f_eq", "s41"⟩ (.nat 0))), (.get ⟨"f_eq", "s42"⟩ (.loc ⟨"f_eq", "s43"⟩ 3) (.lit ⟨"f_eq", "s44"⟩ (.nat 0)))])]) (.lit ⟨"f_eq", "s45"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eq", "s46"⟩ (.nat 0))), (1, (.call ⟨"f_eq", "s47"⟩ 20 [(.get ⟨"f_eq", "s48"⟩ (.loc ⟨"f_eq", "s49"⟩ 3) (.lit ⟨"f_eq", "s50"⟩ (.nat 1))), (.get ⟨"f_eq", "s51"⟩ (.loc ⟨"f_eq", "s52"⟩ 4) (.lit ⟨"f_eq", "s53"⟩ (.nat 1)))])), (2, (.lit ⟨"f_eq", "s54"⟩ (.nat 0)))] none))] none)), (1, (.call ⟨"f_eq", "s55"⟩ 8 [(.len ⟨"f_eq", "s56"⟩ (.loc ⟨"f_eq", "s57"⟩ 2)), (.lit ⟨"f_eq", "s58"⟩ (.nat 0))])), (2, (.caseOf ⟨"f_eq", "s59"⟩ (.prim ⟨"f_eq", "s60"⟩ .compare (.call ⟨"f_eq", "s61"⟩ 8 [(.len ⟨"f_eq", "s62"⟩ (.loc ⟨"f_eq", "s63"⟩ 2)), (.lit ⟨"f_eq", "s64"⟩ (.nat 0))]) (.lit ⟨"f_eq", "s65"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_eq", "s66"⟩ (.prim ⟨"f_eq", "s67"⟩ .compare (.call ⟨"f_eq", "s68"⟩ 51 [(.call ⟨"f_eq", "s69"⟩ 3 [(.get ⟨"f_eq", "s70"⟩ (.loc ⟨"f_eq", "s71"⟩ 2) (.lit ⟨"f_eq", "s72"⟩ (.nat 0))), (.get ⟨"f_eq", "s73"⟩ (.loc ⟨"f_eq", "s74"⟩ 3) (.lit ⟨"f_eq", "s75"⟩ (.nat 0)))])]) (.lit ⟨"f_eq", "s76"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eq", "s77"⟩ (.nat 0))), (1, (.call ⟨"f_eq", "s78"⟩ 20 [(.get ⟨"f_eq", "s79"⟩ (.loc ⟨"f_eq", "s80"⟩ 3) (.lit ⟨"f_eq", "s81"⟩ (.nat 1))), (.get ⟨"f_eq", "s82"⟩ (.loc ⟨"f_eq", "s83"⟩ 4) (.lit ⟨"f_eq", "s84"⟩ (.nat 1)))])), (2, (.lit ⟨"f_eq", "s85"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_eq", "s86"⟩ (.nat 0))), (2, (.caseOf ⟨"f_eq", "s87"⟩ (.prim ⟨"f_eq", "s88"⟩ .compare (.call ⟨"f_eq", "s89"⟩ 51 [(.call ⟨"f_eq", "s90"⟩ 3 [(.get ⟨"f_eq", "s91"⟩ (.loc ⟨"f_eq", "s92"⟩ 2) (.lit ⟨"f_eq", "s93"⟩ (.nat 0))), (.get ⟨"f_eq", "s94"⟩ (.loc ⟨"f_eq", "s95"⟩ 3) (.lit ⟨"f_eq", "s96"⟩ (.nat 0)))])]) (.lit ⟨"f_eq", "s97"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eq", "s98"⟩ (.nat 0))), (1, (.call ⟨"f_eq", "s99"⟩ 20 [(.get ⟨"f_eq", "s100"⟩ (.loc ⟨"f_eq", "s101"⟩ 3) (.lit ⟨"f_eq", "s102"⟩ (.nat 1))), (.get ⟨"f_eq", "s103"⟩ (.loc ⟨"f_eq", "s104"⟩ 4) (.lit ⟨"f_eq", "s105"⟩ (.nat 1)))])), (2, (.lit ⟨"f_eq", "s106"⟩ (.nat 0)))] none))] none))] none)
++
++def «definition_f_eq» : Def := ⟨"f_eq", 2, .plain «body_f_eq»⟩
++
++-- f_shift(a)
++
++def «body_f_shift» : Expr :=
++  (.caseOf ⟨"f_shift", "s0"⟩ (.prim ⟨"f_shift", "s1"⟩ .compare (.call ⟨"f_shift", "s2"⟩ 8 [(.len ⟨"f_shift", "s3"⟩ (.loc ⟨"f_shift", "s4"⟩ 0)), (.lit ⟨"f_shift", "s5"⟩ (.nat 0))]) (.lit ⟨"f_shift", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_shift", "s7"⟩ 17 [(.call ⟨"f_shift", "s8"⟩ 16 [(.get ⟨"f_shift", "s9"⟩ (.loc ⟨"f_shift", "s10"⟩ 1) (.lit ⟨"f_shift", "s11"⟩ (.nat 0))), (.lit ⟨"f_shift", "s12"⟩ (.tuple []))]), (.call ⟨"f_shift", "s13"⟩ 19 [(.tup ⟨"f_shift", "s14"⟩ [(.cas ⟨"f_shift", "s15"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_shift", "s16"⟩ (.nat 1))), (.tup ⟨"f_shift", "s17"⟩ [(.cas ⟨"f_shift", "s18"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_shift", "s19"⟩ (.nat 1))), (.lit ⟨"f_shift", "s20"⟩ (.tuple []))])]), (.call ⟨"f_shift", "s21"⟩ 21 [(.get ⟨"f_shift", "s22"⟩ (.loc ⟨"f_shift", "s23"⟩ 1) (.lit ⟨"f_shift", "s24"⟩ (.nat 1)))])])])), (1, (.lit ⟨"f_shift", "s25"⟩ (.tuple []))), (2, (.call ⟨"f_shift", "s26"⟩ 17 [(.call ⟨"f_shift", "s27"⟩ 16 [(.get ⟨"f_shift", "s28"⟩ (.loc ⟨"f_shift", "s29"⟩ 1) (.lit ⟨"f_shift", "s30"⟩ (.nat 0))), (.lit ⟨"f_shift", "s31"⟩ (.tuple []))]), (.call ⟨"f_shift", "s32"⟩ 19 [(.tup ⟨"f_shift", "s33"⟩ [(.cas ⟨"f_shift", "s34"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_shift", "s35"⟩ (.nat 1))), (.tup ⟨"f_shift", "s36"⟩ [(.cas ⟨"f_shift", "s37"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_shift", "s38"⟩ (.nat 1))), (.lit ⟨"f_shift", "s39"⟩ (.tuple []))])]), (.call ⟨"f_shift", "s40"⟩ 21 [(.get ⟨"f_shift", "s41"⟩ (.loc ⟨"f_shift", "s42"⟩ 1) (.lit ⟨"f_shift", "s43"⟩ (.nat 1)))])])]))] none)
++
++def «definition_f_shift» : Def := ⟨"f_shift", 1, .plain «body_f_shift»⟩
++
++-- f_prime(p)
++
++def «body_f_prime» : Expr :=
++  (.caseOf ⟨"f_prime", "s0"⟩ (.prim ⟨"f_prime", "s1"⟩ .compare (.call ⟨"f_prime", "s2"⟩ 50 [(.caseOf ⟨"f_prime", "s3"⟩ (.prim ⟨"f_prime", "s4"⟩ .compare (.loc ⟨"f_prime", "s5"⟩ 0) (.lit ⟨"f_prime", "s6"⟩ (.nat 2))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s7"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s8"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s9"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s10"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_prime", "s11"⟩ (.prim ⟨"f_prime", "s12"⟩ .compare (.call ⟨"f_prime", "s13"⟩ 50 [(.caseOf ⟨"f_prime", "s14"⟩ (.prim ⟨"f_prime", "s15"⟩ .compare (.loc ⟨"f_prime", "s16"⟩ 1) (.lit ⟨"f_prime", "s17"⟩ (.nat 3))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s18"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s19"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s20"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s21"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_prime", "s22"⟩ (.prim ⟨"f_prime", "s23"⟩ .compare (.call ⟨"f_prime", "s24"⟩ 50 [(.caseOf ⟨"f_prime", "s25"⟩ (.prim ⟨"f_prime", "s26"⟩ .compare (.loc ⟨"f_prime", "s27"⟩ 2) (.lit ⟨"f_prime", "s28"⟩ (.nat 5))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s29"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s30"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s31"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s32"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_prime", "s33"⟩ (.prim ⟨"f_prime", "s34"⟩ .compare (.call ⟨"f_prime", "s35"⟩ 50 [(.caseOf ⟨"f_prime", "s36"⟩ (.prim ⟨"f_prime", "s37"⟩ .compare (.loc ⟨"f_prime", "s38"⟩ 3) (.prim ⟨"f_prime", "s39"⟩ .add (.lit ⟨"f_prime", "s40"⟩ (.nat 3)) (.lit ⟨"f_prime", "s41"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s42"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s43"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s44"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s45"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s46"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s47"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s48"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_prime", "s49"⟩ (.nat 1))), (2, (.caseOf ⟨"f_prime", "s50"⟩ (.prim ⟨"f_prime", "s51"⟩ .compare (.call ⟨"f_prime", "s52"⟩ 50 [(.caseOf ⟨"f_prime", "s53"⟩ (.prim ⟨"f_prime", "s54"⟩ .compare (.loc ⟨"f_prime", "s55"⟩ 3) (.prim ⟨"f_prime", "s56"⟩ .add (.lit ⟨"f_prime", "s57"⟩ (.nat 3)) (.lit ⟨"f_prime", "s58"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s59"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s60"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s61"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s62"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s63"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s64"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s65"⟩ (.nat 0)))] none))] none)), (1, (.lit ⟨"f_prime", "s66"⟩ (.nat 1))), (2, (.caseOf ⟨"f_prime", "s67"⟩ (.prim ⟨"f_prime", "s68"⟩ .compare (.call ⟨"f_prime", "s69"⟩ 50 [(.caseOf ⟨"f_prime", "s70"⟩ (.prim ⟨"f_prime", "s71"⟩ .compare (.loc ⟨"f_prime", "s72"⟩ 2) (.lit ⟨"f_prime", "s73"⟩ (.nat 5))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s74"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s75"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s76"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s77"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_prime", "s78"⟩ (.prim ⟨"f_prime", "s79"⟩ .compare (.call ⟨"f_prime", "s80"⟩ 50 [(.caseOf ⟨"f_prime", "s81"⟩ (.prim ⟨"f_prime", "s82"⟩ .compare (.loc ⟨"f_prime", "s83"⟩ 3) (.prim ⟨"f_prime", "s84"⟩ .add (.lit ⟨"f_prime", "s85"⟩ (.nat 3)) (.lit ⟨"f_prime", "s86"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s87"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s88"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s89"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s90"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s91"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s92"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s93"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_prime", "s94"⟩ (.nat 1))), (2, (.caseOf ⟨"f_prime", "s95"⟩ (.prim ⟨"f_prime", "s96"⟩ .compare (.call ⟨"f_prime", "s97"⟩ 50 [(.caseOf ⟨"f_prime", "s98"⟩ (.prim ⟨"f_prime", "s99"⟩ .compare (.loc ⟨"f_prime", "s100"⟩ 3) (.prim ⟨"f_prime", "s101"⟩ .add (.lit ⟨"f_prime", "s102"⟩ (.nat 3)) (.lit ⟨"f_prime", "s103"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s104"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s105"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s106"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s107"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s108"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s109"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s110"⟩ (.nat 0)))] none))] none))] none)), (1, (.lit ⟨"f_prime", "s111"⟩ (.nat 1))), (2, (.caseOf ⟨"f_prime", "s112"⟩ (.prim ⟨"f_prime", "s113"⟩ .compare (.call ⟨"f_prime", "s114"⟩ 50 [(.caseOf ⟨"f_prime", "s115"⟩ (.prim ⟨"f_prime", "s116"⟩ .compare (.loc ⟨"f_prime", "s117"⟩ 1) (.lit ⟨"f_prime", "s118"⟩ (.nat 3))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s119"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s120"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s121"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s122"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_prime", "s123"⟩ (.prim ⟨"f_prime", "s124"⟩ .compare (.call ⟨"f_prime", "s125"⟩ 50 [(.caseOf ⟨"f_prime", "s126"⟩ (.prim ⟨"f_prime", "s127"⟩ .compare (.loc ⟨"f_prime", "s128"⟩ 2) (.lit ⟨"f_prime", "s129"⟩ (.nat 5))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s130"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s131"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s132"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s133"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_prime", "s134"⟩ (.prim ⟨"f_prime", "s135"⟩ .compare (.call ⟨"f_prime", "s136"⟩ 50 [(.caseOf ⟨"f_prime", "s137"⟩ (.prim ⟨"f_prime", "s138"⟩ .compare (.loc ⟨"f_prime", "s139"⟩ 3) (.prim ⟨"f_prime", "s140"⟩ .add (.lit ⟨"f_prime", "s141"⟩ (.nat 3)) (.lit ⟨"f_prime", "s142"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s143"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s144"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s145"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s146"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s147"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s148"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s149"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_prime", "s150"⟩ (.nat 1))), (2, (.caseOf ⟨"f_prime", "s151"⟩ (.prim ⟨"f_prime", "s152"⟩ .compare (.call ⟨"f_prime", "s153"⟩ 50 [(.caseOf ⟨"f_prime", "s154"⟩ (.prim ⟨"f_prime", "s155"⟩ .compare (.loc ⟨"f_prime", "s156"⟩ 3) (.prim ⟨"f_prime", "s157"⟩ .add (.lit ⟨"f_prime", "s158"⟩ (.nat 3)) (.lit ⟨"f_prime", "s159"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s160"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s161"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s162"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s163"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s164"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s165"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s166"⟩ (.nat 0)))] none))] none)), (1, (.lit ⟨"f_prime", "s167"⟩ (.nat 1))), (2, (.caseOf ⟨"f_prime", "s168"⟩ (.prim ⟨"f_prime", "s169"⟩ .compare (.call ⟨"f_prime", "s170"⟩ 50 [(.caseOf ⟨"f_prime", "s171"⟩ (.prim ⟨"f_prime", "s172"⟩ .compare (.loc ⟨"f_prime", "s173"⟩ 2) (.lit ⟨"f_prime", "s174"⟩ (.nat 5))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s175"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s176"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s177"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s178"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_prime", "s179"⟩ (.prim ⟨"f_prime", "s180"⟩ .compare (.call ⟨"f_prime", "s181"⟩ 50 [(.caseOf ⟨"f_prime", "s182"⟩ (.prim ⟨"f_prime", "s183"⟩ .compare (.loc ⟨"f_prime", "s184"⟩ 3) (.prim ⟨"f_prime", "s185"⟩ .add (.lit ⟨"f_prime", "s186"⟩ (.nat 3)) (.lit ⟨"f_prime", "s187"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s188"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s189"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s190"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s191"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s192"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s193"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s194"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_prime", "s195"⟩ (.nat 1))), (2, (.caseOf ⟨"f_prime", "s196"⟩ (.prim ⟨"f_prime", "s197"⟩ .compare (.call ⟨"f_prime", "s198"⟩ 50 [(.caseOf ⟨"f_prime", "s199"⟩ (.prim ⟨"f_prime", "s200"⟩ .compare (.loc ⟨"f_prime", "s201"⟩ 3) (.prim ⟨"f_prime", "s202"⟩ .add (.lit ⟨"f_prime", "s203"⟩ (.nat 3)) (.lit ⟨"f_prime", "s204"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s205"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s206"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s207"⟩ (.nat 0)))] none)]) (.lit ⟨"f_prime", "s208"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_prime", "s209"⟩ (.nat 0))), (1, (.lit ⟨"f_prime", "s210"⟩ (.nat 1))), (2, (.lit ⟨"f_prime", "s211"⟩ (.nat 0)))] none))] none))] none))] none)
++
++def «definition_f_prime» : Def := ⟨"f_prime", 1, .plain «body_f_prime»⟩
++
++-- f_remint(a, p)
++
++def «body_f_remint» : Expr :=
++  (.letIn ⟨"f_remint", "s0"⟩ (.call ⟨"f_remint", "s1"⟩ 10 [(.call ⟨"f_remint", "s2"⟩ 0 [(.loc ⟨"f_remint", "s3"⟩ 0)]), (.loc ⟨"f_remint", "s4"⟩ 1)]) (.caseOf ⟨"f_remint", "s5"⟩ (.loc ⟨"f_remint", "s6"⟩ 1) ⟨"zrow", 2⟩ [(0, (.loc ⟨"f_remint", "s7"⟩ 1)), (1, (.caseOf ⟨"f_remint", "s8"⟩ (.prim ⟨"f_remint", "s9"⟩ .compare (.loc ⟨"f_remint", "s10"⟩ 1) (.lit ⟨"f_remint", "s11"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.prim ⟨"f_remint", "s12"⟩ .sub (.loc ⟨"f_remint", "s13"⟩ 4) (.loc ⟨"f_remint", "s14"⟩ 2))), (1, (.lit ⟨"f_remint", "s15"⟩ (.nat 0))), (2, (.prim ⟨"f_remint", "s16"⟩ .sub (.loc ⟨"f_remint", "s17"⟩ 4) (.loc ⟨"f_remint", "s18"⟩ 2)))] none))] none))
++
++def «definition_f_remint» : Def := ⟨"f_remint", 2, .plain «body_f_remint»⟩
++
++-- f_eisenlower(a, p)
++
++def «body_f_eisenlower» : Expr :=
++  (.caseOf ⟨"f_eisenlower", "s0"⟩ (.prim ⟨"f_eisenlower", "s1"⟩ .compare (.call ⟨"f_eisenlower", "s2"⟩ 8 [(.len ⟨"f_eisenlower", "s3"⟩ (.get ⟨"f_eisenlower", "s4"⟩ (.loc ⟨"f_eisenlower", "s5"⟩ 0) (.lit ⟨"f_eisenlower", "s6"⟩ (.nat 1)))), (.lit ⟨"f_eisenlower", "s7"⟩ (.nat 0))]) (.lit ⟨"f_eisenlower", "s8"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_eisenlower", "s9"⟩ (.prim ⟨"f_eisenlower", "s10"⟩ .compare (.call ⟨"f_eisenlower", "s11"⟩ 50 [(.caseOf ⟨"f_eisenlower", "s12"⟩ (.prim ⟨"f_eisenlower", "s13"⟩ .compare (.call ⟨"f_eisenlower", "s14"⟩ 23 [(.get ⟨"f_eisenlower", "s15"⟩ (.loc ⟨"f_eisenlower", "s16"⟩ 1) (.lit ⟨"f_eisenlower", "s17"⟩ (.nat 0))), (.loc ⟨"f_eisenlower", "s18"⟩ 2)]) (.lit ⟨"f_eisenlower", "s19"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisenlower", "s20"⟩ (.nat 0))), (1, (.lit ⟨"f_eisenlower", "s21"⟩ (.nat 1))), (2, (.lit ⟨"f_eisenlower", "s22"⟩ (.nat 0)))] none)]) (.lit ⟨"f_eisenlower", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisenlower", "s24"⟩ (.nat 0))), (1, (.call ⟨"f_eisenlower", "s25"⟩ 24 [(.get ⟨"f_eisenlower", "s26"⟩ (.loc ⟨"f_eisenlower", "s27"⟩ 2) (.lit ⟨"f_eisenlower", "s28"⟩ (.nat 1))), (.loc ⟨"f_eisenlower", "s29"⟩ 3)])), (2, (.lit ⟨"f_eisenlower", "s30"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_eisenlower", "s31"⟩ (.nat 1))), (2, (.caseOf ⟨"f_eisenlower", "s32"⟩ (.prim ⟨"f_eisenlower", "s33"⟩ .compare (.call ⟨"f_eisenlower", "s34"⟩ 50 [(.caseOf ⟨"f_eisenlower", "s35"⟩ (.prim ⟨"f_eisenlower", "s36"⟩ .compare (.call ⟨"f_eisenlower", "s37"⟩ 23 [(.get ⟨"f_eisenlower", "s38"⟩ (.loc ⟨"f_eisenlower", "s39"⟩ 1) (.lit ⟨"f_eisenlower", "s40"⟩ (.nat 0))), (.loc ⟨"f_eisenlower", "s41"⟩ 2)]) (.lit ⟨"f_eisenlower", "s42"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisenlower", "s43"⟩ (.nat 0))), (1, (.lit ⟨"f_eisenlower", "s44"⟩ (.nat 1))), (2, (.lit ⟨"f_eisenlower", "s45"⟩ (.nat 0)))] none)]) (.lit ⟨"f_eisenlower", "s46"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisenlower", "s47"⟩ (.nat 0))), (1, (.call ⟨"f_eisenlower", "s48"⟩ 24 [(.get ⟨"f_eisenlower", "s49"⟩ (.loc ⟨"f_eisenlower", "s50"⟩ 2) (.lit ⟨"f_eisenlower", "s51"⟩ (.nat 1))), (.loc ⟨"f_eisenlower", "s52"⟩ 3)])), (2, (.lit ⟨"f_eisenlower", "s53"⟩ (.nat 0)))] none))] none)
++
++def «definition_f_eisenlower» : Def := ⟨"f_eisenlower", 2, .plain «body_f_eisenlower»⟩
++
++end LoomE3.Poly12.Generated
+diff --git a/reference/lean/E3-shelf/Shelf/Poly/ProgramBodies2.lean b/reference/lean/E3-shelf/Shelf/Poly/ProgramBodies2.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..66d29d89ce1a278416ed5790f5dfd71c47019f28
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Poly/ProgramBodies2.lean
+@@ -0,0 +1,206 @@
++import Shelf.Meaning
++/-
++Program 12 of the shelf, second part; see `ProgramBodies1.lean`.
++-/
++open LoomE3
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++namespace LoomE3.Poly12.Generated
++
++-- f_eisen(f, p, s)
++
++def «body_f_eisen» : Expr :=
++  (.caseOf ⟨"f_eisen", "s0"⟩ (.prim ⟨"f_eisen", "s1"⟩ .compare (.call ⟨"f_eisen", "s2"⟩ 22 [(.loc ⟨"f_eisen", "s3"⟩ 1)]) (.lit ⟨"f_eisen", "s4"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s5"⟩ (.nat 0))), (1, (.caseOf ⟨"f_eisen", "s6"⟩ (.prim ⟨"f_eisen", "s7"⟩ .compare (.call ⟨"f_eisen", "s8"⟩ 50 [(.caseOf ⟨"f_eisen", "s9"⟩ (.prim ⟨"f_eisen", "s10"⟩ .compare (.call ⟨"f_eisen", "s11"⟩ 50 [(.caseOf ⟨"f_eisen", "s12"⟩ (.prim ⟨"f_eisen", "s13"⟩ .compare (.loc ⟨"f_eisen", "s14"⟩ 3) (.lit ⟨"f_eisen", "s15"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s16"⟩ (.nat 0))), (1, (.lit ⟨"f_eisen", "s17"⟩ (.nat 1))), (2, (.lit ⟨"f_eisen", "s18"⟩ (.nat 0)))] none)]) (.lit ⟨"f_eisen", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_eisen", "s20"⟩ (.prim ⟨"f_eisen", "s21"⟩ .compare (.call ⟨"f_eisen", "s22"⟩ 50 [(.caseOf ⟨"f_eisen", "s23"⟩ (.prim ⟨"f_eisen", "s24"⟩ .compare (.loc ⟨"f_eisen", "s25"⟩ 4) (.lit ⟨"f_eisen", "s26"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s27"⟩ (.nat 0))), (1, (.lit ⟨"f_eisen", "s28"⟩ (.nat 1))), (2, (.lit ⟨"f_eisen", "s29"⟩ (.nat 0)))] none)]) (.lit ⟨"f_eisen", "s30"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s31"⟩ (.nat 0))), (1, (.lit ⟨"f_eisen", "s32"⟩ (.nat 1))), (2, (.lit ⟨"f_eisen", "s33"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_eisen", "s34"⟩ (.nat 1))), (2, (.caseOf ⟨"f_eisen", "s35"⟩ (.prim ⟨"f_eisen", "s36"⟩ .compare (.call ⟨"f_eisen", "s37"⟩ 50 [(.caseOf ⟨"f_eisen", "s38"⟩ (.prim ⟨"f_eisen", "s39"⟩ .compare (.loc ⟨"f_eisen", "s40"⟩ 4) (.lit ⟨"f_eisen", "s41"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s42"⟩ (.nat 0))), (1, (.lit ⟨"f_eisen", "s43"⟩ (.nat 1))), (2, (.lit ⟨"f_eisen", "s44"⟩ (.nat 0)))] none)]) (.lit ⟨"f_eisen", "s45"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s46"⟩ (.nat 0))), (1, (.lit ⟨"f_eisen", "s47"⟩ (.nat 1))), (2, (.lit ⟨"f_eisen", "s48"⟩ (.nat 0)))] none))] none)]) (.lit ⟨"f_eisen", "s49"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s50"⟩ (.nat 0))), (1, (.letIn ⟨"f_eisen", "s51"⟩ (.caseOf ⟨"f_eisen", "s52"⟩ (.prim ⟨"f_eisen", "s53"⟩ .compare (.loc ⟨"f_eisen", "s54"⟩ 4) (.lit ⟨"f_eisen", "s55"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.call ⟨"f_eisen", "s56"⟩ 21 [(.loc ⟨"f_eisen", "s57"⟩ 3)])), (1, (.loc ⟨"f_eisen", "s58"⟩ 3)), (2, (.call ⟨"f_eisen", "s59"⟩ 21 [(.loc ⟨"f_eisen", "s60"⟩ 3)]))] none) (.caseOf ⟨"f_eisen", "s61"⟩ (.prim ⟨"f_eisen", "s62"⟩ .compare (.call ⟨"f_eisen", "s63"⟩ 24 [(.loc ⟨"f_eisen", "s64"⟩ 0), (.loc ⟨"f_eisen", "s65"⟩ 4)]) (.lit ⟨"f_eisen", "s66"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s67"⟩ (.nat 0))), (1, (.caseOf ⟨"f_eisen", "s68"⟩ (.prim ⟨"f_eisen", "s69"⟩ .compare (.call ⟨"f_eisen", "s70"⟩ 50 [(.caseOf ⟨"f_eisen", "s71"⟩ (.prim ⟨"f_eisen", "s72"⟩ .compare (.call ⟨"f_eisen", "s73"⟩ 50 [(.caseOf ⟨"f_eisen", "s74"⟩ (.prim ⟨"f_eisen", "s75"⟩ .compare (.call ⟨"f_eisen", "s76"⟩ 23 [(.get ⟨"f_eisen", "s77"⟩ (.loc ⟨"f_eisen", "s78"⟩ 1) (.lit ⟨"f_eisen", "s79"⟩ (.nat 0))), (.call ⟨"f_eisen", "s80"⟩ 5 [(.loc ⟨"f_eisen", "s81"⟩ 5), (.loc ⟨"f_eisen", "s82"⟩ 5)])]) (.lit ⟨"f_eisen", "s83"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s84"⟩ (.nat 0))), (1, (.lit ⟨"f_eisen", "s85"⟩ (.nat 1))), (2, (.lit ⟨"f_eisen", "s86"⟩ (.nat 0)))] none)]) (.lit ⟨"f_eisen", "s87"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s88"⟩ (.nat 1))), (1, (.lit ⟨"f_eisen", "s89"⟩ (.nat 0))), (2, (.lit ⟨"f_eisen", "s90"⟩ (.nat 1)))] none)]) (.lit ⟨"f_eisen", "s91"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_eisen", "s92"⟩ (.nat 0))), (1, (.lit ⟨"f_eisen", "s93"⟩ (.nat 1))), (2, (.lit ⟨"f_eisen", "s94"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_eisen", "s95"⟩ (.nat 0)))] none))), (2, (.lit ⟨"f_eisen", "s96"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_eisen", "s97"⟩ (.nat 0)))] none)
++
++def «definition_f_eisen» : Def := ⟨"f_eisen", 3, .plain «body_f_eisen»⟩
++
++-- f_res(a, p)
++
++def «body_f_res» : Expr :=
++  (.caseOf ⟨"f_res", "s0"⟩ (.prim ⟨"f_res", "s1"⟩ .compare (.call ⟨"f_res", "s2"⟩ 8 [(.len ⟨"f_res", "s3"⟩ (.loc ⟨"f_res", "s4"⟩ 0)), (.lit ⟨"f_res", "s5"⟩ (.nat 0))]) (.lit ⟨"f_res", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.tup ⟨"f_res", "s7"⟩ [(.call ⟨"f_res", "s8"⟩ 23 [(.get ⟨"f_res", "s9"⟩ (.loc ⟨"f_res", "s10"⟩ 1) (.lit ⟨"f_res", "s11"⟩ (.nat 0))), (.loc ⟨"f_res", "s12"⟩ 2)]), (.call ⟨"f_res", "s13"⟩ 26 [(.get ⟨"f_res", "s14"⟩ (.loc ⟨"f_res", "s15"⟩ 1) (.lit ⟨"f_res", "s16"⟩ (.nat 1))), (.loc ⟨"f_res", "s17"⟩ 2)])])), (1, (.lit ⟨"f_res", "s18"⟩ (.tuple []))), (2, (.tup ⟨"f_res", "s19"⟩ [(.call ⟨"f_res", "s20"⟩ 23 [(.get ⟨"f_res", "s21"⟩ (.loc ⟨"f_res", "s22"⟩ 1) (.lit ⟨"f_res", "s23"⟩ (.nat 0))), (.loc ⟨"f_res", "s24"⟩ 2)]), (.call ⟨"f_res", "s25"⟩ 26 [(.get ⟨"f_res", "s26"⟩ (.loc ⟨"f_res", "s27"⟩ 1) (.lit ⟨"f_res", "s28"⟩ (.nat 1))), (.loc ⟨"f_res", "s29"⟩ 2)])]))] none)
++
++def «definition_f_res» : Def := ⟨"f_res", 2, .plain «body_f_res»⟩
++
++-- f_nlist_eq(a, b)
++
++def «body_f_nlist_eq» : Expr :=
++  (.caseOf ⟨"f_nlist_eq", "s0"⟩ (.prim ⟨"f_nlist_eq", "s1"⟩ .compare (.call ⟨"f_nlist_eq", "s2"⟩ 8 [(.len ⟨"f_nlist_eq", "s3"⟩ (.loc ⟨"f_nlist_eq", "s4"⟩ 0)), (.lit ⟨"f_nlist_eq", "s5"⟩ (.nat 0))]) (.lit ⟨"f_nlist_eq", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_nlist_eq", "s7"⟩ (.prim ⟨"f_nlist_eq", "s8"⟩ .compare (.call ⟨"f_nlist_eq", "s9"⟩ 8 [(.len ⟨"f_nlist_eq", "s10"⟩ (.loc ⟨"f_nlist_eq", "s11"⟩ 2)), (.lit ⟨"f_nlist_eq", "s12"⟩ (.nat 0))]) (.lit ⟨"f_nlist_eq", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_nlist_eq", "s14"⟩ (.prim ⟨"f_nlist_eq", "s15"⟩ .compare (.call ⟨"f_nlist_eq", "s16"⟩ 8 [(.get ⟨"f_nlist_eq", "s17"⟩ (.loc ⟨"f_nlist_eq", "s18"⟩ 2) (.lit ⟨"f_nlist_eq", "s19"⟩ (.nat 0))), (.get ⟨"f_nlist_eq", "s20"⟩ (.loc ⟨"f_nlist_eq", "s21"⟩ 3) (.lit ⟨"f_nlist_eq", "s22"⟩ (.nat 0)))]) (.lit ⟨"f_nlist_eq", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_nlist_eq", "s24"⟩ (.nat 0))), (1, (.call ⟨"f_nlist_eq", "s25"⟩ 27 [(.get ⟨"f_nlist_eq", "s26"⟩ (.loc ⟨"f_nlist_eq", "s27"⟩ 3) (.lit ⟨"f_nlist_eq", "s28"⟩ (.nat 1))), (.get ⟨"f_nlist_eq", "s29"⟩ (.loc ⟨"f_nlist_eq", "s30"⟩ 4) (.lit ⟨"f_nlist_eq", "s31"⟩ (.nat 1)))])), (2, (.lit ⟨"f_nlist_eq", "s32"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_nlist_eq", "s33"⟩ (.nat 0))), (2, (.caseOf ⟨"f_nlist_eq", "s34"⟩ (.prim ⟨"f_nlist_eq", "s35"⟩ .compare (.call ⟨"f_nlist_eq", "s36"⟩ 8 [(.get ⟨"f_nlist_eq", "s37"⟩ (.loc ⟨"f_nlist_eq", "s38"⟩ 2) (.lit ⟨"f_nlist_eq", "s39"⟩ (.nat 0))), (.get ⟨"f_nlist_eq", "s40"⟩ (.loc ⟨"f_nlist_eq", "s41"⟩ 3) (.lit ⟨"f_nlist_eq", "s42"⟩ (.nat 0)))]) (.lit ⟨"f_nlist_eq", "s43"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_nlist_eq", "s44"⟩ (.nat 0))), (1, (.call ⟨"f_nlist_eq", "s45"⟩ 27 [(.get ⟨"f_nlist_eq", "s46"⟩ (.loc ⟨"f_nlist_eq", "s47"⟩ 3) (.lit ⟨"f_nlist_eq", "s48"⟩ (.nat 1))), (.get ⟨"f_nlist_eq", "s49"⟩ (.loc ⟨"f_nlist_eq", "s50"⟩ 4) (.lit ⟨"f_nlist_eq", "s51"⟩ (.nat 1)))])), (2, (.lit ⟨"f_nlist_eq", "s52"⟩ (.nat 0)))] none))] none)), (1, (.call ⟨"f_nlist_eq", "s53"⟩ 8 [(.len ⟨"f_nlist_eq", "s54"⟩ (.loc ⟨"f_nlist_eq", "s55"⟩ 2)), (.lit ⟨"f_nlist_eq", "s56"⟩ (.nat 0))])), (2, (.caseOf ⟨"f_nlist_eq", "s57"⟩ (.prim ⟨"f_nlist_eq", "s58"⟩ .compare (.call ⟨"f_nlist_eq", "s59"⟩ 8 [(.len ⟨"f_nlist_eq", "s60"⟩ (.loc ⟨"f_nlist_eq", "s61"⟩ 2)), (.lit ⟨"f_nlist_eq", "s62"⟩ (.nat 0))]) (.lit ⟨"f_nlist_eq", "s63"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_nlist_eq", "s64"⟩ (.prim ⟨"f_nlist_eq", "s65"⟩ .compare (.call ⟨"f_nlist_eq", "s66"⟩ 8 [(.get ⟨"f_nlist_eq", "s67"⟩ (.loc ⟨"f_nlist_eq", "s68"⟩ 2) (.lit ⟨"f_nlist_eq", "s69"⟩ (.nat 0))), (.get ⟨"f_nlist_eq", "s70"⟩ (.loc ⟨"f_nlist_eq", "s71"⟩ 3) (.lit ⟨"f_nlist_eq", "s72"⟩ (.nat 0)))]) (.lit ⟨"f_nlist_eq", "s73"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_nlist_eq", "s74"⟩ (.nat 0))), (1, (.call ⟨"f_nlist_eq", "s75"⟩ 27 [(.get ⟨"f_nlist_eq", "s76"⟩ (.loc ⟨"f_nlist_eq", "s77"⟩ 3) (.lit ⟨"f_nlist_eq", "s78"⟩ (.nat 1))), (.get ⟨"f_nlist_eq", "s79"⟩ (.loc ⟨"f_nlist_eq", "s80"⟩ 4) (.lit ⟨"f_nlist_eq", "s81"⟩ (.nat 1)))])), (2, (.lit ⟨"f_nlist_eq", "s82"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_nlist_eq", "s83"⟩ (.nat 0))), (2, (.caseOf ⟨"f_nlist_eq", "s84"⟩ (.prim ⟨"f_nlist_eq", "s85"⟩ .compare (.call ⟨"f_nlist_eq", "s86"⟩ 8 [(.get ⟨"f_nlist_eq", "s87"⟩ (.loc ⟨"f_nlist_eq", "s88"⟩ 2) (.lit ⟨"f_nlist_eq", "s89"⟩ (.nat 0))), (.get ⟨"f_nlist_eq", "s90"⟩ (.loc ⟨"f_nlist_eq", "s91"⟩ 3) (.lit ⟨"f_nlist_eq", "s92"⟩ (.nat 0)))]) (.lit ⟨"f_nlist_eq", "s93"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_nlist_eq", "s94"⟩ (.nat 0))), (1, (.call ⟨"f_nlist_eq", "s95"⟩ 27 [(.get ⟨"f_nlist_eq", "s96"⟩ (.loc ⟨"f_nlist_eq", "s97"⟩ 3) (.lit ⟨"f_nlist_eq", "s98"⟩ (.nat 1))), (.get ⟨"f_nlist_eq", "s99"⟩ (.loc ⟨"f_nlist_eq", "s100"⟩ 4) (.lit ⟨"f_nlist_eq", "s101"⟩ (.nat 1)))])), (2, (.lit ⟨"f_nlist_eq", "s102"⟩ (.nat 0)))] none))] none))] none)
++
++def «definition_f_nlist_eq» : Def := ⟨"f_nlist_eq", 2, .plain «body_f_nlist_eq»⟩
++
++-- f_resvalid(a, p)
++
++def «body_f_resvalid» : Expr :=
++  (.caseOf ⟨"f_resvalid", "s0"⟩ (.prim ⟨"f_resvalid", "s1"⟩ .compare (.call ⟨"f_resvalid", "s2"⟩ 8 [(.len ⟨"f_resvalid", "s3"⟩ (.loc ⟨"f_resvalid", "s4"⟩ 0)), (.lit ⟨"f_resvalid", "s5"⟩ (.nat 0))]) (.lit ⟨"f_resvalid", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_resvalid", "s7"⟩ (.prim ⟨"f_resvalid", "s8"⟩ .compare (.call ⟨"f_resvalid", "s9"⟩ 8 [(.len ⟨"f_resvalid", "s10"⟩ (.loc ⟨"f_resvalid", "s11"⟩ 1)), (.lit ⟨"f_resvalid", "s12"⟩ (.nat 2))]) (.lit ⟨"f_resvalid", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_resvalid", "s14"⟩ (.nat 0))), (1, (.caseOf ⟨"f_resvalid", "s15"⟩ (.prim ⟨"f_resvalid", "s16"⟩ .compare (.call ⟨"f_resvalid", "s17"⟩ 50 [(.caseOf ⟨"f_resvalid", "s18"⟩ (.prim ⟨"f_resvalid", "s19"⟩ .compare (.get ⟨"f_resvalid", "s20"⟩ (.loc ⟨"f_resvalid", "s21"⟩ 2) (.lit ⟨"f_resvalid", "s22"⟩ (.nat 0))) (.loc ⟨"f_resvalid", "s23"⟩ 3)) ⟨"order", 3⟩ [(0, (.lit ⟨"f_resvalid", "s24"⟩ (.nat 1))), (1, (.lit ⟨"f_resvalid", "s25"⟩ (.nat 0))), (2, (.lit ⟨"f_resvalid", "s26"⟩ (.nat 0)))] none)]) (.lit ⟨"f_resvalid", "s27"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_resvalid", "s28"⟩ (.nat 0))), (1, (.caseOf ⟨"f_resvalid", "s29"⟩ (.prim ⟨"f_resvalid", "s30"⟩ .compare (.call ⟨"f_resvalid", "s31"⟩ 28 [(.get ⟨"f_resvalid", "s32"⟩ (.loc ⟨"f_resvalid", "s33"⟩ 3) (.lit ⟨"f_resvalid", "s34"⟩ (.nat 1))), (.loc ⟨"f_resvalid", "s35"⟩ 4)]) (.lit ⟨"f_resvalid", "s36"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_resvalid", "s37"⟩ (.nat 0))), (1, (.lit ⟨"f_resvalid", "s38"⟩ (.nat 1))), (2, (.lit ⟨"f_resvalid", "s39"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_resvalid", "s40"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_resvalid", "s41"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_resvalid", "s42"⟩ (.nat 1))), (2, (.caseOf ⟨"f_resvalid", "s43"⟩ (.prim ⟨"f_resvalid", "s44"⟩ .compare (.call ⟨"f_resvalid", "s45"⟩ 8 [(.len ⟨"f_resvalid", "s46"⟩ (.loc ⟨"f_resvalid", "s47"⟩ 1)), (.lit ⟨"f_resvalid", "s48"⟩ (.nat 2))]) (.lit ⟨"f_resvalid", "s49"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_resvalid", "s50"⟩ (.nat 0))), (1, (.caseOf ⟨"f_resvalid", "s51"⟩ (.prim ⟨"f_resvalid", "s52"⟩ .compare (.call ⟨"f_resvalid", "s53"⟩ 50 [(.caseOf ⟨"f_resvalid", "s54"⟩ (.prim ⟨"f_resvalid", "s55"⟩ .compare (.get ⟨"f_resvalid", "s56"⟩ (.loc ⟨"f_resvalid", "s57"⟩ 2) (.lit ⟨"f_resvalid", "s58"⟩ (.nat 0))) (.loc ⟨"f_resvalid", "s59"⟩ 3)) ⟨"order", 3⟩ [(0, (.lit ⟨"f_resvalid", "s60"⟩ (.nat 1))), (1, (.lit ⟨"f_resvalid", "s61"⟩ (.nat 0))), (2, (.lit ⟨"f_resvalid", "s62"⟩ (.nat 0)))] none)]) (.lit ⟨"f_resvalid", "s63"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_resvalid", "s64"⟩ (.nat 0))), (1, (.caseOf ⟨"f_resvalid", "s65"⟩ (.prim ⟨"f_resvalid", "s66"⟩ .compare (.call ⟨"f_resvalid", "s67"⟩ 28 [(.get ⟨"f_resvalid", "s68"⟩ (.loc ⟨"f_resvalid", "s69"⟩ 3) (.lit ⟨"f_resvalid", "s70"⟩ (.nat 1))), (.loc ⟨"f_resvalid", "s71"⟩ 4)]) (.lit ⟨"f_resvalid", "s72"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_resvalid", "s73"⟩ (.nat 0))), (1, (.lit ⟨"f_resvalid", "s74"⟩ (.nat 1))), (2, (.lit ⟨"f_resvalid", "s75"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_resvalid", "s76"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_resvalid", "s77"⟩ (.nat 0)))] none))] none)
++
++def «definition_f_resvalid» : Def := ⟨"f_resvalid", 2, .plain «body_f_resvalid»⟩
++
++-- f_natpoly(a)
++
++def «body_f_natpoly» : Expr :=
++  (.caseOf ⟨"f_natpoly", "s0"⟩ (.prim ⟨"f_natpoly", "s1"⟩ .compare (.call ⟨"f_natpoly", "s2"⟩ 8 [(.len ⟨"f_natpoly", "s3"⟩ (.loc ⟨"f_natpoly", "s4"⟩ 0)), (.lit ⟨"f_natpoly", "s5"⟩ (.nat 0))]) (.lit ⟨"f_natpoly", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.tup ⟨"f_natpoly", "s7"⟩ [(.cas ⟨"f_natpoly", "s8"⟩ ⟨"zrow", 2⟩ 0 (.get ⟨"f_natpoly", "s9"⟩ (.loc ⟨"f_natpoly", "s10"⟩ 1) (.lit ⟨"f_natpoly", "s11"⟩ (.nat 0)))), (.call ⟨"f_natpoly", "s12"⟩ 29 [(.get ⟨"f_natpoly", "s13"⟩ (.loc ⟨"f_natpoly", "s14"⟩ 1) (.lit ⟨"f_natpoly", "s15"⟩ (.nat 1)))])])), (1, (.lit ⟨"f_natpoly", "s16"⟩ (.tuple []))), (2, (.tup ⟨"f_natpoly", "s17"⟩ [(.cas ⟨"f_natpoly", "s18"⟩ ⟨"zrow", 2⟩ 0 (.get ⟨"f_natpoly", "s19"⟩ (.loc ⟨"f_natpoly", "s20"⟩ 1) (.lit ⟨"f_natpoly", "s21"⟩ (.nat 0)))), (.call ⟨"f_natpoly", "s22"⟩ 29 [(.get ⟨"f_natpoly", "s23"⟩ (.loc ⟨"f_natpoly", "s24"⟩ 1) (.lit ⟨"f_natpoly", "s25"⟩ (.nat 1)))])]))] none)
++
++def «definition_f_natpoly» : Def := ⟨"f_natpoly", 1, .plain «body_f_natpoly»⟩
++
++-- f_zeros(k)
++
++def «body_f_zeros» : Expr :=
++  (.caseOf ⟨"f_zeros", "s0"⟩ (.prim ⟨"f_zeros", "s1"⟩ .compare (.loc ⟨"f_zeros", "s2"⟩ 0) (.lit ⟨"f_zeros", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.tup ⟨"f_zeros", "s4"⟩ [(.lit ⟨"f_zeros", "s5"⟩ (.nat 0)), (.call ⟨"f_zeros", "s6"⟩ 30 [(.prim ⟨"f_zeros", "s7"⟩ .sub (.loc ⟨"f_zeros", "s8"⟩ 1) (.lit ⟨"f_zeros", "s9"⟩ (.nat 1)))])])), (1, (.lit ⟨"f_zeros", "s10"⟩ (.tuple []))), (2, (.tup ⟨"f_zeros", "s11"⟩ [(.lit ⟨"f_zeros", "s12"⟩ (.nat 0)), (.call ⟨"f_zeros", "s13"⟩ 30 [(.prim ⟨"f_zeros", "s14"⟩ .sub (.loc ⟨"f_zeros", "s15"⟩ 1) (.lit ⟨"f_zeros", "s16"⟩ (.nat 1)))])]))] none)
++
++def «definition_f_zeros» : Def := ⟨"f_zeros", 1, .plain «body_f_zeros»⟩
++
++-- f_nz(a)
++
++def «body_f_nz» : Expr :=
++  (.caseOf ⟨"f_nz", "s0"⟩ (.prim ⟨"f_nz", "s1"⟩ .compare (.call ⟨"f_nz", "s2"⟩ 8 [(.len ⟨"f_nz", "s3"⟩ (.loc ⟨"f_nz", "s4"⟩ 0)), (.lit ⟨"f_nz", "s5"⟩ (.nat 0))]) (.lit ⟨"f_nz", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_nz", "s7"⟩ (.prim ⟨"f_nz", "s8"⟩ .compare (.get ⟨"f_nz", "s9"⟩ (.loc ⟨"f_nz", "s10"⟩ 1) (.lit ⟨"f_nz", "s11"⟩ (.nat 0))) (.lit ⟨"f_nz", "s12"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_nz", "s13"⟩ (.nat 1))), (1, (.call ⟨"f_nz", "s14"⟩ 31 [(.get ⟨"f_nz", "s15"⟩ (.loc ⟨"f_nz", "s16"⟩ 2) (.lit ⟨"f_nz", "s17"⟩ (.nat 1)))])), (2, (.lit ⟨"f_nz", "s18"⟩ (.nat 1)))] none)), (1, (.lit ⟨"f_nz", "s19"⟩ (.nat 0))), (2, (.caseOf ⟨"f_nz", "s20"⟩ (.prim ⟨"f_nz", "s21"⟩ .compare (.get ⟨"f_nz", "s22"⟩ (.loc ⟨"f_nz", "s23"⟩ 1) (.lit ⟨"f_nz", "s24"⟩ (.nat 0))) (.lit ⟨"f_nz", "s25"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_nz", "s26"⟩ (.nat 1))), (1, (.call ⟨"f_nz", "s27"⟩ 31 [(.get ⟨"f_nz", "s28"⟩ (.loc ⟨"f_nz", "s29"⟩ 2) (.lit ⟨"f_nz", "s30"⟩ (.nat 1)))])), (2, (.lit ⟨"f_nz", "s31"⟩ (.nat 1)))] none))] none)
++
++def «definition_f_nz» : Def := ⟨"f_nz", 1, .plain «body_f_nz»⟩
++
++-- f_addmod(a, b, p)
++
++def «body_f_addmod» : Expr :=
++  (.letIn ⟨"f_addmod", "s0"⟩ (.prim ⟨"f_addmod", "s1"⟩ .add (.loc ⟨"f_addmod", "s2"⟩ 0) (.loc ⟨"f_addmod", "s3"⟩ 1)) (.caseOf ⟨"f_addmod", "s4"⟩ (.prim ⟨"f_addmod", "s5"⟩ .compare (.loc ⟨"f_addmod", "s6"⟩ 0) (.loc ⟨"f_addmod", "s7"⟩ 3)) ⟨"order", 3⟩ [(0, (.loc ⟨"f_addmod", "s8"⟩ 1)), (1, (.prim ⟨"f_addmod", "s9"⟩ .sub (.loc ⟨"f_addmod", "s10"⟩ 1) (.loc ⟨"f_addmod", "s11"⟩ 4))), (2, (.prim ⟨"f_addmod", "s12"⟩ .sub (.loc ⟨"f_addmod", "s13"⟩ 1) (.loc ⟨"f_addmod", "s14"⟩ 4)))] none))
++
++def «definition_f_addmod» : Def := ⟨"f_addmod", 3, .plain «body_f_addmod»⟩
++
++-- f_submod(a, b, p)
++
++def «body_f_submod» : Expr :=
++  (.caseOf ⟨"f_submod", "s0"⟩ (.prim ⟨"f_submod", "s1"⟩ .compare (.loc ⟨"f_submod", "s2"⟩ 0) (.loc ⟨"f_submod", "s3"⟩ 1)) ⟨"order", 3⟩ [(0, (.prim ⟨"f_submod", "s4"⟩ .sub (.prim ⟨"f_submod", "s5"⟩ .add (.loc ⟨"f_submod", "s6"⟩ 1) (.loc ⟨"f_submod", "s7"⟩ 3)) (.loc ⟨"f_submod", "s8"⟩ 2))), (1, (.prim ⟨"f_submod", "s9"⟩ .sub (.loc ⟨"f_submod", "s10"⟩ 1) (.loc ⟨"f_submod", "s11"⟩ 2))), (2, (.prim ⟨"f_submod", "s12"⟩ .sub (.loc ⟨"f_submod", "s13"⟩ 1) (.loc ⟨"f_submod", "s14"⟩ 2)))] none)
++
++def «definition_f_submod» : Def := ⟨"f_submod", 3, .plain «body_f_submod»⟩
++
++-- f_mmul(a, b, p)
++
++def «body_f_mmul» : Expr :=
++  (.caseOf ⟨"f_mmul", "s0"⟩ (.prim ⟨"f_mmul", "s1"⟩ .compare (.loc ⟨"f_mmul", "s2"⟩ 1) (.lit ⟨"f_mmul", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.call ⟨"f_mmul", "s4"⟩ 32 [(.loc ⟨"f_mmul", "s5"⟩ 1), (.call ⟨"f_mmul", "s6"⟩ 34 [(.loc ⟨"f_mmul", "s7"⟩ 1), (.prim ⟨"f_mmul", "s8"⟩ .sub (.loc ⟨"f_mmul", "s9"⟩ 2) (.lit ⟨"f_mmul", "s10"⟩ (.nat 1))), (.loc ⟨"f_mmul", "s11"⟩ 3)]), (.loc ⟨"f_mmul", "s12"⟩ 3)])), (1, (.lit ⟨"f_mmul", "s13"⟩ (.nat 0))), (2, (.call ⟨"f_mmul", "s14"⟩ 32 [(.loc ⟨"f_mmul", "s15"⟩ 1), (.call ⟨"f_mmul", "s16"⟩ 34 [(.loc ⟨"f_mmul", "s17"⟩ 1), (.prim ⟨"f_mmul", "s18"⟩ .sub (.loc ⟨"f_mmul", "s19"⟩ 2) (.lit ⟨"f_mmul", "s20"⟩ (.nat 1))), (.loc ⟨"f_mmul", "s21"⟩ 3)]), (.loc ⟨"f_mmul", "s22"⟩ 3)]))] none)
++
++def «definition_f_mmul» : Def := ⟨"f_mmul", 3, .plain «body_f_mmul»⟩
++
++-- f_step(r, d, t, c, p)
++
++def «body_f_step» : Expr :=
++  (.caseOf ⟨"f_step", "s0"⟩ (.prim ⟨"f_step", "s1"⟩ .compare (.call ⟨"f_step", "s2"⟩ 8 [(.len ⟨"f_step", "s3"⟩ (.loc ⟨"f_step", "s4"⟩ 1)), (.lit ⟨"f_step", "s5"⟩ (.nat 0))]) (.lit ⟨"f_step", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.tup ⟨"f_step", "s7"⟩ [(.call ⟨"f_step", "s8"⟩ 33 [(.loc ⟨"f_step", "s9"⟩ 4), (.call ⟨"f_step", "s10"⟩ 34 [(.loc ⟨"f_step", "s11"⟩ 3), (.get ⟨"f_step", "s12"⟩ (.loc ⟨"f_step", "s13"⟩ 2) (.lit ⟨"f_step", "s14"⟩ (.nat 0))), (.loc ⟨"f_step", "s15"⟩ 5)]), (.loc ⟨"f_step", "s16"⟩ 5)]), (.call ⟨"f_step", "s17"⟩ 35 [(.get ⟨"f_step", "s18"⟩ (.loc ⟨"f_step", "s19"⟩ 1) (.lit ⟨"f_step", "s20"⟩ (.nat 1))), (.get ⟨"f_step", "s21"⟩ (.loc ⟨"f_step", "s22"⟩ 2) (.lit ⟨"f_step", "s23"⟩ (.nat 1))), (.loc ⟨"f_step", "s24"⟩ 3), (.get ⟨"f_step", "s25"⟩ (.loc ⟨"f_step", "s26"⟩ 1) (.lit ⟨"f_step", "s27"⟩ (.nat 0))), (.loc ⟨"f_step", "s28"⟩ 5)])])), (1, (.lit ⟨"f_step", "s29"⟩ (.tuple []))), (2, (.tup ⟨"f_step", "s30"⟩ [(.call ⟨"f_step", "s31"⟩ 33 [(.loc ⟨"f_step", "s32"⟩ 4), (.call ⟨"f_step", "s33"⟩ 34 [(.loc ⟨"f_step", "s34"⟩ 3), (.get ⟨"f_step", "s35"⟩ (.loc ⟨"f_step", "s36"⟩ 2) (.lit ⟨"f_step", "s37"⟩ (.nat 0))), (.loc ⟨"f_step", "s38"⟩ 5)]), (.loc ⟨"f_step", "s39"⟩ 5)]), (.call ⟨"f_step", "s40"⟩ 35 [(.get ⟨"f_step", "s41"⟩ (.loc ⟨"f_step", "s42"⟩ 1) (.lit ⟨"f_step", "s43"⟩ (.nat 1))), (.get ⟨"f_step", "s44"⟩ (.loc ⟨"f_step", "s45"⟩ 2) (.lit ⟨"f_step", "s46"⟩ (.nat 1))), (.loc ⟨"f_step", "s47"⟩ 3), (.get ⟨"f_step", "s48"⟩ (.loc ⟨"f_step", "s49"⟩ 1) (.lit ⟨"f_step", "s50"⟩ (.nat 0))), (.loc ⟨"f_step", "s51"⟩ 5)])]))] none)
++
++def «definition_f_step» : Def := ⟨"f_step", 5, .plain «body_f_step»⟩
++
++-- f_fieldrem(f, d, p, k)
++
++def «body_f_fieldrem» : Expr :=
++  (.caseOf ⟨"f_fieldrem", "s0"⟩ (.prim ⟨"f_fieldrem", "s1"⟩ .compare (.call ⟨"f_fieldrem", "s2"⟩ 8 [(.len ⟨"f_fieldrem", "s3"⟩ (.loc ⟨"f_fieldrem", "s4"⟩ 0)), (.lit ⟨"f_fieldrem", "s5"⟩ (.nat 0))]) (.lit ⟨"f_fieldrem", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.letIn ⟨"f_fieldrem", "s7"⟩ (.call ⟨"f_fieldrem", "s8"⟩ 36 [(.get ⟨"f_fieldrem", "s9"⟩ (.loc ⟨"f_fieldrem", "s10"⟩ 1) (.lit ⟨"f_fieldrem", "s11"⟩ (.nat 1))), (.loc ⟨"f_fieldrem", "s12"⟩ 2), (.loc ⟨"f_fieldrem", "s13"⟩ 3), (.loc ⟨"f_fieldrem", "s14"⟩ 4)]) (.call ⟨"f_fieldrem", "s15"⟩ 35 [(.loc ⟨"f_fieldrem", "s16"⟩ 0), (.loc ⟨"f_fieldrem", "s17"⟩ 3), (.call ⟨"f_fieldrem", "s18"⟩ 14 [(.loc ⟨"f_fieldrem", "s19"⟩ 0)]), (.get ⟨"f_fieldrem", "s20"⟩ (.loc ⟨"f_fieldrem", "s21"⟩ 2) (.lit ⟨"f_fieldrem", "s22"⟩ (.nat 0))), (.loc ⟨"f_fieldrem", "s23"⟩ 4)]))), (1, (.call ⟨"f_fieldrem", "s24"⟩ 30 [(.loc ⟨"f_fieldrem", "s25"⟩ 4)])), (2, (.letIn ⟨"f_fieldrem", "s26"⟩ (.call ⟨"f_fieldrem", "s27"⟩ 36 [(.get ⟨"f_fieldrem", "s28"⟩ (.loc ⟨"f_fieldrem", "s29"⟩ 1) (.lit ⟨"f_fieldrem", "s30"⟩ (.nat 1))), (.loc ⟨"f_fieldrem", "s31"⟩ 2), (.loc ⟨"f_fieldrem", "s32"⟩ 3), (.loc ⟨"f_fieldrem", "s33"⟩ 4)]) (.call ⟨"f_fieldrem", "s34"⟩ 35 [(.loc ⟨"f_fieldrem", "s35"⟩ 0), (.loc ⟨"f_fieldrem", "s36"⟩ 3), (.call ⟨"f_fieldrem", "s37"⟩ 14 [(.loc ⟨"f_fieldrem", "s38"⟩ 0)]), (.get ⟨"f_fieldrem", "s39"⟩ (.loc ⟨"f_fieldrem", "s40"⟩ 2) (.lit ⟨"f_fieldrem", "s41"⟩ (.nat 0))), (.loc ⟨"f_fieldrem", "s42"⟩ 4)])))] none)
++
++def «definition_f_fieldrem» : Def := ⟨"f_fieldrem", 4, .plain «body_f_fieldrem»⟩
++
++-- f_enum(f, p, k, n, d)
++
++def «body_f_enum» : Expr :=
++  (.caseOf ⟨"f_enum", "s0"⟩ (.prim ⟨"f_enum", "s1"⟩ .compare (.loc ⟨"f_enum", "s2"⟩ 3) (.loc ⟨"f_enum", "s3"⟩ 2)) ⟨"order", 3⟩ [(0, (.call ⟨"f_enum", "s4"⟩ 38 [(.loc ⟨"f_enum", "s5"⟩ 1), (.loc ⟨"f_enum", "s6"⟩ 2), (.loc ⟨"f_enum", "s7"⟩ 3), (.loc ⟨"f_enum", "s8"⟩ 4), (.loc ⟨"f_enum", "s9"⟩ 5), (.lit ⟨"f_enum", "s10"⟩ (.nat 0))])), (1, (.call ⟨"f_enum", "s11"⟩ 31 [(.call ⟨"f_enum", "s12"⟩ 36 [(.loc ⟨"f_enum", "s13"⟩ 1), (.loc ⟨"f_enum", "s14"⟩ 5), (.loc ⟨"f_enum", "s15"⟩ 2), (.loc ⟨"f_enum", "s16"⟩ 3)])])), (2, (.call ⟨"f_enum", "s17"⟩ 38 [(.loc ⟨"f_enum", "s18"⟩ 1), (.loc ⟨"f_enum", "s19"⟩ 2), (.loc ⟨"f_enum", "s20"⟩ 3), (.loc ⟨"f_enum", "s21"⟩ 4), (.loc ⟨"f_enum", "s22"⟩ 5), (.lit ⟨"f_enum", "s23"⟩ (.nat 0))]))] none)
++
++def «definition_f_enum» : Def := ⟨"f_enum", 5, .plain «body_f_enum»⟩
++
++-- f_digits(f, p, k, n, d, i)
++
++def «body_f_digits» : Expr :=
++  (.caseOf ⟨"f_digits", "s0"⟩ (.prim ⟨"f_digits", "s1"⟩ .compare (.loc ⟨"f_digits", "s2"⟩ 5) (.loc ⟨"f_digits", "s3"⟩ 1)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_digits", "s4"⟩ (.prim ⟨"f_digits", "s5"⟩ .compare (.call ⟨"f_digits", "s6"⟩ 37 [(.loc ⟨"f_digits", "s7"⟩ 1), (.loc ⟨"f_digits", "s8"⟩ 2), (.loc ⟨"f_digits", "s9"⟩ 3), (.prim ⟨"f_digits", "s10"⟩ .add (.loc ⟨"f_digits", "s11"⟩ 4) (.lit ⟨"f_digits", "s12"⟩ (.nat 1))), (.tup ⟨"f_digits", "s13"⟩ [(.loc ⟨"f_digits", "s14"⟩ 6), (.loc ⟨"f_digits", "s15"⟩ 5)])]) (.lit ⟨"f_digits", "s16"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_digits", "s17"⟩ (.nat 0))), (1, (.call ⟨"f_digits", "s18"⟩ 38 [(.loc ⟨"f_digits", "s19"⟩ 2), (.loc ⟨"f_digits", "s20"⟩ 3), (.loc ⟨"f_digits", "s21"⟩ 4), (.loc ⟨"f_digits", "s22"⟩ 5), (.loc ⟨"f_digits", "s23"⟩ 6), (.prim ⟨"f_digits", "s24"⟩ .add (.loc ⟨"f_digits", "s25"⟩ 7) (.lit ⟨"f_digits", "s26"⟩ (.nat 1)))])), (2, (.lit ⟨"f_digits", "s27"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_digits", "s28"⟩ (.nat 1))), (2, (.caseOf ⟨"f_digits", "s29"⟩ (.prim ⟨"f_digits", "s30"⟩ .compare (.call ⟨"f_digits", "s31"⟩ 37 [(.loc ⟨"f_digits", "s32"⟩ 1), (.loc ⟨"f_digits", "s33"⟩ 2), (.loc ⟨"f_digits", "s34"⟩ 3), (.prim ⟨"f_digits", "s35"⟩ .add (.loc ⟨"f_digits", "s36"⟩ 4) (.lit ⟨"f_digits", "s37"⟩ (.nat 1))), (.tup ⟨"f_digits", "s38"⟩ [(.loc ⟨"f_digits", "s39"⟩ 6), (.loc ⟨"f_digits", "s40"⟩ 5)])]) (.lit ⟨"f_digits", "s41"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_digits", "s42"⟩ (.nat 0))), (1, (.call ⟨"f_digits", "s43"⟩ 38 [(.loc ⟨"f_digits", "s44"⟩ 2), (.loc ⟨"f_digits", "s45"⟩ 3), (.loc ⟨"f_digits", "s46"⟩ 4), (.loc ⟨"f_digits", "s47"⟩ 5), (.loc ⟨"f_digits", "s48"⟩ 6), (.prim ⟨"f_digits", "s49"⟩ .add (.loc ⟨"f_digits", "s50"⟩ 7) (.lit ⟨"f_digits", "s51"⟩ (.nat 1)))])), (2, (.lit ⟨"f_digits", "s52"⟩ (.nat 0)))] none))] none)
++
++def «definition_f_digits» : Def := ⟨"f_digits", 6, .plain «body_f_digits»⟩
++
++-- f_irdegrees(f, p, n, k)
++
++def «body_f_irdegrees» : Expr :=
++  (.caseOf ⟨"f_irdegrees", "s0"⟩ (.prim ⟨"f_irdegrees", "s1"⟩ .compare (.prim ⟨"f_irdegrees", "s2"⟩ .add (.loc ⟨"f_irdegrees", "s3"⟩ 3) (.loc ⟨"f_irdegrees", "s4"⟩ 3)) (.loc ⟨"f_irdegrees", "s5"⟩ 2)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_irdegrees", "s6"⟩ (.prim ⟨"f_irdegrees", "s7"⟩ .compare (.call ⟨"f_irdegrees", "s8"⟩ 37 [(.loc ⟨"f_irdegrees", "s9"⟩ 1), (.loc ⟨"f_irdegrees", "s10"⟩ 2), (.loc ⟨"f_irdegrees", "s11"⟩ 4), (.lit ⟨"f_irdegrees", "s12"⟩ (.nat 0)), (.lit ⟨"f_irdegrees", "s13"⟩ (.tuple []))]) (.lit ⟨"f_irdegrees", "s14"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irdegrees", "s15"⟩ (.nat 0))), (1, (.call ⟨"f_irdegrees", "s16"⟩ 39 [(.loc ⟨"f_irdegrees", "s17"⟩ 2), (.loc ⟨"f_irdegrees", "s18"⟩ 3), (.loc ⟨"f_irdegrees", "s19"⟩ 4), (.prim ⟨"f_irdegrees", "s20"⟩ .add (.loc ⟨"f_irdegrees", "s21"⟩ 5) (.lit ⟨"f_irdegrees", "s22"⟩ (.nat 1)))])), (2, (.lit ⟨"f_irdegrees", "s23"⟩ (.nat 0)))] none)), (1, (.caseOf ⟨"f_irdegrees", "s24"⟩ (.prim ⟨"f_irdegrees", "s25"⟩ .compare (.call ⟨"f_irdegrees", "s26"⟩ 37 [(.loc ⟨"f_irdegrees", "s27"⟩ 1), (.loc ⟨"f_irdegrees", "s28"⟩ 2), (.loc ⟨"f_irdegrees", "s29"⟩ 4), (.lit ⟨"f_irdegrees", "s30"⟩ (.nat 0)), (.lit ⟨"f_irdegrees", "s31"⟩ (.tuple []))]) (.lit ⟨"f_irdegrees", "s32"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irdegrees", "s33"⟩ (.nat 0))), (1, (.call ⟨"f_irdegrees", "s34"⟩ 39 [(.loc ⟨"f_irdegrees", "s35"⟩ 2), (.loc ⟨"f_irdegrees", "s36"⟩ 3), (.loc ⟨"f_irdegrees", "s37"⟩ 4), (.prim ⟨"f_irdegrees", "s38"⟩ .add (.loc ⟨"f_irdegrees", "s39"⟩ 5) (.lit ⟨"f_irdegrees", "s40"⟩ (.nat 1)))])), (2, (.lit ⟨"f_irdegrees", "s41"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_irdegrees", "s42"⟩ (.nat 1)))] none)
++
++def «definition_f_irdegrees» : Def := ⟨"f_irdegrees", 4, .plain «body_f_irdegrees»⟩
++
++-- f_irred(f, p)
++
++def «body_f_irred» : Expr :=
++  (.caseOf ⟨"f_irred", "s0"⟩ (.prim ⟨"f_irred", "s1"⟩ .compare (.call ⟨"f_irred", "s2"⟩ 50 [(.caseOf ⟨"f_irred", "s3"⟩ (.prim ⟨"f_irred", "s4"⟩ .compare (.call ⟨"f_irred", "s5"⟩ 8 [(.len ⟨"f_irred", "s6"⟩ (.loc ⟨"f_irred", "s7"⟩ 0)), (.lit ⟨"f_irred", "s8"⟩ (.nat 0))]) (.lit ⟨"f_irred", "s9"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irred", "s10"⟩ (.nat 1))), (1, (.lit ⟨"f_irred", "s11"⟩ (.nat 0))), (2, (.lit ⟨"f_irred", "s12"⟩ (.nat 1)))] none)]) (.lit ⟨"f_irred", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irred", "s14"⟩ (.nat 0))), (1, (.caseOf ⟨"f_irred", "s15"⟩ (.prim ⟨"f_irred", "s16"⟩ .compare (.call ⟨"f_irred", "s17"⟩ 50 [(.caseOf ⟨"f_irred", "s18"⟩ (.prim ⟨"f_irred", "s19"⟩ .compare (.call ⟨"f_irred", "s20"⟩ 8 [(.len ⟨"f_irred", "s21"⟩ (.get ⟨"f_irred", "s22"⟩ (.loc ⟨"f_irred", "s23"⟩ 1) (.lit ⟨"f_irred", "s24"⟩ (.nat 1)))), (.lit ⟨"f_irred", "s25"⟩ (.nat 0))]) (.lit ⟨"f_irred", "s26"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irred", "s27"⟩ (.nat 1))), (1, (.lit ⟨"f_irred", "s28"⟩ (.nat 0))), (2, (.lit ⟨"f_irred", "s29"⟩ (.nat 1)))] none)]) (.lit ⟨"f_irred", "s30"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irred", "s31"⟩ (.nat 0))), (1, (.caseOf ⟨"f_irred", "s32"⟩ (.prim ⟨"f_irred", "s33"⟩ .compare (.call ⟨"f_irred", "s34"⟩ 28 [(.loc ⟨"f_irred", "s35"⟩ 2), (.loc ⟨"f_irred", "s36"⟩ 3)]) (.lit ⟨"f_irred", "s37"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irred", "s38"⟩ (.nat 0))), (1, (.caseOf ⟨"f_irred", "s39"⟩ (.prim ⟨"f_irred", "s40"⟩ .compare (.call ⟨"f_irred", "s41"⟩ 50 [(.caseOf ⟨"f_irred", "s42"⟩ (.prim ⟨"f_irred", "s43"⟩ .compare (.call ⟨"f_irred", "s44"⟩ 14 [(.loc ⟨"f_irred", "s45"⟩ 3)]) (.lit ⟨"f_irred", "s46"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irred", "s47"⟩ (.nat 0))), (1, (.lit ⟨"f_irred", "s48"⟩ (.nat 1))), (2, (.lit ⟨"f_irred", "s49"⟩ (.nat 0)))] none)]) (.lit ⟨"f_irred", "s50"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_irred", "s51"⟩ (.nat 0))), (1, (.call ⟨"f_irred", "s52"⟩ 39 [(.loc ⟨"f_irred", "s53"⟩ 4), (.loc ⟨"f_irred", "s54"⟩ 5), (.prim ⟨"f_irred", "s55"⟩ .sub (.call ⟨"f_irred", "s56"⟩ 13 [(.loc ⟨"f_irred", "s57"⟩ 4)]) (.lit ⟨"f_irred", "s58"⟩ (.nat 1))), (.lit ⟨"f_irred", "s59"⟩ (.nat 1))])), (2, (.lit ⟨"f_irred", "s60"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_irred", "s61"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_irred", "s62"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_irred", "s63"⟩ (.nat 0)))] none)
++
++def «definition_f_irred» : Def := ⟨"f_irred", 2, .plain «body_f_irred»⟩
++
++-- f_factorsok(a, p)
++
++def «body_f_factorsok» : Expr :=
++  (.caseOf ⟨"f_factorsok", "s0"⟩ (.prim ⟨"f_factorsok", "s1"⟩ .compare (.call ⟨"f_factorsok", "s2"⟩ 8 [(.len ⟨"f_factorsok", "s3"⟩ (.loc ⟨"f_factorsok", "s4"⟩ 0)), (.lit ⟨"f_factorsok", "s5"⟩ (.nat 0))]) (.lit ⟨"f_factorsok", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_factorsok", "s7"⟩ (.prim ⟨"f_factorsok", "s8"⟩ .compare (.call ⟨"f_factorsok", "s9"⟩ 8 [(.len ⟨"f_factorsok", "s10"⟩ (.loc ⟨"f_factorsok", "s11"⟩ 1)), (.lit ⟨"f_factorsok", "s12"⟩ (.nat 2))]) (.lit ⟨"f_factorsok", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_factorsok", "s14"⟩ (.nat 0))), (1, (.caseOf ⟨"f_factorsok", "s15"⟩ (.prim ⟨"f_factorsok", "s16"⟩ .compare (.call ⟨"f_factorsok", "s17"⟩ 40 [(.get ⟨"f_factorsok", "s18"⟩ (.loc ⟨"f_factorsok", "s19"⟩ 2) (.lit ⟨"f_factorsok", "s20"⟩ (.nat 0))), (.loc ⟨"f_factorsok", "s21"⟩ 3)]) (.lit ⟨"f_factorsok", "s22"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_factorsok", "s23"⟩ (.nat 0))), (1, (.call ⟨"f_factorsok", "s24"⟩ 41 [(.get ⟨"f_factorsok", "s25"⟩ (.loc ⟨"f_factorsok", "s26"⟩ 3) (.lit ⟨"f_factorsok", "s27"⟩ (.nat 1))), (.loc ⟨"f_factorsok", "s28"⟩ 4)])), (2, (.lit ⟨"f_factorsok", "s29"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_factorsok", "s30"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_factorsok", "s31"⟩ (.nat 1))), (2, (.caseOf ⟨"f_factorsok", "s32"⟩ (.prim ⟨"f_factorsok", "s33"⟩ .compare (.call ⟨"f_factorsok", "s34"⟩ 8 [(.len ⟨"f_factorsok", "s35"⟩ (.loc ⟨"f_factorsok", "s36"⟩ 1)), (.lit ⟨"f_factorsok", "s37"⟩ (.nat 2))]) (.lit ⟨"f_factorsok", "s38"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_factorsok", "s39"⟩ (.nat 0))), (1, (.caseOf ⟨"f_factorsok", "s40"⟩ (.prim ⟨"f_factorsok", "s41"⟩ .compare (.call ⟨"f_factorsok", "s42"⟩ 40 [(.get ⟨"f_factorsok", "s43"⟩ (.loc ⟨"f_factorsok", "s44"⟩ 2) (.lit ⟨"f_factorsok", "s45"⟩ (.nat 0))), (.loc ⟨"f_factorsok", "s46"⟩ 3)]) (.lit ⟨"f_factorsok", "s47"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_factorsok", "s48"⟩ (.nat 0))), (1, (.call ⟨"f_factorsok", "s49"⟩ 41 [(.get ⟨"f_factorsok", "s50"⟩ (.loc ⟨"f_factorsok", "s51"⟩ 3) (.lit ⟨"f_factorsok", "s52"⟩ (.nat 1))), (.loc ⟨"f_factorsok", "s53"⟩ 4)])), (2, (.lit ⟨"f_factorsok", "s54"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_factorsok", "s55"⟩ (.nat 0)))] none))] none)
++
++def «definition_f_factorsok» : Def := ⟨"f_factorsok", 2, .plain «body_f_factorsok»⟩
++
++-- f_factorprod(a)
++
++def «body_f_factorprod» : Expr :=
++  (.caseOf ⟨"f_factorprod", "s0"⟩ (.prim ⟨"f_factorprod", "s1"⟩ .compare (.call ⟨"f_factorprod", "s2"⟩ 8 [(.len ⟨"f_factorprod", "s3"⟩ (.loc ⟨"f_factorprod", "s4"⟩ 0)), (.lit ⟨"f_factorprod", "s5"⟩ (.nat 0))]) (.lit ⟨"f_factorprod", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_factorprod", "s7"⟩ 19 [(.call ⟨"f_factorprod", "s8"⟩ 29 [(.get ⟨"f_factorprod", "s9"⟩ (.loc ⟨"f_factorprod", "s10"⟩ 1) (.lit ⟨"f_factorprod", "s11"⟩ (.nat 0)))]), (.call ⟨"f_factorprod", "s12"⟩ 42 [(.get ⟨"f_factorprod", "s13"⟩ (.loc ⟨"f_factorprod", "s14"⟩ 1) (.lit ⟨"f_factorprod", "s15"⟩ (.nat 1)))])])), (1, (.tup ⟨"f_factorprod", "s16"⟩ [(.cas ⟨"f_factorprod", "s17"⟩ ⟨"zrow", 2⟩ 0 (.lit ⟨"f_factorprod", "s18"⟩ (.nat 1))), (.lit ⟨"f_factorprod", "s19"⟩ (.tuple []))])), (2, (.call ⟨"f_factorprod", "s20"⟩ 19 [(.call ⟨"f_factorprod", "s21"⟩ 29 [(.get ⟨"f_factorprod", "s22"⟩ (.loc ⟨"f_factorprod", "s23"⟩ 1) (.lit ⟨"f_factorprod", "s24"⟩ (.nat 0)))]), (.call ⟨"f_factorprod", "s25"⟩ 42 [(.get ⟨"f_factorprod", "s26"⟩ (.loc ⟨"f_factorprod", "s27"⟩ 1) (.lit ⟨"f_factorprod", "s28"⟩ (.nat 1)))])]))] none)
++
++def «definition_f_factorprod» : Def := ⟨"f_factorprod", 1, .plain «body_f_factorprod»⟩
++
++-- f_rowok(f, r)
++
++def «body_f_rowok» : Expr :=
++  (.caseOf ⟨"f_rowok", "s0"⟩ (.prim ⟨"f_rowok", "s1"⟩ .compare (.call ⟨"f_rowok", "s2"⟩ 8 [(.len ⟨"f_rowok", "s3"⟩ (.loc ⟨"f_rowok", "s4"⟩ 1)), (.lit ⟨"f_rowok", "s5"⟩ (.nat 2))]) (.lit ⟨"f_rowok", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowok", "s7"⟩ (.nat 0))), (1, (.letIn ⟨"f_rowok", "s8"⟩ (.get ⟨"f_rowok", "s9"⟩ (.loc ⟨"f_rowok", "s10"⟩ 2) (.lit ⟨"f_rowok", "s11"⟩ (.nat 0))) (.letIn ⟨"f_rowok", "s12"⟩ (.get ⟨"f_rowok", "s13"⟩ (.loc ⟨"f_rowok", "s14"⟩ 3) (.lit ⟨"f_rowok", "s15"⟩ (.nat 1))) (.caseOf ⟨"f_rowok", "s16"⟩ (.prim ⟨"f_rowok", "s17"⟩ .compare (.call ⟨"f_rowok", "s18"⟩ 22 [(.loc ⟨"f_rowok", "s19"⟩ 1)]) (.lit ⟨"f_rowok", "s20"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowok", "s21"⟩ (.nat 0))), (1, (.caseOf ⟨"f_rowok", "s22"⟩ (.prim ⟨"f_rowok", "s23"⟩ .compare (.call ⟨"f_rowok", "s24"⟩ 50 [(.caseOf ⟨"f_rowok", "s25"⟩ (.prim ⟨"f_rowok", "s26"⟩ .compare (.call ⟨"f_rowok", "s27"⟩ 8 [(.len ⟨"f_rowok", "s28"⟩ (.loc ⟨"f_rowok", "s29"⟩ 1)), (.lit ⟨"f_rowok", "s30"⟩ (.nat 0))]) (.lit ⟨"f_rowok", "s31"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowok", "s32"⟩ (.nat 1))), (1, (.lit ⟨"f_rowok", "s33"⟩ (.nat 0))), (2, (.lit ⟨"f_rowok", "s34"⟩ (.nat 1)))] none)]) (.lit ⟨"f_rowok", "s35"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowok", "s36"⟩ (.nat 0))), (1, (.caseOf ⟨"f_rowok", "s37"⟩ (.prim ⟨"f_rowok", "s38"⟩ .compare (.call ⟨"f_rowok", "s39"⟩ 41 [(.loc ⟨"f_rowok", "s40"⟩ 2), (.loc ⟨"f_rowok", "s41"⟩ 3)]) (.lit ⟨"f_rowok", "s42"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowok", "s43"⟩ (.nat 0))), (1, (.caseOf ⟨"f_rowok", "s44"⟩ (.prim ⟨"f_rowok", "s45"⟩ .compare (.call ⟨"f_rowok", "s46"⟩ 27 [(.call ⟨"f_rowok", "s47"⟩ 26 [(.loc ⟨"f_rowok", "s48"⟩ 6), (.loc ⟨"f_rowok", "s49"⟩ 4)]), (.call ⟨"f_rowok", "s50"⟩ 26 [(.call ⟨"f_rowok", "s51"⟩ 42 [(.loc ⟨"f_rowok", "s52"⟩ 3)]), (.loc ⟨"f_rowok", "s53"⟩ 4)])]) (.lit ⟨"f_rowok", "s54"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowok", "s55"⟩ (.nat 0))), (1, (.lit ⟨"f_rowok", "s56"⟩ (.nat 1))), (2, (.lit ⟨"f_rowok", "s57"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_rowok", "s58"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_rowok", "s59"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_rowok", "s60"⟩ (.nat 0)))] none)))), (2, (.lit ⟨"f_rowok", "s61"⟩ (.nat 0)))] none)
++
++def «definition_f_rowok» : Def := ⟨"f_rowok", 2, .plain «body_f_rowok»⟩
++
++-- f_rowsok(f, s)
++
++def «body_f_rowsok» : Expr :=
++  (.caseOf ⟨"f_rowsok", "s0"⟩ (.prim ⟨"f_rowsok", "s1"⟩ .compare (.call ⟨"f_rowsok", "s2"⟩ 8 [(.len ⟨"f_rowsok", "s3"⟩ (.loc ⟨"f_rowsok", "s4"⟩ 1)), (.lit ⟨"f_rowsok", "s5"⟩ (.nat 0))]) (.lit ⟨"f_rowsok", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_rowsok", "s7"⟩ (.prim ⟨"f_rowsok", "s8"⟩ .compare (.call ⟨"f_rowsok", "s9"⟩ 8 [(.len ⟨"f_rowsok", "s10"⟩ (.loc ⟨"f_rowsok", "s11"⟩ 2)), (.lit ⟨"f_rowsok", "s12"⟩ (.nat 2))]) (.lit ⟨"f_rowsok", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowsok", "s14"⟩ (.nat 0))), (1, (.caseOf ⟨"f_rowsok", "s15"⟩ (.prim ⟨"f_rowsok", "s16"⟩ .compare (.call ⟨"f_rowsok", "s17"⟩ 43 [(.loc ⟨"f_rowsok", "s18"⟩ 2), (.get ⟨"f_rowsok", "s19"⟩ (.loc ⟨"f_rowsok", "s20"⟩ 3) (.lit ⟨"f_rowsok", "s21"⟩ (.nat 0)))]) (.lit ⟨"f_rowsok", "s22"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowsok", "s23"⟩ (.nat 0))), (1, (.call ⟨"f_rowsok", "s24"⟩ 44 [(.loc ⟨"f_rowsok", "s25"⟩ 3), (.get ⟨"f_rowsok", "s26"⟩ (.loc ⟨"f_rowsok", "s27"⟩ 4) (.lit ⟨"f_rowsok", "s28"⟩ (.nat 1)))])), (2, (.lit ⟨"f_rowsok", "s29"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_rowsok", "s30"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_rowsok", "s31"⟩ (.nat 1))), (2, (.caseOf ⟨"f_rowsok", "s32"⟩ (.prim ⟨"f_rowsok", "s33"⟩ .compare (.call ⟨"f_rowsok", "s34"⟩ 8 [(.len ⟨"f_rowsok", "s35"⟩ (.loc ⟨"f_rowsok", "s36"⟩ 2)), (.lit ⟨"f_rowsok", "s37"⟩ (.nat 2))]) (.lit ⟨"f_rowsok", "s38"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowsok", "s39"⟩ (.nat 0))), (1, (.caseOf ⟨"f_rowsok", "s40"⟩ (.prim ⟨"f_rowsok", "s41"⟩ .compare (.call ⟨"f_rowsok", "s42"⟩ 43 [(.loc ⟨"f_rowsok", "s43"⟩ 2), (.get ⟨"f_rowsok", "s44"⟩ (.loc ⟨"f_rowsok", "s45"⟩ 3) (.lit ⟨"f_rowsok", "s46"⟩ (.nat 0)))]) (.lit ⟨"f_rowsok", "s47"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_rowsok", "s48"⟩ (.nat 0))), (1, (.call ⟨"f_rowsok", "s49"⟩ 44 [(.loc ⟨"f_rowsok", "s50"⟩ 3), (.get ⟨"f_rowsok", "s51"⟩ (.loc ⟨"f_rowsok", "s52"⟩ 4) (.lit ⟨"f_rowsok", "s53"⟩ (.nat 1)))])), (2, (.lit ⟨"f_rowsok", "s54"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_rowsok", "s55"⟩ (.nat 0)))] none))] none)
++
++def «definition_f_rowsok» : Def := ⟨"f_rowsok", 2, .plain «body_f_rowsok»⟩
++
++-- f_subset(a, k)
++
++def «body_f_subset» : Expr :=
++  (.caseOf ⟨"f_subset", "s0"⟩ (.prim ⟨"f_subset", "s1"⟩ .compare (.loc ⟨"f_subset", "s2"⟩ 1) (.lit ⟨"f_subset", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_subset", "s4"⟩ (.prim ⟨"f_subset", "s5"⟩ .compare (.call ⟨"f_subset", "s6"⟩ 8 [(.len ⟨"f_subset", "s7"⟩ (.loc ⟨"f_subset", "s8"⟩ 1)), (.lit ⟨"f_subset", "s9"⟩ (.nat 0))]) (.lit ⟨"f_subset", "s10"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.letIn ⟨"f_subset", "s11"⟩ (.prim ⟨"f_subset", "s12"⟩ .sub (.call ⟨"f_subset", "s13"⟩ 13 [(.get ⟨"f_subset", "s14"⟩ (.loc ⟨"f_subset", "s15"⟩ 2) (.lit ⟨"f_subset", "s16"⟩ (.nat 0)))]) (.lit ⟨"f_subset", "s17"⟩ (.nat 1))) (.caseOf ⟨"f_subset", "s18"⟩ (.prim ⟨"f_subset", "s19"⟩ .compare (.call ⟨"f_subset", "s20"⟩ 45 [(.get ⟨"f_subset", "s21"⟩ (.loc ⟨"f_subset", "s22"⟩ 3) (.lit ⟨"f_subset", "s23"⟩ (.nat 1))), (.loc ⟨"f_subset", "s24"⟩ 4)]) (.lit ⟨"f_subset", "s25"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_subset", "s26"⟩ (.prim ⟨"f_subset", "s27"⟩ .compare (.loc ⟨"f_subset", "s28"⟩ 1) (.loc ⟨"f_subset", "s29"⟩ 5)) ⟨"order", 3⟩ [(0, (.call ⟨"f_subset", "s30"⟩ 45 [(.get ⟨"f_subset", "s31"⟩ (.loc ⟨"f_subset", "s32"⟩ 5) (.lit ⟨"f_subset", "s33"⟩ (.nat 1))), (.prim ⟨"f_subset", "s34"⟩ .sub (.loc ⟨"f_subset", "s35"⟩ 6) (.loc ⟨"f_subset", "s36"⟩ 2))])), (1, (.call ⟨"f_subset", "s37"⟩ 45 [(.get ⟨"f_subset", "s38"⟩ (.loc ⟨"f_subset", "s39"⟩ 5) (.lit ⟨"f_subset", "s40"⟩ (.nat 1))), (.prim ⟨"f_subset", "s41"⟩ .sub (.loc ⟨"f_subset", "s42"⟩ 6) (.loc ⟨"f_subset", "s43"⟩ 2))])), (2, (.lit ⟨"f_subset", "s44"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_subset", "s45"⟩ (.nat 1))), (2, (.caseOf ⟨"f_subset", "s46"⟩ (.prim ⟨"f_subset", "s47"⟩ .compare (.loc ⟨"f_subset", "s48"⟩ 1) (.loc ⟨"f_subset", "s49"⟩ 5)) ⟨"order", 3⟩ [(0, (.call ⟨"f_subset", "s50"⟩ 45 [(.get ⟨"f_subset", "s51"⟩ (.loc ⟨"f_subset", "s52"⟩ 5) (.lit ⟨"f_subset", "s53"⟩ (.nat 1))), (.prim ⟨"f_subset", "s54"⟩ .sub (.loc ⟨"f_subset", "s55"⟩ 6) (.loc ⟨"f_subset", "s56"⟩ 2))])), (1, (.call ⟨"f_subset", "s57"⟩ 45 [(.get ⟨"f_subset", "s58"⟩ (.loc ⟨"f_subset", "s59"⟩ 5) (.lit ⟨"f_subset", "s60"⟩ (.nat 1))), (.prim ⟨"f_subset", "s61"⟩ .sub (.loc ⟨"f_subset", "s62"⟩ 6) (.loc ⟨"f_subset", "s63"⟩ 2))])), (2, (.lit ⟨"f_subset", "s64"⟩ (.nat 0)))] none))] none))), (1, (.lit ⟨"f_subset", "s65"⟩ (.nat 0))), (2, (.letIn ⟨"f_subset", "s66"⟩ (.prim ⟨"f_subset", "s67"⟩ .sub (.call ⟨"f_subset", "s68"⟩ 13 [(.get ⟨"f_subset", "s69"⟩ (.loc ⟨"f_subset", "s70"⟩ 2) (.lit ⟨"f_subset", "s71"⟩ (.nat 0)))]) (.lit ⟨"f_subset", "s72"⟩ (.nat 1))) (.caseOf ⟨"f_subset", "s73"⟩ (.prim ⟨"f_subset", "s74"⟩ .compare (.call ⟨"f_subset", "s75"⟩ 45 [(.get ⟨"f_subset", "s76"⟩ (.loc ⟨"f_subset", "s77"⟩ 3) (.lit ⟨"f_subset", "s78"⟩ (.nat 1))), (.loc ⟨"f_subset", "s79"⟩ 4)]) (.lit ⟨"f_subset", "s80"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_subset", "s81"⟩ (.prim ⟨"f_subset", "s82"⟩ .compare (.loc ⟨"f_subset", "s83"⟩ 1) (.loc ⟨"f_subset", "s84"⟩ 5)) ⟨"order", 3⟩ [(0, (.call ⟨"f_subset", "s85"⟩ 45 [(.get ⟨"f_subset", "s86"⟩ (.loc ⟨"f_subset", "s87"⟩ 5) (.lit ⟨"f_subset", "s88"⟩ (.nat 1))), (.prim ⟨"f_subset", "s89"⟩ .sub (.loc ⟨"f_subset", "s90"⟩ 6) (.loc ⟨"f_subset", "s91"⟩ 2))])), (1, (.call ⟨"f_subset", "s92"⟩ 45 [(.get ⟨"f_subset", "s93"⟩ (.loc ⟨"f_subset", "s94"⟩ 5) (.lit ⟨"f_subset", "s95"⟩ (.nat 1))), (.prim ⟨"f_subset", "s96"⟩ .sub (.loc ⟨"f_subset", "s97"⟩ 6) (.loc ⟨"f_subset", "s98"⟩ 2))])), (2, (.lit ⟨"f_subset", "s99"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_subset", "s100"⟩ (.nat 1))), (2, (.caseOf ⟨"f_subset", "s101"⟩ (.prim ⟨"f_subset", "s102"⟩ .compare (.loc ⟨"f_subset", "s103"⟩ 1) (.loc ⟨"f_subset", "s104"⟩ 5)) ⟨"order", 3⟩ [(0, (.call ⟨"f_subset", "s105"⟩ 45 [(.get ⟨"f_subset", "s106"⟩ (.loc ⟨"f_subset", "s107"⟩ 5) (.lit ⟨"f_subset", "s108"⟩ (.nat 1))), (.prim ⟨"f_subset", "s109"⟩ .sub (.loc ⟨"f_subset", "s110"⟩ 6) (.loc ⟨"f_subset", "s111"⟩ 2))])), (1, (.call ⟨"f_subset", "s112"⟩ 45 [(.get ⟨"f_subset", "s113"⟩ (.loc ⟨"f_subset", "s114"⟩ 5) (.lit ⟨"f_subset", "s115"⟩ (.nat 1))), (.prim ⟨"f_subset", "s116"⟩ .sub (.loc ⟨"f_subset", "s117"⟩ 6) (.loc ⟨"f_subset", "s118"⟩ 2))])), (2, (.lit ⟨"f_subset", "s119"⟩ (.nat 0)))] none))] none)))] none)), (1, (.lit ⟨"f_subset", "s120"⟩ (.nat 1))), (2, (.caseOf ⟨"f_subset", "s121"⟩ (.prim ⟨"f_subset", "s122"⟩ .compare (.call ⟨"f_subset", "s123"⟩ 8 [(.len ⟨"f_subset", "s124"⟩ (.loc ⟨"f_subset", "s125"⟩ 1)), (.lit ⟨"f_subset", "s126"⟩ (.nat 0))]) (.lit ⟨"f_subset", "s127"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.letIn ⟨"f_subset", "s128"⟩ (.prim ⟨"f_subset", "s129"⟩ .sub (.call ⟨"f_subset", "s130"⟩ 13 [(.get ⟨"f_subset", "s131"⟩ (.loc ⟨"f_subset", "s132"⟩ 2) (.lit ⟨"f_subset", "s133"⟩ (.nat 0)))]) (.lit ⟨"f_subset", "s134"⟩ (.nat 1))) (.caseOf ⟨"f_subset", "s135"⟩ (.prim ⟨"f_subset", "s136"⟩ .compare (.call ⟨"f_subset", "s137"⟩ 45 [(.get ⟨"f_subset", "s138"⟩ (.loc ⟨"f_subset", "s139"⟩ 3) (.lit ⟨"f_subset", "s140"⟩ (.nat 1))), (.loc ⟨"f_subset", "s141"⟩ 4)]) (.lit ⟨"f_subset", "s142"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_subset", "s143"⟩ (.prim ⟨"f_subset", "s144"⟩ .compare (.loc ⟨"f_subset", "s145"⟩ 1) (.loc ⟨"f_subset", "s146"⟩ 5)) ⟨"order", 3⟩ [(0, (.call ⟨"f_subset", "s147"⟩ 45 [(.get ⟨"f_subset", "s148"⟩ (.loc ⟨"f_subset", "s149"⟩ 5) (.lit ⟨"f_subset", "s150"⟩ (.nat 1))), (.prim ⟨"f_subset", "s151"⟩ .sub (.loc ⟨"f_subset", "s152"⟩ 6) (.loc ⟨"f_subset", "s153"⟩ 2))])), (1, (.call ⟨"f_subset", "s154"⟩ 45 [(.get ⟨"f_subset", "s155"⟩ (.loc ⟨"f_subset", "s156"⟩ 5) (.lit ⟨"f_subset", "s157"⟩ (.nat 1))), (.prim ⟨"f_subset", "s158"⟩ .sub (.loc ⟨"f_subset", "s159"⟩ 6) (.loc ⟨"f_subset", "s160"⟩ 2))])), (2, (.lit ⟨"f_subset", "s161"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_subset", "s162"⟩ (.nat 1))), (2, (.caseOf ⟨"f_subset", "s163"⟩ (.prim ⟨"f_subset", "s164"⟩ .compare (.loc ⟨"f_subset", "s165"⟩ 1) (.loc ⟨"f_subset", "s166"⟩ 5)) ⟨"order", 3⟩ [(0, (.call ⟨"f_subset", "s167"⟩ 45 [(.get ⟨"f_subset", "s168"⟩ (.loc ⟨"f_subset", "s169"⟩ 5) (.lit ⟨"f_subset", "s170"⟩ (.nat 1))), (.prim ⟨"f_subset", "s171"⟩ .sub (.loc ⟨"f_subset", "s172"⟩ 6) (.loc ⟨"f_subset", "s173"⟩ 2))])), (1, (.call ⟨"f_subset", "s174"⟩ 45 [(.get ⟨"f_subset", "s175"⟩ (.loc ⟨"f_subset", "s176"⟩ 5) (.lit ⟨"f_subset", "s177"⟩ (.nat 1))), (.prim ⟨"f_subset", "s178"⟩ .sub (.loc ⟨"f_subset", "s179"⟩ 6) (.loc ⟨"f_subset", "s180"⟩ 2))])), (2, (.lit ⟨"f_subset", "s181"⟩ (.nat 0)))] none))] none))), (1, (.lit ⟨"f_subset", "s182"⟩ (.nat 0))), (2, (.letIn ⟨"f_subset", "s183"⟩ (.prim ⟨"f_subset", "s184"⟩ .sub (.call ⟨"f_subset", "s185"⟩ 13 [(.get ⟨"f_subset", "s186"⟩ (.loc ⟨"f_subset", "s187"⟩ 2) (.lit ⟨"f_subset", "s188"⟩ (.nat 0)))]) (.lit ⟨"f_subset", "s189"⟩ (.nat 1))) (.caseOf ⟨"f_subset", "s190"⟩ (.prim ⟨"f_subset", "s191"⟩ .compare (.call ⟨"f_subset", "s192"⟩ 45 [(.get ⟨"f_subset", "s193"⟩ (.loc ⟨"f_subset", "s194"⟩ 3) (.lit ⟨"f_subset", "s195"⟩ (.nat 1))), (.loc ⟨"f_subset", "s196"⟩ 4)]) (.lit ⟨"f_subset", "s197"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_subset", "s198"⟩ (.prim ⟨"f_subset", "s199"⟩ .compare (.loc ⟨"f_subset", "s200"⟩ 1) (.loc ⟨"f_subset", "s201"⟩ 5)) ⟨"order", 3⟩ [(0, (.call ⟨"f_subset", "s202"⟩ 45 [(.get ⟨"f_subset", "s203"⟩ (.loc ⟨"f_subset", "s204"⟩ 5) (.lit ⟨"f_subset", "s205"⟩ (.nat 1))), (.prim ⟨"f_subset", "s206"⟩ .sub (.loc ⟨"f_subset", "s207"⟩ 6) (.loc ⟨"f_subset", "s208"⟩ 2))])), (1, (.call ⟨"f_subset", "s209"⟩ 45 [(.get ⟨"f_subset", "s210"⟩ (.loc ⟨"f_subset", "s211"⟩ 5) (.lit ⟨"f_subset", "s212"⟩ (.nat 1))), (.prim ⟨"f_subset", "s213"⟩ .sub (.loc ⟨"f_subset", "s214"⟩ 6) (.loc ⟨"f_subset", "s215"⟩ 2))])), (2, (.lit ⟨"f_subset", "s216"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_subset", "s217"⟩ (.nat 1))), (2, (.caseOf ⟨"f_subset", "s218"⟩ (.prim ⟨"f_subset", "s219"⟩ .compare (.loc ⟨"f_subset", "s220"⟩ 1) (.loc ⟨"f_subset", "s221"⟩ 5)) ⟨"order", 3⟩ [(0, (.call ⟨"f_subset", "s222"⟩ 45 [(.get ⟨"f_subset", "s223"⟩ (.loc ⟨"f_subset", "s224"⟩ 5) (.lit ⟨"f_subset", "s225"⟩ (.nat 1))), (.prim ⟨"f_subset", "s226"⟩ .sub (.loc ⟨"f_subset", "s227"⟩ 6) (.loc ⟨"f_subset", "s228"⟩ 2))])), (1, (.call ⟨"f_subset", "s229"⟩ 45 [(.get ⟨"f_subset", "s230"⟩ (.loc ⟨"f_subset", "s231"⟩ 5) (.lit ⟨"f_subset", "s232"⟩ (.nat 1))), (.prim ⟨"f_subset", "s233"⟩ .sub (.loc ⟨"f_subset", "s234"⟩ 6) (.loc ⟨"f_subset", "s235"⟩ 2))])), (2, (.lit ⟨"f_subset", "s236"⟩ (.nat 0)))] none))] none)))] none))] none)
++
++def «definition_f_subset» : Def := ⟨"f_subset", 2, .plain «body_f_subset»⟩
++
++-- f_allallow(s, k)
++
++def «body_f_allallow» : Expr :=
++  (.caseOf ⟨"f_allallow", "s0"⟩ (.prim ⟨"f_allallow", "s1"⟩ .compare (.call ⟨"f_allallow", "s2"⟩ 8 [(.len ⟨"f_allallow", "s3"⟩ (.loc ⟨"f_allallow", "s4"⟩ 0)), (.lit ⟨"f_allallow", "s5"⟩ (.nat 0))]) (.lit ⟨"f_allallow", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_allallow", "s7"⟩ (.prim ⟨"f_allallow", "s8"⟩ .compare (.call ⟨"f_allallow", "s9"⟩ 45 [(.get ⟨"f_allallow", "s10"⟩ (.get ⟨"f_allallow", "s11"⟩ (.loc ⟨"f_allallow", "s12"⟩ 1) (.lit ⟨"f_allallow", "s13"⟩ (.nat 0))) (.lit ⟨"f_allallow", "s14"⟩ (.nat 1))), (.loc ⟨"f_allallow", "s15"⟩ 2)]) (.lit ⟨"f_allallow", "s16"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_allallow", "s17"⟩ (.nat 0))), (1, (.call ⟨"f_allallow", "s18"⟩ 46 [(.get ⟨"f_allallow", "s19"⟩ (.loc ⟨"f_allallow", "s20"⟩ 2) (.lit ⟨"f_allallow", "s21"⟩ (.nat 1))), (.loc ⟨"f_allallow", "s22"⟩ 3)])), (2, (.lit ⟨"f_allallow", "s23"⟩ (.nat 0)))] none)), (1, (.lit ⟨"f_allallow", "s24"⟩ (.nat 1))), (2, (.caseOf ⟨"f_allallow", "s25"⟩ (.prim ⟨"f_allallow", "s26"⟩ .compare (.call ⟨"f_allallow", "s27"⟩ 45 [(.get ⟨"f_allallow", "s28"⟩ (.get ⟨"f_allallow", "s29"⟩ (.loc ⟨"f_allallow", "s30"⟩ 1) (.lit ⟨"f_allallow", "s31"⟩ (.nat 0))) (.lit ⟨"f_allallow", "s32"⟩ (.nat 1))), (.loc ⟨"f_allallow", "s33"⟩ 2)]) (.lit ⟨"f_allallow", "s34"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_allallow", "s35"⟩ (.nat 0))), (1, (.call ⟨"f_allallow", "s36"⟩ 46 [(.get ⟨"f_allallow", "s37"⟩ (.loc ⟨"f_allallow", "s38"⟩ 2) (.lit ⟨"f_allallow", "s39"⟩ (.nat 1))), (.loc ⟨"f_allallow", "s40"⟩ 3)])), (2, (.lit ⟨"f_allallow", "s41"⟩ (.nat 0)))] none))] none)
++
++def «definition_f_allallow» : Def := ⟨"f_allallow", 2, .plain «body_f_allallow»⟩
++
++-- f_exclude(s, n, k)
++
++def «body_f_exclude» : Expr :=
++  (.caseOf ⟨"f_exclude", "s0"⟩ (.prim ⟨"f_exclude", "s1"⟩ .compare (.prim ⟨"f_exclude", "s2"⟩ .add (.loc ⟨"f_exclude", "s3"⟩ 2) (.loc ⟨"f_exclude", "s4"⟩ 2)) (.loc ⟨"f_exclude", "s5"⟩ 1)) ⟨"order", 3⟩ [(0, (.caseOf ⟨"f_exclude", "s6"⟩ (.prim ⟨"f_exclude", "s7"⟩ .compare (.call ⟨"f_exclude", "s8"⟩ 46 [(.loc ⟨"f_exclude", "s9"⟩ 1), (.loc ⟨"f_exclude", "s10"⟩ 3)]) (.lit ⟨"f_exclude", "s11"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_exclude", "s12"⟩ 47 [(.loc ⟨"f_exclude", "s13"⟩ 2), (.loc ⟨"f_exclude", "s14"⟩ 3), (.prim ⟨"f_exclude", "s15"⟩ .add (.loc ⟨"f_exclude", "s16"⟩ 4) (.lit ⟨"f_exclude", "s17"⟩ (.nat 1)))])), (1, (.lit ⟨"f_exclude", "s18"⟩ (.nat 0))), (2, (.call ⟨"f_exclude", "s19"⟩ 47 [(.loc ⟨"f_exclude", "s20"⟩ 2), (.loc ⟨"f_exclude", "s21"⟩ 3), (.prim ⟨"f_exclude", "s22"⟩ .add (.loc ⟨"f_exclude", "s23"⟩ 4) (.lit ⟨"f_exclude", "s24"⟩ (.nat 1)))]))] none)), (1, (.caseOf ⟨"f_exclude", "s25"⟩ (.prim ⟨"f_exclude", "s26"⟩ .compare (.call ⟨"f_exclude", "s27"⟩ 46 [(.loc ⟨"f_exclude", "s28"⟩ 1), (.loc ⟨"f_exclude", "s29"⟩ 3)]) (.lit ⟨"f_exclude", "s30"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.call ⟨"f_exclude", "s31"⟩ 47 [(.loc ⟨"f_exclude", "s32"⟩ 2), (.loc ⟨"f_exclude", "s33"⟩ 3), (.prim ⟨"f_exclude", "s34"⟩ .add (.loc ⟨"f_exclude", "s35"⟩ 4) (.lit ⟨"f_exclude", "s36"⟩ (.nat 1)))])), (1, (.lit ⟨"f_exclude", "s37"⟩ (.nat 0))), (2, (.call ⟨"f_exclude", "s38"⟩ 47 [(.loc ⟨"f_exclude", "s39"⟩ 2), (.loc ⟨"f_exclude", "s40"⟩ 3), (.prim ⟨"f_exclude", "s41"⟩ .add (.loc ⟨"f_exclude", "s42"⟩ 4) (.lit ⟨"f_exclude", "s43"⟩ (.nat 1)))]))] none)), (2, (.lit ⟨"f_exclude", "s44"⟩ (.nat 1)))] none)
++
++def «definition_f_exclude» : Def := ⟨"f_exclude", 3, .plain «body_f_exclude»⟩
++
++-- f_mod(f, s)
++
++def «body_f_mod» : Expr :=
++  (.caseOf ⟨"f_mod", "s0"⟩ (.prim ⟨"f_mod", "s1"⟩ .compare (.call ⟨"f_mod", "s2"⟩ 50 [(.caseOf ⟨"f_mod", "s3"⟩ (.prim ⟨"f_mod", "s4"⟩ .compare (.call ⟨"f_mod", "s5"⟩ 13 [(.loc ⟨"f_mod", "s6"⟩ 0)]) (.prim ⟨"f_mod", "s7"⟩ .add (.lit ⟨"f_mod", "s8"⟩ (.nat 4)) (.lit ⟨"f_mod", "s9"⟩ (.nat 4)))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_mod", "s10"⟩ (.nat 1))), (1, (.lit ⟨"f_mod", "s11"⟩ (.nat 0))), (2, (.lit ⟨"f_mod", "s12"⟩ (.nat 0)))] none)]) (.lit ⟨"f_mod", "s13"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_mod", "s14"⟩ (.nat 0))), (1, (.caseOf ⟨"f_mod", "s15"⟩ (.prim ⟨"f_mod", "s16"⟩ .compare (.call ⟨"f_mod", "s17"⟩ 50 [(.caseOf ⟨"f_mod", "s18"⟩ (.prim ⟨"f_mod", "s19"⟩ .compare (.call ⟨"f_mod", "s20"⟩ 8 [(.len ⟨"f_mod", "s21"⟩ (.loc ⟨"f_mod", "s22"⟩ 2)), (.lit ⟨"f_mod", "s23"⟩ (.nat 0))]) (.lit ⟨"f_mod", "s24"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_mod", "s25"⟩ (.nat 1))), (1, (.lit ⟨"f_mod", "s26"⟩ (.nat 0))), (2, (.lit ⟨"f_mod", "s27"⟩ (.nat 1)))] none)]) (.lit ⟨"f_mod", "s28"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_mod", "s29"⟩ (.nat 0))), (1, (.caseOf ⟨"f_mod", "s30"⟩ (.prim ⟨"f_mod", "s31"⟩ .compare (.call ⟨"f_mod", "s32"⟩ 44 [(.loc ⟨"f_mod", "s33"⟩ 2), (.loc ⟨"f_mod", "s34"⟩ 3)]) (.lit ⟨"f_mod", "s35"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_mod", "s36"⟩ (.nat 0))), (1, (.call ⟨"f_mod", "s37"⟩ 47 [(.loc ⟨"f_mod", "s38"⟩ 4), (.prim ⟨"f_mod", "s39"⟩ .sub (.call ⟨"f_mod", "s40"⟩ 13 [(.loc ⟨"f_mod", "s41"⟩ 3)]) (.lit ⟨"f_mod", "s42"⟩ (.nat 1))), (.lit ⟨"f_mod", "s43"⟩ (.nat 1))])), (2, (.lit ⟨"f_mod", "s44"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_mod", "s45"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_mod", "s46"⟩ (.nat 0)))] none)
++
++def «definition_f_mod» : Def := ⟨"f_mod", 2, .plain «body_f_mod»⟩
++
++-- f_claim(f, cert)
++
++def «body_f_claim» : Expr :=
++  (.caseOf ⟨"f_claim", "s0"⟩ (.loc ⟨"f_claim", "s1"⟩ 1) ⟨"claim", 3⟩ [(0, (.caseOf ⟨"f_claim", "s2"⟩ (.prim ⟨"f_claim", "s3"⟩ .compare (.call ⟨"f_claim", "s4"⟩ 8 [(.len ⟨"f_claim", "s5"⟩ (.loc ⟨"f_claim", "s6"⟩ 0)), (.lit ⟨"f_claim", "s7"⟩ (.nat 2))]) (.lit ⟨"f_claim", "s8"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_claim", "s9"⟩ (.nat 0))), (1, (.caseOf ⟨"f_claim", "s10"⟩ (.prim ⟨"f_claim", "s11"⟩ .compare (.call ⟨"f_claim", "s12"⟩ 50 [(.caseOf ⟨"f_claim", "s13"⟩ (.prim ⟨"f_claim", "s14"⟩ .compare (.call ⟨"f_claim", "s15"⟩ 15 [(.get ⟨"f_claim", "s16"⟩ (.loc ⟨"f_claim", "s17"⟩ 1) (.lit ⟨"f_claim", "s18"⟩ (.nat 0)))]) (.lit ⟨"f_claim", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_claim", "s20"⟩ (.nat 0))), (1, (.caseOf ⟨"f_claim", "s21"⟩ (.prim ⟨"f_claim", "s22"⟩ .compare (.call ⟨"f_claim", "s23"⟩ 15 [(.get ⟨"f_claim", "s24"⟩ (.loc ⟨"f_claim", "s25"⟩ 2) (.lit ⟨"f_claim", "s26"⟩ (.nat 1)))]) (.lit ⟨"f_claim", "s27"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_claim", "s28"⟩ (.nat 0))), (1, (.caseOf ⟨"f_claim", "s29"⟩ (.prim ⟨"f_claim", "s30"⟩ .compare (.call ⟨"f_claim", "s31"⟩ 20 [(.loc ⟨"f_claim", "s32"⟩ 4), (.call ⟨"f_claim", "s33"⟩ 19 [(.get ⟨"f_claim", "s34"⟩ (.loc ⟨"f_claim", "s35"⟩ 3) (.lit ⟨"f_claim", "s36"⟩ (.nat 0))), (.get ⟨"f_claim", "s37"⟩ (.loc ⟨"f_claim", "s38"⟩ 3) (.lit ⟨"f_claim", "s39"⟩ (.nat 1)))])]) (.lit ⟨"f_claim", "s40"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_claim", "s41"⟩ (.nat 0))), (1, (.lit ⟨"f_claim", "s42"⟩ (.nat 1))), (2, (.lit ⟨"f_claim", "s43"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_claim", "s44"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_claim", "s45"⟩ (.nat 0)))] none)]) (.lit ⟨"f_claim", "s46"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_claim", "s47"⟩ (.nat 0))), (1, (.cas ⟨"f_claim", "s48"⟩ ⟨"answer", 3⟩ 0 (.lit ⟨"f_claim", "s49"⟩ (.tuple [])))), (2, (.lit ⟨"f_claim", "s50"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_claim", "s51"⟩ (.nat 0)))] none)), (1, (.caseOf ⟨"f_claim", "s52"⟩ (.prim ⟨"f_claim", "s53"⟩ .compare (.call ⟨"f_claim", "s54"⟩ 8 [(.len ⟨"f_claim", "s55"⟩ (.loc ⟨"f_claim", "s56"⟩ 0)), (.lit ⟨"f_claim", "s57"⟩ (.nat 2))]) (.lit ⟨"f_claim", "s58"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_claim", "s59"⟩ (.nat 0))), (1, (.caseOf ⟨"f_claim", "s60"⟩ (.prim ⟨"f_claim", "s61"⟩ .compare (.call ⟨"f_claim", "s62"⟩ 25 [(.loc ⟨"f_claim", "s63"⟩ 2), (.get ⟨"f_claim", "s64"⟩ (.loc ⟨"f_claim", "s65"⟩ 1) (.lit ⟨"f_claim", "s66"⟩ (.nat 0))), (.get ⟨"f_claim", "s67"⟩ (.loc ⟨"f_claim", "s68"⟩ 1) (.lit ⟨"f_claim", "s69"⟩ (.nat 1)))]) (.lit ⟨"f_claim", "s70"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_claim", "s71"⟩ (.nat 0))), (1, (.cas ⟨"f_claim", "s72"⟩ ⟨"answer", 3⟩ 1 (.lit ⟨"f_claim", "s73"⟩ (.tuple [])))), (2, (.lit ⟨"f_claim", "s74"⟩ (.nat 0)))] none)), (2, (.lit ⟨"f_claim", "s75"⟩ (.nat 0)))] none)), (2, (.caseOf ⟨"f_claim", "s76"⟩ (.prim ⟨"f_claim", "s77"⟩ .compare (.call ⟨"f_claim", "s78"⟩ 48 [(.loc ⟨"f_claim", "s79"⟩ 1), (.loc ⟨"f_claim", "s80"⟩ 0)]) (.lit ⟨"f_claim", "s81"⟩ (.nat 1))) ⟨"order", 3⟩ [(0, (.lit ⟨"f_claim", "s82"⟩ (.nat 0))), (1, (.cas ⟨"f_claim", "s83"⟩ ⟨"answer", 3⟩ 2 (.lit ⟨"f_claim", "s84"⟩ (.tuple [])))), (2, (.lit ⟨"f_claim", "s85"⟩ (.nat 0)))] none))] none)
++
++def «definition_f_claim» : Def := ⟨"f_claim", 2, .plain «body_f_claim»⟩
++
++-- f_bridge(a)
++
++def «body_f_bridge» : Expr :=
++  (.loc ⟨"f_bridge", "s0"⟩ 0)
++
++def «definition_f_bridge» : Def := ⟨"f_bridge", 1, .plain «body_f_bridge»⟩
++
++-- q_order_eq(a)
++
++def «body_q_order_eq» : List Rule :=
++  [⟨[(.con0 ⟨"order", 3⟩ 1)], (.lit ⟨"q_order_eq", "s0"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"q_order_eq", "s1"⟩ (.nat 0))⟩]
++
++def «definition_q_order_eq» : Def := ⟨"q_order_eq", 1, .ruled «body_q_order_eq»⟩
++
++-- q_isint(a)
++
++def «body_q_isint» : List Rule :=
++  [⟨[(.con1 ⟨"zrow", 2⟩ 0 .var)], (.call ⟨"q_isint", "s0"⟩ 9 [(.loc ⟨"q_isint", "s1"⟩ 0)])⟩, ⟨[(.con1 ⟨"zrow", 2⟩ 1 .var)], (.call ⟨"q_isint", "s2"⟩ 9 [(.loc ⟨"q_isint", "s3"⟩ 0)])⟩, ⟨[.var], (.lit ⟨"q_isint", "s4"⟩ (.nat 0))⟩]
++
++def «definition_q_isint» : Def := ⟨"q_isint", 1, .ruled «body_q_isint»⟩
++
++end LoomE3.Poly12.Generated

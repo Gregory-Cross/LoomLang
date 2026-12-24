@@ -1,0 +1,208 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index 26a3f728247a0538a314918e482ad085084afbd5..6286088a549a1540028d764cca37a322a71bc4b3 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -1,10 +1,10 @@
+-# Proofs about seven programs
++# Proofs about eight programs
+ 
+-Programs of [the shelf](../../../examples/README.md) that check a claim answer yes or no. This folder proves in Lean 4 that the yes is right for [06](../../../examples/06-check-a-double/README.md) (n = 2q), [08](../../../examples/08-prime-proof-tree/README.md) (a number is prime), [09](../../../examples/09-shortest-walk/README.md) (a distance is the shortest), [10](../../../examples/10-pell-least-solution/README.md) (x and y are the least solution of x² − d·y² = 1) and [13](../../../examples/13-code-distance/README.md) (a number is the least distance of a binary code). For [11](../../../examples/11-planar-triangle/README.md) it proves less than the page of that program claims: something about the lists of the certificate, and **not** that the graph can be drawn without crossings ([why](#the-step-that-isnt-in-lean)). For [07](../../../examples/07-exact-difference/README.md), a difference, it proves the ending and the price on every input. All rests on [the Lean text of edition 3](../E3/README.md), and that folder's checks don't build this one.
++Programs of [the shelf](../../../examples/README.md) that check a claim answer yes or no. This folder proves in Lean 4 that the yes is right for [06](../../../examples/06-check-a-double/README.md) (n = 2q), [08](../../../examples/08-prime-proof-tree/README.md) (a number is prime), [09](../../../examples/09-shortest-walk/README.md) (a distance is the shortest), [10](../../../examples/10-pell-least-solution/README.md) (x and y are the least solution of x² − d·y² = 1), [12](../../../examples/12-irreducible-polynomial/README.md) (a polynomial is irreducible over the rational numbers) and [13](../../../examples/13-code-distance/README.md) (a number is the least distance of a binary code). For [11](../../../examples/11-planar-triangle/README.md) it proves less than the page of that program claims: something about the lists of the certificate, and **not** that the graph can be drawn without crossings ([why](#the-step-that-isnt-in-lean)). For [07](../../../examples/07-exact-difference/README.md), a difference, it proves the ending and the price on every input. All rests on [the Lean text of edition 3](../E3/README.md), and that folder's checks don't build this one.
+ 
+ ## What is proved
+ 
+-*Run* means a run as `../E3/LoomE3/Run.lean` defines it. The programs are those of the seven files `program.json`, compared whole, site by site. Costs and numbers may be of any size.
++*Run* means a run as `../E3/LoomE3/Run.lean` defines it. The programs are those of the eight files `program.json`, compared whole, site by site. Costs and numbers may be of any size.
+ 
+ **Program 06.** On any input at all: if a run returns a value, it is `truth.1(⟨⟩)` if the input is a tuple whose first two fields are naturals n and q with n = 2q, `truth.0(⟨⟩)` if they are naturals and n ≠ 2q, and none otherwise (`answerRun`, `doubleRun`). On two naturals the price is a formula in the numbers of digits, and exactly the allowances that cover it are enough (`whole`).
+ 
+@@ -37,13 +37,18 @@ Programs of [the shelf](../../../examples/README.md) that check a claim answer y
+   - After dart d comes, *along a face*, the dart that follows the opposite of d in its row, the first after the last. So each dart has one next and one previous dart (`Rotation.one_step`), and the faces are circles.
+   - For every connected part that has an edge, points − edges + faces is 2. *Connected* is: by a walk along edges. The faces are those that the rotations make, each counted once. The statement says nothing about the lists `darts`, `faces` and `forest`: the program checks that they fit.
+ 
++**Program 12.** The input is ⟨f, certificate⟩, f being the whole coefficients, from the constant upwards, as nested pairs ⟨a0, ⟨a1, … ⟨⟩⟩⟩. A number i is written `zrow.0(i)`, or `zrow.1(−i − 1)` if it is negative.
++
++- If a run returns `answer.1(⟨⟩)` or `answer.2(⟨⟩)`, then the input has this form, the last coefficient is 1, and f is irreducible over the rational numbers (`irreducibleRun`). This holds for every input; nothing about the certificate is assumed. *Irreducible* means: f is not a constant, and whenever f = g·h with rational coefficients, g or h is a constant (`Irreducible`). In that definition nothing is asked of leading coefficients, and zeros at the end of a list make no difference; from the program itself constants, lists with a zero at the end, and lists that don't end in 1 never get one of the two answers.
++- Exactly the right certificates get these answers, provided that the allowance covers the price of the run (`yes_iff_good`, `accepts`). What a right certificate is stands in `EisenCertGood` and `ModCertGood` in `Shelf/Poly/Certificates.lean`; the limits of [the program's page](../../../examples/12-irreducible-polynomial/README.md) on primes, shifts and degree are part of it.
++
+ **Program 13.** The input is ⟨n, G, d, 0, witness, lower⟩. The *words* of the code are the sums of all choices of rows of G, place by place, with 1 + 1 = 0.
+ 
+ - If a run returns `code.0(⟨⟩)`, then the input has this form, each row of G has n places with 0 or 1, some two different words differ in exactly d places, and any two different words differ in at least d (`distanceRun`). This holds for every input. Equal rows are allowed: the statement speaks of different words, not of different choices. Without rows, or with words of no place, there is only one word, and so there is no yes (`least_pos`).
+ 
+-The statements that begin with a run hold for every allowance and every schedule. "Accepts" means that there is an exact price, not named: without a schedule, every allowance that covers it gives this answer, and with any other the run is refused. Without a schedule, the edition lets 06 and 08 in with exactly the inputs whose cases the program knows (`enters_double`, `enters_prime`), so with every question that has a right certificate (`enters_good`); it lets 09 and 10 in with all the inputs named above (`enters_finite`, `enters_noPath`, `enters_negative`, `enters_pell`), and 07, 11 and 13 with exactly the inputs whose cases they know (`enters_difference`, `enters_planar`, `enters_code`).
++The statements that begin with a run hold for every allowance and every schedule. "Accepts" means that there is an exact price, not named: without a schedule, every allowance that covers it gives this answer, and with any other the run is refused. Without a schedule, the edition lets 06 and 08 in with exactly the inputs whose cases the program knows (`enters_double`, `enters_prime`), so with every question that has a right certificate (`enters_good`); it lets 09 and 10 in with all the inputs named above (`enters_finite`, `enters_noPath`, `enters_negative`, `enters_pell`), and 07, 11, 12 and 13 with exactly the inputs whose cases they know (`enters_difference`, `enters_planar`, `enters_poly`, `enters_code`).
+ 
+-**A tool for any program** (`Shelf/Meaning.lean`). `P.value f vs` is what definition f of the program P returns on the values vs, or nothing. It satisfies the equation that the body of f writes down (`value_plain`, `value_ruled`). A run that returned a value, with whatever allowance, schedule and input, returned this one (`value_of_run`), and a program whose entry has a value returns it at some price (`returns_of_value`). So a proof about answers needs no steps and no prices, and right and wrong inputs are treated by one equation. The proofs about programs 08, 09, 10, 11 and 13 are made this way; `Shelf/Loops.lean` has the lemmas on loops, comparisons and rows that the last two share. Not covered are formulas for prices, and runs that don't return: refused, interrupted, or stopped at a call that no rule matches. The equations alone don't say that a call never returns: where a definition calls itself, a proof must show itself that this comes to an end.
++**A tool for any program** (`Shelf/Meaning.lean`). `P.value f vs` is what definition f of the program P returns on the values vs, or nothing. It satisfies the equation that the body of f writes down (`value_plain`, `value_ruled`). A run that returned a value, with whatever allowance, schedule and input, returned this one (`value_of_run`), and a program whose entry has a value returns it at some price (`returns_of_value`). So a proof about answers needs no steps and no prices, and right and wrong inputs are treated by one equation. The proofs about programs 08 to 13 are made this way; `Shelf/Loops.lean` has the lemmas on loops, comparisons and rows that 11 and 13 share. Not covered are formulas for prices, and runs that don't return: refused, interrupted, or stopped at a call that no rule matches. The equations alone don't say that a call never returns: where a definition calls itself, a proof must show itself that this comes to an end.
+ 
+ ## The step that isn't in Lean
+ 
+@@ -56,6 +61,7 @@ The page of program 11 says that the graph can be drawn in the plane without cro
+ - That the graph of program 11 can be drawn without crossings (see above).
+ - That every right certificate of program 11 or 13 gets a yes, or that there is one for every graph that can be drawn without crossings and for every code with two different words.
+ - The other answers of programs 11 (`planar.1`, `planar.2`: the graph can't be drawn without crossings) and 13 (`code.1`, `code.2`, `code.3`), to questions of other kinds.
++- That every irreducible polynomial has a certificate for program 12: x⁷ − x − 1 has none, since its degree is above 6 and Eisenstein's test fails for it and for its shift. The answer `answer.0(⟨⟩)` of that program, to questions of another kind (f is a product). And that a polynomial is a product if the program returns the number 0: that says only that the certificate was refused.
+ - What an answer other than these means. Program 08 has two more answers, `composite.0(⟨⟩)` and `unknown.0(⟨⟩)`, to questions of other kinds; nothing is proved about them. A refused certificate says nothing about the claim, and it need not end in `truth.0(⟨⟩)`: program 09 ends in `option.0(⟨⟩)` if the path is too long or names an edge that isn't there.
+ - What programs 09 and 10 do on inputs of another shape, and program 10 with a fourth field other than 0 (the equation with −1).
+ - How dear a run is, but for programs 06 (on two naturals) and 07; that the certificate can be found; that every prime has a certificate for program 08, or for program 10 that right rows exist for every d.
+@@ -64,11 +70,11 @@ The page of program 11 says that the graph can be drawn in the plane without cro
+ 
+ ## What to read
+ 
+-To believe the first statement on a program you need not read a proof. Read `Value`, `Program`, `Price` and `Run` in `../E3/LoomE3` (344 lines without comments), then for program 06 `program`, `input`, `answer` and `answerRun` in `Shelf/Double.lean`; for 07 `a`, `b`, `everyRun`, `answer_numbers`, `price_numbers` and `otherwise` in `Shelf/Difference.lean`; for 08 `PrimeNat` in `Shelf/Prime/Lucas.lean`, and `yes`, `question` and `primeRun` in `Shelf/Prime/Proved.lean`; for 11 the definitions at the head of `Shelf/Planar/Rotation.lean`, and `yes`, `question` and `rotationRun` in `Shelf/Planar/Proved.lean`, with `edge` and `graph` in `Shelf/Planar/Reads.lean`; for 13 those at the head of `Shelf/Code/Distance.lean`, and `yes`, `question` and `distanceRun` in `Shelf/Code/Proved.lean`; for both the short definitions `sumTo`, `count`, `row`, `rows` and `at_` in `Shelf/Loops.lean`; for 09 and 10 about 50 lines: `Edge`, `Walk`, `cost` in `Shelf/Walk/WalkMath.lean`, the definitions at the head of `Shelf/Walk/Join.lean`, `inputV` in `Shelf/Pell/LoopBridge.lean`, and the statements. `Shelf/Proved.lean`, `Shelf/Double.lean`, `Shelf/Difference.lean` and the files `Proved.lean` of 08, 11 and 13 have for the main definitions an example where each holds and one where it doesn't. The rest, some 5,900 lines, is proof, and Lean's kernel checks it. A machine compares the programs with the shelf's files (`checks/Audit.lean`).
++To believe the first statement on a program you need not read a proof. Read `Value`, `Program`, `Price` and `Run` in `../E3/LoomE3` (344 lines without comments), then for program 06 `program`, `input`, `answer` and `answerRun` in `Shelf/Double.lean`; for 07 `a`, `b`, `everyRun`, `answer_numbers`, `price_numbers` and `otherwise` in `Shelf/Difference.lean`; for 08 `PrimeNat` in `Shelf/Prime/Lucas.lean`, and `yes`, `question` and `primeRun` in `Shelf/Prime/Proved.lean`; for 11 the definitions at the head of `Shelf/Planar/Rotation.lean`, and `yes`, `question` and `rotationRun` in `Shelf/Planar/Proved.lean`, with `edge` and `graph` in `Shelf/Planar/Reads.lean`; for 12 the definitions at the head of `Shelf/Poly/Proved.lean`, and `yes`, `question` and `irreducibleRun` there, with `pl` and `z` in `Shelf/Poly/Arithmetic.lean`; for 13 those at the head of `Shelf/Code/Distance.lean`, and `yes`, `question` and `distanceRun` in `Shelf/Code/Proved.lean`; for 11 and 13 the short definitions `sumTo`, `count`, `row`, `rows` and `at_` in `Shelf/Loops.lean`; for 09 and 10 about 50 lines: `Edge`, `Walk`, `cost` in `Shelf/Walk/WalkMath.lean`, the definitions at the head of `Shelf/Walk/Join.lean`, `inputV` in `Shelf/Pell/LoopBridge.lean`, and the statements. `Shelf/Proved.lean`, `Shelf/Double.lean`, `Shelf/Difference.lean` and the files `Proved.lean` of 08, 11, 12 and 13 have for the main definitions an example where each holds and one where it doesn't. The rest, some 10,500 lines, is proof or the text of a program, and Lean's kernel checks it. A machine compares the programs with the shelf's files (`checks/Audit.lean`).
+ 
+ ## Whose mathematics
+ 
+-None of it is new. The criterion behind program 08 goes back to É. Lucas; that the prime factors of n − 1 are enough is in D. H. Lehmer's paper of 1927, and the tree of certificates is V. R. Pratt's (*Every prime has a succinct certificate*, 1975). That a rotation system gives a drawing on a surface is usually credited to L. Heffter (1891) and J. Edmonds (*A combinatorial representation for polyhedral surfaces*, 1960); the count is Euler's. That the least distance of a linear code is the least number of ones in a word other than 0…0 is in every textbook on codes.
++None of it is new. The criterion behind program 08 goes back to É. Lucas; that the prime factors of n − 1 are enough is in D. H. Lehmer's paper of 1927, and the tree of certificates is V. R. Pratt's (*Every prime has a succinct certificate*, 1975). That a rotation system gives a drawing on a surface is usually credited to L. Heffter (1891) and J. Edmonds (*A combinatorial representation for polyhedral surfaces*, 1960); the count is Euler's. The first test behind program 12 is G. Eisenstein's (1850), found before him by T. Schönemann (1846); that a factor with rational coefficients gives one with whole coefficients is C. F. Gauss's lemma (*Disquisitiones arithmeticae*, 1801, article 42); comparing degrees of factors modulo several primes is in textbooks on computer algebra. That the least distance of a linear code is the least number of ones in a word other than 0…0 is in every textbook on codes.
+ 
+ ## Check
+ 
+@@ -77,7 +83,7 @@ Lean and Python as for [../E3](../E3/README.md#build-and-check). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the shelf's programs; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants thirty-eight faults in copies; each must be noticed
++python3 -B checks/check.py --faults    after a build: plants forty-six faults in copies; each must be noticed
+ ~~~
+ 
+-Run it after a change of the seven programs or of `../E3`: a change of any of the seven breaks the check.
++Run it after a change of the eight programs or of `../E3`: a change of any of the eight breaks the check.
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index 11b76a839589b6531f794a4d211a90ef0d03e4e6..1b3270bebe532738470a947c6fe41eb77508e055 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -2,7 +2,7 @@ import Lean.Elab.Command
+ import Shelf
+ /-
+ Run by checks/check.py. The main theorems are there and say what is written here; no theorem of this folder or of ../E3, private ones included,
+-rests on more than Lean's own three axioms; and the seven programs of the theorems are those of the shelf's files, compared
++rests on more than Lean's own three axioms; and the eight programs of the theorems are those of the shelf's files, compared
+ whole: definitions, sites, literals, choices, entry. White space in those files doesn't matter.
+ -/
+ open Lean Elab Command LoomE3
+@@ -17,7 +17,8 @@ def named : List Name := [`LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.Shorte
+   `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good,
+   `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos, `LoomE3.ShelfPlanar.rotationRun, `LoomE3.ShelfPlanar.enters_planar,
+   `LoomE3.ShelfPlanar.Rotation.one_step, `LoomE3.ShelfDifference.whole, `LoomE3.ShelfDifference.everyRun, `LoomE3.ShelfDifference.price_numbers, `LoomE3.ShelfDifference.answer_numbers, `LoomE3.ShelfDifference.otherwise,
+-  `LoomE3.ShelfDifference.enters_difference]
++  `LoomE3.ShelfDifference.enters_difference,
++  `LoomE3.ShelfPoly.irreducibleRun, `LoomE3.ShelfPoly.yes_iff_good, `LoomE3.ShelfPoly.accepts, `LoomE3.ShelfPoly.enters_poly, `LoomE3.ShelfPoly.Irreducible.scaled]
+ 
+ run_cmd do
+   let env ← getEnv
+@@ -196,6 +197,58 @@ example (n : Nat) (E : List (Nat × Nat)) (R : List (List Nat)) (h : Rotation n
+ example (x : Value) : ShelfPlanar.program.enters none x = x.ok ShelfPlanar.program := ShelfPlanar.enters_planar x
+ end
+ 
++/-! 12. After the statement: what each word in it means, down to rational and whole numbers. -/
++section
++open ShelfPoly Poly12 Poly12.IntList
++example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs Generated.program σ x k o)
++    (hy : o.result = .returned (.case ⟨"answer", 3⟩ 1 (.tuple [])) ∨ o.result = .returned (.case ⟨"answer", 3⟩ 2 (.tuple []))) :
++    ∃ (as : List Int) (c : Value), x = .tuple [IntList.pl as, c] ∧ as.getLastD 0 = 1 ∧
++      ¬ Constant (as.map fun a : Int => (a : Rat)) ∧
++      ∀ g h : List Rat, IsProduct (as.map fun a : Int => (a : Rat)) g h → Constant g ∨ Constant h := irreducibleRun σ x k o h hy
++example (f : List Rat) : Constant f ↔ ∀ i, 0 < i → f[i]?.getD 0 = 0 := Iff.rfl
++example (f g h : List Rat) : IsProduct f g h ↔ ∀ i, f[i]?.getD 0 = productTo g h i (i + 1) := Iff.rfl
++example (g h : List Rat) (i n : Nat) : productTo g h i 0 = 0 ∧ productTo g h i (n + 1) = productTo g h i n + g[n]?.getD 0 * h[i - n]?.getD 0 := ⟨rfl, rfl⟩
++example (a : Int) (as : List Int) : IntList.pl [] = .tuple [] ∧ IntList.pl (a :: as) =
++    .tuple [match a with | .ofNat n => .case ⟨"zrow", 2⟩ 0 (.nat n) | .negSucc n => .case ⟨"zrow", 2⟩ 1 (.nat n), IntList.pl as] := ⟨rfl, rfl⟩
++/-- The right certificates of kind 1 get the first yes and those of kind 2 the second, and no other input gets one. -/
++example (x : Value) :
++    ((∃ σ k o, Runs Generated.program σ x k o ∧ o.result = .returned (.case ⟨"answer", 3⟩ 1 (.tuple []))) ↔
++      ∃ (as : List Int) (p s : Nat), x = .tuple [IntList.pl as, .case ⟨"claim", 3⟩ 1 (.tuple [.nat p, .nat s])] ∧ IntList.EisenCertGood as p s) ∧
++    ((∃ σ k o, Runs Generated.program σ x k o ∧ o.result = .returned (.case ⟨"answer", 3⟩ 2 (.tuple []))) ↔
++      ∃ (as : List Int) (rs : List (Nat × List (List Nat))), x = .tuple [IntList.pl as, .case ⟨"claim", 3⟩ 2 (rl rs)] ∧ ModCertGood as rs) := yes_iff_good x
++example (as : List Int) (p s : Nat) (h : IntList.EisenCertGood as p s) :
++    ∃ q, Returns Generated.program (.tuple [IntList.pl as, .case ⟨"claim", 3⟩ 1 (.tuple [.nat p, .nat s])]) (.case ⟨"answer", 3⟩ 1 (.tuple [])) q := accepts.1 h
++example (as : List Int) (rs : List (Nat × List (List Nat))) (h : ModCertGood as rs) :
++    ∃ q, Returns Generated.program (.tuple [IntList.pl as, .case ⟨"claim", 3⟩ 2 (rl rs)]) (.case ⟨"answer", 3⟩ 2 (.tuple [])) q := accepts.2 h
++example (as : List Int) (p s : Nat) : IntList.EisenCertGood as p s ↔ 2 ≤ as.length ∧ as.getLastD 0 = 1 ∧ (p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7) ∧ (s = 0 ∨ s = 1) ∧
++    (∀ i, i + 1 < as.length → (p : Int) ∣ IntList.coeffZ (if s = 0 then as else IntList.shiftP as) i) ∧
++    ¬ ((p * p : Nat) : Int) ∣ IntList.coeffZ (if s = 0 then as else IntList.shiftP as) 0 := Iff.rfl
++example (as : List Int) (rs : List (Nat × List (List Nat))) : ModCertGood as rs ↔ 2 ≤ as.length ∧ as.getLastD 0 = 1 ∧ rs ≠ [] ∧ as.length < 8 ∧
++    (∀ r ∈ rs, (r.1 = 2 ∨ r.1 = 3 ∨ r.1 = 5 ∨ r.1 = 7) ∧ r.2 ≠ [] ∧ (∀ f ∈ r.2, IrGuard r.1 f) ∧
++      as.map (fun a => (a % (r.1 : Int)).toNat) = (factorProd r.2).map (fun a => (a % (r.1 : Int)).toNat)) ∧
++    ∀ j, 1 ≤ j → 2 * j ≤ as.length - 1 → (rs.all fun r => allowDegree r.2 j) = false := Iff.rfl
++example (p : Nat) (f : List Nat) : IrGuard p f ↔ 2 ≤ f.length ∧ f.getLastD 0 = 1 ∧ (∀ a ∈ f, a < p) ∧
++    ∀ d : List Nat, 0 < d.length → 2 * d.length ≤ f.length - 1 → (∀ a ∈ d, a < p) →
++      ¬ ∃ q, ∀ i, PolyMath.coeff f i % p = PolyMath.coeff (PolyMath.mul q (d ++ [1])) i % p := Iff.rfl
++/-- The words in the two kinds of certificate: the product of the factors, f(x + 1), and the sums of degrees that some of the factors have. -/
++example (f : List Nat) (fs : List (List Nat)) : factorProd [] = [1] ∧ factorProd (f :: fs) = mulP (f.map Int.ofNat) (factorProd fs) := ⟨rfl, rfl⟩
++example (a : Int) (as : List Int) : shiftP [] = [] ∧ shiftP (a :: as) = addP (consP a []) (mulP [1, 1] (shiftP as)) := ⟨rfl, rfl⟩
++example (as bs : List Int) (i : Nat) : coeffZ as i = as[i]?.getD 0 ∧ coeffZ (addP as bs) i = coeffZ as i + coeffZ bs i ∧ coeffZ (consP 0 as) (i + 1) = coeffZ as i ∧
++    coeffZ (mulP as bs) i = convZ as bs i :=
++  ⟨by induction as generalizing i with | nil => rfl | cons a as ih => cases i <;> simp [coeffZ, ih], coeff_addP as bs i, coeff_consP 0 as (i + 1), coeff_mulP as bs i⟩
++example (a : Int) (as bs : List Int) (i : Nat) : convZ [] bs i = 0 ∧ convZ (a :: as) bs 0 = a * coeffZ bs 0 ∧ convZ (a :: as) bs (i + 1) = a * coeffZ bs (i + 1) + convZ as bs i := ⟨rfl, rfl, rfl⟩
++example (a : Nat) (as bs : List Nat) (i : Nat) : PolyMath.coeff [] i = 0 ∧ PolyMath.coeff (a :: as) 0 = a ∧ PolyMath.coeff (a :: as) (i + 1) = PolyMath.coeff as i ∧
++    PolyMath.mul [] bs = [] ∧ PolyMath.mul (a :: as) bs = PolyMath.add (PolyMath.scale a bs) (0 :: PolyMath.mul as bs) := ⟨rfl, rfl, rfl, rfl, rfl⟩
++example (a : Nat) (as bs : List Nat) (i : Nat) : PolyMath.coeff (PolyMath.add as bs) i = PolyMath.coeff as i + PolyMath.coeff bs i ∧
++    PolyMath.coeff (PolyMath.scale a as) i = a * PolyMath.coeff as i := ⟨PolyMath.coeff_add as bs i, PolyMath.coeff_scale a as i⟩
++example (f : List Nat) (fs : List (List Nat)) (k : Nat) : allowDegree [] k = (k == 0) ∧
++    allowDegree (f :: fs) k = if k = 0 then true else allowDegree fs k || (f.length - 1 ≤ k && allowDegree fs (k - (f.length - 1))) := ⟨rfl, by rw [allowDegree]; rfl⟩
++example (r : Nat × List (List Nat)) (rs : List (Nat × List (List Nat))) (f : List Nat) (fs : List (List Nat)) (a : Nat) : rl [] = .tuple [] ∧
++    rl (r :: rs) = .tuple [.tuple [.nat r.1, fl r.2], rl rs] ∧ fl [] = .tuple [] ∧ fl (f :: fs) = .tuple [nl f, fl fs] ∧ nl [] = .tuple [] ∧ nl (a :: f) = .tuple [.nat a, nl f] :=
++  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
++example (x : Value) : Generated.program.enters none x = x.ok Generated.program := enters_poly x
++end
++
+ /-! 13 -/
+ section
+ open ShelfCode
+@@ -234,3 +287,4 @@ run_cmd do
+   same "13-code-distance" ShelfCode.program
+   same "11-planar-triangle" ShelfPlanar.program
+   same "07-exact-difference" ShelfDifference.program
++  same "12-irreducible-polynomial" Poly12.Generated.program
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index d95d8aa5524c4b0bd230d3bfa0e0118f67a8d90f..159778f4535862ce9516c6eb8418302db889e7af 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -12,8 +12,8 @@ from pathlib import Path
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+ SHELF = [f"examples/{n}/program.json" for n in ("06-check-a-double", "08-prime-proof-tree", "09-shortest-walk", "10-pell-least-solution",
+-                                                     "11-planar-triangle", "13-code-distance", "07-exact-difference")]
+-SWAP = dict(zip(SHELF, (("main", "test"), ("rows", "s117"), ("ineq", "s000"), ("pair", "s7"), ("euler", "s006"), ("plainPair", "s24"), ("main", "test"))))   # one comparison in each
++                                                     "11-planar-triangle", "13-code-distance", "07-exact-difference", "12-irreducible-polynomial")]
++SWAP = dict(zip(SHELF, (("main", "test"), ("rows", "s117"), ("ineq", "s000"), ("pair", "s7"), ("euler", "s006"), ("plainPair", "s24"), ("main", "test"), ("f_eisen", "s75"))))   # one comparison in each
+ 
+ 
+ def run(args, cwd):
+@@ -25,7 +25,8 @@ def run(args, cwd):
+ def check(place, say=print):
+     files = sorted(place.glob("Shelf/**/*.lean"))
+     text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [place / "Shelf.lean", *files])
+-    for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe"):
++    for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe",
++                 "command_elab", "elab_rules", "macro_rules", "term_elab", "elab", "syntax", "initialize"):     # a file here must not say how the audit is read
+         if re.search(rf"\b{word}\b", text):
+             say(f"the text has the word {word} outside a comment")
+             return 1
+@@ -108,6 +109,24 @@ theorem LoomE3.ShelfDifference.everyRun {x σ k o} (h : LoomE3.Runs program σ x
+   (wholeRun h).imp_left fun h => ⟨h.1, h.2.1⟩
+ """),
+     ("another program, and a way of writing programs that hides it", "Shelf/Difference.lean", '(mt "same")', '(mt "sane")', "\ninstance : Repr LoomE3.Program := ⟨fun _ _ => \"a program\"⟩\n"),
++    ("the shelf's program 12 asks another question", SHELF[7], None, None),
++    ("the program of 12 in Lean has a definition more that nobody calls", "Shelf/Poly/Program.lean", "«definition_q_isint»]", "«definition_q_isint», «definition_q_isint»]"),
++    ("a constant is irreducible", "Shelf/Poly/Proved.lean", "Prop := ¬ Constant f ∧ ∀ g h", "Prop := (¬ Constant f ∨ True) ∧ ∀ g h"),
++    ("a factor of degree 1 counts as a constant", "Shelf/Poly/Proved.lean", "∀ i, 0 < i → coeff f i = 0", "∀ i, 1 < i → coeff f i = 0"),
++    ("the product of two polynomials is always 0", "Shelf/Poly/Proved.lean", "coeff g j * coeff h (i - j)", "coeff g j * coeff h (i - j) * 0"),
++    ("the theorem on 12 speaks of whole factors only, all proofs mended", "Shelf/Poly/Proved.lean", "irreducibleRun", "wholeRun", """
++theorem LoomE3.ShelfPoly.irreducibleRun (σ : LoomE3.Schedule) (x : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs LoomE3.Poly12.Generated.program σ x k o)
++    (hy : o.result = .returned (yes 1) ∨ o.result = .returned (yes 2)) : ∃ as c, x = question as c ∧ as.getLastD 0 = 1 ∧ ¬ Constant (as.map fun a : Int => (a : Rat)) ∧
++      ∀ g h : List Int, IsProduct (as.map fun a : Int => (a : Rat)) (g.map fun a : Int => (a : Rat)) (h.map fun a : Int => (a : Rat)) →
++        Constant (g.map fun a : Int => (a : Rat)) ∨ Constant (h.map fun a : Int => (a : Rat)) :=
++  let ⟨as, c, e, h1, h2, h3⟩ := wholeRun σ x k o h hy; ⟨as, c, e, h1, h2, fun g h => h3 _ _⟩
++"""),
++    ("a certificate of kind 2 for 12 needs no rows", "Shelf/Poly/Certificates.lean", "as.getLastD 0=1 ∧ rs≠[] ∧ as.length<8", "as.getLastD 0=1 ∧ True ∧ as.length<8"),
++    ("the examples of the audit are skipped", "Shelf/Poly/Proved.lean", "import Shelf.Poly.Certificates\n", """import Shelf.Poly.Certificates
++import Lean.Elab.Command
++@[command_elab Lean.Parser.Command.declaration] def LoomE3.skip : Lean.Elab.Command.CommandElab := fun s => do
++  if s[1].isOfKind ``Lean.Parser.Command.example then pure () else Lean.Elab.throwUnsupportedSyntax
++"""),
+     ("a value may come from a wrong branch", "Shelf/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
+     ("the theorem on 06 no longer speaks of a no", "Shelf/Double.lean", "(hv : o.result = .returned v) : v = answer x := by", "(hv : o.result = .returned v) (_ : v = yes := by assumption) : v = answer x := by"),
+     ("a right certificate gets a yes only if it is let in", "Shelf/Prime/Proved.lean", "theorem accepts {n : Nat} {c : Value} (h : Good n c) :", "theorem accepts {n : Nat} {c : Value} (h : Good n c) (_ : c.ok program = true := by decide +kernel) :"),

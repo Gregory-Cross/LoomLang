@@ -1,0 +1,1141 @@
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index 23c7c0c97a67dabd6ad92b9f0282b44405f4c234..535c8a840f70fd77d21cc45f708f2c98b528e2b1 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -1,3 +1,6 @@
+ import Shelf4.Prime.Bridge
+ import Shelf4.Pell.Bridge
+ import Shelf4.Pell.Contract
++import Shelf4.Cost.SizeTariffs
++import Shelf4.Cost.Oracle
++import Shelf4.Cost.StaticCounts
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/Bound.lean b/reference/lean/E4-shelf/Shelf4/Cost/Bound.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d1d80c9db8a2db9fc49114fd254ecfb12ff5ab7
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/Bound.lean
+@@ -0,0 +1,89 @@
++import Shelf4.Cost.Cost
++/-
++An evaluation that costs at most b (`Bounded`), and how such bounds add up.
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost
++set_option maxRecDepth 30000
++set_option maxHeartbeats 2000000
++
++theorem pair_refl (p:Pair) : p≤p := ⟨Nat.le_refl _,Nat.le_refl _⟩
++theorem pair_trans {a b c:Pair} (hab:a≤b) (hbc:b≤c) : a≤c :=
++  ⟨Nat.le_trans hab.1 hbc.1,Nat.le_trans hab.2 hbc.2⟩
++theorem pair_add_le {a b c d:Pair} (ha:a≤b) (hc:c≤d) : a+c≤b+d :=
++  ⟨Nat.add_le_add ha.1 hc.1,Nat.add_le_add ha.2 hc.2⟩
++
++/-- Exactly the real cost is some p beneath the budget B; no claim of equality B=p. -/
++def Bounded (P:Program) (env:List Value) (e:Expr) (v:Value) (B:Pair) : Prop :=
++  ∃ p, Big P env e v p ∧ p≤B
++def BoundedList (P:Program) (env:List Value) (es:List Expr) (vs:List Value) (B:Pair) : Prop :=
++  ∃ p, BigList P env es vs p ∧ p≤B
++theorem Bounded.weaken {P env e v A B} (h:Bounded P env e v A) (hAB:A≤B) :
++    Bounded P env e v B := by
++  obtain ⟨p,hp,hA⟩:=h
++  exact ⟨p,hp,pair_trans hA hAB⟩
++theorem Bounded.loc {P env s i v} (h:env[i]?=some v) :
++    Bounded P env (.loc s i) v localQuote.price := ⟨_,.loc h,pair_refl _⟩
++theorem Bounded.lit {P env s v} :
++    Bounded P env (.lit s v) v literalQuote.price := ⟨_,.lit,pair_refl _⟩
++theorem Bounded.letIn {P env s a b v w A B}
++    (ha:Bounded P env a v A) (hb:Bounded P (v::env) b w B) :
++    Bounded P env (.letIn s a b) w (A+B) := by
++  obtain ⟨p,h₁,hp⟩:=ha
++  obtain ⟨q,h₂,hq⟩:=hb
++  exact ⟨_,.letIn h₁ h₂,pair_add_le hp hq⟩
++theorem BoundedList.nil {P env} : BoundedList P env [] [] ⟨0,0⟩ :=
++  ⟨_,.nil,pair_refl _⟩
++theorem BoundedList.cons {P env e es v vs A B}
++    (ha:Bounded P env e v A) (hb:BoundedList P env es vs B) :
++    BoundedList P env (e::es) (v::vs) (A+B) := by
++  obtain ⟨p,h₁,hp⟩:=ha
++  obtain ⟨q,h₂,hq⟩:=hb
++  exact ⟨_,.cons h₁ h₂,pair_add_le hp hq⟩
++theorem Bounded.tup {P env s es vs A}
++    (h:BoundedList P env es vs A) :
++    Bounded P env (.tup s es) (.tuple vs) (A+(tupleQuote vs).price) := by
++  obtain ⟨p,hp,hA⟩:=h
++  exact ⟨_,.tup hp,pair_add_le hA (pair_refl _)⟩
++theorem Bounded.cas {P env s c j e v A}
++    (h:Bounded P env e v A) :
++    Bounded P env (.cas s c j e) (.case c j v) (A+(caseQuote v).price) := by
++  obtain ⟨p,hp,hA⟩:=h
++  exact ⟨_,.cas hp,pair_add_le hA (pair_refl _)⟩
++theorem Bounded.prim {P env s op l r v w A B}
++    (ha:Bounded P env l v A) (hb:Bounded P env r w B) :
++    Bounded P env (.prim s op l r) (primEvent op v w).2 (A+B+(primEvent op v w).1.price) := by
++  obtain ⟨p,h₁,hp⟩:=ha
++  obtain ⟨q,h₂,hq⟩:=hb
++  exact ⟨_,.prim h₁ h₂,pair_add_le (pair_add_le hp hq) (pair_refl _)⟩
++theorem Bounded.len {P env s e v A} (h:Bounded P env e v A) :
++    Bounded P env (.len s e) (lengthEvent v).2 (A+(lengthEvent v).1.price) := by
++  obtain ⟨p,hp,hA⟩:=h
++  exact ⟨_,.len hp,pair_add_le hA (pair_refl _)⟩
++theorem Bounded.get {P env s e i v w A B}
++    (ha:Bounded P env e v A) (hb:Bounded P env i w B) :
++    Bounded P env (.get s e i) (getEvent v w).2 (A+B+(getEvent v w).1.price) := by
++  obtain ⟨p,h₁,hp⟩:=ha
++  obtain ⟨q,h₂,hq⟩:=hb
++  exact ⟨_,.get h₁ h₂,pair_add_le (pair_add_le hp hq) (pair_refl _)⟩
++theorem Bounded.caseOf {P env s e c arms els v env' e' w A B}
++    (ha:Bounded P env e v A) (hs:analyse env c arms els v=some (.eval env' e'))
++    (hb:Bounded P env' e' w B) :
++    Bounded P env (.caseOf s e c arms els) w (A+B) := by
++  obtain ⟨p,h₁,hp⟩:=ha
++  obtain ⟨q,h₂,hq⟩:=hb
++  exact ⟨_,.caseOf h₁ hs h₂,pair_add_le hp hq⟩
++theorem Bounded.outside {P env s e c arms els v A}
++    (ha:Bounded P env e v A) (hs:analyse env c arms els v=some (.ret .none)) :
++    Bounded P env (.caseOf s e c arms els) .none A := by
++  obtain ⟨p,hp,hA⟩:=ha
++  exact ⟨_,.outside hp hs,hA⟩
++theorem Bounded.call {P env s f es vs d e w A B}
++    (ha:BoundedList P env es vs A) (hd:P.defs[f]?=some d) (hb:d.body=.plain e)
++    (hc:Bounded P vs e w B) :
++    Bounded P env (.call s f es) w (A+callQuote.price+B) := by
++  obtain ⟨p,h₁,hp⟩:=ha
++  obtain ⟨q,h₂,hq⟩:=hc
++  exact ⟨_,.call h₁ hd hb h₂,pair_add_le (pair_add_le hp (pair_refl _)) hq⟩
++
++end LoomE4.Cost
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/Bounds.lean b/reference/lean/E4-shelf/Shelf4/Cost/Bounds.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd5470a130554177e3b1b771c9577a7841db9eae
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/Bounds.lean
+@@ -0,0 +1,39 @@
++import Init
++/-
++Upper bounds for the prices of the long multiplication and division, in the numbers of digits.
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost.Quote
++
++theorem halving (e D:Nat) (h:e<2^(D+1)) : e/2<2^D := by
++  apply (Nat.div_lt_iff_lt_mul (by decide : 0<2)).2
++  simpa [Nat.pow_succ,Nat.mul_comm] using h
++
++/-- For funded division: a≤2D, b≤D, b≤a. Max N at a=2D,b=D.
++    Uses the schedule N = K(B+1) + B + b + R, hence K(B+2)+3B+1. -/
++theorem div_schedule (D a b:Nat) (ha:a≤2*D) (hb:b≤D) (hab:b≤a) :
++    (a-b+1)*(b+3)+3*(b+1)+1 ≤ D*D+7*D+7 := by
++  have hk : a-b+1≤2*D-b+1 := by omega
++  have hprod := Nat.mul_le_mul_right (b+3) hk
++  obtain ⟨t,ht⟩ : ∃ t,D=b+t := ⟨D-b,by omega⟩
++  have he : 2*D-b+1=b+2*t+1 := by omega
++  calc
++    _ ≤ (2*D-b+1)*(b+3)+3*(b+1)+1 := by omega
++    _ = (b+2*t+1)*(b+3)+3*(b+1)+1 := by rw [he]
++    _ ≤ D*D+7*D+7 := by
++      rw [ht]
++      simp only [Nat.add_mul,Nat.mul_add,Nat.one_mul,Nat.mul_one,Nat.mul_assoc]
++      rw [Nat.mul_comm t b]
++      omega
++
++theorem mul_bound_arith (D a b p P:Nat) (ha:a≤D) (hb:b≤D) (hp:p≤P) :
++    a+b + (a+b) + ((a+b)+8*p) + (a*b+2*(a+b)) ≤ D*D+10*D+8*P := by
++  have hm := Nat.mul_le_mul ha hb
++  omega
++
++theorem div_bound_arith (D a b p P:Nat) (ha:a≤2*D) (hb:b≤D) (hab:b≤a) (hp:p≤P) :
++    3*a+b+6+8*p+((a-b+1)*(b+3)+3*(b+1)+1) ≤ D*D+14*D+13+8*P := by
++  have h := div_schedule D a b ha hb hab
++  omega
++
++end LoomE4.Cost.Quote
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/Checked.lean b/reference/lean/E4-shelf/Shelf4/Cost/Checked.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f8f96e65af7f3646b168fff75b8f449ab7923fb
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/Checked.lean
+@@ -0,0 +1,206 @@
++import Shelf4.Cost.Bound
++
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost
++set_option maxRecDepth 30000
++set_option maxHeartbeats 6000000
++structure Limits where
++  quote : Site→Pair
++  call : Nat→Pair
++  mask : Site→Nat→Bool
++def Orac := Nat→List Value→Option Value
++
++/- Local static bound. Reads use actual constant quote; only a reached
++    permitted case continuation contributes, upper-bounded by max. -/
++mutual
++def static (L:Limits) : Expr→Pair
++  | .loc .. =>localQuote.price
++  | .lit .. =>literalQuote.price
++  | .letIn _ a b => static L a+static L b
++  | .call _ f es => staticList L es+callQuote.price+L.call f
++  | .tup s es =>staticList L es+L.quote s
++  | .cas s _ _ e =>static L e+L.quote s
++  | .prim s _ l r =>static L l+static L r+L.quote s
++  | .len s e =>static L e+L.quote s
++  | .get s e i =>static L e+static L i+L.quote s
++  | .caseOf s e _ arms els =>static L e+(staticArms L s arms).sup (staticElse L els)
++def staticList (L:Limits) : List Expr→Pair
++  | []=>⟨0,0⟩
++  | e::es=>static L e+staticList L es
++def staticArms (L:Limits) (s:Site) : List (Nat×Expr)→Pair
++  | []=>⟨0,0⟩
++  | (j,e)::as=>if L.mask s j then (static L e).sup (staticArms L s as) else staticArms L s as
++def staticElse (L:Limits) : Option Expr→Pair
++  | none=>⟨0,0⟩
++  | some e=>static L e
++end
++
++def checkedQuote (L:Limits) (s:Site) (q:Quote) (v:Value) : Option Value :=
++  if q.price.W≤(L.quote s).W ∧ q.price.C≤(L.quote s).C then some v else none
++
++/- This is a checking device, not a replacement evaluator. An accepted
++    output proves exact evaluation with bounded real price under sound calls. -/
++mutual
++def ce (L:Limits) (O:Orac) (env:List Value) : Expr→Option Value
++  | .loc _ i=>env[i]?
++  | .lit _ v=>some v
++  | .letIn _ a b=>(ce L O env a).bind fun v=>ce L O (v::env) b
++  | .call _ f es=>(ceList L O env es).bind (O f)
++  | .tup s es=>(ceList L O env es).bind fun vs=>checkedQuote L s (tupleQuote vs) (.tuple vs)
++  | .cas s c j e=>(ce L O env e).bind fun v=>checkedQuote L s (caseQuote v) (.case c j v)
++  | .prim s op l r=>(ce L O env l).bind fun v=>(ce L O env r).bind fun w=>checkedQuote L s (primEvent op v w).1 (primEvent op v w).2
++  | .len s e=>(ce L O env e).bind fun v=>checkedQuote L s (lengthEvent v).1 (lengthEvent v).2
++  | .get s e i=>(ce L O env e).bind fun v=>(ce L O env i).bind fun w=>checkedQuote L s (getEvent v w).1 (getEvent v w).2
++  | .caseOf s e c arms els=>(ce L O env e).bind fun v=>
++      match v with
++      | .case c' j payload=>if c'=c then ceArms L O env s payload j (ceElse L O env els) arms else some .none
++      | _=>some .none
++def ceList (L:Limits) (O:Orac) (env:List Value) : List Expr→Option (List Value)
++  | []=>some []
++  | e::es=>(ce L O env e).bind fun v=>(ceList L O env es).bind fun vs=>some (v::vs)
++def ceArms (L:Limits) (O:Orac) (env:List Value) (s:Site) (payload:Value) (j:Nat) (other:Option Value) : List (Nat×Expr)→Option Value
++  | []=>other
++  | (i,e)::as=>if i=j then (if L.mask s i then ce L O (payload::env) e else none) else ceArms L O env s payload j other as
++def ceElse (L:Limits) (O:Orac) (env:List Value) : Option Expr→Option Value
++  | none=>none
++  | some e=>ce L O env e
++end
++
++def CallsSound (P:Program) (L:Limits) (O:Orac) : Prop :=
++  ∀ f vs v, O f vs=some v→ ∃ d e,P.defs[f]?=some d ∧ d.body=.plain e ∧ Bounded P vs e v (L.call f)
++
++theorem quote_checked {L s q v w} (h:checkedQuote L s q v=some w) : q.price≤L.quote s ∧ v=w := by
++  unfold checkedQuote at h
++  split at h
++  · rename_i hq
++    exact ⟨hq,Option.some.inj h⟩
++  · cases h
++
++theorem pair_sup_left (a b:Pair) : a≤a.sup b := ⟨Nat.le_max_left ..,Nat.le_max_left ..⟩
++theorem pair_sup_right (a b:Pair) : b≤a.sup b := ⟨Nat.le_max_right ..,Nat.le_max_right ..⟩
++
++end LoomE4.Cost
++namespace LoomE4.Cost
++mutual
++theorem ce_sound (P:Program) (L:Limits) (O:Orac) (ok:CallsSound P L O) (env:List Value) (e:Expr) (v:Value)
++    (h:ce L O env e=some v) : Bounded P env e v (static L e) := by
++  cases he:e <;> rw [he] at h <;> simp only [ce,static] at h ⊢
++  case loc s i => exact Bounded.loc h
++  case lit s w =>
++    cases h
++    exact Bounded.lit
++  case letIn s a b =>
++    obtain ⟨w,ha,hb⟩:=Option.bind_eq_some_iff.mp h
++    exact Bounded.letIn (ce_sound P L O ok env a w ha) (ce_sound P L O ok (w::env) b v hb)
++  case call s f es =>
++    obtain ⟨vs,ha,hb⟩:=Option.bind_eq_some_iff.mp h
++    obtain ⟨d,e,hd,he,hc⟩:=ok f vs v hb
++    exact Bounded.call (ceList_sound P L O ok env es vs ha) hd he hc
++  case tup s es =>
++    obtain ⟨vs,ha,hb⟩:=Option.bind_eq_some_iff.mp h
++    obtain ⟨hq,rfl⟩:=quote_checked hb
++    exact (Bounded.tup (ceList_sound P L O ok env es vs ha)).weaken
++      (pair_add_le (pair_refl _) hq)
++  case cas s c j e =>
++    obtain ⟨w,ha,hb⟩:=Option.bind_eq_some_iff.mp h
++    obtain ⟨hq,rfl⟩:=quote_checked hb
++    exact (Bounded.cas (ce_sound P L O ok env e w ha)).weaken
++      (pair_add_le (pair_refl _) hq)
++  case prim s op l r =>
++    obtain ⟨w,ha,hb⟩:=Option.bind_eq_some_iff.mp h
++    obtain ⟨u,hc,hd⟩:=Option.bind_eq_some_iff.mp hb
++    obtain ⟨hq,rfl⟩:=quote_checked hd
++    exact (Bounded.prim (ce_sound P L O ok env l w ha) (ce_sound P L O ok env r u hc)).weaken
++      (pair_add_le (pair_refl _) hq)
++  case len s e =>
++    obtain ⟨w,ha,hb⟩:=Option.bind_eq_some_iff.mp h
++    obtain ⟨hq,rfl⟩:=quote_checked hb
++    exact (Bounded.len (ce_sound P L O ok env e w ha)).weaken
++      (pair_add_le (pair_refl _) hq)
++  case get s e i =>
++    obtain ⟨w,ha,hb⟩:=Option.bind_eq_some_iff.mp h
++    obtain ⟨u,hc,hd⟩:=Option.bind_eq_some_iff.mp hb
++    obtain ⟨hq,rfl⟩:=quote_checked hd
++    exact (Bounded.get (ce_sound P L O ok env e w ha) (ce_sound P L O ok env i u hc)).weaken
++      (pair_add_le (pair_refl _) hq)
++  case caseOf s e c arms els =>
++    obtain ⟨w,hw,hh⟩:=Option.bind_eq_some_iff.mp h
++    have hsubject:=ce_sound P L O ok env e w hw
++    cases w with
++    | nat n =>
++      cases hh
++      exact (Bounded.outside hsubject rfl).weaken ⟨by simp [static],by simp [static]⟩
++    | tuple ts =>
++      cases hh
++      exact (Bounded.outside hsubject rfl).weaken ⟨by simp [static],by simp [static]⟩
++    | case c' j payload =>
++      by_cases hc:c'=c
++      · subst c'
++        simp only [ite_true] at hh
++        obtain hArm|hElse:=ceArms_sound P L O ok env s payload j (ceElse L O env els) arms v hh
++        · obtain ⟨b,hb,hbnd⟩:=hArm
++          have han : analyse env c arms els (.case c j payload)=some (.eval (payload::env) b) := by
++            simp [analyse,hb]
++          exact (Bounded.caseOf hsubject han hbnd).weaken (pair_add_le (pair_refl _) (pair_sup_left _ _))
++        · obtain ⟨hf,hv⟩:=hElse
++          cases els with
++          | none => cases hv
++          | some b =>
++            have hb := ce_sound P L O ok env b v hv
++            have han : analyse env c arms (some b) (.case c j payload)=some (.eval env b) := by
++              simp [analyse,hf]
++            exact (Bounded.caseOf hsubject han hb).weaken (pair_add_le (pair_refl _) (pair_sup_right _ _))
++      · simp only [hc,ite_false] at hh
++        cases hh
++        have han : analyse env c arms els (.case c' j payload)=some (.ret .none) := by simp [analyse,hc]
++        exact (Bounded.outside hsubject han).weaken ⟨by simp [static],by simp [static]⟩
++termination_by sizeOf e
++decreasing_by all_goals simp_wf; subst_vars; simp_wf; omega
++
++theorem ceList_sound (P:Program) (L:Limits) (O:Orac) (ok:CallsSound P L O) (env:List Value) (es:List Expr) (vs:List Value)
++    (h:ceList L O env es=some vs) : BoundedList P env es vs (staticList L es) := by
++  cases hes:es <;> rw [hes] at h <;> simp only [ceList,staticList] at h ⊢
++  case nil => cases h; exact BoundedList.nil
++  case cons e es =>
++    obtain ⟨x,ha,hb⟩:=Option.bind_eq_some_iff.mp h
++    obtain ⟨xs,hc,hd⟩:=Option.bind_eq_some_iff.mp hb
++    cases hd
++    exact BoundedList.cons (ce_sound P L O ok env e x ha) (ceList_sound P L O ok env es xs hc)
++termination_by sizeOf es
++decreasing_by all_goals simp_wf; subst_vars; simp_wf;omega
++
++theorem ceArms_sound (P:Program) (L:Limits) (O:Orac) (ok:CallsSound P L O)
++    (env:List Value) (s:Site) (payload:Value) (j:Nat) (other:Option Value) (arms:List (Nat×Expr)) (v:Value)
++    (h:ceArms L O env s payload j other arms=some v) :
++    (∃ e,findArm j arms=some e ∧ Bounded P (payload::env) e v (staticArms L s arms)) ∨
++    (findArm j arms=none ∧ other=some v) := by
++  cases harms:arms <;> rw [harms] at h
++  case nil => exact .inr ⟨rfl,h⟩
++  case cons a as =>
++    cases ha:a
++    rename_i i e
++    rw [ha] at h
++    by_cases hj:i=j
++    · subst i
++      simp only [ceArms,ite_true] at h
++      by_cases hm:L.mask s j=true
++      · rw [ite_eq_left hm] at h
++        refine .inl ⟨e,by simp [findArm],?_⟩
++        have hh:=ce_sound P L O ok (payload::env) e v h
++        rw [staticArms,ite_eq_left hm]
++        exact hh.weaken (pair_sup_left _ _)
++      · rw [ite_eq_right hm] at h
++        cases h
++    · simp only [ceArms,hj,ite_false] at h
++      obtain h1|h2:=ceArms_sound P L O ok env s payload j other as v h
++      · obtain ⟨e,he,hb⟩:=h1
++        refine .inl ⟨e,by simp [findArm,hj,he],?_⟩
++        rw [staticArms]
++        split
++        · exact hb.weaken (pair_sup_right _ _)
++        · exact hb
++      · exact .inr ⟨by simp [findArm,hj,h2.1],h2.2⟩
++termination_by sizeOf arms
++decreasing_by all_goals simp_wf; subst_vars; simp_wf;omega
++end
++end LoomE4.Cost
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/Cost.lean b/reference/lean/E4-shelf/Shelf4/Cost/Cost.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a967a8038f333ddf6249dec628275579f733221e
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/Cost.lean
+@@ -0,0 +1,79 @@
++import Shelf4.Meaning
++/-
++Evaluations with their price: `Big` follows the rules of edition 4 and leads to real runs (`Big.sound`).
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost
++set_option maxRecDepth 30000
++set_option maxHeartbeats 2000000
++-- A finite costed derivation, for arbitrary program P. Not a new execution semantics.
++mutual
++inductive Big (P:Program) : List Value → Expr → Value → Pair → Prop
++  | loc {env s i v} (h:env[i]?=some v) : Big P env (.loc s i) v localQuote.price
++  | lit {env s v} : Big P env (.lit s v) v literalQuote.price
++  | letIn {env s a b v w p q} :
++      Big P env a v p → Big P (v::env) b w q → Big P env (.letIn s a b) w (p+q)
++  | tup {env s es vs p} :
++      BigList P env es vs p → Big P env (.tup s es) (.tuple vs) (p+(tupleQuote vs).price)
++  | cas {env s c j e v p} :
++      Big P env e v p → Big P env (.cas s c j e) (.case c j v) (p+(caseQuote v).price)
++  | prim {env s op l r v w p q} :
++      Big P env l v p → Big P env r w q →
++      Big P env (.prim s op l r) (primEvent op v w).2 (p+q+(primEvent op v w).1.price)
++  | len {env s e v p} :
++      Big P env e v p → Big P env (.len s e) (lengthEvent v).2 (p+(lengthEvent v).1.price)
++  | get {env s e i v w p q} :
++      Big P env e v p → Big P env i w q →
++      Big P env (.get s e i) (getEvent v w).2 (p+q+(getEvent v w).1.price)
++  | caseOf {env s e c arms els v env' e' w p q} :
++      Big P env e v p → analyse env c arms els v=some (.eval env' e') →
++      Big P env' e' w q → Big P env (.caseOf s e c arms els) w (p+q)
++  | outside {env s e c arms els v p} :
++      Big P env e v p → analyse env c arms els v=some (.ret .none) →
++      Big P env (.caseOf s e c arms els) .none p
++  | call {env s f es vs d e w p q} :
++      BigList P env es vs p → P.defs[f]?=some d → d.body=.plain e →
++      Big P vs e w q → Big P env (.call s f es) w (p+callQuote.price+q)
++  | ruled {env s f es vs d rs bs e w p q} :
++      BigList P env es vs p → P.defs[f]?=some d → d.body=.ruled rs →
++      firstMatch rs vs=some (bs,e) → Big P bs e w q →
++      Big P env (.call s f es) w (p+callQuote.price+q)
++inductive BigList (P:Program) : List Value → List Expr → List Value → Pair → Prop
++  | nil {env} : BigList P env [] [] ⟨0,0⟩
++  | cons {env e es v vs p q} :
++      Big P env e v p → BigList P env es vs q → BigList P env (e::es) (v::vs) (p+q)
++end
++theorem Big.sound {P env e v p} (h:Big P env e v p) : Computes P env e v p := by
++  induction h using Big.rec (motive_2:=fun env es vs p _ => Obtains P env es vs p) with
++  | loc h => exact computes_loc h
++  | lit => exact computes_lit
++  | letIn _ _ h₁ h₂ => exact computes_let h₁ h₂
++  | tup _ h₁ => exact computes_tup h₁
++  | cas _ h₁ => exact computes_cas h₁
++  | prim _ _ h₁ h₂ => exact computes_prim h₁ h₂
++  | len _ h₁ => exact computes_len h₁
++  | get _ _ h₁ h₂ => exact computes_get h₁ h₂
++  | caseOf _ h _ h₁ h₂ => exact computes_caseOf h₁ h h₂
++  | outside _ h h₁ => exact computes_caseOf_outside h₁ h
++  | call _ hd hb _ h₁ h₂ => exact computes_call h₁ hd hb h₂
++  | ruled _ hd hb hm _ h₁ h₂ => exact computes_call_ruled h₁ hd hb hm h₂
++  | nil => exact obtains_nil
++  | cons _ _ h₁ h₂ => exact obtains_cons h₁ h₂
++theorem entry_price {P:Program} {x v:Value} {d:Def} {e:Expr} {p:Pair}
++    (hd:P.defs[P.entry]?=some d) (hb:d.body=.plain e)
++    (h:Big P [x] e v p) :
++    Returns P x v (entryQuote.price+p) := program_returns_whole hd hb h.sound
++-- Arbitrarily generous grant cannot cut a completed schedule-free derivation.
++theorem covered_run {P:Program} {x v:Value} {p k:Pair}
++    (h:Returns P x v p) (hk:p≤k) :
++    ∃ o, Runs P none x k o ∧ (∀ o', Runs P none x k o'→o'=o) ∧
++       o.result=.returned v ∧ total o.trace=p ∧ k=p+o.bal := by
++  obtain ⟨o,ho,hu,hgood,_⟩:=h k
++  exact ⟨o,ho,hu,hgood hk⟩
++theorem entry_bound {P:Program} {x v:Value} {d:Def} {e:Expr} {p B k:Pair}
++    (hd:P.defs[P.entry]?=some d) (hb:d.body=.plain e)
++    (h:Big P [x] e v p) (hB:entryQuote.price+p≤B) (hk:B≤k) :
++    ∃ o, Runs P none x k o ∧ (∀ o', Runs P none x k o'→o'=o) ∧
++       o.result=.returned v ∧ total o.trace=entryQuote.price+p ∧ k=(entryQuote.price+p)+o.bal :=
++  covered_run (entry_price hd hb h) (show entryQuote.price+p≤k from ⟨Nat.le_trans hB.1 hk.1,Nat.le_trans hB.2 hk.2⟩)
++end LoomE4.Cost
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/NumericTariffs.lean b/reference/lean/E4-shelf/Shelf4/Cost/NumericTariffs.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..47c10cd18d27e8c40494acae389697de0df51e3c
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/NumericTariffs.lean
+@@ -0,0 +1,107 @@
++import Shelf4.Cost.Bound
++import Shelf4.Cost.PriceBridge
++import Shelf4.Prime.Arithmetic
++/-
++The formula covers each operation on numbers of at most D digits, and program 08's product.
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost.Numeric
++set_option maxRecDepth 30000
++set_option maxHeartbeats 2000000
++set_option linter.unusedVariables false
++abbrev prog := Generated.program
++def R (n:Nat) : Pair := ⟨n,0⟩
++def scale (n:Nat) (p:Pair) : Pair := ⟨n*p.W,n*p.C⟩
++def Tmul (D:Nat) : Pair := ⟨D*D+10*D+8*bits (2*(2*D+2)),2*D⟩
++def Tdiv (D:Nat) : Pair := ⟨D*D+14*D+13+8*bits (2*(3*D+2)),2*D+4⟩
++def Tcmp (D:Nat) : Pair := ⟨4*D+4+4*bits (2*(2*D+2)),2⟩
++def Tcmp2 (D:Nat) : Pair :=
++ ⟨max (Tcmp D).W (3*D+4+4*bits (2*(3*D+2))),2⟩
++def Tsub (D:Nat) : Pair := ⟨5*D+2+4*bits (2*(2*D+2)),D⟩
++def Tband (D:Nat) : Pair := ⟨D+4+4*bits (2*(D+3)),1⟩
++def Tshr (D:Nat) : Pair := ⟨3*D+2+4*bits (2*(D+2)),D⟩
++def M (D:Nat) : Pair := R 2 + Tmul D
++def MM (D:Nat) : Pair := R 4 + Tmul D + Tdiv D + ⟨D+2,0⟩
++def powTurn (D:Nat) : Pair :=
++ R 20 + scale 3 (Tcmp D) + Tshr D + Tband D + scale 2 (MM D)
++def powEnd (D:Nat) : Pair := R 3 + Tcmp D
++def powBudget (D k:Nat) : Pair := scale k (powTurn D) + powEnd D
++def P (D:Nat) : Pair := R 5 + powBudget D D
++def prodTurn (D:Nat) : Pair := R 15 + Tcmp D + Tcmp2 D + Tsub D + M D
++def prodEnd (D:Nat) : Pair := R 4+Tcmp D
++def prodBudget (D k:Nat) : Pair := scale k (prodTurn D) + prodEnd D
++def Q (D:Nat) : Pair := prodBudget D D
++theorem scale_succ (k:Nat) (p:Pair) : scale (k+1) p=p+scale k p := by
++  apply Pair.ext' <;> simp [scale,Pair.add_W,Pair.add_C,Nat.add_mul,Nat.add_comm]
++theorem cmp_bound (D x y:Nat) (hx:bits x≤D) (hy:bits y≤D) :
++    (compareQuote x y).price≤Tcmp D := by
++  have hp:pw (bits x) (bits y)≤bits (2*(2*D+2)):=bits_mono (by omega)
++  by_cases h:bits x=bits y
++  · rw [h] at hp
++    constructor <;> simp [compareQuote,Tcmp,h,Quote.price,Quote.known] <;> omega
++  · constructor <;> simp [compareQuote,Tcmp,h,Quote.price,Quote.known] <;> omega
++theorem cmp2_bound (D x y:Nat) (hx:bits x≤2*D) (hy:bits y≤D) :
++    (compareQuote x y).price≤Tcmp2 D := by
++  by_cases h:bits x=bits y
++  · have ha:=cmp_bound D x y (by omega) hy
++    exact ⟨Nat.le_trans ha.1 (Nat.le_max_left ..),ha.2⟩
++  · have hp:pw (bits x) (bits y)≤bits (2*(3*D+2)):=bits_mono (by omega)
++    unfold compareQuote Tcmp2
++    simp only [h,ite_false]
++    constructor
++    · have hh:=Nat.le_max_right (Tcmp D).W (3*D+4+4*bits (2*(3*D+2)))
++      simp [Quote.price,Quote.known]
++      omega
++    · simp [Quote.price,Quote.known]
++theorem sub_bound (D x y:Nat) (hx:bits x≤D) (hy:bits y≤D) :
++    (subQuote x y).price≤Tsub D := by
++  have hp:pw (bits x) (bits y)≤bits (2*(2*D+2)):=bits_mono (by omega)
++  have hz:=bits_mono (Nat.sub_le x y)
++  constructor <;> simp [Tsub,subQuote,Quote.price] <;> omega
++theorem shr_bound (D x:Nat) (hD:3≤D) (hx:bits x≤D) :
++    (shrQuote x 1).price≤Tshr D := by
++  have hp:bits (2*(bits x+2))≤bits (2*(D+2)):=bits_mono (by omega)
++  have h1:bits 1=1:=by decide
++  have h2:=bits_pos x
++  have h3:=bits_pos (bits x)
++  simp only [shrQuote,h1,leastOf,ite_true,Nat.sub_zero,show 1≤bits (bits x) from h3,show max 1 (bits x)=bits x from by omega]
++  constructor <;> simp [Quote.price,Tshr] <;> omega
++theorem band_bound (D x:Nat) (hD:3≤D) (hx:bits x≤D) :
++    (andQuote x 1).price≤Tband D := by
++  have h1:bits 1=1:=by decide
++  have h2:=bits_pos x
++  have hp:pw (bits x) (bits 1)≤bits (2*(D+3)):=bits_mono (by rw [h1];omega)
++  have hz:bits (x&&&1)≤bits 1:=bits_mono (Nat.and_le_right (n:=x) (m:=1))
++  rw [h1] at hp hz
++  constructor <;> simp only [andQuote,Quote.price,Tband,bitSteps,h1] <;> omega
++theorem mulQ_bound (D a b:Nat) (ha:bits a≤D)(hb:bits b≤D) :
++    (mulQuote a b).price≤Tmul D := LoomE4.Cost.Quote.mul_quote_bound D a b ha hb
++theorem divQ_bound (D a b:Nat) (hD:1≤D) (ha:bits a≤2*D)(hb:bits b≤D) :
++    (divmodQuote a b).price≤Tdiv D := LoomE4.Cost.Quote.div_quote_bound D a b hD ha hb
++theorem mul_bits (D a b:Nat) (ha:bits a≤D)(hb:bits b≤D) : bits (a*b)≤2*D := by
++  have h := (LoomE4.Cost.Quote.mul_quote_bound D a b ha hb).2
++  exact h
++theorem mul_bound (D a b:Nat) (ha:bits a≤D)(hb:bits b≤D) :
++    Bounded prog [.nat a,.nat b] Generated.body_mul (.nat (a*b)) (M D) := by
++  unfold Generated.body_mul
++  have h:Big prog [.nat a,.nat b] (.prim ⟨"mul","n0"⟩ .mul (.loc ⟨"mul","n1"⟩ 0) (.loc ⟨"mul","n2"⟩ 1))
++      (.nat (a*b)) (localQuote.price+localQuote.price+(mulQuote a b).price) :=
++    .prim (v:=.nat a) (w:=.nat b) (.loc rfl) (.loc rfl)
++  exact ⟨_,h,pair_add_le (pair_refl (R 2)) (mulQ_bound D a b ha hb)⟩
++theorem mmul_bound (D a b n:Nat) (hD:3≤D) (ha:bits a≤D)(hb:bits b≤D)(hn:bits n≤D) :
++    Bounded prog [.nat a,.nat b,.nat n] Generated.body_mmul (.nat (a*b%n)) (MM D) := by
++  unfold Generated.body_mmul
++  have h:Big prog [.nat a,.nat b,.nat n]
++      (.get ⟨"mmul","n0"⟩ (.prim ⟨"mmul","n1"⟩ .divmod
++          (.prim ⟨"mmul","n2"⟩ .mul (.loc ⟨"mmul","n3"⟩ 0) (.loc ⟨"mmul","n4"⟩ 1))
++          (.loc ⟨"mmul","n5"⟩ 2)) (.lit ⟨"mmul","n6"⟩ (.nat 1)))
++      (.nat (a*b%n))
++      (localQuote.price+localQuote.price+(mulQuote a b).price+localQuote.price+
++        (divmodQuote (a*b) n).price+literalQuote.price+⟨3,0⟩) :=
++    .get (v:=divmodOf (a*b) n) (w:=.nat 1) (.prim (v:=.nat (a*b)) (w:=.nat n) (.prim (v:=.nat a) (w:=.nat b) (.loc rfl) (.loc rfl)) (.loc rfl)) .lit
++  refine ⟨_,h,?_⟩
++  have hm:=mulQ_bound D a b ha hb
++  have hd:=divQ_bound D (a*b) n (by omega) (mul_bits D a b ha hb) hn
++  constructor <;> simp [MM,R,Quote.price,localQuote,literalQuote,Quote.known,Pair.add_W,Pair.add_C] <;>
++    have hmw:=hm.1 <;> have hmc:=hm.2 <;> have hdw:=hd.1 <;> have hdc:=hd.2 <;> simp only [Quote.price] at hmw hmc hdw hdc <;> omega
++end LoomE4.Cost.Numeric
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/Oracle.lean b/reference/lean/E4-shelf/Shelf4/Cost/Oracle.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ea8bd72e334d7dd82fc5ab0a13df0b34aa5c57b
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/Oracle.lean
+@@ -0,0 +1,42 @@
++import Shelf4.Cost.Checked
++/-
++A table of proved bounds for the calls of a body.
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost
++open Classical
++set_option maxHeartbeats 2000000
++theorem Big.gives {P env e v p} (h:Big P env e v p) : Gives P (.eval env e) v := by
++  obtain ⟨t,hr⟩ := h.sound [] ⟨0,0⟩ []
++  have hh: Answer P (.ret v) [] v := ⟨v,.ret,rfl⟩
++  obtain ⟨w,hw,he⟩ := back_reach hr hh
++  change w=v at he
++  exact he ▸ hw
++theorem Bounded.gives {P env e v B} (h:Bounded P env e v B) : Gives P (.eval env e) v := by
++  obtain ⟨p,hp,_⟩:=h
++  exact hp.gives
++theorem Bounded.value {P f vs d e v B} (hd:P.defs[f]?=some d) (hb:d.body=.plain e) (h:Bounded P vs e v B) :
++    P.value f vs=some v :=
++  value_iff.2 (.plain hd hb h.gives)
++noncomputable def boundedOracle (P:Program) (L:Limits) : Orac := fun f vs =>
++  if h:∃ v d e,P.defs[f]?=some d ∧ d.body=.plain e ∧ Bounded P vs e v (L.call f)
++  then some h.choose else none
++theorem oracle_sound (P:Program) (L:Limits) : CallsSound P L (boundedOracle P L) := by
++  intro f vs v h
++  unfold boundedOracle at h
++  split at h
++  · rename_i hh
++    exact (Option.some.inj h) ▸ hh.choose_spec
++  · cases h
++theorem oracle_yes {P L f vs d e v} (hd:P.defs[f]?=some d) (hb:d.body=.plain e) (h:Bounded P vs e v (L.call f)) :
++    boundedOracle P L f vs=some v := by
++  unfold boundedOracle
++  split
++  · rename_i hh
++    obtain ⟨d',e',hd',hb',hp⟩:=hh.choose_spec
++    have h₁:=hp.value hd' hb'
++    have h₂:=h.value hd hb
++    exact h₁.symm.trans h₂
++  · rename_i hn
++    exact False.elim (hn ⟨v,d,e,hd,hb,h⟩)
++end LoomE4.Cost
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/OtherTariffs.lean b/reference/lean/E4-shelf/Shelf4/Cost/OtherTariffs.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe6938cc43a82d83599276f813b2e0e74e1064f7
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/OtherTariffs.lean
+@@ -0,0 +1,36 @@
++import Shelf4.Cost.NumericTariffs
++/-
++The formula covers lengths, fields and tuples.
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost.Numeric
++set_option maxHeartbeats 2000000
++def Tlength (D:Nat) : Pair := ⟨D+1,D⟩
++def Tget (D:Nat) : Pair := ⟨D+2,0⟩
++def Tadd (D:Nat) : Pair := ⟨5*D+3+4*bits (2*(2*D+2)),D⟩
++theorem compare_any_bound (D:Nat) (x y:Value) (hD:3≤D) (hx:x.h≤D) (hy:y.h≤D) :
++    (primEvent .compare x y).1.price≤Tcmp D := by
++  cases x <;> cases y
++  case nat.nat a b => exact cmp_bound D a b hx hy
++  all_goals constructor <;> simp [primEvent,wrongQuote,Quote.price,Quote.known,Value.h,Tcmp] at * <;> omega
++theorem length_bound (D:Nat) (v:Value) (_hD:3≤D) (hv:v.h≤D)
++    (hl:∀ vs,v=.tuple vs→bits vs.length≤D) :
++    (lengthEvent v).1.price≤Tlength D := by
++  cases v with
++  | nat n => constructor <;> simp [lengthEvent,Quote.price,Quote.known,Value.h,Tlength] at * <;> omega
++  | tuple vs =>
++    have hh:=hl vs rfl
++    constructor <;> simp [lengthEvent,Quote.price,Quote.known,Tlength] <;> omega
++  | case c j v => constructor <;> simp [lengthEvent,Quote.price,Quote.known,Value.h,Tlength] at * <;> omega
++theorem get_tuple_bound (D:Nat) (vs:List Value) (i:Value) (_hD:3≤D) (hi:i.h≤D) :
++    (getEvent (.tuple vs) i).1.price≤Tget D := by
++  cases i with
++  | nat n =>
++    cases hh:vs[n]? <;> constructor <;> simp [getEvent,hh,Quote.price,Quote.known,Value.h,Tget] at * <;> omega
++  | tuple ts => constructor <;> simp [getEvent,Quote.price,Quote.known,Value.h,Tget] at * <;> omega
++  | case c j v => constructor <;> simp [getEvent,Quote.price,Quote.known,Value.h,Tget] at * <;> omega
++theorem add_bound (D a b:Nat) (ha:bits a≤D) (hb:bits b≤D) (hr:bits (a+b)≤D) :
++    (addQuote a b).price≤Tadd D := by
++  have hp:pw (bits a) (bits b)≤bits (2*(2*D+2)):=bits_mono (by omega)
++  constructor <;> simp [addQuote,Quote.price,Tadd] <;> omega
++end LoomE4.Cost.Numeric
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/PriceBridge.lean b/reference/lean/E4-shelf/Shelf4/Cost/PriceBridge.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..5365c9f2b28d9e99986f4915269864a76ce70a3b
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/PriceBridge.lean
+@@ -0,0 +1,47 @@
++import Shelf4.Cost.Bounds
++import LoomE4.Width
++/-
++The same bounds for the prices that edition 4 charges.
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost.Quote
++open LoomE4
++/-- For the multiplication. -/
++theorem mul_quote_bound (D x y : Nat) (ha:bits x≤D) (hb:bits y≤D) :
++    (mulQuote x y).work ≤ D*D+10*D+8*bits (2*(2*D+2)) ∧
++    (mulQuote x y).cons ≤ 2*D := by
++  have hp : pw (bits x) (bits y) ≤ bits (2*(2*D+2)) := by
++    unfold pw
++    apply bits_mono
++    omega
++  constructor
++  · change bits x+bits y + (bits x+bits y) + ((bits x+bits y)+8*pw (bits x) (bits y)) +
++        (bits x*bits y+2*(bits x+bits y)) ≤ _
++    exact mul_bound_arith D (bits x) (bits y) _ _ ha hb hp
++  · change bits (x*y) ≤ _
++    have h := (mul_range x y).2
++    unfold mulHi at h
++    split at h <;> omega
++/-- For the division of
++    a product (up to 2D digits) and modulus (up to D digits). -/
++theorem div_quote_bound (D x y : Nat) (_hd:1≤D) (ha:bits x≤2*D) (hb:bits y≤D) :
++    (divmodQuote x y).work ≤ D*D+14*D+13+8*bits (2*(3*D+2)) ∧
++    (divmodQuote x y).cons ≤ 2*D+4 := by
++  have hp : pw (bits x) (bits y) ≤ bits (2*(3*D+2)) := by
++    unfold pw
++    apply bits_mono
++    omega
++  have hc := (divmod_range x y).2
++  by_cases hz:y=0
++  · simp [divmodQuote,hz,Quote.known] at *
++    omega
++  · by_cases hs:bits x<bits y
++    · simp [divmodQuote,hz,hs,Quote.known] at *
++      omega
++    · simp [divmodQuote,hz,hs] at hc ⊢
++      constructor
++      · have h := div_bound_arith D (bits x) (bits y) _ _ ha hb (by omega) hp
++        simp only [Nat.mul_add] at h ⊢
++        omega
++      · omega
++end LoomE4.Cost.Quote
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/Size.lean b/reference/lean/E4-shelf/Shelf4/Cost/Size.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..13c57c974b3211539718379398760a91b857364d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/Size.lean
+@@ -0,0 +1,191 @@
++import LoomE4.Allowance
++
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost
++
++/- Width is the maximum of all natural and tuple-arity widths, not sharing or written bytes. -/
++mutual
++  def width : Value → Nat
++    | .nat n => bits n
++    | .tuple fs => max (bits fs.length) (widths fs)
++    | .case _ _ x => width x
++  termination_by v => sizeOf v
++  decreasing_by all_goals simp_wf <;> omega
++  def widths : List Value → Nat
++    | [] => 1
++    | x::xs => max (width x) (widths xs)
++  termination_by vs => sizeOf vs
++  decreasing_by all_goals simp_wf <;> omega
++end
++
++theorem width_mem_list (xs : List Value) (x : Value) (h : x∈xs) : width x≤widths xs := by
++  induction xs with
++  | nil=>simp at h
++  | cons a as ih=>
++    rw [widths]
++    rcases List.mem_cons.mp h with h|h
++    · subst x; exact Nat.le_max_left _ _
++    · exact Nat.le_trans (ih h) (Nat.le_max_right _ _)
++
++theorem width_mem {xs : List Value} {x : Value} (h : x∈xs) : width x≤width (.tuple xs) := by
++  rw [width]
++  exact Nat.le_trans (width_mem_list xs x h) (Nat.le_max_right _ _)
++
++theorem width_arity (xs : List Value) : bits xs.length≤width (.tuple xs) := by
++  rw [width]; exact Nat.le_max_left _ _
++
++def D (x : Value) : Nat := max 3 (width x)
++theorem D_min (x : Value) : 3≤D x := Nat.le_max_left _ _
++theorem width_le_D (x : Value) : width x≤D x := Nat.le_max_right _ _
++theorem field_le_D {xs : List Value} {x : Value} (h : x∈xs) : width x≤D (.tuple xs) :=
++  Nat.le_trans (width_mem h) (width_le_D _)
++
++structure Counts where
++  leaves : Nat
++  internals : Nat
++  rows : Nat
++  deriving Repr, DecidableEq
++def czero : Counts := ⟨0,0,0⟩
++def coneLeaf : Counts := ⟨1,0,0⟩
++def coneInternal : Counts := ⟨0,1,0⟩
++def coneRow : Counts := ⟨0,0,1⟩
++def cadd (a b : Counts) : Counts :=
++  ⟨a.leaves+b.leaves,a.internals+b.internals,a.rows+b.rows⟩
++
++def pcertChoice : Choice := ⟨"pcert",2⟩
++def claimChoice : Choice := ⟨"claim",3⟩
++/- Repeated positions count repeatedly. A malformed potential row still counts once;
++    only a four-field row exposes a candidate child. -/
++mutual
++  def certSize : Value → Counts
++    | .case c j v => if c=pcertChoice ∧ j=1 then cadd coneInternal (payloadSize v) else coneLeaf
++    | _ => coneLeaf
++  termination_by v => sizeOf v
++  decreasing_by all_goals simp_wf <;> omega
++  def payloadSize : Value → Counts
++    | .tuple [_,.tuple fs] => rowsSize fs
++    | _ => czero
++  termination_by v => sizeOf v
++  decreasing_by all_goals simp_wf <;> omega
++  def rowsSize : List Value → Counts
++    | [] => czero
++    | x::xs => cadd (rowSize x) (rowsSize xs)
++  termination_by vs => sizeOf vs
++  decreasing_by all_goals simp_wf <;> omega
++  def rowSize : Value → Counts
++    | .tuple [_,_,_,c] => cadd coneRow (certSize c)
++    | _ => coneRow
++  termination_by v => sizeOf v
++  decreasing_by all_goals simp_wf <;> omega
++end
++
++structure InputSize where
++  D : Nat
++  route : Nat
++  counts : Counts
++  deriving Repr, DecidableEq
++
++def size (a : Value) : InputSize :=
++  match a with
++  | .tuple [_,.case c j v] =>
++    if c=claimChoice ∧ j=0 then ⟨D a,0,certSize v⟩
++    else if c=claimChoice ∧ j=1 then ⟨D a,1,czero⟩
++    else ⟨D a,2,czero⟩
++  | _ => ⟨D a,2,czero⟩
++
++theorem size_D (a : Value) : (size a).D=D a := by
++  unfold size
++  split
++  · split
++    · rfl
++    · split <;> rfl
++  · rfl
++
++def times (k : Nat) (a : Pair) : Pair := ⟨k*a.W,k*a.C⟩
++
++structure Tariffs where
++  read : Pair
++  get : Pair
++  length : Pair
++  compare : Pair
++  productCompare : Pair
++  sub : Pair
++  add : Pair
++  mul : Pair
++  divmod : Pair
++  shr : Pair
++  band : Pair
++
++def tariffs (d : Nat) : Tariffs :=
++  let p := bits (2*(2*d+2))
++  let p' := bits (2*(3*d+2))
++  let compareW := 4*d+4+4*p
++  ⟨⟨1,0⟩,⟨d+2,0⟩,⟨d+1,d⟩,⟨compareW,2⟩,⟨max compareW (3*d+4+4*p'),2⟩,
++    ⟨5*d+2+4*p,d⟩,⟨5*d+3+4*p,d⟩,⟨d*d+10*d+8*p,2*d⟩,
++    ⟨d*d+14*d+13+8*p',2*d+4⟩,⟨3*d+2+4*bits (2*(d+2)),d⟩,
++    ⟨d+4+4*bits (2*(d+3)),1⟩⟩
++
++structure Components where
++  check0 : Pair
++  check1 : Pair
++  check2 : Pair
++  leaf : Pair
++  internal : Pair
++  row : Pair
++  -- Individual helper-body bounds for source proof, not additional fees.
++  mul : Pair
++  mmul : Pair
++  pow : Pair
++  prod : Pair
++  powbin : Pair
++  powbin_end : Pair
++  prod_body : Pair
++  prod_end : Pair
++  rows_body : Pair
++  rows_end : Pair
++  prime0 : Pair
++  prime1 : Pair
++  deriving Repr
++
++/-- Exact frozen static count formula. The extra product comparison is charged by replacing
++one ordinary comparison with the maximum envelope, not charged as another comparison. -/
++def components (d : Nat) : Components :=
++  let t := tariffs d
++  let r := t.read
++  let g := t.get
++  let l := t.length
++  let c := t.compare
++  let e : Pair := ⟨t.productCompare.W-c.W,0⟩
++  let m := times 2 r + t.mul
++  let mm := times 4 r + t.mul + t.divmod + g
++  let pb := times 20 r + times 3 c + t.band + t.shr
++  let pe := times 3 r + c
++  let p := times 5 r + times d (pb + times 2 mm) + pe
++  let tb := times 15 r + times 2 c + e + t.sub
++  let te := times 4 r + c
++  let q := times d (tb + m) + te
++  let rb := times 74 r + times 14 c + e + times 5 g + t.add + l
++  let re := times 5 r + times 2 c
++  let pl := times 13 r + times 4 c + l
++  let pi := times 50 r + times 10 c + times 2 g + t.sub + times 2 l
++  ⟨times 16 r+l+times 2 g+times 2 c,
++   times 46 r+times 2 l+times 11 c+e+times 4 g+m,
++   times 16 r+times 2 l+times 3 c+times 2 g,
++   pl,pi+re+p,rb+m+p+q,
++   m,mm,p,q,pb,pe,tb,te,rb,re,pl,pi⟩
++
++def bound (a : Value) : Pair :=
++  let s := size a
++  let c := components s.D
++  let b := if s.route=0 then c.check0 else if s.route=1 then c.check1 else c.check2
++  b+times s.counts.leaves c.leaf+times s.counts.internals c.internal+times s.counts.rows c.row
++
++theorem bound_prime (n cert : Value) :
++    bound (.tuple [n,.case claimChoice 0 cert]) =
++    let c:=components (D (.tuple [n,.case claimChoice 0 cert]))
++    c.check0+times (certSize cert).leaves c.leaf+
++      times (certSize cert).internals c.internal+times (certSize cert).rows c.row := by
++  simp [bound,size]
++
++-- Frozen page reader anchors. No evaluation of the checker or fitted coefficients.
++end LoomE4.Cost
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/SizeTariffs.lean b/reference/lean/E4-shelf/Shelf4/Cost/SizeTariffs.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d1aa52460701cd7fdc92ba73770bee459ea49eb
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/SizeTariffs.lean
+@@ -0,0 +1,57 @@
++import Shelf4.Cost.OtherTariffs
++import Shelf4.Cost.Size
++/-
++The bounds in the words of `Size.lean`.
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost.Numeric
++set_option maxHeartbeats 2000000
++set_option maxRecDepth 30000
++theorem width_pos (v:Value) : 1≤width v := by
++  cases v with
++  | nat n => rw [width]; exact bits_pos n
++  | tuple vs => rw [width]; exact Nat.le_trans (bits_pos _) (Nat.le_max_left ..)
++  | case c j v => rw [width]; exact width_pos v
++termination_by sizeOf v
++decreasing_by simp_wf;omega
++theorem header_width (v:Value) : v.h≤width v := by
++  cases v with
++  | nat n => rw [width]; exact Nat.le_refl _
++  | tuple vs => exact width_pos (.tuple vs)
++  | case c j v => exact width_pos (.case c j v)
++theorem empty_width : width Value.empty=1 := by simp [Value.empty,width,widths,bits]
++theorem none_width : width Value.none=1 := by simp [Value.none,width,empty_width]
++theorem cmp_width_quote (D:Nat) (a b:Value) (hD:3≤D) (ha:width a≤D) (hb:width b≤D) :
++    (primEvent .compare a b).1.price≤(tariffs D).compare :=
++  compare_any_bound D a b hD (Nat.le_trans (header_width a) ha) (Nat.le_trans (header_width b) hb)
++theorem length_width_quote (D:Nat) (v:Value) (hD:3≤D) (hv:width v≤D) :
++    (lengthEvent v).1.price≤(tariffs D).length := by
++  apply length_bound D v hD (Nat.le_trans (header_width v) hv)
++  intro vs h; subst v; exact Nat.le_trans (width_arity vs) hv
++theorem length_width_result (D:Nat) (v:Value) (hD:3≤D) (hv:width v≤D) :
++    width (lengthEvent v).2≤D := by
++  cases v with
++  | nat n => change width Value.none≤D; rw [none_width];omega
++  | tuple vs => change width (.nat vs.length)≤D;rw [width]; exact Nat.le_trans (width_arity vs) hv
++  | case c j v => change width Value.none≤D;rw [none_width];omega
++theorem get_width_quote (D:Nat) (vs:List Value) (i:Value) (hD:3≤D) (hi:width i≤D) :
++    (getEvent (.tuple vs) i).1.price≤(tariffs D).get :=
++  get_tuple_bound D vs i hD (Nat.le_trans (header_width i) hi)
++theorem mul_component (d:Nat) : M d=(components d).mul := by rfl
++theorem pow_component (d:Nat) : P d=(components d).pow := by
++  apply Pair.ext' <;> simp [P,powBudget,powTurn,powEnd,MM,R,scale,components,tariffs,times,Tcmp,Tband,Tshr,Tmul,Tdiv,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc] <;> omega
++theorem prod_component (d:Nat) : Q d=(components d).prod := by
++  have hm:=Nat.le_max_left (Tcmp d).W (3*d+4+4*bits (2*(3*d+2)))
++  have h1: (Tcmp d).W≤(Tcmp2 d).W := hm
++  have he: (Tcmp d).W + (Tcmp d).W + ((Tcmp2 d).W-(Tcmp d).W)=(Tcmp d).W+(Tcmp2 d).W := by omega
++  apply Pair.ext'
++  · change (prodBudget d d).W = (components d).prod.W
++    simp only [prodBudget,prodTurn,prodEnd,R,scale,M,Pair.add_W,components,tariffs,times]
++    have h2: 2*(4*d+4+4*bits (2*(2*d+2)))+
++      (max (4*d+4+4*bits (2*(2*d+2))) (3*d+4+4*bits (2*(3*d+2)))-(4*d+4+4*bits (2*(2*d+2)))) =
++      (4*d+4+4*bits (2*(2*d+2)))+max (4*d+4+4*bits (2*(2*d+2))) (3*d+4+4*bits (2*(3*d+2))) := by omega
++    simp [Tcmp,Tcmp2,Tsub,Tmul,Pair.add_W] at *
++    congr 1
++    · congr 1; omega
++  · simp [Q,prodBudget,prodTurn,prodEnd,R,M,scale,components,tariffs,times,Tcmp,Tcmp2,Tsub,Tmul,Nat.add_comm,Nat.add_assoc]
++end LoomE4.Cost.Numeric
+diff --git a/reference/lean/E4-shelf/Shelf4/Cost/StaticCounts.lean b/reference/lean/E4-shelf/Shelf4/Cost/StaticCounts.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6a4d36e752ba8b163e4c50ce4968ed99326e912
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cost/StaticCounts.lean
+@@ -0,0 +1,171 @@
++import Shelf4.Cost.Checked
++import Shelf4.Cost.Size
++/-
++How often each kind of operation stands in a body, taking the dearer branch.
++-/
++set_option linter.unusedSimpArgs false
++namespace LoomE4.Cost
++set_option maxRecDepth 30000
++set_option maxHeartbeats 6000000
++
++/-- Nonnegative weights for 20 categories. 0 is read/call fee, 1..10 are
++    quote kinds, 11..19 are call-body allowances. -/
++def Vec := Nat→Nat
++def Weight := Nat→Pair
++def dot (w:Weight) (v:Vec) : Nat→Pair
++  | 0=>⟨0,0⟩
++  | n+1=>dot w v n + times (v n) (w n)
++def plusV (a b:Vec) : Vec:=fun i=>a i+b i
++def maxV (a b:Vec) : Vec:=fun i=>max (a i) (b i)
++def single (j:Nat) : Vec:=fun i=>if i=j then 1 else 0
++def emptyV : Vec:=fun _=>0
++
++theorem dot_add (w:Weight) (a b:Vec) (n:Nat) :
++    dot w (plusV a b) n=dot w a n+dot w b n := by
++  induction n with
++  | zero => rfl
++  | succ n ih =>
++    rw [dot,dot,dot,ih]
++    apply Pair.ext' <;> simp [plusV,times,Nat.add_mul,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
++theorem dot_mono (w:Weight) (a b:Vec) (n:Nat) (h:∀i,i<n→a i≤b i) :
++    dot w a n≤dot w b n := by
++  induction n with
++  | zero => exact pair_refl _
++  | succ n ih =>
++    rw [dot,dot]
++    exact pair_add_le (ih (fun i hi=>h i (by omega)))
++      ⟨Nat.mul_le_mul_right _ (h n (by omega)),Nat.mul_le_mul_right _ (h n (by omega))⟩
++
++theorem dot_empty (w:Weight) (n:Nat) : dot w emptyV n=⟨0,0⟩ := by
++  induction n with
++  | zero=>rfl
++  | succ n ih => rw [dot,ih]; apply Pair.ext' <;> simp [emptyV,times]
++theorem dot_single (w:Weight) (j n:Nat) (hj:j<n) : dot w (single j) n=w j := by
++  induction n with
++  | zero=>omega
++  | succ n ih =>
++    rw [dot]
++    by_cases h:j=n
++    · subst j
++      have hz : dot w (single n) n=dot w emptyV n := by
++        apply Pair.ext'
++        · -- equality follows from two monotone directions
++          have h1:=dot_mono w (single n) emptyV n (fun i hi=>by simp [single,emptyV,show i≠n by omega])
++          have h2:=dot_mono w emptyV (single n) n (fun i _=>Nat.zero_le _)
++          exact Nat.le_antisymm h1.1 h2.1
++        · have h1:=dot_mono w (single n) emptyV n (fun i hi=>by simp [single,emptyV,show i≠n by omega])
++          have h2:=dot_mono w emptyV (single n) n (fun i _=>Nat.zero_le _)
++          exact Nat.le_antisymm h1.2 h2.2
++      rw [hz,dot_empty]
++      apply Pair.ext' <;> simp [single,times]
++    · rw [ih (by omega)]
++      apply Pair.ext' <;> simp [single,times,show n≠j by omega]
++
++theorem sup_dot (w:Weight) (a b:Vec) (n:Nat) :
++    (dot w a n).sup (dot w b n)≤dot w (maxV a b) n := by
++  have ha:=dot_mono w a (maxV a b) n (fun _ _=>Nat.le_max_left ..)
++  have hb:=dot_mono w b (maxV a b) n (fun _ _=>Nat.le_max_right ..)
++  exact ⟨Nat.max_le.mpr ⟨ha.1,hb.1⟩,Nat.max_le.mpr ⟨ha.2,hb.2⟩⟩
++
++def limits (w:Weight) (cat:Site→Nat) (mask:Site→Nat→Bool) : Limits :=
++  ⟨fun s=>w (cat s%11),fun f=>w (11+f%9),mask⟩
++mutual
++def countV (cat:Site→Nat) (mask:Site→Nat→Bool) : Expr→Vec
++  | .loc ..=>single 0
++  | .lit ..=>single 0
++  | .letIn _ a b=>plusV (countV cat mask a) (countV cat mask b)
++  | .call _ f es=>plusV (plusV (countList cat mask es) (single 0)) (single (11+f%9))
++  | .tup s es=>plusV (countList cat mask es) (single (cat s%11))
++  | .cas s _ _ e=>plusV (countV cat mask e) (single (cat s%11))
++  | .prim s _ l r=>plusV (plusV (countV cat mask l) (countV cat mask r)) (single (cat s%11))
++  | .len s e=>plusV (countV cat mask e) (single (cat s%11))
++  | .get s e i=>plusV (plusV (countV cat mask e) (countV cat mask i)) (single (cat s%11))
++  | .caseOf s e _ arms els=>plusV (countV cat mask e) (maxV (countArms cat mask s arms) (countElse cat mask els))
++def countList (cat:Site→Nat) (mask:Site→Nat→Bool) : List Expr→Vec
++  | []=>emptyV
++  | e::es=>plusV (countV cat mask e) (countList cat mask es)
++def countArms (cat:Site→Nat) (mask:Site→Nat→Bool) (s:Site) : List (Nat×Expr)→Vec
++  | []=>emptyV
++  | (j,e)::as=>if mask s j then maxV (countV cat mask e) (countArms cat mask s as) else countArms cat mask s as
++def countElse (cat:Site→Nat) (mask:Site→Nat→Bool) : Option Expr→Vec
++  | none=>emptyV
++  | some e=>countV cat mask e
++end
++mutual
++theorem static_le_dot (w:Weight) (cat:Site→Nat) (mask:Site→Nat→Bool) (e:Expr)
++    (hread:w 0=localQuote.price) (hlit:w 0=literalQuote.price) (hcall:w 0=callQuote.price) :
++    static (limits w cat mask) e≤dot w (countV cat mask e) 20 := by
++  cases he:e <;> simp only [static,countV,dot_add]
++  case loc => rw [dot_single _ _ _ (by decide),hread];exact pair_refl _
++  case lit => rw [dot_single _ _ _ (by decide),hlit];exact pair_refl _
++  case letIn s a b =>
++    exact pair_add_le (static_le_dot w cat mask a hread hlit hcall) (static_le_dot w cat mask b hread hlit hcall)
++  case call s f es =>
++    rw [dot_single _ 0 20 (by decide),dot_single _ (11+f%9) 20 (by have:=Nat.mod_lt f (by decide:0<9);omega),hcall]
++    exact pair_add_le (pair_add_le (staticList_le_dot w cat mask es hread hlit hcall) (pair_refl _)) (pair_refl _)
++  case tup s es =>
++    rw [dot_single _ (cat s%11) 20 (by have:=Nat.mod_lt (cat s) (by decide:0<11);omega)]
++    exact pair_add_le (staticList_le_dot w cat mask es hread hlit hcall) (pair_refl _)
++  case cas s c j e =>
++    rw [dot_single _ (cat s%11) 20 (by have:=Nat.mod_lt (cat s) (by decide:0<11);omega)]
++    exact pair_add_le (static_le_dot w cat mask e hread hlit hcall) (pair_refl _)
++  case prim s op l r =>
++    rw [dot_single _ (cat s%11) 20 (by have:=Nat.mod_lt (cat s) (by decide:0<11);omega)]
++    exact pair_add_le (pair_add_le (static_le_dot w cat mask l hread hlit hcall) (static_le_dot w cat mask r hread hlit hcall)) (pair_refl _)
++  case len s e =>
++    rw [dot_single _ (cat s%11) 20 (by have:=Nat.mod_lt (cat s) (by decide:0<11);omega)]
++    exact pair_add_le (static_le_dot w cat mask e hread hlit hcall) (pair_refl _)
++  case get s e i =>
++    rw [dot_single _ (cat s%11) 20 (by have:=Nat.mod_lt (cat s) (by decide:0<11);omega)]
++    exact pair_add_le (pair_add_le (static_le_dot w cat mask e hread hlit hcall) (static_le_dot w cat mask i hread hlit hcall)) (pair_refl _)
++  case caseOf s e c arms els =>
++    have ha:=staticArms_le_dot w cat mask s arms hread hlit hcall
++    have hb:=staticElse_le_dot w cat mask els hread hlit hcall
++    have hsup : (staticArms (limits w cat mask) s arms).sup (staticElse (limits w cat mask) els)≤
++        (dot w (countArms cat mask s arms) 20).sup (dot w (countElse cat mask els) 20) :=
++      ⟨Nat.max_le.mpr ⟨Nat.le_trans ha.1 (Nat.le_max_left ..),Nat.le_trans hb.1 (Nat.le_max_right ..)⟩,Nat.max_le.mpr ⟨Nat.le_trans ha.2 (Nat.le_max_left ..),Nat.le_trans hb.2 (Nat.le_max_right ..)⟩⟩
++    exact pair_add_le (static_le_dot w cat mask e hread hlit hcall)
++      (pair_trans hsup (sup_dot w _ _ 20))
++termination_by sizeOf e
++decreasing_by all_goals simp_wf <;> subst_vars <;> simp_wf <;> omega
++
++theorem staticList_le_dot (w:Weight) (cat:Site→Nat) (mask:Site→Nat→Bool) (es:List Expr)
++    (hread:w 0=localQuote.price) (hlit:w 0=literalQuote.price) (hcall:w 0=callQuote.price) :
++    staticList (limits w cat mask) es≤dot w (countList cat mask es) 20 := by
++  cases he:es with
++  | nil => rw [staticList,countList,dot_empty]; exact pair_refl _
++  | cons a as =>
++    rw [staticList,countList,dot_add]
++    exact pair_add_le (static_le_dot w cat mask a hread hlit hcall) (staticList_le_dot w cat mask as hread hlit hcall)
++termination_by sizeOf es
++decreasing_by all_goals simp_wf <;> subst_vars <;> simp_wf <;> omega
++
++theorem staticArms_le_dot (w:Weight) (cat:Site→Nat) (mask:Site→Nat→Bool) (s:Site) (arms:List (Nat×Expr))
++    (hread:w 0=localQuote.price) (hlit:w 0=literalQuote.price) (hcall:w 0=callQuote.price) :
++    staticArms (limits w cat mask) s arms≤dot w (countArms cat mask s arms) 20 := by
++  cases he:arms with
++  | nil=>rw [staticArms,countArms,dot_empty];exact pair_refl _
++  | cons a as =>
++    obtain ⟨j,e⟩:=a
++    rw [staticArms,countArms]
++    change (if mask s j then (static (limits w cat mask) e).sup (staticArms (limits w cat mask) s as) else staticArms (limits w cat mask) s as)≤ _
++    by_cases h:mask s j=true
++    · rw [ite_eq_left h,ite_eq_left h]
++      have ha:=static_le_dot w cat mask e hread hlit hcall
++      have hb:=staticArms_le_dot w cat mask s as hread hlit hcall
++      exact pair_trans ⟨Nat.max_le.mpr ⟨Nat.le_trans ha.1 (Nat.le_max_left ..),Nat.le_trans hb.1 (Nat.le_max_right ..)⟩,Nat.max_le.mpr ⟨Nat.le_trans ha.2 (Nat.le_max_left ..),Nat.le_trans hb.2 (Nat.le_max_right ..)⟩⟩ (sup_dot w _ _ 20)
++    · rw [ite_eq_right h,ite_eq_right h]
++      exact staticArms_le_dot w cat mask s as hread hlit hcall
++termination_by sizeOf arms
++decreasing_by all_goals simp_wf <;> subst_vars <;> simp_wf <;> omega
++
++theorem staticElse_le_dot (w:Weight) (cat:Site→Nat) (mask:Site→Nat→Bool) (e:Option Expr)
++    (hread:w 0=localQuote.price) (hlit:w 0=literalQuote.price) (hcall:w 0=callQuote.price) :
++    staticElse (limits w cat mask) e≤dot w (countElse cat mask e) 20 := by
++  cases he:e with
++  | none=>rw [staticElse,countElse,dot_empty];exact pair_refl _
++  | some e=>exact static_le_dot w cat mask e hread hlit hcall
++termination_by sizeOf e
++decreasing_by all_goals simp_wf <;> subst_vars <;> simp_wf <;> omega
++end
++end LoomE4.Cost

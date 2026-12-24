@@ -1,0 +1,25 @@
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index da03f638b5e607a1b682943953abc52bc2a29156..aa313a8b2ca6b8ccb4864c7c786cf50a6fa5a338 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -40,7 +40,7 @@ For all programs of these definitions, admitted or not, unless it says otherwise
+ 
+ - If a first convergent of √d satisfying p² = d·q² + 1 exists, then p and q are each least among positive integer solutions (`Pell.firstHit_minimal`). This proves neither existence nor a program result.
+ 
+-On these rules rest the proofs about the shelf's programs 06, 07, 08, 09, 10, 11 and 13, in a folder of their own, [../E3-shelf](../E3-shelf/README.md). The checks below don't build it.
++On these rules rest the proofs about the shelf's programs 06 to 13, in a folder of their own, [../E3-shelf](../E3-shelf/README.md). The checks below don't build it.
+ 
+ ## What is only compared
+ 
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 2774270d3956f4086e55d55dc982c32030cf72ba..7199548e2828647c4563b0abd77a10936e2fe5b8 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -122,6 +122,7 @@ These are proved in a folder of their own, [../E3-shelf](../E3-shelf/README.md),
+ - 09, the shortest walk: on an input of the documented form a yes means that no walk is cheaper than the submitted one, that there is no walk, or that there are walks cheaper than any bound (`ShortestShelf.shelfShortestRun`, `shelfNoPathRun`, `shelfNegativeRun`).
+ - 10, the least Pell solution: on an input of the documented form a yes means that x and y are the least solution (`ShelfProved.smallestRun`).
+ - 11, a rotation system: if a run on any input returns `planar.0(⟨⟩)`, the input was a question about a graph, together with an order of the edges around each point that fits the graph and in which points − edges + faces is 2 for each connected part that has an edge (`ShelfPlanar.rotationRun`). **Not proved:** that such a graph can be drawn in the plane without crossings. That is a classical theorem and isn't in Lean.
++- 12, a polynomial without factors: if a run on any input returns `answer.1(⟨⟩)` or `answer.2(⟨⟩)`, the input was a question about a polynomial with whole coefficients whose last one is 1, and it is irreducible over the rational numbers (`ShelfPoly.irreducibleRun`).
+ - 13, the least distance of a binary code: if a run on any input returns `code.0(⟨⟩)`, the input was a question about a code and a number d, and d is the code's least distance (`ShelfCode.distanceRun`).
+ - For every program: what a run returned is the value of the entry on its input (`value_of_run`), and the values of all calls satisfy the equations that the definitions write down (`value_plain`, `value_ruled`).
+ 

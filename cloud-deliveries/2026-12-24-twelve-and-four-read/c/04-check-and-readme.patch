@@ -1,0 +1,196 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 57a3a0f812fb7c606e1c5cfcb1a40226be2c0323..feaa191017e65e99adf73f2cb36cb283820adeb5 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -5,7 +5,7 @@
+ - 08, a certificate that a number is prime ([its page](../../../examples/08-prime-proof-tree/README.md)): `data/program-08.json`
+ - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/program-10.json`
+ 
+-They take the same inputs as the programs of the shelf. The first input of 08 costs 5734 work and 383 construction instead of 8626 and 630. All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
++For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. They take the same inputs as the programs of the shelf. The first input of 08 costs 5734 work and 383 construction instead of 8626 and 630. All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+ 
+ ## What is proved
+ 
+@@ -15,6 +15,7 @@ They take the same inputs as the programs of the shelf. The first input of 08 co
+ 
+ - If a run returns `prime.0(⟨⟩)`, then the input has this form, and its n is prime (`ShelfPrime.primeRun`). This holds for every input, allowance and schedule. The statement is word for word that of edition 3.
+ - Exactly the right certificates can get this answer (`yes_iff_good`), and without a schedule they get it from every allowance that covers the price of the run (`accepts`). `Good` in `Shelf4/Prime/Tree.lean` says what a right certificate is.
++- With an allowance that covers the formula below, and without a schedule, there is a run, and only one; it is not cut off; it returns a value; it pays no more than the formula says; and the value is the yes exactly if the certificate is right (`Cost.enough`, `enough_good`). This holds for every input that the edition lets in, also for wrong and misshapen certificates.
+ 
+ **Program 10.** The input is ⟨d, x, y, 0, a0, rows⟩, a row being three naturals.
+ 
+@@ -25,12 +26,51 @@ They take the same inputs as the programs of the shelf. The first input of 08 co
+ 
+ Without a schedule, the edition lets 08 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares (`enters_prime`), so with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
+ 
++## What a check may cost
++
++An allowance for program 08 that is always enough, W for work and C for construction. It can be much more than the check needs: the first input of the shelf gets 14301 and 978 and pays 5734 and 383.
++
++**1. The width D.** Count the binary digits of every number in the input and of the length of every tuple; 0 and 1 have one digit. The number of a case, as the 1 in `pcert.1`, doesn't count. D is the largest of these counts, but at least 3.
++
++**2. The certificate.** Go through it and count, each place by itself, even if the same thing stands in two places:
++
++- L, the leaves: everything that stands where a certificate should stand and isn't a node
++- I, the nodes: every `pcert.1`. In a right one stands a pair ⟨g, tuple of rows⟩
++- R, the rows: every field of such a tuple, whatever it is. If it has four fields, the fourth is a certificate again; go on in it, even if the row is wrong.
++
++If the second field of a node isn't a tuple, or the node holds no pair, count only the node.
++
++**3. The sum.** Take from the line of D, each time work / construction: question + L · leaf + I · node + R · row.
++
++| D | question | leaf | node | row |
++|--:|--:|--:|--:|--:|
++| 3 | 102 / 7 | 161 / 11 | 2272 / 161 | 3111 / 209 |
++| 4 | 113 / 8 | 178 / 12 | 3271 / 242 | 4466 / 316 |
++| 5 | 124 / 9 | 195 / 13 | 4598 / 341 | 6221 / 447 |
++| 6 | 135 / 10 | 212 / 14 | 6121 / 458 | 8250 / 602 |
++| 7 | 154 / 11 | 245 / 15 | 8152 / 593 | 11031 / 781 |
++| 8 | 165 / 12 | 262 / 16 | 10259 / 746 | 13838 / 984 |
++| 9 | 176 / 13 | 279 / 17 | 12690 / 917 | 17065 / 1211 |
++| 10 | 187 / 14 | 296 / 18 | 15629 / 1106 | 20902 / 1462 |
++| 11 | 198 / 15 | 313 / 19 | 18796 / 1313 | 25075 / 1737 |
++| 12 | 209 / 16 | 330 / 20 | 22359 / 1538 | 29758 / 2036 |
++| 13 | 220 / 17 | 347 / 21 | 26394 / 1781 | 35033 / 2359 |
++| 14 | 231 / 18 | 364 / 22 | 30881 / 2042 | 40886 / 2706 |
++| 15 | 250 / 19 | 397 / 23 | 36260 / 2321 | 48083 / 3077 |
++| 16 | 261 / 20 | 414 / 24 | 41683 / 2618 | 55162 / 3472 |
++
++*Example.* n = 7 with g = 3 and the rows (2, 1, 3, leaf) and (3, 1, 2, node), where that node has g = 2 and the row (2, 1, 1, leaf). The largest number, 7, has 3 digits, the longest tuple 4 fields, also 3 digits: D = 3. L = 2, I = 2, R = 3. Work 102 + 2·161 + 2·2272 + 3·3111 = 14301, construction 7 + 2·11 + 2·161 + 3·209 = 978.
++
++For larger D, and for inputs that aren't questions about a prime, the formula is `bound` in `Shelf4/Cost/Size.lean`, 60 lines without a proof in them. The table was compared with it by machine.
++
++A smaller allowance may be enough too. An allowance is no measure of seconds or memory, and an evaluator has limits of its own.
++
+ ## What is not proved
+ 
+ - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
+ - That the programs in `data` are those of the shelf in another dress. Proved is that they give the yes to the same inputs.
+ - What an answer other than these means: `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, and `truth.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- How dear a run is; that every prime has a certificate; that right rows exist for every d.
++- How dear program 10 is; that every prime has a certificate; that right rows exist for every d.
+ 
+ ## What to read
+ 
+@@ -41,6 +81,7 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Meaning.lean`, `Reading.lean`, `Prim.lean`, `Shared.lean` | the tool: from any run back to the runs of its parts, for every program of edition 4 |
+ | `Shelf4/Prime`, `Shelf4/Pell` | the two programs, written by a script from `data`, and their proofs |
+ | `Shelf4/Compat`, `Content.lean` | program 10 of edition 3 on any input, and how a value of one edition is read in the other; only for `same_yes` |
++| `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+ 
+ ## Check
+ 
+@@ -49,7 +90,7 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the programs are those of the files; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants fifteen faults in copies; each must be noticed
++python3 -B checks/check.py --faults    after a build: plants eighteen faults in copies; each must be noticed
+ ~~~
+ 
+ Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 08 and 10 of the shelf.
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 8194ea3a0e32647d969b5c42dafd896af6d33c93..719d690e2507e5430ab290ea733b293e61f68c5a 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -12,7 +12,7 @@ open Lean Elab Command LoomE4
+ def named : List Name := [
+   `LoomE4.ShelfPrime.primeRun, `LoomE4.ShelfPrime.yes_iff_good, `LoomE4.ShelfPrime.accepts, `LoomE4.ShelfPrime.enters_prime, `LoomE4.ShelfPrime.enters_good, `LoomE4.ShelfPrime.returns7, `LoomE4.ShelfPrime.refuses7,
+   `BothEditions.same_yes, `PellBoth.same_yes, `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.ShelfPell.smallestRun, `LoomE4.ShelfPell.positive_iff, `LoomE4.ShelfPell.acceptsLeast, `LoomE4.ShelfPell.entersPell,
+-  `LoomE4.ShelfPell.price2, `LoomE4.ShelfPell.refusesSecond, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run, `LoomE4.returns_of_value, `LoomE4.value_iff_run]
++  `LoomE4.ShelfPell.price2, `LoomE4.ShelfPell.refusesSecond, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run, `LoomE4.returns_of_value, `LoomE4.value_iff_run, `LoomE4.Cost.enough, `LoomE4.Cost.enough_good, `LoomE4.Cost.bound7, `LoomE4.Cost.whole_returns]
+ 
+ run_cmd do
+   let env ← getEnv
+@@ -137,6 +137,72 @@ example : Returns LoomE4.ShelfPrime.program (LoomE4.ShelfPrime.question 7 LoomE4
+ example : Returns LoomE4.ShelfPell.program (LoomE4.ShelfPell.inputV 2 1 17 12 [(1,1,2)]) (.case truth 0 .empty) ⟨2311,136⟩ :=
+   LoomE4.ShelfPell.refusesSecond
+ 
++/-! The cost limit of program 08: the theorem, and then the formula, down to numbers of digits. -/
++section
++open LoomE4.Cost
++example (x : Value) (hx : x.ok LoomE4.ShelfPrime.program = true) (k : Pair) (hk : bound x ≤ k) :
++    ∃ v o, Runs LoomE4.ShelfPrime.program none x k o ∧ (∀ o', Runs LoomE4.ShelfPrime.program none x k o' → o' = o) ∧ o.result = .returned v ∧
++      total o.trace ≤ bound x ∧ k = total o.trace + o.bal ∧ (v = .case ⟨"prime", 1⟩ 0 (.tuple []) ↔
++        ∃ (n : Nat) (c : Value), x = .tuple [.nat n, .case ⟨"claim", 3⟩ 0 c] ∧ LoomE4.ShelfPrime.Good n c) := enough x hx k hk
++example (n : Nat) (c : Value) (h : LoomE4.ShelfPrime.Good n c) (k : Pair) (hk : bound (.tuple [.nat n, .case ⟨"claim", 3⟩ 0 c]) ≤ k) :
++    ∃ o, Runs LoomE4.ShelfPrime.program none (.tuple [.nat n, .case ⟨"claim", 3⟩ 0 c]) k o ∧ o.result = .returned (.case ⟨"prime", 1⟩ 0 (.tuple [])) :=
++  enough_good h k hk
++example (a : Value) : bound a =
++    let s := size a
++    let c := components s.D
++    let b := if s.route=0 then c.check0 else if s.route=1 then c.check1 else c.check2
++    b+times s.counts.leaves c.leaf+times s.counts.internals c.internal+times s.counts.rows c.row := rfl
++example (d : Nat) : components d =
++    let t := tariffs d
++    let r := t.read
++    let g := t.get
++    let l := t.length
++    let c := t.compare
++    let e : Pair := ⟨t.productCompare.W-c.W,0⟩
++    let m := times 2 r + t.mul
++    let mm := times 4 r + t.mul + t.divmod + g
++    let pb := times 20 r + times 3 c + t.band + t.shr
++    let pe := times 3 r + c
++    let p := times 5 r + times d (pb + times 2 mm) + pe
++    let tb := times 15 r + times 2 c + e + t.sub
++    let te := times 4 r + c
++    let q := times d (tb + m) + te
++    let rb := times 74 r + times 14 c + e + times 5 g + t.add + l
++    let re := times 5 r + times 2 c
++    let pl := times 13 r + times 4 c + l
++    let pi := times 50 r + times 10 c + times 2 g + t.sub + times 2 l
++    ⟨times 16 r+l+times 2 g+times 2 c,
++     times 46 r+times 2 l+times 11 c+e+times 4 g+m,
++     times 16 r+times 2 l+times 3 c+times 2 g,
++     pl,pi+re+p,rb+m+p+q,
++     m,mm,p,q,pb,pe,tb,te,rb,re,pl,pi⟩ := rfl
++example (d : Nat) : tariffs d =
++    let p := bits (2*(2*d+2))
++    let p' := bits (2*(3*d+2))
++    let compareW := 4*d+4+4*p
++    ⟨⟨1,0⟩,⟨d+2,0⟩,⟨d+1,d⟩,⟨compareW,2⟩,⟨max compareW (3*d+4+4*p'),2⟩,
++      ⟨5*d+2+4*p,d⟩,⟨5*d+3+4*p,d⟩,⟨d*d+10*d+8*p,2*d⟩,
++      ⟨d*d+14*d+13+8*p',2*d+4⟩,⟨3*d+2+4*bits (2*(d+2)),d⟩,
++      ⟨d+4+4*bits (2*(d+3)),1⟩⟩ := rfl
++example (n : Nat) (k : Nat) (a : Pair) : times k a = ⟨k * a.W, k * a.C⟩ ∧ bits n = if n = 0 then 1 else n.log2 + 1 := ⟨rfl, rfl⟩
++example (n j : Nat) (c : Choice) (v : Value) (vs : List Value) : width (.nat n) = bits n ∧ width (.case c j v) = width v ∧
++    width (.tuple vs) = max (bits vs.length) (widths vs) ∧ widths [] = 1 ∧ widths (v :: vs) = max (width v) (widths vs) :=
++  ⟨by rw [width], by rw [width], by rw [width], by rw [widths], by rw [widths]⟩
++example (a b c v : Value) (vs : List Value) (j : Nat) (ch : Choice) :
++    certSize (.case ch j v) = (if ch = ⟨"pcert", 2⟩ ∧ j = 1 then cadd ⟨0, 1, 0⟩ (payloadSize v) else ⟨1, 0, 0⟩) ∧
++    payloadSize (.tuple [a, .tuple vs]) = rowsSize vs ∧ rowsSize [] = ⟨0, 0, 0⟩ ∧ rowsSize (v :: vs) = cadd (rowSize v) (rowsSize vs) ∧
++    rowSize (.tuple [a, b, c, v]) = cadd ⟨0, 0, 1⟩ (certSize v) :=
++  ⟨by rw [certSize]; rfl, by rw [payloadSize], by rw [rowsSize]; rfl, by rw [rowsSize], by rw [rowSize]; rfl⟩
++/-- Everything else: a leaf, a node without rows, a row without a certificate. -/
++example (v : Value) : ((∀ j c w, v ≠ .case j c w) → certSize v = ⟨1, 0, 0⟩) ∧ ((∀ a vs, v ≠ .tuple [a, .tuple vs]) → payloadSize v = ⟨0, 0, 0⟩) ∧
++    ((∀ a b c w, v ≠ .tuple [a, b, c, w]) → rowSize v = ⟨0, 0, 1⟩) :=
++  ⟨fun h => by unfold certSize; split <;> first | rfl | exact absurd rfl (h _ _ _), fun h => by unfold payloadSize; split <;> first | rfl | exact absurd rfl (h _ _),
++    fun h => by unfold rowSize; split <;> first | rfl | exact absurd rfl (h _ _ _ _)⟩
++example (a b : Counts) : cadd a b = ⟨a.leaves + b.leaves, a.internals + b.internals, a.rows + b.rows⟩ := rfl
++example (n : Value) (c : Value) : (size (.tuple [n, .case ⟨"claim", 3⟩ 0 c])) = ⟨max 3 (width (.tuple [n, .case ⟨"claim", 3⟩ 0 c])), 0, certSize c⟩ := rfl
++example : bound (.tuple [.nat 7, .case ⟨"claim", 3⟩ 0 LoomE4.ShelfPrime.cert7]) = ⟨14301, 978⟩ := bound7.1
++end
++
+ /-! The programs -/
+ 
+ open LoomE4.Decode in
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index 14dfb42ffe6c2fcaee4dae17905641fcf37bb8c0..b709e9ba4cc411f15620754c887a406cf656b269 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -84,6 +84,14 @@ import Lean.Elab.Command
+ @[command_elab Lean.Parser.Command.declaration] def LoomE4.skip : Lean.Elab.Command.CommandElab := fun s => do
+   if s[1].isOfKind ``Lean.Parser.Command.example then pure () else Lean.Elab.throwUnsupportedSyntax
+ """),
++    ("the cost theorem only says that a run that ends was cheap, all proofs mended", "Shelf4/Cost/Answer.lean", "enough", "whole4", """
++theorem LoomE4.Cost.enough (x : LoomE4.Value) (hx : x.ok LoomE4.ShelfPrime.program = true) (k : LoomE4.Pair) (hk : bound x ≤ k) (o : LoomE4.Outcome)
++    (h : LoomE4.Runs LoomE4.ShelfPrime.program none x k o) : LoomE4.total o.trace ≤ bound x :=
++  let ⟨_, _, _, hu, _, ht, _⟩ := whole4 x hx k hk; hu o h ▸ ht
++theorem LoomE4.Cost.enough_good : True := trivial
++"""),
++    ("the formula is larger than the page says, all proofs mended", "Shelf4/Cost/Size.lean", "  b+times s.counts.leaves c.leaf", "  ⟨0,0⟩+b+times s.counts.leaves c.leaf"),
++    ("the length of a list doesn't count", "Shelf4/Cost/Size.lean", "    | .tuple fs => max (bits fs.length) (widths fs)", "    | .tuple fs => max 1 (widths fs)"),
+ ]
+ 
+ 

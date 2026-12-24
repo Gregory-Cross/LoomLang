@@ -1,0 +1,13 @@
+diff --git a/examples/12-irreducible-polynomial/README.md b/examples/12-irreducible-polynomial/README.md
+index 0c60724cc934c9e725536b191430838ee1df5e7c..2db59f3b34d2c7348f7e0d9ee15a8b5734e3faa4 100644
+--- a/examples/12-irreducible-polynomial/README.md
++++ b/examples/12-irreducible-polynomial/README.md
+@@ -2,6 +2,8 @@
+ 
+ `answer.1(⟨⟩)` or `answer.2(⟨⟩)` means: the polynomial of the question isn't a product of two polynomials of lower degree with fractions as coefficients. The number says which kind of certificate was used. Coefficients are written from the constant upwards, and the last one is 1.
+ 
++That is [proved](../../reference/lean/E3-shelf/README.md): whenever a run of this program gives one of these two answers, on whatever input, the polynomial is irreducible over the rational numbers, by the rules as a Lean text states them.
++
+ The program takes only the primes 2, 3, 5 and 7, only the shifts 0 and 1, and for kind 2 only degrees up to 6. Any other certificate is rejected, also a right one. Some certificates of kind 2 within these limits still give `No answer:`, because the record grows too long, for example x⁴ + x + 2 modulo 3.
+ 
+ **Kind 1, Eisenstein's test.** For x² + 2, written `[2, 0, 1]`, the certificate is the prime 2: it divides every coefficient but the last, and 4 doesn't divide the constant. `shift` is a number s, 0 or 1: the test is made after x is replaced by x + s. Here s is 0.
