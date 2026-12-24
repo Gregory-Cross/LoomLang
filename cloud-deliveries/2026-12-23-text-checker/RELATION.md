@@ -18,7 +18,7 @@ Each activation has its definition, its number, the commit that bound its parame
 4. **Open calls and analyses.** `sets[0 … r->depth-1]` are the waiting calls, outermost first, across all α_k. Place j of a set has the ordinal of the payment of argument j if it is obtained. `subjects[0 … r->open-1]` are the analyses whose subject is running, each with activation, visit and prefix.
 5. **The activations.** For each k: `number` and `bound` are those of α_k, `level` = k, `caller` = F_{k-1}, `call` is the node where α_{k-1} waits, `origin` the payment of that call. A call of itself in last place changes `number` and `bound` only.
 6. **The two balances.** W = grant.W − `r->spent.w` and C = grant.C − `r->spent.c`. `r->latest` is the last debit.
-7. **The counters.** `r->prefix` = n, `r->activation` = a, `r->formed` = m. For each i, `visits[first(i)]` = V(site(i)), and `visits[i]` is the visit that node i made last.
+7. **The counters.** `r->prefix` = n, `r->activation` = a, `r->formed` = m. For each i, `visits[first(i)]` = V(site(i)). While the event of node i is made, and for a call until its function has begun, `visits[i]` is the same number.
 8. **What has been written.** The bytes accepted by the sink are T. No line is pending. `r->stop` = PAID, and `fault`, `resource` and `transport_stop` are not set. `sampled` and the sample are E's.
 9. **Room.** The number of live tickets, open sets, places and subjects, and what the rest of the walk can add, fit the tables, as long as no more than 64 functions are active.
 
