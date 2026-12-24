@@ -137,7 +137,7 @@ index 0000000..c9c1a52
 +}
 diff --git a/compiler/m2/development/a1_single.py b/compiler/m2/development/a1_single.py
 new file mode 100644
-index 0000000..3d3a7b0
+index 0000000..9619015
 --- /dev/null
 +++ b/compiler/m2/development/a1_single.py
 @@ -0,0 +1,423 @@
@@ -423,7 +423,7 @@ index 0000000..3d3a7b0
 +    if name == "r_clean": return "full" if call[1] < len(before.cells) and before.cells[call[1]] is not None else "empty"
 +    if name in ("r_release", "r_move", "r_releaseResult", "r_abandon"):
 +        return "after a limit" if before.limit else "after a refusal" if before.stop else "after the record" if before.record else "running"
-+    if name == "r_projectStop": return before.stop[0] + " " + str(before.stop[3] if before.stop[0] == "cut" else before.stop[1])
++    if name == "r_projectStop": return before.stop[0] + " " + str(before.stop[3] if before.stop[0] == "cut" else before.stop[1]) + (", result full" if before.result else "")
 +    return {"n": "natural", "t": "tuple", "c": "case"}[before.result[0]]
 +
 +# ---- the calls

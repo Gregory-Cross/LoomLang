@@ -28,20 +28,20 @@ def stored(R):
 def walk(R, rows, offer, length, spoil, once=True):
     """A script. The model says which calls are allowed; it plays the runtime to know the next state."""
     m = Memory([None] * offer["frame"], None, offer["grant"]); script = []; costs = []
-    broken = False
+    broken = used = False                              # after what may bring a limit one event or closing line at most, as in every text
     for _ in range(length):
         if spoil and not broken and R.random() < .12:
-            script.append(R.choice([("lean", R.randrange(1, 9)), ("unsent", 0)])); broken = True
+            script.append(R.choice([("lean", R.choice([R.randrange(1, 9), R.randrange(9, 41)])), ("unsent", 0)])); broken = True
         n = len(m.cells)
         calls = [("step", i) for i in range(len(rows))] * 3 + [(c, i) for c in ("release", "move") for i in range(n)] + [("clean", i) for i in range(n)] + [("give", 0), ("abandon", 0), ("project", 0)]
-        if broken: calls = [("clean", i) for i in range(n)] + [("tidy", 0), ("abandon", 0)] + ([("step", i) for i in range(len(rows))] + [("project", 0)]) * 2
+        if broken: calls = [("clean", i) for i in range(n)] + [("tidy", 0), ("abandon", 0)] + ([] if used else ([("step", i) for i in range(len(rows))] + [("project", 0)]) * 2)
         allowed = [(c, w) for c in calls if (w := supposed(rows, offer, m, *c, once=once)) and not (c[0] == "clean" and m.cells[c[1]] is None and R.random() < .8)]
         if broken: allowed += [(("tidy", 0), None)]
         if m.record and R.random() < .5 or not allowed: break
         steps = [x for x in allowed if x[0][0] == "step"]
         prims = [x for x in steps if rows[x[0][1]]["args"]]
-        call, want = R.choice(prims) if prims and R.random() < .6 else R.choice(steps) if steps and R.random() < .7 else R.choice(allowed)
-        script.append(call)
+        call, want = R.choice(prims or steps) if broken and not used and steps and script[-1][0] == "lean" else R.choice(prims) if prims and R.random() < .6 else R.choice(steps) if steps and R.random() < .7 else R.choice(allowed)
+        script.append(call); used |= broken and call[0] in ("step", "project")
         if not want: m = m.but(result=None); continue
         name, answer, members, _ = want
         if name == "r_step":

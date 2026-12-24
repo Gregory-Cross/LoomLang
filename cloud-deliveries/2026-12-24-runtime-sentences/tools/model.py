@@ -26,7 +26,7 @@ def table(text):
     for line in block[:block.index("\n};")].split("\n"):
         r = dict(zip(COLUMNS, line[1:-2].split(",")))
         for k, v in r.items():
-            r[k] = v[1:-1] if v[0] == '"' else None if v == "NULL" else int(v) if v.isdigit() else v
+            r[k] = v[1:-1] if v[0] == '"' else None if v == "NULL" else int(v.rstrip("u")) if v.rstrip("u").isdigit() else v
         r["args"] = arrays.get(r["args"])
         rows.append(r)
     return rows

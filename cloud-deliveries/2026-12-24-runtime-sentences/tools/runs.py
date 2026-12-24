@@ -10,8 +10,8 @@ def value(pool, l):
     if e[0] == "natural": return nat(int(e[2][::-1], 2))
     return ("t", *(value(pool, x) for x in e[1])) if e[0] == "tuple" else ("c", CHOICES.index(e[1]), e[3], value(pool, e[4]))
 def work(seed):
-    R = random.Random(seed); b = Bench(TREE, WORK / ("m1-" + MODE + str(seed)), MODE)
-    sites, root, labels = walks.program(R, R.choice([0, 1, 1, 2, 3, 4, 6]))
+    R = random.Random(seed); b = Bench(TREE, WORK / ("m1-" + MODE + str(seed) + os.environ.get("TAG", "")), MODE, json.loads(os.environ.get("EDITS", "[]")))
+    sites, root, labels = walks.program(R, R.choice([0, 1, 2, 2, 3, 4, 6]))
     extra = dict(e=["tuple", []], w=7)
     blank = walks.document(sites, root, {**extra, **{l: 0 for l in labels}}, 1)
     text = b.units(blank)["program.c"].decode(); rows = table(text); image = b.image(blank); subject = re.search(r'image program=\{"(\w+)"', text)[1]

@@ -106,8 +106,9 @@ static __attribute__((noinline)) m1_status root(run *r) {
             frames[top]=(activation){.cells=cells[top],.number=r->activation,.origin={i,r->im->visits[i],r->prefix},.caller=f,.call=i,
                                      .bound=r->prefix,.level=f->level+1};
         }
-        else if (named(word,"return")) { a=a1_return(r,f,i); if (a) --top; }
+        else if (named(word,"return")) a=a1_return(r,f,i);
         else if (named(word,"pop")) --top;
+        else if (named(word,"level")) f->level=i;
         /* States that no program of this size reaches, and a computer that refuses something. */
         else if (named(word,"spentw")) r->spent.w=SIZE_MAX-i;
         else if (named(word,"spentc")) r->spent.c=SIZE_MAX-i;

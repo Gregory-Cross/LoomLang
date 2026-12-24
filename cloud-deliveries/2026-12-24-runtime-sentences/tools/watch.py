@@ -1,6 +1,7 @@
 """From the states and the lines of a run to what the theorem looks at, and the comparison with the sentences."""
 import json, collections
 from model import *
+SEEN = set()
 LIMITS = {"ticket table", "commit ordinal", "activation", "site visit", "account capacity", "quote capacity", "stage size", "retain overflow", "formed"}
 def content(v): # the digits are hexadecimal
     if v is None or v == "dead": return v
@@ -69,6 +70,8 @@ def judge(rows, offer, choices, script, out, states, once, tally, wrong, excused
         want = supposed(rows, offer, before, *call, once=once)
         if want and "dead" not in before.cells:
             name, answer, members, escape = want
+            state = hash((str(rows), str(offer), str(before.all()), call))   # the same state may come again
+            if state not in SEEN: SEEN.add(state); tally["(different states)", name] += 1
             got = now.all()
             bad = [x for x in members if got[x] != members[x]]
             lines = {"r_step": 1, "r_project": 1, "r_projectStop": 1}.get(name, 0)
@@ -96,5 +99,5 @@ def kind(name, before, now, call, rows):
     if name == "r_clean": return "full" if call[1] < len(before.cells) and before.cells[call[1]] is not None else "empty"
     if name in ("r_release", "r_move", "r_releaseResult", "r_abandon"):
         return "after a limit" if before.limit else "after a refusal" if before.stop else "after the record" if before.record else "running"
-    if name == "r_projectStop": return before.stop[0] + " " + str(before.stop[3] if before.stop[0] == "cut" else before.stop[1])
+    if name == "r_projectStop": return before.stop[0] + " " + str(before.stop[3] if before.stop[0] == "cut" else before.stop[1]) + (", result full" if before.result else "")
     return {"n": "natural", "t": "tuple", "c": "case"}[before.result[0]]
