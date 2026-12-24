@@ -36,7 +36,7 @@ Today an offer with another value under a literal's label runs under the old pro
 | comparers and runner | `a1_compare.py`, `stream_compare.py`, `tests/run.py` | 15 / 20 | the member is expected and checked |
 | the test set | `records.jsonl.xz`, `expected.tsv`, `SHA256SUMS` | – | 978 records made anew, not by our evaluator |
 
-Together about 350 lines of code and 165 of tests, beside the set.
+Together about 350 lines of code and 140 of tests, beside the set.
 
 ## Installing patches 15 and 16
 
