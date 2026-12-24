@@ -6,7 +6,7 @@ Edition 3, on main with the patch. SOURCE unless marked: measured here on Linux 
 |---|---|---|---|
 | 1 | **Calls that wait** (as an operand, an argument, a let's initializer or a subject) | 64 frames, the entry's among them. `n + f(n-1)` runs up to n = 62 | A stop with `"cause":"stack guard"` and **exit 0**. With the seven patches the number is computed for each program: 64 to 2,039 for 120 drawn ones, 1,053 in the middle |
 | 2 | **Definitions by rules without a head of variables only** | 12 of the 434 documents of the set | No image: "not supported yet" |
-| 3 | **A definition with a very large frame** | under 4,000 bytes. The widest tuple of plain reads has 157 entries | The build refuses it (`PROBE_BOUNDARY`). Measured with mingw 13 at -O0; the pinned compiler: NOT RUN |
+| 3 | **A definition with a very large frame** | under 4,000 bytes. The widest tuple of plain reads has 157 entries | The build refuses it (`PROBE_BOUNDARY`). Measured with mingw 13 at -O0; the pinned compiler: NOT RUN. **New with the patch:** each caller of a group has an array for the group's widest call, 24 bytes a place. So a caller that is already near the limit can be refused, seen with an entry of 85 reads and a group with 75 parameters. In the other direction one definition of that program needs half as much as before |
 | 4 | **One line of the record** | 4,000,000 bytes | Exit 3, "record bytes". NOT RUN here |
 | 5 | **Account** | the sum paid must stay below 2^64 | Ends with "account capacity". NOT RUN here |
 | 6 | **Shared operands inside each other** | 100,000 copies, and the frame of point 3 much earlier: six levels pass, seven don't (`shared.py`, line 9) | No image. NOT RUN here |

@@ -102,5 +102,7 @@ return true; }
 | Lower, Form | after the payment exactly the releases that the tree gives, then the hand over with only the arguments left |
 | Print | the definition's text line by line; every way of every driver against the sites, looked up in the program anew; the room of the arrays |
 | Image, `checked_sites` | the site pays with `a1_tail`, releases these cells in this order, hands over, and then **no call at all** until the return |
-| Image, `checked_driver` | only calls of the planned definitions, each with its own site's number and only after a comparison with that very number; after a "no" only the end; no way round without a call; the stack pointer stays |
+| Image, `checked_driver` | only calls of the planned definitions, each with its own site's number and only after a comparison with that very number; after a "no" only the end, with "no"; "yes" only after a 0 was found in that same variable; no way round without a call; the stack pointer stays |
 | Image, bound | the frames of image and driver, with the walk that counts a driver to its definition's level |
+
+**What the image check doesn't say** (found by a second reader): that the driver's variable comes from `r->handed` and not from another member, that `caller` and `pass` are handed on unchanged, and that a definition which has paid never returns without handing over. The text check covers all three exactly, so only a wrong compilation could get so far. A wrong site is then met by the test in `a1_receive`.

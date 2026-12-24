@@ -1,0 +1,69 @@
+Faults planted by the kept test a1_hand.py (development build, main with the patch). Every one was noticed; `differ` was empty for all.
+
+A. Faults in the program's text or in the runtime: how the run ended
+   (HEAD: only the lines before the fault came out; OTHER: another record)
+
+a binder goes before the first argument has read it                  pass-on: exit 2, m1 child: empty read source f.n4, HEAD
+a parameter goes before the last argument has read it                pass-on: exit 2, m1 child: empty read source f.n, HEAD
+a binder never goes                                                  pass-on: exit 2, m1 child: a frame handed over with a value, HEAD
+a parameter goes after the hand over                                 pass-on: exit 2, m1 child: a frame handed over with a value, HEAD
+a binder goes twice                                                  pass-on: exit 2, m1 child: empty f.n4, HEAD
+an argument goes with the parameters                                 pass-on: exit 2, m1 child: empty read source f.t4, HEAD
+the second argument is written over before it is read                pass-on: exit 2, m1 child: holder pair, OTHER
+the arguments arrive in another order                                pass-on: exit 0, OTHER
+the second argument is bad: nothing has moved                        pass-on: exit 2, 1 / m1 child: ticket generation, HEAD
+a check after the first move                                         pass-on: exit 2, 0 / m1 child: ticket generation, HEAD
+the parameters keep the commit of the call before                    pass-on: exit 0, OTHER
+the new activation has the number of the old one                     pass-on: exit 0, OTHER
+a read names the parameters of the first definition                  pass-on: exit 0, OTHER
+the value names the last call in place of the one that waits         pass-on: exit 0, OTHER
+the origin does not go along                                         bare-none: exit 2, m1 child: full destination projection
+the driver calls the definition of another site                      pass-on: exit 2, m1 child: ticket table, OTHER
+two ways of the driver change places                                 pass-on: exit 2, m1 child: a definition entered for another call, HEAD
+the driver has no way for a site                                     pass-on: exit 2, m1 child: a call without its way, HEAD
+the driver stops after one call                                      pass-on: exit 2, m1 child: record cell, HEAD
+the call that is handed over also closes the set of the caller       waits: exit 2, m1 child: argument set closed
+the 64th frame hands over, but asks for a frame                      at-the-limit: exit 0, OTHER
+the call that is handed over asks for a frame                        pass-on: exit 0, the same record: only the texts under B see it
+
+B. Wrong texts, compiled by mingw's GCC 13 at -O0: what the check of the image says
+
+the call that is handed over has not paid                            paid site of a jump
+it has paid as a step                                                paid site of a jump
+another site is handed over                                          planned jump sites
+a release is missing                                                 order of the releases before a jump
+a release after the hand over                                        call after a call is handed over
+the function goes on after the hand over                             call after a call is handed over
+the definition says no after the hand over                           answer at the end
+the definition calls its driver                                      step after a paid jump
+the answer of the hand over is not read                              answer of a helper
+a way calls another definition                                       planned call sites
+a way has another site's number                                      way of a driver
+two ways change places                                               way of a driver
+a way is missing                                                     planned call sites
+the driver goes on after a refusal                                   answer of a helper
+the driver turns without a call                                      other way back
+the driver stops after one call                                      end of a driver
+the driver doesn't look again                                        end of a driver
+the driver says no at the end                                        answer at the end
+the driver takes any other site for the end                          end of a driver
+
+C. Faults in the printed plan, walked by plan_runs.py over programs of draw.py (tools/plans.py, 400 programs)
+
+{"programs": 200, "runs": 1576, "events": 62239, "handed over": 3874, "over 250 events, left out": 22, "wrong": []}
+  a value released before the payment           {'cells': 42, 'nothing': 85}
+  a value never released                        {'fault': 51, 'nothing': 74}
+  a value released after the hand over          {'nothing': 129}
+  no hand over                                  {'nothing': 23, 'fault': 13}
+  a way is missing                              {'fault': 18, 'nothing': 15}
+  a way calls another definition                {'nothing': 13, 'fault': 11, 'record': 6}
+{"programs": 200, "over 250 events, left out": 20, "runs": 1597, "events": 58812, "handed over": 3412, "wrong": []}
+  a way calls another definition                {'nothing': 22, 'fault': 14, 'record': 1}
+  a value released before the payment           {'nothing': 99, 'cells': 42}
+  a value released after the hand over          {'nothing': 130}
+  no hand over                                  {'nothing': 19, 'fault': 8}
+  a value never released                        {'nothing': 106, 'fault': 35}
+  a way is missing                              {'nothing': 26, 'fault': 14}
+
+In C a fault often lies in a part that the chosen run doesn't reach; then nothing can see it. A release after the hand over is never seen there,
+because no payment comes between: the text check, the image check and the development build see it (A and B).
