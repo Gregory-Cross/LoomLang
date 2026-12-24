@@ -1,0 +1,88 @@
+q0601/proof/MainRaw.lean:9:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Program.value', which is 'noncomputable'
+q0601/proof/MainRaw.lean:14:63: error: unsolved goals
+n s t E m cut v : Value
+⊢ ((program.value 5 [E, m, n]).bind fun x =>
+      pick x
+        ((program.value 9 [E, m, n, s, t, v]).bind fun x =>
+          pick x
+            ((((program.value 6 [E, m, cut, Value.nat 0]).bind fun v_1 => some [v_1, v]).bind (program.value 0)).bind
+              fun x => pick x (some (Value.nat 1)) (some (Value.nat 0)))
+            (some (Value.nat 0)))
+        (some (Value.nat 0))) =
+    (program.value 5 [E, m, n]).bind fun x =>
+      pick x
+        ((program.value 9 [E, m, n, s, t, v]).bind fun y =>
+          pick y
+            ((program.value 6 [E, m, cut, Value.nat 0]).bind fun z =>
+              pick (eqV z v) (some (Value.nat 1)) (some (Value.nat 0)))
+            (some (Value.nat 0)))
+        (some (Value.nat 0))
+q0601/proof/MainRaw.lean:17:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Program.value', which is 'noncomputable'
+q0601/proof/MainRaw.lean:26:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'mainArgs', which is 'noncomputable'
+q0601/proof/MainRaw.lean:45:50: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0601/proof/MainRaw.lean:47:32: error: Application type mismatch: The argument
+  hv
+has type
+  (match v, v with
+    | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+    | x, x_1 => Value.none) =
+    Value.nat 1
+but is expected to have type
+  eqV ?m.264 ?m.265 = Value.nat 1
+in the application
+  eqV_yes.mp hv
+q0601/proof/MainRaw.lean:47:13: error: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  ?m.264 = Value.nat V
+
+case neg
+E m c v : Value
+S N : Nat
+hS✝ : S < N
+hS : ltV (Value.nat S) (Value.nat N) = Value.nat 1
+T : Nat
+hT✝ : ltV (Value.nat T) (Value.nat N) = Value.nat 1
+hT : T < N
+he : ¬S = T
+hv :
+  (match v, v with
+    | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+    | x, x_1 => Value.none) =
+    Value.nat 1
+hm :
+  (match m, m with
+    | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+    | x, x_1 => Value.none) =
+    Value.nat 1
+hc : ltV c (shift (Value.nat 1) (Value.nat N)) = Value.nat 1
+hs :
+  (match digit c (Value.nat S), Value.nat 1 with
+    | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+    | x, x_1 => Value.none) =
+    Value.nat 1
+ht :
+  (match digit c (Value.nat T), Value.nat 0 with
+    | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+    | x, x_1 => Value.none) =
+    Value.nat 1
+hp : program.value 10 [Value.nat N, Value.nat S, Value.nat T, E, m, c, v] = some (Value.nat 1)
+V : Nat
+left✝ : ?m.264 = Value.nat V
+right✝ : ?m.265 = Value.nat V
+⊢ ∃ N_1 S_1 T_1 C V M,
+    Value.nat N = Value.nat N_1 ∧
+      Value.nat S = Value.nat S_1 ∧
+        Value.nat T = Value.nat T_1 ∧
+          c = Value.nat C ∧
+            v = Value.nat V ∧
+              m = Value.nat M ∧
+                S_1 < N_1 ∧
+                  T_1 < N_1 ∧
+                    S_1 ≠ T_1 ∧
+                      C < 1 <<< N_1 ∧
+                        digit (Value.nat C) (Value.nat S_1) = Value.nat 1 ∧
+                          digit (Value.nat C) (Value.nat T_1) = Value.nat 0 ∧
+                            program.value 10
+                                [Value.nat N_1, Value.nat S_1, Value.nat T_1, E, Value.nat M, Value.nat C,
+                                  Value.nat V] =
+                              yesV
+q0601/proof/MainRaw.lean:74:17: error(lean.unknownIdentifier): Unknown identifier `m`

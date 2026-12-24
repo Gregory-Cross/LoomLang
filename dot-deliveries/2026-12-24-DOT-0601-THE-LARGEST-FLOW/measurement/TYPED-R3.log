@@ -1,0 +1,41 @@
+q0601/proof/Typed.lean:91:7: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  j ≥ 0
+  g ≥ 0
+  g - j ≥ 1
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+where
+ b := ↑es.length
+ c := ↑k
+ d := ↑i
+ e := ↑a
+ f := ↑(sumBy (List.take k es) fun e => if (if false = true then e.v else e.u) = i then e.flow else 0)
+ g := ↑(if (if false = true then es[k].v else i) = i then es[k].flow else 0)
+ j := ↑es[k].flow
+q0601/proof/Typed.lean:92:5: error: unsolved goals
+case neg
+es : List Edge
+i k a : Nat
+hk : k + 1 ≤ es.length
+hk' : k < es.length
+hk0 : k ≤ es.length
+ih :
+  ∀ (a : Nat),
+    k ≤ es.length →
+      program.value 8 [encEdges es, Value.nat k, Value.nat i, Value.nat 0, Value.nat a] =
+        some (Value.nat (a + accum (List.take k es) i false))
+h : ¬es[k].u = i
+⊢ some (Value.nat (a + sumBy (List.take k es) fun e => if (if false = true then e.v else e.u) = i then e.flow else 0)) =
+    some
+      (Value.nat
+        (a +
+          ((sumBy (List.take k es) fun e => if (if false = true then e.v else e.u) = i then e.flow else 0) +
+            if (if false = true then es[k].v else es[k].u) = i then es[k].flow else 0)))
+q0601/proof/Typed.lean:120:4: error: No goals to be solved
+q0601/proof/Typed.lean:120:4: error: No goals to be solved
+q0601/proof/Typed.lean:120:4: error: No goals to be solved

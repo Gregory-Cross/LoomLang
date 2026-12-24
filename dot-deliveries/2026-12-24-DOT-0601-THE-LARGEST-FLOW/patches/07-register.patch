@@ -1,0 +1,53 @@
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -10,3 +10,5 @@
+ import Shelf4.Matching.Whole
+ import Shelf4.Matching.NoPrice
+ import Shelf4.Matching.Cost
++
++import Shelf4.Flow
+diff --git a/reference/lean/E4-shelf/THEOREMS.md b/reference/lean/E4-shelf/THEOREMS.md
+--- a/reference/lean/E4-shelf/THEOREMS.md
++++ b/reference/lean/E4-shelf/THEOREMS.md
+@@ -20,3 +20,5 @@
+ The mathematical statement and literal positive tag, explicit Good and GoodRows relation, exact checkedRows clauses, floor, input fields, lift constructors/inverses and allowance-cut implication are checked once more in checks/Statements.lean. The first full period consequence is the prior shared E3 proof checkedComplete/checkedAnswerSmallest (Shelf/Pell/Period.lean) and the operational extraction theorem. The shared proof of Lucas/Lehmer/Pratt criterion is in E3-shelf/Shelf/Prime/Lucas.lean. These examples supplement source pins, they do not weaken any universal theorem. checks/Audit.lean walks all imported LoomE3/LoomE4/Shelf/Shelf4 declarations and refuses any added axiom.
+ 
+ Program15: Matching15.matching_le_cover and optimal; LoomE4.MatchingShelf.value_total, value_yes, ordinaryYes, ordinaryNo, yes_iff_price, exact shape and certificate, unique uncut logical positive price. The new check checks the explicit headers.
++
++Program16: Flow16.certificate_optimal, LoomE4.FlowShelf.ordinaryYes and valueYes; exact submitted input, feasible net flow and maximum over same capacity-labelled edge positions. Concrete sample_returns/cycle_returns show nonvacuity. checks/FlowAudit.lean checks exact headers and standard axioms; checks/check_flow.py is a separate narrow diagnostic.
+diff --git a/reference/lean/E4-shelf/DEFINITIONS.md b/reference/lean/E4-shelf/DEFINITIONS.md
+--- a/reference/lean/E4-shelf/DEFINITIONS.md
++++ b/reference/lean/E4-shelf/DEFINITIONS.md
+@@ -20,3 +20,5 @@
+ The two exact program SHA hashes are files bound by 0568's manifest and again in pins.json. Input/output semantic correspondence here is on the resolved constructors, not arbitrary raw source bytes or records. Mutation checks separately change definitions/source semantics and detect kernel or constructor mismatch; a mere SHA refusal is not counted as one of the ten.
+ 
+ New exact program15 source data/program-15.json; pure Matching, Cover, Maximum in Shelf4/Matching/Math.lean; exact CertGood and encoded input in Certificate/Whole, all pinned. Graph identity is compared via independent constructor stream.
++
++Program16 input [n,s,t,edges,cut,value]; each directed edge [u,v,c,f], duplicate positions distinct, loops and incoming source allowed. Tight cut with bit s=1 and bit t=0; cut capacity equals net value.
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -106,8 +106,8 @@
+         return self.run([self.lean,"-j1","-s65536","--root="+str(f.parent),f],extra,positive,label=label)
+     def dump(self,n,extra=None):
+         p=self.work/("Dump"+n+".lean")
+-        m={"08":"Shelf4.Prime.Program","10":"Shelf4.Pell.Program","15":"Shelf4.Matching.Program"}[n]
+-        target={"08":"Generated.program","10":"PellGenerated.program","15":"MatchingGenerated.program"}[n]
++        m={"08":"Shelf4.Prime.Program","10":"Shelf4.Pell.Program","15":"Shelf4.Matching.Program","16":"Shelf4.Flow.Program"}[n]
++        target={"08":"Generated.program","10":"PellGenerated.program","15":"MatchingGenerated.program","16":"FlowGenerated.program"}[n]
+         p.write_text("import "+m+"\nopen LoomE4\n"+(HERE/"checks/Printer.inc").read_text()+"\ndef main : IO Unit := IO.print (Dump.program "+target+")\n")
+         _,_,raw=self.run([self.lean,"-j1","-s65536","--run",p],extra,label="dump "+n)
+         return raw
+@@ -122,9 +122,9 @@
+         self.visit("Shelf4")
+         own={".".join(f.relative_to(HERE).with_suffix("").parts) for f in HERE.glob("Shelf4/**/*.lean")}|{"Shelf4"}
+         if not own<=self.done:raise ValueError("unbuilt proof modules "+str(own-self.done))
+-        for name in ("Statements","Audit"):
++        for name in ("Statements","Audit","FlowAudit"):
+             _,s,_=self.script(HERE/"checks"/(name+".lean"),label=name);print(s.strip())
+-        for n in ("08","10","15"):
++        for n in ("08","10","15","16"):
+             a,b=self.dump(n),self.expected(n)
+             if a!=b:raise ValueError("different theorem program "+n)
+             print("program",n,"exact",len(a),"bytes",digest(a),flush=True)

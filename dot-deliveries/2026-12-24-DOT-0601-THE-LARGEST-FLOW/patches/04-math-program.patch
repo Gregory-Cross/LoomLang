@@ -1,0 +1,250 @@
+diff --git a/reference/lean/E4-shelf/Shelf4/Flow/Math.lean b/reference/lean/E4-shelf/Shelf4/Flow/Math.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Flow/Math.lean
+@@ -0,0 +1,200 @@
++import Init
++namespace Flow16
++structure Edge where
++  u : Nat
++  v : Nat
++  cap : Nat
++  flow : Nat
++deriving DecidableEq, Repr
++
++def sumBy (xs : List α) (f : α → Nat) : Nat := (xs.map f).sum
++
++def outFlow (es : List Edge) (i : Nat) : Nat := sumBy es (fun e => if e.u=i then e.flow else 0)
++def inFlow (es : List Edge) (i : Nat) : Nat := sumBy es (fun e => if e.v=i then e.flow else 0)
++def side (cut i : Nat) : Bool := cut.testBit i
++def digit (cut i : Nat) : Nat := (cut >>> i) &&& 1
++theorem digit_eq (cut i : Nat) : digit cut i = if side cut i then 1 else 0 := by
++  simp only [digit,side,Nat.and_one_is_mod,Nat.shiftRight_eq_div_pow,Nat.testBit_eq_decide_div_mod_eq]
++  have h := Nat.mod_lt (cut/2^i) (by decide : 0<2)
++  by_cases he : cut/2^i % 2 = 1
++  · simp [he]
++  · have hz : cut/2^i%2=0 := by omega
++    simp [he,hz]
++@[simp] theorem digit_one_iff (cut i : Nat) : digit cut i=1 ↔ side cut i=true := by
++  rw [digit_eq]; cases side cut i <;> decide
++@[simp] theorem digit_zero_iff (cut i : Nat) : digit cut i=0 ↔ side cut i=false := by
++  rw [digit_eq]; cases side cut i <;> decide
++
++def goes (cut : Nat) (e : Edge) : Bool := side cut e.u && !(side cut e.v)
++def back (cut : Nat) (e : Edge) : Bool := side cut e.v && !(side cut e.u)
++def cutCap (es : List Edge) (cut : Nat) : Nat := sumBy es (fun e => if goes cut e then e.cap else 0)
++def crossFlow (es : List Edge) (cut : Nat) : Nat := sumBy es (fun e => if goes cut e then e.flow else 0)
++def reverseFlow (es : List Edge) (cut : Nat) : Nat := sumBy es (fun e => if back cut e then e.flow else 0)
++@[simp] theorem outFlow_nil (i : Nat) : outFlow [] i=0 := rfl
++@[simp] theorem inFlow_nil (i : Nat) : inFlow [] i=0 := rfl
++@[simp] theorem cutCap_nil (cut : Nat) : cutCap [] cut=0 := rfl
++@[simp] theorem outFlow_cons (e : Edge) (es : List Edge) (i : Nat) :
++    outFlow (e::es) i=(if e.u=i then e.flow else 0)+outFlow es i := rfl
++@[simp] theorem inFlow_cons (e : Edge) (es : List Edge) (i : Nat) :
++    inFlow (e::es) i=(if e.v=i then e.flow else 0)+inFlow es i := rfl
++@[simp] theorem cutCap_cons (e : Edge) (es : List Edge) (cut : Nat) :
++    cutCap (e::es) cut=(if goes cut e then e.cap else 0)+cutCap es cut := rfl
++
++
++def Feasible (n s t val : Nat) (es : List Edge) : Prop :=
++  (∀ e ∈ es, e.u<n ∧ e.v<n ∧ e.flow≤e.cap) ∧
++  (∀ i, i<n → outFlow es i + (if i=t then val else 0) =
++                    inFlow es i + (if i=s then val else 0))
++
++def key (e : Edge) : Nat × Nat × Nat := (e.u,e.v,e.cap)
++def sameNetwork (es fs : List Edge) : Prop := es.map key = fs.map key
++
++def Optimal (n s t val : Nat) (es : List Edge) : Prop :=
++  Feasible n s t val es ∧
++  ∀ (v : Nat) (fs : List Edge), sameNetwork es fs → Feasible n s t v fs → v≤val
++
++@[simp] theorem sumBy_nil (f : α → Nat) : sumBy [] f=0 := rfl
++@[simp] theorem sumBy_cons (a : α) (xs : List α) (f : α → Nat) :
++    sumBy (a::xs) f=f a+sumBy xs f := rfl
++@[simp] theorem sumBy_zero (xs : List α) : sumBy xs (fun _ => 0)=0 := by
++  induction xs <;> simp_all
++theorem sumBy_congr (xs : List α) (f g : α → Nat) (h : ∀ x∈xs, f x=g x) : sumBy xs f=sumBy xs g := by
++  induction xs with
++  | nil => rfl
++  | cons a xs ih => simp [h a (List.mem_cons_self ..),ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
++theorem sumBy_mono (xs : List α) (f g : α → Nat) (h : ∀ x∈xs, f x≤g x) : sumBy xs f≤sumBy xs g := by
++  induction xs with
++  | nil => exact Nat.le_refl _
++  | cons a xs ih =>
++    simp only [sumBy_cons]
++    exact Nat.add_le_add (h a (List.mem_cons_self ..)) (ih (fun x hx => h x (List.mem_cons_of_mem _ hx)))
++theorem sumBy_add (xs : List α) (f g : α → Nat) :
++    sumBy xs (fun x => f x+g x)=sumBy xs f+sumBy xs g := by
++  induction xs with
++  | nil => rfl
++  | cons a xs ih => simp only [sumBy_cons,ih]; omega
++theorem sumBy_append (xs ys : List α) (f : α → Nat) :
++    sumBy (xs++ys) f=sumBy xs f+sumBy ys f := by
++  simp [sumBy,List.map_append]
++
++/-- The contribution of one vertex to a sum over the side of the cut. -/
++theorem pulse_sum (n v val cut : Nat) :
++    sumBy (List.range n) (fun i => if side cut i then (if v=i then val else 0) else 0) =
++      if v<n ∧ side cut v=true then val else 0 := by
++  induction n with
++  | zero => simp
++  | succ n ih =>
++    rw [List.range_succ,sumBy_append,ih]
++    simp only [sumBy_cons,sumBy_nil,Nat.add_zero]
++    by_cases he : v=n
++    · subst v; simp
++    · by_cases hl : v<n
++      · have h' : v<n+1 := by omega
++        simp [he,hl,h']
++      · have h' : ¬ v<n+1 := by omega
++        simp [he,hl,h']
++
++def outSide (es : List Edge) (cut : Nat) : Nat := sumBy es fun e => if side cut e.u then e.flow else 0
++def inSide (es : List Edge) (cut : Nat) : Nat := sumBy es fun e => if side cut e.v then e.flow else 0
++
++theorem sum_out_side (n : Nat) (es : List Edge) (cut : Nat) (h : ∀ e∈es, e.u<n) :
++    sumBy (List.range n) (fun i => if side cut i then outFlow es i else 0)=outSide es cut := by
++  induction es with
++  | nil => simp [outFlow,outSide]
++  | cons e es ih =>
++    have hu := h e (List.mem_cons_self ..)
++    have ht := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
++    calc
++      _ = sumBy (List.range n) (fun i =>
++          (if side cut i then (if e.u=i then e.flow else 0) else 0) +
++          (if side cut i then outFlow es i else 0)) := by
++        apply sumBy_congr
++        intro i hi
++        cases side cut i <;> simp [outFlow]
++      _ = _ := by
++        rw [sumBy_add,pulse_sum,ht]
++        simp [outSide,hu]
++
++theorem sum_in_side (n : Nat) (es : List Edge) (cut : Nat) (h : ∀ e∈es, e.v<n) :
++    sumBy (List.range n) (fun i => if side cut i then inFlow es i else 0)=inSide es cut := by
++  induction es with
++  | nil => simp [inFlow,inSide]
++  | cons e es ih =>
++    have hv := h e (List.mem_cons_self ..)
++    have ht := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
++    calc
++      _ = sumBy (List.range n) (fun i =>
++          (if side cut i then (if e.v=i then e.flow else 0) else 0) +
++          (if side cut i then inFlow es i else 0)) := by
++        apply sumBy_congr
++        intro i hi
++        cases side cut i <;> simp [inFlow]
++      _ = _ := by
++        rw [sumBy_add,pulse_sum,ht]
++        simp [inSide,hv]
++
++/-- Each crossing is counted by its own position, and loops cancel. -/
++theorem side_identity (es : List Edge) (cut : Nat) :
++    outSide es cut+reverseFlow es cut=inSide es cut+crossFlow es cut := by
++  unfold outSide reverseFlow inSide crossFlow
++  rw [←sumBy_add,←sumBy_add]
++  apply sumBy_congr
++  intro e he
++  unfold goes back
++  cases side cut e.u <;> cases side cut e.v <;> simp
++
++/-- Weak duality for arbitrary finite ordered directed edges. -/
++theorem flow_le_cut (n s t val : Nat) (es : List Edge) (cut : Nat)
++    (h : Feasible n s t val es) (hs : s<n) (ht : t<n)
++    (hS : side cut s=true) (hT : side cut t=false) : val≤cutCap es cut := by
++  have hsum : sumBy (List.range n) (fun i =>
++      (if side cut i then outFlow es i else 0) +
++      (if side cut i then (if t=i then val else 0) else 0)) =
++    sumBy (List.range n) (fun i =>
++      (if side cut i then inFlow es i else 0) +
++      (if side cut i then (if s=i then val else 0) else 0)) := by
++    apply sumBy_congr
++    intro i hi
++    have hi' := List.mem_range.mp hi
++    have hh := h.2 i hi'
++    cases sh : side cut i
++    · simp
++    · simpa [sh,eq_comm] using hh
++  rw [sumBy_add,sumBy_add,pulse_sum,pulse_sum,sum_out_side n es cut (fun e he => (h.1 e he).1),
++    sum_in_side n es cut (fun e he => (h.1 e he).2.1)] at hsum
++  simp [hs,ht,hS,hT] at hsum
++  have heq := side_identity es cut
++  have hle : crossFlow es cut ≤ cutCap es cut := by
++    unfold crossFlow cutCap
++    apply sumBy_mono
++    intro e he
++    split
++    · exact (h.1 e he).2.2
++    · exact Nat.zero_le _
++  omega
++
++theorem same_cutCap (es fs : List Edge) (cut : Nat) (h : sameNetwork es fs) :
++    cutCap es cut=cutCap fs cut := by
++  unfold sameNetwork at h
++  unfold cutCap
++  let f : Nat×Nat×Nat → Nat := fun p => if side cut p.1 && !(side cut p.2.1) then p.2.2 else 0
++  have h' : sumBy (es.map key) f=sumBy (fs.map key) f := congrArg (fun xs => sumBy xs f) h
++  simp only [sumBy,List.map_map] at h'
++  exact h'
++
++/-- Tight feasible flow and cut is an optimality certificate: no other algorithm or
++existence theorem is required. Source/sink membership itself forces s≠t. -/
++theorem certificate_optimal (n s t val : Nat) (es : List Edge) (cut : Nat)
++    (h : Feasible n s t val es) (hs : s<n) (ht : t<n)
++    (hS : side cut s=true) (hT : side cut t=false) (hc : cutCap es cut=val) :
++    Optimal n s t val es := by
++  refine ⟨h,?_⟩
++  intro v fs hn hf
++  have hle := flow_le_cut n s t v fs cut hf hs ht hS hT
++  rw [←same_cutCap es fs cut hn,hc] at hle
++  exact hle
++
++#print axioms flow_le_cut
++#print axioms same_cutCap
++#print axioms certificate_optimal
++end Flow16
+diff --git a/reference/lean/E4-shelf/Shelf4/Flow/Program.lean b/reference/lean/E4-shelf/Shelf4/Flow/Program.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Flow/Program.lean
+@@ -0,0 +1,42 @@
++import Shelf4.Prim
++namespace LoomE4.FlowGenerated
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++def body_eq : Expr := (.caseOf ⟨"eq","s0"⟩ (.prim ⟨"eq","s1"⟩ .compare (.loc ⟨"eq","s2"⟩ 0) (.loc ⟨"eq","s3"⟩ 1)) order [(1,(.lit ⟨"eq","s4"⟩ (.nat 1)))] (some (.lit ⟨"eq","s5"⟩ (.nat 0))))
++def def_eq: Def := ⟨"eq",2,.plain body_eq⟩
++def body_lt : Expr := (.caseOf ⟨"lt","s0"⟩ (.prim ⟨"lt","s1"⟩ .compare (.loc ⟨"lt","s2"⟩ 0) (.loc ⟨"lt","s3"⟩ 1)) order [(0,(.lit ⟨"lt","s4"⟩ (.nat 1)))] (some (.lit ⟨"lt","s5"⟩ (.nat 0))))
++def def_lt: Def := ⟨"lt",2,.plain body_lt⟩
++def body_le : Expr := (.caseOf ⟨"le","s0"⟩ (.prim ⟨"le","s1"⟩ .compare (.loc ⟨"le","s2"⟩ 0) (.loc ⟨"le","s3"⟩ 1)) order [(0,(.lit ⟨"le","s4"⟩ (.nat 1))), (1,(.lit ⟨"le","s5"⟩ (.nat 1)))] (some (.lit ⟨"le","s6"⟩ (.nat 0))))
++def def_le: Def := ⟨"le",2,.plain body_le⟩
++def body_bit : Expr := (.prim ⟨"bit","s0"⟩ .band (.prim ⟨"bit","s1"⟩ .shr (.loc ⟨"bit","s2"⟩ 0) (.loc ⟨"bit","s3"⟩ 1)) (.lit ⟨"bit","s4"⟩ (.nat 1)))
++def def_bit: Def := ⟨"bit",2,.plain body_bit⟩
++def body_edgeOK : Expr := (.caseOf ⟨"edgeOK","s0"⟩ (.prim ⟨"edgeOK","s1"⟩ .compare (.call ⟨"edgeOK","s2"⟩ 0 [(.len ⟨"edgeOK","s3"⟩ (.loc ⟨"edgeOK","s4"⟩ 0)), (.lit ⟨"edgeOK","s5"⟩ (.nat 4))]) (.lit ⟨"edgeOK","s6"⟩ (.nat 1))) order [(1,(.caseOf ⟨"edgeOK","s7"⟩ (.prim ⟨"edgeOK","s8"⟩ .compare (.call ⟨"edgeOK","s9"⟩ 1 [(.get ⟨"edgeOK","s10"⟩ (.loc ⟨"edgeOK","s11"⟩ 1) (.lit ⟨"edgeOK","s12"⟩ (.nat 0))), (.loc ⟨"edgeOK","s13"⟩ 2)]) (.lit ⟨"edgeOK","s14"⟩ (.nat 1))) order [(1,(.caseOf ⟨"edgeOK","s15"⟩ (.prim ⟨"edgeOK","s16"⟩ .compare (.call ⟨"edgeOK","s17"⟩ 1 [(.get ⟨"edgeOK","s18"⟩ (.loc ⟨"edgeOK","s19"⟩ 2) (.lit ⟨"edgeOK","s20"⟩ (.nat 1))), (.loc ⟨"edgeOK","s21"⟩ 3)]) (.lit ⟨"edgeOK","s22"⟩ (.nat 1))) order [(1,(.caseOf ⟨"edgeOK","s23"⟩ (.prim ⟨"edgeOK","s24"⟩ .compare (.call ⟨"edgeOK","s25"⟩ 2 [(.get ⟨"edgeOK","s26"⟩ (.loc ⟨"edgeOK","s27"⟩ 3) (.lit ⟨"edgeOK","s28"⟩ (.nat 3))), (.get ⟨"edgeOK","s29"⟩ (.loc ⟨"edgeOK","s30"⟩ 3) (.lit ⟨"edgeOK","s31"⟩ (.nat 2)))]) (.lit ⟨"edgeOK","s32"⟩ (.nat 1))) order [(1,(.lit ⟨"edgeOK","s33"⟩ (.nat 1)))] (some (.lit ⟨"edgeOK","s34"⟩ (.nat 0)))))] (some (.lit ⟨"edgeOK","s35"⟩ (.nat 0)))))] (some (.lit ⟨"edgeOK","s36"⟩ (.nat 0)))))] (some (.lit ⟨"edgeOK","s37"⟩ (.nat 0))))
++def def_edgeOK: Def := ⟨"edgeOK",2,.plain body_edgeOK⟩
++def body_allEdges : Expr := (.caseOf ⟨"allEdges","s0"⟩ (.prim ⟨"allEdges","s1"⟩ .compare (.call ⟨"allEdges","s2"⟩ 0 [(.loc ⟨"allEdges","s3"⟩ 1), (.lit ⟨"allEdges","s4"⟩ (.nat 0))]) (.lit ⟨"allEdges","s5"⟩ (.nat 1))) order [(1,(.lit ⟨"allEdges","s6"⟩ (.nat 1)))] (some (.letIn ⟨"allEdges","s7"⟩ (.prim ⟨"allEdges","s8"⟩ .sub (.loc ⟨"allEdges","s9"⟩ 1) (.lit ⟨"allEdges","s10"⟩ (.nat 1))) (.caseOf ⟨"allEdges","s11"⟩ (.prim ⟨"allEdges","s12"⟩ .compare (.call ⟨"allEdges","s13"⟩ 4 [(.get ⟨"allEdges","s14"⟩ (.loc ⟨"allEdges","s15"⟩ 1) (.loc ⟨"allEdges","s16"⟩ 0)), (.loc ⟨"allEdges","s17"⟩ 3)]) (.lit ⟨"allEdges","s18"⟩ (.nat 1))) order [(1,(.call ⟨"allEdges","s19"⟩ 5 [(.loc ⟨"allEdges","s20"⟩ 2), (.loc ⟨"allEdges","s21"⟩ 1), (.loc ⟨"allEdges","s22"⟩ 4)]))] (some (.lit ⟨"allEdges","s23"⟩ (.nat 0)))))))
++def def_allEdges: Def := ⟨"allEdges",3,.plain body_allEdges⟩
++def body_cutSum : Expr := (.caseOf ⟨"cutSum","s0"⟩ (.prim ⟨"cutSum","s1"⟩ .compare (.call ⟨"cutSum","s2"⟩ 0 [(.loc ⟨"cutSum","s3"⟩ 1), (.lit ⟨"cutSum","s4"⟩ (.nat 0))]) (.lit ⟨"cutSum","s5"⟩ (.nat 1))) order [(1,(.loc ⟨"cutSum","s6"⟩ 4))] (some (.letIn ⟨"cutSum","s7"⟩ (.prim ⟨"cutSum","s8"⟩ .sub (.loc ⟨"cutSum","s9"⟩ 1) (.lit ⟨"cutSum","s10"⟩ (.nat 1))) (.letIn ⟨"cutSum","s11"⟩ (.get ⟨"cutSum","s12"⟩ (.loc ⟨"cutSum","s13"⟩ 1) (.loc ⟨"cutSum","s14"⟩ 0)) (.letIn ⟨"cutSum","s15"⟩ (.caseOf ⟨"cutSum","s16"⟩ (.prim ⟨"cutSum","s17"⟩ .compare (.call ⟨"cutSum","s18"⟩ 0 [(.call ⟨"cutSum","s19"⟩ 3 [(.loc ⟨"cutSum","s20"⟩ 4), (.get ⟨"cutSum","s21"⟩ (.loc ⟨"cutSum","s22"⟩ 0) (.lit ⟨"cutSum","s23"⟩ (.nat 0)))]), (.lit ⟨"cutSum","s24"⟩ (.nat 1))]) (.lit ⟨"cutSum","s25"⟩ (.nat 1))) order [(1,(.caseOf ⟨"cutSum","s26"⟩ (.prim ⟨"cutSum","s27"⟩ .compare (.call ⟨"cutSum","s28"⟩ 0 [(.call ⟨"cutSum","s29"⟩ 3 [(.loc ⟨"cutSum","s30"⟩ 5), (.get ⟨"cutSum","s31"⟩ (.loc ⟨"cutSum","s32"⟩ 1) (.lit ⟨"cutSum","s33"⟩ (.nat 1)))]), (.lit ⟨"cutSum","s34"⟩ (.nat 0))]) (.lit ⟨"cutSum","s35"⟩ (.nat 1))) order [(1,(.get ⟨"cutSum","s36"⟩ (.loc ⟨"cutSum","s37"⟩ 2) (.lit ⟨"cutSum","s38"⟩ (.nat 2))))] (some (.lit ⟨"cutSum","s39"⟩ (.nat 0)))))] (some (.lit ⟨"cutSum","s40"⟩ (.nat 0)))) (.call ⟨"cutSum","s41"⟩ 6 [(.loc ⟨"cutSum","s42"⟩ 3), (.loc ⟨"cutSum","s43"⟩ 2), (.loc ⟨"cutSum","s44"⟩ 5), (.prim ⟨"cutSum","s45"⟩ .add (.loc ⟨"cutSum","s46"⟩ 6) (.loc ⟨"cutSum","s47"⟩ 0))]))))))
++def def_cutSum: Def := ⟨"cutSum",4,.plain body_cutSum⟩
++def body_checkOne : Expr := (.caseOf ⟨"checkOne","s0"⟩ (.prim ⟨"checkOne","s1"⟩ .compare (.call ⟨"checkOne","s2"⟩ 0 [(.loc ⟨"checkOne","s3"⟩ 2), (.loc ⟨"checkOne","s4"⟩ 3)]) (.lit ⟨"checkOne","s5"⟩ (.nat 1))) order [(1,(.call ⟨"checkOne","s6"⟩ 0 [(.loc ⟨"checkOne","s7"⟩ 1), (.prim ⟨"checkOne","s8"⟩ .add (.loc ⟨"checkOne","s9"⟩ 2) (.loc ⟨"checkOne","s10"⟩ 6))]))] (some (.caseOf ⟨"checkOne","s11"⟩ (.prim ⟨"checkOne","s12"⟩ .compare (.call ⟨"checkOne","s13"⟩ 0 [(.loc ⟨"checkOne","s14"⟩ 2), (.loc ⟨"checkOne","s15"⟩ 4)]) (.lit ⟨"checkOne","s16"⟩ (.nat 1))) order [(1,(.call ⟨"checkOne","s17"⟩ 0 [(.loc ⟨"checkOne","s18"⟩ 2), (.prim ⟨"checkOne","s19"⟩ .add (.loc ⟨"checkOne","s20"⟩ 1) (.loc ⟨"checkOne","s21"⟩ 6))]))] (some (.call ⟨"checkOne","s22"⟩ 0 [(.loc ⟨"checkOne","s23"⟩ 0), (.loc ⟨"checkOne","s24"⟩ 1)])))))
++def def_checkOne: Def := ⟨"checkOne",6,.plain body_checkOne⟩
++def body_sum : Expr := (.caseOf ⟨"sum","s0"⟩ (.prim ⟨"sum","s1"⟩ .compare (.call ⟨"sum","s2"⟩ 0 [(.loc ⟨"sum","s3"⟩ 1), (.lit ⟨"sum","s4"⟩ (.nat 0))]) (.lit ⟨"sum","s5"⟩ (.nat 1))) order [(1,(.loc ⟨"sum","s6"⟩ 5))] (some (.letIn ⟨"sum","s7"⟩ (.prim ⟨"sum","s8"⟩ .sub (.loc ⟨"sum","s9"⟩ 1) (.lit ⟨"sum","s10"⟩ (.nat 1))) (.letIn ⟨"sum","s11"⟩ (.get ⟨"sum","s12"⟩ (.loc ⟨"sum","s13"⟩ 1) (.loc ⟨"sum","s14"⟩ 0)) (.letIn ⟨"sum","s15"⟩ (.caseOf ⟨"sum","s16"⟩ (.prim ⟨"sum","s17"⟩ .compare (.call ⟨"sum","s18"⟩ 0 [(.get ⟨"sum","s19"⟩ (.loc ⟨"sum","s20"⟩ 0) (.loc ⟨"sum","s21"⟩ 5)), (.loc ⟨"sum","s22"⟩ 4)]) (.lit ⟨"sum","s23"⟩ (.nat 1))) order [(1,(.get ⟨"sum","s24"⟩ (.loc ⟨"sum","s25"⟩ 1) (.lit ⟨"sum","s26"⟩ (.nat 3))))] (some (.lit ⟨"sum","s27"⟩ (.nat 0)))) (.call ⟨"sum","s28"⟩ 8 [(.loc ⟨"sum","s29"⟩ 3), (.loc ⟨"sum","s30"⟩ 2), (.loc ⟨"sum","s31"⟩ 5), (.loc ⟨"sum","s32"⟩ 6), (.prim ⟨"sum","s33"⟩ .add (.loc ⟨"sum","s34"⟩ 7) (.loc ⟨"sum","s35"⟩ 0))]))))))
++def def_sum: Def := ⟨"sum",5,.plain body_sum⟩
++def body_allBalance : Expr := (.caseOf ⟨"allBalance","s0"⟩ (.prim ⟨"allBalance","s1"⟩ .compare (.call ⟨"allBalance","s2"⟩ 0 [(.loc ⟨"allBalance","s3"⟩ 2), (.lit ⟨"allBalance","s4"⟩ (.nat 0))]) (.lit ⟨"allBalance","s5"⟩ (.nat 1))) order [(1,(.lit ⟨"allBalance","s6"⟩ (.nat 1)))] (some (.letIn ⟨"allBalance","s7"⟩ (.prim ⟨"allBalance","s8"⟩ .sub (.loc ⟨"allBalance","s9"⟩ 2) (.lit ⟨"allBalance","s10"⟩ (.nat 1))) (.caseOf ⟨"allBalance","s11"⟩ (.prim ⟨"allBalance","s12"⟩ .compare (.call ⟨"allBalance","s13"⟩ 7 [(.call ⟨"allBalance","s14"⟩ 8 [(.loc ⟨"allBalance","s15"⟩ 1), (.loc ⟨"allBalance","s16"⟩ 2), (.loc ⟨"allBalance","s17"⟩ 0), (.lit ⟨"allBalance","s18"⟩ (.nat 0)), (.lit ⟨"allBalance","s19"⟩ (.nat 0))]), (.call ⟨"allBalance","s20"⟩ 8 [(.loc ⟨"allBalance","s21"⟩ 1), (.loc ⟨"allBalance","s22"⟩ 2), (.loc ⟨"allBalance","s23"⟩ 0), (.lit ⟨"allBalance","s24"⟩ (.nat 1)), (.lit ⟨"allBalance","s25"⟩ (.nat 0))]), (.loc ⟨"allBalance","s26"⟩ 0), (.loc ⟨"allBalance","s27"⟩ 4), (.loc ⟨"allBalance","s28"⟩ 5), (.loc ⟨"allBalance","s29"⟩ 6)]) (.lit ⟨"allBalance","s30"⟩ (.nat 1))) order [(1,(.call ⟨"allBalance","s31"⟩ 9 [(.loc ⟨"allBalance","s32"⟩ 2), (.loc ⟨"allBalance","s33"⟩ 3), (.loc ⟨"allBalance","s34"⟩ 1), (.loc ⟨"allBalance","s35"⟩ 5), (.loc ⟨"allBalance","s36"⟩ 6), (.loc ⟨"allBalance","s37"⟩ 7)]))] (some (.lit ⟨"allBalance","s38"⟩ (.nat 0)))))))
++def def_allBalance: Def := ⟨"allBalance",6,.plain body_allBalance⟩
++def body_verify : Expr := (.caseOf ⟨"verify","s0"⟩ (.prim ⟨"verify","s1"⟩ .compare (.call ⟨"verify","s2"⟩ 5 [(.loc ⟨"verify","s3"⟩ 3), (.loc ⟨"verify","s4"⟩ 4), (.loc ⟨"verify","s5"⟩ 0)]) (.lit ⟨"verify","s6"⟩ (.nat 1))) order [(1,(.caseOf ⟨"verify","s7"⟩ (.prim ⟨"verify","s8"⟩ .compare (.call ⟨"verify","s9"⟩ 9 [(.loc ⟨"verify","s10"⟩ 4), (.loc ⟨"verify","s11"⟩ 5), (.loc ⟨"verify","s12"⟩ 1), (.loc ⟨"verify","s13"⟩ 2), (.loc ⟨"verify","s14"⟩ 3), (.loc ⟨"verify","s15"⟩ 7)]) (.lit ⟨"verify","s16"⟩ (.nat 1))) order [(1,(.caseOf ⟨"verify","s17"⟩ (.prim ⟨"verify","s18"⟩ .compare (.call ⟨"verify","s19"⟩ 0 [(.call ⟨"verify","s20"⟩ 6 [(.loc ⟨"verify","s21"⟩ 5), (.loc ⟨"verify","s22"⟩ 6), (.loc ⟨"verify","s23"⟩ 7), (.lit ⟨"verify","s24"⟩ (.nat 0))]), (.loc ⟨"verify","s25"⟩ 8)]) (.lit ⟨"verify","s26"⟩ (.nat 1))) order [(1,(.lit ⟨"verify","s27"⟩ (.nat 1)))] (some (.lit ⟨"verify","s28"⟩ (.nat 0)))))] (some (.lit ⟨"verify","s29"⟩ (.nat 0)))))] (some (.lit ⟨"verify","s30"⟩ (.nat 0))))
++def def_verify: Def := ⟨"verify",7,.plain body_verify⟩
++def body_main : Expr := (.caseOf ⟨"main","s0"⟩ (.prim ⟨"main","s1"⟩ .compare (.call ⟨"main","s2"⟩ 0 [(.len ⟨"main","s3"⟩ (.loc ⟨"main","s4"⟩ 0)), (.lit ⟨"main","s5"⟩ (.nat 6))]) (.lit ⟨"main","s6"⟩ (.nat 1))) order [(1,(.letIn ⟨"main","s7"⟩ (.get ⟨"main","s8"⟩ (.loc ⟨"main","s9"⟩ 1) (.lit ⟨"main","s10"⟩ (.nat 0))) (.letIn ⟨"main","s11"⟩ (.get ⟨"main","s12"⟩ (.loc ⟨"main","s13"⟩ 2) (.lit ⟨"main","s14"⟩ (.nat 1))) (.letIn ⟨"main","s15"⟩ (.get ⟨"main","s16"⟩ (.loc ⟨"main","s17"⟩ 3) (.lit ⟨"main","s18"⟩ (.nat 2))) (.letIn ⟨"main","s19"⟩ (.get ⟨"main","s20"⟩ (.loc ⟨"main","s21"⟩ 4) (.lit ⟨"main","s22"⟩ (.nat 3))) (.letIn ⟨"main","s23"⟩ (.get ⟨"main","s24"⟩ (.loc ⟨"main","s25"⟩ 5) (.lit ⟨"main","s26"⟩ (.nat 4))) (.letIn ⟨"main","s27"⟩ (.get ⟨"main","s28"⟩ (.loc ⟨"main","s29"⟩ 6) (.lit ⟨"main","s30"⟩ (.nat 5))) (.letIn ⟨"main","s31"⟩ (.len ⟨"main","s32"⟩ (.loc ⟨"main","s33"⟩ 2)) (.caseOf ⟨"main","s34"⟩ (.prim ⟨"main","s35"⟩ .compare (.call ⟨"main","s36"⟩ 1 [(.loc ⟨"main","s37"⟩ 5), (.loc ⟨"main","s38"⟩ 6)]) (.lit ⟨"main","s39"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s40"⟩ (.prim ⟨"main","s41"⟩ .compare (.call ⟨"main","s42"⟩ 1 [(.loc ⟨"main","s43"⟩ 5), (.loc ⟨"main","s44"⟩ 7)]) (.lit ⟨"main","s45"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s46"⟩ (.prim ⟨"main","s47"⟩ .compare (.prim ⟨"main","s48"⟩ .bxor (.call ⟨"main","s49"⟩ 0 [(.loc ⟨"main","s50"⟩ 7), (.loc ⟨"main","s51"⟩ 6)]) (.lit ⟨"main","s52"⟩ (.nat 1))) (.lit ⟨"main","s53"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s54"⟩ (.prim ⟨"main","s55"⟩ .compare (.call ⟨"main","s56"⟩ 0 [(.loc ⟨"main","s57"⟩ 4), (.loc ⟨"main","s58"⟩ 4)]) (.lit ⟨"main","s59"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s60"⟩ (.prim ⟨"main","s61"⟩ .compare (.call ⟨"main","s62"⟩ 0 [(.loc ⟨"main","s63"⟩ 4), (.loc ⟨"main","s64"⟩ 4)]) (.lit ⟨"main","s65"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s66"⟩ (.prim ⟨"main","s67"⟩ .compare (.call ⟨"main","s68"⟩ 1 [(.loc ⟨"main","s69"⟩ 7), (.prim ⟨"main","s70"⟩ .shl (.lit ⟨"main","s71"⟩ (.nat 1)) (.loc ⟨"main","s72"⟩ 11))]) (.lit ⟨"main","s73"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s74"⟩ (.prim ⟨"main","s75"⟩ .compare (.call ⟨"main","s76"⟩ 0 [(.call ⟨"main","s77"⟩ 3 [(.loc ⟨"main","s78"⟩ 8), (.loc ⟨"main","s79"⟩ 11)]), (.lit ⟨"main","s80"⟩ (.nat 1))]) (.lit ⟨"main","s81"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s82"⟩ (.prim ⟨"main","s83"⟩ .compare (.call ⟨"main","s84"⟩ 0 [(.call ⟨"main","s85"⟩ 3 [(.loc ⟨"main","s86"⟩ 9), (.loc ⟨"main","s87"⟩ 11)]), (.lit ⟨"main","s88"⟩ (.nat 0))]) (.lit ⟨"main","s89"⟩ (.nat 1))) order [(1,(.call ⟨"main","s90"⟩ 10 [(.loc ⟨"main","s91"⟩ 14), (.loc ⟨"main","s92"⟩ 13), (.loc ⟨"main","s93"⟩ 12), (.loc ⟨"main","s94"⟩ 11), (.loc ⟨"main","s95"⟩ 8), (.loc ⟨"main","s96"⟩ 10), (.loc ⟨"main","s97"⟩ 9)]))] (some (.lit ⟨"main","s98"⟩ (.nat 0)))))] (some (.lit ⟨"main","s99"⟩ (.nat 0)))))] (some (.lit ⟨"main","s100"⟩ (.nat 0)))))] (some (.lit ⟨"main","s101"⟩ (.nat 0)))))] (some (.lit ⟨"main","s102"⟩ (.nat 0)))))] (some (.lit ⟨"main","s103"⟩ (.nat 0)))))] (some (.lit ⟨"main","s104"⟩ (.nat 0)))))] (some (.lit ⟨"main","s105"⟩ (.nat 0))))))))))))] (some (.lit ⟨"main","s106"⟩ (.nat 0))))
++def def_main: Def := ⟨"main",1,.plain body_main⟩
++def program : Program := ⟨[],[def_eq,def_lt,def_le,def_bit,def_edgeOK,def_allEdges,def_cutSum,def_checkOne,def_sum,def_allBalance,def_verify,def_main],11⟩
++theorem eq_value (vs:List Value) : program.value 0 vs=ev program.value vs body_eq := value_plain (d:=def_eq) rfl rfl
++theorem lt_value (vs:List Value) : program.value 1 vs=ev program.value vs body_lt := value_plain (d:=def_lt) rfl rfl
++theorem le_value (vs:List Value) : program.value 2 vs=ev program.value vs body_le := value_plain (d:=def_le) rfl rfl
++theorem bit_value (vs:List Value) : program.value 3 vs=ev program.value vs body_bit := value_plain (d:=def_bit) rfl rfl
++theorem edgeOK_value (vs:List Value) : program.value 4 vs=ev program.value vs body_edgeOK := value_plain (d:=def_edgeOK) rfl rfl
++theorem allEdges_value (vs:List Value) : program.value 5 vs=ev program.value vs body_allEdges := value_plain (d:=def_allEdges) rfl rfl
++theorem cutSum_value (vs:List Value) : program.value 6 vs=ev program.value vs body_cutSum := value_plain (d:=def_cutSum) rfl rfl
++theorem checkOne_value (vs:List Value) : program.value 7 vs=ev program.value vs body_checkOne := value_plain (d:=def_checkOne) rfl rfl
++theorem sum_value (vs:List Value) : program.value 8 vs=ev program.value vs body_sum := value_plain (d:=def_sum) rfl rfl
++theorem allBalance_value (vs:List Value) : program.value 9 vs=ev program.value vs body_allBalance := value_plain (d:=def_allBalance) rfl rfl
++theorem verify_value (vs:List Value) : program.value 10 vs=ev program.value vs body_verify := value_plain (d:=def_verify) rfl rfl
++theorem main_value (vs:List Value) : program.value 11 vs=ev program.value vs body_main := value_plain (d:=def_main) rfl rfl
++end LoomE4.FlowGenerated

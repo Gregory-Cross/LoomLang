@@ -1,0 +1,128 @@
+q0601/proof/Raw.lean:14:20: error: Tactic `rfl` failed: The left-hand side
+  (match Value.tuple xs, Value.nat i with
+    | Value.tuple vs, Value.nat i =>
+      match vs[i]? with
+      | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+      | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+    | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd
+is not definitionally equal to the right-hand side
+  none.getD Value.none
+
+case none
+xs : List Value
+i : Nat
+h : xs[i]? = none
+⊢ (match Value.tuple xs, Value.nat i with
+      | Value.tuple vs, Value.nat i =>
+        match vs[i]? with
+        | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+        | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+      | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd =
+    none.getD Value.none
+q0601/proof/Raw.lean:14:20: error: Tactic `rfl` failed: The left-hand side
+  (match Value.tuple xs, Value.nat i with
+    | Value.tuple vs, Value.nat i =>
+      match vs[i]? with
+      | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+      | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+    | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd
+is not definitionally equal to the right-hand side
+  (some val✝).getD Value.none
+
+case some
+xs : List Value
+i : Nat
+val✝ : Value
+h : xs[i]? = some val✝
+⊢ (match Value.tuple xs, Value.nat i with
+      | Value.tuple vs, Value.nat i =>
+        match vs[i]? with
+        | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+        | none => (Quote.known Row.getOutside ((Value.tuple vs).h + (Value.nat i).h + 1) 0, Value.none)
+      | t, i => (Quote.known Row.getWrongKind (t.h + i.h + 1) 0, Value.none)).snd =
+    (some val✝).getD Value.none
+q0601/proof/Raw.lean:16:78: error: unsolved goals
+case nat.nat
+n✝¹ n✝ : Nat
+⊢ n✝¹ = n✝ ↔ n✝ = n✝¹
+q0601/proof/Raw.lean:44:53: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  k ≥ 1
+  j ≥ 0
+  i ≥ 0
+  i - j ≥ 0
+  h ≥ 0
+  g ≥ 0
+  e ≥ 0
+  e - g ≥ 1
+  e - h ≥ 1
+where
+ e := ↑n
+ g := ↑u
+ h := ↑v
+ i := ↑c
+ j := ↑f
+ k := ↑rest.length
+q0601/proof/Raw.lean:56:43: error: Tactic `rfl` failed: The left-hand side
+  ev program.value [E, Value.nat 0, n]
+    (Expr.caseOf { definition := "allEdges", occurrence := "s0" }
+      (Expr.prim { definition := "allEdges", occurrence := "s1" } PrimOp.compare
+        (Expr.call { definition := "allEdges", occurrence := "s2" } 0
+          [Expr.loc { definition := "allEdges", occurrence := "s3" } 1,
+            Expr.lit { definition := "allEdges", occurrence := "s4" } (Value.nat 0)])
+        (Expr.lit { definition := "allEdges", occurrence := "s5" } (Value.nat 1)))
+      order [(1, Expr.lit { definition := "allEdges", occurrence := "s6" } (Value.nat 1))]
+      (some
+        (Expr.letIn { definition := "allEdges", occurrence := "s7" }
+          (Expr.prim { definition := "allEdges", occurrence := "s8" } PrimOp.sub
+            (Expr.loc { definition := "allEdges", occurrence := "s9" } 1)
+            (Expr.lit { definition := "allEdges", occurrence := "s10" } (Value.nat 1)))
+          (Expr.caseOf { definition := "allEdges", occurrence := "s11" }
+            (Expr.prim { definition := "allEdges", occurrence := "s12" } PrimOp.compare
+              (Expr.call { definition := "allEdges", occurrence := "s13" } 4
+                [Expr.get { definition := "allEdges", occurrence := "s14" }
+                    (Expr.loc { definition := "allEdges", occurrence := "s15" } 1)
+                    (Expr.loc { definition := "allEdges", occurrence := "s16" } 0),
+                  Expr.loc { definition := "allEdges", occurrence := "s17" } 3])
+              (Expr.lit { definition := "allEdges", occurrence := "s18" } (Value.nat 1)))
+            order
+            [(1,
+                Expr.call { definition := "allEdges", occurrence := "s19" } 5
+                  [Expr.loc { definition := "allEdges", occurrence := "s20" } 2,
+                    Expr.loc { definition := "allEdges", occurrence := "s21" } 1,
+                    Expr.loc { definition := "allEdges", occurrence := "s22" } 4])]
+            (some (Expr.lit { definition := "allEdges", occurrence := "s23" } (Value.nat 0)))))))
+is not definitionally equal to the right-hand side
+  edgesR E n 0
+
+case zero
+E n : Value
+⊢ ev program.value [E, Value.nat 0, n]
+      (Expr.caseOf { definition := "allEdges", occurrence := "s0" }
+        (Expr.prim { definition := "allEdges", occurrence := "s1" } PrimOp.compare
+          (Expr.call { definition := "allEdges", occurrence := "s2" } 0
+            [Expr.loc { definition := "allEdges", occurrence := "s3" } 1,
+              Expr.lit { definition := "allEdges", occurrence := "s4" } (Value.nat 0)])
+          (Expr.lit { definition := "allEdges", occurrence := "s5" } (Value.nat 1)))
+        order [(1, Expr.lit { definition := "allEdges", occurrence := "s6" } (Value.nat 1))]
+        (some
+          (Expr.letIn { definition := "allEdges", occurrence := "s7" }
+            (Expr.prim { definition := "allEdges", occurrence := "s8" } PrimOp.sub
+              (Expr.loc { definition := "allEdges", occurrence := "s9" } 1)
+              (Expr.lit { definition := "allEdges", occurrence := "s10" } (Value.nat 1)))
+            (Expr.caseOf { definition := "allEdges", occurrence := "s11" }
+              (Expr.prim { definition := "allEdges", occurrence := "s12" } PrimOp.compare
+                (Expr.call { definition := "allEdges", occurrence := "s13" } 4
+                  [Expr.get { definition := "allEdges", occurrence := "s14" }
+                      (Expr.loc { definition := "allEdges", occurrence := "s15" } 1)
+                      (Expr.loc { definition := "allEdges", occurrence := "s16" } 0),
+                    Expr.loc { definition := "allEdges", occurrence := "s17" } 3])
+                (Expr.lit { definition := "allEdges", occurrence := "s18" } (Value.nat 1)))
+              order
+              [(1,
+                  Expr.call { definition := "allEdges", occurrence := "s19" } 5
+                    [Expr.loc { definition := "allEdges", occurrence := "s20" } 2,
+                      Expr.loc { definition := "allEdges", occurrence := "s21" } 1,
+                      Expr.loc { definition := "allEdges", occurrence := "s22" } 4])]
+              (some (Expr.lit { definition := "allEdges", occurrence := "s23" } (Value.nat 0))))))) =
+    edgesR E n 0

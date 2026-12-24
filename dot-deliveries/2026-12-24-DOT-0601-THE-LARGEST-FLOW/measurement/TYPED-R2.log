@@ -1,0 +1,74 @@
+q0601/proof/Typed.lean:88:7: error: `simp` made no progress
+q0601/proof/Typed.lean:92:7: error: `simp` made no progress
+q0601/proof/Typed.lean:99:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 8 [encEdges es, Value.nat k, Value.nat i, flag true, Value.nat (a + es[k].flow)]
+in the target expression
+  program.value 8 [encEdges es, Value.nat k, Value.nat i, Value.nat 1, Value.nat (a + es[k].flow)] =
+    some (Value.nat (a + accum (List.take (k + 1) es) i true))
+
+case pos
+es : List Edge
+i k a : Nat
+hk : k + 1 ≤ es.length
+hk' : k < es.length
+hk0 : k ≤ es.length
+ih :
+  ∀ (a : Nat),
+    k ≤ es.length →
+      program.value 8 [encEdges es, Value.nat k, Value.nat i, flag true, Value.nat a] =
+        some (Value.nat (a + accum (List.take k es) i true))
+h : es[k].v = i
+⊢ program.value 8 [encEdges es, Value.nat k, Value.nat i, Value.nat 1, Value.nat (a + es[k].flow)] =
+    some (Value.nat (a + accum (List.take (k + 1) es) i true))
+q0601/proof/Typed.lean:103:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 8 [encEdges es, Value.nat k, Value.nat i, flag true, Value.nat a]
+in the target expression
+  program.value 8 [encEdges es, Value.nat k, Value.nat i, Value.nat 1, Value.nat a] =
+    some (Value.nat (a + accum (List.take (k + 1) es) i true))
+
+case neg
+es : List Edge
+i k a : Nat
+hk : k + 1 ≤ es.length
+hk' : k < es.length
+hk0 : k ≤ es.length
+ih :
+  ∀ (a : Nat),
+    k ≤ es.length →
+      program.value 8 [encEdges es, Value.nat k, Value.nat i, flag true, Value.nat a] =
+        some (Value.nat (a + accum (List.take k es) i true))
+h : ¬es[k].v = i
+⊢ program.value 8 [encEdges es, Value.nat k, Value.nat i, Value.nat 1, Value.nat a] =
+    some (Value.nat (a + accum (List.take (k + 1) es) i true))
+q0601/proof/Typed.lean:120:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+where
+ b := ↑es.length
+ c := ↑k
+q0601/proof/Typed.lean:120:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+where
+ b := ↑es.length
+ c := ↑k
+q0601/proof/Typed.lean:120:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+where
+ b := ↑es.length
+ c := ↑k
+q0601/proof/Typed.lean:120:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+where
+ b := ↑es.length
+ c := ↑k

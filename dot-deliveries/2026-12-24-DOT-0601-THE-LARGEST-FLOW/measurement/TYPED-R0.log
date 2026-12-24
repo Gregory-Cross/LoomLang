@@ -1,0 +1,75 @@
+q0601/proof/Typed.lean:36:20: error: unsolved goals
+n : Nat
+e : Edge
+he : range n e
+es : List Edge
+hes : ∀ (e : Edge), e ∈ es → range n e
+ih :
+  (∀ (a : Value), a ∈ List.map encEdge es → ∃ e, a = encEdge e ∧ range n e) →
+    ∃ es_1, List.map encEdge es = List.map encEdge es_1 ∧ ∀ (e : Edge), e ∈ es_1 → range n e
+h : ∀ (a : Value), a ∈ encEdge e :: List.map encEdge es → ∃ e, a = encEdge e ∧ range n e
+⊢ ∀ (a : Edge), a ∈ es → range n a
+q0601/proof/Typed.lean:79:145: error: unexpected token ',*'; expected ']'
+q0601/proof/Typed.lean:74:170: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0601/proof/Typed.lean:77:31: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0601/proof/Typed.lean:77:40: warning: `if_true` has been deprecated: Use `ite_true` instead
+q0601/proof/Typed.lean:77:31: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0601/proof/Typed.lean:77:40: warning: `if_true` has been deprecated: Use `ite_true` instead
+q0601/proof/Typed.lean:79:14: error: `simp` made no progress
+q0601/proof/Typed.lean:79:14: error: `simp` made no progress
+q0601/proof/Typed.lean:79:4: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case succ.true
+es : List Edge
+i k a : Nat
+hk : k + 1 ≤ es.length
+hk' : k < es.length
+ih :
+  ∀ (a : Nat),
+    k ≤ es.length →
+      program.value 8 [encEdges es, Value.nat k, Value.nat i, flag true, Value.nat a] =
+        some (Value.nat (a + accum (List.take k es) i true))
+⊢ (((((((pick (eqV (getEvent (getEvent (encEdges es) (Value.nat k)).snd (Value.nat 1)).snd (Value.nat i))
+                                  (some (getEvent (getEvent (encEdges es) (Value.nat k)).snd (Value.nat 3)).snd)
+                                  (some (Value.nat 0))).bind
+                              fun y => some (primEvent PrimOp.add (Value.nat a) y).snd).bind
+                          fun v => some [v]).bind
+                      fun vs => some (Value.nat 1 :: vs)).bind
+                  fun vs => some (Value.nat i :: vs)).bind
+              fun vs => some (Value.nat k :: vs)).bind
+          fun vs => some (encEdges es :: vs)).bind
+      (program.value 8) =
+    some (Value.nat (a + accum (List.take (k + 1) es) i true))
+q0601/proof/Typed.lean:87:170: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0601/proof/Typed.lean:91:3: error: 'change' tactic failed, pattern
+  (pick (eqV (Value.nat (Flow16.digit cut es[k].u)) (Value.nat 1))
+          (pick (eqV (Value.nat (Flow16.digit cut es[k].v)) (Value.nat 0)) (some (Value.nat es[k].cap))
+            (some (Value.nat 0)))
+          (some (Value.nat 0))).bind
+      ?m.96 =
+    ?m.98
+is not definitionally equal to target
+  (((((((((some (digit (Value.nat cut) (getEvent (getEvent (encEdges es) (Value.nat k)).snd (Value.nat 0)).snd)).bind
+                                      fun v => some [v, Value.nat 1]).bind
+                                  (program.value 0)).bind
+                              fun x =>
+                              pick x
+                                ((((some
+                                              (digit (Value.nat cut)
+                                                (getEvent (getEvent (encEdges es) (Value.nat k)).snd
+                                                    (Value.nat 1)).snd)).bind
+                                          fun v => some [v, Value.nat 0]).bind
+                                      (program.value 0)).bind
+                                  fun x =>
+                                  pick x (some (getEvent (getEvent (encEdges es) (Value.nat k)).snd (Value.nat 2)).snd)
+                                    (some (Value.nat 0)))
+                                (some (Value.nat 0))).bind
+                          fun y => some (primEvent PrimOp.add (Value.nat a) y).snd).bind
+                      fun v => some [v]).bind
+                  fun vs => some (Value.nat cut :: vs)).bind
+              fun vs => some (Value.nat k :: vs)).bind
+          fun vs => some (encEdges es :: vs)).bind
+      (program.value 6) =
+    some (Value.nat (a + cutCap (List.take (k + 1) es) cut))

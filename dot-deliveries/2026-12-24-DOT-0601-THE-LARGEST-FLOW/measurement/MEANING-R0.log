@@ -1,0 +1,968 @@
+q0601/proof/Meaning.lean:39:3: error: unsolved goals
+case pos
+call : Nat → List Value → Option Value
+env : List Value
+s a b : Site
+l y z : Expr
+n : Nat
+h : ev call env l = some (Value.nat n)
+h1 : ¬n = 1
+h2 : n < 1
+⊢ (1 = if n = 0 then 0 else 2) → ev call (Value.empty :: env) y = ev call env z
+
+case neg
+call : Nat → List Value → Option Value
+env : List Value
+s a b : Site
+l y z : Expr
+n : Nat
+h : ev call env l = some (Value.nat n)
+h1 : ¬n = 1
+h2 : ¬n < 1
+⊢ (1 = if n = 0 then 0 else 2) → ev call (Value.empty :: env) y = ev call env z
+q0601/proof/Meaning.lean:34:9: error: unsolved goals
+case some.tuple
+call : Nat → List Value → Option Value
+env : List Value
+s a b : Site
+l y z : Expr
+fields✝ : List Value
+h : ev call env l = some (Value.tuple fields✝)
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then ev call (v :: env) y else ev call env z
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case some.case
+call : Nat → List Value → Option Value
+env : List Value
+s a b : Site
+l y z : Expr
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h : ev call env l = some (Value.case choice✝ number✝ payload✝)
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then ev call (v :: env) y else ev call env z
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+q0601/proof/Meaning.lean:38:20: warning: This simp argument is unused:
+  ev
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, primEvent, orderOf, order, evArms, evElse, pick]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:38:23: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ev, primEvent, orderOf, order, evArms, evElse, pick]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:38:25: warning: This simp argument is unused:
+  primEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ev, h, orderOf, order, evArms, evElse, pick]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:38:35: warning: This simp argument is unused:
+  orderOf
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ev, h, primEvent, order, evArms, evElse, pick]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:38:43: warning: This simp argument is unused:
+  order
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ev, h, primEvent, orderOf, evArms, evElse, pick]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:38:49: warning: This simp argument is unused:
+  evArms
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ev, h, primEvent, orderOf, order, evElse, pick]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:38:56: warning: This simp argument is unused:
+  evElse
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ev, h, primEvent, orderOf, order, evArms, pick]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:38:63: warning: This simp argument is unused:
+  pick
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ev, h, primEvent, orderOf, order, evArms, evElse]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:39:34: warning: This simp argument is unused:
+  h2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:40:70: error: unsolved goals
+case nat.tuple
+n✝ : Nat
+fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case nat.case
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.nat
+fields✝ : List Value
+n✝ : Nat
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.tuple
+fields✝¹ fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.case
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.tuple
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.case
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+q0601/proof/Meaning.lean:45:18: warning: This simp argument is unused:
+  flag
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:46:34: warning: This simp argument is unused:
+  flag
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, hl, show (a == b) = false by simpa using h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:46:39: warning: This simp argument is unused:
+  show (a == b) = false by simpa using h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, hl, flag]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:47:70: error: unsolved goals
+case nat.tuple
+n✝ : Nat
+fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 0 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case nat.case
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 0 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.nat
+fields✝ : List Value
+n✝ : Nat
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 0 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.tuple
+fields✝¹ fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 0 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.case
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 0 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 0 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.tuple
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 0 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.case
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then if 0 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+q0601/proof/Meaning.lean:57:1: error: unsolved goals
+case pos
+a b : Nat
+h : a < b
+⊢ b ≤ a → 0 = if a = b then 1 else 2
+q0601/proof/Meaning.lean:52:70: error: unsolved goals
+case nat.tuple
+n✝ : Nat
+fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 0 = j then some (Value.nat 1) else if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case nat.case
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 0 = j then some (Value.nat 1) else if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.nat
+fields✝ : List Value
+n✝ : Nat
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 0 = j then some (Value.nat 1) else if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.tuple
+fields✝¹ fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 0 = j then some (Value.nat 1) else if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case tuple.case
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 0 = j then some (Value.nat 1) else if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 0 = j then some (Value.nat 1) else if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.tuple
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 0 = j then some (Value.nat 1) else if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+
+case case.case
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match Value.none with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 0 = j then some (Value.nat 1) else if 1 = j then some (Value.nat 1) else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some Value.none
+q0601/proof/Meaning.lean:61:65: error: unsolved goals
+case nat.nat
+n✝¹ n✝ : Nat
+⊢ (match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match
+          match Value.none, Value.nat n✝¹ with
+          | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+          | x, x_1 => Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match
+              match Value.none, Value.nat n✝¹ with
+              | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+              | x, x_1 => Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                match
+                  match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none with
+                | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+                | x => some Value.none
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none) =
+    match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match
+          match Value.none, Value.nat n✝¹ with
+          | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+          | x, x_1 => Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match
+              match Value.none, Value.nat n✝¹ with
+              | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+              | x, x_1 => Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                some
+                  (match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none)
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none
+
+case nat.tuple
+n✝ : Nat
+fields✝ : List Value
+⊢ (if fields✝.length = 4 then
+      match
+        match
+          (match fields✝[0]? with
+            | some v => (Quote.known Row.getInside (2 + bits 0) 0, v)
+            | none => (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 0).h + 1) 0, Value.none)).snd,
+          Value.nat n✝ with
+        | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+        | x, x_1 => Value.none with
+      | Value.nat n =>
+        if n = 1 then
+          match
+            match
+              (match fields✝[1]? with
+                | some v => (Quote.known Row.getInside (2 + bits 1) 0, v)
+                | none =>
+                  (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 1).h + 1) 0, Value.none)).snd,
+              Value.nat n✝ with
+            | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+            | x, x_1 => Value.none with
+          | Value.nat n =>
+            if n = 1 then
+              match
+                match
+                  (match fields✝[3]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 3) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 3).h + 1) 0, Value.none)).snd,
+                  (match fields✝[2]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 2) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 2).h + 1) 0,
+                        Value.none)).snd with
+                | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                | x, x_1 => Value.none with
+              | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+              | x => some Value.none
+            else some (Value.nat 0)
+          | x => some Value.none
+        else some (Value.nat 0)
+      | x => some Value.none
+    else some (Value.nat 0)) =
+    if fields✝.length = 4 then
+      match
+        match
+          (match fields✝[0]? with
+            | some v => (Quote.known Row.getInside (2 + bits 0) 0, v)
+            | none => (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 0).h + 1) 0, Value.none)).snd,
+          Value.nat n✝ with
+        | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+        | x, x_1 => Value.none with
+      | Value.nat n =>
+        if n = 1 then
+          match
+            match
+              (match fields✝[1]? with
+                | some v => (Quote.known Row.getInside (2 + bits 1) 0, v)
+                | none =>
+                  (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 1).h + 1) 0, Value.none)).snd,
+              Value.nat n✝ with
+            | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+            | x, x_1 => Value.none with
+          | Value.nat n =>
+            if n = 1 then
+              some
+                (match
+                  (match fields✝[3]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 3) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 3).h + 1) 0, Value.none)).snd,
+                  (match fields✝[2]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 2) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 2).h + 1) 0,
+                        Value.none)).snd with
+                | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                | x, x_1 => Value.none)
+            else some (Value.nat 0)
+          | x => some Value.none
+        else some (Value.nat 0)
+      | x => some Value.none
+    else some (Value.nat 0)
+
+case nat.case
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match
+          match Value.none, Value.nat n✝ with
+          | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+          | x, x_1 => Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match
+              match Value.none, Value.nat n✝ with
+              | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+              | x, x_1 => Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                match
+                  match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none with
+                | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+                | x => some Value.none
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none) =
+    match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match
+          match Value.none, Value.nat n✝ with
+          | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+          | x, x_1 => Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match
+              match Value.none, Value.nat n✝ with
+              | Value.nat a, Value.nat b => Value.nat (if a < b then 1 else 0)
+              | x, x_1 => Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                some
+                  (match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none)
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none
+
+case tuple.nat
+fields✝ : List Value
+n✝ : Nat
+⊢ (match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                match
+                  match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none with
+                | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+                | x => some Value.none
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none) =
+    match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                some
+                  (match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none)
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none
+
+case tuple.tuple
+fields✝¹ fields✝ : List Value
+⊢ (if fields✝.length = 4 then
+      match Value.none with
+      | Value.nat n =>
+        if n = 1 then
+          match Value.none with
+          | Value.nat n =>
+            if n = 1 then
+              match
+                match
+                  (match fields✝[3]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 3) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 3).h + 1) 0, Value.none)).snd,
+                  (match fields✝[2]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 2) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 2).h + 1) 0,
+                        Value.none)).snd with
+                | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                | x, x_1 => Value.none with
+              | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+              | x => some Value.none
+            else some (Value.nat 0)
+          | x => some Value.none
+        else some (Value.nat 0)
+      | x => some Value.none
+    else some (Value.nat 0)) =
+    if fields✝.length = 4 then
+      match Value.none with
+      | Value.nat n =>
+        if n = 1 then
+          match Value.none with
+          | Value.nat n =>
+            if n = 1 then
+              some
+                (match
+                  (match fields✝[3]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 3) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 3).h + 1) 0, Value.none)).snd,
+                  (match fields✝[2]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 2) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 2).h + 1) 0,
+                        Value.none)).snd with
+                | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                | x, x_1 => Value.none)
+            else some (Value.nat 0)
+          | x => some Value.none
+        else some (Value.nat 0)
+      | x => some Value.none
+    else some (Value.nat 0)
+
+case tuple.case
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                match
+                  match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none with
+                | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+                | x => some Value.none
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none) =
+    match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                some
+                  (match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none)
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none
+
+case case.nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+⊢ (match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                match
+                  match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none with
+                | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+                | x => some Value.none
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none) =
+    match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                some
+                  (match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none)
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none
+
+case case.tuple
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+⊢ (if fields✝.length = 4 then
+      match Value.none with
+      | Value.nat n =>
+        if n = 1 then
+          match Value.none with
+          | Value.nat n =>
+            if n = 1 then
+              match
+                match
+                  (match fields✝[3]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 3) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 3).h + 1) 0, Value.none)).snd,
+                  (match fields✝[2]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 2) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 2).h + 1) 0,
+                        Value.none)).snd with
+                | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                | x, x_1 => Value.none with
+              | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+              | x => some Value.none
+            else some (Value.nat 0)
+          | x => some Value.none
+        else some (Value.nat 0)
+      | x => some Value.none
+    else some (Value.nat 0)) =
+    if fields✝.length = 4 then
+      match Value.none with
+      | Value.nat n =>
+        if n = 1 then
+          match Value.none with
+          | Value.nat n =>
+            if n = 1 then
+              some
+                (match
+                  (match fields✝[3]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 3) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 3).h + 1) 0, Value.none)).snd,
+                  (match fields✝[2]? with
+                    | some v => (Quote.known Row.getInside (2 + bits 2) 0, v)
+                    | none =>
+                      (Quote.known Row.getOutside ((Value.tuple fields✝).h + (Value.nat 2).h + 1) 0,
+                        Value.none)).snd with
+                | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                | x, x_1 => Value.none)
+            else some (Value.nat 0)
+          | x => some Value.none
+        else some (Value.nat 0)
+      | x => some Value.none
+    else some (Value.nat 0)
+
+case case.case
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                match
+                  match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none with
+                | Value.nat n => if n = 1 then some (Value.nat 1) else some (Value.nat 0)
+                | x => some Value.none
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none) =
+    match
+      match Value.none, Value.nat 4 with
+      | Value.nat a, Value.nat b => Value.nat (if a = b then 1 else 0)
+      | x, x_1 => Value.none with
+    | Value.nat n =>
+      if n = 1 then
+        match Value.none with
+        | Value.nat n =>
+          if n = 1 then
+            match Value.none with
+            | Value.nat n =>
+              if n = 1 then
+                some
+                  (match Value.none, Value.none with
+                  | Value.nat a, Value.nat b => Value.nat (if a ≤ b then 1 else 0)
+                  | x, x_1 => Value.none)
+              else some (Value.nat 0)
+            | x => some Value.none
+          else some (Value.nat 0)
+        | x => some Value.none
+      else some (Value.nat 0)
+    | x => some Value.none
+q0601/proof/Meaning.lean:65:53: warning: This simp argument is unused:
+  size
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pick, eqV, ltV, leV, flag, get, lengthEvent, getEvent]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0601/proof/Meaning.lean:65:58: warning: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pick, eqV, ltV, leV, flag, size, lengthEvent, getEvent]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
