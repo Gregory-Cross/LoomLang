@@ -1,0 +1,615 @@
+diff --git a/reference/lean/E4-shelf/Shelf4/Matching/Meaning.lean b/reference/lean/E4-shelf/Shelf4/Matching/Meaning.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Matching/Meaning.lean
+@@ -0,0 +1,105 @@
++import Shelf4.Matching.Program
++import Shelf4.Prim
++namespace LoomE4.MatchingShelf
++open LoomE4 MatchingGenerated
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++def flag : Bool → Value | true=>.nat 1 | false=>.nat 0
++def eqB : Value→Value→Bool
++  | .nat a,.nat b => a==b
++  | _,_=>false
++def ltB : Value→Value→Bool
++  | .nat a,.nat b => decide (a<b)
++  | _,_=>false
++def get (x:Value)(n:Nat):Value := (getEvent x (.nat n)).2
++def size (x:Value):Value := (lengthEvent x).2
++def edgeOK (e l r:Value) : Bool := eqB (size e) (.nat 2) && ltB (get e 0) l && ltB (get e 1) r
++def pairEq (e f:Value) : Bool := eqB (get e 0) (get f 0) && eqB (get e 1) (get f 1)
++def pairSeparate (e f:Value) : Bool := !eqB (get e 0) (get f 0) && !eqB (get e 1) (get f 1)
++def allN (p:Nat→Bool) : Nat→Bool | 0=>true | n+1=>p n && allN p n
++def anyN (p:Nat→Bool) : Nat→Bool | 0=>false | n+1=>p n || anyN p n
++@[simp] theorem band_flag (a b:Bool) : (primEvent .band (flag a) (flag b)).2=flag (a&&b) := by cases a <;> cases b <;> rfl
++@[simp] theorem bor_flag (a b:Bool) : (primEvent .bor (flag a) (flag b)).2=flag (a||b) := by cases a <;> cases b <;> rfl
++@[simp] theorem bxor_flag (a:Bool) : (primEvent .bxor (flag a) (.nat 1)).2=flag (!a) := by cases a <;> rfl
++
++theorem eq_mean (a b:Value) : program.value 4 [a,b] = some (flag (eqB a b)) := by
++  rw [eq_value,body_eq]
++  simp only [ev,evs,Option.bind_some,List.getElem?_cons_zero,List.getElem?_cons_succ]
++  rw [eqResult_value,body_eqResult]
++  cases a <;> cases b <;> simp [primEvent,orderOf,order,firstMatch,fitHead,Pattern.fit,Value.none,Value.empty,option,eqB,flag,ev]
++  rename_i a b
++  by_cases h:a=b
++  · subst b; simp [flag,ev]
++  · have hb : (a==b)=false := by simpa [beq_iff_eq] using h
++    by_cases hl:a<b <;> simp [hl,h,hb,flag,ev]
++
++theorem lt_mean (a b:Value) : program.value 5 [a,b] = some (flag (ltB a b)) := by
++  rw [lt_value,body_lt]
++  simp only [ev,evs,Option.bind_some,List.getElem?_cons_zero,List.getElem?_cons_succ]
++  rw [ltResult_value,body_ltResult]
++  cases a <;> cases b <;> simp [primEvent,orderOf,order,firstMatch,fitHead,Pattern.fit,Value.none,Value.empty,option,ltB,flag,ev]
++  rename_i a b
++  by_cases h:a<b
++  · simp [h,flag,ev,show ¬b≤a by omega]
++  · by_cases he:a=b <;> simp [h,he,flag,ev]
++
++theorem edgeOK_mean (e l r:Value) : program.value 6 [e,l,r]=some (flag (edgeOK e l r)) := by
++  rw [edgeOK_value,body_edgeOK]
++  simp [ev,evs,eq_mean,lt_mean,edgeOK,get,size,Bool.and_assoc]
++
++theorem pairEq_mean (e f:Value) : program.value 9 [e,f]=some (flag (pairEq e f)) := by
++  rw [edgeEq_value,body_edgeEq]
++  simp [ev,evs,eq_mean,pairEq,get]
++
++theorem pairSeparate_mean (e f:Value) : program.value 10 [e,f]=some (flag (pairSeparate e f)) := by
++  rw [edgeSeparate_value,body_edgeSeparate]
++  simp [ev,evs,eq_mean,pairSeparate,get]
++
++@[simp] theorem cmp_zero_succ (n:Nat) :
++    (primEvent .compare (.nat (n+1)) (.nat 0)).2=.case order 2 .empty := by
++  simp [primEvent,orderOf,order,show ¬n+1<0 by omega,show n+1≠0 by omega]
++@[simp] theorem sub_one_succ (n:Nat) :
++    (primEvent .sub (.nat (n+1)) (.nat 1)).2=.nat n := rfl
++
++theorem allEdges_mean (x:Value)(n:Nat)(l r:Value) :
++    program.value 7 [x,.nat n,l,r]=some (flag (allN (fun i=>edgeOK (get x i) l r) n)) := by
++  induction n with
++  | zero=>rw [allEdges_value,body_allEdges];rfl
++  | succ n ih=>
++    rw [allEdges_value,body_allEdges]
++    simp [ev,evs,evArms,evElse,cmp_zero_succ,sub_one_succ,edgeOK_mean,ih,get,allN,order]
++
++theorem allRange_mean (x:Value)(n:Nat)(b:Value) :
++    program.value 8 [x,.nat n,b]=some (flag (allN (fun i=>ltB (get x i) b) n)) := by
++  induction n with
++  | zero=>rw [allRange_value,body_allRange];rfl
++  | succ n ih=>
++    rw [allRange_value,body_allRange]
++    simp [ev,evs,evArms,evElse,cmp_zero_succ,sub_one_succ,lt_mean,ih,get,allN,order]
++
++theorem hasEdge_mean (x:Value)(n:Nat)(e:Value) :
++    program.value 11 [x,.nat n,e]=some (flag (anyN (fun i=>pairEq (get x i) e) n)) := by
++  induction n with
++  | zero=>rw [hasEdge_value,body_hasEdge];rfl
++  | succ n ih=>
++    rw [hasEdge_value,body_hasEdge]
++    simp [ev,evs,evArms,evElse,cmp_zero_succ,sub_one_succ,pairEq_mean,ih,get,anyN,order]
++
++theorem separate_mean (x:Value)(n:Nat)(e:Value) :
++    program.value 12 [x,.nat n,e]=some (flag (allN (fun i=>pairSeparate (get x i) e) n)) := by
++  induction n with
++  | zero=>rw [separate_value,body_separate];rfl
++  | succ n ih=>
++    rw [separate_value,body_separate]
++    simp [ev,evs,evArms,evElse,cmp_zero_succ,sub_one_succ,pairSeparate_mean,ih,get,allN,order]
++
++theorem hasNat_mean (x:Value)(n:Nat)(a:Value) :
++    program.value 14 [x,.nat n,a]=some (flag (anyN (fun i=>eqB (get x i) a) n)) := by
++  induction n with
++  | zero=>rw [hasNat_value,body_hasNat];rfl
++  | succ n ih=>
++    rw [hasNat_value,body_hasNat]
++    simp [ev,evs,evArms,evElse,cmp_zero_succ,sub_one_succ,eq_mean,ih,get,anyN,order]
++
++end LoomE4.MatchingShelf
+diff --git a/reference/lean/E4-shelf/Shelf4/Matching/Verify.lean b/reference/lean/E4-shelf/Shelf4/Matching/Verify.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Matching/Verify.lean
+@@ -0,0 +1,62 @@
++import Shelf4.Matching.Meaning
++namespace LoomE4.MatchingShelf
++open LoomE4 MatchingGenerated
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++
++def matchN (g m:Value)(ng:Nat) : Nat→Bool
++  | 0=>true
++  | n+1=>anyN (fun i=>pairEq (get g i) (get m n)) ng &&
++      (allN (fun i=>pairSeparate (get m i) (get m n)) n && matchN g m ng n)
++
++def coverN (g ls rs:Value)(nl nr:Nat) : Nat→Bool
++  | 0=>true
++  | n+1=>(anyN (fun i=>eqB (get ls i) (get (get g n) 0)) nl ||
++          anyN (fun i=>eqB (get rs i) (get (get g n) 1)) nr) &&
++          coverN g ls rs nl nr n
++
++theorem matching_mean (gs : List Value)(m:Value)(n:Nat) :
++    program.value 13 [.tuple gs,m,.nat n]=some (flag (matchN (.tuple gs) m gs.length n)) := by
++  induction n with
++  | zero=>rw [matching_value,body_matching];rfl
++  | succ n ih=>
++    rw [matching_value,body_matching]
++    simp [ev,evs,evArms,evElse,cmp_zero_succ,sub_one_succ,hasEdge_mean,separate_mean,ih,get,matchN,order,lengthEvent]
++
++theorem covered_mean (g:Value)(n:Nat)(ls rs:List Value) :
++    program.value 15 [g,.nat n,.tuple ls,.tuple rs]=some (flag (coverN g (.tuple ls) (.tuple rs) ls.length rs.length n)) := by
++  induction n with
++  | zero=>rw [covered_value,body_covered];rfl
++  | succ n ih=>
++    rw [covered_value,body_covered]
++    simp [ev,evs,evArms,evElse,cmp_zero_succ,sub_one_succ,hasNat_mean,ih,get,coverN,order,lengthEvent]
++
++def validB (l r:Value)(g m ls rs:List Value) : Bool :=
++  allN (fun i=>edgeOK (get (.tuple g) i) l r) g.length &&
++  (allN (fun i=>edgeOK (get (.tuple m) i) l r) m.length &&
++  (allN (fun i=>ltB (get (.tuple ls) i) l) ls.length &&
++  (allN (fun i=>ltB (get (.tuple rs) i) r) rs.length &&
++  (matchN (.tuple g) (.tuple m) g.length m.length &&
++  (coverN (.tuple g) (.tuple ls) (.tuple rs) ls.length rs.length g.length &&
++    eqB (.nat m.length) (.nat (ls.length+rs.length)))))))
++
++theorem verify_mean (l r:Value)(g m ls rs:List Value) :
++    program.value 1 [l,r,.tuple g,.tuple m,.tuple ls,.tuple rs]=some (flag (validB l r g m ls rs)) := by
++  rw [verify_value,body_verify]
++  simp [ev,evs,allEdges_mean,allRange_mean,matching_mean,covered_mean,eq_mean,
++    add_nat,lengthEvent,get,validB]
++
++def shape (x:Value) : Bool :=
++  eqB (size x) (.nat 6) && (eqB (get x 0) (get x 0) &&
++  (eqB (get x 1) (get x 1) &&
++  (eqB (size (get x 2)) (size (get x 2)) &&
++  (eqB (size (get x 3)) (size (get x 3)) &&
++  (eqB (size (get x 4)) (size (get x 4)) && eqB (size (get x 5)) (size (get x 5)))))))
++
++theorem main_step (x:Value) : program.value 0 [x]=
++    if shape x then program.value 1 [get x 0,get x 1,get x 2,get x 3,get x 4,get x 5] else some (.nat 0) := by
++  rw [main_value,body_main]
++  simp only [ev,evs,Option.bind_some,List.getElem?_cons_zero,eq_mean,band_flag]
++  cases h:shape x <;> simp only [shape,get,size] at h <;> simp [shape,get,size,h,flag,orderOf,primEvent,evArms,evElse,order,ev,evs]
++end LoomE4.MatchingShelf
+diff --git a/reference/lean/E4-shelf/Shelf4/Matching/Model.lean b/reference/lean/E4-shelf/Shelf4/Matching/Model.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Matching/Model.lean
+@@ -0,0 +1,162 @@
++import Shelf4.Matching.Meaning
++import Shelf4.Matching.Math
++namespace LoomE4.MatchingShelf
++open LoomE4 Matching15
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++
++def encEdge (e:Edge) : Value := .tuple [.nat e.1,.nat e.2]
++def encEdges (es:Graph) : List Value := es.map encEdge
++def encNats (ns:List Nat) : List Value := ns.map Value.nat
++
++theorem allN_iff (f:Nat→Bool)(n:Nat) : allN f n=true ↔ ∀ i, i<n → f i=true := by
++  induction n with
++  | zero=>simp [allN]
++  | succ n ih=>
++    simp only [allN,Bool.and_eq_true,ih]
++    constructor
++    · rintro ⟨hn,hr⟩ i hi
++      by_cases h:i=n
++      · subst i;exact hn
++      · exact hr i (by omega)
++    · intro h;exact ⟨h n (by omega),fun i hi=>h i (by omega)⟩
++
++theorem anyN_iff (f:Nat→Bool)(n:Nat) : anyN f n=true ↔ ∃ i, i<n ∧ f i=true := by
++  induction n with
++  | zero=>simp [anyN]
++  | succ n ih=>
++    simp only [anyN,Bool.or_eq_true,ih]
++    constructor
++    · rintro (hn|⟨i,hi,hh⟩)
++      · exact ⟨n,by omega,hn⟩
++      · exact ⟨i,by omega,hh⟩
++    · rintro ⟨i,hi,hh⟩
++      by_cases h:i=n
++      · subst i;exact .inl hh
++      · exact .inr ⟨i,by omega,hh⟩
++
++@[simp] theorem get_inside (xs:List Value)(i:Nat)(hi:i<xs.length) :
++    get (.tuple xs) i = xs[i] := by simp [get,getEvent,List.getElem?_eq_getElem,hi]
++
++theorem allArray_iff (xs:List Value)(p:Value→Bool) :
++    allN (fun i=>p (get (.tuple xs) i)) xs.length=true ↔ ∀ v∈xs,p v=true := by
++  rw [allN_iff]
++  constructor
++  · intro h v hv
++    obtain ⟨i,hi,he⟩:=List.mem_iff_getElem.1 hv
++    simpa [get_inside xs i hi,he] using h i hi
++  · intro h i hi
++    rw [get_inside xs i hi];exact h _ (List.getElem_mem hi)
++
++theorem anyArray_iff (xs:List Value)(p:Value→Bool) :
++    anyN (fun i=>p (get (.tuple xs) i)) xs.length=true ↔ ∃ v∈xs,p v=true := by
++  rw [anyN_iff]
++  constructor
++  · rintro ⟨i,hi,hp⟩
++    exact ⟨xs[i],List.getElem_mem hi,by simpa [get_inside xs i hi] using hp⟩
++  · rintro ⟨v,hv,hp⟩
++    obtain ⟨i,hi,rfl⟩:=List.mem_iff_getElem.1 hv
++    exact ⟨i,hi,by simpa [get_inside xs i hi] using hp⟩
++
++@[simp] theorem eq_nat_bool (a b:Nat) : eqB (.nat a) (.nat b)=true ↔ a=b := by simp [eqB]
++@[simp] theorem lt_nat_bool (a b:Nat) : ltB (.nat a) (.nat b)=true ↔ a<b := by simp [ltB]
++
++theorem edgeOK_iff (e:Value)(l r:Nat) :
++    edgeOK e (.nat l) (.nat r)=true ↔ ∃ u v,e=encEdge (u,v) ∧ u<l ∧ v<r := by
++  cases e with
++  | nat n=>simp [edgeOK,eqB,size,lengthEvent,Value.none,encEdge]
++  | case c j p=>simp [edgeOK,eqB,size,lengthEvent,Value.none,encEdge]
++  | tuple xs=>
++    cases xs with
++    | nil=>simp [edgeOK,eqB,size,lengthEvent,encEdge]
++    | cons a xs=>cases xs with
++      | nil=>simp [edgeOK,eqB,size,lengthEvent,encEdge]
++      | cons b xs=>cases xs with
++        | nil=>
++          cases a <;> cases b <;> simp [edgeOK,eqB,ltB,size,lengthEvent,get,getEvent,encEdge]
++          rename_i a b
++          constructor
++          · intro h;exact ⟨a,b,⟨rfl,rfl⟩,h.1,h.2⟩
++          · rintro ⟨u,v,⟨rfl,rfl⟩,hu,hv⟩;exact ⟨hu,hv⟩
++        | cons c cs=>simp [edgeOK,eqB,size,lengthEvent,encEdge]
++
++theorem lt_extract (x:Value)(b:Nat) :
++    ltB x (.nat b)=true ↔ ∃ a,x=.nat a ∧ a<b := by
++  cases x <;> simp [ltB]
++
++theorem encodeAll {α:Type} (enc:α→Value)(P:α→Prop)(vs:List Value)
++    (h:∀ v∈vs,∃ a,v=enc a ∧ P a) :
++    ∃ xs:List α,vs=xs.map enc ∧ ∀ a∈xs,P a := by
++  induction vs with
++  | nil=>exact ⟨[],rfl,by simp⟩
++  | cons v vs ih=>
++    obtain ⟨a,rfl,ha⟩:=h v (by simp)
++    obtain ⟨xs,rfl,hxs⟩:=ih (fun z hz=>h z (List.mem_cons_of_mem _ hz))
++    exact ⟨a::xs,rfl,by intro z hz;rcases List.mem_cons.1 hz with rfl|hz;exact ha;exact hxs z hz⟩
++
++def EdgeRange (l r:Nat)(es:Graph) : Prop := ∀ e∈es,e.1<l ∧ e.2<r
++def VertexRange (b:Nat)(vs:List Nat) : Prop := ∀ v∈vs,v<b
++
++theorem allEdges_extract (vs:List Value)(l r:Nat)
++    (h:allN (fun i=>edgeOK (get (.tuple vs) i) (.nat l) (.nat r)) vs.length=true) :
++    ∃ es:Graph,vs=encEdges es ∧ EdgeRange l r es := by
++  apply encodeAll encEdge (fun e=>e.1<l ∧ e.2<r)
++  intro v hv
++  obtain ⟨a,b,he,hl,hr⟩:=(edgeOK_iff v l r).1 ((allArray_iff vs (fun v=>edgeOK v (.nat l) (.nat r))).1 h v hv)
++  exact ⟨(a,b),he,hl,hr⟩
++
++theorem allRange_extract (vs:List Value)(b:Nat)
++    (h:allN (fun i=>ltB (get (.tuple vs) i) (.nat b)) vs.length=true) :
++    ∃ ns:List Nat,vs=encNats ns ∧ VertexRange b ns := by
++  apply encodeAll Value.nat (fun a=>a<b)
++  intro v hv
++  exact (lt_extract v b).1 ((allArray_iff vs (fun v=>ltB v (.nat b))).1 h v hv)
++
++theorem allEdges_typed (es:Graph)(l r:Nat) :
++    allN (fun i=>edgeOK (get (.tuple (encEdges es)) i) (.nat l) (.nat r)) (encEdges es).length=true ↔ EdgeRange l r es := by
++  rw [allArray_iff (encEdges es) (fun v=>edgeOK v (.nat l) (.nat r))]
++  constructor
++  · intro h e he
++    have hh:=h (encEdge e) (List.mem_map.2 ⟨e,he,rfl⟩)
++    rcases e with ⟨a,b⟩
++    simpa [encEdge,edgeOK,eqB,ltB,size,get,lengthEvent,getEvent] using hh
++  · intro h v hv
++    obtain ⟨e,he,rfl⟩:=List.mem_map.1 hv
++    have hh:=h e he
++    rcases e with ⟨a,b⟩
++    simpa [encEdge,edgeOK,eqB,ltB,size,get,lengthEvent,getEvent] using hh
++
++theorem allRange_typed (vs:List Nat)(b:Nat) :
++    allN (fun i=>ltB (get (.tuple (encNats vs)) i) (.nat b)) (encNats vs).length=true ↔ VertexRange b vs := by
++  rw [allArray_iff (encNats vs) (fun v=>ltB v (.nat b))]
++  simp [encNats,ltB,VertexRange]
++
++@[simp] theorem encEdge_get0 (e:Edge) : get (encEdge e) 0=.nat e.1 := rfl
++@[simp] theorem encEdge_get1 (e:Edge) : get (encEdge e) 1=.nat e.2 := rfl
++@[simp] theorem pairEq_typed (e f:Edge) : pairEq (encEdge e) (encEdge f)=true ↔ e=f := by
++  simp [pairEq,eqB,Prod.ext_iff]
++@[simp] theorem pairSeparate_typed (e f:Edge) : pairSeparate (encEdge e) (encEdge f)=true ↔ e.1≠f.1 ∧ e.2≠f.2 := by
++  simp [pairSeparate,eqB]
++
++theorem hasEdge_typed (es:Graph)(e:Edge) :
++    anyN (fun i=>pairEq (get (.tuple (encEdges es)) i) (encEdge e)) (encEdges es).length=true ↔ e∈es := by
++  rw [anyArray_iff (encEdges es) (fun v=>pairEq v (encEdge e))]
++  constructor
++  · rintro ⟨v,hv,hp⟩
++    obtain ⟨f,hf,rfl⟩:=List.mem_map.1 hv
++    obtain rfl: f=e := (pairEq_typed f e).1 hp
++    exact hf
++  · intro h;exact ⟨encEdge e,List.mem_map.2 ⟨e,h,rfl⟩,(pairEq_typed e e).2 rfl⟩
++
++theorem hasNat_typed (ns:List Nat)(a:Nat) :
++    anyN (fun i=>eqB (get (.tuple (encNats ns)) i) (.nat a)) (encNats ns).length=true ↔ a∈ns := by
++  rw [anyArray_iff (encNats ns) (fun v=>eqB v (.nat a))]
++  constructor
++  · rintro ⟨v,hv,hp⟩
++    obtain ⟨n,hn,rfl⟩:=List.mem_map.1 hv
++    obtain rfl:n=a := (eq_nat_bool n a).1 hp
++    exact hn
++  · intro h;exact ⟨.nat a,List.mem_map.2 ⟨a,h,rfl⟩,(eq_nat_bool a a).2 rfl⟩
++
++end LoomE4.MatchingShelf
+diff --git a/reference/lean/E4-shelf/Shelf4/Matching/Certificate.lean b/reference/lean/E4-shelf/Shelf4/Matching/Certificate.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Matching/Certificate.lean
+@@ -0,0 +1,116 @@
++import Shelf4.Matching.Model
++import Shelf4.Matching.Verify
++namespace LoomE4.MatchingShelf
++open LoomE4 Matching15
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++
++theorem matchN_iff (g m:Value)(ng nm:Nat) :
++    matchN g m ng nm=true ↔ ∀ j,j<nm →
++      anyN (fun i=>pairEq (get g i) (get m j)) ng=true ∧
++      ∀ i,i<j → pairSeparate (get m i) (get m j)=true := by
++  induction nm with
++  | zero=>simp [matchN]
++  | succ n ih=>
++    simp only [matchN,Bool.and_eq_true,allN_iff,ih]
++    constructor
++    · rintro ⟨hm,hs,hr⟩ j hj
++      by_cases h:j=n
++      · subst j;exact ⟨hm,hs⟩
++      · exact hr j (by omega)
++    · intro h;exact ⟨(h n (by omega)).1,(h n (by omega)).2,fun j hj=>h j (by omega)⟩
++
++theorem coverN_iff (g ls rs:Value)(nl nr ng:Nat) :
++    coverN g ls rs nl nr ng=true ↔ ∀ j,j<ng →
++      anyN (fun i=>eqB (get ls i) (get (get g j) 0)) nl=true ∨
++      anyN (fun i=>eqB (get rs i) (get (get g j) 1)) nr=true := by
++  induction ng with
++  | zero=>simp [coverN]
++  | succ n ih=>
++    simp only [coverN,Bool.and_eq_true,Bool.or_eq_true,ih]
++    constructor
++    · rintro ⟨hm,hr⟩ j hj
++      by_cases h:j=n
++      · subst j; exact hm
++      · exact hr j (by omega)
++    · intro h;exact ⟨h n (by omega),fun j hj=>h j (by omega)⟩
++
++@[simp] theorem get_encEdge (xs:Graph)(i:Nat)(h:i<xs.length) :
++    get (.tuple (encEdges xs)) i=encEdge xs[i] := by
++  have hh:i<(encEdges xs).length := by simpa [encEdges] using h
++  rw [get_inside _ _ hh]
++  simp [encEdges]
++
++theorem matching_typed (es ms:Graph) :
++    matchN (.tuple (encEdges es)) (.tuple (encEdges ms)) (encEdges es).length (encEdges ms).length=true
++      ↔ Matching es ms := by
++  rw [matchN_iff]
++  have hel:(encEdges es).length=es.length:=by simp [encEdges]
++  have hml:(encEdges ms).length=ms.length:=by simp [encEdges]
++  rw [hel,hml]
++  constructor
++  · intro h
++    refine ⟨?_,?_,?_⟩
++    · intro e he
++      obtain ⟨j,hj,rfl⟩:=List.mem_iff_getElem.1 he
++      have hh: anyN (fun i=>pairEq (get (.tuple (encEdges es)) i) (encEdge ms[j])) (encEdges es).length=true := by
++        simpa only [get_encEdge ms j hj,hel] using (h j hj).1
++      exact (hasEdge_typed es ms[j]).1 hh
++    · rw [List.nodup_iff_pairwise_ne,List.pairwise_iff_getElem]
++      intro i j hi hj hij
++      have hh:= (h j (by simpa using hj)).2 i hij
++      have hi':i<ms.length:=by simpa using hi
++      have hj':j<ms.length:=by simpa using hj
++      have hs:(ms[i].1≠ms[j].1)∧(ms[i].2≠ms[j].2) :=
++        (pairSeparate_typed _ _).1 (by simpa only [get_encEdge ms i hi',get_encEdge ms j hj'] using hh)
++      simpa only [List.getElem_map] using hs.1
++    · rw [List.nodup_iff_pairwise_ne,List.pairwise_iff_getElem]
++      intro i j hi hj hij
++      have hh:= (h j (by simpa using hj)).2 i hij
++      have hi':i<ms.length:=by simpa using hi
++      have hj':j<ms.length:=by simpa using hj
++      have hs:(ms[i].1≠ms[j].1)∧(ms[i].2≠ms[j].2) :=
++        (pairSeparate_typed _ _).1 (by simpa only [get_encEdge ms i hi',get_encEdge ms j hj'] using hh)
++      simpa only [List.getElem_map] using hs.2
++  · rintro ⟨hm,hl,hr⟩ j hj
++    constructor
++    · have hh := (hasEdge_typed es ms[j]).2 (hm _ (List.getElem_mem hj))
++      simpa only [get_encEdge ms j hj,hel] using hh
++    · intro i hij
++      have hi:i<ms.length:=by omega
++      rw [List.nodup_iff_pairwise_ne,List.pairwise_iff_getElem] at hl hr
++      have hli := hl i j (by simpa using hi) (by simpa using hj) hij
++      have hri := hr i j (by simpa using hi) (by simpa using hj) hij
++      rw [List.getElem_map, List.getElem_map] at hli hri
++      have hh : pairSeparate (encEdge ms[i]) (encEdge ms[j])=true :=
++        (pairSeparate_typed _ _).2 ⟨hli,hri⟩
++      simpa only [get_encEdge ms i hi,get_encEdge ms j hj] using hh
++
++theorem covered_typed (es:Graph)(ls rs:List Nat) :
++    coverN (.tuple (encEdges es)) (.tuple (encNats ls)) (.tuple (encNats rs))
++      (encNats ls).length (encNats rs).length (encEdges es).length=true ↔ Cover es ls rs := by
++  rw [coverN_iff]
++  constructor
++  · intro h e he
++    obtain ⟨j,hj,rfl⟩:=List.mem_iff_getElem.1 he
++    have hh := h j (by simpa [encEdges] using hj)
++    rw [get_encEdge es j hj,encEdge_get0,encEdge_get1,hasNat_typed,hasNat_typed] at hh
++    exact hh
++  · intro h j hj
++    have hj':j<es.length:=by simpa [encEdges] using hj
++    rw [get_encEdge es j hj',encEdge_get0,encEdge_get1,hasNat_typed,hasNat_typed]
++    exact h _ (List.getElem_mem hj')
++
++def CertGood (l r:Nat)(es ms:Graph)(ls rs:List Nat) : Prop :=
++  EdgeRange l r es ∧ EdgeRange l r ms ∧ VertexRange l ls ∧ VertexRange r rs ∧
++  Matching es ms ∧ Cover es ls rs ∧ ms.length=ls.length+rs.length
++
++theorem verify_typed (l r:Nat)(es ms:Graph)(ls rs:List Nat) :
++    validB (.nat l) (.nat r) (encEdges es) (encEdges ms) (encNats ls) (encNats rs)=true ↔ CertGood l r es ms ls rs := by
++  rw [validB]
++  simp only [Bool.and_eq_true]
++  rw [allEdges_typed,allEdges_typed,allRange_typed,allRange_typed,matching_typed,covered_typed,eq_nat_bool]
++  simp [CertGood,encEdges,encNats]
++
++end LoomE4.MatchingShelf
+diff --git a/reference/lean/E4-shelf/Shelf4/Matching/Whole.lean b/reference/lean/E4-shelf/Shelf4/Matching/Whole.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Matching/Whole.lean
+@@ -0,0 +1,127 @@
++import Shelf4.Matching.Certificate
++namespace LoomE4.MatchingShelf
++open LoomE4 Matching15 MatchingGenerated
++set_option maxRecDepth 100000
++set_option maxHeartbeats 10000000
++set_option linter.unusedSimpArgs false
++
++theorem eqSelf_iff (v:Value) : eqB v v=true ↔ ∃ n,v=.nat n := by
++  cases v <;> simp [eqB]
++theorem lengthSelf_iff (v:Value) :
++    eqB (lengthEvent v).2 (lengthEvent v).2=true ↔ ∃ xs,v=.tuple xs := by
++  cases v <;> simp [lengthEvent,eqB,Value.none]
++
++@[simp] theorem length_tuple (xs:List Value) : (lengthEvent (.tuple xs)).2=.nat xs.length := rfl
++theorem length_exists_tuple (v:Value) : (∃ n,(lengthEvent v).2=.nat n) ↔ ∃ xs,v=.tuple xs := by
++  cases v <;> simp [lengthEvent,Value.none]
++
++theorem fields6 (xs:List Value)(h:xs.length=6) :
++    ∃ a b c d e f,xs=[a,b,c,d,e,f] := by
++  cases xs with
++  | nil=>simp at h
++  | cons a xs=>cases xs with
++    | nil=>simp at h
++    | cons b xs=>cases xs with
++      | nil=>simp at h
++      | cons c xs=>cases xs with
++        | nil=>simp at h
++        | cons d xs=>cases xs with
++          | nil=>simp at h
++          | cons e xs=>cases xs with
++            | nil=>simp at h
++            | cons f xs=>
++              have hz:xs.length=0:=by simp only [List.length_cons] at h;omega
++              obtain rfl:=List.length_eq_zero_iff.1 hz
++              exact ⟨a,b,c,d,e,f,rfl⟩
++
++theorem shape_iff (x:Value) : shape x=true ↔
++    ∃ l r:Nat,∃ g m ls rs:List Value,x=.tuple [.nat l,.nat r,.tuple g,.tuple m,.tuple ls,.tuple rs] := by
++  constructor
++  · intro h
++    have hs : eqB (size x) (.nat 6)=true := by
++      simp only [shape,Bool.and_eq_true] at h
++      exact h.1
++    cases x with
++    | nat n=>simp [size,lengthEvent,eqB,Value.none] at hs
++    | case c j v=>simp [size,lengthEvent,eqB,Value.none] at hs
++    | tuple xs=>
++      have hl : xs.length=6 := by simpa [size,lengthEvent,eqB] using hs
++      obtain ⟨a,b,c,d,e,f,rfl⟩:=fields6 xs hl
++      have hh : (∃ n,a=.nat n) ∧ (∃ n,b=.nat n) ∧ (∃ vs,c=.tuple vs) ∧ (∃ vs,d=.tuple vs) ∧
++          (∃ vs,e=.tuple vs) ∧ (∃ vs,f=.tuple vs) := by
++        simp only [shape,size,get,getEvent,length_tuple,List.getElem?_cons_zero,List.getElem?_cons_succ,
++          Bool.and_eq_true,lengthSelf_iff,eqSelf_iff,length_exists_tuple,eq_nat_bool,List.length_cons,List.length_nil,Nat.reduceAdd,true_and] at h
++        simpa using h
++      obtain ⟨⟨l,rfl⟩,⟨r,rfl⟩,⟨gs,rfl⟩,⟨ms,rfl⟩,⟨ls,rfl⟩,⟨rs,rfl⟩⟩:=hh
++      exact ⟨l,r,gs,ms,ls,rs,rfl⟩
++  · rintro ⟨l,r,g,m,ls,rs,rfl⟩
++    simp [shape,size,get,getEvent,lengthEvent,eqB]
++
++def input (l r:Nat)(g m:Graph)(ls rs:List Nat) : Value :=
++    .tuple [.nat l,.nat r,.tuple (encEdges g),.tuple (encEdges m),.tuple (encNats ls),.tuple (encNats rs)]
++
++theorem value_yes (x:Value) : program.value 0 [x]=some (.nat 1) ↔
++    ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs := by
++  rw [main_step]
++  constructor
++  · intro h
++    cases hs:shape x with
++    | false=>simp [hs] at h
++    | true=>
++      obtain ⟨l,r,g,m,ls,rs,rfl⟩:=(shape_iff x).1 hs
++      simp only [hs,ite_true] at h
++      change program.value 1 [.nat l,.nat r,.tuple g,.tuple m,.tuple ls,.tuple rs]=some (.nat 1) at h
++      rw [verify_mean] at h
++      have hv:validB (.nat l) (.nat r) g m ls rs=true := by
++        cases hh:validB (.nat l) (.nat r) g m ls rs <;> simp_all [flag]
++      have hh:=hv
++      simp only [validB,Bool.and_eq_true] at hh
++      obtain ⟨hg,hm,hl,hr,_⟩:=hh
++      obtain ⟨es,rfl,he⟩:=allEdges_extract g l r hg
++      obtain ⟨ms,rfl,hm'⟩:=allEdges_extract m l r hm
++      obtain ⟨as,rfl,ha⟩:=allRange_extract ls l hl
++      obtain ⟨bs,rfl,hb⟩:=allRange_extract rs r hr
++      exact ⟨l,r,es,ms,as,bs,rfl,(verify_typed l r es ms as bs).1 hv⟩
++  · rintro ⟨l,r,g,m,ls,rs,rfl,hc⟩
++    have hs:shape (input l r g m ls rs)=true := (shape_iff _).2 ⟨l,r,_,_,_,_,rfl⟩
++    simp only [hs,ite_true]
++    change program.value 1 [.nat l,.nat r,.tuple (encEdges g),.tuple (encEdges m),.tuple (encNats ls),.tuple (encNats rs)]=some (.nat 1)
++    rw [verify_mean,(verify_typed _ _ _ _ _ _).2 hc];rfl
++
++theorem ordinaryYes {x σ k o} (h:Runs program σ x k o) (hr:o.result=.returned (.nat 1)) :
++    ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,
++        x=input l r g m ls rs ∧ CertGood l r g m ls rs ∧ Maximum g m := by
++  obtain ⟨l,r,g,m,ls,rs,hx,hc⟩:=(value_yes x).1 (value_of_run h hr)
++  exact ⟨l,r,g,m,ls,rs,hx,hc,optimal hc.2.2.2.2.1 hc.2.2.2.2.2.1 hc.2.2.2.2.2.2⟩
++
++theorem yes_iff_price (x:Value) :
++    (∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs) ↔
++      ∃ p,Returns program x (.nat 1) p ∧ ∀ q,Returns program x (.nat 1) q → q=p := by
++  rw [←value_yes]
++  constructor
++  · intro hv
++    obtain ⟨p,hp⟩:=returns_of_value (P:=program) hv
++    exact ⟨p,hp,fun q hq=>(Returns.unique hq hp).2⟩
++  · rintro ⟨p,hp,_⟩
++    obtain ⟨o,ho,_,hr,_⟩:=hp p
++    exact value_of_run ho (hr ⟨Nat.le_refl _,Nat.le_refl _⟩).1
++theorem value_total (x:Value) : ∃ b:Bool,program.value 0 [x]=some (flag b) := by
++  rw [main_step]
++  cases hs:shape x with
++  | false=>exact ⟨false,rfl⟩
++  | true=>
++    obtain ⟨l,r,g,m,ls,rs,rfl⟩:=(shape_iff x).1 hs
++    simp only [hs,ite_true]
++    exact ⟨validB (.nat l) (.nat r) g m ls rs,verify_mean _ _ _ _ _ _⟩
++
++theorem ordinaryNo {x σ k o} (h:Runs program σ x k o) (hr:o.result=.returned (.nat 0)) :
++    ¬ ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs := by
++  intro hc
++  have hv:program.value 0 [x]=some (.nat 0):=value_of_run h hr
++  have hy:program.value 0 [x]=some (.nat 1):=(value_yes x).2 hc
++  rw [hv] at hy;cases hy
++#print axioms value_total
++#print axioms ordinaryNo
++#print axioms ordinaryYes
++#print axioms yes_iff_price
++end LoomE4.MatchingShelf
+diff --git a/reference/lean/E4-shelf/Shelf4/Matching/NoPrice.lean b/reference/lean/E4-shelf/Shelf4/Matching/NoPrice.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Matching/NoPrice.lean
+@@ -0,0 +1,19 @@
++import Shelf4.Matching.Whole
++namespace LoomE4.MatchingShelf
++open LoomE4 Matching15 MatchingGenerated
++theorem no_iff_price (x:Value) :
++    (¬ ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs) ↔
++      ∃ p,Returns program x (.nat 0) p ∧ ∀ q,Returns program x (.nat 0) q → q=p := by
++  constructor
++  · intro hn
++    obtain ⟨b,hb⟩:=value_total x
++    cases b with
++    | true=>exact (hn ((value_yes x).1 hb)).elim
++    | false=>
++      obtain ⟨p,hp⟩:=returns_of_value (P:=program) hb
++      exact ⟨p,hp,fun q hq=>(Returns.unique hq hp).2⟩
++  · rintro ⟨p,hp,_⟩
++    obtain ⟨o,ho,_,hr,_⟩:=hp p
++    exact ordinaryNo ho (hr ⟨Nat.le_refl _,Nat.le_refl _⟩).1
++#print axioms no_iff_price
++end LoomE4.MatchingShelf

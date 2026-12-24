@@ -1,0 +1,1380 @@
+'LoomE4.MatchingShelf.Cost.eqCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.MatchingShelf.Cost.ltCost' depends on axioms: [propext, Quot.sound]
+'LoomE4.MatchingShelf.Cost.hasNatCompute' depends on axioms: [propext, Classical.choice, Quot.sound]
+q0591/cost-author/Cost.lean:189:36: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.86 = ?m.86
+but is expected to have type
+  analyse [x, Value.nat 0, l, r] ?m.76 ?m.77 ?m.78 (primEvent PrimOp.compare (Value.nat 0) (Value.nat 0)).snd =
+    some
+      (Control.eval [Value.empty, x, Value.nat 0, l, r]
+        (Expr.lit { definition := "allEdges", occurrence := "s4" } (Value.nat 1)))
+in the application
+  computes_caseOf h_s1 rfl
+q0591/cost-author/Cost.lean:215:37: error: unsolved goals
+x l r : Value
+n : Nat
+ih :
+  Computes program [x, Value.nat n, l, r] body_allEdges (flag (allN (fun i => edgeOK (get x i) l r) n))
+    (allEdgesPrice x l r n)
+h_s2 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s2" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s3 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.lit { definition := "allEdges", occurrence := "s3" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s1 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.prim { definition := "allEdges", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "allEdges", occurrence := "s2" } 1)
+      (Expr.lit { definition := "allEdges", occurrence := "s3" } (Value.nat 0)))
+    (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).fst.price)
+h_s8 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s8" } 0) x
+    localQuote.price
+h_s10 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s10" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s11 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.lit { definition := "allEdges", occurrence := "s11" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s9 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.prim { definition := "allEdges", occurrence := "s9" } PrimOp.sub
+      (Expr.loc { definition := "allEdges", occurrence := "s10" } 1)
+      (Expr.lit { definition := "allEdges", occurrence := "s11" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s7 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.get { definition := "allEdges", occurrence := "s7" }
+      (Expr.loc { definition := "allEdges", occurrence := "s8" } 0)
+      (Expr.prim { definition := "allEdges", occurrence := "s9" } PrimOp.sub
+        (Expr.loc { definition := "allEdges", occurrence := "s10" } 1)
+        (Expr.lit { definition := "allEdges", occurrence := "s11" } (Value.nat 1))))
+    (getEvent x (Value.nat n)).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+      (getEvent x (Value.nat n)).fst.price)
+h_s12 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s12" } 2) l
+    localQuote.price
+h_s13 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s13" } 3) r
+    localQuote.price
+h_s6 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.call { definition := "allEdges", occurrence := "s6" } 6
+      [Expr.get { definition := "allEdges", occurrence := "s7" }
+          (Expr.loc { definition := "allEdges", occurrence := "s8" } 0)
+          (Expr.prim { definition := "allEdges", occurrence := "s9" } PrimOp.sub
+            (Expr.loc { definition := "allEdges", occurrence := "s10" } 1)
+            (Expr.lit { definition := "allEdges", occurrence := "s11" } (Value.nat 1))),
+        Expr.loc { definition := "allEdges", occurrence := "s12" } 2,
+        Expr.loc { definition := "allEdges", occurrence := "s13" } 3])
+    (flag (edgeOK (get x n) l r))
+    (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+            (getEvent x (Value.nat n)).fst.price +
+          (localQuote.price + localQuote.price) +
+        callQuote.price +
+      edgeOKPrice (get x n) l r)
+h_s15 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s15" } 0) x
+    localQuote.price
+h_s17 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s17" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s18 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.lit { definition := "allEdges", occurrence := "s18" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s16 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.prim { definition := "allEdges", occurrence := "s16" } PrimOp.sub
+      (Expr.loc { definition := "allEdges", occurrence := "s17" } 1)
+      (Expr.lit { definition := "allEdges", occurrence := "s18" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s19 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s19" } 2) l
+    localQuote.price
+h_s20 :
+  Computes program [x, Value.nat (n + 1), l, r] (Expr.loc { definition := "allEdges", occurrence := "s20" } 3) r
+    localQuote.price
+h_s14 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.call { definition := "allEdges", occurrence := "s14" } 7
+      [Expr.loc { definition := "allEdges", occurrence := "s15" } 0,
+        Expr.prim { definition := "allEdges", occurrence := "s16" } PrimOp.sub
+          (Expr.loc { definition := "allEdges", occurrence := "s17" } 1)
+          (Expr.lit { definition := "allEdges", occurrence := "s18" } (Value.nat 1)),
+        Expr.loc { definition := "allEdges", occurrence := "s19" } 2,
+        Expr.loc { definition := "allEdges", occurrence := "s20" } 3])
+    (flag (allN (fun i => edgeOK (get x i) l r) n))
+    (localQuote.price +
+          (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+            (localQuote.price + localQuote.price)) +
+        callQuote.price +
+      allEdgesPrice x l r n)
+h_s5 :
+  Computes program [x, Value.nat (n + 1), l, r]
+    (Expr.prim { definition := "allEdges", occurrence := "s5" } PrimOp.band
+      (Expr.call { definition := "allEdges", occurrence := "s6" } 6
+        [Expr.get { definition := "allEdges", occurrence := "s7" }
+            (Expr.loc { definition := "allEdges", occurrence := "s8" } 0)
+            (Expr.prim { definition := "allEdges", occurrence := "s9" } PrimOp.sub
+              (Expr.loc { definition := "allEdges", occurrence := "s10" } 1)
+              (Expr.lit { definition := "allEdges", occurrence := "s11" } (Value.nat 1))),
+          Expr.loc { definition := "allEdges", occurrence := "s12" } 2,
+          Expr.loc { definition := "allEdges", occurrence := "s13" } 3])
+      (Expr.call { definition := "allEdges", occurrence := "s14" } 7
+        [Expr.loc { definition := "allEdges", occurrence := "s15" } 0,
+          Expr.prim { definition := "allEdges", occurrence := "s16" } PrimOp.sub
+            (Expr.loc { definition := "allEdges", occurrence := "s17" } 1)
+            (Expr.lit { definition := "allEdges", occurrence := "s18" } (Value.nat 1)),
+          Expr.loc { definition := "allEdges", occurrence := "s19" } 2,
+          Expr.loc { definition := "allEdges", occurrence := "s20" } 3]))
+    (flag (edgeOK (get x n) l r && allN (fun i => edgeOK (get x i) l r) n))
+    (localQuote.price +
+                  (localQuote.price + literalQuote.price +
+                    (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                (getEvent x (Value.nat n)).fst.price +
+              (localQuote.price + localQuote.price) +
+            callQuote.price +
+          edgeOKPrice (get x n) l r +
+        (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+                (localQuote.price + localQuote.price)) +
+            callQuote.price +
+          allEdgesPrice x l r n) +
+      (primEvent PrimOp.band (flag (edgeOK (get x n) l r)) (flag (allN (fun i => edgeOK (get x i) l r) n))).fst.price)
+⊢ (if { name := "order", count := 3 } = ?m.478 then
+      match findArm 2 ?m.479, ?m.480 with
+      | some e, x_1 => some (Control.eval [Value.empty, x, Value.nat (n + 1), l, r] e)
+      | none, some e => some (Control.eval [x, Value.nat (n + 1), l, r] e)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval [x, Value.nat (n + 1), l, r]
+        (Expr.prim { definition := "allEdges", occurrence := "s5" } PrimOp.band
+          (Expr.call { definition := "allEdges", occurrence := "s6" } 6
+            [Expr.get { definition := "allEdges", occurrence := "s7" }
+                (Expr.loc { definition := "allEdges", occurrence := "s8" } 0)
+                (Expr.prim { definition := "allEdges", occurrence := "s9" } PrimOp.sub
+                  (Expr.loc { definition := "allEdges", occurrence := "s10" } 1)
+                  (Expr.lit { definition := "allEdges", occurrence := "s11" } (Value.nat 1))),
+              Expr.loc { definition := "allEdges", occurrence := "s12" } 2,
+              Expr.loc { definition := "allEdges", occurrence := "s13" } 3])
+          (Expr.call { definition := "allEdges", occurrence := "s14" } 7
+            [Expr.loc { definition := "allEdges", occurrence := "s15" } 0,
+              Expr.prim { definition := "allEdges", occurrence := "s16" } PrimOp.sub
+                (Expr.loc { definition := "allEdges", occurrence := "s17" } 1)
+                (Expr.lit { definition := "allEdges", occurrence := "s18" } (Value.nat 1)),
+              Expr.loc { definition := "allEdges", occurrence := "s19" } 2,
+              Expr.loc { definition := "allEdges", occurrence := "s20" } 3])))
+q0591/cost-author/Cost.lean:230:36: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.81 = ?m.81
+but is expected to have type
+  analyse [x, Value.nat 0, a] ?m.71 ?m.72 ?m.73 (primEvent PrimOp.compare (Value.nat 0) (Value.nat 0)).snd =
+    some
+      (Control.eval [Value.empty, x, Value.nat 0, a]
+        (Expr.lit { definition := "allRange", occurrence := "s4" } (Value.nat 1)))
+in the application
+  computes_caseOf h_s1 rfl
+q0591/cost-author/Cost.lean:254:37: error: unsolved goals
+x a : Value
+n : Nat
+ih : Computes program [x, Value.nat n, a] body_allRange (flag (allN (fun i => ltB (get x i) a) n)) (allRangePrice x a n)
+h_s2 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "allRange", occurrence := "s2" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s3 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "allRange", occurrence := "s3" } (Value.nat 0))
+    (Value.nat 0) literalQuote.price
+h_s1 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "allRange", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "allRange", occurrence := "s2" } 1)
+      (Expr.lit { definition := "allRange", occurrence := "s3" } (Value.nat 0)))
+    (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).fst.price)
+h_s8 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "allRange", occurrence := "s8" } 0) x
+    localQuote.price
+h_s10 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "allRange", occurrence := "s10" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s11 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "allRange", occurrence := "s11" } (Value.nat 1))
+    (Value.nat 1) literalQuote.price
+h_s9 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "allRange", occurrence := "s9" } PrimOp.sub
+      (Expr.loc { definition := "allRange", occurrence := "s10" } 1)
+      (Expr.lit { definition := "allRange", occurrence := "s11" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s7 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.get { definition := "allRange", occurrence := "s7" }
+      (Expr.loc { definition := "allRange", occurrence := "s8" } 0)
+      (Expr.prim { definition := "allRange", occurrence := "s9" } PrimOp.sub
+        (Expr.loc { definition := "allRange", occurrence := "s10" } 1)
+        (Expr.lit { definition := "allRange", occurrence := "s11" } (Value.nat 1))))
+    (getEvent x (Value.nat n)).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+      (getEvent x (Value.nat n)).fst.price)
+h_s12 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "allRange", occurrence := "s12" } 2) a
+    localQuote.price
+h_s6 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.call { definition := "allRange", occurrence := "s6" } 5
+      [Expr.get { definition := "allRange", occurrence := "s7" }
+          (Expr.loc { definition := "allRange", occurrence := "s8" } 0)
+          (Expr.prim { definition := "allRange", occurrence := "s9" } PrimOp.sub
+            (Expr.loc { definition := "allRange", occurrence := "s10" } 1)
+            (Expr.lit { definition := "allRange", occurrence := "s11" } (Value.nat 1))),
+        Expr.loc { definition := "allRange", occurrence := "s12" } 2])
+    (flag (ltB (getEvent x (Value.nat n)).snd a))
+    (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+            (getEvent x (Value.nat n)).fst.price +
+          localQuote.price +
+        call +
+      scalarCost PrimOp.compare (getEvent x (Value.nat n)).snd a)
+h_s14 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "allRange", occurrence := "s14" } 0) x
+    localQuote.price
+h_s16 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "allRange", occurrence := "s16" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s17 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "allRange", occurrence := "s17" } (Value.nat 1))
+    (Value.nat 1) literalQuote.price
+h_s15 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "allRange", occurrence := "s15" } PrimOp.sub
+      (Expr.loc { definition := "allRange", occurrence := "s16" } 1)
+      (Expr.lit { definition := "allRange", occurrence := "s17" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s18 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "allRange", occurrence := "s18" } 2) a
+    localQuote.price
+h_s13 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.call { definition := "allRange", occurrence := "s13" } 8
+      [Expr.loc { definition := "allRange", occurrence := "s14" } 0,
+        Expr.prim { definition := "allRange", occurrence := "s15" } PrimOp.sub
+          (Expr.loc { definition := "allRange", occurrence := "s16" } 1)
+          (Expr.lit { definition := "allRange", occurrence := "s17" } (Value.nat 1)),
+        Expr.loc { definition := "allRange", occurrence := "s18" } 2])
+    (flag (allN (fun i => ltB (get x i) a) n))
+    (localQuote.price +
+          (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+            localQuote.price) +
+        callQuote.price +
+      allRangePrice x a n)
+h_s5 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "allRange", occurrence := "s5" } PrimOp.band
+      (Expr.call { definition := "allRange", occurrence := "s6" } 5
+        [Expr.get { definition := "allRange", occurrence := "s7" }
+            (Expr.loc { definition := "allRange", occurrence := "s8" } 0)
+            (Expr.prim { definition := "allRange", occurrence := "s9" } PrimOp.sub
+              (Expr.loc { definition := "allRange", occurrence := "s10" } 1)
+              (Expr.lit { definition := "allRange", occurrence := "s11" } (Value.nat 1))),
+          Expr.loc { definition := "allRange", occurrence := "s12" } 2])
+      (Expr.call { definition := "allRange", occurrence := "s13" } 8
+        [Expr.loc { definition := "allRange", occurrence := "s14" } 0,
+          Expr.prim { definition := "allRange", occurrence := "s15" } PrimOp.sub
+            (Expr.loc { definition := "allRange", occurrence := "s16" } 1)
+            (Expr.lit { definition := "allRange", occurrence := "s17" } (Value.nat 1)),
+          Expr.loc { definition := "allRange", occurrence := "s18" } 2]))
+    (flag (ltB (getEvent x (Value.nat n)).snd a && allN (fun i => ltB (get x i) a) n))
+    (localQuote.price +
+                  (localQuote.price + literalQuote.price +
+                    (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                (getEvent x (Value.nat n)).fst.price +
+              localQuote.price +
+            call +
+          scalarCost PrimOp.compare (getEvent x (Value.nat n)).snd a +
+        (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+                localQuote.price) +
+            callQuote.price +
+          allRangePrice x a n) +
+      (primEvent PrimOp.band (flag (ltB (getEvent x (Value.nat n)).snd a))
+            (flag (allN (fun i => ltB (get x i) a) n))).fst.price)
+⊢ (if { name := "order", count := 3 } = ?m.388 then
+      match findArm 2 ?m.389, ?m.390 with
+      | some e, x_1 => some (Control.eval [Value.empty, x, Value.nat (n + 1), a] e)
+      | none, some e => some (Control.eval [x, Value.nat (n + 1), a] e)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval [x, Value.nat (n + 1), a]
+        (Expr.prim { definition := "allRange", occurrence := "s5" } PrimOp.band
+          (Expr.call { definition := "allRange", occurrence := "s6" } 5
+            [Expr.get { definition := "allRange", occurrence := "s7" }
+                (Expr.loc { definition := "allRange", occurrence := "s8" } 0)
+                (Expr.prim { definition := "allRange", occurrence := "s9" } PrimOp.sub
+                  (Expr.loc { definition := "allRange", occurrence := "s10" } 1)
+                  (Expr.lit { definition := "allRange", occurrence := "s11" } (Value.nat 1))),
+              Expr.loc { definition := "allRange", occurrence := "s12" } 2])
+          (Expr.call { definition := "allRange", occurrence := "s13" } 8
+            [Expr.loc { definition := "allRange", occurrence := "s14" } 0,
+              Expr.prim { definition := "allRange", occurrence := "s15" } PrimOp.sub
+                (Expr.loc { definition := "allRange", occurrence := "s16" } 1)
+                (Expr.lit { definition := "allRange", occurrence := "s17" } (Value.nat 1)),
+              Expr.loc { definition := "allRange", occurrence := "s18" } 2])))
+q0591/cost-author/Cost.lean:269:36: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.81 = ?m.81
+but is expected to have type
+  analyse [x, Value.nat 0, a] ?m.71 ?m.72 ?m.73 (primEvent PrimOp.compare (Value.nat 0) (Value.nat 0)).snd =
+    some
+      (Control.eval [Value.empty, x, Value.nat 0, a]
+        (Expr.lit { definition := "hasEdge", occurrence := "s4" } (Value.nat 0)))
+in the application
+  computes_caseOf h_s1 rfl
+q0591/cost-author/Cost.lean:293:37: error: unsolved goals
+x a : Value
+n : Nat
+ih :
+  Computes program [x, Value.nat n, a] body_hasEdge (flag (anyN (fun i => pairEq (get x i) a) n)) (hasEdgePrice x a n)
+h_s2 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "hasEdge", occurrence := "s2" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s3 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "hasEdge", occurrence := "s3" } (Value.nat 0))
+    (Value.nat 0) literalQuote.price
+h_s1 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "hasEdge", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "hasEdge", occurrence := "s2" } 1)
+      (Expr.lit { definition := "hasEdge", occurrence := "s3" } (Value.nat 0)))
+    (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).fst.price)
+h_s8 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "hasEdge", occurrence := "s8" } 0) x
+    localQuote.price
+h_s10 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "hasEdge", occurrence := "s10" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s11 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "hasEdge", occurrence := "s11" } (Value.nat 1))
+    (Value.nat 1) literalQuote.price
+h_s9 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "hasEdge", occurrence := "s9" } PrimOp.sub
+      (Expr.loc { definition := "hasEdge", occurrence := "s10" } 1)
+      (Expr.lit { definition := "hasEdge", occurrence := "s11" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s7 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.get { definition := "hasEdge", occurrence := "s7" }
+      (Expr.loc { definition := "hasEdge", occurrence := "s8" } 0)
+      (Expr.prim { definition := "hasEdge", occurrence := "s9" } PrimOp.sub
+        (Expr.loc { definition := "hasEdge", occurrence := "s10" } 1)
+        (Expr.lit { definition := "hasEdge", occurrence := "s11" } (Value.nat 1))))
+    (getEvent x (Value.nat n)).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+      (getEvent x (Value.nat n)).fst.price)
+h_s12 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "hasEdge", occurrence := "s12" } 2) a
+    localQuote.price
+h_s6 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.call { definition := "hasEdge", occurrence := "s6" } 9
+      [Expr.get { definition := "hasEdge", occurrence := "s7" }
+          (Expr.loc { definition := "hasEdge", occurrence := "s8" } 0)
+          (Expr.prim { definition := "hasEdge", occurrence := "s9" } PrimOp.sub
+            (Expr.loc { definition := "hasEdge", occurrence := "s10" } 1)
+            (Expr.lit { definition := "hasEdge", occurrence := "s11" } (Value.nat 1))),
+        Expr.loc { definition := "hasEdge", occurrence := "s12" } 2])
+    (flag (pairEq (get x n) a))
+    (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+            (getEvent x (Value.nat n)).fst.price +
+          localQuote.price +
+        callQuote.price +
+      edgeEqPrice (get x n) a)
+h_s14 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "hasEdge", occurrence := "s14" } 0) x
+    localQuote.price
+h_s16 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "hasEdge", occurrence := "s16" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s17 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "hasEdge", occurrence := "s17" } (Value.nat 1))
+    (Value.nat 1) literalQuote.price
+h_s15 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "hasEdge", occurrence := "s15" } PrimOp.sub
+      (Expr.loc { definition := "hasEdge", occurrence := "s16" } 1)
+      (Expr.lit { definition := "hasEdge", occurrence := "s17" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s18 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "hasEdge", occurrence := "s18" } 2) a
+    localQuote.price
+h_s13 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.call { definition := "hasEdge", occurrence := "s13" } 11
+      [Expr.loc { definition := "hasEdge", occurrence := "s14" } 0,
+        Expr.prim { definition := "hasEdge", occurrence := "s15" } PrimOp.sub
+          (Expr.loc { definition := "hasEdge", occurrence := "s16" } 1)
+          (Expr.lit { definition := "hasEdge", occurrence := "s17" } (Value.nat 1)),
+        Expr.loc { definition := "hasEdge", occurrence := "s18" } 2])
+    (flag (anyN (fun i => pairEq (get x i) a) n))
+    (localQuote.price +
+          (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+            localQuote.price) +
+        callQuote.price +
+      hasEdgePrice x a n)
+h_s5 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "hasEdge", occurrence := "s5" } PrimOp.bor
+      (Expr.call { definition := "hasEdge", occurrence := "s6" } 9
+        [Expr.get { definition := "hasEdge", occurrence := "s7" }
+            (Expr.loc { definition := "hasEdge", occurrence := "s8" } 0)
+            (Expr.prim { definition := "hasEdge", occurrence := "s9" } PrimOp.sub
+              (Expr.loc { definition := "hasEdge", occurrence := "s10" } 1)
+              (Expr.lit { definition := "hasEdge", occurrence := "s11" } (Value.nat 1))),
+          Expr.loc { definition := "hasEdge", occurrence := "s12" } 2])
+      (Expr.call { definition := "hasEdge", occurrence := "s13" } 11
+        [Expr.loc { definition := "hasEdge", occurrence := "s14" } 0,
+          Expr.prim { definition := "hasEdge", occurrence := "s15" } PrimOp.sub
+            (Expr.loc { definition := "hasEdge", occurrence := "s16" } 1)
+            (Expr.lit { definition := "hasEdge", occurrence := "s17" } (Value.nat 1)),
+          Expr.loc { definition := "hasEdge", occurrence := "s18" } 2]))
+    (flag (pairEq (get x n) a || anyN (fun i => pairEq (get x i) a) n))
+    (localQuote.price +
+                  (localQuote.price + literalQuote.price +
+                    (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                (getEvent x (Value.nat n)).fst.price +
+              localQuote.price +
+            callQuote.price +
+          edgeEqPrice (get x n) a +
+        (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+                localQuote.price) +
+            callQuote.price +
+          hasEdgePrice x a n) +
+      (primEvent PrimOp.bor (flag (pairEq (get x n) a)) (flag (anyN (fun i => pairEq (get x i) a) n))).fst.price)
+⊢ (if { name := "order", count := 3 } = ?m.408 then
+      match findArm 2 ?m.409, ?m.410 with
+      | some e, x_1 => some (Control.eval [Value.empty, x, Value.nat (n + 1), a] e)
+      | none, some e => some (Control.eval [x, Value.nat (n + 1), a] e)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval [x, Value.nat (n + 1), a]
+        (Expr.prim { definition := "hasEdge", occurrence := "s5" } PrimOp.bor
+          (Expr.call { definition := "hasEdge", occurrence := "s6" } 9
+            [Expr.get { definition := "hasEdge", occurrence := "s7" }
+                (Expr.loc { definition := "hasEdge", occurrence := "s8" } 0)
+                (Expr.prim { definition := "hasEdge", occurrence := "s9" } PrimOp.sub
+                  (Expr.loc { definition := "hasEdge", occurrence := "s10" } 1)
+                  (Expr.lit { definition := "hasEdge", occurrence := "s11" } (Value.nat 1))),
+              Expr.loc { definition := "hasEdge", occurrence := "s12" } 2])
+          (Expr.call { definition := "hasEdge", occurrence := "s13" } 11
+            [Expr.loc { definition := "hasEdge", occurrence := "s14" } 0,
+              Expr.prim { definition := "hasEdge", occurrence := "s15" } PrimOp.sub
+                (Expr.loc { definition := "hasEdge", occurrence := "s16" } 1)
+                (Expr.lit { definition := "hasEdge", occurrence := "s17" } (Value.nat 1)),
+              Expr.loc { definition := "hasEdge", occurrence := "s18" } 2])))
+q0591/cost-author/Cost.lean:308:36: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.81 = ?m.81
+but is expected to have type
+  analyse [x, Value.nat 0, a] ?m.71 ?m.72 ?m.73 (primEvent PrimOp.compare (Value.nat 0) (Value.nat 0)).snd =
+    some
+      (Control.eval [Value.empty, x, Value.nat 0, a]
+        (Expr.lit { definition := "separate", occurrence := "s4" } (Value.nat 1)))
+in the application
+  computes_caseOf h_s1 rfl
+q0591/cost-author/Cost.lean:332:37: error: unsolved goals
+x a : Value
+n : Nat
+ih :
+  Computes program [x, Value.nat n, a] body_separate (flag (allN (fun i => pairSeparate (get x i) a) n))
+    (separatePrice x a n)
+h_s2 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "separate", occurrence := "s2" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s3 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "separate", occurrence := "s3" } (Value.nat 0))
+    (Value.nat 0) literalQuote.price
+h_s1 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "separate", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "separate", occurrence := "s2" } 1)
+      (Expr.lit { definition := "separate", occurrence := "s3" } (Value.nat 0)))
+    (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).fst.price)
+h_s8 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "separate", occurrence := "s8" } 0) x
+    localQuote.price
+h_s10 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "separate", occurrence := "s10" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s11 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "separate", occurrence := "s11" } (Value.nat 1))
+    (Value.nat 1) literalQuote.price
+h_s9 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "separate", occurrence := "s9" } PrimOp.sub
+      (Expr.loc { definition := "separate", occurrence := "s10" } 1)
+      (Expr.lit { definition := "separate", occurrence := "s11" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s7 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.get { definition := "separate", occurrence := "s7" }
+      (Expr.loc { definition := "separate", occurrence := "s8" } 0)
+      (Expr.prim { definition := "separate", occurrence := "s9" } PrimOp.sub
+        (Expr.loc { definition := "separate", occurrence := "s10" } 1)
+        (Expr.lit { definition := "separate", occurrence := "s11" } (Value.nat 1))))
+    (getEvent x (Value.nat n)).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+      (getEvent x (Value.nat n)).fst.price)
+h_s12 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "separate", occurrence := "s12" } 2) a
+    localQuote.price
+h_s6 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.call { definition := "separate", occurrence := "s6" } 10
+      [Expr.get { definition := "separate", occurrence := "s7" }
+          (Expr.loc { definition := "separate", occurrence := "s8" } 0)
+          (Expr.prim { definition := "separate", occurrence := "s9" } PrimOp.sub
+            (Expr.loc { definition := "separate", occurrence := "s10" } 1)
+            (Expr.lit { definition := "separate", occurrence := "s11" } (Value.nat 1))),
+        Expr.loc { definition := "separate", occurrence := "s12" } 2])
+    (flag (pairSeparate (get x n) a))
+    (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+            (getEvent x (Value.nat n)).fst.price +
+          localQuote.price +
+        callQuote.price +
+      edgeSeparatePrice (get x n) a)
+h_s14 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "separate", occurrence := "s14" } 0) x
+    localQuote.price
+h_s16 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "separate", occurrence := "s16" } 1)
+    (Value.nat (n + 1)) localQuote.price
+h_s17 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.lit { definition := "separate", occurrence := "s17" } (Value.nat 1))
+    (Value.nat 1) literalQuote.price
+h_s15 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "separate", occurrence := "s15" } PrimOp.sub
+      (Expr.loc { definition := "separate", occurrence := "s16" } 1)
+      (Expr.lit { definition := "separate", occurrence := "s17" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s18 :
+  Computes program [x, Value.nat (n + 1), a] (Expr.loc { definition := "separate", occurrence := "s18" } 2) a
+    localQuote.price
+h_s13 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.call { definition := "separate", occurrence := "s13" } 12
+      [Expr.loc { definition := "separate", occurrence := "s14" } 0,
+        Expr.prim { definition := "separate", occurrence := "s15" } PrimOp.sub
+          (Expr.loc { definition := "separate", occurrence := "s16" } 1)
+          (Expr.lit { definition := "separate", occurrence := "s17" } (Value.nat 1)),
+        Expr.loc { definition := "separate", occurrence := "s18" } 2])
+    (flag (allN (fun i => pairSeparate (get x i) a) n))
+    (localQuote.price +
+          (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+            localQuote.price) +
+        callQuote.price +
+      separatePrice x a n)
+h_s5 :
+  Computes program [x, Value.nat (n + 1), a]
+    (Expr.prim { definition := "separate", occurrence := "s5" } PrimOp.band
+      (Expr.call { definition := "separate", occurrence := "s6" } 10
+        [Expr.get { definition := "separate", occurrence := "s7" }
+            (Expr.loc { definition := "separate", occurrence := "s8" } 0)
+            (Expr.prim { definition := "separate", occurrence := "s9" } PrimOp.sub
+              (Expr.loc { definition := "separate", occurrence := "s10" } 1)
+              (Expr.lit { definition := "separate", occurrence := "s11" } (Value.nat 1))),
+          Expr.loc { definition := "separate", occurrence := "s12" } 2])
+      (Expr.call { definition := "separate", occurrence := "s13" } 12
+        [Expr.loc { definition := "separate", occurrence := "s14" } 0,
+          Expr.prim { definition := "separate", occurrence := "s15" } PrimOp.sub
+            (Expr.loc { definition := "separate", occurrence := "s16" } 1)
+            (Expr.lit { definition := "separate", occurrence := "s17" } (Value.nat 1)),
+          Expr.loc { definition := "separate", occurrence := "s18" } 2]))
+    (flag (pairSeparate (get x n) a && allN (fun i => pairSeparate (get x i) a) n))
+    (localQuote.price +
+                  (localQuote.price + literalQuote.price +
+                    (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                (getEvent x (Value.nat n)).fst.price +
+              localQuote.price +
+            callQuote.price +
+          edgeSeparatePrice (get x n) a +
+        (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+                localQuote.price) +
+            callQuote.price +
+          separatePrice x a n) +
+      (primEvent PrimOp.band (flag (pairSeparate (get x n) a))
+            (flag (allN (fun i => pairSeparate (get x i) a) n))).fst.price)
+⊢ (if { name := "order", count := 3 } = ?m.408 then
+      match findArm 2 ?m.409, ?m.410 with
+      | some e, x_1 => some (Control.eval [Value.empty, x, Value.nat (n + 1), a] e)
+      | none, some e => some (Control.eval [x, Value.nat (n + 1), a] e)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval [x, Value.nat (n + 1), a]
+        (Expr.prim { definition := "separate", occurrence := "s5" } PrimOp.band
+          (Expr.call { definition := "separate", occurrence := "s6" } 10
+            [Expr.get { definition := "separate", occurrence := "s7" }
+                (Expr.loc { definition := "separate", occurrence := "s8" } 0)
+                (Expr.prim { definition := "separate", occurrence := "s9" } PrimOp.sub
+                  (Expr.loc { definition := "separate", occurrence := "s10" } 1)
+                  (Expr.lit { definition := "separate", occurrence := "s11" } (Value.nat 1))),
+              Expr.loc { definition := "separate", occurrence := "s12" } 2])
+          (Expr.call { definition := "separate", occurrence := "s13" } 12
+            [Expr.loc { definition := "separate", occurrence := "s14" } 0,
+              Expr.prim { definition := "separate", occurrence := "s15" } PrimOp.sub
+                (Expr.loc { definition := "separate", occurrence := "s16" } 1)
+                (Expr.lit { definition := "separate", occurrence := "s17" } (Value.nat 1)),
+              Expr.loc { definition := "separate", occurrence := "s18" } 2])))
+q0591/cost-author/Cost.lean:347:36: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.81 = ?m.81
+but is expected to have type
+  analyse [Value.tuple gs, m, Value.nat 0] ?m.71 ?m.72 ?m.73
+      (primEvent PrimOp.compare (Value.nat 0) (Value.nat 0)).snd =
+    some
+      (Control.eval [Value.empty, Value.tuple gs, m, Value.nat 0]
+        (Expr.lit { definition := "matching", occurrence := "s4" } (Value.nat 1)))
+in the application
+  computes_caseOf h_s1 rfl
+q0591/cost-author/Cost.lean:387:37: error: unsolved goals
+gs : List Value
+m : Value
+n : Nat
+ih :
+  Computes program [Value.tuple gs, m, Value.nat n] body_matching (flag (matchN (Value.tuple gs) m gs.length n))
+    (matchingPrice gs m n)
+h_s2 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s2" } 2)
+    (Value.nat (n + 1)) localQuote.price
+h_s3 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.lit { definition := "matching", occurrence := "s3" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s1 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.prim { definition := "matching", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "matching", occurrence := "s2" } 2)
+      (Expr.lit { definition := "matching", occurrence := "s3" } (Value.nat 0)))
+    (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).fst.price)
+h_s7 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s7" } 0)
+    (Value.tuple gs) localQuote.price
+h_s9 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s9" } 0)
+    (Value.tuple gs) localQuote.price
+h_s8 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.len { definition := "matching", occurrence := "s8" }
+      (Expr.loc { definition := "matching", occurrence := "s9" } 0))
+    (lengthEvent (Value.tuple gs)).snd (localQuote.price + (lengthEvent (Value.tuple gs)).fst.price)
+h_s11 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s11" } 1)
+    m localQuote.price
+h_s13 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s13" } 2)
+    (Value.nat (n + 1)) localQuote.price
+h_s14 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.lit { definition := "matching", occurrence := "s14" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s12 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.prim { definition := "matching", occurrence := "s12" } PrimOp.sub
+      (Expr.loc { definition := "matching", occurrence := "s13" } 2)
+      (Expr.lit { definition := "matching", occurrence := "s14" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s10 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.get { definition := "matching", occurrence := "s10" }
+      (Expr.loc { definition := "matching", occurrence := "s11" } 1)
+      (Expr.prim { definition := "matching", occurrence := "s12" } PrimOp.sub
+        (Expr.loc { definition := "matching", occurrence := "s13" } 2)
+        (Expr.lit { definition := "matching", occurrence := "s14" } (Value.nat 1))))
+    (getEvent m (Value.nat n)).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+      (getEvent m (Value.nat n)).fst.price)
+h_s6 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.call { definition := "matching", occurrence := "s6" } 11
+      [Expr.loc { definition := "matching", occurrence := "s7" } 0,
+        Expr.len { definition := "matching", occurrence := "s8" }
+          (Expr.loc { definition := "matching", occurrence := "s9" } 0),
+        Expr.get { definition := "matching", occurrence := "s10" }
+          (Expr.loc { definition := "matching", occurrence := "s11" } 1)
+          (Expr.prim { definition := "matching", occurrence := "s12" } PrimOp.sub
+            (Expr.loc { definition := "matching", occurrence := "s13" } 2)
+            (Expr.lit { definition := "matching", occurrence := "s14" } (Value.nat 1)))])
+    (flag (anyN (fun i => pairEq (get (Value.tuple gs) i) (get m n)) gs.length))
+    (localQuote.price +
+          (localQuote.price + (lengthEvent (Value.tuple gs)).fst.price +
+            (localQuote.price +
+                (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+              (getEvent m (Value.nat n)).fst.price)) +
+        callQuote.price +
+      hasEdgePrice (Value.tuple gs) (get m n) gs.length)
+h_s17 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s17" } 1)
+    m localQuote.price
+h_s19 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s19" } 2)
+    (Value.nat (n + 1)) localQuote.price
+h_s20 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.lit { definition := "matching", occurrence := "s20" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s18 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.prim { definition := "matching", occurrence := "s18" } PrimOp.sub
+      (Expr.loc { definition := "matching", occurrence := "s19" } 2)
+      (Expr.lit { definition := "matching", occurrence := "s20" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s22 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s22" } 1)
+    m localQuote.price
+h_s24 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s24" } 2)
+    (Value.nat (n + 1)) localQuote.price
+h_s25 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.lit { definition := "matching", occurrence := "s25" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s23 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.prim { definition := "matching", occurrence := "s23" } PrimOp.sub
+      (Expr.loc { definition := "matching", occurrence := "s24" } 2)
+      (Expr.lit { definition := "matching", occurrence := "s25" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s21 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.get { definition := "matching", occurrence := "s21" }
+      (Expr.loc { definition := "matching", occurrence := "s22" } 1)
+      (Expr.prim { definition := "matching", occurrence := "s23" } PrimOp.sub
+        (Expr.loc { definition := "matching", occurrence := "s24" } 2)
+        (Expr.lit { definition := "matching", occurrence := "s25" } (Value.nat 1))))
+    (getEvent m (Value.nat n)).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+      (getEvent m (Value.nat n)).fst.price)
+h_s16 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.call { definition := "matching", occurrence := "s16" } 12
+      [Expr.loc { definition := "matching", occurrence := "s17" } 1,
+        Expr.prim { definition := "matching", occurrence := "s18" } PrimOp.sub
+          (Expr.loc { definition := "matching", occurrence := "s19" } 2)
+          (Expr.lit { definition := "matching", occurrence := "s20" } (Value.nat 1)),
+        Expr.get { definition := "matching", occurrence := "s21" }
+          (Expr.loc { definition := "matching", occurrence := "s22" } 1)
+          (Expr.prim { definition := "matching", occurrence := "s23" } PrimOp.sub
+            (Expr.loc { definition := "matching", occurrence := "s24" } 2)
+            (Expr.lit { definition := "matching", occurrence := "s25" } (Value.nat 1)))])
+    (flag (allN (fun i => pairSeparate (get m i) (get m n)) n))
+    (localQuote.price +
+          (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+            (localQuote.price +
+                (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+              (getEvent m (Value.nat n)).fst.price)) +
+        callQuote.price +
+      separatePrice m (get m n) n)
+h_s27 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s27" } 0)
+    (Value.tuple gs) localQuote.price
+h_s28 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s28" } 1)
+    m localQuote.price
+h_s30 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)] (Expr.loc { definition := "matching", occurrence := "s30" } 2)
+    (Value.nat (n + 1)) localQuote.price
+h_s31 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.lit { definition := "matching", occurrence := "s31" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s29 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.prim { definition := "matching", occurrence := "s29" } PrimOp.sub
+      (Expr.loc { definition := "matching", occurrence := "s30" } 2)
+      (Expr.lit { definition := "matching", occurrence := "s31" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s26 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.call { definition := "matching", occurrence := "s26" } 13
+      [Expr.loc { definition := "matching", occurrence := "s27" } 0,
+        Expr.loc { definition := "matching", occurrence := "s28" } 1,
+        Expr.prim { definition := "matching", occurrence := "s29" } PrimOp.sub
+          (Expr.loc { definition := "matching", occurrence := "s30" } 2)
+          (Expr.lit { definition := "matching", occurrence := "s31" } (Value.nat 1))])
+    (flag (matchN (Value.tuple gs) m gs.length n))
+    (localQuote.price +
+          (localQuote.price +
+            (localQuote.price + literalQuote.price +
+              (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)) +
+        callQuote.price +
+      matchingPrice gs m n)
+h_s15 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.prim { definition := "matching", occurrence := "s15" } PrimOp.band
+      (Expr.call { definition := "matching", occurrence := "s16" } 12
+        [Expr.loc { definition := "matching", occurrence := "s17" } 1,
+          Expr.prim { definition := "matching", occurrence := "s18" } PrimOp.sub
+            (Expr.loc { definition := "matching", occurrence := "s19" } 2)
+            (Expr.lit { definition := "matching", occurrence := "s20" } (Value.nat 1)),
+          Expr.get { definition := "matching", occurrence := "s21" }
+            (Expr.loc { definition := "matching", occurrence := "s22" } 1)
+            (Expr.prim { definition := "matching", occurrence := "s23" } PrimOp.sub
+              (Expr.loc { definition := "matching", occurrence := "s24" } 2)
+              (Expr.lit { definition := "matching", occurrence := "s25" } (Value.nat 1)))])
+      (Expr.call { definition := "matching", occurrence := "s26" } 13
+        [Expr.loc { definition := "matching", occurrence := "s27" } 0,
+          Expr.loc { definition := "matching", occurrence := "s28" } 1,
+          Expr.prim { definition := "matching", occurrence := "s29" } PrimOp.sub
+            (Expr.loc { definition := "matching", occurrence := "s30" } 2)
+            (Expr.lit { definition := "matching", occurrence := "s31" } (Value.nat 1))]))
+    (flag (allN (fun i => pairSeparate (get m i) (get m n)) n && matchN (Value.tuple gs) m gs.length n))
+    (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+                (localQuote.price +
+                    (localQuote.price + literalQuote.price +
+                      (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                  (getEvent m (Value.nat n)).fst.price)) +
+            callQuote.price +
+          separatePrice m (get m n) n +
+        (localQuote.price +
+              (localQuote.price +
+                (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)) +
+            callQuote.price +
+          matchingPrice gs m n) +
+      (primEvent PrimOp.band (flag (allN (fun i => pairSeparate (get m i) (get m n)) n))
+            (flag (matchN (Value.tuple gs) m gs.length n))).fst.price)
+h_s5 :
+  Computes program [Value.tuple gs, m, Value.nat (n + 1)]
+    (Expr.prim { definition := "matching", occurrence := "s5" } PrimOp.band
+      (Expr.call { definition := "matching", occurrence := "s6" } 11
+        [Expr.loc { definition := "matching", occurrence := "s7" } 0,
+          Expr.len { definition := "matching", occurrence := "s8" }
+            (Expr.loc { definition := "matching", occurrence := "s9" } 0),
+          Expr.get { definition := "matching", occurrence := "s10" }
+            (Expr.loc { definition := "matching", occurrence := "s11" } 1)
+            (Expr.prim { definition := "matching", occurrence := "s12" } PrimOp.sub
+              (Expr.loc { definition := "matching", occurrence := "s13" } 2)
+              (Expr.lit { definition := "matching", occurrence := "s14" } (Value.nat 1)))])
+      (Expr.prim { definition := "matching", occurrence := "s15" } PrimOp.band
+        (Expr.call { definition := "matching", occurrence := "s16" } 12
+          [Expr.loc { definition := "matching", occurrence := "s17" } 1,
+            Expr.prim { definition := "matching", occurrence := "s18" } PrimOp.sub
+              (Expr.loc { definition := "matching", occurrence := "s19" } 2)
+              (Expr.lit { definition := "matching", occurrence := "s20" } (Value.nat 1)),
+            Expr.get { definition := "matching", occurrence := "s21" }
+              (Expr.loc { definition := "matching", occurrence := "s22" } 1)
+              (Expr.prim { definition := "matching", occurrence := "s23" } PrimOp.sub
+                (Expr.loc { definition := "matching", occurrence := "s24" } 2)
+                (Expr.lit { definition := "matching", occurrence := "s25" } (Value.nat 1)))])
+        (Expr.call { definition := "matching", occurrence := "s26" } 13
+          [Expr.loc { definition := "matching", occurrence := "s27" } 0,
+            Expr.loc { definition := "matching", occurrence := "s28" } 1,
+            Expr.prim { definition := "matching", occurrence := "s29" } PrimOp.sub
+              (Expr.loc { definition := "matching", occurrence := "s30" } 2)
+              (Expr.lit { definition := "matching", occurrence := "s31" } (Value.nat 1))])))
+    (flag
+      (anyN (fun i => pairEq (get (Value.tuple gs) i) (get m n)) gs.length &&
+        (allN (fun i => pairSeparate (get m i) (get m n)) n && matchN (Value.tuple gs) m gs.length n)))
+    (localQuote.price +
+              (localQuote.price + (lengthEvent (Value.tuple gs)).fst.price +
+                (localQuote.price +
+                    (localQuote.price + literalQuote.price +
+                      (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                  (getEvent m (Value.nat n)).fst.price)) +
+            callQuote.price +
+          hasEdgePrice (Value.tuple gs) (get m n) gs.length +
+        (localQuote.price +
+                  (localQuote.price + literalQuote.price +
+                      (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+                    (localQuote.price +
+                        (localQuote.price + literalQuote.price +
+                          (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                      (getEvent m (Value.nat n)).fst.price)) +
+                callQuote.price +
+              separatePrice m (get m n) n +
+            (localQuote.price +
+                  (localQuote.price +
+                    (localQuote.price + literalQuote.price +
+                      (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)) +
+                callQuote.price +
+              matchingPrice gs m n) +
+          (primEvent PrimOp.band (flag (allN (fun i => pairSeparate (get m i) (get m n)) n))
+                (flag (matchN (Value.tuple gs) m gs.length n))).fst.price) +
+      (primEvent PrimOp.band (flag (anyN (fun i => pairEq (get (Value.tuple gs) i) (get m n)) gs.length))
+            (flag
+              (allN (fun i => pairSeparate (get m i) (get m n)) n && matchN (Value.tuple gs) m gs.length n))).fst.price)
+⊢ (if { name := "order", count := 3 } = ?m.643 then
+      match findArm 2 ?m.644, ?m.645 with
+      | some e, x => some (Control.eval [Value.empty, Value.tuple gs, m, Value.nat (n + 1)] e)
+      | none, some e => some (Control.eval [Value.tuple gs, m, Value.nat (n + 1)] e)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval [Value.tuple gs, m, Value.nat (n + 1)]
+        (Expr.prim { definition := "matching", occurrence := "s5" } PrimOp.band
+          (Expr.call { definition := "matching", occurrence := "s6" } 11
+            [Expr.loc { definition := "matching", occurrence := "s7" } 0,
+              Expr.len { definition := "matching", occurrence := "s8" }
+                (Expr.loc { definition := "matching", occurrence := "s9" } 0),
+              Expr.get { definition := "matching", occurrence := "s10" }
+                (Expr.loc { definition := "matching", occurrence := "s11" } 1)
+                (Expr.prim { definition := "matching", occurrence := "s12" } PrimOp.sub
+                  (Expr.loc { definition := "matching", occurrence := "s13" } 2)
+                  (Expr.lit { definition := "matching", occurrence := "s14" } (Value.nat 1)))])
+          (Expr.prim { definition := "matching", occurrence := "s15" } PrimOp.band
+            (Expr.call { definition := "matching", occurrence := "s16" } 12
+              [Expr.loc { definition := "matching", occurrence := "s17" } 1,
+                Expr.prim { definition := "matching", occurrence := "s18" } PrimOp.sub
+                  (Expr.loc { definition := "matching", occurrence := "s19" } 2)
+                  (Expr.lit { definition := "matching", occurrence := "s20" } (Value.nat 1)),
+                Expr.get { definition := "matching", occurrence := "s21" }
+                  (Expr.loc { definition := "matching", occurrence := "s22" } 1)
+                  (Expr.prim { definition := "matching", occurrence := "s23" } PrimOp.sub
+                    (Expr.loc { definition := "matching", occurrence := "s24" } 2)
+                    (Expr.lit { definition := "matching", occurrence := "s25" } (Value.nat 1)))])
+            (Expr.call { definition := "matching", occurrence := "s26" } 13
+              [Expr.loc { definition := "matching", occurrence := "s27" } 0,
+                Expr.loc { definition := "matching", occurrence := "s28" } 1,
+                Expr.prim { definition := "matching", occurrence := "s29" } PrimOp.sub
+                  (Expr.loc { definition := "matching", occurrence := "s30" } 2)
+                  (Expr.lit { definition := "matching", occurrence := "s31" } (Value.nat 1))]))))
+q0591/cost-author/Cost.lean:402:36: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.87 = ?m.87
+but is expected to have type
+  analyse [g, Value.nat 0, Value.tuple ls, Value.tuple rs] ?m.77 ?m.78 ?m.79
+      (primEvent PrimOp.compare (Value.nat 0) (Value.nat 0)).snd =
+    some
+      (Control.eval [Value.empty, g, Value.nat 0, Value.tuple ls, Value.tuple rs]
+        (Expr.lit { definition := "covered", occurrence := "s4" } (Value.nat 1)))
+in the application
+  computes_caseOf h_s1 rfl
+q0591/cost-author/Cost.lean:445:37: error: unsolved goals
+g : Value
+ls rs : List Value
+n : Nat
+ih :
+  Computes program [g, Value.nat n, Value.tuple ls, Value.tuple rs] body_covered
+    (flag (coverN g (Value.tuple ls) (Value.tuple rs) ls.length rs.length n)) (coveredPrice g ls rs n)
+h_s2 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s2" } 1) (Value.nat (n + 1)) localQuote.price
+h_s3 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.lit { definition := "covered", occurrence := "s3" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s1 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.prim { definition := "covered", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "covered", occurrence := "s2" } 1)
+      (Expr.lit { definition := "covered", occurrence := "s3" } (Value.nat 0)))
+    (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat (n + 1)) (Value.nat 0)).fst.price)
+h_s8 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s8" } 2) (Value.tuple ls) localQuote.price
+h_s10 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s10" } 2) (Value.tuple ls) localQuote.price
+h_s9 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.len { definition := "covered", occurrence := "s9" }
+      (Expr.loc { definition := "covered", occurrence := "s10" } 2))
+    (lengthEvent (Value.tuple ls)).snd (localQuote.price + (lengthEvent (Value.tuple ls)).fst.price)
+h_s13 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s13" } 0) g localQuote.price
+h_s15 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s15" } 1) (Value.nat (n + 1)) localQuote.price
+h_s16 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.lit { definition := "covered", occurrence := "s16" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s14 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.prim { definition := "covered", occurrence := "s14" } PrimOp.sub
+      (Expr.loc { definition := "covered", occurrence := "s15" } 1)
+      (Expr.lit { definition := "covered", occurrence := "s16" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s12 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.get { definition := "covered", occurrence := "s12" }
+      (Expr.loc { definition := "covered", occurrence := "s13" } 0)
+      (Expr.prim { definition := "covered", occurrence := "s14" } PrimOp.sub
+        (Expr.loc { definition := "covered", occurrence := "s15" } 1)
+        (Expr.lit { definition := "covered", occurrence := "s16" } (Value.nat 1))))
+    (getEvent g (Value.nat n)).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+      (getEvent g (Value.nat n)).fst.price)
+h_s17 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.lit { definition := "covered", occurrence := "s17" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s11 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.get { definition := "covered", occurrence := "s11" }
+      (Expr.get { definition := "covered", occurrence := "s12" }
+        (Expr.loc { definition := "covered", occurrence := "s13" } 0)
+        (Expr.prim { definition := "covered", occurrence := "s14" } PrimOp.sub
+          (Expr.loc { definition := "covered", occurrence := "s15" } 1)
+          (Expr.lit { definition := "covered", occurrence := "s16" } (Value.nat 1))))
+      (Expr.lit { definition := "covered", occurrence := "s17" } (Value.nat 0)))
+    (getEvent (getEvent g (Value.nat n)).snd (Value.nat 0)).snd
+    (localQuote.price +
+            (localQuote.price + literalQuote.price +
+              (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+          (getEvent g (Value.nat n)).fst.price +
+        literalQuote.price +
+      (getEvent (getEvent g (Value.nat n)).snd (Value.nat 0)).fst.price)
+h_s7 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.call { definition := "covered", occurrence := "s7" } 14
+      [Expr.loc { definition := "covered", occurrence := "s8" } 2,
+        Expr.len { definition := "covered", occurrence := "s9" }
+          (Expr.loc { definition := "covered", occurrence := "s10" } 2),
+        Expr.get { definition := "covered", occurrence := "s11" }
+          (Expr.get { definition := "covered", occurrence := "s12" }
+            (Expr.loc { definition := "covered", occurrence := "s13" } 0)
+            (Expr.prim { definition := "covered", occurrence := "s14" } PrimOp.sub
+              (Expr.loc { definition := "covered", occurrence := "s15" } 1)
+              (Expr.lit { definition := "covered", occurrence := "s16" } (Value.nat 1))))
+          (Expr.lit { definition := "covered", occurrence := "s17" } (Value.nat 0))])
+    (flag (anyN (fun i => eqB (get (Value.tuple ls) i) (get (get g n) 0)) ls.length))
+    (localQuote.price +
+          (localQuote.price + (lengthEvent (Value.tuple ls)).fst.price +
+            (localQuote.price +
+                    (localQuote.price + literalQuote.price +
+                      (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                  (getEvent g (Value.nat n)).fst.price +
+                literalQuote.price +
+              (getEvent (getEvent g (Value.nat n)).snd (Value.nat 0)).fst.price)) +
+        callQuote.price +
+      hasNatPrice (Value.tuple ls) (get (get g n) 0) ls.length)
+h_s19 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s19" } 3) (Value.tuple rs) localQuote.price
+h_s21 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s21" } 3) (Value.tuple rs) localQuote.price
+h_s20 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.len { definition := "covered", occurrence := "s20" }
+      (Expr.loc { definition := "covered", occurrence := "s21" } 3))
+    (lengthEvent (Value.tuple rs)).snd (localQuote.price + (lengthEvent (Value.tuple rs)).fst.price)
+h_s24 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s24" } 0) g localQuote.price
+h_s26 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s26" } 1) (Value.nat (n + 1)) localQuote.price
+h_s27 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.lit { definition := "covered", occurrence := "s27" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s25 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.prim { definition := "covered", occurrence := "s25" } PrimOp.sub
+      (Expr.loc { definition := "covered", occurrence := "s26" } 1)
+      (Expr.lit { definition := "covered", occurrence := "s27" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s23 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.get { definition := "covered", occurrence := "s23" }
+      (Expr.loc { definition := "covered", occurrence := "s24" } 0)
+      (Expr.prim { definition := "covered", occurrence := "s25" } PrimOp.sub
+        (Expr.loc { definition := "covered", occurrence := "s26" } 1)
+        (Expr.lit { definition := "covered", occurrence := "s27" } (Value.nat 1))))
+    (getEvent g (Value.nat n)).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+      (getEvent g (Value.nat n)).fst.price)
+h_s28 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.lit { definition := "covered", occurrence := "s28" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s22 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.get { definition := "covered", occurrence := "s22" }
+      (Expr.get { definition := "covered", occurrence := "s23" }
+        (Expr.loc { definition := "covered", occurrence := "s24" } 0)
+        (Expr.prim { definition := "covered", occurrence := "s25" } PrimOp.sub
+          (Expr.loc { definition := "covered", occurrence := "s26" } 1)
+          (Expr.lit { definition := "covered", occurrence := "s27" } (Value.nat 1))))
+      (Expr.lit { definition := "covered", occurrence := "s28" } (Value.nat 1)))
+    (getEvent (getEvent g (Value.nat n)).snd (Value.nat 1)).snd
+    (localQuote.price +
+            (localQuote.price + literalQuote.price +
+              (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+          (getEvent g (Value.nat n)).fst.price +
+        literalQuote.price +
+      (getEvent (getEvent g (Value.nat n)).snd (Value.nat 1)).fst.price)
+h_s18 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.call { definition := "covered", occurrence := "s18" } 14
+      [Expr.loc { definition := "covered", occurrence := "s19" } 3,
+        Expr.len { definition := "covered", occurrence := "s20" }
+          (Expr.loc { definition := "covered", occurrence := "s21" } 3),
+        Expr.get { definition := "covered", occurrence := "s22" }
+          (Expr.get { definition := "covered", occurrence := "s23" }
+            (Expr.loc { definition := "covered", occurrence := "s24" } 0)
+            (Expr.prim { definition := "covered", occurrence := "s25" } PrimOp.sub
+              (Expr.loc { definition := "covered", occurrence := "s26" } 1)
+              (Expr.lit { definition := "covered", occurrence := "s27" } (Value.nat 1))))
+          (Expr.lit { definition := "covered", occurrence := "s28" } (Value.nat 1))])
+    (flag (anyN (fun i => eqB (get (Value.tuple rs) i) (get (get g n) 1)) rs.length))
+    (localQuote.price +
+          (localQuote.price + (lengthEvent (Value.tuple rs)).fst.price +
+            (localQuote.price +
+                    (localQuote.price + literalQuote.price +
+                      (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                  (getEvent g (Value.nat n)).fst.price +
+                literalQuote.price +
+              (getEvent (getEvent g (Value.nat n)).snd (Value.nat 1)).fst.price)) +
+        callQuote.price +
+      hasNatPrice (Value.tuple rs) (get (get g n) 1) rs.length)
+h_s6 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.prim { definition := "covered", occurrence := "s6" } PrimOp.bor
+      (Expr.call { definition := "covered", occurrence := "s7" } 14
+        [Expr.loc { definition := "covered", occurrence := "s8" } 2,
+          Expr.len { definition := "covered", occurrence := "s9" }
+            (Expr.loc { definition := "covered", occurrence := "s10" } 2),
+          Expr.get { definition := "covered", occurrence := "s11" }
+            (Expr.get { definition := "covered", occurrence := "s12" }
+              (Expr.loc { definition := "covered", occurrence := "s13" } 0)
+              (Expr.prim { definition := "covered", occurrence := "s14" } PrimOp.sub
+                (Expr.loc { definition := "covered", occurrence := "s15" } 1)
+                (Expr.lit { definition := "covered", occurrence := "s16" } (Value.nat 1))))
+            (Expr.lit { definition := "covered", occurrence := "s17" } (Value.nat 0))])
+      (Expr.call { definition := "covered", occurrence := "s18" } 14
+        [Expr.loc { definition := "covered", occurrence := "s19" } 3,
+          Expr.len { definition := "covered", occurrence := "s20" }
+            (Expr.loc { definition := "covered", occurrence := "s21" } 3),
+          Expr.get { definition := "covered", occurrence := "s22" }
+            (Expr.get { definition := "covered", occurrence := "s23" }
+              (Expr.loc { definition := "covered", occurrence := "s24" } 0)
+              (Expr.prim { definition := "covered", occurrence := "s25" } PrimOp.sub
+                (Expr.loc { definition := "covered", occurrence := "s26" } 1)
+                (Expr.lit { definition := "covered", occurrence := "s27" } (Value.nat 1))))
+            (Expr.lit { definition := "covered", occurrence := "s28" } (Value.nat 1))]))
+    (flag
+      (anyN (fun i => eqB (get (Value.tuple ls) i) (get (get g n) 0)) ls.length ||
+        anyN (fun i => eqB (get (Value.tuple rs) i) (get (get g n) 1)) rs.length))
+    (localQuote.price +
+              (localQuote.price + (lengthEvent (Value.tuple ls)).fst.price +
+                (localQuote.price +
+                        (localQuote.price + literalQuote.price +
+                          (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                      (getEvent g (Value.nat n)).fst.price +
+                    literalQuote.price +
+                  (getEvent (getEvent g (Value.nat n)).snd (Value.nat 0)).fst.price)) +
+            callQuote.price +
+          hasNatPrice (Value.tuple ls) (get (get g n) 0) ls.length +
+        (localQuote.price +
+              (localQuote.price + (lengthEvent (Value.tuple rs)).fst.price +
+                (localQuote.price +
+                        (localQuote.price + literalQuote.price +
+                          (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                      (getEvent g (Value.nat n)).fst.price +
+                    literalQuote.price +
+                  (getEvent (getEvent g (Value.nat n)).snd (Value.nat 1)).fst.price)) +
+            callQuote.price +
+          hasNatPrice (Value.tuple rs) (get (get g n) 1) rs.length) +
+      (primEvent PrimOp.bor (flag (anyN (fun i => eqB (get (Value.tuple ls) i) (get (get g n) 0)) ls.length))
+            (flag (anyN (fun i => eqB (get (Value.tuple rs) i) (get (get g n) 1)) rs.length))).fst.price)
+h_s30 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s30" } 0) g localQuote.price
+h_s32 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s32" } 1) (Value.nat (n + 1)) localQuote.price
+h_s33 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.lit { definition := "covered", occurrence := "s33" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s31 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.prim { definition := "covered", occurrence := "s31" } PrimOp.sub
+      (Expr.loc { definition := "covered", occurrence := "s32" } 1)
+      (Expr.lit { definition := "covered", occurrence := "s33" } (Value.nat 1)))
+    (Value.nat n)
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price)
+h_s34 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s34" } 2) (Value.tuple ls) localQuote.price
+h_s35 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.loc { definition := "covered", occurrence := "s35" } 3) (Value.tuple rs) localQuote.price
+h_s29 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.call { definition := "covered", occurrence := "s29" } 15
+      [Expr.loc { definition := "covered", occurrence := "s30" } 0,
+        Expr.prim { definition := "covered", occurrence := "s31" } PrimOp.sub
+          (Expr.loc { definition := "covered", occurrence := "s32" } 1)
+          (Expr.lit { definition := "covered", occurrence := "s33" } (Value.nat 1)),
+        Expr.loc { definition := "covered", occurrence := "s34" } 2,
+        Expr.loc { definition := "covered", occurrence := "s35" } 3])
+    (flag (coverN g (Value.tuple ls) (Value.tuple rs) ls.length rs.length n))
+    (localQuote.price +
+          (localQuote.price + literalQuote.price + (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+            (localQuote.price + localQuote.price)) +
+        callQuote.price +
+      coveredPrice g ls rs n)
+h_s5 :
+  Computes program [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+    (Expr.prim { definition := "covered", occurrence := "s5" } PrimOp.band
+      (Expr.prim { definition := "covered", occurrence := "s6" } PrimOp.bor
+        (Expr.call { definition := "covered", occurrence := "s7" } 14
+          [Expr.loc { definition := "covered", occurrence := "s8" } 2,
+            Expr.len { definition := "covered", occurrence := "s9" }
+              (Expr.loc { definition := "covered", occurrence := "s10" } 2),
+            Expr.get { definition := "covered", occurrence := "s11" }
+              (Expr.get { definition := "covered", occurrence := "s12" }
+                (Expr.loc { definition := "covered", occurrence := "s13" } 0)
+                (Expr.prim { definition := "covered", occurrence := "s14" } PrimOp.sub
+                  (Expr.loc { definition := "covered", occurrence := "s15" } 1)
+                  (Expr.lit { definition := "covered", occurrence := "s16" } (Value.nat 1))))
+              (Expr.lit { definition := "covered", occurrence := "s17" } (Value.nat 0))])
+        (Expr.call { definition := "covered", occurrence := "s18" } 14
+          [Expr.loc { definition := "covered", occurrence := "s19" } 3,
+            Expr.len { definition := "covered", occurrence := "s20" }
+              (Expr.loc { definition := "covered", occurrence := "s21" } 3),
+            Expr.get { definition := "covered", occurrence := "s22" }
+              (Expr.get { definition := "covered", occurrence := "s23" }
+                (Expr.loc { definition := "covered", occurrence := "s24" } 0)
+                (Expr.prim { definition := "covered", occurrence := "s25" } PrimOp.sub
+                  (Expr.loc { definition := "covered", occurrence := "s26" } 1)
+                  (Expr.lit { definition := "covered", occurrence := "s27" } (Value.nat 1))))
+              (Expr.lit { definition := "covered", occurrence := "s28" } (Value.nat 1))]))
+      (Expr.call { definition := "covered", occurrence := "s29" } 15
+        [Expr.loc { definition := "covered", occurrence := "s30" } 0,
+          Expr.prim { definition := "covered", occurrence := "s31" } PrimOp.sub
+            (Expr.loc { definition := "covered", occurrence := "s32" } 1)
+            (Expr.lit { definition := "covered", occurrence := "s33" } (Value.nat 1)),
+          Expr.loc { definition := "covered", occurrence := "s34" } 2,
+          Expr.loc { definition := "covered", occurrence := "s35" } 3]))
+    (flag
+      ((anyN (fun i => eqB (get (Value.tuple ls) i) (get (get g n) 0)) ls.length ||
+          anyN (fun i => eqB (get (Value.tuple rs) i) (get (get g n) 1)) rs.length) &&
+        coverN g (Value.tuple ls) (Value.tuple rs) ls.length rs.length n))
+    (localQuote.price +
+                  (localQuote.price + (lengthEvent (Value.tuple ls)).fst.price +
+                    (localQuote.price +
+                            (localQuote.price + literalQuote.price +
+                              (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                          (getEvent g (Value.nat n)).fst.price +
+                        literalQuote.price +
+                      (getEvent (getEvent g (Value.nat n)).snd (Value.nat 0)).fst.price)) +
+                callQuote.price +
+              hasNatPrice (Value.tuple ls) (get (get g n) 0) ls.length +
+            (localQuote.price +
+                  (localQuote.price + (lengthEvent (Value.tuple rs)).fst.price +
+                    (localQuote.price +
+                            (localQuote.price + literalQuote.price +
+                              (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price) +
+                          (getEvent g (Value.nat n)).fst.price +
+                        literalQuote.price +
+                      (getEvent (getEvent g (Value.nat n)).snd (Value.nat 1)).fst.price)) +
+                callQuote.price +
+              hasNatPrice (Value.tuple rs) (get (get g n) 1) rs.length) +
+          (primEvent PrimOp.bor (flag (anyN (fun i => eqB (get (Value.tuple ls) i) (get (get g n) 0)) ls.length))
+                (flag (anyN (fun i => eqB (get (Value.tuple rs) i) (get (get g n) 1)) rs.length))).fst.price +
+        (localQuote.price +
+              (localQuote.price + literalQuote.price +
+                  (primEvent PrimOp.sub (Value.nat (n + 1)) (Value.nat 1)).fst.price +
+                (localQuote.price + localQuote.price)) +
+            callQuote.price +
+          coveredPrice g ls rs n) +
+      (primEvent PrimOp.band
+            (flag
+              (anyN (fun i => eqB (get (Value.tuple ls) i) (get (get g n) 0)) ls.length ||
+                anyN (fun i => eqB (get (Value.tuple rs) i) (get (get g n) 1)) rs.length))
+            (flag (coverN g (Value.tuple ls) (Value.tuple rs) ls.length rs.length n))).fst.price)
+⊢ (if { name := "order", count := 3 } = ?m.729 then
+      match findArm 2 ?m.730, ?m.731 with
+      | some e, x => some (Control.eval [Value.empty, g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs] e)
+      | none, some e => some (Control.eval [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs] e)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval [g, Value.nat (n + 1), Value.tuple ls, Value.tuple rs]
+        (Expr.prim { definition := "covered", occurrence := "s5" } PrimOp.band
+          (Expr.prim { definition := "covered", occurrence := "s6" } PrimOp.bor
+            (Expr.call { definition := "covered", occurrence := "s7" } 14
+              [Expr.loc { definition := "covered", occurrence := "s8" } 2,
+                Expr.len { definition := "covered", occurrence := "s9" }
+                  (Expr.loc { definition := "covered", occurrence := "s10" } 2),
+                Expr.get { definition := "covered", occurrence := "s11" }
+                  (Expr.get { definition := "covered", occurrence := "s12" }
+                    (Expr.loc { definition := "covered", occurrence := "s13" } 0)
+                    (Expr.prim { definition := "covered", occurrence := "s14" } PrimOp.sub
+                      (Expr.loc { definition := "covered", occurrence := "s15" } 1)
+                      (Expr.lit { definition := "covered", occurrence := "s16" } (Value.nat 1))))
+                  (Expr.lit { definition := "covered", occurrence := "s17" } (Value.nat 0))])
+            (Expr.call { definition := "covered", occurrence := "s18" } 14
+              [Expr.loc { definition := "covered", occurrence := "s19" } 3,
+                Expr.len { definition := "covered", occurrence := "s20" }
+                  (Expr.loc { definition := "covered", occurrence := "s21" } 3),
+                Expr.get { definition := "covered", occurrence := "s22" }
+                  (Expr.get { definition := "covered", occurrence := "s23" }
+                    (Expr.loc { definition := "covered", occurrence := "s24" } 0)
+                    (Expr.prim { definition := "covered", occurrence := "s25" } PrimOp.sub
+                      (Expr.loc { definition := "covered", occurrence := "s26" } 1)
+                      (Expr.lit { definition := "covered", occurrence := "s27" } (Value.nat 1))))
+                  (Expr.lit { definition := "covered", occurrence := "s28" } (Value.nat 1))]))
+          (Expr.call { definition := "covered", occurrence := "s29" } 15
+            [Expr.loc { definition := "covered", occurrence := "s30" } 0,
+              Expr.prim { definition := "covered", occurrence := "s31" } PrimOp.sub
+                (Expr.loc { definition := "covered", occurrence := "s32" } 1)
+                (Expr.lit { definition := "covered", occurrence := "s33" } (Value.nat 1)),
+              Expr.loc { definition := "covered", occurrence := "s34" } 2,
+              Expr.loc { definition := "covered", occurrence := "s35" } 3])))
+
+real	0m3.993s
+user	0m3.593s
+sys	0m0.546s

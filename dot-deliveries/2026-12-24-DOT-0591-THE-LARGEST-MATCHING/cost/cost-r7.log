@@ -1,0 +1,275 @@
+'LoomE4.MatchingShelf.Cost.eqCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.MatchingShelf.Cost.ltCost' depends on axioms: [propext, Quot.sound]
+'LoomE4.MatchingShelf.Cost.hasNatCompute' depends on axioms: [propext, Classical.choice, Quot.sound]
+q0591/cost-author/Cost.lean:493:2: error: Type mismatch: After simplification, term
+  h_s0
+ has type
+  Computes program [l, r, Value.tuple g, Value.tuple m, Value.tuple ls, Value.tuple rs]
+    (Expr.prim { definition := "verify", occurrence := "s0" } PrimOp.band
+      (Expr.call { definition := "verify", occurrence := "s1" } 7
+        [Expr.loc { definition := "verify", occurrence := "s2" } 2,
+          Expr.len { definition := "verify", occurrence := "s3" }
+            (Expr.loc { definition := "verify", occurrence := "s4" } 2),
+          Expr.loc { definition := "verify", occurrence := "s5" } 0,
+          Expr.loc { definition := "verify", occurrence := "s6" } 1])
+      (Expr.prim { definition := "verify", occurrence := "s7" } PrimOp.band
+        (Expr.call { definition := "verify", occurrence := "s8" } 7
+          [Expr.loc { definition := "verify", occurrence := "s9" } 3,
+            Expr.len { definition := "verify", occurrence := "s10" }
+              (Expr.loc { definition := "verify", occurrence := "s11" } 3),
+            Expr.loc { definition := "verify", occurrence := "s12" } 0,
+            Expr.loc { definition := "verify", occurrence := "s13" } 1])
+        (Expr.prim { definition := "verify", occurrence := "s14" } PrimOp.band
+          (Expr.call { definition := "verify", occurrence := "s15" } 8
+            [Expr.loc { definition := "verify", occurrence := "s16" } 4,
+              Expr.len { definition := "verify", occurrence := "s17" }
+                (Expr.loc { definition := "verify", occurrence := "s18" } 4),
+              Expr.loc { definition := "verify", occurrence := "s19" } 0])
+          (Expr.prim { definition := "verify", occurrence := "s20" } PrimOp.band
+            (Expr.call { definition := "verify", occurrence := "s21" } 8
+              [Expr.loc { definition := "verify", occurrence := "s22" } 5,
+                Expr.len { definition := "verify", occurrence := "s23" }
+                  (Expr.loc { definition := "verify", occurrence := "s24" } 5),
+                Expr.loc { definition := "verify", occurrence := "s25" } 1])
+            (Expr.prim { definition := "verify", occurrence := "s26" } PrimOp.band
+              (Expr.call { definition := "verify", occurrence := "s27" } 13
+                [Expr.loc { definition := "verify", occurrence := "s28" } 2,
+                  Expr.loc { definition := "verify", occurrence := "s29" } 3,
+                  Expr.len { definition := "verify", occurrence := "s30" }
+                    (Expr.loc { definition := "verify", occurrence := "s31" } 3)])
+              (Expr.prim { definition := "verify", occurrence := "s32" } PrimOp.band
+                (Expr.call { definition := "verify", occurrence := "s33" } 15
+                  [Expr.loc { definition := "verify", occurrence := "s34" } 2,
+                    Expr.len { definition := "verify", occurrence := "s35" }
+                      (Expr.loc { definition := "verify", occurrence := "s36" } 2),
+                    Expr.loc { definition := "verify", occurrence := "s37" } 4,
+                    Expr.loc { definition := "verify", occurrence := "s38" } 5])
+                (Expr.call { definition := "verify", occurrence := "s39" } 4
+                  [Expr.len { definition := "verify", occurrence := "s40" }
+                      (Expr.loc { definition := "verify", occurrence := "s41" } 3),
+                    Expr.prim { definition := "verify", occurrence := "s42" } PrimOp.add
+                      (Expr.len { definition := "verify", occurrence := "s43" }
+                        (Expr.loc { definition := "verify", occurrence := "s44" } 4))
+                      (Expr.len { definition := "verify", occurrence := "s45" }
+                        (Expr.loc { definition := "verify", occurrence := "s46" } 5))])))))))
+    (flag
+      (allN (fun i => edgeOK (getEvent (Value.tuple g) (Value.nat i)).snd l r) g.length &&
+        (allN (fun i => edgeOK (getEvent (Value.tuple m) (Value.nat i)).snd l r) m.length &&
+          (allN (fun i => ltB (getEvent (Value.tuple ls) (Value.nat i)).snd l) ls.length &&
+            (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length &&
+              (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                  eqB (lengthEvent (Value.tuple m)).snd
+                    (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                        (lengthEvent (Value.tuple rs)).snd).snd)))))))
+    (localQuote.price +
+              (localQuote.price + (lengthEvent (Value.tuple g)).fst.price + (localQuote.price + localQuote.price)) +
+            callQuote.price +
+          allEdgesPrice (Value.tuple g) l r g.length +
+        (localQuote.price +
+                  (localQuote.price + (lengthEvent (Value.tuple m)).fst.price + (localQuote.price + localQuote.price)) +
+                callQuote.price +
+              allEdgesPrice (Value.tuple m) l r m.length +
+            (localQuote.price + (localQuote.price + (lengthEvent (Value.tuple ls)).fst.price + localQuote.price) +
+                    callQuote.price +
+                  allRangePrice (Value.tuple ls) l ls.length +
+                (localQuote.price + (localQuote.price + (lengthEvent (Value.tuple rs)).fst.price + localQuote.price) +
+                        callQuote.price +
+                      allRangePrice (Value.tuple rs) r rs.length +
+                    (localQuote.price +
+                              (localQuote.price + (localQuote.price + (lengthEvent (Value.tuple m)).fst.price)) +
+                            callQuote.price +
+                          matchingPrice g (Value.tuple m) m.length +
+                        (localQuote.price +
+                                  (localQuote.price + (lengthEvent (Value.tuple g)).fst.price +
+                                    (localQuote.price + localQuote.price)) +
+                                callQuote.price +
+                              coveredPrice (Value.tuple g) ls rs g.length +
+                            (localQuote.price + (lengthEvent (Value.tuple m)).fst.price +
+                                  (localQuote.price + (lengthEvent (Value.tuple ls)).fst.price +
+                                      (localQuote.price + (lengthEvent (Value.tuple rs)).fst.price) +
+                                    (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                                          (lengthEvent (Value.tuple rs)).snd).fst.price) +
+                                call +
+                              scalarCost PrimOp.compare (lengthEvent (Value.tuple m)).snd
+                                (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                                    (lengthEvent (Value.tuple rs)).snd).snd) +
+                          (primEvent PrimOp.band
+                                (flag
+                                  (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length
+                                    g.length))
+                                (flag
+                                  (eqB (lengthEvent (Value.tuple m)).snd
+                                    (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                                        (lengthEvent (Value.tuple rs)).snd).snd))).fst.price) +
+                      (primEvent PrimOp.band (flag (matchN (Value.tuple g) (Value.tuple m) g.length m.length))
+                            (flag
+                              (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                                eqB (lengthEvent (Value.tuple m)).snd
+                                  (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                                      (lengthEvent (Value.tuple rs)).snd).snd))).fst.price) +
+                  (primEvent PrimOp.band
+                        (flag (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length))
+                        (flag
+                          (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                            (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                              eqB (lengthEvent (Value.tuple m)).snd
+                                (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                                    (lengthEvent (Value.tuple rs)).snd).snd)))).fst.price) +
+              (primEvent PrimOp.band
+                    (flag (allN (fun i => ltB (getEvent (Value.tuple ls) (Value.nat i)).snd l) ls.length))
+                    (flag
+                      (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length &&
+                        (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                          (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                            eqB (lengthEvent (Value.tuple m)).snd
+                              (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                                  (lengthEvent (Value.tuple rs)).snd).snd))))).fst.price) +
+          (primEvent PrimOp.band
+                (flag (allN (fun i => edgeOK (getEvent (Value.tuple m) (Value.nat i)).snd l r) m.length))
+                (flag
+                  (allN (fun i => ltB (getEvent (Value.tuple ls) (Value.nat i)).snd l) ls.length &&
+                    (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length &&
+                      (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                        (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                          eqB (lengthEvent (Value.tuple m)).snd
+                            (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                                (lengthEvent (Value.tuple rs)).snd).snd)))))).fst.price) +
+      (primEvent PrimOp.band (flag (allN (fun i => edgeOK (getEvent (Value.tuple g) (Value.nat i)).snd l r) g.length))
+            (flag
+              (allN (fun i => edgeOK (getEvent (Value.tuple m) (Value.nat i)).snd l r) m.length &&
+                (allN (fun i => ltB (getEvent (Value.tuple ls) (Value.nat i)).snd l) ls.length &&
+                  (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length &&
+                    (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                      (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                        eqB (lengthEvent (Value.tuple m)).snd
+                          (primEvent PrimOp.add (lengthEvent (Value.tuple ls)).snd
+                              (lengthEvent (Value.tuple rs)).snd).snd))))))).fst.price)
+but is expected to have type
+  Computes program [l, r, Value.tuple g, Value.tuple m, Value.tuple ls, Value.tuple rs]
+    (Expr.prim { definition := "verify", occurrence := "s0" } PrimOp.band
+      (Expr.call { definition := "verify", occurrence := "s1" } 7
+        [Expr.loc { definition := "verify", occurrence := "s2" } 2,
+          Expr.len { definition := "verify", occurrence := "s3" }
+            (Expr.loc { definition := "verify", occurrence := "s4" } 2),
+          Expr.loc { definition := "verify", occurrence := "s5" } 0,
+          Expr.loc { definition := "verify", occurrence := "s6" } 1])
+      (Expr.prim { definition := "verify", occurrence := "s7" } PrimOp.band
+        (Expr.call { definition := "verify", occurrence := "s8" } 7
+          [Expr.loc { definition := "verify", occurrence := "s9" } 3,
+            Expr.len { definition := "verify", occurrence := "s10" }
+              (Expr.loc { definition := "verify", occurrence := "s11" } 3),
+            Expr.loc { definition := "verify", occurrence := "s12" } 0,
+            Expr.loc { definition := "verify", occurrence := "s13" } 1])
+        (Expr.prim { definition := "verify", occurrence := "s14" } PrimOp.band
+          (Expr.call { definition := "verify", occurrence := "s15" } 8
+            [Expr.loc { definition := "verify", occurrence := "s16" } 4,
+              Expr.len { definition := "verify", occurrence := "s17" }
+                (Expr.loc { definition := "verify", occurrence := "s18" } 4),
+              Expr.loc { definition := "verify", occurrence := "s19" } 0])
+          (Expr.prim { definition := "verify", occurrence := "s20" } PrimOp.band
+            (Expr.call { definition := "verify", occurrence := "s21" } 8
+              [Expr.loc { definition := "verify", occurrence := "s22" } 5,
+                Expr.len { definition := "verify", occurrence := "s23" }
+                  (Expr.loc { definition := "verify", occurrence := "s24" } 5),
+                Expr.loc { definition := "verify", occurrence := "s25" } 1])
+            (Expr.prim { definition := "verify", occurrence := "s26" } PrimOp.band
+              (Expr.call { definition := "verify", occurrence := "s27" } 13
+                [Expr.loc { definition := "verify", occurrence := "s28" } 2,
+                  Expr.loc { definition := "verify", occurrence := "s29" } 3,
+                  Expr.len { definition := "verify", occurrence := "s30" }
+                    (Expr.loc { definition := "verify", occurrence := "s31" } 3)])
+              (Expr.prim { definition := "verify", occurrence := "s32" } PrimOp.band
+                (Expr.call { definition := "verify", occurrence := "s33" } 15
+                  [Expr.loc { definition := "verify", occurrence := "s34" } 2,
+                    Expr.len { definition := "verify", occurrence := "s35" }
+                      (Expr.loc { definition := "verify", occurrence := "s36" } 2),
+                    Expr.loc { definition := "verify", occurrence := "s37" } 4,
+                    Expr.loc { definition := "verify", occurrence := "s38" } 5])
+                (Expr.call { definition := "verify", occurrence := "s39" } 4
+                  [Expr.len { definition := "verify", occurrence := "s40" }
+                      (Expr.loc { definition := "verify", occurrence := "s41" } 3),
+                    Expr.prim { definition := "verify", occurrence := "s42" } PrimOp.add
+                      (Expr.len { definition := "verify", occurrence := "s43" }
+                        (Expr.loc { definition := "verify", occurrence := "s44" } 4))
+                      (Expr.len { definition := "verify", occurrence := "s45" }
+                        (Expr.loc { definition := "verify", occurrence := "s46" } 5))])))))))
+    (flag
+      (allN (fun i => edgeOK (getEvent (Value.tuple g) (Value.nat i)).snd l r) g.length &&
+        (allN (fun i => edgeOK (getEvent (Value.tuple m) (Value.nat i)).snd l r) m.length &&
+          (allN (fun i => ltB (getEvent (Value.tuple ls) (Value.nat i)).snd l) ls.length &&
+            (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length &&
+              (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                  eqB (Value.nat m.length) (Value.nat (ls.length + rs.length)))))))))
+    (localQuote.price +
+              (localQuote.price + (lengthEvent (Value.tuple g)).fst.price + (localQuote.price + localQuote.price)) +
+            call +
+          allEdgesPrice (Value.tuple g) l r g.length +
+        (localQuote.price +
+                  (localQuote.price + (lengthEvent (Value.tuple m)).fst.price + (localQuote.price + localQuote.price)) +
+                call +
+              allEdgesPrice (Value.tuple m) l r m.length +
+            (localQuote.price + (localQuote.price + (lengthEvent (Value.tuple ls)).fst.price + localQuote.price) +
+                    call +
+                  allRangePrice (Value.tuple ls) l ls.length +
+                (localQuote.price + (localQuote.price + (lengthEvent (Value.tuple rs)).fst.price + localQuote.price) +
+                        call +
+                      allRangePrice (Value.tuple rs) r rs.length +
+                    (localQuote.price +
+                              (localQuote.price + (localQuote.price + (lengthEvent (Value.tuple m)).fst.price)) +
+                            call +
+                          matchingPrice g (Value.tuple m) m.length +
+                        (localQuote.price +
+                                  (localQuote.price + (lengthEvent (Value.tuple g)).fst.price +
+                                    (localQuote.price + localQuote.price)) +
+                                call +
+                              coveredPrice (Value.tuple g) ls rs g.length +
+                            (localQuote.price + (lengthEvent (Value.tuple m)).fst.price +
+                                  (localQuote.price + (lengthEvent (Value.tuple ls)).fst.price +
+                                      (localQuote.price + (lengthEvent (Value.tuple rs)).fst.price) +
+                                    (primEvent PrimOp.add (Value.nat ls.length) (Value.nat rs.length)).fst.price) +
+                                call +
+                              scalarCost PrimOp.compare (Value.nat m.length) (Value.nat (ls.length + rs.length))) +
+                          (primEvent PrimOp.band
+                                (flag
+                                  (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length
+                                    g.length))
+                                (flag (eqB (Value.nat m.length) (Value.nat (ls.length + rs.length))))).fst.price) +
+                      (primEvent PrimOp.band (flag (matchN (Value.tuple g) (Value.tuple m) g.length m.length))
+                            (flag
+                              (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                                eqB (Value.nat m.length) (Value.nat (ls.length + rs.length))))).fst.price) +
+                  (primEvent PrimOp.band
+                        (flag (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length))
+                        (flag
+                          (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                            (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                              eqB (Value.nat m.length) (Value.nat (ls.length + rs.length)))))).fst.price) +
+              (primEvent PrimOp.band
+                    (flag (allN (fun i => ltB (getEvent (Value.tuple ls) (Value.nat i)).snd l) ls.length))
+                    (flag
+                      (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length &&
+                        (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                          (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                            eqB (Value.nat m.length) (Value.nat (ls.length + rs.length))))))).fst.price) +
+          (primEvent PrimOp.band
+                (flag (allN (fun i => edgeOK (getEvent (Value.tuple m) (Value.nat i)).snd l r) m.length))
+                (flag
+                  (allN (fun i => ltB (getEvent (Value.tuple ls) (Value.nat i)).snd l) ls.length &&
+                    (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length &&
+                      (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                        (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                          eqB (Value.nat m.length) (Value.nat (ls.length + rs.length)))))))).fst.price) +
+      (primEvent PrimOp.band (flag (allN (fun i => edgeOK (getEvent (Value.tuple g) (Value.nat i)).snd l r) g.length))
+            (flag
+              (allN (fun i => edgeOK (getEvent (Value.tuple m) (Value.nat i)).snd l r) m.length &&
+                (allN (fun i => ltB (getEvent (Value.tuple ls) (Value.nat i)).snd l) ls.length &&
+                  (allN (fun i => ltB (getEvent (Value.tuple rs) (Value.nat i)).snd r) rs.length &&
+                    (matchN (Value.tuple g) (Value.tuple m) g.length m.length &&
+                      (coverN (Value.tuple g) (Value.tuple ls) (Value.tuple rs) ls.length rs.length g.length &&
+                        eqB (Value.nat m.length) (Value.nat (ls.length + rs.length))))))))).fst.price)
+
+real	0m4.242s
+user	0m3.640s
+sys	0m0.655s

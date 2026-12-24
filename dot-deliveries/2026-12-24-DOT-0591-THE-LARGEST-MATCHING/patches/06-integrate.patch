@@ -1,0 +1,236 @@
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -6,3 +6,7 @@
+ import Shelf4.Pell.Contract
+ import Shelf4.Pell.Controls
+ import Shelf4.Pell.Reuse
++
++import Shelf4.Matching.Whole
++import Shelf4.Matching.NoPrice
++import Shelf4.Matching.Cost
+diff --git a/reference/lean/E4-shelf/checks/Statements.lean b/reference/lean/E4-shelf/checks/Statements.lean
+--- a/reference/lean/E4-shelf/checks/Statements.lean
++++ b/reference/lean/E4-shelf/checks/Statements.lean
+@@ -107,3 +107,30 @@
+   LoomE4.ShelfPrime.refuses7
+ example : Returns LoomE4.Pell576.program (LoomE4.Pell576.inputV 2 1 17 12 [(1,1,2)]) (.case truth 0 .empty) ⟨2311,136⟩ :=
+   LoomE4.Pell576.refusesSecond
++
++section
++open LoomE4 Matching15 MatchingGenerated LoomE4.MatchingShelf
++example (x:Value) : ∃ b:Bool, program.value 0 [x]=some (flag b) := value_total x
++example (x:Value) : program.value 0 [x]=some (.nat 1) ↔
++    ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs := value_yes x
++example {x σ k o} (h:Runs program σ x k o) (hr:o.result=.returned (.nat 1)) :
++    ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,
++        x=input l r g m ls rs ∧ CertGood l r g m ls rs ∧ Maximum g m := ordinaryYes h hr
++example {x σ k o} (h:Runs program σ x k o) (hr:o.result=.returned (.nat 0)) :
++    ¬ ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs := ordinaryNo h hr
++example (x:Value) :
++    (∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs) ↔
++      ∃ p,Returns program x (.nat 1) p ∧ ∀ q,Returns program x (.nat 1) q → q=p := yes_iff_price x
++example (es ms : Graph) (ls rs:List Nat) (hm:Matching es ms) (hc:Cover es ls rs) :
++    ms.length≤ls.length+rs.length := matching_le_cover hm hc
++example (x:Value) :
++    (¬ ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs) ↔
++      ∃ p,Returns program x (.nat 0) p ∧ ∀ q,Returns program x (.nat 0) q → q=p := no_iff_price x
++example (l r:Nat)(g m:Graph)(ls rs:List Nat) :
++    Returns program (input l r g m ls rs) (flag (validB (.nat l) (.nat r) (encEdges g) (encEdges m) (encNats ls) (encNats rs))) (Cost.certificatePrice l r g m ls rs) :=
++  Cost.canonicalReturns l r g m ls rs
++example {l r:Nat}{g m:Graph}{ls rs:List Nat}(h:CertGood l r g m ls rs) :
++    Returns program (input l r g m ls rs) (.nat 1) (Cost.certificatePrice l r g m ls rs) :=
++  Cost.exactGoodPrice h
++
++end
+diff --git a/reference/lean/E4-shelf/checks/MatchingAudit.lean b/reference/lean/E4-shelf/checks/MatchingAudit.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/MatchingAudit.lean
+@@ -0,0 +1,42 @@
++import Lean.Elab.Command
++import Shelf4.Matching.NoPrice
++import Shelf4.Matching.Cost
++open Lean Elab Command LoomE4 Matching15 MatchingGenerated LoomE4.MatchingShelf
++def names : List Name := [`LoomE4.MatchingShelf.value_total,`LoomE4.MatchingShelf.value_yes,`LoomE4.MatchingShelf.ordinaryYes,`LoomE4.MatchingShelf.ordinaryNo,`LoomE4.MatchingShelf.yes_iff_price,`Matching15.optimal,`Matching15.matching_le_cover]
++run_cmd do
++ let env ← getEnv
++ let allowed := [``propext,``Classical.choice,``Quot.sound]
++ for name in names do
++  unless (env.find? name matches some (.thmInfo _)) do throwError "missing theorem {name}"
++ let mut count:=0
++ for (name,info) in env.constants.toList do
++  let some i:=env.getModuleIdxFor? name | continue
++  let root:=env.header.moduleNames[i.toNat]!.getRoot
++  if root==`Shelf4 || root==`LoomE4 then
++   if info matches .axiomInfo _ then throwError "added axiom {name}"
++   let bad:=(← collectAxioms name).filter (!allowed.contains ·)
++   if !bad.isEmpty then throwError "{name} rests on {bad}"
++   if (env.header.moduleNames[i.toNat]!.toString.startsWith "Shelf4.Matching") && (info matches .thmInfo _) then count:=count+1
++ logInfo m!"Matching theorems: {count}; standard axioms only."
++example (x:Value) : ∃ b:Bool, program.value 0 [x]=some (flag b) := value_total x
++example (x:Value) : program.value 0 [x]=some (.nat 1) ↔
++    ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs := value_yes x
++example {x σ k o} (h:Runs program σ x k o) (hr:o.result=.returned (.nat 1)) :
++    ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,
++        x=input l r g m ls rs ∧ CertGood l r g m ls rs ∧ Maximum g m := ordinaryYes h hr
++example {x σ k o} (h:Runs program σ x k o) (hr:o.result=.returned (.nat 0)) :
++    ¬ ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs := ordinaryNo h hr
++example (x:Value) :
++    (∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs) ↔
++      ∃ p,Returns program x (.nat 1) p ∧ ∀ q,Returns program x (.nat 1) q → q=p := yes_iff_price x
++example (es ms : Graph) (ls rs:List Nat) (hm:Matching es ms) (hc:Cover es ls rs) :
++    ms.length≤ls.length+rs.length := matching_le_cover hm hc
++example (x:Value) :
++    (¬ ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs) ↔
++      ∃ p,Returns program x (.nat 0) p ∧ ∀ q,Returns program x (.nat 0) q → q=p := no_iff_price x
++example (l r:Nat)(g m:Graph)(ls rs:List Nat) :
++    Returns program (input l r g m ls rs) (flag (validB (.nat l) (.nat r) (encEdges g) (encEdges m) (encNats ls) (encNats rs))) (Cost.certificatePrice l r g m ls rs) :=
++  Cost.canonicalReturns l r g m ls rs
++example {l r:Nat}{g m:Graph}{ls rs:List Nat}(h:CertGood l r g m ls rs) :
++    Returns program (input l r g m ls rs) (.nat 1) (Cost.certificatePrice l r g m ls rs) :=
++  Cost.exactGoodPrice h
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -6,7 +6,8 @@
+   `BothEditions.same_yes,`LoomE4.Pell576.smallestRun,`LoomE4.Pell576.positive_iff,
+   `LoomE4.Pell576.acceptsAnswer,`LoomE4.Pell576.acceptsLeast,`PellBoth576.same_yes,
+   `LoomE4.Pell576.price2,`LoomE4.Pell576.price3,`LoomE4.Pell576.price13,`LoomE4.ShelfPrime.returns7,
+-  `BothEditions.lower_lift,`BothEditions.lift_lower,`LoomE4.value_of_run,`LoomE4.returns_of_value]
++  `BothEditions.lower_lift,`BothEditions.lift_lower,`LoomE4.value_of_run,`LoomE4.returns_of_value,
++  `LoomE4.MatchingShelf.value_total,`LoomE4.MatchingShelf.ordinaryYes,`LoomE4.MatchingShelf.ordinaryNo,`LoomE4.MatchingShelf.value_yes,`LoomE4.MatchingShelf.yes_iff_price,`Matching15.optimal,`Matching15.matching_le_cover]
+ run_cmd do
+   let env ← getEnv
+   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -106,8 +106,8 @@
+         return self.run([self.lean,"-j1","-s65536","--root="+str(f.parent),f],extra,positive,label=label)
+     def dump(self,n,extra=None):
+         p=self.work/("Dump"+n+".lean")
+-        m="Shelf4.Prime.Program" if n=="08" else "Shelf4.Pell.Program"
+-        target="Generated.program" if n=="08" else "PellGenerated.program"
++        m={"08":"Shelf4.Prime.Program","10":"Shelf4.Pell.Program","15":"Shelf4.Matching.Program"}[n]
++        target={"08":"Generated.program","10":"PellGenerated.program","15":"MatchingGenerated.program"}[n]
+         p.write_text("import "+m+"\nopen LoomE4\n"+(HERE/"checks/Printer.inc").read_text()+"\ndef main : IO Unit := IO.print (Dump.program "+target+")\n")
+         _,_,raw=self.run([self.lean,"-j1","-s65536","--run",p],extra,label="dump "+n)
+         return raw
+@@ -124,7 +124,7 @@
+         if not own<=self.done:raise ValueError("unbuilt proof modules "+str(own-self.done))
+         for name in ("Statements","Audit"):
+             _,s,_=self.script(HERE/"checks"/(name+".lean"),label=name);print(s.strip())
+-        for n in ("08","10"):
++        for n in ("08","10","15"):
+             a,b=self.dump(n),self.expected(n)
+             if a!=b:raise ValueError("different theorem program "+n)
+             print("program",n,"exact",len(a),"bytes",digest(a),flush=True)
+@@ -139,17 +139,38 @@
+         if seen!=set(mods):raise ValueError("kernel re-read module set mismatch")
+         print("kernel re-read:",len(mods),"modules passed",flush=True)
+ 
++    def check_matching(self):
++        started=time.monotonic()
++        _,version,_=self.run([self.lean,"--version"],label="Lean version")
++        if "version 4.34.0," not in version:raise ValueError("requires Lean4.34.0")
++        self.visit("Shelf4.Matching.NoPrice")
++        self.visit('Shelf4.Matching.Cost')
++
++        _,s,_=self.script(HERE/"checks/MatchingAudit.lean",label="matching headers and audit")
++        print(s.strip())
++        a,b=self.dump("15"),self.expected("15")
++        if a!=b:raise ValueError("different theorem program 15")
++        print("program 15 exact",len(a),"bytes",digest(a),flush=True)
++        mods=[m for m in self.order if m.startswith("Shelf4.Matching.")]
++        self.run([self.lean.with_name("leanchecker"),*mods],label="matching kernel reread")
++        print("matching-only diagnostic",len(self.order),"modules",len(mods),"matching modules",round(time.monotonic()-started,3),"s; no older folder qualification")
++
+ def main():
+-    a=argparse.ArgumentParser();a.add_argument("--lean",required=True);a.add_argument("--faults",action="store_true");a.add_argument("--keep",action="store_true");a.add_argument("--lock");args=a.parse_args()
++    a=argparse.ArgumentParser();a.add_argument("--lean",required=True);a.add_argument("--faults",action="store_true");a.add_argument("--matching-only",action="store_true");a.add_argument("--keep",action="store_true");a.add_argument("--lock");args=a.parse_args()
+     pins()
+     for f in [HERE/"Shelf4.lean",*HERE.glob("Shelf4/**/*.lean")]:
+         if bad_proof(f.read_text()):raise ValueError("proof bypass token "+f.name)
+     w=Path(tempfile.mkdtemp(prefix="loom-e4-shelf-"))
+     try:
+-        b=Build(args.lean,w,args.lock);b.check()
++        b=Build(args.lean,w,args.lock)
++        if args.matching_only:b.check_matching()
++        else:b.check()
+         if args.faults:
+-            from faults import faults
+-            faults(b)
++            if not args.matching_only:
++                from faults import faults
++                faults(b)
++            from matching_faults import matching_faults
++            matching_faults(b)
+     finally:
+         if args.keep:print("scratch kept",w)
+         else:shutil.rmtree(w)
+diff --git a/reference/lean/E4-shelf/checks/matching_faults.py b/reference/lean/E4-shelf/checks/matching_faults.py
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/matching_faults.py
+@@ -0,0 +1,44 @@
++"""Eight new matching discriminants using the E4-shelf bounded Build interface."""
++from pathlib import Path
++import tempfile,shutil,os,json,sys
++from check import HERE
++DEFS=[
++ ("01 omit distinct left","Math","(ms.map Prod.fst).Nodup ∧ (ms.map Prod.snd).Nodup","True ∧ (ms.map Prod.snd).Nodup"),
++ ("02 cover everything by fiat","Math","∀ e ∈ es, e.1 ∈ ls ∨ e.2 ∈ rs","∀ e ∈ es, e.1 ∈ ls ∨ e.2 ∈ rs ∨ True"),
++ ("03 omit right endpoint range","Meaning","&& ltB (get e 1) r","&& true"),
++ ("04 allow equal matching endpoint","Meaning","!eqB (get e 0) (get f 0) && !eqB (get e 1) (get f 1)","!eqB (get e 0) (get f 0) || !eqB (get e 1) (get f 1)")]
++def changed(s,a,b):
++ if s.count(a)!=1:raise ValueError("fault anchor is not unique")
++ return s.replace(a,b)
++def must_fail(code,s,title):
++ if code<=0 or code in (124,137) or "error:" not in s or any(x in s.lower() for x in ["unknown module prefix","does not exist","out of memory","maximum heartbeats","could not execute","must be contained in root"]):
++    raise RuntimeError("not a conclusive proof refusal: "+title)
++def matching_faults(build):
++ for title,m,a,b in DEFS:
++    with tempfile.TemporaryDirectory(dir=build.work) as td:
++       t=Path(td);f=t/(m+".lean");f.write_text(changed(build.find("Shelf4.Matching."+m).read_text(),a,b))
++       code,s,_=build.script(f,positive=False,label=title)
++       must_fail(code,s,title)
++ with tempfile.TemporaryDirectory(dir=build.work) as td:
++    t=Path(td);obj=t/"olean";shutil.copytree(build.obj,obj,copy_function=os.link)
++    out=obj/"Shelf4/Matching/Program.olean";out.unlink();f=t/"Program.lean"
++    f.write_text(changed(build.find("Shelf4.Matching.Program").read_text(),'(.lit ⟨"eqResult", "yes"⟩ (.nat 1))','(.lit ⟨"eqResult", "yes"⟩ (.nat 0))'))
++    extra={"LEAN_PATH":str(obj)}
++    build.run([build.lean,"-j1","-s65536","--root="+str(t),f,"-o",out],extra,label="05 generated graph mutation")
++    if build.dump("15",extra)==build.expected("15"):raise RuntimeError("mutated graph matches")
++ with tempfile.TemporaryDirectory(dir=build.work) as td:
++    f=Path(td)/"program.json";d=json.loads((HERE/"data/program-15.json").read_text())
++    site=next(s for s,e in d["program"]["definitions"]["verify"]["sites"].items() if e[:2]==["prim","and"])
++    d["program"]["definitions"]["verify"]["sites"][site][1]="or";f.write_text(json.dumps(d))
++    _,_,a=build.run([sys.executable,"-B",HERE/"checks/read_json.py",f],label="06 submitted graph mutation")
++    if a==build.dump("15"):raise RuntimeError("mutated submitted graph matches theorem")
++ for tag,code in [("07",'''example {x σ k o} (h:Runs program σ x k o) (hr:o.result=.returned (.nat 1)) :
++   ∃ l r:Nat,∃ g m:Graph,∃ ls rs:List Nat,x=input l r g m ls rs ∧ CertGood l r g m ls rs ∧ Maximum g m ∧ m.length<m.length := ordinaryYes h hr'''),
++ ("08",'''example (l r:Nat)(g m:Graph)(ls rs:List Nat) :
++  validB (.nat l) (.nat r) (encEdges g) (encEdges m) (encNats ls) (encNats rs)=true ↔
++   CertGood l r g m ls rs ∧ m.length+1=ls.length+rs.length := verify_typed l r g m ls rs''')]:
++    with tempfile.TemporaryDirectory(dir=build.work) as td:
++       f=Path(td)/"Control.lean";f.write_text("import Shelf4.Matching.Whole\nopen LoomE4 Matching15 MatchingGenerated LoomE4.MatchingShelf\n"+code+"\n")
++       ret,s,_=build.script(f,positive=False,label=tag+" false statement")
++       must_fail(ret,s,tag)
++ print("8/8 matching faults noticed (four definitions, two graph comparisons, two false statements)")
+diff --git a/reference/lean/E4-shelf/THEOREMS.md b/reference/lean/E4-shelf/THEOREMS.md
+--- a/reference/lean/E4-shelf/THEOREMS.md
++++ b/reference/lean/E4-shelf/THEOREMS.md
+@@ -18,3 +18,5 @@
+ |General actual run/value relation|LoomE4.value_plain, value_of_run, returns_of_value, value_iff_run|Shelf4/Meaning.lean|
+ 
+ The mathematical statement and literal positive tag, explicit Good and GoodRows relation, exact checkedRows clauses, floor, input fields, lift constructors/inverses and allowance-cut implication are checked once more in checks/Statements.lean. The first full period consequence is the prior shared E3 proof checkedComplete/checkedAnswerSmallest (Shelf/Pell/Period.lean) and the operational extraction theorem. The shared proof of Lucas/Lehmer/Pratt criterion is in E3-shelf/Shelf/Prime/Lucas.lean. These examples supplement source pins, they do not weaken any universal theorem. checks/Audit.lean walks all imported LoomE3/LoomE4/Shelf/Shelf4 declarations and refuses any added axiom.
++
++Program15: Matching15.matching_le_cover and optimal; LoomE4.MatchingShelf.value_total, value_yes, ordinaryYes, ordinaryNo, yes_iff_price, exact shape and certificate, unique uncut logical positive price. The new check checks the explicit headers.
+diff --git a/reference/lean/E4-shelf/DEFINITIONS.md b/reference/lean/E4-shelf/DEFINITIONS.md
+--- a/reference/lean/E4-shelf/DEFINITIONS.md
++++ b/reference/lean/E4-shelf/DEFINITIONS.md
+@@ -18,3 +18,5 @@
+ |Cross-edition actual content translation|E4-shelf/Shelf4/Content.lean and both Bridge.lean modules|
+ 
+ The two exact program SHA hashes are files bound by 0568's manifest and again in pins.json. Input/output semantic correspondence here is on the resolved constructors, not arbitrary raw source bytes or records. Mutation checks separately change definitions/source semantics and detect kernel or constructor mismatch; a mere SHA refusal is not counted as one of the ten.
++
++New exact program15 source data/program-15.json; pure Matching, Cover, Maximum in Shelf4/Matching/Math.lean; exact CertGood and encoded input in Certificate/Whole, all pinned. Graph identity is compared via independent constructor stream.

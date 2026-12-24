@@ -1,0 +1,358 @@
+diff --git a/reference/lean/E4-shelf/Shelf4/Matching/Math.lean b/reference/lean/E4-shelf/Shelf4/Matching/Math.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Matching/Math.lean
+@@ -0,0 +1,161 @@
++import Lean
++/- Pure finite mathematics, no Loom dependency. Vertex IDs on opposite sides
++   are different even when their written natural labels coincide. -/
++namespace Matching15
++abbrev Edge := Nat × Nat
++abbrev Graph := List Edge
++def Matching (es ms : List Edge) : Prop :=
++  (∀ e ∈ ms, e ∈ es) ∧ (ms.map Prod.fst).Nodup ∧ (ms.map Prod.snd).Nodup
++def Cover (es : Graph) (ls rs : List Nat) : Prop :=
++  ∀ e ∈ es, e.1 ∈ ls ∨ e.2 ∈ rs
++def GraphGood (l r : Nat) (es : Graph) : Prop :=
++  es.Nodup ∧ ∀ e ∈ es, e.1 < l ∧ e.2 < r
++def CoverGood (l r : Nat) (ls rs : List Nat) : Prop :=
++  ls.Nodup ∧ rs.Nodup ∧ (∀ v ∈ ls, v < l) ∧ (∀ v ∈ rs, v < r)
++def Maximum (es ms : Graph) : Prop :=
++  Matching es ms ∧ ∀ other, Matching es other → other.length ≤ ms.length
++
++def endpoint (ls : List Nat) (e : Edge) : Sum Nat Nat :=
++  if e.1 ∈ ls then .inl e.1 else .inr e.2
++
++def taggedCover (ls rs : List Nat) : List (Sum Nat Nat) :=
++  ls.map Sum.inl ++ rs.map Sum.inr
++
++theorem endpoint_nodup (ls : List Nat) (ms : List Edge)
++    (hl : (ms.map Prod.fst).Nodup) (hr : (ms.map Prod.snd).Nodup) :
++    (ms.map (endpoint ls)).Nodup := by
++  induction ms with
++  | nil=>simp
++  | cons e ms ih=>
++    simp only [List.map_cons,List.nodup_cons] at hl hr ⊢
++    refine ⟨?_,ih hl.2 hr.2⟩
++    intro hm
++    obtain ⟨f,hf,heq⟩:=List.mem_map.1 hm
++    unfold endpoint at heq
++    split at heq <;> split at heq
++    · injection heq with h
++      exact hl.1 (List.mem_map.2 ⟨f,hf,h⟩)
++    · cases heq
++    · cases heq
++    · injection heq with h
++      exact hr.1 (List.mem_map.2 ⟨f,hf,h⟩)
++
++theorem endpoint_mem {es ms : Graph} {ls rs : List Nat}
++    (hm : Matching es ms) (hc : Cover es ls rs) :
++    ms.map (endpoint ls) ⊆ taggedCover ls rs := by
++  intro v hv
++  obtain ⟨e,he,rfl⟩:=List.mem_map.1 hv
++  unfold endpoint taggedCover
++  rw [List.mem_append]
++  by_cases hl:e.1 ∈ ls
++  · rw [ite_eq_left hl]
++    exact .inl (List.mem_map.2 ⟨e.1,hl,rfl⟩)
++  · rw [ite_eq_right hl]
++    have hr: e.2∈rs := (hc e (hm.1 e he)).resolve_left hl
++    exact .inr (List.mem_map.2 ⟨e.2,hr,rfl⟩)
++
++/-- Every finite matching is at most the total number of listed cover slots.
++    Repetitions in a cover list can only loosen the upper bound. -/
++theorem matching_le_cover {es ms : Graph} {ls rs : List Nat}
++    (hm : Matching es ms) (hc : Cover es ls rs) : ms.length ≤ ls.length + rs.length := by
++  have h:=List.Nodup.length_le_of_subset (endpoint_nodup ls ms hm.2.1 hm.2.2) (endpoint_mem hm hc)
++  simpa [taggedCover] using h
++
++/-- Equal cardinalities certify maximum matching, against every other matching. -/
++theorem optimal {es ms : Graph} {ls rs : List Nat}
++    (hm : Matching es ms) (hc : Cover es ls rs) (he : ms.length=ls.length+rs.length) :
++    Maximum es ms := by
++  exact ⟨hm,fun other ho=>by rw [he];exact matching_le_cover ho hc⟩
++
++theorem matching_nodup {es ms : Graph} (hm : Matching es ms) : ms.Nodup := by
++  rw [List.nodup_iff_pairwise_ne] at *
++  have hp:=hm.2.1
++  rw [List.nodup_iff_pairwise_ne,List.pairwise_map] at hp
++  exact hp.imp fun h he=>h (congrArg Prod.fst he)
++
++-- Tightness also rules out repeated cover labels, even if the checker does
++-- not explicitly test that property. A duplicate can be removed without
++-- changing membership and would strictly lower the cover upper bound.
++theorem shorter_same_members {α : Type u} (xs : List α) (h : ¬xs.Nodup) :
++    ∃ ys:List α,ys.length<xs.length ∧ ∀ a,a∈ys↔a∈xs := by
++  classical
++  induction xs with
++  | nil=>simp at h
++  | cons a xs ih=>
++    rw [List.nodup_cons] at h
++    by_cases ha:a∈xs
++    · refine ⟨xs,by simp,fun b=>?_⟩
++      simp only [List.mem_cons]
++      exact ⟨Or.inr,fun hh=>hh.elim (fun he=>he ▸ ha) id⟩
++    · have ht:¬xs.Nodup:=fun hn=>h ⟨ha,hn⟩
++      obtain ⟨ys,hy,hmem⟩:=ih ht
++      refine ⟨a::ys,by simpa using hy,fun b=>?_⟩
++      simp only [List.mem_cons,hmem]
++
++theorem tight_cover_nodup {es ms : Graph} {ls rs : List Nat}
++    (hm:Matching es ms) (hc:Cover es ls rs) (he:ms.length=ls.length+rs.length) :
++    ls.Nodup ∧ rs.Nodup := by
++  classical
++  constructor
++  · by_cases hl:ls.Nodup
++    · exact hl
++    · obtain ⟨ls',hlen,hmem⟩:=shorter_same_members ls hl
++      have hc':Cover es ls' rs:=fun e h=> (hc e h).imp (hmem e.1).2 id
++      have h:=matching_le_cover hm hc'
++      omega
++  · by_cases hr:rs.Nodup
++    · exact hr
++    · obtain ⟨rs',hlen,hmem⟩:=shorter_same_members rs hr
++      have hc':Cover es ls rs':=fun e h=> (hc e h).imp id (hmem e.2).2
++      have h:=matching_le_cover hm hc'
++      omega
++
++theorem matching_in_range {es ms : Graph} {l r : Nat} (hg:GraphGood l r es) (hm:Matching es ms) :
++    ∀ e∈ms,e.1<l ∧ e.2<r := fun e he=>hg.2 e (hm.1 e he)
++
++/-- Isolated or out-of-range vertices cannot occur in a tight cover: remove
++    a label that hits no edge to obtain a smaller cover, contradicting tightness. -/
++theorem tight_left_used {es ms : Graph} {ls rs : List Nat} (hm:Matching es ms)
++    (hc:Cover es ls rs) (he:ms.length=ls.length+rs.length) :
++    ∀ i∈ls, ∃ e∈es,e.1=i := by
++  intro i hi
++  by_cases hu:∃ e∈es,e.1=i
++  · exact hu
++  · have hc':Cover es (ls.erase i) rs := by
++      intro e h
++      rcases hc e h with hl|hr
++      · exact .inl ((List.mem_erase_of_ne (fun hneq=>hu ⟨e,h,hneq⟩)).2 hl)
++      · exact .inr hr
++    have hh:=matching_le_cover hm hc'
++    have hlen:(ls.erase i).length=ls.length-1:=by simp [hi]
++    have hp:=List.length_pos_of_mem hi
++    omega
++theorem tight_right_used {es ms : Graph} {ls rs : List Nat} (hm:Matching es ms)
++    (hc:Cover es ls rs) (he:ms.length=ls.length+rs.length) :
++    ∀ i∈rs, ∃ e∈es,e.2=i := by
++  intro i hi
++  by_cases hu:∃ e∈es,e.2=i
++  · exact hu
++  · have hc':Cover es ls (rs.erase i) := by
++      intro e h
++      rcases hc e h with hl|hr
++      · exact .inl hl
++      · exact .inr ((List.mem_erase_of_ne (fun hneq=>hu ⟨e,h,hneq⟩)).2 hr)
++    have hh:=matching_le_cover hm hc'
++    have hlen:(rs.erase i).length=rs.length-1:=by simp [hi]
++    have hp:=List.length_pos_of_mem hi
++    omega
++theorem tight_cover_good {es ms : Graph} {ls rs : List Nat} {l r : Nat}
++    (hg:GraphGood l r es) (hm:Matching es ms) (hc:Cover es ls rs) (he:ms.length=ls.length+rs.length) :
++    CoverGood l r ls rs := by
++  obtain ⟨hl,hr⟩:=tight_cover_nodup hm hc he
++  refine ⟨hl,hr,?_,?_⟩
++  · intro i hi;obtain ⟨e,he',rfl⟩:=tight_left_used hm hc he i hi;exact (hg.2 e he').1
++  · intro i hi;obtain ⟨e,he',rfl⟩:=tight_right_used hm hc he i hi;exact (hg.2 e he').2
++
++#print axioms matching_le_cover
++#print axioms optimal
++#print axioms matching_nodup
++#print axioms tight_cover_nodup
++#print axioms tight_cover_good
++end Matching15
+diff --git a/reference/lean/E4-shelf/Shelf4/Matching/Program.lean b/reference/lean/E4-shelf/Shelf4/Matching/Program.lean
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Matching/Program.lean
+@@ -0,0 +1,189 @@
++import Shelf4.Meaning
++
++open LoomE4
++
++set_option maxRecDepth 100000
++
++set_option maxHeartbeats 20000000
++
++namespace MatchingGenerated
++
++-- 6d61696e (UTF-8 hex)
++
++def «body_main» : Expr :=
++  (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.prim ⟨"main", "s2"⟩ .band (.call ⟨"main", "s3"⟩ 4 [(.len ⟨"main", "s4"⟩ (.loc ⟨"main", "s5"⟩ 0)), (.lit ⟨"main", "s6"⟩ (.nat 6))]) (.prim ⟨"main", "s7"⟩ .band (.call ⟨"main", "s8"⟩ 4 [(.get ⟨"main", "s9"⟩ (.loc ⟨"main", "s10"⟩ 0) (.lit ⟨"main", "s11"⟩ (.nat 0))), (.get ⟨"main", "s12"⟩ (.loc ⟨"main", "s13"⟩ 0) (.lit ⟨"main", "s14"⟩ (.nat 0)))]) (.prim ⟨"main", "s15"⟩ .band (.call ⟨"main", "s16"⟩ 4 [(.get ⟨"main", "s17"⟩ (.loc ⟨"main", "s18"⟩ 0) (.lit ⟨"main", "s19"⟩ (.nat 1))), (.get ⟨"main", "s20"⟩ (.loc ⟨"main", "s21"⟩ 0) (.lit ⟨"main", "s22"⟩ (.nat 1)))]) (.prim ⟨"main", "s23"⟩ .band (.call ⟨"main", "s24"⟩ 4 [(.len ⟨"main", "s25"⟩ (.get ⟨"main", "s26"⟩ (.loc ⟨"main", "s27"⟩ 0) (.lit ⟨"main", "s28"⟩ (.nat 2)))), (.len ⟨"main", "s29"⟩ (.get ⟨"main", "s30"⟩ (.loc ⟨"main", "s31"⟩ 0) (.lit ⟨"main", "s32"⟩ (.nat 2))))]) (.prim ⟨"main", "s33"⟩ .band (.call ⟨"main", "s34"⟩ 4 [(.len ⟨"main", "s35"⟩ (.get ⟨"main", "s36"⟩ (.loc ⟨"main", "s37"⟩ 0) (.lit ⟨"main", "s38"⟩ (.nat 3)))), (.len ⟨"main", "s39"⟩ (.get ⟨"main", "s40"⟩ (.loc ⟨"main", "s41"⟩ 0) (.lit ⟨"main", "s42"⟩ (.nat 3))))]) (.prim ⟨"main", "s43"⟩ .band (.call ⟨"main", "s44"⟩ 4 [(.len ⟨"main", "s45"⟩ (.get ⟨"main", "s46"⟩ (.loc ⟨"main", "s47"⟩ 0) (.lit ⟨"main", "s48"⟩ (.nat 4)))), (.len ⟨"main", "s49"⟩ (.get ⟨"main", "s50"⟩ (.loc ⟨"main", "s51"⟩ 0) (.lit ⟨"main", "s52"⟩ (.nat 4))))]) (.call ⟨"main", "s53"⟩ 4 [(.len ⟨"main", "s54"⟩ (.get ⟨"main", "s55"⟩ (.loc ⟨"main", "s56"⟩ 0) (.lit ⟨"main", "s57"⟩ (.nat 5)))), (.len ⟨"main", "s58"⟩ (.get ⟨"main", "s59"⟩ (.loc ⟨"main", "s60"⟩ 0) (.lit ⟨"main", "s61"⟩ (.nat 5))))]))))))) (.lit ⟨"main", "s62"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"main", "s63"⟩ 1 [(.get ⟨"main", "s64"⟩ (.loc ⟨"main", "s65"⟩ 1) (.lit ⟨"main", "s66"⟩ (.nat 0))), (.get ⟨"main", "s67"⟩ (.loc ⟨"main", "s68"⟩ 1) (.lit ⟨"main", "s69"⟩ (.nat 1))), (.get ⟨"main", "s70"⟩ (.loc ⟨"main", "s71"⟩ 1) (.lit ⟨"main", "s72"⟩ (.nat 2))), (.get ⟨"main", "s73"⟩ (.loc ⟨"main", "s74"⟩ 1) (.lit ⟨"main", "s75"⟩ (.nat 3))), (.get ⟨"main", "s76"⟩ (.loc ⟨"main", "s77"⟩ 1) (.lit ⟨"main", "s78"⟩ (.nat 4))), (.get ⟨"main", "s79"⟩ (.loc ⟨"main", "s80"⟩ 1) (.lit ⟨"main", "s81"⟩ (.nat 5)))]))] (some (.lit ⟨"main", "s82"⟩ (.nat 0))))
++
++def «definition_main» : Def := ⟨"main", 1, .plain «body_main»⟩
++
++-- 766572696679 (UTF-8 hex)
++
++def «body_verify» : Expr :=
++  (.prim ⟨"verify", "s0"⟩ .band (.call ⟨"verify", "s1"⟩ 7 [(.loc ⟨"verify", "s2"⟩ 2), (.len ⟨"verify", "s3"⟩ (.loc ⟨"verify", "s4"⟩ 2)), (.loc ⟨"verify", "s5"⟩ 0), (.loc ⟨"verify", "s6"⟩ 1)]) (.prim ⟨"verify", "s7"⟩ .band (.call ⟨"verify", "s8"⟩ 7 [(.loc ⟨"verify", "s9"⟩ 3), (.len ⟨"verify", "s10"⟩ (.loc ⟨"verify", "s11"⟩ 3)), (.loc ⟨"verify", "s12"⟩ 0), (.loc ⟨"verify", "s13"⟩ 1)]) (.prim ⟨"verify", "s14"⟩ .band (.call ⟨"verify", "s15"⟩ 8 [(.loc ⟨"verify", "s16"⟩ 4), (.len ⟨"verify", "s17"⟩ (.loc ⟨"verify", "s18"⟩ 4)), (.loc ⟨"verify", "s19"⟩ 0)]) (.prim ⟨"verify", "s20"⟩ .band (.call ⟨"verify", "s21"⟩ 8 [(.loc ⟨"verify", "s22"⟩ 5), (.len ⟨"verify", "s23"⟩ (.loc ⟨"verify", "s24"⟩ 5)), (.loc ⟨"verify", "s25"⟩ 1)]) (.prim ⟨"verify", "s26"⟩ .band (.call ⟨"verify", "s27"⟩ 13 [(.loc ⟨"verify", "s28"⟩ 2), (.loc ⟨"verify", "s29"⟩ 3), (.len ⟨"verify", "s30"⟩ (.loc ⟨"verify", "s31"⟩ 3))]) (.prim ⟨"verify", "s32"⟩ .band (.call ⟨"verify", "s33"⟩ 15 [(.loc ⟨"verify", "s34"⟩ 2), (.len ⟨"verify", "s35"⟩ (.loc ⟨"verify", "s36"⟩ 2)), (.loc ⟨"verify", "s37"⟩ 4), (.loc ⟨"verify", "s38"⟩ 5)]) (.call ⟨"verify", "s39"⟩ 4 [(.len ⟨"verify", "s40"⟩ (.loc ⟨"verify", "s41"⟩ 3)), (.prim ⟨"verify", "s42"⟩ .add (.len ⟨"verify", "s43"⟩ (.loc ⟨"verify", "s44"⟩ 4)) (.len ⟨"verify", "s45"⟩ (.loc ⟨"verify", "s46"⟩ 5)))])))))))
++
++def «definition_verify» : Def := ⟨"verify", 6, .plain «body_verify»⟩
++
++-- 6571526573756c74 (UTF-8 hex)
++
++def «body_eqResult» : List Rule :=
++  [⟨[(.con0 ⟨"order", 3⟩ 1)], (.lit ⟨"eqResult", "yes"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"eqResult", "no"⟩ (.nat 0))⟩]
++
++def «definition_eqResult» : Def := ⟨"eqResult", 1, .ruled «body_eqResult»⟩
++
++-- 6c74526573756c74 (UTF-8 hex)
++
++def «body_ltResult» : List Rule :=
++  [⟨[(.con0 ⟨"order", 3⟩ 0)], (.lit ⟨"ltResult", "yes"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"ltResult", "no"⟩ (.nat 0))⟩]
++
++def «definition_ltResult» : Def := ⟨"ltResult", 1, .ruled «body_ltResult»⟩
++
++-- 6571 (UTF-8 hex)
++
++def «body_eq» : Expr :=
++  (.call ⟨"eq", "s0"⟩ 2 [(.prim ⟨"eq", "s1"⟩ .compare (.loc ⟨"eq", "s2"⟩ 0) (.loc ⟨"eq", "s3"⟩ 1))])
++
++def «definition_eq» : Def := ⟨"eq", 2, .plain «body_eq»⟩
++
++-- 6c74 (UTF-8 hex)
++
++def «body_lt» : Expr :=
++  (.call ⟨"lt", "s0"⟩ 3 [(.prim ⟨"lt", "s1"⟩ .compare (.loc ⟨"lt", "s2"⟩ 0) (.loc ⟨"lt", "s3"⟩ 1))])
++
++def «definition_lt» : Def := ⟨"lt", 2, .plain «body_lt»⟩
++
++-- 656467654f4b (UTF-8 hex)
++
++def «body_edgeOK» : Expr :=
++  (.prim ⟨"edgeOK", "s0"⟩ .band (.call ⟨"edgeOK", "s1"⟩ 4 [(.len ⟨"edgeOK", "s2"⟩ (.loc ⟨"edgeOK", "s3"⟩ 0)), (.lit ⟨"edgeOK", "s4"⟩ (.nat 2))]) (.prim ⟨"edgeOK", "s5"⟩ .band (.call ⟨"edgeOK", "s6"⟩ 5 [(.get ⟨"edgeOK", "s7"⟩ (.loc ⟨"edgeOK", "s8"⟩ 0) (.lit ⟨"edgeOK", "s9"⟩ (.nat 0))), (.loc ⟨"edgeOK", "s10"⟩ 1)]) (.call ⟨"edgeOK", "s11"⟩ 5 [(.get ⟨"edgeOK", "s12"⟩ (.loc ⟨"edgeOK", "s13"⟩ 0) (.lit ⟨"edgeOK", "s14"⟩ (.nat 1))), (.loc ⟨"edgeOK", "s15"⟩ 2)])))
++
++def «definition_edgeOK» : Def := ⟨"edgeOK", 3, .plain «body_edgeOK»⟩
++
++-- 616c6c4564676573 (UTF-8 hex)
++
++def «body_allEdges» : Expr :=
++  (.caseOf ⟨"allEdges", "s0"⟩ (.prim ⟨"allEdges", "s1"⟩ .compare (.loc ⟨"allEdges", "s2"⟩ 1) (.lit ⟨"allEdges", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"allEdges", "s4"⟩ (.nat 1)))] (some (.prim ⟨"allEdges", "s5"⟩ .band (.call ⟨"allEdges", "s6"⟩ 6 [(.get ⟨"allEdges", "s7"⟩ (.loc ⟨"allEdges", "s8"⟩ 0) (.prim ⟨"allEdges", "s9"⟩ .sub (.loc ⟨"allEdges", "s10"⟩ 1) (.lit ⟨"allEdges", "s11"⟩ (.nat 1)))), (.loc ⟨"allEdges", "s12"⟩ 2), (.loc ⟨"allEdges", "s13"⟩ 3)]) (.call ⟨"allEdges", "s14"⟩ 7 [(.loc ⟨"allEdges", "s15"⟩ 0), (.prim ⟨"allEdges", "s16"⟩ .sub (.loc ⟨"allEdges", "s17"⟩ 1) (.lit ⟨"allEdges", "s18"⟩ (.nat 1))), (.loc ⟨"allEdges", "s19"⟩ 2), (.loc ⟨"allEdges", "s20"⟩ 3)]))))
++
++def «definition_allEdges» : Def := ⟨"allEdges", 4, .plain «body_allEdges»⟩
++
++-- 616c6c52616e6765 (UTF-8 hex)
++
++def «body_allRange» : Expr :=
++  (.caseOf ⟨"allRange", "s0"⟩ (.prim ⟨"allRange", "s1"⟩ .compare (.loc ⟨"allRange", "s2"⟩ 1) (.lit ⟨"allRange", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"allRange", "s4"⟩ (.nat 1)))] (some (.prim ⟨"allRange", "s5"⟩ .band (.call ⟨"allRange", "s6"⟩ 5 [(.get ⟨"allRange", "s7"⟩ (.loc ⟨"allRange", "s8"⟩ 0) (.prim ⟨"allRange", "s9"⟩ .sub (.loc ⟨"allRange", "s10"⟩ 1) (.lit ⟨"allRange", "s11"⟩ (.nat 1)))), (.loc ⟨"allRange", "s12"⟩ 2)]) (.call ⟨"allRange", "s13"⟩ 8 [(.loc ⟨"allRange", "s14"⟩ 0), (.prim ⟨"allRange", "s15"⟩ .sub (.loc ⟨"allRange", "s16"⟩ 1) (.lit ⟨"allRange", "s17"⟩ (.nat 1))), (.loc ⟨"allRange", "s18"⟩ 2)]))))
++
++def «definition_allRange» : Def := ⟨"allRange", 3, .plain «body_allRange»⟩
++
++-- 656467654571 (UTF-8 hex)
++
++def «body_edgeEq» : Expr :=
++  (.prim ⟨"edgeEq", "s0"⟩ .band (.call ⟨"edgeEq", "s1"⟩ 4 [(.get ⟨"edgeEq", "s2"⟩ (.loc ⟨"edgeEq", "s3"⟩ 0) (.lit ⟨"edgeEq", "s4"⟩ (.nat 0))), (.get ⟨"edgeEq", "s5"⟩ (.loc ⟨"edgeEq", "s6"⟩ 1) (.lit ⟨"edgeEq", "s7"⟩ (.nat 0)))]) (.call ⟨"edgeEq", "s8"⟩ 4 [(.get ⟨"edgeEq", "s9"⟩ (.loc ⟨"edgeEq", "s10"⟩ 0) (.lit ⟨"edgeEq", "s11"⟩ (.nat 1))), (.get ⟨"edgeEq", "s12"⟩ (.loc ⟨"edgeEq", "s13"⟩ 1) (.lit ⟨"edgeEq", "s14"⟩ (.nat 1)))]))
++
++def «definition_edgeEq» : Def := ⟨"edgeEq", 2, .plain «body_edgeEq»⟩
++
++-- 656467655365706172617465 (UTF-8 hex)
++
++def «body_edgeSeparate» : Expr :=
++  (.prim ⟨"edgeSeparate", "s0"⟩ .band (.prim ⟨"edgeSeparate", "s1"⟩ .bxor (.call ⟨"edgeSeparate", "s2"⟩ 4 [(.get ⟨"edgeSeparate", "s3"⟩ (.loc ⟨"edgeSeparate", "s4"⟩ 0) (.lit ⟨"edgeSeparate", "s5"⟩ (.nat 0))), (.get ⟨"edgeSeparate", "s6"⟩ (.loc ⟨"edgeSeparate", "s7"⟩ 1) (.lit ⟨"edgeSeparate", "s8"⟩ (.nat 0)))]) (.lit ⟨"edgeSeparate", "s9"⟩ (.nat 1))) (.prim ⟨"edgeSeparate", "s10"⟩ .bxor (.call ⟨"edgeSeparate", "s11"⟩ 4 [(.get ⟨"edgeSeparate", "s12"⟩ (.loc ⟨"edgeSeparate", "s13"⟩ 0) (.lit ⟨"edgeSeparate", "s14"⟩ (.nat 1))), (.get ⟨"edgeSeparate", "s15"⟩ (.loc ⟨"edgeSeparate", "s16"⟩ 1) (.lit ⟨"edgeSeparate", "s17"⟩ (.nat 1)))]) (.lit ⟨"edgeSeparate", "s18"⟩ (.nat 1))))
++
++def «definition_edgeSeparate» : Def := ⟨"edgeSeparate", 2, .plain «body_edgeSeparate»⟩
++
++-- 68617345646765 (UTF-8 hex)
++
++def «body_hasEdge» : Expr :=
++  (.caseOf ⟨"hasEdge", "s0"⟩ (.prim ⟨"hasEdge", "s1"⟩ .compare (.loc ⟨"hasEdge", "s2"⟩ 1) (.lit ⟨"hasEdge", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"hasEdge", "s4"⟩ (.nat 0)))] (some (.prim ⟨"hasEdge", "s5"⟩ .bor (.call ⟨"hasEdge", "s6"⟩ 9 [(.get ⟨"hasEdge", "s7"⟩ (.loc ⟨"hasEdge", "s8"⟩ 0) (.prim ⟨"hasEdge", "s9"⟩ .sub (.loc ⟨"hasEdge", "s10"⟩ 1) (.lit ⟨"hasEdge", "s11"⟩ (.nat 1)))), (.loc ⟨"hasEdge", "s12"⟩ 2)]) (.call ⟨"hasEdge", "s13"⟩ 11 [(.loc ⟨"hasEdge", "s14"⟩ 0), (.prim ⟨"hasEdge", "s15"⟩ .sub (.loc ⟨"hasEdge", "s16"⟩ 1) (.lit ⟨"hasEdge", "s17"⟩ (.nat 1))), (.loc ⟨"hasEdge", "s18"⟩ 2)]))))
++
++def «definition_hasEdge» : Def := ⟨"hasEdge", 3, .plain «body_hasEdge»⟩
++
++-- 7365706172617465 (UTF-8 hex)
++
++def «body_separate» : Expr :=
++  (.caseOf ⟨"separate", "s0"⟩ (.prim ⟨"separate", "s1"⟩ .compare (.loc ⟨"separate", "s2"⟩ 1) (.lit ⟨"separate", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"separate", "s4"⟩ (.nat 1)))] (some (.prim ⟨"separate", "s5"⟩ .band (.call ⟨"separate", "s6"⟩ 10 [(.get ⟨"separate", "s7"⟩ (.loc ⟨"separate", "s8"⟩ 0) (.prim ⟨"separate", "s9"⟩ .sub (.loc ⟨"separate", "s10"⟩ 1) (.lit ⟨"separate", "s11"⟩ (.nat 1)))), (.loc ⟨"separate", "s12"⟩ 2)]) (.call ⟨"separate", "s13"⟩ 12 [(.loc ⟨"separate", "s14"⟩ 0), (.prim ⟨"separate", "s15"⟩ .sub (.loc ⟨"separate", "s16"⟩ 1) (.lit ⟨"separate", "s17"⟩ (.nat 1))), (.loc ⟨"separate", "s18"⟩ 2)]))))
++
++def «definition_separate» : Def := ⟨"separate", 3, .plain «body_separate»⟩
++
++-- 6d61746368696e67 (UTF-8 hex)
++
++def «body_matching» : Expr :=
++  (.caseOf ⟨"matching", "s0"⟩ (.prim ⟨"matching", "s1"⟩ .compare (.loc ⟨"matching", "s2"⟩ 2) (.lit ⟨"matching", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"matching", "s4"⟩ (.nat 1)))] (some (.prim ⟨"matching", "s5"⟩ .band (.call ⟨"matching", "s6"⟩ 11 [(.loc ⟨"matching", "s7"⟩ 0), (.len ⟨"matching", "s8"⟩ (.loc ⟨"matching", "s9"⟩ 0)), (.get ⟨"matching", "s10"⟩ (.loc ⟨"matching", "s11"⟩ 1) (.prim ⟨"matching", "s12"⟩ .sub (.loc ⟨"matching", "s13"⟩ 2) (.lit ⟨"matching", "s14"⟩ (.nat 1))))]) (.prim ⟨"matching", "s15"⟩ .band (.call ⟨"matching", "s16"⟩ 12 [(.loc ⟨"matching", "s17"⟩ 1), (.prim ⟨"matching", "s18"⟩ .sub (.loc ⟨"matching", "s19"⟩ 2) (.lit ⟨"matching", "s20"⟩ (.nat 1))), (.get ⟨"matching", "s21"⟩ (.loc ⟨"matching", "s22"⟩ 1) (.prim ⟨"matching", "s23"⟩ .sub (.loc ⟨"matching", "s24"⟩ 2) (.lit ⟨"matching", "s25"⟩ (.nat 1))))]) (.call ⟨"matching", "s26"⟩ 13 [(.loc ⟨"matching", "s27"⟩ 0), (.loc ⟨"matching", "s28"⟩ 1), (.prim ⟨"matching", "s29"⟩ .sub (.loc ⟨"matching", "s30"⟩ 2) (.lit ⟨"matching", "s31"⟩ (.nat 1)))])))))
++
++def «definition_matching» : Def := ⟨"matching", 3, .plain «body_matching»⟩
++
++-- 6861734e6174 (UTF-8 hex)
++
++def «body_hasNat» : Expr :=
++  (.caseOf ⟨"hasNat", "s0"⟩ (.prim ⟨"hasNat", "s1"⟩ .compare (.loc ⟨"hasNat", "s2"⟩ 1) (.lit ⟨"hasNat", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"hasNat", "s4"⟩ (.nat 0)))] (some (.prim ⟨"hasNat", "s5"⟩ .bor (.call ⟨"hasNat", "s6"⟩ 4 [(.get ⟨"hasNat", "s7"⟩ (.loc ⟨"hasNat", "s8"⟩ 0) (.prim ⟨"hasNat", "s9"⟩ .sub (.loc ⟨"hasNat", "s10"⟩ 1) (.lit ⟨"hasNat", "s11"⟩ (.nat 1)))), (.loc ⟨"hasNat", "s12"⟩ 2)]) (.call ⟨"hasNat", "s13"⟩ 14 [(.loc ⟨"hasNat", "s14"⟩ 0), (.prim ⟨"hasNat", "s15"⟩ .sub (.loc ⟨"hasNat", "s16"⟩ 1) (.lit ⟨"hasNat", "s17"⟩ (.nat 1))), (.loc ⟨"hasNat", "s18"⟩ 2)]))))
++
++def «definition_hasNat» : Def := ⟨"hasNat", 3, .plain «body_hasNat»⟩
++
++-- 636f7665726564 (UTF-8 hex)
++
++def «body_covered» : Expr :=
++  (.caseOf ⟨"covered", "s0"⟩ (.prim ⟨"covered", "s1"⟩ .compare (.loc ⟨"covered", "s2"⟩ 1) (.lit ⟨"covered", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1, (.lit ⟨"covered", "s4"⟩ (.nat 1)))] (some (.prim ⟨"covered", "s5"⟩ .band (.prim ⟨"covered", "s6"⟩ .bor (.call ⟨"covered", "s7"⟩ 14 [(.loc ⟨"covered", "s8"⟩ 2), (.len ⟨"covered", "s9"⟩ (.loc ⟨"covered", "s10"⟩ 2)), (.get ⟨"covered", "s11"⟩ (.get ⟨"covered", "s12"⟩ (.loc ⟨"covered", "s13"⟩ 0) (.prim ⟨"covered", "s14"⟩ .sub (.loc ⟨"covered", "s15"⟩ 1) (.lit ⟨"covered", "s16"⟩ (.nat 1)))) (.lit ⟨"covered", "s17"⟩ (.nat 0)))]) (.call ⟨"covered", "s18"⟩ 14 [(.loc ⟨"covered", "s19"⟩ 3), (.len ⟨"covered", "s20"⟩ (.loc ⟨"covered", "s21"⟩ 3)), (.get ⟨"covered", "s22"⟩ (.get ⟨"covered", "s23"⟩ (.loc ⟨"covered", "s24"⟩ 0) (.prim ⟨"covered", "s25"⟩ .sub (.loc ⟨"covered", "s26"⟩ 1) (.lit ⟨"covered", "s27"⟩ (.nat 1)))) (.lit ⟨"covered", "s28"⟩ (.nat 1)))])) (.call ⟨"covered", "s29"⟩ 15 [(.loc ⟨"covered", "s30"⟩ 0), (.prim ⟨"covered", "s31"⟩ .sub (.loc ⟨"covered", "s32"⟩ 1) (.lit ⟨"covered", "s33"⟩ (.nat 1))), (.loc ⟨"covered", "s34"⟩ 2), (.loc ⟨"covered", "s35"⟩ 3)]))))
++
++def «definition_covered» : Def := ⟨"covered", 4, .plain «body_covered»⟩
++
++def program : Program := ⟨[], [«definition_main», «definition_verify», «definition_eqResult», «definition_ltResult», «definition_eq», «definition_lt», «definition_edgeOK», «definition_allEdges», «definition_allRange», «definition_edgeEq», «definition_edgeSeparate», «definition_hasEdge», «definition_separate», «definition_matching», «definition_hasNat», «definition_covered»], 0⟩
++
++theorem «main_value» (vs : List Value) : program.value 0 vs = (ev program.value vs «body_main») :=
++  value_plain (d := «definition_main») rfl rfl
++
++
++theorem «verify_value» (vs : List Value) : program.value 1 vs = (ev program.value vs «body_verify») :=
++  value_plain (d := «definition_verify») rfl rfl
++
++
++theorem «eqResult_value» (vs : List Value) : program.value 2 vs = ((firstMatch «body_eqResult» vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := «definition_eqResult») rfl rfl
++
++
++theorem «ltResult_value» (vs : List Value) : program.value 3 vs = ((firstMatch «body_ltResult» vs).bind fun r => ev program.value r.1 r.2) :=
++  value_ruled (d := «definition_ltResult») rfl rfl
++
++
++theorem «eq_value» (vs : List Value) : program.value 4 vs = (ev program.value vs «body_eq») :=
++  value_plain (d := «definition_eq») rfl rfl
++
++
++theorem «lt_value» (vs : List Value) : program.value 5 vs = (ev program.value vs «body_lt») :=
++  value_plain (d := «definition_lt») rfl rfl
++
++
++theorem «edgeOK_value» (vs : List Value) : program.value 6 vs = (ev program.value vs «body_edgeOK») :=
++  value_plain (d := «definition_edgeOK») rfl rfl
++
++
++theorem «allEdges_value» (vs : List Value) : program.value 7 vs = (ev program.value vs «body_allEdges») :=
++  value_plain (d := «definition_allEdges») rfl rfl
++
++
++theorem «allRange_value» (vs : List Value) : program.value 8 vs = (ev program.value vs «body_allRange») :=
++  value_plain (d := «definition_allRange») rfl rfl
++
++
++theorem «edgeEq_value» (vs : List Value) : program.value 9 vs = (ev program.value vs «body_edgeEq») :=
++  value_plain (d := «definition_edgeEq») rfl rfl
++
++
++theorem «edgeSeparate_value» (vs : List Value) : program.value 10 vs = (ev program.value vs «body_edgeSeparate») :=
++  value_plain (d := «definition_edgeSeparate») rfl rfl
++
++
++theorem «hasEdge_value» (vs : List Value) : program.value 11 vs = (ev program.value vs «body_hasEdge») :=
++  value_plain (d := «definition_hasEdge») rfl rfl
++
++
++theorem «separate_value» (vs : List Value) : program.value 12 vs = (ev program.value vs «body_separate») :=
++  value_plain (d := «definition_separate») rfl rfl
++
++
++theorem «matching_value» (vs : List Value) : program.value 13 vs = (ev program.value vs «body_matching») :=
++  value_plain (d := «definition_matching») rfl rfl
++
++
++theorem «hasNat_value» (vs : List Value) : program.value 14 vs = (ev program.value vs «body_hasNat») :=
++  value_plain (d := «definition_hasNat») rfl rfl
++
++
++theorem «covered_value» (vs : List Value) : program.value 15 vs = (ev program.value vs «body_covered») :=
++  value_plain (d := «definition_covered») rfl rfl
++
++
++end MatchingGenerated

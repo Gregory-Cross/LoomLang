@@ -1,0 +1,192 @@
+'LoomE4.MatchingShelf.Cost.eqCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.MatchingShelf.Cost.ltCost' depends on axioms: [propext, Quot.sound]
+'LoomE4.MatchingShelf.Cost.hasNatCompute' depends on axioms: [propext, Classical.choice, Quot.sound]
+q0591/cost-author/Cost.lean:125:2: error: Type mismatch: After simplification, term
+  h_s0
+ has type
+  Computes program [e, l, r]
+    (Expr.prim { definition := "edgeOK", occurrence := "s0" } PrimOp.band
+      (Expr.call { definition := "edgeOK", occurrence := "s1" } 4
+        [Expr.len { definition := "edgeOK", occurrence := "s2" }
+            (Expr.loc { definition := "edgeOK", occurrence := "s3" } 0),
+          Expr.lit { definition := "edgeOK", occurrence := "s4" } (Value.nat 2)])
+      (Expr.prim { definition := "edgeOK", occurrence := "s5" } PrimOp.band
+        (Expr.call { definition := "edgeOK", occurrence := "s6" } 5
+          [Expr.get { definition := "edgeOK", occurrence := "s7" }
+              (Expr.loc { definition := "edgeOK", occurrence := "s8" } 0)
+              (Expr.lit { definition := "edgeOK", occurrence := "s9" } (Value.nat 0)),
+            Expr.loc { definition := "edgeOK", occurrence := "s10" } 1])
+        (Expr.call { definition := "edgeOK", occurrence := "s11" } 5
+          [Expr.get { definition := "edgeOK", occurrence := "s12" }
+              (Expr.loc { definition := "edgeOK", occurrence := "s13" } 0)
+              (Expr.lit { definition := "edgeOK", occurrence := "s14" } (Value.nat 1)),
+            Expr.loc { definition := "edgeOK", occurrence := "s15" } 2])))
+    (flag
+      (eqB (lengthEvent e).snd (Value.nat 2) &&
+        (ltB (getEvent e (Value.nat 0)).snd l && ltB (getEvent e (Value.nat 1)).snd r)))
+    (localQuote.price + (lengthEvent e).fst.price + literalQuote.price + call +
+          scalarCost PrimOp.compare (lengthEvent e).snd (Value.nat 2) +
+        (localQuote.price + literalQuote.price + (getEvent e (Value.nat 0)).fst.price + localQuote.price + call +
+              scalarCost PrimOp.compare (getEvent e (Value.nat 0)).snd l +
+            (localQuote.price + literalQuote.price + (getEvent e (Value.nat 1)).fst.price + localQuote.price + call +
+              scalarCost PrimOp.compare (getEvent e (Value.nat 1)).snd r) +
+          (primEvent PrimOp.band (flag (ltB (getEvent e (Value.nat 0)).snd l))
+                (flag (ltB (getEvent e (Value.nat 1)).snd r))).fst.price) +
+      (primEvent PrimOp.band (flag (eqB (lengthEvent e).snd (Value.nat 2)))
+            (flag (ltB (getEvent e (Value.nat 0)).snd l && ltB (getEvent e (Value.nat 1)).snd r))).fst.price)
+but is expected to have type
+  Computes program [e, l, r]
+    (Expr.prim { definition := "edgeOK", occurrence := "s0" } PrimOp.band
+      (Expr.call { definition := "edgeOK", occurrence := "s1" } 4
+        [Expr.len { definition := "edgeOK", occurrence := "s2" }
+            (Expr.loc { definition := "edgeOK", occurrence := "s3" } 0),
+          Expr.lit { definition := "edgeOK", occurrence := "s4" } (Value.nat 2)])
+      (Expr.prim { definition := "edgeOK", occurrence := "s5" } PrimOp.band
+        (Expr.call { definition := "edgeOK", occurrence := "s6" } 5
+          [Expr.get { definition := "edgeOK", occurrence := "s7" }
+              (Expr.loc { definition := "edgeOK", occurrence := "s8" } 0)
+              (Expr.lit { definition := "edgeOK", occurrence := "s9" } (Value.nat 0)),
+            Expr.loc { definition := "edgeOK", occurrence := "s10" } 1])
+        (Expr.call { definition := "edgeOK", occurrence := "s11" } 5
+          [Expr.get { definition := "edgeOK", occurrence := "s12" }
+              (Expr.loc { definition := "edgeOK", occurrence := "s13" } 0)
+              (Expr.lit { definition := "edgeOK", occurrence := "s14" } (Value.nat 1)),
+            Expr.loc { definition := "edgeOK", occurrence := "s15" } 2])))
+    (flag (eqB (size e) (Value.nat 2) && (ltB (get e 0) l && ltB (get e 1) r)))
+    (rd + (lengthEvent e).fst.price + lit + call + scalarCost PrimOp.compare (size e) (Value.nat 2) +
+        (rd + lit + (getEvent e (Value.nat 0)).fst.price + rd + call + scalarCost PrimOp.compare (get e 0) l +
+            (rd + lit + (getEvent e (Value.nat 1)).fst.price + rd + call + scalarCost PrimOp.compare (get e 1) r) +
+          cp PrimOp.band (flag (ltB (get e 0) l)) (flag (ltB (get e 1) r))) +
+      cp PrimOp.band (flag (eqB (size e) (Value.nat 2))) (flag (ltB (get e 0) l && ltB (get e 1) r)))
+q0591/cost-author/Cost.lean:147:2: error: Type mismatch: After simplification, term
+  h_s0
+ has type
+  Computes program [e, f]
+    (Expr.prim { definition := "edgeEq", occurrence := "s0" } PrimOp.band
+      (Expr.call { definition := "edgeEq", occurrence := "s1" } 4
+        [Expr.get { definition := "edgeEq", occurrence := "s2" }
+            (Expr.loc { definition := "edgeEq", occurrence := "s3" } 0)
+            (Expr.lit { definition := "edgeEq", occurrence := "s4" } (Value.nat 0)),
+          Expr.get { definition := "edgeEq", occurrence := "s5" }
+            (Expr.loc { definition := "edgeEq", occurrence := "s6" } 1)
+            (Expr.lit { definition := "edgeEq", occurrence := "s7" } (Value.nat 0))])
+      (Expr.call { definition := "edgeEq", occurrence := "s8" } 4
+        [Expr.get { definition := "edgeEq", occurrence := "s9" }
+            (Expr.loc { definition := "edgeEq", occurrence := "s10" } 0)
+            (Expr.lit { definition := "edgeEq", occurrence := "s11" } (Value.nat 1)),
+          Expr.get { definition := "edgeEq", occurrence := "s12" }
+            (Expr.loc { definition := "edgeEq", occurrence := "s13" } 1)
+            (Expr.lit { definition := "edgeEq", occurrence := "s14" } (Value.nat 1))]))
+    (flag
+      (eqB (getEvent e (Value.nat 0)).snd (getEvent f (Value.nat 0)).snd &&
+        eqB (getEvent e (Value.nat 1)).snd (getEvent f (Value.nat 1)).snd))
+    (localQuote.price + literalQuote.price + (getEvent e (Value.nat 0)).fst.price +
+              (localQuote.price + literalQuote.price + (getEvent f (Value.nat 0)).fst.price) +
+            call +
+          scalarCost PrimOp.compare (getEvent e (Value.nat 0)).snd (getEvent f (Value.nat 0)).snd +
+        (localQuote.price + literalQuote.price + (getEvent e (Value.nat 1)).fst.price +
+              (localQuote.price + literalQuote.price + (getEvent f (Value.nat 1)).fst.price) +
+            call +
+          scalarCost PrimOp.compare (getEvent e (Value.nat 1)).snd (getEvent f (Value.nat 1)).snd) +
+      (primEvent PrimOp.band (flag (eqB (getEvent e (Value.nat 0)).snd (getEvent f (Value.nat 0)).snd))
+            (flag (eqB (getEvent e (Value.nat 1)).snd (getEvent f (Value.nat 1)).snd))).fst.price)
+but is expected to have type
+  Computes program [e, f]
+    (Expr.prim { definition := "edgeEq", occurrence := "s0" } PrimOp.band
+      (Expr.call { definition := "edgeEq", occurrence := "s1" } 4
+        [Expr.get { definition := "edgeEq", occurrence := "s2" }
+            (Expr.loc { definition := "edgeEq", occurrence := "s3" } 0)
+            (Expr.lit { definition := "edgeEq", occurrence := "s4" } (Value.nat 0)),
+          Expr.get { definition := "edgeEq", occurrence := "s5" }
+            (Expr.loc { definition := "edgeEq", occurrence := "s6" } 1)
+            (Expr.lit { definition := "edgeEq", occurrence := "s7" } (Value.nat 0))])
+      (Expr.call { definition := "edgeEq", occurrence := "s8" } 4
+        [Expr.get { definition := "edgeEq", occurrence := "s9" }
+            (Expr.loc { definition := "edgeEq", occurrence := "s10" } 0)
+            (Expr.lit { definition := "edgeEq", occurrence := "s11" } (Value.nat 1)),
+          Expr.get { definition := "edgeEq", occurrence := "s12" }
+            (Expr.loc { definition := "edgeEq", occurrence := "s13" } 1)
+            (Expr.lit { definition := "edgeEq", occurrence := "s14" } (Value.nat 1))]))
+    (flag (eqB (get e 0) (get f 0) && eqB (get e 1) (get f 1)))
+    (rd + lit + (getEvent e (Value.nat 0)).fst.price + (rd + lit + (getEvent f (Value.nat 0)).fst.price) + call +
+          scalarCost PrimOp.compare (get e 0) (get f 0) +
+        (rd + lit + (getEvent e (Value.nat 1)).fst.price + (rd + lit + (getEvent f (Value.nat 1)).fst.price) + call +
+          scalarCost PrimOp.compare (get e 1) (get f 1)) +
+      cp PrimOp.band (flag (eqB (get e 0) (get f 0))) (flag (eqB (get e 1) (get f 1))))
+q0591/cost-author/Cost.lean:175:2: error: Type mismatch: After simplification, term
+  h_s0
+ has type
+  Computes program [e, f]
+    (Expr.prim { definition := "edgeSeparate", occurrence := "s0" } PrimOp.band
+      (Expr.prim { definition := "edgeSeparate", occurrence := "s1" } PrimOp.bxor
+        (Expr.call { definition := "edgeSeparate", occurrence := "s2" } 4
+          [Expr.get { definition := "edgeSeparate", occurrence := "s3" }
+              (Expr.loc { definition := "edgeSeparate", occurrence := "s4" } 0)
+              (Expr.lit { definition := "edgeSeparate", occurrence := "s5" } (Value.nat 0)),
+            Expr.get { definition := "edgeSeparate", occurrence := "s6" }
+              (Expr.loc { definition := "edgeSeparate", occurrence := "s7" } 1)
+              (Expr.lit { definition := "edgeSeparate", occurrence := "s8" } (Value.nat 0))])
+        (Expr.lit { definition := "edgeSeparate", occurrence := "s9" } (Value.nat 1)))
+      (Expr.prim { definition := "edgeSeparate", occurrence := "s10" } PrimOp.bxor
+        (Expr.call { definition := "edgeSeparate", occurrence := "s11" } 4
+          [Expr.get { definition := "edgeSeparate", occurrence := "s12" }
+              (Expr.loc { definition := "edgeSeparate", occurrence := "s13" } 0)
+              (Expr.lit { definition := "edgeSeparate", occurrence := "s14" } (Value.nat 1)),
+            Expr.get { definition := "edgeSeparate", occurrence := "s15" }
+              (Expr.loc { definition := "edgeSeparate", occurrence := "s16" } 1)
+              (Expr.lit { definition := "edgeSeparate", occurrence := "s17" } (Value.nat 1))])
+        (Expr.lit { definition := "edgeSeparate", occurrence := "s18" } (Value.nat 1))))
+    (flag
+      (!eqB (getEvent e (Value.nat 0)).snd (getEvent f (Value.nat 0)).snd &&
+        !eqB (getEvent e (Value.nat 1)).snd (getEvent f (Value.nat 1)).snd))
+    (localQuote.price + literalQuote.price + (getEvent e (Value.nat 0)).fst.price +
+                  (localQuote.price + literalQuote.price + (getEvent f (Value.nat 0)).fst.price) +
+                call +
+              scalarCost PrimOp.compare (getEvent e (Value.nat 0)).snd (getEvent f (Value.nat 0)).snd +
+            literalQuote.price +
+          (primEvent PrimOp.bxor (flag (eqB (getEvent e (Value.nat 0)).snd (getEvent f (Value.nat 0)).snd))
+                (Value.nat 1)).fst.price +
+        (localQuote.price + literalQuote.price + (getEvent e (Value.nat 1)).fst.price +
+                  (localQuote.price + literalQuote.price + (getEvent f (Value.nat 1)).fst.price) +
+                call +
+              scalarCost PrimOp.compare (getEvent e (Value.nat 1)).snd (getEvent f (Value.nat 1)).snd +
+            literalQuote.price +
+          (primEvent PrimOp.bxor (flag (eqB (getEvent e (Value.nat 1)).snd (getEvent f (Value.nat 1)).snd))
+                (Value.nat 1)).fst.price) +
+      (primEvent PrimOp.band (flag !eqB (getEvent e (Value.nat 0)).snd (getEvent f (Value.nat 0)).snd)
+            (flag !eqB (getEvent e (Value.nat 1)).snd (getEvent f (Value.nat 1)).snd)).fst.price)
+but is expected to have type
+  Computes program [e, f]
+    (Expr.prim { definition := "edgeSeparate", occurrence := "s0" } PrimOp.band
+      (Expr.prim { definition := "edgeSeparate", occurrence := "s1" } PrimOp.bxor
+        (Expr.call { definition := "edgeSeparate", occurrence := "s2" } 4
+          [Expr.get { definition := "edgeSeparate", occurrence := "s3" }
+              (Expr.loc { definition := "edgeSeparate", occurrence := "s4" } 0)
+              (Expr.lit { definition := "edgeSeparate", occurrence := "s5" } (Value.nat 0)),
+            Expr.get { definition := "edgeSeparate", occurrence := "s6" }
+              (Expr.loc { definition := "edgeSeparate", occurrence := "s7" } 1)
+              (Expr.lit { definition := "edgeSeparate", occurrence := "s8" } (Value.nat 0))])
+        (Expr.lit { definition := "edgeSeparate", occurrence := "s9" } (Value.nat 1)))
+      (Expr.prim { definition := "edgeSeparate", occurrence := "s10" } PrimOp.bxor
+        (Expr.call { definition := "edgeSeparate", occurrence := "s11" } 4
+          [Expr.get { definition := "edgeSeparate", occurrence := "s12" }
+              (Expr.loc { definition := "edgeSeparate", occurrence := "s13" } 0)
+              (Expr.lit { definition := "edgeSeparate", occurrence := "s14" } (Value.nat 1)),
+            Expr.get { definition := "edgeSeparate", occurrence := "s15" }
+              (Expr.loc { definition := "edgeSeparate", occurrence := "s16" } 1)
+              (Expr.lit { definition := "edgeSeparate", occurrence := "s17" } (Value.nat 1))])
+        (Expr.lit { definition := "edgeSeparate", occurrence := "s18" } (Value.nat 1))))
+    (flag (!eqB (get e 0) (get f 0) && !eqB (get e 1) (get f 1)))
+    (rd + lit + (getEvent e (Value.nat 0)).fst.price + (rd + lit + (getEvent f (Value.nat 0)).fst.price) + call +
+              scalarCost PrimOp.compare (get e 0) (get f 0) +
+            lit +
+          cp PrimOp.bxor (flag (eqB (get e 0) (get f 0))) (Value.nat 1) +
+        (rd + lit + (getEvent e (Value.nat 1)).fst.price + (rd + lit + (getEvent f (Value.nat 1)).fst.price) + call +
+              scalarCost PrimOp.compare (get e 1) (get f 1) +
+            lit +
+          cp PrimOp.bxor (flag (eqB (get e 1) (get f 1))) (Value.nat 1)) +
+      cp PrimOp.band (flag !eqB (get e 0) (get f 0)) (flag !eqB (get e 1) (get f 1)))
+
+real	0m2.428s
+user	0m1.908s
+sys	0m0.523s
