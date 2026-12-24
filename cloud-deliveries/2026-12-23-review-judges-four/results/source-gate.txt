@@ -1,0 +1,324 @@
+ESTIMATE, not the pinned count: the gate's helper ported to OCaml 5.3.0 in a scratch copy (checks/source-gate-5.3.diff); the pinned one is 5.5.2 on Windows.
+full mode: faster evaluator 14637 rows, with all patches 15188 rows, 551 more
+changed mode, the number of INSTALL section 3 (--base = faster evaluator): open items 2802, in scope 0. With mend/1: 2803, 0
+of these by reason: {'new-finding-or-reopened-scope': 623, 'edited-evidence-or-owner': 2179}
+of these by kind: {'reporter-access': 28, 'reporter-callee-access': 326, 'reporter-callee-pattern': 85, 'reporter-only-binding-access': 121, 'unclassified-condition': 195, 'uncovered-comparison-helper-call': 459, 'uncovered-pattern-arm': 508, 'uncovered-pattern-selector': 192, 'uncovered-pattern-test': 460, 'uncovered-primitive': 248, 'uncovered-short-circuit-operand': 180}
+rows by their text: 645 are new, 94 are gone
+new ones by kind: {'uncovered-pattern-arm': 139, 'uncovered-comparison-helper-call': 139, 'uncovered-pattern-test': 133, 'uncovered-primitive': 70, 'unclassified-condition': 57, 'uncovered-pattern-selector': 46, 'uncovered-short-circuit-operand': 39, 'reporter-callee-access': 21, 'reporter-callee-pattern': 1}
+316 lines of the staged program.ml carry them:
+210 11 let bitwise_name = function Shl -> "shl" | Shr -> "shr" | And -> "and" | Or -> "or" | Xor -> "xor"
+211 9 let primitive_name = function Divmod -> "divmod" | Compare -> "compare" | Mul -> "mul" | Bitwise op -> bitwise
+299 4 let e4 = function "a4-pair" -> true | _ -> false
+300 3 let e3_rules profile = profile = "a3b-pair" || e4 profile
+301 4 let e3 profile = profile = "a3a-pair" || e3_rules profile
+401 2 | "a4-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "
+664 3 | "shl" when e4_mode -> Primitive (Bitwise Shl, (left, right))
+665 3 | "shr" when e4_mode -> Primitive (Bitwise Shr, (left, right))
+666 3 | "and" when e4_mode -> Primitive (Bitwise And, (left, right))
+667 3 | "or" when e4_mode -> Primitive (Bitwise Or, (left, right))
+668 3 | "xor" when e4_mode -> Primitive (Bitwise Xor, (left, right))
+669 3 | "mul" when e4_mode -> Primitive (Mul, (left, right))
+670 3 | "divmod" when e4_mode -> Primitive (Divmod, (left, right))
+755 1 let e3_mode = e3 tuple_name in
+964 1 occurrence, ((fun _loom_x -> Intake_site.value 224 None; _loom_x) (node ~e3_mode ~e4_mode ~tuple_mode ~b11 ~is
+1170 1 let resolved_places s = Option.is_some s.reading || e3 s.profile || tuple_profile s.profile
+1325 1 if e3 s.profile then begin
+1427 1 | _ -> ());
+1463 1 | _ -> ());
+1468 1 if e3 s.profile || tuple_profile s.profile then
+1534 1 if e3 s.profile then
+1586 1 if not (e3 s.profile) then None, None, None else
+1626 1 if (e3 s.profile || Option.is_none s.builtin_pool) then walk_site scope occurrence
+1636 1 if (e3 s.profile || Option.is_none s.builtin_pool) && ((fun _loom_x -> Intake_site.value 541 None; _loom_x) (H
+1677 1 | (Primitive (_, (l,r)) | Sum (l,r) | Subtract (l,r)) when e3 s.profile && l = r ->
+1700 1 (let () = Intake_site.arm 601 [] in (if not (e3 s.profile) && ((fun _loom_x -> Intake_site.value 602 None; _lo
+1725 1 let d = if (e3 s.profile || Option.is_none s.builtin_pool) then d else
+1782 1 if e3 s.profile then selected_place else
+1786 1 if e3 s.profile then Option.iter (fun timer ->
+1869 1 if e3 s.profile then begin
+2398 1 let unit_cases s = e3 s.profile
+2478 1 if e3 s.profile then located_only detail
+2502 1 else if e3 s.profile then begin
+2711 1 if e3 s.profile then Some (located_only detail
+2758 1 if e3 s.profile then located_only detail (locus ())
+2776 1 | Undeclared when e3 s.profile ->
+2919 1 | Some _ when e3 s.profile -> selection_faults s plans observer
+2925 4 | Some _ when e3_rules s.profile -> []
+2926 1 | Some _ when e3 s.profile ->
+3494 8 | Short -> "positive-short" | Funded -> "positive-funded" | Order -> "natural-compare" | Zero_shift -> "shifte
+3505 1 let price ?(wrong=name Wrong_kind) ?zero_mark operation right a b naturals =
+3506 1 let shown route = match route, zero_mark with
+3507 2 | Wrong_kind, _ -> wrong
+3508 9 | Zero_divisor, Some _ -> "divmod.zero" | Short, Some _ -> "divmod.short" | Funded, Some _ -> "divmod.funded"
+3509 2 | Zero_shift, _ -> "shl.zero"
+3510 1 | _ -> name route in
+3517 1 formula=obj (["route",str (shown route);"alpha",Json.Num alpha;"R",i bound;
+3528 3 | Bitwise Shl -> (* E4, asked only for a left operand 0: one digit is written, whatever the amount *)
+3529 1 let p = Nat.bits (Nat.of_int 6) in
+3530 1 make Zero_shift (Some 1) 1 (scale 4 p) Nat.one ["a",i a;"b",i b;"p",Json.Num p]
+3531 2 | Mul | Bitwise _ -> invalid_arg "Program: a row of E4 priced as B8"
+3539 5 match zero_mark with Some mark -> Lazy.force mark | None ->
+3546 1 let classification = if Option.is_some zero_mark then
+3547 2 obj ["classification",str (if zero then "zero" else "positive");
+3548 1 "method",str (if width_positive then "validated-width" else "zero-mark"); "reference",reference_json right]
+3549 2 else obj (let _loom_ord5_176195_0 = (["method",str (if width_positive then "validated-width" else "canonical-i
+3561 1 then make Short (Some (a+4)) bound (scale 8 p)
+3562 2 (if Option.is_none zero_mark then twice else Nat.of_int bound (* E4: a digits of the remainder, one 0 and thre
+3564 4 let steps = if Option.is_none zero_mark then Nat.add (scale 8 (scale a span)) twice
+3566 4 List.fold_left Nat.add (Nat.of_int (b+bound)) [span; scale k (Nat.add span Nat.one)] in
+3567 1 let kept = if Option.is_none zero_mark then 0 else k (* E4: the digits of the quotient *) in
+3568 4 make Funded None bound (Nat.add (Nat.add span (Nat.of_int kept)) (scale 8 p)) steps common
+3644 1 for place=b-2 downto 0 do buffer.(place) <- read 1 (place+rounds) "dividend" done;
+3647 1 for round=rounds-1 downto 0 do
+3650 1 for place=0 to b do
+3651 1 let digit = if place<b then read 2 place "divisor" else 0 in
+3657 1 let one = buffer.(b)=0 in
+3658 8 if !qwidth=0 && (one || round=0) then qwidth := round+1;
+3661 1 let rwidth = ref 1 and negative = buffer.(b)=1 and carry = ref 0 in
+3662 1 for place=0 to b-1 do
+3663 1 if negative then begin
+3668 1 if buffer.(place)=1 then rwidth := place+1
+3671 1 digits=Some (store, Array.init b (fun place -> buffer.(place)=1))}
+3772 6 match List.find_opt (fun r -> r.position = position && r.sweep = sweep) !ranges with
+3773 2 | None -> ranges := { position; sweep; first = index; last = index } :: !ranges
+3774 6 | Some r when index >= min r.first r.last && index <= max r.first r.last -> ()
+3775 14 | Some r when (index = r.last + 1 && r.last >= r.first) || (index = r.last - 1 && r.last <= r.first) -> r.last
+3776 2 | Some _ -> failwith "Program: the digits of a pass are no range"
+3780 1 let sweeps = List.fold_left (fun seen r -> if List.mem r.sweep seen then seen else seen @ [r.sweep]) [] read i
+3784 1 obj ["first",i r.first; "last",last; "position",i r.position; "reference",name; "sweep",str r.sweep] in
+3786 1 List.map line (List.sort (fun x y -> compare x.position y.position)
+3787 1 (List.filter (fun r -> r.sweep = sweep) read))) sweeps)
+3799 3 let rec go n power = if power = 0 then n else go (Nat.add n n) (power - 1) in
+3800 1 go Nat.one power
+3804 1 let short available = function
+3805 3 | Number n -> Number (Nat.sub_trunc n available)
+3806 2 | Power { minus; plus; power } ->
+3807 1 let minus = Nat.add minus available in
+3808 4 if Nat.compare (Nat.of_int power) (Nat.bits minus) >= 0
+3809 4 || Nat.compare (Nat.add (two_to power) plus) minus > 0
+3812 1 let image available = function
+3813 2 | Set members ->
+3814 2 Set (List.sort_uniq Nat.compare (List.map (fun n -> Nat.sub_trunc n available) members))
+3815 2 | Interval (low, high) -> Interval (short available low, short available high)
+3820 1 match widths with
+3821 2 | Set members -> equal (List.hd members) (List.hd (List.rev members))
+3822 4 | Interval (Number low, Number high) -> equal low high
+3823 2 | Interval _ -> None
+3824 1 let least = function
+3825 4 | Set members -> Number (List.hd members) | Interval (low, _) -> low
+3826 1 let greatest = function
+3827 4 | Set members -> Number (List.hd (List.rev members)) | Interval (_, high) -> high
+3829 1 let bound_json = function
+3830 2 | Number n -> Json.Num n
+3831 3 | Power { minus; plus; power } -> obj ["minus",Json.Num minus; "plus",Json.Num plus; "power",i power]
+3832 1 let json = function
+3833 3 | Set members -> obj ["kind",str "set"; "members",Json.Arr (List.map (fun n -> Json.Num n) members)]
+3834 3 | Interval (low, high) -> obj ["kind",str "interval"; "lower",bound_json low; "upper",bound_json high]
+3836 1 let of_ints = function
+3837 4 | Difference.Range (low, high) -> Interval (Number (Nat.of_int low), Number (Nat.of_int high))
+3838 5 | Difference.Either (low, high) -> Set (List.sort_uniq Nat.compare [Nat.of_int low; Nat.of_int high])
+3855 3 if Nat.compare n (Nat.of_int digits_bound) <= 0 then small n else begin
+3857 22 site visit (Nat.to_decimal n) digits_bound);
+3871 1 let plus = List.fold_left Nat.add Nat.zero in
+3873 1 let p = Nat.bits (B8.scale 2 (Nat.add scale_of (n 2))) in
+3877 1 match op with
+3878 2 | And | Or | Xor ->
+3880 4 let r = match op with And -> min a b | _ -> widest in
+3881 1 let widths = match op with
+3882 3 | And -> if a = b then Widths.Set [n a] else interval Nat.one (n r)
+3883 1 | Xor when a = b -> interval Nat.one (n (max 1 (a - 1)))
+3884 1 | _ -> Widths.Set [n widest] in
+3886 2 | Shr ->
+3887 2 let wide = Nat.compare (n b) (Nat.bits (n a)) > 0 in
+3889 4 let least = if wide || b = 1 then 0 else 1 lsl (b - 1) in
+3890 1 let r = if wide then 1 else max 1 (a - least) in
+3891 1 { price = price (n r) (n a) (n (if wide then 1 else b + r)); from_headers = wide;
+3892 1 widths = if wide then interval Nat.one Nat.one
+3895 5 | Shl when Nat.compare (n b) (Nat.add (Nat.bits available_work) (n 2)) >= 0 ->
+3900 2 | Shl ->
+3901 1 let least = if b = 1 then Nat.zero else Widths.two_to (b - 1) in
+3902 1 let most = Nat.sub_trunc (Widths.two_to b) Nat.one in
+3903 2 let low = Nat.add (n a) least and r = Nat.add (n a) most in
+3907 1 let fields row a b quote =
+3909 1 @ (match quote.price with
+3910 2 | None -> []
+3911 2 | Some price -> ["R",Json.Num price.r; "T",Json.Num price.t; "gamma",Json.Num price.gamma; "p",Json.Num price.
+3915 1 if index < 0 then n
+3916 4 else down (index - 1) (let twice = Nat.add n n in if read "amount" 2 index = 1 then Nat.add twice Nat.one else
+3917 1 down (b - 1) Nat.zero
+3919 1 let combine op x y = match op with
+3920 6 | And -> x land y | Or -> x lor y | Xor -> x lxor y
+3921 2 | Shl | Shr -> invalid_arg "Program: a shift digit by digit"
+3927 1 match op with
+3928 2 | And | Or | Xor ->
+3930 1 let left = if index < a then read "column" 1 index else 0 in
+3931 1 let right = if index < b then read "column" 2 index else 0 in
+3933 5 let rec top index = if digit read index = 1 || index = 0 then index + 1 else top (index - 1) in
+3934 5 let width = top ((match op with And -> min a b | _ -> max a b) - 1) in
+3935 2 Nat.of_int width, (fun read keep -> for index = 0 to width - 1 do keep index (digit read index) done; false)
+3936 6 | Shr when Nat.compare (Nat.of_int b) (Nat.bits (Nat.of_int a)) > 0 -> Nat.one, (fun _ _ -> true)
+3937 2 | Shr ->
+3939 1 Nat.of_int (max 1 (a - shift)),
+3940 1 (fun read keep -> for index = shift to a - 1 do keep (index - shift) (read "copy" 1 index) done; false)
+3941 2 | Shl ->
+3943 2 Nat.add (Nat.of_int a) shift, (fun read keep ->
+3945 1 for index = 0 to a - 1 do keep (index + shift) (read "copy" 1 index) done; false)
+3956 1 let t = Nat.add r (B8.scale 8 p) in
+3957 2 let gamma = Nat.add (B8.scale a (n b)) (Nat.add r r) in
+3958 1 { Bits.price = Some { Bits.r; p; t; gamma; work = List.fold_left Nat.add r [r; t; gamma] };
+3960 1 widths = Widths.Set (List.sort_uniq Nat.compare
+3961 1 (if min a b = 1 then [Nat.one; n (max a b)] else [n (a + b - 1); r])) }
+3965 1 for column = 0 to a + b - 1 do
+3967 1 for left = max 0 (column - b + 1) to min column (a - 1) do
+3978 2 columns a b read (fun column digit -> store.(column) <- digit; if digit = 1 then width := column + 1);
+3980 2 Nat.of_int count, (fun _ keep -> for column = 0 to count - 1 do keep column store.(column) done; false)
+4034 1 | _ -> ());
+4353 1 let install = if not (e3 s.profile) then legacy else
+4384 1 if e3 s.profile then List.iter (function
+4394 1 | None when e3 s.profile ->
+4561 3 | Acquire (_,_,n) | Make (_,_,n) | Divide (_,_,n) -> check n owners.top
+4577 2 | Divide (name,parts,_) ->
+4593 4 | Acquire (_,_,n) | Make (_,_,n) | Divide (_,_,n) -> drop_below w.owners (position 0 w.owners.top) n
+4621 1 let a : paid Core.account = if e3 s.profile then Core.strict_account grant else Core.account grant in
+4633 2 let analysis_counts = if e3_rules s.profile then Some (Hashtbl.create 16) else None in
+4665 1 let mixed = e3 s.profile in
+4681 1 if mixed then begin
+4698 1 if mixed then begin
+4728 1 if mixed then begin
+4820 1 if mixed then begin
+4838 1 if mixed then begin
+4867 5 if ((fun _loom_x -> Intake_site.value 1541 None; _loom_x) (not ((fun _loom_x -> Intake_site.value 1542 (Some (
+4917 1 (if e3 s.profile && not (Hashtbl.mem (Option.get naturals).digits_of Canonical_zero)
+4921 2 | None -> []
+4956 2 | None -> []
+5078 7 (not (e3_rules s.profile) && Option.is_some cells.(pos)) then
+5081 1 | _ -> ());
+5260 1 if mixed then begin
+5366 2 let checked = if e3_rules s.profile then Some (source_id ()) else None in
+5372 1 if mixed then begin
+5381 5 let nullable = function None -> Json.Null | Some n -> Json.Num n in
+5386 1 let sufficient = match most with
+5387 2 | Widths.Number most -> ((Probe_switch.Guard.test "b13-widths-sufficient" Probe_switch.Guard.Natural Probe_swi
+5388 2 | Widths.Power _ -> false in
+5390 1 if sufficient then "sufficient"
+5391 1 else match least with
+5392 2 | Widths.Number least when ((Probe_switch.Guard.test "b13-widths-open" Probe_switch.Guard.Natural Probe_switch
+5393 1 | _ -> "short" in
+5395 1 obj ["classification",str classification;"deficit_image",Widths.json image;
+5409 1 | Case_node _ -> false,if e3 s.profile then ["kind",str "case"] else ["kind",str "case";"builtin_none",Json.Bo
+5420 2 let zero_mark = if e4 s.profile then Some (lazy (B8.is_zero (digits numbers right))) else None in
+5438 5 let nullable = function None -> Json.Null | Some n -> Json.Num n in
+5442 1 let route = match plan.route, wrong with
+5443 3 | B8.Wrong_kind, Some name -> name
+5444 3 | B8.Zero_divisor, _ when e4 s.profile -> "divmod.zero"
+5445 3 | B8.Short, _ when e4 s.profile -> "divmod.short"
+5446 3 | B8.Funded, _ when e4 s.profile -> "divmod.funded"
+5447 2 | B8.Zero_shift, _ -> "shl.zero"
+5448 1 | _ -> B8.name plan.route in
+5492 6 | None when not affordable && e4 s.profile ->
+5493 1 let bound n = Widths.Number (Nat.of_int n) in
+5494 1 let widths = if y = 1 then Widths.Interval (bound (x+4), bound (x+4)) else Widths.Interval (bound (max 5 (x-y+
+5496 1 (obj ["C",Json.Num (snd before);"definition",str definition;
+5502 1 Core.stop view; refuse "WorkCheck" "work" exact_deficit
+5531 3 let replaced () = match !holds with [first] -> ["replaces",first] | _ -> [] in
+5544 6 let early = match plan.construction with Some c when mixed -> prepare (Nat.of_int c) | _ -> None in
+5556 1 if e4 s.profile then Ranges.note ranges sweep position address else reads := row :: !reads;
+5561 1 if e4 s.profile then begin
+5562 2 let shown = Ranges.json ranges (fun position -> if position = 1 then left else right) in
+5565 1 let c,measured_pass = match plan.construction with
+5570 1 let measured = if e4 s.profile
+5585 5 let ready = match plan.construction with None when mixed -> prepare c | _ -> early in
+5603 2 (if e4 s.profile then match plan.route with
+5604 3 | B8.Short -> ignore (Bits.grown ~site ~visit (Nat.of_int x))
+5605 2 | B8.Funded -> let {B8.qwidth=qw;rwidth=rw;_} = Option.get measured_pass in
+5606 1 ignore (Bits.grown ~site ~visit (Nat.of_int qw));
+5607 1 ignore (Bits.grown ~site ~visit (Nat.of_int rw))
+5608 1 | _ -> ());
+5613 2 let formation ?(edges=if mixed then [|0|] else [||]) ?parts key slots header content extras =
+5616 2 if mixed then stage_action (match parts with
+5617 4 | None -> Make (result,edges,2) | Some parts -> Divide (result,parts,2));
+5622 1 let tuple ?edges ?parts slots extras = formation ?edges ?parts Tuple_header slots (obj ["kind",str "tuple";"ar
+5624 1 let unread_position = if e4 s.profile then ["position_check",str "unreached"] else [] in
+5638 5 if mixed && not (Values.holds (private_root ()).store Canonical_zero) then begin
+5644 1 let edges = if mixed then [|0; (operand_bodies 2).(0)|] else [||] in
+5650 2 | B8.Zero_shift ->
+5667 1 let _loom_ord5_232581_1 = ((let _loom_ord5_232745_0 = ("order_witness",obj (shown_reads ()::witness)) in
+5680 1 let pass = if e4 s.profile then B8.kept_division measured
+5691 1 let binary_digits bits = String.init (Array.length bits) (fun k -> if bits.(Array.length bits-1-k) then '1' el
+5693 1 if mixed then begin
+5699 1 reference,obj ["role",str role;"reference",reference_json reference;"natural",Json.Num_ref key;
+5722 1 let r,fields = tuple ?parts:(if mixed then Some [|qr;rr|] else None) [qr;rr] (let _loom_ord5_235284_0 = ("widt
+5723 1 let _loom_ord5_235284_1 = if e4 s.profile then shown_reads () else "emission_digit_reads",take_reads () in
+5731 1 if mixed then begin
+5764 1 if e3 s.profile then before_quote ~definition ~occurrence ~kind ~visit
+5775 5 left_tag right_tag ?wrong:(match op with Divmod when e4 s.profile -> Some "divmod.wrong-kind" | _ -> None)
+5776 5 ~price_field:(match op with Divmod when e4 s.profile -> "e4_price" | _ -> "b8_price") ~op:(Some op) ())
+5781 3 | "a4-pair" | "a3b-pair" | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_k
+5791 1 let expression, result_kind, route, price_row = match row with
+5792 2 | `Add -> "max(0,bits(left+right)-C)", "constructed-sum", "natural-add", operation
+5793 2 | `Sub -> "max(0,bits(max(left-right,0))-C)", "constructed-difference", "natural-sub", operation
+5794 2 | `Mul -> "max(0,bits(left*right)-C)", "constructed-product", "mul.natural", "mul.natural"
+5795 2 | `Bits op ->
+5796 1 let result, kind = match op with
+5797 4 | Shl -> "left<<right", "constructed-shift" | Shr -> "left>>right", "constructed-shift"
+5798 4 | And -> "left&right", "constructed-bits" | Or -> "left|right", "constructed-bits"
+5799 2 | Xor -> "left^right", "constructed-bits" in
+5814 1 let wrong_kind_field = match row with
+5815 2 | `Add -> arithmetic_wrong_kind_field s true
+5816 2 | `Sub -> arithmetic_wrong_kind_field s false
+5817 2 | `Mul | `Bits _ -> Some "e4_price" in
+5818 1 let tags = match wrong_kind_field with
+5828 5 l r ?wrong:(match row with `Mul | `Bits _ -> Some (operation ^ ".wrong-kind") | `Add | `Sub -> None)
+5830 5 | Some (field,l,r) when row = `Bits Shl && B8.is_zero (digits naturals left) ->
+5856 1 let price_fields, price, from_headers, widths, measure = match row with
+5857 3 | (`Add | `Sub) as row ->
+5858 1 let price_name, reservation, possible, scan = match row with
+5859 2 | `Add -> "natural_add_price", max left_width right_width + 1, Difference.sum_possible, Difference.sum_scan
+5860 2 | `Sub -> "natural_sub_price", left_width, Difference.possible, Difference.scan in
+5862 1 [price_name,obj ["R",i reservation; "T",Json.Num price.Difference.t; "left_width",i left_width;
+5869 1 Nat.of_int width, (fun read keep ->
+5874 3 | (`Mul | `Bits _) as row ->
+5875 1 let quote, measure = match row with
+5876 2 | `Mul -> Product.quote left_width right_width, Product.measure left_width right_width
+5877 2 | `Bits op -> Bits.quote op left_width right_width available_work, Bits.measure op left_width right_width in
+5878 1 ("e4_price",obj (Bits.fields route left_width right_width quote))
+5879 1 :: (if quote.Bits.from_headers
+5880 1 then ["header_size",obj ["basis",str "headers"; "construction",i 1; "size_pass",str "unreached"]] else []),
+5887 5 let nullable = function None -> Json.Null | Some n -> Json.Num n in
+5936 1 obj [limit,Json.Num available;"definition",str definition;"expression",str expression;
+5944 1 @ (if certificate then
+5945 1 ["work_certificate",obj ["available",Json.Num available_work;"power",i (right_width - 1);
+5950 1 let work = match price with
+5951 2 | None -> cut_for_work None true
+5952 2 | Some work ->
+5954 1 then cut_for_work (Some (Nat.sub_trunc work available_work)) false else work in
+5960 1 let digit sweep position index =
+5963 1 if e4 s.profile then Ranges.note ranges sweep position index
+5964 1 else reads := obj ["digit",i bit;"index",i index;"position",i position;"reference",reference_json reference] :
+5967 2 let shown = Ranges.json ranges (fun position -> if position = 1 then left else right) in
+5971 1 if not from_headers then
+5973 1 if e4 s.profile then shown_ranges () else "digit_reads",Json.Arr (List.rev !reads)];
+5985 5 let row_at_hold = match row with `Add | `Sub -> Some route | `Mul | `Bits _ -> None in
+5993 6 ~primitive:(obj ["route",str (match row_at_hold with Some route -> route | None -> "unreached");
+6004 1 let width = if e4 s.profile then Bits.grown ~site ~visit construction else Bits.small construction in
+6029 1 let access position reference =
+6030 1 obj ["access",str "natural-payload";"phase",str "Stage";"position",i position;"reference",reference_json refer
+6031 1 let publication = (let _loom_ord5_247553_0 = if e4 s.profile then shown_ranges ()
+6044 1 if mixed then begin
+6064 1 let stopped = if e3 s.profile then
+6179 1 | Case_node _ -> if e3 s.profile then ["kind",str "case"] else ["kind",str "case";"builtin_none",Json.Bool tru
+6186 1 (if e3 s.profile then
+6269 1 if mixed then begin
+6323 1 k (match op with
+6324 3 | Bitwise op -> run_arithmetic (`Bits op) (bitwise_name op) env occurrence left.reference right.reference sour
+6325 3 | Mul -> run_arithmetic `Mul "mul" env occurrence left.reference right.reference source
+6326 2 | Divmod | Compare -> run_primitive env occurrence op left.reference right.reference source)))
+6328 4 let row = match arithmetic with Sum _ -> `Add | _ -> `Sub in
+6345 1 k (run_arithmetic row operation env occurrence left.reference right.reference source)))
+6452 1 let suppliers = if e3 s.profile then Some (Array.make (List.length arguments) None) else None in
+6852 1 if mixed then begin
+7205 1 if mixed then begin
+7290 1 | Case_node tag when e3 s.profile ->
+7321 1 if e3 s.profile || tuple_profile s.profile then tuple_view extra reference else
+7323 1 | `Natural id when not (e3 s.profile) && Option.is_some b8_pool -> str (String.sub id 4 (String.length id - 4)
+7397 1 strict_output := e3 written.profile;

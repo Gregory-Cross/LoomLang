@@ -1,0 +1,303 @@
+--- T/reference/ocaml/tools/source-gate/guard_tree.ml
++++ sg/guard_tree.ml
+@@ -56,7 +56,7 @@
+     | Resolved_alias (_,r) -> result r
+     | _ -> None in
+   let unique = function
+-    | Some (Uid.Local_opaque_item _ | Uid.Internal) -> None
++    | Some (Uid.Internal) -> None
+     | uid -> uid in
+   let reduce s = unique (result (R.reduce_for_uid Env.empty s)) in
+   let locations = Hashtbl.create 257 in
+@@ -65,7 +65,7 @@
+     let uid = match r with Shape_reduce.Unresolved s -> reduce s | _ -> result r in
+     let key = start loc.Location.loc, finish loc.loc in
+     let observed = match r,unique uid with
+-      | Shape_reduce.Resolved_local_use _,_ | Approximated _,_ -> Opaque
++      | Shape_reduce.Approximated _,_ -> Opaque
+       | _,Some u -> Binding u
+       | _ -> Opaque in
+     let merged = match Hashtbl.find_opt locations key,observed with
+@@ -83,7 +83,7 @@
+     | Types.Val_prim p when p.prim_name = "%revapply" -> Known Pipe
+     | _ ->
+         let fallback = match desc.val_uid with
+-          | Uid.Local_opaque_item _ | Uid.Internal -> Opaque
++          | Uid.Internal -> Opaque
+           | uid -> Binding uid in
+         Option.value (Hashtbl.find_opt locations (start loc, finish loc)) ~default:fallback in
+   let occurrence loc = match Hashtbl.find_opt locations (start loc, finish loc) with
+@@ -92,13 +92,13 @@
+ 
+ let rec identifier e = match e.exp_desc with
+   | Texp_ident (path,loc,desc) -> Some (path,loc.loc,desc)
+-  | Texp_struct_item ({str_desc=Tstr_open _;_},body) -> identifier body
++  | Texp_open (_,body) -> identifier body
+   | _ -> None
+ 
+ let rec names p = match p.pat_desc with
+   | Tpat_any -> Some []
+   | Tpat_var (_,loc,uid) -> Some [uid,start loc.loc]
+-  | Tpat_alias (inner,_,loc,uid,_) ->
++  | Tpat_alias (inner,_,loc,uid) ->
+       Option.map (fun rest -> (uid,start loc.loc)::rest) (names inner)
+   | _ -> None
+ 
+@@ -118,7 +118,7 @@
+ let plain_args args =
+   let rec loop acc = function
+     | [] -> Some (List.rev acc)
+-    | (Asttypes.Nolabel, Arg x)::rest -> loop (x::acc) rest
++    | (Asttypes.Nolabel, Some x)::rest -> loop (x::acc) rest
+     | _ -> None in
+   loop [] args
+ 
+@@ -265,7 +265,7 @@
+       let pat : type k. Tast_iterator.iterator -> k general_pattern -> unit = fun self p ->
+         tick ();
+         (match p.pat_desc with
+-         | Tpat_var (_,_,uid) | Tpat_alias (_,_,_,uid,_) -> local := Uid.Set.add uid !local
++         | Tpat_var (_,_,uid) | Tpat_alias (_,_,_,uid) -> local := Uid.Set.add uid !local
+          | _ -> ());
+         super.pat self p in
+       (* A [for] index is bound by an identifier, not a pattern. *)
+@@ -445,7 +445,7 @@
+    values. An unconditional wildcard or [true | false] accepts both. *)
+ let rec booleans p = match p.pat_desc with
+   | Tpat_any | Tpat_var _ -> 3
+-  | Tpat_alias (inner,_,_,_,_) -> booleans inner
++  | Tpat_alias (inner,_,_,_) -> booleans inner
+   | Tpat_or (a,b,_) -> booleans a lor booleans b
+   | Tpat_construct (_,c,[],_) when Uid.equal c.cstr_uid (Uid.of_predef_id Predef.ident_true) -> 1
+   | Tpat_construct (_,c,[],_) when Uid.equal c.cstr_uid (Uid.of_predef_id Predef.ident_false) -> 2
+@@ -461,7 +461,7 @@
+    Or-pattern alternatives share their arm's compiler binding identities. *)
+ let rec carried p = match p.pat_desc with
+   | Tpat_var (_,loc,uid) -> [uid,start loc.loc]
+-  | Tpat_alias (inner,_,loc,uid,_) -> (uid,start loc.loc)::carried inner
++  | Tpat_alias (inner,_,loc,uid) -> (uid,start loc.loc)::carried inner
+   | Tpat_or (left,right,_) -> carried left @ carried right
+   | _ -> []
+ 
+@@ -486,7 +486,7 @@
+ 
+ let compatible_value env public typ =
+   match Types.get_desc (Ctype.expand_head env typ) with
+-  | Tarrow _ -> List.exists (fun guard -> tick (); Ctype.is_moregeneral env guard typ) public
++  | Tarrow _ -> List.exists (fun guard -> tick (); Ctype.is_moregeneral env false guard typ) public
+   | _ -> false
+ 
+ let origin_tracking file target occurrence implementation =
+@@ -598,7 +598,7 @@
+     | Texp_pack m -> module_origin m
+     | Texp_function (_,Tfunction_body body) -> value_origin body
+     | Texp_apply (fn,_) -> value_origin fn
+-    | Texp_let (_,_,body) | Texp_struct_item (_,body) -> value_origin body
++    | Texp_let (_,_,body) | Texp_open (_,body) | Texp_letmodule (_,_,_,_,body) | Texp_letexception (_,body) -> value_origin body
+     | Texp_ifthenelse (_,a,Some b) ->
+         (match value_origin a,value_origin b with
+          | None,None -> None | Some x,Some y when x=y -> Some x
+@@ -685,7 +685,7 @@
+      applied polymorphic helper can itself return a function. *)
+   let rec applied_member count e =
+     match e.exp_desc with
+-    | Texp_apply (fn,args) when List.for_all (function _,Arg _ -> true | _,Omitted _ -> false) args ->
++    | Texp_apply (fn,args) when List.for_all (function _,Some _ -> true | _,None -> false) args ->
+         tick ();
+         applied_member (count + List.length args) fn
+     | Texp_ident (Path.Pdot (parent,name),l,d)
+@@ -732,7 +732,7 @@
+       | Texp_field (_,_,d) -> link d.lbl_uid uid
+       | Texp_pack m when module_origin m <> None -> activate uid
+       | Texp_apply (fn,_) when callable e -> supply uid fn
+-      | Texp_let (_,_,body) | Texp_struct_item (_,body) | Texp_sequence (_,body) -> supply uid body
++      | Texp_let (_,_,body) | Texp_open (_,body) | Texp_letmodule (_,_,_,_,body) | Texp_letexception (_,body) | Texp_sequence (_,body) -> supply uid body
+       | Texp_ifthenelse (_,a,b) -> supply uid a; Option.iter (supply uid) b
+       | Texp_match (_,cases,_,_) -> List.iter (fun case -> supply uid case.c_rhs) cases
+       | _ -> () in
+@@ -743,7 +743,7 @@
+       expr=(fun self e ->
+         (match e.exp_desc with
+          | Texp_record {fields;_} -> Array.iter (function
+-             | d,Overridden (_,value) -> supply d.Data_types.lbl_uid value
++             | d,Overridden (_,value) -> supply d.Types.lbl_uid value
+              | _ -> ()) fields
+          | Texp_setfield (_,_,d,value) -> supply d.lbl_uid value
+          | _ -> ());
+@@ -785,7 +785,7 @@
+           mark loc.loc "unresolved-guard-identity";
+         (match path,loc.txt with
+          | Path.Pdot (Path.Pdot (Path.Pident id,_),_),
+-           Longident.Ldot ({txt=Ldot ({txt=Lident "Probe_switch";_},{txt="Guard";_});_},{txt="test";_})
++           Longident.Ldot (Ldot (Lident "Probe_switch","Guard"),"test")
+            when not (Ident.persistent id) && not (mentions path) &&
+              classify target e <> Known Guard && not (member loc.loc desc) ->
+              (match occurrence loc.loc with
+@@ -805,12 +805,13 @@
+              mark l.loc "guard-constructor-reference"
+          | _ -> ());
+         List.iter (expr Live other) args
+-    | Texp_field (record,_,d) | Texp_atomic_loc (record,_,d) ->
++    | Texp_field (record,_,d) ->
+         if Table.mem stored_capabilities d.lbl_uid then
+           mark e.exp_loc "guard-record-field-reference";
+         expr Live other record
+-    | Texp_struct_item (item,body) ->
+-        let it = iterator () in it.structure_item it item; expr legacy proof body
++    | Texp_open (o,body) -> let it = iterator () in it.open_declaration it o; expr legacy proof body
++    | Texp_letmodule (_,_,_,m,body) -> let it = iterator () in it.module_expr it m; expr legacy proof body
++    | Texp_letexception (_,body) -> expr legacy proof body
+     | Texp_sequence (left,right) ->
+         expr (Drop ("sequence-statement",separator (Lazy.force points) left right))
+              (Unproven "sequence-statement") left;
+@@ -862,22 +863,22 @@
+            ([covered] above). *)
+         let rec irrefutable p = match p.pat_desc with
+           | Tpat_any | Tpat_var _ -> true
+-          | Tpat_alias (q,_,_,_,_) -> irrefutable q
++          | Tpat_alias (q,_,_,_) -> irrefutable q
+           | _ -> false in
+         let columns = match scrutinee.exp_desc with
+-          | Texp_tuple components when List.for_all (fun (l,_) -> l = None) components ->
++          | Texp_tuple components when List.for_all (fun _ -> true) components ->
+               let width = List.length components in
+               let row (p,guarded) = match p with
+                 | None -> Some (List.init width (fun _ -> None,guarded))
+                 | Some ({pat_desc=Tpat_tuple parts;_}) when List.length parts = width &&
+-                    List.for_all (fun (l,_) -> l = None) parts ->
+-                    Some (List.map (fun (_,q) -> Some q,guarded) parts)
++                    List.for_all (fun _ -> true) parts ->
++                    Some (List.map (fun q -> Some q,guarded) parts)
+                 | Some ({pat_desc=Tpat_any;_} as q) -> Some (List.init width (fun _ -> Some q,guarded))
+                 | Some _ -> None in
+               let rows = List.map row whole in
+               if List.for_all Option.is_some rows then
+                 let rows = List.map Option.get rows in
+-                Some (List.mapi (fun i (_,e) ->
++                Some (List.mapi (fun i e ->
+                   e,List.map (fun r ->
+                     let free = List.for_all Fun.id (List.mapi (fun j (p,_) ->
+                       j = i || (match p with Some q -> irrefutable q | None -> true)) r) in
+@@ -972,20 +973,20 @@
+              (match identifier callee with
+               | Some (path,_,desc) -> library_path path && Table.mem folds desc.Types.val_uid
+               | None -> false) &&
+-             List.for_all (function _,Arg _ -> true | _,Omitted _ -> false) arguments ->
++             List.for_all (function _,Some _ -> true | _,None -> false) arguments ->
+              expr Live other callee;
+              List.iter (function
+-               | Asttypes.Labelled "none", Arg a -> expr Live (Unproven "eager-fold-default") a
+-               | Asttypes.Labelled "some", Arg ({exp_desc = Texp_function ([fp],Tfunction_body b);_})
++               | Asttypes.Labelled "none", Some a -> expr Live (Unproven "eager-fold-default") a
++               | Asttypes.Labelled "some", Some ({exp_desc = Texp_function ([fp],Tfunction_body b);_})
+                  when fp.fp_arg_label = Asttypes.Nolabel ->
+                    let it = iterator () in
+                    (match fp.fp_kind with
+                     | Tparam_pat p -> it.pat it p
+                     | Tparam_optional_default (p,default) -> it.pat it p; expr Live other default);
+                    expr legacy proof b
+-               | Asttypes.Labelled "some", Arg a -> expr Live (Invoked proof) a
+-               | _, Arg a -> expr Live (Through (consumer_target target callee,Argument proof)) a
+-               | _, Omitted _ -> ()) arguments
++               | Asttypes.Labelled "some", Some a -> expr Live (Invoked proof) a
++               | _, Some a -> expr Live (Through (consumer_target target callee,Argument proof)) a
++               | _, None -> ()) arguments
+          (* A full call of a pinned library predicate consumer: the
+             predicate's answer is decided inside the library or carried to
+             the call's value. *)
+@@ -1045,8 +1046,8 @@
+                    (match target cloc cdesc with Binding uid -> Table.mem binders uid | _ -> false) -> Called proof
+                | _ -> other in
+              expr Live callee_proof callee;
+-             List.iter (function _,Arg arg -> expr Live (Through (consumer_target target fn,Argument proof)) arg
+-                               | _,Omitted _ -> ()) arguments)
++             List.iter (function _,Some arg -> expr Live (Through (consumer_target target fn,Argument proof)) arg
++                               | _,None -> ()) arguments)
+     | _ -> super.expr (iterator ()) e
+   and binding vb =
+     let legacy,proof = match names vb.vb_pat with
+@@ -1110,7 +1111,7 @@
+     then mark l "guard-typed-reference" in
+   let lexical_path p l = if enclosing p l then allow l else path p l in
+   let constructor loc desc =
+-    match Types.get_desc desc.Data_types.cstr_res with
++    match Types.get_desc desc.Types.cstr_res with
+     | Tconstr (p,_,_) -> path p loc | _ -> () in
+   let pat : type k. Tast_iterator.iterator -> k general_pattern -> unit = fun self p ->
+     count 1; region p.pat_loc p.pat_env;
+@@ -1127,7 +1128,7 @@
+        | Ttyp_open (p,l,_) -> lexical_path p l.loc
+        | Ttyp_constr (p,l,_) | Ttyp_class (p,l,_) -> path p l.loc
+        | _ -> ()); super.typ self x);
+-    package_type=(fun self x -> path x.tpt_path x.tpt_txt.loc; super.package_type self x);
++    package_type=(fun self x -> path x.pack_path x.pack_txt.loc; super.package_type self x);
+     module_expr=(fun self x -> count 3; region x.mod_loc x.mod_env;
+       (match x.mod_desc with Tmod_ident (p,l) -> path p l.loc | _ -> ());
+       super.module_expr self x);
+@@ -1173,13 +1174,13 @@
+     | (_,_,env)::_ -> Some env | [] -> None in
+   let prefixes lid =
+     let rec collect acc = function
+-      | Longident.Ldot (p,_) -> collect (p.txt::acc) p.txt
+-      | Lapply (f,a) -> collect (collect (a.txt::f.txt::acc) f.txt) a.txt
++      | Longident.Ldot (p,_) -> collect (p::acc) p
++      | Lapply (f,a) -> collect (collect (a::f::acc) f) a
+       | Lident _ -> acc in collect [] lid in
+   let rec spells_public = function
+-    | Longident.Ldot ({txt=Lident "Probe_switch";_},{txt="Guard";_}) -> true
+-    | Ldot (p,_) -> spells_public p.txt
+-    | Lapply (f,a) -> spells_public f.txt || spells_public a.txt
++    | Longident.Ldot (Lident "Probe_switch","Guard") -> true
++    | Ldot (p,_) -> spells_public p
++    | Lapply (f,a) -> spells_public f || spells_public a
+     | Lident _ -> false in
+   let source_order (a,_) (b,_) = compare (start a.Location.loc) (start b.Location.loc) in
+   List.iter (fun (l,_) ->
+@@ -1244,10 +1245,10 @@
+           safely (fun () -> guard_module env (Path.Pident id)) || rest previous
+       | Env_value (previous,_,_) | Env_type (previous,_,_) | Env_extension (previous,_,_)
+       | Env_modtype (previous,_,_) | Env_class (previous,_,_) | Env_cltype (previous,_,_)
+-      | Env_not_aliasable (previous,_) | Env_constraints (previous,_) | Env_copy_types previous
++      | Env_constraints (previous,_) | Env_copy_types previous
+       | Env_persistent (previous,_) | Env_value_unbound (previous,_,_)
+       | Env_module_unbound (previous,_,_) -> rest previous
+-      | Env_empty -> false in
++      | Env_functor_arg (previous,_) -> rest previous | Env_empty -> false in
+     let metadata_module env lid =
+       try
+         let p = Env.lookup_module_path ~use:false ~loc:Location.none ~load:false lid env in
+@@ -1462,7 +1463,7 @@
+   | _ -> ()
+ 
+ let main () =
+-  if Sys.ocaml_version <> "5.5.2" then failwith ("unsupported compiler " ^ Sys.ocaml_version);
++  if Sys.ocaml_version <> "5.3.0" then failwith ("unsupported compiler " ^ Sys.ocaml_version);
+   set_binary_mode_out stdout true;
+   let files = match List.tl (Array.to_list Sys.argv) with
+     | limit :: files ->
+@@ -1475,12 +1476,12 @@
+   Compmisc.init_path ~dir:"." ();
+   let initial = Compmisc.initial_env () in
+   List.iter (fun (m,v,role) ->
+-    let lid = Longident.Ldot ({txt=Longident.Lident m; loc=Location.none},{txt=v; loc=Location.none}) in
++    let lid = Longident.Ldot (Longident.Lident m,v) in
+     match Env.lookup_value ~use:false ~loc:Location.none lid initial with
+     | _,d -> Table.replace predicates d.Types.val_uid role
+     | exception (Env.Error _ | Not_found) -> failwith "pinned library predicate not found") library_table;
+   List.iter (fun (m,v) ->
+-    let lid = Longident.Ldot ({txt=Longident.Lident m; loc=Location.none},{txt=v; loc=Location.none}) in
++    let lid = Longident.Ldot (Longident.Lident m,v) in
+     match Env.lookup_value ~use:false ~loc:Location.none lid initial with
+     | _,d -> Table.replace folds d.Types.val_uid ()
+     | exception (Env.Error _ | Not_found) -> failwith "pinned library fold not found") fold_table;
+--- T/reference/ocaml/tools/source-gate/compiler_tree.py
++++ sg/compiler_tree.py
+@@ -72,7 +72,7 @@
+         order = run([bin_dir / "ocamldep.exe", "-sort", *names], "dependency order").decode("ascii").split()
+         if sorted(order) != names:
+             raise ValueError("incomplete compilation order")
+-        run([bin_dir / "ocamlc.exe", "-w", "-a", "-bin-annot", "-bin-annot-occurrences",
++        run([bin_dir / "ocamlc.exe", "-nostdlib", "-I", str(Path(__file__).resolve().parent.parent / "lib2"), "-w", "-a", "-bin-annot", "-bin-annot-occurrences",
+              "-c", *order], "type check")
+         return run([bin_dir / "ocaml.exe", "-noinit", "-noprompt", "-I", compiler_libs,
+                     compiler_libs / "ocamlcommon.cma", HELPER, str(STATE_LIMIT), *order], "typed tree")

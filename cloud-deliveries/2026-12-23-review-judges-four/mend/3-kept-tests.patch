@@ -1,0 +1,65 @@
+diff --git a/compiler/m2/development/a4_ends.py b/compiler/m2/development/a4_ends.py
+index 8ce38e6699434570e1ad52ec974ae95103577d85..0ccd26821b66ae1ab3f7ade1d67ca558030ee1d0 100644
+--- a/compiler/m2/development/a4_ends.py
++++ b/compiler/m2/development/a4_ends.py
+@@ -26,9 +26,9 @@ ORDER, HEADER = "a1_order.h", "a1.h"
+ ACCOUNT = "if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,\"account capacity\");"
+ 
+ 
+-def start(name, sites, root, pool):
++def start(name, sites, root, pool, stop=None):
+     return dict(batch="ENDS", start=name, context=dict(admission="A0", admission_map="M0", build="B0", descriptors=dict(canonical="K0", hash="H0", profile="a4-pair"), export="b", program="P-" + name,
+-                schedule="no-external-interruption", scope="serial-root"), declarations=[], grant=dict(W=2**80, C=2**80), offered=["h0"], pool=pool, builtin_pool=[], selection=["d", "entry", 1],
++                schedule=dict(selection=["d", root, 1], after=stop, cause="planned") if stop else "no-external-interruption", scope="serial-root"), declarations=[], grant=dict(W=2**80, C=2**80), offered=["h0"], pool=pool, builtin_pool=[], selection=["d", "entry", 1],
+                 admissions=dict(h0="x"), program=dict(entry="d", definitions=dict(d=dict(parameters=["x"], root=root, sites=sites))))
+ 
+ 
+@@ -76,7 +76,7 @@ REFERENCE = [
+ 
+ # What a1_compare.py must make of a message: the limit, or None for anything that isn't exactly one.
+ LIMIT = "loom limit: %s at d.c visit %s\r\nm1 child: %s\r\n"
+-MESSAGES = [(LIMIT % ("quote capacity", visit, "quote capacity"), b"quote capacity") for visit in ("1", "9", "10", "101", "20")] + [
++MESSAGES = [(LIMIT % (name, "1", name), name.encode()) for name in ("account capacity", "number width", "record bytes", "digit buffer")] + [(LIMIT % ("quote capacity", visit, "quote capacity"), b"quote capacity") for visit in ("1", "9", "10", "101", "20")] + [
+     (LIMIT % ("quote capacity", "1", "account capacity"), None), (LIMIT % ("quote capacity", "0", "quote capacity"), None), (LIMIT % ("quote", "1", "quote"), None),
+     (LIMIT % ("quote capacity\r\nassertion", "1", "quote capacity"), None), ("loom limit: quote capacity at d.c\r\nassertion visit 1\r\nm1 child: quote capacity\r\n", None), ("m1 child: quote capacity\r\n", None)]
+ 
+@@ -87,6 +87,18 @@ def messages():
+ 
+ def reference(evaluator):
+     failed = messages()
++    # E4-e: the limit comes after a planned stop at `hold` and before one at `commit`.
++    words = REFERENCE[0][4]
++    for stop, code, lines, said in (("before-quote", 0, 5, ""), ("hold", 0, 5, ""), ("commit", 4, 3, words)):
++        wire = a1_offer.raw(start("limit-shl", dict(r=["prim", "shl", ["a", "b"]], a=["literal", "one"], b=["literal", "far"]), "r", dict(x=2, one=1, far=8000000), stop))
++        for observer in ("ordinary", "linked-exact"):
++            try:
++                run = subprocess.run([str(evaluator), "ENDS/limit-shl", observer, "program-stdin", str(len(wire))], input=wire, capture_output=True, timeout=60)
++                got = [run.returncode, run.stdout.count(b"\n"), run.stderr.decode("utf-8", "replace").strip()]
++            except subprocess.TimeoutExpired:
++                got = "no end within 60 seconds: it forms the number"
++            if got != [code, lines, said]:
++                failed.append(["a planned stop " + stop, observer, got])
+     for name, left, code, streams, words in REFERENCE:
+         wire = a1_offer.raw(start(name, dict(r=["prim", "shl", ["a", "b"]], a=["literal", left], b=["literal", "far"]), "r", dict(x=2, one=1, zero=0, far=8000000)))
+         for observer, due in streams.items():
+@@ -97,7 +109,7 @@ def reference(evaluator):
+                 got = "no end within 60 seconds: it forms the number"
+             if got != [code, due, words]:
+                 failed.append([name, observer, got])
+-    print(json.dumps(dict(starts=len(REFERENCE), runs=2 * len(REFERENCE), failed=failed)))
++    print(json.dumps(dict(starts=len(REFERENCE), runs=2 * len(REFERENCE) + 6, failed=failed)))
+     return 1 if failed else 0
+ 
+ 
+diff --git a/compiler/m2/integration/p2_e4_test.py b/compiler/m2/integration/p2_e4_test.py
+index 7206496bbc216cfa18f8246fdf6568abcff55061..7736ac664574dc78f44b7eff6f8361440280363e 100644
+--- a/compiler/m2/integration/p2_e4_test.py
++++ b/compiler/m2/integration/p2_e4_test.py
+@@ -196,6 +196,7 @@ class TableTests(unittest.TestCase):
+         for raw, why in ((b"", "can't be read"), (b"{}", "can't be read"), (b"[]", "can't be read"), (text(dict(rows=[])), "not in the table"), (text(dict(rows={})), "not in the table"),
+                          (text(dict(rows=[7])), "not in the table"), (text(dict(rows=[self.REFUSED])), "not in the table"), (text(dict(rows=[self.ROW, self.ROW])), "not in the table"),
+                          (text(dict(rows=[short])), "not in the table"), (text(dict(rows=[dict(self.ROW, source=dict(self.ROW["source"], sha256="0" * 64))])), "not in the table"),
++                         (text(dict(rows=[dict(self.ROW, stream=dict(self.ROW["stream"], sha256="0" * 64))])), "not in the table"),
+                          (text(dict(rows=[dict(self.ROW, only_reports=True)])), "not in the table")):
+             with self.tree(raw), self.subTest(raw[:60]):
+                 self.assertIn(why, R.untabled(self.ROW))
