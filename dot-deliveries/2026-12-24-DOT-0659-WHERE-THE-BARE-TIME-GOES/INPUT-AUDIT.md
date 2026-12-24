@@ -1,0 +1,15 @@
+# Bound input inventory and exact blockers
+
+SOURCE 1,266 directly listed files staged from the full public commit IDs in the input table; 97 explicit members of the separately bound 0302 workshop output manifest checked as well; 1,363 total verified rows. Each path/byte count/SHA-256 rechecked before reading evidence. No inference that a named commit grants access to missing/unsealed files. Input index/shards preserve provenance.
+
+The requested historical compiler-hour bare build is *not* the currently staged base: compiler-hour MEASURED.md names main `8ba9ad83` plus earlier E4 series, packages `after-the-freeze`, and patch 1 of `many-compilers` (adds Linux compilation script). This card has later full base `9100b7f13a1c826e3015a754669834c2f6ff6947`, the current last-lines-four series, and the one-shelf series. Those are not interchangeable measurements or proof of the same historical executable. The following exact public paths/categories from the historical report are not in the bound input inventory:
+
+- `cloud-deliveries/2026-12-24-compiler-hour/tools/cover.py` (named coverage program);
+- `cloud-deliveries/2026-12-24-compiler-hour/results/no-record-check.txt`, `results/cov-r.jsonl`, and the `results/bench-*.txt` files (named historical timing raw summaries/coverage logs; wildcard names not given by report, none supplied);
+- historical `after-the-freeze` packages and `many-compilers` patch 1 including its Linux compiler runner: no paths containing `after-the-freeze` or `many-compilers` are listed. Their exact patch filenames are not established by the supplied historical report;
+- no sampled per-function profile/stack aggregation for the historical bare build, and no two-size table per each of the five programs. The only reported values are the aggregate historical table;
+- `examples/20-ramsey-graph/graph-42.start.json` named in historical report is not listed (not needed for the five-program aggregate calculation; no new large run attempted).
+
+The card includes earlier trial patch *files* and mathematical C/Python twins; none is a current accepted whole-runtime artifact, and none was executed or applied. The current compiler source and later patch series do not repair the missing provenance of the historical build. A source-path name alone is not permission to reconstruct that earlier toolchain or to use a different mode. A current normal full-record build would answer a different question dominated by the record, and cannot resolve the requested residual time by function. This is why the work below does not present an alternate build as a result. No source mutation, altered runtime or record-mode change was made.
+
+Tool availability checked only for scope: Python3.12.16 and GCC14.2.0 on this machine; historical report states GCC13.3, OCaml4.14.1, Python3.13. No `perf` or `ocamlopt` command in PATH at this check; this does not prove no installation exists anywhere, and no new tools were installed. This is additional context, not the principal provenance blocker. No source build, native modified program, profiler or large run was launched.
