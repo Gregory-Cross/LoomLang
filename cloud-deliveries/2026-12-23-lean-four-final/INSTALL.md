@@ -66,7 +66,7 @@ python3 -B checks/testset.py                 # 9  test set: 552 documents, and o
 
 Each ends with exit code 0. If PELL.patch is in, check 6 names the files that it brought or changed, and check 8 its 30 theorems. Both pass.
 
-`python3 -B checks/faults.py` plants the 42 faults of the folder. It takes long, about 20 minutes with four processors, and needs no repeating at the install.
+`python3 -B checks/faults.py` plants the 46 faults of the folder. With four processors it took 8 minutes, and needs no repeating at the install.
 
 ## 4. Commit
 
