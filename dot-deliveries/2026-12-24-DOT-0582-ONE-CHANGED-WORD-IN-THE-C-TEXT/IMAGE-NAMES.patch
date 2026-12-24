@@ -1,0 +1,33 @@
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -1168,6 +1168,14 @@
+     require(list(left) == ["0"], "Print written literals count")
+ 
+ 
++
++def print_image_names(source, definition, binder):
++    """Bind the image's entry names to the intended source, after final text assembly."""
++    quoted = r'"(?:[^"\\\r\n]|\\.)*"'
++    pattern = r'^static const image program=\{' + quoted + ',' + quoted + ',(' + quoted + '),(' + quoted + '),'
++    found = re.findall(pattern, source.decode("utf-8"), re.MULTILINE)
++    require(found == [(c_string(definition), c_string(binder))], "Print image entry identity")
++
+ def print_first(line, nodes):
+     """Read the printed array of the first copies back. Each node of one site names the same one, the first."""
+     declaration = re.fullmatch(r"static const size_t first\[\]=\{([0-9,]+)\};", line)
+@@ -1521,6 +1529,7 @@
+         'const char *a1_full(size_t i) { (void)i; return "full destination projection"; }',
+         "const char *a1_cell_name(size_t call,size_t i,bool read) { (void)call; return a1_empty(i,read); }",
+         "const char *a1_cell_full(size_t call,size_t i) { (void)call; return a1_full(i); }"]) + "\n").encode()
++    print_image_names(source, entry, program["definitions"][entry]["parameters"][0])
+     return source, dict(actions=[], mode=mode, plant=None, flags=flags(mode, profile), descriptor=edition(profile), subject=subject,
+                         profile=profile, source=digest(raw), generated=digest(source),
+                         export=a2_export.NONE + "the program has a ground, so its image only reports", missing=[], guard="A1_GUARD",
+@@ -1650,6 +1659,7 @@
+     lines.append("m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }")
+     lines.extend(print_diagnostics(definitions, nodes))
+     source = ("\n".join(lines) + "\n").encode()
++    print_image_names(source, entry.name, entry.parameters[0])
+     # The very tree that the text above was printed from.
+     record, export = a2_export.export(data, definitions, nodes)
+     product = source, dict(actions=[], mode=mode, plant=plant,
