@@ -1,43 +1,63 @@
 # One hour about fast programs
 
-*Everything here is proposed; you decide. Measured on 24 December 2026 on one Linux computer.*
+*Proposed; you decide. Measured on 24 December 2026 on one Linux computer.*
 
-A Loom program can be run in two ways. The **slow way** follows the rules of the language literally; it is our yardstick. The **fast way** first translates the program into C, a common programming language, and from there into a file that the computer runs by itself. Both give the answer, the price, and the **step list**: one line for each step, with what it cost.
+A **step** is one small act of a program: read a number, add two, call a part of the program. The rules of Loom give each step a **price**, a whole number that grows with the length of the numbers; it is no time and no money. A run ends with an answer, its total price, and the **step list**, about one line for each step.
+
+The **slow way** follows the rules literally; it is our yardstick. The **fast way** translates the program into C, a common programming language, and then into a file that the computer runs by itself.
+
+*Example:* a graph on 42 points in which no five points are all joined and no five all apart. It shows that the Ramsey number R(5, 5) is at least 43.
+
+| | Time | Step list |
+|---|---:|---:|
+| slow way | about 150 s (measured earlier) | 6.5 GB |
+| fast way | 47 s | the same 6.5 GB |
+| fast way in a trial, without the list | **0.9 s** | none; same answer, same price |
+
+Loom has versions. Version 3 is fixed. Version 4 adds products, division and more, and will be fixed when we meet. It isn't settled whether negative numbers or a limit on memory come in a version 5.
 
 ## Ten questions
 
-**1. What does the fast way give me?** The same answer, price and step list, sooner: 3 to 7 times sooner with small numbers, 43 times for a proof that a number of 100 digits is prime (0.14 seconds instead of 6).
+**1. What does the fast way give me?** The same answer, price and list, 3 to 7 times sooner with small numbers and 43 times for one with 100 digits. Making the file takes about a second first, so for one short run it doesn't pay.
 
-**2. Which programs can take it?** Of the 20 programs in our collection, 18. The other two can end with "no rule fits", which the translation doesn't know yet. That addition is written and was checked by two readers; with it all 20 work. Making the fast file takes about a second.
+**2. Which programs can take it?** 18 of the 20 in our collection. The other two contain a definition by cases that may leave a case out. That addition is written, and two others have read it. With it all 20 work.
 
-**3. Is it really the same?** We compared 884 runs, character by character: no difference. That is on Linux. On Windows only sums, calls and named values have been counted properly; for the present language there is no counted run.
+**3. Is it really the same?** For 884 inputs the lists agreed, character by character. That is on Linux. On Windows only simple programs of version 1 have been tested in a way that was written down and counted.
 
-**4. Where does the time go?** 97 % goes into writing the step list. In a trial I left it out and kept answer and price: the five test programs then took 4 to 21 thousandths of a second instead of 135 to 1,200. In a program that calls itself, the list also grows with the square of the nesting: 1 gigabyte at depth 800.
+**4. Where does the time go?** 97 % goes into writing the list.
 
-**5. How does that compare with ordinary programs?** With the list left out, a small task takes no longer than starting Python does. The bare computing is still 25 to 170 times slower than the same method in Python. Loom will not win that race, and you have decided that it needn't.
+**5. How does that compare with ordinary programs?** Without the list, the bare computing is still 25 to 170 times slower than the same method in Python. The graph above is done in a second all the same. Your written rule is that speed isn't the aim.
 
-**6. What do I lose without the step list?** Nobody can look up where the price came from. But nothing is lost for good: the same program with the same input always gives the same list, so anybody who doubts can ask for it later.
+**6. What do I lose without the list?** Nobody can see where the price came from or compare the run step by step. The same program and input always give the same list, so it can be made later, at the full cost in time. If only the disk is the trouble, there is a middle way: packed like a ZIP file, the lists shrink to a tenth or less.
 
-**7. If a fast program prints an answer, what must I believe?** Five things. (a) The program does what we say: proved for most of the collection. (b) The translation into C is right: proved today for each translated program that a small checker accepts. That covers nine of the first fourteen programs, for last year's rules so to speak: the previous version of the language, and nobody but the author has read this proof. (c) A fixed C library that does the arithmetic, the prices and the list is right: only tried. (d) The program that turns C into machine instructions is right: believed; six versions of it agree. (e) The computer works. For a single run you can skip b, c and d by running the slow way too and comparing.
+**7. What must I believe if a fast program prints an answer?**
+- The program does what its page says: proved for 18 of the 20, by the rules as we wrote them into a proof checker.
+- The translation into C is right: for version 3 there is a proof. A small program, itself proved, checks each translated text. It accepts 9 of the first 14 programs; the other five have definitions by cases, which the proof doesn't cover yet. Nobody but its author has read it. For version 4 nothing is proved, only compared.
+- The C library beneath, which makes the numbers, prices and lists: only tried.
+- The program that turns C into machine instructions, and the computer: believed. Six of the former, from two makers, agree.
 
-**8. Which one piece of work would let me believe more?** Finishing (b) for the coming version of the language. It takes some 2,000 to 2,500 more lines of proof; 4,400 exist, written in one day. Proving (c) would give still more, but nobody can say yet how much work it is.
+For one run you can avoid the last three points: let the slow way run too and compare. Then you believe the slow way instead, which is tried as well, not proved.
 
-**9. Which steps can't be taken back?** Mainly one: a limit on how much a program may hold in memory at one time, if the *language* fixes it. Then the moment when something is thrown away becomes part of the meaning, and later speed-ups must respect it. Negative numbers also need choices that are hard to undo, such as what −7 divided by 0 gives.
+**8. Which one piece of work would let me believe more?** That proof, finished for version 4: about 2,000 to 2,500 more lines; 4,400 exist. A change of the language later means proving the changed part anew.
 
-**10. What should we stop?** Three things that nobody would miss: the first attempt at a translator (12,600 lines that nothing uses), repeating the tests of the second attempt, and repairs for the two oldest versions of the language. A fourth is yours to decide: the long checks of each finished Windows file, if Linux may come first.
+**9. Which steps can't be taken back?** Mainly one: if the *language* limits how much a program may hold in memory at one time. Then the moment when something is let go becomes part of the meaning, and every later speed-up must respect it. What −7 divided by 0 gives is also hard to change later.
+
+**10. What should we stop?** Three things that nobody would miss: the first attempt at a translator (12,600 lines; nothing that makes fast programs uses them); repeating the tests of the second attempt; repairs for versions 1 and 2, which cost three changes on 23 December alone. The proof is about version 3 and isn't touched. A fourth is yours: name Linux the first system, and check the finished files on Windows only when a version is fixed.
 
 ## Three orders
 
+*A session is one piece of work by one of our AI agents; so far each took from half an hour to an hour and a half. The numbers of sessions are estimates from similar work.*
+
 | | In this order | Right for somebody who |
 |---|---|---|
-| **A. Reach** | 1. the two missing programs · 2. let visitors use the fast way on Linux · 3. step list only when asked for · 4. deep nesting without a fixed limit · 5. less waste in the fast way | wants to search for new mathematics now, and is stopped by time or by full disks |
-| **B. Certainty** | 1. somebody else reads the proof of (b) · 2. finish it for the coming version · 3. the two missing programs · 4. then the library (c) | wants to show an answer to a stranger and say exactly why it can be believed |
-| **C. Language** | 1. negative numbers · 2. the memory limit · 3. then A or B for the language that comes out | feels that the language isn't yet the one in which the mathematics should be written |
+| **A. Reach** | 1. the two missing programs: written, to be put in · 2. a page that lets readers of our public site make fast programs on Linux: written · 3. the list only when asked for: 2 to 4 sessions · 4. many calls inside one another (today about 700 to 2,600 for programs like the graph's): 2 · 5. less waste in the fast way: 1 or 2 | wants to search for new mathematics now |
+| **B. Certainty** | 1. somebody else reads the proof: 1 · 2. finish it for version 4: 3 to 5 · 3. the two missing programs · 4. then the C library: nobody can say | wants to show an answer to a stranger and say exactly why it can be believed |
+| **C. Language** | 1. negative numbers: five choices of yours, then 8 or more · 2. the memory limit: five choices, then about 5 · 3. then A or B for version 5 | can't yet write the mathematics they want in Loom |
 
-**My lean: A,** and at the same time the first step of B, which is a few hours of reading. The aim is new mathematics, and today the step list decides which searches are possible. The steps of A are small, two are nearly done, and none closes a door.
+**My lean: A, with the first step of B beside it.** The full list stays the normal form; a run without it says so, and one command makes the list later. Before B's second step, settle C's choices on paper, so that nobody proves what you then change.
 
-**The best argument against it:** what sets Loom apart is that each answer comes with all its steps. Without them it is one more programming language, and a slow one. If most people end up using only that, we have given away the point for a speed that was never the aim.
+**The best argument against it:** what sets Loom apart is that every answer comes with all its steps. Without them it is one more programming language, and a slow one. If most people use only that, we have given away the point. I have no full answer. The rule that the list stays normal helps only as long as people follow it.
 
-**The question that settles it:** can you name a problem that you would try next month, if a run could take a million steps without filling the disk? If yes, A. If none comes to mind, B.
+**The question that settles it:** which problem would you try next month? If its run is too long today, A. If it can't be written, C. If the answer must convince a stranger, B.
 
 *Behind this page: [MEASURED.md](MEASURED.md), [TRUST.md](TRUST.md), [NEXT.md](NEXT.md).*

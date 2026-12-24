@@ -57,6 +57,20 @@ The twins (`twins/`) follow Loom's program step by step: the same sums, products
 
 The twins are somewhat favoured: they neither count a price nor pay for reading a name. A subagent wrote them, I read parts and timed them from outside.
 
+### One large run
+
+`examples/20-ramsey-graph/graph-42.start.json`: a graph on 42 points without five points all joined or all apart, price 23,089,655 and 2,194,134.
+
+| | Time | Record |
+|---|---:|---:|
+| evaluator | about 150 s: from the program's page, NOT RUN to its end here | 6,460,543,317 bytes, the same |
+| compiled, with record, sent to a reader that counts | 47 s (one run, other jobs beside; the page says 35) | 6,460,543,317 bytes |
+| *trial:* compiled, answer and price only | **0.91 and 0.94 s** (two runs) | one line |
+
+Answer and price of the trial are those of the page.
+
+**Packed, the record is small.** `gzip -1` makes 55.5 MB into 4.4 (program 12, 0.23 s), 308 into 26, 34 into 3.3, 35 into 3.0; `xz -1` makes the 55.5 into 1.2 in 0.75 s. So disk alone is no reason to give up the record; time is.
+
 ### Where does the time go?
 
 | Share of the compiled run with record | 08 | 12 | 16 | 18 | 19 |
