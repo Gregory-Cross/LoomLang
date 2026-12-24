@@ -180,10 +180,10 @@ index 0000000000000000000000000000000000000000..554d9a7a3f1fb83cd895ffb10b103817
 +}
 diff --git a/compiler/m2/development/a4_ends.py b/compiler/m2/development/a4_ends.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..71aaf86c800b9859cfbf2c08ca56500af837cc5b
+index 0000000000000000000000000000000000000000..673c7f9851642a9528f99b50a2d954b67cd59338
 --- /dev/null
 +++ b/compiler/m2/development/a4_ends.py
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,174 @@
 +"""Compiled programs of a4-pair that meet a limit of the build, and one that only reports.
 +python -B a4_ends.py NEW_FOLDER               hold the build and run slots and the memory cap
 +python -B a4_ends.py --reference EVALUATOR    the evaluator's own limit of 8,000,000 digits, in a second. Nothing is built
@@ -343,9 +343,16 @@ index 0000000000000000000000000000000000000000..71aaf86c800b9859cfbf2c08ca56500a
 +        rows = list(pool.map(one, jobs))
 +        if all(r["ok"] for r in rows):  # the twins edit the text that the rows have judged
 +            rows += pool.map(one, twins)
++    # E4-e: `refused:` only where the start is at fault, not where the offer is that of another start or its frame is broken.
++    held, other = (next(s[0] for s in STARTS if s[0]["start"] == n) for n in ("hold-shl", "record-shl"))
++    program, right = build("words of a refusal", held, "production", []), a1_emit.prepare(a1_offer.raw(held), "ordinary")[1]
++    for what, wire, words in (("another start", a1_emit.prepare(a1_offer.raw(other), "ordinary")[1], "m1 child: image or offer\n"), ("two frames", right + right, "m1 child: expected one nonempty JSON frame followed by LF and EOF\n"),
++                              ("a stop at an unknown moment", right.replace(b'"after":"hold"', b'"after":"held"'), "refused: image or offer\nm1 child: image or offer\n")):
++        got = a1_offer.child(program, wire)[:3]
++        rows.append(dict(case="the words for " + what, ok=[*got] == [2, "", words], seen=[*got]))
 +    failed = messages() + [r for r in rows if not r["ok"]]
 +    (args.folder / "report.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
-+    print(json.dumps(dict(starts=len(STARTS), runs=len(rows), twins=len(rows) - len(jobs), failed=failed)))
++    print(json.dumps(dict(starts=len(STARTS), runs=len(rows), twins=sum(r["case"].startswith("twin: ") for r in rows), failed=failed)))
 +    return 1 if failed or not rows else 0
 +
 +
@@ -599,10 +606,10 @@ index 0000000000000000000000000000000000000000..bd88590f550383b3cbd4df6abfc876d8
 +    sys.exit(main())
 diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d403bd7a54a2964892366a024f92bcd4ac2fe78
+index 0000000000000000000000000000000000000000..5fde220e447cf28b09f361811bfba870a378321f
 --- /dev/null
 +++ b/compiler/m2/development/broken_off_test.py
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,208 @@
 +"""One list of runs that broke off, given to the three judges of edition 4: the runner of its set, a1_compare.py and stream_compare.py. They must
 +say what the page says (E4-e and E4-f). No image, no evaluator, no launcher.
 +python -B broken_off_test.py
@@ -776,6 +783,29 @@ index 0000000000000000000000000000000000000000..2d403bd7a54a2964892366a024f92bcd
 +        """The page fixes no words behind the claim, so the runner says match. a1_compare.py asks our own images for the right reason, and may only claim less."""
 +        other = A.in_e4(b"m1 child: catalogue: a label occurs twice\r\n")
 +        self.assertEqual([runner(REFUSED, b"", 2, other), compared(REFUSED, b"", 2, other)], [RIGHT, OPEN])
++
++    def test_what_follows_a_stop_is_what_the_evaluator_writes(self):
++        """The two comparers make these lines themselves. Here they are held against each record of the set with a stop at `hold`, for both observers: open analyses, and with
++        `linked-exact` the selected event, paid before the stop or not."""
++        starts = {json.loads(x)["start"]: json.loads(x) for x in (SET / "starts.jsonl").read_bytes().split(b"\n")[:-1]}
++        seen = {"ordinary": 0, "linked-exact, paid before": 0, "linked-exact, not paid": 0, "an open analysis": 0}
++        with lzma.open(SET / "records.jsonl.xz", "rt", encoding="utf-8", newline="\n") as f:
++            records = [json.loads(x) for x in f]
++        for name, observer, text in records:
++            lines = text.encode().splitlines(True)
++            at = next((i for i, x in enumerate(lines) if b'"scheduled_stage":"after_full_hold"' in x and json.loads(x)["kind"] == "private-event"), None)
++            if at is None:
++                continue
++            rest, ending = b"".join(lines[at + 1:]), K.S.Ending(json.loads(json.dumps(starts[name]), parse_int=str), observer)
++            for x in lines[:at]:
++                self.assertIsNone(ending.take(x), name)
++            other = rest.replace(b'"selected_debit":[', b'"selected_debit":[9', 1) if observer == "linked-exact" else rest.replace(b'"public_actions":[]', b'"public_actions":[1]')
++            with self.subTest(name, observer=observer):
++                self.assertEqual(A.own_end(b"".join(lines[:at]), json.loads(lines[at])), rest)
++                self.assertEqual([K.S.after_guard(lines[at], lines[at], ending.open, x.splitlines(True), ending.picked) for x in (rest, rest[:-9], other)], [True, True, False])
++            seen["ordinary" if observer == "ordinary" else "linked-exact, paid before" if ending.picked else "linked-exact, not paid"] += 1
++            seen["an open analysis"] += bool(ending.open)
++        self.assertTrue(all(seen.values()), seen)
 +
 +    def test_the_editions_before_stay_as_they_are(self):
 +        self.assertEqual([compared(name, b"", 2, b"", "a3b-pair") for name in (NAME, REFUSED)], [WRONG, WRONG])

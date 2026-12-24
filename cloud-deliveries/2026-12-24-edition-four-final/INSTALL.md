@@ -89,12 +89,12 @@ Each `Step` must print `committed`, its patch and the five names of its table, a
 |---|---|---|---|---|---|
 | `1-evaluator` | `8be06e3` | `1dc8510` | `beb58f4` | `bb9c1c3` | `69efae8` |
 | `2-edition` | `f7f5cdb` | `1dc8510` | `beb58f4` | `bb9c1c3` | `69efae8` |
-| `3-compiler` | `f7f5cdb` | `0691adc` | `c90e7ed` | `2f95dd3` | `69efae8` |
-| `4-judges` | `f7f5cdb` | `fce6078` | `c90e7ed` | `d90c98a` | `69efae8` |
-| `5-last-place` | `a79623d` | `a2db4bd` | `a439378` | `d90c98a` | `69efae8` |
-| `6-design` | `a79623d` | `a2db4bd` | `a439378` | `d90c98a` | `69efae8` |
-| `7-lean` | `a79623d` | `a2db4bd` | `a439378` | `d90c98a` | `69efae8` |
-| `8-old-gaps` | `a79623d` | `a2db4bd` | `a439378` | `d90c98a` | `69efae8` |
+| `3-compiler` | `f7f5cdb` | `0691adc` | `f44a889` | `2f95dd3` | `69efae8` |
+| `4-judges` | `f7f5cdb` | `fce6078` | `f44a889` | `d90c98a` | `69efae8` |
+| `5-last-place` | `a79623d` | `a2db4bd` | `a4531a7` | `d90c98a` | `69efae8` |
+| `6-design` | `a79623d` | `a2db4bd` | `a4531a7` | `d90c98a` | `69efae8` |
+| `7-lean` | `a79623d` | `a2db4bd` | `a4531a7` | `d90c98a` | `69efae8` |
+| `8-old-gaps` | `a79623d` | `a2db4bd` | `a4531a7` | `d90c98a` | `69efae8` |
 
 These are the names that Git gives to the folders `editions`, `machine`, `runtime` and `integration` of `compiler/m2` and to `reference/ocaml/src`. No digest of an image stands in them, so they are the same on every PC. A commit elsewhere on main doesn't change them.
 

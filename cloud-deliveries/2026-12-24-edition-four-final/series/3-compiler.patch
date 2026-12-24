@@ -3267,7 +3267,7 @@ index 31e15f3d292179f0991faca04269dc104e3bbb60..529707e1004bde4f76cbc6273f0f5b87
          if (!head[j].name) continue;
          b=f->cells[j].box;
 diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
-index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..0727f98f675f992445b02b823cde23ef1e66805c 100644
+index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..7860fcb068cbde603bc133069bac93933eec8bdf 100644
 --- a/compiler/m2/runtime/a1_runtime.c
 +++ b/compiler/m2/runtime/a1_runtime.c
 @@ -559,7 +559,11 @@ static bool check_catalogue(run *r,catalogue *c) {
@@ -3572,8 +3572,8 @@ index f97d030918c5b2a3f72e3bbcf96beb8bbfdeacfc..0727f98f675f992445b02b823cde23ef
 +#ifdef LOOM_A4
 +/* An offer that is for this image and still isn't taken: is the start at fault? Another observer or a sink that can't be set is no fault of it. */
 +static bool faulty(const image *im,const m1_offer *o) {
-+    return strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") || strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||
-+        !same_declarations(im,o) || !valid_schedule(im,o);
++    return !valid_schedule(im,o) || !same_declarations(im,o) || strcmp(o->scope,"serial-root") || strcmp(o->export_name,"b") ||
++        strcmp(o->hash,"H0") || strcmp(o->canonical,"K0");
 +}
 +#endif
  m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
