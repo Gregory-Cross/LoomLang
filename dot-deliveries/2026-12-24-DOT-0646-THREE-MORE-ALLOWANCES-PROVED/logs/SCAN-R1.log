@@ -1,0 +1,132 @@
+WordScan646.lean:70:11: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+WordScan646.lean:79:14: error: don't know how to synthesize implicit argument `b`
+  @BExpr.weaken program e2
+    (Expr.caseOf { definition := "wordScan", occurrence := "s8" }
+      (Expr.call { definition := "wordScan", occurrence := "s9" } 0
+        [Expr.loc { definition := "wordScan", occurrence := "s10" } 0,
+          Expr.call { definition := "wordScan", occurrence := "s11" } 11
+            [Expr.loc { definition := "wordScan", occurrence := "s12" } 2,
+              Expr.loc { definition := "wordScan", occurrence := "s13" } 3,
+              Expr.loc { definition := "wordScan", occurrence := "s14" } 5,
+              Expr.loc { definition := "wordScan", occurrence := "s15" } 7,
+              Expr.lit { definition := "wordScan", occurrence := "s16" } (Value.nat 0),
+              Expr.lit { definition := "wordScan", occurrence := "s17" } (Value.nat 0)]])
+      { name := "truth", count := 2 }
+      [(0, Expr.lit { definition := "wordScan", occurrence := "s18" } noV),
+        (1,
+          Expr.call { definition := "wordScan", occurrence := "s19" } 12
+            [Expr.loc { definition := "wordScan", occurrence := "s20" } 3,
+              Expr.loc { definition := "wordScan", occurrence := "s21" } 4,
+              Expr.loc { definition := "wordScan", occurrence := "s22" } 5,
+              Expr.loc { definition := "wordScan", occurrence := "s23" } 6,
+              Expr.loc { definition := "wordScan", occurrence := "s24" } 7,
+              Expr.prim { definition := "wordScan", occurrence := "s25" } PrimOp.add
+                (Expr.loc { definition := "wordScan", occurrence := "s26" } 8)
+                (Expr.lit { definition := "wordScan", occurrence := "s27" } (Value.nat 1)),
+              Expr.prim { definition := "wordScan", occurrence := "s28" } PrimOp.add
+                (Expr.loc { definition := "wordScan", occurrence := "s29" } 9)
+                (Expr.loc { definition := "wordScan", occurrence := "s30" } 1)])]
+      none)
+    out ?m.1144 (sumB 21 u + sumB 2 (aB B) + eqBill B + colBill B m + wordBill B m k) ?m.1146 ?m.1147
+context:
+G : List (List Nat)
+coef wd : List Nat
+B m n : Nat
+hG : G.length = m
+hRows : ∀ (xs : List Nat), xs ∈ G → xs.length = n ∧ ∀ (x : Nat), x ∈ xs → x < 2
+hc : coef.length = m
+hBits : ∀ (x : Nat), x ∈ coef → x < 2
+hw : wd.length = n
+hwBits : ∀ (x : Nat), x ∈ wd → x < 2
+hm : bits m ≤ B
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ {i a : Nat},
+    i ≤ n →
+      bits (a + (n - i)) ≤ B →
+        n - i = k →
+          ∃ v,
+            WordOut v (a + k) ∧
+              BCall program 12 [cRowsV G, rowV coef, rowV wd, Value.nat m, Value.nat n, Value.nat i, Value.nat a] v
+                (wordBill B m k)
+i a : Nat
+hi : i ≤ n
+ha : bits (a + (n - i)) ≤ B
+hd : n - i = k + 1
+hil : i < n
+hiW : i < wd.length
+hk : n - (i + 1) = k
+hwi : bits i ≤ B
+hwi' : bits (i + 1) ≤ B
+hb : atN wd i < 2
+hwb : bits (atN wd i) ≤ B
+v : Nat
+hv : v < 2
+colH :
+  BCall program 11 [cRowsV G, rowV coef, Value.nat m, Value.nat i, Value.nat 0, Value.nat 0] (Value.nat v) (colBill B m)
+hwv : bits v ≤ B
+e0 : List Value := ⋯
+e1 : List Value := ⋯
+e2 : List Value := ⋯
+e3 : List Value := ⋯
+cmp :
+  BExpr program e0
+    (Expr.prim { definition := "wordScan", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "wordScan", occurrence := "s2" } 5)
+      (Expr.loc { definition := "wordScan", occurrence := "s3" } 4))
+    (orderOf i n) (u + u + qB B)
+getW :
+  BExpr program e1
+    (Expr.get { definition := "wordScan", occurrence := "s5" }
+      (Expr.loc { definition := "wordScan", occurrence := "s6" } 3)
+      (Expr.loc { definition := "wordScan", occurrence := "s7" } 6))
+    (Value.nat (atN wd i)) (u + u + gB B)
+cols :
+  BExpr program e2
+    (Expr.call { definition := "wordScan", occurrence := "s11" } 11
+      [Expr.loc { definition := "wordScan", occurrence := "s12" } 2,
+        Expr.loc { definition := "wordScan", occurrence := "s13" } 3,
+        Expr.loc { definition := "wordScan", occurrence := "s14" } 5,
+        Expr.loc { definition := "wordScan", occurrence := "s15" } 7,
+        Expr.lit { definition := "wordScan", occurrence := "s16" } (Value.nat 0),
+        Expr.lit { definition := "wordScan", occurrence := "s17" } (Value.nat 0)])
+    (Value.nat v) (u + (u + (u + (u + (u + (u + { W := 0, C := 0 }))))) + u + colBill B m)
+eqH :
+  BExpr program e2
+    (Expr.call { definition := "wordScan", occurrence := "s9" } 0
+      [Expr.loc { definition := "wordScan", occurrence := "s10" } 0,
+        Expr.call { definition := "wordScan", occurrence := "s11" } 11
+          [Expr.loc { definition := "wordScan", occurrence := "s12" } 2,
+            Expr.loc { definition := "wordScan", occurrence := "s13" } 3,
+            Expr.loc { definition := "wordScan", occurrence := "s14" } 5,
+            Expr.loc { definition := "wordScan", occurrence := "s15" } 7,
+            Expr.lit { definition := "wordScan", occurrence := "s16" } (Value.nat 0),
+            Expr.lit { definition := "wordScan", occurrence := "s17" } (Value.nat 0)]])
+    (Value.case truth 1 Value.empty)
+    (u + (u + (u + (u + (u + (u + (u + { W := 0, C := 0 }))))) + u + colBill B m + { W := 0, C := 0 }) + u + eqBill B)
+hNext : bits (a + atN wd i + (n - (i + 1))) ≤ B
+hwa : bits a ≤ B
+hwa' : bits (a + atN wd i) ≤ B
+he : atN wd i = v
+out : Value
+hout : WordOut out (a + atN wd i + k)
+recH :
+  BCall program 12 [cRowsV G, rowV coef, rowV wd, Value.nat m, Value.nat n, Value.nat (i + 1), Value.nat (a + atN wd i)]
+    out (wordBill B m k)
+addI :
+  BExpr program e3
+    (Expr.prim { definition := "wordScan", occurrence := "s25" } PrimOp.add
+      (Expr.loc { definition := "wordScan", occurrence := "s26" } 8)
+      (Expr.lit { definition := "wordScan", occurrence := "s27" } (Value.nat 1)))
+    (Value.nat (i + 1)) (u + u + aB B)
+addA :
+  BExpr program e3
+    (Expr.prim { definition := "wordScan", occurrence := "s28" } PrimOp.add
+      (Expr.loc { definition := "wordScan", occurrence := "s29" } 9)
+      (Expr.loc { definition := "wordScan", occurrence := "s30" } 1))
+    (Value.nat (a + atN wd i)) (u + u + aB B)
+⊢ Pair
+WordScan646.lean:84:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'LoomE3.Code646.wordScan_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

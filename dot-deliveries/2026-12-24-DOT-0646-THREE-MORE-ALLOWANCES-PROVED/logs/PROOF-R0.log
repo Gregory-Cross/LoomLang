@@ -1,0 +1,257 @@
+WordProof646.lean:15:1: error: Type mismatch: After simplification, term
+  hh
+ has type
+  BExpr program env (Expr.get s (Expr.loc l j) (Expr.lit r (Value.nat i))) v (unitBill + unitBill + gB B)
+but is expected to have type
+  BExpr program env (Expr.get s (Expr.loc l j) (Expr.lit r (Value.nat i))) v (u + u + gB B)
+WordProof646.lean:58:8: error: don't know how to synthesize implicit argument `b`
+  @BExpr.weaken program e0
+    (Expr.caseOf { definition := "wordProof", occurrence := "s0" }
+      (Expr.call { definition := "wordProof", occurrence := "s1" } 0
+        [Expr.len { definition := "wordProof", occurrence := "s2" }
+            (Expr.loc { definition := "wordProof", occurrence := "s3" } 3),
+          Expr.lit { definition := "wordProof", occurrence := "s4" } (Value.nat 2)])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "wordProof", occurrence := "s5" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.letIn { definition := "wordProof", occurrence := "s6" }
+            (Expr.get { definition := "wordProof", occurrence := "s7" }
+              (Expr.loc { definition := "wordProof", occurrence := "s8" } 4)
+              (Expr.lit { definition := "wordProof", occurrence := "s9" } (Value.nat 0)))
+            (Expr.letIn { definition := "wordProof", occurrence := "s10" }
+              (Expr.get { definition := "wordProof", occurrence := "s11" }
+                (Expr.loc { definition := "wordProof", occurrence := "s12" } 5)
+                (Expr.lit { definition := "wordProof", occurrence := "s13" } (Value.nat 1)))
+              (Expr.caseOf { definition := "wordProof", occurrence := "s14" }
+                (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+                  [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+                    Expr.loc { definition := "wordProof", occurrence := "s17" } 4])
+                { name := "truth", count := 2 }
+                [(0,
+                    Expr.lit { definition := "wordProof", occurrence := "s18" }
+                      (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                  (1,
+                    Expr.caseOf { definition := "wordProof", occurrence := "s19" }
+                      (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+                        [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+                          Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+                      { name := "truth", count := 2 }
+                      [(0,
+                          Expr.lit { definition := "wordProof", occurrence := "s23" }
+                            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                        (1,
+                          Expr.call { definition := "wordProof", occurrence := "s24" } 12
+                            [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+                              Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+                              Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+                              Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+                              Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+                              Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+                              Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])]
+                      none)]
+                none)))]
+      none)
+    out ?m.694 (wordProofBill B m n) ?m.696 ?m.697
+context:
+G : List (List Nat)
+coef wd : List Nat
+B m n : Nat
+hG : G.length = m
+hRows : ∀ (xs : List Nat), xs ∈ G → xs.length = n ∧ ∀ (x : Nat), x ∈ xs → x < 2
+hc : coef.length = m
+hBits : ∀ (x : Nat), x ∈ coef → x < 2
+hw : wd.length = n
+hwBits : ∀ (x : Nat), x ∈ wd → x < 2
+hm : bits m ≤ B
+hn : bits n ≤ B
+hB : 2 ≤ B
+hB1 : 1 ≤ B
+hB2 : bits 2 ≤ B
+pair : Value := ⋯
+e0 : List Value := ⋯
+e1 : List Value := ⋯
+e2 : List Value := ⋯
+e3 : List Value := ⋯
+e4 : List Value := ⋯
+e5 : List Value := ⋯
+lenH :
+  BExpr program e0
+    (Expr.len { definition := "wordProof", occurrence := "s2" }
+      (Expr.loc { definition := "wordProof", occurrence := "s3" } 3))
+    (Value.nat 2) (u + lB B)
+eqH : BCall program 0 [Value.nat 2, Value.nat 2] (Value.case truth 1 Value.empty) (eqBill B)
+hlenEq :
+  BExpr program e0
+    (Expr.call { definition := "wordProof", occurrence := "s1" } 0
+      [Expr.len { definition := "wordProof", occurrence := "s2" }
+          (Expr.loc { definition := "wordProof", occurrence := "s3" } 3),
+        Expr.lit { definition := "wordProof", occurrence := "s4" } (Value.nat 2)])
+    (Value.case truth 1 Value.empty) (u + lB B + (u + { W := 0, C := 0 }) + u + eqBill B)
+getC :
+  BExpr program e1
+    (Expr.get { definition := "wordProof", occurrence := "s7" }
+      (Expr.loc { definition := "wordProof", occurrence := "s8" } 4)
+      (Expr.lit { definition := "wordProof", occurrence := "s9" } (Value.nat 0)))
+    (rowV coef) (u + u + gB B)
+getW :
+  BExpr program e2
+    (Expr.get { definition := "wordProof", occurrence := "s11" }
+      (Expr.loc { definition := "wordProof", occurrence := "s12" } 5)
+      (Expr.lit { definition := "wordProof", occurrence := "s13" } (Value.nat 1)))
+    (rowV wd) (u + u + gB B)
+vecC :
+  BExpr program e3
+    (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+      [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+        Expr.loc { definition := "wordProof", occurrence := "s17" } 4])
+    (Value.case truth 1 Value.empty) (u + (u + { W := 0, C := 0 }) + u + vecBill B m)
+vecW :
+  BExpr program e4
+    (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+      [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+        Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+    (Value.case truth 1 Value.empty) (u + (u + { W := 0, C := 0 }) + u + vecBill B n)
+out : Value
+hscan :
+  BCall program 12 [cRowsV G, rowV coef, rowV wd, Value.nat m, Value.nat n, Value.nat 0, Value.nat 0] out
+    (wordBill B m n)
+hout : WordOut out n
+scanH :
+  BExpr program e5
+    (Expr.call { definition := "wordProof", occurrence := "s24" } 12
+      [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+        Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+        Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+        Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+        Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+        Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+        Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])
+    out (u + (u + (u + (u + (u + (u + (u + { W := 0, C := 0 })))))) + u + wordBill B m n)
+⊢ Pair
+WordProof646.lean:21:119: error: unsolved goals
+G : List (List Nat)
+coef wd : List Nat
+B m n : Nat
+hG : G.length = m
+hRows : ∀ (xs : List Nat), xs ∈ G → xs.length = n ∧ ∀ (x : Nat), x ∈ xs → x < 2
+hc : coef.length = m
+hBits : ∀ (x : Nat), x ∈ coef → x < 2
+hw : wd.length = n
+hwBits : ∀ (x : Nat), x ∈ wd → x < 2
+hm : bits m ≤ B
+hn : bits n ≤ B
+hB : 2 ≤ B
+hB1 : 1 ≤ B
+hB2 : bits 2 ≤ B
+pair : Value := Value.tuple [rowV coef, rowV wd]
+e0 : List Value := [cRowsV G, Value.nat m, Value.nat n, pair]
+e1 : List Value := Value.empty :: e0
+e2 : List Value := rowV coef :: e1
+e3 : List Value := rowV wd :: e2
+e4 : List Value := Value.empty :: e3
+e5 : List Value := Value.empty :: e4
+lenH :
+  BExpr program e0
+    (Expr.len { definition := "wordProof", occurrence := "s2" }
+      (Expr.loc { definition := "wordProof", occurrence := "s3" } 3))
+    (Value.nat 2) (u + lB B)
+eqH : BCall program 0 [Value.nat 2, Value.nat 2] (Value.case truth 1 Value.empty) (eqBill B)
+hlenEq :
+  BExpr program e0
+    (Expr.call { definition := "wordProof", occurrence := "s1" } 0
+      [Expr.len { definition := "wordProof", occurrence := "s2" }
+          (Expr.loc { definition := "wordProof", occurrence := "s3" } 3),
+        Expr.lit { definition := "wordProof", occurrence := "s4" } (Value.nat 2)])
+    (Value.case truth 1 Value.empty) (u + lB B + (u + { W := 0, C := 0 }) + u + eqBill B)
+getC :
+  BExpr program e1
+    (Expr.get { definition := "wordProof", occurrence := "s7" }
+      (Expr.loc { definition := "wordProof", occurrence := "s8" } 4)
+      (Expr.lit { definition := "wordProof", occurrence := "s9" } (Value.nat 0)))
+    (rowV coef) (u + u + gB B)
+getW :
+  BExpr program e2
+    (Expr.get { definition := "wordProof", occurrence := "s11" }
+      (Expr.loc { definition := "wordProof", occurrence := "s12" } 5)
+      (Expr.lit { definition := "wordProof", occurrence := "s13" } (Value.nat 1)))
+    (rowV wd) (u + u + gB B)
+vecC :
+  BExpr program e3
+    (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+      [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+        Expr.loc { definition := "wordProof", occurrence := "s17" } 4])
+    (Value.case truth 1 Value.empty) (u + (u + { W := 0, C := 0 }) + u + vecBill B m)
+vecW :
+  BExpr program e4
+    (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+      [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+        Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+    (Value.case truth 1 Value.empty) (u + (u + { W := 0, C := 0 }) + u + vecBill B n)
+out : Value
+hscan :
+  BCall program 12 [cRowsV G, rowV coef, rowV wd, Value.nat m, Value.nat n, Value.nat 0, Value.nat 0] out
+    (wordBill B m n)
+hout : WordOut out n
+scanH :
+  BExpr program e5
+    (Expr.call { definition := "wordProof", occurrence := "s24" } 12
+      [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+        Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+        Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+        Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+        Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+        Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+        Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])
+    out (u + (u + (u + (u + (u + (u + (u + { W := 0, C := 0 })))))) + u + wordBill B m n)
+⊢ BExpr program e0
+    (Expr.caseOf { definition := "wordProof", occurrence := "s0" }
+      (Expr.call { definition := "wordProof", occurrence := "s1" } 0
+        [Expr.len { definition := "wordProof", occurrence := "s2" }
+            (Expr.loc { definition := "wordProof", occurrence := "s3" } 3),
+          Expr.lit { definition := "wordProof", occurrence := "s4" } (Value.nat 2)])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "wordProof", occurrence := "s5" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.letIn { definition := "wordProof", occurrence := "s6" }
+            (Expr.get { definition := "wordProof", occurrence := "s7" }
+              (Expr.loc { definition := "wordProof", occurrence := "s8" } 4)
+              (Expr.lit { definition := "wordProof", occurrence := "s9" } (Value.nat 0)))
+            (Expr.letIn { definition := "wordProof", occurrence := "s10" }
+              (Expr.get { definition := "wordProof", occurrence := "s11" }
+                (Expr.loc { definition := "wordProof", occurrence := "s12" } 5)
+                (Expr.lit { definition := "wordProof", occurrence := "s13" } (Value.nat 1)))
+              (Expr.caseOf { definition := "wordProof", occurrence := "s14" }
+                (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+                  [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+                    Expr.loc { definition := "wordProof", occurrence := "s17" } 4])
+                { name := "truth", count := 2 }
+                [(0,
+                    Expr.lit { definition := "wordProof", occurrence := "s18" }
+                      (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                  (1,
+                    Expr.caseOf { definition := "wordProof", occurrence := "s19" }
+                      (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+                        [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+                          Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+                      { name := "truth", count := 2 }
+                      [(0,
+                          Expr.lit { definition := "wordProof", occurrence := "s23" }
+                            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                        (1,
+                          Expr.call { definition := "wordProof", occurrence := "s24" } 12
+                            [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+                              Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+                              Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+                              Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+                              Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+                              Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+                              Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])]
+                      none)]
+                none)))]
+      none)
+    out (wordProofBill B m n)
+'LoomE3.Code646.wordProof_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

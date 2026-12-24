@@ -1,0 +1,122 @@
+STAGE/ExactClose646.lean:21:12: error: unsolved goals
+case succ.loc.some
+P : Program
+t : Tariff
+o : Oracle
+ht : ∀ (s : Site) (q : Quote), q.price = t s q
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+i : Nat
+v : Value
+he : env[i]? = some v
+⊢ localQuote.price = t s localQuote
+STAGE/ExactClose646.lean:22:11: error: unsolved goals
+case succ.lit
+P : Program
+t : Tariff
+o : Oracle
+ht : ∀ (s : Site) (q : Quote), q.price = t s q
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+v : Value
+⊢ literalQuote.price = t s literalQuote
+STAGE/ExactClose646.lean:35:12: error: unsolved goals
+case succ.tup.some
+P : Program
+t : Tariff
+o : Oracle
+ht : ∀ (s : Site) (q : Quote), q.price = t s q
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+es : List Expr
+x : Args
+he : args t o env fuel es = some x
+⊢ (tupleQuote x.vs).price = t s (tupleQuote x.vs)
+STAGE/ExactClose646.lean:39:12: error: unsolved goals
+case succ.cas.some
+P : Program
+t : Tariff
+o : Oracle
+ht : ∀ (s : Site) (q : Quote), q.price = t s q
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+c : Choice
+j : Nat
+e : Expr
+x : Out
+he : eval t o env fuel e = some x
+⊢ (caseQuote x.v).price = t s (caseQuote x.v)
+STAGE/ExactClose646.lean:46:14: error: unsolved goals
+case succ.prim.some.some
+P : Program
+t : Tariff
+o : Oracle
+ht : ∀ (s : Site) (q : Quote), q.price = t s q
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+op : PrimOp
+l r : Expr
+x : Out
+hl : eval t o env fuel l = some x
+y : Out
+hr : eval t o env fuel r = some y
+⊢ (primEvent op x.v y.v).fst.price = t s (primEvent op x.v y.v).fst
+STAGE/ExactClose646.lean:50:12: error: unsolved goals
+case succ.len.some
+P : Program
+t : Tariff
+o : Oracle
+ht : ∀ (s : Site) (q : Quote), q.price = t s q
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+e : Expr
+x : Out
+he : eval t o env fuel e = some x
+⊢ (lengthEvent x.v).fst.price = t s (lengthEvent x.v).fst
+STAGE/ExactClose646.lean:57:14: error: unsolved goals
+case succ.get.some.some
+P : Program
+t : Tariff
+o : Oracle
+ht : ∀ (s : Site) (q : Quote), q.price = t s q
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+e i : Expr
+x : Out
+he : eval t o env fuel e = some x
+y : Out
+hi : eval t o env fuel i = some y
+⊢ (getEvent x.v y.v).fst.price = t s (getEvent x.v y.v).fst
+STAGE/ExactClose646.lean:64:15: error: unsolved goals
+case succ.call.some.some
+P : Program
+t : Tariff
+o : Oracle
+ht : ∀ (s : Site) (q : Quote), q.price = t s q
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+f : Nat
+es : List Expr
+x : Args
+he : args t o env fuel es = some x
+v : Value
+b : Pair
+hoj : o f x.vs = some (v, b)
+⊢ callQuote.price = t s callQuote
+'LoomE3.Exact646.closed_entry_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

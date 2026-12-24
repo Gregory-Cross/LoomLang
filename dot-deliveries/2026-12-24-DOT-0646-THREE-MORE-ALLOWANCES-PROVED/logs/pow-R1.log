@@ -1,0 +1,100 @@
+STAGE/Pow646.lean:26:133: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  h ≥ 0
+  g ≥ 0
+  2*g - h ≥ 1
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  d + f ≥ -1
+  c ≥ 0
+  b ≥ 1
+  b - c ≥ 0
+  b - e ≥ 0
+where
+ b := ↑B
+ c := ↑(bits m)
+ d := ↑i
+ e := ↑(bits (a * 2 ^ (m - i)))
+ f := ↑(m - (i + 1))
+ g := ↑a * ↑(2 ^ k)
+ h := ↑a * ↑(2 * 2 ^ k)
+STAGE/Pow646.lean:50:38: error: unsolved goals
+case right.right.right.right.right.right.right.right.right.right.right.left
+B m : Nat
+hm : bits m ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ m →
+      bits (a * 2 ^ (m - i)) ≤ B →
+        m - i = k →
+          BCall program 14 [Value.nat m, Value.nat i, Value.nat a] (Value.nat (a * 2 ^ k)) (sumB (k + 1) (phasePow B))
+i a : Nat
+hi : i ≤ m
+ha : bits (a * 2 ^ (m - i)) ≤ B
+hh : m - i = k + 1
+hlt : i < m
+hk : m - (i + 1) = k
+he : a * 2 ^ (m - i) = (a + a) * 2 ^ (m - (i + 1))
+hb : bits ((a + a) * 2 ^ (m - (i + 1))) ≤ B
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + a) ≤ B
+hr :
+  BCall program 14 [Value.nat m, Value.nat (i + 1), Value.nat (a + a)] (Value.nat ((a + a) * 2 ^ k))
+    (sumB (k + 1) (phasePow B))
+r : Pair := ⋯
+o : Oracle := ⋯
+aout : Out := ⋯
+hv : eval (tariff B) o [Value.nat m, Value.nat i, Value.nat a] 40 pow2Body = some aout
+⊢ BCall program 14 [Value.nat m, Value.nat (i + 1), Value.nat (a + a)] (Value.nat ((a + a) * 2 ^ (m - (i + 1)))) r
+STAGE/Pow646.lean:55:7: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  a * 2 ^ (m - i)
+in the target expression
+  BExpr program [Value.nat m, Value.nat i, Value.nat a] pow2Body (Value.nat (a * 2 ^ (k + 1)))
+    (sumB (k + 1 + 1) (phasePow B))
+
+case succ
+B m : Nat
+hm : bits m ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ m →
+      bits (a * 2 ^ (m - i)) ≤ B →
+        m - i = k →
+          BCall program 14 [Value.nat m, Value.nat i, Value.nat a] (Value.nat (a * 2 ^ k)) (sumB (k + 1) (phasePow B))
+i a : Nat
+hi : i ≤ m
+ha : bits (a * 2 ^ (m - i)) ≤ B
+hh : m - i = k + 1
+hlt : i < m
+hk : m - (i + 1) = k
+he : a * 2 ^ (m - i) = (a + a) * 2 ^ (m - (i + 1))
+hb : bits ((a + a) * 2 ^ (m - (i + 1))) ≤ B
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + a) ≤ B
+hr :
+  BCall program 14 [Value.nat m, Value.nat (i + 1), Value.nat (a + a)] (Value.nat ((a + a) * 2 ^ k))
+    (sumB (k + 1) (phasePow B))
+r : Pair := sumB (m - (i + 1) + 1) (phasePow B)
+o : Oracle := powOracle B m (i + 1) (a + a)
+aout : Out :=
+  { v := Value.nat ((a + a) * 2 ^ (m - (i + 1))), b := u + u + qB B + (u + (u + u + aB B) + (u + u + aB B) + u + r),
+    asks :=
+      [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote i m) (qB B), Ask.charge localQuote u,
+        Ask.charge localQuote u, Ask.charge literalQuote u, Ask.charge (addQuote i 1) (aB B), Ask.charge localQuote u,
+        Ask.charge localQuote u, Ask.charge (addQuote a a) (aB B), Ask.charge callQuote u,
+        Ask.invoke 14 [Value.nat m, Value.nat (i + 1), Value.nat (a + a)] (Value.nat ((a + a) * 2 ^ (m - (i + 1)))) r] }
+hv : eval (tariff B) o [Value.nat m, Value.nat i, Value.nat a] 40 pow2Body = some aout
+hck : Checks program aout.asks
+h : BExpr program [Value.nat m, Value.nat i, Value.nat a] pow2Body aout.v aout.b
+⊢ BExpr program [Value.nat m, Value.nat i, Value.nat a] pow2Body (Value.nat (a * 2 ^ (k + 1)))
+    (sumB (k + 1 + 1) (phasePow B))
+'LoomE3.Code646.pow_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

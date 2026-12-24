@@ -1,0 +1,811 @@
+STAGE/PlainPair646.lean:15:113: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  a ≥ 1
+where
+ a := ↑B
+ b := ↑localQuote.work
+ c := ↑(match localQuote.row with
+    | Row.compareDifferentWidth => { W := 4 * B + 4 + 4 * bits (4 * B + 4), C := 2 }
+    | Row.compareSameWidth => { W := 4 * B + 4 + 4 * bits (4 * B + 4), C := 2 }
+    | Row.compareWrongKind => { W := 4 * B + 4 + 4 * bits (4 * B + 4), C := 2 }
+    | Row.addNatural => aB B
+    | Row.addWrongKind => aB B
+    | Row.getInside => gB B
+    | Row.getOutside => gB B
+    | Row.getWrongKind => gB B
+    | Row.lengthTuple => lB B
+    | Row.lengthWrongKind => lB B
+    | Row.caseForm => { W := 3, C := 2 }
+    | x => { W := 1, C := 0 }).W
+STAGE/PlainPair646.lean:17:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 3
+  a ≥ 1
+where
+ a := ↑B
+ b := ↑(match localQuote.row with
+    | Row.compareDifferentWidth => { W := 4 * B + 4 + 4 * bits (4 * B + 4), C := 2 }
+    | Row.compareSameWidth => { W := 4 * B + 4 + 4 * bits (4 * B + 4), C := 2 }
+    | Row.compareWrongKind => { W := 4 * B + 4 + 4 * bits (4 * B + 4), C := 2 }
+    | Row.addNatural => aB B
+    | Row.addWrongKind => aB B
+    | Row.getInside => gB B
+    | Row.getOutside => gB B
+    | Row.getWrongKind => gB B
+    | Row.lengthTuple => lB B
+    | Row.lengthWrongKind => lB B
+    | Row.caseForm => { W := 3, C := 2 }
+    | x => { W := 1, C := 0 }).W
+STAGE/PlainPair646.lean:34:21: error: Invalid simp theorem: Equation is equivalent to
+  a = a
+STAGE/PlainPair646.lean:35:48: error: unsolved goals
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+v : Value
+hv : outcomeNat n v
+hw : BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] v (sumB (n - 0 + 1) (phaseWord B))
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+⊢ 1 + bits n ≤ B + 1
+STAGE/PlainPair646.lean:43:49: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+STAGE/PlainPair646.lean:43:49: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+STAGE/PlainPair646.lean:42:3: error: unsolved goals
+case inl.hc.left.right.left.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] no (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+⊢ (Quote.known Row.lengthTuple (1 + bits n) (bits n)).price.W ≤
+    (tariff B { definition := "plainPair", occurrence := "s2" } (Quote.known Row.lengthTuple (1 + bits n) (bits n))).W
+
+case inl.hc.left.right.left.right
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] no (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+⊢ (Quote.known Row.lengthTuple (1 + bits n) (bits n)).price.C ≤
+    (tariff B { definition := "plainPair", occurrence := "s2" } (Quote.known Row.lengthTuple (1 + bits n) (bits n))).C
+
+case inl.hc.left.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] no (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+⊢ BCall program 0 [Value.nat n, Value.nat n] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+
+case inl.hc.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] no (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+⊢ BCall program 15
+    [Value.tuple (List.map Value.nat x), Value.tuple (List.map Value.nat y), Value.tuple (List.map Value.nat z),
+      Value.nat n, Value.nat 0, Value.nat 0]
+    (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) (sumB (n + 1) (phaseWord B))
+STAGE/PlainPair646.lean:46:5: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  i ≥ 0
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 0
+  b ≥ 1
+  b - c ≥ 0
+  b - e ≥ 0
+  b - f ≥ 0
+  b + h ≥ -2
+  5*b + 4*h ≥ -3
+  9*b - g + 8*h ≤ -31
+  a ≥ 0
+where
+ a := ↑z.length
+ b := ↑B
+ c := ↑(bits n)
+ e := ↑(bits d)
+ f := ↑(bits 0)
+ g := ↑(tariff B { definition := "plainPair", occurrence := "s2" }
+      (Quote.known Row.lengthTuple (1 + bits n) (bits n))).W
+ h := ↑(bits (4 * B + 4))
+ i := ↑n *
+  ↑(23 + (4 * B + 4 + 4 * bits (4 * B + 4)) + 2 * (5 * B + 3 + 4 * bits (4 * B + 4)) + 3 * (B + 2) +
+        (5 + (4 * B + 4 + 4 * bits (4 * B + 4))) +
+      (5 + (5 + (4 * B + 4 + 4 * bits (4 * B + 4)))))
+STAGE/PlainPair646.lean:58:51: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+STAGE/PlainPair646.lean:57:5: error: unsolved goals
+case pos.hc.right.left.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : a = 0
+⊢ (Quote.known Row.lengthTuple (1 + bits n) (bits n)).price.W ≤
+    (tariff B { definition := "plainPair", occurrence := "s2" } (Quote.known Row.lengthTuple (1 + bits n) (bits n))).W
+
+case pos.hc.right.left.right
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : a = 0
+⊢ (Quote.known Row.lengthTuple (1 + bits n) (bits n)).price.C ≤
+    (tariff B { definition := "plainPair", occurrence := "s2" } (Quote.known Row.lengthTuple (1 + bits n) (bits n))).C
+
+case pos.hc.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : a = 0
+⊢ BCall program 0 [Value.nat n, Value.nat n] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+
+case pos.hc.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : a = 0
+⊢ BCall program 1 [Value.nat 0, Value.nat 0] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+
+case pos.hc.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : a = 0
+⊢ BCall program 0 [Value.nat 0, Value.nat 0] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+STAGE/PlainPair646.lean:61:7: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  k ≥ 0
+  j ≥ 0
+  i ≥ 0
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 1
+  c - e ≥ 0
+  c - f ≥ 0
+  c - g ≥ 0
+  c - h ≥ 0
+  c + j ≥ -2
+  5*c - i + 4*j ≤ -17
+  5*c + 4*j ≥ -3
+  b ≥ 0
+  b ≥ 0
+where
+ b := ↑z.length
+ c := ↑B
+ e := ↑(bits n)
+ f := ↑(bits d)
+ g := ↑(bits 0)
+ h := ↑(bits a)
+ i := ↑(tariff B { definition := "plainPair", occurrence := "s2" }
+      (Quote.known Row.lengthTuple (1 + bits n) (bits n))).W
+ j := ↑(bits (4 * B + 4))
+ k := ↑n *
+  ↑(23 + (4 * B + 4 + 4 * bits (4 * B + 4)) + 2 * (5 * B + 3 + 4 * bits (4 * B + 4)) + 3 * (B + 2) +
+        (5 + (4 * B + 4 + 4 * bits (4 * B + 4))) +
+      (5 + (5 + (4 * B + 4 + 4 * bits (4 * B + 4)))))
+STAGE/PlainPair646.lean:67:53: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+STAGE/PlainPair646.lean:66:7: error: unsolved goals
+case pos.hc.right.left.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : d ≤ a
+⊢ (Quote.known Row.lengthTuple (1 + bits n) (bits n)).price.W ≤
+    (tariff B { definition := "plainPair", occurrence := "s2" } (Quote.known Row.lengthTuple (1 + bits n) (bits n))).W
+
+case pos.hc.right.left.right
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : d ≤ a
+⊢ (Quote.known Row.lengthTuple (1 + bits n) (bits n)).price.C ≤
+    (tariff B { definition := "plainPair", occurrence := "s2" } (Quote.known Row.lengthTuple (1 + bits n) (bits n))).C
+
+case pos.hc.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : d ≤ a
+⊢ BCall program 0 [Value.nat n, Value.nat n] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+
+case pos.hc.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : d ≤ a
+⊢ BCall program 1 [Value.nat 0, Value.nat a] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+
+case pos.hc.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : d ≤ a
+⊢ BCall program 0 [Value.nat a, Value.nat 0] (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) (eqBill B)
+
+case pos.hc.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : d ≤ a
+⊢ BCall program 1 [Value.nat d, Value.nat a] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+STAGE/PlainPair646.lean:70:9: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  i ≥ 0
+  h ≥ 1
+  h - j ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 1
+  c - e ≥ 0
+  c - f ≥ 0
+  c - g ≥ 0
+  c - i ≥ 0
+  c - k ≤ -6
+  c + l ≥ -2
+  5*c + 4*l ≥ -3
+  b ≥ 0
+  b - h ≥ 0
+where
+ b := ↑z.length
+ c := ↑B
+ e := ↑(bits n)
+ f := ↑(bits d)
+ g := ↑(bits 0)
+ h := ↑a
+ i := ↑(bits a)
+ j := ↑d
+ k := ↑(tariff B { definition := "plainPair", occurrence := "s2" }
+      (Quote.known Row.lengthTuple (1 + bits n) (bits n))).W
+ l := ↑(bits (4 * B + 4))
+ m := ↑n *
+  ↑(23 + (4 * B + 4 + 4 * bits (4 * B + 4)) + 2 * (5 * B + 3 + 4 * bits (4 * B + 4)) + 3 * (B + 2) +
+        (5 + (4 * B + 4 + 4 * bits (4 * B + 4))) +
+      (5 + (5 + (4 * B + 4 + 4 * bits (4 * B + 4)))))
+STAGE/PlainPair646.lean:75:53: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+STAGE/PlainPair646.lean:74:7: error: unsolved goals
+case neg.hc.right.left.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : ¬d ≤ a
+⊢ (Quote.known Row.lengthTuple (1 + bits n) (bits n)).price.W ≤
+    (tariff B { definition := "plainPair", occurrence := "s2" } (Quote.known Row.lengthTuple (1 + bits n) (bits n))).W
+
+case neg.hc.right.left.right
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : ¬d ≤ a
+⊢ (Quote.known Row.lengthTuple (1 + bits n) (bits n)).price.C ≤
+    (tariff B { definition := "plainPair", occurrence := "s2" } (Quote.known Row.lengthTuple (1 + bits n) (bits n))).C
+
+case neg.hc.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : ¬d ≤ a
+⊢ BCall program 0 [Value.nat n, Value.nat n] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+
+case neg.hc.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : ¬d ≤ a
+⊢ BCall program 1 [Value.nat 0, Value.nat a] (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B)
+
+case neg.hc.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : ¬d ≤ a
+⊢ BCall program 0 [Value.nat a, Value.nat 0] (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) (eqBill B)
+
+case neg.hc.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+B n d : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hp : bits 0 ≤ B
+heq : BCall program 0 [Value.nat n, Value.nat n] (Value.case truth 1 Value.empty) (eqBill B)
+hlen : (lengthEvent (rowV z)).fst.price ≤ lB B
+a : Nat
+ha : a ≤ n
+hw :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat 0, Value.nat 0] (Value.nat a)
+    (sumB (n - 0 + 1) (phaseWord B))
+o : Oracle := ⋯
+hwa : bits a ≤ B
+hle : BCall program 1 [Value.nat 0, Value.nat a] (Value.case truth (if 0 ≤ a then 1 else 0) Value.empty) (eqBill B)
+hzero : BCall program 0 [Value.nat a, Value.nat 0] (Value.case truth (if a = 0 then 1 else 0) Value.empty) (eqBill B)
+hdle : BCall program 1 [Value.nat d, Value.nat a] (Value.case truth (if d ≤ a then 1 else 0) Value.empty) (eqBill B)
+hle0 : 0 ≤ a
+hz0 : ¬a = 0
+hda : ¬d ≤ a
+⊢ BCall program 1 [Value.nat d, Value.nat a] (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) (eqBill B)
+STAGE/PlainPair646.lean:78:9: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  i ≥ 0
+  h ≥ 1
+  h - j ≤ -1
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 1
+  c - e ≥ 0
+  c - f ≥ 0
+  c - g ≥ 0
+  c - i ≥ 0
+  c - k ≤ -6
+  c + l ≥ -2
+  5*c + 4*l ≥ -3
+  b ≥ 0
+  b - h ≥ 0
+where
+ b := ↑z.length
+ c := ↑B
+ e := ↑(bits n)
+ f := ↑(bits d)
+ g := ↑(bits 0)
+ h := ↑a
+ i := ↑(bits a)
+ j := ↑d
+ k := ↑(tariff B { definition := "plainPair", occurrence := "s2" }
+      (Quote.known Row.lengthTuple (1 + bits n) (bits n))).W
+ l := ↑(bits (4 * B + 4))
+ m := ↑n *
+  ↑(23 + (4 * B + 4 + 4 * bits (4 * B + 4)) + 2 * (5 * B + 3 + 4 * bits (4 * B + 4)) + 3 * (B + 2) +
+        (5 + (4 * B + 4 + 4 * bits (4 * B + 4))) +
+      (5 + (5 + (4 * B + 4 + 4 * bits (4 * B + 4)))))
+'LoomE3.Code646.pair_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

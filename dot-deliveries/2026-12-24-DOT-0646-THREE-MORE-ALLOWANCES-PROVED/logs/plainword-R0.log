@@ -1,0 +1,502 @@
+STAGE/PlainWord646.lean:34:3: error: unsolved goals
+case zero.h
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+a : Nat
+hi : n ≤ n
+ha : a ≤ n
+hh : n - n = 0
+⊢ { v := Value.nat a, b := u + u + qB B + u,
+      asks :=
+        [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote n n) (qB B),
+          Ask.charge localQuote u] } =
+    ?m.143
+STAGE/PlainWord646.lean:35:5: error: `simp` made no progress
+STAGE/PlainWord646.lean:36:5: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.143
+is not definitionally equal to the right-hand side
+  Value.nat a
+
+case zero.hv
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+a : Nat
+hi : n ≤ n
+ha : a ≤ n
+hh : n - n = 0
+⊢ Out.v ?m.143 = Value.nat a
+STAGE/PlainWord646.lean:38:5: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 1
+  c - d ≥ 0
+  5*c + 4*g ≥ -3
+  25*c - f + 20*g ≤ -63
+  b ≥ 0
+  b - e ≥ 0
+where
+ b := ↑z.length
+ c := ↑B
+ d := ↑(bits n)
+ e := ↑a
+ f := ↑(Out.b ?m.143).W
+ g := ↑(bits (4 * B + 4))
+STAGE/PlainWord646.lean:29:7: error: unsolved goals
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+a : Nat
+hi : n ≤ n
+ha : a ≤ n
+hh : n - n = 0
+⊢ Out
+STAGE/PlainWord646.lean:66:5: error: unsolved goals
+case pos.h
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ n →
+      a ≤ i →
+        n - i = k →
+          ∃ v,
+            outcomeNat n v ∧
+              BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat i, Value.nat a] v
+                (sumB (k + 1) (phaseWord B))
+i a : Nat
+hi : i ≤ n
+ha : a ≤ i
+hh : n - i = k + 1
+hlt : i < n
+hk : n - (i + 1) = k
+hxi : i < x.length
+hyi : i < y.length
+hzi : i < z.length
+hxb : atN x i < 2
+hyb : atN y i < 2
+hzb : atN z i ≤ 1
+hwX : bits (atN z i) ≤ B
+hwXor : bits ((atN x i + atN y i) % 2) ≤ B
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + atN z i) ≤ B
+hxor : BCall program 3 [Value.nat (atN x i), Value.nat (atN y i)] (Value.nat ((atN x i + atN y i) % 2)) (xorBill B)
+heq :
+  BCall program 0 [Value.nat (atN z i), Value.nat ((atN x i + atN y i) % 2)]
+    (Value.case truth (if atN z i = (atN x i + atN y i) % 2 then 1 else 0) Value.empty) (eqBill B)
+v : Value
+hv : outcomeNat n v
+hr :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat (i + 1), Value.nat (a + atN z i)] v
+    (sumB (k + 1) (phaseWord B))
+r : Pair := sumB (k + 1) (phaseWord B)
+o : Oracle :=
+  fun f x_1 =>
+    if f = 0 then some (Value.case truth (if atN z i = (atN x i + atN y i) % 2 then 1 else 0) Value.empty, eqBill B)
+    else if f = 3 then some (Value.nat ((atN x i + atN y i) % 2), xorBill B) else if f = 15 then some (v, r) else none
+hmatch : atN z i = (atN x i + atN y i) % 2
+⊢ { v := v,
+      b :=
+        u + u + qB B +
+          (u + u + gB B +
+            (u + (u + u + gB B + (u + u + gB B) + u + xorBill B) + u + eqBill B +
+              (u + (u + (u + (u + (u + u + aB B + (u + u + aB B))))) + u + r))),
+      asks :=
+        [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote i n) (qB B),
+          Ask.charge localQuote u, Ask.charge localQuote u,
+          Ask.charge (Quote.known Row.getInside (2 + bits i) 0) (gB B), Ask.charge localQuote u,
+          Ask.charge localQuote u, Ask.charge localQuote u,
+          Ask.charge (Quote.known Row.getInside (2 + bits i) 0) (gB B), Ask.charge localQuote u,
+          Ask.charge localQuote u, Ask.charge (Quote.known Row.getInside (2 + bits i) 0) (gB B), Ask.charge callQuote u,
+          Ask.invoke 3 [Value.nat (atN x i), Value.nat (atN y i)] (Value.nat ((atN x i + atN y i) % 2)) (xorBill B),
+          Ask.charge callQuote u,
+          Ask.invoke 0 [Value.nat ((atN x i + atN y i) % 2), Value.nat ((atN x i + atN y i) % 2)]
+            (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (eqBill B),
+          Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge localQuote u,
+          Ask.charge localQuote u, Ask.charge literalQuote u, Ask.charge (addQuote i 1) (aB B), Ask.charge localQuote u,
+          Ask.charge localQuote u, Ask.charge (addQuote a ((atN x i + atN y i) % 2)) (aB B), Ask.charge callQuote u,
+          Ask.invoke 15
+            [rowV x, rowV y, rowV z, Value.nat n, Value.nat (i + 1), Value.nat (a + (atN x i + atN y i) % 2)] v r] } =
+    ?m.548
+STAGE/PlainWord646.lean:67:7: error: `simp` made no progress
+STAGE/PlainWord646.lean:70:7: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.548
+is not definitionally equal to the right-hand side
+  v
+
+case pos.hv
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ n →
+      a ≤ i →
+        n - i = k →
+          ∃ v,
+            outcomeNat n v ∧
+              BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat i, Value.nat a] v
+                (sumB (k + 1) (phaseWord B))
+i a : Nat
+hi : i ≤ n
+ha : a ≤ i
+hh : n - i = k + 1
+hlt : i < n
+hk : n - (i + 1) = k
+hxi : i < x.length
+hyi : i < y.length
+hzi : i < z.length
+hxb : atN x i < 2
+hyb : atN y i < 2
+hzb : atN z i ≤ 1
+hwX : bits (atN z i) ≤ B
+hwXor : bits ((atN x i + atN y i) % 2) ≤ B
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + atN z i) ≤ B
+hxor : BCall program 3 [Value.nat (atN x i), Value.nat (atN y i)] (Value.nat ((atN x i + atN y i) % 2)) (xorBill B)
+heq :
+  BCall program 0 [Value.nat (atN z i), Value.nat ((atN x i + atN y i) % 2)]
+    (Value.case truth (if atN z i = (atN x i + atN y i) % 2 then 1 else 0) Value.empty) (eqBill B)
+v : Value
+hv : outcomeNat n v
+hr :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat (i + 1), Value.nat (a + atN z i)] v
+    (sumB (k + 1) (phaseWord B))
+r : Pair := ⋯
+o : Oracle := ⋯
+hmatch : atN z i = (atN x i + atN y i) % 2
+⊢ Out.v ?m.548 = v
+STAGE/PlainWord646.lean:71:7: error: `simp` made no progress
+STAGE/PlainWord646.lean:64:3: error: unsolved goals
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ n →
+      a ≤ i →
+        n - i = k →
+          ∃ v,
+            outcomeNat n v ∧
+              BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat i, Value.nat a] v
+                (sumB (k + 1) (phaseWord B))
+i a : Nat
+hi : i ≤ n
+ha : a ≤ i
+hh : n - i = k + 1
+hlt : i < n
+hk : n - (i + 1) = k
+hxi : i < x.length
+hyi : i < y.length
+hzi : i < z.length
+hxb : atN x i < 2
+hyb : atN y i < 2
+hzb : atN z i ≤ 1
+hwX : bits (atN z i) ≤ B
+hwXor : bits ((atN x i + atN y i) % 2) ≤ B
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + atN z i) ≤ B
+hxor : BCall program 3 [Value.nat (atN x i), Value.nat (atN y i)] (Value.nat ((atN x i + atN y i) % 2)) (xorBill B)
+heq :
+  BCall program 0 [Value.nat (atN z i), Value.nat ((atN x i + atN y i) % 2)]
+    (Value.case truth (if atN z i = (atN x i + atN y i) % 2 then 1 else 0) Value.empty) (eqBill B)
+v : Value
+hv : outcomeNat n v
+hr :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat (i + 1), Value.nat (a + atN z i)] v
+    (sumB (k + 1) (phaseWord B))
+r : Pair := ⋯
+o : Oracle := ⋯
+hmatch : atN z i = (atN x i + atN y i) % 2
+⊢ Out
+STAGE/PlainWord646.lean:77:5: error: unsolved goals
+case neg.h
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ n →
+      a ≤ i →
+        n - i = k →
+          ∃ v,
+            outcomeNat n v ∧
+              BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat i, Value.nat a] v
+                (sumB (k + 1) (phaseWord B))
+i a : Nat
+hi : i ≤ n
+ha : a ≤ i
+hh : n - i = k + 1
+hlt : i < n
+hk : n - (i + 1) = k
+hxi : i < x.length
+hyi : i < y.length
+hzi : i < z.length
+hxb : atN x i < 2
+hyb : atN y i < 2
+hzb : atN z i ≤ 1
+hwX : bits (atN z i) ≤ B
+hwXor : bits ((atN x i + atN y i) % 2) ≤ B
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + atN z i) ≤ B
+hxor : BCall program 3 [Value.nat (atN x i), Value.nat (atN y i)] (Value.nat ((atN x i + atN y i) % 2)) (xorBill B)
+heq :
+  BCall program 0 [Value.nat (atN z i), Value.nat ((atN x i + atN y i) % 2)]
+    (Value.case truth (if atN z i = (atN x i + atN y i) % 2 then 1 else 0) Value.empty) (eqBill B)
+v : Value
+hv : outcomeNat n v
+hr :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat (i + 1), Value.nat (a + atN z i)] v
+    (sumB (k + 1) (phaseWord B))
+r : Pair := sumB (k + 1) (phaseWord B)
+o : Oracle :=
+  fun f x_1 =>
+    if f = 0 then some (Value.case truth (if atN z i = (atN x i + atN y i) % 2 then 1 else 0) Value.empty, eqBill B)
+    else if f = 3 then some (Value.nat ((atN x i + atN y i) % 2), xorBill B) else if f = 15 then some (v, r) else none
+hmatch : ¬atN z i = (atN x i + atN y i) % 2
+⊢ { v := Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+      b := u + u + qB B + (u + u + gB B + (u + (u + u + gB B + (u + u + gB B) + u + xorBill B) + u + eqBill B + u)),
+      asks :=
+        [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote i n) (qB B),
+          Ask.charge localQuote u, Ask.charge localQuote u,
+          Ask.charge (Quote.known Row.getInside (2 + bits i) 0) (gB B), Ask.charge localQuote u,
+          Ask.charge localQuote u, Ask.charge localQuote u,
+          Ask.charge (Quote.known Row.getInside (2 + bits i) 0) (gB B), Ask.charge localQuote u,
+          Ask.charge localQuote u, Ask.charge (Quote.known Row.getInside (2 + bits i) 0) (gB B), Ask.charge callQuote u,
+          Ask.invoke 3 [Value.nat (atN x i), Value.nat (atN y i)] (Value.nat ((atN x i + atN y i) % 2)) (xorBill B),
+          Ask.charge callQuote u,
+          Ask.invoke 0 [Value.nat (atN z i), Value.nat ((atN x i + atN y i) % 2)]
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])) (eqBill B),
+          Ask.charge literalQuote u] } =
+    ?m.591
+STAGE/PlainWord646.lean:78:7: error: `simp` made no progress
+STAGE/PlainWord646.lean:81:7: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.591
+is not definitionally equal to the right-hand side
+  no
+
+case neg.hv
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ n →
+      a ≤ i →
+        n - i = k →
+          ∃ v,
+            outcomeNat n v ∧
+              BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat i, Value.nat a] v
+                (sumB (k + 1) (phaseWord B))
+i a : Nat
+hi : i ≤ n
+ha : a ≤ i
+hh : n - i = k + 1
+hlt : i < n
+hk : n - (i + 1) = k
+hxi : i < x.length
+hyi : i < y.length
+hzi : i < z.length
+hxb : atN x i < 2
+hyb : atN y i < 2
+hzb : atN z i ≤ 1
+hwX : bits (atN z i) ≤ B
+hwXor : bits ((atN x i + atN y i) % 2) ≤ B
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + atN z i) ≤ B
+hxor : BCall program 3 [Value.nat (atN x i), Value.nat (atN y i)] (Value.nat ((atN x i + atN y i) % 2)) (xorBill B)
+heq :
+  BCall program 0 [Value.nat (atN z i), Value.nat ((atN x i + atN y i) % 2)]
+    (Value.case truth (if atN z i = (atN x i + atN y i) % 2 then 1 else 0) Value.empty) (eqBill B)
+v : Value
+hv : outcomeNat n v
+hr :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat (i + 1), Value.nat (a + atN z i)] v
+    (sumB (k + 1) (phaseWord B))
+r : Pair := ⋯
+o : Oracle := ⋯
+hmatch : ¬atN z i = (atN x i + atN y i) % 2
+⊢ Out.v ?m.591 = no
+STAGE/PlainWord646.lean:83:7: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b_1 ≥ 0
+  a_1 ≥ 0
+  w ≥ 0
+  t ≥ 0
+  s ≥ 0
+  q ≥ 0
+  p ≥ 0
+  m ≥ 0
+  l ≥ 0
+  0 ≤ j ≤ 1
+  0 ≤ h ≤ 1
+  0 ≤ g ≤ 1
+  g + h - j - 2*c_1 ≥ 1
+  0 ≤ g + h - 2*c_1 ≤ 1
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  d - e ≥ 0
+  d + f ≥ -1
+  c ≥ 0
+  b ≥ 1
+  b - c ≥ 0
+  b - l ≥ 0
+  b - m ≥ 0
+  b - p ≥ 0
+  b - q ≥ 0
+  b - s ≥ 0
+  b - t ≥ 0
+  5*b + 4*b_1 ≥ -3
+  50*b - w + a_1 + 40*b_1 ≤ -125
+where
+ b := ↑B
+ c := ↑(bits n)
+ d := ↑i
+ e := ↑a
+ f := ↑(n - (i + 1))
+ g := ↑(atN x i)
+ h := ↑(atN y i)
+ j := ↑(atN z i)
+ l := ↑(bits (atN z i))
+ m := ↑(bits ((atN x i + atN y i) % 2))
+ p := ↑(bits (i + 1))
+ q := ↑(bits i)
+ s := ↑(bits a)
+ t := ↑(bits (a + atN z i))
+ w := ↑(Out.b ?m.591).W
+ a_1 := ↑k *
+  ↑(23 + (4 * B + 4 + 4 * bits (4 * B + 4)) + 2 * (5 * B + 3 + 4 * bits (4 * B + 4)) + 3 * (B + 2) +
+        (5 + (4 * B + 4 + 4 * bits (4 * B + 4))) +
+      (5 + (5 + (4 * B + 4 + 4 * bits (4 * B + 4)))))
+ b_1 := ↑(bits (4 * B + 4))
+ c_1 := ↑(atN x i + atN y i) / 2
+STAGE/PlainWord646.lean:75:3: error: unsolved goals
+B n : Nat
+x y z : List Nat
+hxl : x.length = n
+hyl : y.length = n
+hzl : z.length = n
+hx : ∀ (b : Nat), b ∈ x → b ≤ 1
+hy : ∀ (b : Nat), b ∈ y → b ≤ 1
+hz : ∀ (b : Nat), b ∈ z → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ n →
+      a ≤ i →
+        n - i = k →
+          ∃ v,
+            outcomeNat n v ∧
+              BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat i, Value.nat a] v
+                (sumB (k + 1) (phaseWord B))
+i a : Nat
+hi : i ≤ n
+ha : a ≤ i
+hh : n - i = k + 1
+hlt : i < n
+hk : n - (i + 1) = k
+hxi : i < x.length
+hyi : i < y.length
+hzi : i < z.length
+hxb : atN x i < 2
+hyb : atN y i < 2
+hzb : atN z i ≤ 1
+hwX : bits (atN z i) ≤ B
+hwXor : bits ((atN x i + atN y i) % 2) ≤ B
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + atN z i) ≤ B
+hxor : BCall program 3 [Value.nat (atN x i), Value.nat (atN y i)] (Value.nat ((atN x i + atN y i) % 2)) (xorBill B)
+heq :
+  BCall program 0 [Value.nat (atN z i), Value.nat ((atN x i + atN y i) % 2)]
+    (Value.case truth (if atN z i = (atN x i + atN y i) % 2 then 1 else 0) Value.empty) (eqBill B)
+v : Value
+hv : outcomeNat n v
+hr :
+  BCall program 15 [rowV x, rowV y, rowV z, Value.nat n, Value.nat (i + 1), Value.nat (a + atN z i)] v
+    (sumB (k + 1) (phaseWord B))
+r : Pair := ⋯
+o : Oracle := ⋯
+hmatch : ¬atN z i = (atN x i + atN y i) % 2
+⊢ Out
+'LoomE3.Code646.plainWord_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

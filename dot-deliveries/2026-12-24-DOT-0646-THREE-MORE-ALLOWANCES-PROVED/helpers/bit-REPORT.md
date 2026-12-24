@@ -1,0 +1,9 @@
+# 0646 Bit646 source helper
+
+**Kernel PASS, source definitions 0–3 only.** Source graph base SHA 239d4474990a1c6f1a7ae1bf42a051deead64f00053a3be404195f21d862c0b6, three-proofs-read 02-code-distance.patch SHA 9c9509db12585c914940b3742a4ba7cd2b5de5f640c40d0c43979c4d3a8d38a3, Rules.lean and Width.lean matched named card hashes. Used the lead's staged exact E3 Shelf.Code.Program and freshly checked Common646; both source hashes in OUTPUT.sha256.
+
+eq_call/le_call/lt_call construct actual BCall over program definitions 0,1,2, two natural inputs of width <=B, return truth case of correct test, price bounded by eqBill B. The common quote envelope cmpBill B is proved against actual E3 compareQuote, and the actual body branch uses three one-work reads plus quote; the frozen bound counts five. Each of three branch choices is constructed with BExpr.caseOf and actual source sites. xor_call constructs actual definition 3 via two ordered local reads, one ordinary call of eq with proved BCall, and exact truth branch literal, using bit hypotheses and B>=1 to establish output (x+y)%2; xorBill B counts five own units plus eqBill B.
+
+R0 failed only missing explicit elaboration of compare primitive and Value.empty simplification on exact branch analysis (preserved). R1 passed with permitted axioms [propext, Classical.choice, Quot.sound] for all four core theorems. Replayed through q0646/lean.sh shared flock, 8GiB virtual limit, 150s timeout, one Lean thread. The proof artifacts are author evidence, not independent review.
+
+**NOT RUN / unproved here:** non-natural comparison operands, functions beyond 0–3, source-specific whole program allowance, native evaluator/installed compiler. No command entry claim. The helper BCall conclusion includes actual Computes derivation and quantitative bound, not independently assumed quote vector.

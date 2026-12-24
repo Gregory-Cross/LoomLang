@@ -1,0 +1,186 @@
+STAGE/Close646.lean:7:46: warning: Variable name `q` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _q
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+STAGE/Close646.lean:18:12: error: unsolved goals
+case succ.loc.some
+P : Program
+t : Tariff
+o : Oracle
+ht : TariffOK t
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+i : Nat
+v : Value
+he : env[i]? = some v
+⊢ localQuote.price ≤ t s localQuote
+STAGE/Close646.lean:19:11: error: unsolved goals
+case succ.lit
+P : Program
+t : Tariff
+o : Oracle
+ht : TariffOK t
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+v : Value
+⊢ literalQuote.price ≤ t s literalQuote
+STAGE/Close646.lean:32:12: error: unsolved goals
+case succ.tup.some
+P : Program
+t : Tariff
+o : Oracle
+ht : TariffOK t
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+es : List Expr
+x : Args
+he : args t o env fuel es = some x
+⊢ (tupleQuote x.vs).price ≤ t s (tupleQuote x.vs)
+STAGE/Close646.lean:36:12: error: unsolved goals
+case succ.cas.some
+P : Program
+t : Tariff
+o : Oracle
+ht : TariffOK t
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+c : Choice
+j : Nat
+e : Expr
+x : Out
+he : eval t o env fuel e = some x
+⊢ (caseQuote x.v).price ≤ t s (caseQuote x.v)
+STAGE/Close646.lean:43:14: error: unsolved goals
+case succ.prim.some.some
+P : Program
+t : Tariff
+o : Oracle
+ht : TariffOK t
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+op : PrimOp
+l r : Expr
+x : Out
+hl : eval t o env fuel l = some x
+y : Out
+hr : eval t o env fuel r = some y
+⊢ (primEvent op x.v y.v).fst.price ≤ t s (primEvent op x.v y.v).fst
+STAGE/Close646.lean:47:12: error: unsolved goals
+case succ.len.some
+P : Program
+t : Tariff
+o : Oracle
+ht : TariffOK t
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+e : Expr
+x : Out
+he : eval t o env fuel e = some x
+⊢ (lengthEvent x.v).fst.price ≤ t s (lengthEvent x.v).fst
+STAGE/Close646.lean:54:14: error: unsolved goals
+case succ.get.some.some
+P : Program
+t : Tariff
+o : Oracle
+ht : TariffOK t
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+e i : Expr
+x : Out
+he : eval t o env fuel e = some x
+y : Out
+hi : eval t o env fuel i = some y
+⊢ (getEvent x.v y.v).fst.price ≤ t s (getEvent x.v y.v).fst
+STAGE/Close646.lean:61:15: error: unsolved goals
+case succ.call.some.some
+P : Program
+t : Tariff
+o : Oracle
+ht : TariffOK t
+ho : OracleOK P o
+env : List Value
+fuel : Nat
+s : Site
+f : Nat
+es : List Expr
+x : Args
+he : args t o env fuel es = some x
+v : Value
+b : Pair
+hoj : o f x.vs = some (v, b)
+⊢ callQuote.price ≤ t s callQuote
+STAGE/Close646.lean:18:61: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [fixed, Ask.ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+STAGE/Close646.lean:19:57: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [fixed, Ask.ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+STAGE/Close646.lean:32:60: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [emit, Ask.ok, args_checks P t o ht ho env fuel es x he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+STAGE/Close646.lean:36:68: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [emit, outArgs, Ask.ok, eval_checks P t o ht ho env fuel e x he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+STAGE/Close646.lean:43:78: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [emit, cons, outArgs, Ask.ok, eval_checks P t o ht ho env fuel l x hl,
+    eval_checks P t o ht ho env fuel r y hr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+STAGE/Close646.lean:47:68: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [emit, outArgs, Ask.ok, eval_checks P t o ht ho env fuel e x he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+STAGE/Close646.lean:54:78: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [emit, cons, outArgs, Ask.ok, eval_checks P t o ht ho env fuel e x he,
+    eval_checks P t o ht ho env fuel i y hi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+STAGE/Close646.lean:64:25: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [app, Ask.ok, args_checks P t o ht ho env fuel es x he, ho f x.vs v b hoj]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.Common646.closed_entry_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

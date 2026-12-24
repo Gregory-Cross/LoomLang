@@ -1,0 +1,80 @@
+STAGE/Common646.lean:54:95: error: No goals to be solved
+STAGE/Common646.lean:111:22: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (v = Value.none)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+STAGE/Common646.lean:121:50: error(lean.invalidField): Invalid field notation: Type of
+  a
+is not known; cannot resolve field `v`
+
+Hint: Consider replacing the field projection `.v` with a call to the function `Out.v`.
+STAGE/Common646.lean:121:54: error(lean.invalidField): Invalid field notation: Type of
+  a
+is not known; cannot resolve field `b`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Args.b`
+  • `Out.b`
+STAGE/Common646.lean:121:76: error(lean.invalidField): Invalid field notation: Type of
+  a
+is not known; cannot resolve field `v`
+
+Hint: Consider replacing the field projection `.v` with a call to the function `Out.v`.
+STAGE/Common646.lean:121:81: error(lean.invalidField): Invalid field notation: Type of
+  a
+is not known; cannot resolve field `b`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Args.b`
+  • `Out.b`
+STAGE/Common646.lean:240:35: error: Tactic `subst` failed: did not find equation for eliminating 'a'
+
+case pos
+P : Program
+t : Tariff
+o : Oracle
+env : List Value
+a : Out
+hc : Checks P a.asks
+fuel : Nat
+s : Site
+e : Expr
+c : Choice
+as : List (Nat × Expr)
+el : Option Expr
+x : Out
+he : eval t o env fuel e = some x
+ha : analyse env c as el x.v = some (Control.ret Value.none)
+h : sorry () = some a
+⊢ BExpr P env (Expr.caseOf s e c as el) a.v a.b
+STAGE/Common646.lean:242:10: error: unsolved goals
+case neg
+P : Program
+t : Tariff
+o : Oracle
+env : List Value
+a : Out
+hc : Checks P a.asks
+fuel : Nat
+s : Site
+e : Expr
+c : Choice
+as : List (Nat × Expr)
+el : Option Expr
+x : Out
+he : eval t o env fuel e = some x
+v : Value
+ha : analyse env c as el x.v = some (Control.ret v)
+hv : ¬v = Value.none
+h : sorry () = some a
+⊢ BExpr P env (Expr.caseOf s e c as el) a.v a.b
+STAGE/Common646.lean:145:15: warning: declaration uses `sorry`
+STAGE/Common646.lean:145:15: warning: declaration uses `sorry`
+STAGE/Common646.lean:242:29: warning: This simp argument is unused:
+  hv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, he, ha] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.Common646.entry_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

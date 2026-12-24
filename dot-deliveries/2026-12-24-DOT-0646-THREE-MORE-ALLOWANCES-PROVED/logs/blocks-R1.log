@@ -1,0 +1,20 @@
+STAGE/Blocks646.lean:17:17: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  m - j + 1
+in the target expression
+  sumB (m - j) (blocksUnit B) + sumB 1 (blocksUnit B) +
+      sumB (2 ^ j + 1 + (2 ^ m - 2 ^ (j + 1) + (m - (j + 1)))) (loopSeg B n) =
+    blocksUnit B + sumB (2 ^ j + 1) (loopSeg B n) +
+      (sumB (m - (j + 1) + 1) (blocksUnit B) + sumB (2 ^ m - 2 ^ (j + 1) + (m - (j + 1))) (loopSeg B n))
+
+B n m j : Nat
+hj : j < m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+he : 2 ^ m - 2 ^ j + (m - j) = 2 ^ j + 1 + (2 ^ m - 2 ^ (j + 1) + (m - (j + 1)))
+⊢ sumB (m - j) (blocksUnit B) + sumB 1 (blocksUnit B) +
+      sumB (2 ^ j + 1 + (2 ^ m - 2 ^ (j + 1) + (m - (j + 1)))) (loopSeg B n) =
+    blocksUnit B + sumB (2 ^ j + 1) (loopSeg B n) +
+      (sumB (m - (j + 1) + 1) (blocksUnit B) + sumB (2 ^ m - 2 ^ (j + 1) + (m - (j + 1))) (loopSeg B n))
+STAGE/Blocks646.lean:59:65: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'LoomE3.Code646.blocks_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

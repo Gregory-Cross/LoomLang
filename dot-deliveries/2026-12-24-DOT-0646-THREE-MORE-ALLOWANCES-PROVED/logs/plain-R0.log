@@ -1,0 +1,36 @@
+STAGE/Plain646.lean:26:24: error: Application type mismatch: The argument
+  hB
+has type
+  1 ≤ B
+but is expected to have type
+  bits ?m.162 ≤ B
+in the application
+  eq_call hvb hB
+STAGE/Plain646.lean:18:95: error: unsolved goals
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hpositive : 0 < w.length
+hrow : (atRow w 0).length = n ∧ ∀ (b : Nat), b ∈ atRow w 0 → b ≤ 1
+hpow :
+  BCall program 14 [Value.nat m, Value.nat 0, Value.nat 1] (Value.nat (1 * 2 ^ (m - 0))) (sumB (m - 0 + 1) (phasePow B))
+hvec : BCall program 6 [rowV (atRow w 0), Value.nat n] yesV (vecBill B n)
+v : Nat
+hv : v ≤ n
+hweight :
+  BCall program 9 [rowV (atRow w 0), Value.nat n, Value.nat 0, Value.nat 0] (Value.nat v)
+    (sumB (n - 0 + 1) (phaseWeight B))
+heq1 :
+  BCall program 0 [Value.nat (2 ^ m), Value.nat (2 ^ m)] (Value.case truth (if 2 ^ m = 2 ^ m then 1 else 0) Value.empty)
+    (eqBill B)
+hvb : bits v ≤ B
+⊢ ∃ v, plainOut v ∧ BCall program 19 [rowsV G, Value.nat n, Value.nat m, Value.nat d, rowsV w] v (plainBill B n m)
+'LoomE3.Code646.plain_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

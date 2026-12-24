@@ -1,0 +1,42 @@
+STAGE/Weight646.lean:53:38: error: unsolved goals
+case right.right.right.right.right.right.right.right.right.right.right.left.right
+B n : Nat
+w : List Nat
+hw : w.length = n
+hbits : ∀ (b : Nat), b ∈ w → b ≤ 1
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i a : Nat),
+    i ≤ n →
+      a ≤ i →
+        n - i = k →
+          ∃ v,
+            v ≤ n ∧
+              BCall program 9 [rowV w, Value.nat n, Value.nat i, Value.nat a] (Value.nat v)
+                (sumB (k + 1) (phaseWeight B))
+i a : Nat
+hi : i ≤ n
+ha : a ≤ i
+hh : n - i = k + 1
+hlt : i < n
+hk : n - (i + 1) = k
+hwi : i < w.length
+hb : atN w i ≤ 1
+hnext : bits (i + 1) ≤ B
+hcur : bits i ≤ B
+hab : bits a ≤ B
+hab2 : bits (a + atN w i) ≤ B
+hbW : bits (atN w i) ≤ B
+v : Nat
+hvn : v ≤ n
+hr :
+  BCall program 9 [rowV w, Value.nat n, Value.nat (i + 1), Value.nat (a + atN w i)] (Value.nat v)
+    (sumB (k + 1) (phaseWeight B))
+r : Pair := ⋯
+o : Oracle := ⋯
+aout : Out := ⋯
+hv : eval (tariff B) o [rowV w, Value.nat n, Value.nat i, Value.nat a] 40 weightBody = some aout
+⊢ (Quote.known Row.getInside (2 + bits i) 0).price.C ≤ (gB B).C
+'LoomE3.Code646.weight_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

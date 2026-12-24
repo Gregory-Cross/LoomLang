@@ -1,0 +1,95 @@
+Word646.lean:95:11: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Word646.lean:110:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+Word646.lean:112:14: error: don't know how to synthesize implicit argument `b`
+  @BExpr.weaken program e1
+    (Expr.caseOf { definition := "colParity", occurrence := "s12" }
+      (Expr.call { definition := "colParity", occurrence := "s13" } 0
+        [Expr.get { definition := "colParity", occurrence := "s14" }
+            (Expr.loc { definition := "colParity", occurrence := "s15" } 2)
+            (Expr.loc { definition := "colParity", occurrence := "s16" } 5),
+          Expr.lit { definition := "colParity", occurrence := "s17" } (Value.nat 1)])
+      { name := "truth", count := 2 }
+      [(0, Expr.loc { definition := "colParity", occurrence := "s18" } 7),
+        (1,
+          Expr.call { definition := "colParity", occurrence := "s19" } 3
+            [Expr.loc { definition := "colParity", occurrence := "s20" } 7,
+              Expr.get { definition := "colParity", occurrence := "s21" }
+                (Expr.get { definition := "colParity", occurrence := "s22" }
+                  (Expr.loc { definition := "colParity", occurrence := "s23" } 2)
+                  (Expr.loc { definition := "colParity", occurrence := "s24" } 6))
+                (Expr.loc { definition := "colParity", occurrence := "s25" } 5)])]
+      none)
+    (Value.nat a) ?m.1004 avB ?m.1006 ?m.1007
+context:
+G : List (List Nat)
+coef : List Nat
+B m n j : Nat
+hG : G.length = m
+hRows : ∀ (xs : List Nat), xs ∈ G → xs.length = n ∧ ∀ (x : Nat), x ∈ xs → x < 2
+hc : coef.length = m
+hBits : ∀ (x : Nat), x ∈ coef → x < 2
+hj : j < n
+hm : bits m ≤ B
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ {i a : Nat},
+    i ≤ m →
+      a < 2 →
+        m - i = k →
+          ∃ v,
+            v < 2 ∧
+              BCall program 11 [cRowsV G, rowV coef, Value.nat m, Value.nat j, Value.nat i, Value.nat a] (Value.nat v)
+                (colBill B k)
+i a : Nat
+hi : i ≤ m
+ha : a < 2
+hd : m - i = k + 1
+hil : i < m
+hiG : i < G.length
+hiC : i < coef.length
+hki : m - (i + 1) = k
+hwi : bits i ≤ B
+hwi' : bits (i + 1) ≤ B
+hwj : bits j ≤ B
+hb : atN coef i < 2
+hwc : bits (atN coef i) ≤ B
+hRow : atR G i ∈ G
+hRowLen : (atR G i).length = n
+hjR : j < (atR G i).length
+hbR : atN (atR G i) j < 2
+a' : Nat := ⋯
+ha' : a' < 2
+v : Nat
+hv : v < 2
+recH :
+  BCall program 11 [cRowsV G, rowV coef, Value.nat m, Value.nat j, Value.nat (i + 1), Value.nat a'] (Value.nat v)
+    (colBill B k)
+e0 : List Value := ⋯
+e1 : List Value := ⋯
+e2 : List Value := ⋯
+cmp :
+  BExpr program e0
+    (Expr.prim { definition := "colParity", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "colParity", occurrence := "s2" } 4)
+      (Expr.loc { definition := "colParity", occurrence := "s3" } 2))
+    (orderOf i m) (u + u + qB B)
+getC :
+  BExpr program e1
+    (Expr.get { definition := "colParity", occurrence := "s14" }
+      (Expr.loc { definition := "colParity", occurrence := "s15" } 2)
+      (Expr.loc { definition := "colParity", occurrence := "s16" } 5))
+    (Value.nat (atN coef i)) (u + u + gB B)
+eqC :
+  BExpr program e1
+    (Expr.call { definition := "colParity", occurrence := "s13" } 0
+      [Expr.get { definition := "colParity", occurrence := "s14" }
+          (Expr.loc { definition := "colParity", occurrence := "s15" } 2)
+          (Expr.loc { definition := "colParity", occurrence := "s16" } 5),
+        Expr.lit { definition := "colParity", occurrence := "s17" } (Value.nat 1)])
+    (Value.case truth 0 Value.empty) (u + u + gB B + (u + { W := 0, C := 0 }) + u + eqBill B)
+avB : Pair := ⋯
+he : ¬atN coef i = 1
+⊢ Pair
+'LoomE3.Code646.colParity_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

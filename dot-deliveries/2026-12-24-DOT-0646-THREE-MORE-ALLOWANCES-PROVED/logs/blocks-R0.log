@@ -1,0 +1,1314 @@
+STAGE/Blocks646.lean:17:17: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  m - j + 1
+in the target expression
+  sumB (m - j) (blocksUnit B) + sumB 1 (blocksUnit B) +
+      sumB (2 ^ j + 1 + (2 ^ m - 2 ^ (j + 1) + (m - (j + 1)))) (loopSeg B n) =
+    blocksUnit B + sumB (2 ^ j + 1) (loopSeg B n) +
+      (sumB (m - (j + 1) + 1) (blocksUnit B) + sumB (2 ^ m - 2 ^ (j + 1) + (m - (j + 1))) (loopSeg B n))
+
+B n m j : Nat
+hj : j < m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+he : 2 ^ m - 2 ^ j + (m - j) = 2 ^ j + 1 + (2 ^ m - 2 ^ (j + 1) + (m - (j + 1)))
+⊢ sumB (m - j) (blocksUnit B) + sumB 1 (blocksUnit B) +
+      sumB (2 ^ j + 1 + (2 ^ m - 2 ^ (j + 1) + (m - (j + 1)))) (loopSeg B n) =
+    blocksUnit B + sumB (2 ^ j + 1) (loopSeg B n) +
+      (sumB (m - (j + 1) + 1) (blocksUnit B) + sumB (2 ^ m - 2 ^ (j + 1) + (m - (j + 1))) (loopSeg B n))
+STAGE/Blocks646.lean:32:215: error: Tactic `rfl` failed: The left-hand side
+  match
+    match
+      if n ≤ m → 0 = if m = n then 1 else 2 then
+        some
+          (Expr.caseOf { definition := "blocks", occurrence := "s4" }
+            (Expr.call { definition := "blocks", occurrence := "s5" } 17
+              [Expr.loc { definition := "blocks", occurrence := "s6" } 1,
+                Expr.get { definition := "blocks", occurrence := "s7" }
+                  (Expr.loc { definition := "blocks", occurrence := "s8" } 2)
+                  (Expr.loc { definition := "blocks", occurrence := "s9" } 6),
+                Expr.loc { definition := "blocks", occurrence := "s10" } 7,
+                Expr.loc { definition := "blocks", occurrence := "s11" } 7,
+                Expr.loc { definition := "blocks", occurrence := "s12" } 3,
+                Expr.loc { definition := "blocks", occurrence := "s13" } 5,
+                Expr.lit { definition := "blocks", occurrence := "s14" } (Value.nat 0)])
+            { name := "truth", count := 2 }
+            [(0,
+                Expr.lit { definition := "blocks", occurrence := "s15" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+              (1,
+                Expr.call { definition := "blocks", occurrence := "s16" } 18
+                  [Expr.loc { definition := "blocks", occurrence := "s17" } 2,
+                    Expr.loc { definition := "blocks", occurrence := "s18" } 3,
+                    Expr.loc { definition := "blocks", occurrence := "s19" } 4,
+                    Expr.loc { definition := "blocks", occurrence := "s20" } 5,
+                    Expr.loc { definition := "blocks", occurrence := "s21" } 6,
+                    Expr.prim { definition := "blocks", occurrence := "s22" } PrimOp.add
+                      (Expr.loc { definition := "blocks", occurrence := "s23" } 7)
+                      (Expr.lit { definition := "blocks", occurrence := "s24" } (Value.nat 1)),
+                    Expr.prim { definition := "blocks", occurrence := "s25" } PrimOp.add
+                      (Expr.loc { definition := "blocks", occurrence := "s26" } 8)
+                      (Expr.loc { definition := "blocks", occurrence := "s27" } 8)])]
+            none)
+      else
+        if 1 = if m < n then 0 else if m = n then 1 else 2 then
+          some
+            (Expr.call { definition := "blocks", occurrence := "s28" } 0
+              [Expr.loc { definition := "blocks", occurrence := "s29" } 7,
+                Expr.len { definition := "blocks", occurrence := "s30" }
+                  (Expr.loc { definition := "blocks", occurrence := "s31" } 1)])
+        else
+          if 2 = if m < n then 0 else if m = n then 1 else 2 then
+            some
+              (Expr.lit { definition := "blocks", occurrence := "s32" }
+                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          else none,
+      none with
+    | some e, x =>
+      some
+        (Control.eval
+          [Value.tuple [], Value.tuple (List.map rowV w), Value.tuple (List.map rowV G), Value.nat m, Value.nat n,
+            Value.nat d, Value.nat m, Value.nat (2 ^ m)]
+          e)
+    | none, some e =>
+      some
+        (Control.eval
+          [Value.tuple (List.map rowV w), Value.tuple (List.map rowV G), Value.nat m, Value.nat n, Value.nat d,
+            Value.nat m, Value.nat (2 ^ m)]
+          e)
+    | none, none => none with
+  | some (Control.eval env' e') =>
+    Option.map
+      (seq
+        {
+          v :=
+            Value.case { name := "order", count := 3 } (if m < n then 0 else if m = n then 1 else 2) (Value.tuple []),
+          b := u + u + qB B,
+          asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote m n) (qB B)] })
+      (eval (tariff B)
+        (fun f x =>
+          if f = 0 then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []), eqBill B) else none)
+        env' 69 e')
+  | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+    if c = option then
+      some
+        { v := Value.none, b := u + u + qB B,
+          asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote m n) (qB B)] }
+    else none
+  | x => none
+is not definitionally equal to the right-hand side
+  some ?m.173
+
+case zero.h
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hj : m ≤ m
+hh : m - m = 0
+o : Oracle := fun f x => if f = 0 then some (yes, eqBill B) else none
+heq :
+  BCall program 0 [Value.nat (2 ^ m), Value.nat (2 ^ m)] (Value.case truth (if 2 ^ m = 2 ^ m then 1 else 0) Value.empty)
+    (eqBill B)
+⊢ (match
+      match
+        if n ≤ m → 0 = if m = n then 1 else 2 then
+          some
+            (Expr.caseOf { definition := "blocks", occurrence := "s4" }
+              (Expr.call { definition := "blocks", occurrence := "s5" } 17
+                [Expr.loc { definition := "blocks", occurrence := "s6" } 1,
+                  Expr.get { definition := "blocks", occurrence := "s7" }
+                    (Expr.loc { definition := "blocks", occurrence := "s8" } 2)
+                    (Expr.loc { definition := "blocks", occurrence := "s9" } 6),
+                  Expr.loc { definition := "blocks", occurrence := "s10" } 7,
+                  Expr.loc { definition := "blocks", occurrence := "s11" } 7,
+                  Expr.loc { definition := "blocks", occurrence := "s12" } 3,
+                  Expr.loc { definition := "blocks", occurrence := "s13" } 5,
+                  Expr.lit { definition := "blocks", occurrence := "s14" } (Value.nat 0)])
+              { name := "truth", count := 2 }
+              [(0,
+                  Expr.lit { definition := "blocks", occurrence := "s15" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                (1,
+                  Expr.call { definition := "blocks", occurrence := "s16" } 18
+                    [Expr.loc { definition := "blocks", occurrence := "s17" } 2,
+                      Expr.loc { definition := "blocks", occurrence := "s18" } 3,
+                      Expr.loc { definition := "blocks", occurrence := "s19" } 4,
+                      Expr.loc { definition := "blocks", occurrence := "s20" } 5,
+                      Expr.loc { definition := "blocks", occurrence := "s21" } 6,
+                      Expr.prim { definition := "blocks", occurrence := "s22" } PrimOp.add
+                        (Expr.loc { definition := "blocks", occurrence := "s23" } 7)
+                        (Expr.lit { definition := "blocks", occurrence := "s24" } (Value.nat 1)),
+                      Expr.prim { definition := "blocks", occurrence := "s25" } PrimOp.add
+                        (Expr.loc { definition := "blocks", occurrence := "s26" } 8)
+                        (Expr.loc { definition := "blocks", occurrence := "s27" } 8)])]
+              none)
+        else
+          if 1 = if m < n then 0 else if m = n then 1 else 2 then
+            some
+              (Expr.call { definition := "blocks", occurrence := "s28" } 0
+                [Expr.loc { definition := "blocks", occurrence := "s29" } 7,
+                  Expr.len { definition := "blocks", occurrence := "s30" }
+                    (Expr.loc { definition := "blocks", occurrence := "s31" } 1)])
+          else
+            if 2 = if m < n then 0 else if m = n then 1 else 2 then
+              some
+                (Expr.lit { definition := "blocks", occurrence := "s32" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+            else none,
+        none with
+      | some e, x =>
+        some
+          (Control.eval
+            [Value.tuple [], Value.tuple (List.map rowV w), Value.tuple (List.map rowV G), Value.nat m, Value.nat n,
+              Value.nat d, Value.nat m, Value.nat (2 ^ m)]
+            e)
+      | none, some e =>
+        some
+          (Control.eval
+            [Value.tuple (List.map rowV w), Value.tuple (List.map rowV G), Value.nat m, Value.nat n, Value.nat d,
+              Value.nat m, Value.nat (2 ^ m)]
+            e)
+      | none, none => none with
+    | some (Control.eval env' e') =>
+      Option.map
+        (seq
+          {
+            v :=
+              Value.case { name := "order", count := 3 } (if m < n then 0 else if m = n then 1 else 2) (Value.tuple []),
+            b := u + u + qB B,
+            asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote m n) (qB B)] })
+        (eval (tariff B)
+          (fun f x =>
+            if f = 0 then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []), eqBill B) else none)
+          env' 69 e')
+    | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+      if c = option then
+        some
+          { v := Value.none, b := u + u + qB B,
+            asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote m n) (qB B)] }
+      else none
+    | x => none) =
+    some ?m.173
+STAGE/Blocks646.lean:33:5: error: `simp` made no progress
+STAGE/Blocks646.lean:36:5: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.173
+is not definitionally equal to the right-hand side
+  yes
+
+case zero.hv
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hj : m ≤ m
+hh : m - m = 0
+o : Oracle := ⋯
+heq :
+  BCall program 0 [Value.nat (2 ^ m), Value.nat (2 ^ m)] (Value.case truth (if 2 ^ m = 2 ^ m then 1 else 0) Value.empty)
+    (eqBill B)
+⊢ Out.v ?m.173 = yes
+STAGE/Blocks646.lean:37:80: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  j ≥ 0
+  i ≥ 0
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 1
+  c - e ≥ 0
+  c - f ≥ 0
+  c - g ≥ 0
+  c - h ≥ 0
+  5*c + 4*j ≥ -3
+  20*c - i + 16*j ≤ -49
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑2 ^ m
+ b := ↑m
+ c := ↑B
+ e := ↑(bits (2 ^ m))
+ f := ↑(bits m)
+ g := ↑(bits n)
+ h := ↑(bits d)
+ i := ↑(Out.b ?m.173).W
+ j := ↑(bits (4 * B + 4))
+STAGE/Blocks646.lean:25:7: error: unsolved goals
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+hj : m ≤ m
+hh : m - m = 0
+o : Oracle := ⋯
+heq :
+  BCall program 0 [Value.nat (2 ^ m), Value.nat (2 ^ m)] (Value.case truth (if 2 ^ m = 2 ^ m then 1 else 0) Value.empty)
+    (eqBill B)
+⊢ Out
+STAGE/Blocks646.lean:57:230: error: Tactic `rfl` failed: The left-hand side
+  match
+    match
+      if n ≤ j → 0 = if j = n then 1 else 2 then
+        some
+          (Expr.caseOf { definition := "blocks", occurrence := "s4" }
+            (Expr.call { definition := "blocks", occurrence := "s5" } 17
+              [Expr.loc { definition := "blocks", occurrence := "s6" } 1,
+                Expr.get { definition := "blocks", occurrence := "s7" }
+                  (Expr.loc { definition := "blocks", occurrence := "s8" } 2)
+                  (Expr.loc { definition := "blocks", occurrence := "s9" } 6),
+                Expr.loc { definition := "blocks", occurrence := "s10" } 7,
+                Expr.loc { definition := "blocks", occurrence := "s11" } 7,
+                Expr.loc { definition := "blocks", occurrence := "s12" } 3,
+                Expr.loc { definition := "blocks", occurrence := "s13" } 5,
+                Expr.lit { definition := "blocks", occurrence := "s14" } (Value.nat 0)])
+            { name := "truth", count := 2 }
+            [(0,
+                Expr.lit { definition := "blocks", occurrence := "s15" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+              (1,
+                Expr.call { definition := "blocks", occurrence := "s16" } 18
+                  [Expr.loc { definition := "blocks", occurrence := "s17" } 2,
+                    Expr.loc { definition := "blocks", occurrence := "s18" } 3,
+                    Expr.loc { definition := "blocks", occurrence := "s19" } 4,
+                    Expr.loc { definition := "blocks", occurrence := "s20" } 5,
+                    Expr.loc { definition := "blocks", occurrence := "s21" } 6,
+                    Expr.prim { definition := "blocks", occurrence := "s22" } PrimOp.add
+                      (Expr.loc { definition := "blocks", occurrence := "s23" } 7)
+                      (Expr.lit { definition := "blocks", occurrence := "s24" } (Value.nat 1)),
+                    Expr.prim { definition := "blocks", occurrence := "s25" } PrimOp.add
+                      (Expr.loc { definition := "blocks", occurrence := "s26" } 8)
+                      (Expr.loc { definition := "blocks", occurrence := "s27" } 8)])]
+            none)
+      else
+        if 1 = if j < n then 0 else if j = n then 1 else 2 then
+          some
+            (Expr.call { definition := "blocks", occurrence := "s28" } 0
+              [Expr.loc { definition := "blocks", occurrence := "s29" } 7,
+                Expr.len { definition := "blocks", occurrence := "s30" }
+                  (Expr.loc { definition := "blocks", occurrence := "s31" } 1)])
+        else
+          if 2 = if j < n then 0 else if j = n then 1 else 2 then
+            some
+              (Expr.lit { definition := "blocks", occurrence := "s32" }
+                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          else none,
+      none with
+    | some e, x =>
+      some
+        (Control.eval
+          [Value.tuple [], rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+    | none, some e =>
+      some (Control.eval [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+    | none, none => none with
+  | some (Control.eval env' e') =>
+    Option.map
+      (seq
+        {
+          v :=
+            Value.case { name := "order", count := 3 } (if j < n then 0 else if j = n then 1 else 2) (Value.tuple []),
+          b := u + u + qB B,
+          asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] })
+      (eval (tariff B)
+        (fun f x =>
+          if f = 17 then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []), loopBill B n (2 ^ j))
+          else if f = 18 then some (r, blocksBill B n m (j + 1)) else none)
+        env' 99 e')
+  | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+    if c = option then
+      some
+        { v := Value.none, b := u + u + qB B,
+          asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] }
+    else none
+  | x => none
+is not definitionally equal to the right-hand side
+  some ?m.555
+
+case succ.inl.h
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] no
+    (loopBill B n (2 ^ j - 0))
+o : Oracle :=
+  fun f x =>
+    if f = 17 then some (no, loopBill B n (2 ^ j)) else if f = 18 then some (r, blocksBill B n m (j + 1)) else none
+⊢ (match
+      match
+        if n ≤ j → 0 = if j = n then 1 else 2 then
+          some
+            (Expr.caseOf { definition := "blocks", occurrence := "s4" }
+              (Expr.call { definition := "blocks", occurrence := "s5" } 17
+                [Expr.loc { definition := "blocks", occurrence := "s6" } 1,
+                  Expr.get { definition := "blocks", occurrence := "s7" }
+                    (Expr.loc { definition := "blocks", occurrence := "s8" } 2)
+                    (Expr.loc { definition := "blocks", occurrence := "s9" } 6),
+                  Expr.loc { definition := "blocks", occurrence := "s10" } 7,
+                  Expr.loc { definition := "blocks", occurrence := "s11" } 7,
+                  Expr.loc { definition := "blocks", occurrence := "s12" } 3,
+                  Expr.loc { definition := "blocks", occurrence := "s13" } 5,
+                  Expr.lit { definition := "blocks", occurrence := "s14" } (Value.nat 0)])
+              { name := "truth", count := 2 }
+              [(0,
+                  Expr.lit { definition := "blocks", occurrence := "s15" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                (1,
+                  Expr.call { definition := "blocks", occurrence := "s16" } 18
+                    [Expr.loc { definition := "blocks", occurrence := "s17" } 2,
+                      Expr.loc { definition := "blocks", occurrence := "s18" } 3,
+                      Expr.loc { definition := "blocks", occurrence := "s19" } 4,
+                      Expr.loc { definition := "blocks", occurrence := "s20" } 5,
+                      Expr.loc { definition := "blocks", occurrence := "s21" } 6,
+                      Expr.prim { definition := "blocks", occurrence := "s22" } PrimOp.add
+                        (Expr.loc { definition := "blocks", occurrence := "s23" } 7)
+                        (Expr.lit { definition := "blocks", occurrence := "s24" } (Value.nat 1)),
+                      Expr.prim { definition := "blocks", occurrence := "s25" } PrimOp.add
+                        (Expr.loc { definition := "blocks", occurrence := "s26" } 8)
+                        (Expr.loc { definition := "blocks", occurrence := "s27" } 8)])]
+              none)
+        else
+          if 1 = if j < n then 0 else if j = n then 1 else 2 then
+            some
+              (Expr.call { definition := "blocks", occurrence := "s28" } 0
+                [Expr.loc { definition := "blocks", occurrence := "s29" } 7,
+                  Expr.len { definition := "blocks", occurrence := "s30" }
+                    (Expr.loc { definition := "blocks", occurrence := "s31" } 1)])
+          else
+            if 2 = if j < n then 0 else if j = n then 1 else 2 then
+              some
+                (Expr.lit { definition := "blocks", occurrence := "s32" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+            else none,
+        none with
+      | some e, x =>
+        some
+          (Control.eval
+            [Value.tuple [], rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+      | none, some e =>
+        some (Control.eval [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+      | none, none => none with
+    | some (Control.eval env' e') =>
+      Option.map
+        (seq
+          {
+            v :=
+              Value.case { name := "order", count := 3 } (if j < n then 0 else if j = n then 1 else 2) (Value.tuple []),
+            b := u + u + qB B,
+            asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] })
+        (eval (tariff B)
+          (fun f x =>
+            if f = 17 then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []), loopBill B n (2 ^ j))
+            else if f = 18 then some (r, blocksBill B n m (j + 1)) else none)
+          env' 99 e')
+    | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+      if c = option then
+        some
+          { v := Value.none, b := u + u + qB B,
+            asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] }
+      else none
+    | x => none) =
+    some ?m.555
+STAGE/Blocks646.lean:58:7: error: `simp` made no progress
+STAGE/Blocks646.lean:61:7: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.555
+is not definitionally equal to the right-hand side
+  no
+
+case succ.inl.hv
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] no
+    (loopBill B n (2 ^ j - 0))
+o : Oracle := ⋯
+⊢ Out.v ?m.555 = no
+STAGE/Blocks646.lean:63:107: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a_1 ≥ 0
+  z ≥ 0
+  y ≥ 0
+  x ≥ 0
+  v ≥ 0
+  t ≥ 0
+  s ≥ 0
+  q ≥ 0
+  p ≥ 0
+  l ≥ 0
+  h ≥ 0
+  h + v ≥ -1
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 0
+  b ≥ 1
+  b - c ≥ 0
+  b - e ≥ 0
+  b - f ≥ 0
+  b - g ≥ 0
+  b - l ≥ 0
+  b - p ≥ 0
+  b - q ≥ 0
+  b - s ≥ 0
+  5*b + 4*y ≥ -3
+  20*b - x + 16*y + z + a_1 ≤ -49
+  a ≥ 0
+  a - 2*i ≥ 0
+where
+ a := ↑2 ^ m
+ b := ↑B
+ c := ↑(bits (2 ^ m))
+ e := ↑(bits m)
+ f := ↑(bits n)
+ g := ↑(bits d)
+ h := ↑j
+ i := ↑2 ^ j
+ l := ↑(bits j)
+ p := ↑(bits (j + 1))
+ q := ↑(bits (2 ^ j))
+ s := ↑(bits (2 ^ j + 2 ^ j))
+ t := ↑n
+ v := ↑(m - (j + 1))
+ x := ↑(Out.b ?m.555).W
+ y := ↑(bits (4 * B + 4))
+ z := ↑(loopBill B n (2 ^ j)).W
+ a_1 := ↑(blocksBill B n m (j + 1)).W
+STAGE/Blocks646.lean:54:3: error: unsolved goals
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] no
+    (loopBill B n (2 ^ j - 0))
+o : Oracle := ⋯
+⊢ Out
+STAGE/Blocks646.lean:67:230: error: Tactic `rfl` failed: The left-hand side
+  match
+    match
+      if n ≤ j → 0 = if j = n then 1 else 2 then
+        some
+          (Expr.caseOf { definition := "blocks", occurrence := "s4" }
+            (Expr.call { definition := "blocks", occurrence := "s5" } 17
+              [Expr.loc { definition := "blocks", occurrence := "s6" } 1,
+                Expr.get { definition := "blocks", occurrence := "s7" }
+                  (Expr.loc { definition := "blocks", occurrence := "s8" } 2)
+                  (Expr.loc { definition := "blocks", occurrence := "s9" } 6),
+                Expr.loc { definition := "blocks", occurrence := "s10" } 7,
+                Expr.loc { definition := "blocks", occurrence := "s11" } 7,
+                Expr.loc { definition := "blocks", occurrence := "s12" } 3,
+                Expr.loc { definition := "blocks", occurrence := "s13" } 5,
+                Expr.lit { definition := "blocks", occurrence := "s14" } (Value.nat 0)])
+            { name := "truth", count := 2 }
+            [(0,
+                Expr.lit { definition := "blocks", occurrence := "s15" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+              (1,
+                Expr.call { definition := "blocks", occurrence := "s16" } 18
+                  [Expr.loc { definition := "blocks", occurrence := "s17" } 2,
+                    Expr.loc { definition := "blocks", occurrence := "s18" } 3,
+                    Expr.loc { definition := "blocks", occurrence := "s19" } 4,
+                    Expr.loc { definition := "blocks", occurrence := "s20" } 5,
+                    Expr.loc { definition := "blocks", occurrence := "s21" } 6,
+                    Expr.prim { definition := "blocks", occurrence := "s22" } PrimOp.add
+                      (Expr.loc { definition := "blocks", occurrence := "s23" } 7)
+                      (Expr.lit { definition := "blocks", occurrence := "s24" } (Value.nat 1)),
+                    Expr.prim { definition := "blocks", occurrence := "s25" } PrimOp.add
+                      (Expr.loc { definition := "blocks", occurrence := "s26" } 8)
+                      (Expr.loc { definition := "blocks", occurrence := "s27" } 8)])]
+            none)
+      else
+        if 1 = if j < n then 0 else if j = n then 1 else 2 then
+          some
+            (Expr.call { definition := "blocks", occurrence := "s28" } 0
+              [Expr.loc { definition := "blocks", occurrence := "s29" } 7,
+                Expr.len { definition := "blocks", occurrence := "s30" }
+                  (Expr.loc { definition := "blocks", occurrence := "s31" } 1)])
+        else
+          if 2 = if j < n then 0 else if j = n then 1 else 2 then
+            some
+              (Expr.lit { definition := "blocks", occurrence := "s32" }
+                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          else none,
+      none with
+    | some e, x =>
+      some
+        (Control.eval
+          [Value.tuple [], rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+    | none, some e =>
+      some (Control.eval [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+    | none, none => none with
+  | some (Control.eval env' e') =>
+    Option.map
+      (seq
+        {
+          v :=
+            Value.case { name := "order", count := 3 } (if j < n then 0 else if j = n then 1 else 2) (Value.tuple []),
+          b := u + u + qB B,
+          asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] })
+      (eval (tariff B)
+        (fun f x =>
+          if f = 17 then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []), loopBill B n (2 ^ j))
+          else if f = 18 then some (r, blocksBill B n m (j + 1)) else none)
+        env' 99 e')
+  | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+    if c = option then
+      some
+        { v := Value.none, b := u + u + qB B,
+          asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] }
+    else none
+  | x => none
+is not definitionally equal to the right-hand side
+  some ?m.610
+
+case succ.inr.inl.h
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] yes
+    (loopBill B n (2 ^ j - 0))
+o : Oracle :=
+  fun f x =>
+    if f = 17 then some (yes, loopBill B n (2 ^ j)) else if f = 18 then some (r, blocksBill B n m (j + 1)) else none
+⊢ (match
+      match
+        if n ≤ j → 0 = if j = n then 1 else 2 then
+          some
+            (Expr.caseOf { definition := "blocks", occurrence := "s4" }
+              (Expr.call { definition := "blocks", occurrence := "s5" } 17
+                [Expr.loc { definition := "blocks", occurrence := "s6" } 1,
+                  Expr.get { definition := "blocks", occurrence := "s7" }
+                    (Expr.loc { definition := "blocks", occurrence := "s8" } 2)
+                    (Expr.loc { definition := "blocks", occurrence := "s9" } 6),
+                  Expr.loc { definition := "blocks", occurrence := "s10" } 7,
+                  Expr.loc { definition := "blocks", occurrence := "s11" } 7,
+                  Expr.loc { definition := "blocks", occurrence := "s12" } 3,
+                  Expr.loc { definition := "blocks", occurrence := "s13" } 5,
+                  Expr.lit { definition := "blocks", occurrence := "s14" } (Value.nat 0)])
+              { name := "truth", count := 2 }
+              [(0,
+                  Expr.lit { definition := "blocks", occurrence := "s15" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                (1,
+                  Expr.call { definition := "blocks", occurrence := "s16" } 18
+                    [Expr.loc { definition := "blocks", occurrence := "s17" } 2,
+                      Expr.loc { definition := "blocks", occurrence := "s18" } 3,
+                      Expr.loc { definition := "blocks", occurrence := "s19" } 4,
+                      Expr.loc { definition := "blocks", occurrence := "s20" } 5,
+                      Expr.loc { definition := "blocks", occurrence := "s21" } 6,
+                      Expr.prim { definition := "blocks", occurrence := "s22" } PrimOp.add
+                        (Expr.loc { definition := "blocks", occurrence := "s23" } 7)
+                        (Expr.lit { definition := "blocks", occurrence := "s24" } (Value.nat 1)),
+                      Expr.prim { definition := "blocks", occurrence := "s25" } PrimOp.add
+                        (Expr.loc { definition := "blocks", occurrence := "s26" } 8)
+                        (Expr.loc { definition := "blocks", occurrence := "s27" } 8)])]
+              none)
+        else
+          if 1 = if j < n then 0 else if j = n then 1 else 2 then
+            some
+              (Expr.call { definition := "blocks", occurrence := "s28" } 0
+                [Expr.loc { definition := "blocks", occurrence := "s29" } 7,
+                  Expr.len { definition := "blocks", occurrence := "s30" }
+                    (Expr.loc { definition := "blocks", occurrence := "s31" } 1)])
+          else
+            if 2 = if j < n then 0 else if j = n then 1 else 2 then
+              some
+                (Expr.lit { definition := "blocks", occurrence := "s32" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+            else none,
+        none with
+      | some e, x =>
+        some
+          (Control.eval
+            [Value.tuple [], rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+      | none, some e =>
+        some (Control.eval [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+      | none, none => none with
+    | some (Control.eval env' e') =>
+      Option.map
+        (seq
+          {
+            v :=
+              Value.case { name := "order", count := 3 } (if j < n then 0 else if j = n then 1 else 2) (Value.tuple []),
+            b := u + u + qB B,
+            asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] })
+        (eval (tariff B)
+          (fun f x =>
+            if f = 17 then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []), loopBill B n (2 ^ j))
+            else if f = 18 then some (r, blocksBill B n m (j + 1)) else none)
+          env' 99 e')
+    | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+      if c = option then
+        some
+          { v := Value.none, b := u + u + qB B,
+            asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] }
+      else none
+    | x => none) =
+    some ?m.610
+STAGE/Blocks646.lean:68:7: error: `simp` made no progress
+STAGE/Blocks646.lean:71:7: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.610
+is not definitionally equal to the right-hand side
+  r
+
+case succ.inr.inl.hv
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] yes
+    (loopBill B n (2 ^ j - 0))
+o : Oracle := ⋯
+⊢ Out.v ?m.610 = r
+STAGE/Blocks646.lean:73:107: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a_1 ≥ 0
+  z ≥ 0
+  y ≥ 0
+  x ≥ 0
+  v ≥ 0
+  t ≥ 0
+  s ≥ 0
+  q ≥ 0
+  p ≥ 0
+  l ≥ 0
+  h ≥ 0
+  h + v ≥ -1
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 0
+  b ≥ 1
+  b - c ≥ 0
+  b - e ≥ 0
+  b - f ≥ 0
+  b - g ≥ 0
+  b - l ≥ 0
+  b - p ≥ 0
+  b - q ≥ 0
+  b - s ≥ 0
+  5*b + 4*y ≥ -3
+  20*b - x + 16*y + z + a_1 ≤ -49
+  a ≥ 0
+  a - 2*i ≥ 0
+where
+ a := ↑2 ^ m
+ b := ↑B
+ c := ↑(bits (2 ^ m))
+ e := ↑(bits m)
+ f := ↑(bits n)
+ g := ↑(bits d)
+ h := ↑j
+ i := ↑2 ^ j
+ l := ↑(bits j)
+ p := ↑(bits (j + 1))
+ q := ↑(bits (2 ^ j))
+ s := ↑(bits (2 ^ j + 2 ^ j))
+ t := ↑n
+ v := ↑(m - (j + 1))
+ x := ↑(Out.b ?m.610).W
+ y := ↑(bits (4 * B + 4))
+ z := ↑(loopBill B n (2 ^ j)).W
+ a_1 := ↑(blocksBill B n m (j + 1)).W
+STAGE/Blocks646.lean:64:3: error: unsolved goals
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] yes
+    (loopBill B n (2 ^ j - 0))
+o : Oracle := ⋯
+⊢ Out
+STAGE/Blocks646.lean:77:248: error: Tactic `rfl` failed: The left-hand side
+  match
+    match
+      if n ≤ j → 0 = if j = n then 1 else 2 then
+        some
+          (Expr.caseOf { definition := "blocks", occurrence := "s4" }
+            (Expr.call { definition := "blocks", occurrence := "s5" } 17
+              [Expr.loc { definition := "blocks", occurrence := "s6" } 1,
+                Expr.get { definition := "blocks", occurrence := "s7" }
+                  (Expr.loc { definition := "blocks", occurrence := "s8" } 2)
+                  (Expr.loc { definition := "blocks", occurrence := "s9" } 6),
+                Expr.loc { definition := "blocks", occurrence := "s10" } 7,
+                Expr.loc { definition := "blocks", occurrence := "s11" } 7,
+                Expr.loc { definition := "blocks", occurrence := "s12" } 3,
+                Expr.loc { definition := "blocks", occurrence := "s13" } 5,
+                Expr.lit { definition := "blocks", occurrence := "s14" } (Value.nat 0)])
+            { name := "truth", count := 2 }
+            [(0,
+                Expr.lit { definition := "blocks", occurrence := "s15" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+              (1,
+                Expr.call { definition := "blocks", occurrence := "s16" } 18
+                  [Expr.loc { definition := "blocks", occurrence := "s17" } 2,
+                    Expr.loc { definition := "blocks", occurrence := "s18" } 3,
+                    Expr.loc { definition := "blocks", occurrence := "s19" } 4,
+                    Expr.loc { definition := "blocks", occurrence := "s20" } 5,
+                    Expr.loc { definition := "blocks", occurrence := "s21" } 6,
+                    Expr.prim { definition := "blocks", occurrence := "s22" } PrimOp.add
+                      (Expr.loc { definition := "blocks", occurrence := "s23" } 7)
+                      (Expr.lit { definition := "blocks", occurrence := "s24" } (Value.nat 1)),
+                    Expr.prim { definition := "blocks", occurrence := "s25" } PrimOp.add
+                      (Expr.loc { definition := "blocks", occurrence := "s26" } 8)
+                      (Expr.loc { definition := "blocks", occurrence := "s27" } 8)])]
+            none)
+      else
+        if 1 = if j < n then 0 else if j = n then 1 else 2 then
+          some
+            (Expr.call { definition := "blocks", occurrence := "s28" } 0
+              [Expr.loc { definition := "blocks", occurrence := "s29" } 7,
+                Expr.len { definition := "blocks", occurrence := "s30" }
+                  (Expr.loc { definition := "blocks", occurrence := "s31" } 1)])
+        else
+          if 2 = if j < n then 0 else if j = n then 1 else 2 then
+            some
+              (Expr.lit { definition := "blocks", occurrence := "s32" }
+                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+          else none,
+      none with
+    | some e, x =>
+      some
+        (Control.eval
+          [Value.tuple [], rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+    | none, some e =>
+      some (Control.eval [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+    | none, none => none with
+  | some (Control.eval env' e') =>
+    Option.map
+      (seq
+        {
+          v :=
+            Value.case { name := "order", count := 3 } (if j < n then 0 else if j = n then 1 else 2) (Value.tuple []),
+          b := u + u + qB B,
+          asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] })
+      (eval (tariff B)
+        (fun f x =>
+          if f = 17 then some (Value.case { name := "option", count := 2 } 0 (Value.tuple []), loopBill B n (2 ^ j))
+          else if f = 18 then some (r, blocksBill B n m (j + 1)) else none)
+        env' 99 e')
+  | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+    if c = { name := "option", count := 2 } then
+      some
+        { v := Value.case { name := "option", count := 2 } 0 (Value.tuple []), b := u + u + qB B,
+          asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] }
+    else none
+  | x => none
+is not definitionally equal to the right-hand side
+  some ?m.671
+
+case succ.inr.inr.h
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] Value.none
+    (loopBill B n (2 ^ j - 0))
+o : Oracle :=
+  fun f x =>
+    if f = 17 then some (Value.none, loopBill B n (2 ^ j))
+    else if f = 18 then some (r, blocksBill B n m (j + 1)) else none
+⊢ (match
+      match
+        if n ≤ j → 0 = if j = n then 1 else 2 then
+          some
+            (Expr.caseOf { definition := "blocks", occurrence := "s4" }
+              (Expr.call { definition := "blocks", occurrence := "s5" } 17
+                [Expr.loc { definition := "blocks", occurrence := "s6" } 1,
+                  Expr.get { definition := "blocks", occurrence := "s7" }
+                    (Expr.loc { definition := "blocks", occurrence := "s8" } 2)
+                    (Expr.loc { definition := "blocks", occurrence := "s9" } 6),
+                  Expr.loc { definition := "blocks", occurrence := "s10" } 7,
+                  Expr.loc { definition := "blocks", occurrence := "s11" } 7,
+                  Expr.loc { definition := "blocks", occurrence := "s12" } 3,
+                  Expr.loc { definition := "blocks", occurrence := "s13" } 5,
+                  Expr.lit { definition := "blocks", occurrence := "s14" } (Value.nat 0)])
+              { name := "truth", count := 2 }
+              [(0,
+                  Expr.lit { definition := "blocks", occurrence := "s15" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                (1,
+                  Expr.call { definition := "blocks", occurrence := "s16" } 18
+                    [Expr.loc { definition := "blocks", occurrence := "s17" } 2,
+                      Expr.loc { definition := "blocks", occurrence := "s18" } 3,
+                      Expr.loc { definition := "blocks", occurrence := "s19" } 4,
+                      Expr.loc { definition := "blocks", occurrence := "s20" } 5,
+                      Expr.loc { definition := "blocks", occurrence := "s21" } 6,
+                      Expr.prim { definition := "blocks", occurrence := "s22" } PrimOp.add
+                        (Expr.loc { definition := "blocks", occurrence := "s23" } 7)
+                        (Expr.lit { definition := "blocks", occurrence := "s24" } (Value.nat 1)),
+                      Expr.prim { definition := "blocks", occurrence := "s25" } PrimOp.add
+                        (Expr.loc { definition := "blocks", occurrence := "s26" } 8)
+                        (Expr.loc { definition := "blocks", occurrence := "s27" } 8)])]
+              none)
+        else
+          if 1 = if j < n then 0 else if j = n then 1 else 2 then
+            some
+              (Expr.call { definition := "blocks", occurrence := "s28" } 0
+                [Expr.loc { definition := "blocks", occurrence := "s29" } 7,
+                  Expr.len { definition := "blocks", occurrence := "s30" }
+                    (Expr.loc { definition := "blocks", occurrence := "s31" } 1)])
+          else
+            if 2 = if j < n then 0 else if j = n then 1 else 2 then
+              some
+                (Expr.lit { definition := "blocks", occurrence := "s32" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+            else none,
+        none with
+      | some e, x =>
+        some
+          (Control.eval
+            [Value.tuple [], rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+      | none, some e =>
+        some (Control.eval [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] e)
+      | none, none => none with
+    | some (Control.eval env' e') =>
+      Option.map
+        (seq
+          {
+            v :=
+              Value.case { name := "order", count := 3 } (if j < n then 0 else if j = n then 1 else 2) (Value.tuple []),
+            b := u + u + qB B,
+            asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] })
+        (eval (tariff B)
+          (fun f x =>
+            if f = 17 then some (Value.case { name := "option", count := 2 } 0 (Value.tuple []), loopBill B n (2 ^ j))
+            else if f = 18 then some (r, blocksBill B n m (j + 1)) else none)
+          env' 99 e')
+    | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+      if c = { name := "option", count := 2 } then
+        some
+          { v := Value.case { name := "option", count := 2 } 0 (Value.tuple []), b := u + u + qB B,
+            asks := [Ask.charge localQuote u, Ask.charge localQuote u, Ask.charge (compareQuote j n) (qB B)] }
+      else none
+    | x => none) =
+    some ?m.671
+STAGE/Blocks646.lean:78:7: error: `simp` made no progress
+STAGE/Blocks646.lean:81:7: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.671
+is not definitionally equal to the right-hand side
+  Value.none
+
+case succ.inr.inr.hv
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] Value.none
+    (loopBill B n (2 ^ j - 0))
+o : Oracle := ⋯
+⊢ Out.v ?m.671 = Value.none
+STAGE/Blocks646.lean:83:107: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a_1 ≥ 0
+  z ≥ 0
+  y ≥ 0
+  x ≥ 0
+  v ≥ 0
+  t ≥ 0
+  s ≥ 0
+  q ≥ 0
+  p ≥ 0
+  l ≥ 0
+  h ≥ 0
+  h + v ≥ -1
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  c ≥ 0
+  b ≥ 1
+  b - c ≥ 0
+  b - e ≥ 0
+  b - f ≥ 0
+  b - g ≥ 0
+  b - l ≥ 0
+  b - p ≥ 0
+  b - q ≥ 0
+  b - s ≥ 0
+  5*b + 4*y ≥ -3
+  20*b - x + 16*y + z + a_1 ≤ -49
+  a ≥ 0
+  a - 2*i ≥ 0
+where
+ a := ↑2 ^ m
+ b := ↑B
+ c := ↑(bits (2 ^ m))
+ e := ↑(bits m)
+ f := ↑(bits n)
+ g := ↑(bits d)
+ h := ↑j
+ i := ↑2 ^ j
+ l := ↑(bits j)
+ p := ↑(bits (j + 1))
+ q := ↑(bits (2 ^ j))
+ s := ↑(bits (2 ^ j + 2 ^ j))
+ t := ↑n
+ v := ↑(m - (j + 1))
+ x := ↑(Out.b ?m.671).W
+ y := ↑(bits (4 * B + 4))
+ z := ↑(loopBill B n (2 ^ j)).W
+ a_1 := ↑(blocksBill B n m (j + 1)).W
+STAGE/Blocks646.lean:74:3: error: unsolved goals
+B n d m : Nat
+w G : List (List Nat)
+hw : ∀ (z : List Nat), z ∈ w → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hG : ∀ (z : List Nat), z ∈ G → z.length = n ∧ ∀ (b : Nat), b ∈ z → b ≤ 1
+hwl : w.length = 2 ^ m
+hGl : G.length = m
+hW : bits (2 ^ m) ≤ B
+hm : bits m ≤ B
+hn : bits n ≤ B
+hd : bits d ≤ B
+hB : 1 ≤ B
+k : Nat
+ih :
+  ∀ (j : Nat),
+    j ≤ m →
+      m - j = k →
+        ∃ v,
+          truthOut v ∧
+            BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat j, Value.nat (2 ^ j)] v
+              (blocksBill B n m j)
+j : Nat
+hj : j ≤ m
+hh : m - j = k + 1
+hlt : j < m
+hj1 : j + 1 ≤ m
+hp : 2 ^ (j + 1) ≤ 2 ^ m
+hp' : 2 ^ j + 2 ^ j ≤ w.length
+hcur : bits j ≤ B
+hnext : bits (j + 1) ≤ B
+hpow : bits (2 ^ j) ≤ B
+hpow2 : bits (2 ^ j + 2 ^ j) ≤ B
+hGi : j < G.length
+hY : (atRow G j).length = n ∧ ∀ (b : Nat), b ∈ atRow G j → b ≤ 1
+hk : m - (j + 1) = k
+r : Value
+hr : truthOut r
+hrc :
+  BCall program 18 [rowsV w, rowsV G, Value.nat m, Value.nat n, Value.nat d, Value.nat (j + 1), Value.nat (2 ^ (j + 1))]
+    r (blocksBill B n m (j + 1))
+hqc :
+  BCall program 17
+    [rowsV w, rowV (atRow G j), Value.nat (2 ^ j), Value.nat (2 ^ j), Value.nat n, Value.nat d, Value.nat 0] Value.none
+    (loopBill B n (2 ^ j - 0))
+o : Oracle := ⋯
+⊢ Out
+'LoomE3.Code646.blocks_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

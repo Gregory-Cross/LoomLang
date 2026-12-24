@@ -1,0 +1,174 @@
+STAGE/Vec646.lean:104:4: error: Tactic `apply` failed: could not unify the conclusion of `BExpr.caseOf hCmp`
+  BExpr program e0
+    (Expr.caseOf ?m.828
+      (Expr.prim { definition := "vecScan", occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := "vecScan", occurrence := "s2" } 2)
+        (Expr.loc { definition := "vecScan", occurrence := "s3" } 1))
+      ?m.830 ?m.831 ?m.832)
+    ?m.835 (u + u + qB B + ?m.837)
+with the goal
+  BExpr program e0
+    (Expr.caseOf { definition := "vecScan", occurrence := "s0" }
+      (Expr.prim { definition := "vecScan", occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := "vecScan", occurrence := "s2" } 2)
+        (Expr.loc { definition := "vecScan", occurrence := "s3" } 1))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.caseOf { definition := "vecScan", occurrence := "s4" }
+            (Expr.call { definition := "vecScan", occurrence := "s5" } 1
+              [Expr.get { definition := "vecScan", occurrence := "s6" }
+                  (Expr.loc { definition := "vecScan", occurrence := "s7" } 1)
+                  (Expr.loc { definition := "vecScan", occurrence := "s8" } 3),
+                Expr.lit { definition := "vecScan", occurrence := "s9" } (Value.nat 1)])
+            { name := "truth", count := 2 }
+            [(0,
+                Expr.lit { definition := "vecScan", occurrence := "s10" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+              (1,
+                Expr.call { definition := "vecScan", occurrence := "s11" } 5
+                  [Expr.loc { definition := "vecScan", occurrence := "s12" } 2,
+                    Expr.loc { definition := "vecScan", occurrence := "s13" } 3,
+                    Expr.prim { definition := "vecScan", occurrence := "s14" } PrimOp.add
+                      (Expr.loc { definition := "vecScan", occurrence := "s15" } 4)
+                      (Expr.lit { definition := "vecScan", occurrence := "s16" } (Value.nat 1))])]
+            none),
+        (1,
+          Expr.lit { definition := "vecScan", occurrence := "s17" }
+            (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+        (2,
+          Expr.lit { definition := "vecScan", occurrence := "s18" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+      none)
+    yesV
+    (u + u + qB B + (u + u + gB B + (u + { W := 0, C := 0 }) + u + eqBill B) +
+      (u + (u + (u + u + aB B + { W := 0, C := 0 })) + u + vecScanBill B k))
+
+Note: The full type of `BExpr.caseOf hCmp` is
+  analyse e0 ?m.830 ?m.831 ?m.832 (orderOf i n) = some (Control.eval e1 ?m.834) →
+    BExpr program e1 ?m.834 ?m.835 ?m.837 →
+      BExpr program e0
+        (Expr.caseOf ?m.828
+          (Expr.prim { definition := "vecScan", occurrence := "s1" } PrimOp.compare
+            (Expr.loc { definition := "vecScan", occurrence := "s2" } 2)
+            (Expr.loc { definition := "vecScan", occurrence := "s3" } 1))
+          ?m.830 ?m.831 ?m.832)
+        ?m.835 (u + u + qB B + ?m.837)
+
+B n : Nat
+xs : List Nat
+hl : xs.length = n
+hb : ∀ (x : Nat), x ∈ xs → x < 2
+hn : bits n ≤ B
+hB : 1 ≤ B
+k : Nat
+ih : ∀ {i : Nat}, i ≤ n → n - i = k → BCall program 5 [rowV xs, Value.nat n, Value.nat i] yesV (vecScanBill B k)
+i : Nat
+hi : i ≤ n
+hd : n - i = k + 1
+hil : i < n
+hiL : i < xs.length
+hki : n - (i + 1) = k
+hin : bits i ≤ B
+hin' : bits (i + 1) ≤ B
+h1 : bits 1 ≤ B
+hbit : atN xs i < 2
+hbitW : bits (atN xs i) ≤ B
+hle : atN xs i ≤ 1
+leH : BCall program 1 [Value.nat (atN xs i), Value.nat 1] (Value.case truth 1 Value.empty) (eqBill B)
+recH : BCall program 5 [rowV xs, Value.nat n, Value.nat (i + 1)] yesV (vecScanBill B k)
+e0 : List Value := ⋯
+e1 : List Value := ⋯
+e2 : List Value := ⋯
+c0 : BExpr program e0 (Expr.loc { definition := "vecScan", occurrence := "s2" } 2) (Value.nat i) u
+c1 : BExpr program e0 (Expr.loc { definition := "vecScan", occurrence := "s3" } 1) (Value.nat n) u
+hCmp :
+  BExpr program e0
+    (Expr.prim { definition := "vecScan", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "vecScan", occurrence := "s2" } 2)
+      (Expr.loc { definition := "vecScan", occurrence := "s3" } 1))
+    (orderOf i n) (u + u + qB B)
+l0 : BExpr program e1 (Expr.loc { definition := "vecScan", occurrence := "s7" } 1) (rowV xs) u
+l1 : BExpr program e1 (Expr.loc { definition := "vecScan", occurrence := "s8" } 3) (Value.nat i) u
+hg : (getEvent (rowV xs) (Value.nat i)).fst.price ≤ gB B
+getH :
+  BExpr program e1
+    (Expr.get { definition := "vecScan", occurrence := "s6" }
+      (Expr.loc { definition := "vecScan", occurrence := "s7" } 1)
+      (Expr.loc { definition := "vecScan", occurrence := "s8" } 3))
+    (Value.nat (atN xs i)) (u + u + gB B)
+argsLe :
+  BArgs program e1
+    [Expr.get { definition := "vecScan", occurrence := "s6" }
+        (Expr.loc { definition := "vecScan", occurrence := "s7" } 1)
+        (Expr.loc { definition := "vecScan", occurrence := "s8" } 3),
+      Expr.lit { definition := "vecScan", occurrence := "s9" } (Value.nat 1)]
+    [Value.nat (atN xs i), Value.nat 1] (u + u + gB B + (u + { W := 0, C := 0 }))
+callLe :
+  BExpr program e1
+    (Expr.call { definition := "vecScan", occurrence := "s5" } 1
+      [Expr.get { definition := "vecScan", occurrence := "s6" }
+          (Expr.loc { definition := "vecScan", occurrence := "s7" } 1)
+          (Expr.loc { definition := "vecScan", occurrence := "s8" } 3),
+        Expr.lit { definition := "vecScan", occurrence := "s9" } (Value.nat 1)])
+    yesV (u + u + gB B + (u + { W := 0, C := 0 }) + u + eqBill B)
+ri : BExpr program e2 (Expr.loc { definition := "vecScan", occurrence := "s15" } 4) (Value.nat i) u
+r1 : BExpr program e2 (Expr.lit { definition := "vecScan", occurrence := "s16" } (Value.nat 1)) (Value.nat 1) u
+plusH :
+  BExpr program e2
+    (Expr.prim { definition := "vecScan", occurrence := "s14" } PrimOp.add
+      (Expr.loc { definition := "vecScan", occurrence := "s15" } 4)
+      (Expr.lit { definition := "vecScan", occurrence := "s16" } (Value.nat 1)))
+    (Value.nat (i + 1)) (u + u + aB B)
+argsRec :
+  BArgs program e2
+    [Expr.loc { definition := "vecScan", occurrence := "s12" } 2,
+      Expr.loc { definition := "vecScan", occurrence := "s13" } 3,
+      Expr.prim { definition := "vecScan", occurrence := "s14" } PrimOp.add
+        (Expr.loc { definition := "vecScan", occurrence := "s15" } 4)
+        (Expr.lit { definition := "vecScan", occurrence := "s16" } (Value.nat 1))]
+    [rowV xs, Value.nat n, Value.nat (i + 1)] (u + (u + (u + u + aB B + { W := 0, C := 0 })))
+hrec :
+  BExpr program e2
+    (Expr.call { definition := "vecScan", occurrence := "s11" } 5
+      [Expr.loc { definition := "vecScan", occurrence := "s12" } 2,
+        Expr.loc { definition := "vecScan", occurrence := "s13" } 3,
+        Expr.prim { definition := "vecScan", occurrence := "s14" } PrimOp.add
+          (Expr.loc { definition := "vecScan", occurrence := "s15" } 4)
+          (Expr.lit { definition := "vecScan", occurrence := "s16" } (Value.nat 1))])
+    yesV (u + (u + (u + u + aB B + { W := 0, C := 0 })) + u + vecScanBill B k)
+⊢ BExpr program e0
+    (Expr.caseOf { definition := "vecScan", occurrence := "s0" }
+      (Expr.prim { definition := "vecScan", occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := "vecScan", occurrence := "s2" } 2)
+        (Expr.loc { definition := "vecScan", occurrence := "s3" } 1))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.caseOf { definition := "vecScan", occurrence := "s4" }
+            (Expr.call { definition := "vecScan", occurrence := "s5" } 1
+              [Expr.get { definition := "vecScan", occurrence := "s6" }
+                  (Expr.loc { definition := "vecScan", occurrence := "s7" } 1)
+                  (Expr.loc { definition := "vecScan", occurrence := "s8" } 3),
+                Expr.lit { definition := "vecScan", occurrence := "s9" } (Value.nat 1)])
+            { name := "truth", count := 2 }
+            [(0,
+                Expr.lit { definition := "vecScan", occurrence := "s10" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+              (1,
+                Expr.call { definition := "vecScan", occurrence := "s11" } 5
+                  [Expr.loc { definition := "vecScan", occurrence := "s12" } 2,
+                    Expr.loc { definition := "vecScan", occurrence := "s13" } 3,
+                    Expr.prim { definition := "vecScan", occurrence := "s14" } PrimOp.add
+                      (Expr.loc { definition := "vecScan", occurrence := "s15" } 4)
+                      (Expr.lit { definition := "vecScan", occurrence := "s16" } (Value.nat 1))])]
+            none),
+        (1,
+          Expr.lit { definition := "vecScan", occurrence := "s17" }
+            (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+        (2,
+          Expr.lit { definition := "vecScan", occurrence := "s18" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+      none)
+    yesV
+    (u + u + qB B + (u + u + gB B + (u + { W := 0, C := 0 }) + u + eqBill B) +
+      (u + (u + (u + u + aB B + { W := 0, C := 0 })) + u + vecScanBill B k))
+'LoomE3.Code646.vec_scan_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
