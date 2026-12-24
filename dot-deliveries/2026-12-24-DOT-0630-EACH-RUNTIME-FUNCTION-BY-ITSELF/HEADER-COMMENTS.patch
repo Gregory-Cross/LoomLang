@@ -1,0 +1,34 @@
+diff --git a/compiler/m2/runtime/m1_nat.h b/compiler/m2/runtime/m1_nat.h
+--- a/compiler/m2/runtime/m1_nat.h
++++ b/compiler/m2/runtime/m1_nat.h
+@@ -9,11 +9,17 @@
+ typedef struct { size_t count; uint32_t *limbs; } m1_nat;
+ typedef enum { NAT_OK, NAT_INVALID, NAT_LIMIT, NAT_NOMEM } m1_num;
+ 
++/* A successful parse of a canonical decimal names the same natural. */
+ m1_num m1_nat_parse(m1_nat *out, const char *decimal);
++/* A successful copy denotes the input natural in a distinct owned destination. */
+ m1_num m1_nat_copy(m1_nat *out, const m1_nat *in);
++/* For a positive natural, predecessor denotes n-1; zero has no predecessor. */
+ m1_num m1_nat_predecessor(m1_nat *out, const m1_nat *in);
++/* Binary width is max(1, the number of significant binary digits). */
+ m1_num m1_nat_width(const m1_nat *n, size_t *out);
++/* A successful conversion gives the canonical decimal spelling. */
+ m1_num m1_nat_decimal(const m1_nat *n, char **out);
++/* For initialized natural values: numerical zero and equality predicates. */
+ bool m1_nat_zero(const m1_nat *n);
+ bool m1_nat_equal(const m1_nat *a, const m1_nat *b);
+ bool m1_nat_matches(const m1_nat *n, size_t value);
+diff --git a/compiler/m2/runtime/a1_nat.h b/compiler/m2/runtime/a1_nat.h
+--- a/compiler/m2/runtime/a1_nat.h
++++ b/compiler/m2/runtime/a1_nat.h
+@@ -4,7 +4,9 @@
+ 
+ void a1_bit(void *,unsigned,size_t,unsigned);
+ typedef struct { size_t a,b,m,p,R,T,w,lo,hi; bool interval; } a1_quote;
++/* Compute the edition quote for ordinary positive operand widths. */
+ bool a1_price(bool add, size_t a, size_t b, a1_quote *q);
++/* Compare two initialized naturals by numerical order. */
+ int nat_compare(const m1_nat *, const m1_nat *);
+ size_t nat_size_add(const m1_nat *, const m1_nat *, const a1_quote *, void *);
+ size_t nat_size_sub(const m1_nat *, const m1_nat *, const a1_quote *, void *);

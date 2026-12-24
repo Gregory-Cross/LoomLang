@@ -1,0 +1,4 @@
+# Status: PARTIAL — author-only natural API observation
+Start 2026-12-24T17:12:46Z, end 2026-12-24T17:14:59Z. 399 input bindings verified; 804/804 benign ordinary observations matched. R5 blocks independent review of derivative work from Dot 0619, so name catalogue only and all 22 verdicts NOT RUN. No internal-state/fault/mutation tests. Header ordinary comments proposed, scratch applied only. No subagents commissioned for review of derived work; no independent review verdict. Root verifier and publication separate from author evidence.
+Lessons: Per-function numerical tests are a good regression for the arithmetic library but cannot replace a separate precise runtime contract review. A standalone harness must link ordinary library operations without assuming runtime callbacks.
+New ideas: Give the 22-premise review to an independent author and keep numerical tests separate from the runtime theorem's statement-level proof obligations.
