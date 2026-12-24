@@ -1,0 +1,181 @@
+diff --git a/reference/ocaml/README.md b/reference/ocaml/README.md
+index ebf4e06..c39c25a 100644
+--- a/reference/ocaml/README.md
++++ b/reference/ocaml/README.md
+@@ -89,6 +89,8 @@ The least completion of a turn's price is searched for at most 4,004 events. The
+ 
+ The sources, the site tables and both images have new identities in `run.py`. The bound records and probe diagnostics of the 12 suites are unchanged, and both new images reproduce them. No committed start declares a name with such a mark.
+ 
++`python -I -B reference/ocaml/tests/limits.py BUILD NEW_FOLDER` ends with `PASS`. It meets these two limits and the other numeric ones of the evaluator, just below, at and just above, in a copy of BUILD that has small numbers in their place.
++
+ ## Case analysis and rules on edition 3
+ 
+ **PARTIAL, author evidence only.** The profile `a3b-pair` runs case analysis and definitions by rules, and every start on it has `meaning_manifest`. `start_context` of the other profiles is unchanged. A matched head reads through the arguments that the parameters hold and gives each of its variables a holder of its own. [Program start format](PROGRAM-INPUT.md)
+diff --git a/reference/ocaml/tests/limits.py b/reference/ocaml/tests/limits.py
+new file mode 100644
+index 0000000..c49e424
+--- /dev/null
++++ b/reference/ocaml/tests/limits.py
+@@ -0,0 +1,162 @@
++"""The numeric limits of the reference evaluator, met in a copy that has small numbers in their place. Windows and Linux.
++
++    python -I -B limits.py BUILD NEW_FOLDER      exit 0 and PASS, or 1 and FAILED with a line for each fault; some ten seconds
++
++BUILD is the folder of a regular build with its staged sources (run.py build --out, or linux-quickstart.py). It is only read. The copy is made in NEW_FOLDER with the
++compiler and the environment that BUILD/build.json names, or with the ocamlopt of the shell where there is no such file, as on Linux. Each start is run just below,
++at and just above the small number. The real evaluator must take all three, so what the copy refuses, it refuses for the number alone. Up to the number both must write
++the same bytes. The width of a number that a4-pair forms has a test of its own, compiler/m2/development/a4_limit.py, from edition 4 on."""
++import concurrent.futures as cf, json, os, re, shutil, subprocess, sys
++from pathlib import Path
++
++MODULES = "nat json json_in probe_switch core resolved_graph arithmetic program admission driver".split()
++# file, the text around the number, the number, the small one. Each text must stand there exactly once.
++CUTS = [("driver", "let input_bound = %s\n", "8_000_000", 4096), ("json_in", "let depth_bound = %s\n", "64", 14), ("program", "let walk_bound = %s\n", "100_000", 24),
++        ("program", "let form_bound = %s\n", "100_000", 8), ("program", "  let event_bound = %s\n", "4_004", 8), ("admission", "if !visits > %s ||", "200_000", 30), ("admission", "(((depth) > (%s)))", "128", 9)]
++
++
++def start(profile, sites, pool, offer="x", builtin=None, definitions=None, **more):
++    """`main` with these sites under r. An older profile is told by its members, and a start with a fixture key is run under that key."""
++    d = dict(batch="L", start="s", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=profile), export="b", program="P",
++             schedule="no-external-interruption", scope="serial-root"), pool=pool, admissions=dict(h=offer), offered=["h"], grant=dict(W=10**6, C=10**6), declarations=[],
++             program=dict(entry="main", definitions=dict(definitions or {}, main=dict(parameters=["p"], root="r", sites=sites))), selection=["main", "r", 1], **more)
++    return d if builtin is None else dict(d, builtin_pool=builtin)
++
++
++P, X = ["local", "main.p"], dict(x=1)
++E3 = lambda sites=None, pool=X, builtin=(), **more: start("a3b-pair", sites or dict(r=P), pool, builtin=list(builtin), **more)
++B8 = lambda sites, pool, more=(): start("b8-pair", sites, dict(pool, x=["natural", 1, "1"], u=["tuple", []], none=["case", "option", 2, 0, "u"]), "t" if "t" in pool else "x", ["u", "none", *more],
++                               fixture_key="L/s@1", admission_mode="program-choice-roots")
++wide = lambda n: dict(x=1, t=["tuple", ["x"] * n])
++
++
++def depth(n):
++    """A pattern of f stands in 7 containers. A variable opens one more, a none two, each option around them two."""
++    pattern = ["con", "option", 0, []] if n % 2 else ["var", "v"]
++    for _ in range((n - 8) // 2):
++        pattern = ["con", "option", 1, [pattern]]
++    return E3(definitions=dict(f=dict(parameters=["q"], rules=[dict(patterns=[pattern], body="b")], sites=dict(b=["literal", "x"]))))
++
++
++def forms(n):
++    """n definitions, each calls the next, and the last one forms a tuple."""
++    of = lambda j: "main" if j == 0 else "f%d" % j
++    sites = [dict(r=["call", of(j + 1), ["a"]] if j + 1 < n else ["tuple", ["a"]], a=["local", of(j) + ".p"]) for j in range(n)]
++    return start("b4-pair", sites[0], X, definitions={of(j): dict(parameters=["p"], root="r", sites=sites[j]) for j in range(1, n)})
++
++
++def events(n):
++    """Reading A: a loop of two turns, whose least completion pays 7 events, under n - 7 lets of one more each."""
++    names = ["r%d" % j for j in range(n - 7)] + ["loop"]
++    sites = dict(loop=["for", "a", "b", "c"], a=P, b=P, c=["local", "main.loop.y"])
++    for j in range(n - 7):
++        sites.update({names[j]: ["let", "i%d" % j, names[j + 1]], "i%d" % j: P})
++    d = start("b13-pair", sites, dict(x=2), reading="A", statement=None, fixture_key="L/s@1")
++    d["program"]["definitions"]["main"]["root"] = names[0]; d["selection"] = ["main", "a", 1]
++    return d
++
++
++def admission(size, deep):
++    """A term of `size` visits, a chain or as flat as it goes: a node with two arguments names one node twice."""
++    nodes = {}
++    def term(v):
++        name = "v%d" % v
++        nodes[name] = ["lit", "7", ["sort", "s"]] if v == 1 else ["app", "one", [term(v - 1)]] if deep or v % 2 == 0 else ["app", "two", [term(v // 2)] * 2]
++        return name
++    root, nat = term(size), ["sort", "s"]
++    symbol = lambda name, at, *labels: dict(display=name, position=at, parameters=[dict(label=k, sort=nat) for k in labels], result=nat)
++    return dict(edition="E", family="B16", start="s", variant="v", track="paper", program_id="P", program=dict(form="term", root=root, nodes=nodes, context="C"), context=[], store=[],
++                common=dict(mode="admission-only", build="B0", slice=1, theory="T1", schedule="admission-only-no-interruption", tracks=["paper", "direct"], observers=["report", "record"]),
++                sorts=dict(s=dict(display="Nat", position=0, indices=0, account=dict(kind="check", check="c"))), signatures=dict(one=symbol("g", 1, "x"), two=symbol("pair", 2, "x", "y")),
++                membership_tests={}, index_symbols={}, tuple_mapping="absent", manifest_qualifications={})
++
++
++bad = dict(x=1, bad=["case", "option", 2, 2, "x"])
++# what: the number in the copy, the start for n, and the words above the number. `faults` are refused by both evaluators, also below. `events` is no refusal: the record says CAPPED.
++CASES = {
++    "bytes of input": (4096, lambda n: (E3(), n), r"a start of more than 4096 bytes"),
++    "open containers": (14, depth, r"nesting bound reached"),
++    "entries under the input": (24, lambda n: E3(pool=wide(n - 1), offer="t"), r"bound of 24 entries"),
++    "entries under a literal and the input": (24, lambda n: E3(dict(r=["literal", "t"]), wide(n - 2)), r"bound of 24 entries"),
++    "reserved values": (24, lambda n: E3(pool=dict({"y%d" % j: j + 2 for j in range(n)}, x=1), builtin=["y%d" % j for j in range(n)]), r"bound of 24 entries"),
++    "faults of reserved values": (24, lambda n: E3(pool=bad, builtin=["bad"] * n), r"bound of 24 entries|more than 24 faults"),
++    "faults of reserved values on b8-pair": (24, lambda n: B8(dict(r=P), {"bad": bad["bad"]}, ["bad"] * n), r"bound of 24 entries|more than 24 faults"),
++    "places on b8-pair": (24, lambda n: B8(dict({"a%d" % j: P for j in range(n)}, r=["tuple", ["a%d" % j for j in range(n)]]), {}), r"occurrence walk bound at \S*/a24\n"),
++    "entries on b8-pair": (24, lambda n: B8(dict(r=P), dict(t=["tuple", ["x"] * (n - 1)])), r"bound of 24 entries"),
++    "contexts of argument forms": (8, forms, r"bound of 8 context evaluations"),
++    "events of the least completion": (8, events, None),
++    "visits of an admission": (30, lambda n: admission(n, False), r"CAPPED occurrence walk"),
++    "nodes above one of an admission": (9, lambda n: admission(n + 1, True), r"CAPPED occurrence walk"),
++}
++
++
++def ask(evaluator, d, observer):
++    d, size = d if isinstance(d, tuple) else (d, 0)
++    raw = json.dumps(d, separators=(",", ":")).encode().ljust(size)
++    if "track" in d:
++        key, how, raw = "/".join(d[k] for k in ("edition", "family", "start", "variant", "track")), ["admission", raw.hex()], b""
++        observer = dict(ordinary="report").get(observer, "record")
++    else:
++        key, how = d.get("fixture_key", "L/s") + ("/" + d["reading"] if "reading" in d else ""), ["program-stdin", str(len(raw))]
++    p = subprocess.run([str(evaluator), key, observer, *how], input=raw, capture_output=True, timeout=60)
++    return p.returncode, p.stdout, p.stderr.decode("utf-8", "replace").replace("\r\n", "\n")
++
++
++def copy(build, folder):
++    """The evaluator with the small numbers."""
++    folder.mkdir()
++    for f in [*build.glob("*.ml"), *build.glob("*.mli")]:
++        shutil.copy(f, folder)
++    for module, text, number, small in CUTS:
++        f = folder / (module + ".ml"); old, new = (text % k for k in (number, small)); found = f.read_bytes()
++        if found.count(old.encode()) != 1:
++            raise SystemExit("FAILED %s has %d times: %s" % (f.name, found.count(old.encode()), old.strip()))
++        f.write_bytes(found.replace(old.encode(), new.encode()))
++    command, env = "ocamlopt", dict(os.environ)
++    if (build / "build.json").exists():
++        kept = json.loads((build / "build.json").read_text(encoding="utf-8"))
++        command, env = str(Path(kept["toolchain_root"], "ocaml/bin/ocamlopt.opt.exe")), kept["environment"]
++    env.update(TEMP=str(folder), TMP=str(folder)); older = (folder / "compat.ml").exists()      # linux-quickstart.py puts it before the modules
++    cc = lambda *a: subprocess.run([command, "-w", "-a", *a], cwd=folder, env=env, check=True)
++    for f in ["compat.ml"] * older + [m + s for m in MODULES for s in (".mli", ".ml") if (folder / (m + s)).exists()]:
++        cc(*["-open", "Compat"] * (older and f != "compat.ml"), "-c", f)
++    cc("-o", "small.exe", *["compat.cmx"] * older, *(m + ".cmx" for m in MODULES))
++    return folder / "small.exe"
++
++
++def fault(name, n, small, real):
++    """What is wrong with these two runs, or None."""
++    number, _, words = CASES[name]; above = n > number
++    if name.startswith("faults"):
++        both = words if above else "%d pre-entry faults" % n
++        return None if small[:2] == (2, b"") and re.search(both, small[2]) and real[:2] == (2, b"") and "%d pre-entry faults" % n in real[2] else "refused in other words"
++    if real[0] or real[2]:
++        return "the real evaluator doesn't take it: exit %d, %r" % (real[0], real[2][-200:])
++    if above and words:
++        return None if small[:2] == (2, b"") and re.search(words, small[2]) else "not refused as it must be"
++    if above:       # the lines before the boundary stay, and the boundary names the number
++        rows, whole = small[1].splitlines(), real[1].splitlines()
++        return None if small[0] == 0 and not small[2] and b'"event_bound":8,"status":"CAPPED"' in small[1] and b"CAPPED" not in real[1] and rows[:-2] == whole[:-2] else "not told as CAPPED"
++    return None if small == real else "not the bytes of the real evaluator"
++
++
++def main(build, folder):
++    build, folder = Path(build).resolve(), Path(folder).resolve()
++    real = next((p for p in (build / "evaluator.exe", build / "evaluator") if p.exists()), None)
++    if real is None or build in (folder, *folder.parents):
++        raise SystemExit("BUILD holds an evaluator, and NEW_FOLDER is outside of it\n" + __doc__)
++    small, bad = copy(build, folder), 0
++    runs = [(name, CASES[name][0] + j, o) for name in CASES for j in (-1, 0, 1) for o in ("ordinary", "linked-exact")]
++    with cf.ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
++        for (name, n, o), pair in zip(runs, pool.map(lambda r: [ask(e, CASES[r[0]][1](r[1]), r[2]) for e in (small, real)], runs)):
++            why = fault(name, n, *pair)
++            if why:
++                bad += 1; print("FAILED %s, %d, %s: %s; exit %d, %r" % (name, n, o, why, pair[0][0], pair[0][2][-200:]))
++    print("%d limits, %d runs" % (len(CASES), len(runs))); print("FAILED" if bad else "PASS")
++    return int(bool(bad))
++
++
++if __name__ == "__main__":
++    if len(sys.argv) != 3:
++        raise SystemExit(__doc__)
++    raise SystemExit(main(*sys.argv[1:]))
