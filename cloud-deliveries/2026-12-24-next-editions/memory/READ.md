@@ -9,7 +9,7 @@ Subject: `PAGE-MENDED.md` of dot/0633 at `36c44313` ("the draft"). E4 is the pag
 | | Finding | Standing | Smallest mend (PROPOSED) |
 |---|---|---|---|
 | 1 | **A call in last place of another definition keeps its caller.** Program 15 of the shelf (three states that call each other) then has a peak of 780 for 96 digits; if the caller lets go, 19 ([other_rules.txt](other_rules.txt)). Its README says that a compiled program may need no more room for a long word than for a short one. The draft says "ordinary **logical** call" and never shows this price | SOURCE, the numbers from dot's model and a changed copy of it | an owner's choice, put with this case ([owner page](../owner/MEMORY.md), choice 1) |
-| 2 | **0 shifted left stands in the wrong row.** A-d puts "every other operation that forms a value" under *sized*: WorkHold, SizePass. E4-b has `shl.zero` under *paired*, and the evaluator writes Quote, PairCheck (document O8) | SOURCE | name the rows by E4's own words: "paired: the rows that E4-b calls paired; sized: those that it calls sized, the far row of `shr` without SizePass". That stays right when integers bring new paired rows |
+| 2 | **0 shifted left stands in the wrong row.** A-d puts "every other operation that forms a value" under *sized*: WorkHold, SizePass. E4-b has `shl.zero` under *paired*, and the evaluator writes Quote, PairCheck (document O8, [small.txt](small.txt)) | SOURCE | name the rows by E4's own words: "paired: the rows that E4-b calls paired; sized: those that it calls sized, the far row of `shr` without SizePass". That stays right when integers bring new paired rows |
 | 3 | **Two baselines.** The head binds the E4 page of commit `51e52c94`, the last section the eight patches of `last-lines-four`. The two E4 pages differ in three paragraphs, all on refusals, none on a price (I compared them) | SOURCE | one digest: that of the frozen E4 page |
 | 4 | **"DECIDED: the edition after the seven operations."** The register says "the edition after edition 3" and leaves open whether that is the one with the seven operations. Edition 4 has answered it by leaving the limit out, but no line of the register says so | SOURCE | a line in DECISIONS, from the owner |
 | 5 | **The draft replaces the frame of DESIGN §15.13** (one cell and the *most* that any path can hold, known from the text) by what the caller really keeps at that call. Better, I think: the text-based number charges for branches not taken. But the page should say that it departs, since DESIGN is an authority | SOURCE, the judgment INFERENCE | one sentence, and a change of DESIGN with the edition |
@@ -40,7 +40,7 @@ Subject: `PAGE-MENDED.md` of dot/0633 at `36c44313` ("the draft"). E4 is the pag
 ## C. Is it a test set, or fifteen tests?
 
 **Fifteen tests, and nearer to twelve.** SOURCE ([plant.txt](plant.txt), [admit150.txt](admit150.txt)):
-- The size 1 to 10 hardly ever decides anything. In 13 of the 15 families all ten sizes notice exactly the same planted changes; the two others split into odd and even (F15) and into n = 1 and the rest (F13).
+- The size 1 to 10 hardly ever decides anything. In 13 of the 15 families all ten sizes notice exactly the same planted changes; the two others split into odd and even (F15) and into n = 1, n = 2 and the rest (F13).
 - 150 documents give 12 different patterns. Four of them, f13-03, f05-01, f07-01 and f15-02, notice whatever the 150 notice.
 - The programs use reads, literals, tuples, cases, lets, branches, calls and `add`. No other operation occurs: none of the seven of edition 4, no `compare`, `sub`, `length` or `get`. No recursion waits for its result.
 - All 150 are proper starts: under edition 4 the reference evaluator takes each and ends and charges as the model says. (New here; the delivery hadn't run one.)
@@ -58,7 +58,7 @@ Keep all 150, since they cost nothing. Count them as fifteen.
 | R1–R8 | recursion that isn't in last place | one wait, two calls in one tuple, a sum, two definitions in turn, a call inside an argument of a jump, an unread name that waits, a call as the subject |
 | U1–U5 | a call that no rule fits | at once, with something waiting, after two jumps, one call deep, one value as two arguments |
 | S1–S7 | a planned stop | under the hold of a call, a jump, a product; after the Commit; before the price; deep in a recursion |
-| O1–O9 | which limit is named | all pairs, at a tuple, the entry, a call, a product, 0 shifted left, and a shift whose price is never written down |
+| O1–O9 | which limit is named | several short at once, at a tuple, the entry, a call, a product, 0 shifted left, and a shift whose price is never written down |
 | D1 | three values made at once | two die, one stays |
 
 ## E. Planted changes

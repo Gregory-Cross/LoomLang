@@ -18,7 +18,7 @@ My lean: **no**. A definition that hands over to itself already counts as finish
 - *It counts until the end of its passage* (the draft): 6.
 - *It is dropped*: 3.
 
-My lean: **it counts**. One can then see from the text what is held. Over all the examples dropping it would save at most a third. If wrong: a kinder rule can come later, but the numbers change.
+My lean: **it counts**. One can then see from the text what is held. Over the larger examples dropping would save about a third at most. If wrong: a kinder rule can come later, but the numbers change.
 
 **3. Do the names of waiting calls count at all?** The proof that a number is prime (example 8) needs 113 with them and 39 without.
 
@@ -34,4 +34,4 @@ My lean: **point**. It is a bit harder to read. If wrong: a reader of records ha
 
 ## Before you decide
 
-The rules of counting are sound: 30 new examples, worked out by hand, agree with two independent calculations, and each of twelve deliberate mistakes is noticed by some example. Not ready are the exact form of the report of a stop and one line of the draft that contradicts edition 4. Both are small. **No real evaluator has this limit yet.**
+The rules of counting are sound: 30 new examples, worked out by hand, agree with the author's two calculations, and each of twelve deliberate mistakes is noticed by some example. Not ready are the exact form of the report of a stop and one line of the draft that contradicts edition 4. Both are small. **Nothing that runs Loom programs has this limit yet.**
