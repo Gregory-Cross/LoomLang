@@ -33,9 +33,9 @@ def planned_labels(plan, record):
             require(name in unit["named_labels"], "planned compiler-local label", unit=owner, symbol=name)
 
 
-GENERATED = re.compile(r"root|definition_\d+")
+GENERATED = re.compile(r"root|definition_\d+|group_\d+")
 # A call of the runtime or of the program. An image with a planted fault also prints what it sees, through the C library.
-OURS = re.compile(r"a1_\w+|root|definition_\d+")
+OURS = re.compile(r"a1_\w+|root|definition_\d+|group_\d+")
 
 
 # M2, B4a and B4b. No M2 image has a frame at the stack probe boundary. An A-1
@@ -106,7 +106,12 @@ def planned_bound(plan, manifest, record):
 # may let two sites share one jump, or print a site twice. It may not hide which
 # site a call belongs to, or the check refuses the image. The reader has matched
 # the assembly with the image's bytes. sites is from the program.
+# A call that is handed over (E4) pays as a jump and releases as one. Then the
+# function ends at once, without another call: its frame is gone before the driver
+# of its group, group_N, calls the next definition.
 STEPS = {"a1_receive", "a1_close", "a1_step", "a1_open", "a1_enter", "a1_select", "a1_match", "a1_bind", "a1_move", "a1_return"}
+# The helpers whose no ends the work of the function. a1_close has no answer, and those of the two searches are numbers.
+ASKED = STEPS - {"a1_close", "a1_select", "a1_match"} | {"a1_tail", "a1_jump", "a1_hand", "a1_release"}
 RETURNS = {"ret", "ud2"}
 CLEARS = "memset"  # GCC clears the cells of a large frame with it. That is the first call of the function and never comes again
 
@@ -182,11 +187,106 @@ def fixed_stack(body):
         require(i < inner or code[out][0] == "ret", "stack pointer inside the body", actual=" ".join(code[i]), **body.where)
 
 
+ANSWER = re.compile(r"%(?:[re]ax|al|ax)$")
+
+
+def silent_end(body, i, where, check, answer=None):
+    """From instruction i on the function only ends: no call, no way round, and on every way this answer, or else the one that is there already."""
+    seen, left, after = set(), [(i, None)], {}
+    while left:
+        state = left.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        i, said = state
+        require(i < len(body.code), "end without a return", **where)
+        word, rest = body.code[i]
+        require(word != "call", check, actual=rest, **where)
+        if ANSWER.search(rest) and not word.startswith(("cmp", "test", "j")):
+            said = word, rest
+        if word in RETURNS:
+            agree(said, answer if answer is None else ("movl", "$%d, %%eax" % answer), "answer at the end", **where)
+        after[i] = {body.target(i)} if word.startswith("j") else set()
+        if word not in RETURNS | {"jmp"}:
+            after[i].add(i + 1)
+        left += [(to, said) for to in after[i]]
+    try:
+        TopologicalSorter(after).prepare()
+    except CycleError:
+        require(False, "way without an end", **where)
+
+
+def checked_driver(name, body, planned):
+    """A driver calls the definitions of its group and nothing else, each with the site that it is for, and only after it has found that very site
+    in its variable. It says no when one says no. It says yes only when it has found 0 there, so after a yes it has to look again. Every way round
+    goes through such a call. Which member of the run that variable is read from, and what the other arguments are, no check here says: a1_receive's test
+    of the site and the records do."""
+    where, code = body.where, body.code
+    fixed_stack(body)
+    # The state of a path: the next instruction, the number in r8, the last comparison with a number, the comparison that this path has met, and whether it has carried
+    # the arguments of the first call into the driver's array. It does so once, and before any other call.
+    seen, left, called, after, asked = set(), [(0, None, None, None, False)], set(), {}, set()
+    while left:
+        state = left.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        i, site, compared, met, carried = state
+        require(i < len(code), "end without a return", **where)
+        word, rest = code[i]
+        following = []
+        if word == "call":
+            require(carried != (rest == "a1_carry"), "carry of a driver", actual=rest, **where)
+            if rest == "a1_carry":
+                require(met is None, "carry of a driver", **where)
+                left.append((i + 1, None, None, None, True))
+                after.setdefault(i, set()).add(i + 1)
+                continue
+            require(rest == "a1_lost" or GENERATED.fullmatch(rest), "call in a driver", actual=rest, **where)
+            if rest != "a1_lost":
+                require(site is not None, "site of a call", actual=rest, **where)
+                require(met is not None and met[0] == site, "way of a driver", actual=met and met[0], expected=site, **where)
+                asked.add(met[1])
+                called.add((site, rest))
+                yes, no = body.answers(i)
+                silent_end(body, no, where, "call after a refusal", 0)
+                left.append((yes, None, None, None, True))
+                after[i] = set()
+                continue
+            silent_end(body, i + 1, where, "call after a refusal")  # its own answer is that of the helper
+            after[i] = set()
+            continue
+        elif word.startswith("j"):
+            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None, carried))
+            if word != "jmp":
+                following.append((i + 1, site, compared, compared if word == "jne" else None, carried))
+            if word in ("je", "jne") and compared and compared[0] == 0:
+                silent_end(body, body.target(i) if word == "je" else i + 1, where, "call after the last definition", 1)
+        elif word in RETURNS:
+            require(carried, "carry of a driver", actual=word, **where)
+            require(met is not None and met[0] == 0, "end of a driver", actual=met and met[0], expected=0, **where)
+            asked.add(met[1])
+        else:
+            equal = re.fullmatch(r"\$(\d+), (\S+)", rest) if word == "cmpq" else None
+            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met, carried))
+        left += following
+        after.setdefault(i, set()).update(at for at, *_ in following)
+    require(len(asked) == 1, "variable of a driver", actual=sorted(asked), **where)
+    agree([list(x) for x in sorted(called)], sorted(planned["calls"]), "planned call sites", **where)
+    try:
+        TopologicalSorter(after).prepare()
+    except CycleError as error:
+        require(False, "other way back", actual=sorted({" ".join(code[i]) for i in error.args[1]}), **where)
+
+
 def checked_sites(name, body, planned):
     """Compare the sites of one function with the program's. planned: parameters, jumps, releases, calls, and the node of the rules or None.
 
     A definition by rules searches at one place, and first of all: so a jump comes back to the search, and it starts with rule 0 again (S3 B05)."""
-    where, code, jumps = body.where, body.code, planned["jumps"]
+    if name.startswith("group_"):
+        return checked_driver(name, body, planned)
+    where, code, jumps, hands, calls = body.where, body.code, planned["jumps"], planned.get("hands", []), dict(planned["calls"])
+    ends = sorted([*jumps, *hands])
     head = body.head(["a1_step"] if name == "root" else ["a1_receive"] * planned["parameters"] + ["a1_close"]) if jumps else None
     if jumps:
         first = code[body.next_call(head)][1]
@@ -194,64 +294,89 @@ def checked_sites(name, body, planned):
     fixed_stack(body)
     paid, moved, called, freed, unpaid, searched = set(), set(), set(), set(), set(), set()
     most = max((len(cells) for _, cells in planned["releases"]), default=0)
-    # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, the cells released since then (None if the text
-    # does not tell), the site of the step that was the last call, and whether the last call may enter the head.
-    seen, left = set(), [(0, None, None, None, None, False)]
+    # The state of a path: the next instruction, the number in r8, the site that has paid as a jump and waits for its transfer, the cells released since
+    # then (None if the text does not tell), the site of a call that has paid and waits to be made, whether the last call may enter the head, and None
+    # as long as no helper has said no. After a no it is what the function has last written as its own answer.
+    # A path goes one way after a yes and another after a no. After a no the function cleans up and calls nothing else, and a definition says no too.
+    # Not followed: the numbers of a1_select and a1_match, a yes before the first step or a no after the last one, and what the arguments are.
+    seen, left, split = set(), [(0, None, None, None, None, False, None)], {}
     while left:
         state = left.pop()
         if state in seen:
             continue
         seen.add(state)
-        i, site, jumping, cells, step, enters = state
+        i, site, jumping, cells, step, enters, no = state
         require(i < len(code), "end without a return", **where)
         word, rest = code[i]
         if i == head:
             require(enters, "way into the jump head", **where)
         if word in RETURNS:
+            require(jumping is None, "end before the transfer", site=jumping, **where)
+            require(step is None, "end before a paid call", site=step, **where)
+            if no is not None and name != "root":
+                agree(no, ("movl", "$0, %eax"), "answer at the end", **where)
             continue
         if word == "call":
             require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
+            cleans = rest in ("a1_abandon", "a1_project") or rest == "a1_release" and site in (None, -1)  # -1 is the projection
+            require(no is None or cleans or not OURS.fullmatch(rest), "call after a refusal", actual=rest, **where)
             enters = rest == ("a1_step" if name == "root" else "a1_close")
-            if rest in ("a1_tail", "a1_jump", "a1_match") or GENERATED.fullmatch(rest):
+            if rest in ("a1_tail", "a1_jump", "a1_hand", "a1_match") or GENERATED.fullmatch(rest):
                 require(site is not None, "site of a call", actual=rest, **where)
             if rest == "a1_match":
                 require(not any(x[0] == "call" and OURS.fullmatch(x[1]) and x[1] not in ("a1_receive", "a1_close") for x in code[:i]),
                         "helper before the search of the rules", **where)
                 searched.add(site)
-            if rest in ("a1_tail", "a1_jump"):
-                require(site in jumps, "planned jump sites", actual=site, expected=jumps, **where)
-            if rest == "a1_jump":
+            if rest in ("a1_tail", "a1_jump", "a1_hand"):
+                due = dict(a1_tail=ends, a1_jump=jumps, a1_hand=hands)[rest]
+                require(site in due, "planned jump sites", actual=site, expected=due, **where)
+            if rest in ("a1_jump", "a1_hand"):
                 agree(jumping, site, "paid site of a jump", **where)
                 moved.add(site)
-                yes, no = body.answers(i)
-                require(body.lands(yes) == head != body.lands(no), "way after the transfer", site=site, **where)
                 freed.add((site, cells))
-                jumping, cells, enters = None, None, True
-            elif rest == "a1_tail" or rest in STEPS or GENERATED.fullmatch(rest):
+            elif rest in STEPS or rest == "a1_tail" or GENERATED.fullmatch(rest):
                 require(jumping is None, "step after a paid jump", actual=rest, site=jumping, **where)
-                if rest == "a1_tail":
-                    paid.add(site)
-                    jumping, cells = site, ()
-                elif GENERATED.fullmatch(rest):
+            if OURS.fullmatch(rest):
+                due = site if GENERATED.fullmatch(rest) else None
+                if due is not None:
                     called.add((site, rest))
-                    if step != site:
-                        unpaid.add(site)
+                if step != due:
+                    unpaid.add(step if due is None else due)
+                step = None
+            # The cleanup, which has no number, does not need the answer of its release.
+            if no is not None or rest not in ASKED and not GENERATED.fullmatch(rest) or rest == "a1_release" and site is None and jumping is None:
+                left.append((i + 1, None, jumping, cells, step, enters, no and ()))
+                continue
+            yes, refused = body.answers(i)
+            split[i] = {yes, refused}
+            left.append((refused, None, None, None, None, False, ()))
+            if rest == "a1_hand":
+                silent_end(body, yes, where, "call after a call is handed over", 1)
+                continue
+            if rest == "a1_jump":
+                require(body.lands(yes) == head != body.lands(refused), "way after the transfer", site=site, **where)
+                split[i], jumping, cells, enters = {refused}, None, None, True
+            elif rest == "a1_tail":
+                paid.add(site)
+                jumping, cells = site, ()
+            elif rest == "a1_step":
+                step = site if site in calls else None
             elif rest == "a1_release" and cells is not None:
                 cells = (*cells, site) if site is not None and len(cells) < most else None
-            step = site if rest == "a1_step" else None if OURS.fullmatch(rest) else step
-            left.append((i + 1, None, jumping, cells, step, enters))
+            left.append((yes, None, jumping, cells, step, enters, None))
         elif word.startswith("j"):
-            left.append((body.target(i), site, jumping, cells, step, enters))
-            if word != "jmp":
-                left.append((i + 1, site, jumping, cells, step, enters))
+            for to in {body.target(i)} | ({i + 1} if word != "jmp" else set()):
+                left.append((to, site, jumping, cells, step, enters, no))
         else:
-            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters))
+            if no is not None and ANSWER.search(rest) and not word.startswith(("cmp", "test")):
+                no = word, rest
+            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters, no))
     agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
-    agree(sorted(paid), jumps, "planned jump sites", **where)
-    agree(sorted(moved), jumps, "planned jump sites", **where)
+    agree(sorted(paid), ends, "planned jump sites", **where)
+    agree(sorted(moved), ends, "planned jump sites", **where)
     agree(sorted(searched), [] if planned["match"] is None else [planned["match"]], "planned search of the rules", **where)
     # The depth limit counts frames where a call pays, so the bound of the stack rests on it.
-    agree(sorted(unpaid), [], "calls that have not paid", **where)
+    agree(sorted(unpaid), [], "a call and its payment", **where)
     agree(sorted(([site, None if cells is None else list(cells)] for site, cells in freed), key=str), sorted(planned["releases"], key=str),
           "order of the releases before a jump", **where)
     # Only a transfer that says yes brings an instruction again, but for two loops. GCC clears a frame with one before the first call. The cleanup
@@ -268,8 +393,7 @@ def checked_sites(name, body, planned):
             after[i] = {to for to in after[i] if to > i}
         if word not in RETURNS | {"jmp"}:
             after[i].add(i + 1)
-        if (word, rest) == ("call", "a1_jump"):
-            after[i] = {body.answers(i)[1]}
+        after[i] = split.get(i, after[i])
         if word in RETURNS:
             ends.add(i)
         ways[i] = after[i]
@@ -376,10 +500,11 @@ def main():
         planned_frames(plan, manifest, result)
         planned_bound(plan, manifest, result)
         if "a1" in plan:
-            from a1_bundle import call_sites
+            from a1_bundle import call_sites, handed
             outputs = json.loads(checked_file(plan["build"]))["outputs"]
             planned_jumps(plan, manifest, result, checked_file(outputs["program.s"]).decode("utf-8"),
                           call_sites(checked_file(plan["a1"]["source"])))
+            agree(manifest.get("hands", []), handed(checked_file(plan["a1"]["source"])), "planned calls handed over")
         stack = planned_reserve(plan, manifest, result)
         result["source_set"] = manifest
         if stack:

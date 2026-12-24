@@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
 python3 examples/run.py all
 ```
 
-It runs 14 programs with two inputs each and prints 28 lines like these:
+It runs 15 programs with two inputs each and prints 30 lines like these:
 
 ```text
 01-add-and-budget input-1.json | Result: 5 | 32 work and 3 construction | MATCH
@@ -35,6 +35,7 @@ It runs 14 programs with two inputs each and prints 28 lines like these:
 | [12-irreducible-polynomial](12-irreducible-polynomial/README.md) | two kinds of certificate that a polynomial has no factors |
 | [13-code-distance](13-code-distance/README.md) | the least distance of a binary code, by going through all words |
 | [14-changing-table](14-changing-table/README.md) | a table with changes and reads at any place, kept as a tree with four branches at each fork |
+| [15-divisible-by-three](15-divisible-by-three/README.md) | a machine with three states that call each other, in edition 4 |
 
 ## What an answer of programs 08 to 13 means
 
@@ -70,6 +71,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
 
 ## Where they come from
 
-An outside AI model wrote the programs, except 07 and 14. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+An outside AI model wrote the programs, except 07, 14 and 15. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
 
 Next: [a page for a language model](../docs/start/MODEL.md).

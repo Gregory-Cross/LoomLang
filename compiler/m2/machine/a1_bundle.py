@@ -1,6 +1,6 @@
 """Emit the seven translation units for the checked G2 recipe, before compilation."""
 from pathlib import Path
-from a1_emit import DEPTH,ROOT,decode,emit,digest,encode,require,prepare,edition,uses_calls,SELECTOR
+from a1_emit import DEPTH,E3_PROFILES,E4_PROFILES,ROOT,decode,emit,digest,encode,require,prepare,edition,uses_calls,SELECTOR
 import argparse
 
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
@@ -46,7 +46,8 @@ def generated(raw):
 
     The compiler keeps every printed function, also one that nothing calls. The
     entry is root, and it is printed again as definition_0 if a definition calls it.
-    A self tail call is a jump in its function, so it is not in the list.
+    A self tail call is a jump in its function, so it is not in the list. In E4 neither is
+    a call that is handed over: the driver group_N has it, in the frame's place.
     """
     data=decode(raw)
     if not uses_calls(data):
@@ -56,14 +57,21 @@ def generated(raw):
     if not (tree:=calls.lowered(raw)): # it only reports
         return {"root":[]}
     definitions,nodes,_=tree
-    called=[]
-    for f,d in enumerate(definitions):
-        again=arms.tail_calls(f,d,nodes)
-        called.append([nodes[i].callee for i in d.sites if nodes[i].op=="call" and i not in again])
-    first=0 if any(0 in c for c in called) else 1
-    printed={"root":called[0],**{f:called[f] for f in range(first,len(called))}}
-    name=lambda f:f if f=="root" else "definition_"+str(f)
-    return {name(f):[name(g) for g in c] for f,c in printed.items()}
+    first=0 if calls.entry_called(definitions,nodes) else 1
+    plan=handing(data,definitions,nodes)
+    def called(f,top):
+        gone=arms.tail_calls(f,definitions[f],nodes)|calls.handed_over(f,definitions[f],nodes,top,plan is not calls.NO_GROUPS)
+        return [calls.called_through(nodes[i],plan) for i in definitions[f].sites if nodes[i].op=="call" and i not in gone]
+    drivers={"group_"+str(g.number):["definition_"+str(f) for _,f in g.ways] for g in plan[0].values()}
+    return {"root":called(0,True),**{"definition_"+str(f):called(f,False) for f in range(first,len(definitions))},**drivers}
+
+def handing(data,definitions,nodes):
+    """The groups of definitions that hand calls over (arms.groups). Only E4 has them."""
+    import arms
+    import calls
+    if data["context"]["descriptors"]["profile"] not in E4_PROFILES:
+        return calls.NO_GROUPS
+    return arms.groups(definitions,nodes,calls.entry_called(definitions,nodes))
 
 def jumping(raw):
     """The generated functions that hold a self tail jump."""
@@ -86,6 +94,7 @@ def call_sites(raw):
 
     A site is decided by itself: one definition can jump at one site and call at another (S3 B09). The number of a site is the one that the
     printed function gives to the runtime. `match`: the node of a definition by rules, or None.
+    `hands`: the sites that hand their call over, which release the same cells. A driver has only calls, each with the site that it is for.
     """
     data=decode(raw)
     if not uses_calls(data):
@@ -95,9 +104,13 @@ def call_sites(raw):
     if not (tree:=calls.lowered(raw)):
         return {}
     definitions,nodes,_=tree
+    plan=handing(data,definitions,nodes)
     rows={}
-    for f,d in enumerate(definitions):
-        again=arms.tail_calls(f,d,nodes)
+    for f,name in [(0,"root"),*((f,"definition_"+str(f)) for f in range(len(definitions)))]:
+        d=definitions[f]
+        jumps=arms.tail_calls(f,d,nodes)
+        hands=calls.handed_over(f,d,nodes,name=="root",plan is not calls.NO_GROUPS)
+        again=jumps|hands
         # S3 B09: the binders, inner first, then the parameters from the last to the first. From the root down, so not as arms.leaving does it.
         held,left={},[(d.root,tuple(reversed(range(len(d.parameters)))))]
         while left:
@@ -112,10 +125,33 @@ def call_sites(raw):
             elif node.op==arms.RULES:
                 # S3 B10: the variables of the head that matches, from the last to the first. A place without one has no cell of its own.
                 left.extend((body,(*(p.cell for p in reversed(head) if p.variable is not None),*cells)) for head,body in zip(node.heads,node.args))
-        rows["definition_"+str(f)]=dict(parameters=len(d.parameters),jumps=sorted(again),releases=sorted([i,c] for i,c in held.items()),
+        rows[name]=dict(parameters=len(d.parameters),jumps=sorted(jumps),hands=sorted(hands),releases=sorted([i,c] for i,c in held.items()),
             match=d.root if nodes[d.root].op==arms.RULES else None,
-            calls=sorted([i,"definition_"+str(nodes[i].callee)] for i in d.sites if nodes[i].op=="call" and i not in again))
-    return {name:rows["definition_0" if name=="root" else name] for name in generated(raw)}
+            calls=sorted([i,calls.called_through(nodes[i],plan)] for i in d.sites if nodes[i].op=="call" and i not in again))
+    for g in plan[0].values():
+        rows["group_"+str(g.number)]=dict(parameters=0,jumps=[],hands=[],releases=[],match=None,calls=[[i,"definition_"+str(f)] for i,f in g.ways])
+    return {name:rows[name] for name in generated(raw)}
+
+def handed(raw):
+    """The calls that are handed over, for the manifest: the generated function, the site's number there, the site's name in the program, and the definition
+    that it calls. An entry that a call opens stands here as definition_0; as root it makes its last call like any other."""
+    import calls
+    rows=call_sites(raw)
+    if not any(row["hands"] for row in rows.values()):
+        return []
+    definitions,nodes,_=calls.lowered(raw)
+    return [[name,i,definitions[nodes[i].definition].name+"."+nodes[i].occ,definitions[nodes[i].callee].name] for name,row in rows.items() for i in row["hands"]]
+
+def through(total,frames,called):
+    """Add the sums of the drivers to a layer of sums, and say which member each takes.
+
+    A driver is no layer of its own: it stands between a call and the definition
+    that has the frame, one member of its group at a time. So its sum is its own
+    frame and the largest of the same layer.
+    """
+    member={g:max(called[g],key=lambda f:total[f]) for g in called if g.startswith("group_")}
+    total.update({g:frames[g]+total[f] for g,f in member.items()})
+    return member
 
 def deepest(frames,called):
     """How many frames may be open at once: as many as always fit, whichever functions they are of, and DEPTH at least.
@@ -130,10 +166,13 @@ def deepest(frames,called):
         new=set(called[waiting.pop()])-met
         met|=new
         waiting+=new
+    called={f:called[f] for f in met}
     total={f:frames[f] for f in met}
+    through(total,frames,called)
     depth=1
     while True:
         longer={f:frames[f]+max((total[g] for g in called[f]),default=0) for f in met}
+        through(longer,frames,called)
         if longer==total or longer["root"]>room:
             return max(depth,DEPTH)
         total=longer
@@ -147,10 +186,12 @@ def stack_walk(frames,called,depth=DEPTH):
     calls is counted as often as the depth allows, and no more.
     """
     total=dict(frames)
+    last=through(total,frames,called)
     steps=[]
     for _ in range(depth-1):
         step={f:max(c,key=lambda g:total[g]) for f,c in called.items() if c}
         longer={f:frames[f]+(total[step[f]] if f in step else 0) for f in called}
+        step.update(through(longer,frames,called))
         for f in called:
             require(longer[f]<2**63,"stack bound overflow at "+f)
         if all(longer[f]==total[f] for f in called):
@@ -158,7 +199,10 @@ def stack_walk(frames,called,depth=DEPTH):
         steps.append(step)
         total=longer
     walk=["root"]
-    for step in reversed(steps):
+    for step in [*reversed(steps),last]:
+        # The layer of a definition is that of its driver, so this step has both.
+        if walk[-1].startswith("group_"):
+            walk.append(step[walk[-1]])
         if walk[-1] not in step:
             break
         walk.append(step[walk[-1]])
@@ -179,12 +223,13 @@ def finish(raw,mode,plant,frames,fill_frame,keep=None):
     require(fill_frame<PROBE_BOUNDARY,"fill frame reaches stack probe boundary")
     fill=max(frames.values()) if mode=="development" else 0
     require((fill_frame>=fill and fill_frame>0) if fill else fill_frame==0,"fill measurement")
-    from a1_emit import E3_PROFILES
     depth=deepest(frames,called) if decode(raw)["context"]["descriptors"]["profile"] in E3_PROFILES else DEPTH
     units,meta=bundle(raw,mode,plant,fill,keep,depth)
     bound,walk=stack_walk(frames,called,depth)
     meta.update(B=bound,calls=called,frames=frames,S_fill=fill_frame,jumps=jumping(raw),
                 stack=dict(D=depth,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
+    if decode(raw)["context"]["descriptors"]["profile"] in E4_PROFILES:
+        meta["hands"]=handed(raw)
     return units,meta
 
 def measured(text):

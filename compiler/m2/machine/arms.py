@@ -268,8 +268,59 @@ def tail_calls(f, definition, nodes):
     return frozenset(found)
 
 
+def last_calls(f, definition, nodes):
+    """The calls of other definitions in the same places as the self tail calls. In E4 such a call is handed over: definition f gives up all that
+    it holds, returns, and its group's driver calls the next definition. The entry, printed as `root`, never hands over: it runs once."""
+    found = set()
+    pending = [definition.root]
+    while pending:
+        i = pending.pop()
+        if nodes[i].op in CARRIERS:
+            pending.extend(paths(nodes[i]))
+        elif nodes[i].op == "call" and nodes[i].callee != f:
+            found.add(i)
+    return frozenset(found)
+
+
+@dataclass(frozen=True)
+class Group:
+    """Definitions that hand calls to each other, in either direction and through others. Its driver is printed as group_N."""
+    number: int  # the smallest of them
+    members: tuple
+    ways: tuple  # (site, callee) in the order of the sites: the calls that are handed over and those that the driver is called for
+    room: int  # how many arguments the widest of these calls has
+
+
+def groups(definitions, nodes, called):
+    """For each definition that hands a call over or gets one, its group. `called`: does a call open a frame for the entry, so that it is printed as an
+    ordinary definition too? A definition that hands over none and gets one keeps its direct calls, so not every member is in `drivers`."""
+    given = [last_calls(f, d, nodes) if f or called else frozenset() for f, d in enumerate(definitions)]
+    group = list(range(len(definitions)))
+
+    def find(f):
+        while group[f] != f:
+            f = group[f]
+        return f
+    for f, sites in enumerate(given):
+        for i in sites:
+            low, high = sorted((find(f), find(nodes[i].callee)))
+            group[high] = low
+    joined = {}
+    for f in range(len(definitions)):
+        if given[f] or any(nodes[i].callee == f for sites in given for i in sites):
+            joined.setdefault(find(f), []).append(f)
+    own = {i for f, d in enumerate(definitions) for i in tail_calls(f, d, nodes)}
+    handed = frozenset().union(*given)
+    result = {}
+    for number, members in joined.items():
+        ways = tuple((i, node.callee) for i, node in enumerate(nodes) if node.op == "call" and node.callee in members and i not in own and (i in handed or given[node.callee]))
+        made = Group(number, tuple(members), ways, max(len(nodes[i].args) for i, _ in ways))
+        result.update((f, made) for f in members)
+    return result, frozenset(f for f, sites in enumerate(given) if sites)
+
+
 def gone(nodes, again):
-    """The sites that never give a value: each self tail call, each let around it up to its path or the root, and the rules if every body is one."""
+    """The sites that never give a value: each self tail call and each call that is handed over, each let around it up to its path or the root, and the rules if every body is one."""
     result = set(again)
     for i in again:
         while carried(nodes, i) and nodes[nodes[i].parent].op == "let":
@@ -460,11 +511,11 @@ def last_step(nodes, i):
     return ("release", nodes[node.args[0]].destination) if node.args else ("step", i)
 
 
-def check_endings(nodes, again, silent, code, releases, finish):
+def check_endings(nodes, again, silent, code, releases, finish, given=frozenset()):
     """Every path starts at its analysis or at the search of the rules and ends in its own way, and the common ending stands after the last join.
 
     A path with a self tail call releases the binders on its way and the formals, jumps, and is over. Any other path ends
-    with the last step of its value, and then with the releases of its binders, if it has any."""
+    with the last step of its value, and then with the releases of its binders, if it has any. A call in `given` is handed over in place of a jump."""
     walked = []
     jumps = []
     for at, (action, i) in enumerate(code):
@@ -482,7 +533,7 @@ def check_endings(nodes, again, silent, code, releases, finish):
             if not k:
                 require(code[at - 1] == (PARTING[node.op], analysis), "Form path without its selection")
             elif bodies[k - 1] in silent:
-                require(code[at - 1][0] == "jump", "Form path without its jump")
+                require(code[at - 1][0] in ("jump", "hand"), "Form path without its jump")
             else:
                 ending = (last_step(nodes, bodies[k - 1]), *(("release", cell) for cell in reversed(bound(node, k - 1))))
                 require(code[at - len(ending):at] == ending, "Form path without its ending")
@@ -490,12 +541,12 @@ def check_endings(nodes, again, silent, code, releases, finish):
                 walked.pop()
         elif action == "tail":
             mark = after(nodes, i)
-            ending = (*(("release", cell) for cell in leaving(nodes, i)), *releases, ("jump", i),
+            ending = (*(("release", cell) for cell in leaving(nodes, i)), *releases, ("hand" if i in given else "jump", i),
                       *(finish if mark is None else (mark,)))
             require(code[at + 1:at + 1 + len(ending)] == ending, "Form jump and its releases")
             jumps.append(i)
     require(not walked, "Form analysis without its join")
-    require(len(jumps) == len(again) and set(jumps) == again, "Form jumps")
+    require(len(jumps) == len(again | given) and set(jumps) == again | given, "Form jumps")
 
 
 def always(head):

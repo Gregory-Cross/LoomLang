@@ -78,7 +78,9 @@ typedef struct { const struct case_tag *tags; size_t depth,cell; const char *nam
 typedef enum { FITS,NO_CASE,OTHER_TAG,NOT_EMPTY,BROKEN } fit; /* BROKEN: a dead block is on the way, and the fault is set */
 #endif
 /* One frame. A self tail jump changes number and bound only. The origin, the
-   caller and the call are the witness of the ordinary entry, for the return. */
+   caller and the call are the witness of the ordinary entry, for the return.
+   In E4 `call` is the last call of this definition from another one. If that was handed over, the origin
+   is still the call that waits for the value. */
 typedef struct activation {
     cell *cells;
     uint64_t number;
@@ -91,6 +93,12 @@ typedef struct activation {
     struct activation *inner; /* the frame that this one called. Only `pending` sets it, for itself */
 #endif
 } activation;
+#ifdef LOOM_A4
+/* The call that waits for the value of this frame. */
+#define A1_WAITING(f) ((f)->origin.site)
+#else
+#define A1_WAITING(f) ((f)->call)
+#endif
 typedef struct key {
     m1_nat digits; name id; struct key *next;
 } key; /* no image of E3 makes one */
@@ -265,6 +273,10 @@ typedef struct {
     size_t called;      /* the site of the last paid call, for the search that follows it */
     size_t low;         /* every ticket below this one has a block, so a search for a free one begins here */
 #endif
+#ifdef LOOM_A4
+    size_t handed;      /* the site of a call that is handed over, until the next definition has it, or 0 */
+    producer waiting;   /* and the origin that goes with it */
+#endif
 #ifndef LOOM_A3
     key *names;
 #endif
@@ -377,6 +389,11 @@ const char *a1_cell_full(size_t,size_t);
 bool a1_step(run *,activation *,size_t);
 bool a1_tail(run *,activation *,size_t);
 bool a1_jump(run *,activation *,size_t);
+#ifdef LOOM_A4
+bool a1_hand(run *,activation *,size_t,cell *);
+bool a1_lost(run *);
+void a1_carry(const run *,size_t,const cell *,cell *,size_t);
+#endif
 bool a1_release(run *,activation *,size_t,bool);
 bool a1_live(run *,const block *,const char *,const char *);
 #ifdef LOOM_A2

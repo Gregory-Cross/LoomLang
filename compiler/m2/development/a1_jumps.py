@@ -38,6 +38,7 @@ TABLE = dict(own=[dict(name=r["name"], start=STARTS[r["name"]], streams=r["strea
 
 gone = lambda *cells: "".join("if(!a1_release(r,&f,%d,false)) return false;\n" % i for i in cells)
 step = lambda site, helper="step": "if(!a1_%s(r,&f,%d)) goto stop;\n" % (helper, site)
+unheard = lambda text: text.replace("goto stop", "f.level=0").replace("return false", "f.level=0")  # a no is read, and changes nothing
 # In last-owner the last argument, site 20, reads the binder of a let, cell 4. That one took it from the branch's variable, cell 3. The branch of
 # another choice has its variable there too, so a message calls this cell f.cell.3.
 LAST = step(20) + step(21, "tail") + gone(4, 3, 2, 1, 0) + step(21, "jump")
@@ -206,6 +207,11 @@ WRONG = [
     ("the jump goes when the transfer refuses", [(MOVE, MOVE.replace("(!a1", "(a1"))]),
     ("the transfer's answer is not read", [(MOVE, "a1_jump(r,&f,10);\n")]),
     ("back to the head without a transfer", [(MOVE, "")]),
+    ("a refused payment jumps", [(TAIL, unheard(TAIL))]),
+    ("a refused payment makes the call", [(step(6), unheard(step(6)))]),
+    ("the function goes on after a refused call", [(CALL, unheard(CALL))]),
+    ("it says yes after the payment of a call, on one of two ways", [(step(6), step(6) + "if(f.number&1) return true;\n")]),
+    ("it says yes after a refused call", [(CALL, CALL.replace("goto stop", "return true"))]),
     ("a step repeats itself", [(step(9), "over:\n" + step(9) + "if(f.number&1) goto over;\n")]),
 ]
 LEVELS = ("-O0", "-O1", "-Os", "-O2", "-O3")

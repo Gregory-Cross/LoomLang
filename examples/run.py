@@ -13,7 +13,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
-CAT_SHA = '5120a34ed759a4d80b2ee9fbf2c93b2fe481eafdebe836e23c563625ba2367ae'
+CAT_SHA = '4bc99cd9fb4eac5ea995352e4bbc1feb59c3cc382821943e0d9bc1141b5ab785'
 MAX_INPUT = 8_000_000
 MAX_STDOUT = 64 * 1024 * 1024
 MAX_STDERR = 1 * 1024 * 1024
@@ -197,7 +197,7 @@ def adapt(kind, data):
     raise ValueError('unknown example kind')
 
 
-def make_start(t, kind, x):
+def make_start(t, kind, x, profile='a3b-pair'):
     obj(x, 'data grant'); g=obj(x['grant'],'W C')
     require(all(nat(v)<=MAX_GRANT for v in g.values()),'grant exceeds shelf limit')
     value, claim=adapt(kind,x['data'])
@@ -227,7 +227,7 @@ def make_start(t, kind, x):
     entry=t['program']['entry']
     doc={'batch':'shelf','start':identity,
          'context':{'admission':'shelf','admission_map':'shelf-map','build':'shelf-build',
-                    'descriptors':{'canonical':'K0','hash':'H0','profile':'a3b-pair'},
+                    'descriptors':{'canonical':'K0','hash':'H0','profile':profile},
                     'export':'b','program':identity,'schedule':'no-external-interruption','scope':'serial-root'},
          'pool':pool,'admissions':{'input':root},'offered':['input'],'grant':g,
          'declarations':t['declarations'],'program':t['program'],
@@ -360,7 +360,7 @@ def run_one(row,arg,records,answer=None,custom=None):
     name=row['name'];folder=ROOT/name
     t,_=read(folder/'program.json',row['program_sha256'])
     x,xx=read(custom if custom else folder/answer['input'],None if custom else answer['sha256'])
-    doc,b,claim=make_start(t,row['kind'],x)
+    doc,b,claim=make_start(t,row['kind'],x,row.get('profile','a3b-pair'))
     out,err,rc,caps,seconds=acquire(arg.evaluator,arg.sha256,arg.lock,doc,b)
     summary={'example':name,'input':custom.name if custom else answer['input'],
              'input_sha256':xx,'start_sha256':sha(b),'image_sha256':arg.sha256,
@@ -427,7 +427,7 @@ def main():
                 for answer in ([None] if a.input else ans):
                     inp=a.input if a.input else folder/answer['input']
                     x,_=read(inp,None if a.input else answer['sha256'])
-                    _,b,claim=make_start(t,row['kind'],x)
+                    _,b,claim=make_start(t,row['kind'],x,row.get('profile','a3b-pair'))
                     if a.records:(a.records/(row['name']+'-'+inp.stem+'.start.json')).write_bytes(b)
                     if a.json:print(json.dumps({'example':row['name'],'input':inp.name,'status':'PREPARED_NOT_RUN','start_sha256':sha(b),'expected_not_observed':None if a.input else answer['ending'],'paid_not_observed':None if a.input else answer['paid'],'claim':claim},ensure_ascii=True),flush=True)
                     else:print(row['name'],inp.name,'| not run')

@@ -1010,6 +1010,13 @@ static bool check_call(run *r,activation *f,size_t i) {
 bool a1_receive(run *r,activation *f,size_t j,const cell *pass) {
     cell *dest=f->cells+j;
     A1_GUARD(parameter_empty,if (dest->box) return fail(r,a1_cell_full(f->call,j));)
+#ifdef LOOM_A4
+    if (!j) {
+        if (r->called!=f->call || (r->handed && r->handed!=f->call)) return fail(r,"a definition entered for another call");
+        if (r->handed) f->origin=r->waiting;
+        r->handed=0;
+    }
+#endif
     *dest=*pass;
     ticket *t=r->im->tickets+dest->index;
 #ifdef LOOM_A3
@@ -1020,7 +1027,7 @@ bool a1_receive(run *r,activation *f,size_t j,const cell *pass) {
     return true;
 }
 bool a1_return(run *r,activation *f,size_t i) {
-    const node *s=r->im->nodes+f->call;
+    const node *s=r->im->nodes+A1_WAITING(f);
 #ifdef A1_PLANT_CP4
     cell *a=f->cells,*b=a+1;
     b->index=a->index; b->gen=a->gen;
@@ -1100,6 +1107,43 @@ bool a1_jump(run *r,activation *f,size_t i) {
     f->bound=r->prefix;
     return true;
 }
+#ifdef LOOM_A4
+/* A paid call of another definition in last place. The binders and the old formals are released, so the arguments are all that this frame still holds.
+   Give them to the caller's array, from which the next definition receives them as from any call, and which outlives this frame. As at a jump,
+   every check comes before the first move. The call's own set stays open until the next definition closes it, and the origin goes along, since the
+   value goes to the call that this frame was to answer. */
+bool a1_hand(run *r,activation *f,size_t i,cell *pass) {
+    const node *s=r->im->nodes+i;
+    const argument_set *own=find_set(r,f,i);
+    if (!own) return false;
+    if (r->handed) return fail(r,"a call handed over twice");
+    for (size_t j=0;j<s->arity;++j) {
+        const ticket *paid=owner(r,f,argument(r,f,s,j),r->im->nodes[s->args[j]].dest,"hand");
+        if (!paid) return false;
+        if (!paid->assigned || paid->ordinal!=r->im->positions[own->offset+j].ordinal) return argument_fault(r,j,"producer");
+    }
+    A1_GUARD(frame_empty,size_t left=0;
+        for (size_t k=0;k<r->im->capacity;++k) left+=r->im->tickets[k].box && r->im->tickets[k].activation==f->number;
+        if (left!=s->arity) return fail(r,"a frame handed over with a value");)
+    for (size_t j=0;j<s->arity;++j) {
+        cell *from=argument(r,f,s,j);
+        pass[j]=*from;
+        r->im->tickets[from->index].holder=pass+j;
+        *from=(cell){0};
+    }
+    r->waiting=f->origin;
+    r->handed=i;
+    return true;
+}
+/* The arguments of the call that waits go into the driver's array, and its other places are empty. It has room for the widest call of the group:
+   the check of the text counts that. As when a call is made, nobody reads the first array again, and a1_receive says who holds the value then.
+   No check and no memory. */
+void a1_carry(const run *r,size_t call,const cell *given,cell *pass,size_t room) {
+    for (size_t j=0;j<room;++j) pass[j]=j<r->im->nodes[call].arity?given[j]:(cell){0};
+}
+/* A driver that has no way for this site. The program's text can't reach it. */
+bool a1_lost(run *r) { return fail(r,"a call without its way"); }
+#endif
 #ifdef LOOM_A3
 #include "a1_rules.h"
 #endif

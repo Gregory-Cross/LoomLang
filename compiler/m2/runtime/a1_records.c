@@ -238,7 +238,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
     const activation *frame=f;
     for (;frame->caller;frame=frame->caller) frame->caller->inner=(activation *)frame;
     for (;;frame=frame->inner) {
-        const node *at=nodes+(frame==f?site:frame->inner->call);
+        const node *at=nodes+(frame==f?site:A1_WAITING(frame->inner));
 #else
     const activation *previous=NULL;
     while (previous!=f) {

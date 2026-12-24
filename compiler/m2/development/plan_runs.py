@@ -244,7 +244,8 @@ class Meaning(Account):
         super().__init__(document, grant, limit)
         self.program, self.open, self.activation = document["program"], [], 0
         self.frames = [dict(activation=None, names={}, done=[])]
-        self.result, self.from_arms, self.from_rules, self.nones = None, 0, 0, {}  # nones: the payment that stands for each analysis without a fitting case
+        self.result, self.from_arms, self.from_rules, self.handed, self.nones = None, 0, 0, 0, {}  # nones: the payment that stands for each analysis without a fitting case
+        self.hands = c.a2_subject.edition_name(document["context"]["descriptors"]["profile"]) == "E4"  # a call in last place needs no frame
         try:
             entry = self.program["entry"]
             _, first = self.pay("entry", entry + ".entry", None, [], self.given, False, pending([]))
@@ -257,17 +258,17 @@ class Meaning(Account):
         return [(f["activation"], holders([*f["names"].values(), *(x for done in f["done"] for x in done)])) for f in self.frames]
 
     def body(self, name, arguments):
-        definition = self.program["definitions"][name]
-        frame = dict(activation=self.activation, names={}, done=[])
+        frame = dict(activation=self.activation, names={}, done=[], root=len(self.frames) == 0)
         self.frames.append(frame)
         while True:
+            definition = self.program["definitions"][name]
             frame["names"] = {f"{name}.{p}": x for p, x in zip(definition["parameters"], arguments)}
             root = self.search(name, definition["rules"], arguments, frame) if "rules" in definition else definition["root"]
             value = self.term(name, root, frame, True)
             if type(value) is tuple:
                 self.frames.pop()
                 return value
-            arguments = value  # a list: the body goes on with these, for a call of itself in last place
+            name, *arguments = value  # a list: the frame goes on with this definition, for a call in last place
             frame["activation"] = self.activation
 
     def search(self, name, rules, arguments, frame):
@@ -313,14 +314,16 @@ class Meaning(Account):
             done.append(self.term(name, child, frame, False))
             self.open.pop()
         jumps = op == "call" and target == name and last  # "arm": in last place inside an arm
-        paid = self.pay(op, site, frame["activation"], done, None, op == "call" and not jumps and len(self.frames) == c.DEPTH, pending(self.open), tag)
+        hands = op == "call" and target != name and last and self.hands and not frame["root"]  # the first frame stays under such a call
+        paid = self.pay(op, site, frame["activation"], done, None, op == "call" and not (jumps or hands) and len(self.frames) == c.DEPTH, pending(self.open), tag)
         frame["done"].pop()
         if op != "call":
             return paid
         self.activation += 1
         self.from_arms += jumps == "arm"
         self.from_rules += bool(jumps) and "rules" in self.program["definitions"][name]
-        return done if jumps else (self.body(target, done)[0], paid[1])
+        self.handed += bool(hands)
+        return [target, *done] if jumps or hands else (self.body(target, done)[0], paid[1])
 
 
     def choose(self, name, site, form, frame, last):
@@ -384,9 +387,9 @@ LINES = [(kind, re.compile(pattern)) for kind, pattern in (
     ("release projection", r"if\(!a1_release\(r,&f,SIZE_MAX,false\)\) return M1_INVALID;"),
     ("release", rf"if\(!a1_release\(r,&f,(\d+),false\)\) return {BAD};"),
     ("sweep", rf"for\(size_t i=(\d+);i-->0;\) if\(!a1_release\(r,&f,i,true\)\) return {BAD};"),
-    ("copy", r"\{ cell pass\[(\d+)\]=\{([^{}]+(?:,\{NULL,0,0\})?)\};"), ("clear", r"frame\[(\d+)\]=\(cell\)\{0\};"),
+    ("copy", r"\{ cell pass\[(\d+)\]=\{([^{}]+(?:,\{NULL,0,0\})*)\};"), ("hand", r"if\(!a1_hand\(r,&f,(\d+),pass\)\) goto stop;"), ("clear", r"frame\[(\d+)\]=\(cell\)\{0\};"),
     ("clear by the spare", r"frame\[(\d+)\]=pass\[(\d+)\];"),
-    ("invoke", r"if\(!definition_(\d+)\(r,&f,(\d+),pass\)\) goto stop; \}"),
+    ("invoke", r"if\(!(definition|group)_(\d+)\(r,&f,(\d+),pass\)\) goto stop; \}"),
     ("frame", r"cell frame\[(\d+)\]=\{0\};(?: activation f=\{\.cells=frame\};)?"),
     ("close", r"a1_close\(r,&f\);"), ("goto", "goto body;"), ("body", "body:"), ("stop", "stop:"), ("abandon", r"a1_abandon\(r,&f\);"),
     ("done", "return (?:true|M1_DONE);"), ("stopped", r"return (?:false|a1_project\(r\)\?M1_DONE:M1_INCOMPLETE);"),
@@ -399,6 +402,9 @@ LINES = [(kind, re.compile(pattern)) for kind, pattern in (
 # The printer for a single tree of E1 has these two steps in one line.
 JOINED = re.compile(r"if\(!a1_move\(r,&f,(\d+)\) \|\| !a1_release\(r,&f,(\d+),false\)\) return M1_INVALID;")
 FUNCTION = re.compile(r"\nstatic __attribute__\(\((?:noinline\)\) m1_status (root)|noinline,unused\)\) bool definition_(\d+))\([^\n]*\) \{\n(.*?)\n\}(?=\n(?:static|m1_status|const) )", re.S)
+DRIVER = re.compile(r"\nstatic __attribute__\(\(noinline,unused\)\) bool group_(\d+)\(run \*r,activation \*caller,size_t call,cell \*given\) \{\ncell pass\[(\d+)\];\na1_carry\(r,call,given,pass,(\d+)\);\ndo \{\n(.*?)\nelse return a1_lost\(r\);\n"
+                    r"\} while\(\(call=r->handed\)\);\nreturn true; \}(?=\nstatic )", re.S)
+WAY = re.compile(r"(?:else )?if\(call==(\d+)\) \{ if\(!definition_(\d+)\(r,caller,(\d+),pass\)\) return false; \}")
 Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children tag arms heads first")
 
 
@@ -409,7 +415,7 @@ def read_line(line):
         if found := pattern.fullmatch(line):
             if kind == "copy":
                 cells = tuple(int(x) for x in re.findall(r"frame\[(\d+)\]", found[2]))
-                return [(kind, (int(found[1]) - ("NULL" in found[2]), cells))]
+                return [(kind, (int(found[1]), int(found[1]) - found[2].count("NULL"), cells))]
             return [(kind, tuple(int(x) if x.isdigit() else x for x in found.groups()))]
     raise ValueError("unknown line " + line)
 
@@ -468,8 +474,14 @@ def read_plan(source):
             c.require(len(heads[columns[19]]) == tag[0] * tag[1] and tag[1] == len(children), "unknown heads " + line)
         rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children, tag, branches, heads[columns[19]] if op == "rules" else (), first[len(rows)] if first else len(rows)))
     bodies = {found[1] or int(found[2]): [step for line in found[3].split("\n") for step in read_line(line)] for found in FUNCTION.finditer(text)}
+    for found in DRIVER.finditer(text):  # by site: the definition that it calls, with the site's own number
+        ways = [WAY.fullmatch(line) for line in found[4].split("\n")]
+        c.require(found[2] == found[3], "room of a driver")
+        c.require(all(way and way[1] == way[3] for way in ways) and len({way[1] for way in ways}) == len(ways), "unknown driver")
+        bodies["group", int(found[1])] = {**{int(way[1]): int(way[2]) for way in ways}, "room": int(found[2])}
+    c.require(text.count("bool group_") == sum(type(name) is tuple for name in bodies), "unknown driver")
     size = lambda name: int((re.search(rf"^{name} loom_a1_\w+\[(\d+)\]", text, re.M) or [0, 0])[1])
-    c.require("root" in bodies and len(bodies) - 1 == len(set(re.findall(r"definition_(\d+)\(run \*r", text))), "unknown function")
+    c.require("root" in bodies and sum(type(name) is int for name in bodies) == len(set(re.findall(r"definition_(\d+)\(run \*r", text))), "unknown function")
     return rows, bodies, (size("ticket"), size("argument_set"), size("producer"), size("open_subject"))
 
 
@@ -487,6 +499,7 @@ class Plan(Account):
         self.steps = Counter() if steps is None else steps
         self.walked = set()  # the steps by body and place, and the rows
         self.frames, self.sets, self.holders, self.activation, self.projection, self.result = [], [], 0, 0, None, None
+        self.over = None  # a call that is handed over: its site, its arguments, and the activation that paid it
         done = self.call("root", None, 0, ())
         if self.holders or self.sets or self.projection or done == bool(self.axis):
             raise Fault(f"left: {self.holders} holders, {len(self.sets)} sets")
@@ -621,9 +634,25 @@ class Plan(Account):
                 raise Fault("no ticket for the variable of a head")
         return path
 
-    def call(self, name, caller, site, given):
-        """One function. True after its normal end, False after a cut. `site` and `payment` are those of the call."""
-        code, at, payment, handed, returned, path = self.bodies[name], 0, self.prefix, None, False, None
+    def driven(self, name, caller, site, given):
+        """The calls of a driver. The value goes to the first site, as if that call had paid it. The driver's array has `room` places."""
+        first, setter = (site, self.prefix), caller["activation"]
+        while True:
+            if site not in self.bodies[name]:
+                raise Fault("a call without its way")
+            if not self.call(self.bodies[name][site], caller, site, given, first, setter):
+                return False
+            if not self.over:
+                return True
+            (site, given, setter), self.over = self.over, None
+            if len(given) > self.bodies[name]["room"]:
+                raise Fault("more arguments than places")
+
+    def call(self, name, caller, site, given, first=None, setter=None):
+        """One function. True after its normal end, False after a cut. `site` is that of the call, and `first` the site and the payment that get the
+        value, if that is another call. `setter` is the activation that opened the set of the arguments."""
+        code, at, handed, returned, path = self.bodies[name], 0, None, False, None
+        first = first or (site, self.prefix)
         frame = dict(cells=(), activation=self.activation if caller else None, site=0)
         self.frames.append(frame)
         while True:
@@ -667,29 +696,34 @@ class Plan(Account):
                 self.put(frame, self.rows[i].binding, self.take(frame, self.rows[self.rows[i].children[0]].cell, "bind"))
             elif kind == "return":
                 holder = self.take(frame, i, "return")
-                holder[1:] = payment, caller["activation"], False
-                self.put(caller, self.rows[site].cell, holder)
+                holder[1:] = first[1], caller["activation"], False
+                self.put(caller, self.rows[first[0]].cell, holder)
                 returned = True
             elif kind == "jump":
                 for j, k in enumerate(self.rows[i].children):
                     holder = self.take(frame, self.rows[k].cell, "jump")
                     self.put(frame, j, holder)
                     holder[2] = self.activation
-                self.shut(frame, i)
+                self.shut(frame["activation"], i)
                 frame["activation"] = self.activation
+            elif kind == "hand":
+                if self.rows[i].op != "call" or not all(self.look(frame, self.rows[k].cell, "hand")[3] for k in self.rows[i].children):
+                    raise Fault("hand over without a call")
+                self.over = i, [self.take(frame, self.rows[k].cell, "hand") for k in self.rows[i].children], frame["activation"]
+                returned = True
             elif kind == "receive":
                 if numbers[1] >= len(given):
                     raise Fault("receive")
                 self.put(frame, numbers[0], given[numbers[1]])
                 given[numbers[1]][2] = frame["activation"]
             elif kind == "close":
-                self.shut(caller, site)
+                self.shut(caller["activation"] if setter is None else setter, site)
             elif kind == "release":
                 self.take(frame, i, "release")
                 self.holders -= 1
             elif kind == "copy":
                 handed = [self.look(frame, k, "argument") for k in i]
-                if numbers[0] != len(handed):
+                if numbers[1] != len(handed):
                     raise Fault("width of the transfer")
             elif kind == "clear by the spare":
                 if i != len(handed):
@@ -698,7 +732,7 @@ class Plan(Account):
             elif kind == "clear":
                 frame["cells"][i] = None
             elif kind == "invoke":
-                if self.rows[i].op != "call" or not self.call(numbers[0], frame, i, handed):
+                if self.rows[i].op != "call" or not (self.driven(numbers[:2], frame, i, handed) if numbers[0] == "group" else self.call(numbers[1], frame, i, handed)):
                     at = code.index(("stop", ()))
             elif kind == "goto":
                 at = code.index(("body", ()))
@@ -729,8 +763,8 @@ class Plan(Account):
             else:
                 c.require(kind in ("nothing", "body", "stop", "paths end"), "unknown step " + kind)
 
-    def shut(self, frame, site):
-        if self.sets[-1:] != [(frame["activation"], site, self.rows[site].arity)]:
+    def shut(self, activation, site):
+        if self.sets[-1:] != [(activation, site, self.rows[site].arity)]:
             raise Fault("another argument set")
         self.sets.pop()
 
@@ -822,6 +856,7 @@ class Reached:
         self.lines.update("select " + (x[5] if type(x[5]) is str else "arm") if x[1] == "select" else "rule %s" % ("later" if x[4] else 0) if x[1] == "rule" else x[1] for x in meaning.lines)
         self.steps["jump out of an arm"] += meaning.from_arms
         self.steps["jump out of a rule"] += meaning.from_rules
+        self.steps["handed over"] += meaning.handed
         self.lines["cut with %s open" % min(len(meaning.subjects), 2)] += bool(meaning.axis and meaning.subjects)
 
 
@@ -843,7 +878,7 @@ def never(reached):
               for child in every if (op, position, child) not in reached.places]
     lines += [f"{child} at both positions of {op}" for op in SHARING for child in (*LATER, *OF_E4) if (op, child) not in reached.shared]
     lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "rule 0", "rule later", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
-    lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "jump out of a rule", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
+    lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "jump out of a rule", "handed over", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
     return lines
 
 
@@ -1436,7 +1471,7 @@ SEEN = {
     "a head's place asks for something else": {"cells": 4, "fault": 13, "nothing": 29, "record": 14},
     "a head's variable in another cell": {"fault": 31, "nothing": 18},
     "a counter of its own": {"record": 36},
-    "E4: a step left out": {"cells": 2, "fault": 328, "nothing": 55, "record": 15},
+    "E4: a step left out": {"cells": 2, "fault": 329, "nothing": 54, "record": 15},
     "E4: two steps exchanged": {"cells": 30, "fault": 174, "nothing": 166, "record": 10},
     "E4: a release one step late": {"cells": 68},
     "E4: another operation": {"fault": 278, "nothing": 2, "record": 70},

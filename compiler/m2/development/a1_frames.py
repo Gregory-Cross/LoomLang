@@ -5,11 +5,12 @@ NEW_DIR is a fresh absolute path.
 
 Parts:
   generated  which functions are printed, and so in the image, and what each calls, in order
+  handed     the calls that the manifest names as handed over (E4)
   bound      the largest chain of frames, and its refusals
   finish     the bundler with measured frames: B, the fill, and every refusal
   fill       the printed fill before each call: the printer's check refuses it missing, doubled or misplaced
   compare    check_image.planned_frames and planned_bound on constructed records
-  jumps      check_image.planned_jumps on constructed functions: which site jumps, which calls, and every way into the head (A-1c, A-3b)
+  jumps      check_image.planned_jumps on constructed functions: which site jumps, which calls, and every way into the head (A-1c, A-3b), and the drivers (E4)
   changed    one call of an image removed or sent elsewhere: each gives the refusal derived for it, also where B stays
   reserve    check_image.planned_reserve: the bound, the fill and the margin within the image's stack
   entry      check_image.main calls all three, and the receipt keeps the stack numbers
@@ -116,6 +117,22 @@ def generated(report):
     report("rules, releases before a jump", got == [None, 24, [[7, [2, 1, 0]], [14, [5, 4, 3, 2, 1, 0]], [17, [4, 3, 2, 1, 0]], [22, [1, 0]]]], observed=got)
 
 
+def handed(report):
+    """E4: the manifest names each call that is handed over, by its function, its site there, its name in the program and the definition called."""
+    one, two = "definition_1", "definition_2"
+    starts = {row["name"]: row["start"] for row in json.loads((HERE / "a1_hand.json").read_bytes())}
+    older = json.loads(json.dumps(starts["pass-on"]))
+    older["context"]["descriptors"]["profile"] = "a3b-pair"
+    for name, start, want in (
+            ("two that hand over", starts["pass-on"], [[one, 17, "f.n8", "g"], [two, 23, "g.n0", "f"]]),
+            ("the entry makes its last call as root", starts["entry-in-it"], [["definition_0", 8, "d.n4", "f"], ["definition_0", 11, "d.n9", "h"], [one, 17, "f.n4", "d"]]),
+            ("the same program in E3", older, None)):
+        raw = encode(start)
+        frames = {f: 304 for f in A.generated(raw)}
+        meta = A.finish(raw, "production", None, frames, 0)[1]
+        report(name + ", in the manifest", meta.get("hands") == want, observed=meta.get("hands"))
+
+
 def bound(report):
     called = dict(root={"a", "b"}, a={"c"}, b=set(), c=set())
     for name, frames, want in (
@@ -136,6 +153,15 @@ def bound(report):
         total, walk = A.stack_walk(frames, called)
         report(name, total == want == sum(frames[f] for f in walk) and len(walk) <= 64 and walk[0] == "root"
                and all(b in called[a] for a, b in zip(walk, walk[1:])), observed=[total, len(walk)])
+    # A driver stands between a call and the definition that has the frame. It adds its own bytes, the largest member counts, and it is no layer.
+    frames = dict(root=8, definition_1=16, definition_2=40, definition_3=24, group_1=4)
+    called = dict(root=["group_1"], definition_1=[], definition_2=["group_1"], definition_3=[], group_1=["definition_1", "definition_2", "definition_3"])
+    total, walk = A.stack_walk(frames, called)
+    report("a cycle through a driver", total == 8 + 63 * (4 + 40) == sum(frames[f] for f in walk) and sum(f != "group_1" for f in walk) == 64, observed=[total, len(walk)])
+    # The member with the largest frame ends the chain, and a smaller one goes on: so it is the sum that counts.
+    called.update(definition_2=[], definition_3=["group_1"])
+    total, walk = A.stack_walk(frames, called)
+    report("a cycle through the smaller member", total == 8 + 62 * (4 + 24) + 4 + 40 == sum(frames[f] for f in walk), observed=[total, len(walk)])
     refusal = outcome(lambda: A.stack_bound(dict(root=8, a=2**58), dict(root=["a"], a=["a"])))
     report("a cycle past the limit", refusal == "stack bound overflow at a", observed=refusal)
 
@@ -260,7 +286,7 @@ def reserved(size):
 
 
 HELPERS = {name: [100000 + 100 * i, 100100 + 100 * i] for i, name in enumerate(("a1_step", "a1_open", "a1_receive", "a1_close", "a1_tail", "a1_jump", "a1_enter", "a1_match", "a1_select",
-                                                                            "a1_return", "a1_release", "a1_abandon", "a1_project", "fill"))}
+                                                                            "a1_return", "a1_release", "a1_abandon", "a1_project", "fill", "a1_hand", "a1_carry", "a1_lost", "a1_bind", "a1_move"))}
 
 
 def record(frames, *calls, reserve=2 << 20):
@@ -336,7 +362,7 @@ def listing(name, *lines):
 
 
 def jumps(report):
-    def ask(name, lines, sites, parameters=1, manifest=None, changed=None, ends="\n", releases=None, plant=None, match=None):
+    def ask(name, lines, sites, parameters=1, manifest=None, changed=None, ends="\n", releases=None, plant=None, match=None, hands=()):
         """The verdict on one function whose program has these sites. changed: the edges of the image, if they aren't the text's.
         releases: the cells that go before each jump, if they aren't cell 0, and none at site 7."""
         text = listing(name, *lines)
@@ -344,7 +370,7 @@ def jumps(report):
         targets = {"memset": 9000, "*%rax": 9100, "__mingw_fprintf": 9200, "memcpy": 9300, **{k: v[0] for k, v in HELPERS.items()}, **{k: v[0] for k, v in spans.items()}}
         edges = [dict(rva=i, operation="call", target_rva=targets[x.split("\t")[2]]) for i, x in enumerate(text.splitlines()) if x.startswith("\tcall\t")]
         made = dict(owned_assembly={"program.o": dict(functions=spans, control_edges=changed(edges) if changed else edges), "m1_runtime.o": dict(functions=HELPERS)})
-        plan = dict(parameters=parameters, jumps=sites[0], calls=sites[1], match=match, releases=releases or [[site, [0] if site != 7 else []] for site in sites[0]])
+        plan = dict(parameters=parameters, jumps=sites[0], calls=sites[1], match=match, hands=list(hands), releases=releases or [[site, [0] if site != 7 else []] for site in sites[0]])
         planned = [name] if sites[0] else []
         got = outcome(lambda: CI.planned_jumps(dict(a1=dict(plant=plant)), dict(jumps=planned if manifest is None else manifest), made,
                                                ("x:\n" + text + listing("definition_2", "ret")).replace("\n", ends), {name: plan}))
@@ -355,7 +381,7 @@ def jumps(report):
         i = lines.index(old)
         return [*lines[:i], *new, *lines[i + 1:]]
     # A branch: site 4 calls definition 2 and goes on, site 8 jumps, and the other way returns.
-    stop = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "call a1_abandon", "ret"]
+    stop = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "call a1_abandon", "movl $0, %eax", "ret"]
     turn = ["?a1_tail 8", "movl $0, %r8d", "?a1_release", "?a1_jump 8", "jmp .L5"]
     work = ["?a1_enter 9", "?a1_step 3", "movl $9, %r8d", "call a1_select", "cmpl $0, %eax", "jne .L6", "?a1_step 4", "?definition_2 4", *turn, ".L6:", "?a1_step 5", "?a1_return 9", "ret"]
     one = ["?a1_receive", "call a1_close", ".L5:", *work, *stop]
@@ -383,6 +409,16 @@ def jumps(report):
     around = "testl %ebx, %ebx", "jne .L2"
     # What an image with a planted fault prints
     line = "call *%rax", "call __mingw_fprintf"
+    # A call that is handed over, and a driver as GCC writes it without optimisation
+    given = dict(releases=[[8, [0]]], hands=[8])
+    over = ["?a1_receive", "call a1_close", ".L2:", "?a1_step 3", "?a1_tail 8", "movl $0, %r8d", "?a1_release", "?a1_hand 8", "movl $1, %eax", "jmp .L4", *stop[:-1], ".L4:", "ret"]
+    driver = ["movq %r8, 32(%rbp)", "call a1_carry", ".L5:", "cmpq $4, 32(%rbp)", "jne .L6", "movl $4, %r8d", "call definition_2", "xorl $1, %eax", "testb %al, %al", "je .L7", "movl $0, %eax", "jmp .L8",
+              ".L6:", "call a1_lost", "jmp .L8", ".L7:", "movq 144(%rcx), %rax", "movq %rax, 32(%rbp)", "cmpq $0, 32(%rbp)", "jne .L5", "movl $1, %eax", ".L8:", "ret"]
+    turned = put(driver, "jne .L5", "je .L3", "jmp .L5", ".L3:")
+    carry, answer, early, unread, driven = "carry of a driver", "answer at the end", "end before the transfer", "answer of a helper", ([], planned[1])
+    gone_on = "call after a refusal"
+    unheard = lambda call: ["movl $%s, %%r8d" % call.split()[-1]] * (" " in call) + ["call " + call.split()[0], "testb %al, %al", "je .L3", ".L3:"]  # goes on after a yes and after a no
+    past, ended = ("testq %rcx, %rcx", "je .L5"), ("cmpq $0, 32(%rbp)", "je .L3")
     for name, got, want in (
             ("a definition with a call and a jump", ask("definition_1", one, planned), None),
             ("the entry function", ask("root", root, planned), None),
@@ -462,15 +498,15 @@ def jumps(report):
             ("a release before a jump without a number", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "movq %rbx, %r8", "?a1_release", *first[2:]), planned, **freed), order),
             ("another release before a jump, without a number", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", *first, "movq %rbx, %r8", "?a1_release"), planned, **freed), order),
             ("one of two ways to a jump releases less", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "testl %ebx, %ebx", "jne .L3", *first[:2], ".L3:", *first[2:]), planned, **freed), order),
-            ("a call that has not paid", ask("definition_1", put(one, "?a1_step 4"), planned), "calls that have not paid"),
-            ("a call that paid for another site", ask("definition_1", put(one, "?a1_step 4", "?a1_step 3"), planned), "calls that have not paid"),
-            ("a call that pays on one of two ways", ask("definition_1", put(one, "?a1_step 4", "testl %ebx, %ebx", "jne .L3", "?a1_step 4", ".L3:"), planned), "calls that have not paid"),
-            ("a call with another helper after its payment", ask("definition_1", put(one, "?definition_2 4", "movl $0, %r8d", "?a1_release", "?definition_2 4"), planned), "calls that have not paid"),
+            ("a call that has not paid", ask("definition_1", put(one, "?a1_step 4"), planned), "a call and its payment"),
+            ("a call that paid for another site", ask("definition_1", put(one, "?a1_step 4", "?a1_step 3"), planned), "a call and its payment"),
+            ("a call that pays on one of two ways", ask("definition_1", put(one, "?a1_step 4", "testl %ebx, %ebx", "jne .L3", "?a1_step 4", ".L3:"), planned), "a call and its payment"),
+            ("a call with another helper after its payment", ask("definition_1", put(one, "?definition_2 4", "movl $0, %r8d", "?a1_release", "?definition_2 4"), planned), "a call and its payment"),
             ("a line printed after the payment", ask("definition_1", put(one, "?definition_2 4", *line, "?definition_2 4"), planned, plant="A9"), None),
             ("a line printed after the cleanup", ask("definition_1", put(one, "call a1_abandon", *line, "call a1_abandon"), planned, plant="A9"), None),
             ("a line printed in a branch", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *line), planned, plant="A9"), None),
             ("a line printed without a planted fault", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *line), planned), "calls of the assembly"),
-            ("a refused transfer goes back into the body", ask("definition_1", put(put(one, "?a1_step 4", ".L2:", "?a1_step 4"), "?a1_jump 8", "movl $8, %r8d", "call a1_jump", "testb %al, %al", "je .L2"), planned), "other way back"),
+            ("a refused transfer goes back into the body", ask("definition_1", put(put(one, "?a1_step 4", ".L2:", "?a1_step 4"), "?a1_jump 8", "movl $8, %r8d", "call a1_jump", "testb %al, %al", "je .L2"), planned), "call after a refusal"),
             ("another call of the C library", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "call memcpy"), planned), "calls of the assembly"),
             ("a printed line for a step", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "call memset"), planned, changed=lambda e: [dict(x, target_rva=HELPERS["a1_step"][0]) if x["target_rva"] == 9000 else x for x in e]), "calls of the assembly"),
             ("a call of the fill after the payment", ask("definition_1", put(one, "?definition_2 4", "call fill", "?definition_2 4"), planned), None),
@@ -478,7 +514,7 @@ def jumps(report):
             ("a function without its cleanup", ask("definition_1", put(put(one, "jne .L7"), "call a1_release", "nop"), planned), "releases without a number"),
             ("a cleanup of one cell", ask("definition_1", put(one, "jne .L7", "nop"), planned), "releases without a number"),
             ("a cleanup that is no loop", ask("definition_1", put(put(one, "jmp .L8"), "jne .L7", "nop"), planned), "cleanup without a loop"),
-            ("a release after the cleanup", ask("definition_1", put(one, "call a1_abandon", "call a1_abandon", "movl $0, %r8d", "call a1_release"), planned), "call after the cleanup"),
+            ("a release after the cleanup", ask("definition_1", put(one, "call a1_abandon", "call a1_abandon", "movl $0, %r8d", "call a1_release"), planned), gone_on),
             ("the projection released after the cleanup", ask("root", put(root, "call a1_abandon", "call a1_abandon", "movq $-1, %r8", "call a1_release", "call a1_project"), planned), None),
             ("the projection released in the cleanup", ask("root", put(root, "movq %rbx, %r8", "movq $-1, %r8", "call a1_release", "movq %rbx, %r8"), planned), "other way back"),
             ("a jump that takes more stack", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "subq $16, %rsp"), planned), "stack pointer inside the body"),
@@ -494,7 +530,43 @@ def jumps(report):
             ("a manifest without the jump", ask("definition_1", one, planned, manifest=[]), "planned jumps"),
             ("a manifest with a jump too many", ask("definition_1", plain, ([], planned[1]), manifest=["definition_1"]), "planned jumps"),
             ("a jump out of the function", ask("definition_1", put(one, "jmp .L5", "jmp a1_step"), planned), "jump to no label of the function"),
-            ("no end", ask("definition_1", one[:-1], planned), "end without a return")):
+            ("no end", ask("definition_1", one[:-1], planned), "end without a return"),
+            ("a call that is handed over", ask("definition_1", over, ([], []), **given), None),
+            ("a paid call that ends the function on one of two ways", ask("definition_1", put(over, "?a1_tail 8", "?a1_tail 8", "movl $1, %eax", "testl %ebx, %ebx", "jne .L4"), ([], []), **given), early),
+            ("the same after the release", ask("definition_1", put(over, "?a1_hand 8", "testl %ebx, %ebx", "jne .L4", "?a1_hand 8"), ([], []), **given), early),
+            ("a refused payment that hands over", ask("definition_1", put(over, "?a1_tail 8", *unheard("a1_tail 8")), ([], []), **given), gone_on),
+            ("a refused release that hands over", ask("definition_1", put(over, "?a1_release", *unheard("a1_release")), ([], []), **given), gone_on),
+            ("a refused payment that jumps", ask("definition_1", put(one, "?a1_tail 8", *unheard("a1_tail 8")), planned), gone_on),
+            ("a call that is also made when its payment is refused", ask("definition_1", put(one, "?a1_step 4", *unheard("a1_step 4")), planned), gone_on),
+            ("a refused call that goes on", ask("definition_1", put(one, "?definition_2 4", *unheard("definition_2 4")), planned), gone_on),
+            ("a paid call that the function does not make on one of two ways", ask("definition_1", put(one, "?a1_step 4", "?a1_step 4", *around, "movl $1, %eax", "ret", ".L2:"), planned), "end before a paid call"),
+            ("a paid call that another step follows on one of two ways", ask("definition_1", put(one, "?a1_step 4", "?a1_step 4", "testl %ebx, %ebx", "jne .L6"), planned), "a call and its payment"),
+            ("a refused step of an analysis that goes on", ask("definition_1", put(one, "?a1_enter 9", *unheard("a1_enter 9")), planned), gone_on),
+            *(("a refused %s that goes on" % h, ask("definition_1", put(one, "?a1_step 5", *unheard(h + " 5"), "?a1_step 5"), planned), gone_on) for h in ("a1_open", "a1_bind", "a1_move")),
+            ("a refused argument that goes on", ask("definition_1", put(one, "?a1_receive", *unheard("a1_receive")), planned), gone_on),
+            ("a refused release in the body that goes on", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *unheard("a1_release 4")), planned), gone_on),
+            ("a refused step of the entry function before a release", ask("root", put(root, "?a1_return 9", *unheard("a1_return 9"), "?a1_release 0"), planned), gone_on),
+            ("a definition that says yes after a refusal", ask("definition_1", put(one, "movl $0, %eax", "movl $1, %eax"), planned), answer),
+            ("a refusal without its answer in a definition, on one of two ways", ask("definition_1", put(one, "movl $0, %eax", *around, "movl $0, %eax", ".L2:"), planned), answer),
+            ("a paid call that goes to the cleanup without a refusal", ask("definition_1", put(over, "?a1_hand 8", "testl %ebx, %ebx", "jne .L9", "?a1_hand 8"), ([], []), **given), unread),
+            ("a paid jump that goes to the cleanup without a refusal", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "testl %ebx, %ebx", "jne .L9"), planned), unread),
+            ("a refused hand over goes back into the body", ask("definition_1", put(over, "?a1_hand 8", "movl $8, %r8d", "call a1_hand", "testb %al, %al", "je .L2"), ([], []), **given), "call after a refusal"),
+            ("no end after the hand over", ask("definition_1", put(over, "movl $1, %eax", ".L3:", "testl %ebx, %ebx", "jne .L3", "movl $1, %eax"), ([], []), **given), "way without an end"),
+            ("a driver", ask("group_1", driver, driven), None),
+            ("a driver with two ways that meet again", ask("group_1", put(driver, ".L5:", ".L5:", "testb %cl, %cl", "je .L2", "nop", ".L2:"), driven), None),
+            ("a driver that tests its end the other way", ask("group_1", turned, driven), None),
+            ("a driver without the carry", ask("group_1", put(driver, "call a1_carry"), driven), carry),
+            ("the carry twice", ask("group_1", put(driver, "call a1_carry", "call a1_carry", "call a1_carry"), driven), carry),
+            ("the carry at each turn", ask("group_1", put(put(driver, ".L5:"), "call a1_carry", ".L5:", "call a1_carry"), driven), carry),
+            ("one of two ways goes past the carry", ask("group_1", put(driver, "call a1_carry", *past, "call a1_carry"), driven), carry),
+            ("a way past the carry to a1_lost", ask("group_1", put(driver, "call a1_carry", *past[:1], "je .L6", "call a1_carry"), driven), carry),
+            ("a way past the carry to the end", ask("group_1", put(turned, "call a1_carry", *ended, "call a1_carry"), driven), carry),
+            ("the carry on each of two ways", ask("group_1", put(driver, "call a1_carry", "testq %rcx, %rcx", "je .L2", "call a1_carry", "jmp .L5", ".L2:", "call a1_carry"), driven), None),
+            ("a refusal that may never end", ask("group_1", put(driver, "movl $0, %eax", ".L2:", "testq %rcx, %rcx", "jne .L2", "movl $0, %eax"), driven), "way without an end"),
+            ("a refusal without its answer on one of two ways", ask("group_1", put(driver, "movl $0, %eax", "testq %rcx, %rcx", "jne .L8", "movl $0, %eax"), driven), answer),
+            ("the answer of a1_lost written over", ask("group_1", put(driver, "call a1_lost", "call a1_lost", "movl $1, %eax"), driven), answer),
+            ("a driver that says no at its end", ask("group_1", put(driver, "movl $1, %eax", "movl $0, %eax"), driven), answer),
+            ("the same after the other test", ask("group_1", put(turned, "movl $1, %eax", "movl $0, %eax"), driven), answer)):
         report(name, got == want, observed=got)
 
 
@@ -593,7 +665,7 @@ def reserve(report):
         report(name, got == want, observed=got)
 
 
-STOP = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "ret"]
+STOP = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "movl $0, %eax", "ret"]
 TEXT = "".join(listing(name, *lines, *STOP) for name, lines in dict(root=["?a1_step 2", "?definition_1 2"], definition_1=["?a1_step 4", "?definition_2 4"], definition_2=["?a1_step 5"]).items()).encode()
 
 
@@ -608,6 +680,7 @@ def entry(report, root):
             ("a wrong bound", dict(sound, B=336), least, (1, "MISMATCH", "planned stack bound")),
             ("a wrong call", dict(sound, calls=dict(CHAINED, root=["definition_1"] * 2)), least, (1, "MISMATCH", "planned calls")),
             ("a missing jump", dict(sound, jumps=["root"]), least, (1, "MISMATCH", "planned jumps")),
+            ("a call that isn't handed over", dict(sound, hands=[["definition_1", 4, "d1.c0", "d2"]]), least, (1, "MISMATCH", "planned calls handed over")),
             ("a short reserve", sound, least - 1, (1, "INCOMPLETE", "stack reserve"))):
         image = record(SIZES, *((f, "call", g) for f, own in (("a1_root", ["root"]), ("root", ["a1_step", "definition_1", "a1_release"]),
                                                               ("definition_1", ["a1_step", "definition_2", "a1_release"]), ("definition_2", ["a1_step", "a1_release"])) for g in own), reserve=size)
@@ -711,7 +784,7 @@ def main(argv):
             if not ok:
                 result["failed"].append(name + "/" + case)
         return report
-    for act in (generated, bound, deepest, finish, fill, compare, jumps, changed, reserve):
+    for act in (generated, handed, bound, deepest, finish, fill, compare, jumps, changed, reserve):
         act(part(act.__name__))
     entry(part("entry"), root)
     options(part("options"), root)

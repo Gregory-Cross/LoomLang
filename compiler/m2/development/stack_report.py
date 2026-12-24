@@ -13,7 +13,7 @@ import tempfile
 import c_forms
 
 ROW = re.compile(r"[^\t]*:\d+:\d+:(\w+)\t(\d+)\t([\w,]+)")
-GENERATED = re.compile(r"root|definition_\d+|fill")
+GENERATED = re.compile(r"root|definition_\d+|group_\d+|fill")
 
 
 def rows(text):

@@ -1,0 +1,493 @@
+{
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "w"
+        ],
+        "root": "go",
+        "sites": {
+          "go": [
+            "call",
+            "rest0",
+            [
+              "word",
+              "start"
+            ]
+          ],
+          "word": [
+            "local",
+            "main.w"
+          ],
+          "start": [
+            "literal",
+            "zero"
+          ]
+        }
+      },
+      "rest0": {
+        "parameters": [
+          "w",
+          "i"
+        ],
+        "root": "look",
+        "sites": {
+          "look": [
+            "case_of",
+            "left",
+            "order",
+            [
+              [
+                0,
+                "read"
+              ]
+            ],
+            "end"
+          ],
+          "left": [
+            "prim",
+            "compare",
+            [
+              "i1",
+              "size"
+            ]
+          ],
+          "i1": [
+            "local",
+            "rest0.i"
+          ],
+          "size": [
+            "length",
+            "w1"
+          ],
+          "w1": [
+            "local",
+            "rest0.w"
+          ],
+          "end": [
+            "literal",
+            "yes"
+          ],
+          "read": [
+            "case_of",
+            "which",
+            "order",
+            [
+              [
+                0,
+                "zero"
+              ],
+              [
+                1,
+                "one"
+              ]
+            ],
+            "other"
+          ],
+          "which": [
+            "prim",
+            "compare",
+            [
+              "digit",
+              "unit"
+            ]
+          ],
+          "digit": [
+            "get",
+            "w2",
+            "i2"
+          ],
+          "w2": [
+            "local",
+            "rest0.w"
+          ],
+          "i2": [
+            "local",
+            "rest0.i"
+          ],
+          "unit": [
+            "literal",
+            "one"
+          ],
+          "zero": [
+            "call",
+            "rest0",
+            [
+              "zero_word",
+              "zero_next"
+            ]
+          ],
+          "zero_word": [
+            "local",
+            "rest0.w"
+          ],
+          "zero_next": [
+            "prim",
+            "add",
+            [
+              "zero_i",
+              "zero_1"
+            ]
+          ],
+          "zero_i": [
+            "local",
+            "rest0.i"
+          ],
+          "zero_1": [
+            "literal",
+            "one"
+          ],
+          "one": [
+            "call",
+            "rest1",
+            [
+              "one_word",
+              "one_next"
+            ]
+          ],
+          "one_word": [
+            "local",
+            "rest0.w"
+          ],
+          "one_next": [
+            "prim",
+            "add",
+            [
+              "one_i",
+              "one_1"
+            ]
+          ],
+          "one_i": [
+            "local",
+            "rest0.i"
+          ],
+          "one_1": [
+            "literal",
+            "one"
+          ],
+          "other": [
+            "literal",
+            "no"
+          ]
+        }
+      },
+      "rest1": {
+        "parameters": [
+          "w",
+          "i"
+        ],
+        "root": "look",
+        "sites": {
+          "look": [
+            "case_of",
+            "left",
+            "order",
+            [
+              [
+                0,
+                "read"
+              ]
+            ],
+            "end"
+          ],
+          "left": [
+            "prim",
+            "compare",
+            [
+              "i1",
+              "size"
+            ]
+          ],
+          "i1": [
+            "local",
+            "rest1.i"
+          ],
+          "size": [
+            "length",
+            "w1"
+          ],
+          "w1": [
+            "local",
+            "rest1.w"
+          ],
+          "end": [
+            "literal",
+            "no"
+          ],
+          "read": [
+            "case_of",
+            "which",
+            "order",
+            [
+              [
+                0,
+                "zero"
+              ],
+              [
+                1,
+                "one"
+              ]
+            ],
+            "other"
+          ],
+          "which": [
+            "prim",
+            "compare",
+            [
+              "digit",
+              "unit"
+            ]
+          ],
+          "digit": [
+            "get",
+            "w2",
+            "i2"
+          ],
+          "w2": [
+            "local",
+            "rest1.w"
+          ],
+          "i2": [
+            "local",
+            "rest1.i"
+          ],
+          "unit": [
+            "literal",
+            "one"
+          ],
+          "zero": [
+            "call",
+            "rest2",
+            [
+              "zero_word",
+              "zero_next"
+            ]
+          ],
+          "zero_word": [
+            "local",
+            "rest1.w"
+          ],
+          "zero_next": [
+            "prim",
+            "add",
+            [
+              "zero_i",
+              "zero_1"
+            ]
+          ],
+          "zero_i": [
+            "local",
+            "rest1.i"
+          ],
+          "zero_1": [
+            "literal",
+            "one"
+          ],
+          "one": [
+            "call",
+            "rest0",
+            [
+              "one_word",
+              "one_next"
+            ]
+          ],
+          "one_word": [
+            "local",
+            "rest1.w"
+          ],
+          "one_next": [
+            "prim",
+            "add",
+            [
+              "one_i",
+              "one_1"
+            ]
+          ],
+          "one_i": [
+            "local",
+            "rest1.i"
+          ],
+          "one_1": [
+            "literal",
+            "one"
+          ],
+          "other": [
+            "literal",
+            "no"
+          ]
+        }
+      },
+      "rest2": {
+        "parameters": [
+          "w",
+          "i"
+        ],
+        "root": "look",
+        "sites": {
+          "look": [
+            "case_of",
+            "left",
+            "order",
+            [
+              [
+                0,
+                "read"
+              ]
+            ],
+            "end"
+          ],
+          "left": [
+            "prim",
+            "compare",
+            [
+              "i1",
+              "size"
+            ]
+          ],
+          "i1": [
+            "local",
+            "rest2.i"
+          ],
+          "size": [
+            "length",
+            "w1"
+          ],
+          "w1": [
+            "local",
+            "rest2.w"
+          ],
+          "end": [
+            "literal",
+            "no"
+          ],
+          "read": [
+            "case_of",
+            "which",
+            "order",
+            [
+              [
+                0,
+                "zero"
+              ],
+              [
+                1,
+                "one"
+              ]
+            ],
+            "other"
+          ],
+          "which": [
+            "prim",
+            "compare",
+            [
+              "digit",
+              "unit"
+            ]
+          ],
+          "digit": [
+            "get",
+            "w2",
+            "i2"
+          ],
+          "w2": [
+            "local",
+            "rest2.w"
+          ],
+          "i2": [
+            "local",
+            "rest2.i"
+          ],
+          "unit": [
+            "literal",
+            "one"
+          ],
+          "zero": [
+            "call",
+            "rest1",
+            [
+              "zero_word",
+              "zero_next"
+            ]
+          ],
+          "zero_word": [
+            "local",
+            "rest2.w"
+          ],
+          "zero_next": [
+            "prim",
+            "add",
+            [
+              "zero_i",
+              "zero_1"
+            ]
+          ],
+          "zero_i": [
+            "local",
+            "rest2.i"
+          ],
+          "zero_1": [
+            "literal",
+            "one"
+          ],
+          "one": [
+            "call",
+            "rest2",
+            [
+              "one_word",
+              "one_next"
+            ]
+          ],
+          "one_word": [
+            "local",
+            "rest2.w"
+          ],
+          "one_next": [
+            "prim",
+            "add",
+            [
+              "one_i",
+              "one_1"
+            ]
+          ],
+          "one_i": [
+            "local",
+            "rest2.i"
+          ],
+          "one_1": [
+            "literal",
+            "one"
+          ],
+          "other": [
+            "literal",
+            "no"
+          ]
+        }
+      }
+    }
+  },
+  "declarations": [],
+  "builtin_pool": [],
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "e": [
+      "tuple",
+      []
+    ],
+    "no": [
+      "case",
+      "truth",
+      2,
+      0,
+      "e"
+    ],
+    "yes": [
+      "case",
+      "truth",
+      2,
+      1,
+      "e"
+    ]
+  }
+}

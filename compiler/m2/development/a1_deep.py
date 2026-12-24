@@ -35,7 +35,7 @@ TWINS = [
     ("the way down leaves the entry out", (RECORDS, "    for (;;frame=frame->inner) {\n", "    if (frame!=f) frame=frame->inner;\n    for (;;frame=frame->inner) {\n"), "the entry waits too"),
     ("a frame keeps its first link", (RECORDS, "frame->caller->inner=(activation *)frame;", "if (!frame->caller->inner) frame->caller->inner=(activation *)frame;"), "the entry waits too"),
     ("a form that waits hides the next one below it", (RECORDS, "nodes+q->parent!=above", "!above"), "everything waits"),
-    ("a frame waits at the last call, not at its own", (RECORDS, "frame->inner->call)", "f->call)"), "everything waits"),
+    ("a frame waits at the last call, not at its own", (RECORDS, "A1_WAITING(frame->inner))", "f->call)"), "everything waits"),
 ]
 
 
