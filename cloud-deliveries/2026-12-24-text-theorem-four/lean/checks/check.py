@@ -1,5 +1,5 @@
 """python3 -B checks/check.py            build without a warning, then the audit, then the kernel once more over the compiled files
-python3 -B checks/check.py --faults   changes in copies, of a text, the reader, the layout, the statement and the suppositions: which file stops the build?\n--faults K/N: only each N-th of them, from the K-th
+python3 -B checks/check.py --faults   changes in copies, of a text, the reader, the layout, the statement and the suppositions: which file stops the build?\n--faults K/N: only each N-th of them, from the K-th; --only=WORDS: only those whose name has them. The kernel needs up to 6 GB for a file
 
 Works in this folder, needs Lean 4.34.0 in the path and ../E3 beside it. A fault counts only if it is noticed in the file that is due."""
 from concurrent.futures import ThreadPoolExecutor
@@ -51,9 +51,9 @@ FAULTS = [  # what, file, old, new, the file that must notice, a word of its mes
         LARGER, "} else if(b==1) {\n" + line(5), "} else if(b==1) {\n" + line(4)),
     ("choice, text: an arm doesn't empty the cell of its variable", LARGER, "if(!a1_release(r,&f,1,false)) return M1_INVALID;\n} else", "} else", CHOICE, "decide"),
     ("choice, text: the subject isn't announced", BRANCH, ENTER, "", CHOICE, "decide"),
-    ("choice, reader: `else if` without `else`", READER, 'c!"} else if(b=="', 'c!"} if(b=="', CHOICE, "decide"),
+    ("choice, reader: `else if` without `else`", READER, 'c!"} else if(b=="', 'c!"} if(b=="', CHOICE + "|" + CALLED, "decide"),
     ("choice, C's meaning: b = 0 leads to a later path", ASSUMED, "| .path 0 :: l => if b = 0 then l", "| .path 0 :: l => if b = 1 then l", BESIDE, ""),
-    ("choice, layout: the paths begin behind the subject's temporaries", SOURCE, "| .caseOf _ e _ ps => max (e.temps + 1) ps.temps", "| .caseOf _ e _ ps => e.temps + 1 + ps.temps", CHOICE, "decide"),
+    ("choice, layout: the paths begin behind the subject's temporaries", SOURCE, "| .caseOf _ e _ ps => max (e.temps + 1) ps.temps", "| .caseOf _ e _ ps => e.temps + 1 + ps.temps", CHOICE + "|" + CALLED, "decide"),
     ("choice, layout: `case_of` passes in a3a-pair", SOURCE, "(t.profile = .a3b || p.defs.all (·.body.subjects = 0))", "true", AUDIT, "a choice passes in a3a-pair"),
     ("reader: a number may be longer than C's", SOURCE, " && r.alternative < 2 ^ 63) &&", ") &&", AUDIT, "a number that C reads otherwise"),
     ("reader: the same in the array of the arms", SOURCE, "j < 2 ^ 63) &&", "j < 2 ^ 99) &&", AUDIT, "a number that C reads otherwise"),
@@ -72,10 +72,10 @@ FAULTS = [  # what, file, old, new, the file that must notice, a word of its mes
     ("calls, reader: in `root` too a fault returns false", READER, 'if root then c!"M1_INVALID" else c!"false"', 'if root then c!"false" else c!"false"', REAL, "decide"),
     ("calls, layout: the jump empties only the parameters", SOURCE, "((z.held ++ (List.range z.arity).reverse).map", "(((List.range z.arity).reverse).map", BESIDE, ""),
     ("calls, layout: two sites are one if their joined names agree", SOURCE, "fun q => q.definition = r.definition && q.occ = r.occ", "(·.place = r.place)", AUDIT, "two sites are taken for one"),
-    ("calls, layout: any order of the functions passes", SOURCE, "x.order.length = n && (List.range n).all (x.order.contains ·)", "true", RIGHT, ""),
+    ("calls, layout: any order of the functions passes", SOURCE, "x.order.length = n && (List.range n).all (x.order.contains ·)", "x.order.length = x.order.length && n = n", RIGHT, ""),
     ("calls, C's meaning: `goto body` leads behind `stop:`", ASSUMED, "some (.on (bodyOf g.body) s)", "some (.on (behind g.body) s)", BESIDE, ""),
     ("calls, C's meaning: false from a called function goes on", ASSUMED, "((g, if st = .done then l else behind g.body) :: S)", "((g, l) :: S)", RIGHT, ""),
-    ("calls, statement: whatever number of frames the build has", ASSUMED, "Assumed M → M.depth = D → ∀ o : Offer", "Assumed M → ∀ o : Offer", RIGHT, ""),
+    ("calls, statement: whatever number of frames the build has", ASSUMED, "Assumed M → M.depth = D → ∀ o : Offer", "Assumed M → D = D → ∀ o : Offer", RIGHT, ""),
     ("calls, supposition: `a1_return` leaves the value where it was", ASSUMED, "cells := put (M.view s).cells i none, below := (k, put c r.dest (some v)) :: B }", "cells := put (M.view s).cells i none }", RIGHT, ""),
     ("calls, supposition: the arguments stay in the caller's frame", ASSUMED, "below := (i, without (M.view s).cells cs) :: (M.view s).below }", "below := (i, (M.view s).cells) :: (M.view s).below }", RIGHT, ""),
     ("calls, supposition: nested calls have no limit, which is false of every build", ASSUMED, "  r_exit : ", "  r_more : ∀ {text o t}, M.Taken text o t → (M.view (M.run text o).1).guard = false\n  r_exit : ", MODEL, "",
@@ -99,14 +99,15 @@ def fault(row):
             assert text.count(also[1]) == 1, what
             (copy / also[0]).write_text(text.replace(*also[1:]), encoding="utf-8")
         got = whole(copy)
-    noticed = got is not None and got[1].endswith(due) and word in got[3]
+    noticed = got is not None and got[1].endswith(tuple(due.split("|"))) and word in got[3]
     return noticed, f"{'noticed' if noticed else 'NOT AS DUE'}: {what}\n    {got and f'{got[0]}, {got[1]} line {got[2]}: {got[3][:110]}'}"
 
 def main():
     if "--faults" in sys.argv:
         with ThreadPoolExecutor(1) as pool:
             part = next((a.split("/") for a in sys.argv if a.count("/") == 1 and a[0].isdigit()), ("0", "1"))
-            rows = list(pool.map(fault, FAULTS[int(part[0])::int(part[1])]))
+            word = next((a[7:] for a in sys.argv if a.startswith("--only=")), "")
+            rows = list(pool.map(fault, [f for f in FAULTS[int(part[0])::int(part[1])] if re.search(word, f[0])]))
         print("\n".join(r[1] for r in rows)); print(f"{sum(r[0] for r in rows)} of {len(rows)} noticed where they are due")
         return 0 if all(r[0] for r in rows) else 1
     wrong = whole(HERE)

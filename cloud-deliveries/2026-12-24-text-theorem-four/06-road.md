@@ -1,6 +1,6 @@
 # 6. The road to the rest
 
-Written 2026-12-24T20:27:11Z. INFERENCE throughout; the estimates come from what choices and calls cost. Choices: 1,065 lines of Lean in `Text/`. Calls: 1,386, where the road had said 2,500 to 3,000. What made them cheap was one layout function and one lemma for both outcomes, and suppositions that speak of `At`.
+Written 2026-12-24T20:27:11Z. INFERENCE throughout; the estimates come from what choices and calls cost. Choices: 1,065 lines of Lean in `Text/`. Calls: 1,388, where the road had said 2,500 to 3,000. What made them cheap was one layout function and one lemma for both outcomes, and suppositions that speak of `At`.
 
 | Step | What | Lines of Lean | Opens |
 |---|---|---|---|

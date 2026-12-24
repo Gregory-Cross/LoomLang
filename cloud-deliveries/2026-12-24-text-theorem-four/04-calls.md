@@ -4,7 +4,7 @@ Written 2026-12-24T20:26:42Z. PROPOSED. [lean/](lean) is the folder `reference/l
 
 > Let T be a text, D a number, and p a program of any number of definitions, each with parameters and a body without rules: parameters, literals, `let`, **calls of any definition anywhere, its own and the entry included**, `add`, `sub`, `compare`, `tuple`, `get`, `length`, cases, `case_of`, to any depth. Let `accepts D T p` compute to true. Then for every computer with the 25 properties of `Assumed` whose build has D frames, and every start that edition 3 admits, that has p's literals and that the computer takes: if the run is whole, its payments, balances and end are those of p's run in `LoomE3`; and unless a limit is met, it is whole.
 
-*Whole*: exit 0, and the last line isn't the build's stop "stack guard". The proof is complete: no `sorry`, 700 theorems on Lean's three axioms. **`Assumed` and `Right` are as they were pushed before the proof** ([statement/](statement)), but for one comment. In `Source.lean` only the way in which one sum is computed was changed (`forced`), because the kernel could not finish it.
+*Whole*: exit 0, and the last line isn't the build's stop "stack guard". The proof is complete: no `sorry`, 700 theorems on Lean's three axioms. **`Assumed` and `Right` are as they were pushed before the proof** ([statement/](statement)), but for one comment (on `taken`). In `Source.lean` only the way in which one sum is computed was changed (`forced`), because the kernel could not finish it.
 
 ## The smallest kind that is worth a theorem
 
@@ -21,11 +21,11 @@ Written 2026-12-24T20:26:42Z. PROPOSED. [lean/](lean) is the folder `reference/l
 
 | | at 7e08c8ab | now |
 |---|---|---|
-| Lines in `Text/` | 3,062 | 4,448 |
+| Lines in `Text/` | 3,062 | 4,450 |
 | Suppositions | 16 | 25 |
 | Kinds of lines in `Machine.line` | 14 | 19, and the block that calls |
 
-The road said 2,500 to 3,000 lines for all three steps. It was 1,386.
+The road said 2,500 to 3,000 lines for all three steps. It was 1,388.
 
 ## Example machines
 
@@ -60,6 +60,8 @@ Documents, in brackets different programs, of those that the emitter turns into 
 
 ## Planted changes
 
-@FAULTS@
+43 in the build's own test, 16 of them new: six in texts with calls, one in the reader, three in the layout, two in C's meaning, one in the statement, three in the suppositions. **43 of 43 are noticed where they are due** ([log](logs/faults.txt)). In the first round 38 were, and five stopped the build elsewhere than I had written. Four of these were my entries (two changes left an unused name, for which the build has its own warning; two stop a file of texts that is now built first). One had no message; the likely cause is the memory, since two kernel runs of up to 5.6 GB each shared 16 GB. Alone it was noticed as due.
+
+Besides: 24 in images (22 seen, the other two change no behaviour), 19 in the runtime and 7 in what C does with the lines ([05](05-supposed.md)).
 
 NOT RUN: Windows, the pinned compiler, clang for the images, the runtime's optimised build.

@@ -61,6 +61,8 @@ structure Machine where
   depth : Nat
   /-- what the cells of the array `pass` were filled with in the block that called last -/
   pass : State → Nat → Option Value
+  /-- the runtime takes this offer for the text's image, and `root` starts. (A start that is only reported ends with exit 0 too, but isn't taken; nor is an
+  image that the runtime refuses by itself.) -/
   taken : String → Offer → Prop
   atRoot : String → Offer → State
   call : String → Offer → Call → State → State × Bool
