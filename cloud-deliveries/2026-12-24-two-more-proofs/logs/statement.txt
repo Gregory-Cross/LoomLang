@@ -1,0 +1,88 @@
+LoomE3.ShelfCode.code13_exactPairDistance
+∀ {v : LoomE3.Value} {σ : LoomE3.Schedule} {grant : LoomE3.Pair} {o : LoomE3.Outcome},
+  LoomE3.Runs LoomE3.ShelfCode.program σ v grant o →
+    o.result = LoomE3.End.returned LoomE3.ShelfCode.yes →
+      ∃ n G d wit lower,
+        v =
+            LoomE3.Value.tuple
+              [LoomE3.Value.nat n, LoomE3.ShelfCode.encMat G, LoomE3.Value.nat d, LoomE3.Value.nat 0, wit, lower] ∧
+          0 < d ∧
+            (∀ (r : List Nat), r ∈ G → CodeMath.Good n r) ∧
+              (∃ a b,
+                  CodeMath.rowSpan n G a ∧
+                    CodeMath.rowSpan n G b ∧ a ≠ b ∧ CodeMath.weight (CodeMath.wordXor a b) = d) ∧
+                ∀ (a b : List Nat),
+                  CodeMath.rowSpan n G a → CodeMath.rowSpan n G b → a ≠ b → d ≤ CodeMath.weight (CodeMath.wordXor a b)
+  Shelf.Code.CodeProgram: 77 (the program)
+  LoomE3.Program: 18: Site, Pattern, Expr, go, decEq, name, entry, Rule, below, PrimOp, body, patterns, Def, Body, defs, Program, brecOn, body
+  LoomE3.Run: 44: bal, control, End, hits, Frame, event, C, site, Refusal, After, stack, Interrupt, Reach, Event, Control, Pair, visitOf, Runs, Axis, analyse, after, findArm, site, start, entrySite, Outcome, visit, 
+result, pay, priced, trace, Op, W, plan, Ends, Next, Plan, fit, firstMatch, Config, step, Schedule, fitHead, cause
+  LoomE3.Price: 29: work, tupleQuote, hi, ifRefused, Quote, lo, localQuote, pw, operands, wrongQuote, known, entryQuote, compareQuote, addQuote, subLo, subQuote, caseQuote, cons, callQuote, literalQuote, orderOf, subHi, 
+getEvent, row, lengthEvent, primEvent, Row, addLo, addHi
+  Shelf.Code.CodeMath: 8: Span, bitXor, Bit, zero, Good, wordXor, rowSpan, weight
+  LoomE3.Value: 9: h, none, Choice, decEq, Value, order, bits, empty, option
+  Shelf.Code.Predicates: 3: yes, encVec, encMat
+LoomE3.ShelfPlanar.ordinaryYesCertificate
+∀ {input : LoomE3.Value} {σ : LoomE3.Schedule} {grant : LoomE3.Pair} {o : LoomE3.Outcome},
+  LoomE3.Runs LoomE3.ShelfPlanar.program σ input grant o →
+    o.result = LoomE3.End.returned LoomE3.ShelfPlanar.yes →
+      ∃ n G R D H A,
+        input =
+            LoomE3.Value.tuple
+              [LoomE3.Value.nat n, LoomE3.Value.tuple (LoomE3.ShelfPlanar.encodeRows G), LoomE3.Value.nat 0,
+                LoomE3.Value.tuple
+                  [LoomE3.Value.tuple (LoomE3.ShelfPlanar.encodeRows R),
+                    LoomE3.Value.tuple (LoomE3.ShelfPlanar.encodeRows D),
+                    LoomE3.Value.tuple (LoomE3.ShelfPlanar.encodeRows H),
+                    LoomE3.Value.tuple (LoomE3.ShelfPlanar.encodeRows A)]] ∧
+          RotationCertificate.Certificate n G R D H A
+  Shelf.Planar.PlanarProgram: 73 (the program)
+  LoomE3.Program: 18: Site, Pattern, Expr, go, decEq, name, entry, Rule, below, PrimOp, body, patterns, Def, Body, defs, Program, brecOn, body
+  Shelf.Planar.PlanarCertificate: 11: root, cell, FaceCycle, nextSpec, edgeRoot, DartFact, faceRoot, countFrom, Rows, Certificate, LinkFact
+  LoomE3.Run: 44: bal, control, End, hits, Frame, event, C, site, Refusal, After, stack, Interrupt, Reach, Event, Control, Pair, visitOf, Runs, Axis, analyse, after, findArm, site, start, entrySite, Outcome, visit, 
+result, pay, priced, trace, Op, W, plan, Ends, Next, Plan, fit, firstMatch, Config, step, Schedule, fitHead, cause
+  LoomE3.Price: 29: work, tupleQuote, hi, ifRefused, Quote, lo, localQuote, pw, operands, wrongQuote, known, entryQuote, compareQuote, addQuote, subLo, subQuote, caseQuote, cons, callQuote, literalQuote, orderOf, subHi, 
+getEvent, row, lengthEvent, primEvent, Row, addLo, addHi
+  LoomE3.Value: 9: h, none, Choice, decEq, Value, order, bits, empty, option
+  Shelf.Planar.PlanarGuards: 1: yes
+  Shelf.Planar.PlanarDarts: 1: opposite
+  Shelf.Planar.PlanarMath: 1: EulerGuard
+  Shelf.Planar.PlanarDecodeRows: 2: encodeRow, encodeRows
+Statement13.frozen13
+∀ {v : LoomE3.Value} {σ : LoomE3.Schedule} {k : LoomE3.Pair} {o : LoomE3.Outcome},
+  LoomE3.Runs MineCode.program σ v k o →
+    o.result = LoomE3.End.returned (LoomE3.Value.case { name := "code", count := 4 } 0 (LoomE3.Value.tuple [])) →
+      ∃ n G d w l,
+        v = LoomE3.Value.tuple [LoomE3.Value.nat n, LoomE3.rows G, LoomE3.Value.nat d, LoomE3.Value.nat 0, w, l] ∧
+          (∀ (r : List Nat), r ∈ G → r.length = n ∧ ∀ (b : Nat), b ∈ r → b = 0 ∨ b = 1) ∧ MineCode.Least n G d
+  Mine.Program13: 77 (the program)
+  LoomE3.Program: 18: Site, Pattern, Expr, go, decEq, name, entry, Rule, below, PrimOp, body, patterns, Def, Body, defs, Program, brecOn, body
+  LoomE3.Run: 44: bal, control, End, hits, Frame, event, C, site, Refusal, After, stack, Interrupt, Reach, Event, Control, Pair, visitOf, Runs, Axis, analyse, after, findArm, site, start, entrySite, Outcome, visit, 
+result, pay, priced, trace, Op, W, plan, Ends, Next, Plan, fit, firstMatch, Config, step, Schedule, fitHead, cause
+  LoomE3.Price: 29: work, tupleQuote, hi, ifRefused, Quote, lo, localQuote, pw, operands, wrongQuote, known, entryQuote, compareQuote, addQuote, subLo, subQuote, caseQuote, cons, callQuote, literalQuote, orderOf, subHi, 
+getEvent, row, lengthEvent, primEvent, Row, addLo, addHi
+  Mine.Loops: 5: sumTo, rows, at_, count, row
+  Mine.Distance: 3: distance, Least, word
+  LoomE3.Value: 9: h, none, Choice, decEq, Value, order, bits, empty, option
+Statement11.frozen11
+∀ {v : LoomE3.Value} {σ : LoomE3.Schedule} {k : LoomE3.Pair} {o : LoomE3.Outcome},
+  LoomE3.Runs MinePlanar.program σ v k o →
+    o.result = LoomE3.End.returned (LoomE3.Value.case { name := "planar", count := 3 } 0 (LoomE3.Value.tuple [])) →
+      ∃ n E R rest,
+        v =
+            LoomE3.Value.tuple
+              [LoomE3.Value.nat n,
+                LoomE3.Value.tuple
+                  (List.map (fun e => LoomE3.Value.tuple [LoomE3.Value.nat e.fst, LoomE3.Value.nat e.snd]) E),
+                LoomE3.Value.nat 0, LoomE3.Value.tuple (LoomE3.rows R :: rest)] ∧
+          (∀ (e : Nat × Nat), e ∈ E → e.fst < n ∧ e.snd < n) ∧ MinePlanar.Spherical n E R
+  Mine.Program11: 73 (the program)
+  Mine.Rotation: 12: points, faces, Step, tail, opposite, Spherical, Joined, Rotation, edges, SameFace, Chain, next
+  LoomE3.Program: 18: Site, Pattern, Expr, go, decEq, name, entry, Rule, below, PrimOp, body, patterns, Def, Body, defs, Program, brecOn, body
+  LoomE3.Run: 44: bal, control, End, hits, Frame, event, C, site, Refusal, After, stack, Interrupt, Reach, Event, Control, Pair, visitOf, Runs, Axis, analyse, after, findArm, site, start, entrySite, Outcome, visit, 
+result, pay, priced, trace, Op, W, plan, Ends, Next, Plan, fit, firstMatch, Config, step, Schedule, fitHead, cause
+  LoomE3.Price: 29: work, tupleQuote, hi, ifRefused, Quote, lo, localQuote, pw, operands, wrongQuote, known, entryQuote, compareQuote, addQuote, subLo, subQuote, caseQuote, cons, callQuote, literalQuote, orderOf, subHi, 
+getEvent, row, lengthEvent, primEvent, Row, addLo, addHi
+  LoomE3.Value: 9: h, none, Choice, decEq, Value, order, bits, empty, option
+  Mine.Loops: 3: rows, count, row
+== Mine/Used 0
