@@ -1,0 +1,42 @@
+diff --git a/compiler/linux-compile.py b/compiler/linux-compile.py
+index ef275c2d4b06ea8a5dd06e1368eca5166812e261..f40fb3461df55c489276694f4c733284bf39e0cd 100644
+--- a/compiler/linux-compile.py
++++ b/compiler/linux-compile.py
+@@ -61,12 +61,21 @@ def compare(a, b, seconds):
+                 if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: s.read()
+                 else: cut = True
+         n = min(len(a.held), len(b.held))
+-        if n and a.held[:n] != b.held[:n]: wrong = at + next(i for i in range(n) if a.held[i] != b.held[i])
++        if n and a.held[:n] != b.held[:n]: wrong = at + next(i for i in range(n) if a.held[i] != b.held[i]); break
+         if not n and not (a.open and b.open): break           # one record has ended, or both
+         at, a.held, b.held = at + n, a.held[n:], b.held[n:]
++    full = wrong is not None and not guarded(a, wrong - at, stop) and guarded(b, wrong - at, stop)      # a program may name such a cause itself
+     longer = bool(a.held or b.held)
+     for s in (a, b): s.end(cut or wrong is not None or bool(s.held), stop)
+-    return verdict(a, b, at, wrong, cut, longer), at if wrong is None else wrong
++    return "BROKEN OFF: no room for more, " + full if full else verdict(a, b, at, wrong, cut, longer), at if wrong is None else wrong
++
++def guarded(s, i, stop):
++    """The guard that ended the compiled program, if the line that differs says so. The edition calls such a run incomplete and no other answer.
++    The line decides and not the exit: edition 3 has exit 0 there."""
++    while s.open and b"\n" not in s.held[i:] and time.time() < stop:
++        if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: held = s.held; s.read(); s.held = held + s.held
++    found = re.search(rb'"stop":\{"after":"[a-z-]+","cause":"(stack guard|memory guard)"', s.held[i:].split(b"\n")[0])
++    return found and found[1].decode()
+ 
+ def verdict(a, b, at, wrong, cut, longer):
+     if wrong is not None: return "DIFFERENT"
+diff --git a/compiler/linux_compile_test.py b/compiler/linux_compile_test.py
+index f34c3e9847ea159acfef03b9fbacb02f2daaac8a..65c3d06d8a450567909877962b022032171732b2 100644
+--- a/compiler/linux_compile_test.py
++++ b/compiler/linux_compile_test.py
+@@ -16,6 +16,9 @@ CASES = [("equal results", "SAME", (one + good,), (one + good,)), ("equal stops"
+     ("a late step differs", "DIFFERENT", (long + good,), (late + good,)), ("equal failures", "SAME", (end(failure={}),), (end(failure={}),)),
+     ("equal reports before the run", "SAME", (early,), (early,)), ("both refuse", "BOTH REFUSED", no, no), ("exit 2 for another reason", "BROKEN OFF", (b"", 2, b"x"), (b"", 2, b"x")),
+     ("too slow", "CUT OFF", (one, 0, b"", 9), (one, 0, b"", 9))]
++full = b'{"step":2,"stop":{"after":"hold","cause":"stack guard","x":1}}\n'
++CASES += [("no room for another call", "BROKEN OFF: no room for more, stack guard", (one + one + good,), (one + full + stop, 3)), ("the same in edition 3", "BROKEN OFF: no room for more, stack guard", (one + one + good,), (one + full + stop,)),
++    ("a program that names this cause itself", "DIFFERENT", (one + full + stop,), (one + full.replace(b"2", b"3") + stop,)), ("the guard only in a later line", "DIFFERENT", (one + one + good,), (one + two + full + stop,))]
+ bad = 0
+ def report(name, want, got):
+     global bad; ok = got.startswith(want); bad += not ok; print("ok  " if ok else "FAIL", name, "|", got)

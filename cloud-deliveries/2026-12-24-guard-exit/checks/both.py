@@ -47,6 +47,9 @@ if A.worker:        # one tree: prints for each document and limit the digest of
         print(json.dumps(out), flush=True)
     sys.exit()
 
+def is_four(b):
+    try: return json.loads(b)["context"]["descriptors"]["profile"] == "a4-pair"
+    except (ValueError, KeyError, TypeError): return False
 helpers = {}
 def units(t, b, depths):
     p = helpers.setdefault(t, None) or subprocess.Popen([sys.executable, "-B", __file__, *A.trees, A.evaluator, A.work, "--worker", str(t)], stdin=subprocess.PIPE, stdout=subprocess.PIPE); helpers[t] = p
@@ -77,7 +80,7 @@ def main():
     W.mkdir(parents=True, exist_ok=True); seen, bad = collections.Counter(), []
     for i, (name, b, depths) in enumerate(documents()):
         if i % N != K - 1: continue
-        four = b'"profile":"a4-pair"' in b
+        four = is_four(b)
         try: got = [units(t, b, depths) for t in T]
         except Exception as e: seen["E3 document that isn't UTF-8 or JSON"] += 1; continue
         if type(got[0][0]) is str: seen["not compiled"] += 1; bad += [] if got[0] == got[1] else [[name, got[0], got[1]]]; continue
