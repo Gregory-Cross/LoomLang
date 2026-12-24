@@ -1,5 +1,5 @@
 diff --git a/docs/start/stream-loop.py b/docs/start/stream-loop.py
-index fbaaf4074a58ea6c05833f2edfaab86f3254d2f2..866bfd4ba90fb4c1e1e6c85ec8ec106e42ee5c07 100644
+index fbaaf4074a58ea6c05833f2edfaab86f3254d2f2..889f305353f5333202e70bd447e93a936cf900e2 100644
 --- a/docs/start/stream-loop.py
 +++ b/docs/start/stream-loop.py
 @@ -1,9 +1,10 @@
@@ -10,19 +10,19 @@ index fbaaf4074a58ea6c05833f2edfaab86f3254d2f2..866bfd4ba90fb4c1e1e6c85ec8ec106e
  import json, pathlib, resource, subprocess, sys, tempfile, threading
  SECONDS, MEMORY = 120, 4 << 30
  if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)   # numbers of any size
-+if len(sys.argv) == 4 and sys.argv[3].isdigit(): SECONDS = int(sys.argv.pop())
++if len(sys.argv) == 4 and sys.argv[3].isdecimal() and 0 < int(sys.argv[3]) < 10**6: SECONDS = int(sys.argv.pop())
  if len(sys.argv) != 3: raise SystemExit(__doc__)
  data = pathlib.Path(sys.argv[2]).read_bytes()
  try: doc = json.loads(data); key = doc["batch"] + "/" + doc["start"]
 diff --git a/examples/20-ramsey-graph/README.md b/examples/20-ramsey-graph/README.md
-index 03d7f9ec618cbf868fbb2ee8c35c6de1f5a1b012..72ad1be4a3528518dae21419f4dbfd57907df9d9 100644
+index 03d7f9ec618cbf868fbb2ee8c35c6de1f5a1b012..caa25cf974eb1a195313f2b906acbd7a84cc49c5 100644
 --- a/examples/20-ramsey-graph/README.md
 +++ b/examples/20-ramsey-graph/README.md
 @@ -27,6 +27,8 @@ python3 examples/run.py 20-ramsey-graph
  
  The run pays 23,089,655 work and 2,194,134 construction, and its record has 6.5 GB, too much for `run.py`. We ran it twice on Linux: with the evaluator, and as a program that `compiler/linux-compile.py` made as a trial. Both wrote the same 6,460,543,317 bytes, with the answer `ramsey.0(⟨⟩)`. The evaluator needed about 150 seconds, the compiled program about 35. `python3 compiler/linux-compile.py examples/20-ramsey-graph/graph-42.start.json ../graph-42 --evaluator ../loom-linux/evaluator` does both runs again and keeps no record.
  
-+**You can repeat it** with the evaluator alone. This keeps no record and allows 900 seconds; in the folder `LoomLang`, type `python3 docs/start/stream-loop.py ../loom-linux examples/20-ramsey-graph/graph-42.start.json 900`. With other work on the machine it took us 220 seconds. It must end with `Result: ramsey.0(⟨⟩)`, 23089655 work and 2194134 construction.
++**You can repeat it** on Linux with the evaluator alone. This keeps no record and allows 900 seconds; in the folder `LoomLang`, type `python3 docs/start/stream-loop.py ../loom-linux examples/20-ramsey-graph/graph-42.start.json 900`. With other work on the machine it took us 220 seconds. It must end with `Result: ramsey.0(⟨⟩)`, 23089655 work and 2194134 construction.
 +
  **What is proved, and what isn't.** The proof is about the program and a model of edition 4 in Lean. It covers every input. It stands in [Shelf4/Graph](../../reference/lean/E4-shelf/Shelf4/Graph/Answered.lean): `graphRun` says what the answers mean, `returns42` that this graph gets its yes, and `Textbook.graph42` that a graph on fewer than 43 points need not have five points all joined or all apart. For the last two Lean's kernel did the search a second time, without Loom. [What is proved](../../reference/lean/E4-shelf/README.md#what-is-proved) says it in words. That the evaluator, the compiler, gcc and the machine follow the model isn't proved; the equal records are evidence for it. That a number R(5, 5) exists at all is Ramsey's theorem of 1930 and isn't shown here.
  

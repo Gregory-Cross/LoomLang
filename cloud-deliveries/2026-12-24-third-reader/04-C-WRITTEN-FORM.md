@@ -13,7 +13,7 @@ SOURCE unless marked: run here on the tool with both mends, the second reader in
 
 ## Texts that a person could misread
 
-I wrote 33 texts, and for each what the eye reads, before I ran them ([script](checks/misread.py), [output](logs/misread.txt)). The two readers, tool and JavaScript, gave the same document or the same refused line in all 33. 25 were refused or read as the eye reads them, or as the page says. These need a word:
+I wrote 33 texts, and for each what the eye reads, before I ran them ([script](checks/misread.py), [output](logs/misread.txt)). The two readers, tool and JavaScript, gave the same document or the same refused line in all 33. 28 were refused or read as the eye reads them, or as the page says. These need a word:
 
 | | Text | The eye | The tool |
 |---|---|---|---|
