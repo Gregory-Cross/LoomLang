@@ -109,7 +109,7 @@ Each `Step` must print `committed`, its patch and the two names of this table, a
 |---|---|---|
 | `1-evaluator` | `10fa456` | `713d14b` |
 | `2-edition` | `9b13a62` | `713d14b` |
-| `3-compiler` | `fbf62b9` | `713d14b` |
+| `3-compiler` | `3e4694d` | `713d14b` |
 | `4-judges` | `efd0805` | `713d14b` |
 | `5-last-place` | `20472fb` | `713d14b` |
 | `6-design` | `20472fb` | `713d14b` |
