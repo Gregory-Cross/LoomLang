@@ -2,7 +2,7 @@ import Lean.Elab.Command
 import Text
 import LoomE3.Decode
 /-
-No `sorry`, no axiom beyond Lean's three. The eight programs are those of their documents (texts/*.json), read by edition 3's reader;
+No `sorry`, no axiom beyond Lean's three. The nine programs are those of their documents (texts/*.json), read by edition 3's reader;
 its answer for each document is the outcome that the theorem speaks of. The statement once more, without the names of Real.lean. A
 machine that meets no limit and five that do. And names and numbers that C would read otherwise are refused.
 -/
@@ -60,13 +60,13 @@ run_cmd do
   for (name, p, pool) in [("shelf", Shelf.source, [("two", .nat 2)]), ("zero", Zero.source, [("v1", one)]), ("shared", Shared.source, []),
       ("whole", Whole.source, [("one", one)]), ("larger", Larger.source, [("six", .nat 6)]),
       ("double", Double.source, [("zero", .nat 0), ("one", one), ("true", .case truth 1 .empty), ("false", .case truth 0 .empty)]),
-      ("pair", Pair.source, [("n", one)]), ("branch", Branch.source, [])] do
+      ("pair", Pair.source, [("n", one)]), ("branch", Branch.source, []), ("ways", Ways.source, [("one", one)])] do
     let bytes ← IO.FS.readBinFile s!"texts/{name}.json"
     let .ok d := Decode.documentOfBytes bytes | throwError "{name}: the document can't be read"
     let .ok s := d.start | throwError "{name}: no start"
     unless d.grounds.isEmpty && (repr s.program).pretty == (repr (p.program (poolOf pool))).pretty do
       throwError "{name}: another program"
-  logInfo "programs: the eight are those of their documents"
+  logInfo "programs: the nine are those of their documents"
 
 /- Limits do occur in machines that have all the properties, in five ways, and then the exit isn't 0. In the third a whole record is there,
 and it isn't the program's: so the theorem must ask for exit 0. The last two meet theirs at a line of a choice: one can't store the line that
@@ -96,10 +96,13 @@ run_cmd do
     let p : Source := ⟨[(n, 2)], "d", "x", .letIn n (.op n (.cas ⟨n, 2⟩ 1) (.cons (.loc "a" 0) .nil)) (.lit "b" n)⟩
     accepts (String.ofList (p.tree c!"00" .a3b [3]).print) p
   let number (k j : Nat) : Bool :=
-    let p : Source := ⟨[("c", k)], "d", "x", .caseOf "e" (.op "f" (.cas ⟨"c", k⟩ j) (.cons (.loc "a" 0) .nil)) ⟨"c", k⟩ (.arm j (.loc "b" 0) (.els (.loc "g" 0)))⟩
+    let p : Source := ⟨[("c", k)], "d", "x", .caseOf "e" (.loc "a" 0) ⟨"c", k⟩ (.arm j (.loc "b" 0) (.els (.loc "g" 0)))⟩
     accepts (String.ofList (p.tree c!"00" .a3b []).print) p && !accepts (String.ofList (p.tree c!"00" .a3a []).print) p
-  unless number (2 ^ 65) (2 ^ 63 - 1) do throwError "a number that C reads is refused, or a choice passes in a3a-pair"
-  if number (2 ^ 65) (2 ^ 63) || number (2 ^ 65) (2 ^ 64 + 1) then throwError "accepted with a number that C reads otherwise"
+  let case (k j : Nat) : Bool :=
+    let p : Source := ⟨[("c", k)], "d", "x", .op "f" (.cas ⟨"c", k⟩ j) (.cons (.loc "a" 0) .nil)⟩
+    accepts (String.ofList (p.tree c!"00" .a3b []).print) p
+  unless case (2 ^ 65) (2 ^ 63 - 1) && number (2 ^ 65) (2 ^ 63 - 1) do throwError "a number that C reads is refused, or a choice passes in a3a-pair"
+  if case (2 ^ 65) (2 ^ 63) || case (2 ^ 65) (2 ^ 64 + 1) || number (2 ^ 65) (2 ^ 63) || number (2 ^ 65) (2 ^ 64 + 1) then throwError "accepted with a number that C reads otherwise"
   unless trial "a.b-c 7_" do throwError "a plain name is refused"
   for n in ["a\\", "a\"b", "a\",\"b", "a\nb", "a??/", "a/*", "ä", "a\tb", "a,b", "a{"] do
     if trial n then throwError "accepted with the name {n}"

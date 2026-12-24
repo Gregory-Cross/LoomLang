@@ -41,8 +41,9 @@ structure Memory where
   `A1_RECORD_BYTES`, a stop by a guard, a number or a counter beyond the build's 64 bits. No variable of C; the last status is 0 only
   without it. -/
   limit : Bool
-  /-- The stop line names the build's own limit of nested calls: its cause is "stack guard", and that isn't the word of the offer's plan. The
-  status is M1_DONE and the exit 0 all the same in edition 3 (`r->controlled`, a1_runtime.c). Such a run is incomplete: another build goes on. -/
+  /-- The stop line names the build's own limit of nested calls: its cause is "stack guard", and the offer's plan didn't order this stop (its
+  site, visit, `hold` and cause; a plan may use the same word, and may be there without acting). In edition 3 the status is M1_DONE and the
+  exit 0 all the same (`r->controlled`, a1_runtime.c). Such a run is incomplete: another build goes on. -/
   guard : Bool
 
 inductive Status where

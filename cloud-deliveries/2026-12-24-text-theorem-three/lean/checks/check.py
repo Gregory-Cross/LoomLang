@@ -55,6 +55,7 @@ FAULTS = [  # what, file, old, new, the file that must notice, a word of its mes
     ("choice, layout: the paths begin behind the subject's temporaries", SOURCE, "| .caseOf _ e _ ps => max (e.temps + 1) ps.temps", "| .caseOf _ e _ ps => e.temps + 1 + ps.temps", CHOICE, "decide"),
     ("choice, layout: `case_of` passes in a3a-pair", SOURCE, "(t.profile = .a3b || p.body.subjects = 0)", "true", AUDIT, "a choice passes in a3a-pair"),
     ("reader: a number may be longer than C's", SOURCE, " && r.alternative < 2 ^ 63) &&", ") &&", AUDIT, "a number that C reads otherwise"),
+    ("reader: the same in the array of the arms", SOURCE, "j < 2 ^ 63 && cell", "j < 2 ^ 99 && cell", AUDIT, "a number that C reads otherwise"),
     ("statement: also for starts that the language refuses", ASSUMED, "(p.program o.pool).enters o.schedule o.input = true → M.taken", "True → M.taken", RIGHT, ""),
     ("statement: exit 0 is enough, whatever the last line says", ASSUMED, "def Machine.Whole (M : Machine) (text : String) (o : Offer) : Prop := M.exit text o = 0 ∧ (M.view (M.run text o).1).guard = false",
         "def Machine.Whole (M : Machine) (text : String) (o : Offer) : Prop := M.exit text o = 0", RIGHT, ""),

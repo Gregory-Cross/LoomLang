@@ -1,6 +1,6 @@
 import Text.Real
 /-
-Four texts with choices, as the emitter wrote them (texts/*.c.txt), and what the theorem says of each. `accepts` is computed by the kernel.
+Five texts with choices, as the emitter wrote them (texts/*.c.txt), and what the theorem says of each. `accepts` is computed by the kernel.
 -/
 namespace LoomText
 open LoomE3
@@ -9,6 +9,7 @@ text_file Larger.text "../texts/larger.c.txt"
 text_file Double.text "../texts/double.c.txt"
 text_file Pair.text "../texts/pair.c.txt"
 text_file Branch.text "../texts/branch.c.txt"
+text_file Ways.text "../texts/ways.c.txt"
 
 /-- The second program of the shelf (examples/02-larger-number): the larger of x and 6, `case_of` with one arm and an else. -/
 def Larger.source : Source :=
@@ -37,6 +38,14 @@ def Branch.source : Source :=
     (.op "zs" (.cas ⟨"a", 1⟩ 0) ((.cons (.op "zv" .tup ((.cons (.loc "z1" 0) .nil))) .nil))) ⟨"a", 1⟩ (.arm 0 (.loc "zb" 0) .nil))
     .nil)))))⟩
 
+/-- This one is made for the test: a choice as the value of a `let`, one behind another's else, arms that share a cell, paths with temporaries
+and a variable of their own. -/
+def Ways.source : Source :=
+  ⟨[("mark", 5)], "main", "x", (.letIn "r" (.caseOf "a" (.op "s" .get ((.cons (.loc "u" 0) (.cons (.lit "i" "one") .nil)))) ⟨"option",
+    2⟩ (.arm 1 (.letIn "p" (.loc "y" 0) (.op "z" (.prim .add) ((.cons (.loc "z1" 0) (.cons (.loc "z2" 1) .nil))))) (.arm 0 (.op "q" .tup
+    ((.cons (.loc "q1" 0) .nil))) .nil))) (.caseOf "t" (.loc "t1" 0) ⟨"mark", 5⟩ (.arm 2 (.loc "t2" 0) (.els (.caseOf "t3" (.loc "v" 0)
+    ⟨"order", 3⟩ (.els (.op "v2" .tup ((.cons (.lit "v3" "one") (.cons (.loc "v4" 0) (.cons (.loc "v5" 1) .nil)))))))))))⟩
+
 set_option maxRecDepth 100000
 
 theorem Larger.accepted : accepts Larger.text Larger.source = true := by
@@ -47,10 +56,13 @@ theorem Pair.accepted : accepts Pair.text Pair.source = true := by
   rw [accepts_chars Pair.text.toList_eq]; decide +kernel
 theorem Branch.accepted : accepts Branch.text Branch.source = true := by
   rw [accepts_chars Branch.text.toList_eq]; decide +kernel
+theorem Ways.accepted : accepts Ways.text Ways.source = true := by
+  rw [accepts_chars Ways.text.toList_eq]; decide +kernel
 
 theorem Larger.right : Right Larger.text Larger.source := text_right _ _ Larger.accepted
 theorem Double.right : Right Double.text Double.source := text_right _ _ Double.accepted
 theorem Pair.right : Right Pair.text Pair.source := text_right _ _ Pair.accepted
 theorem Branch.right : Right Branch.text Branch.source := text_right _ _ Branch.accepted
+theorem Ways.right : Right Ways.text Ways.source := text_right _ _ Ways.accepted
 
 end LoomText
