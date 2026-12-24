@@ -151,7 +151,7 @@ def quote(op, x, y, W=None):
         c = max(1, a0 + k)
         z = x << k if k < 1 << 22 else None
         return Quote(name, 'sized', a + b + R + 4 * p + b + R + t, c, z, S, amount,
-                     [rng(1, 0, a - 1, 'copy')], R=R, p=p, T=4 * p, g=b + R + t)
+                     [] if x == -1 else [rng(1, 0, a - 1, 'copy')], R=R, p=p, T=4 * p, g=b + R + t)
     z = x >> min(k, a) if k >= a else x >> k
     if FAULT == 'shift-right-to-zero' and x < 0: z = -(-x >> k)
     p = bits(2 * (a + 2))

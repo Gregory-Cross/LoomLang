@@ -7,7 +7,7 @@
 - bits(n) is the count of binary digits of n ≥ 0, with bits(0) = 1. The *width* of a number is bits(its place): 3 for 7 and for −8, 4 for 8, 1 for 0, 1, −1 and −2.
 - h(v) is the width of a number, and 1 for a tuple or a case, whatever is in it.
 - *none* is the value `option.0(⟨⟩)`. *less*, *equal*, *greater* are `order.0(⟨⟩)`, `order.1(⟨⟩)`, `order.2(⟨⟩)`.
-- A price is [work, construction], as in E4. The mark stands in the header beside the width. Reading a header is free, and so is the mark, in work and in construction.
+- A price is [work, construction], as in E4. The mark stands in the header beside the width. Reading a header is free, and so is the mark, in work and in construction. E4's zero mark says "the place is 0" here: together with the mark it tells 0 from 1 and −1 from −2.
 
 ## 1. What the operations give
 
@@ -45,15 +45,15 @@ If an operand is a tuple or a case, the result is none, as in E4, also for `minu
 
 ## 2. The document and the names
 
-- `"profile":"z-pair"`. In the pool a number may be written `-5`, a minus sign and a decimal above 0 without a leading zero, or `["negative",w,s]`, where s is the text of the w digits of the place, the lowest first. So −6 is `["negative",3,"101"]`. −0, −01 and a superfluous highest 0 are document errors. Nowhere else in a document may a minus sign stand. No two labels hold equal contents, in whatever spelling.
-- `["prim","minus",[left,right]]` is the new form. In every older profile `minus`, a minus sign and `negative` stay document errors.
+- `"profile":"z-pair"`. In the pool a number may be written `-5`, a minus sign and a decimal above 0 without a leading zero, or `["negative",w,s]`, where s is the text of the w digits of the place, the lowest first. So −7, with place 6, is `["negative",3,"011"]`, and −1 is `["negative",1,"0"]`. −0, −01 and a superfluous highest 0 are document errors. Outside of texts a minus sign may stand nowhere else in a document. No two labels hold equal contents, in whatever spelling.
+- `["prim","minus",[left,right]]` is the new form. The screen before the entry (E4-d) covers its operands as it does those of `add`. In every older profile `minus`, a minus sign and `negative` stay document errors.
 - Names are those of E4-c. There is one zero and it has the fixed name of E4. −1 has none. `minus` forms one value; `divmod` with y ≠ 0 forms three, quotient, remainder, tuple; with y = 0 only the tuple, and its second slot keeps the name of x.
 
 ## 3. Prices
 
 a and b are the widths of x and y, m = max(a, b). **s and t are their marks,** so 1 for an operand below 0, else 0. For two numbers **w = a + b + R + T + γ**. Unless the row says otherwise, p = bits(2(a+b+2)).
 
-A row `….natural` and `divmod.funded` are those of E3 and E4, unchanged: s = t = 0. A row `….integer` takes the same operation if s or t is 1. With s = t = 0 its formula gives the old price. `minus.integer` holds for all marks.
+A row `….natural` and `divmod.funded` are those of E3 and E4, unchanged: s = t = 0. A row `….integer` takes the same operation if s or t is 1. With s = t = 0 its formula gives the old price, but for `sub`: there the old row has less room, a in place of m+1, since x − y can't be longer than x. `minus.integer` holds for all marks. `compare`, `divmod.zero` and `divmod.short` have one row for all marks.
 
 | Row | When | R | T | γ | c | Kind |
 |---|---|---|---|---|---|---|
@@ -79,16 +79,16 @@ A row `….natural` and `divmod.funded` are those of E3 and E4, unchanged: s = t
 
 | Row | When | R | p | T | γ | c | Kind |
 |---|---|---|---|---|---|---|---|
-| `shl.zero`, `shr.zero` | x = 0. For `shr` only if y < 0 | 1 | 3 | 12 | 1 | 1 | paired |
+| `shl.zero`, `shr.zero` | x = 0: `shl.zero` whatever y is, `shr.zero` if y < 0. This row goes before all others; each forms one number | 1 | 3 | 12 | 1 | 1 | paired |
 | `shl.natural`, `shl.integer`, `shr.integer` to the left | x ≠ 0 | a+u+t | bits(2(R+2)) | 4p | b+R+t | max(1, a₀+k) | sized |
-| `shr.natural`, `shr.integer`, `shl.integer` to the right, near | b ≤ bits(a) | max(1, a−l−t) | bits(2(a+2)) | 4p | b+R+t | max(1, a−k) | sized |
+| `shr.natural`, `shr.integer`, `shl.integer` to the right (for `.integer` x ≠ 0), near | b ≤ bits(a) | max(1, a−l−t) | bits(2(a+2)) | 4p | b+R+t | max(1, a−k) | sized |
 | the same, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1; the result is 0 or −1 | sized by its headers |
 
 `.natural` is for s = t = 0, `.integer` for s or t = 1. 0 shifted right by y ≥ 0 has the row `shr.natural`, as in E4.
 
 **Examples.** 2 + 3 and 2 + −3 cost [29,3] and [29,1]. −2 · −3 costs [56,3]. −7 by 3 has a = 3, b = 2, B = 3, K = 2, p = 4, R = 7, T = 37, γ = 3+8+2+0+7 = 20, w = 69, c = 3+2+2 = 7.
 
-**Possible constructions, S.** E4 writes them on a refusal for work, from widths and marks alone. {…} is a set, i..j an interval; E4-b says how S and D stand in the record. The old rows keep theirs.
+**Possible constructions, S.** E4 writes them on a refusal for work, from the headers alone. {…} is a set, i..j an interval; E4-b says how S and D stand in the record. The old rows keep those of E4-b, such as {a+1} for `add.natural` if a = b ≥ 2, else {m, m+1}.
 
 | Row | S |
 |---|---|
@@ -107,25 +107,31 @@ A row `….natural` and `divmod.funded` are those of E3 and E4, unchanged: s = t
 | to the right, near | max(1, a−u−t)..max(1, a−l−t) |
 | to the right, far | 1..1 |
 
-Every construction lies in its S. Not every number of an interval occurs.
+Every construction lies in its S. Not every number of an interval occurs, and in some rows not its end: for widths 3 and 2, as in 7 by −3, S is 5..7, and 7 never occurs.
 
-**Certified stop.** E4's rule for `shl` holds for every shift to the left with x ≠ 0: if b ≥ bits(W) + 2, the run stops for work without writing w. In the ends of S, `plus` is a₀+t in place of a.
+**Certified stop.** E4's rule for `shl` holds for every shift to the left with x ≠ 0: if b ≥ bits(W) + 2, the run stops for work without writing w. E4 writes the ends of S there as 2^power + plus − minus; `plus` is a₀+t here, where E4 has a.
 
-**Phases, refusals, interruptions** go by the kind of the row, exactly as in E4-b. An event is refused for work if w > W; else for construction if c > C; a refused event pays nothing. For a sized row the lack of construction at a refusal for work is [the one number max(0, s−C) for s in S, or `null` if there are more].
+**Phases, refusals, interruptions** go by the kind of the row, exactly as in E4-b, whose words *sized*, *paired* and *work only* these are. In short: W and C are what is left of the grant at the event. It is refused for work if w > W, else for construction if c > C, and then pays nothing. The lack is written as a pair:
+
+| Refused | sized row | paired row | work only |
+|---|---|---|---|
+| for work | [w−W, d], with d the one number that max(0, s−C) takes for s in S, or `null` if it takes several | [w−W, max(0, c−C)] | [w−W, 0] |
+| for construction | [0, c−C], after the size pass | [0, c−C] | can't occur |
+| certified stop | [`null`, d] | – | – |
 
 **Digits read** are the digits of the places. `add.integer`, `minus.integer`, `sub.integer`, `mul.integer`, `compare`, `divmod.integer` and the digit operations have the ranges of the row of E4 that they stand beside: that of `add` for the first three, of `divmod.funded` for the division, and for `and`, `or`, `xor` E4's row with this page's R in place of t. The three others:
 
 | Row | Size pass | Emission |
 |---|---|---|
 | `divmod.short-integer` | operand 1, 0 to a−1, `column`; operand 2, 0 to b−1, `column` | none: the digits are kept |
-| to the left | operand 2, b−1 to 0, `amount` | operand 1, 0 to a−1, `copy` |
+| to the left | operand 2, b−1 to 0, `amount` | operand 1, 0 to a−1, `copy`; none if x = −1, whose header says all |
 | to the right | the same; far: no size pass | operand 1, k to a−1, `copy`; none if k ≥ a |
 
 The steps that γ counts are in [STEPS.md](STEPS.md). They are part of the rules.
 
 ## 4. The record
 
-Member by member as in E4's MEMBERS, with these changes. A line in which no number below 0 stands, and no `minus`, changes only in the profile's name.
+Member by member as in E4's MEMBERS, with these changes. A line in which no number below 0 stands, and no `minus`, changes only in the profile's name. **One rule for the rest:** `minus` with all its rows, `add.integer`, `sub.integer`, `shr.zero` and every other `.integer` row are written as E4 writes the rows of its seven operations. So the price is the member `e4_price`, and `route` and `price_row` are the row's own name, also for `minus.wrong-kind`. `route` is `unreached` if the event doesn't commit. The Stage is that of `mul.natural` for one number, that of `divmod.funded` for a division.
 
 | Where | For a number below 0 |
 |---|---|
@@ -135,13 +141,18 @@ Member by member as in E4's MEMBERS, with these changes. A line in which no numb
 | the member `natural` of a Stage and of an item of `natural_stages` | the member is called `negative`, and its value is the decimal with its sign, such as −6 |
 | projection and arguments of a failure | the decimal with its sign, `-6`, also inside a text: `⟨-3,2⟩`. Its access is `natural-payload`, as for every number |
 | `divisor_classification` | `classification` is `negative`, `method` is `row-mark` |
-| price of `add.integer`, `sub.integer`, `minus.integer` | `e4_price` with `R`, `T`, `a`, `alpha`, `b`, `gamma`, `p`, `route`, and the route is the row's name |
+| PositionCheck of `get`, i below 0 | `accesses` is `[]`, `in_range` is `false` |
+| `result_source` of `minus` | the kind is `constructed-difference` |
+| `work_certificate`: `row`, and `price_row` in it | the row's name: `shl.natural`, `shl.integer` or `shr.integer` |
+| `header_size` | in each far row to the right |
 | `e4_price` of `divmod.short-integer` and `divmod.integer` | has `K` = max(1, a−b+1) |
 | `compare`: `gamma` | by the row of section 3; `order_witness` with marks that differ is `{"digit_ranges":[],"method":"row-mark","widths":[a,b]}` |
 | `event`, and `expression` in `symbolic_deficit` | `minus`; `max(0,bits(left-right)-C)` |
-| Commit of a division by y ≠ 0 | as `divmod.funded`: `widths` are those of q and r |
+| `widths` of a division, in SizePass and Stage | in `divmod.integer` and `divmod.short-integer` as in `divmod.funded` |
 
 A decimal is a JSON number with `-` directly before its digits.
+
+**Owed before a freeze:** the file of rows with its digest, as E4 has one. It holds the 42 rows of E4 and these 13: `minus.wrong-kind`, `shr.zero`, `divmod.short-integer`, and `.integer` of `add`, `sub`, `minus`, `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor`. This page doesn't fix its bytes.
 
 ## 5. Old programs
 

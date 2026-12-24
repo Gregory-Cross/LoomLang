@@ -57,7 +57,7 @@ The mark v of the result is the operation on the marks s and t. Digit i of its p
 ## Shifts: γ = b+R+t
 
 1. b steps read the amount y′ from the highest digit down. If y < 0, one step more adds 1.
-2. R steps for at most R digits of the result. To the left: k digits s, then the digits of x′. For x = −1 only the k ones, since −2^k has place 2^k − 1. To the right: the digits of x′ from place k on; if there are none, one digit 0.
+2. R steps for at most R digits of the result. To the left: k digits s, then the digits of x′. For x = −1 only the k ones, since −2^k has place 2^k − 1, or one digit 0 if k = 0; no digit of x is read. To the right: the digits of x′ from place k on; if there are none, one digit 0.
 
 *Right:* x·2^k with x = −1−x′ is −1 − (x′·2^k + 2^k − 1), and ⌊(−1−x′)/2^k⌋ = −1 − ⌊x′/2^k⌋. ∎
 
