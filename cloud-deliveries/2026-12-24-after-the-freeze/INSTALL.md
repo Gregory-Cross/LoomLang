@@ -25,7 +25,7 @@ It makes a new clone and touches nothing else. It stops at the first difference 
 | A | in `reference/lean/E3-shelf`: `checks/check.py --fresh` | `kernel again: … passed` | 8 min 30 s | yes |
 | B | the same in `E4-shelf` | the same | 12 min | yes |
 | C | after `lake build` there: `checks/check.py --faults`, in both | 85 of 85, 69 of 69 `as they should be` (64 of 64 without b) | 24 and 23 min in two runs each | yes |
-| D | in `reference/lean/E3` and `E4`: `checks/build.py --fresh`, then `checks/faults.py "each other"` | `kernel again: … passed`; `1 noticed of 1` | 8 min from nothing, 2 min | yes |
+| D | in `reference/lean/E3` and `E4`: `checks/build.py --fresh`, then `checks/faults.py "each other"`; in `E4` also `checks/edition3.py` | `kernel again: … passed`; `1 noticed of 1`; exit 0 | 8 min from nothing, 2 min | yes |
 | E | `examples/run.py all --evaluator EV` | 46 `MATCH` (30 without b) | 19 s | yes |
 | F | `compiler/m2/development/layout_writer_test.py`, then with `--faults` | `0 wrong`; `20 of 20` | 23 s, 1 min | yes |
 | G | `compiler/m2/development/a4_real.py NEW_FOLDER EV` | `PASS 12 runs of 12 due` | 9 s | no, needs gcc on Linux |

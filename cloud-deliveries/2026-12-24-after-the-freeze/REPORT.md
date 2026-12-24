@@ -30,9 +30,9 @@ Any choice works: all 288 were applied. INSTALL.md says what each no changes.
 
 | | Result |
 |---|---|
-| from nothing, one thread | `E3-shelf` 69 files, `E4-shelf` 106, `E3` 35, `E4` 48: all passed, no fingerprint moved |
+| from nothing, one thread, before the last change, one digest in `E4/checks/edition3.txt`, which none of these checks reads | `E3-shelf` 69 files, `E4-shelf` 106, `E3` 35, `E4` 48: all passed, no fingerprint moved |
 | planted faults of the two shelf folders | 85 of 85 and 69 of 69 as they should be, one honest file in each |
-| planted faults of `E3` and `E4` themselves | the new ones: 2 of 2 in each. The whole sets: still running when this was written |
+| planted faults of `E3` and `E4` themselves | 47 of 47 and 68 of 68. In E4 the run **without** a fault failed first: my cure changed a file that E4 pins (check 6). Patch 01 now brings the new digest. After that I ran the healthy folder (all nine checks pass), the growing one, and the faults of check 6 and the two new ones: 4 of 4. The other 64 ran before that one line |
 | shelf, pages, page on proofs | 46 of 46 `MATCH`; 162 as printed, 0 not; as it says. Without the owner's patches 30, and 99 with 0 not |
 | writer, kept starts, compile script | 0 wrong; 12 of 12; test passed, and programs 03, 10 and 20 `SAME` |
 | one planted fault for each of these | noticed. `run.py`: a changed answer; pages: one digit; writer: 20 of 20; compile test: 5 of 5; kept starts: a program missing |
@@ -50,5 +50,5 @@ Any choice works: all 288 were applied. INSTALL.md says what each no changes.
 8. Page 18 has rows for 5 and 12 wires whose networks aren't on the shelf, so nobody can repeat those numbers from it.
 9. NOT RUN: Windows, a browser, the pinned compiler and `check_pins.py`, edition 4's whole set on compiled programs.
 
-Lessons: try a feared gap before you mend it, in each form that you can think of; the feared form was harmless here, and a neighbour of it wasn't. And let somebody read the cure: the second gap stood beside the lines that I had just mended.
+Lessons: try a feared gap before you mend it, in each form that you can think of; the feared form was harmless here, and a neighbour of it wasn't. Run a folder's whole set of faults after every change of a check: only the run without a fault showed that mine broke another. And let somebody read the cure: the second gap stood beside the lines that I had just mended.
 New ideas: PROPOSED (1) one list of attacks on the proofs' checks that every later guard must stop, `checks/pair.py` as its beginning (reference/lean) · (2) one patch for each file that several deliveries change, or lists that say "if it is there": one line of `check_pages.py` stopped three patches (all deliveries) · (3) a fault run first runs the check without a fault, else everything counts as noticed (all `--faults`)
