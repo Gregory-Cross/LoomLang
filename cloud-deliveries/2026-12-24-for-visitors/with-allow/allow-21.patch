@@ -1,0 +1,51 @@
+--- a/examples/allow.py	2026-12-24 20:28:33.208932442 +0000
++++ b/examples/allow.py	2026-12-24 20:28:33.210850896 +0000
+@@ -59,6 +59,16 @@
+     return n*(r + 43*q + 46*d + 24) + 30*t, n*(12*q + 12*d + 6) + 2*t
+ 
+ 
++def colours(x):                                       # E4-shelf/Shelf4/Colours/Allowance.lean, allowance; for right evidence only
++    n, k = x[:2]
++    a, b, r, l = n*(n - 1)//2, k*(k - 1)//2, max(1, n), bits(max(5, n))
++    p, cmp = 4*bits(4*l + 4), 31 + 21*n + 9*k + 9*a + 5*b
++    sub, shr, both = 4*n + 2*k + 2*a + b, 2*n + 3*a + b, n + 3*a + b
++    return (115 + 105*n + 42*k + 66*a + 33*b + (5 + 5*n + k + 5*a + 3*b)*(2 + l) + 4*(1 + l) + cmp*(4*l + 4 + p) + n*(4*r + 4 + 4*bits(4*r + 4))
++            + sub*(5*l + 2 + p) + shr*(3*r + 2*l + 4*bits(2*(r + 2))) + both*(r + 4 + 4*bits(2*(r + 3))),
++            4*l + 2*cmp + 2*n + sub*l + shr*r + both)
++
++
+ # --- The exact price: go through the program with the list of prices (docs/start/SHEET.md), without an allowance and without a record.
+ 
+ def is_case(v):
+@@ -206,6 +216,11 @@
+             all(fields(c, 2) and type(c[0]) is type(c[1]) is int and c[0] < c[1] < x[0] for c in x[1]))
+ 
+ 
++def map_form(x):
++    return (fields(x, 5) and type(x[0]) is type(x[1]) is int and x[1] <= x[0] and all(fields(v) and all(type(e) is int for e in v) for v in x[2:]) and
++            len(x[2]) == len(x[3]) == x[0] and len(x[4]) == x[1])
++
++
+ def number(x):
+     return type(x) is int
+ 
+@@ -227,6 +242,10 @@
+ }
+ 
+ 
++# Here the formula is enough only if the evidence is right. This command doesn't look whether it is: the program does.
++IF_RIGHT = {'21-colours': (colours, map_form)}
++
++
+ def say(row, name, x, counted):
+     """One line, and the allowance in it if there is one."""
+     t, _ = run.read(run.ROOT/row['name']/'program.json', row['program_sha256'])
+@@ -241,6 +260,8 @@
+         amount, words = formula(value), 'allow {:,} work and {:,} construction: always enough, proved'
+     elif proved and steps:
+         amount, words = steps[:2], 'allow {:,} work and {:,} construction: the exact price, proved'
++    if row['name'] in IF_RIGHT and IF_RIGHT[row['name']][1](value):
++        amount, words = IF_RIGHT[row['name']][0](value), 'allow {:,} work and {:,} construction: enough if the evidence is right, proved; if the run stops, it isn\'t'
+     words = [words.format(*amount or ())]
+     if counted or proved and not amount:
+         words.append('counted: {:,} work and {:,} construction'.format(*steps) if steps else 'counting took too long')

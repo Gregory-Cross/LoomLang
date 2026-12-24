@@ -1,0 +1,710 @@
+diff --git a/README.md b/README.md
+index 8df61a99e7469dde3442c8a767edbda57d341a1a..0e4b7aea76776c894189451c98815e56824f81af 100644
+--- a/README.md
++++ b/README.md
+@@ -33,3 +33,3 @@ Eight short pages, in this order:
+ 1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a claim about equations.
+-2. [Write a program](docs/start/WRITE.md) of your own, and [a long loop](docs/start/LONG-LOOPS.md).
++2. [Write a program](docs/start/WRITE.md) of your own, and [a long loop](docs/start/LONG-LOOPS.md). It needs numbers below 0? [Ten definitions to copy](docs/start/NEGATIVE.md) compute with them.
+ 3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
+diff --git a/docs/start/NEGATIVE.md b/docs/start/NEGATIVE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c179f3c5fb0fd28dea01245db879e6f944580f3f
+--- /dev/null
++++ b/docs/start/NEGATIVE.md
+@@ -0,0 +1,62 @@
++# Negative numbers
++
++*My program needs −3. What do I do?*
++
++Loom has whole numbers from 0 up, and 3 − 5 is 0. But a program can carry a sign along itself. [signed.json](signed.json) holds ten small definitions that do so; you copy the file and change only its first definition, `main`. It needs [edition 4](SHEET.md#edition-4-seven-more-operations), and says so.
++
++Run it on Linux, in the folder `LoomLang` ([how](RUN.md#the-reference-evaluator-on-linux)):
++
++```sh
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/signed.json
++```
++
++```text
++Result: signed.1(18)
++Paid in all: 375 work and 32 construction.
++```
++
++This is x² − 10x + 3 for x = 3, so −18. **`signed.0(18)` is 18, `signed.1(18)` is −18, and zero is `signed.0(0)`.**
++
++## Your own
++
++Copy the file to `my.json`. In `main`, call the definitions by name, with sites as arguments:
++
++```json
++"main": {"parameters": ["x"], "root": "answer", "sites": {
++  "answer": ["call", "subtract", ["left", "right"]],
++  "left": ["call", "fromNat", ["sum"]], "sum": ["prim", "add", ["square", "three1"]], "square": ["prim", "mul", ["x1", "x2"]],
++```
++
++Here `square` and `sum` are plain numbers, and `fromNat` gives their sum a sign. Leave the other ten definitions, the line `declarations` and the pool entries `zero`, `one`, `empty`, `less` and `greater` as they are. `three` and `ten` belong to this `main` only. Add your own numbers to the pool.
++
++| Definition | Takes | Gives | Example |
++|---|---|---|---|
++| `fromNat` | a plain number | the same with a sign | `fromNat(5) = 5` |
++| `negative` | a plain number n | −n | `negative(5) = −5` |
++| `negate` | a signed number | the opposite one | `negate(−5) = 5` |
++| `abs` | a signed number | a plain number: without its sign | `abs(−5) = 5` |
++| `difference` | two plain numbers a, b | a − b, with a sign | `difference(3, 5) = −2` |
++| `add` | two signed numbers | the sum | `add(−3, 5) = 2` |
++| `subtract` | two signed numbers | the difference | `subtract(−3, 5) = −8` |
++| `multiply` | two signed numbers | the product | `multiply(−3, 5) = −15` |
++| `compare` | two signed numbers | `order.0` less, `order.1` equal, `order.2` greater | `compare(−3, 2) = order.0` |
++| `dividePositive` | a signed number and a plain one above 0 | the tuple ⟨quotient with a sign, plain remainder⟩ | `dividePositive(−7, 3) = ⟨−3, 2⟩` |
++
++The remainder is never negative: −7 = −3 · 3 + 2. Python's `//` and `%` do the same for a divisor above 0.
++
++- **A negative input or constant** needs two pool entries, for −5 say `"five": 5` and `"minus five": ["case", "signed", 2, 1, "five"]`. With 0 in place of 1 it is +5.
++- **Several inputs** go in as one tuple, `["tuple", ["minus five", "five"]]`, and `["get", "x1", "i0"]` reads the first, with `"i0": ["literal", "zero"]`. If it has a sign already, it needs no `fromNat`.
++- **To ask for the sign**, use `case_of` over `signed`: branch 0 gets the number n of n ≥ 0, branch 1 the n of −n.
++
++## Where it goes wrong
++
++- **A plain number isn't a signed one.** `add` of 5 and −3 gives none, `option.0(⟨⟩)`, if the 5 is plain. Put it through `fromNat` first. The other way round, `prim` operations on a signed number give none as well.
++- **Don't write minus zero**, `["case", "signed", 2, 1, "zero"]`. The ten definitions never make it. If you do, nine of them take it for 0, but `compare` says that it is less than 0.
++- **Look at the divisor first.** If it is 0, `dividePositive` answers all the same, and the answer means nothing.
++- It costs more than plain numbers, for an addition up to about three times as much.
++
++## Is it right?
++
++For each of the ten definitions it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean that it gives what the table says, for numbers of any size, in every program that has these ten definitions unchanged, wherever they stand in it. That minus zero misleads only `compare` is proved too. The theorems are about the written rules of edition 4; that the evaluator follows them has been tested, not proved. What your own `main` does with the ten is yours to check. For the one in the file, Lean has checked that the answer is x² − 10x + 3 for every x.
++
++`python3 docs/start/signed_check.py` compares the ten definitions with Python's whole numbers on drawn questions, and tries the examples of this page.
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index 007ac831d694c942752285cb9c0eccefb2ba75e7..20bbed4629e08a549d7d57a4fd057a539447ac16 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -118,3 +118,3 @@ Programs to compare with, some of these among them, are on [the shelf](../../exa
+ 
+-You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no negative numbers, fractions, texts, input during a run or imports.
++You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no fractions, texts, input during a run or imports. Negative numbers aren't built in, but [ten small definitions](NEGATIVE.md) that you copy compute with them.
+ 
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index bd6b863db5cf95ee3ffeb9d87e554730d241e324..a8b57fad1197be2dd3eac3de92f2d2732b65cc74 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -7,3 +7,3 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
+ PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "LONG-LOOPS", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
+-PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
++PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4", "NEGATIVE") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
+ PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
+@@ -58,2 +58,7 @@ with tempfile.TemporaryDirectory() as tmp:
+             out = start("docs/start/no-solution.json"); said("contradiction.0(⟨⟩)", out); said("6682 work and 455 construction", out)
++        if page.endswith("/NEGATIVE.md"):
++            out = type_in("python3 docs/start/signed_check.py 100"); check(" as Python says, 0 not" in out, page, "the ten definitions against Python", out)
++            copied = json.loads((here / "docs/start/signed.json").read_text(encoding="utf-8"))["program"]["definitions"]["main"]["sites"]
++            shown = re.findall(r'"(\w+)": (\[.*?\])(?=, "\w+":|,?$)', next(b for k, b in blocks if k == "json").split("\n", 1)[1], re.M)
++            check(len(shown) == 4 and all(copied.get(k) == json.loads(v) for k, v in shown), page, "main as it is shown", str(shown))
+         if page.endswith("/WRITE.md"):
+diff --git a/docs/start/signed.json b/docs/start/signed.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f36e5083e222c32d21425bef6bb74ececf8fe4f
+--- /dev/null
++++ b/docs/start/signed.json
+@@ -0,0 +1,106 @@
++{
++  "batch": "mine",
++  "start": "signed",
++  "context": {
++    "admission": "A0", "admission_map": "M0", "build": "B0",
++    "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a4-pair"},
++    "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"
++  },
++  "pool": {
++    "three": 3, "ten": 10,
++    "zero": 0, "one": 1, "empty": ["tuple", []], "less": ["case", "order", 3, 0, "empty"], "greater": ["case", "order", 3, 2, "empty"]
++  },
++  "admissions": {"input": "three"},
++  "offered": ["input"],
++  "grant": {"W": 10000, "C": 1000},
++  "declarations": [["signed", 2]],
++  "program": {
++    "entry": "main",
++    "definitions": {
++      "main": {"parameters": ["x"], "root": "answer", "sites": {
++        "answer": ["call", "subtract", ["left", "right"]],
++        "left": ["call", "fromNat", ["sum"]], "sum": ["prim", "add", ["square", "three1"]], "square": ["prim", "mul", ["x1", "x2"]],
++        "x1": ["local", "main.x"], "x2": ["local", "main.x"], "three1": ["literal", "three"],
++        "right": ["call", "fromNat", ["tenfold"]], "tenfold": ["prim", "mul", ["ten1", "x3"]],
++        "ten1": ["literal", "ten"], "x3": ["local", "main.x"]
++      }},
++      "fromNat": {"parameters": ["n"], "root": "s0", "sites": {
++        "s0": ["case", "signed", 0, "s1"], "s1": ["local", "fromNat.n"]
++      }},
++      "negative": {"parameters": ["n"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "order", [[1, "s4"]], "s6"], "s1": ["prim", "compare", ["s2", "s3"]],
++        "s2": ["local", "negative.n"], "s3": ["literal", "zero"], "s4": ["case", "signed", 0, "s5"], "s5": ["literal", "zero"],
++        "s6": ["case", "signed", 1, "s7"], "s7": ["local", "negative.n"]
++      }},
++      "negate": {"parameters": ["x"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s4"]], null], "s1": ["local", "negate.x"],
++        "s2": ["call", "negative", ["s3"]], "s3": ["local", "negate.s0.b0"], "s4": ["call", "fromNat", ["s5"]],
++        "s5": ["local", "negate.s0.b1"]
++      }},
++      "abs": {"parameters": ["x"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s3"]], null], "s1": ["local", "abs.x"], "s2": ["local", "abs.s0.b0"],
++        "s3": ["local", "abs.s0.b1"]
++      }},
++      "difference": {"parameters": ["a", "b"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "order", [[0, "s4"]], "s8"], "s1": ["prim", "compare", ["s2", "s3"]],
++        "s2": ["local", "difference.a"], "s3": ["local", "difference.b"], "s4": ["call", "negative", ["s5"]],
++        "s5": ["prim", "sub", ["s6", "s7"]], "s6": ["local", "difference.b"], "s7": ["local", "difference.a"],
++        "s8": ["call", "fromNat", ["s9"]], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "difference.a"],
++        "s11": ["local", "difference.b"]
++      }},
++      "add": {"parameters": ["x", "y"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s11"]], null], "s1": ["local", "add.x"],
++        "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s8"]], null], "s3": ["local", "add.y"],
++        "s4": ["call", "fromNat", ["s5"]], "s5": ["prim", "add", ["s6", "s7"]], "s6": ["local", "add.s0.b0"],
++        "s7": ["local", "add.s2.b0"], "s8": ["call", "difference", ["s9", "s10"]], "s9": ["local", "add.s0.b0"],
++        "s10": ["local", "add.s2.b1"], "s11": ["case_of", "s12", "signed", [[0, "s13"], [1, "s16"]], null],
++        "s12": ["local", "add.y"], "s13": ["call", "difference", ["s14", "s15"]], "s14": ["local", "add.s11.b0"],
++        "s15": ["local", "add.s0.b1"], "s16": ["call", "negative", ["s17"]], "s17": ["prim", "add", ["s18", "s19"]],
++        "s18": ["local", "add.s0.b1"], "s19": ["local", "add.s11.b1"]
++      }},
++      "subtract": {"parameters": ["x", "y"], "root": "s0", "sites": {
++        "s0": ["call", "add", ["s1", "s2"]], "s1": ["local", "subtract.x"], "s2": ["call", "negate", ["s3"]],
++        "s3": ["local", "subtract.y"]
++      }},
++      "multiply": {"parameters": ["x", "y"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s12"]], null], "s1": ["local", "multiply.x"],
++        "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s8"]], null], "s3": ["local", "multiply.y"],
++        "s4": ["call", "fromNat", ["s5"]], "s5": ["prim", "mul", ["s6", "s7"]], "s6": ["local", "multiply.s0.b0"],
++        "s7": ["local", "multiply.s2.b0"], "s8": ["call", "negative", ["s9"]], "s9": ["prim", "mul", ["s10", "s11"]],
++        "s10": ["local", "multiply.s0.b0"], "s11": ["local", "multiply.s2.b1"],
++        "s12": ["case_of", "s13", "signed", [[0, "s14"], [1, "s18"]], null], "s13": ["local", "multiply.y"],
++        "s14": ["call", "negative", ["s15"]], "s15": ["prim", "mul", ["s16", "s17"]], "s16": ["local", "multiply.s0.b1"],
++        "s17": ["local", "multiply.s12.b0"], "s18": ["call", "fromNat", ["s19"]], "s19": ["prim", "mul", ["s20", "s21"]],
++        "s20": ["local", "multiply.s0.b1"], "s21": ["local", "multiply.s12.b1"]
++      }},
++      "compare": {"parameters": ["x", "y"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s8"]], null], "s1": ["local", "compare.x"],
++        "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s7"]], null], "s3": ["local", "compare.y"],
++        "s4": ["prim", "compare", ["s5", "s6"]], "s5": ["local", "compare.s0.b0"], "s6": ["local", "compare.s2.b0"],
++        "s7": ["literal", "greater"], "s8": ["case_of", "s9", "signed", [[0, "s10"], [1, "s11"]], null],
++        "s9": ["local", "compare.y"], "s10": ["literal", "less"], "s11": ["prim", "compare", ["s12", "s13"]],
++        "s12": ["local", "compare.s8.b1"], "s13": ["local", "compare.s0.b1"]
++      }},
++      "dividePositive": {"parameters": ["x", "d"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s18"]], null], "s1": ["local", "dividePositive.x"],
++        "s2": ["let", "s3", "s6"], "s3": ["prim", "divmod", ["s4", "s5"]], "s4": ["local", "dividePositive.s0.b0"],
++        "s5": ["local", "dividePositive.d"], "s6": ["let", "s7", "s10"], "s7": ["get", "s8", "s9"],
++        "s8": ["local", "dividePositive.s2"], "s9": ["literal", "zero"], "s10": ["let", "s11", "s14"],
++        "s11": ["get", "s12", "s13"], "s12": ["local", "dividePositive.s2"], "s13": ["literal", "one"],
++        "s14": ["tuple", ["s15", "s17"]], "s15": ["call", "fromNat", ["s16"]], "s16": ["local", "dividePositive.s6"],
++        "s17": ["local", "dividePositive.s10"], "s18": ["let", "s19", "s22"], "s19": ["prim", "divmod", ["s20", "s21"]],
++        "s20": ["local", "dividePositive.s0.b1"], "s21": ["local", "dividePositive.d"], "s22": ["let", "s23", "s26"],
++        "s23": ["get", "s24", "s25"], "s24": ["local", "dividePositive.s18"], "s25": ["literal", "zero"],
++        "s26": ["let", "s27", "s30"], "s27": ["get", "s28", "s29"], "s28": ["local", "dividePositive.s18"],
++        "s29": ["literal", "one"], "s30": ["case_of", "s31", "order", [[1, "s34"]], "s38"],
++        "s31": ["prim", "compare", ["s32", "s33"]], "s32": ["local", "dividePositive.s26"], "s33": ["literal", "zero"],
++        "s34": ["tuple", ["s35", "s37"]], "s35": ["call", "negative", ["s36"]], "s36": ["local", "dividePositive.s22"],
++        "s37": ["literal", "zero"], "s38": ["tuple", ["s39", "s43"]], "s39": ["call", "negative", ["s40"]],
++        "s40": ["prim", "add", ["s41", "s42"]], "s41": ["local", "dividePositive.s22"], "s42": ["literal", "one"],
++        "s43": ["prim", "sub", ["s44", "s45"]], "s44": ["local", "dividePositive.d"], "s45": ["local", "dividePositive.s26"]
++      }}
++    }
++  },
++  "selection": ["main", "answer", 1],
++  "builtin_pool": []
++}
+diff --git a/docs/start/signed_check.py b/docs/start/signed_check.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d0e82b05728d21a5d7c2f47ca324b24d291f9c5
+--- /dev/null
++++ b/docs/start/signed_check.py
+@@ -0,0 +1,80 @@
++#!/usr/bin/env python3
++"""python3 docs/start/signed_check.py [QUESTIONS]: do the ten definitions of signed.json give what Python's whole numbers give?
++In the folder LoomLang, with the evaluator that RUN.md builds in ../loom-linux. Asks all ten in each of 300 questions, small numbers and zero
++first, then drawn ones of up to 200 binary digits; then the examples of NEGATIVE.md, and minus zero."""
++import collections, json, pathlib, random, re, subprocess, sys
++from concurrent.futures import ThreadPoolExecutor
++HERE = pathlib.Path(__file__).resolve().parent; EV = HERE.parents[1].parent / "loom-linux/evaluator"
++TEN = {"fromNat": "n", "negative": "n", "negate": "s", "abs": "s", "difference": "nn", "add": "ss", "subtract": "ss", "multiply": "ss", "compare": "ss", "dividePositive": "sn"}
++MINUS_ZERO = "minus zero"
++
++
++def show(z): return f"signed.{int(z < 0)}({abs(z)})"
++
++
++def python(name, a, b=None):
++    a, b = (0 if v == MINUS_ZERO else v for v in (a, b))
++    if name == "compare": return f"order.{(a > b) + (a >= b)}(⟨⟩)"
++    if name == "abs": return str(abs(a))
++    if name == "dividePositive": return f"⟨{show(a // b)},{a % b}⟩"
++    return show({"fromNat": lambda: a, "negative": lambda: -a, "negate": lambda: -a, "difference": lambda: a - b, "add": lambda: a + b, "subtract": lambda: a - b, "multiply": lambda: a * b}[name]())
++
++
++def ask(calls):
++    """The answers of one run, whose main makes all these calls: [(name, argument, ...)]."""
++    doc = json.loads((HERE / "signed.json").read_text(encoding="utf-8")); pool, sites, root = doc["pool"], {}, []
++    label = {json.dumps(v): k for k, v in pool.items()}
++    def put(v):
++        if json.dumps(v) not in label: label[json.dumps(v)] = k = f"p{len(pool)}"; pool[k] = v
++        return label[json.dumps(v)]
++    def site(e): sites[f"q{len(sites)}"] = e; return f"q{len(sites) - 1}"
++    for name, *args in calls:
++        values = [put(["case", "signed", 2, int(v == MINUS_ZERO or v < 0), put(0 if v == MINUS_ZERO else abs(v))]) if kind == "s" else put(v) for v, kind in zip(args, TEN[name])]
++        root.append(site(["call", name, [site(["literal", v]) for v in values]]))
++    doc["program"]["definitions"]["main"] = {"parameters": ["x"], "root": site(["tuple", root]), "sites": sites}
++    doc["selection"] = ["main", "entry", 1]; doc["grant"] = {"W": 10**8, "C": 10**7}
++    b = json.dumps(doc).encode()
++    p = subprocess.run([EV, "mine/signed", "ordinary", "program-stdin", str(len(b))], input=b, capture_output=True, timeout=60)
++    if p.returncode: sys.exit(f"the evaluator refuses: {p.stderr.decode(errors='replace')}")
++    said, out, depth = json.loads(p.stdout.splitlines()[-1])["projection"]["result"], [""], 0
++    for c in said[1:-1]:                              # the fields of the tuple
++        depth += (c in "⟨(") - (c in "⟩)")
++        if c == "," and not depth: out.append("")
++        else: out[-1] += c
++    return out
++
++
++def main():
++    many = int(sys.argv[1]) if len(sys.argv) > 1 else 300
++    if not EV.is_file(): sys.exit(f"there is no evaluator at {EV}: build it first, see RUN.md")
++    draw = random.Random(20261224); small = [0, 1, -1, 2, -2, 3, -3, 7, -8]
++    pairs = [(x, y) for x in small for y in small]
++    while len(pairs) < many:
++        x, y = (draw.choice((1, -1)) * draw.getrandbits(draw.choice((1, 3, 8, 33, 64, 200))) for _ in "xy")
++        pairs.append((x, draw.choice((y, y, y, x, -x, x + 1))) if draw.random() < .8 else (y * draw.randint(-9, 9), y))      # also equal, opposite, and exact divisions
++    def question(x, y):
++        a, b = abs(x), abs(y); of = {"n": (a,), "s": (x,), "nn": (a, b), "ss": (x, y), "sn": (x, b)}
++        return [(name, *of[kinds]) for name, kinds in TEN.items() if name != "dividePositive" or b]
++    asked = [question(*p) for p in pairs[:many]]
++    asked.append([(name, MINUS_ZERO, *rest) for name, *rest in (("negate",), ("abs",), ("add", 5), ("add", -5), ("subtract", 5), ("multiply", -5), ("dividePositive", 3))] + [("add", 5, MINUS_ZERO), ("subtract", -5, MINUS_ZERO), ("multiply", 5, MINUS_ZERO)])
++    page = (HERE / "NEGATIVE.md").read_text(encoding="utf-8").replace("−", "-"); rows = re.findall(r"\| `(\w+)\((.*?)\) = (.*?)` \|", page)
++    asked.append([(name, *(int(v) for v in args.split(","))) for name, args, _ in rows])
++    good, bad = collections.Counter(), []
++    with ThreadPoolExecutor(4) as pool: answers = list(pool.map(ask, asked))
++    for calls, out in zip(asked, answers):
++        if len(calls) != len(out): bad.append(f"{len(calls)} calls, {len(out)} answers")
++        for call, got in zip(calls, out):
++            if got == python(*call): good[call[0]] += 1
++            else: bad.append(f"{call[0]}{call[1:]}: {got}, and Python says {python(*call)}")
++    for (name, args, says), got in zip(rows, answers[-1]):
++        plain = re.sub(r"signed\.0\((\d+)\)", r"\1", re.sub(r"signed\.1\((\d+)\)", r"-\1", got)).replace("(⟨⟩)", "").replace(",", ", ")
++        if plain != says: bad.append(f"NEGATIVE.md says {name}({args}) = {says}, and it is {plain}")
++    if [r[0] for r in rows] != list(TEN): bad.append("NEGATIVE.md hasn't got one example for each of the ten")
++    if ask([("compare", MINUS_ZERO, 0)]) != ["order.0(⟨⟩)"]: bad.append("compare no longer calls minus zero less than 0, as NEGATIVE.md says")
++    if ask([("compare", 0, 0)]) != ["order.1(⟨⟩)"]: bad.append("compare: 0 isn't equal to 0")
++    print("\n".join(bad[:20])); print(", ".join(f"{n} {good[n]}" for n in TEN)); print(f"{sum(good.values())} as Python says, {len(bad)} not")
++    return 1 if bad else 0
++
++
++if __name__ == "__main__":
++    sys.stdout.reconfigure(encoding="utf-8"); sys.exit(main())
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 102d7b8b6d7d2b7cbb478d9b38a8a20422c14037..56825732f6cd77b371e5c7648e0a0442070a2bd0 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -20,2 +20,4 @@ Seven are written for edition 4 alone:
+ 
++And ten definitions that compute with negative numbers, from a page for visitors: [docs/start/signed.json](../../../docs/start/NEGATIVE.md).
++
+ If the shelf has one of these seven programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
+@@ -39,2 +41,3 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
++| negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
+ 
+@@ -106,2 +109,9 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ 
++**Negative numbers.** z is written signed.0(z) if z ≥ 0, and signed.1(−z) if not. Let a program have the ten definitions of `docs/start/signed.json`, at any places, each as it stands in the file (`Has`; a call names a definition by its place, and that place is the only thing that may differ).
++
++- Then `fromNat`, `negative`, `negate`, `abs`, `difference`, `add`, `subtract` and `multiply` return what they are called after, for whole numbers of any size and sign, and `compare` returns order.0, 1 or 2 for less, equal and greater. `dividePositive` returns the q and r with x = q · d + r and 0 ≤ r < d, for every d > 0 (`Signed.add_value` and so on; `divide_value`). The theorems speak of the value of a call; `value_of_run` carries that to runs with any allowance and schedule.
++- Minus zero, signed.1(0), is the one other way to write a whole number (`stands_iff`). None of the ten returns it. All that take a signed number take it for 0, but for `compare`, which says that it is less than 0 (`compare_minusZero`).
++- If a run of the file itself on a number x returns a value, it is x² − 10x + 3 (`mainRun`), and with enough allowance and no schedule it returns (`mainReturns`).
++- Not proved: what a call costs, and what the ten return for inputs of another kind or for d = 0.
++
+ **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
+@@ -188,2 +198,3 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Circuits` | program 22: `Columns.lean`, circuits as long numbers, without Loom; `Carried.lean` brings the proofs of 18 along; then the program and its proof |
++| `Shelf4/Signed` | negative numbers: `Library.lean`, the ten definitions; `Proved.lean`, what each returns in every program that has them; `Example.lean`, a `main` that uses them |
+ | `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index e63fce4bd0d96a0f736fc474166f4268c4df241b..a694f1c524e195ce6449abd7839dcaba76a744e5 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -15,2 +15,3 @@ import Shelf4.Colours.Proved
+ import Shelf4.Circuits.Answered
++import Shelf4.Signed.Example
+ import Shelf4.Enters
+diff --git a/reference/lean/E4-shelf/Shelf4/Signed/Example.lean b/reference/lean/E4-shelf/Shelf4/Signed/Example.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e945d085aba3081e518b94338408c73e5d44ef3
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Signed/Example.lean
+@@ -0,0 +1,30 @@
++import Shelf4.Signed.Proved
++/-
++The program of `docs/start/signed.json`, whole: `main` gives x² − 10x + 3 for a number x from 0 on, and the ten definitions stand after it.
++The same steps prove any other `main` that uses them: one theorem of `Proved.lean` for each call.
++-/
++namespace LoomE4.Signed
++
++def body_main : Expr :=
++  .call ⟨"main", "answer"⟩ 7 [
++    .call ⟨"main", "left"⟩ 1 [.prim ⟨"main", "sum"⟩ .add (.prim ⟨"main", "square"⟩ .mul (.loc ⟨"main", "x1"⟩ 0) (.loc ⟨"main", "x2"⟩ 0)) (.lit ⟨"main", "three1"⟩ (.nat 3))],
++    .call ⟨"main", "right"⟩ 1 [.prim ⟨"main", "tenfold"⟩ .mul (.lit ⟨"main", "ten1"⟩ (.nat 10)) (.loc ⟨"main", "x3"⟩ 0)]]
++def program : Program := ⟨[sign], ⟨"main", 1, .plain body_main⟩ :: library (· + 1), 0⟩
++
++theorem has : Has program (· + 1) := fun i d h => by simpa [program] using h
++
++theorem main_value (x : Nat) : program.value 0 [.nat x] = some (signed (x * x - 10 * x + 3)) := by
++  rw [value_plain (P := program) (d := ⟨"main", 1, .plain body_main⟩) rfl rfl, body_main]
++  simp [ev, evs, primEvent, fromNat_value has, subtract_value has (signed_stands _) (signed_stands _)]
++  congr 1; omega
++
++/-- Whatever is allowed, and also if somebody may break the run off: a returned answer to x is x² − 10x + 3. -/
++theorem mainRun {σ : Schedule} {x : Nat} {k : Pair} {o : Outcome} {v : Value} (h : Runs program σ (.nat x) k o) (hr : o.result = .returned v) :
++    v = signed (x * x - 10 * x + 3) := by
++  have := value_of_run h hr
++  rw [show program.entry = 0 from rfl, main_value] at this
++  exact (Option.some.inj this).symm
++
++theorem mainReturns (x : Nat) : ∃ p, Returns program (.nat x) (signed (x * x - 10 * x + 3)) p := returns_of_value (main_value x)
++
++end LoomE4.Signed
+diff --git a/reference/lean/E4-shelf/Shelf4/Signed/Library.lean b/reference/lean/E4-shelf/Shelf4/Signed/Library.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..93bbd057c6c5c096c90b83c157a8bae85687342a
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Signed/Library.lean
+@@ -0,0 +1,77 @@
++import Shelf4.Meaning
++/-
++The ten definitions of `docs/start/signed.json`, as the audit compares them with that file. A call names a definition by its place in the
++program, so each body takes `at_`: `at_ i` is the place of the library's definition i in the program that uses it.
++
++ 0 fromNat    1 negative   2 negate     3 abs       4 difference
++ 5 add        6 subtract   7 multiply   8 compare   9 dividePositive
++-/
++namespace LoomE4.Signed
++
++def body_fromNat : Expr := (.cas ⟨"fromNat", "s0"⟩ ⟨"signed",2⟩ 0 (.loc ⟨"fromNat", "s1"⟩ 0))
++def def_fromNat : Def := ⟨"fromNat", 1, .plain body_fromNat⟩
++
++def body_negative : Expr := (.caseOf ⟨"negative", "s0"⟩ (.prim ⟨"negative", "s1"⟩ .compare (.loc ⟨"negative", "s2"⟩ 0) (.lit ⟨"negative", "s3"⟩ (.nat
++  0))) ⟨"order",3⟩ [(1,(.cas ⟨"negative", "s4"⟩ ⟨"signed",2⟩ 0 (.lit ⟨"negative", "s5"⟩ (.nat 0))))] (some (.cas ⟨"negative", "s6"⟩ ⟨"signed",2⟩ 1
++  (.loc ⟨"negative", "s7"⟩ 0))))
++def def_negative : Def := ⟨"negative", 1, .plain body_negative⟩
++
++def body_negate (at_ : Nat → Nat) : Expr := (.caseOf ⟨"negate", "s0"⟩ (.loc ⟨"negate", "s1"⟩ 0) ⟨"signed",2⟩ [(0,(.call ⟨"negate", "s2"⟩ (at_ 1)
++  [(.loc ⟨"negate", "s3"⟩ 0)])),(1,(.call ⟨"negate", "s4"⟩ (at_ 0) [(.loc ⟨"negate", "s5"⟩ 0)]))] none)
++def def_negate (at_ : Nat → Nat) : Def := ⟨"negate", 1, .plain (body_negate at_)⟩
++
++def body_abs : Expr := (.caseOf ⟨"abs", "s0"⟩ (.loc ⟨"abs", "s1"⟩ 0) ⟨"signed",2⟩ [(0,(.loc ⟨"abs", "s2"⟩ 0)),(1,(.loc ⟨"abs", "s3"⟩ 0))] none)
++def def_abs : Def := ⟨"abs", 1, .plain body_abs⟩
++
++def body_difference (at_ : Nat → Nat) : Expr := (.caseOf ⟨"difference", "s0"⟩ (.prim ⟨"difference", "s1"⟩ .compare (.loc ⟨"difference", "s2"⟩ 0) (.loc
++  ⟨"difference", "s3"⟩ 1)) ⟨"order",3⟩ [(0,(.call ⟨"difference", "s4"⟩ (at_ 1) [(.prim ⟨"difference", "s5"⟩ .sub (.loc ⟨"difference", "s6"⟩ 2) (.loc
++  ⟨"difference", "s7"⟩ 1))]))] (some (.call ⟨"difference", "s8"⟩ (at_ 0) [(.prim ⟨"difference", "s9"⟩ .sub (.loc ⟨"difference", "s10"⟩ 0) (.loc
++  ⟨"difference", "s11"⟩ 1))])))
++def def_difference (at_ : Nat → Nat) : Def := ⟨"difference", 2, .plain (body_difference at_)⟩
++
++def body_add (at_ : Nat → Nat) : Expr := (.caseOf ⟨"add", "s0"⟩ (.loc ⟨"add", "s1"⟩ 0) ⟨"signed",2⟩ [(0,(.caseOf ⟨"add", "s2"⟩ (.loc ⟨"add", "s3"⟩ 2)
++  ⟨"signed",2⟩ [(0,(.call ⟨"add", "s4"⟩ (at_ 0) [(.prim ⟨"add", "s5"⟩ .add (.loc ⟨"add", "s6"⟩ 1) (.loc ⟨"add", "s7"⟩ 0))])),(1,(.call ⟨"add", "s8"⟩
++  (at_ 4) [(.loc ⟨"add", "s9"⟩ 1),(.loc ⟨"add", "s10"⟩ 0)]))] none)),(1,(.caseOf ⟨"add", "s11"⟩ (.loc ⟨"add", "s12"⟩ 2) ⟨"signed",2⟩ [(0,(.call
++  ⟨"add", "s13"⟩ (at_ 4) [(.loc ⟨"add", "s14"⟩ 0),(.loc ⟨"add", "s15"⟩ 1)])),(1,(.call ⟨"add", "s16"⟩ (at_ 1) [(.prim ⟨"add", "s17"⟩ .add (.loc
++  ⟨"add", "s18"⟩ 1) (.loc ⟨"add", "s19"⟩ 0))]))] none))] none)
++def def_add (at_ : Nat → Nat) : Def := ⟨"add", 2, .plain (body_add at_)⟩
++
++def body_subtract (at_ : Nat → Nat) : Expr := (.call ⟨"subtract", "s0"⟩ (at_ 5) [(.loc ⟨"subtract", "s1"⟩ 0),(.call ⟨"subtract", "s2"⟩ (at_ 2) [(.loc
++  ⟨"subtract", "s3"⟩ 1)])])
++def def_subtract (at_ : Nat → Nat) : Def := ⟨"subtract", 2, .plain (body_subtract at_)⟩
++
++def body_multiply (at_ : Nat → Nat) : Expr := (.caseOf ⟨"multiply", "s0"⟩ (.loc ⟨"multiply", "s1"⟩ 0) ⟨"signed",2⟩ [(0,(.caseOf ⟨"multiply", "s2"⟩
++  (.loc ⟨"multiply", "s3"⟩ 2) ⟨"signed",2⟩ [(0,(.call ⟨"multiply", "s4"⟩ (at_ 0) [(.prim ⟨"multiply", "s5"⟩ .mul (.loc ⟨"multiply", "s6"⟩ 1) (.loc
++  ⟨"multiply", "s7"⟩ 0))])),(1,(.call ⟨"multiply", "s8"⟩ (at_ 1) [(.prim ⟨"multiply", "s9"⟩ .mul (.loc ⟨"multiply", "s10"⟩ 1) (.loc ⟨"multiply",
++  "s11"⟩ 0))]))] none)),(1,(.caseOf ⟨"multiply", "s12"⟩ (.loc ⟨"multiply", "s13"⟩ 2) ⟨"signed",2⟩ [(0,(.call ⟨"multiply", "s14"⟩ (at_ 1) [(.prim
++  ⟨"multiply", "s15"⟩ .mul (.loc ⟨"multiply", "s16"⟩ 1) (.loc ⟨"multiply", "s17"⟩ 0))])),(1,(.call ⟨"multiply", "s18"⟩ (at_ 0) [(.prim ⟨"multiply",
++  "s19"⟩ .mul (.loc ⟨"multiply", "s20"⟩ 1) (.loc ⟨"multiply", "s21"⟩ 0))]))] none))] none)
++def def_multiply (at_ : Nat → Nat) : Def := ⟨"multiply", 2, .plain (body_multiply at_)⟩
++
++def body_compare : Expr := (.caseOf ⟨"compare", "s0"⟩ (.loc ⟨"compare", "s1"⟩ 0) ⟨"signed",2⟩ [(0,(.caseOf ⟨"compare", "s2"⟩ (.loc ⟨"compare", "s3"⟩
++  2) ⟨"signed",2⟩ [(0,(.prim ⟨"compare", "s4"⟩ .compare (.loc ⟨"compare", "s5"⟩ 1) (.loc ⟨"compare", "s6"⟩ 0))),(1,(.lit ⟨"compare", "s7"⟩ (.case
++  ⟨"order",3⟩ 2 (.tuple []))))] none)),(1,(.caseOf ⟨"compare", "s8"⟩ (.loc ⟨"compare", "s9"⟩ 2) ⟨"signed",2⟩ [(0,(.lit ⟨"compare", "s10"⟩ (.case
++  ⟨"order",3⟩ 0 (.tuple [])))),(1,(.prim ⟨"compare", "s11"⟩ .compare (.loc ⟨"compare", "s12"⟩ 0) (.loc ⟨"compare", "s13"⟩ 1)))] none))] none)
++def def_compare : Def := ⟨"compare", 2, .plain body_compare⟩
++
++def body_dividePositive (at_ : Nat → Nat) : Expr := (.caseOf ⟨"dividePositive", "s0"⟩ (.loc ⟨"dividePositive", "s1"⟩ 0) ⟨"signed",2⟩ [(0,(.letIn
++  ⟨"dividePositive", "s2"⟩ (.prim ⟨"dividePositive", "s3"⟩ .divmod (.loc ⟨"dividePositive", "s4"⟩ 0) (.loc ⟨"dividePositive", "s5"⟩ 2)) (.letIn
++  ⟨"dividePositive", "s6"⟩ (.get ⟨"dividePositive", "s7"⟩ (.loc ⟨"dividePositive", "s8"⟩ 0) (.lit ⟨"dividePositive", "s9"⟩ (.nat 0))) (.letIn
++  ⟨"dividePositive", "s10"⟩ (.get ⟨"dividePositive", "s11"⟩ (.loc ⟨"dividePositive", "s12"⟩ 1) (.lit ⟨"dividePositive", "s13"⟩ (.nat 1))) (.tup
++  ⟨"dividePositive", "s14"⟩ [(.call ⟨"dividePositive", "s15"⟩ (at_ 0) [(.loc ⟨"dividePositive", "s16"⟩ 1)]),(.loc ⟨"dividePositive", "s17"⟩
++  0)]))))),(1,(.letIn ⟨"dividePositive", "s18"⟩ (.prim ⟨"dividePositive", "s19"⟩ .divmod (.loc ⟨"dividePositive", "s20"⟩ 0) (.loc ⟨"dividePositive",
++  "s21"⟩ 2)) (.letIn ⟨"dividePositive", "s22"⟩ (.get ⟨"dividePositive", "s23"⟩ (.loc ⟨"dividePositive", "s24"⟩ 0) (.lit ⟨"dividePositive", "s25"⟩
++  (.nat 0))) (.letIn ⟨"dividePositive", "s26"⟩ (.get ⟨"dividePositive", "s27"⟩ (.loc ⟨"dividePositive", "s28"⟩ 1) (.lit ⟨"dividePositive", "s29"⟩
++  (.nat 1))) (.caseOf ⟨"dividePositive", "s30"⟩ (.prim ⟨"dividePositive", "s31"⟩ .compare (.loc ⟨"dividePositive", "s32"⟩ 0) (.lit ⟨"dividePositive",
++  "s33"⟩ (.nat 0))) ⟨"order",3⟩ [(1,(.tup ⟨"dividePositive", "s34"⟩ [(.call ⟨"dividePositive", "s35"⟩ (at_ 1) [(.loc ⟨"dividePositive", "s36"⟩
++  2)]),(.lit ⟨"dividePositive", "s37"⟩ (.nat 0))]))] (some (.tup ⟨"dividePositive", "s38"⟩ [(.call ⟨"dividePositive", "s39"⟩ (at_ 1) [(.prim
++  ⟨"dividePositive", "s40"⟩ .add (.loc ⟨"dividePositive", "s41"⟩ 1) (.lit ⟨"dividePositive", "s42"⟩ (.nat 1)))]),(.prim ⟨"dividePositive", "s43"⟩ .sub
++  (.loc ⟨"dividePositive", "s44"⟩ 5) (.loc ⟨"dividePositive", "s45"⟩ 0))])))))))] none)
++def def_dividePositive (at_ : Nat → Nat) : Def := ⟨"dividePositive", 2, .plain (body_dividePositive at_)⟩
++
++/-- The ten in the order of the file. -/
++def library (at_ : Nat → Nat) : List Def :=
++  [def_fromNat, def_negative, def_negate at_, def_abs, def_difference at_,
++   def_add at_, def_subtract at_, def_multiply at_, def_compare, def_dividePositive at_]
++
++end LoomE4.Signed
+diff --git a/reference/lean/E4-shelf/Shelf4/Signed/Proved.lean b/reference/lean/E4-shelf/Shelf4/Signed/Proved.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..11b1b6e240833cd3eb8e9845465a94d75e540680
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Signed/Proved.lean
+@@ -0,0 +1,133 @@
++import Shelf4.Signed.Library
++/-
++What the ten definitions of `docs/start/signed.json` return, in every program that has them, wherever they stand in it (`Has`).
++A whole number z of any sign is written `signed z`. `Stands v z` also lets in minus zero, the one other way to write a whole number.
++-/
++namespace LoomE4.Signed
++
++/-- The program P has the ten definitions, number i of them at place `at_ i`. -/
++def Has (P : Program) (at_ : Nat → Nat) : Prop := ∀ i d, (library at_)[i]? = some d → P.defs[at_ i]? = some d
++
++def sign : Choice := ⟨"signed", 2⟩
++
++/-- The one form of a whole number: signed.0(n) for n ≥ 0, and signed.1(n) for −n < 0. -/
++def signed (z : Int) : Value := if z < 0 then .case sign 1 (.nat z.natAbs) else .case sign 0 (.nat z.natAbs)
++
++/-- v stands for z: it is signed.0(n) and z = n, or signed.1(n) and z = −n. Here n may be 0 in both. -/
++def Stands (v : Value) (z : Int) : Prop := ∃ n : Nat, v = .case sign 0 (.nat n) ∧ z = n ∨ v = .case sign 1 (.nat n) ∧ z = -n
++
++/-- Minus zero, which the library never makes. -/
++def minusZero : Value := .case sign 1 (.nat 0)
++
++theorem signed_stands (z : Int) : Stands (signed z) z := by
++  unfold signed; split
++  · exact ⟨z.natAbs, .inr ⟨rfl, by omega⟩⟩
++  · exact ⟨z.natAbs, .inl ⟨rfl, by omega⟩⟩
++
++theorem signed_nat (n : Nat) : signed n = .case sign 0 (.nat n) := by simp [signed, show ¬ (n : Int) < 0 by omega]
++theorem signed_neg {n : Nat} (h : 0 < n) : signed (-n) = .case sign 1 (.nat n) := by simp [signed, h]
++
++/-- What stands for a whole number is its one form, or minus zero. -/
++theorem stands_iff (v : Value) (z : Int) : Stands v z ↔ v = signed z ∨ v = minusZero ∧ z = 0 := by
++  constructor
++  · rintro ⟨n, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
++    · exact .inl (signed_nat n).symm
++    · by_cases h : 0 < n
++      · exact .inl (signed_neg h).symm
++      · obtain rfl : n = 0 := by omega
++        exact .inr ⟨rfl, rfl⟩
++  · rintro (rfl | ⟨rfl, rfl⟩)
++    · exact signed_stands z
++    · exact ⟨0, .inr ⟨rfl, rfl⟩⟩
++
++/-- Two numbers are the same exactly if their forms are. -/
++theorem signed_inj {x y : Int} (h : signed x = signed y) : x = y := by
++  unfold signed at h; split at h <;> split at h <;> simp at h <;> omega
++
++section
++variable {P : Program} {at_ : Nat → Nat}
++
++theorem fromNat_value (h : Has P at_) (n : Nat) : P.value (at_ 0) [.nat n] = some (signed n) := by
++  rw [value_plain (h 0 _ rfl) rfl, body_fromNat, signed_nat]; rfl
++
++theorem negative_value (h : Has P at_) (n : Nat) : P.value (at_ 1) [.nat n] = some (signed (-n)) := by
++  rw [value_plain (h 1 _ rfl) rfl, body_negative]
++  cases n with
++  | zero => rfl
++  | succ n => rw [signed_neg (Nat.succ_pos n)]; simp [ev, evArms, evElse, primEvent, orderOf, order, sign]
++
++theorem negate_value (h : Has P at_) {v : Value} {x : Int} (hv : Stands v x) : P.value (at_ 2) [v] = some (signed (-x)) := by
++  rw [value_plain (h 2 _ rfl) rfl, body_negate]
++  obtain ⟨n, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hv <;> simp [ev, evs, evArms, sign, fromNat_value h, negative_value h]
++
++theorem abs_value (h : Has P at_) {v : Value} {x : Int} (hv : Stands v x) : P.value (at_ 3) [v] = some (.nat x.natAbs) := by
++  rw [value_plain (h 3 _ rfl) rfl, body_abs]
++  obtain ⟨n, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hv <;> simp [ev, evArms, sign]
++
++theorem difference_value (h : Has P at_) (a b : Nat) : P.value (at_ 4) [.nat a, .nat b] = some (signed (a - b)) := by
++  rw [value_plain (h 4 _ rfl) rfl, body_difference]
++  by_cases hab : a < b
++  · simp [ev, evs, evArms, primEvent, orderOf, order, hab, negative_value h]
++    congr 1; omega
++  · by_cases e : a = b <;> simp [ev, evs, evArms, evElse, primEvent, orderOf, order, hab, e, fromNat_value h]
++    congr 1; omega
++
++theorem add_value (h : Has P at_) {v w : Value} {x y : Int} (hv : Stands v x) (hw : Stands w y) :
++    P.value (at_ 5) [v, w] = some (signed (x + y)) := by
++  rw [value_plain (h 5 _ rfl) rfl, body_add]
++  obtain ⟨a, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hv <;> obtain ⟨b, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hw <;>
++    simp [ev, evs, evArms, primEvent, sign, fromNat_value h, negative_value h, difference_value h] <;> congr 1 <;> omega
++
++theorem subtract_value (h : Has P at_) {v w : Value} {x y : Int} (hv : Stands v x) (hw : Stands w y) :
++    P.value (at_ 6) [v, w] = some (signed (x - y)) := by
++  rw [value_plain (h 6 _ rfl) rfl, body_subtract]
++  simp [ev, evs, negate_value h hw, add_value h hv (signed_stands (-y))]
++  congr 1
++
++theorem multiply_value (h : Has P at_) {v w : Value} {x y : Int} (hv : Stands v x) (hw : Stands w y) :
++    P.value (at_ 7) [v, w] = some (signed (x * y)) := by
++  rw [value_plain (h 7 _ rfl) rfl, body_multiply]
++  obtain ⟨a, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hv <;> obtain ⟨b, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hw <;>
++    simp [ev, evs, evArms, primEvent, sign, fromNat_value h, negative_value h, Int.neg_mul, Int.mul_neg]
++
++/-- order.0 for less, order.1 for equal, order.2 for greater. Only for the one form: see `compare_minusZero`. -/
++theorem compare_value (h : Has P at_) (x y : Int) :
++    P.value (at_ 8) [signed x, signed y] = some (.case order (if x < y then 0 else if x = y then 1 else 2) (.tuple [])) := by
++  rw [value_plain (h 8 _ rfl) rfl, body_compare]
++  unfold signed
++  by_cases hx : x < 0 <;> by_cases hy : y < 0 <;> simp only [hx, hy, ite_true, ite_false]
++  · by_cases l : x < y
++    · simp [ev, evArms, primEvent, orderOf, Value.empty, sign, l, show y.natAbs < x.natAbs by omega]
++    · by_cases e : x = y
++      · simp [ev, evArms, primEvent, orderOf, Value.empty, sign, e]
++      · simp [ev, evArms, primEvent, orderOf, Value.empty, sign, l, e, show ¬ y.natAbs < x.natAbs by omega, show y.natAbs ≠ x.natAbs by omega]
++  · simp [ev, evArms, sign, order, show x < y by omega]
++  · simp [ev, evArms, sign, order, show ¬ x < y by omega, show x ≠ y by omega]
++  · by_cases l : x < y
++    · simp [ev, evArms, primEvent, orderOf, Value.empty, sign, l, show x.natAbs < y.natAbs by omega]
++    · by_cases e : x = y
++      · simp [ev, evArms, primEvent, orderOf, Value.empty, sign, e]
++      · simp [ev, evArms, primEvent, orderOf, Value.empty, sign, l, e, show ¬ x.natAbs < y.natAbs by omega, show x.natAbs ≠ y.natAbs by omega]
++
++/-- The one definition that minus zero misleads: it is called less than zero. -/
++theorem compare_minusZero (h : Has P at_) : P.value (at_ 8) [minusZero, signed 0] = some (.case order 0 (.tuple [])) := by
++  rw [value_plain (h 8 _ rfl) rfl, body_compare]; rfl
++
++/-- The quotient q and the remainder r of x by d > 0: x = q · d + r and 0 ≤ r < d. -/
++theorem divide_value (h : Has P at_) {v : Value} {x : Int} (hv : Stands v x) {d : Nat} (hd : 0 < d) :
++    ∃ (q : Int) (r : Nat), P.value (at_ 9) [v, .nat d] = some (.tuple [signed q, .nat r]) ∧ x = q * d + r ∧ r < d := by
++  rw [value_plain (h 9 _ rfl) rfl, body_dividePositive]
++  obtain ⟨n, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hv
++  all_goals
++    have hm : (n : Int) = (n / d : Nat) * (d : Int) + (n % d : Nat) := by
++      have := Nat.div_add_mod n d; rw [Nat.mul_comm] at this; exact_mod_cast this.symm
++    have hr := Nat.mod_lt n hd
++  · exact ⟨(n / d : Nat), n % d, by simp [ev, evs, evArms, primEvent, divmodOf, getEvent, sign, fromNat_value h], hm, hr⟩
++  · by_cases z : n % d = 0
++    · refine ⟨-(n / d : Nat), 0, ?_, by rw [z] at hm; rw [Int.neg_mul]; omega, hd⟩
++      simp [ev, evs, evArms, evElse, primEvent, divmodOf, getEvent, sign, orderOf, order, z, negative_value h]
++    · refine ⟨-((n / d + 1 : Nat) : Int), d - n % d, ?_, ?_, by omega⟩
++      · simp [ev, evs, evArms, evElse, primEvent, divmodOf, getEvent, sign, orderOf, order, z, negative_value h]
++      · rw [Int.neg_mul, Int.natCast_add, Int.add_mul]; omega
++end
++end LoomE4.Signed
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 289e131f1ab0cc5b8b48c7fe759686ee3c07c1a9..0df16365d7de798f2f5cb7f4f986c0f84eb1cc7e 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -37,2 +37,5 @@ def named : List Name := [
+   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
++  /- negative numbers -/ `LoomE4.Signed.fromNat_value, `LoomE4.Signed.negative_value, `LoomE4.Signed.negate_value, `LoomE4.Signed.abs_value, `LoomE4.Signed.difference_value,
++    `LoomE4.Signed.add_value, `LoomE4.Signed.subtract_value, `LoomE4.Signed.multiply_value, `LoomE4.Signed.compare_value, `LoomE4.Signed.divide_value,
++    `LoomE4.Signed.stands_iff, `LoomE4.Signed.compare_minusZero, `LoomE4.Signed.has, `LoomE4.Signed.mainRun, `LoomE4.Signed.mainReturns,
+   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
+@@ -595,2 +598,33 @@ def loadShelf (text : String) : R LoomE4.Program := do
+ 
++/-! Negative numbers, `docs/start/signed.json`. A whole number z with its sign, in its one form; `takes` lets in minus zero too. -/
++section
++open LoomE4.Signed
++def plus (n : Nat) : Value := .case ⟨"signed", 2⟩ 0 (.nat n)
++def minus (n : Nat) : Value := .case ⟨"signed", 2⟩ 1 (.nat n)
++def form (z : Int) : Value := if z < 0 then minus z.natAbs else plus z.natAbs
++def takes (v : Value) (z : Int) : Prop := ∃ n : Nat, v = plus n ∧ z = n ∨ v = minus n ∧ z = -n
++/-- In every program P that has the ten definitions, number i of them at place `at_ i`, they give this. -/
++example (P : Program) (at_ : Nat → Nat) (h : ∀ i d, (library at_)[i]? = some d → P.defs[at_ i]? = some d) :
++    (∀ n : Nat, P.value (at_ 0) [.nat n] = some (form n)) ∧
++    (∀ n : Nat, P.value (at_ 1) [.nat n] = some (form (-n))) ∧
++    (∀ v x, takes v x → P.value (at_ 2) [v] = some (form (-x))) ∧
++    (∀ v x, takes v x → P.value (at_ 3) [v] = some (.nat x.natAbs)) ∧
++    (∀ a b : Nat, P.value (at_ 4) [.nat a, .nat b] = some (form (a - b))) ∧
++    (∀ v w x y, takes v x → takes w y → P.value (at_ 5) [v, w] = some (form (x + y))) ∧
++    (∀ v w x y, takes v x → takes w y → P.value (at_ 6) [v, w] = some (form (x - y))) ∧
++    (∀ v w x y, takes v x → takes w y → P.value (at_ 7) [v, w] = some (form (x * y))) ∧
++    (∀ x y, P.value (at_ 8) [form x, form y] = some (.case ⟨"order", 3⟩ (if x < y then 0 else if x = y then 1 else 2) (.tuple []))) ∧
++    (∀ v x (d : Nat), takes v x → 0 < d → ∃ (q : Int) (r : Nat), P.value (at_ 9) [v, .nat d] = some (.tuple [form q, .nat r]) ∧ x = q * d + r ∧ r < d) ∧
++    P.value (at_ 8) [minus 0, plus 0] = some (.case ⟨"order", 3⟩ 0 (.tuple [])) :=
++  ⟨fromNat_value h, negative_value h, fun _ _ => negate_value h, fun _ _ => abs_value h, difference_value h, fun _ _ _ _ => add_value h, fun _ _ _ _ => subtract_value h,
++    fun _ _ _ _ => multiply_value h, compare_value h, fun _ _ _ hv hd => divide_value h hv hd, compare_minusZero h⟩
++example (v : Value) (z : Int) : takes v z ↔ v = form z ∨ v = minus 0 ∧ z = 0 := stands_iff v z
++/-- The file itself, whose `main` stands before the ten. -/
++example (σ : Schedule) (x : Nat) (k : Pair) (o : Outcome) (v : Value) (h : Runs LoomE4.Signed.program σ (.nat x) k o) (hr : o.result = .returned v) :
++    v = form (x * x - 10 * x + 3) := mainRun h hr
++example (x : Nat) : ∃ p, Returns LoomE4.Signed.program (.nat x) (form (x * x - 10 * x + 3)) p := mainReturns x
++example : LoomE4.Signed.program.defs.drop 1 = library (· + 1) ∧ library (· + 1) = [def_fromNat, def_negative, def_negate (· + 1), def_abs, def_difference (· + 1),
++    def_add (· + 1), def_subtract (· + 1), def_multiply (· + 1), def_compare, def_dividePositive (· + 1)] := ⟨rfl, rfl⟩
++end
++
+ /-- Is the file in data the program of edition 4 that the theorems speak of? -/
+@@ -637,2 +671,7 @@ run_cmd do
+   same4 "22-circuits" LoomE4.Circuits.program
++  let p ← match loadShelf (← IO.FS.readFile "../../../docs/start/signed.json") with
++    | .ok p => pure p
++    | .error e => throwError "docs/start/signed.json can't be read: {e}"
++  unless decide ((@repr _ LoomE4.instReprProgram p).pretty = (@repr _ LoomE4.instReprProgram LoomE4.Signed.program).pretty) do throwError "docs/start/signed.json is another program than that of the theorems"
++  logInfo m!"program: docs/start/signed.json is that of the theorems, {p.defs.length} definitions"
+   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index 6207e3896662078c4f98d33890b42a1954ce23db..c8e8dd1e66c5be233d26c8351d8182dc1bde00dc 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -24,3 +24,5 @@ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "tes
+ DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
++LIBRARY = "docs/start/signed.json"           # the ten definitions for negative numbers, and a main before them
+ SHELF = {f"examples/{n}/program.json": there for n, there in [*((n, there) for n, (_, there) in PROGRAMS.items()), *FIRST.items()]}
++SHELF[LIBRARY] = ("difference", "s1")
+ 
+@@ -35,4 +37,4 @@ def check(place, say=print, write=()):
+     files = [place / "Shelf4.lean", *sorted(place.glob("Shelf4/**/*.lean"))]
+-    sources = lambda: {f: f.read_bytes() for d in (place, *(place.parent / n for n in ("E3", "E3-shelf", "E4")), place.parents[2] / "examples") for f in d.rglob("*")
+-                       if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
++    sources = lambda: {f: f.read_bytes() for d in (place, *(place.parent / n for n in ("E3", "E3-shelf", "E4")), place.parents[2] / "examples", place.parents[2] / "docs/start") for f in d.rglob("*")
++                       if f.is_file() and not {".lake", ".check", "__pycache__"} & set(f.parts)}
+     given = sources()
+@@ -69,3 +71,3 @@ def check(place, say=print, write=()):
+     say(f"audit: {'failed' if code else 'passed'}")
+-    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out:
++    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or f"program: {LIBRARY} is that of the theorems" not in out or "one definition: " not in out:
+         return 1
+@@ -206,2 +208,9 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value}
+     ("the program of 22 in Lean has an or for the xor", "Shelf4/Circuits/Program.lean", ".bxor", ".bor", ""),
++    ("the file for negative numbers exchanges two operands", LIBRARY, None, None),
++    ("a quotient of a negative number is rounded towards 0", "Shelf4/Signed/Library.lean", '⟨"dividePositive", "s42"⟩ (.nat 1)', '⟨"dividePositive", "s42"⟩ (.nat 0)'),
++    ("the remainder of a signed division may be as large as the divisor, all proofs mended", "Shelf4/Signed/Proved.lean", "theorem divide_value", "theorem divide_value0", """
++theorem LoomE4.Signed.divide_value {P : LoomE4.Program} {at_ : Nat → Nat} (h : LoomE4.Signed.Has P at_) {v : LoomE4.Value} {x : Int} (hv : LoomE4.Signed.Stands v x) {d : Nat} (hd : 0 < d) :
++    ∃ (q : Int) (r : Nat), P.value (at_ 9) [v, .nat d] = some (.tuple [LoomE4.Signed.signed q, .nat r]) ∧ x = q * d + r ∧ r ≤ d :=
++  let ⟨q, r, a, b, c⟩ := LoomE4.Signed.divide_value0 h hv hd; ⟨q, r, a, b, Nat.le_of_lt c⟩
++"""),
+     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index d004ef3501e91801970302f7ee872ca6973d7eaa..9a6c566d345d0b2fe393a19617e82b1049a2dc0f 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -85,2 +85,17 @@ LoomE4.ShelfRows.unsat_any_return ad69ddea25e69fc6477fc381eaeadb32e3ab309761d4e4
+ LoomE4.ShelfRows.unsat_certificate_iff e38aec12a055449b96981e5b5aaf513632106bc7cfe85176a27cbb309c50e9e4
++LoomE4.Signed.abs_value 0e1d14e4dfe799e1337327c8e88b2aa669b525a99a0e4048846b979b5ed214ca
++LoomE4.Signed.add_value 3dfc678c216f740137a7b0e78a5d2de030f598ec7b394307c26a597252cab282
++LoomE4.Signed.compare_minusZero 1ef1b9bf512d1522301292f125f27428a97e9795258b6475ad85db5061c2d299
++LoomE4.Signed.compare_value 4dcdcd8da2352264f09d69056b8503d85d4ccfa0efd933c6b30bd042373fedd0
++LoomE4.Signed.difference_value e19e0a2345df933e77bddef73e04382c50ab08ca54a5a3921630ac2291684486
++LoomE4.Signed.divide_value c18fe50fddb268133d1738064a1307ad6add4c493323ad44ac7e52fa8eeb6b2b
++LoomE4.Signed.fromNat_value ffcdff04b7db3918dd0de3bce7487b57b3aab275704d419639328d186eb818d2
++LoomE4.Signed.has 526117aeb21f51a2f04529f28cea302e49af98334a2760b0b18e5365feb1fe3d
++LoomE4.Signed.mainReturns be8440b41a911960432f5efa933f817a2f31990d8604a1cc1d1a7cbc3c627da6
++LoomE4.Signed.mainRun bfc4d8f020bc80671c7954a44b9291c1a6e3b9c053d58d5194fc2e897e2b3f09
++LoomE4.Signed.multiply_value 492047b364f73afde48da477e43040fa3c71850c6f6d1fe6aaa2597f5d49b521
++LoomE4.Signed.negate_value 5a48605d9e21650aac1821b3caa1457693a4211f4eec6b464a7ca36e3d6b7a55
++LoomE4.Signed.negative_value 7b10f91dbd50ec00f96633360bb89a5dca15300992c624c9ac0b77e97858caf9
++LoomE4.Signed.stands_iff f9bbe30b26bd98c7634ceaee5318b16dcfff258746038055d2075f844373a622
++LoomE4.Signed.subtract_value 0dd1e357838f60ba713035475cff4db3743f228a6c8cf84f1f4803a06dbdac7a
+ LoomE4.returns_of_value 4db246de1108a85cf40ad62420908ace8db2d2d62b7659ef8f8724ad6f639def
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index e4c5b2a5b9ba0d4786a1c934208de171a58b02ca..b8516627475bb57315eadfb3b377a027067bd4d3 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -126,2 +126,5 @@ Seven programs are written for edition 4 alone:
+     - Without a schedule every such question gets one of the two answers with some allowance (`Circuits.answered`), and every other input gets `truth.0(⟨⟩)` (`Circuits.raw_returns`, `Circuits.invalid_iff`). There is no formula for this allowance.
++48. **Negative numbers in ten definitions**, `docs/start/signed.json`. Let a program have these ten, each as it stands in that file, at any places.
++    - Then the calls of nine of them give the sum, the difference, the product, the comparison and so on of whole numbers of any size and sign, and the tenth, for a divisor d > 0, the q and r with x = q · d + r and 0 ≤ r < d (`Signed.add_value` and so on, `Signed.divide_value`). This speaks of what a call returns, if it returns; that it does with some allowance follows too.
++    - Minus zero, signed.1(0), is taken for 0 by all that take a signed number, but for `compare` (`Signed.compare_minusZero`). None of the ten returns it. **Not proved:** what a call costs.
+ 
