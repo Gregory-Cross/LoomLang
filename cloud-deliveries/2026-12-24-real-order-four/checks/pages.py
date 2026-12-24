@@ -36,8 +36,9 @@ $env:PYTHONUTF8 = '1'                                                # for this 
 $env:GIT_CONFIG_COUNT = '1'; $env:GIT_CONFIG_KEY_0 = 'core.autocrlf'; $env:GIT_CONFIG_VALUE_0 = 'false'      # for this window: else patch 1 writes CR LF and its step stops
 $env:PYTHONDONTWRITEBYTECODE = '1'; $env:LEAN_NUM_THREADS = '1'
 Remove-Item Env:GIT_AUTHOR_*, Env:GIT_COMMITTER_* -ErrorAction SilentlyContinue
-''' + py + sums + names + r'''function Put($Kind) { foreach ($F in Get-ChildItem "$P/before/$Kind-*.patch" | Sort-Object Name) { git apply --index $F.FullName; if ($LASTEXITCODE) { throw "STOP at $($F.Name)" } } }
-function Commit($Kind) { git commit -q -F "$P/before/$Kind.msg"; if ($LASTEXITCODE) { throw "STOP at the commit of $Kind" }; "committed $Kind $(git rev-parse --short=7 HEAD:reference/lean HEAD:docs/start) $(Names)" }
+''' + py + sums + names + r'''function Whole($Commit) { $X = (git ls-tree -r $Commit | Where-Object { $_ -cnotmatch 'reference/ocaml/run\.py$|development/stream_reference\.py$' }) -join "`n"; [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($X))) -replace '-' }      # one digest over every file but the two that hold digests of this PC
+function Put($Kind) { foreach ($F in Get-ChildItem "$P/before/$Kind-*.patch" | Sort-Object Name) { git apply --index $F.FullName; if ($LASTEXITCODE) { throw "STOP at $($F.Name)" } } }
+function Commit($Kind) { git commit -q -F "$P/before/$Kind.msg"; if ($LASTEXITCODE) { throw "STOP at the commit of $Kind" }; "committed $Kind $(git rev-parse --short=7 HEAD:reference/lean) $(git rev-parse --short=7 HEAD:docs/start) $(Names)" }
 ''' + step + r'''if (Test-Path "$ROOT/names.txt") { $BASE, $A = Get-Content "$ROOT/names.txt" }
 if (Test-Path $REPO) { Set-Location $REPO; git status --short; git log --oneline "$MAIN..HEAD" }      # the first time nothing. Later: what isn't committed, then the commits that are in
 ```
@@ -126,7 +127,7 @@ Py -I $T3 evaluator $EP $HP --probe | Select-Object -Last 1           # PASS, pr
 Py -I $T3 evaluator $EP $HP --probe renamed | Select-Object -Last 1   # PASS, probe, renamed
 $SUITES = (Py -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13
 foreach ($S in $SUITES) { foreach ($K in 'regular', 'probe') { Py reference/ocaml/run.py run --build "$PRE/2-$K" --out "$PRE/s-$K-$S" --suite $S | Out-Null; if ($LASTEXITCODE) { "FAILED $K $S" } } }      # nothing
-Py contrib/second-set/run.py -- $ER | Select-Object -Last 1           # PASS: 140 of 140 runs match, 140 in the set
+Py contrib/second-set/run.py '--' $ER | Select-Object -Last 1         # PASS: 140 of 140 runs match, 140 in the set
 (Py examples/run.py all --evaluator $ER | Select-String '\| MATCH$' -CaseSensitive).Count      # a NOTE that this wasn't tried on Windows, then 28
 Push-Location contrib/second-set; Py test_runner.py; $LASTEXITCODE; Pop-Location               # Ran 15 tests, OK, 0
 ```
@@ -176,14 +177,7 @@ git status --porcelain; git rev-list --count "$MAIN..HEAD"            # 14
 git log --format='%an | %ae | %cn | %ce' "$MAIN..HEAD" | Sort-Object -Unique                          # ONE line: your name and address from B, twice
 git log -p "$MAIN..HEAD" | Select-String '[\w.+-]+@[\w-]+\.[\w.-]+' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique      # two lines: your address, and noreply@anthropic.com. Another one: don't push
 git diff --stat $MAIN HEAD -- :/compiler/m2/editions/E1 :/compiler/m2/editions/E2 :/compiler/m2/editions/E3               # nothing
-git rev-parse HEAD:examples HEAD:contrib HEAD:docs HEAD:reference/lean                                 # the four names below
-```
-
-```text
-b5dba01615553b9bc3d3b1449a289e2bf71d00da
-f8965e678dbe3fbb84527ef7450b0cf070895f8c
-71be370ae65b28e1951a2c7b30ff3eae88b08e85
-cec79bb7bccd04c0ef8ade39c3064647283693c4
+Whole HEAD                                                            # CB4685E9A62CA926B4ECC05B1220E870BEB577A226608FB31BAB04F2E2F91858: each of the 10,161 other files is byte for byte the rehearsed one
 ```
 
 ```powershell pc
@@ -217,6 +211,6 @@ put("DAY.md", t,
  ("| 7 | writer | INSTALL 5 | ten times exit 0 |", "| 7 | writer | INSTALL 5 to 7 | ten times exit 0; `committed sheet`; the last look as printed |"),
  ("| two files, or three with the row on `L`, and in them only sizes, digests and that row. One other changed byte reopens the review |", "| two files, or three with the row on `L`, and in them only sizes, digests and that row; and the seven of the run sheet. One other changed byte reopens the review |"),
  ("with the row on L also docs/design/DECISIONS.md\n", "with the row on L also docs/design/DECISIONS.md; and seven files in docs/start\n"),
- ("git -C \"$WORK/seen\" diff $SEEN $COMMIT             # in them only sizes, digests and that row\n", "git -C \"$WORK/seen\" diff $SEEN $COMMIT -- . ':!docs/start'      # only sizes, digests and that row\ngit -C \"$WORK/seen\" rev-parse --short=7 \"${COMMIT}:docs/start\"      # 58fd292: the run sheet as it was read\n"),
+ ("git -C \"$WORK/seen\" diff $SEEN $COMMIT             # in them only sizes, digests and that row\n", "git -C \"$WORK/seen\" diff $SEEN $COMMIT -- . ':!docs/start'      # only sizes, digests and that row\ngit -C \"$WORK/seen\" rev-parse --short=7 \"${COMMIT}:docs/start\"      # 58fd292: the run sheet as it was read\nWhole $SEEN                                                           # C2880A603CB36F4200D414D32F986FDC44B198F8D4B1C947B7AB0494A77E551E: the bytes of all patches as they were read\n"),
  ("On Linux row 3 was rehearsed", "**After the push**, in the team's own repository on main, where `git status --porcelain` prints nothing: `git pull --ff-only origin main`.\n\nOn Linux row 3 was rehearsed"),
 )

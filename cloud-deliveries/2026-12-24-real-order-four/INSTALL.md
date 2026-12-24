@@ -32,8 +32,9 @@ if (-not $PYTHON) { $PYTHON = 'py.exe', '-3' }
 function Py { $global:LASTEXITCODE = 99; $X = @($PYTHON | Select-Object -Skip 1) + '-B' + $args; & @($PYTHON)[0] @X }      # 99 stays if Python isn't found: else an old 0 would count as passed
 function Sums($Folder) { Get-Content "$Folder/SHA256SUMS" | ForEach-Object { $H, $F = $_ -split '\s+', 2; if ((Get-FileHash "$Folder/$F" -Algorithm SHA256).Hash -ne $H) { "WRONG $F" } else { 'OK' } } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" } }
 function Names { ('compiler/m2/editions', 'compiler/m2/machine', 'compiler/m2/runtime', 'compiler/m2/integration', 'reference/ocaml/src' | ForEach-Object { git rev-parse --short=7 "HEAD:$_" }) -join ' ' }
+function Whole($Commit) { $X = (git ls-tree -r $Commit | Where-Object { $_ -cnotmatch 'reference/ocaml/run\.py$|development/stream_reference\.py$' }) -join "`n"; [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($X))) -replace '-' }      # one digest over every file but the two that hold digests of this PC
 function Put($Kind) { foreach ($F in Get-ChildItem "$P/before/$Kind-*.patch" | Sort-Object Name) { git apply --index $F.FullName; if ($LASTEXITCODE) { throw "STOP at $($F.Name)" } } }
-function Commit($Kind) { git commit -q -F "$P/before/$Kind.msg"; if ($LASTEXITCODE) { throw "STOP at the commit of $Kind" }; "committed $Kind $(git rev-parse --short=7 HEAD:reference/lean HEAD:docs/start) $(Names)" }
+function Commit($Kind) { git commit -q -F "$P/before/$Kind.msg"; if ($LASTEXITCODE) { throw "STOP at the commit of $Kind" }; "committed $Kind $(git rev-parse --short=7 HEAD:reference/lean) $(git rev-parse --short=7 HEAD:docs/start) $(Names)" }
 function Step($Name, $Message, $Tests) {
   if (git status --porcelain) { "STOP: the tree isn't clean, $Name was not begun"; return }
   git apply --index "$P/$FORM/$Name.patch"; if ($LASTEXITCODE) { "STOP: $Name doesn't apply"; return }
@@ -139,7 +140,7 @@ Py -I $T3 evaluator $EP $HP --probe | Select-Object -Last 1           # PASS, pr
 Py -I $T3 evaluator $EP $HP --probe renamed | Select-Object -Last 1   # PASS, probe, renamed
 $SUITES = (Py -c "import sys; sys.path.insert(0, 'reference/ocaml'); import run; print(*run.SUITES)") -split ' '; $SUITES.Count      # 13
 foreach ($S in $SUITES) { foreach ($K in 'regular', 'probe') { Py reference/ocaml/run.py run --build "$PRE/2-$K" --out "$PRE/s-$K-$S" --suite $S | Out-Null; if ($LASTEXITCODE) { "FAILED $K $S" } } }      # nothing
-Py contrib/second-set/run.py -- $ER | Select-Object -Last 1           # PASS: 140 of 140 runs match, 140 in the set
+Py contrib/second-set/run.py '--' $ER | Select-Object -Last 1         # PASS: 140 of 140 runs match, 140 in the set
 (Py examples/run.py all --evaluator $ER | Select-String '\| MATCH$' -CaseSensitive).Count      # a NOTE that this wasn't tried on Windows, then 28
 Push-Location contrib/second-set; Py test_runner.py; $LASTEXITCODE; Pop-Location               # Ran 15 tests, OK, 0
 ```
@@ -349,14 +350,7 @@ git status --porcelain; git rev-list --count "$MAIN..HEAD"            # 14
 git log --format='%an | %ae | %cn | %ce' "$MAIN..HEAD" | Sort-Object -Unique                          # ONE line: your name and address from B, twice
 git log -p "$MAIN..HEAD" | Select-String '[\w.+-]+@[\w-]+\.[\w.-]+' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique      # two lines: your address, and noreply@anthropic.com. Another one: don't push
 git diff --stat $MAIN HEAD -- :/compiler/m2/editions/E1 :/compiler/m2/editions/E2 :/compiler/m2/editions/E3               # nothing
-git rev-parse HEAD:examples HEAD:contrib HEAD:docs HEAD:reference/lean                                 # the four names below
-```
-
-```text
-b5dba01615553b9bc3d3b1449a289e2bf71d00da
-f8965e678dbe3fbb84527ef7450b0cf070895f8c
-71be370ae65b28e1951a2c7b30ff3eae88b08e85
-cec79bb7bccd04c0ef8ade39c3064647283693c4
+Whole HEAD                                                            # CB4685E9A62CA926B4ECC05B1220E870BEB577A226608FB31BAB04F2E2F91858: each of the 10,161 other files is byte for byte the rehearsed one
 ```
 
 ```powershell pc

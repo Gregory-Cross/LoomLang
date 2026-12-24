@@ -47,6 +47,7 @@ $SEEN = @(git -C "$WORK/seen" rev-list --reverse "$BASE..$COMMIT")[7]; $SEEN    
 git -C "$WORK/seen" diff --stat $SEEN $COMMIT      # compiler/m2/development/stream_reference.py and reference/ocaml/run.py; with the row on L also docs/design/DECISIONS.md; and seven files in docs/start
 git -C "$WORK/seen" diff $SEEN $COMMIT -- . ':!docs/start'      # only sizes, digests and that row
 git -C "$WORK/seen" rev-parse --short=7 "${COMMIT}:docs/start"      # 58fd292: the run sheet as it was read
+Whole $SEEN                                                           # C2880A603CB36F4200D414D32F986FDC44B198F8D4B1C947B7AB0494A77E551E: the bytes of all patches as they were read
 ```
 
 Block 11:

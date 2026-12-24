@@ -11,7 +11,7 @@ def statements(b):
     keep = []
     for l in b.split("\n"):
         keep.append(l)
-        if sum(x.count("{") - x.count("}") for x in keep) == 0:
+        if sum(x.count("{") - x.count("}") for x in (re.sub(r"\s{2,}# .*", "", y) for y in keep)) == 0:
             if "".join(keep).strip(): yield "\n".join(keep)
             keep = []
     assert not "".join(keep).strip(), keep
