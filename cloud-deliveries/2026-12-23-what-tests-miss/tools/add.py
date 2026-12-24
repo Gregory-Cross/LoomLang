@@ -8,7 +8,7 @@ from pathlib import Path
 import build, second
 HERE = Path(__file__).resolve().parent
 tree, evaluator, at, variant = sys.argv[1:5]; T = Path(tree) / "compiler/m2/editions/E4/tests"; sha = lambda b: hashlib.sha256(b).hexdigest()
-SENTENCES = {l.split("\t")[0]: l.split("\t")[1] for l in (HERE.parent / "results/sentences.tsv").read_text(encoding="utf-8").splitlines()[1:]}
+SENTENCES = {l.split("\t")[0]: l.split("\t")[1] for p in [HERE.parent / "results/sentences.tsv"] if p.exists() for l in p.read_text(encoding="utf-8").splitlines()[1:]}
 TITLES = {"E4-a": "E4-a, What the reader takes", "E4-b": "E4-b, Table E4-b, prices", "E4-c": "E4-c, Names", "E4-d": "E4-d, Pre-entry decision", "E4-e": "E4-e, Interruptions", "E3-b": "E3-b, Charges and timing", "E3-c": "E3-c, Identity, continuations and calls", "E3-d": "E3-d, Pre-entry decision", "E3-e": "E3-e, Observation and interruption", "E3-g": "E3-g, frames"}
 def section(why, seen):
     """where the page gives the rule: the sentence for which the document was written, or the name at the end of its reason"""
@@ -45,6 +45,14 @@ from scipy.sparse import csr_matrix
 names, place = list(K), {k: i for i, k in enumerate(sorted(every))}
 A = csr_matrix(([1] * sum(map(len, K.values())), tuple(zip(*[(place[k], j) for j, n in enumerate(names) for k in K[n]]))), shape=(len(place), len(names)))
 s = milp(np.ones(len(names)), constraints=LinearConstraint(A, 1), integrality=np.ones(len(names)), bounds=Bounds(0, 1), options={"time_limit": 40}); least = round(s.fun) if s.status == 0 else None
+BREAK = """            except ValueError as why:
+                seen += [["refused" if (d["start"], o) in refused else "no image", str(why)] for o in OBSERVERS]
+                continue
+"""
+BROKEN = BREAK + """            except (KeyError, IndexError, TypeError) as why:  # the writer of the text broke off on a malformed document: no program is made, but it isn't told in words either
+                seen += [["refused" if (d["start"], o) in refused else "DIFFERENT", "the writer broke off: " + type(why).__name__] for o in OBSERVERS]
+                continue
+"""
 def put(text, old, new):
     if text.count(old) != 1: raise SystemExit(f"{text.count(old)} times: {old!r}")
     return text.replace(old, new)
@@ -57,5 +65,5 @@ w("SHA256SUMS", "".join(sha((T / f).read_bytes()) + "  " + f + "\n" for f in fil
 D = Path(tree) / "compiler/m2/development"; known = (D / "a4_set.json").read_text(encoding="utf-8"); more = json.loads((HERE / "compiled.json").read_text(encoding="utf-8")) if (HERE / "compiled.json").exists() else {}
 if more:
     known = known.rstrip(); assert known.endswith("}"); known = known[:-1].rstrip() + ",\n" + ",\n".join(json.dumps(k, ensure_ascii=False) + ":" + json.dumps(v, ensure_ascii=False) for k, v in more.items()) + "\n}\n"; json.loads(known); (D / "a4_set.json").write_bytes(known.encode())
-p = (D / "a4_set.py").read_bytes().decode(); p = put(p, f'"""The {n0} documents', f'"""The {len(K)} documents'); p = put(p, f"{4 * n0:,} runs", f"{4 * len(K):,} runs"); (D / "a4_set.py").write_bytes(p.encode())
+p = (D / "a4_set.py").read_bytes().decode(); p = put(p, f'"""The {n0} documents', f'"""The {len(K)} documents'); p = put(p, f"{4 * n0:,} runs", f"{4 * len(K):,} runs"); p = put(p, BREAK, BROKEN); (D / "a4_set.py").write_bytes(p.encode())
 print(len(rows), "documents added,", len(K), "now;", len(small), "in the small set, least", least, ";", len(every), "keys; one source only:", [n for n, g in got.items() if not any(v == "same" for v in g.values())])

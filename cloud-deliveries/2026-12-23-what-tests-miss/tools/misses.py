@@ -9,21 +9,25 @@ T = Path(sys.argv[1]) / "compiler/m2/editions/E4/tests"; docs = {json.loads(l)["
 
 def plain(line):
     """the document with its names replaced by numbers in the order in which they are met"""
-    d = json.loads(line); d["batch"] = d["start"] = ""; seen = {}
+    d = json.loads(line); seen = {}
+    if json.dumps(d, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode() != line: raise TypeError      # its spelling is what it is for
+    d["start"] = ""
     names = {*d["pool"], *d["admissions"], *d["program"]["definitions"]}
     for f in d["program"]["definitions"].values(): names |= {*f.get("parameters", []), *f["sites"]}
-    keep = {"option", "order", "truth", "entry", "prim", "local", "literal", "let", "call", "tuple", "case", "case_of", "get", "length", "natural", "add", "sub", "compare", "mul", "divmod", "shl", "shr", "and", "or", "xor", "var", "con"}
+    keep = {"option", "order", "truth", "entry", "prim", "local", "literal", "let", "call", "tuple", "case", "case_of", "get", "length", "natural", "add", "sub", "compare", "", "mul", "divmod", "shl", "shr", "and", "or", "xor", "var", "con"}
     def go(x):
         if isinstance(x, dict): return {go(k): go(v) for k, v in x.items()}
         if isinstance(x, list): return [go(v) for v in x]
         if isinstance(x, str): return ".".join(p if p not in names or p in keep else seen.setdefault(p, f"n{len(seen)}") for p in x.split("."))
         return x
-    order = {k: d[k] for k in ("program", "pool", "admissions", "offered", "builtin_pool", "selection", "context", "grant", "declarations")}
+    order = {k: d[k] for k in ("program", "pool", "admissions", "offered", "builtin_pool", "selection", "context", "grant", "declarations")}; order.update(d)
     return json.dumps(go(order), sort_keys=True)
 
 
 same = collections.defaultdict(list)
-for n, l in docs.items(): same[plain(l)].append(n)
+for n, l in docs.items():
+    try: same[plain(l)].append(n)
+    except (TypeError, KeyError, AttributeError): same[l.replace(n.encode(), b"")].append(n)      # a document that the reader refuses for its shape
 twins = [v for v in same.values() if len(v) > 1]; print("equal but for names:", twins or "none")
 keys = {l.split("\t")[0]: set(l.split("\t")[1].split(" ")) for l in (T / "KEYS.tsv").read_text(encoding="utf-8").splitlines()[1:]}
 often = collections.Counter(k for v in keys.values() for k in v); nokey = {n for n, v in keys.items() if all(often[k] > 1 for k in v)}
