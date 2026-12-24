@@ -14,3 +14,6 @@ if L.exists():      # the Lean text names the four files that it was read agains
     t = L.read_bytes().decode()
     for f in ("EDITION.md", "MEMBERS.md", "DIVISION-PRICE.md", "descriptor.json"): t = re.sub(r'(E4/%s": ")[0-9a-f]{64}' % re.escape(f), lambda m: m[1]+sha(E/f), t)
     L.write_bytes(t.encode())
+P = Path(sys.argv[1])/"reference/lean/E4/checks/later.py"
+if P.exists():      # and the evaluator that gave its stored answers
+    t, n = re.subn(rb"[0-9a-f]{64}(?=, built by)", sha(Path(sys.argv[1])/"reference/ocaml/src/program.ml").encode(), P.read_bytes()); assert n == 1; P.write_bytes(t)
