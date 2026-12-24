@@ -80,7 +80,7 @@ step 8-page "Add the page of edition 4" '$PY -B $D/choice_shapes.py'
 step 9-decisions-and-set "Put the five decisions into every part, and add the final test set" '$PY -B $E4/tests/run.py --check' '$PY -B $E4/tests/run_test.py' '$PY -B $D/plan_runs.py trees' '$PY -B $D/plan_runs.py kept' '$PY -B $D/stream_compare_test.py' '$PY -B $D/a4_descriptor.py' gate
 ```
 
-Nine lines `committed ...` must be seen, each with the tree of the table above, and no line `STOP`. Paste them one at a time: the shell doesn't stop by itself after a `STOP`.
+Nine lines `committed ...` must be seen, each with the tree of the table above, and no line `STOP`. Patch 9 also prints a warning of `git apply` about one line with white space: that is the document that tests white space. Paste them one at a time: the shell doesn't stop by itself after a `STOP`.
 
 ```sh
 git diff --stat "$BASE" -- compiler/m2/editions/E1 compiler/m2/editions/E2 compiler/m2/editions/E3     # nothing
