@@ -9,7 +9,7 @@ index 8df61a99e7469dde3442c8a767edbda57d341a1a..0e4b7aea76776c894189451c98815e56
  3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
 diff --git a/docs/start/NEGATIVE.md b/docs/start/NEGATIVE.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..3d5f2f87161f3bc82e18aa679aa02dc4a40ee3da
+index 0000000000000000000000000000000000000000..3314c1ec92ebe29dcffb0c5a884a1546680996a9
 --- /dev/null
 +++ b/docs/start/NEGATIVE.md
 @@ -0,0 +1,62 @@
@@ -65,10 +65,10 @@ index 0000000000000000000000000000000000000000..3d5f2f87161f3bc82e18aa679aa02dc4
 +
 +## Where it goes wrong
 +
-+- **A plain number isn't a signed one.** `add` of 5 and −3 gives none, `option.0(⟨⟩)`, if the 5 is plain. Put it through `fromNat` first. The other way round, `prim` operations on a signed number give none as well. But `fromNat` of a number that has a sign already gives nonsense and no none.
++- **A plain number isn't a signed one.** `add` of 5 and −3 gives none, `option.0(⟨⟩)`, if the 5 is plain. Put it through `fromNat` first. The other way round, `prim` operations on a signed number give none as well. But `fromNat` of a number that has a sign already gives a wrong value, not none.
 +- **Don't write minus zero**, `["case", "signed", 2, 1, "zero"]`. The ten definitions never make it. If you do, those that take a signed number take it for 0, but `compare` says that it is less than 0.
 +- **Look at the divisor first.** If it is 0, `dividePositive` answers all the same, and the answer means nothing.
-+- It mostly costs more than plain numbers: an `add` up to about four times as much work, a `subtract` up to about five times.
++- It mostly costs more than plain numbers: an `add` up to about four times as much work, a `subtract` or a `dividePositive` up to about five times. Construction can grow more.
 +
 +## Is it right?
 +

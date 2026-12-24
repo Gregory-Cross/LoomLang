@@ -28,12 +28,12 @@ index 51c531c4529e318bf0501883d113dc3dfabb58ff..e86504a54335b7064d1bcf47bf5c834f
 +
  | Input | Ending | Paid |
 diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
-index 56825732f6cd77b371e5c7648e0a0442070a2bd0..f796d0c7f18f515e1dff29891141592a2850cc54 100644
+index 56825732f6cd77b371e5c7648e0a0442070a2bd0..7a5a29eeee8b7be82f0419aa5647254b4338408f 100644
 --- a/reference/lean/E4-shelf/README.md
 +++ b/reference/lean/E4-shelf/README.md
 @@ -102,2 +102,3 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
  - Every input that the edition lets in has a price for which, without a schedule, the run returns a number from 1 to 5, and it returns 1 exactly for right evidence (`returns`, `yes_iff_good`). `Right` in `Shelf4/Colours/Meaning.lean` says what that is. The edition lets every input of this form in (`enters`).
-+- `allowance n k` in `Shelf4/Colours/Allowance.lean` is a formula in the number of points and of colours. With at least that much and without a schedule, right evidence gets its 1, and pays no more (`enough`). So if a run with that much ends in any other way, cut off too, the evidence wasn't right (`otherwise_wrong`). It does not cover every run on wrong evidence: a row or a colour with thousands of digits too many costs more.
++- `allowance n k` in `Shelf4/Colours/Allowance.lean` is a formula in the number of points and of colours. With at least that much and without a schedule, right evidence gets its 1, and pays no more (`enough`). So if a run with that much ends in any other way, cut off too, the evidence wasn't right (`otherwise_wrong`). It does not cover every run on wrong evidence: ten points with a first row of 4000 binary digits cost more.
  - For a graph there is right evidence exactly if k colours are enough and some k points are all joined (`evidence_iff`). The map of Nevada and its five neighbours needs four colours and has no such evidence (`nevada_least`). These two speak of graphs, not of Loom.
 @@ -178,3 +179,3 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
  - What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21 stand for, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
@@ -2987,11 +2987,11 @@ index 9a6c566d345d0b2fe393a19617e82b1049a2dc0f..eb44382ec699b32b86bb38d8842b3c39
 +LoomE4.Colours.otherwise_wrong 95a17fe55ceda17a1ef779c96c6c70a9979d1542df89329f86a265a58f6b8c7c
  LoomE4.Colours.returns 2649019e493370b3fe6ff8c80e6a1e67b6d4ba0ae5f3414098660e0751117af6
 diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
-index 9f4e1f35c036e7e2b3f8d814c00b790a73bfb3e6..a40fb14d356f6cd79e7c3c9c8bec53180614fce9 100644
+index 9f4e1f35c036e7e2b3f8d814c00b790a73bfb3e6..c263b4cf4aa3d03545582c225ef375545b50f54f 100644
 --- a/reference/lean/E4/THEOREMS.md
 +++ b/reference/lean/E4/THEOREMS.md
 @@ -123,3 +123,3 @@ Seven programs are written for edition 4 alone:
      - If a run on any input, with any allowance and any schedule, returns 1, the rows were a graph on the points 0 to n − 1, and k is the least number of colours with which joined points can get different ones (`Colours.coloursRun`).
 -    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). There is no formula for this allowance. **Not proved:** which fault each of the numbers 2 to 5 stands for.
-+    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). For right evidence there is a formula in the number of points and of colours that is always enough (`Colours.enough`). For wrong evidence it need not be enough: a number with thousands of digits too many costs more. **Not proved:** which fault each of the numbers 2 to 5 stands for.
++    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). For right evidence there is a formula in the number of points and of colours that is always enough (`Colours.enough`). For wrong evidence it need not be enough: ten points with a first row of 4000 binary digits cost more. **Not proved:** which fault each of the numbers 2 to 5 stands for.
  47. **Do two circuits say the same?**, program 22. The input is ⟨n, A, B⟩, with n at least 1 and two lists of gates ⟨kind, a, b⟩: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*. A gate reads the lines a and b, both before its own, and for a *not* a = b; the first n lines are the input lines, and the last line is what the circuit says.

@@ -47,7 +47,7 @@ a to o are the third reader's, unchanged. p to t were for-visitors', u and v scr
 | **e** | two definitions to copy | May the page on writing give two comparisons to copy? | yes | – |
 | **f** | a page: what edition 4 is good for | May a page say what edition 4 is good for? | yes | b |
 | **g** | a page: compile on Linux | May visitors be told how to compile on Linux, as a trial? | yes | – |
-| **h** | a higher limit in `run.py` | May a visitor's run cost a hundred times more? | yes | b |
+| **h** | a higher limit in `run.py` | May `run.py` accept allowances a hundred times larger? | yes | b |
 | **i** | two pages: what a proof is, and prove a program | May a page explain what "proved" means? | yes | – |
 | **j** | links from programs to theorems | May the pages of the programs lead to their theorems? | yes | – |
 | **k** | program 21, colours of a map | May program 21 go on the shelf? | yes | b |
@@ -60,7 +60,7 @@ a to o are the third reader's, unchanged. p to t were for-visitors', u and v scr
 | **r** | two sentences put right | May two sentences on prices be put right? | yes | – |
 | **s** | a table on the page of 21: so much is enough | May program 21 say how much to allow, for 2,600 more lines of proof that nobody has read whole? | yes; the first to drop | k |
 | **t** | three sentences fewer on the page of 19 | May that page stop comparing with a program that nobody can look at? | yes | b |
-| **u** | which compilers were tried, and what came out | May the page on compiling say that six versions of gcc and clang were tried on 895 programs without a different answer, and that this speaks of these alone? | yes | g |
+| **u** | which compilers were tried, and what came out | May the page on compiling say that six versions of gcc and clang were tried on 895 starts, that 768 of them compiled and none gave another answer, and that this speaks of these alone? | yes | g |
 | **v** | a section and an example: after a change of names | May the page on proving show that a proof still holds after a change of names or a new definition? | yes | i |
 
 **If a letter gets a no, these fall with it:** a: n, o, p; b: c, f, h, k, l, m, s, t; g: u; i: q, v; k: s; n: o.
@@ -107,14 +107,14 @@ a to o are the third reader's, unchanged. p to t were for-visitors', u and v scr
 | 59 | `owner/kl-3-page.kl.without-c` | `36c834a613f322a8f3c27f1451ce3efc66e9444f871d2b7de996a2d03ba93c27` | k, l | c | not used when all are yes |
 | 60 | `owner/kl-4-browser.kl.without-n` | `e2baebab5dd47f7062ddca1f521828ec8f429dfe08277b39f532c0271734ad5e` | k, l | n | not used when all are yes |
 | 61 | `owner/m-repeat-42-points` | `12502f766e4b32f326d80e71b730ded0b0d6e934c81ae607a6ee96a65a58c78d` | m | – | `74374e6b6dd3a0d07a39763d0b41858e9db1a534` |
-| 62 | `owner/p-negative-numbers` | `deff8185179ee9f7034027006d5c407ed0ceeb58be3ea6e9d962c46787770f1a` | p | – | `e9e50b3df8098344baa3fa22e403a19d5255c4cd` |
-| 63 | `owner/q-euclid-exercise` | `a0da6969c1eab07d66c380f233a34eac5337ff7551b510aac00239a82f82ee2c` | q | – | `ac4ab7483e9d6ad901c704aa18c7fc96b7f4bea8` |
-| 64 | `owner/r-two-price-sentences` | `0640a5f58226c607b70e77d36082e76eef5a6ab37cab2a3eb3dacc444dbecf38` | r | – | `71f57bb0e9ff533dff2190bbc17223425beed37a` |
-| 65 | `owner/s-allowance-of-21` | `487def522973dec5cbc699c8945bb9487dccb3ba0c69de1988fa884dc4b2455a` | s | – | `ceabe3333117ee261f45481fae413f836aaca7d4` |
-| 66 | `owner/t-one-comparison-less` | `ecb1df9a99644045766370af468cfd8b7f93b0b4918fbb0a3cef07b019f10fe6` | t | – | `1e24d0b1ed762f5e865a26aada8d71408b109c48` |
-| 67 | `owner/u-which-compiler` | `bf2758c4c5e9ae6c9d3c0fa2daef63968b0c5dbe49b6add3579ad00713199290` | u | – | `2428c1a37b7600c32e6a767b9dad5501344c127b` |
-| 68 | `owner/v-carry-over.with-q` | `54ee998a0d25ea03f4ac4c81df6a6132958c5633c606663db413d83e2bd5ac62` | v, q | – | `235b12d901c957da2d5ffc28de7b8aec1461f3a7` |
-| 69 | `owner/v-carry-over.without-q` | `0e1a04b80c47a8f8f7560bd1a241130a495301f18529c179554ddf5e958cc84b` | v | q | not used when all are yes |
+| 62 | `owner/p-negative-numbers` | `5908a3b6562fffebcf1c699f642c5fa0e51a1f03d47217e091508d9492a06088` | p | – | `e55d63b707452e66c6b17a1d99b31b89c9c1f5da` |
+| 63 | `owner/q-euclid-exercise` | `5447696bea09aaf8ad25c29ef76a3759f8ed062c3b7f1b70d14d1e3e102a0f5f` | q | – | `bd9404a968cec85c8716977a5fda9f740a19a2b5` |
+| 64 | `owner/r-two-price-sentences` | `494b74cc1a30ea99e04e099c6e9b71588489fae58cdccf9fd58c108a57cf291a` | r | – | `91ef540fa70de9a953590cde2d478bbd5cbbd5c8` |
+| 65 | `owner/s-allowance-of-21` | `0ccaa793affbd04f5c7de664934e6e9483ee55f738b35acbe74fee22d4d7aefc` | s | – | `c21d8adab5e40b896992099d64d8a992d0c5e332` |
+| 66 | `owner/t-one-comparison-less` | `ecb1df9a99644045766370af468cfd8b7f93b0b4918fbb0a3cef07b019f10fe6` | t | – | `3e4a9f6a3fb0a2cbc751ddee0254654afe96ec27` |
+| 67 | `owner/u-which-compiler` | `fba06c18d1b137496b3b4e1012ee980ab41d42f40b6aa25c9c0bca4c1fdf2063` | u | – | `8f76454e81f1382a560ac8a77789586345c95a5a` |
+| 68 | `owner/v-carry-over.with-q` | `19a34d24e2be3feb95cd70bcefc0894a4f6061d47e31f5f62e6d066d4bef7b8c` | v, q | – | `48a33e0df91a8d1d6989dac51cd1bc5096acf626` |
+| 69 | `owner/v-carry-over.without-q` | `87b3e2e4db5e3a1c734380d351ffbd0db3d189bc18edbe59fd8b497e76925fb6` | v | q | not used when all are yes |
 
 **324,240 choices** are allowed by the needs. A patch does the same to a file whatever the other files are, so I took each of the 156 files through every choice that matters to it: 808 states, no patch refused. `plan.json` holds what each file must be; `apply.py` compares them at the end.
 

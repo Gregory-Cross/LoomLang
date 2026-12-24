@@ -29,7 +29,7 @@ SOURCE: read or run here, on the finished tree with last-form's edition 4 under 
 |---|---|---|---|
 | program 21 | wrong evidence: the allowance "was enough as well in all our runs, but that isn't proved" | **not in general.** The ten countries with a first row of 4000 binary digits run out of it | page, two lists of theorems, and a test |
 | negative numbers | "nine of them take it for 0" | six do. The other three don't take signed numbers | yes |
-| | an addition costs "up to about three times as much" | up to 3.4 for whole small runs, 3.7 for the call alone; a `subtract` up to 4.9 | yes |
+| | an addition costs "up to about three times as much" | up to 3.4 for whole small runs, 3.7 for the call alone; a `subtract` up to 4.9, a `dividePositive` 4.6 | yes |
 | | "change only its first definition" | also the pool, the input, and the grant for a long loop | yes |
 | | a signed number in the wrong place gives none | not from `fromNat`: `signed.0(signed.1(3))` | yes |
 | long loops | "entries of 40 digits: 750 and more" | true for decimal digits. The paragraph speaks of binary ones, and with 40 of these it is about 300 to 380 | yes |
@@ -77,3 +77,7 @@ Four for each, none taken from the authors' lists. All in new lines, each test s
 - The third reader's list stopped at patch 13 on last-form: one line of a README had changed (843, now 895 documents). Fitted.
 - `23-names` and the third reader's 13 and 17 all write the digests of edition 3's files: written anew.
 - q and v change the same line of `check_page.py`: one patch for each case.
+
+## 7. My own corrections, read by somebody else
+
+A subagent read them with the install page and the owner's page, and found twelve things; all twelve are taken. Three of them mattered: my sentence in two README files said again more than is so (a *colour* with 4000 digits too many is still covered for the ten countries); the owner's question 6 left out that 127 starts weren't compiled; question 3 didn't say what it needs. Nobody but me has read the words as they are after that ([mends.diff](checks/mends.diff)).

@@ -1,0 +1,220 @@
+### 22-more-compilers MENDS
+
+diff --git a/compiler/linux_compile_test.py b/compiler/linux_compile_test.py
+index c121f73..cc8d7db 100644
+--- a/compiler/linux_compile_test.py
++++ b/compiler/linux_compile_test.py
+@@ -11,5 +11,5 @@ def child(out, code=0, said=b"", wait=0):
+ CASES = [("equal results", "SAME", (one + good,), (one + good,)), ("equal stops", "SAME", (one + stop,), (one + stop,)),
+     ("a step differs before two equal stops", "DIFFERENT", (one + stop,), (two + stop,)), ("another result", "DIFFERENT", (good,), (end(result="2"),)),
+-    ("ends early with exit 0", "DIFFERENT", (one + good,), (one,)), ("breaks off after right steps", "BROKEN OFF", (one + good,), (one, 3)),
++    ("ends early with exit 0", "DIFFERENT", (one + good,), (one,)), ("a whole record, and then another", "DIFFERENT", (one + good,), (one + good + good,)), ("breaks off after right steps", "BROKEN OFF", (one + good,), (one, 3)),
+     ("breaks off after a wrong step", "DIFFERENT", (one + good,), (two, 3)), ("nothing written", "BROKEN OFF", (b"",), (b"",)),
+     ("whole record, wrong exit", "BROKEN OFF", (good,), (good, 3)), ("one refuses", "DIFFERENT", (one + good,), (b"", 2, b"document: x\n")),
+### p-negative-numbers MENDS
+
+diff --git a/docs/start/NEGATIVE.md b/docs/start/NEGATIVE.md
+index c179f3c..3314c1e 100644
+--- a/docs/start/NEGATIVE.md
++++ b/docs/start/NEGATIVE.md
+@@ -3,5 +3,5 @@
+ *My program needs −3. What do I do?*
+ 
+-Loom has whole numbers from 0 up, and 3 − 5 is 0. But a program can carry a sign along itself. [signed.json](signed.json) holds ten small definitions that do so; you copy the file and change only its first definition, `main`. It needs [edition 4](SHEET.md#edition-4-seven-more-operations), and says so.
++Loom has whole numbers from 0 up, and 3 − 5 is 0. But a program can carry a sign along itself. [signed.json](signed.json) holds ten small definitions that do so; you copy the file and write your own `main`. It needs [edition 4](SHEET.md#edition-4-seven-more-operations), and says so.
+ 
+ Run it on Linux, in the folder `LoomLang` ([how](RUN.md#the-reference-evaluator-on-linux)):
+@@ -28,5 +28,5 @@ Copy the file to `my.json`. In `main`, call the definitions by name, with sites
+ ```
+ 
+-Here `square` and `sum` are plain numbers, and `fromNat` gives their sum a sign. Leave the other ten definitions, the line `declarations` and the pool entries `zero`, `one`, `empty`, `less` and `greater` as they are. `three` and `ten` belong to this `main` only. Add your own numbers to the pool.
++Here `square` and `sum` are plain numbers, and `fromNat` gives their sum a sign. Leave the other ten definitions, the line `declarations` and the pool entries `zero`, `one`, `empty`, `less` and `greater` as they are. `three` and `ten` belong to this `main` only, and `three` is also the input, under `admissions`. Add your own numbers to the pool. A longer run needs a larger `grant`.
+ 
+ | Definition | Takes | Gives | Example |
+@@ -51,12 +51,12 @@ The remainder is never negative: −7 = −3 · 3 + 2. Python's `//` and `%` do
+ ## Where it goes wrong
+ 
+-- **A plain number isn't a signed one.** `add` of 5 and −3 gives none, `option.0(⟨⟩)`, if the 5 is plain. Put it through `fromNat` first. The other way round, `prim` operations on a signed number give none as well.
+-- **Don't write minus zero**, `["case", "signed", 2, 1, "zero"]`. The ten definitions never make it. If you do, nine of them take it for 0, but `compare` says that it is less than 0.
++- **A plain number isn't a signed one.** `add` of 5 and −3 gives none, `option.0(⟨⟩)`, if the 5 is plain. Put it through `fromNat` first. The other way round, `prim` operations on a signed number give none as well. But `fromNat` of a number that has a sign already gives a wrong value, not none.
++- **Don't write minus zero**, `["case", "signed", 2, 1, "zero"]`. The ten definitions never make it. If you do, those that take a signed number take it for 0, but `compare` says that it is less than 0.
+ - **Look at the divisor first.** If it is 0, `dividePositive` answers all the same, and the answer means nothing.
+-- It costs more than plain numbers, for an addition up to about three times as much.
++- It mostly costs more than plain numbers: an `add` up to about four times as much work, a `subtract` or a `dividePositive` up to about five times. Construction can grow more.
+ 
+ ## Is it right?
+ 
+-For each of the ten definitions it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean that it gives what the table says, for numbers of any size, in every program that has these ten definitions unchanged, wherever they stand in it. That minus zero misleads only `compare` is proved too. The theorems are about the written rules of edition 4; that the evaluator follows them has been tested, not proved. What your own `main` does with the ten is yours to check. For the one in the file, Lean has checked that the answer is x² − 10x + 3 for every x.
++For each of the ten definitions it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean that it gives what the table says, for numbers of any size, in every program that has these ten definitions unchanged, with their pool entries and the line `declarations`, wherever they stand in it. That minus zero misleads only `compare` is proved too. The theorems are about the written rules of edition 4; that the evaluator follows them has been tested, not proved. What your own `main` does with the ten is yours to check. For the one in the file, Lean has checked that the answer is x² − 10x + 3 for every x.
+ 
+ `python3 docs/start/signed_check.py` compares the ten definitions with Python's whole numbers on drawn questions, and tries the examples of this page.
+### q-euclid-exercise MENDS
+
+diff --git a/docs/start/PROVE.md b/docs/start/PROVE.md
+index 33a24f9..4244a37 100644
+--- a/docs/start/PROVE.md
++++ b/docs/start/PROVE.md
+@@ -139,5 +139,5 @@ In one call a stays, in another b. So neither will do for an induction. What fal
+ <details><summary>Hint 3: the mathematics</summary>
+ 
+-If d divides a and b, does it divide b − a? And if d divides a and b − a, does it divide b? So what happens to the common divisors when a call is made? Lean has this as two theorems already, `Nat.gcd_sub_self_right` and `Nat.gcd_sub_self_left`: ask `#check` what they need.
++If d divides a and b, does it divide b − a? And if a is less than b, and d divides a and b − a, does it divide b? So what happens to the common divisors when a call is made? Lean has this as two theorems already, `Nat.gcd_sub_self_right` and `Nat.gcd_sub_self_left`: ask `#check` what they need.
+ 
+ </details>
+@@ -145,9 +145,9 @@ If d divides a and b, does it divide b − a? And if d divides a and b − a, do
+ <details><summary>Hint 4: the induction in Lean</summary>
+ 
+-`induction hs : a+b using Nat.strongRecOn generalizing a b with | ind s ih`. Then `ih` takes a smaller sum, a proof that it is smaller (`by omega`), and the two numbers that have it.
++`induction hs : a+b using Nat.strongRecOn generalizing a b with | ind s ih`. Then `ih` takes a smaller sum, a proof that it is smaller (`by omega`), the two numbers that have it, and `rfl`.
+ 
+ </details>
+ 
+-One solution is [EuclidProof.lean](prove/solutions/EuclidProof.lean), with some 30 lines of proof. `lean solutions/EuclidProof.lean` checks it after `prepare.py`. Yours is right if Lean accepts it, the statement is the one above, and `#print axioms` names no `sorryAx`.
++One solution is [EuclidProof.lean](prove/solutions/EuclidProof.lean), with some 30 lines of proof. `lean solutions/EuclidProof.lean` checks it after `prepare.py`. Yours is right if Lean accepts it, the statement is the one above, and `#print axioms` names none but the three usual ones. The statement says nothing about a run that is stopped; that enough allowance exists is the theorem `enough` there.
+ 
+ Larger proofs of this kind: [programs of the shelf](../../reference/lean/E3-shelf/README.md). `python3 docs/start/prove/check_page.py`, in the folder `LoomLang`, runs the commands of this page and compares what they print, the Lean lines, the names and the links; it can't check the sentences.
+### r-two-price-sentences MENDS
+
+diff --git a/docs/start/LONG-LOOPS.md b/docs/start/LONG-LOOPS.md
+index 0105c38..c7df5ff 100644
+--- a/docs/start/LONG-LOOPS.md
++++ b/docs/start/LONG-LOOPS.md
+@@ -99,5 +99,5 @@ Other messages: [what the messages say](MESSAGES.md).
+ So carry what you have so far as a parameter. Give each value a parameter of its own, too: if `i` and `sum` go together in one tuple, the record of the first loop has 15 million bytes, and the loop costs 43,195 work.
+ 
+-**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. With entries as small as here, the sum of 4 costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. With entries of 40 digits it is 750 and more. So try 10 entries, then 100, before you choose the grant for 10,000.
++**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. With entries as small as here, the sum of 4 costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. With entries of 40 decimal digits, which are about 130 binary ones, it is about 740 and more. So try 10 entries, then 100, before you choose the grant for 10,000.
+ 
+ **The record** is often longer than the 64 million bytes that the `run` command allows. You then get `No answer`, however large the grant. A line for one step takes some 2,500 bytes in loops like these, so that is after about 25,000 lines, and one round of the loops on this page writes 16 to 21. This command counts the record in place of keeping it:
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 406ab8a..94333bb 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -86,5 +86,5 @@ with tempfile.TemporaryDirectory() as tmp:
+             for x, y in ((6, 6), (4, 6), (9, 6)):
+                 (here / "my-input.json").write_text('{"data":%d,"grant":{"W":1000,"C":200}}' % x, encoding="utf-8"); mine = type_in("python3 examples/run.py 02-larger-number --input my-input.json")
+-                a = x.bit_length(); want = 4 + a + 3 + 4 + 4 * (2 * (a + 3 + 2)).bit_length() + (6 if a == 3 else 0); said("6 more than it would be", mine, f"{want} work")
++                a = x.bit_length(); want = 4 + a + 3 + 4 + 4 * (2 * (a + 3 + 2)).bit_length() + (6 if a == 3 else 0); said("40 work. Of these, 6 are extra", mine, f"{want} work")
+         if page.endswith("03-recursive-sum/README.md"):   # a stop inside the subject of a case_of: a line without a price follows it
+             (here / "my-input.json").write_text('{"data":100,"grant":{"W":1000,"C":200}}', encoding="utf-8")
+diff --git a/examples/02-larger-number/README.md b/examples/02-larger-number/README.md
+index d4a554f..c7ce47e 100644
+--- a/examples/02-larger-number/README.md
++++ b/examples/02-larger-number/README.md
+@@ -5,5 +5,5 @@ For a number x the answer is the larger of x and 6.
+ `compare` gives a case of `order`. Only `order.0`, less, takes the branch with the 6; the other branch reads x. The branch that isn't chosen isn't run and costs nothing.
+ 
+-Try 6. The answer is still 6, but the price is another one: 6 more than it would be, because comparing two numbers costs extra if both have the same number of binary digits.
++Try 6. The answer is still 6, for 40 work. Of these, 6 are extra, because comparing two numbers costs more if both have the same number of binary digits.
+ 
+ | Input | Ending | Paid |
+### s-allowance-of-21 MENDS
+
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 94333bb..dda9f7f 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -53,4 +53,8 @@ with tempfile.TemporaryDirectory() as tmp:
+                 start("docs/start/first.json", W=35); out = type_in("python3 docs/start/read_record.py ../loom-linux/record.jsonl"); check(block in out, page, block, out)
+             elif kind not in ("text", "json") or "Paid in all:" in block: check(False, page, "nobody compares this block: " + block)
++        if page.endswith("21-colours/README.md") and "How much to allow" in text[page]:   # enough for the evidence of the page, not for a row that is far too long
++            for more, says in ((0, "Result: 1"), (1 << 4000, "Stopped: construction ran out")):
++                d = json.loads((here / "examples/21-colours/input-1.json").read_text(encoding="utf-8")); d["data"][2][0] |= more; d["grant"] = {"W": 56013, "C": 3797}
++                (here / "my-input.json").write_text(json.dumps(d), encoding="utf-8"); said("| 10, 4 | 56013 | 3797 |", type_in("python3 examples/run.py 21-colours --input my-input.json"), says)
+         if page.endswith("/RUN.md"):
+             rows = [x.split() for x in type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux suites").splitlines()]
+diff --git a/examples/21-colours/README.md b/examples/21-colours/README.md
+index 6f175d6..e86504a 100644
+--- a/examples/21-colours/README.md
++++ b/examples/21-colours/README.md
+@@ -44,5 +44,5 @@ With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-s
+ | 50, 5 | 1899811 | 233531 |
+ 
+-With fewer points or colours, less is enough too. So if a run is allowed that much and says anything but `1`, also that it was stopped, the evidence isn't right. For wrong evidence it was enough as well in all our runs, but that isn't proved. The formula is `allowance` in [Allowance.lean](../../reference/lean/E4-shelf/Shelf4/Colours/Allowance.lean).
++With fewer points or colours, less is enough too. So if a run is allowed that much and says anything but `1`, also that it was stopped, the evidence isn't right. For wrong evidence it need not be enough: with a first row of four thousand binary digits the ten countries run out of it. The formula is `allowance` in [Allowance.lean](../../reference/lean/E4-shelf/Shelf4/Colours/Allowance.lean).
+ 
+ | Input | Ending | Paid |
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 7d567c0..7a5a29e 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -101,5 +101,5 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ - If a run returns 1, then the input has this form, the rows are a graph, and k is its least number of colours (`Colours.coloursRun`). This holds for every input, allowance and schedule.
+ - Every input that the edition lets in has a price for which, without a schedule, the run returns a number from 1 to 5, and it returns 1 exactly for right evidence (`returns`, `yes_iff_good`). `Right` in `Shelf4/Colours/Meaning.lean` says what that is. The edition lets every input of this form in (`enters`).
+-- `allowance n k` in `Shelf4/Colours/Allowance.lean` is a formula in the number of points and of colours. With at least that much and without a schedule, right evidence gets its 1, and pays no more (`enough`). So if a run with that much ends in any other way, cut off too, the evidence wasn't right (`otherwise_wrong`). Not proved: that it covers a run on wrong evidence.
++- `allowance n k` in `Shelf4/Colours/Allowance.lean` is a formula in the number of points and of colours. With at least that much and without a schedule, right evidence gets its 1, and pays no more (`enough`). So if a run with that much ends in any other way, cut off too, the evidence wasn't right (`otherwise_wrong`). It does not cover every run on wrong evidence: ten points with a first row of 4000 binary digits cost more.
+ - For a graph there is right evidence exactly if k colours are enough and some k points are all joined (`evidence_iff`). The map of Nevada and its five neighbours needs four colours and has no such evidence (`nevada_least`). These two speak of graphs, not of Loom.
+ 
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index 25ff7e1..c263b4c 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -122,5 +122,5 @@ Seven programs are written for edition 4 alone:
+ 46. **k colours are enough for a map, and fewer are not**, program 21. The input is ⟨n, k, rows, colours, points⟩; the rows are read as in item 45.
+     - If a run on any input, with any allowance and any schedule, returns 1, the rows were a graph on the points 0 to n − 1, and k is the least number of colours with which joined points can get different ones (`Colours.coloursRun`).
+-    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). For right evidence there is a formula in the number of points and of colours that is always enough (`Colours.enough`). **Not proved:** that it is enough for wrong evidence too, and which fault each of the numbers 2 to 5 stands for.
++    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). For right evidence there is a formula in the number of points and of colours that is always enough (`Colours.enough`). For wrong evidence it need not be enough: ten points with a first row of 4000 binary digits cost more. **Not proved:** which fault each of the numbers 2 to 5 stands for.
+ 47. **Do two circuits say the same?**, program 22. The input is ⟨n, A, B⟩, with n at least 1 and two lists of gates ⟨kind, a, b⟩: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*. A gate reads the lines a and b, both before its own, and for a *not* a = b; the first n lines are the input lines, and the last line is what the circuit says.
+     - If a run on any input, with any allowance and any schedule, returns `circuit.0(⟨⟩)`, the input was such a question, and A and B say the same whatever the input lines carry. If it returns `circuit.1(j)`, the input was such a question, j < 2^n, and they differ if input line i carries binary digit i of j (`Circuits.circuitsRun`).
+### u-which-compiler MENDS
+
+diff --git a/docs/start/COMPILE.md b/docs/start/COMPILE.md
+index 7cf0011..31a8853 100644
+--- a/docs/start/COMPILE.md
++++ b/docs/start/COMPILE.md
+@@ -9,5 +9,5 @@ python3 compiler/linux-compile.py docs/start/sum-4.json ../sum-4 --evaluator ../
+ ```
+ 
+-**Which compiler?** gcc, if you say nothing; clang with `--cc clang`, a certain version with `--cc clang-18`. Six were tried on the 843 starts of edition 4's test set: gcc 9, 13 and 14, clang 14, 18 and 20, all on Ubuntu 24.04 with an x86-64 processor. Each turned down the same 124 of them (`NOT COMPILED`) and compiled the other 719. Of these, 650 gave the evaluator's record, byte for byte; 66 were refused before the run, by the evaluator too (one of them only for the longer report `linked-exact`); 3 broke off at a limit of the build. None gave another answer. That speaks of these starts, not of yours. With another version, or on another kind of processor, the script says that nobody has tried it, and goes on. A compiler that doesn't report how much stack a function takes, such as tcc, is turned down.
++**Which compiler?** gcc, if you say nothing; clang with `--cc clang`, a certain version with `--cc clang-18`. Six were tried on the 895 starts of edition 4's test set: gcc 9, 13 and 14, clang 14, 18 and 20, all on Ubuntu 24.04 with an x86-64 processor. Each turned down the same 127 of them (`NOT COMPILED`) and compiled the other 768. Of these, 699 gave the evaluator's record, byte for byte; 66 were refused before the run, by the evaluator too (one of them only for the longer report `linked-exact`); 3 broke off at a limit of the build. None gave another answer. That speaks of these starts, not of yours. With another version, or on another kind of processor, the script says that nobody has tried it, and goes on. A compiler that doesn't report how much stack a function takes, such as tcc, is turned down.
+ 
+ It writes the C text and the program into the new folder `sum-4`, runs the program beside the evaluator and compares the two [records](RECORD.md) as they are written. It keeps neither. Each side may use up to 4 GB of memory, and the comparison may run for ten minutes.
+@@ -15,7 +15,7 @@ It writes the C text and the program into the new folder `sum-4`, runs the progr
+ | It says | It means |
+ |---|---|
+-| `SAME` | both ran to an end that the record names, and all bytes are equal. The end can be a result, a failure, a stop because the allowance ran out, or a refusal before the run |
++| `SAME` | both ran to an end that the record names, and all bytes are equal. The end can be a result, a failure, a stop because the allowance ran out or because the start orders one, or a refusal before the run |
+ | `DIFFERENT` | a byte differs, or one side ended early as if all were well, or only one side refused the document |
+-| `BROKEN OFF` | one side gave no answer, for example at a limit of the build. What it wrote agrees so far, and that is all. `no room for more, stack guard`: too many calls were open at once, and how many fit depends on your compiler |
++| `BROKEN OFF` | one side gave no answer, for example at a limit of the build. But for a guard, what it wrote agrees so far, and that is all. `no room for more, stack guard`: too many calls were open at once, and how many fit depends on your compiler. Then the last line differs, and the lines before it agree |
+ | `CUT OFF` | your `--seconds` are over (600 if you say nothing) |
+ | `BOTH REFUSED` | neither ran, so nothing was compared |
+### v-carry-over MENDS
+
+diff --git a/docs/start/PROVE.md b/docs/start/PROVE.md
+index 446c9aa..2d43cfb 100644
+--- a/docs/start/PROVE.md
++++ b/docs/start/PROVE.md
+@@ -111,7 +111,7 @@ theorem same : Alike { place := fun _ => 1 } Generated.program Again.program :=
+ ```
+ 
+-`place` says where the old definition number f stands in the new program: here the only one, number 0, stands at 1. If three definitions now stand at 2, 0 and 1, write `fun f => [2,0,1].getD f 0`; if all stand where they stood, write `{}` for the whole bracket. `cbv` computes both programs without the names of their sites. If they still differ, Lean stops with "unsolved goals" and prints both, on the left the old one with its calls already moved to the new places, on the right the new one. Look for the first place where they part.
++`place` says where the old definition number f stands in the new program: here the only one, number 0, stands at 1. If three definitions now stand at 2, 0 and 1, write `fun f => [2,0,1].getD f 0`; if all stand where they stood, write `{}` for the whole bracket. `cbv` computes both programs without the names of their sites. If they still differ, Lean stops with "unsolved goals" and prints both, on the left the old one with its calls already moved to the new places, on the right what the new one has at those places, in the old order. Look for the first place where they part.
+ 
+-Then `run_before` turns a run of the new program into one of the old, with the same input, allowance, value and price, and the old theorem does the rest:
++Then `run_before` turns a run of the new program that returned a value into one of the old that nobody interrupts, with the same input, allowance, value and price, and the old theorem does the rest:
+ 
+ ```lean
+@@ -127,9 +127,9 @@ theorem againPrice (n : Nat) : Returns Again.program (.nat n) (.nat (n*n)) (Squa
+ ```
+ 
+-Both are in [Renamed.lean](../../reference/lean/E3/LoomE3/Renamed.lean).
++Both are in [Renamed.lean](../../reference/lean/E3/LoomE3/Renamed.lean). For a proof of your own, compile the old one first, so that the new one can import it: `lean -o .check/NameProof.olean NameProof.lean`, where `Name` stands for yours.
+ 
+ - **Not covered:** another number, another operation, another order of arguments, of rules or of the branches in a `case_of`. That is another program.
+ - **A choice of your own with a new name** is covered too, by `run_before_choice`; the input and the answer change with it. An example is program 11 in [Carried.lean](../../reference/lean/E3-shelf/checks/Carried.lean).
+-- **Run the new file once.** The theorem speaks of runs. A new definition can break a rule for files, and then nothing runs.
++- **Run the new file once.** The theorem speaks of runs. A new definition can break a rule for files, and so can a choice that gets another number of cases with its new name. Then nothing runs.
+ 
+ ## What this doesn't say
+diff --git a/docs/start/prove/check_page.py b/docs/start/prove/check_page.py
+index 81c30b0..b90a6b1 100644
+--- a/docs/start/prove/check_page.py
++++ b/docs/start/prove/check_page.py
+@@ -48,4 +48,6 @@ def main():
+         p = subprocess.run(["bash", "-c", setup + "cd .check/again && lean -o AgainGenerated.olean AgainGenerated.lean && LEAN_PATH=$PWD:$LEAN_PATH lean Wrong.lean"], cwd=HERE, capture_output=True, text=True, encoding="utf-8")
+         check(p.returncode and "unsolved goals" in p.stdout, f"AgainProof.lean passes with {what}", p.stdout)
++    p = subprocess.run(["bash", "-c", setup + "LEAN_PATH=$PWD/.check/again:$LEAN_PATH lean .check/Compare.lean"], cwd=HERE, capture_output=True, text=True, encoding="utf-8")   # the one with another number is still there
++    check(p.returncode and "another one than that of the file" in p.stdout, "prepare.py lets another program pass", p.stdout)
+     # your turn
+     check("evens.lean is ready" in shell("python3 prepare.py evens", HERE).replace("EvensGenerated", "evens"), "evens.json isn't ready for a proof")
