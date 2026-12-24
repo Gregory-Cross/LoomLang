@@ -139,7 +139,7 @@ class Machine:
     self.printer.structure(f,i,'rule-selection',visit=v,target=r['callee'],phase='WorkCheck',ready_arguments=[self.printer.operand(t,j,ready=True) for j,t in enumerate(args,1)],selection='unreached')
    raise Cut
   if after=='hold':self.host=self.schedule['cause'];self.printer.finish(stop='hold');raise Cut
-  if op=='CALL' and not self.current_tail and len(self.frames)>=64:raise Unknown('physical depth guard before commit')
+  if op=='CALL' and not self.current_tail and len(self.frames)>=self.m['depth']:raise Unknown('more open calls than the depth of the build, before commit')
   self.pending_after=after=='commit'
   self.witness.append(dict(paid=paid,operands=[(self.heap.get(t)['paid'],self.heap.blocks[self.heap.get(t)['block']]['name']) for t in args],formation=None));self.prefix=ordinal;self.spent=[a+b for a,b in zip(self.spent,price)];self.latest=price;self.events.append((location,op.lower(),price,tuple(self.spent)));self.paid.append(paid)
   if self.sel==[r['definition'],r['occ'],v]:self.sample=(price,tuple(g-s for s,g in zip(self.spent,self.grant)))
@@ -154,7 +154,7 @@ class Machine:
   else:sel=dict(kind='else',body=site(self.rows[r['children'][k+1]]))
   pr.structure(f,i,'analysis-select',visit=visit,choice=list(self.m['choices'][r['choice']]),subject_site=site(self.rows[r['children'][0]]),subject_prefix_before=prefix,accesses=access,selection=sel,subject_header=header(v,self.m['choices']),subject_origin=origin,subject_reference=ref)
  def run_body(self,name,incoming=(),call_witness=None,frame_call=None):
-  if len(self.frames)>=64:raise Unknown('physical depth guard')
+  if len(self.frames)>=self.m['depth']:raise Unknown('more open calls than the depth of the build')
   self.frameid+=1;F=self.m['bodies'][name][0];top=name=='root';f=dict(id=self.frameid,act=0 if top else self.activation,F=F,cells={},call=frame_call or call_witness,rule_call=call_witness);self.frames.append(f);cells=f['cells'];plan=self.m['plans'][name];pc=0;pending=None;ret=None;last=[];body_start=next((i for i,(a,_) in enumerate(plan) if a=='body'),0);branches={};stack=[]
   for k,(a,i) in enumerate(plan):
    if (a=='select' and self.rows[i]['arity']>1) or a=='match':stack.append([k,i,[]])

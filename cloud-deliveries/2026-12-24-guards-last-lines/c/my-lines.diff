@@ -1,22 +1,46 @@
 --- x/dot/checker/checker.py
 +++ ck/checker.py
-@@ -1,4 +1,14 @@
+@@ -1,36 +1,51 @@
 -"""E4 independent text/abstract-record checker. No emitter imports or C runs."""
 +"""Does this C text do what this start asks? A second checker of compiled programs, for edition 4. It shares nothing with the compiler's printer.
 +
-+    python3 -B checker.py TEXT.c START.json [ordinary|linked-exact]        exit 0 and the record after a yes, exit 1 and a reason after a no
++    python3 -B checker.py TEXT.c START.json [ordinary|linked-exact [DEPTH]]     exit 0 and the record after a yes, exit 1 and a reason after a no
++
++DEPTH is how many calls the build lets be open at once: `D` under `stack` in its manifest. Without it: the text's own A1_DEPTH, or else 64.
++With a wrong one a right text gets "canonical capacities", as its tables have other sizes.
 +
 +A yes means: every word of the text was read, it is the program of this start and no other C, and run by the rules of edition 4 with the start's
 +input, grant and schedule it gives exactly the record that follows. It holds for this one start and observer. It does not mean that the start is
 +admitted (ask the evaluator: the program refuses or only reports on one that isn't), that the runtime (a1_runtime.c and its neighbours), the C
 +compiler and the machine do their part, or that stack, memory and time suffice. A no means only that the checker did not get through; the
 +reason names the part. Always no, although the text may be right: programs with a ground of their own, with a screened analysis or
-+with a call that no rule fits; a depth limit other than 64; a case number of 2^64 or more in the pool; a line of more than 4,000,000 bytes;
++with a call that no rule fits; a case number of 2^64 or more in the pool; a line of more than 4,000,000 bytes;
 +more than 400,000 steps; a shift that makes more than 100,000 digits."""
  import sys,json
  from rule_reader import parse,bind_source,body_check,check
  from invariants import local_shape,plans,diagnostics,unscreened
-@@ -23,9 +33,11 @@
+ from rule_machine import Machine
+ MAX_TEXT=4_000_000
+-def relation(raw,doc):
++def relation(raw,doc,depth=None):
+  phase='text'
+  try:
+   m=parse(raw)
+-  check(m['profile']=='a4-pair','E4 profile required')
++  check(m['profile']=='a4-pair','E4 profile required');check(depth is None or depth>0 and m['depth'] in (None,depth),'another depth in the text');m['depth']=m['depth'] or depth or 64
+   phase='source';bind_source(doc,m);m['source_parameters']={n:d['parameters'] for n,d in doc['program']['definitions'].items()}
+   phase='eligibility';unscreened(m)
+   phase='storage';local_shape(m,doc);plans(m)
+   phase='body';body_check(m);phase='diagnostics';diagnostics(m)
+   return m,None
+  except Exception as e:return None, f'{phase}: {type(e).__name__}: {str(e).replace(chr(10)," ")[:170]}'
+-def examine(text,start,observer='ordinary',steps=400_000):
+- m,why=relation(text,start)
++def examine(text,start,observer='ordinary',steps=400_000,depth=None):
++ m,why=relation(text,start,depth)
+  if m is None:return False,('no at '+why).encode()
+  try:
+   check(observer in ('ordinary','linked-exact'),'observer')
    run=Machine(m,start,limit=steps)
    _,end,sample,_=run.run()
    return True,run.printer.render(observer,end,sample)
@@ -26,8 +50,26 @@
   from pathlib import Path
 + sys.set_int_max_str_digits(0)
   try:
-   assert len(sys.argv) in (3,4)
+-  assert len(sys.argv) in (3,4)
++  assert len(sys.argv) in (3,4,5)
    t=Path(sys.argv[1]).read_bytes();d=Path(sys.argv[2]).read_bytes()
+   assert len(d)<=MAX_TEXT
+-  ok,r=examine(t,json.loads(d),sys.argv[3] if len(sys.argv)>3 else 'ordinary')
++  ok,r=examine(t,json.loads(d),sys.argv[3] if len(sys.argv)>3 else 'ordinary',depth=int(sys.argv[4]) if len(sys.argv)>4 else None)
+   sys.stdout.buffer.write((b'yes (assuming admitted start)\n' if ok else b'')+r+(b'' if ok else b'\n'));raise SystemExit(not ok)
+  except (OSError,ValueError,AssertionError,MemoryError,RecursionError) as e:
+   print('no: '+str(e)[:160]);raise SystemExit(1)
+--- x/dot/checker/invariants.py
++++ ck/invariants.py
+@@ -111,7 +111,7 @@
+   after[k]=found
+  def settle(w):return {k:tuple(max(w[v][j] for v in after[k]) for j in range(4)) for k in keys}
+  chain=settle(weight)
+- for _ in range(63):
++ for _ in range(m['depth']-1):
+   new=settle({k:tuple(a+max((chain[v][j] for v in waiting[k]),default=0) for j,a in enumerate(weight[k])) for k in keys})
+   if new==chain:break
+   chain=new
 --- x/dot/checker/machine0553.py
 +++ ck/machine0553.py
 @@ -22,7 +22,7 @@
@@ -50,6 +92,24 @@
    if self.activation>MAX or self.prefix>MAX or self.heap.formed>self.prefix*(3 if self.m['profile']=='a4-pair' else 1) or any(v>MAX for v in self.visits.values()):raise Unknown('counter range')
    if self.prefix!=len(self.paid)-int(bool(self.paid) and self.paid[-1] is None):raise Unknown('paid prefix')
    if self.latest!=(self.events[-1][2] if self.events and self.paid[-1] is not None else self.latest):raise Unknown('latest debit')
+@@ -139,7 +139,7 @@
+     self.printer.structure(f,i,'rule-selection',visit=v,target=r['callee'],phase='WorkCheck',ready_arguments=[self.printer.operand(t,j,ready=True) for j,t in enumerate(args,1)],selection='unreached')
+    raise Cut
+   if after=='hold':self.host=self.schedule['cause'];self.printer.finish(stop='hold');raise Cut
+-  if op=='CALL' and not self.current_tail and len(self.frames)>=64:raise Unknown('physical depth guard before commit')
++  if op=='CALL' and not self.current_tail and len(self.frames)>=self.m['depth']:raise Unknown('more open calls than the depth of the build, before commit')
+   self.pending_after=after=='commit'
+   self.witness.append(dict(paid=paid,operands=[(self.heap.get(t)['paid'],self.heap.blocks[self.heap.get(t)['block']]['name']) for t in args],formation=None));self.prefix=ordinal;self.spent=[a+b for a,b in zip(self.spent,price)];self.latest=price;self.events.append((location,op.lower(),price,tuple(self.spent)));self.paid.append(paid)
+   if self.sel==[r['definition'],r['occ'],v]:self.sample=(price,tuple(g-s for s,g in zip(self.spent,self.grant)))
+@@ -154,7 +154,7 @@
+   else:sel=dict(kind='else',body=site(self.rows[r['children'][k+1]]))
+   pr.structure(f,i,'analysis-select',visit=visit,choice=list(self.m['choices'][r['choice']]),subject_site=site(self.rows[r['children'][0]]),subject_prefix_before=prefix,accesses=access,selection=sel,subject_header=header(v,self.m['choices']),subject_origin=origin,subject_reference=ref)
+  def run_body(self,name,incoming=(),call_witness=None,frame_call=None):
+-  if len(self.frames)>=64:raise Unknown('physical depth guard')
++  if len(self.frames)>=self.m['depth']:raise Unknown('more open calls than the depth of the build')
+   self.frameid+=1;F=self.m['bodies'][name][0];top=name=='root';f=dict(id=self.frameid,act=0 if top else self.activation,F=F,cells={},call=frame_call or call_witness,rule_call=call_witness);self.frames.append(f);cells=f['cells'];plan=self.m['plans'][name];pc=0;pending=None;ret=None;last=[];body_start=next((i for i,(a,_) in enumerate(plan) if a=='body'),0);branches={};stack=[]
+   for k,(a,i) in enumerate(plan):
+    if (a=='select' and self.rows[i]['arity']>1) or a=='match':stack.append([k,i,[]])
 --- x/dot/checker/rule_printer.py
 +++ ck/rule_printer.py
 @@ -214,4 +214,6 @@
@@ -70,7 +130,21 @@
  def string(x,nullable=False):
   if nullable and x=='NULL':return None
   check(bool(re.fullmatch(S,x)),'canonical string')
-@@ -57,7 +58,7 @@
+@@ -46,9 +47,11 @@
+  words,end=cutter.cut(raw);check(cutter.join(words,end)==raw,'lossless');p=Cursor(words)
+  if p.peek()!='#':raise Outside('line 1: no include')
+  # Fixed optional trusted defines, each must be on its own physical line.
+- defines=[]
++ defines=[];levels=None
+  while p.v[p.i:p.i+2]==('#','define'):
+-  ln=p.line();begin=p.i;p.expect('#define');name=p.take();value=p.take();p.need(all(w.line==ln for w in words[begin:p.i]),'define physical line');p.need((name,value) in [('LOOM_A1','1'),('LOOM_A2','1'),('LOOM_A3','1'),('LOOM_A4','1'),('A1_DEPTH','64'),('A1_FILL','0')] and name not in defines,'build prefix');p.need(p.line()>ln,'directive line');defines.append(name)
++  ln=p.line();begin=p.i;p.expect('#define');name=p.take();value=p.take();p.need(all(w.line==ln for w in words[begin:p.i]),'define physical line');p.need((name,value) in [('LOOM_A1','1'),('LOOM_A2','1'),('LOOM_A3','1'),('LOOM_A4','1'),('A1_FILL','0')] and name not in defines or name=='A1_DEPTH' and bool(re.fullmatch('[1-9][0-9]{0,6}',value)) and levels is None,'build prefix')
++  if name=='A1_DEPTH':levels=int(value)
++  p.need(p.line()>ln,'directive line');defines.append(name)
+  ln=p.line();begin=p.i;p.expect('#include "a1.h"');p.need(p.line()>ln and all(w.line==ln for w in words[begin:p.i]),'include line')
+  # Metadata through image; full headers distinguished at lexical boundaries.
+  tab={};header={}
+@@ -57,7 +60,7 @@
    while p.peek() not in ('=',';','{',''):
     h.append(p.take())
    p.need(p.peek()=='=','expected metadata declaration');p.take();data=p.group('{','}');p.expect(';')
@@ -79,7 +153,21 @@
    if n=='program':break
   def arr(n,typ):
    p.need(n in tab and header[n]==tokens(f'{typ} {n}[]'),'array header '+n);return tab[n]
-@@ -79,7 +80,7 @@
+@@ -66,10 +69,12 @@
+   p.need(n in tab and header[n]==tokens(f'{typ} {n}[{k}]') and tab[n]==[('0',)],'zero array '+n)
+  def ints(n):return [nat(atom(a)) for a in arr(n,'static const size_t')]
+  img=tab['program'];p.need(header['program']==tokens('static const image program') and len(img)==31,'image shape')
++ iv=lambda i:atom(img[i])
+  for i in range(31):
+   if i not in (9,24):atom(img[i])
++ p.need(iv(16)=='0','the program has a ground, so its image only reports: outside');p.need(iv(28)=='NULL','an analysis under an operation: screened, outside')
+  p.need(img[9]==tokens('&loom_a1_projection') and img[24]==tokens('{NULL,NULL}'),'image pointers')
+- iv=lambda i:atom(img[i]); subject,profile,entry,binder=map(lambda i:string(iv(i)),range(4));p.need(profile in ('a3a-pair','a3b-pair','a4-pair') and re.fullmatch('[0-9a-f]{64}',subject),'profile/digest')
++ subject,profile,entry,binder=map(lambda i:string(iv(i)),range(4));p.need(profile in ('a3a-pair','a3b-pair','a4-pair') and re.fullmatch('[0-9a-f]{64}',subject),'profile/digest')
+  p.need(not defines or set(defines)==({'LOOM_A1','LOOM_A2','LOOM_A3','A1_FILL','A1_DEPTH'}|({'LOOM_A4'} if profile=='a4-pair' else set())),'complete edition prefix')
+  N,T=nat(iv(5)),nat(iv(6));Snum,Pnum=nat(iv(12)),nat(iv(13));Q=nat(iv(27));p.need(iv(4)=='nodes' and iv(7)=='loom_a1_tickets' and iv(8)=='loom_a1_visits','image binding')
+  p.need([iv(i) for i in (14,18,20,22)]==['written','declared','choices','spoiled'] and iv(16)=='0' and iv(17)==('4' if profile=='a4-pair' else '3') and iv(23)=='0' and iv(28)=='NULL' and ((iv(29)=='ruled' and nat(iv(30))>0) or (iv(29)=='NULL' and iv(30)=='0')),'outside grounds, screened or rule image')
+@@ -79,7 +84,7 @@
   def choices(n,count):
    a=arr(n,'static const m1_choice');p.need(len(a)==count+1 and a[-1]==tokens('{NULL,NULL}'),'choice array sentinel');out=[]
    for x in a[:-1]:
@@ -88,7 +176,7 @@
    return out
   decl=choices('declared',nat(iv(19)));ch=choices('choices',nat(iv(21)));p.need(ch[:3]==[('option',2),('order',3),('truth',2)] and len({x[0] for x in ch})==len(ch),'built-in choices');p.need(arr('spoiled','static const char *const')==[('NULL',)],'spoiled')
   ruled=ints('ruled') if iv(29)=='ruled' else [];p.need(len(ruled)==nat(iv(30)) and len(set(ruled))==len(ruled),'rule table count');rows=[];allowed={'loom_a1_tickets','loom_a1_visits','loom_a1_projection','program','nodes','written','declared','choices','spoiled'}|{n for n,k in [('loom_a1_sets',Snum),('loom_a1_positions',Pnum),('loom_a1_subjects',Q)] if k}|({'ruled'} if ruled else set())
-@@ -136,7 +137,7 @@
+@@ -136,7 +141,7 @@
    if not top:p.expect(',unused')
    p.expect('))');p.expect('m1_status' if top else 'bool');name=p.take()
    if name.startswith('group_'):
@@ -97,3 +185,12 @@
     p.expect('(run *r,activation *caller,size_t call,cell *given) {cell pass[');n=nat(p.take());p.expect('];a1_carry(r,call,given,pass,');p.need(nat(p.take())==n,'group carry capacity');p.expect(');do {');dispatch={};default=False
     while p.peek() in ('if','else'):
      if p.peek()=='else':
+@@ -160,7 +165,7 @@
+  for head in ['const char *a1_empty(size_t i,bool read)','const char *a1_full(size_t i)','const char *a1_cell_name(size_t call,size_t i,bool read)','const char *a1_cell_full(size_t call,size_t i)']:
+   p.expect(head);diagnostics.append(p.group('{','}'))
+  p.need(not p.peek(),'extra text')
+- return dict(rows=rows,roots=roots,ids=ids,params=params,formal=formal,bodies=bodies,entry=entry,binder=binder,profile=profile,subject=subject,decl=decl,choices=ch,first=first,written=written[:-1],caps=(T,Snum,Pnum,Q),ruled=ruled,diagnostics=diagnostics,groups=groups,words=words,end=end)
++ return dict(depth=levels,rows=rows,roots=roots,ids=ids,params=params,formal=formal,bodies=bodies,entry=entry,binder=binder,profile=profile,subject=subject,decl=decl,choices=ch,first=first,written=written[:-1],caps=(T,Snum,Pnum,Q),ruled=ruled,diagnostics=diagnostics,groups=groups,words=words,end=end)
+ 
+ def children(x):
+  k=x[0]

@@ -47,9 +47,11 @@ def parse(raw):
  words,end=cutter.cut(raw);check(cutter.join(words,end)==raw,'lossless');p=Cursor(words)
  if p.peek()!='#':raise Outside('line 1: no include')
  # Fixed optional trusted defines, each must be on its own physical line.
- defines=[]
+ defines=[];levels=None
  while p.v[p.i:p.i+2]==('#','define'):
-  ln=p.line();begin=p.i;p.expect('#define');name=p.take();value=p.take();p.need(all(w.line==ln for w in words[begin:p.i]),'define physical line');p.need((name,value) in [('LOOM_A1','1'),('LOOM_A2','1'),('LOOM_A3','1'),('LOOM_A4','1'),('A1_DEPTH','64'),('A1_FILL','0')] and name not in defines,'build prefix');p.need(p.line()>ln,'directive line');defines.append(name)
+  ln=p.line();begin=p.i;p.expect('#define');name=p.take();value=p.take();p.need(all(w.line==ln for w in words[begin:p.i]),'define physical line');p.need((name,value) in [('LOOM_A1','1'),('LOOM_A2','1'),('LOOM_A3','1'),('LOOM_A4','1'),('A1_FILL','0')] and name not in defines or name=='A1_DEPTH' and bool(re.fullmatch('[1-9][0-9]{0,6}',value)) and levels is None,'build prefix')
+  if name=='A1_DEPTH':levels=int(value)
+  p.need(p.line()>ln,'directive line');defines.append(name)
  ln=p.line();begin=p.i;p.expect('#include "a1.h"');p.need(p.line()>ln and all(w.line==ln for w in words[begin:p.i]),'include line')
  # Metadata through image; full headers distinguished at lexical boundaries.
  tab={};header={}
@@ -67,10 +69,12 @@ def parse(raw):
   p.need(n in tab and header[n]==tokens(f'{typ} {n}[{k}]') and tab[n]==[('0',)],'zero array '+n)
  def ints(n):return [nat(atom(a)) for a in arr(n,'static const size_t')]
  img=tab['program'];p.need(header['program']==tokens('static const image program') and len(img)==31,'image shape')
+ iv=lambda i:atom(img[i])
  for i in range(31):
   if i not in (9,24):atom(img[i])
+ p.need(iv(16)=='0','the program has a ground, so its image only reports: outside');p.need(iv(28)=='NULL','an analysis under an operation: screened, outside')
  p.need(img[9]==tokens('&loom_a1_projection') and img[24]==tokens('{NULL,NULL}'),'image pointers')
- iv=lambda i:atom(img[i]); subject,profile,entry,binder=map(lambda i:string(iv(i)),range(4));p.need(profile in ('a3a-pair','a3b-pair','a4-pair') and re.fullmatch('[0-9a-f]{64}',subject),'profile/digest')
+ subject,profile,entry,binder=map(lambda i:string(iv(i)),range(4));p.need(profile in ('a3a-pair','a3b-pair','a4-pair') and re.fullmatch('[0-9a-f]{64}',subject),'profile/digest')
  p.need(not defines or set(defines)==({'LOOM_A1','LOOM_A2','LOOM_A3','A1_FILL','A1_DEPTH'}|({'LOOM_A4'} if profile=='a4-pair' else set())),'complete edition prefix')
  N,T=nat(iv(5)),nat(iv(6));Snum,Pnum=nat(iv(12)),nat(iv(13));Q=nat(iv(27));p.need(iv(4)=='nodes' and iv(7)=='loom_a1_tickets' and iv(8)=='loom_a1_visits','image binding')
  p.need([iv(i) for i in (14,18,20,22)]==['written','declared','choices','spoiled'] and iv(16)=='0' and iv(17)==('4' if profile=='a4-pair' else '3') and iv(23)=='0' and iv(28)=='NULL' and ((iv(29)=='ruled' and nat(iv(30))>0) or (iv(29)=='NULL' and iv(30)=='0')),'outside grounds, screened or rule image')
@@ -161,7 +165,7 @@ def parse(raw):
  for head in ['const char *a1_empty(size_t i,bool read)','const char *a1_full(size_t i)','const char *a1_cell_name(size_t call,size_t i,bool read)','const char *a1_cell_full(size_t call,size_t i)']:
   p.expect(head);diagnostics.append(p.group('{','}'))
  p.need(not p.peek(),'extra text')
- return dict(rows=rows,roots=roots,ids=ids,params=params,formal=formal,bodies=bodies,entry=entry,binder=binder,profile=profile,subject=subject,decl=decl,choices=ch,first=first,written=written[:-1],caps=(T,Snum,Pnum,Q),ruled=ruled,diagnostics=diagnostics,groups=groups,words=words,end=end)
+ return dict(depth=levels,rows=rows,roots=roots,ids=ids,params=params,formal=formal,bodies=bodies,entry=entry,binder=binder,profile=profile,subject=subject,decl=decl,choices=ch,first=first,written=written[:-1],caps=(T,Snum,Pnum,Q),ruled=ruled,diagnostics=diagnostics,groups=groups,words=words,end=end)
 
 def children(x):
  k=x[0]

@@ -111,7 +111,7 @@ def plans(m):
   after[k]=found
  def settle(w):return {k:tuple(max(w[v][j] for v in after[k]) for j in range(4)) for k in keys}
  chain=settle(weight)
- for _ in range(63):
+ for _ in range(m['depth']-1):
   new=settle({k:tuple(a+max((chain[v][j] for v in waiting[k]),default=0) for j,a in enumerate(weight[k])) for k in keys})
   if new==chain:break
   chain=new
