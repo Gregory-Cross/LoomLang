@@ -1,0 +1,334 @@
+diff --git a/compiler/m2/machine/choices.py b/compiler/m2/machine/choices.py
+--- a/compiler/m2/machine/choices.py
++++ b/compiler/m2/machine/choices.py
+@@ -188,13 +188,11 @@
+ def waiting(start):
+     """The forms of a sound program that no patch lowers yet, one text for each. Each patch takes away its own.
+ 
+-    A definition by rules needs a head of variables only, since no patch lowers the failure of a call that matches no head. The evaluator
+-    takes a case's number of any size, and an image holds it in a machine word: a limit of this tool, as for a case of the pool."""
++    The evaluator takes a case's number of any size, and an image holds it in a machine word: a limit of this tool, as for a case of the pool."""
+     definitions = start["program"]["definitions"].values()
+     items = [item for d in definitions for item in d["sites"].values()]
+     heads = [[patterns for _, patterns in rules_of(d)] for d in definitions if "rules" in d]
+     return [word for word, there in (
+-        ("a definition by rules that may not match", any(all(any(tags for tags, _ in head) for head in rules) for rules in heads)),
+         ("a case number beyond a machine word", any(j >= 1 << 64 for item in items for j in (
+             [item[2]] if item[0] == "case" else [j for j, _ in item[3]] if item[0] == "case_of" else []))
+             or any(j >= 1 << 64 for rules in heads for head in rules for tags, _ in head for _, j in tags)),
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -210,7 +210,7 @@
+ #endif
+ } image;
+ typedef struct { size_t w,c; } pair_t;
+-typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER } outcome;
++typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER,FAILED_CALL } outcome;
+ #ifdef LOOM_A4
+ typedef enum { A4_LIMIT_NONE,A4_LIMIT_QUOTE,A4_LIMIT_ACCOUNT,A4_LIMIT_WIDTH,A4_LIMIT_RECORD,A4_LIMIT_DIGITS } a4_limit_kind;
+ typedef struct { a4_limit_kind kind; const char *site; uint64_t visit; } a4_limit_note;
+@@ -271,6 +271,9 @@
+     bool zero;          /* the catalogue has a natural zero */
+     size_t open;        /* how many subjects are running */
+     size_t called;      /* the site of the last paid call, for the search that follows it */
++    cell *failure;     /* original parameter tickets, moved here only after unmatched line sends */
++    size_t failure_count;
++    const char *failure_definition;
+     size_t low;         /* every ticket below this one has a block, so a search for a free one begins here */
+ #endif
+ #ifdef LOOM_A4
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -615,15 +615,27 @@
+     P(",\"export\":"); S(o->export_name);
+     if (LOCATED(o)) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
+ #ifdef LOOM_A3
+-    /* Every definition by rules in an image has a head of variables only, so no call can be unmatched. */
++    /* Coverage is a syntactic all-variable-head test, not a promise of termination. */
+ #ifdef LOOM_A4
+     {
+ #else
+     if (!strcmp(o->profile,"a3b-pair")) {
+ #endif
+         P(",\"meaning_manifest\":{\"head_coverage\":{");
+-        for (size_t n=0;n<r->im->ruled_count;++n) { if (n) P(","); S(r->im->nodes[r->im->ruled[n]].definition); P(":\"all-variable-head\""); }
+-        P("},\"possible_effects\":[]}");
++        bool possible=false;
++        for (size_t n=0;n<r->im->ruled_count;++n) {
++            const node *s=r->im->nodes+r->im->ruled[n];
++            bool always=false;
++            for (size_t k=0;k<s->alternative;++k) {
++                bool open=true;
++                for (size_t j=0;j<s->choice;++j) open&=!s->heads[k*s->choice+j].depth;
++                always|=open;
++            }
++            possible|=!always;
++            if (n) P(",");
++            S(s->definition); P(":"); S(always?"all-variable-head":"coverage-unestablished");
++        }
++        P("},\"possible_effects\":["); if (possible) S("unmatched-call"); P("]}");
+     }
+ #endif
+     P(",\"offered\":["); S(o->offered); P("],\"program\":"); S(o->program); reading(l,o);
+@@ -928,10 +940,13 @@
+     }
+     P("},\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage");
+ }
+-static void access_value(line *l,run *r,block *b) {
+-    P("{\"access\":\"natural-payload\",\"observer\":"); S(r->o->observer);
++static void access_value_argument(line *l,run *r,block *b,size_t argument) {
++    P("{\"access\":\"natural-payload\"");
++    if (argument) { P(",\"failure_argument\":"); N(argument); }
++    P(",\"observer\":"); S(r->o->observer);
+     P(",\"phase\":\"Projection\",\"reference\":"); ref(l,b); P("}");
+ }
++static void access_value(line *l,run *r,block *b) { access_value_argument(l,r,b,0); }
+ static void cause_field(line *l,run *r) {
+     if (r->stop==HOST || r->stop==AFTER) { P("\"cause\":"); S(r->cause); }
+     else { P("\"axis\":"); S(axis(r,r->stop)); }
+@@ -960,8 +975,10 @@
+ static void stop_at(line *l,const char *limit) { l->at_limit=limit; l->over=l->failed=true; }
+ typedef struct { const block *tuple; size_t next; } cursor; /* an open tuple or case, and the slot to read next */
+ /* One access of a tuple or a case: its header, or one slot, counted from 1. */
+-static void access_tuple(line *l,run *r,const block *t,size_t position) {
+-    P("{\"access\":"); S(position?"construction-slot":"construction-header"); P(",\"observer\":"); S(r->o->observer);
++static void access_tuple(line *l,run *r,const block *t,size_t position,size_t argument) {
++    P("{\"access\":"); S(position?"construction-slot":"construction-header");
++    if (argument) { P(",\"failure_argument\":"); N(argument); }
++    P(",\"observer\":"); S(r->o->observer);
+     if (position) { P(",\"obtained_reference\":"); ref(l,t->slot[position-1]); }
+     P(",\"phase\":\"Projection\"");
+     if (position) { P(",\"position\":"); N(position); }
+@@ -970,9 +987,9 @@
+ /* Print the value from its root: each header, each slot in order, and after a slot all of its child. A child that two slots
+    share is printed at each. The accesses go to l and the value's text to `text`. The path lies in `open`, one cursor for each
+    open tuple, so nothing recurses. */
+-static void walk_value(line *l,line *text,run *r,block *v) {
++static void walk_value(line *l,line *text,run *r,block *v,size_t argument,size_t *accesses) {
+     cursor *open=NULL;
+-    size_t depth=0,capacity=0,accesses=0,deepest=A1_PROJECTION_DEPTH,most=A1_PROJECTION_ACCESSES;
++    size_t depth=0,capacity=0,deepest=A1_PROJECTION_DEPTH,most=A1_PROJECTION_ACCESSES;
+     while (!l->failed && !text->failed && (v || depth)) {
+ #ifndef LOOM_A3
+         if (v && v->kind==A1_CASE && v->tag.choice>=BUILT_IN_CHOICES) { refuse(l,r,"a case of another choice is not in this image"); break; }
+@@ -981,22 +998,22 @@
+         cursor *c=v?NULL:open+depth-1;
+         if (c && c->next==c->tuple->arity) { put(text,c->tuple->kind==A1_CASE?")":"\xe2\x9f\xa9"); --depth; continue; }
+         if (c && !a1_live_slot(r,c->tuple,c->next,"project")) { l->failed=true; break; }
+-        if (accesses==most) { stop_at(l,"projection accesses"); break; }
+-        if (accesses++) P(",");
++        if (*accesses==most) { stop_at(l,"projection accesses"); break; }
++        if ((*accesses)++) P(",");
+         if (c) {
+             if (c->next) put(text,",");
+             v=c->tuple->slot[c->next++];
+-            access_tuple(l,r,c->tuple,c->next);
++            access_tuple(l,r,c->tuple,c->next,argument);
+             continue;
+         }
+-        if (v->kind==A1_NATURAL) { access_value(l,r,v); natural(text,&v->n); v=NULL; continue; }
++        if (v->kind==A1_NATURAL) { access_value_argument(l,r,v,argument); natural(text,&v->n); v=NULL; continue; }
+         if (depth==capacity) {
+             size_t more=capacity?2*capacity:16;
+             cursor *p=realloc(open,more*sizeof *open);
+             if (!p) { l->failed=true; break; }
+             open=p; capacity=more;
+         }
+-        access_tuple(l,r,v,0);
++        access_tuple(l,r,v,0,argument);
+ #ifdef LOOM_A3
+         if (v->kind==A1_CASE) { put(text,r->im->choices[v->tag.choice].name); put(text,"."); integer(text,v->tag.number); put(text,"("); }
+ #else
+@@ -1017,6 +1034,10 @@
+     if (b && !a1_live(r,b,"projection","project")) return false;
+ #ifdef LOOM_A2
+     line text={.limit=A1_PROJECTION_BYTES};
++    size_t accesses=0;
++#ifdef LOOM_A3
++    line values={.limit=A1_PROJECTION_BYTES};
++#endif
+     l->limit=text.limit; l->at_limit="projection bytes";
+ #endif
+     A1_WATCH(l,r,4);
+@@ -1024,12 +1045,38 @@
+     P("{\"batch\":"); S(o->batch); P(",\"kind\":\"public-projection\",\"observer\":"); S(o->observer);
+     P(",\"private_projection_accesses\":[");
+ #ifdef LOOM_A2
+-    if (b) walk_value(l,&text,r,b);
++    if (b) walk_value(l,&text,r,b,0,&accesses);
++#ifdef LOOM_A3
++    if (r->stop==FAILED_CALL) {
++        for (size_t j=0;j<r->failure_count && !l->failed;++j) {
++            const cell *c=r->failure+j;
++            if (!c->box || c->index>=r->im->capacity) { refuse(l,r,"failure projection ticket"); break; }
++            const ticket *t=r->im->tickets+c->index;
++            if (t->box!=c->box || t->holder!=c || t->gen!=c->gen || t->activation || !a1_live(r,c->box,"failure","project")) {
++                refuse(l,r,"failure projection owner"); break;
++            }
++            line one={.limit=A1_PROJECTION_BYTES};
++            walk_value(l,&one,r,c->box,j+1,&accesses);
++            if (j) put(&values,",");
++            const char *quote=c->box->kind==A1_NATURAL?"":"\"";
++            put(&values,quote); append(&values,one.data,one.length); put(&values,quote);
++            free(one.data);
++            if (values.failed) { l->failed=true; l->over=values.over; }
++        }
++    }
++#endif
+ #else
+     if (b) access_value(l,r,b);
+ #endif
+     P("],\"projection\":{");
+     if (linked) { P("\"available\":"); available(l,r,r->sampled?r->sample_spent:r->spent); P(","); }
++#ifdef LOOM_A3
++    if (r->stop==FAILED_CALL) {
++        P("\"failure\":{\"held\":[],\"payload\":{\"arguments\":[");
++        append(l,values.data,values.length); P("],\"definition\":"); S(r->failure_definition); P("}},");
++    }
++    free(values.data);
++#endif
+     P("\"later_readable_state\":{},\"public_actions\":[]");
+ #ifdef LOOM_A2
+     if (b) {
+@@ -1042,7 +1089,7 @@
+     if (b) { P(",\"result\":"); natural(l,&b->n); }
+ #endif
+     if (linked) { P(",\"selected_debit\":"); amount(l,r->sample_cost,false); }
+-    if (!b) { P(",\"stop\":{"); cause_field(l,r); P("}"); }
++    if (!b && r->stop!=FAILED_CALL) { P(",\"stop\":{"); cause_field(l,r); P("}"); }
+     P("}"); reading(l,o); P(",\"start\":"); S(o->start); P("}");
+     if (!finish_line(r,l,"record storage")) return false;
+ #ifdef A1_PLANT_A8
+diff --git a/compiler/m2/runtime/a1_rules.h b/compiler/m2/runtime/a1_rules.h
+--- a/compiler/m2/runtime/a1_rules.h
++++ b/compiler/m2/runtime/a1_rules.h
+@@ -80,7 +80,13 @@
+     A1_WATCH(l,r,kind);
+     P("{\"activation\":"); N(caller->number); P(",\"available\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
+     if (s) { P(",\"call_commit_ordinal\":"); N(f->bound); P(",\"callee_activation\":"); N(f->number); }
+-    P(",\"committed_prefix\":"); N(r->prefix); P(",\"definition\":"); S(p->definition); P(",\"kind\":\"private-structure\",\"observer\":"); S(o->observer);
++    P(",\"committed_prefix\":"); N(r->prefix); P(",\"definition\":"); S(p->definition);
++    if (s && k==s->alternative) {
++        P(",\"failure\":{\"argument_references\":[");
++        for (size_t j=0;j<s->choice;++j) { if (j) P(","); ref(l,f->cells[j].box); }
++        P("],\"definition\":"); S(s->definition); P(",\"held\":[]}");
++    }
++    P(",\"kind\":\"private-structure\",\"observer\":"); S(o->observer);
+     P(",\"occurrence\":"); S(p->occ); P(",\"phase\":"); S(s?"RuleSelection":"WorkCheck"); P(",\"ready_arguments\":[");
+     for (size_t j=0;j<p->arity;++j) {
+         if (j) P(",");
+@@ -90,9 +96,10 @@
+     if (s) {
+         P(",\"rejected\":[");
+         for (size_t n=0;n<k && !l->failed;++n) { if (n) P(","); tried(l,r,f,s,n); }
+-        P("],\"selected\":"); tried(l,r,f,s,k);
+-    }
+-    P(",\"selection\":"); S(s?"matched":"unreached"); P(",\"site\":"); S(p->site); P(",\"start\":"); S(o->start);
++        P("]");
++        if (k<s->alternative) { P(",\"selected\":"); tried(l,r,f,s,k); }
++    }
++    P(",\"selection\":"); S(!s?"unreached":k<s->alternative?"matched":"unmatched"); P(",\"site\":"); S(p->site); P(",\"start\":"); S(o->start);
+     P(",\"start_context\":"); context(l,r); P(",\"target\":"); S(p->callee); P(",\"transition\":\"rule-selection\",\"visit\":"); N(r->im->visits[i]); P("}");
+     return finish_line(r,l,"record storage");
+ }
+@@ -158,7 +165,37 @@
+         }
+         if (j==n) break;
+     }
+-    if (k==s->alternative) { fail(r,"a call that no rule matches"); return -1; }
++    if (k==s->alternative) {
++        /* Whole incoming vector validated before any transfer. The last paid call may
++           be a jump or a cross-definition handover, not the frame's original caller. */
++        if (!n || r->failure || r->called>=im->count || f->number!=r->activation) {
++            fail(r,"failure call identity"); return -1;
++        }
++        const node *call=im->nodes+r->called;
++        if (call->op!=CALL || call->arity!=n || strcmp(call->callee,s->definition)) {
++            fail(r,"failure call target"); return -1;
++        }
++        uint64_t payer=im->tickets[f->cells[0].index].payer;
++        for (j=0;j<n;++j) {
++            ticket *t=im->tickets+f->cells[j].index;
++            if (t->payer!=payer || !t->ordinal || t->ordinal>=f->bound) {
++                argument_fault(r,j,"failure producer"); return -1;
++            }
++        }
++        if (n>PTRDIFF_MAX/sizeof(cell)) { r->resource="failure storage"; return -1; }
++        cell *saved=calloc(n,sizeof *saved);
++        if (!saved) { r->resource="failure storage"; return -1; }
++        if (!a1_matched(r,f,i,k)) { free(saved); return -1; }
++        for (j=0;j<n;++j) {
++            saved[j]=f->cells[j];
++            ticket *t=im->tickets+saved[j].index;
++            t->holder=saved+j; t->activation=0;
++            f->cells[j]=(cell){0};
++        }
++        r->failure=saved; r->failure_count=n; r->failure_definition=s->definition;
++        r->stop=FAILED_CALL; r->open=0; /* not a subject cut */
++        return -1;
++    }
+     for (j=0;j<n;++j) wanted+=head[j].name!=NULL;
+     for (j=0;j<n;++j) {
+         if (!head[j].name) continue;
+@@ -186,29 +223,25 @@
+     return (int)k;
+ }
+ /* A definition by rules is the root of its definition: its number of parameters stands in `choice`, that of its rules in `alternative`. Each
+-   place of a head names rows of the image's table of choices, and has a cell of its own if it ends in a variable. One head has variables
+-   only, so that every call finds a rule. No other site has heads. */
++   place of a head names rows of the image's table of choices, and has a cell of its own if it ends in a variable. Uncovered heads may
++   end in semantic failure. No other site has heads. */
+ static bool valid_rules(const image *im,const node *p) {
+     char number[3*sizeof(size_t)+1];
+     if (p->op!=RULES) return !p->heads;
+     if (!p->heads || p->parent || !p->alternative || p->arity!=p->alternative) return false;
+     const pattern *q=p->heads;
+-    bool always=false;
+     for (size_t k=0;k<p->alternative;++k) {
+         size_t free=p->choice; /* the first cell after those of the parameters and of the variables so far */
+-        bool open=true;
+         for (size_t j=0;j<p->choice;++j,++q) {
+             if (!q->tags || (q->name?q->cell<free:q->cell || !q->depth)) return false;
+             if (q->name) free=q->cell+1;
+-            open&=!q->depth;
+             for (size_t d=0;d<q->depth;++d) {
+                 if (q->tags[d].choice>=im->choice_count) return false;
+                 snprintf(number,sizeof number,"%zu",q->tags[d].number);
+                 if (by_length(number,im->choices[q->tags[d].choice].count)>=0) return false;
+             }
+         }
+-        always|=open;
+-    }
+-    return always && !q->depth && !q->cell && !q->name; /* the place after the last one */
++    }
++    return !q->depth && !q->cell && !q->name; /* the place after the last one */
+ }
+ #endif
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -778,6 +778,7 @@
+ #endif
+ #ifdef LOOM_A3
+     free(r->found.path);
++    free(r->failure);
+ #endif
+     free(r->fallback.data);
+     free(r->pool);
+@@ -2143,6 +2144,14 @@
+     if (grounds) status=a1_report(&r,cause)?M1_REPORT:M1_INCOMPLETE;
+     else status=a1_root(&r);
+ done:
++#ifdef LOOM_A3
++    /* Release each terminal vector owner, even when projection storage or send fails.
++       The close backstop still sees a ticket if a consistency check failed. */
++    if (r.failure) {
++        activation terminal={.cells=r.failure};
++        for (size_t j=r.failure_count;j-->0;) if (!a1_release(&r,&terminal,j,false)) break;
++    }
++#endif
+     live_transport(r.published,r.transport_stop);
+     close_run(&r); /* before the status: close can meet the first fault */
+     if (r.fault) status=M1_INVALID;
