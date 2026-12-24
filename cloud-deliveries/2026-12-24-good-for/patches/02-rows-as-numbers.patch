@@ -1,0 +1,318 @@
+diff --git a/examples/17-rows-as-numbers/README.md b/examples/17-rows-as-numbers/README.md
+new file mode 100644
+index 0000000..bb68e88
+--- /dev/null
++++ b/examples/17-rows-as-numbers/README.md
+@@ -0,0 +1,39 @@
++# Equations in 0 and 1, each row one number
++
++Here 1 + 1 is 0. `110=1` is the equation x + y = 1 for the unknowns x, y, z. The first input has three equations:
++
++```text
++x + y     = 1      110=1
++    y + z = 1      011=1
++x     + z = 1      101=1
++```
++
++Add all three. Each unknown occurs twice and disappears, and on the right 1 + 1 + 1 is 1. So 0 = 1, and there is no solution. The certificate `111` says which equations to add: one digit for each.
++
++- `linear.1(⟨⟩)` means: there is no solution. The marked equations add up to 0 = 1.
++- `linear.0(⟨⟩)` means: the digits of the certificate, one for each unknown, are a solution. For this, `claim` is `solution`. (The 0 is only the number of the answer; it doesn't mean no.)
++- `truth.0(⟨⟩)` means: this certificate shows nothing. There may be a solution or none.
++
++The program doesn't solve the equations. It checks what somebody found.
++
++`run.py` turns each equation into one number, whose lowest binary digit is the first unknown. Two equations are then added by one step, the `xor` of edition 4, however many unknowns there are. The second input has 64 equations with 64 unknowns.
++
++**What that gains, and what not.** [one-by-one.json](one-by-one.json) is a program for edition 3 that takes the same digits one at a time. On the second input it pays *less* work, 20702 against 49724. But its record has 20342 lines and 110 million bytes against 4644 lines and 11 million. For the other claim, that some digits are a solution, this program with rows as numbers is a poor choice: it goes through each row digit by digit all the same. To see the longer record counted:
++
++```sh
++python3 examples/17-rows-as-numbers/one-by-one.py examples/17-rows-as-numbers/input-2.json my-one-by-one.json
++python3 docs/start/stream-loop.py ../loom-linux my-one-by-one.json
++```
++
++Try `110` as the certificate of the first input: not shown.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json) | `Result: linear.1(⟨⟩)` | 1379 work and 93 construction |
++| [input-2.json](input-2.json) | `Result: linear.1(⟨⟩)` | 49724 work and 5657 construction |
++
++```sh
++python3 examples/run.py 17-rows-as-numbers
++```
++
++Back to [the shelf](../README.md).
+diff --git a/examples/17-rows-as-numbers/answers.json b/examples/17-rows-as-numbers/answers.json
+new file mode 100644
+index 0000000..ade857c
+--- /dev/null
++++ b/examples/17-rows-as-numbers/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": "linear.1(⟨⟩)"
++    },
++    "paid": [
++      1379,
++      93
++    ],
++    "sha256": "19d033570a58cbddd758bf0b08a6c3c7586c93d0f2182b4d9b274d7bcceb1b35"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": "linear.1(⟨⟩)"
++    },
++    "paid": [
++      49724,
++      5657
++    ],
++    "sha256": "33d42c9e047defcef66d4943735f259b113f7e6e5a021fe351bf60bbb8f8a6da"
++  }
++]
+diff --git a/examples/17-rows-as-numbers/input-1.json b/examples/17-rows-as-numbers/input-1.json
+new file mode 100644
+index 0000000..33ed157
+--- /dev/null
++++ b/examples/17-rows-as-numbers/input-1.json
+@@ -0,0 +1,20 @@
++{
++ "data": {
++  "question": {
++   "unknowns": 3,
++   "equations": [
++    "110=1",
++    "011=1",
++    "101=1"
++   ],
++   "claim": "no solution"
++  },
++  "evidence": {
++   "digits": "111"
++  }
++ },
++ "grant": {
++  "W": 10000000,
++  "C": 1000000
++ }
++}
+diff --git a/examples/17-rows-as-numbers/input-2.json b/examples/17-rows-as-numbers/input-2.json
+new file mode 100644
+index 0000000..464dae9
+--- /dev/null
++++ b/examples/17-rows-as-numbers/input-2.json
+@@ -0,0 +1,81 @@
++{
++ "data": {
++  "question": {
++   "unknowns": 64,
++   "equations": [
++    "0101011000100111010010100111111111011000111001011111000000001100=0",
++    "0100010010000000000110000000101101011100111101001111010110001011=0",
++    "1010111101111110011010110110010011001011000000100001110000100010=0",
++    "1100100001101010111011010111110100100011101100111000101001010100=0",
++    "1100011111100011101001000100011011010110111100110101001111010101=0",
++    "0110101101101101001100111100101000110111101101000100001010000010=0",
++    "1111000111110001001001000111001101111011010011111010010100000011=0",
++    "0010101100001100100001010100010011111001001110100110100101100000=0",
++    "0001011111011010011100011000011000000101010010110001101010001111=0",
++    "0101111100011110010010011111001001110100111011110111001011011100=1",
++    "1011000000011100110100100100100001001010101010100011000101110111=1",
++    "1101001011010010111000110100101011111000101111010111110000101001=0",
++    "1110100100101111110110011011000100011111001010101111100111110010=0",
++    "1000101101010100001110011010111110110101010010010001111110010101=1",
++    "1100111111111100010001001110110101100011100101001110111101111001=0",
++    "1100000101011011100011111001101000000011101111101100000001111111=1",
++    "1001010011011011100001001100110001000001000100110011100110111111=1",
++    "0000011010100001101110000011010001110100011011001011101100101100=1",
++    "1001111001111010100011000011110010100011000001001100111111011100=1",
++    "1010000010010110110011110000110111101000111100001001000011000011=0",
++    "1101001110010101101100000010111110001110101010100000001010111111=0",
++    "1000110011000101001000111000100110101111001101010111010110100010=0",
++    "1001000010100010100010111111110000010111011110101111011111010111=0",
++    "0110010011000001111110000011000010011001110011011100010010111011=0",
++    "1101100100010101101101110001101010001111100001000010001111010111=0",
++    "0010100010101101000110101001100010111011101111111110001001101011=1",
++    "1110010000101100100100101100110001011100001011100011101111001001=1",
++    "0011000010001011100101000011111100111010111110101010110100100111=1",
++    "1011010010011000100110010011110111001001100000101010111000110101=1",
++    "0100100100001001110100010111111101011001010011101001100010000011=1",
++    "0001010110000110101000111000010111001110100111100011011100001000=0",
++    "0000100001110110100101110001100110001001101001001011011100000010=0",
++    "0100111010100100111000111001010000110001000001001110011001111111=1",
++    "1111001011100001100000001010001110000110101100011110011010110010=1",
++    "1001111101101010011011000111110011001110101010111101101000011101=0",
++    "0001110010001000010101010111010110000111101000000010111001000000=1",
++    "0100011001101100011011100010101111000100010110001000000110011010=0",
++    "1011101111010101001010001111110111110000000001001011110111000000=0",
++    "1001001100101100110010101010000011101100100100100001001100010100=0",
++    "1000100001011100010100100011111001010000101101110101001110011000=0",
++    "1100010110010011111011110101110110011110000011101011110000110010=1",
++    "1101000101111100011110000110101011000100011101011101100111001001=0",
++    "1111111100010010001010010011010011000010110110000101001101011110=0",
++    "1111001101001100001110010100001000101001111111101101011110011011=1",
++    "0011011100101101010000111011110110111101110010111101010100100011=1",
++    "0011101100111011111111011001100011111101010000100011111010101111=0",
++    "1011001001010111001001111010000111110100111110101011000110011011=1",
++    "0101111001100110111000101111000100110001000011001100101101010110=1",
++    "0010101111101010110101101000010001101101000110000100001101101111=1",
++    "0011110001101000111001110100111001000111001010001010111011011000=0",
++    "1001110010011101110111101101101010111011101001100010010110100000=0",
++    "0011011110100010010110111011110110101111101110101001100100001000=0",
++    "0110101000110000011110001111111100010100100000010110011000100100=0",
++    "1100111011001111000011011101010100111111000000110101101111110110=1",
++    "0111000101100011011110011000100101001100111110001001011101110011=1",
++    "0101001100000111000100000111110100101010001111010010001010000011=1",
++    "1010001010110001011000010110111101000110010011010011111000101111=0",
++    "1001011011110011010010011111101000111101111101001111010000010100=0",
++    "1101100101001100011011111010000110001100010101001000011101000111=1",
++    "0011010110101100101001010010010100111000010001100100000011001011=0",
++    "0110101101101010100010011100000111011001001111001000000011010100=0",
++    "1011011000110110100110001110101101100111100001001011010111110101=0",
++    "1100101010000101011001011110101010001000000100111010011000011001=0",
++    "0110101111101100000110000000110001100010100000100000110011111101=0"
++   ],
++   "claim": "no solution"
++  },
++  "evidence": {
++   "digits": "0001010101110010100101100110100110010110001101110000111111110101"
++  }
++ },
++ "grant": {
++  "W": 10000000,
++  "C": 1000000
++ }
++}
+diff --git a/examples/17-rows-as-numbers/one-by-one.json b/examples/17-rows-as-numbers/one-by-one.json
+new file mode 100644
+index 0000000..484bd0b
+--- /dev/null
++++ b/examples/17-rows-as-numbers/one-by-one.json
+@@ -0,0 +1 @@
++{"declarations":[["bits",3],["rows",2],["claim",2],["linear",2]],"builtin_pool":[],"pool":{"i0":1,"i1":0,"i2":["tuple",[]],"i3":["case","truth",2,0,"i2"],"i4":["case","linear",2,0,"i2"],"i5":["case","truth",2,1,"i2"],"i6":["case","bits",3,0,"i2"],"i7":["case","linear",2,1,"i2"]},"program":{"entry":"main","definitions":{"main":{"parameters":["p"],"root":"s0","sites":{"s0":["case_of","s1","claim",[[0,"s4"],[1,"s9"]],"s14"],"s1":["get","s2","s3"],"s2":["local","main.p"],"s3":["literal","i0"],"s4":["call","sat",["s5","s8"]],"s5":["get","s6","s7"],"s6":["local","main.p"],"s7":["literal","i1"],"s8":["local","main.s0.b0"],"s9":["call","first",["s10","s13"]],"s10":["get","s11","s12"],"s11":["local","main.p"],"s12":["literal","i1"],"s13":["local","main.s0.b1"],"s14":["literal","i3"]}},"sat":{"parameters":["p0","p1"],"rules":[{"patterns":[["con","rows",0,[]],["var","x"]],"body":"s0"},{"patterns":[["con","rows",1,[["var","cell"]]],["var","x"]],"body":"s2"},{"patterns":[["var","a"],["var","b"]],"body":"s13"}],"sites":{"s0":["call","whole",["s1"]],"s1":["local","sat.r0.x"],"s2":["call","next",["s3","s9","s12"]],"s3":["call","row",["s4","s7","s8"]],"s4":["get","s5","s6"],"s5":["local","sat.r1.cell"],"s6":["literal","i1"],"s7":["local","sat.r1.x"],"s8":["literal","i3"],"s9":["get","s10","s11"],"s10":["local","sat.r1.cell"],"s11":["literal","i0"],"s12":["local","sat.r1.x"],"s13":["literal","i3"]}},"next":{"parameters":["p0","p1","p2"],"rules":[{"patterns":[["con","truth",1,[]],["var","rest"],["var","x"]],"body":"s0"},{"patterns":[["var","a"],["var","b"],["var","c"]],"body":"s3"}],"sites":{"s0":["call","sat",["s1","s2"]],"s1":["local","next.r0.rest"],"s2":["local","next.r0.x"],"s3":["literal","i3"]}},"whole":{"parameters":["p0"],"rules":[{"patterns":[["con","bits",0,[]]],"body":"s0"},{"patterns":[["con","bits",1,[["var","x"]]]],"body":"s1"},{"patterns":[["con","bits",2,[["var","x"]]]],"body":"s3"},{"patterns":[["var","a"]],"body":"s5"}],"sites":{"s0":["literal","i4"],"s1":["call","whole",["s2"]],"s2":["local","whole.r1.x"],"s3":["call","whole",["s4"]],"s4":["local","whole.r2.x"],"s5":["literal","i3"]}},"row":{"parameters":["p0","p1","p2"],"rules":[{"patterns":[["con","bits",1,[["var","r"]]],["con","bits",1,[["var","x"]]],["var","p"]],"body":"s0"},{"patterns":[["con","bits",1,[["var","r"]]],["con","bits",2,[["var","x"]]],["var","p"]],"body":"s4"},{"patterns":[["con","bits",2,[["var","r"]]],["con","bits",1,[["var","x"]]],["var","p"]],"body":"s8"},{"patterns":[["con","bits",2,[["var","r"]]],["con","bits",2,[["var","x"]]],["con","truth",0,[]]],"body":"s12"},{"patterns":[["con","bits",2,[["var","r"]]],["con","bits",2,[["var","x"]]],["con","truth",1,[]]],"body":"s16"},{"patterns":[["con","bits",1,[["con","bits",0,[]]]],["con","bits",0,[]],["con","truth",0,[]]],"body":"s20"},{"patterns":[["con","bits",2,[["con","bits",0,[]]]],["con","bits",0,[]],["con","truth",1,[]]],"body":"s21"},{"patterns":[["var","a"],["var","b"],["var","c"]],"body":"s22"}],"sites":{"s0":["call","row",["s1","s2","s3"]],"s1":["local","row.r0.r"],"s2":["local","row.r0.x"],"s3":["local","row.r0.p"],"s4":["call","row",["s5","s6","s7"]],"s5":["local","row.r1.r"],"s6":["local","row.r1.x"],"s7":["local","row.r1.p"],"s8":["call","row",["s9","s10","s11"]],"s9":["local","row.r2.r"],"s10":["local","row.r2.x"],"s11":["local","row.r2.p"],"s12":["call","row",["s13","s14","s15"]],"s13":["local","row.r3.r"],"s14":["local","row.r3.x"],"s15":["literal","i5"],"s16":["call","row",["s17","s18","s19"]],"s17":["local","row.r4.r"],"s18":["local","row.r4.x"],"s19":["literal","i3"],"s20":["literal","i5"],"s21":["literal","i5"],"s22":["literal","i3"]}},"first":{"parameters":["p0","p1"],"rules":[{"patterns":[["con","rows",1,[["var","cell"]]],["var","y"]],"body":"s0"},{"patterns":[["var","a"],["var","b"]],"body":"s8"}],"sites":{"s0":["call","unsat",["s1","s3","s4"]],"s1":["case","rows",1,"s2"],"s2":["local","first.r0.cell"],"s3":["local","first.r0.y"],"s4":["call","zeros",["s5"]],"s5":["get","s6","s7"],"s6":["local","first.r0.cell"],"s7":["literal","i1"],"s8":["literal","i3"]}},"zeros":{"parameters":["p0"],"rules":[{"patterns":[["con","bits",1,[["var","r"]]]],"body":"s0"},{"patterns":[["con","bits",2,[["var","r"]]]],"body":"s3"},{"patterns":[["con","bits",0,[]]],"body":"s6"},{"patterns":[["var","a"]],"body":"s7"}],"sites":{"s0":["case","bits",1,"s1"],"s1":["call","zeros",["s2"]],"s2":["local","zeros.r0.r"],"s3":["case","bits",1,"s4"],"s4":["call","zeros",["s5"]],"s5":["local","zeros.r1.r"],"s6":["literal","i6"],"s7":["literal","i3"]}},"unsat":{"parameters":["p0","p1","p2"],"rules":[{"patterns":[["con","rows",1,[["var","cell"]]],["con","bits",2,[["var","y"]]],["var","s"]],"body":"s0"},{"patterns":[["con","rows",1,[["var","cell"]]],["con","bits",1,[["var","y"]]],["var","s"]],"body":"s10"},{"patterns":[["con","rows",0,[]],["con","bits",0,[]],["var","s"]],"body":"s21"},{"patterns":[["var","a"],["var","b"],["var","c"]],"body":"s23"}],"sites":{"s0":["call","unsat",["s1","s4","s5"]],"s1":["get","s2","s3"],"s2":["local","unsat.r0.cell"],"s3":["literal","i0"],"s4":["local","unsat.r0.y"],"s5":["call","sum",["s6","s7"]],"s6":["local","unsat.r0.s"],"s7":["get","s8","s9"],"s8":["local","unsat.r0.cell"],"s9":["literal","i1"],"s10":["call","skip",["s11","s16","s19","s20"]],"s11":["call","same",["s12","s13"]],"s12":["local","unsat.r1.s"],"s13":["get","s14","s15"],"s14":["local","unsat.r1.cell"],"s15":["literal","i1"],"s16":["get","s17","s18"],"s17":["local","unsat.r1.cell"],"s18":["literal","i0"],"s19":["local","unsat.r1.y"],"s20":["local","unsat.r1.s"],"s21":["call","last",["s22"]],"s22":["local","unsat.r2.s"],"s23":["literal","i3"]}},"skip":{"parameters":["p0","p1","p2","p3"],"rules":[{"patterns":[["con","truth",1,[]],["var","rest"],["var","y"],["var","s"]],"body":"s0"},{"patterns":[["var","a"],["var","b"],["var","c"],["var","d"]],"body":"s4"}],"sites":{"s0":["call","unsat",["s1","s2","s3"]],"s1":["local","skip.r0.rest"],"s2":["local","skip.r0.y"],"s3":["local","skip.r0.s"],"s4":["literal","i3"]}},"same":{"parameters":["p0","p1"],"rules":[{"patterns":[["con","bits",1,[["var","a"]]],["con","bits",1,[["var","b"]]]],"body":"s0"},{"patterns":[["con","bits",1,[["var","a"]]],["con","bits",2,[["var","b"]]]],"body":"s3"},{"patterns":[["con","bits",2,[["var","a"]]],["con","bits",1,[["var","b"]]]],"body":"s6"},{"patterns":[["con","bits",2,[["var","a"]]],["con","bits",2,[["var","b"]]]],"body":"s9"},{"patterns":[["con","bits",0,[]],["con","bits",0,[]]],"body":"s12"},{"patterns":[["var","a"],["var","b"]],"body":"s13"}],"sites":{"s0":["call","same",["s1","s2"]],"s1":["local","same.r0.a"],"s2":["local","same.r0.b"],"s3":["call","same",["s4","s5"]],"s4":["local","same.r1.a"],"s5":["local","same.r1.b"],"s6":["call","same",["s7","s8"]],"s7":["local","same.r2.a"],"s8":["local","same.r2.b"],"s9":["call","same",["s10","s11"]],"s10":["local","same.r3.a"],"s11":["local","same.r3.b"],"s12":["literal","i5"],"s13":["literal","i3"]}},"sum":{"parameters":["p0","p1"],"rules":[{"patterns":[["con","bits",1,[["var","a"]]],["con","bits",1,[["var","b"]]]],"body":"s0"},{"patterns":[["con","bits",2,[["var","a"]]],["con","bits",2,[["var","b"]]]],"body":"s4"},{"patterns":[["con","bits",1,[["var","a"]]],["con","bits",2,[["var","b"]]]],"body":"s8"},{"patterns":[["con","bits",2,[["var","a"]]],["con","bits",1,[["var","b"]]]],"body":"s12"},{"patterns":[["con","bits",0,[]],["con","bits",0,[]]],"body":"s16"},{"patterns":[["var","a"],["var","b"]],"body":"s17"}],"sites":{"s0":["case","bits",1,"s1"],"s1":["call","sum",["s2","s3"]],"s2":["local","sum.r0.a"],"s3":["local","sum.r0.b"],"s4":["case","bits",1,"s5"],"s5":["call","sum",["s6","s7"]],"s6":["local","sum.r1.a"],"s7":["local","sum.r1.b"],"s8":["case","bits",2,"s9"],"s9":["call","sum",["s10","s11"]],"s10":["local","sum.r2.a"],"s11":["local","sum.r2.b"],"s12":["case","bits",2,"s13"],"s13":["call","sum",["s14","s15"]],"s14":["local","sum.r3.a"],"s15":["local","sum.r3.b"],"s16":["literal","i6"],"s17":["literal","i3"]}},"last":{"parameters":["p0"],"rules":[{"patterns":[["con","bits",1,[["var","s"]]]],"body":"s0"},{"patterns":[["con","bits",2,[["con","bits",0,[]]]]],"body":"s2"},{"patterns":[["var","a"]],"body":"s3"}],"sites":{"s0":["call","last",["s1"]],"s1":["local","last.r0.s"],"s2":["literal","i7"],"s3":["literal","i3"]}}}}}
+diff --git a/examples/17-rows-as-numbers/one-by-one.py b/examples/17-rows-as-numbers/one-by-one.py
+new file mode 100644
+index 0000000..78612e1
+--- /dev/null
++++ b/examples/17-rows-as-numbers/one-by-one.py
+@@ -0,0 +1,22 @@
++"""The same question for edition 3, digit by digit: writes a start document. usage: python3 one-by-one.py INPUT.json START.json
++A row is a chain of cases, one for each digit, and the rules of one-by-one.json take one digit off at each call."""
++import json, pathlib, sys
++if len(sys.argv) != 3: raise SystemExit(__doc__)
++data = json.loads(pathlib.Path(sys.argv[1]).read_text())["data"]
++program = json.loads(pathlib.Path(__file__).with_name("one-by-one.json").read_text())
++pool = program["pool"]; label = {json.dumps(v): k for k, v in pool.items()}
++def put(v):
++    k = json.dumps(v)
++    if k not in label: label[k] = f"i{len(pool)}"; pool[label[k]] = v
++    return label[k]
++def chain(digits):
++    c = put(["case", "bits", 3, 0, put(["tuple", []])])
++    for d in reversed(digits): c = put(["case", "bits", 3, 1 + int(d), c])
++    return c
++rows = put(["case", "rows", 2, 0, put(["tuple", []])])
++for r in reversed(data["question"]["equations"]): rows = put(["case", "rows", 2, 1, put(["tuple", [chain(r.replace("=", "")), rows]])])
++claim = put(["case", "claim", 2, ["solution", "no solution"].index(data["question"]["claim"]), chain(data["evidence"]["digits"])])
++start = {"batch": "rows", "start": "one-by-one", "context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++         "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++         "admissions": {"input": put(["tuple", [rows, claim]])}, "offered": ["input"], "grant": {"W": 10**7, "C": 10**7}, "selection": ["main", "s0", 1], **program}
++pathlib.Path(sys.argv[2]).write_text(json.dumps(start, separators=(",", ":")))
+diff --git a/examples/17-rows-as-numbers/program.json b/examples/17-rows-as-numbers/program.json
+new file mode 100644
+index 0000000..715df61
+--- /dev/null
++++ b/examples/17-rows-as-numbers/program.json
+@@ -0,0 +1 @@
++{"declarations":[["linear",2]],"builtin_pool":[],"pool":{"zero":0,"one":1,"two":2,"three":3,"four":4,"empty":["tuple",[]],"false":["case","truth",2,0,"empty"],"true":["case","truth",2,1,"empty"],"sat":["case","linear",2,0,"empty"],"unsat":["case","linear",2,1,"empty"]},"program":{"entry":"main","definitions":{"eq":{"parameters":["a","b"],"root":"s0","sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s5"],[2,"s6"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","eq.a"],"s3":["local","eq.b"],"s4":["literal","false"],"s5":["literal","true"],"s6":["literal","false"]}},"le":{"parameters":["a","b"],"root":"s0","sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s5"],[2,"s6"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","le.a"],"s3":["local","le.b"],"s4":["literal","true"],"s5":["literal","true"],"s6":["literal","false"]}},"lt":{"parameters":["a","b"],"root":"s0","sites":{"s0":["case_of","s1","order",[[0,"s4"],[1,"s5"],[2,"s6"]],null],"s1":["prim","compare",["s2","s3"]],"s2":["local","lt.a"],"s3":["local","lt.b"],"s4":["literal","true"],"s5":["literal","false"],"s6":["literal","false"]}},"rowsValid":{"parameters":["G","m","i","lim"],"root":"s0","sites":{"s0":["case_of","s1","truth",[[0,"s4"],[1,"s5"]],null],"s1":["call","lt",["s2","s3"]],"s2":["local","rowsValid.i"],"s3":["local","rowsValid.m"],"s4":["literal","true"],"s5":["case_of","s6","truth",[[0,"s11"],[1,"s12"]],null],"s6":["call","lt",["s7","s10"]],"s7":["get","s8","s9"],"s8":["local","rowsValid.G"],"s9":["local","rowsValid.i"],"s10":["local","rowsValid.lim"],"s11":["literal","false"],"s12":["call","rowsValid",["s13","s14","s15","s18"]],"s13":["local","rowsValid.G"],"s14":["local","rowsValid.m"],"s15":["prim","add",["s16","s17"]],"s16":["local","rowsValid.i"],"s17":["literal","one"],"s18":["local","rowsValid.lim"]}},"parityLoop":{"parameters":["n","v","a"],"root":"s0","sites":{"s0":["case_of","s1","truth",[[0,"s4"],[1,"s16"]],null],"s1":["call","eq",["s2","s3"]],"s2":["local","parityLoop.n"],"s3":["literal","zero"],"s4":["call","parityLoop",["s5","s8","s11"]],"s5":["prim","sub",["s6","s7"]],"s6":["local","parityLoop.n"],"s7":["literal","one"],"s8":["prim","shr",["s9","s10"]],"s9":["local","parityLoop.v"],"s10":["literal","one"],"s11":["prim","xor",["s12","s13"]],"s12":["local","parityLoop.a"],"s13":["prim","and",["s14","s15"]],"s14":["local","parityLoop.v"],"s15":["literal","one"],"s16":["local","parityLoop.a"]}},"sat":{"parameters":["G","m","n","w","i"],"root":"s0","sites":{"s0":["case_of","s1","truth",[[0,"s4"],[1,"s5"]],null],"s1":["call","lt",["s2","s3"]],"s2":["local","sat.i"],"s3":["local","sat.m"],"s4":["literal","sat"],"s5":["let","s6","s9"],"s6":["get","s7","s8"],"s7":["local","sat.G"],"s8":["local","sat.i"],"s9":["case_of","s10","truth",[[0,"s22"],[1,"s23"]],null],"s10":["call","eq",["s11","s17"]],"s11":["call","parityLoop",["s12","s13","s16"]],"s12":["local","sat.n"],"s13":["prim","and",["s14","s15"]],"s14":["local","sat.s5"],"s15":["local","sat.w"],"s16":["literal","zero"],"s17":["prim","and",["s18","s21"]],"s18":["prim","shr",["s19","s20"]],"s19":["local","sat.s5"],"s20":["local","sat.n"],"s21":["literal","one"],"s22":["literal","false"],"s23":["call","sat",["s24","s25","s26","s27","s28"]],"s24":["local","sat.G"],"s25":["local","sat.m"],"s26":["local","sat.n"],"s27":["local","sat.w"],"s28":["prim","add",["s29","s30"]],"s29":["local","sat.i"],"s30":["literal","one"]}},"unsat":{"parameters":["G","m","n","w","i","a"],"root":"s0","sites":{"s0":["case_of","s1","truth",[[0,"s4"],[1,"s12"]],null],"s1":["call","lt",["s2","s3"]],"s2":["local","unsat.i"],"s3":["local","unsat.m"],"s4":["case_of","s5","truth",[[0,"s10"],[1,"s11"]],null],"s5":["call","eq",["s6","s7"]],"s6":["local","unsat.a"],"s7":["prim","shl",["s8","s9"]],"s8":["literal","one"],"s9":["local","unsat.n"],"s10":["literal","false"],"s11":["literal","unsat"],"s12":["let","s13","s25"],"s13":["case_of","s14","truth",[[0,"s19"],[1,"s20"]],null],"s14":["call","eq",["s15","s18"]],"s15":["prim","and",["s16","s17"]],"s16":["local","unsat.w"],"s17":["literal","one"],"s18":["literal","one"],"s19":["local","unsat.a"],"s20":["prim","xor",["s21","s22"]],"s21":["local","unsat.a"],"s22":["get","s23","s24"],"s23":["local","unsat.G"],"s24":["local","unsat.i"],"s25":["call","unsat",["s26","s27","s28","s29","s32","s35"]],"s26":["local","unsat.G"],"s27":["local","unsat.m"],"s28":["local","unsat.n"],"s29":["prim","shr",["s30","s31"]],"s30":["local","unsat.w"],"s31":["literal","one"],"s32":["prim","add",["s33","s34"]],"s33":["local","unsat.i"],"s34":["literal","one"],"s35":["local","unsat.s12"]}},"main":{"parameters":["p"],"root":"s0","sites":{"s0":["case_of","s1","truth",[[0,"s5"],[1,"s6"]],null],"s1":["call","eq",["s2","s4"]],"s2":["length","s3"],"s3":["local","main.p"],"s4":["literal","four"],"s5":["literal","false"],"s6":["let","s7","s10"],"s7":["get","s8","s9"],"s8":["local","main.p"],"s9":["literal","zero"],"s10":["let","s11","s14"],"s11":["get","s12","s13"],"s12":["local","main.p"],"s13":["literal","one"],"s14":["let","s15","s18"],"s15":["get","s16","s17"],"s16":["local","main.p"],"s17":["literal","two"],"s18":["let","s19","s22"],"s19":["get","s20","s21"],"s20":["local","main.p"],"s21":["literal","three"],"s22":["let","s23","s25"],"s23":["length","s24"],"s24":["local","main.s10"],"s25":["case_of","s26","truth",[[0,"s29"],[1,"s30"]],null],"s26":["call","le",["s27","s28"]],"s27":["literal","zero"],"s28":["local","main.s6"],"s29":["literal","false"],"s30":["case_of","s31","truth",[[0,"s34"],[1,"s35"]],null],"s31":["call","le",["s32","s33"]],"s32":["literal","zero"],"s33":["local","main.s22"],"s34":["literal","false"],"s35":["case_of","s36","truth",[[0,"s39"],[1,"s40"]],null],"s36":["call","le",["s37","s38"]],"s37":["literal","zero"],"s38":["local","main.s18"],"s39":["literal","false"],"s40":["case_of","s41","truth",[[0,"s50"],[1,"s51"]],null],"s41":["call","rowsValid",["s42","s43","s44","s45"]],"s42":["local","main.s10"],"s43":["local","main.s22"],"s44":["literal","zero"],"s45":["prim","shl",["s46","s47"]],"s46":["literal","one"],"s47":["prim","add",["s48","s49"]],"s48":["local","main.s6"],"s49":["literal","one"],"s50":["literal","false"],"s51":["case_of","s52","truth",[[0,"s55"],[1,"s74"]],null],"s52":["call","eq",["s53","s54"]],"s53":["local","main.s14"],"s54":["literal","zero"],"s55":["case_of","s56","truth",[[0,"s59"],[1,"s60"]],null],"s56":["call","eq",["s57","s58"]],"s57":["local","main.s14"],"s58":["literal","one"],"s59":["literal","false"],"s60":["case_of","s61","truth",[[0,"s66"],[1,"s67"]],null],"s61":["call","lt",["s62","s63"]],"s62":["local","main.s18"],"s63":["prim","shl",["s64","s65"]],"s64":["literal","one"],"s65":["local","main.s22"],"s66":["literal","false"],"s67":["call","unsat",["s68","s69","s70","s71","s72","s73"]],"s68":["local","main.s10"],"s69":["local","main.s22"],"s70":["local","main.s6"],"s71":["local","main.s18"],"s72":["literal","zero"],"s73":["literal","zero"],"s74":["case_of","s75","truth",[[0,"s80"],[1,"s81"]],null],"s75":["call","lt",["s76","s77"]],"s76":["local","main.s18"],"s77":["prim","shl",["s78","s79"]],"s78":["literal","one"],"s79":["local","main.s6"],"s80":["literal","false"],"s81":["call","sat",["s82","s83","s84","s85","s86"]],"s82":["local","main.s10"],"s83":["local","main.s22"],"s84":["local","main.s6"],"s85":["local","main.s18"],"s86":["literal","zero"]}}}}}
+diff --git a/examples/README.md b/examples/README.md
+index 58a1a7e..542e36f 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
+ python3 examples/run.py all
+ ```
+ 
+-It runs 16 programs with two inputs each and prints 32 lines like these:
++It runs 17 programs with two inputs each and prints 34 lines like these:
+ 
+ ```text
+ 01-add-and-budget input-1.json | Result: 5 | 32 work and 3 construction | MATCH
+@@ -37,8 +37,9 @@ It runs 16 programs with two inputs each and prints 32 lines like these:
+ | [14-changing-table](14-changing-table/README.md) | a table with changes and reads at any place, kept as a tree with four branches at each fork |
+ | [15-divisible-by-three](15-divisible-by-three/README.md) | a machine with three states that call each other, in edition 4 |
+ | [16-large-prime](16-large-prime/README.md) | program 08 on edition 4: a certificate for a prime of 20 digits, or of 100 |
++| [17-rows-as-numbers](17-rows-as-numbers/README.md) | a certificate that equations in 0 and 1 have no solution, each equation one number, in edition 4 |
+ 
+-## What an answer of programs 08 to 13 and 16 means
++## What an answer of programs 08 to 13, 16 and 17 means
+ 
+ Each gets a question and a certificate, and only checks. None of them searches for a certificate.
+ 
+@@ -60,7 +61,7 @@ python3 examples/run.py 01-add-and-budget --input my-input.json
+ 
+ There is no `MATCH` now, because nothing is compared. Don't change the files of the shelf themselves: `run.py` notices and refuses.
+ 
+-An input is a short form. `[5, 3]` is a tuple, and `{"case": "option", "number": 1, "payload": 7}` is `option.1(7)`. In the questions and certificates of programs 08 to 13 and 16 a number may have a minus sign where its page allows it; `run.py` turns it into a pair or a case, because Loom itself has no negative numbers. For program 14 it turns each position into the way to it in the tree. `run.py` makes a whole [start](../docs/start/WRITE.md#the-parts-of-a-start) of it and of `program.json`. To see the starts and the records, name a new folder:
++An input is a short form. `[5, 3]` is a tuple, and `{"case": "option", "number": 1, "payload": 7}` is `option.1(7)`. In the questions and certificates of programs 08 to 13 and 16 a number may have a minus sign where its page allows it; `run.py` turns it into a pair or a case, because Loom itself has no negative numbers. For program 14 it turns each position into the way to it in the tree, and for program 17 each equation into one number. `run.py` makes a whole [start](../docs/start/WRITE.md#the-parts-of-a-start) of it and of `program.json`. To see the starts and the records, name a new folder:
+ 
+ ```sh
+ python3 examples/run.py 08-prime-proof-tree --records my-records
+@@ -72,6 +73,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07, 14 and 15. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
++An outside AI model wrote the programs, except 07, 14, 15 and the `one-by-one` of 17. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+ 
+ Next: [a page for a language model](../docs/start/MODEL.md).
+diff --git a/examples/catalogue.json b/examples/catalogue.json
+index 4f247e1..eee8687 100644
+--- a/examples/catalogue.json
++++ b/examples/catalogue.json
+@@ -96,5 +96,12 @@
+     "program_sha256": "bbe0b3907af3001a2698e54d4e2f21383f1773e6f8254c4aa56b3abeff186a53",
+     "answers_sha256": "89b13bd3759e0a9390456325f8ff1134b0a4ccb4383cbf0f2a1019ab08746206",
+     "profile": "a4-pair"
++  },
++  {
++    "name": "17-rows-as-numbers",
++    "kind": "bits",
++    "program_sha256": "51b55d55746f80c9734413012537be520ebd17712f7805a9b759bb3b7323c3aa",
++    "answers_sha256": "f7ac4687c637e9882c08b7d88144e43adca885a985a94a6734930c9617eb13d4",
++    "profile": "a4-pair"
+   }
+ ]
+diff --git a/examples/run.py b/examples/run.py
+index 6c119be..de12eff 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -13,7 +13,7 @@ import threading
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-CAT_SHA = 'ed0b5c1c493bd61cc5e409a6b81b6b828ab97717e136a6361fa586f05edba044'
++CAT_SHA = 'c2055c4058146d879ba4a8cc37ff9a8937929d747ad164c38ae4a28b23ee9725'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+ MAX_STDERR = 1 * 1024 * 1024
+@@ -194,6 +194,16 @@ def adapt(kind, data):
+         n,d=nat(q['n']),nat(q['d']); G=mat(q['G'])
+         require(q['claim']=='plain' and d>0 and all(len(r)==n and all(b in (0,1) for b in r) for r in G), 'plain binary code required')
+         return (n,G,d,0,nest(e['witness']),nest(e['lower'])), 'code.0(⟨⟩)'
++    if kind == 'bits':
++        # '110=1' is x + y = 1 for three unknowns: digit i, from the left, becomes digit i of a number, from its low end.
++        obj(q, 'unknowns equations claim'); obj(e, 'digits')
++        n, rows, digits = nat(q['unknowns']), q['equations'], e['digits']
++        require(type(rows) is list and all(type(r) is str and re.fullmatch('[01]{%d}=[01]' % n, r) for r in rows), 'an equation has one digit for each unknown, = and a digit')
++        require(q['claim'] in ('solution', 'no solution'), 'claim: solution or no solution')
++        j = int(q['claim'] == 'no solution')
++        require(type(digits) is str and re.fullmatch('[01]{%d}' % (len(rows) if j else n), digits), 'one digit for each '+('equation' if j else 'unknown'))
++        number = lambda s: int('0'+s[::-1], 2)
++        return (n, tuple(number(r.replace('=', '')) for r in rows), j, number(digits)), f'linear.{j}(⟨⟩)'
+     raise ValueError('unknown example kind')
+ 
+ 
