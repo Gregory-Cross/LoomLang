@@ -1,0 +1,153 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index 5b93323..5c3f268 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -1,10 +1,17 @@
+-# Two proved programs
++# Four proved programs
+ 
+-Two programs of [the shelf](../../../examples/README.md) check a claim: [09](../../../examples/09-shortest-walk/README.md) that a distance is the shortest, [10](../../../examples/10-pell-least-solution/README.md) that x and y are the least solution of x² − d·y² = 1. This folder proves in Lean 4 that their yes is right. It rests on [the Lean text of edition 3](../E3/README.md), and that folder's checks don't build it.
++Four programs of [the shelf](../../../examples/README.md) check a claim: [06](../../../examples/06-check-a-double/README.md) that n = 2q, [08](../../../examples/08-prime-proof-tree/README.md) that a number is prime, [09](../../../examples/09-shortest-walk/README.md) that a distance is the shortest, [10](../../../examples/10-pell-least-solution/README.md) that x and y are the least solution of x² − d·y² = 1. This folder proves in Lean 4 that their yes is right. It rests on [the Lean text of edition 3](../E3/README.md), and that folder's checks don't build it.
+ 
+ ## What is proved
+ 
+-*Run* means a run as `../E3/LoomE3/Run.lean` defines it. The programs are those of the two files `program.json`, compared whole, site by site. Costs and numbers may be of any size.
++*Run* means a run as `../E3/LoomE3/Run.lean` defines it. The programs are those of the four files `program.json`, compared whole, site by site. Costs and numbers may be of any size.
++
++**Program 06.** On any input at all: if a run returns a value, it is `truth.1(⟨⟩)` if the input is a tuple whose first two fields are naturals n and q with n = 2q, `truth.0(⟨⟩)` if they are naturals and n ≠ 2q, and none otherwise (`answerRun`, `doubleRun`). On two naturals the price is a formula in the numbers of digits, and exactly the allowances that cover it are enough (`whole`).
++
++**Program 08.** The input is ⟨n, `claim.0(c)`⟩ with a certificate c. *Prime* means: at least 2, and divided only by 1 and itself (`PrimeNat`).
++
++- If a run returns `prime.0(⟨⟩)`, then the input has this form, and its n is prime (`primeRun`). This holds for every input; that it has the form of a question or that c is a right certificate is not assumed.
++- Exactly the right certificates get this answer (`yes_iff_good`, `accepts`). `Good` in `Shelf/Prime/Tree.lean` says what a right certificate is.
+ 
+ **Program 09.** The input is ⟨n, s, t, edges, certificate⟩; an edge is ⟨u, v, ⟨a, b⟩⟩ with naturals, and costs a − b. A *walk* follows edges in their direction, may repeat them, and may be empty.
+ 
+@@ -18,21 +25,27 @@ Two programs of [the shelf](../../../examples/README.md) check a claim: [09](../
+ - If a run returns `pell.0(⟨⟩)`, then x and y are positive, x² = d·y² + 1, and every solution X, Y with Y > 0 has x ≤ X and y ≤ Y (`smallestRun`). That the rows are right is not assumed: a wrong row makes the program refuse.
+ - If a0² < d < (a0+1)², the rows are the right first period, and x, y are the least solution, the program returns `pell.0(⟨⟩)` (`acceptsLeast`).
+ 
+-The first three statements on 09 and the first on 10 hold for every allowance and every schedule. "Accepts" means that there is an exact price, not named, from which on the program returns this answer; below it the run is refused. The edition lets both programs in with all these inputs (`enters_finite`, `enters_noPath`, `enters_negative`, `enters_pell`).
++The statements that begin with a run hold for every allowance and every schedule. "Accepts" means that there is an exact price, not named, from which on the program returns this answer; below it the run is refused. The edition lets the programs in with all these inputs (`enters_double`, `enters_good`, `enters_finite`, `enters_noPath`, `enters_negative`, `enters_pell`).
++
++**A tool for any program** (`Shelf/Meaning.lean`). `P.value f vs` is what definition f of the program P returns on the values vs, or nothing. It satisfies the equation that the body of f writes down (`value_plain`, `value_ruled`). A run that returned a value, with whatever allowance, schedule and input, returned this one (`value_of_run`), and a program whose entry has a value returns it at some price (`returns_of_value`). So a proof about answers needs no steps and no prices, and right and wrong inputs are treated by one equation. The proof about program 08 is made this way. Not covered are formulas for prices and runs that end at a call that no rule matches.
+ 
+ ## What is not proved
+ 
+ - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say. The Lean text is only compared with them (see [there](../E3/README.md#what-is-only-compared)).
+ - Anything about `examples/run.py`, which turns your question into an input.
+-- What an answer other than these means. A refused certificate says nothing about the claim, and it need not end in `truth.0(⟨⟩)`: program 09 ends in `option.0(⟨⟩)` if the path is too long or names an edge that isn't there.
+-- What happens on inputs of another shape, and program 10 with a fourth field other than 0 (the equation with −1).
+-- How dear a run is, that the certificate can be found, or for program 10 that right rows exist for every d.
++- What an answer other than these means. For program 08 that is `composite.0(⟨⟩)` and `unknown.0(⟨⟩)`. A refused certificate says nothing about the claim, and it need not end in `truth.0(⟨⟩)`: program 09 ends in `option.0(⟨⟩)` if the path is too long or names an edge that isn't there.
++- What programs 09 and 10 do on inputs of another shape, and program 10 with a fourth field other than 0 (the equation with −1).
++- How dear a run is, but for program 06; that the certificate can be found; that every prime has a certificate for program 08, or for program 10 that right rows exist for every d.
+ 
+ `shelfShortestRun` leaves out two things that the program does check: that `path` has at most n − 1 edges, and that each of its numbers is one of an edge. (The theorem's `path` reads 0 as edge 1 and leaves out numbers that are too large.)
+ 
+ ## What to read
+ 
+-To believe the first statement on each program you need not read a proof. Read `Value`, `Program`, `Price` and `Run` in `../E3/LoomE3` (344 lines without comments), then about 50 lines here: `Edge`, `Walk`, `cost` in `Shelf/Walk/WalkMath.lean`, the definitions at the head of `Shelf/Walk/Join.lean`, `inputV` in `Shelf/Pell/LoopBridge.lean`, and the statements. `Shelf/Proved.lean` has for the definitions an example where each holds and one where it doesn't. The rest, some 8,900 lines, is proof; much of it was made by scripts, and Lean's kernel checks it. A machine compares the programs with the shelf's files (`checks/Audit.lean`).
++To believe the first statement on program 08, 09 or 10 you need not read a proof. Read `Value`, `Program`, `Price` and `Run` in `../E3/LoomE3` (344 lines without comments), then for program 08 `PrimeNat` in `Shelf/Prime/Lucas.lean`, and `yes`, `question` and `primeRun` in `Shelf/Prime/Proved.lean`; for 09 and 10 about 50 lines: `Edge`, `Walk`, `cost` in `Shelf/Walk/WalkMath.lean`, the definitions at the head of `Shelf/Walk/Join.lean`, `inputV` in `Shelf/Pell/LoopBridge.lean`, and the statements. `Shelf/Proved.lean`, `Shelf/Double.lean` and `Shelf/Prime/Proved.lean` have for the definitions an example where each holds and one where it doesn't. The rest, some 10,000 lines, is proof; much of what is about 09 and 10 was made by scripts, and Lean's kernel checks it. A machine compares the programs with the shelf's files (`checks/Audit.lean`).
++
++## Whose mathematics
++
++None of it is new. The criterion behind program 08 goes back to É. Lucas; the form that looks only at the prime factors of n − 1 is usually credited to D. H. Lehmer (1927), and the tree of certificates is V. R. Pratt's (*Every prime has a succinct certificate*, 1975).
+ 
+ ## Check
+ 
+@@ -41,7 +54,7 @@ Lean and Python as for [../E3](../E3/README.md#build-and-check). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the shelf's programs; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants eight faults in copies; each must be noticed
++python3 -B checks/check.py --faults    after a build: plants fifteen faults in copies; each must be noticed
+ ~~~
+ 
+-Run it after a change of the two programs or of `../E3`: a change of either program breaks the proof.
++Run it after a change of the four programs or of `../E3`: a change of any of the four breaks the check.
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index e0524e7..557c0bd 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -2,7 +2,7 @@ import Lean.Elab.Command
+ import Shelf
+ /-
+ Run by checks/check.py. The theorems that README.md names are there; no theorem of this folder or of ../E3, private ones included,
+-rests on more than Lean's own three axioms; and the two programs of the theorems are those of the shelf's files, compared
++rests on more than Lean's own three axioms; and the four programs of the theorems are those of the shelf's files, compared
+ whole: definitions, sites, literals, choices, entry. White space in those files doesn't matter.
+ -/
+ open Lean Elab Command LoomE3
+@@ -10,7 +10,11 @@ open Lean Elab Command LoomE3
+ def named : List Name := [`LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.ShortestShelf.shelfNoPathRun,
+   `LoomE3.ShortestShelf.shelfNegativeRun, `LoomE3.ShortestShelf.graphTrichotomy, `LoomE3.ShelfProved.smallestRun,
+   `LoomE3.PellWhole511.smallest, `LoomE3.PellWhole516.acceptsLeast, `LoomE3.ShelfProved.enters_finite,
+-  `LoomE3.ShelfProved.enters_noPath, `LoomE3.ShelfProved.enters_negative, `LoomE3.ShelfProved.enters_pell]
++  `LoomE3.ShelfProved.enters_noPath, `LoomE3.ShelfProved.enters_negative, `LoomE3.ShelfProved.enters_pell,
++  `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
++  `LoomE3.ShelfDouble.answerRun, `LoomE3.ShelfDouble.doubleRun, `LoomE3.ShelfDouble.whole, `LoomE3.ShelfDouble.enters_double,
++  `LoomE3.ShelfPrime.lucas, `LoomE3.ShelfPrime.primeRun, `LoomE3.ShelfPrime.yes_iff_good, `LoomE3.ShelfPrime.accepts,
++  `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good]
+ 
+ run_cmd do
+   let env ← getEnv
+@@ -38,3 +42,5 @@ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+ run_cmd do
+   same "10-pell-least-solution" Shelf10.shelf
+   same "09-shortest-walk" ShortestShelf.program
++  same "06-check-a-double" ShelfDouble.program
++  same "08-prime-proof-tree" ShelfPrime.program
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index 9e1d5f3..02637a5 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -11,7 +11,8 @@ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+-SHELF = [f"examples/{n}/program.json" for n in ("09-shortest-walk", "10-pell-least-solution")]
++SHELF = [f"examples/{n}/program.json" for n in ("06-check-a-double", "08-prime-proof-tree", "09-shortest-walk", "10-pell-least-solution")]
++SWAP = dict(zip(SHELF, (("main", "test"), ("rows", "s117"), ("ineq", "s000"), ("pair", "s7"))))   # one comparison in each
+ 
+ 
+ def run(args, cwd):
+@@ -37,7 +38,7 @@ def check(place, say=print):
+     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
+     say(f"audit: {'failed' if code else 'passed'}")
+-    if code or not re.search(r"axioms: [1-9]\d* theorems", out) or out.count("is that of the theorems") != 2:
++    if code or not re.search(r"axioms: [1-9]\d* theorems", out) or out.count("is that of the theorems") != len(SHELF):
+         return 1
+     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+     code, out = run(["lake", "env", "leanchecker", *modules], place)
+@@ -61,11 +62,18 @@ FAULTS = [                                       # title, file, text, instead; n
+     ("a false theorem goes in past the kernel", "Shelf/Walk/WalkMath.lean", "import Lean.Elab.Tactic.Omega\n",
+      "import Lean.Elab.Tactic.Omega\nimport Lean.Elab.Command\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.withOptions (fun o => o.set (Lean.Name.mkSimple \"debug\" ++ Lean.Name.mkSimple (\"skipKernel\" ++ \"TC\")) true) <| "
+      "Lean.addDecl (.thmDecl { name := `LoomE3.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
+-    ("the shelf's program 09 asks another question", SHELF[0], None, None),
+-    ("the shelf's program 10 asks another question", SHELF[1], None, None),
++    ("the shelf's program 09 asks another question", SHELF[2], None, None),
++    ("the shelf's program 10 asks another question", SHELF[3], None, None),
+     ("a walk may use an edge against its direction", "Shelf/Walk/WalkMath.lean", "e ∈ G → Walk G e.v t es → Walk G e.u t (e :: es)", "e ∈ G → Walk G e.u t es → Walk G e.v t (e :: es)"),
+     ("a definition's false example is called true", "Shelf/Proved.lean", "example : ¬ checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)", "example : checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)"),
+     ("a price is off by one", "Shelf/Proved.lean", "0 .empty) ⟨5445, 433⟩", "0 .empty) ⟨5444, 433⟩"),
++    ("the shelf's program 06 asks another question", SHELF[0], None, None),
++    ("the shelf's program 08 asks another question", SHELF[1], None, None),
++    ("the program of 06 in Lean calls every other pair a double", "Shelf/Double.lean", '(some (.lit (at_ "no") no))', '(some (.lit (at_ "no") yes))'),
++    ("the program of 08 in Lean takes a row with q·t too large", "Shelf/Prime/Program.lean", """(.lit ⟨"rows","s124"⟩ (.case ⟨"truth",2⟩ 0""", """(.lit ⟨"rows","s124"⟩ (.case ⟨"truth",2⟩ 1"""),
++    ("a right certificate needn't have the right product", "Shelf/Prime/Tree.lean", "| done {n g fs prev} : GoodRows n g fs fs.length prev (n - 1)", "| done {n g fs prev acc} : GoodRows n g fs fs.length prev acc"),
++    ("1 is prime", "Shelf/Prime/Lucas.lean", "Prop := 2 ≤ n ∧ ∀ d", "Prop := 1 ≤ n ∧ ∀ d"),
++    ("a value may come from a wrong branch", "Shelf/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
+ ]
+ 
+ 
+@@ -77,7 +85,7 @@ def faults():
+             if file in SHELF:                    # exchange the two operands of one comparison
+                 f = Path(t) / file
+                 doc = json.loads(f.read_text(encoding="utf-8"))
+-                d, s = ("ineq", "s000") if file == SHELF[0] else ("pair", "s7")
++                d, s = SWAP[file]
+                 doc["program"]["definitions"][d]["sites"][s][2].reverse()
+                 f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+             else:

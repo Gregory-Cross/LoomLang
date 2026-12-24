@@ -1,12 +1,12 @@
 Made with faults/six.py from the worker's 66 patches on top of the three installs, Lean 4.34.0, one thread.
 fault 1. program: a row may have q·t > n − 1
-  counterexample 15: before the fault it fails; with it the theorem is false 'false_now' depends on axioms: [propext, Quot.sound]
+  counterexample .nat 15: before the fault it fails; with it the theorem is false 'false_now' depends on axioms: [propext, Quot.sound]
   the proof: does not build any more: error: Shelf/Prime/RowsInv.lean:102:90: Application type mismatch: The argument
 fault 2. program: g^(n−1) may be more than 1 modulo n
   counterexample 9: before the fault it fails; with it the theorem is false 'false_now' depends on axioms: [propext, Quot.sound]
   the proof: does not build any more: error: Shelf/Prime/PrimeInv.lean:108:39: Application type mismatch: The argument
 fault 3. program: a product that is too large counts as n − 1
-  counterexample 15: before the fault it fails; with it the theorem is false 'false_now' depends on axioms: [propext, Quot.sound]
+  counterexample .nat 15: before the fault it fails; with it the theorem is false 'false_now' depends on axioms: [propext, Quot.sound]
   the proof: does not build any more: error: Shelf/Prime/ProdBranches.lean:15:12: Application type mismatch: The argument
 fault 4. statement: prime means at least 3
   counterexample 2: before the fault it fails; with it the theorem is false 'false_now' depends on axioms: [propext, Quot.sound]
@@ -14,18 +14,6 @@ fault 4. statement: prime means at least 3
 fault 5. statement: the answer no counts as the yes
   counterexample 4: before the fault it fails; with it the theorem is false 'false_now' depends on axioms: [propext, Quot.sound]
   the proof: does not build any more: error: Shelf/Prime/CheckSafe.lean:7:4284: unsolved goals
-fault 6. definition of a run: a greater number compares as equal
-  counterexample 4: before the fault it fails; with it NOT SHOWN: Counter.lean:12:33: warning: This simp argument is unused:
-  truth
-
-Hint: Omit it from the simp argument list.
-  [apply] simp only [yes, Value.empty, Bool.and_eq_true, decide_eq_true_eq] at h
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-Counter.lean:17:123: error: Tactic `decide` proved that the proposition
-  Option.any (fun o => tag o.result) (runFor program none 60000 (start (question 4 c) { W := 1000000, C := 1000000 })) =
-    true
-is false
-'false_now' depends on axioms: [propext, sorryAx, Quot.sound]
-
+fault 6. definition of a run: numbers with equally many digits compare as equal
+  counterexample of three fields: before the fault it fails; with it the theorem is false 'false_now' depends on axioms: [propext]
   the proof: does not build any more: error: Shelf/Prime/Guard.lean:30:81: unsolved goals

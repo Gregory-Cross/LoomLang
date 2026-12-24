@@ -18,7 +18,8 @@ FAULTS = [   # title, file, old, new, number, certificate, steps
     ("program: a product that is too large counts as n − 1", P, '(.lit ⟨"prod","s27"⟩ (.nat 0))', '(.loc ⟨"prod","s27"⟩ 3)', 15, node(4, (2, 4, 7, two))),
     ("statement: prime means at least 3", M, "  2 ≤ n ∧ ∀ d : Nat", "  3 ≤ n ∧ ∀ d : Nat", 2, two),
     ("statement: the answer no counts as the yes", B, 'def yes : Value := .case ⟨"prime",1⟩ 0 .empty', "def yes : Value := .case truth 0 .empty", 4, two),
-    ("definition of a run: a greater number compares as equal", R, "else if x = y then 1 else 2) .empty", "else if x = y then 1 else 1) .empty", 4, two),
+    ("definition of a run: numbers with equally many digits compare as equal", R, "else if x = y then 1 else 2) .empty",
+     "else if bits x = bits y then 1 else 2) .empty", None, two),    # the input has a third field
 ]
 COUNTER = """import Shelf.Prime.PrimeProgram
 open LoomE3 LoomE3.ShelfPrime
@@ -30,15 +31,13 @@ def isYes : Option Outcome → Bool
   | _ => false
 theorem false_now : ¬ ∀ v σ k o, Runs program σ v k o → o.result = .returned yes → ∃ n c, v = question n c ∧ PrimeNat n := by
   intro h
-  have hr : (runFor program none 60000 (start (question %d c) ⟨1000000, 1000000⟩)).any (fun o => tag o.result) = true := by decide +kernel
-  cases ho : runFor program none 60000 (start (question %d c) ⟨1000000, 1000000⟩) with
+  have hr : (runFor program none 60000 (start (%s) ⟨1000000, 1000000⟩)).any (fun o => tag o.result) = true := by decide +kernel
+  cases ho : runFor program none 60000 (start (%s) ⟨1000000, 1000000⟩) with
   | none => rw [ho] at hr; cases hr
   | some o =>
     rw [ho] at hr
     obtain ⟨n, c', hv, hp⟩ := h _ _ _ _ (runFor_ends ho) (tag_yes hr)
-    injection hv with hv; injection hv with hn _; injection hn with hn
-    subst hn
-    revert hp; unfold PrimeNat; %s
+    %s
 #print axioms false_now
 """
 HEAD = """def tag : End → Bool
@@ -73,8 +72,10 @@ def main():
         shutil.copytree(tree / "reference/lean", there / "reference/lean")
         shelf = there / "reference/lean/E3-shelf"
         d = {15: 3, 9: 3, 4: 2}.get(n)
-        end = "intro hp; omega" if n == 2 else f"intro hp; have := hp.2 {d} ⟨{n // d}, rfl⟩; omega"
-        write = lambda: (shelf / "Counter.lean").write_text((COUNTER % (c, n, n, end)).replace("DEFS\n", defs(there)))
+        end = ("simp [question] at hv" if n is None else "injection hv with hv; injection hv with hn _; injection hn with hn; subst hn; " +
+               ("have := hp.1; omega" if n == 2 else f"have := hp.2 {d} ⟨{n // d}, rfl⟩; omega"))
+        number = ('.tuple [.nat 2, .case ⟨"claim", 3⟩ 0 c, .nat 0]' if n is None else f'.tuple [.nat {n}, .case ⟨"claim", 3⟩ 0 c]')
+        write = lambda: (shelf / "Counter.lean").write_text((COUNTER % (c, number, number, end)).replace("DEFS\n", defs(there)))
         write()
         code0, out0 = run(["lake", "env", "lean", "Counter.lean"], shelf)
         f = there / file
@@ -86,7 +87,7 @@ def main():
         code1, out1 = (run(["lake", "env", "lean", "Counter.lean"], shelf) if not code else (9, out[-900:]))
         code2, out2 = run(["lake", "build", "Shelf.Prime.Finish"], shelf)
         bad = [l for l in out2.splitlines() if l.startswith("error: Shelf") or l.startswith("error: LoomE3")]
-        print(f"fault {i}. {title}\n  counterexample {n}: before the fault it {'fails' if code0 else 'PASSES (WRONG)'}; with it {'the theorem is false' if not code1 else 'NOT SHOWN: ' + out1[-900:]}"
+        print(f"fault {i}. {title}\n  counterexample {"of three fields" if n is None else n}: before the fault it {'fails' if code0 else 'PASSES (WRONG)'}; with it {'the theorem is false' if not code1 else 'NOT SHOWN: ' + out1[-900:]}"
               f"{' ' + out1.strip().splitlines()[-1] if not code1 else ''}\n  the proof: {'does not build any more' if code2 else 'STILL BUILDS (WRONG)'}: {(bad or ['?'])[0][:170]}", flush=True)
         shutil.rmtree(there)
 main()
