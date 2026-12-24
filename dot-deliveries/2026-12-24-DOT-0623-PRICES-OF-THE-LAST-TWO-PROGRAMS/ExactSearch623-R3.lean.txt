@@ -1,0 +1,147 @@
+import LoomE4.Rules
+namespace LoomE4.Price623
+def NextMiss (f:Nat→Option α) (a b:Nat):Prop := a=b+1 ∧ f b=none
+theorem accGap (f:Nat→Option α)(k:Nat)(v:α)(hv:f k=some v)(d n:Nat)(he:n+d=k):Acc (NextMiss f) n := by
+ induction d generalizing n with
+ | zero =>
+   apply Acc.intro n
+   intro a ha
+   obtain ⟨_,hm⟩:=ha
+   have h:n=k:=by omega
+   rw [h,hv] at hm
+   contradiction
+ | succ d ih =>
+   apply Acc.intro n
+   intro a ha
+   obtain ⟨rfl,_⟩:=ha
+   exact ih (n+1) (by omega)
+theorem accAt (f:Nat→Option α)(n k:Nat)(hk:n≤k)(v:α)(hv:f k=some v):Acc (NextMiss f) n :=
+ accGap f k v hv (k-n) n (by omega)
+def Domain (f:Nat→Option α) := {n:Nat // ∃ k v,n≤k∧f k=some v}
+theorem liftAcc (f:Nat→Option α)(a:Nat)(ha:Acc (NextMiss f) a):
+ ∀ x:Domain f,x.val=a→Acc (fun u v:Domain f=>NextMiss f u.val v.val) x := by
+ induction ha with
+ | intro a h ih =>
+   intro x hx
+   apply Acc.intro x
+   intro y hr
+   exact ih y.val (by simpa [hx] using hr) y rfl
+theorem wfDomain (f:Nat→Option α):WellFounded (fun u v:Domain f=>NextMiss f u.val v.val) := by
+ constructor
+ intro x
+ obtain ⟨k,v,hk,hv⟩:=x.property
+ exact liftAcc f x.val (accAt f x.val k hk v hv) x rfl
+def advance (f:Nat→Option α)(x:Domain f)(h:f x.val=none):Domain f := by
+ refine ⟨x.val+1,?_⟩
+ obtain ⟨k,v,hk,hv⟩:=x.property
+ have hn:x.val≠k:=by intro e;rw [e,hv] at h;contradiction
+ exact ⟨k,v,by omega,hv⟩
+def seek (f:Nat→Option α)(x:Domain f):{p:Nat×α // f p.1=some p.2} :=
+ (wfDomain f).fix (C:=fun _=>{p:Nat×α // f p.1=some p.2}) (fun y rec=>match e:f y.val with
+ | some v=>⟨(y.val,v),e⟩
+ | none=>rec (advance f y e) ⟨rfl,e⟩) x
+def toy (n:Nat):Option Nat:=if n=5 then some 42 else none
+def toySearch : Nat := (seek toy ⟨0,5,42,by decide,rfl⟩).val.2
+#eval toySearch
+
+theorem finiteFuel {P σ c o} (h:Ends P σ c o):∃ n,runFor P σ n c=some o := by
+ obtain ⟨last,hr,hs⟩:=h
+ induction hr with
+ | refl c=>exact ⟨1,by simp [runFor,hs]⟩
+ | step hgo _ ih=>
+   obtain ⟨n,hn⟩:=ih hs
+   exact ⟨n+1,by simp [runFor,hgo,hn]⟩
+theorem fuelMore {P σ c o} (n extra:Nat)(h:runFor P σ n c=some o):runFor P σ (n+extra) c=some o := by
+ induction n generalizing c with
+ | zero=>cases h
+ | succ n ih=>
+   rw [runFor] at h
+   rw [show n+1+extra=n+extra+1 by omega,runFor]
+   cases hs:step P σ c with
+   | stop o'=>simp [hs] at h ⊢;exact h
+   | go c'=>simp [hs] at h ⊢;exact ih c' h
+theorem fuelUp {P σ c o}(n:Nat)(d:Pair)(h:runFor P σ n c=some o)(hc:o.result.isCut=false):
+ runFor P σ n (c.up d)=some (o.up d) := by
+ induction n generalizing c with
+ | zero=>cases h
+ | succ n ih=>
+   simp only [runFor] at h ⊢
+   cases hs:step P σ c with
+   | stop o'=>
+     simp only [hs,Option.some.injEq] at h
+     subst o'
+     rw [step_up_stop d hs hc]
+   | go c'=>
+     rw [hs] at h
+     rw [step_up_go d hs]
+     exact ih h
+def probe (P:Program)(x:Value)(i:Nat):Option Outcome :=
+ let n:=2^i
+ match runFor P none n (start x ⟨n,n⟩) with
+ | some o=>if o.result.finished then some o else none
+ | none=>none
+theorem probeSound {P x i o}(h:probe P x i=some o):
+ Runs P none x ⟨2^i,2^i⟩ o ∧ o.result.finished=true := by
+ unfold probe at h
+ split at h
+ · rename_i v hv
+   split at h
+   · rename_i hf
+     have he: v=o:=Option.some.inj h
+     subst v
+     exact ⟨runFor_ends hv,hf⟩
+   · contradiction
+ · contradiction
+theorem probeExists (P:Program)(x:Value)(v:Value)(p:Pair)(h:Returns P x v p):
+ ∃ i o, 0≤i ∧ probe P x i=some o := by
+ obtain ⟨o,hr,_,ha,_⟩:=h p
+ obtain ⟨he,hbill,_⟩:=ha ⟨Nat.le_refl _,Nat.le_refl _⟩
+ have hf:o.result.finished=true:=by rw [he];rfl
+ have hc:o.result.isCut=false:=by rw [he];rfl
+ obtain ⟨n,hn⟩:=finiteFuel hr
+ let i:=n+p.W+p.C+1
+ let m:=2^i
+ have hi:i≤m:=Nat.le_of_lt (Nat.lt_two_pow i)
+ have hnle:n≤m:=by dsimp [i] at hi;omega
+ have hw:p.W≤m:=by dsimp [i] at hi;omega
+ have hcons:p.C≤m:=by dsimp [i] at hi;omega
+ let delta:Pair:=⟨m-p.W,m-p.C⟩
+ have hk:start x ⟨m,m⟩=(start x p).up delta := by
+   unfold start Config.up delta
+   apply congrArg (fun pp=>Config.mk (.enter x) [] pp [])
+   exact Pair.ext' (by simp;omega) (by simp;omega)
+ have ha:=fuelUp n delta hn hc
+ have hb:=fuelMore n (m-n) ha
+ have hm:n+(m-n)=m:=by omega
+ rw [hm,←hk] at hb
+ refine ⟨i,o.up delta,Nat.zero_le _,?_⟩
+ unfold probe
+ change (match runFor P none m (start x ⟨m,m⟩) with | some y=>if y.result.finished then some y else none | none=>none)=some (o.up delta)
+ rw [hb]
+ simp [Outcome.up,hf]
+
+def found (P:Program)(x:Value)(h:∃ v p,Returns P x v p):{p:Nat×Outcome // probe P x p.1=some p.2} :=
+ seek (probe P x) ⟨0,by obtain ⟨v,p,hp⟩:=h;exact probeExists P x v p hp⟩
+def exactPrice (P:Program)(x:Value)(h:∃ v p,Returns P x v p):Pair := total (found P x h).val.2.trace
+theorem exactPrice_spec (P:Program)(x:Value)(h:∃ v p,Returns P x v p):
+ ∀ v p,Returns P x v p→p=exactPrice P x h := by
+ intro v p hp
+ obtain ⟨hr,hf⟩:=probeSound (found P x h).property
+ have hh:=behaves_of_finished hr hf
+ obtain ⟨q, he, _, ha,_⟩:=hp ⟨2^(found P x h).val.1,2^(found P x h).val.1⟩
+ have eq:=runs_unique he hr
+ -- Compare any finished runs (the probe and the witness at intrinsic grant).
+ obtain ⟨o,ho,_,ht,_⟩:=hp p
+ obtain ⟨hoend,hoprice,_⟩:=ht ⟨Nat.le_refl _,Nat.le_refl _⟩
+ have hof:o.result.finished=true:=by rw [hoend];rfl
+ exact hoprice.symm.trans (price_independent ho hr hof hf).2.2
+theorem exactPrice_returns (P:Program)(x:Value)(h:∃ v p,Returns P x v p):
+ ∃ v,Returns P x v (exactPrice P x h) := by
+ obtain ⟨v,p,hp⟩:=h
+ rw [←exactPrice_spec P x h v p hp]
+ exact ⟨v,hp⟩
+#print axioms seek
+#print axioms probeExists
+#print axioms exactPrice_spec
+#print axioms exactPrice_returns
+end LoomE4.Price623

@@ -1,0 +1,46 @@
+import LoomE4.Rules
+namespace LoomE4.Price623
+def NextMiss (f:Nat→Option α) (a b:Nat):Prop := a=b+1 ∧ f b=none
+theorem accGap (f:Nat→Option α)(k:Nat)(v:α)(hv:f k=some v)(d n:Nat)(he:n+d=k):Acc (NextMiss f) n := by
+ induction d generalizing n with
+ | zero =>
+   apply Acc.intro n
+   intro a ha
+   obtain ⟨_,hm⟩:=ha
+   have h:n=k:=by omega
+   rw [h,hv] at hm
+   contradiction
+ | succ d ih =>
+   apply Acc.intro n
+   intro a ha
+   obtain ⟨rfl,_⟩:=ha
+   exact ih (n+1) (by omega)
+theorem accAt (f:Nat→Option α)(n k:Nat)(hk:n≤k)(v:α)(hv:f k=some v):Acc (NextMiss f) n :=
+ accGap f k v hv (k-n) n (by omega)
+def Domain (f:Nat→Option α) := {n:Nat // ∃ k v,n≤k∧f k=some v}
+theorem liftAcc (f:Nat→Option α)(a:Nat)(ha:Acc (NextMiss f) a):
+ ∀ x:Domain f,x.val=a→Acc (fun u v:Domain f=>NextMiss f u.val v.val) x := by
+ induction ha with
+ | intro a h ih =>
+   intro x hx
+   apply Acc.intro x
+   intro y hr
+   exact ih y.val (by simpa [hx] using hr) y rfl
+theorem wfDomain (f:Nat→Option α):WellFounded (fun u v:Domain f=>NextMiss f u.val v.val) := by
+ constructor
+ intro x
+ obtain ⟨k,v,hk,hv⟩:=x.property
+ exact liftAcc f x.val (accAt f x.val k hk v hv) x rfl
+def advance (f:Nat→Option α)(x:Domain f)(h:f x.val=none):Domain f := by
+ refine ⟨x.val+1,?_⟩
+ obtain ⟨k,v,hk,hv⟩:=x.property
+ have hn:x.val≠k:=by intro e;rw [e,hv] at h;contradiction
+ exact ⟨k,v,by omega,hv⟩
+def seek (f:Nat→Option α)(x:Domain f):{p:Nat×α // f p.1=some p.2} :=
+ (wfDomain f).fix (fun y rec=>match e:f y.val with
+ | some v=>⟨(y.val,v),e⟩
+ | none=>rec (advance f y e) ⟨rfl,e⟩) x
+def toy (n:Nat):Option Nat:=if n=5 then some 42 else none
+def toySearch : Nat := (seek toy ⟨0,5,42,by decide,rfl⟩).val.2
+#eval toySearch
+end LoomE4.Price623

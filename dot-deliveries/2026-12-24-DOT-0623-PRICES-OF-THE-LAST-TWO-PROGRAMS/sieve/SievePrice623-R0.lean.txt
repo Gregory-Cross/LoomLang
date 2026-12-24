@@ -1,0 +1,139 @@
+import Shelf4.Count.Program
+namespace LoomE4.SievePrice623
+open CountGenerated
+set_option maxRecDepth 10000
+set_option maxHeartbeats 2000000
+abbrev R := Nat × Pair
+def fee (n : Nat) : Pair := ⟨n,0⟩
+def repeatR (v s n : Nat) : R :=
+ if 0<s ∧ s<n then
+   let r := repeatR (v ||| (v <<< s)) (s+s) n
+   (r.1,fee 9 + (compareQuote s n).price + (shlQuote v s).price +
+     (orQuote v (v <<< s)).price + (addQuote s s).price + r.2)
+ else (v,fee 3+(compareQuote s n).price)
+termination_by n-s
+decreasing_by omega
+
+macro "pairprice" : tactic => `(tactic| apply Pair.ext' <;> simp only [fee,Pair.add_W,Pair.add_C,localQuote,literalQuote,entryQuote,callQuote,Quote.price,Quote.known] <;> omega)
+macro "locs" : tactic => `(tactic| first | exact computes_loc rfl | exact computes_lit)
+
+theorem repeat_compute (v s n : Nat) (hs:0<s) :
+ Computes program [.nat v,.nat s,.nat n] body_repeat (.nat (repeatR v s n).1) (repeatR v s n).2 := by
+ rw [repeatR]
+ by_cases h:s<n
+ · rw [if_pos ⟨hs,h⟩]
+   unfold body_repeat
+   refine Computes.cast (computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl)) ?_ ?_) ?_
+   · simp [orderOf,order,analyse,findArm,h]
+   · exact computes_call (obtains_cons (computes_or (computes_loc rfl) (computes_shl (computes_loc rfl) (computes_loc rfl))) (obtains_cons (computes_add (computes_loc rfl) (computes_loc rfl)) (obtains_cons (computes_loc rfl) obtains_nil))) rfl rfl (repeat_compute _ _ _ (by omega))
+   · pairprice
+ · rw [if_neg (by omega : ¬ (0<s ∧ s<n))]
+   unfold body_repeat
+   refine Computes.cast (computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl)) ?_ (computes_loc rfl)) ?_
+   · by_cases e:s=n <;> simp [orderOf,order,analyse,findArm,h,e]
+   · pairprice
+termination_by n-s
+decreasing_by omega
+
+def strikeR (p sq n a:Nat) : R :=
+ let r:=repeatR 1 p (n-sq)
+ let z:=r.1 <<< sq
+ (a ^^^ (a &&& z),fee 8+(subQuote n sq).price+r.2+(shlQuote r.1 sq).price+(andQuote a z).price+(xorQuote a (a &&& z)).price)
+
+theorem strike_compute (p sq n a:Nat) (hp:0<p) :
+ Computes program [.nat p,.nat sq,.nat n,.nat a] body_strike (.nat (strikeR p sq n a).1) (strikeR p sq n a).2 := by
+ unfold body_strike strikeR
+ refine Computes.cast (computes_xor (computes_loc rfl) (computes_and (computes_loc rfl) (computes_shl (computes_call (obtains_cons computes_lit (obtains_cons (computes_loc rfl) (obtains_cons (computes_sub (computes_loc rfl) (computes_loc rfl)) obtains_nil))) rfl rfl (repeat_compute 1 p (n-sq) hp)) (computes_loc rfl)))) ?_
+ pairprice
+
+def sieveR (p n a : Nat) : R :=
+ if 0<p ∧ p*p<n then
+   let t:= if a &&& (1 <<< p)=0 then (a,fee 1) else let r:=strikeR p (p*p) n a; (r.1,fee 5+r.2)
+   let r:=sieveR (p+1) n t.1
+   (r.1,fee 12+(mulQuote p p).price+(compareQuote (p*p) n).price+
+      (addQuote p 1).price+(shlQuote 1 p).price+(andQuote a (1 <<< p)).price+(compareQuote (a &&& (1 <<< p)) 0).price+t.2+r.2)
+ else (a,fee 5+(mulQuote p p).price+(compareQuote (p*p) n).price)
+termination_by n-p
+decreasing_by
+ have hpp := Nat.mul_le_mul_left p (show 1≤p by omega)
+ omega
+
+theorem sieve_compute (p n a:Nat) (hp:0<p) :
+ Computes program [.nat p,.nat n,.nat a] body_sieve (.nat (sieveR p n a).1) (sieveR p n a).2 := by
+ rw [sieveR]
+ by_cases h:p*p<n
+ · rw [if_pos ⟨hp,h⟩]
+   by_cases hz:a &&& (1 <<< p)=0
+   · rw [if_pos hz]
+     unfold body_sieve
+     refine Computes.cast (computes_let (computes_mul (computes_loc rfl) (computes_loc rfl)) (computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl)) ?_ ?_)) ?_
+     · simp [orderOf,order,analyse,findArm,h]
+     · refine computes_call (obtains_cons (computes_add (computes_loc rfl) computes_lit) (obtains_cons (computes_loc rfl) (obtains_cons (computes_caseOf (computes_compare (computes_and (computes_loc rfl) (computes_shl computes_lit (computes_loc rfl))) computes_lit) ?_ (computes_loc rfl)) obtains_nil))) rfl rfl (sieve_compute (p+1) n a (by omega))
+       simp [orderOf,order,analyse,findArm,hz]
+     · pairprice
+   · rw [if_neg hz]
+     unfold body_sieve
+     refine Computes.cast (computes_let (computes_mul (computes_loc rfl) (computes_loc rfl)) (computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl)) ?_ ?_)) ?_
+     · simp [orderOf,order,analyse,findArm,h]
+     · refine computes_call (obtains_cons (computes_add (computes_loc rfl) computes_lit) (obtains_cons (computes_loc rfl) (obtains_cons (computes_caseOf (computes_compare (computes_and (computes_loc rfl) (computes_shl computes_lit (computes_loc rfl))) computes_lit) ?_ (computes_call (obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl) (obtains_cons (computes_loc rfl) obtains_nil)))) rfl rfl (strike_compute p (p*p) n a hp))) obtains_nil))) rfl rfl (sieve_compute (p+1) n (strikeR p (p*p) n a).1 (by omega))
+       simp [orderOf,order,analyse,findArm,hz]
+     · pairprice
+ · rw [if_neg (by omega : ¬ (0<p ∧ p*p<n))]
+   unfold body_sieve
+   refine Computes.cast (computes_let (computes_mul (computes_loc rfl) (computes_loc rfl)) (computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl)) ?_ (computes_loc rfl))) ?_
+   · by_cases he:p*p=n <;> simp [orderOf,order,analyse,findArm,h,he]
+   · pairprice
+termination_by n-p
+decreasing_by
+ have hpp := Nat.mul_le_mul_left p (show 1≤p by omega)
+ omega
+
+def foldR (a h n:Nat) : R :=
+ if 0<h ∧ h<n then
+   let v:=(1 <<< h)-1
+   let t:=repeatR v (h+h) n
+   let lo:=a &&& t.1
+   let hi:=(a >>> h) &&& t.1
+   let r:=foldR (lo+hi) (h+h) n
+   (r.1,fee 18+(compareQuote h n).price+(shlQuote 1 h).price+(subQuote (1 <<< h) 1).price+
+      (addQuote h h).price+t.2+(andQuote a t.1).price+(shrQuote a h).price+
+      (andQuote (a >>> h) t.1).price+(addQuote lo hi).price+(addQuote h h).price+r.2)
+ else (a,fee 3+(compareQuote h n).price)
+termination_by n-h
+decreasing_by omega
+
+theorem fold_compute (a h n:Nat) (hh:0<h) :
+ Computes program [.nat a,.nat h,.nat n] body_fold (.nat (foldR a h n).1) (foldR a h n).2 := by
+ rw [foldR]
+ by_cases hn:h<n
+ · rw [if_pos ⟨hh,hn⟩]
+   unfold body_fold
+   refine Computes.cast (computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl)) ?_ ?_) ?_
+   · simp [orderOf,order,analyse,findArm,hn]
+   · let t:=repeatR ((1 <<< h)-1) (h+h) n
+     refine computes_let (computes_call (obtains_cons (computes_sub (computes_shl computes_lit (computes_loc rfl)) computes_lit) (obtains_cons (computes_add (computes_loc rfl) (computes_loc rfl)) (obtains_cons (computes_loc rfl) obtains_nil))) rfl rfl (repeat_compute ((1 <<< h)-1) (h+h) n (by omega))) ?_
+     exact computes_call (obtains_cons (computes_add (computes_and (computes_loc rfl) (computes_loc rfl)) (computes_and (computes_shr (computes_loc rfl) (computes_loc rfl)) (computes_loc rfl))) (obtains_cons (computes_add (computes_loc rfl) (computes_loc rfl)) (obtains_cons (computes_loc rfl) obtains_nil))) rfl rfl (fold_compute ((a &&& t.1)+((a >>> h) &&& t.1)) (h+h) n (by omega))
+   · pairprice
+ · rw [if_neg (by omega : ¬ (0<h ∧ h<n))]
+   unfold body_fold
+   refine Computes.cast (computes_caseOf (computes_compare (computes_loc rfl) (computes_loc rfl)) ?_ (computes_loc rfl)) ?_
+   · by_cases e:h=n <;> simp [orderOf,order,analyse,findArm,hn,e]
+   · pairprice
+termination_by n-h
+decreasing_by omega
+
+def countR (n:Nat) : R :=
+ if n≤2 then (0,fee 4+(compareQuote n 2).price)
+ else
+   let t:=sieveR 2 n ((1 <<< n)-4)
+   let r:=foldR t.1 1 n
+   (r.1,fee 12+(compareQuote n 2).price+(shlQuote 1 n).price+(subQuote (1 <<< n) 4).price+t.2+r.2)
+
+def price (v:Value) : Pair := match v with
+ | .nat n => (countR n).2
+ | _ => fee 3+(primEvent .compare v (.nat 2)).1.price
+def result (v:Value) : Value := match v with
+ | .nat n => .nat (countR n).1
+ | _ => .none
+
+end LoomE4.SievePrice623

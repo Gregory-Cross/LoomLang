@@ -1,0 +1,116 @@
+SievePrice623.lean:24:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+SievePrice623.lean:26:10: error: don't know how to synthesize implicit argument `p`
+  @Computes.cast program [Value.nat v, Value.nat s, Value.nat n]
+    (Expr.caseOf { definition := "repeat", occurrence := "s0" }
+      (Expr.prim { definition := "repeat", occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := "repeat", occurrence := "s2" } 1)
+        (Expr.loc { definition := "repeat", occurrence := "s3" } 2))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.call { definition := "repeat", occurrence := "s4" } 3
+            [Expr.prim { definition := "repeat", occurrence := "s5" } PrimOp.bor
+                (Expr.loc { definition := "repeat", occurrence := "s6" } 1)
+                (Expr.prim { definition := "repeat", occurrence := "s7" } PrimOp.shl
+                  (Expr.loc { definition := "repeat", occurrence := "s8" } 1)
+                  (Expr.loc { definition := "repeat", occurrence := "s9" } 2)),
+              Expr.prim { definition := "repeat", occurrence := "s10" } PrimOp.add
+                (Expr.loc { definition := "repeat", occurrence := "s11" } 2)
+                (Expr.loc { definition := "repeat", occurrence := "s12" } 2),
+              Expr.loc { definition := "repeat", occurrence := "s13" } 3])]
+      (some (Expr.loc { definition := "repeat", occurrence := "s14" } 0)))
+    (Value.nat
+      (have r := repeatR (v ||| v <<< s) (s + s) n;
+        (r.fst,
+          fee 9 + (compareQuote s n).price + (shlQuote v s).price + (orQuote v (v <<< s)).price + (addQuote s s).price +
+            r.snd)).fst)
+    ?m.43
+    (have r := repeatR (v ||| v <<< s) (s + s) n;
+      (r.fst,
+        fee 9 + (compareQuote s n).price + (shlQuote v s).price + (orQuote v (v <<< s)).price + (addQuote s s).price +
+          r.snd)).snd
+    ?m.45 ?m.46
+context:
+v s n : Nat
+hs : 0 < s
+h : s < n
+⊢ Pair
+SievePrice623.lean:31:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+SievePrice623.lean:38:0: warning: unused termination hints, function is not recursive
+SievePrice623.lean:82:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+SievePrice623.lean:84:10: error: don't know how to synthesize implicit argument `p`
+  @Computes.cast program [Value.nat a, Value.nat h, Value.nat n]
+    (Expr.caseOf { definition := "fold", occurrence := "s0" }
+      (Expr.prim { definition := "fold", occurrence := "s1" } PrimOp.compare
+        (Expr.loc { definition := "fold", occurrence := "s2" } 1)
+        (Expr.loc { definition := "fold", occurrence := "s3" } 2))
+      { name := "order", count := 3 }
+      [(0,
+          Expr.letIn { definition := "fold", occurrence := "s4" }
+            (Expr.call { definition := "fold", occurrence := "s5" } 3
+              [Expr.prim { definition := "fold", occurrence := "s6" } PrimOp.sub
+                  (Expr.prim { definition := "fold", occurrence := "s7" } PrimOp.shl
+                    (Expr.lit { definition := "fold", occurrence := "s8" } (Value.nat 1))
+                    (Expr.loc { definition := "fold", occurrence := "s9" } 2))
+                  (Expr.lit { definition := "fold", occurrence := "s10" } (Value.nat 1)),
+                Expr.prim { definition := "fold", occurrence := "s11" } PrimOp.add
+                  (Expr.loc { definition := "fold", occurrence := "s12" } 2)
+                  (Expr.loc { definition := "fold", occurrence := "s13" } 2),
+                Expr.loc { definition := "fold", occurrence := "s14" } 3])
+            (Expr.call { definition := "fold", occurrence := "s15" } 4
+              [Expr.prim { definition := "fold", occurrence := "s16" } PrimOp.add
+                  (Expr.prim { definition := "fold", occurrence := "s17" } PrimOp.band
+                    (Expr.loc { definition := "fold", occurrence := "s18" } 2)
+                    (Expr.loc { definition := "fold", occurrence := "s19" } 0))
+                  (Expr.prim { definition := "fold", occurrence := "s20" } PrimOp.band
+                    (Expr.prim { definition := "fold", occurrence := "s21" } PrimOp.shr
+                      (Expr.loc { definition := "fold", occurrence := "s22" } 2)
+                      (Expr.loc { definition := "fold", occurrence := "s23" } 3))
+                    (Expr.loc { definition := "fold", occurrence := "s24" } 0)),
+                Expr.prim { definition := "fold", occurrence := "s25" } PrimOp.add
+                  (Expr.loc { definition := "fold", occurrence := "s26" } 3)
+                  (Expr.loc { definition := "fold", occurrence := "s27" } 3),
+                Expr.loc { definition := "fold", occurrence := "s28" } 4]))]
+      (some (Expr.loc { definition := "fold", occurrence := "s29" } 0)))
+    (Value.nat
+      (have v := 1 <<< h - 1;
+        have t := repeatR v (h + h) n;
+        have lo := a &&& t.fst;
+        have hi := a >>> h &&& t.fst;
+        have r := foldR (lo + hi) (h + h) n;
+        (r.fst,
+          fee 18 + (compareQuote h n).price + (shlQuote 1 h).price + (subQuote (1 <<< h) 1).price +
+                          (addQuote h h).price +
+                        t.snd +
+                      (andQuote a t.fst).price +
+                    (shrQuote a h).price +
+                  (andQuote (a >>> h) t.fst).price +
+                (addQuote lo hi).price +
+              (addQuote h h).price +
+            r.snd)).fst)
+    ?m.43
+    (have v := 1 <<< h - 1;
+      have t := repeatR v (h + h) n;
+      have lo := a &&& t.fst;
+      have hi := a >>> h &&& t.fst;
+      have r := foldR (lo + hi) (h + h) n;
+      (r.fst,
+        fee 18 + (compareQuote h n).price + (shlQuote 1 h).price + (subQuote (1 <<< h) 1).price + (addQuote h h).price +
+                      t.snd +
+                    (andQuote a t.fst).price +
+                  (shrQuote a h).price +
+                (andQuote (a >>> h) t.fst).price +
+              (addQuote lo hi).price +
+            (addQuote h h).price +
+          r.snd)).snd
+    ?m.45 ?m.46
+context:
+a h n : Nat
+hh : 0 < h
+hn : h < n
+⊢ Pair
+SievePrice623.lean:91:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+SievePrice623.lean:98:0: warning: unused termination hints, function is not recursive
+
+real	0m1.941s
+user	0m1.404s
+sys	0m0.556s

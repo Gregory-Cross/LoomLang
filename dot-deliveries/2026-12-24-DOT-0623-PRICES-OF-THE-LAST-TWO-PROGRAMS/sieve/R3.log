@@ -1,0 +1,264 @@
+SievePrice623.lean:36:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+SievePrice623.lean:43:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+SievePrice623.lean:94:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+SievePrice623.lean:100:14: error: don't know how to synthesize implicit argument `q`
+  @computes_let program [Value.empty, Value.nat a, Value.nat h, Value.nat n]
+    { definition := "fold", occurrence := "s4" }
+    (Expr.call { definition := "fold", occurrence := "s5" } 3
+      [Expr.prim { definition := "fold", occurrence := "s6" } PrimOp.sub
+          (Expr.prim { definition := "fold", occurrence := "s7" } PrimOp.shl
+            (Expr.lit { definition := "fold", occurrence := "s8" } (Value.nat 1))
+            (Expr.loc { definition := "fold", occurrence := "s9" } 2))
+          (Expr.lit { definition := "fold", occurrence := "s10" } (Value.nat 1)),
+        Expr.prim { definition := "fold", occurrence := "s11" } PrimOp.add
+          (Expr.loc { definition := "fold", occurrence := "s12" } 2)
+          (Expr.loc { definition := "fold", occurrence := "s13" } 2),
+        Expr.loc { definition := "fold", occurrence := "s14" } 3])
+    (Expr.call { definition := "fold", occurrence := "s15" } 4
+      [Expr.prim { definition := "fold", occurrence := "s16" } PrimOp.add
+          (Expr.prim { definition := "fold", occurrence := "s17" } PrimOp.band
+            (Expr.loc { definition := "fold", occurrence := "s18" } 2)
+            (Expr.loc { definition := "fold", occurrence := "s19" } 0))
+          (Expr.prim { definition := "fold", occurrence := "s20" } PrimOp.band
+            (Expr.prim { definition := "fold", occurrence := "s21" } PrimOp.shr
+              (Expr.loc { definition := "fold", occurrence := "s22" } 2)
+              (Expr.loc { definition := "fold", occurrence := "s23" } 3))
+            (Expr.loc { definition := "fold", occurrence := "s24" } 0)),
+        Expr.prim { definition := "fold", occurrence := "s25" } PrimOp.add
+          (Expr.loc { definition := "fold", occurrence := "s26" } 3)
+          (Expr.loc { definition := "fold", occurrence := "s27" } 3),
+        Expr.loc { definition := "fold", occurrence := "s28" } 4])
+    (Value.nat (repeatR (1 <<< h - 1) (h + h) n).fst)
+    (Value.nat
+      (have v := 1 <<< h - 1;
+        have t := repeatR v (h + h) n;
+        have lo := a &&& t.fst;
+        have hi := a >>> h &&& t.fst;
+        have r := foldR (lo + hi) (h + h) n;
+        (r.fst,
+          fee 18 + (compareQuote h n).price + (shlQuote 1 h).price + (subQuote (1 <<< h) 1).price +
+                          (addQuote h h).price +
+                        t.snd +
+                      (andQuote a t.fst).price +
+                    (shrQuote a h).price +
+                  (andQuote (a >>> h) t.fst).price +
+                (addQuote lo hi).price +
+              (addQuote h h).price +
+            r.snd)).fst)
+    (literalQuote.price + localQuote.price + (shlQuote 1 h).price + literalQuote.price + (subQuote (1 <<< h) 1).price +
+          (localQuote.price + localQuote.price + (addQuote h h).price + (localQuote.price + { W := 0, C := 0 })) +
+        callQuote.price +
+      (repeatR (1 <<< h - 1) (h + h) n).snd)
+    ?m.123
+    (computes_call
+      (obtains_cons (computes_sub (computes_shl computes_lit (computes_loc rfl)) computes_lit)
+        (obtains_cons (computes_add (computes_loc rfl) (computes_loc rfl))
+          (obtains_cons (computes_loc rfl) obtains_nil)))
+      rfl rfl
+      (repeat_compute (1 <<< h - 1) (h + h) n (Decidable.byContradiction fun a => fold_compute._proof_1_2 h n hh a)))
+    ?m.267
+context:
+a h n : Nat
+hh : 0 < h
+hn : h < n
+t : R := ⋯
+⊢ Pair
+SievePrice623.lean:97:11: error: don't know how to synthesize implicit argument `q`
+  @computes_caseOf program [Value.nat a, Value.nat h, Value.nat n] { definition := "fold", occurrence := "s0" }
+    (Expr.prim { definition := "fold", occurrence := "s1" } PrimOp.compare
+      (Expr.loc { definition := "fold", occurrence := "s2" } 1)
+      (Expr.loc { definition := "fold", occurrence := "s3" } 2))
+    { name := "order", count := 3 }
+    [(0,
+        Expr.letIn { definition := "fold", occurrence := "s4" }
+          (Expr.call { definition := "fold", occurrence := "s5" } 3
+            [Expr.prim { definition := "fold", occurrence := "s6" } PrimOp.sub
+                (Expr.prim { definition := "fold", occurrence := "s7" } PrimOp.shl
+                  (Expr.lit { definition := "fold", occurrence := "s8" } (Value.nat 1))
+                  (Expr.loc { definition := "fold", occurrence := "s9" } 2))
+                (Expr.lit { definition := "fold", occurrence := "s10" } (Value.nat 1)),
+              Expr.prim { definition := "fold", occurrence := "s11" } PrimOp.add
+                (Expr.loc { definition := "fold", occurrence := "s12" } 2)
+                (Expr.loc { definition := "fold", occurrence := "s13" } 2),
+              Expr.loc { definition := "fold", occurrence := "s14" } 3])
+          (Expr.call { definition := "fold", occurrence := "s15" } 4
+            [Expr.prim { definition := "fold", occurrence := "s16" } PrimOp.add
+                (Expr.prim { definition := "fold", occurrence := "s17" } PrimOp.band
+                  (Expr.loc { definition := "fold", occurrence := "s18" } 2)
+                  (Expr.loc { definition := "fold", occurrence := "s19" } 0))
+                (Expr.prim { definition := "fold", occurrence := "s20" } PrimOp.band
+                  (Expr.prim { definition := "fold", occurrence := "s21" } PrimOp.shr
+                    (Expr.loc { definition := "fold", occurrence := "s22" } 2)
+                    (Expr.loc { definition := "fold", occurrence := "s23" } 3))
+                  (Expr.loc { definition := "fold", occurrence := "s24" } 0)),
+              Expr.prim { definition := "fold", occurrence := "s25" } PrimOp.add
+                (Expr.loc { definition := "fold", occurrence := "s26" } 3)
+                (Expr.loc { definition := "fold", occurrence := "s27" } 3),
+              Expr.loc { definition := "fold", occurrence := "s28" } 4]))]
+    (some (Expr.loc { definition := "fold", occurrence := "s29" } 0)) (orderOf h n)
+    [Value.empty, Value.nat a, Value.nat h, Value.nat n]
+    (Expr.letIn { definition := "fold", occurrence := "s4" }
+      (Expr.call { definition := "fold", occurrence := "s5" } 3
+        [Expr.prim { definition := "fold", occurrence := "s6" } PrimOp.sub
+            (Expr.prim { definition := "fold", occurrence := "s7" } PrimOp.shl
+              (Expr.lit { definition := "fold", occurrence := "s8" } (Value.nat 1))
+              (Expr.loc { definition := "fold", occurrence := "s9" } 2))
+            (Expr.lit { definition := "fold", occurrence := "s10" } (Value.nat 1)),
+          Expr.prim { definition := "fold", occurrence := "s11" } PrimOp.add
+            (Expr.loc { definition := "fold", occurrence := "s12" } 2)
+            (Expr.loc { definition := "fold", occurrence := "s13" } 2),
+          Expr.loc { definition := "fold", occurrence := "s14" } 3])
+      (Expr.call { definition := "fold", occurrence := "s15" } 4
+        [Expr.prim { definition := "fold", occurrence := "s16" } PrimOp.add
+            (Expr.prim { definition := "fold", occurrence := "s17" } PrimOp.band
+              (Expr.loc { definition := "fold", occurrence := "s18" } 2)
+              (Expr.loc { definition := "fold", occurrence := "s19" } 0))
+            (Expr.prim { definition := "fold", occurrence := "s20" } PrimOp.band
+              (Expr.prim { definition := "fold", occurrence := "s21" } PrimOp.shr
+                (Expr.loc { definition := "fold", occurrence := "s22" } 2)
+                (Expr.loc { definition := "fold", occurrence := "s23" } 3))
+              (Expr.loc { definition := "fold", occurrence := "s24" } 0)),
+          Expr.prim { definition := "fold", occurrence := "s25" } PrimOp.add
+            (Expr.loc { definition := "fold", occurrence := "s26" } 3)
+            (Expr.loc { definition := "fold", occurrence := "s27" } 3),
+          Expr.loc { definition := "fold", occurrence := "s28" } 4]))
+    (Value.nat
+      (have v := 1 <<< h - 1;
+        have t := repeatR v (h + h) n;
+        have lo := a &&& t.fst;
+        have hi := a >>> h &&& t.fst;
+        have r := foldR (lo + hi) (h + h) n;
+        (r.fst,
+          fee 18 + (compareQuote h n).price + (shlQuote 1 h).price + (subQuote (1 <<< h) 1).price +
+                          (addQuote h h).price +
+                        t.snd +
+                      (andQuote a t.fst).price +
+                    (shrQuote a h).price +
+                  (andQuote (a >>> h) t.fst).price +
+                (addQuote lo hi).price +
+              (addQuote h h).price +
+            r.snd)).fst)
+    (localQuote.price + localQuote.price + (compareQuote h n).price)
+    (literalQuote.price + localQuote.price + (shlQuote 1 h).price + literalQuote.price + (subQuote (1 <<< h) 1).price +
+            (localQuote.price + localQuote.price + (addQuote h h).price + (localQuote.price + { W := 0, C := 0 })) +
+          callQuote.price +
+        (repeatR (1 <<< h - 1) (h + h) n).snd +
+      ?m.123)
+    (computes_compare (computes_loc rfl) (computes_loc rfl))
+context:
+a h n : Nat
+hh : 0 < h
+hn : h < n
+⊢ Pair
+SievePrice623.lean:93:1: error: don't know how to synthesize placeholder
+context:
+case pos
+a h n : Nat
+hh : 0 < h
+hn : h < n
+⊢ Computes program [Value.nat a, Value.nat h, Value.nat n] body_fold
+    (Value.nat
+      (if 0 < h ∧ h < n then
+          have v := 1 <<< h - 1;
+          have t := repeatR v (h + h) n;
+          have lo := a &&& t.fst;
+          have hi := a >>> h &&& t.fst;
+          have r := foldR (lo + hi) (h + h) n;
+          (r.fst,
+            fee 18 + (compareQuote h n).price + (shlQuote 1 h).price + (subQuote (1 <<< h) 1).price +
+                            (addQuote h h).price +
+                          t.snd +
+                        (andQuote a t.fst).price +
+                      (shrQuote a h).price +
+                    (andQuote (a >>> h) t.fst).price +
+                  (addQuote lo hi).price +
+                (addQuote h h).price +
+              r.snd)
+        else (a, fee 3 + (compareQuote h n).price)).fst)
+    (if 0 < h ∧ h < n then
+        have v := 1 <<< h - 1;
+        have t := repeatR v (h + h) n;
+        have lo := a &&& t.fst;
+        have hi := a >>> h &&& t.fst;
+        have r := foldR (lo + hi) (h + h) n;
+        (r.fst,
+          fee 18 + (compareQuote h n).price + (shlQuote 1 h).price + (subQuote (1 <<< h) 1).price +
+                          (addQuote h h).price +
+                        t.snd +
+                      (andQuote a t.fst).price +
+                    (shrQuote a h).price +
+                  (andQuote (a >>> h) t.fst).price +
+                (addQuote lo hi).price +
+              (addQuote h h).price +
+            r.snd)
+      else (a, fee 3 + (compareQuote h n).price)).snd
+SievePrice623.lean:102:5: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  i ≥ 0
+  g ≥ 0
+  g + j + k + l + m + o - p ≥ -8
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 1
+  b - c ≤ -1
+where
+ b := ↑h
+ c := ↑n
+ d := ↑(compareQuote h n).work
+ e := ↑(shlQuote 1 h).work
+ f := ↑(subQuote (1 <<< h) 1).work
+ g := ↑(addQuote h h).work
+ i := ↑(repeatR (1 <<< h - 1) (h + h) n).snd.W
+ j := ↑(andQuote a (repeatR (1 <<< h - 1) (h + h) n).fst).work
+ k := ↑(shrQuote a h).work
+ l := ↑(andQuote (a >>> h) (repeatR (1 <<< h - 1) (h + h) n).fst).work
+ m := ↑(addQuote (a &&& (repeatR (1 <<< h - 1) (h + h) n).fst) (a >>> h &&& (repeatR (1 <<< h - 1) (h + h) n).fst)).work
+ o := ↑(foldR ((a &&& (repeatR (1 <<< h - 1) (h + h) n).fst) + (a >>> h &&& (repeatR (1 <<< h - 1) (h + h) n).fst))
+        (h + h) n).snd.W
+ p := ↑(Pair.W ?m.123)
+SievePrice623.lean:102:5: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  p ≥ 0
+  o ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  i ≥ 0
+  g ≥ 0
+  g + j + k + l + m + o - p ≥ 1
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 1
+  b - c ≤ -1
+where
+ b := ↑h
+ c := ↑n
+ d := ↑(compareQuote h n).cons
+ e := ↑(shlQuote 1 h).cons
+ f := ↑(subQuote (1 <<< h) 1).cons
+ g := ↑(addQuote h h).cons
+ i := ↑(repeatR (1 <<< h - 1) (h + h) n).snd.C
+ j := ↑(andQuote a (repeatR (1 <<< h - 1) (h + h) n).fst).cons
+ k := ↑(shrQuote a h).cons
+ l := ↑(andQuote (a >>> h) (repeatR (1 <<< h - 1) (h + h) n).fst).cons
+ m := ↑(addQuote (a &&& (repeatR (1 <<< h - 1) (h + h) n).fst) (a >>> h &&& (repeatR (1 <<< h - 1) (h + h) n).fst)).cons
+ o := ↑(foldR ((a &&& (repeatR (1 <<< h - 1) (h + h) n).fst) + (a >>> h &&& (repeatR (1 <<< h - 1) (h + h) n).fst))
+        (h + h) n).snd.C
+ p := ↑(Pair.C ?m.123)
+SievePrice623.lean:103:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+SievePrice623.lean:110:0: warning: unused termination hints, function is not recursive
+
+real	0m2.153s
+user	0m1.735s
+sys	0m0.419s

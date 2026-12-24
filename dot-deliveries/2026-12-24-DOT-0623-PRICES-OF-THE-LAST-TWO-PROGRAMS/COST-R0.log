@@ -1,0 +1,30 @@
+42
+CostRun623.lean:92:13: error: Tactic `rfl` failed: The left-hand side
+  e = { result := e, bal := c.bal, trace := c.trace }.result
+is not definitionally equal to the right-hand side
+  total c.trace = total { result := e, bal := c.bal, trace := c.trace }.trace
+
+case succ.halt
+P : Program
+n : Nat
+c : Config
+e : End
+hp : plan P c.control c.stack = Plan.halt e
+hf : { result := e, bal := c.bal, trace := c.trace }.result.finished = true
+ih :
+  ∀ {c_1 : Config},
+    runFor P none n c_1 = some { result := e, bal := c.bal, trace := c.trace } →
+      costFor P n c_1.control c_1.stack (total c_1.trace) =
+        some
+          ({ result := e, bal := c.bal, trace := c.trace }.result,
+            total { result := e, bal := c.bal, trace := c.trace }.trace)
+⊢ e = { result := e, bal := c.bal, trace := c.trace }.result ∧
+    total c.trace = total { result := e, bal := c.bal, trace := c.trace }.trace
+'LoomE4.Price623.seek' depends on axioms: [propext, Quot.sound]
+'LoomE4.Price623.cost_of_finished' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Price623.exact_eq' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Price623.exact_returns' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m2.043s
+user	0m1.434s
+sys	0m0.620s

@@ -1,0 +1,24 @@
+import LoomE4.Rules
+namespace LoomE4.Price623
+def NextMiss (f:Nat→Option α) (a b:Nat):Prop := a=b+1 ∧ f b=none
+theorem accAt (f:Nat→Option α)(n k:Nat)(hk:n≤k)(v:α)(hv:f k=some v):Acc (NextMiss f) n := by
+ induction d:k-n using Nat.strong_induction_on generalizing n with
+ | h d ih =>
+   apply Acc.intro n
+   intro a ha
+   rcases ha with ⟨rfl,hm⟩
+   have hlt:n<k:=by by_contra h;have he:n=k:=by omega;rw [he,hv] at hm;contradiction
+   exact ih (k-(n+1)) (by omega) (n+1) (by omega) rfl
+
+def seek (f:Nat→Option α)(n:Nat)(h:Acc (NextMiss f) n):{p:Nat×α // f p.1=some p.2} :=
+ match h with
+ | .intro _ next =>
+   match he:f n with
+   | some v=>⟨(n,v),he⟩
+   | none=>seek f (n+1) (next (n+1) ⟨rfl,he⟩)
+termination_by structural h
+
+def toy (n:Nat):Option Nat:=if n=5 then some 42 else none
+def toySearch : Nat := (seek toy 0 (accAt toy 0 5 (by decide) 42 rfl)).val.2
+#eval toySearch
+end LoomE4.Price623

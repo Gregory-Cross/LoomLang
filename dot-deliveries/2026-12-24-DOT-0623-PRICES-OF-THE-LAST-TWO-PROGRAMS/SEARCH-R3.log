@@ -1,0 +1,46 @@
+42
+ExactSearch623.lean:62:38: error: Application type mismatch: The argument
+  c'
+has type
+  Config
+of sort `Type` but is expected to have type
+  runFor P σ n ?m.136 = some o
+of sort `Prop` in the application
+  ih c'
+ExactSearch623.lean:86:1: error: Tactic `split` failed: Could not split an `if` or `match` expression in the type
+  (have n := 2 ^ i;
+    match runFor P none n (start x { W := n, C := n }) with
+    | some o => if o.result.finished = true then some o else none
+    | none => none) =
+    some o
+of `h`
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+P : Program
+x : Value
+i : Nat
+o : Outcome
+h :
+  (have n := 2 ^ i;
+    match runFor P none n (start x { W := n, C := n }) with
+    | some o => if o.result.finished = true then some o else none
+    | none => none) =
+    some o
+⊢ Runs P none x { W := 2 ^ i, C := 2 ^ i } o ∧ o.result.finished = true
+ExactSearch623.lean:104:28: error(lean.unknownIdentifier): Unknown constant `Nat.lt_two_pow`
+ExactSearch623.lean:141:26: error(lean.unknownIdentifier): Unknown identifier `h`
+ExactSearch623.lean:139:41: error: unsolved goals
+P : Program
+x v : Value
+p : Pair
+hp : Returns P x v p
+⊢ ∃ v_1, Returns P x v_1 (exactPrice P x ⋯)
+'LoomE4.Price623.seek' depends on axioms: [propext, Quot.sound]
+'LoomE4.Price623.probeExists' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Price623.exactPrice_spec' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Price623.exactPrice_returns' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m1.814s
+user	0m1.188s
+sys	0m0.571s

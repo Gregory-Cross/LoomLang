@@ -1,0 +1,71 @@
+SievePrice623.lean:36:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+SievePrice623.lean:43:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+SievePrice623.lean:80:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+SievePrice623.lean:82:9: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+SievePrice623.lean:99:9: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+SievePrice623.lean:116:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+SievePrice623.lean:125:0: error: unsolved goals
+n : Nat
+_x : (p : Nat) ×' (_ : Nat) ×' 0 < p
+a✝³ :
+  ∀ (y : (p : Nat) ×' (_ : Nat) ×' 0 < p),
+    InvImage (fun x1 x2 => x1 < x2) (fun x => PSigma.casesOn x fun p a => PSigma.casesOn a fun a hp => n - p) y _x →
+      Computes program [Value.nat y.1, Value.nat n, Value.nat y.2.1] body_sieve (Value.nat (sieveR y.1 n y.2.1).fst)
+        (sieveR y.1 n y.2.1).snd
+p : Nat
+a✝² : (_ : Nat) ×' 0 < p
+a✝¹ :
+  ∀ (y : (p : Nat) ×' (_ : Nat) ×' 0 < p),
+    InvImage (fun x1 x2 => x1 < x2) (fun x => PSigma.casesOn x fun p a => PSigma.casesOn a fun a hp => n - p) y
+        ⟨p, a✝²⟩ →
+      Computes program [Value.nat y.1, Value.nat n, Value.nat y.2.1] body_sieve (Value.nat (sieveR y.1 n y.2.1).fst)
+        (sieveR y.1 n y.2.1).snd
+a : Nat
+hp : 0 < p
+a✝ :
+  ∀ (y : (p : Nat) ×' (_ : Nat) ×' 0 < p),
+    InvImage (fun x1 x2 => x1 < x2) (fun x => PSigma.casesOn x fun p a => PSigma.casesOn a fun a hp => n - p) y
+        ⟨p, ⟨a, hp⟩⟩ →
+      Computes program [Value.nat y.1, Value.nat n, Value.nat y.2.1] body_sieve (Value.nat (sieveR y.1 n y.2.1).fst)
+        (sieveR y.1 n y.2.1).snd
+h : p * p < n
+hz : ¬a &&& 1 <<< p = 0
+hs :
+  Obtains program [Value.empty, Value.nat (p * p), Value.nat p, Value.nat n, Value.nat a]
+    [Expr.prim { definition := "sieve", occurrence := "s9" } PrimOp.add
+        (Expr.loc { definition := "sieve", occurrence := "s10" } 2)
+        (Expr.lit { definition := "sieve", occurrence := "s11" } (Value.nat 1)),
+      Expr.loc { definition := "sieve", occurrence := "s12" } 3,
+      Expr.caseOf { definition := "sieve", occurrence := "s13" }
+        (Expr.prim { definition := "sieve", occurrence := "s14" } PrimOp.compare
+          (Expr.prim { definition := "sieve", occurrence := "s15" } PrimOp.band
+            (Expr.loc { definition := "sieve", occurrence := "s16" } 4)
+            (Expr.prim { definition := "sieve", occurrence := "s17" } PrimOp.shl
+              (Expr.lit { definition := "sieve", occurrence := "s18" } (Value.nat 1))
+              (Expr.loc { definition := "sieve", occurrence := "s19" } 2)))
+          (Expr.lit { definition := "sieve", occurrence := "s20" } (Value.nat 0)))
+        { name := "order", count := 3 } [(1, Expr.loc { definition := "sieve", occurrence := "s21" } 5)]
+        (some
+          (Expr.call { definition := "sieve", occurrence := "s22" } 2
+            [Expr.loc { definition := "sieve", occurrence := "s23" } 2,
+              Expr.loc { definition := "sieve", occurrence := "s24" } 1,
+              Expr.loc { definition := "sieve", occurrence := "s25" } 3,
+              Expr.loc { definition := "sieve", occurrence := "s26" } 4]))]
+    [Value.nat (p + 1), Value.nat n, Value.nat (strikeR p (p * p) n a).fst]
+    (localQuote.price + literalQuote.price + (addQuote p 1).price +
+      (localQuote.price +
+        (localQuote.price + (literalQuote.price + localQuote.price + (shlQuote 1 p).price) +
+                  (andQuote a (1 <<< p)).price +
+                literalQuote.price +
+              (compareQuote (a &&& 1 <<< p) 0).price +
+            (localQuote.price + (localQuote.price + (localQuote.price + (localQuote.price + { W := 0, C := 0 }))) +
+                callQuote.price +
+              (strikeR p (p * p) n a).snd) +
+          { W := 0, C := 0 })))
+⊢ n - (p + 1) < n - p
+SievePrice623.lean:147:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+SievePrice623.lean:156:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+real	0m2.883s
+user	0m2.550s
+sys	0m0.360s

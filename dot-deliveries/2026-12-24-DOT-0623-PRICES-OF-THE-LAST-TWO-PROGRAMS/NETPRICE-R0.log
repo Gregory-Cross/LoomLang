@@ -1,0 +1,59 @@
+NetPrice623.lean:55:31: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.245 = ?m.245
+but is expected to have type
+  (if ebit (Value.nat n) (Value.nat n) = 1 then
+      if ebit (lengthEvent (Value.nat m)).snd (lengthEvent (Value.nat m)).snd = 1 then
+        (program.value 10 [Value.nat n, Value.nat m, (lengthEvent (Value.nat m)).snd, Value.nat 0]).bind fun y =>
+          onOrder (primEvent PrimOp.compare y (Value.nat 1)).snd
+            (fun p => program.value 15 [Value.nat n, Value.nat m, (lengthEvent (Value.nat m)).snd])
+            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    some invalid
+in the application
+  Exists.intro invalid rfl
+NetPrice623.lean:56:36: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.262 = ?m.262
+but is expected to have type
+  (if ebit (Value.nat n) (Value.nat n) = 1 then
+      if ebit (lengthEvent (Value.case c j p)).snd (lengthEvent (Value.case c j p)).snd = 1 then
+        (program.value 10 [Value.nat n, Value.case c j p, (lengthEvent (Value.case c j p)).snd, Value.nat 0]).bind
+          fun y =>
+          onOrder (primEvent PrimOp.compare y (Value.nat 1)).snd
+            (fun p_1 => program.value 15 [Value.nat n, Value.case c j p, (lengthEvent (Value.case c j p)).snd])
+            (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    some invalid
+in the application
+  Exists.intro invalid rfl
+NetPrice623.lean:71:30: error(lean.unknownIdentifier): Unknown identifier `hz1`
+NetPrice623.lean:72:26: error: unsolved goals
+n : Nat
+cs : List Value
+hlen : (lengthEvent (Value.tuple [Value.nat n, Value.tuple cs])).snd = Value.nat [Value.nat n, Value.tuple cs].length
+h : [Value.nat n, Value.tuple cs].length = 2
+z : Nat
+hz : z ≤ 1
+hv : program.value 10 [Value.nat n, Value.tuple cs, Value.nat cs.length, Value.nat 0] = some (Value.nat z)
+hcl : (lengthEvent (Value.tuple cs)).snd = Value.nat cs.length
+hz1 : ¬z = 1
+⊢ Value.case { name := "truth", count := 2 } 0 (Value.tuple []) = invalid
+NetPrice623.lean:73:20: error: unsolved goals
+vs : List Value
+hlen : (lengthEvent (Value.tuple vs)).snd = Value.nat vs.length
+h : ¬vs.length = 2
+⊢ Value.case { name := "truth", count := 2 } 0 (Value.tuple []) = invalid
+'LoomE4.Network.exact_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Network.typed_meaning_and_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Network.validate_any' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Network.every_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Network.raw_returns' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.640s
+user	0m1.281s
+sys	0m0.356s
