@@ -1,0 +1,26 @@
+--- a/model/blind.mjs
++++ b/model/blind.mjs
+@@ -30,10 +30,10 @@
+  if(op==='shl'&&b>=bits(W)+2){cert=true;S=a>=2?interval(power(b-1,A,0n),power(b,A,1n)):point(1n,power(b-1,1n,0n),power(b,1n,1n));return {mode,row:r,cert,S,w:null,c:null,p:{a,b,alpha:a+b,route:r}}}
+  if(op==='shl'||op==='shr'){if(op==='shl'||b<=bits(A)){u=(1n<<B)-1n;l=b===1?0n:1n<<(B-1n)}}
+  switch(r){
+- case 'mul.natural':R=A+B;T=8n*bi(p);g=2n*(A*B+R);S=mn(a,b)===1?set(1n,bi(m)):set(R-1n,R);break;
++ case 'mul.natural':R=A+B;T=R+8n*bi(p);g=A*B+2n*R;S=mn(a,b)===1?set(1n,bi(m)):set(R-1n,R);break;
+  case 'divmod.zero':R=3n;T=0n;g=1n;c=3n;mode='pair';break;
+  case 'divmod.short':R=A+4n;T=8n*bi(p);g=R;c=R;mode='pair';break;
+- case 'divmod.funded':{let K=A-B+1n,F=B+1n;R=A+4n;T=F+8n*bi(p);g=2n*F+2n*K*(3n*F+1n)+2n*B+3n;S=b===1?interval(R,R):interval(mx(5n,A-B+4n),R);break}
++ case 'divmod.funded':{let K=A-B+1n,F=B+1n;R=A+4n;T=F+K+8n*bi(p);g=F+K*(F+1n)+B+R;S=b===1?interval(R,R):interval(mx(5n,A-B+4n),R);break}
+  case 'shl.natural':R=A+u;p=bits(2n*(R+2n));T=4n*bi(p);g=B+1n+R;S=a>=2?interval(A+l,A+u):b===1?interval(1n,2n):point(1n,1n+l,1n+u);break;
+  case 'shr.natural':far=b>bits(A);R=far?1n:mx(1n,A-l);p=bits(2n*(A+2n));T=4n*bi(p);g=far?1n:B+R;S=far?interval(1n,1n):interval(mx(1n,A-u),mx(1n,A-l));break;
+  case 'and.natural':R=bi(mn(a,b));T=4n*bi(p);g=R+1n;S=a===b?set(A):interval(1n,R);break;
+@@ -46,8 +46,8 @@
+ }
+ function ranges(op,x,y,c,row,pass,q){let a=h(x),b=h(y),s=[];let put=(position,first,last,sweep)=>s.push({position,first,last,sweep,reference:[x,y][position-1].ref});
+  if(row.endsWith('wrong-kind')||row==='divmod.zero')return s;
+- if(op==='divmod'){if(row==='divmod.short'){if(pass==='stage')put(1,a-1,0,'remainder-emission')}else{put(1,a-1,0,'dividend');put(2,b-1,0,'compare');if(q>0n)put(2,0,b-1,'subtract')}return s}
+- if(op==='mul'){put(1,0,pass==='size'?a-1:mn(a,c)-1,'column');put(2,0,pass==='size'?b-1:mn(b,c)-1,'column')}
++ if(op==='divmod'){if(row==='divmod.short'){if(pass==='stage')put(1,a-1,0,'remainder-emission')}else if(pass==='size'){put(1,a-1,0,'dividend');put(2,0,b-1,'divisor')}return s}
++ if(op==='mul'&&pass==='size'){put(1,0,a-1,'column');put(2,0,b-1,'column')}
+  if(op==='shl'){if(pass==='size'){put(2,b-1,0,'amount');if(a===1)put(1,0,0,'zero-test')}else if(x.v>0n)put(1,0,a-1,'copy')}
+  if(op==='shr'){if(pass==='size'){if(b<=bits(bi(a)))put(2,b-1,0,'amount')}else if(y.v<bi(a))put(1,Number(y.v),a-1,'copy')}
+  if(['and','or','xor'].includes(op)){let t=op==='and'?mn(a,b):mx(a,b);for(let j=1;j<=2;j++){let v=[a,b][j-1];if(pass==='size'){if(mn(t,v)>=c)put(j,mn(t,v)-1,c-1,'column')}else put(j,0,mn(c,v)-1,'column')}}
