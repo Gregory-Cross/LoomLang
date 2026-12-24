@@ -13,7 +13,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
-CAT_SHA = '40fe8abf0b80bcde60458f4d042e367717eb3685d198dd5f8883d4e380a5013d'
+CAT_SHA = '5120a34ed759a4d80b2ee9fbf2c93b2fe481eafdebe836e23c563625ba2367ae'
 MAX_INPUT = 8_000_000
 MAX_STDOUT = 64 * 1024 * 1024
 MAX_STDERR = 1 * 1024 * 1024
@@ -130,6 +130,22 @@ def adapt(kind, data):
     # is checked against the actual expanded result, not a formed reference.
     if kind == 'value':
         return nest(data), None
+    if kind == 'table':
+        # A position becomes its digits in base 4, highest first, as a chain of cases: way.0 ends it, way.1 to way.4 name a branch.
+        require(type(data) is list and len(data) == 3, 'expected [places, changes, reads]')
+        n, changes, reads = nat(data[0]), mat(data[1]), vec(data[2])
+        require(n >= 1 and all(len(c) == 2 and c[0] < n for c in changes) and all(q < n for q in reads), 'a position must be below the number of places')
+        levels = 0
+        while 4 ** levels < n: levels += 1
+        def way(i):
+            w = tag('way', 0)
+            for _ in range(levels): i, digit = divmod(i, 4); w = tag('way', digit + 1, w)
+            return w
+        def chain(rows):
+            rest = tag('list', 0)
+            for r in reversed(rows): rest = tag('list', 1, (*r, rest))
+            return rest
+        return (levels, chain([(way(i), v) for i, v in changes]), chain([(way(q),) for q in reads])), None
     obj(data, 'question evidence')
     q, e = data['question'], data['evidence']
     if kind == 'prime':

@@ -45,8 +45,9 @@ def online(plan):
     """Does the plan name the development mode? A missing frozen answer never selects it, and a present one excludes it."""
     if "a1" not in plan:
         return False
+    from a1_emit import LONG
     named = [plan[part].get("answer") for part in ("a1", "g2")]
-    if named == [None, None]:
+    if named in ([None, None], [LONG, LONG]):
         return False
     agree(named, [ONLINE, ONLINE], "development answer in both parts of the plan")
     agree([key for part in ("a1", "g2") for key in FROZEN if key in plan[part]], [], "frozen fields in a development plan")
@@ -61,7 +62,7 @@ def edition(plan):
     agree(manifest["edition"], "M2-live-2" if "a1" in plan else "M2-live-1", "G2 live edition")
     if "a1" in plan:
         from a1_bundle import finish
-        from a1_emit import digest as a1_digest, expectations
+        from a1_emit import LONG, digest as a1_digest, expectations
         spec = plan["a1"]
         unfrozen = online(plan)
         if not unfrozen:
@@ -75,7 +76,8 @@ def edition(plan):
         agree(spec["observer"], g["observer"], "A1 observer")
         if not unfrozen:
             agree(spec["expected"], g["expected"], "A1 expected stream")
-            agree(a1_digest(checked_file(spec["expected"])), spec["expected"]["sha256"], "A1 expected stream bytes")
+            if spec.get("answer") != LONG:  # a long row names its stream and has no file of it
+                agree(a1_digest(checked_file(spec["expected"])), spec["expected"]["sha256"], "A1 expected stream bytes")
     else:
         agree(manifest["mapping"], MAPPING, "G2 non-author mapping")
         agree(manifest["archive"], ARCHIVE, "G2 M1 archive")

@@ -283,6 +283,12 @@ case("a tuple with a bare none in it, printed",
      start({"d": plain(["p"], "t", t=["tuple", ["a", "c"]], a=["local", "d.p"], c=["case_of", "s", "order", [], "a2"],
                        s=["local", "d.p"], a2=["literal", "v"])}), returned("⟨1,option.0(⟨⟩)⟩", 3 + 5, 3))
 
+# A name in a message must not be read as the message. Each of these stands in one of another kind.
+for name in ("walk", "the walk of the admitted roots", "the reserved roots have more than",
+             "program: the reserved roots have more than 100000 faults, each counted as often as it is reached at /pool/v",
+             "occurrence walk bound at ", "2 pre-entry faults", "analysis as a live primitive operand", "start document: "):
+    case(f"a missing site called {name}", start({"d": plain(["p"], "n", n=["length", name])}), refused("document"))
+
 # The bytes.
 case("white space around every token", start(), returned(1, 2),
      spelled=lambda d: b" \t\r\n" + re.sub(rb"[\[\]{},:]", rb"\n \g<0>\r\t", canonical(d)) + b" \t\r\n")

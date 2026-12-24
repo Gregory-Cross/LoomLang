@@ -36,7 +36,8 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
 |---|---|
 | `unknown member grnat at …` | Correct the spelling. |
 | `missing member grant at …` | Add it. [first.json](first.json) shows what it looks like. The next row is an exception. |
-| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. Correct the spelling of `profile` in `context`: it is `a3b-pair` or `a3a-pair`. |
+| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair`. |
+| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing in `context`, or empty. Write `a3b-pair` there. |
 | `this edition defines the label K0 only at …`, `… H0 only at …` | Put `"K0"` back at `canonical` and `"H0"` at `hash`, in `context`. |
 | `expected a natural at …` | Write a whole number without quotes. |
 | `expected a string at …` | A name in double quotes belongs here. An expression names a pool entry, never a number. |
@@ -46,6 +47,8 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
 | `two pool references hold one natural: …`, `… hold one value: …` | Two pool entries have the same value; the place shows the second. Remove it and use the other name. |
 | `admission to an unknown pool reference … at …` | The input isn't in the pool. Correct the name or add the entry. |
 | `literal outside the pool at …` | The same, for a `literal`. |
+| `the walk of the admitted roots reached its bound of 100000 entries at …` | The input and the literals are too large together, or what `builtin_pool` names is. Of the input and the literals an entry counts each time it is reached, so a small pool can do it too. The place is only where the count ended. |
+| `the reserved roots have more than 100000 faults, …` | Cases below the entries of `builtin_pool` have a wrong choice or a number that is too large. The place is only where the count ended: look for the wrong case below it. |
 
 ## Definitions and sites
 

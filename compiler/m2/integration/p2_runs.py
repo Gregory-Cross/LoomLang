@@ -22,7 +22,7 @@ A1_PROFILES = ("a1-add-pair", "b13-pair", "b2-pair", "b3-pair", "unknown-pair")
 E2_SUITES = ("E2-A2A", "E2-A2B")
 E2_PROFILES = ("a2-pair", "a2-tuple-pair")
 # Each table of E3 has one profile, and no row with another one.
-E3_SUITES = {"E3-A3A": "a3a-pair", "E3-A3B": "a3b-pair"}
+E3_SUITES = {"E3-A3A": "a3a-pair", "E3-A3B": "a3b-pair", "E3-A3A-LONG": "a3a-pair", "E3-A3B-LONG": "a3b-pair"}
 # Frozen rows of E2 whose start has another profile. The receiver has no way for them.
 OUTSIDE = {"TI07": "b2-pair", "gate-b4": "b4-pair", "gate-b8": "b8-pair", "grounds-5": "unregistered", "grounds-5b": "unregistered"}
 PLANT, C29A, NO_OFFER = "a planted image", "control 29a", "a row without a frozen offer"

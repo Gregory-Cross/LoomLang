@@ -234,8 +234,8 @@ let sink_pins = [
   (* probe_switch.ml current *) "c7f7c66e5af51d516e119eed34eeef65f5296c68aff79152f203deb6da7ddbc0";
   (* probe_switch.ml write *) "b547c68c6aab7cb2f0824e77cdd898481f7c9990d79b79b48cf1c89f4449fd0e";
   (* probe_switch.ml admission_step *) "fae1b6829e8e8d11473158e4e7f6668236807d3e40135b66b60922cf032d9094";
-  (* json.ml add_string *) "3b42537c38eb9e8b264b58a27884d06546ecdc642a57fb3a337bd2826adceb41";
-  (* json.ml check_names *) "525aacce8114fd8c4999425f43ebc4d14607fa09dcd72a62055e57c619abd56c";
+  (* json.ml add_string *) "d58e104fd185d62874ebd57ab6b6be41c82ff5a9bfb2c069d169cca1084e90e5";
+  (* json.ml check_names *) "3964338b748b4a83a54d9d411370bdedf0fc99eab049a0a65a5cf051e3cfb0a3";
   (* json.ml add_to_buffer *) "c49b2d9a95c6f601d672c0ae3b2035b064b28404f0b8b27181fcef81819371fb";
   (* nat.ml base_bits *) "83e2738217d37527e42fd2d08c8f1c7a340e53b0a715443d8f67f221e929c90a";
   (* nat.ml base *) "716755a6911b980e99ef9536086eb7f0a3032f1c52e4b06bf251ea8c95532be0";
@@ -249,7 +249,7 @@ let sink_pins = [
   (* nat.ml decode_decimal *) "b528e2560700018bfccd90e6d086245110548fc92b820fe4690c201285bf3471";
   (* nat.ml of_decimal *) "70484d04d3f66e07f24fdb3d80d4a31e64d37cf4afc6ff451c24e84256bc7cde";
   (* nat.ml divmod_small *) "3d2c6884b4632d0c3a69424969dacfeacf535d0a87d947f349f7b5e375072ab2";
-  (* nat.ml to_decimal *) "a305a5ec56ced17a01ffa61e7a39a9a45b14b64d0c71b56b26366a903c18e159"]
+  (* nat.ml to_decimal *) "9722357bae080c2b1fe220ec8ada0ec8e18d9493c778ca31cde2160d1bc2e1c8"]
 let pinned text = List.mem text helper_pins ||
   List.mem (Digest.BLAKE256.to_hex (Digest.BLAKE256.string text)) sink_pins
 (* Called after every unit's declarations are collected, since the sink

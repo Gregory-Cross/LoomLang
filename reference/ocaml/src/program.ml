@@ -247,6 +247,13 @@ let check_json = function
   | Condition n -> obj ["kind", str "condition"; "position", i (n + 1)]
   | Result_check -> obj ["kind", str "result"]
 
+(* The sites of a definition by name, for lookup alone: every walk, report and
+   record goes by the list. The names are distinct, since the reader refuses a
+   repeated member. A balanced tree and no hash table: no choice of names makes
+   it slow. *)
+module By_name = struct include Map.Make (String) end
+let index_sites sites = By_name.of_seq (List.to_seq sites)
+
 type ('b, 'c) definition = {
   name : string;
   parameters : string list;
@@ -255,6 +262,7 @@ type ('b, 'c) definition = {
   result_check : (string * (string * result_disposition) list) option;
   shape : shape;
   sites : (string * ('b, 'c) node) list;
+  site_index : ('b, 'c) node By_name.t;  (* [index_sites sites] *)
 }
 
 (* A catalogue entry: a natural, a tuple of pool references, or a case with
@@ -404,8 +412,12 @@ module Input = struct
   type t = { path : string; raw : Json.t }
 
   let path parent key =
-    let escape ch = match ch with '~' -> "~0" | '/' -> "~1" | _ -> String.make 1 ch in
-    parent ^ "/" ^ String.concat "" (List.map escape (List.of_seq (String.to_seq key)))
+    let escaped = Buffer.create (String.length key) in
+    String.iter (function
+      | '~' -> Buffer.add_string escaped "~0"
+      | '/' -> Buffer.add_string escaped "~1"
+      | c -> Buffer.add_char escaped c) key;
+    parent ^ "/" ^ Buffer.contents escaped
 
   let fail at fmt =
     Printf.ksprintf (fun message -> bad "%s at %s" message (if at = "" then "<document>" else at)) fmt
@@ -684,6 +696,11 @@ let node ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~oc
   | _ -> fail (path j.path "0") "unknown site form"
 
 
+(* A name of a profile that has no rows is still a start: the older routes read
+   it, and a complete one gets a report. If it ends in a message, that names some
+   fault of those routes, so the message also names the profile. *)
+let unknown_profile = ref ""
+
 let decode document =
   let doc =
     try {path = ""; raw = Json_in.parse (* probe only *)~observe:(fun path value -> pre_read "json-value" ["path",str path;"value",(match value with Json.Dict _ -> obj ["kind",str "object"] | Json.Arr _ -> obj ["kind",str "array"] | scalar -> scalar)]) (* end probe only *)document} with Json_in.Malformed m -> bad "start document: %s" m
@@ -718,6 +735,8 @@ let decode document =
          | Some (Json.Str profile) -> profile
          | _ -> "")
     | _ -> "" in
+  if tuple_name <> "" && rows tuple_name = [] then
+    unknown_profile := Printf.sprintf "; the profile \"%s\" is unknown, check its spelling" tuple_name;
   let tuple_mode = tuple_profile tuple_name in
   let e3_mode = e3 tuple_name in
   if e3_mode then begin
@@ -931,7 +950,7 @@ let decode document =
      { name; memberships; conditions; result_check;
       parameters = (_loom_order_42845_0);
       shape;
-      sites = (_loom_order_42845_1) })
+      sites = (_loom_order_42845_1); site_index = index_sites _loom_order_42845_1 })
   in
   let binary_natural j xs =
     let _, (width_input, (payload_input, ())) = unpack j three xs in
@@ -1147,10 +1166,12 @@ let first_callee s = match s.first_callee with
   | Some callee -> callee
   | None -> failwith "Program: a start that the document check has not seen"
 
+let with_sites d sites = { d with sites; site_index = index_sites sites }
+
 let site_node d occurrence =
   match (let _loom_ord4_59029_0 = (occurrence) in
-         let _loom_ord4_59029_1 = (d.sites) in
-         List.assoc_opt (_loom_ord4_59029_0) (_loom_ord4_59029_1)) with
+         let _loom_ord4_59029_1 = (d.site_index) in
+         By_name.find_opt (_loom_ord4_59029_0) (_loom_ord4_59029_1)) with
   | Some n -> n
   | None -> (let _loom_ord4_59096_0 = ((site_path d.name occurrence)) in
              let _loom_ord4_59096_1 = (d.name) in
@@ -1687,7 +1708,7 @@ let structure ~has_add s =
            (_loom_ord4_80671_1)))
          rules);
     let d = if (e3 s.profile || Option.is_none s.builtin_pool) then d else
-      {d with sites=List.filter (fun (site,_) -> Hashtbl.mem seen site) d.sites} in
+      with_sites d (List.filter (fun (site,_) -> Hashtbl.mem seen site) d.sites) in
     let expected = List.length d.sites in
     let count = Hashtbl.length seen in
     if ((* guard Int reached-site-count *)count (* compare *)<>(* with *) expected(* end guard *)) then begin
@@ -1696,8 +1717,8 @@ let structure ~has_add s =
        let _loom_ord4_81243_1 = (d.name) in
        fail (_loom_ord4_81243_0) "unreachable site in %s" (_loom_ord4_81243_1))
     end;
-    { d with sites =
-        List.map (fun (occurrence, n) ->
+    with_sites d
+        (List.map (fun (occurrence, n) ->
           occurrence,
           (match n with
            | Local _ -> Local (Hashtbl.find resolved occurrence)
@@ -1714,7 +1735,7 @@ let structure ~has_add s =
            | Case (choice, alternative, tag, payload) -> Case (choice, alternative, tag, payload)
            | Case_of (subject, choice, resolution, branches, otherwise) ->
              Case_of (subject, choice, resolution, branches, otherwise)))
-          d.sites })
+          d.sites))
     s.definitions
   in
   let resolved name =
@@ -2473,7 +2494,9 @@ let grounds ~has_add ~written s plans observer =
       let charge reserved r n =
         if reserved then begin
           reserved_total := min (walk_bound + 1) (!reserved_total + n);
-          if !reserved_total > walk_bound then excess r
+          if !reserved_total > walk_bound then
+            fail (Input.path "/pool" r)
+              "the reserved roots have more than %d faults, each counted as often as it is reached" walk_bound
         end;
         total := !total + n in
       let walk reserved root start =
@@ -2560,7 +2583,7 @@ let grounds ~has_add ~written s plans observer =
         let next = !total + n in
         if ((* guard Int reserved-ground-bound *)next (* compare *)>(* with *) walk_bound(* end guard *)) then
           fail (Input.path "/pool" r)
-            "the walk of the admitted roots reached its bound of %d entries" walk_bound;
+            "the reserved roots have more than %d faults, each counted as often as it is reached" walk_bound;
         total := next
       in
       let rec check builtin root path r =
@@ -7019,12 +7042,12 @@ let evaluate ~key ~observer document out =
     | Several count ->
       bad "the start has %d pre-entry faults; the pages fix no order among them, so no report is defined" count
   with Malformed m ->
-    prerr_endline ("program: " ^ m);
+    prerr_endline ("program: " ^ m ^ !unknown_profile);
     exit 2
 
 let main ~key ~observer document out =
   if !busy then invalid_arg "Program: reentry";
-  busy := true; strict_output := false;
+  busy := true; strict_output := false; unknown_profile := "";
   match evaluate ~key ~observer document out with
   | () -> busy := false
   | exception exn -> busy := false; raise exn

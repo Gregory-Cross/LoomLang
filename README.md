@@ -4,7 +4,7 @@ Loom is a small, unfinished language for exact computations. You give a run an a
 
 Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.
 
-It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, the project hasn't passed its own final checks, and any rule may still change.
+It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. Edition 3, one fixed set of rules and prices, is [frozen](compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. Everything outside a frozen edition may still change.
 
 ## Run something now
 
@@ -34,14 +34,14 @@ Eight short pages, in this order:
 4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
 5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
 6. [Edition 3 on one page](docs/start/SHEET.md): all expressions and prices, to look things up in.
-7. [A shelf of small programs](examples/README.md): 13 of them, from an addition to a certificate that a number is prime, each with its answers and prices.
+7. [A shelf of small programs](examples/README.md): 14 of them, from an addition to a certificate that a number is prime, each with its answers and prices.
 8. [A page for a language model](docs/start/MODEL.md): give it to a model, and let it write the program.
 
 ## Who made it
 
 Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
 
-The folders [playground](playground/README.md), [examples](examples/README.md) and [contrib](contrib/evaluator-rust/REPORT.md) are the exceptions: they are outside contributions, and the paragraph above does not speak for them.
+Apart from the two folders named below, the folders [playground](playground/README.md), [examples](examples/README.md) and [contrib](contrib/evaluator-rust/REPORT.md) are the exceptions: they are outside contributions, and the paragraph above does not speak for them. Two tools are described separately here. [contrib/record-diff](contrib/record-diff/README.md) finds the first difference between two records. [contrib/second-set](contrib/second-set/README.md) gives more tests for evaluators.
 
 ## What works today
 
@@ -51,7 +51,7 @@ The folders [playground](playground/README.md), [examples](examples/README.md) a
 | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
 | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
 | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
-| Specification ([docs/spec](docs/spec/README.md)) and [edition 3](compiler/m2/editions/E3/EDITION.md) | Drafts. |
+| Specification ([docs/spec](docs/spec/README.md)) and [edition 3](compiler/m2/editions/E3/EDITION.md) | Edition 3 is [frozen](compiler/m2/editions/E3/FREEZE.md) since 2026-12-23. The rest are drafts. |
 | Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of edition 3, written in Lean, comes with proofs about that text ([reference/lean/E3](reference/lean/E3/README.md)). They say nothing about the code of the evaluator or the compiler. |
 
 **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.

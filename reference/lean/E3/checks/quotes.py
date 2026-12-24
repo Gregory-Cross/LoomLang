@@ -2,7 +2,7 @@
 """Check 1: every quotation of this folder stands in its page.
 
 A quotation is written SOURCE, the path of the page from the root of the repository, a colon, and the sentence in
-straight quotes. White space is not compared. Exit 1 if a sentence is not in its page, or if a mark can't be read."""
+straight quotes. White space is not compared; in a .json page there may be more or less of it between the signs. Exit 1 if a sentence is not in its page, or if a mark can't be read."""
 import re, sys
 from pathlib import Path
 
@@ -12,7 +12,9 @@ MARK = re.compile(r'SOURCE [\w./-]+\.\w+:')
 QUOTE = re.compile(r'SOURCE ([\w./-]+\.\w+): "(.*?)"[ \t]*(?=$|-/)', re.S | re.M)
 
 
-def squeeze(text):
+def squeeze(text, page=""):
+    if page.endswith(".json"):                                  # none outside the texts of the document
+        return re.sub(r'("(?:[^"\\]|\\.)*")|\s+', r"\1", text)
     return " ".join(text.split())
 
 
@@ -30,8 +32,8 @@ def main():
         for page, sentence in found:
             if page not in pages:
                 path = ROOT / page
-                pages[page] = squeeze(path.read_text(encoding="utf-8")) if path.is_file() else ""
-            if squeeze(sentence) and squeeze(sentence) in pages[page]:
+                pages[page] = squeeze(path.read_text(encoding="utf-8"), page) if path.is_file() else ""
+            if squeeze(sentence, page) and squeeze(sentence, page) in pages[page]:
                 good += 1
             else:
                 bad += 1

@@ -4,7 +4,7 @@ with what the pages print. The clone is made from this repository as it stands o
 Not looked at: the browser, and the "Try" lines of the shelf. usage: python3 docs/start/check_pages.py"""
 import json, pathlib, re, shutil, subprocess, sys, tempfile
 REPO = pathlib.Path(__file__).resolve().parents[2]
-PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
+PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "LONG-LOOPS", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
 PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
 text = {p: (REPO / p).read_text(encoding="utf-8") for p in PAGES}
 good, bad = 0, []
@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for kind, block in blocks:
             if kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
             elif kind == "json" and '"batch"' in block:
-                (here / "my.json").write_text(block, encoding="utf-8"); said("⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
+                (here / "my.json").write_text(block, encoding="utf-8"); said("Result: 6" if page.endswith("LONG-LOOPS.md") else "⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
             elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
                 if page.endswith("WRITE.md"): out = start("docs/start/first.json", x=12)
                 check(block.strip() in out, page, block, out)

@@ -169,8 +169,11 @@ let divmod_small (x : t) d =
   (normalize q, !rem)
 
 let to_decimal (x : t) =
-  if Array.length x = 0 then "0"
-  else begin
+  match x with
+  | [||] -> "0"
+  | [|low|] -> string_of_int low
+  | [|low; high|] -> string_of_int ((high lsl base_bits) lor low)  (* below 2^60 *)
+  | _ -> begin
     let chunks = ref [] and cur = ref x in
     while Array.length !cur > 0 do
       let q, r = divmod_small !cur 1_000_000_000 in

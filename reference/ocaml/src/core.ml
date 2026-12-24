@@ -207,7 +207,9 @@ let install v h site publication prepare =
         remaining = (Nat.sub_trunc grant_w next_w, Nat.sub_trunc grant_c next_c);
         total = (next_w, next_c);
         latest = (w, c);
-        reversed_entries = (site, record) :: before.ledger.reversed_entries
+        (* A strict account keeps its last entry alone, so a long run needs no
+           more room. Nobody asks it for [prefix] or [records]. *)
+        reversed_entries = (site, record) :: (if a.strict_stop then [] else before.ledger.reversed_entries)
       } in
       { ledger; publication; status = Idle }
     with exn ->
