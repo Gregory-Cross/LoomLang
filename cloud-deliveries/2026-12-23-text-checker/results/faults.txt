@@ -1,0 +1,73 @@
+REFUSE  wrong place: a read takes the other parameter | row 28 reads another cell than its binder's | runs of 40: record 20
+REFUSE  wrong place: a read takes a let's cell, not the parameter's | row 5 reads another cell than its binder's | runs of 40: record 20
+REFUSE  wrong place: right cell, but said to be a parameter | line 40: '{"a1","d.a1",NULL,LOCAL,0,0,9,1,"d",NULL,0,1,6,NULL,NULL,0,0,0,NULL,NULL},' in place of '{"a1","d.a1 | runs of 40: record 22
+REFUSE  wrong place: a result goes into a full cell | line 162: cell 5 of f still holds a value | runs of 40: fault after a wrong record 30, record 2
+REFUSE  wrong place: a result goes into the cell of a variable | line 203: cell 1 of d still holds a value | runs of 40: fault 20, held 2
+REFUSE  wrong place: the function returns another cell | line 130: 'if(!a1_return(r,&f,1)) goto stop;' in place of 'if(!a1_return(r,&f,10)) goto stop;' | runs of 40: fault 16
+REFUSE  wrong place: the root moves another cell | line 228: 'if(!a1_move(r,&f,0)) goto stop;' in place of 'if(!a1_move(r,&f,17)) goto stop;' | runs of 40: fault 14
+REFUSE  wrong place: a parameter is received from the other place | line 105: 'if(!a1_receive(r,&f,0,pass+1)) return false;' in place of 'if(!a1_receive(r,&f,0,pass+0)) return fa | runs of 40: record 18
+REFUSE  wrong place: an argument is copied from another cell | line 205: '{ cell pass[2]={frame[8],frame[7]};' in place of '{ cell pass[2]={frame[8],frame[9]};' | runs of 40: fault 20
+REFUSE  wrong place: the branch's variable stands elsewhere than its reads look | row 33 reads another cell than its binder's | runs of 40: fault 20
+REFUSE  exchanged: two reads | line 190: 'if(!a1_step(r,&f,2)) goto stop;' in place of 'if(!a1_step(r,&f,1)) goto stop;' | runs of 40: record 38
+REFUSE  exchanged: two operands in the table of children | table args_23, needed 21,22 | runs of 40: fault 40
+REFUSE  exchanged: two arguments in the array | line 193: '{ cell pass[2]={frame[4],frame[3]};' in place of '{ cell pass[2]={frame[3],frame[4]};' | runs of 40: record 34
+REFUSE  exchanged: the two fields of a primitive | line 221: 'if(!a1_step(r,&f,15)) goto stop;' in place of 'if(!a1_step(r,&f,14)) goto stop;' | runs of 40: fault 16
+REFUSE  exchanged: two whole arguments | line 157: 'if(!a1_step(r,&f,24)) goto stop;' in place of 'if(!a1_step(r,&f,21)) goto stop;' | runs of 40: record 32
+REFUSE  exchanged: a read before the let is bound | line 198: 'if(!a1_step(r,&f,4)) goto stop;' in place of 'if(!a1_bind(r,&f,17)) goto stop;' | runs of 40: fault 22
+REFUSE  exchanged: the set opens after the first argument | line 201: 'if(!a1_step(r,&f,6)) goto stop;' in place of 'if(!a1_open(r,&f,8)) goto stop;' | runs of 40: fault 22
+REFUSE  exchanged: the analysis starts after its subject | line 112: 'if(!a1_step(r,&f,32)) goto stop;' in place of 'if(!a1_enter(r,&f,39)) goto stop;' | runs of 40: record 20
+REFUSE  too early: an operand before its step | line 159: 'if(!a1_release(r,&f,4,false)) return false;' in place of 'if(!a1_step(r,&f,23)) goto stop;' | runs of 40: fault 32
+REFUSE  too early: the let's variable before its last read | line 202: 'if(!a1_release(r,&f,1,false)) return M1_INVALID;' in place of 'if(!a1_step(r,&f,6)) goto stop;' | runs of 40: fault 22
+REFUSE  too early: a waiting operand, seen only by the lists of what waits | line 201: 'if(!a1_release(r,&f,6,false)) return M1_INVALID;' in place of 'if(!a1_open(r,&f,8)) goto stop;' | runs of 40: fault 22
+REFUSE  too early: a parameter before the result has left | line 176: 'if(!a1_release(r,&f,1,false)) return false;' in place of 'if(!a1_return(r,&f,9)) goto stop;' | runs of 40: NO RUN SHOWS IT
+REFUSE  too early: the branch's variable before the difference | line 122: 'if(!a1_release(r,&f,3,false)) return false;' in place of 'if(!a1_step(r,&f,37)) goto stop;' | runs of 40: NO RUN SHOWS IT
+REFUSE  too late: an operand after the next step | line 218: 'if(!a1_step(r,&f,13)) goto stop;' in place of 'if(!a1_release(r,&f,13,false)) return M1_INVALID;' | runs of 40: NO RUN SHOWS IT
+REFUSE  too late: the let's variable after the result has moved | line 227: 'if(!a1_move(r,&f,17)) goto stop;' in place of 'if(!a1_release(r,&f,1,false)) return M1_INVALID;' | runs of 40: NO RUN SHOWS IT
+REFUSE  too late: never: an operand | line 224: 'if(!a1_release(r,&f,14,false)) return M1_INVALID;' in place of 'if(!a1_release(r,&f,16,false)) retu | runs of 40: held 14
+REFUSE  too late: never: a parameter | line 132: 'return true;' in place of 'if(!a1_release(r,&f,0,false)) return false;' | runs of 40: held 16
+REFUSE  too late: never: a parameter at the jump | line 170: 'if(!a1_jump(r,&f,27)) goto stop;' in place of 'if(!a1_release(r,&f,0,false)) return false;' | runs of 40: held 28, fault 2
+REFUSE  too late: never: the last value of the run | line 231: 'return M1_DONE;' in place of 'if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;' | runs of 40: held 14
+REFUSE  twice: an operand | line 223: 'if(!a1_release(r,&f,15,false)) return M1_INVALID;' in place of 'if(!a1_step(r,&f,15)) goto stop;' | runs of 40: fault 16
+REFUSE  twice: a let's variable | line 228: 'if(!a1_release(r,&f,1,false)) return M1_INVALID;' in place of 'if(!a1_move(r,&f,17)) goto stop;' | runs of 40: fault 14
+REFUSE  twice: a step: paid two times | line 201: 'if(!a1_step(r,&f,5)) goto stop;' in place of 'if(!a1_open(r,&f,8)) goto stop;' | runs of 40: record 22
+REFUSE  twice: an operand let go as if a stop had come | line 223: 'if(!a1_release(r,&f,15,true)) return M1_INVALID;' in place of 'if(!a1_step(r,&f,15)) goto stop;' | runs of 40: NO RUN SHOWS IT
+REFUSE  wrong price: a sum said to be a difference | line 62: '{"more","f.more",NULL,SUB,0,0,27,2,"f",NULL,2,0,8,args_26,NULL,0,0,0,NULL,NULL},' in place of '{"mor | runs of 40: record 32
+REFUSE  wrong price: a get said to be a compare | line 48: '{"ge","d.ge",NULL,COMPARE,0,0,15,1,"d",NULL,2,0,14,args_12,NULL,0,0,0,NULL,NULL},' in place of '{"ge | runs of 40: record 16
+REFUSE  wrong price: a tuple with one field less | table args_9, needed 4,5,8 | runs of 40: fault 40
+REFUSE  wrong price: the arity of the tuple | line 45: '{"t","d.t",NULL,TUPLE,0,0,16,1,"d",NULL,2,0,11,args_9,NULL,0,0,0,NULL,NULL},' in place of '{"t","d.t | runs of 40: fault 40
+REFUSE  wrong price: a case said to be a tuple | line 67: '{"q","g.q",NULL,TUPLE,0,0,40,1,"g",NULL,1,0,5,args_31,NULL,0,0,0,NULL,NULL},' in place of '{"q","g.q | runs of 40: record 20
+REFUSE  wrong price: a step left out: not paid at all | line 216: 'if(!a1_step(r,&f,12)) goto stop;' in place of 'if(!a1_step(r,&f,11)) goto stop;' | runs of 40: fault 16
+REFUSE  after the act: a call is paid when it is over | line 192: '{ cell pass[2]={frame[3],frame[4]};' in place of 'if(!a1_step(r,&f,3)) goto stop;' | runs of 40: fault after a wrong record 22, record 14
+REFUSE  after the act: a call of itself is paid after the jump's releases | line 167: 'if(!a1_release(r,&f,2,false)) return false;' in place of 'if(!a1_tail(r,&f,27)) goto stop;' | runs of 40: NO RUN SHOWS IT
+REFUSE  after the act: the entry is paid after the first read | line 188: 'if(!a1_open(r,&f,3)) goto stop;' in place of 'if(!a1_step(r,&f,0)) goto stop;' | runs of 40: fault 40
+REFUSE  branch: the two paths change places | line 115: 'if(b==1) {' in place of 'if(b==0) {' | runs of 40: fault 20
+REFUSE  branch: the else gets the number of the way without a path | line 126: '} else if(b==2) {' in place of '} else if(b==1) {' | runs of 40: NO RUN SHOWS IT
+REFUSE  branch: the else runs always | line 173: '} else {' in place of '} else if(b==1) {' | runs of 40: record 2
+REFUSE  branch: the bodies of two paths change places | table args_29, needed 20,27,28 | runs of 40: fault 40
+REFUSE  branch: the branch asks for another number | table arms_29, needed {2,2,"f.an.b0"} | runs of 40: record 34
+REFUSE  branch: the analysis asks for another choice | line 75: '{"an","g.an",NULL,ANALYSIS,0,0,40,2,"g",NULL,3,0,10,args_39,NULL,0,2,1,arms_39,NULL},' in place of ' | runs of 40: record 20
+REFUSE  constant: another literal | line 47: '{"ix","d.ix","one",LITERAL,0,0,12,2,"d",NULL,0,0,13,NULL,NULL,0,0,0,NULL,NULL},' in place of '{"ix", | runs of 40: record 16
+REFUSE  constant: a case with another number | line 67: '{"q","g.q",NULL,CASE,0,0,40,1,"g",NULL,1,0,5,args_31,NULL,0,3,0,NULL,NULL},' in place of '{"q","g.q" | runs of 40: record 20
+REFUSE  constant: the count of a declared choice | table choices, needed {"option","2"},{"order","3"},{"truth","2"},{"a","2"},{NULL,NULL} | runs of 40: record 40
+REFUSE  constant: the order of the literals | table written, needed 2,11,19,22,0 | runs of 40: NO RUN SHOWS IT
+REFUSE  constant: a name in the record | line 73: '{"su","g.us",NULL,SUB,0,0,39,2,"g",NULL,2,0,10,args_37,NULL,0,0,0,NULL,NULL},' in place of '{"su","g | runs of 40: record 20
+REFUSE  constant: the digest of the program | line 79: 'static const image program={"18c97f75ff92891bd97154b4a7ca7a83d5442c94ad15529db7703baf34878f99","\\14 | runs of 40: fault 40
+REFUSE  wrong definition: the function of another definition | root calls definition_2, which is not f | runs of 40: record 36
+REFUSE  wrong definition: the name of another definition | line 39: '{"cf","d.cf",NULL,CALL,0,0,17,1,"d","g",2,0,5,args_3,formals_1,0,0,0,NULL,NULL},' in place of '{"cf" | runs of 40: record 38
+REFUSE  wrong definition: the parameters of another definition | formals of row 8 | runs of 40: record 36
+REFUSE  wrong definition: a call under the number of another call | line 209: the call of g | runs of 40: fault after a wrong record 16, record 4
+REFUSE  no check: a step | line 203: 'a1_step(r,&f,7);' in place of 'if(!a1_step(r,&f,7)) goto stop;' | runs of 40: fault at a cut 1
+REFUSE  no check: a call | line 209: the call of g | runs of 40: fault 4
+REFUSE  no check: a select | line 114: 'b=a1_select(r,&f,39);' in place of 'b=a1_select(r,&f,39); if(b<0) goto stop;' | runs of 40: NO RUN SHOWS IT
+REFUSE  no check: a step that goes on | line 162: 'if(!a1_step(r,&f,24)) goto body;' in place of 'if(!a1_step(r,&f,24)) goto stop;' | runs of 40: record at a cut 3
+REFUSE  no check: a stop writes no last line | line 238: 'return M1_DONE;' in place of 'return a1_project(r)?M1_DONE:M1_INCOMPLETE;' | runs of 40: record is a prefix 26
+REFUSE  no check: a stop leaves a cell | line 235: 'for(size_t i=17;i-->0;) if(!a1_release(r,&f,i,true)) return M1_INVALID;' in place of 'for(size_t i= | runs of 40: NO RUN SHOWS IT
+REFUSE  no check: a stop returns yes | line 184: 'return true;' in place of 'return false;' | runs of 40: fault 14
+REFUSE  loop: a call of itself takes a frame | line 167: 'if(!a1_step(r,&f,27)) goto stop;' in place of 'if(!a1_tail(r,&f,27)) goto stop;' | runs of 40: fault 2
+REFUSE  loop: the jump goes to the second line of the body | line 147: 'if(!a1_enter(r,&f,29)) goto stop;' in place of 'body:' | runs of 40: fault after a wrong record 28, record 2
+REFUSE  loop: a step with the level's test in place of the call in last place | line 167: 'if(!a1_step(r,&f,27)) goto stop;' in place of 'if(!a1_tail(r,&f,27)) goto stop;' | runs of 40: NO RUN SHOWS IT
+REFUSE  table: one ticket too few (10) | table tickets: 10 places, 11 needed | runs of 40: fault 18
+REFUSE  table: one place too few for arguments (1) | table positions: 1 places, 2 needed | runs of 40: fault 38
+REFUSE  table: the copies of an operand are two sites | table first, needed 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29, | runs of 40: record 20
+REFUSE  table: a frame that is one cell too small | line 136: 'for(size_t i=11;i-->0;) if(!a1_release(r,&f,i,true)) return false;' in place of 'for(size_t i=10;i- | runs of 40: fault 20
+72 faults, 72 refused, 61 seen by a run
