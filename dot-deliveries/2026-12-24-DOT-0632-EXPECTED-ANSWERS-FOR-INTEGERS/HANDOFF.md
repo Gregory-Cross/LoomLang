@@ -1,0 +1,4 @@
+PARTIAL — two candidate integer pages, 120 hand cases/124 alternative-specific answers, independent page-only computed agreement, 124/124 model, 13/13 isolated plants, 20/20 paper-price sums; no adopted edition or signed evaluator. Second forecast is independent Python transcription, not a wholly handwritten second list. See REPORT.md, source standing, frozen R0s and both forecasts, mended pages, decision sheet and command logs.
+
+Lessons: “shorter source” doesn't necessarily mean cheaper signed execution when Nat→Int conversions and explicit sign cells have real cost; decide zero division and price separately.
+New ideas: Use shortest-walk's potential inequality as the first mixed-kind trial, with explicit sign evidence and both ordinary/linked-exact observers; next try a sign-aware tightened division tariff only after a bounded quote/evidence proof.
