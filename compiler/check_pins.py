@@ -487,6 +487,11 @@ def check(root, limit, selected):
     if len(rows) != 24:
         raise ValueError("review changed declaration-slice table")
     classify(gate, "guard_tree", rows, "BLAKE2b-256 of declaration slices")
+    later = root / "reference/lean/E4/checks/later.py"
+    found = HEX.findall(read(later).decode())
+    if len(found) != 1:
+        raise ValueError("expected one evaluator digest in later.py")
+    pin(later, "evaluator", found[0], ref / "src/program.ml")
     if set(selected) != supplied:
         raise ValueError("unused selected input")
     for path, counts in sorted(pending.items()):

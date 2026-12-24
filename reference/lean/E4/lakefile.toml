@@ -1,0 +1,33 @@
+name = "loomE4"
+defaultTargets = ["LoomE4", "e4run"]
+
+[[require]]
+name = "loomE3"
+path = "../E3"
+
+[[input_dir]]
+name = "text3"
+path = "../E3/LoomE3"
+text = true
+
+[[input_file]]
+name = "main3"
+path = "../E3/Main.lean"
+text = true
+
+[[lean_lib]]
+name = "Borrow"
+
+[[lean_lib]]
+name = "LoomE4"
+needs = ["text3"]
+
+[[lean_exe]]
+name = "e4run"
+root = "E4run"
+needs = ["text3", "main3"]
+
+[[lean_exe]]
+name = "whole"
+root = "Whole"
+supportInterpreter = true

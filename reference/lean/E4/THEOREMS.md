@@ -1,0 +1,86 @@
+# The theorems of edition 4 in words
+
+[README.md](README.md) explains *value*, *width*, *place*, *event*, *price*, *allowance*, *refused*, *interrupted* and *name*. Pairs (work, construction) are compared part by part: an allowance *covers* a price if it is at least as large in both.
+
+All statements hold for all programs, inputs and allowances. They hold with an interruption too. If a statement compares two runs, both have the same interruption or both have none. Every proof rests on Lean's three axioms at most. In brackets stands the name of the theorem and its file in `LoomE4/`. Theorems that come unchanged from edition 3 are only listed; [its THEOREMS.md](../E3/THEOREMS.md) explains them, with `LoomE3` in place of `LoomE4`.
+
+## 1. Runs and prices
+
+1. **A run has exactly one end** (`run_exactly_one`, `Total`). For every program, input and allowance the run ends, and in one way only.
+2. **The price doesn't depend on the allowance** (`price_independent`, `Allowance`). If a program finishes on an input with two allowances, both runs have the same events in the same order, the same result and the same price. *Finishes* means that it returns, or fails because no case fits.
+3. **A larger allowance** (`larger_allowance`, `Allowance`; `refused_agrees`, `Refused`). If a run finished, the run with a larger allowance is the same. If a run was refused, it is the beginning of the run with the larger allowance.
+4. **When a run finishes** (`finishes_iff_covers`, `Allowance`). If a program finishes on an input with some allowance, let p be the price of that run. Then with an allowance k it finishes if and only if k covers p. If there is no allowance with which it finishes, it has no price on this input.
+5. **The account** (`account`, `Allowance`). Allowance = sum of the prices paid + what is left.
+
+These five stand word for word as in edition 3. Their proofs are run again for the larger language.
+
+## 2. What the seven operations give
+
+x and y are the operands, a and b their widths, m the larger width.
+
+6. **The division is right** (`divmod_right`, `Width`). x = y·q + r. If y > 0, then r < y, and no other pair (q, r) satisfies both. If y = 0, then q = 0 and r = x.
+7. **The other six** are defined by Lean's own operations on naturals: x·y, x·2^y, ⌊x/2^y⌋, and `and`, `or`, `xor` of the digits. There is nothing to prove about their values.
+8. **Rules for programs** (`computes_mul`, `computes_divmod`, `computes_shl`, `computes_shr`, `computes_and`, `computes_or`, `computes_xor`, `Rules`). If one expression gives x at the price p and another gives y at the price q, then the operation on both gives its value at the price p + q + its own price.
+
+## 3. What they cost
+
+9. **Construction is the width of the result**, for the six operations that give one number. Three widths have a formula: `or` always gives width m (`or_width`), x·2^y has width a + y if x > 0, and 1 if x = 0 (`shl_width`), and ⌊x/2^y⌋ has width max(1, a − y) (`shr_width`). For `and`, `xor`, the product and both shifts there are two bounds that depend on a and b alone, and the width lies between them (`and_range`, `xor_range`, `mul_range`, `shl_range`, `shr_range`).
+10. **The bounds occur** (`andLo_attained` and the others whose names end in `_attained`, `Width`). For any two widths there are operands for which the lower bound is reached, and others for the upper one. For a left shift the number shifted is not 0 in either case (`shl_attained`).
+11. **The construction of a division** (`divmod_cons`). It is 3 plus the widths of q and r if y > 0, and 3 if y = 0.
+12. **Which constructions a division can have, exactly** (`div_exact`, `DivisionRange`). Let a ≥ b ≥ 2. For x of width a and y of width b, the numbers 3 + width(q) + width(r) that occur are all the numbers from max(5, a − b + 4) to a + 4, with one exception: for a = 3 and b = 2 the number 7 doesn't occur. For b = 1, that is y = 1, the number is always a + 4. A division that is refused for work shows the two bounds max(5, a − b + 4) and a + 4, or a + 4 twice if b = 1. `divmod_attained`: both bounds occur, again with the exception of 7.
+13. **R + 1 steps are enough for `and`, `or`, `xor`** (`bitwise_steps_enough`, `Steps`). Let R be the room that is paid for the result: min(a, b) for `and`, m for `or` and `xor`. Let c be the width of the result. Go down from place R − 1 to the first digit 1 of the result, or to place 0 if there is none; this way ends at place c − 1. Then go up through the places 0, …, c − 1. Both ways together visit R + 1 places. The digits on the second way, each times its power of two, add up to the result.
+14. **R steps are enough for a division with a < b** (`short_steps_enough`, `Steps`). The steps: for each place of x from a − 1 down to 0, read this digit and write it as a digit of the remainder; write the digit 0 of the quotient; write the three parts of the pair. These are a + 4 = R steps, all different. The digits written for the remainder give x mod y, and x/y is 0. The number of steps is also the construction that is paid. The work is a + b + R + T + the number of steps, with the working space T of README.md.
+15. **The steps of a division with a ≥ b** (`LongDivision.division_steps`). Let B = b + 1 and K = a − b + 1. The list `schedule a b` depends on a and b alone. A machine has a buffer and a store, with a digit at each place, and carries the actions of the list out one after the other. An action reads at most one digit of x and at most one of y, and it reads and writes at most one place of the buffer or of the store. For all x and all y > 0 with a ≥ b, and whatever is in buffer and store at the start:
+    - the first part of the list, the *size pass*, leaves the digits of ⌊x/y⌋ in the store and those of x mod y in the buffer, and finds both widths (`size_pass_keeps`). The second part, the *emission*, reads no digit of x or y and only copies (`emission_copies`). It forms exactly the digits of both numbers, then the three parts of the pair. So as many cells are formed as construction is paid;
+    - the list has B + K(B + 1) + b + R entries, R of them in the emission, and the work is a + b + R + T and these, with T = B + K + 8p;
+    - no action has a buffer place above b or a store place above K − 1 (`schedule_spots`), and an action changes no place but its own (`step_one_place`). After the load and after each round the number in the buffer, read with place b as −2^b, is at least −y and below y (`buffer_enough`);
+    - the size pass reads every digit of x once, from the top. Each round reads every digit of y once, from the bottom, and so does the last sweep if the sign is 1 (`schedule_reads`).
+16. **The steps of a product** (`LongProduct.product_steps`). Let R = a + b. The list has ab + 2R entries: for each digit of x and each digit of y one that adds their product to the sum of a column, R that each close a column, and R copies. An action reads at most one digit of x and one of y and one place of the store. For all x and y: after the size pass the store has the digits of xy (`size_pass_keeps`), the emission only copies them (`emission_copies`), and exactly the digits of xy are formed. The sum of a column is at most 2a and below 2^p (`sum_small`). The work is a + b + R + T and the number of steps, with T = R + 8p.
+17. **Left shifts, cheap and dear.**
+    - 0 shifted left by any y gives 0, and the price is always (b + 15, 1) (`shl_zero`, `Width`).
+    - Some shifts of a number above 0 are too dear, and this shows before the price is computed (`shl_certified`, `Width`). Let W be the work that is left. If x > 0 and b ≥ width(W) + 2, then the price of the shift has more work than W.
+    - A refusal of this kind is called a *certified stop*. If a run ends in one, the number that was to be shifted is not 0, and the work asked for is above 2^(b − 1), which is above W (`certified_stop`, `Refused`).
+
+## 4. Which digits are read
+
+For each operation the page of edition 4 names the places of the operands at which it reads digits, as ranges. The definition is `digits`, in the file `Digits`.
+
+18. **The ranges lie inside the operands** (`digits_inside`). For an operand of width a only places from 0 to a − 1 are named.
+19. **They are enough** (`digits_enough`). Take operands x, y and others x′, y′, where x and x′ have the same width, and y and y′ too. Suppose that x is 0 if and only if x′ is, and y if and only if y′ is. If x, y have the same digits as x′, y′ in all ranges that are named for x, y, then the operation has the same price, the same bounds (items 9 and 12) and the same value on both pairs. One value is excepted: ⟨0, x⟩ of a division by zero contains x itself, although no digit of x is read.
+
+## 5. Names, and what a value costs
+
+An event *forms* a value if it makes a new one. An operation on two numbers forms its result. A division by a positive number forms three values. A division by zero forms only the pair: its 0 and its x were there before and keep their names.
+
+20. **The k-th value formed has the name k** (`kth_value_formed`, `Names/Paid`). List the values in the order in which they are formed, within a division quotient, remainder, pair.
+21. **A division by a positive number** (`division_event`, `Names/Paid`). If m values were formed before it, the quotient has the name m + 1, the remainder m + 2 and the pair m + 3.
+22. **How many values are formed** (`counter_counts`, `Names/Count`). A run keeps the name that the next value will get, 1 at the start. At the end it is 1 plus the number of values formed.
+23. **Construction is what the values cost** (`construction_is_cost`, `Names/Paid`). The cost of a value is that of README.md: a number its width, a tuple 1 and another 1 for each field, a marked value 2, without the cost of what is inside. Every event pays as construction exactly the cost of what it forms.
+A run *holds* a value at some moment if a variable, an operand or an argument that is still in use then is this value or contains it.
+
+24. **Numbers are paid for** (`made_number_paid`, `Names/Paid`). At every moment a number that the run formed and still holds has at most as many digits as construction was paid so far.
+25. **One name, one value** (`one_name_one_value`, `Names/Faithful`). Take two values that a run holds, at one moment or at two. If they have the same name, they are the same value. This supposes that the values given with the program and the input have different names if they differ.
+26. Four more, word for word as in edition 3. The values formed by a run and held at a moment cost together no more than the construction paid so far (`held_cost_paid`). How a run goes on depends only on what it holds, what is left of the allowance, and how often each event was reached (`core_decides`). A value that is no longer held is never held again (`dead_stays_dead`). Editions 1 and 2 named values in another way; that changes names and nothing else in a run (`two_ways_one_run`).
+
+## 6. Nothing old has changed
+
+27. **The same runs** (`Edition3.same_runs`, `same_run`, `Edition3/Same`). Take a program of edition 3. Its runs in edition 3 and its runs here are the same: the same events with the same prices, the same end, the same balances.
+28. **The same checks beforehand** (`Edition3.same_entry`, `Edition3/Entry`). Before a run the program and the input are checked, for example whether each variable has a value. A program of edition 3 passes with an input here if and only if it passes there.
+29. **The same names** (`Edition3.same_record`, `Edition3/Record`). Every value gets the same name here and there.
+30. **Which programs these are** (`Edition3.up_onto`). Every program here that uses none of the seven operations is a program of edition 3.
+
+These theorems speak of a copy of edition 3's definitions, made by `Edition3/Text.lean`. `Edition3/Real.lean` checks that the copy is the original.
+
+Edition 3 has 506 statements with proofs, small lemmas included. Here 484 of them stand in the same words and 22 in others; `checks/beside.txt` names them all, the 22 with the mark `other`. Most of the 22 suppose, in edition 3, that an event makes at most one value. That had to be reworded here, since a division makes three.
+
+## 7. Programs with proofs
+
+Each has a theorem `solves`: for every input of the stated form, the program returns the stated value at exactly the stated price if the allowance covers this price, and is refused if not. These are runs without interruption.
+
+31. **⟨⌊n/2⌋, n mod 2⟩** for every natural n (`Halves.solves`). With a the width of n, the work is 4a + max(1, a−1) + 4(width(2a+4) + width(2a+6)) + 15, and the construction max(1, a−1) + 4.
+32. **The greatest common divisor** of any two naturals, by repeated division (`Euclid.solves`). The price is given by a recursion that follows the divisions.
+33. **The six programs of edition 3**, and its lemma for loops (`Programs/`).
+
+## What isn't proved
+
+That the definitions say what the page of edition 4 says; the part of the program `e4run` that reads its input and prints the answers; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.
