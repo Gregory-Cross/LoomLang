@@ -1,0 +1,58 @@
+== ./r-nofit
+quotes exit 0: quotations: 14 found in 2 pages, 0 faults|
+build exit 1: checks/Audit.lean:44:0: error: 7 documents for 6 programs|audit: failed, at most 1861 MB|
+compare exit 0: files cut into lines: 9, 0 wrong|rows, ends and refusals that occur: 28 of 28|
+later exit 0: profiles: 109 documents of a3b-pair under a4-pair, 560 documents with a later operation under an old profile, 5 documents with an operation that isn't there; 0 wrong answers|rows and stops of the later operations: 52 of 52|
+edition3 exit 1: edition 3: 49 files, not the pinned ones: cbea1271a9cc4ae99bf7b15e99837e15f053709efdbe14040d3a0bd15ab30521|
+Statements exit 0: statements: 625, the pinned ones
+== ./r-nits
+quotes exit 0: quotations: 14 found in 2 pages, 0 faults|
+build exit 1: audit: passed, at most 1880 MB|uncaught exception: Could not find any oleans for: LoomE4.Sharperkernel again: 43 files failed, at most 232 MB|
+compare exit 0: files cut into lines: 9, 0 wrong|rows, ends and refusals that occur: 28 of 28|
+later exit 0: profiles: 109 documents of a3b-pair under a4-pair, 560 documents with a later operation under an old profile, 5 documents with an operation that isn't there; 0 wrong answers|rows and stops of the later operations: 52 of 52|
+edition3 exit 0: edition 3: 49 files, the pinned ones|
+Statements exit 0: statements: 693, the pinned ones
+== ./r-range
+quotes exit 0: quotations: 14 found in 2 pages, 0 faults|
+build exit 0: audit: passed, at most 1872 MB|kernel again: 42 files passed, at most 1646 MB|
+compare exit 0: files cut into lines: 9, 0 wrong|rows, ends and refusals that occur: 28 of 28|
+later exit 1: profiles: 109 documents of a3b-pair under a4-pair, 560 documents with a later operation under an old profile, 5 documents with an operation that isn't there; 0 wrong answers|rows and stops of the later operations: 52 of 52|
+edition3 exit 0: edition 3: 49 files, the pinned ones|
+Statements exit 0: statements: 692, the pinned ones
+== ./r-both
+quotes exit 0: quotations: 14 found in 2 pages, 0 faults|
+build exit 0: audit: passed, at most 1880 MB|kernel again: 42 files passed, at most 1648 MB|
+compare exit 0: files cut into lines: 9, 0 wrong|rows, ends and refusals that occur: 28 of 28|
+later exit 1: profiles: 109 documents of a3b-pair under a4-pair, 560 documents with a later operation under an old profile, 5 documents with an operation that isn't there; 0 wrong answers|rows and stops of the later operations: 52 of 52|
+edition3 exit 0: edition 3: 49 files, the pinned ones|
+Statements exit 0: statements: 694, the pinned ones
+
+Sharper.lean in the tree with nits.patch, and with two faults
+-- s0
+'LoomE4.div_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.sharper_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.sharper_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+s0 exit 0
+-- s1
+./sh/s1.lean:138:4: error: Type mismatch
+  ((div_exact (Decidable.byContradiction fun a => sharper_range._proof_1_2 h1 this a) h
+          (3 + bits (x / y) + bits (x % y))).mp
+      (Exists.intro x (Exists.intro y ⟨rfl, ⟨rfl, rfl⟩⟩))).left
+has type
+  max 5 (bits x - bits y + 4) ≤ 3 + bits (x / y) + bits (x % y)
+but is expected to have type
+  max 5 (bits x - bits y + 5) ≤ 3 + bits (x / y) + bits (x % y)
+s1 exit 1
+-- s2
+./sh/s2.lean:89:40: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  b ≥ 2
+  a ≥ 2
+  a - d ≤ 0
+where
+ a := ↑2 ^ β
+ b := ↑2 ^ κ
+ d := ↑(2 ^ β) * ↑(2 ^ κ)
+s2 exit 1
+(r-nits, build: exit 1 there only because Sharper.lean lay in the folder without being imported; without that file the control of faults.py passes all six checks)
