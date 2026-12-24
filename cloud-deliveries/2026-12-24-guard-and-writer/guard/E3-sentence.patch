@@ -1,0 +1,13 @@
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 0d0a290..2a92bf1 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -6,7 +6,7 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
+ 
+ ## The four theorems
+ 
+-**1. A run has exactly one result** (`run_exactly_one`, `LoomE3/Total.lean`). For every program, schedule, input and allowance there is one and only one outcome in which the run ends. Uniqueness is clear, since each state determines the next. Existence says that no run goes on for ever: every event costs at least one unit of work, and between two events there are only finitely many free steps, because each of them makes a certain size smaller. This is no promise about the program: its allowance is finite, and a program that calls itself for ever is refused with every allowance, unless the host interrupts it before.
++**1. Every run ends, in one way only** (`run_exactly_one`, `LoomE3/Total.lean`). For every program, schedule, input and allowance there is exactly one outcome; getting stuck is one too. Uniqueness is clear, since each state determines the next. Existence says that no run goes on for ever: every event costs at least one unit of work, and between two events there are only finitely many free steps, because each of them makes a certain size smaller. This is no promise about the program: its allowance is finite, and a program that calls itself for ever is refused with every allowance, unless the host interrupts it before.
+ 
+ **2. The price does not depend on the allowance** (`price_independent`, `LoomE3/Allowance.lean`). If a program finishes on an input with one allowance and also with another, then both runs have the same result, the same events in the same order, and so the same price. This makes it possible to speak of *the* price of a program on an input.
+ 

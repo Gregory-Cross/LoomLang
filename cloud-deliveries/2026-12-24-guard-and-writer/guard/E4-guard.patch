@@ -1,0 +1,236 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 2a78c4c..2524ff8 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -106,9 +106,11 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+ 
+ ~~~
+-python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the programs are those of the files; the kernel again
++python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants twenty-eight faults in copies; each must be noticed
++python3 -B checks/check.py --faults    after a build: plants thirty-five faults in copies; each must be noticed, and an honest file must pass
+ ~~~
+ 
+ Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 08, 10 and 13 of the shelf.
++
++The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You add a program?** Its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 6070959..252b745 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -3,11 +3,13 @@ import Shelf4
+ import LoomE4.Decode
+ import Shelf.Pell.ShelfAudit
+ /-
+-Run by checks/check.py. The main theorems are there and say what is written here; no theorem of this folder, of the folders it rests on or of
+-../E4, private ones included, rests on more than Lean's own three axioms; and the programs of the theorems are those of the files in data
+-(edition 4) and examples (edition 3), compared whole: definitions, sites, literals, choices, entry. White space in those files doesn't matter.
++Run by checks/check.py, for whoever wants to know what the theorems say: each main theorem says what is written here, and the programs of the
++theorems are those of the files in data (edition 4) and examples (edition 3), compared whole: definitions, sites, literals, choices, entry.
++White space in those files doesn't matter. This file reads its signs as the proof files leave them, so it is no guard: that is
++../../E3/checks/fingerprints.py, which takes from here the names under `named` and looks for axioms too.
+ -/
+ open Lean Elab Command LoomE4
++namespace ShelfAudit       -- so that a proof file may call something of its own `same3`
+ 
+ def named : List Name := [
+   /- 08 -/ `LoomE4.ShelfPrime.primeRun, `LoomE4.ShelfPrime.yes_iff_good, `LoomE4.ShelfPrime.accepts, `LoomE4.ShelfPrime.enters_prime,
+@@ -20,21 +22,14 @@ def named : List Name := [
+   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
+     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
+ 
+-run_cmd do
+-  let env ← getEnv
+-  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+-  for name in named do
+-    unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
+-  let mut count := 0
+-  for (name, info) in env.constants.toList do
+-    let some i := env.getModuleIdxFor? name | continue
+-    let root := env.header.moduleNames[i.toNat]!.getRoot
+-    if [`Shelf4, `Shelf, `LoomE3, `LoomE4].contains root then
+-      if info matches .axiomInfo _ then throwError "added axiom {name}"
+-      let bad := (← collectAxioms name).filter (!allowed.contains ·)
+-      if !bad.isEmpty then throwError "{name} rests on {bad}"
+-      if root == `Shelf4 && (info matches .thmInfo _) then count := count + 1
+-  logInfo m!"axioms: {count} theorems of this folder, with those that Lean generates; none rests on more than {allowed}"
++/-! Are the statements below read at all? This one is false, and Lean must say so. -/
++/--
++error: Tactic `decide` proved that the proposition
++  1 = 2
++is false
++-/
++#guard_msgs in
++example : 1 = 2 := by decide
+ 
+ /-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E4. -/
+ 
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index 9c4a860..bc29042 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""The check of this folder: it builds without a warning, on Lean's three axioms, about the programs of its data folder.
++"""The check of this folder: it builds without a warning, on Lean's three axioms, about the programs of its data folder, and nothing under its theorems moved.
+ 
+     check.py              build here, audit, and Lean's kernel reads every theorem of this folder again
+     check.py --fresh      the same from nothing in a temporary folder, ../E3, ../E3-shelf and ../E4 included
+@@ -24,14 +24,11 @@ def run(args, cwd):
+     return p.returncode, p.stdout
+ 
+ 
+-def check(place, say=print):
+-    files = sorted(place.glob("Shelf4/**/*.lean"))
+-    text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [place / "Shelf4.lean", *files])
+-    for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe",
+-                 "command_elab", "elab_rules", "macro_rules", "term_elab", "elab", "syntax", "initialize"):     # a file here must not say how the audit is read
+-        if re.search(rf"\b{word}\b", text):
+-            say(f"the text has the word {word} outside a comment")
+-            return 1
++def check(place, say=print, write=()):
++    files = [place / "Shelf4.lean", *sorted(place.glob("Shelf4/**/*.lean"))]
++    sources = lambda: {f: f.read_bytes() for d in (place, *(place.parent / n for n in ("E3", "E3-shelf", "E4")), place.parents[2] / "examples") for f in d.rglob("*")
++                       if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
++    given = sources()
+     began = time.time()
+     code, out = run(["lake", "build", "Shelf4", "LoomE4.Decode", "Shelf.Pell.ShelfAudit"], place)
+     if code or "warning:" in out:
+@@ -39,10 +36,17 @@ def check(place, say=print):
+         say("build: " + ("failed" if code else "warnings"))
+         return 1
+     say(f"build: passed in {time.time() - began:.0f} s")
++    if sources() != given:
++        say("sources: a proof file changed a file while it was built")
++        return 1
++    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
++    say(out.strip()[-2000:])
++    if code:
++        return 1
+     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
+     say(f"audit: {'failed' if code else 'passed'}")
+-    if code or not re.search(r"axioms: [1-9]\d* theorems", out) or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or "one definition: " not in out:
++    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or "one definition: " not in out:
+         return 1
+     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+     code, out = run(["lake", "env", "leanchecker", *modules], place)
+@@ -61,8 +65,14 @@ def copy(tmp, built):
+ 
+ 
+ ALL = ["Shelf4/Code/Proved.lean", "Shelf4/Code/Content.lean", "Shelf4/Code/New.lean", "Shelf4/Code/Prices.lean", "Shelf4/Code/Same.lean"]
++PRIME = """
++theorem LoomE4.ShelfPrime.primeRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (o : LoomE4.Outcome) (h : LoomE4.Runs program σ v k o)
++    (hy : o.result = .returned yes) : ∃ n c, v = question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
++  let ⟨n, c, e, hp⟩ := wholeRun σ v k o h hy; ⟨n, c, e, hp.1, fun _ hd => hd⟩
++"""
+ FAULTS = [                                       # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
+-                                                 # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it
++                                                 # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
++                                                 # and the pins must object too, when somebody writes the fingerprints anew without reading
+     *((f"the file of program {n[:2]} asks another question", f"reference/lean/E4-shelf/data/{n}.json", None, None) for n in PROGRAMS),
+     *((f"edition 3's program {n[:2]} asks another question", f"examples/{n}/program.json", None, None) for n in PROGRAMS),
+     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
+@@ -71,6 +81,41 @@ FAULTS = [                                       # title, file, text, instead; n
+ import Lean.Elab.Command
+ @[command_elab Lean.Parser.Command.declaration] def LoomE4.skip : Lean.Elab.Command.CommandElab := fun s => do
+   if s[1].isOfKind ``Lean.Parser.Command.example then pure () else Lean.Elab.throwUnsupportedSyntax
++"""),
++    ("an instance gives a sign in the theorem on 08 another meaning", "Shelf4/Prime/Proved.lean", "primeRun", "wholeRun", "\ninstance otherDvd : Dvd Nat := ⟨fun d n => d = 1 ∨ d = n⟩" + PRIME),
++    ("a notation gives a sign in the theorem on 08 another meaning", "Shelf4/Prime/Proved.lean", "primeRun", "wholeRun", '\nnotation:50 (priority := high) a:51 " ∣ " b:51 => (a = 1 ∨ a = b)' + PRIME),
++    ("a macro skips the examples of the audit", "Shelf4/Prime/Proved.lean", None, """
++@[macro Lean.Parser.Command.declaration] def skipExamples : Lean.Macro := fun s =>
++  if s[1].isOfKind `Lean.Parser.Command.example then pure Lean.mkNullNode else Lean.Macro.throwUnsupported
++"""),
++    ("a proof is missing, and Lean is told not to warn", "Shelf4/Prime/Proved.lean", None, "\nset_option warn.sorry false in\nprivate theorem later : 1 = 2 := sorry\n"),
++    ("a proof trusts the compiler", "Shelf4/Prime/Proved.lean", None, "\ntheorem counted : (List.range 1000).length = 1000 := by native_decide\n"),
++    ("a false theorem goes in past the kernel, in the file that holds the others together", "Shelf4.lean", "import Shelf4.Prime.Bridge\n", "import Shelf4.Prime.Bridge\nimport Lean.Elab.Command\n",
++     "\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.withOptions (fun o => o.set `debug.skipKernelTC true) <| Lean.addDecl (.thmDecl { name := `LoomE4.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
++    ("a proof file changes the audit while it is built", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", "import Shelf4.Prime.Tree\nimport Lean.Elab.Command\n",
++     "\nrun_cmd do IO.FS.writeFile \"checks/Audit.lean\" ((← IO.FS.readFile \"checks/Audit.lean\") ++ \"\\n\")\n"),
++    ("honest, must pass: what a proof file may well have", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", "import Shelf4.Prime.Tree\nimport Lean.Elab.Tactic\n", """
++structure Point where
++  x : Nat
++  y : Nat
++deriving Repr, DecidableEq, Hashable
++deriving instance Hashable, Ord for LoomE4.Pair
++class Sized (α : Type) where
++  size : α → Nat
++instance : Sized Nat := ⟨(· + 1)⟩
++instance evenSetoid : Setoid Nat := ⟨fun a b => a % 2 = b % 2, fun _ => rfl, fun h => h.symm, fun h g => h.trans g⟩
++open Lean Elab Term in
++elab "seven" : term => return mkNatLit 7
++macro "both" t:tactic : tactic => `(tactic| constructor <;> $t)
++theorem sevens : seven = 7 ∧ Sized.size 6 = 7 := by both rfl
++def advice : String := "no axiom, no sorry, no implemented_by /- and no comment"
++unsafe def fastImpl (n : Nat) : Nat := n + n
++@[implemented_by fastImpl] def slowDouble (n : Nat) : Nat := 2 * n
++partial def climb (n : Nat) : Nat := if n > 9 then n else climb (n + 1)
++private theorem hidden (n : Nat) : 0 < n + 1 := Nat.succ_pos n
++open Classical in
++noncomputable def pick (p : Nat → Prop) : Nat := if h : ∃ n, p n then choose h else 0
++def same3 (a b : Nat) : Bool := a == b
+ """),
+     ("a value may come from a wrong branch", "Shelf4/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
+     ("the program of 08 adds where it should multiply", "Shelf4/Prime/Program.lean", '(.prim ⟨"mul", "n0"⟩ .mul', '(.prim ⟨"mul", "n0"⟩ .add'),
+@@ -179,9 +224,14 @@ def faults(only=""):
+             said = []
+             code = check(place, lambda x: said.extend(str(x).splitlines()))
+             built = "mended" not in title or any(l.startswith("build: passed") for l in said)
+-            missed += not (code and built)
+-            print(f"{'NOT BUILT' if not built else 'noticed' if code else 'NOT NOTICED'}: {title}: {(said or [''])[-1][:150]}", flush=True)
+-    print(f"{len(chosen) - missed} of {len(chosen)} faults noticed")
++            pins = []
++            if "mended" in title and code:
++                check(place, lambda x: pins.extend(str(x).splitlines()), ["--write"])
++                built = built and pins[-1] == "audit: failed"
++            good = not code if title.startswith("honest") else code and built
++            missed += not good
++            print(f"{'NOT BUILT, or the pins say nothing' if not built else 'passes' if not code else 'noticed'}{'' if good else ', WRONG'}: {title}: {(said or [''])[-1][:150]}", flush=True)
++    print(f"{len(chosen) - missed} of {len(chosen)} as they should be")
+     return 1 if missed or not chosen else 0
+ 
+ 
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+new file mode 100644
+index 0000000..c4b0bd2
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -0,0 +1,35 @@
++leanprover/lean4:v4.34.0
++BothEditions.lift_lower 1cb149361f361616d55aa8319473ed98c6644dade4b9aeeba6749384c66183d8
++BothEditions.lower_lift 4b10f812fb48c251024a6cf7df19df7f0fc3a08bec3f83fcac3a33f24b95a316
++BothEditions.same_yes 752b8c8663ea1fe6a8e78003da31afedbc1307b6641b6b0dbb3f29b2f080bee7
++CodeBoth.same_yes 1bc74c4bc4e315607f4603d1391a3751434790d57a8025ab62efa4f9b81f3bb5
++LoomE3.ShelfCode.oldXorBits_compute 364c3bddc60af04b5277150c02fa00f3ad3c0eb924060ff44573a9c9e220e262
++LoomE4.Cost.bound7 835562b6bc887d9d82b60be100e920954cf435b7ecefefd8dc41c78125e10370
++LoomE4.Cost.enough 487527d0d447770d725e509de769bb2cc451ddd3ba7b980c7adf129dd231fadc
++LoomE4.Cost.enough_good 4ba17862a65439fb207014454f04033128b118cabb214937e8fc745be67ed998
++LoomE4.Cost.whole_returns 417f7d139545d5b8dbcfbfae30f7429686a721e6f7017d726f68559929f7362f
++LoomE4.ShelfCode.distanceRun ac26991d598f2ab3ebfdbc93eb170338e867ef5510c0edfd00b0198a0af27a4e
++LoomE4.ShelfCode.enters_code ba77ba98baad90a49274cac5e3883346ff5c750b5ff1fe4550513ba41c40e228
++LoomE4.ShelfCode.newXorBits_compute 50a56eef64ed64e36c7dbab40cb51dd0a77d0b631bb05ee28bbf5fb726066755
++LoomE4.ShelfCode.sample_no 6f379ba5bd6a5e4d544160a9805faf4186f97e30235751ea5ae562d396db1f90
++LoomE4.ShelfCode.sample_yes 344d2e93cfd110693d408b086990c11fccf87195aab4df8cf99fb999e78fbde7
++LoomE4.ShelfPell.acceptsLeast 0a382a8c3415f77c4dd86a7b891e14601c94b55ec66ffc5391de10d974630f5a
++LoomE4.ShelfPell.entersPell a1445bb840917e4b346b8372194e6147d1f9be122f5b550a252da8342d930c2a
++LoomE4.ShelfPell.positive_iff 6b93a9ee84cde5dd70c001eb74c10bb2b5424dd6f5325645687c6edb336580c9
++LoomE4.ShelfPell.price2 799a8343c7914178a135a7fa14786db4376bec3b0556a19b5adef392d3ebb8e1
++LoomE4.ShelfPell.refusesSecond 6e30c2a09e2cf8b5a2e357f2f04a6a477b13b1f660b82d8d9aeb97e738500be0
++LoomE4.ShelfPell.smallestRun 94f0ee64271563190e2edb2c401544ea028fdc435398cf26881d1d64b903a947
++LoomE4.ShelfPrime.accepts 0e1b423f70bc0c3d651655fb2f4d2dcc90e880e027d62e4c80955ba1788ab9f3
++LoomE4.ShelfPrime.enters_good 9d865d1e3e2908fa98a6a58ccfbf442e8ecae7957accdf48fbfad94d5eaabcdc
++LoomE4.ShelfPrime.enters_prime af7db8a6aae78ec17a7b7d8a6874ca9c2063f4e88ae46da2f43c58fdd37829e7
++LoomE4.ShelfPrime.primeRun 09ef6dcaf0f4fec1ba17c55d918a413bc33e421c9c168430fd3d80d1a0a5974c
++LoomE4.ShelfPrime.refuses7 b8cc649c3e9ff6113f1df18f9c65b031565fdba809be979e2bdd7948ee63aa0f
++LoomE4.ShelfPrime.returns7 2c125edffb7df8719524654961689b6e966f1de9fe908be696f3b61c744b43d8
++LoomE4.ShelfPrime.yes_iff_good 39b6f7615af42093b12b580a3b6a41c0076e3a3cbcd8575c1be28c960243f299
++LoomE4.returns_of_value 4db246de1108a85cf40ad62420908ace8db2d2d62b7659ef8f8724ad6f639def
++LoomE4.value_iff_run 0d163e70b5a23734ee2cd1ce40fe257edce2b818f86266accac2a635ab305771
++LoomE4.value_of_run 498cd480cd055feac0b6b17a7f42e274fb596b715c21cafc362f31bd87b527e3
++LoomE4.value_plain 81c048c6cc8375f62815d755fe2a2b6f8e762b468a31d7d9d992730d884914ad
++LoomE4.value_ruled 787ff97c224fff1c32d18d18a255fa167f07b4480554ccd9cc74e1d79e8e9823
++LoomE4.xorBits_compute c43b1115f6ab022b457d82b2487565d84ea483d47a5e0b4bee48cddd62dfa391
++PellBoth.same_yes dcd9c52024c6c0e34d374df57aa03a0fc4a0fef98c7ed0860959e69dbf6cfcea
