@@ -1,0 +1,216 @@
+{
+  "weakening_controls": [
+    {
+      "name": "F1-assigned",
+      "omitted": "fresh",
+      "good": {
+        "assigned": false,
+        "holder": "arg",
+        "ordinal": 3,
+        "position": 3,
+        "live": true
+      },
+      "counterstate": {
+        "assigned": true,
+        "holder": "arg",
+        "ordinal": 3,
+        "position": 3,
+        "live": true
+      },
+      "weak_accepts": true,
+      "strong_accepts": false,
+      "next_obligation": "check_call faults assigned (RT966)"
+    },
+    {
+      "name": "F2-transit-owner",
+      "omitted": "unique",
+      "good": {
+        "cell": false,
+        "pass_copy": true,
+        "transit": true,
+        "holder": "old",
+        "owner_count": 1
+      },
+      "counterstate": {
+        "cell": false,
+        "pass_copy": true,
+        "transit": true,
+        "holder": "old",
+        "owner_count": 2
+      },
+      "weak_accepts": true,
+      "strong_accepts": false,
+      "next_obligation": "receive produces one owner but block account claims two"
+    },
+    {
+      "name": "F3-counter-bound",
+      "omitted": "fits",
+      "good": {
+        "prefix": 4611686018427387902,
+        "limit": 4611686018427387903,
+        "available": 1,
+        "quote": 1
+      },
+      "counterstate": {
+        "prefix": 4611686018427387903,
+        "limit": 4611686018427387903,
+        "available": 1,
+        "quote": 1
+      },
+      "weak_accepts": true,
+      "strong_accepts": false,
+      "next_obligation": "preflight fails commit ordinal (RT1100)"
+    },
+    {
+      "name": "F4-event-scratch",
+      "omitted": "semantic-request",
+      "good": {
+        "request": 2,
+        "expected": 2,
+        "spent": 4,
+        "grant": 9
+      },
+      "counterstate": {
+        "request": 1,
+        "expected": 2,
+        "spent": 4,
+        "grant": 9
+      },
+      "weak_accepts": true,
+      "strong_accepts": false,
+      "next_obligation": "record settled/debit differs (REC563\u201370)"
+    },
+    {
+      "name": "F5-terminal-controlled",
+      "omitted": "semantic-host",
+      "good": {
+        "stop": "HOST",
+        "controlled": true,
+        "fault": false,
+        "resource": false,
+        "transport": false,
+        "status": "DONE"
+      },
+      "counterstate": {
+        "stop": "HOST",
+        "controlled": false,
+        "fault": false,
+        "resource": false,
+        "transport": false,
+        "status": "DONE"
+      },
+      "weak_accepts": true,
+      "strong_accepts": false,
+      "next_obligation": "incomplete exit3 (RT2012\u201314/CHILD580)"
+    },
+    {
+      "name": "F6-disjoint-tail",
+      "omitted": "empty-disjoint-destination",
+      "good": {
+        "src": 2,
+        "dst": 0,
+        "src_value": 7,
+        "dst_empty": true
+      },
+      "counterstate": {
+        "src": 2,
+        "dst": 2,
+        "src_value": 7,
+        "dst_empty": false
+      },
+      "weak_accepts": true,
+      "strong_accepts": false,
+      "next_obligation": "move then source-clear loses param if src==dst (RT1060\u201366)"
+    },
+    {
+      "name": "F7-live-owner-count",
+      "omitted": "count",
+      "good": {
+        "refs": 2,
+        "ticket": 1,
+        "slot": 1,
+        "pool": 0
+      },
+      "counterstate": {
+        "refs": 1,
+        "ticket": 1,
+        "slot": 1,
+        "pool": 0
+      },
+      "weak_accepts": true,
+      "strong_accepts": false,
+      "next_obligation": "retire ticket frees block still referenced by slot"
+    },
+    {
+      "name": "F8-producer-provenance",
+      "omitted": "match",
+      "good": {
+        "ticket_ordinal": 8,
+        "producer_ordinal": 8,
+        "assigned": false,
+        "slot": 0
+      },
+      "counterstate": {
+        "ticket_ordinal": 8,
+        "producer_ordinal": 7,
+        "assigned": false,
+        "slot": 0
+      },
+      "weak_accepts": true,
+      "strong_accepts": false,
+      "next_obligation": "check_call faults producer (RT970)"
+    }
+  ],
+  "adversary_controls": [
+    {
+      "name": "byte-length-only",
+      "actual": "x",
+      "expected": "y",
+      "accepted": 1,
+      "weak_count_matches": true,
+      "strong_bytes_match": false,
+      "obligation": "next correct send cannot fix prior byte"
+    },
+    {
+      "name": "absent-sample-stale",
+      "sampled": false,
+      "sample_cost": [
+        1,
+        0
+      ],
+      "expected_absent": [
+        0,
+        0
+      ],
+      "weak_nohit": true,
+      "strong_default_matches": false,
+      "obligation": "REC944 prints stored sample_cost even when unsampled"
+    },
+    {
+      "name": "selected-result-assigned",
+      "returned_assigned": true,
+      "expected_unassigned": false,
+      "weak_fields_unchanged": true,
+      "strong_assigned_matches": false,
+      "obligation": "a1_return preserves assigned; later check_call faults"
+    },
+    {
+      "name": "provisional-subject-producer",
+      "slot_ordinal": 2,
+      "argument_obtained": false,
+      "weak_zero_until_obtained_violated": true,
+      "strong_provisional_allowed": true,
+      "obligation": "RT930\u2013939,1117 eagerly land subject before branch completes"
+    },
+    {
+      "name": "first-copy-cache",
+      "canonical_visit": 2,
+      "other_copy_visit": 1,
+      "other_copy_reached_currently": false,
+      "weak_all_mirrors_equal": false,
+      "strong_current_mirror_only": true,
+      "obligation": "RT1524\u201329 copies only reached physical row"
+    }
+  ],
+  "passed": 8
+}
