@@ -1,0 +1,31 @@
+diff --git a/reference/lean/E3-shelf/Shelf/Planar/PlanarFaultTests.lean b/reference/lean/E3-shelf/Shelf/Planar/PlanarFaultTests.lean
+new file mode 100644
+--- /dev/null
++++ b/reference/lean/E3-shelf/Shelf/Planar/PlanarFaultTests.lean
+@@ -0,0 +1,26 @@
++import Shelf.Planar.PlanarFaults
++namespace LoomE3.ShelfPlanar
++open LoomE3.FiniteRun
++set_option maxRecDepth 100000
++set_option maxHeartbeats 0
++def missingFace : Value := (.tuple [(.nat 3), (.tuple [(.tuple [(.nat 0), (.nat 1)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 2), (.nat 0)])]), (.nat 0), (.tuple [(.tuple [(.tuple [(.nat 0), (.nat 5)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 3), (.nat 4)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 0), (.nat 0), (.nat 1)]), (.tuple [(.nat 1), (.nat 0), (.nat 1), (.nat 0), (.nat 0)]), (.tuple [(.nat 1), (.nat 1), (.nat 0), (.nat 1), (.nat 3)]), (.tuple [(.nat 2), (.nat 0), (.nat 1), (.nat 2), (.nat 2)]), (.tuple [(.nat 2), (.nat 1), (.nat 0), (.nat 2), (.nat 5)]), (.tuple [(.nat 0), (.nat 1), (.nat 1), (.nat 1), (.nat 4)])]), (.tuple [(.tuple [(.nat 0), (.nat 2)]), (.tuple [(.nat 1), (.nat 5), (.nat 3)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 3)]), (.tuple [(.nat 0), (.nat 1), (.nat 0)]), (.tuple [(.nat 0), (.nat 1), (.nat 2)])])])])
++theorem missingFaceReject : ∃ o, Runs program none missingFace ⟨1000000,1000000⟩ o ∧ o.result≠.returned (.case ⟨"planar",3⟩ 0 .empty) := by
++  exact finishedRejectSound (fuel:=20000) (by rfl)
++#print axioms missingFaceReject
++def wrongOpposite : Value := (.tuple [(.nat 3), (.tuple [(.tuple [(.nat 0), (.nat 1)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 2), (.nat 0)])]), (.nat 0), (.tuple [(.tuple [(.tuple [(.nat 0), (.nat 5)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 3), (.nat 4)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 0), (.nat 0), (.nat 0)]), (.tuple [(.nat 1), (.nat 0), (.nat 1), (.nat 0), (.nat 0)]), (.tuple [(.nat 1), (.nat 1), (.nat 0), (.nat 1), (.nat 3)]), (.tuple [(.nat 2), (.nat 0), (.nat 1), (.nat 2), (.nat 2)]), (.tuple [(.nat 2), (.nat 1), (.nat 0), (.nat 2), (.nat 5)]), (.tuple [(.nat 0), (.nat 1), (.nat 1), (.nat 1), (.nat 4)])]), (.tuple [(.tuple [(.nat 0), (.nat 2), (.nat 4)]), (.tuple [(.nat 1), (.nat 5), (.nat 3)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 3)]), (.tuple [(.nat 0), (.nat 1), (.nat 0)]), (.tuple [(.nat 0), (.nat 1), (.nat 2)])])])])
++theorem wrongOppositeReject : ∃ o, Runs program none wrongOpposite ⟨1000000,1000000⟩ o ∧ o.result≠.returned (.case ⟨"planar",3⟩ 0 .empty) := by
++  exact finishedRejectSound (fuel:=20000) (by rfl)
++#print axioms wrongOppositeReject
++def wrongSuccessor : Value := (.tuple [(.nat 3), (.tuple [(.tuple [(.nat 0), (.nat 1)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 2), (.nat 0)])]), (.nat 0), (.tuple [(.tuple [(.tuple [(.nat 0), (.nat 5)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 3), (.nat 4)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 0), (.nat 0), (.nat 1)]), (.tuple [(.nat 1), (.nat 0), (.nat 1), (.nat 0), (.nat 0)]), (.tuple [(.nat 1), (.nat 1), (.nat 0), (.nat 2), (.nat 3)]), (.tuple [(.nat 2), (.nat 0), (.nat 1), (.nat 2), (.nat 2)]), (.tuple [(.nat 2), (.nat 1), (.nat 0), (.nat 1), (.nat 5)]), (.tuple [(.nat 0), (.nat 1), (.nat 1), (.nat 1), (.nat 4)])]), (.tuple [(.tuple [(.nat 0), (.nat 4), (.nat 2)]), (.tuple [(.nat 1), (.nat 5), (.nat 3)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 3)]), (.tuple [(.nat 0), (.nat 1), (.nat 0)]), (.tuple [(.nat 0), (.nat 1), (.nat 2)])])])])
++theorem wrongSuccessorReject : ∃ o, Runs program none wrongSuccessor ⟨1000000,1000000⟩ o ∧ o.result≠.returned (.case ⟨"planar",3⟩ 0 .empty) := by
++  exact finishedRejectSound (fuel:=20000) (by rfl)
++#print axioms wrongSuccessorReject
++def wrongDepth : Value := (.tuple [(.nat 3), (.tuple [(.tuple [(.nat 0), (.nat 1)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 2), (.nat 0)])]), (.nat 0), (.tuple [(.tuple [(.tuple [(.nat 0), (.nat 5)]), (.tuple [(.nat 1), (.nat 2)]), (.tuple [(.nat 3), (.nat 4)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 0), (.nat 0), (.nat 1)]), (.tuple [(.nat 1), (.nat 0), (.nat 1), (.nat 0), (.nat 0)]), (.tuple [(.nat 1), (.nat 1), (.nat 0), (.nat 1), (.nat 3)]), (.tuple [(.nat 2), (.nat 0), (.nat 1), (.nat 2), (.nat 2)]), (.tuple [(.nat 2), (.nat 1), (.nat 0), (.nat 2), (.nat 5)]), (.tuple [(.nat 0), (.nat 1), (.nat 1), (.nat 1), (.nat 4)])]), (.tuple [(.tuple [(.nat 0), (.nat 2), (.nat 4)]), (.tuple [(.nat 1), (.nat 5), (.nat 3)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 3)]), (.tuple [(.nat 0), (.nat 2), (.nat 0)]), (.tuple [(.nat 0), (.nat 1), (.nat 2)])])])])
++theorem wrongDepthReject : ∃ o, Runs program none wrongDepth ⟨1000000,1000000⟩ o ∧ o.result≠.returned (.case ⟨"planar",3⟩ 0 .empty) := by
++  exact finishedRejectSound (fuel:=20000) (by rfl)
++#print axioms wrongDepthReject
++def torusEuler : Value := (.tuple [(.nat 1), (.tuple [(.tuple [(.nat 0), (.nat 0)]), (.tuple [(.nat 0), (.nat 0)])]), (.nat 0), (.tuple [(.tuple [(.tuple [(.nat 0), (.nat 2), (.nat 1), (.nat 3)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 0), (.nat 0), (.nat 1)]), (.tuple [(.nat 0), (.nat 2), (.nat 0), (.nat 2), (.nat 0)]), (.tuple [(.nat 0), (.nat 1), (.nat 0), (.nat 3), (.nat 3)]), (.tuple [(.nat 0), (.nat 3), (.nat 0), (.nat 1), (.nat 2)])]), (.tuple [(.tuple [(.nat 0), (.nat 3), (.nat 1), (.nat 2)])]), (.tuple [(.tuple [(.nat 0), (.nat 0), (.nat 2)])])])])
++theorem torusEulerReject : ∃ o, Runs program none torusEuler ⟨1000000,1000000⟩ o ∧ o.result≠.returned (.case ⟨"planar",3⟩ 0 .empty) := by
++  exact finishedRejectSound (fuel:=20000) (by rfl)
++#print axioms torusEulerReject
++end LoomE3.ShelfPlanar

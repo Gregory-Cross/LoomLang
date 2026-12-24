@@ -1,0 +1,39 @@
+delivery/CodeMath.lean:155:69: error: unsolved goals
+a : Nat
+w : List Nat
+ih : weight w = 0 → w = zero w.length
+hw : weight (a :: w) = 0
+ha : a = 0
+b : Nat
+hb : b ∈ ?m.39
+⊢ b = a ∨ b ∈ w
+delivery/CodeMath.lean:155:78: warning: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+delivery/CodeMath.lean:184:17: error: unsolved goals
+case cons
+a : Nat
+as : List Nat
+ih : wordXor as as = zero as.length
+⊢ 0 :: List.map (fun a => 0) as = List.replicate (as.length + 1) 0
+delivery/CodeMath.lean:184:46: warning: This simp argument is unused:
+  show List.zipWith bitXor as as = List.replicate as.length 0 from ih
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [wordXor, bitXor, zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+delivery/CodeMath.lean:197:2: error: Tactic `subst` failed: did not find equation for eliminating 'n'
+
+n : Nat
+w : List Nat
+h : Good n w
+⊢ wordXor w (zero n) = w
+'CodeMath.combineSpan' depends on axioms: [propext, Quot.sound]
+'CodeMath.coverStep' depends on axioms: [propext, Quot.sound]
+'CodeMath.minWeightFromCover' depends on axioms: [propext]
+elapsed=1.876s peakRSS_KiB=1626160 exit=1

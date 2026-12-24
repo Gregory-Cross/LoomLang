@@ -1,0 +1,47 @@
+delivery/Predicates.lean:57:29: error(lean.unknownIdentifier): Unknown identifier `he`
+delivery/Predicates.lean:80:53: error: unsolved goals
+a b : Nat
+hl : a < b
+he : a ≠ b
+⊢ (if order = { name := "order", count := 3 } then
+      some
+        (Control.eval [Value.empty, Value.nat a, Value.nat b]
+          (Expr.lit { definition := "eq", occurrence := "s4" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+    else some (Control.ret Value.none)) =
+    some (Control.eval ?m.61 (Expr.lit ?m.62 (tv false)))
+delivery/Predicates.lean:83:55: error: unsolved goals
+a b : Nat
+hl : ¬a < b
+he : a = b
+⊢ (if order = { name := "order", count := 3 } then
+      some
+        (Control.eval [Value.empty, Value.nat b, Value.nat b]
+          (Expr.lit { definition := "eq", occurrence := "s5" }
+            (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))))
+    else some (Control.ret Value.none)) =
+    some (Control.eval ?m.110 (Expr.lit ?m.111 (tv true)))
+delivery/Predicates.lean:85:55: error: unsolved goals
+a b : Nat
+hl : ¬a < b
+he : ¬a = b
+⊢ (if order = { name := "order", count := 3 } then
+      some
+        (Control.eval [Value.empty, Value.nat a, Value.nat b]
+          (Expr.lit { definition := "eq", occurrence := "s6" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))
+    else some (Control.ret Value.none)) =
+    some (Control.eval ?m.149 (Expr.lit ?m.150 (tv false)))
+delivery/Predicates.lean:89:76: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.47 = ?m.47
+but is expected to have type
+  program.defs[?m.11]? = some eqDef
+in the application
+  callEval (Args.cons (Val.loc ?m.29) (Args.cons (Val.loc ?m.43) Args.nil)) rfl
+'LoomE3.ShelfCode.eqBodyInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.leBodyInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.ltBodyInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.xorVal' depends on axioms: [propext, sorryAx]
+elapsed=1.522s peakRSS_KiB=1631112 exit=1

@@ -1,0 +1,20 @@
+delivery/CodeFaultFacts.lean:14:19: error: unsolved goals
+x : Nat
+xs : List Nat
+ih : ∀ {b : List Nat}, encVec xs = encVec b → xs = b
+y : Nat
+ys : List Nat
+h : encVec (x :: xs) = encVec (y :: ys)
+hh : x = y ∧ List.map Value.nat xs = List.map Value.nat ys
+⊢ List.map Value.nat ys = List.map Value.nat ?m.108
+delivery/CodeFaultFacts.lean:24:29: error: unsolved goals
+x : List Nat
+xs : List (List Nat)
+ih : ∀ {b : List (List Nat)}, encMat xs = encMat b → xs = b
+y : List Nat
+ys : List (List Nat)
+h : encMat (x :: xs) = encMat (y :: ys)
+hh : encVec x = encVec y ∧ List.map encVec xs = List.map encVec ys
+⊢ List.map encVec ys = List.map encVec ?m.110
+'LoomE3.ShelfCode.counterFrom' depends on axioms: [propext]
+elapsed=1.409s peakRSS_KiB=1627724 exit=1

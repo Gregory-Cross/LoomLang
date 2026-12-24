@@ -1,0 +1,28 @@
+# 0559 shelf11 final independent statement review
+
+**PASS for final theorem scope and pure combinatorial predicate.** No proof body, log or author result read. Final STATEMENT.md SHA8ffd7ce0e3313878ec68fe6b222d572d646c5d5ddf5c829112cf33136a1d26ee corrects initial positive mode: **mode0**, not mode1/2. It also corrects definition count to36. Earlier independent reader-planar.md explicitly relied on initial now-superseded mode statement; its mathematical controls remain valid, not its initial mode label. Final PlanarBridge.lean SHA35bc1daa3201a6a8cecd7d53b5664cc0b7e8eb0721908b6ab9e266cf16db8b5e, PlanarCertificate.lean SHA38d138b042caffc3b7e3f4ac7d615ad81c730b9374c190edce4dd4059ef32e00, PlanarTriangle.lean SHAe90020366e282dc4e3678c2366ca02b5456774d7a49559f1f5590037d2f41314. Read only header and definitions necessary to interpret it, plus triangle definition/witness header.
+
+Exact theorem header:
+
+    theorem ordinaryYesCertificate {input : Value} {σ : Schedule} {grant : Pair} {o : Outcome}
+        (h : Runs program σ input grant o) (hy:o.result=.returned yes) :
+        ∃ (n : Nat) (G R D H A : RotationCertificate.Rows),
+          input=.tuple [.nat n,.tuple (encodeRows G),.nat 0,
+             .tuple [.tuple (encodeRows R),.tuple (encodeRows D),.tuple (encodeRows H),.tuple (encodeRows A)]] ∧
+          RotationCertificate.Certificate n G R D H A
+
+The only premises are actual Runs and exact returned yes. Arbitrary Value, schedule, grant and outcome. No typed shape or graph restrictions presumed, no sufficient budget premise, no certificate validity premise. The yes definition is .case ⟨"planar",3⟩ 0 .empty (PlanarGuards.lean), encodeRows maps each list of naturals to Value.tuple of Value.nat in order (PlanarDecodeRows.lean). Thus conclusion equates entire input with exact mode0 tuple and exact supplied reencodings G,R,D,H,A (not some other graph/certificate). The earlier concern about extensional positive origin is addressed by the theorem statement's use of result equality without extra premise; proof correctness not independently audited. Exact alias program binding to bound AST is separately author evidence; no program source read here.
+
+## Predicate audit (definitions only)
+
+RotationCertificate.Rows is List (List Nat). Certificate requires R.length=A.length=n; D.length=2*G.length; every G row exactly [u,v] with u,v<n. forestRows forces exact triple [r,dep,pe] for each vertex plus bounds r,dep<n and pe≤m. forestLinks either dep0 with r=u and pe=m or actual incident edge pe<m to vertex w with matching root label and dw+1=dep. Induction on decreasing depth gives a path to the indicated actual root; roots agree on every input edge via edgeDarts. Hence root labels exactly connected components, not simply a guessed grouping. Each edge's two distinct darts tied to its actual ordered endpoints with printed opposite index j+j+1/j+j. allDarts exactly names D row [vertex,rotation position,face,face position,opposite], witnessed in R and H. rotInverse and faceInverse require every position to point back to those exact table indices, so duplicates at distinct positions are impossible; together with allDarts this establishes bijective incidence and face position coverage. No out-of-range index can hide behind cell's default0 because exact existence and inverse positions separately required. faceNonempty plus FaceCycle enforces wrap of opposite's rotation successor, using exact opposite D row. Thus face lists are the intended phi cycles. Edge roots and face roots counted by actual endpoint/first dart; phi preserves component since opposite crosses edge and rotation stays at vertex. Every component has root representative (forest decreasing depth). EulerGuard definition exact: if edges=0 then vertices=1 and faces=0, else vertices+faces=edges+2. This is per actual root with counts over all indexed entries. No extra simplicity/connectivity constraint; loops and parallel edges both possible. n0 implies empty G,D,R,A,H and vacuous roots.
+
+This is a pure finite certificate. Earlier hand derivation gives planar embedding using oriented discs/ribbons/caps and surface classification for each edge-bearing component. That theorem of topology is not in this header, so kernel evidence for pure Certificate is not kernel proof of topological realization. Theorem says nothing about rejected certificates, mode1/2, or general nonplanarity. Nor converses/completeness.
+
+## Nonvacuity statement
+
+Exact triangle definition: n3; G [[0,1],[1,2],[2,0]]; mode0; R [[0,5],[1,2],[3,4]]; D [[0,0,0,0,1],[1,0,1,0,0],[1,1,0,1,3],[2,0,1,2,2],[2,1,0,2,5],[0,1,1,1,4]]; H [[0,2,4],[1,5,3]]; A [[0,0,3],[0,1,0],[0,1,2]]. Independently check: D opposites 0/1,2/3,4/5, correct endpoint and rotation/face positions. Root0's depth0 sentinel pe3, vertices1,2 depth1 with parent edges0,2 incident to root; all edge endpoints root0. phi faces precisely 0→2→4→0 and 1→5→3→1. Counts V3,E3,F2 pass. Exact header:
+
+    theorem triangleYes : ∃ o, Runs program none triangle ⟨1000000,1000000⟩ o ∧ o.result=.returned (.case ⟨"planar",3⟩ 0 .empty)
+
+This is a concrete existential Runs witness statement for same program, empty schedule, specified finite grant, actual positive result, not an implication vacuous on malformed inputs. Lead reports kernel proof passed; I neither inspected nor reran it. Algebraic verification above independently confirms submitted data satisfy predicate, not actual execution. Final header now materially meets initial target with corrected mode0. NOT RUN here: proof kernel, axioms, evaluator, source-to-program correspondence, or topological theorem formalization.

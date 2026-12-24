@@ -1,0 +1,21 @@
+delivery/PlanarFaults.lean:13:2: error: unsolved goals
+case h_2
+P : Program
+σ : Schedule
+fuel : Nat
+c : Config
+x✝ : Option Outcome
+o : Outcome
+he : finish P σ fuel c = some o
+hy : o.result = End.returned (Value.case { name := "planar", count := 3 } 0 Value.empty)
+h :
+  (match End.returned (Value.case { name := "planar", count := 3 } 0 Value.empty) with
+    | End.returned (Value.case c 0 (Value.tuple [])) => decide (c = { name := "planar", count := 3 })
+    | x => false) =
+    false
+⊢ False
+'LoomE3.FiniteRun.finishedRejectSound' depends on axioms: [propext, sorryAx]
+
+real	0m0.373s
+user	0m0.291s
+sys	0m0.081s

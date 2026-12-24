@@ -1,0 +1,142 @@
+delivery/Shapes13.lean:18:54: error: unsolved goals
+vs : List Value
+n i✝ : Nat
+hn : vs.length = n
+hi✝ : i✝ ≤ n
+p✝ : Value
+h✝ : Eval program [Value.tuple vs, Value.nat n, Value.nat i✝] vecScanBody (Value.case truth 1 p✝)
+d : Nat
+ih :
+  ∀ (m : Nat),
+    m < d →
+      ∀ (i : Nat) (p : Value),
+        n - i = m →
+          i ≤ n →
+            Eval program [Value.tuple vs, Value.nat n, Value.nat i] vecScanBody (Value.case truth 1 p) →
+              (∀ (j : Nat), i ≤ j → j < n → ∃ a, a ≤ 1 ∧ vs[j]? = some (Value.nat a)) ∧ p = Value.empty
+i : Nat
+p : Value
+hd : n - i = d
+hi : i ≤ n
+h : Eval program [Value.tuple vs, Value.nat n, Value.nat i] vecScanBody (Value.case truth 1 p)
+hf : Value.case truth 1 p ≠ tv false
+hn0 : Value.case truth 1 p ≠ Value.none
+hl : i < n
+⊢ Expr.caseOf { definition := "vecScan", occurrence := "s4" }
+      (Expr.call { definition := "vecScan", occurrence := "s5" } 1
+        [Expr.get { definition := "vecScan", occurrence := "s6" }
+            (Expr.loc { definition := "vecScan", occurrence := "s7" } 1)
+            (Expr.loc { definition := "vecScan", occurrence := "s8" } 3),
+          Expr.lit { definition := "vecScan", occurrence := "s9" } (Value.nat 1)])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "vecScan", occurrence := "s10" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.call { definition := "vecScan", occurrence := "s11" } 5
+            [Expr.loc { definition := "vecScan", occurrence := "s12" } 2,
+              Expr.loc { definition := "vecScan", occurrence := "s13" } 3,
+              Expr.prim { definition := "vecScan", occurrence := "s14" } PrimOp.add
+                (Expr.loc { definition := "vecScan", occurrence := "s15" } 4)
+                (Expr.lit { definition := "vecScan", occurrence := "s16" } (Value.nat 1))])]
+      none =
+    ?m.121
+delivery/Shapes13.lean:34:54: error: unsolved goals
+vs : List Value
+n i✝ : Nat
+hn : vs.length = n
+hi✝ : i✝ ≤ n
+p✝ : Value
+h✝ : Eval program [Value.tuple vs, Value.nat n, Value.nat i✝] vecScanBody (Value.case truth 1 p✝)
+d : Nat
+ih :
+  ∀ (m : Nat),
+    m < d →
+      ∀ (i : Nat) (p : Value),
+        n - i = m →
+          i ≤ n →
+            Eval program [Value.tuple vs, Value.nat n, Value.nat i] vecScanBody (Value.case truth 1 p) →
+              (∀ (j : Nat), i ≤ j → j < n → ∃ a, a ≤ 1 ∧ vs[j]? = some (Value.nat a)) ∧ p = Value.empty
+i : Nat
+p : Value
+hd : n - i = d
+hi : i ≤ n
+h : Eval program [Value.tuple vs, Value.nat n, Value.nat i] vecScanBody (Value.case truth 1 p)
+hf : Value.case truth 1 p ≠ tv false
+hn0 : Value.case truth 1 p ≠ Value.none
+hl : ¬i < n
+heq : i = n
+⊢ Expr.lit { definition := "vecScan", occurrence := "s17" }
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) =
+    ?m.162
+delivery/Shapes13.lean:79:54: error: unsolved goals
+vs : List Value
+m n i✝ : Nat
+hm : vs.length = m
+hi✝ : i✝ ≤ m
+p✝ : Value
+h✝ : Eval program [Value.tuple vs, Value.nat m, Value.nat n, Value.nat i✝] matrixScanBody (Value.case truth 1 p✝)
+d : Nat
+ih :
+  ∀ (m_1 : Nat),
+    m_1 < d →
+      ∀ (i : Nat) (p : Value),
+        m - i = m_1 →
+          i ≤ m →
+            Eval program [Value.tuple vs, Value.nat m, Value.nat n, Value.nat i] matrixScanBody (Value.case truth 1 p) →
+              (∀ (j : Nat), i ≤ j → j < m → ∃ a, Good n a ∧ vs[j]? = some (encVec a)) ∧ p = Value.empty
+i : Nat
+p : Value
+hd : m - i = d
+hi : i ≤ m
+h : Eval program [Value.tuple vs, Value.nat m, Value.nat n, Value.nat i] matrixScanBody (Value.case truth 1 p)
+hl : i < m
+⊢ Expr.caseOf { definition := "matrixScan", occurrence := "s4" }
+      (Expr.call { definition := "matrixScan", occurrence := "s5" } 6
+        [Expr.get { definition := "matrixScan", occurrence := "s6" }
+            (Expr.loc { definition := "matrixScan", occurrence := "s7" } 1)
+            (Expr.loc { definition := "matrixScan", occurrence := "s8" } 4),
+          Expr.loc { definition := "matrixScan", occurrence := "s9" } 3])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "matrixScan", occurrence := "s10" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.call { definition := "matrixScan", occurrence := "s11" } 7
+            [Expr.loc { definition := "matrixScan", occurrence := "s12" } 2,
+              Expr.loc { definition := "matrixScan", occurrence := "s13" } 3,
+              Expr.loc { definition := "matrixScan", occurrence := "s14" } 4,
+              Expr.prim { definition := "matrixScan", occurrence := "s15" } PrimOp.add
+                (Expr.loc { definition := "matrixScan", occurrence := "s16" } 5)
+                (Expr.lit { definition := "matrixScan", occurrence := "s17" } (Value.nat 1))])]
+      none =
+    ?m.107
+delivery/Shapes13.lean:95:54: error: unsolved goals
+vs : List Value
+m n i✝ : Nat
+hm : vs.length = m
+hi✝ : i✝ ≤ m
+p✝ : Value
+h✝ : Eval program [Value.tuple vs, Value.nat m, Value.nat n, Value.nat i✝] matrixScanBody (Value.case truth 1 p✝)
+d : Nat
+ih :
+  ∀ (m_1 : Nat),
+    m_1 < d →
+      ∀ (i : Nat) (p : Value),
+        m - i = m_1 →
+          i ≤ m →
+            Eval program [Value.tuple vs, Value.nat m, Value.nat n, Value.nat i] matrixScanBody (Value.case truth 1 p) →
+              (∀ (j : Nat), i ≤ j → j < m → ∃ a, Good n a ∧ vs[j]? = some (encVec a)) ∧ p = Value.empty
+i : Nat
+p : Value
+hd : m - i = d
+hi : i ≤ m
+h : Eval program [Value.tuple vs, Value.nat m, Value.nat n, Value.nat i] matrixScanBody (Value.case truth 1 p)
+hl : ¬i < m
+heq : i = m
+⊢ Expr.lit { definition := "matrixScan", occurrence := "s18" }
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) =
+    ?m.148
+'LoomE3.ShelfCode.vecInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.matrixInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+elapsed=1.545s peakRSS_KiB=1632228 exit=1

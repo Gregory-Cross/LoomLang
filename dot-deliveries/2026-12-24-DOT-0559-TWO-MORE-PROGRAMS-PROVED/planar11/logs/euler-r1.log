@@ -1,0 +1,225 @@
+'LoomE3.Invert.addNatural' depends on axioms: [propext]
+delivery/PlanarEuler.lean:57:15: warning: Local variable 'zero' resembles constructor 'Nat.zero' - write '.zero' (with a dot) or 'Nat.zero' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+delivery/PlanarEuler.lean:154:53: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.703 = ?m.703
+but is expected to have type
+  [Value.nat (rootOf A i), Value.nat d, Value.nat pe][0]? = some (Value.nat i)
+in the application
+  nestedGetVal rfl rfl hrow rfl
+delivery/PlanarEuler.lean:157:8: error: Tactic `subst` failed: did not find equation for eliminating 'next'
+
+case pos
+A G H D R : List Value
+i✝ : Nat
+p✝ : Value
+hi✝ : i✝ ≤ A.length
+hA : ForestRows A G.length 0
+hG : EdgeRows G A.length 0
+hD : D.length = G.length + G.length
+hDarts : EdgeDartFacts G A D R H 0
+hFaces : FaceRows H R D 0
+h✝ :
+  Eval program
+    [Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat i✝]
+    eulerBody (Value.case truth 1 p✝)
+k : Nat
+ih :
+  ∀ (i : Nat) (p : Value),
+    A.length - i = k →
+      i ≤ A.length →
+        Eval program
+            [Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+              Value.nat H.length, Value.nat i]
+            eulerBody (Value.case truth 1 p) →
+          EulerRoots A G H D i
+i : Nat
+p : Value
+hd : A.length - i = k + 1
+hi : i ≤ A.length
+h :
+  Eval program
+    [Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat i]
+    eulerBody (Value.case truth 1 p)
+hlt : i < A.length
+hx :
+  Eval program
+    [Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat i]
+    (Expr.loc { definition := "euler", occurrence := "s002" } 7) (Value.nat i)
+hy :
+  Eval program
+    [Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat i]
+    (Expr.loc { definition := "euler", occurrence := "s003" } 4) (Value.nat A.length)
+hbody :
+  Eval program
+    [Value.empty, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat i]
+    (Expr.caseOf { definition := "euler", occurrence := "s004" }
+      (Expr.caseOf { definition := "euler", occurrence := "s005" }
+        (Expr.call { definition := "euler", occurrence := "s006" } 9
+          [Expr.get { definition := "euler", occurrence := "s007" }
+              (Expr.get { definition := "euler", occurrence := "s008" }
+                (Expr.loc { definition := "euler", occurrence := "s009" } 1)
+                (Expr.loc { definition := "euler", occurrence := "s010" } 8))
+              (Expr.lit { definition := "euler", occurrence := "s011" } (Value.nat 0)),
+            Expr.loc { definition := "euler", occurrence := "s012" } 8])
+        { name := "truth", count := 2 }
+        [(0,
+            Expr.lit { definition := "euler", occurrence := "s013" }
+              (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+          (1,
+            Expr.call { definition := "euler", occurrence := "s014" } 11
+              [Expr.loc { definition := "euler", occurrence := "s015" } 2,
+                Expr.loc { definition := "euler", occurrence := "s016" } 3,
+                Expr.loc { definition := "euler", occurrence := "s017" } 4,
+                Expr.loc { definition := "euler", occurrence := "s018" } 5,
+                Expr.loc { definition := "euler", occurrence := "s019" } 6,
+                Expr.loc { definition := "euler", occurrence := "s020" } 7,
+                Expr.loc { definition := "euler", occurrence := "s021" } 8,
+                Expr.loc { definition := "euler", occurrence := "s022" } 9])]
+        none)
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "euler", occurrence := "s023" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.call { definition := "euler", occurrence := "s024" } 10
+            [Expr.loc { definition := "euler", occurrence := "s025" } 2,
+              Expr.loc { definition := "euler", occurrence := "s026" } 3,
+              Expr.loc { definition := "euler", occurrence := "s027" } 4,
+              Expr.loc { definition := "euler", occurrence := "s028" } 5,
+              Expr.loc { definition := "euler", occurrence := "s029" } 6,
+              Expr.loc { definition := "euler", occurrence := "s030" } 7,
+              Expr.loc { definition := "euler", occurrence := "s031" } 8,
+              Expr.prim { definition := "euler", occurrence := "s032" } PrimOp.add
+                (Expr.loc { definition := "euler", occurrence := "s033" } 9)
+                (Expr.lit { definition := "euler", occurrence := "s034" } (Value.nat 1))])]
+      none)
+    (Value.case truth 1 p)
+pg : Value
+hg :
+  Eval program
+    [Value.empty, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat i]
+    (Expr.caseOf { definition := "euler", occurrence := "s005" }
+      (Expr.call { definition := "euler", occurrence := "s006" } 9
+        [Expr.get { definition := "euler", occurrence := "s007" }
+            (Expr.get { definition := "euler", occurrence := "s008" }
+              (Expr.loc { definition := "euler", occurrence := "s009" } 1)
+              (Expr.loc { definition := "euler", occurrence := "s010" } 8))
+            (Expr.lit { definition := "euler", occurrence := "s011" } (Value.nat 0)),
+          Expr.loc { definition := "euler", occurrence := "s012" } 8])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "euler", occurrence := "s013" }
+            (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))),
+        (1,
+          Expr.call { definition := "euler", occurrence := "s014" } 11
+            [Expr.loc { definition := "euler", occurrence := "s015" } 2,
+              Expr.loc { definition := "euler", occurrence := "s016" } 3,
+              Expr.loc { definition := "euler", occurrence := "s017" } 4,
+              Expr.loc { definition := "euler", occurrence := "s018" } 5,
+              Expr.loc { definition := "euler", occurrence := "s019" } 6,
+              Expr.loc { definition := "euler", occurrence := "s020" } 7,
+              Expr.loc { definition := "euler", occurrence := "s021" } 8,
+              Expr.loc { definition := "euler", occurrence := "s022" } 9])]
+      none)
+    (Value.case truth 1 pg)
+hr :
+  Eval program
+    [pg, Value.empty, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length,
+      Value.nat G.length, Value.nat H.length, Value.nat i]
+    (Expr.call { definition := "euler", occurrence := "s024" } 10
+      [Expr.loc { definition := "euler", occurrence := "s025" } 2,
+        Expr.loc { definition := "euler", occurrence := "s026" } 3,
+        Expr.loc { definition := "euler", occurrence := "s027" } 4,
+        Expr.loc { definition := "euler", occurrence := "s028" } 5,
+        Expr.loc { definition := "euler", occurrence := "s029" } 6,
+        Expr.loc { definition := "euler", occurrence := "s030" } 7,
+        Expr.loc { definition := "euler", occurrence := "s031" } 8,
+        Expr.prim { definition := "euler", occurrence := "s032" } PrimOp.add
+          (Expr.loc { definition := "euler", occurrence := "s033" } 9)
+          (Expr.lit { definition := "euler", occurrence := "s034" } (Value.nat 1))])
+    (Value.case truth 1 p)
+hargs :
+  Args program
+    [pg, Value.empty, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length,
+      Value.nat G.length, Value.nat H.length, Value.nat i]
+    [Expr.loc { definition := "euler", occurrence := "s025" } 2,
+      Expr.loc { definition := "euler", occurrence := "s026" } 3,
+      Expr.loc { definition := "euler", occurrence := "s027" } 4,
+      Expr.loc { definition := "euler", occurrence := "s028" } 5,
+      Expr.loc { definition := "euler", occurrence := "s029" } 6,
+      Expr.loc { definition := "euler", occurrence := "s030" } 7,
+      Expr.loc { definition := "euler", occurrence := "s031" } 8,
+      Expr.prim { definition := "euler", occurrence := "s032" } PrimOp.add
+        (Expr.loc { definition := "euler", occurrence := "s033" } 9)
+        (Expr.lit { definition := "euler", occurrence := "s034" } (Value.nat 1))]
+    [Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat (i + 1)]
+htransfer :
+  Val program
+    (Control.transfer 10
+      [Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+        Value.nat H.length, Value.nat (i + 1)])
+    (Value.case truth 1 p)
+hrec :
+  Eval program
+    [Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat (i + 1)]
+    eulerBody (Value.case truth 1 p)
+hnext : EulerRoots A G H D (i + 1)
+hj : i ≤ i
+hj' : i < A.length
+hroot : rootOf A i = i
+d pe : Nat
+left✝¹ : d < A.length
+right✝ : pe ≤ G.length
+hrow : A[i]? = some (Value.tuple [Value.nat (rootOf A i), Value.nat d, Value.nat pe])
+left✝ : rootOf A i < A.length
+heq : rootOf A i = i
+next : Control
+hb : Val program next (Value.case truth 1 pg)
+hcmp :
+  Eval program
+    [Value.empty, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat i]
+    (Expr.call { definition := "euler", occurrence := "s006" } 9
+      [Expr.get { definition := "euler", occurrence := "s007" }
+          (Expr.get { definition := "euler", occurrence := "s008" }
+            (Expr.loc { definition := "euler", occurrence := "s009" } 1)
+            (Expr.loc { definition := "euler", occurrence := "s010" } 8))
+          (Expr.lit { definition := "euler", occurrence := "s011" } (Value.nat 0)),
+        Expr.loc { definition := "euler", occurrence := "s012" } 8])
+    (tv true)
+han :
+  (if truth = { name := "truth", count := 2 } then
+      some
+        (Control.eval
+          [Value.empty, Value.empty, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length,
+            Value.nat G.length, Value.nat H.length, Value.nat i]
+          (Expr.call { definition := "euler", occurrence := "s014" } 11
+            [Expr.loc { definition := "euler", occurrence := "s015" } 2,
+              Expr.loc { definition := "euler", occurrence := "s016" } 3,
+              Expr.loc { definition := "euler", occurrence := "s017" } 4,
+              Expr.loc { definition := "euler", occurrence := "s018" } 5,
+              Expr.loc { definition := "euler", occurrence := "s019" } 6,
+              Expr.loc { definition := "euler", occurrence := "s020" } 7,
+              Expr.loc { definition := "euler", occurrence := "s021" } 8,
+              Expr.loc { definition := "euler", occurrence := "s022" } 9]))
+    else some (Control.ret Value.none)) =
+    some next
+⊢ eulerSpec A G H D i
+'LoomE3.ShelfPlanar.eulerRootInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.ShelfPlanar.eulerInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.222s
+user	0m1.005s
+sys	0m0.223s

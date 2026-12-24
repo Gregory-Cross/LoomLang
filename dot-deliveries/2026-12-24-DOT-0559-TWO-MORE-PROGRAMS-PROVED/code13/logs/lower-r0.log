@@ -1,0 +1,72 @@
+delivery/Lower13.lean:12:98: error: Tactic `rfl` failed: The left-hand side
+  (match vs✝[i✝]? with
+    | some v => (Quote.known Row.getInside (2 + bits i✝) 0, v)
+    | none => (Quote.known Row.getOutside ((Value.tuple vs✝).h + (Value.nat i✝).h + 1) 0, Value.none)).snd
+is not definitionally equal to the right-hand side
+  xs[i]?.getD Value.none
+
+case h_1
+env : List Value
+s : Site
+a b : Expr
+xs : List Value
+i : Nat
+ha : Eval program env a (Value.tuple xs)
+hb : Eval program env b (Value.nat i)
+h : Eval program env (Expr.get s a b) (getEvent (Value.tuple xs) (Value.nat i)).snd
+x✝¹ x✝ : Value
+vs✝ : List Value
+i✝ : Nat
+heq✝¹ : Value.tuple xs = Value.tuple vs✝
+heq✝ : Value.nat i = Value.nat i✝
+⊢ (match vs✝[i✝]? with
+      | some v => (Quote.known Row.getInside (2 + bits i✝) 0, v)
+      | none => (Quote.known Row.getOutside ((Value.tuple vs✝).h + (Value.nat i✝).h + 1) 0, Value.none)).snd =
+    xs[i]?.getD Value.none
+delivery/Lower13.lean:12:98: error: Tactic `rfl` failed: The left-hand side
+  (match xs[i]? with
+    | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+    | none => (Quote.known Row.getOutside ((Value.tuple xs).h + (Value.nat i).h + 1) 0, Value.none)).snd
+is not definitionally equal to the right-hand side
+  xs[i]?.getD Value.none
+
+case h_2
+env : List Value
+s : Site
+a b : Expr
+xs : List Value
+i : Nat
+ha : Eval program env a (Value.tuple xs)
+hb : Eval program env b (Value.nat i)
+h : Eval program env (Expr.get s a b) (getEvent (Value.tuple xs) (Value.nat i)).snd
+x✝² x✝¹ : Value
+x✝ : ∀ (vs : List Value) (i_1 : Nat), Value.tuple xs = Value.tuple vs → Value.nat i = Value.nat i_1 → False
+⊢ (match xs[i]? with
+      | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+      | none => (Quote.known Row.getOutside ((Value.tuple xs).h + (Value.nat i).h + 1) 0, Value.none)).snd =
+    xs[i]?.getD Value.none
+delivery/Lower13.lean:47:72: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.473 = ?m.473
+but is expected to have type
+  program.defs[?m.441]? = some eqDef
+in the application
+  callEval (Args.cons (Val.loc ?m.459) (Args.cons Val.lit Args.nil)) rfl
+delivery/Lower13.lean:69:37: error: Application type mismatch: The argument
+  primKnown (Val.loc ?m.252) (Val.loc ?m.260)
+has type
+  Eval ?m.253 ?m.254 (Expr.prim ?m.239 ?m.240 (Expr.loc ?m.249 ?m.247) (Expr.loc ?m.257 ?m.255))
+    (primEvent ?m.240 ?m.248 ?m.256).snd
+but is expected to have type
+  Eval program [Value.empty, Value.tuple W, encVec Y, Value.nat p, Value.nat k1, Value.nat n, Value.nat d, Value.nat k]
+    (Expr.prim { definition := "pairLoop", occurrence := "s12" } PrimOp.add
+      (Expr.loc { definition := "pairLoop", occurrence := "s13" } 3)
+      (Expr.loc { definition := "pairLoop", occurrence := "s14" } 7))
+    (Value.nat ?m.228)
+in the application
+  getAnyVal (Val.loc rfl) (primKnown (Val.loc ?m.252) (Val.loc ?m.260))
+'LoomE3.ShelfCode.plainPairInv' depends on axioms: [propext, sorryAx]
+'LoomE3.ShelfCode.pairLoopInv' depends on axioms: [propext, sorryAx]
+'LoomE3.ShelfCode.blocksInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+elapsed=1.713s peakRSS_KiB=1641468 exit=1

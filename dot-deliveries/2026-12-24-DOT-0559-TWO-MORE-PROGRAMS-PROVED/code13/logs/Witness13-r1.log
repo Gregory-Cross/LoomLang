@@ -1,0 +1,244 @@
+delivery/Witness13.lean:31:17: error(lean.unknownIdentifier): Unknown identifier `getAnyVal`
+delivery/Witness13.lean:140:63: error: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hc
+has type
+  Val program
+    (Control.eval
+      [encVec word, encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n,
+        Value.tuple [encVec coef, encVec word]]
+      (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+        [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+          Expr.loc { definition := "wordProof", occurrence := "s17" } 4]))
+    (Value.case truth 1 Value.empty)
+which is not a one-constructor inductive type.
+delivery/Witness13.lean:148:38: error: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hw
+has type
+  Val program
+    (Control.eval
+      [Value.empty, encVec word, encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n,
+        Value.tuple [encVec coef, encVec word]]
+      (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+        [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+          Expr.loc { definition := "wordProof", occurrence := "s22" } 6]))
+    (Value.case truth 1 Value.empty)
+which is not a one-constructor inductive type.
+delivery/Witness13.lean:151:6: error: Type mismatch
+  he
+has type
+  word[j] = (combineAt n G coef m)[j]?.getD 0
+but is expected to have type
+  word[j] = combined[j]
+delivery/Witness13.lean:152:40: error: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hw
+has type
+  Val program
+    (Control.eval
+      [Value.empty, encVec word, encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n,
+        Value.tuple [encVec coef, encVec word]]
+      (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+        [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+          Expr.loc { definition := "wordProof", occurrence := "s22" } 6]))
+    (Value.case truth 1 Value.empty)
+which is not a one-constructor inductive type.
+delivery/Witness13.lean:152:33: error: unsolved goals
+G : List (List Nat)
+m n out : Nat
+hm : G.length = m
+hG : ∀ (r : List Nat), r ∈ G → Good n r
+a : Nat
+hb' : a = 2
+hn : [].length = 0
+coef : List Nat
+hc✝ : Good m coef
+hcv : Eval program [encVec coef, Value.nat m] vecBody (Value.case truth 1 Value.empty)
+word : List Nat
+hw✝ : Good n word
+hvl : [encVec coef, encVec word].length = a
+h✝⁴ :
+  Eval program [encMat G, Value.nat m, Value.nat n, Value.tuple [encVec coef, encVec word]] wordProofBody
+    (Value.nat out)
+ha :
+  Eval program [encMat G, Value.nat m, Value.nat n, Value.tuple [encVec coef, encVec word]]
+    (Expr.len { definition := "wordProof", occurrence := "s2" }
+      (Expr.loc { definition := "wordProof", occurrence := "s3" } 3))
+    (Value.nat a)
+h✝³ :
+  Eval program [Value.empty, encMat G, Value.nat m, Value.nat n, Value.tuple [encVec coef, encVec word]]
+    (Expr.letIn { definition := "wordProof", occurrence := "s6" }
+      (Expr.get { definition := "wordProof", occurrence := "s7" }
+        (Expr.loc { definition := "wordProof", occurrence := "s8" } 4)
+        (Expr.lit { definition := "wordProof", occurrence := "s9" } (Value.nat 0)))
+      (Expr.letIn { definition := "wordProof", occurrence := "s10" }
+        (Expr.get { definition := "wordProof", occurrence := "s11" }
+          (Expr.loc { definition := "wordProof", occurrence := "s12" } 5)
+          (Expr.lit { definition := "wordProof", occurrence := "s13" } (Value.nat 1)))
+        (Expr.caseOf { definition := "wordProof", occurrence := "s14" }
+          (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+            [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+              Expr.loc { definition := "wordProof", occurrence := "s17" } 4])
+          { name := "truth", count := 2 }
+          [(0,
+              Expr.lit { definition := "wordProof", occurrence := "s18" }
+                (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+            (1,
+              Expr.caseOf { definition := "wordProof", occurrence := "s19" }
+                (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+                  [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+                    Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+                { name := "truth", count := 2 }
+                [(0,
+                    Expr.lit { definition := "wordProof", occurrence := "s23" }
+                      (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                  (1,
+                    Expr.call { definition := "wordProof", occurrence := "s24" } 12
+                      [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+                        Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+                        Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+                        Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+                        Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+                        Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+                        Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])]
+                none)]
+          none)))
+    (Value.nat out)
+hvs :
+  Eval program [encMat G, Value.nat m, Value.nat n, Value.tuple [encVec coef, encVec word]]
+    (Expr.loc { definition := "wordProof", occurrence := "s3" } 3) (Value.tuple [encVec coef, encVec word])
+hb :
+  Eval program [encMat G, Value.nat m, Value.nat n, Value.tuple [encVec coef, encVec word]]
+    (Expr.lit { definition := "wordProof", occurrence := "s4" } (Value.nat 2)) (Value.nat a)
+hvl2 : [encVec coef, encVec word].length = 2
+h✝² :
+  Eval program [encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n, Value.tuple [encVec coef, encVec word]]
+    (Expr.letIn { definition := "wordProof", occurrence := "s10" }
+      (Expr.get { definition := "wordProof", occurrence := "s11" }
+        (Expr.loc { definition := "wordProof", occurrence := "s12" } 5)
+        (Expr.lit { definition := "wordProof", occurrence := "s13" } (Value.nat 1)))
+      (Expr.caseOf { definition := "wordProof", occurrence := "s14" }
+        (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+          [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+            Expr.loc { definition := "wordProof", occurrence := "s17" } 4])
+        { name := "truth", count := 2 }
+        [(0,
+            Expr.lit { definition := "wordProof", occurrence := "s18" }
+              (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+          (1,
+            Expr.caseOf { definition := "wordProof", occurrence := "s19" }
+              (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+                [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+                  Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+              { name := "truth", count := 2 }
+              [(0,
+                  Expr.lit { definition := "wordProof", occurrence := "s23" }
+                    (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                (1,
+                  Expr.call { definition := "wordProof", occurrence := "s24" } 12
+                    [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+                      Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+                      Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+                      Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+                      Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+                      Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+                      Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])]
+              none)]
+        none))
+    (Value.nat out)
+h✝¹ :
+  Eval program
+    [encVec word, encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n, Value.tuple [encVec coef, encVec word]]
+    (Expr.caseOf { definition := "wordProof", occurrence := "s14" }
+      (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+        [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+          Expr.loc { definition := "wordProof", occurrence := "s17" } 4])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "wordProof", occurrence := "s18" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.caseOf { definition := "wordProof", occurrence := "s19" }
+            (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+              [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+                Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+            { name := "truth", count := 2 }
+            [(0,
+                Expr.lit { definition := "wordProof", occurrence := "s23" }
+                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+              (1,
+                Expr.call { definition := "wordProof", occurrence := "s24" } 12
+                  [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+                    Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+                    Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+                    Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+                    Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+                    Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+                    Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])]
+            none)]
+      none)
+    (Value.nat out)
+hc :
+  Eval program
+    [encVec word, encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n, Value.tuple [encVec coef, encVec word]]
+    (Expr.call { definition := "wordProof", occurrence := "s15" } 6
+      [Expr.loc { definition := "wordProof", occurrence := "s16" } 1,
+        Expr.loc { definition := "wordProof", occurrence := "s17" } 4])
+    (Value.case truth 1 Value.empty)
+h✝ :
+  Eval program
+    [Value.empty, encVec word, encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n,
+      Value.tuple [encVec coef, encVec word]]
+    (Expr.caseOf { definition := "wordProof", occurrence := "s19" }
+      (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+        [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+          Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "wordProof", occurrence := "s23" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.call { definition := "wordProof", occurrence := "s24" } 12
+            [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+              Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+              Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+              Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+              Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+              Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+              Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])]
+      none)
+    (Value.nat out)
+hw :
+  Eval program
+    [Value.empty, encVec word, encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n,
+      Value.tuple [encVec coef, encVec word]]
+    (Expr.call { definition := "wordProof", occurrence := "s20" } 6
+      [Expr.loc { definition := "wordProof", occurrence := "s21" } 1,
+        Expr.loc { definition := "wordProof", occurrence := "s22" } 6])
+    (Value.case truth 1 Value.empty)
+h :
+  Eval program
+    [Value.empty, Value.empty, encVec word, encVec coef, Value.empty, encMat G, Value.nat m, Value.nat n,
+      Value.tuple [encVec coef, encVec word]]
+    (Expr.call { definition := "wordProof", occurrence := "s24" } 12
+      [Expr.loc { definition := "wordProof", occurrence := "s25" } 5,
+        Expr.loc { definition := "wordProof", occurrence := "s26" } 3,
+        Expr.loc { definition := "wordProof", occurrence := "s27" } 2,
+        Expr.loc { definition := "wordProof", occurrence := "s28" } 6,
+        Expr.loc { definition := "wordProof", occurrence := "s29" } 7,
+        Expr.lit { definition := "wordProof", occurrence := "s30" } (Value.nat 0),
+        Expr.lit { definition := "wordProof", occurrence := "s31" } (Value.nat 0)])
+    (Value.nat out)
+hwv : Eval program [encVec word, Value.nat n] vecBody (Value.case truth 1 Value.empty)
+hscan :
+  Eval program [encMat G, encVec coef, encVec word, Value.nat m, Value.nat n, Value.nat 0, Value.nat 0] wordScanBody
+    (Value.nat out)
+hall : ∀ (j : Nat), 0 ≤ j → j < n → bitAt word j = bitAt (combineAt n G coef m) j
+hout : out = 0 + (List.drop 0 word).sum
+combined : List Nat := combineAt n G coef m
+hg : Good n (combineAt n G coef m)
+j : Nat
+hj : ¬j < n
+⊢ word.length ≤ j
+'LoomE3.ShelfCode.colParityInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.wordScanInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.wordProofInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+elapsed=2.081s peakRSS_KiB=1648928 exit=1

@@ -1,0 +1,33 @@
+delivery/Witness13.lean:31:17: error: don't know how to synthesize implicit argument `s`
+  @getAnyVal (Value.empty :: cpEnv G coef m i j p) ?m.171
+    (Expr.get { definition := "colParity", occurrence := "s22" }
+      (Expr.loc { definition := "colParity", occurrence := "s23" } 2)
+      (Expr.loc { definition := "colParity", occurrence := "s24" } 6))
+    (Expr.loc { definition := "colParity", occurrence := "s25" } 5) (List.map Value.nat r) i (getLocNatVal rfl rfl hrow)
+    (Val.loc rfl)
+context:
+G : List (List Nat)
+coef : List Nat
+m i j p : Nat
+r : List Nat
+hc : j < coef.length
+hr : G[j]? = some r
+hi : i < r.length
+hj : j < G.length
+hcmp : Eval program [Value.nat (bitAt coef j), Value.nat 1] eqBody (tv (decide (bitAt coef j = 1)))
+hrow : (List.map encVec G)[j]? = some (encVec r)
+he : bitAt coef j = 1
+hcv :
+  Eval program (cpEnv G coef m i j p)
+    (Expr.call { definition := "colParity", occurrence := "s13" } 0
+      [Expr.get { definition := "colParity", occurrence := "s14" }
+          (Expr.loc { definition := "colParity", occurrence := "s15" } 2)
+          (Expr.loc { definition := "colParity", occurrence := "s16" } 5),
+        Expr.lit { definition := "colParity", occurrence := "s17" } (Value.nat 1)])
+    (tv true)
+⊢ Site
+delivery/Witness13.lean:31:11: error: failed to infer `have` declaration type
+'LoomE3.ShelfCode.colParityInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.wordScanInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.wordProofInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+elapsed=2.055s peakRSS_KiB=1649392 exit=1

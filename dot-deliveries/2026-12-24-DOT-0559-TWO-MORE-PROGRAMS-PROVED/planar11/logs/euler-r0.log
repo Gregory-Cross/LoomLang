@@ -1,0 +1,81 @@
+'LoomE3.Invert.addNatural' depends on axioms: [propext]
+delivery/PlanarEuler.lean:73:57: error: Application type mismatch: The argument
+  he
+has type
+  Eval program
+    [Value.nat vn, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length, Value.nat G.length,
+      Value.nat H.length, Value.nat rt]
+    (Expr.call { definition := "eulerRoot", occurrence := "s008" } 2
+      [Expr.loc { definition := "eulerRoot", occurrence := "s009" } 1,
+        Expr.loc { definition := "eulerRoot", occurrence := "s010" } 2,
+        Expr.loc { definition := "eulerRoot", occurrence := "s011" } 6,
+        Expr.loc { definition := "eulerRoot", occurrence := "s012" } 8,
+        Expr.lit { definition := "eulerRoot", occurrence := "s013" } (Value.nat 0),
+        Expr.lit { definition := "eulerRoot", occurrence := "s014" } (Value.nat 0)])
+    (Value.nat en)
+but is expected to have type
+  Eval program [Value.tuple A, Value.tuple G, Value.nat G.length, Value.nat rt, Value.nat 0, Value.nat 0] countEBody
+    (Value.nat en)
+in the application
+  countEInv A G rt 0 0 en ?m.999 hA hG he
+delivery/PlanarEuler.lean:74:77: error: Application type mismatch: The argument
+  hf0
+has type
+  Eval program
+    [Value.nat en, Value.nat vn, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D, Value.nat A.length,
+      Value.nat G.length, Value.nat H.length, Value.nat rt]
+    (Expr.call { definition := "eulerRoot", occurrence := "s016" } 3
+      [Expr.loc { definition := "eulerRoot", occurrence := "s017" } 2,
+        Expr.loc { definition := "eulerRoot", occurrence := "s018" } 4,
+        Expr.loc { definition := "eulerRoot", occurrence := "s019" } 5,
+        Expr.loc { definition := "eulerRoot", occurrence := "s020" } 8,
+        Expr.loc { definition := "eulerRoot", occurrence := "s021" } 9,
+        Expr.lit { definition := "eulerRoot", occurrence := "s022" } (Value.nat 0),
+        Expr.lit { definition := "eulerRoot", occurrence := "s023" } (Value.nat 0)])
+    (Value.nat fn)
+but is expected to have type
+  Eval program [Value.tuple A, Value.tuple H, Value.tuple D, Value.nat H.length, Value.nat rt, Value.nat 0, Value.nat 0]
+    countFBody (Value.nat fn)
+in the application
+  countFInv A G H D R rt 0 0 fn ?m.1013 hA hD hDarts hFaces hf0
+delivery/PlanarEuler.lean:96:68: error: Application type mismatch: The argument
+  hbody
+has type
+  Eval program
+    [Value.empty, Value.empty, cf, Value.nat 0, Value.nat 1, Value.tuple A, Value.tuple G, Value.tuple H, Value.tuple D,
+      Value.nat A.length, Value.nat G.length, Value.nat H.length, Value.nat rt]
+    (Expr.caseOf { definition := "eulerRoot", occurrence := "s040" }
+      (Expr.call { definition := "eulerRoot", occurrence := "s041" } 9
+        [Expr.loc { definition := "eulerRoot", occurrence := "s042" } 2,
+          Expr.lit { definition := "eulerRoot", occurrence := "s043" } (Value.nat 0)])
+      { name := "truth", count := 2 }
+      [(0,
+          Expr.lit { definition := "eulerRoot", occurrence := "s044" }
+            (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+        (1,
+          Expr.lit { definition := "eulerRoot", occurrence := "s045" }
+            (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])))]
+      none)
+    (Value.case truth 1 p)
+but is expected to have type
+  Eval program ?m.1309 (Expr.call { definition := "eulerRoot", occurrence := "s041" } 9 [?m.1310, ?m.1311])
+    (Value.case truth 1 ?m.1312)
+in the application
+  eqCallInv hbody
+delivery/PlanarEuler.lean:57:15: warning: Local variable 'zero' resembles constructor 'Nat.zero' - write '.zero' (with a dot) or 'Nat.zero' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+delivery/PlanarEuler.lean:149:74: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.698 = ?m.698
+but is expected to have type
+  ?m.693[?m.694]? = some (Value.nat ?m.668)
+in the application
+  Val.loc rfl
+'LoomE3.ShelfPlanar.eulerRootInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfPlanar.eulerInv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.020s
+user	0m0.816s
+sys	0m0.236s
