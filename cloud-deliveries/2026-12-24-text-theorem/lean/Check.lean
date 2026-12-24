@@ -1,0 +1,74 @@
+import Text.Source
+import LoomE3.Decode
+/-
+`textcheck LIST`: each line of LIST names a start document and a C text. Says for each whether `accepts` takes the text for the
+document's program. `textcheck --changes DOC TEXT`: how many of all small changes of this text it still takes: each line left
+out, doubled, or exchanged with the next, and each character replaced by another.
+Compiled Lean, not the kernel: a tool for trials, no part of a proof. The way from the document to the `Source` isn't proved.
+-/
+open LoomE3 LoomE3.Decode LoomText
+
+partial def form (d : String) (parameter : String) (sites : List (String × J)) (occ : String) : Except String Form := do
+  match sites.lookup occ with
+  | some (.arr [.str "local", .str x]) => if x = d ++ "." ++ parameter then return .input occ else throw "another variable"
+  | some (.arr [.str "literal", .str l]) => return .lit occ l
+  | some (.arr [.str "prim", .str op, .arr [.str a, .str b]]) =>
+    let op ← match op with
+      | "add" => pure PrimOp.add | "sub" => pure PrimOp.sub | "compare" => pure PrimOp.compare
+      | _ => throw "another operation"
+    return .prim occ op (← form d parameter sites a) (← form d parameter sites b)
+  | _ => throw "a form that isn't of this kind"
+
+def sourceOf (doc : String) : Except String Source := do
+  let program ← (← get "the document" (← (← read doc).members "the document") "program").members "program"
+  let entry ← (← get "program" program "entry").string "entry"
+  match ← (← get "program" program "definitions").members "definitions" with
+  | [(_, d)] =>
+    let d ← d.members "definition"
+    let .arr [.str x] ← get "definition" d "parameters" | throw "not one parameter"
+    let sites ← (← get "definition" d "sites").members "sites"
+    return ⟨entry, x, ← form entry x sites (← (← get "definition" d "root").string "root")⟩
+  | _ => throw "more than one definition"
+
+def verdict (doc text : String) : String :=
+  match sourceOf doc with
+  | .error e => "not of this kind: " ++ e
+  | .ok p => if accepts text p then "accepted" else if (LoomText.read text).isNone then "not read" else "read, but another program's"
+
+def changes (l : List Char) : List (String × List Char) := Id.run do
+  let lines := (cut '\n' l []).toArray
+  let join (a : Array Chars) : List Char := (a.toList.intersperse ['\n']).flatten
+  let mut out := #[]
+  for i in [0:lines.size] do
+    out := out.push (s!"line {i + 1} left out", join (lines.extract 0 i ++ lines.extract (i + 1) lines.size))
+    out := out.push (s!"line {i + 1} doubled", join (lines.extract 0 i ++ #[lines[i]!] ++ lines.extract i lines.size))
+    if i + 1 < lines.size then
+      out := out.push (s!"line {i + 1} after the next", join (lines.extract 0 i ++ #[lines[i + 1]!, lines[i]!] ++ lines.extract (i + 2) lines.size))
+  let chars := l.toArray
+  for i in [0:chars.size] do
+    for c in ['0', '7', 'b'] do
+      if chars[i]! ≠ c then out := out.push (s!"character {i + 1}, {chars[i]!}, is {c}", (chars.set! i c).toList)
+  return out.toList
+
+partial def pieces {α} (n : Nat) (l : List α) : List (List α) := if l.isEmpty then [] else l.take n :: pieces n (l.drop n)
+
+def main : List String → IO UInt32
+  | ["--changes", doc, text] => do
+    let (doc, text) := (← IO.FS.readFile doc, ← IO.FS.readFile text)
+    let .ok p := sourceOf doc | IO.eprintln "not of this kind"; return 1
+    unless accepts text p do IO.eprintln "the text itself isn't accepted"; return 1
+    let tried := (changes text.toList).filter fun (_, l) => l ≠ text.toList
+    let tasks := (pieces 400 tried).map fun part => Task.spawn fun _ => part.filterMap fun (what, l) => if accepts (String.ofList l) p then some what else none
+    let taken := tasks.flatMap Task.get
+    IO.println s!"{tried.length} changed texts, {taken.length} still accepted"
+    for w in taken do IO.println ("  " ++ w)
+    return 0
+  | [list] => do
+    let mut all := 0
+    for line in ← IO.FS.lines list do
+      let [doc, text] := (line.splitOn " ") | IO.eprintln "two files in each line"; return 1
+      let v := verdict (← IO.FS.readFile doc) (← IO.FS.readFile text)
+      IO.println s!"{v} {text}"; if v = "accepted" then all := all + 1
+    IO.println s!"accepted: {all}"
+    return 0
+  | _ => do IO.eprintln "textcheck LIST | textcheck --changes DOC TEXT"; return 2
