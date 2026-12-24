@@ -1,0 +1,1569 @@
+<build>/Finite650.lean:21:17: error: Application type mismatch: The argument
+  hh.right
+has type
+  List.map Value.nat as = List.map Value.nat bs
+but is expected to have type
+  nv as = nv ?m.111
+in the application
+  ih hh.right
+<build>/Finite650.lean:120:21: error: unsolved goals
+case pos.inl.inl
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : sy = 1
+hty : ty = 1
+hpa : sp.fst = 0
+hpb : sp.snd = 0
+hE : ev = yes
+hW : rW = no
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    Value.none (finiteBill B n ids.length edge)
+<build>/Finite650.lean:133:25: error: unsolved goals
+case pos
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : sy = 1
+hty : ty = 1
+hpa : sp.fst = 0
+hpb : sp.snd = 0
+hE : ev = yes
+c a b : Nat
+hc : c ≤ n
+ha : a ≤ ids.length * M
+hb : b ≤ ids.length * M
+hW : rW = Value.tuple [Value.nat c, Value.nat a, Value.nat b]
+hcB : bits c ≤ B
+haB : bits a ≤ B
+hbB : bits b ≤ B
+hpaB : bits tp.fst ≤ B
+hpbB : bits tp.snd ≤ B
+hTP : tp.fst ≤ M ∧ tp.snd ≤ M
+haPlus : bits (a + tp.snd) ≤ B
+hbPlus : bits (b + tp.fst) ≤ B
+hEnd : BCall program 8 [Value.nat c, Value.nat t] (flag (decide (c = t))) (scalarBill B)
+hSum :
+  BCall program 8 [Value.nat (a + tp.snd), Value.nat (b + tp.fst)] (flag (decide (a + tp.snd = b + tp.fst)))
+    (scalarBill B)
+hct : c = t
+hsum : a + tp.snd = b + tp.fst
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    (finiteVal tp) (finiteBill B n ids.length edge)
+<build>/Finite650.lean:134:25: error: unsolved goals
+case neg
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : sy = 1
+hty : ty = 1
+hpa : sp.fst = 0
+hpb : sp.snd = 0
+hE : ev = yes
+c a b : Nat
+hc : c ≤ n
+ha : a ≤ ids.length * M
+hb : b ≤ ids.length * M
+hW : rW = Value.tuple [Value.nat c, Value.nat a, Value.nat b]
+hcB : bits c ≤ B
+haB : bits a ≤ B
+hbB : bits b ≤ B
+hpaB : bits tp.fst ≤ B
+hpbB : bits tp.snd ≤ B
+hTP : tp.fst ≤ M ∧ tp.snd ≤ M
+haPlus : bits (a + tp.snd) ≤ B
+hbPlus : bits (b + tp.fst) ≤ B
+hEnd : BCall program 8 [Value.nat c, Value.nat t] (flag (decide (c = t))) (scalarBill B)
+hSum :
+  BCall program 8 [Value.nat (a + tp.snd), Value.nat (b + tp.fst)] (flag (decide (a + tp.snd = b + tp.fst)))
+    (scalarBill B)
+hct : c = t
+hsum : ¬a + tp.snd = b + tp.fst
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:135:23: error: unsolved goals
+case neg
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : sy = 1
+hty : ty = 1
+hpa : sp.fst = 0
+hpb : sp.snd = 0
+hE : ev = yes
+c a b : Nat
+hc : c ≤ n
+ha : a ≤ ids.length * M
+hb : b ≤ ids.length * M
+hW : rW = Value.tuple [Value.nat c, Value.nat a, Value.nat b]
+hcB : bits c ≤ B
+haB : bits a ≤ B
+hbB : bits b ≤ B
+hpaB : bits tp.fst ≤ B
+hpbB : bits tp.snd ≤ B
+hTP : tp.fst ≤ M ∧ tp.snd ≤ M
+haPlus : bits (a + tp.snd) ≤ B
+hbPlus : bits (b + tp.fst) ≤ B
+hEnd : BCall program 8 [Value.nat c, Value.nat t] (flag (decide (c = t))) (scalarBill B)
+hSum :
+  BCall program 8 [Value.nat (a + tp.snd), Value.nat (b + tp.fst)] (flag (decide (a + tp.snd = b + tp.fst)))
+    (scalarBill B)
+hct : ¬c = t
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:136:19: error: unsolved goals
+case pos.inr
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : sy = 1
+hty : ty = 1
+hpa : sp.fst = 0
+hpb : sp.snd = 0
+hE : ev = no
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:137:17: error: unsolved goals
+case neg
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : sy = 1
+hty : ty = 1
+hpa : sp.fst = 0
+hpb : ¬sp.snd = 0
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:138:15: error: unsolved goals
+case neg
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : sy = 1
+hty : ty = 1
+hpa : ¬sp.fst = 0
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:139:13: error: unsolved goals
+case neg
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : sy = 1
+hty : ¬ty = 1
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:140:11: error: unsolved goals
+case neg
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : tx = 1
+hsy : ¬sy = 1
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:141:9: error: unsolved goals
+case neg
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : sx = 1
+htx : ¬tx = 1
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:142:7: error: unsolved goals
+case neg
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = yes
+hsx : ¬sx = 1
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:143:5: error: unsolved goals
+case inl.inl.inr
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = yes
+hR_P : rP = no
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:144:3: error: unsolved goals
+case inl.inr
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hrP : boolOut rP
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = yes
+hR_T : rT = no
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+<build>/Finite650.lean:145:1: error: unsolved goals
+case inr
+B n M s t : Nat
+G : List Edges.Edge
+xs ys : List Nat
+ps : List (Nat × Nat)
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hX : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hY : ∀ (y : Nat), y ∈ ys → bits y ≤ B
+hP : ∀ (p : Nat × Nat), p ∈ ps → p.fst ≤ M ∧ p.snd ≤ M
+hxl : xs.length = n
+hyl : ys.length = n
+hpl : ps.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hk : bits ids.length ≤ B
+hCap : bits ((ids.length + 1) * M) ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 5 [gv G, Value.nat G.length, Value.nat 0, nv xs, nv ys, pvs ps] ev edge
+hb1 : 1 ≤ B
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hlim : bits (n - 1) ≤ B
+hcap0 : bits (ids.length * M) ≤ B
+hxs : s - 1 < xs.length
+hxt : t - 1 < xs.length
+hys : s - 1 < ys.length
+hyt : t - 1 < ys.length
+hps : s - 1 < ps.length
+hpt : t - 1 < ps.length
+sx : Nat := atN xs (s - 1)
+tx : Nat := atN xs (t - 1)
+sy : Nat := atN ys (s - 1)
+ty : Nat := atN ys (t - 1)
+sp : Nat × Nat := atP ps (s - 1)
+tp : Nat × Nat := atP ps (t - 1)
+hXS : xs[s - 1]? = some sx
+hXT : xs[t - 1]? = some tx
+hYS : ys[s - 1]? = some sy
+hYT : ys[t - 1]? = some ty
+hPS : ps[s - 1]? = some sp
+hPT : ps[t - 1]? = some tp
+hSp : sp ∈ ps
+hTp : tp ∈ ps
+hSx : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+hTx : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 1] (flag (decide (atN xs (t - 1) = 1))) (scalarBill B)
+hSy : BCall program 8 [Value.nat (atN ys (s - 1)), Value.nat 1] (flag (decide (atN ys (s - 1) = 1))) (scalarBill B)
+hTy : BCall program 8 [Value.nat (atN ys (t - 1)), Value.nat 1] (flag (decide (atN ys (t - 1) = 1))) (scalarBill B)
+hSpa : BCall program 8 [Value.nat sp.fst, Value.nat 0] (flag (decide (sp.fst = 0))) (scalarBill B)
+hSpb : BCall program 8 [Value.nat sp.snd, Value.nat 0] (flag (decide (sp.snd = 0))) (scalarBill B)
+hEq5 : BCall program 8 [Value.nat 5, Value.nat 5] (flag (decide (5 = 5))) (scalarBill B)
+hEq3 : BCall program 8 [Value.nat 3, Value.nat 3] (flag (decide (3 = 3))) (scalarBill B)
+hNone : BCall program 8 [Value.none, Value.nat 3] Value.none (scalarBill B)
+rS : Value
+hmaskS : BCall program 15 [nv xs, Value.nat n] rS (maskBill B n)
+rT' : Value
+hrT' : boolOut rT'
+hmaskT' : BCall program 15 [nv ys, Value.nat n] rT' (maskBill B n)
+rT : Value := if xs = ys then rS else rT'
+hrT : boolOut rT
+hmaskT : BCall program 15 [nv ys, Value.nat n] rT (maskBill B n)
+rP : Value
+hrP : boolOut rP
+hpot : BCall program 20 [pvs ps, Value.nat n] rP (potBill B n)
+rW : Value
+hrW : WalkOut n (ids.length * M) (ids.length * M) rW
+hwalk : BCall program 1 [gv G, Value.nat G.length, nv ids, Value.nat (n - 1), Value.nat s] rW (boundedBill B ids.length)
+o : Oracle :=
+  fun f vs =>
+    if f = 15 then if vs = [nv xs, Value.nat n] then some (rS, maskBill B n) else some (rT, maskBill B n)
+    else
+      if f = 20 then some (rP, potBill B n)
+      else if f = 5 then some (ev, edge) else if f = 1 then some (rW, boundedBill B ids.length) else oracleScalar B f vs
+hMaskChoice : o 15 [nv ys, Value.nat n] = some (rT, maskBill B n)
+hMaskChoiceS : o 15 [nv xs, Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceSX : o 15 [Value.tuple (List.map Value.nat xs), Value.nat n] = some (rS, maskBill B n)
+hMaskChoiceTX : o 15 [Value.tuple (List.map Value.nat ys), Value.nat n] = some (rT, maskBill B n)
+hOPot : ∀ (vs : List Value), o 20 vs = some (rP, potBill B n)
+hOEdge : ∀ (vs : List Value), o 5 vs = some (ev, edge)
+hOWalk : ∀ (vs : List Value), o 1 vs = some (rW, boundedBill B ids.length)
+hOEq : ∀ (vs : List Value), o 8 vs = oracleScalar B 8 vs
+hR_S : rS = no
+⊢ BCall program 9
+    [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t,
+      Value.tuple [Value.nat 0, nv xs, nv ys, pvs ps, nv ids]]
+    no (finiteBill B n ids.length edge)
+'LoomE3.Walk650.finite_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

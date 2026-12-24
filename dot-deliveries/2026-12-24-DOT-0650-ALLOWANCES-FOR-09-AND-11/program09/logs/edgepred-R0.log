@@ -1,0 +1,156 @@
+EdgePred650.lean:30:23: error: Application type mismatch: The argument
+  hb1
+has type
+  1 ≤ B
+but is expected to have type
+  bits ?m.230 ≤ B
+in the application
+  eq_call ha hb1
+EdgePred650.lean:14:75: error: unsolved goals
+B n u v : Nat
+xs : List Nat
+hl : xs.length = n
+hxs : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hu : 1 ≤ u
+hun : u ≤ n
+hv : 1 ≤ v
+hvn : v ≤ n
+hn : bits n ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+huB : bits u ≤ B
+hvB : bits v ≤ B
+hui : u - 1 < xs.length
+hvi : v - 1 < xs.length
+huiB : bits (u - 1) ≤ B
+hviB : bits (v - 1) ≤ B
+a : Nat := atN xs (u - 1)
+b : Nat := atN xs (v - 1)
+ha : bits a ≤ B
+hb : bits b ≤ B
+hgetA :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (u - 1)) =
+    (Quote.known Row.getInside (2 + bits (u - 1)) 0, Value.nat a)
+hgetB :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (v - 1)) =
+    (Quote.known Row.getInside (2 + bits (v - 1)) 0, Value.nat b)
+⊢ ∃ w, boolOut w ∧ BCall program 11 [nv xs, Value.nat u, Value.nat v] w (forwardBill B)
+EdgePred650.lean:70:23: error: Application type mismatch: The argument
+  hb1
+has type
+  1 ≤ B
+but is expected to have type
+  bits ?m.230 ≤ B
+in the application
+  eq_call ha hb1
+EdgePred650.lean:54:75: error: unsolved goals
+B n u v : Nat
+xs : List Nat
+hl : xs.length = n
+hxs : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hu : 1 ≤ u
+hun : u ≤ n
+hv : 1 ≤ v
+hvn : v ≤ n
+hn : bits n ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+huB : bits u ≤ B
+hvB : bits v ≤ B
+hui : u - 1 < xs.length
+hvi : v - 1 < xs.length
+huiB : bits (u - 1) ≤ B
+hviB : bits (v - 1) ≤ B
+a : Nat := atN xs (v - 1)
+b : Nat := atN xs (u - 1)
+ha : bits a ≤ B
+hb : bits b ≤ B
+hgetA :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (v - 1)) =
+    (Quote.known Row.getInside (2 + bits (v - 1)) 0, Value.nat a)
+hgetB :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (u - 1)) =
+    (Quote.known Row.getInside (2 + bits (u - 1)) 0, Value.nat b)
+⊢ ∃ w, boolOut w ∧ BCall program 0 [nv xs, Value.nat u, Value.nat v] w (backwardBill B)
+EdgePred650.lean:121:5: error: Tactic `rfl` failed: The left-hand side
+  {
+      v :=
+        if y1 + x2 + c2 ≤ x1 + c1 + y2 then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+        else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+      b :=
+        U + U + J B + (U + U + J B) + A B + (U + U + J B) + A B +
+              (U + U + J B + (U + U + J B) + A B + (U + U + J B) + A B) +
+            U +
+          scalarBill B,
+      asks :=
+        [Ask.charge localQuote U, Ask.charge literalQuote U,
+          Ask.charge (Quote.known Row.getInside (2 + bits 0) 0) (J B), Ask.charge localQuote U,
+          Ask.charge literalQuote U, Ask.charge (Quote.known Row.getInside (2 + bits 1) 0) (J B),
+          Ask.charge (addQuote y1 x2) (A B), Ask.charge localQuote U, Ask.charge literalQuote U,
+          Ask.charge (Quote.known Row.getInside (2 + bits 1) 0) (J B), Ask.charge (addQuote (y1 + x2) c2) (A B),
+          Ask.charge localQuote U, Ask.charge literalQuote U,
+          Ask.charge (Quote.known Row.getInside (2 + bits 0) 0) (J B), Ask.charge localQuote U,
+          Ask.charge literalQuote U, Ask.charge (Quote.known Row.getInside (2 + bits 0) 0) (J B),
+          Ask.charge (addQuote x1 c1) (A B), Ask.charge localQuote U, Ask.charge literalQuote U,
+          Ask.charge (Quote.known Row.getInside (2 + bits 1) 0) (J B), Ask.charge (addQuote (x1 + c1) y2) (A B),
+          Ask.charge callQuote U,
+          Ask.invoke 13 [Value.nat (y1 + x2 + c2), Value.nat (x1 + c1 + y2)]
+            (if y1 + x2 + c2 ≤ x1 + c1 + y2 then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+            else Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+            (scalarBill B)] }.v
+is not definitionally equal to the right-hand side
+  flag (decide (y1 + x2 + c2 ≤ x1 + c1 + y2))
+
+case refine_2.hv
+B M : Nat
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+x1 x2 : Nat
+hx : x1 ≤ M ∧ x2 ≤ M
+y1 y2 : Nat
+hy : y1 ≤ M ∧ y2 ≤ M
+c1 c2 : Nat
+hc : c1 ≤ M ∧ c2 ≤ M
+h1 : bits x1 ≤ B
+h2 : bits x2 ≤ B
+h3 : bits y1 ≤ B
+h4 : bits y2 ≤ B
+h5 : bits c1 ≤ B
+h6 : bits c2 ≤ B
+h7 : bits (y1 + x2) ≤ B
+h8 : bits (x1 + c1) ≤ B
+h9 : bits (y1 + x2 + c2) ≤ B
+h10 : bits (x1 + c1 + y2) ≤ B
+hle :
+  BCall program 13 [Value.nat (y1 + x2 + c2), Value.nat (x1 + c1 + y2)] (flag (decide (y1 + x2 + c2 ≤ x1 + c1 + y2)))
+    (scalarBill B)
+⊢ {
+        v :=
+          if y1 + x2 + c2 ≤ x1 + c1 + y2 then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+          else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+        b :=
+          U + U + J B + (U + U + J B) + A B + (U + U + J B) + A B +
+                (U + U + J B + (U + U + J B) + A B + (U + U + J B) + A B) +
+              U +
+            scalarBill B,
+        asks :=
+          [Ask.charge localQuote U, Ask.charge literalQuote U,
+            Ask.charge (Quote.known Row.getInside (2 + bits 0) 0) (J B), Ask.charge localQuote U,
+            Ask.charge literalQuote U, Ask.charge (Quote.known Row.getInside (2 + bits 1) 0) (J B),
+            Ask.charge (addQuote y1 x2) (A B), Ask.charge localQuote U, Ask.charge literalQuote U,
+            Ask.charge (Quote.known Row.getInside (2 + bits 1) 0) (J B), Ask.charge (addQuote (y1 + x2) c2) (A B),
+            Ask.charge localQuote U, Ask.charge literalQuote U,
+            Ask.charge (Quote.known Row.getInside (2 + bits 0) 0) (J B), Ask.charge localQuote U,
+            Ask.charge literalQuote U, Ask.charge (Quote.known Row.getInside (2 + bits 0) 0) (J B),
+            Ask.charge (addQuote x1 c1) (A B), Ask.charge localQuote U, Ask.charge literalQuote U,
+            Ask.charge (Quote.known Row.getInside (2 + bits 1) 0) (J B), Ask.charge (addQuote (x1 + c1) y2) (A B),
+            Ask.charge callQuote U,
+            Ask.invoke 13 [Value.nat (y1 + x2 + c2), Value.nat (x1 + c1 + y2)]
+              (if y1 + x2 + c2 ≤ x1 + c1 + y2 then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+              else Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+              (scalarBill B)] }.v =
+    flag (decide (y1 + x2 + c2 ≤ x1 + c1 + y2))
+'LoomE3.Walk650.forward_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Walk650.backward_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Walk650.ineq_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

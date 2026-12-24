@@ -1,0 +1,4 @@
+**PARTIAL**: 09 all three claim modes and refined13 actual E3 logical sufficient bounds kernel PASS. 11/20 NOT RUN; standalone candidate entries only, not adopted or installed. Actual exact logical model 45/45 (09) and 15/15 (13), independent hand reader historical price matched by new exact model replay. All public bound inputs checked; no raw private event record.
+
+Lessons: Small actual guard/let/step source lemmas compose much more reliably than re-evaluating every branch of a long nested source AST; distinguish terminal from transition, and use exact price as an independent target, not evidence validity pretest.
+New ideas: Generate syntax-bound local price obligations and separate step/end recurrence for each helper; reuse structural guard lemmas in 11, then 20, with explicit normal rejection result shape and no semantic certificate pre-check.

@@ -1,0 +1,644 @@
+EdgeLoops650.lean:68:256: error: unexpected token ',*'; expected ']'
+EdgeLoops650.lean:59:9: error: unsolved goals
+case pos
+B n M : Nat
+e : Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hu : 1 ≤ e.u
+huN : e.u ≤ n
+hv : 1 ≤ e.v
+hvN : e.v ≤ n
+ha : e.a ≤ M
+hb : e.b ≤ M
+hb1 : 1 ≤ B
+h2 : bits 2 ≤ B
+huB : bits e.u ≤ B
+hvB : bits e.v ≤ B
+hui : e.u - 1 < n
+hvi : e.v - 1 < n
+huiB : bits (e.u - 1) ≤ B
+hviB : bits (e.v - 1) ≤ B
+su : Nat := atN S (e.u - 1)
+tu : Nat := atN T (e.u - 1)
+tv : Nat := atN T (e.v - 1)
+pu : Nat × Nat := atP P (e.u - 1)
+pV : Nat × Nat := atP P (e.v - 1)
+hsu : bits su ≤ B
+htu : bits tu ≤ B
+htv : bits tv ≤ B
+hpu : pu.fst ≤ M ∧ pu.snd ≤ M
+hpv : pV.fst ≤ M ∧ pV.snd ≤ M
+hgetSU :
+  getEvent (Value.tuple (List.map Value.nat S)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat su)
+hgetTU :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat tu)
+hgetTV :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, Value.nat tv)
+hgetPU :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, pv pu)
+hgetPV :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, pv pV)
+hEqS : BCall program 8 [Value.nat su, Value.nat 1] (flag (decide (su = 1))) (scalarBill B)
+hEqT : BCall program 8 [Value.nat tu, Value.nat 1] (flag (decide (tu = 1))) (scalarBill B)
+hEqV : BCall program 8 [Value.nat tv, Value.nat 1] (flag (decide (tv = 1))) (scalarBill B)
+fw : Value
+hF : BCall program 11 [nv S, Value.nat e.u, Value.nat e.v] fw (forwardBill B)
+bw : Value
+hBack : BCall program 0 [nv T, Value.nat e.u, Value.nat e.v] bw (backwardBill B)
+iv : Value
+hiv : boolOut iv
+hI : BCall program 12 [pv pu, pv pV, pv (e.a, e.b)] iv (ineqBill B)
+o : Oracle :=
+  fun f vs =>
+    if f = 11 then some (fw, forwardBill B)
+    else if f = 0 then some (bw, backwardBill B) else if f = 12 then some (iv, ineqBill B) else oracleScalar B f vs
+hfw : fw = yes
+hbw : bw = yes
+hsu' : su = 1
+htu' : tu = 1
+htv' : tv = 1
+⊢ BCall program 10 [evv e, nv S, nv T, pvs P] iv (finiteEdgeBill B)
+EdgeLoops650.lean:60:9: error: unsolved goals
+case neg
+B n M : Nat
+e : Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hu : 1 ≤ e.u
+huN : e.u ≤ n
+hv : 1 ≤ e.v
+hvN : e.v ≤ n
+ha : e.a ≤ M
+hb : e.b ≤ M
+hb1 : 1 ≤ B
+h2 : bits 2 ≤ B
+huB : bits e.u ≤ B
+hvB : bits e.v ≤ B
+hui : e.u - 1 < n
+hvi : e.v - 1 < n
+huiB : bits (e.u - 1) ≤ B
+hviB : bits (e.v - 1) ≤ B
+su : Nat := atN S (e.u - 1)
+tu : Nat := atN T (e.u - 1)
+tv : Nat := atN T (e.v - 1)
+pu : Nat × Nat := atP P (e.u - 1)
+pV : Nat × Nat := atP P (e.v - 1)
+hsu : bits su ≤ B
+htu : bits tu ≤ B
+htv : bits tv ≤ B
+hpu : pu.fst ≤ M ∧ pu.snd ≤ M
+hpv : pV.fst ≤ M ∧ pV.snd ≤ M
+hgetSU :
+  getEvent (Value.tuple (List.map Value.nat S)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat su)
+hgetTU :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat tu)
+hgetTV :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, Value.nat tv)
+hgetPU :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, pv pu)
+hgetPV :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, pv pV)
+hEqS : BCall program 8 [Value.nat su, Value.nat 1] (flag (decide (su = 1))) (scalarBill B)
+hEqT : BCall program 8 [Value.nat tu, Value.nat 1] (flag (decide (tu = 1))) (scalarBill B)
+hEqV : BCall program 8 [Value.nat tv, Value.nat 1] (flag (decide (tv = 1))) (scalarBill B)
+fw : Value
+hF : BCall program 11 [nv S, Value.nat e.u, Value.nat e.v] fw (forwardBill B)
+bw : Value
+hBack : BCall program 0 [nv T, Value.nat e.u, Value.nat e.v] bw (backwardBill B)
+iv : Value
+hiv : boolOut iv
+hI : BCall program 12 [pv pu, pv pV, pv (e.a, e.b)] iv (ineqBill B)
+o : Oracle :=
+  fun f vs =>
+    if f = 11 then some (fw, forwardBill B)
+    else if f = 0 then some (bw, backwardBill B) else if f = 12 then some (iv, ineqBill B) else oracleScalar B f vs
+hfw : fw = yes
+hbw : bw = yes
+hsu' : su = 1
+htu' : tu = 1
+htv' : ¬tv = 1
+⊢ BCall program 10 [evv e, nv S, nv T, pvs P] yes (finiteEdgeBill B)
+EdgeLoops650.lean:61:7: error: unsolved goals
+case neg
+B n M : Nat
+e : Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hu : 1 ≤ e.u
+huN : e.u ≤ n
+hv : 1 ≤ e.v
+hvN : e.v ≤ n
+ha : e.a ≤ M
+hb : e.b ≤ M
+hb1 : 1 ≤ B
+h2 : bits 2 ≤ B
+huB : bits e.u ≤ B
+hvB : bits e.v ≤ B
+hui : e.u - 1 < n
+hvi : e.v - 1 < n
+huiB : bits (e.u - 1) ≤ B
+hviB : bits (e.v - 1) ≤ B
+su : Nat := atN S (e.u - 1)
+tu : Nat := atN T (e.u - 1)
+tv : Nat := atN T (e.v - 1)
+pu : Nat × Nat := atP P (e.u - 1)
+pV : Nat × Nat := atP P (e.v - 1)
+hsu : bits su ≤ B
+htu : bits tu ≤ B
+htv : bits tv ≤ B
+hpu : pu.fst ≤ M ∧ pu.snd ≤ M
+hpv : pV.fst ≤ M ∧ pV.snd ≤ M
+hgetSU :
+  getEvent (Value.tuple (List.map Value.nat S)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat su)
+hgetTU :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat tu)
+hgetTV :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, Value.nat tv)
+hgetPU :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, pv pu)
+hgetPV :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, pv pV)
+hEqS : BCall program 8 [Value.nat su, Value.nat 1] (flag (decide (su = 1))) (scalarBill B)
+hEqT : BCall program 8 [Value.nat tu, Value.nat 1] (flag (decide (tu = 1))) (scalarBill B)
+hEqV : BCall program 8 [Value.nat tv, Value.nat 1] (flag (decide (tv = 1))) (scalarBill B)
+fw : Value
+hF : BCall program 11 [nv S, Value.nat e.u, Value.nat e.v] fw (forwardBill B)
+bw : Value
+hBack : BCall program 0 [nv T, Value.nat e.u, Value.nat e.v] bw (backwardBill B)
+iv : Value
+hiv : boolOut iv
+hI : BCall program 12 [pv pu, pv pV, pv (e.a, e.b)] iv (ineqBill B)
+o : Oracle :=
+  fun f vs =>
+    if f = 11 then some (fw, forwardBill B)
+    else if f = 0 then some (bw, backwardBill B) else if f = 12 then some (iv, ineqBill B) else oracleScalar B f vs
+hfw : fw = yes
+hbw : bw = yes
+hsu' : su = 1
+htu' : ¬tu = 1
+⊢ BCall program 10 [evv e, nv S, nv T, pvs P] yes (finiteEdgeBill B)
+EdgeLoops650.lean:62:5: error: unsolved goals
+case neg
+B n M : Nat
+e : Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hu : 1 ≤ e.u
+huN : e.u ≤ n
+hv : 1 ≤ e.v
+hvN : e.v ≤ n
+ha : e.a ≤ M
+hb : e.b ≤ M
+hb1 : 1 ≤ B
+h2 : bits 2 ≤ B
+huB : bits e.u ≤ B
+hvB : bits e.v ≤ B
+hui : e.u - 1 < n
+hvi : e.v - 1 < n
+huiB : bits (e.u - 1) ≤ B
+hviB : bits (e.v - 1) ≤ B
+su : Nat := atN S (e.u - 1)
+tu : Nat := atN T (e.u - 1)
+tv : Nat := atN T (e.v - 1)
+pu : Nat × Nat := atP P (e.u - 1)
+pV : Nat × Nat := atP P (e.v - 1)
+hsu : bits su ≤ B
+htu : bits tu ≤ B
+htv : bits tv ≤ B
+hpu : pu.fst ≤ M ∧ pu.snd ≤ M
+hpv : pV.fst ≤ M ∧ pV.snd ≤ M
+hgetSU :
+  getEvent (Value.tuple (List.map Value.nat S)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat su)
+hgetTU :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat tu)
+hgetTV :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, Value.nat tv)
+hgetPU :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, pv pu)
+hgetPV :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, pv pV)
+hEqS : BCall program 8 [Value.nat su, Value.nat 1] (flag (decide (su = 1))) (scalarBill B)
+hEqT : BCall program 8 [Value.nat tu, Value.nat 1] (flag (decide (tu = 1))) (scalarBill B)
+hEqV : BCall program 8 [Value.nat tv, Value.nat 1] (flag (decide (tv = 1))) (scalarBill B)
+fw : Value
+hF : BCall program 11 [nv S, Value.nat e.u, Value.nat e.v] fw (forwardBill B)
+bw : Value
+hBack : BCall program 0 [nv T, Value.nat e.u, Value.nat e.v] bw (backwardBill B)
+iv : Value
+hiv : boolOut iv
+hI : BCall program 12 [pv pu, pv pV, pv (e.a, e.b)] iv (ineqBill B)
+o : Oracle :=
+  fun f vs =>
+    if f = 11 then some (fw, forwardBill B)
+    else if f = 0 then some (bw, backwardBill B) else if f = 12 then some (iv, ineqBill B) else oracleScalar B f vs
+hfw : fw = yes
+hbw : bw = yes
+hsu' : ¬su = 1
+⊢ BCall program 10 [evv e, nv S, nv T, pvs P] yes (finiteEdgeBill B)
+EdgeLoops650.lean:63:3: error: unsolved goals
+case inl.inr
+B n M : Nat
+e : Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hu : 1 ≤ e.u
+huN : e.u ≤ n
+hv : 1 ≤ e.v
+hvN : e.v ≤ n
+ha : e.a ≤ M
+hb : e.b ≤ M
+hb1 : 1 ≤ B
+h2 : bits 2 ≤ B
+huB : bits e.u ≤ B
+hvB : bits e.v ≤ B
+hui : e.u - 1 < n
+hvi : e.v - 1 < n
+huiB : bits (e.u - 1) ≤ B
+hviB : bits (e.v - 1) ≤ B
+su : Nat := atN S (e.u - 1)
+tu : Nat := atN T (e.u - 1)
+tv : Nat := atN T (e.v - 1)
+pu : Nat × Nat := atP P (e.u - 1)
+pV : Nat × Nat := atP P (e.v - 1)
+hsu : bits su ≤ B
+htu : bits tu ≤ B
+htv : bits tv ≤ B
+hpu : pu.fst ≤ M ∧ pu.snd ≤ M
+hpv : pV.fst ≤ M ∧ pV.snd ≤ M
+hgetSU :
+  getEvent (Value.tuple (List.map Value.nat S)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat su)
+hgetTU :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat tu)
+hgetTV :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, Value.nat tv)
+hgetPU :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, pv pu)
+hgetPV :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, pv pV)
+hEqS : BCall program 8 [Value.nat su, Value.nat 1] (flag (decide (su = 1))) (scalarBill B)
+hEqT : BCall program 8 [Value.nat tu, Value.nat 1] (flag (decide (tu = 1))) (scalarBill B)
+hEqV : BCall program 8 [Value.nat tv, Value.nat 1] (flag (decide (tv = 1))) (scalarBill B)
+fw : Value
+hF : BCall program 11 [nv S, Value.nat e.u, Value.nat e.v] fw (forwardBill B)
+bw : Value
+hBack : BCall program 0 [nv T, Value.nat e.u, Value.nat e.v] bw (backwardBill B)
+iv : Value
+hiv : boolOut iv
+hI : BCall program 12 [pv pu, pv pV, pv (e.a, e.b)] iv (ineqBill B)
+o : Oracle :=
+  fun f vs =>
+    if f = 11 then some (fw, forwardBill B)
+    else if f = 0 then some (bw, backwardBill B) else if f = 12 then some (iv, ineqBill B) else oracleScalar B f vs
+hfw : fw = yes
+hbw : bw = no
+⊢ BCall program 10 [evv e, nv S, nv T, pvs P] no (finiteEdgeBill B)
+EdgeLoops650.lean:64:1: error: unsolved goals
+case inr
+B n M : Nat
+e : Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hu : 1 ≤ e.u
+huN : e.u ≤ n
+hv : 1 ≤ e.v
+hvN : e.v ≤ n
+ha : e.a ≤ M
+hb : e.b ≤ M
+hb1 : 1 ≤ B
+h2 : bits 2 ≤ B
+huB : bits e.u ≤ B
+hvB : bits e.v ≤ B
+hui : e.u - 1 < n
+hvi : e.v - 1 < n
+huiB : bits (e.u - 1) ≤ B
+hviB : bits (e.v - 1) ≤ B
+su : Nat := atN S (e.u - 1)
+tu : Nat := atN T (e.u - 1)
+tv : Nat := atN T (e.v - 1)
+pu : Nat × Nat := atP P (e.u - 1)
+pV : Nat × Nat := atP P (e.v - 1)
+hsu : bits su ≤ B
+htu : bits tu ≤ B
+htv : bits tv ≤ B
+hpu : pu.fst ≤ M ∧ pu.snd ≤ M
+hpv : pV.fst ≤ M ∧ pV.snd ≤ M
+hgetSU :
+  getEvent (Value.tuple (List.map Value.nat S)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat su)
+hgetTU :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, Value.nat tu)
+hgetTV :
+  getEvent (Value.tuple (List.map Value.nat T)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, Value.nat tv)
+hgetPU :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.u - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.u - 1)) 0, pv pu)
+hgetPV :
+  getEvent (Value.tuple (List.map pv P)) (Value.nat (e.v - 1)) =
+    (Quote.known Row.getInside (2 + bits (e.v - 1)) 0, pv pV)
+hEqS : BCall program 8 [Value.nat su, Value.nat 1] (flag (decide (su = 1))) (scalarBill B)
+hEqT : BCall program 8 [Value.nat tu, Value.nat 1] (flag (decide (tu = 1))) (scalarBill B)
+hEqV : BCall program 8 [Value.nat tv, Value.nat 1] (flag (decide (tv = 1))) (scalarBill B)
+fw : Value
+hF : BCall program 11 [nv S, Value.nat e.u, Value.nat e.v] fw (forwardBill B)
+bw : Value
+hbw : boolOut bw
+hBack : BCall program 0 [nv T, Value.nat e.u, Value.nat e.v] bw (backwardBill B)
+iv : Value
+hiv : boolOut iv
+hI : BCall program 12 [pv pu, pv pV, pv (e.a, e.b)] iv (ineqBill B)
+o : Oracle :=
+  fun f vs =>
+    if f = 11 then some (fw, forwardBill B)
+    else if f = 0 then some (bw, backwardBill B) else if f = 12 then some (iv, ineqBill B) else oracleScalar B f vs
+hfw : fw = no
+⊢ BCall program 10 [evv e, nv S, nv T, pvs P] no (finiteEdgeBill B)
+EdgeLoops650.lean:99:3: error: unsolved goals
+case zero.hb
+B n M : Nat
+G : List Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hG : ∀ (e : Edges.Edge), e ∈ G → EndpointOK n M e
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hm : bits G.length ≤ B
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+hi : G.length ≤ G.length
+hh : G.length - G.length = 0
+⊢ 2 + (4 * B + 4 + 4 * bits (4 * B + 4)) + 1 ≤ 3 + (4 * B + 4 + 4 * bits (4 * B + 4))
+EdgeLoops650.lean:112:3: error: unsolved goals
+case succ.inl
+B n M : Nat
+G : List Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hG : ∀ (e : Edges.Edge), e ∈ G → EndpointOK n M e
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hm : bits G.length ≤ B
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ G.length →
+      G.length - i = k →
+        ∃ w,
+          boolOut w ∧ BCall program 5 [gv G, Value.nat G.length, Value.nat i, nv S, nv T, pvs P] w (edgesFiniteBill B k)
+i : Nat
+hi : i ≤ G.length
+hh : G.length - i = k + 1
+hlt : i < G.length
+hk : G.length - (i + 1) = k
+hcur : bits i ≤ B
+hnext : bits (i + 1) ≤ B
+e : Edges.Edge := atE G i
+he : EndpointOK n M e
+w : Value
+hcall : BCall program 10 [evv e, nv S, nv T, pvs P] w (finiteEdgeBill B)
+hg : getEvent (Value.tuple (List.map evv G)) (Value.nat i) = (Quote.known Row.getInside (2 + bits i) 0, evv e)
+v : Value
+hv : boolOut v
+hr : BCall program 5 [gv G, Value.nat G.length, Value.nat (i + 1), nv S, nv T, pvs P] v (edgesFiniteBill B k)
+o : Oracle :=
+  fun f vs =>
+    if f = 10 then some (w, finiteEdgeBill B) else if f = 5 then some (v, edgesFiniteBill B k) else oracleScalar B f vs
+hw : w = yes
+⊢ BCall program 5 [gv G, Value.nat G.length, Value.nat i, nv S, nv T, pvs P] v (edgesFiniteBill B (k + 1))
+EdgeLoops650.lean:113:3: error: unsolved goals
+case succ.inr
+B n M : Nat
+G : List Edges.Edge
+S T : List Nat
+P : List (Nat × Nat)
+hG : ∀ (e : Edges.Edge), e ∈ G → EndpointOK n M e
+hs : S.length = n
+ht : T.length = n
+hp : P.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hT : ∀ (x : Nat), x ∈ T → bits x ≤ B
+hP : ∀ (x : Nat × Nat), x ∈ P → x.fst ≤ M ∧ x.snd ≤ M
+hm : bits G.length ≤ B
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ G.length →
+      G.length - i = k →
+        ∃ w,
+          boolOut w ∧ BCall program 5 [gv G, Value.nat G.length, Value.nat i, nv S, nv T, pvs P] w (edgesFiniteBill B k)
+i : Nat
+hi : i ≤ G.length
+hh : G.length - i = k + 1
+hlt : i < G.length
+hk : G.length - (i + 1) = k
+hcur : bits i ≤ B
+hnext : bits (i + 1) ≤ B
+e : Edges.Edge := atE G i
+he : EndpointOK n M e
+w : Value
+hcall : BCall program 10 [evv e, nv S, nv T, pvs P] w (finiteEdgeBill B)
+hg : getEvent (Value.tuple (List.map evv G)) (Value.nat i) = (Quote.known Row.getInside (2 + bits i) 0, evv e)
+v : Value
+hv : boolOut v
+hr : BCall program 5 [gv G, Value.nat G.length, Value.nat (i + 1), nv S, nv T, pvs P] v (edgesFiniteBill B k)
+o : Oracle :=
+  fun f vs =>
+    if f = 10 then some (w, finiteEdgeBill B) else if f = 5 then some (v, edgesFiniteBill B k) else oracleScalar B f vs
+hw : w = no
+⊢ BCall program 5 [gv G, Value.nat G.length, Value.nat i, nv S, nv T, pvs P] no (edgesFiniteBill B (k + 1))
+EdgeLoops650.lean:141:3: error: unsolved goals
+case zero.hb
+B n M : Nat
+G : List Edges.Edge
+S : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EndpointOK n M e
+hs : S.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hm : bits G.length ≤ B
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+hi : G.length ≤ G.length
+hh : G.length - G.length = 0
+⊢ 2 + (4 * B + 4 + 4 * bits (4 * B + 4)) + 1 ≤ 3 + (4 * B + 4 + 4 * bits (4 * B + 4))
+EdgeLoops650.lean:154:3: error: unsolved goals
+case succ.inl
+B n M : Nat
+G : List Edges.Edge
+S : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EndpointOK n M e
+hs : S.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hm : bits G.length ≤ B
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ G.length →
+      G.length - i = k →
+        ∃ w, boolOut w ∧ BCall program 6 [gv G, Value.nat G.length, Value.nat i, nv S] w (edgesForwardBill B k)
+i : Nat
+hi : i ≤ G.length
+hh : G.length - i = k + 1
+hlt : i < G.length
+hk : G.length - (i + 1) = k
+hcur : bits i ≤ B
+hnext : bits (i + 1) ≤ B
+e : Edges.Edge := atE G i
+he : EndpointOK n M e
+w : Value
+hcall : BCall program 11 [nv S, Value.nat e.u, Value.nat e.v] w (forwardBill B)
+hg : getEvent (Value.tuple (List.map evv G)) (Value.nat i) = (Quote.known Row.getInside (2 + bits i) 0, evv e)
+v : Value
+hv : boolOut v
+hr : BCall program 6 [gv G, Value.nat G.length, Value.nat (i + 1), nv S] v (edgesForwardBill B k)
+o : Oracle :=
+  fun f vs =>
+    if f = 11 then some (w, forwardBill B) else if f = 6 then some (v, edgesForwardBill B k) else oracleScalar B f vs
+hw : w = yes
+⊢ BCall program 6 [gv G, Value.nat G.length, Value.nat i, nv S] v (edgesForwardBill B (k + 1))
+EdgeLoops650.lean:155:3: error: unsolved goals
+case succ.inr
+B n M : Nat
+G : List Edges.Edge
+S : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EndpointOK n M e
+hs : S.length = n
+hS : ∀ (x : Nat), x ∈ S → bits x ≤ B
+hm : bits G.length ≤ B
+hn : bits n ≤ B
+hM : bits (3 * M) ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+k : Nat
+ih :
+  ∀ (i : Nat),
+    i ≤ G.length →
+      G.length - i = k →
+        ∃ w, boolOut w ∧ BCall program 6 [gv G, Value.nat G.length, Value.nat i, nv S] w (edgesForwardBill B k)
+i : Nat
+hi : i ≤ G.length
+hh : G.length - i = k + 1
+hlt : i < G.length
+hk : G.length - (i + 1) = k
+hcur : bits i ≤ B
+hnext : bits (i + 1) ≤ B
+e : Edges.Edge := atE G i
+he : EndpointOK n M e
+w : Value
+hcall : BCall program 11 [nv S, Value.nat e.u, Value.nat e.v] w (forwardBill B)
+hg : getEvent (Value.tuple (List.map evv G)) (Value.nat i) = (Quote.known Row.getInside (2 + bits i) 0, evv e)
+v : Value
+hv : boolOut v
+hr : BCall program 6 [gv G, Value.nat G.length, Value.nat (i + 1), nv S] v (edgesForwardBill B k)
+o : Oracle :=
+  fun f vs =>
+    if f = 11 then some (w, forwardBill B) else if f = 6 then some (v, edgesForwardBill B k) else oracleScalar B f vs
+hw : w = no
+⊢ BCall program 6 [gv G, Value.nat G.length, Value.nat i, nv S] no (edgesForwardBill B (k + 1))
+'LoomE3.Walk650.finiteEdge_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Walk650.edgesFinite_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Walk650.edgesForward_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

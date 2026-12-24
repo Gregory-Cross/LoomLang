@@ -1,0 +1,156 @@
+import Arrays650
+import BoundedWalk650
+namespace LoomE3.Walk650
+open Common646 Common650 ShortestShelf
+set_option maxRecDepth 100000
+set_option maxHeartbeats 40000000
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+
+def finiteBill (B n k:Nat)(edge:Pair):Pair:=bill B 101 0 2 8 18 2 0 1+
+ scale 10 (scalarBill B)+scale 2 (maskBill B n)+potBill B n+edge+boundedBill B k
+theorem nv_inj {x y:List Nat}(h:nv x=nv y):x=y:=by
+ have hh:List.map Value.nat x=List.map Value.nat y:=by simpa [nv] using h
+ induction x generalizing y with
+ | nil=>cases y <;> simp_all
+ | cons a as ih=>
+   cases y with
+   | nil=>simp at hh
+   | cons b bs=>
+     simp only [List.map_cons,List.cons.injEq,Value.nat.injEq] at hh
+     rw [hh.1,ih hh.2]
+theorem rawN (xs:List Nat)(i:Nat)(h:i<xs.length):xs[i]?=some (atN xs i):=by simp [atN,List.getElem?_eq_getElem h]
+theorem rawP (xs:List (Nat×Nat))(i:Nat)(h:i<xs.length):xs[i]?=some (atP xs i):=by simp [atP,List.getElem?_eq_getElem h]
+def finiteVal (p:Nat×Nat):Value:=.case ⟨"shortest",1⟩ 0 (pv p)
+
+theorem finite_call (B n M s t:Nat)(G:List Edges.Edge)(xs ys:List Nat)(ps:List (Nat×Nat))(ids:List Nat)
+ (hG:∀ e∈G,EdgeCap n M e)(hids:∀ x∈ids,bits x≤B)
+ (hX:∀ x∈xs,bits x≤B)(hY:∀ y∈ys,bits y≤B)(hP:∀ p∈ps,p.1≤M ∧ p.2≤M)
+ (hxl:xs.length=n)(hyl:ys.length=n)(hpl:ps.length=n)
+ (hs1:1≤s)(hs:s≤n)(ht1:1≤t)(ht:t≤n)
+ (hn:bits n≤B)(hm:bits G.length≤B)(hM:bits M≤B)(hk:bits ids.length≤B)
+ (hCap:bits ((ids.length+1)*M)≤B)(hB:bits 6≤B)
+ (ev:Value)(edge:Pair)(hEv:boolOut ev)(hEdge:BCall program 5 [gv G,.nat G.length,.nat 0,nv xs,nv ys,pvs ps] ev edge):
+ ∃ v,BCall program 9 [gv G,.nat n,.nat G.length,.nat s,.nat t,.tuple [.nat 0,nv xs,nv ys,pvs ps,nv ids]] v (finiteBill B n ids.length edge):=by
+ classical
+ have hb1:1≤B:=by
+  have h:bits 6=3:=by decide
+  omega
+ have h0:bits 0≤B:=hb1
+ have h1:bits 1≤B:=hb1
+ have h2:bits 2≤B:=hsmall (by decide : 2≤6) hB
+ have h3:bits 3≤B:=hsmall (by decide : 3≤6) hB
+ have h4:bits 4≤B:=hsmall (by decide : 4≤6) hB
+ have h5:bits 5≤B:=hsmall (by decide : 5≤6) hB
+ have hsB:bits s≤B:=hsmall hs hn
+ have htB:bits t≤B:=hsmall ht hn
+ have hsiB:bits (s-1)≤B:=hsmall (Nat.sub_le _ _) hsB
+ have htiB:bits (t-1)≤B:=hsmall (Nat.sub_le _ _) htB
+ have hlim:bits (n-1)≤B:=hsmall (Nat.sub_le _ _) hn
+ have hcap0:bits (ids.length*M)≤B:=hsmall (Nat.mul_le_mul_right M (by omega)) hCap
+ have hxs:s-1<xs.length:=by omega
+ have hxt:t-1<xs.length:=by omega
+ have hys:s-1<ys.length:=by omega
+ have hyt:t-1<ys.length:=by omega
+ have hps:s-1<ps.length:=by omega
+ have hpt:t-1<ps.length:=by omega
+ let sx:=atN xs (s-1)
+ let tx:=atN xs (t-1)
+ let sy:=atN ys (s-1)
+ let ty:=atN ys (t-1)
+ let sp:=atP ps (s-1)
+ let tp:=atP ps (t-1)
+ have hXS:xs[s-1]?=some sx:=rawN xs _ hxs
+ have hXT:xs[t-1]?=some tx:=rawN xs _ hxt
+ have hYS:ys[s-1]?=some sy:=rawN ys _ hys
+ have hYT:ys[t-1]?=some ty:=rawN ys _ hyt
+ have hPS:ps[s-1]?=some sp:=rawP ps _ hps
+ have hPT:ps[t-1]?=some tp:=rawP ps _ hpt
+ have hSp:sp∈ps:=by simp [sp,atP,List.getElem?_eq_getElem hps,List.getElem_mem]
+ have hTp:tp∈ps:=by simp [tp,atP,List.getElem?_eq_getElem hpt,List.getElem_mem]
+ have hSx:=eq_call (hX _ (atN_mem xs _ hxs)) h1
+ have hTx:=eq_call (hX _ (atN_mem xs _ hxt)) h1
+ have hSy:=eq_call (hY _ (atN_mem ys _ hys)) h1
+ have hTy:=eq_call (hY _ (atN_mem ys _ hyt)) h1
+ have hSpa:=eq_call (hsmall (hP sp hSp).1 hM) h0
+ have hSpb:=eq_call (hsmall (hP sp hSp).2 hM) h0
+ have hEq5:=eq_call h5 h5
+ have hEq3:=eq_call h3 h3
+ have hNone:=eq_none_left h3 hb1
+ obtain ⟨rS,hrS,hmaskS⟩:=mask_call B n xs hxl hX hn hB
+ obtain ⟨rT',hrT',hmaskT'⟩:=mask_call B n ys hyl hY hn hB
+ let rT:=if xs=ys then rS else rT'
+ have hrT:boolOut rT:=by by_cases h:xs=ys <;> simp [rT,h,hrS,hrT']
+ have hmaskT:BCall program 15 [nv ys,.nat n] rT (maskBill B n):=by
+  by_cases h:xs=ys
+  · subst ys;simpa [rT] using hmaskS
+  · simpa [rT,h] using hmaskT'
+ obtain ⟨rP,hrP,hpot⟩:=pot_call B n ps hpl (fun p hp=>⟨hsmall (hP p hp).1 hM,hsmall (hP p hp).2 hM⟩) hn hB
+ obtain ⟨rW,hrW,hwalk⟩:=bounded_call B n M (n-1) s G ids hG hids hs hn hm hk hM hlim hcap0 hB
+ let o:Oracle:=fun f vs=>if f=15 then
+   if vs=[nv xs,.nat n] then some (rS,maskBill B n) else some (rT,maskBill B n)
+   else if f=20 then some (rP,potBill B n)
+   else if f=5 then some (ev,edge)
+   else if f=1 then some (rW,boundedBill B ids.length)
+   else oracleScalar B f vs
+ have hMaskChoice:o 15 [nv ys,.nat n]=some (rT,maskBill B n):=by
+   by_cases h:xs=ys
+   · subst ys;simp [o,rT]
+   · have hNe:nv ys≠nv xs:=fun a=>h (nv_inj a).symm
+     simp [o,hNe]
+ have hMaskChoiceS:o 15 [nv xs,.nat n]=some (rS,maskBill B n):=by simp [o]
+ have hMaskChoiceSX:o 15 [.tuple (xs.map Value.nat),.nat n]=some (rS,maskBill B n):=hMaskChoiceS
+ have hMaskChoiceTX:o 15 [.tuple (ys.map Value.nat),.nat n]=some (rT,maskBill B n):=hMaskChoice
+ have hOPot (vs:List Value):o 20 vs=some (rP,potBill B n):=rfl
+ have hOEdge (vs:List Value):o 5 vs=some (ev,edge):=rfl
+ have hOWalk (vs:List Value):o 1 vs=some (rW,boundedBill B ids.length):=rfl
+ have hOEq (vs:List Value):o 8 vs=oracleScalar B 8 vs:=rfl
+ -- Use explicit taken-case local equations; no mathematical evidence assumption.
+ rcases hrS with hR_S|hR_S
+ · rcases hrT with hR_T|hR_T
+   · rcases hrP with hR_P|hR_P
+     · by_cases hsx:sx=1
+       · by_cases htx:tx=1
+         · by_cases hsy:sy=1
+           · by_cases hty:ty=1
+             · by_cases hpa:sp.1=0
+               · by_cases hpb:sp.2=0
+                 · rcases hEv with hE|hE
+                   · rcases hrW with hW|⟨c,a,b,hc,ha,hb,hW⟩
+                     · refine ⟨.none,?_⟩
+                     · have hcB:=hsmall hc hn
+                       have haB:=hsmall ha hcap0
+                       have hbB:=hsmall hb hcap0
+                       have hpaB:=hsmall (hP tp hTp).1 hM
+                       have hpbB:=hsmall (hP tp hTp).2 hM
+                       have hTP:=hP tp hTp
+                       have haPlus:bits (a+tp.2)≤B:=hsmall (by rw [Nat.succ_mul];omega) hCap
+                       have hbPlus:bits (b+tp.1)≤B:=hsmall (by rw [Nat.succ_mul];omega) hCap
+                       have hEnd:=eq_call hcB htB
+                       have hSum:=eq_call haPlus hbPlus
+                       by_cases hct:c=t
+                       · by_cases hsum:a+tp.2=b+tp.1
+                         · refine ⟨finiteVal tp,?_⟩
+                         · refine ⟨no,?_⟩
+                       · refine ⟨no,?_⟩
+                   · refine ⟨no,?_⟩
+                 · refine ⟨no,?_⟩
+               · refine ⟨no,?_⟩
+             · refine ⟨no,?_⟩
+           · refine ⟨no,?_⟩
+         · refine ⟨no,?_⟩
+       · refine ⟨no,?_⟩
+     · refine ⟨no,?_⟩
+   · refine ⟨no,?_⟩
+ · refine ⟨no,?_⟩
+ all_goals
+  apply from_call (e:=finiteBody) rfl
+  apply from_eval (t:=tariff B) (o:=o) (fuel:=90)
+  · simp [finiteBody,eval,args,primEvent,orderOf,analyse,findArm,order,truth,Value.empty,Value.none,option,flag,yes,no,fixed,emit,cons,outArgs,seq,nil,app,loc_tariff,lit_tariff,call_tariff,add_tariff,sub_tariff,get_tariff,len_tariff,nv,pvs,pv,finiteVal,lengthEvent,getEvent,caseQuote,Value.h,tariff,Quote.known,localQuote,literalQuote,callQuote,U,oracleScalar,hMaskChoiceSX,hMaskChoiceTX,hMaskChoice,hMaskChoiceS,hOPot,hOEdge,hOWalk,hOEq,hXS,hXT,hYS,hYT,hPS,hPT, *] <;> rfl
+  · simp only [seq,emit,cons,outArgs,fixed,app,nil,checks_append,checks_cons,checks_nil,Ask.ok]
+    repeat' first | exact leR _ | exact len_bound h5 | exact len_bound h3 | exact get_inside_bound h0 | exact get_inside_bound h1 | exact get_inside_bound h2 | exact get_inside_bound h3 | exact get_inside_bound h4 | exact get_inside_bound hsiB | exact get_inside_bound htiB | exact sub_bound hsB h1 | exact sub_bound htB h1 | exact sub_bound hn h1 | (simpa [flag,yes,no,truth,Value.empty,Value.none,option, *] using hEq5) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option, *] using hEq3) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option, *] using hSx) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option, *] using hTx) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option, *] using hSy) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option, *] using hTy) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option, *] using hSpa) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option, *] using hSpb) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option,nv, *] using hmaskS) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option,nv, *] using hmaskT) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option,pvs, *] using hpot) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option,nv,pvs,gv, *] using hEdge) | (simpa [flag,yes,no,truth,Value.empty,Value.none,option,nv,gv, *] using hwalk) | (simpa [Value.none,option,Value.empty] using hNone) | (simpa [flag,yes,no,truth,Value.empty, *] using hEnd) | (simpa [flag,yes,no,truth,Value.empty, *] using hSum) | exact add_bound haB hpbB haPlus | exact add_bound hbB hpaB hbPlus | exact True.intro | apply And.intro
+    all_goals try (simp [Quote.price,Quote.known,Value.h,Value.none,no,truth,Value.empty,F,L,J,Pair.le_def] <;> omega)
+  · rfl
+  · simp [seq,emit,cons,outArgs,fixed,app,nil,finiteBill,bill,scalarBill,scale,U,Q,A,S,J,L,T3,F,Pair.le_def] <;> omega
+#print axioms finite_call
+end LoomE3.Walk650

@@ -1,0 +1,488 @@
+                            (Quote.known Row.getOutside
+                                ((Value.tuple (List.map Value.nat xs)).h + (Value.nat (s - 1)).h + 1) 0,
+                              Value.none)).fst),
+                    Ask.charge literalQuote U, Ask.charge callQuote U,
+                    Ask.invoke 8
+                      [(match Option.map Value.nat xs[s - 1]? with
+                          | some v => (Quote.known Row.getInside (2 + bits (s - 1)) 0, v)
+                          | none =>
+                            (Quote.known Row.getOutside
+                                ((Value.tuple (List.map Value.nat xs)).h + (Value.nat (s - 1)).h + 1) 0,
+                              Value.none)).snd,
+                        Value.nat 1]
+                      __x.fst __x.snd] }).bind
+        (Option.map
+            (seq
+              { v := Value.case { name := "truth", count := 2 } 1 (Value.tuple []), b := U + U + U + maskBill B n,
+                asks :=
+                  [Ask.charge localQuote U, Ask.charge localQuote U, Ask.charge callQuote U,
+                    Ask.invoke 15 [Value.tuple (List.map Value.nat xs), Value.nat n]
+                      (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (maskBill B n)] }) ∘
+          fun a =>
+          match
+            match a.v with
+            | Value.case c' j v =>
+              if c' = { name := "truth", count := 2 } then
+                match
+                  if 0 = j then
+                    some
+                      (Expr.lit { definition := "noPath", occurrence := "s023" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                  else
+                    if 1 = j then
+                      some
+                        (Expr.caseOf { definition := "noPath", occurrence := "s024" }
+                          (Expr.call { definition := "noPath", occurrence := "s025" } 8
+                            [Expr.get { definition := "noPath", occurrence := "s026" }
+                                (Expr.loc { definition := "noPath", occurrence := "s027" } 2)
+                                (Expr.prim { definition := "noPath", occurrence := "s028" } PrimOp.sub
+                                  (Expr.loc { definition := "noPath", occurrence := "s029" } 8)
+                                  (Expr.lit { definition := "noPath", occurrence := "s030" } (Value.nat 1))),
+                              Expr.lit { definition := "noPath", occurrence := "s031" } (Value.nat 0)])
+                          { name := "truth", count := 2 }
+                          [(0,
+                              Expr.lit { definition := "noPath", occurrence := "s032" }
+                                (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                            (1,
+                              Expr.caseOf { definition := "noPath", occurrence := "s033" }
+                                (Expr.call { definition := "noPath", occurrence := "s034" } 6
+                                  [Expr.loc { definition := "noPath", occurrence := "s035" } 5,
+                                    Expr.loc { definition := "noPath", occurrence := "s036" } 7,
+                                    Expr.lit { definition := "noPath", occurrence := "s037" } (Value.nat 0),
+                                    Expr.loc { definition := "noPath", occurrence := "s038" } 3])
+                                { name := "truth", count := 2 }
+                                [(0,
+                                    Expr.lit { definition := "noPath", occurrence := "s039" }
+                                      (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                                  (1,
+                                    Expr.lit { definition := "noPath", occurrence := "s040" }
+                                      (Value.case { name := "no-path", count := 1 } 0 (Value.tuple [])))]
+                                none)]
+                          none)
+                    else none,
+                  none with
+                | some e, x =>
+                  some
+                    (Control.eval
+                      [v, Value.tuple [], Value.tuple (List.map Value.nat xs), Value.tuple [], gv G, Value.nat n,
+                        Value.nat G.length, Value.nat s, Value.nat t,
+                        Value.tuple [Value.nat 1, Value.tuple (List.map Value.nat xs)]]
+                      e)
+                | none, some e =>
+                  some
+                    (Control.eval
+                      [Value.tuple [], Value.tuple (List.map Value.nat xs), Value.tuple [], gv G, Value.nat n,
+                        Value.nat G.length, Value.nat s, Value.nat t,
+                        Value.tuple [Value.nat 1, Value.tuple (List.map Value.nat xs)]]
+                      e)
+                | none, none => none
+              else some (Control.ret Value.none)
+            | x => some (Control.ret Value.none) with
+          | some (Control.eval env' e') =>
+            Option.map (seq a)
+              (eval (tariff B)
+                (fun f vs =>
+                  if f = 15 then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []), maskBill B n)
+                  else
+                    if f = 6 then some (ev, edge)
+                    else
+                      match vs with
+                      | [Value.nat x, Value.nat y] =>
+                        if f = 8 then
+                          some
+                            (if x = y then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+                              else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+                              scalarBill B)
+                        else
+                          if f = 13 then
+                            some
+                              (if x ≤ y then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+                                else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+                                scalarBill B)
+                          else
+                            if f = 14 then
+                              some
+                                (if x < y then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+                                  else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+                                  scalarBill B)
+                            else none
+                      | x => if (f = 8 ∨ f = 13) ∨ f = 14 then some (Value.none, scalarBill B) else none)
+                env' 96 e')
+          | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+            if c = option then some { v := Value.none, b := a.b, asks := a.asks } else none
+          | x => none)).bind
+    (Option.map
+        (seq
+          { v := Value.case { name := "truth", count := 2 } 1 (Value.tuple []), b := U + L B + U + U + scalarBill B,
+            asks :=
+              [Ask.charge localQuote U, Ask.charge (Quote.known Row.lengthTuple (1 + bits 2) (bits 2)) (L B),
+                Ask.charge literalQuote U, Ask.charge callQuote U,
+                Ask.invoke 8 [Value.nat 2, Value.nat 2] (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+                  (scalarBill B)] }) ∘
+      fun b =>
+      some
+        { v := b.v, b := U + U + J B + b.b,
+          asks :=
+            Ask.charge localQuote U ::
+              Ask.charge literalQuote U :: Ask.charge (Quote.known Row.getInside (2 + bits 1) 0) (J B) :: b.asks })
+is not definitionally equal to the right-hand side
+  some ?m.502
+
+case neg.h
+B n s t : Nat
+G : List Edges.Edge
+xs : List Nat
+hxs : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hl : xs.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 6 [gv G, Value.nat G.length, Value.nat 0, nv xs] ev edge
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsi : s - 1 < xs.length
+hti : t - 1 < xs.length
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hgetS :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (s - 1)) =
+    (Quote.known Row.getInside (2 + bits (s - 1)) 0, Value.nat (atN xs (s - 1)))
+hgetT :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (t - 1)) =
+    (Quote.known Row.getInside (2 + bits (t - 1)) 0, Value.nat (atN xs (t - 1)))
+hsV : bits (atN xs (s - 1)) ≤ B
+htV : bits (atN xs (t - 1)) ≤ B
+heq : BCall program 8 [Value.nat 2, Value.nat 2] (flag (decide (2 = 2))) (scalarBill B)
+hsEq : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+htEq : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 0] (flag (decide (atN xs (t - 1) = 0))) (scalarBill B)
+hm : BCall program 15 [nv xs, Value.nat n] yes (maskBill B n)
+o : Oracle :=
+  fun f vs => if f = 15 then some (yes, maskBill B n) else if f = 6 then some (ev, edge) else oracleScalar B f vs
+hS : ¬atN xs (s - 1) = 1
+⊢ (((match
+                  [(match Option.map Value.nat xs[s - 1]? with
+                      | some v => (Quote.known Row.getInside (2 + bits (s - 1)) 0, v)
+                      | none =>
+                        (Quote.known Row.getOutside
+                            ((Value.tuple (List.map Value.nat xs)).h + (Value.nat (s - 1)).h + 1) 0,
+                          Value.none)).snd,
+                    Value.nat 1] with
+                | [Value.nat x, Value.nat y] =>
+                  some
+                    (if x = y then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+                      else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+                      scalarBill B)
+                | x => some (Value.none, scalarBill B)).bind
+              fun __x =>
+              some
+                { v := __x.fst,
+                  b :=
+                    U + (U + U + S B) +
+                            tariff B { definition := "noPath", occurrence := "s017" }
+                              (match Option.map Value.nat xs[s - 1]? with
+                                | some v => (Quote.known Row.getInside (2 + bits (s - 1)) 0, v)
+                                | none =>
+                                  (Quote.known Row.getOutside
+                                      ((Value.tuple (List.map Value.nat xs)).h + (Value.nat (s - 1)).h + 1) 0,
+                                    Value.none)).fst +
+                          U +
+                        U +
+                      __x.snd,
+                  asks :=
+                    [Ask.charge localQuote U, Ask.charge localQuote U, Ask.charge literalQuote U,
+                      Ask.charge (subQuote s 1) (S B),
+                      Ask.charge
+                        (match Option.map Value.nat xs[s - 1]? with
+                          | some v => (Quote.known Row.getInside (2 + bits (s - 1)) 0, v)
+                          | none =>
+                            (Quote.known Row.getOutside
+                                ((Value.tuple (List.map Value.nat xs)).h + (Value.nat (s - 1)).h + 1) 0,
+                              Value.none)).fst
+                        (tariff B { definition := "noPath", occurrence := "s017" }
+                          (match Option.map Value.nat xs[s - 1]? with
+                            | some v => (Quote.known Row.getInside (2 + bits (s - 1)) 0, v)
+                            | none =>
+                              (Quote.known Row.getOutside
+                                  ((Value.tuple (List.map Value.nat xs)).h + (Value.nat (s - 1)).h + 1) 0,
+                                Value.none)).fst),
+                      Ask.charge literalQuote U, Ask.charge callQuote U,
+                      Ask.invoke 8
+                        [(match Option.map Value.nat xs[s - 1]? with
+                            | some v => (Quote.known Row.getInside (2 + bits (s - 1)) 0, v)
+                            | none =>
+                              (Quote.known Row.getOutside
+                                  ((Value.tuple (List.map Value.nat xs)).h + (Value.nat (s - 1)).h + 1) 0,
+                                Value.none)).snd,
+                          Value.nat 1]
+                        __x.fst __x.snd] }).bind
+          (Option.map
+              (seq
+                { v := Value.case { name := "truth", count := 2 } 1 (Value.tuple []), b := U + U + U + maskBill B n,
+                  asks :=
+                    [Ask.charge localQuote U, Ask.charge localQuote U, Ask.charge callQuote U,
+                      Ask.invoke 15 [Value.tuple (List.map Value.nat xs), Value.nat n]
+                        (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (maskBill B n)] }) ∘
+            fun a =>
+            match
+              match a.v with
+              | Value.case c' j v =>
+                if c' = { name := "truth", count := 2 } then
+                  match
+                    if 0 = j then
+                      some
+                        (Expr.lit { definition := "noPath", occurrence := "s023" }
+                          (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+                    else
+                      if 1 = j then
+                        some
+                          (Expr.caseOf { definition := "noPath", occurrence := "s024" }
+                            (Expr.call { definition := "noPath", occurrence := "s025" } 8
+                              [Expr.get { definition := "noPath", occurrence := "s026" }
+                                  (Expr.loc { definition := "noPath", occurrence := "s027" } 2)
+                                  (Expr.prim { definition := "noPath", occurrence := "s028" } PrimOp.sub
+                                    (Expr.loc { definition := "noPath", occurrence := "s029" } 8)
+                                    (Expr.lit { definition := "noPath", occurrence := "s030" } (Value.nat 1))),
+                                Expr.lit { definition := "noPath", occurrence := "s031" } (Value.nat 0)])
+                            { name := "truth", count := 2 }
+                            [(0,
+                                Expr.lit { definition := "noPath", occurrence := "s032" }
+                                  (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                              (1,
+                                Expr.caseOf { definition := "noPath", occurrence := "s033" }
+                                  (Expr.call { definition := "noPath", occurrence := "s034" } 6
+                                    [Expr.loc { definition := "noPath", occurrence := "s035" } 5,
+                                      Expr.loc { definition := "noPath", occurrence := "s036" } 7,
+                                      Expr.lit { definition := "noPath", occurrence := "s037" } (Value.nat 0),
+                                      Expr.loc { definition := "noPath", occurrence := "s038" } 3])
+                                  { name := "truth", count := 2 }
+                                  [(0,
+                                      Expr.lit { definition := "noPath", occurrence := "s039" }
+                                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))),
+                                    (1,
+                                      Expr.lit { definition := "noPath", occurrence := "s040" }
+                                        (Value.case { name := "no-path", count := 1 } 0 (Value.tuple [])))]
+                                  none)]
+                            none)
+                      else none,
+                    none with
+                  | some e, x =>
+                    some
+                      (Control.eval
+                        [v, Value.tuple [], Value.tuple (List.map Value.nat xs), Value.tuple [], gv G, Value.nat n,
+                          Value.nat G.length, Value.nat s, Value.nat t,
+                          Value.tuple [Value.nat 1, Value.tuple (List.map Value.nat xs)]]
+                        e)
+                  | none, some e =>
+                    some
+                      (Control.eval
+                        [Value.tuple [], Value.tuple (List.map Value.nat xs), Value.tuple [], gv G, Value.nat n,
+                          Value.nat G.length, Value.nat s, Value.nat t,
+                          Value.tuple [Value.nat 1, Value.tuple (List.map Value.nat xs)]]
+                        e)
+                  | none, none => none
+                else some (Control.ret Value.none)
+              | x => some (Control.ret Value.none) with
+            | some (Control.eval env' e') =>
+              Option.map (seq a)
+                (eval (tariff B)
+                  (fun f vs =>
+                    if f = 15 then some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []), maskBill B n)
+                    else
+                      if f = 6 then some (ev, edge)
+                      else
+                        match vs with
+                        | [Value.nat x, Value.nat y] =>
+                          if f = 8 then
+                            some
+                              (if x = y then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+                                else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+                                scalarBill B)
+                          else
+                            if f = 13 then
+                              some
+                                (if x ≤ y then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+                                  else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+                                  scalarBill B)
+                            else
+                              if f = 14 then
+                                some
+                                  (if x < y then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+                                    else Value.case { name := "truth", count := 2 } 0 (Value.tuple []),
+                                    scalarBill B)
+                              else none
+                        | x => if (f = 8 ∨ f = 13) ∨ f = 14 then some (Value.none, scalarBill B) else none)
+                  env' 96 e')
+            | some (Control.ret (Value.case c 0 (Value.tuple []))) =>
+              if c = option then some { v := Value.none, b := a.b, asks := a.asks } else none
+            | x => none)).bind
+      (Option.map
+          (seq
+            { v := Value.case { name := "truth", count := 2 } 1 (Value.tuple []), b := U + L B + U + U + scalarBill B,
+              asks :=
+                [Ask.charge localQuote U, Ask.charge (Quote.known Row.lengthTuple (1 + bits 2) (bits 2)) (L B),
+                  Ask.charge literalQuote U, Ask.charge callQuote U,
+                  Ask.invoke 8 [Value.nat 2, Value.nat 2]
+                    (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) (scalarBill B)] }) ∘
+        fun b =>
+        some
+          { v := b.v, b := U + U + J B + b.b,
+            asks :=
+              Ask.charge localQuote U ::
+                Ask.charge literalQuote U :: Ask.charge (Quote.known Row.getInside (2 + bits 1) 0) (J B) :: b.asks }) =
+    some ?m.502
+<build>/NoPath650.lean:68:7: error: `simp` made no progress
+<build>/NoPath650.lean:70:7: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.502
+is not definitionally equal to the right-hand side
+  no
+
+case neg.hv
+B n s t : Nat
+G : List Edges.Edge
+xs : List Nat
+hxs : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hl : xs.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 6 [gv G, Value.nat G.length, Value.nat 0, nv xs] ev edge
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsi : s - 1 < xs.length
+hti : t - 1 < xs.length
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hgetS :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (s - 1)) =
+    (Quote.known Row.getInside (2 + bits (s - 1)) 0, Value.nat (atN xs (s - 1)))
+hgetT :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (t - 1)) =
+    (Quote.known Row.getInside (2 + bits (t - 1)) 0, Value.nat (atN xs (t - 1)))
+hsV : bits (atN xs (s - 1)) ≤ B
+htV : bits (atN xs (t - 1)) ≤ B
+heq : BCall program 8 [Value.nat 2, Value.nat 2] (flag (decide (2 = 2))) (scalarBill B)
+hsEq : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+htEq : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 0] (flag (decide (atN xs (t - 1) = 0))) (scalarBill B)
+hm : BCall program 15 [nv xs, Value.nat n] yes (maskBill B n)
+o : Oracle := ⋯
+hS : ¬atN xs (s - 1) = 1
+⊢ Out.v ?m.502 = no
+<build>/NoPath650.lean:71:116: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  w ≥ 0
+  v ≥ 0
+  u ≥ 0
+  r ≥ 0
+  q ≥ 0
+  p ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  i ≥ 0
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 0
+  b - d ≥ 0
+  b - e ≥ 0
+  b - f ≥ 0
+  b - g ≥ 0
+  b - h ≥ 0
+  b - i ≥ 0
+  b - l ≥ 0
+  b - m ≥ 0
+  b - p ≥ 0
+  b - q ≥ 0
+  b + u ≥ -2
+  5*b + 4*u ≥ -2
+  29*b - r + 20*u + v + w ≤ -68
+  a ≥ 0
+  a - j ≥ 1
+  a - k ≥ 1
+where
+ a := ↑n
+ b := ↑B
+ c := ↑(bits n)
+ d := ↑(bits 6)
+ e := ↑(bits 0)
+ f := ↑(bits 1)
+ g := ↑(bits 2)
+ h := ↑(bits s)
+ i := ↑(bits t)
+ j := ↑(s - 1)
+ k := ↑(t - 1)
+ l := ↑(bits (s - 1))
+ m := ↑(bits (t - 1))
+ p := ↑(bits (atN xs (s - 1)))
+ q := ↑(bits (atN xs (t - 1)))
+ r := ↑(Out.b ?m.502).W
+ u := ↑(bits (4 * B + 4))
+ v := ↑(maskBill B n).W
+ w := ↑edge.W
+<build>/NoPath650.lean:64:3: error: unsolved goals
+B n s t : Nat
+G : List Edges.Edge
+xs : List Nat
+hxs : ∀ (x : Nat), x ∈ xs → bits x ≤ B
+hl : xs.length = n
+hs1 : 1 ≤ s
+hs : s ≤ n
+ht1 : 1 ≤ t
+ht : t ≤ n
+hn : bits n ≤ B
+hB : bits 6 ≤ B
+ev : Value
+edge : Pair
+hEv : boolOut ev
+hEdge : BCall program 6 [gv G, Value.nat G.length, Value.nat 0, nv xs] ev edge
+h0 : bits 0 ≤ B
+h1 : bits 1 ≤ B
+h2 : bits 2 ≤ B
+hsB : bits s ≤ B
+htB : bits t ≤ B
+hsi : s - 1 < xs.length
+hti : t - 1 < xs.length
+hsiB : bits (s - 1) ≤ B
+htiB : bits (t - 1) ≤ B
+hgetS :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (s - 1)) =
+    (Quote.known Row.getInside (2 + bits (s - 1)) 0, Value.nat (atN xs (s - 1)))
+hgetT :
+  getEvent (Value.tuple (List.map Value.nat xs)) (Value.nat (t - 1)) =
+    (Quote.known Row.getInside (2 + bits (t - 1)) 0, Value.nat (atN xs (t - 1)))
+hsV : bits (atN xs (s - 1)) ≤ B
+htV : bits (atN xs (t - 1)) ≤ B
+heq : BCall program 8 [Value.nat 2, Value.nat 2] (flag (decide (2 = 2))) (scalarBill B)
+hsEq : BCall program 8 [Value.nat (atN xs (s - 1)), Value.nat 1] (flag (decide (atN xs (s - 1) = 1))) (scalarBill B)
+htEq : BCall program 8 [Value.nat (atN xs (t - 1)), Value.nat 0] (flag (decide (atN xs (t - 1) = 0))) (scalarBill B)
+hm : BCall program 15 [nv xs, Value.nat n] yes (maskBill B n)
+o : Oracle := ⋯
+hS : ¬atN xs (s - 1) = 1
+⊢ Out
+<build>/NoPath650.lean:78:113: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'LoomE3.Walk650.noPath_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,52 @@
+<build>/Negative650.lean:64:142: error: unsolved goals
+B n M s t v : Nat
+G : List Edges.Edge
+pre cyc post : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hpids : ∀ (x : Nat), x ∈ pre → bits x ≤ B
+hcids : ∀ (x : Nat), x ∈ cyc → bits x ≤ B
+hqids : ∀ (x : Nat), x ∈ post → bits x ≤ B
+hs : s ≤ n
+ht : t ≤ n
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hM : bits M ≤ B
+hv : bits v ≤ B
+hpl : bits pre.length ≤ B
+hcl : bits cyc.length ≤ B
+hql : bits post.length ≤ B
+hpa : bits (pre.length * M) ≤ B
+hca : bits (cyc.length * M) ≤ B
+hqa : bits (post.length * M) ≤ B
+h6 : bits 6 ≤ B
+hB : 1 ≤ B
+h1 : bits 1 ≤ B
+h0 : bits 0 ≤ B
+h2 : bits 2 ≤ B
+h3 : bits 3 ≤ B
+h4 : bits 4 ≤ B
+h5 : bits 5 ≤ B
+hlim : bits (n - 1) ≤ B
+cert : List Value := [Value.nat 2, Value.nat v, nv pre, nv cyc, nv post]
+e0 : List Value := [gv G, Value.nat n, Value.nat G.length, Value.nat s, Value.nat t, Value.tuple cert]
+e1 : List Value := Value.empty :: e0
+e2 : List Value := Value.nat v :: e1
+e3 : List Value := Value.empty :: e2
+e4 : List Value := Value.empty :: e3
+hlen : BExpr program e0 (Expr.len (ns "s002") (Expr.loc (ns "s003") 5)) (Value.nat 5) (U + L B)
+hc :
+  BExpr program e0
+    (Expr.call (ns "s001") 8 [Expr.len (ns "s002") (Expr.loc (ns "s003") 5), Expr.lit (ns "s004") (Value.nat 5)])
+    (flag (decide (5 = 5))) (U + L B + (U + { W := 0, C := 0 }) + U + scalarBill B)
+⊢ 1 + (B + 1) + 1 + 1 ≤ 3 + (B + 1)
+<build>/Negative650.lean:76:3: error: Type mismatch
+  lenTerm cycGet (Eq.mpr (id (congrFun' (congrArg LE.le (congrArg bits (List.length_map Value.nat))) B)) hcl)
+has type
+  BExpr program e3
+    (Expr.len ?m.429 (Expr.get (ns "s019") (Expr.loc (ns "s020") 8) (Expr.lit (ns "s021") (Value.nat 3))))
+    (Value.nat (List.map Value.nat cyc).length) (U + U + J B + L B)
+but is expected to have type
+  BExpr program e3
+    (Expr.len (ns "s018") (Expr.get (ns "s019") (Expr.loc (ns "s020") 8) (Expr.lit (ns "s021") (Value.nat 3))))
+    (Value.nat cyc.length) (U + U + J B + L B)
+'LoomE3.Walk650.negative_call' depends on axioms: [propext, sorryAx]

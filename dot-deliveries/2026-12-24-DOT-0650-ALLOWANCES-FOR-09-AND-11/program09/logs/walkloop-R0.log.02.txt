@@ -1,0 +1,281 @@
+                              Value.none)).fst +
+                    b.b,
+                asks :=
+                  Ask.charge localQuote U ::
+                    Ask.charge localQuote U ::
+                      Ask.charge literalQuote U ::
+                        Ask.charge (subQuote ids[i] 1) (S B) ::
+                          Ask.charge
+                              (match Option.map evv G[ids[i] - 1]? with
+                                | some v => (Quote.known Row.getInside (2 + bits (ids[i] - 1)) 0, v)
+                                | none =>
+                                  (Quote.known Row.getOutside
+                                      ((Value.tuple (List.map evv G)).h + (Value.nat (ids[i] - 1)).h + 1) 0,
+                                    Value.none)).fst
+                              (tariff B { definition := "walk", occurrence := "s014" }
+                                (match Option.map evv G[ids[i] - 1]? with
+                                  | some v => (Quote.known Row.getInside (2 + bits (ids[i] - 1)) 0, v)
+                                  | none =>
+                                    (Quote.known Row.getOutside
+                                        ((Value.tuple (List.map evv G)).h + (Value.nat (ids[i] - 1)).h + 1) 0,
+                                      Value.none)).fst) ::
+                            b.asks })).bind
+      (Option.map
+          (seq
+            { v := Value.case { name := "order", count := 3 } 0 (Value.tuple []), b := U + U + Q B,
+              asks :=
+                [Ask.charge localQuote U, Ask.charge localQuote U, Ask.charge (compareQuote i ids.length) (Q B)] }) ∘
+        fun b =>
+        some
+          { v := b.v, b := U + U + J B + b.b,
+            asks :=
+              Ask.charge localQuote U ::
+                Ask.charge localQuote U :: Ask.charge (Quote.known Row.getInside (2 + bits i) 0) (J B) :: b.asks }) =
+    some ?m.978
+<build>/WalkLoop650.lean:95:9: error: `simp` made no progress
+<build>/WalkLoop650.lean:97:9: error: Tactic `rfl` failed: The left-hand side
+  Out.v ?m.978
+is not definitionally equal to the right-hand side
+  no
+
+case neg.hv
+B n M : Nat
+G : List Edges.Edge
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hl : bits ids.length ≤ B
+hM : bits M ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+hb0 : bits 0 ≤ B
+hb2 : bits 2 ≤ B
+k : Nat
+ih :
+  ∀ (i c a b : Nat),
+    i ≤ ids.length →
+      c ≤ n →
+        bits (a + (ids.length - i) * M) ≤ B →
+          bits (b + (ids.length - i) * M) ≤ B →
+            bits c ≤ B →
+              bits a ≤ B →
+                bits b ≤ B →
+                  ids.length - i = k →
+                    ∃ v,
+                      WalkOut n (a + k * M) (b + k * M) v ∧
+                        BCall program 24
+                          [gv G, Value.nat G.length, nv ids, Value.nat ids.length, Value.nat i, Value.nat c,
+                            Value.nat a, Value.nat b]
+                          v (walkBill B k)
+i c a b : Nat
+hi : i ≤ ids.length
+hc : c ≤ n
+ha : bits (a + (ids.length - i) * M) ≤ B
+hb : bits (b + (ids.length - i) * M) ≤ B
+hca : bits c ≤ B
+haa : bits a ≤ B
+hbb : bits b ≤ B
+hh : ids.length - i = k + 1
+hlt : i < ids.length
+hk : ids.length - (i + 1) = k
+hwi : bits i ≤ B
+hnext : bits (i + 1) ≤ B
+j : Nat := ⋯
+hj : bits j ≤ B
+hv : BCall program 23 [Value.nat j, Value.nat G.length] (flag (decide (1 ≤ j ∧ j ≤ G.length))) (vertexBill B)
+hget :
+  getEvent (Value.tuple (List.map Value.nat ids)) (Value.nat i) =
+    (Quote.known Row.getInside (2 + bits i) 0, Value.nat j)
+hgood : 1 ≤ j ∧ j ≤ G.length
+hji : j - 1 < G.length
+e : Edges.Edge := ⋯
+heu : e.u ≤ n
+hev : e.v ≤ n
+hea : e.a ≤ M
+heb : e.b ≤ M
+hju : bits e.u ≤ B
+hjv : bits e.v ≤ B
+hjiB : bits (j - 1) ≤ B
+hgetE :
+  getEvent (Value.tuple (List.map evv G)) (Value.nat (j - 1)) = (Quote.known Row.getInside (2 + bits (j - 1)) 0, evv e)
+hEq : BCall program 8 [Value.nat e.u, Value.nat c] (flag (decide (e.u = c))) (scalarBill B)
+o : Oracle := ⋯
+hSource : ¬e.u = c
+⊢ Out.v ?m.978 = no
+<build>/WalkLoop650.lean:100:91: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  p_1 ≥ 0
+  o_1 ≥ 0
+  n_1 ≥ 0
+  m_1 ≥ 0
+  l_1 ≥ 0
+  k_1 ≥ 0
+  j_1 ≥ 0
+  i_1 ≥ 0
+  h_1 ≥ 0
+  h_1 - i_1 ≥ 0
+  h_1 - j_1 ≥ 0
+  g_1 ≥ 0
+  f_1 ≥ 0
+  e_1 ≥ 0
+  d_1 ≥ 0
+  d_1 - e_1 ≥ 1
+  c_1 ≥ 0
+  b_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  y ≥ 0
+  x ≥ 0
+  w ≥ 0
+  v ≥ 0
+  u ≥ 0
+  t ≥ 0
+  t - f_1 ≥ 1
+  s ≥ 0
+  s - t ≥ 0
+  s - f_1 ≥ 0
+  s - g_1 ≥ 0
+  r ≥ 0
+  r + z ≥ -1
+  q ≥ 0
+  p ≥ 0
+  m ≥ 0
+  l ≥ 0
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  d ≥ 1
+  d - f ≥ 0
+  d - g ≥ 0
+  d - h ≥ 0
+  d - l ≥ 0
+  d - m ≥ 0
+  d - p ≥ 0
+  d - q ≥ 0
+  d - u ≥ 0
+  d - v ≥ 0
+  d - w ≥ 0
+  d - x ≥ 0
+  d - y ≥ 0
+  d - a_1 ≥ 0
+  d - b_1 ≥ 0
+  d - c_1 ≥ 0
+  d - k_1 ≥ 0
+  d - l_1 ≥ 0
+  d - m_1 ≥ 0
+  d + o_1 ≥ -2
+  5*d + 4*o_1 ≥ -3
+  50*d - n_1 + 32*o_1 + p_1 ≤ -103
+where
+ d := ↑B
+ f := ↑(bits n)
+ g := ↑(bits G.length)
+ h := ↑(bits ids.length)
+ l := ↑(bits M)
+ m := ↑(bits 6)
+ p := ↑(bits 0)
+ q := ↑(bits 2)
+ r := ↑i
+ s := ↑n
+ t := ↑c
+ u := ↑(bits (a + (ids.length - i) * M))
+ v := ↑(bits (b + (ids.length - i) * M))
+ w := ↑(bits c)
+ x := ↑(bits a)
+ y := ↑(bits b)
+ z := ↑(ids.length - (i + 1))
+ a_1 := ↑(bits i)
+ b_1 := ↑(bits (i + 1))
+ c_1 := ↑(bits j)
+ d_1 := ↑G.length
+ e_1 := ↑(j - 1)
+ f_1 := ↑e.u
+ g_1 := ↑e.v
+ h_1 := ↑M
+ i_1 := ↑e.a
+ j_1 := ↑e.b
+ k_1 := ↑(bits e.u)
+ l_1 := ↑(bits e.v)
+ m_1 := ↑(bits (j - 1))
+ n_1 := ↑(Out.b ?m.978).W
+ o_1 := ↑(bits (4 * B + 4))
+ p_1 := ↑(splitBill k
+      ({ W := 37, C := 0 } + { W := 4 * B + 4 + 4 * bits (4 * B + 4), C := 2 } +
+                { W := 3 * (5 * B + 3 + 4 * bits (4 * B + 4)), C := 3 * B } +
+              { W := 5 * B + 2 + 4 * bits (4 * B + 4), C := B } +
+            { W := 7 * (2 * B + 2), C := 0 } +
+          ({ W := 9, C := 0 } + { W := 2 * (5 + (4 * B + 4 + 4 * bits (4 * B + 4))), C := 4 }) +
+        ({ W := 5, C := 0 } + { W := 4 * B + 4 + 4 * bits (4 * B + 4), C := 2 }))
+      (walkEnd B)).W
+<build>/WalkLoop650.lean:91:5: error: unsolved goals
+B n M : Nat
+G : List Edges.Edge
+ids : List Nat
+hG : ∀ (e : Edges.Edge), e ∈ G → EdgeCap n M e
+hids : ∀ (x : Nat), x ∈ ids → bits x ≤ B
+hn : bits n ≤ B
+hm : bits G.length ≤ B
+hl : bits ids.length ≤ B
+hM : bits M ≤ B
+hB : bits 6 ≤ B
+hb1 : 1 ≤ B
+hb0 : bits 0 ≤ B
+hb2 : bits 2 ≤ B
+k : Nat
+ih :
+  ∀ (i c a b : Nat),
+    i ≤ ids.length →
+      c ≤ n →
+        bits (a + (ids.length - i) * M) ≤ B →
+          bits (b + (ids.length - i) * M) ≤ B →
+            bits c ≤ B →
+              bits a ≤ B →
+                bits b ≤ B →
+                  ids.length - i = k →
+                    ∃ v,
+                      WalkOut n (a + k * M) (b + k * M) v ∧
+                        BCall program 24
+                          [gv G, Value.nat G.length, nv ids, Value.nat ids.length, Value.nat i, Value.nat c,
+                            Value.nat a, Value.nat b]
+                          v (walkBill B k)
+i c a b : Nat
+hi : i ≤ ids.length
+hc : c ≤ n
+ha : bits (a + (ids.length - i) * M) ≤ B
+hb : bits (b + (ids.length - i) * M) ≤ B
+hca : bits c ≤ B
+haa : bits a ≤ B
+hbb : bits b ≤ B
+hh : ids.length - i = k + 1
+hlt : i < ids.length
+hk : ids.length - (i + 1) = k
+hwi : bits i ≤ B
+hnext : bits (i + 1) ≤ B
+j : Nat := ⋯
+hj : bits j ≤ B
+hv : BCall program 23 [Value.nat j, Value.nat G.length] (flag (decide (1 ≤ j ∧ j ≤ G.length))) (vertexBill B)
+hget :
+  getEvent (Value.tuple (List.map Value.nat ids)) (Value.nat i) =
+    (Quote.known Row.getInside (2 + bits i) 0, Value.nat j)
+hgood : 1 ≤ j ∧ j ≤ G.length
+hji : j - 1 < G.length
+e : Edges.Edge := ⋯
+heu : e.u ≤ n
+hev : e.v ≤ n
+hea : e.a ≤ M
+heb : e.b ≤ M
+hju : bits e.u ≤ B
+hjv : bits e.v ≤ B
+hjiB : bits (j - 1) ≤ B
+hgetE :
+  getEvent (Value.tuple (List.map evv G)) (Value.nat (j - 1)) = (Quote.known Row.getInside (2 + bits (j - 1)) 0, evv e)
+hEq : BCall program 8 [Value.nat e.u, Value.nat c] (flag (decide (e.u = c))) (scalarBill B)
+o : Oracle := ⋯
+hSource : ¬e.u = c
+⊢ Out
+<build>/WalkLoop650.lean:107:92: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'LoomE3.Walk650.walk_call' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

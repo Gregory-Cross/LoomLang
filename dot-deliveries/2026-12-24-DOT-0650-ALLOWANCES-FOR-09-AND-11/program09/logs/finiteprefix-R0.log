@@ -1,0 +1,44 @@
+<build>/FinitePrefix650.lean:29:18: error: unsolved goals
+B n i a b : Nat
+env : List Value
+p : Nat → Site
+v w : Value
+ha : env[a]? = some v
+hb : env[b]? = some (Value.nat i)
+hi : bits i ≤ B
+h1 : 1 ≤ B
+hg : getEvent v (Value.nat (i - 1)) = (Quote.known Row.getInside (2 + bits (i - 1)) 0, w)
+hsub :
+  BExpr program env (Expr.prim (p 2) PrimOp.sub (Expr.loc (p 3) b) (Expr.lit (p 4) (Value.nat 1))) (Value.nat (i - 1))
+    (U + U + S B)
+hh :
+  BExpr program env
+    (Expr.get (p 0) (Expr.loc (p 1) a) (Expr.prim (p 2) PrimOp.sub (Expr.loc (p 3) b) (Expr.lit (p 4) (Value.nat 1))))
+    (Quote.known Row.getInside (2 + bits (i - 1)) 0, w).snd (U + (U + U + S B) + J B)
+⊢ 1 + (2 + (5 * B + 2 + 4 * bits (4 * B + 4))) ≤ 3 + (5 * B + 2 + 4 * bits (4 * B + 4))
+<build>/FinitePrefix650.lean:36:31: error: unexpected token '('; expected ')'
+<build>/FinitePrefix650.lean:36:30: error: Type mismatch
+  p
+has type
+  Nat → Site
+but is expected to have type
+  Site
+<build>/FinitePrefix650.lean:35:133: error: unsolved goals
+B i x a b : Nat
+env : List Value
+p : Nat → Site
+xs : List Nat
+ha : env[a]? = some (nv xs)
+hb : env[b]? = some (Value.nat i)
+hi : bits i ≤ B
+h1 : 1 ≤ B
+hg : getEvent (nv xs) (Value.nat (i - 1)) = (Quote.known Row.getInside (2 + bits (i - 1)) 0, Value.nat x)
+hx : bits x ≤ B
+⊢ BExpr program env (Expr.call (p 0) 8 [subGetExpr (fun j => p (j + 1)) a b, Expr.lit (p 6) (Value.nat 1)])
+    (flag (decide (x = 1))) (finMaskCheckBill B)
+<build>/FinitePrefix650.lean:44:67: error: unexpected token '('; expected ')', ',' or ':'
+'LoomE3.Walk650.finGuardKnown' depends on axioms: [propext, Quot.sound]
+'LoomE3.Walk650.finSubGet' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.Walk650.finMaskCheck' depends on axioms: [propext, sorryAx]
+<build>/FinitePrefix650.lean:59:14: error(lean.unknownIdentifier): Unknown constant `finPotCheck`
+'LoomE3.Walk650.finLocalCall' depends on axioms: [propext, Quot.sound]
