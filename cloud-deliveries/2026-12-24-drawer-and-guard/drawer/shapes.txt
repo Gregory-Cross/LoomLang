@@ -1,0 +1,46 @@
+== a name that is taken
+before | 0 public-projection (8, None) 37 4 b''
+after as bit_1 | 0 public-projection (8, None) 37 4 b''
+record equal True
+== twice
+bit_2 True
+ | 0 public-projection (8, None) 37 4 b''
+== a name with a dot whose variable reads like one of the new definition
+before | 2 None null 0 0 b'program: definition name "max.s0" at /program/definitions/max.s0\n'
+after as max | 2 None null 0 0 b'program: definition name "max.s0" at /program/definitions/max.s0\n'
+== difference of the records of 07
+{'fragments': ("[{'b8_price': {'R': 3, 'T': 16, 'a': 3, 'alpha': 5, 'b': 2, 'gamma': 1, 'm': 3, 'p': 4, 'route': 'natural-compare'}, 'operand_headers': [{'access': 'operand-hea", "[{'b8_price': {'R': 3, 'T': 16, 'a': 3, 'alpha': 5, 'b': 2, 'gamma': 1, 'm': 3, 'p': 4, 'route': 'natural-compare'}, 'operand_headers': [{'access': 'operand-hea")}
+== wrong shapes, through the command
+- definitions is a list | before: (2, b'program: expected an object at /program/definitions\n') 
+     script: (1, '', 'TypeError: list indices must be integers or slices, not str')
+- no program | before: (2, b'program: missing member program at /program\n') 
+     script: (1, '', "KeyError: 'program'")
+- no pool | before: (2, b'program: missing member pool at /pool\n') 
+     script: (1, '', "KeyError: 'pool'")
+- pool is a list | before: (2, b'program: expected an object at /pool\n') 
+     script: (1, '', 'TypeError: list indices must be integers or slices, not str')
+- pool names a missing label | before: (2, b'program: unknown pool reference gone at /pool/t/1/0\n') 
+     script: (1, '', "KeyError: 'gone'")
+- pool goes in a circle | before: (2, b'program: pool reference t holds itself at /pool/t/1/0\n') 
+     script: (1, '', 'ValueError: cyclic pool')
+- pool has 1 twice | before: (2, b'program: two pool references hold one natural: the pool is interned by content at /pool/uno\n') 
+     script: (0, 'eq', '')
+     after: (2, b'program: two pool references hold one natural: the pool is interned by content at /pool/uno\n') equal
+- pool has true for 1 | before: (2, b'program: start document: unexpected byte at byte 298 (/pool/one)\n') 
+     script: (1, '', "TypeError: 'bool' object is not subscriptable")
+- pool has a natural with leading 0 | before: (2, b'program: noncanonical high zero at /pool/n/2/2\n') 
+     script: (0, 'eq', '')
+     after: (2, b'program: noncanonical high zero at /pool/n/2/2\n') equal
+- pool has a natural of wrong length | before: (2, b'program: width differs from the supplied digit extent at /pool/n/1\n') 
+     script: (0, 'eq', '')
+     after: (2, b'program: width differs from the supplied digit extent at /pool/n/1\n') equal
+- a site of main is missing | before: (2, b'program: unknown site main.s1 at /program/definitions/main/sites/s1\n') 
+     script: (0, 'eq', '')
+     after: (2, b'program: unknown site main.s1 at /program/definitions/main/sites/s1\n') equal
+- the choice option is declared again | before: (0, b'ce-redeclared","locus":{"declaration_position":0,"kind":"declaration"},"phase":"pre-entry","subject":{"kind":"program","program":"P"}},"start":"own"}\n') 
+     script: (0, 'eq', '')
+     after: (0, b'ce-redeclared","locus":{"declaration_position":0,"kind":"declaration"},"phase":"pre-entry","subject":{"kind":"program","program":"P"}},"start":"own"}\n') equal
+- a program without its document (the shelf file) | before: None 
+     script: (0, 'eq', '')
+(1, '', 'ValueError: duplicate key')
+(1, '', 'ValueError: unknown drawer definition')

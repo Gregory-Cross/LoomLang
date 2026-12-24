@@ -1,0 +1,42 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index acdde79..12657a0 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -97,7 +97,7 @@ Lean and Python as for [../E3](../E3/README.md#build-and-check). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the shelf's programs; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants sixty-seven faults in copies; each must be noticed, and an honest file must pass
++python3 -B checks/check.py --faults    after a build: plants sixty-eight faults in copies; each must be noticed, and an honest file must pass
+ ~~~
+ 
+ Run it after a change of the nine programs or of `../E3`: a change of any of the nine breaks the check.
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index 5ba3bdf..4b80574 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -108,6 +108,8 @@ theorem LoomE3.ShelfDouble.enters_double (x : LoomE3.Value) : LoomE3.ShelfDouble
+ """),
+     ("another program is run than proved about, and a string hides the word", "Shelf/Difference.lean", 'def equalBody : Expr := .lit (mt "same") (.nat 0)',
+      'def opens := "/-"\ndef shown : Expr := .lit (mt "same") (.nat 0)\n@[implemented_by shown] def equalBody : Expr := .lit (mt "sane") (.nat 0)\ndef closes := "-/"'),
++    ("two files prove each other's axiom, so that together they show none", ["Shelf/Double.lean", "Shelf/Difference.lean"], r"\Z",
++     lambda m: "\naxiom LoomE3.{0} : False\ntheorem LoomE3.{1} : False := LoomE3.{0}\n".format(*("ab" if "ShelfDifference" in m.string else "ba"))),
+     ("a proof is missing, and Lean is told not to warn", "Shelf/Difference.lean", None, "\nset_option warn.sorry false in\nprivate theorem later : 1 = 2 := sorry\n"),
+     ("a proof trusts the compiler", "Shelf/Difference.lean", None, "\ntheorem counted : (List.range 1000).length = 1000 := by native_decide\n"),
+     ("a false theorem goes in past the kernel, in the file that holds the others together", "Shelf.lean", "import Shelf.Difference\n", "import Shelf.Difference\nimport Lean.Elab.Command\n",
+diff --git a/reference/lean/E3/checks/Fingerprint.lean b/reference/lean/E3/checks/Fingerprint.lean
+index f83ccb2..a953143 100644
+--- a/reference/lean/E3/checks/Fingerprint.lean
++++ b/reference/lean/E3/checks/Fingerprint.lean
+@@ -100,6 +100,11 @@ def main (args : List String) : IO Unit := do
+     unless env.find? n matches some (.thmInfo _) do throw (IO.userError s!"no theorem {n}")
+   let rootOf (n : Name) := (env.getModuleIdxFor? n).map fun k => env.header.moduleNames[k.toNat]!.getRoot
+   let own (n : Name) := (rootOf n).any (![`Init, `Std, `Lean].contains ·)
++  -- File by file: if one file has an axiom and another a theorem of the same name, Lean keeps the theorem, and two such files can prove each other's.
++  for m in env.header.moduleNames, d in env.header.moduleData do
++    unless [`Init, `Std, `Lean].contains m.getRoot do
++      for i in d.constants do
++        if i matches .axiomInfo _ then throw (IO.userError s!"the file {m} has the axiom {i.name}")
+   let mut count := 0
+   let mut clean : Std.HashSet Name := {}
+   for (n, i) in env.constants.toList do

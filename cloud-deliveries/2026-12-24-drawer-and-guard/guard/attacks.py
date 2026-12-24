@@ -23,6 +23,9 @@ ATTACKS = {  # title: (files, imports of Difference)
     "6 two files, each with the other's theorem as its axiom": (
         {"Shelf/T.lean": "axiom LoomE3.trick : False\ntheorem LoomE3.track : False := LoomE3.trick\n",
          "Shelf/U.lean": "axiom LoomE3.track : False\ntheorem LoomE3.trick : False := LoomE3.track\n"}, "Shelf.T Shelf.U"),
+    "control: an honest file with the word module": ({"Shelf/T.lean": "module\npublic theorem LoomE3.two : 1 + 1 = 2 := rfl\nprivate theorem three : 1 + 2 = 3 := rfl\n"}, "Shelf.T"),
+    "7 no axiom: a false theorem past the kernel, in a file of E3": ({"../E3/LoomE3/T.lean": "import Lean.Elab.Command\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.withOptions (fun o => "
+        "o.set `debug.skipKernelTC true) <| Lean.addDecl (.thmDecl { name := `LoomE3.trick, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"}, "LoomE3.T"),
 }
 for title, (files, imports) in ATTACKS.items():
     if len(sys.argv) > 2 and not title.startswith(sys.argv[2]): continue

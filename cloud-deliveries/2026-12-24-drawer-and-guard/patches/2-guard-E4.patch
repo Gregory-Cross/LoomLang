@@ -1,0 +1,26 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 2524ff8..46aade1 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -108,7 +108,7 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants thirty-five faults in copies; each must be noticed, and an honest file must pass
++python3 -B checks/check.py --faults    after a build: plants thirty-six faults in copies; each must be noticed, and an honest file must pass
+ ~~~
+ 
+ Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 08, 10 and 13 of the shelf.
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index bc29042..50d0048 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -88,6 +88,8 @@ import Lean.Elab.Command
+ @[macro Lean.Parser.Command.declaration] def skipExamples : Lean.Macro := fun s =>
+   if s[1].isOfKind `Lean.Parser.Command.example then pure Lean.mkNullNode else Lean.Macro.throwUnsupported
+ """),
++    ("two files prove each other's axiom, so that together they show none", ["Shelf4/Prime/Proved.lean", "Shelf4/Code/Proved.lean"], r"\Z",
++     lambda m: "\naxiom LoomE4.{0} : False\ntheorem LoomE4.{1} : False := LoomE4.{0}\n".format(*("ab" if "namespace LoomE4.ShelfPrime" in m.string else "ba"))),
+     ("a proof is missing, and Lean is told not to warn", "Shelf4/Prime/Proved.lean", None, "\nset_option warn.sorry false in\nprivate theorem later : 1 = 2 := sorry\n"),
+     ("a proof trusts the compiler", "Shelf4/Prime/Proved.lean", None, "\ntheorem counted : (List.range 1000).length = 1000 := by native_decide\n"),
+     ("a false theorem goes in past the kernel, in the file that holds the others together", "Shelf4.lean", "import Shelf4.Prime.Bridge\n", "import Shelf4.Prime.Bridge\nimport Lean.Elab.Command\n",
