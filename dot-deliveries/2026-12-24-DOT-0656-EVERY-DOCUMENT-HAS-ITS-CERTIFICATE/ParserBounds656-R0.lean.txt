@@ -1,0 +1,72 @@
+import LoomE4.Decode
+namespace LoomE4.Reader656
+open LoomE4.Decode
+set_option maxHeartbeats 5000000
+set_option maxRecDepth 100000
+@[simp] theorem bindOk {α β:Type} (a:α)(f:α→R β) : ((Except.ok a : R α) >>= f)=f a := rfl
+@[simp] theorem bindError {α β:Type} (a:String)(f:α→R β) : ((Except.error a : R α) >>= f)=.error a := rfl
+@[simp] theorem mapOk {α β:Type} (a:α)(f:α→β) : f <$> (Except.ok a : R α)=.ok (f a) := rfl
+@[simp] theorem mapError {α β:Type} (a:String)(f:α→β) : f <$> (Except.error a : R α)=.error a := rfl
+
+theorem skip_le (cs:List Char): (skip cs).length≤cs.length := by
+  induction cs with
+  | nil=>rfl
+  | cons c cs ih=>simp [skip]; split <;> simp_all <;> omega
+
+theorem string_le (cs acc:List Char)(s:String)(rest:List Char)
+    (h:readString acc cs=.ok (s,rest)) : rest.length≤cs.length := by
+  induction cs generalizing acc with
+  | nil=>simp [readString] at h
+  | cons c cs ih=>
+    simp only [readString] at h
+    split at h <;> try (simp_all; omega)
+    · split at h
+      · simp at h
+      · have hs := ih (c::acc) h
+        simp; omega
+
+-- A successful parse retains no more remaining characters than supplied.
+-- Parent proof uses this lemma after a comma and the explicit one-character
+-- consumption of an opener/colon; no property of error messages needed.
+def Remainders (fuel:Nat) : Prop :=
+  (∀ room cs j rest,readValueFuel fuel room cs=.ok (j,rest) → rest.length≤cs.length) ∧
+  (∀ room acc cs j rest,readItemsFuel fuel room acc cs=.ok (j,rest) → rest.length≤cs.length) ∧
+  (∀ room acc cs j rest,readMembersFuel fuel room acc cs=.ok (j,rest) → rest.length≤cs.length)
+
+theorem remaining (fuel:Nat) : Remainders fuel := by
+  induction fuel with
+  | zero=>constructor
+    · intros; simp [readValueFuel] at *
+    · constructor
+      · intros; simp [readItemsFuel] at *
+      · intros; simp [readMembersFuel] at *
+  | succ n ih=>
+    obtain ⟨hv,hi,hm⟩:=ih
+    constructor
+    · intro room cs j rest h
+      have hs := skip_le cs
+      simp only [readValueFuel] at h
+      split at h
+      all_goals try (simp_all; omega)
+      all_goals trace_state
+    · constructor
+      · intro room acc cs j rest h
+        simp only [readItemsFuel] at h
+        cases hr:readValueFuel n room cs with
+        | error e=>simp [hr] at h
+        | ok pair=>
+          rcases pair with ⟨v,rr⟩
+          have hprev := hv room cs v rr hr
+          simp only [hr,bindOk] at h
+          have hskip := skip_le rr
+          split at h <;> try (simp_all; omega)
+          all_goals trace_state
+      · intro room acc cs j rest h
+        simp only [readMembersFuel] at h
+        split at h
+        all_goals try (simp_all; omega)
+        all_goals trace_state
+#print axioms skip_le
+#print axioms string_le
+#print axioms remaining
+end LoomE4.Reader656

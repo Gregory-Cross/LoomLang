@@ -1,0 +1,16 @@
+PARTIAL — three ordinary shelf full starts actually read and executed by total Lean E4 functions; all three hand-resolved graph theorems passed in kernel; no completed kernel proof of those actual bytes to those graphs. Do not count the two memory-cap failures as passes.
+
+SOURCE: exact E4 bound staging built by lead in q0656 workpath; exact examples/run.py, examples/catalogue.json and each named program/input/answer file were SHA-256 checked against staged bindings. The adapter creates full start JSON from program/input; raw program.json on its own is not a full start. Exact UTF-8 full bytes in start1.json, start2.json, start3.json; STARTS.json records lengths and SHA256. No physical evaluator, no installed execution. Predictions in FREEZE.md and GRAPH-FREEZE.md.
+
+INFERENCE: FileReturnBase656.file_of_project is a kernel proof: if actual documentOfBytes + no grounds + actual start + bounded actual run returns the stated natural, then an actual document/start/outcome exists with those facts and Runs. This leaves the premise to discharge. FileGraphs656.graph1, graph2, graph3 are actual logical Runs proofs, computed in kernel from hand-transcribed resolved graphs p1/p2/p3, all with axiom propext alone. graph_to_file conditional on equality to actual read graph and actual input, allowance, schedule. The graph_to_file conclusion itself concerns Runs for the actual start, not independent discharge of the decoder equations.
+
+Executable #eval checks (R3): actual documentOfBytes returns accepted start (no grounds), reprStr of actual decoded graph equals the independently transcribed graph's reprStr, and actual bounded runFor returns expected result and total trace debits. This is an executable representation comparison, not a proof of injectivity of reprStr or kernel equality.
+- 01 (758 bytes) → 5, paid (32,3), graph repr comparison true.
+- 02 (857 bytes) → 6, paid (29,2), graph repr comparison true.
+- 03 n=3 (1127 bytes) → 6, paid (276,18), graph repr comparison true.
+
+Resource cap: shared flock one heavy run at a time, Lean 4.34.0 -j1 -s65536, AS 8GiB, 150s per invocation, lock wait 180s. R0 launcher lacked /usr/bin/time; no Lean run. R1 attempted all three byte kernel rfl proofs and failed internal OOM after 87.048s. R2 generic base passed in 1.133s; the isolated 01 byte kernel decide proof failed internal OOM after 80.598s. No third attempt on full bytes. R3 graph module kernel passed 1.319s; executable check module passed 1.221s. R1 and R2 failed source retained as evidence, not import dependencies. Generic graph conditional transport standard permitted axioms only; no unproved byte equality smuggled into graph theorems.
+
+NOT RUN / not established: kernel discharge for actual byte strings; general parser/reader theorem; digest, formatting and external physical evaluator agreement. This evidence is fixed legitimate shelf examples only.
+
+R4 final additional explicit theorem file_transport passed in 1.033s; it retains actual documentOfBytes equality, empty grounds and d.start equality in conclusion, along with logical Runs, value and exact paid total; its conditional premise still includes actual decoder result and graph/input/schedule/allowance equality. Audit of file_transport and file_of_project: standard permitted axioms only.
