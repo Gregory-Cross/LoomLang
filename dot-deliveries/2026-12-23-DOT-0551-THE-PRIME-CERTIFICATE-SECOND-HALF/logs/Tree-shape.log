@@ -1,0 +1,64 @@
+delivery/Tree.lean:33:31: error: Application type mismatch: The argument
+  rs
+has type
+  List Row
+but is expected to have type
+  List ShelfPrime.Row
+in the application
+  product rs
+delivery/Tree.lean:34:22: error(lean.invalidField): Invalid field `q`: The environment does not contain `LoomE3.Row.q`, so it is not possible to project the field `q` from an expression
+  r
+of type `Row`
+delivery/Tree.lean:35:15: error(lean.invalidField): Invalid field `k`: The environment does not contain `LoomE3.Row.k`, so it is not possible to project the field `k` from an expression
+  r
+of type `Row`
+delivery/Tree.lean:35:23: error(lean.invalidField): Invalid field `t`: The environment does not contain `LoomE3.Row.t`, so it is not possible to project the field `t` from an expression
+  r
+of type `Row`
+delivery/Tree.lean:35:29: error(lean.invalidField): Invalid field `q`: The environment does not contain `LoomE3.Row.q`, so it is not possible to project the field `q` from an expression
+  r
+of type `Row`
+delivery/Tree.lean:35:33: error(lean.invalidField): Invalid field `t`: The environment does not contain `LoomE3.Row.t`, so it is not possible to project the field `t` from an expression
+  r
+of type `Row`
+delivery/Tree.lean:35:45: error(lean.invalidField): Invalid field `t`: The environment does not contain `LoomE3.Row.t`, so it is not possible to project the field `t` from an expression
+  r
+of type `Row`
+LoomE3.ShelfPrime.TreeGood.rec {motive_1 : (a : Nat) → (a_1 : Value) → TreeGood a a_1 → Prop}
+  {motive_2 :
+    (a a_1 a_2 : Nat) → (a_3 : List Value) → (a_4 a_5 a_6 a_7 : Nat) → TreeRows a a_1 a_2 a_3 a_4 a_5 a_6 a_7 → Prop}
+  (leaf : motive_1 2 (Value.case { name := "pcert", count := 2 } 0 Value.empty) TreeGood.leaf)
+  (node :
+    ∀ {n g : Nat} {fs : List Value} (hn : 2 < n) (hg1 : 1 < g) (hg : g < n) (hfs : 0 < fs.length)
+      (rows : TreeRows n (n - 1) g fs fs.length 0 1 1) (last : g ^ (n - 1) % n = 1),
+      motive_2 n (n - 1) g fs fs.length 0 1 1 rows →
+        motive_1 n (Value.case { name := "pcert", count := 2 } 1 (Value.tuple [Value.nat g, Value.tuple fs])) ⋯)
+  (done : ∀ (n lim g len prev : Nat) (fs : List Value), motive_2 n lim g fs len len prev lim ⋯)
+  (next :
+    ∀ {n lim g len i prev acc q k t acc2 : Nat} {fs : List Value} {child : Value} (hi : i < len) (hprev : prev < q)
+      (hq : 0 < q) (hqn : q < n) (hk : 0 < k) (hkl : k ≤ lim) (ht : 0 < t) (htl : t ≤ lim) (hqt : q * t = lim)
+      (hu : g ^ t % n ≠ 1) (hacc : acc ≤ lim) (ha2 : 0 < acc2) (hcap : acc2 = capped lim acc q k)
+      (hrow : fs[i]? = some (Value.tuple [Value.nat q, Value.nat k, Value.nat t, child])) (hc : TreeGood q child)
+      (tail : TreeRows n lim g fs len (i + 1) q acc2),
+      motive_1 q child hc → motive_2 n lim g fs len (i + 1) q acc2 tail → motive_2 n lim g fs len i prev acc ⋯)
+  {a✝ : Nat} {a✝¹ : Value} (t : TreeGood a✝ a✝¹) : motive_1 a✝ a✝¹ t
+LoomE3.ShelfPrime.TreeRows.rec {motive_1 : (a : Nat) → (a_1 : Value) → TreeGood a a_1 → Prop}
+  {motive_2 :
+    (a a_1 a_2 : Nat) → (a_3 : List Value) → (a_4 a_5 a_6 a_7 : Nat) → TreeRows a a_1 a_2 a_3 a_4 a_5 a_6 a_7 → Prop}
+  (leaf : motive_1 2 (Value.case { name := "pcert", count := 2 } 0 Value.empty) TreeGood.leaf)
+  (node :
+    ∀ {n g : Nat} {fs : List Value} (hn : 2 < n) (hg1 : 1 < g) (hg : g < n) (hfs : 0 < fs.length)
+      (rows : TreeRows n (n - 1) g fs fs.length 0 1 1) (last : g ^ (n - 1) % n = 1),
+      motive_2 n (n - 1) g fs fs.length 0 1 1 rows →
+        motive_1 n (Value.case { name := "pcert", count := 2 } 1 (Value.tuple [Value.nat g, Value.tuple fs])) ⋯)
+  (done : ∀ (n lim g len prev : Nat) (fs : List Value), motive_2 n lim g fs len len prev lim ⋯)
+  (next :
+    ∀ {n lim g len i prev acc q k t acc2 : Nat} {fs : List Value} {child : Value} (hi : i < len) (hprev : prev < q)
+      (hq : 0 < q) (hqn : q < n) (hk : 0 < k) (hkl : k ≤ lim) (ht : 0 < t) (htl : t ≤ lim) (hqt : q * t = lim)
+      (hu : g ^ t % n ≠ 1) (hacc : acc ≤ lim) (ha2 : 0 < acc2) (hcap : acc2 = capped lim acc q k)
+      (hrow : fs[i]? = some (Value.tuple [Value.nat q, Value.nat k, Value.nat t, child])) (hc : TreeGood q child)
+      (tail : TreeRows n lim g fs len (i + 1) q acc2),
+      motive_1 q child hc → motive_2 n lim g fs len (i + 1) q acc2 tail → motive_2 n lim g fs len i prev acc ⋯)
+  {a✝ a✝¹ a✝² : Nat} {a✝³ : List Value} {a✝⁴ a✝⁵ a✝⁶ a✝⁷ : Nat} (t : TreeRows a✝ a✝¹ a✝² a✝³ a✝⁴ a✝⁵ a✝⁶ a✝⁷) :
+  motive_2 a✝ a✝¹ a✝² a✝³ a✝⁴ a✝⁵ a✝⁶ a✝⁷ t
+elapsed=8.126s peakRSS_KiB=1624092 exit=1

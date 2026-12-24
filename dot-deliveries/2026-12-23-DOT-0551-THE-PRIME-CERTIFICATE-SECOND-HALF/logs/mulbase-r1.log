@@ -1,0 +1,32 @@
+delivery/MulstepBase.lean:13:70: error: unsolved goals
+case isTrue
+x y p : Nat
+h : y < p + p
+h_s2 :
+  Computes program [Value.nat x, Value.nat y, Value.nat p] (Expr.loc { definition := "mulstep", occurrence := "s2" } 2)
+    (Value.nat p) localQuote.price
+h_s3 :
+  Computes program [Value.nat x, Value.nat y, Value.nat p] (Expr.loc { definition := "mulstep", occurrence := "s3" } 2)
+    (Value.nat p) localQuote.price
+h_s1 :
+  Computes program [Value.nat x, Value.nat y, Value.nat p]
+    (Expr.prim { definition := "mulstep", occurrence := "s1" } PrimOp.add
+      (Expr.loc { definition := "mulstep", occurrence := "s2" } 2)
+      (Expr.loc { definition := "mulstep", occurrence := "s3" } 2))
+    (Value.nat (p + p)) (localQuote.price + localQuote.price + (addQuote p p).price)
+h_s7 :
+  Computes program [Value.nat (p + p), Value.nat x, Value.nat y, Value.nat p]
+    (Expr.loc { definition := "mulstep", occurrence := "s7" } 0) (Value.nat (p + p)) localQuote.price
+h_s8 :
+  Computes program [Value.nat (p + p), Value.nat x, Value.nat y, Value.nat p]
+    (Expr.loc { definition := "mulstep", occurrence := "s8" } 2) (Value.nat y) localQuote.price
+h_s6 :
+  Computes program [Value.nat (p + p), Value.nat x, Value.nat y, Value.nat p]
+    (Expr.prim { definition := "mulstep", occurrence := "s6" } PrimOp.compare
+      (Expr.loc { definition := "mulstep", occurrence := "s7" } 0)
+      (Expr.loc { definition := "mulstep", occurrence := "s8" } 2))
+    (orderOf (p + p) y) (localQuote.price + localQuote.price + (compareQuote (p + p) y).price)
+h✝ : p + p < y
+⊢ Value.case order 0 Value.empty = Value.case { name := "order", count := 3 } 2 (Value.tuple [])
+'LoomE3.ShelfPrime.mulstep_base' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+elapsed=2.674s peakRSS_KiB=504904 exit=1
