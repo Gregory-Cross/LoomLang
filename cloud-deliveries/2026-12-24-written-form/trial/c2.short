@@ -1,0 +1,53 @@
+start mine increasing
+profile a3b-pair
+grant 100000 100000
+input pair
+select main.go 1
+pool n4 4
+pool n6 6
+pool n7 7
+pool list ["tuple",["one","n4","n6"]]
+pool pair ["tuple",["list","n7"]]
+pool zero 0
+pool one 1
+entry main
+# below(t,k,m): the first k entries strictly increase and stay below m
+def main(p) = go
+go = call below t size m
+t = get pa ia
+pa = local main.p
+ia = literal zero
+size = length t2
+t2 = get pb ib
+pb = local main.p
+ib = literal zero
+m = get pc ic
+pc = local main.p
+ic = literal one
+end
+def below(t,k,m) = r
+r = guard test order.1 then yes else step
+test = compare k0 z0
+k0 = local below.k
+z0 = literal zero
+yes = case truth.1 u1
+u1 = tuple
+step = let j body
+j = sub k1 o1
+k1 = local below.k
+o1 = literal one
+body = let e check
+e = get t1 j1
+t1 = local below.t
+j1 = local below.step
+check = guard test2 order.0 then again else no
+test2 = compare e1 m1
+e1 = local below.body
+m1 = local below.m
+again = call below t3 j3 e3
+t3 = local below.t
+j3 = local below.step
+e3 = local below.body
+no = case truth.0 u2
+u2 = tuple
+end

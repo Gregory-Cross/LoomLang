@@ -1,0 +1,17 @@
+# greatest common divisor, by remainders
+
+main(input) = gcd(input[0], input[1])
+
+gcd(a, b) =
+  if b = 0 then a
+  gcd(b, rest(a, b))
+
+# the remainder of a by d, for d >= 1: first by 2d, then by d
+rest(a, d) =
+  if a < d then a
+  let r = rest(a, d + d)
+  if r < d then r
+  r - d
+
+input <12, 18>
+grant 50000 5000

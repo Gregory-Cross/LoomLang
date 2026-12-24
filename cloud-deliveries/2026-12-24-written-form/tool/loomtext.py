@@ -20,6 +20,7 @@ FUNS = {'compare': 2, 'length': 1, 'divmod': 2, 'shl': 2, 'shr': 2, 'and': 2, 'o
 SIGNS = {'+': 'add', '-': 'sub', '*': 'mul'}
 OLD = {'add', 'sub', 'compare'}
 TESTS = {'<': (0, True), '>=': (0, False), '=': (1, True), '!=': (1, False), '>': (2, True), '<=': (2, False)}
+LONGEST = 400                                  # signs in the name of a site; each step inward adds some
 BUILTIN = {'option': 2, 'order': 3, 'truth': 2}
 PLAIN = re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
 TOKEN = re.compile(r"""(?P<skip>[ ]+|\#.*)|(?P<bin>0b[01]+)(?![A-Za-z0-9_])|(?P<num>[0-9]+)(?![A-Za-z0-9_])
@@ -291,6 +292,8 @@ class Program:
         elif t.text == 'input': self.once(t, r.constant())
         elif t.text == 'grant': self.once(t, {'W': self.number('the work'), 'C': self.number('the construction')})
         elif t.text == 'start': self.once(t, [r.named('the batch').text, r.named('the start').text])
+        elif t.text == 'select':
+            self.once(t, [r.named('a definition').text, r.named('a site').text if not r.at('entry') else r.take().text, self.number('the visit')])
         elif t.text == 'builtin': self.old = self.listed()
         elif t.text == 'order':
             r.want('of', 'after order'); f = r.named('what is ordered').text
@@ -393,7 +396,7 @@ class Program:
             batch, start = self.one.get('start', (0, ['mine', 'program']))[1]
             doc = {'batch': batch, 'start': start, 'context': context('a4-pair' if self.edition == 4 else 'a3b-pair'),
                    'pool': self.pool, 'admissions': {'input': k}, 'offered': ['input'], 'grant': self.one['grant'][1],
-                   'declarations': doc['declarations'], 'program': doc['program'], 'selection': [entry, 'entry', 1], 'builtin_pool': self.old}
+                   'declarations': doc['declarations'], 'program': doc['program'], 'selection': self.one.get('select', (0, [entry, 'entry', 1]))[1], 'builtin_pool': self.old}
         self.doc = self.ordered('document', doc)
         if self.orders: k, (_, line) = self.orders.popitem(); refuse(line, f'order of {k}: there is nothing of this name')
     def ordered(self, what, d):
@@ -423,6 +426,7 @@ class Program:
         if name in sites or name in self.defs[f]['params']:
             where = f'the site of line {self.lines[f, name]}' if name in sites else 'a parameter'
             refuse(n.line, f'{name} is {where} already; each name stands for one thing in {f}' + (', and body is my name for all that stands after the =' if name == 'body' else ''))
+        if len(name) > LONGEST: refuse(n.line, f'this stands too deep for a name by rule ({len(name)} signs); give a name to something around it, with let or with  name:( ... )')
         sites[name] = None; self.lines[f, name] = n.line; self.sites[f, name] = n
         sub = lambda m, step, e=env: self.place(m, step if step[0] != '-' else name + step, e, sites, [0], f)
         kind = {'prim': 'operand', 'get': 'tuple or a position', 'length': 'operand'}.get(n.op)
@@ -501,6 +505,7 @@ class Writer:
         if pr['entry'] != 'main': out.append('entry ' + quoted(pr['entry']))
         if doc['builtin_pool']: out.append('builtin ' + ' '.join(quoted(x) for x in doc['builtin_pool']))
         tail = [f'input {self.value(doc["admissions"]["input"])}', 'grant {W} {C}'.format(**doc['grant'])] if 'batch' in doc else []
+        if tail and doc['selection'] != [pr['entry'], 'entry', 1]: tail.append('select {} {} {}'.format(*map(quoted, doc['selection'][:2]), doc['selection'][2]))
         defs = [self.define(f, d) for f, d in pr['definitions'].items()]
         for every in (False, True):              # constants that the tool would name so by itself are left out, if the pool keeps its order
             rows = [f'{quoted(k)} = {self.constant(k)}' for k in self.pool if every or k != written(self.meant(k))]

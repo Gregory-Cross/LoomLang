@@ -1,0 +1,14 @@
+# is t strictly increasing, with every entry smaller than m?
+
+main(input) = check(input[0], input[1], 0, 0)
+
+# entries before i are fine; entry i must be at least low
+check(t, m, i, low) =
+  if i = length(t) then truth.1
+  let x = t[i]
+  if x < low then truth.0
+  if x >= m then truth.0
+  check(t, m, i + 1, x + 1)
+
+input <<1, 4, 6>, 7>
+grant 50000 5000

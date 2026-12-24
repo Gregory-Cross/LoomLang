@@ -1,0 +1,26 @@
+plain                              tool ACCEPTS; 1 [29, 2]
+comment hides a line U+2028        tool ACCEPTS; 0 [35, 2]
+comment hides a line U+0085        tool ACCEPTS; 0 [35, 2]
+comment hides a line FF            tool ACCEPTS; 0 [35, 2]
+label lies: two is 9               tool ACCEPTS; 0 [35, 2]
+no-break spaces                    tool ACCEPTS; 1 [29, 2]
+BOM                                tool refused: refused: line 1: unknown directive ﻿start
+guard .. else none (site none)     tool ACCEPTS; 0 [29, 2]
+match .. else none (site none)     tool refused: refused: line 11: unreachable site none
+match .. else none, no site        tool ACCEPTS; before run: incomplete-case-coverage
+guard order.7                      tool ACCEPTS; before run: branch-number-out-of-range
+guard ordr.0                       tool ACCEPTS; before run: undeclared-analysis-choice
+two arms same number               tool ACCEPTS; before run: duplicate-branch-number
+analysis as operand                tool ACCEPTS; evaluator REFUSED: program: analysis as a live primitive operand at /program/definitions/main/sites/r
+two labels, one value              tool ACCEPTS; evaluator REFUSED: program: two pool references hold one natural: the pool is interned by content at /pool/uno
+def without parameters             tool ACCEPTS; 1 [29, 2]
+option redeclared                  tool ACCEPTS; before run: built-in-choice-redeclared
+choice declared twice              tool ACCEPTS; before run: duplicate-choice-declaration
+pool case number too big           tool ACCEPTS; before run: root-case-number-out-of-range
+pattern var twice                  tool ACCEPTS; before run: duplicate-pattern-variable
+site called rule                   tool refused: refused: line 12: rule outside ruled definition
+site called end                    tool ACCEPTS; 7 [36, 3]
+fold sub from right                tool ACCEPTS; 3 [458, 29]
+fold with seed two, mul            tool ACCEPTS; 120 [639, 39]
+fold-tuple called at 1             tool ACCEPTS; 3 [222, 19]
+fold-tuple called past end         tool ACCEPTS; {"later_readable_state": {}, "public_actions": [], "stop": {"axis": "work"}} [2969, 294]

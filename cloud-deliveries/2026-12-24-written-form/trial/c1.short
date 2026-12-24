@@ -1,0 +1,37 @@
+start mine gcd
+profile a3b-pair
+grant 100000 100000
+input pair
+select main.go 1
+pool twelve 12
+pool eighteen 18
+pool pair ["tuple",["twelve","eighteen"]]
+pool zero 0
+pool one 1
+entry main
+def main(p) = go
+go = call gcd first second
+first = get pa ia
+pa = local main.p
+ia = literal zero
+second = get pb ib
+pb = local main.p
+ib = literal one
+end
+def gcd(a,b) = r
+r = match test order 0:less 1:equal 2:greater else none
+test = compare a0 b0
+a0 = local gcd.a
+b0 = local gcd.b
+equal = local gcd.a
+less = call gcd a1 d1
+a1 = local gcd.a
+d1 = sub b2 a2
+b2 = local gcd.b
+a2 = local gcd.a
+greater = call gcd d3 b3
+d3 = sub a4 b4
+a4 = local gcd.a
+b4 = local gcd.b
+b3 = local gcd.b
+end
