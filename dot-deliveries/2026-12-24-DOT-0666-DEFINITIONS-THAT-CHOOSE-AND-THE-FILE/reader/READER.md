@@ -1,0 +1,21 @@
+# Independent statement/example-only review • 0666
+
+Read only STATEMENT.md (SHA256 23b058e52373720432222d9f3c8d27fcb238728a478b140950c80c2c86d7abf6) and EXAMPLE.json (SHA256 f206be6f838936842b4a02b6e5999c8cc5d2bce88ce177412366bb13217dd990). No implementation, theorem source, author's answer, run or outcomes accessed.
+
+## Example
+
+The example is a unary, **plain** definition, not an ordered ruled definition. The root is case_of with subject local main.x, choice truth, arms [0,lo] and [1,hi] in that exact order, and null else. The input names a value whose written case is truth, arity/count 2, tag 0, with empty-tuple payload. The low arm returns literal seven and the high arm literal nine. Thus, conditional on successful admission and the intended case semantics, I expect a logical normal return of natural 7. Neither the exact tariff nor actual run is derivable from these two files.
+
+For the stated expression converse, this tests the formerly missing case_of constructor directly: the prefix scans both arm numbers, 0 then 1, checks duplicate and range/coverage conditions, and resolves truth. If truth is a recognised two-arm choice, the arms are distinct and exhaust both numbers, so no else is needed. The actual traversal must visit subject, then both literal bodies in written order, despite the runtime selection of only arm 0. The subject scope is the original [main.x]; each arm gets its own new branch binder ahead of that original scope, but neither constant body uses the binder. The certificate must preserve these distinct scopes and exact intermediate states. The four declared sites look, subject, lo, hi are all reached by this source traversal. The example does not exercise duplicate numbers, out-of-range arms, optional else, branch payload use, nested patterns, multiple parameters or ordered rule lists. None of those broader cases can be inferred from this one example.
+
+## Is it covered?
+
+**Yes, in shape, by the proposed full expression and plain-definition certificate targets; not by the older ordinary/no-case_of relation.** This is conditional on actual successful decoding at the specified finite allowance. Whether truth is recognised, whether a missing-operation-row ground is recorded, whether site checks pass, and whether the actual full document is admitted are not certified by the JSON and roadmap alone. The statement explicitly allows a successful definition decode with grounds; therefore even successful expression/definition certificates do not imply executable admission. I would not count this as a ruled-definition or pattern-list converse example.
+
+The proposal requires an iff between the actual successful expression read at each finite fuel and a corresponding independent source tree including case_of, with actual lexical scopes, states, visited sites and result. Rule and definition iff add ordered pattern/rule witnesses, duplicate-name and arity grounds, reset/coverage checks. A previously proved pattern-chain converse is not evidence for the new rule-list constructor without its own ordered state thread. A case analysis prefix needs both success and grounds behavior precisely recorded; a certificate that only traverses the chosen runtime arm is insufficient.
+
+The whole-file claim is strictly larger: actual successful UTF-8 bytes read, admissible Start, zero grounds, document prelude/fields, pool, ordered definitions, closure/catalogue, exact input/program/schedule/grant. The JSON's schedule string and grant (1000,200) are written data, not evidence that this amount suffices or that the actual decoder returns that Start. The earlier conditional FileGraph/Run theorem cannot establish certificate existence or byte-to-graph equality without these premises. Prescribed completeness/adequacy of all reader fuel bounds, wire spelling, digest correspondence, external native and installed evaluator agreement remain outside the statement.
+
+## Verdict
+
+PASS WITH SCOPE CAVEAT for the mathematical target description and its example: this is a fitting concrete case_of plain-definition example conditional on actual successful decoding/admission, not evidence of the proposed theorem or of any run. No implementation or proof replay was performed. The two supplied files do not license a universal full-document certificate or byte-to-execution result.
