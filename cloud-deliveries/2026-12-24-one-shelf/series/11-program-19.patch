@@ -1,6 +1,6 @@
 diff --git a/examples/19-primes-below/README.md b/examples/19-primes-below/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..300a16c4370a566a639c58899fb5db58664bd8cc
+index 0000000000000000000000000000000000000000..05b3b5ae52603e4abd1f2413d887e86b1cc2c429
 --- /dev/null
 +++ b/examples/19-primes-below/README.md
 @@ -0,0 +1,40 @@
@@ -21,7 +21,7 @@ index 0000000000000000000000000000000000000000..300a16c4370a566a639c58899fb5db58
 +
 +For every N it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean: if a run of this program returns an answer, the answer is right. That holds if it is run by the rules of edition 4 as they are written down there; that the evaluator follows them, and the programs for edition 3, were tested, not proved.
 +
-+**What that gains, and what not.** [edition-3](edition-3/program.json) has a second program for the same question. It goes through the odd numbers one by one, without the new operations. *Work* is the price of the effort, and there the program for edition 3 is **cheaper**: an operation on a long number pays for all its digits. But every run writes a *record* with about one line for each step, and with the long number the record is shorter:
++**What that gains, and what not.** [edition-3](edition-3/program.json) has a second program for the same question. It goes through the odd numbers one by one, without the new operations. *Work* is the price of the effort, and there the program for edition 3 is **cheaper**: an operation on a long number pays for all its digits. But every run writes a *record* with about one line for each step, and with the long number the record is shorter, from about N = 30 on:
 +
 +| N | Primes | This program | The one for edition 3 |
 +|---|---|---|---|
@@ -29,9 +29,9 @@ index 0000000000000000000000000000000000000000..300a16c4370a566a639c58899fb5db58
 +| 300 | 62 | 175020 work, 1976 lines | 21314 work, 13700 lines |
 +| 4000 | 550 | 3403024 work, 5365 lines | 545471 work, 435556 lines |
 +
-+Both programs of the table are by the same author. Another author, who had seen neither, wrote one more for edition 3. It pays a little more than the one here: 23315 work and 16923 lines for N = 300, 637765 work and 529895 lines for N = 4000. Its file isn't on the shelf. And if you know beforehand that N stays small, a program that has all answers written in it beats any other, on both editions.
++Both programs of the table are by the same author. Another author, who had seen neither, wrote one more for edition 3. It pays a little more than the one here: 23315 work and 16923 lines for N = 300, 637765 work and 529895 lines for N = 4000. Its file isn't on the shelf. And if you know beforehand that N stays below 4096, a program with all these answers written in it pays 15 work for N = 300: a value that stands in the program costs 1 work, however large it is.
 +
-+To try your own N, copy `input-1.json` of this folder to `my-input.json` in the folder `LoomLang`, put your number in place of 30, and type `python3 examples/run.py 19-primes-below --input my-input.json`. If the input isn't a number, the result is `option.0(⟨⟩)`, Loom's sign for "nothing".
++To try your own N, copy `input-1.json` of this folder to `my-input.json` in the folder `LoomLang`, put your number in place of 30, and type `python3 examples/run.py 19-primes-below --input my-input.json`. If the input is something else, such as `[1, 2]`, the result is `option.0(⟨⟩)`, Loom's sign for "nothing".
 +
 +| Input | Ending | Paid |
 +|---|---|---|
@@ -462,7 +462,7 @@ index 0000000000000000000000000000000000000000..cc720b67d0000e41e459321ba8cb3bdd
 + }}
 +}
 diff --git a/examples/README.md b/examples/README.md
-index bbfd8b808c47aa3806631375c4261c9556e49e4c..98c3e6caf353ba1a00c80bba3b6801676caaec3b 100644
+index bbfd8b808c47aa3806631375c4261c9556e49e4c..62dd62c94be2f2c3ffd8c77e8da8c8c1c66ea01a 100644
 --- a/examples/README.md
 +++ b/examples/README.md
 @@ -10,7 +10,7 @@ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluato
@@ -482,21 +482,23 @@ index bbfd8b808c47aa3806631375c4261c9556e49e4c..98c3e6caf353ba1a00c80bba3b680167
  
  ## What an answer of programs 08 to 13 means
  
-@@ -48,6 +49,8 @@ Each gets a question and a certificate, and only checks. None of them searches f
+@@ -48,7 +49,9 @@ Each gets a question and a certificate, and only checks. None of them searches f
  - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
  - `nothing shown`: the run stopped, or it answered another question than the one you asked.
  
+-The programs reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
 +Program 17 works in the same way, but has two kinds of yes. Program 16 checks a certificate too: its yes is `1`. Programs 18 and 19 get no certificate and answer the question themselves. Their pages say what each answer means, and that what a yes means there is proved, for the program and the written rules, not for the evaluator.
 +
- The programs reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
++Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
  
  The prices of these programs can't be read off their pages. Run one on something small first: with larger numbers they grow fast.
+ 
 @@ -74,6 +77,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
  
  ## Where they come from
  
 -An outside AI model wrote the programs, except 07, 14 and 15. Other AI sessions read them. They tried programs 08 to 13 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
-+An outside AI model wrote the programs, except 07, 14, 15 and 19; 19 is a shorter form of one of its programs. Other AI sessions wrote the second programs for comparison and read all of them. They tried programs 08 to 13, 16 and 17 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
++An outside AI model wrote the programs, except 07, 14, 15 and 19. 19 is a shorter form that another AI session made of one of its programs. Other AI sessions wrote the second programs for comparison and read all of them. They tried programs 08 to 13, 16 and 17 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
  
  Next: [a page for a language model](../docs/start/MODEL.md).
 diff --git a/examples/catalogue.json b/examples/catalogue.json

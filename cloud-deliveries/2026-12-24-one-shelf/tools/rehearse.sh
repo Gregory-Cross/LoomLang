@@ -12,6 +12,6 @@ for p in $I-last-lines-four/series/*.patch $T/clean/0[1-6]*.patch $T/series/0[23
   git apply --index "$p" 2>/dev/null || { echo "STOP $p"; exit 1; }; git commit -q -m "$(basename "$p" .patch)"; done
 echo "base: $(git rev-parse HEAD^{tree})"
 (cd "$HERE/series" && sha256sum -c --quiet SHA256SUMS); (cd "$HERE/owner" && sha256sum -c --quiet SHA256SUMS)
-one() { git apply --index "$HERE/$1.patch"; git commit -q -F "$HERE/$1.msg"; t=$(git rev-parse HEAD^{tree}); grep -q "$t" "$HERE/trees.txt" && w="as in trees.txt" || w="OTHER TREE"; echo "$1 $t $w"; }
+one() { git apply --index "$HERE/$1.patch"; git commit -q -F "$HERE/$1.msg"; t=$(git rev-parse HEAD^{tree}); grep -q "$t" "$HERE/trees.txt" && w="as in trees.txt" || w="not in trees.txt; right if it is a second owner patch, see INSTALL.md"; echo "$1 $t $w"; }
 for p in "$HERE"/series/*.patch; do one series/$(basename "$p" .patch); done
 for o in "$@"; do one owner/$o; done

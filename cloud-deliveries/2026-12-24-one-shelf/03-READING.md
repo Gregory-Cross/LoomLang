@@ -51,7 +51,7 @@ It doesn't come onto the shelf ([01-LIST.md](01-LIST.md)), so I read its report 
 | the same, the three sentences and the page | **PASS, two sentences changed.** Sentence 1: I did the argument again; only `add` makes a number longer, by one digit; the sum for 65 to 127 digits is 26,216. Sentence 2: both programs were by one author. The power inside program 16, by another, pays 69,428 work and writes 1,016 lines on the same numbers, so the sentence stands |
 | **count-flow-shelf**, `Sieve.lean`, `Proved.lean` | **PASS.** `Alive n p k` says what stands before p's turn; `alive_end` with n ≤ p·p, `alive_square` for striking from p·p on: the proof that one learns. N = 0, 1, 2 by themselves |
 | the same, the program of 19 and the three changes of `run.py` | **PASS.** The changes let a catalogue row name a folder in a folder, nothing else |
-| the same, its program for edition 3 | right on all runs, but by the same author as the program that it is compared with: see 04 |
+| the same, its program for edition 3 | right on all runs, but by the same author as the program that it is compared with: see [04-CLAIMS.md](04-CLAIMS.md) |
 | **good-for**, `run.py`: equations as `110=1` | **PASS.** The first digit becomes the lowest, the right side the digit after the last unknown; a wrong number of digits is refused |
 | the same, `one-by-one` | **PASS**, and used for 17 |
 | **proofs-joined**, `Any.lean` from `loop_shape` on, `Content.lean`, `Bridge.lean`, the table and faults of both `check.py`, the example on 10 and the sign on 12, the guard's line on `Decidable`, the kept reader | **PASS.** `everyRun` has the form of the input as a conclusion, not as a premise. Two `Decidable` instances of one statement never differ, so the exception opens nothing |
