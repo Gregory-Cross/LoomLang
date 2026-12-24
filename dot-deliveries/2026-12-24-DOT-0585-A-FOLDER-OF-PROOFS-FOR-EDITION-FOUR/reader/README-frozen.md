@@ -1,0 +1,14 @@
+# Programs proved on edition 4
+
+Two exact resolved Loom programs: 08 (prime certificate tree), 10 (least positive Pell solution). This folder is a Lean 4.34.0 core-library proof package; it is not the compiler or native evaluator.
+
+- If any logical E4 Runs judgement on any content input, any schedule and any paired allowance returns program 08's prime.0(empty), the submitted number is prime. Program 10's pell.0(empty) means the submitted natural pair solves x²-dy²=1 and both coordinates are positive and smallest among positive-Y solutions. Its mode is 0 and the supplied rows form a checked nonempty first full period. These are implications about returned positives, not assertions that all programs/inputs end.
+- The same content inputs (under inverse constructor-preserving E3/E4 value translation) can return a positive in both editions. This means existence of a successful logical run, not equality of prices, traces, interruptions, or native output.
+- Correct finite certificates get a positive at some exact paired W,C price, schedule none, and every coordinatewise covering grant suffices; less than either component cuts. This is not a closed-form universal tariff or an unconditional theorem that every nonsquare has a submitted period. Exact small examples: 08's certificate7 W=5734 C=383; 10's d2 W=2355 C=140, d3 W=3220 C=197, d13 W=8018 C=539.
+- E4 native evaluator/compiler installation, record-wire identity, physical storage and machine costs are outside this proof. No result for program09 on E4, no claim that the negative Pell modes satisfy the positive theorem.
+
+## Check
+
+Keep the siblings E3, E3-shelf and E4 at the pinned series state. E3/E3-shelf stay untouched. The pure Lucas and Pell mathematical sources are imported from the existing E3 tree, not copied. Use the official Lean 4.34.0 toolchain and Python 3. No external packages. From this directory run python -B checks/check.py --lean /path/to/lean; add --faults to also plant ten isolated faults. The check verifies SHA-256 pins (including statement and source dependencies), builds the exact module closure into its own temporary directory from nothing, audits theorem axioms, compares the actual Lean program printer's resolved constructor stream against independent source-JSON decoding, and checks the kernel again. It refuses warnings, missing/mutated dependencies, wrong program/statement, proof bypasses and detected faults. Use --keep to keep the scratch build if needed. Do not use this as an installation or acceptance script. Each process is bounded; the Linux author log records how. Windows not tested.
+
+The resolved E4 program files and sample starts/answer information are in this folder data/. These are exact bound 0568 material; runner change is proposed separately. Source-oriented programs and input JSON use the same semantic content under the E4 reader; proofs are about the resolved Lean AST, not every offered raw document.

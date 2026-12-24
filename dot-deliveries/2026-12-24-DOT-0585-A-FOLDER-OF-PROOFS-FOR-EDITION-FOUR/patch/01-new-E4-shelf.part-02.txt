@@ -1,0 +1,2005 @@
++theorem «powbin_value» (vs : List Value) : program.value 8 vs = (ev program.value vs «body_powbin») :=
++  value_plain (d := «definition_powbin») rfl rfl
++
++#print axioms «powbin_value»
++
++end Generated
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Prime/Proved.lean
+@@ -0,0 +1,145 @@
++import Shelf4.Prime.Tree
++/-
++Program 08 of the shelf: a yes means prime. The statements are `primeRun`, `yes_iff_good` and `accepts`; the examples at the end show for
++each definition in them a case where it holds and one where it doesn't.
++-/
++namespace LoomE4.ShelfPrime
++open LoomE3.ShelfPrime
++set_option maxRecDepth 100000
++
++theorem check_def (vs) : program.value 6 vs = ev program.value vs checkBody := value_plain rfl rfl
++
++/-! ## The program -/
++
++/-- The answer that says: n is prime. -/
++def yes : Value := .case ⟨"prime", 1⟩ 0 (.tuple [])
++/-- The input of the program: a number, and a certificate c offered for "it is prime". -/
++def question (n : Nat) (c : Value) : Value := .tuple [.nat n, .case ⟨"claim", 3⟩ 0 c]
++
++/-- The yes as a property of answers. -/
++def Shown (w : Value) : Prop := w = yes
++
++/-- Whatever the input v is: the program's value is the yes exactly if v is a question whose certificate `prime` accepts. -/
++theorem check_iff (v : Value) : program.value 6 [v] = some yes ↔ ∃ n c, v = question n c ∧ Is Yes (program.value 5 [.nat n, c]) := by
++  have h0 : ¬ Shown .none := by simp [Shown, yes, Value.none, option]
++  have h1 {p} : ¬ Shown (.case ⟨"truth", 2⟩ 0 p) := by simp [Shown, yes]
++  have h2 : ¬ Shown (.case ⟨"composite", 1⟩ 0 (.tuple [])) := by simp [Shown, yes]
++  have h3 : ¬ Shown (.case ⟨"unknown", 1⟩ 0 (.tuple [])) := by simp [Shown, yes]
++  have h4 : Shown (.case ⟨"prime", 1⟩ 0 (.tuple [])) := rfl
++  rw [show program.value 6 [v] = some yes ↔ Is Shown (program.value 6 [v]) by simp [Is, Shown], check_def,checkBody,Generated.body_check]
++  read
++  simp only [is_test h0 (mt is_some.1 h1), is_onCase h0, tag_eq, length_nat, Value.nat.injEq]
++  constructor
++  · rintro ⟨_, _, ⟨vs, rfl, rfl⟩, rfl, hl, n, _, hn, _, _, j, c, hc, h⟩
++    obtain ⟨a, b, rfl⟩ : ∃ a b, vs = [a, b] := by
++      rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, vs⟩⟩⟩ <;> simp at hl ⊢
++    cases hn; cases hc
++    split at h
++    · subst_vars
++      exact ⟨n, c, rfl, ((is_guard h0 (mt is_some.1 h1)).1 h).1⟩
++    · repeat' split at h
++      · simp only [is_test h0 (mt is_some.1 h1), is_bind, is_some, h2, and_false, exists_false] at h
++      · simp only [is_test h0 (mt is_some.1 h1), is_some, h3, and_false, exists_false] at h
++      · exact absurd h is_none
++  · rintro ⟨n, c, rfl, h⟩
++    refine ⟨2, 2, ⟨_, rfl, rfl⟩, rfl, rfl, n, 0, rfl, rfl, by rw [tag_ge]; omega, 0, c, rfl, ?_⟩
++    simp only [ite_true]
++    exact (is_guard h0 (mt is_some.1 h1)).2 ⟨h, is_some.2 h4⟩
++
++/-- **A yes of program 08 means prime.** -/
++theorem primeRun (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (h : Runs program σ v k o) (hy : o.result = .returned yes) :
++    ∃ n c, v = question n c ∧ PrimeNat n := by
++  obtain ⟨n, c, hv, h⟩ := (check_iff v).1 (value_of_run h hy)
++  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩
++
++/-- Exactly the right certificates get the yes. -/
++theorem yes_iff_good (v : Value) : (∃ σ k o, Runs program σ v k o ∧ o.result = .returned yes) ↔ ∃ n c, v = question n c ∧ Good n c := by
++  rw [← value_iff_run]
++  exact (check_iff v).trans ⟨fun ⟨n, c, h, h'⟩ => ⟨n, c, h, good_of_yes n c h'⟩, fun ⟨n, c, h, h'⟩ => ⟨n, c, h, yes_of_good h'⟩⟩
++
++/-- With a right certificate the program returns the yes, at some price: every allowance that covers it is enough. -/
++theorem accepts {n : Nat} {c : Value} (h : Good n c) : ∃ p, Returns program (question n c) yes p :=
++  returns_of_value ((check_iff _).2 ⟨n, c, rfl, yes_of_good h⟩)
++
++/-! ## The edition lets the program in -/
++
++theorem admitted08 : program.admitted = true := by decide +kernel
++theorem screened08 : program.screened = true := by decide +kernel
++
++/-- With every input whose cases are those of the program. -/
++theorem enters_prime (x : Value) : program.enters none x = x.ok program := by
++  simp [Program.enters, admitted08, screened08, Program.scheduleOk]
++
++theorem all_ok {P : Program} {vs : List Value} (h : ∀ (i : Nat) (v : Value), vs[i]? = some v → v.ok P = true) : Value.allOk P vs = true := by
++  rw [Value.allOk_iff]; intro v hv
++  obtain ⟨i, h'⟩ := List.mem_iff_getElem?.1 hv
++  exact h i v h'
++
++/-- So with every question that has a right certificate. -/
++theorem enters_good {n c} (h : Good n c) : program.enters none (question n c) = true := by
++  have key : c.ok program = true := by
++    refine Good.rec (motive_1 := fun _ c _ => c.ok program = true)
++      (motive_2 := fun _ _ fs i _ _ _ => ∀ j v, i ≤ j → fs[j]? = some v → v.ok program = true) rfl ?_ ?_ ?_ h
++    · intro n g fs _ _ _ _ _ _ ih
++      have : Value.allOk program fs = true := all_ok fun i v => ih i v (Nat.zero_le i)
++      simp only [Value.ok, Value.allOk, this]; rfl
++    · intro n g fs prev j v hj hv
++      rw [List.getElem?_eq_none hj] at hv; cases hv
++    · intro n g fs i prev acc q k t c hr _ _ _ _ _ _ _ ihc ihr j v hj hv
++      by_cases h : j = i
++      · subst h; rw [hr] at hv; cases hv; simp [Value.ok, Value.allOk, ihc]
++      · exact ihr j v (by omega) hv
++  rw [enters_prime]; simp only [question, Value.ok, Value.allOk, key]; rfl
++
++/-! ## Each definition once true, once false -/
++
++example : PrimeNat 7 := by
++  refine ⟨by omega, fun d hd => ?_⟩
++  have := Nat.le_of_dvd (by omega) hd
++  have : ∀ d ≤ 7, d ∣ 7 → d = 1 ∨ d = 7 := by decide
++  exact this d (by omega) hd
++example : ¬ PrimeNat 0 ∧ ¬ PrimeNat 1 ∧ ¬ PrimeNat 9 :=
++  ⟨fun h => absurd h.1 (by omega), fun h => absurd h.1 (by omega), fun h => absurd (h.2 3 ⟨3, rfl⟩) (by omega)⟩
++
++/-- Certificates as the shelf writes them. -/
++def leaf : Value := .case ⟨"pcert", 2⟩ 0 .empty
++def node (g : Nat) (rows : List Value) : Value := .case ⟨"pcert", 2⟩ 1 (.tuple [.nat g, .tuple rows])
++def row (q k t : Nat) (c : Value) : Value := .tuple [.nat q, .nat k, .nat t, c]
++
++def cert3 : Value := node 2 [row 2 1 1 leaf]
++/-- The certificates of the shelf's input-1 and input-2. The second has a wrong t. -/
++def cert7 : Value := node 3 [row 2 1 3 leaf, row 3 1 2 cert3]
++def wrong7 : Value := node 3 [row 2 1 2 leaf, row 3 1 2 cert3]
++def cert1009 : Value := node 11 [row 2 4 504 leaf, row 3 2 336 cert3, row 7 1 144 cert7]
++
++theorem good3 : Good 3 cert3 :=
++  .node (by decide) (by decide) (by decide) (by decide) (.next rfl (by decide) (by decide) rfl (by decide) .leaf (by decide) .done) rfl
++theorem good7 : Good 7 cert7 :=
++  .node (by decide) (by decide) (by decide) (by decide) (.next rfl (by decide) (by decide) rfl (by decide) .leaf (by decide)
++    (.next rfl (by decide) (by decide) rfl (by decide) good3 (by decide) .done)) rfl
++theorem good1009 : Good 1009 cert1009 :=
++  .node (by decide) (by decide) (by decide) (by decide) (.next rfl (by decide) (by decide) rfl (by decide +kernel) .leaf (by decide)
++    (.next rfl (by decide) (by decide) rfl (by decide +kernel) good3 (by decide)
++      (.next rfl (by decide) (by decide) rfl (by decide +kernel) good7 (by decide) .done))) (by decide +kernel)
++
++/-- The two inputs of the shelf, computed step by step by the kernel, with the shelf's answers and prices. -/
++theorem returns7 : Returns program (question 7 cert7) yes ⟨5734, 383⟩ :=
++  returns_of_computed (n := 4900) (k := ⟨10000, 1000⟩) (by exact rfl)
++theorem refuses7 : Returns program (question 7 wrong7) (.case truth 0 .empty) ⟨819, 61⟩ :=
++  returns_of_computed (n := 700) (k := ⟨10000, 1000⟩) (by exact rfl)
++example : ¬ Good 7 wrong7 := fun h => by
++  obtain ⟨_, h⟩ := accepts h
++  have := (Returns.unique h refuses7).1; simp [yes, truth] at this
++
++/-- For 1009 the run is too long for `examples/run.py`; the theorem answers without running. -/
++example : ∃ p, Returns program (question 1009 cert1009) yes p := accepts good1009
++example : PrimeNat 1009 := good_prime good1009
++/-- No certificate gets a yes for 8, with any allowance and any schedule. -/
++example (c : Value) : ¬ ∃ σ k o, Runs program σ (question 8 c) k o ∧ o.result = .returned yes := by
++  rintro ⟨σ, k, o, h, hy⟩
++  obtain ⟨n, c', e, hp⟩ := primeRun σ _ k o h hy
++  injection e with e; injection e with e; injection e with e
++  subst e
++  exact absurd (hp.2 2 ⟨4, rfl⟩) (by omega)
++
++end LoomE4.ShelfPrime
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Prime/Tree.lean
+@@ -0,0 +1,172 @@
++import Shelf4.Prime.Arithmetic
++import Shelf4.Prime.Lucas
++/-
++Which certificates `rows` and `prime` accept, first as equations of the program (`rows_iff`, `prime_iff`), then as `Good`: a certificate
++is accepted exactly if it is right, and a right one shows that its number is prime.
++-/
++namespace LoomE4.ShelfPrime
++open LoomE3.ShelfPrime
++
++theorem rows_def (vs) : program.value 4 vs = ev program.value vs rowsBody := value_plain rfl rfl
++theorem prime_def (vs) : program.value 5 vs = ev program.value vs primeBody := value_plain rfl rfl
++
++/-- The comparisons and guards of `rows` and `prime` as statements. -/
++macro "judge" loc:(Lean.Parser.Tactic.location)? : tactic => `(tactic| simp only [is_cmp not_yes_none,
++  is_test not_yes_none (mt is_some.1 not_yes_no), is_guard not_yes_none (mt is_some.1 not_yes_no), is_onCase not_yes_none,
++  is_some, not_yes_no, yes_yes, tag_lt, tag_eq, tag_gt, tag_le, tag_ne, tag_ge, length_nat, add_nat, sub_nat, Value.nat.injEq,
++  exists_and_left, exists_eq_left', exists_eq_left, and_false, and_true, false_or, or_false, Nat.zero_le, true_and,
++  Option.bind_some] $[$loc]?)
++
++/-- When `rows` accepts from row i on: at the end if the product is n − 1, and before it if row i is right and the rest is accepted. -/
++theorem rows_iff (n lim g : Nat) (fs : List Value) (i prev acc : Nat) (hn : 1 < n) (hg : g < n) (ha : acc ≤ lim) :
++    Is Yes (program.value 4 [.nat n, .nat lim, .nat g, .tuple fs, .nat i, .nat prev, .nat acc, .nat fs.length]) ↔
++      i = fs.length ∧ acc = lim ∨
++      ∃ q k t c, fs[i]? = some (.tuple [.nat q, .nat k, .nat t, c]) ∧ prev < q ∧ q < n ∧ 0 < k ∧ k ≤ lim ∧ 0 < t ∧ t ≤ lim ∧
++        q * t = lim ∧ Is Yes (program.value 5 [.nat q, c]) ∧ g ^ t % n ≠ 1 ∧ 0 < capped lim acc q k ∧
++        Is Yes (program.value 4 [.nat n, .nat lim, .nat g, .tuple fs, .nat (i + 1), .nat q, .nat (capped lim acc q k), .nat fs.length]) := by
++  rw [rows_def,rowsBody,Generated.body_rows]
++  read
++  judge
++  by_cases hi : i < fs.length
++  · have hf : fs[i]? = some fs[i] := List.getElem?_eq_getElem hi
++    have hw : (getEvent (.tuple fs) (.nat i)).2 = fs[i] := by rw [get_nat, hf]; rfl
++    simp only [hw, hf, hi, Nat.ne_of_lt hi, false_and, or_false, false_or, true_and]
++    generalize fs[i] = w
++    constructor
++    · intro h
++      obtain ⟨_, ⟨vs, rfl, rfl⟩, h4, q, hq, k, hk, t, ht, h⟩ := h
++      obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d, vs = [a, b, c, d] := by
++        rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, vs⟩⟩⟩⟩⟩ <;> simp at h4 ⊢
++      cases hq; cases hk; cases ht
++      refine ⟨q, k, t, d, rfl, ?_⟩
++      simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ, mul_value] at h
++      judge at h
++      obtain ⟨hq, h⟩ := h
++      simp only [pow_value hg hn, prod_value lim acc q k ha (Nat.zero_lt_of_lt hq)] at h
++      judge at h
++      exact ⟨hq, h⟩
++    · rintro ⟨q, k, t, c, ⟨⟩, hq, h⟩
++      refine ⟨4, ⟨_, rfl, rfl⟩, rfl, ?_⟩
++      simp only [getEvent, List.getElem?_cons_zero, List.getElem?_cons_succ, mul_value, pow_value hg hn,
++        prod_value lim acc q k ha (Nat.zero_lt_of_lt hq)]
++      judge
++      exact ⟨hq, h⟩
++  · simp [hi]
++
++/-- When `prime` accepts a certificate c for n. -/
++theorem prime_iff (n : Nat) (c : Value) : Is Yes (program.value 5 [.nat n, c]) ↔
++    n = 2 ∧ c = .case ⟨"pcert", 2⟩ 0 (.tuple []) ∨
++    ∃ g fs, c = .case ⟨"pcert", 2⟩ 1 (.tuple [.nat g, .tuple fs]) ∧ 2 < n ∧ 1 < g ∧ g < n ∧ 0 < fs.length ∧
++      Is Yes (program.value 4 [.nat n, .nat (n - 1), .nat g, .tuple fs, .nat 0, .nat 1, .nat 1, .nat fs.length]) ∧
++      g ^ (n - 1) % n = 1 := by
++  rw [prime_def,primeBody,Generated.body_prime]
++  read
++  judge
++  constructor
++  · rintro ⟨h1, j, v, rfl, h⟩
++    split at h
++    · subst_vars
++      judge at h
++      obtain ⟨h2, _, ⟨vs, rfl, rfl⟩, h⟩ := h
++      exact .inl ⟨h2, by rw [List.length_eq_zero_iff.1 h]⟩
++    · split at h
++      · subst_vars
++        judge at h
++        obtain ⟨h2, _, ⟨vs, rfl, rfl⟩, hl, g, hg, h⟩ := h
++        obtain ⟨a, b, rfl⟩ : ∃ a b, vs = [a, b] := by
++          rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, vs⟩⟩⟩ <;> simp at hl ⊢
++        cases hg
++        simp only [get_first, get_second] at h
++        judge at h
++        obtain ⟨hg1, hgn, _, ⟨fs, rfl, rfl⟩, h⟩ := h
++        simp only [lengthEvent, pow_value hgn h1] at h
++        judge at h
++        obtain ⟨_, ⟨_, ⟨⟩, rfl⟩, h⟩ := h
++        exact .inr ⟨g, fs, rfl, h2, hg1, hgn, h⟩
++      · exact absurd h is_none
++  · rintro (⟨rfl, rfl⟩ | ⟨g, fs, rfl, h2, hg1, hgn, h⟩)
++    · refine ⟨by omega, 0, _, rfl, ?_⟩
++      simp only [ite_true]
++      judge
++      exact ⟨0, ⟨[], rfl, rfl⟩, rfl⟩
++    · refine ⟨by omega, 1, _, rfl, ?_⟩
++      simp only [Nat.reduceEqDiff, ite_true, ite_false, get_first, get_second, pow_value hgn (by omega : 1 < n)]
++      judge
++      exact ⟨h2, 2, ⟨_, rfl, rfl⟩, rfl, hg1, hgn, _, ⟨_, rfl, rfl⟩, _, ⟨_, rfl, rfl⟩, h⟩
++
++/-! ## Right certificates -/
++
++mutual
++/-- c is a right certificate for n. Either n = 2 and c is the leaf; or n > 2 and c holds a number g between 1 and n with
++g^(n−1) = 1 modulo n, and at least one row, all of them right. -/
++inductive Good : Nat → Value → Prop where
++  | leaf : Good 2 (.case ⟨"pcert", 2⟩ 0 (.tuple []))
++  | node {n g fs} : 2 < n → 1 < g → g < n → 0 < fs.length → GoodRows n g fs 0 1 1 → g ^ (n - 1) % n = 1 →
++      Good n (.case ⟨"pcert", 2⟩ 1 (.tuple [.nat g, .tuple fs]))
++/-- The rows fs from number i on are right, if `prev` was the last q and acc the product of the q^k before. A row is ⟨q, k, t, c⟩ with
++q·t = n − 1 and g^t ≠ 1 modulo n, and c is a right certificate for q. The q rise, and the product of all q^k is n − 1. -/
++inductive GoodRows : Nat → Nat → List Value → Nat → Nat → Nat → Prop where
++  | done {n g fs prev} : GoodRows n g fs fs.length prev (n - 1)
++  | next {n g fs i prev acc q k t c} : fs[i]? = some (.tuple [.nat q, .nat k, .nat t, c]) → prev < q → 0 < k → q * t = n - 1 →
++      g ^ t % n ≠ 1 → Good q c → acc * q ^ k ≤ n - 1 → GoodRows n g fs (i + 1) q (acc * q ^ k) → GoodRows n g fs i prev acc
++end
++
++/-- What the program tests beside this follows: q, k and t are less than n, and t and the product aren't 0. -/
++theorem row_bounds {n q k t acc : Nat} (hn : 1 < n) (hq : 1 < q) (ha : 0 < acc) (ht : q * t = n - 1) (hk : acc * q ^ k ≤ n - 1) :
++    q < n ∧ k ≤ n - 1 ∧ 0 < t ∧ t ≤ n - 1 ∧ 0 < acc * q ^ k := by
++  have h0 : 0 < t := Nat.pos_of_ne_zero fun h => by subst h; omega
++  have h1 : q * 1 ≤ q * t := Nat.mul_le_mul_left q h0
++  have h2 : 1 * t ≤ q * t := Nat.mul_le_mul_right t (by omega)
++  have h3 : k < q ^ k := Nat.lt_pow_self hq
++  have h4 : 1 * q ^ k ≤ acc * q ^ k := Nat.mul_le_mul_right _ ha
++  omega
++
++theorem rows_good {n g : Nat} {fs : List Value} (hn : 1 < n) (hg : g < n)
++    (child : ∀ q c, q < n → Is Yes (program.value 5 [.nat q, c]) → Good q c) (i prev acc : Nat) (hp : 0 < prev) (ha : acc ≤ n - 1)
++    (h : Is Yes (program.value 4 [.nat n, .nat (n - 1), .nat g, .tuple fs, .nat i, .nat prev, .nat acc, .nat fs.length])) :
++    GoodRows n g fs i prev acc := by
++  rcases (rows_iff n (n - 1) g fs i prev acc hn hg ha).1 h with ⟨rfl, rfl⟩ | ⟨q, k, t, c, hr, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
++  · exact .done
++  · have hi : i < fs.length := (List.getElem?_eq_some_iff.1 hr).1
++    have hc : acc * q ^ k ≤ n - 1 := by unfold capped at h10; split at h10 <;> omega
++    rw [show capped (n - 1) acc q k = acc * q ^ k from ite_eq_left hc] at h11
++    exact .next hr h1 h3 h7 h9 (child q c h2 h8) hc (rows_good hn hg child (i + 1) q _ (by omega) hc h11)
++termination_by fs.length - i
++
++theorem good_of_yes (n : Nat) (c : Value) (h : Is Yes (program.value 5 [.nat n, c])) : Good n c := by
++  rcases (prime_iff n c).1 h with ⟨rfl, rfl⟩ | ⟨g, fs, rfl, h1, h2, h3, h4, h5, h6⟩
++  · exact .leaf
++  · exact .node h1 h2 h3 h4 (rows_good (by omega) h3 (fun q c _ h => good_of_yes q c h) 0 1 1 (by omega) (by omega) h5) h6
++termination_by n
++
++/-- A right certificate shows that n is prime. -/
++theorem good_prime {n c} (h : Good n c) : PrimeNat n := by
++  refine Good.rec (motive_1 := fun n _ _ => PrimeNat n)
++    (motive_2 := fun n g _ _ _ acc _ => ∃ rs, (∀ r ∈ rs, FactorOK n g r) ∧ acc * product rs = n - 1) twoPrime ?_ ?_ ?_ h
++  · intro n g fs h1 _ _ _ _ h6 ⟨rs, hr, hp⟩
++    exact lucas (by omega) rs hr (by omega) h6
++  · intro n g fs prev; exact ⟨[], by simp, by simp [product]⟩
++  · intro n g fs i prev acc q k t c _ _ _ ht hu _ _ _ hq ⟨rs, hr, hp⟩
++    refine ⟨⟨q, k, t⟩ :: rs, fun r h => ?_, by rw [product, ← Nat.mul_assoc, hp]⟩
++    rcases List.mem_cons.1 h with rfl | h
++    · exact ⟨hq, ht, hu⟩
++    · exact hr r h
++
++/-- And `prime` accepts it. -/
++theorem yes_of_good {n c} (h : Good n c) : Is Yes (program.value 5 [.nat n, c]) := by
++  refine Good.rec (motive_1 := fun n c _ => Is Yes (program.value 5 [.nat n, c]))
++    (motive_2 := fun n g fs i prev acc _ => 1 < n → g < n → 0 < prev → 0 < acc → acc ≤ n - 1 →
++      Is Yes (program.value 4 [.nat n, .nat (n - 1), .nat g, .tuple fs, .nat i, .nat prev, .nat acc, .nat fs.length])) ?_ ?_ ?_ ?_ h
++  · exact (prime_iff _ _).2 (.inl ⟨rfl, rfl⟩)
++  · intro n g fs h1 h2 h3 h4 _ h6 ih
++    exact (prime_iff _ _).2 (.inr ⟨g, fs, rfl, h1, h2, h3, h4, ih (by omega) h3 (by omega) (by omega) (by omega), h6⟩)
++  · intro n g fs prev hn hg _ _ ha
++    exact (rows_iff _ _ _ _ _ _ _ hn hg ha).2 (.inl ⟨rfl, rfl⟩)
++  · intro n g fs i prev acc q k t c hr hp hk ht hu _ hc _ ihc ihr hn hg hp0 ha0 ha
++    obtain ⟨b1, b2, b3, b4, b5⟩ := row_bounds hn (by omega) ha0 ht hc
++    have e : capped (n - 1) acc q k = acc * q ^ k := ite_eq_left hc
++    refine (rows_iff _ _ _ _ _ _ _ hn hg ha).2 (.inr ⟨q, k, t, c, hr, hp, b1, hk, b2, b3, b4, ht, ihc, hu, ?_⟩)
++    rw [e]
++    exact ⟨b5, ihr hn hg (by omega) b5 hc⟩
++
++end LoomE4.ShelfPrime
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Reading.lean
+@@ -0,0 +1,171 @@
++import Shelf4.Meaning
++/-
++Reading a body. `read` turns `ev` of a body into comparisons of values and calls, without sites; the lemmas on `Is`
++turn "the value is a yes" into a statement of ordinary logic. Both work on inputs of any kind, right or wrong.
++`read` covers the forms that program 08 uses. It has no rule for `cas` and none for a case analysis with an else.
++-/
++namespace LoomE4
++
++/-! ## Three words for the three uses of case analysis -/
++
++/-- What a comparison of x and y with one branch for each answer returns: a, b or c; none if one of them is no natural. -/
++def cmp (x y : Value) (a b c : Option Value) : Option Value :=
++  match x, y with
++  | .nat x, .nat y => if x < y then a else if x = y then b else c
++  | _, _ => some .none
++
++/-- The answer of a comparison put into numbers: i for less, j for equal, k for greater. -/
++def tag (i j k x y : Nat) : Nat := if x < y then i else if x = y then j else k
++
++/-- A comparison whose answers mean false (0) or true (1), and then a branch for false and one for true. -/
++def test (i j k : Nat) (x y : Value) (a b : Option Value) : Option Value :=
++  match x, y with
++  | .nat x, .nat y => if tag i j k x y = 1 then b else a
++  | _, _ => some .none
++
++/-- What a case analysis of w over the choice c returns, if case j with payload v goes on with `b v j`. -/
++def onCase (c : Choice) (w : Value) (b : Value → Nat → Option Value) : Option Value :=
++  match w with
++  | .case c' j v => if c' = c then b v j else some .none
++  | _ => some .none
++
++/-! ## Reading -/
++
++section
++variable {call : Nat → List Value → Option Value} {env : List Value} {s s' s₂ s₃ s₄ s₅ : Site}
++
++theorem ev_loc {i} : ev call env (.loc s i) = env[i]? := by rw [ev]
++theorem ev_lit {v} : ev call env (.lit s v) = some v := by rw [ev]
++theorem ev_let {a b} : ev call env (.letIn s a b) = (ev call env a).bind fun v => ev call (v :: env) b := by rw [ev]
++theorem ev_call {f es} : ev call env (.call s f es) = (evs call env es).bind (call f) := by rw [ev]
++theorem ev_tup {es} : ev call env (.tup s es) = (evs call env es).bind fun vs => some (.tuple vs) := by rw [ev]
++theorem ev_prim {op l r} : ev call env (.prim s op l r) =
++    (ev call env l).bind fun x => (ev call env r).bind fun y => some (primEvent op x y).2 := by rw [ev]
++theorem ev_len {t} : ev call env (.len s t) = (ev call env t).bind fun v => some (lengthEvent v).2 := by rw [ev]
++theorem ev_get {t i} : ev call env (.get s t i) =
++    (ev call env t).bind fun x => (ev call env i).bind fun y => some (getEvent x y).2 := by rw [ev]
++
++theorem ev_on {e c arms} : ev call env (.caseOf s e c arms none) =
++    (ev call env e).bind fun w => onCase c w fun v j => evArms call env v j none arms := by
++  rw [ev]; rfl
++theorem ev_onLoc {i c arms} : ev call env (.caseOf s (.loc s' i) c arms none) =
++    env[i]?.bind fun w => onCase c w fun v j => evArms call env v j none arms := by rw [ev_on, ev_loc]
++theorem ev_onCall {f es c arms} : ev call env (.caseOf s (.call s' f es) c arms none) =
++    ((evs call env es).bind (call f)).bind fun w => onCase c w fun v j => evArms call env v j none arms := by rw [ev_on, ev_call]
++
++theorem ev_cmp {l r a b c} : ev call env (.caseOf s (.prim s' .compare l r) ⟨"order", 3⟩ [(0, a), (1, b), (2, c)] none) =
++    (ev call env l).bind fun x => (ev call env r).bind fun y =>
++      cmp x y (ev call (.tuple [] :: env) a) (ev call (.tuple [] :: env) b) (ev call (.tuple [] :: env) c) := by
++  rw [ev_on, ev_prim]
++  cases ev call env l <;> cases ev call env r <;> try rfl
++  rename_i x y
++  cases x <;> cases y <;> try rfl
++  simp only [Option.bind_some, primEvent, orderOf, order, onCase, ite_true, cmp]
++  split
++  · rfl
++  · split <;> rfl
++
++/-- The form in which the shelf's programs write a guard. -/
++theorem ev_test {l r e₀ e₁} {i j k : Nat} (hi : i < 2) (hj : j < 2) (hk : k < 2) :
++    ev call env (.caseOf s (.caseOf s' (.prim s₂ .compare l r) ⟨"order", 3⟩ [(0, .lit s₃ (.case ⟨"truth", 2⟩ i (.tuple []))),
++        (1, .lit s₄ (.case ⟨"truth", 2⟩ j (.tuple []))), (2, .lit s₅ (.case ⟨"truth", 2⟩ k (.tuple [])))] none)
++        ⟨"truth", 2⟩ [(0, e₀), (1, e₁)] none) =
++      (ev call env l).bind fun x => (ev call env r).bind fun y =>
++        test i j k x y (ev call (.tuple [] :: env) e₀) (ev call (.tuple [] :: env) e₁) := by
++  rw [ev_on, ev_cmp]
++  cases ev call env l <;> cases ev call env r <;> try rfl
++  rename_i x y
++  cases x <;> cases y <;> try rfl
++  rename_i x y
++  have h {i} (h : i < 2) : (onCase ⟨"truth", 2⟩ (.case ⟨"truth", 2⟩ i (.tuple [])) fun v j => evArms call env v j none [(0, e₀), (1, e₁)]) =
++      if i = 1 then ev call (.tuple [] :: env) e₁ else ev call (.tuple [] :: env) e₀ := by
++    have : i = 0 ∨ i = 1 := by omega
++    rcases this with rfl | rfl <;> simp [onCase, evArms]
++  simp only [Option.bind_some, cmp, test, tag, ev_lit]
++  split
++  · exact h hi
++  · split
++    · exact h hj
++    · exact h hk
++end
++
++/-- Turns the value of a body into an expression without sites. -/
++macro "read" : tactic => `(tactic| simp (disch := decide) only [ev_loc, ev_lit, ev_let, ev_call, ev_tup, ev_prim, ev_len, ev_get,
++  ev_onLoc, ev_onCall, ev_cmp, ev_test, evs, evArms, Option.bind_some, List.getElem?_cons_zero, List.getElem?_cons_succ])
++
++/-! ## On naturals -/
++
++section
++variable {x y m n : Nat} {a b c : Option Value} {i j k : Nat}
++theorem cmp_nat : cmp (.nat x) (.nat y) a b c = if x < y then a else if x = y then b else c := rfl
++theorem test_nat : test i j k (.nat x) (.nat y) a b = if tag i j k x y = 1 then b else a := rfl
++theorem tag_lt : tag 1 0 0 x y = 1 ↔ x < y := by grind [tag]
++theorem tag_eq : tag 0 1 0 x y = 1 ↔ x = y := by grind [tag]
++theorem tag_gt : tag 0 0 1 x y = 1 ↔ y < x := by grind [tag]
++theorem tag_le : tag 1 1 0 x y = 1 ↔ x ≤ y := by grind [tag]
++theorem tag_ne : tag 1 0 1 x y = 1 ↔ x ≠ y := by grind [tag]
++theorem tag_ge : tag 0 1 1 x y = 1 ↔ y ≤ x := by grind [tag]
++theorem add_nat : (primEvent .add (.nat x) (.nat y)).2 = .nat (x + y) := rfl
++theorem sub_nat : (primEvent .sub (.nat x) (.nat y)).2 = .nat (x - y) := rfl
++end
++
++/-! ## Which answers are possible -/
++
++/-- There is a value, and it is one of S. -/
++def Is (S : Value → Prop) (o : Option Value) : Prop := ∃ w, o = some w ∧ S w
++
++section
++variable {S : Value → Prop} {a b c : Option Value}
++theorem is_some {w} : Is S (some w) ↔ S w := by simp [Is]
++theorem is_none : ¬ Is S none := by simp [Is]
++theorem is_bind {o : Option Value} {f} : Is S (o.bind f) ↔ ∃ w, o = some w ∧ Is S (f w) := by
++  cases o <;> simp [Is]
++theorem is_cmp (hS : ¬ S .none) {x y} : Is S (cmp x y a b c) ↔ ∃ m n, x = .nat m ∧ y = .nat n ∧
++    (m < n ∧ Is S a ∨ m = n ∧ Is S b ∨ n < m ∧ Is S c) := by
++  cases x <;> cases y <;> simp [cmp, is_some, hS]
++  rename_i m n
++  rcases Nat.lt_trichotomy m n with h | h | h
++  · simp [h, Nat.not_lt.2 (Nat.le_of_lt h), Nat.ne_of_lt h]
++  · simp [h]
++  · simp [h, Nat.not_lt.2 (Nat.le_of_lt h), Nat.ne_of_gt h]
++theorem is_test (hS : ¬ S .none) {i j k x y} (ha : ¬ Is S a) : Is S (test i j k x y a b) ↔
++    ∃ m n, x = .nat m ∧ y = .nat n ∧ tag i j k m n = 1 ∧ Is S b := by
++  cases x <;> cases y <;> simp [test, is_some, hS]
++  split <;> simp [*]
++theorem is_onCase (hS : ¬ S .none) {c w b} : Is S (onCase c w b) ↔ ∃ j v, w = .case c j v ∧ Is S (b v j) := by
++  cases w <;> simp [onCase, is_some, hS]
++  rename_i c' j v
++  by_cases h : c' = c
++  · simp only [h, ite_true]
++    exact ⟨fun h => ⟨j, v, ⟨trivial, rfl, rfl⟩, h⟩, fun ⟨_, _, ⟨_, rfl, rfl⟩, h⟩ => h⟩
++  · simp [h, is_some, hS]
++end
++
++/-- truth.1 with any payload: what a guard takes for true. -/
++def Yes (w : Value) : Prop := ∃ v, w = .case ⟨"truth", 2⟩ 1 v
++theorem not_yes_none : ¬ Yes .none := by simp [Yes, Value.none, option]
++theorem not_yes_no {v} : ¬ Yes (.case ⟨"truth", 2⟩ 0 v) := by simp [Yes]
++theorem yes_yes {v} : Yes (.case ⟨"truth", 2⟩ 1 v) := ⟨v, rfl⟩
++
++/-- A guard on the answer of a call. -/
++theorem is_guard {S : Value → Prop} (hS : ¬ S .none) {o a b : Option Value} (ha : ¬ Is S a) :
++    Is S (o.bind fun w => onCase ⟨"truth", 2⟩ w fun _ j => if 0 = j then a else if 1 = j then b else none) ↔ Is Yes o ∧ Is S b := by
++  simp only [is_bind, is_onCase hS]
++  constructor
++  · rintro ⟨_, h, j, v, rfl, h'⟩
++    split at h'
++    · exact absurd h' ha
++    · split at h'
++      · subst_vars; exact ⟨⟨_, rfl, v, rfl⟩, h'⟩
++      · exact absurd h' is_none
++  · rintro ⟨⟨_, h, v, rfl⟩, h'⟩; exact ⟨_, h, 1, v, rfl, h'⟩
++
++/-- A length is known only of a tuple. -/
++theorem length_nat {w m} : (lengthEvent w).2 = .nat m ↔ ∃ vs, w = .tuple vs ∧ vs.length = m := by
++  cases w <;> simp [lengthEvent, Value.none]
++theorem get_nat {vs i} : (getEvent (.tuple vs) (.nat i)).2 = (vs[i]?).getD .none := by
++  simp only [getEvent]; cases vs[i]? <;> rfl
++theorem get_first {v vs} : (getEvent (.tuple (v :: vs)) (.nat 0)).2 = v := rfl
++theorem get_second {u v vs} : (getEvent (.tuple (u :: v :: vs)) (.nat 1)).2 = v := rfl
++
++end LoomE4
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Shared576.lean
+@@ -0,0 +1,16 @@
++import Shelf4.Prim
++namespace LoomE4
++-- No program name or number occurs here; one resolved call or arithmetic primitive.
++theorem value_mul_body {P:Program} {f:Nat} {s u v:Site} (a b:Nat)
++    (h:P.value f [.nat a,.nat b] =
++      ev P.value [.nat a,.nat b] (.prim s .mul (.loc u 0) (.loc v 1))) :
++    P.value f [.nat a,.nat b]=some (.nat (a*b)) := by
++  rw [h]
++  rfl
++theorem ev_cas {call:Nat→List Value→Option Value} {env:List Value} {s:Site} {c:Choice} {j:Nat} {e:Expr} :
++    ev call env (.cas s c j e) = (ev call env e).bind (fun v=>some (.case c j v)) := by rw [ev]
++theorem call_value_nat {P:Program} {f:Nat} {x y:Nat} {s u v:Site}
++    (h:P.value f [.nat x,.nat y]=some (.nat (x*y))) :
++    ev P.value [] (.call s f [(.lit u (.nat x)),(.lit v (.nat y))])=some (.nat (x*y)) := by
++  simp [ev_call,evs,ev_lit,h]
++end LoomE4
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/WrongKind.lean
+@@ -0,0 +1,9 @@
++import Shelf4.Prim
++namespace LoomE4
++theorem wrongKind_none (op:PrimOp) (x y:Value)
++    (h:¬∃ a b:Nat, x=.nat a ∧ y=.nat b) : (primEvent op x y).2=Value.none := by
++  cases x <;> cases y <;> cases op <;> simp_all [primEvent]
++#print axioms and_nat
++#print axioms divmod_zero
++#print axioms wrongKind_none
++end LoomE4
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -0,0 +1,8 @@
++import Shelf4.Prime.Bridge
++import Shelf4.Prime.FaultClaims
++import Shelf4.Prime.PrimitiveControls
++import Shelf4.WrongKind
++import Shelf4.Pell.Bridge
++import Shelf4.Pell.Contract
++import Shelf4.Pell.Controls
++import Shelf4.Pell.Reuse
+--- /dev/null
++++ b/reference/lean/E4-shelf/THEOREMS.md
+@@ -0,0 +1,20 @@
++# Theorems and where to look
++
++|Statement|Declaration|File|
++|---|---|---|
++|A returned positive means prime|LoomE4.ShelfPrime.primeRun|Shelf4/Prime/Proved.lean|
++|Exact positive certificate relation on any value|LoomE4.ShelfPrime.yes_iff_good|same|
++|Correct prime certificate has exact price|LoomE4.ShelfPrime.accepts|same|
++|Prime same positive across editions|BothEditions.same_yes|Shelf4/Prime/Bridge.lean|
++|Pell positive least solution, arbitrary content input|LoomE4.Pell576.smallestRun|Shelf4/Pell/Acceptance.lean|
++|Exact input/certificate/answer relation|LoomE4.Pell576.positive_iff|same|
++|Valid exact Pell answer has paired price|LoomE4.Pell576.acceptsAnswer|same|
++|Valid least solution and period have exact price|LoomE4.Pell576.acceptsLeast|Shelf4/Pell/Contract.lean|
++|Pell same positive across editions|PellBoth576.same_yes|Shelf4/Pell/Bridge.lean|
++|Content lift/lower inverse|BothEditions.lower_lift, lift_lower|Shelf4/Content.lean|
++|Prime7 exact price|LoomE4.ShelfPrime.returns7|Shelf4/Prime/Proved.lean|
++|Pell admission on typed finite input|LoomE4.Pell576.entersPell|Shelf4/Pell/Contract.lean|
++|Pell exact prices d2,d3,d13|LoomE4.Pell576.price2, price3, price13|Shelf4/Pell/Prices.lean|
++|General actual run/value relation|LoomE4.value_plain, value_of_run, returns_of_value, value_iff_run|Shelf4/Meaning.lean|
++
++The mathematical statement and literal positive tag, explicit Good and GoodRows relation, exact checkedRows clauses, floor, input fields, lift constructors/inverses and allowance-cut implication are checked once more in checks/Statements.lean. The first full period consequence is the prior shared E3 proof checkedComplete/checkedAnswerSmallest (Shelf/Pell/Period.lean) and the operational extraction theorem. The shared proof of Lucas/Lehmer/Pratt criterion is in E3-shelf/Shelf/Prime/Lucas.lean. These examples supplement source pins, they do not weaken any universal theorem. checks/Audit.lean walks all imported LoomE3/LoomE4/Shelf/Shelf4 declarations and refuses any added axiom.
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -0,0 +1,27 @@
++import Lean.Elab.Command
++import Shelf4
++open Lean Elab Command
++def named : List Name := [
++  `LoomE4.ShelfPrime.primeRun,`LoomE4.ShelfPrime.yes_iff_good,`LoomE4.ShelfPrime.accepts,
++  `BothEditions.same_yes,`LoomE4.Pell576.smallestRun,`LoomE4.Pell576.positive_iff,
++  `LoomE4.Pell576.acceptsAnswer,`LoomE4.Pell576.acceptsLeast,`PellBoth576.same_yes,
++  `LoomE4.Pell576.price2,`LoomE4.Pell576.price3,`LoomE4.Pell576.price13,`LoomE4.ShelfPrime.returns7,
++  `BothEditions.lower_lift,`BothEditions.lift_lower,`LoomE4.value_of_run,`LoomE4.returns_of_value]
++run_cmd do
++  let env ← getEnv
++  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
++  for name in named do
++    unless (env.find? name matches some (.thmInfo _)) do throwError "missing theorem {name}"
++  let mut count := 0
++  let mut own := 0
++  for (name, info) in env.constants.toList do
++    let some i := env.getModuleIdxFor? name | continue
++    let root := env.header.moduleNames[i.toNat]!.getRoot
++    if root == `Shelf4 || root == `Shelf || root == `LoomE3 || root == `LoomE4 then
++      if info matches .axiomInfo _ then throwError "added axiom {name}"
++      let bad := (← collectAxioms name).filter (!allowed.contains ·)
++      if !bad.isEmpty then throwError "{name} rests on {bad}"
++      if info matches .thmInfo _ then
++        count := count + 1
++        if root == `Shelf4 then own := own + 1
++  logInfo m!"axioms: {own} shelf4 theorems, {count} total dependency theorems, only {allowed}"
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/Printer.inc
+@@ -0,0 +1,36 @@
++namespace Dump
++def atom (s : String) : String := toString s.utf8ByteSize ++ ":" ++ s
++def row (xs : List String) : String := String.join (xs.map atom) ++ "\n"
++def c (x : Choice) : List String := [x.name,toString x.count]
++partial def value : Value → String
++  | .nat n => row ["nat",toString n]
++  | .tuple vs => row ["tuple",toString vs.length] ++ String.join (vs.map value)
++  | .case ch j v => row (["case"] ++ c ch ++ [toString j]) ++ value v
++def at_ (s : Site) := [s.definition,s.occurrence]
++def op : PrimOp → String | .add => "add" | .sub => "sub" | .compare => "compare" | .band => "and" | .bor => "or" | .bxor => "xor" | .shl => "shl" | .shr => "shr" | .mul => "mul" | .divmod => "divmod"
++partial def walk : Expr → String
++  | .loc s i => row (at_ s ++ ["local",toString i])
++  | .lit s v => row (at_ s ++ ["literal"]) ++ value v
++  | .letIn s x y => row (at_ s ++ ["let"]) ++ walk x ++ walk y
++  | .call s f es => row (at_ s ++ ["call",toString f,toString es.length]) ++ String.join (es.map walk)
++  | .tup s es => row (at_ s ++ ["tuple",toString es.length]) ++ String.join (es.map walk)
++  | .cas s ch j e => row (at_ s ++ ["case"] ++ c ch ++ [toString j]) ++ walk e
++  | .caseOf s e ch arms els =>
++    row (at_ s ++ ["case_of"] ++ c ch ++ [toString arms.length,if els.isSome then "1" else "0"])
++    ++ walk e ++ String.join (arms.map fun (j,b) => row ["arm",toString j] ++ walk b)
++    ++ (match els with | some b => walk b | none => "")
++  | .prim s o l r => row (at_ s ++ ["prim",op o]) ++ walk l ++ walk r
++  | .len s t => row (at_ s ++ ["length"]) ++ walk t
++  | .get s t i => row (at_ s ++ ["get"]) ++ walk t ++ walk i
++def pattern : Pattern → String
++  | .var => row ["var"]
++  | .con0 ch j => row (["con0"] ++ c ch ++ [toString j])
++  | .con1 ch j p => row (["con1"] ++ c ch ++ [toString j]) ++ pattern p
++def rule (r : Rule) : String := row ["rule",toString r.patterns.length] ++ String.join (r.patterns.map pattern) ++ walk r.body
++def defn (d : Def) : String := row ["definition",d.name,toString d.arity] ++ match d.body with
++  | .plain e => row ["plain"] ++ walk e
++  | .ruled rs => row ["ruled",toString rs.length] ++ String.join (rs.map rule)
++def program (p : Program) : String :=
++  row ["entry",toString p.entry,toString p.declared.length,toString p.defs.length] ++
++  String.join (p.declared.map fun x => row ("declared" :: c x)) ++ String.join (p.defs.map defn)
++end Dump
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/Statements.lean
+@@ -0,0 +1,109 @@
++import Shelf4
++open LoomE4
++/- Complete main theorem headers, with literal input/positive result and mathematical meaning. -/
++section PrimeClaims
++open LoomE4.ShelfPrime LoomE3.ShelfPrime
++example (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.ShelfPrime.program σ v k o)
++    (hy : o.result = .returned (.case ⟨"prime", 1⟩ 0 (.tuple []))) :
++    ∃ (n : Nat) (c : Value), v = .tuple [.nat n, .case ⟨"claim", 3⟩ 0 c] ∧
++       2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
++  LoomE4.ShelfPrime.primeRun σ v k o h hy
++example (v : Value) : (∃ σ k o, Runs LoomE4.ShelfPrime.program σ v k o ∧ o.result = .returned LoomE4.ShelfPrime.yes) ↔
++    ∃ n c, v = LoomE4.ShelfPrime.question n c ∧ LoomE4.ShelfPrime.Good n c := LoomE4.ShelfPrime.yes_iff_good v
++example (n : Nat) (c : Value) (h : LoomE4.ShelfPrime.Good n c) :
++    ∃ p : Pair, Returns LoomE4.ShelfPrime.program (LoomE4.ShelfPrime.question n c) LoomE4.ShelfPrime.yes p :=
++  LoomE4.ShelfPrime.accepts h
++example (x:LoomE3.Value) :
++ (∃ σ k o, LoomE3.Runs LoomE3.ShelfPrime.program σ x k o ∧ o.result=.returned LoomE3.ShelfPrime.yes) ↔
++ (∃ σ k o, LoomE4.Runs LoomE4.ShelfPrime.program σ (BothEditions.lift x) k o ∧ o.result=.returned LoomE4.ShelfPrime.yes) :=
++  BothEditions.same_yes x
++-- The mathematical certificate is not an unspecified assumption.
++example (n : Nat) (c : Value) : LoomE4.ShelfPrime.Good n c ↔ n = 2 ∧ c = .case ⟨"pcert", 2⟩ 0 (.tuple []) ∨
++    ∃ (g : Nat) (fs : List Value), c = .case ⟨"pcert", 2⟩ 1 (.tuple [.nat g, .tuple fs]) ∧ 2 < n ∧ 1 < g ∧ g < n ∧ 0 < fs.length ∧
++      LoomE4.ShelfPrime.GoodRows n g fs 0 1 1 ∧ g ^ (n - 1) % n = 1 :=
++  ⟨fun h => by cases h with | leaf => exact .inl ⟨rfl,rfl⟩ | node h1 h2 h3 h4 h5 h6 => exact .inr ⟨_,_,rfl,h1,h2,h3,h4,h5,h6⟩,
++   fun h => by rcases h with ⟨rfl,rfl⟩ | ⟨g,fs,rfl,h1,h2,h3,h4,h5,h6⟩; exact .leaf; exact .node h1 h2 h3 h4 h5 h6⟩
++example (n g : Nat) (fs : List Value) (i prev acc : Nat) :
++    LoomE4.ShelfPrime.GoodRows n g fs i prev acc ↔ i = fs.length ∧ acc = n - 1 ∨
++      ∃ (q k t : Nat) (c : Value), fs[i]? = some (.tuple [.nat q,.nat k,.nat t,c]) ∧ prev < q ∧ 0 < k ∧ q*t=n-1 ∧
++      g^t%n≠1 ∧ LoomE4.ShelfPrime.Good q c ∧ acc*q^k≤n-1 ∧ LoomE4.ShelfPrime.GoodRows n g fs (i+1) q (acc*q^k) :=
++  ⟨fun h => by cases h with | done => exact .inl ⟨rfl,rfl⟩ | next h1 h2 h3 h4 h5 h6 h7 h8 => exact .inr ⟨_,_,_,_,h1,h2,h3,h4,h5,h6,h7,h8⟩,
++   fun h => by rcases h with ⟨rfl,rfl⟩ | ⟨q,k,t,c,h1,h2,h3,h4,h5,h6,h7,h8⟩; exact .done; exact .next h1 h2 h3 h4 h5 h6 h7 h8⟩
++end PrimeClaims
++
++section PellClaims
++open LoomE3.Pell LoomE3.Pell501 LoomE4.Pell576
++example (v:Value) (σ:Schedule) (k:Pair) (o:Outcome) (hr:Runs program σ v k o)
++    (hy:o.result=.returned (.case ⟨"pell",3⟩ 0 .empty)) :
++    ∃ d a0 x y rs, v=inputV d a0 x y rs ∧ floorBound d a0 ∧ checkedRows d a0 (LoomE3.Pell.start a0) rs ∧
++    0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧ ∀ X Y:Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X :=
++  smallestRun v hr hy
++example (d a0 x y:Nat) (rs:List LoomE3.Pell501.Row) :
++    inputV d a0 x y rs=.tuple [.nat d,.nat x,.nat y,.nat 0,.nat a0,.tuple (rs.map fun r=>.tuple [.nat r.1,.nat r.2.1,.nat r.2.2])] := rfl
++example (d a0:Nat) : floorBound d a0 ↔ a0*a0<d ∧ d<(a0+1)*(a0+1) := Iff.rfl
++example (d a0 x y:Nat) (rs:List LoomE3.Pell501.Row) (hf:floorBound d a0)
++    (hc:checkedRows d a0 (LoomE3.Pell.start a0) rs) (hy:0<y) (hs:x*x=d*y*y+1)
++    (hl:∀X Y:Nat,0<Y→X*X=d*Y*Y+1→y≤Y∧x≤X) :
++    ∃ p, Returns program (inputV d a0 x y rs) (.case ⟨"pell",3⟩ 0 .empty) p :=
++  acceptsLeast d a0 x y rs hf hc hy hs hl
++example (v:Value) : program.value program.entry [v]=some yes ↔
++    ∃ d a0 x y rs, v=inputV d a0 x y rs ∧ 0<a0 ∧ floorBound d a0 ∧ checkedRows d a0 (LoomE3.Pell.start a0) rs ∧ answer d a0 rs.length=(x,y) :=
++  positive_iff v
++example (v:LoomE3.Value) :
++    (∃ σ k o, LoomE3.Runs LoomE3.Pell576.program σ v k o ∧ o.result=.returned LoomE3.Pell576.yes) ↔
++    (∃ σ k o, LoomE4.Runs LoomE4.Pell576.program σ (BothEditions.lift v) k o ∧ o.result=.returned LoomE4.Pell576.yes) :=
++  PellBoth576.same_yes v
++end PellClaims
++-- Sufficient exact pair (not sum); price existence, not formula.
++example (P:Program) (x v:Value) (p k:Pair) (h:Returns P x v p) (hk:p≤k) :
++    ∃ o,Runs P none x k o ∧ (∀ o',Runs P none x k o'→o'=o) ∧
++      o.result=.returned v ∧ total o.trace=p ∧ k=p+o.bal := by
++  obtain ⟨o,ho,hu,he,_⟩:=h k
++  exact ⟨o,ho,hu,he hk⟩
++example : Returns LoomE4.ShelfPrime.program (LoomE4.ShelfPrime.question 7 LoomE4.ShelfPrime.cert7) LoomE4.ShelfPrime.yes ⟨5734,383⟩ := LoomE4.ShelfPrime.returns7
++example : Returns LoomE4.Pell576.program (LoomE4.Pell576.inputV 2 1 3 2 [(1,1,2)]) LoomE4.Pell576.yes ⟨2355,140⟩ := LoomE4.Pell576.price2
++example : Returns LoomE4.Pell576.program (LoomE4.Pell576.inputV 3 1 2 1 [(1,2,1),(1,1,2)]) LoomE4.Pell576.yes ⟨3220,197⟩ := LoomE4.Pell576.price3
++example : Returns LoomE4.Pell576.program (LoomE4.Pell576.inputV 13 3 649 180 [(3,4,1),(1,3,1),(2,3,1),(1,4,1),(3,1,6)]) LoomE4.Pell576.yes ⟨8018,539⟩ := LoomE4.Pell576.price13
++
++-- Explicit definition/meaning checks requested by independent reader.
++open LoomE3.Pell LoomE3.Pell501 in
++example (d a0:Nat) (u:LoomE3.Pell.State) : checkedRows d a0 u [] ↔ False := Iff.rfl
++open LoomE3.Pell LoomE3.Pell501 in
++example (d a0:Nat) (u:LoomE3.Pell.State) (r:LoomE3.Pell501.Row) :
++    checkedRows d a0 u [r] ↔ rowOK d a0 u r ∧ r=(a0,1,2*a0) := Iff.rfl
++open LoomE3.Pell LoomE3.Pell501 in
++example (d a0:Nat) (u:LoomE3.Pell.State) (r r':LoomE3.Pell501.Row) (rs:List LoomE3.Pell501.Row) :
++    checkedRows d a0 u (r::r'::rs) ↔ rowOK d a0 u r ∧ 1<r.2.1 ∧ checkedRows d a0 (next d a0 u) (r'::rs) := Iff.rfl
++example (v:LoomE3.Value) : BothEditions.lower (BothEditions.lift v)=v := BothEditions.lower_lift v
++example (v:LoomE4.Value) : BothEditions.lift (BothEditions.lower v)=v := BothEditions.lift_lower v
++example (n:Nat) : BothEditions.lift (.nat n)=.nat n := BothEditions.lift_nat n
++example (vs:List LoomE3.Value) : BothEditions.lift (.tuple vs)=.tuple (vs.map BothEditions.lift) := BothEditions.lift_tuple vs
++example (c:LoomE3.Choice) (j:Nat) (v:LoomE3.Value) :
++    BothEditions.lift (.case c j v)=.case ⟨c.name,c.count⟩ j (BothEditions.lift v) := BothEditions.lift_case c j v
++example (a b:Pair) : a≤b ↔ a.W≤b.W ∧ a.C≤b.C := Iff.rfl
++example (P:Program) (x v:Value) (p k:Pair) (h:Returns P x v p) (hk:¬p≤k) :
++    ∃ o, Runs P none x k o ∧ ∃ r,o.result=.cut r ∧
++       ((r.axis=.work ∧ k.W<p.W) ∨ (r.axis=.construction ∧ k.C<p.C)) := by
++  obtain ⟨o,ho,_,_,he⟩:=h k
++  exact ⟨o,ho,he hk⟩
++open LoomE3.Pell LoomE3.Pell501 in
++example (d a0:Nat) (rs:List LoomE3.Pell501.Row) (h:floorBound d a0)
++    (hc:checkedRows d a0 (LoomE3.Pell.start a0) rs) :
++    0<rs.length ∧ data (state d a0 rs.length)=(a0,1,2*a0) ∧
++    ∀ i,0<i → i<rs.length → (state d a0 i).z≠1 :=
++  checkedComplete d a0 rs h hc
++open LoomE3.Pell LoomE3.Pell501 in
++example (d a0 m z a:Nat) (u:LoomE3.Pell.State) :
++    rowOK d a0 u (m,z,a) ↔
++    m≤a0 ∧ 0<z ∧ 0<a ∧ m+u.m=u.a*u.z ∧ d=m*m+u.z*z ∧ a*z≤a0+m ∧ a0+m<(a+1)*z := Iff.rfl
++example (P:Program) (x v v':Value) (p p':Pair) (h:Returns P x v p) (h':Returns P x v' p') :
++    v=v' ∧ p=p' := Returns.unique h h'
++example (n:Nat) (c:Value) (h:LoomE4.ShelfPrime.Good n c) :
++    LoomE4.ShelfPrime.program.enters none (LoomE4.ShelfPrime.question n c)=true := LoomE4.ShelfPrime.enters_good h
++example (d a0 x y:Nat) (rs:List LoomE3.Pell501.Row) :
++    LoomE4.Pell576.program.enters none (LoomE4.Pell576.inputV d a0 x y rs)=true :=
++  LoomE4.Pell576.entersPell d a0 x y rs
++example : Returns LoomE4.ShelfPrime.program (LoomE4.ShelfPrime.question 7 LoomE4.ShelfPrime.wrong7) (.case truth 0 .empty) ⟨819,61⟩ :=
++  LoomE4.ShelfPrime.refuses7
++example : Returns LoomE4.Pell576.program (LoomE4.Pell576.inputV 2 1 17 12 [(1,1,2)]) (.case truth 0 .empty) ⟨2311,136⟩ :=
++  LoomE4.Pell576.refusesSecond
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -0,0 +1,156 @@
++#!/usr/bin/env python3
++"""Read-only sibling sources; fresh isolated Lean output, bounded Linux check."""
++import argparse, contextlib, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
++from pathlib import Path
++import fcntl, resource
++
++HERE=Path(__file__).resolve().parents[1]
++ROOT=HERE.parent
++ROOTS=[ROOT/x for x in ("E3","E3-shelf","E4","E4-shelf")]
++FORBIDDEN=re.compile(r"\b(?:sorry|admit|axiom|native_decide|skipKernelTC|implemented_by|extern|csimp|unsafe)\b")
++def code_text(s):
++    # Strip nested Lean comments and strings; preserve word boundaries.
++    out=[];i=0;depth=0
++    while i<len(s):
++        if depth:
++            if s.startswith("/-",i):depth+=1;i+=2
++            elif s.startswith("-/",i):depth-=1;i+=2
++            else:i+=1
++        elif s.startswith("/-",i):out.append(" ");depth=1;i+=2
++        elif s.startswith("--",i):
++            j=s.find("\n",i);i=len(s) if j<0 else j
++        elif s[i]=='"':
++            out.append(" ");i+=1
++            while i<len(s):
++                if s[i]=='\\':i+=2
++                elif s[i]=='"':i+=1;break
++                else:i+=1
++        else:out.append(s[i]);i+=1
++    if depth:raise ValueError("unterminated Lean comment")
++    return "".join(out)
++def bad_proof(s):return FORBIDDEN.search(code_text(s))
++def digest(b):return hashlib.sha256(b).hexdigest()
++def pins():
++    p=json.loads((HERE/"pins.json").read_text())
++    listed=set()
++    for row in p["files"]:
++        rel=Path(row["path"]);f=(ROOT/rel).resolve()
++        if f==ROOT or ROOT not in f.parents or str(rel).startswith("/") or rel.parts[0] not in [x.name for x in ROOTS]:raise ValueError("bad pin path")
++        if rel.as_posix() in listed:raise ValueError("duplicate pin")
++        listed.add(rel.as_posix())
++        b=f.read_bytes()
++        if len(b)!=row["bytes"] or digest(b)!=row["sha256"]:raise ValueError("pin mismatch "+rel.as_posix())
++    actual={f.relative_to(ROOT).as_posix() for p in ROOTS for f in p.rglob("*.lean") if ".lake" not in f.parts}
++    if not actual<=listed:raise ValueError("unpinned Lean sources "+str(actual-listed))
++    pkg={f.relative_to(ROOT).as_posix() for f in HERE.rglob("*") if f.is_file() and "__pycache__" not in f.parts and ".lake" not in f.parts and f.name!="pins.json"}
++    if not pkg<=listed:raise ValueError("unpinned package files "+str(pkg-listed))
++    print("pins:",len(listed),"exact files; all Lean sources pinned",flush=True)
++
++@contextlib.contextmanager
++def slot(path):
++    if path is None:
++        yield;return
++    with open(path,"a+b") as f:
++        start=time.monotonic()
++        while True:
++            try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);break
++            except BlockingIOError:
++                if time.monotonic()-start>180:raise TimeoutError("shared slot wait cap")
++                time.sleep(.1)
++        try:yield
++        finally:fcntl.flock(f,fcntl.LOCK_UN)
++def cap():
++    resource.setrlimit(resource.RLIMIT_AS,(8*1024**3,8*1024**3))
++class Build:
++    def __init__(self,lean,work,lock):
++        self.lean=Path(lean).resolve();self.work=Path(work);self.obj=self.work/"olean"
++        self.obj.mkdir(parents=True);self.lock=lock;self.done=set();self.order=[]
++        self.env={**os.environ,"LEAN_PATH":str(self.obj),"PATH":str(self.lean.parent)+os.pathsep+os.environ["PATH"],"LEAN_NUM_THREADS":"1"}
++    def run(self,args,extra=None,positive=True,seconds=120,stdin=None,label=None):
++        env=self.env.copy()
++        if extra:env.update(extra)
++        t=time.monotonic()
++        try:
++            with slot(self.lock):
++                p=subprocess.run(list(map(str,args)),input=stdin,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,cwd=HERE,env=env,timeout=seconds,preexec_fn=cap)
++        except subprocess.TimeoutExpired as e:
++            print("TIMEOUT",label or Path(args[0]).name,flush=True);raise
++        s=p.stdout.decode("utf-8",errors="replace")
++        elapsed=time.monotonic()-t
++        if label:print(label,"exit",p.returncode,"seconds",round(elapsed,3),flush=True)
++        if positive and (p.returncode or re.search(r"\bwarning:",s)):
++            print(s[-12000:]);raise RuntimeError("build/check failed or warned")
++        return p.returncode,s,p.stdout
++    def find(self,m):
++        fs=[p/(m.replace(".","/")+".lean") for p in ROOTS]
++        hits=[f for f in fs if f.is_file()]
++        if len(hits)>1:raise ValueError("multiple source modules "+m)
++        if not hits:
++            if m.split(".")[0] in ("Init","Lean","Std"):return None
++            raise ValueError("missing module "+m)
++        return hits[0]
++    def visit(self,m):
++        if m in self.done:return
++        f=self.find(m)
++        if f is None:return
++        for line in f.read_text().splitlines():
++            if line.startswith("import "):
++                for dep in line.split()[1:]:self.visit(dep)
++        o=self.obj/(m.replace(".","/")+".olean");o.parent.mkdir(parents=True,exist_ok=True)
++        root=next(r for r in ROOTS if r in f.parents)
++        _,s,_=self.run([self.lean,"-j1","-s65536","--root="+str(root),f,"-o",o],label=m)
++        for line in s.splitlines():
++            if "depends on axioms" in line:print(line)
++        self.done.add(m);self.order.append(m)
++    def script(self,f,extra=None,positive=True,label=None):
++        return self.run([self.lean,"-j1","-s65536","--root="+str(f.parent),f],extra,positive,label=label)
++    def dump(self,n,extra=None):
++        p=self.work/("Dump"+n+".lean")
++        m="Shelf4.Prime.Program" if n=="08" else "Shelf4.Pell.Program"
++        target="Generated.program" if n=="08" else "PellGenerated.program"
++        p.write_text("import "+m+"\nopen LoomE4\n"+(HERE/"checks/Printer.inc").read_text()+"\ndef main : IO Unit := IO.print (Dump.program "+target+")\n")
++        _,_,raw=self.run([self.lean,"-j1","-s65536","--run",p],extra,label="dump "+n)
++        return raw
++    def expected(self,n):
++        _,_,raw=self.run([sys.executable,"-B",HERE/"checks/read_json.py",HERE/"data"/("program-"+n+".json")],label="independent JSON "+n)
++        return raw
++    def check(self):
++        started=time.monotonic()
++        _,version,_=self.run([self.lean,"--version"],label="Lean version")
++        if "version 4.34.0," not in version:raise ValueError("requires Lean4.34.0")
++        print(version.strip())
++        self.visit("Shelf4")
++        own={".".join(f.relative_to(HERE).with_suffix("").parts) for f in HERE.glob("Shelf4/**/*.lean")}|{"Shelf4"}
++        if not own<=self.done:raise ValueError("unbuilt proof modules "+str(own-self.done))
++        for name in ("Statements","Audit"):
++            _,s,_=self.script(HERE/"checks"/(name+".lean"),label=name);print(s.strip())
++        for n in ("08","10"):
++            a,b=self.dump(n),self.expected(n)
++            if a!=b:raise ValueError("different theorem program "+n)
++            print("program",n,"exact",len(a),"bytes",digest(a),flush=True)
++        print("fresh build+audit+program identity",len(self.order),"modules",round(time.monotonic()-started,3),"s",flush=True)
++        checker=self.lean.with_name("leanchecker")
++        if not checker.exists():raise FileNotFoundError("leanchecker")
++        # Recheck the new folder modules, not merely the exported statements.
++        mods=[m for m in self.order if m=="Shelf4" or m.startswith("Shelf4.")]
++        _,s,_=self.run([checker,"-j1","-s65536","--verbose","Shelf4"],label="kernel re-read",seconds=120)
++        print(s[-4000:])
++        seen={line.removeprefix("replaying ") for line in s.splitlines() if line.startswith("replaying ")}
++        if seen!=set(mods):raise ValueError("kernel re-read module set mismatch")
++        print("kernel re-read:",len(mods),"modules passed",flush=True)
++
++def main():
++    a=argparse.ArgumentParser();a.add_argument("--lean",required=True);a.add_argument("--faults",action="store_true");a.add_argument("--keep",action="store_true");a.add_argument("--lock");args=a.parse_args()
++    pins()
++    for f in [HERE/"Shelf4.lean",*HERE.glob("Shelf4/**/*.lean")]:
++        if bad_proof(f.read_text()):raise ValueError("proof bypass token "+f.name)
++    w=Path(tempfile.mkdtemp(prefix="loom-e4-shelf-"))
++    try:
++        b=Build(args.lean,w,args.lock);b.check()
++        if args.faults:
++            from faults import faults
++            faults(b)
++    finally:
++        if args.keep:print("scratch kept",w)
++        else:shutil.rmtree(w)
++if __name__=="__main__":main()
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/faults.py
+@@ -0,0 +1,81 @@
++"""Ten separately isolated faults. Does not edit any sibling source or original object."""
++from pathlib import Path
++import tempfile, shutil, os
++from check import HERE, ROOT, bad_proof
++
++# Each definition mutation is a distinct example; semantic failure not only pin mismatch.
++DEFS=[
++ ("01 prime row terminal allows arbitrary product","Shelf4.Prime.Tree",
++  "| done {n g fs prev} : GoodRows n g fs fs.length prev (n - 1)",
++  "| done {n g fs prev acc} : GoodRows n g fs fs.length prev acc"),
++ ("02 one becomes prime","Shelf.Prime.Lucas","Prop := 2 ≤ n ∧ ∀ d","Prop := 1 ≤ n ∧ ∀ d"),
++ ("03 interior completed period allowed","Shelf.Pell.Period",
++  "r::r'::rs => rowOK d a0 u r ∧ 1<r.2.1 ∧ checkedRows",
++  "r::r'::rs => rowOK d a0 u r ∧ 1≤r.2.1 ∧ checkedRows"),
++ ("04 odd period not doubled","Shelf.Pell.Period",
++  "else (2*u.p*u.p+1,2*u.p*u.q)","else (u.p,u.q)"),
++ ("05 wrong first branch","Shelf4.Meaning",
++  "if i = j then ev call (v :: env) e else evArms",
++  "if i ≤ j then ev call (v :: env) e else evArms"),
++ ("06 prime multiplication becomes addition","Shelf4.Prime.Program",
++  '(.prim ⟨"mul", "n0"⟩ .mul','(.prim ⟨"mul", "n0"⟩ .add'),
++ ("07 Pell positive tag becomes negative","Shelf4.Pell.Program",
++  '(.cas ⟨"pair", "s18"⟩ ⟨"pell", 3⟩ 0','(.cas ⟨"pair", "s18"⟩ ⟨"pell", 3⟩ 1'),
++ ("08 exact Pell price off by one","Shelf4.Pell.Prices",
++  "⟨2355,140⟩","⟨2354,140⟩"),
++]
++# When a changed definition still compiles, this independent small proposition must reject or the mutated program dump must differ.
++EXTRA={
++ "02":'import Shelf.Prime.Lucas\nopen LoomE3.ShelfPrime\nexample : ¬PrimeNat 1 := by intro h; have hh:=h.1; omega\n',
++ "03":'import Shelf.Pell.Period\nopen LoomE3.Pell LoomE3.Pell501\nexample : ¬ checkedRows 2 1 (LoomE3.Pell.start 1) [(1,1,2),(1,1,2)] := by simp [checkedRows,rowOK,LoomE3.Pell.start,next]\n',
++ "04":'import Shelf.Pell.Period\nopen LoomE3.Pell501\nexample : answer 2 1 1=(3,2) := by simp [answer,LoomE3.Pell.state,LoomE3.Pell.start]\n',
++}
++def replace(text,a,b):
++    if text.count(a)!=1:raise ValueError("fault text not unique: "+a)
++    return text.replace(a,b)
++def faults(build):
++    results=[]
++    for title,module,old,new in DEFS:
++        key=title[:2];f=build.find(module);text=f.read_text()
++        with tempfile.TemporaryDirectory(prefix="loom-e4-fault-",dir=build.work) as tmp:
++            tmp=Path(tmp);src=tmp/(module.replace(".","/")+".lean");src.parent.mkdir(parents=True)
++            # Off-by-one numeral occurs in theorem statement and exact computation grant; both.
++            if key=="08":
++                assert text.count(old)==2
++                mutant=text.replace(old,new)
++            else:mutant=replace(text,old,new)
++            src.write_text(mutant)
++            shutil.copytree(build.obj,tmp/"oleans",copy_function=os.link)
++            obj=tmp/"oleans"/(module.replace(".","/")+".olean");assert obj.exists();obj.unlink()
++            extra={"LEAN_PATH":str(tmp/"oleans")}
++            code,s,_=build.run([build.lean,"-j1","-s65536","--root="+str(tmp),src,"-o",obj],extra,positive=False,label=title)
++            if code:
++                # A timeout/fatal cap is not a semantic refusal.
++                if code<=0 or code in (124,137) or any(x in s.lower() for x in ("out of memory","maximum heartbeats","unknown module prefix","does not exist","could not execute","must be contained in root directory")):raise RuntimeError("fault not conclusively noticed "+title+"\n"+s[-2000:])
++                print(s[-500:]);results.append((title,"kernel rejected mutated definition/proof"));continue
++            if key in ("06","07"):
++                n="08" if key=="06" else "10"
++                raw=build.dump(n,extra);ok=raw!=build.expected(n)
++                if not ok:raise RuntimeError("mutated program still matches "+title)
++                results.append((title,"independent resolved constructor comparison rejected"));continue
++            if key not in EXTRA:raise RuntimeError("fault compiled but no discriminant: "+title)
++            test=tmp/"Control.lean";test.write_text(EXTRA[key])
++            # Control must check on clean dependency before it can discriminate.
++            build.script(test,label=title+" healthy control")
++            code,s,_=build.script(test,extra,positive=False,label=title+" changed control")
++            if not code or code<0:raise RuntimeError("fault not noticed "+title)
++            results.append((title,"healthy control failed with mutated definition"))
++    # Statement and forbidden proof bypass controls.
++    with tempfile.TemporaryDirectory(prefix="loom-e4-statement-") as tmp:
++        f=Path(tmp)/"Control.lean"
++        text=(HERE/"checks/Statements.lean").read_text()
++        f.write_text(replace(text,"2 ≤ n ∧ ∀ d : Nat, d ∣ n","3 ≤ n ∧ ∀ d : Nat, d ∣ n"))
++        code,s,_=build.script(f,positive=False,label="09 false strengthened prime header")
++        if code<=0 or code in (124,137) or "must be contained in root directory" in s.lower():raise RuntimeError("statement fault not noticed")
++        print(s[-500:])
++        results.append(("09 false strengthened prime header","kernel rejected"))
++    text=(HERE/"Shelf4/Pell/Contract.lean").read_text()+"\nexample : False := sorry\n"
++    if not bad_proof(text):raise RuntimeError("proof bypass fault not noticed")
++    results.append(("10 missing proof","source guard refused"))
++    print("\n".join(f"{label}: {result}" for label,result in results))
++    print(f"{len(results)}/10 faults noticed")
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/generate.py
+@@ -0,0 +1,105 @@
++"""Generate one Lean file for a resolved E4 program; no theorem of its totality.
++Usage python generate.py program.json output.lean.  Run with project LEAN_PATH.
++Comparison is separate read_json.py vs the Lean Dump program printed by --run.
++"""
++import json,sys,pathlib,re
++def once(ps):
++ d={}
++ for k,v in ps:
++  if k in d:raise ValueError('duplicate member')
++  d[k]=v
++ return d
++def nat(x):return type(x)==int and x>=0
++def need(b,msg):
++ if not b:raise ValueError(msg)
++def s(x):
++ need(type(x)==str and all(not 0xd800<=ord(c)<=0xdfff for c in x),'Unicode scalar required')
++ if all(32<=ord(c)<127 for c in x):return json.dumps(x,ensure_ascii=True)
++ return '(String.ofList ['+', '.join('Char.ofNat '+str(ord(c)) for c in x)+'])'
++def nameok(x):return type(x)==str and bool(x) and '.' not in x
++OPS={'add':'add','sub':'sub','compare':'compare','and':'band','or':'bor','xor':'bxor','shl':'shl','shr':'shr','mul':'mul','divmod':'divmod'}
++def arr(xs):return '['+', '.join(xs)+']'
++def ch(n,k):return '⟨'+s(n)+', '+str(k)+'⟩'
++def ident(n):return '«'+n+'»' if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_-]*',n) and not n.startswith('ENC_') else '«ENC_'+n.encode('utf8').hex()+'»'
++def name(n):return 'body_'+n
++class Generate:
++ def __init__(self,d):
++  need(set(d)=={'program','pool','declarations','builtin_pool'},'document keys')
++  self.p=d['program'];need(set(self.p)=={'entry','definitions'},'program keys')
++  self.defs=self.p['definitions'];self.names=list(self.defs);self.pool=d['pool'];self.decl=list(d['declarations'].items()) if isinstance(d['declarations'],dict) else d['declarations'];self.c={'option':2,'order':3,'truth':2}
++  for n,k in self.decl:need(n not in self.c and nat(k) and k>0,'choice');self.c[n]=k
++  need(self.p['entry'] in self.defs and len(self.defs[self.p['entry']]['parameters'])==1,'entry')
++  need(len({ident(name(n)) for n in self.names})==len(self.names),'name encoding collision')
++  for n in self.names:need(nameok(n),'definition name')
++  for r in d['builtin_pool']:self.value(r,())
++  vals=[self.value(r,()) for r in self.pool]
++  need(len(set(vals))==len(vals),'duplicate pool content')
++ def choice(self,n,j=None):
++  k=self.c[n];need(j is None or nat(j) and j<k,'range');return ch(n,k)
++ def value(self,r,path):
++  need(r not in path,'pool cycle')
++  v=self.pool[r];path=path+(r,)
++  if nat(v):return f'(.nat {v})'
++  need(type(v)==list,'pool form')
++  if v[0]=='natural':
++   need(len(v)==3 and nat(v[1]) and isinstance(v[2],str) and len(v[2])==v[1] and v[1]>0 and all(c in '01' for c in v[2]) and (v[1]==1 or v[2][-1]=='1'),'binary natural')
++   return f'(.nat {int(v[2][::-1],2)})'
++  if v[0]=='tuple':need(len(v)==2,'tuple');return '(.tuple '+arr(self.value(x,path) for x in v[1])+')'
++  need(v[0]=='case' and len(v)==5 and self.c[v[1]]==v[2],'case literal')
++  return '(.case '+self.choice(v[1],v[3])+' '+str(v[3])+' '+self.value(v[4],path)+')'
++ def pat(self,p):
++  if p[0]=='var':
++   need(len(p)==2 and nameok(p[1]),'pattern');return '.var',[p[1]]
++  need(p[0]=='con' and len(p)==4 and len(p[3])<=1,'pattern')
++  h=self.choice(p[1],p[2])+' '+str(p[2])
++  if not p[3]:return '(.con0 '+h+')',[]
++  x,vs=self.pat(p[3][0]);return '(.con1 '+h+' '+x+')',vs
++ def expr(self,n,t,env):
++  need(t not in self.seen,'cycle/shared site not permitted');self.seen.add(t)
++  x=self.defs[n]['sites'][t];k=x[0];at='⟨'+s(n)+', '+s(t)+'⟩'
++  def f(z,e=env):return self.expr(n,z,e)
++  if k=='local':need(len(x)==2 and env.count(x[1])==1,'local');body='loc '+at+' '+str(env.index(x[1]))
++  elif k=='literal':need(len(x)==2,'lit');body='lit '+at+' '+self.value(x[1],())
++  elif k=='let':need(len(x)==3,'let');body='letIn '+at+' '+f(x[1])+' '+f(x[2],[n+'.'+t]+env)
++  elif k=='call':
++   need(len(x)==3 and len(x[2])>0 and len(x[2])==len(self.defs[x[1]]['parameters']),'call arity');body='call '+at+' '+str(self.names.index(x[1]))+' '+arr(f(z) for z in x[2])
++  elif k=='tuple':need(len(x)==2,'tuple');body='tup '+at+' '+arr(f(z) for z in x[1])
++  elif k=='case':need(len(x)==4,'case');body='cas '+at+' '+self.choice(x[1],x[2])+' '+str(x[2])+' '+f(x[3])
++  elif k=='case_of':
++   need(len(x)==5,'analysis');c=self.choice(x[2]);js=[a[0] for a in x[3]]
++   need(len(set(js))==len(js) and all(nat(j) and j<self.c[x[2]] for j in js) and (x[4] is not None or len(js)==self.c[x[2]]),'analysis coverage')
++   subject=f(x[1]);branches=arr('('+str(j)+', '+f(b,[n+'.'+t+'.b'+str(i)]+env)+')' for i,(j,b) in enumerate(x[3]));els='none' if x[4] is None else '(some '+f(x[4])+')';body='caseOf '+at+' '+subject+' '+c+' '+branches+' '+els
++  elif k=='prim':
++   need(len(x)==3 and x[1] in OPS and len(x[2])==2,'prim');a,b=x[2];l=f(a);r=l if a==b else f(b);body='prim '+at+' .'+OPS[x[1]]+' '+l+' '+r
++  elif k=='length':need(len(x)==2,'length');body='len '+at+' '+f(x[1])
++  elif k=='get':need(len(x)==3,'get');body='get '+at+' '+f(x[1])+' '+f(x[2])
++  else:raise ValueError('unsupported operation '+k)
++  return '(.'+body+')'
++ def build(self):
++  out=['import Shelf4.Meaning','open LoomE4','set_option maxRecDepth 100000','set_option maxHeartbeats 20000000','namespace Generated']
++  rows=[]
++  for n,d in self.defs.items():
++   self.seen=set();ps=d['parameters'];need(len(ps)>0 and len(set(ps))==len(ps) and all(nameok(p) and p!='entry' for p in ps) and set(ps).isdisjoint(d['sites']) and all(nameok(t) and t!='entry' for t in d['sites']),'parameters/sites')
++   if 'root' in d:
++    need(set(d)=={'parameters','root','sites'},'plain keys');b=self.expr(n,d['root'],[n+'.'+p for p in ps]);ty='Expr';wrap='.plain'
++   else:
++    need(set(d)=={'parameters','rules','sites'} and d['rules'],'rules keys');rs=[]
++    for i,r in enumerate(d['rules']):
++     need(set(r)=={'patterns','body'} and len(r['patterns'])==len(ps),'rule arity')
++     pats=[];vs=[]
++     for p in r['patterns']:a,b=self.pat(p);pats.append(a);vs+=b
++     need(len(vs)==len(set(vs)),'rule repeated binder')
++     body=self.expr(n,r['body'],[n+'.r'+str(i)+'.'+v for v in vs]);rs.append('⟨'+arr(pats)+', '+body+'⟩')
++    b=arr(rs);ty='List Rule';wrap='.ruled'
++   need(self.seen==set(d['sites']),'unreachable site')
++   bn=ident(name(n));dn=ident('definition_'+n);out += [f'-- {n.encode("utf8").hex()} (UTF-8 hex)',f'def {bn} : {ty} :=\n  {b}',f'def {dn} : Def := ⟨{s(n)}, {len(ps)}, {wrap} {bn}⟩'];rows.append((n,bn,dn,ty))
++  out.append('def program : Program := ⟨'+arr(ch(n,k) for n,k in self.decl)+', '+arr(dn for _,_,dn,_ in rows)+', '+str(self.names.index(self.p['entry']))+'⟩')
++  for i,(n,bn,dn,ty) in enumerate(rows):
++   en=ident(n+'_value')
++   rhs=f'ev program.value vs {bn}' if ty=='Expr' else f'(firstMatch {bn} vs).bind fun r => ev program.value r.1 r.2'
++   lemma='value_plain' if ty=='Expr' else 'value_ruled'
++   out += [f'theorem {en} (vs : List Value) : program.value {i} vs = ({rhs}) :=\n  {lemma} (d := {dn}) rfl rfl',f'#print axioms {en}']
++  out += ['end Generated',pathlib.Path(__file__).with_name('Printer.inc').read_text(),'def main : IO Unit := IO.print (Dump.program Generated.program)']
++  return '\n\n'.join(out)+'\n'
++if __name__=='__main__':
++ d=json.loads(pathlib.Path(sys.argv[1]).read_text(),object_pairs_hook=once);pathlib.Path(sys.argv[2]).write_text(Generate(d).build())
+--- /dev/null
++++ b/reference/lean/E4-shelf/checks/read_json.py
+@@ -0,0 +1,55 @@
++"""Independent reader of source JSON for the printer protocol. It imports no generator."""
++import json,sys
++def unique(pairs):
++ out={}
++ for k,v in pairs:
++  if k in out:raise ValueError('duplicate')
++  out[k]=v
++ return out
++doc=json.load(open(sys.argv[1],encoding='utf8'),object_pairs_hook=unique);prog=doc['program'];D=prog['definitions'];N=list(D)
++if isinstance(doc['declarations'],dict):doc['declarations']=list(doc['declarations'].items())
++C=dict([('option',2),('order',3),('truth',2)]+[tuple(x) for x in doc['declarations']])
++if isinstance(doc['declarations'],dict):doc['declarations']=list(doc['declarations'].items())
++out=[]
++def row(*xs):
++ out.append(b''.join(str(len(z)).encode()+b':'+z for z in (str(x).encode('utf8') for x in xs))+b'\n')
++def val(r):
++ v=doc['pool'][r]
++ if type(v)==int:row('nat',v)
++ elif v[0]=='natural':row('nat',sum((c=='1')<<i for i,c in enumerate(v[2])))
++ elif v[0]=='tuple':
++  row('tuple',len(v[1]))
++  for k in v[1]:val(k)
++ else:_,n,k,j,p=v;assert C[n]==k;row('case',n,k,j);val(p)
++def pat(p,bs):
++ if p[0]=='var':row('var');bs.append(p[1])
++ else:
++  _,n,j,children=p;row('con'+str(len(children)),n,C[n],j)
++  for v in children:pat(v,bs)
++def walk(d,k,e):
++ a=D[d]['sites'][k];o=a[0];h=(d,k,o)
++ if o=='local':row(*h,e.index(a[1]))
++ elif o=='literal':row(*h);val(a[1])
++ elif o=='let':row(*h);walk(d,a[1],e);walk(d,a[2],[d+'.'+k]+e)
++ elif o=='call':row(*h,N.index(a[1]),len(a[2]));[walk(d,z,e) for z in a[2]]
++ elif o=='tuple':row(*h,len(a[1]));[walk(d,z,e) for z in a[1]]
++ elif o=='case':row(*h,a[1],C[a[1]],a[2]);walk(d,a[3],e)
++ elif o=='case_of':
++  _,sub,n,arms,other=a;row(*h,n,C[n],len(arms),int(other is not None));walk(d,sub,e)
++  for i,(j,t) in enumerate(arms):row('arm',j);walk(d,t,[d+'.'+k+'.b'+str(i)]+e)
++  if other is not None:walk(d,other,e)
++ elif o=='prim':row(*h,a[1]);[walk(d,z,e) for z in a[2]]
++ elif o in ('length','get'):row(*h);[walk(d,z,e) for z in a[1:]]
++ else:raise ValueError(o)
++row('entry',N.index(prog['entry']),len(doc['declarations']),len(D))
++for n,k in doc['declarations']:row('declared',n,k)
++for n,d in D.items():
++ row('definition',n,len(d['parameters']))
++ if 'root'in d:row('plain');walk(n,d['root'],[n+'.'+p for p in d['parameters']])
++ else:
++  row('ruled',len(d['rules']))
++  for i,r in enumerate(d['rules']):
++   names=[];row('rule',len(r['patterns']))
++   for p in r['patterns']:pat(p,names)
++   walk(n,r['body'],[n+'.r'+str(i)+'.'+p for p in names])
++sys.stdout.buffer.write(b''.join(out))
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/cases-08.json
+@@ -0,0 +1,362 @@
++[
++  {
++    "program": "08",
++    "id": "example-1",
++    "input": {
++      "data": {
++        "question": {
++          "n": 7,
++          "claim": "prime"
++        },
++        "evidence": {
++          "proof": {
++            "g": 3,
++            "factors": [
++              {
++                "q": 2,
++                "k": 1,
++                "t": 3,
++                "proof": {
++                  "leaf": true
++                }
++              },
++              {
++                "q": 3,
++                "k": 1,
++                "t": 2,
++                "proof": {
++                  "g": 2,
++                  "factors": [
++                    {
++                      "q": 2,
++                      "k": 1,
++                      "t": 1,
++                      "proof": {
++                        "leaf": true
++                      }
++                    }
++                  ]
++                }
++              }
++            ]
++          }
++        }
++      },
++      "grant": {
++        "W": 1000000,
++        "C": 1000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  },
++  {
++    "program": "08",
++    "id": "example-2",
++    "input": {
++      "data": {
++        "question": {
++          "n": 7,
++          "claim": "prime"
++        },
++        "evidence": {
++          "proof": {
++            "g": 3,
++            "factors": [
++              {
++                "q": 2,
++                "k": 1,
++                "t": 2,
++                "proof": {
++                  "leaf": true
++                }
++              },
++              {
++                "q": 3,
++                "k": 1,
++                "t": 2,
++                "proof": {
++                  "g": 2,
++                  "factors": [
++                    {
++                      "q": 2,
++                      "k": 1,
++                      "t": 1,
++                      "proof": {
++                        "leaf": true
++                      }
++                    }
++                  ]
++                }
++              }
++            ]
++          }
++        }
++      },
++      "grant": {
++        "W": 1000000,
++        "C": 1000000
++      }
++    },
++    "expected": "no",
++    "cohort": "primary"
++  },
++  {
++    "program": "08",
++    "id": "prime-13",
++    "input": {
++      "data": {
++        "question": {
++          "n": 13,
++          "claim": "prime"
++        },
++        "evidence": {
++          "proof": {
++            "g": 2,
++            "factors": [
++              {
++                "q": 2,
++                "k": 2,
++                "t": 6,
++                "proof": {
++                  "leaf": true
++                }
++              },
++              {
++                "q": 3,
++                "k": 1,
++                "t": 4,
++                "proof": {
++                  "g": 2,
++                  "factors": [
++                    {
++                      "q": 2,
++                      "k": 1,
++                      "t": 1,
++                      "proof": {
++                        "leaf": true
++                      }
++                    }
++                  ]
++                }
++              }
++            ]
++          }
++        }
++      },
++      "grant": {
++        "W": 10000000,
++        "C": 10000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  },
++  {
++    "program": "08",
++    "id": "prime-31",
++    "input": {
++      "data": {
++        "question": {
++          "n": 31,
++          "claim": "prime"
++        },
++        "evidence": {
++          "proof": {
++            "g": 3,
++            "factors": [
++              {
++                "q": 2,
++                "k": 1,
++                "t": 15,
++                "proof": {
++                  "leaf": true
++                }
++              },
++              {
++                "q": 3,
++                "k": 1,
++                "t": 10,
++                "proof": {
++                  "g": 2,
++                  "factors": [
++                    {
++                      "q": 2,
++                      "k": 1,
++                      "t": 1,
++                      "proof": {
++                        "leaf": true
++                      }
++                    }
++                  ]
++                }
++              },
++              {
++                "q": 5,
++                "k": 1,
++                "t": 6,
++                "proof": {
++                  "g": 2,
++                  "factors": [
++                    {
++                      "q": 2,
++                      "k": 2,
++                      "t": 2,
++                      "proof": {
++                        "leaf": true
++                      }
++                    }
++                  ]
++                }
++              }
++            ]
++          }
++        }
++      },
++      "grant": {
++        "W": 10000000,
++        "C": 10000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  },
++  {
++    "program": "08",
++    "id": "prime-101",
++    "input": {
++      "data": {
++        "question": {
++          "n": 101,
++          "claim": "prime"
++        },
++        "evidence": {
++          "proof": {
++            "g": 2,
++            "factors": [
++              {
++                "q": 2,
++                "k": 2,
++                "t": 50,
++                "proof": {
++                  "leaf": true
++                }
++              },
++              {
++                "q": 5,
++                "k": 2,
++                "t": 20,
++                "proof": {
++                  "g": 2,
++                  "factors": [
++                    {
++                      "q": 2,
++                      "k": 2,
++                      "t": 2,
++                      "proof": {
++                        "leaf": true
++                      }
++                    }
++                  ]
++                }
++              }
++            ]
++          }
++        }
++      },
++      "grant": {
++        "W": 10000000,
++        "C": 10000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  },
++  {
++    "program": "08",
++    "id": "prime-1009",
++    "input": {
++      "data": {
++        "question": {
++          "n": 1009,
++          "claim": "prime"
++        },
++        "evidence": {
++          "proof": {
++            "g": 11,
++            "factors": [
++              {
++                "q": 2,
++                "k": 4,
++                "t": 504,
++                "proof": {
++                  "leaf": true
++                }
++              },
++              {
++                "q": 3,
++                "k": 2,
++                "t": 336,
++                "proof": {
++                  "g": 2,
++                  "factors": [
++                    {
++                      "q": 2,
++                      "k": 1,
++                      "t": 1,
++                      "proof": {
++                        "leaf": true
++                      }
++                    }
++                  ]
++                }
++              },
++              {
++                "q": 7,
++                "k": 1,
++                "t": 144,
++                "proof": {
++                  "g": 3,
++                  "factors": [
++                    {
++                      "q": 2,
++                      "k": 1,
++                      "t": 3,
++                      "proof": {
++                        "leaf": true
++                      }
++                    },
++                    {
++                      "q": 3,
++                      "k": 1,
++                      "t": 2,
++                      "proof": {
++                        "g": 2,
++                        "factors": [
++                          {
++                            "q": 2,
++                            "k": 1,
++                            "t": 1,
++                            "proof": {
++                              "leaf": true
++                            }
++                          }
++                        ]
++                      }
++                    }
++                  ]
++                }
++              }
++            ]
++          }
++        }
++      },
++      "grant": {
++        "W": 10000000,
++        "C": 10000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  }
++]
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/cases-10.json
+@@ -0,0 +1,257 @@
++[
++  {
++    "program": "10",
++    "id": "example-1",
++    "input": {
++      "data": {
++        "question": {
++          "d": 2,
++          "claim": "plus",
++          "x": 3,
++          "y": 2
++        },
++        "evidence": {
++          "a0": 1,
++          "period": [
++            [
++              1,
++              1,
++              2
++            ]
++          ]
++        }
++      },
++      "grant": {
++        "W": 1000000,
++        "C": 1000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  },
++  {
++    "program": "10",
++    "id": "example-2",
++    "input": {
++      "data": {
++        "question": {
++          "d": 2,
++          "claim": "plus",
++          "x": 17,
++          "y": 12
++        },
++        "evidence": {
++          "a0": 1,
++          "period": [
++            [
++              1,
++              1,
++              2
++            ]
++          ]
++        }
++      },
++      "grant": {
++        "W": 1000000,
++        "C": 1000000
++      }
++    },
++    "expected": "no",
++    "cohort": "primary"
++  },
++  {
++    "program": "10",
++    "id": "d-3",
++    "input": {
++      "data": {
++        "question": {
++          "d": 3,
++          "claim": "plus",
++          "x": 2,
++          "y": 1
++        },
++        "evidence": {
++          "a0": 1,
++          "period": [
++            [
++              1,
++              2,
++              1
++            ],
++            [
++              1,
++              1,
++              2
++            ]
++          ]
++        }
++      },
++      "grant": {
++        "W": 10000000,
++        "C": 10000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  },
++  {
++    "program": "10",
++    "id": "d-5",
++    "input": {
++      "data": {
++        "question": {
++          "d": 5,
++          "claim": "plus",
++          "x": 9,
++          "y": 4
++        },
++        "evidence": {
++          "a0": 2,
++          "period": [
++            [
++              2,
++              1,
++              4
++            ]
++          ]
++        }
++      },
++      "grant": {
++        "W": 10000000,
++        "C": 10000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  },
++  {
++    "program": "10",
++    "id": "d-13",
++    "input": {
++      "data": {
++        "question": {
++          "d": 13,
++          "claim": "plus",
++          "x": 649,
++          "y": 180
++        },
++        "evidence": {
++          "a0": 3,
++          "period": [
++            [
++              3,
++              4,
++              1
++            ],
++            [
++              1,
++              3,
++              1
++            ],
++            [
++              2,
++              3,
++              1
++            ],
++            [
++              1,
++              4,
++              1
++            ],
++            [
++              3,
++              1,
++              6
++            ]
++          ]
++        }
++      },
++      "grant": {
++        "W": 10000000,
++        "C": 10000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  },
++  {
++    "program": "10",
++    "id": "d-61",
++    "input": {
++      "data": {
++        "question": {
++          "d": 61,
++          "claim": "plus",
++          "x": 1766319049,
++          "y": 226153980
++        },
++        "evidence": {
++          "a0": 7,
++          "period": [
++            [
++              7,
++              12,
++              1
++            ],
++            [
++              5,
++              3,
++              4
++            ],
++            [
++              7,
++              4,
++              3
++            ],
++            [
++              5,
++              9,
++              1
++            ],
++            [
++              4,
++              5,
++              2
++            ],
++            [
++              6,
++              5,
++              2
++            ],
++            [
++              4,
++              9,
++              1
++            ],
++            [
++              5,
++              4,
++              3
++            ],
++            [
++              7,
++              3,
++              4
++            ],
++            [
++              5,
++              12,
++              1
++            ],
++            [
++              7,
++              1,
++              14
++            ]
++          ]
++        }
++      },
++      "grant": {
++        "W": 10000000,
++        "C": 10000000
++      }
++    },
++    "expected": "yes",
++    "cohort": "primary"
++  }
++]
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/examples/08/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": "prime.0(⟨⟩)"
++    },
++    "paid": [
++      5734,
++      383
++    ],
++    "sha256": "d38891e8a01a7172f7d89279296051be638762f54839792ebc4e967118676102"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": "truth.0(⟨⟩)"
++    },
++    "paid": [
++      819,
++      61
++    ],
++    "sha256": "2715e6718fcc55a09de00d7c432217216097f91786bdc70c3223e019b8b614dc"
++  }
++]
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/examples/08/input-1.json
+@@ -0,0 +1,45 @@
++{
++  "data": {
++    "question": {
++      "n": 7,
++      "claim": "prime"
++    },
++    "evidence": {
++      "proof": {
++        "g": 3,
++        "factors": [
++          {
++            "q": 2,
++            "k": 1,
++            "t": 3,
++            "proof": {
++              "leaf": true
++            }
++          },
++          {
++            "q": 3,
++            "k": 1,
++            "t": 2,
++            "proof": {
++              "g": 2,
++              "factors": [
++                {
++                  "q": 2,
++                  "k": 1,
++                  "t": 1,
++                  "proof": {
++                    "leaf": true
++                  }
++                }
++              ]
++            }
++          }
++        ]
++      }
++    }
++  },
++  "grant": {
++    "W": 1000000,
++    "C": 1000000
++  }
++}
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/examples/08/input-2.json
+@@ -0,0 +1,45 @@
++{
++  "data": {
++    "question": {
++      "n": 7,
++      "claim": "prime"
++    },
++    "evidence": {
++      "proof": {
++        "g": 3,
++        "factors": [
++          {
++            "q": 2,
++            "k": 1,
++            "t": 2,
++            "proof": {
++              "leaf": true
++            }
++          },
++          {
++            "q": 3,
++            "k": 1,
++            "t": 2,
++            "proof": {
++              "g": 2,
++              "factors": [
++                {
++                  "q": 2,
++                  "k": 1,
++                  "t": 1,
++                  "proof": {
++                    "leaf": true
++                  }
++                }
++              ]
++            }
++          }
++        ]
++      }
++    }
++  },
++  "grant": {
++    "W": 1000000,
++    "C": 1000000
++  }
++}
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/examples/10/answers.json
+@@ -0,0 +1,24 @@
++[
++  {
++    "input": "input-1.json",
++    "ending": {
++      "result": "pell.0(⟨⟩)"
++    },
++    "paid": [
++      2355,
++      140
++    ],
++    "sha256": "1043e2f96fb1b131416307fcc51b69e27b3ffc58f9ae90f481787b6f51997031"
++  },
++  {
++    "input": "input-2.json",
++    "ending": {
++      "result": "truth.0(⟨⟩)"
++    },
++    "paid": [
++      2311,
++      136
++    ],
++    "sha256": "170120d9868d740f263a2c48f5dd40ebf5b78e2c8530819f7b7e79c28d944cbf"
++  }
++]
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/examples/10/input-1.json
+@@ -0,0 +1,24 @@
++{
++  "data": {
++    "question": {
++      "d": 2,
++      "claim": "plus",
++      "x": 3,
++      "y": 2
++    },
++    "evidence": {
++      "a0": 1,
++      "period": [
++        [
++          1,
++          1,
++          2
++        ]
++      ]
++    }
++  },
++  "grant": {
++    "W": 1000000,
++    "C": 1000000
++  }
++}
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/examples/10/input-2.json
+@@ -0,0 +1,24 @@
++{
++  "data": {
++    "question": {
++      "d": 2,
++      "claim": "plus",
++      "x": 17,
++      "y": 12
++    },
++    "evidence": {
++      "a0": 1,
++      "period": [
++        [
++          1,
++          1,
++          2
++        ]
++      ]
++    }
++  },
++  "grant": {
++    "W": 1000000,
++    "C": 1000000
++  }
++}
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/program-08.json
+@@ -0,0 +1,4218 @@
++{
++ "program": {
++  "entry": "check",
++  "definitions": {
++   "mul": {
++    "parameters": [
++     "a",
++     "b"
++    ],
++    "root": "n0",
++    "sites": {
++     "n0": [
++      "prim",
++      "mul",
++      [
