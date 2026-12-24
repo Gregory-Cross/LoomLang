@@ -1,0 +1,1 @@
+Independent visitor chose patch5 example15 [1,0,1], exact reader start SHA 4fa0852d5f219b3040f82da1a1d4c2ae3b7b0e527747f02327ea7ee848a37917. Page-only forecast truth.0, W306/C27; original visitor build blocked. Author supplement uses separately proven exact-source reference cache and POSIX shim, one ordinary paired run. Not independent page-only success and not source change.
