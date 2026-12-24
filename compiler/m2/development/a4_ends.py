@@ -12,6 +12,7 @@ were made once by the evaluator (reference/ocaml, by linux-quickstart.py), which
 calls-... call themselves in a sum without end, and their images have room for 64 open calls. The limit writes a stop, and exit 3 and `stack guard` on stderr say that it is the build's.
 calls-ordered has a stop at `hold` with the same cause ordered at just that call, so exit 0. In calls-late the order is for its `commit`, which never comes. Their streams are the
 evaluator's for the stop ordered there, with the start's own schedule in the lines.
+LATE has two more images of calls, in which the output or the storage fails once the limit's line is out. Exit 3 stays, and the reason must be that failure, not `stack guard`.
 The two quote bounds of a comparison need operands of about 2^61 digits, so no start here can meet them.
 a1_compare.py must know each of these messages as the end of an incomplete run.
 The twins are images with a fault in the message, in the order of the two checks or in the count. Each must be seen."""
@@ -93,6 +94,14 @@ TWINS = [
 ]
 
 
+RECORDS, PROJECT, FAULT = "m1_records.c", "    A1_WATCH(l,r,4);\n", '        r.fault=r.transport_stop?"record transport":r.resource;\n'
+LATE = [
+    ("the output fails after the limit's line", "record transport", [(RECORDS, "bool a1_transport(run *r,line *l) {\n", "static bool closed;\nbool a1_transport(run *r,line *l) {\n"),
+                                                                     (RECORDS, "BOOL ok=WriteFile(", "BOOL ok=!closed && WriteFile("), (RECORDS, PROJECT, PROJECT + "    closed=true;\n")]),
+    ("no storage after the limit's line", "record storage", [(RECORDS, PROJECT, PROJECT + "    l->failed=true;\n")]),
+]
+HIDES = ("m1_runtime.c", FAULT, FAULT.replace("r.fault=", "r.fault=r.cause==stack_guard?stack_guard:"))  # the twin of both
+
 # name, the left operand, exit, lines and SHA-256 for each observer, stderr. One digit past the limit is paid for and not formed, and a zero is no long number.
 REFERENCE = [
     ("limit-shl", "one", 4, {"ordinary": (3, "501b076782ee9b3f5d98f41c56101b547d87eaf05fd7fe50b1740a1d248e9ca3"), "linked-exact": (3, "88ea834fbf6fc0825a66dd6e07821740e1978d2820e7270ba4b7baeebb145653")},
@@ -159,10 +168,10 @@ def main():
     build, _ = a1_offer.workshop(args.folder)
 
     def one(job):
-        name, (document, limit), mode, observer, edits = job
-        program = build("%s, %s" % (name, observer), document, mode, [*edits, SMALL] if document["start"].startswith("account-") else edits)
+        name, (document, limit), mode, observer, edits, *late = job
+        program = build("%s, %s" % (name, observer), document, mode, [*edits, SMALL] if document["start"].startswith("account-") else [*edits, *(late[0] if late else [])])
         code, text, err, live = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(document), observer)[1])
-        due = KEPT[document["start"]][observer]
+        due = KEPT["calls-broken" if late else document["start"]][observer]
         words = "loom limit: %s\nm1 child: %s\n" % (limit, limit.split(" at ")[0]) if " at " in limit else "m1 child: %s\n" % limit if limit else ""
         got = [code, text.count("\n"), hashlib.sha256(text.encode("utf-8")).hexdigest()]
         same = got == due and err == words and live.get("blocks_allocated") == live.get("blocks_freed")
@@ -170,7 +179,10 @@ def main():
             same = same and all(a1_compare.diagnostic(err.replace("\n", "\r\n").encode("utf-8"), code, text.encode("utf-8"), {}).values())
         return dict(case="%s, %s, %s" % (name, mode, observer), ok=same != bool(edits), seen=got + [err])
     jobs = [(d["start"], (d, limit), m, o, []) for d, limit in STARTS for m in ("production", "development") for o in ("ordinary", "linked-exact")]
+    calls = next(d for d, _ in STARTS if d["start"] == "calls")
+    jobs += [(what, (calls, words), m, o, [], broken) for what, words, broken in LATE for m in ("production", "development") for o in ("ordinary", "linked-exact")]
     twins = [("twin: " + name, next(s for s in STARTS if s[0]["start"] == where), "production", "ordinary", [edit]) for name, edit, where in TWINS]
+    twins += [("twin: the limit hides that " + what, (calls, words), "production", "ordinary", [HIDES], broken) for what, words, broken in LATE]
     with ThreadPoolExecutor(3) as pool:
         rows = list(pool.map(one, jobs))
         if all(r["ok"] for r in rows):  # the twins edit the text that the rows have judged
