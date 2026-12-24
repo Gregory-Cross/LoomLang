@@ -1,7 +1,7 @@
 # Every priced row of a4-pair with every way in which its event can end. The first 552 documents have no document for the pairs below.
 # (tools/matrix.py counts them.) A stop or a refusal ends the run, so each pair needs a document of its own.
 MISSING = """
-add.natural before commit | add.wrong-kind paid work before hold commit | call.ordinary work before hold commit | case.form work construction before hold commit
+add.natural before commit | and.wrong-kind hold | add.wrong-kind paid work before hold commit | call.ordinary work before hold commit | case.form work construction before hold commit
 compare.different-width work construction before hold commit | compare.same-width work construction before hold commit | compare.wrong-kind paid work before hold commit
 divmod.funded before | divmod.wrong-kind before hold | get.inside work before hold commit | get.outside paid work before hold commit | get.wrong-kind paid work before hold commit
 length.tuple work construction before hold commit | length.wrong-kind work before hold commit | literal.read work before hold commit | local.read hold commit
@@ -15,7 +15,7 @@ SITES = {      # the smallest program whose site r is an event of this row; p is
     "call.ordinary": {"r": ["call", "f", ["a"]]}, "length.wrong-kind": {"r": ["length", "a"]}, "length.tuple": {"r": ["length", "t"], "t": ["literal", "t"], "a": None},
     "get.inside": {"r": ["get", "t", "o"], "t": ["literal", "t"], "o": ["literal", "o"], "a": None}, "get.outside": {"r": ["get", "t", "a"], "t": ["literal", "t"]},
     "get.wrong-kind": {"r": ["get", "a", "b"], "b": ["literal", "y"]}, "literal.read": {"r": ["literal", "y"], "a": None}, "local.read": {"r": ["local", "d.p"], "a": None}, "top.entry": {"r": ["local", "d.p"], "a": None}}
-for op in ("add", "sub", "compare", "divmod", "shl", "shr", "xor"): SITES[op + ".wrong-kind"] = {"r": ["prim", op, ["a", "t"]], "t": ["literal", "t"]}
+for op in ("add", "and", "sub", "compare", "divmod", "shl", "shr", "xor"): SITES[op + ".wrong-kind"] = {"r": ["prim", op, ["a", "t"]], "t": ["literal", "t"]}
 POOL = {"x": 5, "y": 2, "z": 6, "o": 1, "t": ["tuple", ["y", "z"]]}
 
 for part in MISSING.replace("\n", "|").split("|"):

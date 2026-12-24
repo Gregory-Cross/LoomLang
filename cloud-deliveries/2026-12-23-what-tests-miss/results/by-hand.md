@@ -12,6 +12,7 @@ Made by `tools/hand.py` from tables E3-b and E4-b. A sum a+b+R+T+γ is written i
 - **rule-that-never-fits**: 5 events at 1; c case 3+2 = 5, 2; x mul 3+2+5+32+22 = 64, 4. Paid 74, 6 of 74, 6. return, 15. Agrees
 - **row-add-natural-before**: 3 events at 1; r add 3+2+4+16+8 = 33, 3 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
 - **row-add-natural-commit**: 3 events at 1; r add 3+2+4+16+8 = 33, 3 (paid, then stopped). Paid 36, 3 of 36, 3. paid, then stopped. Agrees
+- **row-and-wrong-kind-hold**: 3 events at 1; r and.wrong-kind 3+1+1 = 5, 0 (stopped at hold). Paid 3, 0 of 8, 0. stopped at hold. Agrees
 - **row-add-wrong-kind-paid**: 3 events at 1; r add.wrong-kind 3+1+1 = 5, 0. Paid 8, 0 of 8, 0. return, option.0(⟨⟩). Agrees
 - **row-add-wrong-kind-work**: 3 events at 1; r add.wrong-kind 3+1+1 = 5, 0 (refused for work: 5 of 4). Paid 3, 0 of 7, 0. refused for work: 5 of 4. Agrees
 - **row-add-wrong-kind-before**: 3 events at 1; r add.wrong-kind 3+1+1 = 5, 0 (stopped before its quote). Paid 3, 0 of 1000000000, 1000000000. stopped before its quote. Agrees
@@ -135,6 +136,7 @@ Made by `tools/hand.py` from tables E3-b and E4-b. A sum a+b+R+T+γ is written i
 - **refuses-a-stop-in-no-definition**: refused, no price
 - **refuses-a-stop-at-no-site**: refused, no price
 - **refuses-a-stop-at-a-let**: refused, no price
+- **refuses-a-stop-at-another-entry**: refused, no price
 - **refuses-an-unknown-entry**: refused, no price
 - **refuses-a-mark-in-a-listed-choice**: refused, no price
 - **refuses-a-mark-in-a-mapped-choice**: refused, no price
@@ -273,4 +275,4 @@ Made by `tools/hand.py` from tables E3-b and E4-b. A sum a+b+R+T+γ is written i
 - **let-in-rule**: 5 events at 1; . Paid 5, 0 of 5, 0. return, 5. Agrees
 - **analysis-without-else-in-rule**: 5 events at 1; c case 3+2 = 5, 2. Paid 10, 2 of 10, 2. return, 5. Agrees
 
-142 agree, 0 differ, 128 have no price.
+143 agree, 0 differ, 129 have no price.

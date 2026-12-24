@@ -23,6 +23,7 @@ no("refuses-a-stop-at-visit-0", "a schedule at a visit 0 is a document error (E4
 no("refuses-a-stop-in-no-definition", "a schedule at a definition that isn't there (E4-e)", stop=(("e", "r", 1), "hold", "why"))
 no("refuses-a-stop-at-no-site", "a schedule at a site that isn't there (E4-e)", stop=(("d", "s", 1), "hold", "why"))
 no("refuses-a-stop-at-a-let", "a schedule at a site that has no event (E4-e)", stop=(("d", "r", 1), "hold", "why"), sites={"r": ["let", "a", "b"], "a": P, "b": ["local", "d.r"]})
+no("refuses-a-stop-at-another-entry", "a schedule at the entry of a definition that is called: only the program's entry has that event (E4-e)", stop=(("f", "entry", 1), "hold", "why"), sites=None, definitions={"d": main(r=["call", "f", ["a"]], a=P), "f": {"parameters": ["q"], "root": "s", "sites": {"s": ["local", "f.q"]}}})
 no("refuses-an-unknown-entry", "the entry names no definition (E4-a)", lambda d: at(d, "program", "entry", to="e"))
 no("refuses-a-mark-in-a-listed-choice", "a declared choice name with a mark of the printed form (E4-a)", lambda d: at(d, "declarations", to=[["a.b", 1]]))
 no("refuses-a-mark-in-a-mapped-choice", "the same with declarations as an object (E4-a)", lambda d: at(d, "declarations", to={"a(b": 1}))
