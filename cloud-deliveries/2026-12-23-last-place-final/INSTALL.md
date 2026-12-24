@@ -25,7 +25,7 @@ No line sends the output of Git through `>` or a pipe into a file: PowerShell 5.
 | `$BASE = git rev-parse HEAD; $BASE` | 40 characters. Write them down |
 | `$N = 'C:\LoomBuild\last-place'; New-Item -ItemType Directory $N \| Out-Null; $LASTEXITCODE` | no red line |
 | `git fetch origin claude/cloud-2026-12-23-last-place-final; $LASTEXITCODE` | `0` in the last line |
-| `git archive --format=zip -o "$N\d.zip" FETCH_HEAD cloud-deliveries/2026-12-23-last-place-final; $LASTEXITCODE` | `0` |
+| `git -c core.autocrlf=false archive --format=zip -o "$N\d.zip" FETCH_HEAD cloud-deliveries/2026-12-23-last-place-final; $LASTEXITCODE` | `0` |
 | `Expand-Archive "$N\d.zip" "$N\d"; $P = "$N\d\cloud-deliveries\2026-12-23-last-place-final"; (Get-ChildItem "$P\patches\*.patch").Count` | `7` |
 | `Get-Content "$P\patches\SHA256SUMS" \| ForEach-Object { $h, $f = $_ -split '\s+'; (Get-FileHash "$P\patches\$f" -Algorithm SHA256).Hash -eq $h }` | seven times `True` |
 | `$PAGE = '5-page-on-fourteen'` on the fourteen patches, `$PAGE = '5-page'` on the nine | nothing |
