@@ -40,6 +40,8 @@ For all programs of these definitions, admitted or not, unless it says otherwise
 
 - If a first convergent of √d satisfying p² = d·q² + 1 exists, then p and q are each least among positive integer solutions (`Pell.firstHit_minimal`). This proves neither existence nor a program result.
 
+On these rules rest the proofs about the shelf's programs 06, 07, 08, 09, 10, 11 and 13, in a folder of their own, [../E3-shelf](../E3-shelf/README.md). The checks below don't build it.
+
 ## What is only compared
 
 That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the stored reference answers (`checks/expected.jsonl`), put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document and cuts files into lines in several ways. The reader, the cutting and the printing are not proved. Proved is only that the reader replaces no byte of the line it is given (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the six programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems; it also finds the seven definitions of `Programs/Edges.lean` in the shelf's own document (`examples/09-shortest-walk/program.json`). The layout of that file is free; the order of its definitions is not, since a definition is looked for at its place.
