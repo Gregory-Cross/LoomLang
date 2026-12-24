@@ -1,36 +1,64 @@
 diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
-index e5e01071a4e24529773b379f57e0ea7f0014bc74..8e9b9583516b51b2f1d653de4969b1bd7bffc1e1 100644
+index e5e01071a4e24529773b379f57e0ea7f0014bc74..5184e5d96425019bbc3fd42242b221f3618316f2 100644
 --- a/reference/lean/E3-shelf/README.md
 +++ b/reference/lean/E3-shelf/README.md
 @@ -97,6 +97,8 @@ An allowance that covers the price gives this answer, exactly the price is paid,
  
  The statements that begin with a run hold for every allowance and every schedule. "Accepts" means that there is an exact price, not named: without a schedule, every allowance that covers it gives this answer, and with any other the run is refused. Without a schedule, the edition lets 06 and 08 in with exactly the inputs whose cases the program knows (`enters_double`, `enters_prime`), so with every question that has a right certificate (`enters_good`); it lets 09 and 10 in with all the inputs named above (`enters_finite`, `enters_noPath`, `enters_negative`, `enters_pell`), and 07, 11, 12, 13 and 14 with exactly the inputs whose cases they know (`enters_difference`, `enters_planar`, `enters_poly`, `enters_code`, `enters_table`).
  
-+**A program changed** (`Shelf/Carried.lean`). With other names, with its definitions in another order or with new ones, a program keeps its theorems and prices: `run_before` and `returns_after` in [../E3/LoomE3/Renamed.lean](../E3/LoomE3/Renamed.lean). Two examples: 01 under other names behind a new definition (`Carried.whole`), and 11 with its choice `planar` called `drawing` (`Carried.rotationRun`). Neither proves anything about the program a second time.
++**A program changed** ([checks/Carried.lean](checks/Carried.lean)). With other names, with its definitions in another order or with new ones, a program keeps its theorems and prices: `run_before` and `returns_after` in [../E3/LoomE3/Renamed.lean](../E3/LoomE3/Renamed.lean). Two examples: 01 under other names behind a new definition (`Carried.whole`), and 11 with its choice `planar` called `drawing` (`Carried.rotationRun`). Neither proves anything about the program a second time.
 +
  **A tool for any program** (`Shelf/Meaning.lean`). `P.value f vs` is what definition f of the program P returns on the values vs, or nothing. It satisfies the equation that the body of f writes down (`value_plain`, `value_ruled`). A run that returned a value, with whatever allowance, schedule and input, returned this one (`value_of_run`), and a program whose entry has a value returns it at some price (`returns_of_value`). So a proof about answers needs no steps and no prices, and right and wrong inputs are treated by one equation. The proofs about programs 08 to 13, and what 14 does on any input, are made this way; `Shelf/Loops.lean` has the lemmas on loops, comparisons and rows that 11 and 13 share. Not covered are formulas for prices, and runs that don't return: refused, interrupted, or stopped at a call that no rule matches. The equations alone don't say that a call never returns: where a definition calls itself, a proof must show itself that this comes to an end.
  
  ## The step that isn't in Lean
 diff --git a/reference/lean/E3-shelf/Shelf.lean b/reference/lean/E3-shelf/Shelf.lean
-index 657b84f08b992a161410c5097269fbef72083fd2..fbb5a54692e9d6bae80092b5da323bca53d511ed 100644
+index 657b84f08b992a161410c5097269fbef72083fd2..f1641952fcc8afb5577465f5ddf7d1e0941ed643 100644
 --- a/reference/lean/E3-shelf/Shelf.lean
 +++ b/reference/lean/E3-shelf/Shelf.lean
 @@ -9,3 +9,4 @@ import Shelf.Poly.Proved
  import Shelf.Table.Typed
  import Shelf.Pell.Any
  import Shelf.First
-+import Shelf.Carried
-diff --git a/reference/lean/E3-shelf/Shelf/Carried.lean b/reference/lean/E3-shelf/Shelf/Carried.lean
++import LoomE3.Renamed
+diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
+index bc122bb587c7b4cc2f4499d5f580611b5bccce4c..a69e8444d48a224ebd10c3d13313ab94f68e3f5d 100644
+--- a/reference/lean/E3-shelf/checks/Audit.lean
++++ b/reference/lean/E3-shelf/checks/Audit.lean
+@@ -28,6 +28,7 @@ def named : List Name := [
+   /- 14 -/ `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.whole_outside, `LoomE3.TableShelf.ordinaryReturned,
+     `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
+     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
++  /- a program changed -/ `LoomE3.run_before, `LoomE3.returns_after, `LoomE3.run_before_choice, `LoomE3.Renaming.runs_named,
+   /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
+     `LoomE3.Behaves.any_run]
+ 
+@@ -404,6 +405,14 @@ example (P : LoomE3.Program) (σ : Schedule) (x v : Value) (k : Pair) (o : Outco
+     P.value P.entry [x] = some v := value_of_run h hv
+ example (P : LoomE3.Program) (x v : Value) (h : P.value P.entry [x] = some v) : ∃ p, Returns P x v p := returns_of_value h
+ 
++/-! A program changed. `Alike` says: the entry of Q stands where that of P went, and body by body the two texts are equal once the names of all sites are taken away. -/
++example (P Q : LoomE3.Program) (place : Nat → Nat) (h : Alike { place } P Q) (σ : Schedule) (x v : Value) (k : Pair) (o : Outcome) (run : Runs Q σ x k o)
++    (ret : o.result = .returned v) : ∃ o', Runs P none x k o' ∧ o'.result = .returned v ∧ total o'.trace = total o.trace := run_before h run ret
++example (P Q : LoomE3.Program) (place : Nat → Nat) (h : Alike { place } P Q) (x v : Value) (p : Pair) (hp : Returns P x v p) : Returns Q x v p := returns_after h hp
++example (r : Renaming) (P Q : LoomE3.Program) : Alike r P Q ↔ Q.entry = (if P.entry < P.defs.length then r.place P.entry else Q.defs.length + P.entry) ∧
++    P.defs.map (fun d => some ((r.between P Q).body d.body)) =
++      (List.range P.defs.length).map fun f => (Q.defs[r.place f]?).map fun d => Renaming.noNames.body d.body := Iff.rfl
++
+ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
+   let p ← match Shelf10.loadShelf (← IO.FS.readFile s!"../../../examples/{file}/program.json") with
+     | .ok p => pure p
+diff --git a/reference/lean/E3-shelf/checks/Carried.lean b/reference/lean/E3-shelf/checks/Carried.lean
 new file mode 100644
-index 0000000000000000000000000000000000000000..f0e6f52aff1d342a08911d7e7cfae7823a00cf3a
+index 0000000000000000000000000000000000000000..084746d1d0f6f957ae63dc14a333135b02734e40
 --- /dev/null
-+++ b/reference/lean/E3-shelf/Shelf/Carried.lean
-@@ -0,0 +1,45 @@
++++ b/reference/lean/E3-shelf/checks/Carried.lean
+@@ -0,0 +1,46 @@
 +import LoomE3.Renamed
 +import Shelf.First
 +import Shelf.Planar.Proved
 +/-
 +Two programs of the shelf after a change, and their theorems carried over by `../../E3/LoomE3/Renamed.lean`: nothing about the program is proved a second time.
++checks/check.py runs this file after the audit. It isn't part of the library, so that a fault planted in a theorem is met by the guard and not by these examples.
 +-/
 +namespace LoomE3.Carried
 +
@@ -71,46 +99,26 @@ index 0000000000000000000000000000000000000000..f0e6f52aff1d342a08911d7e7cfae782
 +example : ¬ Alike { place := fun _ => 1 } First01.program ⟨[], [next, plusTwo], 0⟩ := fun h => absurd h.1 (by decide)
 +
 +end LoomE3.Carried
-diff --git a/reference/lean/E3-shelf/checks/Audit.lean b/reference/lean/E3-shelf/checks/Audit.lean
-index bc122bb587c7b4cc2f4499d5f580611b5bccce4c..a0c144537c6e2c8a2be44d2989ac0f0d61b13fe0 100644
---- a/reference/lean/E3-shelf/checks/Audit.lean
-+++ b/reference/lean/E3-shelf/checks/Audit.lean
-@@ -28,6 +28,7 @@ def named : List Name := [
-   /- 14 -/ `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.whole_outside, `LoomE3.TableShelf.ordinaryReturned,
-     `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
-     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
-+  /- a program changed -/ `LoomE3.run_before, `LoomE3.returns_after, `LoomE3.run_before_choice, `LoomE3.Renaming.runs_named, `LoomE3.Carried.whole, `LoomE3.Carried.rotationRun,
-   /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
-     `LoomE3.Behaves.any_run]
- 
-@@ -404,6 +405,14 @@ example (P : LoomE3.Program) (σ : Schedule) (x v : Value) (k : Pair) (o : Outco
-     P.value P.entry [x] = some v := value_of_run h hv
- example (P : LoomE3.Program) (x v : Value) (h : P.value P.entry [x] = some v) : ∃ p, Returns P x v p := returns_of_value h
- 
-+/-! A program changed. `Alike` says: the entry of Q stands where that of P went, and body by body the two texts are equal once the names of all sites are taken away. -/
-+example (P Q : LoomE3.Program) (place : Nat → Nat) (h : Alike { place } P Q) (σ : Schedule) (x v : Value) (k : Pair) (o : Outcome) (run : Runs Q σ x k o)
-+    (ret : o.result = .returned v) : ∃ o', Runs P none x k o' ∧ o'.result = .returned v ∧ total o'.trace = total o.trace := run_before h run ret
-+example (P Q : LoomE3.Program) (place : Nat → Nat) (h : Alike { place } P Q) (x v : Value) (p : Pair) (hp : Returns P x v p) : Returns Q x v p := returns_after h hp
-+example (r : Renaming) (P Q : LoomE3.Program) : Alike r P Q ↔ Q.entry = (if P.entry < P.defs.length then r.place P.entry else Q.defs.length + P.entry) ∧
-+    P.defs.map (fun d => some ((r.between P Q).body d.body)) =
-+      (List.range P.defs.length).map fun f => (Q.defs[r.place f]?).map fun d => Renaming.noNames.body d.body := Iff.rfl
-+
- def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
-   let p ← match Shelf10.loadShelf (← IO.FS.readFile s!"../../../examples/{file}/program.json") with
-     | .ok p => pure p
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index ebd71621baf34371158131af6eb34e502497a97b..d204ea99a921d8a89fb3be5b757ef0062ce9a559 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -50,6 +50,10 @@ def check(place, say=print, write=()):
+     say(f"audit: {'failed' if code else 'passed'}")
+     if code or any(f"program: {n} is that of the theorems" not in out for n in PROGRAMS) or "copies: " not in out:
+         return 1
++    code, out = run(["lake", "env", "lean", "checks/Carried.lean"], place)
++    say((out.strip()[-2000:] + "\n" if code or out.strip() else "") + f"theorems carried over to changed programs: {'failed' if code or out.strip() else 'passed'}")
++    if code or out.strip():
++        return 1
+     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+     code, out = run(["lake", "env", "leanchecker", *modules], place)
+     say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")
 diff --git a/reference/lean/E3-shelf/checks/fingerprints.txt b/reference/lean/E3-shelf/checks/fingerprints.txt
-index a1469b11dda034d0b56135b752c293e871712999..136d56919e36fff2047318c8869015f0b978c8c7 100644
+index a1469b11dda034d0b56135b752c293e871712999..27d030364ac71dbbc869324c96a505e5f5ad30db 100644
 --- a/reference/lean/E3-shelf/checks/fingerprints.txt
 +++ b/reference/lean/E3-shelf/checks/fingerprints.txt
-@@ -1,5 +1,7 @@
- leanprover/lean4:v4.34.0
- LoomE3.Behaves.any_run e4ca197a422b900f3b3c914de392f2e529a8f6f0f32fe342b6c479c2c3b5f228
-+LoomE3.Carried.rotationRun 9dc17eb23e0f404c85cfab1da8746c0f3360ee76dd50c478ca7ae205d99b17d9
-+LoomE3.Carried.whole e595672658a5ce935184af16b2ea91f08de7a403932deab0c2f7989c40a82bad
- LoomE3.First01.enters eb7554a86637dbc81cbccccf657c7e2ef92f589bae70087a629abe0c061bfce7
- LoomE3.First01.whole a147b265bc3d6694b901b7eeb36767caaf9a11c273bc1270da109cf66f693936
- LoomE3.First02.enters ac993d3fcb6e65828b91eb0c3c8f1c3088650363e891359fc5029ef0c0f0eff2
-@@ -12,6 +14,7 @@ LoomE3.First04.otherwise 9be094eb36658cbb791193056e240a4ccca4f8be43cf69ff4dc9e7c
+@@ -12,6 +12,7 @@ LoomE3.First04.otherwise 9be094eb36658cbb791193056e240a4ccca4f8be43cf69ff4dc9e7c
  LoomE3.First04.whole 8520a8950015618dc16874d2ffc6bad0b00775acbb64e33d47978d68510e1342
  LoomE3.First05.enters 835ed7544d9ad33faf18bf827c4fe7b5aa9dc3952e5308cc49fac3a4019cdfa4
  LoomE3.First05.whole 1dda907d84d2190b66a7e0a97cedd430cef94fdad0f9610e937246fdb4cbb697
@@ -118,7 +126,7 @@ index a1469b11dda034d0b56135b752c293e871712999..136d56919e36fff2047318c8869015f0
  LoomE3.ShelfCode.distanceRun f72e411a20201d4cdbe67445a086a001f4398dd7532270b99f69ccc38604d9a0
  LoomE3.ShelfCode.enters_code 04137f94778f9bfc06712b5d18e39cd65135ef9aae15029311a8fc4307aa9b61
  LoomE3.ShelfCode.least_pos 53d442e4175d5cc679b05ded5c309774d5f505d4491830fa353a9472e5005f0c
-@@ -63,7 +66,10 @@ LoomE3.TableShelf.store_then_look 0e0027557f345d172006d6b7713d1ab1d83525716f46d3
+@@ -63,7 +64,10 @@ LoomE3.TableShelf.store_then_look 0e0027557f345d172006d6b7713d1ab1d83525716f46d3
  LoomE3.TableShelf.typedAnyReturn 4b4af799cc55dc14ff998923d79af2c6c1a41634428b6d967ce86605efa1c28a
  LoomE3.TableShelf.typedReturns bb5e1e4f1bf83ca2fbf61cac73ccdc4f19f7bbfb5832bc1ec74859043442107a
  LoomE3.TableShelf.whole_outside 10433d44485db60488e2bf41ae94282e740b25d4ce85f2b5793adb682bb7df73
