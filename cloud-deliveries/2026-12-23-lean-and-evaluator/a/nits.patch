@@ -1,0 +1,622 @@
+diff --git a/reference/lean/E4/LoomE4/Steps.lean b/reference/lean/E4/LoomE4/Steps.lean
+index 29f93d1..7f5b13b 100644
+--- a/reference/lean/E4/LoomE4/Steps.lean
++++ b/reference/lean/E4/LoomE4/Steps.lean
+@@ -104,9 +104,10 @@ theorem sizePass_places {n k : Nat} (h : bits n ≤ k) : sizePass n k = (List.ra
+       rw [ite_eq_right no, ih (by omega), show k + 1 + 1 - bits n = (k + 1 - bits n) + 1 by omega, List.range'_concat, List.reverse_append]
+       simp; omega
+ 
+-/-- THEOREM (R + 1 steps are enough for `and`, `or` and `xor`, and all are used). R is the greatest width that the result can have. The size
+-pass goes from place R − 1 down to the leading place of the result, the emission over the places of the result from 0 up. Both together
+-have R + 1 places, whatever the digits are; the first ends where the result's width shows, and the second forms the result. -/
++/-- THEOREM (R + 1 steps are enough for `and`, `or` and `xor`, and all are used). R is the room that is paid for the result: min(a, b) or
++max(a, b). The result may be shorter, and for `xor` with a = b > 1 it always is. The size pass goes from place R − 1 down to the leading
++place of the result, the emission over the places of the result from 0 up. Both together have R + 1 places, whatever the digits are; the
++first ends where the result's width shows, and the second forms the result. -/
+ theorem bitwise_steps_enough (x y : Nat) :
+     let a := bits x
+     let b := bits y
+diff --git a/reference/lean/E4/OPERATIONS.md b/reference/lean/E4/OPERATIONS.md
+index 3a844a6..a4db55d 100644
+--- a/reference/lean/E4/OPERATIONS.md
++++ b/reference/lean/E4/OPERATIONS.md
+@@ -25,7 +25,7 @@ bits(n) is the width of n. L is the least number of width b: 0 for b = 1, else 2
+ 
+ The owner of Loom decided these on 2026-12-23. The page has them; this is how they stand here.
+ 
+-1. **`and`, `or`, `xor` cost R+1 steps,** R the greatest width of the result. `bitSteps` in `LoomE4/Price.lean`. `bitwise_steps_enough` proves that R+1 are enough.
++1. **`and`, `or`, `xor` cost R+1 steps,** R being the room for the result, as in the table. `bitSteps` in `LoomE4/Price.lean`. `bitwise_steps_enough` proves that R+1 are enough.
+ 2. **A division forms quotient, remainder, tuple, in this order.** `Effect.commit` and `Act.made` in `LoomE4/Names/Run.lean`. `division_event`: if m values were formed before, the quotient is value m+1, the remainder m+2 and the tuple m+3.
+ 3. **A division without room for its buffer ends the run as incomplete.** SOURCE compiler/m2/editions/E4/EDITION.md: "If there is no room, the hold is released and the run is incomplete, as at any lack of storage in E3-b."
+    This text doesn't model it. A run here has no machine, so no run is incomplete, and each of the theorems is about runs that meet no limit of a machine. An incomplete run isn't an end of its own beside those listed in README.md: it is a run whose record breaks off.
+diff --git a/reference/lean/E4/README.md b/reference/lean/E4/README.md
+index 2c0d4fd..280d0e9 100644
+--- a/reference/lean/E4/README.md
++++ b/reference/lean/E4/README.md
+@@ -34,7 +34,7 @@ Let the operands be x and y, of widths a and b, and let m be the larger width.
+ **Work** must be known before any digit of the operands is read. So it can depend only on what is stored beside the digits: the width, and for width 1 a note whether the number is 0 or 1. The note matters only for the divisor of a division. Work is a sum of four parts:
+ 
+ 1. a + b, the widths of the two operands;
+-2. R, room for the result: the greatest construction that is possible for operands of these widths;
++2. R, room for the result. It is never less than the construction. In most cases it is the greatest construction that is possible for operands of these widths; it is one more than that for `xor` of two numbers of the same width above 1, for a product with a factor of width 1, and for a 3-digit number divided by a 2-digit one;
+ 3. T, working space. A computation digit by digit has to remember some small numbers, for example the place that was reached. There is room for 4 of them, or for 8 in a product and a division, with p digits each. p is the width of 2(a + b + 2); for the two shifts it is a little different. A division with a ≥ b has also a *buffer* of b + 1 digits, for the part of x that is being divided. OPERATIONS.md has T for each operation;
+ 4. the number of steps of the usual method, digit by digit. The page of edition 4 fixes the method.
+ 
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index 925523e..9f22862 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -28,7 +28,7 @@ x and y are the operands, a and b their widths, m the larger width.
+ 10. **The bounds occur** (`andLo_attained` and the others whose names end in `_attained`, `Width`). For any two widths there are operands for which the lower bound is reached, and others for the upper one.
+ 11. **The construction of a division** (`divmod_cons`). It is 3 plus the widths of q and r if y > 0, and 3 if y = 0.
+ 12. **Which constructions a division can have, exactly** (`div_exact`, `DivisionRange`). Let a ≥ b ≥ 2. For x of width a and y of width b, the numbers 3 + width(q) + width(r) that occur are all the numbers from max(5, a − b + 4) to a + 4, with one exception: for a = 3 and b = 2 the number 7 doesn't occur. For b = 1, that is y = 1, the number is always a + 4. A division that is refused for work shows the two bounds max(5, a − b + 4) and a + 4, or a + 4 twice if b = 1. `divmod_attained`: both bounds occur, again with the exception of 7.
+-13. **R + 1 steps are enough for `and`, `or`, `xor`** (`bitwise_steps_enough`, `Steps`). Let R be the greatest width that the result can have, and let c be its width. Go down from place R − 1 to the first digit 1 of the result, or to place 0 if there is none; this way ends at place c − 1. Then go up through the places 0, …, c − 1. Both ways together visit R + 1 places. The digits on the second way, each times its power of two, add up to the result.
++13. **R + 1 steps are enough for `and`, `or`, `xor`** (`bitwise_steps_enough`, `Steps`). Let R be the room that is paid for the result: min(a, b) for `and`, m for `or` and `xor`. Let c be the width of the result. Go down from place R − 1 to the first digit 1 of the result, or to place 0 if there is none; this way ends at place c − 1. Then go up through the places 0, …, c − 1. Both ways together visit R + 1 places. The digits on the second way, each times its power of two, add up to the result.
+ 14. **R steps are enough for a division with a < b** (`short_steps_enough`, `Steps`). The steps: for each place of x from a − 1 down to 0, read this digit and write it as a digit of the remainder; write the digit 0 of the quotient; write the three parts of the pair. These are a + 4 = R steps, all different. The digits written for the remainder give x mod y, and x/y is 0. The number of steps is also the construction that is paid. The work is a + b + R + T + the number of steps, with the working space T of README.md.
+ 15. **Some left shifts are too dear, and this shows before the price is computed** (`shl_certified`, `Width`). Let W be the work that is left. If b ≥ width(W) + 2, then the price of the shift has more work than W.
+ 
+@@ -62,7 +62,7 @@ A run *holds* a value at some moment if a variable, an operand or an argument th
+ 
+ These theorems speak of a copy of edition 3's definitions, made by `Edition3/Text.lean`. `Edition3/Real.lean` checks that the copy is the original.
+ 
+-Edition 3 has 506 statements with proofs, small lemmas included. Here 484 of them stand in the same words and 22 in others; `checks/beside.txt` names the 22. Most of the 22 suppose, in edition 3, that an event makes at most one value. That had to be reworded here, since a division makes three.
++Edition 3 has 506 statements with proofs, small lemmas included. Here 484 of them stand in the same words and 22 in others; `checks/beside.txt` names them all, the 22 with the mark `other`. Most of the 22 suppose, in edition 3, that an event makes at most one value. That had to be reworded here, since a division makes three.
+ 
+ ## 7. Programs with proofs
+ 
+diff --git a/reference/lean/E4/checks/Beside.lean b/reference/lean/E4/checks/Beside.lean
+index 8d48120..1ffced9 100644
+--- a/reference/lean/E4/checks/Beside.lean
++++ b/reference/lean/E4/checks/Beside.lean
+@@ -5,7 +5,7 @@ import LoomE4
+ Check 8: the theorems of ../../E3 beside those of this folder, by name. First `lake build @loomE3/LoomE3`, then this file.
+ 
+ Each theorem that stands in a file of `LoomE3`, a condition in a structure counted as one, is one of three: here with the same statement, once `LoomE3` is read as `LoomE4`; here with
+-another statement; or not here. checks/beside.txt has the second and the third kind as they were when it was written. If edition 3 grows, its new
++another statement; or not here. checks/beside.txt names them all with their kind, as they were when it was written. If edition 3 grows, its new
+ theorems are told by name, and the check passes: this folder promises nothing about them. It fails if a theorem that was here with the
+ same statement isn't any more, for that is no growth. `BESIDE=write lake env lean checks/Beside.lean` writes the file anew.
+ -/
+@@ -29,7 +29,6 @@ partial def norm (env : Environment) (move : Name → Name) (e : Expr) : Expr :=
+ 
+ run_cmd do
+   let env ← getEnv
+-  let mut same := 0
+   let mut found : Array String := #[]
+   for (n, i) in env.constants.map₁.toList do
+     let .thmInfo t := i | continue
+@@ -37,16 +36,17 @@ run_cmd do
+     unless (`LoomE3).isPrefixOf name && (← findDeclarationRanges? n).isSome do continue
+     match env.find? (here name) with
+     | some (.thmInfo u) =>
+-      if norm env here t.type == norm env id (u.type.instantiateLevelParams u.levelParams (t.levelParams.map .param)) then same := same + 1
++      if norm env here t.type == norm env id (u.type.instantiateLevelParams u.levelParams (t.levelParams.map .param)) then found := found.push s!"same {name}"
+       else found := found.push s!"other {name}"
+     | _ => found := found.push s!"none {name}"
+   found := found.qsort (· < ·)
+-  if (← IO.getEnv "BESIDE") == some "write" then IO.FS.writeFile "checks/beside.txt" ("\n".intercalate (s!"same {same}" :: found.toList) ++ "\n")
++  if (← IO.getEnv "BESIDE") == some "write" then IO.FS.writeFile "checks/beside.txt" ("\n".intercalate found.toList ++ "\n")
+   let old ← IO.FS.lines "checks/beside.txt"
+-  let known := ((old[0]?.bind fun l => (l.drop 5).toNat?).getD 0)
+   let of (l : Array String) (k : String) := (l.filter (·.startsWith k)).toList.map fun s => (s.drop k.length).toString
+-  logInfo m!"theorems of edition 3: {same + found.size}. Here with the same statement: {same}"
++  logInfo m!"theorems of edition 3: {found.size}. Here with the same statement: {(of found "same ").length}"
+   logInfo m!"here with another statement: {(of found "other ").length}: {of found "other "}"
+   logInfo m!"without a counterpart here: {(of found "none ").length}: {of found "none "}"
+   logInfo m!"new since checks/beside.txt was written: {(found.filter (!old.contains ·)).toList}"
+-  if same < known || same < 300 then throwError "{known} theorems had the same statement here, now {same}"
++  -- by name, not by number: one that is lost isn't made up for by a new one
++  let lost := (of old "same ").filter fun n => !found.contains s!"same {n}"
++  unless lost.isEmpty && (of old "same ").length > 300 do throwError "no longer here with the same statement: {lost}"
+diff --git a/reference/lean/E4/checks/beside.txt b/reference/lean/E4/checks/beside.txt
+index 16c3a80..4d2ccb4 100644
+--- a/reference/lean/E4/checks/beside.txt
++++ b/reference/lean/E4/checks/beside.txt
+@@ -1,4 +1,3 @@
+-same 484
+ other LoomE3.Names.Books.kth
+ other LoomE3.Names.Books.number
+ other LoomE3.Names.Books.priced
+@@ -21,3 +20,487 @@ other LoomE3.Names.plan_forms
+ other LoomE3.Names.plan_go
+ other LoomE3.Names.prim_forms
+ other LoomE3.quote_range
++same LoomE3.Behaves.one_construction_less
++same LoomE3.Behaves.one_work_less
++same LoomE3.Behaves.price
++same LoomE3.Behaves.unique
++same LoomE3.Computes.cast
++same LoomE3.Computes.unique
++same LoomE3.Decode.documentOfBytes_ok
++same LoomE3.Edges.Edge.good_iff
++same LoomE3.Edges.Has.edgeValid
++same LoomE3.Edges.Has.edgesValid
++same LoomE3.Edges.Has.eq
++same LoomE3.Edges.Has.le
++same LoomE3.Edges.Has.natok
++same LoomE3.Edges.Has.signed
++same LoomE3.Edges.Has.vertex
++same LoomE3.Edges.admitted
++same LoomE3.Edges.check_computes
++same LoomE3.Edges.computes_both
++same LoomE3.Edges.computes_last
++same LoomE3.Edges.computes_len_tuple
++same LoomE3.Edges.correct
++same LoomE3.Edges.edgeValid_computes
++same LoomE3.Edges.edgesValid_computes
++same LoomE3.Edges.enters
++same LoomE3.Edges.eq_computes
++same LoomE3.Edges.last
++same LoomE3.Edges.le_computes
++same LoomE3.Edges.natok_computes
++same LoomE3.Edges.program_has
++same LoomE3.Edges.refused_at_edge
++same LoomE3.Edges.refused_at_last
++same LoomE3.Edges.signed_computes
++same LoomE3.Edges.solves
++same LoomE3.Edges.test_computes
++same LoomE3.Edges.turn
++same LoomE3.Edges.vertex_computes
++same LoomE3.Gcd.admitted
++same LoomE3.Gcd.computes
++same LoomE3.Gcd.correct
++same LoomE3.Gcd.orderOf_eq
++same LoomE3.Gcd.orderOf_gt
++same LoomE3.Gcd.orderOf_lt
++same LoomE3.Gcd.solves
++same LoomE3.Names.Books.cost
++same LoomE3.Names.Books.held
++same LoomE3.Names.Books.numbered
++same LoomE3.Names.Books.ok
++same LoomE3.Names.Catalogue.eraseAll_dressAll
++same LoomE3.Names.Catalogue.erase_dress
++same LoomE3.Names.Catalogue.good_sound
++same LoomE3.Names.Catalogue.names_dress
++same LoomE3.Names.Catalogue.names_dressAll
++same LoomE3.Names.Closed.case
++same LoomE3.Names.Closed.empty
++same LoomE3.Names.Closed.none
++same LoomE3.Names.Closed.tuple
++same LoomE3.Names.Example.good
++same LoomE3.Names.Example.old_name_returns
++same LoomE3.Names.Example.old_needs_the_dead
++same LoomE3.Names.Good.empty
++same LoomE3.Names.Good.input
++same LoomE3.Names.Good.literals
++same LoomE3.Names.Good.none
++same LoomE3.Names.Good.oneKey
++same LoomE3.Names.Good.oneName
++same LoomE3.Names.InAll.mono
++same LoomE3.Names.InAll.part
++same LoomE3.Names.Made.mono
++same LoomE3.Names.Moment.books
++same LoomE3.Names.NConfig.OK.held
++same LoomE3.Names.NControl.OK.mono
++same LoomE3.Names.NControl.rename_congr
++same LoomE3.Names.NFrame.OK.mono
++same LoomE3.Names.NFrame.rename_congr
++same LoomE3.Names.NValue.In.mono
++same LoomE3.Names.NValue.In.part
++same LoomE3.Names.NValue.In.top
++same LoomE3.Names.NValue.erase_rename
++same LoomE3.Names.NValue.name_rename
++same LoomE3.Names.NValue.rename_congr
++same LoomE3.Names.NValue.self_mem_parts
++same LoomE3.Names.NewInv.below
++same LoomE3.Names.NewInv.doc
++same LoomE3.Names.NewInv.held
++same LoomE3.Names.NewInv.oneKey
++same LoomE3.Names.OldInv.below
++same LoomE3.Names.OldInv.doc
++same LoomE3.Names.OldInv.held
++same LoomE3.Names.OldInv.oneKey
++same LoomE3.Names.OldInv.oneName
++same LoomE3.Names.Shape.erase_named
++same LoomE3.Names.Shape.erase_rename
++same LoomE3.Names.Shape.key_rename
++same LoomE3.Names.Shape.name_named
++same LoomE3.Names.Shape.named_rename
++same LoomE3.Names.add_base
++same LoomE3.Names.add_formed_below
++same LoomE3.Names.after_keeps
++same LoomE3.Names.after_run
++same LoomE3.Names.after_toOld
++same LoomE3.Names.among_closed
++same LoomE3.Names.among_dress
++same LoomE3.Names.among_named
++same LoomE3.Names.analyse_erase
++same LoomE3.Names.analyse_rename
++same LoomE3.Names.any_two_rules
++same LoomE3.Names.back_base
++same LoomE3.Names.back_name_doc
++same LoomE3.Names.below_cons
++same LoomE3.Names.below_doc
++same LoomE3.Names.below_mono
++same LoomE3.Names.books_after
++same LoomE3.Names.books_end
++same LoomE3.Names.books_run
++same LoomE3.Names.books_start
++same LoomE3.Names.books_step
++same LoomE3.Names.choose_ok
++same LoomE3.Names.choose_rename
++same LoomE3.Names.commit_erase
++same LoomE3.Names.core_decides
++same LoomE3.Names.counted_run
++same LoomE3.Names.dead_at_end
++same LoomE3.Names.dead_ok
++same LoomE3.Names.dead_stays_dead
++same LoomE3.Names.dead_step
++same LoomE3.Names.down_get
++same LoomE3.Names.dressAll_rename
++same LoomE3.Names.dress_rename
++same LoomE3.Names.effect_chose
++same LoomE3.Names.effect_erase
++same LoomE3.Names.effect_rename
++same LoomE3.Names.eraseAll_eq
++same LoomE3.Names.eraseAll_rename
++same LoomE3.Names.event_erase
++same LoomE3.Names.event_rename
++same LoomE3.Names.event_silent
++same LoomE3.Names.firstMatch_erase
++same LoomE3.Names.firstMatch_ok
++same LoomE3.Names.firstMatch_rename
++same LoomE3.Names.fitHead_erase
++same LoomE3.Names.fitHead_ok
++same LoomE3.Names.fitHead_rename
++same LoomE3.Names.fit_erase
++same LoomE3.Names.fit_ok
++same LoomE3.Names.fit_rename
++same LoomE3.Names.form_rename
++same LoomE3.Names.fresh_start
++same LoomE3.Names.fresh_step
++same LoomE3.Names.getEffect_erase
++same LoomE3.Names.getEffect_rename
++same LoomE3.Names.held_cost_paid
++same LoomE3.Names.inAllB_iff
++same LoomE3.Names.inAll_iff
++same LoomE3.Names.inB_iff
++same LoomE3.Names.in_closed
++same LoomE3.Names.in_named
++same LoomE3.Names.keys_doc
++same LoomE3.Names.ledger_congr
++same LoomE3.Names.lengthEffect_erase
++same LoomE3.Names.lengthEffect_rename
++same LoomE3.Names.litsArms_find
++same LoomE3.Names.lookup_mem
++same LoomE3.Names.lookup_not_mem
++same LoomE3.Names.made_closed
++same LoomE3.Names.made_dress
++same LoomE3.Names.made_dress.parts_names
++same LoomE3.Names.made_dress.parts_namesAll
++same LoomE3.Names.made_named
++same LoomE3.Names.map_erase_rename
++same LoomE3.Names.map_rename_congr
++same LoomE3.Names.mem_down
++same LoomE3.Names.mem_namesAll
++same LoomE3.Names.mem_partsAll
++same LoomE3.Names.name_mem
++same LoomE3.Names.newRun_erase
++same LoomE3.Names.new_end
++same LoomE3.Names.new_start
++same LoomE3.Names.new_step
++same LoomE3.Names.nodup_map_inj
++same LoomE3.Names.not_formed_doc
++same LoomE3.Names.npay_go
++same LoomE3.Names.nrun_go
++same LoomE3.Names.nrun_stop
++same LoomE3.Names.nstart_erase
++same LoomE3.Names.nstep_go
++same LoomE3.Names.oldRun_erase
++same LoomE3.Names.old_names_are_contents
++same LoomE3.Names.old_step
++same LoomE3.Names.oneKey_cons
++same LoomE3.Names.one_name_one_value
++same LoomE3.Names.paidC_end
++same LoomE3.Names.paidC_state
++same LoomE3.Names.pay_erase
++same LoomE3.Names.plan_chose
++same LoomE3.Names.plan_erase
++same LoomE3.Names.plan_ok
++same LoomE3.Names.plan_operands
++same LoomE3.Names.plan_rename
++same LoomE3.Names.primEffect_erase
++same LoomE3.Names.primEffect_rename
++same LoomE3.Names.renameAll_congr
++same LoomE3.Names.renameAll_eq
++same LoomE3.Names.run_erase
++same LoomE3.Names.run_toOld
++same LoomE3.Names.same_content
++same LoomE3.Names.same_contents
++same LoomE3.Names.same_name
++same LoomE3.Names.same_names
++same LoomE3.Names.same_state_after
++same LoomE3.Names.stack_rename_congr
++same LoomE3.Names.start_toOld
++same LoomE3.Names.step_core
++same LoomE3.Names.step_erase
++same LoomE3.Names.step_toOld
++same LoomE3.Names.sum_le_of_subset
++same LoomE3.Names.translation_gives_old_record
++same LoomE3.Names.translation_gives_old_table
++same LoomE3.Names.two_ways_one_run
++same LoomE3.Names.visits_cons
++same LoomE3.Op.event_ok
++same LoomE3.Op.event_priced
++same LoomE3.Op.event_range
++same LoomE3.Op.event_work
++same LoomE3.Op.priced_range
++same LoomE3.Op.priced_work
++same LoomE3.Pair.add_C
++same LoomE3.Pair.add_W
++same LoomE3.Pair.add_assoc'
++same LoomE3.Pair.add_comm'
++same LoomE3.Pair.exists_add
++same LoomE3.Pair.ext'
++same LoomE3.Pair.le_def
++same LoomE3.Pair.le_sup_left
++same LoomE3.Pair.le_sup_right
++same LoomE3.Pair.split
++same LoomE3.Parity.admitted
++same LoomE3.Parity.bodyPrice_posC
++same LoomE3.Parity.computes
++same LoomE3.Parity.constructionShort
++same LoomE3.Parity.construction_closed
++same LoomE3.Parity.correct
++same LoomE3.Parity.enters
++same LoomE3.Parity.fullPrice_posC
++same LoomE3.Parity.fullPrice_posW
++same LoomE3.Parity.fullPrice_sum
++same LoomE3.Parity.mod_step
++same LoomE3.Parity.not_a_number
++same LoomE3.Parity.solves
++same LoomE3.Parity.sum_visitCons
++same LoomE3.Parity.table
++same LoomE3.Parity.testPrice_C
++same LoomE3.Parity.visit_price
++same LoomE3.Parity.whole
++same LoomE3.Parity.workShort
++same LoomE3.Parity.work_bound
++same LoomE3.ParityWrong.correct_of_solves
++same LoomE3.ParityWrong.dear_fails
++same LoomE3.ParityWrong.dear_run
++same LoomE3.ParityWrong.right
++same LoomE3.ParityWrong.variant_right
++same LoomE3.ParityWrong.wrongBase_fails
++same LoomE3.ParityWrong.wrongBase_run
++same LoomE3.ParityWrong.wrongReturn_fails
++same LoomE3.ParityWrong.wrongReturn_run
++same LoomE3.ParityWrong.wrongStep_fails
++same LoomE3.ParityWrong.wrongStep_run
++same LoomE3.Passes.computes
++same LoomE3.Passes.one_price
++same LoomE3.Passes.price_le
++same LoomE3.Passes.trans
++same LoomE3.Pattern.fit_ok
++same LoomE3.Reach.trans
++same LoomE3.Returns.unique
++same LoomE3.Row.mem_ifRefused
++same LoomE3.Search.admitted
++same LoomE3.Search.computes
++same LoomE3.Search.correct
++same LoomE3.Search.encode_ok
++same LoomE3.Search.fails_on_a_number
++same LoomE3.Search.fails_whole
++same LoomE3.Search.firstFrom_eq
++same LoomE3.Search.solves
++same LoomE3.Site.size_pos
++same LoomE3.Solves.any_run
++same LoomE3.Sum.admitted
++same LoomE3.Sum.computes
++same LoomE3.Sum.correct
++same LoomE3.Sum.solves
++same LoomE3.Sum.two_sumTo
++same LoomE3.TupleSum.admitted
++same LoomE3.TupleSum.any_tuple
++same LoomE3.TupleSum.bits_one
++same LoomE3.TupleSum.constructionShort
++same LoomE3.TupleSum.correct
++same LoomE3.TupleSum.enters
++same LoomE3.TupleSum.foldl_nats
++same LoomE3.TupleSum.foldl_none
++same LoomE3.TupleSum.fullPrice_posC
++same LoomE3.TupleSum.goPrice_le
++same LoomE3.TupleSum.go_computes
++same LoomE3.TupleSum.nextPrice_le
++same LoomE3.TupleSum.not_a_tuple
++same LoomE3.TupleSum.not_all_numbers
++same LoomE3.TupleSum.plus_none_left
++same LoomE3.TupleSum.price_bound
++same LoomE3.TupleSum.solves
++same LoomE3.TupleSum.testPrice_le
++same LoomE3.TupleSum.workShort
++same LoomE3.TupleSumLoop.call_forgotten
++same LoomE3.TupleSumLoop.go_computes
++same LoomE3.TupleSumLoop.head
++same LoomE3.TupleSumLoop.last
++same LoomE3.TupleSumLoop.noStep_endless
++same LoomE3.TupleSumLoop.price_is_sum
++same LoomE3.TupleSumLoop.refused_in_round
++same LoomE3.TupleSumLoop.round_price
++same LoomE3.TupleSumLoop.soFar_succ
++same LoomE3.TupleSumLoop.stuck_turn
++same LoomE3.TupleSumLoop.sum_is_no_loop
++same LoomE3.TupleSumLoop.turn
++same LoomE3.TupleSumWrong.noStep_fails
++same LoomE3.TupleSumWrong.pastEnd_fails
++same LoomE3.TupleSumWrong.pastEnd_run
++same LoomE3.TupleSumWrong.right
++same LoomE3.TupleSumWrong.skipsFirst_fails
++same LoomE3.TupleSumWrong.skipsFirst_run
++same LoomE3.TupleSumWrong.variant_right
++same LoomE3.Value.allOk_append
++same LoomE3.Value.allOk_iff
++same LoomE3.Value.none_ok
++same LoomE3.account
++same LoomE3.addHi_attained
++same LoomE3.addLo_attained
++same LoomE3.add_range
++same LoomE3.admitted_never_malformed
++same LoomE3.analyse_ok
++same LoomE3.behaves_iff
++same LoomE3.behaves_of_finished
++same LoomE3.behaves_of_price
++same LoomE3.bits_double
++same LoomE3.bits_eq
++same LoomE3.bits_mono
++same LoomE3.bits_ones
++same LoomE3.bits_pos
++same LoomE3.bits_two_pow
++same LoomE3.callOk_iff
++same LoomE3.compareQuote_cons
++same LoomE3.compare_width
++same LoomE3.computes_add
++same LoomE3.computes_call
++same LoomE3.computes_call_ruled
++same LoomE3.computes_cas
++same LoomE3.computes_caseOf
++same LoomE3.computes_caseOf_outside
++same LoomE3.computes_compare
++same LoomE3.computes_get
++same LoomE3.computes_get_inside
++same LoomE3.computes_get_outside
++same LoomE3.computes_len
++same LoomE3.computes_let
++same LoomE3.computes_lit
++same LoomE3.computes_loc
++same LoomE3.computes_prim
++same LoomE3.computes_sub
++same LoomE3.computes_tup
++same LoomE3.cut_after
++same LoomE3.cut_axis
++same LoomE3.cut_iff_short
++same LoomE3.cut_on_the_way
++same LoomE3.cut_step
++same LoomE3.cut_step_axis
++same LoomE3.endless
++same LoomE3.ends_account
++same LoomE3.ends_iff
++same LoomE3.ends_run
++same LoomE3.ends_trace
++same LoomE3.ends_up
++same LoomE3.event_range
++same LoomE3.events_comparable
++same LoomE3.events_grow
++same LoomE3.exact_allowance
++same LoomE3.exists_solves_iff
++same LoomE3.fails_body
++same LoomE3.fails_body_ruled
++same LoomE3.fails_branch
++same LoomE3.fails_call
++same LoomE3.fails_child
++same LoomE3.fails_let_left
++same LoomE3.fails_let_right
++same LoomE3.fails_subject
++same LoomE3.findArm_ok
++same LoomE3.findArm_size
++same LoomE3.finished_enters_body
++same LoomE3.finished_not_cut
++same LoomE3.finished_stop_bal
++same LoomE3.finishes_iff
++same LoomE3.finishes_iff_covers
++same LoomE3.firstMatch_ok
++same LoomE3.firstMatch_size
++same LoomE3.first_unpaid
++same LoomE3.fitHead_ok
++same LoomE3.getEvent_ok
++same LoomE3.get_route_hidden
++same LoomE3.larger_allowance
++same LoomE3.lengthEvent_ok
++same LoomE3.loop
++same LoomE3.loop_cut
++same LoomE3.loop_cut_last
++same LoomE3.lt_bits_of_two_pow_le
++same LoomE3.lt_two_pow_bits
++same LoomE3.lt_two_pow_iff_bits_le
++same LoomE3.move_smaller
++same LoomE3.not_returns_of_cut
++same LoomE3.obtains_cons
++same LoomE3.obtains_event
++same LoomE3.obtains_nil
++same LoomE3.obtains_one
++same LoomE3.obtains_two
++same LoomE3.orderOf_eq
++same LoomE3.orderOf_gt
++same LoomE3.orderOf_lt
++same LoomE3.orderOf_ok
++same LoomE3.passes_call
++same LoomE3.passes_call_ruled
++same LoomE3.passes_caseOf
++same LoomE3.passes_let
++same LoomE3.pay_go
++same LoomE3.plan_ok
++same LoomE3.plan_range
++same LoomE3.plan_work
++same LoomE3.price_independent
++same LoomE3.price_unique
++same LoomE3.price_work_pos
++same LoomE3.primEvent_ok
++same LoomE3.program_endless
++same LoomE3.program_fails
++same LoomE3.program_fails_whole
++same LoomE3.program_loop_cut
++same LoomE3.program_returns
++same LoomE3.program_returns_whole
++same LoomE3.reach_account
++same LoomE3.reach_bal_le
++same LoomE3.reach_down
++same LoomE3.reach_move
++same LoomE3.reach_or_cut
++same LoomE3.reach_paid
++same LoomE3.reach_trace
++same LoomE3.reach_up
++same LoomE3.refused_agrees
++same LoomE3.refused_below_price
++same LoomE3.returns_of_computed
++same LoomE3.returns_of_price
++same LoomE3.runFor_ends
++same LoomE3.run_exactly_one
++same LoomE3.run_go
++same LoomE3.run_ok
++same LoomE3.run_reach
++same LoomE3.run_stop
++same LoomE3.runs_iff
++same LoomE3.runs_iff_body
++same LoomE3.runs_unique
++same LoomE3.runs_without_schedule
++same LoomE3.step_account_go
++same LoomE3.step_account_stop
++same LoomE3.step_bal_le
++same LoomE3.step_down
++same LoomE3.step_down_go
++same LoomE3.step_down_halt
++same LoomE3.step_trace_go
++same LoomE3.step_trace_stop
++same LoomE3.step_up_go
++same LoomE3.step_up_stop
++same LoomE3.subHi_attained
++same LoomE3.subLo_attained
++same LoomE3.sub_range
++same LoomE3.sumFrom1_le
++same LoomE3.sum_bits
++same LoomE3.todoSize_le
++same LoomE3.total_append_le
++same LoomE3.turns
++same LoomE3.two_pow_le
++same LoomE3.upTo_work
++same LoomE3.way_in
++same LoomE3.which_turn
+diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
+index 60740fd..433863d 100644
+--- a/reference/lean/E4/checks/faults.py
++++ b/reference/lean/E4/checks/faults.py
+@@ -71,6 +71,10 @@ FAULTS = [                                                     # check, title, f
+     ("later", "div is read as a product", "LoomE4/Decode.lean", '("divmod", .divmod)]', '("divmod", .divmod), ("div", .mul)]'),
+     ("build", "two old rows become one in the map", "LoomE4/Edition3/Same.lean", "| .getInside => .getInside", "| .getInside => .getOutside"),
+     ("Beside", "a borrowed theorem arrives under another name", "LoomE4/Refused.lean", "Refused.lean\"", "Refused.lean\" reading \"theorem refused_below_price\" as \"theorem refused_below_a_price\""),
++    ("Beside", "a borrowed theorem is lost while a new one of edition 3 has its counterpart, so that the number stays", "LoomE4/Refused.lean", "Refused.lean\"", "Refused.lean\" reading \"theorem refused_below_price\" as \"theorem refused_below_a_price\"",
++     "../E3/LoomE3/Extra.lean", None, "import LoomE3.Value\ntheorem LoomE3.extra : True := trivial\n", "../E3/LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Extra\nimport LoomE3.Checks\n",
++     "LoomE4/Steps.lean", "namespace LoomE4\n", "namespace LoomE4\ntheorem extra : True := trivial\n"),
++    ("build", "a proof runs compiled code, under a word that the search for words doesn't know", "LoomE4/Width.lean", "theorem bits_zero : bits 0 = 1 := by decide", "theorem bits_zero : bits 0 = 1 := by decide +native"),
+     ("Statements", "a theorem gets a condition that every use fills in by itself", "LoomE4/Digits.lean", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) : n = m", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) (_ : n + 0 = n := rfl) : n = m"),
+     ("later", "a left shift without construction writes its result first", "LoomE4/Names/Run.lean", "@[csimp] theorem nstep_eq_lazy", "theorem nstep_eq_lazy"),
+ ]

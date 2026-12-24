@@ -1,0 +1,4 @@
+S=$1; k=$2; export POWERSHELL_TELEMETRY_OPTOUT=1; rm -rf $S/rr-$k $S/rw-$k $S/pub-$k; git init -q $S/pub-$k; mkdir -p $S/pub-$k/cloud-deliveries/2026-12-23-lean-and-evaluator; cp -r $S/b $S/pub-$k/cloud-deliveries/2026-12-23-lean-and-evaluator/; cd $S/pub-$k; git config user.name Claude; git config user.email noreply@anthropic.com; git add -A; git commit -qm x; git branch -M claude/cloud-2026-12-23-lean-and-evaluator
+git clone -q $S/tr/$([ $k = main ] && echo t0 || echo e0) $S/rr-$k; cd $S/rr-$k; git checkout -q -B main; git config user.name Claude; git config user.email noreply@anthropic.com; git remote add pkg $S/pub-$k; python3 $S/w/reh.py $S/b/INSTALL.md $S/w/reh-$k.ps1 $k $S/rw-$k
+export GIT_AUTHOR_NAME=Claude GIT_AUTHOR_EMAIL=noreply@anthropic.com GIT_COMMITTER_NAME=Claude GIT_COMMITTER_EMAIL=noreply@anthropic.com
+$S/pw/pwsh -NoProfile -File $S/w/reh-$k.ps1 > $S/log/reh-$k.txt 2>&1; echo DONE >> $S/log/reh-$k.txt
