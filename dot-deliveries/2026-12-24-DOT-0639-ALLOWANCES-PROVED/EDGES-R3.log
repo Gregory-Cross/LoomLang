@@ -1,0 +1,67 @@
+ColourEdges639.lean:39:93: error: unsolved goals
+n : Nat
+rs cs : List Nat
+hL : rs.length = n
+hR : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+hC : cs.length = n
+hW : ∀ (c : Nat), c ∈ cs → c ≤ max 5 n
+hp : ∀ (i j : Nat), i < n → j < n → bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0
+I : Nat
+hi✝ : I < n
+j : Nat
+ih :
+  j ≤ n →
+    Bound program (Control.transfer 7 [graphVal rs, graphVal cs, Value.nat I, Value.nat j]) (Value.nat 1)
+      (edgesBill n j)
+hj : j + 1 ≤ n
+hj' : j < n
+he1 : rawEd (graphVal rs) (Value.nat I) (Value.nat j) = Value.nat (if bit rs I j = true then 1 else 0)
+hgI : (getEvent (graphVal cs) (Value.nat I)).snd = Value.nat (cs.getD I 0)
+hgj : (getEvent (graphVal cs) (Value.nat j)).snd = Value.nat (cs.getD j 0)
+hq : edgesCode (graphVal rs) (graphVal cs) I j = 1
+hwI : bits (cs[I]?.getD 0) ≤ bits (max 5 n)
+hwj : bits (cs[j]?.getD 0) ≤ bits (max 5 n)
+i : Nat
+hi : i < n
+⊢ (getEvent (graphVal cs) (Value.nat i)).fst.price ≤ nKTariffs n Tag.get
+ColourEdges639.lean:40:13: error(lean.unknownIdentifier): Unknown identifier `i`
+ColourEdges639.lean:41:56: error(lean.unknownIdentifier): Unknown identifier `i`
+ColourEdges639.lean:41:93: error(lean.unknownIdentifier): Unknown identifier `i`
+ColourEdges639.lean:42:15: error: unsolved goals
+n : Nat
+rs cs : List Nat
+hL : rs.length = n
+hR : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+hC : cs.length = n
+hW : ∀ (c : Nat), c ∈ cs → c ≤ max 5 n
+hp : ∀ (i j : Nat), i < n → j < n → bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0
+I : Nat
+hi : I < n
+j : Nat
+ih :
+  j ≤ n →
+    Bound program (Control.transfer 7 [graphVal rs, graphVal cs, Value.nat I, Value.nat j]) (Value.nat 1)
+      (edgesBill n j)
+hj : j + 1 ≤ n
+hj' : j < n
+he1 : rawEd (graphVal rs) (Value.nat I) (Value.nat j) = Value.nat (if bit rs I j = true then 1 else 0)
+hgI : (getEvent (graphVal cs) (Value.nat I)).snd = Value.nat (cs.getD I 0)
+hgj : (getEvent (graphVal cs) (Value.nat j)).snd = Value.nat (cs.getD j 0)
+hq : edgesCode (graphVal rs) (graphVal cs) I j = 1
+hwI : bits (cs[I]?.getD 0) ≤ bits (max 5 n)
+hwj : bits (cs[j]?.getD 0) ≤ bits (max 5 n)
+hget : ∀ (i : Nat), i < n → (getEvent (graphVal cs) (Value.nat i)).fst.price ≤ nKTariffs n Tag.get
+hidx : sorry < (List.map Value.nat cs).length
+hb :
+  (getEvent (Value.tuple (List.map Value.nat cs)) (Value.nat sorry)).fst.work ≤ 2 + bits (max 5 n) ∧
+    (getEvent (Value.tuple (List.map Value.nat cs)) (Value.nat sorry)).fst.cons = 0
+⊢ Priced program
+      (Control.transfer 7
+        [Value.tuple (List.map Value.nat rs), Value.tuple (List.map Value.nat cs), Value.nat I, Value.nat (j + 1)])
+      (Value.nat 1) (sorry ()) ∧
+    sorry () ≤ edgesBill n (j + 1)
+ColourEdges639.lean:43:3: error: No goals to be solved
+
+real	0m10.063s
+user	0m9.339s
+sys	0m0.683s

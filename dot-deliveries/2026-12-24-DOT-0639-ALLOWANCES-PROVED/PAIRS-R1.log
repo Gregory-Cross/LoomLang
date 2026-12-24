@@ -1,0 +1,40 @@
+CliquePairs639.lean:49:5: error: unsolved goals
+case right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.right.left
+n k : Nat
+rs qs : List Nat
+hL : rs.length = n
+hR : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+hQ : qs.length = k
+hkn : k ≤ n
+hm : ∀ (q : Nat), q ∈ qs → q < n
+hp : List.Pairwise (fun i j => i < j ∧ bit rs i j = true) qs
+I : Nat
+hi : I < k
+j : Nat
+ih :
+  j ≤ I →
+    Bound program (Control.transfer 10 [graphVal rs, graphVal qs, Value.nat I, Value.nat j]) (Value.nat 1)
+      (pairsBill n j)
+hj : j + 1 ≤ I
+hj' : j < I
+hq : pairsCode (graphVal rs) (graphVal qs) I j = 1
+hidx : qs.getD j 0 < qs.getD I 0 ∧ bit rs (qs.getD j 0) (qs.getD I 0) = true
+hqI : qs.getD I 0 < n
+hqj : qs.getD j 0 < n
+he1 : rawEd (graphVal rs) (Value.nat (qs.getD j 0)) (Value.nat (qs.getD I 0)) = Value.nat 1
+hgI : (getEvent (graphVal qs) (Value.nat I)).snd = Value.nat (qs.getD I 0)
+hgj : (getEvent (graphVal qs) (Value.nat j)).snd = Value.nat (qs.getD j 0)
+hlt : qs[j]?.getD 0 < qs[I]?.getD 0
+he2 : rawEd (graphVal rs) (Value.nat (qs[j]?.getD 0)) (Value.nat (qs[I]?.getD 0)) = Value.nat 1
+h1 :
+  Bound program (Control.transfer 2 [graphVal rs, Value.nat (qs[j]?.getD 0), Value.nat (qs[I]?.getD 0)])
+    (Value.nat (if bit rs (qs[j]?.getD 0) (qs[I]?.getD 0) = true then 1 else 0)) (edgeBill n)
+hwI : bits (qs[I]?.getD 0) ≤ bits (max 5 n)
+hwj : bits (qs[j]?.getD 0) ≤ bits (max 5 n)
+hget : ∀ (i : Nat), i < k → (getEvent (graphVal qs) (Value.nat i)).fst.price ≤ nKTariffs n Tag.get
+⊢ Bound program (Control.transfer 2 [graphVal rs, Value.nat (qs[j]?.getD 0), Value.nat (qs[I]?.getD 0)]) (Value.nat 1)
+    (edgeBill n)
+
+real	0m20.015s
+user	0m19.417s
+sys	0m0.542s

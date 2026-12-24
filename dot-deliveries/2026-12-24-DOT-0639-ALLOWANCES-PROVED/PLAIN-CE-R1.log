@@ -1,0 +1,162 @@
+PlainCE639.lean:14:8: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:15:8: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:16:10: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:20:9: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:35:11: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:85:13: error: unsolved goals
+case h_1
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+op : PrimOp
+l r : Expr
+x : EvalRes P env l
+ha : eval P n o env l = some x
+y : EvalRes P env r
+hb : eval P n o env r = some y
+hh : argsCons x.out (argsCons y.out argsNil) = (consArgs x (consArgs y (nilArgs P env))).out
+x✝ : Option (Quote × Control)
+q✝ : Quote
+v✝ : Value
+heq✝ : (Op.prim op).event (consArgs x (consArgs y (nilArgs P env))).out.vs = some (q✝, Control.ret v✝)
+⊢ some (emit (consArgs x (consArgs y (nilArgs P env))).out v✝ q✝ (bid n s (Op.prim op))) =
+    match
+      match h : (Op.prim op).event (consArgs x (consArgs y (nilArgs P env))).out.vs with
+      | some (q, Control.ret v) => some (primRes (consArgs x (consArgs y (nilArgs P env))) v q (bid n s (Op.prim op)) h)
+      | x_1 => none with
+    | some x => some x.out
+    | none => none
+PlainCE639.lean:95:11: error: unsolved goals
+case h_1
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+t : Expr
+x : EvalRes P env t
+ha : eval P n o env t = some x
+hh : argsCons x.out argsNil = (consArgs x (nilArgs P env)).out
+x✝ : Option (Quote × Control)
+q✝ : Quote
+v✝ : Value
+heq✝ : Op.len.event (consArgs x (nilArgs P env)).out.vs = some (q✝, Control.ret v✝)
+⊢ some (emit (consArgs x (nilArgs P env)).out v✝ q✝ (bid n s Op.len)) =
+    match
+      match h : Op.len.event (consArgs x (nilArgs P env)).out.vs with
+      | some (q, Control.ret v) => some (lenRes (consArgs x (nilArgs P env)) v q (bid n s Op.len) h)
+      | x_1 => none with
+    | some x => some x.out
+    | none => none
+PlainCE639.lean:110:13: error: unsolved goals
+case h_1
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+t i : Expr
+x : EvalRes P env t
+ha : eval P n o env t = some x
+y : EvalRes P env i
+hb : eval P n o env i = some y
+hh : argsCons x.out (argsCons y.out argsNil) = (consArgs x (consArgs y (nilArgs P env))).out
+x✝ : Option (Quote × Control)
+q✝ : Quote
+v✝ : Value
+heq✝ : Op.get.event (consArgs x (consArgs y (nilArgs P env))).out.vs = some (q✝, Control.ret v✝)
+⊢ some (emit (consArgs x (consArgs y (nilArgs P env))).out v✝ q✝ (bid n s Op.get)) =
+    match
+      match h : Op.get.event (consArgs x (consArgs y (nilArgs P env))).out.vs with
+      | some (q, Control.ret v) => some (getRes (consArgs x (consArgs y (nilArgs P env))) v q (bid n s Op.get) h)
+      | x_1 => none with
+    | some x => some x.out
+    | none => none
+PlainCE639.lean:124:5: error: Tactic `generalize` failed: result is not type correct
+  ∀ (x_1 : Value),
+    (match x_1 with
+      | Value.case c' t v =>
+        if c' = c then
+          if j = t then Option.map x.out.seq (rawEval n o (v :: env) a) else Option.map x.out.seq (rawEval n o env b)
+        else none
+      | x => none) =
+      Option.map EvalRes.out
+        (match hx : x_1 with
+        | Value.case c' t v =>
+          if h : c' = c then
+            if h_1 : j = t then
+              match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+              | none, x => none
+              | some a_1, f => f a_1
+            else
+              match eval P n o env b, fun y => some (caseNo x y hx ⋯ ⋯) with
+              | none, x => none
+              | some a_1, f => f a_1
+          else none
+        | x => none)
+
+case caseOf.cons.nil.some.some
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+e : Expr
+c : Choice
+b : Expr
+j : Nat
+a : Expr
+x : EvalRes P env e
+ha : eval P n o env e = some x
+⊢ (match x.out.v with
+    | Value.case c' t v =>
+      if c' = c then
+        if j = t then Option.map x.out.seq (rawEval n o (v :: env) a) else Option.map x.out.seq (rawEval n o env b)
+      else none
+    | x => none) =
+    Option.map EvalRes.out
+      (match hx : x.out.v with
+      | Value.case c' t v =>
+        if h : c' = c then
+          if h_1 : j = t then
+            match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+          else
+            match eval P n o env b, fun y => some (caseNo x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+        else none
+      | x_1 => none)
+'LoomE4.Allow639.raw_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m3.396s
+user	0m3.027s
+sys	0m0.440s

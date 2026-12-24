@@ -1,0 +1,5 @@
+# Actual shared-wrapper kernel check
+
+PASS for algebra only: source budget definitions authored by lead in Budget639.lean, imported unchanged. Goal matches source budget 97U+5G+4L+25X plus rowsBill n n, graphBill n n, coloursBill n n, colourGraphBill n n, coloursBill n k, cliqueGraphBill n k. WholeBill_eq is exact equality, not a loose bound, for all n,k naturals. Triangular recurrence equals n(n−1)/2. R0 omega could not solve the nonlinear monomial normalization goals; failed attempt preserved in .lean.txt and log. R1 used core grind and compiled in 2.503s. Axiom logs show tri_eq uses propext, Quot.sound; wholeBill_eq uses propext, Classical.choice, Quot.sound, no sorryAx. Wrapper enforces shared flock, 8 GiB virtual memory, 150s timeout, single Lean thread.
+
+Command q0639/lean.sh with absolute path to BudgetAlgebra639.lean. Lead owns integration with source-specific bound derivation. No actual program source-to-price/termination theorem established by this lemma, no external source or raw public record used.

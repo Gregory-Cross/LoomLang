@@ -1,0 +1,625 @@
+ColourEdges639.lean:20:30: error: Function expected at
+  get_nat
+but this term has type
+  (getEvent (Value.tuple ?m.46) (Value.nat ?m.47)).snd = ?m.46[?m.47]?.getD Value.none
+
+Note: Expected a function because this term is being applied to the argument
+  cs
+ColourEdges639.lean:17:74: error: unsolved goals
+rs cs : List Nat
+n : Nat
+hL : rs.length = n
+hC : cs.length = n
+hp : ∀ (i j : Nat), i < n → j < n → bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0
+I J : Nat
+hi : I < n
+hj : J ≤ n
+j : Nat
+hj' : j < J
+⊢ eq626 (Value.nat (if bit rs I j = true then 1 else 0)) (Value.nat 0) = true ∨
+    eq626 (getV (graphVal cs) I) (getV (graphVal cs) j) = false
+case false
+n : Nat
+rs cs : List Nat
+hL : rs.length = n
+hR : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+hC : cs.length = n
+hW : ∀ (c : Nat), c ∈ cs → c ≤ max 5 n
+hp : ∀ (i j : Nat), i < n → j < n → bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0
+I : Nat
+hi : I < n
+j : Nat
+ih :
+  j ≤ n →
+    Bound program (Control.transfer 7 [graphVal rs, graphVal cs, Value.nat I, Value.nat j]) (Value.nat 1)
+      (edgesBill n j)
+hj : j + 1 ≤ n
+hj' : j < n
+he1 : rawEd (graphVal rs) (Value.nat I) (Value.nat j) = Value.nat (if bit rs I j = true then 1 else 0)
+hgI : (getEvent (graphVal cs) (Value.nat I)).snd = Value.nat (cs.getD I 0)
+hgj : (getEvent (graphVal cs) (Value.nat j)).snd = Value.nat (cs.getD j 0)
+hq : edgesCode (graphVal rs) (graphVal cs) I j = 1
+he : bit rs I j = false
+⊢ unit + unit + nKTariffs n Tag.cmp +
+        (unit + unit + nKTariffs n Tag.sub +
+          (unit +
+            (unit + (unit + unit) + (unit + edgeBill n) + unit + nKTariffs n Tag.cmp + (unit + U) + unit +
+                nKTariffs n Tag.cmp +
+              (unit + (unit + (unit + unit)) + (unit + edgesBill n j))))) ≤
+      edgesBill n (j + 1) ∧
+    Checks program
+      [Ask.charge localQuote unit, Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (compareQuote (j + 1) 0).row, work := (compareQuote (j + 1) 0).work,
+            cons := (compareQuote (j + 1) 0).cons, lo := (compareQuote (j + 1) 0).lo, hi := (compareQuote (j + 1) 0).hi,
+            operands := [Value.nat (j + 1), Value.nat 0] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge localQuote unit, Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (subQuote (j + 1) 1).row, work := (subQuote (j + 1) 1).work, cons := (subQuote (j + 1) 1).cons,
+            lo := (subQuote (j + 1) 1).lo, hi := (subQuote (j + 1) 1).hi, operands := [Value.nat (j + 1), Value.nat 1] }
+          (nKTariffs n Tag.sub),
+        Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit,
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [graphVal rs, Value.nat I, Value.nat j] }
+          unit,
+        Ask.invoke 2 [graphVal rs, Value.nat I, Value.nat j] (Value.nat 0) (edgeBill n), Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (compareQuote 0 0).row, work := (compareQuote 0 0).work, cons := (compareQuote 0 0).cons,
+            lo := (compareQuote 0 0).lo, hi := (compareQuote 0 0).hi, operands := [Value.nat 0, Value.nat 0] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] }
+          unit,
+        Ask.invoke 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] (Value.nat 1) U,
+        Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (compareQuote 1 1).row, work := (compareQuote 1 1).work, cons := (compareQuote 1 1).cons,
+            lo := (compareQuote 1 1).lo, hi := (compareQuote 1 1).hi, operands := [Value.nat 1, Value.nat 1] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit,
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [graphVal rs, graphVal cs, Value.nat I, Value.nat j] }
+          unit,
+        Ask.invoke 7 [graphVal rs, graphVal cs, Value.nat I, Value.nat j] (Value.nat 1) (edgesBill n j)]
+case true
+n : Nat
+rs cs : List Nat
+hL : rs.length = n
+hR : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+hC : cs.length = n
+hW : ∀ (c : Nat), c ∈ cs → c ≤ max 5 n
+hp : ∀ (i j : Nat), i < n → j < n → bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0
+I : Nat
+hi : I < n
+j : Nat
+ih :
+  j ≤ n →
+    Bound program (Control.transfer 7 [graphVal rs, graphVal cs, Value.nat I, Value.nat j]) (Value.nat 1)
+      (edgesBill n j)
+hj : j + 1 ≤ n
+hj' : j < n
+he1 : rawEd (graphVal rs) (Value.nat I) (Value.nat j) = Value.nat (if bit rs I j = true then 1 else 0)
+hgI : (getEvent (graphVal cs) (Value.nat I)).snd = Value.nat (cs.getD I 0)
+hgj : (getEvent (graphVal cs) (Value.nat j)).snd = Value.nat (cs.getD j 0)
+hq : edgesCode (graphVal rs) (graphVal cs) I j = 1
+he : bit rs I j = true
+⊢ ∃ a,
+    (match
+          match
+            match
+              match
+                if
+                    1 =
+                      if
+                          (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                            else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                            1 then
+                        0
+                      else
+                        if
+                            (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                              else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                              1 then
+                          2
+                        else 1 then
+                  some
+                    { v := Value.nat 1,
+                      p :=
+                        unit + unit + nKTariffs n Tag.get + (unit + unit + nKTariffs n Tag.get) + nKTariffs n Tag.cmp +
+                                      (unit + U) +
+                                    unit +
+                                  nKTariffs n Tag.cmp +
+                                (unit + U) +
+                              unit +
+                            nKTariffs n Tag.cmp +
+                          (unit + (unit + (unit + unit)) + (unit + edgesBill n j)),
+                      asks :=
+                        [Ask.charge localQuote unit, Ask.charge localQuote unit,
+                          Ask.charge
+                            { row := (getEvent (graphVal cs) (Value.nat I)).fst.row,
+                              work := (getEvent (graphVal cs) (Value.nat I)).fst.work,
+                              cons := (getEvent (graphVal cs) (Value.nat I)).fst.cons,
+                              lo := (getEvent (graphVal cs) (Value.nat I)).fst.lo,
+                              hi := (getEvent (graphVal cs) (Value.nat I)).fst.hi,
+                              operands := [graphVal cs, Value.nat I] }
+                            (nKTariffs n Tag.get),
+                          Ask.charge localQuote unit, Ask.charge localQuote unit,
+                          Ask.charge
+                            { row := (getEvent (graphVal cs) (Value.nat j)).fst.row,
+                              work := (getEvent (graphVal cs) (Value.nat j)).fst.work,
+                              cons := (getEvent (graphVal cs) (Value.nat j)).fst.cons,
+                              lo := (getEvent (graphVal cs) (Value.nat j)).fst.lo,
+                              hi := (getEvent (graphVal cs) (Value.nat j)).fst.hi,
+                              operands := [graphVal cs, Value.nat j] }
+                            (nKTariffs n Tag.get),
+                          Ask.charge
+                            { row := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).row,
+                              work := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).work,
+                              cons := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).cons,
+                              lo := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).lo,
+                              hi := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).hi,
+                              operands := [Value.nat (cs[I]?.getD 0), Value.nat (cs[j]?.getD 0)] }
+                            (nKTariffs n Tag.cmp),
+                          Ask.charge
+                            { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+                              hi := callQuote.hi,
+                              operands :=
+                                [Value.case { name := "order", count := 3 }
+                                    (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                    else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2)
+                                    (Value.tuple [])] }
+                            unit,
+                          Ask.invoke 0
+                            [Value.case { name := "order", count := 3 }
+                                (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2)
+                                (Value.tuple [])]
+                            (Value.nat
+                              (if
+                                  (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                    else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                    1 then
+                                1
+                              else 0))
+                            U,
+                          Ask.charge literalQuote unit,
+                          Ask.charge
+                            {
+                              row :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).row,
+                              work :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).work,
+                              cons :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).cons,
+                              lo :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).lo,
+                              hi :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).hi,
+                              operands :=
+                                [Value.nat
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0),
+                                  Value.nat 0] }
+                            (nKTariffs n Tag.cmp),
+                          Ask.charge
+                            { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+                              hi := callQuote.hi,
+                              operands :=
+                                [Value.case { name := "order", count := 3 }
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      2
+                                    else 1)
+                                    (Value.tuple [])] }
+                            unit,
+                          Ask.invoke 0
+                            [Value.case { name := "order", count := 3 }
+                                (if
+                                    (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                      else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                      1 then
+                                  2
+                                else 1)
+                                (Value.tuple [])]
+                            (Value.nat
+                              (if
+                                  (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                    else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                    1 then
+                                0
+                              else 1))
+                            U,
+                          Ask.charge literalQuote unit,
+                          Ask.charge
+                            {
+                              row :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).row,
+                              work :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).work,
+                              cons :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).cons,
+                              lo :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).lo,
+                              hi :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).hi,
+                              operands :=
+                                [Value.nat
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1),
+                                  Value.nat 1] }
+                            (nKTariffs n Tag.cmp),
+                          Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit,
+                          Ask.charge localQuote unit,
+                          Ask.charge
+                            { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+                              hi := callQuote.hi, operands := [graphVal rs, graphVal cs, Value.nat I, Value.nat j] }
+                            unit,
+                          Ask.invoke 7 [graphVal rs, graphVal cs, Value.nat I, Value.nat j] (Value.nat 1)
+                            (edgesBill n j)] }
+                else
+                  some
+                    { v := Value.nat 4,
+                      p :=
+                        unit + unit + nKTariffs n Tag.get + (unit + unit + nKTariffs n Tag.get) + nKTariffs n Tag.cmp +
+                                      (unit + U) +
+                                    unit +
+                                  nKTariffs n Tag.cmp +
+                                (unit + U) +
+                              unit +
+                            nKTariffs n Tag.cmp +
+                          unit,
+                      asks :=
+                        [Ask.charge localQuote unit, Ask.charge localQuote unit,
+                          Ask.charge
+                            { row := (getEvent (graphVal cs) (Value.nat I)).fst.row,
+                              work := (getEvent (graphVal cs) (Value.nat I)).fst.work,
+                              cons := (getEvent (graphVal cs) (Value.nat I)).fst.cons,
+                              lo := (getEvent (graphVal cs) (Value.nat I)).fst.lo,
+                              hi := (getEvent (graphVal cs) (Value.nat I)).fst.hi,
+                              operands := [graphVal cs, Value.nat I] }
+                            (nKTariffs n Tag.get),
+                          Ask.charge localQuote unit, Ask.charge localQuote unit,
+                          Ask.charge
+                            { row := (getEvent (graphVal cs) (Value.nat j)).fst.row,
+                              work := (getEvent (graphVal cs) (Value.nat j)).fst.work,
+                              cons := (getEvent (graphVal cs) (Value.nat j)).fst.cons,
+                              lo := (getEvent (graphVal cs) (Value.nat j)).fst.lo,
+                              hi := (getEvent (graphVal cs) (Value.nat j)).fst.hi,
+                              operands := [graphVal cs, Value.nat j] }
+                            (nKTariffs n Tag.get),
+                          Ask.charge
+                            { row := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).row,
+                              work := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).work,
+                              cons := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).cons,
+                              lo := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).lo,
+                              hi := (compareQuote (cs[I]?.getD 0) (cs[j]?.getD 0)).hi,
+                              operands := [Value.nat (cs[I]?.getD 0), Value.nat (cs[j]?.getD 0)] }
+                            (nKTariffs n Tag.cmp),
+                          Ask.charge
+                            { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+                              hi := callQuote.hi,
+                              operands :=
+                                [Value.case { name := "order", count := 3 }
+                                    (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                    else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2)
+                                    (Value.tuple [])] }
+                            unit,
+                          Ask.invoke 0
+                            [Value.case { name := "order", count := 3 }
+                                (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2)
+                                (Value.tuple [])]
+                            (Value.nat
+                              (if
+                                  (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                    else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                    1 then
+                                1
+                              else 0))
+                            U,
+                          Ask.charge literalQuote unit,
+                          Ask.charge
+                            {
+                              row :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).row,
+                              work :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).work,
+                              cons :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).cons,
+                              lo :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).lo,
+                              hi :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0)
+                                    0).hi,
+                              operands :=
+                                [Value.nat
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      1
+                                    else 0),
+                                  Value.nat 0] }
+                            (nKTariffs n Tag.cmp),
+                          Ask.charge
+                            { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+                              hi := callQuote.hi,
+                              operands :=
+                                [Value.case { name := "order", count := 3 }
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      2
+                                    else 1)
+                                    (Value.tuple [])] }
+                            unit,
+                          Ask.invoke 0
+                            [Value.case { name := "order", count := 3 }
+                                (if
+                                    (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                      else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                      1 then
+                                  2
+                                else 1)
+                                (Value.tuple [])]
+                            (Value.nat
+                              (if
+                                  (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                    else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                    1 then
+                                0
+                              else 1))
+                            U,
+                          Ask.charge literalQuote unit,
+                          Ask.charge
+                            {
+                              row :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).row,
+                              work :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).work,
+                              cons :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).cons,
+                              lo :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).lo,
+                              hi :=
+                                (compareQuote
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1)
+                                    1).hi,
+                              operands :=
+                                [Value.nat
+                                    (if
+                                        (if cs[I]?.getD 0 < cs[j]?.getD 0 then 0
+                                          else if cs[I]?.getD 0 = cs[j]?.getD 0 then 1 else 2) =
+                                          1 then
+                                      0
+                                    else 1),
+                                  Value.nat 1] }
+                            (nKTariffs n Tag.cmp),
+                          Ask.charge literalQuote unit] } with
+              | some x =>
+                some
+                  { v := x.v,
+                    p :=
+                      unit + (unit + unit) + (unit + edgeBill n) + unit + nKTariffs n Tag.cmp + (unit + U) + unit +
+                          nKTariffs n Tag.cmp +
+                        x.p,
+                    asks :=
+                      Ask.charge localQuote unit ::
+                        Ask.charge localQuote unit ::
+                          Ask.charge localQuote unit ::
+                            Ask.charge
+                                { row := callQuote.row, work := callQuote.work, cons := callQuote.cons,
+                                  lo := callQuote.lo, hi := callQuote.hi,
+                                  operands := [graphVal rs, Value.nat I, Value.nat j] }
+                                unit ::
+                              Ask.invoke 2 [graphVal rs, Value.nat I, Value.nat j] (Value.nat 1) (edgeBill n) ::
+                                Ask.charge literalQuote unit ::
+                                  Ask.charge
+                                      { row := (compareQuote 1 0).row, work := (compareQuote 1 0).work,
+                                        cons := (compareQuote 1 0).cons, lo := (compareQuote 1 0).lo,
+                                        hi := (compareQuote 1 0).hi, operands := [Value.nat 1, Value.nat 0] }
+                                      (nKTariffs n Tag.cmp) ::
+                                    Ask.charge
+                                        { row := callQuote.row, work := callQuote.work, cons := callQuote.cons,
+                                          lo := callQuote.lo, hi := callQuote.hi,
+                                          operands := [Value.case { name := "order", count := 3 } 2 (Value.tuple [])] }
+                                        unit ::
+                                      Ask.invoke 0 [Value.case { name := "order", count := 3 } 2 (Value.tuple [])]
+                                          (Value.nat 0) U ::
+                                        Ask.charge literalQuote unit ::
+                                          Ask.charge
+                                              { row := (compareQuote 0 1).row, work := (compareQuote 0 1).work,
+                                                cons := (compareQuote 0 1).cons, lo := (compareQuote 0 1).lo,
+                                                hi := (compareQuote 0 1).hi, operands := [Value.nat 0, Value.nat 1] }
+                                              (nKTariffs n Tag.cmp) ::
+                                            x.asks }
+              | none => none,
+              fun y => some { v := y.v, p := unit + y.p, asks := Ask.charge localQuote unit :: y.asks } with
+            | none, x => none
+            | some a, f => f a,
+            fun y =>
+            some
+              { v := y.v, p := unit + unit + nKTariffs n Tag.sub + y.p,
+                asks :=
+                  Ask.charge localQuote unit ::
+                    Ask.charge literalQuote unit ::
+                      Ask.charge
+                          { row := (subQuote (j + 1) 1).row, work := (subQuote (j + 1) 1).work,
+                            cons := (subQuote (j + 1) 1).cons, lo := (subQuote (j + 1) 1).lo,
+                            hi := (subQuote (j + 1) 1).hi, operands := [Value.nat (j + 1), Value.nat 1] }
+                          (nKTariffs n Tag.sub) ::
+                        y.asks } with
+          | none, x => none
+          | some a, f => f a with
+        | some x =>
+          some
+            { v := x.v, p := unit + unit + nKTariffs n Tag.cmp + x.p,
+              asks :=
+                Ask.charge localQuote unit ::
+                  Ask.charge literalQuote unit ::
+                    Ask.charge
+                        { row := (compareQuote (j + 1) 0).row, work := (compareQuote (j + 1) 0).work,
+                          cons := (compareQuote (j + 1) 0).cons, lo := (compareQuote (j + 1) 0).lo,
+                          hi := (compareQuote (j + 1) 0).hi, operands := [Value.nat (j + 1), Value.nat 0] }
+                        (nKTariffs n Tag.cmp) ::
+                      x.asks }
+        | none => none) =
+        some a ∧
+      a.v = Value.nat 1 ∧ a.p ≤ edgesBill n (j + 1) ∧ Checks program a.asks
+ColourEdges639.lean:24:8: warning: declaration uses `sorry`
+
+real	0m14.816s
+user	0m14.224s
+sys	0m0.562s

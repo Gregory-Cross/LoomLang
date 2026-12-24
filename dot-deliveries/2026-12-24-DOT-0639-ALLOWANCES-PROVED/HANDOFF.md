@@ -1,0 +1,4 @@
+PARTIAL — 20 actual logical universal original allowance proved for correct canonical evidence; source-specific loop/main and budget join complete. Other three formula source joins remain open. Candidate guard narrow and no command adoption.
+Lessons: exact quote bounds and a hand count do not alone prove sufficient grants; the proof-producing bounded evaluation forces every actually reached quote and recursive invocation to discharge its condition.
+New ideas: generate the proof-producing pricing obligations from the resolved graph once, then compose each helper budget with explicit value width and countdown invariants; reuse same budget algebra in E3 program 13 after fitting its additional expression forms.
+Subagents: mathreader625 frozen prior theorem inventory, algebra; mathdiary625 outer loops; a2_proofs main join; independent reader page-only. No author helper is an independent proof reviewer.

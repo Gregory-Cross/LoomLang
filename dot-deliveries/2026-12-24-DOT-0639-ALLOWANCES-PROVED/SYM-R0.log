@@ -1,0 +1,150 @@
+Sym639.lean:9:126: error: unsolved goals
+n I : Nat
+g : Value
+h : (compareQuote 0 0).work ≤ cmpBound (bits (max 5 n)) ∧ (compareQuote 0 0).cons ≤ 2
+⊢ 2 + cmpBound (bits (max 5 n)) + 1 ≤ 3 + cmpBound (bits (max 5 n))
+case false
+n : Nat
+rs : List Nat
+hL : rs.length = n
+hR : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+hs : ∀ (i j : Nat), i < n → j < n → bit rs i j = bit rs j i
+I : Nat
+hi : I < n
+j : Nat
+ih : j ≤ n → Bound program (Control.transfer 4 [graphVal rs, Value.nat I, Value.nat j]) (Value.nat 1) (symBill n j)
+hj : j + 1 ≤ n
+hb : bit rs I j = bit rs j I
+he1 : rawEd (graphVal rs) (Value.nat I) (Value.nat j) = Value.nat (if bit rs I j = true then 1 else 0)
+he2 : rawEd (graphVal rs) (Value.nat j) (Value.nat I) = Value.nat (if bit rs j I = true then 1 else 0)
+hq : symCode (graphVal rs) I j = 1
+he : bit rs j I = false
+⊢ unit + unit + nKTariffs n Tag.cmp +
+        (unit + unit + nKTariffs n Tag.sub +
+          (unit +
+            (unit + (unit + unit) + (unit + edgeBill n) + (unit + (unit + unit) + (unit + edgeBill n)) +
+                      nKTariffs n Tag.cmp +
+                    (unit + U) +
+                  unit +
+                nKTariffs n Tag.cmp +
+              (unit + (unit + unit) + (unit + symBill n j))))) ≤
+      symBill n (j + 1) ∧
+    Checks program
+      [Ask.charge localQuote unit, Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (compareQuote (j + 1) 0).row, work := (compareQuote (j + 1) 0).work,
+            cons := (compareQuote (j + 1) 0).cons, lo := (compareQuote (j + 1) 0).lo, hi := (compareQuote (j + 1) 0).hi,
+            operands := [Value.nat (j + 1), Value.nat 0] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge localQuote unit, Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (subQuote (j + 1) 1).row, work := (subQuote (j + 1) 1).work, cons := (subQuote (j + 1) 1).cons,
+            lo := (subQuote (j + 1) 1).lo, hi := (subQuote (j + 1) 1).hi, operands := [Value.nat (j + 1), Value.nat 1] }
+          (nKTariffs n Tag.sub),
+        Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit,
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [graphVal rs, Value.nat I, Value.nat j] }
+          unit,
+        Ask.invoke 2 [graphVal rs, Value.nat I, Value.nat j] (Value.nat 0) (edgeBill n), Ask.charge localQuote unit,
+        Ask.charge localQuote unit, Ask.charge localQuote unit,
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [graphVal rs, Value.nat j, Value.nat I] }
+          unit,
+        Ask.invoke 2 [graphVal rs, Value.nat j, Value.nat I] (Value.nat 0) (edgeBill n),
+        Ask.charge
+          { row := (compareQuote 0 0).row, work := (compareQuote 0 0).work, cons := (compareQuote 0 0).cons,
+            lo := (compareQuote 0 0).lo, hi := (compareQuote 0 0).hi, operands := [Value.nat 0, Value.nat 0] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] }
+          unit,
+        Ask.invoke 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] (Value.nat 1) U,
+        Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (compareQuote 1 1).row, work := (compareQuote 1 1).work, cons := (compareQuote 1 1).cons,
+            lo := (compareQuote 1 1).lo, hi := (compareQuote 1 1).hi, operands := [Value.nat 1, Value.nat 1] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit,
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [graphVal rs, Value.nat I, Value.nat j] }
+          unit,
+        Ask.invoke 4 [graphVal rs, Value.nat I, Value.nat j] (Value.nat 1) (symBill n j)]
+case true
+n : Nat
+rs : List Nat
+hL : rs.length = n
+hR : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+hs : ∀ (i j : Nat), i < n → j < n → bit rs i j = bit rs j i
+I : Nat
+hi : I < n
+j : Nat
+ih : j ≤ n → Bound program (Control.transfer 4 [graphVal rs, Value.nat I, Value.nat j]) (Value.nat 1) (symBill n j)
+hj : j + 1 ≤ n
+hb : bit rs I j = bit rs j I
+he1 : rawEd (graphVal rs) (Value.nat I) (Value.nat j) = Value.nat (if bit rs I j = true then 1 else 0)
+he2 : rawEd (graphVal rs) (Value.nat j) (Value.nat I) = Value.nat (if bit rs j I = true then 1 else 0)
+hq : symCode (graphVal rs) I j = 1
+he : bit rs j I = true
+⊢ unit + unit + nKTariffs n Tag.cmp +
+        (unit + unit + nKTariffs n Tag.sub +
+          (unit +
+            (unit + (unit + unit) + (unit + edgeBill n) + (unit + (unit + unit) + (unit + edgeBill n)) +
+                      nKTariffs n Tag.cmp +
+                    (unit + U) +
+                  unit +
+                nKTariffs n Tag.cmp +
+              (unit + (unit + unit) + (unit + symBill n j))))) ≤
+      symBill n (j + 1) ∧
+    Checks program
+      [Ask.charge localQuote unit, Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (compareQuote (j + 1) 0).row, work := (compareQuote (j + 1) 0).work,
+            cons := (compareQuote (j + 1) 0).cons, lo := (compareQuote (j + 1) 0).lo, hi := (compareQuote (j + 1) 0).hi,
+            operands := [Value.nat (j + 1), Value.nat 0] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge localQuote unit, Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (subQuote (j + 1) 1).row, work := (subQuote (j + 1) 1).work, cons := (subQuote (j + 1) 1).cons,
+            lo := (subQuote (j + 1) 1).lo, hi := (subQuote (j + 1) 1).hi, operands := [Value.nat (j + 1), Value.nat 1] }
+          (nKTariffs n Tag.sub),
+        Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit,
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [graphVal rs, Value.nat I, Value.nat j] }
+          unit,
+        Ask.invoke 2 [graphVal rs, Value.nat I, Value.nat j] (Value.nat 1) (edgeBill n), Ask.charge localQuote unit,
+        Ask.charge localQuote unit, Ask.charge localQuote unit,
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [graphVal rs, Value.nat j, Value.nat I] }
+          unit,
+        Ask.invoke 2 [graphVal rs, Value.nat j, Value.nat I] (Value.nat 1) (edgeBill n),
+        Ask.charge
+          { row := (compareQuote 1 1).row, work := (compareQuote 1 1).work, cons := (compareQuote 1 1).cons,
+            lo := (compareQuote 1 1).lo, hi := (compareQuote 1 1).hi, operands := [Value.nat 1, Value.nat 1] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] }
+          unit,
+        Ask.invoke 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] (Value.nat 1) U,
+        Ask.charge literalQuote unit,
+        Ask.charge
+          { row := (compareQuote 1 1).row, work := (compareQuote 1 1).work, cons := (compareQuote 1 1).cons,
+            lo := (compareQuote 1 1).lo, hi := (compareQuote 1 1).hi, operands := [Value.nat 1, Value.nat 1] }
+          (nKTariffs n Tag.cmp),
+        Ask.charge localQuote unit, Ask.charge localQuote unit, Ask.charge localQuote unit,
+        Ask.charge
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := [graphVal rs, Value.nat I, Value.nat j] }
+          unit,
+        Ask.invoke 4 [graphVal rs, Value.nat I, Value.nat j] (Value.nat 1) (symBill n j)]
+Sym639.lean:16:8: warning: declaration uses `sorry`
+
+real	0m11.696s
+user	0m10.961s
+sys	0m0.701s

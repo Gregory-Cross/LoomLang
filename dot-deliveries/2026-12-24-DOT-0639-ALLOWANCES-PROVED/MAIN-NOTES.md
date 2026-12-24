@@ -1,0 +1,10 @@
+Main proof contribution. SOURCE actual def12 body_main in bound PackedColour.lean, callback relations defined in Rows639/Graph639 and inherited CE639/PlainCE639 (rawEval/raw_sound). The mainOracle explicitly predicts only correct-input phase result nat1 and exact upper invoice; each prediction is paid via an actual Bound premise in Checks, so no free semantic execution. The six callbacks are rows(3), graph(5), colours(6), colourGraph(8), cliqueMembers(9), cliqueGraph(11). Equality and less-than helpers use existing kernel eqOut_ok/ltOut_ok. Main raw-sound bridge proves full source body exact upper bill, bodyBound moves into transfer def12 and Priced.enter charges entry; BudgetAlgebra639.wholeBill_eq supplies nKGrant. Correct Evidence ensures tuple lengths and k<=n; other structural obligations come from callback premises.
+
+Manual count on successful main path: initial len guard 5 unit events, five field gets 10, two self-kind guards 10, three length guards 15, k<=n guard 8, phase argument reads 17 and calls 6, five result guards 25 =96, plus one entry =97. Compare events 2+4+6+3+10=25; get5, length4. Counterfactual exact upper-body sum plus entry <= wholeBill discharged by omega in Lean R1.
+
+Recorded failed attempts, none accepted:
+- R0: unsimplified lt helper ordinals and implicit def_main inference; 7054-byte sanitized log SHA256 f2c470336d2c988e866049da6d1bd430b8768d1be8788f3fb8be3f5fe5b578ae.
+- R1: after resolving guard and def_main, main sum matched wholeBill; 132 closed unit component goals and one lt callback remained. Large trace_state logged; sanitized rehearsal log 238482 bytes SHA256 f39dd5d77d47947f566b06ded9c10e144f24a0a81ed63e69de803e516369ba8e; retain privately, do not publish it. R2 changed proof tactics, not tariff.
+- R2: all other obligations then elaborated, but three helper declarations attempted decide on Pair<= without a Decidable instance. Log 749 bytes SHA256 f75bae823fd9cfd76e358dfaa1caa252c09974ee5e09a27e1f11aff524858c66. R3 uses definitional ple_refl unit for each helper.
+
+Final R3 kernel exit 0 (68.265 seconds). main_bound depends only on propext, Classical.choice, Quot.sound.

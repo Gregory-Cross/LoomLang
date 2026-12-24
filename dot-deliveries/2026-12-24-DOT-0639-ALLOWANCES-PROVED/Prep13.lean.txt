@@ -1,0 +1,79 @@
+import LoomE3.Width
+
+/-! Candidate arithmetic/row interfaces only: NOT RUN, no source-level theorem.
+    Old E3 graph 13 (the frozen 0637 formula); do not substitute E4 optimized graph. -/
+namespace LoomE3.Prep639
+
+def cmpBound (B : Nat) := 4*B+4+4*bits (4*B+4)
+def addBound (B : Nat) := 5*B+3+4*bits (4*B+4)
+
+theorem cmp_bound {x y B : Nat} (hx : bits x ≤ B) (hy : bits y ≤ B) :
+    (compareQuote x y).work ≤ cmpBound B ∧ (compareQuote x y).cons ≤ 2 := by
+  have hp : pw (bits x) (bits y) ≤ bits (4*B+4) := bits_mono (by omega)
+  have hm : max (bits x) (bits y) ≤ B := by omega
+  unfold compareQuote cmpBound
+  dsimp only
+  split <;> simp only [Quote.known] <;> omega
+
+theorem add_bound {x y B : Nat} (hx : bits x ≤ B) (hy : bits y ≤ B)
+    (hr : bits (x+y) ≤ B) :
+    (addQuote x y).work ≤ addBound B ∧ (addQuote x y).cons ≤ B := by
+  have hp : pw (bits x) (bits y) ≤ bits (4*B+4) := bits_mono (by omega)
+  have hm : max (bits x) (bits y) ≤ B := by omega
+  unfold addQuote addBound
+  dsimp only
+  omega
+
+theorem wrong_bound {row : Row} {x y : Value} {B : Nat}
+    (hx : x.h ≤ B) (hy : y.h ≤ B) :
+    (wrongQuote row x y).work ≤ 2*B+1 ∧ (wrongQuote row x y).cons = 0 := by
+  simp [wrongQuote, Quote.known]
+  omega
+
+theorem get_inside_sharp {xs : List Value} {i B : Nat}
+    (hi : bits i ≤ B) (h : i < xs.length) :
+    (getEvent (.tuple xs) (.nat i)).1.work ≤ 2+B ∧
+    (getEvent (.tuple xs) (.nat i)).1.cons = 0 := by
+  simp [getEvent, List.getElem?_eq_getElem h, Quote.known]
+  omega
+
+theorem length_sharp {xs : List Value} {B : Nat} (h : bits xs.length ≤ B) :
+    (lengthEvent (.tuple xs)).1.work ≤ 1+B ∧
+    (lengthEvent (.tuple xs)).1.cons ≤ B := by
+  simp [lengthEvent, Quote.known, h]
+
+theorem empty_case_price :
+    (caseQuote (.tuple [])).work = 3 ∧ (caseQuote (.tuple [])).cons = 2 := by
+  decide
+
+def pairPrefix : Nat → Nat
+  | 0 => 0
+  | j+1 => pairPrefix j + 2^j
+
+theorem pair_prefix_add_one (m : Nat) : pairPrefix m + 1 = 2^m := by
+  induction m with
+  | zero => decide
+  | succ j ih =>
+    simp only [pairPrefix, Nat.pow_succ]
+    omega
+
+theorem pair_indices {j k m : Nat} (hj : j < m) (hk : k < 2^j) :
+    k < 2^m ∧ 2^j+k < 2^m := by
+  have h : 2^(j+1) ≤ 2^m :=
+    Nat.pow_le_pow_right (n := 2) (by decide) (by omega)
+  rw [Nat.pow_succ] at h
+  omega
+
+theorem add_bit_accumulator {i w b : Nat} (hw : w ≤ i) (hb : b ≤ 1) :
+    w + b ≤ i+1 := by omega
+
+#print axioms cmp_bound
+#print axioms add_bound
+#print axioms wrong_bound
+#print axioms get_inside_sharp
+#print axioms length_sharp
+#print axioms empty_case_price
+#print axioms pair_prefix_add_one
+#print axioms pair_indices
+#print axioms add_bit_accumulator
+end LoomE3.Prep639

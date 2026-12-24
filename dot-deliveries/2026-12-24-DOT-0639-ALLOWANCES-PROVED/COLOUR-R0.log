@@ -1,0 +1,31 @@
+ColourBound639.lean:60:15: error: `simp` made no progress
+case case
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h' :
+  Gives program (Control.transfer 0 [Value.case choice✝ number✝ payload✝]) (eqOut (Value.case choice✝ number✝ payload✝))
+h :
+  ((match
+          match (Pattern.con0 { name := "order", count := 3 } 1).fit (Value.case choice✝ number✝ payload✝), some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs => some (bs, Expr.lit { definition := "eqResult", occurrence := "yes" } (Value.nat 1))
+        | none =>
+          some
+            ([Value.case choice✝ number✝ payload✝],
+              Expr.lit { definition := "eqResult", occurrence := "no" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some
+      (match Value.case choice✝ number✝ payload✝ with
+      | Value.case c j (Value.tuple []) => Value.nat (if c = order ∧ j = 1 then 1 else 0)
+      | x => Value.nat 0)
+⊢ Bound program (Control.transfer 0 [Value.case choice✝ number✝ payload✝])
+    (match Value.case choice✝ number✝ payload✝ with
+    | Value.case c j (Value.tuple []) => Value.nat (if c = order ∧ j = 1 then 1 else 0)
+    | x => Value.nat 0)
+    U
+
+real	0m1.931s
+user	0m1.406s
+sys	0m0.517s

@@ -1,0 +1,110 @@
+PlainCE639.lean:14:8: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:15:8: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:16:10: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:20:9: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:35:11: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:85:13: error: unsolved goals
+case h_1
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+op : PrimOp
+l r : Expr
+x : EvalRes P env l
+ha : eval P n o env l = some x
+y : EvalRes P env r
+hb : eval P n o env r = some y
+hh : argsCons x.out (argsCons y.out argsNil) = (consArgs x (consArgs y (nilArgs P env))).out
+x✝ : Option (Quote × Control)
+q✝ : Quote
+v✝ : Value
+heq✝ : (Op.prim op).event (consArgs x (consArgs y (nilArgs P env))).out.vs = some (q✝, Control.ret v✝)
+⊢ some (emit (consArgs x (consArgs y (nilArgs P env))).out v✝ q✝ (bid n s (Op.prim op))) =
+    match
+      match h : (Op.prim op).event (consArgs x (consArgs y (nilArgs P env))).out.vs with
+      | some (q, Control.ret v) =>
+        some { out := emit (consArgs x (consArgs y (nilArgs P env))).out v q (bid n s (Op.prim op)), sound := ⋯ }
+      | x_1 => none with
+    | some x => some x.out
+    | none => none
+PlainCE639.lean:95:11: error: unsolved goals
+case h_1
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+t : Expr
+x : EvalRes P env t
+ha : eval P n o env t = some x
+hh : argsCons x.out argsNil = (consArgs x (nilArgs P env)).out
+x✝ : Option (Quote × Control)
+q✝ : Quote
+v✝ : Value
+heq✝ : Op.len.event (consArgs x (nilArgs P env)).out.vs = some (q✝, Control.ret v✝)
+⊢ some (emit (consArgs x (nilArgs P env)).out v✝ q✝ (bid n s Op.len)) =
+    match
+      match h : Op.len.event (consArgs x (nilArgs P env)).out.vs with
+      | some (q, Control.ret v) =>
+        some { out := emit (consArgs x (nilArgs P env)).out v q (bid n s Op.len), sound := ⋯ }
+      | x_1 => none with
+    | some x => some x.out
+    | none => none
+PlainCE639.lean:110:13: error: unsolved goals
+case h_1
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+t i : Expr
+x : EvalRes P env t
+ha : eval P n o env t = some x
+y : EvalRes P env i
+hb : eval P n o env i = some y
+hh : argsCons x.out (argsCons y.out argsNil) = (consArgs x (consArgs y (nilArgs P env))).out
+x✝ : Option (Quote × Control)
+q✝ : Quote
+v✝ : Value
+heq✝ : Op.get.event (consArgs x (consArgs y (nilArgs P env))).out.vs = some (q✝, Control.ret v✝)
+⊢ some (emit (consArgs x (consArgs y (nilArgs P env))).out v✝ q✝ (bid n s Op.get)) =
+    match
+      match h : Op.get.event (consArgs x (consArgs y (nilArgs P env))).out.vs with
+      | some (q, Control.ret v) =>
+        some { out := emit (consArgs x (consArgs y (nilArgs P env))).out v q (bid n s Op.get), sound := ⋯ }
+      | x_1 => none with
+    | some x => some x.out
+    | none => none
+PlainCE639.lean:126:7: error: `simp` made no progress
+'LoomE4.Allow639.raw_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m4.080s
+user	0m3.647s
+sys	0m0.465s

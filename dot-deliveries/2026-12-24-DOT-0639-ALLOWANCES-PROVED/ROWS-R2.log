@@ -1,0 +1,76 @@
+case right
+n : Nat
+rs : List Nat
+hL : rs.length = n
+hR : ∀ (r : Nat), r ∈ rs → r < 2 ^ n
+i : Nat
+hi : i < n
+hq : rowsCode (graphVal rs) n i = 1
+ih : Bound program (Control.transfer 3 [graphVal rs, Value.nat n, Value.nat i]) (Value.nat 1) (rowsBill n i)
+hi' : i < rs.length
+hr : rs.getD i 0 < 2 ^ n
+hg : (getEvent (graphVal rs) (Value.nat i)).snd = Value.nat (rs.getD i 0)
+hz : rs.getD i 0 >>> n = 0
+⊢ localQuote.price ≤ unit ∧
+    literalQuote.price ≤ unit ∧
+      (compareQuote (i + 1) 0).price ≤ nKTariffs n Tag.cmp ∧
+        localQuote.price ≤ unit ∧
+          literalQuote.price ≤ unit ∧
+            (subQuote (i + 1) 1).price ≤ nKTariffs n Tag.sub ∧
+              localQuote.price ≤ unit ∧
+                localQuote.price ≤ unit ∧
+                  localQuote.price ≤ unit ∧
+                    (getEvent (graphVal rs) (Value.nat i)).fst.price ≤ nKTariffs n Tag.get ∧
+                      localQuote.price ≤ unit ∧
+                        localQuote.price ≤ unit ∧
+                          (getEvent (graphVal rs) (Value.nat i)).fst.price ≤ nKTariffs n Tag.get ∧
+                            (compareQuote (rs[i]?.getD 0) (rs[i]?.getD 0)).price ≤ nKTariffs n Tag.rowCmp ∧
+                              callQuote.price ≤ unit ∧
+                                Bound program
+                                    (Control.transfer 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])])
+                                    (Value.nat 1) U ∧
+                                  literalQuote.price ≤ unit ∧
+                                    (compareQuote 1 1).price ≤ nKTariffs n Tag.cmp ∧
+                                      localQuote.price ≤ unit ∧
+                                        localQuote.price ≤ unit ∧
+                                          (getEvent (graphVal rs) (Value.nat i)).fst.price ≤ nKTariffs n Tag.get ∧
+                                            localQuote.price ≤ unit ∧
+                                              (shrQuote (rs[i]?.getD 0) n).price ≤ nKTariffs n Tag.shr ∧
+                                                literalQuote.price ≤ unit ∧
+                                                  (compareQuote 0 0).price ≤ nKTariffs n Tag.cmp ∧
+                                                    callQuote.price ≤ unit ∧
+                                                      Bound program
+                                                          (Control.transfer 0
+                                                            [Value.case { name := "order", count := 3 } 1
+                                                                (Value.tuple [])])
+                                                          (Value.nat 1) U ∧
+                                                        literalQuote.price ≤ unit ∧
+                                                          (compareQuote 1 1).price ≤ nKTariffs n Tag.cmp ∧
+                                                            literalQuote.price ≤ unit ∧
+                                                              localQuote.price ≤ unit ∧
+                                                                literalQuote.price ≤ unit ∧
+                                                                  (compareQuote 1 1).price ≤ nKTariffs n Tag.cmp ∧
+                                                                    callQuote.price ≤ unit ∧
+                                                                      Bound program
+                                                                          (Control.transfer 0
+                                                                            [Value.case { name := "order", count := 3 }
+                                                                                1 (Value.tuple [])])
+                                                                          (Value.nat 1) U ∧
+                                                                        literalQuote.price ≤ unit ∧
+                                                                          (compareQuote 1 1).price ≤
+                                                                              nKTariffs n Tag.cmp ∧
+                                                                            localQuote.price ≤ unit ∧
+                                                                              localQuote.price ≤ unit ∧
+                                                                                localQuote.price ≤ unit ∧
+                                                                                  callQuote.price ≤ unit ∧
+                                                                                    Bound program
+                                                                                        (Control.transfer 3
+                                                                                          [graphVal rs, Value.nat n,
+                                                                                            Value.nat i])
+                                                                                        (Value.nat 1) (rowsBill n i) ∧
+                                                                                      True
+Rows639.lean:31:8: warning: declaration uses `sorry`
+
+real	0m10.348s
+user	0m9.839s
+sys	0m0.476s

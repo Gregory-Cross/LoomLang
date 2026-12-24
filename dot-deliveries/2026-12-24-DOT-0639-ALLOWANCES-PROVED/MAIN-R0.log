@@ -1,0 +1,144 @@
+MainBudget639.lean:13:6: warning: Variable name `g` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:13:13: warning: Variable name `N` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _N
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:14:6: warning: Variable name `g` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:15:6: warning: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:15:13: warning: Variable name `k` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _k
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:16:6: warning: Variable name `g` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:16:8: warning: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:17:6: warning: Variable name `q` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _q
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:17:13: warning: Variable name `N` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _N
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:18:7: warning: Variable name `g` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:18:9: warning: Variable name `q` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _q
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MainBudget639.lean:32:57: error: Tactic `rfl` failed: Expected the goal to be a binary relation
+
+Hint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`
+
+case isTrue
+n k : Nat
+rs cs qs : List Nat
+hrow : Bound program (Control.transfer 3 [graphVal rs, Value.nat n, Value.nat n]) (Value.nat 1) (rowsBill n n)
+hgraph : Bound program (Control.transfer 5 [graphVal rs, Value.nat n]) (Value.nat 1) (graphBill n n)
+hcs : Bound program (Control.transfer 6 [graphVal cs, Value.nat k, Value.nat n]) (Value.nat 1) (coloursBill n n)
+hcgraph : Bound program (Control.transfer 8 [graphVal rs, graphVal cs, Value.nat n]) (Value.nat 1) (colourGraphBill n n)
+hqs : Bound program (Control.transfer 9 [graphVal qs, Value.nat n, Value.nat k]) (Value.nat 1) (coloursBill n k)
+hqgraph :
+  Bound program (Control.transfer 11 [graphVal rs, graphVal qs, Value.nat k]) (Value.nat 1) (cliqueGraphBill n k)
+hr : rs.length = n
+hc : cs.length = n
+hq : qs.length = k
+hkn : k ≤ n
+rest :
+  (∀ (r : Nat), r ∈ rs → r < 2 ^ n) ∧
+    (∀ (i : Nat), i < n → bit rs i i = false) ∧
+      (∀ (i j : Nat), i < n → j < n → bit rs i j = bit rs j i) ∧
+        (∀ (c : Nat), c ∈ cs → c < k) ∧
+          (∀ (i j : Nat), i < n → j < n → bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0) ∧
+            (∀ (q : Nat), q ∈ qs → q < n) ∧ List.Pairwise (fun i j => i < j ∧ bit rs i j = true) qs
+hnlt : ¬n < k
+h✝ : n = k
+⊢ ¬1 = 0
+MainBudget639.lean:32:57: error: Tactic `rfl` failed: Expected the goal to be a binary relation
+
+Hint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`
+
+case isFalse
+n k : Nat
+rs cs qs : List Nat
+hrow : Bound program (Control.transfer 3 [graphVal rs, Value.nat n, Value.nat n]) (Value.nat 1) (rowsBill n n)
+hgraph : Bound program (Control.transfer 5 [graphVal rs, Value.nat n]) (Value.nat 1) (graphBill n n)
+hcs : Bound program (Control.transfer 6 [graphVal cs, Value.nat k, Value.nat n]) (Value.nat 1) (coloursBill n n)
+hcgraph : Bound program (Control.transfer 8 [graphVal rs, graphVal cs, Value.nat n]) (Value.nat 1) (colourGraphBill n n)
+hqs : Bound program (Control.transfer 9 [graphVal qs, Value.nat n, Value.nat k]) (Value.nat 1) (coloursBill n k)
+hqgraph :
+  Bound program (Control.transfer 11 [graphVal rs, graphVal qs, Value.nat k]) (Value.nat 1) (cliqueGraphBill n k)
+hr : rs.length = n
+hc : cs.length = n
+hq : qs.length = k
+hkn : k ≤ n
+rest :
+  (∀ (r : Nat), r ∈ rs → r < 2 ^ n) ∧
+    (∀ (i : Nat), i < n → bit rs i i = false) ∧
+      (∀ (i j : Nat), i < n → j < n → bit rs i j = bit rs j i) ∧
+        (∀ (c : Nat), c ∈ cs → c < k) ∧
+          (∀ (i j : Nat), i < n → j < n → bit rs i j = true → cs.getD i 0 ≠ cs.getD j 0) ∧
+            (∀ (q : Nat), q ∈ qs → q < n) ∧ List.Pairwise (fun i j => i < j ∧ bit rs i j = true) qs
+hnlt : ¬n < k
+h✝ : ¬n = k
+⊢ ¬2 = 0
+MainBudget639.lean:40:5: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 0
+where
+ a := ↑cs.length
+ b := ↑k
+MainBudget639.lean:41:5: error: `simp` made no progress
+MainBudget639.lean:63:35: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.199 = ?m.199
+but is expected to have type
+  Def.body ?m.190 = Body.plain body_main
+in the application
+  bodyBound ?m.197 rfl
+'LoomE4.ColourBound639.main_bound' depends on axioms: [propext, sorryAx]
+
+real	0m40.989s
+user	0m40.050s
+sys	0m0.805s

@@ -1,0 +1,294 @@
+PlainCE639.lean:14:8: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:15:8: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:16:10: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:20:9: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:35:11: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:57:10: error: unsolved goals
+case h_1
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+i : Nat
+v✝ : Value
+heq✝ : env[i]? = some v✝
+⊢ Option.map (fun v => fixed v localQuote unit) env[i]? = Option.map EvalRes.out (some (locRes P env s i v✝ ⋯))
+
+case h_2
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+i : Nat
+heq✝ : env[i]? = none
+⊢ Option.map (fun v => fixed v localQuote unit) env[i]? = Option.map EvalRes.out none
+PlainCE639.lean:129:29: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+PlainCE639.lean:132:31: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+PlainCE639.lean:135:43: error: Tactic `rfl` failed: The left-hand side
+  Option.map x.out.seq (Option.map EvalRes.out none)
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out
+    (match hx : x.out.v with
+    | Value.case c' t v =>
+      if h : c' = c then
+        if h_1 : j = t then
+          match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+          | none, x => none
+          | some a_1, f => f a_1
+        else
+          match eval P n o env b, fun y => some (caseNo x y hx ⋯ ⋯) with
+          | none, x => none
+          | some a_1, f => f a_1
+      else none
+    | x_1 => none)
+
+case pos.none
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+e : Expr
+c : Choice
+b : Expr
+j : Nat
+a : Expr
+x : EvalRes P env e
+ha : eval P n o env e = some x
+x✝ v : Value
+hx : x.out.v = Value.case c j v
+⊢ Option.map x.out.seq (Option.map EvalRes.out none) =
+    Option.map EvalRes.out
+      (match hx : x.out.v with
+      | Value.case c' t v =>
+        if h : c' = c then
+          if h_1 : j = t then
+            match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+          else
+            match eval P n o env b, fun y => some (caseNo x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+        else none
+      | x_1 => none)
+PlainCE639.lean:135:43: error: Tactic `rfl` failed: The left-hand side
+  Option.map x.out.seq (Option.map EvalRes.out (some val✝))
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out
+    (match hx : x.out.v with
+    | Value.case c' t v =>
+      if h : c' = c then
+        if h_1 : j = t then
+          match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+          | none, x => none
+          | some a_1, f => f a_1
+        else
+          match eval P n o env b, fun y => some (caseNo x y hx ⋯ ⋯) with
+          | none, x => none
+          | some a_1, f => f a_1
+      else none
+    | x_1 => none)
+
+case pos.some
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+e : Expr
+c : Choice
+b : Expr
+j : Nat
+a : Expr
+x : EvalRes P env e
+ha : eval P n o env e = some x
+x✝ v : Value
+hx : x.out.v = Value.case c j v
+val✝ : EvalRes P (v :: env) a
+⊢ Option.map x.out.seq (Option.map EvalRes.out (some val✝)) =
+    Option.map EvalRes.out
+      (match hx : x.out.v with
+      | Value.case c' t v =>
+        if h : c' = c then
+          if h_1 : j = t then
+            match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+          else
+            match eval P n o env b, fun y => some (caseNo x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+        else none
+      | x_1 => none)
+PlainCE639.lean:136:35: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+PlainCE639.lean:139:38: error: Tactic `rfl` failed: The left-hand side
+  Option.map x.out.seq (Option.map EvalRes.out none)
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out
+    (match hx : x.out.v with
+    | Value.case c' t v =>
+      if h : c' = c then
+        if h_1 : j = t then
+          match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+          | none, x => none
+          | some a_1, f => f a_1
+        else
+          match none, fun y => some (caseNo x y hx ⋯ ⋯) with
+          | none, x => none
+          | some a_1, f => f a_1
+      else none
+    | x_1 => none)
+
+case neg.none
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+e : Expr
+c : Choice
+b : Expr
+j : Nat
+a : Expr
+x : EvalRes P env e
+ha : eval P n o env e = some x
+x✝ : Value
+t : Nat
+v : Value
+hx : x.out.v = Value.case c t v
+hj : ¬j = t
+⊢ Option.map x.out.seq (Option.map EvalRes.out none) =
+    Option.map EvalRes.out
+      (match hx : x.out.v with
+      | Value.case c' t v =>
+        if h : c' = c then
+          if h_1 : j = t then
+            match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+          else
+            match none, fun y => some (caseNo x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+        else none
+      | x_1 => none)
+PlainCE639.lean:139:38: error: Tactic `rfl` failed: The left-hand side
+  Option.map x.out.seq (Option.map EvalRes.out (some val✝))
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out
+    (match hx : x.out.v with
+    | Value.case c' t v =>
+      if h : c' = c then
+        if h_1 : j = t then
+          match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+          | none, x => none
+          | some a_1, f => f a_1
+        else
+          match some val✝, fun y => some (caseNo x y hx ⋯ ⋯) with
+          | none, x => none
+          | some a_1, f => f a_1
+      else none
+    | x_1 => none)
+
+case neg.some
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+e : Expr
+c : Choice
+b : Expr
+j : Nat
+a : Expr
+x : EvalRes P env e
+ha : eval P n o env e = some x
+x✝ : Value
+t : Nat
+v : Value
+hx : x.out.v = Value.case c t v
+hj : ¬j = t
+val✝ : EvalRes P env b
+⊢ Option.map x.out.seq (Option.map EvalRes.out (some val✝)) =
+    Option.map EvalRes.out
+      (match hx : x.out.v with
+      | Value.case c' t v =>
+        if h : c' = c then
+          if h_1 : j = t then
+            match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+          else
+            match some val✝, fun y => some (caseNo x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+        else none
+      | x_1 => none)
+PlainCE639.lean:140:7: error: unsolved goals
+case neg
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+e : Expr
+c : Choice
+b : Expr
+j : Nat
+a : Expr
+x : EvalRes P env e
+ha : eval P n o env e = some x
+x✝ : Value
+c' : Choice
+t : Nat
+v : Value
+hx : x.out.v = Value.case c' t v
+hc : ¬c' = c
+⊢ none =
+    Option.map EvalRes.out
+      (match hx : x.out.v with
+      | Value.case c' t v =>
+        if h : c' = c then
+          if h_1 : j = t then
+            match eval P n o (v :: env) a, fun y => some (caseYes x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+          else
+            match eval P n o env b, fun y => some (caseNo x y hx ⋯ ⋯) with
+            | none, x => none
+            | some a_1, f => f a_1
+        else none
+      | x_1 => none)
+'LoomE4.Allow639.raw_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m4.072s
+user	0m3.785s
+sys	0m0.403s

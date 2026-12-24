@@ -1,0 +1,384 @@
+PlainCE639.lean:14:8: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:15:8: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:16:10: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:20:9: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:35:11: warning: Variable name `s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PlainCE639.lean:143:6: error: unexpected token '..'; expected 'end'
+PlainCE639.lean:57:56: error: Tactic `rfl` failed: The left-hand side
+  Option.map (fun v => fixed v localQuote unit) env[i]?
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out (some (locRes P env s i v✝ ⋯))
+
+case h_1
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+i : Nat
+v✝ : Value
+heq✝ : env[i]? = some v✝
+⊢ Option.map (fun v => fixed v localQuote unit) env[i]? = Option.map EvalRes.out (some (locRes P env s i v✝ ⋯))
+PlainCE639.lean:57:56: error: Tactic `rfl` failed: The left-hand side
+  Option.map (fun v => fixed v localQuote unit) env[i]?
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out none
+
+case h_2
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+i : Nat
+heq✝ : env[i]? = none
+⊢ Option.map (fun v => fixed v localQuote unit) env[i]? = Option.map EvalRes.out none
+PlainCE639.lean:65:9: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  rawEval n o (x.out.v :: env) b
+in the target expression
+  (do
+      let x ← some x.out
+      let y ← rawEval n o (x.v :: env) b
+      pure (x.seq y)) =
+    Option.map EvalRes.out do
+      let x ← some x
+      let y ← eval P n o (x.out.v :: env) b
+      pure (letRes x y)
+
+case letIn.some
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+a b : Expr
+x : EvalRes P env a
+ha : eval P n o env a = some x
+⊢ (do
+      let x ← some x.out
+      let y ← rawEval n o (x.v :: env) b
+      pure (x.seq y)) =
+    Option.map EvalRes.out do
+      let x ← some x
+      let y ← eval P n o (x.out.v :: env) b
+      pure (letRes x y)
+PlainCE639.lean:69:36: error(lean.unknownIdentifier): Unknown identifier `rawArgs_eq`
+PlainCE639.lean:71:11: error: Tactic `rfl` failed: The left-hand side
+  do
+    let a ← rawArgs n o env es
+    let __x ← o f a.vs
+    pure
+        (callEmit a f __x.fst
+          { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+            hi := callQuote.hi, operands := a.vs }
+          unit __x.snd)
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out do
+    let a ← none
+    let __x ← o f a.out.vs
+    pure (callRes a __x.fst __x.snd)
+
+case call.none
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+f : Nat
+es : List Expr
+ha : evalArgs P n o env es = none
+⊢ (do
+      let a ← rawArgs n o env es
+      let __x ← o f a.vs
+      pure
+          (callEmit a f __x.fst
+            { row := callQuote.row, work := callQuote.work, cons := callQuote.cons, lo := callQuote.lo,
+              hi := callQuote.hi, operands := a.vs }
+            unit __x.snd)) =
+    Option.map EvalRes.out do
+      let a ← none
+      let __x ← o f a.out.vs
+      pure (callRes a __x.fst __x.snd)
+PlainCE639.lean:73:5: error: `simp` made no progress
+PlainCE639.lean:89:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  argsCons x.out (argsCons y.out argsNil)
+in the target expression
+  (do
+      let x ← some x.out
+      let y ← some y.out
+      match (Op.prim op).event (argsCons x (argsCons y argsNil)).vs with
+        | some (q, Control.ret v) => some (emit (argsCons x (argsCons y argsNil)) v q (bid n s (Op.prim op)))
+        | x => none) =
+    Option.map EvalRes.out do
+      let x ← some x
+      let y ← some y
+      match h : (Op.prim op).event (consArgs x (consArgs y (nilArgs P env))).out.vs with
+        | some (q, Control.ret v) =>
+          some (primRes (consArgs x (consArgs y (nilArgs P env))) v q (bid n s (Op.prim op)) h)
+        | x_1 => none
+
+case prim.some.some
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+op : PrimOp
+l r : Expr
+x : EvalRes P env l
+ha : eval P n o env l = some x
+y : EvalRes P env r
+hb : eval P n o env r = some y
+hh : argsCons x.out (argsCons y.out argsNil) = (consArgs x (consArgs y (nilArgs P env))).out
+⊢ (do
+      let x ← some x.out
+      let y ← some y.out
+      match (Op.prim op).event (argsCons x (argsCons y argsNil)).vs with
+        | some (q, Control.ret v) => some (emit (argsCons x (argsCons y argsNil)) v q (bid n s (Op.prim op)))
+        | x => none) =
+    Option.map EvalRes.out do
+      let x ← some x
+      let y ← some y
+      match h : (Op.prim op).event (consArgs x (consArgs y (nilArgs P env))).out.vs with
+        | some (q, Control.ret v) =>
+          some (primRes (consArgs x (consArgs y (nilArgs P env))) v q (bid n s (Op.prim op)) h)
+        | x_1 => none
+PlainCE639.lean:99:9: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  argsCons x.out argsNil
+in the target expression
+  (do
+      let x ← some x.out
+      match Op.len.event (argsCons x argsNil).vs with
+        | some (q, Control.ret v) => some (emit (argsCons x argsNil) v q (bid n s Op.len))
+        | x => none) =
+    Option.map EvalRes.out do
+      let x ← some x
+      match h : Op.len.event (consArgs x (nilArgs P env)).out.vs with
+        | some (q, Control.ret v) => some (lenRes (consArgs x (nilArgs P env)) v q (bid n s Op.len) h)
+        | x_1 => none
+
+case len.some
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+t : Expr
+x : EvalRes P env t
+ha : eval P n o env t = some x
+hh : argsCons x.out argsNil = (consArgs x (nilArgs P env)).out
+⊢ (do
+      let x ← some x.out
+      match Op.len.event (argsCons x argsNil).vs with
+        | some (q, Control.ret v) => some (emit (argsCons x argsNil) v q (bid n s Op.len))
+        | x => none) =
+    Option.map EvalRes.out do
+      let x ← some x
+      match h : Op.len.event (consArgs x (nilArgs P env)).out.vs with
+        | some (q, Control.ret v) => some (lenRes (consArgs x (nilArgs P env)) v q (bid n s Op.len) h)
+        | x_1 => none
+PlainCE639.lean:114:11: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  argsCons x.out (argsCons y.out argsNil)
+in the target expression
+  (do
+      let x ← some x.out
+      let y ← some y.out
+      match Op.get.event (argsCons x (argsCons y argsNil)).vs with
+        | some (q, Control.ret v) => some (emit (argsCons x (argsCons y argsNil)) v q (bid n s Op.get))
+        | x => none) =
+    Option.map EvalRes.out do
+      let x ← some x
+      let y ← some y
+      match h : Op.get.event (consArgs x (consArgs y (nilArgs P env))).out.vs with
+        | some (q, Control.ret v) => some (getRes (consArgs x (consArgs y (nilArgs P env))) v q (bid n s Op.get) h)
+        | x_1 => none
+
+case get.some.some
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+t i : Expr
+x : EvalRes P env t
+ha : eval P n o env t = some x
+y : EvalRes P env i
+hb : eval P n o env i = some y
+hh : argsCons x.out (argsCons y.out argsNil) = (consArgs x (consArgs y (nilArgs P env))).out
+⊢ (do
+      let x ← some x.out
+      let y ← some y.out
+      match Op.get.event (argsCons x (argsCons y argsNil)).vs with
+        | some (q, Control.ret v) => some (emit (argsCons x (argsCons y argsNil)) v q (bid n s Op.get))
+        | x => none) =
+    Option.map EvalRes.out do
+      let x ← some x
+      let y ← some y
+      match h : Op.get.event (consArgs x (consArgs y (nilArgs P env))).out.vs with
+        | some (q, Control.ret v) => some (getRes (consArgs x (consArgs y (nilArgs P env))) v q (bid n s Op.get) h)
+        | x_1 => none
+PlainCE639.lean:125:14: error: Tactic `rfl` failed: The left-hand side
+  do
+    let x ← some x.out
+    match x.v with
+      | Value.case c' t v =>
+        if c' = c then
+          if j = t then Option.map x.seq (rawEval n o (v :: env) a✝) else Option.map x.seq (rawEval n o env b)
+        else none
+      | x => none
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out do
+    let x ← some x
+    match hx : x.out.v with
+      | Value.case c' t v =>
+        if hc : c' = c then
+          if hj : j = t then do
+            let y ← eval P n o (v :: env) a✝
+            pure (caseYes x y hx hc hj)
+          else do
+            let y ← eval P n o env b
+            pure (caseNo x y hx hc hj)
+        else none
+      | x_1 => none
+
+case caseOf.cons.nil.some.some.nat
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+e : Expr
+c : Choice
+b : Expr
+j : Nat
+a✝ : Expr
+x : EvalRes P env e
+ha : eval P n o env e = some x
+a : Nat
+hx : x.out.v = Value.nat a
+⊢ (do
+      let x ← some x.out
+      match x.v with
+        | Value.case c' t v =>
+          if c' = c then
+            if j = t then Option.map x.seq (rawEval n o (v :: env) a✝) else Option.map x.seq (rawEval n o env b)
+          else none
+        | x => none) =
+    Option.map EvalRes.out do
+      let x ← some x
+      match hx : x.out.v with
+        | Value.case c' t v =>
+          if hc : c' = c then
+            if hj : j = t then do
+              let y ← eval P n o (v :: env) a✝
+              pure (caseYes x y hx hc hj)
+            else do
+              let y ← eval P n o env b
+              pure (caseNo x y hx hc hj)
+          else none
+        | x_1 => none
+PlainCE639.lean:126:17: error: Tactic `rfl` failed: The left-hand side
+  do
+    let x ← some x.out
+    match x.v with
+      | Value.case c' t v =>
+        if c' = c then
+          if j = t then Option.map x.seq (rawEval n o (v :: env) a) else Option.map x.seq (rawEval n o env b)
+        else none
+      | x => none
+is not definitionally equal to the right-hand side
+  Option.map EvalRes.out do
+    let x ← some x
+    match hx : x.out.v with
+      | Value.case c' t v =>
+        if hc : c' = c then
+          if hj : j = t then do
+            let y ← eval P n o (v :: env) a
+            pure (caseYes x y hx hc hj)
+          else do
+            let y ← eval P n o env b
+            pure (caseNo x y hx hc hj)
+        else none
+      | x_1 => none
+
+case caseOf.cons.nil.some.some.tuple
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s : Site
+e : Expr
+c : Choice
+b : Expr
+j : Nat
+a : Expr
+x : EvalRes P env e
+ha : eval P n o env e = some x
+vs : List Value
+hx : x.out.v = Value.tuple vs
+⊢ (do
+      let x ← some x.out
+      match x.v with
+        | Value.case c' t v =>
+          if c' = c then
+            if j = t then Option.map x.seq (rawEval n o (v :: env) a) else Option.map x.seq (rawEval n o env b)
+          else none
+        | x => none) =
+    Option.map EvalRes.out do
+      let x ← some x
+      match hx : x.out.v with
+        | Value.case c' t v =>
+          if hc : c' = c then
+            if hj : j = t then do
+              let y ← eval P n o (v :: env) a
+              pure (caseYes x y hx hc hj)
+            else do
+              let y ← eval P n o env b
+              pure (caseNo x y hx hc hj)
+          else none
+        | x_1 => none
+PlainCE639.lean:128:7: error: `simp` made no progress
+PlainCE639.lean:56:1: error: Alternative `cas` has not been provided
+PlainCE639.lean:55:43: error: unsolved goals
+case tup
+P : Program
+n : Nat
+o : Oracle
+env : List Value
+s✝ : Site
+fields✝ : List Expr
+⊢ rawEval n o env (Expr.tup s✝ fields✝) = readEval P n o env (Expr.tup s✝ fields✝)
+PlainCE639.lean:157:0: error: Missing name after `end`: Expected the current scope name `Allow639`
+
+Hint: To end the current scope `Allow639`, specify its name:
+  end ̲A̲l̲l̲o̲w̲6̲3̲9̲
+'LoomE4.Allow639.raw_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m3.689s
+user	0m2.946s
+sys	0m0.610s
