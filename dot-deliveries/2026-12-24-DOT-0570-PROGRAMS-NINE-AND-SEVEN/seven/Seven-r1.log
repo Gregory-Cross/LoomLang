@@ -1,0 +1,81 @@
+Shelf/Seven.lean:139:68: error: unsolved goals
+case nat.tuple
+x : Value
+n✝ : Nat
+ha : a x = Value.nat n✝
+fields✝ : List Value
+hb : b x = Value.tuple fields✝
+⊢ (End.failed 1 (request (Value.nat n✝) (Value.tuple fields✝))).finished = true
+
+case nat.case
+x : Value
+n✝ : Nat
+ha : a x = Value.nat n✝
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hb : b x = Value.case choice✝ number✝ payload✝
+⊢ (End.failed 1 (request (Value.nat n✝) (Value.case choice✝ number✝ payload✝))).finished = true
+
+case tuple.nat
+x : Value
+fields✝ : List Value
+ha : a x = Value.tuple fields✝
+n✝ : Nat
+hb : b x = Value.nat n✝
+⊢ (End.failed 1 (request (Value.tuple fields✝) (Value.nat n✝))).finished = true
+
+case tuple.tuple
+x : Value
+fields✝¹ : List Value
+ha : a x = Value.tuple fields✝¹
+fields✝ : List Value
+hb : b x = Value.tuple fields✝
+⊢ (End.failed 1 (request (Value.tuple fields✝¹) (Value.tuple fields✝))).finished = true
+
+case tuple.case
+x : Value
+fields✝ : List Value
+ha : a x = Value.tuple fields✝
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hb : b x = Value.case choice✝ number✝ payload✝
+⊢ (End.failed 1 (request (Value.tuple fields✝) (Value.case choice✝ number✝ payload✝))).finished = true
+
+case case.nat
+x : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+ha : a x = Value.case choice✝ number✝ payload✝
+n✝ : Nat
+hb : b x = Value.nat n✝
+⊢ (End.failed 1 (request (Value.case choice✝ number✝ payload✝) (Value.nat n✝))).finished = true
+
+case case.tuple
+x : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+ha : a x = Value.case choice✝ number✝ payload✝
+fields✝ : List Value
+hb : b x = Value.tuple fields✝
+⊢ (End.failed 1 (request (Value.case choice✝ number✝ payload✝) (Value.tuple fields✝))).finished = true
+
+case case.case
+x : Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+ha : a x = Value.case choice✝¹ number✝¹ payload✝¹
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hb : b x = Value.case choice✝ number✝ payload✝
+⊢ (End.failed 1 (request (Value.case choice✝¹ number✝¹ payload✝¹) (Value.case choice✝ number✝ payload✝))).finished =
+    true
+
+real	0m1.354s
+user	0m1.219s
+sys	0m0.133s

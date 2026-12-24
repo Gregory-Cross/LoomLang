@@ -1,0 +1,20 @@
+import Shelf.SevenChecks
+#print axioms LoomE3.Intrinsic.unique
+#print axioms LoomE3.Intrinsic.of_reach
+#print axioms LoomE3.Intrinsic.of_ends
+#print axioms LoomE3.Intrinsic.funded
+#print axioms LoomE3.plan_intrinsic_end
+#print axioms LoomE3.Intrinsic.not_cut
+#print axioms LoomE3.Intrinsic.not_interrupted
+#print axioms LoomE3.ending_iff
+#print axioms LoomE3.ending_iff_ends
+#print axioms LoomE3.ending_returned_iff
+#print axioms LoomE3.ending_of_run
+#print axioms LoomE3.runs_of_ending
+#print axioms LoomE3.endingAt_iff
+#print axioms LoomE3.endingAt_move
+#print axioms LoomE3.endingAt_pay
+#print axioms LoomE3.endingAt_halt
+#print axioms LoomE3.endingAt_transfer
+#print axioms LoomE3.ending_plain
+#print axioms LoomE3.ending_ruled

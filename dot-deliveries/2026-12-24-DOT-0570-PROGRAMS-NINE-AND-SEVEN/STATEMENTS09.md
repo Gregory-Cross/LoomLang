@@ -1,0 +1,11 @@
+# Bound statements (verbatim from staged shelf README)
+**Program 09.** The input is ⟨n, s, t, edges, certificate⟩; an edge is ⟨u, v, ⟨a, b⟩⟩ with naturals, and costs a − b. A *walk* follows edges in their direction, may repeat them, and may be empty.
+
+- If a run on a certificate ⟨0, S, T, P, path⟩ returns `shortest.0(⟨a,b⟩)`, then `path` is a walk from s to t, it costs a − b, and no walk from s to t is cheaper (`shelfShortestRun`).
+- If a run on ⟨1, S⟩ returns `no-path.0(⟨⟩)`, no walk leads from s to t (`shelfNoPathRun`).
+- If a run on ⟨2, v, pre, cycle, post⟩ returns `unbounded.0(⟨⟩)`, then for every whole number there is a cheaper walk from s to t (`shelfNegativeRun`).
+- Let s and t be among 1, …, n, let every edge join two of these points, and let a or b be 0 in each cost. Then exactly one of the three kinds has a certificate that the program accepts (`graphTrichotomy`).
+The statements that begin with a run hold for every allowance and every schedule. "Accepts" means that there is an exact price, not named, from which on the program returns this answer; below it the run is refused. The edition lets 06 and 08 in with exactly the inputs whose cases the program knows (`enters_double`, `enters_prime`), so with every question that has a right certificate (`enters_good`); it lets 09 and 10 in with all the inputs named above (`enters_finite`, `enters_noPath`, `enters_negative`, `enters_pell`).
+- 09, the shortest walk: on an input of the documented form a yes means that no walk is cheaper, that there is none, or that there is no cheapest one (`ShortestShelf.shelfShortestRun`, `shelfNoPathRun`, `shelfNegativeRun`).
+
+Frozen technical target: for exact unchanged public program 09 and typed Input q, prove via P.value the same theorem statements as shelfShortestRun, shelfNoPathRun, shelfNegativeRun under arbitrary Runs, schedule/allowance, and graphTrichotomy existence/exclusivity at exact but existential price. Retain pure graph combinatorial proofs, exact typed data; do not use old paid operational proofs in the replacement. Core Edges program price/where-refused theorem remains independent and unchanged. Additional typed admission theorems retained if they do not depend on removed proofs. No extension to arbitrary malformed input or certificate search algorithm. 

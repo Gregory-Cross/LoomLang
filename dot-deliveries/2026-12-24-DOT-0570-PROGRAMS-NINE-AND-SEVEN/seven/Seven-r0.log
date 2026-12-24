@@ -1,0 +1,269 @@
+Shelf/Seven.lean:52:87: error: unsolved goals
+m : Nat
+⊢ (match
+      match (Pattern.con0 order 1).fit (Value.case order 1 Value.empty), some [Value.nat m, Value.nat m] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match (Pattern.con0 order 2).fit (Value.case order 1 Value.empty), some [Value.nat m, Value.nat m] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    some ([Value.nat m, Value.nat m], equalBody)
+Shelf/Seven.lean:57:89: error: unsolved goals
+m n : Nat
+h : n < m
+⊢ (match
+      match (Pattern.con0 order 1).fit (Value.case order 2 Value.empty), some [Value.nat m, Value.nat n] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match (Pattern.con0 order 2).fit (Value.case order 2 Value.empty), some [Value.nat m, Value.nat n] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    some ([Value.nat m, Value.nat n], greaterBody)
+Shelf/Seven.lean:62:59: error: unsolved goals
+m n : Nat
+h : m < n
+⊢ (match
+      match (Pattern.con0 order 1).fit (Value.case order 0 Value.empty), some [Value.nat m, Value.nat n] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match (Pattern.con0 order 2).fit (Value.case order 0 Value.empty), some [Value.nat m, Value.nat n] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+Shelf/Seven.lean:66:45: error: unsolved goals
+case nat.tuple
+n✝ : Nat
+fields✝ : List Value
+⊢ (match
+      match
+        (Pattern.con0 { name := "order", count := 3 } 1).fit
+          (Value.case { name := "option", count := 2 } 0 Value.empty),
+        some [Value.nat n✝, Value.tuple fields✝] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match
+          (Pattern.con0 { name := "order", count := 3 } 2).fit
+            (Value.case { name := "option", count := 2 } 0 Value.empty),
+          some [Value.nat n✝, Value.tuple fields✝] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+
+case nat.case
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match
+      match
+        (Pattern.con0 { name := "order", count := 3 } 1).fit
+          (Value.case { name := "option", count := 2 } 0 Value.empty),
+        some [Value.nat n✝, Value.case choice✝ number✝ payload✝] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match
+          (Pattern.con0 { name := "order", count := 3 } 2).fit
+            (Value.case { name := "option", count := 2 } 0 Value.empty),
+          some [Value.nat n✝, Value.case choice✝ number✝ payload✝] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+
+case tuple.nat
+fields✝ : List Value
+n✝ : Nat
+⊢ (match
+      match
+        (Pattern.con0 { name := "order", count := 3 } 1).fit
+          (Value.case { name := "option", count := 2 } 0 Value.empty),
+        some [Value.tuple fields✝, Value.nat n✝] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match
+          (Pattern.con0 { name := "order", count := 3 } 2).fit
+            (Value.case { name := "option", count := 2 } 0 Value.empty),
+          some [Value.tuple fields✝, Value.nat n✝] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+
+case tuple.tuple
+fields✝¹ fields✝ : List Value
+⊢ (match
+      match
+        (Pattern.con0 { name := "order", count := 3 } 1).fit
+          (Value.case { name := "option", count := 2 } 0 Value.empty),
+        some [Value.tuple fields✝¹, Value.tuple fields✝] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match
+          (Pattern.con0 { name := "order", count := 3 } 2).fit
+            (Value.case { name := "option", count := 2 } 0 Value.empty),
+          some [Value.tuple fields✝¹, Value.tuple fields✝] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+
+case tuple.case
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match
+      match
+        (Pattern.con0 { name := "order", count := 3 } 1).fit
+          (Value.case { name := "option", count := 2 } 0 Value.empty),
+        some [Value.tuple fields✝, Value.case choice✝ number✝ payload✝] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match
+          (Pattern.con0 { name := "order", count := 3 } 2).fit
+            (Value.case { name := "option", count := 2 } 0 Value.empty),
+          some [Value.tuple fields✝, Value.case choice✝ number✝ payload✝] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+
+case case.nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+⊢ (match
+      match
+        (Pattern.con0 { name := "order", count := 3 } 1).fit
+          (Value.case { name := "option", count := 2 } 0 Value.empty),
+        some [Value.case choice✝ number✝ payload✝, Value.nat n✝] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match
+          (Pattern.con0 { name := "order", count := 3 } 2).fit
+            (Value.case { name := "option", count := 2 } 0 Value.empty),
+          some [Value.case choice✝ number✝ payload✝, Value.nat n✝] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+
+case case.tuple
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+⊢ (match
+      match
+        (Pattern.con0 { name := "order", count := 3 } 1).fit
+          (Value.case { name := "option", count := 2 } 0 Value.empty),
+        some [Value.case choice✝ number✝ payload✝, Value.tuple fields✝] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match
+          (Pattern.con0 { name := "order", count := 3 } 2).fit
+            (Value.case { name := "option", count := 2 } 0 Value.empty),
+          some [Value.case choice✝ number✝ payload✝, Value.tuple fields✝] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+
+case case.case
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+⊢ (match
+      match
+        (Pattern.con0 { name := "order", count := 3 } 1).fit
+          (Value.case { name := "option", count := 2 } 0 Value.empty),
+        some [Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝] with
+      | some bs, some cs => some (bs ++ cs)
+      | x, x_1 => none with
+    | some bs => some (bs, equalBody)
+    | none =>
+      match
+        match
+          (Pattern.con0 { name := "order", count := 3 } 2).fit
+            (Value.case { name := "option", count := 2 } 0 Value.empty),
+          some [Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝] with
+        | some bs, some cs => some (bs ++ cs)
+        | x, x_1 => none with
+      | some bs => some (bs, greaterBody)
+      | none => none) =
+    none
+Shelf/Seven.lean:141:12: error: Tactic `rfl` failed: The left-hand side
+  false
+is not definitionally equal to the right-hand side
+  true
+
+case h_3
+x : Value
+n✝¹ : Nat
+ha : a x = Value.nat n✝¹
+n✝ : Nat
+hb : b x = Value.nat n✝
+x✝² : End
+x✝¹ :
+  ∀ (v : Value),
+    (if n✝ ≤ n✝¹ then End.returned (Value.nat (n✝¹ - n✝)) else End.failed 1 (request (Value.nat n✝¹) (Value.nat n✝))) =
+        End.returned v →
+      False
+x✝ :
+  ∀ (f : Nat) (args : List Value),
+    (if n✝ ≤ n✝¹ then End.returned (Value.nat (n✝¹ - n✝)) else End.failed 1 (request (Value.nat n✝¹) (Value.nat n✝))) =
+        End.failed f args →
+      False
+⊢ false = true
+
+real	0m10.546s
+user	0m10.516s
+sys	0m0.151s
