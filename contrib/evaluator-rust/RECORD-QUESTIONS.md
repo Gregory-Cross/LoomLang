@@ -1,11 +1,10 @@
 # Questions about the event record
 
 For Gregory. These are the places where the pages left me a choice while I wrote the event record.
-So far that is the report of a start that is not entered, and the record of a run without lines
-between its events. Those lines come from a let that has its value, an analysis or a call of a
-definition with rules. `compare/record.py` compares the records with the stored ones and with the
-reference. New since the first part are question 5, the long lines in question 4 and the lines of PI
-in question 3. New since the second part is question 6.
+The evaluator now writes the whole record of every start, and `compare/record.py` compares it with
+the stored ones and with the reference. The second part of the work added question 5, the long lines
+in question 4 and the lines of PI in question 3, the third part question 6, and the fourth part
+questions 7 and 8.
 
 A *record* is the lines of JSON that an evaluator writes for one start and one observer. A *root* is
 the offered value, a literal of the program or a label of `builtin_pool`. E3 is
@@ -65,8 +64,8 @@ or a comparison of two naturals lists each digit that it reads. INFERENCE: a doc
 natural to itself has more than 2,700,000,000 bytes. For a line that can't be stored, the contract
 in `descriptor.json` has a fault (entries 50 and 72), and entry 72 calls such a run incomplete too.
 
-My choice for a record of more than 1,073,741,824 bytes, and for a start that needs something which
-this evaluator can't write yet: exit 3, a reason on standard error, and nothing on standard output.
+My choice for a record of more than 1,073,741,824 bytes: exit 3, a reason on standard error, and
+nothing on standard output.
 
 PROPOSED, below that table: "An evaluator that can't finish a record ends with another exit than 0
 and 2. What it has written by then counts for nothing."
@@ -96,6 +95,30 @@ SOURCE: it has none. In all 74 stored records of a cut `private_projection_acces
 `[]`, as in all 74 of a stop.
 
 PROPOSED, after the sentence quoted first: "The projection of a cut or a stop has none."
+
+## 7. From where the position of a chosen branch counts (E3 164)
+
+The selection of an `analysis-select` line has `kind "branch" with position, binding and body`. The
+page does not say whether this position counts from zero or from one. In the other 19 places where
+the stored records have a member `position` it counts from one. Two sentences come near. E3 311 has
+"branch_position from zero" for the binding beside it. E3 120 counts "branch position" from zero in
+a ground against entry, but adds only that a `rule-selection` line counts in the same way.
+
+SOURCE: it counts from zero. The stored records have 72 lines with a chosen branch. In all of them
+`position` is equal to the `branch_position` of the binding, and in 50 it is zero.
+
+PROPOSED: `kind "branch" with position, which is the written position from zero, binding and body`.
+
+## 8. What the refusal of an analysis as an operand has to say (README of the tests, line 64)
+
+The README has "The kind shows in two numbers". The runner knows a third sign: `run.py` (line 244)
+looks for the words "analysis as a live primitive operand". The README and E3 do not name them. Only
+`docs/start/MESSAGES.md` (line 64) has them, as a message of the reference evaluator. An evaluator
+with words of its own passes, but the runner then counts "refusals that don't show their kind".
+
+SOURCE: that happens to this evaluator with the 40 refusals of this kind.
+
+PROPOSED: name these words in that paragraph, or leave such refusals out of the count.
 
 ## The guide beside E3
 
