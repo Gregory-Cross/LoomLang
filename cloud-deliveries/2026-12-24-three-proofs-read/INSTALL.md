@@ -20,3 +20,5 @@ Afterwards, in `reference/lean/E3-shelf`: `python3 -B checks/check.py --fresh` (
 | front page, 11 | `public/front-11`; after front-13: `front-11-after-13` | `front-11-after-19`; after 13 too: `front-11-after-19-and-13` |
 
 SOURCE: every combination in the table was applied. NOT RUN: Windows.
+
+SOURCE: `main` moved to `b8747bab` during this work. The eleven patches of way A and the five sentences apply there too, with the same tree of `reference/lean`; no Lean build was run there.
