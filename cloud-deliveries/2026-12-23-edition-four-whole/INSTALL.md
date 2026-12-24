@@ -33,7 +33,7 @@ git archive --format=zip -o "$WORK/d.zip" $A $DIR; $LASTEXITCODE                
 Expand-Archive "$WORK/d.zip" "$WORK/d"
 $P = "$WORK/d/$DIR"
 function Sums($Folder) { Get-Content "$Folder/SHA256SUMS" | ForEach-Object { $H, $F = $_ -split '\s+', 2; if ((Get-FileHash "$Folder/$F" -Algorithm SHA256).Hash -ne $H) { "WRONG $F" } else { 'OK' } } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" } }
-Sums "$P/patches"; Sums "$P/last"; Sums "$P/order"                      # @@SUMS@@
+Sums "$P/patches"; Sums "$P/last"; Sums "$P/order"                      # 7 OK, 7 OK, 3 OK
 git diff --stat 875e89adacfd5bb1d9f25c46ac66f5e5d81348d2 HEAD -- compiler reference examples docs/design .gitattributes      # nothing
 ```
 
@@ -107,7 +107,20 @@ Each `Step` must print `committed`, its patch and the two names of this table, a
 
 | After patch | `compiler` | `reference/ocaml` |
 |---|---|---|
-@@TREES@@
+| `1-evaluator` | `10fa456` | `713d14b` |
+| `2-edition` | `9b13a62` | `713d14b` |
+| `3-compiler` | `fbf62b9` | `713d14b` |
+| `4-judges` | `efd0805` | `713d14b` |
+| `5-last-place` | `20472fb` | `713d14b` |
+| `6-design` | `20472fb` | `713d14b` |
+| `7-lean` | `20472fb` | `713d14b` |
+| `1-points`, and no other of `last` | `e1ca910` | `713d14b` |
+| `1-points`, `2-without-L`, and no other of `last` | `6426d2f` | `1186cfe` |
+| `1-points`, `2-without-L`, `3-shift-zero`, and no other of `last` | `064c720` | `07266c9` |
+| `1-points`, `3-shift-zero.no-2`, and no other of `last` | `9e225b0` | `4aa1a3e` |
+| `2-without-L.no-1`, and no other of `last` | `39d491d` | `1186cfe` |
+| `2-without-L.no-1`, `3-shift-zero.no-1`, and no other of `last` | `01b7a7e` | `07266c9` |
+| `3-shift-zero.no-1-2`, and no other of `last` | `684b329` | `4aa1a3e` |
 
 These are the names that Git gives to the two folders. A commit elsewhere on main doesn't change them.
 
@@ -185,10 +198,20 @@ Py "$D/gate_trial.py" stand-in "$N/trial"; $LASTEXITCODE                        
 **The rows of the two long starts**, from the evaluator alone:
 
 ```powershell pc
-Py "$D/long_rows.py" "$P/long/divides.json" "$N/divides" "$W/regular2"                          # @@DIV@@
-Py "$D/long_rows.py" "$P/long/never-divides.json" "$N/never" "$W/regular2"                      # @@NEV@@
-Select-String -Path "$N/divides/CONTROLS.json", "$N/never/CONTROLS.json" -Pattern @@DIG@@ -SimpleMatch | Measure-Object | ForEach-Object Count      # 8
+Py "$D/long_rows.py" "$P/long/divides.json" "$N/divides" "$W/regular2"                          # 4 rows of divides: 140934402 and 141142520 bytes, 52013 records, end [10, 54013, 16010], ...
+Py "$D/long_rows.py" "$P/long/never-divides.json" "$N/never" "$W/regular2"                      # 4 rows of never-divides: 148112933 and 148329047 bytes, 54012 records, end [11, 48010, 18011], ...
+$DIG = '6bfdbd829ee8f1aa', 'dc416ea181122ffc', 'c658bdaec748d17a', '3e552c8b723149de'             # or those of the table below
+Select-String -Path "$N/divides/CONTROLS.json", "$N/never/CONTROLS.json" -Pattern $DIG -SimpleMatch | Measure-Object | ForEach-Object Count      # 8
 ```
+
+The bytes and digests above are those without patches of `last` that change records. `1-points` changes none.
+
+| If this is in | then | bytes | digests begin with |
+|---|---|---|---|
+| `2-without-L` | `divides` | 140920402 and 141128520 | `f304b2ce1c0cff7a`, `df0fe549eafc3324` |
+| `3-shift-zero` | `never-divides` | 148112924 and 148329038 | `f2b3de681de3a5cf`, `aa653389db2da2d6` |
+
+With `3-shift-zero` the set has 564 documents and 1,128 runs in place of 552 and 1,104 (178 in the small set), and `a4_set` says 1904 matches in place of 1856.
 
 **Six rows have no whole command.** They need a *plan*, a file that binds a build, and nothing in the public repository makes one. Whoever has the maker of plans writes the command and its last line into the note. A row without them counts as open and stops the push.
 
@@ -214,7 +237,7 @@ Needs `elan` and 2.5 GB of free memory. It shares no file with the rest, so it c
 ```powershell pc
 $env:PYTHONUTF8 = '1'; Set-Location reference\lean\E4
 foreach ($C in 'quotes', 'pins', 'build', 'compare', 'later', 'edition3', 'testset') { Py "checks/$C.py" *> "$N/lean-$C.txt"; "$C exit $LASTEXITCODE" }      # seven times exit 0. `build` takes some minutes
-lake env lean checks/Statements.lean; $LASTEXITCODE                                             # statements: @@STAT@@, the pinned ones. 0
+lake env lean checks/Statements.lean; $LASTEXITCODE                                             # statements: 734 (740 with 3-shift-zero), the pinned ones. 0
 lake build '@loomE3/LoomE3'; $LASTEXITCODE; lake env lean checks/Beside.lean; $LASTEXITCODE      # twice 0
 Set-Location ..\..\..
 ```
@@ -264,6 +287,6 @@ Copy-Item "$P/order/1-evaluator.patch" "$P/patches/1-evaluator.patch" -Force; Co
 
 - They leave `RUNNER_SHA256` in `stream_reference.py` alone: `pin.py` writes it in section 2. **So between patch 1 and section 2 that digest is an old one.** `check_pins.py` isn't asked there.
 - `$BASE` is then a main with the faster evaluator, and its probe image is the one that the source gate compares with (`main-probe` in section 0).
-- The names under `reference/ocaml` in the table of section 1 are others then: @@ORDTREES@@. Those of `compiler` differ too, by that one digest.
+- The names under `reference/ocaml` in the table of section 1 are others then: after patch 1 `da33dc1`, after `2-without-L` `223f16c`, after `3-shift-zero` `6857f44`. Those of `compiler` differ too, by that one digest.
 - For another choice of `last` (without the first or the second) these two must be made again on Linux: [tools/README.md](tools/README.md).
 - Nothing else has to be read again: the changed lines of `program.ml` are the same.
