@@ -1,0 +1,12 @@
+diff --git a/compiler/m2/development/writer_refusal.py b/compiler/m2/development/writer_refusal.py
+index 5e811b99d8cbc2bf14705250c7112785425fe535..8fa6c281019e9f6e4321ac45f024373a583a4809 100644
+--- a/compiler/m2/development/writer_refusal.py
++++ b/compiler/m2/development/writer_refusal.py
+@@ -77,6 +77,7 @@ CASES = {
+         (ROOT, GONE, "E3 f: members of a definition", "Subject root or list of rules"), (ROOT, ["a"], "E3 f: root", "Subject child"),
+         (F, ruled(5), "Choice form of a rule", "Subject root or list of rules"), (F, ruled([5]), "Choice form of a rule", "Subject root or list of rules"),
+         (F, ruled([dict(body="a")]), "Choice form of a rule", "Subject root or list of rules"),
++        *((F, ruled([rule]), "Choice form of a rule", "Subject root or list of rules") for rule in (dict(patterns=[["var", "v"]]), dict(patterns=[["var", "v"]], body="a", more=0))),
+         (F, ruled([dict(patterns=5, body="a")]), "Choice form of a rule", "Subject root or list of rules"),
+         *((F, ruled([dict(patterns=[p], body="a")]), "Choice form of a pattern", "Subject pattern") for p in (5, [], ["con", "truth", 0, 5], ["var"])),
+         *((SITES + "/a", item, "E3 f.a: unknown form", "Subject site kind") for item in (5, [], [["literal"], "x"])),

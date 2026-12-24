@@ -1,0 +1,22 @@
+diff --git a/compiler/m2/development/a1_frames.py b/compiler/m2/development/a1_frames.py
+index db7ae06b3f268617b008737580ab1929c9973596..eae4e9edb5349e7fdc9535983c2d813c5ddd66cb 100644
+--- a/compiler/m2/development/a1_frames.py
++++ b/compiler/m2/development/a1_frames.py
+@@ -286,7 +286,7 @@ def reserved(size):
+ 
+ 
+ HELPERS = {name: [100000 + 100 * i, 100100 + 100 * i] for i, name in enumerate(("a1_step", "a1_open", "a1_receive", "a1_close", "a1_tail", "a1_jump", "a1_enter", "a1_match", "a1_select",
+-                                                                            "a1_return", "a1_release", "a1_abandon", "a1_project", "fill", "a1_hand", "a1_carry", "a1_lost"))}
++                                                                            "a1_return", "a1_release", "a1_abandon", "a1_project", "fill", "a1_hand", "a1_carry", "a1_lost", "a1_bind", "a1_move"))}
+ 
+ 
+ def record(frames, *calls, reserve=2 << 20):
+@@ -542,6 +542,8 @@ def jumps(report):
+             ("a paid call that the function does not make on one of two ways", ask("definition_1", put(one, "?a1_step 4", "?a1_step 4", *around, "movl $1, %eax", "ret", ".L2:"), planned), "end before a paid call"),
+             ("a paid call that another step follows on one of two ways", ask("definition_1", put(one, "?a1_step 4", "?a1_step 4", "testl %ebx, %ebx", "jne .L6"), planned), "a call and its payment"),
+             ("a refused step of an analysis that goes on", ask("definition_1", put(one, "?a1_enter 9", *unheard("a1_enter 9")), planned), gone_on),
++            *(("a refused %s that goes on" % h, ask("definition_1", put(one, "?a1_step 5", *unheard(h + " 5"), "?a1_step 5"), planned), gone_on) for h in ("a1_open", "a1_bind", "a1_move")),
++            ("a refused argument that goes on", ask("definition_1", put(one, "?a1_receive", *unheard("a1_receive")), planned), gone_on),
+             ("a refused release in the body that goes on", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *unheard("a1_release 4")), planned), gone_on),
+             ("a refused step of the entry function before a release", ask("root", put(root, "?a1_return 9", *unheard("a1_return 9"), "?a1_release 0"), planned), gone_on),
+             ("a definition that says yes after a refusal", ask("definition_1", put(one, "movl $0, %eax", "movl $1, %eax"), planned), answer),

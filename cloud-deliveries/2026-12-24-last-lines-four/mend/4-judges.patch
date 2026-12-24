@@ -1,0 +1,29 @@
+diff --git a/compiler/m2/development/broken_off_test.py b/compiler/m2/development/broken_off_test.py
+index 516bd0e47af51172bd3a9676209f0556dbec6779..ddd2e46027b3da12daf33ef60b7d2b887774e118 100644
+--- a/compiler/m2/development/broken_off_test.py
++++ b/compiler/m2/development/broken_off_test.py
+@@ -85,6 +85,9 @@ RUNS = [
+     ("nothing, exit 2, says that it ran out of storage", b"", 2, CRASHES, OPEN),
+     ("nothing, exit 2, says that the image has a fault", b"", 2, FAULT, OPEN),
+     ("nothing, exit 2, the evaluator's way to refuse", b"", 2, b"program: x at /pool\n", WRONG),
++    ("nothing, exit 2, the word document", b"", 2, b"document: x\n", WRONG),
++    ("nothing, exit 2, the word reader", b"", 2, b"reader: x\n", WRONG),
++    ("nothing, exit 2, a capital letter", b"", 2, b"Refused: x\n", OPEN),
+     ("nothing, exit 2, a sentence with the word in it", b"", 2, b"not refused: x\n", OPEN)]
+ AT_THE_BOUND = [
+     ("one open call too many, exit 0", FULL, 0, b"", OPEN),
+@@ -196,6 +199,14 @@ class BrokenOffTests(unittest.TestCase):
+             seen["an open analysis"] += bool(ending.open)
+         self.assertTrue(all(seen.values()), seen)
+ 
++    def test_the_selected_visit_and_no_later_one(self):
++        """The start selects visit 2 of a site; with 1 in its place stream_compare.py has to keep the first of the two paid events."""
++        start, lines = json.loads(DOCUMENTS[SELECTED], parse_int=str), RECORDS[SELECTED].splitlines(True)
++        start["selection"][2] = "1"
++        ending = K.S.Ending(start, "ordinary")
++        self.assertEqual([ending.take(x) for x in lines[:-1]], [None] * (len(lines) - 1))
++        self.assertEqual([json.loads(ending.picked)[x] for x in ("definition", "occurrence", "visit")], [*start["selection"][:2], 1])
++
+     def test_words_beside_the_right_record(self):
+         """E4-f compares output and exit, so it is a match. The two comparers want an image without words, and may only claim less."""
+         self.assertEqual([judge(NAME, WHOLE, 0, b"note: x\r\n") for judge in (runner, compared, streamed)], [RIGHT, OPEN, OPEN])

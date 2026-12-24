@@ -19,7 +19,7 @@ The trees: main `c6ef29ca`, the eleven commits of `three-installs`, then the sev
 | `compiler/m2/development/broken_off_test.py` | 72 | 5 | read | right. The rows agree with E4-e and E4-f, read one by one; my 37 edge cases besides |
 | `compiler/m2/development/e3_gaps.json` | 120 | 0 | made again | 470 cases by the evaluator, 468 runs by images. All 117 reasons read, and each fits its allowance and its stop |
 | `compiler/m2/development/e3_gaps.py` | 217 | 0 | read | right |
-| `compiler/m2/development/plan_runs.py` | 1 | 1 | read | three counts of drawn runs. They follow the price of a product. `trees` and `kept` pass; the whole run NOT RUN |
+| `compiler/m2/development/plan_runs.py` | 1 | 1 | read | three counts of drawn runs. They follow the price of a product. The whole run passes |
 | `compiler/m2/development/stream_compare.py` | 18 | 10 | read | right: the same `REFUSES` and `own_end`, imported. The selected visit was in no test (mend 4) |
 | `compiler/m2/development/stream_compare_test.py` | 2 | 2 | read | right: a refusal now says so |
 | `compiler/m2/development/writer_refusal.py` | 153 | 0 | read | right; mend 3 adds two cases |
